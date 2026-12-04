@@ -234,7 +234,8 @@ struct GrassState
     za::Vector<CrushTrack>    crushNow;
     za::U32                   crushPoints{0}; // crush points left by lifted or removed bodies (vr_grass_info, tests)
     bool                      liftPointsOff{false}; // vr_grass_lift ... off: none left (as before grasslift)
-    za::U32                   drawCalls{0}; // grass::draw calls that reached the draw (vr_grass_test: none while off)
+    bool    crushFadeOff{false}; // vr_grass_walkaway ... old: no crush fade nor crushers' slots (as before grasscrush)
+    za::U32 drawCalls{0};        // grass::draw calls that reached the draw (vr_grass_test: none while off)
 
     za::Array<Impulse, MAX_IMPULSES> impulses{};
     int                              impulseCount{0};
@@ -1099,6 +1100,40 @@ void buildForWorld(const qmodel_t* model)
     return t * t * (3.f - 2.f * t);
 }
 
+// A crushing body's crush fades out between these distances from you (x: full crush up to it, y: none past it): the
+// outer quarter of vr_grass_crush_distance, ending by Grass Distance (no body is gathered past it: the crush would
+// pop off there, unseen but still a step). vr_grass_walkaway and vr_grass_test check the blade against it.
+[[nodiscard]] glm::vec2 crushFadeSpan()
+{
+    const float range = za::clamp(vr_grass_crush_distance.value, 64.f, 4000.f);
+    const float end   = za::min(range, za::clamp(vr_grass_distance.value, 250.f, 2400.f));
+    return glm::vec2{za::max(end - range * 0.25f, 0.f), end};
+}
+
+// Whether a bend emitter at `pos` reaching `reach` round it touches any grass chunk (its blades' heights above it):
+// one over bare floor bends nothing. Kept out of the emitter slots, items and monsters on bare floors by you took the
+// crushers' slots before a crate or ragdoll on the grass 700 away (vr_grass_walkaway: its crush gone at once).
+[[nodiscard]] bool nearGrass(const glm::vec3& pos, const float reach)
+{
+    constexpr float BLADE_REACH = 48.f; // (a blade leans this far over at most; its tip this high over its chunk)
+    const float     r           = reach + BLADE_REACH;
+    for (const GrassChunk& c : state.chunks)
+    {
+        if (pos.x > c.mins.x - r && pos.x < c.maxs.x + r && pos.y > c.mins.y - r && pos.y < c.maxs.y + r &&
+            pos.z > c.mins.z - r && pos.z < c.maxs.z + BLADE_REACH + r)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The live crush angle (degrees, vr_grass_crush): the tests' "lies flat" limits follow it (his tunables move it).
+[[nodiscard]] float crushDegrees()
+{
+    return za::clamp(vr_grass_crush.value, 0.f, 88.f);
+}
+
 void pushTrailSample(const glm::vec3& pos, const glm::vec3& vel, float radius, float footprint)
 {
     TrailPoint& tp    = state.trail[static_cast<za::SizeT>(state.trailCursor)];
@@ -1285,7 +1320,7 @@ void updateFrameUbo()
         {
             const glm::vec3 d  = pos - camPos;
             const float     d2 = glm::dot(d, d);
-            if (d2 > maxDist2)
+            if (d2 > maxDist2 || !nearGrass(pos, za::max(radius, footprint * 1.2f)))
             {
                 return;
             }
@@ -1436,8 +1471,11 @@ void updateFrameUbo()
         // away). Over MAX_EMITTERS, the nearest crushing bodies take up to vr_grass_crush_slots slots before the rest
         // (the nearest wake points, bends and shots): walking away from a ragdoll, your own wake points (up to 64 by
         // you) were nearer than its limbs and took every slot, so its grass stood up at once (his note 2026-12-05).
-        const float crushRange = za::clamp(vr_grass_crush_distance.value, 64.f, 4000.f);
-        for (za::SizeT i = 0; i < emitters.size(); ++i)
+        // A body's bend fades out the same way by Grass Distance, where it is no longer gathered (a body lying on the
+        // grass bends it too: that bend stood up in a frame there).
+        const glm::vec2 crushSpan = crushFadeSpan();
+        const float     bendBand  = za::min(crushSpan.y - crushSpan.x, maxDist);
+        for (za::SizeT i = 0; i < emitters.size() && !state.crushFadeOff; ++i)
         {
             RawEmitter& e = emitters[i];
             if (e.footprint <= 0.f)
@@ -1445,8 +1483,9 @@ void updateFrameUbo()
                 continue;
             }
             const float d    = za::sqrt(e.dist2);
-            const float fade = 1.f - smoothstepTo1((d - crushRange * 0.75f) / (crushRange * 0.25f));
+            const float fade = 1.f - smoothstepTo1((d - crushSpan.x) / (crushSpan.y - crushSpan.x));
             e.crush *= fade;
+            e.strength *= 1.f - smoothstepTo1((d - (maxDist - bendBand)) / bendBand);
             if (fade <= 0.f)
             {
                 e.footprint = 0.f; // (out of the crush range: a bend only)
@@ -1454,7 +1493,9 @@ void updateFrameUbo()
         }
         if (emitters.size() > static_cast<za::SizeT>(MAX_EMITTERS))
         {
-            const float crushSlots = za::clamp(vr_grass_crush_slots.value, 0.f, static_cast<float>(MAX_EMITTERS));
+            const float crushSlots = state.crushFadeOff
+                                         ? 0.f
+                                         : za::clamp(vr_grass_crush_slots.value, 0.f, static_cast<float>(MAX_EMITTERS));
             // (live crushing bodies first by distance, then everything else by distance)
             za::quickSort(emitters.begin(), emitters.end(), [](const RawEmitter& a, const RawEmitter& b) {
                 return a.dist2 < b.dist2;
@@ -1728,22 +1769,48 @@ void bladeSpine(const float       height,
 
 // vr_grass_trace: a blade's bend angle every frame while vr_grass_walk's walker passes it (the bend's smoothness).
 constexpr float TRACE_HEIGHT = 16.f; // the traced blade's height (no lean of its own)
-// vr_grass_test: the most a frame's move may differ from the frame before's (degrees; smooth at a walk: well under)
+// vr_grass_test: the most a frame's move may stand out from both its neighbours' (degrees: its size less twice the
+// larger of theirs). A stair step stands out by its whole size (16.5 deg before grassbend); a steep but smooth onset
+// does not (his tunables: 0 -> 10 -> 31 -> 48 -> 56 -> 60 deg, most jolt 10.9 deg, most spike under 0.2 deg).
+constexpr float TRACE_MOST_SPIKE = 3.f;
+// vr_grass_test: the most a frame's move may differ from the frame before's (degrees; with the test's own tunables, at a
+// walk: well under). A crate landing back on a blade jolts it without a stair step (spike 4 deg), so this is the check.
 constexpr float TRACE_MOST_JOLT = 8.f;
+
+// A frame's moves (degrees), the last three: the most one stood out from both its neighbours (TRACE_MOST_SPIKE).
+struct SpikeMeter
+{
+    float s1{0.f}; // the move before last
+    float s2{0.f}; // the last move
+    int   moves{0};
+    float most{0.f};
+
+    void add(const float step)
+    {
+        if (moves >= 2)
+        {
+            most = za::max(most, za::fabs(s2) - 2.f * za::max(za::fabs(s1), za::fabs(step)));
+        }
+        s1 = s2;
+        s2 = step;
+        ++moves;
+    }
+};
 
 struct GrassTrace
 {
-    bool      active{false};
-    bool      print{true}; // every frame's angle printed (vr_grass_test: only the verdict)
-    glm::vec3 root{0.f};
-    int       frames{0};
-    float     prev{0.f};
-    float     prevStep{0.f};
-    float     peak{0.f};     // degrees: its most bend
-    float     mostStep{0.f}; // degrees: the most it moved in a frame
-    float     mostJolt{0.f}; // degrees: the most a frame's move differed from the frame before's (a stair step)
-    float     tail{0.f};     // seconds since the walker stopped
-    bool      done{false};
+    bool       active{false};
+    bool       print{true}; // every frame's angle printed (vr_grass_test: only the verdict)
+    glm::vec3  root{0.f};
+    int        frames{0};
+    float      prev{0.f};
+    float      prevStep{0.f};
+    float      peak{0.f};     // degrees: its most bend
+    float      mostStep{0.f}; // degrees: the most it moved in a frame
+    float      mostJolt{0.f}; // degrees: the most a frame's move differed from the frame before's
+    SpikeMeter spikes;        // a frame's move standing out from both its neighbours' (a stair step)
+    float      tail{0.f};     // seconds since the walker stopped
+    bool       done{false};
 };
 
 // seat-shared: a debug trace of the shared grass.
@@ -1773,6 +1840,10 @@ void traceStep(const float dt)
     {
         t.mostJolt = za::max(t.mostJolt, za::fabs(step - t.prevStep));
     }
+    if (t.frames > 0)
+    {
+        t.spikes.add(step);
+    }
     t.peak     = za::max(t.peak, a);
     t.prevStep = step;
     t.prev     = a;
@@ -1790,11 +1861,14 @@ void traceStep(const float dt)
     {
         t.active = false;
         t.done   = true;
-        Con_Printf("vr_grass_trace: done, %d frames, most bend %.1f deg, most in a frame %.2f deg, most jolt %.2f deg\n",
-                   t.frames,
-                   t.peak,
-                   t.mostStep,
-                   t.mostJolt);
+        Con_Printf(
+            "vr_grass_trace: done, %d frames, most bend %.1f deg, most in a frame %.2f deg, most jolt %.2f deg, "
+            "most spike %.2f deg\n",
+            t.frames,
+            t.peak,
+            t.mostStep,
+            t.mostJolt,
+            t.spikes.most);
     }
 }
 
@@ -1821,33 +1895,35 @@ enum class LiftKind : za::U8
     Remove, // the same crate, once still, removed (vr_scene_clean props: as a gib or a ragdoll removed)
 };
 
-constexpr int   LIFT_HOLD_FRAMES = 8;
-constexpr int   LIFT_JUMP_HOLD = 12; // frames the jump is held             // frames the crush has held before the lift
-constexpr float LIFT_CRUSHED   = 60.f;          // degrees: the blade counts as crushed
-constexpr float LIFT_UP        = 30.f;          // degrees: the blade counts as standing again
-constexpr int   LIFT_MARKS[4]  = {2, 4, 8, 16}; // frames after the lift its angle is reported
+constexpr int LIFT_HOLD_FRAMES = 8;
+constexpr int LIFT_JUMP_HOLD   = 12; // frames the jump is held             // frames the crush has held before the lift
+// The blade counts as crushed past this share of vr_grass_crush (60 of 84 before), standing again under this one.
+constexpr float LIFT_CRUSHED_SHARE = 0.8f;
+constexpr float LIFT_UP_SHARE      = 0.35f;
+constexpr int   LIFT_MARKS[4]      = {2, 4, 8, 16}; // frames after the lift its angle is reported
 // vr_grass_test: the share of its crush a lifted blade keeps 4 frames after the lift (a wake's spring-back: most of it)
 constexpr float LIFT_HELD_SHARE = 0.6f;
 
 struct GrassLift
 {
-    LiftKind  kind{LiftKind::None};
-    bool      print{true};
-    bool      lifted{false}; // the lift sent (else: waiting for the crush to hold)
-    int       held{0};       // (not lifted) frames the crush has held
-    int       frames{0};     // frames since the lift
-    glm::vec3 root{0.f};
-    bool      hasRoot{false};
-    float     crushed{0.f}; // degrees: the angle just before the lift
-    float     marks[4]{};   // degrees: at LIFT_MARKS frames after it
-    int       upAfter{-1};  // frames after the lift till under LIFT_UP (-1: never)
-    float     least{90.f};
-    float     prev{0.f};
-    float     prevStep{0.f};
-    float     mostJolt{0.f};
-    float     tail{0.f}; // seconds since the lift
-    za::U32   pointsBefore{0};
-    bool      done{false};
+    LiftKind   kind{LiftKind::None};
+    bool       print{true};
+    bool       lifted{false}; // the lift sent (else: waiting for the crush to hold)
+    int        held{0};       // (not lifted) frames the crush has held
+    int        frames{0};     // frames since the lift
+    glm::vec3  root{0.f};
+    bool       hasRoot{false};
+    float      crushed{0.f}; // degrees: the angle just before the lift
+    float      marks[4]{};   // degrees: at LIFT_MARKS frames after it
+    int        upAfter{-1};  // frames after the lift till under LIFT_UP (-1: never)
+    float      least{90.f};
+    float      prev{0.f};
+    float      prevStep{0.f};
+    float      mostJolt{0.f};
+    SpikeMeter spikes;
+    float      tail{0.f}; // seconds since the lift
+    za::U32    pointsBefore{0};
+    bool       done{false};
 };
 
 // seat-shared: a debug trace of the shared grass.
@@ -1925,7 +2001,7 @@ void liftStep(const float dt)
     {
         l.hasRoot     = liftRoot(l.kind, l.root);
         const float a = l.hasRoot ? bladeAngleAt(l.root, TRACE_HEIGHT) : 0.f;
-        l.held        = a > LIFT_CRUSHED ? l.held + 1 : 0;
+        l.held        = a > crushDegrees() * LIFT_CRUSHED_SHARE ? l.held + 1 : 0;
         if (l.held >= LIFT_HOLD_FRAMES)
         {
             l.lifted       = true;
@@ -1960,6 +2036,7 @@ void liftStep(const float dt)
     {
         l.mostJolt = za::max(l.mostJolt, za::fabs(step - l.prevStep));
     }
+    l.spikes.add(step);
     l.prevStep = step;
     l.prev     = a;
     l.least    = za::min(l.least, a);
@@ -1967,7 +2044,7 @@ void liftStep(const float dt)
     {
         l.marks[i] = l.frames == LIFT_MARKS[i] ? a : l.marks[i];
     }
-    if (l.upAfter < 0 && a < LIFT_UP)
+    if (l.upAfter < 0 && a < crushDegrees() * LIFT_UP_SHARE)
     {
         l.upAfter = l.frames;
     }
@@ -1981,19 +2058,171 @@ void liftStep(const float dt)
         state.liftPointsOff = false;
         Con_Printf(
             "vr_grass_lift: done (%s), crushed %.1f deg; after the lift %.1f %.1f %.1f %.1f deg at 2/4/8/16 "
-            "frames, under %.0f deg after %d frames, least %.1f deg, most jolt %.2f deg, %u crush points left\n",
+            "frames, under %.0f deg after %d frames, least %.1f deg, most jolt %.2f deg, most spike %.2f deg, %u crush "
+            "points left\n",
             liftName(l.kind),
             l.crushed,
             l.marks[0],
             l.marks[1],
             l.marks[2],
             l.marks[3],
-            LIFT_UP,
+            crushDegrees() * LIFT_UP_SHARE,
             l.upAfter,
             l.least,
             l.mostJolt,
+            l.spikes.most,
             state.crushPoints - l.pointsBefore);
     }
+}
+
+// vr_grass_walkaway [speed] [old]: a crate dropped 64 ahead crushing the grass, then you walk straight away from it (a
+// setpos a frame, a walker at your feet leaving your wake): the blade under it against your distance, till past the
+// crush's end (grasscrush: it holds, then fades over the outer quarter of Crush: Distance). `old`: no fade and no
+// crushers' slots (as before grasscrush: it stands up in a frame at the end of the bodies' reach). (Debug menu.)
+constexpr int   WALKAWAY_HOLD_FRAMES = 8;    // frames the crush has held before the walk
+constexpr float WALKAWAY_HELD_SHARE  = 0.9f; // the blade "holds" its crush while at this share of it
+constexpr float WALKAWAY_UP          = 2.f;  // degrees: the blade stands again
+constexpr float WALKAWAY_PAST        = 96.f; // units past the crush's end the walk goes on
+
+struct GrassWalkaway
+{
+    bool      active{false};
+    bool      print{true};
+    bool      old{false};
+    bool      walking{false};
+    int       held{0};
+    glm::vec3 root{0.f};
+    glm::vec2 dir{0.f};   // away from the crate
+    glm::vec3 start{0.f}; // your origin as the walk began
+    float     speed{320.f};
+    float     walked{0.f};
+    float     crushed{0.f}; // degrees: the angle as the walk began
+    float     prev{0.f};
+    float     heldTo{0.f};   // units: the farthest the blade still held its crush
+    float     upAt{-1.f};    // units: the nearest it stood again (-1: never)
+    float     mostRise{0.f}; // degrees: the most it rose in a frame
+    float     lastDist{0.f};
+    int       frames{0};
+    bool      done{false};
+};
+
+// seat-shared: a debug trace of the shared grass.
+GrassWalkaway grassWalkaway;
+
+void startWalkaway(const float speed, const bool old, const bool print)
+{
+    grassWalkaway        = GrassWalkaway{};
+    grassWalkaway.speed  = za::clamp(speed, 40.f, 2000.f);
+    grassWalkaway.old    = old;
+    grassWalkaway.print  = print;
+    grassWalkaway.active = true;
+    glm::vec3 root{0.f};
+    if (!liftCrateRoot(root))
+    {
+        Cbuf_AddText("vr_physics_spawn vr_crate 64\n"); // (none lying here yet)
+    }
+}
+
+void walkawayEnd()
+{
+    GrassWalkaway& w     = grassWalkaway;
+    w.active             = false;
+    w.done               = true;
+    state.crushFadeOff   = false;
+    state.walkerLeft     = 0.f;
+    const glm::vec2 span = crushFadeSpan();
+    Con_Printf(
+        "vr_grass_walkaway: done (%s), crushed %.1f deg; held to %.0f u, stood again at %.0f u (the fade: %.0f to "
+        "%.0f u), most rise in a frame %.2f deg, %d frames\n",
+        w.old ? "old" : "fade",
+        w.crushed,
+        w.heldTo,
+        w.upAt,
+        span.x,
+        span.y,
+        w.mostRise,
+        w.frames);
+}
+
+// Each frame's uniform block: wait for the crate's crush to hold, then walk away a step and trace the blade.
+void walkawayStep(const float dt)
+{
+    GrassWalkaway& w = grassWalkaway;
+    if (!w.active || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities || !cl.worldmodel)
+    {
+        return;
+    }
+    const entity_t& pe = cl_entities[cl.viewentity];
+    const glm::vec3 you{pe.origin[0], pe.origin[1], pe.origin[2]};
+    if (!w.walking)
+    {
+        const bool  has = liftCrateRoot(w.root);
+        const float a   = has ? bladeAngleAt(w.root, TRACE_HEIGHT) : 0.f;
+        w.held          = a > crushDegrees() * LIFT_CRUSHED_SHARE ? w.held + 1 : 0;
+        if (w.held < WALKAWAY_HOLD_FRAMES)
+        {
+            return;
+        }
+        // Away along the axis with the most map room beyond the crate (a long walk; noclip goes through walls).
+        const float     room[4] = {cl.worldmodel->maxs[0] - w.root.x,
+                                   w.root.x - cl.worldmodel->mins[0],
+                                   cl.worldmodel->maxs[1] - w.root.y,
+                                   w.root.y - cl.worldmodel->mins[1]};
+        const glm::vec2 axes[4] = {{1.f, 0.f}, {-1.f, 0.f}, {0.f, 1.f}, {0.f, -1.f}};
+        int             best    = 0;
+        for (int i = 1; i < 4; ++i)
+        {
+            best = room[i] > room[best] ? i : best;
+        }
+        w.dir              = axes[best];
+        w.start            = glm::vec3{w.root.x, w.root.y, you.z};
+        w.walking          = true;
+        w.crushed          = a;
+        w.prev             = a;
+        state.crushFadeOff = w.old;
+        if (w.print)
+        {
+            Con_Printf("vr_grass_walkaway: the blade at %.0f %.0f %.0f crushed at %.1f deg; walking away at %.0f u/s\n",
+                       w.root.x,
+                       w.root.y,
+                       w.root.z,
+                       a,
+                       w.speed);
+        }
+        return;
+    }
+    // (your distance as the grass sees it: the crate's bottom to your eyes)
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const float     d = glm::length(eye - w.root);
+    const float     a = bladeAngleAt(w.root, TRACE_HEIGHT);
+    ++w.frames;
+    w.mostRise = za::max(w.mostRise, w.prev - a);
+    w.prev     = a;
+    w.lastDist = d;
+    if (a >= w.crushed * WALKAWAY_HELD_SHARE)
+    {
+        w.heldTo = d;
+    }
+    if (w.upAt < 0.f && a < WALKAWAY_UP)
+    {
+        w.upAt = d;
+    }
+    if (w.print)
+    {
+        Con_Printf("vr_grass_walkaway: %.0f %.2f (%d emitters)\n", d, a, state.lastActiveEmitters);
+    }
+    if (d > crushFadeSpan().y + WALKAWAY_PAST || w.frames > 2000)
+    {
+        walkawayEnd();
+        return;
+    }
+    // A step on, and the walker (your wake) at your feet.
+    w.walked += w.speed * dt;
+    const glm::vec2 to = glm::vec2{w.start} + w.dir * (w.walked + 64.f);
+    Cbuf_AddText(va("setpos %.1f %.1f %.1f\n", to.x, to.y, w.start.z));
+    state.walkerPos  = glm::vec3{to, w.start.z - 24.f};
+    state.walkerVel  = glm::vec3{w.dir * w.speed, 0.f};
+    state.walkerLeft = 0.5f;
 }
 
 // vr_grass_test / vr_grass_scan: a sequence of maps, each step run once its map is in and drawn a few frames.
@@ -2012,6 +2241,7 @@ enum class TestPhase : za::U8
     Walk,      // (last grass map) vr_grass_trace's walker passing a blade: its bend each frame, till it stands again
     Crate,     // (last grass map) a crate dropped ahead: waiting for it to lie still on the grass
     Lift,      // (last grass map) the crate tossed straight up: the blade under it traced till it springs back
+    WalkAway,  // (last grass map) a crate's crush traced as you walk away from it, past Crush: Distance
     TurnOff,   // vr_grass 0: waiting two frames
     TurnOn,    // vr_grass 1: waiting for the rebuild
     Shape,     // vr_grass_clump 3 (a tunable, live): waiting for the rebuild
@@ -2022,6 +2252,8 @@ enum class TestPhase : za::U8
 constexpr int TEST_SETTLE_FRAMES = 4;    // drawn frames after the signon before a map's checks (the prewarm, a draw)
 constexpr int TEST_GIVE_UP       = 3000; // frames any one step may wait (a safety net: reported as "timed out")
 constexpr int TEST_PROBE_DRAWS   = 2;    // grass draws counted on the GPU standing in the grass (one an eye)
+// A blade under you, the walker or a crate lies at vr_grass_crush (Crush: Flatness, his tunables'): at least this share.
+constexpr float TEST_FLAT_SHARE = 0.9f;
 
 struct GrassTest
 {
@@ -2045,6 +2277,65 @@ struct GrassTest
 
 // seat-shared: one test at a time, the local game's (it loads maps).
 GrassTest grassTest;
+
+// vr_grass_test runs with the bend and crush values its limits were measured at (the defaults before his of
+// 2026-12-05), his own put back as it ends: he is still tuning them ("adjust or ignore the grass tests").
+struct TestTunable
+{
+    const Tunable* tunable;
+    const char*    value;
+};
+const TestTunable TEST_TUNABLES[6] = {
+    {&vr_grass_bend, "1.75"},
+    {&vr_grass_bend_max, "120"},
+    {&vr_grass_bend_player, "36"},
+    {&vr_grass_spring, "0.25"},
+    {&vr_grass_bend_root, "0.45"},
+    {&vr_grass_crush, "84"},
+};
+constexpr za::SizeT TEST_TUNABLE_COUNT = 6;
+
+struct TestTunablesSaved
+{
+    za::Array<za::String, TEST_TUNABLE_COUNT> values; // "" where at its default
+    bool                                      set{false};
+};
+
+// seat-shared: his values while vr_grass_test runs (TEST_TUNABLES).
+TestTunablesSaved testSaved;
+
+// (a release build's tunables are its defaults, fixed: the test's limits follow the crush angle there)
+void testSetTunables()
+{
+#ifndef QVR_RELEASE
+    for (za::SizeT i = 0; i < TEST_TUNABLE_COUNT; ++i)
+    {
+        const int id        = tunableIndex(TEST_TUNABLES[i].tunable->name);
+        testSaved.values[i] = tunableChanged(id) ? za::String{TEST_TUNABLES[i].tunable->string} : za::String{};
+        tunableSet(id, TEST_TUNABLES[i].value);
+    }
+    testSaved.set = true;
+#endif
+}
+
+void testRestoreTunables()
+{
+#ifndef QVR_RELEASE
+    for (za::SizeT i = 0; i < TEST_TUNABLE_COUNT && testSaved.set; ++i)
+    {
+        const int id = tunableIndex(TEST_TUNABLES[i].tunable->name);
+        if (testSaved.values[i].empty())
+        {
+            tunableReset(id);
+        }
+        else
+        {
+            tunableSet(id, testSaved.values[i].cStr());
+        }
+    }
+    testSaved.set = false;
+#endif
+}
 
 constexpr const char* TEST_NAME = "vr_grass_test";
 
@@ -2070,6 +2361,7 @@ void testFinish()
     state.keepCpuCopy = false;
     state.cpuInstances.clear();
     state.cpuSurfaces.clear();
+    testRestoreTunables();
     if (grassTest.kind == TestKind::Test)
     {
         grassTest.tally.verdict(TEST_NAME);
@@ -2264,7 +2556,11 @@ void testPlaced()
     {
         // Standing on a tuft presses it nearly flat (grassbend: "almost go flat when there's something on top of it").
         const float underFeet = bladeAngleAt(glm::vec3{feet.x, feet.y, nearRoot.z}, 16.f);
-        testCheck(underFeet > 75.f, va("%s: the blade under your feet lies nearly flat (%.1f deg)", map, underFeet));
+        testCheck(underFeet > crushDegrees() * TEST_FLAT_SHARE,
+                  va("%s: the blade under your feet lies crushed (%.1f deg; Crush: Flatness %.0f)",
+                     map,
+                     underFeet,
+                     crushDegrees()));
     }
     if (hasFar)
     {
@@ -2328,14 +2624,17 @@ void testBlast()
 void testWalked()
 {
     const GrassTrace& t = grassTrace;
-    testCheck(t.peak > 70.f && t.prev < 2.f,
+    testCheck(t.peak > crushDegrees() * TEST_FLAT_SHARE && t.prev < 2.f,
               va("the walker's crush laid the blade down and it stood again (most %.1f deg, last %.1f deg, %d frames)",
                  t.peak,
                  t.prev,
                  t.frames));
-    // (a stair step shows as a jolt as big as the step itself: 16.5 deg before grassbend)
+    // (a stair step stands out from the frames round it by its whole size: 16.5 deg before grassbend)
     testCheck(t.mostJolt < TRACE_MOST_JOLT,
-              va("the bend moves smoothly each frame (most jolt %.2f deg, most in a frame %.2f deg)", t.mostJolt, t.mostStep));
+              va("the bend moves smoothly each frame (most spike %.2f deg; most jolt %.2f deg, most in a frame %.2f deg)",
+                 t.spikes.most,
+                 t.mostJolt,
+                 t.mostStep));
     // A crate dropped 64 ahead onto the grass.
     Cbuf_AddText("vr_physics_spawn vr_crate 64\n");
     grassTest.phase       = TestPhase::Crate;
@@ -2381,8 +2680,8 @@ void testCrate()
         }
     }
     const float crushed = bladeAngleAt(glm::vec3{bottom.x, bottom.y, rootZ}, 16.f);
-    testCheck(crushed > 75.f,
-              va("a crate on the grass presses the blade under it nearly flat (%.1f deg; its bottom %.1f over the floor)",
+    testCheck(crushed > crushDegrees() * TEST_FLAT_SHARE,
+              va("a crate on the grass presses the blade under it flat (%.1f deg; its bottom %.1f over the floor)",
                  crushed,
                  bottom.z - rootZ));
     // Then the crate tossed straight up off the grass, then (landed and still) removed (grasslift). (Your jump: by hand,
@@ -2401,8 +2700,8 @@ void testLifted()
                               : l.kind == LiftKind::Crate ? "a crate tossed straight up"
                                                           : "a crate removed";
     const za::U32    points = state.crushPoints - l.pointsBefore;
-    testCheck(l.crushed > LIFT_CRUSHED && points > 0 && l.marks[1] > l.crushed * LIFT_HELD_SHARE &&
-                  (l.upAfter < 0 || l.upAfter > LIFT_MARKS[1]),
+    testCheck(l.crushed > crushDegrees() * LIFT_CRUSHED_SHARE && points > 0 &&
+                  l.marks[1] > l.crushed * LIFT_HELD_SHARE && (l.upAfter < 0 || l.upAfter > LIFT_MARKS[1]),
               va("%s off the grass: the crushed blade springs back from a crush point, not up at once (%.1f deg crushed; "
                  "%.1f / %.1f / %.1f deg 2/4/8 frames after; under %.0f deg after %d frames; %u crush points)",
                  what,
@@ -2410,17 +2709,40 @@ void testLifted()
                  l.marks[0],
                  l.marks[1],
                  l.marks[2],
-                 LIFT_UP,
+                 crushDegrees() * LIFT_UP_SHARE,
                  l.upAfter,
                  points));
     testCheck(l.mostJolt < TRACE_MOST_JOLT,
-              va("%s: the blade springs back smoothly (most jolt %.2f deg)", what, l.mostJolt));
+              va("%s: the blade springs back smoothly (most spike %.2f deg; most jolt %.2f deg)", what, l.spikes.most, l.mostJolt));
     if (l.kind != LiftKind::Remove)
     {
         startLift(LiftKind::Remove, true, grassTest.liftOff);
         grassTest.frames = 0;
         return;
     }
+    // Then a crate's crush as you walk away from it (grasscrush).
+    startWalkaway(320.f, false, false);
+    grassTest.phase  = TestPhase::WalkAway;
+    grassTest.frames = 0;
+}
+
+// Walked away from a crate: its blade held its crush to the fade's start, then rose smoothly and stood by its end.
+void testWalkedAway()
+{
+    const GrassWalkaway& w    = grassWalkaway;
+    const glm::vec2      span = crushFadeSpan();
+    testCheck(w.crushed > crushDegrees() * LIFT_CRUSHED_SHARE && w.heldTo >= span.x - 8.f,
+              va("walking away from a crate: its crushed blade holds its crush out to the fade's start (%.1f deg crushed, "
+                 "held to %.0f u; the fade %.0f to %.0f u)",
+                 w.crushed,
+                 w.heldTo,
+                 span.x,
+                 span.y));
+    testCheck(w.upAt > span.x && w.upAt <= span.y + 8.f && w.mostRise < w.crushed * 0.1f,
+              va("walking away: the crush fades smoothly and is gone by the fade's end (stood at %.0f u, most rise in a "
+                 "frame %.2f deg)",
+                 w.upAt,
+                 w.mostRise));
     // Last: turned off, nothing kept; on again, the same grass.
     grassTest.savedGrass = vr_grass.value;
     Cvar_SetValueQuick(&vr_grass, 0.f);
@@ -2460,6 +2782,7 @@ void test_f()
         const char* grassy = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3";
         const char* plain  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "e1m7"; // (start has kelp)
         grassTest.liftOff  = Cmd_Argc() > 3 && !q_strcasecmp(Cmd_Argv(3), "off");
+        testSetTunables();
         grassTest.maps.pushBack(za::String{grassy});
         grassTest.expectGrass.pushBack(1);
         grassTest.maps.pushBack(za::String{plain});
@@ -2603,6 +2926,12 @@ void testFrame()
             if (grassLift.done)
             {
                 testLifted();
+            }
+            break;
+        case TestPhase::WalkAway:
+            if (grassWalkaway.done)
+            {
+                testWalkedAway();
             }
             break;
         case TestPhase::TurnOff:
@@ -2767,6 +3096,17 @@ void lift_f()
     startLift(kind, true, Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "off"));
 }
 
+// vr_grass_walkaway [speed] [old]: see startWalkaway (Debug menu).
+void walkaway_f()
+{
+    if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        return;
+    }
+    const float speed = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 320.f;
+    startWalkaway(speed > 0.f ? speed : 320.f, Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "old"), true);
+}
+
 void goto_f()
 {
     const bool water = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "water");
@@ -2789,14 +3129,15 @@ void init()
     }
     state.commandsRegistered = true;
     Cmd_AddCommand("vr_grass_info", info_f);
-    Cmd_AddCommand("vr_grass_goto", goto_f);   // vr_grass_goto [land|water]
-    Cmd_AddCommand("vr_grass_test", test_f);   // vr_grass_test [grassy map] [map without grass]
-    Cmd_AddCommand("vr_grass_scan", test_f);   // vr_grass_scan <map...>: each map's matched textures and blades
-    Cmd_AddCommand("vr_grass_blast", blast_f); // vr_grass_blast [radius]: a blast's ring 96 ahead of you
-    Cmd_AddCommand("vr_grass_walk", walk_f);   // vr_grass_walk [speed]: a walker crossing the grass ahead of you
-    Cmd_AddCommand("vr_grass_probe", probe_f); // vr_grass_probe [draws]: the next draws' GPU counters printed
-    Cmd_AddCommand("vr_grass_trace", trace_f); // vr_grass_trace [speed] [offset]: a blade's bend each frame
-    Cmd_AddCommand("vr_grass_lift", lift_f);   // vr_grass_lift <jump | crate | remove> [off]: a crush lifted
+    Cmd_AddCommand("vr_grass_goto", goto_f);         // vr_grass_goto [land|water]
+    Cmd_AddCommand("vr_grass_test", test_f);         // vr_grass_test [grassy map] [map without grass]
+    Cmd_AddCommand("vr_grass_scan", test_f);         // vr_grass_scan <map...>: each map's matched textures and blades
+    Cmd_AddCommand("vr_grass_blast", blast_f);       // vr_grass_blast [radius]: a blast's ring 96 ahead of you
+    Cmd_AddCommand("vr_grass_walk", walk_f);         // vr_grass_walk [speed]: a walker crossing the grass ahead of you
+    Cmd_AddCommand("vr_grass_probe", probe_f);       // vr_grass_probe [draws]: the next draws' GPU counters printed
+    Cmd_AddCommand("vr_grass_trace", trace_f);       // vr_grass_trace [speed] [offset]: a blade's bend each frame
+    Cmd_AddCommand("vr_grass_walkaway", walkaway_f); // vr_grass_walkaway [speed] [old]: a crate's crush walked away from
+    Cmd_AddCommand("vr_grass_lift", lift_f);         // vr_grass_lift <jump | crate | remove> [off]: a crush lifted
 }
 
 void prepare()
@@ -2930,6 +3271,7 @@ void draw()
         updateFrameUbo();
         traceStep(static_cast<float>(state.lastUpdateTime - before));
         liftStep(static_cast<float>(state.lastUpdateTime - before));
+        walkawayStep(static_cast<float>(state.lastUpdateTime - before));
     }
 
     GLuint  uboBuf = 0;
