@@ -73,6 +73,8 @@ Flat-screen or VR: Blades always cut ropes: Climbing has no "Blades Cut Ropes" s
 VR: Cut the CUT ME rope with the axe and grip the loose piece with an empty hand: your fingers close round it as when climbing a rope, and the piece runs straight through the middle of your fist. {tags:vr,weapons} {test:ropecut}
 VR: in the start hub, on the lookout's deck a wooden doorway stands at the west edge with a beam on top sticking out; with the toolgun (Rope Length 352, set by the scene) hang a rope from the beam's end, climb it hand over hand to the top: your feet end up above the deck, and a jump looking ahead lands you on the deck through the doorway without grabbing or mantling; walking through the doorway on the deck never bumps your head. {tags:vr} {test:vrstart_lookout_rope}
 Flat-screen: in the start hub, hang a toolgun rope from the beam on top of the lookout's west doorway (Rope Length 352, set by the scene), walk into it, look up and hold forward to climb to the top, then jump looking ahead with forward held: you land on the deck through the doorway, no mantle. {tags:flatscreen} {test:vrstart_lookout_rope}
+Flat-screen: walk right up against the training dummy, from the front and from behind, and swing the axe with the left mouse button while touching it: every swing lands (the dummy's board shows the hit), and so does one from a step back. {tags:flatscreen,weapons} {test:flat_legsweep_dummy}
+Flat-screen: take a lying bayonet (H), walk up to the training dummy until you touch it and hit it with the left mouse button and with V, from the front and from its back: each blow registers on its board instead of passing through it. {tags:flatscreen,weapons} {test:bayonet_throw}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

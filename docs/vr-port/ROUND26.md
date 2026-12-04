@@ -21010,6 +21010,34 @@ floor step; the stickman replaced by the player model posed by IK, holding contr
 - Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
   the rest 3.2 curl frames).
 
+## bayonet6: flat point-blank blows land: hugging the training dummy, from behind, every melee weapon (branch agent/bayonet6, 2026-12-04)
+
+His flat test 2026-12-04: the left button's swing with a loose bayonet "still goes through unregistered" while hugging the
+training dummy (V's thrust hit).
+- **Test 87's "0 units" was not hugging the dummy:** it put the target 32 units off his origin (a grunt's box); the
+  dummy's box is narrower, so that left it 4 units off. The test now places each target by its own box (`placeAhead`,
+  the gap read back by `boxGap`).
+- **Cause 1, "pulled back" (the judge):** VR_Melee_PulledBack rejects a blow whose blade's far end moves against the
+  blade's axis. The flat overhead swing turns the wrist down through its strike, so a body right against him met the
+  blade while it still stood up off the fist, coming down: along -0.78, "pulled back, no blow" (developer 2's melee
+  debug). Now a flat-screen button blow (VR_FlatPlay, VR_HandMotionAction) is pulled back only when the hand itself goes
+  back towards him by his level facing (VR_Melee_FlatPulledBack: its way back, the wind-up). A tracked hand keeps the
+  blade-axis rule. The wall rules (VR_Melee_WallHeld, the trace past the sweep's end) are untouched.
+- **Cause 2, the crosshair past the body (the lean):** level over the dummy's shoulders from behind (and beside a head),
+  the crosshair's ray met no hit model, so bayonet4's lean (meleeAimPoint's `lunge`, thrustLunge) found nothing and the
+  blow ended at the arm's reach, short of a body 4-8 units off. Now when the model ray finds nothing within the lean, a
+  box trace does (`bodyAlong`, vr_flatplay.cpp: a monster's box, FL_MONSTER and takedamage; its middle along the ray).
+- **Cause 3, the edge's speed:** leaned in to, a sword's edge met the dummy's back late in the strike, where the hand
+  eases (grip 3.6 against need 4.0, its blade 6.9). A flat-screen button blow's edge now goes by the faster of the grip
+  and the blade's far end (VR_Melee_Decide).
+- **Test** `vr_systems_test 87` (-flatscreenmode): 72/0 + 2 failing (below); a screenshot per blow with scratch1 1. Each of seven blows (V and the left button with a loose
+  bayonet; V with the dagger; the left button with the dagger, the knight's sword, the axe; V with the sword) at 0, 4 and
+  8 units past the box of a grunt, of the dummy facing him and of the dummy's back; bayonet5's three at 16 past a grunt.
+  Before: 0 units from behind missed the bayonet, dagger and sword swings; 4-8 units missed 9-10 blows.
+  Suites: flatmelee 12/0, flatmelee4 9/0, flatmelee6 9/0, flatparry 43/0, flatparry2 64/0, tunables_test 39/0, 20/0, 3/0, 13/0.
+- **Open:** (1) the loose bayonet's V and left-button blows on the dummy's back 8 units off fail in the full run (72/2) but pass when the run starts at that case (scratch-only start index, taken out): after the case before (the axe on the dummy, its blow landing late, 49 frames) V with the newly taken bayonet makes the empty hand's overhand blow, not its thrust, though the server holds it in the fist (VR_Carry_Held): the client did not see it in the fist (bladePropLocal / propInFist). A stale client hold after a late-landing swing, not found. (2) blades3's note: flat V with a loose bayonet lands no blow on a crate 32-44 units off: not
+  in this change's path as far as checked (bodyAlong takes monsters only; a crate's box is met by the crosshair's own
+  ray); not looked into.
 ## blades2 (agent/blades, continued): test 91 all pass; the un-embed grip still open (PARTIAL)
 
 Most of test 91's 12 failures were the test's own, not the game's (each found with a debug print, then fixed in the test):
@@ -21116,6 +21144,30 @@ uplighting, flickering torches/braziers, cool high girder rim light, and subtle 
   rope/chain/pole entities on server & client; live dagger slash cut Beat 3 doorway ropes cleanly; all 5 beats visually
   inspected in `scratch/vrropesdemo_views.png`.
 
+## vrropesdemopolish: Volcanic Foundry architectural, lighting & atmospheric polish (branch agent/vrropesdemopolish, 2026-12-04)
+
+High-craft visual polish pass on `Misc/quakevr/make_vrropesdemo_map.py` (recompiled `quakevr/maps/vrropesdemo.map/.bsp/.lit/.lux`,
+71 worldspawn + 1044 `func_detail` brushes, 115 entities) strictly preserving all gameplay geometry, player start, pedestal
+reachability, and all 9 grabbable rope/chain/pole coordinates & lengths:
+- **Material & color-temperature overhaul:** Switched structural masonry from bright `stone1_5`/`wbrick1_4` to dark weathered
+  basalt/slate/iron (`stone1_3`, `wbrick1_5`, `city4_5`, `rock5_1`, `metal2_4`, `metal1_5`) and tuned `*lava1` `_surface`
+  emission (`75`, `wait 1.25`) against recessed cool-blue clerestory skylights (`sfloor4_4`, `135`, `wait 0.9`) and subtle
+  volcanic charcoal haze (`fog "0.0011 0.06 0.05 0.06"`), eliminating the flat neon-red wall wash; added `ambient_drone` and
+  `ambient_suck_wind`.
+- **Vaulted ceilings & layered wall relief:** Added sloped steel roof haunches, transverse I-beams with 45° knee-braces,
+  longitudinal gantry purlins, recessed skylight wells with mullions, stepped wall buttresses, riveted steel dado/cornice
+  bands, and clamped foundry pipes across all 5 beats.
+- **Per-beat flourish & sightline fixes:** Beat 1: 3 recessed glowing smelter grates on back wall, iron lava-gutter grating
+  strips, overhead hoist winch housing. Beat 2: riveted abutment piers with corbel brackets, molten side-wall lava chutes,
+  grand chamfered transition archway. Beat 3: chamfered anvil-altar pedestal with overhead spotlight housing (`light3_1`),
+  flanking iron pilasters & ember grates, hanging iron lanterns, sculpted keystone (`wmet3_1`) doorway. Beat 4: replaced the
+  obstructive foreground portal frame with a high cantilevered overhead iron crane jib (`Z = 396..418`), pouring molten chutes,
+  recessed furnace arches, distant silhouette maintenance catwalks & hanging chains, and a spotlighted landing platform.
+  Beat 5: replaced floor-standing monkey-bar posts with an unobstructed wall-to-wall bolted overhead gantry truss, riveted
+  shrine abutment piers, and a vaulted Foundry Shrine Arch with a molten lava-fall behind an ornate 3D iron filigree grate.
+- **Verified:** 0 leaks, 0 light-in-solid warnings, 0 missing textures; `vr_rope_info` confirmed all 9 rope/chain/pole
+  entities match exact coordinates/lengths on server & client; `vr_scenario validate` -> `394 files | 0 with errors | 0 missing`;
+  all 6 views visually verified in `scratch/vrropesdemopolish_views.png`.
 ## The lookout's doorway: the rope beam on a door frame, onto the deck with no mantle (branch agent/lookout2, 2026-12-04)
 
 Follow-up to "The lookout" above. His words after trying it (2026-12-04): a wooden doorway frame on top of the tower at
@@ -21180,6 +21232,22 @@ Each run first on origin/next's build (a146876f1), then on the branch. Fix kind:
 | SCNRUNSUM failed vs FAIL lines | testdebt2's fix holds: shard 2/8, 31 failed = 31 FAIL lines. Every one of them was a "leak" of vr_test_handblood (0 -> -1), a readout the view sets each frame | test (vr_scenario.cpp leakNotToggles: vr_test_handblood, vr_test_attachblood) | 31 FAIL -> env_damage OK |
 | climb_test hknight batched, agrunt 74, flatgrabthrow crates | not reached (budget). flatgrabthrow: sysitems2's VR_Grab_CanTake keeps the old flat rules for a carry prop, so the cause is elsewhere (VR_FlatGrab_FindTarget's search) | open | - |
 
+## Test debt 4: testdebt3's leftovers (branch agent/testdebt4, 2026-12-04; partial)
+
+Each run first on origin/next's build (16637ceb1), then on the branch. Fix kind: game / test / flaky / open.
+
+| Test | Cause | Fix | Before -> after |
+|---|---|---|---|
+| agrunt 91 staggering barrel | The grab speed check (VR_AG_HandGrab) took the weapon's speed at its origin; a staggering ragdoll swings its barrel, so a hand moving with the barrel read 1.8-2.8 m/s against it, over vr_agrunt_grab_speed 1.25. Fails alone too on seed 1 | game (vr_armedgrunt.cpp VR_AG_PointVel): the weapon's speed at the point the hand takes (its origin's motion plus its turn's at that point, from vr_ag_was_o1 / _a1, the model's axes as drawn); the 1.25 limit kept | 0/1 (8/9) -> 1/0 (9/9; the press now reads 1.16 m/s). A fast hand still refused: test 36 "a punch through it" too fast 1, test 19 5/0, 68 4/0, 69 10/0. A thrown gun or a loose prop is not taken through this check (VR_Carry_Handtouch), unchanged |
+| flatgrabthrow crates (crate, push, far) | deskcam (91fc18b65, 12-01) put the flat eye at the body's eye height: 24.9 units over the origin (was 19.9). A 20-degree look at a crate 28 units ahead now meets its far top corner 1.65 m away, past the 1.25 m reach: "nothing grabbable in reach" | test: those crates looked at 28 degrees down (the crosshair meets the top 1.13 m away, as the old eye's did; the drags hold alike, push's distance check 28 -> 15) | 46/18 -> 64/0 (ragpush's ogre passed too) |
+| ragdoll climb_test drop | his promoted vr_ragdoll_active_env_hang 30 s (tunables promote 59480617a, 12-04; was 1.8): every hanger still hung at the test's 900 frames ("no end", up at z 156) | test: the drop case waits 3700 frames (30 s x 1.65) | drop 0/6 -> 5/6 (25-42 s hangs) |
+| climb_test hknight | never grabs in the batched (undrawn, TB_NODRAW) runs: "no grab" in pull, drop and hit | open (not reached) | pull/hit 5/6, drop 5/6 |
+| ragtest death row | base 42/1: "grab: ragact: grab on monster_army: NOT begun in 3.0 s" (no "stumble" failure on this run) | open (on test_flaky.txt already) | 42/1 |
+| agrunt 74 | alone 1/0 on the base; the batch-order state leak (test_flaky.txt's notes) | open (not reached) | - |
+| flatprocreload matrix, runall batch | not reached (budget) | open | - |
+
+Note for him: 30 s for vr_ragdoll_active_env_hang is the value ledgebreak_test.sh sets with `tune` (written to
+tunables.cfg at quit); if it reached his tunables.cfg from a test run rather than by choice, 1.8 was the shipped default.
 ## ropephys2: the three rope regressions fixed, a carried loose piece held as a climbed rope (branch agent/ropephys, 2026-12-04)
 
 Continues "ropephys" (moved from tree dagger to round25 mid-task). Each failure compared with origin/next first (its
