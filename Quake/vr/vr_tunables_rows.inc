@@ -3484,7 +3484,7 @@ QVR_TUNABLE_SLIDER(vr_grass_crush_radius, "Crush: Radius", 0.0f, 3.0f, 0.05f, "%
 QVR_TUNABLE_SLIDER(vr_grass_blast, "Blast: Strength", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 6.0f, "A blast's push on the grass, times its own.")
 QVR_TUNABLE_SLIDER(vr_grass_blast_radius, "Blast: Radius", 0.25f, 3.0f, 0.05f, "%.2fx", 0.1f, 6.0f, "A blast's ring of flattened grass, times its own radius.")
 QVR_TUNABLE_SLIDER(vr_grass_blast_time, "Blast: Time", 0.2f, 5.0f, 0.1f, "%.1f s", 0.1f, 20.0f, "The ring goes out and the grass it flattened springs back in this time.")
-QVR_TUNABLE_SLIDER(vr_grass_gust, "Wind: Gust Speed", 0.0f, 4.0f, 0.05f, "%.2fx", 0.0f, 10.0f, "How fast the wind's gusts come (Options > Graphics > Grass Wind: their strength).")
+QVR_TUNABLE_SLIDER(vr_grass_gust, "Wind: Gust Speed", 0.0f, 4.0f, 0.05f, "%.2fx", 0.0f, 10.0f, "How fast the wind's gusts come (Advanced Settings > Graphics > Grass Wind: their strength).")
 QVR_TUNABLE_SLIDER(vr_grass_blade_width, "Blade: Width", 1.0f, 10.0f, 0.25f, "%.2f u", 0.25f, 20.0f, "A blade's width at its widest (each 0.75..1.25 times; pointed tip). Rebuilds the grass.")
 QVR_TUNABLE_SLIDER(vr_grass_blade_min, "Blade: Shortest", 1.0f, 32.0f, 0.5f, "%.1f u", 0.5f, 64.0f, "The shortest tuft's height (Grass Height scales both). Rebuilds the grass.")
 QVR_TUNABLE_SLIDER(vr_grass_blade_max, "Blade: Tallest", 2.0f, 48.0f, 0.5f, "%.1f u", 0.5f, 96.0f, "The tallest tuft's height; most are short. Rebuilds the grass.")
