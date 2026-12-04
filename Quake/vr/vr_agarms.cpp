@@ -295,12 +295,18 @@ struct RetryTally
 {
     int solves{0};
     int fired[2]{0, 0}, taken[2]{0, 0};
+    // (vr_agarms_retry_stats every: the frames the fix moved the elbow over 0.01 units, how far on average and most;
+    // the wrist's most)
+    int   moved[2]{0, 0};
+    float elbowSum[2]{0.f, 0.f}, elbowMost[2]{0.f, 0.f}, wristMost[2]{0.f, 0.f};
 };
 
 struct State
 {
     Skin       skins[maxModels];
     RetryTally retry[maxModels]; // (each skins[]'s)
+    int        retryEvery{0};    // (vr_agarms_retry_stats every: printed every this many frames, on this frame last)
+    int        retryPrinted{-1};
     Ent        ents[maxEnts];
     Lod        lods[maxEnts]; // (each ents[]'s)
     Err        errs[errTags];
@@ -326,6 +332,43 @@ struct State
     int                msgN{0};
 };
 State state;
+
+// vr_agarms_retry_stats (skinretry): a line a model with solves, "agarms retry: <model> solves N right fired F taken T
+// left fired F taken T", then "agarms retry: end".
+void retryPrint()
+{
+    for (int i = 0; i < maxModels; i++)
+    {
+        const RetryTally& rt = state.retry[i];
+        if (state.skins[i].model && rt.solves > 0)
+        {
+            Con_Printf("agarms retry: %s solves %d right fired %d taken %d left fired %d taken %d (vr_agarms_skin_retry %g)\n",
+                       state.skins[i].model->name,
+                       rt.solves,
+                       rt.fired[0],
+                       rt.taken[0],
+                       rt.fired[1],
+                       rt.taken[1],
+                       static_cast<double>(vr_agarms_skin_retry.value));
+            for (int s = 0; s < 2; s++)
+            {
+                if (rt.moved[s] > 0)
+                {
+                    Con_Printf(
+                        "agarms retry: %s %s: the fix moved its elbow in %d frames, by %.2f on average, %.2f most; "
+                        "its wrist %.2f most\n",
+                        state.skins[i].model->name,
+                        s == 0 ? "right" : "left",
+                        rt.moved[s],
+                        static_cast<double>(rt.elbowSum[s] / static_cast<float>(rt.moved[s])),
+                        static_cast<double>(rt.elbowMost[s]),
+                        static_cast<double>(rt.wristMost[s]));
+                }
+            }
+        }
+    }
+    Con_Printf("agarms retry: end\n");
+}
 
 // The client's state cleared (a map, a load, a disconnect: cl_entities and cl.time start over): each entity's arms and
 // last solve forgotten. Kept by entity number, the next map's entity of the same number took the old one's on (its
@@ -1308,6 +1351,8 @@ struct ArmOut
     // (skinretry, solveArm: 0 its upper arm clear (no retry), 1 retried with its inner skin weighed but the first elbow
     // kept, 2 the retry's elbow taken)
     int skinRetry{0};
+    // (vr_agarms_retry_stats every, a fired retry: how far the fix moved its elbow and wrist this frame: solveArm)
+    float retryElbowMoved{0.f}, retryWristMoved{0.f};
 };
 
 // The robust solve's limits each frame (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies the elbow keeps out
@@ -1338,6 +1383,7 @@ struct Limits
     bool  natural{vr_agarms_natural.value != 0.f}; // rigauto1: the natural solve (solveArmOnce)
     bool  skinCost{false}; // (rigauto1b, solveArm's retry: its upper arm's inner skin weighed, as arm_clear tests it)
     bool skinRetry{vr_agarms_skin_retry.value != 0.f}; // (skinretry: that retry run; 0 as before: it chose the same elbow)
+    bool retryMeasure{state.retryEvery > 0};           // (... and what it moved measured: vr_agarms_retry_stats every)
     // The global relaxation (his words 2026-11-30, dazzle item 4: "all the IK constraints and rigs should be relaxed a little
     // bit for every armed humanoid"; ROUND26.md "dazzle6"): vr_agarms_relax widens every joint's range (the shoulder's cone
     // and twist and the clavicle's, solvePrepare; the wrist's most here), vr_agarms_soft the share of a limit's pull off
@@ -1785,14 +1831,14 @@ ArmOut solveArmOnce(const Side&      sd,
 // An arm solved (solveArmOnce); vr_agarms_arm_clear: one whose upper arm is still in the torso however its elbow turns
 // (a straight arm by its side, a hand across the chest) has its wrist turned about the shoulder out of it, the hand
 // easing off its goal (its weapon with it), and is solved again.
-ArmOut solveArm(const Side&      sd,
-                int              s,
-                const glm::vec3& S0,
-                const glm::quat& cq,
-                rigpose::Rigid   H,
-                const glm::vec3* prevElbow,
-                const glm::vec3& pole,
-                const Limits&    lim = Limits{})
+ArmOut solveArmCore(const Side&      sd,
+                    int              s,
+                    const glm::vec3& S0,
+                    const glm::quat& cq,
+                    rigpose::Rigid   H,
+                    const glm::vec3* prevElbow,
+                    const glm::vec3& pole,
+                    const Limits&    lim)
 {
     ArmOut o = solveArmOnce(sd, s, S0, cq, H, prevElbow, pole, lim);
     if (o.armIn <= armClearSlack || o.armAt < 0.5f)
@@ -1855,6 +1901,29 @@ ArmOut solveArm(const Side&      sd,
                    o.stretch);
     }
     return o2;
+}
+
+// solveArmCore; vr_agarms_retry_stats every (skinretry): an arm whose skin retry fired solved again as before skinretry
+// (vr_agarms_skin_retry 0), what the fix moved this frame kept (its elbow and wrist; the same last places).
+ArmOut solveArm(const Side&      sd,
+                int              s,
+                const glm::vec3& S0,
+                const glm::quat& cq,
+                rigpose::Rigid   H,
+                const glm::vec3* prevElbow,
+                const glm::vec3& pole,
+                const Limits&    lim = Limits{})
+{
+    ArmOut o = solveArmCore(sd, s, S0, cq, H, prevElbow, pole, lim);
+    if (o.skinRetry > 0 && lim.skinRetry && lim.retryMeasure)
+    {
+        Limits l0         = lim;
+        l0.skinRetry      = false;
+        const ArmOut b    = solveArmCore(sd, s, S0, cq, H, prevElbow, pole, l0);
+        o.retryElbowMoved = glm::length(o.elbow - b.elbow);
+        o.retryWristMoved = glm::length(o.W - b.W);
+    }
+    return o;
 }
 
 [[nodiscard]] glm::quat nlerpQ(const glm::quat& a, glm::quat b, float f)
@@ -3206,6 +3275,18 @@ bool solveFinish(SolveJob& j, Placed& result)
         {
             rt.fired[s] += arms[s].skinRetry > 0 ? 1 : 0;
             rt.taken[s] += arms[s].skinRetry == 2 ? 1 : 0;
+            if (arms[s].retryElbowMoved > 0.01f || arms[s].retryWristMoved > 0.01f)
+            {
+                rt.moved[s]++;
+                rt.elbowSum[s] += arms[s].retryElbowMoved;
+                rt.elbowMost[s] = za::max(rt.elbowMost[s], arms[s].retryElbowMoved);
+                rt.wristMost[s] = za::max(rt.wristMost[s], arms[s].retryWristMoved);
+            }
+        }
+        if (state.retryEvery > 0 && host_framecount % state.retryEvery == 0 && state.retryPrinted != host_framecount)
+        {
+            state.retryPrinted = host_framecount;
+            retryPrint();
         }
     }
     const bool glitch = agglitch::watching(num) ||
@@ -3963,30 +4044,25 @@ namespace
 // natural solve's skin retry (its upper arm's skin still in the torso: the elbow chosen again with the inner skin
 // weighed) and how many took the retry's elbow; vr_agarms_skin_retry says whether that weighing counts. A line
 // "agarms retry: <model> solves N right fired F taken T left fired F taken T". `vr_agarms_retry_stats 0` resets.
+// `vr_agarms_retry_stats every <frames>`: those lines every that many frames with solves (0 stops): a test's whole run
+// counted (the last print before it quits).
 void retryStats_f()
 {
-    const bool reset = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) == 0;
-    for (int i = 0; i < maxModels; i++)
+    if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(1), "every"))
     {
-        RetryTally& rt = state.retry[i];
-        if (reset)
+        state.retryEvery = za::max(Q_atoi(Cmd_Argv(2)), 0);
+        return;
+    }
+    if (Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) == 0)
+    {
+        for (RetryTally& rt : state.retry)
         {
             rt = RetryTally{};
-            continue;
         }
-        if (state.skins[i].model && rt.solves > 0)
-        {
-            Con_Printf("agarms retry: %s solves %d right fired %d taken %d left fired %d taken %d (vr_agarms_skin_retry %g)\n",
-                       state.skins[i].model->name,
-                       rt.solves,
-                       rt.fired[0],
-                       rt.taken[0],
-                       rt.fired[1],
-                       rt.taken[1],
-                       static_cast<double>(vr_agarms_skin_retry.value));
-        }
+        Con_Printf("agarms retry: reset\n");
+        return;
     }
-    Con_Printf("agarms retry: %s\n", reset ? "reset" : "end");
+    retryPrint();
 }
 
 // vr_agarms_info: each armed model's skin (its rest joints in its body's space: QC's rows read them).
