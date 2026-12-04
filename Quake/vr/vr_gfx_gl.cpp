@@ -366,13 +366,15 @@ vec3 hoseShade()
 // (polechainmat) Pattern 2, dark weathered Quake blue-steel metal pole: forged iron pitting, raised rust crust &
 // mottled oxidation patches, welded pipe collars with recessed seam grooves, scratches, strong tangent-space normal
 // bump, crevice AO, roughness/specular contrast, and 2-step desktop GL parallax.
-vec4 metalPoleSample(float th, float s, float r)
+// `noise`: its broad, fine and micro noise (rvrope P2: metalPoleShade's tint reuses its main sample's).
+vec4 metalPoleSample(float th, float s, float r, out vec3 noise)
 {
     vec3 p = vec3(cos(th) * r, sin(th) * r, s);
     float nBroad = tubeNoise(p * 0.28);
     float nMed   = tubeNoise(p * 0.95 + vec3(7.3, -4.1, 2.9));
     float nFine  = tubeNoise(p * 2.85 + vec3(-3.7, 9.2, 5.1));
     float nMicro = tubeNoise(p * 6.40 + vec3(4.1, 2.3, -6.7));
+    noise = vec3(nBroad, nFine, nMicro);
     // Welded pipe collars every 32 units: raised collar band, bolt bumps, deep flanking seam grooves.
     float dz     = abs(fract(s / 32.0 + 0.5) - 0.5) * 32.0;
     float band   = 1.0 - smoothstep(0.95, 1.40, dz);
@@ -391,6 +393,11 @@ vec4 metalPoleSample(float th, float s, float r)
             + 0.26 * band + 0.14 * bolts - 0.44 * groove
             + 0.22 * crust - 0.40 * pit - 0.16 * scratch;
     return vec4(clamp(h, 0.0, 1.0), rustMask, band + bolts * 0.5, scratch);
+}
+vec4 metalPoleSample(float th, float s, float r)
+{
+    vec3 unused;
+    return metalPoleSample(th, s, r, unused);
 }
 vec3 metalPoleShade()
 {
@@ -420,7 +427,8 @@ vec3 metalPoleShade()
         eu  = vec3(-sin(th), cos(th), 0.0);
     }
 #endif
-    vec4 m0 = metalPoleSample(th, s, r);
+    vec3 n0;
+    vec4 m0 = metalPoleSample(th, s, r, n0);
     float eps = max(0.07, 0.045 * r);
     float hu1 = metalPoleSample(th + eps / r, s, r).x;
     float hv1 = metalPoleSample(th, s + eps, r).x;
@@ -428,10 +436,9 @@ vec3 metalPoleShade()
     float gu = clamp(((hu1 - m0.x) / eps) * huBump, -2.8, 2.8);
     float gv = clamp(((hv1 - m0.x) / eps) * huBump, -2.8, 2.8);
     vec3 bent = normalize(nrm - gu * eu - gv * vec3(0.0, 0.0, 1.0));
-    vec3 p = vec3(nrm.xy * r, s);
-    float nBroad = tubeNoise(p * 0.28);
-    float nFine  = tubeNoise(p * 2.85 + vec3(-3.7, 9.2, 5.1));
-    float nMicro = tubeNoise(p * 6.40 + vec3(4.1, 2.3, -6.7));
+    float nBroad = n0.x; // (the same point's noise as m0's: nrm is th's)
+    float nFine  = n0.y;
+    float nMicro = n0.z;
     // Dark weathered Quake blue-steel base (multiplies tubeLit/tubeLamp carrying Albedo = dark blue-steel) + earthy dark rust.
     vec3 steelTint = mix(vec3(0.64, 0.78, 1.04), vec3(1.06, 1.18, 1.38), nFine * 0.55 + nMicro * 0.45);
     steelTint = mix(steelTint, vec3(1.26, 1.38, 1.62), clamp(m0.w * 0.65 + m0.z * 0.35, 0.0, 1.0) * (1.0 - m0.y));
