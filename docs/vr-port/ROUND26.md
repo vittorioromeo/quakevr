@@ -22814,3 +22814,50 @@ archive/CHECKLIST_REORG.md, every original line's fate in the tree's scratch/clt
   vr_rigstudio_map keeps that map (vr_rigstudio.cpp open_f) instead of loading it again, which ended the scene ("a new
   game started meanwhile"). Outside a scene it still loads the room fresh.
 - Checks: checklist_tests_check 493/0, fold check 45/0, `vr_scenario validate` 0 errors, runall flat 7/0 and VR 12/0.
+
+## grasslook: grass in Quake's own style: tufts, a blocky pixel texture, a bend along the whole blade (branch agent/grasslook, 2026-12-04)
+
+His feedback on grass2: "cartoonish" (a bright lime, smooth, thin, even carpet) and "the bending was a bit weird, it seemed
+to bend only at one point". Target: his three paintovers (review/grass_refs/ref1-3.webp): muted olive/khaki/straw, chunky
+nearest-filtered texels, wide pointed blades in tufts with bare floor between, dark roots, lighter tips.
+
+- **Shape** (vr_grass.cpp buildForWorld): the floor grows **tufts**, `vr_grass_spacing` (16) units apart on average at
+  vr_grass_density 1 (density = tufts per area), `vr_grass_clump` (8) blades each (0.6..1.4x; kelp under half),
+  fanning out of one root (each blade's forward points out of the tuft, roots within 0.45 of a blade width), in value-
+  noise patches with bare floor between (`vr_grass_bare` 0.25). Heights `vr_grass_blade_min/max` (9/24 units, most short,
+  each blade 0.6..1 of its tuft's), width `vr_grass_blade_width` (6, a leaf: widest a little above the root, pointed
+  tip). Each blade leans out of its tuft by its own amount (`vr_grass_lean` 1x; some droop). Every blade's root is
+  checked (solid, lava, slime, sky; water must match its tuft's). Changing a shape tunable rebuilds at once (~9 ms).
+- **Colour**: an olive / khaki / pale khaki / dead-straw palette (the refs' swatches) scaled to the luma of the floor's own
+  texels round the tuft (5 samples), the floor's colour mixed in (`vr_grass_floor_mix` 0.15), `vr_grass_desat` 0,
+  `vr_grass_bright` 1.4, lit by the floor's lightmap and the dynamic lights; dark roots (`vr_grass_root` 0.35), lighter
+  tips turning toward straw (`vr_grass_tip` 1.35). Kelp: dark grey-greens in the same style.
+- **Pixel texture** (fragment shader): texels `vr_grass_texel` (1 unit) square in the blade's own space (they bend with
+  it), each one 4-step mottled (`vr_grass_mottle` 0.35), `vr_grass_speckle` (0.12) dark specks, the root-to-tip shade
+  stepped per texel row. No texture or sampler: a hash (GLES 3.0 safe).
+- **Bend**: the blade is a chain of equal segments (quality 0/1/2: 2/3/4 segments, was 1/2/3), each turned theta * s^1.4
+  at its middle s: the whole blade curves, more toward the tip, its length kept; theta = the summed lean, wind and
+  interaction (at most `vr_grass_bend_max` 95 deg). The old shader put each row at H*t along one angle (a hinge at the
+  middle row). Wind, blasts and bends all go through it. CPU replica `bladeSpine` (vr_grass_test checks it).
+- **Interaction tunables**: `vr_grass_bend` 1.55 (strength), radii `vr_grass_bend_player` 36 u, `_monster` 1x (by size),
+  `_prop` 1x (props, corpses, ragdoll limbs), `_projectile` 20 u (models with a trail, or small and fast: nails);
+  `vr_grass_recover` 1.8 s and `vr_grass_spring` 0.3 (the wake's overshoot: its strength swings below zero, bending the
+  blades back past upright); `vr_grass_blast` 1x, `_blast_radius` 1x, `_blast_time` 1.4 s (its swing uses the spring);
+  `vr_grass_gust` 1x (gust speed; vr_grass_wind stays the strength). All in Debug > Tunables > Graphics > Grass, live.
+- **Debug**: `vr_grass_walk [speed]` (Debug > Grass: Walker Crossing): an unseen walker crosses 80 ahead of you, left to
+  right, to watch the bend and the wake from aside. vr_grass_walk and vr_grass_blast now aim by the eyes' yaw (in VR
+  cl.viewangles is not where you look).
+- **GPU**: 64-byte instances (a 4th attribute: the floor colour and a seed), 4 instanced attributes; the uniform block
+  gained 3 vec4s (also in the fragment stage).
+- Proof (scratch/grasslook_*.png in the dagger tree): grass_e1m1's field, near and far, against ref1/ref3; the walker's
+  bend (21% of the view changed, back to the still image within 1 s) and a blast (the ring flattened, standing again
+  by 0.5 s). Grass on the field: 1.1-1.2x the floor's luma on moss, about the refs' hue (r:g:b 1.17:1:0.56, refs 1.09:1:0.58).
+- Perf (e1m3 in the grass, LTO, --exclusive, real clock, 300 frames, CPU/GPU ms a frame, both eyes; this run's grass 0
+  baseline 1.65/1.16): quality 0 +0.09/+0.05, 1 +0.17/+0.11, 2 +0.20/+0.18 (grass2: +0.18/+0.14, +0.22/+0.21,
+  +0.43/+0.13). e1m3: 15.5k blades (791 kelp), 0.99 MB, build 8.9 ms (grass2: 13.3k, 0.64 MB).
+- Tests: vr_grass_test 48/0 (new: the bent spine curves along its length, length kept, turns growing to the tip, no
+  joint over 40% of the bend; tufts of about vr_grass_clump blades; vr_grass_clump 3 rebuilds live with smaller tufts and
+  back to the same grass). vr_multiview_check 101/0; tunables_test 39+20+3/0; `-glescompat -glesclipcontrol`: grass
+  compiled, 1.03M samples, no shader errors.
+- Open: the refs are paintovers of his headset view; the shots use grass_e1m1's field from vr_grass_goto (same floor,
+  not his exact camera). Colour judged against his refs at low-res mock eyes (his game was running).

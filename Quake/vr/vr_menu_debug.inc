@@ -572,6 +572,9 @@ za::Vector<Item> pageDebugLogging()
         command("Grass: Blast Ring", "vr_grass_blast")
             .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
                   "reaches flattens outward and springs back (Grass Interaction on)."),
+        command("Grass: Walker Crossing", "vr_grass_walk")
+            .help("vr_grass_walk [speed]: an unseen walker crosses the grass 80 units ahead of you, left to right: "
+                  "watch the blades curve away from its feet and spring back behind it (Tunables > Graphics > Grass)."),
         command("Grass: GPU Probe", "vr_grass_probe")
             .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
                   "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),
