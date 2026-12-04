@@ -25,10 +25,15 @@ struct TouchTest
 };
 TouchTest             touchTest; // seat-shared: a test's state
 constexpr const char* touchTestName = "vr_rope_touch_test";
-constexpr int         touchSettle   = 144;   // frames a rope settles
-constexpr int         touchHold     = 36;    // frames a still toucher is watched
-constexpr float       touchSlow     = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
-constexpr float       touchRest     = 0.05f; // units/s: a rope this slow is at rest (rested)
+constexpr int         touchSettle   = 144; // frames a rope settles
+constexpr int         touchHold     = 36;  // frames a still toucher is watched
+// (ropephys2) A carried loose piece: through the fist this near its grip channel's way (degrees), wrapped as a climbed
+// rope (the climbing plays' thumb 60; the middle finger round it at least this far, degrees)
+constexpr float touchChannelSlant = 15.f;
+constexpr float touchThumbLeast   = 60.f;
+constexpr float touchFingersLeast = 180.f;
+constexpr float touchSlow         = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
+constexpr float touchRest         = 0.05f; // units/s: a rope this slow is at rest (rested)
 
 void touchTestEnd(TouchTest& t)
 {
@@ -441,6 +446,40 @@ void touchTestFrame()
                     t.tally.check(off < 1.f,
                                   touchTestName,
                                   va("the carried point sits in the drawn fist's middle (%.2f units off it)", off));
+                    // (ropephys2) Through the fist along its grip channel (the points either side of the carried one,
+                    // as the server lays them, against the drawn channel), and the fingers round it as on a climbed
+                    // rope (ropeWraps, thumbHolds: the climbing plays' checks).
+                    const za::SizeT cp  = static_cast<za::SizeT>(lr->carryPoint);
+                    const glm::vec3 way = lr->p[cp + 1 < lr->p.size() ? cp + 1 : cp] - lr->p[cp > 0 ? cp - 1 : cp];
+                    const float slant = glm::length(way) > 1e-3f
+                                            ? glm::degrees(
+                                                  za::acos(za::min(1.f, za::fabs(glm::dot(glm::normalize(way), dir)))))
+                                            : 90.f;
+                    t.tally.check(slant < touchChannelSlant,
+                                  touchTestName,
+                                  va("the piece runs through the fist along its grip channel (%.1f degrees off it, at "
+                                     "most %.0f)",
+                                     slant,
+                                     touchChannelSlant));
+                    RopeWrap    wrap;
+                    const int   wrapped = ropeWraps(wrap);
+                    const char* thumb   = "";
+                    const bool  round   = thumbHolds(wrap, wrapped, touchThumbLeast, thumb);
+                    t.tally.check(wrapped >= 1 && wrap.fingers >= touchFingersLeast && round,
+                                  touchTestName,
+                                  va("the fingers wrap it as a climbed rope: the middle finger %.0f degrees round (at "
+                                     "least %.0f); %s",
+                                     wrapped ? wrap.fingers : 0.f,
+                                     touchFingersLeast,
+                                     thumb));
+                    Con_Printf(
+                        "%s: the loose piece in the fist: %.2f units off its middle, %.1f degrees off its "
+                        "channel, the middle finger %.0f degrees round it, the thumb %.0f\n",
+                        touchTestName,
+                        off,
+                        slant,
+                        wrapped ? wrap.fingers : 0.f,
+                        wrapped ? wrap.thumb : 0.f);
                 }
                 else
                 {

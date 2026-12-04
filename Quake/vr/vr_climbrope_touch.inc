@@ -33,6 +33,23 @@ constexpr glm::vec3 carrySeat{-0.0453f, 0.f, -0.0744f};
     return at + hands::redirect(local * units::metresToUnits(), progs::fieldVec(pl, hf.rot));
 }
 
+// (ropephys2, his VR note 2026-12-04: a loose piece held as a climbed rope is) The way through the closed fist: the
+// drawn hand's grip channel (forward, right, up in the hand's frame; the off hand's mirrored), as vr_rope_touch_test
+// measures it on the drawn hand. A carried piece's points either side of the carried one lie along it.
+constexpr glm::vec3 carryChannel{0.06f, -0.10f, 0.99f};
+
+// The way a loose rope runs through player `pl`'s hand `hand` (unit; its up without its turn).
+[[nodiscard]] glm::vec3 carryChannelAt(edict_t* pl, int hand)
+{
+    const progs::HandFields& hf = progs::handFields(hand);
+    if (hf.rot < 0)
+    {
+        return glm::vec3{0.f, 0.f, 1.f};
+    }
+    const glm::vec3 local{carryChannel.x, hand == 0 ? -carryChannel.y : carryChannel.y, carryChannel.z};
+    return glm::normalize(hands::redirect(local, progs::fieldVec(pl, hf.rot)));
+}
+
 // A cut asked for this frame (done after the frame's ropes: cutRopes).
 struct CutAsk
 {
@@ -625,8 +642,9 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
 }
 
 // (ropecut) A loose rope's carrying hand this frame: true and its point's way from `from` (where it is) to `to` (the
-// hand); false: none (or let go: the grip released, the player gone or dead).
-[[nodiscard]] bool carryHold(Rope& r, glm::vec3& from, glm::vec3& to)
+// hand), `axis` the way it runs through the fist (carryChannelAt); false: none (or let go: the grip released, the
+// player gone or dead).
+[[nodiscard]] bool carryHold(Rope& r, glm::vec3& from, glm::vec3& to, glm::vec3& axis)
 {
     if (r.carryClient < 0)
     {
@@ -643,6 +661,7 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
         return false;
     }
     to   = carrySeatAt(pl, r.carryHand); // (ropephys: in the fist's middle)
+    axis = carryChannelAt(pl, r.carryHand);
     from = r.p[static_cast<za::SizeT>(r.carryPoint)];
     if (glm::distance(from, to) > 64.f)
     {

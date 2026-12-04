@@ -207,6 +207,11 @@ void setPump(int client, const glm::vec3& accel);
 
 // Client: QVR_SVC_CLIMBROPE.
 void parse();
+// Client (ropephys2): QVR_SVC_ROPECARRY.
+void parseCarry();
+// Client (ropephys2): the loose rope your hand `hand` carries, as drawn through it: its carried point `at`, its way
+// there `up` (unit), its `thickness` (vr_view_hands.cpp ropeHeld: the fingers wrap it as a climbed rope). False: none.
+[[nodiscard]] bool carriedLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness);
 
 // Client: each eye's opaque scene: the ropes.
 void drawOpaque();

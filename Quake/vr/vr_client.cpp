@@ -1618,6 +1618,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_CLIMBROPE:
             climbrope::parse();
             break;
+        case QVR_SVC_ROPECARRY:
+            climbrope::parseCarry(); // (ropephys2: who carries a loose rope)
+            break;
         case QVR_SVC_LANCECHARGE:
             lancecharge::parse();
             break; // Dwell's Crystal Lance's charge (vr_lancecharge.cpp)

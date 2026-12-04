@@ -314,6 +314,8 @@ struct ClientRope
     glm::vec3 endWas[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 sway[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     double    swayTime{-1.0};
+    // (ropephys2) A loose rope carried (QVR_SVC_ROPECARRY): the carrier's client slot (-1: none), hand, point
+    int carrySlot{-1}, carryHand{0}, carryPoint{0};
 };
 
 // (idlecost) The client's ropes this frame: built (their rings made and uploaded) and drawn (views x ropes), culled
@@ -1672,8 +1674,17 @@ void step(Rope& r, float dt)
     }
     // (ropecut) A loose rope carried: the hand's point held at the hand through the steps (from where it was to where
     // it is now), the rest hanging from it.
-    glm::vec3       carryFrom{0.f}, carryTo{0.f};
-    const za::SizeT carried = carryHold(r, carryFrom, carryTo) ? static_cast<za::SizeT>(r.carryPoint) : n;
+    glm::vec3       carryFrom{0.f}, carryTo{0.f}, carryAxis{0.f, 0.f, 1.f};
+    const za::SizeT carried = carryHold(r, carryFrom, carryTo, carryAxis) ? static_cast<za::SizeT>(r.carryPoint) : n;
+    // (ropephys2: "the part of the rope that you grabbed should sit straight in the middle of the hand") Its points
+    // either side of the carried one laid through the fist along its channel, each on the side it is on (the rope not
+    // turned round in the hand), at its piece's rest.
+    float carrySide = 1.f;
+    if (carried < n && n >= 2)
+    {
+        const glm::vec3 next = carried + 1 < n ? r.p[carried + 1] - r.p[carried] : r.p[carried] - r.p[carried - 1];
+        carrySide            = glm::dot(next, carryAxis) >= 0.f ? 1.f : -1.f;
+    }
     for (int s = 0; s < steps; s++)
     {
         if (r.rider.client >= 0 && r.rider.monkey)
@@ -1689,6 +1700,18 @@ void step(Rope& r, float dt)
             r.pinned[carried] = 1;
             r.p[carried]      = glm::mix(carryFrom, carryTo, static_cast<float>(s + 1) / static_cast<float>(steps));
             r.prev[carried]   = glm::mix(carryFrom, carryTo, static_cast<float>(s) / static_cast<float>(steps));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                const za::SizeT k = side < 0 ? carried - 1 : carried + 1; // (carried - 1 wraps past n at 0)
+                if (k >= n)
+                {
+                    continue;
+                }
+                const glm::vec3 off = carryAxis * (carrySide * static_cast<float>(side) * r.rest[za::min(k, carried)]);
+                r.pinned[k]         = 1;
+                r.p[k]              = r.p[carried] + off;
+                r.prev[k]           = r.prev[carried] + off;
+            }
         }
         verlet::fall(r.p.data(), r.prev.data(), r.pinned.data(), n, h, r.lastStep, pr.damping, sv_gravity.value);
         r.lastStep = h;
@@ -1793,11 +1816,22 @@ void write(sizebuf_t* msg, int num, const Rope* r)
             MSG_WriteShort(msg, za::clamp(static_cast<int>(za::lround(r->face[e][k] * 32000.f)), -32000, 32000));
         }
     }
+    // (ropephys2) A loose rope's carrier, its own message (the flags byte above is full)
+    if (r && r->loose)
+    {
+        const bool carried = r->carryClient >= 0 && r->carryPoint >= 0 && r->carryPoint < n;
+        MSG_WriteByte(msg, protocol::svc_quakevr);
+        MSG_WriteByte(msg, protocol::QVR_SVC_ROPECARRY);
+        MSG_WriteShort(msg, num);
+        MSG_WriteByte(msg, carried ? za::min(r->carryClient + 1, 255) : 0);
+        MSG_WriteByte(msg, carried ? r->carryHand : 0);
+        MSG_WriteByte(msg, carried ? za::min(r->carryPoint, 255) : 0);
+    }
 }
 
 [[nodiscard]] int writeSize(const Rope& r)
 {
-    return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12;
+    return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12 + (r.loose ? 7 : 0);
 }
 
 void send(int num, Rope& r)
@@ -2605,9 +2639,10 @@ struct RopeWrap
     int held = 0;
     for (int h = 0; h < 2; h++)
     {
-        glm::vec3 at, up, thumbPts[4], indexPts[4], palm;
-        float     thick = 0.f, w = 0.f;
-        if (!climb::ropeLine(h, at, up, thick, w) || w < 0.99f ||
+        glm::vec3  at, up, thumbPts[4], indexPts[4], palm;
+        float      thick = 0.f, w = 0.f;
+        const bool climbed = climb::ropeLine(h, at, up, thick, w) && w >= 0.99f;
+        if ((!climbed && !climbrope::carriedLine(h, at, up, thick)) || // (ropephys2: or a loose piece carried)
             !view::drawnFingerPoints(h, handrig::Thumb, thumbPts, palm) ||
             !view::drawnFingerPoints(h, handrig::Middle, indexPts, palm))
         {
@@ -8089,6 +8124,46 @@ mem::Reset serverWorldReset{"climbrope", mem::ResetEvent::ServerWorld, mem::Rese
 // seat-shared: a reset hook
 mem::Reset clientStateReset{"climbrope", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 
+// (ropephys2, his VR note 2026-12-04: a loose piece "should [...] use the same pose as when you're climbing it [...]
+// The part of the rope that you grabbed should sit straight in the middle of the hand") A loose rope your own hand
+// carries, as drawn: its carried point in the drawn fist's middle and the points either side along its grip channel
+// (the server lays them so off the hand it has, a tick old: drawn on the hand as drawn, not a tick behind it), the next
+// ones eased half way to their line.
+void throughFist(ClientRope& c)
+{
+    const za::SizeT n = c.shown.size();
+    const int       k = c.carryPoint;
+    if (c.carrySlot < 0 || c.carrySlot != cl.viewentity - 1 || n < 2 || k < 0 || static_cast<za::SizeT>(k) >= n)
+    {
+        return;
+    }
+    glm::vec3 centre, dir;
+    if (!view::drawnGripChannel(c.carryHand, centre, dir))
+    {
+        return;
+    }
+    const za::SizeT j    = static_cast<za::SizeT>(k);
+    const glm::vec3 next = j + 1 < n ? c.shown[j + 1] - c.shown[j] : c.shown[j] - c.shown[j - 1];
+    const float     sign = glm::dot(next, dir) >= 0.f ? 1.f : -1.f;
+    const glm::vec3 was  = c.shown[j];
+    c.shown[j]           = centre;
+    for (int side = -1; side <= 1; side += 2)
+    {
+        const za::SizeT a = side < 0 ? j - 1 : j + 1; // (j - 1 wraps past n at 0)
+        if (a >= n)
+        {
+            continue;
+        }
+        const float piece = glm::distance(c.shown[a], was);
+        c.shown[a]        = centre + dir * (sign * static_cast<float>(side) * piece);
+        const za::SizeT b = side < 0 ? a - 1 : a + 1;
+        if (b < n)
+        {
+            c.shown[b] = glm::mix(c.shown[b], c.shown[a] + (c.shown[a] - centre), 0.5f);
+        }
+    }
+}
+
 // The client's rope as drawn this frame (and held, the climbers' feet round it): between the last two messages' points
 // as the entities are drawn (CL_LerpPoint's fraction: the server's time between them), so a player hanging on it, drawn
 // there too, stays on it as it swings (P3, ROPES.md "Multiplayer"); a rope the latest message didn't move stands as
@@ -8110,6 +8185,7 @@ const za::Vector<glm::vec3>& shownOf(ClientRope& c)
     {
         c.shown[i] = lerp ? glm::mix(c.prev[i], c.p[i], f) : c.p[i];
     }
+    throughFist(c);
     return c.shown;
 }
 
@@ -9497,6 +9573,52 @@ void parse()
     {
         c.prev = c.p; // (a rope at rest until now, or a new one: no lerp from a stale place)
     }
+}
+
+void parseCarry()
+{
+    const int  num   = MSG_ReadShort();
+    const int  slot  = MSG_ReadByte();
+    const int  hand  = MSG_ReadByte();
+    const int  point = MSG_ReadByte();
+    const auto it    = clientRopes.find(num);
+    if (point < 0 || it == clientRopes.end()) // (a message cut short; a rope not sent)
+    {
+        return;
+    }
+    ClientRope& c = it->second;
+    c.carrySlot   = slot > 0 && (hand == 0 || hand == 1) ? slot - 1 : -1;
+    c.carryHand   = hand;
+    c.carryPoint  = point;
+    c.shownTime   = -1.0;
+}
+
+bool carriedLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness)
+{
+    for (auto& kv : clientRopes)
+    {
+        ClientRope& c = kv.second;
+        if (c.carrySlot < 0 || c.carrySlot != cl.viewentity - 1 || c.carryHand != hand)
+        {
+            continue;
+        }
+        const za::Vector<glm::vec3>& q = shownOf(c);
+        const za::SizeT              j = static_cast<za::SizeT>(c.carryPoint);
+        if (q.size() < 2 || j >= q.size())
+        {
+            continue;
+        }
+        const glm::vec3 d = q[j + 1 < q.size() ? j + 1 : j] - q[j > 0 ? j - 1 : j];
+        if (glm::length(d) < 1e-3f)
+        {
+            continue;
+        }
+        at        = q[j];
+        up        = glm::normalize(d);
+        thickness = c.thickness;
+        return true;
+    }
+    return false;
 }
 
 float clientRopeDistance(const glm::vec3& p)
