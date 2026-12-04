@@ -3377,6 +3377,28 @@ static void M_Options_ResetPreview (void)
 	optionsmenu.preview.hold_time = 0.f;
 }
 
+// QVR BEGIN: vrfps (his words 2026-12-04: "Do not show nor apply the frame rate limit in VR and the VSync options at
+// all"): in VR the Display screen ends before its Vertical Sync and FPS Limit (the spacer above them too); the flat
+// screen shows them. M_Options_Draw follows a headset session starting or ending while it is open.
+static int M_Options_NumItems (int submenu)
+{
+	const int first = options_submenus[submenu].first_item;
+	const int n = options_submenus[submenu].num_items;
+	if (VR_IsActive () && first <= OPT_VSYNC && OPT_FPSLIMIT == first + n - 1)
+		return OPT_VSYNC - 1 - first;
+	return n;
+}
+
+// The Display screen's rows in this mode, *all its rows in any (menu_vr graphicsrowstest).
+int M_Options_DisplayRows (int *all);
+int M_Options_DisplayRows (int *all)
+{
+	const int submenu = M_Options_FindSubmenu (m_video);
+	*all = options_submenus[submenu].num_items;
+	return M_Options_NumItems (submenu);
+}
+// QVR END
+
 void M_Options_Init (enum m_state_e state)
 {
 	int submenu = M_Options_FindSubmenu (state);
@@ -3399,7 +3421,7 @@ void M_Options_Init (enum m_state_e state)
 	}
 
 	optionsmenu.first_item = options_submenus[submenu].first_item;
-	optionsmenu.list.numitems = options_submenus[submenu].num_items;
+	optionsmenu.list.numitems = M_Options_NumItems (submenu); // QVR: vrfps (was options_submenus[submenu].num_items)
 	optionsmenu.last_cursor = &optionsmenu.submenu_cursors[submenu];
 	optionsmenu.subtitle = options_submenus[submenu].description;
 
@@ -4608,6 +4630,18 @@ void M_Options_Draw (void)
 	if (slider_grab && !Key_Seat ()->down[K_MOUSE1]) // QVR: the seat's keys (splitscreen)
 		M_ReleaseSliderGrab ();
 
+	// QVR BEGIN: vrfps: the Display screen's rows for the mode now (a headset session started or ended while it is open)
+	if (m_state == m_video)
+	{
+		const int n = M_Options_NumItems (M_Options_FindSubmenu (m_state));
+		if (n != optionsmenu.list.numitems)
+		{
+			optionsmenu.list.numitems = n;
+			if (optionsmenu.list.cursor >= n)
+				M_List_SelectNextActive (&optionsmenu.list, 0, 1, true);
+		}
+	}
+	// QVR END
 	M_Options_UpdateLayout ();
 	M_List_Update (&optionsmenu.list);
 	
