@@ -21282,3 +21282,36 @@ engine files built in the tree): cut 27/0, monkey_jump 7/0, tip 7/0 there, so al
   (flat) 7/0, vr_rope_wall_test (flat, e4m1) 3/0, rope_climb_test.sh all 17 plays pass, climbhands 9/0 and 6/0,
   flatropecut 5/0, vr_menu_path_check maps/vrcalibration.map 0 missing; a demo recorded through the touch test
   (QVR_SVC_ROPECARRY in it) plays back (timedemo, 1913 frames). Saves don't hold who carries a piece (untouched).
+
+## Test debt 5: a test's tunables never reach a player's file; testdebt4's leftovers (branch agent/testdebt5, 2026-12-04)
+
+- **The leak:** ledgebreak_test.sh's `tune vr_ragdoll_active_env_hang 30` was written to a tunables.cfg at the test's
+  quit, reached his checkout's quakevr/ and was promoted (59480617a, 1.8 -> 30). The default is 1.8 again
+  (vr_tunables.inc, tunables/vr_tunables_ragdoll.hpp regenerated).
+- **A test run never writes tunables.cfg:** VR_TunablesWrite (vr_tunables.cpp) skips the file when QVR_TEST_BACKGROUND
+  is set (the kit's run.ps1, the MP harness mp_harness.py, resets/taa_attach/xr_session_test.sh, the Linux runners) and
+  says so: "tunables.cfg not written: a test run (N tuning constants off its default)". A test of the file itself opts
+  in with QVR_TEST_WRITE_TUNABLES=1 (non-empty): tunables_test.sh runs 1-3, savecfg_test.sh. A normal game is unchanged.
+  New tunables_test.sh run 4: a sentinel tunables.cfg kept byte for byte after `tune` x2 and a quit (before the fix the
+  same run printed "Wrote tunables.cfg (2 tuning constants)" and changed it). tunables_test 15/0 stages, savecfg_test 3/0.
+- **What a run writes in the game folder** (a play run on e1m1, files compared before/after): ironwail.cfg (written at
+  quit; run.ps1 copies ironwail.cfg.baseline back after every run; -noconfigwrite for -Instance copies and the MP
+  harness), tunables.cfg (now never; run.ps1 also empties it before each run), tips_seen.txt (put back from the kit's
+  baseline after each run), cache/prefetch.txt, cache/quit_times.txt, crash/gl_startup.log, startup.log,
+  logs/<date>/ (diagnostics, harmless), history.txt, qconsole.log and id1/autoexec.cfg (the kit's base folder, not the
+  game's). Checklist ticks, body calibration, Rig/Pose/Reload Studio files, proposed_defaults/ and saves are written
+  only by an explicit action (a test that drives one writes it into the run's folder). The runner's game folder is
+  kit/bases/<agent>/<base>, its quakevr a junction to the agent's own worktree (checked for every base: none points to
+  his checkout or Steam). Config writes were left as they are under tests: many tests read the written config
+  (config_sparse, posepromote, settings_page, savecfg); a run in a player's own folder would still write it.
+
+| Test | Cause | Fix | Before -> after |
+|---|---|---|---|
+| tunables leak (item 0) | above | game (vr_tunables.cpp) + test | run 4: file rewritten -> kept; 15/0 |
+| ragdoll climb_test drop | testdebt4 waited 3700 frames for the 30 s hang | test: back to 900 frames (1.8 s hang) | 5/6 at 900 frames (hknight below) |
+| vr_systems_test 87 (flat) | The test's case reset emptied the hand (VRSetHandEmpty) without refreshing its model; after the axe's late blow at 8 units (not stuck, the hand not emptied by the game) the axe stayed the hand's model (STAT_WEAPON), so the client read the loose bayonet's fist as holding the axe (heldIn 0, propInFist 0): V made the empty hand's overhand blow | test (vr_bayonet3_test.cpp: W_SetCurrentAmmoFor after it, as the game's own emptying does). Not a game bug: the game's paths refresh the model | 72/2 -> 74/0 |
+| agrunt 35 (parry) | Seed 1's Knight's Sword grunt (also with stancefix reverted: 5/1) and Crowbar grunt (since stancefix: the random draws' order, as agfix2's note) landed two blows and the third came over 3.5 s later: "2 blows, 0 parried" | test: 8 s for the next blow after a landed one (vr_armedgrunt_play_test.cpp) | 4/2 -> 6/0 (a pass still ends 0.3 s after its parry) |
+| agrunt 48, 248, 276, 74 | alone on this branch: 18/0, 26/0, 54/0, 1/0; batch-only (the batch's state leak, test_flaky.txt) | none | - |
+| climb_test hknight (batched) | At 140 units it stood on the lip's edge; in a batched game (even a batch of one, drawn) it stepped off before the push and lay on the floor below: "no grab". Alone by run.sh it passed | test: the hell knight spawns at 136 (DIST still overrides) | pull/drop/hit/off 5/6 -> 6/6 each |
+| flatprocreload matrix | not reproduced | none | 220/0 |
+| ragtest death row, full runall batch | not reached (budget) | open | - |
