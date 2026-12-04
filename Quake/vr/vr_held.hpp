@@ -300,6 +300,9 @@ void carryCheck_f();
 // The last vr_carry_check's drawn fist gap for hand `h` (1 main, 0 off), in cm (negative: sunk in); 999 when that check
 // found nothing held in it (the tests: vr_bayonet3_test.cpp reads it the frame after asking for a check).
 [[nodiscard]] float lastCarryCheckGap(int h);
+// bayonet7: the same check's drawn handle gap for a thing with a handle (grip::handleEnds): how far the drawn handle is
+// from the drawn fist's grip channel point, in cm; 999 when nothing with a handle was held in it.
+[[nodiscard]] float lastCarryCheckHandle(int h);
 
 // vr_held_report (the tests: attach_test.sh): for each hand, what the server says it carries (STAT_QVR_CARRY*), the entity
 // drawn in it last frame and whether it was (`held_report: off|main carried= ent= drawn= model= x_in_hand= inview=`): its

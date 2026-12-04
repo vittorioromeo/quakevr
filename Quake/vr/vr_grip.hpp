@@ -139,4 +139,10 @@ void              resetServer();
 // settings changed). False: none (not held, or a remote server).
 [[nodiscard]] bool serverPlace(int num, Place& out);
 
+// A thing with a handle (Handle From .. To set; `e` a server entity): its handle's two ends in its model's axes (from
+// its origin), as a force grab's catch holds it (bayonet7's measure: vr_carry_check's handle gap). False: no handle.
+[[nodiscard]] bool handleEnds(edict_t* e, glm::vec3& from, glm::vec3& to);
+// The frame the server took entity `num` with (serverTake: the hand's frame as measured then). False: none kept.
+[[nodiscard]] bool serverTakeFrame(int num, HandFrame& out);
+
 } // namespace qvr::grip

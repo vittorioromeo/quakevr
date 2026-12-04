@@ -198,11 +198,9 @@ void migrate()
     }
 }
 
-// A setting at a key's own default (as numbers when both are): untouched by its config.
-[[nodiscard]] bool atKeyDefault(int slot, int key)
+// Two settings' values the same (as numbers when both are).
+[[nodiscard]] bool sameValue(const char* s, const char* d)
 {
-    const char*  s = cvarAt(slot, static_cast<Key>(key)).string;
-    const char*  d = slots.keyDefault(key);
     char*        endS;
     char*        endD;
     const double x = strtod(s, &endS);
@@ -212,6 +210,12 @@ void migrate()
         return za::fabs(x - y) < 1e-6;
     }
     return !ZA_STRCMP(s, d);
+}
+
+// A setting at a key's own default: untouched by its config.
+[[nodiscard]] bool atKeyDefault(int slot, int key)
+{
+    return sameValue(cvarAt(slot, static_cast<Key>(key)).string, slots.keyDefault(key));
 }
 
 // The slots given shipped defaults since a config version (quakevr/data/props.txt): {the configVersion that gives it, the slot}.
@@ -238,6 +242,24 @@ constexpr ShippedSlot shippedSlots[] = {
 // model a hand takes claims the first free slot: claimSlot) moves that model to another slot, so that the shipped
 // model, which then had a free slot with the keys' defaults, gets its slot's tuning.
 constexpr int squatterMovedVersion = 201;
+
+// configVersion 228 (bayonet7, his flat notes vrtesthall_2026-12-04_10-37-35 / 10-38-30): every shipped slot not listed
+// above that another model had taken moves that model too. His config had the axe's view model in slot 71, claimed while
+// it was free; the loose bayonet shipped there later (unlisted), so his bayonet claimed slot 79 with the keys' defaults:
+// no handle (a force grab's catch held it as it flew in, off the fist) and no tip (its blows judged as the fist's).
+constexpr int unlistedSquattersVersion = 228;
+
+[[nodiscard]] bool listedShipped(int slot)
+{
+    for (const ShippedSlot& s : shippedSlots)
+    {
+        if (s.slot == slot)
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 // The values a player chose for a model in a slot (each key off its key's default; the ID not): a chosen Grip Mode
 // brings the slot's Grip X..Roll with it (the shipped ones are for the shipped mode).
@@ -316,10 +338,16 @@ void moveSquatter(const ShippedSlot& s)
                     model.cStr());
         return;
     }
-    za::Array<za::String, numKeys> squatter;
+    // The squatter takes its ID and the values its config gave it (those off the shipped slot's defaults); a setting at
+    // the slot's default was the shipped model's (bayonet7b: the axe took the loose bayonet's mass, tip and heat), so
+    // it gets the key's default, as in any free slot.
+    Chosen squatter;
     for (int key = 0; key < numKeys; key++)
     {
-        squatter[static_cast<za::SizeT>(key)] = cvarAt(s.slot, static_cast<Key>(key)).string;
+        const cvar_t& var                           = cvarAt(s.slot, static_cast<Key>(key));
+        squatter.set[static_cast<za::SizeT>(key)]   = key == static_cast<int>(Key::ID) ||
+                                                      !sameValue(var.string, var.default_string);
+        squatter.value[static_cast<za::SizeT>(key)] = var.string;
     }
     Chosen chosen;
     if (other >= 0)
@@ -328,10 +356,8 @@ void moveSquatter(const ShippedSlot& s)
     }
     resetSlot(s.slot);
     const int kept = setChosen(s.slot, chosen);
-    for (int key = 0; key < numKeys; key++)
-    {
-        Cvar_SetQuick(&cvarAt(to, static_cast<Key>(key)), squatter[static_cast<za::SizeT>(key)].cStr());
-    }
+    resetSlot(to);
+    setChosen(to, squatter);
     Con_DPrintf("props: slot %d's %s moved to slot %d\n", s.slot, squatterModel.cStr(), to);
     Con_DPrintf("props: slot %d takes %s's defaults, %d values chosen in slot %d\n", s.slot, model.cStr(), kept, other);
 }
@@ -385,6 +411,19 @@ void takeShippedSlots(int fromConfigVersion)
                     model.cStr(),
                     kept,
                     other);
+    }
+    if (fromConfigVersion >= unlistedSquattersVersion)
+    {
+        return;
+    }
+    for (int slot = 0; slot < numSlots; slot++)
+    {
+        const cvar_t& id = cvarAt(slot, Key::ID);
+        if (!listedShipped(slot) && !freeId(id.default_string) && !freeId(id.string) &&
+            ZA_STRCMP(id.string, id.default_string) != 0)
+        {
+            moveSquatter(ShippedSlot{unlistedSquattersVersion, slot});
+        }
     }
 }
 
