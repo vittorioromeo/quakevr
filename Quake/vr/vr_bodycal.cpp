@@ -33,6 +33,7 @@
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_files.hpp"
+#include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
 #include "vr_input.hpp"
 #include "vr_lines.hpp"
@@ -421,13 +422,29 @@ struct Settings
     bool      calibrated{false};
 };
 
+// Flat-screen play poses the default body, never the Body Calibration (his decision 2026-12-04, "Flat uses defaults":
+// it had moved the flat hands and guns ~1.8 u nearer the centre, ROUND26 "flatdefarms"). The settings stay the
+// headset's (the menu and the calibration show and change them); only the readers that pose a body (measuredArmCm,
+// armTweakCm, shoulderOffset, shoulderRise, shoulderSwing, and ownArms, armLengthMetres, shoulderShift from them) give
+// the default body's values, so a flat player's body, as he and others see it, is the default one.
+[[nodiscard]] bool flatDefaults()
+{
+    return flatplay::active();
+}
+
+// The calibration's values pose the body: calibrated, and not in flat-screen play.
+[[nodiscard]] bool posedCalibrated()
+{
+    return calibrated() && !flatDefaults();
+}
+
 // The body as drawn (with the tweaks), or (tweaks false) as measured, or the default body: the fit starts from that, so
-// that what it measures doesn't depend on the tweaks.
+// that what it measures doesn't depend on the tweaks. (Flat-screen play: the default body, no tweaks to take off.)
 [[nodiscard]] Settings current(float eyeHeight, bool tweaks = true)
 {
     Settings s;
     s.scale       = eyeHeight / units::modelEyeHeight;
-    const float t = tweaks ? 1.f : 0.f;
+    const float t = tweaks || flatDefaults() ? 1.f : 0.f;
     s.offset      = shoulderOffset() - (1.f - t) * glm::vec3{vr_body_tweak_shoulders_back.value,
                                                              vr_body_tweak_shoulders_up.value,
                                                              vr_body_tweak_shoulders_out.value};
@@ -440,7 +457,7 @@ struct Settings
     s.fore       = za::max(0.05f, (mf > 0.f ? mf * 0.01f : bf * s.scale * length) + t * armTweakCm(1) * 0.01f);
     s.raise      = shoulderRise() - (1.f - t) * vr_body_tweak_shoulder_rise.value;
     s.swing      = shoulderSwing() - (1.f - t) * vr_body_tweak_shoulder_swing.value;
-    s.calibrated = calibrated();
+    s.calibrated = posedCalibrated();
     return s;
 }
 
@@ -3586,30 +3603,53 @@ bool calibrated()
     return vr_bodycal_upper_arm.value > 0.f && vr_bodycal_forearm.value > 0.f;
 }
 
-float measuredArmCm(int bone)
+namespace
+{
+
+// A bone's measured length as the setting has it (flat-screen play or not: the Arms page's text).
+[[nodiscard]] float settingArmCm(int bone)
 {
     const float v = bone == 0 ? vr_bodycal_upper_arm.value : vr_bodycal_forearm.value;
     return v > 0.f ? CLAMP(10.f, v, 60.f) : 0.f;
 }
 
+} // namespace
+
+float measuredArmCm(int bone)
+{
+    return flatDefaults() ? 0.f : settingArmCm(bone);
+}
+
 float armTweakCm(int bone)
 {
+    if (flatDefaults())
+    {
+        return 0.f;
+    }
     return bone == 0 ? vr_body_tweak_upper_arm.value : vr_body_tweak_forearm.value;
 }
 
 glm::vec3 shoulderOffset()
 {
-    const glm::vec3 base = calibrated() ? glm::vec3{vr_bodycal_shoulders_back.value,
-                                                    vr_bodycal_shoulders_up.value,
-                                                    vr_bodycal_shoulders_out.value}
-                                        : defaultShoulders;
+    if (flatDefaults())
+    {
+        return defaultShoulders;
+    }
+    const glm::vec3 base = posedCalibrated() ? glm::vec3{vr_bodycal_shoulders_back.value,
+                                                         vr_bodycal_shoulders_up.value,
+                                                         vr_bodycal_shoulders_out.value}
+                                             : defaultShoulders;
     return base +
            glm::vec3{vr_body_tweak_shoulders_back.value, vr_body_tweak_shoulders_up.value, vr_body_tweak_shoulders_out.value};
 }
 
 float shoulderRise()
 {
-    return (calibrated() ? vr_bodycal_shoulder_rise.value : defaultRise) + vr_body_tweak_shoulder_rise.value;
+    if (flatDefaults())
+    {
+        return defaultRise;
+    }
+    return (posedCalibrated() ? vr_bodycal_shoulder_rise.value : defaultRise) + vr_body_tweak_shoulder_rise.value;
 }
 
 Arms ownArms()
@@ -3636,7 +3676,11 @@ Arms defaultArms()
 
 float shoulderSwing()
 {
-    return (calibrated() ? vr_bodycal_shoulder_swing.value : defaultSwing) + vr_body_tweak_shoulder_swing.value;
+    if (flatDefaults())
+    {
+        return defaultSwing;
+    }
+    return (posedCalibrated() ? vr_bodycal_shoulder_swing.value : defaultSwing) + vr_body_tweak_shoulder_swing.value;
 }
 
 float armLengthMetres()
@@ -3684,8 +3728,8 @@ const char* measuredLine(int i)
     }
     else
     {
-        lines[n++] = va("Measured: upper arm %.1f cm,", measuredArmCm(0));
-        lines[n++] = va("forearm %.1f cm; shoulders (m)", measuredArmCm(1));
+        lines[n++] = va("Measured: upper arm %.1f cm,", settingArmCm(0));
+        lines[n++] = va("forearm %.1f cm; shoulders (m)", settingArmCm(1));
         lines[n++] = va("%.3f back, %.3f up, %.3f out;",
                         vr_bodycal_shoulders_back.value,
                         vr_bodycal_shoulders_up.value,

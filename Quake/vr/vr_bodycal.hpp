@@ -100,6 +100,9 @@ void               switchShown();
 
 // The arms' settings (vr_cvars.inc): the measurements with the tweaks on top. Uncalibrated, the tweaks go on the default
 // body: the model's arms times Arm Length, its shoulders 4 cm in front of the chest, rising 25 and swinging 20 degrees.
+// Flat-screen play (flatplay::active) poses the default body whatever the settings ("Flat uses defaults", his decision
+// 2026-12-04): measuredArmCm, armTweakCm, shoulderOffset, shoulderRise, shoulderSwing and those built from them give
+// the default body's there; calibrated() and the settings stay the headset's.
 // Whether both arms' lengths are measured (the calibrated arm: the shoulders rise from lower down and reach first).
 [[nodiscard]] bool calibrated();
 // A bone's measured length, real cm (0: not measured, the model's times Arm Length instead): 0 the upper arm (the
