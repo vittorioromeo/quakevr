@@ -2127,6 +2127,13 @@ extern "C" int VR_ClientCommandBudget(const char* s)
     CommandBudget& b = commandBudgets[slot];
     b.tokens         = b.tokens < 0.0 ? cmdBurst : za::min(cmdBurst, b.tokens + (realtime - b.last) * cmdRate);
     b.last           = realtime;
+    // (review H2) A toolgun's let-go always runs: dropped, the prop he held stayed pinned (or a ragdoll on his
+    // physgun's spring) for good. It ends only his own hold (serve::dragEnd), a flood of them changes nothing.
+    if (b.tokens < 1.0 && !q_strncasecmp(s, "vr_toolact drag_end ", 20))
+    {
+        b.used++;
+        return 1;
+    }
     if (b.tokens < 1.0)
     {
         b.dropped++;

@@ -4439,24 +4439,37 @@ float reloadFreeRound (float xHand, Ent r)
 	const bool gm = gunHand != G->cVR_OffHand;
 	const glm::vec3 ref = qc::VR_Reload_RoundRef (r);
 	const Str cls = Str::engine ("thrown_weapon");
-	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+	// rvweap M8 (review_gemini_1204): the gun whose port is nearest the round, not the first found within reach: a full
+	// or shut one beside it answered for both (a tap, nothing loaded), whichever the server listed first
+	Ent w = G->world;
+	float k = 0.0f;
+	glm::vec3 port (0.0f);
+	float nearest = 24.0f; // (units from its port it tries it: as a held gun's, mpwpnSeatGate)
+	for (Ent g = bi::find (G->world, fld::classname, cls); g != G->world; g = bi::find (g, fld::classname, cls))
 	{
-		const float wid = E (w)->weapon;
 		// sysweap2 (one loader): every gun taking loose rounds (PropTakes: its ammo, no magazine; a front loader's own), not
 		// only the shotguns and the revolver: the held round PropRound's held branch loaded now comes here
-		if (E (w)->weaponinst == G->world || qbi::vlen (E (w)->origin - ref) > freeGunReach ||
-		    qc::VR_Reload_PropTakes (w, r) == 0.0f)
+		if (E (g)->weaponinst == G->world || qbi::vlen (E (g)->origin - ref) > freeGunReach ||
+		    qc::VR_Reload_PropTakes (g, r) == 0.0f)
 			continue;
 		float open = 0.0f;
-		if (wid == 5.0f && ((int)E (w)->weaponflags & 32)) // (QVR_WPNFLAG: broken open)
+		if (E (g)->weapon == 5.0f && ((int)E (g)->weaponflags & 32)) // (QVR_WPNFLAG: broken open)
 			open = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle);
-		else if (wid == 31.0f && E (E (w)->weaponinst)->wi_rv_open)
+		else if (E (g)->weapon == 31.0f && E (E (g)->weaponinst)->wi_rv_open)
 			open = revolverOpenAngle;
-		const float k = (float)(int)open * 4.0f;
-		const glm::vec3 port = bi::weapondrawnpose (w, k, 66.0f);
-		if (port == glm::vec3 (0.0f) ||
-		    qbi::vlen (ref - port) > 24.0f) // (units from its port it tries it: as a held gun's, mpwpnSeatGate)
+		const float kg = (float)(int)open * 4.0f;
+		const glm::vec3 at = bi::weapondrawnpose (g, kg, 66.0f);
+		const float d = qbi::vlen (ref - at);
+		if (at == glm::vec3 (0.0f) || d > nearest || (w != G->world && d == nearest)) // (a tie: the first, as before)
 			continue;
+		w = g;
+		k = kg;
+		port = at;
+		nearest = d;
+	}
+	if (w != G->world)
+	{
+		const float wid = E (w)->weapon;
 		const glm::vec3 ownPort = gm ? E (p)->loadportpos : E (p)->offloadportpos;
 		if ((gm ? E (p)->weapon : E (p)->weapon2) != 0.0f && ownPort != glm::vec3 (0.0f) &&
 		    qbi::vlen (ref - ownPort) < qbi::vlen (ref - port))
@@ -4514,6 +4527,13 @@ float reloadBoxDist (const glm::vec3 (&xBox)[4], glm::vec3 xPoint)
 			nearest = nearest + xBox[i] * qbi::max_ (-1.0f, qbi::min_ (1.0f, qdot (d, xBox[i]) / len2));
 	}
 	return qbi::vlen (xPoint - nearest);
+}
+
+// The distance from `xPoint` to the segment `xA`..`xB` (rvweap M8: which lying gun's barrels a hand is at).
+float reloadSegDist (glm::vec3 xA, glm::vec3 xB, glm::vec3 xPoint)
+{
+	const float t = qdot (xPoint - xA, xB - xA) / qbi::max_ (0.001f, qdot (xB - xA, xB - xA));
+	return qbi::vlen (xA + (xB - xA) * qbi::max_ (0.0f, qbi::min_ (1.0f, t)) - xPoint);
 }
 
 // wpnany (his VR note vrtesthall_2026-12-03_01-20-29: "if I grab another magazine or a prop and I try to knock out the
@@ -5056,20 +5076,34 @@ void reloadFreeSsgFrame (float xHand)
 	                                 qbi::cvar_hget (G->cvarh_vr_reload_ssg_hit_close_speed));
 	const float gunHand = mpwpnOther (xHand);
 	const Str cls = Str::engine ("thrown_weapon");
-	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+	// rvweap M8 (review_gemini_1204): the one whose barrels (its port to its muzzle) are nearest the hand, not the first
+	// found within reach: that one took the hit, missed it, and the gun the hand struck beside it was never looked at
+	Ent w = G->world;
+	glm::vec3 port (0.0f);
+	float nearest = 0.0f;
+	for (Ent g = bi::find (G->world, fld::classname, cls); g != G->world; g = bi::find (g, fld::classname, cls))
 	{
-		if (E (w)->weapon != 5.0f || !reloadFreeGun (p, w) || qc::AD_Widowmaker (p, E (w)->weaponinst) != 0.0f)
+		if (E (g)->weapon != 5.0f || !reloadFreeGun (p, g) || qc::AD_Widowmaker (p, E (g)->weaponinst) != 0.0f)
 			continue;
-		const glm::vec3 muzzle = bi::weapondrawnpose (w, 0.0f, 6.0f);
-		if (qbi::vlen (E (w)->origin - at) > freeGunReach && qbi::vlen (muzzle - at) > freeGunReach)
+		const glm::vec3 muzzle = bi::weapondrawnpose (g, 0.0f, 6.0f);
+		if (qbi::vlen (E (g)->origin - at) > freeGunReach && qbi::vlen (muzzle - at) > freeGunReach)
 			continue;
-		if (qbi::vlen (handVel - E (w)->velocity / m2u) < slowest)
+		if (qbi::vlen (handVel - E (g)->velocity / m2u) < slowest)
 			continue; // (no hit this fast: left alone, no bracket)
-		const bool open = ((int)E (w)->weaponflags & (int)G->FL_MONSTER_) != 0; // (QVR_WPNFLAG_SSG_OPEN)
+		const bool open = ((int)E (g)->weaponflags & (int)G->FL_MONSTER_) != 0; // (QVR_WPNFLAG_SSG_OPEN)
 		const float k = (float)(int)(open ? qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle) : 0.0f) * 4.0f;
-		const glm::vec3 port = bi::weapondrawnpose (w, k, 66.0f);
-		if (port == glm::vec3 (0.0f))
+		const glm::vec3 at0 = bi::weapondrawnpose (g, k, 66.0f);
+		if (at0 == glm::vec3 (0.0f))
 			continue; // (its model has no load port: no barrels to hit)
+		const float d = reloadSegDist (at0, muzzle, at);
+		if (w != G->world && d >= nearest)
+			continue;
+		w = g;
+		port = at0;
+		nearest = d;
+	}
+	if (w != G->world)
+	{
 		const glm::vec3 box[4] {port, glm::vec3 (0.0f), glm::vec3 (0.0f), glm::vec3 (0.0f)};
 		const FreeGunOnHand on (p, w, gunHand, box);
 		const FreeGunPose pose (p, w, gunHand);
@@ -5097,8 +5131,9 @@ float freeRevolverSpinAt = -1.0f;
 // propguns: the cylinder of every heavy revolver not in a hand (lying about, in flight, stuck and let go, carried as a
 // prop) turned on by its spin and wound home as the hand's is (VR_Revolver_SpinStep, its record's), once a server frame:
 // a spin given to a prop by a hand (reloadFreeRevolverFrame) runs down where it lies. A stuck one held by its handle is
-// its hand's (VR_Revolver_HandFrame in VR_PropFire's bracket).
-void reloadFreeRevolverSpin (Ent p)
+// its hand's (VR_Revolver_HandFrame in VR_PropFire's bracket): whoever holds it (rvweap L5, review_gemini_1204: not only
+// the player whose frame ran this first, or a second player's stuck revolver turned twice a frame in multiplayer).
+void reloadFreeRevolverSpin ()
 {
 	QCPP_VM ();
 	if (G->time == freeRevolverSpinAt)
@@ -5108,8 +5143,11 @@ void reloadFreeRevolverSpin (Ent p)
 	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
 	{
 		const Ent r = E (w)->weaponinst;
-		if (E (w)->weapon != 31.0f || r == G->world || w == qc::VR_PropFire_Held (p, G->TRUE_) ||
-		    w == qc::VR_PropFire_Held (p, G->cVR_OffHand) || (E (r)->wi_rv_spin == 0.0f && E (r)->wi_rv_ofs == 0.0f))
+		const Ent holder = E (w)->vr_hold_player; // (VR_PropFire_Held's own test: VR_Embed_HeldBy)
+		if (E (w)->weapon != 31.0f || r == G->world ||
+		    (holder != G->world &&
+		     (w == qc::VR_PropFire_Held (holder, G->TRUE_) || w == qc::VR_PropFire_Held (holder, G->cVR_OffHand))) ||
+		    (E (r)->wi_rv_spin == 0.0f && E (r)->wi_rv_ofs == 0.0f))
 			continue;
 		qc::VR_Revolver_SpinStep (w, r);
 	}
@@ -5130,24 +5168,36 @@ void reloadFreeRevolverFrame (float xHand)
 	const Ent p = game::self ();
 	if (!reloadFreeOk (p))
 		return;
-	reloadFreeRevolverSpin (p);
+	reloadFreeRevolverSpin ();
 	const bool main_ = xHand != G->cVR_OffHand;
 	const glm::vec3 at = main_ ? E (p)->handpos : E (p)->offhandpos;
 	const float gunHand = mpwpnOther (xHand);
 	const bool gm = gunHand != G->cVR_OffHand;
 	const Ent own = qc::VR_Carry_Held (p, xHand); // (the gun this hand carries: not worked by itself)
 	const Str cls = Str::engine ("thrown_weapon");
-	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+	const float k = revolverOpenAngle * 4.0f;
+	// rvweap M8 (review_gemini_1204): the one whose swung-out cylinder (its load port) is nearest the hand, not the first
+	// found within reach: that one took the hand's work, out of its reach, and the revolver beside it was never looked at
+	Ent w = G->world;
+	glm::vec3 port (0.0f);
+	float nearest = 0.0f;
+	for (Ent g = bi::find (G->world, fld::classname, cls); g != G->world; g = bi::find (g, fld::classname, cls))
+	{
+		const Ent rg = E (g)->weaponinst;
+		if (E (g)->weapon != 31.0f || rg == G->world || !E (rg)->wi_rv_open || g == own ||
+		    g == qc::VR_PropFire_Held (p, G->TRUE_) || g == qc::VR_PropFire_Held (p, G->cVR_OffHand) ||
+		    qbi::vlen (E (g)->origin - at) > freeGunReach)
+			continue;
+		const glm::vec3 at0 = bi::weapondrawnpose (g, k, 66.0f);
+		if (at0 == glm::vec3 (0.0f) || (w != G->world && qbi::vlen (at0 - at) >= nearest))
+			continue;
+		w = g;
+		port = at0;
+		nearest = qbi::vlen (at0 - at);
+	}
+	if (w != G->world)
 	{
 		const Ent r = E (w)->weaponinst;
-		if (E (w)->weapon != 31.0f || r == G->world || !E (r)->wi_rv_open || w == own ||
-		    w == qc::VR_PropFire_Held (p, G->TRUE_) || w == qc::VR_PropFire_Held (p, G->cVR_OffHand) ||
-		    qbi::vlen (E (w)->origin - at) > freeGunReach)
-			continue;
-		const float k = revolverOpenAngle * 4.0f;
-		const glm::vec3 port = bi::weapondrawnpose (w, k, 66.0f);
-		if (port == glm::vec3 (0.0f))
-			continue;
 		const glm::vec3 axis = bi::weapondrawnpose (w, k + 1.0f, 66.0f);
 		const glm::vec3 face = bi::weapondrawnpose (w, k + 2.0f, 66.0f);
 		const glm::vec3 box[4] {port, glm::vec3 (0.0f), glm::vec3 (0.0f), glm::vec3 (0.0f)};

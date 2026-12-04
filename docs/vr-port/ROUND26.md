@@ -21922,3 +21922,40 @@ His note (start map, flat): Create Server showed "room service off", so no port 
 - mp_ropes (mp_test suite --only mp_ropes) fails 7/2 ("B sees them swing after the server's push": the pushed ropes stop
   within ~20 units on the floor) on clean origin/next too: not from this branch; worth a look (BACKLOG).
 - Files: Quake/vr/vr_climbrope.cpp, vr_climbrope_cut.inc, vr_verlet.cpp, vr_gfx_gl.cpp, vr_menuui.cpp, vr_adgunart.cpp.
+## rvweap: review findings M7, M8, L5, P1, C1/C2 (weapons, reload, embed, view) verified (branch agent/rvweap, 2026-12-04)
+
+The external review of 2026-12-04 (kit scratch/fb1127n/review_gemini_1204.md), checked against origin/next.
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| M7 VR_Embed_CanTwoHand passes the stuck weapon to clientpref | CONFIRMED | clientprefs::value: a non-client edict has no slot, so the host's own vr_flat_1h_dagger / vr_flat_1h_axe answered for every joiner in MP (single player: the same value either way) | `VR_Embed_CanTwoHand (e, p)`: the joining player's prefs (VR_Embed_FlatOtherCanJoin passes its p) | syshands (vr_systems_test 71) 3/0; no MP repro (code path) |
+| M8 reloadFreeRound returns on the first full/shut gun within 24 u; SsgFrame/RevolverFrame return after the first gun in reach | CONFIRMED | sysweap2 +3 cases, before the fix: loadBeside, ssgBeside, revolverBeside each failed when the wrong gun came first in find order (passed the other way round) | the nearest port (round), barrels segment (SSG hit) or cylinder (revolver) is the one worked; a tie keeps the first | sysweap2 (76) 10/3 before, 13/0 after; propguns (88) 11/0 |
+| L5a reloadFreeRevolverSpin excludes only the first player's held revolver | CONFIRMED (code path) | it runs once a server frame from whichever player's frame comes first and skipped only that player's VR_PropFire_Held: a second player's stuck revolver held by its handle also stepped in his VR_Revolver_HandFrame, so twice a frame | skip the gun its holder (.vr_hold_player) holds by its handle | propguns 11/0 |
+| L5b 1-frame stale magBoxEmbedded when pulling a stuck gun out | CONFIRMED (minor) | setupWeapon reads last frame's flag; embeddedMagazines (after the weapons) clears it, so the frame the gun comes into the hand has no magazine box | setupWeapon clears the flag when STAT_QVR_EMBED* no longer says held by its handle | holdpoint (45) vrtesthall 36/1: the "magazine" case fails the same with and without this change (open on origin/next, see holdpoint notes above) |
+| P1 7-10 linear thrown_weapon scans per player per frame | PARTLY: the count is right, "linear" is not | find() on .classname goes through the edict index (vr_edictindex.cpp: a bitset step, not a walk). Measured (temporary counter in PFC_find, not committed; 720-frame windows, one VR player): 7.2 scans a frame; `start` with 1 thrown_weapon: 14 find calls, 2.4-3.0 us a frame; with 9: 67-72 calls, 4.6-4.8 us a frame (timer overhead included; low-impact run) | none (a few us against a 13.9 ms frame) | - |
+| C1 duplicate `#include "vr_client.hpp"` (vr_view_weapon.cpp) | CONFIRMED | lines 67 and 80 | removed | build |
+| C2 revolver chamber bit-unpacking twice (vr_view.cpp) | CONFIRMED | setupHolsterRevolvers, setupWorldRevolvers | `rvOpenBits(chambers, clip)` | build; propguns 11/0 |
+
+- Files: Quake/game/vr_reload.cpp (reloadFreeRound, reloadFreeSsgFrame, reloadFreeRevolverFrame, reloadFreeRevolverSpin,
+  reloadSegDist), Quake/game/vr_embedhold.cpp, Quake/vr/vr_view_weapon.cpp, Quake/vr/vr_view.cpp; test
+  Quake/game/vr_sysweap2_test.cpp (loadBeside, ssgBeside, revolverBeside).
+## Review check: toolgun networking, H2 H3 M9 M10 C3 (branch agent/rvtool, 2026-12-04)
+
+The external review of 2026-12-04 (kit scratch/fb1127n/review_gemini_1204.md), its toolgun/networking findings checked
+on origin/next and fixed where they held.
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| H2 remote physgun/scale floods the command budget | CONFIRMED | mp toolsync before the fix: B's 4 s wobbling drag, `mp_cmds used=234 dropped=180`; the dropped included his freeze (the server never froze it: "timed out waiting for B's freeze served") | a remote client's DragMove and Scale streamed at most 20 a second (`Stream`, `stream()`/`flushStream()` in vr_toolgun_physgun.inc; the newest held back, sent once its gap passes, before the DragEnd, as the scale handle is let go or the tool changes; an unchanged scale not re-sent); `vr_toolact drag_end` always runs past an empty budget (vr_server.cpp VR_ClientCommandBudget) | mp toolsync: `used=105 dropped=0 least=54` |
+| H3 dragFrame drops the hold without a DragEnd | CONFIRMED | `!aim.valid` (hands state invalid) or `!readEntity` (a remote client's copy of the entity gone: out of his packets) cleared `tg().drag` with no DragEnd: the server kept it pinned. mp toolsync before: after a 30-frame aim dropout "holds nothing" | no aim: the hold kept where it is (no move sent) till the aim is back or the trigger is let go; the entity gone from view: `dragEnd(false)` | mp toolsync: "after a tracking dropout mid-drag B's physgun still holds it", then his freeze served |
+| M9 wireText quotes texts unchecked | PARTLY | client to server: Cmd_ExecuteString runs one command (no `;` split) and a received token never holds a quote or newline, so a client spoils only his own action; server to client (vr_toolact_reply is a stufftext, run through Cbuf): an entity's classname/model/key (the Pick's answer) with a newline (a BSP entity value may hold one) or a quote would run as commands on the client | wireText refuses a text with `"`, `\n` or `\r` (the console has no escape; refused, never altered); fromArgs refuses a command with more arguments than its texts (a broken quote: an old or forged sender), both sides. Old demos' replies were well formed: unchanged | toolact_check 38/0 (new: the two bad texts not sent, an extra argument refused, the box's 5th still read) |
+| M10 brushAction ignores r.sent | REFUTED | a remote client never reaches it: toolgun's frame stops the Brush tool for `!hosting()` ("works on the host's game only") till the boxes are networked; only `vr_toolact_wire 1` sends one, and a sent create has no server id to hold, so failure is the right answer | comment only | - |
+| C3 numbers()/fromNumbers() drift guard | CONFIRMED (cleanup) | `out[n++]` with no bound | `numberCount` computed from the fields (static_assert), writes/reads bounded, both return their count (ZA_ASSERT; toolact_check checks it) | toolact_check |
+
+- Also: `vr_toolgun_status` on a remote client holding something was a Host_Error (`EDICT_NUM: bad number`: no server
+  edicts there); now read from his copy (readEntity). Found by the H3 test.
+- Test aids: `vr_toolgun_test_aim wobble <units>` (the test aim sways up and down, a hand never still) and
+  `vr_toolgun_test_aim dropout <frames>` (no aim for that many frames). Test-only, so not in the Debug menu.
+- The host's own physgun and scale are unchanged (served at once, every frame, as before).
+- Tests: mp toolsync 22/0 (before the fix 15/3), mp cmdguard 11/0, toolsync_split_test 30/0, toolact_check 38/0,
+  toolgun_physgun_ragdoll_test PASS, toolgun_fire_test PASS.
