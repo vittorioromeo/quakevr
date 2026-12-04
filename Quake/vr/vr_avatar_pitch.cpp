@@ -57,6 +57,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Sin.hpp"
 
 
 namespace qvr::avatar
@@ -442,6 +443,30 @@ float backShare()
     return za::max(0.f, -za::cos(glm::radians(proneroll::drawnRoll())));
 }
 
+glm::vec3 backNeckShift(const glm::vec3& hf, const glm::vec3& hu, float rise, float m2w)
+{
+    const float len = CLAMP(0.f, vr_prone_back_neck.value, 0.4f) * m2w;
+    // Along the body, towards the head (the head's up and the way back from where the face looks, level): the trunk's
+    // line rises from the hips that way.
+    glm::vec3   h{hu.x - hf.x, hu.y - hf.y, 0.f};
+    const float hl = glm::length(h);
+    if (len <= 0.f || hl < 1e-3f)
+    {
+        return glm::vec3{0.f};
+    }
+    h /= hl;
+    // The head's up over that line (0: along the body lying flat, 90: straight up) past the trunk's: the neck's bend,
+    // spread over its length (the chord from the trunk's top to the skull's base halfway between): never backwards (a
+    // head tipped back on the floor) and never past the straight up.
+    const float     up    = glm::degrees(glm::atan(hu.z, glm::dot(hu, h)));
+    const float     rise_ = CLAMP(0.f, rise, 89.f);
+    const float     flex  = CLAMP(0.f, up - rise_, 2.f * (90.f - rise_));
+    const float     t = glm::radians(rise_), c = glm::radians(rise_ + 0.5f * flex);
+    const glm::vec3 line  = h * za::cos(t) + UP * za::sin(t);
+    const glm::vec3 chord = h * za::cos(c) + UP * za::sin(c);
+    return (line - chord) * len;
+}
+
 void updateBodyPitch(const hands::State& s, float dt)
 {
     BodyPitch& p = bodyPitch;
@@ -508,11 +533,18 @@ void updateBodyPitch(const hands::State& s, float dt)
     // head's own forward and up), so the pitch that rests the hips on the floor is the drawn trunk's. (With the upright
     // head's drop, a head nodded down to look along the body on the back stood the drawn neck 1.5 units over the one
     // the pitch was for, the hips off the floor and the sit-up's trunk lower than his.)
-    if (!posingOther() && !localFlat())
+    const bool headsetBody = !posingOther() && !localFlat();
+    glm::vec3  hf{0.f}, hu{0.f};
+    if (headsetBody)
     {
-        glm::vec3 hf, hr, hu;
+        glm::vec3 hr;
         hands::angleVectors(s.headAngles, hf, hr, hu);
         neckOverFloor = eyeOverBox - (hf.z * vr_body_eye_forward.value + hu.z * vr_body_eye_up.value) * m2w;
+    }
+    // (Kept while lying down's share eases out after getting up: solveTorso fades it with that share, no jump.)
+    if (p.lying <= 0.f)
+    {
+        p.neckShift = glm::vec3{0.f};
     }
     // On the back (proneroll's drawn roll): the hips rest vr_prone_back_hip_floor over the floor, the trunk flat or
     // raised from them as a sit-up; the lying share full down to a 5 degree pitch (a sit-up past 45 degrees pitches the
@@ -521,15 +553,35 @@ void updateBodyPitch(const hands::State& s, float dt)
     if (lying && !swimming)
     {
         // The hips down to vr_prone_hip_floor over the floor (flat-screen, from the neck vr_flat_prone_neck_drop lower).
-        const float hipFloor = glm::mix(CLAMP(0.f, vr_prone_hip_floor.value, 10.f),
-                                        CLAMP(0.f, vr_prone_back_hip_floor.value, 10.f),
-                                        back);
-        const float drop     = neckOverFloor - (posingOther() ? 0.f : flatplay::proneNeckDrop()) - hipFloor;
-        p.target             = pronePitchTarget(vr_prone_body_angle.value, drop, torso, vr_body_torso_back.value * m2w);
-        p.source             = PitchSource::Prone;
-        p.easeTime           = CLAMP(0.1f, vr_prone_body_time.value, 3.f);
-        p.lyingFrom          = 1.f;
-        p.lyingAngle         = za::max(glm::mix(30.f, 5.f, back), p.target);
+        const float hipFloor  = glm::mix(CLAMP(0.f, vr_prone_hip_floor.value, 10.f),
+                                         CLAMP(0.f, vr_prone_back_hip_floor.value, 10.f),
+                                         back);
+        const float drop      = neckOverFloor - (posingOther() ? 0.f : flatplay::proneNeckDrop()) - hipFloor;
+        const float torsoBack = vr_body_torso_back.value * m2w;
+        p.target              = pronePitchTarget(vr_prone_body_angle.value, drop, torso, torsoBack);
+        // liedown3 (his VR note 2026-12-04 20:05: lying flat face up "looking upwards a little bit towards my torso",
+        // the drawn torso rose ~45 degrees over his view): a head nodded to the chest bends the neck and the upper back
+        // (backNeckShift), the trunk under it lower than the straight one hung from the skull's base -- flat until the
+        // shoulders come up as a sit-up. Solved with the trunk's own rise (a few rounds: the bend depends on it a
+        // little), and never lower than lying flat takes (the hips through the floor: the trunk lies flat with the
+        // neck's top at the hips' rest, a drop of 0). The trunk's rise: the turn short of 90, less the pelvis's lean
+        // behind the neck (the turned trunk's axis is `lean` under its pelvis-to-neck line: flat at a 90 - lean turn).
+        p.neckShift = glm::vec3{0.f};
+        if (headsetBody && back > 0.f)
+        {
+            const float room = za::min(0.f, -drop);
+            const float lean = glm::degrees(glm::atan(torsoBack, torso));
+            for (int i = 0; i < 4; i++)
+            {
+                const glm::vec3 shift = backNeckShift(hf, hu, 90.f - lean - p.target, m2w) * back;
+                p.neckShift           = shift * (shift.z < room ? room / shift.z : 1.f);
+                p.target = pronePitchTarget(vr_prone_body_angle.value, drop + p.neckShift.z, torso, torsoBack);
+            }
+        }
+        p.source     = PitchSource::Prone;
+        p.easeTime   = CLAMP(0.1f, vr_prone_body_time.value, 3.f);
+        p.lyingFrom  = 1.f;
+        p.lyingAngle = za::max(glm::mix(30.f, 5.f, back), p.target);
     }
     else if (swimming)
     {

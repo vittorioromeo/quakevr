@@ -656,6 +656,11 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // own body's alone (playerhitpose): another player's head and neck are drawn, and your flat-screen drop sank his
     // lying body into the floor under them (his legs under it, out of the shots' reach).
     top -= UP * (crouchPose && !posingOther() ? flatplay::proneNeckDrop() * bodyPitch.lying : 0.f);
+    // liedown3: lying on the back with the head nodded to the chest, the trunk under a bent neck (updateBodyPitch's
+    // BodyPitch::neckShift: the straight trunk's top moved to where it puts the hips); the head stays at the eye, the
+    // neck spanning the bend.
+    const glm::vec3 neckBend = crouchPose && !posingOther() ? bodyPitch.neckShift * bodyPitch.lying : glm::vec3{0.f};
+    top += neckBend;
     const glm::vec3 top0   = top + UP * tiltDrop; // the neck as it would be without the tilt
     const float     crouch = depthUnder(top);
     const float     tilt = glm::radians(CLAMP(0.f, vr_body_crouch_tilt.value, 80.f)) * crouch * (1.f - tracked.weight);
@@ -911,7 +916,8 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     n       = Bone{};
     n.pos   = childPos(b, Neck);
     // (flatscreen play: the chest's share of the look carries the head; seen from outside it stays at the eye)
-    const glm::vec3 headAt = top + (posingOther() ? glm::vec3{0.f} : flatplay::headLean(s.headAngles) * (1.f - seen));
+    const glm::vec3 headAt = top - neckBend +
+                             (posingOther() ? glm::vec3{0.f} : flatplay::headLean(s.headAngles) * (1.f - seen));
     n.rot                  = basis(headAt - n.pos, turn * b.fwd);
     n.size                 = COLLAPSED;
     if (!posingOther())
