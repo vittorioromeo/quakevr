@@ -1170,7 +1170,7 @@ void VR_Embed_Brake (game::Ent, game::Ent, game::Ent);
 float VR_Embed_FlatGoingAway (game::Ent, game::Ent);
 float VR_Embed_HostYields (game::Ent, game::Ent);
 void VR_Embed_FlatArmGaps (game::Ent, game::Ent);
-float VR_Embed_CanTwoHand (game::Ent);
+float VR_Embed_CanTwoHand (game::Ent, game::Ent);
 float VR_Embed_FlatOtherCanJoin (game::Ent, game::Ent, float);
 float VR_Embed_FlatArm (game::Ent, game::Ent, game::Ent, glm::vec3);
 float VR_Embed_HoldThink ();
