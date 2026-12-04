@@ -184,19 +184,19 @@ constexpr float twoTestWithin = 1.5f; // units an end may be off the point aimed
 
 struct TwoPointTest
 {
-    int       stage{0};
-    int       frames{0};
-    bool      flat{false};
-    bool      shots{false}; // `flat shots`: a screenshot of the two strung (flat-screen play: the view turned to them)
-    bool      aiming{false};
-    glm::vec3 aimAt{0.f};
-    int       which{0};     // the case
-    int       madeCount{0}; // twoPointMade.count before the second end
-    int       worlds{0};    // server worlds since the test began (map loads)
-    int       worldsAt{0};
-    float     permanentWas{0.f};
-    int       ent[twoTestCaseCount]{};
-    glm::vec3 top[twoTestCaseCount]{}, end[twoTestCaseCount]{};
+    int            stage{0};
+    int            frames{0};
+    bool           flat{false};
+    bool           shots{false}; // `[flat] shots`: screenshots of the ones strung (the view turned to them)
+    bool           aiming{false};
+    glm::vec3      aimAt{0.f};
+    int            which{0};     // the case
+    int            madeCount{0}; // twoPointMade.count before the second end
+    int            worlds{0};    // server worlds since the test began (map loads)
+    int            worldsAt{0};
+    float          permanentWas{0.f};
+    int            ent[twoTestCaseCount]{};
+    glm::vec3      top[twoTestCaseCount]{}, end[twoTestCaseCount]{};
     testkit::Tally tally;
 };
 // seat-shared: a test's
@@ -498,9 +498,27 @@ void twoPointTestFrame()
             }
             break;
         case 21:
+        case 23:
             if (t.frames >= 3)
             {
-                twoTestNext(30);
+                if (t.stage == 23)
+                {
+                    Cbuf_AddText("setpos 0 -600 24\n"); // (back to the start: the cancel cases' aim)
+                }
+                twoTestNext(t.stage == 21 ? 22 : 30);
+            }
+            break;
+        case 22: // (twochain) another: nearer, north and up, the rope and the chain strung wall to wall
+            if (t.frames == 1)
+            {
+                Cbuf_AddText("setpos 0 -120 24\n"); // (the headset level: the chain's middle 20 degrees up)
+            }
+            cl.viewangles[PITCH] = -18.f;
+            cl.viewangles[YAW]   = 90.f;
+            if (t.frames >= 36)
+            {
+                Cbuf_AddText("screenshot\nvr_rope_info\n"); // (the ropes' numbers beside the shot: each one's sag, low=)
+                twoTestNext(23);
             }
             break;
         case 30: // cancelling: a first end taken, then the panel opened
@@ -674,11 +692,11 @@ void twoPointTest_f()
         Cbuf_InsertText(va("map %s\n%s %s\n", sv.name, twoTestName, Cmd_Argc() > 1 ? Cmd_Argv(1) : ""));
         return;
     }
-    const int worlds     = twoTest.worlds;
-    twoTest              = TwoPointTest{};
-    twoTest.worlds       = worlds;
-    twoTest.flat         = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "flat");
-    twoTest.shots        = twoTest.flat && Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
+    const int worlds = twoTest.worlds;
+    twoTest          = TwoPointTest{};
+    twoTest.worlds   = worlds;
+    twoTest.flat     = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "flat");
+    twoTest.shots    = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "shots"); // (twochain: the headset's too)
     twoTest.permanentWas = vr_toolgun_permanent.value;
     Cvar_SetValueQuick(&vr_toolgun_permanent, 1.f); // (its dir the test's: the script sets vr_toolgun_permanent_dir)
     twoTest.stage = 1;

@@ -31,6 +31,11 @@ for mode in $MODES; do
         bash "$KIT/run.sh" "$AGENT" -Clean -ExtraArgs "-flatscreenmode" -Script "$P;$T flat shots" -Out toolgun_tworope.png \
             -Filter "$T: [0-9]+ passed|$T: FAIL" -QuitOn "$T: [0-9]+ passed" -Timeout 180
         ;;
+    vrshots)
+        # (twochain) the same shot through the mock headset (scratch/toolgun_tworope_vr.png)
+        bash "$KIT/run.sh" "$AGENT" -Clean -Script "$P;$T shots" -Out toolgun_tworope_vr.png \
+            -Filter "$T: [0-9]+ passed|$T: FAIL" -QuitOn "$T: [0-9]+ passed" -Timeout 180
+        ;;
     climb)
         for m in strung strungpole strungchain; do
             bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Script "vr_rope_spawn_slack 0.02;map vrropes;vr_rope_flat_test $m toolgun" \

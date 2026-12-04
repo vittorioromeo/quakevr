@@ -2184,15 +2184,21 @@ void info_f()
         {
             break;
         }
+        float low = r.p.empty() ? 0.f : r.p[0].z; // (twochain) its lowest point: a strung one's sag
+        for (const glm::vec3& q : r.p)
+        {
+            low = za::min(low, q.z);
+        }
         Con_Printf(
-            "rope_sv: ent=%d n=%d chain=%d last=%.1f,%.1f,%.1f speed=%.1f (%.0f long, %.1f thick, %.1f kg, stiffness %.2f, "
-            "damping %.2f%s; top %.0f %.0f %.0f)\n",
+            "rope_sv: ent=%d n=%d chain=%d last=%.1f,%.1f,%.1f low=%.1f speed=%.1f (%.0f long, %.1f thick, %.1f kg, "
+            "stiffness %.2f, damping %.2f%s; top %.0f %.0f %.0f)\n",
             kv.first,
             static_cast<int>(r.p.size()),
             r.params.chain ? 1 : 0,
             r.p.back().x,
             r.p.back().y,
             r.p.back().z,
+            low,
             r.speed,
             r.params.length,
             r.params.thickness,
