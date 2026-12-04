@@ -1514,15 +1514,17 @@ def ropes(s):
     """Climbable ropes (vr_climbrope.cpp, QVR_SVC_CLIMBROPE; docs/vr-port/ROPES.md): the dedicated server hangs a rope
     and a chain ahead of A; B (through the proxy) has both, each with the server's points, style and ends (its bottom
     within a unit of the server's at rest); the server pushes them: B sees them swing (his copy's bottom moves over 20
-    units); after the push B's copies are where the server's are (a unit; over the loopback, swinging)."""
+    units); after the push B's copies are where the server's are (a unit; over the loopback, swinging). (twochain) Then
+    the server strings a chain across as the toolgun's Two-Point Chain does: B has it, a chain, both ends where the
+    server's are."""
     srv, a, b, ea, eb = join(s)
     srv.cmd("vr_rope_spawn 0 128; vr_rope_spawn 1 96")
     srv.wait(r"vr_rope_spawn: \d+ chain", 20, what="the server hung a rope and a chain")
 
-    def matching(tol):
+    def matching(tol, count=2):
         def done(lines):
             sv, cl = ropes_of(lines[0], "rope_sv"), ropes_of(lines[1], "rope_cl")
-            return len(sv) >= 2 and all(e in cl and cl[e][0] == v[0] and cl[e][1] == v[1] and
+            return len(sv) >= count and all(e in cl and cl[e][0] == v[0] and cl[e][1] == v[1] and
                                         math.dist(cl[e][2], v[2]) < tol for e, v in sv.items())
         return done
 
@@ -1556,6 +1558,15 @@ def ropes(s):
     s.check("the server pushes them: B sees both swing (bottom over 20 units from rest)", True, "after %d reports" % n)
     _, n = until(matching(1.0), "after the push: B's copies where the server's are", 90)
     s.check("after the push: B's copies within a unit of the server's", True, "after %d reports" % n)
+    # (twochain) A two-point chain: strung across ahead of A (pinned at both ends), B has it as the server has it.
+    since = srv.mark()
+    srv.cmd("vr_rope_spawn 1 0 strung")
+    _, l = srv.wait(r"vr_rope_spawn: \d+ chain strung", 20, since, "the server strung a chain")
+    ent = int(re.search(r"vr_rope_spawn: (\d+) chain strung", l).group(1))
+    lines, n = until(matching(1.0, 3), "B has the strung chain where the server has it", 60)
+    cl = ropes_of(lines[1], "rope_cl")
+    s.check("a two-point chain: B has it, a chain, its points and ends the server's (a unit)",
+            ent in cl and cl[ent][1] == 1, "after %d reports: %s" % (n, cl.get(ent)))
 
 
 def toolgun_seen(inst, num):

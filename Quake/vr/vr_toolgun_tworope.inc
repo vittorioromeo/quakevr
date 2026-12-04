@@ -1,6 +1,7 @@
 // vr_toolgun_tworope.inc -- (included by vr_toolgun.cpp, in its anonymous namespace) the spawn tool's two-point tiles
 // (tworope, his ask 2026-12-01: ropes and poles strung "by clicking on two points with the toolgun", "a different
-// selectable tile"): Spawn > Props > Ropes' Two-Point Rope and Two-Point Pole (vr_toolgun_packs.inc). The first trigger
+// selectable tile"): Spawn > Props > Ropes' Two-Point Rope, Two-Point Pole and (twochain, his ask 2026-12-04) Two-Point
+// Chain, a vr_chain strung as the rope is (vr_toolgun_packs.inc). The first trigger
 // marks a point on a surface (a wall, a floor, a ceiling, a door); from it a line follows the aim (a rope sagging as it
 // will hang, a pole straight; red while too short); the second trigger, on another surface, strings it between the two
 // (climbrope::toolgunStrung: the Rope Settings page's thickness, slack, pieces, mass, stiffness, damping, a pole's
@@ -157,25 +158,24 @@ void twoPointCancels(Tool tool)
 // at each end (the gun's ray turned to it: twoPointTestAim). Each case's tile chosen, its first end shot (taken), its
 // second shot: the entity strung between the two (its top and rope_end where the ends are, out of the surfaces by
 // strungEnd's standoff), made and sent to the client, a pole or not, a level rope a monkey traverse, a hold found on it
-// (findGrab: hung from, climbed), recorded by Permanent. Then a first end cancelled by the panel and by another tile;
-// then the map loaded again: each one back from the companion file, strung as made; then removed (out of the file too).
+// (findGrab: hung from, climbed), recorded by Permanent; (twochain) the chain a chain (its grip's material, the
+// client's look). Then a first end cancelled by the panel and by another tile; then the map loaded again: each one back
+// from the companion file, strung as made; then (twochain) the game saved and loaded: each one there once, where it
+// was, the chain still a chain on the server and the client; then removed (out of the file too).
 // Verdict: "vr_toolgun_tworope_test: N passed, M failed".
 
 struct TwoPointCase
 {
     const char* label;
+    const char* classname;
     glm::vec3   a, b; // the surface points aimed at (vrropes: walls x +-768, floor z 0)
     glm::vec3   na, nb;
     bool        level;
 };
 constexpr TwoPointCase twoTestCases[] = {
-    {"Two-Point Rope", {-768.f, -200.f, 200.f}, {768.f, -200.f, 200.f}, {1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, true}, // wall to wall
-    {"Two-Point Pole",
-     {-600.f, -350.f, 0.f},
-     {-768.f, -350.f, 400.f},
-     {0.f, 0.f, 1.f},
-     {1.f, 0.f, 0.f},
-     false}, // floor to wall (23 degrees off upright: climbed)
+    {"Two-Point Rope", "vr_rope", {-768.f, -200.f, 200.f}, {768.f, -200.f, 200.f}, {1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, true}, // wall to wall
+    {"Two-Point Pole", "vr_pole", {-600.f, -350.f, 0.f}, {-768.f, -350.f, 400.f}, {0.f, 0.f, 1.f}, {1.f, 0.f, 0.f}, false}, // floor to wall (23 degrees off upright: climbed)
+    {"Two-Point Chain", "vr_chain", {-768.f, 150.f, 260.f}, {768.f, 150.f, 260.f}, {1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, true}, // (twochain) wall to wall
 };
 constexpr int         twoTestCaseCount = static_cast<int>(sizeof(twoTestCases) / sizeof(twoTestCases[0]));
 constexpr int         twoTestGiveUp    = 720; // frames a stage may wait (10 s at 72): then FAIL "timed out"
@@ -184,19 +184,19 @@ constexpr float twoTestWithin = 1.5f; // units an end may be off the point aimed
 
 struct TwoPointTest
 {
-    int       stage{0};
-    int       frames{0};
-    bool      flat{false};
-    bool      shots{false}; // `flat shots`: a screenshot of the two strung (flat-screen play: the view turned to them)
-    bool      aiming{false};
-    glm::vec3 aimAt{0.f};
-    int       which{0};     // the case
-    int       madeCount{0}; // twoPointMade.count before the second end
-    int       worlds{0};    // server worlds since the test began (map loads)
-    int       worldsAt{0};
-    float     permanentWas{0.f};
-    int       ent[twoTestCaseCount]{};
-    glm::vec3 top[twoTestCaseCount]{}, end[twoTestCaseCount]{};
+    int            stage{0};
+    int            frames{0};
+    bool           flat{false};
+    bool           shots{false}; // `[flat] shots`: screenshots of the ones strung (the view turned to them)
+    bool           aiming{false};
+    glm::vec3      aimAt{0.f};
+    int            which{0};     // the case
+    int            madeCount{0}; // twoPointMade.count before the second end
+    int            worlds{0};    // server worlds since the test began (map loads)
+    int            worldsAt{0};
+    float          permanentWas{0.f};
+    int            ent[twoTestCaseCount]{};
+    glm::vec3      top[twoTestCaseCount]{}, end[twoTestCaseCount]{};
     testkit::Tally tally;
 };
 // seat-shared: a test's
@@ -255,11 +255,13 @@ void twoTestEnd()
     return glm::distance(p, q) <= within;
 }
 
-// The case's rope entity in this world: its class, its top and rope_end where the case made them (0: none).
-[[nodiscard]] int twoTestFind(int k)
+// The case's rope entity in this world: its class, its top and rope_end where the case made them (0: none); `count`
+// (twochain: a save's load doubling none) how many there are.
+[[nodiscard]] int twoTestFind(int k, int* count = nullptr)
 {
     const progs::FieldOffsets& f     = progs::fields();
-    const char*                klass = !ZA_STRCMP(twoTestCases[k].label, "Two-Point Pole") ? "vr_pole" : "vr_rope";
+    const char*                klass = twoTestCases[k].classname;
+    int                        found = 0, n = 0;
     for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts && f.rope_end >= 0; i++)
     {
         edict_t* e = EDICT_NUM(i);
@@ -267,10 +269,33 @@ void twoTestEnd()
             twoNear(geom::vec(e->v.origin), twoTest.top[k], 0.1f) &&
             twoNear(progs::fieldVec(e, f.rope_end), twoTest.end[k], 0.1f))
         {
-            return i;
+            found = found ? found : i;
+            n++;
         }
     }
-    return 0;
+    if (count)
+    {
+        *count = n;
+    }
+    return found;
+}
+
+// (twochain) The case's one `num`: a chain on the server (its grip's material) and on the client (drawn as one) exactly
+// when the case is the chain's.
+void twoTestCheckChain(int k, int num, const char* when)
+{
+    const bool chain  = !ZA_STRCMP(twoTestCases[k].classname, "vr_chain");
+    const bool server = climbrope::material(num) == physsound::RopeMaterial::Chain;
+    const bool client = climbrope::clientChain(num);
+    twoTest.tally.check(server == chain && client == chain,
+                        twoTestName,
+                        va("%s %d %s: a chain on the server %d, on the client %d (wanted %d)",
+                           twoTestCases[k].label,
+                           num,
+                           when,
+                           server ? 1 : 0,
+                           client ? 1 : 0,
+                           chain ? 1 : 0));
 }
 
 // The case's one just made: where its ends are, what it is, a hold on it.
@@ -323,6 +348,7 @@ void twoTestCheckMade(int k, int num)
     t.tally.check(hold, twoTestName, va("%s %d: no hold found on it a quarter along", c.label, num));
     const bool kept = permanent::entryOf(num) > 0;
     t.tally.check(kept, twoTestName, va("%s %d: not kept by Permanent", c.label, num));
+    twoTestCheckChain(k, num, "made");
     if (ends && kind && hold && kept)
     {
         Con_Printf("%s: PASS %s %d strung %.1f %.1f %.1f to %.1f %.1f %.1f (%s), a hold on it, permanent entry %d\n",
@@ -472,9 +498,27 @@ void twoPointTestFrame()
             }
             break;
         case 21:
+        case 23:
             if (t.frames >= 3)
             {
-                twoTestNext(30);
+                if (t.stage == 23)
+                {
+                    Cbuf_AddText("setpos 0 -600 24\n"); // (back to the start: the cancel cases' aim)
+                }
+                twoTestNext(t.stage == 21 ? 22 : 30);
+            }
+            break;
+        case 22: // (twochain) another: nearer, north and up, the rope and the chain strung wall to wall
+            if (t.frames == 1)
+            {
+                Cbuf_AddText("setpos 0 -120 24\n"); // (the headset level: the chain's middle 20 degrees up)
+            }
+            cl.viewangles[PITCH] = -18.f;
+            cl.viewangles[YAW]   = 90.f;
+            if (t.frames >= 36)
+            {
+                Cbuf_AddText("screenshot\nvr_rope_info\n"); // (the ropes' numbers beside the shot: each one's sag, low=)
+                twoTestNext(23);
             }
             break;
         case 30: // cancelling: a first end taken, then the panel opened
@@ -575,6 +619,53 @@ void twoPointTestFrame()
                                twoTestCases[k].label,
                                num,
                                permanent::entryOf(num));
+                }
+            }
+            // (twochain) The game saved and loaded.
+            t.worldsAt = t.worlds;
+            Cbuf_AddText(va("save %s\nload %s\n", twoTestName, twoTestName));
+            twoTestNext(42);
+            break;
+        case 42: // loaded: each one there once, where it was, the chain still a chain (the server's, the client's)
+            if (t.worlds > t.worldsAt && twoTestIn() && t.frames >= 2)
+            {
+                bool all = true;
+                for (int k = 0; k < twoTestCaseCount; k++)
+                {
+                    glm::vec3 top{0.f};
+                    const int num = twoTestFind(k);
+                    all           = all && num && climbrope::clientPoints(num, top) >= 2;
+                }
+                if (all || t.frames >= 216)
+                {
+                    twoTestNext(43);
+                }
+            }
+            break;
+        case 43:
+            for (int k = 0; k < twoTestCaseCount; k++)
+            {
+                int        count = 0;
+                const int  num   = twoTestFind(k, &count);
+                glm::vec3  top{0.f};
+                const bool drawn = num && climbrope::clientPoints(num, top) >= 2;
+                t.tally.check(num && count == 1 && drawn,
+                              twoTestName,
+                              va("%s: after the save's load %d of it (wanted 1), drawn %d",
+                                 twoTestCases[k].label,
+                                 count,
+                                 drawn ? 1 : 0));
+                if (num)
+                {
+                    twoTestCheckChain(k, num, "after the save's load");
+                    if (count == 1 && drawn)
+                    {
+                        Con_Printf("%s: PASS %s back after the save's load as %d, once, drawn%s\n",
+                                   twoTestName,
+                                   twoTestCases[k].label,
+                                   num,
+                                   climbrope::clientChain(num) ? " as a chain" : "");
+                    }
                     hostRemove(num); // (out of the companion file too)
                 }
             }
@@ -601,11 +692,11 @@ void twoPointTest_f()
         Cbuf_InsertText(va("map %s\n%s %s\n", sv.name, twoTestName, Cmd_Argc() > 1 ? Cmd_Argv(1) : ""));
         return;
     }
-    const int worlds     = twoTest.worlds;
-    twoTest              = TwoPointTest{};
-    twoTest.worlds       = worlds;
-    twoTest.flat         = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "flat");
-    twoTest.shots        = twoTest.flat && Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
+    const int worlds = twoTest.worlds;
+    twoTest          = TwoPointTest{};
+    twoTest.worlds   = worlds;
+    twoTest.flat     = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "flat");
+    twoTest.shots    = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "shots"); // (twochain: the headset's too)
     twoTest.permanentWas = vr_toolgun_permanent.value;
     Cvar_SetValueQuick(&vr_toolgun_permanent, 1.f); // (its dir the test's: the script sets vr_toolgun_permanent_dir)
     twoTest.stage = 1;
