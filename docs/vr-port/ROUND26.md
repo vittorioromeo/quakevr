@@ -22254,3 +22254,32 @@ gap, the averaged alternation), so every blow in that time was silent.
 - **Tests**: vr_armrun_test 60/0 (new Punch cases: 5 s sprinting with no melee sound, then a punch at once, a punch 0.3 s
   after the pumping stopped, an axe chop: 6, 4 and 3 sounds heard while the running arms still counted; before the fix
   none could be); melee_phase_test 7/7 (vr_armrun is 0 by default: melee without it is unchanged).
+
+## ropevr2: a carried rope piece kept in the fist walking and turning; the metal pole less blue (branch agent/ropevr2, 2026-12-04)
+
+His VR notes 2026-12-04 a) and c). b) (the VR Tarzan swing after the cut losing its momentum) is NOT done: out of budget
+before it was looked at.
+
+- **a) The carried piece lagged the hand** (vr_climbrope.cpp shownOf / throughFist). Two causes, both measured by the new
+  stage 9 of vr_rope_touch_test (the piece carried while the mock walks with the stick 72 frames, turns smoothly 72
+  frames, then snap-turns 45 degrees): (1) the drawn points were made once a frame, at its first ask, before the hands
+  were placed: throughFist put the carried point in last frame's fist (2.81 units off the drawn fist walking, 2.24
+  turning, 21.8 after a snap turn); (2) the rest of the piece is where the server laid it off its hand a tick off the
+  drawn one (behind it turning; ahead of it walking in the mock): ~2.8 units walking. Now the points between the
+  messages are kept (`lerped`) and your own carried piece is put through the fist again whenever the drawn fist moved
+  (`fistAt`/`fistDir`), and first every point is moved on by its own last move (the last two messages') for the ticks
+  the carried point is off the fist (-2..2; a point never led past 1.5x the fist's lead: a fold flipping on the floor
+  is not run on): a hanging part goes with the hand, a swinging part swings on, a part lying still stays.
+  After: the carried point 0.00 off the drawn fist in all four phases; the points 3-6 either side of it against the
+  server's of the tick whose hand was where the drawn fist is: 0.59 on average walking (one frame's floor fold 4.5),
+  0.19 turning (0.69 at most), still 0.08. The snap turn's tail stays where the server has it (its physics swings it
+  over, 4.0 on average over the 23 frames after it) while the carried point and its neighbours go with the fist.
+  Your own hand only (other players' avatars unchanged, as ropephys2).
+- **c) The metal pole's blue toned down**: new tunable `vr_rope_pole_blue` (0.5; 1 the old look, 0 grey steel; Settings
+  > tunables row "Metal Pole Blue Tint"). The pole's albedo (0.16 0.23 0.33) eased towards a grey that the shader's own
+  bluish steel tint brings out as grey of the same brightness (metalPoleAlbedo): drawn luma kept (0.201), the blue
+  over it halved (0.179 -> 0.089). No screenshot taken (budget); metalPoleShade untouched.
+- **Tests**: vr_rope_touch_test 20/0 (6 new checks: the carried point in the drawn fist still / walking / turning /
+  after a snap, the piece with the fist on average walking and turning, at most 1 unit), vr_rope_cut_test 27/0.
+  Not run: the rope climb plays (rope_climb_test.sh) and vr_rope_test (shownOf's other users see the same points for
+  every rope but your own carried piece).
