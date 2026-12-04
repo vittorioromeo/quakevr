@@ -30,27 +30,27 @@ inline constexpr Tunable vr_drips_blood_ragdoll{"vr_drips_blood_ragdoll", "20", 
 inline constexpr Tunable vr_drips_blood_hit{"vr_drips_blood_hit", "1", tunableValue("1")};
 inline constexpr Tunable vr_drips_blood_marks{"vr_drips_blood_marks", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[3101]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_drips_rate = tunables[2778];
-inline constexpr Tunable& vr_drips_curve = tunables[2779];
-inline constexpr Tunable& vr_drips_dry_motion = tunables[2780];
-inline constexpr Tunable& vr_drips_size = tunables[2781];
-inline constexpr Tunable& vr_drips_color = tunables[2782];
-inline constexpr Tunable& vr_drips_slime_color = tunables[2783];
-inline constexpr Tunable& vr_drips_alpha = tunables[2784];
-inline constexpr Tunable& vr_drips_splash = tunables[2785];
-inline constexpr Tunable& vr_drips_volume = tunables[2786];
-inline constexpr Tunable& vr_drips_sound_gap = tunables[2787];
-inline constexpr Tunable& vr_drips_max = tunables[2788];
-inline constexpr Tunable& vr_drips_view = tunables[2789];
-inline constexpr Tunable& vr_drips_fling = tunables[2790];
-inline constexpr Tunable& vr_drips_blood_rate = tunables[2791];
-inline constexpr Tunable& vr_drips_blood_min = tunables[2792];
-inline constexpr Tunable& vr_drips_blood_health = tunables[2793];
-inline constexpr Tunable& vr_drips_blood_size = tunables[2794];
-inline constexpr Tunable& vr_drips_blood_ragdoll = tunables[2795];
-inline constexpr Tunable& vr_drips_blood_hit = tunables[2796];
-inline constexpr Tunable& vr_drips_blood_marks = tunables[2803];
+extern Tunable tunables[3103]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_drips_rate = tunables[2780];
+inline constexpr Tunable& vr_drips_curve = tunables[2781];
+inline constexpr Tunable& vr_drips_dry_motion = tunables[2782];
+inline constexpr Tunable& vr_drips_size = tunables[2783];
+inline constexpr Tunable& vr_drips_color = tunables[2784];
+inline constexpr Tunable& vr_drips_slime_color = tunables[2785];
+inline constexpr Tunable& vr_drips_alpha = tunables[2786];
+inline constexpr Tunable& vr_drips_splash = tunables[2787];
+inline constexpr Tunable& vr_drips_volume = tunables[2788];
+inline constexpr Tunable& vr_drips_sound_gap = tunables[2789];
+inline constexpr Tunable& vr_drips_max = tunables[2790];
+inline constexpr Tunable& vr_drips_view = tunables[2791];
+inline constexpr Tunable& vr_drips_fling = tunables[2792];
+inline constexpr Tunable& vr_drips_blood_rate = tunables[2793];
+inline constexpr Tunable& vr_drips_blood_min = tunables[2794];
+inline constexpr Tunable& vr_drips_blood_health = tunables[2795];
+inline constexpr Tunable& vr_drips_blood_size = tunables[2796];
+inline constexpr Tunable& vr_drips_blood_ragdoll = tunables[2797];
+inline constexpr Tunable& vr_drips_blood_hit = tunables[2798];
+inline constexpr Tunable& vr_drips_blood_marks = tunables[2805];
 #endif
 
 } // namespace qvr

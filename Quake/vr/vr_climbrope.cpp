@@ -8873,6 +8873,11 @@ void setPump(int client, const glm::vec3& accel)
     }
 }
 
+int cuts()
+{
+    return cutsDone;
+}
+
 bool riding(int client, int& ent, glm::vec3& handVel)
 {
     for (const auto& kv : ropes)

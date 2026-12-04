@@ -3776,6 +3776,10 @@ Ent VR_AG_OwnBack (Ent g_)
 	}
 	t0 = (((t0 || QF (t1)) || qc::VR_EnemyWeapons_Spared (Ent (w))) || qc::VR_AxeStick_Kept (Ent (w))) ||
 	     qc::VR_AG_Shunned (g_, Ent (w));
+	if (!QI (t0) && qc::VR_AG_Spurned (g_, Ent (w)) && E (E (w)->weaponinst)->wi_clip < 1.0f)
+	{
+		t0 = 1.0f; // (ammosync: its own gun, thrown away empty with nothing to load it with: never taken again)
+	}
 	if (!QI (t0))
 	{
 		// !VR_AM_Takes(g, w.weapon) || vlen(w.origin - g.origin) > VR_AG_OWN_RANGE || !VR_AG_Reachable(g, w))

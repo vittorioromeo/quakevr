@@ -1764,6 +1764,18 @@ za::Vector<Item> pageDebugReports()
             .help("seat_join <pad>: that controller's player joins this local coop or deathmatch game (maxplayers 2 or "
                   "more) as the next free seat, in a server slot of its own. Seats 2-4 play headless until the per-seat "
                   "views (SPLITSCREEN.md, phase 7): seen by the others, not drawn yet."),
+        command("Splitscreen: Fill to 3 Players (Pretend Pads)", "seat_fill 3")
+            .help("seat_fill <1-4>: pretend controllers (idle mock pads, no hardware) join until that many players play "
+                  "(splitfix): splitscreen's tiles without the controllers. In a local coop or deathmatch game they join "
+                  "it now; else the next one (Multiplayer > Splitscreen's Start). A smaller number sends pretend ones "
+                  "away. Drive one with seat_mockpad <pad> 1 <lx ly rx ry>, or seat <n> <command>."),
+        command("Splitscreen: Fill to 4 Players (Pretend Pads)", "seat_fill 4")
+            .help("seat_fill 4: three pretend controllers join (with the keyboard and mouse: four players, the 2x2 "
+                  "grid). seat_fill 1 sends them away."),
+        command("Splitscreen: Fail the Direct3D 12 Present", "vr_d3dbridge_fail")
+            .help("vr_d3dbridge_fail (splitfix): the window's Direct3D 12 present (Reflex, DLSS frame generation) fails "
+                  "as when the graphics device is removed (his frozen splitscreen picture): it lets the window go and "
+                  "GL presents it. The picture must keep moving; Reflex and DLSS stay off until the game restarts."),
         command("Splitscreen: Leave the Last Seat", "seat_leave")
             .help("seat_leave [n]: seat n (or the last one that plays) leaves the game, the game running on; in coop his "
                   "things are kept for his return by name."),

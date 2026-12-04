@@ -1426,6 +1426,7 @@ void IN_Commands (void)
 
 	memset (&nobuttons, 0, sizeof (nobuttons));
 	memset (&noaxes, 0, sizeof (noaxes));
+	IN_RescanPads (); // QVR (splitfix): a controller whose device-added event was missed, opened
 	if (M_Splitscreen_OwnsPads ()) // QVR: splitscreen phase 10: the join screen reads every pad itself
 	{
 		IN_PadsToJoinScreen (&nobuttons, &noaxes);

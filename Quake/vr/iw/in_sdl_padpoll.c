@@ -46,3 +46,48 @@ static void IN_PadDropIn (int k)
 		VR_SeatDropIn (k);
 	pad->joinheld = held;
 }
+
+/*
+================
+IN_RescanPads -- QVR (splitfix)
+
+A game controller SDL knows that no pad has open (its device-added event missed: his two controllers of one model
+plugged in as the game started, 2026-12-04: the second one did nothing until plugged in again) opened as a free pad,
+looked for once a second (pad 0 first when it has none, as IN_SetupJoystick picks).
+================
+*/
+static double in_padrescan_next; // seat-shared: the next look (Sys_DoubleTime)
+static int in_padrescans; // seat-shared: the controllers it found (vr_split_hotplug_test)
+
+static void IN_RescanPads (void)
+{
+	int i, count;
+	const double now = Sys_DoubleTime ();
+	if (!SDL_WasInit (SDL_INIT_GAMECONTROLLER) || now < in_padrescan_next)
+		return;
+	in_padrescan_next = now + 1.0;
+	count = SDL_NumJoysticks ();
+	for (i = 0; i < count; i++)
+		if (SDL_IsGameController (i) && !IN_PadForInstance (SDL_JoystickGetDeviceInstanceID (i)))
+			break;
+	if (i == count)
+		return;
+	if (joy_primary->instanceid == -1 && !joy_primary->mock)
+		IN_UseController (i);
+	IN_RefreshExtraPads ();
+	if (IN_PadForInstance (SDL_JoystickGetDeviceInstanceID (i))) // (none free, or it didn't open: quietly next time)
+	{
+		Con_Printf ("Gamepad found (device %d, no pad had it open)\n", i);
+		in_padrescans++;
+	}
+}
+
+int IN_PadRescans (void)
+{
+	return in_padrescans;
+}
+
+void IN_RescanPadsNow (void)
+{
+	in_padrescan_next = 0.0;
+}

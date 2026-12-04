@@ -18,7 +18,12 @@
 // On vrtesthall (its brush ladder, rungs on the platform's south face, from 464 270 24 facing north):
 //   4  a shotgun in each hand: walked into it, not taken; refused.
 //   5  the launcher in both hands: taken; the off hand off the grip onto its rung and back after the jump off, as 0.
-// `vr_climbhands_test <case> shots`: a screenshot hanging on it (the two-handed cases).
+// On vrropes again, one case a run (ropes3: the cut leaves the rope in two):
+//   6  the axe in the main hand, walked into the rope: the off hand takes it, its fingers closed on it (drawn); the
+//      view pitched down and the axe's flat swing (vr_flat_punch main) cuts it under the hand: he still hangs.
+//   7  the same pitched up: cut over the hand, he falls holding the part he held.
+//   (climbhands_test.sh checks the swing's whoosh between the case's "swing" and "swung" lines: vr_debug_sound_log.)
+// `vr_climbhands_test <case> shots`: a screenshot hanging on it (the two-handed and axe cases).
 // Every wait is on a condition or the counted frames a walk needs; 10 s a step at most (FAIL timed out). Prints
 // "climbhands: N passed, M failed".
 
@@ -26,6 +31,7 @@
 #include "q_defs.h"
 #include "q_types.h"
 #include "vr_climb.hpp"
+#include "vr_climbrope.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_hand.hpp"
@@ -68,6 +74,7 @@ enum class Kind
     TwoHanded, // the launcher in both hands: taken, the off hand off the grip and back
     Dual,      // a shotgun in each hand: refused
     DualOff,   // the same with vr_climb_free_hand 0: taken
+    Blade, // (ropes3) the axe in the main hand: taken by the off hand, which closes on it; the axe swung at the rope
 };
 
 struct Case
@@ -76,6 +83,8 @@ struct Case
     bool        ladder; // vrtesthall's ladder (else vrropes' rope)
     Kind        kind;
     bool        spear{false}; // (flatrope) the spear (a pole weapon, its other hand on the pole), not the launcher
+    float       pitch{0.f};   // (ropes3, Blade) the view's pitch for the swing (< 0 up: over the hand on the rope)
+    bool        above{false}; // (ropes3, Blade) the swing cuts over the hand: he falls with the part he holds
 };
 
 constexpr Case cases[] = {
@@ -87,9 +96,18 @@ constexpr Case cases[] = {
     {"the spear in both hands, the rope", false, Kind::TwoHanded, true},
     {"a shotgun in each hand, the ladder (no free hand)", true, Kind::Dual},
     {"the launcher in both hands, the ladder", true, Kind::TwoHanded},
+    // (ropes3, his flat notes 2026-12-03: "climbing a rope and I have an axe in the other hand, if I attack with the
+    // axe there is no swinging sound"; "the hand is open, so it's not really closed as a fist anymore"; "completely
+    // unable to cut a rope while I'm climbing it") Each on its own (`vr_climbhands_test 6`, a fresh vrropes): the cut
+    // leaves the rope in two.
+    {"the axe in the main hand, the rope, cut under the hand", false, Kind::Blade, false, 25.f, false},
+    {"the axe in the main hand, the rope, cut over the hand", false, Kind::Blade, false, -50.f, true},
 };
-constexpr int caseCount       = static_cast<int>(sizeof(cases) / sizeof(cases[0]));
-constexpr int firstLadderCase = 4; // (cases 0-3: vrropes' rope; 4 on: vrtesthall's ladder)
+constexpr int   caseCount       = static_cast<int>(sizeof(cases) / sizeof(cases[0]));
+constexpr int   firstLadderCase = 4;     // (cases 0-3: vrropes' rope; 4-5: vrtesthall's ladder)
+constexpr int   firstBladeCase  = 6;     // (ropes3: 6 on, vrropes' rope, one a run)
+constexpr float fistLeast       = 0.45f; // (ropes3) the hand on the rope's fingers' least mean curl (0 open .. 1)
+constexpr int   swingFrames = 90; // (ropes3) frames from the swing's press to its checks (the swing's 0.79 s, its fall)
 
 enum class Step
 {
@@ -121,6 +139,8 @@ struct State
     bool           relKnown{false};
     char           freeHandWas[32]{}, staminaWas[32]{}; // the cvars the test sets, given back at its end
     bool           shots{false}; // (flatspear) `vr_climbhands_test <case> shots`: a screenshot hanging on it
+    int            cuts0{0};     // (ropes3) the ropes cut before the swing
+    float          pitch{0.f};   // (ropes3) the view's pitch now
 };
 
 State st; // seat-shared: a debug test of the first seat's player (the host's), one run at a time
@@ -195,6 +215,51 @@ void nextCase()
     return twohand::transition(HAND_MAIN) >= 0.99f;
 }
 
+// (ropes3) A Blade case hanging: the off hand closed on the rope (its drawn fingers); then the view pitched and the axe
+// swung at the rope (vr_flat_punch main): cut, under the hand he hangs on, over it he falls holding the part he held.
+// The shell script checks the swing's sound between the "swing" and "swung" lines (vr_debug_sound_log).
+void bladeHang(const Case& c, bool on)
+{
+    if (st.frames == 18)
+    {
+        glm::vec3   off, offRot, palm;
+        const bool  posed = view::drawnHandPose(HAND_OFF, off, offRot);
+        const bool  held  = climb::drawnPalm(HAND_OFF, palm);
+        const float d     = posed && held ? glm::distance(off, palm) : -1.f;
+        check(d >= 0.f && d <= onHoldMost, va("the off hand drawn on its hold: %.1f units off its palm's place", d));
+        const float curl = view::drawnGripCurl(HAND_OFF);
+        check(curl >= fistLeast,
+              va("the off hand closed on the rope: its fingers' mean curl %.2f (at least %.2f)", curl, fistLeast));
+        st.pitch = c.pitch;
+        if (st.shots)
+        {
+            Cbuf_InsertText("screenshot\n");
+        }
+    }
+    if (st.frames == 24)
+    {
+        st.cuts0 = climbrope::cuts();
+        Con_Printf("%s: swing (case %d)\n", tag, st.index);
+        Cbuf_InsertText("vr_flat_punch main\n");
+    }
+    if (st.frames == 24 + swingFrames)
+    {
+        Con_Printf("%s: swung (case %d)\n", tag, st.index);
+        const int cut = climbrope::cuts() - st.cuts0;
+        check(cut == 1, va("the axe's swing cut the rope he climbs (%d cuts)", cut));
+        check(c.above ? !on && !climb::holding(HAND_OFF) : on && climb::holding(HAND_OFF),
+              c.above ? "cut over the hand: he falls with the part he held"
+                      : "cut under the hand: he still hangs on the part above");
+        st.pitch = 0.f;
+        if (on)
+        {
+            Cbuf_InsertText("+jump\n");
+        }
+        enter(Step::Jump);
+        st.offAt = -1.0;
+    }
+}
+
 } // namespace
 
 void frame()
@@ -214,8 +279,8 @@ void frame()
     const auto  timedOut = [&]() { return cl.time - st.stepAt > stepTimeout; };
     bool        on       = false;
     const int   count    = climbs(pl, on);
-    // (the view kept north, level: the walk's way)
-    cl.viewangles[PITCH] = 0.f;
+    // (the view kept north, level: the walk's way; a Blade case's swing pitched)
+    cl.viewangles[PITCH] = st.pitch;
     cl.viewangles[YAW]   = 90.f;
     trackHands();
     st.frames++;
@@ -232,8 +297,10 @@ void frame()
                 pl->v.origin[2]   = 24.f;
                 pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
                 SV_LinkEdict(pl, false);
+                st.pitch = 0.f;
                 Cbuf_InsertText(c.spear ? "impulse 150; impulse 170; wait; wait; vr_test_give_wid 13; vr_test_give_flags "
                                           "11520; impulse 149\n"
+                                : c.kind == Kind::Blade ? "impulse 150; impulse 170; wait; wait; impulse 152\n"
                                 : c.kind == Kind::TwoHanded
                                     ? "impulse 150; impulse 170; wait; wait; impulse 160\n"
                                     : "impulse 150; impulse 170; wait; wait; impulse 174; wait; wait; impulse 154\n");
@@ -248,7 +315,8 @@ void frame()
                 st.ropeHung = true;
             }
             if (st.frames > 36 &&
-                (c.kind == Kind::TwoHanded
+                (c.kind == Kind::Blade ? cl.stats[protocol::STAT_QVR_WEAPON] != 0
+                 : c.kind == Kind::TwoHanded
                      ? twoHandsHeld()
                      : cl.stats[protocol::STAT_QVR_WEAPON] != 0 && cl.stats[protocol::STAT_QVR_WEAPON2] != 0))
             {
@@ -311,7 +379,11 @@ void frame()
             {
                 st.heldAt = cl.time;
             }
-            if (st.heldAt >= 0.0 && climb::drawnShare(HAND_OFF) >= 0.999f)
+            if (c.kind == Kind::Blade && st.heldAt >= 0.0 && climb::drawnShare(HAND_OFF) >= 0.999f)
+            {
+                enter(Step::Hang); // (a free hand: nothing to let go of first)
+            }
+            else if (st.heldAt >= 0.0 && climb::drawnShare(HAND_OFF) >= 0.999f)
             {
                 const double took = cl.time - st.heldAt;
                 check(took >= 0.8 * release - 0.02 && took <= release + 0.1,
@@ -329,6 +401,11 @@ void frame()
             }
             break;
         case Step::Hang:
+            if (c.kind == Kind::Blade)
+            {
+                bladeHang(c, on);
+                break;
+            }
             // (flatspear) the drawn off hand where climb drew it on its hold, not pulled back onto the weapon after
             if (st.frames == 18 && c.kind == Kind::TwoHanded)
             {
@@ -369,7 +446,7 @@ void frame()
             }
             if (!on && st.offAt >= 0.0 && st.frames > 3)
             {
-                if (c.kind == Kind::DualOff)
+                if (c.kind == Kind::DualOff || c.kind == Kind::Blade)
                 {
                     nextCase();
                     break;
@@ -427,18 +504,18 @@ QVR_DEBUG_CMD void test_f()
     {
         Con_Printf(
             "vr_climbhands_test [case]: flat-screen play (-flatscreenmode) in a game you host, on map vrropes "
-            "(cases 0-3: the rope) or vrtesthall (4-5: the ladder)\n");
+            "(cases 0-3: the rope; 6-7, one a run: the axe swung at it) or vrtesthall (4-5: the ladder)\n");
         return;
     }
     st       = State{};
     st.index = hall ? firstLadderCase : 0;
-    st.last  = hall ? caseCount - 1 : firstLadderCase - 1;
+    st.last  = hall ? firstBladeCase - 1 : firstLadderCase - 1;
     q_strlcpy(st.freeHandWas, Cvar_VariableString("vr_climb_free_hand"), sizeof(st.freeHandWas));
     q_strlcpy(st.staminaWas, Cvar_VariableString("vr_climb_stamina"), sizeof(st.staminaWas));
     if (Cmd_Argc() > 1)
     {
         const int only = Q_atoi(Cmd_Argv(1));
-        if (only < st.index || only > st.last)
+        if (only < 0 || only >= caseCount || cases[only].ladder != hall)
         {
             Con_Printf("vr_climbhands_test: case %d is not on this map\n", only);
             return;

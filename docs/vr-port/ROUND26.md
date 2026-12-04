@@ -20339,3 +20339,157 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
   ragflail_ledge's grunt at the lip: fell 205, launched 1, flail 1, spin 363 deg/s; FAILs with vr_kdtrig_tackle_shove 0),
   0 and 1 2/0 each (in flatslide_test.sh). Not run: ragdoll_stagger, ragtest, arena, a VR charge test (the VR charge
   shares VR_KdTrig_Bump's path), strips.
+## ropes3: flat rope climb with a blade: its whoosh, the hand on the rope closed, cutting the rope he climbs; MG3's rope (branch agent/ropes3, 2026-12-04)
+
+His flat notes (2026-12-03): no swinging sound with the axe on a rope; the rope hand open; unable to cut the rope he
+climbs; "a Dimension of the Machine level with a rope ... If I press test, nothing happens"; the vrstart lookout ladder's
+hands on the tower's wood; a peg on the lookout for a toolgun rope.
+
+- **No whoosh, no cut (one cause)**: the server's flat climb holds with both hands, the weapon hand too (flat-screen
+  play's climbing hands keep their weapons), so its `QVR_VRBITS0_*HAND_CLIMBING` bit was set: QC took it for a climbing
+  hand (no blows: VR_Melee's `!climbing`, so no `VR_Swish_*` whoosh) and VR_Hand_HeldOff held it off its place (no Box3D
+  reach body: nothing of the axe touched a rope). vr_climb.cpp `flatArmedHand`: a flat climber's hand holding a weapon
+  while the other is empty is not a climbing hand (hideHeldGrips). Both hands armed (vr_climb_free_hand 0): as before.
+- **The open hand**: flatspear's pin lets go of the pole for the rope, so the off hand stopped counting as gripping
+  (view::onFlatPole), and an empty flat hand closes only by its rest's guard, which is relaxed (open) while the other hand
+  holds a weapon (vr_flat_empty_hand_pose 2). vr_view.cpp updateFingerFrames: a flat hand on a climbing hold closes by
+  its drawn share on it (climb::drawnShare), as a headset's climbs with its grip held. The off hand's mean finger curl on
+  the rope: 0.00 before, 0.48 after (view::drawnGripCurl).
+- **Cutting the rope he climbs**: the rope runs down a hand's width in front of his face, beside the crosshair's ray,
+  and an overhead chop comes down along it, never across. vr_flatplay.cpp `ropeSwingAim`: hanging on a rope by the other
+  hand, a weapon's swing is a level side chop at that rope (overheadSwing's top and end: fs().ropeChop/ropeTop/ropeEnd,
+  16 units out on the hand's side to as far across, 8 nearer than the rope, the hand turned level), at the rope's point
+  nearest the crosshair's ray: looking down under the hand (at least 10, at most 30 under it), looking up over it (at
+  most 14: the arm's reach across). Decision (his "decide sensibly"): under the hand he keeps hanging and the end falls;
+  over it he falls holding the part below (cutRope's existing let-go: the holds past the cut carry the loose part). The
+  reach body, a frame behind the strike, met the rope only after it, too slowly to cut (125 units/s, 150 needed):
+  vr_climbrope_touch.inc `riderBlades` sweeps a flat rider's own weapon lines (grip to tip, the server's hand fields, the
+  last frame's to this one's, their far half 3 units round) against his rope, into cutCheck (its speed, sharpAt).
+- **The MG rope (answer to his question)**: it is not Dimension of the Machine (MG1, which has no rope) but Dawn of the
+  Machine (MG3): `misc_rope` in map5 (1168 1008 215, over a deep drop: its floor at -897) and map6 (-528 460 451, floor
+  at 0). MG's own entity (a static rope model, floor to ceiling); sysprefs2 spawns a vr_pole with it (vr_climbable 3,
+  not drawn: the model is the rope), so it climbs as a pole. The line's scene was `ropes` (vrropes, no MG rope): Test
+  loaded our own rope hall, never an MG map. New scene `mg3_rope` (campaign mg3, map6, 40 units west of the rope facing
+  it; placed from the BSP's floor, scratch/ropes3_bspfloor.py; not run: the test base has no MG3). The checklist line
+  should be replaced by cl_lines_ropes3.txt's third.
+- **Tests**: vr_climbhands_test cases 6 and 7 (one a run, vrropes, flat): the axe in the main hand, the off hand drawn on
+  the rope and closed (curl at least 0.45), the swing pitched 25 down cuts under the hand (he hangs), 50 up over it (he
+  falls with the part); climbhands_test.sh checks the whoosh between the case's swing lines (vr_debug_sound_log):
+  climbhands_test.sh 6/0 (vrropes 18/0, vrtesthall 9/0, case 6 6/0 + whoosh, case 7 6/0 + whoosh). flatropecut 5/0,
+  flatmelee4 9/0, vr_rope_flat_test 13/0, vr_rope_hands_test (flat) 12/0. Scene flat_rope_axe.
+- **Not done (budget)**: the vrstart lookout ladder's hands on the tower's wood, and the peg on the lookout for a toolgun
+  rope.
+## One count of a gun's rounds: the flat toolgun's kept weapon, armed grunts' taken guns (branch agent/ammosync, 2026-12-04)
+
+His notes (2026-12-03, flat): the shotgun out, F7 (toolgun), F7 again (or a holster): the shotgun said 0, a reload's
+animation ended still at 0, no shot. An empty gun he dropped came back to him empty after a grunt fired it.
+
+- **Root cause (toolgun)**: F7 keeps the hand's weapon in `.vr_flattg_wid/_flags/_inst` while the toolgun is out. The
+  server's sweep of weapon records nothing holds (vr_server.cpp `sweepWeaponInsts`, each frame's end) did not read
+  `.vr_flattg_inst`: the shotgun's record was freed the frame F7 was pressed (and its id sent gone to the clients). F7
+  again put that freed edict back in the hand: no record for the engine (0 on the HUD, no shot), a reload writing into a
+  dead edict, and once the slot was reused by a new entity, the hand's "record" was that entity (its fields written by
+  reloads and shots). Fix: `vr_flattg_inst` is a QVR_FIELD among the sweep's record holders.
+- **Same class, other swaps (audit)**: a weapon key (1-8, 225, 226) with the toolgun out made the new weapon's record a
+  clone of the toolgun's (0 rounds) and left the kept shotgun stashed, overwritten (lost) by the next F7; a flat holster
+  key put the toolgun in the holster and lost the kept weapon the same way. Now ImpulseCommands puts the toolgun away
+  first for those impulses and the weapon cycle (10, 12) and flat holster keys (24-38, 60-79, 81, 86-89):
+  `VR_FlatToolgun_PutAway`. The toolgun leaving the hand any other way (dropped, thrown, holstered by hand):
+  `VR_FlatToolgun_Guard` (PlayerPostThink) gives the kept weapon back: flat play into the hand, in a headset into the first
+  empty holster (its grip is open: a gun in that hand would fall), or kept until the hand is empty. F7 with a weapon still
+  kept never overwrites it (holster first, or refused). The level's end puts the toolgun away (SetChangeParms: the parms
+  carry the shotgun, not the toolgun). Save/load mid-swap: the kept record is an entity field, saved, now kept by the sweep.
+  Not changed: a weapon key outside the toolgun clones the old record's rounds into the new kind (`VRCycleEntWeaponInst`);
+  only in key-switch weapon mode, where reloading is off (RELOAD.md: needs Immersive), so its rounds are not shown.
+  The other record-shaped fields (`vr_flatrl_inst*`, `vr_flatcyc_inst*`, `vr_mag_out_inst*`, `vr_skewer_inst`...) are
+  identity comparisons while the gun is still held: no gun is kept only by them.
+- **Armed grunts**: a gun's rounds already were its record's (`wi_clip`) for them: fired from it (VR_AG_ShootProp),
+  reloaded from their reserve, dropped with what is left (same record, same id). What was missing: an empty gun was never
+  taken (VR_AG_FindWeapon wanted `wi_clip > 0`). Now it is, and `VR_AG_TakeDone` (the take's last frame) reloads it first
+  with the reload animation when the taker has rounds for it (`vr_ag_reserve`: its pocket's, VR_AG_Unpocket), or, with
+  none, throws it away at once and never takes it again (`.vr_ag_spurn`, field 4411: the record's id; the finder and
+  VR_AG_OwnBack pass it over while it is empty). `agAmmoSyncStats` counts both. The alternative ammo rides on the record
+  and its flags as before (altammo's test 277 covers a loaded gun taken).
+- **Test**: `vr_agrunt_test 278` (vr_ammosync_test.cpp; vrtesthall), 7 cases: toolgun out/away with reloading off and
+  immersive (record alive, 5 rounds back), a weapon key meanwhile, the toolgun gone from the hand meanwhile; a nail pistol
+  with 5 rounds taken by a grunt with nails: 5 shots then its reload, killed: dropped with its clip at death, same record;
+  empty + nails: reloaded before any shot; empty + none: thrown away ~1 s after the take (its take animation), no shot,
+  not taken again in 4 s. Ends `agtest: test 278 over: 7 passed, 0 failed`.
+- **Open**: an MP pass between two players was not given its own test: a taken thrown weapon's record is the hand's
+  (vr_wpnholster.cpp VR_TakeWeapon path: `WeaponInst_Owned(ent.weaponinst)`), one server, so the count follows it.
+## splitfix (2026-12-04): splitscreen hotplug freeze, first-start deathmatch, pads at start-up, the grid's empty tile, seat_fill
+
+- **The freeze** (his flat session 2026-12-03 23:19 log): a third controller's player joined (`seat 3 joins (pad 1)`), then
+  `d3dbridge: a shared texture (format 10, 1720x720): 0x887A0005` (DXGI_ERROR_DEVICE_REMOVED), DLSS's textures failed and
+  the present thread's Present failed. He played with DLSS (`vr_flat_upscale 4`), frame generation 1 and Reflex 2: the
+  window presented through the D3D12 bridge's flip swapchain, which keeps the window: with the bridge failed GL's own
+  present showed nothing (frozen picture, sound and menus going on). Two fixes:
+  - `vr_dlss.cpp` ensureTargets: a seat's tile resized (a seat joining or leaving) released its shared textures (and the
+    module released its NGX feature) while the GPU could still be using them; now `d3dbridge::idle()` first (all queues
+    and the present thread's jobs done), also before a feature made again for another mode or flags. Counted in
+    `dlss::resizeIdles()`.
+  - `vr_d3dbridge.cpp` `letGo()` (called by vr_reflex.cpp's present when the bridge isn't running): a bridge that failed
+    with the swapchain held ends its present thread (`threadQuit`), releases the swapchain and the window's image, and GL
+    presents again ("d3dbridge: the window's Direct3D 12 present let go after ..."). A removed device now also logs its
+    removal reason (`the device removed (0x887A....)`) for the next report. `vr_d3dbridge_fail` (Debug > Splitscreen: Fail
+    the Direct3D 12 Present) forces the failure, for checking on a real display.
+  - Not reproduced headless: the test's DLSS run passes with and without the idle (no removal on this machine's hidden
+    960x540 window). The letGo fallback is what guarantees the picture keeps moving whatever removes the device.
+- **First splitscreen deathmatch telefrags**: the log showed `split_coop` (a test scene: `mp coop`, so deathmatch 0, coop 1)
+  running; the join screen queued `deathmatch 1; coop 0; map dm1`; the `map` ended the scene (scenario::endBeforeRun) and put
+  back coop 0 and deathmatch 0 over them: a single-player dm1, one spawn. Now endBeforeRun keeps the game's own rules (any
+  non-vr_ setting of the scene's) that changed since the scene set them ("vr_scenario: deathmatch 1 kept (the new game's)");
+  Multiplayer > New Game had the same problem. Proven: `vr_split_join_test 2 dm scene` fails without it (deathmatch 0, the
+  two players 12 units apart, telefragged), passes with it (1136 units).
+- **Controllers at start-up**: his logs show only one (or none) opened at start-up; the second worked after a replug. SDL
+  finds devices asynchronously; a device-added event the game misses left it closed. `IN_RescanPads` (in_sdl_padpoll.c,
+  from IN_Commands, once a second): a game controller SDL has that no pad has open is opened ("Gamepad found (device N, no
+  pad had it open)"). Not reproducible without his two identical controllers; the test drops a virtual controller's events.
+- **The grid's empty tile** (3 seats, scr_splitlayout 4): drawn black with "Press A or Start on a controller to join"
+  (gl_screen_drawsbar.c SCR_DrawGapTile); a joining seat's tile is black under "seat N: joining" too.
+- **seat_fill <1-4>** (vr_seatplay.cpp; Debug > Splitscreen: Fill to 3/4 Players): idle mock pads join until N players
+  play (or wait for the next local game); a smaller N sends them away. Before it: `seat_mockpad <pad> 1` + `seat_join <pad>`.
+- Tests: `Misc/quakevr/split_hotplug_test.sh` (vr_split_hotplug_test, vr_splithotplug_test.cpp: SDL virtual controllers
+  through SDL_JoystickAttachVirtualEx, seats 2-4 joining mid-game, one unplugged, the lost-event rescan, the forced bridge
+  failure, seat_fill 4; DLSS+FG+Reflex and plain GL); `vr_split_join_test 2 dm scene`.
+## kicks: blunt kicks draw no blood; the jump kick's leg held out through the air (branch agent/kicks, 2026-12-04)
+
+His flat-screen notes 2026-12-03 (vrtesthall): kicks, the jump kick and the leg sweep "should be considered like blunt hits
+that don't cause bleeding", stomps still bleed; the jump kick's leg "extended for the duration that I'm in the air",
+retracted as he lands or on a hit.
+
+- **Blunt, bloodless:** the foot's melee hit (`VR_FlatKick_Melee`, vr_melee_bash.cpp) sets `hit_nobleed` for the front
+  kick and the jump kick (also the headset's `vr_kick`: same path) and skips `VR_HitBloodSplash`: no wound event, so no
+  wound, blood stream or splash; the stomp (`flatStompHit`) keeps both. The leg sweep's damage is wrapped in
+  `VR_Hit_BeginBloodless` .. `VR_Hit_End` (game `VR_LegSweep_Down`, the engine's flat sweep `hurt()`; the headset sweep
+  goes through the former). Shoves were already bloodless (`VR_Hit_Bloodless`). Head pops/limb pops by a kick's
+  damage are untouched (gore of a kill, not bleeding).
+- **Jump kick hold** (vr_flatkick.cpp `holdJump`): a kick pressed in the air reaches full extension on its usual
+  timing, then its clock stops there (`k.at` moved on each frame: the drawn leg, the body action other players see and
+  the cooldown all follow) while each frame asks the local server: the foot's path (`footPath`) against the boxes of
+  living monsters and damageable things, padded by the foot's radius plus 16 across / 4 up (a gun held out of an armed
+  grunt's box still counts) -> the blow is sent then (impulse 19: one blow, a jumping one) and the leg comes back at
+  once (straight to the retraction); the player's hull traced down his fall for the retraction's time hitting floor ->
+  let go just before touchdown, the blow sent then (a miss, or a wall in reach); `vr_flat_kick_jump_hold_max` (2 s)
+  caps it. A client of another server can't ask: its blow goes at the full extension, the leg still held till landing.
+  Settings (Debug > Tunables): `vr_flat_kick_jump_hold` 1 (Front Kick: Jumping Leg Held Out; 0 = the old timing),
+  `vr_flat_kick_jump_hold_max` 2. Ground kicks and stomps unchanged. `flatkick::jumpHold()` reports the last hold.
+- **Diagnostics:** `progs::woundEventsOn(num)` (wound events sent per entity this map); `GameReport::footWounds`
+  (flatkick), `flatlegsweep::GameReport::wounds`.
+- **Tests:** `vr_flat_kick_jump_test` 17/0 (new: the ground kick not held; the jumping kick held 19 frames fully out and
+  let go in the air with the ground near, the leg back at once, one blow; a third jumping kick with a grunt put onto the
+  held foot 4 frames in: hold ends on it in the air, one melee hit on its body, 0 wound events; the pose comparison now
+  counts the let-go's one-frame retraction offset as easing). `vr_flat_kick_disarm_test` 60/0 (+ "draws no blood" for
+  ground and jumping body kicks; runs with the hold off: its jumping kicks learn the path at the full extension).
+  `vr_flat_kick_stomp_test` 31/0 (+ the downed grunt's stomp sends a wound event). `vr_flat_legsweep_test` 27/0 (+ 31
+  sweeps, 0 wound events). flatmelee_test 12/0, tunables_test 13/0.
+- **Open:** `vr_flat_kick_tilt_test` 7/6 here with the hold off too (kick 0 times out waiting for the grunt's knockdown):
+  not from this branch as far as seen, not compared on origin/next. The bayonet item (force-grabbed loose bayonet
+  floating off the fist; point-blank flat bayonet stab) was not done: see the next note.
+- **Bayonet (not done, findings):** the loose bayonet (props.txt slot 71) is held In the Palm (grip 2). A force grab's
+  catch goes through `grip::caughtPlace` (vr_grip.cpp: its long axis along the grip channel, the handle's middle at the
+  channel point), then `palmPlace` puts its middle over the channel on the palm's skin as measured from the drawn hand
+  (`HandFrame`, measured each frame in vr_view.cpp) at the catch: likely the open/reaching hand's palm, not the fist's,
+  which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
+  middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
+  in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.

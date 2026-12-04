@@ -149,6 +149,7 @@ struct DisarmTest
     // kickmelee3: one weapon each (vr_agrunt_repl_dual, vr_agrunt_dual_chance 0 while it runs): a grunt rolled two (some spawns)
     // stands and holds them otherwise, so its placing and the foot's body hit missed; restored at the end.
     float     replDualWas{0.f}, dualChanceWas{0.f};
+    float     jumpHoldWas{1.f}; // kicks: vr_flat_kick_jump_hold before the test
     bool      holding{false};
     glm::vec3 hold{0.f}; // a jumping kick's grunt held here till the blow (its weapon at the foot's height)
     // kickmelee2: still from its spawn (its idle turn moved its gun 36-67 units ahead between spawns): its yaw held and
@@ -636,6 +637,10 @@ void watched(DisarmTest& t, edict_t* g)
           va("%s kick %d on its body is a melee hit (a blow landed, its hit zone read)",
              jump ? "the jumping" : "the ground",
              t.kick));
+    // kicks (his words 2026-12-03: "frontal kicks on enemies should not cause bleeding wounds and blood fountains", the jump
+    // kick too): the foot's melee hit a blunt one that draws no blood (no wound event: no wound, no stream, no splash).
+    check(r.footMelee == t.meleeWas + 1 && r.footWounds == 0,
+          va("%s kick %d on its body draws no blood (%d wound events)", jump ? "the jumping" : "the ground", t.kick, r.footWounds));
     // kickmelee3: and it hurt, or its armour plates took it (vr_agarmor: a plated chest takes a jumping kick's 4.5
     // whole, as it takes a punch's: VR_AgArmor_Damage).
     check(r.footLanded == t.landedWas + 1 && (r.footDamage > 0.f || r.footPlated > 0.f),
@@ -940,7 +945,10 @@ void finish()
     }
     Cbuf_AddText(va("-jump\nvr_debug_stamina_hold 0; vr_stamina_set 1; vr_test_spawn_facing 0; vr_flat_kick_aim_cone %g\n",
                     t.aimConeWas));
-    Cbuf_AddText(va("vr_agrunt_repl_dual %g; vr_agrunt_dual_chance %g\n", t.replDualWas, t.dualChanceWas));
+    Cbuf_AddText(va("vr_agrunt_repl_dual %g; vr_agrunt_dual_chance %g; vr_flat_kick_jump_hold %g\n",
+                    t.replDualWas,
+                    t.dualChanceWas,
+                    t.jumpHoldWas));
     t.tally.verdict(name);
     t.on = false;
 }
@@ -952,7 +960,10 @@ void disarmTest_f()
     dt.aimConeWas    = vr_flat_kick_aim_cone.value;
     dt.replDualWas   = vr_agrunt_repl_dual.value;
     dt.dualChanceWas = vr_agrunt_dual_chance.value;
-    Cbuf_AddText("vr_agrunt_repl_dual 0; vr_agrunt_dual_chance 0\n");
+    dt.jumpHoldWas   = vr_flat_kick_jump_hold.value;
+    // (kicks: the jumping kicks with a ground kick's timing, their blow at the full extension where the path learnt is:
+    // the held leg's own test is vr_flat_kick_jump_test)
+    Cbuf_AddText("vr_agrunt_repl_dual 0; vr_agrunt_dual_chance 0; vr_flat_kick_jump_hold 0\n");
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "sweep"))
     {
         dt.sweep = true; // kickdisarm2: the disarm rate over the weapon's offsets off the foot's path

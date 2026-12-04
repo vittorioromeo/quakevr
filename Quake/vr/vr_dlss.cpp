@@ -110,6 +110,7 @@ struct Dlss
     {
         d3dbridge::Shared color, depth, motion, mask, out;
         int               colorFormat = 0; // the scene's GL internal format the shared colour was made for
+        int               featureKey  = 0; // its last pass's mode and flags (0: none yet; evaluate)
         ViewStats         stats;
     };
     View     views[kViews];
@@ -120,6 +121,7 @@ struct Dlss
     bool     probe         = false; // vr_dlss_probe: the next evaluation prints a few texels
     unsigned evals         = 0;
     unsigned fails         = 0;
+    unsigned resizeIdles   = 0; // splitfix: the GPU's work waited for before a view's textures or feature made again
     int      lastRenderW = 0, lastRenderH = 0, lastOutW = 0, lastOutH = 0;
     DlssTest test;
 };
@@ -308,6 +310,16 @@ void fail(const char* what)
         return true;
     }
     v.colorFormat = colorFormat;
+    // splitfix: the old ones may still be in the GPU's work: this view's last DLSS pass (its NGX feature, which the
+    // module makes again at the new sizes), frame generation's (the depth and motion) or the present thread's. A
+    // texture released under them was the device removed (0x887A0005) as a third seat joined his splitscreen game (the
+    // tiles' sizes changed under DLSS and frame generation): the window's present then stopped (frozen, sound going
+    // on). A resize is rare (a seat joining or leaving, the window or the mode changed): the GPU's work finished first.
+    if (v.color.d3d || v.out.d3d)
+    {
+        d3dbridge::idle();
+        d.resizeIdles++;
+    }
     // (the depth is written by GL's compute pass, the output by DLSS: both unordered-access)
     const bool ok = d3dbridge::makeShared(v.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT) &&
                     d3dbridge::makeShared(v.depth, rw, rh, DXGI_FORMAT_R32_FLOAT, true) &&
@@ -367,6 +379,11 @@ bool active()
 ViewStats viewStats(int view)
 {
     return view >= 0 && view < kViews ? d.views[view].stats : ViewStats{};
+}
+
+unsigned resizeIdles()
+{
+    return d.resizeIdles;
 }
 
 bool chosen(bool full)
@@ -429,6 +446,14 @@ bool evaluate(const Inputs& in)
         return false;
     }
     const bool hdr = colorFormat == GL_RGBA16F || colorFormat == GL_RGBA32F || colorFormat == GL_R11F_G11F_B10F;
+    // (splitfix: the module makes the view's feature again on another mode or flags: the GPU done with the old one)
+    const int featureKey = mode() * 8 + (hdr ? 1 : 0) + (in.reversedZ ? 2 : 0) + 4;
+    if (v.featureKey != 0 && v.featureKey != featureKey)
+    {
+        d3dbridge::idle();
+        d.resizeIdles++;
+    }
+    v.featureKey = featureKey;
 
     // the inputs into the shared textures (GL's turn)
     if (!d3dbridge::lockForGL())

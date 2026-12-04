@@ -18,6 +18,7 @@
 #include "game_ent.h"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_box3d.hpp"
+#include "../vr/vr_progs.hpp"
 #include "../vr/vr_physsound.hpp"
 #include "../vr/vr_walljump.hpp"
 #include "../vr/tunables/vr_tunables_flat.hpp"
@@ -1917,6 +1918,14 @@ float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
 	G->vr_sgib_at = xAt;
 	G->vr_melee_blowhand = 0.0f; // (no held prop's impact rule)
 	qc::VR_Hit_Begin (G->TRUE_, qc::VR_HAND_FOOT, xAt, xFwd); // (QVR_HITKIND_MELEE)
+	// kicks (his words 2026-12-03: "Like shoving, frontal kicks on enemies should not cause bleeding wounds and blood
+	// fountains ... Stomping, however, should still cause bleeding"): the front kick and the jump kick a blunt hit that
+	// draws no blood (hit_nobleed: no wound, no blood stream, no blood splash); a stomp's still bleeds.
+	const bool bloodless = !flatStompHit;
+	if (bloodless)
+	{
+		G->hit_nobleed = G->TRUE_;
+	}
 	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
 	if (!flatStompHit) // (stomp3: a stomp's sound is its material's, VR_FlatStomp's physsound::stomp)
 	{
@@ -1925,14 +1934,20 @@ float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
 		qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
 	}
 	Ent (xEnt).set (&qfields::axhitme, 1.0f);
-	qc::VR_HitBloodSplash (Ent (xEnt), xAt - (xFwd * 4.0f), xDmg);
+	if (!bloodless)
+	{
+		qc::VR_HitBloodSplash (Ent (xEnt), xAt - (xFwd * 4.0f), xDmg);
+	}
 	qvr::flatkick::GameReport& report = qvr::flatkick::gameReport ();
 	report.footMelee++;
 	const float blowsWas = G->vr_melee_blows;
 	const float healthWas = E (xEnt)->health;
 	report.footAsked = xDmg;
 	report.footPlates = E (xEnt)->vr_ar_type;
+	const int entNum = NUM_FOR_EDICT (PROG_TO_EDICT (xEnt));
+	const int woundsWas = qvr::progs::woundEventsOn (entNum);
 	const float r = qc::T_Damage_VRMelee (Ent (xEnt), G->self, G->self, xDmg); // (last: an explosive box removed by it)
+	report.footWounds = qvr::progs::woundEventsOn (entNum) - woundsWas;
 	report.footLanded += (G->vr_melee_blows > blowsWas && G->vr_melee_blow_on.ofs () == xEnt) ? 1 : 0;
 	report.footZone = G->hit_time == G->time ? G->hit_zone : -1.0f;
 	report.footDamage = healthWas - E (xEnt)->health;
