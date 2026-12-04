@@ -356,26 +356,39 @@ int NET_PortCheck (void)
 
 // seat-shared: NET_PortCheckText's scratch
 static char portCheckText[160]; // (NET_PortCheckText's)
-static const char *const portCheckBriefs[] = {"unknown", "checking", "reachable", "NOT REACHABLE", "unknown", "unknown"};
+static const char *const portCheckBriefs[] = {"not checked", "checking", "reachable", "NOT REACHABLE", "unknown", "unknown",
+	"unknown"};
 
 // QVR: (the port check) as text: `brief` the net HUD's ("port 26000 reachable"), else the Host Game page's and
-// vr_mp_roomcode's ("Port 26000: reachable")
+// vr_mp_roomcode's ("Port 26000: reachable"). (roomsvc, 2026-12-04: "unknown (room service off)" told him nothing --
+// his vr_mp_room was 0; each case now says what happened and what to do: the setting, the service's name, its silence.)
 const char *NET_PortCheckText (qboolean brief)
 {
 	const char *const *briefs = portCheckBriefs;
 	const int state = NET_PortCheck ();
+	const char *const service = room.service[0] ? room.service : RoomServiceName ();
 	if (brief)
 		q_snprintf (portCheckText, sizeof (portCheckText), "port %d %s", net_hostport, briefs[state]);
 	else if (state == NET_PORTCHECK_CLOSED)
 		q_snprintf (portCheckText, sizeof (portCheckText), "Port %d: not reachable from the internet (forward UDP %d "
 			"for players behind strict routers)", net_hostport, net_hostport);
+	else if (state == NET_PORTCHECK_OFF && !Cvar_VariableValue ("vr_mp_room"))
+		q_snprintf (portCheckText, sizeof (portCheckText), "Port %d: not checked (Room Codes are off: turn them on to "
+			"check; vr_mp_room 0)", net_hostport);
+	else if (state == NET_PORTCHECK_OFF)
+		q_snprintf (portCheckText, sizeof (portCheckText), "Port %d: not checked (no room service set: "
+			"vr_mp_rendezvous is empty)", net_hostport);
+	else if (state == NET_PORTCHECK_NOTFOUND)
+		q_snprintf (portCheckText, sizeof (portCheckText), "Port %d: unknown (the room service %s was not found: no "
+			"internet, or a wrong vr_mp_rendezvous)", net_hostport, service);
+	else if (state == NET_PORTCHECK_NOANSWER)
+		q_snprintf (portCheckText, sizeof (portCheckText), "Port %d: unknown (the room service %s does not answer: "
+			"try again later)", net_hostport, service);
 	else
 		q_snprintf (portCheckText, sizeof (portCheckText), "Port %d: %s", net_hostport,
-			state == NET_PORTCHECK_OFF ? "unknown (room service off)"
-			: state == NET_PORTCHECK_WAITING ? "checking..."
+			state == NET_PORTCHECK_WAITING ? "checking..."
 			: state == NET_PORTCHECK_REACHABLE ? "reachable"
-			: state == NET_PORTCHECK_OLDSERVICE ? "unknown (the room service is too old to check)"
-			: "unknown (the room service does not answer)");
+			: "unknown (the room service is too old to check)");
 	return portCheckText;
 }
 
@@ -462,7 +475,7 @@ static qboolean RoomHostRead (const byte *pkt, int length, struct qsockaddr *fro
 		// (the port check) asked for while undecided, and again when his outside address or game port changed
 		RoomAddr (pkt, &peer);
 		if (room.probeSent == 0 && (room.probeState == NET_PORTCHECK_WAITING || room.probeState == NET_PORTCHECK_NOANSWER
-			|| room.probePort != net_hostport || dfunc.AddrCompare (&peer, &room.probeOutside) != 0))
+			|| room.probeState == NET_PORTCHECK_NOTFOUND || room.probePort != net_hostport || dfunc.AddrCompare (&peer, &room.probeOutside) != 0))
 		{
 			if (room.probePort != net_hostport || dfunc.AddrCompare (&peer, &room.probeOutside) != 0)
 				room.probeState = NET_PORTCHECK_WAITING;
@@ -558,7 +571,7 @@ static void RoomHostTick (sys_socket_t acceptsock)
 					"address)\n", room.service);
 			room.toldNotFound |= found == -1;
 			if (found == -1 && room.probeState == NET_PORTCHECK_WAITING)
-				room.probeState = NET_PORTCHECK_NOANSWER;
+				room.probeState = NET_PORTCHECK_NOTFOUND; // (roomsvc: was NOANSWER, "does not answer")
 			room.resolveAt = net_time + (found == -1 ? 1.0 : 0.1);
 			return;
 		}
@@ -776,7 +789,9 @@ static void NET_RoomCode_f (void)
 	{
 		Con_Printf ("No room code: %s\n", !sv.active || svs.maxclients < 2 ? "not hosting a multiplayer game"
 			: !Cvar_VariableValue ("vr_mp_room") ? "vr_mp_room is 0"
-			: !RoomServiceName ()[0] ? "no room service (vr_mp_rendezvous)" : "the room service has not answered yet");
+			: !RoomServiceName ()[0] ? "no room service (vr_mp_rendezvous)"
+			: room.toldNotFound ? "the room service was not found" // (roomsvc)
+			: "the room service has not answered yet");
 		return;
 	}
 	Con_Printf ("Room code: %s\n", room.code);
