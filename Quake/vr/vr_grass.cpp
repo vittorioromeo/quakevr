@@ -72,10 +72,14 @@ constexpr int MAX_TRAIL         = 48;
 // The local player's bend around the feet (units): the grass parts around you and your wake springs back.
 constexpr float PLAYER_BEND_RADIUS = 36.f;
 
-// vr_grass_probe's GPU counters (GL 4.6 / ARB_pipeline_statistics_query; the PC's debug aid, not on GLES).
-constexpr GLenum PROBE_VERTEX_INVOCATIONS   = 0x82F0;
-constexpr GLenum PROBE_FRAGMENT_INVOCATIONS = 0x82F4;
-constexpr GLenum PROBE_CLIPPING_PRIMITIVES  = 0x82F6;
+// vr_grass_probe's GPU counters: vertex shader runs, triangles, fragment shader runs (GL 4.6 /
+// ARB_pipeline_statistics_query), samples kept. OpenGL ES has none of the first three and only "any samples
+// passed" (0 or 1).
+#ifdef __ANDROID__
+constexpr GLenum PROBE_TARGETS[4] = {0, 0, 0, GL_ANY_SAMPLES_PASSED};
+#else
+constexpr GLenum PROBE_TARGETS[4] = {0x82F0, 0x82F6, 0x82F4, GL_SAMPLES_PASSED};
+#endif
 
 // Compact 48-byte per-instance GPU layout matching grass_vertex_shader's GrassBlade (std430, its storage buffer).
 struct GrassInstance
@@ -1890,10 +1894,13 @@ void draw()
         {
             GL_GenQueriesFunc(4, state.probeQueries);
         }
-        GL_BeginQueryFunc(PROBE_VERTEX_INVOCATIONS, state.probeQueries[0]);
-        GL_BeginQueryFunc(PROBE_CLIPPING_PRIMITIVES, state.probeQueries[1]);
-        GL_BeginQueryFunc(PROBE_FRAGMENT_INVOCATIONS, state.probeQueries[2]);
-        GL_BeginQueryFunc(GL_SAMPLES_PASSED, state.probeQueries[3]);
+        for (int i = 0; i < 4; ++i)
+        {
+            if (PROBE_TARGETS[i])
+            {
+                GL_BeginQueryFunc(PROBE_TARGETS[i], state.probeQueries[i]);
+            }
+        }
     }
 
     for (const GrassChunk& chunk : state.chunks)
@@ -1932,14 +1939,22 @@ void draw()
 
     if (probe)
     {
-        GL_EndQueryFunc(PROBE_VERTEX_INVOCATIONS);
-        GL_EndQueryFunc(PROBE_CLIPPING_PRIMITIVES);
-        GL_EndQueryFunc(PROBE_FRAGMENT_INVOCATIONS);
-        GL_EndQueryFunc(GL_SAMPLES_PASSED);
         GLuint64 v[4]{};
         for (int i = 0; i < 4; ++i)
         {
-            GL_GetQueryObjectui64vFunc(state.probeQueries[i], GL_QUERY_RESULT, &v[i]);
+            if (PROBE_TARGETS[i])
+            {
+                GL_EndQueryFunc(PROBE_TARGETS[i]);
+            }
+        }
+        for (int i = 0; i < 4; ++i)
+        {
+            GLuint r = 0;
+            if (PROBE_TARGETS[i])
+            {
+                GL_GetQueryObjectuivFunc(state.probeQueries[i], GL_QUERY_RESULT, &r);
+            }
+            v[i] = r;
         }
         state.probeSamples += v[3];
         ++state.probeDraws;
