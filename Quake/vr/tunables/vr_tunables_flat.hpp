@@ -745,11 +745,11 @@ inline constexpr Tunable vr_flat_thrust_1h_path_up{"vr_flat_thrust_1h_path_up", 
 inline constexpr Tunable vr_flat_thrust_1h_path_pitch{"vr_flat_thrust_1h_path_pitch", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_thrust_1h_path_yaw{"vr_flat_thrust_1h_path_yaw", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_thrust_1h_elbow_out{"vr_flat_thrust_1h_elbow_out", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_thrust_loose_path_out{"vr_flat_thrust_loose_path_out", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_thrust_loose_path_up{"vr_flat_thrust_loose_path_up", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_thrust_loose_path_out{"vr_flat_thrust_loose_path_out", "8", tunableValue("8")};
+inline constexpr Tunable vr_flat_thrust_loose_path_up{"vr_flat_thrust_loose_path_up", "-8", tunableValue("-8")};
 inline constexpr Tunable vr_flat_thrust_loose_path_pitch{"vr_flat_thrust_loose_path_pitch", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_thrust_loose_path_yaw{"vr_flat_thrust_loose_path_yaw", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_thrust_loose_elbow_out{"vr_flat_thrust_loose_elbow_out", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_thrust_loose_path_yaw{"vr_flat_thrust_loose_path_yaw", "45", tunableValue("45")};
+inline constexpr Tunable vr_flat_thrust_loose_elbow_out{"vr_flat_thrust_loose_elbow_out", "8", tunableValue("8")};
 inline constexpr Tunable vr_flat_thrust_1h_wind_back{"vr_flat_thrust_1h_wind_back", "16", tunableValue("16")};
 inline constexpr Tunable vr_flat_thrust_1h_wind_up{"vr_flat_thrust_1h_wind_up", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_thrust_1h_wind_out{"vr_flat_thrust_1h_wind_out", "0", tunableValue("0")};
