@@ -159,10 +159,12 @@ Ent OtherPlayer (Ent world, Ent p)
 	return world;
 }
 
-// `pl`'s main-hand weapon dropped (its record on the thrown weapon) -> that thrown weapon (world: none)
-Ent DropMain (Ent world, Ent pl)
+// `pl`'s main-hand weapon, record `uid`, dropped (its record on the thrown weapon) -> that thrown weapon (world: none).
+// Already let fall (a remote player's open hand: his grip's press not yet at the server): the one lying.
+Ent DropMain (Ent world, Ent pl, float uid)
 {
-	const float uid = E (pl)->weaponinst ? E (E (pl)->weaponinst)->wi_uid : -1.0f;
+	if (!E (pl)->weaponinst || E (E (pl)->weaponinst)->wi_uid != uid)
+		return ThrownOf (world, uid);
 	{
 		const game::SelfScope selfScope (pl);
 		qc::DropWeaponInHand (game::self (), pl, 1.0f, E (pl)->weapon, E (pl)->weaponflags);
@@ -216,20 +218,25 @@ void VR_AGAS_Frame ()
 			E (p)->flags = (float)((int)E (p)->flags & ~(64 | 128)); // (FL_NOTARGET | FL_GODMODE)
 			as.cases = 0;
 			as.gripFrames = 0;
+			if (as.other)
+				bi::localcmd (Str (PR_SetEngineString ("vr_mock_button main grip 0\n")));
 			return;
 		}
-		if (c <= 3 && as.gripFrames < kGripFrames)
+		if ((c <= 3 || c == 7) && as.gripFrames < kGripFrames)
 		{
 			// (ammosync2) the mock's main grip held through the toolgun cases: with it open the toolgun fell from the hand
 			// at once and the guard gave the shotgun back before the sweep ever saw it kept (only case 0 failed with the
-			// sweep's fix reverted)
+			// sweep's fix reverted); again from case 7 (A keeps the pistol he takes)
 			if (as.gripFrames == 0)
 				bi::localcmd (Str (PR_SetEngineString ("vr_mock_button main grip 1\n")));
 			as.gripFrames++;
 			return;
 		}
 		if (c == 4)
+		{
 			bi::localcmd (Str (PR_SetEngineString ("vr_mock_button main grip 0\n")));
+			as.gripFrames = 0;
+		}
 		RemoveThrown (G->world);
 		as.frames = 0;
 		as.t0 = G->time;
@@ -268,7 +275,7 @@ void VR_AGAS_Frame ()
 		bi::makevectors (glm::vec3 (0.0f, E (g_)->angles.y, 0.0f));
 		const glm::vec3 spot = E (g_)->origin + G->v_forward * 40.0f + G->v_right * 24.0f - glm::vec3 (0.0f, 0.0f, 18.0f);
 		// (8: A's own, case 7's, dropped and put there)
-		const Ent w = c == 8 ? DropMain (G->world, p) : qc::VR_AGPT_Weapon (kPistol, spot, G->TRUE_);
+		const Ent w = c == 8 ? DropMain (G->world, p, as.uid) : qc::VR_AGPT_Weapon (kPistol, spot, G->TRUE_);
 		if (!w || !E (w)->weaponinst)
 		{
 			snprintf (what, sizeof as.msgs[0], "ammosync: %s: NOTHING dropped from A's hand", kNames[c]);
@@ -372,7 +379,7 @@ void VR_AGAS_Frame ()
 		{
 			if (as.frames < 2)
 				return;
-			const Ent w = DropMain (G->world, b);
+			const Ent w = DropMain (G->world, b, as.uid);
 			as.clipDead = w ? E (E (w)->weaponinst)->wi_clip : -1.0f; // (lying: its count)
 			if (w)
 				qc::VR_ADWeapons_Take (p, w); // (A's grip on it: its handtouch)

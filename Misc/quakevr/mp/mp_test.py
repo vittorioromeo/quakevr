@@ -179,7 +179,7 @@ Tests:
              (frames and segments, QVR_SVC_MELEEARC) whatever A's option says; B's option off: the server stops sending.
     ammosync (ammosync2, 2026-12-04) a gun's rounds passed between players: a listen host A on vrtesthall, B joined;
              A's vr_agrunt_test 278 with its MP cases 7-8 (B's pistol with 5 rounds dropped, A takes it: 5; A drops it, a
-             grunt takes it, fires, dies, B takes what it left): 9 passed; B's own client shows that record and count.
+             grunt takes it, fires, dies, B takes what it left): 10 passed; B's own client shows that record and count.
     beastmp  (beastmp, 2026-11-28) the beasts' armour on a remote client: a listen host A on vrtesthall, its QC
              (vr_agarmor_test 25) puts an ogre and a scrag in full yellow armour before A; B (remote: his own drawing
              of their bodies) draws every piece the server's mask says and their leather; 26 breaks the ogre's left
@@ -5017,31 +5017,28 @@ def meleearcs(s):
 
 def ammosync(s):
     """(ammosync2, his notes 2026-12-03: "the ammunition count should be consistent when the gun is passed between the
-    player, the enemy or even between players") A listen host A on vrtesthall, B (a remote client) joined, both on the
-    Sticky grip (a gun the server puts in a hand stays there with the mock's grip open). A's vr_agrunt_test 278 runs its
+    player, the enemy or even between players") A listen host A on vrtesthall, B (a remote client) joined (a gun the
+    server puts in a hand by its handtouch stays there with the mock's grip open). A's vr_agrunt_test 278 runs its
     MP cases too (Quake/game/vr_ammosync_test.cpp 7-8): B's nail pistol with 5 rounds dropped and taken by A (his, the same
     record, 5); A drops it, a grunt with nails takes it, fires its 5, reloads, fires, is killed and drops it with what is
     left; B takes it (the same record, that count). Then B's own client: his main hand's record id and rounds as the
     server sends them (STAT_QVR_WEAPONUID/CLIP, vr_mp_clip) are that record and count."""
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
-    a.cmd("god; vr_weapon_grip_mode 1")
-    b.cmd("god; notarget; vr_weapon_grip_mode 1")
+    a.cmd("god")
+    # (B's main grip held: the pistol the server gives him stays in his hand until the test drops it; with it open his
+    # hand let it fall at once in the suite's run. A's grip: the test's own, by localcmd)
+    b.cmd("god; notarget; vr_mock_button main grip 1")
     put_at(srv, b, eb, ARMED_B, 90)
-    got = {}
-    for _ in range(20):  # (a definite end: at most 20 reports)
-        got = prefs_report(s, srv)
-        if got.get(eb, {}).get("vr_weapon_grip_mode") == 1.0:
-            break
-    s.check("the server has B's Sticky grip", got.get(eb, {}).get("vr_weapon_grip_mode") == 1.0, "server: %s" % got.get(eb))
     since = srv.mark()
     srv.cmd("vr_agrunt_test 278")
     _, over = srv.wait(r"test 278 over", 240, since, "vr_agrunt_test 278's end")
     lines = [l.strip() for l in srv.lines[since:] if l.startswith("ammosync:") or "agtest: " in l]
     fails = [l for l in lines if "FAIL" in l]
     s.note("A's vr_agrunt_test 278: %s" % over.strip())
-    s.check("A's test 278 with the MP cases: 9 passed, 0 failed (player to player, player to grunt to player)",
-            re.search(r"9 passed, 0 failed", over) is not None, "; ".join(fails) or over.strip())
+    # (10 checks: cases 0-7 one each, case 8 two: the grunt's drop and B's take)
+    s.check("A's test 278 with the MP cases: 10 passed, 0 failed (player to player, player to grunt to player)",
+            re.search(r": 10 passed, 0 failed", over) is not None, "; ".join(fails) or over.strip())
     held = srv.find(r"mp ammosync: B holds #", since)
     m = re.search(r"#(-?[\d.]+) clip (-?[\d.]+)", held[1] if held else "")
     want = (int(float(m.group(1))), int(float(m.group(2)))) if m else None
