@@ -2892,6 +2892,14 @@ void sceneCamera(glm::vec3& origin, glm::vec3& right, glm::vec3& up)
     up     = {vup[0], vup[1], vup[2]};
 }
 
+Texture picTexture(const void* pic, glm::vec4& uv)
+{
+    float         st[4] = {0.f, 0.f, 1.f, 1.f};
+    const Texture t     = pic ? Draw_PicTexnum(static_cast<qpic_t*>(const_cast<void*>(pic)), st) : 0;
+    uv                  = {st[0], st[1], st[2], st[3]};
+    return t;
+}
+
 Texture fontTexture()
 {
     gltexture_t* const styled = VR_FontStyle_Chars(char_texture); // (Menu > Fonts: vr_fontstyle.cpp)
@@ -3060,6 +3068,24 @@ void picture(const Picture& p, float x, float y, float w, float h)
         return;
     }
     Draw_TextureRect(x, y, w, h, static_cast<gltexture_t*>(p.texture), 1.f);
+}
+
+void qpic(const void* pic, float x, float y, float w, float h, const glm::vec3& rgb)
+{
+    if (!pic)
+    {
+        return;
+    }
+    if (signature.on)
+    {
+        const float all[8] = {5.f, x, y, w, h, rgb.r, rgb.g, rgb.b};
+        sign(all, sizeof(all));
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
+        sign(&pic, sizeof(pic));
+        return;
+    }
+    const float c[3] = {rgb.r, rgb.g, rgb.b};
+    Draw_SubPic(x, y, w, h, static_cast<qpic_t*>(const_cast<void*>(pic)), 0.f, 0.f, 1.f, 1.f, c, 1.f);
 }
 
 } // namespace draw2D

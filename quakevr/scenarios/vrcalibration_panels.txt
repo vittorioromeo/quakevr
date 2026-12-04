@@ -1,0 +1,9 @@
+# vrcalibration_panels: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". calibpanels (ROUND26.md):
+# the calibration room's two menu panels (func_vr_worldui; make_vrcalibration_map.py CAL_PANELS; vr_menu_settings.inc
+# pageCalRoomActions, pageCalRoomSettings): on the right (east wall) "Calibrations", each calibration started again; on
+# the left (west wall) "Calibration Settings". A headset's only. Test: vr_calroom_test.
+title Calibration room: the Calibrations and Calibration Settings panels
+map vrcalibration
+god
+notarget
+hint Let the room's calibration run (or stop it: the menu button pauses it). Turn right: the Calibrations panel; point a hand's laser at a row and pull the trigger: Height Setup counts down and takes your height, Floor Calibration, Body Calibration, Hand/Gun Calibration (the menu opens there), Holster Setup, or the whole calibration again; each brings you back to the room. Turn left: Calibration Settings: Position, Height, Floor Offset, Handedness, the arms' and shoulders' tweaks and the hands on the controllers, applied at once (Show Controller to line the hands up).

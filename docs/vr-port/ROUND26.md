@@ -22426,7 +22426,101 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+## calibpanels: the calibration room's side boards as world menu panels, Calibrations on the right, Calibration Settings on the left (branch agent/calibpanels, 2026-12-04)
 
+His VR note (2026-12-04 19:59): the right board's text replaced by an interactive world menu with what it named (quick access
+to the height setup, the hand calibration...), bespoke for the room; on the left a panel with other calibration options worth
+tweaking there.
+- **Map** (make_vrcalibration_map.py, rebuilt with --compile): the east board's texts went; both side walls carry a black board
+  in a frame as the front one (104 x 120, z 16..136, its face 6 out over the wainscot), a func_vr_worldui in front of each
+  (CAL_PANELS; clip fit, reach 220: the walls are 160 from the spot, over vr_worldui_reach's 128). East (his right):
+  "Calibrations", 96 wide; west (his left): "Calibration Settings", 92 wide (92 x 114). The front board, its title and the
+  figure as calibux2 left them. No {menu:...} line left on a board (`vr_menu_path_check maps/vrcalibration.map`: 0 found,
+  0 missing).
+- **Calibrations** (vr_menu_settings.inc pageCalRoomActions; command rows running `vr_calroom <what>`, vr_setup.cpp): Whole
+  Calibration Again (the room's setup from its welcome), Height Setup (the setup's height step alone: get ready, countdown,
+  hold still, "got it", back to the room; seated: the seated height; Flow::heightOnly), Floor Calibration (vr_floorcal's),
+  Body Calibration (bodycal::start with its page as the return page: the result opens there to Apply, as the menu's Start),
+  Hand/Gun Calibration (the menu opened at that page; close it to come back), Holster Setup. A running room setup is stopped
+  quietly first (the panel's choice wins); a pose capture, a floor measure or Holster Setup open: refused with a line.
+- **Calibration Settings** (pageCalRoomSettings), applied at once: Position (standing/seated), Height, Floor Offset,
+  Handedness; Arms and Shoulders: Upper Arm, Forearm, Shoulders Wider/Higher/Back (the tweaks over Body Calibration's);
+  Hands: Show Controller, Hand Forward/Inward/Up/Pitch/Yaw/Roll (both hands mirrored), Reset Hand Offsets. Chosen: the
+  calibration's own values whose effect shows while standing in the room (the figure, your arms, the hands on the
+  controllers); not world scale or the guns' offsets (Hand/Gun Calibration's page has them). No defaults changed.
+- Both pages are the headset's (pageModeTags VrOnly): on a flat screen no panel shows (the room's calibration is the
+  headset's). World panels have no touch (poke) input: laser (headset) only, as everywhere.
+- **Test** `vr_calroom_test` (vr_worldui.cpp; scene vrcalibration_panels): both panels found, inside their boards, on the side
+  walls clear of the figure and the front board, met by a laser from the spot; each Calibrations row clicked with the mock
+  pointer starts its flow and is ended as a player would, back to the room (the game's keys, nothing running; Body's page
+  reopened on the way; the height step runs to its end and sets the height); Calibration Settings' rows found, a click on Hand
+  Forward's bar moves the drawn hand at once and redraws the panel, a click on Position steps it (all put back). VR mock 36/0,
+  flat 2/0. Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrcalibration;wait10;vr_calroom_test" -Filter
+  calroom -QuitOn "calroom_test: [0-9]+ passed"`. Also vr_worldui_map_test Calibrations "Calibration Settings" 13/0,
+  vr_caldemo_test 170/0.
+- Open: the right panel sits in its board's middle (6 rows), the board below it empty; the panels are 4 m off: readable in
+  the mock's eyes, worth his look in the headset (wider panels or nearer boards if small).
+
+## ctrlicons: texts that name a control show its button's icon, the bindings reminder's (branch agent/ctrlicons, 2026-12-04)
+
+His VR note (2026-12-04 19:56): the calibration's tooltips and the tutorials' world texts that ask you to press a control
+show the same icons as the bindings page and the bindings reminder, for consistency and a visual cue.
+- **Token** (vr_ctrlicons.hpp/.cpp): `{btn:<id>}` just before the control's word ("pull the {btn:trigger}trigger") is
+  drawn as that button's glyph on the controller in use, 2 characters wide (the icon 1.4 characters square, centred on
+  its line), the word kept. Ids: trigger(_l/_r), grip(_l/_r), a, b, x, y, menu, click_l/_r (stick pressed),
+  stick(_l/_r) (stick pushed: drawn_stick, no art has its own), stick_up/_down. The glyph is bindsetup::buttonGlyph:
+  the art table's file for that button (gfx/vr/glyphs, the Controller Bindings screen's and the reminders'); the
+  controller is bindpanel::headsetModel (vr_bindpanel_device forces one, else detected), so the icons always match
+  the reminder. A hand without the button: the other hand's; a pad, the keyboard, an unknown id, a missing file:
+  none.
+- **Fallback**: no icon (also `vr_ctrlicons 0`, new, archived, default 1; flat play with keyboard or pad, whose flat
+  bindings differ from the VR words) drops the token: the text reads exactly as before. Renderers without icons drop it
+  too: the plain world texts (vr_worldtext_crt 0), the tips' gadget hologram, centre prints (VR_ExpandMessageTokens).
+  msgtokens' `{flat}`/`{key:}` are untouched (the flat wordings have no `{btn:}`).
+- **Renderers** (vr_text3d.cpp): the CRT board and tip-screen images (drawBoardImage: draw2D::qpic, the glyph in the
+  text's phosphor, cached images redrawn when the controller or vr_ctrlicons changes: ctrlicons::signature folded into
+  the font style key) and the overlay texts (layoutOverlay: a textured quad per icon, gfx::picTexture /
+  Draw_PicTexnum, drawn after the text in drawOverlay). Widths, centring and setup's 44-column wrap (wrapLines keeps
+  a token whole) count an icon's 2 columns. The calibration room's right panel (calibpanels' menu) can use the token as
+  is.
+- **Texts converted**: Floor Calibration (squeeze/let go of the trigger, "Too short" message, the confirm lines A/X,
+  B/Y, Trigger, Grip, Menu: now one per line), VR Calibration's welcome (hold a trigger), the pose recorder's prompt;
+  the tutorial (vrtutorial_gen.py, map recompiled, final preset): LESSON 1 (sticks, stick click), t2_move, t2_turn,
+  jump (A), climbing (grip), swimming (stick), healing and force grab (grip, trigger), punch, keycard, rifle, shotgun,
+  shells, reload, two hands, flashlight (grip, trigger, B/Y), throwing, grenades (trigger), torch, blades (grip,
+  B/Y), bayonets, disarm, ropes (grip, stick), menu (menu button, both stick clicks). Not converted: the test hall's
+  boards (make_vrtesthall_map.py), the menus' help texts.
+- **Debug menu** (Controller Bindings' rows): Control Icons in Texts: On / Off; Control Icons Test.
+- **Tests**: Misc/quakevr/ctrlicons_test.sh 6/0 (vr_ctrlicons_test 25/0 in VR: the ids' files on a Quest 3 and an
+  Index, none on a pad or keyboard, the layout's room and places, vr_ctrlicons 0, unknown and broken tokens, icons
+  drawn in Floor Calibration's overlay and the tutorial board's image; 21/0 flat: the text alone; screenshots
+  scratch/ctrlicons/vr.png, crops.png); vr_msgtokens_test VR 3/0, flat 12/0; vr_floorcal_test 65/0 (in vrcalibration).
+- Open: on the CRT boards the glyph is monochrome phosphor and small; the stick glyph reads as a round blob at a
+  distance. In flat with a pad the VR words have no pad icon (deliberate: flat play binds differently).
+## adhead: AD's armed knights throw AD's own heads (branch agent/adhead, 2026-12-04)
+
+His question (VR, 2026-12-04): beheading the armed Crossbow Knight or Death Guard throws the normal knight's head; AD's or
+ours? **Ours.** AD's own spawns set `ad_headmdl` to their own heads (ad_mon_dcrossbow.qc: `progs/h_dcrossbow.mdl`;
+ad_mon_dguard.qc: `progs/h_dguard.mdl`, "Large head"), and AD's ThrowHead throws that. Our armed replacements
+(VR_HUM_Replace, monster_vr_dguard/dcrossbow) become `monster_knight` with knight_die, drawn with AD's bodies
+(vrdguard.mdl, vrdcrossbow.mdl), so the decapitation table (VR_Decap_HeadModel: classname monster_knight), the corpse
+burst (VR_Corpse_Parts: th_die knight_die) and the gib death (knight_die's ThrowHead) all fell back to h_knight.
+
+- **Fix**: `VR_AM_RowHead(kind)` / `VR_AM_HeadOf(e, dflt)` (vr_armedmon.cpp): an armed monster of row VR_AM_DGUARD or
+  VR_AM_DCROSSBOW throws AD's head; any other monster its default. Used by VR_Decap_HeadModel, VR_Corpse_Parts and
+  knight_die's ThrowHead; the head is precached in VR_AM_Spawn and the arena's preset precache. Without AD's data the
+  rows resolve to the knight (VR_AM_Resolve) and keep h_knight. VR_GoreSnd_Mouthed counts the two heads as the
+  knight's (the choke sound kept).
+- **Audit** (armed AD humanoids, AD's head, ours before -> after): Crossbow Knight h_dcrossbow, h_knight -> h_dcrossbow;
+  Death Guard h_dguard, h_knight -> h_dguard; rocket/grenade/plasma soldiers h_soldier, h_guard (unchanged: drawn as our
+  grunt, vrgrunt.mdl); defender/eliminator h_enforcer, pyro/fumigator h_pyro, all h_mega (unchanged: drawn as our
+  enforcer). Unreplaced AD monsters (vr_ad_mon) already threw AD's own ad_headmdl.
+- **Tests**: vr_ad_test 219 (humrepl_test.sh) checks each variant's decapitation and corpse-burst head: 83/0.
+  vr_ad_test 237 (the pair before the player, parry off, armour stripped) + 238 (each beheaded as vr_decap_test 1;
+  `adheadpair: N passed, M failed`): Misc/quakevr/adhead_shots.sh, 2/0 (before the fix 0/2, both h_knight).
+  The gib death's head is not pinned by a test (an armed monster's death runs after the damage frame); it takes the same
+  VR_AM_HeadOf.
+- **Open**: the thrown head keeps skin 0, as every decapitated head did (not checked against a skinned body).
 ## ropehand: a carried rope piece held still in the middle of the fist walking and turning (branch agent/ropehand, 2026-12-04)
 
 His VR note (2026-12-04 20:01, vrropes): the cut rope in the hand follows the stick's moves and turns (ropevr2), but

@@ -6,8 +6,8 @@
 #
 # Calibration only: an octagonal chamber (9.75 m across, 5.4 m to the ceiling), the player on the calibration spot in its
 # middle facing north (the calibration's own words float there, before a black board with the title, the demonstration
-# figure standing just in front of it), a board on the east wall that says what happens and
-# where each calibration is in the menus, and a doorway (south,
+# figure standing just in front of it), a menu panel on a board on each side wall (east, on his right: each calibration
+# to start again; west, on his left: the calibration's settings), and a doorway (south,
 # behind the player) whose teleporter glow takes him to the vrstart hub, or the tutorial at a first start
 # (trigger_changelevel; QC changelevel_touch). No buttons, items or
 # props: the old room's setting buttons, pool, climbing and pickups are the test hall's (make_vrtesthall_map.py).
@@ -21,7 +21,7 @@
 # their joints; a side's panel runs on above the doorway), or fitted to the face (trims fill their band's height
 # exactly; panels, lamps, the spot and the board's frame fill their face).
 #
-# The board names menu pages as {menu:<page title>} (or {menu:<title>><row>}): the engine writes each one's path from the
+# A board may name menu pages as {menu:<page title>} (none does since calibpanels: the side boards' panels are the pages) (or {menu:<title>><row>}): the engine writes each one's path from the
 # main menu as the menus are when the map loads (menu::expandPaths), and `vr_menu_path_check maps/vrcalibration.map`
 # lists them and fails on one that no longer exists. The specs come from Misc/quakevr/menu_paths.txt (menu_paths.py, the
 # game's vr_menu_dump_paths): a setting's row by its cvar (its label read there), a page or a button checked there, so a
@@ -329,15 +329,23 @@ PADPOLY = [(x * 48, y * 48) for x, y in ((0.5, -1), (1, -0.5), (1, 0.5), (0.5, 1
 B.append(brush([(x, y, 0) for x, y in PADPOLY] + [(x, y, 2) for x, y in inset(PADPOLY, 2)], STRIP,
                top=Tex(PAD, "fit", reps=(1, 1))))
 
-# ---- the board: a black panel in a frame on the east wall (its face 3 out), the texts 1 in front of it. Not the north
-# wall ahead of the player: the calibration's own words float there, and the board's text behind them made them hard to
-# read (the author, 2026-12-04: "the room has a lot of text in front [...] hard to read the calibration tutorial").
-BX, BZ0, BZ1, F = 48, 48, 152, 8
-B.append(box(H - 3, -BX, BZ0, H, BX, BZ1, Tex(BOARD)))
-B.append(box(H - 5, -BX - F, BZ0 - F, H, BX + F, BZ0, Tex(STRIP_H, "fit", reps=(1, 1))))
-B.append(box(H - 5, -BX - F, BZ1, H, BX + F, BZ1 + F, Tex(STRIP_H, "fit", reps=(1, 1))))
-B.append(box(H - 5, -BX - F, BZ0, H, -BX, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
-B.append(box(H - 5, BX, BZ0, H, BX + F, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
+# ---- the side boards: a black panel in a frame on the east wall and one on the west, each as the front board (its face
+# 6 out, over the wainscot's bands; as tall, the left panel's 19 rows), a menu panel in front of each (calibpanels,
+# below). Not the north wall ahead of the player: the calibration's own words float there, and a board's text behind
+# them made them hard to read (the author, 2026-12-04: "the room has a lot of text in front [...] hard to read the
+# calibration tutorial").
+BX, BZ0, BZ1, F, BD = 52, 16, 136, 8, 6
+for s in (1, -1):
+    def xb(a, b, s=s):
+        """The wall's x span from a to b units out of it (east: H - b .. H - a; west mirrored)."""
+        return (H - b, H - a) if s > 0 else (-H + a, -H + b)
+    x0, x1 = xb(0, BD)
+    B.append(box(x0, -BX, BZ0, x1, BX, BZ1, Tex(BOARD)))
+    x0, x1 = xb(0, BD + 2)
+    B.append(box(x0, -BX - F, BZ0 - F, x1, BX + F, BZ0, Tex(STRIP_H, "fit", reps=(1, 1))))
+    B.append(box(x0, -BX - F, BZ1, x1, BX + F, BZ1 + F, Tex(STRIP_H, "fit", reps=(1, 1))))
+    B.append(box(x0, -BX - F, BZ0, x1, -BX, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
+    B.append(box(x0, BX, BZ0, x1, BX + F, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
 
 # ---- the front board (calibux2, the author 2026-12-04: "I still want a black screen in the front with the VR
 # calibration title at the very top"): a black panel in a frame on the north wall, the title at its top, nothing else on
@@ -375,20 +383,22 @@ def board(text, x, y, z, angle, scale, halign="1"):
                      "worldtext_scale": scale, "angle": str(angle), "origin": f"{x} {y} {z}"}))
 
 
-# The board's words, short (the author, 2026-12-04: "make it shorter [...] the blood edge sizes [...] just random
-# information"): what happens, and where the three calibrations are again later. On the east wall, facing west.
 N = "\\n"
-# The title on the front board, at its top, facing south (calibux2); the east board keeps the rest.
+# The title on the front board, at its top, facing south (calibux2). (The east board's words, where each calibration is
+# in the menus, went with calibpanels: its panel starts them.)
 board("VR CALIBRATION", 0, H - FD - 1, FZ1 - 12, 270, "0.6")
-TEXT_X = H - 4
-board(N.join(["Stand in the middle of your play space", "and follow the words in front of you."]),
-      TEXT_X, 0, 134, 180, "0.3")
-MENU = menu_paths.load()
-board(N.join(["Again later, in the menus:",
-              "Height: " + menu_paths.board("Options - Height and Hand Calibration", "Set Height Now", entries=MENU),
-              "Body: " + menu_paths.board("Body Calibration", entries=MENU)]), TEXT_X, 0, 108, 180, "0.26")
-# (its own board: a key's value over 127 characters is cut by qbsp)
-board("Hands: " + menu_paths.board("Hand/Gun Calibration", entries=MENU), TEXT_X, 0, 86, 180, "0.26")
+# The side boards' menu panels (calibpanels, the author 2026-12-04: "replace the panel on the right with the options that
+# are mentioned in the text [...] quick access to the height setup, the hand calibration and so on, as a world UI menu
+# [...] on the left hand side [...] another panel that has other useful calibration options"): func_vr_worldui, the
+# engine's pages (Quake/vr/vr_menu_settings.inc pageCalRoomActions, pageCalRoomSettings; a headset's only). East, on
+# the right as he faces north: "Calibrations", each calibration started as the menus start it (the old board's Height,
+# Body and Hands, and the floor, the whole setup again, Holster Setup). West, on the left: "Calibration Settings".
+# Reached by a hand's laser from the calibration spot (PANEL_REACH over vr_worldui_reach's 128: the walls are 160 off).
+PANEL_X, PANEL_Z, PANEL_REACH = H - BD - 1, 0.5 * (BZ0 + BZ1), 220
+CAL_PANELS = [("Calibrations", PANEL_X, 180, 96), ("Calibration Settings", -PANEL_X, 0, 92)]
+for page, x, angle, width in CAL_PANELS:
+    E.append(entity({"classname": "func_vr_worldui", "origin": f"{fmt(x)} 0 {fmt(PANEL_Z)}", "angle": str(angle),
+                     "page": page, "clip": "fit", "width": str(width), "reach": str(PANEL_REACH)}))
 # The demonstration figure's place (vr_caldemo.cpp reads "_caldemo" off the map's entities; info_null: the game removes
 # it, and a key with a leading underscore is never a field): on the floor just in front of the front board, facing the
 # calibration spot, fixed there whatever the player does (the author, 2026-12-04: "place it in front, just in front of

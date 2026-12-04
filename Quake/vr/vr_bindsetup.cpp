@@ -1975,6 +1975,72 @@ int panelButtons(Model m, PanelPictures& pictures, PanelButton* out, int max)
     return n;
 }
 
+namespace
+{
+// ctrlicons: a text's control names ({btn:<id>}, vr_ctrlicons.hpp) and the art's buttons they are; "stick_*" (moving a
+// stick, not clicking it) is the drawn stick, as no art has a glyph of its own for it.
+struct IconId
+{
+    const char* id;
+    Pic         pic;
+    Btn         btn;
+};
+constexpr IconId iconIds[] = {
+    {"trigger", Pic::Right, Btn::Trigger},
+    {"trigger_r", Pic::Right, Btn::Trigger},
+    {"trigger_l", Pic::Left, Btn::Trigger},
+    {"grip", Pic::Right, Btn::Grip},
+    {"grip_r", Pic::Right, Btn::Grip},
+    {"grip_l", Pic::Left, Btn::Grip},
+    {"a", Pic::Right, Btn::Primary},
+    {"b", Pic::Right, Btn::Secondary},
+    {"x", Pic::Left, Btn::Primary},
+    {"y", Pic::Left, Btn::Secondary},
+    {"click_l", Pic::Left, Btn::Stick},
+    {"click_r", Pic::Right, Btn::Stick},
+    {"stick_up", Pic::Right, Btn::StickUp},
+    {"stick_down", Pic::Right, Btn::StickDown},
+    {"menu", Pic::Left, Btn::Menu},
+};
+} // namespace
+
+const void* buttonGlyph(Model m, const char* id, const char** glyphName)
+{
+    if (static_cast<int>(m) >= static_cast<int>(Model::Count) || !info(m).vr || !id)
+    {
+        return nullptr;
+    }
+    const char* file = nullptr;
+    if (!ZA_STRCMP(id, "stick") || !ZA_STRCMP(id, "stick_l") || !ZA_STRCMP(id, "stick_r"))
+    {
+        file = "drawn_stick";
+    }
+    for (const IconId& i : iconIds)
+    {
+        if (file || ZA_STRCMP(i.id, id))
+        {
+            continue;
+        }
+        for (const ArtButton& a : artButtons)
+        {
+            // (A one-handed art, or a hand without the button: the other hand's, else none.)
+            if (a.art == info(m).art && a.btn == i.btn && (a.pic == i.pic || !file))
+            {
+                file = a.glyph;
+                if (a.pic == i.pic)
+                {
+                    break;
+                }
+            }
+        }
+    }
+    if (glyphName)
+    {
+        *glyphName = file ? file : "";
+    }
+    return file ? imagePic(va("gfx/vr/glyphs/%s", file)) : nullptr;
+}
+
 void registerCommands()
 {
     Cmd_AddCommand("menu_bindsetup", menu_f);

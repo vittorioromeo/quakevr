@@ -340,6 +340,9 @@ void sceneCamera(glm::vec3& origin, glm::vec3& right, glm::vec3& up);
 // over the glyph's size (a restyled letter's outline and shadow; else 0).
 [[nodiscard]] Texture   fontTexture();
 [[nodiscard]] glm::vec4 fontGlyph(unsigned char c, float* grow = nullptr);
+// A loaded qpic_t's texture (0: none) and its texture rectangle (u0, v0, u1, v1): a control's glyph drawn in the scene
+// (vr_text3d.cpp's overlay texts; ctrlicons).
+[[nodiscard]] Texture picTexture(const void* pic, glm::vec4& uv);
 
 // The offscreen colour targets drawn into here (canvases, screens, boards) are gfx::RenderTarget (vr_glutil.hpp: made
 // with ensure, RGBA8, linear filtering, clamped; with mipmaps for Shade::Screen's glow, rebuilt by end2D).
@@ -378,6 +381,8 @@ void fill(float x, float y, float w, float h, const glm::vec3& rgb);
 void pic(float x, float y, const char* wadName, float scale = 1.f);       // a gfx.wad picture
 void text(float x, float y, float size, const char* text);                // the console font
 void picture(const Picture& picture, float x, float y, float w, float h); // whole, stretched over the rectangle
+// A loaded qpic_t (a control's glyph: bindsetup's pictures) stretched over the rectangle, in `rgb` (its own colours: 1)
+void qpic(const void* pic, float x, float y, float w, float h, const glm::vec3& rgb = glm::vec3{1.f});
 
 // A dry run's signature (a canvas drawn again only when what it would draw changed: the flat-screen visor's panels):
 // between beginSignature and endSignature the calls above draw nothing and fold what they would draw (and `sign`'s
