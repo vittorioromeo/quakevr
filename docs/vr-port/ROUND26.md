@@ -22861,3 +22861,26 @@ nearest-filtered texels, wide pointed blades in tufts with bare floor between, d
   compiled, 1.03M samples, no shader errors.
 - Open: the refs are paintovers of his headset view; the shots use grass_e1m1's field from vr_grass_goto (same floor,
   not his exact camera). Colour judged against his refs at low-res mock eyes (his game was running).
+
+## grassmenu: Grass as one Off/Low/Medium/High row, its details on Advanced Settings > Graphics, Dynamic Lights under Lighting (branch agent/grassmenu, 2026-12-04)
+
+- **His words** (2026-12-04, Options > Display and Graphics): one Grass combobox (Off, Low, Medium, High); Grass Wind,
+  Interactive Grass, Density and Distance to advanced settings; no separate Quake Renderer subsection, Dynamic Lights under
+  Lighting.
+- **Grass row**: `vr_menu_grass` (CVAR_NONE, a menu wrapper like Item Pickup Mode): 0 Off (vr_grass 0, the quality kept),
+  1/2/3 Low/Medium/High (vr_grass 1, vr_grass_quality 0/1/2). `syncGrassWrapper` (vr_menu.cpp, every `items()` build) shows
+  both settings as they are (console, presets, a config); `rowCvars` maps the row to vr_grass + vr_grass_quality (its *,
+  Reset This Page, Changed Settings). Default "2" (PC) / "0" (Quest), matching the two cvars' defaults, which are unchanged;
+  graphics presets still set vr_grass and the row follows.
+- **Advanced Settings > Graphics**: a "Grass" header after Image: Grass (the same row), Grass Density, Grass Distance,
+  Grass Height (new on the menu: vr_grass_height, 0.4..2), Grass Wind, Interactive Grass (`grassRow`, `grassDetailRows`,
+  vr_menu_settings.inc).
+- **Quake Renderer** section gone from Display and Graphics: its only row, Dynamic Lights (OPT_DLIGHTS), is Lighting's last
+  row. (Advanced Settings > Graphics > Models and Effects keeps its own Quake Renderer section.)
+- **Test**: `menu_vr grassmenutest` ("grassmenu_test: N passed, M failed"): VR mock 22/0, flat 22/0 (rows present/absent,
+  headers, right steps Off > Low > Medium > High > Off on both cvars, read-back of cvars set directly). `menu_vr grassmenutest
+  read`: one line; after a restart (writeconfig, new run, exec) Low and Off read back. menu_changed_test 4/0,
+  settings_page_test 23/0, graphicsrows_test (flat) 13/0; menu_paths.txt regenerated (current); vr_menu_path_check on
+  vrcalibration: 0 missing (it names no menu paths). Screenshots: scratch/grassmenu_{before,after}_{vr,flat}.png.
+- **Open**: Debug > Tunables > Graphics > Grass's Gust Speed help still says "Options > Graphics > Grass Wind" (the
+  grassbend worker owns that page): now Advanced Settings > Graphics > Grass Wind.
