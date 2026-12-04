@@ -961,3 +961,232 @@ void cutTest_f()
     cutTest.stage = 1;
     cutTest.shots = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "shots"); // (ropefray: close-ups of the cut ends)
 }
+
+// (ropecutsettle) vr_rope_wall_test vrropesdemo_cut: cuts the 4 Beat 3 doorway cordon ropes in vrropesdemo,
+// simulates 8 seconds after the cut, and verifies all 8 cut halves settle cleanly with zero solid penetration.
+struct CutSettleTest
+{
+    int             stage{0};
+    int             frames{0};
+    float           elapsed{0.f};
+    int             nextLogSec{1};
+    za::Vector<int> cutRopes;
+    int             measured{0};
+    int             badFrames{0};
+    int             solidPoints{0};
+    float           insideMost{0.f};
+    glm::vec3       insideAt{0.f};
+    float           windowMaxSpeed{0.f};
+    float           windowMaxDisp{0.f};
+    float           lateMaxSpeed{0.f};
+    float           lateMaxDisp{0.f};
+    testkit::Tally  tally;
+};
+CutSettleTest cutSettleTest; // seat-shared: a test's state
+
+void startCutSettleTest()
+{
+    cutSettleTest       = CutSettleTest{};
+    cutSettleTest.stage = 1;
+}
+
+void resetCutSettleTest()
+{
+    cutSettleTest = CutSettleTest{};
+}
+
+void cutSettleTestFrame(float dt)
+{
+    CutSettleTest& t = cutSettleTest;
+    t.frames++;
+    if (t.stage == 1)
+    {
+        if (t.frames < 10)
+        {
+            return;
+        }
+        // Stand right in front of the Beat 3 doorway (within wakeNear=128) so ropes stay awake,
+        // matching a player who just cut them with the dagger and is watching them settle.
+        if (edict_t* pl = firstPlayer())
+        {
+            pl->v.origin[0] = 0.f;
+            pl->v.origin[1] = 750.f;
+            pl->v.origin[2] = 248.f;
+            SV_LinkEdict(pl, false);
+        }
+        za::Vector<int> doorway;
+        for (const auto& kv : ropes)
+        {
+            const Rope& r = kv.second;
+            if (!r.params.pinned || r.params.pole || r.loose)
+            {
+                continue;
+            }
+            if (r.top.y >= 800.f && r.top.y <= 832.f && za::fabs(r.top.x) >= 60.f && za::fabs(r.top.x) <= 68.f)
+            {
+                doorway.pushBack(kv.first);
+            }
+        }
+        t.tally.check(doorway.size() == 4,
+                      wallTestName,
+                      va("found %d Beat 3 doorway cordon ropes (expected 4)", static_cast<int>(doorway.size())));
+        if (doorway.empty())
+        {
+            t.tally.verdict(wallTestName);
+            t.stage = 0;
+            return;
+        }
+        for (const int id : doorway)
+        {
+            const Rope* r = ropeOf(id);
+            if (!r || r->p.size() < 3)
+            {
+                continue;
+            }
+            const int piece = static_cast<int>(r->p.size() / 2) - 1;
+            if (cutRope(CutAsk{id, piece, 0.5f, glm::vec3{0.f, 0.f, -200.f}, glm::vec3{0.f, 1.f, 0.f}, 0, 1}))
+            {
+                t.cutRopes.pushBack(id);
+            }
+        }
+        // Collect the newly spawned anchored halves too (y in 800..832, cut == true, !loose).
+        for (const auto& kv : ropes)
+        {
+            const Rope& r = kv.second;
+            if (!r.cut || r.loose || r.top.y < 800.f || r.top.y > 832.f)
+            {
+                continue;
+            }
+            bool known = false;
+            for (const int id : t.cutRopes)
+            {
+                if (id == kv.first)
+                {
+                    known = true;
+                    break;
+                }
+            }
+            if (!known)
+            {
+                t.cutRopes.pushBack(kv.first);
+            }
+        }
+        t.tally.check(t.cutRopes.size() == 8,
+                      wallTestName,
+                      va("cut 4 doorway ropes into %d anchored halves (expected 8)", static_cast<int>(t.cutRopes.size())));
+        t.stage   = 2;
+        t.frames  = 0;
+        t.elapsed = 0.f;
+        return;
+    }
+    if (t.stage == 2)
+    {
+        t.elapsed += dt;
+        t.measured++;
+        bool  frameBad   = false;
+        float frameSpeed = 0.f;
+        float frameDisp  = 0.f;
+        for (const int id : t.cutRopes)
+        {
+            const Rope* r = ropeOf(id);
+            if (!r)
+            {
+                continue;
+            }
+            int         sp = 0;
+            glm::vec3   at{0.f};
+            float       arc = 0.f;
+            const float ins = ropeInside(*r, sp, at, arc);
+            if (ins > t.insideMost)
+            {
+                t.insideMost = ins;
+                t.insideAt   = at;
+            }
+            t.solidPoints += sp;
+            if (ins > wallTestInside || sp > 0)
+            {
+                frameBad = true;
+            }
+            float disp = 0.f;
+            for (za::SizeT i = 0; i < r->p.size() && i < r->from.size(); i++)
+            {
+                disp = za::max(disp, glm::length(r->p[i] - r->from[i]));
+            }
+            frameSpeed = za::max(frameSpeed, r->speed);
+            frameDisp  = za::max(frameDisp, disp);
+        }
+        if (frameBad)
+        {
+            t.badFrames++;
+        }
+        if (t.elapsed >= 5.0f)
+        {
+            t.windowMaxSpeed = za::max(t.windowMaxSpeed, frameSpeed);
+            t.windowMaxDisp  = za::max(t.windowMaxDisp, frameDisp);
+        }
+        if (t.elapsed >= 6.0f)
+        {
+            t.lateMaxSpeed = za::max(t.lateMaxSpeed, frameSpeed);
+            t.lateMaxDisp  = za::max(t.lateMaxDisp, frameDisp);
+        }
+        if (t.elapsed >= static_cast<float>(t.nextLogSec))
+        {
+            Con_Printf("%s: t=%.1fs frameMaxSpeed=%.3f u/s frameMaxDisp=%.4f u\n", wallTestName, t.elapsed, frameSpeed, frameDisp);
+            for (const int id : t.cutRopes)
+            {
+                const Rope* r = ropeOf(id);
+                if (!r)
+                {
+                    continue;
+                }
+                float disp    = 0.f;
+                int   onFloor = 0;
+                for (za::SizeT i = 0; i < r->p.size() && i < r->from.size(); i++)
+                {
+                    disp = za::max(disp, glm::length(r->p[i] - r->from[i]));
+                    if (r->p[i].z < 226.f)
+                    {
+                        onFloor++;
+                    }
+                }
+                Con_Printf("  rope %d: top=(%.0f,%.0f,%.0f) endZ=%.1f floorPts=%d/%d speed=%.3f disp=%.4f asleep=%d still=%.2f\n",
+                           id,
+                           r->top.x,
+                           r->top.y,
+                           r->top.z,
+                           r->p.back().z,
+                           onFloor,
+                           static_cast<int>(r->p.size()),
+                           r->speed,
+                           disp,
+                           r->asleep ? 1 : 0,
+                           r->stillFor);
+            }
+            t.nextLogSec++;
+        }
+        if (t.elapsed >= 8.0f)
+        {
+            const bool noPen = t.insideMost <= wallTestInside && t.solidPoints == 0;
+            t.tally.check(noPen,
+                          wallTestName,
+                          va("no solid penetration across %d frames (badFrames=%d, insideMost=%.2f at %.0f %.0f %.0f, solidPts=%d)",
+                             t.measured,
+                             t.badFrames,
+                             t.insideMost,
+                             t.insideAt.x,
+                             t.insideAt.y,
+                             t.insideAt.z,
+                             t.solidPoints));
+            const bool settled = t.windowMaxSpeed < 0.2f && t.windowMaxDisp < 0.05f;
+            t.tally.check(settled,
+                          wallTestName,
+                          va("cut halves settled over t=5..8s (maxSpeed=%.3f u/s < 0.2, maxDisp=%.4f u < 0.05; t=6..8s maxSpeed=%.3f maxDisp=%.4f)",
+                             t.windowMaxSpeed,
+                             t.windowMaxDisp,
+                             t.lateMaxSpeed,
+                             t.lateMaxDisp));
+            t.tally.verdict(wallTestName);
+            t.stage = 0;
+        }
+    }
+}

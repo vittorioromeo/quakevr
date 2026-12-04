@@ -5887,6 +5887,7 @@ void VR_AG_AfterAttack ()
 				ternary = 1.0f;
 			}
 			sideQ = ternary;
+			qc::VR_AG_SpurnDrop (G->self, Ent (q)); // (agdrop: it knows it empty: never taken again while so)
 			// VR_AG_Swap(self);
 			qc::VR_AG_Swap (G->self);
 			// makevectors(self.angles);
@@ -5923,6 +5924,7 @@ void VR_AG_AfterAttack ()
 				ternary_77505 = 1.0f;
 			}
 			sideP = ternary_77505;
+			qc::VR_AG_SpurnDrop (G->self, Ent (p)); // (agdrop: it knows it empty: never taken again while so)
 			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
 			// VR_AG_DropHeld(self, v_right * (90 * sideP) + v_forward * 40 + '0 0 120');
@@ -6760,12 +6762,56 @@ void vr_ag_takestep ()
 // its reload animation and time (vr_ag_reload1); empty with none, it throws it away at once and never takes that gun again
 // (.vr_ag_spurn: its record's id; VR_AG_FindWeapon passes it over). Otherwise it goes on (vr_ag_run1).
 AgAmmoSyncStats agAmmoSyncStats;
+constexpr float kAgSpurnWitness = 768.0f; // agdrop: how near a monster sees an armed humanoid drop its gun empty
 
 float VR_AG_Spurned (Ent g_, Ent w)
 {
 	QCPP_VM ();
 	const Ent inst = w ? E (w)->weaponinst : G->world;
-	return (inst && E (g_)->vr_ag_spurn > 0.0f && E (inst)->wi_uid == E (g_)->vr_ag_spurn) ? 1.0f : 0.0f;
+	if (!inst || E (inst)->wi_uid <= 0.0f)
+		return 0.0f;
+	const float uid = E (inst)->wi_uid;
+	return (E (g_)->vr_ag_spurn == uid || E (g_)->vr_ag_spurn2 == uid) ? 1.0f : 0.0f;
+}
+
+// agdrop (2026-12-04): `g` knows the gun of record `inst` empty: its id into the newer of its two slots (.vr_ag_spurn, the
+// older one moved to .vr_ag_spurn2; two: a pair of guns both spent). Never taken again while still empty (VR_AG_Spurned:
+// FindWeapon, OwnBack take it again once it has rounds).
+void VR_AG_SpurnNote (Ent g_, Ent inst)
+{
+	QCPP_VM ();
+	if (!g_ || !inst || E (inst)->wi_uid <= 0.0f)
+		return;
+	const float uid = E (inst)->wi_uid;
+	if (E (g_)->vr_ag_spurn == uid || E (g_)->vr_ag_spurn2 == uid)
+		return;
+	g_.set (&qfields::vr_ag_spurn2, E (g_)->vr_ag_spurn);
+	g_.set (&qfields::vr_ag_spurn, uid);
+}
+
+// agdrop: `g` lets go of its held gun `p` because it is empty and it has nothing to load it with (spent in a fight, or
+// taken up empty): it knows, and so does every live monster in sight of it near enough to see the drop (only armed
+// humanoids ever read it). A gun the player put down empty is taken once (none of them knew) and thrown away so.
+// Called before the drop (p's record still its).
+void VR_AG_SpurnDrop (Ent g_, Ent p)
+{
+	QCPP_VM ();
+	const Ent inst = p ? E (p)->weaponinst : G->world;
+	if (!inst)
+		return;
+	qc::VR_AG_SpurnNote (g_, inst);
+	agAmmoSyncStats.dropKnown++;
+	const glm::vec3 eye = E (g_)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
+	for (Ent e = bi::findradius (E (g_)->origin, kAgSpurnWitness); e; e = E (e)->chain)
+	{
+		if (e == g_ || E (e)->health <= 0.0f || !((int)E (e)->flags & (int)G->FL_MONSTER_))
+			continue;
+		bi::traceline (E (e)->origin + glm::vec3 (0.0f, 0.0f, 22.0f), eye, G->TRUE_, e);
+		if (G->trace_fraction < 1.0f)
+			continue;
+		qc::VR_AG_SpurnNote (e, inst);
+		agAmmoSyncStats.witnessKnown++;
+	}
 }
 
 void VR_AG_TakeDone (Ent g_)
@@ -6789,7 +6835,7 @@ void VR_AG_TakeDone (Ent g_)
 		return;
 	}
 	agAmmoSyncStats.spurned++;
-	g_.set (&qfields::vr_ag_spurn, E (inst)->wi_uid);
+	qc::VR_AG_SpurnDrop (g_, p);
 	const float side = E (p)->vr_ag_left != 0.0f ? -1.0f : 1.0f;
 	if (second)
 	{

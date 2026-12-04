@@ -49,12 +49,14 @@ constexpr int   settleFrames = 6;   // frames on the ground, still, before a kic
 constexpr int   sampleCount  = 128; // the kick's frames sampled (1/72 s each: vr_fixed_frames)
 constexpr float poseFull  = 1.5f; // units: the leg off its hip, the ground kick's against the jumping one's, chambered
 constexpr float poseBlend = 4.f; // ... easing into and out of the chamber (the jump's legs still a little in: 2.7 seen)
-constexpr float blendLeast = 0.25f;  // ... from this share of the chamber (under it the leg hands back to the jump's
-                                     // legs, about 5 units off the ground's stance at the kick's last frame)
-constexpr float ratioSlack  = 0.01f; // the multipliers' ratios within this
-constexpr int   letGoFrames = 4;     // kicks: the leg read this many frames after its hold ended (coming back by then)
-constexpr int   hitAfter    = 4;     // ... the hit kick's grunt moved onto the foot this many frames into the hold
-constexpr int   heldLeast   = 10;    // ... frames a jump's hold lasts at least (nothing met: till the ground nears)
+constexpr float blendLeast = 0.25f;     // ... from this share of the chamber (under it the leg hands back to the jump's
+                                        // legs, about 5 units off the ground's stance at the kick's last frame)
+constexpr float ratioSlack     = 0.01f; // the multipliers' ratios within this
+constexpr int   letGoFrames    = 4;   // kicks: the leg read this many frames after its hold ended (coming back by then)
+constexpr int   hitAfter       = 4;   // ... the hit kick's grunt moved onto the foot this many frames into the hold
+constexpr int   heldLeast      = 10;  // ... frames a jump's hold lasts at least (nothing met: till the ground nears)
+constexpr float ankleBend      = 3.f; // jumpkick2: degrees the held foot may bend sideways at the ankle at most
+constexpr float ankleTurnSlack = 10.f; // ... and its turn about the shin off Jumping Foot Roll (the leg's own: ~4 seen)
 
 enum class Stage
 {
@@ -88,6 +90,11 @@ struct Blow
     int      kicksBy{0};              // the game's kicks (VR_FlatKick) through it
     int      footMelee{0};            // ... the foot's melee hits on a body through it
     int      footWounds{0};           // ... the wound events the last one sent
+    // jumpkick2: the foot's ankle through the hold (Posed::ankleRoll / ankleTurn): frames seen, the largest sideways
+    // bend (either way), the turn about the shin (its mean).
+    int   ankleN{0};
+    float rollMax{0.f};
+    float turnSum{0.f};
 };
 
 struct JumpTest
@@ -310,7 +317,14 @@ void finish()
         j.stamina);
     check(!g.drawnJump && !g.jump, "the kick on the ground is not a jumping one");
     check(j.drawnJump && j.jump, "the kick pressed in the air is a jumping one (drawn and in the game)");
-    check(airFull >= 10, "the jumping kick's leg sampled chambered in the air (10 frames or more)");
+    // (jumpkick2: the hold's frames share one sample, its kick clock stopped: counted here, held out in the air; the
+    // lower let-go leaves fewer frames in the air after it.)
+    const int airHeld = airFull + za::max(0, j.heldSeen - 1);
+    Con_Printf("flat_kick_jump_test: chambered in the air %d frames (%d sampled, %d more held)\n",
+               airHeld,
+               airFull,
+               za::max(0, j.heldSeen - 1));
+    check(airHeld >= 10, "the jumping kick's leg chambered in the air 10 frames or more (its hold's frames counted)");
     check(fullN >= 4 && fullMax <= poseFull,
           "chambered and out, the kicking leg's pose off its hip is the ground kick's in the jump");
     check(blendN >= 2 && blendMax <= poseBlend,
@@ -347,6 +361,15 @@ void finish()
             b->kicksBy,
             b->footMelee,
             b->footWounds);
+        Con_Printf(
+            "flat_kick_jump_test: %s kick: let go %.1f u over the ground falling %.0f u/s; ankle %d frames held: "
+            "bent sideways %.1f deg at most, turned about the shin %.1f deg\n",
+            name,
+            b->hold.endHeight,
+            b->hold.endFall,
+            b->ankleN,
+            b->rollMax,
+            b->ankleN > 0 ? b->turnSum / static_cast<float>(b->ankleN) : 0.f);
     }
     check(g.hold.frames == 0 && g.hold.end == 0, "the ground kick's leg is not held out (its own timing)");
     check(j.hold.end == 2 && j.hold.frames >= heldLeast && j.hold.endAir,
@@ -354,6 +377,21 @@ void finish()
           "the air)");
     check(j.heldSeen >= heldLeast - 2 && j.heldOut == j.heldSeen,
           "through the hold the jumping kick's leg stays fully extended");
+    // jumpkick2 (his words 2026-12-04: "a tweakable to configure the ground distance where the leg begins retracting"):
+    // let go within vr_flat_kick_jump_retract_height of the ground, not more than a frame's fall under it.
+    const float height = za::clamp(vr_flat_kick_jump_retract_height.value, 0.f, 256.f);
+    check(j.hold.endHeight >= 0.f && j.hold.endHeight <= height + 0.5f &&
+              j.hold.endHeight >= height - j.hold.endFall / 72.f - 1.f,
+          "the jumping kick's leg starts back at vr_flat_kick_jump_retract_height over the ground (within a frame's fall)");
+    // jumpkick2 (his words: "the ankle itself should not rotate inward, so the foot should not be bent inwards, only
+    // rotated"): no sideways bend at the ankle, with the foot rows at 0 and with his (Roll: the turn about the shin).
+    check(j.ankleN > 0 && za::abs(j.rollMax) < ankleBend,
+          "held out (the foot rows at 0), the foot is not bent sideways at the ankle");
+    const float turn = h.ankleN > 0 ? h.turnSum / static_cast<float>(h.ankleN) : 0.f;
+    check(h.ankleN > 0 && za::abs(h.rollMax) < ankleBend,
+          "held out (his foot rows), the foot is not bent sideways at the ankle");
+    check(h.ankleN > 0 && za::abs(turn + za::clamp(vr_flat_kick_jump_foot_roll.value, -90.f, 90.f)) < ankleTurnSlack,
+          "held out (his foot rows), the foot is turned about the shin by Jumping Foot Roll (the toes towards the other leg)");
     check(j.afterE >= 0.f && j.afterE < 0.95f, "let go, the jumping kick's leg comes back at once");
     check(j.kicksBy == 1 && j.footMelee == 0, "the jumping kick that met nothing is one blow, a miss, told at the let-go");
     check(h.hold.end == 1 && h.hold.met == t.grunt && t.grunt > 0 && h.hold.endAir,
@@ -487,6 +525,12 @@ void takeShots(JumpTest& t, float since)
                 {
                     b.heldSeen++;
                     b.heldOut += p.e >= 0.999f ? 1 : 0;
+                    if (p.ankleSeen)
+                    {
+                        b.ankleN++;
+                        b.rollMax = za::abs(p.ankleRoll) > za::abs(b.rollMax) ? p.ankleRoll : b.rollMax;
+                        b.turnSum += p.ankleTurn;
+                    }
                 }
                 if (h.done && h.endFrame >= 0 && b.afterE < 0.f && host_framecount - h.endFrame >= letGoFrames && seen)
                 {
@@ -520,9 +564,9 @@ void takeShots(JumpTest& t, float since)
                 {
                     return true;
                 }
-                if (t.kick == firstShot)
+                if (t.kick == hitKick)
                 {
-                    restoreJumpRows(); // (the shots: his jumping kick as he tuned it)
+                    restoreJumpRows(); // (the hit kick and the shots: his jumping kick as he tuned it; jumpkick2: its ankle)
                 }
                 t.stage  = Stage::Settle;
                 t.frames = 0;
