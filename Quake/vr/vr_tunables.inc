@@ -3498,13 +3498,18 @@ QVR_TUNABLE(vr_walljump_stamina, "15") // stamina a wall jump costs (the melee's
 QVR_TUNABLE(vr_walljump_grunt, "1") // the jump's grunt again, this loud (0: none)
 QVR_TUNABLE(vr_walljump_volume, "0.8") // the foot's knock on the wall (by what it is made of), this loud (0: none)
 QVR_TUNABLE(vr_walljump_leg_time, "0.4") // seconds: the drawn foot's kick off the wall, out to it and back
-QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes out to the wall (the rest: back down)
+QVR_TUNABLE(vr_walljump_leg_out, "0.1") // the share of that time the foot takes out to the wall (the rest: back down); walljumpdust: 0.3 -> 0.1, the foot meets the wall while he is still by it (0.12 s out, he had flown 20-30 units off it)
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
+QVR_TUNABLE(vr_walljump_leg_stretch, "1.35") // walljumpdust: a wall past that reach, the kicking leg's thigh and shin lengthen up to this many times to plant the foot on it (a kick pressed just after leaving the wall); 1: none
 QVR_TUNABLE(vr_walljump_leg_gap, "1.5") // units: the kicking foot's sole stays this far off the wall (a line from the hip to the wall: the foot plants on it, never through it; walljump3)
 QVR_TUNABLE(vr_walljump_entities, "1") // 1: wall jumps also off big solid entities: live players and monsters, solid poles, props past the two below (sysprefs2, part A Loco 11); 0: off the world and brush models only
 QVR_TUNABLE(vr_walljump_prop_mass, "15") // kg: a prop (a crate, a barrel) this heavy at least is a wall to jump off (vr_walljump_entities; vr_flat_grab_drag_mass's 15: the dragged kind)
 QVR_TUNABLE(vr_walljump_prop_size, "24") // units: ... and its box at least this high and this wide each way
 QVR_TUNABLE(vr_walljump_prop_ledge, "8") // units: a prop counts as a wall where its top is at least this far over his feet (impacts, his words 2026-12-04: "I don't seem to be able to wall jump off of crates at all"; the world's Wall Over Head rule made every crate a ledge); 128: only one far taller than him
 QVR_TUNABLE(vr_walljump_enemy_shove, "1") // a wall jump off a live monster shoves it as a one-handed shove does, times this (impacts, his words: "slightly pushed back or slightly staggered ... the same effect as a one-handed shove"); 0: none
+QVR_TUNABLE(vr_walljump_dust_count, "6") // walljumpdust (his words 2026-12-04: "a small puff of dust when walljumping ... where the foot hits the wall"): the puff's motes (the host's: it sends them); 0: none
+QVR_TUNABLE(vr_walljump_dust_size, "1") // the puff's motes' size and how far round the foot they start, times this
+QVR_TUNABLE(vr_walljump_dust_speed, "28") // units/s: the puff's drift out of the wall (along its facing), slowing and settling
+QVR_TUNABLE(vr_walljump_dust_life, "0.7") // s: the puff's motes last about this long, fading
 QVR_TUNABLE(vr_agrunt_ragfire_downmax, "12") // s: an armed humanoid down this long (since it fell) stops firing and gets up, its get-up forced whatever kept it down (its knockdown think lost; ghostgun); a hand holding it excepted; 0 no limit

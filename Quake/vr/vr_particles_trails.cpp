@@ -33,6 +33,7 @@
 #include "cvars/vr_cvars_water.hpp"
 #include "tunables/vr_tunables_adgun.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
+#include "tunables/vr_tunables_walljump.hpp"
 #include "vr_api_core.h"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -179,6 +180,58 @@ void woodDust(const glm::vec3& org, const glm::vec3& dir, int count)
         p.acc      = gravity(1.f);
         p.org      = org + inBox(8.f);
         p.vel = glm::vec3{vrand::range(rng, -110, 110), vrand::range(rng, -110, 110), vrand::range(rng, 40, 200)} + push;
+    });
+}
+
+// (walljumpdust) A wall jump's foot on the wall (Preset::WallDust): `count` small soft puffs of greyish-brown dust on
+// the wall's face at `org`, drifting out along its facing `n` (unit) at vr_walljump_dust_speed, spreading a little,
+// slowing fast and settling, gone in about vr_walljump_dust_life; and a grain or two of grit falling off. Never a
+// bullet's puff nor smoke: small, faint, short.
+void wallDust(const glm::vec3& org, const glm::vec3& n, int count)
+{
+    const float size  = za::clamp(vr_walljump_dust_size.value, 0.f, 8.f);
+    const float speed = za::clamp(vr_walljump_dust_speed.value, 0.f, 400.f);
+    const float life  = za::clamp(vr_walljump_dust_life.value, 0.05f, 5.f);
+    if (count <= 0 || size <= 0.f)
+    {
+        return;
+    }
+    // Out of the wall only: a jitter's part into it turned back out.
+    const auto offWall = [&](glm::vec3 v)
+    {
+        const float into = glm::dot(v, n);
+        return into < 0.f ? v - n * (2.f * into) : v;
+    };
+    make(count,
+         [&](Particle& p, int)
+    {
+        p.cell           = CellSmoke;
+        const float g    = vrand::range(rng, 0.8f, 1.05f);
+        p.color          = glm::vec4{0.6f * g, 0.54f * g, 0.45f * g, vrand::range(rng, 0.35f, 0.55f)};
+        const float each = life * vrand::range(rng, 0.7f, 1.3f);
+        p.die            = cl.time + each;
+        p.scale          = vrand::range(rng, 0.9f, 1.5f) * size;
+        p.type           = Custom;
+        p.fade           = -p.color.a / each;
+        p.grow           = vrand::range(rng, 2.f, 3.5f) * size;
+        p.drag           = 4.f;
+        p.spin           = vrand::range(rng, -1.f, 1.f);
+        p.acc            = gravity(0.04f); // (settling)
+        p.org            = org + offWall(inBox(1.5f * size)) + n * 0.5f;
+        p.vel            = n * (speed * vrand::range(rng, 0.5f, 1.2f)) + offWall(inBox(speed * 0.4f));
+    });
+    make(za::max(1, count / 3),
+         [&](Particle& p, int)
+    {
+        p.cell = CellSpark;
+        setColor(p, rndi(16, 24), 255); // (the palette's browns)
+        p.lighting = Lighting::Lit;
+        p.die      = cl.time + vrand::range(rng, 0.3f, 0.6f);
+        p.scale    = vrand::range(rng, 0.25f, 0.45f) * size;
+        p.type     = Rock;
+        p.acc      = gravity(1.f);
+        p.org      = org + offWall(inBox(1.f * size)) + n * 0.5f;
+        p.vel      = n * (speed * vrand::range(rng, 0.8f, 1.6f)) + offWall(inBox(speed * 0.5f));
     });
 }
 
