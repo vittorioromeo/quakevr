@@ -9,33 +9,33 @@ namespace qvr
 {
 
 #ifdef QVR_RELEASE
-inline constexpr Tunable vr_grass_bend{"vr_grass_bend", "1.55", tunableValue("1.55")};
-inline constexpr Tunable vr_grass_bend_max{"vr_grass_bend_max", "95", tunableValue("95")};
+inline constexpr Tunable vr_grass_bend{"vr_grass_bend", "1.75", tunableValue("1.75")};
+inline constexpr Tunable vr_grass_bend_max{"vr_grass_bend_max", "120", tunableValue("120")};
 inline constexpr Tunable vr_grass_bend_player{"vr_grass_bend_player", "36", tunableValue("36")};
-inline constexpr Tunable vr_grass_bend_monster{"vr_grass_bend_monster", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_bend_prop{"vr_grass_bend_prop", "1", tunableValue("1")};
+inline constexpr Tunable vr_grass_bend_monster{"vr_grass_bend_monster", "1.25", tunableValue("1.25")};
+inline constexpr Tunable vr_grass_bend_prop{"vr_grass_bend_prop", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_grass_bend_projectile{"vr_grass_bend_projectile", "20", tunableValue("20")};
 inline constexpr Tunable vr_grass_recover{"vr_grass_recover", "1.8", tunableValue("1.8")};
-inline constexpr Tunable vr_grass_spring{"vr_grass_spring", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_grass_spring{"vr_grass_spring", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_grass_blast{"vr_grass_blast", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_blast_radius{"vr_grass_blast_radius", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_blast_time{"vr_grass_blast_time", "1.4", tunableValue("1.4")};
 inline constexpr Tunable vr_grass_gust{"vr_grass_gust", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_blade_width{"vr_grass_blade_width", "6", tunableValue("6")};
-inline constexpr Tunable vr_grass_blade_min{"vr_grass_blade_min", "9", tunableValue("9")};
+inline constexpr Tunable vr_grass_blade_width{"vr_grass_blade_width", "4.75", tunableValue("4.75")};
+inline constexpr Tunable vr_grass_blade_min{"vr_grass_blade_min", "8", tunableValue("8")};
 inline constexpr Tunable vr_grass_blade_max{"vr_grass_blade_max", "24", tunableValue("24")};
-inline constexpr Tunable vr_grass_lean{"vr_grass_lean", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_clump{"vr_grass_clump", "8", tunableValue("8")};
-inline constexpr Tunable vr_grass_spacing{"vr_grass_spacing", "16", tunableValue("16")};
-inline constexpr Tunable vr_grass_bare{"vr_grass_bare", "0.25", tunableValue("0.25")};
+inline constexpr Tunable vr_grass_lean{"vr_grass_lean", "1.35", tunableValue("1.35")};
+inline constexpr Tunable vr_grass_clump{"vr_grass_clump", "7", tunableValue("7")};
+inline constexpr Tunable vr_grass_spacing{"vr_grass_spacing", "12", tunableValue("12")};
+inline constexpr Tunable vr_grass_bare{"vr_grass_bare", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_grass_desat{"vr_grass_desat", "0", tunableValue("0")};
-inline constexpr Tunable vr_grass_bright{"vr_grass_bright", "1.4", tunableValue("1.4")};
-inline constexpr Tunable vr_grass_tip{"vr_grass_tip", "1.35", tunableValue("1.35")};
-inline constexpr Tunable vr_grass_root{"vr_grass_root", "0.35", tunableValue("0.35")};
-inline constexpr Tunable vr_grass_floor_mix{"vr_grass_floor_mix", "0.15", tunableValue("0.15")};
-inline constexpr Tunable vr_grass_mottle{"vr_grass_mottle", "0.35", tunableValue("0.35")};
-inline constexpr Tunable vr_grass_speckle{"vr_grass_speckle", "0.12", tunableValue("0.12")};
-inline constexpr Tunable vr_grass_texel{"vr_grass_texel", "1", tunableValue("1")};
+inline constexpr Tunable vr_grass_bright{"vr_grass_bright", "1", tunableValue("1")};
+inline constexpr Tunable vr_grass_tip{"vr_grass_tip", "1.5", tunableValue("1.5")};
+inline constexpr Tunable vr_grass_root{"vr_grass_root", "0.2", tunableValue("0.2")};
+inline constexpr Tunable vr_grass_floor_mix{"vr_grass_floor_mix", "0.75", tunableValue("0.75")};
+inline constexpr Tunable vr_grass_mottle{"vr_grass_mottle", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_grass_speckle{"vr_grass_speckle", "0.1", tunableValue("0.1")};
+inline constexpr Tunable vr_grass_texel{"vr_grass_texel", "0.4", tunableValue("0.4")};
 #else
 extern Tunable tunables[3160]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_grass_bend = tunables[3133];
