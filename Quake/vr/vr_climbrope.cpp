@@ -53,6 +53,7 @@
 #include "cvars/vr_cvars_climb.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_fatigue.hpp"
@@ -321,6 +322,14 @@ struct ClientRope
     double    swayTime{-1.0};
     // (ropephys2) A loose rope carried (QVR_SVC_ROPECARRY): the carrier's client slot (-1: none), hand, point
     int carrySlot{-1}, carryHand{0}, carryPoint{0};
+    // (ropevr2) Your own carried piece: its points between the messages (shown before throughFist), the drawn fist they
+    // were last put through (made again whenever the fist moved: the hands are placed after the frame's first ask), and
+    // its points as last built for drawing (vr_rope_touch_test's walk and turns).
+    za::Vector<glm::vec3> lerped;
+    glm::vec3             fistAt{0.f}, fistDir{0.f};
+    bool                  fistSet{false};
+    za::Vector<glm::vec3> builtCarried;
+    double                builtTime{-1.0}; // the client time it was built at
 };
 
 // (idlecost) The client's ropes this frame: built (their rings made and uploaded) and drawn (views x ropes), culled
@@ -8375,26 +8384,46 @@ mem::Reset clientStateReset{"climbrope", mem::ResetEvent::ClientState, mem::Rese
 // carries, as drawn: its carried point in the drawn fist's middle and the points either side along its grip channel
 // (the server lays them so off the hand it has, a tick old: drawn on the hand as drawn, not a tick behind it), the next
 // ones eased half way to their line.
-void throughFist(ClientRope& c)
+// (ropevr2, his VR note 2026-12-04: "if I move with the thumbstick or rotate with the thumbstick, it lags behind the
+// right hand") The server lays the piece off his hand as it was a tick or so off the drawn one (behind it turning,
+// ahead of it walking in the mock): the piece was drawn that tick's move off the fist. Each point is moved on by its
+// own last move (the last two messages') for as long as the carried point takes to reach the drawn fist at its own (its
+// share of a tick, either way, at most two): a part hanging from the hand goes with it, a part swinging swings on, a
+// part lying still on the floor stays; then put through the fist as before.
+bool ownCarried(const ClientRope& c)
 {
-    const za::SizeT n = c.shown.size();
+    const za::SizeT n = c.lerped.size();
     const int       k = c.carryPoint;
     if (c.carrySlot < 0 || c.carrySlot != cl.viewentity - 1 || n < 2 || k < 0 || static_cast<za::SizeT>(k) >= n)
     {
-        return;
+        return false;
     }
     glm::vec3 climbAt, climbUp;
     float     climbThick = 0.f, climbWeight = 0.f;
-    if (climb::ropeLine(c.carryHand, climbAt, climbUp, climbThick, climbWeight) && climbWeight > 0.f)
+    return !(climb::ropeLine(c.carryHand, climbAt, climbUp, climbThick, climbWeight) && climbWeight > 0.f);
+}
+
+void throughFist(ClientRope& c, const glm::vec3& centre, const glm::vec3& dir, bool moved)
+{
+    const za::SizeT n = c.shown.size();
+    const za::SizeT j = static_cast<za::SizeT>(c.carryPoint);
+    if (n < 2 || j >= n)
     {
         return;
     }
-    glm::vec3 centre, dir;
-    if (!view::drawnGripChannel(c.carryHand, centre, dir))
+    // The ticks the carried point is off the drawn fist at its last move, each point moved on by its own for them
+    const bool      moves = moved && c.prev.size() == n && c.p.size() == n;
+    const glm::vec3 vk    = moves ? c.p[j] - c.prev[j] : glm::vec3{0.f};
+    const float     vk2   = glm::dot(vk, vk);
+    const float     ticks = vk2 > 1e-6f ? za::clamp(glm::dot(centre - c.shown[j], vk) / vk2, -2.f, 2.f) : 0.f;
+    const float most = 1.5f * za::sqrt(vk2) * za::fabs(ticks); // (a point never led past half again the fist's lead:
+                                                               // a fold flipping on the floor isn't run on)
+    for (za::SizeT i = 0; ticks != 0.f && i < n; i++)
     {
-        return;
+        const glm::vec3 on  = (c.p[i] - c.prev[i]) * ticks;
+        const float     len = glm::length(on);
+        c.shown[i] += len > most ? on * (most / len) : on;
     }
-    const za::SizeT j    = static_cast<za::SizeT>(k);
     const glm::vec3 next = j + 1 < n ? c.shown[j + 1] - c.shown[j] : c.shown[j] - c.shown[j - 1];
     const float     sign = glm::dot(next, dir) >= 0.f ? 1.f : -1.f;
     const glm::vec3 was  = c.shown[j];
@@ -8424,20 +8453,31 @@ void throughFist(ClientRope& c)
 // time: the hands on it shook).
 const za::Vector<glm::vec3>& shownOf(ClientRope& c)
 {
-    if (c.shownTime == cl.time)
-    {
-        return c.shown;
-    }
-    c.shownTime       = cl.time;
     const double span = cl.mtime[0] - cl.mtime[1];
     const bool   lerp = c.msgTime == cl.mtime[0] && c.prev.size() == c.p.size() && span > 1e-4 && span < 0.25;
-    const float  f    = lerp ? static_cast<float>(za::clamp((cl.time - cl.mtime[1]) / span, 0.0, 1.0)) : 1.f;
-    c.shown.resize(c.p.size());
-    for (za::SizeT i = 0; i < c.p.size(); i++)
+    if (c.shownTime != cl.time)
     {
-        c.shown[i] = lerp ? glm::mix(c.prev[i], c.p[i], f) : c.p[i];
+        c.shownTime   = cl.time;
+        const float f = lerp ? static_cast<float>(za::clamp((cl.time - cl.mtime[1]) / span, 0.0, 1.0)) : 1.f;
+        c.lerped.resize(c.p.size());
+        for (za::SizeT i = 0; i < c.p.size(); i++)
+        {
+            c.lerped[i] = lerp ? glm::mix(c.prev[i], c.p[i], f) : c.p[i];
+        }
+        c.shown   = c.lerped;
+        c.fistSet = false;
     }
-    throughFist(c);
+    // (ropevr2) Your own carried piece through the fist as drawn now: again once the hands were placed this frame
+    glm::vec3 centre, dir;
+    if (ownCarried(c) && view::drawnGripChannel(c.carryHand, centre, dir) &&
+        (!c.fistSet || centre != c.fistAt || dir != c.fistDir))
+    {
+        c.shown   = c.lerped;
+        c.fistAt  = centre;
+        c.fistDir = dir;
+        c.fistSet = true;
+        throughFist(c, centre, dir, lerp);
+    }
     return c.shown;
 }
 
@@ -10549,6 +10589,11 @@ void buildRope(ClientRope& c, const za::Vector<glm::vec3>& q, const glm::vec3& e
 {
     QVR_PROFILE("climbable ropes build");
     c.builtFrame = host_framecount;
+    if (c.carrySlot >= 0)
+    {
+        c.builtCarried = q; // (ropevr2: as drawn, for vr_rope_touch_test)
+        c.builtTime    = cl.time;
+    }
     smoothInto(q, scratch.smooth);
     c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
     braidNodes(c, q, scratch.braid);
