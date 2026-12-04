@@ -22986,3 +22986,39 @@ if I set the angle to a big value"; "in E1M4 there is a grassy floor texture ...
   the fling on a resting crate); the removal is the cleaner trace. Unrelated: entities near the world origin (VR hands
   or held items before their first placement) come and go from the bend emitters on map load; they are not over grass,
   so they leave nothing.
+
+
+## momentummelee: a held blade carried by momentum strikes as a swing of that speed (branch agent/momentummelee, 2026-12-05)
+
+His words (2026-12-05): a VR player holding a melee weapon still, carried fast (rocket jump, rope swing, fall), should
+cut/behead/dismember/impale as a fast swing would; falling point-down onto an enemy should embed.
+
+Audit (before): contact is the world sweep of the blade's points frame to frame (mh_pp -> mh_cp), so body motion already
+carried the blade into targets. The speed gate (VR_Melee_Decide) reads the head-relative play-space hand/blade velocities
+plus a "body carry" (VR_Melee_DecideOn, vr_melee_body_speed 1): only the component of your velocity from your origin
+towards the struck point, not the target's velocity nor a lift's; outer half of a blade only (vr_melee_body_min_part);
+a body-driven blow skips the pulled-back / wrist / came-far / wiggle gates; damage counts it x0.25. Embedding reads
+mh_speed (carry included). Decapitation and limb cuts (VR_Decap_Slash, used by vr_limbs) read the hand's room velocity
+only (VR_Melee_PointVel, after DecideOn restored it): a still blade never beheaded. Snap turns/teleports add no hand speed
+(play space), but the sweep was drawn across a teleport. Units: 1 m = 26.25 u: a run (320 u/s) is 12.2 m/s, far above
+the swing need (4 m/s), so walking into a grunt with a blade out already hit (by design).
+
+Now (Quake/game/vr_melee.cpp, vr_decap.cpp):
+- The carry is the whole relative velocity: yours plus the lift/train you stand on (VR_Reload_CarrierVel) less the
+  target's (a door/lift met is a wall: not subtracted). It counts when it goes from the struck point into the target's
+  middle (was: from your origin to the point, which a pass-by never met).
+- **vr_melee_momentum_floor** (tunable, 360 u/s; Debug > Tunables "Melee: Momentum Strikes From"): a relative speed at
+  least this (above a run) is momentum: the whole of it counts for damage (a swing's), and the decap/limb slash adds it
+  (VR_Melee_MomentumOf: kept per blow record for that server frame). A gate, not a subtraction (his coordinator's
+  caveat: a rope swing at ~450 u/s keeps all 14 m/s). Below it: a hit and a stick as before, x0.25 damage, no beheading.
+- A monster's own velocity counts (a leaping fiend onto a still sword: relative speed). Walking monsters step (no
+  velocity): not counted.
+- VR_Melee_Track: a frame whose grip moved in the world farther than your body's carry + the hand's own room motion +
+  8 units (a teleport, a snap turn, a respawn, a portal carry) is not swept (as after a weapon switch).
+- vr_systems_test 94 (vr_momentum_test.cpp, vrtesthall): the still mock-hand sword aimed at a grunt, the decision and the
+  decap slash per case: rocketpast 762 u/s -> slash 24.2 m/s, cuts; ropeswing 450 -> 14.3 m/s, cuts; fallpoint 693 along
+  the point -> stab 22.0 m/s (sticks from 2.5), no beheading; walk 200 -> hit 6.4 m/s (damage 1.8), no cut; run 320 ->
+  hit 10.2, no cut; fiend 600 -> cuts; still -> no blow; teleport 128 u -> that frame swept nothing. 8/0.
+- Not done (budget): live scenarios (a real rocket jump, rope, a 300-unit fall landing on the grunt and how the player
+  lands after the embed); the test drives the decision with those speeds, not the physics. vr_embed_test 23 / 11 runs
+  printed "embedmove" 36/2 and 117/15 (cases 37, 41 among them): not compared against origin/next (out of budget).
