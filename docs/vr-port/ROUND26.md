@@ -22123,3 +22123,23 @@ Follows xbowelbow's open item; his pick (2026-12-04): "Fix it".
   (natSkinRetry) or a pole-limited retry: a tuning call.
 - Tests (default 0, after merging origin/next): vr_rigstudio_test_xbowelbow 9/0, _armradius (knight) 5/0, _posekeys 14/0,
   _skinretry (crossbow knight) 5/0; vr_agrunt_test 231 247/0 (both settings), 45 passes.
+
+## sprintsnd: a blow while arm-swing sprinting sounds (branch agent/sprintsnd, 2026-12-04)
+
+His VR note (2026-12-04 17:26): with Arm-Swing Sprint on, a punch or melee swing while sprinting made no sound either; only
+the sprint's own arm swings should be quiet. pouchspeed's gate muted VR_Melee_Whoosh and VR_Swish_Frame's soft swish
+whenever qvr::armrun::runningArms held, and that holds for the whole sprint and its ramp down (intensity > 0, the chain
+gap, the averaged alternation), so every blow in that time was silent.
+- **Now** (vr_melee_bash.cpp, vr_armrun.cpp): the detector keeps this move's hand velocities (head-relative, body frame);
+  `armrun::armsInTurn` = runningArms and the two hands mirroring each other right now (the slower at least half the
+  faster's speed, at least 120 degrees apart, the faster over 0.3 m/s: mirrorShare / mirrorCos / mirrorLeast). The
+  whoosh (attack speed: a punch, slap or weapon stroke) is quiet only then. The soft swish is quiet with the running arms
+  only below attack speed (its peak under 1, the landing speed) or mirrored. runningArms also counts the hands
+  mirroring now (the very first swing, before a pump is judged, made one soft swish). Hits were never gated
+  (VR_Swish_Blow from a landing, the hit sounds). `developer 1` prints "armrun: a melee sound: running arms, in turn,
+  hands m/s, cos" for each melee sound of the local player.
+- **Limit**: a fast one-two (jab and cross with the other hand pulling back as fast) while the stick moves with the
+  sprint on can read as running arms and stay quiet.
+- **Tests**: vr_armrun_test 60/0 (new Punch cases: 5 s sprinting with no melee sound, then a punch at once, a punch 0.3 s
+  after the pumping stopped, an axe chop: 6, 4 and 3 sounds heard while the running arms still counted; before the fix
+  none could be); melee_phase_test 7/7 (vr_armrun is 0 by default: melee without it is unchanged).
