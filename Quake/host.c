@@ -983,7 +983,7 @@ double Host_GetFrameInterval (void)
 	if (VR_Unpaced ()) // QVR: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
 		return 0.0;
 
-	if (VR_HeadsetUp () && !host_maxfps.value) // QVR: the runtime paces a headset
+	if (VR_HeadsetUp ()) // QVR: the runtime paces a headset; host_maxfps (Frame Rate Limit) is the flat screen's only, never a cap on it (fpscap)
 		return 0.0;
 
 	// QVR END

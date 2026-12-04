@@ -308,6 +308,8 @@
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "vr_testkit.hpp"   // (vr_fpscap_test)
+static void fpscapTest_f(); // (vr_fpscap_test: below VR_SwapIntervalOverride)
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -2617,6 +2619,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_debug_window", debugWindow_f);
     menu::init();
     Cmd_AddCommand("menu_vr", menu::command_f);
+    Cmd_AddCommand("vr_fpscap_test", fpscapTest_f); // Frame Rate Limit and V-Sync: the flat screen's only (fpscap)
     toolgun::registerCommands();
     arenacards::registerCommands();  // (the Survival Arena's perk cards)
     worldui::registerCommands();     // (the maps' menu panels: vr_worldui_*)
@@ -3386,6 +3389,47 @@ extern "C" int VR_SwapIntervalOverride(int* interval)
     }
     *interval = 0;
     return 1;
+}
+
+// vr_fpscap_test (fpscap, ROUND26.md): the Frame Rate Limit (host_maxfps) and V-Sync (vid_vsync) are the flat screen's
+// only. With a headset up (the mock, paced: vr_mock_fast 0 for the check, put back) host_maxfps 30 leaves the frame
+// loop uncapped (Host_GetFrameInterval 0: the runtime paces) and vid_vsync 1 leaves the window's swap at 0; on a flat
+// screen (-flatscreenmode) the same 30 caps it (1/30 s) and the swap is vid_vsync's. Verdict "fpscap_test: N passed,
+// M failed". (Host_GetFrameInterval is asked, not timed: no wall clock.)
+static void fpscapTest_f()
+{
+    constexpr const char* name = "fpscap_test";
+    testkit::Tally        tally;
+    cvar_t* const         fast    = &vr_mock_fast;
+    const float           wasFast = fast->value, wasFps = host_maxfps.value, wasSync = vid_vsync.value;
+    Cvar_SetValueQuick(fast, 0.f);
+    Cvar_SetValueQuick(&host_maxfps, 30.f);
+    Cvar_SetValueQuick(&vid_vsync, 1.f);
+    const bool   up       = headsetUp();
+    const double interval = Host_GetFrameInterval();
+    int          swap     = static_cast<int>(vid_vsync.value);
+    const bool   override = VR_SwapIntervalOverride(&swap) != 0;
+    if (up)
+    {
+        tally.check(interval == 0.0, name, va("headset up: host_maxfps 30 caps the frames (interval %.4f s)", interval));
+        tally.check(override && swap == 0, name, va("headset up: vid_vsync 1 makes the window wait (swap %d)", swap));
+    }
+    else
+    {
+        tally.check(za::fabs(interval - 1.0 / 30.0) < 1e-4,
+                    name,
+                    va("flat screen: host_maxfps 30 does not cap the frames (interval %.4f s)", interval));
+        tally.check(!override && swap == 1, name, va("flat screen: vid_vsync 1 not the swap's (swap %d)", swap));
+    }
+    Con_Printf("%s: %s: frame interval %.4f s with host_maxfps 30, swap interval %d with vid_vsync 1\n",
+               name,
+               up ? "headset up" : "flat screen",
+               interval,
+               swap);
+    Cvar_SetValueQuick(&host_maxfps, wasFps);
+    Cvar_SetValueQuick(&vid_vsync, wasSync);
+    Cvar_SetValueQuick(fast, wasFast);
+    tally.verdict(name);
 }
 
 // Each frame: the interval VR_SwapIntervalOverride says, set as it changes (VR starting or stopping, vr_mock_fast);

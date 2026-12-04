@@ -20564,3 +20564,14 @@ retracted as he lands or on a hit.
   which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
   middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
   in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.
+
+## Frame Rate Limit and V-Sync: the flat screen's only (branch agent/fpscap, 2026-12-04)
+
+Follow-up to menupause's open point. Host_GetFrameInterval (host.c) returns 0 whenever a headset is up, whatever
+host_maxfps says: the runtime paces a headset's frames, and the Frame Rate Limit row (host_maxfps) is the flat
+screen's alone (before, any host_maxfps other than 0 capped VR too, e.g. 30 left from flat play). V-Sync already was
+(VR_SwapIntervalOverride: swap 0 in VR). Left as it was: host_maxfps 72 or less still means a server frame per drawn
+frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server runs at the headset's rate rather than
+the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
+the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
+-flatscreenmode 2/0 (1/30 s, swap 1).
