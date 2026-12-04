@@ -22047,7 +22047,7 @@ hand) are laid over the pose after the walls' push backs (flatsight's `pushBack`
   (Gun Against Walls off): none. `vr_flat_grenade_debug 2`: `flatgrenwall:` per push. First and third person (one pose).
 - Probe (vr_gun_wall_depth, vrtesthall north wall, box on it): before, facing 120/135/150: 12/24, 14/24, 9/24 grenade
   points in the wall, 8.0 / 8.9 / 5.6 cm deep, fist -12.7 / -9.8 / -1.0 cm; 120 looking down 30: 5.7 cm; facing it (90):
-  fist -5.3 cm; walking in at 120: 24/24 points, 41.5 cm deep; third person the same. After: 0/24 everywhere, fist
+  fist -5.3 cm; walking in at 120: 18/24 points 11.3 cm deep after 20 frames, 24/24 34.8 cm after 50; third person the same. After: 0/24 everywhere, fist
   11.6..16 cm off, the throw at the wall at the open's speed (453 u/s). Screenshots: scratch/grenwall_before.png,
   grenwall_after.png (first person at 120, third person at 120).
 - Files: `Quake/vr/vr_flatgrenade.cpp` (`offWall`), FLATPLAY.md "The quick grenade". Test: flathands_test.sh `grenwall`
