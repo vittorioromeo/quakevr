@@ -20,6 +20,7 @@ Flat-screen or VR: Multiplayer > Create Server has a Room Codes row (On / Off: I
 Flat-screen or VR: Texture Studio: the death guard and crossbow knight start from the grunt's colouring, skin untouched: in their scene each takes its weapon's colour (nailgun grey, rockets red, thunderbolt blue, flame orange, poison green) on armour, cloth, leather and gauntlets, while faces and bare forearms stay as they are; Debug > Tools > Texture Studio (Type: Death Guard (AD) or Crossbow Knight (AD)) shows and edits their masks. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_colours}
 Flat-screen: in the Rig Studio pick AD's crossbow knight with the crossbow, Pose Keys in Aim: the right elbow hangs low beside the chest (no longer up by the shoulder), and dragging its elbow handle down or up moves it. {tags:flatscreen,enemies,mods} {test:ad_knights_armed}
 Flat-screen or VR: AD's crossbow knights aiming at you hold their right elbow down by the chest, not raised to shoulder height; the death guards look as before. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_armed}
+Flat-screen: with DLSS Frame Generation or Reflex on, in a splitscreen game and in a one-player game, press Debug > Splitscreen: Fail the Direct3D 12 Present: the window may blink once, then the picture keeps moving within a moment (no freeze, no 5-second stall); Reflex and DLSS stay off until a restart, and the mouse, keyboard and menus still work. {tags:flatscreen,splitscreen} {test:split_coop}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
