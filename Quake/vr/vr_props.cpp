@@ -198,11 +198,9 @@ void migrate()
     }
 }
 
-// A setting at a key's own default (as numbers when both are): untouched by its config.
-[[nodiscard]] bool atKeyDefault(int slot, int key)
+// Two settings' values the same (as numbers when both are).
+[[nodiscard]] bool sameValue(const char* s, const char* d)
 {
-    const char*  s = cvarAt(slot, static_cast<Key>(key)).string;
-    const char*  d = slots.keyDefault(key);
     char*        endS;
     char*        endD;
     const double x = strtod(s, &endS);
@@ -212,6 +210,12 @@ void migrate()
         return za::fabs(x - y) < 1e-6;
     }
     return !ZA_STRCMP(s, d);
+}
+
+// A setting at a key's own default: untouched by its config.
+[[nodiscard]] bool atKeyDefault(int slot, int key)
+{
+    return sameValue(cvarAt(slot, static_cast<Key>(key)).string, slots.keyDefault(key));
 }
 
 // The slots given shipped defaults since a config version (quakevr/data/props.txt): {the configVersion that gives it, the slot}.
@@ -334,10 +338,16 @@ void moveSquatter(const ShippedSlot& s)
                     model.cStr());
         return;
     }
-    za::Array<za::String, numKeys> squatter;
+    // The squatter takes its ID and the values its config gave it (those off the shipped slot's defaults); a setting at
+    // the slot's default was the shipped model's (bayonet7b: the axe took the loose bayonet's mass, tip and heat), so
+    // it gets the key's default, as in any free slot.
+    Chosen squatter;
     for (int key = 0; key < numKeys; key++)
     {
-        squatter[static_cast<za::SizeT>(key)] = cvarAt(s.slot, static_cast<Key>(key)).string;
+        const cvar_t& var                           = cvarAt(s.slot, static_cast<Key>(key));
+        squatter.set[static_cast<za::SizeT>(key)]   = key == static_cast<int>(Key::ID) ||
+                                                      !sameValue(var.string, var.default_string);
+        squatter.value[static_cast<za::SizeT>(key)] = var.string;
     }
     Chosen chosen;
     if (other >= 0)
@@ -346,10 +356,8 @@ void moveSquatter(const ShippedSlot& s)
     }
     resetSlot(s.slot);
     const int kept = setChosen(s.slot, chosen);
-    for (int key = 0; key < numKeys; key++)
-    {
-        Cvar_SetQuick(&cvarAt(to, static_cast<Key>(key)), squatter[static_cast<za::SizeT>(key)].cStr());
-    }
+    resetSlot(to);
+    setChosen(to, squatter);
     Con_DPrintf("props: slot %d's %s moved to slot %d\n", s.slot, squatterModel.cStr(), to);
     Con_DPrintf("props: slot %d takes %s's defaults, %d values chosen in slot %d\n", s.slot, model.cStr(), kept, other);
 }
