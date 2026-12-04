@@ -28,6 +28,17 @@ Flat-screen or VR: drop a pistol with a few rounds near an unarmed grunt: it pic
 Flat-screen: climb a rope with the axe in your main hand: the hand on the rope is closed round it (a fist, not open), and the axe's swing whooshes while you hang. {tags:flatscreen,weapons} {test:flat_rope_axe}
 Flat-screen: hanging on a rope with the axe, look down and swing: it chops the rope under your hand (you keep hanging, the end falls); climb another and look up and swing: it chops over your hand and you fall holding the piece. {tags:flatscreen,weapons} {test:flat_rope_axe}
 Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
+Flat-screen: swim forward under water and press Escape mid-stroke: behind the menu the hands stop and no stroke sounds play; close the menu and the strokes go on from where they stopped. {tags:flatscreen} {test:flat_swim}
+Flat-screen: swing a melee weapon at the knight and press Escape mid-swing: the swing freezes behind the menu (no whoosh, no hit); close the menu and it finishes from where it stopped. {tags:flatscreen,weapons} {test:flat_melee_set}
+VR: in single player, swim a stroke or start a reload and open the menu mid-way: the body, the reload's hand moves and their sounds hold while the menu is open (your tracked hands still follow the controllers) and go on once it closes. {tags:vr} {test:tutorial_poolroom}
+Flat-screen: open the Checklist page (the corner's Checklist button): the corner buttons on the left keep their labels, and a long sub-heading is shrunk or cut to the menu's width instead of running off it. {tags:flatscreen} {test:hub_start}
+Flat-screen: in Options > Display and Graphics set Upscaling to DLSS and Frame Generation on: NVIDIA Reflex greys at once; turn Frame Generation off: Reflex is usable at once, the menu left open; set Upscaling to anything else: DLSS Mode greys. {tags:flatscreen} {test:flat_dlss_aa}
+Flat-screen: in Options > Display and Graphics > Desktop Screen try V-Sync Off, On, Adaptive and Half Rate, and Frame Rate Limit Unlimited, 60 and the "(Match Monitor)" choice: the status box's target frame rate and the game's smoothness follow each at once. {tags:flatscreen} {test:hub_start}
+Flat-screen or VR: point at a menu panel on the tutorial's wall and press its buttons and switches: each plays a short computer click or beep, not the menu's sounds; the main menu still sounds as it always did. {tags:vr,flatscreen} {test:tutorial_worldui}
+Flat-screen or VR: Kill grunts with a nailgun and a shotgun (not point-blank super shotgun): each takes a few balance steps away from the hit with his feet on the floor (no floating), arms flailing, then his legs give and he collapses; a few twitches on the ground {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: Kill armed grunts with nails or shotgun pellets: most of the time they fire a few wild last shots while flailing as they stagger and fall {tags:vr,flatscreen,enemies,weapons} {test:deathstudio_armed}
+Flat-screen or VR: Burn a grunt to death: he staggers away from the flames on his feet, arms flailing wildly, then kicks and rolls on the floor; poison one: a few staggering steps doubled over, then he collapses (no floating) {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: Behead a grunt or pop his head: once his body lies still it twitches a few weakening times {tags:vr,flatscreen,enemies} {test:deathstudio}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -53,8 +64,8 @@ Flat-screen or VR: in vrstart, on the platform before the teleporter turn left: 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## Melee weapons and reloading
 ## Items and pickups
-Flat-screen or VR: with a gun in each hand, walk onto the nailgun ahead: it goes into a free holster; walk onto the next guns until every holster is full: the next one gives its ammo instead and the gun is gone. {tags:vr,flatscreen,weapons} {test:walkover_guns}
-Flat-screen: carry a box of shells in one hand and press a holster key for that hand: it goes into the pack (no more "drop it first") {tags:flatscreen,weapons} {test:flat_stow_ammo}
+Flat-screen or VR: with a gun in each hand, walk over the guns lying ahead: none is picked up, holstered or turned into ammo (they only get nudged aside); each stays a gun on the floor until you pick it up by hand. {tags:vr,flatscreen,weapons} {test:walkover_guns}
+Flat-screen: your pack is full of shells: pick up the box of shells ahead and carry it, then fire the shotgun once: the pack has room again and the box in your hand is taken into it at once (a shell box is only something to carry while the pack is full). {tags:flatscreen,weapons} {test:flat_stow_ammo}
 Flat-screen: aim at a key, a powerup or an AD artifact out of walking reach (on a ledge) and press Grab: it is taken as a VR hand's touch takes it; a health box at full health is left where it is. {tags:flatscreen} {test:sysitems2_pickups}
 Flat-screen or VR: take a loose bayonet in the free hand (flat-screen: H) and stab a grunt with it (flat-screen: V): it does about half the dagger's damage. {tags:vr,flatscreen,weapons} {test:bayonet_throw}
 ## New gun models

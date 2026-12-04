@@ -117,6 +117,9 @@
 #include "vr_worldui.hpp" // (vrstart's Next Run panel: worldui::showsPage)
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
+#include "vr_dlss.hpp"   // (graphicsRowsTest)
+#include "vr_dlssfg.hpp" // (graphicsRowsTest)
+#include "vr_reflex.hpp" // (graphicsRowsTest)
 #include "glm/ext/matrix_float3x3.hpp"
 #include "glm/ext/vector_float2.hpp"
 #include "vr_armourdata.hpp"
@@ -3308,6 +3311,40 @@ void mapsEdges(float& left, float& right)
 [[nodiscard]] bool iconRowOn(const Item& item); // (vr_menu_icons.inc: an icon picker's row, its leftmost picture)
 [[nodiscard]] int  iconRowLeft(const Item& item);
 
+// A section header's letters and characters as drawn (menupause, his note 2026-12-03: on the Checklist page "the
+// shortcut sidebar to the left becomes icon only [...] but there is more than enough space"): the checklist's long
+// sub-headings ("## ..." lines, 130 characters) ran far past the content column, and the corner's buttons kept left of
+// them. One wider than the column (vr_menu_column_width, menuui::contentColumn; less its fold arrow each side) shrinks
+// to fit, Quake's 8 pixels at the least, and past that is cut short with "..". (A world panel's: as before.)
+struct HeaderFit
+{
+    int  dim{8};
+    int  len{0};
+    bool cut{false};
+};
+
+[[nodiscard]] HeaderFit headerFit(const Item& item, bool world)
+{
+    HeaderFit f{letterSize(item), item.label ? static_cast<int>(ZA_STRLEN(item.label)) : 0, false};
+    float     x0, x1, y0, y1;
+    if (world || f.len <= 0 || !menuui::contentColumn(x0, x1, y0, y1))
+    {
+        return f;
+    }
+    const int room = static_cast<int>(x1 - x0) - 2 * (f.dim + 10);
+    if (f.dim * f.len <= room)
+    {
+        return f;
+    }
+    f.dim = za::max(8, room / f.len);
+    if (f.dim * f.len > room)
+    {
+        f.len = za::max(4, room / f.dim);
+        f.cut = true;
+    }
+    return f;
+}
+
 [[nodiscard]] int pageRowsLeft()
 {
     if (ui().rowsLeft.page != ui().page || ui().rowsLeft.build != builds[ui().page])
@@ -3317,8 +3354,11 @@ void mapsEdges(float& left, float& right)
         int left            = 0;
         for (const Item& item : menuPages.built[ui().page])
         {
-            const int len = item.label ? static_cast<int>(ZA_STRLEN(item.label)) : 0;
-            const int dim = item.kind == Item::Header || item.look != Item::Normal ? letterSize(item) : 8;
+            const HeaderFit head = item.kind == Item::Header ? headerFit(item, false) : HeaderFit{};
+            const int       len  = item.kind == Item::Header ? head.len
+                                   : item.label              ? static_cast<int>(ZA_STRLEN(item.label))
+                                                             : 0;
+            const int dim = item.kind == Item::Header ? head.dim : item.look != Item::Normal ? letterSize(item) : 8;
             const int x   = item.kind == Item::Header
                                 ? (320 - dim * len) / 2 - dim - 10 // (its fold arrow and bar left of it)
                             : iconRowOn(item) ? iconRowLeft(item)
@@ -5670,13 +5710,14 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         // Its letters (vr_menu_header_scale) from its row's bottom up into the gap above it; the fold's arrow left of
         // them, turned down while open.
-        const int   dim    = letterSize(item);
-        const int   len    = static_cast<int>(ZA_STRLEN(item.label));
-        const int   x      = static_cast<int>(za::round(
+        const HeaderFit head   = headerFit(item, menu::isWorldInstance(drawnInstance)); // (a long one fitted, or cut)
+        const int       dim    = head.dim;
+        const int       len    = head.len;
+        const int       x      = static_cast<int>(za::round(
             (menu::isWorldInstance(drawnInstance) ? worldCentreX : 160.f) - static_cast<float>(dim * len) * 0.5f));
-        const int   ty     = y + fullHeight(item) - dim;
-        const bool  fold   = foldsOn(ui().page);
-        const float arrowX = static_cast<float>(x) - static_cast<float>(dim) * 0.5f - 5.f;
+        const int       ty     = y + fullHeight(item) - dim;
+        const bool      fold   = foldsOn(ui().page);
+        const float     arrowX = static_cast<float>(x) - static_cast<float>(dim) * 0.5f - 5.f;
         if (selected && !drawRowBar(fold ? arrowX - static_cast<float>(dim) * 0.5f - 4.f : x - 4.f,
                                     static_cast<float>(x + dim * len + 4),
                                     ty,
@@ -5691,7 +5732,16 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
                                    static_cast<float>(dim) * 0.32f,
                                    open);
         }
-        M_PrintWhiteEx(x, ty, dim, item.label);
+        if (head.cut)
+        {
+            char shown[512];
+            q_snprintf(shown, sizeof(shown), "%.*s..", za::max(0, za::min(len - 2, 500)), item.label);
+            M_PrintWhiteEx(x, ty, dim, shown);
+        }
+        else
+        {
+            M_PrintWhiteEx(x, ty, dim, item.label);
+        }
         return;
     }
     if (iconRowOn(item))
@@ -7043,6 +7093,114 @@ void pageResetTest()
     tally.verdict("pagereset_test");
 }
 
+// menu_vr graphicsrowstest (menupause, his notes 2026-12-03; flat-screen play): Display & Graphics' rows that follow
+// other settings at once, the menu left open: DLSS Mode dimmed unless Upscaling is DLSS; NVIDIA Reflex dimmed exactly
+// while Frame Generation runs (or Reflex can't run here); V-Sync and Frame Rate Limit set their cvars (vid_vsync,
+// host_maxfps), the limit's choices with the monitor's rate. Verdict "graphicsrows_test: N passed, M failed".
+void graphicsRowsTest()
+{
+    constexpr const char* name = "graphicsrows_test";
+    testkit::Tally        tally;
+    const auto            check = [&tally](bool ok, const char* what)
+    {
+        if (tally.check(ok, name, what))
+        {
+            Con_Printf("%s: PASS %s\n", name, what);
+        }
+    };
+    cvar_t* const upscale = Cvar_FindVar("vr_flat_upscale");
+    cvar_t* const fg      = Cvar_FindVar("vr_flat_dlss_fg");
+    cvar_t* const vsync   = Cvar_FindVar("vid_vsync");
+    cvar_t* const maxfps  = Cvar_FindVar("host_maxfps");
+    if (!upscale || !fg || !vsync || !maxfps || vrActive())
+    {
+        check(false, "flat-screen play, its cvars (vr_flat_upscale, vr_flat_dlss_fg, vid_vsync, host_maxfps)");
+        tally.verdict(name);
+        return;
+    }
+    const float was[] = {upscale->value, fg->value, vsync->value, maxfps->value};
+    VR_Menu_Open();
+    const int page = pageIndex(pageVrsDisplayGraphics);
+    openInTree(page);
+    check(ui().page == page, "Display & Graphics shown");
+    // The row labelled `label` as the page is now (built again if what it follows changed).
+    const auto rowOf = [&](const char* label) -> const Item*
+    {
+        for (const Item& item : items(page))
+        {
+            if (item.label && !ZA_STRCMP(item.label, label))
+            {
+                return &item;
+            }
+        }
+        return nullptr;
+    };
+    const auto dimmed = [&rowOf](const char* label) { return rowOf(label) && rowOf(label)->unavailable; };
+
+    // DLSS Mode: dimmed under another upscaler; with DLSS, only if DLSS can't run here.
+    Cvar_SetValueQuick(upscale, 0.f);
+    check(rowOf("DLSS Mode") && dimmed("DLSS Mode"), "Upscaling not DLSS: DLSS Mode dimmed");
+    Cvar_SetValueQuick(upscale, 4.f);
+    const bool dlssHere = dlss::unavailableReason() == nullptr;
+    check(dimmed("DLSS Mode") == !dlssHere,
+          va("Upscaling DLSS: DLSS Mode %s (DLSS %s here)",
+             dimmed("DLSS Mode") ? "dimmed" : "live",
+             dlssHere ? "runs" : "can't run"));
+
+    // NVIDIA Reflex: follows Frame Generation at once, both ways (the menu open throughout).
+    const bool reflexHere = reflex::unavailableReason() == nullptr;
+    Cvar_SetValueQuick(fg, 1.f);
+    const bool fgOn = dlssfg::wanted();
+    check(rowOf("NVIDIA Reflex") && dimmed("NVIDIA Reflex") == (fgOn || !reflexHere),
+          va("Frame Generation on (%s here): NVIDIA Reflex %s",
+             fgOn ? "runs" : "can't run",
+             dimmed("NVIDIA Reflex") ? "dimmed" : "live"));
+    Cvar_SetValueQuick(fg, 0.f);
+    check(dimmed("NVIDIA Reflex") == !reflexHere,
+          va("Frame Generation off: NVIDIA Reflex %s at once (Reflex %s here)",
+             dimmed("NVIDIA Reflex") ? "dimmed" : "live",
+             reflexHere ? "runs" : "can't run"));
+
+    // V-Sync: Off, On, Adaptive, Half Rate, each set on vid_vsync.
+    Cvar_SetValueQuick(vsync, 0.f);
+    const float wantSync[] = {1.f, -1.f, 2.f, 0.f};
+    bool        syncOk     = rowOf("V-Sync") != nullptr;
+    for (const float w : wantSync)
+    {
+        if (const Item* r = rowOf("V-Sync"))
+        {
+            change(*r, 1);
+        }
+        syncOk = syncOk && vsync->value == w;
+    }
+    check(syncOk, "V-Sync: right steps Off > On > Adaptive > Half Rate > Off on vid_vsync");
+
+    // Frame Rate Limit: Unlimited, then the next; the monitor's rate among the choices.
+    Cvar_SetValueQuick(maxfps, 0.f);
+    const Item* lim = rowOf("Frame Rate Limit");
+    if (lim)
+    {
+        change(*lim, 1);
+    }
+    check(lim && maxfps->value == 30.f,
+          va("Frame Rate Limit: right from Unlimited sets host_maxfps 30 (%g)", maxfps->value));
+    bool monitor = vid.refreshrate <= 0;
+    if (const Item* r = rowOf("Frame Rate Limit"))
+    {
+        for (const Choice& c : r->choices)
+        {
+            monitor = monitor || (static_cast<int>(c.value) == vid.refreshrate && ZA_STRSTR(c.label, "Match Monitor"));
+        }
+    }
+    check(monitor, va("Frame Rate Limit: a choice matches the monitor (%d Hz)", vid.refreshrate));
+
+    Cvar_SetValueQuick(upscale, was[0]);
+    Cvar_SetValueQuick(fg, was[1]);
+    Cvar_SetValueQuick(vsync, was[2]);
+    Cvar_SetValueQuick(maxfps, was[3]);
+    tally.verdict(name);
+}
+
 // flatbayonet: the attachments' mount frame (attach::KindInfo forward / across). The dagger on the shotguns by default:
 // its blade along the barrel (its long axis within 2 degrees of the gun's forward), its guard level (across within 2
 // degrees of horizontal). Each of its Pitch / Yaw / Roll turns about the blade's own axes: a roll keeps the blade where it
@@ -7796,6 +7954,11 @@ void qvr::menu::command_f()
         wheelTest();
         return;
     }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "graphicsrowstest"))
+    {
+        graphicsRowsTest(); // (menupause: Display & Graphics' live rows)
+        return;
+    }
     // menu_vr fold <0|1> [section] (tests, screenshots; Menu Look): the VR page shown's section whose header starts
     // with [section] (unquoted words; none: every section) unfolded or folded, then MFOLD|page|header|folded|hidden rows.
     if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(1), "fold"))
@@ -7879,6 +8042,17 @@ void qvr::menu::command_f()
                        onList ? "list" : "no list",
                        listCursor,
                        listScroll);
+            if (m_state == m_vr)
+            {
+                // (menupause: what keeps the corner's column off its labels)
+                Con_Printf("menu_vr pos: content left %.0f (rows %d, help %d); corner buttons x %.0f..%.0f, labels %d\n",
+                           menu::contentLeft(),
+                           pageRowsLeft(),
+                           (320 - 8 * helpColumns()) / 2,
+                           menuui::toolbarLeft(),
+                           menuui::toolbarRight(),
+                           menuui::toolbarBeside() ? 1 : 0);
+            }
             // The layout (menu coordinates): the corner's column left of the menu's text, the rows from the top.
             Con_Printf("menu_vr pos: text from x %.0f, buttons to x %.0f (%s), y %.1f\n",
                        menu::contentLeft(),

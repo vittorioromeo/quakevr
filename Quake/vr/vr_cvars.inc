@@ -3192,6 +3192,7 @@ QVR_CVAR(vr_agrunt_deathgun, "1", CVAR_ARCHIVE | QVR_RULE)              // 1: an
 QVR_CVAR(vr_agrunt_deathgun_hold_min, "0.8", CVAR_ARCHIVE | QVR_RULE)   // s: its gun hand holds on at least this long after death ...
 QVR_CVAR(vr_agrunt_deathgun_hold_max, "2.5", CVAR_ARCHIVE | QVR_RULE)   // s: ... and at most this long (random between; it lets go sooner hitting the floor hard)
 QVR_CVAR(vr_agrunt_deathgun_shots_chance, "0.35", CVAR_ARCHIVE | QVR_RULE) // the chance a dying one holding a loaded gun squeezes off last shots as it falls (0 never)
+QVR_CVAR(vr_agrunt_deathgun_shots_hit, "2.3", CVAR_ARCHIVE | QVR_RULE)  // times that chance (at most 1) for a death by shotgun pellets, nails or lightning: the staggering deaths shoot most of the time (deaths2; 1 as any other)
 QVR_CVAR(vr_agrunt_deathgun_shots, "4", CVAR_ARCHIVE | QVR_RULE)        // its last shots: 1 to this many (random)
 QVR_CVAR(vr_agrunt_deathgun_wild, "20", CVAR_ARCHIVE | QVR_RULE)        // deg: its first last shot this far off at most, each next one half again wilder; its muzzle follows its falling arm (no aim correction)
 // Alternative ammo (altammo, his words 2026-12-04: QC-side vr_armedgrunt_altammo.cpp; docs/vr-port/ROUND26.md "altammo").
@@ -4039,6 +4040,8 @@ QVR_CVAR(vr_ragdoll_active_proc_shot, "1", CVAR_ARCHIVE | QVR_RULE) // ... from 
 QVR_CVAR(vr_ragdoll_active_proc_blast, "1.2", CVAR_ARCHIVE | QVR_RULE) // ... from explosions (their damage over 80: the blast's falloff is the distance), launched with spin and the airborne flail
 QVR_CVAR(vr_ragdoll_active_proc_melee, "0.8", CVAR_ARCHIVE | QVR_RULE) // ... from blunt blows, fists, props and bashes (their damage over 40)
 QVR_CVAR(vr_ragdoll_active_proc_blade, "0.4", CVAR_ARCHIVE | QVR_RULE) // ... from blades and the chainsaw (their damage over 40): little push, more stumbling
+QVR_CVAR(vr_ragdoll_active_proc_stagger, "1", CVAR_ARCHIVE | QVR_RULE) // 1: a procedural death's steps (and a burning or poisoned one's) are a stagger's balance steps away from the blow, his feet on the floor, then his legs give (deaths2); 0 the old stumble, held up as it steps (it floated)
+QVR_CVAR(vr_ragdoll_active_death_flail, "1", CVAR_ARCHIVE | QVR_RULE) // how wildly a dying one's arms flail while he staggers (a burning one's arms and legs: more); 0 none
 QVR_CVAR(vr_ragdoll_active_death_air, "1", CVAR_ARCHIVE | QVR_RULE) // a dying body falling from a height or blown up flails its limbs in the air (times vr_ragdoll_active_air_flail); 0 none
 QVR_CVAR(vr_ragdoll_active_twitch_chance, "0.7", CVAR_ARCHIVE | QVR_RULE) // the chance a body twitches after it settles (not a headshot's, not a gib)
 QVR_CVAR(vr_ragdoll_active_twitch, "3", CVAR_ARCHIVE | QVR_RULE) // how many weakening spasms then (a poisoned body's three more)

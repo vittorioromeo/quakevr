@@ -20339,6 +20339,104 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
   ragflail_ledge's grunt at the lip: fell 205, launched 1, flail 1, spin 363 deg/s; FAILs with vr_kdtrig_tackle_shove 0),
   0 and 1 2/0 each (in flatslide_test.sh). Not run: ragdoll_stagger, ragtest, arena, a VR charge test (the VR charge
   shares VR_KdTrig_Bump's path), strips.
+## Dying humanoids step on a shove's balance steps, flail, then their legs give; beheaded ones twitch (deaths2) (branch agent/deaths2, 2026-12-04)
+
+His flat-screen notes (2026-12-04): nail/shotgun deaths "floating a bit and toppling while their legs are floating off
+the floor"; use "the steps for the balance that are used for the shoving and kicking impacts", arms flailing, last
+shots "most of the times", collapse, twitches; burning "a lot more flailing of the arms and legs", burning and poison
+"also have that sort of like floating issue"; a beheaded or popped body should always twitch a little.
+
+- **The floating**: deathproc's stumble held his weight up by a `support` force on every part (0.85 of it) through the
+  steps and most of the collapse, whatever his feet did: the nail's grunt spent 0.8-0.9 s with both feet off the floor
+  while up (the `deathfeet:` measure below: 98-100% of the time he was up).
+- **The dying stagger** (vr_ragactive_death.cpp `beginDyingStagger`): a procedural death with steps (nails, lightning,
+  shotguns not point-blank-heavy, blunt and blade blows; deathproc's step count by the blow's force) begins a real
+  shove stagger (vr_ragactive.cpp `beginStagger`, the staggerbal balance steps: its pin carried and following the floor
+  under the planted feet, the legs bearing the weight, capture steps backpedalling or sidestepping) along the blow,
+  beaten (`Stagger::giveAfter` = the steps), `Stagger::dying`: no counter-lean, head or wheeling goals (his arms are his
+  death's), never recovers; it gives way after its steps (or tipped, sagging, off a ledge, `dieBy` at the latest) into
+  `staggerDies`: Mode::Dying, the pin dropped, his death's first frame held, legs fading over deathproc's collapse
+  time, the topple push along his way. `collapseSupport`: the stagger's support eased off over 0.7 of the collapse,
+  and only while a foot is on the floor (lower foot within 3 units; nothing with both feet off). A heavy blow (no
+  steps: the point-blank super shotgun) is deathproc's as before. Travel (0.3 + 0.3 steps)(0.8 + 0.6 force) m over the
+  steps' time, balance 0.2 + 0.25(1 - heaviness), push 0.5 + force.
+- **Arms** (`staggerFlail`, `vr_ragdoll_active_death_flail` 1): flung up and out, wheeling at 1.8/2.35 Hz with a jerk
+  every fifth of a second, on 0.25-0.6 s past the give-way; a hand on a wound (its chance) stays there, the other flails.
+- **Burning**: the stagger away from the flames (4 steps over 1.4 s, its wander), arms wheeling faster and wider with
+  jerks, slapping in; given way, every limb flails (arms and legs kicking) until he is down, then the floor roll (3 s,
+  was 2.5; vigour 1 + 3.5 strength, was 2.5). **Poison**: 3 slow steps ahead (0.5 m), doubled over and convulsing,
+  then the collapse. Both: no support with his feet off the floor.
+- **Beheaded / popped** (`headLost`): a sure set of twitches (vr_ragdoll_active_twitch, 0.8 strength) once he lies
+  still. A head cut that kills him standing (vr_box3d_ragdoll.cpp: ragdollCutLimb's head, ragdolldecap) now starts a
+  driven collapse (`startCutDeath(head)`: a headshot's strength) so the twitches can run; limp as before with
+  vr_ragdoll_active_twitch 0. cutReaction's beheading ends a dying stagger (`dyingStaggerEnds`).
+- **Last shots** (vr_armedgrunt_deathgun.cpp): `vr_agrunt_deathgun_shots_hit` (2.3) times the chance for a death by
+  shotgun pellets, nails or lightning (kinds 1, 2, 4): 0.35 x 2.3 = 0.8, at most 1 (the Death Studio's Always/Never still
+  1/0).
+- **Settings**: `vr_ragdoll_active_proc_stagger` (1; 0 the old stumble, for comparison), `vr_ragdoll_active_death_flail`
+  (1), `vr_agrunt_deathgun_shots_hit` (2.3): Ragdoll Tool > Death rows "Steps: Stagger's Balance", "Dying Flail"; Death
+  Studio rows "Dying stagger" and Last shots' "Shots/nails (x chance)". `vr_deathstudio set cut <n>` (7 the head).
+- **Measure** (`footMeasure`, vr_debug_ragdoll's `deathfeet:` line; the deathproc line at vr_debug_ragdoll 2 adds mode,
+  support, pelvis share and each foot's gap): over his first 4 s, time up (pelvis over 0.65 of its height as he died)
+  and of it both feet over 3 units off the floor. Grunt, vrtesthall, seed 7 (scratch/deaths2_feet.sh 0|1):
+
+  | death | before (old stumble) | after (dying stagger) |
+  |---|---|---|
+  | nail | up 0.88 s, both feet off 0.88 s (100%); 0.79/0.78 (98%) | up 1.51-1.76 s, off 0.14-0.17 s (8-11%) |
+  | shotgun (24 at 48 u) | 0.44 / 0.14 (31%) | 1.56-1.62 / 0.12-0.17 (8-10%) |
+  | melee (40) | 0.29 / 0.08 | 0.21 / 0.14 (one quick step, then down) |
+  | burn | 1.22 / 0.08 | 1.61 / 0.19 (12%) |
+  | poison | 1.87 / 0.32 | 0.46 / 0.11 (doubled over at once) |
+
+  The remaining off-floor moments are the shove's first frames and his feet lifting as he topples.
+- **Tests**: ragtest rows (ragtest_test.sh) 22/0 over death_body, death_head, death_arm, death_leg, wound, stumble,
+  every Procedural Deaths row, the new `death_behead` (Beheaded: Twitching), cut_head, cut_arm, stagger, stagger_fall;
+  death_nail / death_shotgun / death_melee now check the stagger's steps, the give-way and under 0.3 s with both feet
+  off (`staggeredDown`); death_burn the same 0.3 s. ragdoll_stagger 62/0, agrunt 271 8/0, arena 1-3 pass,
+  `vr_deathstudio test` 25/0.
+- **Strips** (review/deaths2/, side view from the east, 0.3-2.9 s after the button): strip_nail_before/after,
+  strip_shotgun, strip_ssg, strip_burn_before/after, strip_poison, strip_beheaded (the first frame of each is the
+  view turning). scratch/deaths2_strip.sh makes them (the Death Studio's `shot` printed "taken" but wrote no file in a
+  hidden run; the ragtest buttons were used instead).
+- **Open**: during the steps the grunt crouches (pelvis 75-80% of its height as it gives way): the beaten stagger's
+  sag; a steadier balance (0.45) changed it little. A beheading of a body already lying limp gets no twitch (nothing
+  drives it).
+## The pause holds the player's animations; menu fixes; V-Sync and frame rate rows; world panel sounds (branch agent/menupause, 2026-12-04)
+
+His flat-screen notes of 2026-12-03 (brief `menupause`).
+- **Pause, one rule** (`timescale::gamePaused`, vr_timescale.cpp): `vr_gametime` stands whenever the local game stands
+  (Host_ServerFrame's own rule for SV_Physics: `pause`, the runtime's menu, splitscreen's menus, a single player game's
+  menu, console or chat unless the menu runs the game on), less the tools' holds (the ragdoll tool, Rig Studio, the
+  harness's lockstep keep their hands live). Every player-driven animation timed on it stands with it and goes on from
+  where it was: swim strokes and their sounds, punches and weapon swings, kicks, reloads, the body's and hands' eases
+  and IK goals (each steps on `vr_gametime - last`: 0 while paused). The world's own pause (QC, `time`) was already
+  there. Multiplayer's menu does not pause: unchanged. Tracked VR hands still follow the controllers (their poses are
+  the runtime's); only their eases and the timed animations stand.
+- **Checklist sidebar** (vr_menu.cpp `headerFit`): a section header wider than the content column (vr_menu_column_width)
+  shrinks to fit, 8 pixels at the least, then is cut with "..". The checklist's sub-headings ("## ..." lines up to 130
+  characters) reached far left of the column and the corner's buttons fell back to icons. `menu_vr pos` prints the
+  content's left, the rows', the help's and the corner column's extent and whether its labels show.
+- **Live rows** (vr_menu_settings.inc `aaRowsState`): the page is built again when the upscaler's choice or Frame
+  Generation running changes, so NVIDIA Reflex greys and ungreys at once; DLSS Mode is dimmed unless Upscaling is DLSS
+  (`dlssModeOff`, `dlss::picked`).
+- **V-Sync and Frame Rate Limit** (Display and Graphics > Desktop Screen, flat only; `vsyncRow`, `fpsLimitRow`): V-Sync
+  Off / On / Adaptive (vid_vsync -1: SDL's adaptive swap; through the D3D12 bridge it presents as On) / Half Rate (2);
+  Frame Rate Limit Unlimited (host_maxfps 0), 30..500 and the monitor's rate labelled "(Match Monitor)". In a headset
+  the rows are hidden (the headset paces). Note: host_maxfps not 0 still caps a headset's frames (Host_GetFrameInterval,
+  unchanged): a low limit set here carries into VR, as Ironwail's Display screen's always did.
+- **World UI sounds** (vr_menuui.cpp `VR_MenuLocalSound`, hooked at S_LocalSound's top): while a world panel is the
+  menu acted on, the menu's move, press, step and refusal sounds play `sound/vr/worldui_{move,select,adjust,deny}.wav`
+  (synthesized: Misc/quakevr/make_worldui_sounds.py; a tick, a two-tone beep, a click-blip, a low buzz). The menu's own
+  sounds elsewhere are unchanged.
+- **Checklist**: the walk-over-guns line now checks nothing is picked up, holstered or turned into ammo; the shell-box
+  line checks a carried box is taken into the pack once it has room (flat_stow_ammo gives 100 shells first).
+- **Tests**: `vr_menupause_test` (vr_menupause.cpp; -flatscreenmode, vrtesthall, the axe held: `impulse 152; impulse
+  241`) 8/0: the swing's clock and hand stand a second with the menu open and go on after it closes; the stroke's
+  phase, its sounds and the free hand stand two seconds, then stroke on. `menu_vr graphicsrowstest` 8/0. `vr_worldui_test`
+  22/0 (a new check: the click's sound is the panel's own).
+- **Files**: vr_timescale.cpp/.hpp, vr_menupause.cpp/.hpp, vr_flatswim, vr_flatplay (punchClock), vr_menu.cpp,
+  vr_menu_settings.inc, vr_menu_internal.hpp, vr_dlss.cpp/.hpp, vr_menuui.cpp/.hpp, vr_worldui.cpp, snd_dma.c,
+  vr_api_content.h; review/menupause/ (checklist_sidebar_before.png, checklist_sidebar_labels.png, graphics_rows.png).
 ## ropes3: flat rope climb with a blade: its whoosh, the hand on the rope closed, cutting the rope he climbs; MG3's rope (branch agent/ropes3, 2026-12-04)
 
 His flat notes (2026-12-03): no swinging sound with the axe on a rope; the rope hand open; unable to cut the rope he
@@ -20493,3 +20591,14 @@ retracted as he lands or on a hit.
   which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
   middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
   in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.
+
+## Frame Rate Limit and V-Sync: the flat screen's only (branch agent/fpscap, 2026-12-04)
+
+Follow-up to menupause's open point. Host_GetFrameInterval (host.c) returns 0 whenever a headset is up, whatever
+host_maxfps says: the runtime paces a headset's frames, and the Frame Rate Limit row (host_maxfps) is the flat
+screen's alone (before, any host_maxfps other than 0 capped VR too, e.g. 30 left from flat play). V-Sync already was
+(VR_SwapIntervalOverride: swap 0 in VR). Left as it was: host_maxfps 72 or less still means a server frame per drawn
+frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server runs at the headset's rate rather than
+the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
+the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
+-flatscreenmode 2/0 (1/30 s, swap 1).
