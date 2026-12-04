@@ -695,6 +695,9 @@ enum class HandPart : unsigned char
 // drawn (w 0), or the old models' three spheres along the hand; with each point's part (`parts`, if given). The wrist
 // gadget's screen tap (its striking volume). False when it isn't drawn.
 [[nodiscard]] bool drawnHandSurface(int hand, za::Vector<glm::vec4>& out, za::Vector<HandPart>* parts);
+// (ropephys) Hand `hand`'s grip channel as last drawn (grasp::gripChannel: where a handle or a climbed rope runs
+// through the fist; world): its middle `centre` and unit way `dir`. False: not drawn (or no channel).
+[[nodiscard]] bool drawnGripChannel(int hand, glm::vec3& centre, glm::vec3& dir);
 
 // The two-handed hotspot of `hand`'s weapon a hand free to go anywhere goes to (Weapon Offsets' own, as placed this
 // frame): a grip it aims by if there is one, else a cup; the one furthest along the gun. Its index, its place in `at`;

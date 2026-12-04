@@ -1662,8 +1662,6 @@ vr_climb_slide|1|Climbing|Hands Slide Along Ledges|Advanced Settings > Movement 
 vr_physsound_grab|1|Climbing|Grab Sound|Advanced Settings > Movement > Climbing > Grab Sound
 vr_physsound_chain|1|Climbing|Chain Sounds|Advanced Settings > Movement > Climbing > Chain Sounds
 vr_rope_shapes|1|Climbing|Everything Pushes Ropes|Advanced Settings > Movement > Climbing > Everything Pushes Ropes
-vr_rope_hand_push_speed|1|Climbing|Rope Hand Push Speed|Advanced Settings > Movement > Climbing > Rope Hand Push Speed
-vr_rope_cut|1|Climbing|Blades Cut Ropes (Experimental)|Advanced Settings > Movement > Climbing > Blades Cut Ropes (Experimental)
 vr_rope_cut_speed|1|Climbing|Rope Cut Speed|Advanced Settings > Movement > Climbing > Rope Cut Speed
 vr_climb_mantle_height|1|Climbing|Mantle Height|Advanced Settings > Movement > Climbing > Mantle Height
 vr_climb_mantle_trigger|1|Climbing|Mantle When|Advanced Settings > Movement > Climbing > Mantle When

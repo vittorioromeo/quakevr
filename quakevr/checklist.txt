@@ -66,6 +66,11 @@ Flat-screen: Toolgun, Spawn > Props > Ropes > Two-Point Chain: shoot two walls: 
 VR: hold a loose bayonet with its tip in a torch or fire until it glows; the hand holding it does not catch fire while only the blade is in the flame {tags:vr,heat,bayonet} {test:blades}
 VR: put the shotgun's bayonet or dagger (attached) into a fire; the attached blade glows, not the whole gun {tags:vr,heat,bayonet,glow} {test:blades}
 Flat-screen: vrtesthall: pick up a loose bayonet (E or H), walk up to a grunt or the training dummy and press V: the bayonet stays in, your hand on it; pull back to free it (blades3) {tags:flatscreen}
+VR: Reach slowly for a hanging rope or chain with an empty hand: it moves only when your hand model actually touches it (no minimum speed), a little, and you can still grip it while it sways. {tags:vr} {test:ropecut}
+Flat-screen or VR: Walk into a hanging rope and into a cut piece lying on the floor: your body pushes it only when you are right against it, not from half a metre away. {tags:vr,flatscreen} {test:ropecut}
+VR: Cut the CUT ME rope with the axe, then kick and push the loose piece around: it keeps its length and its braid doesn't slide along it; grip it: the rope sits in the middle of your fist. {tags:vr,weapons} {test:ropecut}
+Flat-screen or VR: Blades always cut ropes: Climbing has no "Blades Cut Ropes" switch any more, only Rope Cut Speed, and a hard axe or sword swing through the CUT ME rope cuts it. {tags:vr,flatscreen,weapons} {test:ropecut}
+VR: Cut the CUT ME rope with the axe and grip the loose piece with an empty hand: your fingers close round it as when climbing a rope, and the piece runs straight through the middle of your fist. {tags:vr,weapons} {test:ropecut}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
