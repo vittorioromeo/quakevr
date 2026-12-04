@@ -1033,7 +1033,7 @@ void cutSettleTestFrame(float dt)
         if (edict_t* pl = firstPlayer())
         {
             pl->v.origin[0] = 0.f;
-            pl->v.origin[1] = 750.f;
+            pl->v.origin[1] = 822.f;
             pl->v.origin[2] = 248.f;
             SV_LinkEdict(pl, false);
         }
@@ -1045,7 +1045,7 @@ void cutSettleTestFrame(float dt)
             {
                 continue;
             }
-            if (r.top.y >= 800.f && r.top.y <= 832.f && za::fabs(r.top.x) >= 60.f && za::fabs(r.top.x) <= 68.f)
+            if (r.top.y >= 872.f && r.top.y <= 904.f && za::fabs(r.top.x) >= 60.f && za::fabs(r.top.x) <= 68.f)
             {
                 doorway.pushBack(kv.first);
             }
@@ -1072,11 +1072,11 @@ void cutSettleTestFrame(float dt)
                 t.cutRopes.pushBack(id);
             }
         }
-        // Collect the newly spawned anchored halves too (y in 800..832, cut == true, !loose).
+        // Collect the newly spawned anchored halves too (y in 872..904, cut == true, !loose).
         for (const auto& kv : ropes)
         {
             const Rope& r = kv.second;
-            if (!r.cut || r.loose || r.top.y < 800.f || r.top.y > 832.f)
+            if (!r.cut || r.loose || r.top.y < 872.f || r.top.y > 904.f)
             {
                 continue;
             }
@@ -1285,11 +1285,11 @@ void tarzanCarryTestFrame()
             for (const auto& kv : ropes)
             {
                 const Rope& r = kv.second;
-                if (!r.params.pole && r.params.pinned && !r.loose && r.top.y >= 940.f && r.top.y <= 948.f)
+                if (!r.params.pole && r.params.pinned && !r.loose && r.top.y >= 1012.f && r.top.y <= 1020.f)
                 {
                     t.tarzanRope = kv.first;
                 }
-                if (r.params.pole && r.top.y >= 1580.f && r.top.x > 0.f)
+                if (r.params.pole && r.top.y >= 2140.f && r.top.x > 0.f)
                 {
                     t.monkeyBar = kv.first;
                 }
@@ -1303,7 +1303,7 @@ void tarzanCarryTestFrame()
                 t.stage = 0;
                 return;
             }
-            placeAt(glm::vec3{0.f, 1020.f, 266.f}, 90.f, -20.f);
+            placeAt(glm::vec3{0.f, 1092.f, 266.f}, 90.f, -20.f);
             t.stage  = 2;
             t.frames = 0;
             return;
@@ -1439,7 +1439,7 @@ void tarzanCarryTestFrame()
             {
                 Cbuf_AddText("-jump\n");
                 t.tally.check(!climbing, wallTestName, "released Tarzan rope on jump-off");
-                placeAt(glm::vec3{23.f, 1660.f, -72.f}, 90.f, -20.f);
+                placeAt(glm::vec3{23.f, 2228.f, -72.f}, 90.f, -20.f);
                 t.stage  = 5;
                 t.frames = 0;
             }
