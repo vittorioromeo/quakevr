@@ -46,6 +46,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_geom.hpp"
+#include "vr_handpose.hpp"
 #include "vr_held.hpp"
 #include "vr_protocol.hpp"
 
@@ -392,6 +393,28 @@ void blend(hands::State& s, int h, const glm::vec3& pos, const glm::vec3& rot, f
     s.rot[h].z += geom::yawDelta(rot.z, s.rot[h].z) * a;
 }
 
+constexpr float wallMarginMost = 24.f; // vr_flat_wall_margin's range here (units), as flatplay's hands
+
+// (grenwall) How far hand `h`, at `at` turned as the pose has it, goes back towards its shoulder `sh` for it and what
+// it holds as drawn (handpose::gunBack's points: a grenade, a gun, or the hand alone) to clear the walls seen from the
+// eyes, vr_flat_wall_margin off them; at most to the shoulder. Zero with Gun Against Walls off (vr_flat_gun_collide 0).
+[[nodiscard]] glm::vec3 offWall(const hands::State& s, int h, const glm::vec3& at, const glm::vec3& sh)
+{
+    const glm::vec3 way = sh - at;
+    const float     len = glm::length(way);
+    if (vr_flat_gun_collide.value == 0.f || len < 0.01f)
+    {
+        return glm::vec3{0.f};
+    }
+    const float margin = za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMost);
+    const float back   = handpose::gunBack(h, s.head, at, s.rot[h], glm::vec3{0.f}, way / len, len, margin);
+    if (vr_flat_grenade_debug.value >= 2 && back > 0.f)
+    {
+        Con_Printf("flatgrenwall: %s hand back %.2f of %.2f\n", handName(h), back, len);
+    }
+    return way * (back / len);
+}
+
 } // namespace
 
 void init()
@@ -636,6 +659,8 @@ void apply(hands::State& s)
 
         blend(s, h, holdAt, {look.x + pitch(vr_flat_grenade_hold_pitch), look.y, 0.f}, geom::smooth01(a.hold));
         const glm::vec3 beforeWind = s.pos[h]; // (releaseShift's pose, below)
+        glm::vec3       releaseAt{0.f};
+        bool            releasing = false;
         // (The wind-up's yaw turns the fingers out to the hand's side, its roll mirrored by side.)
         blend(s,
               h,
@@ -684,7 +709,8 @@ void apply(hands::State& s)
                   (w * flatplay::flipShare(h));
             at += (followAt - at) * f;
             at += vu * (za::clamp(vr_flat_throw_release_arc.value, -0.5f, 0.5f) * span * 4.f * w * f);
-            gs().releaseShift[h] = at - s.pos[h];
+            releaseAt = at;
+            releasing = true;
         }
         blend(s, h, fetchAt, {pitch(vr_flat_grenade_fetch_pitch), look.y, 0.f}, geom::smooth01(a.away));
         if (a.guide > 0.f)
@@ -712,6 +738,19 @@ void apply(hands::State& s)
         }
 
         // (Held in both hands as the wind-up began: the other hand let go, letsGo; it doesn't go along: his call 2026-11-23.)
+
+        // (grenwall, his words 2026-12-04) Off the walls, as a held weapon is (flatsight's push back, handpose::gunBack:
+        // the lines from the eyes to the hand and to what it holds as drawn, a grenade or a gun, vr_flat_wall_margin off a
+        // wall): these poses come after the walls' and went into them. Back along the way to its shoulder, at once; the
+        // game's pose too, so a throw leaves from where it is pushed to (the release's place likewise: releaseShift).
+        if (a.away > 0.f || a.hold > 0.f || a.wind > 0.f || a.follow > 0.f || a.guide > 0.f)
+        {
+            s.pos[h] += offWall(s, h, s.pos[h], sh);
+        }
+        if (releasing)
+        {
+            gs().releaseShift[h] = releaseAt + offWall(s, h, releaseAt, sh) - s.pos[h];
+        }
 
         // (vr_flat_grenade_debug: where the hand is as each place is reached, off the head along the look: the tests.)
         if (vr_flat_grenade_debug.value)
