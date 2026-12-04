@@ -584,8 +584,13 @@ void stabSpawn ()
 	bt.blows0 = G->vr_melee_blows;
 	const int k = stabKind ();
 	const bool lmb = k == kindLmb || k == kindDaggerLmb || k == kindSwordLmb || k == kindAxeLmb;
+	// (thrustpose2: the probed case's blow runs the alias bayonet3_probe first when there is one: tunables set for that
+	// blow alone, the cases before it as with none, so what they left in the world is the same)
+	const bool probed = static_cast<int> (Cvar_VariableValue ("scratch2")) == bt.stabCase + 1;
+	if (probed && Cmd_AliasExists ("bayonet3_probe"))
+		Cbuf_AddText ("bayonet3_probe\n");
 	Cbuf_AddText (lmb ? "vr_flat_punch main\n" : "vr_flat_punch v\n");
-	if (static_cast<int> (Cvar_VariableValue ("scratch2")) == bt.stabCase + 1)
+	if (probed)
 		bt.probeFrame = 0;
 	to (Step::StabBlow);
 }

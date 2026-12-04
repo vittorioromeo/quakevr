@@ -197,7 +197,8 @@ struct FlatState
     bool punchOverhand[2]{false, false}; // per hand: that overhead swing is V's empty-handed overhand blow (vr_flat_overhand)
     bool punchTwoFist[2]{false, false}; // per hand: that overhand blow is both fists' at once (vr_flat_overhand_both)
     bool punchRevGrip[2]{false, false}; // per hand: that swing or thrust began held in a flipped grip (vr_flat_revgrip_*)
-    glm::vec3 thrustWay[2]{};           // per hand: its thrust's line this frame (thrustPose; the probe's tip angle)
+    bool punchLoose[2]{false, false}; // per hand: that thrust began with no weapon slot: a loose blade in the fist (thrustPathSet)
+    glm::vec3 thrustWay[2]{};             // per hand: its thrust's line this frame (thrustPose; the probe's tip angle)
     float     punchStrikeIn[2]{0.f, 0.f}; // per hand: seconds from that punch's start to its strike's (lastStrike)
     float punchMass[2]{0.f, 0.f}; // per hand: its weapon's weight then (kg; 0 a fist or a prop, -1 none in its data)
     // Per hand: the way its melee blow would take its weapon's tip now (noteStrikePath; flatxhair's crosshair).
@@ -2359,7 +2360,9 @@ struct ThrustPart
 
 // thrustpose2 (his words 2026-12-04: "Add another set of cvars specifically for the loose bayonet"): the path and elbow
 // tunables for hand `h`'s one-handed thrust: the loose bayonet carried in the fist alone (no weapon slot: thrustsWith's
-// bladePropLocal) has its own vr_flat_thrust_loose_* set; every other one-handed thrust uses vr_flat_thrust_1h_*.
+// bladePropLocal) has its own vr_flat_thrust_loose_* set; every other one-handed thrust uses vr_flat_thrust_1h_*. By
+// what the thrust began with (fs().punchLoose), not the hand now: a dagger or bayonet gun whose stab sticks is held as
+// a carried blade, with no slot, for a few frames, and keeps its own set.
 struct ThrustPathSet
 {
     const Tunable& out;
@@ -2371,7 +2374,7 @@ struct ThrustPathSet
 
 [[nodiscard]] ThrustPathSet thrustPathSet(int h)
 {
-    if (heldIn(h) < 0)
+    if (fs().punchLoose[h])
     {
         return {vr_flat_thrust_loose_path_out,
                 vr_flat_thrust_loose_path_up,
@@ -3168,6 +3171,7 @@ public:
         overhead_{fs().punchOverhead[h]},
         overhand_{fs().punchOverhand[h]},
         revGrip_{fs().punchRevGrip[h]},
+        loose_{fs().punchLoose[h]},
         thrust_{fs().punchThrust[h]},
         twoFist_{fs().punchTwoFist[h]},
         thrustWay_{fs().thrustWay[h]}
@@ -3175,6 +3179,7 @@ public:
         fs().punchOverhead[h] = kind.overhead;
         fs().punchOverhand[h] = kind.overhand;
         fs().punchRevGrip[h]  = kind.revGrip;
+        fs().punchLoose[h]    = heldIn(h) < 0;
         fs().punchThrust[h]   = kind.thrust;
         fs().punchTwoFist[h]  = kind.overhand && twoFist_; // (a weapon's swing is never the two fists')
     }
@@ -3184,6 +3189,7 @@ public:
         fs().punchOverhead[h_] = overhead_;
         fs().punchOverhand[h_] = overhand_;
         fs().punchRevGrip[h_]  = revGrip_;
+        fs().punchLoose[h_]    = loose_;
         fs().punchThrust[h_]   = thrust_;
         fs().punchTwoFist[h_]  = twoFist_;
         fs().thrustWay[h_]     = thrustWay_;
@@ -3198,7 +3204,7 @@ public:
 private:
     int       h_;
     double    at_;
-    bool      overhead_, overhand_, revGrip_, thrust_, twoFist_;
+    bool      overhead_, overhand_, revGrip_, loose_, thrust_, twoFist_;
     glm::vec3 thrustWay_;
 };
 
@@ -3322,6 +3328,7 @@ void startPunch(int h, const char* from, bool vKey = false)
     fs().punchOverhead[h] = kind.overhead;
     fs().punchOverhand[h] = kind.overhand;
     fs().punchRevGrip[h]  = kind.revGrip;
+    fs().punchLoose[h]    = heldIn(h) < 0; // (thrustPathSet: the loose bayonet's own set)
     // (Both hands empty, vr_flat_overhand_both: both fists' two-handed overhead blow, the other hand's overhand started
     // on the same clock; one hit, the main fist's for both: the off fist's motion strikes nothing, handsource
     // twoFisted. flatmelee6, his words 2026-11-26.)
@@ -3335,7 +3342,7 @@ void startPunch(int h, const char* from, bool vKey = false)
         fs().punchAt[o]       = fs().punchAt[h];
         fs().punchFrame[o]    = host_framecount;
         fs().punchOverhead[o] = fs().punchOverhand[o] = fs().punchTwoFist[o] = true;
-        fs().punchRevGrip[o] = fs().punchThrust[o] = false;
+        fs().punchRevGrip[o] = fs().punchThrust[o] = fs().punchLoose[o] = false;
         fs().punches[o]++;
     }
     else if (!punching(o))
