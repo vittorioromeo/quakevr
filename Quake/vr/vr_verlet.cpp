@@ -152,33 +152,75 @@ void collide(glm::vec3*       p,
         {
             continue;
         }
-        // Lying on the floor: held its thickness over it, its speed into it gone and some of its speed along it lost.
+        // Lying on a floor or pressed against a wall: held its thickness clear of it, its speed into it gone and
+        // static + kinetic friction applied along it.
         // (A point moved only by the trace below sank through the thickness each frame and was put back on top: the
-        // slack on the floor bounced by the thickness, many times a second.)
-        const auto settle = [&]
+        // slack on the floor or a point leaning on a wall bounced by the thickness, many times a second.)
+        const auto settleDir = [&](const glm::vec3& dir, float minNrmZ)
         {
-            const trace_t down = trace(p[i], p[i] - glm::vec3{0.f, 0.f, rad});
-            if (down.startsolid || down.allsolid || down.fraction >= 1.f)
+            constexpr float probePad = 0.0625f; // past Quake's 1/32 DIST_EPSILON so a resting point still sees its face
+            const trace_t   tr       = trace(p[i], p[i] + dir * (rad + probePad));
+            if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
             {
                 return;
             }
-            const glm::vec3 nrm = worldtrace::normal(down);
-            if (nrm.z < 0.3f)
+            const glm::vec3 nrm = worldtrace::normal(tr);
+            if (nrm.z < minNrmZ)
             {
                 return;
             }
             touch(i);
-            const glm::vec3 on = worldtrace::endPos(down) + nrm * rad;
-            const float     up = glm::dot(on - p[i], nrm);
-            if (up <= 0.f || trace(p[i], on).fraction < 1.f)
+            const glm::vec3 on   = worldtrace::endPos(tr) + nrm * rad;
+            const float     push = glm::dot(on - p[i], nrm);
+            glm::vec3       v    = p[i] - prev[i];
+            if (push > 0.f)
             {
-                return;
+                const glm::vec3 dst = p[i] + nrm * push;
+                if (trace(p[i], dst).fraction < 1.f)
+                {
+                    return;
+                }
+                p[i] = dst;
             }
-            glm::vec3 v = p[i] - prev[i];
-            v -= nrm * za::min(0.f, glm::dot(v, nrm));
-            v -= (v - nrm * glm::dot(v, nrm)) * (1.f - slide);
-            p[i] += nrm * up;
+            const float vn = glm::dot(v, nrm);
+            const float jn = za::max(0.f, push) + za::max(0.f, -vn);
+            v -= nrm * za::min(0.f, vn);
+            const glm::vec3 vt   = v - nrm * glm::dot(v, nrm);
+            const glm::vec3 disp = p[i] - from[i];
+            const glm::vec3 dtan = disp - nrm * glm::dot(disp, nrm);
+            // PBD Coulomb static friction: if tangential creep is inside the friction cone, resist the slide
+            // completely; otherwise apply kinetic friction (`slide`).
+            if (glm::length(vt) <= jn * 0.5f && glm::length(dtan) <= jn * 0.5f)
+            {
+                if (glm::length(dtan) > 1e-6f && trace(p[i], p[i] - dtan).fraction >= 1.f)
+                {
+                    p[i] -= dtan;
+                }
+                v -= vt;
+            }
+            else
+            {
+                v -= vt * (1.f - slide);
+            }
             prev[i] = p[i] - v;
+        };
+        const auto settle = [&]
+        {
+            settleDir(glm::vec3{0.f, 0.f, -1.f}, 0.3f);
+            const glm::vec3 moved = p[i] - from[i];
+            const glm::vec3 horiz{moved.x, moved.y, 0.f};
+            if (const float hlen = glm::length(horiz); hlen > 1e-5f)
+            {
+                settleDir(horiz / hlen, -1.f);
+            }
+            if (i > 0 && pinned[i - 1])
+            {
+                const glm::vec3 toPin{p[i - 1].x - p[i].x, p[i - 1].y - p[i].y, 0.f};
+                if (const float plen = glm::length(toPin); plen > 1e-5f)
+                {
+                    settleDir(toPin / plen, -1.f);
+                }
+            }
         };
         const auto pushOut = [&](const glm::vec3& pos, const glm::vec3& nrm) -> glm::vec3
         {
@@ -235,7 +277,10 @@ void collide(glm::vec3*       p,
         {
             p[i] = at + rest;
         }
-        glm::vec3 along = to - was;
+        // Use 1-substep velocity (to - prev[i]), not multi-substep frame displacement (to - was): when the caller
+        // substeps (e.g. vr_climbrope at steps > 1), `to - was` is `steps`x larger than a single substep and injects
+        // energy on every wall/floor hit.
+        glm::vec3 along = to - prev[i];
         along -= nrm * glm::dot(along, nrm);
         prev[i] = p[i] - along * slide;
         settle();
@@ -246,7 +291,7 @@ void collide(glm::vec3*       p,
         const trace_t   chk = trace(pos, out);
         return (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f) ? out : pos;
     };
-    for (int pass = 0; pass < 2; pass++)
+    for (int pass = 0; pass < 4; pass++)
     {
         bool anyHit = false;
         for (za::SizeT i = 0; i + 1 < n; i++)
@@ -258,53 +303,203 @@ void collide(glm::vec3*       p,
             const trace_t tr = trace(p[i], p[i + 1]);
             if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
             {
-                continue;
-            }
-            anyHit                = true;
-            const glm::vec3 nrm   = worldtrace::normal(tr);
-            const glm::vec3 hit   = worldtrace::endPos(tr);
-            bool            moved = false;
-            for (const za::SizeT j : {i, i + 1})
-            {
-                if (pinned[j])
+                // (ropecutsettle) Proactive segment settle: a segment spanning a protruding ledge/bracket (with both
+                // endpoints clear above/below it) would otherwise drift across its `rad` buffer and snap back by `rad`
+                // once its zero-radius centerline hits. Sweep the segment shifted by `rad + probePad` along its
+                // horizontal drift direction; if it clips an obstacle, hold the segment `rad` clear of that face.
+                if (pass == 0 && !tr.startsolid && !tr.allsolid)
                 {
-                    continue;
-                }
-                const float under = glm::dot(hit - p[j], nrm) + rad;
-                if (under > 0.f)
-                {
-                    const glm::vec3 to  = p[j] + nrm * under;
-                    const trace_t   chk = trace(p[j], to);
-                    if (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f)
+                    constexpr float probePad = 0.0625f;
+                    const glm::vec3 dMid     = 0.5f * ((p[i] - from[i]) + (p[i + 1] - from[i + 1]));
+                    const glm::vec3 dh{dMid.x, dMid.y, 0.f};
+                    if (const float hlen = glm::length(dh); hlen > 1e-5f)
                     {
-                        p[j] = to;
-                        prev[j] += nrm * under; // (no speed from it)
-                        touch(j);
-                        moved = true;
+                        const glm::vec3 off   = (dh / hlen) * (rad + probePad);
+                        const trace_t   trPad = trace(p[i] + off, p[i + 1] + off);
+                        if (trPad.startsolid || trPad.allsolid || trPad.fraction < 1.f)
+                        {
+                            float tMid = 0.f;
+                            if (!trPad.startsolid && !trPad.allsolid)
+                            {
+                                const trace_t trPadRev = trace(p[i + 1] + off, p[i] + off);
+                                tMid                   = (trPadRev.startsolid || trPadRev.allsolid)
+                                                             ? 1.f
+                                                             : 0.5f * (trPad.fraction + (1.f - trPadRev.fraction));
+                            }
+                            const glm::vec3 segPt  = glm::mix(p[i], p[i + 1], tMid);
+                            const trace_t   trFace = trace(segPt, segPt + off);
+                            if (!trFace.startsolid && !trFace.allsolid && trFace.fraction < 1.f)
+                            {
+                                const glm::vec3 nrm  = worldtrace::normal(trFace);
+                                const glm::vec3 on   = worldtrace::endPos(trFace) + nrm * rad;
+                                const float     push = glm::dot(on - segPt, nrm);
+                                for (const za::SizeT j : {i, i + 1})
+                                {
+                                    if (pinned[j])
+                                    {
+                                        continue;
+                                    }
+                                    if (push > 0.f && push <= rad)
+                                    {
+                                        const glm::vec3 dst = p[j] + nrm * push;
+                                        if (trace(p[j], dst).fraction >= 1.f)
+                                        {
+                                            p[j] = dst;
+                                            prev[j] += nrm * push;
+                                            anyHit = true;
+                                        }
+                                    }
+                                    glm::vec3   v  = p[j] - prev[j];
+                                    const float vn = glm::dot(v, nrm);
+                                    const float jn = za::max(0.f, push) + za::max(0.f, -vn);
+                                    v -= nrm * za::min(0.f, vn);
+                                    const glm::vec3 vt = v - nrm * glm::dot(v, nrm);
+                                    if (glm::length(vt) <= jn * 0.5f)
+                                    {
+                                        v -= vt;
+                                    }
+                                    else
+                                    {
+                                        v -= vt * (1.f - slide);
+                                    }
+                                    prev[j] = p[j] - v;
+                                    touch(j);
+                                }
+                            }
+                        }
                     }
                 }
+                continue;
+            }
+            anyHit = true;
+            // (ropecutsettle) When a segment clips a 90-degree corner (e.g. a protruding wall bracket or ledge), the
+            // forward trace may hit the top face (requiring a huge vertical push) while the reverse trace hits the
+            // front face (requiring a tiny horizontal push to drape smoothly around the corner). Evaluate both faces
+            // and try the one with the smaller total push distance first.
+            struct SegFace
+            {
+                glm::vec3 hit;
+                glm::vec3 nrm;
+                float     cost;
+                bool      valid;
+            };
+            const auto evalFace = [&](const trace_t& t) -> SegFace
+            {
+                if (t.startsolid || t.allsolid || t.fraction >= 1.f)
+                {
+                    return {glm::vec3{0.f}, glm::vec3{0.f}, 1e9f, false};
+                }
+                const glm::vec3 h = worldtrace::endPos(t);
+                const glm::vec3 n = worldtrace::normal(t);
+                float           c = 0.f;
+                for (const za::SizeT j : {i, i + 1})
+                {
+                    const float under = glm::dot(h - p[j], n) + rad;
+                    if (under > 0.f)
+                    {
+                        if (pinned[j])
+                        {
+                            // A pinned endpoint sits deep behind this plane: pushing the other endpoint alone won't
+                            // clear the segment along this normal unless the pinned end is within `rad`.
+                            c += under > rad * 1.5f ? 1e6f : under;
+                        }
+                        else
+                        {
+                            c += under;
+                        }
+                    }
+                }
+                return {h, n, c, true};
+            };
+            SegFace f0 = evalFace(tr);
+            SegFace f1 = evalFace(trace(p[i + 1], p[i]));
+            if (f1.valid && f1.cost < f0.cost)
+            {
+                const SegFace tmp = f0;
+                f0                = f1;
+                f1                = tmp;
+            }
+            const auto tryPushFace = [&](const SegFace& f) -> bool
+            {
+                if (!f.valid)
+                {
+                    return false;
+                }
+                bool pushed = false;
+                for (const za::SizeT j : {i, i + 1})
+                {
+                    if (pinned[j])
+                    {
+                        continue;
+                    }
+                    const float under = glm::dot(f.hit - p[j], f.nrm) + rad;
+                    if (under > 0.f)
+                    {
+                        const glm::vec3 to  = p[j] + f.nrm * under;
+                        const trace_t   chk = trace(p[j], to);
+                        if (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f)
+                        {
+                            // Never push the upper endpoint `p[i]` in a way that re-breaks the already-cleared
+                            // upper segment `(p[i - 1], p[i])` (prevents ping-ponging across a corner).
+                            if (j == i && i > 0)
+                            {
+                                const trace_t up = trace(p[i - 1], to);
+                                if (up.startsolid || up.allsolid || up.fraction < 1.f)
+                                {
+                                    continue;
+                                }
+                            }
+                            p[j] = to;
+                            prev[j] += f.nrm * under; // (no speed from it)
+                            glm::vec3 v = p[j] - prev[j];
+                            v -= f.nrm * za::min(0.f, glm::dot(v, f.nrm));
+                            prev[j] = p[j] - v;
+                            touch(j);
+                            pushed = true;
+                        }
+                    }
+                }
+                return pushed && trace(p[i], p[i + 1]).fraction >= 1.f;
+            };
+            bool cleared = tryPushFace(f0);
+            if (!cleared && f1.valid)
+            {
+                cleared = tryPushFace(f1);
             }
             // (ropecollidefix) Endpoints on opposite sides of a ledge/wall corner: the normal push above couldn't
             // cross through the solid slab, leaving the segment cutting across it. Bring the unpinned endpoint onto
             // the clear face met from the other endpoint (preferring p[i+1] so the free tail follows the upper rope).
-            if (!moved || trace(p[i], p[i + 1]).fraction < 1.f)
+            if (!cleared)
             {
-                if (!pinned[i + 1])
+                const trace_t trNow = trace(p[i], p[i + 1]);
+                if (!trNow.startsolid && !trNow.allsolid && trNow.fraction < 1.f)
                 {
-                    const glm::vec3 safe = pushOutSeg(hit, nrm);
-                    prev[i + 1] += safe - p[i + 1];
-                    p[i + 1] = safe;
-                    touch(i + 1);
-                }
-                else if (!pinned[i])
-                {
-                    const trace_t trRev = trace(p[i + 1], p[i]);
-                    if (!trRev.startsolid && !trRev.allsolid && trRev.fraction < 1.f)
+                    const glm::vec3 nrm = worldtrace::normal(trNow);
+                    const glm::vec3 hit = worldtrace::endPos(trNow);
+                    if (!pinned[i + 1])
                     {
-                        const glm::vec3 safe = pushOutSeg(worldtrace::endPos(trRev), worldtrace::normal(trRev));
-                        prev[i] += safe - p[i];
-                        p[i] = safe;
-                        touch(i);
+                        const glm::vec3 safe = pushOutSeg(hit, nrm);
+                        prev[i + 1] += safe - p[i + 1];
+                        p[i + 1]    = safe;
+                        glm::vec3 v = p[i + 1] - prev[i + 1];
+                        v -= nrm * za::min(0.f, glm::dot(v, nrm));
+                        prev[i + 1] = p[i + 1] - v;
+                        touch(i + 1);
+                    }
+                    else if (!pinned[i])
+                    {
+                        const trace_t trRev = trace(p[i + 1], p[i]);
+                        if (!trRev.startsolid && !trRev.allsolid && trRev.fraction < 1.f)
+                        {
+                            const glm::vec3 rNrm = worldtrace::normal(trRev);
+                            const glm::vec3 safe = pushOutSeg(worldtrace::endPos(trRev), rNrm);
+                            prev[i] += safe - p[i];
+                            p[i]        = safe;
+                            glm::vec3 v = p[i] - prev[i];
+                            v -= rNrm * za::min(0.f, glm::dot(v, rNrm));
+                            prev[i] = p[i] - v;
+                            touch(i);
+                        }
                     }
                 }
             }

@@ -8244,18 +8244,26 @@ void wallTestFrame()
     }
 }
 
+void startCutSettleTest();
+void resetCutSettleTest();
+
 void wallTest_f()
 {
     if (!sv.active || !progs::bindings().isVrProgs || progs::fields().rope_length < 0)
     {
         Con_Printf(
-            "%s: FAIL usage: vr_rope_wall_test [x y z yaw length | e1m1 | vrropesdemo] in flat-screen play "
+            "%s: FAIL usage: vr_rope_wall_test [x y z yaw length | e1m1 | vrropesdemo | vrropesdemo_cut] in flat-screen play "
             "(-flatscreenmode), map e4m1, e1m1, or vrropesdemo\n",
             wallTestName);
         testkit::verdict(wallTestName, 0, 1);
         return;
     }
     wallTest = WallTest{};
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo_cut"))
+    {
+        startCutSettleTest();
+        return;
+    }
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo"))
     {
         wallTest.top     = wallTestDemoTop;
@@ -8301,6 +8309,7 @@ void serverReset()
     tipTest     = TipTest{};
     handSampler = HandSampler{};
     pauseTest   = PauseTest{};
+    resetCutSettleTest();
     for (auto& client : handsSeen)
     {
         for (HandSeen& h : client)
@@ -8808,6 +8817,10 @@ void serverFrame(bool worldRan)
     if (wallTest.stage && worldRan)
     {
         wallTestFrame();
+    }
+    if (cutSettleTest.stage && worldRan)
+    {
+        cutSettleTestFrame(za::clamp(static_cast<float>(host_frametime), 0.f, 0.1f));
     }
     if (idleTest.stage && worldRan)
     {
