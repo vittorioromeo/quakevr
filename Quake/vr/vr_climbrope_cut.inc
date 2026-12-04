@@ -1216,6 +1216,40 @@ void cutSettleTestFrame(float dt)
     }
 }
 
+// The Tarzan tests' inputs (+forward, +attack, +jump, the mock hand and grip, the dagger's give), run at once rather
+// than queued: a queued one waited behind the script's own waits (ropedemoreg: `vr_rope_wall_test ...;wait3000;quit`
+// held every input 3000 frames, so the cut, the jump and the grab never came: tarzan 1/3, swing VR "took rope").
+// Lines split on newlines and ';' (none of these commands has a quoted argument). The text is copied first: a va()
+// string would be overwritten by the commands' own va() calls.
+void sendNow(const char* text)
+{
+    char all[512];
+    q_strlcpy(all, text, sizeof(all));
+    char   line[256];
+    size_t n = 0;
+    for (const char* c = all;; ++c)
+    {
+        if (*c == '\0' || *c == '\n' || *c == ';')
+        {
+            line[n] = '\0';
+            if (n > 0)
+            {
+                Cmd_ExecuteString(line, src_command);
+            }
+            n = 0;
+            if (*c == '\0')
+            {
+                return;
+            }
+            continue;
+        }
+        if (n + 1 < sizeof(line) && !(n == 0 && *c == ' '))
+        {
+            line[n++] = *c;
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // vr_rope_wall_test vrropesdemo_tarzan [shot] (flatcutcarryfix, flat-screen play, map vrropesdemo):
 // Reproduces Beat 4 Tarzan cut while climbing -> swing -> jump off onto lower platform -> grab Beat 5 monkey bar.
@@ -1278,7 +1312,7 @@ void tarzanCarryTestFrame()
         case 1: // wait for map settle, equip dagger, locate Beat 4 Tarzan rope and Beat 5 monkey bar
             if (t.frames == 5)
             {
-                Cbuf_AddText("vr_test_give_wid 13; vr_test_give_flags 3072; impulse 149\n");
+                sendNow("vr_test_give_wid 13; vr_test_give_flags 3072; impulse 149\n");
             }
             if (t.frames < 20)
             {
@@ -1318,7 +1352,7 @@ void tarzanCarryTestFrame()
                            wallTestName,
                            pl->v.origin[1],
                            pl->v.origin[2]);
-                Cbuf_AddText("+forward\n");
+                sendNow("+forward\n");
                 t.stage  = 3;
                 t.frames = 0;
                 return;
@@ -1335,9 +1369,9 @@ void tarzanCarryTestFrame()
             cl.viewangles[1] = 90.f;
             if (t.frames == 45)
             {
-                Cbuf_AddText("-forward\n");
+                sendNow("-forward\n");
                 t.cutsBefore = cutsDone;
-                Cbuf_AddText("+attack\n");
+                sendNow("+attack\n");
                 Con_Printf("%s: tarzan: swinging dagger at y=%.1f z=%.1f (cutsBefore=%d)\n",
                            wallTestName,
                            pl->v.origin[1],
@@ -1346,15 +1380,15 @@ void tarzanCarryTestFrame()
             }
             if (t.frames == 70)
             {
-                Cbuf_AddText("-attack\n");
+                sendNow("-attack\n");
             }
             if (t.frames == 96)
             {
-                Cbuf_AddText("+attack\n");
+                sendNow("+attack\n");
             }
             if (t.frames == 125)
             {
-                Cbuf_AddText("-attack\n");
+                sendNow("-attack\n");
             }
             if (cutsDone > t.cutsBefore && !t.sawCut)
             {
@@ -1407,7 +1441,7 @@ void tarzanCarryTestFrame()
             }
             if (t.frames >= 145)
             {
-                Cbuf_AddText("-forward\n-attack\n");
+                sendNow("-forward\n-attack\n");
                 for (const auto& kv : ropes)
                 {
                     const Rope& r = kv.second;
@@ -1427,7 +1461,7 @@ void tarzanCarryTestFrame()
                 t.tally.check(t.sawCut,
                               wallTestName,
                               va("cut Beat 4 Tarzan rope while climbing (cuts=%d)", cutsDone - t.cutsBefore));
-                Cbuf_AddText("+jump\n");
+                sendNow("+jump\n");
                 t.stage  = 4;
                 t.frames = 0;
             }
@@ -1435,11 +1469,11 @@ void tarzanCarryTestFrame()
         case 4: // jump off the cut Tarzan rope onto the lower platform
             if (t.frames == 8)
             {
-                Cbuf_AddText("-jump\n");
+                sendNow("-jump\n");
             }
             if (t.frames >= 45)
             {
-                Cbuf_AddText("-jump\n");
+                sendNow("-jump\n");
                 t.tally.check(!climbing, wallTestName, "released Tarzan rope on jump-off");
                 placeAt(glm::vec3{14.4f, 2228.f, -72.f}, 90.f, -20.f);
                 t.stage  = 5;
@@ -1593,7 +1627,7 @@ void tarzanSwingTestFrame()
     const float dt       = za::max(static_cast<float>(host_frametime), 1e-4f);
     const auto  finish   = []
     {
-        Cbuf_AddText("-jump\n");
+        sendNow("-jump\n");
         tarzanSwingTest.tally.verdict(wallTestName);
         tarzanSwingTest.stage = 0;
     };
@@ -1660,11 +1694,12 @@ void tarzanSwingTestFrame()
             SV_LinkEdict(pl, false);
             if (!flat && t.frames % 4 == 2)
             {
-                Cbuf_AddText(va("vr_mock_hand_to off %.1f %.1f %.1f\n", t.ropeAt.x, t.ropeAt.y, t.ropeAt.z));
+                sendNow(va("vr_mock_hand_to off %.1f %.1f %.1f\n", t.ropeAt.x, t.ropeAt.y, t.ropeAt.z));
             }
             if (!flat && t.frames == 8)
             {
-                Cbuf_AddText("vr_mock_button off grip 1\n");
+                // (+graboff with it, as crate_grip_test.sh does: the grip's bind is queued behind a script's waits)
+                sendNow("vr_mock_button off grip 1\n+graboff\n");
             }
             if (t.frames > 72)
             {
@@ -1760,7 +1795,7 @@ void tarzanSwingTestFrame()
             {
                 t.releasedAt   = at;
                 t.releaseSpeed = speed;
-                Cbuf_AddText(flat ? "+jump\n" : "+jump\nvr_mock_button off grip 0\n");
+                sendNow(flat ? "+jump\n" : "+jump\nvr_mock_button off grip 0\n-graboff\n");
                 t.stage  = 5;
                 t.frames = 0;
             }
@@ -1770,7 +1805,7 @@ void tarzanSwingTestFrame()
         {
             if (t.frames == 8)
             {
-                Cbuf_AddText("-jump\n");
+                sendNow("-jump\n");
             }
             const bool onGround = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
             if ((!onGround || t.frames < 4) && t.frames < 72 * 5)
