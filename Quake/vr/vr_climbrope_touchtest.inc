@@ -184,8 +184,20 @@ void touchTestFrame()
     };
     switch (t.stage)
     {
-        case 1: // a hanging rope made
+        case 1: // a hanging rope made, once he stands
         {
+            // (ropetouchreg: run straight after `map`, he spawned in the air and t.start was 0.8 above his standing
+            // height: the body case's window of his capsule's height (stage 5) then took in a point over his head
+            // drifting 0.21 as the rope wakes: 19/1, at ropevr2 as since. His height is taken on the ground.)
+            if ((static_cast<int>(pl->v.flags) & FL_ONGROUND) == 0)
+            {
+                if (t.frames >= 72 * 2)
+                {
+                    t.tally.check(false, touchTestName, "he never landed (2 s)");
+                    next(99);
+                }
+                break;
+            }
             t.tally.check(!Cvar_FindVar("vr_rope_cut") && !Cvar_FindVar("vr_rope_hand_push_speed"),
                           touchTestName,
                           "no switch for cutting nor a least hand speed (retired)");
