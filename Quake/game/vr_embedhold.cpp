@@ -2337,7 +2337,7 @@ void VR_Embed_FlatArmGaps (Ent e, Ent p)
 }
 
 // vr_embedhold.qc:1002
-float VR_Embed_CanTwoHand (Ent e)
+float VR_Embed_CanTwoHand (Ent e, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Embed_CanTwoHand);
@@ -2353,7 +2353,7 @@ float VR_Embed_CanTwoHand (Ent e)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = bi::clientpref (e, G->cvarh_vr_flat_1h_dagger) != 0.0f; // (sysprefs: e's own)
+		t1 = bi::clientpref (p, G->cvarh_vr_flat_1h_dagger) != 0.0f; // (sysprefs: the player's own, rvweap M7)
 	}
 	if (t0 && t1)
 	{
@@ -2366,7 +2366,7 @@ float VR_Embed_CanTwoHand (Ent e)
 	{
 		t1 = E (e)->weapon == 18.0f;
 	}
-	if ((t0 || t1) && bi::clientpref (e, G->cvarh_vr_flat_1h_axe) != 0.0f)
+	if ((t0 || t1) && bi::clientpref (p, G->cvarh_vr_flat_1h_axe) != 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -2388,10 +2388,10 @@ float VR_Embed_FlatOtherCanJoin (Ent e, Ent p, float xOther)
 	glm::vec3 shoulder, a, b, ab, grip, v0;
 	// float flatOther = max(0, cvar_hget(cvarh_vr_flat_embed_other_hand));
 	flatOther = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_embed_other_hand));
-	// if(!VR_FlatPlay(p) || cvar_hget(cvarh_vr_flat_embed_arm) == 0 || flatOther <= 0 || !VR_Embed_CanTwoHand(e))
+	// if(!VR_FlatPlay(p) || cvar_hget(cvarh_vr_flat_embed_arm) == 0 || flatOther <= 0 || !VR_Embed_CanTwoHand(e, p))
 	t0 = !qc::VR_FlatPlay (p) || qbi::cvar_hget (G->cvarh_vr_flat_embed_arm) == 0.0f;
 	t1 = flatOther <= 0.0f;
-	if ((t0 || t1) || !qc::VR_Embed_CanTwoHand (e))
+	if ((t0 || t1) || !qc::VR_Embed_CanTwoHand (e, p))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -4929,7 +4929,7 @@ void VR_Embed_FlatArmGaps ()
 void VR_Embed_CanTwoHand ()
 {
 	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Embed_CanTwoHand (Ent (I (OFS_PARM0)));
+	F (OFS_RETURN) = qc::VR_Embed_CanTwoHand (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
 }
 void VR_Embed_FlatOtherCanJoin ()
 {

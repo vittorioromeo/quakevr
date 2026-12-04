@@ -13,11 +13,14 @@ struct qgv_vr_sysweap2_test
 	int _32[27];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
-	int _65[555];
+	glm::vec3 v_right; // 65
+	int _68[552];
 	float FL_CLIENT_; // 620
 	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
 	int _622[2710];
 	float cvarh_vr_reload_ssg_open_angle; // 3332
+	int _3333[15];
+	float cvarh_vr_revolver_close_push_speed; // 3348
 };
 
 #endif

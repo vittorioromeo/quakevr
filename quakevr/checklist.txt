@@ -22,6 +22,7 @@ Flat-screen: in the Rig Studio pick AD's crossbow knight with the crossbow, Pose
 Flat-screen or VR: AD's crossbow knights aiming at you hold their right elbow down by the chest, not raised to shoulder height; the death guards look as before. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_armed}
 Flat-screen: with DLSS Frame Generation or Reflex on, in a splitscreen game and in a one-player game, press Debug > Splitscreen: Fail the Direct3D 12 Present: the window may blink once, then the picture keeps moving within a moment (no freeze, no 5-second stall); Reflex and DLSS stay off until a restart, and the mouse, keyboard and menus still work. {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen or VR: Joined to someone else's co-op game (not hosting), hold a crate with the toolgun's physgun for 5 seconds while waving it around, then let go: it follows your beam the whole time and falls at once when you let go, instead of staying stuck in the air. {tags:vr,flatscreen,multiplayer} {test:mp_coop_passive}
+VR: lay two shotguns side by side on a table, one full: a shell held at the empty one's load port loads it (it used to tap the full one and load nothing); the same with two super shotguns (hit one's barrels from above: that one breaks open) and two open revolvers (push one cylinder home from below: that one shuts) {tags:vr,weapons} {test:sysweap2}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

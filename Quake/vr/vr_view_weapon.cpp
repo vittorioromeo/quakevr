@@ -77,7 +77,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_host.h"
-#include "vr_client.hpp"
 
 namespace view_detail
 {
@@ -2076,6 +2075,13 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
 
     // Its loading port (a gun held by its handle or carried; vr_reload_mode 3): where a round from the ammo pouch goes in.
     placeLoadPort(wf, portOpen);
+    // rvweap L5 (review_gemini_1204): a stuck gun no longer held by its handle (pulled out into the hand) has its own
+    // box this frame (embeddedMagazines, after the weapons, would let it go a frame late: a frame with none)
+    const int embedStat = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_EMBEDMAIN : protocol::STAT_QVR_EMBEDOFF];
+    if (s.magBoxEmbedded[hand] && !(embedStat > 0 && embedStatHandle(embedStat)))
+    {
+        s.magBoxEmbedded[hand] = false;
+    }
     if (!s.magBoxEmbedded[hand]) // (holdpoint: a stuck gun's, held by its handle: embeddedMagazines)
     {
         magazineBox(s, hand, ve, model, floating);

@@ -766,6 +766,23 @@ double              rvPrinted        = -1.0;   // (setupRevolverParts' debug pri
     return rvTurnX({back, rvChamberPitch * za::cos(a), rvChamberPitch * za::sin(a)}, turn);
 }
 
+// A revolver not in a hand swung out, as the hand's .vr_rv_hud bits: `chambers` the networked byte's low six bits (a
+// shell in, from the one under the hammer), the first `clip` of them live, the rest spent (setupHolsterRevolvers,
+// setupWorldRevolvers).
+[[nodiscard]] int rvOpenBits(int chambers, int clip)
+{
+    int live = za::max(clip, 0);
+    int bits = rvHeldBit | rvOpenBit;
+    for (int k = 0; k < 6; k++)
+    {
+        if (chambers & (1 << k))
+        {
+            bits |= (live-- > 0 ? 1 : 2) << (2 * k);
+        }
+    }
+    return bits;
+}
+
 [[nodiscard]] bool ssgBreaks()
 {
     // (Flat-screen play: vr_flatreload.qc breaks it open after its shot, vr_flat_ssg_break.)
@@ -3143,19 +3160,7 @@ void setupHolsterRevolvers()
         const int               byte = holsterStat(h, protocol::STAT_QVR_HOLSTERRV0);
         const bool open = (byte & 0x80) && gun.visible && gun.ent.model && gun.ent.model->type == mod_alias &&
                           modelmeta::is(gun.ent.model, modelmeta::Id::VRevolver);
-        int        bits = 0;
-        if (open)
-        {
-            int live = za::max(holsterStat(h, protocol::STAT_QVR_HOLSTERWEAPONCLIP0), 0);
-            bits     = rvHeldBit | rvOpenBit;
-            for (int k = 0; k < 6; k++)
-            {
-                if (byte & (1 << k))
-                {
-                    bits |= (live-- > 0 ? 1 : 2) << (2 * k);
-                }
-            }
-        }
+        const int  bits = open ? rvOpenBits(byte, holsterStat(h, protocol::STAT_QVR_HOLSTERWEAPONCLIP0)) : 0;
         (void)revolverStep(rvHolsters()[h], open ? gun.ent.model : nullptr, bits, 0.f);
         (void)revolverParts(gun,
                             rvHolsters()[h],
@@ -3187,15 +3192,7 @@ void setupWorldRevolvers()
         if (n < maxWorldRevolvers && net && net->ssgOpen && (net->ssgLoaded & 0x80) && e->model &&
             e->model->type == mod_alias && modelmeta::is(e->model, modelmeta::Id::VRevolver))
         {
-            int live = za::max(net->clip, 0);
-            int bits = rvHeldBit | rvOpenBit;
-            for (int k = 0; k < 6; k++)
-            {
-                if (net->ssgLoaded & (1 << k))
-                {
-                    bits |= (live-- > 0 ? 1 : 2) << (2 * k);
-                }
-            }
+            const int        bits = rvOpenBits(net->ssgLoaded, net->clip);
             view::ViewEntity gun;
             gun.ent       = *e;
             gun.visible   = true;
