@@ -38,6 +38,11 @@
 #include "vr_held.hpp"
 #include "vr_rangerhead.hpp"
 #include "vr_testkit.hpp"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "world.h"
+#include "vr_progs.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -983,8 +988,70 @@ void info_f()
     wetInfo();
 }
 
+// vr_gore_gibrest_test <spawn|begin|end> (rvrag H1, Misc/quakevr/gib_rest_test.sh): a gib lying still against you
+// strikes you once, not every frame. spawn: a gib put at the player's middle, still (no toss: it rests there); begin:
+// the gib strikes so far noted; end, a second later (72 fixed frames): the strikes in that second, verdict
+// "gib_rest_test: N passed, M failed".
+namespace
+{
+int gibRestBase = 0; // seat-shared: the test's own (seat 1's gib strikes noted at `begin`)
+} // namespace
+void gibRestTest_f()
+{
+    const char* what     = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    int         spatters = 0, hits = 0;
+    seatBloodCounts(0, spatters, hits);
+    if (ZA_STRCMP(what, "spawn") == 0)
+    {
+        const progs::ServerVm vm;
+        const int             slot = cl.viewentity - 1;
+        const int             mi   = sv.active ? SV_ModelIndex("progs/gib1.mdl") : 0;
+        if (!mi || slot < 0 || slot >= svs.maxclients || !svs.clients[slot].active)
+        {
+            Con_Printf("gib_rest_test: no game or no gib model\n");
+            return;
+        }
+        const edict_t* p = svs.clients[slot].edict;
+        edict_t*       g = ED_Alloc();
+        g->v.classname   = PR_SetEngineString("gib");
+        g->v.model       = PR_SetEngineString(sv.model_precache[mi]);
+        g->v.modelindex  = static_cast<float>(mi);
+        g->v.movetype    = MOVETYPE_NONE;
+        g->v.solid       = SOLID_NOT;
+        for (int k = 0; k < 3; k++)
+        {
+            g->v.origin[k] = p->v.origin[k];
+        }
+        SV_LinkEdict(g, false);
+        Con_Printf("gib_rest_test: a gib (entity %d) at %.0f %.0f %.0f\n",
+                   NUM_FOR_EDICT(g),
+                   static_cast<double>(g->v.origin[0]),
+                   static_cast<double>(g->v.origin[1]),
+                   static_cast<double>(g->v.origin[2]));
+        return;
+    }
+    if (ZA_STRCMP(what, "begin") == 0)
+    {
+        gibRestBase = hits;
+        Con_Printf("gib_rest_test: %d gib strikes so far\n", hits);
+        return;
+    }
+    if (ZA_STRCMP(what, "end") == 0)
+    {
+        const int inSecond = hits - gibRestBase;
+        Con_Printf("gib_rest_test: %d strikes in all, %d in the last second\n", hits, inSecond);
+        testkit::Tally tally;
+        tally.check(hits >= 1, "gib_rest_test", "the gib struck you at all");
+        tally.check(inSecond <= 1, "gib_rest_test", "a gib lying still strikes you at most once a second");
+        tally.verdict("gib_rest_test");
+        return;
+    }
+    Con_Printf("vr_gore_gibrest_test <spawn|begin|end>\n");
+}
+
 void registerDiagCommands()
 {
+    Cmd_AddCommand("vr_gore_gibrest_test", gibRestTest_f);
     Cmd_AddCommand("vr_wounds_test", test_f);
     Cmd_AddCommand("vr_wounds_info", info_f);
     Cmd_AddCommand("vr_gore_hands_test", handsTest_f);
