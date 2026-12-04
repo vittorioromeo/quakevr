@@ -11,6 +11,7 @@
 #include "vr_flatxhair.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_weaponfx.hpp"
+#include "vr_grass.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_adweapons.hpp"
@@ -813,6 +814,8 @@ void parseTracer()
     {
         return; // (splitscreen: another drawn seat's client drew this tracer this frame: the tracers are shared)
     }
+    grass::addImpulse(from, 72.f, 0.75f);
+    grass::addImpulse(to, 44.f, 0.55f);
     const int slot   = own ? weapons::heldSlot(hand) : -1;
     bool      tracer = tracersOn(slot) && !(hand > 1 && !vr_tracers_enemies.value);
     if (tracer)

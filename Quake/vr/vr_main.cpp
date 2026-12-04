@@ -259,6 +259,7 @@
 #include "vr_impacts.hpp"
 #include "vr_autopump.hpp"
 #include "vr_explosiondebris.hpp"
+#include "vr_grass.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_water.hpp"
@@ -2354,6 +2355,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"particle atlas", particles::prepare},
     {"detail textures", detail::prepare},
     {"liquids", water::prepare},
+    {"grass", grass::prepare},
     {"view models", view::prepareModels},
     {"torch", flashlight::prepare},
     {"casings", shells::prepare},
@@ -2723,6 +2725,7 @@ extern "C" void VR_Init()
     unstick::init();
     particles::init();
     decals::init();
+    grass::init();
     client::init();
     server::init();
     view::registerDiagCommands(); // vr_dumpview, vr_grasp_*, vr_hotspot_fit... (vr_view_diag.cpp)
@@ -2910,6 +2913,7 @@ extern "C" void VR_Shutdown()
     relight::shutdown();     // a light process still running stopped (vr_relight.cpp)
     imgprefetch::shutdown(); // (the decoding tasks finished)
     ao::shutdown();          // (the models' occlusion bakes, VR or not)
+    grass::shutdown();
     gpustats::stop();
     finishMemLog();         // (the last row written, the VRAM reads finished)
     highlights::shutdown(); // a log still open: its JSON and EDL written

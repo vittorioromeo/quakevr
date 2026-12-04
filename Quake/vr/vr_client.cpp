@@ -98,6 +98,7 @@
 #include "vr_shells.hpp"
 #include "vr_gunsfx.hpp"
 #include "vr_explosiondebris.hpp"
+#include "vr_grass.hpp"
 #include "vr_shock.hpp"
 #include "vr_stealth.hpp"
 #include "vr_smoulder.hpp"
@@ -1319,6 +1320,7 @@ extern "C" void VR_WriteDemoState(sizebuf_t* msg)
 extern "C" void VR_OnClientClearState()
 {
     mem::resetAll(mem::ResetEvent::ClientState);
+    grass::onClientClearState();
 }
 
 extern "C" int VR_MoveMainFire(int lmb)

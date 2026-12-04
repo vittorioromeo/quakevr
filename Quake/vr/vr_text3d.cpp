@@ -31,6 +31,7 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_shadows.hpp"
 #include "vr_decals.hpp"
+#include "vr_grass.hpp"
 #include "cvars/vr_cvars_ammo.hpp"
 #include "cvars/vr_cvars_gadget.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -2217,6 +2218,7 @@ extern "C" void VR_DrawSceneOpaque()
     rope::drawOpaque();       // the grappling hook's ropes (vr_rope.cpp)
     climbrope::drawOpaque();  // the climbable ropes and chains (vr_climbrope.cpp)
     ladders::drawOpaque();    // the toolgun's ladders (vr_ladders.cpp)
+    grass::draw();            // procedural 3D grass & underwater kelp (vr_grass.cpp)
     permanent::drawCheck();   // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
 
     if (!(cl.protocolflags & PRFL_QUAKEVR))

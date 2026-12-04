@@ -844,6 +844,18 @@ int aaRowsState()
         row(opt::vr_pbr_strength),
         toggle("Parallax Mapping", "vr_parallax")
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
+        toggle("Grass", vr_grass)
+            .help("Procedural 3D Quake-style grass blades on mossy and grassy floors (and aquatic kelp underwater) that bend around objects, wind and explosions. Off by default on Quest standalone."),
+        cycle("Grass Quality", vr_grass_quality, {{0.f, "Low"}, {1.f, "Medium"}, {2.f, "High"}})
+            .help("3D grass blade mesh detail: Low (1 segment), Medium (2 segments, curved), High (3 segments, curved)."),
+        slider("Grass Density", vr_grass_density, 0.2f, 2.5f, 0.1f, "%.1f")
+            .help("How densely grass blades cover grassy and mossy ground."),
+        slider("Grass Distance", vr_grass_distance, 250.f, 2400.f, 50.f, "%.0f")
+            .help("Maximum draw distance for 3D grass in Quake units (smoothly fades out over the outer 20%)."),
+        slider("Grass Wind", vr_grass_wind, 0.f, 2.5f, 0.1f, "%.1f")
+            .help("Strength of ambient wind gusts and underwater current sway on grass blades."),
+        toggle("Interactive Grass", vr_grass_interact)
+            .help("Grass bends naturally under players, enemies, physics props, ragdolls, gunfire and explosions."),
         row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }

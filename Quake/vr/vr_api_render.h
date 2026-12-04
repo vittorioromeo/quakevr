@@ -99,6 +99,9 @@ extern "C"
     int VR_StereoSingleTakesBrush(void); // the opaque world and brush models: drawn in the multiview pass
     int VR_StereoSingleViewReady(void); // V_RenderView: this eye's V_SetupView already done (before the pass): not again
     void VR_DrawSceneOpaque(void);      // R_RenderScene, after the opaque entities
+    void VR_GrassImpulse(const vec3_t pos,
+                         float        radius,
+                         float        strength);     // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
     void VR_WaterView(int contents, int* waterwarp); // R_SetupView, after r_waterwarp: the liquids' look this view (the
                                                      // eye in `contents`); may turn the warp off
     void VR_DetailView(void); // R_SetupView: the detail textures' settings this view (frame data), their array on unit 12 (vr_detail.cpp)

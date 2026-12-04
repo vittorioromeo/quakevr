@@ -39,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_content.h"
+#include "vr/vr_api_render.h"
 
 // QVR: num_temp_entities, cl_temp_entities, cl_beams: the current seat's (client.h, splitscreen phase 5)
 
@@ -199,6 +200,7 @@ void CL_ParseTEnt (void)
 		CL_SeatDecalTE (QVR_DECAL_TE_SPIKE, pos); // QVR: a mark
 		R_RunParticleEffect (pos, vec3_origin, 0, 10);
 		CL_SeatImpactTE (QVR_DECAL_TE_SPIKE, pos); // QVR: by the surface's material
+		VR_GrassImpulse (pos, 48.f, 0.65f); // QVR: grass blast ripple (vr/vr_grass.cpp)
 		if ( rand() % 5 )
 			S_StartSound (-1, 0, cl_sfx_tink1, pos, 1, 1);
 		else
@@ -219,6 +221,7 @@ void CL_ParseTEnt (void)
 		CL_SeatDecalTE (QVR_DECAL_TE_SUPERSPIKE, pos); // QVR: a mark
 		R_RunParticleEffect (pos, vec3_origin, 0, 20);
 		CL_SeatImpactTE (QVR_DECAL_TE_SUPERSPIKE, pos); // QVR: by the surface's material
+		VR_GrassImpulse (pos, 52.f, 0.7f); // QVR: grass blast ripple (vr/vr_grass.cpp)
 
 		if ( rand() % 5 )
 			S_StartSound (-1, 0, cl_sfx_tink1, pos, 1, 1);
@@ -241,6 +244,7 @@ void CL_ParseTEnt (void)
 		CL_SeatDecalTE (QVR_DECAL_TE_GUNSHOT, pos); // QVR: a mark
 		R_RunParticleEffect (pos, vec3_origin, 0, 20);
 		CL_SeatImpactTE (QVR_DECAL_TE_GUNSHOT, pos); // QVR: by the surface's material
+		VR_GrassImpulse (pos, 52.f, 0.7f); // QVR: grass blast ripple (vr/vr_grass.cpp)
 		break;
 
 	case TE_EXPLOSION:			// rocket explosion
@@ -256,6 +260,7 @@ void CL_ParseTEnt (void)
 		dl->decay = 300;
 		VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl); // QVR
 		CL_SeatHazeTE (pos, 1.f); // QVR: heat haze (vr/vr_haze.cpp)
+		VR_GrassImpulse (pos, 180.f, 1.8f); // QVR: grass blast shockwave (vr/vr_grass.cpp)
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
 
@@ -265,6 +270,7 @@ void CL_ParseTEnt (void)
 		pos[2] = MSG_ReadCoord (cl.protocolflags);
 		R_BlobExplosion (pos);
 		CL_SeatHazeTE (pos, 0.8f); // QVR: heat haze (vr/vr_haze.cpp)
+		VR_GrassImpulse (pos, 150.f, 1.5f); // QVR: grass blast shockwave (vr/vr_grass.cpp)
 
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
@@ -316,6 +322,7 @@ void CL_ParseTEnt (void)
 		dl->decay = 300;
 		VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl); // QVR
 		CL_SeatHazeTE (pos, 1.f); // QVR: heat haze (vr/vr_haze.cpp)
+		VR_GrassImpulse (pos, 180.f, 1.8f); // QVR: grass blast shockwave (vr/vr_grass.cpp)
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
 

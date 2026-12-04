@@ -580,6 +580,7 @@ static void GL_CreateShadersAll (void)
 				// QVR END
 
 	glprogs.debug3d = GL_CreateProgram (debug3d_vertex_shader, debug3d_fragment_shader, "debug3d");
+	glprogs.grass = GL_CreateProgram (grass_vertex_shader, grass_fragment_shader, "grass"); // QVR: vr/vr_grass.cpp
 
 	glprogs.clear_indirect = GL_WorldUnlitForms () // QVR: the ES profile's clears the world's lit commands too (C4v; the PC's with vr_gl_pc_forms 4)
 		? GL_CreateComputeProgram (clear_indirect_compute_shader, "clear indirect draw params|QVR_LITSPLIT 1")
