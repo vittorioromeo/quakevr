@@ -14,6 +14,7 @@
 #include "vr_geom.hpp"
 #include "vr_render.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_caldemo.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/common.hpp>
@@ -140,7 +141,8 @@ void applyPre(const entity_t* e, bool mirrored, const glm::vec3* extra, const cl
         ApplyScale(m, 1.f, -1.f, 1.f);
     }
 
-    if (const view::ViewEntity* ve = view::find(e); ve && ve->scale != glm::vec3{1.f})
+    // (the calibration figure's controllers too: vr_caldemo.cpp, a model unit a centimetre)
+    if (const view::ViewEntity* ve = view::find(e) ? view::find(e) : caldemo::find(e); ve && ve->scale != glm::vec3{1.f})
     {
         ApplyScale(m, ve->scale.x, ve->scale.y, ve->scale.z);
     }
@@ -283,7 +285,8 @@ void entityMatrix(const entity_t& e, bool mirrored, int scale, const glm::vec3& 
 extern "C" int VR_AliasMirrored(const entity_t* e)
 {
     const view::ViewEntity* ve   = view::find(e);
-    const view::ViewEntity* copy = ve ? nullptr : mpavatar::find(e); // (or another player's: vr_mpavatar.cpp)
+    const view::ViewEntity* copy = ve ? nullptr : mpavatar::find(e);     // (or another player's: vr_mpavatar.cpp)
+    copy                         = ve || copy ? copy : caldemo::find(e); // (or the calibration figure's)
     return ve ? ve->mirrored : copy && copy->mirrored;
 }
 

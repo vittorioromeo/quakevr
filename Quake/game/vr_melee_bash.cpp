@@ -21,6 +21,7 @@
 #include "../vr/vr_progs.hpp"
 #include "../vr/vr_physsound.hpp"
 #include "../vr/vr_walljump.hpp"
+#include "../vr/vr_armrun.hpp"
 #include "../vr/tunables/vr_tunables_flat.hpp"
 #include "../vr/cvars/vr_cvars_flat.hpp"
 #include "../vr/cvars/vr_cvars_misc_f.hpp"
@@ -302,6 +303,7 @@ void VR_Swish_Play (Ent self, Str s, float chan, float vol, float more)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Swish_Play);
 	float j, t0, t1, t2;
+	qvr::armrun::noteSwish (PROG_TO_EDICT (self.ofs ())); // (vr_armrun_test: running arms never swish)
 	// if(vol == 1 && more == 0)
 	if ((vol == 1.0f) && (more == 0.0f))
 	{
@@ -437,6 +439,12 @@ void VR_Swish_Frame (Ent self, float xHand, Ent b)
 	}
 	// b.mh_sw_armed = FALSE; // (once a motion)
 	b.set (&qfields::mh_sw_armed, 0.0f);
+	// (pouchspeed: arms swinging in turn for the arm-swing sprint are running, not a blow: no swish)
+	if (qvr::armrun::runningArms (PROG_TO_EDICT (self.ofs ())))
+	{
+		Con_DPrintf ("melee swish: hand %g quiet, the arm-swing sprint's running arms\n", static_cast<double> (xHand));
+		return;
+	}
 	// float t = VR_Swish_Ease((min(1, b.mh_sw_peak) - least) / (1 - least));
 	t0 = qbi::min_ (1.0f, E (b)->mh_sw_peak) - least;
 	t1 = QI (1.0f - least);
@@ -528,6 +536,11 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 	if (t0 || t1)
 	{
 		// return;
+		return;
+	}
+	// (pouchspeed: arms swinging in turn for the arm-swing sprint are running, not a stroke: no whoosh, no waking)
+	if (qvr::armrun::runningArms (PROG_TO_EDICT (self.ofs ())))
+	{
 		return;
 	}
 	// float slap = FALSE;

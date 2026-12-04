@@ -93,6 +93,8 @@ void wallJumped(edict_t* ent);
 // Server: the flatscreen ladder climbs `ent` started since the map loaded (vr_flat_ladder: walking into a stack of
 // rungs; vr_climb.cpp flatLadder), and whether it is on one now.
 [[nodiscard]] int flatLadders(edict_t* ent, bool& climbing);
+// Server (lookout, the tests): where `ent`'s grip `hand` holds now, drawn or not (a weapon hand's too); false: no grip.
+[[nodiscard]] bool gripHold(edict_t* ent, int hand, glm::vec3& at);
 // Server: the flatscreen rope climbs `ent` started since the map loaded (vr_flat_rope: walking or jumping into a
 // climbable rope; vr_climb.cpp flatRope), and whether it is on one now.
 [[nodiscard]] int flatRopes(edict_t* ent, bool& climbing);
