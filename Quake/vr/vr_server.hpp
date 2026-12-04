@@ -87,6 +87,10 @@ void sendCatchBlend(struct edict_s* player, int hand, int ent, const float origi
 // `ejectcasings(hand, kind, count, delay, flags)` from QC: `count` spent casings of `kind` (0 shotgun
 // shells, 1 the revolver's blue slugs) out of the weapon in `player`'s `hand`, `delay` seconds from now (flags: 1 a flick reload).
 void sendEject(struct edict_s* player, int hand, int kind, int count, int flags, float delay);
+// propguns2: the same casings out of a heavy revolver not in a hand (lying, in flight, stuck, carried as a prop: its
+// ejector pushed by a hand, vr_revolver.cpp VR_Revolver_Eject under reloadFreeGunOnNow), to every client that sees it
+// (QVR_SVC_EJECTOTHER with the gun's entity: the clients throw them from its swung-out cylinder as they draw it).
+void sendEjectGun(struct edict_s* gun, int kind, int count, int flags, float delay);
 
 // `watershock(kind, org, radius, duration)` from QC (the lightning gun in water, vr_shock.cpp): kind 0 (`player`
 // shocked) to `player` alone, the others (arcs on or in a liquid round `org`) to every client, unreliable.

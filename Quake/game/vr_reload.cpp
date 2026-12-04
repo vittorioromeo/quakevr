@@ -8648,6 +8648,9 @@ float VR_Reload_PropRoom (Ent self, Ent g_, Ent r)
 	{
 		return 0.0f;
 	}
+	// propguns2: a round goes only into an empty chamber (a spent shell in the rest: as in the hand, VR_Revolver_LoadInto)
+	if (w == 31.0f)
+		return qc::VR_Revolver_Count (E (g_)->weaponinst, 0.0f) > 0.0f;
 	// if(w == WID_SUPER_SHOTGUN && !(g.weaponflags & QVR_WPNFLAG_SSG_OPEN) && !AD_Widowmaker(g.weaponinst))
 	t0 = w == 5.0f;
 	if (QI (t0))
@@ -8785,8 +8788,15 @@ float VR_Reload_IntoProp (Ent g_, Ent r, Ent xBy, float xHand)
 		// n = min(n, VR_ClipSizeOf(w, g.weaponinst) - clip);
 		t0 = qc::VR_ClipSizeOf (game::self (), w, E (g_)->weaponinst) - clip;
 		n = qbi::min_ (n, t0);
+		// propguns2 (his VR note 2026-12-04 17:17: rounds loaded into a revolver prop "are not going into the cylinder, and
+		// the cylinder still appears empty"): the heavy revolver's rounds go into its empty chambers (its record's
+		// .wi_rv, what every view of it draws: revolverRecordByte), not only its count
+		if (w == 31.0f)
+			n = qbi::min_ (n, qc::VR_Revolver_Count (E (g_)->weaponinst, 0.0f));
 		// g.weaponinst.wi_clip = clip + n;
 		E (g_)->weaponinst.set (&qfields::wi_clip, clip + n);
+		if (w == 31.0f)
+			qc::VR_Revolver_Sync (E (g_)->weaponinst, clip + n);
 		// r.vr_ammo_count = r.vr_ammo_count - n;
 		r.set (&qfields::vr_ammo_count, E (r)->vr_ammo_count - n);
 		// VR_Reload_ShellsIn(g, CHAN_AUTO, n);

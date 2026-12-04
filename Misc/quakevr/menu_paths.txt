@@ -682,6 +682,8 @@ vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Tak
 @page|2|Debug||Advanced Settings > Debug
 |2|Debug|Save My Settings as Defaults|Advanced Settings > Debug > Save My Settings as Defaults
 |2|Debug|Pose Data Recorder|Advanced Settings > Debug > Pose Data Recorder
+|2|Debug|Calibration Figure: Floor|Advanced Settings > Debug > Calibration Figure: Floor
+|2|Debug|Calibration Figure: Off|Advanced Settings > Debug > Calibration Figure: Off
 vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
 |2|Debug|Reset This Page|Advanced Settings > Debug > Reset This Page
 @page|0|Seated Play||Options > Height and Hand Calibration > Seated Play
@@ -2918,6 +2920,10 @@ vr_agarms_shoulder_twist|2|Tunables|Agarms Shoulder Twist|Advanced Settings > De
 vr_agarms_relax|2|Tunables|Arms IK: Joint Relaxation|Advanced Settings > Debug > Tunables > Arms IK: Joint Relaxation
 vr_agarms_stretch_base|2|Tunables|Arms IK: Base Stretch|Advanced Settings > Debug > Tunables > Arms IK: Base Stretch
 vr_agarms_soft|2|Tunables|Arms IK: Softness|Advanced Settings > Debug > Tunables > Arms IK: Softness
+vr_agarms_skin_retry_weight|2|Tunables|Arms IK: Skin Retry Weight|Advanced Settings > Debug > Tunables > Arms IK: Skin Retry Weight
+vr_agarms_skin_retry_pole|2|Tunables|Arms IK: Skin Retry Pole|Advanced Settings > Debug > Tunables > Arms IK: Skin Retry Pole
+vr_agarms_skin_retry_ease|2|Tunables|Arms IK: Skin Retry Ease|Advanced Settings > Debug > Tunables > Arms IK: Skin Retry Ease
+vr_agarms_skin_retry_time|2|Tunables|Arms IK: Skin Retry Time|Advanced Settings > Debug > Tunables > Arms IK: Skin Retry Time
 vr_agrunt_second_reach|2|Tunables|Agrunt Second Reach|Advanced Settings > Debug > Tunables > Agrunt Second Reach
 vr_agrunt_atk_stand|2|Tunables|Agrunt Atk Stand|Advanced Settings > Debug > Tunables > Agrunt Atk Stand
 vr_posestudio_reach|2|Tunables|Posestudio Reach|Advanced Settings > Debug > Tunables > Posestudio Reach
@@ -2933,6 +2939,7 @@ vr_ragimpact_held_mass|2|Tunables|Ragimpact Held Mass|Advanced Settings > Debug 
 vr_ragimpact_time|2|Tunables|Ragimpact Time|Advanced Settings > Debug > Tunables > Ragimpact Time
 vr_ragimpact_crush_mass|2|Tunables|Ragimpact Crush Mass|Advanced Settings > Debug > Tunables > Ragimpact Crush Mass
 vr_decap_pop_projectile|2|Tunables|Decap Pop Projectile|Advanced Settings > Debug > Tunables > Decap Pop Projectile
+vr_melee_carried_blade_stab|2|Tunables|Carried Blade Stab|Advanced Settings > Debug > Tunables > Carried Blade Stab
 vr_parry_muzzle_angle|2|Tunables|Parry Muzzle Angle|Advanced Settings > Debug > Tunables > Parry Muzzle Angle
 vr_forcegrab_miss_speed|2|Tunables|Forcegrab Miss Speed|Advanced Settings > Debug > Tunables > Forcegrab Miss Speed
 vr_forcegrab_settle|2|Tunables|Force Grab: Settle Time|Advanced Settings > Debug > Tunables > Force Grab: Settle Time
@@ -4759,6 +4766,7 @@ vr_flat_kick_jump_push|2|Tunables|Front Kick: Jumping Push|Advanced Settings > D
 vr_flat_kick_jump_damage|2|Tunables|Front Kick: Jumping Damage|Advanced Settings > Debug > Tunables > Front Kick: Jumping Damage
 vr_flat_kick_jump_hold|2|Tunables|Front Kick: Jumping Leg Held Out|Advanced Settings > Debug > Tunables > Front Kick: Jumping Leg Held Out
 vr_flat_kick_jump_hold_max|2|Tunables|Front Kick: Jumping Hold At Most|Advanced Settings > Debug > Tunables > Front Kick: Jumping Hold At Most
+vr_flat_kick_jump_retract_height|2|Tunables|Front Kick: Jumping Retract Height|Advanced Settings > Debug > Tunables > Front Kick: Jumping Retract Height
 vr_flat_kick_stomp_pitch|2|Tunables|Front Kick: Stomp: Look Down From|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Look Down From
 vr_flat_kick_stomp_ahead|2|Tunables|Front Kick: Stomp: Ahead|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Ahead
 vr_flat_kick_stomp_radius|2|Tunables|Front Kick: Stomp: Reach|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Reach
@@ -5255,6 +5263,20 @@ vr_flat_thrust_2h_drive|2|Tunables|Two-Handed Bayonet Drive|Advanced Settings > 
 vr_flat_thrust_arm_stretch|2|Tunables|Thrust Arm Stretch|Advanced Settings > Debug > Tunables > Thrust Arm Stretch
 vr_flat_thrust_blades|2|Tunables|Blade Thrust|Advanced Settings > Debug > Tunables > Blade Thrust
 vr_flat_thrust_1h_reach|2|Tunables|Blade Thrust Reach|Advanced Settings > Debug > Tunables > Blade Thrust Reach
+vr_flat_melee_lunge|2|Tunables|Blade Blow Lunge|Advanced Settings > Debug > Tunables > Blade Blow Lunge
+vr_flat_melee_bite|2|Tunables|Blade Blow Bite|Advanced Settings > Debug > Tunables > Blade Blow Bite
+vr_flat_melee_prop_lunge|2|Tunables|Loose Blade Swing Lunge|Advanced Settings > Debug > Tunables > Loose Blade Swing Lunge
+vr_flat_melee_prop_bite|2|Tunables|Loose Blade Swing Bite|Advanced Settings > Debug > Tunables > Loose Blade Swing Bite
+vr_flat_thrust_1h_path_out|2|Tunables|Blade Thrust Path Out|Advanced Settings > Debug > Tunables > Blade Thrust Path Out
+vr_flat_thrust_1h_path_up|2|Tunables|Blade Thrust Path Up|Advanced Settings > Debug > Tunables > Blade Thrust Path Up
+vr_flat_thrust_1h_path_pitch|2|Tunables|Blade Thrust Path Pitch|Advanced Settings > Debug > Tunables > Blade Thrust Path Pitch
+vr_flat_thrust_1h_path_yaw|2|Tunables|Blade Thrust Path Yaw|Advanced Settings > Debug > Tunables > Blade Thrust Path Yaw
+vr_flat_thrust_1h_elbow_out|2|Tunables|Blade Thrust Elbow Out|Advanced Settings > Debug > Tunables > Blade Thrust Elbow Out
+vr_flat_thrust_loose_path_out|2|Tunables|Loose Bayonet Thrust Path Out|Advanced Settings > Debug > Tunables > Loose Bayonet Thrust Path Out
+vr_flat_thrust_loose_path_up|2|Tunables|Loose Bayonet Thrust Path Up|Advanced Settings > Debug > Tunables > Loose Bayonet Thrust Path Up
+vr_flat_thrust_loose_path_pitch|2|Tunables|Loose Bayonet Thrust Path Pitch|Advanced Settings > Debug > Tunables > Loose Bayonet Thrust Path Pitch
+vr_flat_thrust_loose_path_yaw|2|Tunables|Loose Bayonet Thrust Path Yaw|Advanced Settings > Debug > Tunables > Loose Bayonet Thrust Path Yaw
+vr_flat_thrust_loose_elbow_out|2|Tunables|Loose Bayonet Thrust Elbow Out|Advanced Settings > Debug > Tunables > Loose Bayonet Thrust Elbow Out
 vr_flat_thrust_1h_wind_back|2|Tunables|Blade Thrust Windup Back|Advanced Settings > Debug > Tunables > Blade Thrust Windup Back
 vr_flat_thrust_1h_wind_up|2|Tunables|Blade Thrust Windup Up|Advanced Settings > Debug > Tunables > Blade Thrust Windup Up
 vr_flat_thrust_1h_wind_out|2|Tunables|Blade Thrust Windup Out|Advanced Settings > Debug > Tunables > Blade Thrust Windup Out
@@ -5917,12 +5939,19 @@ vr_walljump_leg_time|2|Tunables|Leg Kick Time|Advanced Settings > Debug > Tunabl
 vr_walljump_leg_out|2|Tunables|Leg Out Share|Advanced Settings > Debug > Tunables > Leg Out Share
 vr_walljump_leg_height|2|Tunables|Foot Height On Wall|Advanced Settings > Debug > Tunables > Foot Height On Wall
 vr_walljump_leg_reach|2|Tunables|Leg Reach|Advanced Settings > Debug > Tunables > Leg Reach
+vr_walljump_leg_stretch|2|Tunables|Leg Stretch To Wall|Advanced Settings > Debug > Tunables > Leg Stretch To Wall
 vr_walljump_leg_gap|2|Tunables|Foot Off Wall|Advanced Settings > Debug > Tunables > Foot Off Wall
 vr_walljump_entities|2|Tunables|Off Big Things Too|Advanced Settings > Debug > Tunables > Off Big Things Too
 vr_walljump_prop_mass|2|Tunables|Prop: Least Mass|Advanced Settings > Debug > Tunables > Prop: Least Mass
 vr_walljump_prop_size|2|Tunables|Prop: Least Size|Advanced Settings > Debug > Tunables > Prop: Least Size
 vr_walljump_prop_ledge|2|Tunables|Prop: Over Feet|Advanced Settings > Debug > Tunables > Prop: Over Feet
 vr_walljump_enemy_shove|2|Tunables|Shove Off Enemies|Advanced Settings > Debug > Tunables > Shove Off Enemies
+vr_walljump_enemy_react|2|Tunables|Enemies Always React|Advanced Settings > Debug > Tunables > Enemies Always React
+vr_walljump_prop_push|2|Tunables|Push Off Props|Advanced Settings > Debug > Tunables > Push Off Props
+vr_walljump_dust_count|2|Tunables|Dust Puff: Motes|Advanced Settings > Debug > Tunables > Dust Puff: Motes
+vr_walljump_dust_size|2|Tunables|Dust Puff: Size|Advanced Settings > Debug > Tunables > Dust Puff: Size
+vr_walljump_dust_speed|2|Tunables|Dust Puff: Drift|Advanced Settings > Debug > Tunables > Dust Puff: Drift
+vr_walljump_dust_life|2|Tunables|Dust Puff: Time|Advanced Settings > Debug > Tunables > Dust Puff: Time
 vr_agrunt_ragfire_downmax|2|Tunables|Ragfire: Most Time Down|Advanced Settings > Debug > Tunables > Ragfire: Most Time Down
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
@@ -6016,6 +6045,9 @@ vr_agrunt_shotdisarm_debug|2|Debug - Views|Show Shot Disarms|Advanced Settings >
 |2|Debug - Views|Rig Studio: Test Weapons on the Authored Rig|Advanced Settings > Debug > Views > Rig Studio: Test Weapons on the Authored Rig
 |2|Debug - Views|Rig Studio: Test the Off Hand per Pose|Advanced Settings > Debug > Views > Rig Studio: Test the Off Hand per Pose
 |2|Debug - Views|Rig Studio: Test Typing in the Fields|Advanced Settings > Debug > Views > Rig Studio: Test Typing in the Fields
+|2|Debug - Views|Rig Studio: Test the Crossbow Knight's Elbow|Advanced Settings > Debug > Views > Rig Studio: Test the Crossbow Knight's Elbow
+|2|Debug - Views|Rig Studio: Compare Arm Radius 1 and 2|Advanced Settings > Debug > Views > Rig Studio: Compare Arm Radius 1 and 2
+|2|Debug - Views|Rig Studio: Compare the Skin Retry Off and On|Advanced Settings > Debug > Views > Rig Studio: Compare the Skin Retry Off and On
 |2|Debug - Views|Rig Studio: Test Keys on the Authored Rig|Advanced Settings > Debug > Views > Rig Studio: Test Keys on the Authored Rig
 |2|Debug - Views|Weapon Studio (Flat Screen)|Advanced Settings > Debug > Views > Weapon Studio (Flat Screen)
 |2|Debug - Views|Check the Authored Grunt Rig|Advanced Settings > Debug > Views > Check the Authored Grunt Rig
@@ -6456,6 +6488,8 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Wall Jump Test|Advanced Settings > Debug > Reports > Wall Jump Test
 |2|Debug - Reports|Wall Jump Off Things Test|Advanced Settings > Debug > Reports > Wall Jump Off Things Test
 |2|Debug - Reports|Crates At Rest On Load Test|Advanced Settings > Debug > Reports > Crates At Rest On Load Test
+|2|Debug - Reports|Wall Jump Off Enemies Reaction Test|Advanced Settings > Debug > Reports > Wall Jump Off Enemies Reaction Test
+|2|Debug - Reports|Wall Jump Pushes Crates Test|Advanced Settings > Debug > Reports > Wall Jump Pushes Crates Test
 |2|Debug - Reports|Flat Water Rope and Mantle Test|Advanced Settings > Debug > Reports > Flat Water Rope and Mantle Test
 |2|Debug - Reports|Front Kick Disarm Test|Advanced Settings > Debug > Reports > Front Kick Disarm Test
 |2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
@@ -6465,6 +6499,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Spot Test|Advanced Settings > Debug > Reports > Front Kick Spot Test
 |2|Debug - Reports|Shove Again Test|Advanced Settings > Debug > Reports > Shove Again Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
+|2|Debug - Reports|Arms Pose Report|Advanced Settings > Debug > Reports > Arms Pose Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
 |2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report
 |2|Debug - Reports|Torch at Nail Muzzle Test|Advanced Settings > Debug > Reports > Torch at Nail Muzzle Test
@@ -7900,6 +7935,7 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|A Fight Here: Who Hears It|Advanced Settings > Debug > Automation & Self-Tests > A Fight Here: Who Hears It
 |2|Debug - Automation & Self-Tests|Bayonet Guns Held Anywhere: Stab, No Fire|Advanced Settings > Debug > Automation & Self-Tests > Bayonet Guns Held Anywhere: Stab, No Fire
 |2|Debug - Automation & Self-Tests|Weapon State Everywhere: Stuck, Held Anywhere|Advanced Settings > Debug > Automation & Self-Tests > Weapon State Everywhere: Stuck, Held Anywhere
+|2|Debug - Automation & Self-Tests|Guns With Parts As Props: Shape, Bayonet, Cylinder|Advanced Settings > Debug > Automation & Self-Tests > Guns With Parts As Props: Shape, Bayonet, Cylinder
 |2|Debug - Automation & Self-Tests|Weapons Anywhere: Lying Gun, Pouch, Loose Bayonet|Advanced Settings > Debug > Automation & Self-Tests > Weapons Anywhere: Lying Gun, Pouch, Loose Bayonet
 |2|Debug - Automation & Self-Tests|Other Players' Hands on Your Gun (Multiplayer)|Advanced Settings > Debug > Automation & Self-Tests > Other Players' Hands on Your Gun (Multiplayer)
 |2|Debug - Automation & Self-Tests|Hold Points: Hotspot Stab, Grab Stuck Anywhere, Stuck Magazine|Advanced Settings > Debug > Automation & Self-Tests > Hold Points: Hotspot Stab, Grab Stuck Anywhere, Stuck Magazine
@@ -11233,6 +11269,7 @@ vr_ragdoll_active_stagger_head|2|Ragdoll Tool - Stagger and Balance|Head Steady|
 vr_ragdoll_active_stagger_regrip|2|Ragdoll Tool - Stagger and Balance|Off Hand Regrip|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Off Hand Regrip
 vr_ragdoll_active_stagger_width|2|Ragdoll Tool - Stagger and Balance|Step Width|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Step Width
 vr_ragdoll_active_stagger_widen|2|Ragdoll Tool - Stagger and Balance|Step Widening|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Step Widening
+vr_ragdoll_active_stagger_spread|2|Ragdoll Tool - Stagger and Balance|Feet Apart (shoulders)|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Feet Apart (shoulders)
 vr_ragdoll_active_balance_time|2|Ragdoll Tool - Stagger and Balance|Balance Time (s)|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Balance Time (s)
 vr_ragdoll_active_balance_lean|2|Ragdoll Tool - Stagger and Balance|Balance Lean (deg)|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Balance Lean (deg)
 |2|Ragdoll Tool - Stagger and Balance|Reset This Group|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Reset This Group

@@ -2498,7 +2498,8 @@ void ghostArm(int step, int side, float t, glm::vec3& upper, glm::vec3& fore, gl
     switch (step)
     {
         case Stand:
-            upper = fore = hand = glm::normalize(-U + 0.08f * sg * L);
+            // (calibux2: 8 degrees out, a relaxed arm hanging clear of the body model's sides, not against them)
+            upper = fore = hand = glm::normalize(-U + 0.14f * sg * L);
             break;
         case TPose:
             upper = fore = hand = sg * L;
@@ -2535,22 +2536,28 @@ void ghostArm(int step, int side, float t, glm::vec3& upper, glm::vec3& fore, gl
     }
 }
 
-// The ghost's pose for the demonstration figure (vr_caldemo.cpp): each hand's controller at the stickman's hand,
-// pointing along it, its top up (or ahead, the arm hanging; behind, raised).
+// The ghost's pose for the demonstration figure (vr_caldemo.cpp): each arm exactly as the stickman's (calibux2: from
+// the body's own shoulders, at its own bones' lengths), the controller in the hand pointing along it, its top up (or
+// ahead, the arm hanging; behind, raised; ahead, out to the side palm down).
 [[nodiscard]] caldemo::Pose ghostPose(int step, float t)
 {
     caldemo::Pose p;
+    p.arms = true;
     for (int side = 0; side < 2; side++)
     {
         const float     sg = side == 0 ? 1.f : -1.f;
-        const glm::vec3 shoulder{-0.01f, 0.19f * sg, 1.42f};
+        const glm::vec3 shoulder{-0.01f, 0.19f * sg, 1.42f}; // (the first frame's guess: the stickman's)
         glm::vec3       u, f, h;
         ghostArm(step, side, t, u, f, h);
         const glm::vec3 wrist = shoulder + u * 0.29f + f * 0.26f;
-        const glm::vec3 ref = za::abs(h.z) > 0.9f ? glm::vec3{h.z > 0.f ? -1.f : 1.f, 0.f, 0.f} : glm::vec3{0.f, 0.f, 1.f};
-        p.grip[side]  = wrist + h * 0.08f;
-        p.point[side] = h;
-        p.up[side]    = glm::normalize(ref - h * glm::dot(ref, h));
+        const glm::vec3 ref   = step == TPose         ? glm::vec3{1.f, 0.f, 0.f}
+                                : za::abs(h.z) > 0.9f ? glm::vec3{h.z > 0.f ? -1.f : 1.f, 0.f, 0.f}
+                                                      : glm::vec3{0.f, 0.f, 1.f};
+        p.grip[side]          = wrist + h * 0.08f;
+        p.point[side]         = h;
+        p.up[side]            = glm::normalize(ref - h * glm::dot(ref, h));
+        p.upper[side]         = u;
+        p.fore[side]          = f;
     }
     return p;
 }
@@ -2668,7 +2675,7 @@ void drawText(const hands::State& s, int step, double now)
     const float     m2u = units::metresToUnits();
     const float     yaw = setup::viewTextYaw(s); // (smoothed, as VR Calibration's other texts)
     const glm::vec3 fwd = hands::forward(glm::vec3{0.f, yaw, 0.f});
-    const glm::vec3 at  = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, 0.18f * m2u};
+    const glm::vec3 at  = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, caldemo::textDrop(0.18f) * m2u};
     text3d::queueOverlay(text, at, glm::vec3{0.f, yaw, 0.f}, 0.045f);
 }
 
