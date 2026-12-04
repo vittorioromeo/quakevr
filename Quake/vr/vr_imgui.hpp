@@ -44,5 +44,7 @@ void setTheme(int theme);
 // VR_Shutdown: the backends and the context let go (GL objects with the context still current).
 void shutdown();
 
+// d3dfail: the desktop window replaced (VID_ReplaceWindow): the SDL backend follows the new one.
+void windowReplaced();
 
 } // namespace qvr::imgui
