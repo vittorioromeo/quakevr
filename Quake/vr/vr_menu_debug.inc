@@ -1797,8 +1797,9 @@ za::Vector<Item> pageDebugReports()
                   "grid). seat_fill 1 sends them away."),
         command("Splitscreen: Fail the Direct3D 12 Present", "vr_d3dbridge_fail")
             .help("vr_d3dbridge_fail (splitfix): the window's Direct3D 12 present (Reflex, DLSS frame generation) fails "
-                  "as when the graphics device is removed (his frozen splitscreen picture): it lets the window go and "
-                  "GL presents it. The picture must keep moving; Reflex and DLSS stay off until the game restarts."),
+                  "as when the graphics device is removed (his frozen splitscreen picture): it lets the window go and GL "
+                  "presents into a new window (the window may blink once). The picture must keep moving; Reflex and DLSS stay off "
+                  "until the game restarts."),
         command("Splitscreen: Leave the Last Seat", "seat_leave")
             .help("seat_leave [n]: seat n (or the last one that plays) leaves the game, the game running on; in coop his "
                   "things are kept for his return by name."),

@@ -21767,6 +21767,31 @@ The coordinator's follow-up to "vrblade" (test 92 was 6/1: 18 of 20 stabs stuck)
 - **Regressions**: 56 9/0, 87 flat 189/0, 91 VR 14/0, 91 flat 4/0, flatthrust 8/0; 45 VR 36/1 (magazine: its known fail,
   as on origin/next in bayonet7); vr_embed_test 1 53/8 (bayonet7 measured origin/next at 55/6 and called 53-56 / 5-8 its
   flaky set; the fails are swords and corpses, not on the carried-blade path this changes).
+## d3dfail: the picture keeps moving after the Direct3D 12 present fails (branch agent/d3dfail, 2026-12-04)
+
+His flat test 2026-12-04 15:22 failed the checklist line "Debug > Splitscreen: Fail the Direct3D 12 Present": "the
+graphics got stuck and never recovered". Reproduced on this machine's RTX card (DLSS Quality, frame generation 1,
+Reflex 2), single player and splitscreen alike: splitfix's `letGo` released the flip swapchain and GL presented again,
+but the window's picture stayed on the last flipped image (the game itself ran on: host_framecount kept counting).
+
+- **A new window** (`gl_vidsdl.c` `VID_ReplaceWindow`, called by `vr_d3dbridge.cpp` `letGo`): a window that once held a
+  DXGI flip swapchain never shows GL's SwapBuffers again, even after the swapchain's release. GL's context moves to a new
+  SDL window with the old one's size, place, border, fullscreen state (its display mode), title, visibility and focus
+  (shown without activation if it had none); the old window goes, the mouse's relative mode is applied again, vsync
+  set again, the ImGui SDL backend follows (`imgui::windowReplaced`). GL's objects stay (same context); the window icon
+  is the class's. The bridge stays failed: Reflex, DLSS and frame generation off until a restart. The window may blink
+  once. Console: "GL presents into a new window (N ms: the thread and queues, the swapchain, the window)".
+- **The 5 s stall**: releasing the swapchain with presents still queued held the main thread ~5.2 s (before the fix too:
+  the picture still for 5 s); both queues are flushed first now (`flushQueue`, which gives up after 5 s; a removed
+  device's fences complete at once): letGo takes 30-110 ms.
+- `vr_d3dbridge_check` prints a state line first: `frame, running, let go, new window, reflex, dlss, fg`.
+- Proof (`Misc/quakevr/d3dfail_capture.py`: PrintWindow(PW_RENDERFULLCONTENT) of the visible window every 0.5 s beside a
+  `run.sh -Visible -RealTime` run, the view turning): before, single player: the window's hash the same for all 10 s
+  after the failure (frozen) and a 5.4 s capture gap; after, single and 2-seat split: a new hash every capture (mean diff
+  6-30), no gap. Headless: `Misc/quakevr/d3dfail_test.sh <agent>` (single and split: let go, new window, Reflex/DLSS/FG
+  off, frames +120, letGo under 1 s): 10/0. The split_coop scene + seat_fill 2 + the fail: new window, frames go on.
+- `split_hotplug_test.sh` times out at step 4 (WaitSeat: the virtual controller's A doesn't join) in both its DLSS and
+  plain-GL runs, before reaching the failure step; the GL run never touches this code: not this change's (not chased).
 ## adtexmask: AD's death guard and crossbow knight start from the grunt's colouring (branch agent/adtexmask, 2026-12-04)
 
 His note (2026-12-04): the Texture Studio's colouring for AD's death guard and crossbow knight was blank; copy the grunt's

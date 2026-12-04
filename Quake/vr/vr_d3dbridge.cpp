@@ -2,6 +2,10 @@
 // GL_EXT_memory_object_win32 and GL_EXT_semaphore_win32 (vr_d3dbridge.hpp, docs/vr-port/TEMPORAL.md 9b.2).
 
 #include "vr_d3dbridge.hpp"
+#include "vr_imgui.hpp"
+#include "vr_reflex.hpp"
+#include "vr_dlss.hpp"
+#include "vr_dlssfg.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
@@ -18,6 +22,7 @@
 #include "vid.h"
 #include "q_gl.h"
 #include "console.h"
+#include "host.h"
 #include "glquake.h"
 #include "gl_texmgr.h"
 #include "cvars/vr_cvars_misc_n.hpp"
@@ -155,11 +160,12 @@ struct Bridge
     CRITICAL_SECTION   lock{};
     CONDITION_VARIABLE changed{};
     Job                jobs[kJobs];
-    unsigned           submitted    = 0; // jobs handed over
-    unsigned           done         = 0; // jobs presented
-    bool               threadFailed = false;
-    bool               threadQuit   = false; // splitfix: the present thread asked to end (letGo)
-    bool               letGone      = false; // splitfix: the swapchain released after a failure: GL presents again
+    unsigned           submitted      = 0; // jobs handed over
+    unsigned           done           = 0; // jobs presented
+    bool               threadFailed   = false;
+    bool               threadQuit     = false; // splitfix: the present thread asked to end (letGo)
+    bool               letGone        = false; // splitfix: the swapchain released after a failure: GL presents again
+    bool               windowReplaced = false; // d3dfail: and GL moved to a new window (VID_ReplaceWindow)
     Times              times;
     double             qpcPeriod = 0.0;
 };
@@ -1257,6 +1263,7 @@ bool letGo()
     // splitfix: the swapchain holds the window: with the bridge failed (the device removed) nothing GL presents showed
     // (his frozen splitscreen game, its sound and menus going on). The present thread ended, the swapchain and the
     // window's image released: GL's own present shows the frames again (the bridge stays failed: Reflex and DLSS off).
+    const double started = now();
     if (bridge.threadHandle)
     {
         EnterCriticalSection(&bridge.lock);
@@ -1270,17 +1277,46 @@ bool letGo()
         CloseHandle(bridge.threadHandle);
         bridge.threadHandle = nullptr;
     }
+    // d3dfail: both queues' work finished first: the swapchain released with presents still queued held the main
+    // thread ~5.2 s (the picture still for 5 s after the failure, before and after the new window); flushed: ~10 ms.
+    // (flushQueue gives up after 5 s: a removed device's fences complete at once.)
+    flushQueue(bridge.queue);
+    flushQueue(bridge.presentQueue);
+    const double joined = now();
     freeShared(bridge.image);
     release(bridge.swap);
-    bridge.letGone = true;
-    Con_Printf("d3dbridge: the window's Direct3D 12 present let go after \"%s\": GL presents the window again\n",
-               bridge.why);
+    bridge.letGone        = true;
+    const double released = now();
+    // d3dfail: a window that held a flip swapchain keeps its last flipped image on screen: GL's SwapBuffers into it
+    // never showed (his frozen picture after Debug > Splitscreen: Fail the Direct3D 12 Present, 2026-12-04, flat, split
+    // and single alike). GL's context moves to a new window (same size, place, fullscreen state); the old one goes.
+    bridge.hwnd           = nullptr;
+    bridge.windowReplaced = VID_ReplaceWindow() != 0;
+    if (bridge.windowReplaced)
+    {
+        imgui::windowReplaced();
+    }
+    const double done = now();
+    Con_Printf(
+        "d3dbridge: the window's Direct3D 12 present let go after \"%s\": GL presents %s (%.0f ms: the thread and queues "
+        "%.0f, the swapchain %.0f, the window %.0f)\n",
+        bridge.why,
+        bridge.windowReplaced ? "into a new window" : "into the old window (no new window: it may stay frozen)",
+        (done - started) * 1000.0,
+        (joined - started) * 1000.0,
+        (released - joined) * 1000.0,
+        (done - released) * 1000.0);
     return true;
 }
 
 bool letGone()
 {
     return bridge.letGone;
+}
+
+bool windowReplaced()
+{
+    return bridge.windowReplaced;
 }
 
 void failForTest()
@@ -1464,6 +1500,10 @@ bool letGone()
 {
     return false;
 }
+bool windowReplaced()
+{
+    return false;
+}
 void failForTest()
 {
 }
@@ -1501,6 +1541,15 @@ void registerCommands()
     Cmd_AddCommand("vr_d3dbridge_check",
                    []
     {
+        // d3dfail: the state line (d3dfail_test.sh reads it before and after vr_d3dbridge_fail)
+        Con_Printf("d3dbridge_check: frame %d, running %d, let go %d, new window %d, reflex %d, dlss %d, fg %dx\n",
+                   host_framecount,
+                   running() ? 1 : 0,
+                   letGone() ? 1 : 0,
+                   windowReplaced() ? 1 : 0,
+                   reflex::active() ? 1 : 0,
+                   dlss::active() ? 1 : 0,
+                   dlssfg::multiplier());
         if (!running())
         {
             Con_Printf("d3dbridge_check: not running (%s)\n",
