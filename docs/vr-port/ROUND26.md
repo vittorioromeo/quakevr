@@ -22927,3 +22927,4 @@ if I set the angle to a big value"; "in E1M4 there is a grassy floor texture ...
   nearly flat (84); the walker lays a blade down and it stands again, most jolt under 8 deg (16.5 before); a crate
   dropped on the grass presses the blade under it flat (84, its bottom 0.4 over the floor)). vr_multiview_check 100/0;
   gles_render (-glescompat, -glesnoext: every program compiled, 0 shader errors; its 5 known failures as on next).
+- Perf (e1m3 in the grass, his tunables, quality 2, ThinLTO, --exclusive, real clock, 300 frames, frame ms mean): grasslook's LTO exe grass 0 1.77 / grass 1.98 / walker crossing 2.25; grassbend 1.09 / 1.08 / 1.28 (separate runs: the baselines differ by 0.7 ms, so only the deltas compare: +0.21/+0.48 before, +0.0/+0.19 after; no added cost visible). scratch/grassbend_perf_grasslook.txt, grassbend_perf.txt.
