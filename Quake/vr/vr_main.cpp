@@ -193,6 +193,7 @@
 #include "vr_bodycal.hpp"
 #include "vr_setup.hpp"
 #include "vr_floorcal.hpp"
+#include "vr_caldemo.hpp"
 #include "vr_poserec.hpp"
 #include "vr_seat.hpp"
 #include "vr_seated.hpp"
@@ -2697,6 +2698,7 @@ extern "C" void VR_Init()
     bodycal::init();
     setup::init();
     floorcal::init(); // vr_floorcal, vr_floorcal_test (Floor Calibration)
+    caldemo::init();  // vr_caldemo, vr_caldemo_test (the calibration's demonstration figure)
     poserec::init();  // vr_poserec, vr_poserec_test (Debug: Pose Data Recorder)
     motion::init();
     animrec::init(); // the animation recorder's commands (vr_animrec.cpp)
