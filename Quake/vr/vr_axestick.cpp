@@ -1601,6 +1601,46 @@ bool sharpAt(edict_t* ent, const glm::vec3& at, glm::vec3& line)
     return share >= from;
 }
 
+int metalPoints(edict_t* ent, glm::vec3* out, int most)
+{
+    qmodel_t* model = ent && !ent->free ? modelOf(ent) : nullptr;
+    if (!model || model->type != mod_alias || most <= 0)
+    {
+        return 0;
+    }
+    const Blade&    blade = shapeOf(ent, model).blade; // (vr_embed 0 too: the heat isn't the embed's)
+    const glm::mat3 axes  = held::axesFromAngles(ent->v.angles, false);
+    const glm::vec3 org   = vec(ent->v.origin);
+    const auto      world = [&](const glm::vec3& p) { return org + axes * held::drawnModelPoint(ent, p); };
+    int             n     = 0;
+    const auto      put   = [&](const glm::vec3& p)
+    {
+        if (n < most)
+        {
+            out[n++] = world(p);
+        }
+    };
+    if (blade.how == howPoint)
+    {
+        put(blade.tip);
+        put(glm::mix(blade.from, blade.tip, 0.5f));
+        put(blade.from);
+    }
+    else if (blade.how == howEdge)
+    {
+        for (const Edge& e : blade.edges)
+        {
+            if (glm::distance(e.a, e.b) > 1e-3f)
+            {
+                put(glm::mix(e.a, e.b, 0.5f));
+                put(e.a);
+                put(e.b);
+            }
+        }
+    }
+    return n;
+}
+
 bool timeSpin(edict_t* ent, float least, float most, glm::vec3& spin, float& flight, glm::vec3& at)
 {
     qmodel_t*   model = modelOf(ent);

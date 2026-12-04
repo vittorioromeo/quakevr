@@ -6559,6 +6559,59 @@ int handOf(const entity_t* e, bool& weapon)
     return -1;
 }
 
+const entity_t* attachmentGun(const entity_t* e)
+{
+    for (int hand = 0; e && hand < 2; hand++)
+    {
+        if (e == &entities().attach[hand].ent)
+        {
+            return &entities().weapon[hand].ent;
+        }
+    }
+    for (int h = 0; e && h < HolsterCount; h++)
+    {
+        if (e == &entities().holsterAttach[h].ent)
+        {
+            return &entities().holster[h].ent;
+        }
+    }
+    for (int i = 0; e && i < maxWorldWeapons; i++)
+    {
+        if (e == &entities().worldAttach[i].ent)
+        {
+            return worldWeaponsNear()[i];
+        }
+    }
+    return nullptr;
+}
+
+const entity_t* drawnAttachment(const entity_t* gun)
+{
+    const auto drawn = [](const ViewEntity& a) { return a.visible && a.ent.model ? &a.ent : nullptr; };
+    for (int hand = 0; gun && hand < 2; hand++)
+    {
+        if (gun == &entities().weapon[hand].ent || gun == &entities().weaponMorph[hand].ent)
+        {
+            return drawn(entities().attach[hand]);
+        }
+    }
+    for (int h = 0; gun && h < HolsterCount; h++)
+    {
+        if (gun == &entities().holster[h].ent)
+        {
+            return drawn(entities().holsterAttach[h]);
+        }
+    }
+    for (int i = 0; gun && i < maxWorldWeapons; i++)
+    {
+        if (gun == worldWeaponsNear()[i])
+        {
+            return drawn(entities().worldAttach[i]);
+        }
+    }
+    return nullptr;
+}
+
 int gunPartHand(const entity_t* e)
 {
     for (int hand = 0; e && hand < 2; hand++)

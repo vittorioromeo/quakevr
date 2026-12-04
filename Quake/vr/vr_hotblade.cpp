@@ -20,6 +20,7 @@
 #include "vr_geom.hpp"
 #include "vr_hotblade.hpp"
 #include "vr_anchor.hpp"
+#include "vr_attach.hpp"
 #include "vr_barrelmask.hpp"
 #include "vr_client.hpp"
 #include "vr_color.hpp"
@@ -237,22 +238,48 @@ za::FastNonCryptoRng rng{0x407B1ADEu}; // a fixed seed: the same embers every ru
 // The blade of `e` drawn by `m` (its pose's space to the world). False: not a weapon whose line is known.
 [[nodiscard]] bool bladeOf(const entity_t& e, const float m[16], Blade& out)
 {
-    const PoseBlade* p = poseBlade(e.model);
-    if (!p)
+    const PoseBlade* p     = poseBlade(e.model);
+    float            share = -1.f;
+    if (p)
     {
-        return false;
+        out.grip = bytePoint(m, p->grip);
+        out.tip  = bytePoint(m, p->tip);
+        share    = bladeShare(e.model);
     }
-    out.grip            = bytePoint(m, p->grip);
-    out.tip             = bytePoint(m, p->tip);
+    else
+    {
+        // blades: a loose attachment's model (the bayonet: no weapon slot, loose, or drawn on a gun), its kind's points
+        // (attach::KindInfo, its own model space: scale * v + scale_origin, back into the pose's), its socket the grip,
+        // its blade from its base
+        const attach::KindInfo* const info = e.model && e.model->type == mod_alias
+                                                 ? attach::info(attach::kindOfModel(e.model))
+                                                 : nullptr;
+        const aliashdr_t*             hdr  = info ? static_cast<const aliashdr_t*>(Mod_Extradata(e.model)) : nullptr;
+        if (!hdr || hdr->scale[0] == 0.f || hdr->scale[1] == 0.f || hdr->scale[2] == 0.f)
+        {
+            return false;
+        }
+        const auto pose = [&](const glm::vec3& v)
+        {
+            return glm::vec3{(v.x - hdr->scale_origin[0]) / hdr->scale[0],
+                             (v.y - hdr->scale_origin[1]) / hdr->scale[1],
+                             (v.z - hdr->scale_origin[2]) / hdr->scale[2]};
+        };
+        const glm::vec3 socket{0.f, info->base.y, info->base.z};
+        out.grip              = bytePoint(m, pose(socket));
+        out.tip               = bytePoint(m, pose(info->tip));
+        const glm::vec3 along = info->tip - socket;
+        const float     len2  = glm::dot(along, along);
+        share                 = len2 > 1e-4f ? za::clamp(glm::dot(info->base - socket, along) / len2, 0.f, 0.9f) : -1.f;
+    }
     const glm::vec3 d   = out.tip - out.grip;
     const float     len = glm::length(d);
     if (len < 1e-3f)
     {
         return false;
     }
-    const float share = bladeShare(e.model);
-    out.known         = share >= 0.f;
-    out.root          = out.grip + d * za::max(0.f, share);
+    out.known = share >= 0.f;
+    out.root  = out.grip + d * za::max(0.f, share);
     if (!out.known)
     {
         out.plane = glm::vec4{0.f};
@@ -438,8 +465,8 @@ void matrixOf(const entity_t& e, float m[16])
     return b;
 }
 
-// How `e` glows, 0..1 (0: not a glowing blade).
-[[nodiscard]] float glowOf(const entity_t* e)
+// How `e` glows, 0..1 (0: not a glowing blade), as the server says it of the weapon it is (glowOf's blade).
+[[nodiscard]] float weaponGlow(const entity_t* e)
 {
     if (!e || vr_hotblade_glow.value <= 0.f || !connected())
     {
@@ -467,6 +494,29 @@ void matrixOf(const entity_t& e, float m[16])
         return net ? net->hotGlow : 0.f;
     }
     return 0.f;
+}
+
+// How `e` glows, 0..1 (0: not a glowing blade). blades (his VR note 2026-12-04: a heated bayonet on a gun "doesn't
+// actually glow or look red"): a gun's heat is its fitted blade's (the bayonet's or the dagger's record: QC
+// VR_HotBlade_Hud), so the blade drawn on it glows, the gun not.
+[[nodiscard]] float glowOf(const entity_t* e)
+{
+    if (!e)
+    {
+        return 0.f;
+    }
+    if (const entity_t* gun = view::attachmentGun(e))
+    {
+        return weaponGlow(gun);
+    }
+    return view::drawnAttachment(e) ? 0.f : weaponGlow(e);
+}
+
+// The entity a glowing weapon's blade is drawn as: its fitted attachment, else itself.
+[[nodiscard]] const entity_t* bladeEntity(const entity_t* e)
+{
+    const entity_t* a = e ? view::drawnAttachment(e) : nullptr;
+    return a ? a : e;
 }
 
 // A random vertex of the blade's heated part as drawn (the pose's space: its surface, the shape of the head or the
@@ -670,7 +720,7 @@ void queue(const hands::State& s)
         const view::ViewEntity* ve = view::heldWeapon(hand);
         if (ve && hot[hand] > 0.f && vr_hotblade_glow.value > 0.f)
         {
-            src[n++] = {&ve->ent, hot[hand], hand, 0};
+            src[n++] = {bladeEntity(&ve->ent), hot[hand], hand, 0};
         }
         else if (ve && barrelHand(&ve->ent) == hand)
         {
@@ -686,7 +736,7 @@ void queue(const hands::State& s)
                 const entity_t* e = ((bits >> (4 * i)) & 15) != 0 ? view::holsteredWeapon(i) : nullptr;
                 if (e && e->model)
                 {
-                    src[n++] = {e, static_cast<float>((bits >> (4 * i)) & 15) / 15.f, 2 + i, 0};
+                    src[n++] = {bladeEntity(e), static_cast<float>((bits >> (4 * i)) & 15) / 15.f, 2 + i, 0};
                 }
             }
         }
@@ -713,7 +763,7 @@ void queue(const hands::State& s)
                 dist[at] = dist[at - 1];
                 at--;
             }
-            src[at]  = {e, net->hotGlow, 2 + protocol::numHolsters, num};
+            src[at]  = {bladeEntity(e), net->hotGlow, 2 + protocol::numHolsters, num};
             dist[at] = d;
         }
     }
@@ -959,6 +1009,19 @@ void bladePlane(const entity_t* e, const float matrix[16], float out[4], float b
         out[2] = b.plane.z;
         out[3] = b.plane.w;
     }
+}
+
+float attachedGlow(int entnum, float& gunGlow)
+{
+    gunGlow = 0.f;
+    if (entnum <= 0 || entnum >= cl.num_entities)
+    {
+        return -1.f;
+    }
+    const entity_t* gun = &cl_entities[entnum];
+    const entity_t* a   = view::drawnAttachment(gun);
+    gunGlow             = glowOf(gun);
+    return a ? glowOf(a) : -1.f;
 }
 
 void report_f()

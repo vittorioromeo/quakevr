@@ -1417,6 +1417,7 @@ float VR_HotBlade_Level (game::Ent, float);
 void VR_HotBlade_Hud (game::Ent);
 void VR_HotBlade_Frame (game::Ent);
 game::Str VR_HotBlade_Desc (game::Ent, float);
+float VR_HotBlade_HandGuarded (game::Ent, float); // (blades: vr_hotblade.cpp; C++ only, no table line)
 glm::vec3 VR_HotBlade_TestTip (game::Ent);
 void VR_HotBlade_TestPut (game::Ent, glm::vec3, game::Str);
 glm::vec3 VR_HotBlade_TestFlame (game::Ent);
@@ -3078,6 +3079,8 @@ void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C
 void VR_BladePropTest_Frame ();
 void VR_Bayonet3Test_Start (); // (vr_bayonet3_test.cpp: vr_systems_test 87; C++ only, no table line)
 void VR_Bayonet3Test_Frame ();
+void VR_BladesTest_Start (); // (vr_blades_test.cpp: vr_systems_test 91; C++ only, no table line)
+void VR_BladesTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
 void VR_SysItemsVrTest_Start (); // (vr_sysitems_vr_test.cpp: vr_systems_test 78; C++ only, no table line)
 void VR_SysItemsTest_Start (); // (vr_sysitems_test.cpp: vr_systems_test 77; C++ only, no table line)

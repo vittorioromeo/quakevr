@@ -11,7 +11,7 @@ vr_armedgrunt_ragfire.cpp 1
 vr_armedrepl.cpp 3
 vr_attach.cpp 9
 vr_enemyguns.cpp 8
-vr_hotblade.cpp 7
+vr_hotblade.cpp 9
 vr_reload.cpp 2
 vr_revolver.cpp 26
 vr_weaponinst.cpp 29
