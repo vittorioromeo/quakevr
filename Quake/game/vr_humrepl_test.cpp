@@ -16,6 +16,7 @@
 #include "gview/vr_humrepl_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_consts.h"
 
 #ifdef QVR_TESTS
 
@@ -424,6 +425,99 @@ void VR_HUMT_ClientThink ()
 	// };
 }
 
+// adhead (2026-12-04): the head armed humanoid `e` (variant `v`, row `kind`) throws: its decapitation's
+// (VR_Decap_HeadModel) and its corpse burst's (VR_Corpse_Parts; knight_die's gib death takes the same VR_AM_HeadOf):
+// AD's armed knights their own (h_dguard, h_dcrossbow, as AD's ad_headmdl), the grunt and enforcer rows their bodies'.
+void VR_HUMT_CheckHead (Ent e, float v, float kind)
+{
+	QCPP_VM ();
+	int want = PR_SetEngineString ("progs/h_guard.mdl");
+	if (kind == qk::VR_AM_DGUARD)
+	{
+		want = PR_SetEngineString ("progs/h_dguard.mdl");
+	}
+	else if (kind == qk::VR_AM_DCROSSBOW)
+	{
+		want = PR_SetEngineString ("progs/h_dcrossbow.mdl");
+	}
+	else if (kind != 0.0f)
+	{
+		want = PR_SetEngineString (kind == 1.0f ? "progs/h_mega.mdl" : "progs/h_knight.mdl");
+	}
+	const game::Str cls = qc::VR_HUM_ClassName (v);
+	const game::Str decap = qc::VR_Decap_HeadModel (e);
+	qc::VR_Test_Check (QCPP_SEQ (decap, want),
+	                   bi::sprintf (game::Str (PR_SetEngineString ("%s: decapitation's head %s (want %s)")),
+	                                cls,
+	                                decap,
+	                                game::Str (want)));
+	qc::VR_Corpse_Parts (e);
+	const game::Str corpse = G->vr_corpse_head;
+	qc::VR_Test_Check (QCPP_SEQ (corpse, want),
+	                   bi::sprintf (game::Str (PR_SetEngineString ("%s: corpse burst's head %s (want %s)")),
+	                                cls,
+	                                corpse,
+	                                game::Str (want)));
+}
+
+// adhead (vr_ad_test 237): an armed Death Guard (left) and Crossbow Knight (right) 110 units before the player, facing
+// him; vr_ad_test 238 beheads them (adhead_shots.sh)
+void VR_HUM_HeadPair (Ent p)
+{
+	QCPP_VM ();
+	const float yaw = E (p)->angles.y;
+	bi::makevectors (glm::vec3 (0.0f, yaw, 0.0f));
+	const glm::vec3 fwd = G->v_forward, right = G->v_right;
+	const glm::vec3 at = E (p)->origin + fwd * 110.0f;
+	const float vs[2] = {G->QVR_HS_RIGHT_UPPER_HOLSTER_, G->FL_CLIENT_}; // (VR_HUM_V_DGUARD, VR_HUM_V_CROSSBOW)
+	for (int i = 0; i < 2; i++)
+	{
+		const Ent e = qc::VR_HUMT_Spawn (vs[i], at + right * (i == 0 ? -36.0f : 36.0f));
+		e.set (&qfields::angles, glm::vec3 (0.0f, yaw + 180.0f, 0.0f));
+		e.set (&qfields::ideal_yaw, yaw + 180.0f);
+	}
+}
+
+// adhead (vr_ad_test 238): every live armed AD knight near the player beheaded as vr_decap_test 1 does; its thrown
+// head's model printed against AD's own (VR_AM_RowHead); the verdict "adheadpair: N passed, M failed"
+void VR_HUM_HeadPairCut (Ent p)
+{
+	QCPP_VM ();
+	float passed = 0.0f, failed = 0.0f;
+	for (Ent e = bi::nextent (G->world); e.ofs () != G->world.ofs (); e = bi::nextent (e))
+	{
+		if (E (e)->vr_ag == 0.0f || E (e)->health <= 0.0f || QCPP_SEQ (qc::VR_AM_RowHead (E (e)->vr_ag_kind), qstr::empty))
+		{
+			continue;
+		}
+		const game::Str want = qc::VR_AM_RowHead (E (e)->vr_ag_kind);
+		// (bare: the Death Guard's rolled armour, its helmet, would take the test's one slash; vr_agarmor.qc)
+		qc::VR_AgArmor_SetCmd (e, 0.0f, 0.0f);
+		G->vr_gore_test_only = e;
+		G->vr_decap_lasthead = G->world;
+		{
+			const game::SelfScope selfScope (p);
+			qc::VR_Decap_Test (1.0f);
+		}
+		G->vr_gore_test_only = G->world;
+		const Ent h = G->vr_decap_lasthead;
+		const game::Str got = h.ofs () != G->world.ofs () ? E (h)->model : qstr::empty;
+		const bool ok = QCPP_SEQ (got, want);
+		(ok ? passed : failed) += 1.0f;
+		bi::bprint (bi::sprintf (game::Str (PR_SetEngineString ("adheadpair: %s armed row %g: head %s (want %s)\n")),
+		                         game::Str (PR_SetEngineString (ok ? "PASS" : "FAIL")),
+		                         E (e)->vr_ag_kind,
+		                         got,
+		                         want));
+	}
+	if (passed + failed == 0.0f)
+	{
+		failed = 1.0f;
+		bi::bprint (game::Str (PR_SetEngineString ("adheadpair: FAIL no live armed AD knight (vr_ad_test 237 first)\n")));
+	}
+	bi::bprint (bi::sprintf (game::Str (PR_SetEngineString ("adheadpair: %g passed, %g failed\n")), passed, failed));
+}
+
 // vr_humrepl_test.qc:92
 void VR_HUM_Test (Ent p)
 {
@@ -545,6 +639,7 @@ void VR_HUM_Test (Ent p)
 		I (OFS_RETURN) = qc::VR_HUM_ClassName (v).id ();
 		bi::sprintf (qstr::s_counted_once_g_g, F (OFS_RETURN), before, G->total_monsters);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		VR_HUMT_CheckHead (Ent (e), v, kind);
 		// }
 		v = v + 1.0f;
 	}

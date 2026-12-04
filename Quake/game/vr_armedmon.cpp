@@ -6,6 +6,7 @@
 #include "gview/vr_armedmon.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_consts.h"
 #include "vr_agpose_shared.h"
 
 namespace
@@ -55,6 +56,7 @@ constexpr game::StrImm grunt {66907}; // "Grunt"
 constexpr game::StrImm hknight_pain1_wav {55563}; // "hknight/pain1.wav"
 constexpr game::StrImm knight {66880}; // "Knight"
 constexpr game::StrImm knight_khurt_wav {55558}; // "knight/khurt.wav"
+constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm monster_army {53651}; // "monster_army"
 constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
 constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
@@ -65,6 +67,8 @@ constexpr game::StrImm monster_vr_enforcer {57106}; // "monster_vr_enforcer"
 constexpr game::StrImm monster_vr_grunt {56874}; // "monster_vr_grunt"
 constexpr game::StrImm monster_vr_hknight {57108}; // "monster_vr_hknight"
 constexpr game::StrImm monster_vr_knight {57107}; // "monster_vr_knight"
+constexpr game::StrImm progs_h_dcrossbow_mdl {68892}; // "progs/h_dcrossbow.mdl"
+constexpr game::StrImm progs_h_dguard_mdl {68952}; // "progs/h_dguard.mdl"
 constexpr game::StrImm progs_vrdcrossbow_mdl {57923}; // "progs/vrdcrossbow.mdl"
 constexpr game::StrImm progs_vrdguard_mdl {57912}; // "progs/vrdguard.mdl"
 constexpr game::StrImm progs_vrenforcer_mdl {57901}; // "progs/vrenforcer.mdl"
@@ -1029,6 +1033,35 @@ game::Str VR_AM_Pain (Ent g_)
 	}
 	ternary = G->vr_am_pain2.id ();
 	return game::Str (ternary);
+}
+
+// adhead (2026-12-04): the head row `k` throws when it is gibbed, decapitated or its corpse bursts: AD's armed knights
+// (the Death Guard, the Crossbow Knight) wear AD's bodies, so AD's own heads for them, as ad_mon_dguard.qc and
+// ad_mon_dcrossbow.qc set ad_headmdl; "" for the other rows (their monster's own head: the grunt's, the knight's...).
+// Without AD's data they resolve to the knight (VR_AM_Resolve) and keep its head.
+game::Str VR_AM_RowHead (float k)
+{
+	if (k == qk::VR_AM_DGUARD)
+	{
+		return qstr::progs_h_dguard_mdl;
+	}
+	if (k == qk::VR_AM_DCROSSBOW)
+	{
+		return qstr::progs_h_dcrossbow_mdl;
+	}
+	return qstr::empty;
+}
+
+// adhead: the head monster `e` throws, `dflt` its monster's own (the knight's death throws h_knight): an armed AD knight
+// its own (VR_AM_RowHead), any other monster `dflt`.
+game::Str VR_AM_HeadOf (Ent e, game::Str dflt)
+{
+	if (E (e)->vr_ag == 0.0f)
+	{
+		return dflt;
+	}
+	const game::Str h = VR_AM_RowHead (E (e)->vr_ag_kind);
+	return QCPP_SEQ (h, qstr::empty) ? dflt : h;
 }
 } // namespace qc
 

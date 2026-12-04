@@ -22426,3 +22426,28 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+
+## adhead: AD's armed knights throw AD's own heads (branch agent/adhead, 2026-12-04)
+
+His question (VR, 2026-12-04): beheading the armed Crossbow Knight or Death Guard throws the normal knight's head; AD's or
+ours? **Ours.** AD's own spawns set `ad_headmdl` to their own heads (ad_mon_dcrossbow.qc: `progs/h_dcrossbow.mdl`;
+ad_mon_dguard.qc: `progs/h_dguard.mdl`, "Large head"), and AD's ThrowHead throws that. Our armed replacements
+(VR_HUM_Replace, monster_vr_dguard/dcrossbow) become `monster_knight` with knight_die, drawn with AD's bodies
+(vrdguard.mdl, vrdcrossbow.mdl), so the decapitation table (VR_Decap_HeadModel: classname monster_knight), the corpse
+burst (VR_Corpse_Parts: th_die knight_die) and the gib death (knight_die's ThrowHead) all fell back to h_knight.
+
+- **Fix**: `VR_AM_RowHead(kind)` / `VR_AM_HeadOf(e, dflt)` (vr_armedmon.cpp): an armed monster of row VR_AM_DGUARD or
+  VR_AM_DCROSSBOW throws AD's head; any other monster its default. Used by VR_Decap_HeadModel, VR_Corpse_Parts and
+  knight_die's ThrowHead; the head is precached in VR_AM_Spawn and the arena's preset precache. Without AD's data the
+  rows resolve to the knight (VR_AM_Resolve) and keep h_knight. VR_GoreSnd_Mouthed counts the two heads as the
+  knight's (the choke sound kept).
+- **Audit** (armed AD humanoids, AD's head, ours before -> after): Crossbow Knight h_dcrossbow, h_knight -> h_dcrossbow;
+  Death Guard h_dguard, h_knight -> h_dguard; rocket/grenade/plasma soldiers h_soldier, h_guard (unchanged: drawn as our
+  grunt, vrgrunt.mdl); defender/eliminator h_enforcer, pyro/fumigator h_pyro, all h_mega (unchanged: drawn as our
+  enforcer). Unreplaced AD monsters (vr_ad_mon) already threw AD's own ad_headmdl.
+- **Tests**: vr_ad_test 219 (humrepl_test.sh) checks each variant's decapitation and corpse-burst head: 83/0.
+  vr_ad_test 237 (the pair before the player, parry off, armour stripped) + 238 (each beheaded as vr_decap_test 1;
+  `adheadpair: N passed, M failed`): Misc/quakevr/adhead_shots.sh, 2/0 (before the fix 0/2, both h_knight).
+  The gib death's head is not pinned by a test (an armed monster's death runs after the damage frame); it takes the same
+  VR_AM_HeadOf.
+- **Open**: the thrown head keeps skin 0, as every decapitated head did (not checked against a skinned body).
