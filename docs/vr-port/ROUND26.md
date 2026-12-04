@@ -21449,3 +21449,37 @@ the wall".
   - `verlet::collide`: safe corner `pushOut`, `startsolid` recovery from previous neighbor, and 2-pass segment-corner resolution that snaps unpinned endpoints onto the clear face when the normal push is blocked by a slab.
   - `startRider` clamps initial `rd.bob` with `bobStopped(rd, low)`; `layRider` computes `aim` before clearing `rd.wrapped` and runs a laid-segment clearance fallback for any solid intersection `wrapPivot` didn't resolve.
 - **Tests**: `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u max over 1677 frames, 0 solid points, `wrapped=1` under catwalk); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_flat_test` 11/2 (pre-existing on `origin/next`, identical with `vr_rope_wrap 0`). Screenshot: `scratch/ropecollidefix_check.png`.
+
+## jumpkick2: the held jump kick's retract height; its foot turned without bending the ankle (branch agent/jumpkick2, 2026-12-04)
+
+His flat notes (2026-12-04 10:48/10:49): the held jump kick leg "goes back a little bit too soon before hitting the ground"
+(he wants a tweakable ground distance); the jump kick foot's ankle "twists a bit in a weird way ... the foot should not be
+bent inwards, only rotated" (the toes slightly towards the middle are fine).
+
+- **Retract height** (vr_flatkick.cpp `holdLanding`): the held leg lets go when the ground is within
+  `vr_flat_kick_jump_retract_height` units under his feet while falling (his hull traced down that far), or he is on it.
+  It used to be the drop of his fall over the retraction's time (`vr_flat_kick_retract_time` 0.1 s, the same tunable
+  for ground kicks): **measured 20.8 u over the ground at a standing jump's 186 u/s** (more on a longer, faster fall).
+  New default **12** (Debug > Tunables > Flatscreen, "Front Kick: Jumping Retract Height", 0-64 u; 0 = held until he is on
+  the ground). The leg then takes `vr_flat_kick_retract_time` (0.1 s, not a jump-kick-only value) to come in, then the recovery.
+  Measured let-go heights (standing jump, vrtesthall): 24 -> 23.4 u (174 u/s), 12 -> 9.0 u (230 u/s), 6 -> 5.6 u (241 u/s):
+  the first frame under the height (a frame's fall is about 3 u). `JumpHold::endHeight` / `endFall` record it;
+  `vr_flatplay_debug 1` prints it at the let-go.
+- **Ankle** (vr_flatkick.cpp `footTurn`, the jumping kick only): its Jumping Foot Pitch/Roll were turns about the world's
+  left/forward, but the held leg's line is not the level forward (tipped down by Jumping Target Up -10, the knee's pole a
+  little out), so part of each turn bent the foot sideways off the shin. Measured off the shin bone (the foot's side axis
+  out of the plane square to the shin): **13.1 deg with the foot rows at 0, 24.2 deg with his Roll -50** (turn about the shin
+  53.8). Now on the shin's frame: the foot is first made level with the shin (its side axis the shin's), Pitch tips it
+  about the shin's side (the ankle's hinge), Roll turns it about the shin itself (his "heel in", the toes towards the other
+  leg); Yaw stays about the world's up (0 by default; its row now says it bends the ankle). **After: 0.0 deg bend in both,
+  turn 50.0 deg** (= his Roll); same for the left leg. Rows' help text updated. Shared by third person and his own body
+  (vr_avatar_legs.cpp passes the shin basis to `footTurn` / `footPosed`). `Posed::ankleRoll` / `ankleTurn` report it.
+- **Tests:** `vr_flat_kick_jump_test` 21/0 (right leg; left leg 21/0): + the let-go within a frame's fall under the retract
+  height, + no bend (< 3 deg) with the rows at 0 and with his, + the turn about the shin = his Roll (within 10 deg). The
+  hit kick (2) now runs with his jump rows (they were restored only for the shots). "chambered in the air 10 frames" now
+  counts the hold's frames (they share one sample: the kick clock stops while held; the lower let-go left 6 sampled).
+  `vr_flat_kick_test` 17/0, `vr_flat_kick_stomp_test` 31/0, tunables_test 15/0. `vr_flat_kick_disarm_test` 20/5 then 0/1
+  (grunt placement: "its gun moving", ground kick 2): it runs with the hold off, ground kicks untouched here; not compared
+  on origin/next (the machine was in low-impact mode).
+- Pictures: scratch/jk2_before_after.png, jk2_foot_crop.png (the side view at full extension; the bend reads in the numbers
+  better than in the low-res mock eyes).
