@@ -8174,6 +8174,7 @@ void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>
 }
 
 #include "vr_climbrope_cut.inc"
+#include "vr_climbrope_touchtest.inc"
 
 // ---- vr_climbable_test (sysprefs2, A Loco 9) ------------------------------------------------------------------
 // Any map. A vr_rope, a vr_chain and a vr_pole spawned 64 units apart over the player, and a vr_pole given the
@@ -8299,6 +8300,7 @@ void init()
     Cmd_AddCommand("vr_rope_idle_test", idleTest_f);
     Cmd_AddCommand("vr_rope_wall_test", wallTest_f);
     Cmd_AddCommand("vr_rope_cut_test", cutTest_f);
+    Cmd_AddCommand("vr_rope_touch_test", touchTest_f); // (ropephys)
 }
 
 void clientFrame()
@@ -8502,6 +8504,10 @@ void serverFrame(bool worldRan)
     if (cutTest.stage && worldRan)
     {
         cutTestFrame();
+    }
+    if (touchTest.stage && worldRan)
+    {
+        touchTestFrame();
     }
     makeNew();
     if (ropes.empty())

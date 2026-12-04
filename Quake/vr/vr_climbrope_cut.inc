@@ -357,7 +357,7 @@ void takeLoose()
             {
                 continue;
             }
-            const glm::vec3 hand      = progs::fieldVec(pl, ofs);
+            const glm::vec3 hand      = carrySeatAt(pl, h); // (ropephys: the fist's middle takes it)
             Rope*           best      = nullptr;
             int             bestPoint = 0;
             float           bestDist  = 1e9f;

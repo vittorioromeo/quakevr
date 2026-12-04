@@ -20657,3 +20657,36 @@ frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server run
 the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
+## ropephys: one rope contact model, loose pieces keep their length, the fist holds a loose piece, blades always cut (branch agent/ropephys, 2026-12-04)
+
+His VR notes: hands never pushed ropes after bugsweep's least hand speed; the rope's hitbox was too big for hands and
+body ("the player body can touch the rope from very far away"); free pieces pushed from half a metre, shrank and their
+braid slid; a gripped loose piece wasn't in the middle of the hand; "Blades Cut Ropes" should not be a switch.
+
+- **One contact model** (vr_climbrope_touch.inc touchRope, vr_climbrope.cpp): the rope's drawn surface plus `touchSkin`
+  (0.25 units) for hands, bodies and props, at any speed (`vr_rope_hand_push_speed` retired, in retiredCvars). The
+  weapons are the reference and unchanged (no skin: their cuts as before). Hands push by their Box3D reach bodies (open
+  hand / fist box) only; the old 3-unit (11 cm) sphere at the hand's point is gone where a reach body exists
+  (`box3d::handReaches`), and is 1.5 units otherwise. Players push by their upright capsule (`vr_box3d_player_radius`,
+  15 cm = 3.9 units) along the pieces (`bodyTouch`), not their 32-unit box (which reached 16 units, 61 cm, off his
+  middle). Monsters and shape-less props keep their boxes.
+- **Loose pieces**: after the pushes, each piece of a loose rope is held within 2% of its rest (`verlet::limitPieces`):
+  holdLengths only pulls, so pushes bunched them (the "shrink"). The braid's place along a rope is each piece's rest
+  (client `braidNodes`: each piece's longest length seen, `coil::Cord::alongNodes`), not the curve's length.
+- **Grip on a loose piece**: the carried point is held at `carrySeat` (-0.0453, 0, -0.0744 m forward/right/up off the
+  hand's point: the drawn fist's grip channel as vr_rope_touch_test measures it, `view::drawnGripChannel`), and the
+  grip takes the piece from there. Not done: the fingers wrapping it as on a climbed rope (the client doesn't know which
+  hand carries a loose piece: the protocol's flags byte is full) and the rope's way through the fist.
+- **Cutting always on**: `vr_rope_cut` retired (the menu row, menu_paths); `vr_rope_cut_speed` keeps its row, its help
+  now says what cutting does.
+- **Test** `vr_rope_touch_test` (vrropes, VR; `-QuitOn "vr_rope_touch_test: [0-9]+ passed"`): 12/0. A still hand a unit
+  past the skin doesn't move a hanging rope; a slow hand (6 units/s) first moves it at its surface; a fast one (300)
+  pushes it; the body 1.5 past the skin doesn't (drift under 0.15), a unit in does; a cut's loose piece swept by a box
+  keeps its length (3%) and its braid length (1%); the grip takes it, the carried point within 1 unit of the drawn
+  fist's middle (2.74 before carrySeat).
+- Other tests: vr_rope_test 16/0, vr_rope_idle_test 12/0, climbhands_test 6/0, flatropecut 5/0, vr_rope_wall_test
+  (flat, e4m1) 3/0, rope_climb_test.sh all plays but monkey_jump 6/1. Failing, not resolved: vr_rope_cut_test 25/2 (the
+  slanted axe's face 36.7 degrees, 30 +-6; the same with vr_rope_hands 0, so not the hands; not compared with
+  origin/next), monkey_jump (its jump-off check `dot(hv, hh) >= 0` against the rope's 3 units/s at the hands: the hands
+  now push the rope as he leaves it), vr_rope_tip_test (flat) 6/1 (case 6, jumped at from 48 short: not taken; the
+  same with vr_rope_hands 0: perhaps the body capsule).

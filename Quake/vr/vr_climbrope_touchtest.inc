@@ -1,0 +1,475 @@
+// vr_climbrope_touchtest.inc -- included by vr_climbrope.cpp, in its anonymous namespace (after vr_climbrope_cut.inc).
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_rope_touch_test (ropephys, his VR notes 2026-12-04; vrropes, VR): one contact model against a rope, its drawn
+// surface and touchSkin, at any speed. A made-up empty hand (the open hand's box, as Box3D's reach body gives it) held
+// still just off a hanging rope doesn't move it; brought in slowly it pushes it once its face is at the rope's surface
+// (within the skin), and swept fast it pushes it too (no least speed). The player's body: his capsule just off the rope
+// doesn't push it, a unit into it does (not his 32-unit box). The rope cut (blades always cut: no switch): its loose
+// piece, swept by a box along the floor, keeps its length (within looseLengthShare's bunching) and its braid's length
+// (the client's: ClientRope::pieceMost); gripped by the mock's main hand, its point sits in the middle of the drawn
+// fist (the grip channel; carrySeat), measured in the hand's frame.
+struct TouchTest
+{
+    int                   stage{0}; // 0 off
+    int                   frames{0};
+    testkit::Tally        tally;
+    int                   rope{0}, loose{0};
+    int                   mid{0}; // the rope's point the hand meets
+    glm::vec3             axis{0.f};
+    za::Vector<glm::vec3> was;
+    float                 contact{-1.f}; // the hand's face from the rope's axis when it first moved it
+    glm::vec3             start{0.f};    // the player's origin before the body's cases
+    float                 length0{0.f}, rest0{0.f}, shortest{0.f}, braid0{0.f};
+    int                   base{0};        // the frame the rope came to rest (rested)
+    float                 handsWas{-1.f}; // vr_rope_hands before the body's cases (-1: untouched)
+};
+TouchTest             touchTest; // seat-shared: a test's state
+constexpr const char* touchTestName = "vr_rope_touch_test";
+constexpr int         touchSettle   = 144;   // frames a rope settles
+constexpr int         touchHold     = 36;    // frames a still toucher is watched
+constexpr float       touchSlow     = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
+constexpr float       touchRest     = 0.05f; // units/s: a rope this slow is at rest (rested)
+
+void touchTestEnd(TouchTest& t)
+{
+    testTouchers.list.clear();
+    testTouchers.points.clear();
+    if (t.handsWas >= 0.f)
+    {
+        Cvar_SetValueQuick(&vr_rope_hands, t.handsWas);
+    }
+    t.tally.verdict(touchTestName);
+    t.stage = 0;
+}
+
+// A made-up box toucher: its middle `c`, half sizes `half`, moving at `vel`; a player's (main) empty hand or no one's.
+void touchTestBox(const glm::vec3& c, const glm::vec3& half, const glm::vec3& vel, bool hand)
+{
+    testTouchers.list.clear();
+    testTouchers.points.clear();
+    for (int k = 0; k < 8; k++)
+    {
+        testTouchers.points.pushBack(
+            c + glm::vec3{(k & 1) ? half.x : -half.x, (k & 2) ? half.y : -half.y, (k & 4) ? half.z : -half.z});
+    }
+    box3d::RopeToucher b;
+    b.first     = 0;
+    b.count     = 8;
+    b.linear    = vel;
+    b.origin    = c;
+    edict_t* pl = firstPlayer();
+    if (hand && pl)
+    {
+        b.player = NUM_FOR_EDICT(pl);
+        b.hand   = 1;
+    }
+    testTouchers.list.pushBack(b);
+}
+
+// The most any point of `r` moved from `was`.
+[[nodiscard]] float touchTestMoved(const Rope* r, const za::Vector<glm::vec3>& was)
+{
+    float most = 0.f;
+    for (za::SizeT i = 0; r && i < r->p.size() && i < was.size(); i++)
+    {
+        most = za::max(most, glm::distance(r->p[i], was[i]));
+    }
+    return most;
+}
+
+[[nodiscard]] float touchTestLength(const Rope& r, float* rest)
+{
+    float len = 0.f, sum = 0.f;
+    for (za::SizeT j = 0; j + 1 < r.p.size(); j++)
+    {
+        len += glm::distance(r.p[j], r.p[j + 1]);
+        sum += j < r.rest.size() ? r.rest[j] : 0.f;
+    }
+    if (rest)
+    {
+        *rest = sum;
+    }
+    return len;
+}
+
+// The loose piece's braid length as the client draws it (braidNodes' last place); -1: not on the client.
+[[nodiscard]] float touchTestBraid(int num)
+{
+    auto it = clientRopes.find(num);
+    if (it == clientRopes.end() || it->second.p.size() < 2)
+    {
+        return -1.f;
+    }
+    braidNodes(it->second, it->second.p, scratch.braid);
+    return scratch.braid.empty() ? -1.f : scratch.braid.back();
+}
+
+void touchTestFrame()
+{
+    TouchTest& t = touchTest;
+    t.frames++;
+    edict_t* pl = firstPlayer();
+    if (!pl)
+    {
+        return;
+    }
+    const auto next = [&](int stage)
+    {
+        t.stage  = stage;
+        t.frames = 0;
+        t.base   = 0;
+    };
+    Rope*           r      = ropeOf(t.rope);
+    const float     rad    = r ? r->params.thickness * 0.5f : 0.f;
+    const glm::vec3 hand   = {0.5f, 2.75f, 1.85f}; // (the open hand's box, units: thin across the push)
+    const float     bodyR  = za::max(vr_box3d_player_radius.value, 1.f) * 0.01f * units::metresToUnits();
+    const auto      settle = [&]()
+    {
+        t.was = r ? r->p : za::Vector<glm::vec3>{};
+        if (r && !r->p.empty())
+        {
+            t.mid  = static_cast<int>(r->p.size() / 2);
+            t.axis = r->p[static_cast<za::SizeT>(t.mid)];
+        }
+    };
+    // Whether the rope came to rest (its points slower than touchRest, a half second on; then kept: settle).
+    const auto rested = [&]() -> bool
+    {
+        if (t.base > 0)
+        {
+            return true;
+        }
+        if (r && t.frames > 36 && r->speed < touchRest)
+        {
+            t.base = t.frames;
+            settle();
+        }
+        return false;
+    };
+    // The player's body with its capsule's axis `d` units behind the rope's axis (the rope behind him: clear of his
+    // hands), at his own height, the rope's point nearest his middle.
+    const auto placeBody = [&](float d)
+    {
+        glm::vec3 f, rr, u;
+        hands::angleVectors(glm::vec3{0.f, pl->v.v_angle[1], 0.f}, f, rr, u);
+        const glm::vec3 at = t.axis + f * d;
+        pl->v.origin[0]    = at.x;
+        pl->v.origin[1]    = at.y;
+        pl->v.origin[2]    = t.start.z;
+        pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
+        SV_LinkEdict(pl, false);
+    };
+    switch (t.stage)
+    {
+        case 1: // a hanging rope made
+        {
+            t.tally.check(!Cvar_FindVar("vr_rope_cut") && !Cvar_FindVar("vr_rope_hand_push_speed"),
+                          touchTestName,
+                          "no switch for cutting nor a least hand speed (retired)");
+            edict_t* e = box3d::spawnClass("vr_rope", cutTestSpot, glm::vec3{0.f});
+            if (e)
+            {
+                placeWith(e, cutTestSpot, 320.f, 1.5f, 0, 0.f, 1.f, 0.5f, false);
+            }
+            t.rope  = e ? NUM_FOR_EDICT(e) : 0;
+            t.start = vecOf(pl->v.origin);
+            next(t.rope ? 2 : 99);
+            break;
+        }
+        case 2: // settled: the hand held still, its face a unit past the skin
+            if (!rested())
+            {
+                break;
+            }
+            if (t.frames > t.base)
+            {
+                const float face = t.axis.x - rad - touchSkin - 1.f;
+                touchTestBox(glm::vec3{face - hand.x, t.axis.y, t.axis.z}, hand, glm::vec3{0.f}, true);
+            }
+            if (t.frames == t.base + touchHold)
+            {
+                const float moved = touchTestMoved(r, t.was);
+                t.tally.check(moved < 0.05f,
+                              touchTestName,
+                              va("a still hand a unit off the rope's skin doesn't move it (%.3f)", moved));
+                next(3);
+            }
+            break;
+        case 3: // the hand brought in slowly: it pushes it once its face is at the rope's surface
+        {
+            if (t.frames == 1)
+            {
+                settle();
+                t.contact = -1.f;
+            }
+            const float face = t.axis.x - rad - 1.5f + touchSlow * static_cast<float>(t.frames) / 72.f;
+            touchTestBox(glm::vec3{face - hand.x, t.axis.y, t.axis.z}, hand, glm::vec3{touchSlow, 0.f, 0.f}, true);
+            if (t.contact < 0.f && touchTestMoved(r, t.was) > 0.02f)
+            {
+                t.contact = t.axis.x - face;
+            }
+            if (t.contact >= 0.f || t.frames > 72 * 2)
+            {
+                t.tally.check(t.contact >= rad - 0.35f && t.contact <= rad + touchSkin + 0.2f,
+                              touchTestName,
+                              va("a slow hand (%.0f units/s) first moved it %.2f off its axis (its surface %.2f, the "
+                                 "skin %.2f)",
+                                 touchSlow,
+                                 t.contact,
+                                 rad,
+                                 touchSkin));
+                testTouchers.list.clear();
+                next(4);
+            }
+            break;
+        }
+        case 4: // settled again: the hand swept fast through where it hangs pushes it (no least speed, no pass)
+            if (!rested())
+            {
+                break;
+            }
+            if (t.frames > t.base)
+            {
+                const float face = t.axis.x - 20.f + 300.f * static_cast<float>(t.frames - t.base) / 72.f;
+                touchTestBox(glm::vec3{face - hand.x, t.axis.y, t.axis.z}, hand, glm::vec3{300.f, 0.f, 0.f}, true);
+            }
+            if (t.frames == t.base + 12)
+            {
+                testTouchers.list.clear();
+                const float moved = touchTestMoved(r, t.was);
+                t.tally.check(moved > 4.f, touchTestName, va("a fast hand (300 units/s) pushed it %.1f", moved));
+                next(5);
+            }
+            break;
+        case 5: // settled: the player's capsule a unit and a half off the rope: no push; then a unit into it: a push
+            if (t.frames == 1)
+            {
+                // (his body alone: his own hands, by his sides, would touch a rope this near him: their cases above)
+                t.handsWas = vr_rope_hands.value;
+                Cvar_SetValueQuick(&vr_rope_hands, 0.f);
+            }
+            if (!rested())
+            {
+                break;
+            }
+            if (t.frames == t.base + 1 && r)
+            {
+                // (the rope's point at his middle's height: it may hang to the floor and lie there)
+                float best = 1e9f;
+                for (const glm::vec3& q : r->p)
+                {
+                    if (za::fabs(q.z - t.start.z) < best)
+                    {
+                        best   = za::fabs(q.z - t.start.z);
+                        t.axis = q;
+                    }
+                }
+            }
+            if (t.frames <= t.base + touchHold)
+            {
+                placeBody(bodyR + rad + touchSkin + 1.5f);
+            }
+            if (t.frames == t.base + touchHold)
+            {
+                // (its points by his body only: the rest of it may still settle on the floor)
+                float moved = 0.f;
+                for (za::SizeT i = 0; r && i < r->p.size() && i < t.was.size(); i++)
+                {
+                    const glm::vec3& q = t.was[i];
+                    if (q.z > t.start.z - 24.f && q.z < t.start.z + 32.f &&
+                        glm::length(glm::vec2{q.x - t.axis.x, q.y - t.axis.y}) < 16.f)
+                    {
+                        moved = za::max(moved, glm::distance(r->p[i], q));
+                    }
+                }
+                t.tally.check(moved < 0.15f, // (a settling rope's drift: a push moves it units)
+                              touchTestName,
+                              va("his body doesn't push it from %.1f off its axis (moved %.3f; his capsule %.1f + its "
+                                 "surface + 1.5; his box reached 16)",
+                                 bodyR + rad + touchSkin + 1.5f,
+                                 moved,
+                                 bodyR));
+            }
+            if (t.frames > t.base + touchHold)
+            {
+                placeBody(bodyR + rad - 1.f);
+            }
+            if (t.frames == t.base + 2 * touchHold)
+            {
+                const float moved = touchTestMoved(r, t.was);
+                t.tally.check(moved > 0.5f, touchTestName, va("his body a unit into it pushes it (%.2f)", moved));
+                pl->v.origin[0] = t.start.x;
+                pl->v.origin[1] = t.start.y;
+                pl->v.origin[2] = t.start.z;
+                SV_LinkEdict(pl, false);
+                Cvar_SetValueQuick(&vr_rope_hands, t.handsWas);
+                t.handsWas = -1.f;
+                next(6);
+            }
+            break;
+        case 6: // cut at its middle (no switch): the loose piece falls and settles on the floor
+            if (t.frames == 1 && r)
+            {
+                const int before = static_cast<int>(ropes.size());
+                CutAsk    c;
+                c.rope  = t.rope;
+                c.piece = za::max(static_cast<int>(r->p.size() / 2) - 1, 0);
+                c.t     = 0.5f;
+                c.at = glm::mix(r->p[static_cast<za::SizeT>(c.piece)], r->p[static_cast<za::SizeT>(c.piece) + 1], 0.5f);
+                c.vel = glm::vec3{0.f, 600.f, 0.f};
+                t.tally.check(cutRope(c) && static_cast<int>(ropes.size()) == before + 1, touchTestName, "the rope cut");
+                for (const auto& kv : ropes)
+                {
+                    if (kv.second.loose && kv.second.self != t.rope)
+                    {
+                        t.loose = kv.second.self;
+                    }
+                }
+            }
+            if (t.frames == touchSettle * 2)
+            {
+                const Rope* lr = ropeOf(t.loose);
+                if (!lr)
+                {
+                    t.tally.check(false, touchTestName, "the loose piece");
+                    next(99);
+                    break;
+                }
+                t.length0  = touchTestLength(*lr, &t.rest0);
+                t.shortest = t.length0;
+                t.braid0   = touchTestBraid(t.loose);
+                t.was      = lr->p;
+                next(7);
+            }
+            break;
+        case 7: // a box swept along the floor across its middle at 120 units/s: its length and braid stay
+        {
+            Rope* lr = ropeOf(t.loose);
+            if (!lr || lr->p.size() < 2)
+            {
+                next(99);
+                break;
+            }
+            const glm::vec3 m = lr->p[lr->p.size() / 2];
+            if (t.frames == 1)
+            {
+                t.axis = m;
+            }
+            const float x = t.axis.x - 30.f + 120.f * static_cast<float>(t.frames) / 72.f;
+            touchTestBox(glm::vec3{x, t.axis.y, t.axis.z + 3.f}, glm::vec3{1.f, 12.f, 4.f}, glm::vec3{120.f, 0.f, 0.f}, false);
+            t.shortest = za::min(t.shortest, touchTestLength(*lr, nullptr));
+            if (t.frames == 72)
+            {
+                testTouchers.list.clear();
+                const float moved = touchTestMoved(lr, t.was), braid = touchTestBraid(t.loose);
+                t.tally.check(moved > 2.f, touchTestName, va("the loose piece pushed (%.1f)", moved));
+                t.tally.check((t.length0 - t.shortest) / za::max(t.rest0, 1.f) < 0.03f,
+                              touchTestName,
+                              va("its length kept: %.1f at least, %.1f at rest (its pieces' rest %.1f)",
+                                 t.shortest,
+                                 t.length0,
+                                 t.rest0));
+                t.tally.check(braid > 0.f && za::fabs(braid - t.braid0) / za::max(t.rest0, 1.f) < 0.01f &&
+                                  za::fabs(braid - t.rest0) / za::max(t.rest0, 1.f) < 0.03f,
+                              touchTestName,
+                              va("its braid's length kept: %.1f (%.1f before; the rest %.1f)", braid, t.braid0, t.rest0));
+                next(8);
+            }
+            break;
+        }
+        case 8: // the main hand's fist put on its middle point, the grip pressed: it carries it, in the fist's middle
+        {
+            Rope* lr = ropeOf(t.loose);
+            if (!lr || lr->p.size() < 2)
+            {
+                next(99);
+                break;
+            }
+            if (t.frames == 1)
+            {
+                // (him beside it first: his hand's reach)
+                t.axis    = lr->p[lr->p.size() / 2];
+                t.start.z = t.axis.z + 24.f; // (his origin over the floor it lies on)
+                placeBody(-30.f);
+            }
+            if (t.frames == 4)
+            {
+                const glm::vec3 seatOff = carrySeatAt(pl, 1) - progs::fieldVec(pl, progs::handFields(1).pos);
+                const glm::vec3 to      = lr->p[lr->p.size() / 2] - seatOff;
+                Cbuf_AddText(va("vr_mock_hand_to main %.2f %.2f %.2f\n", to.x, to.y, to.z));
+            }
+            if (t.frames == 16)
+            {
+                Cbuf_AddText("vr_mock_button main grip 1\n"); // (once the hand is there: a press takes what is in reach)
+            }
+            if (t.frames == 16 + touchHold)
+            {
+                glm::vec3  centre, dir;
+                const bool drawn   = view::drawnGripChannel(1, centre, dir);
+                const bool carried = lr->carryClient >= 0 && lr->carryHand == 1 && lr->carryPoint >= 0;
+                t.tally.check(carried,
+                              touchTestName,
+                              va("the grip took the loose piece (the fist's middle %.1f from its nearest point)",
+                                 [&]()
+                {
+                    float best = 1e9f;
+                    for (const glm::vec3& q : lr->p)
+                    {
+                        best = za::min(best, glm::distance(q, carrySeatAt(pl, 1)));
+                    }
+                    return best;
+                }()));
+                if (carried && drawn)
+                {
+                    const glm::vec3 held = lr->p[static_cast<za::SizeT>(lr->carryPoint)];
+                    const glm::vec3 hp   = progs::fieldVec(pl, progs::handFields(1).pos),
+                                    hr   = progs::fieldVec(pl, progs::handFields(1).rot);
+                    glm::vec3       f, rr, u;
+                    hands::angleVectors(hr, f, rr, u);
+                    const glm::vec3 d = (centre - hp) / units::metresToUnits();
+                    Con_Printf(
+                        "%s: the drawn fist's middle off the hand's point (m, forward right up): %.4f %.4f %.4f, "
+                        "its way %.2f %.2f %.2f\n",
+                        touchTestName,
+                        glm::dot(d, f),
+                        glm::dot(d, rr),
+                        glm::dot(d, u),
+                        glm::dot(dir, f),
+                        glm::dot(dir, rr),
+                        glm::dot(dir, u));
+                    const float off = glm::distance(held, centre);
+                    t.tally.check(off < 1.f,
+                                  touchTestName,
+                                  va("the carried point sits in the drawn fist's middle (%.2f units off it)", off));
+                }
+                else
+                {
+                    t.tally.check(drawn, touchTestName, "the drawn hand's grip channel");
+                }
+                Cbuf_AddText("vr_mock_button main grip 0\n");
+                next(99);
+            }
+            break;
+        }
+        default:
+            touchTestEnd(t);
+            break;
+    }
+    if (t.stage != 0 && t.frames > 72 * 30)
+    {
+        t.tally.check(false, touchTestName, "timed out");
+        touchTestEnd(t);
+    }
+}
+
+void touchTest_f()
+{
+    if (!sv.active || !progs::bindings().isVrProgs || progs::fields().rope_length < 0)
+    {
+        Con_Printf("%s: FAIL usage: vr_rope_touch_test in map vrropes\n", touchTestName);
+        testkit::verdict(touchTestName, 0, 1);
+        return;
+    }
+    touchTest       = TouchTest{};
+    touchTest.stage = 1;
+}
