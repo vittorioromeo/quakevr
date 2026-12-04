@@ -9,6 +9,10 @@
 //   5 grabbed from its dead hand (VR_AG_DeathGunGrab): taken at once
 //   6 vr_agrunt_deathgun 0: dropped at once (before)
 //   7 its gun arm cut off while it holds it dead (VR_Limb_Cut at the hand's forearm): let go at once
+//   8 deathrof: kRateDeaths deaths with each gun of kRateWids (chance 1, up to 6 last shots): no gap between two shots
+//     of its gun shorter than the gun's refire (deathgunStats.tooFast 0), never more last shots than its clip held;
+//     a line per gun with its refire, shots, gaps, the shortest gap over the refire and the gaps the old random gap
+//     alone would have made too short (deathgunStats.slowed: "before")
 #include "game_rt.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
@@ -31,11 +35,29 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr int kCases = 8;
-constexpr int kOrder[kCases + 1] = {0, 1, 5, 7, 2, 3, 4, 6, kCases}; // (the grab before the blast and the gib: their debris flies)
+constexpr int kCases = 9;
+constexpr int kOrder[kCases + 1] = {0, 1, 5, 7, 2, 3, 4, 6, 8, kCases}; // (the grab before the blast and the gib: their debris flies)
 constexpr int kMsgs = 12;
 constexpr int kClassname = 28; // (fld::classname)
 constexpr float kGiveUp = 6.0f; // s after its death: a gun never let go fails
+constexpr float kRateGiveUp = 12.0f; // ... case 8's (six slow shots)
+// case 8's guns: shotgun, super shotgun, nailgun, super nailgun, nail pistol, revolver, burst rifle, enforcer's rifle,
+// grenade and rocket launchers, thunderbolt
+constexpr int kRateGuns = 11;
+constexpr float kRateWids[kRateGuns] = {4.0f, 5.0f, 6.0f, 7.0f, 29.0f, 31.0f, 15.0f, 16.0f, 8.0f, 10.0f, 11.0f};
+const char* const kRateNames[kRateGuns] =
+    {"shotgun",
+     "super shotgun",
+     "nailgun",
+     "super nailgun",
+     "nail pistol",
+     "revolver",
+     "burst rifle",
+     "enforcer's rifle",
+     "grenade launcher",
+     "rocket launcher",
+     "thunderbolt"};
+constexpr int kRateDeaths = 4;
 
 struct DeathGun
 {
@@ -52,6 +74,11 @@ struct DeathGun
 	float cutAt; // case 7: s after death its gun arm was cut, -1 not yet
 	int drawnFrames; // ... of them drawn on its ragdoll's hand (agdrawnframe: the client's)
 	qc::DeathGunStats s0; // deathgunStats at its death
+	int rateGun; // case 8: the gun (kRateWids), its death
+	int rateDeath;
+	qc::DeathGunStats rate0; // ... deathgunStats as the gun's first death began
+	float rateClipMost; // ... the most its clip held at a death
+	int rateOverClip; // ... deaths with more last shots than its clip held
 	float keep[7]; // the cvars as they were
 	char msgs[kMsgs][300];
 	int msg;
@@ -73,7 +100,8 @@ const char* const kNames[kCases] =
      "gibbed",
      "grabbed from its dead hand",
      "deathgun off",
-     "its gun arm cut off"};
+     "its gun arm cut off",
+     "its gun's refire"};
 
 void SetCvar (const char* name, float v)
 {
@@ -106,6 +134,55 @@ void RemoveThrown (Ent world)
 
 namespace qc
 {
+
+namespace
+{
+// Case 8: a death with kRateWids[rateGun] over; its gun's line after its last death.
+void RateDeathOver (QG_VIEW* G, Ent g_)
+{
+	const DeathGunStats& s = deathgunStats;
+	dg.rateClipMost = qbi::max_ (dg.rateClipMost, dg.clip0);
+	dg.rateOverClip += (float)s.lastShots * (kRateWids[dg.rateGun] == 5.0f ? 2.0f : 1.0f) > dg.clip0 ? 1 : 0;
+	qc::VR_AGT_Remove (g_);
+	G->vr_agt_grunt = G->world;
+	G->vr_agt_step = 0.0f;
+	if (++dg.rateDeath < kRateDeaths)
+		return;
+	const int shots = s.shots - dg.rate0.shots;
+	const int gaps = s.gaps - dg.rate0.gaps;
+	const int tooFast = s.tooFast - dg.rate0.tooFast;
+	const int slowed = s.slowed - dg.rate0.slowed;
+	const int capped = s.capped - dg.rate0.capped;
+	const int released = s.released - dg.rate0.released;
+	// (a gap needs two shots in its clip: the super shotgun's two shells a shot, its clip of two fires once)
+	const float perShot = kRateWids[dg.rateGun] == 5.0f ? 2.0f : 1.0f;
+	const bool ok = tooFast == 0 && dg.rateOverClip == 0 && shots >= 1 && released == kRateDeaths &&
+	                (gaps >= 1 || dg.rateClipMost < 2.0f * perShot);
+	char* const what = dg.msgs[dg.msg++ % kMsgs];
+	snprintf (what,
+	          sizeof dg.msgs[0],
+	          "deathrof: %s (refire %.2f s): %d deaths, %d last shots (clip up to %g, %d cut to it, %d over it), %d gaps, "
+	          "shortest %.2fx its refire, too fast %d (before deathrof: %d)",
+	          kRateNames[dg.rateGun],
+	          s.lastRefire,
+	          kRateDeaths,
+	          shots,
+	          dg.rateClipMost,
+	          capped,
+	          dg.rateOverClip,
+	          gaps,
+	          s.leastRatio,
+	          tooFast,
+	          slowed);
+	qc::VR_AGT_Check (Str (PR_SetEngineString (what)), ok ? 1.0f : 0.0f);
+	dg.rateDeath = 0;
+	if (++dg.rateGun >= kRateGuns)
+	{
+		dg.rateGun = 0;
+		dg.cases++;
+	}
+}
+} // namespace
 
 void VR_AGDG_Frame ()
 {
@@ -141,13 +218,27 @@ void VR_AGDG_Frame ()
 		SetCvar (kCvars[0], c == 6 ? 0.0f : 1.0f);
 		SetCvar (kCvars[1], 0.8f);
 		SetCvar (kCvars[2], 1.2f);
-		SetCvar (kCvars[3], c == 1 ? 1.0f : 0.0f);
-		SetCvar (kCvars[4], 3.0f);
+		SetCvar (kCvars[3], c == 1 || c == 8 ? 1.0f : 0.0f);
+		SetCvar (kCvars[4], c == 8 ? 6.0f : 3.0f);
 		SetCvar (kCvars[5], 20.0f);
 		SetCvar (kCvars[6], 0.0f); // (its killing shots never knock its gun out of its hand: a case of its own)
 		E (p)->flags = (float)((int)E (p)->flags | 64); // (FL_NOTARGET: it stands)
 		RemoveThrown (G->world);
-		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (4.0f, 120.0f); // (WID_SHOTGUN)
+		float wid = 4.0f; // (WID_SHOTGUN)
+		float dist = 120.0f;
+		if (c == 8)
+		{
+			wid = kRateWids[dg.rateGun];
+			dist = wid == 8.0f || wid == 10.0f ? 320.0f : 120.0f; // (the launchers: far enough to fire, not held back)
+			if (dg.rateDeath == 0)
+			{
+				deathgunStats.leastRatio = 0.0f; // (the gun's own shortest)
+				dg.rate0 = deathgunStats;
+				dg.rateClipMost = 0.0f;
+				dg.rateOverClip = 0;
+			}
+		}
+		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (wid, dist);
 		dg.t0 = G->time;
 		G->vr_agt_step = 1.0f;
 		return;
@@ -225,10 +316,15 @@ void VR_AGDG_Frame ()
 	}
 	if (c == 5 && held && waited >= 0.3f)
 		qc::VR_AG_DeathGunGrab (g_, prop, p, G->TRUE_);
-	if (dg.gone < 0.0f && waited < kGiveUp)
+	if (dg.gone < 0.0f && waited < (c == 8 ? kRateGiveUp : kGiveUp))
 		return;
 	if (waited < dg.gone + 0.1f)
 		return; // (its thrown weapon made)
+	if (c == 8)
+	{
+		RateDeathOver (G, g_);
+		return;
+	}
 
 	const qc::DeathGunStats& s = deathgunStats;
 	const int holds = s.holds - dg.s0.holds;
