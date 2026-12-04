@@ -169,6 +169,7 @@ Metal poles and chains look like weathered Quake iron: metal poles render as dar
 ## Guns on the floor
 VR: Put a bayonet on the super shotgun, break it open and drop it: the bayonet stays on the open barrels (drawn and when it lands or stabs by its point), not where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
 ## Items in the hand
+Flat-screen or VR: in vrtesthall's pool, fire the nailgun until its barrel glows red and dip the muzzle in the water: a hiss, steam and a buzz, the glow gone at once; fired with the muzzle under water it never heats, out of the water it heats as before. {tags:vr,flatscreen,weapons} {test:barrel_quench}
 
 [11. VR: Melee, bayonets and embedded blades]
 ## Bayonets on guns
