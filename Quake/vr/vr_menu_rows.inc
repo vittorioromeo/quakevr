@@ -6091,30 +6091,18 @@ QVR_TOGGLE_BYNAME(vr_rope_shapes,
                   "Ropes and chains are pushed by anything physical by its real shape: your hands, the weapon you hold (a "
                   "sword, a spear, a gun), the things you carry, small and big props, a fast swing too. Off: as before, only "
                   "bodies, big props and your hands' spheres, at the rope's points.")
-QVR_SLIDER_BYNAME(vr_rope_hand_push_speed,
-                  "Rope Hand Push Speed",
-                  0.f,
-                  400.f,
-                  10.f,
-                  "%.0f units/s",
-                  ext(),
-                  "How fast an empty hand must move to push a rope (Everything Pushes Ropes). Slower, it rests against the "
-                  "rope, so reaching for one and gripping takes it. 0: every touch pushes.")
-QVR_TOGGLE_BYNAME(
-    vr_rope_cut,
-    "Blades Cut Ropes (Experimental)",
-    "Swing a bladed weapon (axe, sword, dagger, spear, chainsaw, a bayonet) hard through a rope to cut it "
-    "there, with its sharp part; blunt weapons never cut. The part still hanging stays a rope you can climb "
-    "(where it hangs); the part cut off falls loose: grip it to carry it. Hanging from the part that falls, "
-    "you fall or swing with it: cut a strung rope behind you to swing across a gap. Chains and poles don't cut.")
-QVR_SLIDER_BYNAME(vr_rope_cut_speed,
-                  "Rope Cut Speed",
-                  50.f,
-                  600.f,
-                  10.f,
-                  "%.0f units/s",
-                  ext(),
-                  "How fast the blade must cross the rope to cut it (Blades Cut Ropes). Slower, it pushes the rope aside.")
+QVR_SLIDER_BYNAME(
+    vr_rope_cut_speed,
+    "Rope Cut Speed",
+    50.f,
+    600.f,
+    10.f,
+    "%.0f units/s",
+    ext(),
+    "Swing a bladed weapon (axe, sword, dagger, spear, chainsaw, a bayonet) hard through a rope to cut it there, "
+    "with its sharp part; blunt weapons never cut. This is how fast the blade must cross the rope to cut "
+    "it; slower, it pushes the rope aside. The part still hanging stays a rope you can climb; the part "
+    "cut off falls loose: grip it to carry it. Chains and poles don't cut.")
 QVR_TOGGLE_BYNAME(vr_climb_free_hand,
                   "Climbing Needs A Free Hand",
                   "A rope, pole, chain or ladder can only be climbed with a hand free: an empty hand, or the helping hand "
