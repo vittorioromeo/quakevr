@@ -384,6 +384,65 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
 // (Its Game Style panel went, his words 2026-12-01, words_1201t 16: "those options are handled by the run setup menu
 // anyway".)
 
+// The calibration room's two panels (calibpanels, his VR note 2026-12-04: "replace the panel on the right with the
+// options that are mentioned in the text [...] quick access to the height setup, the hand calibration and so on [...]
+// on the left hand side [...] another panel that has other useful calibration options"; make_vrcalibration_map.py).
+// Right (east wall): each calibration the old board named, started as the menus start it (vr_setup.cpp vr_calroom).
+[[nodiscard]] za::Vector<Item> pageCalRoomActions()
+{
+    return {
+        command("Whole Calibration Again", "vr_calroom setup")
+            .help("The room's calibration from the start, as on your first visit: the floor, then your body in a few "
+                  "poses (seated: your height first). The words in front of you guide you."),
+        command("Height Setup", "vr_calroom height")
+            .help("Stand up straight and look ahead: after a countdown, held still, your eyes' height is taken. Seated "
+                  "(Position, on the left panel): your seated height."),
+        command("Floor Calibration", "vr_calroom floor")
+            .help("Hold a trigger, touch the floor with that controller, rub it a moment, let go: Floor Offset is set from "
+                  "the real floor. A grid then shows it: the trigger keeps it, the menu button cancels."),
+        command("Body Calibration", "vr_calroom body")
+            .help("Measures your shoulders and arms from a few poses: follow the figure in front of you. Its page opens "
+                  "with the result to Apply."),
+        command("Hand/Gun Calibration", "vr_calroom hands")
+            .help("Opens the menu at Hand/Gun Calibration: the drawn hands moved and turned on your controllers, each "
+                  "hand its own. Close the menu to come back."),
+        command("Holster Setup", "vr_calroom holsters")
+            .help("Every holster and pouch as a box on your body: grip one and drag it where you want it. Done keeps "
+                  "them, Cancel puts them back."),
+    };
+}
+
+// Left (west wall): the calibration's own values worth trying while standing here, applied at once: standing or seated,
+// the height and floor, the handedness, the arms' and shoulders' tweaks over Body Calibration's (seen on the figure
+// and your own arms), the hands on the controllers (Show Controller to line them up).
+[[nodiscard]] za::Vector<Item> pageCalRoomSettings()
+{
+    const char* handHelp =
+        "Both hands, mirrored: moves or turns the drawn hands (and what they hold) on your controllers, "
+        "so they sit where your real hands are. Show Controller helps; 0 is the shipped calibration.";
+    return {
+        row(opt::vr_bodycal_seated),
+        row(opt::vr_height_calibration),
+        row(opt::vr_floor_offset),
+        row(opt::vr_handedness),
+        header("Arms and Shoulders"),
+        row(opt::vr_body_tweak_upper_arm),
+        row(opt::vr_body_tweak_forearm),
+        row(opt::vr_body_tweak_shoulders_out),
+        row(opt::vr_body_tweak_shoulders_up),
+        row(opt::vr_body_tweak_shoulders_back),
+        header("Hands"),
+        row(opt::vr_show_controller),
+        row(opt::vr_menu_hands_x).help(handHelp),
+        row(opt::vr_menu_hands_y).help(handHelp),
+        row(opt::vr_menu_hands_z).help(handHelp),
+        row(opt::vr_menu_hands_pitch),
+        row(opt::vr_menu_hands_yaw),
+        row(opt::vr_menu_hands_roll).help(handHelp),
+        action("Reset Hand Offsets", resetHandOffsets).help("Both hands' moves and turns back to the shipped calibration."),
+    };
+}
+
 // (The author's note e1m1_2026-10-07_22-40-30: its basics here, after the holsters; the rest of it, its turn, its reach
 // and the counter's place, on Advanced Settings > Weapons > Reloading.)
 [[nodiscard]] za::Vector<Item> pageVrsAmmoPouch()

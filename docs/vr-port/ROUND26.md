@@ -22426,6 +22426,40 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+## calibpanels: the calibration room's side boards as world menu panels, Calibrations on the right, Calibration Settings on the left (branch agent/calibpanels, 2026-12-04)
+
+His VR note (2026-12-04 19:59): the right board's text replaced by an interactive world menu with what it named (quick access
+to the height setup, the hand calibration...), bespoke for the room; on the left a panel with other calibration options worth
+tweaking there.
+- **Map** (make_vrcalibration_map.py, rebuilt with --compile): the east board's texts went; both side walls carry a black board
+  in a frame as the front one (104 x 120, z 16..136, its face 6 out over the wainscot), a func_vr_worldui in front of each
+  (CAL_PANELS; clip fit, reach 220: the walls are 160 from the spot, over vr_worldui_reach's 128). East (his right):
+  "Calibrations", 96 wide; west (his left): "Calibration Settings", 92 wide (92 x 114). The front board, its title and the
+  figure as calibux2 left them. No {menu:...} line left on a board (`vr_menu_path_check maps/vrcalibration.map`: 0 found,
+  0 missing).
+- **Calibrations** (vr_menu_settings.inc pageCalRoomActions; command rows running `vr_calroom <what>`, vr_setup.cpp): Whole
+  Calibration Again (the room's setup from its welcome), Height Setup (the setup's height step alone: get ready, countdown,
+  hold still, "got it", back to the room; seated: the seated height; Flow::heightOnly), Floor Calibration (vr_floorcal's),
+  Body Calibration (bodycal::start with its page as the return page: the result opens there to Apply, as the menu's Start),
+  Hand/Gun Calibration (the menu opened at that page; close it to come back), Holster Setup. A running room setup is stopped
+  quietly first (the panel's choice wins); a pose capture, a floor measure or Holster Setup open: refused with a line.
+- **Calibration Settings** (pageCalRoomSettings), applied at once: Position (standing/seated), Height, Floor Offset,
+  Handedness; Arms and Shoulders: Upper Arm, Forearm, Shoulders Wider/Higher/Back (the tweaks over Body Calibration's);
+  Hands: Show Controller, Hand Forward/Inward/Up/Pitch/Yaw/Roll (both hands mirrored), Reset Hand Offsets. Chosen: the
+  calibration's own values whose effect shows while standing in the room (the figure, your arms, the hands on the
+  controllers); not world scale or the guns' offsets (Hand/Gun Calibration's page has them). No defaults changed.
+- Both pages are the headset's (pageModeTags VrOnly): on a flat screen no panel shows (the room's calibration is the
+  headset's). World panels have no touch (poke) input: laser (headset) only, as everywhere.
+- **Test** `vr_calroom_test` (vr_worldui.cpp; scene vrcalibration_panels): both panels found, inside their boards, on the side
+  walls clear of the figure and the front board, met by a laser from the spot; each Calibrations row clicked with the mock
+  pointer starts its flow and is ended as a player would, back to the room (the game's keys, nothing running; Body's page
+  reopened on the way; the height step runs to its end and sets the height); Calibration Settings' rows found, a click on Hand
+  Forward's bar moves the drawn hand at once and redraws the panel, a click on Position steps it (all put back). VR mock 36/0,
+  flat 2/0. Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrcalibration;wait10;vr_calroom_test" -Filter
+  calroom -QuitOn "calroom_test: [0-9]+ passed"`. Also vr_worldui_map_test Calibrations "Calibration Settings" 13/0,
+  vr_caldemo_test 170/0.
+- Open: the right panel sits in its board's middle (6 rows), the board below it empty; the panels are 4 m off: readable in
+  the mock's eyes, worth his look in the headset (wider panels or nearer boards if small).
 
 ## chainbunch: a chain's links no longer stay bunched after it hits the world (branch agent/chainbunch, 2026-12-04)
 
@@ -22560,3 +22594,25 @@ moving and turning.
 ## monkeybars3 (2026-12-04): Beat 5 monkey bars another 20% closer
 - The twin poles in vrropesdemo Beat 5 moved from X = +-18 to +-14.4: gap 36 -> 28.8 units (-20%); size, length (Y 2152..2424), z and the platforms are unchanged, so the first and last bar reach is as before. Generator `make_vrropesdemo_map.py` (poles and their gantry mounts), map recompiled; the Tarzan test's grab placement in `vr_climbrope_cut.inc` moved to x 14.4. `vr_rope_info` in game: ent 32/33 at x -14.4 / 14.4.
 - Not proven: `vr_rope_wall_test vrropesdemo_tarzan` (flat 1/3: "cut Beat 4 rope" fails) and `_swing` (VR "took rope"; flat landing 1702) fail the same on the unchanged map (origin/next c26a31eac), so they cannot show the jump-off or the grab here; the jump-off at the lower platform lies away from the bars (X unchanged). No screenshot of the bars (a noclip walk missed them).
+
+## ropedemoreg: the Tarzan tests' inputs no longer wait behind a script's waits (branch agent/ropedemoreg, 2026-12-04)
+
+monkeybars3 saw `vr_rope_wall_test vrropesdemo_tarzan` flat 1/3 ("cut Beat 4 rope") and `vrropesdemo_swing` VR
+"took Beat 4's rope" / flat landing Y ~1700 on origin/next. Not a regression: origin/next (99094c912) passes all three
+(7/0, 6/0, 6/0) run the usual way (`map vrropesdemo;wait10;vr_rope_wall_test ...` with `-QuitOn`, or straight after
+`map`); no bisect was needed (ae3e2a153..next changed only vr_rope_touch_test, the checklist and Beat 5's bars).
+
+- **Cause**: monkeybars3's scripts ended `vr_rope_wall_test ...;wait3000;toggleconsole;quit`. run.sh writes a script as
+  autoexec.cfg with each wait a line of its own, so the tests' inputs, queued with Cbuf_AddText (+forward, +attack,
+  +jump, the dagger's give, the mock hand), ran after those 3000 waits: the dagger never swung (no cut), the jump never
+  came, and in VR the grip's bind (`+graboff`, LSHOULDER, added by Key_Event at the end of the command text) never took
+  the rope. Reproduced exactly with that shape on next.
+- **Fix** (the tests only, vr_climbrope_cut.inc): `sendNow` runs a test's input lines at once (Cmd_ExecuteString, as
+  the box3d and floorcal tests do); the VR swing test sends `+graboff`/`-graboff` with its mock grip, as
+  crate_grip_test.sh does (the bind itself still queues behind the waits). The run's numbers are unchanged (flat landed
+  Y 2439.7, VR 2427.2 z 116). Bars and geometry unchanged.
+- **Open**: any script-driven mock test's grip or button bind still runs only after the script's queued waits (vr_input.cpp
+  keyEvent puts controller binds first only for vr_motion_play). Putting them first for the mock backend too would match
+  the headset, but changes every script that leans on the current order: not done here.
+- **Tests**: vrropesdemo_tarzan flat 7/0, vrropesdemo_swing flat 6/0 and VR 6/0, three runs each, and also with the
+  trailing wait3000 (before the fix 1/3, 5/1, 1/1); vr_rope_touch_test 24/0, vr_rope_cut_test 27/0, rope_climb_test.sh all 11 plays pass (after merging origin/next 6f0e5199f).
