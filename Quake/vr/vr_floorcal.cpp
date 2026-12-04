@@ -2,6 +2,7 @@
 
 #include "quakedef.h"
 #include "vr_floorcal.hpp"
+#include "vr_caldemo.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -140,6 +141,10 @@ struct Session
     float              fine{0.f};   // A/X, B/Y on top (metres)
     za::String         message;
     bool               eaten[HAND_COUNT][6]{};
+    // The demonstration (vr_caldemo.cpp: the figure squeezes the trigger, crouches, touches the floor with that
+    // controller): facing you from where you looked as it began, from its start.
+    float  demoYaw{0.f};
+    double demoStart{0.0};
 };
 Session     ses;                    // seat-shared: one headset's calibration
 Outcome     outcome{Outcome::None}; // seat-shared
@@ -400,9 +405,10 @@ void drawPanel(const TrackingState& t, Shape shape)
     {
         // (the author, 2026-12-04: "You have to hold the trigger before getting to the floor. So that should be
         // explicitly mentioned"; the figure in front shows it: caldemo::Demo::Floor)
-        text += "1. Squeeze a trigger and keep holding it.\n"
-                "2. Still holding it, touch the floor with\n   that controller (tip, ring or side).\n"
-                "3. Rub or tap the floor a moment,\n   then let go of the trigger.\n\n";
+        text +=
+            "1. Squeeze a trigger and keep holding it.\n"
+            "2. Still holding it, touch the floor with\n   that controller (tip, ring or side).\n"
+            "3. Rub or tap the floor a moment,\n   then let go of the trigger.\n\n";
         if (ses.hand >= 0)
         {
             text += va("touching... %.1f cm over the floor now\n",
@@ -904,6 +910,8 @@ bool start(int returnPage, bool inSetup)
     ses.returnPage = returnPage;
     ses.world      = worldGeneration();
     ses.oldOffset  = vr_floor_offset.value;
+    ses.demoYaw    = hands::current().headAngles.y;
+    ses.demoStart  = realtime;
     outcome        = Outcome::None;
     Con_Printf("Floor Calibration: hold a trigger and touch the floor with that controller (%s)\n",
                shapeName(currentShape()));
@@ -1027,6 +1035,10 @@ void frame()
     if (ses.confirming && hs.valid)
     {
         drawGrid(hs);
+    }
+    else if (hs.valid)
+    {
+        (void)caldemo::show(hs, ses.demoYaw, caldemo::floorDemo(static_cast<float>(realtime - ses.demoStart)));
     }
     drawPanel(t, shape);
 }

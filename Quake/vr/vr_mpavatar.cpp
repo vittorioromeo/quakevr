@@ -43,6 +43,7 @@
 
 #include "vr_agarmor.hpp"
 #include "vr_avatar.hpp"
+#include "vr_caldemo.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -211,7 +212,7 @@ struct DrawnAll
     int   dollEnt[avatar::dollSlots]{}; // the body each doll slot last drew (its entity; kept while it is out of sight)
     int   addedFrame{-1};
 };
-constexpr int firstDollSlot = avatar::otherKeys - avatar::dollSlots;
+constexpr int firstDollSlot = avatar::firstDollSlot;
 // Splitscreen (split11): each seat's client reads the other players' avatars (its own player's skipped) and draws
 // them in its own pass, so each seat has its own copies, their histories and what it drew of them; one seat: seat 0's.
 struct Copies
@@ -3568,4 +3569,5 @@ bool ownCalibrationIs(const Calibration& c)
 extern "C" void VR_AddMpAvatars(void)
 {
     qvr::mpavatar::addEntities();
+    qvr::caldemo::addEntities(); // (the calibration's demonstration figure: vr_caldemo.cpp)
 }
