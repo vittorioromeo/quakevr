@@ -654,10 +654,13 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
     edict_t*      pl   = c < svs.maxclients && svs.clients[c].active ? svs.clients[c].edict : nullptr;
     const VrMove* move = pl && pl->v.health > 0.f ? server::clientMove(pl) : nullptr;
     const int     ofs  = progs::handFields(r.carryHand).pos;
-    if (!move || !(move->vrBits0 & carryGrabBit[r.carryHand]) || ofs < 0 || r.carryPoint < 0 ||
-        r.carryPoint >= static_cast<int>(r.p.size()))
+    glm::vec3     gripAt{0.f};
+    if (!r.loose || !move || hull::isFlat(pl) || !(move->vrBits0 & carryGrabBit[r.carryHand]) ||
+        !climb::handFree(pl, r.carryHand, false) || climb::gripHold(pl, r.carryHand, gripAt) || ofs < 0 ||
+        r.carryPoint < 0 || r.carryPoint >= static_cast<int>(r.p.size()))
     {
         r.carryClient = -1;
+        r.sent.clear(); // (send QVR_SVC_ROPECARRY slot=0 immediately so the client drops carrySlot)
         return false;
     }
     to   = carrySeatAt(pl, r.carryHand); // (ropephys: in the fist's middle)
