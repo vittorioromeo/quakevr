@@ -34,6 +34,7 @@
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Asin.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -78,21 +79,71 @@ struct Recorded
 constexpr Recorded standing  = {"his standing",                  1.551f,  4.3f,  -2.6f,    -0.2f, { 0.162f, 0.696f, -0.113f}, {-0.127f, 0.697f, -0.081f}};
 constexpr Recorded bellyUp   = {"his belly up (face up)",        0.240f, 79.5f,  16.2f,  -158.1f, {-0.518f, 0.153f,  0.710f}, { 0.356f, 0.134f,  0.834f}};
 constexpr Recorded upRaised  = {"his belly up, torso raised",    0.515f, 12.2f, 178.5f,    -0.6f, {-0.117f, 0.475f,  0.457f}, { 0.063f, 0.458f,  0.496f}};
+// liedown3: his take of 2026-12-04 20:06 (quakevr/poserec/2026-12-04_20-06-54.txt, the median sample; liedown3_mock.py),
+// turned 180 degrees about the vertical (the yaw + 180, the hands' x and z the other way) to lie as the take above does,
+// the feet towards +z: one body on one floor through the whole run (unturned, his sit-ups after the mock's had the head
+// turn round in a frame, which the drawn roll read as rolling onto the belly).
+constexpr Recorded handsChest = {"his face up, hands on the chest",    0.233f, 80.9f,    5.1f, -176.1f, {-0.047f, 0.273f,  0.219f}, { 0.074f, 0.279f,  0.209f}};
+constexpr Recorded situpLook  = {"his sit-up: head up, chin to chest", 0.400f, 18.5f, -176.3f,    1.6f, {-0.076f, 0.328f,  0.082f}, { 0.065f, 0.332f,  0.070f}};
+constexpr Recorded situpHalf  = {"his sit-up: halfway",                0.533f, 14.7f, -175.9f,   -0.1f, {-0.029f, 0.278f,  0.605f}, { 0.086f, 0.279f,  0.595f}};
+constexpr Recorded situpHigh  = {"his sit-up: nearly up",              0.556f, -9.4f, -177.2f,   -1.3f, {-0.050f, 0.239f,  0.533f}, { 0.093f, 0.239f,  0.527f}};
 // clang-format on
 
-// The steps, in order.
-enum Step : int
+// The mock's real neck and upper back that bend with a nod (body metres; the C7 to the skull's base is ~0.12, the upper
+// back's curl adds to it): the mock poses' anatomy, kept apart from vr_prone_back_neck (the body's model of it) so a
+// run with that at 0 shows the straight trunk's reading of the same poses.
+constexpr float MOCK_BEND = 0.2f;
+
+// The steps, in order: what each poses and what it checks.
+enum class Kind : int
 {
-    Standing,
-    FaceUp,
-    Sit0, // the mock sit-up: SIT_STEPS angles from 0 by SIT_STEP
-    Raised = Sit0 + 6,
-    FaceUpAgain,
-    StandUp,
-    STEPS
+    Standing, // his standing (the first: measures the eye's lift over the tracked height)
+    StandUp,  // his standing again: up from the back
+    Flat,     // a recorded face-up pose: the trunk and the legs flat
+    Tuck,     // his face up, the head nodded about the drawn neck to a forward `a` degrees over the floor (towards the
+              // feet), the eye `b` metres higher: looking along the body at the torso, lying flat: the trunk flat
+    Sit,      // the mock sit-up at `a` degrees
+    HisSitup, // a recorded sit-up: the trunk `a` .. `b` degrees up from the hips on the floor
+    Raised,   // his on the elbows (liedown2): 18 .. 35
 };
-constexpr int   SIT_STEPS = 6;
-constexpr float SIT_STEP  = 10.f;
+
+struct StepDef
+{
+    Kind            kind;
+    const Recorded* rec;
+    float           a, b;
+};
+
+// (His sit-up bounds, liedown3: his head and shoulders up, chin to chest (eyes 0.40 m, the skull's base 0.30) is the
+// neck and the upper back bending (vr_prone_back_neck), the trunk nearly flat (the straight trunk read 11 deg); halfway
+// (0.53 m) and nearly up (0.56 m, looking down past the level) rise from the hips (the straight trunk read 26 and 32,
+// the nod's share in them; the bent one 21 and 26 at 0.15).)
+// clang-format off
+constexpr StepDef steps[] = {
+    {Kind::Standing, &standing,   0.f,   0.f},
+    {Kind::Flat,     &bellyUp,    0.f,   0.f},
+    {Kind::Flat,     &handsChest, 0.f,   0.f},
+    {Kind::Tuck,     &handsChest, 60.f,  0.f},
+    {Kind::Tuck,     &handsChest, 40.f,  0.f},
+    {Kind::Tuck,     &handsChest, 25.f,  0.f},
+    {Kind::Tuck,     &handsChest, 40.f,  0.04f},
+    {Kind::Tuck,     &handsChest, 25.f,  0.06f},
+    {Kind::HisSitup, &situpLook,  -3.f,  8.f},
+    {Kind::HisSitup, &situpHalf,  14.f,  32.f},
+    {Kind::HisSitup, &situpHigh,  18.f,  38.f},
+    {Kind::Flat,     &handsChest, 0.f,   0.f},
+    {Kind::Sit,      nullptr,     0.f,   0.f},
+    {Kind::Sit,      nullptr,     10.f,  0.f},
+    {Kind::Sit,      nullptr,     20.f,  0.f},
+    {Kind::Sit,      nullptr,     30.f,  0.f},
+    {Kind::Sit,      nullptr,     40.f,  0.f},
+    {Kind::Sit,      nullptr,     50.f,  0.f},
+    {Kind::Raised,   &upRaised,   18.f,  35.f},
+    {Kind::Flat,     &bellyUp,    0.f,   0.f},
+    {Kind::StandUp,  &standing,   0.f,   0.f},
+};
+// clang-format on
+constexpr int STEPS = static_cast<int>(sizeof(steps) / sizeof(steps[0]));
 
 struct Measure
 {
@@ -112,6 +163,7 @@ struct Game
     int   step{0};
     int   frames{0};
     int   total{0};
+    int   hold{-1}; // vr_prone_situp_test <step>: the step to stop at, the pose held (-1: the whole run)
     bool  posed{false};
     bool  roseWhileLying{false}; // a lying step: any frame not lying once it was (lying down from standing takes some)
     bool  lain{false};
@@ -157,7 +209,8 @@ void print(const char* name, const Measure& m, const hands::State& s)
 {
     Con_Printf(
         "%s: %s: trunk %.1f deg over the floor; over the floor (units): pelvis %.1f chest %.1f hips %.1f knees %.1f "
-        "feet %.1f; legs' steepest %.1f deg; head pitch %.1f, eye %.1f over the floor; body pitch %.1f, roll %.1f\n",
+        "feet %.1f; legs' steepest %.1f deg; head pitch %.1f, eye %.1f over the floor; body pitch %.1f, roll %.1f; neck "
+        "bend %.1f up, %.1f along\n",
         NAME,
         name,
         m.trunk,
@@ -170,7 +223,9 @@ void print(const char* name, const Measure& m, const hands::State& s)
         s.headAngles.x,
         s.head.z - floorUnder(s.playerOrigin),
         bodyPitch.angle,
-        proneroll::drawnRoll());
+        proneroll::drawnRoll(),
+        bodyPitch.neckShift.z,
+        glm::length(glm::vec2{bodyPitch.neckShift.x, bodyPitch.neckShift.y}));
 }
 
 struct Hull
@@ -226,23 +281,26 @@ void mockAngles(const glm::vec3& f, const glm::vec3& r, float& pitch, float& yaw
 // The mock sit-up at `angle` degrees: the hips on the floor at the back's rest (vr_prone_back_hip_floor), the trunk
 // (the drawn body's own length and its torso's offset behind the neck) raised about them, the head on the neck nodding
 // towards the chest 10 + the angle, the hands in front of the chest. The body lies along +z (the feet that way,
-// as his take), its hips at z = the trunk's length.
+// as his take), its hips at z = the trunk's length. (liedown3: the nod bends the top vr_prone_back_neck of the trunk,
+// spread over it: the skull's base off the straight trunk's top by the chord at half the nod, backNeckShift's model.)
 void mockSitUp(float angle)
 {
     const float     m2u  = units::metresToUnits();
     const float     body = detail::bodyScale(); // tracking metres per body metre
     const float     len  = glm::distance(bind().pos[Pelvis], bind().pos[Head]) * body;
     const float     back = vr_body_torso_back.value * body;
+    const float     bend = MOCK_BEND * body;
     const float     hip  = (vr_prone_back_hip_floor.value - game.eyeLift) / m2u;
     const float     t    = glm::radians(angle);
     const float     nod = glm::radians(10.f + angle); // (at 40 the face looks along the body at the feet, past it down)
     const glm::vec3 d{0.f, za::sin(t), -za::cos(t)};  // the hips to the neck
     const glm::vec3 n{0.f, za::cos(t), za::sin(t)};   // the belly's side
     const glm::vec3 hips{0.f, hip, len};
-    const glm::vec3 neck = hips + d * len + n * back;
-    const glm::vec3 hf   = n * za::cos(nod) - d * za::sin(nod);
-    const glm::vec3 hu   = d * za::cos(nod) + n * za::sin(nod);
-    const glm::vec3 eye  = neck + (hf * vr_body_eye_forward.value + hu * vr_body_eye_up.value) * body;
+    const glm::vec3 chord = d * za::cos(0.5f * nod) + n * za::sin(0.5f * nod);
+    const glm::vec3 neck  = hips + d * (len - bend) + chord * bend + n * back;
+    const glm::vec3 hf    = n * za::cos(nod) - d * za::sin(nod);
+    const glm::vec3 hu    = d * za::cos(nod) + n * za::sin(nod);
+    const glm::vec3 eye   = neck + (hf * vr_body_eye_forward.value + hu * vr_body_eye_up.value) * body;
     const glm::vec3 right{-1.f, 0.f, 0.f}; // face up, the head towards -z: his right is -x
     float           pitch = 0.f, yaw = 0.f, roll = 0.f;
     mockAngles(hf, right, pitch, yaw, roll);
@@ -261,6 +319,44 @@ void mockSitUp(float angle)
            hand.x + 0.15f,
            hand.y,
            hand.z));
+}
+
+// His face-up pose with the head nodded towards the feet (the skull's base: the eye vr_body_eye_forward and
+// vr_body_eye_up off it along the head's own axes; the neck bending under it, MOCK_BEND) to a forward `pitch` degrees
+// over the floor, the eye `lift` metres higher, the hands on the chest as his (the body along +z as mockSitUp's).
+void mockTuck(const Recorded& p, float pitch, float lift)
+{
+    const float     body = detail::bodyScale();
+    const auto      fwd  = [](float a) { return glm::vec3{0.f, za::sin(a), za::cos(a)}; };
+    const auto      up   = [](float a) { return glm::vec3{0.f, za::cos(a), -za::sin(a)}; };
+    const float     p0   = glm::radians(180.f - p.pitch); // his: the head tipped back past the vertical
+    const float     p1   = glm::radians(pitch);
+    const glm::vec3 eye0{0.f, p.eye, 0.f};
+    const glm::vec3 neck0 = eye0 - (fwd(p0) * vr_body_eye_forward.value + up(p0) * vr_body_eye_up.value) * body;
+    // (the nod bends a real neck and upper back, MOCK_BEND long, from the flat trunk's top: the skull's base comes up
+    // and towards the feet along the chord at half the nod)
+    const float     bend = MOCK_BEND * body;
+    const float     half = 0.5f * glm::radians(za::max(0.f, 90.f - pitch));
+    const glm::vec3 neck = neck0 + glm::vec3{0.f, 0.f, bend} + glm::vec3{0.f, za::sin(half), -za::cos(half)} * bend;
+    const glm::vec3 hf = fwd(p1), hu = up(p1);
+    const glm::vec3 eye = neck + (hf * vr_body_eye_forward.value + hu * vr_body_eye_up.value) * body +
+                          glm::vec3{0.f, lift, 0.f};
+    float           mp = 0.f, my = 0.f, mr = 0.f;
+    mockAngles(hf, glm::cross(hf, hu), mp, my, mr);
+    Cbuf_InsertText(
+        va("vr_mock_hand head %g %g %g %g %g %g\nvr_mock_hand main %g %g %g\nvr_mock_hand off %g %g %g\n",
+           eye.x,
+           eye.y,
+           eye.z,
+           mp,
+           my,
+           mr,
+           p.main[0],
+           p.main[1],
+           p.main[2],
+           p.offh[0],
+           p.offh[1],
+           p.offh[2]));
 }
 
 void finish(const char* why)
@@ -293,53 +389,99 @@ void flatChecks(const Measure& m, const char* name)
           m.legSlope);
 }
 
+void pose(const StepDef& d)
+{
+    switch (d.kind)
+    {
+        case Kind::Sit:
+            mockSitUp(d.a);
+            break;
+        case Kind::Tuck:
+            mockTuck(*d.rec, d.a, d.b);
+            break;
+        default:
+            mockRecorded(*d.rec);
+            break;
+    }
+}
+
+void stepName(const StepDef& d, char* name, size_t size)
+{
+    if (d.kind == Kind::Sit)
+    {
+        snprintf(name, size, "sit-up at %.0f deg", d.a);
+    }
+    else if (d.kind == Kind::Tuck)
+    {
+        snprintf(name, size, "his face up, looking %.0f deg over the floor at the torso, the eye %.2f m higher", d.a, d.b);
+    }
+    else if (d.kind == Kind::StandUp)
+    {
+        snprintf(name, size, "standing up");
+    }
+    else
+    {
+        snprintf(name, size, "%s", d.rec->name);
+    }
+}
+
+void lyingChecks(const Hull& h, const char* name)
+{
+    check(h.prone && h.back && !game.roseWhileLying,
+          "%s: lying on the back all along (lying %d, on the back %d, up or crouched on some frame %d)",
+          name,
+          h.prone ? 1 : 0,
+          h.back ? 1 : 0,
+          game.roseWhileLying ? 1 : 0);
+    check(backShare() > 0.9f,
+          "%s: drawn on the back (the drawn roll %.1f, the back's share %.2f > 0.9)",
+          name,
+          proneroll::drawnRoll(),
+          backShare());
+}
+
+void legsChecks(const Measure& m, const char* name)
+{
+    check(m.kneeZ < m.pelvisZ + 0.5f && m.legSlope < 6.f,
+          "%s: the legs flat (knees %.1f over the floor, the pelvis %.1f; steepest %.1f deg)",
+          name,
+          m.kneeZ,
+          m.pelvisZ,
+          m.legSlope);
+}
+
 void frame(const Body& b, const hands::State& s)
 {
     Game& g = game;
     g.frames++;
-    if (++g.total > 72 * 120)
+    if (++g.total > 72 * 200)
     {
         finish("timed out");
         return;
     }
-    const int  sit     = g.step - Sit0;
-    const bool sitting = sit >= 0 && sit < SIT_STEPS;
+    const StepDef& d = steps[g.step];
     if (!g.posed)
     {
-        if (g.step == Standing || g.step == StandUp)
-        {
-            mockRecorded(standing);
-        }
-        else if (g.step == FaceUp || g.step == FaceUpAgain)
-        {
-            mockRecorded(bellyUp);
-        }
-        else if (g.step == Raised)
-        {
-            mockRecorded(upRaised);
-        }
-        else
-        {
-            mockSitUp(static_cast<float>(sit) * SIT_STEP);
-        }
+        pose(d);
         g.posed          = true;
         g.frames         = 0;
         g.roseWhileLying = false;
         return;
     }
-    const Hull h = hullNow();
-    if (g.step != Standing && g.step != StandUp)
+    const Hull h       = hullNow();
+    const bool upright = d.kind == Kind::Standing || d.kind == Kind::StandUp;
+    if (!upright)
     {
         g.lain           = g.lain || h.prone;
         g.roseWhileLying = g.roseWhileLying || (g.lain && !h.prone);
     }
     bool settled = false;
-    switch (g.step)
+    switch (d.kind)
     {
-        case Standing:
+        case Kind::Standing:
             settled = g.frames >= 36 && !h.prone;
             break;
-        case StandUp:
+        case Kind::StandUp:
             settled = g.frames >= 18 && !h.prone;
             break;
         default:
@@ -350,22 +492,8 @@ void frame(const Body& b, const hands::State& s)
     {
         return;
     }
-    char name[96];
-    if (sitting)
-    {
-        snprintf(name, sizeof(name), "sit-up at %.0f deg", static_cast<float>(sit) * SIT_STEP);
-    }
-    else
-    {
-        snprintf(name,
-                 sizeof(name),
-                 "%s",
-                 g.step == Standing      ? standing.name
-                 : g.step == FaceUp      ? bellyUp.name
-                 : g.step == FaceUpAgain ? "his belly up again"
-                 : g.step == Raised      ? upRaised.name
-                                         : "standing up");
-    }
+    char name[160];
+    stepName(d, name, sizeof(name));
     if (!settled)
     {
         check(false,
@@ -380,68 +508,62 @@ void frame(const Body& b, const hands::State& s)
     {
         const Measure m = measure(b, s);
         print(name, m, s);
-        switch (g.step)
+        switch (d.kind)
         {
-            case Standing:
+            case Kind::Standing:
                 g.eyeLift = (s.head.z - floorUnder(s.playerOrigin)) - s.headHeight * units::metresToUnits();
                 Con_Printf("%s: standing: the eye %.2f units over the box's floor less the tracked height\n", NAME, g.eyeLift);
                 check(!h.prone, "%s: not lying (crouched %d)", name, h.crouched ? 1 : 0);
                 break;
-            case FaceUp:
-            case FaceUpAgain:
-                check(h.prone && h.back && !g.roseWhileLying,
-                      "%s: lying on the back all along (lying %d, on the back %d, up or crouched on some frame %d)",
-                      name,
-                      h.prone ? 1 : 0,
-                      h.back ? 1 : 0,
-                      g.roseWhileLying ? 1 : 0);
-                flatChecks(m, name);
-                g.flat = m;
-                break;
-            case Raised:
-                check(h.prone && h.back && !g.roseWhileLying,
-                      "%s: still lying on the back (lying %d, on the back %d, up or crouched %d)",
-                      name,
-                      h.prone ? 1 : 0,
-                      h.back ? 1 : 0,
-                      g.roseWhileLying ? 1 : 0);
-                // (His take: eyes 0.515 m, the head nearly upright looking over the feet. The skull's base (the
-                // drawn neck) 0.42 m up, 0.6 m from the hip joints at 0.1: that line 32 degrees up, the back 7 under
-                // it -- about 25 degrees.)
-                check(m.trunk > 18.f && m.trunk < 35.f && m.pelvisZ < vr_prone_back_hip_floor.value + 1.f,
-                      "%s: the trunk %.1f deg up from the hips (18 .. 35), the pelvis %.1f over the floor (< %.1f)",
-                      name,
-                      m.trunk,
-                      m.pelvisZ,
-                      vr_prone_back_hip_floor.value + 1.f);
-                check(m.kneeZ < m.pelvisZ + 0.5f && m.legSlope < 6.f,
-                      "%s: the legs flat (knees %.1f over the floor, steepest %.1f deg)",
-                      name,
-                      m.kneeZ,
-                      m.legSlope);
-                break;
-            case StandUp:
+            case Kind::StandUp:
                 check(!h.prone, "%s: up from the back in %d frames", name, g.frames);
                 break;
-            default:
+            case Kind::Flat:
+            case Kind::Tuck:
+                lyingChecks(h, name);
+                if (d.b > 0.f)
+                {
+                    // (the head a little higher than the nod alone takes it: the shoulders just leaving the floor)
+                    check(m.trunk > -3.f && m.trunk < 9.f,
+                          "%s: the trunk %.1f deg over the floor (a little: -3 .. 9)",
+                          name,
+                          m.trunk);
+                    legsChecks(m, name);
+                }
+                else
+                {
+                    flatChecks(m, name);
+                }
+                break;
+            case Kind::Raised:
+            case Kind::HisSitup:
+                lyingChecks(h, name);
+                // (His on the elbows: eyes 0.515 m, the head nearly upright looking over the feet. The skull's base
+                // (the drawn neck) 0.42 m up, 0.6 m from the hip joints at 0.1: that line 32 degrees up, the back 7
+                // under it -- about 25 degrees.)
+                check(m.trunk > d.a && m.trunk < d.b && m.pelvisZ < vr_prone_back_hip_floor.value + 1.f,
+                      "%s: the trunk %.1f deg up from the hips (%.0f .. %.0f), the pelvis %.1f over the floor (< %.1f)",
+                      name,
+                      m.trunk,
+                      d.a,
+                      d.b,
+                      m.pelvisZ,
+                      vr_prone_back_hip_floor.value + 1.f);
+                legsChecks(m, name);
+                break;
+            case Kind::Sit:
             {
-                const float want = static_cast<float>(sit) * SIT_STEP;
-                if (sit == 0)
+                if (d.a == 0.f)
                 {
                     g.sitPelvis = m.pelvis;
                 }
                 const glm::vec2 moved{m.pelvis.x - g.sitPelvis.x, m.pelvis.y - g.sitPelvis.y};
-                check(h.prone && h.back && !g.roseWhileLying,
-                      "%s: lying on the back all along (lying %d, on the back %d, up or crouched %d)",
-                      name,
-                      h.prone ? 1 : 0,
-                      h.back ? 1 : 0,
-                      g.roseWhileLying ? 1 : 0);
-                check(za::abs(m.trunk - want) < 5.f,
+                lyingChecks(h, name);
+                check(za::abs(m.trunk - d.a) < 5.f,
                       "%s: the drawn trunk %.1f deg up (the sit-up's %.0f, within 5); head pitch %.1f",
                       name,
                       m.trunk,
-                      want,
+                      d.a,
                       s.headAngles.x);
                 check(m.pelvisZ < vr_prone_back_hip_floor.value + 1.f && glm::length(moved) < 2.f,
                       "%s: the hips on the floor where they lay: the pelvis %.1f over the floor (< %.1f), %.1f units off "
@@ -450,14 +572,17 @@ void frame(const Body& b, const hands::State& s)
                       m.pelvisZ,
                       vr_prone_back_hip_floor.value + 1.f,
                       glm::length(moved));
-                check(m.kneeZ < m.pelvisZ + 0.5f && m.legSlope < 6.f,
-                      "%s: the legs flat (knees %.1f over the floor, steepest %.1f deg)",
-                      name,
-                      m.kneeZ,
-                      m.legSlope);
+                legsChecks(m, name);
                 break;
             }
         }
+    }
+    if (g.step == g.hold)
+    {
+        // (vr_prone_situp_test <step>: held there, the pose kept, for a look from his eyes; the shot, then the line)
+        g.on = false;
+        Cbuf_AddText(va("screenshot\necho %s: held at step %d\n", NAME, g.hold));
+        return;
     }
     if (++g.step >= STEPS)
     {
@@ -467,7 +592,8 @@ void frame(const Body& b, const hands::State& s)
     g.posed = false;
 }
 
-// vr_prone_situp_test: a headset game (vrActive: the mock) on a map.
+// vr_prone_situp_test [<step>]: a headset game (vrActive: the mock) on a map; with a step (0 .. the steps' count - 1),
+// it stops there with the pose held and takes a screenshot (the view from his eyes: liedown3's shots).
 void situpTest_f()
 {
     tally.reset();
@@ -477,8 +603,9 @@ void situpTest_f()
         return;
     }
     proneroll::reset();
-    game    = Game{};
-    game.on = true;
+    game      = Game{};
+    game.on   = true;
+    game.hold = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, STEPS - 1) : -1;
 }
 
 } // namespace

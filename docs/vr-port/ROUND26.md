@@ -22426,6 +22426,47 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+
+## liedown3: on the back, a nodded head bends the neck: the torso stays flat looking at it (branch agent/liedown3, 2026-12-04)
+
+His VR note (2026-12-04 20:05): flat on the back "looking upwards a little bit towards my torso ... the in-game torso is
+very angled towards the ceiling, like 45 degrees, so it's covering almost all my view"; it should lie flat "unless I raise
+my head a little bit in a sit-up-like motion".
+
+- **Why**: the lying pitch hung a straight trunk from the skull's base (the eye less vr_body_eye_forward/_up along the
+  head's axes). Looking at your torso lying flat bends the neck (chin to chest): the skull's base lifts off the floor
+  while the shoulders stay down, and the straight trunk read that lift as a sit-up. His take's "head up, chin to chest"
+  (eyes 0.40 m, the skull's base 0.30) drew an 11 deg trunk; a nod alone (the mock's neck bending 0.2 m) 3-8 deg, a nod
+  with the eye 4-6 cm higher 10-14. No face-up pose of his reaches 45 deg in the mock while the drawn roll stays on the
+  back; the 45-ish torso across the view shows when the drawn roll leaves the back (a first run of the test turned his
+  head 180 deg in one frame between poses: drawn roll -25, i.e. belly down, trunk 23.6 deg, in front of the face). If he
+  still sees it, the roll is the suspect (see "To record").
+- **Now** (vr_avatar_pitch.cpp backNeckShift, updateBodyPitch; vr_avatar.cpp solveTorso): lying on the back (the drawn
+  roll's backShare), the head's up past the trunk's line is a neck bend spread over **vr_prone_back_neck** (0.15 body
+  metres of neck and upper back; Tunables > Body > Lying on the Back > Neck Bend; 0 = the old straight trunk): the
+  skull's base sits on the chord at half the bend, so the pitch solves the trunk under it (a few rounds, never lower
+  than lying flat) and solveTorso moves the trunk's top by BodyPitch::neckShift, the head staying at the eye (the
+  collapsed neck bone spans the bend; others' copies unchanged). Head pitch alone no longer lifts the trunk; the trunk
+  rises with the skull's real height over what the bend explains.
+- **Numbers** (his takes in the mock, his scale 1.2 / height 1.5558 / floor -24.448; drawn trunk deg over the floor,
+  before (vr_prone_back_neck 0) -> after (0.15); pelvis 3.5 units, legs under 3 deg, knees within 0.3 of the pelvis in all):
+  face up looking at the ceiling (both takes) -1.1 / -2.0 -> same; face up nodding to look 60 / 40 / 25 deg over the floor
+  at the torso 2.8 / 5.9 / 8.0 -> 0.1 / 1.0 / 1.7; the same with the eye 4 / 6 cm higher 9.9 / 14.2 -> 5.5 / 8.6; his
+  sit-up "head up, chin to chest" 11.3 -> 4.7, "halfway" 26.0 -> 20.9, "nearly up" 32.3 -> 26.0; on the elbows (liedown2
+  take) 24.2 -> 18.7; the mock sit-up (the neck bending with the nod) 0..50: 1.6 / 13.3 / 24.9 / 36.4 / 46.9 / 58.2 ->
+  1.4 / 11.9 / 22.5 / 33.1 / 43.2 / 54.5. View from his eyes (nod 25, head up; before / after):
+  scratch/liedown3_view.png in the tree (not committed): the body in the lower third either way at these angles.
+- **Test** vr_prone_situp_test (vr_avatar_situp.cpp, now a table of steps; run with `vr_world_scale 1.2;
+  vr_height_calibration 1.5558; vr_floor_offset -24.448` first): adds his new take's poses (turned 180 deg to lie as the
+  first take, one body on one floor), five nods to the torso (flat within 3 / under 9 with the eye higher), his three
+  sit-up poses (-3..8, 14..32, 18..38), and every lying step drawn on the back (backShare > 0.9). 91/0 (before: 83/8).
+  `vr_prone_situp_test <step>` stops at a step with the pose held and takes a screenshot. Others: vr_prone_back_test 16/0,
+  vr_body_lie_test vr 6/0, vr_body_pitch_test 30/0, prone_test 32/0, tunables_test 15/0, mp_body passed;
+  vr_prone_roll_test 44/1 ("belly again" roll step 11.87 > 8) the same with vr_prone_back_neck 0: not this change.
+- **His data**: enough for the nod and the sit-up's three heights. **To record** if the torso still rises across the
+  view: a continuous take (Options > Advanced > Motion Recorder, or `vr_motion_record liedown`, then `vr_motion_stop`) of: lie down on
+  the back from standing, look at the ceiling 3 s, tilt the head to look at the torso 3 s, back, then the slow sit-up;
+  that shows whether the drawn roll leaves the back on the way, which held poses cannot.
 ## calibpanels: the calibration room's side boards as world menu panels, Calibrations on the right, Calibration Settings on the left (branch agent/calibpanels, 2026-12-04)
 
 His VR note (2026-12-04 19:59): the right board's text replaced by an interactive world menu with what it named (quick access

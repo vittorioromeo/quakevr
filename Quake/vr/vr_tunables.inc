@@ -3480,6 +3480,7 @@ QVR_TUNABLE(vr_prone_back_clear_pitch, "70") // degrees: lying down, your head l
 QVR_TUNABLE(vr_prone_back_settle, "0.5") // seconds lying down before the back's higher rise holds
 // (liedown2, vr_avatar_pitch.cpp updateBodyPitch; ROUND26.md, "liedown2")
 QVR_TUNABLE(vr_prone_back_hip_floor, "3.5") // units the hips (the pelvis joint) rest over the floor lying on the back in a headset: the trunk lies flat or rises from them as a sit-up (vr_prone_hip_floor's, belly down)
+QVR_TUNABLE(vr_prone_back_neck, "0.15") // metres (the body's) of neck and upper back that bend lying on the back in a headset: a head nodded to the chest lifts the trunk less (liedown3)
 // The arm-swing sprint (vr_armrun, vr_armrun.cpp): its speeds, ramps and what counts as swinging the arms as in running.
 // His values (armsprint3: his tunables.cfg of 2026-12-03, note vrtesthall_2026-12-03_00-50-25 "feels better now. I tweaked
 // some values"); vr_armrun_leniency scales the thresholds (minspeed .. grace) all at once.
