@@ -23061,3 +23061,23 @@ the quicksave brought it back the same way.
   tile/brick grids score 0.45-0.83, noisy stone, rock, metal 0.01-0.37; id1's textures have no relief companions: the
   bundle leaves stock textures out, so id1 uses the pixel path). Left: the Debug > Grass page and its commands, the
   marks sync, the mask overlay, the shipped marks file, the test (vr_grass_grout_test) and a rotated/scaled test map.
+
+## Teleporter edges: the chasing dog follows you through the gate every run (branch agent/gatemonreg, 2026-12-05)
+
+- **Not a regression**: teleporter_edges_test.sh's `monster` case (a dog chasing the player through FA's flush player
+  gate, vr_portals_monsters 1: one seamless crossing) failed 5 of 5 on origin/next and 4 of 5 on 776fc42e7 (before
+  grasslift): a flake since navtrail (2026-11-13, vr_nav_trail). The test put the player past the wall with a setpos, so
+  he left no trail through the gate: the dog lost him (`trail 1: to -256 600 24 (his way 0 0 0)`, vr_stealth_debug 1),
+  walked to his old place and searched about it, wandering into the gate by chance (seeds 1 and 7 of 1-10). With
+  vr_stealth_meter 0 a monster doesn't see through gates (VR_Stealth_GateSight needs the meter), as designed.
+- **The fix (test only)**: the player now walks through the gate (vr_mock_stick, 60 frames: carried to 928, stops near
+  y 1036), as a real player gets there, and the dog follows his trail through it; the server's random numbers are
+  seeded (`sv_random_seed ${SEED:-1}`): the same run every time. Seeds 1-12: every one passes, the dog out at y 934
+  (16-unit step) or 928.2 (30.6).
+- **The control** (vr_portals_monsters 0, Quake's teleport) was 60-128 units because the searching dog reached the
+  trigger from anywhere; chasing straight it is 70.5 or 78.4 over seeds 1-10 (its last run step before the trigger),
+  inside the unchanged 60-110 bar.
+- Tests: monster case 5/5 both (out at 934, 1 crossing; control 70.5). ogreinvis_step 508/0, ogreinvis_load 33/0.
+  vr_grass_test 53/6 on origin/next, not from this work: the promoted grass tunables (0ec2f6284: vr_grass_crush 84->60,
+  bend, spring, root) make its "nearly flat" and smoothness checks fail; with the old values it is 59/0.
+- Open: teleporters_test.sh chase still uses the setpos (with 3 to 8 seeded tries); it could walk through the same way.
