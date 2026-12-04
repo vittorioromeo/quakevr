@@ -61,7 +61,7 @@ inline constexpr Tunable vr_monster_lean{"vr_monster_lean", "1", tunableValue("1
 inline constexpr Tunable vr_monster_lean_spread{"vr_monster_lean_spread", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_monster_lean_react{"vr_monster_lean_react", "0.4", tunableValue("0.4")};
 #else
-extern Tunable tunables[3160]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3163]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_mirror_unfocused_hz = tunables[40];
 inline constexpr Tunable& vr_melee_carried_blade_stab = tunables[108];
 inline constexpr Tunable& vr_maps_fetch = tunables[147];

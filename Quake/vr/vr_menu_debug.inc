@@ -575,6 +575,9 @@ za::Vector<Item> pageDebugLogging()
         command("Grass: Walker Crossing", "vr_grass_walk")
             .help("vr_grass_walk [speed]: an unseen walker crosses the grass 80 units ahead of you, left to right: "
                   "watch the blades curve away from its feet and spring back behind it (Tunables > Graphics > Grass)."),
+        command("Grass: Bend Trace", "vr_grass_trace")
+            .help("vr_grass_trace [speed] [offset]: the walker crossing, and the bend of a blade 12 units past its path "
+                  "printed every frame, then the most it moved in a frame and its most jolt (a stair step: a big jolt)."),
         command("Grass: GPU Probe", "vr_grass_probe")
             .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
                   "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),

@@ -22884,3 +22884,69 @@ nearest-filtered texels, wide pointed blades in tufts with bare floor between, d
   vrcalibration: 0 missing (it names no menu paths). Screenshots: scratch/grassmenu_{before,after}_{vr,flat}.png.
 - **Open**: Debug > Tunables > Graphics > Grass's Gust Speed help still says "Options > Graphics > Grass Wind" (the
   grassbend worker owns that page): now Advanced Settings > Graphics > Grass Wind.
+## grassbend: a smooth bend from the root, grass crushed flat under bodies, grass on e1m4's mossy ground (branch agent/grassbend, 2026-12-04)
+
+His words: the bend "seems low fps", "mostly affects the upper part of the blades", "the tufts cannot be crushed flat even
+if I set the angle to a big value"; "in E1M4 there is a grassy floor texture ... it doesn't seem to spawn grass".
+
+- **The "low fps" bend** was the wake: every 1/15 s each mover dropped a wake point at full strength (0.72 of a body's
+  bend) on top of its live bend, so a blade near it stepped 10-20 degrees at once, 15 times a second; wake points were
+  dropped at strength 0.03 (a last step of a few degrees). Now a wake point's bend fades in over one sample's time
+  (smoothstep over TRAIL_SAMPLE) and is dropped only below 0.004. Also: a monster's velocity is its last two updates'
+  (constant between them; from the lerped origin it grew from 0 after every update, turning the push 10 times a
+  second), the push turns toward the motion by speed (no snap at 1 u/s), the wake's sample clock restarts with a map's
+  (it waited for the old map's time), the wake holds 64 points (48 overflowed with two movers).
+- **vr_grass_trace [speed] [offset]** (Debug > Grass: Bend Trace): the walker crosses 80 ahead, the bend of a blade 12
+  beyond its path printed every frame, then "most in a frame" and "most jolt" (a frame's move minus the one before: a
+  stair step is a jolt as big as the step). His tunables, e1m3, 160 u/s, 216 frames: before (grasslook) the blade went
+  32.6 -> 49.1 in one frame (jolt 16.5 deg), held at 49 (the old curve's most, even at bend_max 120) and dropped in
+  steps of ~1 deg at the end; after: 0, 0.2, 4.3, 12.4, 23, 35, 47, 57, 66, 73, 79, 84, 86 (laid flat by the
+  crush), back up smoothly over vr_grass_recover, most jolt 4.0 deg (the walker's edge coming on: its falloff band
+  crossed in 8 frames). Traces: scratch/grassbend_trace_before.txt / _after.txt (dagger tree).
+- **Bend from the root**: grass_vertex_shader's spine: segment k (middle s) tilted by lean * s^1.4 (the blade's own droop
+  and the wind, as before) plus push * (vr_grass_bend_root + (1 - root) * s): a pushed blade leans over from the ground
+  and curves on up, its length kept. Each segment at most vr_grass_bend_max and never past 88 degrees (SEGMENT_MOST):
+  no blade into the floor (bend_max past 88 now means "may lie on the floor").
+- **Crushed flat**: emitters now sit at a body's bottom and carry a footprint (GrassEmitterCrush: x footprint, y crush,
+  signed): you (16, your feet), the walker, monsters/items (their model's half width, not shots), Box3D props (their
+  half width; bottom at the body's origin + mins.z: forEachNearbyBody now gives footprint and half height) and ragdoll
+  limbs (7, 5 thick). A root inside a footprint (falloff 0.75..1.2 of it) under a body whose bottom is below half the
+  blade's height is crushed: its segments go toward a straight line vr_grass_crush degrees off upright (84), along the
+  blade's own forward (splayed out of its tuft), the cap raised to the crush (at most 88). The most crush wins (no sum).
+  Wake points keep their crush (the strength without the fade-in), so blades walked over stay down and spring back
+  over vr_grass_recover with vr_grass_spring's swing. Tunables (Graphics > Grass): Bend: From the Root (0.45), Crush:
+  Flatness (84 deg, 0 off), Crush: Radius (1x the body's half width).
+- Not covered: something lifted straight up or removed while still (a jump, a crate picked up, a gibbed body) leaves
+  no wake point (wakes are sampled only for horizontal movers), so its tuft stands up within a frame or two rather
+  than springing back.
+- **e1m4's grass (wgrnd1_6)**: the wizard set's copies of ground1_* (wgrnd1_5/6/8) matched none of kLandGrass ("ground"
+  is not in "wgrnd"); "wgrnd" added (also AD's wgrnd_blend2), and "rtex080" (AD ad_magna: a grass texture). e1m4 now
+  grows 27.9k blades on 126 wgrnd1_6 faces (scratch/grassbend_e1m4.png: on/off). vine1_2 (e1m4: 85 floor faces) stays
+  out: they are the floor of a flooded room, roots on stone under water (scratch/grassbend_e1m4_vine.png).
+- **Texture audit** (scratch/grassbend_texaudit.py <quake dir> <out> <games>: every map's up-facing faces per texture
+  from paks and loose maps, the name rule's verdict, mean colour, a thumbnail sheet of unmatched floor textures;
+  `--green` only greenish ones). Unmatched natural-looking floor textures (floor faces; maps):
+
+  | texture | id1 | hipnotic | rogue | AD | looks like | verdict |
+  |---|---|---|---|---|---|---|
+  | wgrnd1_6 | 400 (e2m4, e1m4, e2m6) | 106 (hip2m6) | - | - | ground1_6: moss and rocks | added |
+  | wgrnd1_5 | 96 (e1m3) | - | - | - | ground1_5: dark earth | added |
+  | wgrnd1_8 | 41 (e2m6) | - | - | - | ground1_8: mossy stone | added |
+  | wgrnd_blend2 | - | - | - | 27 (ad_swampy) | ground/swamp blend | added |
+  | rtex080 | - | - | - | 21 (ad_magna) | grass blades | added |
+  | uwall1_2 | 21 (e1m1, e3m1) | 228 (hip1m5, start) | 158 (r1m1) | - | green-khaki moss pattern | not added: a wall texture; wants a look in hip1m5/r1m1 |
+  | rock4_2, rock1_2 | 138 / 76 | 806 / 66 | 58 / 51 | 145 / 7 | mossy rock | not added (rock: kelp under water only) |
+  | rtex100 | - | - | - | 72 (ad_magna) | mottled green-brown | not added: unclear |
+  | stone1_5 | 20 (e4m3) | - | - | - | yellow-green speckled stone | not added |
+  | vine1_2 | 96 (e1m4, e4m6) | - | - | - | roots on stone | not added (under water in e1m4) |
+
+  Everything else unmatched on floors is metal, brick, tile, wood, tech or plain rock. AD's own grass, swamp, ground and
+  dirt textures already match (wgrnd1_grass, wswamp*, ground1_5b*, grass_floor1, hedgerow1, c_dirt4...).
+- Proof (dagger tree scratch/): grassbend_shots.png (e1m4's field, his tunables, low-res mock eyes: the walker
+  crossing, its wake springing back, a crate on the grass, looking down at your feet); grassbend_e1m4.png.
+- Tests: vr_grass_test 55/0 (new: wgrnd1_6 is grass; a pushed blade leans from its root (root segment >= 40% of the
+  push) and curves on up; a crushed blade lies 80..88 deg off upright, above the floor; the blade under your feet lies
+  nearly flat (84); the walker lays a blade down and it stands again, most jolt under 8 deg (16.5 before); a crate
+  dropped on the grass presses the blade under it flat (84, its bottom 0.4 over the floor)). vr_multiview_check 100/0;
+  gles_render (-glescompat, -glesnoext: every program compiled, 0 shader errors; its 5 known failures as on next).
+- Perf (e1m3 in the grass, his tunables, quality 2, ThinLTO, --exclusive, real clock, 300 frames, frame ms mean): grasslook's LTO exe grass 0 1.77 / grass 1.98 / walker crossing 2.25; grassbend 1.09 / 1.08 / 1.28 (separate runs: the baselines differ by 0.7 ms, so only the deltas compare: +0.21/+0.48 before, +0.0/+0.19 after; no added cost visible). scratch/grassbend_perf_grasslook.txt, grassbend_perf.txt.

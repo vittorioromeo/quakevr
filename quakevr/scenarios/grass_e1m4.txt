@@ -1,0 +1,8 @@
+title Grass on e1m4's mossy rock floor (wgrnd1_6): stand on it, walk through it, a crate on it
+map e1m4
+start 430 245 920 0
+god
+notarget
+spawn "Wooden Crate" 60 0
+cvar vr_grass 1
+hint The mossy rock floor grows grass tufts; stand still and look down (the tufts under you lie nearly flat), walk off (they spring back), look at the crate (flat grass under it).
