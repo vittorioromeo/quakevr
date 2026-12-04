@@ -12036,8 +12036,9 @@ QVR_TOGGLE(vr_gunfx_backblast,
 QVR_TOGGLE(vr_gunfx_heat,
            "Barrel Heat",
            "Sustained fire heats the barrel (every gun: the shotguns, nailguns, launchers, thunderbolt...): the muzzle "
-           "glows red-hot and smokes in thin wisps until it cools. Each weapon's own Barrel Heat and Barrel Cool-Down "
-           "multipliers: Weapon Offsets > Effects.")
+           "glows red-hot and smokes in thin wisps until it cools. Dipped in water or slime a glowing barrel is "
+           "quenched (a hiss, steam), and shots under water heat nothing. Each weapon's own Barrel Heat and Barrel "
+           "Cool-Down multipliers: Weapon Offsets > Effects.")
 QVR_SLIDER(vr_gunfx_heat_time,
            "Heat-Up Time",
            0.2f,

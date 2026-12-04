@@ -22453,6 +22453,24 @@ moving and turning.
   curl change at most 0.05, the thumb's base 0.5 degrees, the way never turned round). `vr_rope_touch_test shot` also
   takes screenshots walking, mid-turn and after the snap. New `view::drawnGrip` (vr_view_diag.cpp: the drawn curls, the
   thumb's turn, the held shape's axis). vr_rope_cut_test 27/0; rope_climb_test.sh all 17 plays pass.
+## quench2: hot barrels quenched in water (branch `agent/quench2`, his VR note 2026-12-04 19:50)
+
+- **What**: with Barrel Heat on (`vr_gunfx_heat`, default 1), a held gun's muzzle going into water or slime (a current
+  is water; lava quenches nothing) quenches its barrel as a hot blade is quenched (QC VR_HotBlade_HandTick): if it was
+  glowing (heat over 0.15) one hiss (`vr/blade_quench.wav` at `vr_hotblade_sound`), the blade's steam (BigSmoke 6,
+  Smoke 4) and a 0.25 s 90 Hz buzz, all scaled 0.4..1 by the glow's share; the heat then falls full to cold in 0.25 s
+  (`kQuenchSeconds`) and no wisps smoke under water. Once per dip (`HandState::wet`, the muzzle's state last frame).
+  A shot with the muzzle under water adds no heat (yours, and other players' barrels as drawn here). `vr_gunfx_heat` 0:
+  nothing changes. Code: Quake/vr/vr_gunfx.cpp `muzzleWet`, `quenchAt`, `heatEffects(..., wet)`, `handFrame`.
+- **Not covered**: dropped/lying guns (their barrel heat is not kept once out of the hand, so they never glow); other
+  players' barrels are not quenched as they go under (their heat is only stepped at their shots); the muzzle wisps and
+  after-smoke of the shot itself still draw under water, as before.
+- **Debug**: `vr_debug_gunfx 1` adds `gunfx quench hand H wid W heat X vol V`; `vr_debug_gunfx 2` prints the muzzle's
+  point and wet state every frame.
+- **Test**: `Misc/quakevr/barrelquench_test.py <agent> [--flat]` (vrtesthall, the pool): 9/0 VR mock and 9/0 flat:
+  nailgun +0.1 a shot dry; dunked at 0.8 one quench (vol 0.86), cold 0.25 s after its last shot; 51 nails under water
+  all heat 0, no second quench; dry again +0.1 a shot; a 0.35 shotgun barrel's quench quieter (0.54); Barrel Heat off
+  no quench. gunfx_test wisps 8/0, player 16/0. Checklist scene `barrel_quench`.
 ## monkeybars3 (2026-12-04): Beat 5 monkey bars another 20% closer
 - The twin poles in vrropesdemo Beat 5 moved from X = +-18 to +-14.4: gap 36 -> 28.8 units (-20%); size, length (Y 2152..2424), z and the platforms are unchanged, so the first and last bar reach is as before. Generator `make_vrropesdemo_map.py` (poles and their gantry mounts), map recompiled; the Tarzan test's grab placement in `vr_climbrope_cut.inc` moved to x 14.4. `vr_rope_info` in game: ent 32/33 at x -14.4 / 14.4.
 - Not proven: `vr_rope_wall_test vrropesdemo_tarzan` (flat 1/3: "cut Beat 4 rope" fails) and `_swing` (VR "took rope"; flat landing 1702) fail the same on the unchanged map (origin/next c26a31eac), so they cannot show the jump-off or the grab here; the jump-off at the lower platform lies away from the bars (X unchanged). No screenshot of the bars (a noclip walk missed them).
