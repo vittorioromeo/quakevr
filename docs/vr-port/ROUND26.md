@@ -21740,3 +21740,30 @@ His decision (2026-12-04) "Yes, do VR too": bayonet7b's flat reading of a carrie
   bayonet: wid != 0, not this path), the embed suite, flatthrust (flat untouched).
 - Dagger/sword "held as props": they are weapons in the hand (WID_SWORD), already the sword path; only a carried prop with
   an engine blade (axestick::bladeHow: the loose bayonet) takes this one.
+
+## vrblade (2): the carried blade's VR stab sticks as the dagger's; its damage a tunable (branch agent/vrblade, 2026-12-04)
+
+The coordinator's follow-up to "vrblade" (test 92 was 6/1: 18 of 20 stabs stuck).
+- **Why the slow thrusts didn't stick** (vr_debug_axestick): not a speed rule (vr_embed_stab_speed is the same for both
+  blades; 4.5 m/s thrusts stuck in other runs). The VR carried blade was stuck-tested from its own eased carry place,
+  and its blow lands with the tip up to the melee's blow radius off the body. A failing thrust read "the blade 2.6 units
+  short of its model", then 3.4 ... 6.5 units on later frames: the body's hit reaction bent the model away before the
+  short blade got there. The dagger is placed on the move's hand as drawn and is in at its blow: 10 of 10 matched thrusts
+  stuck. Test 92 also read a stab's sticking the frame the mock move ended; the blade goes in a few frames later
+  (VR_Embed_Wait), so it now waits up to 36 frames, as test 87 does.
+- **Aligned with the dagger** (vr_axestick.cpp stickHeld): a carried blade is placed on the move's hand in VR too (blades3
+  had it flat only; test 56's regrip passes now). Its touch allowance goes from vr_embed_touch + 3 cm to + 6 cm (7.8 cm,
+  within the blow's own radius, VR_MELEE_RADIUS 3 units = 7.6 cm). This applies to flat too: 87 flat 189/0, 91 flat 4/0,
+  flatthrust 8/0.
+- **Tunable**: `vr_melee_carried_blade_stab` (Debug > Tunables, Combat > Other, "Carried Blade Stab", 0-2), default
+  **0.75** (was the constant 0.67: with the 36-frame read the dagger's matched stabs averaged 14.5, the bayonet's 5.2 at 0.67,
+  0.36, on the edge of the range). At 0.75: test 92 0.41 (5.9 vs 14.5), test 56 0.47 (8 vs 17).
+- **Test 92** now also runs the dagger's stab for each of the bayonet's 10 grunt thrusts (same speed and turn) and checks
+  that every thrust the dagger sticks with, the bayonet sticks with too. **8/0**: 20/20 stabs, 20/20 stuck, dagger-matched
+  0 of 10 missed, pommel thrusts 0 stabs. 92 ran 4 times between the fixes: 18, 18, 19 and 20 of 20 stuck; 20/20 twice after the touch change.
+- **Flat left-button slash (item 2)**, test 87 on a grunt 0/4/8 units past his box: loose bayonet 14/8/8 (16 units: 8),
+  dagger swing 21/13/20 (about 0.5 of the dagger's). Left unchanged: nothing says they should match (the VR stab is
+  tuned to about half the dagger's too).
+- **Regressions**: 56 9/0, 87 flat 189/0, 91 VR 14/0, 91 flat 4/0, flatthrust 8/0; 45 VR 36/1 (magazine: its known fail,
+  as on origin/next in bayonet7); vr_embed_test 1 53/8 (bayonet7 measured origin/next at 55/6 and called 53-56 / 5-8 its
+  flaky set; the fails are swords and corpses, not on the carried-blade path this changes).
