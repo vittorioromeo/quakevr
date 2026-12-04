@@ -239,7 +239,8 @@ struct Ent
     // this solve: the retry's own jump, the pose's motion left out)
     glm::vec3      retryD[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     float          retryJump[2]{0.f, 0.f};
-    rigpose::Rigid left; // the off hand's grip frame wanted, eased (its goal changing)
+    float          retryShare[2]{0.f, 0.f}; // (skinretry2: each arm's skin retry share last solve: eased in and out)
+    rigpose::Rigid left;                    // the off hand's grip frame wanted, eased (its goal changing)
     bool           haveLeft{false};
     bool           held2{false}; // vr_agarms_second_hold: the second grip held (its hysteresis),
     float          grip2w{0.f};  // ... its share eased in and out
@@ -1405,6 +1406,7 @@ struct ArmOut
     int skinRetry{0};
     // (vr_agarms_retry_stats every, a fired retry: how far the fix moved its elbow and wrist this frame: solveArm)
     float retryElbowMoved{0.f}, retryWristMoved{0.f};
+    float retryShare{0.f}; // (skinretry2: the skin retry's share used, eased in and out: solveArmCore)
     glm::vec3 retryD{0.f}; // (... the elbow's move itself, model space: skinretry2's jump, its change from the last solve's)
     // (... and the old way's upper arm skin left in the torso and its hand's turn out (units): skinretry2)
     bool  retryMeasured{false};
@@ -1447,6 +1449,8 @@ struct Limits
     float retryPole{vr_agarms_skin_retry_pole.value};
     float retryEase{vr_agarms_skin_retry_ease.value};
     float retryShare{1.f};
+    float retryStep{1.f}; // (... that share's change at most this frame, from each arm's last: solvePrepare)
+    float retryLast[2]{0.f, 0.f};
     bool  noPrevCost{false};
     bool  retryOld{vr_agarms_skin_retry.value == 2.f}; // (2: skinretry's retry as it shipped, to compare)
     // The global relaxation (his words 2026-11-30, dazzle item 4: "all the IK constraints and rigs should be relaxed a little
@@ -1918,8 +1922,42 @@ ArmOut solveArmCore(const Side&      sd,
                     const glm::vec3& pole,
                     const Limits&    lim)
 {
-    ArmOut o = solveArmOnce(sd, s, S0, cq, H, prevElbow, pole, lim);
-    if (o.armIn <= armClearSlack || o.armAt < 0.5f)
+    ArmOut     o    = solveArmOnce(sd, s, S0, cq, H, prevElbow, pole, lim);
+    const bool in   = o.armIn > armClearSlack && o.armAt >= 0.5f;
+    const int  side = s & 1;
+    if (lim.skinRetry && !lim.retryOld && lim.natural && lim.body && lim.rest && (in || lim.retryLast[side] > 0.f))
+    {
+        // vr_agarms_natural's skin retry (skinretry2, vr_agarms_skin_retry 1): before its hand is turned off its goal,
+        // its elbow chosen again with its upper arm's inner skin weighed vr_agarms_skin_retry_weight times and its pole
+        // vr_agarms_skin_retry_pole more, both eased in over vr_agarms_skin_retry_ease units of the first's skin in
+        // past the slack (at the slack the retry's elbow is the first's) and over vr_agarms_skin_retry_time seconds in
+        // and out (a pose that puts the skin in at once, or takes it out: still eased); its last place costs nothing to
+        // leave (one resting place for a pose whatever the elbow came from: xbowelbow's Aim held its elbow up from
+        // above) but still limits its swing (vr_agarms_elbow_rate); its elbow kept whatever its depth and the hand's
+        // turn out solved with it too (no jump as it clears)
+        const float want  = !in                   ? 0.f
+                            : lim.retryEase > 0.f ? za::clamp((o.armIn - armClearSlack) / lim.retryEase, 0.f, 1.f)
+                                                  : 1.f;
+        const float last  = lim.retryLast[side];
+        const float share = za::clamp(want, za::max(0.f, last - lim.retryStep), za::min(1.f, last + lim.retryStep));
+        if (!in && share <= 0.f)
+        {
+            return o;
+        }
+        Limits l2     = lim;
+        l2.skinCost   = true;
+        l2.noPrevCost = true;
+        l2.retryShare = share;
+        ArmOut o3     = solveArmOnce(sd, s, S0, cq, H, prevElbow, pole, l2);
+        o3.skinRetry  = o3.armIn < o.armIn - 0.01f ? 2 : 1;
+        o3.retryShare = share;
+        if (o3.armIn <= armClearSlack || o3.armAt < 0.5f)
+        {
+            return o3;
+        }
+        return solveArmTurnOut(sd, s, S0, cq, H, prevElbow, pole, l2, o3);
+    }
+    if (!in)
     {
         return o;
     }
@@ -1928,12 +1966,6 @@ ArmOut solveArmCore(const Side&      sd,
         // vr_agarms_natural (rigauto1b): before its hand is turned off its goal, its elbow chosen again with its upper
         // arm's inner skin weighed (the samples' costs see only proxies' points): the elbow that keeps it out, if any
         // (vr_agarms_skin_retry 0: as before skinretry, the skin's cost lost, so the same elbow as the first)
-        // (skinretry2, vr_agarms_skin_retry 1: the skin weighed vr_agarms_skin_retry_weight times and its pole
-        // vr_agarms_skin_retry_pole more, both eased in over vr_agarms_skin_retry_ease units of the first's skin in
-        // past the slack (at the slack the retry's elbow is the first's: no jump as it starts); its last place costs
-        // nothing to leave (one resting place for a pose whatever the elbow came from: xbowelbow's Aim held its elbow
-        // up from above) but still limits its swing (vr_agarms_elbow_rate: no jump); its elbow kept whatever its depth
-        // and the hand's turn out solved with it too (no jump as it clears))
         if (lim.skinRetry && lim.retryOld)
         {
             // (vr_agarms_skin_retry 2: skinretry's, to compare: weighed 10 times at once, no pole, free of the elbow's
@@ -1956,20 +1988,6 @@ ArmOut solveArmCore(const Side&      sd,
                 o.skinRetry = 2;
             }
             return solveArmTurnOut(sd, s, S0, cq, H, prevElbow, pole, lim, o);
-        }
-        if (lim.skinRetry)
-        {
-            Limits l2     = lim;
-            l2.skinCost   = true;
-            l2.noPrevCost = true;
-            l2.retryShare = lim.retryEase > 0.f ? za::clamp((o.armIn - armClearSlack) / lim.retryEase, 0.f, 1.f) : 1.f;
-            ArmOut o3     = solveArmOnce(sd, s, S0, cq, H, prevElbow, pole, l2);
-            o3.skinRetry  = o3.armIn < o.armIn - 0.01f ? 2 : 1;
-            if (o3.armIn <= armClearSlack || o3.armAt < 0.5f)
-            {
-                return o3;
-            }
-            return solveArmTurnOut(sd, s, S0, cq, H, prevElbow, pole, l2, o3);
         }
         Limits l2   = lim;
         l2.skinCost = false;
@@ -2018,7 +2036,8 @@ ArmOut solveArmTurnOut(const Side&      sd,
     ArmOut o2            = solveArmOnce(sd, s, S0, cq, H2, prevElbow, pole, lim);
     o2.cleared           = glm::length(W2 - o.W);
     o2.miss += o2.cleared;
-    o2.skinRetry = o.skinRetry;
+    o2.skinRetry  = o.skinRetry;
+    o2.retryShare = o.retryShare;
     if (lim.debug >= 6.f && o2.cleared > 0.5f)
     {
         Con_Printf("agarms cleared: side %d by %.1f (its upper arm %.1f in the torso) S0 %.1f %.1f %.1f S %.1f %.1f %.1f W %.1f %.1f %.1f st %.3f\n",
@@ -2503,6 +2522,10 @@ bool solvePrepare(SolveJob& j)
     lim.twistShare            = za::clamp(m->twistShare, 0.f, 1.f);
     lim.wristMore             = m->wristMore;
     lim.maxStep = vr_agarms_elbow_rate.value > 0.f && dt > 0.f ? vr_agarms_elbow_rate.value * (pi / 180.f) * dt : 0.f;
+    // (skinretry2: each arm's skin retry share last solve, and how far it may change this frame: vr_agarms_skin_retry_time)
+    lim.retryStep    = vr_agarms_skin_retry_time.value > 0.f ? za::max(dt, 0.f) / vr_agarms_skin_retry_time.value : 1.f;
+    lim.retryLast[0] = st->retryShare[0];
+    lim.retryLast[1] = st->retryShare[1];
     // (the authored rig's shoulders at the arms' own joints, further out than the derived rig's: its clavicle
     // takes vr_rig2_clavicle's share, a reach across the body or up brought by the shoulder girdle as well)
     lim.clavShare = za::clamp(vr_agarms_clavicle.value, 0.f, 1.f);
@@ -3326,6 +3349,7 @@ void solveCore(SolveJob& j)
         st->elbowStep[s]     = st->haveElbow[s] ? glm::length(eNow - st->elbow[s]) : -1.f;
         st->retryEdge[s]     = (arms[s].skinRetry > 0) != st->retryOn[s];
         st->retryOn[s]       = arms[s].skinRetry > 0;
+        st->retryShare[s]    = arms[s].retryShare;
         const glm::vec3 dNow = glm::inverse(C.rot) * arms[s].retryD;
         st->retryJump[s]     = glm::length(dNow - st->retryD[s]);
         st->retryD[s]        = dNow;
