@@ -2949,6 +2949,22 @@ QVR_CVAR(vr_water_ripple_speed, "32", CVAR_ARCHIVE)   // ... how fast the rings 
 QVR_CVAR(vr_water_ripple_decay, "2", CVAR_ARCHIVE)    // ... seconds for them to die down to a third
 QVR_CVAR(vr_water_ripple_wavelength, "24", CVAR_ARCHIVE) // ... units between crests (in the geometry from 2 grid cells up, fully from 3; the lighting also has ones a third as long)
 QVR_CVAR(vr_water_ripple_max, "32", CVAR_ARCHIVE)       // ... how many at once, at most (1..32; a new one takes the weakest's place)
+// Grass (vr_grass.cpp): procedural 3D Quake-style grass blades on mossy/grassy floor surfaces (and aquatic kelp underwater),
+// instanced on the GPU with baked lightmap shading and real-time bending from wind, entities, props, ragdolls and blasts.
+// Off by default on Quest standalone (#ifdef __ANDROID__) to preserve mobile GPU headroom.
+#ifdef __ANDROID__
+#define QVR_GRASS_DEFAULT "0"
+#else
+#define QVR_GRASS_DEFAULT "1"
+#endif
+QVR_CVAR(vr_grass, QVR_GRASS_DEFAULT, CVAR_ARCHIVE)          // 3D grass on grassy/mossy floor surfaces (0 off, 1 on; off by default on Quest standalone)
+#undef QVR_GRASS_DEFAULT
+QVR_CVAR(vr_grass_density, "1", CVAR_ARCHIVE)                // grass blade density multiplier (0.2..2.5; triggers rebuild when changed)
+QVR_CVAR(vr_grass_quality, "1", CVAR_ARCHIVE)                // blade mesh detail: 0 Low (1-seg tri), 1 Medium (2-seg curved), 2 High (3-seg curved)
+QVR_CVAR(vr_grass_distance, "900", CVAR_ARCHIVE)             // maximum grass draw distance in Quake units (250..2400; smooth fade over outer 20%)
+QVR_CVAR(vr_grass_height, "1", CVAR_ARCHIVE)                 // grass blade height multiplier (0.4..2.0)
+QVR_CVAR(vr_grass_wind, "1", CVAR_ARCHIVE)                   // ambient wind / underwater current sway strength (0..2.5)
+QVR_CVAR(vr_grass_interact, "1", CVAR_ARCHIVE)               // real-time bending from players, enemies, props, ragdolls, shots and explosions (0 off, 1 on)
 QVR_CVAR(vr_positional_damage, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_hit_head_priority, "1", CVAR_ARCHIVE | QVR_RULE)      // where the contacted point lies in more than one body zone, the head's zone decides it (0: the limb/leg zones claim it first)
 QVR_CVAR(vr_headshot_sound, "1", CVAR_ARCHIVE | QVR_OWN)      // volume of the tick on a headshot (0 off)

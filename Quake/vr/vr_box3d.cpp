@@ -971,3 +971,72 @@ void syncPropRopes()
     });
 }
 } // namespace box3d::detail
+
+namespace qvr::box3d
+{
+void forEachNearbyBody(const glm::vec3&                                                                origin,
+                       float                                                                           maxDist,
+                       za::FunctionRef<void(const glm::vec3& pos, float radius, const glm::vec3& vel)> fn)
+{
+    using namespace box3d::detail;
+    if (!world || maxDist <= 0.f)
+    {
+        return;
+    }
+    const float maxDist2 = maxDist * maxDist;
+
+    // Active dynamic props and corpses
+    for (int num = nextActiveSlot(0); num > 0; num = nextActiveSlot(num))
+    {
+        if (static_cast<za::SizeT>(num) >= world->slots.size())
+        {
+            break;
+        }
+        const Slot& s = world->slots[static_cast<za::SizeT>(num)];
+        if (s.chunk || (s.kind != Kind::Prop && s.kind != Kind::Corpse))
+        {
+            continue;
+        }
+        if (B3_IS_NULL(s.body) || !b3Body_IsValid(s.body))
+        {
+            continue;
+        }
+        const glm::vec3 pos = world->toU(b3Body_GetPosition(s.body));
+        const glm::vec3 d   = pos - origin;
+        if (glm::dot(d, d) > maxDist2)
+        {
+            continue;
+        }
+        const glm::vec3 ext = (s.maxs - s.mins) * 0.5f;
+        const float     rad = za::clamp(za::max(ext.x, ext.y) + 6.f, 10.f, 44.f);
+        const glm::vec3 vel = world->toU(b3Body_GetLinearVelocity(s.body));
+        fn(pos, rad, vel);
+    }
+
+    // Active ragdoll limb bodies (sample pelvis/torso/head/limbs so fallen bodies flatten grass realistically)
+    for (const RagdollBodies& r : world->ragdolls)
+    {
+        if (r.count <= 0)
+        {
+            continue;
+        }
+        const int step = (r.count > 6) ? 2 : 1;
+        for (int b = 0; b < r.count; b += step)
+        {
+            const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
+            if (B3_IS_NULL(body) || !b3Body_IsValid(body))
+            {
+                continue;
+            }
+            const glm::vec3 pos = world->toU(b3Body_GetPosition(body));
+            const glm::vec3 d   = pos - origin;
+            if (glm::dot(d, d) > maxDist2)
+            {
+                continue;
+            }
+            const glm::vec3 vel = world->toU(b3Body_GetLinearVelocity(body));
+            fn(pos, 16.f, vel);
+        }
+    }
+}
+} // namespace qvr::box3d

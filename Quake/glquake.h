@@ -696,6 +696,7 @@ typedef struct glprogs_s {
 	GLuint		sprites[2];			// [dither]
 	GLuint		particles[2][2];	// [OIT][dither]
 	GLuint		debug3d;
+	GLuint		grass; // QVR: procedural 3D grass (vr/vr_grass.cpp)
 
 	/* compute */
 	GLuint		clear_indirect;

@@ -22427,6 +22427,59 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
 
+## Grass on grassy floors: work in progress, not drawing yet (branch agent/grass, 2026-12-04)
+
+Gemini's draft (vr_grass.cpp/.hpp, shaders in gl_shaders.h, cvars vr_grass*, Options > Graphics rows, gfx presets)
+committed as found, then reviewed and fixed: blades only on the world's own faces (not doors/lifts); drawn in each eye's
+own view under single-pass stereo (the draft skipped phase 2, so it never drew there); vr_grass 0 frees the buffer at
+once; rebuilt by world generation, not model pointer; the client reset through mem::Reset (the draft hooked
+VR_WriteDemoState's end); no allocation a frame (emitters kept); the blades read from a storage buffer by instance.
+- **Placement works** (vr_grass_test, vr_grass_scan): id1 maps with matches: e1m1-e1m5, e2m1-e2m3, e2m5, e2m7, e3m1, e4m3,
+  e4m6, start, end; none on e1m6-8, e3m2-7, e4m1/2/7. Textures matched: wswamp1_2/1_4/2_1/2_2, ground1_1/2/5/6/8,
+  vine1_2, wgrass1_1, dung01_3/5, floor01_5 (land); rock1_2/3_x/4_x/5_2, stone1_5/1_7 (under water only).
+  Every blade checks out: world face, floor normal >= 0.70, matched texture, root not in solid/sky/lava/slime, kelp
+  exactly where the root is water. e1m3: 32759 blades (6345 kelp), 1.57 MB, 12 ms to build.
+- **Open (the blocker)**: nothing reaches the eye image. Found so far: the draft's instanced vertex attributes gave 0
+  samples (GL_SAMPLES_PASSED) where a plain glDrawArrays of the same program gave 786k: moved to an SSBO (binding 2,
+  saved/restored). Still no pixels, even with a forced magenta colour and a fallback for an empty uniform block. Next:
+  the samples query on the SSBO path; check the GrassUBO (binding 2, GL_Upload) arrives (write it into the SSBO path or
+  use the frame data's own fields); compare with a working late opaque pass (gfx::drawTube passes its matrix as a uniform).
+- Test: `vr_grass_test [grassy] [plain]` (default e1m3 / start: start has kelp, use e1m7 as the plain map): 3 map
+  changes, per-blade checks, bend at the feet (CPU replica of the shader), blast ring, off frees all / on rebuilds;
+  ends on `vr_grass_test: N passed, M failed`. every check shown passed on e1m3/e1m7 before the SSBO change (not rerun since; its "drawn" check counts draw calls, not pixels).
+  `vr_grass_scan <maps>`, `vr_grass_goto land|water`, `vr_grass_info` (Debug menu rows).
+
+## grass2: the grass is drawn, tuned and interactive (branch agent/grass, 2026-12-04)
+
+- **The blocker was the tool, not the draw**: `vr_grass_goto` queued its `setpos` with Cbuf_AddText, so in a script it ran
+  after the script's end and every check looked from the map's start, at a few far blades (669 samples). Now
+  Cbuf_InsertText. Standing in the grass the draw keeps 300k-900k samples an eye. The blades are back on instanced
+  vertex attributes (GLS_INSTANCED_ATTRIBS(3), each chunk's attribute pointers at its first blade): GLES 3.0 / Quest
+  safe, no storage buffer in a vertex shader, no binding borrowed. The buffer is freed with GL_DeleteBuffer (the cached
+  bindings cleared).
+- **Pixels, not draw calls**: `vr_grass_probe [draws]` (Debug menu) counts the next draws on the GPU (vertex runs,
+  triangles, fragments, samples kept; ES: any samples passed only); vr_grass_test probes 2 draws standing in the grass
+  and needs > 1000 samples. Single-pass stereo: phase 2, both eyes (fbos 19, 21), ~530k samples each.
+  `vr_multiview_check`: 101 passed, 0 failed (100 programs, grass's twin included). `-glescompat -glesclipcontrol`:
+  grass compiled and linked, 0 shader errors, 375k samples.
+- **Tuning**: kelp in value-noise patches (112-unit cells, about a quarter of the water floor) and 55% of those blades:
+  e2m3 45.7k blades (42.9k kelp) -> 11.2k (8.4k kelp), e1m3 32.8k -> 13.3k (1.3k kelp), e1m1 11.9k. Swamp, bog and mud
+  floors (wswamp*) keep 45% of their blades; `vine` (vine1_2, a wall texture) no longer counts as grass. Blades darker
+  and less lime (e1m1: 1.48x the floor's luma -> 1.24x); kelp darker.
+- **Interaction visible**: the bend is full inside half an emitter's radius; the player's is 36 around the feet; the
+  player's own body, hands and gear (entities within 48 of the feet, at or above them) are no longer emitters: they
+  filled the 64 slots and pushed against the feet's bend (the feet blade's bend 0.02 -> 1.55). A blast keeps the grass
+  behind its ring flattened, springing back as it fades (1.4 s). Rocks and props lying on grass press it (emitters).
+  `vr_grass_blast [radius]` (Debug menu) puts a blast 96 ahead. Pixels: standing in it, interaction on vs off 5.8% of the
+  view changed (was 0.35%); a blast: 18% at the ring, 16% half a second on, 1.5% after 2 s (wind 0).
+- **Perf** (e1m3 in the grass, 4.3k of 13.3k blades drawn, 0.64 MB, build 12 ms; LTO, --exclusive, real clock, 300
+  frames, vr_profile; ms a frame, both eyes): grass 0: CPU 1.30 GPU 0.94; quality 0: 1.48 / 1.08; 1: 1.52 / 1.15;
+  2: 1.73 / 1.07. About +0.15 ms GPU and +0.2-0.4 ms CPU (the emitter gather and Box3D bodies; noisy).
+  vr_grass 0: draw returns first (no UBO, no buffer, no queries); off frees the buffer at once (test).
+- vr_grass_test 43/0 (e1m3, e1m7, e1m3; plain map now e1m7: start has kelp). Smoke (e1m1) passes.
+  gles_render_test 16/5: the failures seen are its "both drew" checks, on dark eyes (means 6.1-7.4 under 8), the same with vr_grass 0
+  (not grass); the rest pass, every program compiled under ES.
+- Checklist scene `grass_e1m1` (start in e1m1's grass, a crate, all weapons).
 ## liedown3: on the back, a nodded head bends the neck: the torso stays flat looking at it (branch agent/liedown3, 2026-12-04)
 
 His VR note (2026-12-04 20:05): flat on the back "looking upwards a little bit towards my torso ... the in-game torso is

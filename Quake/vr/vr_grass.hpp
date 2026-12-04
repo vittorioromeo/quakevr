@@ -1,0 +1,37 @@
+// vr_grass.hpp -- procedural 3D Quake-style grass on mossy/grassy floor surfaces (and aquatic kelp underwater).
+//
+// Automatically detects grassy/mossy/earthy floor brushes at map load (VR_NewMap / prepare), rejects vertical walls
+// and steep slopes (normal.z < 0.70), samples underlying floor texels and baked lightmaps (including .lit RGB),
+// classifies submerged blades via Mod_PointInLeaf (skipping lava/slime/solid, marking CONTENTS_WATER as undulating
+// aquatic kelp), and packs compact per-instance attributes into spatially chunked 256x256 world buckets in one GPU
+// VBO rendered via glDrawArraysInstanced with glprogs.grass (multiview-ready).
+//
+// Interactive bending reacts in real time to wind / underwater currents, players, enemies, projectiles, Box3D physics
+// props and ragdoll limbs, a decaying elastic wake trail, and radial combat shockwaves (explosions / gunfire).
+
+#pragma once
+
+#include <glm/vec3.hpp>
+
+namespace qvr::grass
+{
+
+// Registers console commands (vr_grass_info, vr_grass_test). Called once at client init.
+void init();
+
+// Rebuilds grass chunks and GPU VBO for cl.worldmodel (called from VR_NewMap prewarm).
+void prepare();
+
+// Releases GPU buffers (called on video shutdown / renderer teardown).
+void shutdown();
+
+// vr_grass_test / vr_grass_scan: their steps, once a host frame (VR_Frame).
+void testFrame();
+
+// Draws visible grass chunks in the opaque scene pass (VR_DrawSceneOpaque).
+void draw();
+
+// Spawns a radial blast/impact shockwave that whips nearby grass outward and springs back.
+void addImpulse(const glm::vec3& pos, float radius, float strength);
+
+} // namespace qvr::grass

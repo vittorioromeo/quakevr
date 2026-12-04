@@ -122,6 +122,8 @@ constexpr presetcore::Row presetRows[] = {
     {&vr_portals,                     {"0",     "0",     D,       D,    D}},
     {&vr_heat_haze,                   {"0",     "0",     D,       D,    D}},
     {&vr_heat_haze_half,              {"1",     "1",     "1",     D,    D}}, // full size from High (his notes 2026-10-26)
+    // Grass (vr_grass.cpp): off in Quake's look and Low, on from Medium up
+    {&vr_grass,                       {"0",     "0",     D,       D,    D}},
 };
 // clang-format on
 
@@ -231,6 +233,8 @@ constexpr presetcore::Row standaloneRows[] = {
     // (the gib fight's 48-80 units) nearer to as it was
     {&vr_blood_near,                  {"96",     "96",     "96"}},
     {&vr_blood_near_mult,             {"0.3",    "0.3",    "0.3"}},
+    // Grass off on Quest standalone to preserve mobile GPU headroom
+    {&vr_grass,                       {"0",      "0",      "0"}},
 };
 // clang-format on
 
