@@ -1850,9 +1850,11 @@ ArmOut solveArmCore(const Side&      sd,
         // vr_agarms_natural (rigauto1b): before its hand is turned off its goal, its elbow chosen again with its upper
         // arm's inner skin weighed (the samples' costs see only proxies' points): the elbow that keeps it out, if any
         // (vr_agarms_skin_retry 0: as before skinretry, the skin's cost lost, so the same elbow as the first)
+        // (skinretry: with the skin weighed, free of the elbow's last place (no cost for leaving it, no rate): one
+        // resting place for a pose whatever the elbow came from; xbowelbow's Aim held its elbow up from above)
         Limits l2   = lim;
         l2.skinCost = lim.skinRetry;
-        ArmOut o3   = solveArmOnce(sd, s, S0, cq, H, prevElbow, pole, l2);
+        ArmOut o3   = solveArmOnce(sd, s, S0, cq, H, lim.skinRetry ? nullptr : prevElbow, pole, l2);
         if (o3.armIn <= armClearSlack || o3.armAt < 0.5f)
         {
             o3.skinRetry = 2;
