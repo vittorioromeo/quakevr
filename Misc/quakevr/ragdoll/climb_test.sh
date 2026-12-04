@@ -24,10 +24,13 @@ MONS=${MONS:-0 5 1 8 6 2}
 N=${N:-1}
 SEED0=${SEED0:-7}
 name() { case $1 in 0) echo grunt;; 1) echo ogre;; 2) echo zombie;; 5) echo knight;; 6) echo hknight;; 8) echo enforcer;; *) echo m$1;; esac; }
+# (testdebt5: the hell knight at 140 stood on the lip's edge and, in a batched game, stepped off it before the push: on
+# the floor below, "no grab" in every case. 4 units further in it is pushed over the lip as the others: 136.)
+spawn_dist() { if [ -n "${DIST:-}" ]; then echo "$DIST"; elif [ "$1" = 6 ]; then echo 136; else echo 140; fi; }
 FILTER="climb:|ragenv: [0-9]+ (left|right) hand (holds|lets)|monster_[a-z_]*: state|rror|CRASH|exit=${XFILTER:+|$XFILTER}"
 one() { # one <monster> <pullup> <then> <seed>
     [ -n "${CLIMB_LOG:-}" ] && echo "== run $(name $1) seed $4" >> "$CLIMB_LOG"
-    tb_run_sh -Script "sv_random_seed $4;map vrtesthall;wait30;god;notarget;developer 1;vr_debug_ragdoll 1;vr_knockdown_debug 1;vr_ragdoll_active_hang_kick ${KICK:-2};vr_knockdown_push ${PUSH:-0.15};vr_ragdoll_active_pullup $2;${EXTRA:-};setpos 430 430 216 0 180 0;vr_mock_turn_to 180;wait150;vr_test_spawn_dist ${DIST:-140};vr_test_spawn $1;impulse 241;wait40;vr_knockdown_test 0;$3;wait900;vr_knockdown_test 5;toggleconsole;quit" -Filter "$FILTER" -Timeout 300 2>&1 | tr -d '\r' | tee -a "${CLIMB_LOG:-/dev/null}"
+    tb_run_sh -Script "sv_random_seed $4;map vrtesthall;wait30;god;notarget;developer 1;vr_debug_ragdoll 1;vr_knockdown_debug 1;vr_ragdoll_active_hang_kick ${KICK:-2};vr_knockdown_push ${PUSH:-0.15};vr_ragdoll_active_pullup $2;${EXTRA:-};setpos 430 430 216 0 180 0;vr_mock_turn_to 180;wait150;vr_test_spawn_dist $(spawn_dist $1);vr_test_spawn $1;impulse 241;wait40;vr_knockdown_test 0;$3;wait900;vr_knockdown_test 5;toggleconsole;quit" -Filter "$FILTER" -Timeout 300 2>&1 | tr -d '\r' | tee -a "${CLIMB_LOG:-/dev/null}"
 }
 for c in $CASES; do
     pass=0
