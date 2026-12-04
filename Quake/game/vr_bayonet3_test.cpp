@@ -15,6 +15,7 @@
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
 #include "decls/vr_util.h"
+#include "decls/weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "gview/vr_bayonet3_test.h"
@@ -406,6 +407,10 @@ void stabSpawn ()
 		removeStuck ();
 		removeEnt (bt.grunt);
 		qc::VRSetHandEmpty (p, handMain);
+		// (its drawn model too, as the game's own emptying does: testdebt5. Without it the last case's weapon stayed the
+		// hand's model, STAT_WEAPON, when the game had not emptied the hand itself (the axe's late blow at 8 units, not stuck),
+		// and the client read the bayonet's fist as holding it: V's empty-hand overhand blow, no prop in the fist)
+		qc::W_SetCurrentAmmoFor (p, handMain);
 		const int k = stabKind ();
 		if (k == kindDagger || k == kindDaggerLmb)
 			qc::VR_EH_Give (p, widSword, qc::VR_DG_Flags ());
