@@ -759,17 +759,36 @@ bool deathBegan(const Run&, const ragactive::State* s, const char*& detail)
 }
 
 // deathproc's.
-bool procBegan(const Run&, const ragactive::State* s, const char*& detail)
+// deaths2: a dying stagger's balance steps taken, given way, his feet on the floor while he stood (both off it under
+// floatMost s: deathfeet; the old stumble floated a nail death 0.8-0.9 s); vr_ragdoll_active_proc_stagger 0: its steps.
+constexpr float floatMost = 0.3f;
+
+[[nodiscard]] bool staggeredDown(const ragactive::State& s, int stepsLeast)
 {
-    detail = "a procedural death, reeling from the blow";
-    return s && s->death.on && s->death.proc;
+    const ragactive::Death& d = s.death;
+    if (!d.staggered)
+    {
+        return d.stumble && d.steps + d.stepsLeft >= stepsLeast;
+    }
+    return d.gaveAt >= 0.0 && s.stagger.steps >= stepsLeast && d.floatTime < floatMost;
 }
 
 bool procLightBegan(const Run&, const ragactive::State* s, const char*& detail)
 {
-    detail = "a procedural death, stumbling on (several steps) from a light blow";
-    return s && s->death.on && s->death.proc && s->death.stumble && s->death.steps + s->death.stepsLeft >= 1 &&
-           s->death.force < 0.5f;
+    detail = "a procedural death from a light blow: several balance steps away from it, then down, feet on the floor";
+    return s && s->death.on && s->death.proc && s->death.force < 0.5f && staggeredDown(*s, 2);
+}
+
+bool procStaggerBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "a procedural death: a balance step or more away from the blow, then down, feet on the floor";
+    return s && s->death.on && s->death.proc && staggeredDown(*s, 1);
+}
+
+bool headTwitchBegan(const Run&, const ragactive::State* s, const char*& detail)
+{
+    detail = "beheaded: a collapse, twitching once down";
+    return s && s->death.on && s->death.collapse && s->death.twitched > 0;
 }
 
 bool procHeavyBegan(const Run&, const ragactive::State* s, const char*& detail)
@@ -792,9 +811,9 @@ bool twitchBegan(const Run&, const ragactive::State* s, const char*& detail)
 
 bool burnBegan(const Run&, const ragactive::State* s, const char*& detail)
 {
-    detail = "burning: flailed staggering, now rolling on the floor";
+    detail = "burning: flailed staggering (feet on the floor), now rolling on the floor";
     return s && s->death.on && s->death.sufferFrom >= 0.0 && s->death.flailFrom >= 0.0 &&
-           s->death.blow == static_cast<za::U8>(ragactive::DeathBlow::Fire);
+           s->death.blow == static_cast<za::U8>(ragactive::DeathBlow::Fire) && s->death.floatTime < floatMost;
 }
 
 bool poisonBegan(const Run&, const ragactive::State* s, const char*& detail)
@@ -1032,8 +1051,9 @@ const Action actions[] = {
     {"vr_ragdoll_act death_nail",
      "Procedural Deaths",
      "Killed by a Nail",
-     "A procedural death (no death animation) from a nail's light blow 300 units off: he reels, stumbles a few steps "
-     "holding the wound, his knees slowly giving (Gibs and Corpses > Ragdolls; the Ragdoll Tool's Death page).",
+     "A procedural death (no death animation) from a nail's light blow 300 units off: he reels, a few balance steps "
+     "away from it (a shove's, feet on the floor), his arms flailing, then his knees give (Gibs and Corpses > Ragdolls; "
+     "the Ragdoll Tool's Death page).",
      deaths,
      fireDeathNail,
      procLightBegan,
@@ -1041,10 +1061,11 @@ const Action actions[] = {
     {"vr_ragdoll_act death_shotgun",
      "Procedural Deaths",
      "Point-Blank Shotgun",
-     "A procedural death from a point-blank shotgun blast (24 damage, 48 units): pushed back, a step or two, then down.",
+     "A procedural death from a point-blank shotgun blast (24 damage, 48 units): pushed back, balance steps away from it "
+     "(feet on the floor), then down.",
      deaths,
      fireDeathShotgun,
-     procBegan,
+     procStaggerBegan,
      3.f},
     {"vr_ragdoll_act death_ssg",
      "Procedural Deaths",
@@ -1073,10 +1094,10 @@ const Action actions[] = {
     {"vr_ragdoll_act death_melee",
      "Procedural Deaths",
      "Melee Blow",
-     "A procedural death from a hard blunt blow (40 damage, 40 units): knocked back a step, then down.",
+     "A procedural death from a hard blunt blow (40 damage, 40 units): knocked back a balance step, then down.",
      deaths,
      fireDeathMelee,
-     procBegan,
+     procStaggerBegan,
      3.f},
     {"vr_ragdoll_act death_fall",
      "Procedural Deaths",
@@ -1110,6 +1131,15 @@ const Action actions[] = {
      fireDeathTwitch,
      twitchBegan,
      10.f},
+    {"vr_ragdoll_act death_behead",
+     "Procedural Deaths",
+     "Beheaded: Twitching",
+     "His head cut off: a collapse, and once down a few weakening spasms (deaths2: always, a beheading or a popped head).",
+     deaths,
+     fireCutHead,
+     headTwitchBegan,
+     10.f,
+     true},
     {"vr_ragdoll_act death_baked",
      "Procedural Deaths",
      "Death Animation",

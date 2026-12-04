@@ -594,7 +594,12 @@ void cutReaction(State& s, const Parts& p, int joint, bool crawler, const Contex
         {
             Con_Printf("ragdoll: %d beheaded %.2f s into his death: a collapse\n", c.num, t);
         }
-        s.base     = za::min(s.base, za::clamp(vr_ragdoll_active_headshot.value, 0.f, 1.f));
+        s.base = za::min(s.base, za::clamp(vr_ragdoll_active_headshot.value, 0.f, 1.f));
+        dyingStaggerEnds(s); // (staggering as he died (deaths2): no stagger's pin or support left holding him up)
+        if (joint == rig.head)
+        {
+            headLost(s); // (deaths2: once down, a few weakening spasms)
+        }
         d.collapse = true;
         d.stepLeg = d.woundArm = -1;
         d.crawl                = false;

@@ -840,6 +840,10 @@ void startActiveDeath(edict_t*         ent,
     di.blowDmg  = blowDmg;
     di.blowDist = blowDist;
     di.blowFrom = glm::length(from) > 1e-3f ? glm::normalize(from) * (blowDist / world->m2u) : glm::vec3{0.f};
+    // (deaths2: beheaded or his head popped, a collapse that twitches; a dying stagger's footing as a shove's.)
+    di.headless   = fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f && rig.head >= 0;
+    di.boxFloor   = (ent->v.origin[2] + ent->v.mins[2]) / world->m2u;
+    di.floorBelow = activeFloorBelow;
     ragactive::beginDeath(r.active, parts, di, qcvm->time);
     if (vr_debug_ragdoll.value)
     {
@@ -863,8 +867,8 @@ void startActiveDeath(edict_t*         ent,
 
 // Killed standing by a limb cut (Limb gore's killing blow: his ragdoll made at once from the frame he stood in, before
 // his death code ran): a death animation of his (rolled) played by his body from its start, as an active death's, and
-// that frame kept for his balance beat (ragactive::cutReaction, once the cut is made). Not the head's (a pure collapse,
-// limp as before), not with vr_ragdoll_active_dismember 0.
+// that frame kept for his balance beat (ragactive::cutReaction, once the cut is made). The head's (`head`): a collapse
+// (a headshot's), driven only for its twitches once down (deaths2). Not with vr_ragdoll_active_dismember 0.
 void startCutDeath(edict_t*         ent,
                    int              num,
                    RagdollBodies&   r,
@@ -872,7 +876,8 @@ void startCutDeath(edict_t*         ent,
                    const glm::vec3& drawnOrigin,
                    int              frame,
                    float            friction,
-                   float            stiffness)
+                   float            stiffness,
+                   bool             head)
 {
     const ragdoll::Rig&    rig   = *r.rig;
     const ragactive::Parts parts = activeParts(r);
@@ -884,6 +889,8 @@ void startCutDeath(edict_t*         ent,
     di.walk               = glmv(world->toM(deathMotion(num)));
     const ActiveClass* ac = activeClassOf(ent);
     di.crawler            = ac && ac->crawls;
+    di.collapse           = head;
+    di.headless           = head;
     ragactive::beginDeath(r.active, parts, di, qcvm->time);
     r.active.dismember.liveFrame = frame;
     if (vr_debug_ragdoll.value)
@@ -1414,13 +1421,16 @@ void createRagdollStart(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
     }
     // A limb cut off as he dies (ragdollCutLimb, made now): killed standing by it, driven from his death animation's
     // start (startCutDeath); dying already, from the frame he is in, as an active death.
-    if (!r.active.on && now && cutDeathJoint >= 0 && cutDeathJoint != rig->head && progress < 1.f && rig->deaths > 0 &&
-        vr_ragdoll_active.value != 0.f && vr_ragdoll_active_dismember.value != 0.f && ent->v.health <= 0.f &&
-        activeClassOf(ent))
+    // (His head cut off or popped (deaths2): a collapse from there that twitches once down; limp as before with
+    // vr_ragdoll_active_twitch 0.)
+    const bool headCut = cutDeathJoint >= 0 && cutDeathJoint == rig->head;
+    if (!r.active.on && now && cutDeathJoint >= 0 && (!headCut || vr_ragdoll_active_twitch.value > 0.f) &&
+        progress < 1.f && rig->deaths > 0 && vr_ragdoll_active.value != 0.f &&
+        vr_ragdoll_active_dismember.value != 0.f && ent->v.health <= 0.f && activeClassOf(ent))
     {
-        if (progress < 0.f)
+        if (progress < 0.f || headCut)
         {
-            startCutDeath(ent, num, r, joints.data(), drawnOrigin, frame, jointFriction, stiffness);
+            startCutDeath(ent, num, r, joints.data(), drawnOrigin, frame, jointFriction, stiffness, headCut);
         }
         else
         {

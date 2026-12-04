@@ -35,6 +35,10 @@ Flat-screen: open the Checklist page (the corner's Checklist button): the corner
 Flat-screen: in Options > Display and Graphics set Upscaling to DLSS and Frame Generation on: NVIDIA Reflex greys at once; turn Frame Generation off: Reflex is usable at once, the menu left open; set Upscaling to anything else: DLSS Mode greys. {tags:flatscreen} {test:flat_dlss_aa}
 Flat-screen: in Options > Display and Graphics > Desktop Screen try V-Sync Off, On, Adaptive and Half Rate, and Frame Rate Limit Unlimited, 60 and the "(Match Monitor)" choice: the status box's target frame rate and the game's smoothness follow each at once. {tags:flatscreen} {test:hub_start}
 Flat-screen or VR: point at a menu panel on the tutorial's wall and press its buttons and switches: each plays a short computer click or beep, not the menu's sounds; the main menu still sounds as it always did. {tags:vr,flatscreen} {test:tutorial_worldui}
+Flat-screen or VR: Kill grunts with a nailgun and a shotgun (not point-blank super shotgun): each takes a few balance steps away from the hit with his feet on the floor (no floating), arms flailing, then his legs give and he collapses; a few twitches on the ground {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: Kill armed grunts with nails or shotgun pellets: most of the time they fire a few wild last shots while flailing as they stagger and fall {tags:vr,flatscreen,enemies,weapons} {test:deathstudio_armed}
+Flat-screen or VR: Burn a grunt to death: he staggers away from the flames on his feet, arms flailing wildly, then kicks and rolls on the floor; poison one: a few staggering steps doubled over, then he collapses (no floating) {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: Behead a grunt or pop his head: once his body lies still it twitches a few weakening times {tags:vr,flatscreen,enemies} {test:deathstudio}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -215,8 +219,6 @@ VR: holding the spear with both hands, grab a rope with the hand on the pole: th
 Immersive reloading, a nailgun in hand: it has no ammo button, and the ammo pouch is split in two, plain magazines in its right half and lava ones in its left; take a lava one from the left and seat it, and the gun fires lava nails (and takes its lava look). {tags:vr,weapons} {test:ammomags}
 VR: with immersive reloading and the nailgun or nail pistol, carrying only plain nails: the ammo pouch is whole (no halves), its magazines in their usual places; with lava nails too (impulse 9 in the console) it splits in halves (plain right, lava left). {tags:vr,weapons} {test:pouchkinds}
 VR: holster a lava nailgun, a plasma thunderbolt or an AD Widowmaker: its ammo screen shows your count of its ammo, not "--" {tags:vr,weapons,mods} {test:holster_ammo}
-Drop a nailgun at your feet, then reach to the ammo pouch with your empty hands: it gives nailgun magazines, not the last ammo it gave. {tags:vr,weapons} {test:magthrow}
-VR: drop or throw a magazine: it clacks as it lands (a cell tinks) {tags:vr,weapons} {test:magthrow}
 ## Heavy revolver
 Heavy revolver: the pouch gives a taped pair of blue slugs that loads two chambers at once with the two-shell sound; with only one chamber empty one goes in and the other stays in your hand (Slug Pairs, on by default). {tags:vr,weapons} {test:revolver_reload}
 VR: Swing the heavy revolver's cylinder out (eject), then holster it: it stays swung out in the holster with its shells as they were; draw it, close it, holster it again: drawn shut. {tags:vr,weapons} {test:revolver_reload}

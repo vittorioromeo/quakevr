@@ -277,7 +277,16 @@ bool VR_AG_DeathGunBegin (Ent g)
 	const float hi = qbi::max_ (lo, qvr::vr_agrunt_deathgun_hold_max.value);
 	float until = G->time + lo + (hi - lo) * qbi::random ();
 	float shots = 0.0f;
-	if (qbi::random () < qvr::vr_agrunt_deathgun_shots_chance.value && Shoots (p))
+	// (deaths2, his words 2026-12-04: "most of the times they should shoot a few times while flailing": a death by shotgun
+	// pellets, nails or lightning (combat.cpp VR_Ragdoll_NoteDeathBlow's kinds 1, 2, 4: the staggering deaths) times
+	// vr_agrunt_deathgun_shots_hit, at most 1.)
+	float chance = qvr::vr_agrunt_deathgun_shots_chance.value;
+	const float kind = E (g)->vr_death_kind;
+	if (kind == 1.0f || kind == 2.0f || kind == 4.0f)
+	{
+		chance = qbi::min_ (1.0f, chance * qbi::max_ (0.0f, qvr::vr_agrunt_deathgun_shots_hit.value));
+	}
+	if (qbi::random () < chance && Shoots (p))
 	{
 		const float most = qbi::max_ (1.0f, qbi::floor (qvr::vr_agrunt_deathgun_shots.value));
 		shots = qbi::min_ (most, 1.0f + qbi::floor (qbi::random () * most));
