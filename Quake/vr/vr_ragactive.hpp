@@ -126,6 +126,10 @@ struct Reach
     glm::vec3 goal{0.f};
     float     weight{0.f};
     float     strength{0.f};
+    // The point on its lower bone taken to the goal (rest units, the bone's axes), set: not its end (a gun's second
+    // grip on the forearm, stancefix's regrip).
+    glm::vec3 end{0.f};
+    bool      endSet{false};
 };
 
 // A monster losing limbs as he dies (cutReaction; vr_ragactive.cpp, "Dismemberment"; vr_ragdoll_active_dismember): his
@@ -689,12 +693,15 @@ struct Goal
     glm::vec3 pos{0.f};         // world, metres (Gun, Hand)
     glm::vec3 look{0.f};        // world, metres (Torso, Gun, Head)
     glm::vec3 grip{0.f};        // Gun: where its line starts (world; zero: the hand's middle)
-    glm::vec3 local{0.f};       // Gun: its line in the hand bone's axes (unit; zero: none, a Hand)
-    float     angle{0.f};       // Torso: its most bend and twist (rad)
-    float     duration{0.5f};   // s: the min-jerk path's time
-    float     strength{0.5f};   // 0..1: its joints' strength (their springs and motor caps)
-    float     drive{1.f};       // its joints' springs' rate and motor caps times this
-    float     gravity{0.f}; // 0..1: the share of the weight below each of its joints it carries (times its strength)
+    glm::vec3 local{0.f};       // Gun: its line in the hand bone's axes (unit; zero: none, a Hand); Hand: a line on the
+                          // forearm (its axes), the arm swivelled to turn it towards `look` from `pos` (zero: none)
+    glm::vec3 point{0.f}; // Hand, onPoint: the point on the forearm (its axes, rest units) taken to `pos`, not the hand
+    bool      onPoint{false};
+    float     angle{0.f};     // Torso: its most bend and twist (rad)
+    float     duration{0.5f}; // s: the min-jerk path's time
+    float     strength{0.5f}; // 0..1: its joints' strength (their springs and motor caps)
+    float     drive{1.f};     // its joints' springs' rate and motor caps times this
+    float     gravity{0.f};   // 0..1: the share of the weight below each of its joints it carries (times its strength)
     float     motor{1.f}; // 0..1: its joints' motors driven along its path at this share (0: they brake, springs alone)
     // > 0: its joints' damping ratio as the arm feels it (ragfirespring): Box3D's spring damps by its two bodies' own
     // inertias, the joint turns all that hangs below it about its pivot (many times more): the ratio given to Box3D is

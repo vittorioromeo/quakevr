@@ -20739,11 +20739,27 @@ sidestepping; the plain grunt's head "turned a little bit to the side when he's 
   (staggerGripWait 0.4 s) is up: the gun's place picked again from where it stands, once (`Stagger::gripRepicked`), and
   the wait goes on to 0.8 s (staggerGripWaitSway; also while its chest turns faster than 0.15 rad/s). The crossbow
   knight now lands 2.5 units off (6.2-6.6 before, failing at 6 with or without the spread limit: pre-existing), the
-  enforcer 2.4. **Open: the armed grunt** still 13.7 units off (4.3 with spread 0; at most 6): its gun on its forearm
-  stays 0.37-0.40 m from its place however long it waits or wherever the place is picked again (its gun hand 0.15 m
-  off its goal; KD=3 trace: scratch-side `regrip:` lines), so neither the wait nor the re-pick reaches it: the forearm
-  gun's orientation in the narrower stance's last pose, to look at in the carry goal (Effector::Hand for a gun on the
-  forearm) rather than the stepping.
+  enforcer 2.4. The armed grunt was still 13.7 units off (4.3 with spread 0; at most 6): its gun on its forearm stayed
+  0.37-0.40 m from its place however long it waited.
+- **Forearm gun's carry** (the armed grunt's; vr_ragactive.cpp staggerBalance, vr_raggoals.cpp solveArm). Why: the
+  carry took the gun hand to its place (a Hand goal) and left the forearm wherever the reach's least turn put it; the
+  grunt's gun line lies ~110 degrees off his shoulder-to-hand way, so the gun pointed 40-90 degrees off its way, and the
+  place (a gun's length past the hand) lay 1.2 gun arms from his gun shoulder: the grip never got there and his off
+  hand (0.9 of its arm from the grip) could not reach round to it. Now a forearm gun's carry is a Hand goal on the grip
+  itself (`Goal::onPoint`/`point`: the point on the forearm taken to the goal; `Reach::end`: reachTargets' two-bone
+  reach to that point, not the hand), its place `staggerForeGrip`: ahead, within the gun arm's band to that point
+  (elbow bent most to least: a long gun's grip lies far out) and 0.85 of the off arm, low and midway between the
+  shoulders. And the arm swivels about its shoulder-to-grip way (`Goal::local` on a Hand goal: a line on the forearm)
+  to turn the gun's line towards its way (now 5-30 degrees off). Only the grunt carries its gun on the forearm
+  (every armed kind with weapon 2: the enforcer, knight, death knight, death guard and crossbow knight hold theirs on
+  a ball-jointed hand). vr_knockdown_debug 3's `regrip:` line has the line's angle, the off arm's reach to the grip
+  and the shift; 4 adds `regripoff:` (the off hand's goal), vr_debug_ragdoll 2 `foreline:` (the swivel).
+  Results (spread 1.25): regrip 6/0 (the grunt 2.5 units off the grip, 13.7 before; enforcer 2.4, crossbow knight 2.5);
+  backpedal + steady + regrip + spread 48/0. The grunt with weapon codes 2, 5, 16: 1.7-2.0 units; codes 4 and 8 (a long gun,
+  aiming as it staggers) 11.3 (16.8-17.6 before): open. The death knight with weapon 2 lands 23.6-24.2 units off with
+  or without the spread limit (its gun on its hand: not this change): open. agrunt batch: the known fails (203, 232,
+  71, 91, 258) and 35, 48, 248, 276 (humscheme, parry, ragaim laser cannon lying, rocket range: none reach a regrip or
+  a Hand goal with a line or point; not checked on origin/next); 54-59 failed once under load, passed alone.
 ## propguns: guns with moving parts as props (branch agent/propguns, 2026-12-04)
 
 His VR notes 2026-12-04: an open super shotgun prop's bayonet stayed where the shut gun has it; an open revolver prop
