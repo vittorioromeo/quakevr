@@ -35,6 +35,10 @@ Flat-screen: open the Checklist page (the corner's Checklist button): the corner
 Flat-screen: in Options > Display and Graphics set Upscaling to DLSS and Frame Generation on: NVIDIA Reflex greys at once; turn Frame Generation off: Reflex is usable at once, the menu left open; set Upscaling to anything else: DLSS Mode greys. {tags:flatscreen} {test:flat_dlss_aa}
 Flat-screen: in Options > Display and Graphics > Desktop Screen try V-Sync Off, On, Adaptive and Half Rate, and Frame Rate Limit Unlimited, 60 and the "(Match Monitor)" choice: the status box's target frame rate and the game's smoothness follow each at once. {tags:flatscreen} {test:hub_start}
 Flat-screen or VR: point at a menu panel on the tutorial's wall and press its buttons and switches: each plays a short computer click or beep, not the menu's sounds; the main menu still sounds as it always did. {tags:vr,flatscreen} {test:tutorial_worldui}
+Flat-screen or VR: Kill grunts with a nailgun and a shotgun (not point-blank super shotgun): each takes a few balance steps away from the hit with his feet on the floor (no floating), arms flailing, then his legs give and he collapses; a few twitches on the ground {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: Kill armed grunts with nails or shotgun pellets: most of the time they fire a few wild last shots while flailing as they stagger and fall {tags:vr,flatscreen,enemies,weapons} {test:deathstudio_armed}
+Flat-screen or VR: Burn a grunt to death: he staggers away from the flames on his feet, arms flailing wildly, then kicks and rolls on the floor; poison one: a few staggering steps doubled over, then he collapses (no floating) {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: Behead a grunt or pop his head: once his body lies still it twitches a few weakening times {tags:vr,flatscreen,enemies} {test:deathstudio}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
