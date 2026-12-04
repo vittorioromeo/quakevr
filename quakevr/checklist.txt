@@ -25,6 +25,8 @@ Flat-screen: in the Rig Studio on the crossbow knight (Aim key), the right elbow
 VR: In the calibration room, a black board straight ahead has "VR CALIBRATION" at its top, the calibration's words float in front of it above the demonstration figure, and the board on your right still says where each calibration is in the menus. {tags:vr} {test:vrcalibration}
 VR: During VR Calibration the demonstration figure stands still just in front of the front board: walk a step and turn away, and it stays where it was, facing the middle of the room. {tags:vr} {test:vrcalibration}
 VR: Body Calibration's figure does each pose exactly: arms fully straight in Arms Up, Forward, T-Pose and the big circles, upper arms still and only the forearms waving in Elbows Still, only the hands bending in Wrists, and its shoulders look as wide as its body. {tags:vr} {test:vrcalibration}
+VR: on vrropes, cut a rope and pick up the loose piece in your fist, then walk with the thumbstick and turn (smooth and snap): the piece stays in your hand, no lag behind it {tags:vr} {test:vr_rope_touch_test}
+VR: on vrropesdemo, the metal poles over the lava trench look less blue than before but still blue-tinted (Metal Pole Blue Tint, vr_rope_pole_blue 0.5; 1 is the old look) {tags:vr,flatscreen} {test:vrropesdemo}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
