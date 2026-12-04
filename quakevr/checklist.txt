@@ -76,6 +76,7 @@ Flat-screen or VR: take a loose bayonet in the free hand (flat-screen: H) and st
 ## New gun models
 ## The physgun
 ## The toolgun
+Flat-screen: force grab (mouse 4) a loose bayonet lying on the floor, a few times: it lands in the fist by its handle, blade up past the index finger; if it ever hangs beside the fist handle up, make a voice note at once (which way it came in). {tags:flatscreen,weapons} {test:bayonet_throw}
 
 [4. Flat-screen: Movement, swimming and ropes]
 ## Swimming

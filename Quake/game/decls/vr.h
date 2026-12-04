@@ -3076,6 +3076,8 @@ void VR_SysThrowTest_Start (); // (vr_systhrow_test.cpp: vr_systems_test 60; C++
 void VR_SysItems2Test_Start (); // (vr_sysitems2_test.cpp: vr_systems_test 83; C++ only, no table line)
 void VR_BladePropTest_Start (); // (vr_bladeprop_test.cpp: vr_systems_test 56; C++ only, no table line)
 void VR_BladePropTest_Frame ();
+void VR_Bayonet3Test_Start (); // (vr_bayonet3_test.cpp: vr_systems_test 87; C++ only, no table line)
+void VR_Bayonet3Test_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
 void VR_SysItemsVrTest_Start (); // (vr_sysitems_vr_test.cpp: vr_systems_test 78; C++ only, no table line)
 void VR_SysItemsTest_Start (); // (vr_sysitems_test.cpp: vr_systems_test 77; C++ only, no table line)

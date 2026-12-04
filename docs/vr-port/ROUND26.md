@@ -20591,6 +20591,36 @@ retracted as he lands or on a hit.
   which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
   middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
   in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.
+## bayonet3: the flat loose bayonet's hold after a force grab and its point-blank blows, measured (branch agent/bayonet3, 2026-12-04; partial)
+
+His flat note vrtesthall_2026-12-03_23-40-45: a force-grabbed loose bayonet "sometimes" held floating beside the fist; flat
+melee with it on an enemy right next to him "just goes through".
+
+- **Test** `vr_systems_test 87` (Quake/game/vr_bayonet3_test.cpp; `map vrtesthall; vr_systems_test 87` with
+  `-flatscreenmode`; ends on `bayonet3: N passed, M failed`): 8/0. A bayonet floating where he looks and one lying on
+  the floor (his view turned down onto it) force grabbed (`vr_flat_fg_press`): both caught by `grip::caughtPlace`
+  (developer 1: "grip: caught N's handle 0.00 cm from the grip channel's point"), blade up out of the fist, fist gap
+  -1.6 cm (`held::lastCarryCheckGap`, the last `vr_carry_check`'s drawn gap, new). The left button's blow with it in
+  the main hand lands on a held-still grunt 0 and 4 units past his box. `scratch1 1` takes a screenshot after each
+  grab and at each blow's strike end.
+- **Hold: not reproduced.** Every force grab in the mock (floating, lying, tugged out of a body: VR_AxeStick_Tug
+  relaunches it through VR_Forcegrab_Launch) is a catch and puts the handle in the fist's grip channel. His screenshot
+  shows the bayonet handle up, blade down beside the fist: the orientation of a plain take (`grip: taken`, handle
+  9.5 cm off the channel in the test's VR_Carry_Start), not of a catch. So in his session it came in by a path that is
+  not a catch (a hand touch or a pickup without `forcegrabCatching`); not found within budget. The previous worker's
+  guess (the frame measured from the open hand) is wrong: grasp::gripChannel is taken at a fixed curl, whatever the
+  drawn pose.
+- **Point-blank blows: cause found, not fixed.** With a prop in the fist both V and the left button are the overhead
+  swing (`punchKindOf`: `propInFist` and vr_flat_prop_melee), never a stab: V's "stab" (the checklist's line) swings
+  over a grunt beside him: lands at 0 units, misses at 4 and 8 (the left button's identical swing lands at 4: run to
+  run it ends at -20 or -41..-51 degrees down, and only the lower ones land). A V thrust for a loose blade in the fist
+  (thrustsWith for a carried attachment kind with a point, its blade from held::placeInHand into thrustPose's solver)
+  was tried: it thrusts, but lands nothing at 0-8 units (no melee blow judged on the carried prop's thrust), so it was
+  set aside (scratch/old_bayonet3_vr_flatplay.cpp), not shipped. The dagger at point-blank: given there, it sticks in
+  the grunt from the hand's rest before V (the test's own setup, read out only). 16 units out nothing reaches, the
+  dagger's V included.
+- **Open**: the server's judgement of a flat thrust with a carried blade (vr_melee / VR_Embed_Try for props), then V's
+  thrust for the loose bayonet; the swing's end angle varying run to run; the non-catch take path of his note.
 
 ## Frame Rate Limit and V-Sync: the flat screen's only (branch agent/fpscap, 2026-12-04)
 
