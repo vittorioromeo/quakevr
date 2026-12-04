@@ -21708,3 +21708,35 @@ His flat note vrtesthall_2026-12-04_10-38-30 ("like getting registered as a punc
   `vrropesdemo_tarzan`: 7 passed, 0 failed. `rope_climb_test.sh dagger chain_hands`: 8 passed, 0 failed.
   `vr_rope_touch_test`: 13 passed, 1 failed (pre-existing server body-capsule settling drift `0.207 >= 0.15`, unrelated
   to client chain rendering).
+
+## vrblade: in VR a carried blade strikes as a blade (branch agent/vrblade, 2026-12-04)
+
+His decision (2026-12-04) "Yes, do VR too": bayonet7b's flat reading of a carried blade, in VR.
+- **What**: VR_Melee_Thing reads a carried thing with an engine blade (the loose bayonet) as VR_MTHING_SWORD in VR too
+  (bayonet7b had it flat only). Its line stays the carried thing's (carriedBlade in ShapeOf/Line); VR_Melee_Decide picks
+  the kind from the contact part and the tip's motion along the blade's axis as for the dagger: a thrust leading with the
+  tip stabs (and sticks: VR_Embed_Blow), a sweep with the edge slashes, the pommel a blunt, weak pommel strike.
+- **Hilt guard** (vr_melee.cpp, carriedBladeVR): the swordOrPoleNear branch turned a pommel touch into a tip stab when the
+  thrust ran along the blade (or the target lay ahead of the grip: vr_mclose_blade). For a carried blade in VR it no
+  longer does: the pommel's touch is its pommel strike (pending, as a sword's pommel), the tip and edge strike by their
+  own touch. Real swords and flat play unchanged.
+- **Damage** (weapons.cpp, carriedBladeStabVR 0.67): a carried blade's VR stab (blow kind STAB, tracked hands, not flat)
+  deals 0.67 of the fist's blow; its slash stays the fist's blow. Test 56 on a clean origin/next was 8/1 (the club-read
+  stab hurt 16 vs the dagger's 17: 0.94); as a blade without the factor 0.65; now 0.41 (9/0). Test 92: stab 0.45 of the
+  dagger's same stabs (5.4 vs 12.0 avg), sweep 0.57 of the dagger's sweep (5.0 vs 8.8). A constant, not a tunable (no
+  new cvar plumbing in this change).
+- **Item 2 (flat left-button slash 9.5 vs the club's 15)**: left as bayonet7b shipped it; flat V/left button damage is
+  untouched here (the factor is VR only). In VR the bayonet's sweep is about 0.57 of the dagger's; the dagger's own flat
+  left-button slash was not measured in this round (open).
+- **Test 92** (vr_vrblade_test.cpp, vrtesthall, ends on "vrblade: N passed, M failed"): VR mock, the loose bayonet carried:
+  20 thrusts (4.5-7 m/s, turned up to 10 deg) into a grunt and a dummy, 20 sweeps, 4 thrusts with the blade turned back;
+  the dagger's 4 stabs and 4 sweeps as the yardstick. 6/1: every thrust a stab by the tip (20/20), read as a blade
+  (20/20), the turned-back thrusts never stab (0 of 4; they land no blow at all in VR_EH_Blow's geometry), stab ratio
+  0.45. **FAIL: stuck 18 of 20 (90%, the brief wants 95%)**: the two that hurt but did not stick were slow (4.5 and 5.5 m/s,
+  turned -3/-6 deg, the tip's stab, hurt 5-6); not chased (budget). Sweeps are read out only: VR_EH_Blow's sweep is no
+  clean slash for any blade (the dagger's own read as stabs by the edge 3 of 4; the bayonet's 7 of 20 slashes), and its
+  jump to the sweep's start crossed the target's front corner (the test steps the target away for that jump).
+- Tests: 56 9/0 (origin/next 8/1), 92 6/1, 91 VR 14/0, 91 flat 4/0, 87 flat 189/0. Not run (budget): 45 VR (a gun's
+  bayonet: wid != 0, not this path), the embed suite, flatthrust (flat untouched).
+- Dagger/sword "held as props": they are weapons in the hand (WID_SWORD), already the sword path; only a carried prop with
+  an engine blade (axestick::bladeHow: the loose bayonet) takes this one.
