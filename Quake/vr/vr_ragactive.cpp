@@ -1225,9 +1225,14 @@ constexpr float tugFlailHz  = 1.1f;  // Hz: ... its pace (noise: three sines out
            (1.f - smooth01((t - end) / 0.35f));
 }
 
-// Its shoulders' width (m, level; stancefix: its feet's spread is that times vr_ragdoll_active_stagger_spread): its
-// arms' roots' joints apart, or with an arm cut off its hips' apart times shoulderPerHip, or a third of a leg.
-constexpr float     shoulderPerHip = 2.f;
+// Its shoulders' width (m, level; stancefix: its feet's spread is that times vr_ragdoll_active_stagger_spread): the
+// middle one of its arms' roots' joints apart, its hips' apart times shoulderPerHip and its leg times shoulderPerLeg (a
+// person's proportions; a rig's arm roots may be its clavicles' seeds by the neck: the death knight's 10 units).
+constexpr float shoulderPerHip = 2.2f;
+constexpr float shoulderPerLeg = 0.55f;
+// ... and its feet at most this many of its legs' lengths apart however broad its shoulders (the enforcer's 24 units on
+// 19-unit legs; a person's shoulders and a little are about 0.6 of a leg).
+constexpr float     spreadPerLeg = 1.f;
 [[nodiscard]] float staggerShoulders(const State& s, const Parts& p)
 {
     const auto rootAt = [&](int limb)
@@ -1235,15 +1240,21 @@ constexpr float     shoulderPerHip = 2.f;
         const int u = s.chain[static_cast<za::SizeT>(limb)][0];
         return worldPoint(p, u, p.rig->bones[u].pivot);
     };
+    za::Array<float, 3> w{};
+    int                 n = 0;
     if (limbWhole(s, p, 0) && limbWhole(s, p, 1))
     {
-        return glm::length(level(rootAt(0) - rootAt(1)));
+        w[static_cast<za::SizeT>(n++)] = glm::length(level(rootAt(0) - rootAt(1)));
     }
-    if (limbWhole(s, p, 2) && limbWhole(s, p, 3))
+    w[static_cast<za::SizeT>(n++)] = shoulderPerHip * glm::length(level(rootAt(2) - rootAt(3)));
+    const float leg                = za::max(limbLength(s, p, 2), limbLength(s, p, 3));
+    w[static_cast<za::SizeT>(n++)] = shoulderPerLeg * leg;
+    if (n == 2)
     {
-        return shoulderPerHip * glm::length(level(rootAt(2) - rootAt(3)));
+        return za::max(w[0], w[1]);
     }
-    return limbWhole(s, p, 2) ? limbLength(s, p, 2) / 3.f : limbWhole(s, p, 3) ? limbLength(s, p, 3) / 3.f : 0.f;
+    const float lo = za::min(w[0], za::min(w[1], w[2])), hi = za::max(w[0], za::max(w[1], w[2]));
+    return w[0] + w[1] + w[2] - lo - hi;
 }
 
 // A step's end kept within its spread of the planted foot (level; stancefix): drawn in towards that foot.
@@ -1262,7 +1273,7 @@ constexpr float     shoulderPerHip = 2.f;
 // the hands about the shoulders, its feet's spread.
 void staggerMeasure(Stagger& g, const State& s, const Parts& p, float t)
 {
-    if (limbWhole(s, p, 2) && limbWhole(s, p, 3))
+    if (limbWhole(s, p, 2) && limbWhole(s, p, 3) && g.steps >= 1)
     {
         g.spreadSeen = za::max(g.spreadSeen, glm::length(level(limbEnd(s, p, 2) - limbEnd(s, p, 3))));
     }
@@ -1315,7 +1326,7 @@ void staggerMeasure(Stagger& g, const State& s, const Parts& p, float t)
     g.measured = true;
 }
 
-void staggerGaitLine(const Stagger& g, const Parts& p, int num)
+void staggerGaitLine(const Stagger& g, const State& s, const Parts& p, int num)
 {
     const float m     = p.m2u;
     const float steps = static_cast<float>(za::max(g.steps, 1));
@@ -1348,13 +1359,25 @@ void staggerGaitLine(const Stagger& g, const Parts& p, int num)
         g.widthSum / static_cast<float>(za::max(g.widthN, 1)) * m,
         g.widthMost * m,
         g.width0 * m);
-    // (Its feet's spread (stancefix): the most they were apart, level, in its shoulders' widths; its limit.)
-    Con_Printf("gaitspread: %d %.1f u, %.2f shoulders of %.1f u, limit %.1f u\n",
-               num,
-               g.spreadSeen * m,
-               g.spreadSeen / za::max(g.shoulders, 1e-4f),
-               g.shoulders * m,
-               g.spreadMost * m);
+    // (Its feet's spread (stancefix): the most they were apart, level, from its first step on, in its shoulders'
+    // widths; its limit; as it stood. Its build: its arms' roots, its hips apart; its legs' length.)
+    const auto rootAt = [&](int limb)
+    {
+        const int u = s.chain[static_cast<za::SizeT>(limb)][0];
+        return worldPoint(p, u, p.rig->bones[u].pivot);
+    };
+    Con_Printf(
+        "gaitspread: %d %.1f u, %.2f shoulders of %.1f u, limit %.1f u, stood %.1f u (arms' roots %.1f u, hips %.1f "
+        "u, leg %.1f u)\n",
+        num,
+        g.spreadSeen * m,
+        g.spreadSeen / za::max(g.shoulders, 1e-4f),
+        g.shoulders * m,
+        g.spreadMost * m,
+        g.spread0 * m,
+        glm::length(level(rootAt(0) - rootAt(1))) * m,
+        glm::length(level(rootAt(2) - rootAt(3))) * m,
+        limbLength(s, p, 2) * m);
     if (g.gripSeen)
     {
         // (A two-handed gun's off hand: when it let go and regripped (s; -1 not), its hand's end to the grip since.)
@@ -1715,7 +1738,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                     glm::length(level(pelvis - g.pelvis0)) * p.m2u,
                     glm::dot(level(com - support), g.dir) * p.m2u,
                     glm::dot(level(com - support), glm::cross(up, g.dir)) * p.m2u);
-                staggerGaitLine(g, p, c.num);
+                staggerGaitLine(g, s, p, c.num);
             }
             if (g.dying)
             {
@@ -1761,7 +1784,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                     g.sag * 100.f,
                     g.steps,
                     glm::length(level(pelvis - g.pelvis0)) * p.m2u);
-                staggerGaitLine(g, p, c.num);
+                staggerGaitLine(g, s, p, c.num);
             }
         }
     }
@@ -5388,8 +5411,12 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     int   feet   = 0;
     g.width0     = za::abs(glm::dot(limbEnd(s, p, 2) - limbEnd(s, p, 3), glm::vec3{-g.dir.y, g.dir.x, 0.f}));
     g.shoulders  = staggerShoulders(s, p);
-    g.spreadMost = za::clamp(vr_ragdoll_active_stagger_spread.value, 0.f, 3.f) * g.shoulders;
+    g.spreadMost = vr_ragdoll_active_stagger_spread.value > 0.f
+                       ? za::min(za::clamp(vr_ragdoll_active_stagger_spread.value, 0.f, 3.f) * g.shoulders,
+                                 spreadPerLeg * za::max(limbLength(s, p, 2), limbLength(s, p, 3)))
+                       : 0.f;
     g.spreadSeen = 0.f;
+    g.spread0    = glm::length(level(limbEnd(s, p, 2) - limbEnd(s, p, 3)));
     for (int leg = 2; leg < 4; leg++)
     {
         const auto i = static_cast<za::SizeT>(leg - 2);

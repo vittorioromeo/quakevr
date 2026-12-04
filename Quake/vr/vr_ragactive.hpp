@@ -551,7 +551,8 @@ struct Stagger
     // splits"): its shoulders' width as it stood (m, its rig's), the most its feet may be apart (level, m:
     // vr_ragdoll_active_stagger_spread shoulders; 0 no limit), and the most they were apart, every frame of its stagger
     // (the gait line's "spread").
-    float shoulders{0.f}, spreadMost{0.f}, spreadSeen{0.f};
+    float shoulders{0.f}, spreadMost{0.f}, spreadSeen{0.f},
+        spread0{0.f}; // (spreadSeen: from its first step on; spread0: as it stood)
     // A two-handed gun's off hand (Context::secondGrip; vr_ragdoll_active_stagger_regrip): on its second grip
     // (gripHeld) until the stagger flails it off, back on it once steady: when it let go and came back (s into the
     // stagger; -1 not), and its hand's distance to the grip while back on it (m; the gait line's "grip").
