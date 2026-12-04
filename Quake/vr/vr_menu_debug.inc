@@ -1411,6 +1411,10 @@ za::Vector<Item> pageDebugReports()
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
+        command("Arms Pose Report", "vr_flat_pose_probe")
+            .help("vr_flat_pose_probe [tag]: your own arms as drawn last frame, in the view's frame (right, up, forward units "
+                  "from the eye): each hand's point and drawn hand, the held weapon's origin, grip and muzzle, and the body's "
+                  "shoulder, elbow and wrist (\"flatpose:\" lines). Body Calibration's shoulders move the flat hands too."),
         command("Leg Sweep Test", "map vrtesthall; god; notarget; vr_flat_legsweep_test")
             .help("vr_flat_legsweep_test [shots]: flat-screen, crouched, the kick key's sweep against a fresh monster ahead each "
                   "time: grunts swept down and falling against the sweep (either leg), death knights and ogres some of the time "
