@@ -6589,8 +6589,10 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 			rel = rel - E (xThing)->velocity;
 		}
 		relSpeed = qbi::vlen (rel);
-		// vector to = normalize(xAt - self.origin);
-		to = qbi::normalize (xAt - self->origin);
+		// (was: from your origin to the struck point, which a blade carried sideways past him, a rocket jump's or a rope's
+		// pass, never went along: now from the struck point into his middle, the way the blade goes on into him)
+		const glm::vec3 mid = E (xThing)->origin + (E (xThing)->mins + E (xThing)->maxs) * 0.5f;
+		to = qbi::vlen (mid - xAt) >= 1.0f ? qbi::normalize (mid - xAt) : qbi::normalize (xAt - self->origin);
 		t0 = qdot (rel, to);
 		t0 = t0 / qc::VRMetersToUnits ();
 		t1 = G->vr_hand_time_scale > 0.0f;

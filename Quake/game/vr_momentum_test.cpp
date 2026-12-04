@@ -117,7 +117,9 @@ Outcome decide (const char* name, const glm::vec3 you, const glm::vec3 him)
 		Con_Printf ("momentum: %s: no edge part (%d) or no grunt\n", name, part);
 		return o;
 	}
-	const glm::vec3 at = qc::VR_Melee_At (G->vr_mpt_f[part]);
+	// where the blade meets him: on the side it comes from (the sweep's entry), else where its edge is
+	const glm::vec3 mid = m->origin + (m->mins + m->maxs) * 0.5f, rel = you - him;
+	const glm::vec3 at = qbi::vlen (rel) > 0.0f ? mid - qbi::normalize (rel) * 16.0f : qc::VR_Melee_At (G->vr_mpt_f[part]);
 	const glm::vec3 v0 = p->velocity, m0 = m->velocity;
 	p.set (&qfields::velocity, you);
 	m.set (&qfields::velocity, him);
@@ -131,13 +133,13 @@ Outcome decide (const char* name, const glm::vec3 you, const glm::vec3 him)
 		o.decap = qc::VR_Decap_Slash (p, handMain, at, 1.0f);
 		G->vr_decap_quiet = 0.0f;
 	}
-	const float rel = qbi::vlen (you - him);
+	const float relU = qbi::vlen (rel);
 	Con_Printf (
 	    "momentum: %s: relative %.0f u/s (%.1f m/s), hand %.1f m/s: %s, kind %g, speed %.1f m/s (damage %.1f), "
 	    "decap/limb slash %g (%s)\n",
 	    name,
-	    rel,
-	    rel / qc::VRMetersToUnits (),
+	    relU,
+	    relU / qc::VRMetersToUnits (),
 	    qbi::vlen (b->mh_vgrip),
 	    o.did ? "a blow" : "no blow",
 	    o.kind,
