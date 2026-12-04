@@ -20690,3 +20690,33 @@ His flat note vrtesthall_2026-12-03_23-40-45 (scenario bayonet_throw): blows wit
   floating hold (item 2) not done: his replay is the bayonet_throw scenario (bayonets lying 40 u ahead, "1 given" is the
   shotgun), so the bayonet came off the floor by H's flat grab (flathold2: small props in the hand) or E's force grab;
   the H path (not a catch: no grip::caughtPlace) is the likely one, unmeasured.
+
+## bayonet5: a flat take holds a bayonet by its handle; the loose blade's swing lands 16 u out; the Lance's V back (branch agent/bayonet4, 2026-12-04)
+
+Follow-up of "bayonet4" (same branch, not shipped yet).
+- **Floating hold, found:** his take's entities csv (vrtesthall_2026-12-03_23-40-45) has the held bayonet #70 turned about
+  180 degrees from his first one (#68, pitch -82 against +82): blade down, handle up off the fist. That is a plain take
+  (VR_Carry_Start without forcegrabCatching: the prop keeps its turn as it lay, `grip: taken`, handle 9.5 cm off the
+  grip channel), not a catch. Any take but a force grab's catch did it in flat: H's fallback (VR_FlatGrab_TakeCarry), a
+  blade stuck in the floor pulled back into the hand, a pickup. Now grip::serverTake places every take of a thing with a
+  handle (Handle From .. To) by a flat-screen player (.vr_flatscreen) as a catch (caughtPlace: handle in the fist,
+  blade up past the index finger), except an as-held take (the skewer's). VR takes are unchanged (the hand closes where
+  it chose). developer 1 prints `grip: taken by its handle N's handle 0.00 cm ...`. H's own take of a lying bayonet
+  (VR_FlatGrab_TakeHandTouch) was already a catch. Which exact path his #70 took is not proven (a pull-out of one thrown
+  into the floor fits the blade-down turn best).
+- **The loose blade's swing at 16 u:** the lean now moves the whole swing (its top and the shoulder its arc turns round,
+  eased in over the wind-up: overheadSwing's `pivot`), not only its end. Held by its handle the bayonet's point stands
+  up off the fist and comes down on him late in the swing, so a loose blade leans further: `vr_flat_melee_prop_lunge`
+  (24 u) and `vr_flat_melee_prop_bite` (12 u), Debug > Tunables (Loose Blade Swing Lunge / Bite); weapons keep
+  vr_flat_melee_lunge 16 / _bite 6 (24/12 for all made flatmelee5's sword swings miss).
+- **flatthrust_test's Lance:** bayonet4's lean also took a gun's V swing (the Crystal Lance is a gun, `not a swinging
+  weapon`): its 93-damage blow became 0. swingLunge now leans only a melee weapon, a stabbing blade (weapons.txt embed 1;
+  not a pole weapon, not poleParries) or a loose blade (bladePropLocal); the thrust posed after the guard is a loose
+  blade's only. The Lance is 2/3 again, as on origin/next (its 3 failures, "off hand attached 2H" and "stuck by its
+  point", fail on origin/next too).
+- **Test** `vr_systems_test 87`: 20/0 (the swing at 16 u checked; a third grab: H's take of a bayonet lying in reach,
+  impulse 96). `scratch1 1` strip: review/bayonet5/bayonet5_strip.png. flatthrust_test 7/1 (the Lance, as origin/next),
+  flatmelee5 24/0, flatmelee 12/0, flatmelee4 9/0, flatmelee6 9/0, flatparry 43/0, flatparry2 64/0. flatgrabthrow 44/20:
+  every crate/ogre case finds "nothing grabbable in reach" (target finding, untouched here; not checked on origin/next).
+- **Open:** the swing's landing depends on the lean (bite 0 misses at 0-8 u too): fragile, by the judge's "pulled back"
+  rule for a point standing up off the fist.
