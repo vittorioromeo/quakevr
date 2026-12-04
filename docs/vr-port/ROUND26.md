@@ -22426,3 +22426,25 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+
+## Grass on grassy floors: work in progress, not drawing yet (branch agent/grass, 2026-12-04)
+
+Gemini's draft (vr_grass.cpp/.hpp, shaders in gl_shaders.h, cvars vr_grass*, Options > Graphics rows, gfx presets)
+committed as found, then reviewed and fixed: blades only on the world's own faces (not doors/lifts); drawn in each eye's
+own view under single-pass stereo (the draft skipped phase 2, so it never drew there); vr_grass 0 frees the buffer at
+once; rebuilt by world generation, not model pointer; the client reset through mem::Reset (the draft hooked
+VR_WriteDemoState's end); no allocation a frame (emitters kept); the blades read from a storage buffer by instance.
+- **Placement works** (vr_grass_test, vr_grass_scan): id1 maps with matches: e1m1-e1m5, e2m1-e2m3, e2m5, e2m7, e3m1, e4m3,
+  e4m6, start, end; none on e1m6-8, e3m2-7, e4m1/2/7. Textures matched: wswamp1_2/1_4/2_1/2_2, ground1_1/2/5/6/8,
+  vine1_2, wgrass1_1, dung01_3/5, floor01_5 (land); rock1_2/3_x/4_x/5_2, stone1_5/1_7 (under water only).
+  Every blade checks out: world face, floor normal >= 0.70, matched texture, root not in solid/sky/lava/slime, kelp
+  exactly where the root is water. e1m3: 32759 blades (6345 kelp), 1.57 MB, 12 ms to build.
+- **Open (the blocker)**: nothing reaches the eye image. Found so far: the draft's instanced vertex attributes gave 0
+  samples (GL_SAMPLES_PASSED) where a plain glDrawArrays of the same program gave 786k: moved to an SSBO (binding 2,
+  saved/restored). Still no pixels, even with a forced magenta colour and a fallback for an empty uniform block. Next:
+  the samples query on the SSBO path; check the GrassUBO (binding 2, GL_Upload) arrives (write it into the SSBO path or
+  use the frame data's own fields); compare with a working late opaque pass (gfx::drawTube passes its matrix as a uniform).
+- Test: `vr_grass_test [grassy] [plain]` (default e1m3 / start: start has kelp, use e1m7 as the plain map): 3 map
+  changes, per-blade checks, bend at the feet (CPU replica of the shader), blast ring, off frees all / on rebuilds;
+  ends on `vr_grass_test: N passed, M failed`. every check shown passed on e1m3/e1m7 before the SSBO change (not rerun since; its "drawn" check counts draw calls, not pixels).
+  `vr_grass_scan <maps>`, `vr_grass_goto land|water`, `vr_grass_info` (Debug menu rows).
