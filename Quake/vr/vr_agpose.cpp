@@ -55,7 +55,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 063516eba585201b: 768 keys, 71 IK stretch rows
+// pose_golden b2831c88f440b8b2: 768 keys, 71 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -1305,7 +1305,7 @@ constexpr ShippedRow shipped[] = {
     // AD Crossbow Knight, a rifle, Idle / Carry
     {501000, {17.98f, 0.98f, 4.41f, -53.5f, 18.2f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, 0.01f, -0.05f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Aim
-    {501010, {15.74f, 7.07f, 9.94f, 5.2f, 4.4f, -1.6f, 1.98f, -1.3f, 1.23f, 0.f, 0.f, 0.f, -1.7f, 1.36f, -4.76f, -0.59f, 0.66f, -0.63f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {501010, {15.74f, 7.07f, 9.94f, 5.2f, 2.8f, -1.8f, 1.98f, -1.3f, 1.23f, 0.f, 0.f, 0.f, -1.7f, 1.36f, -4.76f, -0.59f, 0.66f, -0.63f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Run
     {501020, {-1.6f, -0.97f, 0.03f, 3.6f, -12.6f, 2.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.9f, 0.f, -0.58f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Dazzle Shield
