@@ -563,7 +563,7 @@ za::Vector<Item> pageDebugLogging()
             .help("vr_drips_soak: you, your hands and weapons and everything within 512 units soaked, as if just out of "
                   "the water: their drips, tapering off as they dry. vr_drips_info lists what is wet."),
         command("Grass: Info", "vr_grass_info")
-            .help("vr_grass_info: this map's grass (Options > Graphics > Grass): its blades, chunks and buffer size, the "
+            .help("vr_grass_info: this map's grass (Options > Display and Graphics > Grass): its blades, chunks and buffer size, the "
                   "textures it grew on, what the last frame drew and its bend emitters and blasts."),
         command("Grass: Go to Grass", "vr_grass_goto land")
             .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
@@ -571,7 +571,7 @@ za::Vector<Item> pageDebugLogging()
             .help("vr_grass_goto water: you stand on this map's first kelp under water, when it has some."),
         command("Grass: Blast Ring", "vr_grass_blast")
             .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
-                  "reaches flattens outward and springs back (Grass Interaction on)."),
+                  "reaches flattens outward and springs back (Advanced Settings > Graphics > Interactive Grass on)."),
         command("Grass: Walker Crossing", "vr_grass_walk")
             .help("vr_grass_walk [speed]: an unseen walker crosses the grass 80 units ahead of you, left to right: "
                   "watch the blades curve away from its feet and spring back behind it (Tunables > Graphics > Grass)."),

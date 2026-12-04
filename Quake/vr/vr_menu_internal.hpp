@@ -782,6 +782,11 @@ void                                  resetHolsters();
 void                                  restartVr();
 [[nodiscard]] Item row(const char* (*text)(int), const char* (*help)(int), void (*pick)(int), int arg, int page);
 
+// Grass (grassmenu; vr_menu_settings.inc): its row, Off / Low / Medium / High (Display and Graphics, Advanced Settings
+// > Graphics), and its sliders and switches (Advanced Settings > Graphics' Grass section).
+[[nodiscard]] Item             grassRow();
+[[nodiscard]] za::Vector<Item> grassDetailRows();
+
 // The settings' rows, each written once (vr_menu_rows.inc: label, range, step, format, extent, help, choices): a page
 // lists `row(opt::<cvar>)`, with .advanced() / .developer() where it shows them.
 namespace opt

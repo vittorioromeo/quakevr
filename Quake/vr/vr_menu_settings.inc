@@ -670,6 +670,10 @@ void resetBodyEquipment()
         slider("Light Contrast", "vr_light_contrast", 1.f, 2.5f, 0.02f, "%.2f")
             .extend()
             .help("Darker shadows with lamps as bright: higher is moodier (1: Quake's)."),
+        // (grassmenu, his words 2026-12-04: "Remove the separate 'Quake renderer' subsection and move 'dynamic lights'
+        // under the 'lighting' subsection": Quake's own renderer's choice, both modes; its niche ones are Advanced
+        // Settings > Graphics' Quake Renderer section, menurows item 1)
+        classic("OPT_DLIGHTS").bothModes().help("Light from rockets, explosions and muzzle flashes on the walls."),
     };
 }
 
@@ -903,19 +907,36 @@ int aaRowsState()
         row(opt::vr_pbr_strength),
         toggle("Parallax Mapping", "vr_parallax")
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
-        toggle("Grass", vr_grass)
-            .help("Procedural 3D Quake-style grass blades on mossy and grassy floors (and aquatic kelp underwater) that bend around objects, wind and explosions. Off by default on Quest standalone."),
-        cycle("Grass Quality", vr_grass_quality, {{0.f, "Low"}, {1.f, "Medium"}, {2.f, "High"}})
-            .help("3D grass blade mesh detail: Low (1 segment), Medium (2 segments, curved), High (3 segments, curved)."),
+        grassRow(),
+        row(opt::vr_flat_model_fov).flatOnly().advanced(),
+    };
+}
+
+// Grass (grassmenu, his words 2026-12-04): one row, "a combobox between Off, Low, Medium, High" (vr_menu_grass, a
+// wrapper over vr_grass and vr_grass_quality: vr_menu.cpp syncGrassWrapper, onWrapperSet). Its wind, interaction,
+// density, distance and height are Advanced Settings > Graphics' Grass section (grassDetailRows).
+[[nodiscard]] Item grassRow()
+{
+    return cycle("Grass", vr_menu_grass, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+        .help(
+            "3D grass blades on mossy and grassy floors (kelp under water) that bend round you, monsters, wind and "
+            "blasts. Low: simple blades; Medium: curved; High: smoother curves. Off on the Quest as shipped. More: "
+            "Advanced Settings > Graphics > Grass.");
+}
+
+[[nodiscard]] za::Vector<Item> grassDetailRows()
+{
+    return {
         slider("Grass Density", vr_grass_density, 0.2f, 2.5f, 0.1f, "%.1f")
             .help("How densely grass blades cover grassy and mossy ground."),
         slider("Grass Distance", vr_grass_distance, 250.f, 2400.f, 50.f, "%.0f")
             .help("Maximum draw distance for 3D grass in Quake units (smoothly fades out over the outer 20%)."),
+        slider("Grass Height", vr_grass_height, 0.4f, 2.f, 0.1f, "%.1f")
+            .help("How tall the grass blades grow, times (1: as shipped)."),
         slider("Grass Wind", vr_grass_wind, 0.f, 2.5f, 0.1f, "%.1f")
             .help("Strength of ambient wind gusts and underwater current sway on grass blades."),
         toggle("Interactive Grass", vr_grass_interact)
             .help("Grass bends naturally under players, enemies, physics props, ragdolls, gunfire and explosions."),
-        row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }
 
@@ -1185,17 +1206,9 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
     };
 }
 
-// Quake's own renderer's choices (menumerge: Ironwail's Options > Graphics; its Antialiasing and Anisotropic are the
-// Graphics part's rows already): both modes. Only Dynamic Lights here: the rest are niche, Advanced Settings >
-// Graphics' Quake Renderer section (menurows, his words 2026-11-30 item 1).
-[[nodiscard]] za::Vector<Item> pageClassicGraphics()
-{
-    return {
-        // (optfix: Model Warping and AA Mode are Advanced Settings' (Graphics > Models))
-        classic("OPT_DLIGHTS").bothModes().help("Light from rockets, explosions and muzzle flashes on the walls."),
-    };
-}
-
+// (Quake's own renderer's choices, menumerge: Dynamic Lights is Lighting's row (grassmenu); the rest are niche,
+// Advanced Settings > Graphics' Quake Renderer section (menurows, his words 2026-11-30 item 1); Model Warping and AA
+// Mode are Advanced Settings' (Graphics > Models), optfix.)
 [[nodiscard]] za::Vector<Item> pageVrsDisplayGraphics()
 {
     za::Vector<Item> out;
@@ -1204,7 +1217,6 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
     addVrsPart(out, "Lighting", pageVrsLighting());
     addVrsPart(out, "Scaling", pageVrsScaling());
     addVrsPart(out, "Graphics", pageVrsGraphics());
-    addVrsPart(out, "Quake Renderer", pageClassicGraphics());
     return out;
 }
 
