@@ -1189,6 +1189,7 @@ enum class TestPhase : za::U8
 
 constexpr int TEST_SETTLE_FRAMES = 4;    // drawn frames after the signon before a map's checks (the prewarm, a draw)
 constexpr int TEST_GIVE_UP       = 3000; // frames any one step may wait (a safety net: reported as "timed out")
+constexpr int TEST_PROBE_DRAWS   = 2;    // grass draws counted on the GPU standing in the grass (one an eye)
 
 struct GrassTest
 {
@@ -1388,6 +1389,12 @@ void testPlaced()
               va("%s: the player stands in the grass (%.0f %.0f %.0f)", map, feet.x, feet.y, feet.z));
     testCheck(state.lastDrawnInstances > 0,
               va("%s: grass drawn around the player (%d chunks, %u blades)", map, state.lastDrawnChunks, state.lastDrawnInstances));
+    // Pixels, not draw calls: the blades keep samples in the eye image (GL_SAMPLES_PASSED; thousands a view).
+    testCheck(state.probeDraws >= TEST_PROBE_DRAWS && state.probeSamples > 1000u,
+              va("%s: the blades reach the eye image (%llu samples in %d draws)",
+                 map,
+                 static_cast<unsigned long long>(state.probeSamples),
+                 state.probeDraws));
     glm::vec3 nearRoot{0.f}, farRoot{0.f};
     bool      hasFar = false;
     nearAndFarBlades(feet, 200.f, nearRoot, farRoot, hasFar);
@@ -1457,7 +1464,7 @@ void test_f()
     {
         // vr_grass_test [grassy map] [map without grass]: grassy, plain, grassy again (three map changes), then off/on.
         const char* grassy = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3";
-        const char* plain  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "start";
+        const char* plain  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "e1m7"; // (start has kelp)
         grassTest.maps.pushBack(za::String{grassy});
         grassTest.expectGrass.pushBack(1);
         grassTest.maps.pushBack(za::String{plain});
@@ -1520,7 +1527,15 @@ void testFrame()
             const entity_t& pe = cl_entities[cl.viewentity];
             const glm::vec2 d{pe.origin[0] - grassTest.target.x, pe.origin[1] - grassTest.target.y};
             grassTest.settled = (inGame && glm::dot(d, d) < 48.f * 48.f) ? grassTest.settled + 1 : 0;
-            if (grassTest.settled >= TEST_SETTLE_FRAMES)
+            if (grassTest.settled == TEST_SETTLE_FRAMES)
+            {
+                // There: the next draws counted on the GPU (the blades' samples kept in the eye image).
+                state.probeFrames  = TEST_PROBE_DRAWS;
+                state.probePrint   = false;
+                state.probeSamples = 0;
+                state.probeDraws   = 0;
+            }
+            if (grassTest.settled > TEST_SETTLE_FRAMES && state.probeFrames == 0)
             {
                 testPlaced();
             }
