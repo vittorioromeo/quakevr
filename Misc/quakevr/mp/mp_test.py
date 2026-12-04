@@ -1717,6 +1717,27 @@ def toolsync(s):
     s.check("B lifts it: A and B see it rise", True, "after %d reports: z %.1f / %.1f (spawned %.1f)" % (
         n, seen[0][1][2], seen[1][1][2], z0))
 
+    # (review H2) B holds it 4 s with his beam never still (wobble: a DragMove each of his frames he may send): his
+    # streamed moves stay within his commands' budget (32 a second), none of his commands dropped -- before the fix
+    # his every frame's move emptied it in about a second and the rest were dropped, his DragEnd among them.
+    dropped0 = cmd_counts(srv).get(eb, {}).get("dropped", 0)
+    t_end = server_time(srv) + 4.0
+    b.cmd("vr_toolgun_test_aim wobble 24")
+    server_time_past(srv, t_end)
+    b.cmd("vr_toolgun_test_aim wobble 0")
+    cc = cmd_counts(srv).get(eb, {})
+    s.check("B's 4 s wobbling drag: none of his commands dropped (his moves within his budget)",
+            cc.get("dropped", 0) == dropped0, "%s (dropped before %d)" % (cc, dropped0))
+
+    # (review H3) His hand's tracking lost mid-drag (no aim for 30 frames): the hold is kept (it waits where it is), his
+    # physgun still holds it after -- before the fix his client let go of it without a DragEnd: the server kept it pinned.
+    mk = b.mark()
+    b.cmd("vr_toolgun_test_aim dropout 30; %svr_toolgun_status" % frames(40))
+    i, _ = b.wait(r"toolgun: joints", 10, mk, "B's toolgun status after the dropout")
+    holds = re.search(r"toolgun: physgun holds (\d+),", "\n".join(b.lines[mk:i]))
+    s.check("after a tracking dropout mid-drag B's physgun still holds it", bool(holds) and int(holds.group(1)) == num,
+            holds.group(0) if holds else "holds nothing")
+
     since = srv.mark()
     b.cmd("vr_mock_button off trigger 1; %svr_mock_button off trigger 0; %svr_toolgun_test_trigger 0" % (frames(3), frames(3)))
     _, l = srv.wait(r"toolgun: froze %d vr_crate|toolgun: physgun let go of %d" % (num, num), 30, since,

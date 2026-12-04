@@ -603,9 +603,18 @@ struct ToolgunState
     int joint{-1};
     // (toolsync) The physgun's last move sent (DragMove only when it moved).
     glm::vec3 sentTo{0.f}, sentAngles{0.f}, sentPoint{0.f};
+    // (review H2) A remote client's streamed actions (DragMove, Scale) at most remoteStreamRate a second: when each was
+    // last sent (realtime), and the newest held back (sent before its DragEnd, or as the scale handle is let go).
+    double          sentMoveAt{-1e9}, sentScaleAt{-1e9};
+    toolact::Action heldMove, heldScale;
+    bool            moveHeld{false}, scaleHeld{false};
     // (toolsync2) vr_toolgun_test_aim: the seat's beam turned to this point (the sync tests'; a hand's aim otherwise).
     bool      testAim{false};
     glm::vec3 testAimAt{0.f};
+    // (review H2/H3) vr_toolgun_test_aim wobble/dropout: the point swaying up and down this far (a hand never still),
+    // and the aim lost for this many more frames (as a hand's tracking lost).
+    float testWobble{0.f};
+    int   testDropout{0};
 };
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Toolgun)
 [[nodiscard]] ToolgunState& tg()
@@ -1243,15 +1252,22 @@ void updateAim(const hands::State& s)
     {
         return;
     }
+    if (tg().testDropout > 0)
+    {
+        tg().testDropout--; // (vr_toolgun_test_aim dropout: no aim, as a hand's tracking lost)
+        return;
+    }
     glm::vec3 fwd, right, up;
     hands::angleVectors(s.rot[tg().hand], fwd, right, up);
     a.valid = true;
     a.from  = s.muzzleValid[tg().hand] ? s.muzzle[tg().hand] : s.pos[tg().hand];
     a.dir   = fwd;
     twoPointTestAim(a); // (vr_toolgun_tworope_test's aim)
-    if (tg().testAim && glm::length(tg().testAimAt - a.from) > 1.f)
+    const glm::vec3 testAt = tg().testAimAt +
+                             glm::vec3{0.f, 0.f, tg().testWobble * za::sin(static_cast<float>(realtime) * 3.f)};
+    if (tg().testAim && glm::length(testAt - a.from) > 1.f)
     {
-        a.dir = glm::normalize(tg().testAimAt - a.from); // (vr_toolgun_test_aim: the sync tests')
+        a.dir = glm::normalize(testAt - a.from); // (vr_toolgun_test_aim: the sync tests')
     }
     const float range = za::max(vr_toolgun_range.value, 64.f);
     vec3_t      start, end;
@@ -2139,6 +2155,21 @@ void testAim(bool on, const glm::vec3& at)
 {
     tg().testAim   = on;
     tg().testAimAt = at;
+    if (!on)
+    {
+        tg().testWobble  = 0.f;
+        tg().testDropout = 0;
+    }
+}
+
+void testAimWobble(float units)
+{
+    tg().testWobble = units;
+}
+
+void testAimDropout(int frames)
+{
+    tg().testDropout = za::max(frames, 0);
 }
 
 void testTrigger(bool down)
@@ -2940,8 +2971,20 @@ void pick_f()
 // vr_toolgun_test_aim <x y z | off>: the current seat's beam turned to a point (toolsync2: the sync tests aim each seat's
 // toolgun as a hand would, its actions built and sent the seat's own way). `ahead <distance> <up>`: that far along the
 // view's yaw from the seat's player as this client has him, that much up (mp_test toolsync: a remote client's).
+// `wobble <units>`: the point sways up and down that far (a hand never quite still: a remote physgun's streamed moves);
+// `dropout <frames>`: no aim for that many frames (a hand's tracking lost mid-drag). Both: mp_test toolsync, review H2/H3.
 void testAim_f()
 {
+    if (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(1), "wobble"))
+    {
+        toolgun::testAimWobble(Q_atof(Cmd_Argv(2)));
+        return;
+    }
+    if (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(1), "dropout"))
+    {
+        toolgun::testAimDropout(Q_atoi(Cmd_Argv(2)));
+        return;
+    }
     if (Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(1), "ahead"))
     {
         if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
