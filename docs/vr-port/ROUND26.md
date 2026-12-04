@@ -23081,3 +23081,30 @@ the quicksave brought it back the same way.
   vr_grass_test 53/6 on origin/next, not from this work: the promoted grass tunables (0ec2f6284: vr_grass_crush 84->60,
   bend, spring, root) make its "nearly flat" and smoothness checks fail; with the old values it is 59/0.
 - Open: teleporters_test.sh chase still uses the setpos (with 3 to 8 seeded tries); it could walk through the same way.
+
+## grassgrout2: vr_grass_test on its own values, the walk-away trace (A's slot bug found and fixed), grout weeds WIP (branch agent/grassgrout, 2026-12-05)
+
+- **vr_grass_test with his tunables moving** (his words: "adjust or ignore the grass tests, I am still actively
+  tweaking all values"): the test sets the bend and crush values its limits were measured at (crush 84, bend 1.75,
+  bend_max 120, bend_player 36, spring 0.25, root 0.45) for its run and puts his back at its end (tunableSet /
+  tunableReset, as the clump step does). Its "lies flat" limits also follow vr_grass_crush (0.9 of it). 61/0.
+  The traces also print a "most spike" (a frame's move standing out from both neighbours': a stair step). It is
+  printed only; the test still checks the jolt. A crate landing back on a blade gives a 4 deg spike without any
+  stair step.
+- **vr_grass_walkaway [speed] [old]** (Debug > Grass: Walk-Away Trace; also a vr_grass_test step): a crate dropped
+  64 ahead; once its crush holds, you walk straight away from it (a setpos each frame, with the walker at your feet
+  leaving your wake). The blade's angle is traced against your distance. It found a real bug in grasscrush: on
+  e1m3 at 320 u/s the crush dropped from 57 deg to 0 in one frame at 744 u, with 64 emitters. Items and monsters on
+  bare floor near you are crushers too, and they took the 40 crusher slots. Fixes (vr_grass.cpp updateFrameUbo):
+  an emitter touching no grass chunk (nearGrass) is dropped; the crush fade ends by Grass Distance
+  (crushFadeSpan: no body is gathered past it); a body's own bend fades out with its crush (it stood up in a frame at
+  the gather edge). His crush 60: before (`old`): held to 950 u, then rose 52 deg in one frame. After: 60 deg to
+  640 u, 50 at 750, 19 at 830, 3 at 875, standing at 884 u; most rise in a frame 2.0 deg (fade 650 to 900 u with
+  Grass Distance 900, Crush: Distance 1000).
+- **Grout weeds**: the WIP is applied and builds (vr_grassmarks.{hpp,cpp}; the conflict with grassdense's dry-face
+  cap merged; the tunable rows' order fixed; insidePoly now tries both windings: with one, no grout weed passed). On
+  start: city1_4 (grid score 0.66), city4_7 (0.57) and wall9_8 (0.70) are Auto grout. 29.5k weeds (10.3k, 15.1k,
+  4.1k): likely too many, not yet looked at. vr_grass_info prints each texture's kind, why, score and mask. **Off by
+  default (vr_grass_grout 0) until finished.** Still to do: look at the weeds (density and placement close-ups, the
+  rotated/scaled case, the half-texel accuracy check), the Debug > Grass marking page, the shipped marks file and
+  the id1 seed marks, the marks' route into next, perf and per-map counts.
