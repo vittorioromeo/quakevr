@@ -4386,12 +4386,12 @@ void frame(bool on)
         mantleTestFrame();
         ladderTestFrame();
         climbhandstest::frame(); // (climbhands: vr_climbhands_test.cpp)
-        lookouttest::frame();    // (lookout: vr_lookout_test.cpp)
         rungTestFrame();
         waterLadderTestFrame();
         flatWaterTestFrame();
         slide::poseTestFrame();
     }
+    lookouttest::frame(); // (lookout: vr_lookout_test.cpp; lookout2: its VR case too, a headset's frames)
 }
 
 int leanCommand()

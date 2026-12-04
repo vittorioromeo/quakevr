@@ -75,12 +75,18 @@ struct Case
 	Kind kind;
 	const char* name;
 	float along; // grab cases off the handle: the fraction along its drawn length the palm grips it (weaponpalm)
+	float wid = 0.0f; // blades (his VR note 2026-12-04): a melee weapon's case (its own stab, no bayonet); 0 the gun's
 };
+constexpr float widSword = 13.0f; // QC WID_SWORD (flags 0: the knight's sword)
 constexpr Case cases[] = {{Kind::Pump, "pump", 0.0f},
                           {Kind::Anywhere, "anywhere", 0.0f},
                           {Kind::GrabMid, "grab mid", 0.5f},
                           {Kind::GrabHandle, "grab handle", 0.0f},
-                          {Kind::Magazine, "magazine", 0.0f}};
+                          {Kind::Magazine, "magazine", 0.0f},
+                          {Kind::GrabMid, "sword grab blade", 0.6f, widSword}};
+// blades: a melee weapon out of a body by a grip off its handle: the hand drawn on it where it gripped it, within this
+// of the handle's distance it took it at (his note: "my hand is grabbing it from very far away, [...] 30 centimeters")
+constexpr float bladeKeptUnits = 2.0f;
 constexpr int caseCount = sizeof (cases) / sizeof (cases[0]);
 
 enum class Step
@@ -133,6 +139,8 @@ bool carriedCase ()
 // the case's gun: the shotgun with its bayonet, the nailgun (a magazine) with its bayonet
 float caseWid ()
 {
+	if (cases[hp.index].wid != 0.0f)
+		return cases[hp.index].wid;
 	return kind () == Kind::Magazine ? widNailgun : widShotgun;
 }
 
@@ -289,7 +297,7 @@ void stabFrame ()
 		Cbuf_AddText ("-grabmain\nvr_mock_button main grip 0\n");
 	if (G->vr_et_s == 1.0f && hp.frames % 24 == 18)
 		Cbuf_AddText ("+grabmain\nvr_mock_button main grip 1\n");
-	if (was == 1.0f && G->vr_et_s == 2.0f && !carriedCase ())
+	if (was == 1.0f && G->vr_et_s == 2.0f && !carriedCase () && cases[hp.index].wid == 0.0f)
 		giveWithBayonet (handMain); // (VR_EH_Give's gun, its bayonet on)
 	if (was == 2.0f && G->vr_et_s == 3.0f)
 	{
@@ -452,7 +460,7 @@ void pullFrame ()
 	const bool free = qc::VR_EH_Blade (game::self ()).ofs () == 0;
 	if (!free && hp.frames < pullFrames)
 		return;
-	const bool inHand = p->weapon == widShotgun;
+	const bool inHand = p->weapon == caseWid ();
 	Con_Printf ("holdpoint: %s: pulled back: %s, main weapon %g, flags %d\n",
 	            caseName (),
 	            free ? "free" : "still stuck",
@@ -483,7 +491,10 @@ void outFrame ()
 	            (int)carried,
 	            from,
 	            hp.handleFrom);
-	if (kind () == Kind::GrabHandle)
+	if (cases[hp.index].wid != 0.0f)
+		check (from > offHandleUnits && qbi::fabs (from - hp.handleFrom) < bladeKeptUnits,
+		       "blade out: the hand drawn where it gripped it (the handle as far from it as when it took it)");
+	else if (kind () == Kind::GrabHandle)
 		check (!carried, "out by its handle: in the hand by its grip");
 	else
 		check (carried && from > offHandleUnits &&

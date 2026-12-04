@@ -268,6 +268,9 @@ struct RopeTouchers
     za::Vector<glm::vec3>   points;
 };
 void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out);
+// (ropephys) Whether player `player`'s (client + 1) hand `hand` has a reach body now (ropeTouchers gives its real
+// shape: the open hand or fist, the held weapon), so nothing else need stand in for it against a rope.
+[[nodiscard]] bool handReaches(int player, int hand);
 
 // A sphere of `radius` cast from `from` to `to` against the body of the entity `num` alone (its drawn shape, as it is
 // turned: a weapon lying about, which its box, round its handle, doesn't hold; a tilted box): the fraction of the way

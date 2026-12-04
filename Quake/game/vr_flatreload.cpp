@@ -143,6 +143,35 @@ namespace bi = game::bi;
 using game::Str;
 } // namespace
 
+namespace
+{
+// testdebt3: each player's fire button let go since his procedural reload began, a hand each (the off 0, the main 1):
+// a trigger held on from before on an empty clip (the auto reload's) never cancels it; a fresh press (a dry click) does.
+// (Input state, not saved: a loaded game's reads held, the safe side.)
+constexpr int prlFireSlots = 256;
+bool prlFireUps[prlFireSlots][2];
+
+int prlFireSlot (const Ent& p)
+{
+	const int n = NUM_FOR_EDICT (p.ed ());
+	return n > 0 && n < prlFireSlots ? n : -1;
+}
+
+void prlFireUpSet (const Ent& p, float xHand, bool up)
+{
+	if (const int n = prlFireSlot (p); n >= 0)
+	{
+		prlFireUps[n][xHand == 1.0f ? 1 : 0] = up; // (cVR_MainHand: 1)
+	}
+}
+
+bool prlFireUp (const Ent& p, float xHand)
+{
+	const int n = prlFireSlot (p);
+	return n < 0 || prlFireUps[n][xHand == 1.0f ? 1 : 0];
+}
+} // namespace
+
 namespace qc
 {
 
@@ -1204,6 +1233,14 @@ float VR_FlatReload_ProcWanted (Ent self, float xHand)
 	other = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
 	// return VR_HandGrenade_PouchHandEmpty(self, other) && VRIsHandWeaponless(self, other);
 	t2 = qc::VR_HandGrenade_PouchHandEmpty (self, other);
+	// testdebt3: a hand steadying its own gun (sysweap B Dual 3: weaponanygrip, busy for a fresh grab) is free for the
+	// reload, which takes it off the grip to the pouch: the launchers held in both hands went to the timed trip instead.
+	// (On the grip it climbs nothing: PouchHandEmpty's climbing check is moot.)
+	constexpr float allowGunGrip = 8.0f; // VR_HANDFREE_GUNGRIP
+	if (t2 == 0.0f && bi::weaponanygrip (self, other) != 0.0f)
+	{
+		t2 = qc::VR_Hand_Free (self, other, allowGunGrip);
+	}
 	if (t2 != 0.0f)
 	{
 		t10 = ((self->weapon * (other != G->cVR_OffHand)) + (self->weapon2 * (other == G->cVR_OffHand))) == 0.0f;
@@ -1271,6 +1308,10 @@ void VR_FlatReload_ProcStart (Ent self, float xHand, Str xWhy)
 	self.set (&qfields::vr_fprl_takes, 0.0f);
 	// self.vr_fprl_inst = VRGetEntWeaponInst(self, xHand);
 	self.set (&qfields::vr_fprl_inst, qc::VRGetEntWeaponInst (self, xHand));
+	// (testdebt3: its trigger up as it begins, or not yet: ProcFrame's cancel by a dry click)
+	prlFireUpSet (self,
+	              xHand,
+	              ((self->button0 * (xHand != G->cVR_OffHand)) + (self->button3 * (xHand == G->cVR_OffHand))) == 0.0f);
 	// dprint(sprintf("flat proc reload: start %s hand (%s): weapon %g, clip %g of %g, storage %g\n", VR_FlatReload_HandName(xHand),
 	// xWhy, VRGetEntWeapon(self, xHand), VRGetEntWeaponClip(self, xHand), VR_ClipSizeIn(self, xHand), VR_FlatReload_Storage(xHand)));
 	t0 = qc::VR_FlatReload_HandName (xHand).bits ();
@@ -1837,9 +1878,15 @@ void VR_FlatReload_ProcFrame (float xHand)
 	// if(VRGetFireButtonPressed(xHand))
 	// QVR (testdebt, 2026-12-04): only with a round in to fire. On an empty clip the held trigger only clicks: it
 	// cancelled the empty clip's auto reload every frame, which began again the next (vr_flat_autoreload 1: holding fire
-	// on an empty gun never reloaded it; flatitems_test case 5 timed out on it).
+	// on an empty gun never reloaded it; flatitems_test case 5 timed out on it). testdebt3: a fresh press on the empty
+	// clip (its trigger let go since the reload began: a dry click) still cancels it, as before (flatprocreload "fire").
 	t21 = self->button3 * (xHand == G->cVR_OffHand);
-	if ((((self->button0 * (xHand != G->cVR_OffHand)) + t21) != 0.0f) && (qc::VRGetEntWeaponClip (G->self, xHand) > 0.0f))
+	const bool fireDown = ((self->button0 * (xHand != G->cVR_OffHand)) + t21) != 0.0f;
+	if (!fireDown)
+	{
+		prlFireUpSet (self, xHand, true);
+	}
+	if (fireDown && (qc::VRGetEntWeaponClip (G->self, xHand) > 0.0f || prlFireUp (self, xHand)))
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "fired");
 		qc::VR_FlatReload_ProcStop (xHand, G->cVR_OffHand, qstr::fired);

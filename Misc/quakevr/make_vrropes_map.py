@@ -131,7 +131,7 @@ for x in range(-576, 577, 384):
                          "_color": "1 0.96 0.9"}))
 
 # ---- (ropecut, his VR note 2026-12-03 01:09: "add some test scenarios in the VR Ropes map") After the rest, so the
-# earlier entities keep their numbers. South-west of the start: a rope to cut with a blade (vr_rope_cut); south-east: two
+# earlier entities keep their numbers. South-west of the start: a rope to cut with a blade (ropecut); south-east: two
 # platforms 96 high with a gap between, a rope strung up from the west one to a high anchor over the east one: hang
 # under it, cut it behind you, and swing across (Tarzan).
 # (flatrope, his flat note 2026-12-04: no rope cut in flat-screen play) 490 long: its end ~14 over the floor, a flat

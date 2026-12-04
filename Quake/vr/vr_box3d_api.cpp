@@ -1564,6 +1564,16 @@ void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out)
     }
 }
 
+bool handReaches(int player, int hand)
+{
+    if (!world || player < 0 || hand < 0 || hand > 1 || static_cast<za::SizeT>(player) >= world->hands.size())
+    {
+        return false;
+    }
+    const World::HandBody& hb = world->hands[static_cast<za::SizeT>(player)][static_cast<za::SizeT>(hand)];
+    return !B3_IS_NULL(hb.reach) && b3Body_IsValid(hb.reach);
+}
+
 // The profiler's counts (vr_profile_report), read at a frame's end while it collects.
 void profileCounts(int& bodies, int& awake, int& contacts)
 {

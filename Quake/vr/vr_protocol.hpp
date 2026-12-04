@@ -181,6 +181,11 @@ enum SvcQuakeVr : int
                              // svc_damage's own point says nothing (damage by the world, by himself or his own
                              // missiles: his own origin, no direction; vr_blood.cpp, sysprefs, part A Damage 10;
                              // svc_damage itself and its view kick unchanged), to that player only
+    QVR_SVC_ROPECARRY = 64,  // [short entity][byte client slot + 1, 0 none][byte hand][byte point]: who carries a loose
+                             // rope (a cut piece) in which hand at which of its points, right after each
+                             // QVR_SVC_CLIMBROPE of a loose rope (its flags byte is full; a demo without it: none
+                             // carried): the carrier's fingers wrap it, the piece drawn through the fist
+                             // (vr_climbrope.cpp, ropephys2), as QVR_SVC_CLIMBROPE's
     QVR_SVC_RIGSEQ = 37, // [short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
                          // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
 };

@@ -5736,6 +5736,22 @@ float VR_Melee_PulledBack (Ent b)
 	return t0 && t1;
 }
 
+// bayonet6 (his flat test 2026-12-04: hugging the training dummy, the left button's swing "still goes through
+// unregistered"): a flat-screen button blow (VR_FlatPlay, its press's action: VR_HandMotionAction) is pulled back only
+// when the hand goes back towards him (its way back after the strike, the wind-up), by his level facing. The blade's own
+// axis (VR_Melee_PulledBack) is the drawn swing's turn, not his: the overhead swing turns the wrist down through the
+// strike, so a target right against him met the blade while it still stood up off the fist, coming down onto him, and
+// read as pulled back (a loose bayonet held by its handle, the dagger, the sword: no blow). A tracked hand keeps the axis.
+float VR_Melee_FlatPulledBack (Ent self, Ent b)
+{
+	QCPP_VM ();
+	const glm::vec3 v = E (b)->mh_vgrip;
+	const float yaw = glm::radians (E (self)->v_angle.y);
+	const glm::vec3 fw (za::cos (yaw), za::sin (yaw), 0.0f);
+	const float len = za::sqrt (glm::dot (v, v));
+	return len > 0.0f && glm::dot (v, fw) / len <= G->VR_MELEE_PULLBACK_ ? 1.0f : 0.0f;
+}
+
 // vr_melee.qc:470
 float VR_Melee_PommelWeight (float xThing)
 {
@@ -6129,6 +6145,13 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		t0 = bi::meleerun (b, G->TRUE_);
 		bi::dprint (bi::sprintf (qstr::along_2f_lead_2f_need_1f, along, lead, need, t0, bi::meleewristspeed (b)));
 	}
+	// bayonet6: a flat-screen button blow's edge goes by its blade's speed too, not its arm's alone: the drawn swing turns
+	// the wrist down through the strike, and a body met late in it (leaned in to, vr_flat_melee_lunge: the dummy's back 4
+	// units off) met the blade as the hand eased into the strike's end (the sword: grip 3.6, its blade 6.9, need 4)
+	if (xKind == G->cVR_OffHand && qc::VR_HandMotionAction (self, xHand) != 0.0f && qc::VR_FlatPlay (self) != 0.0f)
+	{
+		speed = qbi::max_ (speed, vfar);
+	}
 	// if(speed < need * land)
 	if (speed < (need * land))
 	{
@@ -6214,7 +6237,10 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::VR_Melee_PulledBack (b);
+		// (bayonet6: a flat-screen button blow by the hand's way, VR_Melee_FlatPulledBack)
+		F (OFS_RETURN) = pressed != 0.0f && qc::VR_FlatPlay (self) != 0.0f
+		                     ? VR_Melee_FlatPulledBack (self, b)
+		                     : qc::VR_Melee_PulledBack (b);
 	}
 	if (t0 && F (OFS_RETURN))
 	{

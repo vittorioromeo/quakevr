@@ -41,8 +41,7 @@ constexpr int settleFrames = 72; // frames for the hand to close on what it took
 constexpr int gruntSettle = 36; // frames a spawned grunt takes to settle on the floor
 constexpr int blowFrames = 144; // frames a blow may take to land (V's thrust and the fist's punch are under 1 s)
 constexpr float gapTolerance = 1.0f; // cm: the fist on the bayonet (grip_gap_test.py's TOL_GAP)
-constexpr float aheads[] {32.0f, 36.0f, 40.0f, 48.0f}; // origin to origin: his box and the grunt's 0, 4, 8 and 16 units apart
-constexpr int aheadCount = 4;
+constexpr float gaps[] {0.0f, 4.0f, 8.0f, 16.0f}; // his box to the target's (bayonet6: placed by its own box, placeAhead)
 constexpr za::U64 randomSeed = 87;
 
 enum class Step
@@ -67,7 +66,7 @@ struct Bayonet3Test
 	float flags0 = 0.0f, gravity0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f;
 	float hand = 1.0f; // the hand that took it
 	float grabGap = 999.0f;
-	int stabCase = 0; // aheads[stabCase / 2], V when even, the left button when odd
+	int stabCase = 0; // stabCaseAt's index
 	float h0 = 0.0f, blows0 = 0.0f;
 	int grabCase = 0; // 0 floating where he looks, 1 lying on the floor ahead
 };
@@ -78,14 +77,64 @@ constexpr int grabCaseH = 2, grabCount = 3; // bayonet5: the third grab H's (imp
 constexpr float lookDownH = 62.0f, floorAheadH = 20.0f; // (within vr_flat_grab_reach, 0.7 m, level from the eye: its ray on it)
 Bayonet3Test bt;
 
-// each distance's blows: the loose bayonet by V and by the left button, the dagger by V (the yardstick: a weapon's blow)
-constexpr int kindV = 0, kindLmb = 1, kindDagger = 2, kindCount = 3;
-constexpr const char* kindNames[kindCount] {"V's loose bayonet stab", "the left button's loose bayonet blow", "V's dagger stab"};
-constexpr float widSword = 13.0f; // WID_SWORD (the dagger: VR_DG_Flags)
+// the blows: the loose bayonet by V and by the left button, the dagger by V (the yardstick: a weapon's blow); bayonet6:
+// the left button's swing with every flat melee weapon (the dagger, the knight's sword, the axe) and the sword's V
+enum Kind
+{
+	kindV,
+	kindLmb,
+	kindDagger,
+	kindDaggerLmb,
+	kindSwordLmb,
+	kindSwordV,
+	kindAxeLmb,
+	kindCount
+};
+constexpr const char* kindNames[kindCount] {"V's loose bayonet stab",
+                                            "the left button's loose bayonet blow",
+                                            "V's dagger stab",
+                                            "the left button's dagger swing",
+                                            "the left button's sword swing",
+                                            "V's sword stab",
+                                            "the left button's axe swing"};
+constexpr float widSword = 13.0f; // WID_SWORD (the dagger: VR_DG_Flags; the knight's sword: flags 0)
+constexpr float widAxe = 2.0f; // WID_AXE
+
+// bayonet6 (his flat test 2026-12-04: "if the player is hugging the training dummy ... it still goes through
+// unregistered"): each blow at 0, 4 and 8 units past the box of a grunt and of the training dummy (vr_dummy) facing him
+// and with its back to him; bayonet5's three at 16 past a grunt's last
+constexpr int targetGrunt = 0, targetDummyAway = 2, targetCount = 3; // (1: the dummy facing him)
+constexpr const char* targetNames[targetCount] {"a grunt", "the training dummy", "the training dummy's back"};
+struct StabCase
+{
+	int kind;
+	int target;
+	float gap;
+};
+constexpr int pointBlankCount = 3; // gaps[0..2]: 0, 4 and 8 units
+constexpr int pointBlankCases = kindCount * targetCount * pointBlankCount;
+constexpr int stabCount = pointBlankCases + 3;
+constexpr StabCase stabCaseAt (int i)
+{
+	if (i >= pointBlankCases)
+		return StabCase {i - pointBlankCases, targetGrunt, gaps[3]};
+	return StabCase {i % kindCount, (i / kindCount) % targetCount, gaps[i / (kindCount * targetCount)]};
+}
+
+StabCase stabNow ()
+{
+	return stabCaseAt (bt.stabCase);
+}
 
 int stabKind ()
 {
-	return bt.stabCase % kindCount;
+	return stabNow ().kind;
+}
+
+// what the target has lost: a grunt's health; the dummy's own count (it cannot be hurt: vr_dummy_hp)
+float targetLeft (const Ent& m)
+{
+	return stabNow ().target != targetGrunt ? m->vr_dummy_hp : m->health;
 }
 
 void check (bool ok, const char* what)
@@ -159,6 +208,56 @@ Ent newBayonet ()
 	G->self = was;
 	bt.bayonet = b.ofs ();
 	return b;
+}
+
+// bayonet6: his level forward, and how far a box reaches along it from its origin (a box's half along that line)
+glm::vec3 levelForward ()
+{
+	QCPP_VM ();
+	const Ent p (bt.player);
+	bi::makevectors (glm::vec3 (0.0f, p->angles.y, 0.0f));
+	return G->v_forward;
+}
+
+float boxAlong (const Ent& e, const glm::vec3& fw)
+{
+	return za::fabs (fw.x) * e->maxs.x + za::fabs (fw.y) * e->maxs.y;
+}
+
+// bayonet6: the gap between his box and target `m`'s along his forward (the test's 0 was origin to origin 32 units,
+// a grunt's box; the training dummy's box is narrower, so 32 left it 4 units off him: not hugged)
+float boxGap (const Ent& m)
+{
+	const Ent p (bt.player);
+	const glm::vec3 fw = levelForward ();
+	return glm::dot (m->origin - p->origin, fw) - boxAlong (p, fw) - boxAlong (m, fw);
+}
+
+// target `m` put `gap` units past his box, straight ahead, at its own height
+void placeAhead (const Ent& m, float gap)
+{
+	QCPP_VM ();
+	const Ent p (bt.player);
+	const glm::vec3 fw = levelForward ();
+	glm::vec3 at = p->origin + fw * (boxAlong (p, fw) + boxAlong (m, fw) + gap);
+	at.z = m->origin.z;
+	bi::setorigin (m, at);
+}
+
+// bayonet6: the training dummy (vr_dummy, a grunt by default) ahead of him as the map's stands, facing him or with its
+// back to him (`away`: his flat test hugged it from any side; from behind a level swing missed it)
+Ent newDummy (bool away)
+{
+	QCPP_VM ();
+	const Ent p (bt.player);
+	const glm::vec3 fw = levelForward ();
+	const Ent d = bi::spawn ();
+	d.set (&qfields::classname, Str::engine ("monster_army"));
+	bi::setorigin (d, p->origin + fw * 64.0f);
+	d.set (&qfields::angles, glm::vec3 (0.0f, p->angles.y + (away ? 0.0f : 180.0f), 0.0f));
+	const game::SelfScope selfScope {d};
+	qc::vr_dummy ();
+	return d;
 }
 
 void begin ()
@@ -307,8 +406,13 @@ void stabSpawn ()
 		removeStuck ();
 		removeEnt (bt.grunt);
 		qc::VRSetHandEmpty (p, handMain);
-		if (stabKind () == kindDagger)
+		const int k = stabKind ();
+		if (k == kindDagger || k == kindDaggerLmb)
 			qc::VR_EH_Give (p, widSword, qc::VR_DG_Flags ());
+		else if (k == kindSwordLmb || k == kindSwordV)
+			qc::VR_EH_Give (p, widSword, 0.0f);
+		else if (k == kindAxeLmb)
+			qc::VR_EH_Give (p, widAxe, 0.0f);
 		else
 		{
 			const Ent nb = newBayonet ();
@@ -320,18 +424,24 @@ void stabSpawn ()
 	if (bt.frames == settleFrames)
 	{
 		// (the grunt put in front once the hand holds it still: never onto a blade on its way in)
-		const Ent m = qc::VR_ET_Grunt (aheads[bt.stabCase / kindCount]);
+		const StabCase c = stabNow ();
+		const Ent m = c.target == targetGrunt ? qc::VR_ET_Grunt (64.0f) : newDummy (c.target == targetDummyAway);
+		placeAhead (m, c.gap);
 		bt.grunt = m.ofs ();
-		G->vr_et_m = m; // (VR_PE_HoldStill keeps him where he stands, his think put off)
+		if (c.target == targetGrunt)
+			G->vr_et_m = m; // (VR_PE_HoldStill keeps him where he stands, his think put off)
 		return;
 	}
 	if (bt.frames < settleFrames + gruntSettle)
 		return;
 	const Ent m (bt.grunt);
-	m.set (&qfields::health, gruntHealth);
-	bt.h0 = gruntHealth;
+	if (stabNow ().target == targetGrunt)
+		m.set (&qfields::health, gruntHealth);
+	bt.h0 = targetLeft (m);
 	bt.blows0 = G->vr_melee_blows;
-	Cbuf_AddText (stabKind () == kindLmb ? "vr_flat_punch main\n" : "vr_flat_punch v\n");
+	const int k = stabKind ();
+	const bool lmb = k == kindLmb || k == kindDaggerLmb || k == kindSwordLmb || k == kindAxeLmb;
+	Cbuf_AddText (lmb ? "vr_flat_punch main\n" : "vr_flat_punch v\n");
 	to (Step::StabBlow);
 }
 
@@ -341,7 +451,7 @@ void stabBlow ()
 	const Ent p (bt.player);
 	const Ent m (bt.grunt);
 	const bool alive = bt.grunt && !m.ed ()->free;
-	const float hurt = alive ? bt.h0 - m->health : 0.0f;
+	const float hurt = alive ? bt.h0 - targetLeft (m) : 0.0f;
 	const float blows = G->vr_melee_blows - bt.blows0;
 	if (Cvar_VariableValue ("developer") >= 2.0f && bt.frames <= 48 && bt.frames % 2 == 0)
 	{
@@ -357,23 +467,25 @@ void stabBlow ()
 		Cbuf_AddText ("screenshot\n"); // (the blow at its strike's end: the review strip)
 	if (!(blows > 0.0f && hurt > 0.0f) && bt.frames < blowFrames)
 		return;
-	const float ahead = aheads[bt.stabCase / kindCount];
-	const glm::vec3 d = alive ? m->origin - p->origin : glm::vec3 (0.0f);
-	const float gap = za::sqrt (d.x * d.x + d.y * d.y) - 32.0f;
+	const StabCase c = stabNow ();
+	const char* who = targetNames[c.target];
+	const float gap = alive ? boxGap (m) : -1.0f;
 	const char* how = kindNames[stabKind ()];
-	Con_Printf ("bayonet3: %s, the grunt %.1f units past his box (ahead %g): hurt %g after %d frames, %g melee blows\n",
+	Con_Printf ("bayonet3: %s, %s %.1f units past his box (placed at %g): hurt %g after %d frames, %g melee blows\n",
 	            how,
+	            who,
 	            gap,
-	            ahead,
+	            c.gap,
 	            hurt,
 	            bt.frames,
 	            G->vr_melee_blows - bt.blows0);
 	// (bayonet4: checked 0 to 16 units: V's thrust with the loose bayonet and with the dagger, the left button's swing
-	// with the loose bayonet; bayonet5: the swing at 16 too, its whole arc leaning in to him, vr_flat_melee_lunge)
+	// with the loose bayonet; bayonet5: the swing at 16 too, its whole arc leaning in to him, vr_flat_melee_lunge;
+	// bayonet6: every melee weapon's swing, and the training dummy, point-blank)
 	check (hurt > 0.0f && blows > 0.0f,
-	       va ("stab: %s lands a melee blow that hurts a grunt %g units past his box", how, ahead - 32.0f));
+	       va ("stab: %s lands a melee blow that hurts %s %g units past his box", how, who, c.gap));
 	bt.stabCase++;
-	if (bt.stabCase >= aheadCount * kindCount)
+	if (bt.stabCase >= stabCount)
 	{
 		finish ();
 		return;

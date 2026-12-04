@@ -504,6 +504,11 @@ struct WeaponFrame
 [[nodiscard]] int ammoPouchMags(glm::vec3 (&top)[pouchitems::magsMost], glm::vec3& up);
 [[nodiscard]] int ammoPouchMagSlots(glm::vec3 (&top)[pouchitems::magsMost], glm::vec3& up);
 [[nodiscard]] int handOf(const entity_t* e, bool& weapon);
+// blades: the gun the attachment `e` (a bayonet, a dagger put on as one) is drawn on this frame (a hand's, a holster's,
+// a lying gun's), else null; and the attachment drawn on gun `gun` (null: none). vr_hotblade.cpp: a gun's heat glows
+// on its blade, not the gun.
+[[nodiscard]] const entity_t* attachmentGun(const entity_t* e);
+[[nodiscard]] const entity_t* drawnAttachment(const entity_t* gun);
 // The hand whose held gun `e` is drawn as: the gun, its morph, or a part drawn in its place (the auto pump's two
 // pieces, the open super shotgun's frame and barrels, the heavy revolver's frame, crane and cylinder); else -1.
 [[nodiscard]] int gunPartHand(const entity_t* e);
@@ -690,6 +695,9 @@ enum class HandPart : unsigned char
 // drawn (w 0), or the old models' three spheres along the hand; with each point's part (`parts`, if given). The wrist
 // gadget's screen tap (its striking volume). False when it isn't drawn.
 [[nodiscard]] bool drawnHandSurface(int hand, za::Vector<glm::vec4>& out, za::Vector<HandPart>* parts);
+// (ropephys) Hand `hand`'s grip channel as last drawn (grasp::gripChannel: where a handle or a climbed rope runs
+// through the fist; world): its middle `centre` and unit way `dir`. False: not drawn (or no channel).
+[[nodiscard]] bool drawnGripChannel(int hand, glm::vec3& centre, glm::vec3& dir);
 
 // The two-handed hotspot of `hand`'s weapon a hand free to go anywhere goes to (Weapon Offsets' own, as placed this
 // frame): a grip it aims by if there is one, else a cup; the one furthest along the gun. Its index, its place in `at`;

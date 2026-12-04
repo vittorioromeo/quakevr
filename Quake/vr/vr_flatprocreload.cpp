@@ -138,6 +138,7 @@ struct Trip
     double    takeAt{-1e9};
     bool      actionSent{false}; // the key's open / close impulse went
     bool      hadItem{false};    // an item was in the hand since the take
+    bool      fireUp{false};     // testdebt3: the gun's trigger let go since the trip began (a press then cancels it)
     bool      measured{false};   // and its place in the hand measured (measureRound)
     bool      atPort{false};     // the insert's push done: waiting for the item to go in
     double    atPortAt{-1e9};
@@ -1762,6 +1763,7 @@ void frame(bool on)
                     t.startOpen = amount;
                 }
             }
+            t.fireUp = t.on ? t.fireUp : !client::attacking(upHand);
             t.on     = true;
             t.ending = false;
             t.weapon = nr->weapon;
@@ -1797,17 +1799,19 @@ void frame(bool on)
         t.on = t.on && r && t.key >= 0;
         return;
     }
-    const bool up = ps().bitUp[t.gun];
+    const bool up     = ps().bitUp[t.gun];
+    const bool firing = client::attacking(t.gun);
+    t.fireUp          = t.fireUp || !firing;
     if (!t.ending)
     {
         if (!up)
         {
             toEnding("the server's reload is over");
         }
-        else if (client::attacking(t.gun) && clipOf(t.gun) > 0)
+        else if (firing && (clipOf(t.gun) > 0 || t.fireUp))
         {
-            // (the server cancels it by the fire button, with a round in to fire: an empty clip's held trigger only
-            // clicks, as the server's VR_FlatReload_ProcFrame)
+            // (the server cancels it by the fire button, with a round in to fire or pressed afresh (a dry click): an
+            // empty clip's trigger held on from before only clicks, as the server's VR_FlatReload_ProcFrame)
             cancel("fired", false);
         }
         else if (flatplay::punching(t.free) || flatplay::punching(t.gun) || flatplay::shoving(t.free) ||
