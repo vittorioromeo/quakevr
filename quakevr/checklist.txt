@@ -17,6 +17,7 @@ VR: stab the knight's sword into a grunt, let go, grip it up its blade and pull 
 Flat-screen: wall jump off a wall (third person, vr_flat_tp 1): see a small puff of greyish-brown dust where the kicking foot hits the wall, drifting off it and settling within a second; never a bullet puff or smoke {tags:flatscreen} {test:walljump}
 VR: wall jump off a wall (look down at your body's legs): see a small puff of dust where the kicking foot hits the wall, at the sole, drifting off it and settling {tags:vr} {test:walljump}
 Flat-screen: after a Body Calibration in VR, play flat-screen: the hands, guns and stomping arms sit where they did before calibrating (flat play always uses the default body); back in the headset, your calibration still shapes the arms. {tags:flatscreen,vr} {test:flatkick}
+Flat-screen or VR: drop a nail pistol with a few shots left near an unarmed grunt: it fires them, throws the empty pistol away and never picks it up again while it is empty (nor does the grunt that saw it); an empty pistol you put down it picks up once, then throws away; reloaded, it is taken again. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_emptydrop}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

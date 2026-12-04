@@ -21449,6 +21449,23 @@ the wall".
   - `verlet::collide`: safe corner `pushOut`, `startsolid` recovery from previous neighbor, and 2-pass segment-corner resolution that snaps unpinned endpoints onto the clear face when the normal push is blocked by a slab.
   - `startRider` clamps initial `rd.bob` with `bobStopped(rd, low)`; `layRider` computes `aim` before clearing `rd.wrapped` and runs a laid-segment clearance fallback for any solid intersection `wrapPivot` didn't resolve.
 - **Tests**: `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u max over 1677 frames, 0 solid points, `wrapped=1` under catwalk); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_flat_test` 11/2 (pre-existing on `origin/next`, identical with `vr_rope_wrap 0`). Screenshot: `scratch/ropecollidefix_check.png`.
+
+## agdrop: an armed humanoid that threw away a gun it fired dry never takes it again while it is empty (branch agent/agdrop, 2026-12-04)
+
+- **His note (2026-12-04):** a grunt fired a pistol he dropped with a few shots, threw it away (no backpack: nothing to
+  reload it with), then picked it up once more and threw it away again. Cause: `VR_AG_AfterAttack`'s two "spent: thrown
+  away" drops (its main gun, its second) never set ammosync's `.vr_ag_spurn`; only `VR_AG_TakeDone` (taken up empty) did.
+- **Now:** `VR_AG_SpurnDrop` (vr_armedgrunt.cpp) runs before each of those drops and TakeDone's: the dropper knows the
+  gun's record (`wi_uid`) empty, and so does every live monster within 768 units (`kAgSpurnWitness`) with a clear line to
+  it (only armed humanoids read it). Two slots per monster (`.vr_ag_spurn` newer, new field `.vr_ag_spurn2` older, 4412):
+  a pair of spent guns are both remembered. `VR_AG_Spurned` (FindWeapon, OwnBack) passes it over only while its
+  `wi_clip` is 0: reloaded or given a magazine, it is taken again. A gun the player put down empty is still taken once and
+  thrown away (nobody knew). Counters: `agAmmoSyncStats.dropKnown`, `.witnessKnown`.
+- **Test:** `vr_agrunt_test 279` (Quake/game/vr_agdrop_test.cpp, vrtesthall, ends on `agtest: test 279 over`): 0 an
+  unarmed grunt with no nails takes a pistol with 3 rounds, fires them, throws it away, 20 s on not taken again, a shotgun
+  grunt standing by knows it empty; 1 the pistol given 3 rounds: taken again; 2 an empty pistol the player put down: taken
+  once, thrown away, not again in 10 s. 3/0; with the fix's two calls commented out case 0 fails (re-taken 1.5 s after the
+  drop). agrunt 34, 61-64, 211, 278 pass (63 friendly fire: its known flake). Scene `agrunt_emptydrop`.
 ## Flat-screen play poses the default body, never the VR Body Calibration (branch agent/flatdefarms, 2026-12-04)
 
 Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-04 00:29) had moved the flat hands and guns
