@@ -43,6 +43,7 @@ constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
 constexpr float stabSpeed = 6.0f; // m/s: the mock hand's stab (bladeprop's)
 constexpr int settleFrames = 36; // frames a spawned grunt takes to settle on the floor
 constexpr int carrySettle = 72; // frames the hand takes to close on what it was given (the carry's ease)
+constexpr int giveAt = 3; // frame of a heat case the held blade is given at (its grip's +grabmain run first)
 constexpr int stickFrames = 144; // frames a throw may take to stick
 constexpr int glowFrames = 36; // frames the client takes to draw a lying gun's new heat
 constexpr float widShotgun = 4.0f; // QC WID_SHOTGUN
@@ -390,23 +391,35 @@ void startHeat (int i)
 		return;
 	}
 	const Heat h = static_cast<Heat> (i);
-	if (h == Heat::Carried)
-	{
-		giveBayonet ();
-		bt.record = Ent (bt.blade)->weaponinst.ofs ();
-	}
-	else if (h == Heat::OnGun || h == Heat::DaggerOnGun)
-		giveGunWith (h == Heat::OnGun ? attBayonet : attDagger);
-	else
+	bt.record = 0;
+	if (h == Heat::Lying)
 	{
 		bi::makevectors (glm::vec3 (0.0f, p->v_angle.y, 0.0f));
 		const Ent b = newBayonet (p->origin + G->v_forward * 48.0f);
 		bt.blade = b.ofs ();
 		bt.record = b->weaponinst.ofs ();
+		Ent (bt.record).set (&qfields::wi_hot_end, 0.0f);
+		Ent (bt.record).set (&qfields::wi_heat, 0.0f);
 	}
+	else
+		Cbuf_AddText ("+grabmain\n"); // (the grip held first: an open hand drops a gun, lets a carried thing fall; given at giveAt)
+	bt.step = Step::HeatSettle;
+}
+
+// the held blade (the carried bayonet, the gun with its bayonet or dagger) put in the gripping hand
+void giveHeld ()
+{
+	QCPP_VM ();
+	const Heat h = static_cast<Heat> (bt.index);
+	if (h == Heat::Carried)
+	{
+		giveBayonet ();
+		bt.record = Ent (bt.blade)->weaponinst.ofs ();
+	}
+	else
+		giveGunWith (h == Heat::OnGun ? attBayonet : attDagger);
 	Ent (bt.record).set (&qfields::wi_hot_end, 0.0f);
 	Ent (bt.record).set (&qfields::wi_heat, 0.0f);
-	bt.step = Step::HeatSettle;
 }
 
 // the blade's tip as it is now, and the way out along it (its base to its tip)
@@ -438,7 +451,9 @@ bool tipOf (glm::vec3& tip, glm::vec3& along)
 void heatSettleFrame ()
 {
 	QCPP_VM ();
-	if (++bt.frames < carrySettle)
+	if (++bt.frames >= giveAt && !bt.record) // (the lying bayonet's record is set as it is put down)
+		giveHeld ();
+	if (bt.frames < carrySettle)
 		return;
 	glm::vec3 tip, along;
 	if (!tipOf (tip, along))
@@ -447,8 +462,18 @@ void heatSettleFrame ()
 		startHeat (bt.index + 1);
 		return;
 	}
-	// the flame's middle a little past the tip, below it: the tip in it, the hand (behind the blade) at its edge
-	putFlame (tip + along * 2.0f - glm::vec3 (0.0f, 0.0f, 3.0f));
+	// the flame's middle 6 units past the tip, below it: the tip in it (a small flame reaches 9 from its middle), the hand
+	// (behind the blade: the loose bayonet's tip is under 4 units from the palm) at its edge, as a blade held into a fire
+	putFlame (tip + along * 6.0f - glm::vec3 (0.0f, 0.0f, 3.0f));
+	const Ent p (bt.player);
+	Con_Printf ("blades: heat %s: the tip at %.1f %.1f %.1f (%.1f from the hand), in a fire %d, the hand in one %d\n",
+	            heatNames[bt.index],
+	            tip.x,
+	            tip.y,
+	            tip.z,
+	            qbi::vlen (tip - p->handpos),
+	            !QCPP_SEQ (qc::VR_HotBlade_FireAt (tip), Str ()),
+	            !QCPP_SEQ (qc::VR_HotBlade_FireAt (p->handpos), Str ()));
 	bt.frames = 0;
 	bt.stepStart = G->time;
 	bt.step = Step::Heating;
@@ -485,8 +510,8 @@ void heatingFrame ()
 		check (hot && hud > 0.0f, "heat: the hot blade on the held gun is the hand's heat (drawn on it: vr_hot_hud)");
 	if (h == Heat::Lying)
 		check (hot && glow > 0.0f, "heat: the lying bayonet heated glows (vr_hot_glow sent)");
-	if (bt.handBurned)
-		qc::VR_Burn_Out (p, Str ());
+	if (p->burn_fire != G->world)
+		qc::VR_Burn_Out (p->burn_fire, Str ()); // (its fire put out: VR_Burn_Out takes the fire, not him; given him it removed him)
 	startHeat (bt.index + 1);
 }
 
