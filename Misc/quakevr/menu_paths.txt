@@ -257,6 +257,7 @@ cl_bob|0|Options - Display and Graphics|View Bob|Options > Display and Graphics 
 v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
 vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
 vr_light_contrast|0|Options - Display and Graphics|Light Contrast|Options > Display and Graphics > Light Contrast
+r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
 vr_flat_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
 vr_dynres|0|Options - Display and Graphics|Dynamic Resolution|Options > Display and Graphics > Dynamic Resolution
 vr_dynres_target|1|Options - Display and Graphics|Dynamic GPU Budget|Options > Display and Graphics > Dynamic GPU Budget
@@ -282,8 +283,8 @@ vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display an
 vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
+vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
-r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
 |0|Graphics Presets|Off (Quake)|Options > Graphics Presets > Off (Quake)
@@ -652,6 +653,12 @@ vr_alpha_coverage|1|Graphics|Fence Coverage|Advanced Settings > Graphics > Fence
 vr_relit_maps|1|Graphics|Relit Maps|Advanced Settings > Graphics > Relit Maps
 vr_gamma|1|Graphics|Headset Gamma|Advanced Settings > Graphics > Headset Gamma
 vr_contrast|1|Graphics|Headset Contrast|Advanced Settings > Graphics > Headset Contrast
+vr_menu_grass|1|Graphics|Grass|Advanced Settings > Graphics > Grass
+vr_grass_density|1|Graphics|Grass Density|Advanced Settings > Graphics > Grass Density
+vr_grass_distance|1|Graphics|Grass Distance|Advanced Settings > Graphics > Grass Distance
+vr_grass_height|1|Graphics|Grass Height|Advanced Settings > Graphics > Grass Height
+vr_grass_wind|1|Graphics|Grass Wind|Advanced Settings > Graphics > Grass Wind
+vr_grass_interact|1|Graphics|Interactive Grass|Advanced Settings > Graphics > Interactive Grass
 vr_profile|1|Graphics|Performance Profile|Advanced Settings > Graphics > Performance Profile
 vr_gadget_fps|1|Graphics|FPS Counter on the Gadget|Advanced Settings > Graphics > FPS Counter on the Gadget
 vr_agarms_lod|1|Graphics|Armed Humanoids' Arms: Level of Detail|Advanced Settings > Graphics > Armed Humanoids' Arms: Level of Detail
@@ -682,6 +689,7 @@ vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Tak
 @page|2|Debug||Advanced Settings > Debug
 |2|Debug|Save My Settings as Defaults|Advanced Settings > Debug > Save My Settings as Defaults
 |2|Debug|Pose Data Recorder|Advanced Settings > Debug > Pose Data Recorder
+|2|Debug|Pose Data Recorder: On the Back|Advanced Settings > Debug > Pose Data Recorder: On the Back
 |2|Debug|Calibration Figure: Floor|Advanced Settings > Debug > Calibration Figure: Floor
 |2|Debug|Calibration Figure: Off|Advanced Settings > Debug > Calibration Figure: Off
 vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
@@ -5779,6 +5787,7 @@ vr_rope_thumb_shift_y|2|Tunables|Rope Thumb Shift Y|Advanced Settings > Debug > 
 vr_rope_thumb_shift_z|2|Tunables|Rope Thumb Shift Z|Advanced Settings > Debug > Tunables > Rope Thumb Shift Z
 vr_rope_braid|2|Tunables|Rope Braided|Advanced Settings > Debug > Tunables > Rope Braided
 vr_rope_braid_strands|2|Tunables|Rope Braid Strands|Advanced Settings > Debug > Tunables > Rope Braid Strands
+vr_rope_pole_blue|2|Tunables|Metal Pole Blue Tint|Advanced Settings > Debug > Tunables > Metal Pole Blue Tint
 vr_rope_braid_lay|2|Tunables|Rope Braid Lay|Advanced Settings > Debug > Tunables > Rope Braid Lay
 vr_rope_braid_relief|2|Tunables|Rope Braid Relief|Advanced Settings > Debug > Tunables > Rope Braid Relief
 vr_rope_braid_parallax|2|Tunables|Rope Braid Parallax|Advanced Settings > Debug > Tunables > Rope Braid Parallax
@@ -5898,6 +5907,8 @@ vr_prone_back_rise_eye|2|Tunables|Get Up Height|Advanced Settings > Debug > Tuna
 vr_prone_back_pitch|2|Tunables|Looking Up Says Back|Advanced Settings > Debug > Tunables > Looking Up Says Back
 vr_prone_back_clear_pitch|2|Tunables|Face Down Ends Back|Advanced Settings > Debug > Tunables > Face Down Ends Back
 vr_prone_back_settle|2|Tunables|Settle Time|Advanced Settings > Debug > Tunables > Settle Time
+vr_prone_back_hip_floor|2|Tunables|Hips Over the Floor|Advanced Settings > Debug > Tunables > Hips Over the Floor
+vr_prone_back_neck|2|Tunables|Neck Bend|Advanced Settings > Debug > Tunables > Neck Bend
 vr_armrun_base|2|Tunables|Base Speed|Advanced Settings > Debug > Tunables > Base Speed
 vr_armrun_sprint|2|Tunables|Sprint Speed|Advanced Settings > Debug > Tunables > Sprint Speed
 vr_armrun_rampup|2|Tunables|Ramp Up|Advanced Settings > Debug > Tunables > Ramp Up
@@ -5953,6 +5964,33 @@ vr_walljump_dust_size|2|Tunables|Dust Puff: Size|Advanced Settings > Debug > Tun
 vr_walljump_dust_speed|2|Tunables|Dust Puff: Drift|Advanced Settings > Debug > Tunables > Dust Puff: Drift
 vr_walljump_dust_life|2|Tunables|Dust Puff: Time|Advanced Settings > Debug > Tunables > Dust Puff: Time
 vr_agrunt_ragfire_downmax|2|Tunables|Ragfire: Most Time Down|Advanced Settings > Debug > Tunables > Ragfire: Most Time Down
+vr_grass_bend|2|Tunables|Bend: Strength|Advanced Settings > Debug > Tunables > Bend: Strength
+vr_grass_bend_max|2|Tunables|Bend: Most|Advanced Settings > Debug > Tunables > Bend: Most
+vr_grass_bend_player|2|Tunables|Bend: Your Feet|Advanced Settings > Debug > Tunables > Bend: Your Feet
+vr_grass_bend_monster|2|Tunables|Bend: Monsters/Items|Advanced Settings > Debug > Tunables > Bend: Monsters/Items
+vr_grass_bend_prop|2|Tunables|Bend: Props/Ragdolls|Advanced Settings > Debug > Tunables > Bend: Props/Ragdolls
+vr_grass_bend_projectile|2|Tunables|Bend: Projectiles|Advanced Settings > Debug > Tunables > Bend: Projectiles
+vr_grass_recover|2|Tunables|Bend: Recovery Time|Advanced Settings > Debug > Tunables > Bend: Recovery Time
+vr_grass_spring|2|Tunables|Bend: Springiness|Advanced Settings > Debug > Tunables > Bend: Springiness
+vr_grass_blast|2|Tunables|Blast: Strength|Advanced Settings > Debug > Tunables > Blast: Strength
+vr_grass_blast_radius|2|Tunables|Blast: Radius|Advanced Settings > Debug > Tunables > Blast: Radius
+vr_grass_blast_time|2|Tunables|Blast: Time|Advanced Settings > Debug > Tunables > Blast: Time
+vr_grass_gust|2|Tunables|Wind: Gust Speed|Advanced Settings > Debug > Tunables > Wind: Gust Speed
+vr_grass_blade_width|2|Tunables|Blade: Width|Advanced Settings > Debug > Tunables > Blade: Width
+vr_grass_blade_min|2|Tunables|Blade: Shortest|Advanced Settings > Debug > Tunables > Blade: Shortest
+vr_grass_blade_max|2|Tunables|Blade: Tallest|Advanced Settings > Debug > Tunables > Blade: Tallest
+vr_grass_lean|2|Tunables|Blade: Splay/Droop|Advanced Settings > Debug > Tunables > Blade: Splay/Droop
+vr_grass_clump|2|Tunables|Tuft: Blades|Advanced Settings > Debug > Tunables > Tuft: Blades
+vr_grass_spacing|2|Tunables|Tuft: Spacing|Advanced Settings > Debug > Tunables > Tuft: Spacing
+vr_grass_bare|2|Tunables|Tuft: Bare Patches|Advanced Settings > Debug > Tunables > Tuft: Bare Patches
+vr_grass_desat|2|Tunables|Colour: Washed Out|Advanced Settings > Debug > Tunables > Colour: Washed Out
+vr_grass_bright|2|Tunables|Colour: Brightness|Advanced Settings > Debug > Tunables > Colour: Brightness
+vr_grass_tip|2|Tunables|Colour: Tip Brightness|Advanced Settings > Debug > Tunables > Colour: Tip Brightness
+vr_grass_root|2|Tunables|Colour: Root Brightness|Advanced Settings > Debug > Tunables > Colour: Root Brightness
+vr_grass_floor_mix|2|Tunables|Colour: Floor's Own Colour|Advanced Settings > Debug > Tunables > Colour: Floor's Own Colour
+vr_grass_mottle|2|Tunables|Texture: Mottling|Advanced Settings > Debug > Tunables > Texture: Mottling
+vr_grass_speckle|2|Tunables|Texture: Dark Specks|Advanced Settings > Debug > Tunables > Texture: Dark Specks
+vr_grass_texel|2|Tunables|Texture: Pixel Size|Advanced Settings > Debug > Tunables > Texture: Pixel Size
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6166,6 +6204,13 @@ vr_foreign_configs|2|Debug - Logging|Other Ports' Startup Configs|Advanced Setti
 vr_wounds_debug|2|Debug - Logging|Wounds|Advanced Settings > Debug > Logging > Wounds
 vr_drips_debug|2|Debug - Logging|Water Drips|Advanced Settings > Debug > Logging > Water Drips
 |2|Debug - Logging|Water Drips: Soak Everything Near|Advanced Settings > Debug > Logging > Water Drips: Soak Everything Near
+|2|Debug - Logging|Grass: Info|Advanced Settings > Debug > Logging > Grass: Info
+|2|Debug - Logging|Grass: Go to Grass|Advanced Settings > Debug > Logging > Grass: Go to Grass
+|2|Debug - Logging|Grass: Go to Kelp|Advanced Settings > Debug > Logging > Grass: Go to Kelp
+|2|Debug - Logging|Grass: Blast Ring|Advanced Settings > Debug > Logging > Grass: Blast Ring
+|2|Debug - Logging|Grass: Walker Crossing|Advanced Settings > Debug > Logging > Grass: Walker Crossing
+|2|Debug - Logging|Grass: GPU Probe|Advanced Settings > Debug > Logging > Grass: GPU Probe
+|2|Debug - Logging|Grass Test|Advanced Settings > Debug > Logging > Grass Test
 vr_debug_grasp|2|Debug - Logging|Grasp|Advanced Settings > Debug > Logging > Grasp
 vr_debug_collect_fx|2|Debug - Logging|Put-Away Transition|Advanced Settings > Debug > Logging > Put-Away Transition
 |2|Debug - Logging|Check Last Pose|Advanced Settings > Debug > Logging > Check Last Pose
@@ -6768,6 +6813,8 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Tools|Reminder Panels: Next Controller|Advanced Settings > Debug > Tools > Reminder Panels: Next Controller
 |2|Debug - Tools|Reminder Panels: Detected Controller|Advanced Settings > Debug > Tools > Reminder Panels: Detected Controller
 |2|Debug - Tools|Reminder Panels Report|Advanced Settings > Debug > Tools > Reminder Panels Report
+|2|Debug - Tools|Control Icons in Texts: On / Off|Advanced Settings > Debug > Tools > Control Icons in Texts: On / Off
+|2|Debug - Tools|Control Icons Test|Advanced Settings > Debug > Tools > Control Icons Test
 |2|Debug - Tools|Flat Gamepad Layout Test|Advanced Settings > Debug > Tools > Flat Gamepad Layout Test
 |2|Debug - Tools|Gamepad Menu Cursor Test|Advanced Settings > Debug > Tools > Gamepad Menu Cursor Test
 |2|Debug - Tools|Gamepad Menu Cursor Report|Advanced Settings > Debug > Tools > Gamepad Menu Cursor Report
@@ -7465,6 +7512,8 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test the Rope Climb Across Maps|Advanced Settings > Debug > Tests > Test the Rope Climb Across Maps
 |2|Debug - Tests|Test a Chain Down a Hole (e4m1)|Advanced Settings > Debug > Tests > Test a Chain Down a Hole (e4m1)
 |2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
+|2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
+|2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable
@@ -7939,6 +7988,7 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Weapons Anywhere: Lying Gun, Pouch, Loose Bayonet|Advanced Settings > Debug > Automation & Self-Tests > Weapons Anywhere: Lying Gun, Pouch, Loose Bayonet
 |2|Debug - Automation & Self-Tests|Other Players' Hands on Your Gun (Multiplayer)|Advanced Settings > Debug > Automation & Self-Tests > Other Players' Hands on Your Gun (Multiplayer)
 |2|Debug - Automation & Self-Tests|Hold Points: Hotspot Stab, Grab Stuck Anywhere, Stuck Magazine|Advanced Settings > Debug > Automation & Self-Tests > Hold Points: Hotspot Stab, Grab Stuck Anywhere, Stuck Magazine
+|2|Debug - Automation & Self-Tests|Loose Bayonet Thrown From the Hand: Sticks as the Dagger|Advanced Settings > Debug > Automation & Self-Tests > Loose Bayonet Thrown From the Hand: Sticks as the Dagger
 |2|Debug - Automation & Self-Tests|Blades Dropped and Thrown: Dagger, Sword, Bayonet|Advanced Settings > Debug > Automation & Self-Tests > Blades Dropped and Thrown: Dagger, Sword, Bayonet
 |2|Debug - Automation & Self-Tests|Magazine Out While Running|Advanced Settings > Debug > Automation & Self-Tests > Magazine Out While Running
 |2|Debug - Automation & Self-Tests|Thrown Damage by Kind, Drawn Shot Line Gate|Advanced Settings > Debug > Automation & Self-Tests > Thrown Damage by Kind, Drawn Shot Line Gate
