@@ -22,6 +22,7 @@ struct TouchTest
     float                 length0{0.f}, rest0{0.f}, shortest{0.f}, braid0{0.f};
     int                   base{0};        // the frame the rope came to rest (rested)
     float                 handsWas{-1.f}; // vr_rope_hands before the body's cases (-1: untouched)
+    bool                  shot{false};    // (ropephys2) `vr_rope_touch_test shot`: the view on the fist, a screenshot
 };
 TouchTest             touchTest; // seat-shared: a test's state
 constexpr const char* touchTestName = "vr_rope_touch_test";
@@ -402,6 +403,17 @@ void touchTestFrame()
                 const glm::vec3 seatOff = carrySeatAt(pl, 1) - progs::fieldVec(pl, progs::handFields(1).pos);
                 const glm::vec3 to      = lr->p[lr->p.size() / 2] - seatOff;
                 Cbuf_AddText(va("vr_mock_hand_to main %.2f %.2f %.2f\n", to.x, to.y, to.z));
+                if (t.shot)
+                {
+                    // (ropephys2) Looking at the fist from his eyes (the strip: the piece in it); the mock's yaw is
+                    // the tracking space's, off his view's as it is (the mock head not turned yet)
+                    const glm::vec3 eye = geom::vec(pl->v.origin) + geom::vec(pl->v.view_ofs);
+                    const glm::vec3 d   = lr->p[lr->p.size() / 2] - eye;
+                    const float     lvl = glm::length(glm::vec2{d.x, d.y});
+                    Cbuf_AddText(va("vr_mock_look %.1f %.1f\n",
+                                    glm::degrees(za::atan2(-d.z, lvl)),
+                                    geom::wrap180(glm::degrees(za::atan2(d.y, d.x)) - pl->v.v_angle[YAW])));
+                }
             }
             if (t.frames == 16)
             {
@@ -485,7 +497,7 @@ void touchTestFrame()
                 {
                     t.tally.check(drawn, touchTestName, "the drawn hand's grip channel");
                 }
-                Cbuf_AddText("vr_mock_button main grip 0\n");
+                Cbuf_AddText(t.shot ? "screenshot\nvr_mock_button main grip 0\n" : "vr_mock_button main grip 0\n");
                 next(99);
             }
             break;
@@ -511,4 +523,5 @@ void touchTest_f()
     }
     touchTest       = TouchTest{};
     touchTest.stage = 1;
+    touchTest.shot  = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shot");
 }
