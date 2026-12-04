@@ -201,6 +201,9 @@ void RetroBeginParticle(vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy)
 #ifdef TUBE_PATTERN
 // (ropes8a) A tube's surface pattern (drawTube's `pattern`): 0 plain, 1 wood, 2 metal. `q` the surface point: x, y round
 // the tube's axis, z along it (units; the tube vertex shader's worldPos). Value noise, seamless round the tube (3D).
+layout(location = 6) uniform vec3 Albedo;
+layout(location = 9) uniform vec3 Rust;
+layout(location = 10) uniform int Flat;
 layout(location = 12) uniform int Pattern;
 float tubeHash(vec3 p)
 {
@@ -253,6 +256,7 @@ in vec4 tubeLamp;
 in vec4 tubeKey;
 in vec3 tubeLampDir;
 in vec3 tubeEye;
+in vec2 tubeWear;
 // The strands crossed at angle th round the tube (radians) and s along it (units): its whole part the strand, its
 // fraction the place across it (0 and 1 the grooves).
 float braidPhase(float th, float s, float pitch)
@@ -368,6 +372,189 @@ vec3 hoseShade()
     float nh = max(dot(bent, normalize(key + v)), 0.0);
     float matte = pow(nh, 5.0) * 0.10 * tubeLit.a * hh.x * (0.7 + 0.3 * wear);
     return clamp(light * crestWear * surface * ao + vec3(matte), 0.0, 1.0);
+}
+// (polechainmat) Pattern 2, dark weathered Quake blue-steel metal pole: forged iron pitting, raised rust crust &
+// mottled oxidation patches, welded pipe collars with recessed seam grooves, scratches, strong tangent-space normal
+// bump, crevice AO, roughness/specular contrast, and 2-step desktop GL parallax.
+vec4 metalPoleSample(float th, float s, float r)
+{
+    vec3 p = vec3(cos(th) * r, sin(th) * r, s);
+    float nBroad = tubeNoise(p * 0.28);
+    float nMed   = tubeNoise(p * 0.95 + vec3(7.3, -4.1, 2.9));
+    float nFine  = tubeNoise(p * 2.85 + vec3(-3.7, 9.2, 5.1));
+    float nMicro = tubeNoise(p * 6.40 + vec3(4.1, 2.3, -6.7));
+    // Welded pipe collars every 32 units: raised collar band, bolt bumps, deep flanking seam grooves.
+    float dz     = abs(fract(s / 32.0 + 0.5) - 0.5) * 32.0;
+    float band   = 1.0 - smoothstep(0.95, 1.40, dz);
+    float gDist  = (dz - 1.65) * 2.8;
+    float groove = exp(-gDist * gDist);
+    float bolts  = band * smoothstep(0.55, 0.90, cos(th * 6.0) * 0.5 + 0.5) * smoothstep(0.85, 0.0, dz);
+    // Ragged, crusty Quake rust patches pooling around joints/collars and spreading across the iron.
+    float rustField = nBroad * 0.40 + nMed * 0.30 + nFine * 0.20 + nMicro * 0.10 + 0.24 * groove + 0.08 * band;
+    float rustMask  = smoothstep(0.49, 0.63, rustField);
+    // Hammered/forged corrosion pits and raised crusty rust scale.
+    float pitNoise = tubeNoise(p * 2.25 + vec3(13.1, 5.7, -8.3));
+    float pit      = smoothstep(0.54, 0.82, pitNoise) * (0.45 + 0.55 * nFine);
+    float crust    = rustMask * (0.35 + 0.65 * nMicro) * smoothstep(0.28, 0.76, nFine);
+    float scratch  = smoothstep(0.75, 0.87, tubeNoise(vec3(p.xy * 2.4 + s * 0.25, s * 0.85)));
+    float h = 0.50 + 0.14 * (nMed - 0.5) + 0.13 * (nFine - 0.5) + 0.09 * (nMicro - 0.5)
+            + 0.26 * band + 0.14 * bolts - 0.44 * groove
+            + 0.22 * crust - 0.40 * pit - 0.16 * scratch;
+    return vec4(clamp(h, 0.0, 1.0), rustMask, band + bolts * 0.5, scratch);
+}
+vec3 metalPoleShade()
+{
+    float r = max(tubeLamp.a, 1e-3);
+    float s = tubeKey.w;
+    float th = atan(worldPos.y, worldPos.x);
+    float foot = fwidth(s);
+    float detailFade = 1.0 - smoothstep(0.45, 1.35, foot);
+    vec3 nrm = vec3(cos(th), sin(th), 0.0);
+    vec3 eu  = vec3(-sin(th), cos(th), 0.0);
+    vec3 v   = normalize(tubeEye - nrm * r);
+#ifndef GL_ES
+    if (detailFade > 0.0)
+    {
+        // 2-step parallax along the view ray in cylindrical (th, s) coordinates.
+        float hu = 0.26 * r * detailFade;
+        float vn = max(dot(v, nrm), 0.35);
+        float vu = dot(v, eu) / vn;
+        float vz = v.z / vn;
+        float h0 = metalPoleSample(th, s, r).x;
+        float d0 = 0.55 * hu * (1.0 - h0);
+        float h1 = metalPoleSample(th - vu * d0 / r, s - vz * d0, r).x;
+        float d1 = hu * (1.0 - 0.5 * (h0 + h1));
+        th -= vu * d1 / r;
+        s  -= vz * d1;
+        nrm = vec3(cos(th), sin(th), 0.0);
+        eu  = vec3(-sin(th), cos(th), 0.0);
+    }
+#endif
+    vec4 m0 = metalPoleSample(th, s, r);
+    float eps = max(0.07, 0.045 * r);
+    float hu1 = metalPoleSample(th + eps / r, s, r).x;
+    float hv1 = metalPoleSample(th, s + eps, r).x;
+    float huBump = 0.24 * r * detailFade;
+    float gu = clamp(((hu1 - m0.x) / eps) * huBump, -2.8, 2.8);
+    float gv = clamp(((hv1 - m0.x) / eps) * huBump, -2.8, 2.8);
+    vec3 bent = normalize(nrm - gu * eu - gv * vec3(0.0, 0.0, 1.0));
+    vec3 p = vec3(nrm.xy * r, s);
+    float nBroad = tubeNoise(p * 0.28);
+    float nFine  = tubeNoise(p * 2.85 + vec3(-3.7, 9.2, 5.1));
+    float nMicro = tubeNoise(p * 6.40 + vec3(4.1, 2.3, -6.7));
+    // Dark weathered Quake blue-steel base (multiplies tubeLit/tubeLamp carrying Albedo = dark blue-steel) + earthy dark rust.
+    vec3 steelTint = mix(vec3(0.64, 0.78, 1.04), vec3(1.06, 1.18, 1.38), nFine * 0.55 + nMicro * 0.45);
+    steelTint = mix(steelTint, vec3(1.26, 1.38, 1.62), clamp(m0.w * 0.65 + m0.z * 0.35, 0.0, 1.0) * (1.0 - m0.y));
+    vec3 rustTint  = mix(vec3(0.55, 0.22, 0.09), vec3(1.12, 0.42, 0.14), nFine * 0.50 + m0.x * 0.50);
+    vec3 tint = mix(steelTint, rustTint, m0.y);
+    float grime = (1.0 - smoothstep(0.14, 0.66, m0.x)) * 0.52 + 0.20 * (1.0 - nBroad);
+    tint *= (1.0 - grime * 0.55);
+    float ao = mix(1.0, 0.22 + 0.78 * smoothstep(0.08, 0.72, m0.x), detailFade);
+    vec3 key = tubeKey.xyz;
+    float baseKey = dot(nrm, key);
+    float bentKey = dot(bent, key);
+    vec3 light = tubeLit.rgb * max(0.95 + 0.42 * baseKey + 1.25 * (bentKey - baseKey), 0.08) +
+                 tubeLamp.rgb * (0.18 + 0.82 * max(dot(bent, tubeLampDir), 0.0));
+    float bare = (1.0 - 0.92 * m0.y) * smoothstep(0.14, 0.54, m0.x);
+    float nh = max(dot(bent, normalize(key + v)), 0.0);
+    float spec = pow(nh, 18.0) * 0.95 * bare * tubeLit.a;
+    float fresnel = pow(1.0 - max(dot(bent, v), 0.0), 3.0) * 0.20 * bare * tubeLit.a;
+    vec3 specCol = vec3(0.64, 0.80, 1.0) * (spec + fresnel);
+    return clamp(light * tint * ao + specCol, 0.0, 1.0);
+}
+// (polechainmat) Chain links (Pattern 5, or Pattern 0 with Flat != 0): forged wrought-iron bar with hammered facets,
+// corrosion pits, crusty rust patches modulated by per-link tubeWear (rust, grime), beveled bar edges, strong
+// tangent-space normal bump, and 2-step desktop GL parallax. Coordinates are 100% link-local (never swim on swing).
+vec4 chainSample(vec3 pNorm, float edgeDist, float baseRust)
+{
+    float nHammer = tubeNoise(pNorm * 1.15);
+    float nScale  = tubeNoise(pNorm * 2.85 + vec3(5.3, -2.7, 9.1));
+    float nPit    = tubeNoise(pNorm * 5.20 + vec3(-7.1, 4.3, 3.7));
+    float nGrain  = tubeNoise(vec3(pNorm.xy * 7.5, pNorm.z * 2.2));
+    float bevel    = smoothstep(0.0, 0.24, edgeDist);
+    float edgeWear = 1.0 - smoothstep(0.0, 0.35, edgeDist);
+    float pit      = smoothstep(0.54, 0.83, nPit) * (0.42 + 0.58 * nScale);
+    float rustField = nHammer * 0.44 + nScale * 0.34 + pit * 0.36 - edgeWear * 0.22;
+    float rustMask  = smoothstep(0.58 - 0.42 * baseRust, 0.82 - 0.38 * baseRust, rustField);
+    float crust     = rustMask * smoothstep(0.32, 0.80, nScale);
+    float h = 0.52 + 0.19 * (nHammer - 0.5) + 0.14 * (nScale - 0.5) + 0.06 * (nGrain - 0.5)
+            + 0.15 * crust - 0.40 * pit - 0.16 * (1.0 - bevel);
+    return vec4(clamp(h, 0.0, 1.0), rustMask, pit, nScale);
+}
+vec3 chainShade()
+{
+    float r = max(tubeLamp.a, 1e-3);
+    float halfFace = 0.70710678 * r;
+    vec2 q = worldPos.xy;
+    vec3 nrm;
+    vec3 eu;
+    float u;
+    if (abs(q.x) > abs(q.y))
+    {
+        float sx = q.x >= 0.0 ? 1.0 : -1.0;
+        nrm = vec3(sx, 0.0, 0.0);
+        eu  = vec3(0.0, sx, 0.0);
+        u   = sx * q.y;
+    }
+    else
+    {
+        float sy = q.y >= 0.0 ? 1.0 : -1.0;
+        nrm = vec3(0.0, sy, 0.0);
+        eu  = vec3(-sy, 0.0, 0.0);
+        u   = -sy * q.x;
+    }
+    float uNorm = u / r;
+    float sNorm = tubeKey.w / r;
+    float edgeDist = clamp(1.0 - abs(u) / max(halfFace, 1e-4), 0.0, 1.0);
+    float baseRust = tubeWear.x;
+    float foot = fwidth(sNorm);
+    float detailFade = 1.0 - smoothstep(0.35, 1.15, foot);
+    vec3 surfLocal = nrm * halfFace + eu * u;
+    vec3 v = normalize(tubeEye - surfLocal);
+#ifndef GL_ES
+    if (detailFade > 0.0)
+    {
+        // 2-step parallax in link-local (uNorm, sNorm) coordinates.
+        float hu = 0.24 * detailFade;
+        float vn = max(dot(v, nrm), 0.35);
+        float vu = dot(v, eu) / vn;
+        float vz = v.z / vn;
+        vec3 p0 = nrm * 0.70710678 + eu * uNorm + vec3(0.0, 0.0, sNorm);
+        float h0 = chainSample(p0, edgeDist, baseRust).x;
+        float d0 = 0.55 * hu * (1.0 - h0);
+        vec3 p1 = nrm * 0.70710678 + eu * (uNorm - vu * d0) + vec3(0.0, 0.0, sNorm - vz * d0);
+        float h1 = chainSample(p1, edgeDist, baseRust).x;
+        float d1 = hu * (1.0 - 0.5 * (h0 + h1));
+        uNorm -= vu * d1;
+        sNorm -= vz * d1;
+    }
+#endif
+    vec3 pNorm = nrm * 0.70710678 + eu * uNorm + vec3(0.0, 0.0, sNorm);
+    vec4 m0 = chainSample(pNorm, edgeDist, baseRust);
+    float eps = 0.12;
+    float hu1 = chainSample(pNorm + eu * eps, edgeDist, baseRust).x;
+    float hv1 = chainSample(pNorm + vec3(0.0, 0.0, eps), edgeDist, baseRust).x;
+    float huBump = 0.34 * detailFade;
+    float gu = clamp(((hu1 - m0.x) / eps) * huBump, -2.5, 2.5);
+    float gv = clamp(((hv1 - m0.x) / eps) * huBump, -2.5, 2.5);
+    vec3 bent = normalize(nrm - gu * eu - gv * vec3(0.0, 0.0, 1.0));
+    float edgeWear = 1.0 - smoothstep(0.0, 0.35, edgeDist);
+    vec3 ironCol = Albedo * mix(vec3(0.58, 0.62, 0.70), vec3(1.22, 1.26, 1.36), smoothstep(0.25, 0.85, m0.x) * 0.7 + edgeWear * 0.3);
+    vec3 rustCol = Rust * mix(vec3(0.46, 0.34, 0.25), vec3(1.22, 0.92, 0.65), m0.w * 0.65 + m0.x * 0.35);
+    vec3 baseCol = mix(ironCol, rustCol, m0.y);
+    float grime = clamp(tubeWear.y + 0.35 * m0.z, 0.0, 0.85);
+    baseCol *= (1.0 - grime * 0.62);
+    float ao = mix(1.0, 0.25 + 0.75 * smoothstep(0.08, 0.70, m0.x), detailFade);
+    vec3 key = tubeKey.xyz;
+    float baseKey = dot(nrm, key);
+    float bentKey = dot(bent, key);
+    vec3 light = tubeLit.rgb * max(0.95 + 0.42 * baseKey + 1.15 * (bentKey - baseKey), 0.08) +
+                 tubeLamp.rgb * (0.18 + 0.82 * max(dot(bent, tubeLampDir), 0.0));
+    float bare = (1.0 - 0.90 * m0.y) * (1.0 - 0.65 * tubeWear.y) * smoothstep(0.16, 0.54, m0.x);
+    float nh = max(dot(bent, normalize(key + v)), 0.0);
+    float spec = pow(nh, 16.0) * 0.64 * bare * tubeLit.a;
+    float fresnel = pow(1.0 - max(dot(bent, v), 0.0), 3.0) * 0.15 * bare * tubeLit.a;
+    return clamp(baseCol * light * ao + vec3(0.84, 0.88, 0.96) * (spec + fresnel), 0.0, 1.0);
 }
 // (ropefray) A cut rope's face (tubeEnd +-1; worldPos.xy across it in radii, tubeKey.w where along the rope) and its
 // loose fibres (2), lit per vertex (`c`): the face's fibre ends speckled, the braid's strands' seams darker (where its
@@ -759,10 +946,14 @@ void main()
 #ifdef TUBE_PATTERN
     if(tubeEnd != 0.0)
         result.rgb = cutShade(result.rgb);
+    else if(Pattern == 2)
+        result.rgb = metalPoleShade();
     else if(Pattern == 3)
         result.rgb = braidShade();
     else if(Pattern == 4)
         result.rgb = hoseShade();
+    else if(Pattern == 5 || (Pattern == 0 && Flat != 0))
+        result.rgb = chainShade();
     else if(Pattern != 0)
         result.rgb = clamp(result.rgb * tubePattern(worldPos), 0.0, 1.0);
 #endif
@@ -1230,7 +1421,7 @@ layout(location = 8) uniform int Sides;
 layout(location = 9) uniform vec3 Rust;
 layout(location = 10) uniform int Flat; // faceted: the sides turned half a side, each quad lit by its face's normal
 layout(location = 11) uniform float Alpha; // (below 1: blended, drawTube's `alpha`)
-layout(location = 12) uniform int Pattern; // (ropes8a) its surface: 0 plain, 1 wood, 2 metal (the fragment's tubePattern)
+layout(location = 12) uniform int Pattern; // (ropes8a, polechainmat) 0 plain/chain, 1 wood, 2 metal pole, 3 braid, 4 hose, 5 chain
 struct Ring
 {
     vec4 mid;
@@ -1257,6 +1448,7 @@ out vec4 tubeKey;     // Key (xyz), the ring's length along the tube (w, units)
 out vec3 tubeLampDir; // where the lamps' light comes from
 out vec3 tubeEye;     // the eye from the ring's middle
 out float tubeEnd;    // (ropefray) 0 the rope, +-1 a cut face, 2 a loose fibre (the fragment's cutShade)
+out vec2 tubeWear;    // (polechainmat) per-ring rust (x) and grime (y) for chainShade()
 // The six corners (two triangles) of a quad: (ring, side) steps.
 const ivec2 corners[6] = ivec2[6](ivec2(0, 0), ivec2(1, 0), ivec2(1, 1), ivec2(0, 0), ivec2(1, 1), ivec2(0, 1));
 void main()
@@ -1316,8 +1508,12 @@ void main()
         worldPos.xy = vec2(cos(t), sin(t)) * (g.mid.w / max(radius, 1e-3)); // (across the face, in radii)
     tubeEnd = cap ? sign(kind) : (kind > 1.5 ? 2.0 : 0.0);
     mat3 frame = mat3(g.across.xyz, other, g.along.xyz); // (v * frame: v in the ring's frame)
-    tubeLit = vec4(albedo * g.ambient.rgb, 0.45 * (1.0 - 0.85 * rust) * (1.0 - g.lamp.w) * dot(g.ambient.rgb + g.lamp.rgb, vec3(0.3333)));
-    tubeLamp = vec4(albedo * g.lamp.rgb, radius);
+    bool isChain = Pattern == 5 || (Pattern == 0 && Flat != 0);
+    float lightLum = dot(g.ambient.rgb + g.lamp.rgb, vec3(0.3333));
+    tubeWear = vec2(rust, clamp(g.lamp.w, 0.0, 1.0));
+    tubeLit = vec4(isChain ? g.ambient.rgb : albedo * g.ambient.rgb,
+                   isChain ? lightLum : 0.45 * (1.0 - 0.85 * rust) * (1.0 - g.lamp.w) * lightLum);
+    tubeLamp = vec4(isChain ? g.lamp.rgb : albedo * g.lamp.rgb, radius);
     tubeKey = vec4(Key * frame, g.along.w + lift);
     tubeLampDir = g.lampDir.xyz * frame;
     tubeEye = (Eye - g.mid.xyz) * frame;

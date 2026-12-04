@@ -8481,9 +8481,9 @@ void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>
     else
     {
         s.wireRadius = m * 0.5f;
-        // (ropes7) A pole: dark varnished wood, or bare steel.
+        // (ropes7, polechainmat) A pole: dark varnished wood, or dark weathered Quake blue-steel iron.
         s.albedo = !c.pole   ? glm::vec3{0.42f, 0.32f, 0.2f}
-                   : c.metal ? glm::vec3{0.52f, 0.53f, 0.56f}
+                   : c.metal ? glm::vec3{0.16f, 0.23f, 0.33f}
                              : glm::vec3{0.33f, 0.2f, 0.1f};
         s.braid  = !c.pole && vr_rope_braid.value > 0.f; // (ropetex: a rope's strands)
     }
