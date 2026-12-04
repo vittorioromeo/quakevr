@@ -2340,17 +2340,17 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
         store(drawnAt, ent->v.origin);
         store(drawnAngles, ent->v.angles);
     }
-    else if ((hand == 0 || hand == 1) && player != qcvm->edicts && !player->free &&
-             fieldFloatOr(player, f.vr_flatscreen, 0.f) != 0.f && f.carry_offset >= 0 && f.carry_player >= 0 &&
-             PROG_TO_EDICT(fieldInt(ent, f.carry_player)) == player && (hand == 0 ? f.offhandrot : f.handrot) >= 0)
+    else if ((hand == 0 || hand == 1) && player != qcvm->edicts && !player->free && f.carry_offset >= 0 &&
+             f.carry_player >= 0 && PROG_TO_EDICT(fieldInt(ent, f.carry_player)) == player &&
+             (hand == 0 ? f.offhandrot : f.handrot) >= 0)
     {
         // blades3 (his flat note 2026-12-04: V's thrust with a loose bayonet "always seems to hit, but the bayonet
         // doesn't embed"): a blade carried in the hand (a loose bayonet: a prop, not the hand's weapon, so not the
         // drawn weapon above) is placed on the move's hand at its place in the hand (QC .carry_offset, its turn in the
         // hand as the server last left it), as the drawn weapon is. Its own place trails the hand of a fast thrust (the
         // carry follows it a frame on, eased): the blow landed with the blade still 6 to 9 units short of the body,
-        // which the blow then shoved away (flat V's push and stagger), so it never stuck. Flat players only: a VR
-        // stab's carried blade sticks from its own place (tests 56, 91); placed on the hand, test 56's regrip missed it.
+        // which the blow then shoved away (flat V's push and stagger), so it never stuck. vrblade: VR too (it was flat
+        // only: test 56's regrip missed it then; it passes now, the VR blow a blade's), as the dagger is placed as drawn.
         const glm::vec3 o          = fieldVec(ent, f.carry_offset);
         const glm::vec3 rotAngles  = fieldVec(player, hand == 0 ? f.offhandrot : f.handrot);
         const glm::mat3 serverHand = held::axesFromAngles(&rotAngles[0], true);
@@ -2407,7 +2407,11 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     // blades3: a carried blade's blow that landed goes in from a little further off than a weapon's: its hand's thrust
     // ends short of the body (flat V's with the loose bayonet: 2.9 to 4.0 cm off the model at its fullest, a weapon's
     // 0.7 to 1.5), and the body the blow shoves back is gone before the blade comes on (VR_Embed_Wait).
-    constexpr float carriedTouchMore = 3.f; // cm past vr_embed_touch
+    // vrblade: VR's held stab too (placed on the move's hand above): its blow lands with the tip up to the melee's blow
+    // radius off the body (VR_MELEE_RADIUS, 3 units: 7.6 cm), the body's hit reaction bending the model away from it
+    // before it comes on (a slow thrust measured 6.6 cm off at its blow, then 8 to 16 cm: never stuck; the dagger, a
+    // hand's weapon placed as drawn, is in at its blow). 1.8 + 6 cm: within the blow's own radius.
+    constexpr float carriedTouchMore = 6.f; // cm past vr_embed_touch
     if (!met && carried && !prop && hit.tri >= 0 &&
         away <= (za::max(0.f, vr_embed_touch.value) + carriedTouchMore) * 0.01f * units::metresToUnits())
     {

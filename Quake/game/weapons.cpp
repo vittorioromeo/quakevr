@@ -16,6 +16,7 @@
 #include "decls/vr_carry.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_melee.h"
+#include "../vr/tunables/vr_tunables_misc_m.hpp"
 #include "decls/vr_mg3.h"
 #include "decls/vr_mg3_shub.h"
 #include "decls/vr_mg3_supershambler.h"
@@ -3483,6 +3484,12 @@ void W_FistMelee (float xHand)
 	{
 		// xdmg = xdmg * VR_Carry_PunchMult(self, xHand);
 		xdmg = xdmg * qc::VR_Carry_PunchMult (G->self, xHand);
+	}
+	// vrblade: a carried blade's VR stab (tracked hands: VR_Melee_Decide's tip stab) about half the dagger's, as its
+	// throw is (test 56, 92); its slash stays the fist's blow's (about 0.6 of the dagger's slash)
+	else if (bladeHeld && qc::VR_FlatPlay (G->self) == 0.0f && E (qc::VR_Blow (G->self, xHand))->mh_kind == G->TRUE_)
+	{
+		xdmg = xdmg * qvr::vr_melee_carried_blade_stab.value; // (a tunable: Combat > Other)
 	}
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 16, 8))
 	t0 = qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 16.0f, 8.0f);

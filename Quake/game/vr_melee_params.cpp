@@ -3668,11 +3668,9 @@ float VR_Melee_Thing (Ent p, float xHand)
 			// a blade (the loose bayonet: axestick::bladeHow, as VR_Embed_Blow's bladeProp) is a blade: its point stabs,
 			// its edge slashes, as the dagger's (the parts, the kind, the cuts); its line stays the carried thing's
 			// (VR_Melee_Line: a sword with no weapon in the hand), its damage the carried thing's (W_FistMelee).
-			// Flat play only: a VR stab's carried blade read as a blade is judged on first touch by any part along its
-			// line (the hilt's too), early in the thrust: test 56's held stab dealt 0.35 of the dagger's (its tuning,
-			// 0.46, is the club's reading) or did not stick; VR keeps the club's reading, with the blade's sound and no
-			// punch's thud (W_FistMelee).
-			if (qc::VR_FlatPlay (p) != 0.0f && qvr::axestick::bladeHow (Ent (I (OFS_RETURN)).ed ()) > 0)
+			// vrblade (his "Yes, do VR too", 2026-12-04): VR too. Its pommel's touch never reads as a stab there
+			// (VR_Melee_Decide: carriedBladeVR), its VR stab's damage W_FistMelee's vr_melee_carried_blade_stab (test 56, 92).
+			if (qvr::axestick::bladeHow (Ent (I (OFS_RETURN)).ed ()) > 0)
 				return G->TRUE_; // VR_MTHING_SWORD
 			// return VR_MTHING_CLUB;
 			return G->AID_LAVA_NAILS_;
