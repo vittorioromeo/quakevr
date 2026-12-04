@@ -11,6 +11,7 @@
 // detach, lie down; the main actions large, the rest smaller in two groups under small titles (Hands, More); in every
 // menu page where it fits, its bottom left corner at the menu's (keyboard and pad alike).
 
+#include "vr_bindsetup.hpp"
 #include "vr_gadget.hpp"
 
 #include <glm/vec2.hpp>
@@ -50,7 +51,10 @@ void setupBindings();
 // menus' panel (vr_menu_bindpanel_headset). Its rows: the detected VR controllers' bound buttons (each its action and
 // glyph, as the Controller Bindings screen binds them; a model forced by vr_bindpanel_device), how many.
 [[nodiscard]] bool inHeadsetMenus();
-int                headsetRows(gadget::BindPanelRow* out, int max);
+// The headset panels' controller (vr_bindpanel_device's model, else bindsetup::detect()): the texts' control icons'
+// too (vr_ctrlicons.cpp), so they always match the reminder.
+[[nodiscard]] bindsetup::Model headsetModel();
+int                            headsetRows(gadget::BindPanelRow* out, int max);
 // Its Setup Bindings: the VR controllers' binding screen (bindsetup::open, as VR Settings > Controls > Controller
 // Bindings), else Options > Controls.
 void setupHeadsetBindings();

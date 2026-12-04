@@ -6,6 +6,7 @@
 #include "vr_setup.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_caldemo.hpp"
+#include "vr_ctrlicons.hpp"
 #include "vr_floorcal.hpp"
 #include "vr_config.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -1059,8 +1060,18 @@ void wrapLines(za::StringView text, za::SizeT columns, za::String& out)
     out.clear();
     za::SizeT lineStart = 0; // in out
     za::SizeT lastSpace = noSpace;
-    for (const char c : text)
+    // (ctrlicons: a control's icon token kept whole, as wide as its icon is drawn)
+    const auto lineWidth = [&out, &lineStart] { return ctrlicons::width(za::StringView{out}.substrByPosLen(lineStart)); };
+    for (za::SizeT i = 0; i < text.size(); i++)
     {
+        const char      c     = text[i];
+        const za::SizeT token = ctrlicons::tokenAt(text, i);
+        if (token > 0)
+        {
+            out += text.substrByPosLen(i, token);
+            i += token - 1;
+            continue;
+        }
         if (c == '\n')
         {
             out += c;
@@ -1068,7 +1079,7 @@ void wrapLines(za::StringView text, za::SizeT columns, za::String& out)
             lastSpace = noSpace;
             continue;
         }
-        if (out.size() - lineStart >= columns)
+        if (lineWidth() >= columns)
         {
             if ((c & 0x7f) == ' ') // (a space just past the line: the break, in its place)
             {

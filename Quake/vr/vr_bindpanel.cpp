@@ -441,6 +441,11 @@ void setupBindings()
     Con_DPrintf("bindpanel: Setup Bindings: Options > Controls, flat keys\n");
 }
 
+bindsetup::Model headsetModel()
+{
+    return headsetDevice();
+}
+
 bool inHeadsetMenus()
 {
     return vr_menu_bindpanel_headset.value != 0.f;
