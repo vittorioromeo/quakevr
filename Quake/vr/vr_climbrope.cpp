@@ -8338,6 +8338,18 @@ void serverReset()
     pauseTest   = PauseTest{};
     resetCutSettleTest();
     resetTarzanCarryTest();
+    // (rvrope M4) A test's made-up blades cut short by the map change would keep every rope awake (and cutting) on the
+    // next; each player's last blade lines belong to the old world. (carryGripWas is not cleared: takeLoose refreshes
+    // it every frame, and a grip held through the load must not read as a new press.)
+    testTouchers.list.clear();
+    testTouchers.points.clear();
+    for (auto& client : bladeWas)
+    {
+        for (BladeLine& b : client)
+        {
+            b = BladeLine{};
+        }
+    }
     for (auto& client : handsSeen)
     {
         for (HandSeen& h : client)
@@ -9821,12 +9833,14 @@ void ghostHang(const glm::vec3& top, float length, float thickness, const glm::v
 
 void setGhost(const za::Vector<glm::vec3>& points, float thickness, bool chain, bool pole, bool metal)
 {
-    ClientRope& c   = ghostRope.rope;
-    c.p             = points;
-    c.thickness     = thickness;
-    c.chain         = chain;
-    c.pole          = pole;
-    c.metal         = metal;
+    ClientRope& c = ghostRope.rope;
+    c.p           = points;
+    c.thickness   = thickness;
+    c.chain       = chain;
+    c.pole        = pole;
+    c.metal       = metal;
+    c.pieceMost.clear(); // (rvrope M5: a preview is laid afresh each frame: its pieces as long as they are now, not the
+                         // longest of an earlier, longer span: braidNodes' ratchet is for a real rope's bunching)
     ghostRope.frame = host_framecount;
     ghostRope.drawn = 0.f;
     for (za::SizeT i = 1; i < c.p.size(); i++)
@@ -10529,6 +10543,24 @@ void drawGhost()
                       braided ? &braid : nullptr);
     }
 }
+
+// Rope `c`'s tube built this frame through `q` (its points as shown), seen from `eye`: its rings (and cut ends) uploaded.
+void buildRope(ClientRope& c, const za::Vector<glm::vec3>& q, const glm::vec3& eye)
+{
+    QVR_PROFILE("climbable ropes build");
+    c.builtFrame = host_framecount;
+    smoothInto(q, scratch.smooth);
+    c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
+    braidNodes(c, q, scratch.braid);
+    c.cord.alongNodes(scratch.braid.data(), scratch.braid.size());
+    const bool built = c.cord.build(eye, scratch.rings, c.sides);
+    if (built)
+    {
+        appendCutEnds(c, scratch.rings); // (ropefray)
+    }
+    c.batch = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
+    drawStats.built++;
+}
 } // namespace
 
 void drawOpaque()
@@ -10576,36 +10608,12 @@ void drawOpaque()
             }
             if (c.builtFrame != host_framecount)
             {
-                QVR_PROFILE("climbable ropes build");
-                c.builtFrame = host_framecount;
-                smoothInto(q, scratch.smooth);
-                c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
-                braidNodes(c, q, scratch.braid);
-                c.cord.alongNodes(scratch.braid.data(), scratch.braid.size());
-                const bool built = c.cord.build(eye, scratch.rings, c.sides);
-                if (built)
-                {
-                    appendCutEnds(c, scratch.rings); // (ropefray)
-                }
-                c.batch = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
-                drawStats.built++;
+                buildRope(c, q, eye);
             }
         }
         else if (build)
         {
-            QVR_PROFILE("climbable ropes build");
-            smoothInto(shownOf(c), scratch.smooth);
-            c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
-            braidNodes(c, shownOf(c), scratch.braid);
-            c.cord.alongNodes(scratch.braid.data(), scratch.braid.size());
-            const bool built = c.cord.build(vecOf(r_refdef.vieworg), scratch.rings, c.sides);
-            if (built)
-            {
-                appendCutEnds(c, scratch.rings); // (ropefray)
-            }
-            c.batch      = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
-            c.builtFrame = host_framecount;
-            drawStats.built++;
+            buildRope(c, shownOf(c), eye);
         }
         if (c.batch.count && c.builtFrame == host_framecount)
         {

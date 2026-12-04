@@ -21767,7 +21767,85 @@ The coordinator's follow-up to "vrblade" (test 92 was 6/1: 18 of 20 stabs stuck)
 - **Regressions**: 56 9/0, 87 flat 189/0, 91 VR 14/0, 91 flat 4/0, flatthrust 8/0; 45 VR 36/1 (magazine: its known fail,
   as on origin/next in bayonet7); vr_embed_test 1 53/8 (bayonet7 measured origin/next at 55/6 and called 53-56 / 5-8 its
   flaky set; the fails are swords and corpses, not on the carried-blade path this changes).
+## d3dfail: the picture keeps moving after the Direct3D 12 present fails (branch agent/d3dfail, 2026-12-04)
 
+His flat test 2026-12-04 15:22 failed the checklist line "Debug > Splitscreen: Fail the Direct3D 12 Present": "the
+graphics got stuck and never recovered". Reproduced on this machine's RTX card (DLSS Quality, frame generation 1,
+Reflex 2), single player and splitscreen alike: splitfix's `letGo` released the flip swapchain and GL presented again,
+but the window's picture stayed on the last flipped image (the game itself ran on: host_framecount kept counting).
+
+- **A new window** (`gl_vidsdl.c` `VID_ReplaceWindow`, called by `vr_d3dbridge.cpp` `letGo`): a window that once held a
+  DXGI flip swapchain never shows GL's SwapBuffers again, even after the swapchain's release. GL's context moves to a new
+  SDL window with the old one's size, place, border, fullscreen state (its display mode), title, visibility and focus
+  (shown without activation if it had none); the old window goes, the mouse's relative mode is applied again, vsync
+  set again, the ImGui SDL backend follows (`imgui::windowReplaced`). GL's objects stay (same context); the window icon
+  is the class's. The bridge stays failed: Reflex, DLSS and frame generation off until a restart. The window may blink
+  once. Console: "GL presents into a new window (N ms: the thread and queues, the swapchain, the window)".
+- **The 5 s stall**: releasing the swapchain with presents still queued held the main thread ~5.2 s (before the fix too:
+  the picture still for 5 s); both queues are flushed first now (`flushQueue`, which gives up after 5 s; a removed
+  device's fences complete at once): letGo takes 30-110 ms.
+- `vr_d3dbridge_check` prints a state line first: `frame, running, let go, new window, reflex, dlss, fg`.
+- Proof (`Misc/quakevr/d3dfail_capture.py`: PrintWindow(PW_RENDERFULLCONTENT) of the visible window every 0.5 s beside a
+  `run.sh -Visible -RealTime` run, the view turning): before, single player: the window's hash the same for all 10 s
+  after the failure (frozen) and a 5.4 s capture gap; after, single and 2-seat split: a new hash every capture (mean diff
+  6-30), no gap. Headless: `Misc/quakevr/d3dfail_test.sh <agent>` (single and split: let go, new window, Reflex/DLSS/FG
+  off, frames +120, letGo under 1 s): 10/0. The split_coop scene + seat_fill 2 + the fail: new window, frames go on.
+- `split_hotplug_test.sh` times out at step 4 (WaitSeat: the virtual controller's A doesn't join) in both its DLSS and
+  plain-GL runs, before reaching the failure step; the GL run never touches this code: not this change's (not chased).
+## adtexmask: AD's death guard and crossbow knight start from the grunt's colouring (branch agent/adtexmask, 2026-12-04)
+
+His note (2026-12-04): the Texture Studio's colouring for AD's death guard and crossbow knight was blank; copy the grunt's
+settings and start a mask that leaves the skin and colours their parts, as a starting point to refine.
+
+- **What changed for him:** both now take their weapon's colour like the grunt (rockets red, thunderbolt blue, flame
+  orange, poison green, nails grey, elite gold): armour, cloth, leather and gauntlets dyed; faces and bare forearms left.
+  Debug > Tools > Texture Studio, Type Death Guard (AD) / Crossbow Knight (AD), edits them as before.
+- **Data only (quakevr/):** humlook.txt: the 12 `grunt` rows copied as `dguard` and `dcrossbow` (no other kind touched).
+  humlook_masks.txt: `rows dguard clothes 1 10` (the grunt's rows: AD's browns and tans), `rows dcrossbow clothes 1 10 12`
+  (12: its chainmail's highlights); `skinrows` for the variant skins (death guard skin 1 and crossbow skin 2, the blue
+  ones: 0 1 2 10 13; the poison crossbow knight, skin 1: 1 3 5 10 12, and its armour's row-7 tint painted clothes, row 7
+  being the flesh row); `paint ... never` on every skin: the face opening (texels x 56-79, y 16-31 of the 320x160 skin)
+  and the bare forearms (where row 7 is dense on the base skins, grown 2 texels; scratch/adtexmask_skin.py). Lines in
+  `vr_humstudio_save`'s order: a save round trip leaves both files the same. Gauntlets are dyed (leather/metal, not
+  skin); paint them never in the studio if he wants them left. Crossbow skin 2 (the death guard's blue skin on the
+  crossbow mesh) is probably unused by AD; it got the blue rows and the face/arm paint all the same.
+- **Studio test fix:** `vr_humstudio_picktest`'s stroke painted never and wanted a change: on texels the shipped masks
+  paint never (the AD forearms) it changed nothing and failed; it now paints clothes there (vr_humstudio.cpp pickCase).
+- **Scene:** `ad_knights_colours` (vrtesthall): six death guards, six crossbow knights, shotgun/nailgun/rocket
+  launcher/thunderbolt/flamethrower/poison sprayer.
+- **Tests:** `vr_humstudio_picktest 4 5` (map start) 60/0 (was 55/5 with the new masks before the fix), stock kinds 120/0;
+  `vr_humstudio_check 2` on the scene: 3 masks, 0 on flesh, 0 dyeing nothing, PASS; `vr_humstudio_save` round trip: no
+  diff; humrepl_test.sh 65/0 (adrepl 5/0); `vr_scenario validate`: ad_knights_colours OK. Shots: scratch/adtexmask_shots_crop.png
+  (undyed as before, dyed, the studio's mask view), scratch/adtexmask/sim_full.png (each skin flat, undyed and as masked).
+
+## The crossbow knight's right elbow comes down in his aiming poses (branch agent/xbowelbow, 2026-12-04)
+
+- **His note** (2026-12-04 15:04): the AD crossbow knight's right elbow stays far up in the aiming poses and the Rig Studio
+  could not push it down, RoM relaxed or not. His Aim key already had the right elbow pole pushed hard down (ElbowR
+  -1.7 1.36 -4.76): the solve ignored it.
+- **Cause** (a rig-scan bug, not his data): the arm skin's upper arm radius (vr_agarms.cpp skinOf, `Side::armR`) averaged
+  every arm vertex projecting onto the upper arm's lower half. The crossbow knight's right arm is bent to 64 degrees at
+  rest (holding his crossbow), so its forearm and hand lay beside the upper arm and were measured as its skin: radius
+  10.3 units (its left 3.1, the death guard's 2.0). The natural solve keeps that skin out of the torso (natSkinShare,
+  natSkinWeight): with 10 units it is always in, and the body cost (97 with the elbow on its pole, 39 where it went)
+  beat the pole's (13): the elbow stayed 102 degrees off its pole, why = body. `vr_agrunt_ik_debug 7` (new) prints this:
+  each arm's elbow height over its shoulder, where its pole would put it, and the six costs at both places.
+- **Fix**: the radius counts only vertices nearer the upper arm's bone than the forearm's (crossbow knight right 2.6).
+  `vr_agarms_arm_radius` (default 1): the corrected radius for AD's knights (rows 4 and 5), the measure as before for
+  every other kind, so no other kind's pose moves (death guard: 2.0 either way); 2 corrects every kind (the enforcer's
+  right 6.0 -> 3.0 and the knight's 4.8 -> 2.4 are the same bug, smaller: their poses would move, so left to him); 0 the
+  old everywhere. `vr_agarms_info` prints both radii and the one used. His keys and grips untouched.
+- **Numbers** (Aim key, rifle class, studio): right elbow over its shoulder -1.14 units, 102 deg off its pole before;
+  -5.91, 46 deg after (his pole alone would put it at -6.00). With the pole cleared it sits at -2.19: his push now moves
+  it 3.7 units. Grunt, enforcer, death knight, death guard: each elbow's height and pole angle identical under radius
+  0 and 1 (vr_agrunt_ik_debug 7). Screenshots: kit review/xbowelbow/ (crossbow_elbow_old_top_new_bottom.png, front and
+  side; others_radius0_vs_1.png).
+- **Tests**: new `vr_rigstudio_test_xbowelbow` (flat: `vr_rigstudio monster_vr_dcrossbow; vr_rigstudio_test_xbowelbow`;
+  Debug > Rig Studio "Test the Crossbow Knight's Elbow"; ends on `rigstudio xbowelbow: N passed, M failed`): as shipped,
+  no pole, the old radius, as shipped again; key and setting put back: 9/0. `vr_agrunt_test 231` 247/0;
+  `vr_rigstudio_test_posekeys` 14/0.
+- **Open**: solveArmOnce's skin retry (`lim.skinCost`) adds its cost to `t.body` and the next line overwrites `t.body`,
+  so the retry's inner-skin cost never counts: a separate bug, left (fixing it moves every kind's retried poses).
 ## thrustpose: tunables for the flat one-handed thrust's path, not its target (branch agent/thrustpose, 2026-12-04)
 
 His flat note (2026-12-04 14:29): "the elbow gets a little bit too close to the center and obscures the camera ... The target
@@ -21837,3 +21915,84 @@ External review of 3e39498f7..106c0df57 (kit scratch/fb1127n/review_gemini_1204.
 
 - For him: stand among fresh gibs (VR): you get bloodied once by each, no longer painted every frame by one lying against
   you. Death Studio Poison now dies as a poison death.
+## armradius: every kind's upper arm radius corrected by default (branch agent/armradius, 2026-12-04)
+
+Follows "The crossbow knight's right elbow comes down in his aiming poses" (xbowelbow). His pick (2026-12-04): "Every kind".
+- **Default**: `vr_agarms_arm_radius` 2 (was 1): every kind's upper arm skin radius counts only its own skin (a rest forearm
+  folded beside it no longer measured). No migration: the cvar is CVAR_NONE (never saved) and his config has no line.
+- **Radii** (vr_agarms_info, right / left, own skin vs counting the folded forearm): grunt 2.8/3.3 either way; enforcer right
+  3.0 vs 6.0, left 3.4 vs 3.6; knight right 2.4 vs 4.8, left 2.6; death knight 3.1/3.4 either way; crossbow knight right 2.6 vs
+  10.3 (already corrected under 1), left 3.1; death guard 2.0 either way.
+- **What moves** (each setting in its own run, his shipped keys, Aim then Carry; elbow over its shoulder in the chest's space,
+  degrees off its pole): only the knight. Knight with a rifle, Aim, right elbow: 2.7 units (1.9 less forward, 1.8 nearer the
+  midline, 0.7 up), 60 -> 42 deg off his pole, no torso clearance or reach miss either way; Carry right 0.1. Knight with a
+  one-handed melee weapon, Aim right 0.5 (pole 43 either way). Grunt (rifle, melee), enforcer (rifle), death knight (rifle,
+  melee), death guard, crossbow knight: every elbow identical to 0.01 units and 1 degree (the enforcer's thinner right arm never
+  touches the torso in his keys, so the body cost never decided). No pose clearly worse; his keys and grips untouched.
+- **Tool**: `vr_rigstudio_test_armradius [r]` (Debug > Rig Studio "Compare Arm Radius 1 and 2"): the subject in its Aim then
+  Carry key, with the setting 1 then 2 (or r alone), both elbows' places, pole angles, reach, clearance and stretch printed,
+  a screenshot at each, the change per arm; keys and setting put back; ends on `rigstudio armradius: N passed, M failed`.
+- **Sheets**: kit review/armradius/ (`<kind>_<rifle|melee>_top1_bottom2.png`, Aim and Carry, setting 1 over 2;
+  knight_rifle_aim_crop_left1_right2.png). Scene `rigstudio_armradius` (the knight with a shotgun in the studio).
+- **Tests**: vr_rigstudio_test_xbowelbow 9/0, vr_rigstudio_test_posekeys 14/0, vr_rigstudio_test_armradius (knight) 5/0, every
+  kind 3/0 per setting; vr_agrunt_test 231 247/0, 45 (the arms' contact sheet) pass.
+
+
+## rvrope: the external review's rope, verlet, tube-shader and menu findings verified (branch agent/rvrope, 2026-12-04)
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| M4 serverReset: testTouchers | CONFIRMED | a rope test cut short by a map change (its stage reset, its blades not) left its made-up blades in every frame's touchers: `vr_climbrope.cpp` sleep check (`!testTouchers.list.empty()`) kept every rope awake, and they could cut on the next map | cleared in serverReset | vr_rope_cut_test 27/0 (spans a save/load), vr_rope_touch_test 14/0 |
+| M4 bladeWas | PARTLY | riderBlades only sweeps when the last line is from the frame before (`time - at < 0.1`, time later): only a new world whose clock lands within 0.1 s after the old line's could sweep across maps (rare, not "huge velocity on any reload"); cleared anyway | cleared in serverReset | as above |
+| M4 cutsDone | PARTLY | its comment said "since the map loaded"; tests count deltas and vr_rope_cut_test compares across its save/load, so it stays a running count | comment fixed | - |
+| M4 carryGripWas | REFUTED | takeLoose rewrites it every frame for every slot; clearing it would turn a grip held through the load into a new press | none (comment in serverReset) | - |
+| M5 ghost pieceMost ratchet | CONFIRMED | ghostSag always gives 25 points, so braidNodes kept the longest piece seen: after a long span, a short strung chain/rope preview had its braid nodes/links spaced for the long one | setGhost clears pieceMost (the real ropes keep the ratchet) | build; flat_toolgun line for him |
+| L1 cutRope carry/edict | CONFIRMED (unlikely path) | the carry moved to the part before spawnClass; a failed spawn dropped the held loose rope; a failed re-lookup left the new edict | carry moved after the re-lookup; ED_Free on re-lookup failure | vr_rope_cut_test 27/0, vr_rope_wall_test vrropesdemo_cut 4/0 |
+| P2 metal pole / chain shader noise | PARTLY | metalPoleShade recomputed m0's 3 noises (33 -> 30 per desktop fragment, 21 -> 18 GLES). The "height-only helper" part: refuted, the height needs every noise (crust uses the rust mask, chain h uses all 4), so it would save no noise calls; the chain had no repeat | metalPoleSample hands back its noise; the tint reuses m0's | pixel diff vrropesdemo (2048 mock eyes): poles 0 changed pixels (the only diffs: the flame sprites and lava glow), chain 0; rope draw GPU 0.012 -> 0.009 ms/frame (poles), chain 0.019-0.040 either way: within noise (low-impact mode: his game was running). GLES path not testable on desktop (same code outside `#ifndef GL_ES`) |
+| P4 verlet collide traces | PROFILED, no change | 8 long ropes (20-33 points, 3 chains) all swinging and on the floor in vrropes, pushed every 2 s: the server's "climbable ropes" 0.55 ms/frame avg, 0.91 max (low-impact mode: idle priority, 8 CPUs; ~4% of a 72 Hz frame). No output-identical cut found worth the risk | - | - |
+| C1 dead Pattern==2 in tubePattern | CONFIRMED | the only call is after `Pattern == 2` went to metalPoleShade | removed | same pixels (above) |
+| C1 unused inletDir (vr_adgunart.cpp) | CONFIRMED | never read | removed (its value kept in the comment) | build |
+| C2 pushOut / pushOutSeg | CONFIRMED | identical lambdas | one, before the point loop | rope tests above |
+| C2 drawOpaque build block twice | CONFIRMED | culled and non-culled paths built the same way | buildRope() | rope tests; chain pixels identical |
+| C2 monsterHunting manual VM switch | CONFIRMED | progs::ServerVm does the same, a null current VM included (68abeb4fa's crash) | uses ServerVm | VR mock: ui_live_preview 1, e1m1, Options and VR pages open 2 s each: no crash |
+
+- mp_ropes (mp_test suite --only mp_ropes) fails 7/2 ("B sees them swing after the server's push": the pushed ropes stop
+  within ~20 units on the floor) on clean origin/next too: not from this branch; worth a look (BACKLOG).
+- Files: Quake/vr/vr_climbrope.cpp, vr_climbrope_cut.inc, vr_verlet.cpp, vr_gfx_gl.cpp, vr_menuui.cpp, vr_adgunart.cpp.
+## rvweap: review findings M7, M8, L5, P1, C1/C2 (weapons, reload, embed, view) verified (branch agent/rvweap, 2026-12-04)
+
+The external review of 2026-12-04 (kit scratch/fb1127n/review_gemini_1204.md), checked against origin/next.
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| M7 VR_Embed_CanTwoHand passes the stuck weapon to clientpref | CONFIRMED | clientprefs::value: a non-client edict has no slot, so the host's own vr_flat_1h_dagger / vr_flat_1h_axe answered for every joiner in MP (single player: the same value either way) | `VR_Embed_CanTwoHand (e, p)`: the joining player's prefs (VR_Embed_FlatOtherCanJoin passes its p) | syshands (vr_systems_test 71) 3/0; no MP repro (code path) |
+| M8 reloadFreeRound returns on the first full/shut gun within 24 u; SsgFrame/RevolverFrame return after the first gun in reach | CONFIRMED | sysweap2 +3 cases, before the fix: loadBeside, ssgBeside, revolverBeside each failed when the wrong gun came first in find order (passed the other way round) | the nearest port (round), barrels segment (SSG hit) or cylinder (revolver) is the one worked; a tie keeps the first | sysweap2 (76) 10/3 before, 13/0 after; propguns (88) 11/0 |
+| L5a reloadFreeRevolverSpin excludes only the first player's held revolver | CONFIRMED (code path) | it runs once a server frame from whichever player's frame comes first and skipped only that player's VR_PropFire_Held: a second player's stuck revolver held by its handle also stepped in his VR_Revolver_HandFrame, so twice a frame | skip the gun its holder (.vr_hold_player) holds by its handle | propguns 11/0 |
+| L5b 1-frame stale magBoxEmbedded when pulling a stuck gun out | CONFIRMED (minor) | setupWeapon reads last frame's flag; embeddedMagazines (after the weapons) clears it, so the frame the gun comes into the hand has no magazine box | setupWeapon clears the flag when STAT_QVR_EMBED* no longer says held by its handle | holdpoint (45) vrtesthall 36/1: the "magazine" case fails the same with and without this change (open on origin/next, see holdpoint notes above) |
+| P1 7-10 linear thrown_weapon scans per player per frame | PARTLY: the count is right, "linear" is not | find() on .classname goes through the edict index (vr_edictindex.cpp: a bitset step, not a walk). Measured (temporary counter in PFC_find, not committed; 720-frame windows, one VR player): 7.2 scans a frame; `start` with 1 thrown_weapon: 14 find calls, 2.4-3.0 us a frame; with 9: 67-72 calls, 4.6-4.8 us a frame (timer overhead included; low-impact run) | none (a few us against a 13.9 ms frame) | - |
+| C1 duplicate `#include "vr_client.hpp"` (vr_view_weapon.cpp) | CONFIRMED | lines 67 and 80 | removed | build |
+| C2 revolver chamber bit-unpacking twice (vr_view.cpp) | CONFIRMED | setupHolsterRevolvers, setupWorldRevolvers | `rvOpenBits(chambers, clip)` | build; propguns 11/0 |
+
+- Files: Quake/game/vr_reload.cpp (reloadFreeRound, reloadFreeSsgFrame, reloadFreeRevolverFrame, reloadFreeRevolverSpin,
+  reloadSegDist), Quake/game/vr_embedhold.cpp, Quake/vr/vr_view_weapon.cpp, Quake/vr/vr_view.cpp; test
+  Quake/game/vr_sysweap2_test.cpp (loadBeside, ssgBeside, revolverBeside).
+## Review check: toolgun networking, H2 H3 M9 M10 C3 (branch agent/rvtool, 2026-12-04)
+
+The external review of 2026-12-04 (kit scratch/fb1127n/review_gemini_1204.md), its toolgun/networking findings checked
+on origin/next and fixed where they held.
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| H2 remote physgun/scale floods the command budget | CONFIRMED | mp toolsync before the fix: B's 4 s wobbling drag, `mp_cmds used=234 dropped=180`; the dropped included his freeze (the server never froze it: "timed out waiting for B's freeze served") | a remote client's DragMove and Scale streamed at most 20 a second (`Stream`, `stream()`/`flushStream()` in vr_toolgun_physgun.inc; the newest held back, sent once its gap passes, before the DragEnd, as the scale handle is let go or the tool changes; an unchanged scale not re-sent); `vr_toolact drag_end` always runs past an empty budget (vr_server.cpp VR_ClientCommandBudget) | mp toolsync: `used=105 dropped=0 least=54` |
+| H3 dragFrame drops the hold without a DragEnd | CONFIRMED | `!aim.valid` (hands state invalid) or `!readEntity` (a remote client's copy of the entity gone: out of his packets) cleared `tg().drag` with no DragEnd: the server kept it pinned. mp toolsync before: after a 30-frame aim dropout "holds nothing" | no aim: the hold kept where it is (no move sent) till the aim is back or the trigger is let go; the entity gone from view: `dragEnd(false)` | mp toolsync: "after a tracking dropout mid-drag B's physgun still holds it", then his freeze served |
+| M9 wireText quotes texts unchecked | PARTLY | client to server: Cmd_ExecuteString runs one command (no `;` split) and a received token never holds a quote or newline, so a client spoils only his own action; server to client (vr_toolact_reply is a stufftext, run through Cbuf): an entity's classname/model/key (the Pick's answer) with a newline (a BSP entity value may hold one) or a quote would run as commands on the client | wireText refuses a text with `"`, `\n` or `\r` (the console has no escape; refused, never altered); fromArgs refuses a command with more arguments than its texts (a broken quote: an old or forged sender), both sides. Old demos' replies were well formed: unchanged | toolact_check 38/0 (new: the two bad texts not sent, an extra argument refused, the box's 5th still read) |
+| M10 brushAction ignores r.sent | REFUTED | a remote client never reaches it: toolgun's frame stops the Brush tool for `!hosting()` ("works on the host's game only") till the boxes are networked; only `vr_toolact_wire 1` sends one, and a sent create has no server id to hold, so failure is the right answer | comment only | - |
+| C3 numbers()/fromNumbers() drift guard | CONFIRMED (cleanup) | `out[n++]` with no bound | `numberCount` computed from the fields (static_assert), writes/reads bounded, both return their count (ZA_ASSERT; toolact_check checks it) | toolact_check |
+
+- Also: `vr_toolgun_status` on a remote client holding something was a Host_Error (`EDICT_NUM: bad number`: no server
+  edicts there); now read from his copy (readEntity). Found by the H3 test.
+- Test aids: `vr_toolgun_test_aim wobble <units>` (the test aim sways up and down, a hand never still) and
+  `vr_toolgun_test_aim dropout <frames>` (no aim for that many frames). Test-only, so not in the Debug menu.
+- The host's own physgun and scale are unchanged (served at once, every frame, as before).
+- Tests: mp toolsync 22/0 (before the fix 15/3), mp cmdguard 11/0, toolsync_split_test 30/0, toolact_check 38/0,
+  toolgun_physgun_ragdoll_test PASS, toolgun_fire_test PASS.

@@ -286,6 +286,15 @@ za::Vector<Item> pageDebugViews()
                   "the studio's text fields (a sequence's FPS typed, undone, cancelled; the Outliner's search typed; the "
                   "console's key): the console says how many passed. It makes a sequence 'typetest' (not saved). Flat "
                   "screen only; keep the mouse and keyboard still while it runs."),
+        command("Rig Studio: Test the Crossbow Knight's Elbow", "vr_rigstudio monster_vr_dcrossbow;vr_rigstudio_test_xbowelbow")
+            .help("vr_rigstudio_test_xbowelbow: AD's crossbow knight held in its Aim key: its right elbow's height with "
+                  "the key as shipped, with its elbow pole cleared and with vr_agarms_arm_radius 0 (the old radius that "
+                  "held it up); the console says how many passed. Flat screen only."),
+        command("Rig Studio: Compare Arm Radius 1 and 2", "vr_rigstudio;vr_rigstudio_test_armradius")
+            .help("vr_rigstudio_test_armradius: the subject (pick it in the studio's Subject menu first) held in its Aim "
+                  "then its Carry key, each with vr_agarms_arm_radius 1 (AD's knights only) then 2 (every kind, the "
+                  "default): both elbows' places, off their poles, and how far each moved; a screenshot at each. The "
+                  "keys and the setting put back. Flat screen only."),
         command("Rig Studio: Test Keys on the Authored Rig", "vr_rigstudio;vr_rigstudio_test_rig2anim")
             .help("vr_rigstudio_test_rig2anim: the Timeline on the subject's rig (Grunt on the Authored Rig on and a map "
                   "loaded with it: the authored bones): load's chest and right upper arm keyed at frames 3 and 7, a "
@@ -1793,8 +1802,9 @@ za::Vector<Item> pageDebugReports()
                   "grid). seat_fill 1 sends them away."),
         command("Splitscreen: Fail the Direct3D 12 Present", "vr_d3dbridge_fail")
             .help("vr_d3dbridge_fail (splitfix): the window's Direct3D 12 present (Reflex, DLSS frame generation) fails "
-                  "as when the graphics device is removed (his frozen splitscreen picture): it lets the window go and "
-                  "GL presents it. The picture must keep moving; Reflex and DLSS stay off until the game restarts."),
+                  "as when the graphics device is removed (his frozen splitscreen picture): it lets the window go and GL "
+                  "presents into a new window (the window may blink once). The picture must keep moving; Reflex and DLSS stay off "
+                  "until the game restarts."),
         command("Splitscreen: Leave the Last Seat", "seat_leave")
             .help("seat_leave [n]: seat n (or the last one that plays) leaves the game, the game running on; in coop his "
                   "things are kept for his return by name."),
