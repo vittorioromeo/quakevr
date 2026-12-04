@@ -600,7 +600,12 @@ void VR_BladesTest_Frame ()
 	bt.frames++;
 	if (G->time > bt.stepStart + giveUp)
 	{
-		Con_Printf ("blades: timed out at step %d\n", (int)bt.step);
+		Con_Printf ("blades: timed out at step %d (blow state %g, %.2f s in it, grab bits %d, weapon %g)\n",
+		            (int)bt.step,
+		            G->vr_et_s,
+		            G->time - G->vr_et_t0,
+		            (int)Ent (bt.player)->vrbits0,
+		            Ent (bt.player)->weapon);
 		check (false, "timed out");
 		G->self = was;
 		finish ();
