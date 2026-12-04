@@ -575,6 +575,9 @@ void cutTestFrame()
     };
     const auto keep = [&]()
     {
+        // (ropephys2) Each sweep meets the rope hanging still: the slanted axe's cut face was measured off a rope still
+        // swinging from the sweeps before (36.7 degrees, not 30, once a prop's touch had its skin)
+        hangStill(t.rope);
         const Rope* r = ropeOf(t.rope);
         t.was         = r ? r->p : za::Vector<glm::vec3>{};
         t.cutsAt      = cutsDone;

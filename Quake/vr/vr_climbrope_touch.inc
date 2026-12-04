@@ -498,9 +498,9 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
     float       t = 0.f;
     for (const Pusher& hand : scratch.hands)
     {
-        if (box3d::handReaches(hand.player, hand.hand))
+        if (box3d::handReaches(hand.player, hand.hand) || climb::ropeLetGoPass(EDICT_NUM(hand.player), r.self))
         {
-            continue; // (its reach body's shape touches it: below)
+            continue; // (its reach body's shape touches it: below; ropephys2: let go of a moment ago, as his body)
         }
         const float grow = handRadius + glm::length(hand.vel) * dt;
         if (hand.at.x < lo.x - grow || hand.at.x > hi.x + grow || hand.at.y < lo.y - grow || hand.at.y > hi.y + grow ||
@@ -558,7 +558,9 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
         if (tc.player > 0)
         {
             edict_t* pl = EDICT_NUM(tc.player);
-            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0))
+            // (ropephys2: a climber's hands hold the rope, not push it; nor, as his body, the rope he let go of a
+            // moment ago: rope_climb_test monkey_jump's hands shoved it as he jumped off)
+            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0 || climb::ropeLetGoPass(pl, r.self)))
             {
                 continue;
             }
@@ -573,7 +575,10 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
             thi = glm::max(thi, pts[i]);
             far = za::max(far, glm::distance(pts[i], tc.origin));
         }
-        const float grow = tc.radius + rad + (glm::length(tc.linear) + glm::length(tc.spin) * far) * dt + 1.f;
+        // (ropephys: the weapons' path is the reference, as it was: no skin, their cuts as before; its pieces' search
+        // box too)
+        const float meet = tc.weapon ? r.params.thickness * 0.5f : rad;
+        const float grow = tc.radius + meet + (glm::length(tc.linear) + glm::length(tc.spin) * far) * dt + 1.f;
         tlo -= glm::vec3{grow};
         thi += glm::vec3{grow};
         for (za::SizeT j = 0; j + 1 < n; j++)
@@ -584,8 +589,6 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
                 continue;
             }
             const glm::vec3 mid = 0.5f * (r.p[j] + r.p[j + 1]);
-            // (ropephys: the weapons' path is the reference, as it was: no skin, their cuts as before)
-            const float meet = tc.weapon ? r.params.thickness * 0.5f : rad;
             if (!pieceTouch(pts, tc.count, tc.radius, r.p[j], r.p[j + 1], meet, touchVelocity(tc, mid) * dt, push, t))
             {
                 continue;

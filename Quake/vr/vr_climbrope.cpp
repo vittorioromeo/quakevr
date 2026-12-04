@@ -1043,7 +1043,13 @@ void disturb(Rope& r, float h, float dt)
         }
         if (num <= svs.maxclients)
         {
-            bodyTouch(r, e, h, dt); // (ropephys: his body's capsule, not his box)
+            // (ropephys: his body's capsule, not his box; ropephys2: not his who rides it, his hands on it lay it, as
+            // his hands and things in them don't push it: rope_climb_test monkey_jump's capsule top shoved the rope
+            // overhead along, 3 units/s, under his hands)
+            if (r.rider.client != num - 1)
+            {
+                bodyTouch(r, e, h, dt);
+            }
             continue;
         }
         const glm::vec3 mins = vecOf(e->v.absmin), maxs = vecOf(e->v.absmax), vel = vecOf(e->v.velocity);
@@ -1867,6 +1873,24 @@ void testCheck(bool ok, const char* what)
         most = za::max(most, glm::length(r.p[i] - was[i]));
     }
     return most;
+}
+
+// (ropephys2, tests) Rope `num` hung still, straight down from its top at its rest lengths: a case meets it as made,
+// not as the case before left it swinging.
+void hangStill(int num)
+{
+    Rope* r = ropeOf(num);
+    if (!r || r->p.empty())
+    {
+        return;
+    }
+    float down = 0.f;
+    for (za::SizeT i = 0; i < r->p.size(); i++)
+    {
+        down += i > 0 && i - 1 < r->rest.size() ? r->rest[i - 1] : 0.f;
+        r->p[i]    = r->p[0] - glm::vec3{0.f, 0.f, down};
+        r->prev[i] = r->p[i];
+    }
 }
 
 void placeWith(edict_t*         e,
@@ -3006,12 +3030,15 @@ void climbCheck_f()
     }
     else if (!ZA_STRCMP(what, "jumped"))
     {
-        // (ropemove) and the view's way at least vr_rope_jump_push (its swing that way topped up to it)
-        const float     yaw  = glm::radians(player->v.v_angle[YAW]);
-        const glm::vec2 fwd2 = glm::vec2{za::cos(yaw), za::sin(yaw)};
-        const float     push = glm::dot(hv, fwd2);
-        check(hands == 0 && v.z >= t.handVel.z + 0.6f * vr_rope_jump.value && glm::dot(hv, hh) >= 0.f &&
-                  push >= 0.85f * vr_rope_jump_push.value,
+        // (ropemove) and the view's way at least vr_rope_jump_push (its swing that way topped up to it). (ropephys2)
+        // Not against the rope's swing, unless it hardly swings: since the hands push a rope they touch (ropephys), the
+        // monkey play's hands brush it reaching for it and it drifts 3 units/s under them, which his jump needn't keep.
+        constexpr float drift = 6.f; // units/s
+        const float     yaw   = glm::radians(player->v.v_angle[YAW]);
+        const glm::vec2 fwd2  = glm::vec2{za::cos(yaw), za::sin(yaw)};
+        const float     push  = glm::dot(hv, fwd2);
+        check(hands == 0 && v.z >= t.handVel.z + 0.6f * vr_rope_jump.value &&
+                  (glm::dot(hv, hh) >= 0.f || glm::length(hh) <= drift) && push >= 0.85f * vr_rope_jump_push.value,
               va("jumped off at %.0f up, %.0f level, %.0f the view's way (at least %.0f; the rope's %.0f up, %.0f level)",
                  v.z,
                  glm::length(hv),
@@ -6236,7 +6263,9 @@ constexpr TipCase tipTestCases[] = {
     {14.f, 0.f}, // (the end 22 over the eyes is out of reach: not taken)
     {-1e9f, 24.f},
     {-1e9f, 40.f},
-    {-1e9f, 48.f}, // (from 56 the jump passes it with the end under vr_climb_min_height over the feet: not taken)
+    // (ropephys2: 48 till the cases met the rope hanging still: a standing jump goes ~19 units forward, from 44 or more
+    // it misses a still rope; 48 was taken only when case 5's jump-off had left it swinging towards him)
+    {-1e9f, 42.f},
 };
 constexpr int         tipTestCount       = static_cast<int>(sizeof(tipTestCases) / sizeof(tipTestCases[0]));
 constexpr const char* tipTestName        = "vr_rope_tip_test";
@@ -6245,7 +6274,6 @@ constexpr glm::vec3   tipTestAt          = {200.f, -400.f, 0.f}; // (vrropes: fl
 constexpr int         tipTestClimbFrames = 72 * 2; // 2 s of climbing (vr_flat_rope_climb_speed 70: 140 units free)
 constexpr float       tipTestRise        = 48.f;   // units up at least in that time
 constexpr int         tipTestGiveUp      = 72 * 4; // frames a step may take
-
 struct TipTest
 {
     int            stage{0}; // 0 off
@@ -6323,6 +6351,9 @@ void tipTestFrame()
             {
                 return;
             }
+            // (ropephys2) Every case meets the rope hanging still, straight down from its top: case 6 was taken or not
+            // by where the last case's jump-off had left it swinging (its end up to 8 units off, 36 frames on).
+            hangStill(t.rope);
             t.pitch = 0.f;
             if (k.over > -1e8f)
             {
@@ -6394,6 +6425,8 @@ void tipTestFrame()
                     tipTestEnd(t);
                     return;
                 }
+                // (ropephys2: off the rope while it is hung still for the next case, as at the start)
+                flatTestPlace(player, glm::vec3{tipTestAt.x - 120.f, tipTestAt.y, t.floorZ - player->v.mins[2] + 1.f}, 0.f);
                 tipTestNext(t, 2);
             }
             else if (t.frames > tipTestGiveUp)
