@@ -12,12 +12,7 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
-VR: stab a gun or sword into a grunt and let go, then grip it halfway along (near his chest): the hand takes the stuck weapon, not the grunt's body (he is not dragged) {tags:vr,weapons,enemies} {test:holdpoint}
-VR: stab the knight's sword into a grunt, let go, grip it up its blade and pull it out: the sword stays in the hand where you gripped it, the hand on the blade (not beside it) {tags:vr,weapons} {test:holdpoint}
-VR: wall jump off a wall (look down at your body's legs): see a small puff of dust where the kicking foot hits the wall, at the sole, drifting off it and settling {tags:vr} {test:walljump}
-VR: hold a loose bayonet and stab a grunt point first: it sticks in him; sweep it across him: it cuts (blood, a blade's sound); thrust it with the blade turned back along your arm: only a weak blunt knock, never a stab. {tags:vr,weapons} {test:blades}
 VR: lay two shotguns side by side on a table, one full: a shell held at the empty one's load port loads it (it used to tap the full one and load nothing); the same with two super shotguns (hit one's barrels from above: that one breaks open) and two open revolvers (push one cylinder home from below: that one shuts) {tags:vr,weapons} {test:sysweap2}
-VR: blow up grunts right beside you and stand among the gibs: a gib flying into you bloodies you once, and one lying still against your legs no longer keeps painting blood onto you every frame {tags:vr,enemies} {test:quest_gore_close}
 Flat-screen: Rig Studio on AD's crossbow knight, Pose Keys on Aim: the right elbow still sits well below the shoulder (the skin retry is off by default); Debug > Rig Studio "Compare the Skin Retry Off and On" prints each elbow, hand and how often the elbow's second try fired with vr_agarms_skin_retry 0 and 1 (1 raises that elbow). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
 
 [1. Flat-screen: Installer and start-up]
