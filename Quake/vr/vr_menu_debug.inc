@@ -286,6 +286,10 @@ za::Vector<Item> pageDebugViews()
                   "the studio's text fields (a sequence's FPS typed, undone, cancelled; the Outliner's search typed; the "
                   "console's key): the console says how many passed. It makes a sequence 'typetest' (not saved). Flat "
                   "screen only; keep the mouse and keyboard still while it runs."),
+        command("Rig Studio: Test the Crossbow Knight's Elbow", "vr_rigstudio monster_vr_dcrossbow;vr_rigstudio_test_xbowelbow")
+            .help("vr_rigstudio_test_xbowelbow: AD's crossbow knight held in its Aim key: its right elbow's height with "
+                  "the key as shipped, with its elbow pole cleared and with vr_agarms_arm_radius 0 (the old radius that "
+                  "held it up); the console says how many passed. Flat screen only."),
         command("Rig Studio: Test Keys on the Authored Rig", "vr_rigstudio;vr_rigstudio_test_rig2anim")
             .help("vr_rigstudio_test_rig2anim: the Timeline on the subject's rig (Grunt on the Authored Rig on and a map "
                   "loaded with it: the authored bones): load's chest and right upper arm keyed at frames 3 and 7, a "

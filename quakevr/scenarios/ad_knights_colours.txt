@@ -1,0 +1,24 @@
+# ad_knights_colours: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". AD's death guard and crossbow
+# knight in their weapon's colours (ROUND26.md, "adtexmask"; quakevr/humlook.txt's dguard/dcrossbow rows, the grunt's
+# copied; humlook_masks.txt: their armour, cloth and leather dyed, faces and bare arms left). Death guards in front,
+# crossbow knights behind; each row: shotgun (as it is), nailgun (grey), rocket launcher (red), thunderbolt (blue),
+# flamethrower (orange), poison sprayer (green). Frozen and notarget, so they wait. Needs Arcane Dimensions.
+title AD's death guard and crossbow knight in their weapon's colours
+map vrtesthall
+start -100 0 25 0
+god
+notarget
+cvar vr_agrunt_freeze 1
+spawnarmed monster_vr_dguard 4 0 170 145 0 180
+spawnarmed monster_vr_dguard 6 0 170 87 0 180
+spawnarmed monster_vr_dguard 10 0 170 29 0 180
+spawnarmed monster_vr_dguard 11 0 170 -29 0 180
+spawnarmed monster_vr_dguard 26 0 170 -87 0 180
+spawnarmed monster_vr_dguard 27 0 170 -145 0 180
+spawnarmed monster_vr_dcrossbow 4 0 290 145 0 180
+spawnarmed monster_vr_dcrossbow 6 0 290 87 0 180
+spawnarmed monster_vr_dcrossbow 10 0 290 29 0 180
+spawnarmed monster_vr_dcrossbow 11 0 290 -29 0 180
+spawnarmed monster_vr_dcrossbow 26 0 290 -87 0 180
+spawnarmed monster_vr_dcrossbow 27 0 290 -145 0 180
+hint Death guards in front, crossbow knights behind, left to right: shotgun (as they were), nailgun grey, rocket launcher red, thunderbolt blue, flamethrower orange, poison sprayer green. Their armour, cloth, leather and gloves take the colour; their faces and bare forearms stay as they are. A starting point copied from the grunt's: refine it in Debug > Tools > Texture Studio (Type: Death Guard (AD) or Crossbow Knight (AD)).
