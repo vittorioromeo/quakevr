@@ -21449,3 +21449,25 @@ the wall".
   - `verlet::collide`: safe corner `pushOut`, `startsolid` recovery from previous neighbor, and 2-pass segment-corner resolution that snaps unpinned endpoints onto the clear face when the normal push is blocked by a slab.
   - `startRider` clamps initial `rd.bob` with `bobStopped(rd, low)`; `layRider` computes `aim` before clearing `rd.wrapped` and runs a laid-segment clearance fallback for any solid intersection `wrapPivot` didn't resolve.
 - **Tests**: `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u max over 1677 frames, 0 solid points, `wrapped=1` under catwalk); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_flat_test` 11/2 (pre-existing on `origin/next`, identical with `vr_rope_wrap 0`). Screenshot: `scratch/ropecollidefix_check.png`.
+
+## bayonet7: his config's axe sat in the loose bayonet's slot: no handle, no tip (branch agent/bayonet7, 2026-12-04; item 2 PARTIAL)
+
+His flat notes vrtesthall_2026-12-04_10-37-35 (a force-grabbed bayonet held off the hand) and 10-38-30 (stabs read as punches).
+- **Cause (both notes):** his ironwail.cfg has held-object slot lines from before the loose bayonet shipped: `vr_prop_id_72
+  "progs/v_axe.mdl"` (claimed by a hand while slot 71 was free) and the bayonet in `vr_prop_id_80` with only grip/grip_yaw/grip_z.
+  props::takeShippedSlots moves a squatter only for the slots listed in shippedSlots, and the bayonet's (71) was not, so in his
+  game the bayonet had Handle From = To = 0 (a force grab's catch kept it as it flew in: his entities csv has it blade down,
+  167 degrees off the caught place, and his first one level pointing back) and no tip (its V thrust a fist's punch: never stuck).
+- **Fix:** configVersion 228: every shipped slot not listed in shippedSlots that another model holds moves that model away
+  (moveSquatter, as 201 did for the listed ones); the shipped model takes its slot with what was chosen for it elsewhere. His
+  lines migrated: "slot 71's progs/v_axe.mdl moved to slot 79", the bayonet back in 72 with its handle (-0.9..1.06) and tip.
+- **Measure:** vr_carry_check prints each held handled thing's drawn handle gap ("handle X cm from the drawn grip channel's
+  point", grip::handleEnds; also against the frame the server took it with, grip::serverTakeFrame); held::lastCarryCheckHandle.
+- **Test 87** (-flatscreenmode) now force-grabs 12 more bayonets lying 56-88 u ahead, 0-30 u aside, turned every way and upside
+  down, into the main hand and into the off hand (the main holding the shotgun, as bayonet_throw gives), the view turning 25-40
+  degrees while it flies; each handle within 1 cm. A blow line reads out whether the loose bayonet stuck ("stuck N", not checked).
+  With his slot lines (scratch cfg): 93/20 (15 handles 999: no handle; the take's gap; 4 left-button blows missed; V's loose
+  bayonet thrust stuck 0 of 10). Migrated: 113/0, handles 0.16-0.69 cm over 15 grabs, V stuck 6 of 10. Default config: 113/0.
+- **Open (item 2, not done):** a held blade's blow is still the fist's (W_FistMelee with VR_Carry_PunchMult; the embed comes
+  from the carried blade's own touch, blades3): V's loose bayonet sticks in 6 of 10 cases (the left button's never: a swing
+  hurts but does not stick). The brief's "the thing's shape does the hit, the fist's off" and >= 95% stabs are the next step.

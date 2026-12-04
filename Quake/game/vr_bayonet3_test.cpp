@@ -579,14 +579,18 @@ void stabBlow ()
 	const char* who = targetNames[c.target];
 	const float gap = alive ? boxGap (m) : -1.0f;
 	const char* how = kindNames[stabKind ()];
-	Con_Printf ("bayonet3: %s, %s %.1f units past his box (placed at %g): hurt %g after %d frames, %g melee blows\n",
+	// (bayonet7: whether the loose bayonet stuck in him: a stab, not the fist's punch; read out, not checked)
+	const Ent nb (bt.bayonet);
+	const int stuck = bt.bayonet && !nb.ed ()->free && qc::VR_AxeStick_IsStuck (nb) != 0.0f ? 1 : 0;
+	Con_Printf ("bayonet3: %s, %s %.1f units past his box (placed at %g): hurt %g after %d frames, %g melee blows, stuck %d\n",
 	            how,
 	            who,
 	            gap,
 	            c.gap,
 	            hurt,
 	            bt.frames,
-	            G->vr_melee_blows - bt.blows0);
+	            G->vr_melee_blows - bt.blows0,
+	            stuck);
 	// (bayonet4: checked 0 to 16 units: V's thrust with the loose bayonet and with the dagger, the left button's swing
 	// with the loose bayonet; bayonet5: the swing at 16 too, its whole arc leaning in to him, vr_flat_melee_lunge;
 	// bayonet6: every melee weapon's swing, and the training dummy, point-blank)
