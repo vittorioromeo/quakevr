@@ -751,8 +751,10 @@ struct GunPiecesCount
 
 // Read-only iteration over active Box3D props, corpses and ragdoll limb bodies near `origin` (within `maxDist` Quake
 // units), for visual effects like interactive grass bending (vr_grass.cpp). No-op when no Box3D world exists.
-void forEachNearbyBody(const glm::vec3&                                                                origin,
-                       float                                                                           maxDist,
-                       za::FunctionRef<void(const glm::vec3& pos, float radius, const glm::vec3& vel)> fn);
+// footprint: its half width (what it covers lying on the floor); halfHeight: its bottom this far under `pos`.
+void forEachNearbyBody(
+    const glm::vec3& origin,
+    float            maxDist,
+    za::FunctionRef<void(const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)> fn);
 
 } // namespace qvr::box3d

@@ -974,9 +974,10 @@ void syncPropRopes()
 
 namespace qvr::box3d
 {
-void forEachNearbyBody(const glm::vec3&                                                                origin,
-                       float                                                                           maxDist,
-                       za::FunctionRef<void(const glm::vec3& pos, float radius, const glm::vec3& vel)> fn)
+void forEachNearbyBody(
+    const glm::vec3& origin,
+    float            maxDist,
+    za::FunctionRef<void(const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)> fn)
 {
     using namespace box3d::detail;
     if (!world || maxDist <= 0.f)
@@ -1010,7 +1011,8 @@ void forEachNearbyBody(const glm::vec3&                                         
         const glm::vec3 ext = (s.maxs - s.mins) * 0.5f;
         const float     rad = za::clamp(za::max(ext.x, ext.y) + 6.f, 10.f, 44.f);
         const glm::vec3 vel = world->toU(b3Body_GetLinearVelocity(s.body));
-        fn(pos, rad, vel);
+        // (the body's origin is the entity's: its bottom at its mins, as it stands upright)
+        fn(pos, rad, vel, za::max(ext.x, ext.y), za::max(-s.mins.z, 0.f));
     }
 
     // Active ragdoll limb bodies (sample pelvis/torso/head/limbs so fallen bodies flatten grass realistically)
@@ -1035,7 +1037,7 @@ void forEachNearbyBody(const glm::vec3&                                         
                 continue;
             }
             const glm::vec3 vel = world->toU(b3Body_GetLinearVelocity(body));
-            fn(pos, 16.f, vel);
+            fn(pos, 16.f, vel, 7.f, 5.f); // (a limb: about 14 wide and 10 thick)
         }
     }
 }
