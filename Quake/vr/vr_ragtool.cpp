@@ -378,6 +378,8 @@ const ragtool::Param params[] = {
     {GroupDeath, "vr_ragdoll_active_proc_blast", "Force: Explosions", 0.f, 3.f, 0.05f, "%.2f", false},
     {GroupDeath, "vr_ragdoll_active_proc_melee", "Force: Blunt Melee", 0.f, 2.f, 0.05f, "%.2f", false},
     {GroupDeath, "vr_ragdoll_active_proc_blade", "Force: Blades", 0.f, 2.f, 0.05f, "%.2f", false},
+    {GroupDeath, "vr_ragdoll_active_proc_stagger", "Steps: Stagger's Balance", 0.f, 1.f, 1.f, "%.0f", false},
+    {GroupDeath, "vr_ragdoll_active_death_flail", "Dying Flail", 0.f, 2.f, 0.05f, "%.2f", false},
     {GroupDeath, "vr_ragdoll_active_death_air", "Falling Flail", 0.f, 2.f, 0.05f, "%.2f", false},
     {GroupDeath, "vr_ragdoll_active_twitch_chance", "Twitch (Chance)", 0.f, 1.f, 0.05f, "%.2f", false},
     {GroupDeath, "vr_ragdoll_active_twitch", "Twitches", 0.f, 8.f, 1.f, "%.0f", false},

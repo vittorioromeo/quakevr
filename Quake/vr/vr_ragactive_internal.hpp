@@ -123,6 +123,12 @@ void dismemberFrame(State& s, const Parts& p, const Context& c, float t);
 void               procBegin(State& s, const Parts& p, const DeathInfo& di, double now);
 void               procFrame(State& s, const Parts& p, const Context& c, float t);
 [[nodiscard]] bool deathPending(const State& s, double now);
+// A dying stagger (deaths2) gives way (staggerOutcome: its steps taken, sagging, tipped, off a ledge; a limb cut off):
+// his death's collapse from here (`why` for vr_debug_ragdoll). Left any other way (beheaded, a swim): ended, no pin and
+// no support (dyingStaggerEnds). His head lost (beheaded, popped): a collapse that twitches once down (headLost).
+void staggerDies(State& s, const Parts& p, const Context& c, float t, const char* why);
+void dyingStaggerEnds(State& s);
+void headLost(State& s);
 // (vr_ragactive.cpp's, for it: a cockroach's flail on his back, the airborne flail's limbs.)
 void deathBackFlail(State& s, const Parts& p, const Context& c);
 void deathFlailLimbs(State& s, const Parts& p, float k, float since);
