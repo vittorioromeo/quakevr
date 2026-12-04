@@ -1246,7 +1246,8 @@ void knight_die ()
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_knight.mdl", self.health);
-		qc::ThrowHead (self, qstr::progs_h_knight_mdl, self->health);
+		// (adhead: an armed AD knight's own head, the Death Guard's, the Crossbow Knight's: VR_AM_HeadOf)
+		qc::ThrowHead (self, qc::VR_AM_HeadOf (self, qstr::progs_h_knight_mdl), self->health);
 		// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
 		if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 		{

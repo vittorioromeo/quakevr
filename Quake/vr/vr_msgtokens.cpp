@@ -1,6 +1,7 @@
 // vr_msgtokens.cpp -- see vr_msgtokens.hpp.
 
 #include "vr_msgtokens.hpp"
+#include "vr_ctrlicons.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "strl_fn.h"
@@ -410,10 +411,16 @@ void frame()
 
 extern "C" const char* VR_ExpandMessageTokens(const char* text)
 {
-    if (!qvr::msgtokens::has(text))
+    const bool icons = text && qvr::ctrlicons::has(text); // (a centre print has no control icons: the text alone)
+    if (!qvr::msgtokens::has(text) && !icons)
     {
         return text;
     }
     qvr::msgtokens::expandedForC = qvr::msgtokens::expand(text);
+    if (icons)
+    {
+        const za::String expanded = qvr::msgtokens::expandedForC;
+        qvr::ctrlicons::plain(expanded, qvr::msgtokens::expandedForC);
+    }
     return qvr::msgtokens::expandedForC.cStr();
 }

@@ -11287,6 +11287,11 @@ void VR_ARENA_PresetCheck ()
 					qc::VR_AM_Row (row);
 					// precache_model(vr_am_model);
 					bi::precache_model (G->vr_am_model);
+					// (adhead: an armed AD knight's own head)
+					if (QCPP_SNE (qc::VR_AM_RowHead (G->vr_am_kind), qstr::empty))
+					{
+						bi::precache_model (qc::VR_AM_RowHead (G->vr_am_kind));
+					}
 				}
 				// }
 			}

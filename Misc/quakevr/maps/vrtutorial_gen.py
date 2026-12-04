@@ -610,7 +610,7 @@ FLAT_BANNERS = {
                           "with what you hold."],
     "LESSON 3: JUMPING AND CLIMBING": ["LESSON 3: JUMPING AND CLIMBING", "", "JUMP: press " + JUMP + ".",
                                        "Jump the low barriers."],
-    "CLIMB: grip a rung or a ledge with an empty hand": ["CLIMB: walk into the rungs: forward", "climbs, back climbs down.",
+    "CLIMB: {btn:grip}grip a rung or a ledge with an empty hand": ["CLIMB: walk into the rungs: forward", "climbs, back climbs down.",
                                                          "At the top you climb onto it."],
     "TOO HIGH TO REACH?": ["TOO HIGH TO REACH?", "Jump, hold " + JUMP + " and look", "up: you pull yourself up."],
     "LESSON 4: SWIMMING": ["LESSON 4: SWIMMING", "", "Dive in, swim down into the passage,",
@@ -630,7 +630,7 @@ FLAT_BANNERS = {
     "HOLSTERS: let go of a gun at your hip": ["HOLSTERS: " + K("vr_flat_key_holster_right") + " puts the gun away,",
                                               K("vr_flat_key_cycle_right") + " draws the next one;",
                                               K("vr_flat_key_holster_menu") + " held: the holster menu."],
-    "TWO HANDS: grip the gun's front with": ["TWO HANDS: your free hand steadies", "the gun by itself.",
+    "TWO HANDS: {btn:grip_l}grip the gun's front with": ["TWO HANDS: your free hand steadies", "the gun by itself.",
                                              "AIM: hold " + AIMKEY + " for the sights."],
     "LESSON 9: DARKNESS": ["LESSON 9: DARKNESS", "", "Your flashlight is at your temple:",
                            K("vr_flat_key_flashlight") + " switches it on or off."],
@@ -1166,11 +1166,11 @@ def build_room1():
     ent("info_player_start", 96, 256, 24, angle=0)
     checkpoint("cp1", 96, 256, 0, 0)
     # (the welcome is the view's text now: target_vr_message, WELCOME; the author's wording, 2026-10-10)
-    banner(N.join(["LESSON 1: MOVING", "", "MOVE: left thumbstick.", "TURN: right thumbstick.",
+    banner(N.join(["LESSON 1: MOVING", "", "MOVE: {btn:stick_l}left thumbstick.", "TURN: {btn:stick_r}right thumbstick.",
                    "Or simply turn your head and body.", "", "Follow the yellow arrows.", "",
-                   "To run, hold the left thumbstick down."]), 634, 416, 100, 180, "0.32")
+                   "To run, hold the {btn:click_l}left thumbstick down."]), 634, 416, 100, 180, "0.32")
     arrows([(176, 256), (272, 256), (368, 256), (464, 256), (560, 256), (650, 256)], 0)
-    tip("t2_move", "Push the left stick to walk." + N + "Push the right stick sideways to turn.", 220, 256, 60, 220)
+    tip("t2_move", "Push the {btn:stick_l}left stick to walk." + N + "Push the {btn:stick_r}right stick sideways to turn.", 220, 256, 60, 220)
     return d
 
 
@@ -1203,7 +1203,7 @@ def build_bend():
     for a, (cx, cy) in ((-45, (720, 448)), (135, (1104, 512))):
         px, py = arc_point(cx, cy, 192, a)
         light(px, py, 130, 200)
-    tip("t2_turn", "The hall bends: turn with the right stick" + N + "(or turn your body) to follow it.",
+    tip("t2_turn", "The hall bends: turn with the {btn:stick_r}right stick" + N + "(or turn your body) to follow it.",
         700, 256, 60, 160)
 
 
@@ -1304,17 +1304,17 @@ def build_room3():
     arrows([(3040, 704), (3120, 704)], R3_PLAT_Z)
     arrows([(3248, 704), (3328, 704), (3400, 704)], UP)
     wall_arrow("-x", R3_PLAT, 768, 96, "up", 40)
-    banner(N.join(["LESSON 3: JUMPING AND CLIMBING", "", "JUMP: press A (the right controller).",
+    banner(N.join(["LESSON 3: JUMPING AND CLIMBING", "", "JUMP: press {btn:a}A (the right controller).",
                    "Or jump for real: you jump in the game.", "Jump the low barriers."]),
            2380, r["y1"] - 4, 120, 270, "0.32")   # (jumping in the room: vr_roomscale_jump, on as shipped)
-    banner(N.join(["CLIMB: grip a rung or a ledge with an empty hand", "and pull yourself up, hand over hand.",
+    banner(N.join(["CLIMB: {btn:grip}grip a rung or a ledge with an empty hand", "and pull yourself up, hand over hand.",
                    "Pull up at the top to climb onto it."]), R3_PLAT - 4, 840, 112, 180, "0.28")
     banner(N.join(["TOO HIGH TO REACH?", "Jump, and grab the edge", "at the top of the jump."]),
            R3_WALL - 4, 600, R3_PLAT_Z + 120, 180, "0.3")
-    tip("t2_jump", "Press A, or jump for real, to jump." + N + "Jump over the yellow barriers.", 2500, 704, 56, 220)
-    tip("t2_climb", "Grip a rung with an empty hand, pull" + N + "down; grip the next one with the other.",
+    tip("t2_jump", "Press {btn:a}A, or jump for real, to jump." + N + "Jump over the yellow barriers.", 2500, 704, 56, 220)
+    tip("t2_climb", "{btn:grip}Grip a rung with an empty hand, pull" + N + "down; {btn:grip}grip the next one with the other.",
         R3_PLAT - 16, 704, 70, 150)
-    tip("t2_catch", "Jump, reach up and grip the edge" + N + "as you rise: then pull yourself up.",
+    tip("t2_catch", "Jump, reach up and {btn:grip}grip the edge" + N + "as you rise: then pull yourself up.",
         R3_WALL - 24, 704, R3_PLAT_Z + 60, 160)
 
 
@@ -1361,10 +1361,10 @@ def build_room4():
         width=WORLDUI_PANEL_WIDTH)
     banner(N.join(["LESSON 4: SWIMMING", "", "Dive in, swim down into the passage,",
                    "round the corner and up into the next room.", "", "Immersive: stroke with your arms.", "",
-                   "Vanilla: the stick moves you where you look;", "A swims up."]),
+                   "Vanilla: the {btn:stick_l}stick moves you where you look;", "A swims up."]),
            3760, r["y1"] - 4, UP + 150, 270, "0.28")
     tip("t2_swim", "Immersive swimming: pull your arms" + N + "through the water like a breast stroke." + N +
-        "Vanilla (on the panel): the stick instead.", 3760, r["y1"] - 30, UP + 64, 200)
+        "Vanilla (on the panel): the {btn:stick_l}stick instead.", 3760, r["y1"] - 30, UP + 64, 200)
     tip("t2_dive", "Dive in here: the way on is" + N + "under the water, to the north.", px0 + 96, py0 + 96, UP + 40,
         200)
     arrows([(3632, 704), (3728, 800), (3800, 800)], UP)
@@ -1381,7 +1381,7 @@ def build_room4():
     doorway("room4b_exit", r["x1"], 1136, r["x1"] + 16, 1264, UP, out)
     air("hall4bc", (4352, 1136, UP), (R4C["x0"] - 16, 1264, UP + 160), style=bands(TX["panel3"]))
     doorway("room4c_in", R4C["x0"] - 16, 1136, R4C["x0"], 1264, UP, out)
-    tip("t2_out", "Climb out: grip the edge and pull," + N + "or swim to the steps.", qx0 + 96, qy0 + 96, UP + 30, 200)
+    tip("t2_out", "Climb out: {btn:grip}grip the edge and pull," + N + "or swim to the steps.", qx0 + 96, qy0 + 96, UP + 30, 200)
     arrows([(4280, 1200), (4344, 1200)], UP)    # (from the steps to the door: no turned one over the pool's edge)
     # ---- room 4c: the hole
     r = R4C
@@ -1432,17 +1432,17 @@ def build_room5():
         wall_lamp(out, "+y", 4896, r["y1"], sz + 44, 200)    # (the corner was in the dark)
         light(4872, 1400, sz - 24, 160)
     restock("item_health", 4544, 1392, LOW + 34, contentsflags=1, distance=128, wait=6)
-    banner(N.join(["LESSON 5: HEALING", "", "Health kits mend you. Grip one and hold it", "to your body, or put it in a holster:",
+    banner(N.join(["LESSON 5: HEALING", "", "Health kits mend you. {btn:grip}Grip one and hold it", "to your body, or put it in a holster:",
                    "at your hips, over your shoulders."]), 4544, r["y1"] - 4, LOW + 120, 270, "0.28")
     # (right of the exit door, seen from the room: it covered the door)
     banner(N.join(["GRAB: close your hand round it.", "", "FORCE GRAB: point at something far,",
-                   "hold the trigger and flick your hand back;", "grip as it reaches you to catch it.", "", "COLLECT: put it in a holster, your pouch,",
+                   "hold the {btn:trigger}trigger and flick your hand back;", "{btn:grip}grip as it reaches you to catch it.", "", "COLLECT: put it in a holster, your pouch,",
                    "or over your shoulder into your pack."]),
            r["x1"] - 4, 1064, LOW + 80, 180, "0.28")
-    tip("t2_health", "You are hurt. Take a health kit:" + N + "grip it, then hold it to your belly" + N +
+    tip("t2_health", "You are hurt. Take a health kit:" + N + "{btn:grip}grip it, then hold it to your belly" + N +
         "or a holster.", 4544, 1380, LOW + 70, 200)
-    tip("t2_forcegrab", "Point at the kit on the shelf, hold" + N + "the trigger and flick your hand back:" + N +
-        "it flies to you. Grip as it arrives.", 4880, 1400,
+    tip("t2_forcegrab", "Point at the kit on the shelf, hold" + N + "the {btn:trigger}trigger and flick your hand back:" + N +
+        "it flies to you. {btn:grip}Grip as it arrives.", 4880, 1400,
         LOW + 76, 220)
     # where the fall lands: the wrist gadget
     with late():
@@ -1490,9 +1490,9 @@ def build_room6():
     banner(N.join(["LESSON 6: MELEE", "", "Make a fist and punch the crate", "until it breaks. Swing hard!", "",
                    "You can also grab the crate", "with both hands and throw it."]),
            5216, r["y1"] - 4, LOW + 120, 270, "0.3")
-    tip("t2_punch", "Make a fist (grip and trigger)" + N + "and punch the crate until it breaks.", 5216, 1300,
+    tip("t2_punch", "Make a fist ({btn:grip}grip and {btn:trigger}trigger)" + N + "and punch the crate until it breaks.", 5216, 1300,
         LOW + 60, 200)
-    tip("t2_key", "A keycard! Grip it, then hold it" + N + "to a holster to keep it.", 5216, 1320, LOW + 40, 300,
+    tip("t2_key", "A keycard! {btn:grip}Grip it, then hold it" + N + "to a holster to keep it.", 5216, 1320, LOW + 40, 300,
         delay=0, trig="r6_crate")
     # On the card once it is in a hand (GRABBED 16, ANYANGLE 4; gone as it is kept): players carried it to the door
     # instead of keeping it (the author, 2026-11-09: "a common mistake users make").
@@ -1543,7 +1543,7 @@ def build_room7():
         LOW + 76, 150)
     tip("t2_parry", "PARRY: hold your fist or weapon across" + N + "an enemy's blow to block it: it staggers," + N +
         "open to your strike.", 5216, 780, LOW + 70, 220)
-    tip("t2_rifle", "Take its rifle: grip it by its handle," + N + "aim, pull the trigger. Its magazine is all" + N +
+    tip("t2_rifle", "Take its rifle: {btn:grip}grip it by its handle," + N + "aim, pull the {btn:trigger}trigger. Its magazine is all" + N +
         "it has: it can't be reloaded.", 5216, 640, LOW + 40, 500, delay=0, trig="r7_dead")
     # three targets to shoot (shootable buttons) on the west wall
     for y in (544, 672, 800):
@@ -1595,17 +1595,17 @@ def build_room8():
     # weapon settings on the north wall: a menu panel (tutpanels; the old five buttons' and more)
     ent("func_vr_worldui", 5504, r["y1"] - 1, LOW + 64, angle=270, page=WORLDUI_WEAPONS, clip="fit",
         width=WORLDUI_PANEL_WIDTH)
-    banner(N.join(["LESSON 8: WEAPONS", "", "Take the shotgun from the bench: grip it.", "Load shells: take one from the pouch at",
+    banner(N.join(["LESSON 8: WEAPONS", "", "Take the shotgun from the bench: {btn:grip}grip it.", "Load shells: take one from the pouch at",
                    "your belly, push it into the gun's port.", "Destroy every target to go on."]),
            5216, r["y0"] + 4, LOW + 180, 90, "1")   # (the range's far wall, ahead of the way in)
-    banner(N.join(["HOLSTERS: let go of a gun at your hip", "or shoulder to put it away; grip there",
+    banner(N.join(["HOLSTERS: let go of a gun at your hip", "or shoulder to put it away; {btn:grip}grip there",
                    "to draw it again."]), 4928, r["y1"] - 4, LOW + 150, 270, "0.25")
-    banner(N.join(["TWO HANDS: grip the gun's front with", "your other hand to steady it. Virtual",
+    banner(N.join(["TWO HANDS: {btn:grip_l}grip the gun's front with", "your other hand to steady it. Virtual",
                    "stock: hold it to your shoulder."]), 5504, r["y1"] - 4, LOW + 150, 270, "0.25")
-    tip("t2_shotgun", "Grip the shotgun to take it.", 4880, 350, LOW + 70, 160)
-    tip("t2_shells", "Shells: grip the box and hold it to" + N + "a holster (or your belly): they go" + N +
+    tip("t2_shotgun", "{btn:grip}Grip the shotgun to take it.", 4880, 350, LOW + 70, 160)
+    tip("t2_shells", "Shells: {btn:grip}grip the box and hold it to" + N + "a holster (or your belly): they go" + N +
         "to your ammo pouch.", 5008, 350, LOW + 70, 160)
-    tip("t2_reload", "To load: with your other hand grip at" + N + "your belly pouch for a shell, then push it" + N +
+    tip("t2_reload", "To load: with your other hand {btn:grip_l}grip at" + N + "your belly pouch for a shell, then push it" + N +
         "into the port under the gun.", 5216, 260, LOW + 60, 200)
     tip("t2_range", "Each target needs a good hit. The gun" + N + "holds 8 shells: reload when it clicks.",
         5216, 190, LOW + 64, 220)
@@ -1633,13 +1633,13 @@ def build_room9():
     room("room9v", r["x0"], r["y0"], r["x1"], r["y1"], LOW, LOW + 192, bands(TX["panel2"]))
     lamp_grid(out, r["x0"], r["y0"], r["x1"], r["y1"], LOW + 192, 1, 1, 260)
     checkpoint("cp9", 4704, 288, LOW, 180)
-    banner(N.join(["LESSON 9: DARKNESS", "", "Your flashlight hangs on your torso:", "grip it; pull the trigger to switch",
+    banner(N.join(["LESSON 9: DARKNESS", "", "Your flashlight hangs on your torso:", "{btn:grip}grip it; pull the {btn:trigger}trigger to switch",
                    "it on or off.", "", "Hold it to your temple", "(helmet) or to a gun in your other hand",
-                   "and release: it clips on.", "", "Press B/Y to unclip it from guns."]), 4640, r["y0"] + 4, LOW + 120, 90, "0.28")
+                   "and release: it clips on.", "", "Press {btn:b}B/{btn:y}Y to unclip it from guns."]), 4640, r["y0"] + 4, LOW + 120, 90, "0.28")
     # (a tip shows through a closed door: each in this room and the course waits till the player is in it)
     with late():
         trigger("r9v_in", (4544, 176, LOW), (4736, 336, LOW + 96), target="r9v_in")
-    tip("t2_torch", "Take your flashlight: grip it on your torso" + N + "(its side: on the panel), trigger" +
+    tip("t2_torch", "Take your flashlight: {btn:grip}grip it on your torso" + N + "(its side: on the panel), {btn:trigger}trigger" +
         N + "to switch it on.", 4640, 200, LOW + 60, 200, trig="r9v_in")
     ent("func_vr_worldui", 4640, r["y1"] - 1, LOW + 64, angle=270, page=WORLDUI_TORCH, clip="fit",
         width=WORLDUI_PANEL_WIDTH)
@@ -1657,11 +1657,11 @@ def build_room9():
             SOLIDS.append(((lo[0], lo[1], LOW), (hi[0], hi[1], LOW + h)))
     with late():
         trigger("r9_in", (4288, 176, LOW), (4480, 336, LOW + 96), target="r9_in")
-    tip("t2_flip", "Press B or Y with the flashlight in hand" + N + "to flip it round in your fist.", 4400, 200,
+    tip("t2_flip", "Press {btn:b}B or {btn:y}Y with the flashlight in hand" + N + "to flip it round in your fist.", 4400, 200,
         LOW + 60, 160, trig="r9_in")
-    tip("t2_clipgun", "Hold the flashlight to a gun in your other" + N + "hand and press B or Y: it clips on.",
+    tip("t2_clipgun", "Hold the flashlight to a gun in your other" + N + "hand and press {btn:b}B or {btn:y}Y: it clips on.",
         4136, -260, LOW + 60, 160)
-    tip("t2_cliphead", "Hold it to your temple and press B or Y:" + N + "a head torch, both hands free.",
+    tip("t2_cliphead", "Hold it to your temple and press {btn:b}B or {btn:y}Y:" + N + "a head torch, both hands free.",
         3880, 260, LOW + 60, 160)
     tip("t2_climbdark", "Climb in the dark: light the edge first.", 3600, -200, LOW + 60, 160)
     d = doorway("room9_exit", r["x0"] - 16, 192, r["x0"], 320, LOW, out)
@@ -1698,8 +1698,8 @@ def build_room10():
     restock("vr_debris_piece", 2784, -296, LOW + 40, count=3, distance=64, wait=3, model="progs/vr_rock3.mdl")
     restock("vr_debris_piece", 2816, -296, LOW + 40, count=3, distance=64, wait=3, model="progs/vr_brick1.mdl")
     banner(N.join(["LESSON 10: THROWING", "", "The button is out of reach behind the bars.", "Throw a rock or a brick at it:",
-                   "grip, swing, let go."]), 2928, r["y0"] + 4, LOW + 160, 90, "0.3")
-    tip("t2_throw", "Grip a rock, swing your arm and let go" + N + "as it comes forward. Hit the button.",
+                   "{btn:grip}grip, swing, let go."]), 2928, r["y0"] + 4, LOW + 160, 90, "0.3")
+    tip("t2_throw", "{btn:grip}Grip a rock, swing your arm and let go" + N + "as it comes forward. Hit the button.",
         2800, -260, LOW + 70, 200)
     # rockets: the back pouch, grenades
     table(out, 3200, -320, 3328, -280, LOW, 32)
@@ -1707,7 +1707,7 @@ def build_room10():
         item("item_rockets", x, -296, LOW + 36)
     restock("item_rockets", 3264, -296, LOW + 36, distance=96, wait=8)
     banner(N.join(["GRENADES", "With rockets in your pack, reach behind you:", "the pouch on your lower back gives a grenade.",
-                   "Trigger pulls the pin; throw it.", "Or drop one, pin in, where they will come:",
+                   "{btn:trigger}Trigger pulls the pin; throw it.", "Or drop one, pin in, where they will come:",
                    "a trap you can shoot to set off. No launcher needed."]),
            3264, r["y0"] + 4, LOW + 120, 90, "0.26")
     tip("t2_grenade", "Take the rockets (hold the box to a holster)." + N + "Then reach for the pouch on your lower" + N + "back: a grenade.",
@@ -1756,9 +1756,9 @@ def build_room11():
     for (x, y) in ((2190, -100), (2190, 100), (2220, -128)):
         ent("vr_barrel", x, y, LOW + 18, skin=k % 3)
         k += 1
-    banner(N.join(["LESSON 11: FIRE", "", "Take a torch off the wall: grip it.", "Set the crates alight and watch it spread.",
+    banner(N.join(["LESSON 11: FIRE", "", "Take a torch off the wall: {btn:grip}grip it.", "Set the crates alight and watch it spread.",
                    "Enemies burn too. So do you: careful!"]), r["x0"] + 4, -192, LOW + 118, 0, "0.3")  # (facing the door in)
-    tip("t2_torch_take", "Grip a torch and pull it off the wall.", 2272, r["y0"] + 24, LOW + 64, 160)
+    tip("t2_torch_take", "{btn:grip}Grip a torch and pull it off the wall.", 2272, r["y0"] + 24, LOW + 64, 160)
     tip("t2_burn", "Touch the crates with the flame" + N + "or hit them with the torch.", 2200, 0, LOW + 64, 160)
     # ---- beyond: the nailgun
     r = R11B
@@ -1948,17 +1948,17 @@ def build_room12b():
     button("THROW" + N + "HERE", None, bx, r["y0"] + 2, LOW + 176, 270, depth=8, size=64, target="r12b_open",
            wait="-1", scale="0.25")
     banner(N.join(["LESSON 12: BLADES", "", "Swing the edge hard: it cuts.", "Thrust the point: it sticks in.",
-                   "Grip the handle again to pull it out.", "", "B (Y on the off hand) turns the blade",
+                   "{btn:grip}Grip the handle again to pull it out.", "", "{btn:b}B ({btn:y}Y on the off hand) turns the blade",
                    "point down: a reverse grip.", "", "Throw an axe into the target to go on."]),
            1760, r["y0"] + 4, LOW + 112, 90, "0.3")
     tip("t3_blades", "Take a blade by its handle and swing" + N + "the edge through the dummy.", tx + 40, -512,
         LOW + 60, 160)
-    tip("t3_stab", "Thrust the point in: it sticks." + N + "Grip the handle again to pull it out.", 1920, -520,
+    tip("t3_stab", "Thrust the point in: it sticks." + N + "{btn:grip}Grip the handle again to pull it out.", 1920, -520,
         LOW + 60, 110)
     # on the dagger once it is in a hand (GRABBED 16, ANYANGLE 4)
-    tip("t3_reverse", "B (Y on the off hand) turns the dagger" + N + "point down, for stabbing down.", tx, -512,
+    tip("t3_reverse", "{btn:b}B ({btn:y}Y on the off hand) turns the dagger" + N + "point down, for stabbing down.", tx, -512,
         LOW + 40, 150, target="r12_dagger", flags=4 | 16, delay=0)
-    tip("t3_axe", "Throw the axe at the target: swing and" + N + "let go. Grip it to pull it back out.", bx, -690,
+    tip("t3_axe", "Throw the axe at the target: swing and" + N + "let go. {btn:grip}Grip it to pull it back out.", bx, -690,
         LOW + 60, 160)
     d = doorway("room12b_exit", r["x1"], -512, r["x1"] + 16, -384, LOW, out)
     sliding_door(d, "r12b_open")
@@ -1977,7 +1977,7 @@ def build_room12b():
                 ent(cls, x, y, LOW + 40, angle=90)
         banner(N.join(["BAYONETS", "", "Hold a bayonet to the front of a gun,", "pointing the way the gun points:",
                        "it snaps on. Daggers go on the shotguns.", "", "Stab with it: it sticks in, and the gun",
-                       "still fires.", "", "TAKE IT OFF: grip it with your free hand", "and press B (Y on the off hand)."]),
+                       "still fires.", "", "TAKE IT OFF: {btn:grip_l}grip it with your free hand", "and press {btn:b}B ({btn:y}Y on the off hand)."]),
                r["x1"] - 4, -672, LOW + 116, 180, "0.28")
 
 
@@ -2012,11 +2012,11 @@ def build_room13():
     restock("item_health", 2232, -840, LOW + 2, distance=64, wait=10)
     banner(N.join(["LESSON 13: BASH AND BAT", "", "BASH: hold a weapon level across (a guard)",
                    "and push forward hard. An open hand shoves.", "Shove the enemy off the bridge!",
-                   "Or disarm it: grip its axe and pull.", "", "BAT: press for a spike, swing through it.",
+                   "Or disarm it: {btn:grip}grip its axe and pull.", "", "BAT: press for a spike, swing through it.",
                    "Press for a grenade: catch it, throw it back."]), 2320, r["y1"] - 4, LOW + 150, 270, "0.28")
     tip("t3_bash", "From a guard (a weapon level across)," + N + "push hard: a bash. Shove it off!", px0 - 48,
         -624, LOW + 60, 220)
-    tip("t3_disarm", "Disarm it: grip its axe and pull hard." + N + "It holds on: a tug of war.", px0 - 48, -624,
+    tip("t3_disarm", "Disarm it: {btn:grip}grip its axe and pull hard." + N + "It holds on: a tug of war.", px0 - 48, -624,
         LOW + 40, 300, delay=3, trig="r13_spawn")
     tip("t3_bat", "Swing your weapon or fist through" + N + "the spike to send it back.", 2272, -420, LOW + 60, 160,
         delay=0, trig="r13_spike")
@@ -2054,11 +2054,11 @@ def build_room14():
     dbox(out, (R14_ROPE_X - 8, r["y0"], LOW + 440), (R14_ROPE_X + 8, r["y1"], LOW + 448), TX["lamp_frame"])
     ent("vr_rope", R14_ROPE_X, R14_ROPE_Y[0], R14_ROPE_TOP, rope_length=430, rope_thickness=2)
     ent("vr_chain", R14_ROPE_X, R14_ROPE_Y[1], R14_ROPE_TOP, rope_length=430)
-    banner(N.join(["LESSON 14: ROPES", "", "Grip the rope with both hands", "and step off: you hang on it.",
-                   "Pull down to climb, push up to slide.", "Push the stick to swing it higher,",
+    banner(N.join(["LESSON 14: ROPES", "", "{btn:grip}Grip the rope with both hands", "and step off: you hang on it.",
+                   "Pull down to climb, push up to slide.", "Push the {btn:stick_l}stick to swing it higher,",
                    "then jump to let go and fly across.", "", "Fall in? The ladder brings you back up."]),
            2272, r["y0"] + 4, LOW + 140, 90, "0.3")
-    tip("t3_rope", "Grip the rope, step off the edge, push" + N + "the stick to swing, then jump.", px1 + 32,
+    tip("t3_rope", "{btn:grip}Grip the rope, step off the edge, push" + N + "the {btn:stick_l}stick to swing, then jump.", px1 + 32,
         R14_ROPE_Y[0], LOW + 60, 150)
     # armour past the pit, before the arena
     table(out, 1536, -1392, 1664, -1352, LOW, 36)
@@ -2076,7 +2076,7 @@ def build_lessons_12_14():
         build_room13()
         build_room14()
         # disarming (always on), where the first armed grunt comes: lesson 7's, once it is out
-        tip("t2_disarm", "Or disarm it: grip its rifle while it" + N + "lives and pull hard.", 5216, 720, LOW + 50,
+        tip("t2_disarm", "Or disarm it: {btn:grip}grip its rifle while it" + N + "lives and pull hard.", 5216, 720, LOW + 50,
             260, delay=4, trig="r7_spawn")
         # bullet time at the arena's fight, as its door shuts (one tip; the hall's board says how)
         tip("t3_bullettime", "Too many at once? Double-tap your" + N + "wrist gadget: bullet time.", 1100, -640,
@@ -2119,7 +2119,7 @@ def build_extras():
         # lesson 1's hall, before its board: how to open the menu (1.0.1: a player's Pico under SteamVR had no menu
         # button reaching the game; vr_menu_button's stick chord does). Last of all, so that a 1.0.0 save's edicts
         # keep their numbers.
-        tip("t1_menu", "The menu: the menu button," + N + "or click both sticks together.", 520, 256, 60, 160)
+        tip("t1_menu", "The menu: the {btn:menu}menu button," + N + "or click both sticks ({btn:click_l}{btn:click_r}) together.", 520, 256, 60, 160)
 
 
 ROOMS = [build_room1, build_bend, build_room2, build_room3, build_room4, build_room5, build_room6, build_room7,

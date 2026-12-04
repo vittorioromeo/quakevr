@@ -114,3 +114,26 @@ qboolean Draw_LoadImagePic (qpic_t *pic, const char *path, int *bounds)
 	return true;
 }
 
+/*
+================
+Draw_PicTexnum -- QVR: a pic's GL texture (0: none) and its texture coordinates (`st`: s1, t1, s2, t2; may be
+NULL): vr_text3d.cpp's control icons drawn in the scene (ROUND26 "ctrlicons").
+================
+*/
+unsigned Draw_PicTexnum (qpic_t *pic, float *st)
+{
+	glpic_t gl;
+
+	if (!pic)
+		return 0;
+	memcpy (&gl, pic->data, sizeof (glpic_t));
+	if (st)
+	{
+		st[0] = gl.sl;
+		st[1] = gl.tl;
+		st[2] = gl.sh;
+		st[3] = gl.th;
+	}
+	return gl.gltexture ? gl.gltexture->texnum : 0;
+}
+
