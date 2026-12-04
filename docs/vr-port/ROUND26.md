@@ -21793,6 +21793,34 @@ settings and start a mask that leaves the skin and colours their parts, as a sta
   diff; humrepl_test.sh 65/0 (adrepl 5/0); `vr_scenario validate`: ad_knights_colours OK. Shots: scratch/adtexmask_shots_crop.png
   (undyed as before, dyed, the studio's mask view), scratch/adtexmask/sim_full.png (each skin flat, undyed and as masked).
 
+## The crossbow knight's right elbow comes down in his aiming poses (branch agent/xbowelbow, 2026-12-04)
+
+- **His note** (2026-12-04 15:04): the AD crossbow knight's right elbow stays far up in the aiming poses and the Rig Studio
+  could not push it down, RoM relaxed or not. His Aim key already had the right elbow pole pushed hard down (ElbowR
+  -1.7 1.36 -4.76): the solve ignored it.
+- **Cause** (a rig-scan bug, not his data): the arm skin's upper arm radius (vr_agarms.cpp skinOf, `Side::armR`) averaged
+  every arm vertex projecting onto the upper arm's lower half. The crossbow knight's right arm is bent to 64 degrees at
+  rest (holding his crossbow), so its forearm and hand lay beside the upper arm and were measured as its skin: radius
+  10.3 units (its left 3.1, the death guard's 2.0). The natural solve keeps that skin out of the torso (natSkinShare,
+  natSkinWeight): with 10 units it is always in, and the body cost (97 with the elbow on its pole, 39 where it went)
+  beat the pole's (13): the elbow stayed 102 degrees off its pole, why = body. `vr_agrunt_ik_debug 7` (new) prints this:
+  each arm's elbow height over its shoulder, where its pole would put it, and the six costs at both places.
+- **Fix**: the radius counts only vertices nearer the upper arm's bone than the forearm's (crossbow knight right 2.6).
+  `vr_agarms_arm_radius` (default 1): the corrected radius for AD's knights (rows 4 and 5), the measure as before for
+  every other kind, so no other kind's pose moves (death guard: 2.0 either way); 2 corrects every kind (the enforcer's
+  right 6.0 -> 3.0 and the knight's 4.8 -> 2.4 are the same bug, smaller: their poses would move, so left to him); 0 the
+  old everywhere. `vr_agarms_info` prints both radii and the one used. His keys and grips untouched.
+- **Numbers** (Aim key, rifle class, studio): right elbow over its shoulder -1.14 units, 102 deg off its pole before;
+  -5.91, 46 deg after (his pole alone would put it at -6.00). With the pole cleared it sits at -2.19: his push now moves
+  it 3.7 units. Grunt, enforcer, death knight, death guard: each elbow's height and pole angle identical under radius
+  0 and 1 (vr_agrunt_ik_debug 7). Screenshots: kit review/xbowelbow/ (crossbow_elbow_old_top_new_bottom.png, front and
+  side; others_radius0_vs_1.png).
+- **Tests**: new `vr_rigstudio_test_xbowelbow` (flat: `vr_rigstudio monster_vr_dcrossbow; vr_rigstudio_test_xbowelbow`;
+  Debug > Rig Studio "Test the Crossbow Knight's Elbow"; ends on `rigstudio xbowelbow: N passed, M failed`): as shipped,
+  no pole, the old radius, as shipped again; key and setting put back: 9/0. `vr_agrunt_test 231` 247/0;
+  `vr_rigstudio_test_posekeys` 14/0.
+- **Open**: solveArmOnce's skin retry (`lim.skinCost`) adds its cost to `t.body` and the next line overwrites `t.body`,
+  so the retry's inner-skin cost never counts: a separate bug, left (fixing it moves every kind's retried poses).
 ## thrustpose: tunables for the flat one-handed thrust's path, not its target (branch agent/thrustpose, 2026-12-04)
 
 His flat note (2026-12-04 14:29): "the elbow gets a little bit too close to the center and obscures the camera ... The target
