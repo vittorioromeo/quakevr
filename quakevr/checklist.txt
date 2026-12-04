@@ -32,6 +32,7 @@ VR: lie down flat on your back (face up) with your hands resting on the floor at
 VR: lying on your back, do a slow sit-up (head and shoulders up, then curl up halfway and hold): the drawn torso rises from the hips by about your own angle, the hips stay on the floor where they were and the legs flat; you stay lying down (never a crouch) and your hands find the hip holsters and the ammo pouch. Lie back: the torso goes flat again. Sit up fully or stand up: you get up as before. {tags:vr,weapons} {test:vr_prone_roll}
 VR: Debug > Pose Data Recorder: On the Back: four poses (hands on the chest, head up looking at your belt, halfway up, nearly up), 3 seconds each; the file lands in quakevr/poserec. {tags:vr,recording} {test:hub_start}
 Flat-screen or VR: pick up a loose bayonet and throw it point first, gently and hard, at a grunt, a wall, the floor and a crate: it sticks as a thrown dagger does (in the grunt, hurting him; in the crate, moving with it when the crate is pushed), and comes out when pulled. {tags:vr,flatscreen,weapons} {test:bayonet_throw}
+VR: In vrropesdemo's Beat 4, hang from the high rope with one hand, cut it behind you with the other, and let the swing carry you: the rope should swing down and up the far side as smoothly and as fast as on the flat screen (nothing stopping it in mid-air), and a jump off past the bottom should land you across the chasm where the flat screen does. {tags:vr} {test:vrropesdemo}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

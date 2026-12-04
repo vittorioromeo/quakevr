@@ -90,7 +90,8 @@
 // pulling alike move it by their average. A hand taking hold or letting go changes only which hands pull, never where
 // the body is: hand over hand, up, down or sideways, with no jump at the hand-off. A hold on a moving brush model
 // carries the body with it (above). The body moves through the world by player-box traces (sliding along what blocks it), at
-// most `maxHangSpeed` units a second, and neither rises with its feet above the highest hold nor strays more than
+// most `maxHangSpeed` units a second over the holds' own motion (a swinging rope carries it at its speed, up to
+// hangMaxCarry more: tarzanvr), and neither rises with its feet above the highest hold nor strays more than
 // `maxHangReach` units (horizontally) from any hold; each limit only stops the body going further past it (letting
 // go of the higher hand never drops the body back under the lower one's limit).
 //

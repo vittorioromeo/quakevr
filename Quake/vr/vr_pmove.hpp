@@ -226,12 +226,16 @@ struct HangSums
 // The hang's constants (vr_climb.cpp's, the top of that file).
 inline constexpr float hangMaxReach = 48.f;  // the body stays this close (horizontally) to each hold
 inline constexpr float hangMaxSpeed = 500.f; // units / second the body follows the hands at
-inline constexpr float hangSlipSink = 8.f;   // units a second an exhausted body sinks, slipping
+// (tarzanvr) units / second of the holds' own motion (a swinging rope's, a moving brush model's) the body follows on
+// top of hangMaxSpeed: a rope swung faster than hangMaxSpeed (a Tarzan swing, 700-800 at the bottom) carries the body
+// with it, as the flat screen's (was capped in all: the body lagged, riderBlocked braked the swing).
+inline constexpr float hangMaxCarry = 1200.f;
+inline constexpr float hangSlipSink = 8.f; // units a second an exhausted body sinks, slipping
 // One step of `dt`: the pull (what the holding hands moved relative to the body since the last step, `rel` now, the
 // other way, each weighted by how far it moved), `carry` (the holds' own motion since: a brush model's), the owed made
 // up, the slip's sink; the limits (the feet no higher than the highest hold, the body within hangMaxReach of each hold,
-// hangMaxSpeed); the body moved there (moveBody). Each grip's lastRel becomes `rel`. Single player's hanging frame (one
-// step of the frame's time) and a remote client's moves (the server's and his replay's).
+// hangMaxSpeed, plus the carry's own speed up to hangMaxCarry); the body moved there (moveBody). Each grip's lastRel becomes
+// `rel`. Single player's hanging frame (one step of the frame's time) and a remote client's moves (the server's and his replay's).
 void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carry, float dt, HangSums* sums);
 // The body's box moved towards `target`: straight, else round the corner (vertical first or horizontal first) or slid
 // along what it meets, whichever ends nearest (vr_climb.cpp's moveBody).

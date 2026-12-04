@@ -1529,3 +1529,300 @@ void tarzanCarryTestFrame()
             return;
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_rope_wall_test vrropesdemo_swing (tarzanvr, his VR note 2026-12-04 17:36: "the rope gets sort of stopped in midair
+// or its momentum gets blocked by something ... This only happens in VR"; map vrropesdemo, VR (the mock headset) or
+// flat-screen play): Beat 4's Tarzan swing measured. One hand takes the high level rope over the chasm (VR: the mock off
+// hand put on it, its grip pressed; flat: looking up at it), the rope is cut behind him (cutRope, his main hand's), he
+// swings down on the part hung from its far end: each frame the body's speed, the rope's at his hand (the rider's) and
+// the gap between them (the body following the rope: `lag`); past the bottom, once the swing has slowed to
+// swingReleaseZ (32 over the lower platform; or stopped), the jump lets go; where he lands. Checks: the hold, still on it
+// after the cut, the body with the rope (mean lag), its fastest speed against a free pendulum's from the drop
+// (swingKeptShare: momentum kept), landed across the chasm (past Y 1912, out of the lava). `tarzanswing:` lines every 6 frames.
+struct TarzanSwingTest
+{
+    int            stage{0}; // 0 off
+    int            frames{0};
+    int            rope{0};
+    glm::vec3      ropeAt{0.f}; // the rope's point over the place he takes it
+    glm::vec3      last{0.f};   // the body's place last frame
+    float          cutZ{0.f};   // the body's height as the rope was cut
+    float          lowZ{1e9f};  // its lowest since
+    float          peak{0.f};   // the body's fastest
+    float          peakVy{0.f}; // its fastest forward (+Y)
+    float          handPeak{0.f};
+    float          lagSum{0.f};
+    int            lagFrames{0};
+    float          lagMost{0.f};
+    glm::vec3      releasedAt{0.f};
+    float          releaseSpeed{0.f};
+    testkit::Tally tally;
+};
+TarzanSwingTest tarzanSwingTest; // seat-shared: a test's state
+
+constexpr float swingReleaseZ = -96.f; // let go past the bottom once risen to this (the lower platform's top -128, and 32)
+constexpr float swingKeptShare = 0.8f; // the rope's fastest at his hand at least this of a free pendulum's from the drop
+constexpr float swingLagMost = 40.f;   // units/s: the body's speed off the rope's at his hand, on average
+constexpr float swingTakeY   = 1092.f; // where along Beat 4's rope he takes it (as vrropesdemo_tarzan)
+
+void startTarzanSwingTest()
+{
+    tarzanSwingTest       = TarzanSwingTest{};
+    tarzanSwingTest.stage = 1;
+}
+
+void resetTarzanSwingTest()
+{
+    tarzanSwingTest = TarzanSwingTest{};
+}
+
+void tarzanSwingTestFrame()
+{
+    TarzanSwingTest& t = tarzanSwingTest;
+    t.frames++;
+    edict_t* pl = firstPlayer();
+    if (!pl)
+    {
+        return;
+    }
+    const bool  flat     = hull::isFlat(pl);
+    const char* mode     = flat ? "flat" : "VR";
+    const int   client   = NUM_FOR_EDICT(pl) - 1;
+    const bool  climbing = climb::climbing(pl);
+    const float dt       = za::max(static_cast<float>(host_frametime), 1e-4f);
+    const auto  finish   = []
+    {
+        Cbuf_AddText("-jump\n");
+        tarzanSwingTest.tally.verdict(wallTestName);
+        tarzanSwingTest.stage = 0;
+    };
+    switch (t.stage)
+    {
+        case 1: // the map settled: Beat 4's rope, its point over the take
+        {
+            if (t.frames < 20)
+            {
+                return;
+            }
+            for (const auto& kv : ropes)
+            {
+                const Rope& r = kv.second;
+                if (!r.params.pole && r.params.pinned && !r.loose && r.top.y >= 1012.f && r.top.y <= 1020.f)
+                {
+                    t.rope = kv.first;
+                    for (za::SizeT i = 0; i + 1 < r.p.size(); i++)
+                    {
+                        if ((r.p[i].y - swingTakeY) * (r.p[i + 1].y - swingTakeY) <= 0.f &&
+                            za::abs(r.p[i + 1].y - r.p[i].y) > 1e-3f)
+                        {
+                            t.ropeAt = glm::mix(r.p[i], r.p[i + 1], (swingTakeY - r.p[i].y) / (r.p[i + 1].y - r.p[i].y));
+                        }
+                    }
+                }
+            }
+            t.tally.check(t.rope > 0 && t.ropeAt.y > 0.f, wallTestName, va("%s: found Beat 4's rope (%d)", mode, t.rope));
+            if (t.rope <= 0 || t.ropeAt.y <= 0.f)
+            {
+                finish();
+                return;
+            }
+            t.stage  = 2;
+            t.frames = 0;
+            return;
+        }
+        case 2: // take it with one hand (held there until he has it)
+        {
+            if (climbing)
+            {
+                Con_Printf("%s: tarzanswing %s: took the rope at (%.1f %.1f %.1f), body (%.1f %.1f %.1f)\n",
+                           wallTestName,
+                           mode,
+                           t.ropeAt.x,
+                           t.ropeAt.y,
+                           t.ropeAt.z,
+                           pl->v.origin[0],
+                           pl->v.origin[1],
+                           pl->v.origin[2]);
+                t.stage  = 3;
+                t.frames = 0;
+                return;
+            }
+            // (flat: as vrropesdemo_tarzan; VR: the rope 2 m over his feet, the off hand put on it)
+            const float z   = flat ? 266.f : t.ropeAt.z - 2.f * units::metresToUnits() - pl->v.mins[2];
+            pl->v.origin[0] = t.ropeAt.x;
+            pl->v.origin[1] = swingTakeY;
+            pl->v.origin[2] = z;
+            VectorCopy(vec3_origin, pl->v.velocity);
+            pl->v.flags      = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+            cl.viewangles[0] = -20.f;
+            cl.viewangles[1] = 90.f;
+            SV_LinkEdict(pl, false);
+            if (!flat && t.frames % 4 == 2)
+            {
+                Cbuf_AddText(va("vr_mock_hand_to off %.1f %.1f %.1f\n", t.ropeAt.x, t.ropeAt.y, t.ropeAt.z));
+            }
+            if (!flat && t.frames == 8)
+            {
+                Cbuf_AddText("vr_mock_button off grip 1\n");
+            }
+            if (t.frames > 72)
+            {
+                t.tally.check(false, wallTestName, va("%s: took Beat 4's rope", mode));
+                finish();
+            }
+            return;
+        }
+        case 3: // hang a moment, then the cut behind him (a hand's breadth or so towards the rope's near end)
+        {
+            if (t.frames < 36)
+            {
+                return;
+            }
+            Rope* r     = ropeOf(t.rope);
+            int   piece = -1;
+            for (za::SizeT i = 0; r && i + 1 < r->p.size(); i++)
+            {
+                const float y = swingTakeY - 40.f;
+                if ((r->p[i].y - y) * (r->p[i + 1].y - y) <= 0.f)
+                {
+                    piece = static_cast<int>(i);
+                }
+            }
+            CutAsk ask;
+            ask.rope       = t.rope;
+            ask.piece      = piece;
+            ask.t          = 0.5f;
+            ask.at         = r && piece >= 0 ? glm::mix(r->p[piece], r->p[piece + 1], 0.5f) : glm::vec3{0.f};
+            ask.vel        = glm::vec3{200.f, 0.f, 0.f};
+            ask.player     = client + 1;
+            ask.hand       = 1;
+            const bool cut = piece >= 0 && cutRope(ask);
+            t.tally.check(cut, wallTestName, va("%s: the rope cut behind him (piece %d)", mode, piece));
+            if (!cut)
+            {
+                finish();
+                return;
+            }
+            t.cutZ   = pl->v.origin[2];
+            t.last   = vecOf(pl->v.origin);
+            t.stage  = 4;
+            t.frames = 0;
+            return;
+        }
+        case 4: // the swing: measured; let go past the bottom
+        {
+            const glm::vec3 at = vecOf(pl->v.origin);
+            const glm::vec3 v  = (at - t.last) / dt;
+            t.last             = at;
+            if (t.frames == 12)
+            {
+                t.tally.check(climbing, wallTestName, va("%s: still on the rope after the cut", mode));
+            }
+            if (!climbing)
+            {
+                t.tally.check(false, wallTestName, va("%s: let go of the rope during the swing (frame %d)", mode, t.frames));
+                finish();
+                return;
+            }
+            int         ent = 0;
+            glm::vec3   handVel{0.f};
+            const bool  riding = climbrope::riding(client, ent, handVel);
+            const float speed  = glm::length(v);
+            t.lowZ             = za::min(t.lowZ, at.z);
+            t.peak             = za::max(t.peak, speed);
+            t.peakVy           = za::max(t.peakVy, v.y);
+            if (riding && t.frames > 2)
+            {
+                const float lag = glm::length(v - handVel);
+                t.handPeak      = za::max(t.handPeak, glm::length(handVel));
+                t.lagSum += lag;
+                t.lagFrames++;
+                t.lagMost = za::max(t.lagMost, lag);
+            }
+            if (t.frames % 6 == 0 || t.frames < 6)
+            {
+                Con_Printf("%s: tarzanswing %s: f %d body (%.0f %.0f %.0f) speed %.0f vy %.0f vz %.0f hand %.0f\n",
+                           wallTestName,
+                           mode,
+                           t.frames,
+                           at.x,
+                           at.y,
+                           at.z,
+                           speed,
+                           v.y,
+                           v.z,
+                           glm::length(handVel));
+            }
+            const bool rising = t.frames > 24 && t.cutZ - t.lowZ > 32.f && v.z > 0.f &&
+                                at.z > t.lowZ + 1.f; // (past the bottom)
+            if ((rising && (at.z >= swingReleaseZ || v.y <= 0.f)) || t.frames > 72 * 8)
+            {
+                t.releasedAt   = at;
+                t.releaseSpeed = speed;
+                Cbuf_AddText(flat ? "+jump\n" : "+jump\nvr_mock_button off grip 0\n");
+                t.stage  = 5;
+                t.frames = 0;
+            }
+            return;
+        }
+        case 5: // the fall: where he lands
+        {
+            if (t.frames == 8)
+            {
+                Cbuf_AddText("-jump\n");
+            }
+            const bool onGround = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+            if ((!onGround || t.frames < 4) && t.frames < 72 * 5)
+            {
+                return;
+            }
+            const float drop  = za::max(0.f, t.cutZ - t.lowZ);
+            const float ideal = za::sqrt(2.f * sv_gravity.value * drop);
+            const float lag   = t.lagFrames > 0 ? t.lagSum / static_cast<float>(t.lagFrames) : 1e9f;
+            Con_Printf(
+                "%s: tarzanswing %s: drop %.0f, fastest %.0f (a free pendulum's %.0f), forward %.0f, the rope at "
+                "his hand %.0f; lag %.1f on average (%.0f most); let go at (%.0f %.0f %.0f) %.0f u/s; landed at "
+                "(%.1f %.1f %.1f)%s\n",
+                wallTestName,
+                mode,
+                drop,
+                t.peak,
+                ideal,
+                t.peakVy,
+                t.handPeak,
+                lag,
+                t.lagMost,
+                t.releasedAt.x,
+                t.releasedAt.y,
+                t.releasedAt.z,
+                t.releaseSpeed,
+                pl->v.origin[0],
+                pl->v.origin[1],
+                pl->v.origin[2],
+                onGround ? "" : " (not on the ground: timed out)");
+            t.tally.check(lag <= swingLagMost,
+                          wallTestName,
+                          va("%s: the body went with the rope (lag %.1f u/s on average <= %.0f)", mode, lag, swingLagMost));
+            t.tally.check(t.handPeak >= swingKeptShare * ideal,
+                          wallTestName,
+                          va("%s: the swing kept its momentum (the rope at his hand %.0f >= %.2f of %.0f)",
+                             mode,
+                             t.handPeak,
+                             swingKeptShare,
+                             ideal));
+            // (Across the chasm: past its far edge, Y 1912, out of the lava abyss, z -384. Flat and VR alike land on
+            // the Beat 5 trench's far side, ~Y 2440 z 116: over the monkey bars, the map's own matter.)
+            t.tally.check(onGround && pl->v.origin[1] >= 1912.f && pl->v.origin[2] > -300.f,
+                          wallTestName,
+                          va("%s: landed across the chasm (Y %.1f >= 1912, z %.1f out of the lava)",
+                             mode,
+                             pl->v.origin[1],
+                             pl->v.origin[2]));
+            finish();
+            return;
+        }
+        default:
+            return;
+    }
+}
