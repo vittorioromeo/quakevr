@@ -578,6 +578,14 @@ za::Vector<Item> pageDebugLogging()
         command("Grass: Bend Trace", "vr_grass_trace")
             .help("vr_grass_trace [speed] [offset]: the walker crossing, and the bend of a blade 12 units past its path "
                   "printed every frame, then the most it moved in a frame and its most jolt (a stair step: a big jolt)."),
+        command("Grass: Lift Trace (Jump)", "vr_grass_lift jump")
+            .help("vr_grass_lift jump [off]: stand on grass; once it is crushed under you, you jump on the spot and the "
+                  "blade's angle is printed every frame till it stands: it springs back like a wake (off: as before, "
+                  "up within a frame or two)."),
+        command("Grass: Lift Trace (Crate)", "vr_grass_lift crate")
+            .help("vr_grass_lift crate [off]: a crate dropped 64 units ahead onto the grass, once still, tossed straight "
+                  "up: the angle of the blade it crushed printed every frame till it stands (remove: the crate removed, "
+                  "as a gib or a ragdoll)."),
         command("Grass: GPU Probe", "vr_grass_probe")
             .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
                   "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),
