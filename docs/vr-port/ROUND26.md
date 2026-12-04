@@ -23032,6 +23032,35 @@ the quicksave brought it back the same way.
   the fling on a resting crate); the removal is the cleaner trace. Unrelated: entities near the world origin (VR hands
   or held items before their first placement) come and go from the bend emitters on map load; they are not over grass,
   so they leave nothing.
+## grasscrush, grassdense (grassgrout's first two items); grassgrout itself not finished (branch agent/grassgrout, 2026-12-05)
+
+- **Crushed grass popping up as you walk away from a ragdoll** (his note 2026-12-05): the bend has 64 slots, nearest
+  first. Walking leaves wake points by you (15 a second, held 1.8 s: up to 27, plus the walker's and the shots'), all
+  nearer than the ragdoll's limbs (about 8 emitters a ragdoll), so past a few steps its limbs lost their slots and its
+  grass stood up in one frame. Now (vr_grass.cpp updateFrameUbo) the nearest live crushing bodies (you, monsters, props,
+  corpses, limbs: not wake points) keep up to `vr_grass_crush_slots` (40) slots before the rest, and a body's crush fades
+  over the outer quarter of `vr_grass_crush_distance` (1000 u; the grass itself fades out at Grass Distance, 900) instead
+  of stopping. Tunables > Graphics > Grass: Crush: Distance, Crush: Slots. Not traced (no ragdoll walk-away trace tool
+  yet: a hand check, see the checklist line); vr_grass_test 59/0.
+- **vrstart's grass much sparser than e1m1's** (his question): the 180k blade cap (MAX_INSTANCES). vrstart's turf faces
+  cover 32.6M sq u (e1m1: 1.7M), so the cap scales every texture's density on it to 0.074: 0.0006 turf blades a sq u
+  against e1m1's 0.0201 (his density 1.5; ground1_5 11.4k, grass1_1 13.4k, ground1_2 6.9k blades on 9.8k faces). Its dry
+  rock faces (seabed textures: kelp only under water) were counted in the cap too (0.057 with them): now left out (a
+  face's middle not under water). The cap itself is unchanged: the build line (developer 1) prints the cap and the land
+  blades per area. Making density per area the same needs a decision: raise the cap (2.4M blades for vrstart: ~150 MB,
+  too much), or grow grass only round the player (rebuilt by region as you move).
+- After merging origin/next (his promoted grass tunables: crush 60, bend 1, root 0.75...), vr_grass_test fails 6 checks
+  that assume the old values (crush 84: "nearly flat", the jolt bound): 59/0 with the old values set by `tune`. The
+  test's thresholds want updating to read the tunables (not this change).
+- **grassgrout (grout weeds, texture marks, Debug > Grass)**: started, not finished, not committed (it does not build
+  yet). Saved in the dagger tree: scratch/grassgrout_wip_tracked.patch (vr_grass.cpp: SurfaceKind::Grout, the texture's
+  kind from marks / names / the grid score, grout placement through the texinfo inverted per texel, the Grass band; the
+  cvars and tunables; vr_pbr contentHash), scratch/grassgrout_wip_vr_grassmarks.{hpp,cpp} (the marks file
+  quakevr/grass_textures.txt, the grout mask: relief companion's alpha if any, else directional dark-line detection with
+  runs and a regularity score), and the stash "grassgrout-wip". Prototype: scratch/grout_proto.py (id1 floor textures:
+  tile/brick grids score 0.45-0.83, noisy stone, rock, metal 0.01-0.37; id1's textures have no relief companions: the
+  bundle leaves stock textures out, so id1 uses the pixel path). Left: the Debug > Grass page and its commands, the
+  marks sync, the mask overlay, the shipped marks file, the test (vr_grass_grout_test) and a rotated/scaled test map.
 
 
 ## momentummelee: a held blade carried by momentum strikes as a swing of that speed (branch agent/momentummelee, 2026-12-05)
