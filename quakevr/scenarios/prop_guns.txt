@@ -1,0 +1,13 @@
+# prop_guns: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". propguns (ROUND26.md "propguns"):
+# guns with parts as props: the open super shotgun's bayonet on its barrels, the swung-out revolver's cylinder in its
+# collision, a hand's push, spin and ejector rod on a revolver lying or carried as a prop.
+# Self-test: vr_systems_test 88.
+title VR: guns with moving parts as props (an open super shotgun's bayonet, a revolver's swung-out cylinder)
+hint Open the heavy revolver's cylinder (B/Y), drop it on the floor: push the cylinder home from below with your hand; open it again (take it, B/Y, drop it), swipe across the cylinder to spin it, press the back of the cylinder (the ejector rod) to throw the shells out. Take it by the barrel with one hand and do the same with the other; push the open cylinder against a wall: it doesn't go through. Put a bayonet on the super shotgun, break it open and drop it: the bayonet stays under the open barrels.
+map vrtesthall
+god
+notarget
+cvar vr_embed 1
+give "Heavy Revolver" main
+spawn "Super Shotgun" 40 30
+spawn "Bayonet" 40 -20

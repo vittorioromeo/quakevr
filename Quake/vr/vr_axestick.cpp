@@ -270,6 +270,7 @@ struct Shape
 {
     const qmodel_t* model{nullptr};
     int             attach{0}; // the weapon's attachment (vr_attach.hpp): a bayonet makes a gun a point
+    float           open{0.f}; // its parts' pose (held::propOpen): the open super shotgun's bayonet on its barrels
     Blade           blade;
     za::SizeT       firstSample{0}, sampleCount{0};
     bool            sampled{false};
@@ -460,18 +461,21 @@ constexpr za::SizeT maxSamples    = 256;
     {
         return bladeFromKeys(ent, model);
     }
-    b.tip  = attach::onGun(m, info->tip);
-    b.from = attach::onGun(m, info->base);
-    b.pole = false;
+    // (propguns: on the part that carries the mount as it is posed: the open super shotgun's barrels)
+    const float open = held::propOpen(ent);
+    b.tip            = held::posedMountPoint(model, open, attach::onGun(m, info->tip));
+    b.from           = held::posedMountPoint(model, open, attach::onGun(m, info->base));
+    b.pole           = false;
     return b;
 }
 
 [[nodiscard]] Shape& shapeOf(edict_t* ent, qmodel_t* model)
 {
-    const int kind = attach::kindOfRef(ent, progs::fields().weaponinst);
+    const int   kind = attach::kindOfRef(ent, progs::fields().weaponinst);
+    const float open = kind != attach::None ? held::propOpen(ent) : 0.f; // (propguns: its bayonet's point posed)
     for (Shape& s : cache.shapes)
     {
-        if (s.model == model && s.attach == kind)
+        if (s.model == model && s.attach == kind && s.open == open)
         {
             return s;
         }
@@ -479,6 +483,7 @@ constexpr za::SizeT maxSamples    = 256;
     Shape made;
     made.model  = model;
     made.attach = kind;
+    made.open   = open;
     made.blade  = kind != attach::None ? attachBlade(ent, model, kind) : bladeFromKeys(ent, model);
     cache.shapes.pushBack(made);
     return cache.shapes.back();
