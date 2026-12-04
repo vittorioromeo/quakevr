@@ -8277,6 +8277,8 @@ void startCutSettleTest();
 void resetCutSettleTest();
 void startTarzanCarryTest(bool shot);
 void resetTarzanCarryTest();
+void startTarzanSwingTest();
+void resetTarzanSwingTest();
 
 void wallTest_f()
 {
@@ -8284,12 +8286,18 @@ void wallTest_f()
     {
         Con_Printf(
             "%s: FAIL usage: vr_rope_wall_test [x y z yaw length | e1m1 | vrropesdemo | vrropesdemo_cut | "
-            "vrropesdemo_tarzan] in flat-screen play (-flatscreenmode), map e4m1, e1m1, or vrropesdemo\n",
+            "vrropesdemo_tarzan | vrropesdemo_swing] in flat-screen play (-flatscreenmode; vrropesdemo_swing VR too), "
+            "map e4m1, e1m1, or vrropesdemo\n",
             wallTestName);
         testkit::verdict(wallTestName, 0, 1);
         return;
     }
     wallTest = WallTest{};
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo_swing"))
+    {
+        startTarzanSwingTest(); // (tarzanvr: VR or flat-screen play)
+        return;
+    }
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo_tarzan"))
     {
         startTarzanCarryTest(Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "shot"));
@@ -8347,6 +8355,7 @@ void serverReset()
     pauseTest   = PauseTest{};
     resetCutSettleTest();
     resetTarzanCarryTest();
+    resetTarzanSwingTest();
     // (rvrope M4) A test's made-up blades cut short by the map change would keep every rope awake (and cutting) on the
     // next; each player's last blade lines belong to the old world. (carryGripWas is not cleared: takeLoose refreshes
     // it every frame, and a grip held through the load must not read as a new press.)
@@ -9148,6 +9157,10 @@ void serverFrame(bool worldRan)
     if (tarzanCarryTest.stage && worldRan)
     {
         tarzanCarryTestFrame();
+    }
+    if (tarzanSwingTest.stage && worldRan)
+    {
+        tarzanSwingTestFrame();
     }
     if (idleTest.stage && worldRan)
     {

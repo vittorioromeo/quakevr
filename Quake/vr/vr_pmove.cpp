@@ -1132,8 +1132,11 @@ void hangStep(Body& b, Hang& h, const float (*rel)[3], const float* carryIn, flo
             }
         }
     }
-    glm::vec3   step    = target - origin;
-    const float maxStep = hangMaxSpeed * dt;
+    glm::vec3 step = target - origin;
+    // (tarzanvr, his VR note 2026-12-04: the Tarzan swing after the cut "gets sort of stopped in midair") The cap is
+    // the arms': the holds' own motion (a rope swinging past hangMaxSpeed) is followed on top of it, up to
+    // hangMaxCarry. Unchanged without a carry.
+    const float maxStep = (hangMaxSpeed + za::min(glm::length(carry) / za::max(dt, 1e-6f), hangMaxCarry)) * dt;
     if (glm::length(step) > maxStep)
     {
         step *= maxStep / glm::length(step);

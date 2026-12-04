@@ -22283,3 +22283,37 @@ before it was looked at.
   after a snap, the piece with the fist on average walking and turning, at most 1 unit), vr_rope_cut_test 27/0.
   Not run: the rope climb plays (rope_climb_test.sh) and vr_rope_test (shownOf's other users see the same points for
   every rope but your own carried piece).
+
+## tarzanvr: the VR Tarzan swing keeps its momentum, as the flat screen's (branch agent/tarzanvr, 2026-12-04)
+
+His VR note (2026-12-04 17:36, vrropesdemo; ropevr2's item b): after cutting Beat 4's rope and swinging on it with the
+other hand, "the rope gets sort of stopped in midair or its momentum gets blocked by something ... This only happens in VR."
+
+- **Cause**: the VR hang moves the body at most `pmove::hangMaxSpeed` (500 units/s; vr_pmove.cpp hangStep), the
+  holds' own motion included. A rope swung faster than that (the Tarzan swing reaches ~750 at the bottom) left the body
+  behind; the miss went to `climbrope::riderBlocked` (hangFramePart) as if a wall had stopped him, which moved the bob
+  back and took its speed that way: the swing was braked to ~500 every frame. The flat screen's rope frame
+  (flatRopeFrame) follows the holds' carry uncapped, so it never happened there.
+- **Fix**: the cap is the arms' (the pull), the holds' own motion is followed on top of it: the step's limit is
+  hangMaxSpeed plus the carry's speed, up to `pmove::hangMaxCarry` (1200 units/s; vr_pmove.hpp). Unchanged with no
+  carry (still holds); the same code serves single player, the server's remote moves and the client's replay.
+  The real hand's own pull still moves the body (and a body blocked by a wall still stops the swing that way); it no
+  longer brakes a fast swing.
+- **Measured** (new `vr_rope_wall_test vrropesdemo_swing`, VR mock or flat play: one hand takes Beat 4's rope at Y 1092,
+  cut 40 units behind him, the swing down; the jump lets go once risen past the bottom to z -96, 32 over the lower
+  platform): drop ~450, a free pendulum's 848 units/s.
+  - flat: the rope at his hand 761 at most, the body's forward speed 756; let go at (0 1893 -92) 608 units/s;
+    landed at Y 2444.8 z 116.
+  - VR before: the body 500 at most (the cap), the rope at his hand 533, forward 488; the swing stalled at the bottom
+    (let go at Y 1544, 128 units/s) and fell into the lava (Y 1775.8 z -376). (With the old release rule, past the
+    bottom at 60% of the forward speed: VR 1895.8 and flat 1904.0, both short.)
+  - VR after: the rope at his hand 743, forward 738; let go at (0 1889 -95) 607 units/s; landed at Y 2436.8 z 116,
+    8 units from flat's. Traces: `tarzanswing:` lines every 6 frames (body place, speed, vy, vz, the rope at his hand).
+- **The map** (not changed, another session's): flat and VR alike, a jump off at the lower platform's height carries
+  him over Beat 5's trench to Y ~2440 z 116 (vrropesdemogaps meant the portal header at Y 2160 to stop that); the test
+  checks only "across the chasm, out of the lava".
+- Debug > Tests: "Test the Tarzan Swing (vrropesdemo)".
+- **Tests**: vr_rope_wall_test vrropesdemo_swing VR 6/0, flat 6/0 (before the fix VR 4/2: momentum, landing);
+  vrropesdemo 5/0, vrropesdemo_cut 4/0, vrropesdemo_tarzan 7/0 (flat); vr_rope_cut_test 27/0; rope_climb_test.sh all
+  17 plays pass; mp_predict 31/0. vr_rope_touch_test 19/1 ("his body doesn't push it from 7.2 off its axis", moved
+  0.207): the same without the fix (hangMaxCarry 0), so not this change.
