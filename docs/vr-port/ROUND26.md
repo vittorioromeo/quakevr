@@ -20690,6 +20690,116 @@ the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
 
+## propguns: guns with moving parts as props (branch agent/propguns, 2026-12-04)
+
+His VR notes 2026-12-04: an open super shotgun prop's bayonet stayed where the shut gun has it; an open revolver prop
+went through walls by its cylinder, and a hand could not push its cylinder home, spin it or press its ejector rod
+("figure out why those interactions only work when the revolver is held in the player's hand").
+
+- **Why only in the hand.** Three things read the gun in a hand only. (1) The pose: a prop's Box3D shape is its model's
+  frame (drawnVertices), its bayonet piece and stick point the shut gun's mount; only the drawing knew the parts
+  (setupSsgParts, setupRevolverParts, ssgCarry). (2) The revolver's hand work (VR_Revolver_OtherHand) runs from the gun
+  hand's frame (VR_Revolver_HandFrame -> ReloadFrame) on that hand's record, its load port and axis as the view sends
+  them for the gun in that hand; nothing ran it for a revolver lying about or carried as a prop (the super shotgun's hit
+  and the rounds already had their free-gun path, sysweap2's FreeGunOnHand). (3) A prop's spin: VR_Revolver_SpinStep
+  ran only in a hand frame.
+- **One pose table.** `view::gunParts(model, open)` (vr_view.cpp, the drawing's own constants): the super shotgun's
+  frame and barrels (turned about the hinge, the barrels carrying the attachment mount), the revolver's frame, crane and
+  cylinder (about the crane's pivot). `held::propOpen(ent)` reads a prop's state server side (QVR_WPNFLAG_SSG_OPEN; the
+  revolver's record .wi_rv_open, wherever it is). `held::drawnPosedVertices` puts the parts' models together posed;
+  `held::posedMountPoint` moves a mount point with its part.
+- **Collision.** addPropShapes (vr_box3d_props.cpp) makes a gun prop open its hull and convex pieces from the posed
+  parts (posedPropHull, posedKey: cached per pose; the pieces' disk cache keys by the triangles); the body is made again
+  when the pose changes (Slot::open, stale). Lying, thrown and carried-as-a-prop (Kind::Held) bodies alike.
+- **Bayonet.** drawnAttachmentVertices (its Box3D piece) and vr_axestick's attachBlade (the stick point; its cache keyed
+  by the pose) on the barrels as posed. The drawing already carried it (placeAttachment's ssgCarry).
+- **Hand work.** `reloadFreeRevolverFrame` (vr_reload.cpp, from VR_Reload_MagFrame beside reloadFreeSsgFrame): a
+  hand near the swung-out cylinder of a revolver not in his hands (lying, in flight, stuck and let go, carried as a prop
+  by the other hand; not one this hand carries, not one held by its handle: that is VR_PropFire's bracket) runs the one
+  VR_Revolver_OtherHand with that gun on the other hand (FreeGunOnHand, FreeGunPose, its load port, axis and face from
+  weapondrawnpose 66 with the crane out). A prop isn't mirrored: VR_Revolver_Frame and the spin's sense skip the off
+  hand's mirroring under the bracket (`reloadFreeGunOnNow`). `reloadFreeRevolverSpin`: once a server frame, the free
+  revolvers' spins run down (SpinStep) where they lie.
+- **Weapons with parts, checked.** Super shotgun (break), heavy revolver (crane, cylinder): done here. The magazine guns'
+  magazine: already its own body piece (seatedMagazine). The shotgun's auto pump, the nail pistol's slide, the
+  revolver's hammer: move only while fired or worked in a hand; a prop rests in the model's pose. AD's Widowmaker and
+  Dwell's rotary don't break open.
+- **Test**: `vr_systems_test 88` (vr_propguns_test.cpp; Debug > Automation > Guns With Parts As Props), 11/0: the open
+  revolver's body has its swung-out cylinder (0.00 units off; the shut one's 1.06, control), the open super shotgun's
+  bayonet mount turned 5.5 units with the barrels (7.38 from their port open and shut), its tip on the body; push home
+  (a still hand doesn't), ejector rod (spent first, then live, as in the hand), push home carried as a prop by the
+  other hand, a swipe spins it and it runs down where it lies (83 frames, the chambers turned). Scene `prop_guns`.
+  Also: sysweap2 (76) 10/0, wpnstate (41) 69/0, propbayonet (23) 36/0, vr_rv_test 1 49/0 and 7 12/0 (both print
+  their verdict only with `developer 1`: without it a run waits out its timeout); 88 again after the merge 11/0.
+  Strips: review/propguns/ (lying, lying_close: the open revolver's cylinder swung out on the floor).
+- **Open**: a free revolver's spent shells: the client's casings come out of the gun drawn in a hand (QVR_SVC_EJECT),
+  so none for a prop (its chambers empty, nothing falls; the super shotgun's free break already threw them from the
+  hand's gun); a drawn spin on a lying revolver shows as chambers stepping (U_QVR_SSGOPEN carries the chambers, not the
+  sub-chamber turn); another player's revolver (mpwpnhands) has no cylinder bracket yet; a gun carried by its barrel
+  with QVR_WPNFLAG_FOREGRIP_CARRIED is the hand's gun (the in-hand code), not checked by test 88.
+## bayonet4: flat V thrusts a loose bayonet; flat blade blows lean into what stands past the arm's reach (branch agent/bayonet4, 2026-12-04; partial)
+
+His flat note vrtesthall_2026-12-03_23-40-45 (scenario bayonet_throw): blows with a bayonet on an enemy right beside him
+"just go through"; a force-grabbed bayonet sometimes held floating.
+
+- **Why a carried blade's flat thrust struck nothing:** the thrust's pose (thrustPose) ran before the rest pose, and a
+  prop in the fist always rests in the guard (`hangs`: propInFist), which put the hand back each frame: the blade turned
+  but the fist never went out. Now a loose blade's thrust is posed after the guard (`propThrust`, as the prop's swing
+  already was). `thrustsWith(-1, h)` is true for a carried attachment kind with a point (`bladePropLocal`: the bayonet
+  taken off; bayonet3's set-aside attempt, finished), so V thrusts it (vr_flat_thrust_blades); the left button keeps
+  the overhead swing. The server judges it as the carried club it is (VR_Melee_ClubOf: a jab/stab with the head's top).
+- **"Run to run" misses were the test's:** bayonet3's test gave the dagger with the grunt already in front, so the
+  dagger stuck in him from the hand's rest, and the next case's grunt then took no blow (same hand path, same server
+  state, measured frame by frame; it moved with the case order, not with V or the button). Test 87 now gives the
+  weapon first, puts the grunt there 72 frames later, and removes anything left stuck (`removeStuck`).
+- **Reach (the real point-blank limit):** a flat blow ended at the arm's reach (~21.5 u from the eye) plus the blade
+  (the bayonet's 6.5 u): a grunt's body 8-16 u past his box stood beyond it. Now a blade's blow leans on past the
+  reach to what the crosshair is on, `vr_flat_melee_lunge` (16 u; Debug > Tunables, Blade Blow Lunge; 0 = as before),
+  `vr_flat_melee_bite` (6 u into it): the swing's aim point and end (`meleeAimPoint`'s `lunge`/`tipLen`, `swingLunge`,
+  `swingTip`, overheadSwing's end) and a one-handed or loose blade's thrust (`thrustLunge`: the point's gap to the
+  crosshair's hit past the thrust's end, by the strike's share; thrustHandAt's reach). Only when what the crosshair hits
+  is within that lean: a blow at nothing or far away is the arm's. Fists, bots, pole weapons, flipped grips unchanged.
+  The drawn arm stretches for the lean (as vr_flat_thrust_arm_stretch does).
+- **Test** `vr_systems_test 87` (`map vrtesthall; vr_systems_test 87`, -flatscreenmode): 17/0 + 1 INFO. V's loose
+  bayonet thrust, the left button's swing and V's dagger thrust each checked at 0, 4, 8 and 16 u past his box; the
+  swing at 16 read out only (misses).
+- **Open:** (1) the swing at 16 u: it leans in to 39 u but its blade comes down already inside his head's hitbox
+  (VR_Melee_StartsIn: a blow whose segment starts inside a hitmodel part is not one) and lands nothing; the swing's
+  path for a lean (start its strike lower, or a lean only in the strike's second half) is the next step. (2) The
+  floating hold (item 2) not done: his replay is the bayonet_throw scenario (bayonets lying 40 u ahead, "1 given" is the
+  shotgun), so the bayonet came off the floor by H's flat grab (flathold2: small props in the hand) or E's force grab;
+  the H path (not a catch: no grip::caughtPlace) is the likely one, unmeasured.
+
+## bayonet5: a flat take holds a bayonet by its handle; the loose blade's swing lands 16 u out; the Lance's V back (branch agent/bayonet4, 2026-12-04)
+
+Follow-up of "bayonet4" (same branch, not shipped yet).
+- **Floating hold, found:** his take's entities csv (vrtesthall_2026-12-03_23-40-45) has the held bayonet #70 turned about
+  180 degrees from his first one (#68, pitch -82 against +82): blade down, handle up off the fist. That is a plain take
+  (VR_Carry_Start without forcegrabCatching: the prop keeps its turn as it lay, `grip: taken`, handle 9.5 cm off the
+  grip channel), not a catch. Any take but a force grab's catch did it in flat: H's fallback (VR_FlatGrab_TakeCarry), a
+  blade stuck in the floor pulled back into the hand, a pickup. Now grip::serverTake places every take of a thing with a
+  handle (Handle From .. To) by a flat-screen player (.vr_flatscreen) as a catch (caughtPlace: handle in the fist,
+  blade up past the index finger), except an as-held take (the skewer's). VR takes are unchanged (the hand closes where
+  it chose). developer 1 prints `grip: taken by its handle N's handle 0.00 cm ...`. H's own take of a lying bayonet
+  (VR_FlatGrab_TakeHandTouch) was already a catch. Which exact path his #70 took is not proven (a pull-out of one thrown
+  into the floor fits the blade-down turn best).
+- **The loose blade's swing at 16 u:** the lean now moves the whole swing (its top and the shoulder its arc turns round,
+  eased in over the wind-up: overheadSwing's `pivot`), not only its end. Held by its handle the bayonet's point stands
+  up off the fist and comes down on him late in the swing, so a loose blade leans further: `vr_flat_melee_prop_lunge`
+  (24 u) and `vr_flat_melee_prop_bite` (12 u), Debug > Tunables (Loose Blade Swing Lunge / Bite); weapons keep
+  vr_flat_melee_lunge 16 / _bite 6 (24/12 for all made flatmelee5's sword swings miss).
+- **flatthrust_test's Lance:** bayonet4's lean also took a gun's V swing (the Crystal Lance is a gun, `not a swinging
+  weapon`): its 93-damage blow became 0. swingLunge now leans only a melee weapon, a stabbing blade (weapons.txt embed 1;
+  not a pole weapon, not poleParries) or a loose blade (bladePropLocal); the thrust posed after the guard is a loose
+  blade's only. The Lance is 2/3 again, as on origin/next (its 3 failures, "off hand attached 2H" and "stuck by its
+  point", fail on origin/next too).
+- **Test** `vr_systems_test 87`: 20/0 (the swing at 16 u checked; a third grab: H's take of a bayonet lying in reach,
+  impulse 96). `scratch1 1` strip: review/bayonet5/bayonet5_strip.png. flatthrust_test 7/1 (the Lance, as origin/next),
+  flatmelee5 24/0, flatmelee 12/0, flatmelee4 9/0, flatmelee6 9/0, flatparry 43/0, flatparry2 64/0. flatgrabthrow: pre-existing failures, run one after the other on clean origin/next (e565cc950) 44/20 and on this
+  branch 46/18: the same crate cases, all "nothing grabbable in reach"; the two ragpush (dead ogre) checks failed on
+  origin/next and on an earlier branch run, so they vary from run to run. None are new.
+- **Open:** the swing's landing depends on the lean (bite 0 misses at 0-8 u too): fragile, by the judge's "pulled back"
+  rule for a point standing up off the fist.
 ## Test debt 2: unowned failing tests (testdebt2, 2026-12-04)
 
 Each run on origin/next 053b6262a's build first, then on the branch. Fix kind: game / test / flaky / open.
@@ -20770,3 +20880,57 @@ floor step; the stickman replaced by the player model posed by IK, holding contr
   65/0, mp_test suite --only mp_deathbody 40/0 (the doll slots' keys).
 - Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
   the rest 3.2 curl frames).
+
+## VR: no Frame Rate Limit or V-Sync, shown or applied; the server on its 72 Hz tick (branch agent/vrfps, 2026-12-04)
+
+Follow-up to fpscap (above). His words: "Do not show nor apply the frame rate limit in VR and the VSync options at all,
+those should be limited exclusively to flatscreen. VR framerate should be picked based on the target VR Hz refresh rate."
+
+- **Menus:** `Item::hiddenInVr()` (vr_menu_internal.hpp): a flat-only row left out of its page in VR whatever Grey/Hide
+  (`vr_menu_other_mode`) says (applyFilter), not found by Search in VR (searchScore), skipped by Reset This Page in VR;
+  still built, so its menu path stays (menu_paths.txt unchanged). Used by V-Sync and Frame Rate Limit (Display &
+  Graphics). Ironwail's Display screen (menu.c, M_Options_NumItems) ends before its Vertical Sync / FPS Limit (and the
+  spacer) in VR, following a session that starts or ends while it is open. Flat screen unchanged.
+- **Frames and tick:** host.c `Host_SetNetInterval`: with a headset up (PC or Quest, mock included) the server keeps the
+  fixed 72 Hz tick (host_netinterval 1/72) whatever host_maxfps says, checked each frame (a session starting or ending
+  mid-game). Before, host_maxfps 72 or less in VR ran a server frame with each headset frame (at 90/120 Hz: 90/120
+  variable ticks). Host_AdvanceTime's frame-time clamp applies in VR whatever host_maxfps is. The frame loop was
+  already uncapped in VR (fpscap: the runtime paces at the headset's refresh rate, the VR Hz setting / the runtime's
+  display rate) and the window's swap 0. host_maxfps and vid_vsync keep the user's values: flat play uses them again.
+- **Decision (tick):** "tick = headset Hz" read as: the server's tick runs on the headset's clock at its fixed 72 Hz
+  rate (archive/ROUND21.md, "Server tick rate": ticks spread over the headset's frames, 4 in 5 frames at 90 Hz),
+  never host_maxfps's. Ticking at 90/120 Hz would change physics, melee tuning and MP prediction: his decision.
+- **Other readers in VR (audit):** Host_GetFrameInterval (VR: 0, fpscap); cl_main.c lerp and main_sdl.c's dedicated
+  ticrate follow host_netinterval (now fixed in VR; a dedicated server has no headset); gl_vidsdl VID_ApplyVSync and the
+  D3D12 bridge's present (VR_SwapIntervalOverride: 0 in VR); vr_backend_openxr.cpp puts vid_vsync's swap back when a
+  session ends (flat's); vr_main.cpp's status box reads both in its flat branch only; vr_profile_systems (flat only);
+  Reflex (flat only, after the headset's return); DLSS FG (flat only); vr_inputlag and vr_motion take headers print
+  them only; vr_motion_eval raises host_maxfps (no effect in VR now). Dynres: no reads. MP: a listen host in VR ticks at
+  72 Hz whatever host_maxfps (mp_test --b-maxfps now changes nothing for a VR B).
+- **Fix found on the way:** vr_menuui.cpp monsterHunting (VR_MenuRunsGame, from Host_AdvanceTime) read edicts through
+  a null `qcvm` and crashed with the VR menu open in a map (menu_vr graphicsrowstest hit it): the server's VM made
+  current for it.
+- **Tests:** `vr_fpscap_test` (vr_main.cpp): headset 72/90/120 Hz (vr_fixed_frames_rate, vr_mock_refresh) x host_maxfps
+  30/60/0 x vid_vsync 0/1, each over a second of frames: uncapped, swap 0, netinterval 1/72, frames 1/rate s, 72 ticks
+  (±1), saved values unchanged: 108/0; under -flatscreenmode 18/0 (cap 1/limit, vid_vsync's swap, Ironwail's tick).
+  `menu_vr graphicsrowstest`: flat 13/0 (8 + rows shown, found by Search, Ironwail's Display screen whole), VR 5/0
+  (hidden, not found, 3 rows fewer). `vr_menu_path_check maps/vrcalibration.map` 0 missing.
+## vrropesdemo: Volcanic Foundry / Smelter Chasm devlog showcase map (branch agent/vrropesdemo, 2026-12-04)
+
+Added `Misc/quakevr/make_vrropesdemo_map.py` (`--compile` builds `quakevr/maps/vrropesdemo.map`, `.bsp`, `.lit`, `.lux`
+via ericw-tools embedding official Quake 1 foundry textures from local `id_textures.wad`, never committed) and scenario
+`quakevr/scenarios/vrropesdemo.txt`. Five linear showcase beats progressing north (+Y) with warm `*lava1` `_surface`
+uplighting, flickering torches/braziers, cool high girder rim light, and subtle volcanic fog (`0.0012 0.14 0.08 0.05`):
+1. Lower foundry chamber (`z = 0`) with a vertical `vr_chain` (404 long, 2.5 thick) climbing through an open gantry
+   shaft to the upper catwalk (`z = 224`).
+2. Lava-pit momentum swing (`Y = 320..528`, lava `z = 64`) via an overhead girder-mounted `vr_chain` (`Y = 408`, 272 long).
+3. Spotlighted iron anvil pedestal holding `weapon_dagger`, facing a heavy foundry archway cordoned off by 4 taut
+   two-point `vr_rope`s (`info_notnull` targets, horizontal + X-diagonal) silhouetted against the glowing chasm beyond.
+4. Hero smelter chasm (`z = -384` lava, lower landing platform `z = -128` — a 352-unit lethal drop) spanned by a high
+   horizontal two-point `vr_rope` (`Y = 944..1408, z = 312`, 2.5% slack): climbing out to `Y = 1040..1150` and cutting
+   behind Tarzan-swings cleanly over the lower platform (`z_feet = -119..-25`) unharmed.
+5. Final lava trench (`Y = 1600..1840`) crossed by twin parallel horizontal metal `vr_pole`s (`X = +-23`, 46 apart, 86
+   above floor) mounted in slim iron portal hangers leading to a twin-brazier foundry shrine.
+- Verified: 0 leaks / 0 light warnings; `vr_scenario validate` -> `0 with errors`; `vr_rope_info` confirmed all 9
+  rope/chain/pole entities on server & client; live dagger slash cut Beat 3 doorway ropes cleanly; all 5 beats visually
+  inspected in `scratch/vrropesdemo_views.png`.

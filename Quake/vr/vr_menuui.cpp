@@ -5795,7 +5795,7 @@ extern "C" cvar_t ui_live_preview; // menu.c
 namespace
 {
 
-[[nodiscard]] bool monsterHunting()
+[[nodiscard]] bool monsterHuntingIn()
 {
     const edict_t* player = svs.clients[0].edict;
     if (!player)
@@ -5812,6 +5812,29 @@ namespace
         }
     }
     return false;
+}
+
+// (vrfps: asked from Host_AdvanceTime, where no QC VM is current: EDICT_NUM read through a null qcvm and crashed with
+// the menu open in VR; the server's VM made current for it, the one before put back.)
+[[nodiscard]] bool monsterHunting()
+{
+    qcvm_t* const old = qcvm;
+    if (old == &sv.qcvm)
+    {
+        return monsterHuntingIn();
+    }
+    if (old)
+    {
+        PR_SwitchQCVM(nullptr);
+    }
+    PR_SwitchQCVM(&sv.qcvm);
+    const bool hunting = monsterHuntingIn();
+    PR_SwitchQCVM(nullptr);
+    if (old)
+    {
+        PR_SwitchQCVM(old);
+    }
+    return hunting;
 }
 
 } // namespace
