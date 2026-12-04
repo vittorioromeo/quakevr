@@ -65,6 +65,8 @@ ClientState clients[MAX_SCOREBOARD];
 int unstuckCount  = 0; // times a player was got out of the wall behind a gate (vr_portals_stuck prints it)
 int playerCarries = 0; // players carried through a gate (vr_portals_walktest counts its trials' crossings)
 int monsterCarries = 0, monsterTeleports = 0; // monsters walked through a gate / left to Quake's teleport (vr_nav_teletest)
+// seat-shared: the server's count, one for the whole game (unstickMonster; vr_monster_check prints it)
+int monsterUnstuck = 0; // monsters got out of a gate they stood in uncarried
 
 za::Vector<ClientState> monsters; // by edict number
 
@@ -117,6 +119,19 @@ ClientState& crossingState(edict_t* ent)
     for (int i = 0; i < 3; i++)
     {
         if (a->v.absmin[i] > b->v.absmax[i] + 1.f || a->v.absmax[i] < b->v.absmin[i] - 1.f)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// overlaps() for `a`'s box were it at `origin` (linked as SV_LinkEdict links it: a unit out every way).
+[[nodiscard]] bool boxOverlapsAt(const edict_t* a, const glm::vec3& origin, const edict_t* b)
+{
+    for (int i = 0; i < 3; i++)
+    {
+        if (origin[i] + a->v.mins[i] - 1.f > b->v.absmax[i] + 1.f || origin[i] + a->v.maxs[i] + 1.f < b->v.absmin[i] - 1.f)
         {
             return false;
         }
@@ -510,6 +525,111 @@ void crossMonster(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, 
                 to.z);
     portalCrossed(ent, sd, trig, from, returnSide);
 }
+
+// A monster stuck in a gate: its torso behind a gate's plane (by up to its box's depth and a step more) over the
+// opening, and its box through the plane or in the world's solid where it stands, uncarried. The gate shows the part of
+// it past the plane at the far side while its body stays here: seen in part there, unhittable there (ogreinvis). Never
+// a monster's state for more than its crossing's tick; -1 if not stuck, else the side (`dOut`: its torso's distance).
+[[nodiscard]] int stuckInGate(edict_t* ent, float* dOut)
+{
+    const glm::vec3 torso = torsoOf(ent), size = vec(ent->v.maxs) - vec(ent->v.mins);
+    int             best  = -1;
+    float           bestD = 0.f;
+    for (int i = 0; i < static_cast<int>(sides.size()); i++)
+    {
+        const Side& sd   = sides[static_cast<za::SizeT>(i)];
+        const float d    = glm::dot(sd.normal, torso) - sd.dist;
+        const float half = 0.5f * glm::dot(glm::abs(sd.normal), size);
+        // (Behind one face of a two-sided sheet is in front of its other: entering that one, not stuck in this.)
+        if (d >= 0.f || d < -(2.f * half + 32.f) || !onGate(sd, torso - sd.normal * d, 8.f) ||
+            (best >= 0 && za::fabs(d) >= za::fabs(bestD)) || inFrontOfOpposite(sd, torso))
+        {
+            continue;
+        }
+        best  = i;
+        bestD = d;
+    }
+    if (best < 0)
+    {
+        return -1;
+    }
+    const Side& sd   = sides[static_cast<za::SizeT>(best)];
+    const float half = 0.5f * glm::dot(glm::abs(sd.normal), size);
+    if (bestD <= -half && !solidAt(ent, vec(ent->v.origin)))
+    {
+        return -1; // (wholly behind the plane in the open: behind a gate standing free, not in it)
+    }
+    if (dOut)
+    {
+        *dOut = bestD;
+    }
+    return best;
+}
+
+// The safety net for monsters (vr_portals_unstick), as unstick is for players: a monster stuck in a gate (stuckInGate:
+// a step past its trigger, a save from before this net) is carried on through if it fits at the far side (a little
+// further on if the exit's floor or the wall behind it holds it) and the trigger is active, else put back in front of
+// the plane. Runs from VR_PortalMonsterCross, so a loaded save's stuck monster is got out at its first tick.
+bool unstickMonster(edict_t* ent, ClientState& cs)
+{
+    if (vr_portals_unstick.value <= 0.f)
+    {
+        return false;
+    }
+    float     d     = 0.f;
+    const int index = stuckInGate(ent, &d);
+    if (index < 0)
+    {
+        return false;
+    }
+    const Side&     sd     = sides[static_cast<za::SizeT>(index)];
+    edict_t*        trig   = EDICT_NUM(sd.trigger);
+    const glm::vec3 origin = vec(ent->v.origin), size = vec(ent->v.maxs) - vec(ent->v.mins);
+    const float     half = 0.5f * glm::dot(glm::abs(sd.normal), size);
+    if (triggerActive(trig))
+    {
+        const glm::vec3 exitNormal = sd.turn * -sd.normal;
+        const int       oldLeaving = cs.leavingSide;
+        cs.leavingSide             = index; // (its trailing half behind the exit's plane is split as a crossing's is)
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
+        for (float k = 0.f; k <= 2.f * half + 32.f; k += 2.f)
+        {
+            const glm::vec3 to = carried(sd, origin) + exitNormal * k;
+            if (!solidAt(ent, to))
+            {
+                crossMonster(ent, sd, trig, cs);
+                setVec(ent->v.origin, to);
+                setVec(ent->v.oldorigin, to);
+                SV_LinkEdict(ent, true);
+                cs.lastTorso = torsoOf(ent);
+                ++monsterUnstuck;
+                Con_DPrintf("VR portal: unstuck monster %d: carried on through side %d (%.0f on)\n",
+                            NUM_FOR_EDICT(ent),
+                            index,
+                            k);
+                return true;
+            }
+        }
+        cs.leavingSide = oldLeaving;
+    }
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
+    for (float k = -d + 1.f; k <= -d + half + 32.f; k += 2.f)
+    {
+        const glm::vec3 to = origin + sd.normal * k;
+        if (!solidAt(ent, to))
+        {
+            setVec(ent->v.origin, to);
+            setVec(ent->v.oldorigin, to);
+            SV_LinkEdict(ent, true);
+            cs.lastTorso = torsoOf(ent);
+            ++monsterUnstuck;
+            Con_DPrintf("VR portal: unstuck monster %d: back out of side %d (%.0f)\n", NUM_FOR_EDICT(ent), index, k);
+            return true;
+        }
+    }
+    Con_DPrintf("VR portal: monster %d stuck in side %d (torso %.1f): no way out found\n", NUM_FOR_EDICT(ent), index, d);
+    return false;
+}
 } // namespace detail
 } // namespace qvr::portals
 
@@ -868,6 +988,329 @@ void monsterCrossings(int& walked, int& teleported)
 {
     walked     = monsterCarries;
     teleported = monsterTeleports;
+}
+
+namespace detail
+{
+// The first live monster that walks through gates (vr_portals_monsters), of `classname` if one is given.
+[[nodiscard]] edict_t* gateWalker(const char* classname)
+{
+    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (!e->free && (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f &&
+            static_cast<int>(e->v.movetype) == MOVETYPE_STEP && monsterWalks(e) &&
+            (!classname[0] || !q_strcasecmp(PR_GetString(e->v.classname), classname)))
+        {
+            return e;
+        }
+    }
+    return nullptr;
+}
+
+// Where a box at the middle of `sd`'s opening, `lane` of the way to its edge (-1..1, the box kept inside), stands with
+// its torso `d` in front of the plane (under 0: behind it), dropped onto the floor; false if there is none or it is in
+// a wall.
+[[nodiscard]] bool gateSpot(edict_t* ent, const Side& sd, float lane, float d, glm::vec3& out)
+{
+    const glm::vec3 n = glm::normalize(glm::vec3{sd.normal.x, sd.normal.y, 0.f});
+    const glm::vec3 across{-n.y, n.x, 0.f};
+    const float     halfGap = 0.5f * za::fabs(glm::dot(sd.maxs - sd.mins, across));
+    const float     halfBox = 0.5f * (ent->v.maxs[0] - ent->v.mins[0]);
+    const glm::vec3 middle  = 0.5f * (sd.mins + sd.maxs);
+    glm::vec3       p       = middle + across * (lane * za::max(halfGap - halfBox, 0.f));
+    p                       = p + sd.normal * (d - (glm::dot(sd.normal, p) - sd.dist));
+    p.z                     = sd.mins.z - ent->v.mins[2] + 1.f;
+    vec3_t        start{p.x, p.y, p.z}, end{p.x, p.y, p.z - 64.f};
+    const trace_t down = SV_Move(start, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
+    if (down.allsolid || down.fraction >= 1.f)
+    {
+        return false;
+    }
+    out = vec(down.endpos);
+    return true;
+}
+
+void placeWalker(edict_t* ent, const glm::vec3& at)
+{
+    ClientState& cs = crossingState(ent);
+    cs              = ClientState{};
+    cs.generation   = worldGeneration(); // (else the next look takes it for a new world's and forgets its last torso)
+    setVec(ent->v.origin, at);
+    setVec(ent->v.oldorigin, at);
+    VectorCopy(vec3_origin, ent->v.velocity);
+    ent->v.flags        = static_cast<float>(static_cast<int>(ent->v.flags) | FL_ONGROUND);
+    ent->v.groundentity = EDICT_TO_PROG(sv.qcvm.edicts);
+    SV_LinkEdict(ent, false); // (no touches: the step's)
+    cs.lastTorso  = torsoOf(ent);
+    cs.torsoKnown = true;
+}
+} // namespace detail
+
+// vr_monster_check [name]: the live-monster invariant (Debug > Teleporters; ogreinvis_test): every live monster
+// (FL_MONSTER, health over 0) is drawn and hittable where it is drawn. Flagged: no model yet solid, or a model and not
+// solid (SOLID_NOT: a lying zombie excepted), unlinked from the world, or stuck in a gate (stuckInGate: the gate shows
+// part of it at the far side while its body stands here; his e3m2 ogre). One dormant (no model, not solid: a spawner's
+// monster not yet in) is not flagged. A `monchk|` line a flagged monster, a summary; with a name, a test's verdict line
+// (`<name>: N passed, M failed`, a check a live monster).
+void monsterCheck_f()
+{
+    if (!sv.active)
+    {
+        Con_Printf("vr_monster_check: no server\n");
+        return;
+    }
+    const progs::ServerVm serverVm;
+    if (walkOn() && !current())
+    {
+        build();
+    }
+    int live = 0, flagged = 0;
+    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) || e->v.health <= 0.f)
+        {
+            continue;
+        }
+        const int  solid   = static_cast<int>(e->v.solid);
+        const bool model   = e->v.modelindex > 0.f;
+        const bool notHard = solid == SOLID_NOT || solid == SOLID_TRIGGER;
+        if (!model && solid == SOLID_NOT)
+        {
+            continue; // (dormant)
+        }
+        ++live;
+        const char* why  = nullptr;
+        float       d    = 0.f;
+        int         gate = -1;
+        if (!model)
+        {
+            why = "solid with no model (hit, not seen)";
+        }
+        else if (notHard && q_strcasecmp(PR_GetString(e->v.classname), "monster_zombie"))
+        {
+            why = "seen, not solid (shots pass through)";
+        }
+        else if (!e->area.prev)
+        {
+            why = "not linked into the world (shots pass through)";
+        }
+        else if (walkOn() && (gate = stuckInGate(e, &d)) >= 0)
+        {
+            why = "stuck in a gate (seen in part at the far side, its body here)";
+        }
+        if (!why)
+        {
+            continue;
+        }
+        ++flagged;
+        Con_Printf("monchk|edict %d|%s|at %.1f %.1f %.1f|%s",
+                   i,
+                   PR_GetString(e->v.classname),
+                   e->v.origin[0],
+                   e->v.origin[1],
+                   e->v.origin[2],
+                   why);
+        if (gate >= 0)
+        {
+            Con_Printf("|side %d torso %.1f", gate, d);
+        }
+        Con_Printf("\n");
+    }
+    Con_Printf("monchk|%d live monsters, %d flagged (%d got out of a gate this session)\n", live, flagged, monsterUnstuck);
+    if (Cmd_Argc() > 1)
+    {
+        testkit::verdict(Cmd_Argv(1), live - flagged, flagged); // (a test's: each live monster a check)
+    }
+}
+
+// vr_portals_monster_stick [classname] [side 0] [depth 18] (Debug > Teleporters; ogreinvis_test): the map's first live
+// walker of the class put stuck in a gate as his e3m2 ogre was: its torso `depth` behind the side's plane at the middle
+// of the opening, uncarried. Its next tick gets it out (vr_portals_unstick); a save made now keeps it stuck for a load.
+void monsterStick_f()
+{
+    if (!sv.active || !walkOn())
+    {
+        Con_Printf("vr_portals_monster_stick: no server, or vr_portals_walk off\n");
+        return;
+    }
+    const progs::ServerVm serverVm;
+    if (!current())
+    {
+        build();
+    }
+    edict_t*    ent   = gateWalker(Cmd_Argc() > 1 ? Cmd_Argv(1) : "");
+    const int   side  = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
+    const float depth = Cmd_Argc() > 3 ? static_cast<float>(atof(Cmd_Argv(3))) : 18.f;
+    if (!ent || side < 0 || side >= static_cast<int>(sides.size()))
+    {
+        Con_Printf("vr_portals_monster_stick: no walker, or no side %d\n", side);
+        return;
+    }
+    const Side&     sd  = sides[static_cast<za::SizeT>(side)];
+    const glm::vec3 n   = glm::normalize(glm::vec3{sd.normal.x, sd.normal.y, 0.f});
+    const glm::vec3 mid = 0.5f * (sd.mins + sd.maxs);
+    glm::vec3       at  = mid + sd.normal * (-depth - (glm::dot(sd.normal, mid) - sd.dist));
+    at.z                = sd.mins.z - ent->v.mins[2] + 0.03125f;
+    placeWalker(ent, at);
+    crossingState(ent).torsoKnown = false; // (as after a load)
+    ent->v.angles[YAW]            = glm::degrees(glm::atan(-n.y, -n.x));
+    Con_Printf("vr_portals_monster_stick: edict %d (%s) at %.1f %.1f %.1f, torso %.1f behind side %d\n",
+               NUM_FOR_EDICT(ent),
+               PR_GetString(ent->v.classname),
+               at.x,
+               at.y,
+               at.z,
+               depth,
+               side);
+}
+
+// vr_portals_monster_steptest <name> [classname] (Debug > Teleporters; ogreinvis_test): the map's first live walker of
+// the class stepped into every upright gate side whose trigger is active: 3 lanes across the opening, its torso 1-20
+// units in front of the plane, steps of 4-32 units (Quake's walkmove, as its run takes them: an ogre's 22). Each step must
+// end carried through by the crossing, teleported, or still in front of the plane: never stuck in the gate (stuckInGate),
+// nor got out of it by the safety net (unstickMonster: the step went in uncarried, as before ogreinvis). Then the same
+// walker put stuck in each gate (18 behind, as his save had it, a fresh crossing state as after a load) must be got out
+// at its next look (VR_PortalMonsterCross). A `pmst|` line a failure, the verdict line. The walker is put back after.
+void monsterStepTest_f()
+{
+    if (Cmd_Argc() < 2 || !sv.active || !walkOn())
+    {
+        Con_Printf("vr_portals_monster_steptest <name> [classname] (a map with gates, vr_portals_walk on)\n");
+        return;
+    }
+    const progs::ServerVm serverVm;
+    if (!current())
+    {
+        build();
+    }
+    const char* name = Cmd_Argv(1);
+    edict_t*    ent  = gateWalker(Cmd_Argc() > 2 ? Cmd_Argv(2) : "");
+    if (!ent)
+    {
+        Con_Printf("pmst|no walker of that class\n");
+        testkit::verdict(name, 0, 1);
+        return;
+    }
+    const glm::vec3 keepOrigin = vec(ent->v.origin), keepAngles = vec(ent->v.angles);
+    const float     keepFlags = ent->v.flags, keepIdeal = ent->v.ideal_yaw;
+    const int       keepGround = ent->v.groundentity;
+    // clang-format off
+    static constexpr float kSteps[]  = {4.f, 9.f, 13.f, 16.f, 22.f, 24.f, 32.f};
+    static constexpr float kStarts[] = {1.f, 4.f, 8.f, 12.f, 16.f, 20.f};
+    static constexpr float kLanes[]  = {-0.5f, 0.f, 0.5f};
+    // clang-format on
+    int passed = 0, failed = 0, carried = 0, netted = 0, teleported = 0, short_ = 0, skipped = 0, repaired = 0;
+    for (int s = 0; s < static_cast<int>(sides.size()); s++)
+    {
+        const Side& sd = sides[static_cast<za::SizeT>(s)];
+        if (za::fabs(sd.normal.z) >= 0.3f || !triggerActive(EDICT_NUM(sd.trigger)))
+        {
+            continue;
+        }
+        const glm::vec3 n = glm::normalize(glm::vec3{sd.normal.x, sd.normal.y, 0.f});
+        for (const float lane : kLanes)
+        {
+            for (const float start : kStarts)
+            {
+                glm::vec3 at;
+                if (!gateSpot(ent, sd, lane, start, at))
+                {
+                    skipped += static_cast<int>(sizeof(kSteps) / sizeof(kSteps[0]));
+                    continue;
+                }
+                for (const float step : kSteps)
+                {
+                    placeWalker(ent, at);
+                    ent->v.angles[YAW]  = glm::degrees(glm::atan(-n.y, -n.x));
+                    const int carriesAt = monsterCarries, unstuckAt = monsterUnstuck;
+                    vec3_t    move{-n.x * step, -n.y * step, 0.f};
+                    SV_movestep(ent, move, true);
+                    VR_PortalMonsterCross(ent);
+                    float     d     = 0.f;
+                    const int stuck = stuckInGate(ent, &d);
+                    if (monsterUnstuck != unstuckAt)
+                    {
+                        ++netted; // (the safety net's, not the crossing's: a step the crossing should have taken)
+                    }
+                    else if (monsterCarries != carriesAt)
+                    {
+                        ++carried;
+                    }
+                    else if (glm::length(vec(ent->v.origin) - at) > step + 64.f)
+                    {
+                        ++teleported;
+                    }
+                    else if (stuck < 0)
+                    {
+                        ++short_;
+                    }
+                    if (stuck >= 0)
+                    {
+                        ++failed;
+                        Con_Printf("pmst|side %d|lane %.1f|start %.0f|step %.0f|stuck in side %d, torso %.1f behind\n",
+                                   s,
+                                   lane,
+                                   start,
+                                   step,
+                                   stuck,
+                                   -d);
+                    }
+                    else if (monsterUnstuck != unstuckAt)
+                    {
+                        ++failed; // (got out by the safety net: the step went into the gate uncarried)
+                        Con_Printf("pmst|side %d|lane %.1f|start %.0f|step %.0f|into the gate uncarried (the net got it out)\n",
+                                   s,
+                                   lane,
+                                   start,
+                                   step);
+                    }
+                    else
+                    {
+                        ++passed;
+                    }
+                }
+            }
+        }
+        // His save's state: stuck 18 behind the plane, a fresh crossing state as after a load.
+        glm::vec3 at;
+        if (gateSpot(ent, sd, 0.f, -18.f, at))
+        {
+            placeWalker(ent, at);
+            crossingState(ent).torsoKnown = false;
+            VR_PortalMonsterCross(ent);
+            float d = 0.f;
+            if (stuckInGate(ent, &d) >= 0)
+            {
+                ++failed;
+                Con_Printf("pmst|side %d|stuck as loaded|not got out, torso %.1f behind\n", s, -d);
+            }
+            else
+            {
+                ++passed;
+                ++repaired;
+            }
+        }
+    }
+    placeWalker(ent, keepOrigin);
+    crossingState(ent) = ClientState{};
+    setVec(ent->v.angles, keepAngles);
+    ent->v.flags        = keepFlags;
+    ent->v.ideal_yaw    = keepIdeal;
+    ent->v.groundentity = keepGround;
+    Con_Printf(
+        "pmst|%s %d: steps %d carried, %d by the safety net, %d teleported, %d short of the plane; %d got out of "
+        "a gate as loaded; %d skipped\n",
+        PR_GetString(ent->v.classname),
+        NUM_FOR_EDICT(ent),
+        carried,
+        netted,
+        teleported,
+        short_,
+        repaired,
+        skipped);
+    testkit::verdict(name, passed, failed);
 }
 
 // vr_portals_walktest <name> [lanes 5] [angles 5] [speeds 4] (Debug > Teleporters): the player walked into every wall
@@ -1851,20 +2294,27 @@ extern "C" void VR_PortalMonsterCross(edict_t* ent)
     }
     const Side* best  = nullptr;
     float       bestD = kCross;
+    // The trigger touched over the whole step, where it began as well as where it ended: e3m2's trigger stands 20
+    // units in front of its gate's plane, so the box overlaps it with the torso past the plane over 3 units only, and an
+    // ogre's 22-unit run step went over both: it stood in the gate uncarried, drawn in part at the exit, its body
+    // unhittable below (ogreinvis, docs/vr-port/ROUND26.md).
+    const glm::vec3 wasOrigin = vec(ent->v.origin) + (was - torso);
     for (const Side& sd : sides)
     {
         const edict_t* trig = EDICT_NUM(sd.trigger);
-        if (!triggerActive(trig) || !overlaps(ent, trig))
+        if (!triggerActive(trig) || (!overlaps(ent, trig) && !boxOverlapsAt(ent, wasOrigin, trig)))
         {
             continue;
         }
         const float d = glm::dot(sd.normal, torso) - sd.dist;
         // A long step (a dog's run: up to 64 units a think) can take the torso from in front of the plane to more than
         // kCross past it: then where its step went through the plane is what must be over the opening.
-        const float     dWas  = glm::dot(sd.normal, was) - sd.dist;
-        const bool      swept = dWas > 0.f && d <= 0.f;
-        const float     score = swept ? za::min(za::fabs(d), kCross * 0.5f) : za::fabs(d);
-        const glm::vec3 at    = swept ? glm::mix(was, torso, dWas / (dWas - d)) : torso - sd.normal * d;
+        const float dWas  = glm::dot(sd.normal, was) - sd.dist;
+        const bool  swept = dWas > 0.f && d <= 0.f;
+        const float score = swept ? za::min(za::fabs(d), kCross * 0.5f) : za::fabs(d);
+        glm::vec3   at    = swept ? glm::mix(was, torso, dWas / (dWas - d)) : torso - sd.normal * d;
+        at = at - sd.normal * (glm::dot(sd.normal, at) - sd.dist); // (onto the plane: the mix's rounding off
+                                                                   // a wall gate's flat axis)
         if (d > 0.f || score >= bestD || glm::dot(sd.normal, moved) >= 0.f || !onGate(sd, at, kAperture) ||
             !crossFits(ent, sd, vec(ent->v.origin)))
         {
@@ -1876,6 +2326,11 @@ extern "C" void VR_PortalMonsterCross(edict_t* ent)
     if (best)
     {
         crossMonster(ent, *best, EDICT_NUM(best->trigger), cs);
+        cs.touchTrigger = -1;
+        return;
+    }
+    if (unstickMonster(ent, cs))
+    {
         cs.touchTrigger = -1;
         return;
     }
