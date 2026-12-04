@@ -20729,6 +20729,9 @@ went through walls by its cylinder, and a hand could not push its cylinder home,
   bayonet mount turned 5.5 units with the barrels (7.38 from their port open and shut), its tip on the body; push home
   (a still hand doesn't), ejector rod (spent first, then live, as in the hand), push home carried as a prop by the
   other hand, a swipe spins it and it runs down where it lies (83 frames, the chambers turned). Scene `prop_guns`.
+  Also: sysweap2 (76) 10/0, wpnstate (41) 69/0, propbayonet (23) 36/0, vr_rv_test 1 49/0 and 7 12/0 (both print
+  their verdict only with `developer 1`: without it a run waits out its timeout); 88 again after the merge 11/0.
+  Strips: review/propguns/ (lying, lying_close: the open revolver's cylinder swung out on the floor).
 - **Open**: a free revolver's spent shells: the client's casings come out of the gun drawn in a hand (QVR_SVC_EJECT),
   so none for a prop (its chambers empty, nothing falls; the super shotgun's free break already threw them from the
   hand's gun); a drawn spin on a lying revolver shows as chambers stepping (U_QVR_SSGOPEN carries the chambers, not the
