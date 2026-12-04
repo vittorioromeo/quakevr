@@ -12,9 +12,6 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
-Flat-screen or VR: e1m1's grass looks like the reference paintovers: scattered tufts of wide, pointed, blocky-pixel blades (dark olive to khaki to dead straw, dark roots, lighter tips) with bare floor between, no lime carpet, never brighter than the walls. {tags:flatscreen,vr} {test:grass_e1m1}
-Flat-screen or VR: walk slowly through the grass and look at the blades around your feet (or Debug > Grass: Walker Crossing to watch from aside): each blade curves smoothly along its whole length, not hinged at one point, and springs back with a slight wobble; a rocket or grenade flattens a ring that stands up again. {tags:flatscreen,vr,weapons} {test:grass_e1m1}
-Flat-screen or VR: Debug > Tunables > Graphics > Grass: bend strength and radii, recovery time, springiness, blast, gusts, blade width and heights, tuft blades and spacing, bare patches, colour and pixel size all change the grass live (the shape rows rebuild it in a moment). {tags:flatscreen,vr} {test:grass_e1m1}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -32,18 +29,12 @@ Flat-screen or VR: start the game and open the console: the start-up steps are l
 
 [2. Flat-screen: Menus and settings]
 ## Grass
-Flat-screen or VR: grass grows on grassy, mossy and swampy floors (e1m1's ground, e1m3's swamp): olive blades in the floor's own light, none on walls, slopes, sky or liquids; under water a few patches of kelp sway slowly. {tags:flatscreen,vr} {test:grass_e1m1}
-Flat-screen or VR: walk through the grass: it parts around your feet and springs back behind you; a grenade or rocket blast flattens a ring outward that springs back within a second and a half; a crate or body lying on it presses it down. {tags:flatscreen,vr,weapons} {test:grass_e1m1}
-Flat-screen or VR: Options > Graphics: Grass off removes it at once (and costs nothing); on again it comes back; Grass Quality, Density, Distance, Wind and Interactive Grass change it live. It is off by default on the Quest. {tags:flatscreen,vr} {test:grass_e1m1}
 ## Tutorial boards
-Flat-screen: the tutorial's boards and tips read as before, with no icons and no stray "{btn:" text. {tags:flatscreen} {test:tutorial_lesson1}
 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## The quick grenade
-Flat-screen: hold a grenade (G) and walk into a wall, then face it at a slant: the grenade and the hand stay out of the wall, pushed back towards you like a held gun; arm and throw it there: it leaves from in front of the wall at full speed {tags:flatscreen,weapons} {test:flat_grenade_wall}
 ## Loose bayonets
 Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt right beside you, then at the training dummy: the hand thrusts the blade in, it hurts him, and the bayonet stays in with your hand on it; pull back to free it; the left button still swings it. {tags:flatscreen,weapons} {test:bayonet_throw}
-Flat-screen: pick up a loose bayonet (E or H); in Debug > Tunables > Flatscreen set Loose Bayonet Thrust Elbow Out 30 (and Path Out 4) and press V: the loose bayonet's thrust keeps the elbow off the screen's centre and still ends on the crosshair. The dagger's V thrust and the shotgun's with a bayonet on it follow the Blade Thrust rows only: Blade Thrust Elbow Out 30 swings their elbow out of the screen's middle (Path Out / Up / Pitch / Yaw bow the hand's way out), still ending on the crosshair, and leaves the loose bayonet's thrust alone. {tags:flatscreen,weapons} {test:bayonet_throw}
 
 [4. Flat-screen: Movement, swimming and ropes]
 ## Ropes
@@ -75,9 +66,7 @@ Flat-screen or VR: Survival Arena from about wave 12 (and 18): knights and death
 [6. Flat-screen: Rig Studio and the other studios]
 ## AD's death guard and crossbow knight
 Flat-screen: open the Rig Studio on the AD Crossbow Knight (Subject menu) with the rest pose shown: his head looks straight ahead and his hips, chest and feet face forward like the AD Death Guard's, his arms where they were; his poses and taunt still hold their weapons as before. {tags:flatscreen,enemies,mods} {test:pose_lineup}
-Flat-screen: in the Rig Studio on the crossbow knight (Aim key), the right elbow sits well below the shoulder as before; Debug > Rig Studio "Compare the Skin Retry Off and On" shows both elbows and hands nearly identical. {tags:flatscreen,enemies} {test:rigstudio_armradius}
 ## The knight's aiming elbow (arm radius)
-Flat-screen: Rig Studio on the knight with a rifle, Pose Keys on Aim: its right elbow now follows its pole (about 18 degrees nearer than before) without going into its chest; the enforcer, death knight and grunt hold exactly as before (Debug > Rig Studio "Compare Arm Radius 1 and 2" prints each elbow under the old and new setting). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
 
 [7. Flat-screen: Multiplayer and splitscreen]
 ## Hosting, joining and campaigns
