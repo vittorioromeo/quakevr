@@ -108,7 +108,7 @@ inline constexpr Tunable vr_shaft_margin{"vr_shaft_margin", "16", tunableValue("
 inline constexpr Tunable vr_shaft_lift_wait{"vr_shaft_lift_wait", "6", tunableValue("6")};
 inline constexpr Tunable vr_shaft_cost{"vr_shaft_cost", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3163]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3165]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[28];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[29];
 inline constexpr Tunable& vr_shadow_precision = tunables[38];

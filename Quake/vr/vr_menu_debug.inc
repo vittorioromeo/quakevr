@@ -586,6 +586,10 @@ za::Vector<Item> pageDebugLogging()
             .help("vr_grass_lift crate [off]: a crate dropped 64 units ahead onto the grass, once still, tossed straight "
                   "up: the angle of the blade it crushed printed every frame till it stands (remove: the crate removed, "
                   "as a gib or a ragdoll)."),
+        command("Grass: Walk-Away Trace", "vr_grass_walkaway")
+            .help("vr_grass_walkaway [speed] [old]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
+                  "you walk straight away from it: the blade's angle against your distance, printed every frame past "
+                  "Crush: Distance (old: no fade, as before: it stands up at once)."),
         command("Grass: GPU Probe", "vr_grass_probe")
             .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
                   "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),

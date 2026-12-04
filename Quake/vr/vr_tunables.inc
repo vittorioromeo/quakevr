@@ -3553,6 +3553,8 @@ QVR_TUNABLE(vr_grass_spring, "0.1") // springiness standing up again after a wak
 QVR_TUNABLE(vr_grass_bend_root, "0.75") // the push's share at a blade's root: it leans over from the ground, the rest curving on up to the tip (0: only the tip droops)
 QVR_TUNABLE(vr_grass_crush, "60") // degrees from upright a blade lies under something on it (you, a monster, a crate, a body), splayed out of its tuft (0: no crush; at most 88)
 QVR_TUNABLE(vr_grass_crush_radius, "1") // what a body crushes under it, times its half width (you: 16 units), with a falloff at its edge
+QVR_TUNABLE(vr_grass_crush_distance, "1000") // units: a body crushes the grass under it out to this far from you, fading over the outer quarter (the grass itself fades out at Grass Distance)
+QVR_TUNABLE(vr_grass_crush_slots, "40") // of the 64 bend slots, kept for the nearest bodies crushing the grass (a ragdoll's limbs) before wake points and bends
 QVR_TUNABLE(vr_grass_blast, "1") // a blast's push on the grass, times its own (rockets, grenades: its strength)
 QVR_TUNABLE(vr_grass_blast_radius, "1") // a blast's ring of flattened grass, times its own radius
 QVR_TUNABLE(vr_grass_blast_time, "1.4") // s: the blast's ring goes out and the grass it flattened springs back in this time
