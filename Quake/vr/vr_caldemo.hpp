@@ -37,6 +37,12 @@ struct Pose
     glm::vec3 point[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};           // where each controller points
     glm::vec3 up[2]{glm::vec3{1.f, 0.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}};                // ... and its top's way
     bool      trigger[2]{false, false};                                                 // its trigger held (lit)
+    // Body Calibration's poses (calibux2): each arm exactly so, from the body's own shoulders at its own bones' lengths
+    // (avatar::Subject::exactArms): the upper arm along `upper`, the forearm along `fore`, the hand along `point` (its
+    // controller placed to put the hand's wrist there; the grips above only the first frame's guess).
+    bool      arms{false};
+    glm::vec3 upper[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};
+    glm::vec3 fore[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};
 };
 
 // The figure shown this frame `metres` ahead of where `yaw` looks from `s` (the head), on the floor under it, in pose
@@ -48,6 +54,13 @@ bool show(const hands::State& s, float yaw, const Pose& p);
 // that controller (your right hand's: the figure's left), rub it, let go of the trigger, stand.
 [[nodiscard]] Pose     floorDemo(float t);
 inline constexpr float floorDemoSeconds = 7.f;
+
+// Where the figure stands (calibux2, the author 2026-12-04: "stay still in place and not move along with the player"):
+// fixed in the world from when it is first shown (aheadMetres in front of where you looked then); in the calibration
+// room at the map's place for it ("_caldemo": just in front of the front board, facing the calibration spot).
+// The calibration's floating words' drop below the eyes (metres; theirs `drop`): in the calibration room above the eyes
+// instead, before the front board and over the figure standing in front of it.
+[[nodiscard]] float textDrop(float drop);
 
 // VR_AddMpAvatars: the figure (shown this frame or the last) posed and its entities added.
 void addEntities();

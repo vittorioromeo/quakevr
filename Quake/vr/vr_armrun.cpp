@@ -79,6 +79,11 @@ constexpr float correlationLeast   = 0.01f; // (m/s)^2: hands moving less (both 
 constexpr float togetherShare      = 0.35f; // an alternation under this: the hands moving together (aiming)
 constexpr float axisSeed           = 0.70710678f; // the line's start, half forward, half up (never square to a swing)
 constexpr float firingHold         = 0.5f; // seconds after a shot that the hand is still firing (vr_armrun_firestop)
+// sprintsnd: the hands swinging in turn right now (armsInTurn): the slower at least this share of the faster's speed,
+// the two at least this far apart (cosine; -0.5: 120 degrees), the faster at least mirrorLeast m/s.
+constexpr float mirrorShare = 0.5f;
+constexpr float mirrorCos   = -0.5f;
+constexpr float mirrorLeast = 0.3f;
 
 // The hands' pump along the swing's line: one way (+1) or the other (-1) since its last turn.
 struct Pump
@@ -134,6 +139,8 @@ struct Detector
     double      firedAt[HAND_COUNT]{-1.0, -1.0}; // each hand's last shot (cl.time; fired), -1 none
     int         shots{0};                        // the shots seen (the test's)
     int         swishes{0};                      // the melee's swishes and whooshes heard (noteSwish; the test's)
+    int         swishesRunning{0};               // ... of them while runningArms (sprintsnd: a blow mid-sprint)
+    glm::vec3   rel[HAND_COUNT]{glm::vec3{0.f}, glm::vec3{0.f}}; // this move's hand velocities (detect; 0 busy)
 };
 Detector detector; // seat-shared: the headset's hands (one headset, one VR player)
 
@@ -147,6 +154,7 @@ enum class TestKind
     Fire,   // the same, paused "firing" (a gun firing with vr_armrun_firestop on)
     Off,    // vr_armrun 0: the plain walk
     Crouch, // the player's ground speed: the stick's, times vr_crouch_speed_scale with the head lowered (armsprint3)
+    Punch, // sprintsnd: sprinting 5 s (no swish), then a blow (TestCase::then) heard while the running arms still count
 };
 
 constexpr int testPinCount = 20; // testPins
@@ -164,10 +172,14 @@ struct ArmrunTest
     bool           falls{false};  // the asked speed fell while it should rise
     float          prev{0.f};
     glm::vec3      start{0.f};
-    bool           sawFiring{false}; // paused "firing" seen in the case
-    int            shots{0};         // the shots seen before the case (detector.shots)
-    int            swishes{0};       // the melee swishes heard before the case (detector.swishes)
-    float          speedSum{0.f};    // Crouch: the player's ground speed summed over the case's last half second
+    bool           sawFiring{false};  // paused "firing" seen in the case
+    int            shots{0};          // the shots seen before the case (detector.shots)
+    int            swishes{0};        // the melee swishes heard before the case (detector.swishes)
+    int            swishesRunning{0}; // Punch: those heard while runningArms before the blow (detector.swishesRunning)
+    int            stage{0};          // Punch: 0 sprinting, 1 the pumping stopped, 2 the blow
+    int            stageAt{0};        // Punch: the frame (ran) its stage began
+    bool           runningAtBlow{false}; // Punch: runningArms as the blow began
+    float          speedSum{0.f};        // Crouch: the player's ground speed summed over the case's last half second
     int            speedFrames{0};
     float          askedSum{0.f}; // ... and the stick's asked
     // Put back at the end.
@@ -334,11 +346,23 @@ void judge(Detector& d, const Pump& p)
     d.sinceGood = 0.f;
 }
 
+// sprintsnd: the two hands moving in turn this move (rel: the slower at least mirrorShare of the faster, the two at
+// least mirrorCos apart, the faster at least mirrorLeast): the sprint's pump, never one hand's blow.
+[[nodiscard]] bool mirroredNow(const Detector& d)
+{
+    const float a    = glm::length(d.rel[0]);
+    const float b    = glm::length(d.rel[1]);
+    const float fast = za::max(a, b);
+    return fast >= mirrorLeast && za::min(a, b) >= mirrorShare * fast && glm::dot(d.rel[0], d.rel[1]) <= mirrorCos * a * b;
+}
+
 // One frame of the hands' velocities against the head in the body's frame `rel` (m/s: x forward, y right, z up),
 // `busy` why none count.
 void detect(Detector& d, const glm::vec3* rel, const char* busy, float dt)
 {
-    d.busy = busy;
+    d.busy   = busy;
+    d.rel[0] = rel[0];
+    d.rel[1] = rel[1];
     if (busy)
     {
         resetSwing(d);
@@ -482,7 +506,9 @@ void armrunReport_f()
 //     and half a second;
 //   Stay: never over the base: one hand pumping alone, a one-handed chop (vr_mock_swing), both hands swinging one
 //     weapon, both bobbing together (a two-handed aim), both swinging together at the sides, slow sweeps in turn;
-//   Off: vr_armrun 0, the hands pumping: the stick asks the plain walk.
+//   Off: vr_armrun 0, the hands pumping: the stick asks the plain walk;
+//   Punch (sprintsnd): 5 s sprinting with no melee sound, then a punch (or the axe's swing) heard while the running
+//     arms still count: at once, or 0.3 s after the pumping stopped.
 // Ends "armrun test: N passed, M failed".
 constexpr int   testFps          = 72;
 constexpr int   testSettleFrames = 3 * testFps;
@@ -514,15 +540,16 @@ struct TestCase
     bool        one;   // the main hand alone
     float       swing; // vr_mock_swing (0: none)
     bool        swingBoth;
-    bool        grip;            // both grips held (weapons in hand)
-    float       leniency{1.f};   // vr_armrun_leniency
-    int         trigger{0};      // the main hand's trigger held (+attack): 1 a gun that fires, 2 the axe (no shot)
-    bool        firestop{false}; // vr_armrun_firestop
-    bool        shipped{false};  // the shipped thresholds and speeds (his), not the test's own (testPins)
-    float       head{0.f};       // Crouch: the mock's head this high (tracking metres; 0: the standing pose's 1.7)
-    bool        walk{false};     // Crouch: vr_armrun 0, the plain walk
-    bool        shortCal{false}; // Crouch: his shorter calibration (testShortEyes, testShortFloor); head 0 his standing
-    bool        punch{false};    // Stay: a blow, its melee swish heard (noteSwish)
+    bool        grip;          // both grips held (weapons in hand)
+    float       leniency{1.f}; // vr_armrun_leniency
+    int trigger{0}; // the main hand's trigger held (+attack): 1 a gun that fires, 2 the axe (no shot), 3 the axe, no trigger
+    bool  firestop{false}; // vr_armrun_firestop
+    bool  shipped{false};  // the shipped thresholds and speeds (his), not the test's own (testPins)
+    float head{0.f};       // Crouch: the mock's head this high (tracking metres; 0: the standing pose's 1.7)
+    bool  walk{false};     // Crouch: vr_armrun 0, the plain walk
+    bool  shortCal{false}; // Crouch: his shorter calibration (testShortEyes, testShortFloor); head 0 his standing
+    bool  punch{false};    // Stay: a blow, its melee swish heard (noteSwish)
+    int   then{0}; // Punch: 1 a punch while sprinting, 2 a punch just after the pumping stopped, 3 the axe's swing
 };
 
 // The settings the test runs with (put back at the end): its own thresholds and speeds (armsprint2's defaults, so his
@@ -617,6 +644,10 @@ const TestCase testCases[] = {
     {"his calibration (eyes 1.56 m): walking, standing", TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.f,  true, true},
     {"his calibration: arm-swing base, standing",        TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.f,  false, true},
     {"his calibration: walking, crouched for real",      TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.9f, true, true},
+    // sprintsnd (his note 2026-12-04): a blow while sprinting, or just after, sounds; the sprint's swings never do.
+    {"sprinting, then a punch",                          TestKind::Punch,  0, 0.7f, 0.3f,  0.f,  false, false, 0.f,  false, true,  1.f, 0, false, false, 0.f, false, false, false, 1},
+    {"sprinting, the pumping stopped, then a punch",     TestKind::Punch,  0, 0.7f, 0.3f,  0.f,  false, false, 0.f,  false, true,  1.f, 0, false, false, 0.f, false, false, false, 2},
+    {"sprinting with the axe, then its swing",           TestKind::Punch,  0, 0.7f, 0.3f,  0.f,  false, false, 0.f,  false, false, 1.f, 3, false, false, 0.f, false, false, false, 3},
 };
 // clang-format on
 constexpr int testPhases = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
@@ -658,7 +689,7 @@ void testMotion(const TestCase& c, bool moving)
     Cbuf_AddText(moving && c.grip ? "+grabmain\n+graboff\n"
                  : c.trigger      ? "+grabmain\n-graboff\n" // (a trigger case's weapon held all through)
                                   : "-grabmain\n-graboff\n");
-    Cbuf_AddText(moving && c.trigger ? "+attack\n" : "-attack\n");
+    Cbuf_AddText(moving && (c.trigger == 1 || c.trigger == 2) ? "+attack\n" : "-attack\n"); // (3: the axe, no trigger)
 }
 
 // The case's settings: the thresholds (the test's or the shipped), the leniency, firing stopping it, the weapon, the
@@ -678,6 +709,11 @@ void testSettings(const TestCase& c)
     if (c.trigger)
     {
         Cbuf_AddText("-grabmain\nwait\nwait\n"); // (what the last case held let go first)
+    }
+    if (c.kind == TestKind::Punch && !c.trigger)
+    {
+        // sprintsnd: a fist in the main hand (150 + WID_FIST), whatever gun an earlier case left it.
+        Cbuf_AddText("-grabmain\nwait\nwait\n+grabmain\nwait\nwait\nwait\nimpulse 150\n");
     }
     if (c.trigger)
     {
@@ -733,6 +769,9 @@ void testStartPhase(int phase)
     t.sawFiring       = false;
     t.shots           = detector.shots;
     t.swishes         = detector.swishes;
+    t.stage           = 0;
+    t.stageAt         = 0;
+    t.runningAtBlow   = false;
     t.speedSum = t.askedSum = 0.f;
     t.speedFrames           = 0;
     testMotion(c, false);
@@ -1033,6 +1072,72 @@ void testTick()
             testNext();
             return;
         }
+        case TestKind::Punch:
+        {
+            // sprintsnd: 5 s pumping in turn (the sprint reached, no melee sound), [the pumping stopped 0.3 s,] then
+            // the main hand alone striking fast (the punch case's motion; the axe in hand for its swing) for a second
+            // while the running arms still count (runningArms): its whoosh or swish heard then.
+            if (t.stage == 0 && ran >= 5 * testFps)
+            {
+                const int swishes = d.swishes - t.swishes;
+                testCheck(t.most >= sprint - testTolerance,
+                          va("%s: the sprint %.1f reached (at most %.1f)",
+                             c.name,
+                             static_cast<double>(sprint),
+                             static_cast<double>(t.most)));
+                testCheck(swishes == 0, va("%s: sprinting 5 s, %d melee swish(es) heard (none)", c.name, swishes));
+                t.stage   = c.then == 2 ? 1 : 2;
+                t.stageAt = ran;
+                if (t.stage == 1)
+                {
+                    Cvar_SetValueQuick(&vr_mock_armpump, 0.f);
+                }
+            }
+            if (t.stage == 1 && ran >= t.stageAt + 3 * testFps / 10)
+            {
+                t.stage   = 2;
+                t.stageAt = ran;
+            }
+            if (t.stage == 2 && ran == t.stageAt)
+            {
+                t.runningAtBlow  = runningArms(progs::localPlayer());
+                t.swishes        = d.swishes;
+                t.swishesRunning = d.swishesRunning;
+                if (c.then == 3)
+                {
+                    // (the axe: an overhand chop, vr_mock_swing; a straight jab along its handle is no swing)
+                    Cvar_SetValueQuick(&vr_mock_armpump, 0.f);
+                    Cvar_SetValueQuick(&vr_mock_swing, 0.4f);
+                }
+                else
+                {
+                    Cvar_SetValueQuick(&vr_mock_armpump_one, 1.f);
+                    Cvar_SetValueQuick(&vr_mock_armpump_amp, 0.25f);
+                    Cvar_SetValueQuick(&vr_mock_armpump, 0.3f);
+                }
+                return;
+            }
+            if (t.stage == 2 && ran >= t.stageAt + 3 * testFps / 2)
+            {
+                const int heard   = d.swishes - t.swishes;
+                const int running = d.swishesRunning - t.swishesRunning;
+                Con_Printf("armrun test: %s: %d melee swish(es) heard, %d while the running arms counted\n",
+                           c.name,
+                           heard,
+                           running);
+                testCheck(t.runningAtBlow, va("%s: the running arms still counted as the blow began", c.name));
+                testCheck(running > 0,
+                          va("%s: %d melee swish(es) heard while the running arms counted (some)", c.name, running));
+                if (c.trigger == 3)
+                {
+                    const bool held = weapons::heldSlot(HAND_MAIN) >= 0 &&
+                                      weapons::heldSlot(HAND_MAIN) != weapons::fistSlot();
+                    testCheck(held, va("%s: the axe held (weapon slot %d)", c.name, weapons::heldSlot(HAND_MAIN)));
+                }
+                testNext();
+            }
+            return;
+        }
         case TestKind::Crouch:
         {
             // The server's ground speed over the last half second of 2.5 s (the crouch eased in, a sprint reached):
@@ -1140,7 +1245,14 @@ bool runningArms(const edict_t* player)
     {
         return false;
     }
-    return d.swinging || d.intensity > 0.f || (d.good > 0 && d.sinceGood <= chainGap()) || d.alternation >= limits().alt;
+    // (sprintsnd: or the hands mirroring each other this move: the very first swing, before a pump is judged)
+    return d.swinging || d.intensity > 0.f || (d.good > 0 && d.sinceGood <= chainGap()) ||
+           d.alternation >= limits().alt || mirroredNow(d);
+}
+
+bool armsInTurn(const edict_t* player)
+{
+    return runningArms(player) && mirroredNow(detector);
 }
 
 void noteSwish(const edict_t* player)
@@ -1148,6 +1260,17 @@ void noteSwish(const edict_t* player)
     if (player && player == progs::localPlayer())
     {
         ++detector.swishes;
+        Con_DPrintf("armrun: a melee sound: running arms %d, in turn %d, hands %.2f %.2f m/s, cos %.2f\n",
+                    runningArms(player) ? 1 : 0,
+                    armsInTurn(player) ? 1 : 0,
+                    static_cast<double>(glm::length(detector.rel[0])),
+                    static_cast<double>(glm::length(detector.rel[1])),
+                    static_cast<double>(glm::dot(detector.rel[0], detector.rel[1]) /
+                                        za::max(1e-4f, glm::length(detector.rel[0]) * glm::length(detector.rel[1]))));
+        if (runningArms(player))
+        {
+            ++detector.swishesRunning;
+        }
     }
 }
 

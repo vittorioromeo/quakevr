@@ -439,8 +439,11 @@ void VR_Swish_Frame (Ent self, float xHand, Ent b)
 	}
 	// b.mh_sw_armed = FALSE; // (once a motion)
 	b.set (&qfields::mh_sw_armed, 0.0f);
-	// (pouchspeed: arms swinging in turn for the arm-swing sprint are running, not a blow: no swish)
-	if (qvr::armrun::runningArms (PROG_TO_EDICT (self.ofs ())))
+	// (pouchspeed: arms swinging in turn for the arm-swing sprint are running, not a blow: no swish. sprintsnd: a
+	// motion that reached attack speed (its peak 1: the landing speed) with the other hand not mirroring it is a blow,
+	// sprinting or not: its swish heard)
+	if (qvr::armrun::runningArms (PROG_TO_EDICT (self.ofs ())) &&
+	    (E (b)->mh_sw_peak < 1.0f || qvr::armrun::armsInTurn (PROG_TO_EDICT (self.ofs ()))))
 	{
 		Con_DPrintf ("melee swish: hand %g quiet, the arm-swing sprint's running arms\n", static_cast<double> (xHand));
 		return;
@@ -538,8 +541,10 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 		// return;
 		return;
 	}
-	// (pouchspeed: arms swinging in turn for the arm-swing sprint are running, not a stroke: no whoosh, no waking)
-	if (qvr::armrun::runningArms (PROG_TO_EDICT (self.ofs ())))
+	// (pouchspeed: arms swinging in turn for the arm-swing sprint are running, not a stroke: no whoosh, no waking.
+	// sprintsnd: only while the two hands mirror each other this move; a punch, slap or weapon swing at attack speed
+	// while sprinting, or just after, whooshes)
+	if (qvr::armrun::armsInTurn (PROG_TO_EDICT (self.ofs ())))
 	{
 		return;
 	}

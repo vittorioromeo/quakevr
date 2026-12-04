@@ -301,8 +301,8 @@ za::Vector<Item> pageDebugViews()
                   "keys and the setting put back. Flat screen only."),
         command("Rig Studio: Compare the Skin Retry Off and On", "vr_rigstudio;vr_rigstudio_test_skinretry")
             .help("vr_rigstudio_test_skinretry: the subject held in its Aim then its Carry key, each with "
-                  "vr_agarms_skin_retry 0 (the elbow's second try ignoring its upper arm's skin, as before, the "
-                  "default) then 1 (it counts): both elbows and hands, how often the retry fired and took its elbow, how far each "
+                  "vr_agarms_skin_retry 0 (the elbow's second try ignoring its upper arm's skin, as before) then 1 "
+                  "(it counts, the default; Arms IK: Skin Retry rows on the Tunables page): both elbows and hands, how often the retry fired and took its elbow, how far each "
                   "moved; a screenshot at each. The keys and the setting put back. vr_agarms_retry_stats counts the "
                   "retries of every armed model in play. Flat screen only."),
         command("Rig Studio: Test Keys on the Authored Rig", "vr_rigstudio;vr_rigstudio_test_rig2anim")

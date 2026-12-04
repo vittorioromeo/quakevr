@@ -22169,3 +22169,180 @@ if I bend over like I'm doing a sit-up in real life, it doesn't really match my 
   full list as before; `vr_poserec here back` asks 4 poses).
 - **Open**: the sit-up's angle comes from the eye height and the head's nod only; a crunch with the head held back would
   read lower. His four recordings would tell how far off a real crunch is.
+## calibux2: the calibration figure's poses exact, a black front board with the title, the figure fixed in the world (branch agent/calibux2, 2026-12-04)
+
+His VR notes (2026-12-04 17:21): the figure's shoulders too close together; the poses not exact (arms up not fully
+straight; in the elbow and wrist circles the elbows, forearms and upper arms moved too); the "VR Calibration" title on
+a black screen in front again (the auxiliary text staying on the right); the figure static, just in front of that panel.
+
+- **Exact arms** (avatar::Subject::exactArms, upperWay; vr_avatar.cpp solveArm): for the demonstration figure only, each
+  upper arm exactly along the pose's way at its bone's length, the forearm on to the wrist, the clavicle turned as for a
+  straight arm along the upper arm (a hanging upper arm never shrugs), no stretch, shoulder reach, soft reach or wrist
+  ease. caldemo::Pose::arms / upper / fore (Body Calibration's ghostPose sets them from ghostArm): each wrist goes at
+  shoulder + upper * its length + fore * its length, from the figure's shoulders and bone lengths as last posed (stored in
+  the pose's frame), and the controller is placed so the drawn hand points along the pose's hand way with its wrist
+  exactly there (the hand is rigid on its controller: solved once, turned and moved, solved again). Stand hangs the arms
+  8 degrees out (clear of the model's sides); T-Pose holds the controllers palm down (their tops forward).
+- **Shoulders**: the figure's shoulder offset "out" is never less than the body model's own (defaultArms), whatever a
+  calibration measured; his arm lengths kept. With the default arms the figure's shoulders are 0.38 m apart, the same as
+  your own body's (the stickman's 0.19 m only guesses the first frame now).
+- **Front board** (make_vrcalibration_map.py, map rebuilt with --compile): a black panel in a frame on the north wall
+  (x -48..48, z 16..116, 6 out over the wainscot's bands), "VR CALIBRATION" at its top; the east board lost its title,
+  its other lines moved up. `vr_menu_path_check maps/vrcalibration.map`: 3 found, 0 missing.
+- **The figure's place** (caldemo anchor): fixed in the world when it is first shown (unseen 0.3 s, or the vr_caldemo
+  command begun): 1.7 m ahead of where you looked then, on the floor under you; in the calibration room at the map's
+  place for it, an info_null with "_caldemo" "figure" (0 134 0, angle 270: just in front of the front board, facing the
+  calibration spot, 4.1 m from it). caldemo::textDrop: in the room the calibration's floating words go 0.14 m above the
+  eyes at 0.9 m (about 9 degrees up: before the board, above the figure's head) instead of below them (setup's view
+  texts, Body Calibration's, Floor Calibration's).
+- Tests: `vr_caldemo_test` 170/0 (new: each pose's upper arm and forearm within 3 degrees of the pose's, each wrist at its
+  hand within 1 cm; three motions swept over 48 frames: the arm circles' elbows bent at most 1.3 degrees, the Elbows
+  step's upper arms moved 0.00 degrees while the forearms waved 43, the Wrists step's upper arms and forearms 0.00 while
+  the hands bent 43; in the room the figure at its place; then, placed as anywhere but the room, you turn 90 degrees and
+  walk 1.02 m: it moved 0.000 m and turned 0.0), vr_floorcal_test 65/0, mp_avatarcal 10/0.
+- Open: in the room the figure stands 4.1 m away (his "just in front of the black panel"); closer means moving FIG_Y in
+  the map script (the board stays). Outside the room the words still float below the eyes, over the figure's chest.
+## skinretry2: the natural solve's skin retry tuned and on by default (branch agent/skinretry2, 2026-12-04)
+
+Follows skinretry (his words 2026-12-04: "Please tune it if it doesn't cause other problems").
+- **What changed** (`vr_agarms_skin_retry 1`, now the default; solveArmCore, vr_agarms.cpp): the retry's inner-skin
+  cost weighed `vr_agarms_skin_retry_weight` (3; skinretry's natSkinRetry 10) times bodyWeight and its pole
+  `vr_agarms_skin_retry_pole` (20) times natPole more, both eased in over `vr_agarms_skin_retry_ease` (2) units of the
+  first solve's skin in past the slack and over `vr_agarms_skin_retry_time` (0.5 s) in and out (a pose that puts the
+  skin in at once, or takes it out, still eases: each arm's share kept in Ent::retryShare, its step in Limits). The
+  retry keeps the elbow's rate limit (vr_agarms_elbow_rate) but not its last place's cost (Limits::noPrevCost: one
+  resting place per pose, not two by history as skinretry's first try had), its elbow is kept whatever its depth, and
+  the hand's turn out is solved with the same costs (no switch between two solves as it clears). Tunables page rows
+  "Arms IK: Skin Retry Weight/Pole/Ease/Time". `0` the old path exactly; `2` skinretry's history-free retry, to compare.
+- **Tools**: `vr_agarms_retry_stats` (with `every N`) also prints per arm `step e N X on N X all X jump e X all X` (the
+  elbow's step a frame in chest space at the retry's starts/stops, while it runs, every frame; "jump": the retry's own
+  move vs the old path solved from the same history, its change from the last solve: the jump with the pose's own
+  motion left out) and `skin A/B most C/D hand E/F (n)` (the fired frames' upper-arm skin left in the torso and the
+  hand's turn out off its grip, this setting's / the old path's).
+- **Before / after** (scratch `skinretry2_*`; "before" = skinretry as shipped behind 1, now `2`):
+
+  | check | before (skinretry, 2) | after (1, tuned) |
+  |---|---|---|
+  | vr_rigstudio_test_xbowelbow | 6/3, Aim elbow -3.04, 84 deg off pole | 9/0, -5.90, 46 deg (0: -5.93, 46) |
+  | _armradius (knight 4) / _posekeys (grunt 4) | 5/0 / 14/0 | 5/0 / 14/0 |
+  | _skinretry, 10 subjects (xbow, dguard, grunt/enforcer/knight/hknight 4 and 13) | 5/0 each | 5/0 each |
+  | test 231 | 247/0 | 247/0 |
+  | 231 retry's jump at starts/stops: xbow R, xbow L, dguard R, dguard L | 9.14, 9.41, 11.48, 12.50 | 0.93, -, 0.00, 0.00 |
+  | 45 (sets 1-17) jump at starts/stops: grunt R, L | 7.47, 9.30 | 0.05, 0.69 |
+  | skin in torso where it fires, avg new/old: xbow R; grunt L | - | 0.87/0.92; 0.73/0.73 |
+  | hand's turn out off its grip, avg new/old: xbow R; grunt L; grunt R | - | 0.85/0.89; 0.51/0.67; 0.36/0.34 |
+
+  The raw elbow step at the retry's starts/stops is dominated by 231's key switches (0: dguard R 6.94, xbow R 3.74;
+  1: 6.94, 2.47). The deepest cases are unchanged (most 4.74 / 3.99 either way): the pole keeps the elbow and the
+  hand's turn out clears them, as with 0. Studio: crossbow knight Aim right elbow 0.07 from 0 (hand identical, clear
+  0.90 either way); death guard, enforcer, death knight, knight 4 identical; grunt 4/13 and knight 13 within 0.10 units
+  (hand) / 0.04 (elbow), the retry firing in none of their settling frames (settle history: 21 vs 13 frames).
+  Sheet: kit review/skinretry2/crossbow_aim_v2_v1_v0.png (rows 2, 1, 0; left Aim as shipped, right the old radius).
+- **Sweep** (xbowelbow Aim elbow, ease 1, no time ease): weight 10 pole 0 -3.97 (never still), 5 -4.05, 2 -5.00,
+  1 -5.48, 0.5 -5.71; pole 2 barely helps (w5 -4.25); w2 p10 -5.75, w3 p20 -5.88, w1 p5 -5.83. Without the time ease
+  every weight left a 1.17 jump at a start (a key switch putting the skin in at once); w3 p20 with time 0.25 still
+  1.17, with 0.5 0.93; w1 p5 e2 t0.25 0.53 but a smaller gain (grunt L hand 0.63/0.71).
+- Open: grunt right's hand turns out 0.02 more on average over 22 frames of test 45 (noise level). Raising
+  _weight raises the crossbow knight's Aim elbow again (the skin-clear place is above).
+## propguns2: an open super shotgun prop's bayonet mount on its barrels; a revolver prop's spent casings and loaded rounds (branch agent/propguns2, 2026-12-04)
+
+His VR notes 2026-12-04 17:14, 17:17, 17:48 (vrtesthall_2026-12-04_17-13-59, _17-48-18): the ring marking the bayonet's
+mount on a broken-open super shotgun prop floated where the shut gun has it (the bayonet itself followed the barrels,
+propguns); a revolver prop's ejector threw out only its live rounds, not its spent shells; rounds loaded into an emptied
+revolver prop counted but its cylinder stayed drawn empty.
+
+- **Mount ring.** setupWorldRails (vr_view.cpp: the mounts on guns lying about, in flight, stuck, carried as props) passed
+  no open angle to placeRail: now `worldSsgOpen(net)` (the one angle setupWorldSsgs, the lying bayonet and propGun use),
+  so placeOnMount carries it down with the barrels (ssgCarry) as the bayonet. `vr_attach_report`'s rail lines now have
+  a gap too (the mount's own point, railMount; turned with the barrels for a lying open super shotgun).
+- **Spent casings.** VR_Revolver_Eject skipped the casings under the free-gun bracket (no gun in the hand to throw them
+  from). Now `server::sendEjectGun` sends QVR_SVC_EJECTOTHER with the gun's entity (past the players': an older client
+  ignores it) to every client that sees the gun; the client (vr_shells.cpp, Pending::gun) throws them out of its
+  chambers as setupWorldRevolvers draws it swung out (`view::worldRevolverChamber`: its crane's swing, its cylinder's
+  turn), the hand's revolver path otherwise (the ejector's stroke, kind 1, pushed flag). None if the gun isn't drawn
+  swung out on that client (out of sight; past maxWorldRevolvers).
+- **Loaded rounds drawn.** A round in a hand already went into a chamber (reloadFreeRound -> VR_Revolver_LoadInto). A
+  loose round dropped into the open cylinder (VR_Reload_PropRound -> VR_Reload_IntoProp) raised only .wi_clip: the
+  chambers (.wi_rv, which every view draws: revolverRecordByte) stayed empty. Now it fills empty chambers
+  (VR_Revolver_Sync to the new count, at most the empty ones) and PropRoom wants an empty chamber (as the hand's).
+- **Every action, prop vs hand** (test 88): close (push home), spin, eject (spent first, then live; casings), load one
+  held, a pair held (vr_revolver_shell_pairs), one dropped, one held into a revolver carried as a prop: count and
+  chambers agree each time and the view draws them.
+- **Test**: `vr_systems_test 88` 17/0 (was 11/0): new load (4 cases) and drawn (2): "held one: clip 1, 1 in chambers;
+  held pair: 3, 3; dropped in: 4, 4; carried as a prop: 5, 5", "drawn with 5 shells (5 loaded, swung 95); 1 spent
+  casings thrown out of it" (1 frame after loading). Before (by the code): dropped in 4 count / 3 in chambers, 0
+  casings. `vr_test_propguns_shots 1` (test-only cvar) ends it with two screenshots and `vr_attach_report` (open, then the
+  super shotgun shut and the revolver emptied): the super shotgun's mount and bayonet at one point both times, the mount
+  5.5 units apart open vs shut (rail gap 0.00). Shots (low-impact run, low-res mock eyes): scratch only.
+  sysweap2 (76), syshands (71): see the report.
+- **Open**: the open lying revolver's own mount reports a 3.09-unit gap in vr_attach_report (the shut one 0.00):
+  probably its muzzle-anchor shift for the entity's frame while its parts draw frame 0; not checked in VR.
+- Files: Quake/vr/vr_view.cpp (worldSsgOpen, setupWorldRails, noteAttachSeen, worldRevolverChamber), vr_shells.cpp,
+  vr_server.cpp/.hpp (sendEjectGun), vr_protocol.hpp; Quake/game/vr_revolver.cpp, vr_reload.cpp
+  (IntoProp, PropRoom), vr_propguns_test.cpp.
+## sprintsnd: a blow while arm-swing sprinting sounds (branch agent/sprintsnd, 2026-12-04)
+
+His VR note (2026-12-04 17:26): with Arm-Swing Sprint on, a punch or melee swing while sprinting made no sound either; only
+the sprint's own arm swings should be quiet. pouchspeed's gate muted VR_Melee_Whoosh and VR_Swish_Frame's soft swish
+whenever qvr::armrun::runningArms held, and that holds for the whole sprint and its ramp down (intensity > 0, the chain
+gap, the averaged alternation), so every blow in that time was silent.
+- **Now** (vr_melee_bash.cpp, vr_armrun.cpp): the detector keeps this move's hand velocities (head-relative, body frame);
+  `armrun::armsInTurn` = runningArms and the two hands mirroring each other right now (the slower at least half the
+  faster's speed, at least 120 degrees apart, the faster over 0.3 m/s: mirrorShare / mirrorCos / mirrorLeast). The
+  whoosh (attack speed: a punch, slap or weapon stroke) is quiet only then. The soft swish is quiet with the running arms
+  only below attack speed (its peak under 1, the landing speed) or mirrored. runningArms also counts the hands
+  mirroring now (the very first swing, before a pump is judged, made one soft swish). Hits were never gated
+  (VR_Swish_Blow from a landing, the hit sounds). `developer 1` prints "armrun: a melee sound: running arms, in turn,
+  hands m/s, cos" for each melee sound of the local player.
+- **Limit**: a fast one-two (jab and cross with the other hand pulling back as fast) while the stick moves with the
+  sprint on can read as running arms and stay quiet.
+- **Tests**: vr_armrun_test 60/0 (new Punch cases: 5 s sprinting with no melee sound, then a punch at once, a punch 0.3 s
+  after the pumping stopped, an axe chop: 6, 4 and 3 sounds heard while the running arms still counted; before the fix
+  none could be); melee_phase_test 7/7 (vr_armrun is 0 by default: melee without it is unchanged).
+
+## propguns3: the open lying revolver's mount gap was the super shotgun's hinge turn (branch agent/propguns3, 2026-12-04)
+
+Follow-up to propguns2: vr_attach_report gave the bayonet's mount on an open revolver lying about a 3.09-unit gap (the
+shut one 0.00), which looked like the super shotgun's floating ring again.
+
+- **Cause.** U_QVR_SSGOPEN means two things: a super shotgun broken open, and (wpnstate) a heavy revolver swung out, with
+  its chambers' byte. `worldSsgOpen` (vr_view.cpp) read only the flag, so an open revolver got the super shotgun's open
+  angle. placeRail and placeAttachment ignored it (ssgCarry turns a super shotgun only), so the mount and a bayonet were
+  drawn on the barrel. But noteAttachSeen turned the revolver's mount point down about the super shotgun's hinge
+  (ssgTurnWorld), so the 3.09 gap was in the measurement. propGun also handed that angle to the revolver's load path.
+  Checked and ruled out: the muzzle anchor's frame (the gun's frame 0, its anchor shift 0.00 with a stale-pose reset
+  tried and backed out).
+- **Fix.** `worldSsgOpen(net, model)`: the angle for a super shotgun's model only (setupWorldRails, the lying
+  attachments, propGun).
+- vr_attach_report lines end in `frame=` (the gun entity's frame); `view::drawnAttachGap(where, ent)` (tests) reads a gap.
+- **Test**: `vr_systems_test 88` 19/0 (new: mount: the open and shut revolvers' mounts 0.00 / 0.00, which failed before
+  this fix with 3.09; the open super shotgun's mount and bayonet 0.00 / 0.00). syshands (71) 3/0. A revolver in the hand
+  never had the turn: its rail gap has no hinge angle (rail_hand_*); not run in VR.
+## ropevr2: a carried rope piece kept in the fist walking and turning; the metal pole less blue (branch agent/ropevr2, 2026-12-04)
+
+His VR notes 2026-12-04 a) and c). b) (the VR Tarzan swing after the cut losing its momentum) is NOT done: out of budget
+before it was looked at.
+
+- **a) The carried piece lagged the hand** (vr_climbrope.cpp shownOf / throughFist). Two causes, both measured by the new
+  stage 9 of vr_rope_touch_test (the piece carried while the mock walks with the stick 72 frames, turns smoothly 72
+  frames, then snap-turns 45 degrees): (1) the drawn points were made once a frame, at its first ask, before the hands
+  were placed: throughFist put the carried point in last frame's fist (2.81 units off the drawn fist walking, 2.24
+  turning, 21.8 after a snap turn); (2) the rest of the piece is where the server laid it off its hand a tick off the
+  drawn one (behind it turning; ahead of it walking in the mock): ~2.8 units walking. Now the points between the
+  messages are kept (`lerped`) and your own carried piece is put through the fist again whenever the drawn fist moved
+  (`fistAt`/`fistDir`), and first every point is moved on by its own last move (the last two messages') for the ticks
+  the carried point is off the fist (-2..2; a point never led past 1.5x the fist's lead: a fold flipping on the floor
+  is not run on): a hanging part goes with the hand, a swinging part swings on, a part lying still stays.
+  After: the carried point 0.00 off the drawn fist in all four phases; the points 3-6 either side of it against the
+  server's of the tick whose hand was where the drawn fist is: 0.59 on average walking (one frame's floor fold 4.5),
+  0.19 turning (0.69 at most), still 0.08. The snap turn's tail stays where the server has it (its physics swings it
+  over, 4.0 on average over the 23 frames after it) while the carried point and its neighbours go with the fist.
+  Your own hand only (other players' avatars unchanged, as ropephys2).
+- **c) The metal pole's blue toned down**: new tunable `vr_rope_pole_blue` (0.5; 1 the old look, 0 grey steel; Settings
+  > tunables row "Metal Pole Blue Tint"). The pole's albedo (0.16 0.23 0.33) eased towards a grey that the shader's own
+  bluish steel tint brings out as grey of the same brightness (metalPoleAlbedo): drawn luma kept (0.201), the blue
+  over it halved (0.179 -> 0.089). No screenshot taken (budget); metalPoleShade untouched.
+- **Tests**: vr_rope_touch_test 20/0 (6 new checks: the carried point in the drawn fist still / walking / turning /
+  after a snap, the piece with the fist on average walking and turning, at most 1 unit), vr_rope_cut_test 27/0.
+  Not run: the rope climb plays (rope_climb_test.sh) and vr_rope_test (shownOf's other users see the same points for
+  every rope but your own carried piece).

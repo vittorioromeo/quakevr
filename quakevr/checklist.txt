@@ -16,6 +16,18 @@ VR: lay two shotguns side by side on a table, one full: a shell held at the empt
 Flat-screen: Rig Studio on AD's crossbow knight, Pose Keys on Aim: the right elbow still sits well below the shoulder (the skin retry is off by default); Debug > Rig Studio "Compare the Skin Retry Off and On" prints each elbow, hand and how often the elbow's second try fired with vr_agarms_skin_retry 0 and 1 (1 raises that elbow). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
 Flat-screen: hold a grenade (G) and walk into a wall, then face it at a slant: the grenade and the hand stay out of the wall, pushed back towards you like a held gun; arm and throw it there: it leaves from in front of the wall at full speed {tags:flatscreen,weapons} {test:grenwall}
 Flat-screen: take the bayonet off the shotgun and carry it in your fist; in Debug > Tunables > Flatscreen set Loose Bayonet Thrust Elbow Out 30 (and Path Out 4): V's thrust with the loose bayonet keeps the elbow off the screen's centre and still ends on the crosshair, while a sword's, a dagger's and the bayonet shotgun's V thrusts look as before (they follow the Blade Thrust rows only) {tags:flatscreen,weapons} {test:attach_bayonet}
+VR: With Arm-Swing Sprint on, sprint by swinging your arms for a few seconds: no swish or whoosh while the arms swing in turn; then, still running or right after stopping your arms, throw a fast punch, an open-hand slap and an axe chop: each whooshes (and sounds its hit on a target) as it does standing still. {tags:vr,weapons} {test:vr_armrun}
+VR: Put a bayonet on the super shotgun, break it open and drop it: the small ring of the bayonet's mount stays under the open barrels with the bayonet, not floating where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
+VR: Fire the heavy revolver a few times, open its cylinder and drop it, then press its ejector rod: the spent shells fly out of the cylinder too, not only the unspent ones. {tags:vr,weapons} {test:prop_guns}
+VR: Empty a dropped revolver's open cylinder, then load rounds into it (held in your hand, a pair from the pouch, or dropped in; also while holding it by the barrel in the other hand): each round shows in its chamber. {tags:vr,weapons} {test:prop_guns}
+Flat-screen or VR: fight Arcane Dimensions' crossbow knights and death guards: when one aims or swings, its upper arm no longer sinks into its chest and its elbow stays low near where the pose puts it, without the elbow snapping up or down as the arm nears the body. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_fight}
+Flat-screen: in the Rig Studio on the crossbow knight (Aim key), the right elbow sits well below the shoulder as before; Debug > Rig Studio "Compare the Skin Retry Off and On" shows both elbows and hands nearly identical. {tags:flatscreen,enemies} {test:rigstudio_armradius}
+VR: In the calibration room, a black board straight ahead has "VR CALIBRATION" at its top, the calibration's words float in front of it above the demonstration figure, and the board on your right still says where each calibration is in the menus. {tags:vr} {test:vrcalibration}
+VR: During VR Calibration the demonstration figure stands still just in front of the front board: walk a step and turn away, and it stays where it was, facing the middle of the room. {tags:vr} {test:vrcalibration}
+VR: Body Calibration's figure does each pose exactly: arms fully straight in Arms Up, Forward, T-Pose and the big circles, upper arms still and only the forearms waving in Elbows Still, only the hands bending in Wrists, and its shoulders look as wide as its body. {tags:vr} {test:vrcalibration}
+VR: on vrropes, cut a rope and pick up the loose piece in your fist, then walk with the thumbstick and turn (smooth and snap): the piece stays in your hand, no lag behind it {tags:vr} {test:vr_rope_touch_test}
+VR: on vrropesdemo, the metal poles over the lava trench look less blue than before but still blue-tinted (Metal Pole Blue Tint, vr_rope_pole_blue 0.5; 1 is the old look) {tags:vr,flatscreen} {test:vrropesdemo}
+VR: Open the heavy revolver's cylinder and drop it (also hold it by the barrel in the other hand): the small ring of the bayonet's mount stays on the barrel, with or without a bayonet on, open and shut. {tags:vr,weapons} {test:prop_guns}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -149,27 +161,15 @@ VR: with Arm-Swing Sprint on, run with the stick while swinging your arms in tur
 VR: lie down flat on your back (face up), then raise your head and shoulders to look down at your legs and the ammo pouch and hold it: you stay lying down (never a crouch), the drawn body stays on its back with the hips on the floor towards your feet, and your hands find the hip holsters and the pouch at your hips. Sit up fully or stand up: you get up as before. Then lie on your belly and get up onto all fours: you get up at the usual height. If raising your head still gets you up, tell me your Body > Lying on the Back > Get Up Height (now 26). {tags:vr,body,weapons} {test:vr_prone_roll}
 ## Climbing and ropes
 VR: Reach slowly for a hanging rope or chain with an empty hand: it moves only when your hand model actually touches it (no minimum speed), a little, and you can still grip it while it sways. {tags:vr} {test:ropecut}
-VR: Cut the CUT ME rope with the axe, then kick and push the loose piece around: it keeps its length and its braid doesn't slide along it; grip it with an empty hand: your fingers close round it as when climbing a rope, and it runs straight through the middle of your fist. {tags:vr,weapons} {test:ropecut}
-VR: Toolgun, Spawn > Props > Ropes > Two-Point Chain: shoot a wall, then the far wall: an iron chain (links, not a rope) sags between them; its preview while aiming is a chain too. Hang under it and go hand over hand, push it with your hands, shoot it (sparks), save and load: still there, still a chain {tags:vr} {test:toolgun_twochain}
-VR: in the start hub, on the lookout's deck a wooden doorway stands at the west edge with a beam on top sticking out; with the toolgun (Rope Length 352, set by the scene) hang a rope from the beam's end, climb it hand over hand to the top: your feet end up above the deck, and a jump looking ahead lands you on the deck through the doorway without grabbing or mantling; walking through the doorway on the deck never bumps your head. {tags:vr} {test:vrstart_lookout_rope}
 Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
-VR or flat-screen: climb and swing the Beat 1 vertical chain at the start of vrropesdemo into the catwalk ledge, side pillars, walls, and floor — check that both the climbed upper chain and the free tail below your hands wrap around ledges and stay cleanly out of all solid geometry. {tags:vr} {test:vrropesdemo}
-VR or flat-screen: cut the doorway ropes in Beat 3 of vrropesdemo with the dagger and watch the cut halves fall against the walls and floor — they settle smoothly to stillness instead of wiggling or jittering perpetually. {tags:vr} {test:vrropesdemo}
 Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
-VR or flat-screen: swing, climb, and push a hanging chain (such as Beat 1 or Beat 2 of vrropesdemo) into walls, ledges, and the floor — individual chain links stay locked at their fixed positions along the chain without sliding, popping, or flipping orientation as it bends and collides. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading
 ## The nailgun and the ammo pouch
-VR: with the nailgun and the thunderbolt in hand (every reserve full, the pouch split in halves), pull a gun's magazine out and put it back in the pouch: it goes in at once with no full-up sound; a second extra magazine is refused. {tags:vr,weapons} {test:holster_ammo}
 ## Heavy revolver
 ## New gun models
-VR: an armed grunt and AD's rocket soldier hold the new rocket launcher (grip in one hand, the other under the front), and in your hands it sits with one hand on the pistol grip and the other on the leather wrap; its magazine is a deep closed box along the tube's right side, held between the two riveted brass rings that wrap over it; fire it: the back-blast comes out of the bell at the back. {tags:vr,enemies,weapons} {test:rocket_soldier_launcher}
-VR: the AD grenade soldier's launcher in your hand: it sits like the burst rifle (pistol grip in the hand, the off hand under the drum's front), the muzzle ring's bore is empty and dark, the bayonet mount (and a grunt's bayonet) sits under the muzzle ring, never in the bore; fire it and the grenades leave the muzzle's middle; the two grunts before you hold it with both hands {tags:vr,enemies,weapons,mods} {test:ad_grenade_launcher}
 ## Guns on the floor
-VR: Open the heavy revolver's cylinder and drop it on the floor: push the cylinder home from below with your empty hand, swipe across it to spin it, press its back (the ejector rod) to throw the shells out; all as with the revolver in your hand. {tags:vr,weapons} {test:prop_guns}
-VR: Hold the open revolver by its barrel in one hand (as a prop) and push its cylinder home, spin it or press its ejector rod with the other hand. {tags:vr,weapons} {test:prop_guns}
-VR: Drop the open revolver and push it against a wall by its swung-out cylinder: the cylinder doesn't go through the wall. {tags:vr,weapons} {test:prop_guns}
 VR: Put a bayonet on the super shotgun, break it open and drop it: the bayonet stays on the open barrels (drawn and when it lands or stabs by its point), not where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
 ## Items in the hand
 
@@ -179,8 +179,6 @@ Take a bayonet off a shotgun and hold the loose bayonet in your hand; stab a gru
 VR: a loose bayonet held in a torch's fire glows and its stab sets a monster alight; fit it on a gun and take it off again: still hot and still bloody {tags:vr,weapons} {test:attach_bayonet}
 ## Loose bayonets thrown
 ## Hot blades
-VR: hold a loose bayonet with its tip in a torch's fire until it glows: the hand holding it does not catch fire while only the blade is in the flame {tags:vr,weapons} {test:blades}
-VR: put the shotgun's bayonet, or the dagger fitted as a bayonet, into the torch's fire: the fitted blade glows, not the whole gun {tags:vr,weapons} {test:blades}
 ## Stabbing and sticking
 VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the blade or barrel away from the handle: the hand stays where you grabbed (grabbing near the handle still snaps to it), and once pulled out you keep holding it there. {tags:vr,weapons} {test:embed_stab}
 ## Dropping blades
@@ -190,7 +188,6 @@ VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the bla
 ## Shoving grunts
 ## Hits on you
 ## Armed humanoids
-VR: Walk round the weapon-colour lineup: each nail humanoid's backpack is grey too, and the knights' grey plates read as steel next to their pale blue thunderbolt colour (if the two look alike, say so) {tags:vr,enemies} {test:humscheme_lineup}
 ## Survival Arena
 Play the arena a while: it feels good and each new wave starts without a hitch; note anything to improve. {tags:vr,enemies,arena} {test:arena_run}
 Debug > Tools > Arena Wave Editor: build a wave with an armed grunt, dual axes, red armour and infected with shambler, save it, assign it to Normal and play from wave 1: the panel is readable, laser, stick scrolling and panel keys work. {tags:vr,enemies,arena,tools} {test:vrarena_calm}

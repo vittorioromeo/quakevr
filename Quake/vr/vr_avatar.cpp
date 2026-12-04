@@ -1547,8 +1547,18 @@ void solveArm(Body& b, int side, const HandPose& handPose)
                                                           : (boneLength(upper, fore) + boneLength(fore, hand)) * b.m2w;
     const glm::vec3     restShoulder = c.pos + rest * (localOffset(upper) * b.m2w);
     const bodycal::Arms arms         = detail::arms();
-    c.rot = clavicleTurn(wrist - restShoulder, lateral, chestUp, chestFwd, armLen, arms.rise, arms.swing, lengths.calibrated) *
-            rest;
+    // (calibux2: the demonstration figure's exact arm turns its clavicle as a straight arm along its upper arm would)
+    const bool      exact    = posingOther() && subject->exactArms;
+    const glm::vec3 upperWay = exact ? safeNormalize(subject->upperWay[side], -UP) : glm::vec3{0.f};
+    c.rot                    = clavicleTurn(exact ? upperWay * armLen : wrist - restShoulder,
+                                            lateral,
+                                            chestUp,
+                                            chestFwd,
+                                            armLen,
+                                            arms.rise,
+                                            arms.swing,
+                                            lengths.calibrated) *
+                               rest;
     // The elbow's axes below (its pole: down, back; the tuck, the spread, the wrist's ease): the chest's, without the
     // crouched trunk's forward lean (Body::unlean; crouchads, his note 2026-11-30: "the elbow/arms are all crooked"
     // crouched on the sights). Leant 46 degrees forward in a full crouch, the chest's down pointed back and its back
@@ -1652,15 +1662,15 @@ void solveArm(Body& b, int side, const HandPose& handPose)
             d -= reach;
         }
     };
-    if (lengths.calibrated)
+    if (lengths.calibrated && !exact)
     {
         reachOut();
     }
-    const float stretch     = CLAMP(1.f, d / (a + l), maxStretch);
+    const float stretch     = exact ? 1.f : CLAMP(1.f, d / (a + l), maxStretch);
     armEase.stretched[side] = stretch;
     a *= stretch;
     l *= stretch;
-    if (!lengths.calibrated)
+    if (!lengths.calibrated && !exact)
     {
         reachOut();
     }
@@ -1675,7 +1685,7 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // arm) the arm goes on easing straight towards the wrist, solved for the soft reach's point on the way to it
     // (`ikWrist`), not straight at once (which snapped the other arm 8 cm as its shoulder's reach ran out).
     glm::vec3 ikWrist = wrist;
-    if (const float s = CLAMP(0.f, vr_body_arm_soft.value, 0.5f); s > 0.f && d > (a + l) * (1.f - s))
+    if (const float s = exact ? 0.f : CLAMP(0.f, vr_body_arm_soft.value, 0.5f); s > 0.f && d > (a + l) * (1.f - s))
     {
         const float reach = a + l, from = reach * (1.f - s), band = reach * s;
         const auto  soft = [&](float at) { return from + band * (1.f - za::exp(-(at - from) / band)); };
@@ -1843,7 +1853,15 @@ void solveArm(Body& b, int side, const HandPose& handPose)
             flatElbow           = za::max(flatElbow, w);
         }
     }
+    if (exact)
+    {
+        pole = upperWay;
+    }
     glm::vec3 elbow = twoBone(u.pos, ikWrist, a, l, pole, ropeShare > 0.f ? worldOut : lateral, bend);
+    if (exact)
+    {
+        elbow = u.pos + upperWay * a; // (the forearm on from it to the wrist, whatever the shoulder did since)
+    }
 
     // The hand bone's axes: the drawn hand's (or, without one, the wrist's roll only).
     const glm::mat3 handRot = glm::length(handPose.forward) > 0.5f
@@ -1859,7 +1877,7 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     double (&lastSwivelTime)[2] = armEase.swivelTime;
     float swivel                = 0.f;
     costTrace.want              = easeWrists && !posingOther() && vr_debug_arm.value == 1.f;
-    if (const float limits = easeWrists ? vr_body_wrist_limits.value : 0.f;
+    if (const float limits = easeWrists && !exact ? vr_body_wrist_limits.value : 0.f;
         limits > 0.f && glm::length(handPose.forward) > 0.5f)
     {
         const glm::vec3 axis  = safeNormalize(wrist - u.pos);

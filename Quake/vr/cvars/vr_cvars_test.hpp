@@ -18,6 +18,7 @@ extern cvar_t vr_test_note_tone;
 extern cvar_t vr_test_mic_level;
 extern cvar_t vr_test_modal_answer;
 extern cvar_t vr_test_collect_chamber_off;
+extern cvar_t vr_test_propguns_shots;
 extern cvar_t vr_test_magslide;
 extern cvar_t vr_test_magslide_mode;
 extern cvar_t vr_test_handblood;
