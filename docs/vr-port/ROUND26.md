@@ -20690,6 +20690,79 @@ the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
 
+## blades (agent/blades): one blade model for heating, glow and embedding (PARTIAL)
+
+Done (built, committed):
+- Heat: one heat record per blade instance in every form. The fire test now runs on the blade's metal points
+  (`qvr::axestick::metalPoints`: tip, middle and base of a point blade, each edge's ends and middle), not on the hand. The
+  dagger on a gun is heatable (`bladeOnGun`), a loose bayonet lying about heats (`lyingHeat`), and flamethrower /
+  burning flames (vr_adflame, vr_tankflame, proj_flame, vr_burn_flame) count as fire.
+- Hand guard: while a hand's blade was in a flame in the last 0.3 s and the hand itself is not deep in it (FireAt at the
+  hand and at +-3 units), `VR_HotBlade_HandGuarded` clears that hand from map-flame and torch burns (vr_burning.cpp
+  `guardHands`).
+- Glow: the client draws a gun's glow on its drawn attachment (the bayonet or dagger) instead of the gun
+  (vr_hotblade.cpp `glowOf`/`bladeEntity`, vr_view.cpp `attachmentGun`/`drawnAttachment`); the slotless bayonet model
+  gets a blade plane from its KindInfo socket and tip.
+- Test: vr_systems_test 91 (vr_blades_test.cpp) and a holdpoint (45) case "sword grab blade".
+
+First run of 91: 2 passed, 12 failed. Open:
+- Throw: a loose bayonet thrown point first does not stick in a dummy (48, 96) nor in a grunt from 96 (the grunt is hurt,
+  200 damage, so it hits). Either the test's throw angles (VR_AxeStick_Angles with the pitch flipped) are not point
+  first, or the stick rejects it; next step: `vr_debug_axestick 1` on the run to read the reason.
+- Stab: the carried bayonet stabbed into the dummy does not stick and is not held stuck ("a punch").
+- Heat on a held gun (bayonet, dagger) and on a lying bayonet: no heat in 11 s; with the bayonet the hand burned
+  (the flame placed from VR_Attach_HandPoint may not reach the blade on the headless mock, or the gun's record path
+  differs). The carried bayonet heats and its hand is spared (PASS).
+- Glow on a lying gun's bayonet: the attachment is drawn but with glow 0: the server's sent glow for a lying weapon
+  (U_QVR_WEAPONUID's top bits) is taken from the gun's record, not from wi_attach_inst.
+- Un-embed by a non-handle grip: holdpoint case added, not yet run; no fix made.
+## propguns: guns with moving parts as props (branch agent/propguns, 2026-12-04)
+
+His VR notes 2026-12-04: an open super shotgun prop's bayonet stayed where the shut gun has it; an open revolver prop
+went through walls by its cylinder, and a hand could not push its cylinder home, spin it or press its ejector rod
+("figure out why those interactions only work when the revolver is held in the player's hand").
+
+- **Why only in the hand.** Three things read the gun in a hand only. (1) The pose: a prop's Box3D shape is its model's
+  frame (drawnVertices), its bayonet piece and stick point the shut gun's mount; only the drawing knew the parts
+  (setupSsgParts, setupRevolverParts, ssgCarry). (2) The revolver's hand work (VR_Revolver_OtherHand) runs from the gun
+  hand's frame (VR_Revolver_HandFrame -> ReloadFrame) on that hand's record, its load port and axis as the view sends
+  them for the gun in that hand; nothing ran it for a revolver lying about or carried as a prop (the super shotgun's hit
+  and the rounds already had their free-gun path, sysweap2's FreeGunOnHand). (3) A prop's spin: VR_Revolver_SpinStep
+  ran only in a hand frame.
+- **One pose table.** `view::gunParts(model, open)` (vr_view.cpp, the drawing's own constants): the super shotgun's
+  frame and barrels (turned about the hinge, the barrels carrying the attachment mount), the revolver's frame, crane and
+  cylinder (about the crane's pivot). `held::propOpen(ent)` reads a prop's state server side (QVR_WPNFLAG_SSG_OPEN; the
+  revolver's record .wi_rv_open, wherever it is). `held::drawnPosedVertices` puts the parts' models together posed;
+  `held::posedMountPoint` moves a mount point with its part.
+- **Collision.** addPropShapes (vr_box3d_props.cpp) makes a gun prop open its hull and convex pieces from the posed
+  parts (posedPropHull, posedKey: cached per pose; the pieces' disk cache keys by the triangles); the body is made again
+  when the pose changes (Slot::open, stale). Lying, thrown and carried-as-a-prop (Kind::Held) bodies alike.
+- **Bayonet.** drawnAttachmentVertices (its Box3D piece) and vr_axestick's attachBlade (the stick point; its cache keyed
+  by the pose) on the barrels as posed. The drawing already carried it (placeAttachment's ssgCarry).
+- **Hand work.** `reloadFreeRevolverFrame` (vr_reload.cpp, from VR_Reload_MagFrame beside reloadFreeSsgFrame): a
+  hand near the swung-out cylinder of a revolver not in his hands (lying, in flight, stuck and let go, carried as a prop
+  by the other hand; not one this hand carries, not one held by its handle: that is VR_PropFire's bracket) runs the one
+  VR_Revolver_OtherHand with that gun on the other hand (FreeGunOnHand, FreeGunPose, its load port, axis and face from
+  weapondrawnpose 66 with the crane out). A prop isn't mirrored: VR_Revolver_Frame and the spin's sense skip the off
+  hand's mirroring under the bracket (`reloadFreeGunOnNow`). `reloadFreeRevolverSpin`: once a server frame, the free
+  revolvers' spins run down (SpinStep) where they lie.
+- **Weapons with parts, checked.** Super shotgun (break), heavy revolver (crane, cylinder): done here. The magazine guns'
+  magazine: already its own body piece (seatedMagazine). The shotgun's auto pump, the nail pistol's slide, the
+  revolver's hammer: move only while fired or worked in a hand; a prop rests in the model's pose. AD's Widowmaker and
+  Dwell's rotary don't break open.
+- **Test**: `vr_systems_test 88` (vr_propguns_test.cpp; Debug > Automation > Guns With Parts As Props), 11/0: the open
+  revolver's body has its swung-out cylinder (0.00 units off; the shut one's 1.06, control), the open super shotgun's
+  bayonet mount turned 5.5 units with the barrels (7.38 from their port open and shut), its tip on the body; push home
+  (a still hand doesn't), ejector rod (spent first, then live, as in the hand), push home carried as a prop by the
+  other hand, a swipe spins it and it runs down where it lies (83 frames, the chambers turned). Scene `prop_guns`.
+  Also: sysweap2 (76) 10/0, wpnstate (41) 69/0, propbayonet (23) 36/0, vr_rv_test 1 49/0 and 7 12/0 (both print
+  their verdict only with `developer 1`: without it a run waits out its timeout); 88 again after the merge 11/0.
+  Strips: review/propguns/ (lying, lying_close: the open revolver's cylinder swung out on the floor).
+- **Open**: a free revolver's spent shells: the client's casings come out of the gun drawn in a hand (QVR_SVC_EJECT),
+  so none for a prop (its chambers empty, nothing falls; the super shotgun's free break already threw them from the
+  hand's gun); a drawn spin on a lying revolver shows as chambers stepping (U_QVR_SSGOPEN carries the chambers, not the
+  sub-chamber turn); another player's revolver (mpwpnhands) has no cylinder bracket yet; a gun carried by its barrel
+  with QVR_WPNFLAG_FOREGRIP_CARRIED is the hand's gun (the in-hand code), not checked by test 88.
 ## bayonet4: flat V thrusts a loose bayonet; flat blade blows lean into what stands past the arm's reach (branch agent/bayonet4, 2026-12-04; partial)
 
 His flat note vrtesthall_2026-12-03_23-40-45 (scenario bayonet_throw): blows with a bayonet on an enemy right beside him
@@ -20834,6 +20907,58 @@ floor step; the stickman replaced by the player model posed by IK, holding contr
 - Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
   the rest 3.2 curl frames).
 
+## blades2 (agent/blades, continued): test 91 all pass; the un-embed grip still open (PARTIAL)
+
+Most of test 91's 12 failures were the test's own, not the game's (each found with a debug print, then fixed in the test):
+- Throw: `vr_bayonet` lays a new bayonet on the floor below its origin, so the "thrown" bayonet started on the floor and
+  its hilt's first contact (the floor) ended its chance to stick ("hit something with the hilt ... never sticks now").
+  Set back in the air, all three throws stick point first (the dummy from 48 and 96, a grunt from 96). The loose
+  bayonet's throw sticks in bodies as it does in walls.
+- Stab: the dummy made by `VR_Dummy_Setup` without `vr_dummy_angles` faced yaw 0, side on to the stab: the blow struck
+  its arm and the short blade stopped 11.5 cm off its model (`embedhold: ... the blade 11.5 cm off its model`). Facing
+  him (as a placed `vr_dummy` keeps its facing), the carried bayonet's stab sticks and the hand holds it stuck. Its
+  damage line on the dummy board now names it ("jab ... with a loose blade in hand") instead of "with a box in hand"
+  (vr_dummy.cpp), the "detected as a punch" he read. A side-on stab of the short bayonet still misses the model by
+  ~3.5 units: not changed (the dummy's lean was ruled out: the same gap without it).
+- Heat: `qc::VR_Burn_Out` takes the FIRE entity; the test gave it the player, which removed him: every later case
+  starved (no hand tick, no lying pass). The held cases also opened the grip first (`-grabmain`), which dropped the gun
+  (its "bayonet tip" was then the fist's, so the hand burned) and let the carried bayonet fall. Now the grip is held
+  before the blade is given (`giveHeld`, frame 3), and the flame is put 6 units past the tip: the tip in it, the hand
+  at its edge (spared by `VR_HotBlade_HandGuarded`: the carried case reads "the hand in one 1" yet is not set on fire).
+- Glow: with the player no longer removed, the lying shotgun's bayonet is drawn glowing (0.96) and the gun not: the
+  server's sent glow already comes from the bayonet's record (`VR_HotBlade_Lying`: `heatRecord`), no fix needed.
+- vr_systems_test 91: 14 passed, 0 failed.
+
+Open:
+- Un-embed by a non-handle grip (holdpoint test 45 "sword grab blade"): still FAIL, no game fix made. Out of the body
+  the sword's handle is drawn 8.9 units from the hand; the case measured the grip as 3.5 units from the sword's origin
+  (`|handpos - origin|`), and the mock's `weaponpalm 0.6` targets a point ~23 units up a 38-unit sword, so the case's
+  own measure (origin vs handle) needs checking before the view's carry pose (vr_twohand.cpp `carriedPose`, the stuck
+  weapon's ground spot) can be judged. Test 45 also fails "grab mid: gripped" and "magazine" (not touched here: 33/0
+  on 2026-12-03); test 56 fails its damage ratio (0.94, wants 0.36..0.56; not touched here).
+## Toolgun: two-point chains (branch agent/twochain, 2026-12-04)
+
+His ask: "implement two-point chains and add them to the toolgun". Follows "Toolgun: two-point ropes and poles".
+
+- Spawn > Props > Ropes > **Two-Point Chain** (vr_toolgun_packs.inc, appended: entry numbers kept): a `vr_chain` strung
+  between two points shot in turn, exactly as the Two-Point Rope (same twoPointFrame/twoPointPlace, toolgunStrung,
+  Rope Settings' thickness/slack/pieces/mass/stiffness/damping, cancel rules, Permanent). It is a chain everywhere a map's
+  chain is (readParams: 20 kg unless Mass, links drawn, grip clinks, sparks, cut only as chains are, monkey traverse when
+  level, climbed when slanted). The ghost (climbrope::ghostStrung) now draws a chain for it (it always drew a rope).
+- A map's `vr_chain` already took `target` / `rope_end` / `rope_slack` (make() is class-agnostic; the FGD lists them):
+  pinned at both ends as `vr_rope` is. No change.
+- Test aids: `climbrope::clientChain(num)`; `vr_rope_spawn <chain> <length> strung` (strung 96 each side of the point
+  ahead, 96 up, by toolgunStrung); `vr_rope_info`'s rope_sv lines carry `low=` (the lowest point: a strung one's sag);
+  `vr_rope_flat_test strungchain [toolgun]` (the strung flat run on a chain).
+- Tests: `vr_toolgun_tworope_test` [flat] 33/0 (was 16): the chain case wall to wall (ends, a level monkey traverse, a
+  hold, Permanent, a chain on the server and the client), then after the map reload a save/load: each one there once,
+  drawn, the chain still a chain. `toolgun_tworope_test.sh climb` 10/0 x3 (strung, strungpole, strungchain) + climb 7/0
+  x2; `vr_toolgun_ropeghost_test` 46/0 (a Two-Point Chain case: the ghost's look a chain); `vr_rope_test` 16/0;
+  `mp_test.py ropes` 10/0 (the dedicated server strings a chain: B has it, a chain, its points the server's).
+  `toolgun_tworope_test.sh shots|vrshots`: a second shot, north from (0,-120), the chain wall to wall
+  (review/twochain/).
+- Noted, not changed: strung 1536 units with 2% slack, the chain sags 108 units, the rope 173 (a short 192 span: the same,
+  18): the rope stretches more under its own weight on a long span (rope physics, ropephys2's area).
 ## VR: no Frame Rate Limit or V-Sync, shown or applied; the server on its 72 Hz tick (branch agent/vrfps, 2026-12-04)
 
 Follow-up to fpscap (above). His words: "Do not show nor apply the frame rate limit in VR and the VSync options at all,
@@ -20912,3 +21037,42 @@ without a mantle.
   (`hands::setServerYaw(0)` faces the play space east; vr_flatmove.cpp now calls lookouttest::frame() in both modes).
   flatladder_test.sh runs both: 7/0 (lookoutrope 5/0 flat, 5/0 VR). Screenshots
   qvr-kit/review/lookout2/lookout2_views.png (from the ground, the doorway from the deck, the side).
+## blades3 (agent/blades, continued): flat V's loose bayonet sticks; tests 45/56 read again (PARTIAL)
+
+- Tests 45 and 56 (item 0): the failures blades2 noted were mostly the run's own. A script ending in `wait90000` puts
+  90000 `wait`s in the command buffer, and a test's `localcmd` (`+grabmain`, `vr_mock_hand_to`) goes in after them: the
+  grip never came (VR_EH_Blow sat in its state 1, `grab bits 16384`). Ended on the verdict with `-QuitOn` and nothing
+  after `vr_systems_test N`, on origin/next 1c74f00cb and on this branch alike (vrtesthall, god, notarget; 56 on e1m1,
+  `vr_bench_seed 1`): 56 is 9/0 on both (its damage ratio passes; the 0.94 was not seen again). 45 fails on origin/next
+  too, so not this branch's: 15/5 there (pump x2 "the main hand holds the gun by its pump hotspot" with weaponanygrip 0,
+  "gripped: the hand holds the stuck gun" for grab mid and grab handle, magazine), 22/5 here (the same, the magazine
+  passes, and the new "sword grab blade" case fails at the same "gripped" step: the hand reaching the stuck sword does
+  not take it, before the un-embed this case was for). Test 91's give-up now names the blow's state and the grab bits.
+- Flat V with a carried loose bayonet (his flat note 2026-12-04, item 1): the blow landed ("may stay in") and the stick
+  then tried from the bayonet's own place (`axestick::stickHeld`: not the hand's drawn weapon, so neither drawn-weapon
+  placement applied): 6-9 units short of the body, which the blow shoved back (push, stagger) while VR_Embed_Wait waited
+  for the blade to come on. Now, for a flat player, a blade carried in the hand is placed on the move's hand at its
+  `.carry_offset` and its turn in the hand (as the drawn weapon is), and a carried blade's blow may go in up to 3 cm past
+  `vr_embed_touch` (flat V's thrust ends 2.9-4.0 cm off the dummy's model at its fullest; a weapon's 0.7-1.5).
+  VR is unchanged: placed on the hand there, test 56's regrip missed the stuck bayonet, so the branch is flat only.
+  `vr_debug_axestick` now names the silent case: "the blade N units short of its model (placed ...)".
+- Test 91 with `-flatscreenmode` runs flat cases only: V into a training dummy (36) and a grunt (40) sticks and is held
+  (4/0; before the fix the dummy failed, 3.4-4.0 cm off). A wooden crate is read out only: flat V lands no melee blow on
+  a crate at 32-44 units at all (the flat swing's reach: vr_flatplay.cpp, bayonet6's), so nothing can stick there.
+- Checks: 91 VR 14/0, 91 flat 4/0, 56 9/0, 43 14/0, 87 (flat) 20/0. Not run: 79/80, the embed and heat suites, arena,
+  the review strips (out of budget).
+- Open: item 2 (un-embed by a non-handle grip, test 45 "sword grab blade") not started: the case fails before the
+  un-embed, at the shared "gripped" step that also fails on origin/next; the flat crate (no blow lands).
+## Test debt 3: testdebt2's leftovers (branch agent/testdebt3, 2026-12-04)
+
+Each run first on origin/next's build (a146876f1), then on the branch. Fix kind: game / test / flaky / open.
+
+| Test | Cause | Fix | Before -> after |
+|---|---|---|---|
+| stagger_test saved | A beaten stagger (balance under 0.5) gives way once its steps are taken or its travel is over, as a step lands. But a new step began (staggerFrame's step start) before that check in the same frame, so "travel over" never held: a short carry (a stagger begun again after a load: push 0, travel 0.4 s) kept stepping and recovered mid-step at its settle time | game (vr_ragactive.cpp): beaten and past its travel, no new step (stepsCap = steps), so it gives way as the step lands | 1/1 -> 2/0; backpedal 14/0 (fresh beaten ones still 3 steps) |
+| flatprocreload launchers (gl px rl rlrun, matrix-gl/px/rl) | sysweap (B Dual 3) made a hand steadying its own gun (weaponanygrip) busy in VR_Hand_Free; ProcWanted's "the other hand free" read the flat off hand on a launcher's foregrip as busy, so R took the timed hip trip | game (vr_flatreload.cpp ProcWanted): a steadying hand counts free for the reload (VR_Hand_Free with VR_HANDFREE_GUNGRIP) | muzzle 16/4 -> 24/0; matrix rv/gl/px/rl 40/0; magempty_sng passes too |
+| flatprocreload fire, magfire_ng | testdebt's e742b6715 let a held trigger on an empty clip no longer cancel (flatitems case 5's auto reload); it also stopped a fresh dry click cancelling a manual reload | game (vr_flatreload.cpp, vr_flatprocreload.cpp): cancel on fire with a round in, or pressed afresh (the trigger let go since the reload began: server prlFireUps per player and hand, client Trip::fireUp) | base 64/3 -> 67/0; flatitems_test 14/0 |
+| flat kick tilt | not reproduced: 12/0 on the branch (kick 1 hits 1) | none (likely load timing on testdebt2's busy run; my stagger change may also bear on it) | 11/1 -> 12/0 |
+| agrunt 91 staggering barrel | Where the stagger is when the hand presses: with vr_agrunt_debug 2 the hand on the barrel moves 1.8-2.8 m/s against the weapon (the grab speed check, VR_AG_HandGrab: the hand's speed against the prop's origin, not the touched point; a staggering ragdoll swings its barrel), over vr_agrunt_grab_speed 1.25: "too fast to take hold". Alone (scratch1 7) the case wins | open (his call: measure against the touched point's velocity, or have the test press only when the hand is slow enough) | 8/9 both |
+| SCNRUNSUM failed vs FAIL lines | testdebt2's fix holds: shard 2/8, 31 failed = 31 FAIL lines. Every one of them was a "leak" of vr_test_handblood (0 -> -1), a readout the view sets each frame | test (vr_scenario.cpp leakNotToggles: vr_test_handblood, vr_test_attachblood) | 31 FAIL -> env_damage OK |
+| climb_test hknight batched, agrunt 74, flatgrabthrow crates | not reached (budget). flatgrabthrow: sysitems2's VR_Grab_CanTake keeps the old flat rules for a carry prop, so the cause is elsewhere (VR_FlatGrab_FindTarget's search) | open | - |

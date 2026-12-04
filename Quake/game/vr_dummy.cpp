@@ -14,6 +14,7 @@
 #include "gview/vr_dummy.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_axestick.hpp"
 
 namespace
 {
@@ -535,7 +536,12 @@ Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 			if (QI (t12))
 			{
 				// what = sprintf("%s with a box in hand", what);
-				what = bi::sprintf (qstr::s_with_a_box_in_hand, what).id ();
+				// blades2: a blade carried (the loose bayonet) is named as one: its thrust is a blade's stab, not a fist's
+				const Ent held = qc::VR_Carry_Held (attacker, G->hit_hand);
+				if (held != G->world && qvr::axestick::bladeHow (held.ed ()) > 0)
+					what = bi::sprintf (qstr::s_with_s, what, game::Str::engine ("a loose blade in hand").bits ()).id ();
+				else
+					what = bi::sprintf (qstr::s_with_a_box_in_hand, what).id ();
 			}
 			// else
 			// what = sprintf("%s, %s", WeaponIdToWeaponName(wid), what);

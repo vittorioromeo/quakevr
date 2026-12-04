@@ -5497,6 +5497,51 @@ bool modelLoadPort(const qmodel_t* model, float ssgOpen, glm::vec3& at, glm::vec
     return false;
 }
 
+float gunOpenAngle(const qmodel_t* gun)
+{
+    if (!gun || gun->type != mod_alias)
+    {
+        return 0.f;
+    }
+    if (modelmeta::is(gun, modelmeta::Id::VShot2))
+    {
+        return CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f); // (setupWorldSsgs' and the hands' angle)
+    }
+    return modelmeta::is(gun, modelmeta::Id::VRevolver) ? rvSwingOut : 0.f;
+}
+
+int gunParts(const qmodel_t* gun, float open, GunPart (&out)[maxGunParts])
+{
+    if (!gun || gun->type != mod_alias || open <= 0.f)
+    {
+        return 0;
+    }
+    // (As drawn: ssgTurn's turn about the hinge; setRevolverPart's, a part's origin at its point turned about +x.)
+    const auto aboutX = [](float deg)
+    {
+        const float a = glm::radians(deg);
+        return glm::mat3{{1.f, 0.f, 0.f}, {0.f, za::cos(a), za::sin(a)}, {0.f, -za::sin(a), za::cos(a)}};
+    };
+    if (modelmeta::is(gun, modelmeta::Id::VShot2))
+    {
+        const glm::mat3 turn{ssgTurn({1.f, 0.f, 0.f}, open, false),
+                             ssgTurn({0.f, 1.f, 0.f}, open, false),
+                             ssgTurn({0.f, 0.f, 1.f}, open, false)};
+        out[0] = GunPart{ssgFrameModel, glm::mat3{1.f}, glm::vec3{0.f}, false};
+        out[1] = GunPart{ssgBarrelsModel, turn, ssgHinge - turn * ssgHinge, true};
+        return 2;
+    }
+    if (modelmeta::is(gun, modelmeta::Id::VRevolver))
+    {
+        const float swing = -open; // (setupRevolverParts' roll)
+        out[0]            = GunPart{rvFrameModel, glm::mat3{1.f}, glm::vec3{0.f}, false};
+        out[1]            = GunPart{rvCraneModel, aboutX(swing), rvPivot, false};
+        out[2]            = GunPart{rvCylModel, aboutX(swing), rvPivot + rvTurnX(rvCylInCrane, swing), false};
+        return 3;
+    }
+    return 0;
+}
+
 bool weaponButtonHandTarget(int hand, float angle, float azimuth, float units, glm::vec3& out)
 {
     const hands::State&     s      = hands::current();
@@ -6563,6 +6608,59 @@ int handOf(const entity_t* e, bool& weapon)
         }
     }
     return -1;
+}
+
+const entity_t* attachmentGun(const entity_t* e)
+{
+    for (int hand = 0; e && hand < 2; hand++)
+    {
+        if (e == &entities().attach[hand].ent)
+        {
+            return &entities().weapon[hand].ent;
+        }
+    }
+    for (int h = 0; e && h < HolsterCount; h++)
+    {
+        if (e == &entities().holsterAttach[h].ent)
+        {
+            return &entities().holster[h].ent;
+        }
+    }
+    for (int i = 0; e && i < maxWorldWeapons; i++)
+    {
+        if (e == &entities().worldAttach[i].ent)
+        {
+            return worldWeaponsNear()[i];
+        }
+    }
+    return nullptr;
+}
+
+const entity_t* drawnAttachment(const entity_t* gun)
+{
+    const auto drawn = [](const ViewEntity& a) { return a.visible && a.ent.model ? &a.ent : nullptr; };
+    for (int hand = 0; gun && hand < 2; hand++)
+    {
+        if (gun == &entities().weapon[hand].ent || gun == &entities().weaponMorph[hand].ent)
+        {
+            return drawn(entities().attach[hand]);
+        }
+    }
+    for (int h = 0; gun && h < HolsterCount; h++)
+    {
+        if (gun == &entities().holster[h].ent)
+        {
+            return drawn(entities().holsterAttach[h]);
+        }
+    }
+    for (int i = 0; gun && i < maxWorldWeapons; i++)
+    {
+        if (gun == worldWeaponsNear()[i])
+        {
+            return drawn(entities().worldAttach[i]);
+        }
+    }
+    return nullptr;
 }
 
 int gunPartHand(const entity_t* e)

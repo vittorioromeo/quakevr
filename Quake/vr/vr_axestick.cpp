@@ -270,6 +270,7 @@ struct Shape
 {
     const qmodel_t* model{nullptr};
     int             attach{0}; // the weapon's attachment (vr_attach.hpp): a bayonet makes a gun a point
+    float           open{0.f}; // its parts' pose (held::propOpen): the open super shotgun's bayonet on its barrels
     Blade           blade;
     za::SizeT       firstSample{0}, sampleCount{0};
     bool            sampled{false};
@@ -460,18 +461,21 @@ constexpr za::SizeT maxSamples    = 256;
     {
         return bladeFromKeys(ent, model);
     }
-    b.tip  = attach::onGun(m, info->tip);
-    b.from = attach::onGun(m, info->base);
-    b.pole = false;
+    // (propguns: on the part that carries the mount as it is posed: the open super shotgun's barrels)
+    const float open = held::propOpen(ent);
+    b.tip            = held::posedMountPoint(model, open, attach::onGun(m, info->tip));
+    b.from           = held::posedMountPoint(model, open, attach::onGun(m, info->base));
+    b.pole           = false;
     return b;
 }
 
 [[nodiscard]] Shape& shapeOf(edict_t* ent, qmodel_t* model)
 {
-    const int kind = attach::kindOfRef(ent, progs::fields().weaponinst);
+    const int   kind = attach::kindOfRef(ent, progs::fields().weaponinst);
+    const float open = kind != attach::None ? held::propOpen(ent) : 0.f; // (propguns: its bayonet's point posed)
     for (Shape& s : cache.shapes)
     {
-        if (s.model == model && s.attach == kind)
+        if (s.model == model && s.attach == kind && s.open == open)
         {
             return s;
         }
@@ -479,6 +483,7 @@ constexpr za::SizeT maxSamples    = 256;
     Shape made;
     made.model  = model;
     made.attach = kind;
+    made.open   = open;
     made.blade  = kind != attach::None ? attachBlade(ent, model, kind) : bladeFromKeys(ent, model);
     cache.shapes.pushBack(made);
     return cache.shapes.back();
@@ -1601,6 +1606,46 @@ bool sharpAt(edict_t* ent, const glm::vec3& at, glm::vec3& line)
     return share >= from;
 }
 
+int metalPoints(edict_t* ent, glm::vec3* out, int most)
+{
+    qmodel_t* model = ent && !ent->free ? modelOf(ent) : nullptr;
+    if (!model || model->type != mod_alias || most <= 0)
+    {
+        return 0;
+    }
+    const Blade&    blade = shapeOf(ent, model).blade; // (vr_embed 0 too: the heat isn't the embed's)
+    const glm::mat3 axes  = held::axesFromAngles(ent->v.angles, false);
+    const glm::vec3 org   = vec(ent->v.origin);
+    const auto      world = [&](const glm::vec3& p) { return org + axes * held::drawnModelPoint(ent, p); };
+    int             n     = 0;
+    const auto      put   = [&](const glm::vec3& p)
+    {
+        if (n < most)
+        {
+            out[n++] = world(p);
+        }
+    };
+    if (blade.how == howPoint)
+    {
+        put(blade.tip);
+        put(glm::mix(blade.from, blade.tip, 0.5f));
+        put(blade.from);
+    }
+    else if (blade.how == howEdge)
+    {
+        for (const Edge& e : blade.edges)
+        {
+            if (glm::distance(e.a, e.b) > 1e-3f)
+            {
+                put(glm::mix(e.a, e.b, 0.5f));
+                put(e.a);
+                put(e.b);
+            }
+        }
+    }
+    return n;
+}
+
 bool timeSpin(edict_t* ent, float least, float most, glm::vec3& spin, float& flight, glm::vec3& at)
 {
     qmodel_t*   model = modelOf(ent);
@@ -2271,9 +2316,12 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     edict_t*  player = PROG_TO_EDICT(ent->v.owner);
     const int seatOf = player != qcvm->edicts && !player->free ? seat::localSeatOf(NUM_FOR_EDICT(player)) : -1;
     const view::DrawnWeapon* dw = seatOf >= 0 && (hand == 0 || hand == 1) ? &view::drawnWeaponOf(seatOf, hand) : nullptr;
-    glm::vec3 drawnAt, drawnAngles;
+    glm::vec3   drawnAt, drawnAngles;
+    const char* placed  = "its own place"; // (vr_debug_axestick: which of the three placed the blade)
+    bool        carried = false;           // a blade carried in the hand (a loose bayonet), placed on it below
     if (dw && dw->model && dw->model == modelOf(ent) && dw->when >= 0.0 && vr_gametime - dw->when <= 0.5)
     {
+        placed = "as drawn, on the move's hand";
         glm::vec3 handAt;
         glm::mat3 handAxes;
         heldpose::handPose(player, hand, handAt, handAxes);
@@ -2288,8 +2336,32 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     }
     else if (seatOf >= 0 && hand >= 0 && view::drawnWeaponPlaceOf(seatOf, hand, modelOf(ent), drawnAt, drawnAngles))
     {
+        placed = "where drawn";
         store(drawnAt, ent->v.origin);
         store(drawnAngles, ent->v.angles);
+    }
+    else if ((hand == 0 || hand == 1) && player != qcvm->edicts && !player->free &&
+             fieldFloatOr(player, f.vr_flatscreen, 0.f) != 0.f && f.carry_offset >= 0 && f.carry_player >= 0 &&
+             PROG_TO_EDICT(fieldInt(ent, f.carry_player)) == player && (hand == 0 ? f.offhandrot : f.handrot) >= 0)
+    {
+        // blades3 (his flat note 2026-12-04: V's thrust with a loose bayonet "always seems to hit, but the bayonet
+        // doesn't embed"): a blade carried in the hand (a loose bayonet: a prop, not the hand's weapon, so not the
+        // drawn weapon above) is placed on the move's hand at its place in the hand (QC .carry_offset, its turn in the
+        // hand as the server last left it), as the drawn weapon is. Its own place trails the hand of a fast thrust (the
+        // carry follows it a frame on, eased): the blow landed with the blade still 6 to 9 units short of the body,
+        // which the blow then shoved away (flat V's push and stagger), so it never stuck. Flat players only: a VR
+        // stab's carried blade sticks from its own place (tests 56, 91); placed on the hand, test 56's regrip missed it.
+        const glm::vec3 o          = fieldVec(ent, f.carry_offset);
+        const glm::vec3 rotAngles  = fieldVec(player, hand == 0 ? f.offhandrot : f.handrot);
+        const glm::mat3 serverHand = held::axesFromAngles(&rotAngles[0], true);
+        const glm::mat3 inHand     = glm::transpose(serverHand) * held::axesFromAngles(ent->v.angles, false);
+        glm::vec3       handAt;
+        glm::mat3       handAxes;
+        heldpose::handPose(player, hand, handAt, handAxes);
+        placed  = "carried, on the move's hand";
+        carried = true;
+        store(handAt + handAxes * glm::vec3{o.x, -o.y, o.z}, ent->v.origin);
+        held::anglesFromAxes(handAxes * inHand, ent->v.angles, false);
     }
     const glm::vec3 origin   = vec(ent->v.origin);
     const glm::mat3 axes     = held::axesFromAngles(ent->v.angles, false);
@@ -2329,9 +2401,18 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     {
         propPoint = at;
     }
-    const bool met = prop        ? (hand < 0 || propMeets(ent, *blade, bit, host, origin, axes, vel, propPoint, away))
-                     : hand >= 0 ? bladeMeets(ent, *blade, bit, host, origin, axes, vel, hit, away)
-                                 : hitmodel::nearestAny(host, at, hit, away) && hit.tri >= 0 && away <= nearEnough;
+    bool met = prop        ? (hand < 0 || propMeets(ent, *blade, bit, host, origin, axes, vel, propPoint, away))
+               : hand >= 0 ? bladeMeets(ent, *blade, bit, host, origin, axes, vel, hit, away)
+                           : hitmodel::nearestAny(host, at, hit, away) && hit.tri >= 0 && away <= nearEnough;
+    // blades3: a carried blade's blow that landed goes in from a little further off than a weapon's: its hand's thrust
+    // ends short of the body (flat V's with the loose bayonet: 2.9 to 4.0 cm off the model at its fullest, a weapon's
+    // 0.7 to 1.5), and the body the blow shoves back is gone before the blade comes on (VR_Embed_Wait).
+    constexpr float carriedTouchMore = 3.f; // cm past vr_embed_touch
+    if (!met && carried && !prop && hit.tri >= 0 &&
+        away <= (za::max(0.f, vr_embed_touch.value) + carriedTouchMore) * 0.01f * units::metresToUnits())
+    {
+        met = true;
+    }
     if (met && prop)
     {
         best.kind   = Prop;
@@ -2356,6 +2437,7 @@ int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3&
     else
     {
         // (The blow landed short of its drawn model, or it isn't there. QC tries again as the blade comes on: VR_Embed_Wait.)
+        reason(ent, "a hand's blow at %s: the blade %.1f units short of its model (placed %s)", hostName, away, placed);
         setFieldFloat(ent, f.vr_stick_depth, away);
         return -1;
     }

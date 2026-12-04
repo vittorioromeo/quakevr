@@ -314,6 +314,12 @@ His ask (2026-12-01): ropes and poles "by clicking on two points with the toolgu
   cancelled by the panel and by another tile; the map reloaded: both back, then removed (16 checks). `climb`:
   `vr_rope_flat_test strung|strungpole toolgun` and the mock's monkey_drop / pole_monkey plays with `... toolgun`, the
   rope strung by `toolgunStrung`.
+- **Two-Point Chain** (twochain, his ask 2026-12-04): the third two-point tile, a strung `vr_chain` made exactly as the
+  Two-Point Rope (same ghost, now drawn as a chain; same slack and cancel rules), with a chain's weight (20 kg unless the
+  Mass setting), look, grip sounds and sparks, cut only as chains are. A map's `vr_chain` takes `target` / `rope_end` /
+  `rope_slack` as `vr_rope` does (both ends pinned). The test strings one wall to wall too (a level chain: a monkey
+  traverse), checks it is a chain on the server and the client, and saves and loads the game (each one there once,
+  drawn). MP: `mp_test.py ropes` strings one on the dedicated server (`vr_rope_spawn 1 0 strung`): B has it, a chain.
 
 ## Known limits
 

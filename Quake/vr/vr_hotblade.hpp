@@ -42,4 +42,8 @@ void bladePlane(const entity_t* e, const float matrix[16], float out[4], float b
 // particles made in the last second (Debug > Tests > Incandescent Blades).
 void report_f();
 
+// blades (vr_systems_test 91): the glow drawn this frame on the attachment of the client entity `entnum` (a gun lying
+// with its bayonet or dagger on), -1 none drawn; `gunGlow` the gun's own (0: it leaves the glow to its blade).
+[[nodiscard]] float attachedGlow(int entnum, float& gunGlow);
+
 } // namespace qvr::hotblade
