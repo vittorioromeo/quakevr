@@ -13,6 +13,42 @@ constexpr float cutEndLeast     = 8.f; // units: a cut leaves at least this much
 // QVR_VRBITS0's grab bits (vr_climb.cpp grabBit): a hand's grip pressed (a loose rope's carry)
 constexpr int   carryGrabBit[2] = {1 << 1, 1 << 3};
 constexpr float carryReach      = 6.f; // units round a loose rope's point a grip takes it from (past its surface)
+// (ropephys, his VR note 2026-12-04: "the pose for grabbing them doesn't seem to put the rope in the middle of the hand
+// [...] The part of the rope that you grabbed should sit straight in the middle of the hand") Where a carried loose
+// rope's point is held: the middle of the closed fist (the drawn hand's grip channel, where a climbed rope runs through
+// it: vr_view_hands.cpp ropeGrip), off the hand's point in its own frame (metres: forward, right, up; hands::redirect;
+// the off hand's mirrored), as vr_rope_touch_test measures it on the drawn hand.
+constexpr glm::vec3 carrySeat{-0.0453f, 0.f, -0.0744f};
+
+// Where player `pl`'s hand `hand` holds a loose rope: the middle of its fist (carrySeat), or its point without its turn.
+[[nodiscard]] glm::vec3 carrySeatAt(edict_t* pl, int hand)
+{
+    const progs::HandFields& hf = progs::handFields(hand);
+    const glm::vec3          at = progs::fieldVec(pl, hf.pos);
+    if (hf.rot < 0)
+    {
+        return at;
+    }
+    const glm::vec3 local{carrySeat.x, hand == 0 ? -carrySeat.y : carrySeat.y, carrySeat.z};
+    return at + hands::redirect(local * units::metresToUnits(), progs::fieldVec(pl, hf.rot));
+}
+
+// (ropephys2, his VR note 2026-12-04: a loose piece held as a climbed rope is) The way through the closed fist: the
+// drawn hand's grip channel (forward, right, up in the hand's frame; the off hand's mirrored), as vr_rope_touch_test
+// measures it on the drawn hand. A carried piece's points either side of the carried one lie along it.
+constexpr glm::vec3 carryChannel{0.06f, -0.10f, 0.99f};
+
+// The way a loose rope runs through player `pl`'s hand `hand` (unit; its up without its turn).
+[[nodiscard]] glm::vec3 carryChannelAt(edict_t* pl, int hand)
+{
+    const progs::HandFields& hf = progs::handFields(hand);
+    if (hf.rot < 0)
+    {
+        return glm::vec3{0.f, 0.f, 1.f};
+    }
+    const glm::vec3 local{carryChannel.x, hand == 0 ? -carryChannel.y : carryChannel.y, carryChannel.z};
+    return glm::normalize(hands::redirect(local, progs::fieldVec(pl, hf.rot)));
+}
 
 // A cut asked for this frame (done after the frame's ropes: cutRopes).
 struct CutAsk
@@ -197,7 +233,7 @@ void pushPiece(Rope& r, za::SizeT j, float t, const glm::vec3& push, const glm::
     }
 }
 
-// Whether the held weapon `model` in `player`'s (client + 1) hand `hand` is sharp at `at` (vr_rope_cut): a pointed
+// Whether the held weapon `model` in `player`'s (client + 1) hand `hand` is sharp at `at` (ropecut): a pointed
 // blade's (weapons.txt embed 1: the swords, the dagger, the lance) past its blade's start (Blade From, else the sword
 // kind's), an edged one's (embed 2: the axes) on its head (past 55% of the line from the hand to its tip), the
 // chainsaw's bar (past 30%), a gun's bayonet or dagger (past 85%). Blunt weapons (the hammers, the maces, the crowbar,
@@ -259,8 +295,8 @@ void pushPiece(Rope& r, za::SizeT j, float t, const glm::vec3& push, const glm::
 
 // A held weapon, or a blade on its own (a thrown or carried one: sysauditB2, axestick::sharpAt, its own way fast enough
 // too: one lying about doesn't cut a rope swung into it), met piece `j` of rope `r` (entity `self`) at `at` (`t` along
-// it) going at `vel`: a cut asked for there if its sharp part met it fast enough across it (vr_rope_cut,
-// vr_rope_cut_speed). A rope's, not a chain's nor a pole's.
+// it) going at `vel`: a cut asked for there if its sharp part met it fast enough across it
+// (vr_rope_cut_speed). A rope's, not a chain's nor a pole's.
 void cutCheck(const Rope&               r,
               int                       self,
               za::SizeT                 j,
@@ -270,7 +306,7 @@ void cutCheck(const Rope&               r,
               float                     dt,
               const box3d::RopeToucher& tc)
 {
-    if (vr_rope_cut.value == 0.f || r.params.pole || r.params.chain || dt <= 0.f)
+    if (r.params.pole || r.params.chain || dt <= 0.f)
     {
         return;
     }
@@ -469,19 +505,19 @@ void            riderBlades(const Rope& r, float dt)
 // not push it; this rope's rider's and carrier's own weapons cut it, not push it.
 void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3& hi)
 {
-    const za::SizeT n   = r.p.size();
-    const float     rad = r.params.thickness * 0.5f;
-    glm::vec3       push{0.f};
-    float           t = 0.f;
-    // (bugsweep) An empty hand slower than vr_rope_hand_push_speed rests against the rope instead of pushing it: a hand
-    // reaching for a rope pushed it out of its grip's reach along the pieces (rope_climb_test's rope_short: no hand on
-    // it; monkey_jump), where the points alone (vr_rope_shapes 0) let it through.
-    const float handPush = za::max(vr_rope_hand_push_speed.value, 0.f);
+    const za::SizeT n = r.p.size();
+    // (ropephys, his VR note 2026-12-04: "there shouldn't be a minimum velocity for the hand or anything else to
+    // interact with the rope, but the rope hitbox should be smaller and more accurate") Everything touches the rope at
+    // its drawn surface and a skin (touchSkin), at any speed: the hands by their reach bodies' real shapes (the open
+    // hand's or fist's box) as the weapons by their hulls, a hand's sphere only where it has none (box3d::handReaches).
+    const float rad = r.params.thickness * 0.5f + touchSkin;
+    glm::vec3   push{0.f};
+    float       t = 0.f;
     for (const Pusher& hand : scratch.hands)
     {
-        if (glm::length(hand.vel) < handPush)
+        if (box3d::handReaches(hand.player, hand.hand) || climb::ropeLetGoPass(EDICT_NUM(hand.player), r.self))
         {
-            continue;
+            continue; // (its reach body's shape touches it: below; ropephys2: let go of a moment ago, as his body)
         }
         const float grow = handRadius + glm::length(hand.vel) * dt;
         if (hand.at.x < lo.x - grow || hand.at.x > hi.x + grow || hand.at.y < lo.y - grow || hand.at.y > hi.y + grow ||
@@ -539,7 +575,9 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
         if (tc.player > 0)
         {
             edict_t* pl = EDICT_NUM(tc.player);
-            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0 || glm::length(tc.linear) < handPush))
+            // (ropephys2: a climber's hands hold the rope, not push it; nor, as his body, the rope he let go of a
+            // moment ago: rope_climb_test monkey_jump's hands shoved it as he jumped off)
+            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0 || climb::ropeLetGoPass(pl, r.self)))
             {
                 continue;
             }
@@ -554,7 +592,10 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
             thi = glm::max(thi, pts[i]);
             far = za::max(far, glm::distance(pts[i], tc.origin));
         }
-        const float grow = tc.radius + rad + (glm::length(tc.linear) + glm::length(tc.spin) * far) * dt + 1.f;
+        // (ropephys: the weapons' path is the reference, as it was: no skin, their cuts as before; its pieces' search
+        // box too)
+        const float meet = tc.weapon ? r.params.thickness * 0.5f : rad;
+        const float grow = tc.radius + meet + (glm::length(tc.linear) + glm::length(tc.spin) * far) * dt + 1.f;
         tlo -= glm::vec3{grow};
         thi += glm::vec3{grow};
         for (za::SizeT j = 0; j + 1 < n; j++)
@@ -565,7 +606,7 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
                 continue;
             }
             const glm::vec3 mid = 0.5f * (r.p[j] + r.p[j + 1]);
-            if (!pieceTouch(pts, tc.count, tc.radius, r.p[j], r.p[j + 1], rad, touchVelocity(tc, mid) * dt, push, t))
+            if (!pieceTouch(pts, tc.count, tc.radius, r.p[j], r.p[j + 1], meet, touchVelocity(tc, mid) * dt, push, t))
             {
                 continue;
             }
@@ -601,8 +642,9 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
 }
 
 // (ropecut) A loose rope's carrying hand this frame: true and its point's way from `from` (where it is) to `to` (the
-// hand); false: none (or let go: the grip released, the player gone or dead).
-[[nodiscard]] bool carryHold(Rope& r, glm::vec3& from, glm::vec3& to)
+// hand), `axis` the way it runs through the fist (carryChannelAt); false: none (or let go: the grip released, the
+// player gone or dead).
+[[nodiscard]] bool carryHold(Rope& r, glm::vec3& from, glm::vec3& to, glm::vec3& axis)
 {
     if (r.carryClient < 0)
     {
@@ -618,7 +660,8 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
         r.carryClient = -1;
         return false;
     }
-    to   = progs::fieldVec(pl, ofs);
+    to   = carrySeatAt(pl, r.carryHand); // (ropephys: in the fist's middle)
+    axis = carryChannelAt(pl, r.carryHand);
     from = r.p[static_cast<za::SizeT>(r.carryPoint)];
     if (glm::distance(from, to) > 64.f)
     {
