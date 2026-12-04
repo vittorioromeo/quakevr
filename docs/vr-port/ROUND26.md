@@ -22031,6 +22031,29 @@ uneven, but never past the weapon's rules.
   refire); the super shotgun's clip of 2 fires once (4 deaths cut to 1 shot). The test clears dying grenades/rockets
   before the next spawn and gives up (FAIL) on a grunt never standing armed in 5 s (a run sat waiting after the grenade
   launcher before that).
+## thrustpose2: the loose bayonet's thrust gets its own path / elbow set (branch agent/thrustpose2, 2026-12-04)
+
+His words (2026-12-04): "Are the new thrust offset variables specific to a loose bayonet thrust in flatscreen? The other
+thrust animations are all good", then "Add another set of cvars specifically for the loose bayonet". (They were not:
+thrustpose's five applied to every flat one-handed V thrust.)
+- **What:** `vr_flat_thrust_loose_path_out` / `_path_up` / `_path_pitch` / `_path_yaw` / `vr_flat_thrust_loose_elbow_out`,
+  defaults 0, the 1h set's clamps (20 u, 45 deg, 60 deg), rows "Loose Bayonet Thrust Path Out / Up / Pitch / Yaw / Elbow Out"
+  right after the Blade Thrust ones (Debug > Tunables > Flatscreen). A V thrust with the bayonet off the gun, carried in the
+  fist alone, uses this set instead of `vr_flat_thrust_1h_*`; every other one-handed thrust (sword, dagger, bayonet gun)
+  keeps the 1h set exactly as before. The 1h rows' help now says so.
+- **How:** vr_flatplay.cpp `thrustPathSet(h)` picks the set for thrustPose's path bow and thrustElbowOut, by
+  `fs().punchLoose[h]`: latched at the press (no weapon slot: the fist's loose blade), like punchRevGrip, so a dagger or
+  bayonet gun whose stab sticks (held a few frames as a carried blade, no slot) keeps the 1h set.
+- **Test aid:** test 87 runs the alias `bayonet3_probe`, when defined, just before the probed case's blow (`scratch2 N`):
+  tunables for that blow alone, so the cases before it leave the world as with none. (Through run.sh the alias can hold one
+  command only, as run.ps1 splits scripts on every ';': `alias bayonet3_probe "exec x.cfg"`.)
+- **Measured** (scratch/tp2_probe.sh, tp2_cmp.py: the right hand's point and elbow every 3 frames of the blow against the
+  all-0 run; test values out 4, up 3, pitch 10, yaw 5, elbow 30):
+  - loose set on: the loose bayonet V (case 1) hand up to 5.00 u, elbow up to 12.0 u, its hand at the strike's end 0.00 u;
+    the dagger V (3), sword V (6), bayonet shotgun V (8, frames to its stick) 0.00 u hand and elbow every frame.
+  - 1h set on: the loose bayonet 0.00 u / 0.00 u; dagger 5.00 / 14.4 u (strike's end 1.07 u, its stick timing), sword
+    6.75 / 10.7 u (0.00), bayonet shotgun 5.00 / 6.0 u (0.44).
+- **Tests:** test 87 flat 189/0, flatthrust_test 8/0.
 
 ## The G grenade against the walls in flat play (branch agent/grenwall, 2026-12-04)
 

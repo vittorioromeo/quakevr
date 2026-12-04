@@ -2790,13 +2790,21 @@ QVR_TUNABLE(vr_flat_melee_prop_lunge, "24") // flatscreen: a loose blade's swing
 QVR_TUNABLE(vr_flat_melee_prop_bite, "12") // and goes this far into it (units)
 // (thrustpose, his flat note 2026-12-04: "the elbow gets a little bit too close to the center and obscures the camera ... The
 // target should be the same, it's just that the current path that the hand takes is a bit too centered.") A one-handed
-// thrust's path (a loose blade, a bayonet gun, a sword, a dagger), not its target: eased in and out, 0 at the rest and at
-// the strike's end, most at the windup's hold; the elbow's swivel held from the windup through the strike.
+// thrust's path (a bayonet gun, a sword, a dagger; the loose bayonet has its own set below), not its target: eased in and
+// out, 0 at the rest and at the strike's end, most at the windup's hold; the elbow's swivel held from the windup through
+// the strike.
 QVR_TUNABLE(vr_flat_thrust_1h_path_out, "0") // the hand's path bowed this far out to its own side on the way (units; negative in)
 QVR_TUNABLE(vr_flat_thrust_1h_path_up, "0") // and this far up (units; negative down)
 QVR_TUNABLE(vr_flat_thrust_1h_path_pitch, "0") // the blade's point turned up on the way (degrees; negative down)
 QVR_TUNABLE(vr_flat_thrust_1h_path_yaw, "0") // and in towards the middle (degrees; negative out)
 QVR_TUNABLE(vr_flat_thrust_1h_elbow_out, "0") // the elbow swung out about the shoulder-to-wrist line through the thrust (degrees; negative in)
+// (thrustpose2, his words 2026-12-04: "Add another set of cvars specifically for the loose bayonet".) The same five for the
+// loose bayonet carried in the fist alone (the bayonet off the gun), used instead of the 1h set for its thrust.
+QVR_TUNABLE(vr_flat_thrust_loose_path_out, "0") // the hand's path bowed this far out to its own side on the way (units; negative in)
+QVR_TUNABLE(vr_flat_thrust_loose_path_up, "0") // and this far up (units; negative down)
+QVR_TUNABLE(vr_flat_thrust_loose_path_pitch, "0") // the blade's point turned up on the way (degrees; negative down)
+QVR_TUNABLE(vr_flat_thrust_loose_path_yaw, "0") // and in towards the middle (degrees; negative out)
+QVR_TUNABLE(vr_flat_thrust_loose_elbow_out, "0") // the elbow swung out about the shoulder-to-wrist line through the thrust (degrees; negative in)
 // (flatmelee4, his words 2026-11-25: "the windup should go further back"; its own offsets, turn and times, not the pole's.)
 QVR_TUNABLE(vr_flat_thrust_1h_wind_back, "16") // its windup draws the fist this far back along the blade (units; 8 until 2026-11-25)
 QVR_TUNABLE(vr_flat_thrust_1h_wind_up, "3") // and up (units; negative down; 2 until 2026-11-25)

@@ -15,6 +15,7 @@
 VR: lay two shotguns side by side on a table, one full: a shell held at the empty one's load port loads it (it used to tap the full one and load nothing); the same with two super shotguns (hit one's barrels from above: that one breaks open) and two open revolvers (push one cylinder home from below: that one shuts) {tags:vr,weapons} {test:sysweap2}
 Flat-screen: Rig Studio on AD's crossbow knight, Pose Keys on Aim: the right elbow still sits well below the shoulder (the skin retry is off by default); Debug > Rig Studio "Compare the Skin Retry Off and On" prints each elbow, hand and how often the elbow's second try fired with vr_agarms_skin_retry 0 and 1 (1 raises that elbow). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
 Flat-screen: hold a grenade (G) and walk into a wall, then face it at a slant: the grenade and the hand stay out of the wall, pushed back towards you like a held gun; arm and throw it there: it leaves from in front of the wall at full speed {tags:flatscreen,weapons} {test:grenwall}
+Flat-screen: take the bayonet off the shotgun and carry it in your fist; in Debug > Tunables > Flatscreen set Loose Bayonet Thrust Elbow Out 30 (and Path Out 4): V's thrust with the loose bayonet keeps the elbow off the screen's centre and still ends on the crosshair, while a sword's, a dagger's and the bayonet shotgun's V thrusts look as before (they follow the Blade Thrust rows only) {tags:flatscreen,weapons} {test:attach_bayonet}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -137,17 +138,12 @@ Flat-screen or VR: with the desk seat joined, walk both players around: the roun
 [8. VR: Start-up, calibration and menus]
 ## Calibration
 VR: In the calibration room the front wall is clear of text (the board with where each calibration is in the menus is now on the wall to your right, short: no blood edge sizes); the calibration's own words in front read cleanly. {tags:vr} {test:vrcalibration}
-VR: Floor calibration's panel says to squeeze and keep holding a trigger first, then touch the floor while still holding it; a figure in front of you (your own body, holding controllers) shows it in a loop: its trigger glows red while held, it crouches, touches the floor with that controller, rubs, lets go and stands. {tags:vr} {test:vrcalibration}
-VR: Body calibration's demonstration is your own body model (your build, skin and gloves) holding two controllers instead of the stickman: each pose (arms down, T-pose, forward, up, circles, elbows, wrists) shown by it as in a mirror, its arms reaching its hands. {tags:vr} {test:vrcalibration}
 ## The headset
 On a Steam Frame (or streaming to one), the controllers get their own buttons: A and B on the right, the left d-pad's down and up as X and Y, the left view button or the right menu button opens the menu. {tags:vr,menus} {test:hub_start}
 ## Menus, console and bindings
-VR: in single player, swim a stroke or start a reload and open the menu mid-way: the body, the reload's hand moves and their sounds hold while the menu is open (your tracked hands still follow the controllers) and go on once it closes. {tags:vr} {test:tutorial_poolroom}
-VR: in the headset open VR Settings > Display and Graphics: no V-Sync or Frame Rate Limit rows (even with "Flat only: Grey"), and Search for "v-sync" finds nothing; with Frame Rate Limit 30 or 60 set in flat play, play in VR at 90 or 120 Hz: the game runs smoothly at the headset's rate (enemies, doors and lifts at normal speed); take the headset off and play flat: both rows are back with your values. {tags:vr,flatscreen,graphics} {test:hub_start}
 
 [9. VR: Body, locomotion and climbing]
 ## Arm-Swing Sprint
-VR: lower Crouched Speed (Advanced Settings > Movement > Locomotion), stand upright and push the stick fully: you still move at your full running speed, with Arm-Swing Sprint off and at its base speed with it on; only crouching for real slows you. {tags:vr} {test:vr_armrun}
 VR: with Arm-Swing Sprint on, run with the stick while swinging your arms in turn: no punch whoosh or slap sound plays; stop moving and punch or slap the air: the whoosh plays as before. {tags:vr,body} {test:vr_armrun}
 ## Lying down
 VR: lie down flat on your back (face up), then raise your head and shoulders to look down at your legs and the ammo pouch and hold it: you stay lying down (never a crouch), the drawn body stays on its back with the hips on the floor towards your feet, and your hands find the hip holsters and the pouch at your hips. Sit up fully or stand up: you get up as before. Then lie on your belly and get up onto all fours: you get up at the usual height. If raising your head still gets you up, tell me your Body > Lying on the Back > Get Up Height (now 26). {tags:vr,body,weapons} {test:vr_prone_roll}

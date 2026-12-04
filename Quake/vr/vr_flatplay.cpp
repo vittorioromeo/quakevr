@@ -197,7 +197,8 @@ struct FlatState
     bool punchOverhand[2]{false, false}; // per hand: that overhead swing is V's empty-handed overhand blow (vr_flat_overhand)
     bool punchTwoFist[2]{false, false}; // per hand: that overhand blow is both fists' at once (vr_flat_overhand_both)
     bool punchRevGrip[2]{false, false}; // per hand: that swing or thrust began held in a flipped grip (vr_flat_revgrip_*)
-    glm::vec3 thrustWay[2]{};           // per hand: its thrust's line this frame (thrustPose; the probe's tip angle)
+    bool punchLoose[2]{false, false}; // per hand: that thrust began with no weapon slot: a loose blade in the fist (thrustPathSet)
+    glm::vec3 thrustWay[2]{};             // per hand: its thrust's line this frame (thrustPose; the probe's tip angle)
     float     punchStrikeIn[2]{0.f, 0.f}; // per hand: seconds from that punch's start to its strike's (lastStrike)
     float punchMass[2]{0.f, 0.f}; // per hand: its weapon's weight then (kg; 0 a fist or a prop, -1 none in its data)
     // Per hand: the way its melee blow would take its weapon's tip now (noteStrikePath; flatxhair's crosshair).
@@ -2357,6 +2358,37 @@ struct ThrustPart
     return za::sin(glm::pi<float>() * za::clamp(q, 0.f, 1.f));
 }
 
+// thrustpose2 (his words 2026-12-04: "Add another set of cvars specifically for the loose bayonet"): the path and elbow
+// tunables for hand `h`'s one-handed thrust: the loose bayonet carried in the fist alone (no weapon slot: thrustsWith's
+// bladePropLocal) has its own vr_flat_thrust_loose_* set; every other one-handed thrust uses vr_flat_thrust_1h_*. By
+// what the thrust began with (fs().punchLoose), not the hand now: a dagger or bayonet gun whose stab sticks is held as
+// a carried blade, with no slot, for a few frames, and keeps its own set.
+struct ThrustPathSet
+{
+    const Tunable& out;
+    const Tunable& up;
+    const Tunable& pitch;
+    const Tunable& yaw;
+    const Tunable& elbow;
+};
+
+[[nodiscard]] ThrustPathSet thrustPathSet(int h)
+{
+    if (fs().punchLoose[h])
+    {
+        return {vr_flat_thrust_loose_path_out,
+                vr_flat_thrust_loose_path_up,
+                vr_flat_thrust_loose_path_pitch,
+                vr_flat_thrust_loose_path_yaw,
+                vr_flat_thrust_loose_elbow_out};
+    }
+    return {vr_flat_thrust_1h_path_out,
+            vr_flat_thrust_1h_path_up,
+            vr_flat_thrust_1h_path_pitch,
+            vr_flat_thrust_1h_path_yaw,
+            vr_flat_thrust_1h_elbow_out};
+}
+
 // A weapon held with its grip flipped (QVR_WPNFLAG_REVGRIP), by its family (flatmelee4, his words 2026-11-25): its hand's
 // place (the view's ahead / up / out), its turn about the fist (on the game hand for blades so swings/thrusts/throws match,
 // drawn only for pole weapons so the Lance's beam keeps to the crosshair) and its thrust's stab down, per family.
@@ -2691,10 +2723,11 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
         // (thrustpose: the path bowed out / up and the blade turned on the way, 0 at the strike's end: the target stays)
         if (const float bow = thrustPathBow(h, t); bow > 0.f)
         {
-            at.out += bow * za::clamp(vr_flat_thrust_1h_path_out.value, -20.f, 20.f);
-            at.up += bow * za::clamp(vr_flat_thrust_1h_path_up.value, -20.f, 20.f);
-            at.pitch += bow * za::clamp(vr_flat_thrust_1h_path_pitch.value, -45.f, 45.f);
-            at.yaw += bow * za::clamp(vr_flat_thrust_1h_path_yaw.value, -45.f, 45.f);
+            const ThrustPathSet set = thrustPathSet(h); // (the loose bayonet's own, else the 1h set: thrustpose2)
+            at.out += bow * za::clamp(set.out.value, -20.f, 20.f);
+            at.up += bow * za::clamp(set.up.value, -20.f, 20.f);
+            at.pitch += bow * za::clamp(set.pitch.value, -45.f, 45.f);
+            at.yaw += bow * za::clamp(set.yaw.value, -45.f, 45.f);
         }
     }
     s.pos[h]             = thrustHandAt(s.pos[h], way, at, h, root, right, up, lunge);
@@ -3138,6 +3171,7 @@ public:
         overhead_{fs().punchOverhead[h]},
         overhand_{fs().punchOverhand[h]},
         revGrip_{fs().punchRevGrip[h]},
+        loose_{fs().punchLoose[h]},
         thrust_{fs().punchThrust[h]},
         twoFist_{fs().punchTwoFist[h]},
         thrustWay_{fs().thrustWay[h]}
@@ -3145,6 +3179,7 @@ public:
         fs().punchOverhead[h] = kind.overhead;
         fs().punchOverhand[h] = kind.overhand;
         fs().punchRevGrip[h]  = kind.revGrip;
+        fs().punchLoose[h]    = heldIn(h) < 0;
         fs().punchThrust[h]   = kind.thrust;
         fs().punchTwoFist[h]  = kind.overhand && twoFist_; // (a weapon's swing is never the two fists')
     }
@@ -3154,6 +3189,7 @@ public:
         fs().punchOverhead[h_] = overhead_;
         fs().punchOverhand[h_] = overhand_;
         fs().punchRevGrip[h_]  = revGrip_;
+        fs().punchLoose[h_]    = loose_;
         fs().punchThrust[h_]   = thrust_;
         fs().punchTwoFist[h_]  = twoFist_;
         fs().thrustWay[h_]     = thrustWay_;
@@ -3168,7 +3204,7 @@ public:
 private:
     int       h_;
     double    at_;
-    bool      overhead_, overhand_, revGrip_, thrust_, twoFist_;
+    bool      overhead_, overhand_, revGrip_, loose_, thrust_, twoFist_;
     glm::vec3 thrustWay_;
 };
 
@@ -3292,6 +3328,7 @@ void startPunch(int h, const char* from, bool vKey = false)
     fs().punchOverhead[h] = kind.overhead;
     fs().punchOverhand[h] = kind.overhand;
     fs().punchRevGrip[h]  = kind.revGrip;
+    fs().punchLoose[h]    = heldIn(h) < 0; // (thrustPathSet: the loose bayonet's own set)
     // (Both hands empty, vr_flat_overhand_both: both fists' two-handed overhead blow, the other hand's overhand started
     // on the same clock; one hit, the main fist's for both: the off fist's motion strikes nothing, handsource
     // twoFisted. flatmelee6, his words 2026-11-26.)
@@ -3305,7 +3342,7 @@ void startPunch(int h, const char* from, bool vKey = false)
         fs().punchAt[o]       = fs().punchAt[h];
         fs().punchFrame[o]    = host_framecount;
         fs().punchOverhead[o] = fs().punchOverhand[o] = fs().punchTwoFist[o] = true;
-        fs().punchRevGrip[o] = fs().punchThrust[o] = false;
+        fs().punchRevGrip[o] = fs().punchThrust[o] = fs().punchLoose[o] = false;
         fs().punches[o]++;
     }
     else if (!punching(o))
@@ -4873,7 +4910,12 @@ float thrustOutShare(int h)
 
 float thrustElbowOut(int h)
 {
-    if (!active() || bot != nullptr || h < 0 || h >= HAND_COUNT || vr_flat_thrust_1h_elbow_out.value == 0.f)
+    if (!active() || bot != nullptr || h < 0 || h >= HAND_COUNT)
+    {
+        return 0.f;
+    }
+    const Tunable& elbow = thrustPathSet(h).elbow; // (the loose bayonet's own, else the 1h set: thrustpose2)
+    if (elbow.value == 0.f)
     {
         return 0.f;
     }
@@ -4882,7 +4924,7 @@ float thrustElbowOut(int h)
     {
         return 0.f;
     }
-    return thrustShare(h) * za::clamp(vr_flat_thrust_1h_elbow_out.value, -60.f, 60.f);
+    return thrustShare(h) * za::clamp(elbow.value, -60.f, 60.f);
 }
 
 float bayonetDrive2H(int h)
