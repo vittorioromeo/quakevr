@@ -1,0 +1,8 @@
+title Grass on e1m1's mossy ground: look, walk through it, blast it
+map e1m1
+start 228 1003 -199 0
+god
+spawn "Wooden Crate" 90 30
+cvar vr_grass 1
+cmd impulse 9
+hint Look at the grass and walk through it (it parts and springs back); fire a grenade into it (a flattened ring); shove the crate onto it.
