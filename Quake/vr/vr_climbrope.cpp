@@ -8537,6 +8537,19 @@ void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>
     out.pushBack(s);
 }
 
+// (ropevr2, his VR note 2026-12-04: the metal pole "needs to be a little bit less blue [...] I like the blue tint, but
+// it's a bit overdone, so tone it down") Its blue-steel albedo (0.16 0.23 0.33) eased towards a grey that its shader's
+// own bluish steel tint (metalPoleShade's steelTint, about 0.75 0.9 1.15 on average) brings out as grey of the same
+// brightness, by vr_rope_pole_blue's share kept: 0.5 halves the blue the pole is drawn with.
+[[nodiscard]] glm::vec3 metalPoleAlbedo()
+{
+    constexpr glm::vec3 blueSteel{0.16f, 0.23f, 0.33f};
+    constexpr glm::vec3 shaderTint{0.75f, 0.9f, 1.15f};
+    const glm::vec3     drawn = blueSteel * shaderTint;
+    const float         grey  = glm::dot(drawn, glm::vec3{0.2126f, 0.7152f, 0.0722f});
+    return glm::mix(glm::vec3{grey} / shaderTint, blueSteel, za::clamp(vr_rope_pole_blue.value, 0.f, 1.f));
+}
+
 [[nodiscard]] coil::Style styleOf(const ClientRope& c)
 {
     coil::Style s;
@@ -8555,9 +8568,7 @@ void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>
     {
         s.wireRadius = m * 0.5f;
         // (ropes7, polechainmat) A pole: dark varnished wood, or dark weathered Quake blue-steel iron.
-        s.albedo = !c.pole   ? glm::vec3{0.42f, 0.32f, 0.2f}
-                   : c.metal ? glm::vec3{0.16f, 0.23f, 0.33f}
-                             : glm::vec3{0.33f, 0.2f, 0.1f};
+        s.albedo = !c.pole ? glm::vec3{0.42f, 0.32f, 0.2f} : c.metal ? metalPoleAlbedo() : glm::vec3{0.33f, 0.2f, 0.1f};
         s.braid  = !c.pole && vr_rope_braid.value > 0.f; // (ropetex: a rope's strands)
     }
     return s;

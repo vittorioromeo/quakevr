@@ -3271,6 +3271,7 @@ QVR_TUNABLE_SLIDER(vr_rope_thumb_shift_y, "Rope Thumb Shift Y", -2.f, 2.f, 0.05f
 QVR_TUNABLE_SLIDER(vr_rope_thumb_shift_z, "Rope Thumb Shift Z", -2.f, 2.f, 0.05f, "%+.2f", -5.f, 5.f, "A gripping thumb's base moved across the palm (hand-rig units; vr_rope_thumb_shift_z).")
 QVR_TUNABLE_SLIDER(vr_rope_braid, "Rope Braided", 0.0f, 1.0f, 1.0f, "%.0f", 0.0f, 1.0f, "1: the climbing and toolgun ropes drawn braided (helical strands with relief); 0: the plain cable as before (vr_rope_braid).")
 QVR_TUNABLE_SLIDER(vr_rope_braid_strands, "Rope Braid Strands", 2.0f, 8.0f, 1.0f, "%.0f", 2.0f, 8.0f, "Strands laid round a braided rope (vr_rope_braid_strands).")
+QVR_TUNABLE_SLIDER(vr_rope_pole_blue, "Metal Pole Blue Tint", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "A metal climbing pole's blue-steel tint: 1 as it was, 0 grey steel of the same brightness (vr_rope_pole_blue).")
 QVR_TUNABLE_SLIDER(vr_rope_braid_lay, "Rope Braid Lay", 1.0f, 8.0f, 0.1f, "%.1f", 0.5f, 20.0f, "A full turn of the strands round the rope every this many rope thicknesses: smaller is twisted tighter (vr_rope_braid_lay).")
 QVR_TUNABLE_SLIDER(vr_rope_braid_relief, "Rope Braid Relief", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.5f, "The strands' relief: 0 flat, 1 round strands with deep grooves between them (vr_rope_braid_relief).")
 QVR_TUNABLE_SLIDER(vr_rope_braid_parallax, "Rope Braid Parallax", 0.0f, 1.0f, 1.0f, "%.0f", 0.0f, 1.0f, "1: the strands' grooves also shift with the view (parallax); desktop GL only, the Quest draws the bump alone (vr_rope_braid_parallax).")
