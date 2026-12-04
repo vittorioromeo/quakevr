@@ -10,6 +10,7 @@
 #include "gview/vr_flatgrenade.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_axestick.hpp"
 
 namespace
 {
@@ -2925,6 +2926,16 @@ void VR_FlatThrow_Throw (float xHeld)
 			was2h = E (e)->carry_2h_end;
 			// e.carry_2h_end = 0;
 			Ent (e).set (&qfields::carry_2h_end, 0.0f);
+			// bayothrow: a blade carried as a prop (the loose bayonet: an engine blade) leaves the flat hand as a thrown
+			// weapon does, its point along the throw's turn (CreateThrownWeapon's angles, `rot`), not as the flat hand
+			// holds it (point down and back: it flew handle first, the throw's end-over-end spin turning its point away)
+			if (qvr::axestick::bladeHow (Ent (e).ed ()) > 0)
+			{
+				bi::makevectors (rot);
+				glm::vec3 bladeAng = qc::VR_AxeStick_Angles (G->v_forward, G->v_up);
+				bladeAng.x = -bladeAng.x; // (a prop's angles as drawn: an alias model's pitch is Quake's other way round)
+				Ent (e).set (&qfields::angles, bladeAng);
+			}
 			// VR_Carry_Release(h, e);
 			qc::VR_Carry_Release (h, Ent (e));
 			// e.carry_2h_end = was2h;
