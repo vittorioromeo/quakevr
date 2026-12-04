@@ -55,6 +55,11 @@ void say(const char* fmt, ...);
 // loose attachment by its kind's numbers): 1 by its point, 2 by its edge, 0 no blade (QC's AXESTICK_POINT, AXESTICK_EDGE).
 // One answer for a blade in a hand, thrown or stuck, weapon or prop (sysauditB: a carried bayonet stabs as the dagger).
 [[nodiscard]] int bladeHow(edict_t* ent);
+// blades (his VR note 2026-12-04: every blade heated the same way, in any form): the metal of `ent`'s blade as it lies
+// or is carried now, in the world: a point's tip, its blade's middle and its start; an edge's middle and ends; at most
+// `most` of them (0: no blade its keys or attachment kind describe: the caller takes its middle). Any weapon, a gun
+// with a bayonet or dagger on it (the attachment's blade), a loose bayonet (its kind's), whatever vr_embed says.
+[[nodiscard]] int metalPoints(edict_t* ent, glm::vec3* out, int most);
 
 // Whether `ent`'s blade (bladeHow's, as it is drawn now) is sharp at `at` (world; a climbable rope's cut, ropecut):
 // a point past its Blade Start on its line from the hand to its tip, an edge on its head's half (past 55% of the line

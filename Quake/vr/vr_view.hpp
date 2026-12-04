@@ -504,6 +504,11 @@ struct WeaponFrame
 [[nodiscard]] int ammoPouchMags(glm::vec3 (&top)[pouchitems::magsMost], glm::vec3& up);
 [[nodiscard]] int ammoPouchMagSlots(glm::vec3 (&top)[pouchitems::magsMost], glm::vec3& up);
 [[nodiscard]] int handOf(const entity_t* e, bool& weapon);
+// blades: the gun the attachment `e` (a bayonet, a dagger put on as one) is drawn on this frame (a hand's, a holster's,
+// a lying gun's), else null; and the attachment drawn on gun `gun` (null: none). vr_hotblade.cpp: a gun's heat glows
+// on its blade, not the gun.
+[[nodiscard]] const entity_t* attachmentGun(const entity_t* e);
+[[nodiscard]] const entity_t* drawnAttachment(const entity_t* gun);
 // The hand whose held gun `e` is drawn as: the gun, its morph, or a part drawn in its place (the auto pump's two
 // pieces, the open super shotgun's frame and barrels, the heavy revolver's frame, crane and cylinder); else -1.
 [[nodiscard]] int gunPartHand(const entity_t* e);

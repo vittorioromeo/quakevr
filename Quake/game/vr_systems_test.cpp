@@ -1124,6 +1124,7 @@ void VR_SysTest_Frame ()
 	qc::VR_MpWpnHandsTest_Frame (); // (vr_mpwpnhands_test.cpp: 47's frames)
 	qc::VR_BladePropTest_Frame (); // (vr_bladeprop_test.cpp: 56's frames)
 	qc::VR_Bayonet3Test_Frame (); // (vr_bayonet3_test.cpp: 87's frames)
+	qc::VR_BladesTest_Frame (); // (vr_blades_test.cpp: 91's frames)
 	qc::VR_PropGunsTest_Frame (); // (vr_propguns_test.cpp: 88's frames)
 	qc::VR_SysHands2Test_Frame (); // (vr_syshands2_test.cpp: 72-75's frames)
 	qc::VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 86's frames)
@@ -1227,6 +1228,11 @@ void VR_SysTest_Frame ()
 	if (ask == 87.0f)
 	{
 		qc::VR_Bayonet3Test_Start ();
+	}
+	// if(ask == 91) // blades: a loose bayonet thrown or stabbed sticks in a dummy; every blade form heats in a flame; an attached bayonet glows (vr_blades_test.cpp)
+	if (ask == 91.0f)
+	{
+		qc::VR_BladesTest_Start ();
 	}
 	// if(ask == 57) // sysauditB2: the pouch trigger while steadying, a loose blade point first and sharp, thrown tuning, the pouch by a lying gun (vr_sysauditb2_test.cpp)
 	if (ask == 57.0f)
