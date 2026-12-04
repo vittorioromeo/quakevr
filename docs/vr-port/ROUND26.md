@@ -21610,3 +21610,13 @@ Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-
   - Client `throughFist` & `carriedLine`: never attach a carried loose rope to a hand currently gripping a climbable rope/pole (`climb::ropeLine`).
   - Added regression test `vr_rope_wall_test vrropesdemo_tarzan [shot]`.
 - **Tests**: `vr_rope_wall_test vrropesdemo_tarzan` 7/0 (screenshot `scratch/flatcutcarryfix_check.png` visually verified clean); `vr_rope_cut_test` 27/0; `vr_rope_touch_test` 14/0; `vr_rope_wall_test vrropesdemo` 3/0; `vr_rope_wall_test vrropesdemo_cut` 4/0; `vr_lookout_test` (`lookoutrope`) 5/0.
+
+
+## polechainmat: rusty/rugged dark blue-steel metal poles and forged-iron chains with bump/parallax relief (branch agent/polechainmat, 2026-12-04)
+
+- **Metal poles (`Pattern == 2`, `Quake/vr/vr_gfx_gl.cpp`, `vr_climbrope.cpp`, `vr_ladders.cpp`)**:
+  - Replaced flat `tubePattern(2)` multiplier with per-pixel `metalPoleShade()` + `metalPoleSample()`: dark weathered Quake blue-steel base (`albedo = {0.16, 0.23, 0.33}`), ragged crusty dark iron-oxide rust patches pooling around welded pipe collars (every 32 u with flanking seam grooves & bolt bumps), forged pitting & scratches, strong tangent-space normal perturbation, crevice AO, matte-rust vs glinting blue-steel specular/fresnel contrast, and 2-step desktop GL parallax (`#ifndef GL_ES`).
+- **Chains (`Pattern == 5 || (Pattern == 0 && Flat != 0)`, `Quake/vr/vr_gfx_gl.cpp`, `vr_coil.cpp`)**:
+  - Anchored per-link arc-length + deterministic per-link seed (`linkSeed + linkArc[j]`, scaled by wire radius) in `TubeRing::along.w` in `vr_coil.cpp:buildChain` so textures stay 100% locked to each individual chain link with zero world-space swimming.
+  - Added per-pixel `chainShade()` + `chainSample()` (shared across all `coil::Cord` chains: `vr_chain`, flail, holster, flashlight, cell cord) with forged wrought-iron hammer facets, deep corrosion pits, crusty mottled rust modulated by per-link `tubeWear` (`g.ambient.w` rust / `g.lamp.w` grime), beveled square-bar edges, strong tangent-space normal bump, crevice AO, roughness/specular contrast, and 2-step desktop GL parallax (`#ifndef GL_ES`).
+- **Tests**: `vr_multiview_check` (on `vrropesdemo`) 100/0 (99/99 twins built, 60 ported); `vr_rope_wall_test vrropesdemo` 3/0; `vr_rope_wall_test vrropesdemo_cut` 4/0; visual close-up + medium shots verified in `scratch/polechainmat_views.png`.
