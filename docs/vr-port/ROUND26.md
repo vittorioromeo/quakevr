@@ -22426,3 +22426,37 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+## calibpanels: the calibration room's side boards as world menu panels, Calibrations on the right, Calibration Settings on the left (branch agent/calibpanels, 2026-12-04)
+
+His VR note (2026-12-04 19:59): the right board's text replaced by an interactive world menu with what it named (quick access
+to the height setup, the hand calibration...), bespoke for the room; on the left a panel with other calibration options worth
+tweaking there.
+- **Map** (make_vrcalibration_map.py, rebuilt with --compile): the east board's texts went; both side walls carry a black board
+  in a frame as the front one (104 x 120, z 16..136, its face 6 out over the wainscot), a func_vr_worldui in front of each
+  (CAL_PANELS; clip fit, reach 220: the walls are 160 from the spot, over vr_worldui_reach's 128). East (his right):
+  "Calibrations", 96 wide; west (his left): "Calibration Settings", 92 wide (92 x 114). The front board, its title and the
+  figure as calibux2 left them. No {menu:...} line left on a board (`vr_menu_path_check maps/vrcalibration.map`: 0 found,
+  0 missing).
+- **Calibrations** (vr_menu_settings.inc pageCalRoomActions; command rows running `vr_calroom <what>`, vr_setup.cpp): Whole
+  Calibration Again (the room's setup from its welcome), Height Setup (the setup's height step alone: get ready, countdown,
+  hold still, "got it", back to the room; seated: the seated height; Flow::heightOnly), Floor Calibration (vr_floorcal's),
+  Body Calibration (bodycal::start with its page as the return page: the result opens there to Apply, as the menu's Start),
+  Hand/Gun Calibration (the menu opened at that page; close it to come back), Holster Setup. A running room setup is stopped
+  quietly first (the panel's choice wins); a pose capture, a floor measure or Holster Setup open: refused with a line.
+- **Calibration Settings** (pageCalRoomSettings), applied at once: Position (standing/seated), Height, Floor Offset,
+  Handedness; Arms and Shoulders: Upper Arm, Forearm, Shoulders Wider/Higher/Back (the tweaks over Body Calibration's);
+  Hands: Show Controller, Hand Forward/Inward/Up/Pitch/Yaw/Roll (both hands mirrored), Reset Hand Offsets. Chosen: the
+  calibration's own values whose effect shows while standing in the room (the figure, your arms, the hands on the
+  controllers); not world scale or the guns' offsets (Hand/Gun Calibration's page has them). No defaults changed.
+- Both pages are the headset's (pageModeTags VrOnly): on a flat screen no panel shows (the room's calibration is the
+  headset's). World panels have no touch (poke) input: laser (headset) only, as everywhere.
+- **Test** `vr_calroom_test` (vr_worldui.cpp; scene vrcalibration_panels): both panels found, inside their boards, on the side
+  walls clear of the figure and the front board, met by a laser from the spot; each Calibrations row clicked with the mock
+  pointer starts its flow and is ended as a player would, back to the room (the game's keys, nothing running; Body's page
+  reopened on the way; the height step runs to its end and sets the height); Calibration Settings' rows found, a click on Hand
+  Forward's bar moves the drawn hand at once and redraws the panel, a click on Position steps it (all put back). VR mock 36/0,
+  flat 2/0. Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrcalibration;wait10;vr_calroom_test" -Filter
+  calroom -QuitOn "calroom_test: [0-9]+ passed"`. Also vr_worldui_map_test Calibrations "Calibration Settings" 13/0,
+  vr_caldemo_test 170/0.
+- Open: the right panel sits in its board's middle (6 rows), the board below it empty; the panels are 4 m off: readable in
+  the mock's eyes, worth his look in the headset (wider panels or nearer boards if small).
