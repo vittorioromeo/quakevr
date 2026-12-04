@@ -21110,6 +21110,22 @@ Each run first on origin/next's build (a146876f1), then on the branch. Fix kind:
 | SCNRUNSUM failed vs FAIL lines | testdebt2's fix holds: shard 2/8, 31 failed = 31 FAIL lines. Every one of them was a "leak" of vr_test_handblood (0 -> -1), a readout the view sets each frame | test (vr_scenario.cpp leakNotToggles: vr_test_handblood, vr_test_attachblood) | 31 FAIL -> env_damage OK |
 | climb_test hknight batched, agrunt 74, flatgrabthrow crates | not reached (budget). flatgrabthrow: sysitems2's VR_Grab_CanTake keeps the old flat rules for a carry prop, so the cause is elsewhere (VR_FlatGrab_FindTarget's search) | open | - |
 
+## Test debt 4: testdebt3's leftovers (branch agent/testdebt4, 2026-12-04; partial)
+
+Each run first on origin/next's build (16637ceb1), then on the branch. Fix kind: game / test / flaky / open.
+
+| Test | Cause | Fix | Before -> after |
+|---|---|---|---|
+| agrunt 91 staggering barrel | The grab speed check (VR_AG_HandGrab) took the weapon's speed at its origin; a staggering ragdoll swings its barrel, so a hand moving with the barrel read 1.8-2.8 m/s against it, over vr_agrunt_grab_speed 1.25. Fails alone too on seed 1 | game (vr_armedgrunt.cpp VR_AG_PointVel): the weapon's speed at the point the hand takes (its origin's motion plus its turn's at that point, from vr_ag_was_o1 / _a1, the model's axes as drawn); the 1.25 limit kept | 0/1 (8/9) -> 1/0 (9/9; the press now reads 1.16 m/s). A fast hand still refused: test 36 "a punch through it" too fast 1, test 19 5/0, 68 4/0, 69 10/0. A thrown gun or a loose prop is not taken through this check (VR_Carry_Handtouch), unchanged |
+| flatgrabthrow crates (crate, push, far) | deskcam (91fc18b65, 12-01) put the flat eye at the body's eye height: 24.9 units over the origin (was 19.9). A 20-degree look at a crate 28 units ahead now meets its far top corner 1.65 m away, past the 1.25 m reach: "nothing grabbable in reach" | test: those crates looked at 28 degrees down (the crosshair meets the top 1.13 m away, as the old eye's did; the drags hold alike, push's distance check 28 -> 15) | 46/18 -> 64/0 (ragpush's ogre passed too) |
+| ragdoll climb_test drop | his promoted vr_ragdoll_active_env_hang 30 s (tunables promote 59480617a, 12-04; was 1.8): every hanger still hung at the test's 900 frames ("no end", up at z 156) | test: the drop case waits 3700 frames (30 s x 1.65) | drop 0/6 -> 5/6 (25-42 s hangs) |
+| climb_test hknight | never grabs in the batched (undrawn, TB_NODRAW) runs: "no grab" in pull, drop and hit | open (not reached) | pull/hit 5/6, drop 5/6 |
+| ragtest death row | base 42/1: "grab: ragact: grab on monster_army: NOT begun in 3.0 s" (no "stumble" failure on this run) | open (on test_flaky.txt already) | 42/1 |
+| agrunt 74 | alone 1/0 on the base; the batch-order state leak (test_flaky.txt's notes) | open (not reached) | - |
+| flatprocreload matrix, runall batch | not reached (budget) | open | - |
+
+Note for him: 30 s for vr_ragdoll_active_env_hang is the value ledgebreak_test.sh sets with `tune` (written to
+tunables.cfg at quit); if it reached his tunables.cfg from a test run rather than by choice, 1.8 was the shipped default.
 ## ropephys2: the three rope regressions fixed, a carried loose piece held as a climbed rope (branch agent/ropephys, 2026-12-04)
 
 Continues "ropephys" (moved from tree dagger to round25 mid-task). Each failure compared with origin/next first (its

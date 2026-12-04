@@ -3442,6 +3442,41 @@ float VR_AG_GripNow (Ent p, Ent pl, float h)
 	return t0 && F (OFS_RETURN);
 }
 
+// A model's axes as drawn from its angles (R_RotateForEntity: its pitch the other way round from makevectors').
+struct VR_AG_Axes
+{
+	glm::vec3 fw, left, up;
+};
+static VR_AG_Axes VR_AG_ModelAxes (glm::vec3 a)
+{
+	constexpr float rad = 0.0174532925f;
+	const float y = a.y * rad, pt = -a.x * rad, r = a.z * rad;
+	const float sy = qbi::sin (y), cy = qbi::cos (y), sp = qbi::sin (pt), cp = qbi::cos (pt), sr = qbi::sin (r),
+	            cr = qbi::cos (r);
+	const glm::vec3 fw (cp * cy, cp * sy, -sp);
+	const glm::vec3 rt ((-sr * sp * cy) + (cr * sy), (-sr * sp * sy) - (cr * cy), -sr * cp);
+	const glm::vec3 up ((cr * sp * cy) + (sr * sy), (cr * sp * sy) - (sr * cy), cr * cp);
+	return VR_AG_Axes {fw, -rt, up};
+}
+
+// The world speed of the point of prop p at pos this frame: its origin's, plus its turn's at that point (from where it
+// was as the frame began, VR_AG_PropWas). A swinging weapon's far end moves faster than its origin; a hand moving with
+// the point it takes is holding still on it (testdebt4: a staggering grunt's barrel).
+static glm::vec3 VR_AG_PointVel (Ent p, glm::vec3 pos)
+{
+	QCPP_VM ();
+	if (E (p)->vr_ag_was_n < 1.0f || G->frametime <= 0.0f || qbi::vlen (E (p)->origin - E (p)->vr_ag_was_o1) >= 32.0f)
+	{
+		return glm::vec3 (0.0f);
+	}
+	const glm::vec3 d = pos - E (p)->origin;
+	const VR_AG_Axes now = VR_AG_ModelAxes (E (p)->angles);
+	const VR_AG_Axes was = VR_AG_ModelAxes (E (p)->vr_ag_was_a1);
+	const glm::vec3 wasPoint = E (p)->vr_ag_was_o1 + (was.fw * qdot (d, now.fw)) + (was.left * qdot (d, now.left)) +
+	                           (was.up * qdot (d, now.up));
+	return (pos - wasPoint) * (1.0f / G->frametime);
+}
+
 // vr_armedgrunt.qc:1400
 void VR_AG_HandGrab (Ent p, Ent pl, float h)
 {
@@ -3488,15 +3523,10 @@ void VR_AG_HandGrab (Ent p, Ent pl, float h)
 	most = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed);
 	// vector hv = VRGetEntHandVelU(pl, h); // (against you; + your velocity: in the world)
 	hv = qc::VRGetEntHandVelU (pl, h);
-	// vector wv = '0 0 0';
-	wv = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// if(self.vr_ag_was_n >= 1 && frametime > 0 && vlen(self.origin - self.vr_ag_was_o1) < 32)
-	t1 = G->frametime > 0.0f;
-	if (((E (G->self)->vr_ag_was_n >= 1.0f) && t1) && qbi::vlen (E (G->self)->origin - E (G->self)->vr_ag_was_o1) < 32.0f)
-	{
-		// wv = (self.origin - self.vr_ag_was_o1) * (1 / frametime);
-		wv = (E (G->self)->origin - E (G->self)->vr_ag_was_o1) * (1.0f / G->frametime);
-	}
+	// The weapon's speed at the point the hand takes (not its origin's: a swinging barrel's end outruns it).
+	wv = VR_AG_PointVel (G->self,
+	                     (E (pl)->handpos * float (h != G->cVR_OffHand)) +
+	                         (E (pl)->offhandpos * float (h == G->cVR_OffHand)));
 	// float sp = min(vlen(hv), vlen(hv + pl.velocity - wv)) * (vr_hand_time_scale > 0 ? vr_hand_time_scale : 1) / VRMetersToUnits();
 	t0 = qbi::vlen (hv);
 	t1 = qbi::min_ (t0, qbi::vlen ((hv + E (pl)->velocity) - wv));
