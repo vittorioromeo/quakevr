@@ -21472,3 +21472,27 @@ Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-
 - Flat arm suites (no calibration in the test configs, so the same values as before): flatmelee 12/0, flat_feet 16/0,
   climbhands 6/0, flatprocreload base 67/0, flatthrust 7/1 (the Dwell Crystal Lance run, vr_embed_test 59: attached 2H
   on equip, stuck depth 0; untouched by this change, whose readers give identical values uncalibrated).
+
+
+## flatfails: the six "flat fails" of 2026-12-04 were stale marks of reworded lines; checklist_fails.py lists the open ones (branch agent/flatfails, 2026-12-04)
+
+- **Finding**: none of the six lines is in `quakevr/checklist.txt` (origin/next 599033f8e, his checkout the same, read only), so
+  none was failed this morning: the menu (`vr_checklist.cpp writeTicks`) writes every `[fail]` at the END of `checklist_ticks.txt`,
+  the listed items' fails first, then the fails of lines retired or reworded since. The file has no dates; "near the end" means
+  only "a fail", of any day. Each of the six has a successor wording he later ticked as passed (since retired):
+  - walk onto guns / holsters full, and box of shells + holster key (posebake 12-03): reworded by menupause (750af5088, 12-04 00:49)
+    to the intended behaviour (no auto pickup; a carried box taken once the pack has room); both new lines ticked passed, retired 7a5e71d10.
+  - holster bob (qtune 11-28): merged into the "walk and run looking down at your belt ... still on the screen and on the drawn
+    belt" line (c40b3ec54), ticked passed, retired 86ddb2a3e (11-29).
+  - parry guard palm down (dagger 11-23): replaced by "palm down with its fingers pointing away from you" (c839b1013), ticked
+    passed, retired 65b86ab4a (11-23).
+  - crowbar crate knock (arenamap 11-05): replaced by the "Knock Volume 2.5, Break Volume 2" line (94339ad6b), ticked passed,
+    retired 536a891de (11-09).
+  - pistol-whip keeps the cylinder shut (dagger 11-21): superseded by "a quick wrist roll towards the cylinder's side opens it;
+    a melee swing never does" (3a0b1f12d), ticked passed, retired ad553ec4d (11-24).
+- So no repro or code fix: there is nothing failing to reproduce. Of the 27 `[fail]` marks in his ticks file, 6 are on listed
+  lines (two flat bayonet lines, three VR bayonet lines, one VR lie-down/ammo-pouch line); 21 are stale.
+- **Tool**: `python Misc/quakevr/checklist_fails.py [tree] [--all]` prints the open fails (fails whose item is still listed,
+  matched as the menu matches them: the line without its trailing `{test:}`/`{tags:}`), with their section, and the count of
+  stale ones (`--all` lists those too). Read only. Use it instead of the ticks file's tail when picking fails to triage.
+- Not changed: the ticks file format and writeTicks (a retired line's fail is his data; dropping it is his call).
