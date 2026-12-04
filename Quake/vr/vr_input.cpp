@@ -3316,6 +3316,7 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
         return;
     }
     armrun::step(!menuOver); // (the arm-swing sprint's detector: every move, the stick pushed or not)
+    armrun::noteSpeed(0.f);  // (none unless the stick asks for some below: armrun::runningArms)
     sprintToggleFrame(!menuOver && (moveAxes != glm::vec2{0.f} || *forwardmove != 0.f || *sidemove != 0.f));
     doubleTapFrame(menuOver ? glm::vec2{0.f} : moveAxes);
     // The Weapon Studio's window owns his move keys while it is open -- W A S D and Q E fly its drawn camera there

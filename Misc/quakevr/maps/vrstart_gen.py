@@ -124,6 +124,7 @@ PAVILION = dict(x0=-300, x1=84, y0=-232, y1=40, z=128)
 STAIR2 = dict(cx=84, cy=-96, dx=1, dy=0, zb=56, zt=128, run=16, w=80)
 RANGE = dict(x0=300, x1=1500, y0=-250, y1=170, z=56, line=470)
 TOWER = dict(x=1160, y=-770, z=56, half=88, deck=260)
+ROPE_BEAM_OUT = 20  # how far the lookout's rope beam stands out of its deck's west side
 
 
 def stair_info(st):
@@ -1148,8 +1149,10 @@ def build_tower(mw):
     for y in (cy + pr, cy - pr):
         railing(out, [(cx - pr, y, top), (cx - gx, y, top)], top=40, mid=20, every=60, sq=2.5)
         railing(out, [(cx + gx, y, top), (cx + pr, y, top)], top=40, mid=20, every=60, sq=2.5)
-    for x in (cx - pr, cx + pr):
-        railing(out, [(x, cy - pr, top), (x, cy + pr, top)], top=40, mid=20, every=60, sq=2.5)
+    # (west: a gap at the rope beam, off a rope climbed up from the ground onto the deck)
+    railing(out, [(cx - pr, cy - pr, top), (cx - pr, cy - gx, top)], top=40, mid=20, every=60, sq=2.5)
+    railing(out, [(cx - pr, cy + gx, top), (cx - pr, cy + pr, top)], top=40, mid=20, every=60, sq=2.5)
+    railing(out, [(cx + pr, cy - pr, top), (cx + pr, cy + pr, top)], top=40, mid=20, every=60, sq=2.5)
     # the ladder (north face): two rails, rungs every 20 units (climbing: each rung a ledge)
     ly = cy + h
     for sx in (-25, 21):
@@ -1159,6 +1162,10 @@ def build_tower(mw):
         if rz > top - 16:
             break
         out.append(box(cx - 21, ly + 2, rz - 4, cx + 21, ly + 7, rz, wood("log", (1, 0, 0))))
+    # the rope beam (west; his flat note 2026-12-03): a joist's end out of the deck's side, a toolgun rope hung from its
+    # underside (Spawn > Props > Ropes > Rope, placed on the ground under it, or a Two-Point Rope) reaches the ground
+    px, py = cx - h - ROPE_BEAM_OUT, cy
+    out.append(box(px, py - 5, top - 13, cx - pr + 5, py + 5, top - 3, wood("beam", (1, 0, 0))))
     # the diving board (south), on two braces
     out.append(box(cx - 16, cy - h - 170, top - 4, cx + 16, cy - h, top, wood("plank", (0, 1, 0))))
     out.append(box(cx - 14, cy - h - 170, top - 10, cx + 14, cy - h, top - 4, wood("beam", (0, 1, 0))))
@@ -1704,7 +1711,8 @@ def build_entities(mw):
     # ---- the lookout tower
     banner(mw, N.join(["THE LOOKOUT", "Climb the ladder: grip a rung with", "an empty hand, pull yourself up."]),
            tw["x"] - 70, tw["y"] + tw["half"] + 60, tw["z"] + 80, 90, "0.28")
-    banner(mw, N.join(["From the top: dive into deep water.", "Climbing: {menu:Climbing}"]),
+    banner(mw, N.join(["From the top: dive into deep water.", "Toolgun: hang a rope from the west beam.",
+                       "Climbing: {menu:Climbing}"]),
            tw["x"] - 70, tw["y"] + tw["half"] + 60, tw["z"] + 56, 90, "0.25")
     tip(mw, "vs2_ladder", "Grip a rung with an empty hand and pull" + N + "down to climb. Let go to drop.",
         tw["x"], tw["y"] + tw["half"] + 8, tw["z"] + 60, 160)

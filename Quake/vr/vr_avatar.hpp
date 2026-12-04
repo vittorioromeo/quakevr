@@ -360,10 +360,13 @@ struct Subject
     bodyaction::State action;
 };
 // The keys of the other bodies' state (poseOther and the lookups below): a player's entity (1 .. MAX_SCOREBOARD), or a
-// doll slot past them (otherKeys - dollSlots .. otherKeys - 1): a dead player's body drawn as his while his living copy
+// doll slot past them (firstDollSlot .. demoKey - 1): a dead player's body drawn as his while his living copy
 // is drawn too (vr_mpavatar.cpp addDolls: a respawned player's old bodies; mpbugs4, 2026-11-21).
-inline constexpr int dollSlots = 8;
-inline constexpr int otherKeys = MAX_SCOREBOARD + 1 + dollSlots;
+// The last key is the calibration's demonstration figure's (vr_caldemo.cpp: your own body in front of you, no player's).
+inline constexpr int dollSlots     = 8;
+inline constexpr int firstDollSlot = MAX_SCOREBOARD + 1;
+inline constexpr int demoKey       = firstDollSlot + dollSlots;
+inline constexpr int otherKeys     = demoKey + 1;
 // Key `key`'s state forgotten (a doll slot given to another body: its feet and eases afresh).
 void forgetOther(int key);
 // `player`: a key (above: 1 .. otherKeys - 1). Returns the entity origin (the pelvis), as pose(). His swimming, lying down and climbing

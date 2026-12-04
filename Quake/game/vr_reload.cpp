@@ -1523,6 +1523,17 @@ float VR_Reload_Refund (Ent p, Ent r, float xHand)
 	}
 	// if(!VR_Reload_RefundFits(p, r))
 	t0 = qc::VR_Reload_RefundFits (p, r);
+	// pouchspeed (his note vrtesthall_2026-12-04_00-57-11: "if I detach a magazine ... from the gun and try to put it
+	// back into the ammo pouch, it gets rejected"): a gun's magazine his hand puts back goes in while the reserve is at
+	// most full, over its most by that magazine at most (a gun given or picked up loaded with the reserve full --
+	// impulse 9, his holster_ammo scene -- held rounds the pouch had no room for: "the pouch is full", the full-up
+	// cue). A second one over full, loose rounds (shells, a revolver's), one falling in (VR_Reload_PouchCatchFrame) or
+	// one picked up by touch keep the most.
+	if (!QI (t0) && E (r)->vr_ammo_wid != 0.0f && E (r)->carry_player == p &&
+	    qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, E (r)->vr_ammo_aid) <= qc::VR_MaxAmmo (p, E (r)->vr_ammo_aid))
+	{
+		t0 = G->TRUE_;
+	}
 	if (!QI (t0))
 	{
 		// VR_Reload_Haptic(p, xHand, 0.12, 30, 0.8);

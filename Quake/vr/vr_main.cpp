@@ -193,6 +193,7 @@
 #include "vr_bodycal.hpp"
 #include "vr_setup.hpp"
 #include "vr_floorcal.hpp"
+#include "vr_caldemo.hpp"
 #include "vr_poserec.hpp"
 #include "vr_seat.hpp"
 #include "vr_seated.hpp"
@@ -2697,6 +2698,7 @@ extern "C" void VR_Init()
     bodycal::init();
     setup::init();
     floorcal::init(); // vr_floorcal, vr_floorcal_test (Floor Calibration)
+    caldemo::init();  // vr_caldemo, vr_caldemo_test (the calibration's demonstration figure)
     poserec::init();  // vr_poserec, vr_poserec_test (Debug: Pose Data Recorder)
     motion::init();
     animrec::init(); // the animation recorder's commands (vr_animrec.cpp)
@@ -3391,45 +3393,169 @@ extern "C" int VR_SwapIntervalOverride(int* interval)
     return 1;
 }
 
-// vr_fpscap_test (fpscap, ROUND26.md): the Frame Rate Limit (host_maxfps) and V-Sync (vid_vsync) are the flat screen's
-// only. With a headset up (the mock, paced: vr_mock_fast 0 for the check, put back) host_maxfps 30 leaves the frame
-// loop uncapped (Host_GetFrameInterval 0: the runtime paces) and vid_vsync 1 leaves the window's swap at 0; on a flat
-// screen (-flatscreenmode) the same 30 caps it (1/30 s) and the swap is vid_vsync's. Verdict "fpscap_test: N passed,
-// M failed". (Host_GetFrameInterval is asked, not timed: no wall clock.)
+// vr_fpscap_test (fpscap, vrfps; ROUND26.md): the Frame Rate Limit (host_maxfps) and V-Sync (vid_vsync) are the flat
+// screen's only. With a headset up, for each headset rate 72/90/120 (vr_fixed_frames_rate, vr_mock_refresh),
+// host_maxfps 30/60/0 and vid_vsync 0/1: the frame loop is uncapped (Host_GetFrameInterval 0, asked with vr_mock_fast
+// 0: the runtime paces), the window's swap 0, the server on its fixed 72 Hz tick (host_netinterval 1/72), and over a
+// second of the headset's frames (counted, its rate) the frames are 1/rate s each and the server ticks 72 times (±1).
+// On a flat screen (-flatscreenmode) each limit caps the frames (1/limit s; 0 none), the swap is vid_vsync's and a
+// limit of 72 or less runs a server frame with each frame (host_netinterval 0), as Ironwail. The cvars put back after.
+// Verdict "fpscap_test: N passed, M failed". (Measured in the game's time: no wall clock.)
+extern "C" int host_tickcount; // host.c (vr/iw/host_tick.c): every server tick run
+
+namespace
+{
+constexpr float fpscapRates[]  = {72.f, 90.f, 120.f};
+constexpr float fpscapLimits[] = {30.f, 60.f, 0.f};
+constexpr float fpscapSyncs[]  = {0.f, 1.f};
+constexpr int   fpscapCombos   = 3 * 3 * 2;
+constexpr int   fpscapSettle   = 3; // frames after a change before the second measured
+
+struct FpscapTest
+{
+    bool           on{false};
+    int            combo{0};
+    int            frame{0}; // of the combo's: fpscapSettle, then its rate's (a second)
+    int            ticksAt{0};
+    double         time{0.0}; // the measured frames' time
+    float          was[5]{};  // host_maxfps, vid_vsync, vr_fixed_frames_rate, vr_mock_refresh, vr_mock_fast
+    testkit::Tally tally;
+};
+FpscapTest fpscap; // seat-shared: one test of the host's frame loop
+
+constexpr const char* fpscapName = "fpscap_test";
+
+void fpscapSet(int combo)
+{
+    Cvar_SetValueQuick(&vr_fixed_frames_rate, fpscapRates[combo / 6]);
+    Cvar_SetValueQuick(&vr_mock_refresh, fpscapRates[combo / 6]);
+    Cvar_SetValueQuick(&host_maxfps, fpscapLimits[(combo / 2) % 3]);
+    Cvar_SetValueQuick(&vid_vsync, fpscapSyncs[combo % 2]);
+}
+
+void fpscapRestore()
+{
+    Cvar_SetValueQuick(&host_maxfps, fpscap.was[0]);
+    Cvar_SetValueQuick(&vid_vsync, fpscap.was[1]);
+    Cvar_SetValueQuick(&vr_fixed_frames_rate, fpscap.was[2]);
+    Cvar_SetValueQuick(&vr_mock_refresh, fpscap.was[3]);
+    Cvar_SetValueQuick(&vr_mock_fast, fpscap.was[4]);
+}
+
+// The frame cap and the swap as the frame loop would have them now (vr_mock_fast 0: a paced headset's, put back).
+void fpscapAsk(double& interval, int& swap, bool& override)
+{
+    const float fast = vr_mock_fast.value;
+    Cvar_SetValueQuick(&vr_mock_fast, 0.f);
+    interval = Host_GetFrameInterval();
+    swap     = static_cast<int>(vid_vsync.value);
+    override = VR_SwapIntervalOverride(&swap) != 0;
+    Cvar_SetValueQuick(&vr_mock_fast, fast);
+}
+
+// Each frame (VR_HostFrameEnd) while the headset's part runs.
+void fpscapTestFrame()
+{
+    if (!fpscap.on)
+    {
+        return;
+    }
+    testkit::Tally& t     = fpscap.tally;
+    const float     rate  = fpscapRates[fpscap.combo / 6];
+    const int       limit = static_cast<int>(fpscapLimits[(fpscap.combo / 2) % 3]);
+    const int       sync  = static_cast<int>(fpscapSyncs[fpscap.combo % 2]);
+    const int       n     = static_cast<int>(rate);
+    if (fpscap.frame == fpscapSettle)
+    {
+        fpscap.ticksAt = host_tickcount;
+        fpscap.time    = 0.0;
+    }
+    else if (fpscap.frame > fpscapSettle)
+    {
+        fpscap.time += host_rawframetime;
+    }
+    if (++fpscap.frame < fpscapSettle + 1 + n)
+    {
+        return;
+    }
+    char what[64]; // (its own copy: the checks' va() calls reuse va's buffers)
+    q_snprintf(what, sizeof(what), "%g Hz, host_maxfps %d, vid_vsync %d", rate, limit, sync);
+    double interval = 0.0;
+    int    swap     = 0;
+    bool   override = false;
+    fpscapAsk(interval, swap, override);
+    const int    ticks = host_tickcount - fpscap.ticksAt;
+    const double frame = fpscap.time / n;
+    t.check(headsetUp() && interval == 0.0, fpscapName, va("%s: the limit caps the frames (interval %.4f s)", what, interval));
+    t.check(override && swap == 0, fpscapName, va("%s: the window waits for vsync (swap %d)", what, swap));
+    t.check(za::fabs(host_netinterval - 1.0 / 72.0) < 1e-9,
+            fpscapName,
+            va("%s: the server not on its 72 Hz tick (host_netinterval %.5f)", what, host_netinterval));
+    t.check(za::fabs(frame * rate - 1.0) < 0.01, fpscapName, va("%s: frames not the headset's (%.5f s)", what, frame));
+    t.check(ticks >= 71 && ticks <= 73, fpscapName, va("%s: %d server ticks in a second of frames, not 72", what, ticks));
+    t.check(host_maxfps.value == static_cast<float>(limit) && vid_vsync.value == static_cast<float>(sync),
+            fpscapName,
+            va("%s: the saved values changed (%g, %g)", what, host_maxfps.value, vid_vsync.value));
+    Con_Printf("%s: %s: frame %.5f s (%.1f fps), %d ticks, interval %.4f, swap %d, netinterval %.5f\n",
+               fpscapName,
+               what,
+               frame,
+               frame > 0.0 ? 1.0 / frame : 0.0,
+               ticks,
+               interval,
+               swap,
+               host_netinterval);
+    if (++fpscap.combo < fpscapCombos)
+    {
+        fpscap.frame = 0;
+        fpscapSet(fpscap.combo);
+        return;
+    }
+    fpscap.on = false;
+    fpscapRestore();
+    t.verdict(fpscapName);
+}
+} // namespace
+
 static void fpscapTest_f()
 {
-    constexpr const char* name = "fpscap_test";
-    testkit::Tally        tally;
-    cvar_t* const         fast    = &vr_mock_fast;
-    const float           wasFast = fast->value, wasFps = host_maxfps.value, wasSync = vid_vsync.value;
-    Cvar_SetValueQuick(fast, 0.f);
-    Cvar_SetValueQuick(&host_maxfps, 30.f);
-    Cvar_SetValueQuick(&vid_vsync, 1.f);
-    const bool   up       = headsetUp();
-    const double interval = Host_GetFrameInterval();
-    int          swap     = static_cast<int>(vid_vsync.value);
-    const bool   override = VR_SwapIntervalOverride(&swap) != 0;
-    if (up)
+    fpscap        = FpscapTest{};
+    fpscap.was[0] = host_maxfps.value;
+    fpscap.was[1] = vid_vsync.value;
+    fpscap.was[2] = vr_fixed_frames_rate.value;
+    fpscap.was[3] = vr_mock_refresh.value;
+    fpscap.was[4] = vr_mock_fast.value;
+    if (headsetUp())
     {
-        tally.check(interval == 0.0, name, va("headset up: host_maxfps 30 caps the frames (interval %.4f s)", interval));
-        tally.check(override && swap == 0, name, va("headset up: vid_vsync 1 makes the window wait (swap %d)", swap));
+        fpscap.on = true;
+        fpscapSet(0);
+        return; // (fpscapTestFrame: each combination over a second of frames)
     }
-    else
+    testkit::Tally& t = fpscap.tally;
+    for (const float limit : fpscapLimits)
     {
-        tally.check(za::fabs(interval - 1.0 / 30.0) < 1e-4,
-                    name,
-                    va("flat screen: host_maxfps 30 does not cap the frames (interval %.4f s)", interval));
-        tally.check(!override && swap == 1, name, va("flat screen: vid_vsync 1 not the swap's (swap %d)", swap));
+        for (const float sync : fpscapSyncs)
+        {
+            Cvar_SetValueQuick(&host_maxfps, limit);
+            Cvar_SetValueQuick(&vid_vsync, sync);
+            double interval = 0.0;
+            int    swap     = 0;
+            bool   override = false;
+            fpscapAsk(interval, swap, override);
+            char what[64]; // (its own copy: the checks' va() calls reuse va's buffers)
+            q_snprintf(what, sizeof(what), "flat screen, host_maxfps %g, vid_vsync %g", limit, sync);
+            t.check(limit > 0.f ? za::fabs(interval - 1.0 / limit) < 1e-4 : interval == 0.0 || cls.state == ca_disconnected,
+                    fpscapName,
+                    va("%s: not the limit's cap (interval %.4f s)", what, interval));
+            t.check(!override && swap == static_cast<int>(sync), fpscapName, va("%s: not vid_vsync's swap (%d)", what, swap));
+            t.check(limit > 0.f && limit <= 72.f ? host_netinterval == 0.0 : za::fabs(host_netinterval - 1.0 / 72.0) < 1e-9,
+                    fpscapName,
+                    va("%s: the server's tick not Ironwail's (host_netinterval %.5f)", what, host_netinterval));
+            Con_Printf("%s: %s: interval %.4f, swap %d, netinterval %.5f\n", fpscapName, what, interval, swap, host_netinterval);
+        }
     }
-    Con_Printf("%s: %s: frame interval %.4f s with host_maxfps 30, swap interval %d with vid_vsync 1\n",
-               name,
-               up ? "headset up" : "flat screen",
-               interval,
-               swap);
-    Cvar_SetValueQuick(&host_maxfps, wasFps);
-    Cvar_SetValueQuick(&vid_vsync, wasSync);
-    Cvar_SetValueQuick(fast, wasFast);
-    tally.verdict(name);
+    fpscapRestore();
+    t.verdict(fpscapName);
 }
 
 // Each frame: the interval VR_SwapIntervalOverride says, set as it changes (VR starting or stopping, vr_mock_fast);
@@ -3541,6 +3667,7 @@ bool mapIndexStarted = false; // (VR_HostFrameEnd: the map index's fetch started
 
 extern "C" void VR_HostFrameEnd()
 {
+    fpscapTestFrame(); // vr_fpscap_test's headset part: a second of frames for each rate, limit and vsync (vrfps)
     // The external map index, fetched on a thread of its own (vr_mapindex.cpp): started after the first frame's
     // commands, so that the config's vr_maps_fetch and vr_maps_index_url are read (not on a dedicated server).
     if (!mapIndexStarted && cls.state != ca_dedicated)
