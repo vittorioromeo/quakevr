@@ -17,6 +17,9 @@ Flat-screen: Rig Studio on AD's crossbow knight, Pose Keys on Aim: the right elb
 Flat-screen: hold a grenade (G) and walk into a wall, then face it at a slant: the grenade and the hand stay out of the wall, pushed back towards you like a held gun; arm and throw it there: it leaves from in front of the wall at full speed {tags:flatscreen,weapons} {test:grenwall}
 Flat-screen: take the bayonet off the shotgun and carry it in your fist; in Debug > Tunables > Flatscreen set Loose Bayonet Thrust Elbow Out 30 (and Path Out 4): V's thrust with the loose bayonet keeps the elbow off the screen's centre and still ends on the crosshair, while a sword's, a dagger's and the bayonet shotgun's V thrusts look as before (they follow the Blade Thrust rows only) {tags:flatscreen,weapons} {test:attach_bayonet}
 VR: With Arm-Swing Sprint on, sprint by swinging your arms for a few seconds: no swish or whoosh while the arms swing in turn; then, still running or right after stopping your arms, throw a fast punch, an open-hand slap and an axe chop: each whooshes (and sounds its hit on a target) as it does standing still. {tags:vr,weapons} {test:vr_armrun}
+VR: Put a bayonet on the super shotgun, break it open and drop it: the small ring of the bayonet's mount stays under the open barrels with the bayonet, not floating where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
+VR: Fire the heavy revolver a few times, open its cylinder and drop it, then press its ejector rod: the spent shells fly out of the cylinder too, not only the unspent ones. {tags:vr,weapons} {test:prop_guns}
+VR: Empty a dropped revolver's open cylinder, then load rounds into it (held in your hand, a pair from the pouch, or dropped in; also while holding it by the barrel in the other hand): each round shows in its chamber. {tags:vr,weapons} {test:prop_guns}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

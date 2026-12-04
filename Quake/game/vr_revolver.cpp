@@ -18,6 +18,7 @@
 #include "console.h"
 #include "vr_mpwpnhands.h"
 #include "../vr/tunables/vr_tunables_revolver.hpp"
+#include "../vr/vr_server.hpp"
 
 namespace
 {
@@ -1293,6 +1294,13 @@ s244631:
 			ternary_77511 = G->VR_ATT_DAGGER_;
 		}
 		bi::ejectcasings (xHand, G->TRUE_, spent, 0.0199999996f, ternary_77511);
+	}
+	else if (spent > 0.0f)
+	{
+		// propguns2 (his VR note 2026-12-04 17:17: a revolver prop's ejector "the spent shells do not get ejected. Only
+		// unspent shells"): out of that gun's swung-out cylinder where it is, as every client draws it
+		const int pushed = qveq (xPush, glm::vec3 (0.0f)) ? 0 : (int)G->VR_ATT_DAGGER_; // (QVR_CASING_PUSHED, as above)
+		qvr::server::sendEjectGun (Ent (qc::reloadFreeGunOnNow ()).ed (), 1, (int)spent, pushed, 0.0199999996f);
 	}
 	// VR_Revolver_Frame(xHand);
 	qc::VR_Revolver_Frame (self, xHand);
