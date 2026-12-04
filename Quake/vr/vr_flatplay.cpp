@@ -1529,18 +1529,25 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
                            (twoFist ? za::clamp(vr_flat_overhand_2h_raise_out.value, -12.f, 12.f) : 0.f);
     const float endOut = offset(set.endOut) + (twoFist ? za::clamp(vr_flat_overhand_2h_end_out.value, -12.f, 12.f) : 0.f);
     // (ropes3) Hanging on a rope, at that rope: a side chop across it (ropeSwingAim), its own top and end.
-    const bool      chop = !botSwing && fs().ropeChop[h];
-    const glm::vec3 top  = inReach(chop ? fs().ropeTop[h]
-                                        : eye + up * offset(set.raiseUp) + fwd * offset(set.raiseFwd) +
-                                              right * (side * raiseOut),
-                                   span * 0.98f);
-    const glm::vec3 toAim = chop ? fs().ropeEnd[h] - root
-                                 : at - up * offset(set.endDown) + fwd * offset(set.endFwd) + right * (side * endOut) - root;
-    const float aimLen = glm::length(toAim);
+    const bool chop = !botSwing && fs().ropeChop[h];
     // (bayonet4: leaning on past the arm's reach to what the crosshair is on, only as far as the aim point itself went
-    // past it: meleeAimPoint's lean, swingLunge; a nearer blow ends within the arm as before)
-    const float     lean = chop ? 0.f : za::clamp(glm::length(at - root) - span, 0.f, swingLunge(h));
-    const glm::vec3 end  = root + (aimLen > 0.001f ? toAim / aimLen : fwd) * za::min(span + lean, aimLen);
+    // past it: meleeAimPoint's lean, swingLunge; a nearer blow ends within the arm as before. bayonet5: the whole swing
+    // goes with the lean, its top and its arc round a shoulder moved that far towards it, eased in over the wind-up,
+    // so the blade comes down onto him as a swing within reach does; only its end stretched out, the blade came down
+    // short of his body 16 units past his box, and struck nothing.)
+    const float lean   = chop ? 0.f : za::clamp(glm::length(at - root) - span, 0.f, swingLunge(h));
+    glm::vec3   toward = at - root;
+    toward -= up * glm::dot(toward, up);
+    const glm::vec3 shift = glm::length(toward) > 0.001f ? toward * (lean / glm::length(toward)) : glm::vec3{0.f};
+    const glm::vec3 pivot = root + shift;
+    const glm::vec3 top   = shift + inReach(chop ? fs().ropeTop[h]
+                                                 : eye + up * offset(set.raiseUp) + fwd * offset(set.raiseFwd) +
+                                                       right * (side * raiseOut),
+                                            span * 0.98f);
+    const glm::vec3 toAim = chop ? fs().ropeEnd[h] - root
+                                 : at - up * offset(set.endDown) + fwd * offset(set.endFwd) + right * (side * endOut) - pivot;
+    const float     aimLen = glm::length(toAim);
+    const glm::vec3 end    = pivot + (aimLen > 0.001f ? toAim / aimLen : fwd) * za::min(span, aimLen);
     const glm::vec3 upTurn{za::clamp(set.raisePitch.value, 0.f, 150.f), angle(set.raiseYaw, 90.f), angle(set.raiseRoll, 90.f)};
     // The strike turns the wrist to vr_flat_swing_end_pitch, whatever the hand holds: that is the blow. A melee
     // weapon's haft stands up the hand, not along the aim as a gun's barrel does, so at that angle its head is still
@@ -1574,7 +1581,8 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
         const float u = slide(k, 0.0, w.strike);
         turn          = upTurn + (downTurn - upTurn) * u;
         // Round the shoulder: the way out of it turned from the top's to the end's, its length eased between.
-        const glm::vec3 a = top - root, b = end - root;
+        // (bayonet5: round the shoulder as moved with the lean, `pivot`)
+        const glm::vec3 a = top - pivot, b = end - pivot;
         const float     la = glm::length(a), lb = glm::length(b);
         const float ang = la > 0.001f && lb > 0.001f ? za::acos(za::clamp(glm::dot(a / la, b / lb), -1.f, 1.f)) : 0.f;
         if (ang < 1e-3f || ang > 3.f)
@@ -1582,7 +1590,7 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
             return top + (end - top) * u;
         }
         const glm::vec3 dir = (a / la * za::sin((1.f - u) * ang) + b / lb * za::sin(u * ang)) / za::sin(ang);
-        return root + dir * (la + (lb - la) * u);
+        return pivot + dir * (la + (lb - la) * u);
     }
     k -= w.strike;
     if (k < w.dwell)

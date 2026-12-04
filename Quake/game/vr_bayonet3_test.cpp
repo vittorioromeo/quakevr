@@ -354,16 +354,9 @@ void stabBlow ()
 	            bt.frames,
 	            G->vr_melee_blows - bt.blows0);
 	// (bayonet4: checked 0 to 16 units: V's thrust with the loose bayonet and with the dagger, the left button's swing
-	// with the loose bayonet; the swing at 16 read out only: it leans in to him (vr_flat_melee_lunge) but its blade comes
-	// down already inside his head and lands nothing, the open item of ROUND26 "bayonet4".)
-	if (stabKind () == kindLmb && ahead > 40.0f)
-		Con_Printf ("bayonet3: INFO (not checked) %s at %g units: %s\n",
-		            how,
-		            ahead - 32.0f,
-		            hurt > 0.0f && blows > 0.0f ? "lands" : "misses");
-	else
-		check (hurt > 0.0f && blows > 0.0f,
-		       va ("stab: %s lands a melee blow that hurts a grunt %g units past his box", how, ahead - 32.0f));
+	// with the loose bayonet; bayonet5: the swing at 16 too, its whole arc leaning in to him, vr_flat_melee_lunge)
+	check (hurt > 0.0f && blows > 0.0f,
+	       va ("stab: %s lands a melee blow that hurts a grunt %g units past his box", how, ahead - 32.0f));
 	bt.stabCase++;
 	if (bt.stabCase >= aheadCount * kindCount)
 	{
