@@ -53,6 +53,10 @@ VR: Body calibration's demonstration is your own body model (your build, skin an
 VR: lower Crouched Speed (Advanced Settings > Movement > Locomotion), stand upright and push the stick fully: you still move at your full running speed, with Arm-Swing Sprint off and at its base speed with it on; only crouching for real slows you. {tags:vr} {test:vr_armrun}
 VR: with Arm-Swing Sprint on, run with the stick while swinging your arms in turn: no punch whoosh or slap sound plays; stop moving and punch or slap the air: the whoosh plays as before. {tags:vr,body} {test:vr_armrun}
 VR: with the nailgun and the thunderbolt in hand (every reserve full, the pouch split in halves), pull a gun's magazine out and put it back in the pouch: it goes in at once with no full-up sound; a second extra magazine is refused. {tags:vr,weapons} {test:holster_ammo}
+Flat-screen: pick up a loose bayonet and press V at a grunt right beside you: the hand thrusts the blade into him and it hurts him; the left button still swings it. {tags:flatscreen,weapons} {test:bayonet_throw}
+Flat-screen: with the dagger or a loose bayonet, V at a grunt about half a body width out of reach: the blow leans into him and lands instead of stopping short (Debug > Tunables: Blade Blow Lunge, 0 turns it off). {tags:flatscreen,weapons} {test:bayonet_throw}
+Flat-screen: in the bayonet_throw scene take a loose bayonet off the floor with H, and pull one you threw into the floor back out: each time it sits in the fist by its handle, blade up past the index finger, never hanging beside the fist handle up. {tags:flatscreen,weapons} {test:bayonet_throw}
+Flat-screen: with a loose bayonet in the hand, the left button at a grunt standing a little out of reach (about half a body width): the swing leans in and hurts him (Debug > Tunables: Loose Blade Swing Lunge / Bite). {tags:flatscreen,weapons} {test:bayonet_throw}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
