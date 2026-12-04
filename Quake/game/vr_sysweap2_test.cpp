@@ -8,6 +8,8 @@
 //             hand (the gun's flags and record: out); the gun stays where it lies
 //   attach    a loose bayonet carried to a lying shotgun's muzzle goes on (its record's wi_attach)
 //   load      a shotgun shell held at a lying shotgun's load port loads by the one loader (reloadFreeLoad)
+//   loadBeside, ssgBeside, revolverBeside (rvweap M8) two of a kind lying side by side, one full / shut / the other's:
+//             the shell, the hit, the push from below work the one the hand is at, whichever the server finds first
 // Ends on its verdict line ("sysweap2: N passed, M failed"). Written on game_ent.h. A test file: built only with the tests
 // (QVR_TESTS).
 #include "game_rt.h"
@@ -315,6 +317,146 @@ void load (const Ent p)
 	check (clip == 1.0f, "load: a shell held at a lying shotgun's load port loads it (the one loader)");
 	drop (w);
 }
+
+// rvweap M8 (review_gemini_1204): a second gun of the same kind lying `side` units to the right of `w`.
+Ent besideGun (const Ent p, const Ent w, float wid, float side)
+{
+	QCPP_VM ();
+	const Ent g = lyingGun (p, wid);
+	if (g == G->world)
+		return g;
+	bi::makevectors (glm::vec3 (0.0f, p->v_angle.y, 0.0f));
+	bi::setorigin (g, E (w)->origin + G->v_right * side);
+	return g;
+}
+
+// rvweap M8: two shotguns side by side, one full: a shell held at the other's port loads that one, whichever of the two
+// the server finds first (the full one's port within reach used to answer for both: a tap, nothing loaded).
+void loadBeside (const Ent p)
+{
+	QCPP_VM ();
+	int loaded = 0;
+	for (int order = 0; order < 2; order++)
+	{
+		const Ent a = lyingGun (p, widShotgun);
+		const Ent b = a != G->world ? besideGun (p, a, widShotgun, 10.0f) : a;
+		if (b == G->world)
+		{
+			check (false, "loadBeside: two shotguns lying ahead");
+			drop (a);
+			return;
+		}
+		const Ent full = order ? b : a;
+		const Ent empty = order ? a : b;
+		const Ent fullRec (E (full)->weaponinst);
+		fullRec.set (&qfields::wi_clip, qc::VR_ClipSizeOf (p, widShotgun, fullRec));
+		const Ent rec (E (empty)->weaponinst);
+		rec.set (&qfields::wi_clip, 0.0f);
+		const glm::vec3 port = bi::weapondrawnpose (empty, 0.0f, 66.0f);
+		const glm::vec3 axis = bi::weapondrawnpose (empty, 1.0f, 66.0f);
+		const MainHand hand (p);
+		const Ent r = roundAt (empty, port, axis);
+		p.set (&qfields::handpos, port);
+		qc::VR_Carry_Start (p, handMain, r);
+		bi::setorigin (r, E (r)->origin + (port - qc::VR_Reload_RoundRef (r)));
+		const float gone = qc::reloadFreeLoad (handMain, r);
+		const float clip = E (rec)->wi_clip;
+		if (!r.ed ()->free && qc::VR_Carry_Held (p, handMain) == r)
+			qc::VR_Hand_Release (p, handMain, Str::engine ("test"));
+		drop (r);
+		hand.restore (p);
+		Con_Printf ("sysweap2: loadBeside: the full one %s (entities %d, %d): %g, the empty one's clip %g\n",
+		            order ? "second" : "first",
+		            a.ofs (),
+		            b.ofs (),
+		            gone,
+		            clip);
+		loaded += clip == 1.0f ? 1 : 0;
+		drop (a);
+		drop (b);
+	}
+	check (loaded == 2, "loadBeside: a shell at a lying shotgun's port loads it beside a full one (either found first)");
+}
+
+// rvweap M8: two shut super shotguns side by side: a hit from above on one's barrels breaks that one open, the other
+// stays shut, whichever the server finds first (the first within reach used to take the hit and miss it).
+void ssgBeside (const Ent p)
+{
+	QCPP_VM ();
+	int right = 0;
+	const MainHand hand (p);
+	const float loaded0 = p->vr_ssg_loaded;
+	p.set (&qfields::vr_ssg_loaded, -100.0f);
+	for (int order = 0; order < 2; order++)
+	{
+		const Ent a = lyingGun (p, widSsg);
+		const Ent b = a != G->world ? besideGun (p, a, widSsg, 12.0f) : a;
+		if (b == G->world)
+		{
+			check (false, "ssgBeside: two super shotguns lying ahead");
+			drop (a);
+			break;
+		}
+		a.set (&qfields::weaponflags, (float)((int)E (a)->weaponflags & ~flagSsgOpen));
+		b.set (&qfields::weaponflags, (float)((int)E (b)->weaponflags & ~flagSsgOpen));
+		const Ent hit = order ? a : b;
+		const Ent other = order ? b : a;
+		const bool broke = ssgHit (p, hit, true);
+		const bool otherShut = !((int)E (other)->weaponflags & flagSsgOpen);
+		Con_Printf ("sysweap2: ssgBeside: the hit one %s: broken open %d, the other shut %d\n",
+		            order ? "first" : "second",
+		            broke,
+		            otherShut);
+		right += broke && otherShut ? 1 : 0;
+		drop (a);
+		drop (b);
+	}
+	hand.restore (p);
+	p.set (&qfields::vr_ssg_loaded, loaded0);
+	check (right == 2, "ssgBeside: a hit on one of two lying super shotguns breaks that one open (either found first)");
+}
+
+// rvweap M8: two open heavy revolvers side by side: a push from below on one's cylinder shuts that one, the other stays
+// open, whichever the server finds first (reloadFreeRevolverFrame: the first within reach used to take the push).
+void revolverBeside (const Ent p)
+{
+	QCPP_VM ();
+	int right = 0;
+	const MainHand hand (p);
+	const float speed = qbi::max_ (2.0f, qbi::cvar_hget (G->cvarh_vr_revolver_close_push_speed) * 1.5f);
+	for (int order = 0; order < 2; order++)
+	{
+		const Ent a = lyingGun (p, widRevolver);
+		const Ent b = a != G->world ? besideGun (p, a, widRevolver, 10.0f) : a;
+		if (b == G->world)
+		{
+			check (false, "revolverBeside: two revolvers lying ahead");
+			drop (a);
+			break;
+		}
+		Ent (E (a)->weaponinst).set (&qfields::wi_rv_open, 1.0f);
+		Ent (E (b)->weaponinst).set (&qfields::wi_rv_open, 1.0f);
+		const Ent push = order ? a : b;
+		const Ent other = order ? b : a;
+		const glm::vec3 port = bi::weapondrawnpose (push, 95.0f * 4.0f, 66.0f);
+		const glm::vec3 axis = bi::weapondrawnpose (push, 95.0f * 4.0f + 1.0f, 66.0f);
+		const glm::vec3 up (0.0f, 0.0f, 1.0f);
+		p.set (&qfields::handpos, port + axis * 0.99f - up * 0.4f); // (just below its cylinder's middle)
+		p.set (&qfields::handvel, up * speed);
+		qc::reloadFreeRevolverFrame (handMain);
+		const bool shut = E (E (push)->weaponinst)->wi_rv_open == 0.0f;
+		const bool otherOpen = E (E (other)->weaponinst)->wi_rv_open != 0.0f;
+		Con_Printf ("sysweap2: revolverBeside: the pushed one %s: shut %d, the other open %d\n",
+		            order ? "first" : "second",
+		            shut,
+		            otherOpen);
+		right += shut && otherOpen ? 1 : 0;
+		drop (a);
+		drop (b);
+	}
+	hand.restore (p);
+	check (right == 2, "revolverBeside: a push from below on one of two open lying revolvers shuts that one");
+}
 } // namespace
 
 namespace qc
@@ -335,6 +477,9 @@ void VR_SysWeap2Test_Start ()
 	pull (p);
 	attach (p);
 	load (p);
+	loadBeside (p);
+	ssgBeside (p);
+	revolverBeside (p);
 	qc::VR_Test_Verdict ();
 }
 } // namespace qc
