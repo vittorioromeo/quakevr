@@ -20699,11 +20699,10 @@ sidestepping; the plain grunt's head "turned a little bit to the side when he's 
   stepping) times its shoulders' width, at most a leg's length (`spreadPerLeg`; the enforcer's broad shoulders on short
   legs). Shoulders (`staggerShoulders`): the middle one of its arms' roots apart, 2.2 x its hips apart and 0.55 x its leg
   (the death knight's arm roots sit by its neck: 10 units). A step lands within the limit of the planted foot
-  (`staggerWithinSpread`, both the carried gait and the capture steps); the carried gait's reach (its hip past a planted foot) is at most
-  0.75 of the limit (spreadReach: quicker, shorter steps under it); feet already further apart make the foot farther
-  from where its middle comes
-  to rest step in, past 1.1 x the limit (a sidestep's trailing foot brought in). Ragdoll Tool > Stagger and
-  Balance: "Feet Apart (shoulders)".
+  (`staggerWithinSpread`, both the carried gait and the capture steps); the carried gait's reach (its hip past a
+  planted foot) is at most 0.75 of the limit (spreadReach: quicker, shorter steps under it); feet further apart than
+  1.1 x the limit make the foot farther from where its middle comes to rest step in (a sidestep's trailing foot
+  brought in). Ragdoll Tool > Stagger and Balance: "Feet Apart (shoulders)".
 - **Measure**: vr_knockdown_debug's `gaitspread:` line (after the gait line): the most its feet were apart (level, from
   its first step on), in shoulders, the limit, as it stood, its build. scratch/stancefix_spread.sh <spread> (3 steady
   and 3 beaten shoves, vrfiringrange, seed 7; ragtest's death_nail/shotgun/melee twice each, vrtesthall). Most apart
@@ -20731,7 +20730,16 @@ sidestepping; the plain grunt's head "turned a little bit to the side when he's 
   the old wide strides, the new steps under him), grunt_fire_head_before_after.png (paused at frames 84, 86, 88: aim
   off | on). Scene `headaim_grunt` (Quake's grunt and enforcer, vr_agrunt_repl 0).
 - **Tests**: ragdoll_stagger `spread` (new: every monster and the armed scenes, steady and beaten: feet within the
-  limit and 2 units, the outcome as asked) 18/0; backpedal + steady 24/0; RESULTS_PLACEHOLDER
+  limit and 2 units, the outcome as asked) 20/0 with regrip (final tuning); backpedal + steady 24/0 (first tuning);
+  `vr_deathstudio test` 25/0 (needs -flatscreenmode); ragtest death rows 12/1 (stumble "NOT begun ... driven, but not
+  this": its death.stumble flag is set at the death's start, before any stagger step: not this change, not checked on
+  origin/next); targeted run_baseline 133/2 (agrunt batch all pass; ragdoll_climb 20/8 "no end": hanging and pulling
+  up, not the stagger's steps, not checked on origin/next). Arena not run.
+- **Open: regrip** (ragdoll_stagger regrip, steady): the off hand back on the two-handed gun once steady lands further
+  off its grip with the narrower steps: the armed grunt 13.8 units (4.3 with spread 0; at most 6), the crossbow knight
+  6.6 (6.2 with spread 0: it fails at 6 either way); the enforcer passes (3.4). A narrower base sways the torso more as
+  it recovers and the regrip's wait (staggerGripWait 0.4 s) runs out first. Options: a longer wait, a wider last
+  (catching) step, or the threshold.
 ## bayonet4: flat V thrusts a loose bayonet; flat blade blows lean into what stands past the arm's reach (branch agent/bayonet4, 2026-12-04; partial)
 
 His flat note vrtesthall_2026-12-03_23-40-45 (scenario bayonet_throw): blows with a bayonet on an enemy right beside him
