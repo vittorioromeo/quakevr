@@ -99,6 +99,7 @@ typedef enum
 } mousecursor_t;
 
 void		*VID_GetWindow (void);
+qboolean	VID_ReplaceWindow (void); // QVR: d3dfail: GL's context moved to a new window (gl_vidsdl.c)
 qboolean	VID_HasMouseOrInputFocus (void);
 qboolean	VID_HasInputFocus (void); // QVR: the keyboard's focus alone
 qboolean	VID_IsMinimized (void);

@@ -404,6 +404,88 @@ void *VID_GetWindow (void)
 	return draw_context;
 }
 
+// QVR BEGIN: d3dfail: a new window for GL's own present after the Direct3D 12 bridge failed (vr_d3dbridge.cpp, letGo)
+static void VID_ApplyVSync (void);
+
+/*
+====================
+VID_ReplaceWindow
+
+A window that held a DXGI flip swapchain keeps showing its last flipped image after the swapchain's release: GL's
+SwapBuffers into it never reaches the screen (his frozen picture, 2026-12-04). A new window (the same size, place,
+border, fullscreen state, title, visibility and focus) takes GL's context; the old one goes. GL's objects stay (the
+context is the same); the mouse's relative mode is applied again to the new window.
+====================
+*/
+qboolean VID_ReplaceWindow (void)
+{
+	SDL_Window		*old = draw_context;
+	SDL_Window		*win;
+	SDL_DisplayMode	mode;
+	char			title[256];
+	int				x, y, w, h;
+	Uint32			oldflags, flags;
+	qboolean		relative, havemode;
+
+	if (!old || !gl_context)
+		return false;
+	oldflags = SDL_GetWindowFlags (old);
+	SDL_GetWindowPosition (old, &x, &y);
+	SDL_GetWindowSize (old, &w, &h);
+	q_strlcpy (title, SDL_GetWindowTitle (old), sizeof (title));
+	havemode = SDL_GetWindowDisplayMode (old, &mode) == 0;
+	relative = SDL_GetRelativeMouseMode () ? true : false;
+
+	flags = SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | (oldflags & SDL_WINDOW_BORDERLESS);
+	win = SDL_CreateWindow (title, x, y, w, h, flags);
+	if (!win)
+	{
+		Con_Printf ("VID_ReplaceWindow: no new window (%s)\n", SDL_GetError ());
+		return false;
+	}
+	if (SDL_GL_MakeCurrent (win, gl_context) != 0)
+	{
+		Con_Printf ("VID_ReplaceWindow: GL's context refused the new window (%s)\n", SDL_GetError ());
+		SDL_DestroyWindow (win);
+		SDL_GL_MakeCurrent (old, gl_context);
+		return false;
+	}
+	SDL_SetWindowMinimumSize (win, 320, 240);
+	if (relative)
+		SDL_SetRelativeMouseMode (SDL_FALSE);
+	draw_context = win;
+	SDL_DestroyWindow (old); // (an exclusive fullscreen's display mode given back before the new window takes it)
+
+	if (oldflags & SDL_WINDOW_FULLSCREEN)
+	{
+		if (havemode)
+			SDL_SetWindowDisplayMode (win, &mode);
+		SDL_SetWindowFullscreen (win, oldflags & SDL_WINDOW_FULLSCREEN_DESKTOP);
+	}
+	if (oldflags & SDL_WINDOW_SHOWN)
+	{
+		if (oldflags & SDL_WINDOW_INPUT_FOCUS)
+		{
+			SDL_ShowWindow (win);
+			SDL_RaiseWindow (win);
+		}
+		else // (not taking the focus it didn't have: the hint as it was afterwards)
+		{
+			const char	*hint = SDL_GetHint (SDL_HINT_WINDOW_NO_ACTIVATION_WHEN_SHOWN);
+			char		was[16];
+			q_strlcpy (was, hint ? hint : "0", sizeof (was));
+			SDL_SetHint (SDL_HINT_WINDOW_NO_ACTIVATION_WHEN_SHOWN, "1");
+			SDL_ShowWindow (win);
+			SDL_SetHint (SDL_HINT_WINDOW_NO_ACTIVATION_WHEN_SHOWN, was);
+		}
+	}
+	VID_ApplyVSync ();
+	if (relative)
+		SDL_SetRelativeMouseMode (SDL_TRUE);
+	return true;
+}
+// QVR END
+
 /*
 ====================
 VID_SetWindowTitle

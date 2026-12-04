@@ -2,6 +2,7 @@
 // GL_EXT_memory_object_win32 and GL_EXT_semaphore_win32 (vr_d3dbridge.hpp, docs/vr-port/TEMPORAL.md 9b.2).
 
 #include "vr_d3dbridge.hpp"
+#include "vr_imgui.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
@@ -155,11 +156,12 @@ struct Bridge
     CRITICAL_SECTION   lock{};
     CONDITION_VARIABLE changed{};
     Job                jobs[kJobs];
-    unsigned           submitted    = 0; // jobs handed over
-    unsigned           done         = 0; // jobs presented
-    bool               threadFailed = false;
-    bool               threadQuit   = false; // splitfix: the present thread asked to end (letGo)
-    bool               letGone      = false; // splitfix: the swapchain released after a failure: GL presents again
+    unsigned           submitted      = 0; // jobs handed over
+    unsigned           done           = 0; // jobs presented
+    bool               threadFailed   = false;
+    bool               threadQuit     = false; // splitfix: the present thread asked to end (letGo)
+    bool               letGone        = false; // splitfix: the swapchain released after a failure: GL presents again
+    bool               windowReplaced = false; // d3dfail: and GL moved to a new window (VID_ReplaceWindow)
     Times              times;
     double             qpcPeriod = 0.0;
 };
@@ -1257,6 +1259,7 @@ bool letGo()
     // splitfix: the swapchain holds the window: with the bridge failed (the device removed) nothing GL presents showed
     // (his frozen splitscreen game, its sound and menus going on). The present thread ended, the swapchain and the
     // window's image released: GL's own present shows the frames again (the bridge stays failed: Reflex and DLSS off).
+    const double started = now();
     if (bridge.threadHandle)
     {
         EnterCriticalSection(&bridge.lock);
@@ -1273,14 +1276,30 @@ bool letGo()
     freeShared(bridge.image);
     release(bridge.swap);
     bridge.letGone = true;
-    Con_Printf("d3dbridge: the window's Direct3D 12 present let go after \"%s\": GL presents the window again\n",
-               bridge.why);
+    // d3dfail: a window that held a flip swapchain keeps its last flipped image on screen: GL's SwapBuffers into it
+    // never showed (his frozen picture after Debug > Splitscreen: Fail the Direct3D 12 Present, 2026-12-04, flat, split
+    // and single alike). GL's context moves to a new window (same size, place, fullscreen state); the old one goes.
+    bridge.hwnd           = nullptr;
+    bridge.windowReplaced = VID_ReplaceWindow() != 0;
+    if (bridge.windowReplaced)
+    {
+        imgui::windowReplaced();
+    }
+    Con_Printf("d3dbridge: the window's Direct3D 12 present let go after \"%s\": GL presents %s (%.0f ms)\n",
+               bridge.why,
+               bridge.windowReplaced ? "into a new window" : "into the old window (no new window: it may stay frozen)",
+               (now() - started) * 1000.0);
     return true;
 }
 
 bool letGone()
 {
     return bridge.letGone;
+}
+
+bool windowReplaced()
+{
+    return bridge.windowReplaced;
 }
 
 void failForTest()
@@ -1461,6 +1480,10 @@ bool letGo()
     return false;
 }
 bool letGone()
+{
+    return false;
+}
+bool windowReplaced()
 {
     return false;
 }
