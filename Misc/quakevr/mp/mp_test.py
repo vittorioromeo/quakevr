@@ -1048,8 +1048,29 @@ def nat(s):
         since = srv.mark()
         srv.cmd("vr_mp_roomcode")
         _, line = srv.wait(r"Port \d+: ", 30, since, "the port check's line")
-        s.check("the port check without the room service (vr_mp_room 0): unknown (room service off)",
-                "Port %d: unknown (room service off)" % s.port in line, line.strip())
+        s.check("the port check with room codes off (vr_mp_room 0): not checked, the setting named",
+                "Port %d: not checked (Room Codes are off: turn them on to check; vr_mp_room 0)" % s.port in line,
+                line.strip())
+        # (roomsvc, 2026-12-04) the service's name not found (here malformed: no lookup leaves the machine), then a
+        # service that never answers (nothing listens on that loopback port): each said as it is, not "off"
+        since = srv.mark()
+        srv.cmd("vr_mp_rendezvous 127.0.0.1:99999; vr_mp_room 1")
+        srv.wait(r"The room service 127\.0\.0\.1:99999 was not found", 30, since, "the service not found")
+        since = srv.mark()
+        srv.cmd("vr_mp_roomcode")
+        _, line = srv.wait(r"Port \d+: ", 30, since, "the port check's line")
+        s.check("the port check with the service's name not found: unknown, not found",
+                "Port %d: unknown (the room service 127.0.0.1:99999 was not found" % s.port in line, line.strip())
+        silent = "127.0.0.1:%d" % s.take_port()
+        since = srv.mark()
+        srv.cmd("vr_mp_rendezvous %s" % silent)
+        srv.wait(r"The room service %s does not answer" % re.escape(silent), 30, since, "the silent service")
+        since = srv.mark()
+        srv.cmd("vr_mp_roomcode")
+        _, line = srv.wait(r"Port \d+: ", 30, since, "the port check's line")
+        s.check("the port check with a silent service: unknown, does not answer",
+                "Port %d: unknown (the room service %s does not answer" % (s.port, silent) in line, line.strip())
+        srv.cmd("vr_mp_room 0")
         c.stop()
         srv.stop()
         # 2. Room codes through cone NATs
