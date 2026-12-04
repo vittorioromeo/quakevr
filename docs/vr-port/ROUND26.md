@@ -22445,3 +22445,6 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   nailgun +0.1 a shot dry; dunked at 0.8 one quench (vol 0.86), cold 0.25 s after its last shot; 51 nails under water
   all heat 0, no second quench; dry again +0.1 a shot; a 0.35 shotgun barrel's quench quieter (0.54); Barrel Heat off
   no quench. gunfx_test wisps 8/0, player 16/0. Checklist scene `barrel_quench`.
+## monkeybars3 (2026-12-04): Beat 5 monkey bars another 20% closer
+- The twin poles in vrropesdemo Beat 5 moved from X = +-18 to +-14.4: gap 36 -> 28.8 units (-20%); size, length (Y 2152..2424), z and the platforms are unchanged, so the first and last bar reach is as before. Generator `make_vrropesdemo_map.py` (poles and their gantry mounts), map recompiled; the Tarzan test's grab placement in `vr_climbrope_cut.inc` moved to x 14.4. `vr_rope_info` in game: ent 32/33 at x -14.4 / 14.4.
+- Not proven: `vr_rope_wall_test vrropesdemo_tarzan` (flat 1/3: "cut Beat 4 rope" fails) and `_swing` (VR "took rope"; flat landing 1702) fail the same on the unchanged map (origin/next c26a31eac), so they cannot show the jump-off or the grab here; the jump-off at the lower platform lies away from the bars (X unchanged). No screenshot of the bars (a noclip walk missed them).
