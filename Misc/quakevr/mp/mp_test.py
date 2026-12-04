@@ -40,6 +40,7 @@ Tests:
              bytes it costs and the avatars the server sent and skipped as unchanged.
     avatarcal  each client's avatar calibration (height, arm length, gloves, body...) reaches the other and the server.
     toolsync   (toolsync2) a remote player's toolgun: he spawns, lifts, freezes and removes a crate; A and B see each step
+             (rvtool: a 4 s drag with his beam never still drops none of his commands; a tracking dropout keeps the hold)
     ropeclimb  (ropes4) another player's climbing pose on a rope: flat A walks into one and climbs it, B sees his hands
              on it and his feet round it, hanging still and swinging, then off it
     ropes    climbable ropes (QVR_SVC_CLIMBROPE): a rope and a chain the server hangs reach B with the server's points;
