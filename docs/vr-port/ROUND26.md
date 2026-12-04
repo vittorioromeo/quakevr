@@ -20833,3 +20833,23 @@ floor step; the stickman replaced by the player model posed by IK, holding contr
   65/0, mp_test suite --only mp_deathbody 40/0 (the doll slots' keys).
 - Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
   the rest 3.2 curl frames).
+
+## vrropesdemo: Volcanic Foundry / Smelter Chasm devlog showcase map (branch agent/vrropesdemo, 2026-12-04)
+
+Added `Misc/quakevr/make_vrropesdemo_map.py` (`--compile` builds `quakevr/maps/vrropesdemo.map`, `.bsp`, `.lit`, `.lux`
+via ericw-tools embedding official Quake 1 foundry textures from local `id_textures.wad`, never committed) and scenario
+`quakevr/scenarios/vrropesdemo.txt`. Five linear showcase beats progressing north (+Y) with warm `*lava1` `_surface`
+uplighting, flickering torches/braziers, cool high girder rim light, and subtle volcanic fog (`0.0012 0.14 0.08 0.05`):
+1. Lower foundry chamber (`z = 0`) with a vertical `vr_chain` (404 long, 2.5 thick) climbing through an open gantry
+   shaft to the upper catwalk (`z = 224`).
+2. Lava-pit momentum swing (`Y = 320..528`, lava `z = 64`) via an overhead girder-mounted `vr_chain` (`Y = 408`, 272 long).
+3. Spotlighted iron anvil pedestal holding `weapon_dagger`, facing a heavy foundry archway cordoned off by 4 taut
+   two-point `vr_rope`s (`info_notnull` targets, horizontal + X-diagonal) silhouetted against the glowing chasm beyond.
+4. Hero smelter chasm (`z = -384` lava, lower landing platform `z = -128` — a 352-unit lethal drop) spanned by a high
+   horizontal two-point `vr_rope` (`Y = 944..1408, z = 312`, 2.5% slack): climbing out to `Y = 1040..1150` and cutting
+   behind Tarzan-swings cleanly over the lower platform (`z_feet = -119..-25`) unharmed.
+5. Final lava trench (`Y = 1600..1840`) crossed by twin parallel horizontal metal `vr_pole`s (`X = +-23`, 46 apart, 86
+   above floor) mounted in slim iron portal hangers leading to a twin-brazier foundry shrine.
+- Verified: 0 leaks / 0 light warnings; `vr_scenario validate` -> `0 with errors`; `vr_rope_info` confirmed all 9
+  rope/chain/pole entities on server & client; live dagger slash cut Beat 3 doorway ropes cleanly; all 5 beats visually
+  inspected in `scratch/vrropesdemo_views.png`.

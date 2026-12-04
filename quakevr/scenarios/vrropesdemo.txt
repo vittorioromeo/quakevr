@@ -1,0 +1,8 @@
+# vrropesdemo: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+# Volcanic Foundry / Smelter Chasm 5-beat devlog showcase (Misc/quakevr/make_vrropesdemo_map.py):
+# vertical chain climb, lava-gap chain swing, dagger pedestal + rope-cordoned archway,
+# high horizontal rope mid-climb Tarzan cut over smelter chasm, and twin metal monkey-bar poles.
+title Volcanic Foundry ropes showcase: climb, swing, cut doorway ropes, Tarzan chasm cut, monkey bars
+map vrropesdemo
+notarget
+hint Climb the iron chain to the upper catwalk, swing across the lava pit, take the dagger from the anvil pedestal, and cut the doorway ropes. Out on the overlook, monkey-traverse onto the high horizontal rope, cut it behind you to Tarzan-swing safely down to the lower platform, then cross the final lava trench on the twin metal monkey bars.
