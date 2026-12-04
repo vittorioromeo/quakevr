@@ -2399,6 +2399,91 @@ void handCheck_f()
         }
     }
 }
+
+// vr_flat_pose_probe [tag]: your own arms and weapons as drawn last frame, in the view's frame (r_refdef: right, up,
+// forward, units from the eye): per hand the hand's point (hands::State::pos), the drawn jointed hand's origin, the
+// held weapon's grip (its hotspot frame) and its muzzle, and the posed body's shoulder, elbow and wrist
+// ("flatpose:" lines; flatposecheck, 2026-12-04: the flat player's arms compared across commits).
+void flatPoseProbe_f()
+{
+    const char*         tag = Cmd_Argc() > 1 ? Cmd_Argv(1) : "-";
+    const hands::State& s   = hands::current();
+    vec3_t              fq, rq, uq;
+    AngleVectors(r_refdef.viewangles, fq, rq, uq);
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 f{fq[0], fq[1], fq[2]}, r{rq[0], rq[1], rq[2]}, u{uq[0], uq[1], uq[2]};
+    const auto      v = [&](const glm::vec3& p)
+    {
+        const glm::vec3 d = p - eye;
+        return glm::vec3{glm::dot(d, r), glm::dot(d, u), glm::dot(d, f)};
+    };
+    avatar::Skeleton sk;
+    const bool       posed = avatar::skeleton(sk);
+    Con_Printf("flatpose: %s fov %.2f %.2f view %.1f %.1f %.1f posed %d\n",
+               tag,
+               r_refdef.fov_x,
+               r_refdef.fov_y,
+               r_refdef.viewangles[0],
+               r_refdef.viewangles[1],
+               r_refdef.viewangles[2],
+               posed ? 1 : 0);
+    for (int h = 0; h < 2; h++)
+    {
+        const char*             name  = h == HAND_MAIN ? "R" : "L";
+        const view::ViewEntity& we    = entities().weapon[h];
+        const bool              armed = we.visible && we.ent.model;
+        const glm::vec3         pos   = v(s.pos[h]);
+        float                   hm[16];
+        render::entityMatrix(entities().hand[h].ent, h == HAND_OFF, ENTSCALE_DEFAULT, glm::vec3{0.f}, hm);
+        const glm::vec3 ho = v(glm::vec3{glm::make_mat4(hm)[3]});
+        Con_Printf("flatpose: %s %s slot %d pos %.2f %.2f %.2f hand %.2f %.2f %.2f drawn %d\n",
+                   tag,
+                   name,
+                   weapons::heldSlot(h),
+                   pos.x,
+                   pos.y,
+                   pos.z,
+                   ho.x,
+                   ho.y,
+                   ho.z,
+                   rigHands()[h].drawn ? 1 : 0);
+        if (armed)
+        {
+            const glm::vec3 wo = v(vec3Of(we.ent.origin));
+            const glm::vec3 wg = v(glm::vec3{hotspotFrame(we.ent, we.mirrored)[3]});
+            const glm::vec3 mz = s.muzzleValid[h] ? v(s.muzzle[h]) : glm::vec3{0.f};
+            Con_Printf("flatpose: %s %s weapon %s org %.2f %.2f %.2f grip %.2f %.2f %.2f muzzle %.2f %.2f %.2f\n",
+                       tag,
+                       name,
+                       we.ent.model->name,
+                       wo.x,
+                       wo.y,
+                       wo.z,
+                       wg.x,
+                       wg.y,
+                       wg.z,
+                       mz.x,
+                       mz.y,
+                       mz.z);
+        }
+        if (posed)
+        {
+            const glm::vec3 sh = v(sk.shoulder[h]), el = v(sk.elbow[h]), wr = v(sk.wrist[h]);
+            Con_Printf("flatpose: %s %s arm shoulder %.2f %.2f %.2f elbow %.2f %.2f %.2f wrist %.2f %.2f %.2f\n",
+                       tag,
+                       name,
+                       sh.x,
+                       sh.y,
+                       sh.z,
+                       el.x,
+                       el.y,
+                       el.z,
+                       wr.x,
+                       wr.y,
+                       wr.z);
+        }
+    }
+}
 } // namespace qvr::view
 
 void qvr::view::registerDiagCommands()
@@ -2407,6 +2492,7 @@ void qvr::view::registerDiagCommands()
     Cmd_AddCommand("vr_attach_report", printDrawnAttachments); // the attachments drawn last frame (mp_test.py attach)
     attach::registerCommands();                                // vr_attach_mdl_dump (bayomounts)
     Cmd_AddCommand("vr_hand_check", handCheck_f);
+    Cmd_AddCommand("vr_flat_pose_probe", flatPoseProbe_f); // flat arms in the view's frame (flatposecheck)
     Cmd_AddCommand("vr_dumpview", dumpView_f);
     Cmd_AddCommand("vr_grasp_dump", graspDump_f);
     Cmd_AddCommand("vr_grasp_bench", graspBench_f);
