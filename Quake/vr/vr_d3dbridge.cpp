@@ -3,6 +3,9 @@
 
 #include "vr_d3dbridge.hpp"
 #include "vr_imgui.hpp"
+#include "vr_reflex.hpp"
+#include "vr_dlss.hpp"
+#include "vr_dlssfg.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
@@ -19,6 +22,7 @@
 #include "vid.h"
 #include "q_gl.h"
 #include "console.h"
+#include "host.h"
 #include "glquake.h"
 #include "gl_texmgr.h"
 #include "cvars/vr_cvars_misc_n.hpp"
@@ -1273,9 +1277,16 @@ bool letGo()
         CloseHandle(bridge.threadHandle);
         bridge.threadHandle = nullptr;
     }
+    // d3dfail: both queues' work finished first: the swapchain released with presents still queued held the main
+    // thread ~5.2 s (the picture still for 5 s after the failure, before and after the new window); flushed: ~10 ms.
+    // (flushQueue gives up after 5 s: a removed device's fences complete at once.)
+    flushQueue(bridge.queue);
+    flushQueue(bridge.presentQueue);
+    const double joined = now();
     freeShared(bridge.image);
     release(bridge.swap);
-    bridge.letGone = true;
+    bridge.letGone        = true;
+    const double released = now();
     // d3dfail: a window that held a flip swapchain keeps its last flipped image on screen: GL's SwapBuffers into it
     // never showed (his frozen picture after Debug > Splitscreen: Fail the Direct3D 12 Present, 2026-12-04, flat, split
     // and single alike). GL's context moves to a new window (same size, place, fullscreen state); the old one goes.
@@ -1285,10 +1296,16 @@ bool letGo()
     {
         imgui::windowReplaced();
     }
-    Con_Printf("d3dbridge: the window's Direct3D 12 present let go after \"%s\": GL presents %s (%.0f ms)\n",
-               bridge.why,
-               bridge.windowReplaced ? "into a new window" : "into the old window (no new window: it may stay frozen)",
-               (now() - started) * 1000.0);
+    const double done = now();
+    Con_Printf(
+        "d3dbridge: the window's Direct3D 12 present let go after \"%s\": GL presents %s (%.0f ms: the thread and queues "
+        "%.0f, the swapchain %.0f, the window %.0f)\n",
+        bridge.why,
+        bridge.windowReplaced ? "into a new window" : "into the old window (no new window: it may stay frozen)",
+        (done - started) * 1000.0,
+        (joined - started) * 1000.0,
+        (released - joined) * 1000.0,
+        (done - released) * 1000.0);
     return true;
 }
 
@@ -1524,6 +1541,15 @@ void registerCommands()
     Cmd_AddCommand("vr_d3dbridge_check",
                    []
     {
+        // d3dfail: the state line (d3dfail_test.sh reads it before and after vr_d3dbridge_fail)
+        Con_Printf("d3dbridge_check: frame %d, running %d, let go %d, new window %d, reflex %d, dlss %d, fg %dx\n",
+                   host_framecount,
+                   running() ? 1 : 0,
+                   letGone() ? 1 : 0,
+                   windowReplaced() ? 1 : 0,
+                   reflex::active() ? 1 : 0,
+                   dlss::active() ? 1 : 0,
+                   dlssfg::multiplier());
         if (!running())
         {
             Con_Printf("d3dbridge_check: not running (%s)\n",
