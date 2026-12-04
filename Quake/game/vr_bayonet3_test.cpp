@@ -4,8 +4,9 @@
 //            each taken by the force grab (vr_flat_fg_press): once the hand has closed on it (counted frames), the
 //            drawn fist's gap to it (vr_carry_check) within 1 cm; the handle in the grip channel (developer 1's "grip:")
 //   take     the same bayonet put into the hand as a hand's grip takes one (VR_Carry_Start): the yardstick, within 1 cm
-//   stab     the bayonet in the main hand, a grunt 0, 4 and 8 units past his box (ahead 32, 36, 40): the left button's
-//            blow (vr_flat_punch main) lands at 0 and 4; V's (vr_flat_punch v) and the dagger's V read out only (open)
+//   stab     the bayonet in the main hand, a grunt 0, 4, 8 and 16 units past his box (ahead 32, 36, 40, 48), given before
+//            the grunt is put there (bayonet4): V's thrust (vr_flat_punch v) with it and with the dagger, and the left
+//            button's swing (vr_flat_punch main), land (the swing at 16 read out only)
 // Runs over frames (VR_Bayonet3Test_Frame, from VR_SysTest_Frame) and ends on its verdict line ("bayonet3: N passed,
 // M failed"); a step's give-up after giveUp seconds of game time is a FAIL "timed out". Written on game_ent.h. A test
 // file: built only with the tests (QVR_TESTS).
@@ -40,8 +41,8 @@ constexpr int settleFrames = 72; // frames for the hand to close on what it took
 constexpr int gruntSettle = 36; // frames a spawned grunt takes to settle on the floor
 constexpr int blowFrames = 144; // frames a blow may take to land (V's thrust and the fist's punch are under 1 s)
 constexpr float gapTolerance = 1.0f; // cm: the fist on the bayonet (grip_gap_test.py's TOL_GAP)
-constexpr float aheads[] {32.0f, 36.0f, 40.0f}; // origin to origin: his box and the grunt's 0, 4 and 8 units apart
-constexpr int aheadCount = 3;
+constexpr float aheads[] {32.0f, 36.0f, 40.0f, 48.0f}; // origin to origin: his box and the grunt's 0, 4, 8 and 16 units apart
+constexpr int aheadCount = 4;
 constexpr za::U64 randomSeed = 87;
 
 enum class Step
@@ -100,6 +101,23 @@ void removeEnt (int& e)
 		bi::remove (x);
 	}
 	e = 0;
+}
+
+// whatever is stuck in the world (a stabbed dagger, a bayonet): let go of by every hand and removed
+void removeStuck ()
+{
+	QCPP_VM ();
+	for (int i = 2; i < qcvm->num_edicts; i++)
+	{
+		edict_t* ed = EDICT_NUM (i);
+		if (ed->free)
+			continue;
+		const Ent e (EDICT_TO_PROG (ed));
+		if (qc::VR_AxeStick_IsStuck (e) == 0.0f)
+			continue;
+		qc::VR_Embed_DropHands (e, Str::engine ("bayonet3 test"));
+		bi::remove (e);
+	}
 }
 
 void finish ()
@@ -264,11 +282,14 @@ void takeRead ()
 void stabSpawn ()
 {
 	QCPP_VM ();
+	const Ent p (bt.player);
 	if (bt.frames == 1)
 	{
-		// a fresh bayonet in the main hand each case (the last stab may have left it stuck in its grunt)
-		const Ent p (bt.player);
+		// a fresh bayonet in the main hand each case (the last stab may have left it stuck in its grunt), its grunt gone
+		// with whatever is stuck in him (bayonet4: a dagger left stuck in the last one, or given while a grunt already stood
+		// in its reach, stuck from the hand's rest: the next case's blow then struck nothing; read as run-to-run variance)
 		removeEnt (bt.bayonet);
+		removeStuck ();
 		removeEnt (bt.grunt);
 		qc::VRSetHandEmpty (p, handMain);
 		if (stabKind () == kindDagger)
@@ -279,12 +300,17 @@ void stabSpawn ()
 			bi::setorigin (nb, p->handpos);
 			qc::VR_Carry_Start (p, handMain, nb);
 		}
+		return;
+	}
+	if (bt.frames == settleFrames)
+	{
+		// (the grunt put in front once the hand holds it still: never onto a blade on its way in)
 		const Ent m = qc::VR_ET_Grunt (aheads[bt.stabCase / kindCount]);
 		bt.grunt = m.ofs ();
 		G->vr_et_m = m; // (VR_PE_HoldStill keeps him where he stands, his think put off)
 		return;
 	}
-	if (bt.frames < gruntSettle)
+	if (bt.frames < settleFrames + gruntSettle)
 		return;
 	const Ent m (bt.grunt);
 	m.set (&qfields::health, gruntHealth);
@@ -302,6 +328,16 @@ void stabBlow ()
 	const bool alive = bt.grunt && !m.ed ()->free;
 	const float hurt = alive ? bt.h0 - m->health : 0.0f;
 	const float blows = G->vr_melee_blows - bt.blows0;
+	if (Cvar_VariableValue ("developer") >= 2.0f && bt.frames <= 48 && bt.frames % 2 == 0)
+	{
+		// (developer 2: the hand as the server has it, off his origin, and its speed: the blow's way)
+		Con_Printf ("bayonet3: frame %d, the hand %.0f %.0f %.0f off him, %.0f u/s\n",
+		            bt.frames,
+		            p->handpos.x - p->origin.x,
+		            p->handpos.y - p->origin.y,
+		            p->handpos.z - p->origin.z,
+		            za::sqrt (glm::dot (p->handvel, p->handvel)));
+	}
 	if (bt.frames == 24 && Cvar_VariableValue ("scratch1") != 0.0f)
 		Cbuf_AddText ("screenshot\n"); // (the blow at its strike's end: the review strip)
 	if (!(blows > 0.0f && hurt > 0.0f) && bt.frames < blowFrames)
@@ -317,17 +353,17 @@ void stabBlow ()
 	            hurt,
 	            bt.frames,
 	            G->vr_melee_blows - bt.blows0);
-	// (Checked: the left button's swing within 4 units, which lands today. Read out only, the open item (ROUND26
-	// "bayonet3"): V with the loose bayonet swings as the left button does and misses past 0 units; the dagger given at
-	// point-blank sticks in him from the hand's rest before V; 8 units out the swing lands or not run to run.)
-	if (stabKind () == kindLmb && ahead <= 36.0f)
-		check (hurt > 0.0f && blows > 0.0f,
-		       va ("stab: %s lands a melee blow that hurts a grunt %g units past his box", how, ahead - 32.0f));
-	else
+	// (bayonet4: checked 0 to 16 units: V's thrust with the loose bayonet and with the dagger, the left button's swing
+	// with the loose bayonet; the swing at 16 read out only: it leans in to him (vr_flat_melee_lunge) but its blade comes
+	// down already inside his head and lands nothing, the open item of ROUND26 "bayonet4".)
+	if (stabKind () == kindLmb && ahead > 40.0f)
 		Con_Printf ("bayonet3: INFO (not checked) %s at %g units: %s\n",
 		            how,
 		            ahead - 32.0f,
 		            hurt > 0.0f && blows > 0.0f ? "lands" : "misses");
+	else
+		check (hurt > 0.0f && blows > 0.0f,
+		       va ("stab: %s lands a melee blow that hurts a grunt %g units past his box", how, ahead - 32.0f));
 	bt.stabCase++;
 	if (bt.stabCase >= aheadCount * kindCount)
 	{

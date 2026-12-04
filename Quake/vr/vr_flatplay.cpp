@@ -1352,21 +1352,26 @@ constexpr float         dualProneTurnMost = 45.f;
     return punchPoint(thrown, rest, slide(t, punchWind + punchStrike + punchDwell, punchBack));
 }
 
-// What the punch, the swing and the shove go for, from shoulder `root` (his notes 2026-11-10: the swing a bit off centre):
-// what the crosshair's ray hits, as the guns aim (flatsight::crosshairHit; vr_flat_melee_aim_hit), no further along the
-// ray than the arm reaches from `root` (`armReach`: a punch or a swing, so the blow ends on the ray rather than beside it)
-// or than vr_flat_punch_aim_dist (the shove's push, whose hands travel vr_flat_shove_anim_reach whatever the arm). 0:
-// vr_flat_punch_aim_dist along the ray, as before.
-// `jabFrom` (a jab, both fists: flatpunch): where its hand rests; the point then goes jabThrough past what the ray hits
-// (the fist strikes into it: ended on its face, it only touched it and dealt no blow), and never nearer along the ray
-// than punchReach past the hand (the old throw's reach: a grunt right in front, its face behind the fist's rest, is
-// still struck), the arm's reach as ever its end.
+// What the punch, the swing and the shove go for, from shoulder `root` (his notes 2026-11-10: the swing a bit off
+// centre): what the crosshair's ray hits, as the guns aim (flatsight::crosshairHit; vr_flat_melee_aim_hit), no further
+// along the ray than the arm reaches from `root` (`armReach`: a punch or a swing, so the blow ends on the ray rather
+// than beside it) or than vr_flat_punch_aim_dist (the shove's push, whose hands travel vr_flat_shove_anim_reach
+// whatever the arm). 0: vr_flat_punch_aim_dist along the ray, as before. `jabFrom` (a jab, both fists: flatpunch):
+// where its hand rests; the point then goes jabThrough past what the ray hits (the fist strikes into it: ended on its
+// face, it only touched it and dealt no blow), and never nearer along the ray than punchReach past the hand (the old
+// throw's reach: a grunt right in front, its face behind the fist's rest, is still struck), the arm's reach as ever its
+// end. `lunge` (bayonet4, a weapon's or a prop's swing: swingLunge): what the crosshair hits beyond the arm's reach,
+// but no further than `lunge` past it, is gone for all the same, vr_flat_melee_bite into it (the blow leans into it: an
+// enemy right beside him stood past the fist's reach, his box's width, and the blade's end swung short of his body).
 constexpr float         jabThrough = 8.f;
-[[nodiscard]] glm::vec3 meleeAimPoint(const hands::State& s,
-                                      const glm::vec3&    aim,
-                                      const glm::vec3&    root,
-                                      bool                armReach,
-                                      const glm::vec3*    jabFrom = nullptr)
+[[nodiscard]] glm::vec3 meleeAimPoint(
+    const hands::State& s,
+    const glm::vec3&    aim,
+    const glm::vec3&    root,
+    bool                armReach,
+    const glm::vec3*    jabFrom = nullptr,
+    float               lunge   = 0.f,
+    float               tipLen  = 0.f)
 {
     glm::vec3 org, dir;
     crosshairRay(s, aim, org, dir);
@@ -1377,11 +1382,53 @@ constexpr float         jabThrough = 8.f;
         hit = za::max(hit + jabThrough, glm::dot(*jabFrom - org, dir) + punchReach);
     }
     // (The furthest point along the ray the arm reaches: |org + dir d - root| = its span.)
-    const glm::vec3 w = org - root;
-    const float     b = glm::dot(w, dir), span = za::max(4.f, armSpan());
-    const float     disc  = b * b - (glm::dot(w, w) - span * span);
-    const float     reach = armReach && disc > 0.f ? -b + za::sqrt(disc) : fixed;
+    const glm::vec3 w       = org - root;
+    const auto      reachOf = [&](float span)
+    {
+        const float b    = glm::dot(w, dir);
+        const float disc = b * b - (glm::dot(w, w) - span * span);
+        return armReach && disc > 0.f ? -b + za::sqrt(disc) : fixed;
+    };
+    const float span  = za::max(4.f, armSpan());
+    const float reach = reachOf(span);
+    if (armReach && lunge > 0.f && hit > reach)
+    {
+        // (what the blade's end reaches from there: `tipLen`, the weapon's or the loose blade's beyond the fist)
+        const float leaned = reachOf(span + lunge);
+        if (hit <= leaned + za::max(0.f, tipLen))
+        {
+            const float bite = za::clamp(vr_flat_melee_bite.value, 0.f, 16.f);
+            return org + dir * za::clamp(za::min(hit + bite, leaned), 8.f, 96.f);
+        }
+    }
     return org + dir * za::clamp(za::min(hit, reach), 8.f, 96.f);
+}
+
+// bayonet4: how far past the arm's reach hand `h`'s blow may lean to what the crosshair is on (vr_flat_melee_lunge): a
+// weapon's or a prop's overhead swing, a one-handed blade's or a loose blade's thrust (thrustLunge); not a fist's, not
+// a bot's, not a pole weapon's (its pole reaches).
+[[nodiscard]] float swingLunge(int h)
+{
+    if (bot != nullptr || h < 0 || h >= HAND_COUNT || !punching(h) || !fs().punchOverhead[h] || fs().punchOverhand[h] ||
+        (heldIn(h) < 0 && !propInFist(h)))
+    {
+        return 0.f;
+    }
+    return za::clamp(vr_flat_melee_lunge.value, 0.f, 32.f);
+}
+
+[[nodiscard]] bool bladePropLocal(int h, glm::vec3& local, glm::vec3* tip = nullptr);
+
+// bayonet4: how far hand `h`'s weapon or loose blade reaches past the fist (its point, as last placed: flatsight's
+// muzzle, bladePropLocal's tip); 0 for anything else (a carried box, a brick).
+[[nodiscard]] float swingTip(int h)
+{
+    glm::vec3 tip{0.f}, blade{0.f};
+    if (heldIn(h) >= 0 ? flatsight::muzzleInHand(h, tip) : bladePropLocal(h, blade, &tip))
+    {
+        return glm::length(tip);
+    }
+    return 0.f;
 }
 
 // (ropes3, his flat note 2026-12-03: "completely unable to cut a rope while I'm climbing it ... I would like to also be
@@ -1484,8 +1531,10 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
                                    span * 0.98f);
     const glm::vec3 toAim = chop ? fs().ropeEnd[h] - root
                                  : at - up * offset(set.endDown) + fwd * offset(set.endFwd) + right * (side * endOut) - root;
-    const float     aimLen = glm::length(toAim);
-    const glm::vec3 end    = root + (aimLen > 0.001f ? toAim / aimLen : fwd) * za::min(span, aimLen);
+    const float aimLen = glm::length(toAim);
+    // (bayonet4: leaning on past the arm's reach to what the crosshair is on, as the aim point does: swingLunge)
+    const glm::vec3 end = root + (aimLen > 0.001f ? toAim / aimLen : fwd) *
+                                     za::min(span + (chop ? 0.f : swingLunge(h)), aimLen);
     const glm::vec3 upTurn{za::clamp(set.raisePitch.value, 0.f, 150.f), angle(set.raiseYaw, 90.f), angle(set.raiseRoll, 90.f)};
     // The strike turns the wrist to vr_flat_swing_end_pitch, whatever the hand holds: that is the blow. A melee
     // weapon's haft stands up the hand, not along the aim as a gun's barrel does, so at that angle its head is still
@@ -2112,7 +2161,14 @@ void polePose(hands::State& s, int h, const glm::vec3& fwd, const glm::vec3& rig
 // A gun with a bayonet on it (vr_attach.hpp; the hand `h`'s, -1 none asked) thrusts as such a blade.
 [[nodiscard]] bool thrustsWith(int slot, int h = -1)
 {
-    return slot >= 0 && vr_flat_thrust.value != 0.f &&
+    // (bayonet4, his flat note vrtesthall_2026-12-03_23-40-45: a loose blade carried in the fist, the bayonet taken off,
+    // thrusts as the dagger does: bladePropLocal. It swung over a grunt beside him: "the melee hits just go through".)
+    if (slot < 0)
+    {
+        glm::vec3 blade;
+        return h >= 0 && vr_flat_thrust.value != 0.f && vr_flat_thrust_blades.value != 0.f && bladePropLocal(h, blade);
+    }
+    return vr_flat_thrust.value != 0.f &&
            (twohand::poleWeapon(slot) ||
             (vr_flat_thrust_blades.value != 0.f && (static_cast<int>(weapons::value(slot, weapons::Key::Embed)) == 1 ||
                                                     (h >= 0 && attach::strikes(view::ownGunLook(h).attach)))));
@@ -2328,6 +2384,32 @@ void revGripPose(hands::State& s, int h, const glm::vec3& fwd, const glm::vec3& 
     return true;
 }
 
+// bayonet4: a loose blade (an attachment kind with its own point: the bayonet taken off, attach::KindInfo::throwPoint)
+// carried in hand `h` alone, in its fist (propInFist): its blade's way, base to tip, in the hand's frame as last drawn
+// (held::placeInHand), and its tip's place there (`tip`). False: no such blade in it.
+bool bladePropLocal(int h, glm::vec3& local, glm::vec3* tip)
+{
+    glm::vec3 origin{0.f}, other{0.f};
+    glm::mat3 axes{1.f};
+    bool      both = false;
+    const int ent  = h >= 0 && h < HAND_COUNT && propInFist(h) ? held::placeInHand(h, origin, axes, both, other) : 0;
+    if (!ent || both || ent >= cl.num_entities || !cl_entities[ent].model)
+    {
+        return false;
+    }
+    const attach::KindInfo* k = attach::info(attach::kindOfModel(cl_entities[ent].model));
+    if (!k || k->throwPoint <= 0.f || glm::length(k->tip - k->base) < 0.5f)
+    {
+        return false;
+    }
+    local = glm::normalize(axes * (k->tip - k->base));
+    if (tip)
+    {
+        *tip = origin + axes * k->tip;
+    }
+    return true;
+}
+
 // The way the blade-to-target thrust solver (thrustPose: a one-handed blade, a flipped melee pole) turns hand `h`'s
 // blade onto: from the hand at the crosshair's point (`aim`: the view's angles; never nearer than
 // vr_flat_thrust_1h_near along its ray), a flipped grip's tilted vr_flat_revgrip_<family>_down under it.
@@ -2369,15 +2451,63 @@ void revGripPose(hands::State& s, int h, const glm::vec3& fwd, const glm::vec3& 
     int               h,
     const glm::vec3&  root,
     const glm::vec3&  right,
-    const glm::vec3&  up)
+    const glm::vec3&  up,
+    float             lunge = 0.f)
 {
-    glm::vec3   at   = from + way * p.along + up * p.up + right * ((h == HAND_OFF ? -1.f : 1.f) * p.out);
-    const float most = za::max(4.f, armSpan()) * 0.98f;
+    glm::vec3   at   = from + way * (p.along + lunge) + up * p.up + right * ((h == HAND_OFF ? -1.f : 1.f) * p.out);
+    const float most = za::max(4.f, armSpan()) * 0.98f + lunge;
     if (const glm::vec3 d = at - root; glm::length(d) > most && glm::length(from - root) < most)
     {
         at = root + d * (most / glm::length(d));
     }
     return at;
+}
+
+// bayonet4: how far a one-handed blade's or a loose blade's thrust (not a pole's, not a flipped grip's) of hand `h`
+// leans on past its end `out` along `way` (its arm's reach) so its point goes vr_flat_melee_bite into what the crosshair
+// is on: at most vr_flat_melee_lunge, and 0 for anything further than that (a thrust at nothing stays the arm's).
+[[nodiscard]] float thrustLunge(
+    const hands::State& s,
+    int                 h,
+    const glm::vec3&    way,
+    const ThrustPart&   out,
+    const glm::vec3&    root,
+    const glm::vec3&    right,
+    const glm::vec3&    up,
+    const glm::vec3&    aim)
+{
+    const float most = za::clamp(vr_flat_melee_lunge.value, 0.f, 32.f);
+    glm::vec3   tip{0.f}; // (the point off the hand, world)
+    if (most <= 0.f || bot != nullptr)
+    {
+        return 0.f;
+    }
+    if (heldIn(h) >= 0)
+    {
+        glm::vec3 local{0.f}, f, r, u;
+        if (!flatsight::muzzleInHand(h, local))
+        {
+            return 0.f;
+        }
+        hands::angleVectors(s.rot[h], f, r, u);
+        tip = f * local.x + r * local.y + u * local.z;
+    }
+    else
+    {
+        glm::vec3 blade{0.f}, local{0.f};
+        if (!bladePropLocal(h, blade, &local))
+        {
+            return 0.f;
+        }
+        tip = held::axesFromAngles(&s.rot[h][0], true) * local;
+    }
+    const glm::vec3 end = thrustHandAt(s.pos[h], way, out, h, root, right, up);
+    const float     gap = glm::dot(flatsight::crosshairHit(s, aim) - end, way) - za::max(0.f, glm::dot(tip, way));
+    if (gap <= 0.f || gap > most)
+    {
+        return 0.f;
+    }
+    return za::min(gap + za::clamp(vr_flat_melee_bite.value, 0.f, 16.f), most);
 }
 
 // The spear thrust (vr_flat_thrust; his notes 2026-11-23: "a spear-like thrust with a windup"): V with a pole weapon
@@ -2403,14 +2533,22 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
     const bool       rev  = fs().punchRevGrip[h] || revGripShare(h) >= 0.5f;
     const ThrustPart p    = thrustAt(t, pole, rev);
     const float      side = h == HAND_OFF ? -1.f : 1.f;
-    glm::vec3        way  = hands::forward(weapons::shotAngles(s.rot[h], slot, h == HAND_OFF));
+    glm::vec3        way  = slot >= 0 ? hands::forward(weapons::shotAngles(s.rot[h], slot, h == HAND_OFF))
+                                      : hands::forward(s.rot[h]); // (a loose blade in the fist: bladePropLocal below)
     // All 1H blades AND flipped melee pole weapons (the spear, whose flipped turn is on s.rot[h]) share one blade-to-target
     // thrust solver: align the actual drawn blade line (bladeInHand) onto the crosshair target, tilted by revGripSet::down.
     if (!pole || (rev && meleeIn(h)))
     {
         const float k = !pole ? thrustAimShare(h) : thrustShare(h);
         glm::vec3   local{1.f, 0.f, 0.f};
-        (void)bladeInHand(h, local); // (none drawn yet: the hand's forward)
+        if (slot >= 0)
+        {
+            (void)bladeInHand(h, local); // (none drawn yet: the hand's forward)
+        }
+        else
+        {
+            (void)bladePropLocal(h, local); // (a loose blade carried in the fist: bayonet4)
+        }
         const glm::vec3 blade = held::axesFromAngles(&s.rot[h][0], true) * local;
         const glm::vec3 want  = thrustWant(s, h, aim, rev);
         if (!pole)
@@ -2448,7 +2586,18 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
         }
         way = wantWay;
     }
-    s.pos[h]             = thrustHandAt(s.pos[h], way, p, h, root, right, up);
+    // (bayonet4: a blade's thrust at what stands past its reach leans on into it, by the strike's share: thrustLunge)
+    float lunge = 0.f;
+    if (!pole && !rev)
+    {
+        const ThrustTimes tw    = thrustTimesOf(h);
+        const ThrustPart  wound = thrustAt(tw.wind, pole, rev);
+        const ThrustPart  end   = thrustAt(tw.wind + tw.hold + tw.strike, pole, rev);
+        const float       span  = end.along - wound.along;
+        const float       share = span > 0.001f ? za::clamp((p.along - wound.along) / span, 0.f, 1.f) : 0.f;
+        lunge                   = share > 0.f ? share * thrustLunge(s, h, way, end, root, right, up, aim) : 0.f;
+    }
+    s.pos[h]             = thrustHandAt(s.pos[h], way, p, h, root, right, up, lunge);
     const glm::mat3 turn = poleTurn(way, p.pitch, p.yaw, side);
     s.rot[h]             = turnedBy(turn, s.rot[h]);
     fs().thrustWay[h]    = glm::normalize(turn * way);
@@ -2975,7 +3124,7 @@ void noteStrikePath(const hands::State& s,
         from               = static_cast<double>(w.wind + w.top);
         len                = static_cast<double>(w.strike);
     }
-    const glm::vec3 at   = meleeAimPoint(s, aim, root, true);
+    const glm::vec3 at   = meleeAimPoint(s, aim, root, true, nullptr, swingLunge(h), swingTip(h));
     hands::State    c    = s;
     const int       last = strikePathMost - 1;
     for (int i = 0; i <= last; i++)
@@ -6088,7 +6237,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         glm::vec3 aimPoint{0.f}; // (and that point itself)
         if (punching(h) || shoving(h))
         {
-            aimPoint = meleeAimPoint(s, aim, shoulder(s, h) + nudge, punching(h));
+            aimPoint = meleeAimPoint(s, aim, shoulder(s, h) + nudge, punching(h), nullptr, swingLunge(h), swingTip(h));
             // (ropes3: a weapon's swing hanging on a rope goes for that rope, a side chop: ropeSwingAim)
             glm::vec3 ropeCut;
             fs().ropeChop[h] = punching(h) && fs().punchOverhead[h] && ropeSwingAim(h, s, aim, ropeCut);
@@ -6205,8 +6354,13 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         {
             swingOverhead();
         }
-        // A spear thrust (vr_flat_thrust): a pole weapon's along its pole from the spear pose, a stabbing blade's from its own.
-        thrustPose(s, h, shoulder(s, h) + nudge, right, up, aim);
+        // A spear thrust (vr_flat_thrust): a pole weapon's along its pole from the spear pose, a stabbing blade's from
+        // its own. (A loose blade's in the fist: below, from the guard it is held in, as the prop's swing.)
+        const bool propThrust = fs().punchThrust[h] && punching(h) && heldIn(h) < 0;
+        if (!propThrust)
+        {
+            thrustPose(s, h, shoulder(s, h) + nudge, right, up, aim);
+        }
 
         // An empty hand at rest hangs from its shoulder whatever the look: level with the body, its fingers down, not
         // out in front of him pointing where he looks. Not while it does anything: a punch, E's reach, a grip it is
@@ -6308,6 +6462,12 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         if (propSwing)
         {
             swingOverhead(); // (a prop in the fist: from the guard, back to it)
+        }
+        if (propThrust)
+        {
+            // (bayonet4: a loose blade in the fist, V's thrust from the guard it is held in, as its swing above; before
+            // the guard's pose it was undone by it: the hand stayed in the guard and nothing was struck.)
+            thrustPose(s, h, shoulder(s, h) + nudge, right, up, aim);
         }
         // Both hands empty: the right button's crossed-arms guard (vr_flat_fist_guard_*), over the rest (a jab drops it).
         // Up (half way in and still asked for): both hands' guard bits, QC's crossed arms in flat play (VR_Parry_FlatFists).
