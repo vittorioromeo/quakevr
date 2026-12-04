@@ -22427,6 +22427,32 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
 
+## ropehand: a carried rope piece held still in the middle of the fist walking and turning (branch agent/ropehand, 2026-12-04)
+
+His VR note (2026-12-04 20:01, vrropes): the cut rope in the hand follows the stick's moves and turns (ropevr2), but
+"the hand pose gets out of sync with the rope ... weird fingers twitching or the thumb going in an unnatural position",
+moving and turning.
+
+- **Cause**: the fingers wrap a cylinder laid along the carried rope (vr_view_hands.cpp ropeHeld, through
+  climbrope::carriedLine). It is asked for when the frame's grip is chosen (heldBy), before the hand is placed, so the rope
+  it took was through the fist's LAST place (shownOf's throughFist reads view::drawnGripChannel, last frame's): the
+  cylinder sat a frame's walk, turn or snap off the hand, and the grasp solved the fingers afresh every frame round a rope
+  that wasn't in them. The rope itself is drawn later in the frame, through the fist as placed: the two disagreed.
+  Measured (vr_rope_touch_test stage 9, the mock walking 72 frames, turning smoothly 72, one 45-degree snap):
+  the drawn rope off the axis the fingers wrapped 0.83 units walking, 2.21 turning, 19.03 after the snap; a joint's curl
+  jumping up to 0.27 a frame walking and 0.59 after the snap, the thumb's 0.31 / 0.88, the thumb's base 3.3 degrees.
+  The rope's way through the fist never turned round (no re-pick: 0 flips in every phase).
+- **Fix**: a carried rope's held cylinder is placed in setupRigHand once the hand is placed (`carriedInFist`): on the
+  grip channel (grasp::gripChannel of the hand's pose, the same line shownOf draws the rope through) in the hand's own
+  frame (its x the palm's normal), so it is the same place in the hand every frame and the grasp's solve is kept
+  (sameGrasp). `Held::ropeCarried` marks it (ropeHeld, not climbed). Climbed ropes and poles unchanged (ropeGrip moves the
+  hand onto them; their cylinder is the rope's).
+- **After**: the rope 0.00 off the axis the fingers wrap in all four phases; every curl and the thumb's base 0.000 / 0.00
+  a frame (the grip solved once and kept).
+- **Test**: vr_rope_touch_test 24/0 (4 new checks, one per phase: the rope at most 0.25 off the wrapped axis, a frame's
+  curl change at most 0.05, the thumb's base 0.5 degrees, the way never turned round). `vr_rope_touch_test shot` also
+  takes screenshots walking, mid-turn and after the snap. New `view::drawnGrip` (vr_view_diag.cpp: the drawn curls, the
+  thumb's turn, the held shape's axis). vr_rope_cut_test 27/0; rope_climb_test.sh all 17 plays pass.
 ## quench2: hot barrels quenched in water (branch `agent/quench2`, his VR note 2026-12-04 19:50)
 
 - **What**: with Barrel Heat on (`vr_gunfx_heat`, default 1), a held gun's muzzle going into water or slime (a current
