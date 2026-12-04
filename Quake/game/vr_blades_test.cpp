@@ -10,6 +10,8 @@
 //           the floor (its glow sent: vr_hot_glow)
 //   glow    a shotgun lying with its bayonet on, the bayonet's record hot: the client draws the glow on the bayonet drawn
 //           on it, not on the gun (vr/vr_hotblade.cpp glowOf)
+//   flat    (-flatscreenmode, blades3: these cases only) V's thrust with the loose bayonet carried in the main hand into a
+//           training dummy and a grunt: it sticks, the hand holds it (a crate: read out only, V lands no blow on it)
 // Runs over frames (VR_BladesTest_Frame, from VR_SysTest_Frame) and ends on its verdict line ("blades: N passed, M
 // failed"); a step's give-up after giveUp seconds of game time is a FAIL "timed out". Written on game_ent.h. A test file:
 // built only with the tests (QVR_TESTS).
@@ -85,7 +87,22 @@ enum class Step
 	HeatSettle, // the blade given or put down: counted frames, then the flame at its tip
 	Heating, // until it is incandescent
 	GlowSettle, // the shotgun thrown down, its bayonet's record hot: counted frames, then the client's glow
+	FlatSpawn, // flat: the bayonet carried, the target spawned: counted frames, then V
+	FlatBlow, // flat: until the blade sticks or the frames run out
 };
+
+// flat (-flatscreenmode): V's thrust with the carried loose bayonet (his flat note 2026-12-04: "the bayonet doesn't embed
+// in the target (enemy or prop)")
+enum class FlatTarget
+{
+	Dummy,
+	Grunt,
+	Crate,
+	Count
+};
+constexpr const char* flatNames[] {"a training dummy", "a grunt", "a wooden crate"};
+constexpr float flatAhead[] {36.0f, 40.0f, 44.0f}; // origin to origin: a body 8 units past his box; the crate's face as near
+constexpr int flatBlowFrames = 144; // frames V's thrust may take to stick (it lands in under 1 s)
 
 struct BladesTest
 {
@@ -95,6 +112,7 @@ struct BladesTest
 	float flags0 = 0.0f, flat0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f, hot0 = 0.0f;
 	int spots0 = -1; // the fire spots before one was put (-1: none put)
 	int record = 0; // the heat case's record
+	float blows0 = 0.0f, health0 = 0.0f; // flat: the melee blows and the target's health as V is pressed
 	bool handBurned = false;
 };
 BladesTest bt;
@@ -337,6 +355,99 @@ void stabFrame ()
 	startHeat (0);
 }
 
+// ---- flat V ----
+
+void startFlat (int i)
+{
+	QCPP_VM ();
+	emptyHands ();
+	removeEnt (bt.target);
+	G->vr_et_m = G->world;
+	if (i >= static_cast<int> (FlatTarget::Count))
+	{
+		finish ();
+		return;
+	}
+	bt.index = i;
+	bt.frames = 0;
+	bt.stepStart = G->time;
+	bt.step = Step::FlatSpawn;
+}
+
+// the case's target distance; scratch3 (when set) moves every target that many units nearer (a probe of point-blank V)
+float flatAt ()
+{
+	return flatAhead[bt.index] - Cvar_VariableValue ("scratch3");
+}
+
+void flatSpawnFrame ()
+{
+	QCPP_VM ();
+	const Ent p (bt.player);
+	const auto t = static_cast<FlatTarget> (bt.index);
+	if (bt.frames == 1)
+	{
+		// the bayonet put in the main hand as a grip takes one (VR_Carry_Start), the target before him
+		const Ent b = newBayonet (p->handpos);
+		qc::VR_Carry_Start (p, handMain, b);
+		bt.blade = b.ofs ();
+		if (t == FlatTarget::Crate)
+			bt.target = qc::VR_EP_Crate (1.0f, flatAt ()).ofs ();
+		else
+		{
+			spawnTarget (flatAt ());
+			G->vr_et_m = Ent (bt.target); // (VR_PE_HoldStill keeps him where he stands, his think put off)
+		}
+		return;
+	}
+	if (bt.frames == settleFrames && t == FlatTarget::Dummy)
+		dummyNow ();
+	if (bt.frames < carrySettle)
+		return;
+	Cbuf_AddText ("vr_flat_punch v\n");
+	bt.blows0 = G->vr_melee_blows;
+	bt.health0 = Ent (bt.target)->health;
+	bt.frames = 0;
+	bt.step = Step::FlatBlow;
+}
+
+void flatBlowFrame ()
+{
+	QCPP_VM ();
+	const Ent b (bt.blade);
+	const Ent m (bt.target);
+	const bool alive = b && !b.ed ()->free;
+	const bool stuck = alive && qc::VR_AxeStick_IsStuck (b) != 0.0f;
+	if (!stuck && ++bt.frames < flatBlowFrames)
+		return;
+	const bool inIt = stuck && b->vr_stick_ent == m;
+	const bool held = alive && qc::VR_EH_Blade (game::self ()) == b;
+	Con_Printf ("blades: flat V into %s: %g melee blows, its health %g -> %g\n",
+	            flatNames[bt.index],
+	            G->vr_melee_blows - bt.blows0,
+	            bt.health0,
+	            m ? m->health : 0.0f);
+	Con_Printf ("blades: flat V into %s: stuck %d (in #%d, the target #%d), held stuck %d, carried %d, after %d frames\n",
+	            flatNames[bt.index],
+	            stuck,
+	            alive ? b->vr_stick_ent.ofs () : 0,
+	            m.ofs (),
+	            held,
+	            alive && qc::VR_Carry_Held (Ent (bt.player), handMain) == b,
+	            bt.frames);
+	if (static_cast<FlatTarget> (bt.index) == FlatTarget::Crate && G->vr_melee_blows == bt.blows0)
+	{
+		// (Read out only: flat V's thrust lands no blow on a crate at 32 to 44 units, so nothing can stick; the flat
+		// swing's reach is bayonet6's (vr_flatplay.cpp), not this test's. ROUND26 "blades3".)
+		Con_Printf ("blades: INFO (not checked) flat V landed no blow on the crate\n");
+		startFlat (bt.index + 1);
+		return;
+	}
+	check (inIt, va ("flat: V's thrust with the carried loose bayonet sticks in %s", flatNames[bt.index]));
+	check (held, va ("flat: the hand holds it stuck in %s", flatNames[bt.index]));
+	startFlat (bt.index + 1);
+}
+
 // ---- heat ----
 
 // the shotgun in the main hand with `kind` on (a bayonet's or the dagger's record of its own)
@@ -544,12 +655,23 @@ void begin ()
 	bt.push0 = Cvar_VariableValue ("vr_melee_push");
 	bt.embed0 = Cvar_VariableValue ("vr_embed");
 	bt.hot0 = Cvar_VariableValue ("vr_hotblade");
-	p.set (&qfields::vr_flatscreen, 0.0f);
 	p.set (&qfields::flags, (float)((int)bt.flags0 | flGodNotarget));
 	Cvar_Set ("vr_embed", "1");
 	Cvar_Set ("vr_hotblade", "1");
 	Cvar_Set ("vr_hit_stagger", "0");
 	Cvar_Set ("vr_melee_push", "0");
+	if (bt.flat0 != 0.0f)
+	{
+		// flat (-flatscreenmode): V's thrust cases only (the VR cases need the mock hand)
+		// (the blow's stagger and push as in play: a body the blow shoves back is where a late stick missed)
+		Con_Printf ("blades: flat: V's thrust with a carried loose bayonet\n");
+		Cvar_SetValue ("vr_hit_stagger", bt.stagger0);
+		Cvar_SetValue ("vr_melee_push", bt.push0);
+		qc::VRSetHandEmpty (p, handMain);
+		startFlat (0);
+		return;
+	}
+	p.set (&qfields::vr_flatscreen, 0.0f);
 	Cbuf_AddText ("vr_mock_hand_to_absolute 1\n");
 	qc::VRSetHandEmpty (p, handMain);
 	G->vr_eh_home = p->origin;
@@ -623,6 +745,10 @@ void VR_BladesTest_Frame ()
 		heatingFrame ();
 	else if (bt.step == Step::GlowSettle)
 		glowSettleFrame ();
+	else if (bt.step == Step::FlatSpawn)
+		flatSpawnFrame ();
+	else if (bt.step == Step::FlatBlow)
+		flatBlowFrame ();
 	G->self = was;
 }
 } // namespace qc

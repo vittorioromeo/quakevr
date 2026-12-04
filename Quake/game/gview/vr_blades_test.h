@@ -16,7 +16,9 @@ struct qgv_vr_blades_test
 	glm::vec3 v_forward; // 59
 	int _62[625];
 	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[9717];
+	int _688[4527];
+	float vr_melee_blows; // 5215
+	int _5216[5189];
 	float vr_fire_spots; // 10405
 	int _10406[6373];
 	float vr_et_s; // 16779
