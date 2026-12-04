@@ -290,6 +290,11 @@ za::Vector<Item> pageDebugViews()
             .help("vr_rigstudio_test_xbowelbow: AD's crossbow knight held in its Aim key: its right elbow's height with "
                   "the key as shipped, with its elbow pole cleared and with vr_agarms_arm_radius 0 (the old radius that "
                   "held it up); the console says how many passed. Flat screen only."),
+        command("Rig Studio: Compare Arm Radius 1 and 2", "vr_rigstudio;vr_rigstudio_test_armradius")
+            .help("vr_rigstudio_test_armradius: the subject (pick it in the studio's Subject menu first) held in its Aim "
+                  "then its Carry key, each with vr_agarms_arm_radius 1 (AD's knights only) then 2 (every kind, the "
+                  "default): both elbows' places, off their poles, and how far each moved; a screenshot at each. The "
+                  "keys and the setting put back. Flat screen only."),
         command("Rig Studio: Test Keys on the Authored Rig", "vr_rigstudio;vr_rigstudio_test_rig2anim")
             .help("vr_rigstudio_test_rig2anim: the Timeline on the subject's rig (Grunt on the Authored Rig on and a map "
                   "loaded with it: the authored bones): load's chest and right upper arm keyed at frames 3 and 7, a "

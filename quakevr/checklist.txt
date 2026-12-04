@@ -265,6 +265,7 @@ VR: Pose Studio Sequence page: New Sequence, + a frame, Loop, Add at, then Timel
 ## Line-ups and grips
 Pose Studio on the spear holders: a frozen armed enforcer, knight and death knight, each with the spear, stand spaced apart in the hall's open middle and the Pose Studio is already open; tune each one's spear poses (Port Arms, Ready, Run, Pickup, Thrust, Shove) as for the spear grunt. {tags:vr,enemies,tools} {test:pose_spear_humanoids}
 VR: Rig Studio on AD's crossbow knight, Grip Editor's freeze on: his frozen pose follows his own pose keys (the ones the Poses tab edits for him), not the death guard's. {tags:vr,enemies,mods,ad,tools} {test:agrunt_grip_editor}
+Flat-screen: Rig Studio on the knight with a rifle, Pose Keys on Aim: its right elbow now follows its pole (about 18 degrees nearer than before) without going into its chest; the enforcer, death knight and grunt hold exactly as before (Debug > Rig Studio "Compare Arm Radius 1 and 2" prints each elbow under the old and new setting). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
 
 [15. VR: Quest standalone]
 ## Install
