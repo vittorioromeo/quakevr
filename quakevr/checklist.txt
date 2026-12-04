@@ -232,6 +232,7 @@ Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical ch
 VR or flat-screen: climb and swing the Beat 1 vertical chain at the start of vrropesdemo into the catwalk ledge, side pillars, walls, and floor — check that both the climbed upper chain and the free tail below your hands wrap around ledges and stay cleanly out of all solid geometry. {tags:vr} {test:vrropesdemo}
 VR or flat-screen: cut the doorway ropes in Beat 3 of vrropesdemo with the dagger and watch the cut halves fall against the walls and floor — they settle smoothly to stillness instead of wiggling or jittering perpetually. {tags:vr} {test:vrropesdemo}
 Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
+VR or flat-screen: swing, climb, and push a hanging chain (such as Beat 1 or Beat 2 of vrropesdemo) into walls, ledges, and the floor — individual chain links stay locked at their fixed positions along the chain without sliding, popping, or flipping orientation as it bends and collides. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading
