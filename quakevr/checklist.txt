@@ -57,6 +57,10 @@ Flat-screen: pick up a loose bayonet and press V at a grunt right beside you: th
 Flat-screen: with the dagger or a loose bayonet, V at a grunt about half a body width out of reach: the blow leans into him and lands instead of stopping short (Debug > Tunables: Blade Blow Lunge, 0 turns it off). {tags:flatscreen,weapons} {test:bayonet_throw}
 Flat-screen: in the bayonet_throw scene take a loose bayonet off the floor with H, and pull one you threw into the floor back out: each time it sits in the fist by its handle, blade up past the index finger, never hanging beside the fist handle up. {tags:flatscreen,weapons} {test:bayonet_throw}
 Flat-screen: with a loose bayonet in the hand, the left button at a grunt standing a little out of reach (about half a body width): the swing leans in and hurts him (Debug > Tunables: Loose Blade Swing Lunge / Bite). {tags:flatscreen,weapons} {test:bayonet_throw}
+VR: Open the heavy revolver's cylinder and drop it on the floor: push the cylinder home from below with your empty hand, swipe across it to spin it, press its back (the ejector rod) to throw the shells out; all as with the revolver in your hand. {tags:vr,weapons} {test:prop_guns}
+VR: Hold the open revolver by its barrel in one hand (as a prop) and push its cylinder home, spin it or press its ejector rod with the other hand. {tags:vr,weapons} {test:prop_guns}
+VR: Drop the open revolver and push it against a wall by its swung-out cylinder: the cylinder doesn't go through the wall. {tags:vr,weapons} {test:prop_guns}
+VR: Put a bayonet on the super shotgun, break it open and drop it: the bayonet stays on the open barrels (drawn and when it lands or stabs by its point), not where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
