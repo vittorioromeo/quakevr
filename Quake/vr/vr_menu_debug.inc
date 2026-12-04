@@ -2514,6 +2514,12 @@ za::Vector<Item> pageDebugTools()
             .help("vr_bindpanel_device auto: the reminder panels show the controller in use again."),
         command("Reminder Panels Report", "vr_bindpanel_report")
             .help("vr_bindpanel_report: the flat panel's rows (keys or a pad's glyphs) and the headset panel's callouts."),
+        command("Control Icons in Texts: On / Off", "toggle vr_ctrlicons")
+            .help("vr_ctrlicons: the texts that name a control (VR Calibration's, the tutorial's boards and tips) show its "
+                  "button's glyph for the controller in use (Next Controller above changes it too), or the text alone."),
+        command("Control Icons Test", "vr_ctrlicons_test")
+            .help("vr_ctrlicons_test: the controls' glyphs on a Quest 3 and an Index (none on a pad or the keyboard), a "
+                  "text's layout with the controller in use, the text alone with them off: its verdict in the console."),
         command("Flat Gamepad Layout Test", "vr_flat_pad_test")
             .help("vr_flat_pad_test (flat play, in a map): the flat-screen gamepad's default layout (every action on a "
                   "button, none twice), Back's alt layer, filling an older config, reset; the verdict line in the console "

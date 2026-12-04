@@ -113,5 +113,6 @@ extern cvar_t vr_campaign;
 extern cvar_t vr_campaign_schema;
 extern cvar_t vr_continue_available;
 extern cvar_t vr_cheat_ammo;
+extern cvar_t vr_ctrlicons;
 
 } // namespace qvr

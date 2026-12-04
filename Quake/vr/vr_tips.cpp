@@ -26,6 +26,7 @@
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"
 #include "vr_msgtokens.hpp"
+#include "vr_ctrlicons.hpp"
 #include "vr_protocol.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
@@ -134,6 +135,7 @@ struct ShownText
     za::String text;
 };
 ShownText shownText;
+za::String hologramText; // seat-shared: scratch, used at once; a tip's text in the gadget's hologram: its control icons dropped (ctrlicons)
 
 [[nodiscard]] const char* tipText(int t)
 {
@@ -527,6 +529,11 @@ void show(int t, const Subject& s, bool count)
         markSeen(seenKeyOf(t));
     }
     const bool hologram = mt ? (mt->flags & Hologram) != 0 : vr_tips.value >= 2.f;
+    if (ctrlicons::has(text)) // (the hologram has no control icons: the text alone)
+    {
+        ctrlicons::plain(text, hologramText);
+        text = hologramText.cStr();
+    }
     if (hologram && gadget::tip(text, time))
     {
         Con_DPrintf("tips: \"%s\" in the gadget's hologram\n", tipName(t));
