@@ -12,6 +12,8 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+VR: stab a gun or sword into a grunt and let go, then grip it halfway along (near his chest): the hand takes the stuck weapon, not the grunt's body (he is not dragged) {tags:vr,weapons,enemies} {test:holdpoint}
+VR: stab the knight's sword into a grunt, let go, grip it up its blade and pull it out: the sword stays in the hand where you gripped it, the hand on the blade (not beside it) {tags:vr,weapons} {test:holdpoint}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

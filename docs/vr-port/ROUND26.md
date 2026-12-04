@@ -21232,6 +21232,34 @@ Each run first on origin/next's build (a146876f1), then on the branch. Fix kind:
 | SCNRUNSUM failed vs FAIL lines | testdebt2's fix holds: shard 2/8, 31 failed = 31 FAIL lines. Every one of them was a "leak" of vr_test_handblood (0 -> -1), a readout the view sets each frame | test (vr_scenario.cpp leakNotToggles: vr_test_handblood, vr_test_attachblood) | 31 FAIL -> env_damage OK |
 | climb_test hknight batched, agrunt 74, flatgrabthrow crates | not reached (budget). flatgrabthrow: sysitems2's VR_Grab_CanTake keeps the old flat rules for a carry prop, so the cause is elsewhere (VR_FlatGrab_FindTarget's search) | open | - |
 
+## blades4: a grip on a stuck blade beats the body round it; a weapon carried as it lay keeps the hand on it (branch agent/blades4, 2026-12-04; PARTIAL)
+
+- **Test 45 "gripped" (grab mid, and the grab handle / sword failures seen before):** the grunt is a ragdoll (an active
+  one), and the touch stage tries its limbs before the weapon (vr_physics.cpp touchProviders): a grip mid-way along a
+  gun stuck in his chest took the ragdoll (hold kind 2) and dragged him, the gun with him. vr_foegrab.cpp already left
+  such a grip to the blade for a standing monster (fistOnStuckBlade); now `onRagdoll` does too, asked only while the grip
+  closes or is held (gripStarted). Game fix. The test prints the hold kind when the grip takes something else.
+- **Un-embed by a non-handle grip (blades2 item 3, "sword grab blade"):** two things. (1) The test's measure: the hand's
+  distance from the handle taken 18 frames after the grip, by when the swaying body had moved the blade 2-4 units under
+  the still hand; now taken as the grip closes (the view takes its hold then), with the hand's place along the blade
+  (its handle to its muzzle/tip) too. The case grips at 0.35 of the drawn length (~15 units up the blade, was 0.6: ~5,
+  barely off the guard). (2) A real carry bug: out of the body the hand was as far from the handle as when it gripped,
+  but the sword turned about it, the hand 14 units off the blade line. vr_view_hands.cpp undid the weapon's angle
+  offsets from its Euler angles (`o.x - pitch, yaw - o.y, roll - o.z`), right only for a weapon lying level; since
+  2026-11-06 the offsets compose in the hand's frame (weaponTurn). Both places (embedPinGroundSpot, a stuck blade held
+  anywhere; updateGroundSpots' anywhere, a weapon lying about) now use `handTurnOfWeapon` (weaponTurn's exact inverse).
+  After: pressed 14.6 along, 3.1 off; out 14.0-14.4 along, 6.3-6.6 off (the remaining off-line is mostly the two
+  measures' axes: the model's muzzle anchor vs the melee tip). carriedPose itself unchanged.
+- **Open: test 45 "magazine"** (fails on origin/next too, timing-dependent: it passed 2 of 3 runs before these fixes,
+  which change when the case starts; 0 of 6 after). The off hand put on the stuck nailgun's magazine (`mag 0`) settles
+  2.2-2.6 units off its box (vr_reload_debug 3), over Pull Reach (2): the grip closes on the hand-switch spot (7). Not the
+  placement's lag (placed every frame: the same), not the box side (`mag 0 -1`: the same). Noted, not changed:
+  `magazineHand` takes selfcollide's push off a stuck gun's hand, but embeddedMagazines runs after both collide
+  endViews (vr_view.cpp), the hands already tracked; removing that did not change the 2.3 either. Next: compare the
+  mock's target with s.pos after the move (moveHandTo's world-to-tracking for a hand reaching ~1.5 m).
+- Tests: holdpoint (45) 36/1 x2 (magazine), was 35/2 (gripped, blade out) with flakes up to 31/3; blades (91) VR 14/0,
+  flat 4/0; bladeprop (56, e1m1, seed 1) 9/0; wpnany (43) 14/0; bayonet3 (87, flat) 20/0. Not run: the embed suite
+  (63 numbers) and arena (budget).
 ## Test debt 4: testdebt3's leftovers (branch agent/testdebt4, 2026-12-04; partial)
 
 Each run first on origin/next's build (16637ceb1), then on the branch. Fix kind: game / test / flaky / open.
