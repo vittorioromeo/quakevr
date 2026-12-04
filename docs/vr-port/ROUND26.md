@@ -22031,3 +22031,39 @@ uneven, but never past the weapon's rules.
   refire); the super shotgun's clip of 2 fires once (4 deaths cut to 1 shot). The test clears dying grenades/rockets
   before the next spawn and gives up (FAIL) on a grunt never standing armed in 5 s (a run sat waiting after the grenade
   launcher before that).
+
+## skinretry: the natural solve's skin retry now weighs the skin (branch agent/skinretry, 2026-12-04)
+
+Follows xbowelbow's open item; his pick (2026-12-04): "Fix it".
+- **Bug**: solveArmOnce's retry cost (`lim.skinCost`, rigauto1b "before vr_agarms_arm_clear turns the hand out, the elbow
+  is chosen again with the inner skin's own vertices weighed") was added to `t.body`, then the next line set `t.body`
+  again: the retry solved the same elbow as the first try, so it never changed anything since rigauto1b.
+- **Fix**: the body's cost set first, the inner skin's cost (natSkinRetry x bodyWeight x depth^2, as written) added to
+  it. `vr_agarms_skin_retry` (CVAR_NONE, default 1; 0 the exact old path: the retry runs with the cost lost). His keys
+  and grips untouched.
+- **Tools**: `vr_agarms_retry_stats` (each armed model's solves, each arm's retries fired and taken; `0` resets;
+  `every N` prints every N frames and, while on, solves each fired arm a second time the old way to measure what the fix
+  moved that frame: elbow and wrist). `vr_rigstudio_test_skinretry [v]` (Debug > Rig Studio "Compare the Skin Retry Off
+  and On"; the armradius tool generalised): Aim then Carry, setting 0 then 1 (or v alone), elbows, hands, poles, reach,
+  clearance, retry frames fired/taken; ends on `rigstudio skinretry: N passed, M failed`. Placed::skinRetry[2].
+- **What moves** (Rig Studio, each setting in its own run, his shipped keys, Aim and Carry; kit
+  `review/skinretry/studio_<kind>_<weapon>_top0_bottom1.png`, scratch `skinretry_studio_all.txt`): grunt (shotgun,
+  sword), enforcer (shotgun, sword), knight (shotgun, sword), death knight (shotgun, sword), death guard: the retry never
+  fires; every elbow and hand identical. Crossbow knight: Aim right arm fires 74 of 77 settling frames (taken under 1),
+  Carry 3 of 81; the final elbow and hand identical to 0.01 (the retry's elbow lowers the skin's depth a little, the
+  hand's turn out is then re-solved: clearance 0.90 either way; 7 pixels differ).
+- **In action** (`vr_agarms_retry_stats every 72`): test 231 (AD's knights through their poses, 3500 solves each):
+  crossbow knight right fires 1591 (0) / 1264 (1), taken 1208; the fix moved its elbow in 1107 frames, 1.15 units on
+  average, 3.13 most, its wrist 1.73 most; death guard left 1 frame (elbow 0.38, wrist 1.10). Test 45 every set 1-17
+  (grunt, 22435 solves): right fired 12 (5 moved: elbow 0.81 avg), left 207 (125 moved: elbow 0.94 avg, 1.88 most,
+  wrist 1.55 most). By construction the hand only moves towards its grip (a cleared retry keeps it on, a shallower one
+  turns it out less).
+- **Worse, reported (not tuned)**: `vr_rigstudio_test_xbowelbow` 8/1 (9/0 with vr_agarms_skin_retry 0): the crossbow
+  knight's Aim key "as shipped again" after the old-radius step rests at -3.02 units over the shoulder instead of
+  -5.92 (his pole's place). The retry now finds a skin-clear elbow from the raised place (returned, so the elbow's
+  history follows it) but not from below (its shallower result is re-solved without the skin): the same key has two
+  rest places by history, the higher one the look he asked to bring down in xbowelbow. Likely what the 231 moves are.
+  Options for him: keep (hand on its grip, skin out, elbow 2.9 higher when coming from above), 0 (the old look), or a
+  retry free of the elbow's history (not tried).
+- **Tests**: vr_rigstudio_test_xbowelbow 8/1 (above), _armradius (knight) 5/0, _posekeys 14/0, _skinretry (crossbow
+  knight) 5/0 and 3/0 every other kind per setting; vr_agrunt_test 231 247/0 (both settings), 45 passes (both).
