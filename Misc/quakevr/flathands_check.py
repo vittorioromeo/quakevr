@@ -164,6 +164,30 @@ bad = [(tag, l) for tag in ("drop", "gren2h", "grenempty", "grendual", "grenoff"
        for l in lines(tag) if re.match(r"handslot: (mismatch|clash|stale)", l)]
 check(not bad, "no handslot mismatch/clash/stale line in any run (%s)" % (bad[:2],))
 
+# grenwall (his words 2026-12-04): the held grenade and its hand kept out of the wall, thrown from there.
+ls = lines("grenwall")
+done("grenwall", ls)
+at = None
+for l in ls:
+    m = re.match(r"flat grenwall at (\S+)", l)
+    if m:
+        at = m.group(1)
+        continue
+    m = re.match(r"gunwall: main \S+ in (\d+)/(\d+) deep ([\d.]+)cm", l)
+    if m and at:
+        check(m.group(1) == "0", "grenwall %s: the drawn grenade's points in the wall: %s/%s, %scm deep" % (at, m.group(1), m.group(2), m.group(3)))
+        continue
+    m = re.match(r"gunwalloff: main fist off (-?[\d.]+)cm", l)
+    if m and at:
+        check(float(m.group(1)) >= 0.0, "grenwall %s: the fist off the wall (%scm)" % (at, m.group(1)))
+        at = None
+reads = sum(1 for l in ls if l.startswith("flat grenwall at"))
+check(reads == 3, "grenwall: three reads (%d)" % reads)
+speedOf = lambda ls: [float(x) for x in re.findall(r"^grenade: let go of at .*\((\d+) u/s\)", "\n".join(ls), re.M)]
+speed, ref = speedOf(ls), speedOf(lines("grenmain"))
+check(has(ls, r"^grenade: hand grenade armed") and bool(speed) and bool(ref) and abs(speed[0] - ref[0]) < 0.05 * ref[0],
+      "grenwall: armed and thrown at the wall as fast as in the open, grenmain (%s u/s, grenmain %s)" % (speed[:1], ref[:1]))
+
 # swaps
 for tag, two in (("swap1", True), ("swap2h", True), ("swapdual", False)):  # (swap1: two-handed since 2026-11-11, vr_flat_swap_2h_all)
     ls = lines(tag)

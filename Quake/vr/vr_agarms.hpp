@@ -130,6 +130,8 @@ struct Placed
     float wrist[2]{0.f, 0.f};
     float poleOff[2]{0.f, 0.f};
     int   poleWhy[2]{0, 0};
+    int   skinRetry[2]{0, 0}; // (skinretry: the natural solve's retry with the inner skin weighed: 0 none, 1 the first
+                              // elbow kept, 2 the retry's taken; vr_agarms_skin_retry)
     glm::vec3 clavicle[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each clavicle's pivot (model space; vr_agarms_clavicle)
     // The arm's bones as solved (rest -> now, model space): its upper arm, forearm and hand (the authored rig's arms
     // are laid on these within its limits: vr_rig2_game.cpp).

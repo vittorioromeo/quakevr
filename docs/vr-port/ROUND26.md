@@ -22054,3 +22054,72 @@ thrustpose's five applied to every flat one-handed V thrust.)
   - 1h set on: the loose bayonet 0.00 u / 0.00 u; dagger 5.00 / 14.4 u (strike's end 1.07 u, its stick timing), sword
     6.75 / 10.7 u (0.00), bayonet shotgun 5.00 / 6.0 u (0.44).
 - **Tests:** test 87 flat 189/0, flatthrust_test 8/0.
+
+## The G grenade against the walls in flat play (branch agent/grenwall, 2026-12-04)
+
+His words (flat): holding a grenade after G next to a wall, it went into the wall; it should be pushed back like a held
+gun or prop. Why: the quick grenade's poses (`flatgrenade::apply`: held, overhead, follow-through, pouch, the guiding
+hand) are laid over the pose after the walls' push backs (flatsight's `pushBack` for weapons in a weapon slot,
+`handOffWall` for empty hands), so nothing took the grenade's hand out again; and the drawn held-prop wall stop
+(`held::wallFrame`) traces from the grip, which was itself inside the wall.
+
+- Now each hand in those poses goes back towards its shoulder by `handpose::gunBack` (the held gun's stop: lines from the
+  eyes to the hand and to what it holds as drawn, the grenade being recorded as the hand's weapon model,
+  `vr_flat_wall_margin` off a wall), at once, every pose (no state). The game's pose too: the throw leaves from the
+  pushed place; `releaseShift` (the crosshair aim's release point) is pushed the same way. `vr_flat_gun_collide 0`
+  (Gun Against Walls off): none. `vr_flat_grenade_debug 2`: `flatgrenwall:` per push. First and third person (one pose).
+- Probe (vr_gun_wall_depth, vrtesthall north wall, box on it): before, facing 120/135/150: 12/24, 14/24, 9/24 grenade
+  points in the wall, 8.0 / 8.9 / 5.6 cm deep, fist -12.7 / -9.8 / -1.0 cm; 120 looking down 30: 5.7 cm; facing it (90):
+  fist -5.3 cm; walking in at 120: 18/24 points 11.3 cm deep after 20 frames, 24/24 34.8 cm after 50; third person the same. After: 0/24 everywhere, fist
+  11.6..16 cm off, the throw at the wall at the open's speed (453 u/s). Screenshots: scratch/grenwall_before.png,
+  grenwall_after.png (first person at 120, third person at 120).
+- Files: `Quake/vr/vr_flatgrenade.cpp` (`offWall`), FLATPLAY.md "The quick grenade". Test: flathands_test.sh `grenwall`
+  (85/0); flatthrow 54/0, flatwall 17/0, flatgrabthrow 64/0 (ragpush's dead ogre failed once, passed on a rerun: a
+  ragdoll's landing, not this change).
+## skinretry: the natural solve's skin retry now weighs the skin (branch agent/skinretry, 2026-12-04)
+
+Follows xbowelbow's open item; his pick (2026-12-04): "Fix it".
+- **Bug**: solveArmOnce's retry cost (`lim.skinCost`, rigauto1b "before vr_agarms_arm_clear turns the hand out, the elbow
+  is chosen again with the inner skin's own vertices weighed") was added to `t.body`, then the next line set `t.body`
+  again: the retry solved the same elbow as the first try, so it never changed anything since rigauto1b.
+- **Fix**: the body's cost set first, the inner skin's cost (natSkinRetry x bodyWeight x depth^2, as written) added to
+  it. `vr_agarms_skin_retry` (CVAR_NONE, default 1; 0 the exact old path: the retry runs with the cost lost). His keys
+  and grips untouched.
+- **Tools**: `vr_agarms_retry_stats` (each armed model's solves, each arm's retries fired and taken; `0` resets;
+  `every N` prints every N frames and, while on, solves each fired arm a second time the old way to measure what the fix
+  moved that frame: elbow and wrist). `vr_rigstudio_test_skinretry [v]` (Debug > Rig Studio "Compare the Skin Retry Off
+  and On"; the armradius tool generalised): Aim then Carry, setting 0 then 1 (or v alone), elbows, hands, poles, reach,
+  clearance, retry frames fired/taken; ends on `rigstudio skinretry: N passed, M failed`. Placed::skinRetry[2].
+- **What moves** (Rig Studio, each setting in its own run, his shipped keys, Aim and Carry; kit
+  `review/skinretry/studio_<kind>_<weapon>_top0_bottom1.png`, scratch `skinretry_studio_all.txt`): grunt (shotgun,
+  sword), enforcer (shotgun, sword), knight (shotgun, sword), death knight (shotgun, sword), death guard: the retry never
+  fires; every elbow and hand identical. Crossbow knight: Aim right arm fires 74 of 77 settling frames (taken under 1),
+  Carry 3 of 81; the final elbow and hand identical to 0.01 (the retry's elbow lowers the skin's depth a little, the
+  hand's turn out is then re-solved: clearance 0.90 either way; 7 pixels differ).
+- **In action** (`vr_agarms_retry_stats every 72`): test 231 (AD's knights through their poses, 3500 solves each):
+  crossbow knight right fires 1591 (0) / 1264 (1), taken 1208; the fix moved its elbow in 1107 frames, 1.15 units on
+  average, 3.13 most, its wrist 1.73 most; death guard left 1 frame (elbow 0.38, wrist 1.10). Test 45 every set 1-17
+  (grunt, 22435 solves): right fired 12 (5 moved: elbow 0.81 avg), left 207 (125 moved: elbow 0.94 avg, 1.88 most,
+  wrist 1.55 most). By construction the hand only moves towards its grip (a cleared retry keeps it on, a shallower one
+  turns it out less).
+- **Worse, reported (not tuned)**: `vr_rigstudio_test_xbowelbow` 8/1 (9/0 with vr_agarms_skin_retry 0): the crossbow
+  knight's Aim key "as shipped again" after the old-radius step rests at -3.02 units over the shoulder instead of
+  -5.92 (his pole's place). The retry now finds a skin-clear elbow from the raised place (returned, so the elbow's
+  history follows it) but not from below (its shallower result is re-solved without the skin): the same key has two
+  rest places by history, the higher one the look he asked to bring down in xbowelbow. Likely what the 231 moves are.
+  Options for him: keep (hand on its grip, skin out, elbow 2.9 higher when coming from above), 0 (the old look), or a
+  retry free of the elbow's history (not tried).
+- **Tests**: vr_rigstudio_test_xbowelbow 8/1 (above), _armradius (knight) 5/0, _posekeys 14/0, _skinretry (crossbow
+  knight) 5/0 and 3/0 every other kind per setting; vr_agrunt_test 231 247/0 (both settings), 45 passes (both).
+- **Follow-up (coordinator: no ship at xbowelbow 8/1; try a retry free of the elbow's history)**: the retry now searches
+  without the elbow's last place (no cost for leaving it, no vr_agarms_elbow_rate), so a pose has one resting place.
+  It does not reach the target: the retry's cost has its single lowest point at the skin-clear raised elbow, so the
+  crossbow knight's Aim key rests at -3.04 units over the shoulder, 84 deg off his pole, from any start (xbowelbow 6/3
+  under 1). Taking the lower total cost of both starts would also land there (it is the global lowest point). Without the
+  rate limit the elbow also jumps when the retry clears: test 231 under 1, crossbow knight right moved in 1216 frames,
+  1.28 units on average, 9.35 most; death guard left 12.5 most. **Default now 0** (the old path exactly; the fix is kept
+  behind `vr_agarms_skin_retry 1`, the history-free version). For him: 1 keeps the upper arm's skin out of the torso and
+  the hand on its grip, but raises the crossbow knight's aiming elbow; getting both would need a weaker retry skin weight
+  (natSkinRetry) or a pole-limited retry: a tuning call.
+- Tests (default 0, after merging origin/next): vr_rigstudio_test_xbowelbow 9/0, _armradius (knight) 5/0, _posekeys 14/0,
+  _skinretry (crossbow knight) 5/0; vr_agrunt_test 231 247/0 (both settings), 45 passes.

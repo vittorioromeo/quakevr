@@ -24,12 +24,15 @@
 #             across to it (the swap there), then the other hand onto its grip: the gun in the off hand, the main on the grip
 #   swapdual  a gun in each hand: they meet and swap
 #   swapoff   vr_flat_swap_anim 0: the swap at once, no animation
+#   grenwall  (his words 2026-12-04) both hands empty, G: the grenade held in the main hand, his box on the north wall at
+#             yaw 120 and 135 and walking into it: the drawn grenade has no point in the wall (vr_gun_wall_depth) and the
+#             fist none either; armed and thrown there, it leaves at a full throw's speed (not a weak let-go from in the wall)
 AGENT=${1:?agent}
 source "$(dirname "$0")/qvrtest.sh"
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch/flathands
 mkdir -p "$S"
 HERE=$(cd "$(dirname "$0")" && pwd -W)
-FILTER="^(flat ?(grenade|gren|swap|drop)|flathud: (left|right) hand|  stance|flathands_test|grenade: |weapon: .*handed off|No rockets|handslot: )"
+FILTER="^(flat ?(grenade|gren|swap|drop)|flathud: (left|right) hand|  stance|flathands_test|grenade: |weapon: .*handed off|No rockets|handslot: |gunwall(off)?: main)"
 run() { local tag=$1 script=$2 extra=$3
         bash $KIT/run.sh $AGENT -ExtraArgs -flatscreenmode $extra -Script "$script; echo flathands_test: $tag done; toggleconsole; quit" \
             -QuitOn "^flathands_test: $tag done" -Timeout 150 -Filter "$FILTER" > "$S/$tag.log" 2>&1; }
@@ -48,6 +51,8 @@ run grendual "$BASE; give r 10; impulse 154; wait5; impulse 176; wait20; $REP; $
 run grenoff "$BASE; give r 10; impulse 154; wait20; $G; wait50; +offhandattack; wait3; -offhandattack; wait10; +offhandattack; wait50; -offhandattack; wait40; vr_flatgrenade_report"
 run grenmain "$BASE; give r 10; impulse 176; wait20; $G; wait50; +attack; wait3; -attack; wait10; +attack; wait50; -attack; wait40; vr_flatgrenade_report"
 run grenarc "$BASE; tune vr_flat_grenade_throw_pitch 20; tune vr_flat_grenade_speed_scale 1.5; give r 10; impulse 176; wait20; $G; wait50; +attack; wait3; -attack; wait10; +attack; wait50; -attack; wait40; vr_flatgrenade_report; tune_reset vr_flat_grenade_throw_pitch; tune_reset vr_flat_grenade_speed_scale"
+WALL="echo flat grenwall at"
+run grenwall "$BASE; give r 10; $G; wait60; setpos 0 623.5 25 0 120 0; wait40; $WALL 120; vr_gun_wall_depth; setpos 0 623.5 25 0 135 0; wait40; $WALL 135; vr_gun_wall_depth; setpos 0 590 25 0 120 0; noclip 0; wait20; +forward; wait20; $WALL walk; vr_gun_wall_depth; -forward; setpos 0 623.5 25 0 120 0; wait40; +attack; wait3; -attack; wait10; +attack; wait50; -attack; wait40"
 run swap1 "$BASE; impulse 154; wait20; $REP; $SW; wait30; $REP; vr_flatswap_report"
 run swap2h "$BASE; $NAIL2H; $REP; $SW; wait70; $REP; wait90; vr_flatplay_status; vr_flatswap_report"
 run swapdual "$BASE; impulse 154; wait5; impulse 176; wait20; $REP; $SW; wait30; $REP; vr_flatswap_report"
