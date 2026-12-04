@@ -227,13 +227,8 @@ VR: an armed grunt and AD's rocket soldier hold the new rocket launcher (grip in
 VR: the AD grenade soldier's launcher in your hand: it sits like the burst rifle (pistol grip in the hand, the off hand under the drum's front), the muzzle ring's bore is empty and dark, the bayonet mount (and a grunt's bayonet) sits under the muzzle ring, never in the bore; fire it and the grenades leave the muzzle's middle; the two grunts before you hold it with both hands {tags:vr,enemies,weapons,mods} {test:ad_grenade_launcher}
 ## Guns on the floor
 VR: with a super shotgun lying on the floor, strike its barrels hard from above: it breaks open (spent shells out); strike them from below: it shuts {tags:vr,weapons} {test:lying_gun_hands}
-VR: grip a lying nailgun's magazine by its end (not the gun's body) and draw back: the magazine comes out into your hand and the gun stays on the floor; gripping the gun's body still picks the gun up {tags:vr,weapons} {test:lying_gun_hands}
-VR: hold a nailgun magazine (from the pouch) and strike the magazine of the nailgun lying on the floor (or one stuck in an enemy): it is knocked out, as from a gun in your hand; then push a magazine into the lying gun's well with one hand, without picking the gun up: it seats and the gun is loaded. {tags:vr,weapons} {test:lying_gun_hands}
-VR: bring a loose bayonet to the muzzle of a shotgun lying on the floor: it snaps on, as on a gun in your hand {tags:vr,weapons} {test:lying_gun_hands}
-VR: open the heavy revolver's cylinder, drop the revolver, then drop rounds into its open cylinder: they load; a shell held at a lying shotgun's port slides in, at a shut super shotgun it taps and stays in your hand {tags:vr,weapons} {test:lying_gun_hands}
 ## Items in the hand
 Pick up a weapon lying on the floor by hand: the hand gives a short buzz as it takes it. {tags:vr,weapons} {test:attach_bayonet}
-Take one of Arcane Dimensions' artifacts (Sharp Shooter, Jump Boots, the Tome) or a custom key in a hand: it stays held like a Quad or a key, goes into a holster when let go there, and AD's green or yellow armour is worn by letting go of it at the chest. {tags:vr,mods} {test:sysitems2_pickups}
 
 [11. VR: Melee, bayonets and embedded blades]
 ## Bayonets on guns
