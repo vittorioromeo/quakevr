@@ -10,8 +10,16 @@
 //     dropped with what was left in it, the same record
 //   5 an empty nail pistol, a grunt with nails: reloads it first (no shot before the reload)
 //   6 an empty nail pistol, a grunt with none: taken, thrown away at once, no shot, never taken again
+// With a second player (a listen server and a client: mp_test.py ammosync; alone, the test ends after case 6):
+//   7 player to player: B's nail pistol with 5 rounds dropped (DropWeaponInHand), A (the host) takes it (its handtouch,
+//     as his hand's grip does): his, the same record, 5 rounds; B's hand empty
+//   8 player to grunt to player: A drops it, a grunt with nails takes it, fires its 5, reloads, fires; killed: dropped
+//     with what was left; B takes it: the same record, that count ("mp ammosync: B holds #uid clip n": the harness
+//     compares B's own client's STAT_QVR_WEAPONUID/CLIP)
 #include "game_rt.h"
 #include "game_bi.h"
+#include "decls/vr_ad.h"
+#include "decls/vr_wpnholster.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/weapons.h"
@@ -34,25 +42,33 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr int kCases = 7;
+constexpr int kCases = 9;
+constexpr int kAlone = 7; // the cases without a second player
+constexpr int kGripFrames = 8; // frames for the mock's grip press to reach the server's hand
 constexpr int kMsgs = 12;
 constexpr int kClassname = 28; // (fld::classname)
 constexpr float kGiveUp = 14.0f; // s: a grunt case never done fails, "timed out"
 constexpr float kPistol = 29.0f; // WID_NAILPISTOL
 constexpr float kShotgun = 4.0f; // WID_SHOTGUN
 constexpr float kToolgun = 19.0f; // WID_TOOLGUN
-const char* const kNames[kCases] = {"toolgun out and away, reloading off",
-                                    "toolgun out and away, reloading immersive",
-                                    "toolgun out, then a weapon key",
-                                    "toolgun out, then gone from the hand",
-                                    "a pistol with 5 rounds taken by a grunt with nails",
-                                    "an empty pistol taken by a grunt with nails",
-                                    "an empty pistol taken by a grunt with none"};
+const char* const kNames[kCases] =
+    {"toolgun out and away, reloading off",
+     "toolgun out and away, reloading immersive",
+     "toolgun out, then a weapon key",
+     "toolgun out, then gone from the hand",
+     "a pistol with 5 rounds taken by a grunt with nails",
+     "an empty pistol taken by a grunt with nails",
+     "an empty pistol taken by a grunt with none",
+     "MP: B's pistol with 5 rounds dropped, taken by A",
+     "MP: A's pistol dropped, taken by a grunt, dropped at its death, taken by B"};
 
 struct AmmoSync
 {
 	int cases; // the case running
+	int total; // the cases to run: kAlone, kCases with a second player
+	int other; // the second player's entity (0 none)
 	int frames; // frames into its step
+	int gripFrames; // frames since the mock's main grip was pressed (the toolgun cases)
 	float t0; // its start
 	float uid; // the gun's record's id
 	float clipSize; // the grunt's clip of it
@@ -132,6 +148,27 @@ Ent FindRecord (Ent p, float uid, float* where = nullptr)
 		*where = E (p)->weapon;
 	return Ent (0);
 }
+
+// another player than `p` (a client: FL_CLIENT); world: none
+Ent OtherPlayer (Ent world, Ent p)
+{
+	const Str cls (PR_SetEngineString ("player"));
+	for (Ent e = bi::find (world, kClassname, cls); e; e = bi::find (e, kClassname, cls))
+		if (e != p && ((int)E (e)->flags & 8) && E (e)->health > 0.0f)
+			return e;
+	return world;
+}
+
+// `pl`'s main-hand weapon dropped (its record on the thrown weapon) -> that thrown weapon (world: none)
+Ent DropMain (Ent world, Ent pl)
+{
+	const float uid = E (pl)->weaponinst ? E (E (pl)->weaponinst)->wi_uid : -1.0f;
+	{
+		const game::SelfScope selfScope (pl);
+		qc::DropWeaponInHand (game::self (), pl, 1.0f, E (pl)->weapon, E (pl)->weaponflags);
+	}
+	return ThrownOf (world, uid);
+}
 } // namespace
 
 namespace qc
@@ -144,10 +181,20 @@ void VR_AGAS_Frame ()
 	QG_VIEW* const G = (QG_VIEW*)qg;
 	const Ent p = G->vr_agt_player;
 	Ent g_ = G->vr_agt_grunt;
-	const int c = as.cases < kCases ? as.cases : kCases;
+	if (as.cases == 0 && G->vr_agt_step == 0.0f)
+	{
+		as.other = OtherPlayer (G->world, p).ofs ();
+		as.total = as.other ? kCases : kAlone;
+	}
+	const int c = as.cases < as.total ? as.cases : as.total;
+	const Ent b (as.other);
 	char* const what = as.msgs[as.msg++ % kMsgs];
 
 	E (p)->flags = (float)((int)E (p)->flags | 128); // (FL_GODMODE)
+	if (b)
+		E (b)->flags = (float)((int)E (b)->flags | (c < as.total ? 64 | 128 : 0)); // (B out of the grunts' fights)
+	if (b && c >= as.total)
+		E (b)->flags = (float)((int)E (b)->flags & ~(64 | 128));
 	if (G->vr_agt_step == 0.0f)
 	{
 		if (c == 0)
@@ -156,8 +203,11 @@ void VR_AGAS_Frame ()
 			as.rearm = bi::cvar (Str (PR_SetEngineString ("vr_agrunt_rearm")));
 			as.spurned0 = agAmmoSyncStats.spurned;
 			as.reloadFirst0 = agAmmoSyncStats.reloadFirst;
+			Con_Printf ("ammosync: %s\n",
+			            as.other ? "a second player: the MP cases 7-8 too"
+			                     : "no second player: cases 0-6 (mp_test.py ammosync runs 7-8)");
 		}
-		if (c >= kCases)
+		if (c >= as.total)
 		{
 			SetCvar ("vr_reload_mode", as.reloadMode);
 			SetCvar ("vr_agrunt_rearm", as.rearm);
@@ -165,8 +215,21 @@ void VR_AGAS_Frame ()
 			SetCvar ("vr_agrunt_test", 0.0f);
 			E (p)->flags = (float)((int)E (p)->flags & ~(64 | 128)); // (FL_NOTARGET | FL_GODMODE)
 			as.cases = 0;
+			as.gripFrames = 0;
 			return;
 		}
+		if (c <= 3 && as.gripFrames < kGripFrames)
+		{
+			// (ammosync2) the mock's main grip held through the toolgun cases: with it open the toolgun fell from the hand
+			// at once and the guard gave the shotgun back before the sweep ever saw it kept (only case 0 failed with the
+			// sweep's fix reverted)
+			if (as.gripFrames == 0)
+				bi::localcmd (Str (PR_SetEngineString ("vr_mock_button main grip 1\n")));
+			as.gripFrames++;
+			return;
+		}
+		if (c == 4)
+			bi::localcmd (Str (PR_SetEngineString ("vr_mock_button main grip 0\n")));
 		RemoveThrown (G->world);
 		as.frames = 0;
 		as.t0 = G->time;
@@ -182,6 +245,19 @@ void VR_AGAS_Frame ()
 			G->vr_agt_step = 1.0f;
 			return;
 		}
+		if (c == 7)
+		{
+			// B's pistol with 5 rounds; A's hand empty to take it
+			SetCvar ("vr_reload_mode", 3.0f);
+			if (E (p)->vr_flattg_on != 0.0f)
+				qc::VR_FlatToolgun_PutAway (p);
+			qc::VRSetHandEmpty (p, G->TRUE_);
+			qc::VRGiveEntWeapon (b, G->TRUE_, kPistol, 0.0f, 5.0f);
+			as.uid = E (E (b)->weaponinst)->wi_uid;
+			as.rounds = 5.0f;
+			G->vr_agt_step = 1.0f;
+			return;
+		}
 		// a grunt takes a nail pistol lying beside it
 		SetCvar ("vr_agrunt_rearm", 1.0f);
 		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (-1.0f, 200.0f); // (its fists: it goes for the gun)
@@ -190,14 +266,32 @@ void VR_AGAS_Frame ()
 			g_.set (&qfields::ammo_nails, 40.0f); // (rounds for it)
 		g_.set (&qfields::vr_ag_spurn, 0.0f);
 		bi::makevectors (glm::vec3 (0.0f, E (g_)->angles.y, 0.0f));
-		const Ent w = qc::VR_AGPT_Weapon (kPistol,
-		                                  E (g_)->origin + G->v_forward * 40.0f + G->v_right * 24.0f -
-		                                      glm::vec3 (0.0f, 0.0f, 18.0f),
-		                                  G->TRUE_);
+		const glm::vec3 spot = E (g_)->origin + G->v_forward * 40.0f + G->v_right * 24.0f - glm::vec3 (0.0f, 0.0f, 18.0f);
+		// (8: A's own, case 7's, dropped and put there)
+		const Ent w = c == 8 ? DropMain (G->world, p) : qc::VR_AGPT_Weapon (kPistol, spot, G->TRUE_);
+		if (!w || !E (w)->weaponinst)
+		{
+			snprintf (what, sizeof as.msgs[0], "ammosync: %s: NOTHING dropped from A's hand", kNames[c]);
+			Check (false, what);
+			qc::VR_AGT_Remove (g_);
+			G->vr_agt_grunt = G->world;
+			as.cases++;
+			return;
+		}
+		if (c == 8)
+		{
+			bi::setorigin (w, spot);
+			w.set (&qfields::velocity, glm::vec3 (0.0f));
+		}
 		w.set (&qfields::owner, p); // (as you would drop it)
 		as.clipSize = qc::VR_AG_ClipOf (g_, kPistol, E (w)->weaponinst);
-		as.rounds = c == 4 ? (as.clipSize < 5.0f ? as.clipSize : 5.0f) : 0.0f;
-		E (w)->weaponinst.set (&qfields::wi_clip, as.rounds);
+		if (c == 8)
+			as.rounds = E (E (w)->weaponinst)->wi_clip; // (its own: case 7's 5)
+		else
+		{
+			as.rounds = c == 4 ? (as.clipSize < 5.0f ? as.clipSize : 5.0f) : 0.0f;
+			E (w)->weaponinst.set (&qfields::wi_clip, as.rounds);
+		}
 		w.set (&qfields::vr_depleted, 0.0f);
 		as.uid = E (E (w)->weaponinst)->wi_uid;
 		as.took = 0;
@@ -268,6 +362,65 @@ void VR_AGAS_Frame ()
 		          r ? E (r)->wi_clip : -1.0f,
 		          E (p)->vr_flattg_on);
 		Check (ok, what);
+		as.cases++;
+		G->vr_agt_step = 0.0f;
+		return;
+	}
+	if (c == 7)
+	{
+		if (G->vr_agt_step == 1.0f)
+		{
+			if (as.frames < 2)
+				return;
+			const Ent w = DropMain (G->world, b);
+			as.clipDead = w ? E (E (w)->weaponinst)->wi_clip : -1.0f; // (lying: its count)
+			if (w)
+				qc::VR_ADWeapons_Take (p, w); // (A's grip on it: its handtouch)
+			G->vr_agt_step = 2.0f;
+			as.frames = 0;
+			return;
+		}
+		if (as.frames < 3)
+			return; // (the sweep's frames)
+		float where = 0.0f;
+		const Ent r = FindRecord (p, as.uid, &where);
+		const bool ok = as.clipDead == 5.0f && where == kPistol && RecordOk (r) && E (r)->wi_clip == 5.0f &&
+		                E (b)->weapon == 0.0f;
+		snprintf (what,
+		          sizeof as.msgs[0],
+		          "ammosync: %s: lying with %g; A's weapon %g, record #%g (%s, #%g given), clip %g (5 given); B's weapon %g",
+		          kNames[c],
+		          as.clipDead,
+		          where,
+		          r ? E (r)->wi_uid : 0.0f,
+		          RecordOk (r) ? "alive" : "NONE",
+		          as.uid,
+		          r ? E (r)->wi_clip : -1.0f,
+		          E (b)->weapon);
+		Check (ok, what);
+		as.cases++;
+		G->vr_agt_step = 0.0f;
+		return;
+	}
+	if (c == 8 && G->vr_agt_step == 3.0f)
+	{
+		if (as.frames < 3)
+			return;
+		float where = 0.0f;
+		const Ent r = FindRecord (b, as.uid, &where);
+		const bool ok = where == kPistol && RecordOk (r) && E (r)->wi_clip == as.clipDead;
+		snprintf (what,
+		          sizeof as.msgs[0],
+		          "ammosync: %s: B's weapon %g, record #%g (%s, #%g dropped), clip %g (%g at the grunt's death)",
+		          kNames[c],
+		          where,
+		          r ? E (r)->wi_uid : 0.0f,
+		          RecordOk (r) ? "alive" : "NONE",
+		          as.uid,
+		          r ? E (r)->wi_clip : -1.0f,
+		          as.clipDead);
+		Check (ok, what);
+		Con_Printf ("mp ammosync: B holds #%g clip %g\n", as.uid, r ? E (r)->wi_clip : -1.0f);
 		as.cases++;
 		G->vr_agt_step = 0.0f;
 		return;
@@ -386,6 +539,14 @@ void VR_AGAS_Frame ()
 	Check (as.shotsAtReload == as.rounds && w && clip == as.clipDead && clip >= 0.0f, what);
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;
+	if (c == 8 && w)
+	{
+		qc::VRSetHandEmpty (b, G->TRUE_);
+		qc::VR_ADWeapons_Take (b, w); // (B's grip on it)
+		as.frames = 0;
+		G->vr_agt_step = 3.0f;
+		return;
+	}
 	as.cases++;
 	G->vr_agt_step = 0.0f;
 }
