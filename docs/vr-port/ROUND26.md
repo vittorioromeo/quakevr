@@ -20657,3 +20657,31 @@ frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server run
 the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
+
+## Standing speed, split-pouch magazines, quiet running arms (branch agent/pouchspeed, 2026-12-04)
+
+His notes vrtesthall_2026-12-04_00-39-08, vrtutorial_2026-12-04_00-40-48, vrtesthall_2026-12-04_00-57-11.
+- **Standing speed** ("the base speed got slower and slower ... maybe the crouch one is being applied to the standing
+  speed"): no setting lingered (his cfg: cl_forwardspeed 200, cl_alwaysrun 1; the scenes put vr_armrun back). The
+  crouch slowing (vr_crouch_speed, armsprint3's crouchStick on every speed) starts under the tallest crouched box's
+  top, 52 units over the feet; his eyes (vr_height_calibration 1.5558, vr_floor_offset -24.45 after his floor
+  calibration) stand at 48.5: half crouched upright, so lowering Crouched Speed to 0.5 slowed him standing (his
+  replays: 260 of 320 in normal mode, read as Arm-Swing Sprint's base). Now the slowing starts no higher than his own
+  standing eyes less 0.1 m (vr_hull.cpp crouchSpeedStandTop: the server's calibration, as .vr_stand). Open: his
+  crouched *box* still picks the 52 box standing (box height, not speed); a remote MP player's reference is the host's
+  calibration (as .vr_stand).
+- **Running arms make no melee sound**: qvr::armrun::runningArms (the local headset player, the stick moving, Arm-Swing
+  Sprint on, a good pump within the chain gap or the hands alternating past its threshold) silences VR_Melee_Whoosh
+  (and its monster waking) and VR_Swish_Frame's soft swish (vr_melee_bash.cpp). A one-hand punch (alternation 0.5) or
+  any swing standing still is untouched. armrun::noteSpeed(0) each move the stick is idle (the speed was stale).
+- **Split pouch rejected the gun's magazine**: not the split. His holster_ammo scene (impulse 9) fills every reserve
+  and gives the guns loaded, so the magazine he pulled out did not fit (VR_Reload_RefundFits: "the pouch is full",
+  carry's full-up cue); later reserves had room. Now VR_Reload_Refund takes a gun magazine *held by his hand* while the
+  reserve is at most full (over the most by that magazine at most); a second, a loose shell, a magazine falling in
+  (pouch catch, test 44 "reserve full: falls past") or touched lying keep the most.
+- **Weapon-keyed button line**: func_button "items" (FL_SPECIFICDAMAGE; buttons.cpp, only outside the MG campaign);
+  no map we ship, nor id1/hipnotic/rogue/ad's paks, has one: the checklist line should be dropped.
+- **Tests**: vr_armrun_test 47/0 (new: his calibration standing walk/base at full speed, crouched slowed; no swish in
+  any running case; a fast one-hand punch swishes); vr_reload_test 56 pouchkinds 16/0 (full reserves, split: nails and
+  cells magazines back, lying/second/shell refused); Misc/quakevr/reload/pouchback_test.sh (mock end to end, impulse 9,
+  pulled magazine into the lava half: in, nails 224); pouchcatch 7/0, ammomags PASS.
