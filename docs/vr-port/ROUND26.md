@@ -22710,3 +22710,92 @@ monkeybars3 saw `vr_rope_wall_test vrropesdemo_tarzan` flat 1/3 ("cut Beat 4 rop
   the headset, but changes every script that leans on the current order: not done here.
 - **Tests**: vrropesdemo_tarzan flat 7/0, vrropesdemo_swing flat 6/0 and VR 6/0, three runs each, and also with the
   trailing wait3000 (before the fix 1/3, 5/1, 1/1); vr_rope_touch_test 24/0, vr_rope_cut_test 27/0, rope_climb_test.sh all 11 plays pass (after merging origin/next 6f0e5199f).
+
+## pbrnxt: PBRnxt against PBRify for our normal + height (evaluation only, branch agent/pbrnxt, 2026-12-04)
+
+**Verdict: keep PBRify** (PBR_PIPELINE.md). PBRnxt is not adopted for any material class and can't run in the
+installer. Nothing shipped changed. The data, sheets and scripts are in `qvr-kit/scratch/pbrnxt_trial/`:
+- `out/metrics.json`, `summary.txt`
+- `out/sheet_1.png`, `out/sheet_2.png` and `out/sheet_ref.png`: diffuse | each model's normal, height and grey-albedo
+  shading
+- `out/inengine*.png`
+- `scripts/`: prep, pbrify_onnx, pbrnxt_run, pack, summary, shots
+
+The brief asked for a REPORT.md, but the agent harness refuses report files, so the full write-up is this section and
+the agent's report.
+
+- **Setup.**
+  - PBRnxt [aaf6aa/PBRnxt](https://github.com/aaf6aa/PBRnxt) at `73ab49a` (code MIT).
+    - Weights `pbrnxt_402236.pth` (used, the GUI's), 333.3 MiB, SHA256 `3f25b03e...53b7d`.
+    - `pbrnxt_294474.pth`, SHA256 `a035615d...ce74e`.
+    - **No licence is stated for the weights.** `licenses/` covers only third-party code. The README says the
+      training data is CC0.
+    - Python 3.13 venv: torch 2.8.0+cu128 and timm.
+  - PBRify: the installer's ONNX exports on CPU onnxruntime. They reproduce the shipped AD companions (131 compared,
+    median 0.011 deg). The only exceptions are 6 animated frames, which take their first frame's relief.
+  - Both models went through pbr_generate's own packing: `normal_bytes`, `calibrated_height` at depth 0.5, and
+    `--green auto`.
+  - PBRnxt's GL normal already matches the engine's convention: no flip on any of 255 textures. PBRify needed the flip
+    on 239.
+- **Native resolution doesn't exist.** PBRnxt is a SCUNet generator followed by four RRDB 4x upscalers. The generator's
+  own output is an intermediate (aux loss 0.1) and is noise: a grid pattern, albedo/input correlation 0.56 against 0.93
+  for the full network on the repo's example. So every PBRnxt result is the full 4x network, box-downscaled back to
+  native, in bf16; fp32 gives the same result.
+- **Textures:**
+  - 43 analysis textures:
+    - id1 metal: metal1_3 metal2_4 metal5_2 cop1_4 plat_top1
+    - id1 brick: wbrick1_5 bricka2_1 city2_3 wall9_8
+    - id1 wood: wizwood1_2 wood1_1 crate0_side
+    - id1 rock/ground: rock3_8 rock4_1 rock5_2 ground1_6/2/8
+    - id1 tech: tech04_3 tech01_1 twall2_3 comp1_1 sfloor4_5 tech08_1
+    - hipnotic/rogue: htek02_2 htek05_1 ceil1_1 city4_4 stone5_0 adoor02_2
+    - AD 512px: stone_grey_1 cliff_grey_4 ground_brwn_1 bmk_lnbrks01a bmk_ground01a rock_brown sockrock2 cityrock1
+      roof_grey_1 bmk_trims01a block_rock2 ne_snrock
+    - cutout: {vinehang2
+  - 6 Quetoo authored references, compared with their `_norm` RGB + alpha: metal4_4 tech04_3 rock3_2 bricka2_1
+    sfloor4_1 city4_1.
+  - The rest of e1m1, e2m1 and ad_tears, for in-engine sets of 249 companions each.
+- **Results** (class means, PBRify / PBRnxt):
+
+  | Class | Alpha span p5..p95, of 127 | Height~luminance | Normal-x ~ -dh/dx |
+  | --- | --- | --- | --- |
+  | id1 metal | 51 / 77 | 0.54 / 0.48 | -0.53 / -0.29 |
+  | id1 brick | 57 / 106 | 0.63 / 0.61 | -0.62 / -0.51 |
+  | id1 wood | 77 / 114 | 0.74 / 0.62 | -0.41 / -0.59 |
+  | id1 rock/ground | 60 / 120 | 0.58 / 0.60 | -0.59 / -0.45 |
+  | id1 tech | 78 / 105 | 0.70 / 0.67 | -0.64 / -0.54 |
+  | hipnotic/rogue | 94 / 118 | 0.73 / 0.71 | -0.61 / -0.57 |
+  | AD 512px | 99 / 120 | 0.79 / 0.71 | -0.69 / -0.57 |
+
+  - **Depth:** PBRnxt fills the depth bound more, so it gives deeper relief at the same calibration.
+  - **Painted shading read as relief:** both models do it about equally.
+  - **Coherent shapes:** PBRnxt's heights make whole stones and bricks (stone5_0, rock5_2, metal5_2's cross). PBRify's
+    are pixel-level noise with weak normals, which the engine's strength 2.5 then boosts.
+  - **Lost detail:** PBRnxt loses fine detail (tech08_1's grille, roof_grey_1's shingles, AD 512px rock: going 4x and
+    back down flattens its normals).
+  - **Normal/height agreement:** PBRify's normals agree better with its own height.
+  - **Authored references:**
+    - Normal angle error: PBRify 12.8-19.9 deg, PBRnxt 15.5-24.5. PBRify's flatter normals help it here.
+    - Normal XY correlation: a 3/3 split.
+    - Height correlation: PBRnxt better on metal4_4 (0.67 vs 0.27), sfloor4_1 (0.42 vs 0.15) and city4_1 (0.50 vs
+      0.39), equal on rock3_2, worse on bricka2_1 (0.72 vs 0.77) and tech04_3 (0.35 vs 0.47).
+  - **Seams:** neither model shows seams on organic textures (wrap step / interior step about 1). On panels with
+    relief at the border (htek05_1, tech08_1, cop1_4), PBRnxt's wrap steps are 4-8x against 1.5-2x.
+  - **In engine:** with the mock headset, vr_parallax 1, the shipped strength and depth, and scratch game folders
+    `bases/round25/qbase/pbrtrialA` and `pbrtrialB` (their own provenance and a dummy stock.txt, so id1 used the trial
+    companions), the two sets differ by 0.9-3.4 levels of 255 per view. In flat screenshots they are nearly
+    indistinguishable. The mock headset overrides setpos's pitch, so there are no grazing floor views.
+- **Cost:**
+  - PBRnxt on the 4090 in bf16: 0.35 s GPU for 64-128px, 1.5 s for 512px, 7.6 s for 1024px (quadrants). Peak VRAM
+    0.6-3.0 GB. 86.8 M parameters. A full AD regeneration would take about 25-30 min, acceptable offline.
+  - PBRify ONNX on CPU (8 threads): 0.13 s for 64px, 2.4 s for 512px.
+  - PBRnxt on CPU: 15 s for 64x64 and 32 s for 128x128. It also needs a patch first:
+    `archs/scunetv2_arch.GaussianNoise` hard-codes a CUDA tensor.
+  - ONNX: the legacy `torch.onnx.export` (opset 17, fixed size) fails on SCUNet's data-dependent padding. The dynamo
+    exporter needs onnx/onnxscript, which were not approved.
+  - With 333 MB of weights and no stated weights licence, the installer is out.
+- **Verdict per class:**
+  - **Keep PBRify** for metal, wood, tech, hipnotic/rogue, AD 512px, cutouts and the installer.
+  - **A hybrid candidate only (not done):** PBRnxt height for low-res (64-128px) stone, brick and rock miptex. Under
+    PBRify's normal it would break the normal/height agreement, and id1's own stock keeps procedural relief anyway. Not
+    worth pursuing without a headset A/B.
