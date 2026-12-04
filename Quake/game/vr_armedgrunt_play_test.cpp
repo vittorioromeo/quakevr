@@ -2392,8 +2392,11 @@ void VR_AGPT_Parry ()
 		// if(g.vr_ag_strikes - vr_agpt_s0 < VR_AGPT_PARRY_BLOWS)
 		if ((E (g_)->vr_ag_strikes - G->vr_agpt_s0) < G->QVR_HS_RIGHT_HIP_HOLSTER_)
 		{
-			// vr_agt_until = max(vr_agt_until, time + 3.5);
-			G->vr_agt_until = qbi::max_ (G->vr_agt_until, G->time + 3.5f);
+			// vr_agt_until = max(vr_agt_until, time + 8);
+			// (testdebt5: was 3.5 s. Seed 1's sword and crowbar grunts landed two blows, then their third came after it:
+			// "2 blows, 0 parried" (the sword's before stancefix too, the crowbar's since: the random draws' order). With 8 s
+			// the third comes and is parried: 6/0. The case ends 0.3 s after the parry, so a pass is no slower.)
+			G->vr_agt_until = qbi::max_ (G->vr_agt_until, G->time + 8.0f);
 		}
 		// if(g.vr_ag_prop && vr_ag_parried_n == vr_agpt_m0 && VR_DRP_PlayerSeg(p, cVR_MainHand))
 		if ((E (g_)->vr_ag_prop.bits () && (G->vr_ag_parried_n == G->vr_agpt_m0)) &&

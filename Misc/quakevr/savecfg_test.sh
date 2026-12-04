@@ -16,7 +16,7 @@ GAIN=2.$((RANDOM % 900 + 100)) # a new value each run: the files hold this run's
 WIDTH=$((RANDOM % 8 + 17))
 SLOTS=$((RANDOM % 5 + 4))      # a menu row's setting (Autosave Slots; default 3)
 
-OUT=$(QVR_KEEP_TUNABLES= bash $KIT/run.sh $AGENT -Script "developer 1;vr_hull_width $WIDTH;vr_autosave_slots $SLOTS;tune vr_throw_gain_lo $GAIN;vr_propose_defaults;vr_config_test savepending;vr_config_test hasline ironwail.cfg vr_hull_width $WIDTH;vr_config_test hasline tunables.cfg tune vr_throw_gain_lo $GAIN;vr_config_test done" \
+OUT=$(QVR_KEEP_TUNABLES= QVR_TEST_WRITE_TUNABLES=1 bash $KIT/run.sh $AGENT -Script "developer 1;vr_hull_width $WIDTH;vr_autosave_slots $SLOTS;tune vr_throw_gain_lo $GAIN;vr_propose_defaults;vr_config_test savepending;vr_config_test hasline ironwail.cfg vr_hull_width $WIDTH;vr_config_test hasline tunables.cfg tune vr_throw_gain_lo $GAIN;vr_config_test done" \
     -Filter "^Saved|settings were not saved|^Wrote|^config_test|^vr_propose_defaults:|rror|CRASH" -QuitOn "^Saved [0-9]+ settings? for review" -Timeout 120 2>&1 | grep -v "^$")
 echo "$OUT" | grep -v "PASS"
 if echo "$OUT" | grep -q "^Saved your settings to disk: ironwail.cfg and tunables.cfg"; then
