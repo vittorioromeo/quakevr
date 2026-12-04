@@ -52,6 +52,11 @@ struct Style
     // frame round the line carried from a steady start (never flipping as its first end swings, so the braid does not
     // jump round it), and a rounder tube near (more sides).
     bool braid{false};
+    // (chainlinkanchor) A chain's links counted from its first end (0: a climbing chain's anchored top) instead of its
+    // second (length: the flashlight's torch / magnetic holsters' gun), with a steady initial frame (never flipping as
+    // it swings past vertical) and, when alongNodes is given, placed by rest coordinate so bending or local compression
+    // never slides links along the chain or flips their alternating orientation/rust.
+    bool anchorFirst{false};
 };
 
 // The coiled cord as an old telephone's (the flashlight's Coiled, vr_flashlight_cord 2; the cell cords'): 64 turns of

@@ -7716,23 +7716,28 @@ constexpr int   wallTestGiveUp = 72 * 20; // frames a stage may take
 
 struct WallTest
 {
-    int            stage{0}; // 0 off
-    int            frames{0};
-    int            rope{0};
-    glm::vec3      top{wallTestTop};
-    float          ropeYaw{wallTestYaw};
-    float          length{wallTestLength};
-    bool           isRope{false}; // (ropebridge) his e1m1 rope's keys (vr_rope, stiffness 0.8) instead of the chain's
-    bool           isDemo{false}; // (ropecollidefix) vrropesdemo Beat 1 chain (winch_housing + catwalk + walls/floor)
-    bool           shot{false};   // (ropecollidefix) capture screenshots at key catwalk-contact phases
-    float          pitch{0.f}, yaw{0.f};
-    float          feet0{0.f}, highest{0.f}, lowest{0.f}, phaseFeet{0.f}, rose{0.f}, fell{0.f};
-    int            measured{0}, badFrames{0}, solidPoints{0};
-    int            badLine{0}, badFree{0}; // frames a piece was inside on his line (his hands' and up), below them
-    float          insideMost{0.f}, lineMost{0.f}, freeMost{0.f};
-    glm::vec3      insideAt{0.f};
-    int            insideStage{0};
-    testkit::Tally tally;
+    int       stage{0}; // 0 off
+    int       frames{0};
+    int       rope{0};
+    glm::vec3 top{wallTestTop};
+    float     ropeYaw{wallTestYaw};
+    float     length{wallTestLength};
+    bool      isRope{false}; // (ropebridge) his e1m1 rope's keys (vr_rope, stiffness 0.8) instead of the chain's
+    bool      isDemo{false}; // (ropecollidefix) vrropesdemo Beat 1 chain (winch_housing + catwalk + walls/floor)
+    bool      shot{false};   // (ropecollidefix) capture screenshots at key catwalk-contact phases
+    float     pitch{0.f}, yaw{0.f};
+    float     feet0{0.f}, highest{0.f}, lowest{0.f}, phaseFeet{0.f}, rose{0.f}, fell{0.f};
+    int       measured{0}, badFrames{0}, solidPoints{0};
+    int       badLine{0}, badFree{0}; // frames a piece was inside on his line (his hands' and up), below them
+    float     insideMost{0.f}, lineMost{0.f}, freeMost{0.f};
+    glm::vec3 insideAt{0.f};
+    int       insideStage{0};
+    // (chainlinkanchor) Drawn chain link consistency over the undisturbed vs swinging/colliding Beat 1 chain.
+    za::Vector<float> linkSeed0, linkRust0, linkGrime0;
+    float             linkPitch{0.f};
+    int               linkFrames{0}, linkIdFlips{0};
+    float             linkTopDriftMost{0.f};
+    testkit::Tally    tally;
 };
 WallTest wallTest; // seat-shared: a test's state
 
@@ -7842,12 +7847,19 @@ void wallTestNext(WallTest& t, int stage)
     t.frames = 0;
 }
 
+void wallTestSampleLinks(WallTest& t, bool baseline);
+void wallTestChainLinks(WallTest& t);
+
 void wallTestEnd(WallTest& t, const char* timedOut)
 {
     Cbuf_AddText("-forward\n-back\n-moveleft\n-moveright\n");
     if (timedOut)
     {
         t.tally.check(false, wallTestName, va("timed out: %s", timedOut));
+    }
+    else if (!t.isRope)
+    {
+        wallTestChainLinks(t);
     }
     const bool  ok   = t.measured > 0 && t.badFrames == 0 && t.solidPoints == 0;
     const char* what = va(
@@ -8036,6 +8048,10 @@ void wallTestFrame()
                 wallTestEnd(t, nullptr);
                 return;
             }
+            if (!t.isRope)
+            {
+                wallTestSampleLinks(t, true);
+            }
             // Where he stands: the nearest floor round it (of 8 ways, 80 to 160 units out) over its end, the chain in
             // reach at his shoulders (his e4m1 chain hangs down a hole in a floor: he takes it at the hole's edge).
             const float low   = r->p.back().z;
@@ -8204,6 +8220,10 @@ void wallTestFrame()
             }
             t.lowest  = za::min(t.lowest, feet);
             t.highest = za::max(t.highest, feet);
+            if (!t.isRope && (t.frames & 3) == 0)
+            {
+                wallTestSampleLinks(t, false);
+            }
             if (t.frames >= ph.frames)
             {
                 if (t.shot && t.isDemo && (phase == 3 || phase == 8))
@@ -8417,10 +8437,10 @@ void smoothInto(const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& out)
     constexpr int   cuts = 4;
     for (za::SizeT j = 0; j + 1 < n; j++)
     {
-        const glm::vec3& p0 = p[j > 0 ? j - 1 : j];
+        const glm::vec3  p0 = j > 0 ? p[j - 1] : 2.f * p[j] - p[j + 1];
         const glm::vec3& p1 = p[j];
         const glm::vec3& p2 = p[j + 1];
-        const glm::vec3& p3 = p[j + 2 < n ? j + 2 : j + 1];
+        const glm::vec3  p3 = j + 2 < n ? p[j + 2] : 2.f * p[j + 1] - p[j];
         for (int c = 0; c < cuts; c++)
         {
             const float t = static_cast<float>(c) / cuts, t2 = t * t, t3 = t2 * t;
@@ -8471,12 +8491,13 @@ void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>
     const float m = c.thickness / units::metresToUnits(); // across, metres
     if (c.chain)
     {
-        s.chain      = true;
-        s.rigid      = true;
-        s.wireRadius = m * 0.16f;
-        s.linkLength = m * 1.3f;
-        s.linkWidth  = m * 0.55f;
-        s.albedo     = glm::vec3{0.3f, 0.3f, 0.32f};
+        s.chain       = true;
+        s.anchorFirst = true;
+        s.rigid       = true;
+        s.wireRadius  = m * 0.16f;
+        s.linkLength  = m * 1.3f;
+        s.linkWidth   = m * 0.55f;
+        s.albedo      = glm::vec3{0.3f, 0.3f, 0.32f};
     }
     else
     {
@@ -8488,6 +8509,231 @@ void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>
         s.braid  = !c.pole && vr_rope_braid.value > 0.f; // (ropetex: a rope's strands)
     }
     return s;
+}
+
+// (chainlinkanchor) Inspects drawn chain links (9 TubeRings per link: cap, 6 loop rings j=0..5, close, cap) to verify
+// top-anchored placement D = (k + 0.5) * pitch, constant link identity (seed/rust/grime), and steady frame without flips.
+void wallTestSampleLinks(WallTest& t, bool baseline)
+{
+    const auto it = clientRopes.find(t.rope);
+    if (it == clientRopes.end() || !it->second.chain || it->second.p.size() < 2)
+    {
+        return;
+    }
+    ClientRope&                  c = it->second;
+    const za::Vector<glm::vec3>& q = shownOf(c);
+    za::Vector<glm::vec3>        sm;
+    za::Vector<float>            br;
+    za::Vector<gfx::TubeRing>    rings;
+    smoothInto(q, sm);
+    braidNodes(c, q, br);
+    const coil::Style st = styleOf(c);
+    coil::Cord        cord;
+    cord.shape(sm.data(), sm.size(), st);
+    cord.alongNodes(br.data(), br.size());
+    int sides = 0;
+    if (!cord.build(vecOf(r_refdef.vieworg), rings, sides))
+    {
+        return;
+    }
+    constexpr int ringsPerLink = 9;
+    const int     nLinks       = cord.links();
+    if (nLinks <= 0 || rings.size() != static_cast<za::SizeT>(nLinks * ringsPerLink))
+    {
+        return;
+    }
+    const float pitch = st.linkLength * units::metresToUnits();
+    if (baseline)
+    {
+        t.linkPitch = pitch;
+        t.linkSeed0.resize(static_cast<za::SizeT>(nLinks));
+        t.linkRust0.resize(static_cast<za::SizeT>(nLinks));
+        t.linkGrime0.resize(static_cast<za::SizeT>(nLinks));
+        for (int k = 0; k < nLinks; k++)
+        {
+            const gfx::TubeRing& g                  = rings[static_cast<za::SizeT>(k * ringsPerLink + 1)];
+            t.linkSeed0[static_cast<za::SizeT>(k)]  = g.along.w;
+            t.linkRust0[static_cast<za::SizeT>(k)]  = g.ambient.w;
+            t.linkGrime0[static_cast<za::SizeT>(k)] = g.lamp.w;
+        }
+        return;
+    }
+    if (t.linkSeed0.empty())
+    {
+        return;
+    }
+    t.linkFrames++;
+    const int shared = za::min(nLinks, static_cast<int>(t.linkSeed0.size()));
+    for (int k = 0; k < shared; k++)
+    {
+        const gfx::TubeRing& g = rings[static_cast<za::SizeT>(k * ringsPerLink + 1)];
+        if (g.along.w != t.linkSeed0[static_cast<za::SizeT>(k)] ||
+            g.ambient.w != t.linkRust0[static_cast<za::SizeT>(k)] || g.lamp.w != t.linkGrime0[static_cast<za::SizeT>(k)])
+        {
+            t.linkIdFlips++;
+        }
+    }
+    // Link 0's midpoint sits at 0.5 * pitch from the top anchor q[0].
+    const glm::vec3 mid0 = 0.5f * (glm::vec3{rings[2].mid} + glm::vec3{rings[5].mid});
+    const float     d0   = glm::distance(mid0, q[0]);
+    t.linkTopDriftMost   = za::max(t.linkTopDriftMost, za::fabs(d0 - 0.5f * t.linkPitch));
+}
+
+void wallTestChainLinks(WallTest& t)
+{
+    constexpr int ringsPerLink = 9;
+    ClientRope    dummy;
+    dummy.chain             = true;
+    dummy.thickness         = 2.5f;
+    const coil::Style st    = styleOf(dummy);
+    const float       pitch = st.linkLength * units::metresToUnits();
+    const glm::vec3   top{0.f, 0.f, 500.f};
+    const glm::vec3   eye{100.f, 0.f, 300.f};
+    constexpr int     segs = 25;
+    constexpr float   segL = 16.f;
+
+    za::Vector<glm::vec3> pRest(segs + 1);
+    za::Vector<float>     restAlong;
+    for (int i = 0; i <= segs; i++)
+    {
+        pRest[static_cast<za::SizeT>(i)] = top - glm::vec3{0.f, 0.f, static_cast<float>(i) * segL};
+    }
+    za::Vector<glm::vec3> smRest;
+    smoothInto(pRest, smRest);
+    braidNodes(dummy, pRest, restAlong);
+
+    coil::Cord                cordRest;
+    za::Vector<gfx::TubeRing> rRest;
+    int                       sides = 0;
+    cordRest.shape(smRest.data(), smRest.size(), st);
+    cordRest.alongNodes(restAlong.data(), restAlong.size());
+    const bool builtRest = cordRest.build(eye, rRest, sides);
+    const int  nRest     = cordRest.links();
+
+    auto linkMid = [](const za::Vector<gfx::TubeRing>& r, int k)
+    {
+        const za::SizeT base = static_cast<za::SizeT>(k * ringsPerLink);
+        return 0.5f * (glm::vec3{r[base + 2].mid} + glm::vec3{r[base + 5].mid});
+    };
+    auto linkSide = [](const za::Vector<gfx::TubeRing>& r, int k)
+    {
+        const za::SizeT base = static_cast<za::SizeT>(k * ringsPerLink);
+        const glm::vec3 d    = glm::vec3{r[base + 3].mid} - glm::vec3{r[base + 1].mid};
+        return glm::length(d) > 1e-5f ? glm::normalize(d) : glm::vec3{0.f};
+    };
+
+    float restDrift = 0.f;
+    float altDotMax = 0.f;
+    for (int k = 0; k < nRest && builtRest; k++)
+    {
+        const float d = (static_cast<float>(k) + 0.5f) * pitch;
+        restDrift     = za::max(restDrift, za::fabs(glm::distance(linkMid(rRest, k), top) - d));
+        if (k > 0)
+        {
+            altDotMax = za::max(altDotMax, za::fabs(glm::dot(linkSide(rRest, k), linkSide(rRest, k - 1))));
+        }
+    }
+
+    // Disturbance 1: bottom 7 segments compressed to 50% length & bent 60 deg (total curve shrinks by 56 units).
+    za::Vector<glm::vec3> pComp(segs + 1);
+    for (int i = 0; i <= 18; i++)
+    {
+        pComp[static_cast<za::SizeT>(i)] = pRest[static_cast<za::SizeT>(i)];
+    }
+    const glm::vec3 bendDir = glm::normalize(glm::vec3{0.f, 0.8660254f, -0.5f});
+    for (int i = 19; i <= segs; i++)
+    {
+        pComp[static_cast<za::SizeT>(i)] = pComp[static_cast<za::SizeT>(i - 1)] + bendDir * (segL * 0.5f);
+    }
+    za::Vector<glm::vec3> smComp;
+    smoothInto(pComp, smComp);
+    coil::Cord                cordComp;
+    za::Vector<gfx::TubeRing> rComp;
+    cordComp.shape(smComp.data(), smComp.size(), st);
+    cordComp.alongNodes(restAlong.data(), restAlong.size());
+    const bool builtComp = cordComp.build(eye, rComp, sides);
+    const int  nComp     = cordComp.links();
+    float      compDrift = 0.f;
+    int        compFlips = 0;
+    for (int k = 0; k < za::min(nRest, nComp) && builtRest && builtComp; k++)
+    {
+        const za::SizeT base = static_cast<za::SizeT>(k * ringsPerLink + 1);
+        if (rComp[base].along.w != rRest[base].along.w || rComp[base].ambient.w != rRest[base].ambient.w ||
+            rComp[base].lamp.w != rRest[base].lamp.w)
+        {
+            compFlips++;
+        }
+        const float d = (static_cast<float>(k) + 0.5f) * pitch;
+        if (d <= 17.f * segL) // undisturbed upper span above the bend
+        {
+            compDrift = za::max(compDrift, za::fabs(glm::distance(linkMid(rComp, k), top) - d));
+        }
+    }
+
+    // Disturbance 2: swung 45 deg from vertical (past 26 deg anyPerpendicular flip threshold) and 40 units shorter.
+    za::Vector<glm::vec3> pSwing(segs + 1);
+    const glm::vec3       swingDir = glm::normalize(glm::vec3{0.f, 0.70710678f, -0.70710678f});
+    const float           shortL   = (segs * segL - 40.f) / static_cast<float>(segs);
+    for (int i = 0; i <= segs; i++)
+    {
+        pSwing[static_cast<za::SizeT>(i)] = top + swingDir * (static_cast<float>(i) * shortL);
+    }
+    za::Vector<glm::vec3> smSwing;
+    smoothInto(pSwing, smSwing);
+    coil::Cord                cordSwing;
+    za::Vector<gfx::TubeRing> rSwing;
+    cordSwing.shape(smSwing.data(), smSwing.size(), st);
+    const bool builtSwing = cordSwing.build(eye, rSwing, sides);
+    const int  nSwing     = cordSwing.links();
+    float      swingDrift = 0.f;
+    int        swingFlips = 0;
+    for (int k = 0; k < za::min(nRest, nSwing) && builtRest && builtSwing; k++)
+    {
+        const za::SizeT base = static_cast<za::SizeT>(k * ringsPerLink + 1);
+        if (rSwing[base].along.w != rRest[base].along.w || rSwing[base].ambient.w != rRest[base].ambient.w ||
+            rSwing[base].lamp.w != rRest[base].lamp.w)
+        {
+            swingFlips++;
+        }
+        const float d = (static_cast<float>(k) + 0.5f) * pitch;
+        swingDrift    = za::max(swingDrift, za::fabs(glm::distance(linkMid(rSwing, k), top) - d));
+    }
+    const float frameDot = builtRest && builtSwing && nRest > 0 && nSwing > 0
+                               ? glm::dot(linkSide(rRest, 0), linkSide(rSwing, 0))
+                               : 0.f;
+
+    const bool  synthOk = builtRest && builtComp && builtSwing && nRest > 100 && nComp == nRest && restDrift < 0.05f &&
+                          compDrift < 0.05f && swingDrift < 0.05f && altDotMax < 0.05f && compFlips == 0 &&
+                          swingFlips == 0 && frameDot > 0.7f;
+    const char* synthWhat = va(
+        "chain links anchored at D=(k+0.5)*pitch: rest %d (drift %.3f, alt %.3f), compressed %d (drift %.3f, flips "
+        "%d), swung-short %d (drift %.3f, flips %d, frameDot %.2f)",
+        nRest,
+        restDrift,
+        altDotMax,
+        nComp,
+        compDrift,
+        compFlips,
+        nSwing,
+        swingDrift,
+        swingFlips,
+        frameDot);
+    t.tally.check(synthOk, wallTestName, synthWhat);
+    if (synthOk)
+    {
+        Con_Printf("%s: PASS %s\n", wallTestName, synthWhat);
+    }
+
+    const bool liveOk = t.linkFrames > 0 && t.linkIdFlips == 0 && t.linkTopDriftMost < 0.25f;
+    const char* liveWhat = va("live Beat 1 chain links consistent over %d sampled frames: %d identity flips, top link drift %.3f units",
+                              t.linkFrames,
+                              t.linkIdFlips,
+                              t.linkTopDriftMost);
+    t.tally.check(liveOk, wallTestName, liveWhat);
+    if (liveOk)
+    {
+        Con_Printf("%s: PASS %s\n", wallTestName, liveWhat);
+    }
 }
 
 // (ropetex) A braided rope's look (gfx::drawTube's pattern 3), from the vr_rope_braid_* tunables.

@@ -55,7 +55,6 @@ Flat-screen or VR: in vrstart, on the platform before the teleporter turn left: 
 Flat-screen: aim at a key, a powerup or an AD artifact out of walking reach (on a ledge) and press Grab: it is taken as a VR hand's touch takes it; a health box at full health is left where it is. {tags:flatscreen} {test:sysitems2_pickups}
 ## Loose bayonets
 Flat-screen or VR: take a loose bayonet in the free hand (flat-screen: H) and stab a grunt with it (flat-screen: V): it does about half the dagger's damage. {tags:vr,flatscreen,weapons} {test:bayonet_throw}
-Flat-screen: force grab (mouse 4) a loose bayonet lying on the floor, a few times: it lands in the fist by its handle, blade up past the index finger; if it ever hangs beside the fist handle up, make a voice note at once (which way it came in). {tags:flatscreen,weapons} {test:bayonet_throw}
 Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt right beside you, then at the training dummy: the hand thrusts the blade in, it hurts him, and the bayonet stays in with your hand on it; pull back to free it; the left button still swings it. {tags:flatscreen,weapons} {test:bayonet_throw}
 ## New gun models
 ## The physgun
@@ -71,9 +70,6 @@ Flat-screen or VR: wall jump off a wall, a crate and the ogre: walls and crates 
 Flat-screen or VR: cut the CUT ME rope with the axe or the sword, tilting the blade as you swing: both cut ends show a slanted cut face of lighter inner fibres with a few short loose fibres splaying past it that sway as the rope swings; the face leans the way the blade was held. Save and load: the ends still look cut (chains never cut). {tags:vr,flatscreen,weapons} {test:ropecut}
 Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
 Flat-screen: swing the axe at the CUT ME rope from a step or two away (aim at it, the overhead swing): it parts with a slanted cut face; the sword cuts it too from a little further back, a gun only pushes it. {tags:flatscreen,weapons} {test:ropecut}
-Flat-screen or VR: Walk into a hanging rope and into a cut piece lying on the floor: your body pushes it only when you are right against it, not from half a metre away. {tags:vr,flatscreen} {test:ropecut}
-Flat-screen: climb a rope with the axe in your main hand: the hand on the rope is closed round it (a fist, not open), and the axe's swing whooshes while you hang. {tags:flatscreen,weapons} {test:flat_rope_axe}
-Flat-screen: hanging on a rope with the axe, look down and swing: it chops the rope under your hand (you keep hanging, the end falls); climb another and look up and swing: it chops over your hand and you fall holding the piece. {tags:flatscreen,weapons} {test:flat_rope_axe}
 
 [5. Flat-screen: Enemies, props, gore and mods]
 ## Gear looks
@@ -236,6 +232,7 @@ Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical ch
 VR or flat-screen: climb and swing the Beat 1 vertical chain at the start of vrropesdemo into the catwalk ledge, side pillars, walls, and floor — check that both the climbed upper chain and the free tail below your hands wrap around ledges and stay cleanly out of all solid geometry. {tags:vr} {test:vrropesdemo}
 VR or flat-screen: cut the doorway ropes in Beat 3 of vrropesdemo with the dagger and watch the cut halves fall against the walls and floor — they settle smoothly to stillness instead of wiggling or jittering perpetually. {tags:vr} {test:vrropesdemo}
 Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
+VR or flat-screen: swing, climb, and push a hanging chain (such as Beat 1 or Beat 2 of vrropesdemo) into walls, ledges, and the floor — individual chain links stay locked at their fixed positions along the chain without sliding, popping, or flipping orientation as it bends and collides. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading

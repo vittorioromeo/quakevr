@@ -21684,3 +21684,27 @@ His flat note vrtesthall_2026-12-04_10-38-30 ("like getting registered as a punc
   carries the loose bayonet's mass 0.45, tip and heat into slot 79).
 - Tests after the merge: 87 flat 189/0; 56 9/0; 91 VR 14/0, flat 4/0; 45 VR 36/1 (magazine, known); vr_embed_test 1 56/5
   (origin/next 55/6); flatthrust 8/0.
+
+## chainlinkanchor: climbing chain links anchored from top by rest distance (branch agent/chainlinkanchor, 2026-12-04)
+
+- **Root causes:** (1) `vr_coil.cpp` `buildChain` placed links from the second end (`c = length - (k + 0.5) * pitch`),
+  which is right for belt-clip/holster reeling chains (anchored at the torch/gun) but shifted every link of a
+  top-anchored `vr_chain` whenever total drawn curve length fluctuated during swinging, climbing, or wall/floor
+  compression. (2) `buildChain` ignored `nodeAlong_` rest coordinates (already passed by `vr_climbrope.cpp` via
+  `braidNodes` / `alongNodes`), so local compression slid downstream links and dropped tail links. (3) `Cord::build`
+  used `anyPerpendicular(tangent[0])` for non-braid cords, flipping the entire chain's link orientation 90 degrees when
+  swinging past ~26 degrees from vertical (`|t.z| < 0.9`). (4) `vr_climbrope.cpp` `smoothInto` clamped Catmull-Rom
+  endpoints (`p[0]` / `p[n-1]`) instead of mirroring (`2*p[0]-p[1]`, `2*p[n-1]-p[n-2]`), distorting parameterization on
+  the first and last segments by ~1.1 units vs `braidNodes`.
+- **Fix:** Added `coil::Style::anchorFirst` (default `false`, preserving flashlight/magholster/flail reeling behavior;
+  enabled in `vr_climbrope.cpp` `styleOf` for `vr_chain`). When `anchorFirst` is set, `buildChain` indexes links from
+  the top anchor (`k = 0..total-1`, `d = (k + 0.5) * pitch`), maps `d` to curve arc-length via `arcOfRest` when
+  `nodeAlong_` is provided (keeping each link's world-unit geometry `c + u` unstretched), and `Cord::build` uses
+  `steadyPerpendicular` so swinging past vertical never flips link orientation. Mirrored `smoothInto` endpoints to match
+  `vr_coil.cpp`.
+- **Verification:** Added synthetic + live Beat 1 link-anchor assertions to `vr_rope_wall_test` (`vr_climbrope.cpp`).
+  `vr_rope_wall_test vrropesdemo`: 5 passed, 0 failed (rest/compressed/swung-short drift 0.000, alt 0.000, frameDot
+  1.00, 0 identity flips over 417 live frames, top link drift 0.017 u). `vrropesdemo_cut`: 4 passed, 0 failed.
+  `vrropesdemo_tarzan`: 7 passed, 0 failed. `rope_climb_test.sh dagger chain_hands`: 8 passed, 0 failed.
+  `vr_rope_touch_test`: 13 passed, 1 failed (pre-existing server body-capsule settling drift `0.207 >= 0.15`, unrelated
+  to client chain rendering).

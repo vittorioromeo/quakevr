@@ -43,6 +43,7 @@ constexpr float springDamping = 20.f;  // per second, along each spring (the wob
 constexpr float gravity       = 9.81f; // metres per second squared
 constexpr float substep       = 1.f / 300.f;
 constexpr float taper         = 0.015f; // metres over which a coil narrows to the wire's lead into each end
+constexpr int   perSegment    = 6;      // Catmull-Rom samples per cord segment in Cord::build
 using geom::pi;
 
 // The springs between the stubs: that many, each relaxed at the cord's relaxed length over them.
@@ -197,18 +198,52 @@ float hash01(unsigned x)
 constexpr int maxLinks = 640; // (the magnetic holsters' tether: 10 m of 1.6 cm links; the flashlight's under 2 m)
 constexpr int bend     = 2;   // segments a link's half circle (a hexagon)
 
+// Maps a rest-coordinate `r` along `nodeAlong` (one per node, `segs + 1` entries) to curve arc-length in
+// `coilScratch.along` (sampled `perSegment` times per segment). Extrapolates linearly past either end.
+float arcOfRest(float r, const za::Vector<float>& nodeAlong, float length)
+{
+    const za::SizeT lastNode = nodeAlong.size() - 1;
+    if (r <= 0.f)
+    {
+        return r;
+    }
+    if (r >= nodeAlong[lastNode])
+    {
+        return length + (r - nodeAlong[lastNode]);
+    }
+    za::SizeT lo = 0, hi = lastNode;
+    while (hi - lo > 1)
+    {
+        const za::SizeT m = (lo + hi) / 2;
+        if (nodeAlong[m] <= r)
+        {
+            lo = m;
+        }
+        else
+        {
+            hi = m;
+        }
+    }
+    const float f  = za::clamp((r - nodeAlong[lo]) / za::max(nodeAlong[hi] - nodeAlong[lo], 1e-6f), 0.f, 1.f);
+    const float a0 = coilScratch.along[lo * static_cast<za::SizeT>(perSegment)];
+    const float a1 = coilScratch.along[hi * static_cast<za::SizeT>(perSegment)];
+    return glm::mix(a0, a1, f);
+}
+
 // A chain's rings along the line (scratch's, `length` units long): each link a loop of rings round its wire's middle
-// (a hexagon: two half circles of two segments joined by straights), the links joined by rings of no radius (nothing drawn between
-// them: a ring of none in the loop's first ring's place closes each end of it inside the wire). Link k (counted from
-// the second end, the torch: the links keep their places from it, paid out of the first end as the line stretches)
-// lies in the plane of the line's normal (even) or binormal (odd) there, bent with the line; its light is taken at its
-// middle; its rust and grime (TubeRing ambient.w, lamp.w: gfx::drawTube) its own.
-// With `upTo` (units from the first end, at least 0): only the links whose middle is that far at most (the first
-// `skip` from the second end not drawn); `lineFrom` the middle of the drawn link nearest the second end (a plain line
-// goes on from there: Cord::build's tail), the line's length when every link is drawn, 0 when none.
-void buildChain(const Style& style,
-                float        length,
-                float        upTo,
+// (a hexagon: two half circles of two segments joined by straights), the links joined by rings of no radius (nothing
+// drawn between them: a ring of none in the loop's first ring's place closes each end of it inside the wire). Link k
+// (counted from the second end by default: the torch/gun, paid out of the first end as the line stretches; or from the
+// first end when `style.anchorFirst`, optionally mapped via `nodeAlong` rest coordinates so local bending/compression
+// never slides links or flips their parity/rust) lies in the plane of the line's normal (even) or binormal (odd) there,
+// bent with the line; its light is taken at its middle; its rust and grime (TubeRing ambient.w, lamp.w: gfx::drawTube)
+// its own. With `upTo` (units from the first end, at least 0): only the links whose middle is that far at most;
+// `lineFrom` the middle of the drawn link nearest the second end (a plain line goes on from there: Cord::build's tail),
+// the line's length when every link is drawn, 0 when none.
+void buildChain(const Style&             style,
+                float                    length,
+                float                    upTo,
+                const za::Vector<float>* nodeAlong,
                 const glm::vec3 (&light)[3],
                 int                        numLights,
                 za::Vector<gfx::TubeRing>& out,
@@ -227,19 +262,62 @@ void buildChain(const Style& style,
     sides                 = 4;
     const float wireDrawn = wire * 1.41421356f;
     const int   loop      = 2 * (bend + 1); // the loop's rings (its first again closes it)
-    const int   total     = za::max(1, static_cast<int>(za::ceil((length + halfLen) / pitch)));
-    const int   skip = upTo < 0.f || upTo >= length ? 0
-                       : upTo <= 0.f ? total
-                                     : za::clamp(static_cast<int>(za::ceil((length - upTo) / pitch - 0.5f)), 0, total);
-    links            = za::min(total - skip, maxLinks);
-    lineFrom = skip == 0 ? length : links > 0 ? za::max(0.f, length - (static_cast<float>(skip) + 0.5f) * pitch) : 0.f;
+    const bool  fromFirst = style.anchorFirst;
+    const bool  useRest   = fromFirst && nodeAlong != nullptr;
+    int         skip      = 0;
+    if (fromFirst)
+    {
+        const float span  = useRest ? nodeAlong->back() : length;
+        const int   total = za::max(1, static_cast<int>(za::ceil(span / pitch)));
+        if (upTo < 0.f || upTo >= length)
+        {
+            links    = za::min(total, maxLinks);
+            lineFrom = length;
+        }
+        else if (upTo <= 0.f)
+        {
+            links    = 0;
+            lineFrom = 0.f;
+        }
+        else
+        {
+            int       count   = 0;
+            float     lastArc = 0.f;
+            const int cap     = za::min(total, maxLinks);
+            for (int k = 0; k < cap; k++)
+            {
+                const float d   = (static_cast<float>(k) + 0.5f) * pitch;
+                const float arc = useRest ? arcOfRest(d, *nodeAlong, length) : d;
+                if (arc > upTo)
+                {
+                    break;
+                }
+                count++;
+                lastArc = arc;
+            }
+            links    = count;
+            lineFrom = count > 0 ? lastArc : 0.f;
+        }
+    }
+    else
+    {
+        const int total = za::max(1, static_cast<int>(za::ceil((length + halfLen) / pitch)));
+        skip     = upTo < 0.f || upTo >= length ? 0
+                   : upTo <= 0.f ? total
+                                 : za::clamp(static_cast<int>(za::ceil((length - upTo) / pitch - 0.5f)), 0, total);
+        links    = za::min(total - skip, maxLinks);
+        lineFrom = skip == 0   ? length
+                   : links > 0 ? za::max(0.f, length - (static_cast<float>(skip) + 0.5f) * pitch)
+                               : 0.f;
+    }
     out.resize(static_cast<za::SizeT>(links) * static_cast<za::SizeT>(loop + 3));
     glm::vec3 mid[2 * (bend + 1)];
     za::SizeT at = 0;
     for (int q = 0; q < links; q++)
     {
         const int   k = skip + q;
-        const float c = length - (static_cast<float>(k) + 0.5f) * pitch;
+        const float d = (static_cast<float>(k) + 0.5f) * pitch;
+        const float c = fromFirst ? (useRest ? arcOfRest(d, *nodeAlong, length) : d) : (length - d);
         glm::vec3   cp, ct, cn;
         lineAt(c, cp, ct, cn);
         const bool      turned = (k & 1) != 0;
@@ -541,9 +619,8 @@ bool Cord::build(const glm::vec3&           eye,
     const int   segs = static_cast<int>(pos_.size()) - 1; // (update's: segments; shape's: any)
 
     // The line: a Catmull-Rom spline through the nodes, sampled finely, with its length along it.
-    constexpr int          perSegment = 6;
-    za::Vector<glm::vec3>& line       = coilScratch.line;
-    za::Vector<float>&     along      = coilScratch.along;
+    za::Vector<glm::vec3>& line  = coilScratch.line;
+    za::Vector<float>&     along = coilScratch.along;
     line.clear();
     along.clear();
     for (int i = 0; i < segs; i++)
@@ -582,11 +659,14 @@ bool Cord::build(const glm::vec3&           eye,
         const glm::vec3 d = line[za::min(i + 1, line.size() - 1)] - line[i > 0 ? i - 1 : 0];
         tangent[i] = glm::length(d) > 1e-6f ? glm::normalize(d) : (i > 0 ? tangent[i - 1] : glm::vec3{0.f, 0.f, -1.f});
     }
-    normal[0] = style_.braid ? steadyPerpendicular(tangent[0]) : anyPerpendicular(tangent[0]);
+    const bool steadyFrame = style_.braid || (style_.chain && style_.anchorFirst);
+    normal[0]              = steadyFrame ? steadyPerpendicular(tangent[0]) : anyPerpendicular(tangent[0]);
     for (za::SizeT i = 1; i < line.size(); i++)
     {
         const glm::vec3 n = normal[i - 1] - tangent[i] * glm::dot(normal[i - 1], tangent[i]);
-        normal[i]         = glm::length(n) > 1e-6f ? glm::normalize(n) : anyPerpendicular(tangent[i]);
+        normal[i]         = glm::length(n) > 1e-6f
+                                ? glm::normalize(n)
+                                : (steadyFrame ? steadyPerpendicular(tangent[i]) : anyPerpendicular(tangent[i]));
     }
 
     // The detail by how far it is: segments a turn and sides round the wire.
@@ -646,8 +726,18 @@ bool Cord::build(const glm::vec3&           eye,
     const int numLights = za::min(static_cast<int>(lights.size()), 4);
     if (style_.chain)
     {
+        const bool useRest = style_.anchorFirst && nodeAlong_.size() == pos_.size() && segs > 0 && nodeAlong_.back() > 1e-3f;
         float lineFrom = length;
-        buildChain(style_, length, tail ? za::max(0.f, linksUpTo) : -1.f, lightAt, numLights, out, sides, links_, lineFrom);
+        buildChain(style_,
+                   length,
+                   tail ? za::max(0.f, linksUpTo) : -1.f,
+                   useRest ? &nodeAlong_ : nullptr,
+                   lightAt,
+                   numLights,
+                   out,
+                   sides,
+                   links_,
+                   lineFrom);
         rings_ = static_cast<int>(out.size());
         if (tail && lineFrom < length - 0.05f)
         {
