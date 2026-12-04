@@ -12,30 +12,6 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
-VR: lay two shotguns side by side on a table, one full: a shell held at the empty one's load port loads it (it used to tap the full one and load nothing); the same with two super shotguns (hit one's barrels from above: that one breaks open) and two open revolvers (push one cylinder home from below: that one shuts) {tags:vr,weapons} {test:sysweap2}
-Flat-screen: Rig Studio on AD's crossbow knight, Pose Keys on Aim: the right elbow still sits well below the shoulder (the skin retry is off by default); Debug > Rig Studio "Compare the Skin Retry Off and On" prints each elbow, hand and how often the elbow's second try fired with vr_agarms_skin_retry 0 and 1 (1 raises that elbow). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
-Flat-screen: hold a grenade (G) and walk into a wall, then face it at a slant: the grenade and the hand stay out of the wall, pushed back towards you like a held gun; arm and throw it there: it leaves from in front of the wall at full speed {tags:flatscreen,weapons} {test:grenwall}
-Flat-screen: take the bayonet off the shotgun and carry it in your fist; in Debug > Tunables > Flatscreen set Loose Bayonet Thrust Elbow Out 30 (and Path Out 4): V's thrust with the loose bayonet keeps the elbow off the screen's centre and still ends on the crosshair, while a sword's, a dagger's and the bayonet shotgun's V thrusts look as before (they follow the Blade Thrust rows only) {tags:flatscreen,weapons} {test:attach_bayonet}
-VR: Put a bayonet on the super shotgun, break it open and drop it: the small ring of the bayonet's mount stays under the open barrels with the bayonet, not floating where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
-Flat-screen or VR: fight Arcane Dimensions' crossbow knights and death guards: when one aims or swings, its upper arm no longer sinks into its chest and its elbow stays low near where the pose puts it, without the elbow snapping up or down as the arm nears the body. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_fight}
-Flat-screen: in the Rig Studio on the crossbow knight (Aim key), the right elbow sits well below the shoulder as before; Debug > Rig Studio "Compare the Skin Retry Off and On" shows both elbows and hands nearly identical. {tags:flatscreen,enemies} {test:rigstudio_armradius}
-VR: In the calibration room, a black board straight ahead has "VR CALIBRATION" at its top, the calibration's words float in front of it above the demonstration figure, and the board on your right still says where each calibration is in the menus. {tags:vr} {test:vrcalibration}
-VR: on vrropes, cut a rope and pick up the loose piece in your fist, then walk with the thumbstick and turn (smooth and snap): the piece stays in your hand, no lag behind it {tags:vr} {test:vr_rope_touch_test}
-VR: lie down flat on your back (face up) with your hands resting on the floor at your sides, and look along your body (or at yourself in the spectator view): the drawn torso and legs lie flat on the floor, not rolled onto a side, the knees not raised. {tags:vr} {test:vr_prone_roll}
-VR: lying on your back, do a slow sit-up (head and shoulders up, then curl up halfway and hold): the drawn torso rises from the hips by about your own angle, the hips stay on the floor where they were and the legs flat; you stay lying down (never a crouch) and your hands find the hip holsters and the ammo pouch. Lie back: the torso goes flat again. Sit up fully or stand up: you get up as before. {tags:vr,weapons} {test:vr_prone_roll}
-VR: In vrropesdemo's Beat 4, hang from the high rope with one hand, cut it behind you with the other, and let the swing carry you: the rope should swing down and up the far side as smoothly and as fast as on the flat screen (nothing stopping it in mid-air), and a jump off past the bottom should land you across the chasm where the flat screen does. {tags:vr} {test:vrropesdemo}
-monkeybars3: in vrropesdemo (the VR Ropes demo) the monkey bars at the end are 20% closer (29 units apart, were 36): grab both at once, jump off the lower platform onto the first bar, traverse to the end platform. {tags:vr}
-VR: In Arcane Dimensions, behead an armed Death Guard and an armed Crossbow Knight with a sword, and gib a third: each head that flies off is its own AD head (the Death Guard's large helmeted head, the Crossbow Knight's), never the plain knight's. {tags:vr,enemies,mods} {test:humrepl_variants}
-In the tutorial's first room, the LESSON 1 board shows your controller's stick icon before "left thumbstick" and "right thumbstick" (and the stick-click icon before "To run"), the same icons as the bindings reminder in the menu; the tips that name a trigger, grip or button show its icon too. {tags:vr} {test:tutorial_lesson1}
-In VR Calibration, the floor step's text shows the trigger icon before "trigger", and A/X, B/Y, Trigger, Grip and Menu icons on its confirm lines, matching your controllers (Quest, Index...). {tags:vr} {test:vrcalibration}
-Flat-screen: the tutorial's boards and tips read as before, with no icons and no stray "{btn:" text. {tags:flatscreen} {test:tutorial_lesson1}
-In the VR Calibration room, turn right: the Calibrations panel. Point a laser at each row and pull the trigger: Height Setup counts down and takes your height, Floor Calibration, Body Calibration, Hand/Gun Calibration (the menu opens there), Holster Setup and Whole Calibration Again each start, and each brings you back to the room. {tags:vr} {test:vrcalibration_panels}
-In the VR Calibration room, turn left: the Calibration Settings panel. Change Hand Forward, Upper Arm or Position with the laser: the hands, arms and stance change at once; Show Controller helps line the hands up. {tags:vr} {test:vrcalibration_panels}
-VR: lie down flat on your back (face up), look up at the ceiling, then tilt your head (chin towards your chest) to look along your body at your torso and legs: the drawn torso stays flat on the floor and out of your view's middle, it does not rise towards the ceiling; lift your head and shoulders a little more and it barely moves. {tags:vr} {test:vr_prone_roll}
-VR: lying on your back, do a slow sit-up (head and shoulders up, then curl up halfway, then as far as you can without sitting up straight, holding each): the head-and-shoulders step keeps the torso nearly flat, then the torso rises from the hips with your shoulders, the hips staying on the floor where they were and the legs flat; you stay lying down (never a crouch) and your hands find the hip holsters and the ammo pouch. Lie back: the torso goes flat again. Sit up fully or stand up: you get up as before. {tags:vr,weapons} {test:vr_prone_roll}
-Flat-screen or VR: grass grows on grassy, mossy and swampy floors (e1m1's ground, e1m3's swamp): olive blades in the floor's own light, none on walls, slopes, sky or liquids; under water a few patches of kelp sway slowly. {tags:flatscreen,vr} {test:grass_e1m1}
-Flat-screen or VR: walk through the grass: it parts around your feet and springs back behind you; a grenade or rocket blast flattens a ring outward that springs back within a second and a half; a crate or body lying on it presses it down. {tags:flatscreen,vr,weapons} {test:grass_e1m1}
-Flat-screen or VR: Options > Graphics: Grass off removes it at once (and costs nothing); on again it comes back; Grass Quality, Density, Distance, Wind and Interactive Grass change it live. It is off by default on the Quest. {tags:flatscreen,vr} {test:grass_e1m1}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -52,41 +28,32 @@ Flat-screen: run Setup (install, update or repair): Options shows "Prepare colli
 Flat-screen or VR: start the game and open the console: the start-up steps are listed as "[startup +Xs] ... begin / end (took X ms)" with the slowest at the end; quakevr/startup.log has the same; Debug > Startup > Startup Trace Summary repeats it. {tags:vr,flatscreen,tools} {test:hub_start}
 
 [2. Flat-screen: Menus and settings]
-## Voice notes
-## Menus and saving settings
-## Display and graphics
-## Pausing
-## World panels and the hub's Next Run panel
+## Grass
+Flat-screen or VR: grass grows on grassy, mossy and swampy floors (e1m1's ground, e1m3's swamp): olive blades in the floor's own light, none on walls, slopes, sky or liquids; under water a few patches of kelp sway slowly. {tags:flatscreen,vr} {test:grass_e1m1}
+Flat-screen or VR: walk through the grass: it parts around your feet and springs back behind you; a grenade or rocket blast flattens a ring outward that springs back within a second and a half; a crate or body lying on it presses it down. {tags:flatscreen,vr,weapons} {test:grass_e1m1}
+Flat-screen or VR: Options > Graphics: Grass off removes it at once (and costs nothing); on again it comes back; Grass Quality, Density, Distance, Wind and Interactive Grass change it live. It is off by default on the Quest. {tags:flatscreen,vr} {test:grass_e1m1}
+## Tutorial boards
+Flat-screen: the tutorial's boards and tips read as before, with no icons and no stray "{btn:" text. {tags:flatscreen} {test:tutorial_lesson1}
 
 [3. Flat-screen: Weapons, items and the toolgun]
-## Melee weapons and reloading
-## Items and pickups
+## The quick grenade
+Flat-screen: hold a grenade (G) and walk into a wall, then face it at a slant: the grenade and the hand stay out of the wall, pushed back towards you like a held gun; arm and throw it there: it leaves from in front of the wall at full speed {tags:flatscreen,weapons} {test:flat_grenade_wall}
 ## Loose bayonets
 Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt right beside you, then at the training dummy: the hand thrusts the blade in, it hurts him, and the bayonet stays in with your hand on it; pull back to free it; the left button still swings it. {tags:flatscreen,weapons} {test:bayonet_throw}
-## New gun models
-## The physgun
-## The toolgun
-Flat-screen: with the bayonet off and in your hand (or the bayonet shotgun), press V: Debug > Tunables > Flatscreen, Blade Thrust Elbow Out (try 30) swings the elbow out of the screen's middle and Blade Thrust Path Out / Up / Pitch / Yaw bow the hand's way out, while the thrust still ends on the crosshair. {tags:flatscreen,weapons} {test:bayonet_throw}
+Flat-screen: pick up a loose bayonet (E or H); in Debug > Tunables > Flatscreen set Loose Bayonet Thrust Elbow Out 30 (and Path Out 4) and press V: the loose bayonet's thrust keeps the elbow off the screen's centre and still ends on the crosshair. The dagger's V thrust and the shotgun's with a bayonet on it follow the Blade Thrust rows only: Blade Thrust Elbow Out 30 swings their elbow out of the screen's middle (Path Out / Up / Pitch / Yaw bow the hand's way out), still ending on the crosshair, and leaves the loose bayonet's thrust alone. {tags:flatscreen,weapons} {test:bayonet_throw}
 
 [4. Flat-screen: Movement, swimming and ropes]
-## Swimming
-## Wall jumps
-## Ladders and the lookout
 ## Ropes
 Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
 
 [5. Flat-screen: Enemies, props, gore and mods]
-## Gear looks
-## Armed humanoids and infighting
-## Shoves and staggers
-## Knockdowns, falls and hanging from ledges
 ## Deaths
 Flat-screen or VR: Kill grunts with a nailgun and a shotgun (not point-blank super shotgun): each takes a few balance steps away from the hit with his feet on the floor (no floating), arms flailing, then his legs give and he collapses; a few twitches on the ground {tags:vr,flatscreen,enemies} {test:deathstudio}
-## Props and explosions
 ## Hurt and gore
 Flat-screen or VR: in a Copper map (Select Campaign > Copper; no scene for its maps), shoot and hit monsters: gore, wounds, small gibs, flinches and damage numbers show as in Quake's maps, and the enemy damage setting applies. {tags:vr,flatscreen,mods} {test:hub_start}
 Flat-screen or VR: in Dissolution of Eternity, hit a stone knight statue with a weapon: it sparks like stone, no blood. {tags:vr,flatscreen,mods} {test:rogue_r1m1}
 ## Arcane Dimensions' knights
+Flat-screen or VR: fight Arcane Dimensions' crossbow knights and death guards: when one aims or swings, its upper arm no longer sinks into its chest and its elbow stays low near where the pose puts it, without the elbow snapping up or down as the arm nears the body. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_fight}
 ## Quoth
 Flat-screen or VR: play Quoth's ne_marb from the Map Library: the waves spawn and the ring doors open. {tags:vr,flatscreen,mods,quoth} {test:quoth_ne_marb}
 Flat-screen or VR: in Quoth's kellbase1 press the three buttons: enforcers, then pyros, then eliminators arrive, and killing all 16 opens the exit lock and makes the plasma gun. {tags:vr,flatscreen,enemies,mods,quoth} {test:quoth_kellbase_buttons}
@@ -105,100 +72,105 @@ Flat-screen or VR: Survival Arena from about wave 12 (and 18): knights and death
 [6. Flat-screen: Rig Studio and the other studios]
 ## AD's death guard and crossbow knight
 Flat-screen: open the Rig Studio on the AD Crossbow Knight (Subject menu) with the rest pose shown: his head looks straight ahead and his hips, chest and feet face forward like the AD Death Guard's, his arms where they were; his poses and taunt still hold their weapons as before. {tags:flatscreen,enemies,mods} {test:pose_lineup}
-## The Death Studio
-## Rig Studio: Natural Arms, Problems and grips
+Flat-screen: in the Rig Studio on the crossbow knight (Aim key), the right elbow sits well below the shoulder as before; Debug > Rig Studio "Compare the Skin Retry Off and On" shows both elbows and hands nearly identical. {tags:flatscreen,enemies} {test:rigstudio_armradius}
+## The knight's aiming elbow (arm radius)
+Flat-screen: Rig Studio on the knight with a rifle, Pose Keys on Aim: its right elbow now follows its pole (about 18 degrees nearer than before) without going into its chest; the enforcer, death knight and grunt hold exactly as before (Debug > Rig Studio "Compare Arm Radius 1 and 2" prints each elbow under the old and new setting). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
 
 [7. Flat-screen: Multiplayer and splitscreen]
-## Hosting and joining
+## Hosting, joining and campaigns
 Flat-screen or VR: Multiplayer > Host Game says whether your port 26000 is reachable (and shows the net HUD while hosting); forward UDP 26000 on your router and host again: it reads reachable. {tags:vr,flatscreen,multiplayer} {test:mp_coop_bot}
-Flat-screen: start mp_local.ps1 (Misc/quakevr/mp): the host and the joining game open side by side, centred on the screen. {tags:flatscreen,multiplayer} {test:mp_coop_bot}
 Flat-screen or VR: Co-op on vrtesthall (one start): a second local seat and a remote client spawn beside the start, the host not telefragged {tags:multiplayer,splitscreen,vr,flatscreen} {test:coop_spawn}
 Flat-screen or VR: choose Dissolution of Eternity in Select Campaign, then join a friend's Quake coop server: you load Quake's start map (no "Model not found") and Load Autosave lists the server's coop saves; after Leave Game, Dissolution is your campaign again. {tags:vr,flatscreen,multiplayer} {test:mp_coop_passive}
 Flat-screen or VR: join a server running a campaign you don't have (e.g. Quoth or Dwell): you are refused with a message naming it, not an error; joining a Quoth server with Quoth installed reconnects once by itself and plays. {tags:vr,flatscreen,mods,dwell,quoth,multiplayer} {test:mp_coop_passive}
 Flat-screen or VR: a Dwell deathmatch (Select Campaign > Dwell): no error, players spawn at start's coop spots. {tags:vr,flatscreen,mods,dwell,multiplayer} {test:mp_dm_passive}
-## With a second machine
+## With a second machine: joining
 Flat-screen or VR: host a game on one device and, on the other, type vr_net_test_version 1 in the console, then open Multiplayer > Join Game > Server Browser: the host's row shows v48 instead of a ping and the line under the list says which Quake VR release it needs; join that row anyway: you're back at the browser with one plain reason under the list ("This server runs Quake VR ... update to ..."), and the console has it once, with no Host_Error or stack trace. After a failed join, quitting right away flashes no console text over the background. {tags:vr,flatscreen,multiplayer} {test:hub_start}
 Flat-screen or VR: host a coop game on one machine and join it from another (a PC or the Quest): the joiner's console says "mapcheck: <map> is the server's"; Debug > Network: Map Check Hashes (vr_mapcheck) prints the same two hashes on both machines. {tags:vr,flatscreen,multiplayer,quest} {test:mp_coop_passive}
 Flat-screen or VR: host a coop game on vrtesthall and join it from a second device with Show Melee Arcs on there (the host's own may be off); when an armed sword or axe grunt swings at either of you, the joined device draws its fading swing trail too (white winding up, yellow in the swing, red when it lands), as the host's view does. {tags:vr,flatscreen,enemies,multiplayer} {test:agrunt_melee_arcs}
 Flat-screen or VR: with a second machine: join a game hosted there and turn the flat mantle or the flat rope off in your own settings: it stays off for you while the host's own choice applies only to him. {tags:vr,flatscreen,multiplayer} {test:mp_coop_passive}
 Flat-screen: with a second machine: join its server as a flat-screen client and swim in deep water: you see the swim strokes and hear their sounds. {tags:flatscreen,multiplayer} {test:mp_coop_pool}
+## With a second machine: the toolgun
 Flat-screen or VR: with a second machine: in a game you joined (not hosted), take the toolgun (Debug > Cheats and Recording > A Toolgun in Your Hand): spawn a crate, pick it with the Spawn tool's pick, scale it by a handle of the Scale tool's box, lift it with the physgun and turn it with your wrist, freeze it, then remove it; grab a ladder's rail with the physgun: the whole ladder moves. Each works as the host's does, and the host and another client see every change. {tags:vr,flatscreen,multiplayer,tools} {test:toolsync_mp}
 Flat-screen or VR: in a game you joined, set the Ladder's or the Rope's length on the spawn panel and spawn one: it is made with your settings, not the host's (the host sees the same ladder). {tags:vr,flatscreen,multiplayer} {test:toolsync_mp}
 Flat-screen or VR: with a second machine: lift a crate with the physgun as a joined player, then leave the game: the crate falls instead of hanging in the air. {tags:vr,flatscreen,multiplayer,tools} {test:toolsync_mp}
-## Seeing the other player
-Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:vr,flatscreen,multiplayer,splitscreen} {test:coop_spawn}
+## mp_local.ps1: two games side by side
+Flat-screen: start mp_local.ps1 (Misc/quakevr/mp): the host and the joining game open side by side, centred on the screen. {tags:flatscreen,multiplayer} {test:mp_coop_bot}
 Flat-screen or VR: in mp_local.ps1 slide (run then crouch) as one player and watch from the other game: his body leans back with the legs out in front, and you hear his slide and mantle grunt. {tags:vr,flatscreen,multiplayer} {test:mp_coop_bot}
+Flat-screen: in mp_local.ps1 aim down the sights (shotgun, nailgun, rocket launcher) level, up and down, standing, crouched and sliding while the other window watches from the side: head behind the rear sight, cheek on the stock, arms holding the gun from below, nothing crossing the face. {tags:flatscreen,multiplayer} {test:mp_coop_guns}
+Flat-screen or VR: in mp_local.ps1's client turn on Debug > Reports > Network: Drawn Near Me (vr_mp_near): it lists the other player's drawn models, lights and recent sounds. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_bot}
+Flat-screen or VR: in mp_local.ps1 type vr_nav_follow next in the client's console (or Debug > Network: Follow the Next Player): it follows the host along the navmesh through doors, stops a few steps short; your own key or mouse takes over at once; vr_nav_follow 0 stops it; Show Navmesh draws its path. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_bot}
+## Seeing the other player in co-op
+Flat-screen or VR: in co-op, your partner's body shades the floor round his own feet, not as part of yours {tags:vr,flatscreen,multiplayer,splitscreen} {test:coop_spawn}
 Flat-screen or VR: in co-op, an elite the host makes (vr_attr_set elite 1) shows its dark gold dye on the other player's screen too. {tags:vr,flatscreen,enemies,multiplayer} {test:mp_coop_bot}
 Flat-screen or VR: in multiplayer, when another player is hurt your hands don't flinch; when you are hurt they do. {tags:vr,flatscreen,multiplayer} {test:mp_coop_bot}
 Flat-screen or VR: in a multiplayer game, a grunt your host has tuned a Hand Turn for in the Rig Studio's Dazzle Shield pose shields its eyes from your flashlight with that turned hand on your screen too {tags:vr,flatscreen,enemies,multiplayer,tools} {test:mp_coop_passive}
-Flat-screen: in mp_local.ps1 aim down the sights (shotgun, nailgun, rocket launcher) level, up and down, standing, crouched and sliding while the other window watches from the side: head behind the rear sight, cheek on the stock, arms holding the gun from below, nothing crossing the face. {tags:flatscreen,multiplayer} {test:mp_coop_guns}
-Flat-screen or VR: in mp_local.ps1's client turn on Debug > Reports > Network: Drawn Near Me (vr_mp_near): it lists the other player's drawn models, lights and recent sounds. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_bot}
-## Bots, bodies and hit zones
+Flat-screen or VR: in a two-player coop game, fire a few rounds from a gun and drop it; the other player picks it up and his HUD shows the same rounds left. Drop it by a grunt, let it fire, kill it and have the other player pick the gun up: it has what the grunt left in it {tags:vr,flatscreen,multiplayer,weapons} {test:mp_coop_guns}
+## Deathmatch bots: hits, hit zones and drops
 Flat-screen or VR: shoot the passive bot in front of you: blood pours from where it was hit and you hear the pour land; kill it: it comes back to the same spot, still passive. {tags:vr,flatscreen,multiplayer} {test:mp_dm_passive}
 Flat-screen or VR: shoot a passive armed bot squarely at its helmet from the front, side and behind: every shot is a headshot; a shot a hand's width beside its arm, or only at its weapon's barrel from the side, does not hurt it. {tags:vr,flatscreen,multiplayer} {test:mp_dm_hitzones}
 Flat-screen or VR: in the passive bot deathmatch, Debug > Lay Bots Down: the bot lies with its arms low in front of its head, its gun held out ahead near the floor (elbows out, as a flat prone player's), not reaching up; Show Hit Zones' arm zones sit on its drawn arms; Debug > Lying Bots' Arms off shows the old raised arms; Stand Bots Up stands it again {tags:vr,flatscreen,enemies,multiplayer,tools} {test:mp_dm_hitzones}
 Flat-screen or VR: kill a bot or player holding a dagger (hand or holster): the dropped prop is a dagger, guns keep their magazine; dropped weapons lie 20 seconds before vanishing. {tags:vr,flatscreen,weapons,multiplayer} {test:mp_dm_dagger}
-Flat-screen or VR: in a two-player coop game, fire a few rounds from a gun and drop it; the other player picks it up and his HUD shows the same rounds left. Drop it by a grunt, let it fire, kill it and have the other player pick the gun up: it has what the grunt left in it {tags:vr,flatscreen,multiplayer,weapons} {test:mp_coop_guns}
 Flat-screen or VR: in a deathmatch with a bot, wear armour, die (not gibbed), respawn and pick up different armour: your old body keeps the plates it died in. {tags:vr,flatscreen,physics,multiplayer} {test:mp_dm_hostile}
+Flat-screen or VR: Debug > Show Disarm Volumes in a deathmatch with a bot and another player (host, then join): orange outlines along each one's held weapon (the grab), magenta on it and cyan on the hand (shots), none on your own. {tags:vr,flatscreen,multiplayer,tools} {test:mp_dm_disarmviz}
+## Deathmatch bots: skill, weapons and the navmesh
 Flat-screen or VR: deathmatch with bots at skill 0-1: they miss, hesitate and pause between bursts and are your height; with the revolver loadout (mp_local.ps1 -Mode dm -Bots 1), or holding your heavy revolver, a bot fires it a slug at a time. {tags:vr,flatscreen,multiplayer} {test:mp_dm_hostile}
 Flat-screen or VR: in deathmatch with a bot holding an axe: it swings it two-handed (heavier blows). {tags:vr,flatscreen,enemies,multiplayer} {test:mp_dm_axe}
-Flat-screen or VR: Debug > Show Disarm Volumes in a deathmatch with a bot and another player (host, then join): orange outlines along each one's held weapon (the grab), magenta on it and cyan on the hand (shots), none on your own. {tags:vr,flatscreen,multiplayer,tools} {test:mp_dm_disarmviz}
 Flat-screen or VR: type vr_bot_navmesh 1 in the host's console in deathmatch with bots: a bot that saw you follows you through doors out of sight, still goes for items, powerups and health by its waypoints and stays on waypoints in water; Show Navmesh draws each path in magenta with a white post at its next corner, on the host and as a client. {tags:vr,flatscreen,multiplayer} {test:mp_dm_navmesh}
-Flat-screen or VR: in mp_local.ps1 type vr_nav_follow next in the client's console (or Debug > Network: Follow the Next Player): it follows the host along the navmesh through doors, stops a few steps short; your own key or mouse takes over at once; vr_nav_follow 0 stops it; Show Navmesh draws its path. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_bot}
+## Co-op bots
 Flat-screen or VR: coop with a bot teammate by e1m1's first lift: ride the lift up and leave the bot below: it never stands under the raised lift, it waits at the edge and boards when the lift comes down. {tags:vr,flatscreen,multiplayer} {test:mp_coop_shaft}
 Flat-screen or VR: in coop, kill an enforcer with a player who lacks the nailgun while the other has it: the killer's arsenal decides the drop; an enforcer killed by a monster drops by anyone's arsenal {tags:vr,flatscreen,multiplayer} {test:mp_coop_enforcer}
-## Splitscreen and the desk seat
+## Splitscreen
 Flat-screen: start the game with two controllers already plugged in: both work in the menus and the join screen without unplugging one (the console says "Gamepad found" if one was missed at start). {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: Debug > Splitscreen: Fail the Direct3D 12 Present (with Reflex or DLSS Frame Generation on): the picture keeps moving (GL takes the window back), Reflex and DLSS stay off until a restart. {tags:flatscreen,splitscreen} {test:split_coop}
-Flat-screen or VR: with the desk seat joined, get the desk player shot near a grunt: blood drips and splashes from his own body in his tile, spatter lands on his body and gun, and gibs flying into him bloody him too, as they do for the headset player. {tags:splitscreen,multiplayer} {test:mp_coop_flatseat}
-Flat-screen or VR: with the desk seat joined, walk both players around: the rounds in each ammo pouch sway with their own player's moves only. {tags:splitscreen} {test:mp_coop_flatseat}
 
 # Session: VR
 
 [8. VR: Start-up, calibration and menus]
-## Calibration
-VR: In the calibration room the front wall is clear of text (the board with where each calibration is in the menus is now on the wall to your right, short: no blood edge sizes); the calibration's own words in front read cleanly. {tags:vr} {test:vrcalibration}
+## The calibration room
+VR: In the calibration room, a black board straight ahead has "VR CALIBRATION" at its top, the calibration's words float in front of it above the demonstration figure, and the board on your right still says where each calibration is in the menus. {tags:vr} {test:vrcalibration}
+In the VR Calibration room, turn right: the Calibrations panel. Point a laser at each row and pull the trigger: Height Setup counts down and takes your height, Floor Calibration, Body Calibration, Hand/Gun Calibration (the menu opens there), Holster Setup and Whole Calibration Again each start, and each brings you back to the room. {tags:vr} {test:vrcalibration_panels}
+In the VR Calibration room, turn left: the Calibration Settings panel. Change Hand Forward, Upper Arm or Position with the laser: the hands, arms and stance change at once; Show Controller helps line the hands up. {tags:vr} {test:vrcalibration_panels}
+## Controller icons on the boards
+In the tutorial's first room, the LESSON 1 board shows your controller's stick icon before "left thumbstick" and "right thumbstick" (and the stick-click icon before "To run"), the same icons as the bindings reminder in the menu; the tips that name a trigger, grip or button show its icon too. {tags:vr} {test:tutorial_lesson1}
+In VR Calibration, the floor step's text shows the trigger icon before "trigger", and A/X, B/Y, Trigger, Grip and Menu icons on its confirm lines, matching your controllers (Quest, Index...). {tags:vr} {test:vrcalibration}
 ## The headset
 On a Steam Frame (or streaming to one), the controllers get their own buttons: A and B on the right, the left d-pad's down and up as X and Y, the left view button or the right menu button opens the menu. {tags:vr,menus} {test:hub_start}
-## Menus, console and bindings
 
 [9. VR: Body, locomotion and climbing]
 ## Arm-Swing Sprint
 VR: with Arm-Swing Sprint on, run with the stick while swinging your arms in turn: no punch whoosh or slap sound plays; stop moving and punch or slap the air: the whoosh plays as before. {tags:vr,body} {test:vr_armrun}
 ## Lying down
+VR: lie down flat on your back (face up) with your hands resting on the floor at your sides, and look along your body (or at yourself in the spectator view): the drawn torso and legs lie flat on the floor, not rolled onto a side, the knees not raised. {tags:vr} {test:vr_prone_roll}
+VR: lie down flat on your back (face up), look up at the ceiling, then tilt your head (chin towards your chest) to look along your body at your torso and legs: the drawn torso stays flat on the floor and out of your view's middle, it does not rise towards the ceiling; lift your head and shoulders a little more and it barely moves. {tags:vr} {test:vr_prone_roll}
+VR: lying on your back, do a slow sit-up (head and shoulders up, then curl up halfway and hold): the drawn torso rises from the hips by about your own angle, the hips stay on the floor where they were and the legs flat; you stay lying down (never a crouch) and your hands find the hip holsters and the ammo pouch. Lie back: the torso goes flat again. Sit up fully or stand up: you get up as before. {tags:vr,weapons} {test:vr_prone_roll}
+VR: lying on your back, do a slow sit-up (head and shoulders up, then curl up halfway, then as far as you can without sitting up straight, holding each): the head-and-shoulders step keeps the torso nearly flat, then the torso rises from the hips with your shoulders, the hips staying on the floor where they were and the legs flat; you stay lying down (never a crouch) and your hands find the hip holsters and the ammo pouch. Lie back: the torso goes flat again. Sit up fully or stand up: you get up as before. {tags:vr,weapons} {test:vr_prone_roll}
 VR: lie down flat on your back (face up), then raise your head and shoulders to look down at your legs and the ammo pouch and hold it: you stay lying down (never a crouch), the drawn body stays on its back with the hips on the floor towards your feet, and your hands find the hip holsters and the pouch at your hips. Sit up fully or stand up: you get up as before. Then lie on your belly and get up onto all fours: you get up at the usual height. If raising your head still gets you up, tell me your Body > Lying on the Back > Get Up Height (now 26). {tags:vr,body,weapons} {test:vr_prone_roll}
-## Climbing and ropes
+## Ropes and chains
 VR: Reach slowly for a hanging rope or chain with an empty hand: it moves only when your hand model actually touches it (no minimum speed), a little, and you can still grip it while it sways. {tags:vr} {test:ropecut}
+VR: cut the CUT ME rope with the axe, grab the loose piece and hold it, then walk with the thumbstick, smooth-turn and snap-turn: the piece keeps up with your hand (no lag behind it), stays in the middle of the fist, and the fingers and thumb keep the same closed grip, with no twitching or the thumb jumping out. {tags:vr} {test:ropecut}
 Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
+VR: In vrropesdemo's Beat 4, hang from the high rope with one hand, cut it behind you with the other, and let the swing carry you: the rope should swing down and up the far side as smoothly and as fast as on the flat screen (nothing stopping it in mid-air), and a jump off past the bottom should land you across the chasm where the flat screen does. {tags:vr} {test:vrropesdemo}
+VR: in the VR Ropes demo's last beat, the twin monkey bars over the lava trench are closer together (29 units apart, were 36): jump off the platform onto the first bar, grab both bars at once and traverse hand over hand to the end platform. {tags:vr} {test:vrropesdemo_bars}
 Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
-Cut the CUT ME rope with the axe, grab the loose piece and hold it, then walk with the thumbstick, smooth-turn and snap-turn: the rope stays in the middle of the fist and the fingers and thumb keep the same closed grip, with no twitching or the thumb jumping out. {tags:vr} {test:ropecut}
 VR: in the VR Ropes demo, grab the first chain and throw it hard up onto the ledge and walls above: once it lands and settles, its links lie apart at their normal spacing (a zig-zag heap where it piles up), never bunched into each other along the chain, and they lie still without jitter. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
-## Reloading
-## The nailgun and the ammo pouch
-## Heavy revolver
-## New gun models
 ## Guns on the floor
-VR: Put a bayonet on the super shotgun, break it open and drop it: the bayonet stays on the open barrels (drawn and when it lands or stabs by its point), not where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
-## Items in the hand
+VR: lay two shotguns side by side on a table, one full: a shell held at the empty one's load port loads it (it used to tap the full one and load nothing); the same with two super shotguns (hit one's barrels from above: that one breaks open) and two open revolvers (push one cylinder home from below: that one shuts) {tags:vr,weapons} {test:guns_side_by_side}
+VR: Put a bayonet on the super shotgun, break it open and drop it: the small ring of the bayonet's mount stays under the open barrels with the bayonet, not floating where the shut gun has it. {tags:vr,weapons} {test:prop_guns}
+## Hot barrels
 Flat-screen or VR: in vrtesthall's pool, fire the nailgun until its barrel glows red and dip the muzzle in the water: a hiss, steam and a buzz, the glow gone at once; fired with the muzzle under water it never heats, out of the water it heats as before. {tags:vr,flatscreen,weapons} {test:barrel_quench}
 
 [11. VR: Melee, bayonets and embedded blades]
-## Bayonets on guns
-Take a bayonet off a shotgun and hold the loose bayonet in your hand; stab a grunt with it: it stays in him and your hand keeps hold of it; pull back and it comes out in your hand. {tags:vr,weapons} {test:attach_bayonet}
-VR: a loose bayonet held in a torch's fire glows and its stab sets a monster alight; fit it on a gun and take it off again: still hot and still bloody {tags:vr,weapons} {test:attach_bayonet}
-## Loose bayonets thrown
-## Hot blades
 ## Stabbing and sticking
+Take a bayonet off a shotgun and hold the loose bayonet in your hand; stab a grunt with it: it stays in him and your hand keeps hold of it; pull back and it comes out in your hand. {tags:vr,weapons} {test:attach_bayonet}
 VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the blade or barrel away from the handle: the hand stays where you grabbed (grabbing near the handle still snaps to it), and once pulled out you keep holding it there. {tags:vr,weapons} {test:embed_stab}
-## Dropping blades
+## Hot blades
+VR: a loose bayonet held in a torch's fire glows and its stab sets a monster alight; fit it on a gun and take it off again: still hot and still bloody {tags:vr,weapons} {test:attach_bayonet}
 
 [12. VR: Enemies, props and gore]
-## Throwing props and grunts
-## Shoving grunts
-## Hits on you
 ## Armed humanoids
+VR: In Arcane Dimensions, behead an armed Death Guard and an armed Crossbow Knight with a sword, and gib a third: each head that flies off is its own AD head (the Death Guard's large helmeted head, the Crossbow Knight's), never the plain knight's. {tags:vr,enemies,mods} {test:humrepl_variants}
 ## Survival Arena
 Play the arena a while: it feels good and each new wave starts without a hitch; note anything to improve. {tags:vr,enemies,arena} {test:arena_run}
 Debug > Tools > Arena Wave Editor: build a wave with an armed grunt, dual axes, red armour and infected with shambler, save it, assign it to Normal and play from wave 1: the panel is readable, laser, stick scrolling and panel keys work. {tags:vr,enemies,arena,tools} {test:vrarena_calm}
@@ -217,10 +189,11 @@ VR: with a second machine: on its server, take fall or lava damage: the blood at
 VR: with a second machine: set Grapple haptics low on the client (Options > Haptics): the grapple's buzz follows the client's own setting, not the host's. {tags:vr,multiplayer} {test:mp_coop_passive}
 Join a server without Arcane Dimensions after playing an AD map locally: the wrist gadget offers no AD page. {tags:vr,mods,ad,multiplayer} {test:mp_coop_bot}
 VR: walk past another player online: his hands stay on his body with no jitter along his walk (Network: Player Hands Filter, vr_mp_avatar_smooth) {tags:vr,multiplayer} {test:coop_spawn}
-## Seeing the other player
+## Seeing the other player's gear
 Look at the other player standing still: his holster sheaths, wrist gadget and straps, grenade and ammo pouches are where he wears them; his pouch's shells go down as he reloads from it; his wrist gadget lights his hand faintly; as the guest in network coop, look at the host too. {tags:vr,multiplayer} {test:mp_coop_passive}
 In multiplayer with a friend, each of you moves your holsters (VR Settings > Holster Calibration): his copy of you wears your holsters where you put them, yours of him where he put his, never your own places; a bot's holstered guns and sheaths stay at the shipped places whatever your settings. {tags:vr,multiplayer} {test:mp_dm_passive}
 A hit player's copy shows the wound (both arms share one); it clears when he respawns. {tags:vr,multiplayer} {test:mp_dm_passive}
+## Seeing the other player's guns and powerups
 Coop: pick a holstered weapon with the weapon wheel: the other player sees it drawn in your hand. {tags:vr,weapons,multiplayer} {test:mp_coop_guns}
 The other player fires the shotgun near you: flash, sparks and smoke at his muzzle, the spent shell tinking on the floor, the clack after the shot, his ammo screen and barrel glowing; a shotgun bot (mp_dm_hostile) pumps with the clacks the same. {tags:vr,weapons,multiplayer,audio} {test:mp_coop_guns}
 Swing the heavy revolver's cylinder out, break a super shotgun open and drop a nailgun's magazine with B/Y: the other game shows the cylinder out with its shells, the barrels open and the magazine gone; your ammo screen shows your clip. {tags:vr,weapons,multiplayer} {test:mp_coop_guns}
@@ -231,9 +204,10 @@ Coop, as a client: kill a grunt, knock one down near both players and get a play
 Coop: throw a crate and a sword between the players while ragdolls move nearby: both see them tumble the same, smoothly. {tags:vr,physics,multiplayer} {test:mp_coop_bodies}
 Coop, as a client: hold a corpse's arm and swing it: the limb stays in your hand. {tags:vr,physics,multiplayer} {test:mp_coop_bodies}
 Set a long arm length (VR Settings > body, arm length 1.3, or Body Calibration) and get killed with another player in the game: your corpse's arms are as long as your living body's, hands at its wrists; the same for the other player. {tags:vr,physics,body,multiplayer} {test:mp_coop_bodies}
-## Bots
+## Bots: the scoreboard and their holsters
 Game with a bot (impulse 100): press the wrist gadget's outer button until the scoreboard shows: every player with colours, frags and name, most frags first, your row lit, ((o)) beside whoever talks, updating as someone scores; in single player the button never reaches it. {tags:vr,multiplayer} {test:mp_coop_bot}
 Walk round a bot (mp_dm_passive, or a coop bot from impulse 100) and look at its holsters up close: only its two hands (no floating fists, gun or shovel), the sheaths on its hips, belly and chest turning with its body, its guns hanging in them as yours do. {tags:vr,multiplayer} {test:mp_dm_passive}
+## Bots: melee and disarming
 mp_local.ps1 -Mode dm -Melee: a bot duels you with melee: its sword swing is held up before it comes down, lands on you, and you can parry it. {tags:vr,weapons,multiplayer} {test:mp_dm_melee}
 Grab a bot's weapon where you see it (gun and sword): it comes away in your hand; grabbing beside it does nothing. {tags:vr,weapons,multiplayer} {test:mp_dm_disarm}
 VR: in deathmatch with the axe bot, steady your gun with the off hand while it hits the gun: it is harder to knock or pull out of your hands than held in one hand. {tags:vr,weapons,multiplayer} {test:mp_dm_axe}
@@ -243,6 +217,8 @@ VR: Host a coop game in the headset and turn on Debug > Reports "Local Co-op: Fl
 VR: Local co-op with a flat-screen player: the desk player walks over a weapon and takes it, switches weapons with the holster menu (mouse wheel button), fires with the left mouse button and reloads with R, all in his own view, while your headset play is unaffected. His Escape opens his own menu on the window only (the game keeps running for you; Escape again shuts it), his console key opens the console in his view only, and his menu's Quit asks "Leave the game, player 2?" and takes him out (he does not join again until the Debug toggle is turned on again). {tags:vr,flatscreen,splitscreen,weapons} {test:mp_coop_flatseat}
 VR: Local co-op with a flat-screen player, his sound shared (the default): you hear his side (his gun, a monster by him) quieter in your headset, sounds you both hear are not doubled, and Options > Sound "Desk Player Volume" at 0 silences his side; with "Desk Player Audio Output" set to the desk's speakers or headphones he hears the game from his own view there and you hear it from your head in the headset; back to Default (system) shares it again. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 VR: with the desk seat in (vr_coop_flatseat), get the desk player hurt: the blood shows on his screen only and only his hands flinch (no blood, flinch or buzz in your headset); get hurt yourself: blood in your eyes and your hands flinch, none of it on his screen. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+VR: with the desk seat joined (Debug > Reports "Local Co-op: Flat-Screen Player"), get the desk player shot near a grunt: blood drips and splashes from his own body in his view, spatter lands on his body and gun, and gibs flying into him bloody him too, as they do for you in the headset. {tags:vr,splitscreen,multiplayer} {test:mp_coop_flatseat}
+VR: with the desk seat joined, walk both players around: the rounds in each ammo pouch sway with their own player's moves only. {tags:vr,splitscreen,multiplayer} {test:mp_coop_flatseat}
 
 [14. VR: Pose Studio and Rig Studio]
 ## Pose Studio pages
@@ -258,7 +234,6 @@ VR: Pose Studio Sequence page: New Sequence, + a frame, Loop, Add at, then Timel
 ## Line-ups and grips
 Pose Studio on the spear holders: a frozen armed enforcer, knight and death knight, each with the spear, stand spaced apart in the hall's open middle and the Pose Studio is already open; tune each one's spear poses (Port Arms, Ready, Run, Pickup, Thrust, Shove) as for the spear grunt. {tags:vr,enemies,tools} {test:pose_spear_humanoids}
 VR: Rig Studio on AD's crossbow knight, Grip Editor's freeze on: his frozen pose follows his own pose keys (the ones the Poses tab edits for him), not the death guard's. {tags:vr,enemies,mods,ad,tools} {test:agrunt_grip_editor}
-Flat-screen: Rig Studio on the knight with a rifle, Pose Keys on Aim: its right elbow now follows its pole (about 18 degrees nearer than before) without going into its chest; the enforcer, death knight and grunt hold exactly as before (Debug > Rig Studio "Compare Arm Radius 1 and 2" prints each elbow under the old and new setting). {tags:flatscreen,enemies,tools} {test:rigstudio_armradius}
 
 [15. VR: Quest standalone]
 ## Install

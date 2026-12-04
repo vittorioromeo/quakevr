@@ -1,0 +1,15 @@
+# guns_side_by_side: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". sysweap2's fix (ROUND26.md,
+# M8): a round held at one of two guns lying side by side loads the one whose port it is at, not the first in reach.
+# Self-test: vr_systems_test 76 (loadBeside, ssgBeside, revolverBeside).
+title Guns on the floor side by side: two shotguns, two super shotguns, two heavy revolvers
+map vrtesthall
+god
+notarget
+spawn "Shotgun" 40 70
+spawn "Shotgun" 40 55
+spawn "Super Shotgun" 40 15
+spawn "Super Shotgun" 40 0
+spawn "Heavy Revolver" 40 -40
+spawn "Heavy Revolver" 40 -52
+cmd give s 40
+hint Fire one shotgun of each pair empty first (or pick one up, fire it, drop it back beside the other). Hold a shell at the empty shotgun's load port: it loads that one. Hit one super shotgun's barrels from above: that one breaks open. Open both revolvers (B/Y in the hand, drop them side by side) and push one cylinder home from below: that one shuts.
