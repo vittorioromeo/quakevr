@@ -2959,6 +2959,16 @@ QVR_CVAR(vr_water_ripple_max, "32", CVAR_ARCHIVE)       // ... how many at once,
 #endif
 QVR_CVAR(vr_grass, QVR_GRASS_DEFAULT, CVAR_ARCHIVE)          // 3D grass on grassy/mossy floor surfaces (0 off, 1 on; off by default on Quest standalone)
 #undef QVR_GRASS_DEFAULT
+// Options > Display and Graphics > Grass (grassmenu, his words 2026-12-04: one row "between Off, Low, Medium, High"): a
+// menu wrapper over vr_grass and vr_grass_quality, never saved: 0 Off (vr_grass 0), 1 Low, 2 Medium, 3 High (vr_grass 1,
+// vr_grass_quality 0/1/2). Its default is theirs (Off on Quest standalone, Medium elsewhere).
+#ifdef __ANDROID__
+#define QVR_MENU_GRASS_DEFAULT "0"
+#else
+#define QVR_MENU_GRASS_DEFAULT "2"
+#endif
+QVR_CVAR(vr_menu_grass, QVR_MENU_GRASS_DEFAULT, CVAR_NONE)
+#undef QVR_MENU_GRASS_DEFAULT
 QVR_CVAR(vr_grass_density, "1", CVAR_ARCHIVE)                // grass blade density multiplier (0.2..2.5; triggers rebuild when changed)
 QVR_CVAR(vr_grass_quality, "1", CVAR_ARCHIVE)                // blade mesh detail: 0 Low (1-seg tri), 1 Medium (2-seg curved), 2 High (3-seg curved)
 QVR_CVAR(vr_grass_distance, "900", CVAR_ARCHIVE)             // maximum grass draw distance in Quake units (250..2400; smooth fade over outer 20%)

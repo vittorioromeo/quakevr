@@ -88,6 +88,7 @@ extern cvar_t vr_menu_holster_pouch_y;
 extern cvar_t vr_menu_holster_pouch_z;
 extern cvar_t vr_menu_level;
 extern cvar_t vr_menu_positions;
+extern cvar_t vr_menu_grass;
 extern cvar_t vr_menu_bind_panel_scale;
 
 } // namespace qvr

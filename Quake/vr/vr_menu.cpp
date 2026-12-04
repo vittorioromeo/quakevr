@@ -1990,6 +1990,18 @@ void syncWrappers()
     wrapperBusy = false;
 }
 
+// Grass (grassmenu, his words 2026-12-04: "turn 'Grass Quality' into a combobox between Off, Low, Medium, High"): Off
+// while vr_grass is 0, else Low, Medium or High by vr_grass_quality. Shown on Display and Graphics and on Advanced
+// Settings > Graphics (items(): every page, as it is built and drawn; a preset or the console may have set either).
+void syncGrassWrapper()
+{
+    const bool wasBusy = wrapperBusy;
+    wrapperBusy        = true;
+    const float level  = CLAMP(0.f, za::round(vr_grass_quality.value), 2.f);
+    showWrapper(vr_menu_grass, vr_grass.value == 0.f ? 0.f : 1.f + level);
+    wrapperBusy = wasBusy;
+}
+
 // Voice Chat's Microphone (vr_menu_mic_device) as vr_note_device is now: the device it names in voicechat's list (voicemic).
 void showVoiceDevice()
 {
@@ -2072,6 +2084,16 @@ void onWrapperSet(cvar_t* var)
     if (var == &vr_menu_mic_device)
     {
         voicechat::chooseDevice(static_cast<int>(var->value)); // (kept by its name: vr_note_device)
+    }
+    if (var == &vr_menu_grass)
+    {
+        // Off leaves the quality as it is (back on, the grass is as it was); Low, Medium, High: on, at that quality.
+        const int choice = static_cast<int>(CLAMP(0.f, var->value, 3.f));
+        Cvar_SetValueQuick(&vr_grass, choice == 0 ? 0.f : 1.f);
+        if (choice != 0)
+        {
+            Cvar_SetValueQuick(&vr_grass_quality, static_cast<float>(choice - 1));
+        }
     }
     if (var == &vr_menu_pickup_mode)
     {
@@ -2577,6 +2599,12 @@ bool changedSetting(const cvar_t& var)
     {
         return 0;
     }
+    if (item.cvar == &vr_menu_grass) // (Grass: the two settings it stands for, their changed mark and reset)
+    {
+        out[0] = &vr_grass;
+        out[1] = &vr_grass_quality;
+        return 2;
+    }
     out[0] = item.cvar == &vr_menu_mic_device   ? &vr_note_device         // (Microphone: the name it keeps, voicemic)
              : item.cvar == &vr_menu_desk_audio ? &vr_coop_flatseat_audio // (Desk Player Audio Output: likewise)
                                                 : item.cvar;
@@ -2832,6 +2860,7 @@ void applyFolds(int page, za::Vector<Item>& list)
     {
         syncWrappers(); // Turning Mode, Move Towards, the hands: as their settings are now
     }
+    syncGrassWrapper(); // (Grass: on Advanced Settings > Graphics too)
     if (page == pageIndex(pageVrsComfortTurning) && mainPageSnap >= 0 &&
         mainPageSnap != (vr_enable_joystick_turn.value == 0.f ? 2
                          : vr_snap_turn.value > 0.f           ? 1
@@ -7264,6 +7293,138 @@ void graphicsRowsTest()
     tally.verdict(name);
 }
 
+// menu_vr grassmenutest [read] (grassmenu, his words 2026-12-04; flat or VR): Display and Graphics has one Grass row,
+// Off / Low / Medium / High, and none of Grass Quality, Density, Distance, Wind or Interactive Grass (those, with Grass
+// Height and the Grass row, under Advanced Settings > Graphics' Grass header); right steps Off > Low > Medium > High >
+// Off on vr_grass and vr_grass_quality; the row reads both as they are set; Dynamic Lights under Lighting and no Quake
+// Renderer section. Settings put back. Verdict "grassmenu_test: N passed, M failed". `read`: one line, the row's choice
+// and the two settings (after a restart: the row reads the saved settings).
+void grassMenuTest(bool readOnly)
+{
+    constexpr const char* name = "grassmenu_test";
+    VR_Menu_Open();
+    const int dg = pageIndex(pageVrsDisplayGraphics);
+    const int ag = pageIndex(pageGraphics);
+    openInTree(dg);
+    // The row labelled `label` on `page` and the header above it (built again as the settings are now).
+    const auto rowOf = [](int page, const char* label, const char** under = nullptr) -> const Item*
+    {
+        const char* header = nullptr;
+        for (const Item& item : items(page))
+        {
+            header = item.kind == Item::Header ? item.label : header;
+            if (item.kind != Item::Header && item.label && !ZA_STRCMP(item.label, label))
+            {
+                if (under)
+                {
+                    *under = header;
+                }
+                return &item;
+            }
+        }
+        return nullptr;
+    };
+    const auto shown = [&rowOf]() -> const char*
+    {
+        const Item* r = rowOf(dg, "Grass");
+        if (!r || !r->cvar)
+        {
+            return "(none)";
+        }
+        for (const Choice& c : r->choices)
+        {
+            if (za::fabs(c.value - r->cvar->value) < 0.5f)
+            {
+                return c.label;
+            }
+        }
+        return "(no choice)";
+    };
+    if (readOnly)
+    {
+        Con_Printf("%s: row shows %s (vr_grass %g, vr_grass_quality %g)\n",
+                   name,
+                   shown(),
+                   vr_grass.value,
+                   vr_grass_quality.value);
+        return;
+    }
+    testkit::Tally tally;
+    const auto     check = [&tally](bool ok, const char* what)
+    {
+        if (tally.check(ok, name, what))
+        {
+            Con_Printf("%s: PASS %s\n", name, what);
+        }
+    };
+    const float wasOn      = vr_grass.value;
+    const float wasQuality = vr_grass_quality.value;
+
+    const Item* grass = rowOf(dg, "Grass");
+    check(grass && grass->kind == Item::Cycle && grass->choices.size() == 4 &&
+              !ZA_STRCMP(grass->choices[0].label, "Off") && !ZA_STRCMP(grass->choices[3].label, "High"),
+          "Display and Graphics: one Grass row, Off / Low / Medium / High");
+    for (const char* gone : {"Grass Quality", "Grass Density", "Grass Distance", "Grass Wind", "Interactive Grass"})
+    {
+        check(!rowOf(dg, gone), va("Display and Graphics: no %s row", gone));
+    }
+    bool        rendererHeader = false;
+    const char* header         = nullptr;
+    const char* under          = nullptr; // (the header above Dynamic Lights, Ironwail's OPT_DLIGHTS)
+    for (const Item& item : items(dg))
+    {
+        header = item.kind == Item::Header ? item.label : header;
+        rendererHeader = rendererHeader || (item.kind == Item::Header && item.label && ZA_STRSTR(item.label, "Renderer"));
+        if (item.kind == Item::Classic && item.arg >= 0 && item.arg == M_Options_IdOf("OPT_DLIGHTS"))
+        {
+            under = header ? header : "(no header)";
+        }
+    }
+    check(!rendererHeader, "Display and Graphics: no Quake Renderer section");
+    check(under && !ZA_STRCMP(under, "Lighting"),
+          va("Display and Graphics: Dynamic Lights under Lighting (%s)", under ? under : "not on the page"));
+    for (const char* moved : {"Grass", "Grass Density", "Grass Distance", "Grass Height", "Grass Wind", "Interactive Grass"})
+    {
+        const char* h = nullptr;
+        check(rowOf(ag, moved, &h) && h && !ZA_STRCMP(h, "Grass"),
+              va("Advanced Settings > Graphics: %s under Grass", moved));
+    }
+
+    // Right steps Off > Low > Medium > High > Off, each on both settings.
+    Cvar_SetValueQuick(&vr_grass, 0.f);
+    check(!ZA_STRCMP(shown(), "Off"), va("vr_grass 0: the row reads Off (%s)", shown()));
+    const char* const wantLabel[]   = {"Low", "Medium", "High", "Off"};
+    const float       wantOn[]      = {1.f, 1.f, 1.f, 0.f};
+    const float       wantQuality[] = {0.f, 1.f, 2.f, 2.f}; // (Off leaves the quality as it was)
+    for (int k = 0; k < 4; k++)
+    {
+        if (const Item* r = rowOf(dg, "Grass"))
+        {
+            change(*r, 1);
+        }
+        check(vr_grass.value == wantOn[k] && vr_grass_quality.value == wantQuality[k] && !ZA_STRCMP(shown(), wantLabel[k]),
+              va("right: %s sets vr_grass %g, vr_grass_quality %g (%g, %g; the row reads %s)",
+                 wantLabel[k],
+                 wantOn[k],
+                 wantQuality[k],
+                 vr_grass.value,
+                 vr_grass_quality.value,
+                 shown()));
+    }
+    // Read back: both settings set elsewhere (the console, a preset, a config) shown at once.
+    Cvar_SetValueQuick(&vr_grass, 1.f);
+    Cvar_SetValueQuick(&vr_grass_quality, 0.f);
+    check(!ZA_STRCMP(shown(), "Low"), va("vr_grass 1, vr_grass_quality 0: the row reads Low (%s)", shown()));
+    Cvar_SetValueQuick(&vr_grass_quality, 2.f);
+    check(!ZA_STRCMP(shown(), "High"), va("vr_grass_quality 2: the row reads High (%s)", shown()));
+    Cvar_SetValueQuick(&vr_grass, 0.f);
+    check(!ZA_STRCMP(shown(), "Off"), va("vr_grass 0: the row reads Off (%s)", shown()));
+
+    Cvar_SetValueQuick(&vr_grass, wasOn);
+    Cvar_SetValueQuick(&vr_grass_quality, wasQuality);
+    tally.verdict(name);
+}
+
 // flatbayonet: the attachments' mount frame (attach::KindInfo forward / across). The dagger on the shotguns by default:
 // its blade along the barrel (its long axis within 2 degrees of the gun's forward), its guard level (across within 2
 // degrees of horizontal). Each of its Pitch / Yaw / Roll turns about the blade's own axes: a roll keeps the blade where it
@@ -7913,6 +8074,7 @@ void qvr::menu::init()
     }
     Cvar_SetCallback(&vr_menu_bullettime, onWrapperSet);
     Cvar_SetCallback(&vr_menu_pickup_mode, onWrapperSet);
+    Cvar_SetCallback(&vr_menu_grass, onWrapperSet);
     Cvar_SetCallback(&vr_menu_mic_device, onWrapperSet);
     Cvar_SetCallback(&vr_menu_desk_audio, onWrapperSet);
 }
@@ -8020,6 +8182,11 @@ void qvr::menu::command_f()
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "graphicsrowstest"))
     {
         graphicsRowsTest(); // (menupause: Display & Graphics' live rows)
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "grassmenutest"))
+    {
+        grassMenuTest(Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "read")); // (grassmenu: the Grass row)
         return;
     }
     // menu_vr fold <0|1> [section] (tests, screenshots; Menu Look): the VR page shown's section whose header starts

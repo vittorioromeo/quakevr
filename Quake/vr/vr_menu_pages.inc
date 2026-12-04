@@ -1567,7 +1567,7 @@ void resetHandMoves()
 // Graphics, in pages: this one, the preset and the image, and links to the others (Memory Log is on Debug).
 [[nodiscard]] za::Vector<Item> pageGraphics()
 {
-    return {
+    za::Vector<Item> out = {
         info(gfxpresets::menuStateLine),
         open("Presets", pageIndex(pageGraphicsPresets))
             .help("Off (Quake), Low, Medium, High (as shipped) and Ultra set the settings on the Graphics pages at once; My Settings sets yours back. Also on VR Settings."),
@@ -1582,6 +1582,16 @@ void resetHandMoves()
             .help("Relight the map you are in, with brighter or dimmer lamps, glowing panels, lava, bounced light and ambient occlusion, and see it at once."),
         row(opt::vr_gamma),
         row(opt::vr_contrast),
+        // (grassmenu, his words 2026-12-04: "Move 'Grass wind', 'Interactive grass', 'grass density', and 'grass distance'
+        // to advanced settings": here, with Grass Height and the Grass row itself, Options > Display and Graphics')
+        header("Grass"),
+        grassRow(),
+    };
+    for (Item& it : grassDetailRows())
+    {
+        out.pushBack(ZA_MOVE(it));
+    }
+    za::Vector<Item> more = {
         header("More Graphics"),
         open("Lights", pageIndex(pageGraphicsLights)),
         open("Shadows", pageIndex(pageGraphicsShadows)),
@@ -1608,6 +1618,11 @@ void resetHandMoves()
         row(opt::vr_agarms_lod_unseen),
         row(opt::vr_agarms_lod_margin),
     };
+    for (Item& it : more)
+    {
+        out.pushBack(ZA_MOVE(it));
+    }
+    return out;
 }
 
 // Graphics: the light, dynamic lights and the things that make them.
