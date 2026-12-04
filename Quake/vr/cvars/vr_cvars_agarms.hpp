@@ -27,6 +27,7 @@ extern cvar_t vr_agarms_jobs_order;
 extern cvar_t vr_agarms_elbow_rate;
 extern cvar_t vr_agarms_pole_key;
 extern cvar_t vr_agarms_natural;
+extern cvar_t vr_agarms_arm_radius;
 extern cvar_t vr_agarms_chest_most;
 
 } // namespace qvr
