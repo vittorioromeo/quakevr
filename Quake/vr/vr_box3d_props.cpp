@@ -95,8 +95,11 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
     {
         def.enableCustomFiltering = true; // (shouldCollide: not the body it was made inside, until clear: noteBornInside)
     }
-    b3HullData*     hull = propHull(ent, model, lo, hi);
-    const glm::vec3 half = (hi - lo) * 0.5f / world->m2u;
+    // propguns: a gun with its parts open (the super shotgun broken open, the revolver's cylinder out) its shape posed so
+    const float     open  = model->type == mod_alias && isGun(ent) ? held::propOpen(ent) : 0.f;
+    b3HullData*     posed = open > 0.f ? posedPropHull(ent, model, open, lo, hi) : nullptr;
+    b3HullData*     hull  = posed ? posed : propHull(ent, model, lo, hi);
+    const glm::vec3 half  = (hi - lo) * 0.5f / world->m2u;
     // A Mass set for its model: the density that gives it (Held Object Offsets).
     if (const float mass = massSetting(ent, model); mass > 0.f)
     {
@@ -140,9 +143,11 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
     // A gun: its convex pieces, as dense as its one hull would weigh (its mass as before, its shape as drawn).
     if (hull && isGun(ent) && model->type == mod_alias)
     {
-        const PropHullKey              key{model, static_cast<int>(ent->v.frame), {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
+        const PropHullKey key = posed
+                                    ? posedKey(ent, model, open, lo, hi)
+                                    : PropHullKey{model, static_cast<int>(ent->v.frame), {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
         const za::Vector<b3HullData*>* pieces = &gunPieces(key, [&](za::Vector<glm::vec3>& out) {
-            return held::drawnVertices(ent, out);
+            return posed ? held::drawnPosedVertices(ent, open, out) : held::drawnVertices(ent, out);
         });
         if (!pieces->empty())
         {
@@ -432,6 +437,10 @@ void trimPropHulls()
             {
                 return true; // (its bayonet put on or taken off)
             }
+            if ((s.kind == Kind::Prop || s.kind == Kind::Held) && isGun(ent) && s.open != held::propOpen(ent))
+            {
+                return true; // (propguns: its parts opened or shut: the super shotgun's break, the revolver's cylinder)
+            }
             if (s.skewerGen != fieldFloatOr(ent, fields().vr_skewer_gen, 0.f))
             {
                 return true; // (a gib on it gone or come: addSkeweredShapes)
@@ -612,6 +621,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.brush       = model && model->type == mod_brush;
     s.mag         = kind == Kind::Prop ? seatedMagazine(ent, model) : nullptr;
     s.attach      = kind == Kind::Prop ? fittedAttachment(ent, model) : 0;
+    s.open        = (kind == Kind::Prop || kind == Kind::Held) && model && isGun(ent) ? held::propOpen(ent) : 0.f;
     s.spins       = kind == Kind::Fixture && model &&
                     ((model->flags & EF_ROTATE) ||
                      fieldFloatOr(ent, fields().vr_pickup_spin, 0.f) != 0.f); // (a weapon pickup drawn as its prop)

@@ -5075,6 +5075,84 @@ void reloadFreeSsgFrame (float xHand)
 	}
 }
 
+int reloadFreeGunOnNow ()
+{
+	return reloadFreeGunOn;
+}
+
+// propguns: the server time the free revolvers' cylinders last turned (reloadFreeRevolverSpin: once a server frame).
+float freeRevolverSpinAt = -1.0f;
+
+// propguns: the cylinder of every heavy revolver not in a hand (lying about, in flight, stuck and let go, carried as a
+// prop) turned on by its spin and wound home as the hand's is (VR_Revolver_SpinStep, its record's), once a server frame:
+// a spin given to a prop by a hand (reloadFreeRevolverFrame) runs down where it lies. A stuck one held by its handle is
+// its hand's (VR_Revolver_HandFrame in VR_PropFire's bracket).
+void reloadFreeRevolverSpin (Ent p)
+{
+	QCPP_VM ();
+	if (G->time == freeRevolverSpinAt)
+		return;
+	freeRevolverSpinAt = G->time;
+	const Str cls = Str::engine ("thrown_weapon");
+	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+	{
+		const Ent r = E (w)->weaponinst;
+		if (E (w)->weapon != 31.0f || r == G->world || w == qc::VR_PropFire_Held (p, G->TRUE_) ||
+		    w == qc::VR_PropFire_Held (p, G->cVR_OffHand) || (E (r)->wi_rv_spin == 0.0f && E (r)->wi_rv_ofs == 0.0f))
+			continue;
+		qc::VR_Revolver_SpinStep (w, r);
+	}
+}
+
+// propguns (his VR note 2026-12-04: "I don't seem to be able to close the cylinder or spin it while it's in prop form by
+// using my hand, or to eject the shells by pressing the back of the cylinder while it's in prop form ... figure out why
+// those interactions only work when the revolver is held in the player's hand, and make them work generically"): the
+// hand's work on the swung-out cylinder (VR_Revolver_OtherHand: the push home from below, the swipe that spins it, the
+// ejector rod pressed) read the gun hand's revolver only, its load port and axis as the view sent them for the gun in
+// that hand. A heavy revolver not in his hands (lying about, in flight, stuck and let go, carried as a prop by his other
+// hand) is worked the same: that one code with the gun on his other hand for the call (FreeGunOnHand: its weapon, flags,
+// record; FreeGunPose: its place, angles and motion as it lies; its load port, axis and face its model's as it lies with
+// the crane swung out: weapondrawnpose 66), as the rounds into it (reloadFreeRound). One a frame.
+void reloadFreeRevolverFrame (float xHand)
+{
+	QCPP_VM ();
+	const Ent p = game::self ();
+	if (!reloadFreeOk (p))
+		return;
+	reloadFreeRevolverSpin (p);
+	const bool main_ = xHand != G->cVR_OffHand;
+	const glm::vec3 at = main_ ? E (p)->handpos : E (p)->offhandpos;
+	const float gunHand = mpwpnOther (xHand);
+	const bool gm = gunHand != G->cVR_OffHand;
+	const Ent own = qc::VR_Carry_Held (p, xHand); // (the gun this hand carries: not worked by itself)
+	const Str cls = Str::engine ("thrown_weapon");
+	for (Ent w = bi::find (G->world, fld::classname, cls); w != G->world; w = bi::find (w, fld::classname, cls))
+	{
+		const Ent r = E (w)->weaponinst;
+		if (E (w)->weapon != 31.0f || r == G->world || !E (r)->wi_rv_open || w == own ||
+		    w == qc::VR_PropFire_Held (p, G->TRUE_) || w == qc::VR_PropFire_Held (p, G->cVR_OffHand) ||
+		    qbi::vlen (E (w)->origin - at) > freeGunReach)
+			continue;
+		const float k = revolverOpenAngle * 4.0f;
+		const glm::vec3 port = bi::weapondrawnpose (w, k, 66.0f);
+		if (port == glm::vec3 (0.0f))
+			continue;
+		const glm::vec3 axis = bi::weapondrawnpose (w, k + 1.0f, 66.0f);
+		const glm::vec3 face = bi::weapondrawnpose (w, k + 2.0f, 66.0f);
+		const glm::vec3 box[4] {port, glm::vec3 (0.0f), glm::vec3 (0.0f), glm::vec3 (0.0f)};
+		const FreeGunOnHand on (p, w, gunHand, box);
+		const FreeGunPose pose (p, w, gunHand);
+		const glm::vec3 axis0 = gm ? E (p)->loadportaxis : E (p)->offloadportaxis;
+		const glm::vec3 face0 = gm ? E (p)->loadportface : E (p)->offloadportface;
+		p.set (gm ? &qfields::loadportaxis : &qfields::offloadportaxis, axis);
+		p.set (gm ? &qfields::loadportface : &qfields::offloadportface, face);
+		qc::VR_Revolver_OtherHand (gunHand, qc::VR_Revolver_Hand (p, gunHand), r);
+		p.set (gm ? &qfields::loadportaxis : &qfields::offloadportaxis, axis0);
+		p.set (gm ? &qfields::loadportface : &qfields::offloadportface, face0);
+		return;
+	}
+}
+
 // A hand gripping the magazine of a gun lying about (VR_Reload_MagFrame's .vr_mag_pull bit for it): which gun, by entity
 // number, per player and hand (0 off, 1 main). Checked each frame against the gun (forgotten when stale).
 int freePulls[mpwpnPullSlots][2];
@@ -5297,6 +5375,7 @@ void VR_Reload_MagFrame (float xHand)
 	qc::mpwpnHitFrame (xHand); // (mpwpnhands: and a gun in another player's hands)
 	qc::mpwpnSsgFrame (xHand); // (and another player's super shotgun's barrels: hit open or shut)
 	reloadFreeSsgFrame (xHand); // (sysweap2: and a lying super shotgun's)
+	reloadFreeRevolverFrame (xHand); // (propguns: and the swung-out cylinder of a revolver not in his hands)
 	// holdpoint (c) (his VR note: an embedded nailgun's magazine "should be pullable"): the other hand holding a gun stuck
 	// in a body by its handle: its magazine gripped and pulled out as from the gun in that hand (VR_PropFire's bracket:
 	// the gun's weapon, flags and record on that hand, written back; the view's magazine box is the stuck gun's,

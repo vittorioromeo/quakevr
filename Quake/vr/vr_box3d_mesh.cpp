@@ -1123,6 +1123,49 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
     return hull;
 }
 
+// propguns: the key of gun `ent`'s shape with its parts posed `open` degrees (view::gunParts): its frame's place in the
+// key a code of its own (below -1000: not a frame, nor actorHull's -1 or the reach body's -2).
+[[nodiscard]] PropHullKey posedKey(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi)
+{
+    return PropHullKey{model,
+                       -1000 - static_cast<int>(open * 10.f + 0.5f) -
+                           100000 * za::clamp(static_cast<int>(ent->v.frame), 0, 99),
+                       {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
+}
+
+// propguns (his VR note 2026-12-04: "the cylinder doesn't contribute to its collision mesh, so it goes through walls"):
+// the hull of the gun `ent` with its parts posed `open` degrees (held::drawnPosedVertices: the open super shotgun's
+// barrels turned down, the revolver's crane and cylinder swung out), as propHull's of its own frame; nullptr none.
+[[nodiscard]] b3HullData* posedPropHull(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi)
+{
+    const PropHullKey key = posedKey(ent, model, open, lo, hi);
+    if (auto it = world->propHulls.find(key); it != world->propHulls.end())
+    {
+        return it->second;
+    }
+    b3HullData*            hull     = nullptr;
+    za::Vector<glm::vec3>& vertices = scratch.propVerts;
+    if (held::drawnPosedVertices(ent, open, vertices) && vertices.size() >= 4)
+    {
+        za::Vector<b3Vec3> points;
+        points.reserve(vertices.size());
+        for (const glm::vec3& v : vertices)
+        {
+            points.pushBack(world->toM(v));
+        }
+        hull = propHullOf(points, 32, world->m2u);
+    }
+    if (vr_debug_box3d.value)
+    {
+        Con_Printf("box3d: %s posed %.0f deg open: %s\n",
+                   model->name,
+                   open,
+                   hull ? va("a hull of %d vertices", hull->vertexCount) : "none");
+    }
+    world->propHulls.emplace(key, hull);
+    return hull;
+}
+
 // A monster's (or another solid alias model's) hull: its drawn model at rest (frame 0, its first stand frame), as
 // props' are (propHull's cache, frame -1), turned with its yaw: props rest against the monster, not against Quake's
 // box round it (a grunt's is 32 units wide, its drawn body half that). The one shape for all its frames: a body's

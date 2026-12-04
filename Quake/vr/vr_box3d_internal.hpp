@@ -223,7 +223,8 @@ struct Slot // what one edict is in the world (by its number)
     bool  brush{false}; // angles as a brush model's
     bool  spins{false}; // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
     const qmodel_t* mag{nullptr}; // props: a gun's seated magazine its body was made with (seatedMagazine; nullptr none)
-    int                 attach{0}; // props: the gun's attachment its body was made with (fittedAttachment; 0 none)
+    int   attach{0};              // props: the gun's attachment its body was made with (fittedAttachment; 0 none)
+    float open{0.f}; // props, held props: the degrees its parts were posed open in its body (held::propOpen; propguns)
     physsound::Material sound{physsound::Material::None}; // what its knocks and scrapes sound like (vr_physsound.cpp)
     double              born{0.0}; // the server's time its body was made (a prop: thrown, let go of, launched)
     int pushedStep{-100};          // props: the last step a hand's body pushed it (limitPushes: a hit, then a shove)
@@ -1266,10 +1267,12 @@ struct HullBuildStats
     };
     za::Array<Slow, 8> slowest{}; // by ms, the slowest first
 };
-inline HullBuildStats           hullBuilds;
-[[nodiscard]] bool              propHullPoints(edict_t* ent, za::Vector<b3Vec3>& points);
-[[nodiscard]] b3HullData*       propHullOf(const za::Vector<b3Vec3>& points, int budget, float m2u);
-[[nodiscard]] b3HullData*       propHull(edict_t* ent, qmodel_t* model, const glm::vec3& lo, const glm::vec3& hi);
+inline HullBuildStats     hullBuilds;
+[[nodiscard]] bool        propHullPoints(edict_t* ent, za::Vector<b3Vec3>& points);
+[[nodiscard]] b3HullData* propHullOf(const za::Vector<b3Vec3>& points, int budget, float m2u);
+[[nodiscard]] b3HullData* propHull(edict_t* ent, qmodel_t* model, const glm::vec3& lo, const glm::vec3& hi);
+[[nodiscard]] PropHullKey posedKey(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi);
+[[nodiscard]] b3HullData* posedPropHull(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi);
 [[nodiscard]] b3HullData*       actorHull(edict_t* ent, qmodel_t* model);
 [[nodiscard]] b3ShapeDef        shapeDef(int num, za::U64 category, za::U64 mask);
 [[nodiscard]] bool              isChunk(const qmodel_t* model);
