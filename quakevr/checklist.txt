@@ -16,6 +16,10 @@ VR: stab a gun or sword into a grunt and let go, then grip it halfway along (nea
 VR: stab the knight's sword into a grunt, let go, grip it up its blade and pull it out: the sword stays in the hand where you gripped it, the hand on the blade (not beside it) {tags:vr,weapons} {test:holdpoint}
 Flat-screen: wall jump off a wall (third person, vr_flat_tp 1): see a small puff of greyish-brown dust where the kicking foot hits the wall, drifting off it and settling within a second; never a bullet puff or smoke {tags:flatscreen} {test:walljump}
 VR: wall jump off a wall (look down at your body's legs): see a small puff of dust where the kicking foot hits the wall, at the sole, drifting off it and settling {tags:vr} {test:walljump}
+Flat-screen: after a Body Calibration in VR, play flat-screen: the hands, guns and stomping arms sit where they did before calibrating (flat play always uses the default body); back in the headset, your calibration still shapes the arms. {tags:flatscreen,vr} {test:flatkick}
+Flat-screen or VR: drop a nail pistol with a few shots left near an unarmed grunt: it fires them, throws the empty pistol away and never picks it up again while it is empty (nor does the grunt that saw it); an empty pistol you put down it picks up once, then throws away; reloaded, it is taken again. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_emptydrop}
+Flat-screen: jump and kick in the air: the leg stays out longer now and starts back only about 12 units over the floor; change Debug > Tunables > Flatscreen "Front Kick: Jumping Retract Height" (lower keeps it out longer) and check the leg follows it. {tags:flatscreen} {test:flatkick_jump}
+Flat-screen: jump kick held out, seen in third person and looking down at your own leg (try both legs with Front Kick leg): the foot's toes turn a little toward the middle, but the ankle is not bent inward; the sole stays square with the shin. {tags:flatscreen} {test:flatkick_jump}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -75,12 +79,9 @@ Flat-screen or VR: Let Quake's own grunt and enforcer shoot at you: each looks s
 ## Shoves and staggers
 Flat-screen or VR: kick a grunt (front kick, jump kick) and leg-sweep one: no blood spurts, wounds or blood streams on it, only the thud; then stomp it while it lies knocked down: that still bleeds. {tags:vr,flatscreen,enemies} {test:flatkick}
 Flat-screen or VR: jump and kick: the leg stays fully out while you are in the air and comes back just before you land; jump-kick towards a grunt so your foot reaches it mid-air: the kick lands then (a jumping kick's shove) and the leg comes back at once. {tags:vr,flatscreen,enemies} {test:flatkick_jump}
-Flat-screen or VR: Shove or kick the armed grunt a few times, steady and hard: as he backpedals or sidesteps his feet stay about shoulder width apart, the trailing foot coming back under him, never in the splits. {tags:vr,flatscreen,enemies} {test:stagger_grunt}
-Flat-screen or VR: Kill a grunt with nails or the shotgun so he staggers before falling: his balance steps stay narrow too, no splits as he goes down. {tags:vr,flatscreen,enemies} {test:stagger_trio}
 ## Knockdowns, falls and hanging from ledges
 Flat-screen or VR: shove or kick a grunt off a high ledge: it tumbles a little as it goes over and windmills its arms and kicks its legs all the way down, bracing with its arms only if it lands head first; Ragdoll Tool > Shove > Launch Spin / Airborne Flail at 0 bring back the old stiff fall {tags:vr,flatscreen,enemies} {test:ragflail_ledge}
 Flat-screen or VR: knock an armed grunt or enforcer onto its back, then walk slowly sideways round it while it fires at you: its gun arm comes round smoothly and follows you steadily, stopping on you, with no bouncing, swinging past, shaking hand or springy wrist between shots (Debug > Tunables, Ragfire Goals: Downed Aim Damping and Downed Aim Speed, to compare). {tags:vr,flatscreen,enemies} {test:agrunt_ragfire}
-Flat-screen or VR: slide (or in VR shoulder-charge) into the grunt at the platform's lip; it goes over the edge turning and flailing, as a kick sends it {tags:flatscreen,vr,enemies} {test:ragflail_ledge}
 ## Deaths
 Flat-screen or VR: kill a grunt with a rocket or grenade, and one standing on a ledge so his body falls: the body tumbles and its limbs flail in the air until it lands (Ragdoll Tool > Death > Falling Flail). {tags:vr,flatscreen,enemies} {test:ragdoll_behaviours}
 Flat-screen or VR: after a body (not a headshot) settles it often twitches a few times, weaker each time; Debug > Tests > Ragdoll Behaviour Tests > Procedural Deaths has a button for every case (nail, shotguns, rocket, grenade, melee, fall, burn, poison, twitch, baked animation). {tags:vr,flatscreen,enemies} {test:ragdoll_behaviours}
@@ -228,6 +229,7 @@ VR: Toolgun, Spawn > Props > Ropes > Two-Point Chain: shoot a wall, then the far
 VR: in the start hub, on the lookout's deck a wooden doorway stands at the west edge with a beam on top sticking out; with the toolgun (Rope Length 352, set by the scene) hang a rope from the beam's end, climb it hand over hand to the top: your feet end up above the deck, and a jump looking ahead lands you on the deck through the doorway without grabbing or mantling; walking through the doorway on the deck never bumps your head. {tags:vr} {test:vrstart_lookout_rope}
 Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
 VR or flat-screen: climb and swing the Beat 1 vertical chain at the start of vrropesdemo into the catwalk ledge, side pillars, walls, and floor — check that both the climbed upper chain and the free tail below your hands wrap around ledges and stay cleanly out of all solid geometry. {tags:vr} {test:vrropesdemo}
+VR or flat-screen: cut the doorway ropes in Beat 3 of vrropesdemo with the dagger and watch the cut halves fall against the walls and floor — they settle smoothly to stillness instead of wiggling or jittering perpetually. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading

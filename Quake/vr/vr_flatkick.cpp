@@ -208,7 +208,7 @@ struct Kick
     // should get retracted as I'm touching the ground and if I hit an enemy during any moment where the leg is extended,
     // that should count as a jump kick and at that point it should retract automatically"; vr_flat_kick_jump_hold): the
     // jumping kick's leg held at full extension (its clock stopped at the impact: `at` moved on each frame) until the foot
-    // meets something (the game's blow sent then), the ground is under the retraction's time away, or the hold's cap.
+    // meets something (the game's blow sent then), the ground within Jumping Retract Height, or the cap.
     JumpHold hold;
     int      cancels{0}; // vrkick2: kicks stopped before their blow (cancelPress: the menu's both sticks)
     bool vr{false}; // vrkick: pressed with a headset on (vr_kick: the right stick's click; vr_stick_up): the view's angles the head's
@@ -2129,9 +2129,12 @@ constexpr float holdPadUp = 4.f;
     return 0;
 }
 
-// kicks: the ground under the player within `lead` seconds of his fall (the local server's hull traced down his fall's
-// way that long), or he is on it.
-[[nodiscard]] bool holdLanding(float lead)
+// kicks: the ground under the player, falling, within vr_flat_kick_jump_retract_height units of his feet (the local
+// server's hull traced down that far), or he is on it. jumpkick2 (his words 2026-12-04: "it goes back a little bit too
+// soon before hitting the ground, so if you could give me a tweakable to configure the ground distance where the leg
+// begins retracting"): was the drop of his fall within the retraction's time (vr_flat_kick_retract_time; 20.8 u at a
+// standing jump's 186 u/s), now a set height.
+[[nodiscard]] bool holdLanding()
 {
     if (onGround())
     {
@@ -2147,10 +2150,36 @@ constexpr float holdPadUp = 4.f;
     {
         return false; // (rising: the ground is not coming)
     }
-    const float   drop = -p->v.velocity[2] * lead + 0.5f * za::max(0.f, sv_gravity.value) * lead * lead + 1.f;
-    vec3_t        end  = {p->v.origin[0], p->v.origin[1], p->v.origin[2] - drop};
-    const trace_t tr   = SV_Move(p->v.origin, p->v.mins, p->v.maxs, end, MOVE_NOMONSTERS, p);
+    const float drop = za::clamp(vr_flat_kick_jump_retract_height.value, 0.f, 256.f);
+    if (drop <= 0.f)
+    {
+        return false; // (0: held till he is on the ground)
+    }
+    vec3_t        end = {p->v.origin[0], p->v.origin[1], p->v.origin[2] - drop};
+    const trace_t tr  = SV_Move(p->v.origin, p->v.mins, p->v.maxs, end, MOVE_NOMONSTERS, p);
     return !tr.allsolid && tr.fraction < 1.f && tr.plane.normal[2] > 0.7f;
+}
+
+// jumpkick2: units from the player's feet down to the ground (his hull traced 512 down), -1 none that near (or no
+// server here); `fall` his fall's speed (+ down).
+[[nodiscard]] float groundBelow(float& fall)
+{
+    fall = 0.f;
+    if (!sv.active)
+    {
+        return -1.f;
+    }
+    const progs::ServerVm vm;
+    edict_t*              p = progs::localPlayer();
+    if (!p)
+    {
+        return -1.f;
+    }
+    constexpr float reach = 512.f;
+    fall                  = -p->v.velocity[2];
+    vec3_t        end     = {p->v.origin[0], p->v.origin[1], p->v.origin[2] - reach};
+    const trace_t tr      = SV_Move(p->v.origin, p->v.mins, p->v.maxs, end, MOVE_NOMONSTERS, p);
+    return tr.allsolid || tr.fraction >= 1.f ? -1.f : tr.fraction * reach;
 }
 
 // The game told of the kick (its VR_FlatKick, a stomp's VR_FlatStomp: weapons.cpp's impulses), `t` into it.
@@ -2167,7 +2196,7 @@ void sendBlow(Kick& k, float t)
 
 // kicks: a jumping kick at or past its full extension, its leg held out (vr_flat_kick_jump_hold): true while it holds
 // (its clock kept at the impact). Ends on the foot meeting something (the blow sent then), the ground within the
-// retraction's time, the hold's cap; the kick then plays on from its retraction (then the recovery).
+// retract height (vr_flat_kick_jump_retract_height), the hold's cap; the kick then plays on from its retraction (then the recovery).
 [[nodiscard]] bool holdJump(Kick& k, const Times& w)
 {
     JumpHold& h   = k.hold;
@@ -2181,7 +2210,7 @@ void sendBlow(Kick& k, float t)
     {
         end = 1;
     }
-    else if (holdLanding(w.retract))
+    else if (holdLanding())
     {
         end = 2;
     }
@@ -2192,12 +2221,13 @@ void sendBlow(Kick& k, float t)
     const double rest = static_cast<double>(w.total() - w.impact()); // (the kick's time left after the impact)
     if (end != 0)
     {
-        h.holding  = false;
-        h.done     = true;
-        h.end      = end;
-        h.met      = met;
-        h.endAir   = !onGround();
-        h.endFrame = host_framecount;
+        h.holding   = false;
+        h.done      = true;
+        h.end       = end;
+        h.met       = met;
+        h.endAir    = !onGround();
+        h.endFrame  = host_framecount;
+        h.endHeight = groundBelow(h.endFall);
         if (end != 4)
         {
             // (Let go: the leg comes back at once, the ground kick's hold after its impact skipped.)
@@ -2206,13 +2236,17 @@ void sendBlow(Kick& k, float t)
         k.ready = za::max(k.ready, vr_gametime + rest);
         if (vr_flatplay_debug.value)
         {
-            Con_Printf("flatkick: the jumping kick's leg held %.2f s (%d frames), let go: %s\n",
-                       h.heldFor,
-                       h.frames,
-                       end == 1   ? "it met something"
-                       : end == 2 ? "the ground near"
-                       : end == 3 ? "held its longest"
-                                  : "off");
+            Con_Printf(
+                "flatkick: the jumping kick's leg held %.2f s (%d frames), %.1f u over the ground falling %.0f u/s, "
+                "let go: %s\n",
+                h.heldFor,
+                h.frames,
+                h.endHeight,
+                h.endFall,
+                end == 1   ? "it met something"
+                : end == 2 ? "the ground near"
+                : end == 3 ? "held its longest"
+                           : "off");
         }
         return false;
     }
@@ -2277,18 +2311,19 @@ void press(const char* from)
     k.ready       = vr_gametime + za::max(za::clamp(vr_flat_kick_cooldown.value, 0.f, 5.f), w.total());
     k.side        = vr_flat_kick_leg.value != 0.f ? 1 : 0;
     k.kicks++;
-    k.kneeRise   = 0.f;
-    k.bendMin    = 1e9f;
-    k.stretchMax = 0.f;
-    k.footSeen   = false;
-    k.extended   = false;
-    k.posedSeen  = false;
-    k.foot       = StompFoot{};
-    k.jump       = !onGround();                         // (jumpkick: pressed in the air; the whole kick a jumping one)
-    k.stomp      = !k.jump && stompWanted(ownView().x); // (kickstomp: looking almost straight down; vrkick: the head)
-    k.hold       = JumpHold{};
-    k.hold.done  = !k.jump; // (kicks: only a jumping kick's leg is held out)
-    k.vr         = vr;
+    k.kneeRise           = 0.f;
+    k.bendMin            = 1e9f;
+    k.stretchMax         = 0.f;
+    k.footSeen           = false;
+    k.extended           = false;
+    k.posedSeen          = false;
+    k.posedLeg.ankleSeen = false;
+    k.foot               = StompFoot{};
+    k.jump               = !onGround();                // (jumpkick: pressed in the air; the whole kick a jumping one)
+    k.stomp     = !k.jump && stompWanted(ownView().x); // (kickstomp: looking almost straight down; vrkick: the head)
+    k.hold      = JumpHold{};
+    k.hold.done = !k.jump; // (kicks: only a jumping kick's leg is held out)
+    k.vr        = vr;
     aimAtPress(k);
     k.foot.ground = k.groundN;
     spotPrint(from); // (kickspot: vr_flat_kick_debug)
@@ -2805,7 +2840,15 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
     return onGround * glm::mat3_cast(q) * flatLevel;
 }
 
-void footTurn(int side, const glm::vec3& toe, glm::mat3& rot)
+// jumpkick2: the shin's side axis (the shin basis' y, signed to the world's left side of the kick's level frame).
+[[nodiscard]] glm::vec3 shinSide(const glm::mat3& shin)
+{
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
+    const glm::vec3 left{-fwd.y, fwd.x, 0.f};
+    return glm::dot(shin[1], left) >= 0.f ? shin[1] : -shin[1];
+}
+
+void footTurn(int side, const glm::vec3& toe, const glm::mat3& shin, glm::mat3& rot)
 {
     const Kick& k = st();
     if (k.running && k.stomp && side == k.side)
@@ -2820,20 +2863,49 @@ void footTurn(int side, const glm::vec3& toe, glm::mat3& rot)
     // (His words: "I want to rotate the heel a bit inwards". With the toes up and the sole to the target, a roll about
     // the kick's forward swings the heel across: + about the forward turns the toes to the body's right, the right
     // leg's heel in.)
-    const glm::vec3 fwd = levelFwdOf(viewYaw());
-    const glm::vec3 left{-fwd.y, fwd.x, 0.f};
+    // jumpkick2 (his words 2026-12-04: "The foot itself should be a little angled towards the center, so the toes
+    // pointing slightly towards the left, that's fine. But the ankle itself should not rotate inward, so the foot
+    // should not be bent inwards, only rotated"): the turns about the world's forward and left bent the foot sideways
+    // off the shin (13 deg with them at 0, 24 deg with his Roll -50: the leg's line not the level forward). Now on the
+    // shin's frame: the foot first level with the shin (its side axis the shin's), then turned about the shin (Roll)
+    // and tipped about its side (Pitch); the sole stays square to the shin's side.
     const float     inSign = side == 0 ? -1.f : 1.f;
+    const glm::vec3 along  = shin[0];
+    const glm::vec3 sLeft  = shinSide(shin);                                 // (the turns' axis, signed as before)
+    const glm::vec3 sFoot = glm::dot(rot[1], sLeft) >= 0.f ? sLeft : -sLeft; // (the foot's own side kept: sole stays down)
+    glm::vec3 toes = rot[0] - sFoot * glm::dot(rot[0], sFoot);
+    toes           = glm::length(toes) > 1e-4f ? glm::normalize(toes) : rot[0];
+    const glm::mat3 level{toes, sFoot, glm::cross(toes, sFoot)};
     const glm::quat yaw = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_yaw.value, -90.f, 90.f)),
                                          kickUp);
-    const glm::quat pitch = glm::angleAxis(glm::radians(za::clamp(vr_flat_kick_jump_foot_pitch.value, -90.f, 90.f)), left);
+    const glm::quat pitch = glm::angleAxis(glm::radians(za::clamp(vr_flat_kick_jump_foot_pitch.value, -90.f, 90.f)), sLeft);
     const glm::quat roll = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_roll.value, -90.f, 90.f)),
-                                          fwd);
-    rot = glm::mat3_cast(yaw * pitch * roll) * rot;
+                                          along);
+    rot = glm::mat3_cast(yaw * roll * pitch) * level;
 }
 
-void footPosed(int side, const glm::vec3& toe, const glm::mat3& rot, const glm::vec3& pos)
+void footPosed(int side, const glm::vec3& toe, const glm::mat3& shin, const glm::mat3& rot, const glm::vec3& pos)
 {
     Kick& k = st();
+    if (k.running && k.jump && side == k.side)
+    {
+        // jumpkick2: the drawn foot's side axis against the shin: out of the plane square to the shin is a sideways
+        // bend at the ankle (the roll he saw, "the foot should not be bent inwards"), about the shin a turn.
+        const float inSign = side == 0 ? -1.f : 1.f; // (+ about the kick's forward: the right leg's toes to its left)
+        const glm::vec3 along = shin[0];
+        const glm::vec3 sSide = shinSide(shin);
+        const glm::vec3 fSide = glm::dot(rot[1], sSide) >= 0.f ? rot[1] : -rot[1];
+        const glm::vec3 flat  = fSide - along * glm::dot(fSide, along);
+        k.posedLeg.ankleSeen  = true;
+        // (the sole turned in: the foot's side axis tipped towards the toes' end of the shin... signed so + is the
+        // inward bend, the other leg's way)
+        k.posedLeg.ankleRoll = -inSign * glm::degrees(za::asin(za::clamp(glm::dot(fSide, along), -1.f, 1.f)));
+        k.posedLeg.ankleTurn = glm::length(flat) > 1e-4f
+                                   ? -inSign *
+                                         glm::degrees(za::atan2(glm::dot(glm::cross(sSide, glm::normalize(flat)), along),
+                                                                glm::dot(sSide, glm::normalize(flat))))
+                                   : 0.f;
+    }
     if (!k.running || !k.stomp || side != k.side)
     {
         return;

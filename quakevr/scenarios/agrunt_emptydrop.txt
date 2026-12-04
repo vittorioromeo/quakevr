@@ -1,0 +1,12 @@
+# agrunt_emptydrop: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". agdrop (his note 2026-12-04):
+# an armed humanoid that throws away a gun it fired dry, with nothing to load it with, never takes it up again while it is
+# empty; one the player put down empty it takes once and throws away. Test: vr_agrunt_test 279 (vr_agdrop_test.cpp).
+title An unarmed grunt and a nail pistol with a few shots left: fired dry, thrown away, not taken again (god)
+map vrtesthall
+god
+give "Nail Pistol" main
+spawn "Armed Grunt: Fists" 260 0
+spawn "Armed Grunt: Shotgun" 300 140
+cvar developer 1
+cvar vr_agrunt_debug 1
+hint Fire the nail pistol until only a few shots are left, then drop it near the unarmed grunt. It picks it up and shoots you; with no rounds to reload it, it throws it away and never picks it up again while it is empty (the shotgun grunt that saw it won't either). Drop an empty one it never held: it picks it up once, then throws it away. Reload a thrown-away pistol and drop it again: it is taken again.
