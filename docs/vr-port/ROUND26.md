@@ -21449,3 +21449,42 @@ the wall".
   - `verlet::collide`: safe corner `pushOut`, `startsolid` recovery from previous neighbor, and 2-pass segment-corner resolution that snaps unpinned endpoints onto the clear face when the normal push is blocked by a slab.
   - `startRider` clamps initial `rd.bob` with `bobStopped(rd, low)`; `layRider` computes `aim` before clearing `rd.wrapped` and runs a laid-segment clearance fallback for any solid intersection `wrapPivot` didn't resolve.
 - **Tests**: `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u max over 1677 frames, 0 solid points, `wrapped=1` under catwalk); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_flat_test` 11/2 (pre-existing on `origin/next`, identical with `vr_rope_wrap 0`). Screenshot: `scratch/ropecollidefix_check.png`.
+## wallreact: every wall jump off an enemy makes it react; wall jumps push crates (branch agent/wallreact, 2026-12-04)
+
+His notes (12-04): "some wall jumps of enemies absolutely do nothing"; "Wall jumping of props like crates should also
+impart some force on the crates ... a few wall jumps should result in them toppling. At the moment, they are completely
+static."
+
+- **Why some enemy wall jumps did nothing** (vr_walljump_react_test, 9 monsters x standing / kicked high / walking /
+  attacking, `vr_walljump_enemy_react 0` = before: 25 of 36 reacted):
+  1. *Kicked high* (his waist over its head, his box's lower part meeting it: every grunt, enforcer, dog, knight, fiend,
+     zombie case): serverKicked looked for the kicked entity with a line at his waist only, which passed over the
+     monster: no shove, no body thud, nothing. Now (`kickedByBox`) his box along the kick finds it when the line misses.
+  2. *Its pain shrugged off*: the shove's 5-7 damage meets the monsters' own pain gates (`random()*200 > damage`: a fiend
+     97% of the time, a shambler `*400`, a death knight `*30`, a scrag `*70`, a zombie under 9 always). A fiend or a
+     shambler mid-attack with no knockdown roll (or the knockdown chance at 0: stamina spent, vr_knockdown 0) did
+     nothing visible (before: fiend attacking and shambler attacking had reaction 0).
+- **Now** (`vr_walljump_enemy_react`, default 1; Tunables > Movement > Wall Jumps, "Enemies Always React"; 0 = before):
+  gameShove (vr_melee_bash.cpp) runs the one-handed shove as before, then judges it: its frame changed (a pain
+  animation began; T_Damage's FoundTarget only sets its think) or a knockdown began. Neither: its pain called again with
+  20, 60, 200, 450 damage (pain_finished cleared each time) until its frame changes (a zombie's 9..25: no fall; the
+  last passes every gate), its attack held off 0.5 s; no pain function or none plays: a steady ragdoll stagger
+  (VR_Knockdown_Stagger, balance 1) where it can stagger; else a short shove back (VR_Push 260 u/s times the strength,
+  its weight's share). gameShove returns the React bits (1 pain, 2 knockdown, 4 pain again, 8 stagger, 16 shove back);
+  vr_walljump_debug 1 prints them per kick.
+- **Props** (`vr_walljump_prop_push`, default 1, "Push Off Props"; 0 = before): the prop his foot meets (footOnWall's
+  trace, the dust point; else the one kicked) gets box3d::push at that point along the kick: its point given 1.75 x his
+  speed into it (150 u/s at least) times the setting, against his 80 kg (a heavy prop takes little, never into what
+  holds it). A low point slides it, a high one tips it.
+- **Tests** (Debug > Tests): `vr_walljump_react_test [first] [last]` 102/0, 33 of 36 reacted, 3 skipped (no wall jump
+  at all off an ogre, death knight or shambler with his waist over its head: pmove's own, not judged; see Open).
+  Before: 88/11 (8 high kicks "off 0", fiend and shambler attacking reaction 0). Every humanoid case shows pain +
+  knockdown; fiend attacking: pain again; kicked high: found by his box. `vr_walljump_prop_test` 12/0 (40 kg crates):
+  the stack's middle crate kicked: kick 1 shifts it 4.2 u (top 0.6 u, not toppled), kick 2 5.8 u (top tilts 16 deg),
+  kick 3 the middle crate flies out and the top falls 31 u; the single crate kicked once moves 38 u (tips over: the test
+  height puts the foot near its top; at prop_push 0.85 it slides ~5 u without tipping). Before (prop_push 0): 10/3,
+  nothing moves. walljump_ent_test 12/0 (now runs with prop_push 0: its crate kept still), walljump_rest_test 16/0,
+  walljump_test 81/0 (VR mock).
+- **Open**: in the tests a wall jump never happens with his waist over the head of an ogre, death knight or shambler,
+  nor off a crate whose bottom is 32+ units up (the stack's top crate); the box placement 4 u off its face meets it
+  (blocked) but pmove's wall test does not fire. Not this task's; the prop test kicks the stack's middle crate.
