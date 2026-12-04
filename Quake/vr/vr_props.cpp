@@ -239,6 +239,24 @@ constexpr ShippedSlot shippedSlots[] = {
 // model, which then had a free slot with the keys' defaults, gets its slot's tuning.
 constexpr int squatterMovedVersion = 201;
 
+// configVersion 228 (bayonet7, his flat notes vrtesthall_2026-12-04_10-37-35 / 10-38-30): every shipped slot not listed
+// above that another model had taken moves that model too. His config had the axe's view model in slot 71, claimed while
+// it was free; the loose bayonet shipped there later (unlisted), so his bayonet claimed slot 79 with the keys' defaults:
+// no handle (a force grab's catch held it as it flew in, off the fist) and no tip (its blows judged as the fist's).
+constexpr int unlistedSquattersVersion = 228;
+
+[[nodiscard]] bool listedShipped(int slot)
+{
+    for (const ShippedSlot& s : shippedSlots)
+    {
+        if (s.slot == slot)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // The values a player chose for a model in a slot (each key off its key's default; the ID not): a chosen Grip Mode
 // brings the slot's Grip X..Roll with it (the shipped ones are for the shipped mode).
 struct Chosen
@@ -385,6 +403,19 @@ void takeShippedSlots(int fromConfigVersion)
                     model.cStr(),
                     kept,
                     other);
+    }
+    if (fromConfigVersion >= unlistedSquattersVersion)
+    {
+        return;
+    }
+    for (int slot = 0; slot < numSlots; slot++)
+    {
+        const cvar_t& id = cvarAt(slot, Key::ID);
+        if (!listedShipped(slot) && !freeId(id.default_string) && !freeId(id.string) &&
+            ZA_STRCMP(id.string, id.default_string) != 0)
+        {
+            moveSquatter(ShippedSlot{unlistedSquattersVersion, slot});
+        }
     }
 }
 

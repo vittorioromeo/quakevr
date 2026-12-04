@@ -14,7 +14,9 @@ struct qgv_vr_bayonet3_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[5153];
+	int _62[3];
+	glm::vec3 v_right; // 65
+	int _68[5147];
 	float vr_melee_blows; // 5215
 	int _5216[11567];
 	game::Ent vr_et_m; // 16783
