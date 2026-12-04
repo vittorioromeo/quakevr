@@ -344,7 +344,10 @@ void                easePitch(float& angle, float& rate, float target, float eas
 // Lying down, the flat-screen lean's roll of the lying trunk in place (flatmove::proneLeanRoll): about the body's
 // forward through the top of the neck, after bodyPitchTurn; identity otherwise. Kept apart from the lying pose itself.
 [[nodiscard]] glm::mat3 bodyLeanRollTurn(const Body& b);
-void                    updateBodyPitch(const hands::State& s, float dt);
+// liedown2: how much the local headset body lies on its back (0 .. 1: the drawn roll's, proneroll::drawnRoll, 1 face
+// up, 0 on a side or the belly), not yet times the lying share; 0 for another player's or a flat-screen body (no roll).
+[[nodiscard]] float backShare();
+void                updateBodyPitch(const hands::State& s, float dt);
 
 // The lying body's probe (vr_avatar_lie.cpp): pose() hands it each posed body (kept only while vr_body_lie_report or
 // vr_body_lie_test asks); initLie registers those commands.
@@ -356,6 +359,9 @@ void initRoll();
 // lieback (vr_avatar_lieback.cpp): vr_prone_back_test, run from each posed local body (captureLieProbe).
 void liebackTestFrame(const Body& b, const hands::State& s);
 void initLieback();
+// liedown2 (vr_avatar_situp.cpp): vr_prone_situp_test, run from each posed local body (captureLieProbe).
+void situpTestFrame(const Body& b, const hands::State& s);
+void initSitup();
 // tpbody (vr_avatar_gaittest.cpp): vr_flattpbody_test, run from each posed local body.
 void gaitTestFrame(const Body& b, const hands::State& s);
 void initGaitTest();

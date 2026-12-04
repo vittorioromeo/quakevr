@@ -1126,6 +1126,7 @@ void VR_SysTest_Frame ()
 	qc::VR_Bayonet3Test_Frame (); // (vr_bayonet3_test.cpp: 87's frames)
 	qc::VR_BladesTest_Frame (); // (vr_blades_test.cpp: 91's frames)
 	qc::VR_VRBladeTest_Frame (); // (vr_vrblade_test.cpp: 92's frames)
+	qc::VR_BayoThrowTest_Frame (); // (vr_bayothrow_test.cpp: 93's frames)
 	qc::VR_PropGunsTest_Frame (); // (vr_propguns_test.cpp: 88's frames)
 	qc::VR_SysHands2Test_Frame (); // (vr_syshands2_test.cpp: 72-75's frames)
 	qc::VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 86's frames)
@@ -1239,6 +1240,11 @@ void VR_SysTest_Frame ()
 	if (ask == 92.0f)
 	{
 		qc::VR_VRBladeTest_Start ();
+	}
+	// if(ask == 93) // bayothrow: a loose bayonet thrown from the hand (VR swing, flat key) sticks in a grunt, the wall, the floor and a crate as the dagger does (vr_bayothrow_test.cpp)
+	if (ask == 93.0f)
+	{
+		qc::VR_BayoThrowTest_Start ();
 	}
 	// if(ask == 57) // sysauditB2: the pouch trigger while steadying, a loose blade point first and sharp, thrown tuning, the pouch by a lying gun (vr_sysauditb2_test.cpp)
 	if (ask == 57.0f)

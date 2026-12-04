@@ -22124,6 +22124,80 @@ Follows xbowelbow's open item; his pick (2026-12-04): "Fix it".
 - Tests (default 0, after merging origin/next): vr_rigstudio_test_xbowelbow 9/0, _armradius (knight) 5/0, _posekeys 14/0,
   _skinretry (crossbow knight) 5/0; vr_agrunt_test 231 247/0 (both settings), 45 passes.
 
+## bayothrow: a thrown loose bayonet sticks as a thrown dagger does (branch agent/bayothrow, 2026-12-04)
+
+His VR note (2026-12-04 17:11): a loose bayonet stabbed sticks, thrown it sticks in nothing (enemies, walls, props).
+- **Cause (VR and flat):** VR_Carry_Throw made a thrown prop its thrower's only over VR_THROW_MISSILE_SPEED times its
+  leniency (250 u/s, 6.4 m/s for the 0.45 kg bayonet); slower it was the world's, and vr_axestick.cpp beforeStep looks
+  only at a player's throws: never looked at, it bounced. A dagger is always its thrower's (CreateThrownWeapon). Tests 43
+  and 91 launch it synthetically at 8 m/s, so they never saw it. Measured with the real hand throw (test 93, below,
+  before the fix): VR the loose bayonet stuck 5 of 24 (grunt 2, wall 1, floor 1, crate 1), the dagger 17 of 24.
+- **Fix (vr_carry.cpp VR_Carry_Throw):** a blade carried as a prop (an engine blade: axestick::bladeHow > 0, the loose
+  bayonet) is thrown as a weapon is: its thrower's at any speed (owner, throw damage set up); the missile speed only
+  starts its grace sparing the thrower (VR_Throw_SelfStart), as a weapon's. Other props unchanged.
+- **Flat (vr_flatgrenade.cpp VR_FlatThrow_Throw):** a carried prop left the flat hand as held, and the flat hand holds
+  the bayonet point down and back (its point 123 degrees off the aim): it flew handle first, the throw's end-over-end
+  spin turning its point away (floor 0 of 6, the dagger 4). A blade prop now leaves with its point along the throw's turn
+  (`rot`, the angles a thrown weapon gets), as the dagger does.
+- **Test `vr_systems_test 93`** (vr_bayothrow_test.cpp, vrtesthall; Debug > Systems Tests, "Loose Bayonet Thrown From the
+  Hand"; ends on "bayothrow: N passed, M failed"): the loose bayonet (carried, VR_Carry_Start, taken point along the
+  hand's aim) and the dagger (held, VR_EH_Give) thrown by the game's own release, 6 each at a grunt's chest 128 u ahead
+  (its AI held: no walking, no taking up a lying dagger), the wall ahead from 120 u, the floor 72 u ahead and a crate
+  96 u ahead (moved 24 u with the blade in it: it must follow). VR: the mock hand swung 8 frames along the throw
+  (vr_mock_hand_to, absolute) and the grip let go (launch 6-9 m/s; a throw leaves 1.45 times the hand's speed, both
+  blades); flat (-flatscreenmode): the view aimed, the B key held 0.3-1 s (vr_mock_key). Checks: per target the bayonet
+  sticks at least as often as the dagger less one; in the grunt it is in him and hurts him; in the crate it is carried;
+  >= 75% of its throws stick. After: VR bayonet 24 of 24 (dagger 19-20 of 24), flat 23 of 24 (dagger 13 of 24): 7/0 both.
+- Found on the way (not changed): the shipped In the Palm grip keeps the turn the bayonet was taken at about the palm, so a
+  bayonet taken point back is held and thrown point back (a player picks it up as he means to throw it); the dagger
+  misses the crate in about half its throws in both modes (its own rule, the control only).
+- Regressions: 91 VR 14/0, flat 4/0; 87 flat 189/0; 43 14/0; 42 13/0; vr_embed_test 1 55/6 (origin/next's known flaky set:
+  swords and corpses).
+## liedown2: face up, the body lies flat; a sit-up rises from the hips (branch agent/liedown2, 2026-12-04)
+
+His VR note (2026-12-04 17:28): belly up "my torso is a little bit tilted towards the ceiling and my legs are also up ...
+if I bend over like I'm doing a sit-up in real life, it doesn't really match my torso position in the game".
+
+- **What his take showed** (quakevr/poserec/2026-12-04_00-34-24.txt replayed in the mock with his scale 1.2, height
+  1.5558 and floor offset -24.448; vr_prone_situp_test): belly up the drawn trunk was flat already (-2.0 deg), but the
+  whole body was **rolled 24 deg off the back** (drawn roll 155.7): his hands rest on the floor at his sides (0.13-0.15 m)
+  under his eyes (0.24 m: the back of the head holds them up), and proneroll's hands cue read "under the head" as "belly
+  down". The far hip and leg rose with the roll: the hip joints 5.0 units over the floor, the knees 5.7 (the pelvis 3.9).
+  The legs' 0.997 reach also lifted the knees towards the belly (the ceiling face up) by ~1.2 units. Sit-up: the pitch's
+  neck was the upright head's drop, the drawn neck the head's own axes: a nodded head (looking along the body) stood the
+  drawn neck up to 1.5 units over the pitch's (the hips off the floor, the trunk lower); past ~45 deg the trunk's pitch went
+  under the lying share's 30 deg floor and the crouched pose came back in by the rest (a sit-up at 50 never settled: share
+  0.83).
+- **Now**: (1) hands resting on the floor (their mean under 0.18 m over it, fading to 0.33) no longer pull the roll to the
+  belly (vr_proneroll.cpp update: their offset's downward part only); (2) the pitch's neck is the drawn one (the head's
+  forward and up, as solveTorso's standingTop), headset own body only; (3) on the back (the drawn roll's share,
+  avatar::detail::backShare) the hips rest **vr_prone_back_hip_floor** (3.5 units, Tunables > Body > Lying on the Back >
+  Hips Over the Floor) over the floor, the lying share stays full down to a 5 deg pitch (never a crouch), and the legs are
+  dead straight (no knee lift). Belly down and flat-screen: unchanged (prone_test 32/0, vr_body_lie_test vr 6/0).
+- **Numbers** (his take, before -> after): belly up roll 155.7 -> 172.7, trunk -2.0 -> -1.1 deg, pelvis 3.9 -> 3.5, hip
+  joints 5.0 -> 3.8, knees 5.7 -> 3.8, feet 5.0 -> 3.8 units, the legs' steepest 5.0 -> 2.1 deg. On elbows (his "belly up,
+  torso raised", eyes 0.515 m, head nearly upright): trunk 25.9 -> 24.2 deg up, pelvis 3.1 -> 3.5 (the skull's base 0.42 m
+  up, 0.6 m from hips 0.1 m over the floor: the back about 25 deg). Mock sit-up (the hips held, the head nodding 10 + the
+  angle): drawn trunk 0.0 / 10.0 / 20.0 / 30.0 / 39.4 / 50.0 for 0..50, pelvis 3.5 throughout, knees within 0.5 of the
+  hips; before (a milder nod, 10 + half): 11.2 / 21.9 / 32.0 / 41.2 / never settled, pelvis 2.5-3.1, knees 0.9 over.
+  Side views at floor level: scratch/liedown2_after1.png in the tree (not committed).
+- **His data's coverage**: face up flat (belly_up: hands at his sides, 3 s) is good; "belly up, torso raised" was asked as
+  propped on the elbows, so it is one raised height, not a sit-up. No crunch (chin to chest, curling up), no heights in
+  between, no hands on the chest. **To record** (Debug > Pose Data Recorder: On the Back, `vr_poserec back`; 3 s each, 4
+  poses, about a minute): face up with hands resting on the chest; head and shoulders up, chin to chest, looking at your
+  belt; curled halfway as in a sit-up, hands reaching to the knees; curled as far as you can without sitting up straight.
+  The file has the same format (poses 1-4, keys back_hands_chest, situp_look, situp_half, situp_high).
+- **Test** `vr_prone_situp_test` (vr_avatar_situp.cpp; the mock, e1m1; run with `vr_world_scale 1.2;
+  vr_height_calibration 1.5558; vr_floor_offset -24.448` first): his standing, his belly up, the mock sit-up 0..50 by 10,
+  his on-elbows pose, belly up again, standing up; each held until settled: lying on the back all along, the trunk flat
+  within 3 / within 5 of the sit-up's angle / 18..35 on the elbows, the pelvis on the floor and not sliding (< 2 units
+  through the sit-up), the knees not over the pelvis (+0.5), the legs under 6 deg. 37/0 (before: 16/18). Others:
+  vr_prone_back_test 16/0 (its "raised to the pouch" pelvis bound 0.25 -> 0.15 m: the 0.60 m raise looking 30 down now
+  sits the trunk up ~60 deg from hips on the floor, the pelvis 0.23 m along), vr_prone_roll_test 45/0, vr_body_lie_test
+  vr 6/0, vr_body_pitch_test 30/0, prone_test 32/0, crawl_test 18/0, tunables_test 15/0, vr_poserec_test 19/0 (the
+  full list as before; `vr_poserec here back` asks 4 poses).
+- **Open**: the sit-up's angle comes from the eye height and the head's nod only; a crunch with the head held back would
+  read lower. His four recordings would tell how far off a real crunch is.
 ## calibux2: the calibration figure's poses exact, a black front board with the title, the figure fixed in the world (branch agent/calibux2, 2026-12-04)
 
 His VR notes (2026-12-04 17:21): the figure's shoulders too close together; the poses not exact (arms up not fully
@@ -22255,6 +22329,24 @@ gap, the averaged alternation), so every blow in that time was silent.
   after the pumping stopped, an axe chop: 6, 4 and 3 sounds heard while the running arms still counted; before the fix
   none could be); melee_phase_test 7/7 (vr_armrun is 0 by default: melee without it is unchanged).
 
+## propguns3: the open lying revolver's mount gap was the super shotgun's hinge turn (branch agent/propguns3, 2026-12-04)
+
+Follow-up to propguns2: vr_attach_report gave the bayonet's mount on an open revolver lying about a 3.09-unit gap (the
+shut one 0.00), which looked like the super shotgun's floating ring again.
+
+- **Cause.** U_QVR_SSGOPEN means two things: a super shotgun broken open, and (wpnstate) a heavy revolver swung out, with
+  its chambers' byte. `worldSsgOpen` (vr_view.cpp) read only the flag, so an open revolver got the super shotgun's open
+  angle. placeRail and placeAttachment ignored it (ssgCarry turns a super shotgun only), so the mount and a bayonet were
+  drawn on the barrel. But noteAttachSeen turned the revolver's mount point down about the super shotgun's hinge
+  (ssgTurnWorld), so the 3.09 gap was in the measurement. propGun also handed that angle to the revolver's load path.
+  Checked and ruled out: the muzzle anchor's frame (the gun's frame 0, its anchor shift 0.00 with a stale-pose reset
+  tried and backed out).
+- **Fix.** `worldSsgOpen(net, model)`: the angle for a super shotgun's model only (setupWorldRails, the lying
+  attachments, propGun).
+- vr_attach_report lines end in `frame=` (the gun entity's frame); `view::drawnAttachGap(where, ent)` (tests) reads a gap.
+- **Test**: `vr_systems_test 88` 19/0 (new: mount: the open and shut revolvers' mounts 0.00 / 0.00, which failed before
+  this fix with 3.09; the open super shotgun's mount and bayonet 0.00 / 0.00). syshands (71) 3/0. A revolver in the hand
+  never had the turn: its rail gap has no hinge angle (rail_hand_*); not run in VR.
 ## ropevr2: a carried rope piece kept in the fist walking and turning; the metal pole less blue (branch agent/ropevr2, 2026-12-04)
 
 His VR notes 2026-12-04 a) and c). b) (the VR Tarzan swing after the cut losing its momentum) is NOT done: out of budget

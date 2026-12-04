@@ -660,7 +660,9 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         // facing, the foot down on the floor however high the hip is (his note 2026-11-08: the legs bent, the feet up).
         const glm::mat3 pitch = bodyPitchTurn(b);
         // (The ankle vr_prone_foot_lift over the floor's: the shin and the foot rest on it, not sunk in.)
-        const float reach  = (a + l) * CLAMP(0.85f, vr_prone_leg_reach.value, 1.f);
+        // (liedown2: on the back, dead straight: vr_prone_leg_reach's bend lifts the knee towards the belly, the
+        // ceiling face up -- 1.2 units over the hips and the feet, his "my legs are also up".)
+        const float reach  = (a + l) * glm::mix(CLAMP(0.85f, vr_prone_leg_reach.value, 1.f), 1.f, backShare());
         const float spread = 0.04f * (a + l);
         // (proneroll: rolled on a side or the back, Body::lieRoll -- the feet apart across the rolled body, so on a side
         // the upper foot rests on the lower one, as high over it as the spread's rise; the knees to the belly's side.)

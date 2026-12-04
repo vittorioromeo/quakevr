@@ -3083,6 +3083,8 @@ void VR_BladesTest_Start (); // (vr_blades_test.cpp: vr_systems_test 91; C++ onl
 void VR_BladesTest_Frame ();
 void VR_VRBladeTest_Start (); // (vr_vrblade_test.cpp: vr_systems_test 92; C++ only, no table line)
 void VR_VRBladeTest_Frame ();
+void VR_BayoThrowTest_Start (); // (vr_bayothrow_test.cpp: vr_systems_test 93; C++ only, no table line)
+void VR_BayoThrowTest_Frame ();
 void VR_PropGunsTest_Start (); // (vr_propguns_test.cpp: vr_systems_test 88; C++ only, no table line)
 void VR_PropGunsTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)
