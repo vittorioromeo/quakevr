@@ -21396,3 +21396,14 @@ the wall".
   prop's face: leg() traces the world only).
 - **Open**: the leg's own trace ignores entities, so off a crate or a monster the foot stops short of its face (the puff
   is on the face). Other players' puffs use the server's guess when their body is not drawn.
+## ropecollidefix: systemic world collision for climbed ropes and chains (branch agent/ropecollidefix, 2026-12-04)
+
+- **Root causes** (reproduced on `vrropesdemo` Beat 1 before fix: 486/486 frames with a segment in solid, up to 19.2 u through the catwalk slab and 5.0 u on the ridden line):
+  1. Embedded/flush top anchor (`vrropesdemo` Beat 1 `vr_chain` at `0 136 438` sits 4 u inside `winch_housing` drum `z=434..444`; toolgun/mapper anchors flush on ceilings/beams hit the same `startsolid`): `clearLine(r.top, aim)` and `wrapPivot` always failed on `tr.startsolid`, completely disabling wrapping (`rd.wrapped` stayed 0) and segment-0 collision.
+  2. Free tail segments straddling a ledge/wall corner in `verlet::collide`: when `p[i]` and `p[i+1]` sat on opposite sides of the catwalk slab (`z=208..224`), pushing `p[i+1]` along `nrm` through the slab failed `trace(p[j], to).fraction >= 1`, leaving the segment stabbed up to 19.2 u through solid; blind `endPos + nrm * rad` in corners could also push points into adjacent solid.
+  3. Rider edge cases: `startRider` could initialize `rd.bob` inside the floor/wall when grabbing low; `layRider` cleared `rd.wrapped` before computing `aim` and had no fallback for multi-edge/corner/railing grazes on pinned laid segments.
+- **Fix** (`Quake/vr/vr_climbrope.cpp`, `Quake/vr/vr_verlet.cpp`):
+  - `Rope::anchor` (`updateAnchor`): computes the clear exit point just outside any flush/embedded anchor brush (`r.anchor == r.top` when already clear) and uses it in `clearLine`, `wrapPivot`, `layRider`, and segment-0 `verlet::collide`.
+  - `verlet::collide`: safe corner `pushOut`, `startsolid` recovery from previous neighbor, and 2-pass segment-corner resolution that snaps unpinned endpoints onto the clear face when the normal push is blocked by a slab.
+  - `startRider` clamps initial `rd.bob` with `bobStopped(rd, low)`; `layRider` computes `aim` before clearing `rd.wrapped` and runs a laid-segment clearance fallback for any solid intersection `wrapPivot` didn't resolve.
+- **Tests**: `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u max over 1677 frames, 0 solid points, `wrapped=1` under catwalk); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_flat_test` 11/2 (pre-existing on `origin/next`, identical with `vr_rope_wrap 0`). Screenshot: `scratch/ropecollidefix_check.png`.
