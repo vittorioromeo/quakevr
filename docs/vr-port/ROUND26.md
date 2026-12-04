@@ -21004,27 +21004,37 @@ Each run first on origin/next's build (a146876f1), then on the branch. Fix kind:
 | SCNRUNSUM failed vs FAIL lines | testdebt2's fix holds: shard 2/8, 31 failed = 31 FAIL lines. Every one of them was a "leak" of vr_test_handblood (0 -> -1), a readout the view sets each frame | test (vr_scenario.cpp leakNotToggles: vr_test_handblood, vr_test_attachblood) | 31 FAIL -> env_damage OK |
 | climb_test hknight batched, agrunt 74, flatgrabthrow crates | not reached (budget). flatgrabthrow: sysitems2's VR_Grab_CanTake keeps the old flat rules for a carry prop, so the cause is elsewhere (VR_FlatGrab_FindTarget's search) | open | - |
 
-## runpanel2: the Next Run panel on flat screens too, moved onto the portal's dais (branch agent/runpanel2, 2026-12-03)
+## ropephys2: the three rope regressions fixed, a carried loose piece held as a climbed rope (branch agent/ropephys, 2026-12-04)
 
-His words: "Can you also enable the new panel in flatscreen mode (not just VR), and also move it to the platform before
-the portal, still facing in the same direction? You can remove one of the torches on the left to make room".
-- **Flat screen:** the Next Run panel is shown and used in flat play as every world panel is (the view's middle points,
-  attack clicks: the existing flat world-UI path, nothing vrstart-specific): pageRunSetupHub BothModes (its rows no
-  longer forced VrOnly), and runSetupHubStart no longer needs a headset, so walking into the portal starts the run as
-  the panel says in both modes. vr_worldui 0 (no panels) and maps without the panel: the Run Setup screen as before; the
-  menu's Run Setup page stays the fallback.
-- **Map:** vrstart_gen.py RUN_PANEL moved onto the teleporter's dais, still facing east (yaw 0): 70 west of the gate's
-  middle, 50 in front of it, its middle 58 over the portal's floor (its foot clear of the dais' steps; 106 tall). Its
-  slab stands as a wing against the left pillar's south face, on a plinth over the dais' two steps. The left pillar's
-  wall torch went (it stood in front of the panel's top); the right one, the braziers and the portal's two glow lights
-  stay. vrstart recompiled (final).
-- **Test** vr_runpanel_test now runs the same steps in both modes (flat: aimViewAt, the view's middle; VR: the mock
-  laser): the panel shown; left of the teleporter, facing its step, on the platform before the portal (< 96 units in
-  front of it and from the step), a player's walk (hull 1) from the step into the portal clear; the rows; Glass Cannon
-  clicked; vr_worldui 0: `vr_runsetup hub` opens the Run Setup screen (closed again); then into the teleporter: the
-  start map with the run. (worldui::frame now also steps it while the panels are off.) Debug > Tools help updated;
-  scene vrstart_runpanel's hint too.
-- Review images: qvr-kit/review/runpanel2/ (runpanel2_vr.png, runpanel2_flat.png: from the terrace, from the step's
-  right, close up from the step).
-- Tests: vr_runpanel_test VR 18/0, flat 18/0; vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0;
-  vr_runsetup_screen_test 54/0, vr_runsetup_test 91/0.
+Continues "ropephys" (moved from tree dagger to round25 mid-task). Each failure compared with origin/next first (its
+engine files built in the tree): cut 27/0, monkey_jump 7/0, tip 7/0 there, so all three were this branch's.
+
+- **vr_rope_cut_test 25/2 (slanted cut 36.7 degrees, 30 +-6)**: not the hands (vr_rope_hands 0: the same), not the
+  body (vr_box3d_player_radius 42: the same): the earlier sweeps' made-up blade without a player (a prop: the touch
+  skin) left the rope swinging, and the slanted axe met it bent. The test now hangs the rope still before each sweep
+  (`hangStill`: straight down from its top at its rest lengths, no speed): 27/0. The weapons' pieces' search box also
+  loses the skin (their path exactly as before).
+- **vr_rope_tip_test (flat) case 6**: not the body capsule's size (42 cm: the same). Case 6 was taken only when case 5's
+  jump-off had left the rope swinging towards him; met hanging still (each case now `hangStill`, him moved off it
+  between cases), a standing jump (~19 units forward) misses a still rope from 44 or more. Case 6 is now 42: 7/0.
+- **rope_climb_test monkey_jump**: the jump-off check `dot(hv, hh) >= 0` saw the rope drifting 3 units/s at the hands
+  against his jump: the hands now push a rope they touch (ropephys), and reaching for the strung rope they brush it
+  (vr_rope_hands 0: 7/0). That drift is right, so the check allows a rope this slow (6 units/s) either way. Also: a
+  hand that let go of a rope a moment ago passes it as his body does (climb::ropeLetGoPass, both hand paths). A rider's
+  body skipping its own rope was tried and dropped (vr_rope_wall_test's chain went into the wall: 2/1).
+- **A carried loose piece held as a climbed rope**: the server lays the points either side of the carried one through
+  the fist along its grip channel (`carryChannel` 0.06 / -0.10 / 0.99 forward/right/up in the hand's frame, the off
+  hand mirrored; measured on the drawn hand by vr_rope_touch_test), each on the side it was on. The client learns who
+  carries it from a new message, `QVR_SVC_ROPECARRY` (64: [short rope][byte client slot + 1][byte hand][byte point]),
+  sent right after each loose rope's QVR_SVC_CLIMBROPE (whose flags byte is full); a demo without it: nothing carried.
+  Your own carried piece is drawn through the drawn fist (`throughFist`: the carried point at the channel's middle, its
+  neighbours along it, the next ones eased), and the fingers wrap it as a climbed rope (vr_view_hands.cpp ropeHeld via
+  `climbrope::carriedLine`; ropeWraps measures it too). Not done: other players' avatars' fists (only your own hands
+  use the message).
+- **Tests**: vr_rope_touch_test 14/0 (new: the piece through the fist 0.3 degrees off its channel, at most 15; the
+  middle finger 234 degrees round it, at least 180; the thumb round it, the plays' 60; before item 1: 12/2),
+  `vr_rope_touch_test shot` (the view on the fist, a screenshot: qvr-kit/review/ropephys/loose_piece_fist_before_after.png,
+  low-impact mode's small eyes), vr_rope_test 16/0, vr_rope_cut_test 27/0, vr_rope_idle_test 12/0, vr_rope_tip_test
+  (flat) 7/0, vr_rope_wall_test (flat, e4m1) 3/0, rope_climb_test.sh all 17 plays pass, climbhands 9/0 and 6/0,
+  flatropecut 5/0, vr_menu_path_check maps/vrcalibration.map 0 missing; a demo recorded through the touch test
+  (QVR_SVC_ROPECARRY in it) plays back (timedemo, 1913 frames). Saves don't hold who carries a piece (untouched).
