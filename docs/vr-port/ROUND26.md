@@ -22950,3 +22950,39 @@ if I set the angle to a big value"; "in E1M4 there is a grassy floor texture ...
   dropped on the grass presses the blade under it flat (84, its bottom 0.4 over the floor)). vr_multiview_check 100/0;
   gles_render (-glescompat, -glesnoext: every program compiled, 0 shader errors; its 5 known failures as on next).
 - Perf (e1m3 in the grass, his tunables, quality 2, ThinLTO, --exclusive, real clock, 300 frames, frame ms mean): grasslook's LTO exe grass 0 1.77 / grass 1.98 / walker crossing 2.25; grassbend 1.09 / 1.08 / 1.28 (separate runs: the baselines differ by 0.7 ms, so only the deltas compare: +0.21/+0.48 before, +0.0/+0.19 after; no added cost visible). scratch/grassbend_perf_grasslook.txt, grassbend_perf.txt.
+## grasslift: a crush lifted straight up or removed springs back like a wake; Gust Speed's help names the new row (branch agent/grasslift, 2026-12-05)
+
+- **The gap (grassbend's open item)**: only horizontal movers leave wake points, so a tuft crushed by something that rose
+  straight up or vanished while still (a jump, a crate picked up or tossed, a gib, ragdoll or item removed) stood up
+  within a frame or two. Now every frame's crushing bodies (the live emitters with a footprint: you, the walker,
+  monsters/items, Box3D props, corpses and limbs) are matched to the last frame's (`releaseLiftedCrushes`, vr_grass.cpp:
+  the nearest within its footprint plus its move, and a frame's rise or fall). One whose bottom began rising faster
+  than `LIFT_SPEED` (40 u/s), or that is gone (not merely out of the drawn distance), leaves a crush point where it
+  stood (`leaveCrushPoint`: a wake point, the crush held and springing back over vr_grass_recover with vr_grass_spring's
+  swing), only if that spot is inside a grass chunk's bounds. Rate: once per rise (the rising flag is carried, so a
+  slope or stairs leave one, not one a frame). Frame-rate independent (the rise is dz/dt, the spring is age based);
+  nothing crushing: nothing done (two empty kept vectors, no allocation a frame).
+- **vr_grass_lift <jump | crate | remove> [off]** (Debug > Grass: Lift Trace (Jump) / (Crate)): waits for the blade to
+  be crushed 8 frames (under you, 6 ahead of your middle; or under a crate dropped 64 ahead, once still), then jumps
+  (+jump held 12 frames), tosses the crate straight up (`vr_physics_fling vr_crate 0 0 400`) or removes it
+  (`vr_scene_clean props`: the same path as a gib or a ragdoll removed), prints the blade's angle every frame till
+  vr_grass_recover + 0.2 s, then "crushed / at 2/4/8/16 frames / under 30 deg after N frames / most jolt / crush
+  points left". `off`: no crush points left (as before grasslift), for comparison.
+- **Traces** (his grass tunables, e1m3, the test's crate; scratch/grasslift_test_{on,off}.txt in the dagger tree):
+  - crate tossed up: before 84, 84, 74.7, 34.4, 33.3 (up within 2 frames, jolt 52 deg); after 84, 84, 83.3, 82.8,
+    82.4, 81.9, 81.4 (springing; the crate only hops and is back on it at frame 8), most jolt 6.2.
+  - crate removed: before 0.0 from the first frame (jolt 84); after 82.8 / 83.0 / 84.3 / 78.6 deg at 2/4/8/16 frames,
+    under 30 after 70 frames (about 1 s), most jolt 1.2.
+  - jump: not traced on grass. Any setpos leaves you in noclip, and walking again (noclip 0, or movetype walk set
+    directly) put the mock player back at e1m3's start (-736 -1598), off the grass (no chunk there: no crush point, as
+    designed). The rise path is the crate toss's; `vr_grass_lift jump` is for a hand check standing on grass.
+- **vr_grass_test** 59/0 (new: the crate tossed up and the crate removed each leave a crush point, hold most of the
+  crush 4 frames after (> 0.6 of it), not under 30 deg within 4 frames, most jolt < 8). `vr_grass_test e1m3 e1m7 off`
+  (the lifts without crush points) fails those 4 checks: 55/4.
+- **Gust Speed help** (Tunables > Graphics > Grass): "Options > Graphics > Grass Wind" is now "Advanced Settings >
+  Graphics > Grass Wind" (grassmenu's open item). No other grass help or doc named the old rows (MENUS.md, the Debug
+  page's grass rows, vr_cvars.inc checked).
+- **Open**: in the test, after the toss the crate lands back on the blade within 8 frames (a hop, not a 400 u/s toss:
+  the fling on a resting crate); the removal is the cleaner trace. Unrelated: entities near the world origin (VR hands
+  or held items before their first placement) come and go from the bend emitters on map load; they are not over grass,
+  so they leave nothing.

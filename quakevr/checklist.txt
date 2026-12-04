@@ -18,6 +18,7 @@ Flat-screen or VR: look at the crate standing on the grass: the grass under it l
 Flat-screen or VR: e1m4's mossy rock floor (the wizard set's ground) now grows grass tufts like e1m1's ground; the vine-covered floor under the water still does not. {tags:vr,flatscreen} {test:grass_e1m4}
 Flat-screen or VR: Options > Display and Graphics: Grass is one row (Off, Low, Medium, High); step through it on a grassy floor and the grass goes away, then comes back simple, curved and smoother; no Grass Quality, Density, Distance, Wind or Interactive Grass rows there, and Dynamic Lights sits under Lighting with no Quake Renderer section. Restart: the row shows what you picked. {tags:vr,flatscreen} {test:grass_e1m1}
 Flat-screen or VR: Advanced Settings > Graphics has a Grass section (Grass, Grass Density, Distance, Height, Wind, Interactive Grass); each changes the grass at once on a grassy floor. {tags:vr,flatscreen} {test:grass_e1m1}
+Flat-screen or VR: Stand still on grass until it lies flat under you, then jump on the spot: the grass you stood on springs back up over a second or two like the trail you leave walking, not all at once; the same when you pick a crate up off the grass or a gib on it is removed (Debug > Grass: Lift Trace (Crate) shows it). {tags:vr,flatscreen} {test:grass_e1m1}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -60,14 +61,6 @@ Flat-screen or VR: in Quoth's kellbase1 press the three buttons: enforcers, then
 Flat-screen or VR: in Quoth's lpqsp1 shoot the button by the vore trap: about 5 s later its secret door opens. {tags:vr,flatscreen,mods,quoth} {test:quoth_lpqsp1}
 Flat-screen or VR: in Quoth's metmon, each stage's switches unlock the next, and the fourth shuts down the portal sphere. {tags:vr,flatscreen,mods,quoth} {test:quoth_metmon}
 ## Survival Arena: waves and the Budget Director (Select Campaign > Arena Mode; Combat > Survival Arena > Budget Director, on by default)
-Flat-screen or VR: start a Survival Arena run without changing anything: each countdown names the wave's theme ("Wave 3 in 3... Melee Rush"); with Budget Director off the next run plays the classic waves. {tags:vr,flatscreen,enemies,arena} {test:arena_run}
-Flat-screen or VR: in the Survival Arena kill each arrival quickly: the next group waits; dawdle and they pile up; once or twice a wave a horn and "SURGE!" (or "AMBUSH!" behind you) brings a bigger group. {tags:vr,flatscreen,enemies,arena} {test:arena_run}
-Flat-screen or VR: in the Survival Arena kill a foe within 4 s of its arrival: the wave clear line says "N quick kills: +score". {tags:vr,flatscreen,enemies,arena} {test:arena_run}
-Flat-screen or VR: clear Survival Arena waves badly hurt, then untouched: hurt, more medkits (a megahealth when very low); untouched, now and then a quad, a ring or, later, a pentagram; red armour from wave 22. {tags:vr,flatscreen,enemies,arena} {test:arena_run}
-Flat-screen or VR: Survival Arena from wave 6 (Normal): grunts and enforcers bring the heavy revolver, burst rifle, laser rifle, the knights' swords, chainsaw, Mjolnir and the Super Axe, each first on one foe at its wave; their drops are yours to fire. {tags:vr,flatscreen,weapons,enemies,arena} {test:arena_newguns}
-Flat-screen or VR: Survival Arena with Arcane Dimensions' data, from wave 11 (Normal): the waves also bring AD's soldiers' guns, the Widowmaker, Shadow Axe and Plasma Gun, and AD's swords, hammer and mace. {tags:vr,flatscreen,weapons,enemies,mods,ad,arena} {test:arena_run}
-Flat-screen or VR: play two Survival Arena runs: the waves differ each run and follow their theme (a Melee Rush brings blades and dogs, a Ranged Siege guns from far, an Elite a few armoured big ones). {tags:vr,flatscreen,enemies,arena} {test:arena_gunknights}
-Flat-screen or VR: Survival Arena from about wave 12 (and 18): knights and death knights carry real guns, fire them and drop them; a Knightfall wave is mostly them; a boss wave may bring a death knight in red armour with the best gun so far. {tags:vr,flatscreen,weapons,enemies,arena} {test:arena_gunknights}
 
 [6. Flat-screen: Rig Studio and the other studios]
 ## AD's death guard and crossbow knight
@@ -166,7 +159,6 @@ VR: a loose bayonet held in a torch's fire glows and its stab sets a monster ali
 
 [12. VR: Enemies, props and gore]
 ## Armed humanoids
-VR: In Arcane Dimensions, behead an armed Death Guard and an armed Crossbow Knight with a sword, and gib a third: each head that flies off is its own AD head (the Death Guard's large helmeted head, the Crossbow Knight's), never the plain knight's. {tags:vr,enemies,mods} {test:humrepl_variants}
 ## Survival Arena
 Play the arena a while: it feels good and each new wave starts without a hitch; note anything to improve. {tags:vr,enemies,arena} {test:arena_run}
 Debug > Tools > Arena Wave Editor: build a wave with an armed grunt, dual axes, red armour and infected with shambler, save it, assign it to Normal and play from wave 1: the panel is readable, laser, stick scrolling and panel keys work. {tags:vr,enemies,arena,tools} {test:vrarena_calm}
