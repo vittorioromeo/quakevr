@@ -212,6 +212,18 @@ void               forgetDrawnCentres();
 // drawnMagazineVertices). False if it doesn't fit. Its Box3D body's attachment piece (vr_box3d_mesh.cpp fittedAttachment).
 [[nodiscard]] bool drawnAttachmentVertices(edict_t* gun, int kind, za::Vector<glm::vec3>& out);
 
+// propguns: how far (degrees) the parts of the gun `ent` (a prop: lying, thrown, stuck, carried as a prop) are open now,
+// server side: a super shotgun broken open (QVR_WPNFLAG_SSG_OPEN), a heavy revolver whose record has its cylinder out
+// (.wi_rv_open); view::gunParts' pose. 0: shut, or no parts.
+[[nodiscard]] float propOpen(edict_t* ent);
+// propguns: drawnVertices of the gun `ent` with its parts posed `open` degrees (view::gunParts: their models placed on
+// the gun and drawn with its transform), three corners a triangle. False: no parts posed (shut, or a part's model
+// missing): drawnVertices is its shape then.
+[[nodiscard]] bool drawnPosedVertices(edict_t* ent, float open, za::Vector<glm::vec3>& out);
+// propguns: a point `p` of the gun `ent`'s attachment mount space (its model's) moved with the part that carries the
+// mount, posed `open` degrees (the open super shotgun's barrels); `p` itself when no part carries it.
+[[nodiscard]] glm::vec3 posedMountPoint(const qmodel_t* gun, float open, const glm::vec3& p);
+
 // Grab reach from the fist (archive/ROUND21.md, "Grab reach from the fist; two-handed detach; brushing fingers"): a hand takes
 // hold of a box, backpack, gib, head or armour only if its fist touches the thing's drawn surface: the empty hand
 // closed into a fist (the jointed hand's palm and curled fingers, as the grasp's spheres). Before, the hand's point (the

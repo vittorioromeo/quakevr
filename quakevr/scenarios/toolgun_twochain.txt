@@ -1,0 +1,10 @@
+# toolgun_twochain: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The toolgun's Two-Point Chain
+# (twochain; TOOLGUN.md, "Two-point ropes and poles"): the toolgun in the main hand in vrropes (walls all round, a high
+# ceiling), the Two-Point Chain chosen.
+title Toolgun: two-point chain (wall to wall)
+map vrropes
+god
+notarget
+give "Toolgun" main
+cmd vr_toolgun_select Two-Point Chain
+hint Toolgun, Spawn > Props > Ropes > Two-Point Chain: shoot a wall, a chain's sag follows your aim, shoot the far wall: an iron chain strung between them. Hang under it and go hand over hand, climb it, push it with your hands (heavier than a rope), shoot it (sparks), try cutting it. Save, load: still there, still a chain.

@@ -201,23 +201,27 @@ static void Max_Edicts_f (cvar_t *var)
 Max_Fps_f -- ericw
 ================
 */
+// QVR BEGIN: vrfps (his words 2026-12-04: the frame rate limit and V-Sync "should be limited exclusively to flatscreen"):
+// with a headset up the server keeps its fixed 72 Hz tick whatever host_maxfps says (before, a limit of 72 or less ran
+// a server frame with each of the headset's frames, at its rate); host_maxfps's own value is kept for flat play.
+// Checked each frame (_Host_Frame): a headset session starting or ending mid-game changes it.
+static void Host_SetNetInterval (void)
+{
+	host_netinterval = (VR_HeadsetUp () || host_maxfps.value > 72 || host_maxfps.value <= 0) ? 1.0/72 : 0;
+}
+// QVR END
+
 static void Max_Fps_f (cvar_t *var)
 {
-	if (var->value > 72 || var->value <= 0)
-	{
-		if (!host_netinterval)
-			Con_Printf ("Using renderer/network isolation.\n");
-		host_netinterval = 1.0/72;
-	}
-	else
-	{
-		if (host_netinterval)
-			Con_Printf ("Disabling renderer/network isolation.\n");
-		host_netinterval = 0;
-
-		if (var->value > 72)
-			Con_Warning ("host_maxfps above 72 breaks physics.\n");
-	}
+	// QVR BEGIN: vrfps: Host_SetNetInterval's (the headset's tick); was host_maxfps's own test here
+	const double was = host_netinterval;
+	(void)var;
+	Host_SetNetInterval ();
+	if (host_netinterval && !was)
+		Con_Printf ("Using renderer/network isolation.\n");
+	else if (!host_netinterval && was)
+		Con_Printf ("Disabling renderer/network isolation.\n");
+	// QVR END
 }
 
 #include "vr/iw/host_tick.c" // QVR: the server's fixed tick and its stats (host_fixedtick) (moved out as it was)
@@ -1028,7 +1032,7 @@ static void Host_AdvanceTime (double dt)
 	//johnfitz
 	else if (host_framerate.value > 0)
 		host_frametime = host_framerate.value;
-	else if (host_maxfps.value)// don't allow really long or short frames
+	else if (host_maxfps.value || VR_HeadsetUp ())// don't allow really long or short frames // QVR: vrfps: in VR whatever host_maxfps says
 		host_frametime = CLAMP (0.0001, host_frametime, 0.1); //johnfitz -- use CLAMP
 // QVR BEGIN: slow motion (vr_timescale): the whole simulation's time scaled, vr_gametime
 
@@ -1511,6 +1515,7 @@ void _Host_Frame (double time)
 	rand ();
 
 // decide the simulation time
+	Host_SetNetInterval (); // QVR: vrfps: the headset's fixed tick, host_maxfps's on the flat screen (a session started or ended)
 	accumtime += host_netinterval?CLAMP(0.0, time, 0.2):0.0;	//for renderer/server isolation
 	Host_AdvanceTime (time);
 	} // QVR: (the shader wait's skip above)

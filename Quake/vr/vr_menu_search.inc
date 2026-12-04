@@ -27,6 +27,7 @@ struct SearchEntry
     int           page{-1};      // where it is (a page: itself)
     int           level{0};      // the Menu Detail it shows from
     bool          isPage{false};
+    bool          vrHidden{false}; // a row never shown in VR (Item::vrHidden, vrfps): not found while a headset runs
     bool  tunable{false}; // on the Tunables pages (a development build's: vr_menu_tunables.inc), the page itself too
     bool  ranged{false};  // a slider's or a cycle's row: the values it can set, lo..hi (menu::forEachSettingRange)
     float lo{0.f};
@@ -383,6 +384,10 @@ void searchNoteRecent(int entry)
                                 bool&                         byCvar,
                                 bool                          byPath = true)
 {
+    if (e.vrHidden && vrActive())
+    {
+        return 0.f; // (vrfps: a row never shown in VR is not found there either)
+    }
     float total = 0.f;
     for (const za::String& w : words)
     {
@@ -581,6 +586,7 @@ void buildSearchIndex()
             e.path     = paths[p];
             e.page     = p;
             e.level    = q_max(needs[p], item.level);
+            e.vrHidden = item.vrHidden;
             e.tunable  = onTunables(p);
             e.lowLabel = lowered(item.label);
             e.lowHelp  = lowered(item.helpText);

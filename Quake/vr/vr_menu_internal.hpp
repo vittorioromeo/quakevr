@@ -348,6 +348,21 @@ struct Item
         return ZA_MOVE(*this);
     }
 
+    // A flat-screen row never shown in VR, whatever Grey or Hide says (vrfps, his words 2026-12-04: "Do not show nor
+    // apply the frame rate limit in VR and the VSync options at all"): flat only, and while a headset session runs left
+    // out of its page (applyFilter) and of Search (searchScore); still built, so its menu path stays.
+    bool               vrHidden{false};
+    [[nodiscard]] Item hiddenInVr() const&
+    {
+        return Item{*this}.hiddenInVr();
+    }
+    [[nodiscard]] Item hiddenInVr() &&
+    {
+        mode     = FlatOnly;
+        vrHidden = true;
+        return ZA_MOVE(*this);
+    }
+
     [[nodiscard]] Item advanced() const&
     {
         return Item{*this}.advanced();

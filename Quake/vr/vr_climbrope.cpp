@@ -2301,15 +2301,21 @@ void info_f()
         {
             break;
         }
+        float low = r.p.empty() ? 0.f : r.p[0].z; // (twochain) its lowest point: a strung one's sag
+        for (const glm::vec3& q : r.p)
+        {
+            low = za::min(low, q.z);
+        }
         Con_Printf(
-            "rope_sv: ent=%d n=%d chain=%d last=%.1f,%.1f,%.1f speed=%.1f (%.0f long, %.1f thick, %.1f kg, stiffness %.2f, "
-            "damping %.2f%s; top %.0f %.0f %.0f)\n",
+            "rope_sv: ent=%d n=%d chain=%d last=%.1f,%.1f,%.1f low=%.1f speed=%.1f (%.0f long, %.1f thick, %.1f kg, "
+            "stiffness %.2f, damping %.2f%s; top %.0f %.0f %.0f)\n",
             kv.first,
             static_cast<int>(r.p.size()),
             r.params.chain ? 1 : 0,
             r.p.back().x,
             r.p.back().y,
             r.p.back().z,
+            low,
             r.speed,
             r.params.length,
             r.params.thickness,
@@ -2358,8 +2364,10 @@ void info_f()
     Con_Printf("rope_info: done\n");
 }
 
-// vr_rope_spawn [chain] [length]: a rope (1: a chain) hung 96 units ahead of the first player, as the toolgun hangs one
-// (from the ceiling above, or its length up), with the spawn panel's other settings (a test aid; the MP test's).
+// vr_rope_spawn [chain] [length] [strung]: a rope (1: a chain) hung 96 units ahead of the first player, as the toolgun
+// hangs one (from the ceiling above, or its length up), with the spawn panel's other settings (a test aid; the MP
+// test's). (twochain) `strung`: strung across instead, 96 units each side of that point and 96 up, as the toolgun's
+// two-point tiles string one (toolgunStrung; the length unused).
 void spawn_f()
 {
     if (!sv.active)
@@ -2385,6 +2393,19 @@ void spawn_f()
     if (!e)
     {
         Con_Printf("vr_rope_spawn: not made\n");
+        return;
+    }
+    if (Cmd_Argc() > 3 && !ZA_STRCMP(Cmd_Argv(3), "strung"))
+    {
+        const glm::vec3 side{-za::sin(yaw) * 96.f, za::cos(yaw) * 96.f, 0.f};
+        const glm::vec3 up{0.f, 0.f, 96.f};
+        climbrope::toolgunStrung(e, at + up - side, at + up + side);
+        Con_Printf("vr_rope_spawn: %d %s strung, top %.0f %.0f %.0f\n",
+                   NUM_FOR_EDICT(e),
+                   chain ? "chain" : "rope",
+                   e->v.origin[0],
+                   e->v.origin[1],
+                   e->v.origin[2]);
         return;
     }
     const float length = Cmd_Argc() > 2 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 16.f, 2048.f)
@@ -3444,6 +3465,7 @@ struct FlatTest
     bool poseShots{false};
     bool toolgun{
         false}; // (tworope) `vr_rope_flat_test strung|strungpole toolgun`: strung by toolgunStrung (the two-point tiles')
+    bool  strungChain{false}; // (twochain) `vr_rope_flat_test strungchain [toolgun]`: the strung run on a chain
     bool  wall{false}; // (ropes8e) `vr_rope_flat_test wall`: vr_flat_rope 0, walked into the pole: stopped by its boxes
     float flatRopeWas{1.f};           // (ropes8e) vr_flat_rope before it (put back at the end)
     glm::vec3 wallDir{1.f, 0.f, 0.f}; // (ropes8e) the way he walks into it (level)
@@ -4655,7 +4677,11 @@ void flatTestFrame()
         {
             const float high = t.pole ? flatPoleHeight : flatStrungHeight;
             const glm::vec3 a = flatTestRope + glm::vec3{-200.f, 0.f, high}, b = flatTestRope + glm::vec3{200.f, 0.f, high};
-            edict_t* e = box3d::spawnClass(t.pole ? "vr_pole" : "vr_rope", a, glm::vec3{0.f});
+            edict_t* e = box3d::spawnClass(t.pole          ? "vr_pole"
+                                           : t.strungChain ? "vr_chain"
+                                                           : "vr_rope",
+                                           a,
+                                           glm::vec3{0.f});
             if (!e)
             {
                 t.tally.check(false, flatTestName, "the rope made");
@@ -5173,13 +5199,15 @@ void flatTest_f()
         flatTest.flatRopeWas = vr_flat_rope.value;
         Cvar_SetValueQuick(&vr_flat_rope, 0.f);
     }
-    flatTest.shots     = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
-    flatTest.poseShots = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "pose");
-    flatTest.toolgun   = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "toolgun");
-    flatTest.chain     = !ZA_STRCMP(mode, "chain");
-    flatTest.stage = !ZA_STRCMP(mode, "strung") || !ZA_STRCMP(mode, "strungpole") || flatTest.side || flatTest.crouchDrop
-                         ? 20
-                         : 1;
+    flatTest.shots       = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
+    flatTest.poseShots   = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "pose");
+    flatTest.toolgun     = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "toolgun");
+    flatTest.chain       = !ZA_STRCMP(mode, "chain");
+    flatTest.strungChain = !ZA_STRCMP(mode, "strungchain");
+    flatTest.stage       = !ZA_STRCMP(mode, "strung") || !ZA_STRCMP(mode, "strungpole") || flatTest.strungChain ||
+                                   flatTest.side || flatTest.crouchDrop
+                               ? 20
+                               : 1;
     // (ropeclimb3c) the posed hands checked every frame on it (flatPoseSample) in the hand-over-hand runs
     // (not with `pose`: the frame drawn after each screenshot poses the arms off the rope, the shot's hitch; the shots wait it out)
     flatTest.bar        = flatTest.stage == 20; // (ropeclimb3d)
@@ -8462,6 +8490,12 @@ int clientPoints(int num, glm::vec3& top)
     return static_cast<int>(it->second.p.size());
 }
 
+bool clientChain(int num)
+{
+    const auto it = clientRopes.find(num);
+    return it != clientRopes.end() && it->second.chain;
+}
+
 bool monkey(int ent)
 {
     const Rope* r = ropeOf(ent);
@@ -9410,6 +9444,7 @@ GhostShape ghostStrung(const char* classname, const glm::vec3& a, const glm::vec
     const SpawnSettings set = spawnSettingsFromCvars(); // (the preview: this machine's own, as its Spawn sends them)
     GhostShape          s;
     s.pole      = !ZA_STRCMP(classname, "vr_pole");
+    s.chain     = !ZA_STRCMP(classname, "vr_chain"); // (twochain: the Two-Point Chain's ghost drawn as a chain)
     s.metal     = s.pole && set.metal;
     s.thickness = spawnThickness(set, s.pole);
     s.top       = a.z >= b.z ? a : b; // (toolgunStrung's)
@@ -9426,7 +9461,7 @@ GhostShape ghostStrung(const char* classname, const glm::vec3& a, const glm::vec
     {
         ghostSag(s.top, s.end, s.length, p);
     }
-    setGhost(p, s.thickness, false, s.pole, s.metal);
+    setGhost(p, s.thickness, s.chain, s.pole, s.metal);
     s.drawn = ghostRope.drawn;
     return s;
 }

@@ -69,6 +69,8 @@ void shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocit
 
 // Client: rope entity `num`'s points as last received (0: none yet), its top in `top` (vr_toolgun_permanent_loadtest).
 [[nodiscard]] int clientPoints(int num, glm::vec3& top);
+// Client (twochain): whether rope entity `num` as last received is drawn as a chain (false: a rope, a pole or none).
+[[nodiscard]] bool clientChain(int num);
 
 // Server (ropes7): whether rope entity `ent` is traversed hanging under it, hand over hand along it (a monkey traverse:
 // pinned at both ends, slanted past vr_rope_monkey_angle from upright), not climbed.

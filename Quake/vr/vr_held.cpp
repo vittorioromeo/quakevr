@@ -865,15 +865,104 @@ bool drawnAttachmentVertices(edict_t* gun, int kind, za::Vector<glm::vec3>& out)
     const glm::vec3      hs{hdr->scale[0], hdr->scale[1], hdr->scale[2]};
     mdldequant::prepare(att);
     out.reserve(static_cast<za::SizeT>(hdr->numverts) + 1);
+    // (propguns: on the part that carries the mount as it is posed: the open super shotgun's barrels)
+    const float open = propOpen(gun);
     for (int i = 0; i < hdr->numverts; i++)
     {
-        out.pushBack(xf.modelPoint(attach::onGun(m, so + hs * mdldequant::poseVertex(hdr, pose, i))));
+        out.pushBack(xf.modelPoint(
+            posedMountPoint(model, open, attach::onGun(m, so + hs * mdldequant::poseVertex(hdr, pose, i)))));
     }
     if (glm::length(info->tip) > 1e-3f)
     {
-        out.pushBack(xf.modelPoint(attach::onGun(m, info->tip))); // (its point exactly: the stick test's tip)
+        // (its point exactly: the stick test's tip)
+        out.pushBack(xf.modelPoint(posedMountPoint(model, open, attach::onGun(m, info->tip))));
     }
     return true;
+}
+
+float propOpen(edict_t* ent)
+{
+    using namespace progs;
+    const int       index = static_cast<int>(ent->v.modelindex);
+    const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    const float     open  = view::gunOpenAngle(model);
+    if (open <= 0.f)
+    {
+        return 0.f;
+    }
+    const FieldOffsets& f = fields();
+    if (modelmeta::is(model, modelmeta::Id::VShot2))
+    {
+        constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN (vr_defs.qc)
+        return (static_cast<int>(fieldFloatOr(ent, f.weaponflags, 0.f)) & weaponFlagSsgOpen) ? open : 0.f;
+    }
+    // (the revolver: its record's, wherever it is: docs/vr-port/WEAPON_STATE.md)
+    const int ref = f.weaponinst >= 0 && f.wi_rv_open >= 0 ? fieldInt(ent, f.weaponinst) : 0;
+    edict_t*  rec = ref > 0 ? PROG_TO_EDICT(ref) : nullptr;
+    return rec && !rec->free && fieldFloatOr(rec, f.wi_rv_open, 0.f) != 0.f ? open : 0.f;
+}
+
+glm::vec3 posedMountPoint(const qmodel_t* gun, float open, const glm::vec3& p)
+{
+    view::GunPart parts[view::maxGunParts];
+    const int     n = view::gunParts(gun, open, parts);
+    for (int i = 0; i < n; i++)
+    {
+        if (parts[i].mount)
+        {
+            return parts[i].turn * p + parts[i].at;
+        }
+    }
+    return p;
+}
+
+bool drawnPosedVertices(edict_t* ent, float open, za::Vector<glm::vec3>& out)
+{
+    out.clear();
+    const int       index = static_cast<int>(ent->v.modelindex);
+    const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    view::GunPart   parts[view::maxGunParts];
+    const int       n = model ? view::gunParts(model, open, parts) : 0;
+    if (n == 0)
+    {
+        return false;
+    }
+    using namespace progs;
+    const FieldOffsets&  f = fields();
+    const DrawnTransform xf{model,
+                            fieldVec(ent, f.model_scale),
+                            fieldVec(ent, f.model_scale_origin),
+                            fieldVec(ent, f.model_offset)};
+    for (int k = 0; k < n; k++)
+    {
+        qmodel_t* const part = Mod_ForName(parts[k].model, false);
+        if (!part || part->type != mod_alias)
+        {
+            out.clear();
+            return false;
+        }
+        const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(part));
+        if (hdr->poseverttype != aliashdr_t::PV_QUAKE1 || !hdr->vertexes || !hdr->indexes || !hdr->meshdesc ||
+            hdr->numframes <= 0)
+        {
+            out.clear();
+            return false;
+        }
+        const int       pose    = hdr->frames[0].firstpose;
+        const auto*     base    = reinterpret_cast<const byte*>(hdr);
+        const auto*     mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
+        const auto*     indexes = reinterpret_cast<const unsigned short*>(base + hdr->indexes);
+        const glm::vec3 so{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]};
+        const glm::vec3 hs{hdr->scale[0], hdr->scale[1], hdr->scale[2]};
+        mdldequant::prepare(part);
+        const int corners = hdr->numindexes - hdr->numindexes % 3; // (whole triangles)
+        for (int i = 0; i < corners; i++)
+        {
+            const glm::vec3 p = so + hs * mdldequant::poseVertex(hdr, pose, mesh[indexes[i]].vertindex);
+            out.pushBack(xf.modelPoint(parts[k].turn * p + parts[k].at));
+        }
+    }
+    return out.size() >= 3;
 }
 
 glm::vec3 drawnModelPoint(edict_t* ent, const glm::vec3& p)
