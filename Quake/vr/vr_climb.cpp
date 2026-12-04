@@ -4235,27 +4235,24 @@ struct Rungs
     int   count{0};
 };
 
-// The ledges facing along `fwd` in the column vr_flat_ladder_reach ahead of the box's front (`behind`: the column behind
-// its back instead, the ladder's top under it), tops from `low` to `high`, seen from `eye` (findHold's head).
-// `drawnBelow`: a ladder's drawn rungs (drawnRung, a headset's hands' too: one source for both; his decision 2026-11-22)
-// may stand farther apart than the window over the feet (kellbase1's bars 24 and 32 apart, the window about 31): when
-// the window saw one, drawn rungs that far under `low` count too (the lower hand under Lowest Ledge). Other holds never
-// do, so a ladder with no drawn rungs finds what it did.
-void findRungs(edict_t*         ent,
-               const glm::vec3& eye,
-               const glm::vec3& fwd,
-               float            low,
-               float            high,
-               Rungs&           out,
-               bool             behind     = false,
-               float            drawnBelow = 0.f)
+// The ledges facing along `fwd` in the column vr_flat_ladder_reach ahead of the box's front (`behind`: the column
+// behind its back instead, the ladder's top under it), tops from `low` to `high`, seen from `eye` (findHold's head). `drawnBelow`:
+// a ladder's drawn rungs (drawnRung, a headset's hands' too: one source for both; his decision 2026-11-22) may stand
+// farther apart than the window over the feet (kellbase1's bars 24 and 32 apart, the window about 31): when the window
+// saw one, drawn rungs that far under `low` count too (the lower hand under Lowest Ledge). Other holds never do, so a
+// ladder with no drawn rungs finds what it did. (findRungs' probes up the column at `column`, `radius` round each.)
+void probeRungs(edict_t*         ent,
+                const glm::vec3& eye,
+                const glm::vec3& fwd,
+                const glm::vec3& column,
+                float            radius,
+                float            low,
+                float            high,
+                Rungs&           out,
+                bool             behind,
+                float            drawnBelow)
 {
-    out.count = 0;
-    // (From ladderInBox inside the box's front, as a ladder's thin rungs needn't stop the box: the tutorial's don't.)
-    const float     reach      = za::clamp(vr_flat_ladder_reach.value, 4.f, 48.f);
-    const float     radius     = (reach + ladderInBox) * 0.5f + 4.f;
-    const float     ahead      = ent->v.maxs[0] + (reach - ladderInBox) * 0.5f;
-    const glm::vec3 column     = vec(ent->v.origin) + fwd * (behind ? -ahead : ahead);
+    out.count                  = 0;
     const float     propLow    = propLowest(ent, true);
     const float     feetLowest = ent->v.origin[2] + ent->v.mins[2] + vr_climb_min_height.value;
     constexpr float step       = 6.f; // (finer than any ladder's rungs: each is the nearest hold to one of the points)
@@ -4298,6 +4295,20 @@ void findRungs(edict_t*         ent,
                     l = findHold(seekerOf(ent), probe, glm::vec3{0.f}, eye, radius, propLow, lenient, nullptr, lower);
                 }
             }
+            if (behind && l && !l->volume && glm::dot(l->out, fwd) > 0.5f)
+            {
+                // (lookout) Looked for from its top (flatLadderMount), a rung standing free (vrstart's lookout ladder:
+                // open behind it) faces his body, on the top behind it: a hold's way out is towards the body. Its far
+                // face open (a hand's width past it, just under its top: no solid), it is a bar: the way out is that.
+                const glm::vec3 past = glm::vec3{l->hold.x, l->hold.y, l->top - 1.f} - fwd * (ledges::holdInset + 8.f);
+                vec3_t          pt{past.x, past.y, past.z};
+                const trace_t   bar = traceLine(past, glm::vec3{l->hold.x, l->hold.y, l->top - 1.f}, ent);
+                if (SV_PointContents(pt) != CONTENTS_SOLID && !bar.startsolid && bar.fraction < 1.f &&
+                    glm::dot(vec(bar.plane.normal), fwd) < -0.7f)
+                {
+                    l->out = -l->out;
+                }
+            }
             if (vr_climb_debug.value >= 4.f)
             {
                 Con_Printf("climb: flat ladder probe (%.1f %.1f %.1f) r %.1f [%.1f..%.1f]: %s\n",
@@ -4338,6 +4349,69 @@ void findRungs(edict_t*         ent,
             }
             out.at[i] = *l;
         }
+    }
+}
+
+constexpr float ladderPlane = 5.f; // units: how far along the look a ladder's rungs' holds may be from its face's
+
+// A hold's depth along the look (the ladder's face: the least of its rungs').
+[[nodiscard]] float rungDepth(const glm::vec3& hold, const glm::vec3& fwd)
+{
+    return hold.x * fwd.x + hold.y * fwd.y;
+}
+
+void findRungs(edict_t*         ent,
+               const glm::vec3& eye,
+               const glm::vec3& fwd,
+               float            low,
+               float            high,
+               Rungs&           out,
+               bool             behind     = false,
+               float            drawnBelow = 0.f,
+               const float*     face       = nullptr)
+{
+    // (From ladderInBox inside the box's front, as a ladder's thin rungs needn't stop the box: the tutorial's don't.)
+    const float     reach  = za::clamp(vr_flat_ladder_reach.value, 4.f, 48.f);
+    const float     radius = (reach + ladderInBox) * 0.5f + 4.f;
+    const float     ahead  = ent->v.maxs[0] + (reach - ladderInBox) * 0.5f;
+    const glm::vec3 column = vec(ent->v.origin) + fwd * (behind ? -ahead : ahead);
+    probeRungs(ent, eye, fwd, column, radius, low, high, out, behind, drawnBelow);
+    if (behind || out.count == 0)
+    {
+        return;
+    }
+    // (lookout, his flat note 2026-12-03: vrstart's lookout ladder stands a hand's width in front of the tower's ring
+    // beams and cross braces, and the column, past the rungs with the box in them, found the wood behind as often as the
+    // rungs.) Holds at more than one depth: the ladder is its nearest face's rungs (or the face its hands hold, `face`),
+    // looked for again with the column on that face, and the holds off it dropped. Holds all on one face: as before.
+    float near = face ? *face : rungDepth(out.at[0].hold, fwd);
+    for (int i = 0; i < out.count && !face; i++)
+    {
+        near = za::min(near, rungDepth(out.at[i].hold, fwd));
+    }
+    bool mixed = false;
+    for (int i = 0; i < out.count; i++)
+    {
+        mixed = mixed || za::abs(rungDepth(out.at[i].hold, fwd) - near) > ladderPlane;
+    }
+    if (!mixed)
+    {
+        return;
+    }
+    const glm::vec3 onFace = column + fwd * (near - (column.x * fwd.x + column.y * fwd.y));
+    Rungs           again;
+    probeRungs(ent, eye, fwd, onFace, radius, low, high, again, false, drawnBelow);
+    out.count = 0;
+    for (int i = 0; i < again.count; i++)
+    {
+        if (za::abs(rungDepth(again.at[i].hold, fwd) - near) <= ladderPlane)
+        {
+            out.at[out.count++] = again.at[i];
+        }
+    }
+    if (vr_climb_debug.value >= 3.f)
+    {
+        Con_Printf("climb: flat ladder: holds at more than one depth: %d rungs on its face at %.1f\n", out.count, near);
     }
 }
 
@@ -4790,10 +4864,25 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     const int       lo = !c.grips[0].active || (c.grips[1].active && topNow(c.grips[1]) < topNow(c.grips[0])) ? 1 : 0;
     const int       hi = 1 - lo;
     bool            atTop = false;
+    // (lookout) The ladder's face: the nearest of its hands' holds (findRungs: holds off it are another thing's, the
+    // wood behind it; lowered onto it off its top, the top hand is on the top's lip, behind the rungs).
+    float face = 1e30f;
+    for (const Grip& g : c.grips)
+    {
+        face = g.active ? za::min(face, rungDepth(holdNow(g), -out)) : face;
+    }
     if (dir > 0 && topNow(c.grips[lo]) < shoulder.z)
     {
         Rungs r;
-        findRungs(ent, move.headPos, -out, topNow(c.grips[hi]) + 4.f, shoulder.z + armReach(), r);
+        findRungs(ent,
+                  move.headPos,
+                  -out,
+                  topNow(c.grips[hi]) + 4.f,
+                  shoulder.z + armReach(),
+                  r,
+                  false,
+                  0.f,
+                  face < 1e29f ? &face : nullptr);
         if (r.count > 0)
         {
             ladderTake(ent, c, move, lo, r.at[0]);
@@ -4813,7 +4902,8 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
                   topNow(c.grips[lo]) - 4.f,
                   r,
                   false,
-                  ladderGap);
+                  ladderGap,
+                  face < 1e29f ? &face : nullptr);
         if (r.count > 0)
         {
             ladderTake(ent, c, move, hi, r.at[r.count - 1]);
@@ -7950,6 +8040,17 @@ int qvr::climb::flatLadders(edict_t* ent, bool& climbing)
     const Climber* c = climberOf(ent);
     climbing         = c && c->flatLadder && c->hanging();
     return c ? c->flatLadders : 0;
+}
+
+bool qvr::climb::gripHold(edict_t* ent, int hand, glm::vec3& at)
+{
+    const Climber* c = climberOf(ent);
+    if (!c || hand < 0 || hand > 1 || !c->grips[hand].active)
+    {
+        return false;
+    }
+    at = holdNow(c->grips[hand]);
+    return true;
 }
 
 bool qvr::climb::holding(int hand)

@@ -45,6 +45,14 @@ out=$(tb_run_sh "${F[@]}" -QuitOn "^flatladder: [0-9]+ passed" -Timeout 120 -Fil
     -Script "$HT; vr_flat_ladder 0; vr_flatladder_test 5; wait3000; toggleconsole; quit" 2>&1)
 echo "$out" | grep -a "^flatladder: \(PASS\|FAIL\)"
 expect_verdict "$out" "flatladder" "vrtesthall's brush ladder: vr_flat_ladder 0, walked into: no climb"
+
+# vrstart's lookout ladder (lookout; his flat note 2026-12-03: the hands took the tower's beams and braces behind it): up
+# and over, down from its top, down looking down, push off, every grip's hold on a rung (or the top's lip off the top).
+HS="map vrstart; wait60; god; notarget"
+out=$(tb_run_sh "${F[@]}" -QuitOn "^flatladder: [0-9]+ passed" -Timeout 180 -Filter "^flatladder" \
+    -Script "$HS; vr_flatladder_test; wait9000; toggleconsole; quit" 2>&1)
+echo "$out" | grep -a "^flatladder: \(PASS\|FAIL\)"
+expect_verdict "$out" "flatladder" "vrstart's lookout ladder: up and over, down from the top, down looking down, push off; every hold on a rung"
 verdict
 }
 tb_main "$AGENT" tb_body
