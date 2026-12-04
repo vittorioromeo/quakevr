@@ -77,12 +77,16 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
 // The kicking foot's toes (the sole to the target, the toes up off the shin `shinDir`) and that turn's share; 0: none.
 [[nodiscard]] float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes);
 // jumpkick: the kicking foot's turn (`rot`, the foot's basis from footToes) by a jumping kick's own Jumping Foot
-// Yaw/Pitch/Roll (vr_flat_kick_jump_foot_*), about the view's level frame; nothing for a kick on the ground. stomp2: a
-// stomp's foot replaced: the standing foot's flat pose (`toe`: the bind's toe off the ankle, on the foot's level frame:
-// forward, left, up) on the ground's normal, turned by Foot Pitch/Yaw/Roll at Top eased to at Contact.
-void footTurn(int side, const glm::vec3& toe, glm::mat3& rot);
-// stomp2: the kicking foot as drawn (its final basis `rot`, the ankle `pos`; `toe` as footTurn's), after the pose.
-void footPosed(int side, const glm::vec3& toe, const glm::mat3& rot, const glm::vec3& pos);
+// Yaw/Pitch/Roll (vr_flat_kick_jump_foot_*); nothing for a kick on the ground. jumpkick2: on the shin's frame (`shin`:
+// the shin bone's basis, x down the shin, y its side): the foot first made level with the shin (no sideways bend at the
+// ankle), Pitch about the shin's side, Roll a turn about the shin itself (the toes towards the other leg, the sole kept
+// level with the shin), Yaw about the world's up. stomp2: a stomp's foot replaced: the standing foot's flat pose
+// (`toe`: the bind's toe off the ankle, on the foot's level frame: forward, left, up) on the ground's normal, turned by
+// Foot Pitch/Yaw/Roll at Top eased to at Contact.
+void footTurn(int side, const glm::vec3& toe, const glm::mat3& shin, glm::mat3& rot);
+// stomp2: the kicking foot as drawn (its final basis `rot`, the ankle `pos`; `toe` and `shin` as footTurn's), after the
+// pose. jumpkick2: a jumping kick's ankle measured off the shin (Posed::ankleRoll / ankleTurn).
+void footPosed(int side, const glm::vec3& toe, const glm::mat3& shin, const glm::mat3& rot, const glm::vec3& pos);
 
 // The review pictures' moments (seconds from the press, the running kick's): halfway up, the chamber's peak (the
 // hand-off), halfway out, full extension, halfway back, halfway down (Misc/quakevr/flat_kick_strip.py's labels).
@@ -94,15 +98,17 @@ inline constexpr int shotCount = 6;
 // kicks (vr_flat_kick_jump_hold): a jumping kick's leg held out through the air, the running (or last) kick's.
 struct JumpHold
 {
-    bool   holding{false}; // held at full extension now
-    bool   done{false};    // the hold over (or never started: a ground kick)
-    double from{0.0};      // when it began (vr_gametime)
-    float  heldFor{0.f};   // seconds held
-    int    frames{0};      // frames held
-    int    end{0};         // why it ended: 1 the foot met something (the blow), 2 the ground near, 3 the cap, 4 off
-    bool   endAir{false};  // the player still in the air as it ended
-    int    endFrame{-1};   // host_framecount then
-    int    met{0};         // what the foot met (an edict number; end 1)
+    bool   holding{false};  // held at full extension now
+    bool   done{false};     // the hold over (or never started: a ground kick)
+    double from{0.0};       // when it began (vr_gametime)
+    float  heldFor{0.f};    // seconds held
+    int    frames{0};       // frames held
+    int    end{0};          // why it ended: 1 the foot met something (the blow), 2 the ground near, 3 the cap, 4 off
+    bool   endAir{false};   // the player still in the air as it ended
+    int    endFrame{-1};    // host_framecount then
+    int    met{0};          // what the foot met (an edict number; end 1)
+    float  endHeight{-1.f}; // jumpkick2: units from his feet down to the ground as it ended (-1 none within 512)
+    float  endFall{0.f};    // ... his fall's speed then (units/s, + down)
 };
 [[nodiscard]] const JumpHold& jumpHold();
 // jumpkick (vr_flat_kick_jump_test): the kicking leg as last posed, off its hip (the knee, the ankle), its kick's time
@@ -116,6 +122,12 @@ struct Posed
     bool      air{false};  // the player in the air then (cl.onground off)
     float     hipUp{0.f};  // the hip over the drawn origin then
     glm::vec3 kneeAt{0.f}; // stomphold: the knee in the world (the knee and the foot above are off the hip)
+    // jumpkick2 (a jumping kick's foot): degrees the foot is bent sideways at the ankle off the shin (its side axis out
+    // of the plane square to the shin; + the sole turned in, towards the other leg), and turned about the shin (+ the
+    // toes towards the other leg).
+    bool  ankleSeen{false};
+    float ankleRoll{0.f};
+    float ankleTurn{0.f};
 };
 [[nodiscard]] bool posed(Posed& out);
 
