@@ -55,7 +55,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 91abc5a54fdd1bc6: 762 keys, 70 IK stretch rows
+// pose_golden 063516eba585201b: 768 keys, 71 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -911,7 +911,7 @@ constexpr ShippedRow shipped[] = {
     // death knight, a one-handed melee weapon, Run
     {302020, {3.51f, -2.49f, 5.53f, -13.9f, -22.1f, 2.7f, -2.7f, 3.56f, 0.89f, 0.f, 0.f, 0.f, -0.89f, 0.19f, -0.41f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a one-handed melee weapon, Dazzle Shield
-    {302050, {20.13f, 10.73f, -29.04f, 14.3f, -6.8f, 65.1f, 4.69f, -7.f, 2.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.55f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {302050, {-10.75f, 16.65f, -19.95f, -15.f, 30.6f, 8.f, 6.73f, -7.f, 2.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.06f, -0.1f, 0.05f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a one-handed melee weapon, Overhead, wind-up
     {302140, {-0.44f, -5.8f, 15.92f, 38.4f, 6.9f, -21.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.07f, -0.47f, -0.73f, 0.f, 0.f, 0.f, -29.2f, 0.f, 0.f}},
     // death knight, a one-handed melee weapon, Overhead, blow
@@ -950,6 +950,18 @@ constexpr ShippedRow shipped[] = {
     {302201, {-4.f, 0.f, -1.15f, 0.f, 0.f, 0.f, 14.88f, -4.37f, 13.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -40.2f, 10.f, 0.f}},
     // death knight, a one-handed melee weapon, Shove, recover
     {302202, {-2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.6f, -0.68f, 13.01f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -17.1f, 4.f, 0.f}},
+    // death knight, a chainsaw, Idle / Carry
+    {304000, {19.62f, -5.41f, -2.04f, -19.9f, 27.7f, 76.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a chainsaw, Ready
+    {304010, {19.3f, 1.29f, 3.55f, -13.4f, -56.6f, 7.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a chainsaw, Run
+    {304020, {1.32f, 1.69f, 7.41f, -18.8f, -76.6f, 15.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a chainsaw, Saw Thrust, wind-up
+    {304180, {-1.7f, -8.07f, 9.74f, -15.3f, 11.9f, 5.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // death knight, a chainsaw, Saw Thrust, blow
+    {304181, {7.93f, 0.4f, 0.67f, 1.1f, 18.9f, -6.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.2f, 0.f}},
+    // death knight, a chainsaw, Saw Thrust, follow-through
+    {304182, {2.94f, -0.96f, -5.21f, -14.f, 83.5f, -12.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 21.9f, 0.f}},
     // death knight, two melee weapons, Dazzle Shield
     {305050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.8244f, -10.3721f, 2.9597f, 94.0668f, 33.8923f, -60.951f, 0.f, 0.f, 0.f, -0.0282f, -0.0227f, 0.9331f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, two guns, Idle / Carry
@@ -981,11 +993,11 @@ constexpr ShippedRow shipped[] = {
     // death knight, a shoulder launcher, Idle / Carry
     {318000, {22.32f, -2.58f, 4.35f, 5.5f, 45.6f, 96.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, 0.67f, 0.74f, -0.05f, 0.f, 0.f, 0.f}},
     // death knight, a shoulder launcher, Aim
-    {318010, {12.81f, 10.16f, 12.93f, -55.8f, 0.7f, 0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.39f, -0.58f, -0.73f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 6.91f, -2.26f, -0.13f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {318010, {13.91f, 8.82f, 14.23f, 0.2f, 4.2f, -2.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.39f, -0.58f, -0.73f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a shoulder launcher, Run
     {318020, {0.83f, -1.17f, 5.57f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a shoulder launcher, Dazzle Shield
-    {318050, {-8.52f, 5.82f, -33.17f, 8.2f, -14.1f, -37.3f, 6.08f, -9.96f, 1.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.06f, 0.f, 0.55f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {318050, {-8.52f, 5.82f, -33.17f, 8.2f, -14.1f, -37.3f, 6.35f, -6.24f, 2.77f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.06f, 0.f, 0.55f, 0.f, 0.f, 0.f, 0.f, 0.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a shoulder launcher, Shove, wind-up
     {318200, {-5.f, -3.83f, -3.51f, 22.4f, -18.8f, 78.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -3.73f, 2.69f, -0.43f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // death knight, a shoulder launcher, Shove, push
@@ -1291,13 +1303,13 @@ constexpr ShippedRow shipped[] = {
     // AD Crossbow Knight, fists, Shove, recover (unsharead2: the knight's as it shipped, fitted)
     {500202, {4.f, 0.95f, 2.f, 0.f, 0.f, 0.f, 4.f, -0.95f, 2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 4.f, 0.f}},
     // AD Crossbow Knight, a rifle, Idle / Carry
-    {501000, {17.99f, -1.24f, 4.4f, -53.5f, 18.2f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, 0.01f, -0.05f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {501000, {17.98f, 0.98f, 4.41f, -53.5f, 18.2f, 86.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.66f, -0.62f, -0.41f, 0.54f, -0.74f, 0.f, 0.f, 0.f, 0.01f, -0.05f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Aim
-    {501010, {14.55f, 6.55f, 12.75f, -7.f, 3.3f, -1.6f, 1.98f, -1.3f, 1.23f, 0.f, 0.f, 0.f, -0.08f, -0.44f, -0.67f, -0.59f, 0.66f, -0.63f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {501010, {15.74f, 7.07f, 9.94f, 5.2f, 4.4f, -1.6f, 1.98f, -1.3f, 1.23f, 0.f, 0.f, 0.f, -1.7f, 1.36f, -4.76f, -0.59f, 0.66f, -0.63f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Run
-    {501020, {1.66f, 1.99f, -0.45f, 3.7f, -8.9f, 2.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.9f, 0.f, -0.58f, 0.f, 0.f, 0.f}},
+    {501020, {-1.6f, -0.97f, 0.03f, 3.6f, -12.6f, 2.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.9f, 0.f, -0.58f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Dazzle Shield
-    {501050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -2.95f, 2.18f, 4.58f, 0.f, 0.f, 0.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {501050, {-11.71f, -0.03f, -8.07f, 14.f, -42.9f, -29.3f, 0.18f, -3.95f, 1.78f, 0.f, 0.f, 0.2f, 0.f, 0.f, 0.f, -0.15f, 0.18f, 0.41f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Shove, wind-up
     {501200, {-3.26f, -1.2f, -3.67f, -17.4f, -21.7f, 72.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.89f, -1.67f, 0.2f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.5f, 1.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a rifle, Shove, push
@@ -1317,7 +1329,7 @@ constexpr ShippedRow shipped[] = {
     // AD Crossbow Knight, a one-handed melee weapon, Run
     {502020, {3.48f, 1.66f, 7.25f, 31.8f, 0.f, 0.f, -2.7f, 2.35f, 0.77f, 0.f, 0.f, 0.f, -0.62f, -0.43f, -0.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a one-handed melee weapon, Dazzle Shield
-    {502050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.32f, -3.f, 1.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {502050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.75f, -4.69f, 1.39f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.11f, 0.15f, 0.33f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a one-handed melee weapon, Overhead, wind-up (unsharead2: the knight's as it shipped, fitted)
     {502140, {5.95f, -3.6566038f, 0.04f, -7.f, 16.3f, -3.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.33f, -0.34f, -0.02f, 0.f, 0.f, 0.f, -0.9f, -12.3f, 3.3f}},
     // AD Crossbow Knight, a one-handed melee weapon, Overhead, blow
@@ -1393,11 +1405,11 @@ constexpr ShippedRow shipped[] = {
     // AD Crossbow Knight, a two-handed melee weapon, Shove, recover (unsharead2: the knight's as it shipped, fitted)
     {503202, {2.f, 0.f, -3.f, -70.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.f, 0.f}},
     // AD Crossbow Knight, a chainsaw, Idle / Carry (unsharead2: the knight's as it shipped, fitted)
-    {504000, {9.56f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {504000, {13.06f, -1.3f, 0.23f, -36.3f, 18.4f, 51.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a chainsaw, Ready (unsharead2: the knight's as it shipped, fitted)
-    {504010, {8.9f, -1.1115f, 2.89f, 0.f, -56.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {504010, {13.44f, 0.46f, 1.64f, 0.f, -56.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a chainsaw, Run (unsharead2: the knight's as it shipped, fitted)
-    {504020, {3.81f, -0.1425f, 1.55f, 0.f, -77.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {504020, {0.95f, -0.95f, 2.4f, -35.f, -72.1f, -43.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a chainsaw, Saw Thrust, wind-up (unsharead2: the knight's as it shipped, fitted)
     {504180, {0.2f, -6.6975f, 8.47f, -0.9f, 11.1f, 6.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a chainsaw, Saw Thrust, blow (unsharead2: the knight's as it shipped, fitted)
@@ -1497,7 +1509,7 @@ constexpr ShippedRow shipped[] = {
     // AD Crossbow Knight, a shoulder launcher, Run
     {518020, {5.39f, -3.47f, 2.21f, -12.3f, -77.f, -27.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.61f, 0.73f, -0.18f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.53f, -18.2f, 0.f, 1.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a shoulder launcher, Dazzle Shield
-    {518050, {-6.9f, 2.84f, -6.22f, 0.f, -24.1f, -33.6f, -1.65f, -3.79f, 3.11f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {518050, {-1.55f, -0.46f, -8.55f, 5.5f, -22.3f, -4.9f, 0.27f, -6.03f, 1.36f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.27f, 0.2f, 0.44f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a shoulder launcher, Shove, wind-up
     {518200, {-5.32f, 0.08f, -2.f, -0.1f, -0.8f, 76.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, 2.99f, -3.f, 0.f, 0.f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a shoulder launcher, Shove, push
@@ -1511,15 +1523,15 @@ constexpr ShippedRow shipped[] = {
     // AD Crossbow Knight, a shoulder launcher, Bayonet Thrust, follow-through (unsharead2: the knight's as it shipped, fitted)
     {518212, {16.59f, 0.038f, -1.52f, 0.2f, 3.f, -7.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.f, 13.f, 3.f}},
     // AD Crossbow Knight, a sprayer, Idle / Carry (unsharead2: the knight's as it shipped, fitted)
-    {519000, {11.03f, 8.0301895f, 9.77f, -33.f, 19.8f, 59.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.34f, 0.8f, -0.82f, 0.f, 0.f, 0.f, -0.72f, -4.1f, -2.33f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {519000, {19.72f, 0.31f, 4.73f, -45.3f, 27.2f, 57.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.25f, -0.92f, -0.31f, -0.34f, 0.8f, -0.82f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a sprayer, Aim
     {519010, {7.97f, 0.46f, 2.89f, 0.3f, 0.1f, 2.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.01f, -0.98f, -0.25f, -0.5f, 0.85f, -0.16f, 0.f, 0.f, 0.f, 0.71f, -1.56f, -2.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a sprayer, Run
-    {519020, {2.7f, 1.38f, -1.42f, 0.f, 0.f, 18.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -10.8f, 22.f, 2.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {519020, {-6.f, 0.13f, -1.23f, 0.f, 0.f, 18.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -10.8f, 22.f, 2.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a sprayer, Dazzle Shield (unsharead2: the knight's as it shipped, fitted)
     {519050, {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -2.95f, 2.18f, 4.58f, 0.f, 0.f, 0.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a sprayer, Shove, wind-up (unsharead2: the knight's as it shipped, fitted)
-    {519200, {-5.2f, 2.8948114f, -2.53f, 0.f, 0.f, 80.f, -0.96f, -5.2250004f, 5.53f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.61f, -0.31f, -0.67f, 0.f, -5.f, 0.f, -2.18f, -2.78f, -0.12f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {519200, {-5.2f, 2.89f, -2.53f, 0.f, 0.f, 80.f, -0.96f, -5.23f, 5.53f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.61f, -0.31f, -0.67f, 0.f, -5.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a sprayer, Shove, push (unsharead2: the knight's as it shipped, fitted)
     {519201, {8.67f, 3.459434f, 2.53f, -8.4f, -15.5f, 74.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a sprayer, Shove, recover (unsharead2: the knight's as it shipped, fitted)
@@ -2072,6 +2084,7 @@ constexpr StretchRow shippedStretch[] = {
     {3, 0, 1.39f}, // death knight, fists
     {3, 1, 1.50f}, // death knight, a rifle
     {3, 2, 1.20f}, // death knight, a one-handed melee weapon
+    {3, 4, 1.46f}, // death knight, a chainsaw
     {3, 6, 1.40f}, // death knight, two guns
     {3, 17, 1.25f}, // death knight, a pistol
     {3, 18, 1.50f}, // death knight, a shoulder launcher
@@ -2095,12 +2108,12 @@ constexpr StretchRow shippedStretch[] = {
     {5, 1, 1.30f}, // AD Crossbow Knight, a rifle
     {5, 2, 1.25f}, // AD Crossbow Knight, a one-handed melee weapon
     {5, 3, 1.20f}, // AD Crossbow Knight, a two-handed melee weapon
-    {5, 4, 1.14f}, // AD Crossbow Knight, a chainsaw
+    {5, 4, 1.20f}, // AD Crossbow Knight, a chainsaw
     {5, 5, 1.05f}, // AD Crossbow Knight, two melee weapons
     {5, 6, 1.26f}, // AD Crossbow Knight, two guns
     {5, 17, 1.50f}, // AD Crossbow Knight, a pistol
     {5, 18, 1.25f}, // AD Crossbow Knight, a shoulder launcher
-    {5, 19, 1.25f}, // AD Crossbow Knight, a sprayer
+    {5, 19, 1.30f}, // AD Crossbow Knight, a sprayer
     {5, 20, 1.30f}, // AD Crossbow Knight, the laser cannon
     {5, 21, 1.25f}, // AD Crossbow Knight, the Widowmaker
     {5, 22, 1.30f}, // AD Crossbow Knight, a pole weapon
