@@ -32,6 +32,14 @@ struct TouchTest
     za::Vector<glm::vec3> srvHist[2];    // the server's points a tick and two ago
     float                 matchOff[4]{}; // the most the nearest tick's carried point was off the drawn fist
     float                 snapWas{-1.f};
+    // (ropehand) Per phase as lag: the most the drawn carried point was off the axis the fingers wrapped (units), the
+    // most a frame moved a finger's joint curl (index to little), the thumb's curl (curl frames) and its base turn
+    // (degrees), over the frames measured in a row (gripWas: the frame before's grip).
+    float           gripOff[4]{}, fingerJump[4]{}, thumbCurlJump[4]{}, thumbTurnJump[4]{};
+    view::DrawnGrip gripWas;
+    int             gripWasFrame{-1};
+    int             flips[4]{}; // the frames the piece's way through the fist turned round
+    float           wayWas{0.f};
 };
 TouchTest             touchTest; // seat-shared: a test's state
 constexpr const char* touchTestName = "vr_rope_touch_test";
@@ -46,8 +54,14 @@ constexpr float touchFingersLeast = 180.f;
 // server's shape about it (units; a frame's walk is 2.8)
 constexpr float touchCarryLag   = 0.5f;
 constexpr float touchCarryShape = 1.f;
-constexpr float touchSlow       = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
-constexpr float touchRest       = 0.05f; // units/s: a rope this slow is at rest (rested)
+// (ropehand) Walked and turned with: the drawn carried point this near the axis the fingers wrap (units), a frame's
+// change of a joint's curl (curl frames) and the thumb's base turn (degrees) at most this (before: 0.83 / 2.21 / 19.0
+// units off walking / turning / after a snap turn, the curls up to 0.59 a frame, the thumb's 0.88, its base 3.3)
+constexpr float touchGripOff   = 0.25f;
+constexpr float touchCurlJump  = 0.05f;
+constexpr float touchThumbJump = 0.5f;
+constexpr float touchSlow      = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
+constexpr float touchRest      = 0.05f; // units/s: a rope this slow is at rest (rested)
 
 void touchTestEnd(TouchTest& t)
 {
@@ -580,6 +594,10 @@ void touchTestFrame()
             {
                 Cbuf_AddText("vr_mock_stick main 0 0\n");
             }
+            if (t.shot && (t.frames == walkFrom + 36 || t.frames == turnFrom + 36 || t.frames == snapAt + 4))
+            {
+                Cbuf_AddText("screenshot\n"); // (ropehand: the fist walking, mid-turn, after the snap)
+            }
             const int phase = t.frames > 24 && t.frames < walkFrom            ? 0
                               : t.frames > walkFrom + 8 && t.frames <= walkTo ? 1
                               : t.frames > turnFrom + 8 && t.frames <= turnTo ? 2
@@ -623,6 +641,32 @@ void touchTestFrame()
                     t.lag[phase][1]   = za::max(t.lag[phase][1], shape);
                     t.matchOff[phase] = za::max(t.matchOff[phase], near);
                 }
+                // (ropehand) The rope through what the fingers wrap, and the grip steady frame to frame
+                view::DrawnGrip g;
+                if (k < q.size() && it->second.builtTime == cl.time && view::drawnGrip(1, g) && g.held)
+                {
+                    const glm::vec3 d = q[k] - g.heldAt;
+                    t.gripOff[phase]  = za::max(t.gripOff[phase], glm::length(d - g.heldUp * glm::dot(d, g.heldUp)));
+                    if (t.gripWasFrame == t.frames - 1)
+                    {
+                        for (int f = 0; f < 5; f++)
+                        {
+                            for (int j = 0; j < 3; j++)
+                            {
+                                const float jump = za::fabs(g.curl[f][j] - t.gripWas.curl[f][j]);
+                                float&      most = f == 0 ? t.thumbCurlJump[phase] : t.fingerJump[phase];
+                                most             = za::max(most, jump);
+                            }
+                        }
+                        const float dq         = za::clamp(za::fabs(glm::dot(g.thumb, t.gripWas.thumb)), 0.f, 1.f);
+                        t.thumbTurnJump[phase] = za::max(t.thumbTurnJump[phase], glm::degrees(2.f * za::acos(dq)));
+                    }
+                    t.gripWas       = g;
+                    t.gripWasFrame  = t.frames;
+                    const float way = k + 1 < q.size() && glm::dot(q[k + 1] - q[k], dir) < 0.f ? -1.f : 1.f;
+                    t.flips[phase] += t.wayWas != 0.f && way != t.wayWas ? 1 : 0;
+                    t.wayWas = way;
+                }
             }
             t.srvHist[1] = t.srvHist[0];
             t.srvHist[0] = lr->p;
@@ -643,6 +687,34 @@ void touchTestFrame()
                         t.lag[p][1],
                         t.matchOff[p],
                         t.lagFrames[p]);
+                    Con_Printf(
+                        "%s: carried piece %s: its point %.2f units off the axis the fingers wrap; a frame moved "
+                        "a finger's curl %.3f at most, the thumb's %.3f, its base %.2f degrees; its way "
+                        "through the fist turned round %d times\n",
+                        touchTestName,
+                        names[p],
+                        t.gripOff[p],
+                        t.fingerJump[p],
+                        t.thumbCurlJump[p],
+                        t.thumbTurnJump[p],
+                        t.flips[p]);
+                    t.tally.check(t.gripWasFrame > 0 && t.gripOff[p] < touchGripOff &&
+                                      t.fingerJump[p] < touchCurlJump && t.thumbCurlJump[p] < touchCurlJump &&
+                                      t.thumbTurnJump[p] < touchThumbJump && t.flips[p] == 0,
+                                  touchTestName,
+                                  va("carried, %s: held in the middle of the fist, the grip steady (the rope %.2f off "
+                                     "the axis the fingers wrap, at most %.2f; a frame's curl change %.3f, the thumb's "
+                                     "%.3f, at most %.2f; the thumb's base %.2f degrees, at most %.1f; turned round "
+                                     "%d times)",
+                                     names[p],
+                                     t.gripOff[p],
+                                     touchGripOff,
+                                     t.fingerJump[p],
+                                     t.thumbCurlJump[p],
+                                     touchCurlJump,
+                                     t.thumbTurnJump[p],
+                                     touchThumbJump,
+                                     t.flips[p]));
                     t.tally.check(t.lagFrames[p] > 0 && t.lag[p][0] < touchCarryLag,
                                   touchTestName,
                                   va("carried, %s: its point in the drawn fist (%.2f units off it, at most %.1f)",

@@ -705,6 +705,17 @@ enum class HandPart : unsigned char
 // (ropephys) Hand `hand`'s grip channel as last drawn (grasp::gripChannel: where a handle or a climbed rope runs
 // through the fist; world): its middle `centre` and unit way `dir`. False: not drawn (or no channel).
 [[nodiscard]] bool drawnGripChannel(int hand, glm::vec3& centre, glm::vec3& dir);
+// (ropehand) Hand `hand`'s grip as last drawn, for the carried rope's checks: its joints' curls (handrig::Pose::curl,
+// the thumb's first), its thumb's base turn (Pose::metacarpal), and what its fingers wrapped: the held shape's axis
+// (world: its frame's origin and its z), `held` false if it held no shape. False: not drawn.
+struct DrawnGrip
+{
+    float     curl[5][3]{};
+    glm::quat thumb{1.f, 0.f, 0.f, 0.f};
+    bool      held{false};
+    glm::vec3 heldAt{0.f}, heldUp{0.f};
+};
+[[nodiscard]] bool drawnGrip(int hand, DrawnGrip& out);
 
 // The two-handed hotspot of `hand`'s weapon a hand free to go anywhere goes to (Weapon Offsets' own, as placed this
 // frame): a grip it aims by if there is one, else a cup; the one furthest along the gun. Its index, its place in `at`;
