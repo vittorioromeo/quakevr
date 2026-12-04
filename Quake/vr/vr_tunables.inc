@@ -2236,12 +2236,13 @@ QVR_TUNABLE(vr_flat_kick_jump_foot_out, "0") // Jumping kick: units the kicking 
 QVR_TUNABLE(vr_flat_kick_jump_foot_up, "0") // Jumping kick: units the kicking foot moves up through the whole kick.
 QVR_TUNABLE(vr_flat_kick_jump_foot_yaw, "0") // Jumping kick: degrees the kicking foot turns about the up axis, the sole towards the other leg.
 QVR_TUNABLE(vr_flat_kick_jump_foot_pitch, "0") // Jumping kick: degrees the kicking foot tips its toes forward (towards the target).
-QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "-50") // Jumping kick: degrees the kicking foot rolls about the kick's forward, the heel in (towards the other leg).
+QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "-50") // Jumping kick: degrees the kicking foot turns about the shin, the heel in (towards the other leg); the sole stays level with the shin.
 QVR_TUNABLE(vr_flat_kick_jump_stamina, "1.2") // Jumping kick: its stamina, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_push, "1.2") // Jumping kick: its push, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_hold, "1") // Jumping kick: 1 the leg stays out through the air until it meets something (the blow then) or just before landing; 0 a ground kick's timing.
 QVR_TUNABLE(vr_flat_kick_jump_hold_max, "2") // Jumping kick: seconds the leg stays out in the air at most (a long fall).
+QVR_TUNABLE(vr_flat_kick_jump_retract_height, "12") // Jumping kick: units over the ground (traced under his feet, falling) where the held leg starts back (it takes vr_flat_kick_retract_time to come in).
 QVR_TUNABLE(vr_flat_kick_stomp_pitch, "50") // Stomp (kickstomp): the camera's pitch (degrees down) from which the kick key stomps instead of kicking (on the ground; 90: never).
 QVR_TUNABLE(vr_flat_kick_stomp_ahead, "8") // Stomp: units ahead of the player's middle where the foot comes down.
 QVR_TUNABLE(vr_flat_kick_stomp_radius, "1") // Stomp: units around that spot a knocked-down enemy or a corpse must lie within to be stomped.

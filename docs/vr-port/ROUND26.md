@@ -21361,6 +21361,48 @@ engine files built in the tree): cut 27/0, monkey_jump 7/0, tip 7/0 there, so al
   flat lines use: 25 OK, rigstudio_problems and rigstudio_posekeys "ended by a new game started meanwhile" (the Rig
   Studio loads its own map; scenes untouched here).
 
+## Flat arms nearer the centre: his Body Calibration, not a commit (branch agent/flatposecheck, 2026-12-04)
+
+His note (flat screen, 12-04 morning): the weapons and the stomping arms sit more towards the centre. Measured with a new
+probe, **vr_flat_pose_probe [tag]** (Debug > Reports, "Arms Pose Report"; vr_view_diag.cpp): per hand the hand's point,
+the drawn hand, the held weapon's origin, grip and muzzle, and the posed body's shoulder, elbow and wrist, in the view's
+frame (right, up, forward units from the eye), "flatpose:" lines.
+
+- **No code change moved them.** bd93f50f8 (12-03 18:00) against ace814936 (what he played this morning), -flatscreenmode,
+  vrtesthall, at rest with the axe, shotgun, super shotgun, nailgun, rocket launcher (two-handed) and mid-stomp (pitch 60,
+  vr_flat_kick_now, 6/12/18/30 frames in): 165 points, none differs by more than 0.01 unit, both with the test baseline
+  and with his ironwail.cfg (video and bind lines left out); the screenshots differ in 0.001% of pixels. No bisect needed.
+- **What moved them: the Body Calibration he ran on 12-04 at 00:29** (his quakevr/bodycal_history.txt; vr_bodycal_undo in
+  his cfg holds the old values). It changed vr_bodycal_shoulders_out -0.018 -> -0.070 (each shoulder 5 cm in),
+  shoulder_rise 28.8 -> 0.2, upper_arm 25.2 -> 30.0, forearm 24.5 -> 23.2, height 1.56 -> 1.5558. The flat hands are
+  placed from the shoulders, so the narrower shoulders bring both hands and guns ~1.8 units towards the middle (of ~4.3
+  off it: about 40% nearer the centre on screen); the elbows change with the rise and the arm lengths. Same build, his cfg
+  with the old body values ("before") against as it is ("after"), units right/up/forward:
+
+| pose | hand | point | before | after |
+|---|---|---|---|---|
+| axe | R | weapon | 6.2 -9.3 14.3 | 4.7 -8.4 13.1 |
+| shotgun | R | hand | 4.3 -8.9 4.6 | 2.5 -8.0 3.9 |
+| shotgun | R | weapon | 4.0 -5.4 7.8 | 2.2 -4.6 7.1 |
+| shotgun | R | elbow | 4.5 -14.3 -2.1 | 2.5 -14.7 0.3 |
+| shotgun | L | hand (on the fore-end) | 3.2 -6.5 16.2 | 1.5 -5.7 15.5 |
+| stomp, 12 frames in | R | hand | 8.7 -6.8 -0.1 | 7.0 -7.3 1.4 |
+| stomp, 12 frames in | R | weapon | 8.3 -2.3 1.2 | 6.7 -2.8 2.7 |
+| stomp, 12 frames in | R | elbow | 6.0 -14.2 -2.0 | 9.6 -14.7 0.3 |
+| stomp, 12 frames in | L | hand | 6.8 0.5 9.1 | 5.6 -1.0 8.7 |
+
+  (The full table, every weapon: scratch/fpc_table.md; logs scratch/fpc_{old,new_keep,oldhis,newhis,newhisundo}.log;
+  same-pose shots scratch/fpc_pair_bodycal.png.)
+- **His fov "99.840324"**: nothing in the code or the tests writes it. It is the Options menu's FOV slider set by
+  mouse (menu.c OPT_FOV: LERP(50, 130, the click's fraction), snapped to 90 only within 5 of it); his 10-11 backup had
+  109.942795 the same way. Test runs use -noconfigwrite in the kit's folders; vr_flat_aim_sens_test sets fov per step
+  and puts the old value back. A wider fov draws the hands nearer the centre too (95 -> 99.84: ~8% nearer, his 21:9
+  screen or not), but when he moved it isn't recorded.
+- Suspects checked by the measurement (all unchanged at his settings): bayonet4/5/6, blades4, flatspear, propguns,
+  naturalon (vr_agarms_natural: no effect on the player's arms), calibux.
+- No change made. To get the old placement back: Body Calibration's Undo (vr_bodycal_undo), or recalibrate.
+  Open question for him: should flat-screen play follow the VR Body Calibration's shoulders at all (a setting could
+  keep the flat arms on the defaults).
 ## walljumpdust: a small puff of dust where the kicking foot hits the wall (branch agent/walljumpdust, 2026-12-04)
 
 His words (2026-12-04): "Please add a small puff of dust when walljumping, the puff should originate where the foot hits
@@ -21420,3 +21462,99 @@ the wall".
   - Segment collision evaluates both forward and reverse trace faces (minimum push cost), preserves already-cleared upper segments `(p[i-1], p[i])` to prevent corner ping-pong, re-traces `trNow` before corner-snap fallback, and adds a proactive shifted-segment settle sweep for segments spanning protruding ledges/brackets.
   - Added regression test `vr_rope_wall_test vrropesdemo_cut`.
 - **Tests**: `vr_rope_wall_test vrropesdemo_cut` 4/0 (`t=5..8s` `maxSpeed=0.063 u/s`, `maxDisp=0.0009 u/frame`; `t=6..8s` `maxSpeed=0.044 u/s`, `maxDisp=0.0006 u/frame`; 0 solid penetration); `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u / 1677 frames); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_cut_test` 27/0.
+## jumpkick2: the held jump kick's retract height; its foot turned without bending the ankle (branch agent/jumpkick2, 2026-12-04)
+
+His flat notes (2026-12-04 10:48/10:49): the held jump kick leg "goes back a little bit too soon before hitting the ground"
+(he wants a tweakable ground distance); the jump kick foot's ankle "twists a bit in a weird way ... the foot should not be
+bent inwards, only rotated" (the toes slightly towards the middle are fine).
+
+- **Retract height** (vr_flatkick.cpp `holdLanding`): the held leg lets go when the ground is within
+  `vr_flat_kick_jump_retract_height` units under his feet while falling (his hull traced down that far), or he is on it.
+  It used to be the drop of his fall over the retraction's time (`vr_flat_kick_retract_time` 0.1 s, the same tunable
+  for ground kicks): **measured 20.8 u over the ground at a standing jump's 186 u/s** (more on a longer, faster fall).
+  New default **12** (Debug > Tunables > Flatscreen, "Front Kick: Jumping Retract Height", 0-64 u; 0 = held until he is on
+  the ground). The leg then takes `vr_flat_kick_retract_time` (0.1 s, not a jump-kick-only value) to come in, then the recovery.
+  Measured let-go heights (standing jump, vrtesthall): 24 -> 23.4 u (174 u/s), 12 -> 9.0 u (230 u/s), 6 -> 5.6 u (241 u/s):
+  the first frame under the height (a frame's fall is about 3 u). `JumpHold::endHeight` / `endFall` record it;
+  `vr_flatplay_debug 1` prints it at the let-go.
+- **Ankle** (vr_flatkick.cpp `footTurn`, the jumping kick only): its Jumping Foot Pitch/Roll were turns about the world's
+  left/forward, but the held leg's line is not the level forward (tipped down by Jumping Target Up -10, the knee's pole a
+  little out), so part of each turn bent the foot sideways off the shin. Measured off the shin bone (the foot's side axis
+  out of the plane square to the shin): **13.1 deg with the foot rows at 0, 24.2 deg with his Roll -50** (turn about the shin
+  53.8). Now on the shin's frame: the foot is first made level with the shin (its side axis the shin's), Pitch tips it
+  about the shin's side (the ankle's hinge), Roll turns it about the shin itself (his "heel in", the toes towards the other
+  leg); Yaw stays about the world's up (0 by default; its row now says it bends the ankle). **After: 0.0 deg bend in both,
+  turn 50.0 deg** (= his Roll); same for the left leg. Rows' help text updated. Shared by third person and his own body
+  (vr_avatar_legs.cpp passes the shin basis to `footTurn` / `footPosed`). `Posed::ankleRoll` / `ankleTurn` report it.
+- **Tests:** `vr_flat_kick_jump_test` 21/0 (right leg; left leg 21/0): + the let-go within a frame's fall under the retract
+  height, + no bend (< 3 deg) with the rows at 0 and with his, + the turn about the shin = his Roll (within 10 deg). The
+  hit kick (2) now runs with his jump rows (they were restored only for the shots). "chambered in the air 10 frames" now
+  counts the hold's frames (they share one sample: the kick clock stops while held; the lower let-go left 6 sampled).
+  `vr_flat_kick_test` 17/0, `vr_flat_kick_stomp_test` 31/0, tunables_test 15/0. `vr_flat_kick_disarm_test` 20/5 then 0/1
+  (grunt placement: "its gun moving", ground kick 2): it runs with the hold off, ground kicks untouched here; not compared
+  on origin/next (the machine was in low-impact mode).
+- Pictures: scratch/jk2_before_after.png, jk2_foot_crop.png (the side view at full extension; the bend reads in the numbers
+  better than in the low-res mock eyes).
+## agdrop: an armed humanoid that threw away a gun it fired dry never takes it again while it is empty (branch agent/agdrop, 2026-12-04)
+
+- **His note (2026-12-04):** a grunt fired a pistol he dropped with a few shots, threw it away (no backpack: nothing to
+  reload it with), then picked it up once more and threw it away again. Cause: `VR_AG_AfterAttack`'s two "spent: thrown
+  away" drops (its main gun, its second) never set ammosync's `.vr_ag_spurn`; only `VR_AG_TakeDone` (taken up empty) did.
+- **Now:** `VR_AG_SpurnDrop` (vr_armedgrunt.cpp) runs before each of those drops and TakeDone's: the dropper knows the
+  gun's record (`wi_uid`) empty, and so does every live monster within 768 units (`kAgSpurnWitness`) with a clear line to
+  it (only armed humanoids read it). Two slots per monster (`.vr_ag_spurn` newer, new field `.vr_ag_spurn2` older, 4412):
+  a pair of spent guns are both remembered. `VR_AG_Spurned` (FindWeapon, OwnBack) passes it over only while its
+  `wi_clip` is 0: reloaded or given a magazine, it is taken again. A gun the player put down empty is still taken once and
+  thrown away (nobody knew). Counters: `agAmmoSyncStats.dropKnown`, `.witnessKnown`.
+- **Test:** `vr_agrunt_test 279` (Quake/game/vr_agdrop_test.cpp, vrtesthall, ends on `agtest: test 279 over`): 0 an
+  unarmed grunt with no nails takes a pistol with 3 rounds, fires them, throws it away, 20 s on not taken again, a shotgun
+  grunt standing by knows it empty; 1 the pistol given 3 rounds: taken again; 2 an empty pistol the player put down: taken
+  once, thrown away, not again in 10 s. 3/0; with the fix's two calls commented out case 0 fails (re-taken 1.5 s after the
+  drop). agrunt 34, 61-64, 211, 278 pass (63 friendly fire: its known flake). Scene `agrunt_emptydrop`.
+## Flat-screen play poses the default body, never the VR Body Calibration (branch agent/flatdefarms, 2026-12-04)
+
+Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-04 00:29) had moved the flat hands and guns
+~1.8 u nearer the centre. His decision (2026-12-04): "Flat uses defaults".
+
+- **What**: in flat-screen play (flatplay::active: -flatscreenmode, or the desk seat beside a headset) the body's arms are
+  the default body's: the model's arm bones times Arm Length (vr_body_arm_length, not a calibration value) at the flat
+  body's height (vr_flat_body_height, which already replaced vr_height_calibration there), shoulders 4 cm in front of
+  the chest, rising 25 and swinging 20 degrees, no tweaks. First and third person, the stomp and kicks, melee, reloads,
+  the climbing hands' reach (bodycal::armLengthMetres/shoulderShift), and the body other players see (vr_mpavatar's arms
+  fields come from ownArms). VR keeps the calibration; a VR player's body as others see it is unchanged.
+- **How**: vr_bodycal.cpp's posing readers (measuredArmCm, armTweakCm, shoulderOffset, shoulderRise, shoulderSwing, and
+  ownArms, armLengthMetres, shoulderShift, current() built from them) give the defaults while flatplay::active(), asked
+  per call, so switching modes in one run gives each its own. The cvars, his saved values, calibrated() and the Arms
+  page's text (settingArmCm) are untouched; the calibration's fit runs only in a headset.
+- **Proof** (vr_flat_pose_probe, vrtesthall, rest with the axe, shotgun, super shotgun, nailgun, rocket launcher, and a
+  stomp at 6/12/18/30 frames; scratch/fda_measure.sh): with only his vr_bodycal_* lines exec'd (fda_cal.cfg) against
+  the same cvars reset (fda_def.cfg): flat 0 of 165 points differ by more than 0.01 u; the VR mock 48 of 132 differ
+  (each shoulder 2.19 u in with his calibration). Flat shotgun hand back at 4.56 u right of the eye (2.5 with his
+  calibration before this change).
+- Flat arm suites (no calibration in the test configs, so the same values as before): flatmelee 12/0, flat_feet 16/0,
+  climbhands 6/0, flatprocreload base 67/0, flatthrust 7/1 (the Dwell Crystal Lance run, vr_embed_test 59: attached 2H
+  on equip, stuck depth 0; untouched by this change, whose readers give identical values uncalibrated).
+
+
+## flatfails: the six "flat fails" of 2026-12-04 were stale marks of reworded lines; checklist_fails.py lists the open ones (branch agent/flatfails, 2026-12-04)
+
+- **Finding**: none of the six lines is in `quakevr/checklist.txt` (origin/next 599033f8e, his checkout the same, read only), so
+  none was failed this morning: the menu (`vr_checklist.cpp writeTicks`) writes every `[fail]` at the END of `checklist_ticks.txt`,
+  the listed items' fails first, then the fails of lines retired or reworded since. The file has no dates; "near the end" means
+  only "a fail", of any day. Each of the six has a successor wording he later ticked as passed (since retired):
+  - walk onto guns / holsters full, and box of shells + holster key (posebake 12-03): reworded by menupause (750af5088, 12-04 00:49)
+    to the intended behaviour (no auto pickup; a carried box taken once the pack has room); both new lines ticked passed, retired 7a5e71d10.
+  - holster bob (qtune 11-28): merged into the "walk and run looking down at your belt ... still on the screen and on the drawn
+    belt" line (c40b3ec54), ticked passed, retired 86ddb2a3e (11-29).
+  - parry guard palm down (dagger 11-23): replaced by "palm down with its fingers pointing away from you" (c839b1013), ticked
+    passed, retired 65b86ab4a (11-23).
+  - crowbar crate knock (arenamap 11-05): replaced by the "Knock Volume 2.5, Break Volume 2" line (94339ad6b), ticked passed,
+    retired 536a891de (11-09).
+  - pistol-whip keeps the cylinder shut (dagger 11-21): superseded by "a quick wrist roll towards the cylinder's side opens it;
+    a melee swing never does" (3a0b1f12d), ticked passed, retired ad553ec4d (11-24).
+- So no repro or code fix: there is nothing failing to reproduce. Of the 27 `[fail]` marks in his ticks file, 6 are on listed
+  lines (two flat bayonet lines, three VR bayonet lines, one VR lie-down/ammo-pouch line); 21 are stale.
+- **Tool**: `python Misc/quakevr/checklist_fails.py [tree] [--all]` prints the open fails (fails whose item is still listed,
+  matched as the menu matches them: the line without its trailing `{test:}`/`{tags:}`), with their section, and the count of
+  stale ones (`--all` lists those too). Read only. Use it instead of the ticks file's tail when picking fails to triage.
+- Not changed: the ticks file format and writeTicks (a retired line's fail is his data; dropping it is his call).
