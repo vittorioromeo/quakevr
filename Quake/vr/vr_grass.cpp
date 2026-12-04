@@ -60,7 +60,7 @@ constexpr int MAX_IMPULSES      = 16;
 constexpr int GRASS_MAX_DLIGHTS = 16;
 constexpr int MAX_TRAIL         = 48;
 
-// Compact 48-byte per-instance GPU layout matching grass_vertex_shader locations 0, 1, 2.
+// Compact 48-byte per-instance GPU layout matching grass_vertex_shader's GrassBlade (std430, its storage buffer).
 struct GrassInstance
 {
     glm::vec4 posHeight{0.f}; // xyz: root world pos, w: base blade height
@@ -814,8 +814,8 @@ void buildForWorld(const qmodel_t* model)
 
     GL_GenBuffersFunc(1, &state.vbo);
     ++state.liveBuffers;
-    GL_BindBuffer(GL_ARRAY_BUFFER, state.vbo);
-    GL_BufferDataFunc(GL_ARRAY_BUFFER,
+    GL_BindBuffer(GL_SHADER_STORAGE_BUFFER, state.vbo);
+    GL_BufferDataFunc(GL_SHADER_STORAGE_BUFFER,
                       static_cast<GLsizeiptr>(packed.size() * sizeof(GrassInstance)),
                       packed.data(),
                       GL_STATIC_DRAW);
@@ -1701,8 +1701,18 @@ void draw()
     GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(state.ubo));
 
     GL_UseProgram(glprogs.grass);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(3) | GLS_INSTANCED_ATTRIBS(3));
-    GL_BindBuffer(GL_ARRAY_BUFFER, state.vbo);
+    // (no vertex attributes: the blades from a storage buffer by instance, the blade's shape by vertex; instanced
+    // attributes drew nothing on the PC's driver, 2026-12-04). Binding 2 borrowed (the world's instances): put back.
+    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(0));
+    GLuint     savedBuffer = 0;
+    GLintptr   savedOffset = 0;
+    GLsizeiptr savedSize   = 0;
+    const bool saved       = GL_GetShaderStorageRange(2, &savedBuffer, &savedOffset, &savedSize);
+    GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER,
+                       2,
+                       state.vbo,
+                       0,
+                       static_cast<GLsizeiptr>(state.totalInstances * sizeof(GrassInstance)));
 
     const int       quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       vertsPerBlade = (quality + 1) * 2 + 1; // 3 (Low), 5 (Medium), 7 (High)
@@ -1730,29 +1740,15 @@ void draw()
             continue;
         }
 
-        const auto baseOffset = static_cast<uintptr_t>(chunk.first) * sizeof(GrassInstance);
-        GL_VertexAttribPointerFunc(0,
-                                   4,
-                                   GL_FLOAT,
-                                   GL_FALSE,
-                                   sizeof(GrassInstance),
-                                   reinterpret_cast<const void*>(baseOffset + offsetof(GrassInstance, posHeight)));
-        GL_VertexAttribPointerFunc(1,
-                                   4,
-                                   GL_FLOAT,
-                                   GL_FALSE,
-                                   sizeof(GrassInstance),
-                                   reinterpret_cast<const void*>(baseOffset + offsetof(GrassInstance, normYaw)));
-        GL_VertexAttribPointerFunc(2,
-                                   4,
-                                   GL_FLOAT,
-                                   GL_FALSE,
-                                   sizeof(GrassInstance),
-                                   reinterpret_cast<const void*>(baseOffset + offsetof(GrassInstance, lightTint)));
-
+        GL_Uniform1iFunc(0, static_cast<GLint>(chunk.first));
         GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(chunk.count));
         ++drawnChunks;
         drawnInstances += chunk.count;
+    }
+
+    if (saved && savedBuffer)
+    {
+        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 2, savedBuffer, savedOffset, savedSize);
     }
 
     state.lastDrawnChunks    = drawnChunks;
