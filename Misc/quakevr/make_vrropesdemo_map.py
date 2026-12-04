@@ -1060,7 +1060,7 @@ skylight_bay(0, 1944 + B5_DY, 2032 + B5_DY, 320, half_w=56, recess=14, cool_ligh
 # Twin Parallel Horizontal Metal Poles (Monkey Bars): EXACT gameplay coords!
 POLE_Z = -42
 POLE_Y0, POLE_Y1 = 1584 + B5_DY, 1856 + B5_DY
-for px in (-23, 23):
+for px in (-18, 18):
     E.append(entity({
         "classname": "vr_pole",
         "origin": f"{px} {POLE_Y0} {POLE_Z}",
@@ -1079,7 +1079,7 @@ for by in (POLE_Y0 - 4, POLE_Y1 + 4):
     for sx in (-108, 108):
         D.append(box(sx - 4, by - 4, 92, sx + 4, by + 4, 288, T_DARK))
     # Slender vertical hanger rods & compact bolted clamp sockets gripping each pole
-    for px in (-23, 23):
+    for px in (-18, 18):
         D.append(box(px - 3, by - 3, POLE_Z + 3, px + 3, by + 3, 64, T_DARK, T_STEEL, T_DARK))
         D.append(box(px - 5, by - 5, POLE_Z - 4, px + 5, by + 5, POLE_Z + 4, T_BOLT, T_STEEL, T_DARK))
 # Longitudinal overhead gantry side-rails linking the two transverse beams at X = +-76, Z = 72..86
