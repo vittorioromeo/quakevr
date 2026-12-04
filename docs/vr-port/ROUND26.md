@@ -22426,3 +22426,40 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+
+## ctrlicons: texts that name a control show its button's icon, the bindings reminder's (branch agent/ctrlicons, 2026-12-04)
+
+His VR note (2026-12-04 19:56): the calibration's tooltips and the tutorials' world texts that ask you to press a control
+show the same icons as the bindings page and the bindings reminder, for consistency and a visual cue.
+- **Token** (vr_ctrlicons.hpp/.cpp): `{btn:<id>}` just before the control's word ("pull the {btn:trigger}trigger") is
+  drawn as that button's glyph on the controller in use, 2 characters wide (the icon 1.4 characters square, centred on
+  its line), the word kept. Ids: trigger(_l/_r), grip(_l/_r), a, b, x, y, menu, click_l/_r (stick pressed),
+  stick(_l/_r) (stick pushed: drawn_stick, no art has its own), stick_up/_down. The glyph is bindsetup::buttonGlyph:
+  the art table's file for that button (gfx/vr/glyphs, the Controller Bindings screen's and the reminders'); the
+  controller is bindpanel::headsetModel (vr_bindpanel_device forces one, else detected), so the icons always match
+  the reminder. A hand without the button: the other hand's; a pad, the keyboard, an unknown id, a missing file:
+  none.
+- **Fallback**: no icon (also `vr_ctrlicons 0`, new, archived, default 1; flat play with keyboard or pad, whose flat
+  bindings differ from the VR words) drops the token: the text reads exactly as before. Renderers without icons drop it
+  too: the plain world texts (vr_worldtext_crt 0), the tips' gadget hologram, centre prints (VR_ExpandMessageTokens).
+  msgtokens' `{flat}`/`{key:}` are untouched (the flat wordings have no `{btn:}`).
+- **Renderers** (vr_text3d.cpp): the CRT board and tip-screen images (drawBoardImage: draw2D::qpic, the glyph in the
+  text's phosphor, cached images redrawn when the controller or vr_ctrlicons changes: ctrlicons::signature folded into
+  the font style key) and the overlay texts (layoutOverlay: a textured quad per icon, gfx::picTexture /
+  Draw_PicTexnum, drawn after the text in drawOverlay). Widths, centring and setup's 44-column wrap (wrapLines keeps
+  a token whole) count an icon's 2 columns. The calibration room's right panel (calibpanels' menu) can use the token as
+  is.
+- **Texts converted**: Floor Calibration (squeeze/let go of the trigger, "Too short" message, the confirm lines A/X,
+  B/Y, Trigger, Grip, Menu: now one per line), VR Calibration's welcome (hold a trigger), the pose recorder's prompt;
+  the tutorial (vrtutorial_gen.py, map recompiled, final preset): LESSON 1 (sticks, stick click), t2_move, t2_turn,
+  jump (A), climbing (grip), swimming (stick), healing and force grab (grip, trigger), punch, keycard, rifle, shotgun,
+  shells, reload, two hands, flashlight (grip, trigger, B/Y), throwing, grenades (trigger), torch, blades (grip,
+  B/Y), bayonets, disarm, ropes (grip, stick), menu (menu button, both stick clicks). Not converted: the test hall's
+  boards (make_vrtesthall_map.py), the menus' help texts.
+- **Debug menu** (Controller Bindings' rows): Control Icons in Texts: On / Off; Control Icons Test.
+- **Tests**: Misc/quakevr/ctrlicons_test.sh 6/0 (vr_ctrlicons_test 25/0 in VR: the ids' files on a Quest 3 and an
+  Index, none on a pad or keyboard, the layout's room and places, vr_ctrlicons 0, unknown and broken tokens, icons
+  drawn in Floor Calibration's overlay and the tutorial board's image; 21/0 flat: the text alone; screenshots
+  scratch/ctrlicons/vr.png, crops.png); vr_msgtokens_test VR 3/0, flat 12/0; vr_floorcal_test (below).
+- Open: on the CRT boards the glyph is monochrome phosphor and small; the stick glyph reads as a round blob at a
+  distance. In flat with a pad the VR words have no pad icon (deliberate: flat play binds differently).
