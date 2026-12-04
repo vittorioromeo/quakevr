@@ -9,9 +9,11 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 
 #include <glm/geometric.hpp>
@@ -112,7 +114,7 @@ struct Impulse
     float     speed{380.f};
     float     ringWidth{48.f};
     float     age{0.f};
-    float     duration{0.85f};
+    float     duration{1.4f}; // (seconds: the ring out, then the flattened grass springing back)
 };
 
 struct TrailPoint
@@ -1199,10 +1201,11 @@ void info_f()
         {
             continue;
         }
-        const float     ring = 1.f - smoothstep01(0.f, ii.z, za::fabs(distXY - ip.w));
-        const float     env  = 1.f - smoothstep01(0.f, ii.x, distXY);
-        const glm::vec2 dir  = distXY > 0.01f ? glm::vec2{d} / distXY : glm::vec2{1.f, 0.f};
-        bend += dir * (ring * env * ii.y * 1.85f * 0.5f); // (the spring's minimum, 0.5)
+        const float     ring   = 1.f - smoothstep01(0.f, ii.z, za::fabs(distXY - ip.w));
+        const float     passed = 1.f - smoothstep01(ip.w - ii.z, ip.w, distXY);
+        const float     env    = 1.f - smoothstep01(ii.x * 0.45f, ii.x, distXY);
+        const glm::vec2 dir    = distXY > 0.01f ? glm::vec2{d} / distXY : glm::vec2{1.f, 0.f};
+        bend += dir * (za::max(ring, passed * 0.8f) * env * ii.y * 1.85f * 0.5f); // (the spring's minimum, 0.5)
     }
     return glm::length(bend);
 }
@@ -1624,6 +1627,22 @@ void probe_f()
     state.probeDraws   = 0;
 }
 
+// vr_grass_blast [radius]: a rocket's blast ring (vr_grass_interact) on the floor 96 ahead of you, to see it flatten
+// the grass (Debug menu).
+void blast_f()
+{
+    if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        return;
+    }
+    const entity_t& pe     = cl_entities[cl.viewentity];
+    const float     yaw    = cl.viewangles[YAW] * (3.14159265f / 180.f);
+    const float     radius = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 180.f;
+    const glm::vec3 at{pe.origin[0] + za::cos(yaw) * 96.f, pe.origin[1] + za::sin(yaw) * 96.f, pe.origin[2] - 24.f};
+    addImpulse(at, radius, 1.8f);
+    Con_Printf("vr_grass_blast: a ring of %.0f at (%.0f %.0f %.0f)\n", radius, at.x, at.y, at.z);
+}
+
 void goto_f()
 {
     const bool water = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "water");
@@ -1649,6 +1668,7 @@ void init()
     Cmd_AddCommand("vr_grass_goto", goto_f);   // vr_grass_goto [land|water]
     Cmd_AddCommand("vr_grass_test", test_f);   // vr_grass_test [grassy map] [map without grass]
     Cmd_AddCommand("vr_grass_scan", test_f);   // vr_grass_scan <map...>: each map's matched textures and blades
+    Cmd_AddCommand("vr_grass_blast", blast_f); // vr_grass_blast [radius]: a blast's ring 96 ahead of you
     Cmd_AddCommand("vr_grass_probe", probe_f); // vr_grass_probe [draws]: the next draws' GPU counters printed
 }
 
@@ -1732,7 +1752,7 @@ void addImpulse(const glm::vec3& pos, float radius, float strength)
     imp.speed     = za::max(imp.maxRadius * 2.6f, 220.f);
     imp.ringWidth = za::clamp(imp.maxRadius * 0.35f, 20.f, 96.f);
     imp.age       = 0.f;
-    imp.duration  = 0.85f;
+    imp.duration  = 1.4f;
 }
 
 void draw()

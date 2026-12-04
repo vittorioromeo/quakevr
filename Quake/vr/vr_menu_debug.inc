@@ -569,6 +569,12 @@ za::Vector<Item> pageDebugLogging()
             .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
         command("Grass: Go to Kelp", "vr_grass_goto water")
             .help("vr_grass_goto water: you stand on this map's first kelp under water, when it has some."),
+        command("Grass: Blast Ring", "vr_grass_blast")
+            .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
+                  "reaches flattens outward and springs back (Grass Interaction on)."),
+        command("Grass: GPU Probe", "vr_grass_probe")
+            .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
+                  "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),
         command("Grass Test", "vr_grass_test")
             .help("vr_grass_test [grassy map] [plain map]: loads the grassy map, the plain one and the grassy one again; "
                   "checks every blade is on a floor of a matched texture (never a wall, sky or liquid), that the blades "
