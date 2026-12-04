@@ -234,6 +234,10 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 - **glTF (.glb) for the hand and body models** (after 1.1; 2026-11-03): a cgltf loader filling the MD5 loader's
   structure, MD5 as fallback (ask before downloading cgltf). Weapons and other .mdl models stay.
 - **Pillar and pipe climbing** (2026-10-14): a hand braced each side, hand over hand. Research.
+- **Ziplines** (2026-12-04, his request: "ziplines"): slide down a slanted rope/cable while hanging from it, by one or
+  two hands, or by a held weapon or tool over the line in VR and flat. Builds on the rope system (ROPES.md: rope/chain
+  physics, climbing, cutting) and hanging/ledge grabs. Open: map entity (point-to-point cable) vs reusing slack ropes;
+  speed, braking and letting go; enemies/ragdolls riding it; sound. Needs its own decision.
 - **Rendering:** TAA tuning for the headset, then DLSS/DLAA and FSR 3.1 (TEMPORAL.md, section 12's questions);
   `.rtlights` support; distance-field AO only if capsule/box AO leaves gaps; a foveation check and a GL-call audit before
   any Vulkan decision (VULKAN_MIGRATION.md); QuakeRay (github.com/f1ames0ff/QuakeRay) unreviewed.

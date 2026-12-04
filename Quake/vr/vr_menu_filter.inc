@@ -230,7 +230,7 @@ void applyFilter(int page, za::Vector<Item>& list)
         }
         const bool shown = shownByMode(item) && (!filtering || item.filterMatches > 0 ||
                                                  filterRowScore(item, words, tokens, phrase) > filterMatch);
-        item.hidden      = !shown && i != keep;
+        item.hidden = (!shown && i != keep) || (item.vrHidden && vrActive()); // (vrfps: never in VR, Item::vrHidden)
     }
     // A row of buttons: shown whole when one of them is.
     for (int i = 0; i < n; i++)
@@ -263,7 +263,7 @@ void applyFilter(int page, za::Vector<Item>& list)
         {
             for (int i = h + 1; i < end; i++)
             {
-                list[i].hidden = !shownByMode(list[i]) && i != keep;
+                list[i].hidden = (!shownByMode(list[i]) && i != keep) || (list[i].vrHidden && vrActive());
             }
         }
         bool any = !filtering && !hideOther;
