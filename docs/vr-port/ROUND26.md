@@ -21899,3 +21899,24 @@ His note (start map, flat): Create Server showed "room service off", so no port 
 - Tests: mp_test nat 20/0 (new: off by setting, not found, silent service; the existing reachable / not reachable / old
   service cases unchanged). Flat screenshots of the page (off; on with a service not found): scratch/roomsvc_menu_crop.png.
 - For him: his own config still has vr_mp_room 0 -- turn Room Codes On on the Create Server page once (it is saved).
+## armradius: every kind's upper arm radius corrected by default (branch agent/armradius, 2026-12-04)
+
+Follows "The crossbow knight's right elbow comes down in his aiming poses" (xbowelbow). His pick (2026-12-04): "Every kind".
+- **Default**: `vr_agarms_arm_radius` 2 (was 1): every kind's upper arm skin radius counts only its own skin (a rest forearm
+  folded beside it no longer measured). No migration: the cvar is CVAR_NONE (never saved) and his config has no line.
+- **Radii** (vr_agarms_info, right / left, own skin vs counting the folded forearm): grunt 2.8/3.3 either way; enforcer right
+  3.0 vs 6.0, left 3.4 vs 3.6; knight right 2.4 vs 4.8, left 2.6; death knight 3.1/3.4 either way; crossbow knight right 2.6 vs
+  10.3 (already corrected under 1), left 3.1; death guard 2.0 either way.
+- **What moves** (each setting in its own run, his shipped keys, Aim then Carry; elbow over its shoulder in the chest's space,
+  degrees off its pole): only the knight. Knight with a rifle, Aim, right elbow: 2.7 units (1.9 less forward, 1.8 nearer the
+  midline, 0.7 up), 60 -> 42 deg off his pole, no torso clearance or reach miss either way; Carry right 0.1. Knight with a
+  one-handed melee weapon, Aim right 0.5 (pole 43 either way). Grunt (rifle, melee), enforcer (rifle), death knight (rifle,
+  melee), death guard, crossbow knight: every elbow identical to 0.01 units and 1 degree (the enforcer's thinner right arm never
+  touches the torso in his keys, so the body cost never decided). No pose clearly worse; his keys and grips untouched.
+- **Tool**: `vr_rigstudio_test_armradius [r]` (Debug > Rig Studio "Compare Arm Radius 1 and 2"): the subject in its Aim then
+  Carry key, with the setting 1 then 2 (or r alone), both elbows' places, pole angles, reach, clearance and stretch printed,
+  a screenshot at each, the change per arm; keys and setting put back; ends on `rigstudio armradius: N passed, M failed`.
+- **Sheets**: kit review/armradius/ (`<kind>_<rifle|melee>_top1_bottom2.png`, Aim and Carry, setting 1 over 2;
+  knight_rifle_aim_crop_left1_right2.png). Scene `rigstudio_armradius` (the knight with a shotgun in the studio).
+- **Tests**: vr_rigstudio_test_xbowelbow 9/0, vr_rigstudio_test_posekeys 14/0, vr_rigstudio_test_armradius (knight) 5/0, every
+  kind 3/0 per setting; vr_agrunt_test 231 247/0, 45 (the arms' contact sheet) pass.

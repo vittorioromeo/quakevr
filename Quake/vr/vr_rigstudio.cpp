@@ -2768,10 +2768,13 @@ void testElbow_f()
 // both arms' elbows measured once still (12 frames under 0.02 units, at most 600): each elbow over its shoulder in the
 // chest's space (x forward, y left, z up), off its pole, its hand's reach miss, the torso clearance and the IK stretch;
 // a screenshot at each. Then each pose's change per arm (1 -> 2). The keys and the setting put back exactly. Ends on
-// "rigstudio armradius: N passed, M failed".
+// "rigstudio armradius: N passed, M failed". `vr_rigstudio_test_armradius <r>`: setting r only (Aim, Carry): the elbow
+// keeps a cost for leaving its last place, so a change of setting with the pose held can leave it where it was; set
+// vr_agarms_arm_radius before opening the studio and compare two runs for what each setting alone gives.
 struct ArmRadiusTest
 {
     int         phase{-1}; // -1 off; 0 waits for the subject; 1 a step settling
+    int         only{0};   // (1 or 2: that setting alone; 0 both)
     int         step{0}, steps{0};
     int         pose[4]{}, radius[4]{};
     int         code[2]{-1, -1};
@@ -2850,7 +2853,7 @@ void armRadiusTestTick()
             if (has)
             {
                 artest.key0[w] = agpose::value(artest.code[w]);
-                for (int r = 1; r <= 2; r++)
+                for (int r = artest.only ? artest.only : 1; r <= (artest.only ? artest.only : 2); r++)
                 {
                     artest.pose[artest.steps]   = want[w];
                     artest.radius[artest.steps] = r;
@@ -2923,7 +2926,7 @@ void armRadiusTestTick()
         arBegin(i + 1);
         return;
     }
-    for (int j = 0; j + 1 < artest.steps; j += 2)
+    for (int j = 0; !artest.only && j + 1 < artest.steps; j += 2)
     {
         for (int s = 0; s < 2; s++)
         {
@@ -2965,6 +2968,7 @@ void testArmRadius_f()
     }
     artest       = ArmRadiusTest{};
     artest.phase = 0;
+    artest.only  = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 2) : 0;
 }
 
 struct OffModesStep
