@@ -29,5 +29,6 @@ extern cvar_t vr_agarms_pole_key;
 extern cvar_t vr_agarms_natural;
 extern cvar_t vr_agarms_arm_radius;
 extern cvar_t vr_agarms_chest_most;
+extern cvar_t vr_agarms_skin_retry;
 
 } // namespace qvr
