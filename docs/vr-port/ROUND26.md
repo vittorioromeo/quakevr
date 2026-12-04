@@ -21620,3 +21620,18 @@ Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-
   - Anchored per-link arc-length + deterministic per-link seed (`linkSeed + linkArc[j]`, scaled by wire radius) in `TubeRing::along.w` in `vr_coil.cpp:buildChain` so textures stay 100% locked to each individual chain link with zero world-space swimming.
   - Added per-pixel `chainShade()` + `chainSample()` (shared across all `coil::Cord` chains: `vr_chain`, flail, holster, flashlight, cell cord) with forged wrought-iron hammer facets, deep corrosion pits, crusty mottled rust modulated by per-link `tubeWear` (`g.ambient.w` rust / `g.lamp.w` grime), beveled square-bar edges, strong tangent-space normal bump, crevice AO, roughness/specular contrast, and 2-step desktop GL parallax (`#ifndef GL_ES`).
 - **Tests**: `vr_multiview_check` (on `vrropesdemo`) 100/0 (99/99 twins built, 60 ported); `vr_rope_wall_test vrropesdemo` 3/0; `vr_rope_wall_test vrropesdemo_cut` 4/0; visual close-up + medium shots verified in `scratch/polechainmat_views.png`.
+
+
+
+## vrropesdemogaps: widen Beat 2 lava gap (+35%) and Beat 4 smelter chasm so Tarzan swing cannot skip monkey bars (branch agent/vrropesdemogaps, 2026-12-04)
+
+- **Beat 2 Lava Gap (`Misc/quakevr/make_vrropesdemo_map.py`)**:
+  - Extended Beat 2 beyond the `vr_chain` by `+72 u`: `Y = 320..528` (`208 u`) -> `Y = 320..600` (`280 u`, `+34.6%`). Beat 1 (`Y = -192..320`) and Beat 2 chain (`0 408 494`, `88 u` past launch edge) unchanged. Stretched Beat 2 shell, lava pit, trusses (`408, 516`), skylights, buttresses (`352, 464, 568`), and twin molten spill chutes (`408, 516`).
+  - Shifted Beat 3 (`Y = 528..832` -> `600..904`, dagger pedestal `720`, doorway cordon ropes `888`) and Beat 4 launch overlook (`Y = 832..960` -> `904..1032`) north by `+72 u`.
+- **Beat 4 Chasm & Beat 5 Shift (`Misc/quakevr/make_vrropesdemo_map.py`)**:
+  - Shifted Beat 4 lower landing platform + Beat 5 monkey-bar trench + finale shrine by `+568 u` total (`+72` Beat 2 + `+496` chasm extension), placing the first lower landing platform (`Y = 1912..2168`, `880 u` past launch edge) where the old finale shrine sat (`1840 - 960 = 880 u`). Beat 5 monkey-bar trench now `Y = 2168..2408` (`vr_pole`s `2152..2424`), finale shrine `Y = 2408..2680`.
+  - Extended Beat 4 horizontal `vr_rope` from `Y = 1016..1480` (`464 u`) to `Y = 1016..1576` (`560 u`, aligned under roof truss `1576`) after live in-engine pendulum testing showed `1480` fell `13 u` short of `1912` on a natural Tarzan swing while `1576` lands cleanly at `Y = 1982` (`70 u` onto `1912..2168`), and even a max early launch is caught by the Beat 5 portal header at `Y = 2160` (cannot skip monkey bars).
+  - Recompiled `vrropesdemo.map/.bsp/.lit/.lux` via `ericw-tools`: 0 leaks, 0 light warnings, 0 missing textures.
+- **Regression Tests (`Quake/vr/vr_climbrope_cut.inc`)**:
+  - Updated Beat 3 doorway (`Y = 872..904`, stand `822`), Beat 4 Tarzan rope (`1012..1020`, start `1092`), and Beat 5 monkey bar (`>= 2140`, grab `2228`) coordinates.
+- **Tests**: `vr_scenario validate` 397 files / 0 errors; `vr_rope_info` all 9 entities verified; `vr_rope_wall_test vrropesdemo` 3/0; `vr_rope_wall_test vrropesdemo_cut` 4/0; `vr_rope_wall_test vrropesdemo_tarzan` 7/0; Beat 2 live jump falls short at `Y = 532` (lava) while chain swing lands at `Y = 678`; Beat 4 Tarzan swing lands at `Y = 1982` on `1912..2168`; 4-view montage inspected in `scratch/vrropesdemogaps_views.png`.
