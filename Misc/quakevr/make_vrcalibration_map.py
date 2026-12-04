@@ -5,7 +5,8 @@
 #   python Misc/quakevr/make_vrcalibration_map.py [--compile] [--tools DIR] [--work DIR]
 #
 # Calibration only: an octagonal chamber (9.75 m across, 5.4 m to the ceiling), the player on the calibration spot in its
-# middle facing a board (north) that says what happens and where each calibration is in the menus, and a doorway (south,
+# middle facing north (the calibration's own words float there), a board on the east wall that says what happens and
+# where each calibration is in the menus, and a doorway (south,
 # behind the player) whose teleporter glow takes him to the vrstart hub, or the tutorial at a first start
 # (trigger_changelevel; QC changelevel_touch). No buttons, items or
 # props: the old room's setting buttons, pool, climbing and pickups are the test hall's (make_vrtesthall_map.py).
@@ -327,13 +328,15 @@ PADPOLY = [(x * 48, y * 48) for x, y in ((0.5, -1), (1, -0.5), (1, 0.5), (0.5, 1
 B.append(brush([(x, y, 0) for x, y in PADPOLY] + [(x, y, 2) for x, y in inset(PADPOLY, 2)], STRIP,
                top=Tex(PAD, "fit", reps=(1, 1))))
 
-# ---- the board: a black panel in a frame on the north wall (its face 3 out), the texts 1 in front of it
-BX, BZ0, BZ1, F = 52, 48, 152, 8
-B.append(box(-BX, H - 3, BZ0, BX, H, BZ1, Tex(BOARD)))
-B.append(box(-BX - F, H - 5, BZ0 - F, BX + F, H, BZ0, Tex(STRIP_H, "fit", reps=(1, 1))))
-B.append(box(-BX - F, H - 5, BZ1, BX + F, H, BZ1 + F, Tex(STRIP_H, "fit", reps=(1, 1))))
-B.append(box(-BX - F, H - 5, BZ0, -BX, H, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
-B.append(box(BX, H - 5, BZ0, BX + F, H, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
+# ---- the board: a black panel in a frame on the east wall (its face 3 out), the texts 1 in front of it. Not the north
+# wall ahead of the player: the calibration's own words float there, and the board's text behind them made them hard to
+# read (the author, 2026-12-04: "the room has a lot of text in front [...] hard to read the calibration tutorial").
+BX, BZ0, BZ1, F = 48, 48, 152, 8
+B.append(box(H - 3, -BX, BZ0, H, BX, BZ1, Tex(BOARD)))
+B.append(box(H - 5, -BX - F, BZ0 - F, H, BX + F, BZ0, Tex(STRIP_H, "fit", reps=(1, 1))))
+B.append(box(H - 5, -BX - F, BZ1, H, BX + F, BZ1 + F, Tex(STRIP_H, "fit", reps=(1, 1))))
+B.append(box(H - 5, -BX - F, BZ0, H, -BX, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
+B.append(box(H - 5, BX, BZ0, H, BX + F, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
 
 # ---- the doorway: its casing on the room's side, the passage, the hub's teleporter glow at its end
 e = DOOR + CASE
@@ -360,20 +363,19 @@ def board(text, x, y, z, angle, scale, halign="1"):
                      "worldtext_scale": scale, "angle": str(angle), "origin": f"{x} {y} {z}"}))
 
 
+# The board's words, short (the author, 2026-12-04: "make it shorter [...] the blood edge sizes [...] just random
+# information"): what happens, and where the three calibrations are again later. On the east wall, facing west.
 N = "\\n"
-TEXT_Y = H - 4
-board("VR CALIBRATION", 0, TEXT_Y, 140, 270, "0.7")
-board(N.join(["Stand in the middle of your play space", "and follow the words in front of you:",
-              "your height, then your body."]), 0, TEXT_Y, 122, 270, "0.33")
+TEXT_X = H - 4
+board("VR CALIBRATION", TEXT_X, 0, 140, 180, "0.6")
+board(N.join(["Stand in the middle of your play space", "and follow the words in front of you."]),
+      TEXT_X, 0, 122, 180, "0.3")
 MENU = menu_paths.load()
-board(N.join(["Again later, from the menus:",
+board(N.join(["Again later, in the menus:",
               "Height: " + menu_paths.board("Options - Height and Hand Calibration", "Set Height Now", entries=MENU),
-              "Body: " + menu_paths.board("Body Calibration", entries=MENU)]), 0, TEXT_Y, 100, 270, "0.28")
-board(N.join(["Hands: " + menu_paths.board("Hand/Gun Calibration", entries=MENU),
-              "Seated? " + menu_paths.board("Body Calibration", cvar="vr_bodycal_seated", entries=MENU),
-              "Look: " + menu_paths.board("Options - Player Appearance", entries=MENU)]),
-      0, TEXT_Y, 78, 270, "0.28")
-board("Blood edge sizes: " + menu_paths.board("Blood Feedback", entries=MENU), 0, TEXT_Y, 60, 270, "0.23")
+              "Body: " + menu_paths.board("Body Calibration", entries=MENU)]), TEXT_X, 0, 98, 180, "0.26")
+# (its own board: a key's value over 127 characters is cut by qbsp)
+board("Hands: " + menu_paths.board("Hand/Gun Calibration", entries=MENU), TEXT_X, 0, 76, 180, "0.26")
 # over the doorway, where it leads: "{calibration exit}" is VR TUTORIAL at a first start (QC changelevel_touch sends it
 # there until the tutorial has been started once), else VR HUB (the engine, as the room loads: vr_worldtext.cpp)
 board(N.join(["{calibration exit}", "Walk through when you are done."]), 0, -H + 7, DOOR_Z + CASE + 20, 90, "0.33")

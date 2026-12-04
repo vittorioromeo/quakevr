@@ -45,6 +45,11 @@ Flat-screen or VR: wall jump off the ogre; you kick off it and it staggers or is
 Flat-screen or VR: the wall jump sounds like a short dull thump on walls and crates, with a soft body thud on the ogre {tags:flatscreen,vr} {test:walljump_ents}
 Flat-screen or VR: on load the crates stand on the floor, none floating {tags:flatscreen,vr} {test:walljump_ents}
 Flat-screen or VR: in a two-player coop game, fire a few rounds from a gun and drop it; the other player picks it up and his HUD shows the same rounds left. Drop it by a grunt, let it fire, kill it and have the other player pick the gun up: it has what the grunt left in it {tags:vr,flatscreen,multiplayer,weapons} {test:mp_coop_guns}
+Flat-screen: in the start hub, walk into the lookout's ladder and climb it up and over, then back off its top and climb down: both hands always on the ladder's rungs, never on the tower's beams or braces behind it. {tags:flatscreen} {test:vrstart_lookout}
+Flat-screen or VR: in the start hub, a short beam sticks out of the lookout's west side under the deck; with the toolgun hang a rope from it (Spawn > Props > Ropes > Rope, aimed at the ground under the beam): it hangs from the beam to the ground; climb it (flat: walk into it, look up, forward), then jump off its top looking up: you mantle onto the deck through the railing's gap. {tags:vr,flatscreen} {test:vrstart_lookout_rope}
+VR: In the calibration room the front wall is clear of text (the board with where each calibration is in the menus is now on the wall to your right, short: no blood edge sizes); the calibration's own words in front read cleanly. {tags:vr} {test:vrcalibration}
+VR: Floor calibration's panel says to squeeze and keep holding a trigger first, then touch the floor while still holding it; a figure in front of you (your own body, holding controllers) shows it in a loop: its trigger glows red while held, it crouches, touches the floor with that controller, rubs, lets go and stands. {tags:vr} {test:vrcalibration}
+VR: Body calibration's demonstration is your own body model (your build, skin and gloves) holding two controllers instead of the stickman: each pose (arms down, T-pose, forward, up, circles, elbows, wrists) shown by it as in a mirror, its arms reaching its hands. {tags:vr} {test:vrcalibration}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -85,7 +90,7 @@ Flat-screen: force grab (mouse 4) a loose bayonet lying on the floor, a few time
 Flat-screen or VR: run and jump at a tall stack of crates, a live monster or another player and press jump as you meet it: you wall jump off it (a single low crate is still a ledge to climb) {tags:vr,flatscreen} {test:walljump_ents}
 ## Ropes
 Flat-screen or VR: cut the CUT ME rope with the axe or the sword, tilting the blade as you swing: both cut ends show a slanted cut face of lighter inner fibres with a few short loose fibres splaying past it that sway as the rope swings; the face leans the way the blade was held. Save and load: the ends still look cut (chains never cut). {tags:vr,flatscreen,weapons} {test:ropecut}
-Flat-screen or VR: in a Dimension of the Machine map with a hanging rope (misc_rope; Select Campaign), grab it and climb it like a pole: it is drawn once, not twice (the scene loads vrropes' own ropes to compare). {tags:vr,flatscreen,mods} {test:ropes}
+Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
 Flat-screen: swing the axe at the CUT ME rope from a step or two away (aim at it, the overhead swing): it parts with a slanted cut face; the sword cuts it too from a little further back, a gun only pushes it. {tags:flatscreen,weapons} {test:ropecut}
 
 [5. Flat-screen: Enemies, props, gore and mods]
@@ -248,27 +253,19 @@ VR: take a bayonet off the shotgun (or pick a loose one) and throw it point firs
 ## Stabbing and sticking
 VR: Hold a sword by its blade near the point and thrust it point first into a grunt: it stabs and sticks; swing the same hold across or pommel first: a pommel blow. {tags:vr,weapons} {test:embed_stab}
 VR: stab a sword or bayonet gun into a grunt and let go, then grab it on the blade or barrel away from the handle: the hand stays where you grabbed (grabbing near the handle still snaps to it), and once pulled out you keep holding it there. {tags:vr,weapons} {test:embed_stab}
-Stab a living grunt with a blade so it stays in him, let go, then grip its handle again with your fist also against his body: the hand takes the blade (held stuck, then pulled out into your hand), never the grunt himself, and pulling back does not suddenly grab and drag the grunt instead. {tags:vr,enemies,weapons} {test:embed_throw}
 VR: Stab a nailgun with a bayonet into a grunt, keep holding its grip and press eject: the magazine comes out as in the hand; a new one goes in from the other hand. {tags:vr,weapons} {test:embed_stab}
-VR: stab the nailgun (bayonet on) into a grunt and keep holding its grip, then grab its magazine with the other hand and pull: the magazine comes out into your hand as from a gun in the hand {tags:vr,weapons} {test:embed_stab}
 ## Dropping blades
 VR: hold a dagger, a sword and a bayonet shotgun over a stone floor and let go from a still hand, first point down, then level: point down, each sticks upright in the floor by its point, all alike; level, each falls and lies flat, none turns point down and sticks; the bayonet shotgun let go off its grip is never caught in the air by your own body. {tags:vr,weapons} {test:embed_drop}
 
 [12. VR: Enemies, props and gore]
 ## Throwing props and grunts
 VR: throw a crate or the brick at a grunt: it hurts and staggers him; thrown at his face it counts as a head hit and teeth can fly out. {tags:vr,weapons,enemies} {test:throw_props}
-VR: hold a crate or an explosive barrel over your head with both hands and slam it down on a grunt (not only crates now) {tags:vr,enemies} {test:throw_props}
-VR: throw a grabbed grunt hard with both hands: a faster throw sends him further {tags:vr,enemies} {test:grunts_to_throw}
 ## Shoving grunts
-VR: Shove the armed grunt one-handed, then two-handed: it backpedals on its legs with long, lifted steps, each planted foot staying put (no sliding, no hovering), its torso bending back towards you, its free arm wheeling; a beaten one takes 3-4 steps, then goes down. {tags:vr,enemies} {test:stagger_grunt}
 ## Hits on you
-Hold a gun and let a zombie or any monster hit you in melee: it can jolt the gun in your hand, as a grunt's punch does. {tags:vr} {test:pd_jolts}
 VR: find a button that only one gun opens (a weapon-keyed button; no scene puts you at one) and hit it with that gun's butt: it opens; a punch after shooting that gun does not. {tags:vr,weapons} {test:hub_start}
 ## Armed humanoids
 Watch armed grunts with two weapons: they still pair guns with guns and blades with blades, never a rocket launcher, chainsaw or hammer, and a lone shotgun is still held in both hands. {tags:vr} {test:agrunt_dual_guns}
 VR: Walk round the weapon-colour lineup: each nail humanoid's backpack is grey too, and the knights' grey plates read as steel next to their pale blue thunderbolt colour (if the two look alike, say so) {tags:vr,enemies} {test:humscheme_lineup}
-VR: switch your nailgun to lava nails, drop it near the unarmed grunt: it picks it up and fires lava nails at you until the clip is spent {tags:vr,enemies,weapons} {test:agrunt_altammo}
-VR: grab the gun from a dead grunt's hand while it still holds it: it comes into your hand at once. Settings: Combat > Armed Grunts > "Dying With Their Gun". {tags:vr,enemies} {test:agrunt_deathgun}
 ## Survival Arena
 Play the arena a while: it feels good and each new wave starts without a hitch; note anything to improve. {tags:vr,enemies,arena} {test:arena_run}
 Debug > Tools > Arena Wave Editor: build a wave with an armed grunt, dual axes, red armour and infected with shambler, save it, assign it to Normal and play from wave 1: the panel is readable, laser, stick scrolling and panel keys work. {tags:vr,enemies,arena,tools} {test:vrarena_calm}

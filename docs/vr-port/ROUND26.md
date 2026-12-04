@@ -20591,6 +20591,38 @@ retracted as he lands or on a hit.
   which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
   middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
   in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.
+
+## The lookout: flat ladder hands on its rungs; a beam to hang a toolgun rope from (branch agent/lookout, 2026-12-04)
+
+His flat notes (2026-12-03): the vrstart lookout ladder's hands sometimes on the tower's wood behind it; a wooden piece
+out of the lookout's side to hang a toolgun rope from, to climb the lookout by rope.
+
+- **Root cause (ladder)**: the ladder's rungs (y -680..-675) stand a hand's width in front of the tower's north ring
+  beams and cross braces (-690). Thin rungs don't stop the box, so it walks 8 into them and findRungs' probe column sits
+  12 behind the rungs, on the wood: each probe takes the nearest hold, a brace as often as a rung (vr_climb_debug 3: pair
+  92.0/116.9, the brace 12.5 behind; from the test's spot the ladder was never taken). vr_climb.cpp `findRungs`: holds at
+  more than one depth (more than `ladderPlane` 5 apart along the look) are the nearest face's rungs, or the face the
+  hands hold (flatLadderFrame passes the nearest grip's depth): probed again with the column on that face, holds off it
+  dropped. Holds all on one face: as before (vrtutorial, vrtesthall unchanged). `probeRungs` is the old probe loop.
+- **Down from its top**: lowered onto it off the deck (flatLadderMount) found its rungs facing the deck: a free rung's
+  hold faces the body, on the deck behind it. probeRungs (behind only): a rung whose far side is open and is a bar there
+  (a trace back meets its face) faces the drop. The mount's top hand holds the deck's lip (as the tutorial's top).
+- **The rope beam**: vrstart_gen.py build_tower: a joist's end 20 out of the deck's west side (x 1052..1085, y -775..-765,
+  underside 303, `ROPE_BEAM_OUT`), a gap in the west railing at it; banner line "Toolgun: hang a rope from the west beam".
+  Map recompiled (final). A toolgun Rope placed on the ground under its end hangs from it (top 302) to the ground at the
+  default 256 length; a Two-Point Rope works too.
+- **Off the rope onto the deck (flat)**: a jump off a rope now opens the flat mantle's window (vr_climb.cpp ropeJump:
+  `flatJumpAt`, `flatRopeJump`: not held off by the let-go's regrab delay, which outlasted the jump). From the rope's top
+  under the beam's end it mantles onto the beam's top (313) and forward walks on onto the deck. Hung further in under the
+  beam the head meets the beam: hang it at the end (the hint says so).
+- **Tests**: vr_flatladder_test on vrstart (4 cases: up, down from the top, down looking down, push off; each checks
+  every grip's hold on a rung, or the top's lip, `LadderCase::rung0..half`, climb::gripHold): 4/0; flatladder_test.sh
+  all blocks pass (vrtutorial 9/0 + 1/0, vrtesthall 5/0 + 1/0, vrstart 4/0, lookoutrope 5/0). vr_lookout_test (new,
+  vr_lookout_test.cpp): the rope's top at the beam, its end on the ground, taken, climbed, onto the deck: 5/0. Debug menu
+  rows Flat Lookout Ladder / Flat Lookout Rope. Scenes vrstart_lookout, vrstart_lookout_rope. Screenshot
+  review/lookout/lookout_rope_beam.png.
+- **VR**: a headset's hands take whatever hold they reach (no findRungs); not changed. Checklist: the MG rope line
+  replaced by ropes3's (Dawn of the Machine MG3 map6, scene mg3_rope).
 ## ammosync2: a gun's count between players, test 278 proving the sweep fix (branch agent/ammosync2, 2026-12-04)
 
 Follow-up to "One count of a gun's rounds" (agent/ammosync) above.
@@ -20690,3 +20722,42 @@ braid slid; a gripped loose piece wasn't in the middle of the hand; "Blades Cut 
   origin/next), monkey_jump (its jump-off check `dot(hv, hh) >= 0` against the rope's 3 units/s at the hands: the hands
   now push the rope as he leaves it), vr_rope_tip_test (flat) 6/1 (case 6, jumped at from 48 short: not taken; the
   same with vr_rope_hands 0: perhaps the body capsule).
+
+## calibux: the calibration room's front cleared, Floor Calibration's wording and demonstration, the demonstration figure is your body holding controllers (branch agent/calibux, 2026-12-04)
+
+His notes (map vrcalibration, 2026-12-04): the room's world text in front made the calibration's words hard to read, with
+trivia (the blood edge sizes); hold the trigger *before* reaching the floor was not said; a stickman demonstration of the
+floor step; the stickman replaced by the player model posed by IK, holding controllers.
+
+- **Room** (Misc/quakevr/make_vrcalibration_map.py, map rebuilt with --compile): the board and its frame moved from the
+  north wall (ahead of the player) to the east wall (his right), its words cut to the title, one line, and where Height,
+  Body and Hands are in the menus (Seated, Look and Blood edge sizes dropped). Boards split so no worldtext value
+  passes qbsp's 127 characters. `vr_menu_path_check maps/vrcalibration.map`: 3 found, 0 missing.
+- **Floor Calibration** (vr_floorcal.cpp drawPanel; vr_setup.cpp's welcome): "1. Squeeze a trigger and keep holding it.
+  2. Still holding it, touch the floor with that controller. 3. Rub or tap the floor a moment, then let go of the
+  trigger." Its demonstration: caldemo::floorDemo (7 s loop: trigger squeezed standing at 0.6 s, crouch 1-2.6 s, the
+  controller to the floor in front, rubbing 2.7-4.4 s, let go at 4.5 s, up by 6.2 s), facing you from where you looked as
+  the step began (Session::demoYaw); hidden while confirming (the grid).
+- **The figure** (vr_caldemo.cpp/.hpp, new): your own body model (avatar::bodyBuild, your look via viewLookOf) posed by
+  avatar::poseOther under its own key (avatar::demoKey, after the doll slots: firstDollSlot is now a named constant),
+  jointed hands placed from two controller poses by view::solveHands (key view::demoHandsKey = MAX_SCOREBOARD + 1;
+  subjectHands sized for it), curled round the handle, and progs/vrcontroller.mdl in each (Misc/quakevr/make_vrcontroller.py:
+  Show Controller's shapes, a model unit a centimetre, scaled by ViewEntity::scale; skin 1 the trigger lit red, plus a red
+  glow point while held). Drawn from VR_AddMpAvatars; its hands' bones through VR_AliasBonePoses (caldemo::bonePoses), the
+  left controller and hand mirrored through VR_AliasMirrored and the per-axis scale through caldemo::find. Mirror-facing
+  like the stickman: the hand on your left is its right. Body Calibration's ghost (drawGhost -> ghostPose: the stickman's
+  arm directions, a controller at each hand pointing along it) and VR Calibration's standing figure use it; the stickman
+  lines stay only where it can't be drawn (no body or hand model).
+- Debug > Calibration Figure: Floor / Off (`vr_caldemo <off|stand|floor|0..6> [seconds]`: the figure in front of you,
+  optionally held at a time; screenshots).
+- **Pose recordings**: his take analysed in qvr-kit/review/calibux/poserec_analysis.md: the floor offset right within
+  0.5 cm, deep squat at 0.51 of the eye height (the crouch ratio saturates at 0.50: fits him), every lying pose under
+  vr_prone_eye (0.57 m at his scale), sitting and the deep squat over it; kneeling vs squatting, sitting vs deep squat and
+  bent over vs crouched can't be told by the head height. An optional squat calibration would change the crouch by ~2% for
+  him: not added (the head-pitch cue for bent over is the better next step).
+- Tests: `vr_caldemo_test` (12 cases: standing, the floor demo at 0.3/2/3.3/5 s, the seven body poses; the body posed with
+  its head at the pose's, each arm reaching its hand, the hands at their controllers, the trigger lit only while held, the
+  controller at the floor and the pelvis low while rubbing; "caldemo_test: N passed, M failed", 94/0), vr_floorcal_test
+  65/0, mp_test suite --only mp_deathbody 40/0 (the doll slots' keys).
+- Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
+  the rest 3.2 curl frames).

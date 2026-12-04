@@ -2518,16 +2518,41 @@ void ghostArm(int step, int side, float t, glm::vec3& upper, glm::vec3& fore, gl
     }
 }
 
-// The ghost facing the player 1.7 m ahead of where `yaw` looks.
+// The ghost's pose for the demonstration figure (vr_caldemo.cpp): each hand's controller at the stickman's hand,
+// pointing along it, its top up (or ahead, the arm hanging; behind, raised).
+[[nodiscard]] caldemo::Pose ghostPose(int step, float t)
+{
+    caldemo::Pose p;
+    for (int side = 0; side < 2; side++)
+    {
+        const float     sg = side == 0 ? 1.f : -1.f;
+        const glm::vec3 shoulder{-0.01f, 0.19f * sg, 1.42f};
+        glm::vec3       u, f, h;
+        ghostArm(step, side, t, u, f, h);
+        const glm::vec3 wrist = shoulder + u * 0.29f + f * 0.26f;
+        const glm::vec3 ref = za::abs(h.z) > 0.9f ? glm::vec3{h.z > 0.f ? -1.f : 1.f, 0.f, 0.f} : glm::vec3{0.f, 0.f, 1.f};
+        p.grip[side]  = wrist + h * 0.08f;
+        p.point[side] = h;
+        p.up[side]    = glm::normalize(ref - h * glm::dot(ref, h));
+    }
+    return p;
+}
+
+// The ghost facing the player 1.7 m ahead of where `yaw` looks: the demonstration figure (your body holding
+// controllers: the author, 2026-12-04), or where it can't be drawn the stickman.
 void drawGhost(const hands::State& s, int step, float t, float yaw)
 {
+    ghostDrawnFrame = host_framecount;
+    if (caldemo::show(s, yaw, ghostPose(step, t)))
+    {
+        return;
+    }
     const float     m2u = units::metresToUnits();
     const float     k   = units::eyeHeight() / units::modelEyeHeight;
     const glm::vec3 fwd = hands::forward(glm::vec3{0.f, yaw, 0.f});
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
     const glm::vec3 floor{s.head.x, s.head.y, s.head.z - s.headHeight * m2u};
     const glm::vec3 centre = floor + fwd * (1.7f * m2u);
-    ghostDrawnFrame        = host_framecount;
     // A point of the player's own body (forward, left, up; metres of the model) as the ghost facing them shows it: a
     // mirror's image.
     const auto at = [&](const glm::vec3& p)
@@ -3240,6 +3265,21 @@ void setGhostYaw(float yaw)
 int ghostFrame()
 {
     return ghostDrawnFrame;
+}
+
+int demoSteps()
+{
+    return StepCount;
+}
+
+bool demoPose(int step, float t, caldemo::Pose& out)
+{
+    if (step < 0 || step >= StepCount)
+    {
+        return false;
+    }
+    out = ghostPose(step, t);
+    return true;
 }
 
 void drawStandingGhost(float yaw)
