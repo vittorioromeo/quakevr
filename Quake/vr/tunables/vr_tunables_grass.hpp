@@ -9,16 +9,16 @@ namespace qvr
 {
 
 #ifdef QVR_RELEASE
-inline constexpr Tunable vr_grass_bend{"vr_grass_bend", "1.75", tunableValue("1.75")};
-inline constexpr Tunable vr_grass_bend_max{"vr_grass_bend_max", "120", tunableValue("120")};
-inline constexpr Tunable vr_grass_bend_player{"vr_grass_bend_player", "36", tunableValue("36")};
+inline constexpr Tunable vr_grass_bend{"vr_grass_bend", "1", tunableValue("1")};
+inline constexpr Tunable vr_grass_bend_max{"vr_grass_bend_max", "150", tunableValue("150")};
+inline constexpr Tunable vr_grass_bend_player{"vr_grass_bend_player", "20", tunableValue("20")};
 inline constexpr Tunable vr_grass_bend_monster{"vr_grass_bend_monster", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_grass_bend_prop{"vr_grass_bend_prop", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_grass_bend_projectile{"vr_grass_bend_projectile", "20", tunableValue("20")};
 inline constexpr Tunable vr_grass_recover{"vr_grass_recover", "1.8", tunableValue("1.8")};
-inline constexpr Tunable vr_grass_spring{"vr_grass_spring", "0.25", tunableValue("0.25")};
-inline constexpr Tunable vr_grass_bend_root{"vr_grass_bend_root", "0.45", tunableValue("0.45")};
-inline constexpr Tunable vr_grass_crush{"vr_grass_crush", "84", tunableValue("84")};
+inline constexpr Tunable vr_grass_spring{"vr_grass_spring", "0.1", tunableValue("0.1")};
+inline constexpr Tunable vr_grass_bend_root{"vr_grass_bend_root", "0.75", tunableValue("0.75")};
+inline constexpr Tunable vr_grass_crush{"vr_grass_crush", "60", tunableValue("60")};
 inline constexpr Tunable vr_grass_crush_radius{"vr_grass_crush_radius", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_crush_distance{"vr_grass_crush_distance", "1000", tunableValue("1000")};
 inline constexpr Tunable vr_grass_crush_slots{"vr_grass_crush_slots", "40", tunableValue("40")};

@@ -22950,6 +22950,52 @@ if I set the angle to a big value"; "in E1M4 there is a grassy floor texture ...
   dropped on the grass presses the blade under it flat (84, its bottom 0.4 over the floor)). vr_multiview_check 100/0;
   gles_render (-glescompat, -glesnoext: every program compiled, 0 shader errors; its 5 known failures as on next).
 - Perf (e1m3 in the grass, his tunables, quality 2, ThinLTO, --exclusive, real clock, 300 frames, frame ms mean): grasslook's LTO exe grass 0 1.77 / grass 1.98 / walker crossing 2.25; grassbend 1.09 / 1.08 / 1.28 (separate runs: the baselines differ by 0.7 ms, so only the deltas compare: +0.21/+0.48 before, +0.0/+0.19 after; no added cost visible). scratch/grassbend_perf_grasslook.txt, grassbend_perf.txt.
+
+## ogreinvis: monsters never left half through a see-through teleporter (branch agent/ogreinvis, 2026-12-05)
+
+His report (2026-12-05): in E3M2 an ogre appeared partially invisible and no bullet or projectile hit it; reloading
+the quicksave brought it back the same way.
+
+- What it was: ogre #26 stood half through the see-through teleporter at the bottom of the vaults (gate side 0: plane
+  y 412, opening 32..96 x -256..-160, its trigger brush 20 units in front at y 384..392). Its torso was 18 units past the
+  gate's plane, and it had never been carried. The portal view draws what is past a gate's plane at the far side, so
+  he saw the front of the ogre (its arm and chainsaw) on the exit pad next to him, cut off at the plane, while its body
+  was down below. Shots at that picture hit nothing. The save held the ogre in that state (origin 67 430 -234), so it came
+  back on every load.
+- Why: VR_PortalMonsterCross (vr_portals_gates.cpp) carries a monster only while its box overlaps the gate's trigger,
+  and it tested only where the step ended. With e3m2's trigger 20 units in front of the plane, a 40-wide ogre overlaps
+  the trigger with its torso past the plane only for an origin between y 412 and 415. Ogre run steps are 9 to 24 units,
+  so most steps jumped past that window. portalHandles had already told QuakeC's teleport_touch to leave the monster to
+  the engine, and the split-body collision lets a straddling body stand past the plane. Nothing ever moved it.
+  (VR_PortalMonsterCross's swept crossing point was also tested against the opening without slack on the gate's flat
+  axis: a rounding error off it could also miss.)
+- The fix: the trigger counts if the box overlapped it where the step started or where it ended (boxOverlapsAt), and
+  the swept crossing point is projected onto the plane. There is also a safety net, unstickMonster (under
+  vr_portals_unstick, like the player's unstick). A monster stuck in a gate is carried on through if it fits at the far
+  side and the trigger is active; otherwise it is put back in front of the plane. Stuck means stuckInGate: its torso
+  behind a gate's plane over the opening (by up to its depth + 32), its box through the plane or in solid, and not just
+  in front of a two-sided sheet's other face. The net runs at the monster's first tick, so his quicksave loads with the
+  ogre carried out onto the pad, whole and hittable.
+- The invariant: `vr_monster_check [name]` (Debug > Tests, Teleporters: "Check The Monsters"). It flags any live
+  monster that is not drawn and hittable where it is drawn: solid with no model, a model and not solid (a lying zombie
+  excepted), not linked into the world, or stuck in a gate. It prints a `monchk|` line for each and a summary; given a
+  name, it also prints a verdict line. `vr_portals_monster_stick [class] [side] [depth]` puts a walker in his save's
+  state. `vr_portals_monster_steptest <name> [class]` (Debug: "Monster Step Test") steps the first walker of the class
+  into every upright gate side: 3 lanes, torso 1-20 in front, steps of 4-32 units. Each step must end carried by the
+  crossing (not the net), teleported, or short of the plane. It then puts the walker in each gate as a loaded save
+  would have it, which must be got out at its next look.
+- Test: `Misc/quakevr/teleporters/ogreinvis_test.sh <agent> [save]` (e3m2, about 20 s). ogreinvis_step 508/0;
+  ogreinvis_load 33/0 (the ogre stuck in gate 0, saved, loaded: all monsters drawn and hittable after the net's line).
+  Before the fix (the start-or-end overlap reverted): ogreinvis_step 451/57 (57 steps into the gate uncarried, e.g. side
+  0, start 1, step 9 and up); with the net off as well: 447/61 (57 stuck after a step + the 4 as-loaded cases).
+  His quicksave (copy: kit scratch/ogreinvis/quick_e3m2_ogre.sav): before, the ogre was drawn in part on the pad
+  (kit scratch/ogreinvis/before_vr.png). After, "unstuck monster 26: carried on through side 0" at the first tick, the
+  ogre whole on the pad (after_vr.png), shots hit it (flat: 180 -> 114 and 174 health), and at 2 health one rocket
+  killed it. vr_monster_check: 0 flagged. teleporter_edges_test cross, monster: as before. Its vr_portals_monsters 0
+  control unfolded 128.6 units (the expected range is 60-110). That path never reaches the changed code, which runs
+  only for walkers.
+- Not covered: save/load round trips of monsters in gore, armour or ragdoll states. Those states were not the cause,
+  and vr_monster_check's model, solid and link checks cover them generically after any load.
 ## grasslift: a crush lifted straight up or removed springs back like a wake; Gust Speed's help names the new row (branch agent/grasslift, 2026-12-05)
 
 - **The gap (grassbend's open item)**: only horizontal movers leave wake points, so a tuft crushed by something that rose

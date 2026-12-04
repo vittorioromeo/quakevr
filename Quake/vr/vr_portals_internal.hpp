@@ -184,6 +184,7 @@ ClientState&            crossingState(edict_t* ent);
 [[nodiscard]] bool      monsterWalks(edict_t* ent);
 [[nodiscard]] bool      triggerActive(const edict_t* trig);
 [[nodiscard]] bool      overlaps(const edict_t* a, const edict_t* b);
+[[nodiscard]] bool      boxOverlapsAt(const edict_t* a, const glm::vec3& origin, const edict_t* b);
 [[nodiscard]] glm::vec3 carried(const Side& sd, const glm::vec3& p);
 [[nodiscard]] Side      reverseSide(const Side& entry);
 [[nodiscard]] bool      onGate(const Side& sd, const glm::vec3& onPlane, float margin);
@@ -199,6 +200,8 @@ void               crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, Clie
 [[nodiscard]] bool solidAt(edict_t* ent, const glm::vec3& p);
 bool               unstick(edict_t* ent, ClientState& cs);
 void               crossMonster(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, int returnSide = -1);
+[[nodiscard]] int  stuckInGate(edict_t* ent, float* dOut);
+bool               unstickMonster(edict_t* ent, ClientState& cs);
 [[nodiscard]] bool aiGateSide(int gate, Side& out);
 
 } // namespace qvr::portals::detail

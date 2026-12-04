@@ -3542,16 +3542,16 @@ QVR_TUNABLE(vr_walljump_dust_size, "1") // the puff's motes' size and how far ro
 QVR_TUNABLE(vr_walljump_dust_speed, "28") // units/s: the puff's drift out of the wall (along its facing), slowing and settling
 QVR_TUNABLE(vr_walljump_dust_life, "0.7") // s: the puff's motes last about this long, fading
 QVR_TUNABLE(vr_agrunt_ragfire_downmax, "12") // s: an armed humanoid down this long (since it fell) stops firing and gets up, its get-up forced whatever kept it down (its knockdown think lost; ghostgun); a hand holding it excepted; 0 no limit
-QVR_TUNABLE(vr_grass_bend, "1.75") // grass (vr_grass.cpp): how far a thing in the grass bends the blades round it (radians of bend at its middle, before vr_grass_bend_max)
-QVR_TUNABLE(vr_grass_bend_max, "120") // degrees any part of a blade turns at most (pushed, it leans from the root and curves on up); 88 and more: it can lie on the floor, never into it
-QVR_TUNABLE(vr_grass_bend_player, "36") // units: the bend round your own feet (full inside half of it)
+QVR_TUNABLE(vr_grass_bend, "1") // grass (vr_grass.cpp): how far a thing in the grass bends the blades round it (radians of bend at its middle, before vr_grass_bend_max)
+QVR_TUNABLE(vr_grass_bend_max, "150") // degrees any part of a blade turns at most (pushed, it leans from the root and curves on up); 88 and more: it can lie on the floor, never into it
+QVR_TUNABLE(vr_grass_bend_player, "20") // units: the bend round your own feet (full inside half of it)
 QVR_TUNABLE(vr_grass_bend_monster, "1.25") // monsters, other players and items lying in the grass: their bend's reach, times their size's (8 units past their box, 14..44)
 QVR_TUNABLE(vr_grass_bend_prop, "1.25") // physics props, corpses and ragdoll limbs: their bend's reach, times their size's
 QVR_TUNABLE(vr_grass_bend_projectile, "20") // units: a rocket, grenade, nail or other shot low over the grass bends this far round it
 QVR_TUNABLE(vr_grass_recover, "1.8") // s: the grass something walked through takes to stand up again (its wake)
-QVR_TUNABLE(vr_grass_spring, "0.25") // springiness standing up again after a wake or a blast: the overshoot's share (0: eases back, 1: wobbles past upright)
-QVR_TUNABLE(vr_grass_bend_root, "0.45") // the push's share at a blade's root: it leans over from the ground, the rest curving on up to the tip (0: only the tip droops)
-QVR_TUNABLE(vr_grass_crush, "84") // degrees from upright a blade lies under something on it (you, a monster, a crate, a body), splayed out of its tuft (0: no crush; at most 88)
+QVR_TUNABLE(vr_grass_spring, "0.1") // springiness standing up again after a wake or a blast: the overshoot's share (0: eases back, 1: wobbles past upright)
+QVR_TUNABLE(vr_grass_bend_root, "0.75") // the push's share at a blade's root: it leans over from the ground, the rest curving on up to the tip (0: only the tip droops)
+QVR_TUNABLE(vr_grass_crush, "60") // degrees from upright a blade lies under something on it (you, a monster, a crate, a body), splayed out of its tuft (0: no crush; at most 88)
 QVR_TUNABLE(vr_grass_crush_radius, "1") // what a body crushes under it, times its half width (you: 16 units), with a falloff at its edge
 QVR_TUNABLE(vr_grass_crush_distance, "1000") // units: a body crushes the grass under it out to this far from you, fading over the outer quarter (the grass itself fades out at Grass Distance)
 QVR_TUNABLE(vr_grass_crush_slots, "40") // of the 64 bend slots, kept for the nearest bodies crushing the grass (a ragdoll's limbs) before wake points and bends
