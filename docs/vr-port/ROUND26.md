@@ -22123,3 +22123,37 @@ Follows xbowelbow's open item; his pick (2026-12-04): "Fix it".
   (natSkinRetry) or a pole-limited retry: a tuning call.
 - Tests (default 0, after merging origin/next): vr_rigstudio_test_xbowelbow 9/0, _armradius (knight) 5/0, _posekeys 14/0,
   _skinretry (crossbow knight) 5/0; vr_agrunt_test 231 247/0 (both settings), 45 passes.
+
+## calibux2: the calibration figure's poses exact, a black front board with the title, the figure fixed in the world (branch agent/calibux2, 2026-12-04)
+
+His VR notes (2026-12-04 17:21): the figure's shoulders too close together; the poses not exact (arms up not fully
+straight; in the elbow and wrist circles the elbows, forearms and upper arms moved too); the "VR Calibration" title on
+a black screen in front again (the auxiliary text staying on the right); the figure static, just in front of that panel.
+
+- **Exact arms** (avatar::Subject::exactArms, upperWay; vr_avatar.cpp solveArm): for the demonstration figure only, each
+  upper arm exactly along the pose's way at its bone's length, the forearm on to the wrist, the clavicle turned as for a
+  straight arm along the upper arm (a hanging upper arm never shrugs), no stretch, shoulder reach, soft reach or wrist
+  ease. caldemo::Pose::arms / upper / fore (Body Calibration's ghostPose sets them from ghostArm): each wrist goes at
+  shoulder + upper * its length + fore * its length, from the figure's shoulders and bone lengths as last posed (stored in
+  the pose's frame), and the controller is placed so the drawn hand points along the pose's hand way with its wrist
+  exactly there (the hand is rigid on its controller: solved once, turned and moved, solved again). Stand hangs the arms
+  8 degrees out (clear of the model's sides); T-Pose holds the controllers palm down (their tops forward).
+- **Shoulders**: the figure's shoulder offset "out" is never less than the body model's own (defaultArms), whatever a
+  calibration measured; his arm lengths kept. With the default arms the figure's shoulders are 0.38 m apart, the same as
+  your own body's (the stickman's 0.19 m only guesses the first frame now).
+- **Front board** (make_vrcalibration_map.py, map rebuilt with --compile): a black panel in a frame on the north wall
+  (x -48..48, z 16..116, 6 out over the wainscot's bands), "VR CALIBRATION" at its top; the east board lost its title,
+  its other lines moved up. `vr_menu_path_check maps/vrcalibration.map`: 3 found, 0 missing.
+- **The figure's place** (caldemo anchor): fixed in the world when it is first shown (unseen 0.3 s, or the vr_caldemo
+  command begun): 1.7 m ahead of where you looked then, on the floor under you; in the calibration room at the map's
+  place for it, an info_null with "_caldemo" "figure" (0 134 0, angle 270: just in front of the front board, facing the
+  calibration spot, 4.1 m from it). caldemo::textDrop: in the room the calibration's floating words go 0.14 m above the
+  eyes at 0.9 m (about 9 degrees up: before the board, above the figure's head) instead of below them (setup's view
+  texts, Body Calibration's, Floor Calibration's).
+- Tests: `vr_caldemo_test` 170/0 (new: each pose's upper arm and forearm within 3 degrees of the pose's, each wrist at its
+  hand within 1 cm; three motions swept over 48 frames: the arm circles' elbows bent at most 1.3 degrees, the Elbows
+  step's upper arms moved 0.00 degrees while the forearms waved 43, the Wrists step's upper arms and forearms 0.00 while
+  the hands bent 43; in the room the figure at its place; then, placed as anywhere but the room, you turn 90 degrees and
+  walk 1.02 m: it moved 0.000 m and turned 0.0), vr_floorcal_test 65/0, mp_avatarcal 10/0.
+- Open: in the room the figure stands 4.1 m away (his "just in front of the black panel"); closer means moving FIG_Y in
+  the map script (the board stays). Outside the room the words still float below the eyes, over the figure's chest.
