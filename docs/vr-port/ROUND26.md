@@ -21996,3 +21996,38 @@ on origin/next and fixed where they held.
 - The host's own physgun and scale are unchanged (served at once, every frame, as before).
 - Tests: mp toolsync 22/0 (before the fix 15/3), mp cmdguard 11/0, toolsync_split_test 30/0, toolact_check 38/0,
   toolgun_physgun_ragdoll_test PASS, toolgun_fire_test PASS.
+
+## Dying humanoids' last shots keep their gun's fire rate and clip (deathrof) (branch agent/deathrof, 2026-12-04)
+
+His note (2026-12-04): dying enemies' random shots sometimes came faster than the weapon can fire; keep them random and
+uneven, but never past the weapon's rules.
+
+- **Rule** (vr_armedgrunt_deathgun.cpp, `Refire`, `ShotGap`, `FirstShotAt`): a deathgun last shot comes at least its
+  gun's refire after the gun's last shot, the same gun's refire as in your hand (weapons.cpp's attack_finished, no rune):
+  shotgun 0.5, super shotgun 0.7 (AD's widowmaker its cvar), nailguns / thunderbolt / laser cannon 0.1 (their frames),
+  grenade and proximity launchers 0.6, rocket launcher 0.8, enforcer's rifle 0.3, burst rifle its cycle over its rounds
+  (0.17), nail pistol / flare gun / revolver their cooldown settings, AD soldiers' guns their `refire` (a stream's `rate`),
+  the plasma gun and plasma balls `VR_AG_FireInterval`. Gap = max(0.12, refire) + up to 0.3 s at random (before: 0.12 +
+  up to 0.3, the same random draw), so the pace stays uneven. The first last shot also waits out the refire after the
+  gun's last living shot (`.vr_ag_kick_at`, per gun). The hold time grows to fit the slower shots.
+- **Clip**: the last shots to come are cut to the shots its clip holds (the super shotgun's two shells a shot, a
+  flamer's two rounds); each shot still stops on an empty clip, as before. A replacement's own (native) gun has no clip.
+- Covers every death path that holds the gun (procedural, ragdoll, burning/poison, shot/nail staggers): they all fire
+  through `LastShot`. Beheaded/headshot deaths drop the gun at once (no shots), as before; a second gun drops at once
+  (only one gun fires dying), so "each gun its own clock" is the prop's own `.vr_ag_kick_at`.
+- **Review L4** (opposite barrel/target vectors normalize to zero): CONFIRMED only in the exact case: the first last shot
+  pulls its arm's direction half way to its killer (`fw * 0.5 + to * 0.5`); pointing exactly away gives a zero vector.
+  With `vr_agrunt_deathgun_wild` 0 the zero `vr_ag_rf_dir` made `VR_AG_ShootProp` aim straight at its target (an aimed
+  shot, not a crash); with wild > 0 the angles of a zero vector fired along the world's +x. Fixed: a direction under 0.5
+  long falls back to its arm's own.
+- **Stats** (`deathgunStats`): gaps, tooFast, slowed (the gaps the old random gap alone would have made too short:
+  "before"), leastRatio, lastRefire, capped.
+- **Test** `vr_agrunt_test 271` case 8 (vr_armedgrunt_deathgun_test.cpp): 4 deaths with each of shotgun, super shotgun,
+  nailgun, super nailgun, nail pistol, revolver, burst rifle, enforcer's rifle, grenade and rocket launchers,
+  thunderbolt (chance 1, up to 6 shots): no gap shorter than the refire, never more shots than the clip. 271: 19 passed
+  0 failed (seed 1, merged tree): too fast 0 for every gun; shortest gap 1.01x (rocket launcher) to 1.81x its refire;
+  gaps the old pace alone would have made too short ("before"): shotgun 11, revolver 8, burst rifle 2, enforcer's rifle
+  2, grenade launcher 11, rocket launcher 9, nail weapons / nail pistol / thunderbolt 0 (already slower than their
+  refire); the super shotgun's clip of 2 fires once (4 deaths cut to 1 shot). The test clears dying grenades/rockets
+  before the next spawn and gives up (FAIL) on a grunt never standing armed in 5 s (a run sat waiting after the grenade
+  launcher before that).
