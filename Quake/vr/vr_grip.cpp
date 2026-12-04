@@ -25,6 +25,7 @@
 #include "vr_gripfit.hpp"
 #include "vr_held.hpp"
 #include "vr_physics.hpp"
+#include "vr_progs.hpp"
 #include "vr_props.hpp"
 #include "vr_geom.hpp"
 #include "vr_units.hpp"
@@ -597,7 +598,13 @@ glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const flo
     h.taken.pos              = {offset.x, -offset.y, offset.z};
     h.taken.rot              = glm::transpose(handAxes) * held::axesFromAngles(e->v.angles, h.prop.brush);
     bool byHandle            = false;
-    if (caught && h.prop.slot >= 0)
+    // (bayonet5, his flat note vrtesthall_2026-12-03_23-40-45: a loose bayonet held "floating", handle up beside the
+    // fist. A flat-screen player's hand never closes where it chose to: H's take, a stuck blade pulled out back into
+    // the hand, a pickup's take all kept the prop's turn as it lay, the handle 9.5 cm off the fist. His every take of a
+    // thing with a handle is by its handle, as a force grab's catch; not an as-held one, `fit` false: the skewer's.)
+    const bool flat = player && !player->free && fit &&
+                      progs::fieldFloatOr(player, progs::fields().vr_flatscreen, 0.f) != 0.f;
+    if ((caught || flat) && h.prop.slot >= 0)
     {
         const Settings s = settingsOf(h.prop.slot, left);
         if (s.handleFrom != s.handleTo)
@@ -660,7 +667,9 @@ glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const flo
             const float t = za::clamp(glm::dot(cp - p0, p1 - p0) / za::max(glm::dot(p1 - p0, p1 - p0), 1e-6f), 0.f, 1.f);
             const float across = glm::dot(glm::normalize(p1 - p0), glm::normalize(h.frame.channelDir));
             Con_Printf("grip: %s %d's handle %.2f cm from the grip channel's point, along it %.2f\n",
-                       caught ? "caught" : "taken",
+                       caught     ? "caught"
+                       : byHandle ? "taken by its handle"
+                                  : "taken",
                        num,
                        glm::distance(cp, p0 + (p1 - p0) * t) / units::metresToUnits() * 100.f,
                        across);
