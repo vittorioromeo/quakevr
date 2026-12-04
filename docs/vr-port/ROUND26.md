@@ -21899,3 +21899,23 @@ His note (start map, flat): Create Server showed "room service off", so no port 
 - Tests: mp_test nat 20/0 (new: off by setting, not found, silent service; the existing reachable / not reachable / old
   service cases unchanged). Flat screenshots of the page (off; on with a service not found): scratch/roomsvc_menu_crop.png.
 - For him: his own config still has vr_mp_room 0 -- turn Room Codes On on the Create Server page once (it is saved).
+## Review check: toolgun networking, H2 H3 M9 M10 C3 (branch agent/rvtool, 2026-12-04)
+
+The external review of 2026-12-04 (kit scratch/fb1127n/review_gemini_1204.md), its toolgun/networking findings checked
+on origin/next and fixed where they held.
+
+| Finding | Verdict | Evidence | Fix | Test |
+|---|---|---|---|---|
+| H2 remote physgun/scale floods the command budget | CONFIRMED | mp toolsync before the fix: B's 4 s wobbling drag, `mp_cmds used=234 dropped=180`; the dropped included his freeze (the server never froze it: "timed out waiting for B's freeze served") | a remote client's DragMove and Scale streamed at most 20 a second (`Stream`, `stream()`/`flushStream()` in vr_toolgun_physgun.inc; the newest held back, sent once its gap passes, before the DragEnd, as the scale handle is let go or the tool changes; an unchanged scale not re-sent); `vr_toolact drag_end` always runs past an empty budget (vr_server.cpp VR_ClientCommandBudget) | mp toolsync: `used=105 dropped=0 least=54` |
+| H3 dragFrame drops the hold without a DragEnd | CONFIRMED | `!aim.valid` (hands state invalid) or `!readEntity` (a remote client's copy of the entity gone: out of his packets) cleared `tg().drag` with no DragEnd: the server kept it pinned. mp toolsync before: after a 30-frame aim dropout "holds nothing" | no aim: the hold kept where it is (no move sent) till the aim is back or the trigger is let go; the entity gone from view: `dragEnd(false)` | mp toolsync: "after a tracking dropout mid-drag B's physgun still holds it", then his freeze served |
+| M9 wireText quotes texts unchecked | PARTLY | client to server: Cmd_ExecuteString runs one command (no `;` split) and a received token never holds a quote or newline, so a client spoils only his own action; server to client (vr_toolact_reply is a stufftext, run through Cbuf): an entity's classname/model/key (the Pick's answer) with a newline (a BSP entity value may hold one) or a quote would run as commands on the client | wireText refuses a text with `"`, `\n` or `\r` (the console has no escape; refused, never altered); fromArgs refuses a command with more arguments than its texts (a broken quote: an old or forged sender), both sides. Old demos' replies were well formed: unchanged | toolact_check 38/0 (new: the two bad texts not sent, an extra argument refused, the box's 5th still read) |
+| M10 brushAction ignores r.sent | REFUTED | a remote client never reaches it: toolgun's frame stops the Brush tool for `!hosting()` ("works on the host's game only") till the boxes are networked; only `vr_toolact_wire 1` sends one, and a sent create has no server id to hold, so failure is the right answer | comment only | - |
+| C3 numbers()/fromNumbers() drift guard | CONFIRMED (cleanup) | `out[n++]` with no bound | `numberCount` computed from the fields (static_assert), writes/reads bounded, both return their count (ZA_ASSERT; toolact_check checks it) | toolact_check |
+
+- Also: `vr_toolgun_status` on a remote client holding something was a Host_Error (`EDICT_NUM: bad number`: no server
+  edicts there); now read from his copy (readEntity). Found by the H3 test.
+- Test aids: `vr_toolgun_test_aim wobble <units>` (the test aim sways up and down, a hand never still) and
+  `vr_toolgun_test_aim dropout <frames>` (no aim for that many frames). Test-only, so not in the Debug menu.
+- The host's own physgun and scale are unchanged (served at once, every frame, as before).
+- Tests: mp toolsync 22/0 (before the fix 15/3), mp cmdguard 11/0, toolsync_split_test 30/0, toolact_check 38/0,
+  toolgun_physgun_ragdoll_test PASS, toolgun_fire_test PASS.
