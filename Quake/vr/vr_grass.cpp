@@ -754,6 +754,8 @@ void buildForWorld(const qmodel_t* model)
     za::Vector<GrassInstance> packed;
     packed.reserve(generated);
     state.chunks.reserve(buckets.size());
+    za::U32 bestLand  = 0;
+    za::U32 bestWater = 0;
 
     for (const auto& [key, list] : buckets)
     {
@@ -781,6 +783,33 @@ void buildForWorld(const qmodel_t* model)
             }
         }
         state.chunks.pushBack(chunk);
+
+        // The samples (vr_grass_goto, vr_grass_test): a blade amid the chunk with the most grass (and kelp).
+        za::U32 land = 0;
+        for (const BuiltBlade& blade : list)
+        {
+            land += blade.inst.lightTint.a > 0.f ? 1u : 0u;
+        }
+        const za::U32 water = chunk.count - land;
+        for (int kind = 0; kind < 2; ++kind)
+        {
+            const za::U32 have = kind == 0 ? land : water;
+            za::U32&      best = kind == 0 ? bestLand : bestWater;
+            if (have <= best)
+            {
+                continue;
+            }
+            best         = have;
+            za::U32 seen = 0;
+            for (const BuiltBlade& blade : list)
+            {
+                if ((blade.inst.lightTint.a > 0.f) == (kind == 0) && seen++ == have / 2)
+                {
+                    (kind == 0 ? state.sampleLandPos : state.sampleWaterPos) = glm::vec3{blade.inst.posHeight};
+                    break;
+                }
+            }
+        }
     }
 
     GL_GenBuffersFunc(1, &state.vbo);
@@ -1516,6 +1545,22 @@ void testFrame()
     }
 }
 
+namespace
+{
+// vr_grass_goto [land|water]: you stand on this map's first grass blade (or kelp), to look at it (Debug menu).
+void goto_f()
+{
+    const bool water = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "water");
+    if (!(water ? state.hasWaterSample : state.hasLandSample))
+    {
+        Con_Printf("vr_grass_goto: no %s on this map (vr_grass 1, a map with grassy floors)\n", water ? "kelp" : "grass");
+        return;
+    }
+    const glm::vec3& p = water ? state.sampleWaterPos : state.sampleLandPos;
+    Cbuf_AddText(va("setpos %.1f %.1f %.1f\n", p.x, p.y, p.z + 25.f));
+}
+} // namespace
+
 void init()
 {
     if (state.commandsRegistered)
@@ -1524,6 +1569,7 @@ void init()
     }
     state.commandsRegistered = true;
     Cmd_AddCommand("vr_grass_info", info_f);
+    Cmd_AddCommand("vr_grass_goto", goto_f); // vr_grass_goto [land|water]
     Cmd_AddCommand("vr_grass_test", test_f); // vr_grass_test [grassy map] [map without grass]
     Cmd_AddCommand("vr_grass_scan", test_f); // vr_grass_scan <map...>: each map's matched textures and blades
 }

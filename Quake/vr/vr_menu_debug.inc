@@ -562,6 +562,17 @@ za::Vector<Item> pageDebugLogging()
         command("Water Drips: Soak Everything Near", "vr_drips_soak")
             .help("vr_drips_soak: you, your hands and weapons and everything within 512 units soaked, as if just out of "
                   "the water: their drips, tapering off as they dry. vr_drips_info lists what is wet."),
+        command("Grass: Info", "vr_grass_info")
+            .help("vr_grass_info: this map's grass (Options > Graphics > Grass): its blades, chunks and buffer size, the "
+                  "textures it grew on, what the last frame drew and its bend emitters and blasts."),
+        command("Grass: Go to Grass", "vr_grass_goto land")
+            .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
+        command("Grass: Go to Kelp", "vr_grass_goto water")
+            .help("vr_grass_goto water: you stand on this map's first kelp under water, when it has some."),
+        command("Grass Test", "vr_grass_test")
+            .help("vr_grass_test [grassy map] [plain map]: loads the grassy map, the plain one and the grassy one again; "
+                  "checks every blade is on a floor of a matched texture (never a wall, sky or liquid), that the blades "
+                  "at your feet bend and a blast's ring does, then that Grass off frees everything."),
         row(opt::vr_debug_grasp),
         row(opt::vr_debug_collect_fx),
         command("Check Last Pose", "vr_pose_check")
