@@ -73,8 +73,7 @@ constexpr float       muzzleX = 33.1f; // the add-ons stop short of the muzzle (
 const glm::vec3 canisterBack{5.f, 0.f, 3.4f}, canisterFront{12.f, 0.f, 3.4f};
 constexpr float canisterRadius = 1.9f;
 const glm::vec3 inletBoss{-11.5f, 0.f, 4.25f}; // (Vittorio, 2026-10-19: back near the stock; the underside z 4.4 there)
-const glm::vec3 inletAt{-12.4f, 0.f, 2.25f};
-const glm::vec3 inletDir{-0.42f, 0.f, -0.91f};
+const glm::vec3 inletAt{-12.4f, 0.f, 2.25f};   // (the hose leaves it down and back: -0.42 0 -0.91)
 const glm::vec3 pilotAt{31.2f, 0.f, 5.6f};
 
 // The fumigator's poison sprayer: a model of its own (Misc/quakevr/make_fuelguns.py, from his mockup:

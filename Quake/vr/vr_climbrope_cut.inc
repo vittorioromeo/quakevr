@@ -9,7 +9,7 @@
 
 constexpr int cutParticleColor = 20; // Quake's palette: the brown ramp (the rope's fibres)
 constexpr int cutParticleCount = 24;
-int           cutsDone         = 0; // seat-shared: the server's cuts since the map loaded (vr_rope_cut_test)
+int           cutsDone         = 0; // seat-shared: the server's cuts, ever (tests count the new ones: across loads too)
 
 // Rope entity `e`'s fields set as rope `r` lies now (a saved game makes it again from them: hung from the entity's
 // origin as long as it is, or loose).
@@ -210,15 +210,7 @@ bool cutRope(const CutAsk& c)
         part.faceDir[e] = endOut(part.p, e);
     }
     part.sentAt = -1e9;
-    if (rp->carryClient >= 0 && static_cast<za::SizeT>(rp->carryPoint) > j)
-    {
-        const int k      = rp->carryPoint - static_cast<int>(j); // (its index in the part, from the cut)
-        part.carryClient = rp->carryClient;
-        part.carryHand   = rp->carryHand;
-        part.carryPoint  = anchored ? static_cast<int>(m) - 1 - k : k;
-        rp->carryClient  = -1;
-    }
-    edict_t* e = box3d::spawnClass("vr_rope", part.top, glm::vec3{0.f});
+    edict_t* e  = box3d::spawnClass("vr_rope", part.top, glm::vec3{0.f});
     if (!e)
     {
         return false;
@@ -228,7 +220,17 @@ bool cutRope(const CutAsk& c)
     rp            = ropeOf(c.rope); // (spawning may have made ropes: found again)
     if (!rp)
     {
+        ED_Free(e); // (rvrope L1: no part made, no edict left behind)
         return false;
+    }
+    // (rvrope L1: the carried loose rope moves to the part only once the cut is sure: a failed spawn keeps it held)
+    if (rp->carryClient >= 0 && static_cast<za::SizeT>(rp->carryPoint) > j)
+    {
+        const int k      = rp->carryPoint - static_cast<int>(j); // (its index in the part, from the cut)
+        part.carryClient = rp->carryClient;
+        part.carryHand   = rp->carryHand;
+        part.carryPoint  = anchored ? static_cast<int>(m) - 1 - k : k;
+        rp->carryClient  = -1;
     }
 
     // The rope cut: the part above the cut, from its top as before.
