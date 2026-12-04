@@ -117,10 +117,18 @@ constexpr int    maxPieces   = 64;
 constexpr float  sentMoved   = 0.25f; // units a point moves before the rope is sent again
 constexpr double refreshTime = 0.5;   // seconds between two sends of a rope at rest (a lost datagram)
 constexpr float  longestStep = 1.f / 120.f;
-constexpr int    maxSteps    = 8;     // a frame's steps at most (a long frame: longer steps)
-constexpr float  handRadius  = 3.f;   // units: a hand's sphere pushing the rope
-constexpr float  shotReach   = 2.f;   // units beyond the rope's thickness a shot pushes it from
-constexpr float  maxKick     = 400.f; // units/s a shot gives a point at most
+constexpr int    maxSteps    = 8; // a frame's steps at most (a long frame: longer steps)
+// (ropephys, his VR note 2026-12-04: "the hand feels like it's touching the rope way before than it should") units: a
+// hand's sphere pushing the rope where it has no reach body of its own (box3d::handReaches: the open hand's or fist's
+// real box, the held weapon's hull; without Box3D, vr_rope_shapes 0): a hand's half thickness (was 3, 11 cm across)
+constexpr float handRadius = 1.5f;
+// (ropephys) units past a rope's drawn surface (its thickness' half) a hand, a body or a weapon touches it from: every
+// contact model's (the hands' shapes, the players' bodies, the weapons, the props)
+constexpr float touchSkin         = 0.25f;
+constexpr float looseLengthShare  = 0.02f; // (ropephys) of its rest a loose piece's pieces stay within when pushed
+constexpr int   looseLengthRounds = 4;     // ... the passes holding them so (verlet::limitPieces)
+constexpr float shotReach         = 2.f;   // units beyond the rope's thickness a shot pushes it from
+constexpr float maxKick           = 400.f; // units/s a shot gives a point at most
 constexpr float chainHitGrow = 1.f; // (ropes8c) units beyond a chain's thickness its links stop a shot, a nail or a blow
 constexpr float maxHandSpeed  = 1000.f; // units/s a hand's speed counts at most (a teleport: none)
 constexpr int   flagChain     = 1;      // QVR_SVC_CLIMBROPE's flags: drawn as a chain
@@ -257,21 +265,24 @@ struct HandSeen
 // seat-shared: the server's, per player
 HandSeen handsSeen[MAX_SCOREBOARD][2];
 
-// This frame's pushing hands (a sphere each, with its speed).
+// This frame's pushing hands (a sphere each, with its speed; its player, client + 1, and hand).
 struct Pusher
 {
     glm::vec3 at{0.f};
     glm::vec3 vel{0.f};
+    int       player{0};
+    int       hand{0};
 };
 
 struct RopeScratch
 {
     za::Vector<Pusher>        hands;
     za::Vector<glm::vec3>     smooth; // the client's curve through a rope's points
+    za::Vector<float>         braid;  // (ropephys) the braid's place along it at each of them (braidNodes)
     za::Vector<gfx::TubeRing> rings;
     auto                      members()
     {
-        return qvr::mem::list(hands, smooth, rings);
+        return qvr::mem::list(hands, smooth, braid, rings);
     }
 };
 // seat-shared: scratch
@@ -287,7 +298,10 @@ struct ClientRope
     double                shownTime{-1.0}; // the client time it was made for (-1: to make again)
     float                 thickness{1.5f};
     bool                  chain{false};
-    bool                  pole{false}, metal{false}; // (ropes7) a climbing pole, of metal or wood
+    // (ropephys) each piece's longest length seen while it had this many points: its rest, as the server holds it (a
+    // piece never stretches past it): the braid's place along it (braidNodes)
+    za::Vector<float> pieceMost;
+    bool              pole{false}, metal{false}; // (ropes7) a climbing pole, of metal or wood
     bool           monkey{false};   // (ropes7) traversed hanging under it: the legs hang (vr_avatar_climb.cpp ropeFoot)
     bool           modelled{false}; // (sysprefs2) drawn by another entity's model: not drawn here
     coil::Cord     cord;
@@ -906,7 +920,7 @@ void pushOutOfBox(Rope& r, za::SizeT i, const glm::vec3& mins, const glm::vec3& 
 // Point `i` of `r` put out of a hand's sphere, taking its speed along the way out.
 void pushOutOfSphere(Rope& r, za::SizeT i, const Pusher& hand, float h)
 {
-    const float     rad = handRadius + r.params.thickness * 0.5f;
+    const float     rad = handRadius + r.params.thickness * 0.5f + touchSkin;
     glm::vec3&      q   = r.p[i];
     const glm::vec3 d   = q - hand.at;
     const float     len = glm::length(d);
@@ -954,14 +968,46 @@ void gatherHands(float dt)
                 vel = glm::vec3{0.f};
             }
             seen = HandSeen{at, true};
-            scratch.hands.pushBack(Pusher{at, vel});
+            scratch.hands.pushBack(Pusher{at, vel, c + 1, h});
         }
     }
 }
 
 #include "vr_climbrope_touch.inc"
 
-// What meets `r` this frame: the bodies (players, monsters, props: their boxes) and the hands. (ropepush) With
+// (ropephys, his VR note 2026-12-04: "the player body can touch the rope from very far away": a player's box is 32
+// units across, his pushed a rope 16 units, 61 cm, off his middle) A player's body against `r`: the upright capsule his
+// physics body is (vr_box3d_player_radius, the same with or without Box3D's world) from his feet to his head, by its
+// shape along the rope's pieces as the weapons are (pieceTouch: the rope's thickness and touchSkin), moving at his
+// velocity.
+void bodyTouch(Rope& r, const edict_t* e, float h, float dt)
+{
+    const float     round = za::max(vr_box3d_player_radius.value, 1.f) * 0.01f * units::metresToUnits();
+    const glm::vec3 mins = vecOf(e->v.absmin), maxs = vecOf(e->v.absmax), vel = vecOf(e->v.velocity);
+    const float     x = 0.5f * (mins.x + maxs.x), y = 0.5f * (mins.y + maxs.y);
+    const float     z0 = mins.z + round, z1 = za::max(maxs.z - round, z0 + 0.1f);
+    const glm::vec3 pts[2] = {{x, y, z0}, {x, y, z1}};
+    const float     rad    = r.params.thickness * 0.5f + touchSkin;
+    const float     grow   = round + rad + glm::length(vel) * dt + 1.f;
+    for (za::SizeT j = 0; j + 1 < r.p.size(); j++)
+    {
+        const glm::vec3 plo = glm::min(r.p[j], r.p[j + 1]), phi = glm::max(r.p[j], r.p[j + 1]);
+        if (phi.x < x - grow || plo.x > x + grow || phi.y < y - grow || plo.y > y + grow || phi.z < z0 - grow ||
+            plo.z > z1 + grow)
+        {
+            continue;
+        }
+        glm::vec3 push{0.f};
+        float     t = 0.f;
+        if (pieceTouch(pts, 2, round, r.p[j], r.p[j + 1], rad, vel * dt, push, t))
+        {
+            pushPiece(r, j, t, push, vel, h);
+        }
+    }
+}
+
+// What meets `r` this frame: the bodies (players by their capsules, bodyTouch; monsters, props: their boxes) and the
+// hands. (ropepush) With
 // vr_rope_shapes, Box3D's props by their shapes (not their boxes) and the hands, held weapons and carried things along
 // the pieces (touchRope); `dt` the frame.
 void disturb(Rope& r, float h, float dt)
@@ -994,6 +1040,11 @@ void disturb(Rope& r, float h, float dt)
         if (num <= svs.maxclients && climb::ropeLetGoPass(e, r.self))
         {
             continue; // (ropes14: let go of it a moment ago: his body passes it, not pushing it aside)
+        }
+        if (num <= svs.maxclients)
+        {
+            bodyTouch(r, e, h, dt); // (ropephys: his body's capsule, not his box)
+            continue;
         }
         const glm::vec3 mins = vecOf(e->v.absmin), maxs = vecOf(e->v.absmax), vel = vecOf(e->v.velocity);
         for (za::SizeT i = 0; i < n; i++)
@@ -1646,6 +1697,14 @@ void step(Rope& r, float dt)
         verlet::holdLengths(r.p.data(), r.pinned.data(), n, r.rest.data(), iterations, pr.stiffness);
     }
     disturb(r, h, dt);
+    if (r.loose)
+    {
+        // (ropephys, his VR note 2026-12-04: free pieces pushed "sometimes appear to sort of like shrink, and the
+        // braiding sort of like moves") A loose piece keeps its length when pushed: the pushes bunched its pieces
+        // shorter than their rest (holdLengths only pulls), its drawn length and its braid going with them. Each piece
+        // held within looseLengthShare of its rest, longer or shorter (no speed from it).
+        verlet::limitPieces(r.p.data(), r.prev.data(), r.pinned.data(), n, r.rest.data(), looseLengthShare, looseLengthRounds);
+    }
     verlet::collide(r.p.data(), r.prev.data(), r.from.data(), r.pinned.data(), n, pr.thickness * 0.5f, 0.6f, nullptr, nullptr, true);
     for (za::SizeT i = r.loose ? 0 : 1; i < n; i++)
     {
@@ -8046,6 +8105,37 @@ void smoothInto(const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& out)
     }
 }
 
+// (ropephys, his VR note 2026-12-04: "The braiding should be consistent, and the [length] should be consistent") The
+// braid's place along `c` (drawn through `p`, its points as shown) at each of smoothInto's points: each piece's rest
+// (its longest seen: ClientRope::pieceMost), cut in four, so the strands stay on the rope's material as it bends or
+// bunches (not slid along by the curve's length changing).
+void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>& out)
+{
+    out.clear();
+    const za::SizeT n = p.size();
+    if (n < 2)
+    {
+        return;
+    }
+    if (c.pieceMost.size() != n - 1)
+    {
+        c.pieceMost.assign(n - 1, 0.f);
+    }
+    constexpr int cuts = 4; // (smoothInto's)
+    float         s    = 0.f;
+    for (za::SizeT j = 0; j + 1 < n; j++)
+    {
+        c.pieceMost[j]    = za::max(c.pieceMost[j], glm::distance(p[j], p[j + 1]));
+        const float piece = c.pieceMost[j];
+        for (int k = 0; k < cuts; k++)
+        {
+            out.pushBack(s + piece * static_cast<float>(k) / cuts);
+        }
+        s += piece;
+    }
+    out.pushBack(s);
+}
+
 [[nodiscard]] coil::Style styleOf(const ClientRope& c)
 {
     coil::Style s;
@@ -9769,6 +9859,8 @@ void drawGhost()
         g.built = host_framecount;
         smoothInto(c.p, scratch.smooth);
         c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
+        braidNodes(c, c.p, scratch.braid);
+        c.cord.alongNodes(scratch.braid.data(), scratch.braid.size());
         const bool built = c.cord.build(vecOf(r_refdef.vieworg), scratch.rings, c.sides);
         c.batch          = built ? gfx::uploadTube(scratch.rings) : gfx::TubeBatch{};
     }
@@ -9840,6 +9932,8 @@ void drawOpaque()
                 c.builtFrame = host_framecount;
                 smoothInto(q, scratch.smooth);
                 c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
+                braidNodes(c, q, scratch.braid);
+                c.cord.alongNodes(scratch.braid.data(), scratch.braid.size());
                 const bool built = c.cord.build(eye, scratch.rings, c.sides);
                 if (built)
                 {
@@ -9854,6 +9948,8 @@ void drawOpaque()
             QVR_PROFILE("climbable ropes build");
             smoothInto(shownOf(c), scratch.smooth);
             c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
+            braidNodes(c, shownOf(c), scratch.braid);
+            c.cord.alongNodes(scratch.braid.data(), scratch.braid.size());
             const bool built = c.cord.build(vecOf(r_refdef.vieworg), scratch.rings, c.sides);
             if (built)
             {

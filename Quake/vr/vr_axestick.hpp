@@ -56,7 +56,7 @@ void say(const char* fmt, ...);
 // One answer for a blade in a hand, thrown or stuck, weapon or prop (sysauditB: a carried bayonet stabs as the dagger).
 [[nodiscard]] int bladeHow(edict_t* ent);
 
-// Whether `ent`'s blade (bladeHow's, as it is drawn now) is sharp at `at` (world; a climbable rope's cut, vr_rope_cut):
+// Whether `ent`'s blade (bladeHow's, as it is drawn now) is sharp at `at` (world; a climbable rope's cut, ropecut):
 // a point past its Blade Start on its line from the hand to its tip, an edge on its head's half (past 55% of the line
 // from its handle's end to its head, as a held axe's). `line`: that line's way (the cut face's, unit). sysauditB2: a
 // thrown or carried blade cuts a rope as one in a hand does.

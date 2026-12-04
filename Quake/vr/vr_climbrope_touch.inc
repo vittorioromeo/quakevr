@@ -197,7 +197,7 @@ void pushPiece(Rope& r, za::SizeT j, float t, const glm::vec3& push, const glm::
     }
 }
 
-// Whether the held weapon `model` in `player`'s (client + 1) hand `hand` is sharp at `at` (vr_rope_cut): a pointed
+// Whether the held weapon `model` in `player`'s (client + 1) hand `hand` is sharp at `at` (ropecut): a pointed
 // blade's (weapons.txt embed 1: the swords, the dagger, the lance) past its blade's start (Blade From, else the sword
 // kind's), an edged one's (embed 2: the axes) on its head (past 55% of the line from the hand to its tip), the
 // chainsaw's bar (past 30%), a gun's bayonet or dagger (past 85%). Blunt weapons (the hammers, the maces, the crowbar,
@@ -259,8 +259,8 @@ void pushPiece(Rope& r, za::SizeT j, float t, const glm::vec3& push, const glm::
 
 // A held weapon, or a blade on its own (a thrown or carried one: sysauditB2, axestick::sharpAt, its own way fast enough
 // too: one lying about doesn't cut a rope swung into it), met piece `j` of rope `r` (entity `self`) at `at` (`t` along
-// it) going at `vel`: a cut asked for there if its sharp part met it fast enough across it (vr_rope_cut,
-// vr_rope_cut_speed). A rope's, not a chain's nor a pole's.
+// it) going at `vel`: a cut asked for there if its sharp part met it fast enough across it
+// (vr_rope_cut_speed). A rope's, not a chain's nor a pole's.
 void cutCheck(const Rope&               r,
               int                       self,
               za::SizeT                 j,
@@ -270,7 +270,7 @@ void cutCheck(const Rope&               r,
               float                     dt,
               const box3d::RopeToucher& tc)
 {
-    if (vr_rope_cut.value == 0.f || r.params.pole || r.params.chain || dt <= 0.f)
+    if (r.params.pole || r.params.chain || dt <= 0.f)
     {
         return;
     }
@@ -469,19 +469,19 @@ void            riderBlades(const Rope& r, float dt)
 // not push it; this rope's rider's and carrier's own weapons cut it, not push it.
 void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3& hi)
 {
-    const za::SizeT n   = r.p.size();
-    const float     rad = r.params.thickness * 0.5f;
-    glm::vec3       push{0.f};
-    float           t = 0.f;
-    // (bugsweep) An empty hand slower than vr_rope_hand_push_speed rests against the rope instead of pushing it: a hand
-    // reaching for a rope pushed it out of its grip's reach along the pieces (rope_climb_test's rope_short: no hand on
-    // it; monkey_jump), where the points alone (vr_rope_shapes 0) let it through.
-    const float handPush = za::max(vr_rope_hand_push_speed.value, 0.f);
+    const za::SizeT n = r.p.size();
+    // (ropephys, his VR note 2026-12-04: "there shouldn't be a minimum velocity for the hand or anything else to
+    // interact with the rope, but the rope hitbox should be smaller and more accurate") Everything touches the rope at
+    // its drawn surface and a skin (touchSkin), at any speed: the hands by their reach bodies' real shapes (the open
+    // hand's or fist's box) as the weapons by their hulls, a hand's sphere only where it has none (box3d::handReaches).
+    const float rad = r.params.thickness * 0.5f + touchSkin;
+    glm::vec3   push{0.f};
+    float       t = 0.f;
     for (const Pusher& hand : scratch.hands)
     {
-        if (glm::length(hand.vel) < handPush)
+        if (box3d::handReaches(hand.player, hand.hand))
         {
-            continue;
+            continue; // (its reach body's shape touches it: below)
         }
         const float grow = handRadius + glm::length(hand.vel) * dt;
         if (hand.at.x < lo.x - grow || hand.at.x > hi.x + grow || hand.at.y < lo.y - grow || hand.at.y > hi.y + grow ||
@@ -539,7 +539,7 @@ void touchRope(Rope& r, float h, float dt, const glm::vec3& lo, const glm::vec3&
         if (tc.player > 0)
         {
             edict_t* pl = EDICT_NUM(tc.player);
-            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0 || glm::length(tc.linear) < handPush))
+            if (!tc.weapon && (vr_rope_hands.value <= 0.f || climb::ropeHands(pl) > 0))
             {
                 continue;
             }

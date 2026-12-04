@@ -1,5 +1,5 @@
 // vr_climbrope_cut.inc -- included by vr_climbrope.cpp, at the end of its first anonymous namespace.
-// (ropecut, his VR notes 2026-12-03 01:07-01:09) A rope cut where a blade met it (touchRope's cutAsks, vr_rope_cut): the
+// (ropecut, his VR notes 2026-12-03 01:07-01:09) A rope cut where a blade met it (touchRope's cutAsks; always on): the
 // part above the cut stays the rope it was (its entity, shorter, hung from its top); the part past it becomes a rope of
 // its own: hung from the old rope's far end if that was held (a strung rope: it swings down from there), else loose
 // (falls, carried by a hand that grips it). Both are `cut`: climbable only where they hang (cutClimbable). A climber's
