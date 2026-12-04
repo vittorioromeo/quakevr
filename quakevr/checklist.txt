@@ -12,6 +12,9 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+Flat-screen or VR: e1m1's grass looks like the reference paintovers: scattered tufts of wide, pointed, blocky-pixel blades (dark olive to khaki to dead straw, dark roots, lighter tips) with bare floor between, no lime carpet, never brighter than the walls. {tags:flatscreen,vr} {test:grass_e1m1}
+Flat-screen or VR: walk slowly through the grass and look at the blades around your feet (or Debug > Grass: Walker Crossing to watch from aside): each blade curves smoothly along its whole length, not hinged at one point, and springs back with a slight wobble; a rocket or grenade flattens a ring that stands up again. {tags:flatscreen,vr,weapons} {test:grass_e1m1}
+Flat-screen or VR: Debug > Tunables > Graphics > Grass: bend strength and radii, recovery time, springiness, blast, gusts, blade width and heights, tuft blades and spacing, bare patches, colour and pixel size all change the grass live (the shape rows rebuild it in a moment). {tags:flatscreen,vr} {test:grass_e1m1}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
