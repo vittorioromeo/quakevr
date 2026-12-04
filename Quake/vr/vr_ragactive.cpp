@@ -1232,7 +1232,11 @@ constexpr float shoulderPerHip = 2.2f;
 constexpr float shoulderPerLeg = 0.55f;
 // ... and its feet at most this many of its legs' lengths apart however broad its shoulders (the enforcer's 24 units on
 // 19-unit legs; a person's shoulders and a little are about 0.6 of a leg).
-constexpr float     spreadPerLeg = 1.f;
+constexpr float spreadPerLeg = 1.f;
+// ... and its carried gait's hip passing at most this much of its spread each side of a planted foot.
+constexpr float spreadReach = 0.75f;
+// ... and its feet this much past its spread make one step in (a little over: no steps for a unit or two).
+constexpr float     spreadStepOver = 1.1f;
 [[nodiscard]] float staggerShoulders(const State& s, const Parts& p)
 {
     const auto rootAt = [&](int limb)
@@ -1560,7 +1564,7 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             // (Its hip passing at most half its feet's spread each side of a planted foot (stancefix): quicker, shorter
             // steps under it, its feet never wider apart than that.)
             const float reachLeg = staggerGaitReach * za::clamp(vr_ragdoll_active_stagger_stride.value, 0.3f, 1.6f) * lenMean;
-            const float reach   = g.spreadMost > 1e-3f ? za::min(reachLeg, 0.5f * g.spreadMost) : reachLeg;
+            const float reach   = g.spreadMost > 1e-3f ? za::min(reachLeg, spreadReach * g.spreadMost) : reachLeg;
             const bool  carried = legsN == 2 && !g.ledge && !g.tug && speedNow > staggerGaitSpeed && reach > 1e-3f;
             if (carried)
             {
@@ -1621,9 +1625,9 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                     const za::SizeT o     = 1 - i;
                     const float     apart = glm::length(level(g.planted[i] - g.planted[o]));
                     const float     dO    = glm::length(level(g.planted[o] - (then + g.stance[o])));
-                    if (apart > g.spreadMost && d >= dO)
+                    if (apart > spreadStepOver * g.spreadMost && d >= dO)
                     {
-                        need[i] = za::max(need[i], apart / g.spreadMost + 0.01f);
+                        need[i] = za::max(need[i], apart / (spreadStepOver * g.spreadMost) + 0.01f);
                     }
                 }
                 const float score = need[i] > 1.f ? need[i] * (leg == g.lastLeg ? 0.7f : 1.f) : 0.f;

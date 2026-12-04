@@ -1,0 +1,11 @@
+# headaim_grunt: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Quake's own grunt and enforcer
+# (no armed replacements) shooting at you on the firing range: their heads turned to you while they fire
+# (vr_monster_head_aim; stancefix, ROUND26.md).
+title Head aim: Quake's grunt and enforcer look at you as they fire
+map vrfiringrange
+start 316 -556 56 180
+god
+cvar vr_agrunt_repl 0
+spawn "Grunt" 180 -40
+spawn "Enforcer" 200 40
+hint Let them shoot at you: each one's face points at you while he fires (vr_monster_head_aim 0 in the console shows Quake's own frames: his head a little to his right).

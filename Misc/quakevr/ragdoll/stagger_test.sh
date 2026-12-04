@@ -164,7 +164,7 @@ for c in $CASES; do
             most=6; [ $who = stagger_enforcer ] && most=4
             for k in "0.01 21" "100 22"; do
                 set -- $k
-                run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug ${KD:-1};vr_knockdown_surprise 0;vr_knockdown_chance $1;wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
+                run "sv_random_seed ${SEED:-7};vr_scenario $who;wait60;developer 1;vr_knockdown_debug ${KD:-1};vr_knockdown_surprise 0;vr_knockdown_chance $1${EXTRA:+;$EXTRA};wait10;vr_knockdown_test $2;wait300;vr_knockdown_test 20;toggleconsole;quit" \
                     "gait|rror|CRASH|regrip:|gripstate:" | grep -o "gripstate: .*\|grip: .*\|regrip: .*\|rror.*\|CRASH.*" > "$OUT"
                 [ -n "$KD" ] && cp "$OUT" "$TREE/scratch/stagger_test_regrip_${who}_$1.txt" # (KD=3: the regrip's per-frame lines kept)
                 echo "$who chance $1: $(head -1 "$OUT")"
