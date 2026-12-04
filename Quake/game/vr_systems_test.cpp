@@ -1247,6 +1247,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_MomentumTest_Start ();
 	}
+	// if(ask == 95) // momentummelee2: the live scenarios (a real rocket jump, snap turn and fall; vr_momentum_test.cpp)
+	if (ask == 95.0f)
+	{
+		qc::VR_MomentumLiveTest_Start ();
+	}
 	// if(ask == 93) // bayothrow: a loose bayonet thrown from the hand (VR swing, flat key) sticks in a grunt, the wall, the floor and a crate as the dagger does (vr_bayothrow_test.cpp)
 	if (ask == 93.0f)
 	{
