@@ -426,6 +426,15 @@ struct TouchProvider
 
 [[nodiscard]] TouchAnswer onRagdoll(edict_t* target, edict_t* player, int which, grab::Candidate&)
 {
+    // blades4: a grip on a blade stuck in it (or in anything near) is the blade's (QC VR_Embed_Grip: held stuck where
+    // gripped, then pulled out), not the limb round it, as vr_foegrab.cpp tryTake leaves it for a standing monster. A
+    // grip mid-way along a gun stuck in a grunt's chest took the grunt's ragdoll and dragged him (test 45 "grab mid").
+    // Asked only while the grip is closing or held (the touch then decides a grab), not every frame a hand is near.
+    const int h = which == HAND_OFF ? 0 : 1;
+    if (gripStarted(player, h) && physics::fistOnStuckBlade(player, h))
+    {
+        return TouchAnswer::No;
+    }
     return answer(box3d::ragdollReach(NUM_FOR_EDICT(target), fieldVec(player, handPosField(which))));
 }
 
