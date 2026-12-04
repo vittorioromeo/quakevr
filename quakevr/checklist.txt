@@ -16,6 +16,8 @@ Flat-screen or VR: walk through the grass and watch the blades beside your path 
 Flat-screen or VR: stand still in the grass and look down: the tufts under your feet lie nearly flat, splayed out from their roots (not through the floor); walk off and they spring back up (Tunables > Graphics > Grass: Crush Flatness / Crush Radius / Bend From the Root). {tags:vr,flatscreen} {test:grass_e1m4}
 Flat-screen or VR: look at the crate standing on the grass: the grass under it lies nearly flat and the blades round its edge bend away; a monster standing or a body lying in the grass presses it flat too. {tags:vr,flatscreen} {test:grass_e1m4}
 Flat-screen or VR: e1m4's mossy rock floor (the wizard set's ground) now grows grass tufts like e1m1's ground; the vine-covered floor under the water still does not. {tags:vr,flatscreen} {test:grass_e1m4}
+Flat-screen or VR: Options > Display and Graphics: Grass is one row (Off, Low, Medium, High); step through it on a grassy floor and the grass goes away, then comes back simple, curved and smoother; no Grass Quality, Density, Distance, Wind or Interactive Grass rows there, and Dynamic Lights sits under Lighting with no Quake Renderer section. Restart: the row shows what you picked. {tags:vr,flatscreen} {test:grass_e1m1}
+Flat-screen or VR: Advanced Settings > Graphics has a Grass section (Grass, Grass Density, Distance, Height, Wind, Interactive Grass); each changes the grass at once on a grassy floor. {tags:vr,flatscreen} {test:grass_e1m1}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
