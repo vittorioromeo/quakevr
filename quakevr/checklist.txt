@@ -32,45 +32,30 @@ Flat-screen or VR: start the game and open the console: the start-up steps are l
 [2. Flat-screen: Menus and settings]
 ## Voice notes
 ## Menus and saving settings
-Flat-screen: open the Checklist page (the corner's Checklist button): the corner buttons on the left keep their labels, and a long sub-heading is shrunk or cut to the menu's width instead of running off it. {tags:flatscreen} {test:hub_start}
 ## Display and graphics
 Flat-screen or VR: with Graphics > Scaling > Upscaling set to DLSS, type in the menu's Search, then open Graphics > Scaling: the page opens with no pause (DLSS no longer starts just to show its row's help). {tags:vr,flatscreen,menus,graphics} {test:hub_start}
-Flat-screen: in Options > Display and Graphics set Upscaling to DLSS and Frame Generation on: NVIDIA Reflex greys at once; turn Frame Generation off: Reflex is usable at once, the menu left open; set Upscaling to anything else: DLSS Mode greys. {tags:flatscreen} {test:flat_dlss_aa}
-Flat-screen: in Options > Display and Graphics > Desktop Screen try V-Sync Off, On, Adaptive and Half Rate, and Frame Rate Limit Unlimited, 60 and the "(Match Monitor)" choice: the status box's target frame rate and the game's smoothness follow each at once. {tags:flatscreen} {test:hub_start}
 ## Pausing
-Flat-screen: swim forward under water and press Escape mid-stroke: behind the menu the hands stop and no stroke sounds play; close the menu and the strokes go on from where they stopped. {tags:flatscreen} {test:flat_swim}
-Flat-screen: swing a melee weapon at the knight and press Escape mid-swing: the swing freezes behind the menu (no whoosh, no hit); close the menu and it finishes from where it stopped. {tags:flatscreen,weapons} {test:flat_melee_set}
 ## World panels and the hub's Next Run panel
 Flat-screen or VR: in vrstart, on the platform before the teleporter turn left: the Next Run panel stands there on a stone slab (the left pillar's torch is gone), no recap lines under its title, its rows (toggles, icon rows, section headers) a little further apart than before; change a row (aim at it and attack on a flat screen, the laser and trigger in a headset), then walk into the teleporter: the run starts with those choices, no Run Setup screen. The dais still looks well lit without that torch. {tags:vr,flatscreen,menus} {test:vrstart_runpanel}
-Flat-screen or VR: point at a menu panel on the tutorial's wall and press its buttons and switches: each plays a short computer click or beep, not the menu's sounds; the main menu still sounds as it always did. {tags:vr,flatscreen} {test:tutorial_worldui}
 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## Melee weapons and reloading
-Flat-screen: walk right up against the training dummy, from the front and from behind, and swing the axe with the left mouse button while touching it: every swing lands (the dummy's board shows the hit), and so does one from a step back. {tags:flatscreen,weapons} {test:flat_legsweep_dummy}
 ## Items and pickups
-Flat-screen or VR: with a gun in each hand, walk over the guns lying ahead: none is picked up, holstered or turned into ammo (they only get nudged aside); each stays a gun on the floor until you pick it up by hand. {tags:vr,flatscreen,weapons} {test:walkover_guns}
-Flat-screen: your pack is full of shells: pick up the box of shells ahead and carry it, then fire the shotgun once: the pack has room again and the box in your hand is taken into it at once (a shell box is only something to carry while the pack is full). {tags:flatscreen,weapons} {test:flat_stow_ammo}
 Flat-screen: aim at a key, a powerup or an AD artifact out of walking reach (on a ledge) and press Grab: it is taken as a VR hand's touch takes it; a health box at full health is left where it is. {tags:flatscreen} {test:sysitems2_pickups}
 ## Loose bayonets
 Flat-screen or VR: take a loose bayonet in the free hand (flat-screen: H) and stab a grunt with it (flat-screen: V): it does about half the dagger's damage. {tags:vr,flatscreen,weapons} {test:bayonet_throw}
 Flat-screen: force grab (mouse 4) a loose bayonet lying on the floor, a few times: it lands in the fist by its handle, blade up past the index finger; if it ever hangs beside the fist handle up, make a voice note at once (which way it came in). {tags:flatscreen,weapons} {test:bayonet_throw}
 Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt right beside you, then at the training dummy: the hand thrusts the blade in, it hurts him, and the bayonet stays in with your hand on it; pull back to free it; the left button still swings it. {tags:flatscreen,weapons} {test:bayonet_throw}
-Flat-screen: with the dagger or a loose bayonet, stand about half a body width out of reach of a grunt and press V, then the left button: each blow leans into him and lands instead of stopping short (Debug > Tunables: Blade Blow Lunge for V, Loose Blade Swing Lunge / Bite for the swing; 0 turns a lunge off). {tags:flatscreen,weapons} {test:bayonet_throw}
-Flat-screen: take a lying bayonet (H), walk up to the training dummy until you touch it and hit it with the left mouse button and with V, from the front and from its back: each blow registers on its board instead of passing through it. {tags:flatscreen,weapons} {test:bayonet_throw}
 ## New gun models
 ## The physgun
 ## The toolgun
-Flat-screen: draw the shotgun, fire a shot or two, press F7 for the toolgun, then F7 again: the shotgun is back with the rounds it had (not 0), fires, and reloads normally. Try again with a weapon key or a holster key instead of the second F7 {tags:flatscreen,weapons} {test:flat_toolgun}
 
 [4. Flat-screen: Movement, swimming and ropes]
 ## Swimming
 ## Wall jumps
 Flat-screen or VR: run and jump at a tall stack of crates, a live monster or another player and press jump as you meet it: you wall jump off it (a single low crate is still a ledge to climb) {tags:vr,flatscreen} {test:walljump_ents}
-Flat-screen or VR: on load the crates stand on the floor, none floating; wall jump off the single low crate and off the crate stack: both kick you off (before, crates never worked in flat) {tags:flatscreen,vr} {test:walljump_ents}
 Flat-screen or VR: wall jump off a wall, a crate and the ogre: walls and crates give a short dull thump, the ogre a soft body thud; you kick off the ogre and it staggers or is pushed back (rarely knocked over) {tags:flatscreen,vr,enemies} {test:walljump_ents}
 ## Ladders and the lookout
-Flat-screen: in the start hub, walk into the lookout's ladder and climb it up and over, then back off its top and climb down: both hands always on the ladder's rungs, never on the tower's beams or braces behind it. {tags:flatscreen} {test:vrstart_lookout}
-Flat-screen: in the start hub, hang a toolgun rope from the beam on top of the lookout's west doorway (Rope Length 352, set by the scene), walk into it, look up and hold forward to climb to the top, then jump looking ahead with forward held: you land on the deck through the doorway, no mantle. {tags:flatscreen} {test:vrstart_lookout_rope}
 ## Ropes
 Flat-screen or VR: cut the CUT ME rope with the axe or the sword, tilting the blade as you swing: both cut ends show a slanted cut face of lighter inner fibres with a few short loose fibres splaying past it that sway as the rope swings; the face leans the way the blade was held. Save and load: the ends still look cut (chains never cut). {tags:vr,flatscreen,weapons} {test:ropecut}
 Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
@@ -243,6 +228,7 @@ VR: holding the spear with both hands, grab a rope with the hand on the pole: th
 VR: Toolgun, Spawn > Props > Ropes > Two-Point Chain: shoot a wall, then the far wall: an iron chain (links, not a rope) sags between them; its preview while aiming is a chain too. Hang under it and go hand over hand, push it with your hands, shoot it (sparks), save and load: still there, still a chain {tags:vr} {test:toolgun_twochain}
 VR: in the start hub, on the lookout's deck a wooden doorway stands at the west edge with a beam on top sticking out; with the toolgun (Rope Length 352, set by the scene) hang a rope from the beam's end, climb it hand over hand to the top: your feet end up above the deck, and a jump looking ahead lands you on the deck through the doorway without grabbing or mantling; walking through the doorway on the deck never bumps your head. {tags:vr} {test:vrstart_lookout_rope}
 Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
+VR or flat-screen: climb and swing the Beat 1 vertical chain at the start of vrropesdemo into the catwalk ledge, side pillars, walls, and floor — check that both the climbed upper chain and the free tail below your hands wrap around ledges and stay cleanly out of all solid geometry. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading
