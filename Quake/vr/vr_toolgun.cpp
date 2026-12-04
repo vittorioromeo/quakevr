@@ -561,6 +561,17 @@ struct GhostHold
 constexpr float ghostTurnRate = 2.f;
 constexpr int   swordKindBits = 3840; // AD support: QC QVR_WPNFLAG_SWORD_KIND (an AD melee weapon's kind)
 
+// (review H2) A remote client's streamed action (DragMove, Scale: each where the beam has it now) at most one each
+// remoteStreamGap: when it was last sent (realtime), the newest streamed (sent or held back) and whether it is held
+// back (sent once the gap has passed, before its DragEnd, or as the scale handle is let go). The physgun's stream().
+constexpr double remoteStreamGap = 1.0 / 20.0;
+struct Stream
+{
+    double          sentAt{-1e9};
+    toolact::Action last;
+    bool            pending{false};
+};
+
 struct ToolgunState
 {
     Selection sel;
@@ -603,11 +614,8 @@ struct ToolgunState
     int joint{-1};
     // (toolsync) The physgun's last move sent (DragMove only when it moved).
     glm::vec3 sentTo{0.f}, sentAngles{0.f}, sentPoint{0.f};
-    // (review H2) A remote client's streamed actions (DragMove, Scale) at most remoteStreamRate a second: when each was
-    // last sent (realtime), and the newest held back (sent before its DragEnd, or as the scale handle is let go).
-    double          sentMoveAt{-1e9}, sentScaleAt{-1e9};
-    toolact::Action heldMove, heldScale;
-    bool            moveHeld{false}, scaleHeld{false};
+    // (review H2) A remote client's physgun moves and scale changes, at most 20 a second (Stream).
+    Stream moveStream, scaleStream;
     // (toolsync2) vr_toolgun_test_aim: the seat's beam turned to this point (the sync tests'; a hand's aim otherwise).
     bool      testAim{false};
     glm::vec3 testAimAt{0.f};
@@ -1713,6 +1721,7 @@ void frame(const hands::State& s)
     }
     if (tool != Tool::Scale)
     {
+        flushStream(tg().scaleStream); // (a remote client's last scale held back: sent, not lost with the tool)
         tg().gizmo = {};
     }
     if (tool != Tool::Joint)
@@ -3776,19 +3785,20 @@ void toolgunStatus_f()
                        gh().ghostHold.seen.z);
         }
     }
-    if (tg().drag.num)
+    // (A remote client's hold read from his copy: EDICT_NUM there was a Host_Error, no server edicts: review H3's test.)
+    EntityRead held;
+    if (tg().drag.num && readEntity(tg().drag.num, held))
     {
-        edict_t* e = EDICT_NUM(tg().drag.num);
         Con_Printf("toolgun: physgun holds %d at %.0f %.0f %.0f (distance %.0f), angles %.1f %.1f %.1f\n",
                    tg().drag.num,
-                   e->v.origin[0],
-                   e->v.origin[1],
-                   e->v.origin[2],
+                   held.origin.x,
+                   held.origin.y,
+                   held.origin.z,
                    tg().drag.distance,
-                   e->v.angles[0],
-                   e->v.angles[1],
-                   e->v.angles[2]);
-        if (tg().drag.part >= 0)
+                   held.angles.x,
+                   held.angles.y,
+                   held.angles.z);
+        if (tg().drag.part >= 0 && toolact::hosting())
         {
             // (A ragdoll's held part's and root part's places, either way it is held: the physgun ragdoll test's jitter.)
             const glm::vec3  p    = box3d::ragdollPoint(tg().drag.num, tg().drag.part, glm::vec3{0.f}, true);

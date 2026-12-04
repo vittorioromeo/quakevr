@@ -127,6 +127,36 @@ bool heldByOther(int num, const char* what)
     return slot >= 0 ? &serverDrags[slot] : nullptr;
 }
 
+// (review H2) Streamed action `a` submitted: the host's at once; a remote client's at most one each remoteStreamGap,
+// the newest held back meanwhile (flushStream). Sent every frame, a remote physgun's moves emptied his commands' budget
+// on the server (VR_ClientCommandBudget: 32 a second) in about a second, and the rest were dropped, his DragEnd among
+// them (the prop pinned for good). False: served here and refused.
+[[nodiscard]] bool stream(Stream& s, const toolact::Action& a)
+{
+    s.last = a;
+    if (!toolact::hosting() && realtime - s.sentAt < remoteStreamGap)
+    {
+        s.pending = true;
+        return true;
+    }
+    s.pending               = false;
+    s.sentAt                = realtime;
+    const toolact::Result r = toolact::submit(a);
+    return r.ok || r.sent;
+}
+
+// The stream's held back action sent (`due`: only once its gap has passed).
+void flushStream(Stream& s, bool due = false)
+{
+    if (!s.pending || (due && realtime - s.sentAt < remoteStreamGap))
+    {
+        return;
+    }
+    s.pending = false;
+    s.sentAt  = realtime;
+    (void)toolact::submit(s.last);
+}
+
 void dragStart(int num)
 {
     if (toolact::hosting())
@@ -167,6 +197,7 @@ void dragStart(int num)
         const progs::ServerVm vm;
         d.part = box3d::ragdollBone(num, grab); // (the part nearest, for vr_toolgun_status)
     }
+    tg().moveStream.pending = false; // (a lost hold's last move: not sent after this one's start)
     toolact::Action a;
     a.op        = toolact::Op::DragStart;
     a.num       = num;
@@ -194,6 +225,7 @@ void dragEnd(bool freeze)
         return;
     }
     toolact::Action a;
+    flushStream(tg().moveStream); // (its last move first: let go where the beam had it)
     a.op   = toolact::Op::DragEnd;
     a.num  = d.num;
     a.kind = freeze ? 1 : 0;
@@ -211,9 +243,15 @@ void dragFrame(float dt)
     {
         return;
     }
-    if (!tg().aim.valid || !readEntity(d.num, r))
+    if (!tg().aim.valid)
     {
-        d = {};
+        // (review H3) No aim this frame (the hand's tracking lost): the hold kept, where it is (no move sent), till the
+        // aim is back or the trigger is let go (its DragEnd). Dropped here without one, the server kept it pinned.
+        return;
+    }
+    if (!readEntity(d.num, r))
+    {
+        dragEnd(false); // (gone from this client's view: the server's hold ended too, not left pinned)
         return;
     }
     glm::vec3 fwd, right;
@@ -244,15 +282,15 @@ void dragFrame(float dt)
         tg().sentAngles = angles;
         tg().sentPoint  = point;
         toolact::Action a;
-        a.op                    = toolact::Op::DragMove;
-        a.num                   = tg().drag.num;
-        a.a                     = to;
-        a.b                     = tg().aim.dir;
-        a.c                     = angles;
-        a.d                     = point;
-        const toolact::Result r = toolact::submit(a);
-        return r.ok || r.sent;
+        a.op  = toolact::Op::DragMove;
+        a.num = tg().drag.num;
+        a.a   = to;
+        a.b   = tg().aim.dir;
+        a.c   = angles;
+        a.d   = point;
+        return stream(tg().moveStream, a);
     };
+    flushStream(tg().moveStream, true); // (a move held back, the beam still since: sent once its gap has passed)
     if (d.ragdoll)
     {
         // A ragdoll: its spring's target the beam's point (the sticks' moves on it); nothing turns it.
@@ -691,11 +729,16 @@ struct PropRead
 // The scale tool's new scale on `num` (toolsync: the Scale action; applyScale serves it).
 void setScale(int num, const glm::vec3& k)
 {
+    Stream& s = tg().scaleStream;
+    if (!toolact::hosting() && s.last.op == toolact::Op::Scale && s.last.num == num && s.last.a == k)
+    {
+        return; // (a remote client's: unchanged, not sent again)
+    }
     toolact::Action a;
     a.op  = toolact::Op::Scale;
     a.num = num;
     a.a   = k;
-    (void)toolact::submit(a);
+    (void)stream(s, a);
 }
 
 void applyScale(int num, const glm::vec3& k)
@@ -737,7 +780,9 @@ void applyScale(int num, const glm::vec3& k)
 
 void scaleFrame()
 {
-    Gizmo&    g   = tg().gizmo;
+    Gizmo& g = tg().gizmo;
+    // (review H2) A remote client's scale held back: sent once its gap has passed, or as the handle is let go.
+    flushStream(tg().scaleStream, g.held >= 0);
     const int num = g.held >= 0 ? g.num : tg().aim.target;
     Gizmo     now = g;
     if (!gizmoBox(num, now))
