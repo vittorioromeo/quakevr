@@ -233,6 +233,7 @@ VR: in the start hub, on the lookout's deck a wooden doorway stands at the west 
 Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
 VR or flat-screen: climb and swing the Beat 1 vertical chain at the start of vrropesdemo into the catwalk ledge, side pillars, walls, and floor — check that both the climbed upper chain and the free tail below your hands wrap around ledges and stay cleanly out of all solid geometry. {tags:vr} {test:vrropesdemo}
 VR or flat-screen: cut the doorway ropes in Beat 3 of vrropesdemo with the dagger and watch the cut halves fall against the walls and floor — they settle smoothly to stillness instead of wiggling or jittering perpetually. {tags:vr} {test:vrropesdemo}
+Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading
