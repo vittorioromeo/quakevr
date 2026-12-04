@@ -39,6 +39,8 @@
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_mock.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_reload.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_stealth.hpp"
@@ -131,6 +133,7 @@ struct Detector
     float       run{0.f};
     double      firedAt[HAND_COUNT]{-1.0, -1.0}; // each hand's last shot (cl.time; fired), -1 none
     int         shots{0};                        // the shots seen (the test's)
+    int         swishes{0};                      // the melee's swishes and whooshes heard (noteSwish; the test's)
 };
 Detector detector; // seat-shared: the headset's hands (one headset, one VR player)
 
@@ -146,7 +149,7 @@ enum class TestKind
     Crouch, // the player's ground speed: the stick's, times vr_crouch_speed_scale with the head lowered (armsprint3)
 };
 
-constexpr int testPinCount = 18; // testPins
+constexpr int testPinCount = 20; // testPins
 
 struct ArmrunTest
 {
@@ -163,6 +166,7 @@ struct ArmrunTest
     glm::vec3      start{0.f};
     bool           sawFiring{false}; // paused "firing" seen in the case
     int            shots{0};         // the shots seen before the case (detector.shots)
+    int            swishes{0};       // the melee swishes heard before the case (detector.swishes)
     float          speedSum{0.f};    // Crouch: the player's ground speed summed over the case's last half second
     int            speedFrames{0};
     float          askedSum{0.f}; // ... and the stick's asked
@@ -517,6 +521,8 @@ struct TestCase
     bool        shipped{false};  // the shipped thresholds and speeds (his), not the test's own (testPins)
     float       head{0.f};       // Crouch: the mock's head this high (tracking metres; 0: the standing pose's 1.7)
     bool        walk{false};     // Crouch: vr_armrun 0, the plain walk
+    bool        shortCal{false}; // Crouch: his shorter calibration (testShortEyes, testShortFloor); head 0 his standing
+    bool        punch{false};    // Stay: a blow, its melee swish heard (noteSwish)
 };
 
 // The settings the test runs with (put back at the end): its own thresholds and speeds (armsprint2's defaults, so his
@@ -548,7 +554,14 @@ const TestPin testPins[] = {
     {&vr_crouch_speed, nullptr, "1"},
     {&vr_crouch_speed_scale, nullptr, "0.75"},
     {&vr_stamina_speed, nullptr, "0"}, // (never tired: the sprint's speed stays the run's)
+    // (pouchspeed: the shipped calibration, so his own never moves the cases; `shortCal` cases take his)
+    {&vr_height_calibration, nullptr, "1.646099"},
+    {&vr_floor_offset, nullptr, "-22"},
 };
+// pouchspeed: his calibration when his standing speed fell (vrtesthall_2026-12-04_00-39-08): eyes 1.5558 m, his floor
+// calibrated to -24.45 (eyes 48.5 units over his feet: under the tallest crouched box's top).
+constexpr float testShortEyes  = 1.5558f;
+constexpr float testShortFloor = -24.448334f;
 static_assert(sizeof(testPins) / sizeof(testPins[0]) == testPinCount);
 
 [[nodiscard]] const char* testPinNow(const TestPin& p)
@@ -580,6 +593,8 @@ const TestCase testCases[] = {
     {"fast swings (a sprint's)",                         TestKind::Rise,   0, 0.4f, 0.15f, 20.f, false, false, 0.f,  false, false},
     {"pumping with both grips held (weapons in hand)",   TestKind::Rise,   0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, true},
     {"one hand pumping alone",                           TestKind::Stay,   0, 0.7f, 0.2f,  0.f,  false, true,  0.f,  false, false},
+    // pouchspeed: one hand punching fast while the stick moves is a blow: its swish still heard (running arms' never).
+    {"one hand punching fast (a punch: swish heard)",    TestKind::Stay,   0, 0.3f, 0.25f, 0.f,  false, true,  0.f,  false, true,  1.f, 0, false, false, 0.f, false, false, true},
     {"one hand swinging (a chop)",                       TestKind::Stay,   0, 0.f,  0.2f,  0.f,  false, false, 0.8f, false, false},
     {"both hands swinging one weapon",                   TestKind::Stay,   0, 0.f,  0.2f,  0.f,  false, false, 0.8f, true, false},
     {"both hands bobbing together (a two-handed aim)",   TestKind::Stay,   0, 0.7f, 0.2f,  0.f,  true,  false, 0.f,  false, false},
@@ -598,6 +613,10 @@ const TestCase testCases[] = {
     {"walking, crouched for real",                       TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.9f, true},
     {"arm-swing base, crouched for real",                TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.9f},
     {"arm-swing sprint, crouched for real",              TestKind::Crouch, 0, 0.7f, 0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.9f},
+    // pouchspeed: a shorter player (his calibration) standing upright is never slowed; crouched for real he is.
+    {"his calibration (eyes 1.56 m): walking, standing", TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.f,  true, true},
+    {"his calibration: arm-swing base, standing",        TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.f,  false, true},
+    {"his calibration: walking, crouched for real",      TestKind::Crouch, 0, 0.f,  0.2f,  0.f,  false, false, 0.f,  false, false, 1.f, 0, false, false, 0.9f, true, true},
 };
 // clang-format on
 constexpr int testPhases = static_cast<int>(sizeof(testCases) / sizeof(testCases[0]));
@@ -669,9 +688,12 @@ void testSettings(const TestCase& c)
         Cbuf_AddText(c.trigger == 1 ? "wait\nwait\nwait\nimpulse 9\nwait\nwait\nwait\nimpulse 156\n"
                                     : "wait\nwait\nwait\nimpulse 152\n");
     }
-    if (c.head > 0.f)
+    Cvar_SetValueQuick(&vr_height_calibration, c.shortCal ? testShortEyes : 1.646099f);
+    Cvar_SetValueQuick(&vr_floor_offset, c.shortCal ? testShortFloor : -22.f);
+    if (c.head > 0.f || c.shortCal)
     {
-        Cbuf_AddText(va("vr_mock_hand head 0 %g 0\n", static_cast<double>(c.head)));
+        const float head = c.head > 0.f ? c.head : testShortEyes; // (his standing eyes: where he calibrated them)
+        Cbuf_AddText(va("vr_mock_hand head 0 %g 0\n", static_cast<double>(head)));
     }
     else
     {
@@ -710,6 +732,7 @@ void testStartPhase(int phase)
     t.prev            = detector.speed;
     t.sawFiring       = false;
     t.shots           = detector.shots;
+    t.swishes         = detector.swishes;
     t.speedSum = t.askedSum = 0.f;
     t.speedFrames           = 0;
     testMotion(c, false);
@@ -857,6 +880,7 @@ void testTick()
         }
         t.started = t.frames;
         t.prev    = speed;
+        t.swishes = d.swishes; // (from the motion's start: the hands taking their place and the last case's gun before)
         testMotion(c, true);
         return;
     }
@@ -868,6 +892,12 @@ void testTick()
     // A trigger case: the gun fired (shots seen) or the axe did not.
     const auto shotsCheck = [&]()
     {
+        if (c.kind == TestKind::Rise)
+        {
+            // pouchspeed: the arms swinging in turn are running, never a blow: no melee swish or whoosh.
+            const int swishes = d.swishes - t.swishes;
+            testCheck(swishes == 0, va("%s: %d melee swish(es) heard (none)", c.name, swishes));
+        }
         if (c.trigger)
         {
             const int shots = d.shots - t.shots;
@@ -980,6 +1010,11 @@ void testTick()
                 return;
             }
             const float goal = c.kind == TestKind::Off ? d.walk : base;
+            Con_Printf("armrun test: %s: %d melee swish(es) heard\n", c.name, d.swishes - t.swishes);
+            if (c.punch)
+            {
+                testCheck(d.swishes > t.swishes, va("%s: %d melee swish(es) heard (some)", c.name, d.swishes - t.swishes));
+            }
             if (c.kind == TestKind::Fire)
             {
                 testCheck(t.sawFiring, va("%s: paused \"firing\" seen", c.name));
@@ -1096,6 +1131,24 @@ void fired(int hand)
 void noteSpeed(float speed)
 {
     detector.speed = speed;
+}
+
+bool runningArms(const edict_t* player)
+{
+    const Detector& d = detector;
+    if (!player || player != progs::localPlayer() || !on() || d.speed <= 0.f || d.busy)
+    {
+        return false;
+    }
+    return d.swinging || d.intensity > 0.f || (d.good > 0 && d.sinceGood <= chainGap()) || d.alternation >= limits().alt;
+}
+
+void noteSwish(const edict_t* player)
+{
+    if (player && player == progs::localPlayer())
+    {
+        ++detector.swishes;
+    }
 }
 
 void frame()

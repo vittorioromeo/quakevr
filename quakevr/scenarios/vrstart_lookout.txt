@@ -1,0 +1,9 @@
+# vrstart_lookout: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". lookout (ROUND26.md): vrstart's
+# lookout ladder (vrstart_gen.py build_tower), its rungs a hand's width in front of the tower's ring beams and cross
+# braces. You stand at its foot, facing it. Test: vr_flatladder_test on vrstart (flatladder_test.sh).
+title Hub: the lookout's ladder (hands on its rungs)
+map vrstart
+start 1160 -640 80 270
+god
+notarget
+hint Climb the ladder ahead (flat: walk into it; VR: grip the rungs). Every hand hold is on a rung, never on the tower's beams or braces behind it. At the top climb over; then back off the top (flat: the back key) and climb down to the ground.

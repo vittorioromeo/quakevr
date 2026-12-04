@@ -40,4 +40,15 @@ void noteSpeed(float speed);
 // Each frame: the readout (vr_debug_armrun) floated ahead of the eyes, and vr_armrun_test's steps.
 void frame();
 
+// pouchspeed (his note vrtesthall_2026-12-04: "When I'm performing the arm swing sprint motions with my hands and arms,
+// it triggers the swoosh sound ... Only if I'm actually doing a punch or a slap"): whether `player` (the game's edict)
+// is the local headset player swinging his arms in turn as in running now, the stick moving him with the sprint on --
+// a good pump within the chain's gap, or the hands' motion alternating past the sprint's threshold -- so the melee's
+// whoosh and swish keep quiet (vr_melee_bash.cpp). A punch (one hand: alternation 0.5) or a swing standing still is
+// never this. Remote players' arms are their own clients' (false).
+[[nodiscard]] bool runningArms(const struct edict_s* player);
+// The melee's swish or whoosh played for `player` (vr_melee_bash.cpp VR_Swish_Play): vr_armrun_test counts the local
+// player's.
+void noteSwish(const struct edict_s* player);
+
 } // namespace qvr::armrun

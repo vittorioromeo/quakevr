@@ -10,6 +10,7 @@
 #include "vr_progs.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
+#include "vr_caldemo.hpp"
 #include "vr_protocol.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_playersteps.hpp"
@@ -3508,6 +3509,10 @@ extern "C" int VR_AliasBonePosesSerial(const entity_t* e, const float** matrices
     if (const int remote = qvr::mpavatar::bonePoses(e, matrices))
     {
         return remote; // another player's jointed hand, posed as his client drew it (vr_mpavatar.cpp)
+    }
+    if (const int demo = qvr::caldemo::bonePoses(e, matrices))
+    {
+        return demo; // the calibration figure's jointed hand (vr_caldemo.cpp)
     }
     if (const int ragdollBones = qvr::ragdoll::bonePoses(e, matrices, serial))
     {

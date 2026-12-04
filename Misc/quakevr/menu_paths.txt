@@ -249,6 +249,8 @@ sv_autoload|0|Saves and Autosaves|Respawn|Options > Saves and Autosaves > Respaw
 gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
 contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
 |0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
+vid_vsync|0|Options - Display and Graphics|V-Sync|Options > Display and Graphics > V-Sync
+host_maxfps|0|Options - Display and Graphics|Frame Rate Limit|Options > Display and Graphics > Frame Rate Limit
 fov|0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
 vr_flat_reflex|0|Options - Display and Graphics|NVIDIA Reflex|Options > Display and Graphics > NVIDIA Reflex
 cl_bob|0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
@@ -1210,8 +1212,17 @@ vr_agrunt_bayonet_chance_easy|1|Armed Grunts - AI Behaviour|Bayonet Chance (Easy
 vr_agrunt_bayonet_chance_normal|1|Armed Grunts - AI Behaviour|Bayonet Chance (Normal)|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Bayonet Chance (Normal)
 vr_agrunt_bayonet_chance_hard|1|Armed Grunts - AI Behaviour|Bayonet Chance (Hard)|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Bayonet Chance (Hard)
 vr_agrunt_bayonet_chance_nm|1|Armed Grunts - AI Behaviour|Bayonet Chance (Nightmare)|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Bayonet Chance (Nightmare)
+vr_agrunt_altammo_chance|1|Armed Grunts - AI Behaviour|Alternative Ammo: Chance|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Alternative Ammo: Chance
+vr_agrunt_altammo_wave|1|Armed Grunts - AI Behaviour|Alternative Ammo: Arena Chance a Wave|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Alternative Ammo: Arena Chance a Wave
+vr_agrunt_altammo_max|1|Armed Grunts - AI Behaviour|Alternative Ammo: Most Chance|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Alternative Ammo: Most Chance
 vr_agrunt_flaregun|1|Armed Grunts - AI Behaviour|Flare Gun First|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Flare Gun First
 vr_agrunt_ragfire|1|Armed Grunts - AI Behaviour|Fire While Down|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Fire While Down
+vr_agrunt_deathgun|1|Armed Grunts - AI Behaviour|Hold Their Gun Dying|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Hold Their Gun Dying
+vr_agrunt_deathgun_hold_min|1|Armed Grunts - AI Behaviour|Dying Hold: Least Time|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Dying Hold: Least Time
+vr_agrunt_deathgun_hold_max|1|Armed Grunts - AI Behaviour|Dying Hold: Most Time|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Dying Hold: Most Time
+vr_agrunt_deathgun_shots_chance|1|Armed Grunts - AI Behaviour|Last Shots: Chance|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Last Shots: Chance
+vr_agrunt_deathgun_shots|1|Armed Grunts - AI Behaviour|Last Shots: Most|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Last Shots: Most
+vr_agrunt_deathgun_wild|1|Armed Grunts - AI Behaviour|Last Shots: Wildness|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Last Shots: Wildness
 vr_agrunt_parry|1|Armed Grunts - AI Behaviour|They Parry|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > They Parry
 vr_agrunt_parry_strikes_only|1|Armed Grunts - AI Behaviour|Parry: Real Strikes Only|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Parry: Real Strikes Only
 vr_agrunt_parry_react|1|Armed Grunts - AI Behaviour|Parry: Reaction Time|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Parry: Reaction Time
@@ -2831,6 +2842,13 @@ vr_compat_muzzle|2|Tunables|Compat Muzzle|Advanced Settings > Debug > Tunables >
 vr_2h_spread_reduction|2|Tunables|2h Spread Reduction|Advanced Settings > Debug > Tunables > 2h Spread Reduction
 vr_2h_cup_stock|2|Tunables|2h Cup Stock|Advanced Settings > Debug > Tunables > 2h Cup Stock
 vr_weaponstudio_fly_speed|2|Tunables|Weapon Studio: Fly Speed|Advanced Settings > Debug > Tunables > Weapon Studio: Fly Speed
+vr_rigqol_small_u|2|Tunables|Rig Studio Problems: Small From (u)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Small From (u)
+vr_rigqol_big_u|2|Tunables|Rig Studio Problems: Big From (u)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Big From (u)
+vr_rigqol_small_deg|2|Tunables|Rig Studio Problems: Small From (deg)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Small From (deg)
+vr_rigqol_big_deg|2|Tunables|Rig Studio Problems: Big From (deg)|Advanced Settings > Debug > Tunables > Rig Studio Problems: Big From (deg)
+vr_rigqol_big_grip|2|Tunables|Rig Studio Problems: Big Grip Slide|Advanced Settings > Debug > Tunables > Rig Studio Problems: Big Grip Slide
+vr_rigqol_fix_most_u|2|Tunables|Rig Studio Auto-Fix: Most Move|Advanced Settings > Debug > Tunables > Rig Studio Auto-Fix: Most Move
+vr_rigqol_fix_most_deg|2|Tunables|Rig Studio Auto-Fix: Most Turn|Advanced Settings > Debug > Tunables > Rig Studio Auto-Fix: Most Turn
 vr_throw_peak_span|2|Tunables|Throw Peak Span|Advanced Settings > Debug > Tunables > Throw Peak Span
 vr_throw_ang_threshold|2|Tunables|Throw Ang Threshold|Advanced Settings > Debug > Tunables > Throw Ang Threshold
 vr_throw_ang_factor|2|Tunables|Throw Ang Factor|Advanced Settings > Debug > Tunables > Throw Ang Factor
@@ -4741,6 +4759,8 @@ vr_flat_kick_jump_foot_roll|2|Tunables|Front Kick: Jumping Foot Roll (Heel In)|A
 vr_flat_kick_jump_stamina|2|Tunables|Front Kick: Jumping Stamina|Advanced Settings > Debug > Tunables > Front Kick: Jumping Stamina
 vr_flat_kick_jump_push|2|Tunables|Front Kick: Jumping Push|Advanced Settings > Debug > Tunables > Front Kick: Jumping Push
 vr_flat_kick_jump_damage|2|Tunables|Front Kick: Jumping Damage|Advanced Settings > Debug > Tunables > Front Kick: Jumping Damage
+vr_flat_kick_jump_hold|2|Tunables|Front Kick: Jumping Leg Held Out|Advanced Settings > Debug > Tunables > Front Kick: Jumping Leg Held Out
+vr_flat_kick_jump_hold_max|2|Tunables|Front Kick: Jumping Hold At Most|Advanced Settings > Debug > Tunables > Front Kick: Jumping Hold At Most
 vr_flat_kick_stomp_pitch|2|Tunables|Front Kick: Stomp: Look Down From|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Look Down From
 vr_flat_kick_stomp_ahead|2|Tunables|Front Kick: Stomp: Ahead|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Ahead
 vr_flat_kick_stomp_radius|2|Tunables|Front Kick: Stomp: Reach|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Reach
@@ -5903,6 +5923,8 @@ vr_walljump_leg_gap|2|Tunables|Foot Off Wall|Advanced Settings > Debug > Tunable
 vr_walljump_entities|2|Tunables|Off Big Things Too|Advanced Settings > Debug > Tunables > Off Big Things Too
 vr_walljump_prop_mass|2|Tunables|Prop: Least Mass|Advanced Settings > Debug > Tunables > Prop: Least Mass
 vr_walljump_prop_size|2|Tunables|Prop: Least Size|Advanced Settings > Debug > Tunables > Prop: Least Size
+vr_walljump_prop_ledge|2|Tunables|Prop: Over Feet|Advanced Settings > Debug > Tunables > Prop: Over Feet
+vr_walljump_enemy_shove|2|Tunables|Shove Off Enemies|Advanced Settings > Debug > Tunables > Shove Off Enemies
 vr_agrunt_ragfire_downmax|2|Tunables|Ragfire: Most Time Down|Advanced Settings > Debug > Tunables > Ragfire: Most Time Down
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
@@ -6321,6 +6343,8 @@ vr_box3d_mesh_ghosts|2|Debug - Profiling and Memory|Physics Mesh Ghost Handling|
 vr_agarms_warm|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Warm Start|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Warm Start
 vr_agarms_fast|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Grip Slide Bisected|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Grip Slide Bisected
 vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow Knight Arms Retargeted|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: AD Crossbow Knight Arms Retargeted
+vr_agpose_rigbase|2|Debug - Profiling and Memory|Armed Humanoids: Rig-Derived Base Pose|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Rig-Derived Base Pose
+vr_agpose_carry|2|Debug - Profiling and Memory|Armed Humanoids: Every Kind Posed by the Grunt's Keys|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Every Kind Posed by the Grunt's Keys
 vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
@@ -6415,6 +6439,7 @@ vr_flat_prl_hold|2|Debug - Reports|Procedural Reload: Hold Real Reload at Key|Ad
 vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced Settings > Debug > Reports > Procedural Reload: Print Hand Path
 |2|Debug - Reports|Procedural Reload: Pose Print|Advanced Settings > Debug > Reports > Procedural Reload: Pose Print
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
+|2|Debug - Reports|Death Studio|Advanced Settings > Debug > Reports > Death Studio
 |2|Debug - Reports|Reload Studio|Advanced Settings > Debug > Reports > Reload Studio
 vr_imgui_idcheck|2|Debug - Reports|ImGui ID Check|Advanced Settings > Debug > Reports > ImGui ID Check
 vr_flat_prl_lock|2|Debug - Reports|Procedural Reload: Lock Pose|Advanced Settings > Debug > Reports > Procedural Reload: Lock Pose
@@ -6432,6 +6457,8 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|VR Kick Test|Advanced Settings > Debug > Reports > VR Kick Test
 |2|Debug - Reports|Wall Jump Test|Advanced Settings > Debug > Reports > Wall Jump Test
 |2|Debug - Reports|Wall Jump Off Things Test|Advanced Settings > Debug > Reports > Wall Jump Off Things Test
+|2|Debug - Reports|Crates At Rest On Load Test|Advanced Settings > Debug > Reports > Crates At Rest On Load Test
+|2|Debug - Reports|Flat Water Rope and Mantle Test|Advanced Settings > Debug > Reports > Flat Water Rope and Mantle Test
 |2|Debug - Reports|Front Kick Disarm Test|Advanced Settings > Debug > Reports > Front Kick Disarm Test
 |2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
 |2|Debug - Reports|Front Kick Camera Tilt Test|Advanced Settings > Debug > Reports > Front Kick Camera Tilt Test
@@ -6503,6 +6530,7 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Ragdoll Goals: Reset Measures|Advanced Settings > Debug > Reports > Ragdoll Goals: Reset Measures
 |2|Debug - Reports|Aim at the Nearest Ragdoll's Arm|Advanced Settings > Debug > Reports > Aim at the Nearest Ragdoll's Arm
 |2|Debug - Reports|Strike Holding Hands|Advanced Settings > Debug > Reports > Strike Holding Hands
+|2|Debug - Reports|Test: Knock Hands Off a Ledge|Advanced Settings > Debug > Reports > Test: Knock Hands Off a Ledge
 |2|Debug - Reports|Hit the Nearest Monster: Leg|Advanced Settings > Debug > Reports > Hit the Nearest Monster: Leg
 |2|Debug - Reports|Hit the Nearest Monster: Head|Advanced Settings > Debug > Reports > Hit the Nearest Monster: Head
 |2|Debug - Reports|Nearest Monster Guards Its Head|Advanced Settings > Debug > Reports > Nearest Monster Guards Its Head
@@ -6583,6 +6611,9 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced Settin
 vr_coop_flatseat|2|Debug - Reports|Local Co-op: Flat-Screen Player|Advanced Settings > Debug > Reports > Local Co-op: Flat-Screen Player
 |2|Debug - Reports|Local Co-op: Mixed Seats Test|Advanced Settings > Debug > Reports > Local Co-op: Mixed Seats Test
 |2|Debug - Reports|Splitscreen: Join a Seat (Pad 1)|Advanced Settings > Debug > Reports > Splitscreen: Join a Seat (Pad 1)
+|2|Debug - Reports|Splitscreen: Fill to 3 Players (Pretend Pads)|Advanced Settings > Debug > Reports > Splitscreen: Fill to 3 Players (Pretend Pads)
+|2|Debug - Reports|Splitscreen: Fill to 4 Players (Pretend Pads)|Advanced Settings > Debug > Reports > Splitscreen: Fill to 4 Players (Pretend Pads)
+|2|Debug - Reports|Splitscreen: Fail the Direct3D 12 Present|Advanced Settings > Debug > Reports > Splitscreen: Fail the Direct3D 12 Present
 |2|Debug - Reports|Splitscreen: Leave the Last Seat|Advanced Settings > Debug > Reports > Splitscreen: Leave the Last Seat
 |2|Debug - Reports|Splitscreen: Seats Status|Advanced Settings > Debug > Reports > Splitscreen: Seats Status
 |2|Debug - Reports|Splitscreen: Seat 2's Menu|Advanced Settings > Debug > Reports > Splitscreen: Seat 2's Menu
@@ -6654,6 +6685,7 @@ vr_debug_mic_level|2|Debug - Reports|Show Microphone Level|Advanced Settings > D
 vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > Debug > Reports > Fake Microphone Level
 |2|Debug - Reports|Check Blowing on Smoke|Advanced Settings > Debug > Reports > Check Blowing on Smoke
 |2|Debug - Reports|Save Note Context|Advanced Settings > Debug > Reports > Save Note Context
+|2|Debug - Reports|Check Voice Note Key|Advanced Settings > Debug > Reports > Check Voice Note Key
 |2|Debug - Reports|Note Replay Cost|Advanced Settings > Debug > Reports > Note Replay Cost
 |2|Debug - Reports|Detail Textures|Advanced Settings > Debug > Reports > Detail Textures
 |2|Debug - Reports|External Maps|Advanced Settings > Debug > Reports > External Maps
@@ -6987,6 +7019,7 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests 
 |2|Debug - Tests|Armour Studio: Your Clone's Armour Test|Advanced Settings > Debug > Tests > Armour Studio: Your Clone's Armour Test
 |2|Debug - Tests|Rig Studio: Dazzle Shield Keys Test|Advanced Settings > Debug > Tests > Rig Studio: Dazzle Shield Keys Test
 |2|Debug - Tests|Rig Studio: Posing Helpers Test|Advanced Settings > Debug > Tests > Rig Studio: Posing Helpers Test
+|2|Debug - Tests|Rig Studio: Problems Triage and Auto-Fix Test|Advanced Settings > Debug > Tests > Rig Studio: Problems Triage and Auto-Fix Test
 |2|Debug - Tests|Rig Studio: Class Picker Test|Advanced Settings > Debug > Tests > Rig Studio: Class Picker Test
 |2|Debug - Tests|Rig Studio: Every Weapon's Dazzle Shield|Advanced Settings > Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield
 vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Advanced Settings > Debug > Tests > Dazzle Shield: Weapons Out of Its Head
@@ -7073,6 +7106,8 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Blood Near the Eye: Pictures|Advanced Settings > Debug > Tests > Blood Near the Eye: Pictures
 |2|Debug - Tests|Blood Fountain of a Limb Popped Close|Advanced Settings > Debug > Tests > Blood Fountain of a Limb Popped Close
 |2|Debug - Tests|Flat Ladder|Advanced Settings > Debug > Tests > Flat Ladder
+|2|Debug - Tests|Flat Lookout Ladder|Advanced Settings > Debug > Tests > Flat Lookout Ladder
+|2|Debug - Tests|Flat Lookout Rope|Advanced Settings > Debug > Tests > Flat Lookout Rope
 |2|Debug - Tests|Flat Ledges|Advanced Settings > Debug > Tests > Flat Ledges
 |2|Debug - Tests|Flat Crouch Trace|Advanced Settings > Debug > Tests > Flat Crouch Trace
 |2|Debug - Tests|Flat Slide: Self-Test|Advanced Settings > Debug > Tests > Flat Slide: Self-Test
@@ -7451,6 +7486,7 @@ vr_portals_unstick|2|Debug - Tests|Get Out of a Teleporter's Wall|Advanced Setti
 @page|2|Ragdoll Tool||Advanced Settings > Debug > Ragdoll Tool
 |2|Ragdoll Tool|Start (Load the Room)|Advanced Settings > Debug > Ragdoll Tool > Start (Load the Room)
 |2|Ragdoll Tool|Start Here|Advanced Settings > Debug > Ragdoll Tool > Start Here
+|2|Ragdoll Tool|Death Studio|Advanced Settings > Debug > Ragdoll Tool > Death Studio
 |2|Ragdoll Tool|Exit|Advanced Settings > Debug > Ragdoll Tool > Exit
 vr_ragtool_model|2|Ragdoll Tool|Model|Advanced Settings > Debug > Ragdoll Tool > Model
 |2|Ragdoll Tool|Respawn (R)|Advanced Settings > Debug > Ragdoll Tool > Respawn (R)
@@ -7553,6 +7589,7 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Arena Wave Editor: Click Through Test|Advanced Settings > Debug > Automation & Self-Tests > Arena Wave Editor: Click Through Test
 |2|Debug - Automation & Self-Tests|Armed Humanoids: Infection Test|Advanced Settings > Debug > Automation & Self-Tests > Armed Humanoids: Infection Test
 |2|Debug - Automation & Self-Tests|Armed Humanoids: Elite Test|Advanced Settings > Debug > Automation & Self-Tests > Armed Humanoids: Elite Test
+|2|Debug - Automation & Self-Tests|Armed Humanoids: Alt Ammo Test|Advanced Settings > Debug > Automation & Self-Tests > Armed Humanoids: Alt Ammo Test
 |2|Debug - Automation & Self-Tests|Armed Humanoids: Preview Test|Advanced Settings > Debug > Automation & Self-Tests > Armed Humanoids: Preview Test
 |2|Debug - Automation & Self-Tests|Jump to Wave 6|Advanced Settings > Debug > Automation & Self-Tests > Jump to Wave 6
 |2|Debug - Automation & Self-Tests|Perk Card Panel Test|Advanced Settings > Debug > Automation & Self-Tests > Perk Card Panel Test
@@ -7652,6 +7689,8 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Armed Grunts: Reach for a Lying One's Weapon|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Reach for a Lying One's Weapon
 |2|Debug - Automation & Self-Tests|Armed Grunts: Dual Wielder Disarmed|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Dual Wielder Disarmed
 |2|Debug - Automation & Self-Tests|Armed Grunts: Downed One Always Gets Up|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Downed One Always Gets Up
+|2|Debug - Automation & Self-Tests|Armed Grunts: Dying With Their Gun|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Dying With Their Gun
+|2|Debug - Automation & Self-Tests|Armed Grunts: Alternative Ammo|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Alternative Ammo
 |2|Debug - Automation & Self-Tests|Armed Grunts: Downed Aim Springiness|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Downed Aim Springiness
 |2|Debug - Automation & Self-Tests|Ogres: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Ogres: Friendly Fire
 |2|Debug - Automation & Self-Tests|Armed Grunts: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Friendly Fire
@@ -7868,6 +7907,7 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Hold Points: Hotspot Stab, Grab Stuck Anywhere, Stuck Magazine|Advanced Settings > Debug > Automation & Self-Tests > Hold Points: Hotspot Stab, Grab Stuck Anywhere, Stuck Magazine
 |2|Debug - Automation & Self-Tests|Blades Dropped and Thrown: Dagger, Sword, Bayonet|Advanced Settings > Debug > Automation & Self-Tests > Blades Dropped and Thrown: Dagger, Sword, Bayonet
 |2|Debug - Automation & Self-Tests|Magazine Out While Running|Advanced Settings > Debug > Automation & Self-Tests > Magazine Out While Running
+|2|Debug - Automation & Self-Tests|Thrown Damage by Kind, Drawn Shot Line Gate|Advanced Settings > Debug > Automation & Self-Tests > Thrown Damage by Kind, Drawn Shot Line Gate
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Torch's Blow)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Torch's Blow)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Lava Nail)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Lava Nail)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Touch)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Touch)
@@ -10906,6 +10946,18 @@ vr_debug_ragdoll|2|Ragdoll Behaviour Tests|Log Each Behaviour|Advanced Settings 
 |2|Ragdoll Behaviour Tests|Holding the Wound|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Holding the Wound
 |2|Ragdoll Behaviour Tests|Stumbling On|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Stumbling On
 |2|Ragdoll Behaviour Tests|Crawling Away|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Crawling Away
+|2|Ragdoll Behaviour Tests|Killed by a Nail|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Killed by a Nail
+|2|Ragdoll Behaviour Tests|Point-Blank Shotgun|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Point-Blank Shotgun
+|2|Ragdoll Behaviour Tests|Point-Blank Super Shotgun|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Point-Blank Super Shotgun
+|2|Ragdoll Behaviour Tests|Rocket|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Rocket
+|2|Ragdoll Behaviour Tests|Grenade|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Grenade
+|2|Ragdoll Behaviour Tests|Melee Blow|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Melee Blow
+|2|Ragdoll Behaviour Tests|Falling from a Height|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Falling from a Height
+|2|Ragdoll Behaviour Tests|Burnt to Death|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Burnt to Death
+|2|Ragdoll Behaviour Tests|Poisoned to Death|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Poisoned to Death
+|2|Ragdoll Behaviour Tests|Twitching After Death|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Twitching After Death
+|2|Ragdoll Behaviour Tests|Beheaded: Twitching|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Beheaded: Twitching
+|2|Ragdoll Behaviour Tests|Death Animation|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Death Animation
 |2|Ragdoll Behaviour Tests|Arm Cut Off|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Arm Cut Off
 |2|Ragdoll Behaviour Tests|Forearm Cut Off|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Forearm Cut Off
 |2|Ragdoll Behaviour Tests|Leg Cut Off: One-Leg Balance|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Leg Cut Off: One-Leg Balance
@@ -11137,6 +11189,8 @@ vr_ragdoll_active_fade|2|Ragdoll Tool - Motors|Strength Lasts|Advanced Settings 
 vr_ragdoll_joint_friction|2|Ragdoll Tool - Motors|Joint Friction|Advanced Settings > Debug > Ragdoll Tool > Motors > Joint Friction
 vr_ragdoll_damping|2|Ragdoll Tool - Motors|Body Damping|Advanced Settings > Debug > Ragdoll Tool > Motors > Body Damping
 vr_ragdoll_limits|2|Ragdoll Tool - Motors|Joint Limits (All)|Advanced Settings > Debug > Ragdoll Tool > Motors > Joint Limits (All)
+vr_raggoals_gun_damping|2|Ragdoll Tool - Motors|Downed Aim Damping|Advanced Settings > Debug > Ragdoll Tool > Motors > Downed Aim Damping
+vr_raggoals_gun_follow|2|Ragdoll Tool - Motors|Downed Aim Speed (Hz)|Advanced Settings > Debug > Ragdoll Tool > Motors > Downed Aim Speed (Hz)
 |2|Ragdoll Tool - Motors|Reset This Group|Advanced Settings > Debug > Ragdoll Tool > Motors > Reset This Group
 |2|Ragdoll Tool - Motors|Save Preset|Advanced Settings > Debug > Ragdoll Tool > Motors > Save Preset
 |2|Ragdoll Tool - Motors|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Motors > Reset This Page
@@ -11174,6 +11228,13 @@ vr_ragdoll_active_stagger_steps|2|Ragdoll Tool - Stagger and Balance|Most Steps|
 vr_ragdoll_active_stagger_lift|2|Ragdoll Tool - Stagger and Balance|Step Lift|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Step Lift
 vr_ragdoll_active_stagger_crouch|2|Ragdoll Tool - Stagger and Balance|Crouch|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Crouch
 vr_ragdoll_active_stagger_arms|2|Ragdoll Tool - Stagger and Balance|Arm Flail|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Arm Flail
+vr_ragdoll_active_stagger_legs|2|Ragdoll Tool - Stagger and Balance|Legs Bear Weight|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Legs Bear Weight
+vr_ragdoll_active_stagger_stride|2|Ragdoll Tool - Stagger and Balance|Stride|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Stride
+vr_ragdoll_active_stagger_counterlean|2|Ragdoll Tool - Stagger and Balance|Counter-Lean (deg)|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Counter-Lean (deg)
+vr_ragdoll_active_stagger_head|2|Ragdoll Tool - Stagger and Balance|Head Steady|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Head Steady
+vr_ragdoll_active_stagger_regrip|2|Ragdoll Tool - Stagger and Balance|Off Hand Regrip|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Off Hand Regrip
+vr_ragdoll_active_stagger_width|2|Ragdoll Tool - Stagger and Balance|Step Width|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Step Width
+vr_ragdoll_active_stagger_widen|2|Ragdoll Tool - Stagger and Balance|Step Widening|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Step Widening
 vr_ragdoll_active_balance_time|2|Ragdoll Tool - Stagger and Balance|Balance Time (s)|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Balance Time (s)
 vr_ragdoll_active_balance_lean|2|Ragdoll Tool - Stagger and Balance|Balance Lean (deg)|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Balance Lean (deg)
 |2|Ragdoll Tool - Stagger and Balance|Reset This Group|Advanced Settings > Debug > Ragdoll Tool > Stagger and Balance > Reset This Group
@@ -11194,6 +11255,13 @@ vr_knockdown_shove_max_spin|2|Ragdoll Tool - Shove|Most Spin (deg/s)|Advanced Se
 vr_knockdown_shove_ledge_topple|2|Ragdoll Tool - Shove|Ledge Topple (deg/s)|Advanced Settings > Debug > Ragdoll Tool > Shove > Ledge Topple (deg/s)
 vr_knockdown_shove_ledge_push|2|Ragdoll Tool - Shove|Ledge Push|Advanced Settings > Debug > Ragdoll Tool > Shove > Ledge Push
 vr_knockdown_shove_ledge_over|2|Ragdoll Tool - Shove|Ledge Carry Past Edge|Advanced Settings > Debug > Ragdoll Tool > Shove > Ledge Carry Past Edge
+vr_ragdoll_active_launch_spin|2|Ragdoll Tool - Shove|Launch Spin|Advanced Settings > Debug > Ragdoll Tool > Shove > Launch Spin
+vr_ragdoll_active_air_flail|2|Ragdoll Tool - Shove|Airborne Flail|Advanced Settings > Debug > Ragdoll Tool > Shove > Airborne Flail
+vr_ragdoll_active_ledge_hit|2|Ragdoll Tool - Shove|Ledge: Hits Knock Hands Off|Advanced Settings > Debug > Ragdoll Tool > Shove > Ledge: Hits Knock Hands Off
+vr_ragdoll_active_ledge_hit_radius|2|Ragdoll Tool - Shove|Ledge: Hand Hit Radius (u)|Advanced Settings > Debug > Ragdoll Tool > Shove > Ledge: Hand Hit Radius (u)
+vr_ragdoll_active_ledge_hit_min|2|Ragdoll Tool - Shove|Ledge: Least Hit (N s)|Advanced Settings > Debug > Ragdoll Tool > Shove > Ledge: Least Hit (N s)
+vr_ragdoll_active_ledge_hit_cooldown|2|Ragdoll Tool - Shove|Ledge: Regrab Cooldown (s)|Advanced Settings > Debug > Ragdoll Tool > Shove > Ledge: Regrab Cooldown (s)
+vr_ragdoll_active_ledge_hit_jerk|2|Ragdoll Tool - Shove|Ledge: Hand Jerk (m/s)|Advanced Settings > Debug > Ragdoll Tool > Shove > Ledge: Hand Jerk (m/s)
 |2|Ragdoll Tool - Shove|Reset This Group|Advanced Settings > Debug > Ragdoll Tool > Shove > Reset This Group
 |2|Ragdoll Tool - Shove|Save Preset|Advanced Settings > Debug > Ragdoll Tool > Shove > Save Preset
 |2|Ragdoll Tool - Shove|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Shove > Reset This Page
@@ -11224,6 +11292,23 @@ vr_ragdoll_active_crawl_back|2|Ragdoll Tool - Death and Crawl|Crawl on the Back|
 vr_ragdoll_active_crawl_force|2|Ragdoll Tool - Death and Crawl|Crawl Force|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Crawl Force
 vr_ragdoll_active_writhe|2|Ragdoll Tool - Death and Crawl|Writhe|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Writhe
 vr_ragdoll_active_dismember_time|2|Ragdoll Tool - Death and Crawl|Dismembered Time (s)|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Dismembered Time (s)
+vr_ragdoll_active_baked|2|Ragdoll Tool - Death and Crawl|Death Animation (Chance)|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Death Animation (Chance)
+vr_ragdoll_active_proc_push|2|Ragdoll Tool - Death and Crawl|Topple Push (m/s)|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Topple Push (m/s)
+vr_ragdoll_active_proc_steps|2|Ragdoll Tool - Death and Crawl|Stumble Steps|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Stumble Steps
+vr_ragdoll_active_proc_collapse|2|Ragdoll Tool - Death and Crawl|Collapse Time|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Collapse Time
+vr_ragdoll_active_proc_light|2|Ragdoll Tool - Death and Crawl|Force: Nails, Small Hits|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Force: Nails, Small Hits
+vr_ragdoll_active_proc_shot|2|Ragdoll Tool - Death and Crawl|Force: Shotguns|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Force: Shotguns
+vr_ragdoll_active_proc_blast|2|Ragdoll Tool - Death and Crawl|Force: Explosions|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Force: Explosions
+vr_ragdoll_active_proc_melee|2|Ragdoll Tool - Death and Crawl|Force: Blunt Melee|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Force: Blunt Melee
+vr_ragdoll_active_proc_blade|2|Ragdoll Tool - Death and Crawl|Force: Blades|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Force: Blades
+vr_ragdoll_active_proc_stagger|2|Ragdoll Tool - Death and Crawl|Steps: Stagger's Balance|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Steps: Stagger's Balance
+vr_ragdoll_active_death_flail|2|Ragdoll Tool - Death and Crawl|Dying Flail|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Dying Flail
+vr_ragdoll_active_death_air|2|Ragdoll Tool - Death and Crawl|Falling Flail|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Falling Flail
+vr_ragdoll_active_twitch_chance|2|Ragdoll Tool - Death and Crawl|Twitch (Chance)|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Twitch (Chance)
+vr_ragdoll_active_twitch|2|Ragdoll Tool - Death and Crawl|Twitches|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Twitches
+vr_ragdoll_active_twitch_strength|2|Ragdoll Tool - Death and Crawl|Twitch Strength|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Twitch Strength
+vr_ragdoll_active_fire_death|2|Ragdoll Tool - Death and Crawl|Burning Death|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Burning Death
+vr_ragdoll_active_poison_death|2|Ragdoll Tool - Death and Crawl|Poison Death|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Poison Death
 |2|Ragdoll Tool - Death and Crawl|Reset This Group|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Reset This Group
 |2|Ragdoll Tool - Death and Crawl|Save Preset|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Save Preset
 |2|Ragdoll Tool - Death and Crawl|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Death and Crawl > Reset This Page

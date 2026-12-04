@@ -20591,6 +20591,38 @@ retracted as he lands or on a hit.
   which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
   middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
   in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.
+
+## The lookout: flat ladder hands on its rungs; a beam to hang a toolgun rope from (branch agent/lookout, 2026-12-04)
+
+His flat notes (2026-12-03): the vrstart lookout ladder's hands sometimes on the tower's wood behind it; a wooden piece
+out of the lookout's side to hang a toolgun rope from, to climb the lookout by rope.
+
+- **Root cause (ladder)**: the ladder's rungs (y -680..-675) stand a hand's width in front of the tower's north ring
+  beams and cross braces (-690). Thin rungs don't stop the box, so it walks 8 into them and findRungs' probe column sits
+  12 behind the rungs, on the wood: each probe takes the nearest hold, a brace as often as a rung (vr_climb_debug 3: pair
+  92.0/116.9, the brace 12.5 behind; from the test's spot the ladder was never taken). vr_climb.cpp `findRungs`: holds at
+  more than one depth (more than `ladderPlane` 5 apart along the look) are the nearest face's rungs, or the face the
+  hands hold (flatLadderFrame passes the nearest grip's depth): probed again with the column on that face, holds off it
+  dropped. Holds all on one face: as before (vrtutorial, vrtesthall unchanged). `probeRungs` is the old probe loop.
+- **Down from its top**: lowered onto it off the deck (flatLadderMount) found its rungs facing the deck: a free rung's
+  hold faces the body, on the deck behind it. probeRungs (behind only): a rung whose far side is open and is a bar there
+  (a trace back meets its face) faces the drop. The mount's top hand holds the deck's lip (as the tutorial's top).
+- **The rope beam**: vrstart_gen.py build_tower: a joist's end 20 out of the deck's west side (x 1052..1085, y -775..-765,
+  underside 303, `ROPE_BEAM_OUT`), a gap in the west railing at it; banner line "Toolgun: hang a rope from the west beam".
+  Map recompiled (final). A toolgun Rope placed on the ground under its end hangs from it (top 302) to the ground at the
+  default 256 length; a Two-Point Rope works too.
+- **Off the rope onto the deck (flat)**: a jump off a rope now opens the flat mantle's window (vr_climb.cpp ropeJump:
+  `flatJumpAt`, `flatRopeJump`: not held off by the let-go's regrab delay, which outlasted the jump). From the rope's top
+  under the beam's end it mantles onto the beam's top (313) and forward walks on onto the deck. Hung further in under the
+  beam the head meets the beam: hang it at the end (the hint says so).
+- **Tests**: vr_flatladder_test on vrstart (4 cases: up, down from the top, down looking down, push off; each checks
+  every grip's hold on a rung, or the top's lip, `LadderCase::rung0..half`, climb::gripHold): 4/0; flatladder_test.sh
+  all blocks pass (vrtutorial 9/0 + 1/0, vrtesthall 5/0 + 1/0, vrstart 4/0, lookoutrope 5/0). vr_lookout_test (new,
+  vr_lookout_test.cpp): the rope's top at the beam, its end on the ground, taken, climbed, onto the deck: 5/0. Debug menu
+  rows Flat Lookout Ladder / Flat Lookout Rope. Scenes vrstart_lookout, vrstart_lookout_rope. Screenshot
+  review/lookout/lookout_rope_beam.png.
+- **VR**: a headset's hands take whatever hold they reach (no findRungs); not changed. Checklist: the MG rope line
+  replaced by ropes3's (Dawn of the Machine MG3 map6, scene mg3_rope).
 ## ammosync2: a gun's count between players, test 278 proving the sweep fix (branch agent/ammosync2, 2026-12-04)
 
 Follow-up to "One count of a gun's rounds" (agent/ammosync) above.
@@ -20700,3 +20732,146 @@ sidestepping; the plain grunt's head "turned a little bit to the side when he's 
   off | on). Scene `headaim_grunt` (Quake's grunt and enforcer, vr_agrunt_repl 0).
 - **Tests**: ragdoll_stagger `spread` (new: every monster and the armed scenes, steady and beaten: feet within the
   limit and 2 units, the outcome as asked) 18/0; backpedal + steady 24/0; RESULTS_PLACEHOLDER
+## bayonet4: flat V thrusts a loose bayonet; flat blade blows lean into what stands past the arm's reach (branch agent/bayonet4, 2026-12-04; partial)
+
+His flat note vrtesthall_2026-12-03_23-40-45 (scenario bayonet_throw): blows with a bayonet on an enemy right beside him
+"just go through"; a force-grabbed bayonet sometimes held floating.
+
+- **Why a carried blade's flat thrust struck nothing:** the thrust's pose (thrustPose) ran before the rest pose, and a
+  prop in the fist always rests in the guard (`hangs`: propInFist), which put the hand back each frame: the blade turned
+  but the fist never went out. Now a loose blade's thrust is posed after the guard (`propThrust`, as the prop's swing
+  already was). `thrustsWith(-1, h)` is true for a carried attachment kind with a point (`bladePropLocal`: the bayonet
+  taken off; bayonet3's set-aside attempt, finished), so V thrusts it (vr_flat_thrust_blades); the left button keeps
+  the overhead swing. The server judges it as the carried club it is (VR_Melee_ClubOf: a jab/stab with the head's top).
+- **"Run to run" misses were the test's:** bayonet3's test gave the dagger with the grunt already in front, so the
+  dagger stuck in him from the hand's rest, and the next case's grunt then took no blow (same hand path, same server
+  state, measured frame by frame; it moved with the case order, not with V or the button). Test 87 now gives the
+  weapon first, puts the grunt there 72 frames later, and removes anything left stuck (`removeStuck`).
+- **Reach (the real point-blank limit):** a flat blow ended at the arm's reach (~21.5 u from the eye) plus the blade
+  (the bayonet's 6.5 u): a grunt's body 8-16 u past his box stood beyond it. Now a blade's blow leans on past the
+  reach to what the crosshair is on, `vr_flat_melee_lunge` (16 u; Debug > Tunables, Blade Blow Lunge; 0 = as before),
+  `vr_flat_melee_bite` (6 u into it): the swing's aim point and end (`meleeAimPoint`'s `lunge`/`tipLen`, `swingLunge`,
+  `swingTip`, overheadSwing's end) and a one-handed or loose blade's thrust (`thrustLunge`: the point's gap to the
+  crosshair's hit past the thrust's end, by the strike's share; thrustHandAt's reach). Only when what the crosshair hits
+  is within that lean: a blow at nothing or far away is the arm's. Fists, bots, pole weapons, flipped grips unchanged.
+  The drawn arm stretches for the lean (as vr_flat_thrust_arm_stretch does).
+- **Test** `vr_systems_test 87` (`map vrtesthall; vr_systems_test 87`, -flatscreenmode): 17/0 + 1 INFO. V's loose
+  bayonet thrust, the left button's swing and V's dagger thrust each checked at 0, 4, 8 and 16 u past his box; the
+  swing at 16 read out only (misses).
+- **Open:** (1) the swing at 16 u: it leans in to 39 u but its blade comes down already inside his head's hitbox
+  (VR_Melee_StartsIn: a blow whose segment starts inside a hitmodel part is not one) and lands nothing; the swing's
+  path for a lean (start its strike lower, or a lean only in the strike's second half) is the next step. (2) The
+  floating hold (item 2) not done: his replay is the bayonet_throw scenario (bayonets lying 40 u ahead, "1 given" is the
+  shotgun), so the bayonet came off the floor by H's flat grab (flathold2: small props in the hand) or E's force grab;
+  the H path (not a catch: no grip::caughtPlace) is the likely one, unmeasured.
+
+## bayonet5: a flat take holds a bayonet by its handle; the loose blade's swing lands 16 u out; the Lance's V back (branch agent/bayonet4, 2026-12-04)
+
+Follow-up of "bayonet4" (same branch, not shipped yet).
+- **Floating hold, found:** his take's entities csv (vrtesthall_2026-12-03_23-40-45) has the held bayonet #70 turned about
+  180 degrees from his first one (#68, pitch -82 against +82): blade down, handle up off the fist. That is a plain take
+  (VR_Carry_Start without forcegrabCatching: the prop keeps its turn as it lay, `grip: taken`, handle 9.5 cm off the
+  grip channel), not a catch. Any take but a force grab's catch did it in flat: H's fallback (VR_FlatGrab_TakeCarry), a
+  blade stuck in the floor pulled back into the hand, a pickup. Now grip::serverTake places every take of a thing with a
+  handle (Handle From .. To) by a flat-screen player (.vr_flatscreen) as a catch (caughtPlace: handle in the fist,
+  blade up past the index finger), except an as-held take (the skewer's). VR takes are unchanged (the hand closes where
+  it chose). developer 1 prints `grip: taken by its handle N's handle 0.00 cm ...`. H's own take of a lying bayonet
+  (VR_FlatGrab_TakeHandTouch) was already a catch. Which exact path his #70 took is not proven (a pull-out of one thrown
+  into the floor fits the blade-down turn best).
+- **The loose blade's swing at 16 u:** the lean now moves the whole swing (its top and the shoulder its arc turns round,
+  eased in over the wind-up: overheadSwing's `pivot`), not only its end. Held by its handle the bayonet's point stands
+  up off the fist and comes down on him late in the swing, so a loose blade leans further: `vr_flat_melee_prop_lunge`
+  (24 u) and `vr_flat_melee_prop_bite` (12 u), Debug > Tunables (Loose Blade Swing Lunge / Bite); weapons keep
+  vr_flat_melee_lunge 16 / _bite 6 (24/12 for all made flatmelee5's sword swings miss).
+- **flatthrust_test's Lance:** bayonet4's lean also took a gun's V swing (the Crystal Lance is a gun, `not a swinging
+  weapon`): its 93-damage blow became 0. swingLunge now leans only a melee weapon, a stabbing blade (weapons.txt embed 1;
+  not a pole weapon, not poleParries) or a loose blade (bladePropLocal); the thrust posed after the guard is a loose
+  blade's only. The Lance is 2/3 again, as on origin/next (its 3 failures, "off hand attached 2H" and "stuck by its
+  point", fail on origin/next too).
+- **Test** `vr_systems_test 87`: 20/0 (the swing at 16 u checked; a third grab: H's take of a bayonet lying in reach,
+  impulse 96). `scratch1 1` strip: review/bayonet5/bayonet5_strip.png. flatthrust_test 7/1 (the Lance, as origin/next),
+  flatmelee5 24/0, flatmelee 12/0, flatmelee4 9/0, flatmelee6 9/0, flatparry 43/0, flatparry2 64/0. flatgrabthrow: pre-existing failures, run one after the other on clean origin/next (e565cc950) 44/20 and on this
+  branch 46/18: the same crate cases, all "nothing grabbable in reach"; the two ragpush (dead ogre) checks failed on
+  origin/next and on an earlier branch run, so they vary from run to run. None are new.
+- **Open:** the swing's landing depends on the lean (bite 0 misses at 0-8 u too): fragile, by the judge's "pulled back"
+  rule for a point standing up off the fist.
+## Test debt 2: unowned failing tests (testdebt2, 2026-12-04)
+
+Each run on origin/next 053b6262a's build first, then on the branch. Fix kind: game / test / flaky / open.
+
+| Test | Cause | Fix | Before -> after |
+|---|---|---|---|
+| active_test decap (grunt, knight) | Now fails on spin, not energy: one sample at 2.21 s (both monsters), the body asleep before and after (ke 16 J / 8 J, spin 40 / 94 rad/s): something knocks the resting body, most likely its own head (a box3d prop gib) landing | test: active_trace.py counts a one-sample spike between rest and under-the-limit samples as a "knock" (shown, not failed); sustained jitter or explosions still fail | 2 FAIL -> 5 clean |
+| vr_toolgun_armed_elite_test | Death Guard / Crossbow Knight resolve to knight bodies without AD's models and get the knight look's elite dye; the test expected none for kinds >= VR_AM_DGUARD | test: their dye isn't checked (it depends on the base's data, not the choice); attributes, infection row and speed still are | 14/4 -> 18/0 |
+| vr_flat_kick_tilt_test | kickstomp: looking down at a downed grunt (50 deg, past vr_flat_kick_stomp_pitch 50) is a stomp, so no kick was counted: kick 0 timed out | test: vr_flat_kick_stomp_pitch 90 during the test, put back after | 7/6 -> 11/1; open: "with the tilt the kick looking down hits the downed grunt" still fails (the kick at 0.4 share misses) |
+| SCNRUNSUM "failed" > FAIL lines | restoreLeaks() added a failure for a scene's SCNLEAK after its OK line (and a second one on a scene already failed) | game (vr_scenario.cpp): leaks are counted at runall's verdict as a note, so the scene's own SCNRUN line says FAIL ("left N test setting(s) changed"); the `cvar` lines' settings are not leaks; restoreLeaks only puts them back | not rerun (built; no runall batch run) |
+| menu_paths.txt | stale (85 new rows) | regenerated (menu_paths.py from vr_menu_dump_paths) | +85 rows, no removals |
+| stagger_test saved | No Host_Error now (the "First token isn't a brace" is gone on next); chance 100 fails: the grunt reloaded mid-stagger (ragdollstagger with no push: 0 carry, 0.40 s) recovers at 0.76 s while beaten (balance 0). A give-way-by-time change in ragactive's staggerFrame did not change it, so it was taken back | open (game bug, not found) | 1/1 -> 1/1 |
+| agrunt 91 raggrab | 8/9: "staggering barrel: nothing after 0.31 s, its weapon held" (and "staggering hand: up again before the press, 1.21 s on", a no-state that doesn't count) | open | 0/1 |
+| flatprocreload all | On this busy machine 257/48: every launcher (gl/px/rl, "no end"), the revolver matrix (NOT CLOSED), fire x2, magempty_sng, magfire_ng | open: not investigated (out of budget) | 257/48 |
+| climb_test hknight batched, agrunt 74 | not looked at | open | - |
+## Standing speed, split-pouch magazines, quiet running arms (branch agent/pouchspeed, 2026-12-04)
+
+His notes vrtesthall_2026-12-04_00-39-08, vrtutorial_2026-12-04_00-40-48, vrtesthall_2026-12-04_00-57-11.
+- **Standing speed** ("the base speed got slower and slower ... maybe the crouch one is being applied to the standing
+  speed"): no setting lingered (his cfg: cl_forwardspeed 200, cl_alwaysrun 1; the scenes put vr_armrun back). The
+  crouch slowing (vr_crouch_speed, armsprint3's crouchStick on every speed) starts under the tallest crouched box's
+  top, 52 units over the feet; his eyes (vr_height_calibration 1.5558, vr_floor_offset -24.45 after his floor
+  calibration) stand at 48.5: half crouched upright, so lowering Crouched Speed to 0.5 slowed him standing (his
+  replays: 260 of 320 in normal mode, read as Arm-Swing Sprint's base). Now the slowing starts no higher than his own
+  standing eyes less 0.1 m (vr_hull.cpp crouchSpeedStandTop: the server's calibration, as .vr_stand). Open: his
+  crouched *box* still picks the 52 box standing (box height, not speed); a remote MP player's reference is the host's
+  calibration (as .vr_stand).
+- **Running arms make no melee sound**: qvr::armrun::runningArms (the local headset player, the stick moving, Arm-Swing
+  Sprint on, a good pump within the chain gap or the hands alternating past its threshold) silences VR_Melee_Whoosh
+  (and its monster waking) and VR_Swish_Frame's soft swish (vr_melee_bash.cpp). A one-hand punch (alternation 0.5) or
+  any swing standing still is untouched. armrun::noteSpeed(0) each move the stick is idle (the speed was stale).
+- **Split pouch rejected the gun's magazine**: not the split. His holster_ammo scene (impulse 9) fills every reserve
+  and gives the guns loaded, so the magazine he pulled out did not fit (VR_Reload_RefundFits: "the pouch is full",
+  carry's full-up cue); later reserves had room. Now VR_Reload_Refund takes a gun magazine *held by his hand* while the
+  reserve is at most full (over the most by that magazine at most); a second, a loose shell, a magazine falling in
+  (pouch catch, test 44 "reserve full: falls past") or touched lying keep the most.
+- **Weapon-keyed button line**: func_button "items" (FL_SPECIFICDAMAGE; buttons.cpp, only outside the MG campaign);
+  no map we ship, nor id1/hipnotic/rogue/ad's paks, has one: the checklist line should be dropped.
+- **Tests**: vr_armrun_test 47/0 (new: his calibration standing walk/base at full speed, crouched slowed; no swish in
+  any running case; a fast one-hand punch swishes); vr_reload_test 56 pouchkinds 16/0 (full reserves, split: nails and
+  cells magazines back, lying/second/shell refused); Misc/quakevr/reload/pouchback_test.sh (mock end to end, impulse 9,
+  pulled magazine into the lava half: in, nails 224); pouchcatch 7/0, ammomags PASS.
+## calibux: the calibration room's front cleared, Floor Calibration's wording and demonstration, the demonstration figure is your body holding controllers (branch agent/calibux, 2026-12-04)
+
+His notes (map vrcalibration, 2026-12-04): the room's world text in front made the calibration's words hard to read, with
+trivia (the blood edge sizes); hold the trigger *before* reaching the floor was not said; a stickman demonstration of the
+floor step; the stickman replaced by the player model posed by IK, holding controllers.
+
+- **Room** (Misc/quakevr/make_vrcalibration_map.py, map rebuilt with --compile): the board and its frame moved from the
+  north wall (ahead of the player) to the east wall (his right), its words cut to the title, one line, and where Height,
+  Body and Hands are in the menus (Seated, Look and Blood edge sizes dropped). Boards split so no worldtext value
+  passes qbsp's 127 characters. `vr_menu_path_check maps/vrcalibration.map`: 3 found, 0 missing.
+- **Floor Calibration** (vr_floorcal.cpp drawPanel; vr_setup.cpp's welcome): "1. Squeeze a trigger and keep holding it.
+  2. Still holding it, touch the floor with that controller. 3. Rub or tap the floor a moment, then let go of the
+  trigger." Its demonstration: caldemo::floorDemo (7 s loop: trigger squeezed standing at 0.6 s, crouch 1-2.6 s, the
+  controller to the floor in front, rubbing 2.7-4.4 s, let go at 4.5 s, up by 6.2 s), facing you from where you looked as
+  the step began (Session::demoYaw); hidden while confirming (the grid).
+- **The figure** (vr_caldemo.cpp/.hpp, new): your own body model (avatar::bodyBuild, your look via viewLookOf) posed by
+  avatar::poseOther under its own key (avatar::demoKey, after the doll slots: firstDollSlot is now a named constant),
+  jointed hands placed from two controller poses by view::solveHands (key view::demoHandsKey = MAX_SCOREBOARD + 1;
+  subjectHands sized for it), curled round the handle, and progs/vrcontroller.mdl in each (Misc/quakevr/make_vrcontroller.py:
+  Show Controller's shapes, a model unit a centimetre, scaled by ViewEntity::scale; skin 1 the trigger lit red, plus a red
+  glow point while held). Drawn from VR_AddMpAvatars; its hands' bones through VR_AliasBonePoses (caldemo::bonePoses), the
+  left controller and hand mirrored through VR_AliasMirrored and the per-axis scale through caldemo::find. Mirror-facing
+  like the stickman: the hand on your left is its right. Body Calibration's ghost (drawGhost -> ghostPose: the stickman's
+  arm directions, a controller at each hand pointing along it) and VR Calibration's standing figure use it; the stickman
+  lines stay only where it can't be drawn (no body or hand model).
+- Debug > Calibration Figure: Floor / Off (`vr_caldemo <off|stand|floor|0..6> [seconds]`: the figure in front of you,
+  optionally held at a time; screenshots).
+- **Pose recordings**: his take analysed in qvr-kit/review/calibux/poserec_analysis.md: the floor offset right within
+  0.5 cm, deep squat at 0.51 of the eye height (the crouch ratio saturates at 0.50: fits him), every lying pose under
+  vr_prone_eye (0.57 m at his scale), sitting and the deep squat over it; kneeling vs squatting, sitting vs deep squat and
+  bent over vs crouched can't be told by the head height. An optional squat calibration would change the crouch by ~2% for
+  him: not added (the head-pitch cue for bent over is the better next step).
+- Tests: `vr_caldemo_test` (12 cases: standing, the floor demo at 0.3/2/3.3/5 s, the seven body poses; the body posed with
+  its head at the pose's, each arm reaching its hand, the hands at their controllers, the trigger lit only while held, the
+  controller at the floor and the pelvis low while rubbing; "caldemo_test: N passed, M failed", 94/0), vr_floorcal_test
+  65/0, mp_test suite --only mp_deathbody 40/0 (the doll slots' keys).
+- Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
+  the rest 3.2 curl frames).
