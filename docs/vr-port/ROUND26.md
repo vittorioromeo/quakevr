@@ -21767,3 +21767,35 @@ The coordinator's follow-up to "vrblade" (test 92 was 6/1: 18 of 20 stabs stuck)
 - **Regressions**: 56 9/0, 87 flat 189/0, 91 VR 14/0, 91 flat 4/0, flatthrust 8/0; 45 VR 36/1 (magazine: its known fail,
   as on origin/next in bayonet7); vr_embed_test 1 53/8 (bayonet7 measured origin/next at 55/6 and called 53-56 / 5-8 its
   flaky set; the fails are swords and corpses, not on the carried-blade path this changes).
+
+## thrustpose: tunables for the flat one-handed thrust's path, not its target (branch agent/thrustpose, 2026-12-04)
+
+His flat note (2026-12-04 14:29): "the elbow gets a little bit too close to the center and obscures the camera ... The target
+should be the same, it's just that the current path that the hand takes is a bit too centered."
+- **What:** five tunables, Debug > Tunables > Flatscreen beside Blade Blow Lunge / Loose Blade Swing Bite, for V's one-handed
+  thrust (a loose blade, the bayonet gun, a sword, a dagger; not a pole weapon's, not a flipped grip's). All 0 by default:
+  today's look exactly.
+  - `vr_flat_thrust_1h_path_out` / `_path_up` (Blade Thrust Path Out / Up, units; negative in / down): the hand's path bowed
+    out to its own side / up on the way. `_path_pitch` / `_path_yaw` (degrees): the blade's point turned up / in on the way.
+    All by `thrustPathBow` (vr_flatplay.cpp): sin(pi q), q running 0 .. 1/2 over the windup, 1/2 held, 1/2 .. 1 over the
+    strike, 1 held, back to 0 over the way back: 0 at the rest and at the strike's end (the aimed point stays), most at the
+    windup's hold. Added to thrustPose's ThrustPart (so thrustHandAt's arm-reach clamp still holds).
+  - `vr_flat_thrust_1h_elbow_out` (Blade Thrust Elbow Out, degrees; negative in): the arm's IK pole turned that far about the
+    shoulder-to-wrist line, towards the arm's side, by thrustShare (in over the windup, held through the strike, out over the
+    way back): the elbow swings, the hand and its target stay (flatplay::thrustElbowOut, vr_avatar.cpp after the support
+    elbow's flatsight::elbowPole).
+- **Measured** (test 87 with `scratch2 N`: case N-1's right arm through its blow, `vr_flat_pose_probe` every 3 frames; the
+  elbow's screen place as x, y in -1 .. 1 of the half width / height, fov 90; on screen means |y| <= 1):
+  - Loose bayonet V, 16 u past the grunt (case 73), defaults: the elbow on screen through the dwell and the way back at
+    x 0.28 .. 0.58, y -0.29 .. -0.96 (frames 30-39: 0.50/-0.96, 0.31/-0.72, 0.28/-0.36, 0.42/-0.29): inside the centre third's
+    column (|x| < 1/3) at 33-36. Elbow Out 30: 0.62/-0.89, 0.55/-0.65, 0.59/-0.33, 0.93/-0.18: never inside it. The hand
+    unchanged (<= 0.03 u every frame).
+  - Path Out 4 + Path Pitch 10: the hand 4.0 u out at the windup's hold, 0.00 u off at the strike's end and its hold
+    (frames 24-30), back to 0 at the rest.
+  - The bayonet shotgun V (case 8, gap 0): defaults' elbow already at x >= 0.63 on screen; Elbow Out 30 + Path Out 4: x >= 0.77;
+    its hand at the strike's end 0.42-0.60 u off (its blow and stick timing), < 1 u.
+- **Suggested (not shipped, he tunes it):** `vr_flat_thrust_1h_elbow_out 30` (the elbow out of the screen's centre third),
+  optionally `vr_flat_thrust_1h_path_out 4`.
+- **Test aid:** test 87 (`map vrtesthall; wait5; vr_systems_test 87`, -flatscreenmode) with `scratch2 N` prints
+  "flatpose: fK" lines for case N-1 (frames 0-51 after its press: hand point, shoulder, elbow, wrist in the view frame).
+- **Tests:** test 87 flat 189/0 (defaults), flatthrust_test (see the report).
