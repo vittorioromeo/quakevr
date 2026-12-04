@@ -20657,3 +20657,30 @@ frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server run
 the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
 the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
 -flatscreenmode 2/0 (1/30 s, swap 1).
+
+## blades (agent/blades): one blade model for heating, glow and embedding (PARTIAL)
+
+Done (built, committed):
+- Heat: one heat record per blade instance in every form. The fire test now runs on the blade's metal points
+  (`qvr::axestick::metalPoints`: tip, middle and base of a point blade, each edge's ends and middle), not on the hand. The
+  dagger on a gun is heatable (`bladeOnGun`), a loose bayonet lying about heats (`lyingHeat`), and flamethrower /
+  burning flames (vr_adflame, vr_tankflame, proj_flame, vr_burn_flame) count as fire.
+- Hand guard: while a hand's blade was in a flame in the last 0.3 s and the hand itself is not deep in it (FireAt at the
+  hand and at +-3 units), `VR_HotBlade_HandGuarded` clears that hand from map-flame and torch burns (vr_burning.cpp
+  `guardHands`).
+- Glow: the client draws a gun's glow on its drawn attachment (the bayonet or dagger) instead of the gun
+  (vr_hotblade.cpp `glowOf`/`bladeEntity`, vr_view.cpp `attachmentGun`/`drawnAttachment`); the slotless bayonet model
+  gets a blade plane from its KindInfo socket and tip.
+- Test: vr_systems_test 91 (vr_blades_test.cpp) and a holdpoint (45) case "sword grab blade".
+
+First run of 91: 2 passed, 12 failed. Open:
+- Throw: a loose bayonet thrown point first does not stick in a dummy (48, 96) nor in a grunt from 96 (the grunt is hurt,
+  200 damage, so it hits). Either the test's throw angles (VR_AxeStick_Angles with the pitch flipped) are not point
+  first, or the stick rejects it; next step: `vr_debug_axestick 1` on the run to read the reason.
+- Stab: the carried bayonet stabbed into the dummy does not stick and is not held stuck ("a punch").
+- Heat on a held gun (bayonet, dagger) and on a lying bayonet: no heat in 11 s; with the bayonet the hand burned
+  (the flame placed from VR_Attach_HandPoint may not reach the blade on the headless mock, or the gun's record path
+  differs). The carried bayonet heats and its hand is spared (PASS).
+- Glow on a lying gun's bayonet: the attachment is drawn but with glow 0: the server's sent glow for a lying weapon
+  (U_QVR_WEAPONUID's top bits) is taken from the gun's record, not from wi_attach_inst.
+- Un-embed by a non-handle grip: holdpoint case added, not yet run; no fix made.
