@@ -238,4 +238,9 @@ QVR_PACK("Props", nullptr, "Bayonet", "vr_bayonet", "progs/bayonet.mdl", 4.f, nu
 // enforcer drops it, with its ammo). Appended so the entries' numbers stay.
 QVR_PACK("Items", nullptr, "Enforcer's Backpack", "item_vr_enfpack", "progs/vrenfpack.mdl", 0.f, nullptr, 0.f, 0, 0, nullptr, 0)
 
+// (twochain, his ask 2026-12-04: "two-point chains ... to the toolgun") The Ropes group's third two-point tile: a
+// vr_chain strung between two points shot in turn, as the Two-Point Rope is (the chain's look, weight, sounds, sparks).
+// Appended so the entries' numbers stay.
+    {"Props", "Two-Point Chain", "vr_chain", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, false, false, false, -1, false, 0, nullptr, "Ropes", 0, 0.f, wallStandoff, true},
+
 #undef QVR_PACK

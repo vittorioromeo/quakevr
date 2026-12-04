@@ -6,10 +6,10 @@
 // vr_toolgun_ropeghost_test (map vrropes: floor z 0, ceiling 480): each case's Rope Settings set (vr_rope_spawn_*), its
 // ghost taken and its rope made at the same place: a rope hung short of the floor, a chain longer than the drop (the
 // rest along the floor), a standing pole (floor to ceiling), a strung rope (the Span, slack), a strung slanted pole, a
-// two-point rope and a two-point pole. Once made (the next server frame; the command queued again until they are, a
-// give-up FAIL "timed out"): each ghost's thickness, length (make()'s), top, pinned end and look (chain, pole, metal)
-// the made rope's, and its drawn points as long as the rope. The settings are put back.
-// Verdict: "vr_toolgun_ropeghost_test: N passed, M failed".
+// two-point rope, a two-point pole and a two-point chain (twochain: its ghost a chain). Once made (the next server
+// frame; the command queued again until they are, a give-up FAIL "timed out"): each ghost's thickness, length
+// (make()'s), top, pinned end and look (chain, pole, metal) the made rope's, and its drawn points as long as the rope.
+// The settings are put back. Verdict: "vr_toolgun_ropeghost_test: N passed, M failed".
 
 #include "q_defs.h"
 #include "cmd.h"
@@ -56,6 +56,7 @@ constexpr RopeGhostCase ropeGhostCases[] = {
     {"Pole",  "vr_pole",  256.f, 2.f,  6.f, 200.f, 100.f, 0.1f, 0.f, {400.f,  -200.f, 0.f}, {}, false, true},
     {"Rope",  "vr_rope",  256.f, 2.5f, 3.f, 0.f,   0.f,   0.2f, 0.f, {-600.f, -500.f, 200.f}, {-300.f, -500.f, 250.f}, true, true},
     {"Pole",  "vr_pole",  256.f, 2.f,  5.f, 0.f,   0.f,   0.2f, 0.f, {300.f,  -500.f, 1.f},   {400.f,  -500.f, 300.f}, true, true},
+    {"Chain", "vr_chain", 256.f, 2.f,  3.f, 0.f,   0.f,   0.15f, 0.f, {-300.f, 200.f, 200.f}, {0.f,    200.f, 250.f}, true, true}, // (twochain)
 };
 // clang-format on
 constexpr int ropeGhostCaseCount = static_cast<int>(sizeof(ropeGhostCases) / sizeof(ropeGhostCases[0]));

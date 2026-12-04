@@ -20881,6 +20881,29 @@ floor step; the stickman replaced by the player model posed by IK, holding contr
 - Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
   the rest 3.2 curl frames).
 
+## Toolgun: two-point chains (branch agent/twochain, 2026-12-04)
+
+His ask: "implement two-point chains and add them to the toolgun". Follows "Toolgun: two-point ropes and poles".
+
+- Spawn > Props > Ropes > **Two-Point Chain** (vr_toolgun_packs.inc, appended: entry numbers kept): a `vr_chain` strung
+  between two points shot in turn, exactly as the Two-Point Rope (same twoPointFrame/twoPointPlace, toolgunStrung,
+  Rope Settings' thickness/slack/pieces/mass/stiffness/damping, cancel rules, Permanent). It is a chain everywhere a map's
+  chain is (readParams: 20 kg unless Mass, links drawn, grip clinks, sparks, cut only as chains are, monkey traverse when
+  level, climbed when slanted). The ghost (climbrope::ghostStrung) now draws a chain for it (it always drew a rope).
+- A map's `vr_chain` already took `target` / `rope_end` / `rope_slack` (make() is class-agnostic; the FGD lists them):
+  pinned at both ends as `vr_rope` is. No change.
+- Test aids: `climbrope::clientChain(num)`; `vr_rope_spawn <chain> <length> strung` (strung 96 each side of the point
+  ahead, 96 up, by toolgunStrung); `vr_rope_info`'s rope_sv lines carry `low=` (the lowest point: a strung one's sag);
+  `vr_rope_flat_test strungchain [toolgun]` (the strung flat run on a chain).
+- Tests: `vr_toolgun_tworope_test` [flat] 33/0 (was 16): the chain case wall to wall (ends, a level monkey traverse, a
+  hold, Permanent, a chain on the server and the client), then after the map reload a save/load: each one there once,
+  drawn, the chain still a chain. `toolgun_tworope_test.sh climb` 10/0 x3 (strung, strungpole, strungchain) + climb 7/0
+  x2; `vr_toolgun_ropeghost_test` 46/0 (a Two-Point Chain case: the ghost's look a chain); `vr_rope_test` 16/0;
+  `mp_test.py ropes` 10/0 (the dedicated server strings a chain: B has it, a chain, its points the server's).
+  `toolgun_tworope_test.sh shots|vrshots`: a second shot, north from (0,-120), the chain wall to wall
+  (review/twochain/).
+- Noted, not changed: strung 1536 units with 2% slack, the chain sags 108 units, the rope 173 (a short 192 span: the same,
+  18): the rope stretches more under its own weight on a long span (rope physics, ropephys2's area).
 ## VR: no Frame Rate Limit or V-Sync, shown or applied; the server on its 72 Hz tick (branch agent/vrfps, 2026-12-04)
 
 Follow-up to fpscap (above). His words: "Do not show nor apply the frame rate limit in VR and the VSync options at all,
