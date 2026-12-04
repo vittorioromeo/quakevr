@@ -297,6 +297,9 @@ struct BodyPitch
     float lying{0.f};
     float lyingFrom{0.f}; // 1 once lying down set the angle, 0 once swimming did (the share above keeps to its source)
     float lyingAngle{90.f}; // degrees lying down's target was, last (the share's full)
+    // liedown3: on the back, the bent neck's shift of the straight trunk's top (world units, backNeckShift at the
+    // target's rise, times the back's share; zero otherwise): solveTorso moves the trunk's top by it times the lying share.
+    glm::vec3 neckShift{0.f};
     // Sliding's share (flat-screen play's slide, vr_flat_slide_body_angle: a negative angle, the trunk leant back about
     // the neck so the hips come forward), kept like lying down's: solveTorso straightens the trunk by it, solveLeg lays
     // the legs out in front along the floor.
@@ -347,7 +350,12 @@ void                easePitch(float& angle, float& rate, float target, float eas
 // liedown2: how much the local headset body lies on its back (0 .. 1: the drawn roll's, proneroll::drawnRoll, 1 face
 // up, 0 on a side or the belly), not yet times the lying share; 0 for another player's or a flat-screen body (no roll).
 [[nodiscard]] float backShare();
-void                updateBodyPitch(const hands::State& s, float dt);
+// liedown3: lying on the back with the head nodded towards the chest (its up `hu` turned `flex` degrees past the
+// trunk's line, the trunk `rise` degrees up from the floor), the neck and the upper back bend (vr_prone_back_neck long,
+// `m2w` units a metre) instead of the straight trunk standing up under the skull's base: the shift (world units) of the
+// straight trunk's top that puts its hips where the bent one has them. `hf`, `hu`: the head's forward and up.
+[[nodiscard]] glm::vec3 backNeckShift(const glm::vec3& hf, const glm::vec3& hu, float rise, float m2w);
+void                    updateBodyPitch(const hands::State& s, float dt);
 
 // The lying body's probe (vr_avatar_lie.cpp): pose() hands it each posed body (kept only while vr_body_lie_report or
 // vr_body_lie_test asks); initLie registers those commands.

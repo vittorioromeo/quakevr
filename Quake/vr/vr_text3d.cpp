@@ -4,6 +4,7 @@
 #include "q_types.h"
 #include "cvar_type.h"
 #include "client_seat.h"
+#include "vr_ctrlicons.hpp"
 #include "vr_fontstyle.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tracy.h"
@@ -136,6 +137,17 @@ za::Vector<gfx::Vertex> floating;     // floating texts (blended: they fade)
 za::Vector<gfx::Vertex> backings;     // the wrist log's backing (blended; drawOverlay, over the eye's image)
 za::Vector<gfx::Vertex> logText;      // and its text
 za::Vector<gfx::Vertex> wristLogText; // the wrist log's text (the gadget's font: fontstyle::Surface::Gadget)
+// ctrlicons: the overlay texts' control icons (each its glyph's texture: drawOverlay, after their text)
+struct OverlayIcon
+{
+    gfx::Texture texture{0};
+    gfx::Vertex  v[6]{};
+};
+za::Vector<OverlayIcon> overlayIcons;    // seat-shared: the pass's own, cleared each frame (as logText)
+constexpr float         iconSize = 1.4f; // an icon's side, in characters (its room: ctrlicons::iconColumns)
+ctrlicons::Shown shownIcons; // seat-shared: scratch: a text laid out just before it is drawn; a text as drawn with its
+                             // icons (layoutOverlay, the boards' and tips' images)
+za::String plainText; // seat-shared: scratch: a text laid out just before it is drawn; a text without its icons (the plain world texts)
 za::Vector<gfx::Vertex> screenInkGlyphs; // the ammo screens' glyphs in the screen's ink (not whitened; the ammo screens' font)
 za::Vector<gfx::Vertex> glows;           // the screens' soft glows (added)
 za::Vector<gfx::Vertex> screenGlows; // those on him: an ammo screen's, the wrist gadget's (the flatscreen model FOV)
@@ -819,7 +831,8 @@ void layoutOverlay(const Queued& q)
         return;
     }
     const fontstyle::Use font{fontstyle::Surface::World}; // (Screens > World Text Font)
-    const za::SizeT      longest = splitLines(q.text);
+    ctrlicons::layout(q.text, shownIcons);                // (ctrlicons: each icon's room in the lines)
+    const za::SizeT longest = splitLines(shownIcons.text);
     if (longest == 0)
     {
         return;
@@ -860,6 +873,33 @@ void layoutOverlay(const Queued& q)
             }
             p += hInc;
         }
+    }
+    // ctrlicons: each icon a square a little taller than a character, at the left of its room, centred on its line.
+    for (int k = 0; k < shownIcons.count; k++)
+    {
+        const ctrlicons::Icon& ic = shownIcons.icons[k];
+        glm::vec4              uv;
+        const gfx::Texture     tex = gfx::picTexture(ic.pic, uv);
+        if (!tex || ic.line >= static_cast<int>(textLines.size()))
+        {
+            continue;
+        }
+        const float     side   = iconSize;
+        const float     indent = static_cast<float>(longest - textLines[static_cast<za::SizeT>(ic.line)].size()) * 0.5f;
+        const glm::vec3 cell   = topLeft + vInc * static_cast<float>(ic.line) +
+                                 hInc * (indent + static_cast<float>(ic.column));
+        const glm::vec3 tl     = cell + hInc * 0.05f - vInc * ((side - 1.f) * 0.5f);
+        const glm::vec3 across = hInc * side, below = vInc * side;
+        const glm::vec4 white{1.f, 1.f, 1.f, 1.f};
+        OverlayIcon&    o = overlayIcons.emplaceBack();
+        o.texture         = tex;
+        o.v[0]            = {tl, {uv.x, uv.y}, white};
+        o.v[1]            = {tl + across, {uv.z, uv.y}, white};
+        o.v[2]            = {tl + across + below, {uv.z, uv.w}, white};
+        o.v[3]            = o.v[0];
+        o.v[4]            = o.v[2];
+        o.v[5]            = {tl + below, {uv.x, uv.w}, white};
+        ctrlicons::stats().overlay++;
     }
 }
 
@@ -1238,7 +1278,8 @@ void layoutBoard(za::SizeT index, const worldtext::WorldText& wt)
         b.generation           = worldtext::clientGeneration();
     }
 
-    const za::SizeT longest = splitLines(wt.text);
+    ctrlicons::layout(wt.text, shownIcons); // (ctrlicons: the lines as drawn, each icon's room in them)
+    const za::SizeT longest = splitLines(shownIcons.text);
     b.panel                 = worldtext::isPanel(wt.text.cStr());
     if (wt.text != b.text)
     {
@@ -1326,7 +1367,8 @@ void drawBoardImage(gfx::RenderTarget& target,
     gfx::begin2D(target, width, height);
     gfx::draw2D::fill(0.f, 0.f, static_cast<float>(width), static_cast<float>(height), face);
     gfx::draw2D::color(glm::vec4{text, 1.f});
-    splitLines(boardText);
+    ctrlicons::layout(boardText, shownIcons); // (ctrlicons: each icon's room in the lines)
+    splitLines(shownIcons.text);
     const int top = boardPad + (rows - static_cast<int>(textLines.size())) * 4; // the page centred
     for (za::SizeT i = 0; i < textLines.size(); i++)
     {
@@ -1336,6 +1378,23 @@ void drawBoardImage(gfx::RenderTarget& target,
         gfx::draw2D::text(x, static_cast<float>(top + 8 * static_cast<int>(i)), 8.f, line.cStr());
     }
     gfx::draw2D::color(glm::vec4{1.f});
+    // ctrlicons: each icon at the left of its room, a little taller than a character, centred on its line; in the
+    // text's colour, dimmed (as the reminder's glyphs on a screen: its glow no longer floods their marks).
+    for (int k = 0; k < shownIcons.count; k++)
+    {
+        const ctrlicons::Icon& ic = shownIcons.icons[k];
+        if (ic.line >= static_cast<int>(textLines.size()))
+        {
+            continue;
+        }
+        const za::SizeT len  = textLines[static_cast<za::SizeT>(ic.line)].size();
+        const float     side = 8.f * iconSize;
+        const float x = static_cast<float>(boardPad) +
+                        8.f * (indent(align, static_cast<za::SizeT>(columns), len) + static_cast<float>(ic.column)) + 0.4f;
+        const float y = static_cast<float>(top + 8 * ic.line) - (side - 8.f) * 0.5f;
+        gfx::draw2D::qpic(ic.pic, x, y, side, side, glm::mix(face, glm::vec3{1.f}, 0.85f));
+        ctrlicons::stats().image++;
+    }
     gfx::end2D();
 }
 
@@ -1346,7 +1405,8 @@ void renderTipImages()
     const fontstyle::Use font{fontstyle::Surface::World}; // (Screens > World Text Font)
     const glm::vec3      text = boardText(), face = boardFace();
     const glm::vec4      palette{vr_worldtext_hue.value, text.g, face.g, text.r};
-    const int            style = fontstyle::generation(fontstyle::Surface::World);
+    // (the font's style, and the control icons' controller: ctrlicons)
+    const int style = fontstyle::generation(fontstyle::Surface::World) * 977 + static_cast<int>(ctrlicons::signature());
     for (za::SizeT i = 0; i < tipScreenCount; i++)
     {
         const TipScreen& t     = tipScreens[i];
@@ -1371,7 +1431,8 @@ void renderTipImages()
         {
             continue;
         }
-        const za::SizeT columns = splitLines(t.text);
+        ctrlicons::layout(t.text, shownIcons); // (ctrlicons: each icon's room in the lines)
+        const za::SizeT columns = splitLines(shownIcons.text);
         const int       rows    = static_cast<int>(textLines.size());
         drawBoardImage(image->target, t.text, static_cast<int>(columns), rows, Align::Centre, text, face, "tip screen");
         image->text    = t.text;
@@ -1387,8 +1448,9 @@ void renderTipImages()
 // well inside the screen to its point, ending in a spot.
 void layoutTipScreen(const TipScreen& t)
 {
-    const glm::vec3& eye     = t.eye;
-    const za::SizeT  columns = splitLines(t.text);
+    const glm::vec3& eye = t.eye;
+    ctrlicons::layout(t.text, shownIcons); // (ctrlicons: each icon's room in the lines)
+    const za::SizeT columns = splitLines(shownIcons.text);
     if (columns == 0 || t.alpha <= 0.f)
     {
         return;
@@ -1589,8 +1651,9 @@ void renderBoards()
     }
     const glm::vec3 text = boardText(), face = boardFace();
     const glm::vec4 palette{vr_worldtext_hue.value, text.g, face.g, text.r};
-    const int       style  = fontstyle::generation(fontstyle::Surface::World);
-    int             images = 0;
+    // (the font's style, and the control icons' controller: ctrlicons)
+    const int style = fontstyle::generation(fontstyle::Surface::World) * 977 + static_cast<int>(ctrlicons::signature());
+    int       images = 0;
     for (Board& b : boards)
     {
         if (!b.wanted || b.columns == 0 || images++ >= maxBoardImages)
@@ -1669,6 +1732,13 @@ void drawOverlay()
                   viewProjection,
                   {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false},
                   gfx::fontTexture());
+    }
+    for (const OverlayIcon& o : overlayIcons) // (ctrlicons: each its own glyph's texture)
+    {
+        gfx::draw(za::Span<const gfx::Vertex>{o.v, 6},
+                  viewProjection,
+                  {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false},
+                  o.texture);
     }
     if (!wristLogText.empty())
     {
@@ -2244,6 +2314,7 @@ extern "C" void VR_DrawSceneOpaque()
         floating.clear();
         backings.clear();
         logText.clear();
+        overlayIcons.clear();
         wristLogText.clear();
         glows.clear();
         screenQuads.clear();
@@ -2267,7 +2338,8 @@ extern "C" void VR_DrawSceneOpaque()
             }
             else
             {
-                layout(wt.text, wt.pos, wt.angles, static_cast<Align>(wt.hAlign), wt.scale);
+                ctrlicons::plain(wt.text, plainText); // (ctrlicons: the plain text has no icons)
+                layout(plainText, wt.pos, wt.angles, static_cast<Align>(wt.hAlign), wt.scale);
             }
         }
         for (za::SizeT i = 0; i < imageBoardCount; i++) // (the menu panels in the world: queueImageBoard)

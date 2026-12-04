@@ -139,6 +139,8 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 [[nodiscard]] za::Vector<Item> pageGameplayPresets();
 [[nodiscard]] za::Vector<Item> pageStartBody();
 [[nodiscard]] za::Vector<Item> pageStartWeapons();
+[[nodiscard]] za::Vector<Item> pageCalRoomActions();
+[[nodiscard]] za::Vector<Item> pageCalRoomSettings();
 [[nodiscard]] za::Vector<Item> pageSaves();
 [[nodiscard]] za::Vector<Item> pageVrsHeight();
 [[nodiscard]] za::Vector<Item> pageVrsHands();
@@ -513,6 +515,9 @@ inline constexpr Page pages[] = {
     {"Weapons and Play", pageStartWeapons, pageBodyDisplay, LevelStandard},
     // vrstart's Next Run panel left of the hub's teleporter (vr_menu_runsetup.inc): Run Setup's rows, both modes'.
     {"Next Run", pageRunSetupHub, pageRunSetup, LevelStandard},
+    // the calibration room's two panels (calibpanels, vr_menu_settings.inc): shown in the world only, the headset's.
+    {"Calibrations", pageCalRoomActions, pageVrsHeightHands, LevelStandard},
+    {"Calibration Settings", pageCalRoomSettings, pageVrsHeightHands, LevelStandard},
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
     // Its submenus, a page a depth (titled with the submenu shown: tunablesTitle).
@@ -615,6 +620,8 @@ inline constexpr PageModeTag pageModeTags[] = {
     {pageControlsDesktop, Item::FlatOnly}, // keyboard, mouse and gamepad (Ironwail's)
     {pageDoom, Item::VrOnly},              // Doom on the wrist gadget or its floating panel (optfix)
     {pageRunSetupHub, Item::BothModes},    // vrstart's Next Run panel (runpanel2: flat play's too)
+    {pageCalRoomActions, Item::VrOnly},    // the calibration room's panels (calibpanels)
+    {pageCalRoomSettings, Item::VrOnly},
 };
 
 struct PageModes

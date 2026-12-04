@@ -27,7 +27,13 @@
 #include "host.h"
 #include "world.h"
 #include "cvars/vr_cvars_menu.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_backend.hpp"
+#include "vr_bodycal.hpp"
+#include "vr_floorcal.hpp"
+#include "vr_holstersetup.hpp"
+#include "vr_setup.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_flatplay.hpp"
@@ -782,6 +788,7 @@ void headTestFrame();
 void idleTestFrame();
 void mapTestFrame();
 void runPanelTestFrame();
+void calRoomTestFrame();
 
 } // namespace
 
@@ -886,6 +893,7 @@ void frame(const hands::State& s)
     idleTestFrame();
     mapTestFrame();
     runPanelTestFrame();
+    calRoomTestFrame();
 }
 
 void render()
@@ -3763,6 +3771,496 @@ void runPanelTestFrame()
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_calroom_test (vrcalibration; calibpanels, his VR note 2026-12-04: the room's right board's text replaced by a world
+// menu that starts each calibration it named, a left one with the calibration's settings). Headset: both panels found,
+// shown, inside their boards and clear of the figure and the front board, met by a laser from the calibration spot; on
+// the right one ("Calibrations") each row clicked with the mock pointer starts its flow (the whole setup at its welcome,
+// the height step alone run to its end, Floor Calibration, Body Calibration, the menu at Hand/Gun Calibration, Holster
+// Setup), each then ended as a player would and the room back (the game's keys, nothing running); on the left one
+// ("Calibration Settings") its rows found, a click on Hand Forward's bar moves the drawn hands at once and redraws the
+// panel, a click on Position steps it (all put back). Flat screen: neither panel shown. Ends "calroom_test: N passed,
+// M failed".
+enum class CalAction
+{
+    Setup,
+    Height,
+    Floor,
+    Body,
+    Hands,
+    Holsters,
+};
+
+struct CalActionRow
+{
+    const char* row;
+    CalAction   action;
+};
+
+constexpr CalActionRow calActions[] = {
+    {"Whole Calibration Again", CalAction::Setup},
+    {"Height Setup", CalAction::Height},
+    {"Floor Calibration", CalAction::Floor},
+    {"Body Calibration", CalAction::Body},
+    {"Hand/Gun Calibration", CalAction::Hands},
+    {"Holster Setup", CalAction::Holsters},
+};
+constexpr int calActionCount = static_cast<int>(sizeof(calActions) / sizeof(calActions[0]));
+
+constexpr const char* calSettingsRows[] =
+    {"Position", "Height", "Floor Offset", "Handedness", "Upper Arm", "Forearm", "Show Controller", "Hand Forward", "Hand Roll"};
+
+struct CalRoomTest
+{
+    int                    step{-1};
+    int                    frames{0};
+    int                    right{-1}, left{-1};
+    int                    panel{-1}; // the one scanned
+    float                  scanV{0.f};
+    za::Vector<za::String> rows;    // the scanned panel's rows, their spots down its face
+    za::Vector<float>      rowV;    // where each was first met
+    za::Vector<float>      rowLast; // and last
+    int                    action{0};
+    bool                   pageSeen{false}; // (Body Calibration: its page reopened with the stop)
+    float                  wasHeight{0.f}, wasHandX{0.f}, wasSeated{0.f};
+    glm::vec3              offsetBefore{0.f};
+    int                    redrawsBefore{0};
+    testkit::Tally         tally;
+};
+CalRoomTest           crt; // seat-shared
+constexpr const char* calRoomName = "calroom_test";
+
+void calRoomEnd()
+{
+    CalRoomTest& t        = crt;
+    st.mock[HAND_MAIN].on = false;
+    Cmd_ExecuteString("-attack", src_command);
+    Cvar_SetValueQuick(&vr_height_calibration, t.wasHeight);
+    Cvar_SetValueQuick(&vr_menu_hands_x, t.wasHandX);
+    Cvar_SetValueQuick(&vr_bodycal_seated, t.wasSeated);
+    t.step = -1;
+    t.tally.verdict(calRoomName);
+}
+
+[[nodiscard]] int calPanel(const char* title)
+{
+    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    {
+        if (st.panels[i].page >= 0 && !ZA_STRCMP(menu::pageTitle(st.panels[i].page), title))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+[[nodiscard]] float calRowV(const char* row)
+{
+    for (int i = 0; i < static_cast<int>(crt.rows.size()); i++)
+    {
+        if (!ZA_STRCMP(crt.rows[i].cStr(), row))
+        {
+            // A step inside its top; the first row, met from the scan's start (selected over the page's name above
+            // it, where a click hits nothing), a step above its foot.
+            return crt.rowV[i] > 0.025f ? crt.rowV[i] : crt.rowLast[i] - 0.01f;
+        }
+    }
+    return -1.f;
+}
+
+void calRoomTest_f()
+{
+    readMap();
+    crt           = CalRoomTest{};
+    crt.wasHeight = vr_height_calibration.value;
+    crt.wasHandX  = vr_menu_hands_x.value;
+    crt.wasSeated = vr_bodycal_seated.value;
+    crt.step      = 0;
+    Con_Printf("%s: started (%s)\n", calRoomName, vrActive() ? "headset" : "flat screen");
+}
+
+// Whether action `a`'s flow has started.
+[[nodiscard]] bool calStarted(CalAction a)
+{
+    switch (a)
+    {
+        case CalAction::Setup:
+            return setup::running() && !ZA_STRCMP(setup::stepName(), "welcome");
+        case CalAction::Height:
+            return setup::running() && !ZA_STRCMP(setup::stepName(), "height");
+        case CalAction::Floor:
+            return floorcal::active();
+        case CalAction::Body:
+            return bodycal::phase() == bodycal::Phase::Capturing;
+        case CalAction::Hands:
+            return key_dest == key_menu && menu::currentPage() == menu::pageByTitle("Hand/Gun Calibration");
+        case CalAction::Holsters:
+            return holstersetup::active();
+    }
+    return false;
+}
+
+// Ended as a player would (the setup stopped, the floor skipped, the poses stopped, the menu closed, Holster Setup
+// cancelled); the height step ends by itself.
+void calFinish(CalAction a)
+{
+    switch (a)
+    {
+        case CalAction::Setup:
+            Cmd_ExecuteString("vr_setup_stop", src_command);
+            break;
+        case CalAction::Height:
+            break;
+        case CalAction::Floor:
+            floorcal::skip();
+            break;
+        case CalAction::Body:
+            bodycal::stop();
+            break;
+        case CalAction::Hands:
+            menuui::backToGame(HAND_MAIN);
+            break;
+        case CalAction::Holsters:
+            holstersetup::finish(false);
+            break;
+    }
+}
+
+void calRoomTestFrame()
+{
+    CalRoomTest& t = crt;
+    if (t.step < 0)
+    {
+        return;
+    }
+    constexpr const char* name      = calRoomName;
+    const bool            waitsLong = t.step == 6 && calActions[t.action].action == CalAction::Height;
+    if (++t.frames > (waitsLong ? 1800 : 300))
+    {
+        t.tally.check(false, name, va("step %d (row %d): timed out", t.step, t.action));
+        calRoomEnd();
+        return;
+    }
+    const auto next = [](int step)
+    {
+        crt.step   = step;
+        crt.frames = 0;
+    };
+    // The spot's eye turned to panel `i` (in a headset the view's yaw is the game's plus the head's: the mock's ahead).
+    const auto face = [](int i)
+    {
+        const Panel& p = st.panels[i];
+        Cbuf_InsertText(va("setpos 0 0 26 0 %g 0\n", glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+    };
+    // A panel's checks once drawn: within its board (104 x 120), clear of the figure (0 134) and the front board (y 148
+    // on), met by a laser from the spot.
+    const auto placed = [&](int i, const char* title)
+    {
+        const Panel& p = st.panels[i];
+        t.tally.check(p.halfW * 2.f <= 104.f && p.halfH * 2.f <= 120.f,
+                      name,
+                      va("\"%s\" drawn, inside its board (%.0f x %.0f units; the board 104 x 120)",
+                         title,
+                         p.halfW * 2.f,
+                         p.halfH * 2.f));
+        t.tally.check(za::fabs(p.origin.y) + p.halfW < 100.f && za::fabs(p.origin.x) > 120.f,
+                      name,
+                      va("\"%s\" on a side wall (%.0f %.0f), clear of the figure and the front board",
+                         title,
+                         p.origin.x,
+                         p.origin.y));
+        const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        Hit             h;
+        const float     reach = za::max(vr_worldui_reach.value, p.reach);
+        t.tally.check(intersect(i, eye, glm::normalize(p.origin - eye), reach, h) && clearLine(eye, h.point + p.normal),
+                      name,
+                      va("\"%s\": a laser from the calibration spot meets it (%.0f units, reach %.0f)",
+                         title,
+                         glm::distance(eye, p.origin),
+                         reach));
+    };
+    // Down the face a step a frame (the mouse moved there last frame): each row's name and first spot. True when done.
+    const auto scan = [&]() -> bool
+    {
+        cvar_t*     setting = nullptr;
+        const char* row     = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
+        if (row[0] && calRowV(row) < 0.f)
+        {
+            t.rows.pushBack(za::String{row});
+            t.rowV.pushBack(t.scanV + 0.01f); // (a step inside its top)
+            t.rowLast.pushBack(t.scanV);
+        }
+        else if (row[0] && !ZA_STRCMP(t.rows.back().cStr(), row))
+        {
+            t.rowLast.back() = t.scanV;
+        }
+        t.scanV += 0.01f;
+        st.mock[HAND_MAIN].face.y = t.scanV;
+        return t.scanV >= 0.99f;
+    };
+    switch (t.step)
+    {
+        case 0:
+        {
+            t.right = calPanel("Calibrations");
+            t.left  = calPanel("Calibration Settings");
+            t.tally.check(t.right >= 0 && t.left >= 0,
+                          name,
+                          va("the room's panels read: Calibrations %d, Calibration Settings %d", t.right, t.left));
+            if (t.right < 0 || t.left < 0)
+            {
+                calRoomEnd();
+                return;
+            }
+            if (!vrActive())
+            {
+                t.tally.check(!shown(st.panels[t.right]) && !shown(st.panels[t.left]),
+                              name,
+                              "flat screen: neither panel shown (calibration is the headset's)");
+                calRoomEnd();
+                return;
+            }
+            Cmd_ExecuteString("vr_setup_stop", src_command); // (the room's setup, begun as it loaded)
+            face(t.right);
+            next(1);
+            return;
+        }
+        case 1:
+        {
+            const Panel& p = st.panels[t.right];
+            if (t.frames < 6 || !p.drawn || !p.face.tex)
+            {
+                return;
+            }
+            placed(t.right, "Calibrations");
+            t.panel            = t.right;
+            t.scanV            = 0.01f;
+            st.mock[HAND_MAIN] = {true, t.right, {0.5f, t.scanV}};
+            next(2);
+            return;
+        }
+        case 2:
+        {
+            if (!scan())
+            {
+                return;
+            }
+            for (const CalActionRow& a : calActions)
+            {
+                t.tally.check(calRowV(a.row) >= 0.f, name, va("Calibrations: its row \"%s\" found", a.row));
+            }
+            t.action = 0;
+            next(3);
+            return;
+        }
+        case 3:
+        {
+            // The next row pointed at (none left: the left panel).
+            if (t.action >= calActionCount)
+            {
+                face(t.left);
+                next(7);
+                return;
+            }
+            const float v = calRowV(calActions[t.action].row);
+            if (v < 0.f)
+            {
+                t.action++;
+                return;
+            }
+            if (calActions[t.action].action == CalAction::Height)
+            {
+                Cvar_SetValueQuick(&vr_height_calibration, 1.234f); // (the step's measure shows as a change)
+            }
+            st.mock[HAND_MAIN] = {true, t.right, {0.5f, v}};
+            t.pageSeen         = false;
+            next(4);
+            return;
+        }
+        case 4:
+            if (t.frames < 3 || !pm().hit.valid)
+            {
+                return; // (the mouse there)
+            }
+            Cmd_ExecuteString("+attack", src_command);
+            next(5);
+            return;
+        case 5:
+        {
+            if (t.frames == 1)
+            {
+                Cmd_ExecuteString("-attack", src_command);
+            }
+            const CalActionRow& a = calActions[t.action];
+            if (!calStarted(a.action))
+            {
+                if (t.frames >= 60)
+                {
+                    t.tally.check(false, name, va("\"%s\" clicked: its flow started", a.row));
+                    t.action++;
+                    next(3);
+                }
+                return;
+            }
+            t.tally.check(true, name, va("\"%s\" clicked: its flow started (%d frames)", a.row, t.frames));
+            st.mock[HAND_MAIN].on = false; // (the pointer away, as the player's hands go to the flow)
+            calFinish(a.action);
+            next(6);
+            return;
+        }
+        case 6:
+        {
+            const CalActionRow& a = calActions[t.action];
+            if (a.action == CalAction::Body && key_dest == key_menu && menu::currentPage() == menu::bodyCalibrationPage())
+            {
+                t.pageSeen = true; // (its page reopened with the poses stopped: closed as the player would)
+                menuui::backToGame(HAND_MAIN);
+                return;
+            }
+            const bool back = key_dest == key_game && !setup::running() && !floorcal::active() &&
+                              bodycal::phase() != bodycal::Phase::Capturing && !holstersetup::active();
+            if (!back || t.frames < 3)
+            {
+                return;
+            }
+            if (a.action == CalAction::Height)
+            {
+                t.tally.check(vr_height_calibration.value != 1.234f,
+                              name,
+                              va("\"%s\": the height step ran to its end and set the height (%.2f m), back to the room",
+                                 a.row,
+                                 vr_height_calibration.value));
+                Cvar_SetValueQuick(&vr_height_calibration, t.wasHeight);
+            }
+            else
+            {
+                t.tally.check(a.action != CalAction::Body || t.pageSeen,
+                              name,
+                              va("\"%s\": ended, back to the room (the game's keys, nothing running)%s",
+                                 a.row,
+                                 a.action == CalAction::Body ? "; its page reopened on the way" : ""));
+            }
+            t.action++;
+            next(3);
+            return;
+        }
+        case 7:
+        {
+            const Panel& p = st.panels[t.left];
+            if (t.frames < 6 || !p.drawn || !p.face.tex)
+            {
+                return;
+            }
+            placed(t.left, "Calibration Settings");
+            t.panel = t.left;
+            t.rows.clear();
+            t.rowV.clear();
+            t.rowLast.clear();
+            t.scanV            = 0.01f;
+            st.mock[HAND_MAIN] = {true, t.left, {0.5f, t.scanV}};
+            next(8);
+            return;
+        }
+        case 8:
+        {
+            if (!scan())
+            {
+                return;
+            }
+            for (const char* row : calSettingsRows)
+            {
+                t.tally.check(calRowV(row) >= 0.f, name, va("Calibration Settings: its row \"%s\" found", row));
+            }
+            const float v = calRowV("Hand Forward");
+            if (v < 0.f)
+            {
+                calRoomEnd();
+                return;
+            }
+            t.offsetBefore     = hands::calibrationOffset(HAND_MAIN);
+            t.redrawsBefore    = st.panels[t.left].redraws;
+            st.mock[HAND_MAIN] = {true, t.left, {0.67f, v}};
+            next(9);
+            return;
+        }
+        case 9:
+            if (t.frames < 3 || !pm().hit.valid)
+            {
+                return;
+            }
+            Cmd_ExecuteString("+attack", src_command);
+            next(10);
+            return;
+        case 10:
+        {
+            if (t.frames == 1)
+            {
+                Cmd_ExecuteString("-attack", src_command);
+            }
+            const float moved = glm::distance(hands::calibrationOffset(HAND_MAIN), t.offsetBefore);
+            const bool  done  = vr_menu_hands_x.value != t.wasHandX && moved > 0.01f &&
+                                st.panels[t.left].redraws > t.redrawsBefore;
+            if (!done && t.frames < 20)
+            {
+                return;
+            }
+            if (!done && st.mock[HAND_MAIN].face.x < 0.8f)
+            {
+                st.mock[HAND_MAIN].face.x = 0.88f; // (a bar set where it is clicked may be there already: further on)
+                next(9);
+                return;
+            }
+            t.tally.check(done,
+                          name,
+                          va("a click on Hand Forward's bar: %g -> %g cm, the drawn hand moved %.2f units at once, the "
+                             "panel redrawn (%d -> %d)",
+                             t.wasHandX,
+                             vr_menu_hands_x.value,
+                             moved,
+                             t.redrawsBefore,
+                             st.panels[t.left].redraws));
+            Cvar_SetValueQuick(&vr_menu_hands_x, t.wasHandX);
+            const float v = calRowV("Position");
+            if (v < 0.f)
+            {
+                calRoomEnd();
+                return;
+            }
+            st.mock[HAND_MAIN] = {true, t.left, {0.67f, v}};
+            next(11);
+            return;
+        }
+        case 11:
+            if (t.frames < 3 || !pm().hit.valid)
+            {
+                return;
+            }
+            Cmd_ExecuteString("+attack", src_command);
+            next(12);
+            return;
+        case 12:
+        {
+            if (t.frames == 1)
+            {
+                Cmd_ExecuteString("-attack", src_command);
+            }
+            const bool changed = vr_bodycal_seated.value != t.wasSeated;
+            if (!changed && t.frames < 20)
+            {
+                return;
+            }
+            t.tally.check(changed,
+                          name,
+                          va("a click on Position: %s", vr_bodycal_seated.value != 0.f ? "Seated" : "Standing"));
+            calRoomEnd();
+            return;
+        }
+        default:
+            calRoomEnd();
+            return;
+    }
+}
+
 } // namespace
 
 namespace qvr::worldui
@@ -3779,6 +4277,7 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_idle_test", idleTest_f);
     Cmd_AddCommand("vr_worldui_map_test", mapTest_f);
     Cmd_AddCommand("vr_runpanel_test", runPanelTest_f);
+    Cmd_AddCommand("vr_calroom_test", calRoomTest_f);
 }
 
 } // namespace qvr::worldui

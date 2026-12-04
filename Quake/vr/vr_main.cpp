@@ -157,6 +157,7 @@
 #include "vr_stereo.hpp"
 #include "vr_stereo_single.hpp"
 #include "vr_msgtokens.hpp"
+#include "vr_ctrlicons.hpp"
 #include "vr_text3d.hpp"
 #include "vr_tips.hpp"
 #include "vr_timescale.hpp"
@@ -2655,6 +2656,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_tips_reset", tips::reset_f);
     Cmd_AddCommand("vr_tips_test", tips::test_f);
     Cmd_AddCommand("vr_msgtokens_test", msgtokens::test_f);
+    ctrlicons::init(); // vr_ctrlicons_test (vr_ctrlicons.cpp)
     Cmd_AddCommand("vr_mock_laser", menuui::mockLaser_f);
     Cmd_AddCommand("vr_laser_finger_test", menuui::laserFingerTest_f);
     Cmd_AddCommand("vr_menu_bindpanel_vr_test", menuui::bindPanelVrTest_f);
