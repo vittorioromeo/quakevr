@@ -3130,8 +3130,10 @@ void updateGroundSpots(const hands::State& s)
         {
             // Carried as it lies, where the hand holds it: from the pose that draws it there (its handle's, unmirrored:
             // setupWeapon's place and weaponTurn undone), the hand drawn where it is.
-            const glm::vec3 o = weaponAngleOffsets(slot, false);
-            const glm::vec3 holderRot{o.x - best->angles[0], best->angles[1] - o.y, best->angles[2] - o.z};
+            // (blades4: weaponTurn undone by its turns, not by the Euler angles less the offsets: right only lying level)
+            const glm::vec3 holderRot = handTurnOfWeapon(glm::vec3{-best->angles[0], best->angles[1], best->angles[2]},
+                                                         slot,
+                                                         false);
             const glm::vec3 holderPos{best->origin[0], best->origin[1], best->origin[2]};
             twohand::recordGroundSpot(hand,
                                       static_cast<int>(best - cl_entities),
@@ -4168,8 +4170,10 @@ bool embedPinGroundSpot(const hands::State& s, int hand)
     // (drawn: where it is drawn on it; a hand that held the weapon a moment ago, as it was drawn then)
     const glm::vec3 handRot = pin.wasHeld && pin.spot < 0 ? basisAngles(turn * pin.localTurn)
                                                           : basisAngles(anglesBasis(ctlRot) * fistTurn);
-    const glm::vec3 o       = weaponAngleOffsets(slot, false);
-    const glm::vec3 holderRot{o.x - e.angles[0], e.angles[1] - o.y, e.angles[2] - o.z};
+    // blades4 (test 45 "sword grab blade"): weaponTurn undone by its turns (handTurnOfWeapon), not by its Euler angles less
+    // the offsets, right only for a weapon lying level: a sword stuck pitched in a body, gripped up its blade, came out
+    // carried with the hand 14 units off the blade (the hand as far from its handle, the sword turned about it).
+    const glm::vec3 holderRot = handTurnOfWeapon(glm::vec3{-e.angles[0], e.angles[1], e.angles[2]}, slot, false);
     twohand::recordGroundSpot(hand, pin.ent, twohand::anywhereSpot, ctl, ctlRot, origin, holderRot, false, at, handRot);
     return true;
 }

@@ -83,7 +83,7 @@ constexpr Case cases[] = {{Kind::Pump, "pump", 0.0f},
                           {Kind::GrabMid, "grab mid", 0.5f},
                           {Kind::GrabHandle, "grab handle", 0.0f},
                           {Kind::Magazine, "magazine", 0.0f},
-                          {Kind::GrabMid, "sword grab blade", 0.6f, widSword}};
+                          {Kind::GrabMid, "sword grab blade", 0.35f, widSword}};
 // blades: a melee weapon out of a body by a grip off its handle: the hand drawn on it where it gripped it, within this
 // of the handle's distance it took it at (his note: "my hand is grabbing it from very far away, [...] 30 centimeters")
 constexpr float bladeKeptUnits = 2.0f;
@@ -116,6 +116,8 @@ struct HoldPointTest
 	float flat0 = 0.0f, flags0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, embed0 = 0.0f, glide0 = 0.0f;
 	float spot = -1.0f; // grab cases: the view's pin's grip hotspot (-1: where the hand took it)
 	float handleFrom = 0.0f; // the handle's distance from the hand as it held it (carried, or taking the stuck gun)
+	float pressFrom = 0.0f; // grab cases: the handle's distance from the hand as its grip closed on the stuck one
+	float pressAlong = 0.0f; // ... the hand's distance along it from its handle (towards its muzzle or tip) then
 	int wflags0 = 0; // magazine: the stuck gun's flags as stuck
 	glm::vec3 point {0.0f}; // grab cases: where the hand grips it
 };
@@ -408,6 +410,20 @@ void reachFrame ()
 	}
 	if (hp.frames == reachFrames)
 	{
+		QCPP_VM ();
+		const Ent p (hp.player), w (hp.held);
+		// (along the weapon as drawn: its handle to its muzzle, a blade's tip; the wound's way if it has none)
+		const glm::vec3 muzzle = bi::weapondrawnpose (w, 0.0f, 6.0f);
+		const glm::vec3 axis = qbi::normalize (
+		    qbi::vlen (muzzle - w->origin) > 1.0f ? muzzle - w->origin : w->vr_stick_at - w->origin);
+		const glm::vec3 d = p->handpos - w->origin;
+		hp.pressFrom = qbi::vlen (d);
+		hp.pressAlong = qdot (d, axis);
+		Con_Printf ("holdpoint: %s: pressed with the hand %.1f units from its handle: %.1f along it (%.1f off)\n",
+		            caseName (),
+		            hp.pressFrom,
+		            hp.pressAlong,
+		            qbi::vlen (d - axis * hp.pressAlong));
 		Cbuf_AddText ("+grabmain\nvr_mock_button main grip 1\n");
 		hp.frames = 0;
 		hp.step = Step::Grip;
@@ -424,6 +440,11 @@ void gripFrame ()
 	check (w.ofs () == hp.held, "gripped: the hand holds the stuck gun");
 	if (!w)
 	{
+		// (what the grip took instead: its hold kind, 2 a ragdoll's limb; the grab bits)
+		Con_Printf ("holdpoint: %s: not gripped: the hand's hold kind %g, grab bits %d\n",
+		            caseName (),
+		            p->vr_hold_kind_main,
+		            (int)p->vrbits0);
 		startCase (hp.index + 1);
 		return;
 	}
@@ -486,14 +507,31 @@ void outFrame ()
 	const Ent p (hp.player);
 	const bool carried = ((int)p->weaponflags & foregripCarried) != 0;
 	const float from = carriedHandleFrom ();
-	Con_Printf ("holdpoint: %s: out: carried %d, the handle %.1f units from the hand as drawn (held at %.1f)\n",
-	            caseName (),
-	            (int)carried,
-	            from,
-	            hp.handleFrom);
+	Con_Printf (
+	    "holdpoint: %s: out: carried %d, the handle %.1f units from the hand as drawn (held at %.1f, %.1f as the "
+	    "grip closed)\n",
+	    caseName (),
+	    (int)carried,
+	    from,
+	    hp.handleFrom,
+	    hp.pressFrom);
+	const glm::vec3 lh = bi::weapondrawnpose (p, handMain, 4.0f), lt = bi::weapondrawnpose (p, handMain, 5.0f);
+	const glm::vec3 axis = qbi::normalize (lt - lh);
+	const float along = qdot (-lh, axis);
+	Con_Printf (
+	    "holdpoint: %s: out: the hand %.1f units along it from its handle towards its tip (%.1f off; %.1f as the "
+	    "grip closed), the tip %.1f units from its handle\n",
+	    caseName (),
+	    along,
+	    qbi::vlen (-lh - axis * along),
+	    hp.pressAlong,
+	    qbi::vlen (lt - lh));
+	// blades4: measured against the hand as its grip closed on it (the view takes its hold then), not some frames on: the
+	// body it is stuck in sways, and the stuck blade with it (its handle 2-4 units from the still hand by then)
 	if (cases[hp.index].wid != 0.0f)
-		check (from > offHandleUnits && qbi::fabs (from - hp.handleFrom) < bladeKeptUnits,
-		       "blade out: the hand drawn where it gripped it (the handle as far from it as when it took it)");
+		check (from > offHandleUnits && qbi::fabs (from - hp.pressFrom) < bladeKeptUnits &&
+		           qbi::fabs (along - hp.pressAlong) < bladeKeptUnits,
+		       "blade out: the hand drawn where it gripped it (as far along it from its handle as when it took it)");
 	else if (kind () == Kind::GrabHandle)
 		check (!carried, "out by its handle: in the hand by its grip");
 	else
