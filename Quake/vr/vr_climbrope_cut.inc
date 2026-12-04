@@ -1441,7 +1441,7 @@ void tarzanCarryTestFrame()
             {
                 Cbuf_AddText("-jump\n");
                 t.tally.check(!climbing, wallTestName, "released Tarzan rope on jump-off");
-                placeAt(glm::vec3{18.f, 2228.f, -72.f}, 90.f, -20.f);
+                placeAt(glm::vec3{14.4f, 2228.f, -72.f}, 90.f, -20.f);
                 t.stage  = 5;
                 t.frames = 0;
             }
