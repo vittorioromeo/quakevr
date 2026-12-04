@@ -75,6 +75,7 @@ constexpr float roomLook = 600.0f; // units looked along either side for the roc
 constexpr float runSpeed = 320.0f; // a run (sv_maxspeed)
 constexpr float gruntHealth = 30.0f; // a grunt's (monster_army)
 constexpr float fallHeight = 330.0f; // units the fall starts above the grunt (a 300+ unit fall)
+constexpr float handLow = 20.0f; // units above your feet the hand hangs, the arm straight down (0.75 m)
 constexpr int dryFrames = 40; // frames the dry rocket jump is followed
 constexpr int liveFrames = 288; // frames a real case may take (a safety net: FAIL "timed out")
 constexpr int trailMax = 64;
@@ -92,7 +93,7 @@ struct MomentumTest
 	Live at = Live::RocketDry;
 	glm::vec3 gruntHome {0.0f}, across {0.0f}, fwLevel {0.0f}, aimDir {0.0f}, start {0.0f}, place {0.0f}, tip0 {0.0f};
 	glm::vec3 trail[trailMax] {};
-	int trailN = 0;
+	int trailN = 0, lowered = 0;
 	float yaw0 = 0.0f, contact = 0.0f, contactBody = 0.0f, health0 = 0.0f, landed = 0.0f;
 	bool hit = false, stuck = false, turned = false;
 };
@@ -535,20 +536,33 @@ void liveFrame ()
 				const glm::vec3 want = qbi::normalize (mt.fwLevel * 0.2f - glm::vec3 (0.0f, 0.0f, 1.0f));
 				const glm::vec3 have = qbi::normalize (b->mh_far - b->mh_grip);
 				const bool there = mt.frames > 8 && qdot (have, want) > 0.985f;
-				if (!there && mt.frames < 8 + 6 * 24)
+				if (!there && mt.frames < 8 + 6 * 24 && mt.lowered == 0)
 				{
 					mt.aimDir = mt.frames == 8 ? want : qbi::normalize (mt.aimDir + want - have);
 					const glm::vec3 aim = b->mh_grip + mt.aimDir * 8000.0f;
 					Cbuf_AddText (va ("vr_mock_hand_aim main %f %f %f\n", aim.x, aim.y, aim.z));
 					break;
 				}
+				if (mt.lowered == 0)
+				{
+					// the arm hanging straight down, as a player holds a sword point down to fall on him: the hand at
+					// your side, handLow units above your feet, a little ahead; the aim kept (its point 8000 units off)
+					const glm::vec3 to = glm::vec3 (b->mh_grip.x, b->mh_grip.y, p->origin.z + p->mins.z + handLow) +
+					                     mt.fwLevel * 2.0f;
+				Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", to.x, to.y, to.z));
+					mt.lowered = mt.frames;
+					break;
+				}
 				const glm::vec3 d = b->mh_far - p->origin, fw = have;
-				Con_Printf ("momentum: live: fall: the blade along %.2f %.2f %.2f, its point %.0f below you\n",
+				Con_Printf ("momentum: live: fall: the arm down: the blade along %.2f %.2f %.2f, its point %.0f below "
+				            "your feet, the grip %.0f above them\n",
 				            fw.x,
 				            fw.y,
 				            fw.z,
-				            -d.z);
-				// you above him, the point over his middle
+				            -(d.z - p->mins.z),
+				            b->mh_grip.z - (p->origin.z + p->mins.z));
+				check (d.z < p->mins.z, "fall: the arm down, the point reaches below your feet");
+				// you above him, the point over his middle (your feet above his top)
 				mt.start = glm::vec3 (mt.gruntHome.x - d.x, mt.gruntHome.y - d.y, mt.gruntHome.z + fallHeight);
 				nextCase (Live::Fall);
 			}
