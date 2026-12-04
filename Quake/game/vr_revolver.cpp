@@ -16,6 +16,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
+#include "vr_mpwpnhands.h"
 #include "../vr/tunables/vr_tunables_revolver.hpp"
 
 namespace
@@ -544,8 +545,8 @@ float VR_Revolver_Frame (Ent self, float xHand)
 	G->vr_rv_up = qbi::normalize (G->v_up - (G->vr_rv_axis * qdot (G->v_up, G->vr_rv_axis)));
 	// vr_rv_left = VR_Cross(vr_rv_up, vr_rv_axis);
 	G->vr_rv_left = qc::VR_Cross (G->vr_rv_up, G->vr_rv_axis);
-	// if(xHand == cVR_OffHand)
-	if (xHand == G->cVR_OffHand)
+	// if(xHand == cVR_OffHand) (propguns: a gun not in a hand worked on it is not mirrored: reloadFreeRevolverFrame)
+	if (xHand == G->cVR_OffHand && !qc::reloadFreeGunOnNow ())
 	{
 		// vr_rv_left = -vr_rv_left; // (the model's +y: the gun mirrored in the off hand)
 		G->vr_rv_left = glm::vec3 (0.0f, 0.0f, 0.0f) - G->vr_rv_left;
@@ -1279,8 +1280,8 @@ s244631:
 	qc::VR_RV_Sound (G->self, G->cVR_OffHand, qstr::vr_reload_ssg_eject_wav, 0.899999976f, 115.0f);
 	// VR_Reload_Haptic(self, xHand, 0.05, 140, 0.6);
 	qc::VR_Reload_Haptic (G->self, xHand, 0.0500000007f, 140.0f, 0.600000024f);
-	// if(spent > 0)
-	if (spent > 0.0f)
+	// if(spent > 0) (propguns: the client's casings come out of the gun drawn in that hand: none for a gun not in it)
+	if (spent > 0.0f && !qc::reloadFreeGunOnNow ())
 	{
 		// ejectcasings(xHand, QVR_CASING_SLUG, spent, 0.02, xPush == '0 0 0' ? 0 : QVR_CASING_PUSHED); // (blue, as the chambers' spent slugs)
 		if (qveq (xPush, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -2184,7 +2185,7 @@ void VR_Revolver_OtherHand (float xHand, Ent h, Ent r)
 	// h.rvh_spun = time;
 	h.set (&qfields::rvh_spun, G->time);
 	// float sense = xHand == cVR_OffHand ? -1 : 1; // (the model's own sense: mirrored in the off hand)
-	if (xHand == G->cVR_OffHand)
+	if (xHand == G->cVR_OffHand && !qc::reloadFreeGunOnNow ()) // (propguns: a prop's own sense, not mirrored)
 	{
 		ternary = -1.0f;
 	}
