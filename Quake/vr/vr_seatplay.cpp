@@ -233,6 +233,49 @@ void mockPad_f()
     }
 }
 
+// seat_fill <1-4> (splitfix: his "is there a way to simulate it if I don't have all four controllers?"): pretend
+// controllers (idle mock pads) join until n seats play, in a free pad each (a real controller's pad stays its own); a
+// smaller n sends the pretend ones away, the last first. In a local multiplayer game they join it; else they wait for
+// the next one (the join screen's Start).
+void fill_f()
+{
+    if (Cmd_Argc() < 2)
+    {
+        Con_Printf("seat_fill <1-%d> : pretend controllers join (or leave) until that many players play\n", maxSeats);
+        return;
+    }
+    const int  want = CLAMP(1, Q_atoi(Cmd_Argv(1)), maxSeats);
+    const bool game = sv.active && svs.maxclients > 1;
+    for (int s = maxSeats - 1; s > 0 && inPlay() > want; s--)
+    {
+        const int   pad  = plays(s) ? padOf(s) : -1;
+        const char* name = pad >= 0 ? IN_PadName(pad) : nullptr;
+        if (name && !ZA_STRCMP(name, "mock pad"))
+        {
+            leave(s);
+            IN_MockPad(pad, false);
+        }
+    }
+    for (int k = 0; k < maxSeats && inPlay() < want; k++)
+    {
+        const char* name = IN_PadName(k);
+        if ((name && ZA_STRCMP(name, "mock pad") != 0) || seatOfPad(k) >= 0)
+        {
+            continue; // (a real controller's, or a seat's already)
+        }
+        IN_MockPad(k, true);
+        if (!join(freeSeat(), k, game))
+        {
+            IN_MockPad(k, false);
+            break;
+        }
+    }
+    Con_Printf("seat_fill: %d player%s%s\n",
+               inPlay(),
+               inPlay() == 1 ? "" : "s",
+               game ? "" : " (the pretend ones join the next local multiplayer game: Multiplayer > Splitscreen)");
+}
+
 // seat_status: the seats in play, each one's pad, connection and server slot.
 void seatplayStatus_f()
 {
@@ -785,6 +828,7 @@ void registerPlayCommands()
     Cmd_AddCommand("seat_join", join_f);
     Cmd_AddCommand("seat_leave", leave_f);
     Cmd_AddCommand("seat_mockpad", mockPad_f);
+    Cmd_AddCommand("seat_fill", fill_f);
     Cmd_AddCommand("seat_status", seatplayStatus_f);
     Cmd_AddCommand("vr_seat_play_test", playTest_f);
     deskaudio::init();
@@ -870,4 +914,5 @@ extern "C" void CL_SeatFrame()
     toolsyncTestFrame();  // toolsync2
     mixedTestFrame();     // mixedseats
     joinTestFrame();
+    hotplugTestFrame(); // splitfix
 }

@@ -20312,6 +20312,217 @@ Stage 3 of "less manual armed-humanoid posing" (1 Natural Arms, 2 Problems/Auto-
   under -flatscreenmode (OK in VR mode). SCNRUNSUM's "failed" count is higher than the FAIL lines (e.g. "3 run|2 failed"
   with 3 OK): a counting bug in vr_scenario.cpp's runall summary.
 
+## Dying humanoids step on a shove's balance steps, flail, then their legs give; beheaded ones twitch (deaths2) (branch agent/deaths2, 2026-12-04)
+
+His flat-screen notes (2026-12-04): nail/shotgun deaths "floating a bit and toppling while their legs are floating off
+the floor"; use "the steps for the balance that are used for the shoving and kicking impacts", arms flailing, last
+shots "most of the times", collapse, twitches; burning "a lot more flailing of the arms and legs", burning and poison
+"also have that sort of like floating issue"; a beheaded or popped body should always twitch a little.
+
+- **The floating**: deathproc's stumble held his weight up by a `support` force on every part (0.85 of it) through the
+  steps and most of the collapse, whatever his feet did: the nail's grunt spent 0.8-0.9 s with both feet off the floor
+  while up (the `deathfeet:` measure below: 98-100% of the time he was up).
+- **The dying stagger** (vr_ragactive_death.cpp `beginDyingStagger`): a procedural death with steps (nails, lightning,
+  shotguns not point-blank-heavy, blunt and blade blows; deathproc's step count by the blow's force) begins a real
+  shove stagger (vr_ragactive.cpp `beginStagger`, the staggerbal balance steps: its pin carried and following the floor
+  under the planted feet, the legs bearing the weight, capture steps backpedalling or sidestepping) along the blow,
+  beaten (`Stagger::giveAfter` = the steps), `Stagger::dying`: no counter-lean, head or wheeling goals (his arms are his
+  death's), never recovers; it gives way after its steps (or tipped, sagging, off a ledge, `dieBy` at the latest) into
+  `staggerDies`: Mode::Dying, the pin dropped, his death's first frame held, legs fading over deathproc's collapse
+  time, the topple push along his way. `collapseSupport`: the stagger's support eased off over 0.7 of the collapse,
+  and only while a foot is on the floor (lower foot within 3 units; nothing with both feet off). A heavy blow (no
+  steps: the point-blank super shotgun) is deathproc's as before. Travel (0.3 + 0.3 steps)(0.8 + 0.6 force) m over the
+  steps' time, balance 0.2 + 0.25(1 - heaviness), push 0.5 + force.
+- **Arms** (`staggerFlail`, `vr_ragdoll_active_death_flail` 1): flung up and out, wheeling at 1.8/2.35 Hz with a jerk
+  every fifth of a second, on 0.25-0.6 s past the give-way; a hand on a wound (its chance) stays there, the other flails.
+- **Burning**: the stagger away from the flames (4 steps over 1.4 s, its wander), arms wheeling faster and wider with
+  jerks, slapping in; given way, every limb flails (arms and legs kicking) until he is down, then the floor roll (3 s,
+  was 2.5; vigour 1 + 3.5 strength, was 2.5). **Poison**: 3 slow steps ahead (0.5 m), doubled over and convulsing,
+  then the collapse. Both: no support with his feet off the floor.
+- **Beheaded / popped** (`headLost`): a sure set of twitches (vr_ragdoll_active_twitch, 0.8 strength) once he lies
+  still. A head cut that kills him standing (vr_box3d_ragdoll.cpp: ragdollCutLimb's head, ragdolldecap) now starts a
+  driven collapse (`startCutDeath(head)`: a headshot's strength) so the twitches can run; limp as before with
+  vr_ragdoll_active_twitch 0. cutReaction's beheading ends a dying stagger (`dyingStaggerEnds`).
+- **Last shots** (vr_armedgrunt_deathgun.cpp): `vr_agrunt_deathgun_shots_hit` (2.3) times the chance for a death by
+  shotgun pellets, nails or lightning (kinds 1, 2, 4): 0.35 x 2.3 = 0.8, at most 1 (the Death Studio's Always/Never still
+  1/0).
+- **Settings**: `vr_ragdoll_active_proc_stagger` (1; 0 the old stumble, for comparison), `vr_ragdoll_active_death_flail`
+  (1), `vr_agrunt_deathgun_shots_hit` (2.3): Ragdoll Tool > Death rows "Steps: Stagger's Balance", "Dying Flail"; Death
+  Studio rows "Dying stagger" and Last shots' "Shots/nails (x chance)". `vr_deathstudio set cut <n>` (7 the head).
+- **Measure** (`footMeasure`, vr_debug_ragdoll's `deathfeet:` line; the deathproc line at vr_debug_ragdoll 2 adds mode,
+  support, pelvis share and each foot's gap): over his first 4 s, time up (pelvis over 0.65 of its height as he died)
+  and of it both feet over 3 units off the floor. Grunt, vrtesthall, seed 7 (scratch/deaths2_feet.sh 0|1):
+
+  | death | before (old stumble) | after (dying stagger) |
+  |---|---|---|
+  | nail | up 0.88 s, both feet off 0.88 s (100%); 0.79/0.78 (98%) | up 1.51-1.76 s, off 0.14-0.17 s (8-11%) |
+  | shotgun (24 at 48 u) | 0.44 / 0.14 (31%) | 1.56-1.62 / 0.12-0.17 (8-10%) |
+  | melee (40) | 0.29 / 0.08 | 0.21 / 0.14 (one quick step, then down) |
+  | burn | 1.22 / 0.08 | 1.61 / 0.19 (12%) |
+  | poison | 1.87 / 0.32 | 0.46 / 0.11 (doubled over at once) |
+
+  The remaining off-floor moments are the shove's first frames and his feet lifting as he topples.
+- **Tests**: ragtest rows (ragtest_test.sh) 22/0 over death_body, death_head, death_arm, death_leg, wound, stumble,
+  every Procedural Deaths row, the new `death_behead` (Beheaded: Twitching), cut_head, cut_arm, stagger, stagger_fall;
+  death_nail / death_shotgun / death_melee now check the stagger's steps, the give-way and under 0.3 s with both feet
+  off (`staggeredDown`); death_burn the same 0.3 s. ragdoll_stagger 62/0, agrunt 271 8/0, arena 1-3 pass,
+  `vr_deathstudio test` 25/0.
+- **Strips** (review/deaths2/, side view from the east, 0.3-2.9 s after the button): strip_nail_before/after,
+  strip_shotgun, strip_ssg, strip_burn_before/after, strip_poison, strip_beheaded (the first frame of each is the
+  view turning). scratch/deaths2_strip.sh makes them (the Death Studio's `shot` printed "taken" but wrote no file in a
+  hidden run; the ragtest buttons were used instead).
+- **Open**: during the steps the grunt crouches (pelvis 75-80% of its height as it gives way): the beaten stagger's
+  sag; a steadier balance (0.45) changed it little. A beheading of a body already lying limp gets no twitch (nothing
+  drives it).
+## The pause holds the player's animations; menu fixes; V-Sync and frame rate rows; world panel sounds (branch agent/menupause, 2026-12-04)
+
+His flat-screen notes of 2026-12-03 (brief `menupause`).
+- **Pause, one rule** (`timescale::gamePaused`, vr_timescale.cpp): `vr_gametime` stands whenever the local game stands
+  (Host_ServerFrame's own rule for SV_Physics: `pause`, the runtime's menu, splitscreen's menus, a single player game's
+  menu, console or chat unless the menu runs the game on), less the tools' holds (the ragdoll tool, Rig Studio, the
+  harness's lockstep keep their hands live). Every player-driven animation timed on it stands with it and goes on from
+  where it was: swim strokes and their sounds, punches and weapon swings, kicks, reloads, the body's and hands' eases
+  and IK goals (each steps on `vr_gametime - last`: 0 while paused). The world's own pause (QC, `time`) was already
+  there. Multiplayer's menu does not pause: unchanged. Tracked VR hands still follow the controllers (their poses are
+  the runtime's); only their eases and the timed animations stand.
+- **Checklist sidebar** (vr_menu.cpp `headerFit`): a section header wider than the content column (vr_menu_column_width)
+  shrinks to fit, 8 pixels at the least, then is cut with "..". The checklist's sub-headings ("## ..." lines up to 130
+  characters) reached far left of the column and the corner's buttons fell back to icons. `menu_vr pos` prints the
+  content's left, the rows', the help's and the corner column's extent and whether its labels show.
+- **Live rows** (vr_menu_settings.inc `aaRowsState`): the page is built again when the upscaler's choice or Frame
+  Generation running changes, so NVIDIA Reflex greys and ungreys at once; DLSS Mode is dimmed unless Upscaling is DLSS
+  (`dlssModeOff`, `dlss::picked`).
+- **V-Sync and Frame Rate Limit** (Display and Graphics > Desktop Screen, flat only; `vsyncRow`, `fpsLimitRow`): V-Sync
+  Off / On / Adaptive (vid_vsync -1: SDL's adaptive swap; through the D3D12 bridge it presents as On) / Half Rate (2);
+  Frame Rate Limit Unlimited (host_maxfps 0), 30..500 and the monitor's rate labelled "(Match Monitor)". In a headset
+  the rows are hidden (the headset paces). Note: host_maxfps not 0 still caps a headset's frames (Host_GetFrameInterval,
+  unchanged): a low limit set here carries into VR, as Ironwail's Display screen's always did.
+- **World UI sounds** (vr_menuui.cpp `VR_MenuLocalSound`, hooked at S_LocalSound's top): while a world panel is the
+  menu acted on, the menu's move, press, step and refusal sounds play `sound/vr/worldui_{move,select,adjust,deny}.wav`
+  (synthesized: Misc/quakevr/make_worldui_sounds.py; a tick, a two-tone beep, a click-blip, a low buzz). The menu's own
+  sounds elsewhere are unchanged.
+- **Checklist**: the walk-over-guns line now checks nothing is picked up, holstered or turned into ammo; the shell-box
+  line checks a carried box is taken into the pack once it has room (flat_stow_ammo gives 100 shells first).
+- **Tests**: `vr_menupause_test` (vr_menupause.cpp; -flatscreenmode, vrtesthall, the axe held: `impulse 152; impulse
+  241`) 8/0: the swing's clock and hand stand a second with the menu open and go on after it closes; the stroke's
+  phase, its sounds and the free hand stand two seconds, then stroke on. `menu_vr graphicsrowstest` 8/0. `vr_worldui_test`
+  22/0 (a new check: the click's sound is the panel's own).
+- **Files**: vr_timescale.cpp/.hpp, vr_menupause.cpp/.hpp, vr_flatswim, vr_flatplay (punchClock), vr_menu.cpp,
+  vr_menu_settings.inc, vr_menu_internal.hpp, vr_dlss.cpp/.hpp, vr_menuui.cpp/.hpp, vr_worldui.cpp, snd_dma.c,
+  vr_api_content.h; review/menupause/ (checklist_sidebar_before.png, checklist_sidebar_labels.png, graphics_rows.png).
+## ropes3: flat rope climb with a blade: its whoosh, the hand on the rope closed, cutting the rope he climbs; MG3's rope (branch agent/ropes3, 2026-12-04)
+
+His flat notes (2026-12-03): no swinging sound with the axe on a rope; the rope hand open; unable to cut the rope he
+climbs; "a Dimension of the Machine level with a rope ... If I press test, nothing happens"; the vrstart lookout ladder's
+hands on the tower's wood; a peg on the lookout for a toolgun rope.
+
+- **No whoosh, no cut (one cause)**: the server's flat climb holds with both hands, the weapon hand too (flat-screen
+  play's climbing hands keep their weapons), so its `QVR_VRBITS0_*HAND_CLIMBING` bit was set: QC took it for a climbing
+  hand (no blows: VR_Melee's `!climbing`, so no `VR_Swish_*` whoosh) and VR_Hand_HeldOff held it off its place (no Box3D
+  reach body: nothing of the axe touched a rope). vr_climb.cpp `flatArmedHand`: a flat climber's hand holding a weapon
+  while the other is empty is not a climbing hand (hideHeldGrips). Both hands armed (vr_climb_free_hand 0): as before.
+- **The open hand**: flatspear's pin lets go of the pole for the rope, so the off hand stopped counting as gripping
+  (view::onFlatPole), and an empty flat hand closes only by its rest's guard, which is relaxed (open) while the other hand
+  holds a weapon (vr_flat_empty_hand_pose 2). vr_view.cpp updateFingerFrames: a flat hand on a climbing hold closes by
+  its drawn share on it (climb::drawnShare), as a headset's climbs with its grip held. The off hand's mean finger curl on
+  the rope: 0.00 before, 0.48 after (view::drawnGripCurl).
+- **Cutting the rope he climbs**: the rope runs down a hand's width in front of his face, beside the crosshair's ray,
+  and an overhead chop comes down along it, never across. vr_flatplay.cpp `ropeSwingAim`: hanging on a rope by the other
+  hand, a weapon's swing is a level side chop at that rope (overheadSwing's top and end: fs().ropeChop/ropeTop/ropeEnd,
+  16 units out on the hand's side to as far across, 8 nearer than the rope, the hand turned level), at the rope's point
+  nearest the crosshair's ray: looking down under the hand (at least 10, at most 30 under it), looking up over it (at
+  most 14: the arm's reach across). Decision (his "decide sensibly"): under the hand he keeps hanging and the end falls;
+  over it he falls holding the part below (cutRope's existing let-go: the holds past the cut carry the loose part). The
+  reach body, a frame behind the strike, met the rope only after it, too slowly to cut (125 units/s, 150 needed):
+  vr_climbrope_touch.inc `riderBlades` sweeps a flat rider's own weapon lines (grip to tip, the server's hand fields, the
+  last frame's to this one's, their far half 3 units round) against his rope, into cutCheck (its speed, sharpAt).
+- **The MG rope (answer to his question)**: it is not Dimension of the Machine (MG1, which has no rope) but Dawn of the
+  Machine (MG3): `misc_rope` in map5 (1168 1008 215, over a deep drop: its floor at -897) and map6 (-528 460 451, floor
+  at 0). MG's own entity (a static rope model, floor to ceiling); sysprefs2 spawns a vr_pole with it (vr_climbable 3,
+  not drawn: the model is the rope), so it climbs as a pole. The line's scene was `ropes` (vrropes, no MG rope): Test
+  loaded our own rope hall, never an MG map. New scene `mg3_rope` (campaign mg3, map6, 40 units west of the rope facing
+  it; placed from the BSP's floor, scratch/ropes3_bspfloor.py; not run: the test base has no MG3). The checklist line
+  should be replaced by cl_lines_ropes3.txt's third.
+- **Tests**: vr_climbhands_test cases 6 and 7 (one a run, vrropes, flat): the axe in the main hand, the off hand drawn on
+  the rope and closed (curl at least 0.45), the swing pitched 25 down cuts under the hand (he hangs), 50 up over it (he
+  falls with the part); climbhands_test.sh checks the whoosh between the case's swing lines (vr_debug_sound_log):
+  climbhands_test.sh 6/0 (vrropes 18/0, vrtesthall 9/0, case 6 6/0 + whoosh, case 7 6/0 + whoosh). flatropecut 5/0,
+  flatmelee4 9/0, vr_rope_flat_test 13/0, vr_rope_hands_test (flat) 12/0. Scene flat_rope_axe.
+- **Not done (budget)**: the vrstart lookout ladder's hands on the tower's wood, and the peg on the lookout for a toolgun
+  rope.
+## One count of a gun's rounds: the flat toolgun's kept weapon, armed grunts' taken guns (branch agent/ammosync, 2026-12-04)
+
+His notes (2026-12-03, flat): the shotgun out, F7 (toolgun), F7 again (or a holster): the shotgun said 0, a reload's
+animation ended still at 0, no shot. An empty gun he dropped came back to him empty after a grunt fired it.
+
+- **Root cause (toolgun)**: F7 keeps the hand's weapon in `.vr_flattg_wid/_flags/_inst` while the toolgun is out. The
+  server's sweep of weapon records nothing holds (vr_server.cpp `sweepWeaponInsts`, each frame's end) did not read
+  `.vr_flattg_inst`: the shotgun's record was freed the frame F7 was pressed (and its id sent gone to the clients). F7
+  again put that freed edict back in the hand: no record for the engine (0 on the HUD, no shot), a reload writing into a
+  dead edict, and once the slot was reused by a new entity, the hand's "record" was that entity (its fields written by
+  reloads and shots). Fix: `vr_flattg_inst` is a QVR_FIELD among the sweep's record holders.
+- **Same class, other swaps (audit)**: a weapon key (1-8, 225, 226) with the toolgun out made the new weapon's record a
+  clone of the toolgun's (0 rounds) and left the kept shotgun stashed, overwritten (lost) by the next F7; a flat holster
+  key put the toolgun in the holster and lost the kept weapon the same way. Now ImpulseCommands puts the toolgun away
+  first for those impulses and the weapon cycle (10, 12) and flat holster keys (24-38, 60-79, 81, 86-89):
+  `VR_FlatToolgun_PutAway`. The toolgun leaving the hand any other way (dropped, thrown, holstered by hand):
+  `VR_FlatToolgun_Guard` (PlayerPostThink) gives the kept weapon back: flat play into the hand, in a headset into the first
+  empty holster (its grip is open: a gun in that hand would fall), or kept until the hand is empty. F7 with a weapon still
+  kept never overwrites it (holster first, or refused). The level's end puts the toolgun away (SetChangeParms: the parms
+  carry the shotgun, not the toolgun). Save/load mid-swap: the kept record is an entity field, saved, now kept by the sweep.
+  Not changed: a weapon key outside the toolgun clones the old record's rounds into the new kind (`VRCycleEntWeaponInst`);
+  only in key-switch weapon mode, where reloading is off (RELOAD.md: needs Immersive), so its rounds are not shown.
+  The other record-shaped fields (`vr_flatrl_inst*`, `vr_flatcyc_inst*`, `vr_mag_out_inst*`, `vr_skewer_inst`...) are
+  identity comparisons while the gun is still held: no gun is kept only by them.
+- **Armed grunts**: a gun's rounds already were its record's (`wi_clip`) for them: fired from it (VR_AG_ShootProp),
+  reloaded from their reserve, dropped with what is left (same record, same id). What was missing: an empty gun was never
+  taken (VR_AG_FindWeapon wanted `wi_clip > 0`). Now it is, and `VR_AG_TakeDone` (the take's last frame) reloads it first
+  with the reload animation when the taker has rounds for it (`vr_ag_reserve`: its pocket's, VR_AG_Unpocket), or, with
+  none, throws it away at once and never takes it again (`.vr_ag_spurn`, field 4411: the record's id; the finder and
+  VR_AG_OwnBack pass it over while it is empty). `agAmmoSyncStats` counts both. The alternative ammo rides on the record
+  and its flags as before (altammo's test 277 covers a loaded gun taken).
+- **Test**: `vr_agrunt_test 278` (vr_ammosync_test.cpp; vrtesthall), 7 cases: toolgun out/away with reloading off and
+  immersive (record alive, 5 rounds back), a weapon key meanwhile, the toolgun gone from the hand meanwhile; a nail pistol
+  with 5 rounds taken by a grunt with nails: 5 shots then its reload, killed: dropped with its clip at death, same record;
+  empty + nails: reloaded before any shot; empty + none: thrown away ~1 s after the take (its take animation), no shot,
+  not taken again in 4 s. Ends `agtest: test 278 over: 7 passed, 0 failed`.
+- **Open**: an MP pass between two players was not given its own test: a taken thrown weapon's record is the hand's
+  (vr_wpnholster.cpp VR_TakeWeapon path: `WeaponInst_Owned(ent.weaponinst)`), one server, so the count follows it.
+## splitfix (2026-12-04): splitscreen hotplug freeze, first-start deathmatch, pads at start-up, the grid's empty tile, seat_fill
+
+- **The freeze** (his flat session 2026-12-03 23:19 log): a third controller's player joined (`seat 3 joins (pad 1)`), then
+  `d3dbridge: a shared texture (format 10, 1720x720): 0x887A0005` (DXGI_ERROR_DEVICE_REMOVED), DLSS's textures failed and
+  the present thread's Present failed. He played with DLSS (`vr_flat_upscale 4`), frame generation 1 and Reflex 2: the
+  window presented through the D3D12 bridge's flip swapchain, which keeps the window: with the bridge failed GL's own
+  present showed nothing (frozen picture, sound and menus going on). Two fixes:
+  - `vr_dlss.cpp` ensureTargets: a seat's tile resized (a seat joining or leaving) released its shared textures (and the
+    module released its NGX feature) while the GPU could still be using them; now `d3dbridge::idle()` first (all queues
+    and the present thread's jobs done), also before a feature made again for another mode or flags. Counted in
+    `dlss::resizeIdles()`.
+  - `vr_d3dbridge.cpp` `letGo()` (called by vr_reflex.cpp's present when the bridge isn't running): a bridge that failed
+    with the swapchain held ends its present thread (`threadQuit`), releases the swapchain and the window's image, and GL
+    presents again ("d3dbridge: the window's Direct3D 12 present let go after ..."). A removed device now also logs its
+    removal reason (`the device removed (0x887A....)`) for the next report. `vr_d3dbridge_fail` (Debug > Splitscreen: Fail
+    the Direct3D 12 Present) forces the failure, for checking on a real display.
+  - Not reproduced headless: the test's DLSS run passes with and without the idle (no removal on this machine's hidden
+    960x540 window). The letGo fallback is what guarantees the picture keeps moving whatever removes the device.
+- **First splitscreen deathmatch telefrags**: the log showed `split_coop` (a test scene: `mp coop`, so deathmatch 0, coop 1)
+  running; the join screen queued `deathmatch 1; coop 0; map dm1`; the `map` ended the scene (scenario::endBeforeRun) and put
+  back coop 0 and deathmatch 0 over them: a single-player dm1, one spawn. Now endBeforeRun keeps the game's own rules (any
+  non-vr_ setting of the scene's) that changed since the scene set them ("vr_scenario: deathmatch 1 kept (the new game's)");
+  Multiplayer > New Game had the same problem. Proven: `vr_split_join_test 2 dm scene` fails without it (deathmatch 0, the
+  two players 12 units apart, telefragged), passes with it (1136 units).
+- **Controllers at start-up**: his logs show only one (or none) opened at start-up; the second worked after a replug. SDL
+  finds devices asynchronously; a device-added event the game misses left it closed. `IN_RescanPads` (in_sdl_padpoll.c,
+  from IN_Commands, once a second): a game controller SDL has that no pad has open is opened ("Gamepad found (device N, no
+  pad had it open)"). Not reproducible without his two identical controllers; the test drops a virtual controller's events.
+- **The grid's empty tile** (3 seats, scr_splitlayout 4): drawn black with "Press A or Start on a controller to join"
+  (gl_screen_drawsbar.c SCR_DrawGapTile); a joining seat's tile is black under "seat N: joining" too.
+- **seat_fill <1-4>** (vr_seatplay.cpp; Debug > Splitscreen: Fill to 3/4 Players): idle mock pads join until N players
+  play (or wait for the next local game); a smaller N sends them away. Before it: `seat_mockpad <pad> 1` + `seat_join <pad>`.
+- Tests: `Misc/quakevr/split_hotplug_test.sh` (vr_split_hotplug_test, vr_splithotplug_test.cpp: SDL virtual controllers
+  through SDL_JoystickAttachVirtualEx, seats 2-4 joining mid-game, one unplugged, the lost-event rescan, the forced bridge
+  failure, seat_fill 4; DLSS+FG+Reflex and plain GL); `vr_split_join_test 2 dm scene`.
 ## kicks: blunt kicks draw no blood; the jump kick's leg held out through the air (branch agent/kicks, 2026-12-04)
 
 His flat-screen notes 2026-12-03 (vrtesthall): kicks, the jump kick and the leg sweep "should be considered like blunt hits
@@ -20383,3 +20594,14 @@ melee with it on an enemy right next to him "just goes through".
   dagger's V included.
 - **Open**: the server's judgement of a flat thrust with a carried blade (vr_melee / VR_Embed_Try for props), then V's
   thrust for the loose bayonet; the swing's end angle varying run to run; the non-catch take path of his note.
+
+## Frame Rate Limit and V-Sync: the flat screen's only (branch agent/fpscap, 2026-12-04)
+
+Follow-up to menupause's open point. Host_GetFrameInterval (host.c) returns 0 whenever a headset is up, whatever
+host_maxfps says: the runtime paces a headset's frames, and the Frame Rate Limit row (host_maxfps) is the flat
+screen's alone (before, any host_maxfps other than 0 capped VR too, e.g. 30 left from flat play). V-Sync already was
+(VR_SwapIntervalOverride: swap 0 in VR). Left as it was: host_maxfps 72 or less still means a server frame per drawn
+frame (host_netinterval 0, Max_Fps_f), so in VR with such a limit the server runs at the headset's rate rather than
+the 72 Hz tick (the default 250 keeps the tick). Test: `vr_fpscap_test` (vr_main.cpp; asks Host_GetFrameInterval and
+the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with host_maxfps 30, vid_vsync 1); under
+-flatscreenmode 2/0 (1/30 s, swap 1).

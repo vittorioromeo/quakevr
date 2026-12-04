@@ -185,6 +185,8 @@ void riderBlocked(int client, const glm::vec3& missed);
 void setPump(int client, const glm::vec3& accel);
 // Server: the rope client `client` rides (true), its velocity at his lowest hand (units/s).
 [[nodiscard]] bool riding(int client, int& ent, glm::vec3& handVel);
+// Server: the ropes cut since the map loaded (a test's count: vr_climbhands_test).
+[[nodiscard]] int cuts();
 // Client: the rope passing within `within` units of `near` -> true, and its point at height `z` (or its bottom end;
 // `bottom`: its lowest point's height, ropes6).
 [[nodiscard]] bool clientRopeAt(const glm::vec3& near, float within, float z, glm::vec3& at, float* bottom = nullptr);

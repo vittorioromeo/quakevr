@@ -6721,9 +6721,58 @@ void vr_ag_takestep ()
 		// return;
 		return;
 	}
-	// vr_ag_run1();
-	qc::vr_ag_run1 ();
+	qc::VR_AG_TakeDone (game::self ()); // (ammosync: an empty gun taken: reloaded first, or thrown away)
 	// };
+}
+
+// ammosync (2026-12-04): a gun just taken up (its take's last frame) is what it is: its rounds are its record's (wi_clip),
+// the ones it was dropped with. Empty, and its taker has rounds for it (VR_AG_Unpocket's: its reserve), it reloads first,
+// its reload animation and time (vr_ag_reload1); empty with none, it throws it away at once and never takes that gun again
+// (.vr_ag_spurn: its record's id; VR_AG_FindWeapon passes it over). Otherwise it goes on (vr_ag_run1).
+AgAmmoSyncStats agAmmoSyncStats;
+
+float VR_AG_Spurned (Ent g_, Ent w)
+{
+	QCPP_VM ();
+	const Ent inst = w ? E (w)->weaponinst : G->world;
+	return (inst && E (g_)->vr_ag_spurn > 0.0f && E (inst)->wi_uid == E (g_)->vr_ag_spurn) ? 1.0f : 0.0f;
+}
+
+void VR_AG_TakeDone (Ent g_)
+{
+	QCPP_VM ();
+	const bool second = E (g_)->vr_ag_prop2 ? true : false;
+	const Ent p = second ? E (g_)->vr_ag_prop2 : E (g_)->vr_ag_prop;
+	const Ent inst = p ? E (p)->weaponinst : G->world;
+	if (!p || !inst || E (p)->vr_ag_native != 0.0f || qc::VR_AG_Class (E (p)->weapon) == 1.0f ||
+	    qc::VR_AG_ClipOf (g_, E (p)->weapon, inst) <= 0.0f || E (inst)->wi_clip >= 1.0f)
+	{
+		qc::vr_ag_run1 ();
+		return;
+	}
+	const float reserve = second ? E (g_)->vr_ag_reserve2 : E (g_)->vr_ag_reserve;
+	if (reserve > 0.0f)
+	{
+		agAmmoSyncStats.reloadFirst++;
+		qc::VR_AG_Log (game::Str (PR_SetEngineString ("took it empty: reloading it first")));
+		qc::vr_ag_reload1 (g_);
+		return;
+	}
+	agAmmoSyncStats.spurned++;
+	g_.set (&qfields::vr_ag_spurn, E (inst)->wi_uid);
+	const float side = E (p)->vr_ag_left != 0.0f ? -1.0f : 1.0f;
+	if (second)
+	{
+		qc::VR_AG_Swap (g_);
+	}
+	bi::makevectors (E (g_)->angles);
+	qc::VR_AG_DropHeld (g_, ((G->v_right * (90.0f * side)) + (G->v_forward * 40.0f)) + glm::vec3 (0.0f, 0.0f, 120.0f));
+	qc::VR_AG_Log (game::Str (PR_SetEngineString ("took it empty, nothing to load it with: thrown away")));
+	if (!E (g_)->vr_ag_prop)
+	{
+		qc::VR_AG_DrawMain (g_); // (its own weapon, if it has one stowed: its flare gun's owner)
+	}
+	qc::vr_ag_run1 ();
 }
 
 // vr_armedgrunt.qc:2738
@@ -7002,10 +7051,12 @@ Ent VR_AG_FindWeapon ()
 		if (QI (t0))
 		{
 			// (VR_AG_Class(e.weapon) == VR_AG_CLASS_MELEE || e.weaponinst.wi_clip > 0) &&
+			// ammosync: an empty gun too (taken, it is reloaded or thrown away: VR_AG_TakeDone), but for the one it threw
+			// away so (.vr_ag_spurn)
 			t1 = QI (qc::VR_AG_Class (E (e)->weapon) == 1.0f);
 			if (!t1)
 			{
-				t2 = QI (E (E (e)->weaponinst)->wi_clip > 0.0f);
+				t2 = QI (E (E (e)->weaponinst)->wi_clip > 0.0f || !qc::VR_AG_Spurned (G->self, Ent (e)));
 			}
 			t1 = QI (QF (t1) || QF (t2));
 		}

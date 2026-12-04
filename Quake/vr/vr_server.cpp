@@ -401,8 +401,10 @@ void sweepWeaponInsts()
                         f.holsterweaponinst4,
                         f.holsterweaponinst5,
                         f.wi_attach_inst,
-                        f.vr_ag_main_inst};
-    const int count  = qcvm->num_edicts;
+                        f.vr_ag_main_inst,
+                        f.vr_flattg_inst}; // (ammosync: the weapon the flat toolgun keeps while out; freed, the shotgun
+                                           // came back from F7 with a freed record: 0 rounds, no reload, no shot)
+    const int count = qcvm->num_edicts;
     if (!(static_cast<int>(sv_perf_off.value) & 4) && weaponInstsKept(refs, static_cast<int>(za::getArraySize(refs)), count))
     {
         return;

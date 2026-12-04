@@ -6048,3 +6048,61 @@ void qvr::menuui::padCursorReport()
                menuPad.hides,
                vr_pad_cursor.value);
 }
+
+namespace
+{
+
+// The world UI panels' sounds played (VR_MenuLocalSound): how many, the last.
+struct WorldSounds
+{
+    int         played{0};
+    const char* last{""};
+};
+WorldSounds worldSounds; // seat-shared: the local sounds, one mixer
+
+// The menu's sounds (uiSoundPath's, and the same paths played directly) and a world panel's own for each.
+struct WorldSoundSwap
+{
+    const char* menu;
+    const char* world;
+};
+constexpr WorldSoundSwap worldSoundSwaps[] = {
+    {"misc/menu1.wav", "vr/worldui_move.wav"},
+    {"misc/menu2.wav", "vr/worldui_select.wav"},
+    {"misc/menu3.wav", "vr/worldui_adjust.wav"},
+    {"doors/basetry.wav", "vr/worldui_deny.wav"},
+};
+
+} // namespace
+
+int qvr::menuui::worldSoundsPlayed()
+{
+    return worldSounds.played;
+}
+
+const char* qvr::menuui::worldSoundLast()
+{
+    return worldSounds.last;
+}
+
+// (menupause, his words 2026-12-03: "For the world UI menus, at the moment, any interaction sound is the same as the
+// one in the menus [...] I would prefer some sort of a computer click or beep sound when you are pressing the menus
+// widgets in the world") A world panel's moves, presses, steps and refusals (the menu code acting on a world instance:
+// menu::worldMouse, worldClick, worldDraw) play its own terminal sounds; the menu's own, everywhere else, are unchanged.
+extern "C" const char* VR_MenuLocalSound(const char* name)
+{
+    if (!name || !menu::isWorldInstance(menu::currentInstance()))
+    {
+        return name;
+    }
+    for (const WorldSoundSwap& s : worldSoundSwaps)
+    {
+        if (!q_strcasecmp(name, s.menu))
+        {
+            worldSounds.played++;
+            worldSounds.last = s.world;
+            return s.world;
+        }
+    }
+    return name;
+}
