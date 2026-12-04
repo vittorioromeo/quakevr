@@ -22,6 +22,9 @@ VR: Fire the heavy revolver a few times, open its cylinder and drop it, then pre
 VR: Empty a dropped revolver's open cylinder, then load rounds into it (held in your hand, a pair from the pouch, or dropped in; also while holding it by the barrel in the other hand): each round shows in its chamber. {tags:vr,weapons} {test:prop_guns}
 Flat-screen or VR: fight Arcane Dimensions' crossbow knights and death guards: when one aims or swings, its upper arm no longer sinks into its chest and its elbow stays low near where the pose puts it, without the elbow snapping up or down as the arm nears the body. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_fight}
 Flat-screen: in the Rig Studio on the crossbow knight (Aim key), the right elbow sits well below the shoulder as before; Debug > Rig Studio "Compare the Skin Retry Off and On" shows both elbows and hands nearly identical. {tags:flatscreen,enemies} {test:rigstudio_armradius}
+VR: In the calibration room, a black board straight ahead has "VR CALIBRATION" at its top, the calibration's words float in front of it above the demonstration figure, and the board on your right still says where each calibration is in the menus. {tags:vr} {test:vrcalibration}
+VR: During VR Calibration the demonstration figure stands still just in front of the front board: walk a step and turn away, and it stays where it was, facing the middle of the room. {tags:vr} {test:vrcalibration}
+VR: Body Calibration's figure does each pose exactly: arms fully straight in Arms Up, Forward, T-Pose and the big circles, upper arms still and only the forearms waving in Elbows Still, only the hands bending in Wrists, and its shoulders look as wide as its body. {tags:vr} {test:vrcalibration}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
