@@ -21282,3 +21282,21 @@ engine files built in the tree): cut 27/0, monkey_jump 7/0, tip 7/0 there, so al
   (flat) 7/0, vr_rope_wall_test (flat, e4m1) 3/0, rope_climb_test.sh all 17 plays pass, climbhands 9/0 and 6/0,
   flatropecut 5/0, vr_menu_path_check maps/vrcalibration.map 0 missing; a demo recorded through the touch test
   (QVR_SVC_ROPECARRY in it) plays back (timedemo, 1913 frames). Saves don't hold who carries a piece (untouched).
+
+## cltidy5: the checklist sorted for his next sessions (branch agent/cltidy5, 2026-12-04)
+
+- **What**: the 66 lines the ships left in [New] since cltidy4 sorted into the Flat-screen and VR sessions (5 new
+  sub-headings: Display and graphics, Pausing, Loose bayonets, Ladders and the lookout, Hot blades); 278 item lines down
+  to 266 (flat 144, VR 122). Nothing retired: every ticked-Pass line carries a voice note (37 kept word for word, with
+  the 6 ticked-FAIL lines); 12 lines merged into 6; 6 dropped (a duplicate, the old lookout mantle, the Rope Hand Push
+  Speed and Blades Cut Ropes lines whose settings are gone, the weapon-keyed button, the flat H bayonet grip he
+  confirmed). Natural Arms lines test it as the default; the VR frame-rate lines are one "VR:" line (vrfps). Details,
+  counts and every voice note verbatim: archive/CHECKLIST_REORG.md (top).
+- **Files**: quakevr/checklist.txt; quakevr/scenarios/blades.txt (new: vrtesthall, a wall torch, loose bayonets, the
+  dagger, an ogre, the shotgun in hand, for the blades ship's hot-blade lines); Misc/quakevr/checklist_fold_check.py
+  (its "first item's text not on the page" check now skips the line's "Flat-screen or VR:" prefix, which every
+  either-mode line shares).
+- **Tests**: checklist_tests_check 765/0 (was 22 failures); checklist_fold_check 45/0 (was 44/1); vr_scenario
+  validate 396 files 0 errors 0 missing; runall blades OK (VR); runall under -flatscreenmode of the 27 scenes the sorted
+  flat lines use: 25 OK, rigstudio_problems and rigstudio_posekeys "ended by a new game started meanwhile" (the Rig
+  Studio loads its own map; scenes untouched here).

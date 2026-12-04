@@ -1,0 +1,14 @@
+# blades: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy5 (ROUND26.md), for the blades
+# ship's hot-blade lines: a wall torch, loose bayonets, a dagger and an ogre; the shotgun in the main hand.
+title Hot blades: heat a loose bayonet and a fitted one in the torch's fire
+cvar vr_embed 1
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+spawn "Wall Torch" 96 0 40
+spawn "Bayonet" 40 -20
+spawn "Bayonet" 40 -35
+spawn "Dagger" 40 20
+spawn "Ogre" 200 -60
+hint Take a bayonet and hold its tip in the torch's flame until it glows: your hand does not catch fire while only the blade is in it. Fit the other bayonet (or the dagger) on the shotgun and put the fitted blade into the flame: only that blade glows, not the gun. Stab the ogre with a hot blade: it catches fire.
