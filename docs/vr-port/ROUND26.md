@@ -20691,6 +20691,76 @@ the swap override, no wall clock): mock headset 2/0 (interval 0, swap 0 with hos
 -flatscreenmode 2/0 (1/30 s, swap 1).
 ## ropephys: one rope contact model, loose pieces keep their length, the fist holds a loose piece, blades always cut (branch agent/ropephys, 2026-12-04)
 
+## Staggered and stagger-dying humanoids keep their feet under them; Quake's grunt and enforcer look at you as they fire (stancefix) (branch agent/stancefix, 2026-12-04)
+
+His VR notes (2026-12-04): staggered grunts' legs "still get way too far apart [...] doing the splits", backstepping and
+sidestepping; the plain grunt's head "turned a little bit to the side when he's firing".
+- **Feet spread** (vr_ragactive.cpp, the stagger's steps; deaths2's dying stagger uses the same steps): each stagger
+  takes a limit at its start, `Stagger::spreadMost` = `vr_ragdoll_active_stagger_spread` (1.25; 0 no limit, the old
+  stepping) times its shoulders' width, at most a leg's length (`spreadPerLeg`; the enforcer's broad shoulders on short
+  legs). Shoulders (`staggerShoulders`): the middle one of its arms' roots apart, 2.2 x its hips apart and 0.55 x its leg
+  (the death knight's arm roots sit by its neck: 10 units). A step lands within the limit of the planted foot
+  (`staggerWithinSpread`, both the carried gait and the capture steps); the carried gait's reach (its hip past a
+  planted foot) is at most 0.75 of the limit (spreadReach: quicker, shorter steps under it); feet further apart than
+  1.1 x the limit make the foot farther from where its middle comes to rest step in (a sidestep's trailing foot
+  brought in). Ragdoll Tool > Stagger and Balance: "Feet Apart (shoulders)".
+- **Measure**: vr_knockdown_debug's `gaitspread:` line (after the gait line): the most its feet were apart (level, from
+  its first step on), in shoulders, the limit, as it stood, its build. scratch/stancefix_spread.sh <spread> (3 steady
+  and 3 beaten shoves, vrfiringrange, seed 7; ragtest's death_nail/shotgun/melee twice each, vrtesthall). Most apart
+  (units), before (spread 0) -> after (1.25):
+
+  | kind | shove steady | shove beaten | nail death | shotgun death | melee death | limit |
+  |---|---|---|---|---|---|---|
+  | grunt | 33.6 -> 20.2 | 33.9 -> 19.1 | 28.4 -> 20.1 | 30.6 -> 19.9 | 37.7 -> 19.1 | 20.2 |
+  | enforcer | 31.3 -> 18.3 | 31.1 -> 17.2 | 32.7 -> 15.2 | 41.0 -> 14.8 | 24.7 -> 16.0 | 18.7 |
+  | knight | 31.9 -> 21.3 | 31.8 -> 17.3 | 24.6 -> 15.8 | 27.9 -> 21.1 | 38.9 -> 19.1 | 21.0-21.6 |
+  | death knight | 54.0 -> 20.6 | 53.5 -> 20.6 | 28.3 -> 19.6 | 33.2 -> 19.2 | 43.5 -> 19.3 | 19.4-19.8 |
+
+  Outcomes unchanged (every steady shove recovered, every beaten one fell, before and after). The death knight's
+  shoves stand 24 units apart in its pain frame: its first steps close them.
+- **Head aim** (new vr_headaim.cpp; `vr_monster_head_aim` 1, 0..1; `vr_monster_head_aim_debug` 1/2): soldier.mdl's
+  shoot1-9 (81-89) and enforcer.mdl's attack1-10 (31-40) turn the head away from where the monster faces (it faces its
+  target, ai_face): the grunt's 6-13 degrees to his right (his chest 40-65), the enforcer's 10-24. The head (and the
+  bones on it) is turned back about its neck to the model's forward, eased in and out with the frames' lerp; drawn on
+  the authored rig (vr_rig2_game.cpp liveAll: both have rig2 files) or the bone path (hitreact::boneTurns). Measured in
+  play: turned back 0.4-12.8 degrees over frames 81-89. `vr_monster_head_aim_frames <model>`: every frame's
+  head/chest/pelvis yaw from its rig. The other Quake monsters' attacks (scratch/stancefix_atk.py): the hell knight's
+  magic within 9 degrees; the knight's, ogre's, shambler's, zombie's, shalrath's head yaws follow their swings,
+  wind-ups and throws (the chest turns with it): left as Quake's. The armed humanoids are their own models: untouched.
+- **Strips** (review/stancefix/): grunt_stagger_side_before_after.png (a steady shove from the side, every 10 frames:
+  the old wide strides, the new steps under him), grunt_fire_head_before_after.png (paused at frames 84, 86, 88: aim
+  off | on). Scene `headaim_grunt` (Quake's grunt and enforcer, vr_agrunt_repl 0).
+- **Tests**: ragdoll_stagger `spread` (new: every monster and the armed scenes, steady and beaten: feet within the
+  limit and 2 units, the outcome as asked) 18/0; backpedal + steady + regrip 29/1 (the grunt's regrip, below; final
+  tuning, merged); `vr_deathstudio test` 25/0 (needs -flatscreenmode); ragtest death rows 12/1 and ragdoll_climb 20/8:
+  both fail the same on a clean origin/next a146876f1 build (stumble "NOT begun ... driven, but not this"; climb "no
+  end" on every hang): pre-existing. Targeted run_baseline 133/2 (those two; the agrunt batch all pass). Arena 1-15:
+  15/15.
+- **Regrip** (vr_ragactive.cpp, staggerFrame's recovery): its off hand still over 0.16 m off the grip when the wait
+  (staggerGripWait 0.4 s) is up: the gun's place picked again from where it stands, once (`Stagger::gripRepicked`), and
+  the wait goes on to 0.8 s (staggerGripWaitSway; also while its chest turns faster than 0.15 rad/s). The crossbow
+  knight now lands 2.5 units off (6.2-6.6 before, failing at 6 with or without the spread limit: pre-existing), the
+  enforcer 2.4. The armed grunt was still 13.7 units off (4.3 with spread 0; at most 6): its gun on its forearm stayed
+  0.37-0.40 m from its place however long it waited.
+- **Forearm gun's carry** (the armed grunt's; vr_ragactive.cpp staggerBalance, vr_raggoals.cpp solveArm). Why: the
+  carry took the gun hand to its place (a Hand goal) and left the forearm wherever the reach's least turn put it; the
+  grunt's gun line lies ~110 degrees off his shoulder-to-hand way, so the gun pointed 40-90 degrees off its way, and the
+  place (a gun's length past the hand) lay 1.2 gun arms from his gun shoulder: the grip never got there and his off
+  hand (0.9 of its arm from the grip) could not reach round to it. Now a forearm gun's carry is a Hand goal on the grip
+  itself (`Goal::onPoint`/`point`: the point on the forearm taken to the goal; `Reach::end`: reachTargets' two-bone
+  reach to that point, not the hand), its place `staggerForeGrip`: ahead, within the gun arm's band to that point
+  (elbow bent most to least: a long gun's grip lies far out) and 0.85 of the off arm, low and midway between the
+  shoulders. And the arm swivels about its shoulder-to-grip way (`Goal::local` on a Hand goal: a line on the forearm)
+  to turn the gun's line towards its way (now 5-30 degrees off). Only the grunt carries its gun on the forearm
+  (every armed kind with weapon 2: the enforcer, knight, death knight, death guard and crossbow knight hold theirs on
+  a ball-jointed hand). vr_knockdown_debug 3's `regrip:` line has the line's angle, the off arm's reach to the grip
+  and the shift; 4 adds `regripoff:` (the off hand's goal), vr_debug_ragdoll 2 `foreline:` (the swivel).
+  Results (spread 1.25): regrip 6/0 (the grunt 2.5 units off the grip, 13.7 before; enforcer 2.4, crossbow knight 2.5);
+  backpedal + steady + regrip + spread 48/0. The grunt with weapon codes 2, 5, 16: 1.7-2.0 units; codes 4 and 8 (a long gun,
+  aiming as it staggers) 11.3 (16.8-17.6 before): open. The death knight with weapon 2 lands 23.6-24.2 units off with
+  or without the spread limit (its gun on its hand: not this change): open. agrunt batch: the known fails (203, 232,
+  71, 91, 258) and 35, 48, 248, 276 (humscheme, parry, ragaim laser cannon lying, rocket range: none reach a regrip or
+  a Hand goal with a line or point; not checked on origin/next); 54-59 failed once under load, passed alone.
 His VR notes: hands never pushed ropes after bugsweep's least hand speed; the rope's hitbox was too big for hands and
 body ("the player body can touch the rope from very far away"); free pieces pushed from half a metre, shrank and their
 braid slid; a gripped loose piece wasn't in the middle of the hand; "Blades Cut Ropes" should not be a switch.
