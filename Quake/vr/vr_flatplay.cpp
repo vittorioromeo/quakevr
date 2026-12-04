@@ -2357,6 +2357,35 @@ struct ThrustPart
     return za::sin(glm::pi<float>() * za::clamp(q, 0.f, 1.f));
 }
 
+// thrustpose2 (his words 2026-12-04: "Add another set of cvars specifically for the loose bayonet"): the path and elbow
+// tunables for hand `h`'s one-handed thrust: the loose bayonet carried in the fist alone (no weapon slot: thrustsWith's
+// bladePropLocal) has its own vr_flat_thrust_loose_* set; every other one-handed thrust uses vr_flat_thrust_1h_*.
+struct ThrustPathSet
+{
+    const Tunable& out;
+    const Tunable& up;
+    const Tunable& pitch;
+    const Tunable& yaw;
+    const Tunable& elbow;
+};
+
+[[nodiscard]] ThrustPathSet thrustPathSet(int h)
+{
+    if (heldIn(h) < 0)
+    {
+        return {vr_flat_thrust_loose_path_out,
+                vr_flat_thrust_loose_path_up,
+                vr_flat_thrust_loose_path_pitch,
+                vr_flat_thrust_loose_path_yaw,
+                vr_flat_thrust_loose_elbow_out};
+    }
+    return {vr_flat_thrust_1h_path_out,
+            vr_flat_thrust_1h_path_up,
+            vr_flat_thrust_1h_path_pitch,
+            vr_flat_thrust_1h_path_yaw,
+            vr_flat_thrust_1h_elbow_out};
+}
+
 // A weapon held with its grip flipped (QVR_WPNFLAG_REVGRIP), by its family (flatmelee4, his words 2026-11-25): its hand's
 // place (the view's ahead / up / out), its turn about the fist (on the game hand for blades so swings/thrusts/throws match,
 // drawn only for pole weapons so the Lance's beam keeps to the crosshair) and its thrust's stab down, per family.
@@ -2691,10 +2720,11 @@ void thrustPose(hands::State& s, int h, const glm::vec3& root, const glm::vec3& 
         // (thrustpose: the path bowed out / up and the blade turned on the way, 0 at the strike's end: the target stays)
         if (const float bow = thrustPathBow(h, t); bow > 0.f)
         {
-            at.out += bow * za::clamp(vr_flat_thrust_1h_path_out.value, -20.f, 20.f);
-            at.up += bow * za::clamp(vr_flat_thrust_1h_path_up.value, -20.f, 20.f);
-            at.pitch += bow * za::clamp(vr_flat_thrust_1h_path_pitch.value, -45.f, 45.f);
-            at.yaw += bow * za::clamp(vr_flat_thrust_1h_path_yaw.value, -45.f, 45.f);
+            const ThrustPathSet set = thrustPathSet(h); // (the loose bayonet's own, else the 1h set: thrustpose2)
+            at.out += bow * za::clamp(set.out.value, -20.f, 20.f);
+            at.up += bow * za::clamp(set.up.value, -20.f, 20.f);
+            at.pitch += bow * za::clamp(set.pitch.value, -45.f, 45.f);
+            at.yaw += bow * za::clamp(set.yaw.value, -45.f, 45.f);
         }
     }
     s.pos[h]             = thrustHandAt(s.pos[h], way, at, h, root, right, up, lunge);
@@ -4873,7 +4903,12 @@ float thrustOutShare(int h)
 
 float thrustElbowOut(int h)
 {
-    if (!active() || bot != nullptr || h < 0 || h >= HAND_COUNT || vr_flat_thrust_1h_elbow_out.value == 0.f)
+    if (!active() || bot != nullptr || h < 0 || h >= HAND_COUNT)
+    {
+        return 0.f;
+    }
+    const Tunable& elbow = thrustPathSet(h).elbow; // (the loose bayonet's own, else the 1h set: thrustpose2)
+    if (elbow.value == 0.f)
     {
         return 0.f;
     }
@@ -4882,7 +4917,7 @@ float thrustElbowOut(int h)
     {
         return 0.f;
     }
-    return thrustShare(h) * za::clamp(vr_flat_thrust_1h_elbow_out.value, -60.f, 60.f);
+    return thrustShare(h) * za::clamp(elbow.value, -60.f, 60.f);
 }
 
 float bayonetDrive2H(int h)
