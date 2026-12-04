@@ -765,11 +765,23 @@ void tunableTakeConfigLine(const char* name, const char* value)
 
 // With the config (Host_WriteConfiguration: at quit, and the menu's Save Default): the constants off their defaults, if
 // any was set since; none: the file goes. 0 when the write failed (the file kept as it was), else 1.
+// An automated test run (QVR_TEST_BACKGROUND: the kit's run.ps1, the multiplayer harness, the shell tests) never writes
+// it: a test's `tune` lines are its own, and a run in a player's game folder would leave them in his file, from where
+// they were promoted to the defaults (testdebt5: ledgebreak_test.sh's hang 30 s). QVR_TEST_WRITE_TUNABLES=1: a test of
+// the file itself (tunables_test.sh, savecfg_test.sh) writes it as a game does.
 extern "C" int VR_TunablesWrite(void)
 {
     using namespace qvr;
     if (!fileLoaded || !fileDirty)
     {
+        return 1;
+    }
+    const char* const writeAnyway = getenv("QVR_TEST_WRITE_TUNABLES"); // (set and not empty)
+    if (getenv("QVR_TEST_BACKGROUND") && !(writeAnyway && *writeAnyway))
+    {
+        Con_Printf("tunables.cfg not written: a test run (%d tuning constant%s off its default)\n",
+                   overrideCount,
+                   overrideCount == 1 ? "" : "s");
         return 1;
     }
     // The text built here, written at once or on a Save Default's job (vr_configsave.cpp); written as clean from now (a

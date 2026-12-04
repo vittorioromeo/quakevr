@@ -486,7 +486,7 @@ QVR_TUNABLE(vr_ragdoll_active_env_lean, "1") // dying with a wall behind or besi
 QVR_TUNABLE(vr_ragdoll_active_env_slide, "0.6") // body weights a wall he leans on (env_lean) holds his body up at most, fading: he slides down it slowly, not dropping (0: off)
 QVR_TUNABLE(vr_ragdoll_active_env_ledge, "1") // falling past a ledge's lip near a hand: he grabs it and hangs a moment before dropping
 QVR_TUNABLE(vr_ragdoll_active_env_grip, "1.2") // body weights a hand holding a ledge takes at most (a lean's: a third of it; a heavy monster less); past it he slips off
-QVR_TUNABLE(vr_ragdoll_active_env_hang, "30") // s: about how long he hangs from a ledge (each 0.45 to 1.65 times it)
+QVR_TUNABLE(vr_ragdoll_active_env_hang, "1.8") // s: about how long he hangs from a ledge (each 0.45 to 1.65 times it)
 QVR_TUNABLE(vr_ragdoll_active_env_arms, "1") // times the strength of his arms reaching for what is round him (a catch, a lean, a ledge's hold, a brace; 0..2)
 QVR_TUNABLE(vr_ragdoll_mass, "80") // kg: a ragdoll's whole mass (its parts by their volume); each class has its own by default (vr_ragdoll_<class>_mass), this is for a class set to -1
 QVR_TUNABLE(vr_ragdoll_friction, "0.8") // a ragdoll's friction (with the floor's: 0.6)
