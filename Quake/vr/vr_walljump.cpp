@@ -1748,7 +1748,8 @@ RestTest restTest; // seat-shared: vr_walljump_rest_test's state (the host's lev
         {
             known = t.num[k] == i;
         }
-        if (!known && !e->free && box3d::isBox3DProp(i))
+        // (Not a weapon as a prop: his held or holstered one rides his hand or body, off any floor.)
+        if (!known && !e->free && box3d::isBox3DProp(i) && ZA_STRCMP(PR_GetString(e->v.classname), "thrown_weapon") != 0)
         {
             t.num[t.count]    = i;
             t.first[t.count]  = e->v.origin[2];
