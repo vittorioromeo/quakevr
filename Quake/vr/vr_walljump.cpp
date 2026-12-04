@@ -37,6 +37,7 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -65,6 +66,10 @@ struct Report
     int         clientKicks{0}; // QVR_SVC_WALLKICK read by the client
     int         offEntity{0};   // (sysprefs2, A Loco 11) the last one's entity kicked off (kicksOff; 0: a wall)
     int         shoved{0};      // (impacts) ... the live monster it shoved (0: none)
+    int         reaction{0};    // (wallreact) ... its reaction (gameShove's React bits)
+    bool        byBox{false};   // (wallreact) ... found by his box (the waist line passed it)
+    int         propPushed{0};  // (wallreact) ... the prop it pushed (0: none)
+    glm::vec3   propAt{0.f};    // (wallreact) ... where
     // (walljumpdust) The puffs of dust: the server's last point sent, the client's puffs made.
     glm::vec3 dustSent{0.f};
     int       dusts{0};      // puffs made (the client's)
@@ -1322,8 +1327,12 @@ namespace
 constexpr float bodyLeg = 36.f; // units: a body's leg, thigh and shin (footCheck's)
 constexpr float hipSide = 4.f;  // units: a hip off the body's middle
 
-[[nodiscard]] glm::vec3 footOnWall(edict_t* ent, const glm::vec3& n, bool offEnt, const glm::vec3& at)
+[[nodiscard]] glm::vec3 footOnWall(edict_t* ent, const glm::vec3& n, bool offEnt, const glm::vec3& at, edict_t** met = nullptr)
 {
+    if (met)
+    {
+        *met = nullptr;
+    }
     const float     yaw = glm::radians(ent->v.angles[YAW]);
     const glm::vec3 left{-za::sin(yaw), za::cos(yaw), 0.f};
     const glm::vec3 side  = glm::dot(-n, left) >= 0.f ? left : -left; // (parseKick's leg: the one nearer the wall)
@@ -1335,9 +1344,36 @@ constexpr float hipSide = 4.f;  // units: a hip off the body's middle
     const trace_t   tr = SV_Move(s, vec3_origin, vec3_origin, e, offEnt ? MOVE_NORMAL : MOVE_NOMONSTERS, ent);
     if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
     {
+        if (met)
+        {
+            *met = tr.ent;
+        }
         return glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
     }
     return glm::vec3{at.x, at.y, footZ};
+}
+
+constexpr float kickerMass    = 80.f;  // kg: his weight against a prop's (vr_ragdoll_mass's body)
+constexpr float propKickLeast = 150.f; // units/s: a kick's speed into a prop at least (a press against it)
+constexpr float propKickShare = 1.75f; // of his speed into it: the foot's point on the prop (vr_walljump_prop_push 1)
+
+// (wallreact) What a wall jump kicked off, when the line at his waist met no entity it kicks off: his box along the
+// kick (the wall test's own: a dog, a crate's top or a fiend's head met by his box's lower part only, under the waist
+// line). The contact on its face at his waist's height, or the nearest height it has; null when none.
+[[nodiscard]] edict_t* kickedByBox(edict_t* ent, const glm::vec3& n, glm::vec3& at)
+{
+    const float   reach = za::clamp(vr_walljump_reach.value, 0.f, 64.f) + 32.f; // (the window's drift off it)
+    vec3_t        start{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+    vec3_t        end{start[0] - n.x * reach, start[1] - n.y * reach, start[2]};
+    const trace_t tr = SV_Move(start, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent);
+    if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f || !tr.ent || NUM_FOR_EDICT(tr.ent) == 0 ||
+        static_cast<int>(tr.ent->v.solid) == SOLID_BSP || !kicksOff(tr.ent))
+    {
+        return nullptr;
+    }
+    const float z = za::clamp(start[2], tr.ent->v.absmin[2] + 1.f, tr.ent->v.absmax[2] - 1.f);
+    at            = glm::vec3{tr.endpos[0], tr.endpos[1], z} - n * ent->v.maxs[0];
+    return tr.ent;
 }
 } // namespace
 
@@ -1359,34 +1395,70 @@ float serverKicked(edict_t* ent, const Kick& k)
     vec3_t start{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
     vec3_t end{start[0] - k.normal.x * 48.f, start[1] - k.normal.y * 48.f, start[2]};
     // (sysprefs2, A Loco 11) Off a big solid entity (kicksOff): a body's flesh, a prop's own material (the stomp's).
-    const trace_t   any     = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NORMAL, ent);
-    const bool      offEnt  = any.fraction < 1.f && any.ent && static_cast<int>(any.ent->v.solid) != SOLID_BSP &&
-                              kicksOff(any.ent);
+    const bool    react = vr_walljump_enemy_react.value != 0.f;
+    const trace_t any   = SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NORMAL, ent);
+    edict_t* kicked = any.fraction < 1.f && any.ent && static_cast<int>(any.ent->v.solid) != SOLID_BSP && kicksOff(any.ent)
+                          ? any.ent
+                          : nullptr;
+    glm::vec3 boxAt{0.f};
+    report.byBox = false;
+    if (!kicked && react)
+    {
+        // (wallreact: his "some wall jumps of enemies absolutely do nothing": the waist line passed over a dog's or a
+        // grunt's head when he kicked high, so no shove, no body thud.)
+        kicked       = kickedByBox(ent, k.normal, boxAt);
+        report.byBox = kicked != nullptr;
+    }
+    const bool      offEnt  = kicked != nullptr;
     const trace_t   tr      = offEnt ? any : SV_Move(start, vec3_origin, vec3_origin, end, MOVE_NOMONSTERS, ent);
-    const glm::vec3 at      = tr.fraction < 1.f ? glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]}
-                                                : glm::vec3{start[0], start[1], start[2]} - k.normal * 16.f;
+    const glm::vec3 at      = report.byBox        ? boxAt
+                              : tr.fraction < 1.f ? glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]}
+                                                  : glm::vec3{start[0], start[1], start[2]} - k.normal * 16.f;
     edict_t*        wallEnt = tr.fraction < 1.f && tr.ent && NUM_FOR_EDICT(tr.ent) != 0 ? tr.ent : nullptr;
     const float     volume  = za::clamp(vr_walljump_volume.value, 0.f, 1.f);
     report.knocks           = 0;
-    report.offEntity        = offEnt ? NUM_FOR_EDICT(any.ent) : 0;
-    report.material         = offEnt ? physsound::wallKickOff(ent, at, any.ent, volume, report.knocks)
+    report.offEntity        = offEnt ? NUM_FOR_EDICT(kicked) : 0;
+    report.material         = offEnt ? physsound::wallKickOff(ent, at, kicked, volume, report.knocks)
                                      : physsound::wallKick(ent, at, k.normal, wallEnt, volume, report.knocks);
     // (impacts) Off a live monster: a one-handed shove on it (the game's, VR_Bash_Hit: a stagger, rarely a fall).
+    // (wallreact) Always a reaction with vr_walljump_enemy_react: gameShove's fallbacks.
     report.shoved          = 0;
+    report.reaction        = 0;
     const float enemyShove = za::clamp(vr_walljump_enemy_shove.value, 0.f, 4.f);
-    if (offEnt && enemyShove > 0.f && (static_cast<int>(any.ent->v.flags) & FL_MONSTER) && any.ent->v.health > 0.f)
+    if (offEnt && enemyShove > 0.f && (static_cast<int>(kicked->v.flags) & FL_MONSTER) && kicked->v.health > 0.f)
     {
-        gameShove(EDICT_TO_PROG(ent), EDICT_TO_PROG(any.ent), at, -k.normal, enemyShove);
-        report.shoved = NUM_FOR_EDICT(any.ent);
+        report.reaction = gameShove(EDICT_TO_PROG(ent), EDICT_TO_PROG(kicked), at, -k.normal, enemyShove, react);
+        report.shoved   = NUM_FOR_EDICT(kicked);
     }
     // (walljumpdust) A small puff of dust where his foot meets the wall, for everyone (QVR_SVC_PARTICLE2's WallDust,
     // unreliable like any puff; a client drawing his kicking foot moves it to that foot's sole: dustMessage).
+    edict_t*        footEnt = nullptr;
+    const glm::vec3 dust    = footOnWall(ent, k.normal, offEnt, at, &footEnt);
+    // (wallreact, his words: "Wall jumping of props like crates should also impart some force on the crates ... a few
+    // wall jumps should result in them toppling"): the prop his foot meets (else the one kicked) pushed at the foot's
+    // point along the kick: its point given propKickShare of his speed into it (propKickLeast at least), times
+    // vr_walljump_prop_push, against his weight (box3d::push: a heavy prop takes little; never into what holds it).
+    report.propPushed    = 0;
+    const float propPush = za::clamp(vr_walljump_prop_push.value, 0.f, 4.f);
+    edict_t*    prop     = footEnt && NUM_FOR_EDICT(footEnt) > 0 && box3d::isBox3DProp(NUM_FOR_EDICT(footEnt)) ? footEnt
+                           : offEnt && box3d::isBox3DProp(NUM_FOR_EDICT(kicked))
+                               ? kicked
+                               : nullptr;
+    if (prop && propPush > 0.f)
+    {
+        const glm::vec3 point = prop == footEnt ? dust : at;
+        const float     into  = za::max(propKickLeast, -glm::dot(k.inVel, k.normal));
+        if (box3d::push(prop, point, -k.normal * (into * propKickShare * propPush), kickerMass))
+        {
+            report.propPushed = NUM_FOR_EDICT(prop);
+            report.propAt     = point;
+        }
+    }
     const int dustCount = static_cast<int>(za::clamp(vr_walljump_dust_count.value, 0.f, 63.f));
     if (dustCount > 0)
     {
-        const glm::vec3 dust   = footOnWall(ent, k.normal, offEnt, at);
-        const float     org[3] = {dust.x, dust.y, dust.z};
-        const float     dir[3] = {k.normal.x, k.normal.y, 0.f};
+        const float org[3] = {dust.x, dust.y, dust.z};
+        const float dir[3] = {k.normal.x, k.normal.y, 0.f};
         progs::sendParticle2(org,
                              dir,
                              static_cast<int>(particles::Preset::WallDust),
@@ -1425,6 +1497,17 @@ float serverKicked(edict_t* ent, const Kick& k)
             report.paid,
             report.material[0] ? report.material : "nothing",
             report.knocks);
+        if (report.offEntity > 0)
+        {
+            Con_Printf(
+                "walljump: off entity %d%s: shoved %d (reaction %d: 1 pain, 2 knockdown, 4 pain again, 8 stagger, "
+                "16 shove back), prop pushed %d\n",
+                report.offEntity,
+                report.byBox ? " (by his box)" : "",
+                report.shoved,
+                report.reaction,
+                report.propPushed);
+        }
     }
     return report.paid;
 }
@@ -1675,6 +1758,7 @@ struct EntTest
     int            kicksWas{0};
     float          ledgeWas{16.f};
     float          propLedgeWas{8.f};
+    float          propPushWas{1.f}; // (wallreact: its crate kept still, its kicks' push the prop test's)
     testkit::Tally tally;
 };
 constexpr int entFlights  = 4;  // ledge 0, the defaults, prop ledge 128 (the crate's); the grunt's
@@ -1704,6 +1788,7 @@ void entFinish()
 {
     setTunable("vr_walljump_ledge", entTest.ledgeWas);
     setTunable("vr_walljump_prop_ledge", entTest.propLedgeWas);
+    setTunable("vr_walljump_prop_push", entTest.propPushWas);
     Cbuf_AddText("-jump\nvr_stamina_set 1\n");
     entTest.tally.verdict("walljump_ent_test");
     entTest.on = false;
@@ -1968,7 +2053,571 @@ void walljumpEntTest_f()
     entTest.on           = true;
     entTest.ledgeWas     = vr_walljump_ledge.value;
     entTest.propLedgeWas = vr_walljump_prop_ledge.value;
+    entTest.propPushWas  = vr_walljump_prop_push.value;
+    setTunable("vr_walljump_prop_push", 0.f);
     Con_Printf("walljump_ent_test: started\n");
+}
+
+// ---- vr_walljump_react_test / vr_walljump_prop_test (wallreact) ---------------------------------------------------
+//
+// His words (2026-12-04): "some wall jumps of enemies absolutely do nothing"; "the stack of crates ... a few wall jumps
+// should result in them toppling. At the moment, they are completely static."
+//
+// vr_walljump_react_test (vrtesthall; god; notarget): each monster of reactClasses in each way of reactWays (standing,
+// his waist at its middle; standing, his waist over its top: his box's lower part meets its head; walking; mid-attack)
+// is made 128 units ahead of him, left to land and put in that state (gameTestState); then a flight at its face as
+// walljump_ent_test's (4 units off it, 212 u/s into it, 60 along, jump pressed). A case passes on a wall jump off it
+// with a reaction (gameShove's React bits not none); reactFrames later its move and knockdown are printed on its CASE
+// line. The monster is then removed (vr_test_remove) and he goes back to where he began. vr_walljump_enemy_react 0
+// shows the old behaviour (FAILs where nothing reacted). Ends "walljump_react_test: N passed, M failed".
+//
+// vr_walljump_prop_test (vrtesthall; god; notarget): a stack of three vr_crates 96 units ahead of him and a single one
+// beside it, left to settle. The stack's top crate is kicked (his waist at its middle, the foot on it) up to
+// propKicksMost times, each from the ground again, a second after each its crates' moves and tilts printed (PROPKICK
+// lines): the first kick moves it (propMoveLeast units or propTiltLeast degrees) without toppling it, and it is off
+// the stack or tipped (propTopple degrees, or propFall units lower) by kick propKicksMost. Then one kick at the single
+// crate: it moves propSlideLeast units or more (slides, or tips over: the foot meets it high). vr_walljump_prop_push 0:
+// nothing moves (FAILs).
+// Ends "walljump_prop_test: N passed, M failed".
+constexpr const char* reactClasses[] =
+    {"monster_army",
+     "monster_enforcer",
+     "monster_dog",
+     "monster_knight",
+     "monster_ogre",
+     "monster_demon1",
+     "monster_hell_knight",
+     "monster_shambler",
+     "monster_zombie"};
+constexpr const char* reactWays[]   = {"standing", "standing, kicked high", "walking", "attacking"};
+constexpr int         reactWayCount = 4;
+constexpr int         reactCases    = static_cast<int>(sizeof(reactClasses) / sizeof(reactClasses[0])) * reactWayCount;
+constexpr float       reactAhead    = 128.f; // units: the monster made this far ahead of him
+constexpr int         flightMost    = 90;    // frames a flight may take
+constexpr int         propKicksMost = 4;
+constexpr int         propWatchFrames = 72;   // frames after a kick before its crates are measured (1 s)
+constexpr float       propMoveLeast   = 1.f;  // units: a kick's crate moved at least ...
+constexpr float       propTiltLeast   = 2.f;  // ... or tilted (degrees)
+constexpr float       propTopple      = 30.f; // degrees: tipped
+constexpr float       propFall        = 16.f; // units lower: off the stack
+constexpr float       propSlideLeast  = 4.f;  // units: the single crate's slide
+
+struct ReactTest
+{
+    bool           on{false};
+    bool           props{false}; // vr_walljump_prop_test
+    int            stage{0}; // 0 settle him, 1 wait for the monster (the crates), 2 its flight, 3 the reaction (watch)
+    int            kase{0};  // the case (prop test: the kick)
+    int            frames{0};
+    int            still{0};
+    int            monster{0};
+    int            crates[4]{}; // (prop test) the stack bottom to top, the single one
+    glm::vec3      crateWas[4]{};
+    float          topBaseZ{0.f}; // (prop test) the top crate's settled height
+    bool           homeSet{false};
+    glm::vec3      home{0.f};
+    float          homeYaw{0.f};
+    glm::vec3      monsterAt{0.f};
+    int            kicksWas{0};
+    int            lastCase{0}; // (react test) the cases run: kase .. lastCase
+    int            reaction{0};
+    bool           byBox{false};
+    int            reacted{0};
+    testkit::Tally tally;
+};
+ReactTest reactTest; // seat-shared: vr_walljump_react_test's / vr_walljump_prop_test's state (the host's player)
+
+[[nodiscard]] const char* reactName()
+{
+    return reactTest.props ? "walljump_prop_test" : "walljump_react_test";
+}
+
+bool reactCheck(bool ok, const char* what)
+{
+    reactTest.tally.check(ok, reactName(), what);
+    if (ok)
+    {
+        Con_Printf("%s: PASS %s\n", reactName(), what);
+    }
+    return ok;
+}
+
+[[nodiscard]] edict_t* liveEdict(int num)
+{
+    return num > 0 && num < sv.qcvm.num_edicts && !EDICT_NUM(num)->free ? EDICT_NUM(num) : nullptr;
+}
+
+// A prop's tilt (degrees): its up axis off the world's.
+[[nodiscard]] float tiltOf(const edict_t* e)
+{
+    vec3_t f, r, u;
+    AngleVectors(const_cast<float*>(e->v.angles), f, r, u);
+    return glm::degrees(za::acos(za::clamp(u[2], -1.f, 1.f)));
+}
+
+// Him back where he began, still.
+void reactHome(edict_t* p)
+{
+    ReactTest& t = reactTest;
+    for (int i = 0; i < 3; i++)
+    {
+        p->v.origin[i]   = t.home[i];
+        p->v.velocity[i] = 0.f;
+    }
+    SV_LinkEdict(p, false);
+}
+
+// A flight at `c`'s face nearer him (the x or y side facing him more; `n` out of it): his box 4 units off it, at `z`,
+// 212 u/s into it and `along` along it, a little up, jump pressed. `face` (optional): the face's coordinate to use
+// along n instead of c's (the stack's outermost).
+void reactFly(edict_t* p, const edict_t* c, float z, float alongSpeed, const float* face = nullptr)
+{
+    const glm::vec3 mid  = (geom::vec(c->v.absmin) + geom::vec(c->v.absmax)) * 0.5f;
+    const glm::vec3 away = reactTest.home - mid;
+    const bool      onX  = za::fabs(away.x) >= za::fabs(away.y);
+    const int       axis = onX ? 0 : 1;
+    glm::vec3       n{0.f};
+    n[axis]           = away[axis] >= 0.f ? 1.f : -1.f;
+    const float outer = face ? *face : (n[axis] > 0.f ? c->v.absmax[axis] : c->v.absmin[axis]);
+    glm::vec3   o     = mid;
+    o[axis]           = outer + n[axis] * (p->v.maxs[0] + 4.f);
+    const glm::vec3 along{-n.y, n.x, 0.f};
+    p->v.origin[0]    = o.x;
+    p->v.origin[1]    = o.y;
+    p->v.origin[2]    = z;
+    const glm::vec3 v = -n * 212.f + along * alongSpeed;
+    p->v.velocity[0]  = v.x;
+    p->v.velocity[1]  = v.y;
+    p->v.velocity[2]  = 60.f;
+    p->v.flags        = static_cast<float>(static_cast<int>(p->v.flags) & ~FL_ONGROUND);
+    SV_LinkEdict(p, false);
+    Cbuf_AddText("vr_stamina_set 1\n+jump\n");
+    reactTest.kicksWas = report.kicks;
+    reactTest.stage    = 2;
+    reactTest.frames   = 0;
+    reactTest.still    = 0;
+}
+
+// vr_walljump_debug: his flight's first frames (the react and prop tests).
+void flightDebug(const edict_t* p, const edict_t* m)
+{
+    if (vr_walljump_debug.value != 0.f && reactTest.frames <= 24)
+    {
+        Con_Printf(
+            "%s: frame %d: him at %.1f %.1f %.1f, moving %.0f %.0f %.0f, flags %d, on %d, climbing %d; "
+            "it %.0f..%.0f\n",
+            reactName(),
+            reactTest.frames,
+            p->v.origin[0],
+            p->v.origin[1],
+            p->v.origin[2],
+            p->v.velocity[0],
+            p->v.velocity[1],
+            p->v.velocity[2],
+            static_cast<int>(p->v.flags),
+            NUM_FOR_EDICT(PROG_TO_EDICT(p->v.groundentity)),
+            climb::climbing(const_cast<edict_t*>(p)) ? 1 : 0,
+            m ? m->v.absmin[2] : 0.f,
+            m ? m->v.absmax[2] : 0.f);
+    }
+}
+
+// The monster test's next case; true: the last one ended.
+[[nodiscard]] bool reactNext(edict_t* p)
+{
+    ReactTest& t = reactTest;
+    if (t.monster > 0)
+    {
+        Cbuf_AddText(va("vr_test_remove %d\n", t.monster));
+    }
+    Cbuf_AddText("-jump\n");
+    t.monster = 0;
+    reactHome(p);
+    t.stage  = 0;
+    t.still  = 0;
+    t.frames = 0;
+    return ++t.kase > t.lastCase;
+}
+
+// One frame of vr_walljump_react_test; true: it ended.
+[[nodiscard]] bool reactStep(edict_t* p)
+{
+    ReactTest& t      = reactTest;
+    const bool ground = (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
+    const int  kind   = t.kase / reactWayCount;
+    const int  way    = t.kase % reactWayCount;
+    char       what[96];
+    q_snprintf(what, sizeof(what), "%s %s", reactClasses[kind], reactWays[way]);
+    edict_t* m = liveEdict(t.monster);
+    if (++t.frames > giveUp)
+    {
+        reactCheck(false, va("%s: timed out (stage %d)", what, t.stage));
+        return reactNext(p);
+    }
+    switch (t.stage)
+    {
+        case 0:
+        {
+            t.still = ground ? t.still + 1 : 0;
+            if (t.still < settleFrames)
+            {
+                return false;
+            }
+            if (!t.homeSet)
+            {
+                t.home    = geom::vec(p->v.origin);
+                t.homeYaw = p->v.angles[1];
+                t.homeSet = true;
+            }
+            const float     yaw = glm::radians(t.homeYaw);
+            const glm::vec3 at  = t.home + glm::vec3{za::cos(yaw), za::sin(yaw), 0.f} * reactAhead;
+            m                   = box3d::spawnClass(reactClasses[kind],
+                                                    glm::vec3{at.x, at.y, t.home.z + 1.f},
+                                                    glm::vec3{0.f, t.homeYaw + 180.f, 0.f});
+            if (!reactCheck(m != nullptr, va("%s: made", what)))
+            {
+                return reactNext(p);
+            }
+            t.monster = NUM_FOR_EDICT(m);
+            t.stage   = 1;
+            t.still   = 0;
+            t.frames  = 0;
+            return false;
+        }
+        case 1:
+        {
+            if (!m || m->v.health <= 0.f)
+            {
+                reactCheck(false, va("%s: the monster is gone", what));
+                return reactNext(p);
+            }
+            if (!(static_cast<int>(m->v.flags) & FL_MONSTER) || !(static_cast<int>(m->v.flags) & FL_ONGROUND) ||
+                ++t.still < settleFrames)
+            {
+                return false;
+            }
+            gameTestState(EDICT_TO_PROG(m), EDICT_TO_PROG(p), way == 2 ? 1 : way == 3 ? 2 : 0);
+            const float midZ = (m->v.absmin[2] + m->v.absmax[2]) * 0.5f;
+            const float z    = way == 1 ? m->v.absmax[2] + 2.f : za::max(midZ, m->v.absmin[2] - p->v.mins[2] + 6.f);
+            reactFly(p, m, z, 60.f);
+            return false;
+        }
+        case 2:
+        {
+            if (t.frames == 4)
+            {
+                Cbuf_AddText("-jump\n");
+            }
+            flightDebug(p, m);
+            const bool kicked = report.kicks != t.kicksWas;
+            if (!kicked && !(ground && t.frames > 8) && t.frames < flightMost)
+            {
+                return false;
+            }
+            if (!kicked && way == 1)
+            {
+                // (No wall jump at all with his waist over a tall monster's top, an ogre's, a death knight's, a
+                // shambler's: the move's own, not a reaction's; noted, not judged.)
+                Con_Printf("walljump_react_test: CASE %s: SKIP no wall jump at that height\n", what);
+                return reactNext(p);
+            }
+            if (!reactCheck(kicked && report.offEntity == t.monster,
+                            va("%s: a wall jump off it (kicked %d, off %d, monster %d)",
+                               what,
+                               kicked ? 1 : 0,
+                               report.offEntity,
+                               t.monster)))
+            {
+                return reactNext(p);
+            }
+            t.reaction  = report.shoved == t.monster ? report.reaction : 0;
+            t.byBox     = report.byBox;
+            t.monsterAt = m ? geom::vec(m->v.origin) : glm::vec3{0.f};
+            t.stage     = 3;
+            t.frames    = 0;
+            return false;
+        }
+        default:
+        {
+            if (t.frames < reactFrames && m)
+            {
+                return false;
+            }
+            const glm::vec3 d     = m ? geom::vec(m->v.origin) - t.monsterAt : glm::vec3{0.f};
+            const float     moved = za::sqrt(d.x * d.x + d.y * d.y);
+            const float     kd    = m ? progs::fieldFloatOr(m, progs::fields().vr_knockdown, 0.f) : 0.f;
+            Con_Printf("walljump_react_test: CASE %s: by box %d, reaction %d (%s%s%s%s%s), moved %.1f, knockdown %.0f\n",
+                       what,
+                       t.byBox ? 1 : 0,
+                       t.reaction,
+                       (t.reaction & reactPain) ? "pain " : "",
+                       (t.reaction & reactKnock) ? "knockdown " : "",
+                       (t.reaction & reactFlinch) ? "pain-again " : "",
+                       (t.reaction & reactStagger) ? "stagger " : "",
+                       (t.reaction & reactPush) ? "shove-back " : "",
+                       moved,
+                       kd);
+            t.reacted += t.reaction != 0 ? 1 : 0;
+            reactCheck(t.reaction != 0, va("%s: it reacts (reaction %d)", what, t.reaction));
+            return reactNext(p);
+        }
+    }
+}
+
+// One frame of vr_walljump_prop_test; true: it ended.
+[[nodiscard]] bool propStep(edict_t* p)
+{
+    ReactTest& t      = reactTest;
+    const bool ground = (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
+    if (++t.frames > giveUp)
+    {
+        reactCheck(false, va("timed out (stage %d, kick %d)", t.stage, t.kase));
+        return true;
+    }
+    edict_t* c[4];
+    for (int i = 0; i < 4; i++)
+    {
+        c[i] = liveEdict(t.crates[i]);
+    }
+    const bool single = t.kase >= propKicksMost; // (the single crate's kick)
+    switch (t.stage)
+    {
+        case 0:
+        {
+            t.still = ground ? t.still + 1 : 0;
+            if (t.still < settleFrames)
+            {
+                return false;
+            }
+            if (!t.homeSet)
+            {
+                t.home              = geom::vec(p->v.origin);
+                t.homeYaw           = p->v.angles[1];
+                t.homeSet           = true;
+                const float     yaw = glm::radians(t.homeYaw);
+                const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
+                const glm::vec3 left{-fwd.y, fwd.x, 0.f};
+                const float     feet = t.home.z + p->v.mins[2];
+                for (int i = 0; i < 4; i++)
+                {
+                    const glm::vec3 at = t.home + fwd * 96.f + (i == 3 ? left * 176.f : glm::vec3{0.f});
+                    edict_t* e = box3d::spawnClass("vr_crate",
+                                                   glm::vec3{at.x,
+                                                             at.y,
+                                                             feet + 17.f + (i == 3 ? 0.f : 34.f * static_cast<float>(i))},
+                                                   glm::vec3{0.f});
+                    if (!reactCheck(e != nullptr, va("crate %d made", i)))
+                    {
+                        return true;
+                    }
+                    t.crates[i] = NUM_FOR_EDICT(e);
+                }
+                t.stage  = 1;
+                t.still  = 0;
+                t.frames = 0;
+                return false;
+            }
+            // (Him on the ground again: the next kick.)
+            edict_t* target = single ? c[3] : c[1];
+            if (!target)
+            {
+                reactCheck(false, "the kicked crate is gone");
+                return true;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                t.crateWas[i] = c[i] ? geom::vec(c[i]->v.origin) : glm::vec3{0.f};
+            }
+            const float midZ = (target->v.absmin[2] + target->v.absmax[2]) * 0.5f;
+            if (single)
+            {
+                reactFly(p, target, za::max(midZ, target->v.absmin[2] - p->v.mins[2] + 6.f), 212.f);
+                return false;
+            }
+            // (The stack's outermost face toward him: his box clear of a crate under the kicked one.)
+            const glm::vec3 away = t.home - (geom::vec(target->v.absmin) + geom::vec(target->v.absmax)) * 0.5f;
+            const int       axis = za::fabs(away.x) >= za::fabs(away.y) ? 0 : 1;
+            const bool      pos  = away[axis] >= 0.f;
+            float           face = pos ? -1e9f : 1e9f;
+            for (int i = 0; i < 3; i++)
+            {
+                if (c[i])
+                {
+                    face = pos ? za::max(face, c[i]->v.absmax[axis]) : za::min(face, c[i]->v.absmin[axis]);
+                }
+            }
+            reactFly(p, target, za::max(midZ, target->v.absmin[2] - p->v.mins[2] + 6.f), 212.f, &face); // (walljump_ent_test's height)
+            return false;
+        }
+        case 1:
+        {
+            bool settled = true;
+            for (int i = 0; i < 4; i++)
+            {
+                settled = settled && c[i] && glm::length(geom::vec(c[i]->v.velocity)) < 1.f;
+            }
+            t.still = settled ? t.still + 1 : 0;
+            if (t.still < settleFrames * 3)
+            {
+                return false;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                Con_Printf("walljump_prop_test: crate %d (%d): %.1f kg at %.0f %.0f %.0f, tilt %.1f\n",
+                           i,
+                           t.crates[i],
+                           box3d::propMass(c[i]),
+                           c[i]->v.origin[0],
+                           c[i]->v.origin[1],
+                           c[i]->v.origin[2],
+                           tiltOf(c[i]));
+            }
+            t.topBaseZ = c[2]->v.origin[2];
+            t.stage    = 0;
+            t.still    = settleFrames; // (he is still)
+            return false;
+        }
+        case 2:
+        {
+            if (t.frames == 4)
+            {
+                Cbuf_AddText("-jump\n");
+            }
+            flightDebug(p, single ? c[3] : c[1]);
+            const bool kicked = report.kicks != t.kicksWas;
+            if (!kicked && !(ground && t.frames > 8) && t.frames < flightMost)
+            {
+                return false;
+            }
+            const int want = single ? t.crates[3] : t.crates[1];
+            if (!reactCheck(kicked && report.offEntity > 0,
+                            va("kick %d: a wall jump off the %s (kicked %d, off %d, pushed %d, crate %d)",
+                               t.kase + 1,
+                               single ? "single crate" : "stack",
+                               kicked ? 1 : 0,
+                               report.offEntity,
+                               report.propPushed,
+                               want)))
+            {
+                return true;
+            }
+            Cbuf_AddText("-jump\n");
+            t.reaction = report.propPushed;
+            t.stage    = 3;
+            t.frames   = 0;
+            return false;
+        }
+        default:
+        {
+            if (t.frames < propWatchFrames)
+            {
+                return false;
+            }
+            float topMoved  = 0.f;
+            float topTilt   = 0.f;
+            float kickMoved = 0.f; // (the kicked crate's)
+            for (int i = 0; i < 4; i++)
+            {
+                if (!c[i])
+                {
+                    continue;
+                }
+                const glm::vec3 d     = geom::vec(c[i]->v.origin) - t.crateWas[i];
+                const float     tilt  = tiltOf(c[i]);
+                const float     moved = glm::length(d);
+                Con_Printf(
+                    "walljump_prop_test: PROPKICK %d crate %d: moved %.1f (%.1f %.1f %.1f), tilt %.1f deg, %.0f "
+                    "over its first height\n",
+                    t.kase + 1,
+                    i,
+                    moved,
+                    d.x,
+                    d.y,
+                    d.z,
+                    tilt,
+                    c[i]->v.origin[2] - t.home.z);
+                if (i == (single ? 3 : 2))
+                {
+                    topMoved = moved;
+                    topTilt  = tilt;
+                }
+                if (i == (single ? 3 : 1))
+                {
+                    kickMoved = moved;
+                }
+            }
+            if (single)
+            {
+                reactCheck(t.reaction == t.crates[3] && kickMoved >= propSlideLeast,
+                           va("the single crate pushed by a kick: slides or tips over (pushed %d, moved %.1f, tilt %.1f)",
+                              t.reaction,
+                              topMoved,
+                              topTilt));
+                return true;
+            }
+            // (The top crate's whole drop since it was settled: off the stack.)
+            const edict_t* top     = c[2];
+            const float    fallen  = top ? t.topBaseZ - top->v.origin[2] : 0.f;
+            const bool     toppled = top && (topTilt >= propTopple || fallen >= propFall);
+            if (t.kase == 0)
+            {
+                reactCheck(t.reaction > 0 &&
+                               (kickMoved >= propMoveLeast || topMoved >= propMoveLeast || topTilt >= propTiltLeast),
+                           va("kick 1 moves the stack (pushed %d, the kicked crate moved %.1f, the top %.1f, tilt %.1f)",
+                              t.reaction,
+                              kickMoved,
+                              topMoved,
+                              topTilt));
+                reactCheck(!toppled, va("kick 1 does not topple it (tilt %.1f, %.1f lower)", topTilt, fallen));
+            }
+            if (toppled || t.kase + 1 >= propKicksMost)
+            {
+                reactCheck(toppled,
+                           va("the top crate off the stack or tipped by kick %d (tilt %.1f, %.1f lower)",
+                              t.kase + 1,
+                              topTilt,
+                              fallen));
+                t.kase = propKicksMost; // (the single crate's kick next)
+            }
+            else
+            {
+                t.kase++;
+            }
+            reactHome(p);
+            t.stage  = 0;
+            t.still  = 0;
+            t.frames = 0;
+            return false;
+        }
+    }
+}
+
+void reactTestStart(bool props)
+{
+    const char* name = props ? "walljump_prop_test" : "walljump_react_test";
+    if (!sv.active || !testPlayer())
+    {
+        Con_Printf("%s: FAIL no game (map vrtesthall; god; notarget; vr_%s)\n", name, name);
+        return;
+    }
+    reactTest       = ReactTest{};
+    reactTest.on    = true;
+    reactTest.props = props;
+    // (vr_walljump_react_test [first case] [last case]: a few cases, 0-based, monster by monster, way by way)
+    reactTest.kase     = !props && Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, reactCases - 1) : 0;
+    reactTest.lastCase = !props && Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), reactTest.kase, reactCases - 1)
+                                                  : (Cmd_Argc() > 1 && !props ? reactTest.kase : reactCases - 1);
+    Con_Printf("%s: started\n", name);
+}
+
+void walljumpReactTest_f()
+{
+    reactTestStart(false);
+}
+
+void walljumpPropTest_f()
+{
+    reactTestStart(true);
 }
 
 // ---- vr_walljump_rest_test (impacts, his words 2026-12-04: "some of the crates were floating before settling down,
@@ -2098,9 +2747,11 @@ void walljumpRestTest_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_walljump_test", walljumpTest_f);          // Debug > Tests
-    Cmd_AddCommand("vr_walljump_ent_test", walljumpEntTest_f);   // Debug > Tests
-    Cmd_AddCommand("vr_walljump_rest_test", walljumpRestTest_f); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_test", walljumpTest_f);            // Debug > Tests
+    Cmd_AddCommand("vr_walljump_ent_test", walljumpEntTest_f);     // Debug > Tests
+    Cmd_AddCommand("vr_walljump_rest_test", walljumpRestTest_f);   // Debug > Tests
+    Cmd_AddCommand("vr_walljump_react_test", walljumpReactTest_f); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_prop_test", walljumpPropTest_f);   // Debug > Tests
 }
 
 bool action(bodyaction::State& out)
@@ -2140,6 +2791,20 @@ void testFrame()
         if (edict_t* p = testPlayer(); p && entStep(p))
         {
             entFinish();
+        }
+    }
+    if (reactTest.on && sv.active && cls.signon == SIGNONS)
+    {
+        progs::ServerVm serverVm;
+        if (edict_t* p = testPlayer(); p && (reactTest.props ? propStep(p) : reactStep(p)))
+        {
+            Cbuf_AddText("-jump\nvr_stamina_set 1\n");
+            if (!reactTest.props)
+            {
+                Con_Printf("walljump_react_test: %d of %d cases reacted\n", reactTest.reacted, reactCases);
+            }
+            reactTest.tally.verdict(reactName());
+            reactTest.on = false;
         }
     }
     if (!test.on || !sv.active || cls.signon != SIGNONS)
