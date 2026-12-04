@@ -1941,6 +1941,16 @@ za::Vector<Item> pageDebugTests()
                   "plane, whether it is over the opening and how near your box can bring it. You are carried through "
                   "only after that plane reaches the gate's and your collision box fits the opening; leaning or reaching "
                   "with the hands does not cross, and a gate's frame stops you as a wall does."),
+        command("Check The Monsters", "vr_monster_check")
+            .help("vr_monster_check: every live monster must be drawn and hittable where it is drawn. Prints any with "
+                  "no model yet solid, a model and not solid, not linked into the world, or stuck in a teleporter (seen "
+                  "in part at the far side while its body stands here, so shots there pass through it), and how many "
+                  "were got out of a teleporter this session."),
+        command("Monster Step Test (this map)", "vr_portals_monster_steptest menu monster_ogre")
+            .help("vr_portals_monster_steptest: the map's first ogre stepped into every teleporter 4 to 32 units at a "
+                  "time from just in front of it, and put stuck in each as a save could have it: it must always come out "
+                  "carried through, teleported or in front, never stuck in the gate. Prints the verdict; the ogre is "
+                  "put back (vr_portals_monster_steptest <name> [classname]: any walker with the class left out)."),
         header("Teleporters: Test Map (vrteleporters)"),
         command("Teleporter Test Map", "map vrteleporters")
             .help("map vrteleporters: teleporter pairs of every size (crate, player, shambler, very wide), flush with the floor "

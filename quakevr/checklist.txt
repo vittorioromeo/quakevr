@@ -19,6 +19,7 @@ Flat-screen or VR: e1m4's mossy rock floor (the wizard set's ground) now grows g
 Flat-screen or VR: Options > Display and Graphics: Grass is one row (Off, Low, Medium, High); step through it on a grassy floor and the grass goes away, then comes back simple, curved and smoother; no Grass Quality, Density, Distance, Wind or Interactive Grass rows there, and Dynamic Lights sits under Lighting with no Quake Renderer section. Restart: the row shows what you picked. {tags:vr,flatscreen} {test:grass_e1m1}
 Flat-screen or VR: Advanced Settings > Graphics has a Grass section (Grass, Grass Density, Distance, Height, Wind, Interactive Grass); each changes the grass at once on a grassy floor. {tags:vr,flatscreen} {test:grass_e1m1}
 Flat-screen or VR: Stand still on grass until it lies flat under you, then jump on the spot: the grass you stood on springs back up over a second or two like the trail you leave walking, not all at once; the same when you pick a crate up off the grass or a gib on it is removed (Debug > Grass: Lift Trace (Crate) shows it). {tags:vr,flatscreen} {test:grass_e1m1}
+Flat-screen or VR: load your E3M2 quicksave from 2026-12-05 (the ogre half through the vault's teleporter), or use this scene. The ogre comes out whole on the exit pad in front of you, never half drawn on it, and every shot that hits it hurts it until it dies. Debug > Tests, "Check The Monsters" prints 0 flagged. {tags:vr,flatscreen,enemies} {test:ogre_gate_e3m2}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

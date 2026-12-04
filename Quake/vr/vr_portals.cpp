@@ -1757,6 +1757,9 @@ void reachTest_f();
 void selfViewTest_f();
 void stuck_f();
 void walkTest_f();
+void monsterCheck_f();    // vr_monster_check (vr_portals_gates.cpp)
+void monsterStick_f();    // vr_portals_monster_stick (vr_portals_gates.cpp)
+void monsterStepTest_f(); // vr_portals_monster_steptest (vr_portals_gates.cpp)
 void rebuild_f()
 {
     if (sv.active)
@@ -1777,6 +1780,9 @@ void registerCommands()
     Cmd_AddCommand("vr_portals_selfview_test", selfViewTest_f);
     Cmd_AddCommand("vr_portals_stuck", stuck_f);
     Cmd_AddCommand("vr_portals_walktest", walkTest_f);
+    Cmd_AddCommand("vr_monster_check", monsterCheck_f);
+    Cmd_AddCommand("vr_portals_monster_stick", monsterStick_f);
+    Cmd_AddCommand("vr_portals_monster_steptest", monsterStepTest_f);
 }
 
 } // namespace qvr::portals
