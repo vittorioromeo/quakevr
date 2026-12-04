@@ -1,3 +1,61 @@
+# Checklist sort: the evening's lines (cltidy6, 2026-12-04 evening)
+
+His ask: "Tidy up and reorganize the checklist please." 176 item lines (24 unsorted in [New], several of them "VR:"
+lines that sat under "# Session: Flat-screen") down to 170: the Flat-screen session 72, the VR session 98. His ticks
+and voice notes read from his checkout (read only). Every original line's fate: scratch/cltidy6_table.txt in the
+cltidy6 tree (144 kept in their section, 21 moved, 3 reworded, 4 merged into 2, 3 dropped, 1 retired).
+
+**Summary to pass on:** the evening's new lines are in place: grass (Menus and settings, flat), the controller icons on
+the tutorial and calibration boards, the calibration room's two panels, lying on your back (the two failed lines stay,
+each followed by its newer wording), the rope demo (a new scene puts you at the monkey bars), guns side by side and the
+super shotgun's bayonet ring, the grenade at a wall and the loose bayonet's V rows (flat), the AD knights' arms and
+heads, the skin retry. Both multiplayer sections are split by scene. The old Direct3D 12 Present fail is retired on his
+word; the two lying-down fails stay. Start with the Flat-screen session's sections 2, 3 and 6, then the VR session's 8-10.
+
+## Sections (before; after)
+
+Before: [New] 24; 1. 10; 2. 0; 3. 2; 4. 1; 5. 15; 6. 1; 7. 38; 8. 2; 9. 7; 10. 2; 11. 3; 12. 2; 13. 33; 14. 12; 15. 24.
+After: [New] 0; 1. 10; 2. 4 ("Grass", "Tutorial boards"); 3. 3 ("The quick grenade", "Loose bayonets"); 4. 1; 5. 16;
+6. 3 (new "The knight's aiming elbow (arm radius)"); 7. 35 (by scene: hosting and campaigns, a second machine joining /
+its toolgun, mp_local.ps1, seeing the other player, deathmatch bots x2, co-op bots, splitscreen); 8. 6 ("The calibration
+room", "Controller icons on the boards", "The headset"); 9. 13; 10. 3 ("Guns on the floor", "Hot barrels"); 11. 3;
+12. 3; 13. 35 (seeing the other player split into gear / guns and powerups, bots into scoreboard and holsters / melee
+and disarming, the desk seat's two lines from section 7); 14. 11; 15. 24. Empty sub-headings left out (the header's rule).
+
+## Retired (1), dropped (3), merged (4 into 2), reworded (3)
+
+- Retired on his word (2026-12-04, "Please retire the old splitscreen fail, it works now"): "Flat-screen: Debug >
+  Splitscreen: Fail the Direct3D 12 Present ..." (an open fail). `cl_retire_ticks.py --dry`: 0 retired, 16 kept (voice
+  note).
+- Dropped: the 17:06 skin-retry line ("(the skin retry is off by default)": skinretry2 made it on by default; its 18:20
+  line stays); "VR: In the calibration room the front wall is clear of text ..." (the front board with the title and the
+  right-hand Calibrations panel replaced both; voice-noted, the notes asked for exactly that); "VR: Put a bayonet on the
+  super shotgun ... the bayonet stays on the open barrels" (voice-noted: "the bayonet is correctly positioned ... but
+  the ring ... isn't"; the newer ring line stays).
+- Merged: the loose bayonet's Thrust rows (new) + the Blade Thrust rows line (filed under "The toolgun") -> one line
+  (bayonet_throw); "on vrropes, cut a rope and pick up the loose piece ... no lag" (voice-noted, scene
+  vr_rope_touch_test missing) + "Cut the CUT ME rope ... the fingers and thumb keep the same closed grip" -> one line
+  (ropecut).
+- Reworded: monkeybars3's untagged line (now "VR:", a scene); the desk seat's two "Flat-screen or VR:" lines (the desk
+  seat needs a headset host: now "VR:" lines in 13, "The desk seat").
+- Kept word for word: the 16 voice-noted lines (their notes, under the cursor, are mostly about other things) and the
+  two open lying-down fails. The calibration line "the board on your right still says where each calibration is in the
+  menus" is voice-noted and kept as is, though calibpanels made that board a menu panel (its next line tests it).
+
+## Scenes and checks
+
+- New: guns_side_by_side (was {test:sysweap2}, missing), flat_grenade_wall (was {test:grenwall}, missing),
+  vrropesdemo_bars (the monkey bars, `start 0 2040 -104 90` on the last platform).
+- rigstudio_problems / rigstudio_posekeys (and rigstudio_armradius) under -flatscreenmode no longer end "a new game
+  started meanwhile": `vr_rigstudio <kind>` in a running scene already on the studio's room keeps the scene's fresh map
+  instead of loading it again (vr_rigstudio.cpp open_f).
+- checklist_tests_check 493/0, checklist_fold_check 45/0, checklist_fails 2 open (the lying-down lines; was 3 with the
+  retired D3D12 one), `vr_scenario validate` 405 files 0 errors, 170 tags 0 missing; runall OK: flat (-flatscreenmode)
+  bayonet_throw grass_e1m1 tutorial_lesson1 rigstudio_armradius flat_grenade_wall rigstudio_problems rigstudio_posekeys
+  7/0; VR guns_side_by_side vrropesdemo_bars vrcalibration vrcalibration_panels tutorial_lesson1 vr_prone_roll
+  vrropesdemo ropecut prop_guns humrepl_variants barrel_quench mp_coop_flatseat 12/0. No menu row renamed: the
+  vr_menu_path_check boards are untouched.
+
 # Checklist sort: the lines since cltidy4 (cltidy5, 2026-12-04)
 
 His ask (going to bed): "Please work autonomously overnight, tidy up and prepare the checklist + test scenarios once

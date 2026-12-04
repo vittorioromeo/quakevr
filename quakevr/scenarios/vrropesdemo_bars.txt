@@ -1,0 +1,8 @@
+# vrropesdemo_bars: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". monkeybars3: the VR Ropes demo's
+# last beat, the twin metal monkey bars over the final lava trench (make_vrropesdemo_map.py, BEAT 5: 28.8 units apart).
+title VR Ropes demo: the monkey bars over the last lava trench
+map vrropesdemo
+start 0 2040 -104 90
+god
+notarget
+hint The monkey bars are ahead over the lava. Jump off the platform onto the first bar, grab both bars at once and traverse hand over hand to the end platform.
