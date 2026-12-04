@@ -1505,6 +1505,25 @@ bool drawnHandPose(int hand, glm::vec3& pos, glm::vec3& rot)
     return true;
 }
 
+bool drawnGripChannel(int hand, glm::vec3& centre, glm::vec3& dir)
+{
+    if (hand != 0 && hand != 1)
+    {
+        return false;
+    }
+    const RigHand& rh = rigHands()[hand];
+    glm::vec3      cp, cd;
+    float          radius = 0.f;
+    if (!rh.drawn || !grasp::gripChannel(rh.pose, cp, cd, radius))
+    {
+        return false;
+    }
+    centre            = glm::vec3{rh.rigToWorld * glm::vec4{cp, 1.f}};
+    const glm::vec3 d = glm::mat3{rh.rigToWorld} * cd;
+    dir               = glm::length(d) > 1e-6f ? glm::normalize(d) : glm::vec3{0.f, 0.f, 1.f};
+    return true;
+}
+
 bool drawnHandSurface(int hand, za::Vector<glm::vec4>& out, za::Vector<HandPart>* parts)
 {
     out.clear();

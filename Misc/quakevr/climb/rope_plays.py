@@ -104,6 +104,30 @@ def climb():
     return p
 
 
+def lookout(pulls=24):
+    # (lookout2) vr_lookout_test vr: hand over hand up vrstart's lookout rope (from its beam 404 up to the ground), no
+    # checks of its own: the test watches the feet and, once over the deck, stops the play and jumps. Each pull: the
+    # free hand reaches up to 1.85 and takes the rope, the other lets go, the new one pulls down to 1.25.
+    p = Play()
+    p.rope(0.5, "off", 1.45)
+    p.cmd(0.7, "+graboff")
+    p.key(0.9, "main", REST["main"])
+    p.rope(1.4, "main", 1.85)
+    p.cmd(1.5, "+grabmain")
+    h, o, t, low = "main", "off", 1.5, {"off": 1.45, "main": 1.85}
+    for _ in range(pulls):
+        p.rope(t + 0.1, h, 1.85)
+        p.rope(t + 0.15, o, low[o])
+        p.cmd(t + 0.15, "-grab" + o)
+        p.key(t + 0.4, o, (REST[o][0], 1.3, -0.3))
+        p.rope(t + 0.9, h, 1.25)
+        p.rope(t + 1.0, o, 1.85)
+        p.cmd(t + 1.1, "+grab" + o)
+        low[h] = 1.25
+        h, o, t = o, h, t + 1.1
+    return p
+
+
 def jump():
     p = Play()
     up_two(p)
@@ -444,4 +468,5 @@ if __name__ == "__main__":
     hands().write(os.path.join(out, "chain_hands.txt"))  # (ropejitter: `... 0 chain`)
     calm().write(os.path.join(out, "rope_calm.txt"))
     short().write(os.path.join(out, "rope_short.txt"))
+    lookout().write(os.path.join(out, "lookout_climb.txt"))
     print("rope plays written to", out)

@@ -598,8 +598,6 @@
         row(opt::vr_physsound_grab),
         row(opt::vr_physsound_chain),
         row(opt::vr_rope_shapes),
-        row(opt::vr_rope_hand_push_speed),
-        row(opt::vr_rope_cut),
         row(opt::vr_rope_cut_speed),
         row(opt::vr_climb_mantle_height),
         row(opt::vr_climb_mantle_trigger),

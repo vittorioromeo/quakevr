@@ -1388,6 +1388,9 @@ void registerCvars()
 // "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
 // before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-04 (ropephys): blades always cut ropes (no switch); an empty hand pushes a rope whenever it touches it
+    "vr_rope_cut",
+    "vr_rope_hand_push_speed",
     "r_scale", // 2026-11-30 (flatscale): Ironwail's 3D view at 1/N, now vr_flat_render_scale (the migration to 227: retiredRScale)
     // 2026-10-16: the props' two-handed throw window, now the tuning constant vr_throw_2h_window (0.2; no cvar to alias)
     "vr_carry_two_hands_window",
