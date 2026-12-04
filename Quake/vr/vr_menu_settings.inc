@@ -1053,11 +1053,12 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
 [[nodiscard]] Item vsyncRow()
 {
     return cycle("V-Sync", "vid_vsync", {{0.f, "Off"}, {1.f, "On"}, {-1.f, "Adaptive"}, {2.f, "Half Rate"}})
-        .flatOnly()
+        .hiddenInVr() // (vrfps: not shown in VR at all)
         .help(
             "Waits for the monitor before showing a frame: no tearing, a little more delay. Adaptive waits only while "
             "the game keeps up with the monitor (a frame late tears instead of stuttering; the driver must support "
-            "it, else On). Half Rate shows each frame for two refreshes. In a headset the headset paces the frames.");
+            "it, else On). Half Rate shows each frame for two refreshes. Flat screen only: in VR the headset's "
+            "refresh rate paces the frames.");
 }
 
 [[nodiscard]] Item fpsLimitRow()
@@ -1085,11 +1086,11 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
         choices.pushBack({static_cast<float>(refresh), fpsMonitorLabel});
     }
     return cycle("Frame Rate Limit", "host_maxfps", ZA_MOVE(choices))
-        .flatOnly()
+        .hiddenInVr() // (vrfps: not shown in VR at all)
         .help(
             "The most frames a second the game draws: Unlimited draws as fast as it can (with V-Sync, as fast as the "
-            "monitor shows them). With NVIDIA Reflex on, Reflex keeps to this limit. In a headset the headset paces "
-            "the frames.");
+            "monitor shows them). With NVIDIA Reflex on, Reflex keeps to this limit. Flat screen only: in VR the "
+            "headset's refresh rate paces the frames.");
 }
 
 // The desktop screen (menumerge: Ironwail's Options' Brightness, Contrast and Display, its Game page's view rows).

@@ -2233,6 +2233,20 @@ bool lyingLoadPort(qmodel_t*        model,
     return true;
 }
 
+glm::vec3 lyingModelPoint(qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, const glm::vec3& p)
+{
+    ViewEntity gun; // (drawn as a weapon lying there is: lyingLoadPort's)
+    gun.ent.model = model;
+    gun.ent.scale = ENTSCALE_DEFAULT;
+    gun.visible   = true;
+    for (int i = 0; i < 3; i++)
+    {
+        gun.ent.origin[i] = origin[i];
+        gun.ent.angles[i] = angles[i];
+    }
+    return modelPoint(gun, p);
+}
+
 int attachmentsDrawn(entity_t* out[], int gunUid[], int max)
 {
     int        n   = 0;

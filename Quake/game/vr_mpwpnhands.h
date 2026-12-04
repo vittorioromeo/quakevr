@@ -70,6 +70,12 @@ bool mpwpnAttachFrame (game::Ent p);
 // VR_Attach_Frame): a bayonet or dagger in `p`'s hand put on at its muzzle (true if it ran).
 float reloadFreeLoad (float xHand, game::Ent r);
 void reloadFreeSsgFrame (float xHand);
+// propguns: the swung-out cylinder of a heavy revolver not in his hands (lying, carried as a prop by his other hand)
+// pushed home, spun or its ejector rod pressed by `self`'s hand `xHand` (VR_Revolver_OtherHand), and (once a server
+// frame) the spins of such revolvers run down (VR_Revolver_SpinStep).
+void reloadFreeRevolverFrame (float xHand);
+// The gun of the bracket on now (a thrown_weapon's entity number; 0 none): the in-hand code working a gun not in a hand.
+int reloadFreeGunOnNow ();
 bool reloadFreePullFrame (float xHand);
 bool reloadFreeAttachFrame (game::Ent p);
 // vr_wpnholster.cpp: `p`'s empty hand closing at another player's holster takes the gun in it.

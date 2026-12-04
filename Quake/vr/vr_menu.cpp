@@ -3920,6 +3920,10 @@ void resetThisPage()
     int n               = 0;
     for (const Item& item : items(ui().page))
     {
+        if (item.vrHidden && vrActive())
+        {
+            continue; // (vrfps: a row VR never shows keeps the flat screen's value)
+        }
         n += resetRow(item); // (one of Ironwail's options: every setting its row changes)
     }
     Con_Printf("VR: %s: %d setting%s back to %s default\n", pages[ui().page].title, n, n == 1 ? "" : "s", n == 1 ? "its" : "their");
@@ -7097,6 +7101,57 @@ void pageResetTest()
 // other settings at once, the menu left open: DLSS Mode dimmed unless Upscaling is DLSS; NVIDIA Reflex dimmed exactly
 // while Frame Generation runs (or Reflex can't run here); V-Sync and Frame Rate Limit set their cvars (vid_vsync,
 // host_maxfps), the limit's choices with the monitor's rate. Verdict "graphicsrows_test: N passed, M failed".
+// vrfps (his words 2026-12-04): V-Sync and Frame Rate Limit shown on the flat screen and never in VR (Grey as Hide): on
+// Display & Graphics, in Search ("v-sync", "frame rate limit") and on Ironwail's Display screen (its last 3 rows). In
+// VR only that is checked (the rest is flat-screen play's).
+extern "C" int M_Options_DisplayRows(int* all); // menu.c
+
+// The V-Sync and Frame Rate Limit rows shown (on `page` as it is now, by Search, on Ironwail's Display screen) exactly
+// when the flat screen runs (vrfps).
+void fpsRowsShownCheck(const char* name, testkit::Tally& tally, int page)
+{
+    const bool  vr      = vrActive();
+    const float wasMode = vr_menu_other_mode.value;
+    Cvar_SetValueQuick(&vr_menu_other_mode, 0.f); // Grey: the other mode's rows shown dimmed, these never in VR
+    showPage(page);
+    if (search.index.empty())
+    {
+        buildSearchIndex();
+    }
+    for (const char* label : {"V-Sync", "Frame Rate Limit"})
+    {
+        const Item* row = nullptr;
+        for (const Item& item : items(page))
+        {
+            row = item.label && !ZA_STRCMP(item.label, label) ? &item : row;
+        }
+        const bool shown = row && !row->hidden;
+        tally.check(row && shown == !vr,
+                    name,
+                    va("%s: %s row %s", vr ? "VR" : "flat screen", label, shown ? "shown" : "hidden"));
+        za::Vector<za::String> words;
+        za::Vector<za::String> tokens;
+        const za::String       phrase = lowered(label);
+        splitQuery(phrase, words, tokens);
+        bool found = false;
+        for (const SearchEntry& e : search.index)
+        {
+            bool byCvar = false;
+            found       = found || (!e.isPage && !ZA_STRCMP(e.label.cStr(), label) &&
+                                    searchScore(e, words, tokens, phrase, byCvar) > 0.f);
+        }
+        tally.check(found == !vr,
+                    name,
+                    va("%s: Search %s \"%s\"", vr ? "VR" : "flat screen", found ? "finds" : "misses", label));
+    }
+    int       all  = 0;
+    const int rows = M_Options_DisplayRows(&all);
+    tally.check(rows == (vr ? all - 3 : all),
+                name,
+                va("%s: Ironwail's Display screen shows %d of its %d rows", vr ? "VR" : "flat screen", rows, all));
+    Cvar_SetValueQuick(&vr_menu_other_mode, wasMode);
+}
+
 void graphicsRowsTest()
 {
     constexpr const char* name = "graphicsrows_test";
@@ -7112,7 +7167,14 @@ void graphicsRowsTest()
     cvar_t* const fg      = Cvar_FindVar("vr_flat_dlss_fg");
     cvar_t* const vsync   = Cvar_FindVar("vid_vsync");
     cvar_t* const maxfps  = Cvar_FindVar("host_maxfps");
-    if (!upscale || !fg || !vsync || !maxfps || vrActive())
+    if (vrActive())
+    {
+        VR_Menu_Open();
+        fpsRowsShownCheck(name, tally, pageIndex(pageVrsDisplayGraphics)); // (vrfps: the VR part)
+        tally.verdict(name);
+        return;
+    }
+    if (!upscale || !fg || !vsync || !maxfps)
     {
         check(false, "flat-screen play, its cvars (vr_flat_upscale, vr_flat_dlss_fg, vid_vsync, host_maxfps)");
         tally.verdict(name);
@@ -7193,6 +7255,7 @@ void graphicsRowsTest()
         }
     }
     check(monitor, va("Frame Rate Limit: a choice matches the monitor (%d Hz)", vid.refreshrate));
+    fpsRowsShownCheck(name, tally, page); // (vrfps: shown on the flat screen)
 
     Cvar_SetValueQuick(upscale, was[0]);
     Cvar_SetValueQuick(fg, was[1]);
