@@ -20859,3 +20859,33 @@ floor step; the stickman replaced by the player model posed by IK, holding contr
   65/0, mp_test suite --only mp_deathbody 40/0 (the doll slots' keys).
 - Open: the figure is solid (the stickman was see-through cyan); the hands' curl is a fixed grip (thumb 1.5, index 2.2,
   the rest 3.2 curl frames).
+
+## blades2 (agent/blades, continued): test 91 all pass; the un-embed grip still open (PARTIAL)
+
+Most of test 91's 12 failures were the test's own, not the game's (each found with a debug print, then fixed in the test):
+- Throw: `vr_bayonet` lays a new bayonet on the floor below its origin, so the "thrown" bayonet started on the floor and
+  its hilt's first contact (the floor) ended its chance to stick ("hit something with the hilt ... never sticks now").
+  Set back in the air, all three throws stick point first (the dummy from 48 and 96, a grunt from 96). The loose
+  bayonet's throw sticks in bodies as it does in walls.
+- Stab: the dummy made by `VR_Dummy_Setup` without `vr_dummy_angles` faced yaw 0, side on to the stab: the blow struck
+  its arm and the short blade stopped 11.5 cm off its model (`embedhold: ... the blade 11.5 cm off its model`). Facing
+  him (as a placed `vr_dummy` keeps its facing), the carried bayonet's stab sticks and the hand holds it stuck. Its
+  damage line on the dummy board now names it ("jab ... with a loose blade in hand") instead of "with a box in hand"
+  (vr_dummy.cpp), the "detected as a punch" he read. A side-on stab of the short bayonet still misses the model by
+  ~3.5 units: not changed (the dummy's lean was ruled out: the same gap without it).
+- Heat: `qc::VR_Burn_Out` takes the FIRE entity; the test gave it the player, which removed him: every later case
+  starved (no hand tick, no lying pass). The held cases also opened the grip first (`-grabmain`), which dropped the gun
+  (its "bayonet tip" was then the fist's, so the hand burned) and let the carried bayonet fall. Now the grip is held
+  before the blade is given (`giveHeld`, frame 3), and the flame is put 6 units past the tip: the tip in it, the hand
+  at its edge (spared by `VR_HotBlade_HandGuarded`: the carried case reads "the hand in one 1" yet is not set on fire).
+- Glow: with the player no longer removed, the lying shotgun's bayonet is drawn glowing (0.96) and the gun not: the
+  server's sent glow already comes from the bayonet's record (`VR_HotBlade_Lying`: `heatRecord`), no fix needed.
+- vr_systems_test 91: 14 passed, 0 failed.
+
+Open:
+- Un-embed by a non-handle grip (holdpoint test 45 "sword grab blade"): still FAIL, no game fix made. Out of the body
+  the sword's handle is drawn 8.9 units from the hand; the case measured the grip as 3.5 units from the sword's origin
+  (`|handpos - origin|`), and the mock's `weaponpalm 0.6` targets a point ~23 units up a 38-unit sword, so the case's
+  own measure (origin vs handle) needs checking before the view's carry pose (vr_twohand.cpp `carriedPose`, the stuck
+  weapon's ground spot) can be judged. Test 45 also fails "grab mid: gripped" and "magazine" (not touched here: 33/0
+  on 2026-12-03); test 56 fails its damage ratio (0.94, wants 0.36..0.56; not touched here).
