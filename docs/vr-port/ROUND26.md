@@ -22031,3 +22031,25 @@ uneven, but never past the weapon's rules.
   refire); the super shotgun's clip of 2 fires once (4 deaths cut to 1 shot). The test clears dying grenades/rockets
   before the next spawn and gives up (FAIL) on a grunt never standing armed in 5 s (a run sat waiting after the grenade
   launcher before that).
+
+## The G grenade against the walls in flat play (branch agent/grenwall, 2026-12-04)
+
+His words (flat): holding a grenade after G next to a wall, it went into the wall; it should be pushed back like a held
+gun or prop. Why: the quick grenade's poses (`flatgrenade::apply`: held, overhead, follow-through, pouch, the guiding
+hand) are laid over the pose after the walls' push backs (flatsight's `pushBack` for weapons in a weapon slot,
+`handOffWall` for empty hands), so nothing took the grenade's hand out again; and the drawn held-prop wall stop
+(`held::wallFrame`) traces from the grip, which was itself inside the wall.
+
+- Now each hand in those poses goes back towards its shoulder by `handpose::gunBack` (the held gun's stop: lines from the
+  eyes to the hand and to what it holds as drawn, the grenade being recorded as the hand's weapon model,
+  `vr_flat_wall_margin` off a wall), at once, every pose (no state). The game's pose too: the throw leaves from the
+  pushed place; `releaseShift` (the crosshair aim's release point) is pushed the same way. `vr_flat_gun_collide 0`
+  (Gun Against Walls off): none. `vr_flat_grenade_debug 2`: `flatgrenwall:` per push. First and third person (one pose).
+- Probe (vr_gun_wall_depth, vrtesthall north wall, box on it): before, facing 120/135/150: 12/24, 14/24, 9/24 grenade
+  points in the wall, 8.0 / 8.9 / 5.6 cm deep, fist -12.7 / -9.8 / -1.0 cm; 120 looking down 30: 5.7 cm; facing it (90):
+  fist -5.3 cm; walking in at 120: 24/24 points, 41.5 cm deep; third person the same. After: 0/24 everywhere, fist
+  11.6..16 cm off, the throw at the wall at the open's speed (453 u/s). Screenshots: scratch/grenwall_before.png,
+  grenwall_after.png (first person at 120, third person at 120).
+- Files: `Quake/vr/vr_flatgrenade.cpp` (`offWall`), FLATPLAY.md "The quick grenade". Test: flathands_test.sh `grenwall`
+  (85/0); flatthrow 54/0, flatwall 17/0, flatgrabthrow 64/0 (ragpush's dead ogre failed once, passed on a rerun: a
+  ragdoll's landing, not this change).
