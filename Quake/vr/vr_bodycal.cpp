@@ -2675,7 +2675,7 @@ void drawText(const hands::State& s, int step, double now)
     const float     m2u = units::metresToUnits();
     const float     yaw = setup::viewTextYaw(s); // (smoothed, as VR Calibration's other texts)
     const glm::vec3 fwd = hands::forward(glm::vec3{0.f, yaw, 0.f});
-    const glm::vec3 at  = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, 0.18f * m2u};
+    const glm::vec3 at  = s.head + fwd * (0.9f * m2u) - glm::vec3{0.f, 0.f, caldemo::textDrop(0.18f) * m2u};
     text3d::queueOverlay(text, at, glm::vec3{0.f, yaw, 0.f}, 0.045f);
 }
 

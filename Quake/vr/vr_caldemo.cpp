@@ -19,6 +19,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bodycal.hpp"
@@ -63,8 +64,28 @@ struct Figure
     glm::vec3 shoulder[2]{};
     float     upperLen[2]{0.29f, 0.29f}, foreLen[2]{0.26f, 0.26f};
     glm::vec3 upperAsked[2]{}, foreAsked[2]{}; // the pose's ways for them, world (the test's)
+    // Where it stands (calibux2: anchor): fixed in the world from when it is first shown.
+    bool      anchored{false};
+    bool      reanchor{false};   // (the vr_caldemo command or its test begun: placed afresh)
+    bool      ignoreSpot{false}; // (the test's: placed as anywhere but the calibration room)
+    double    anchorSeen{-1.0};  // realtime it was last asked for
+    glm::vec3 centre{0.f};       // the floor point under its middle
+    float     facing{0.f};       // the yaw it faces you from (it faces the other way: a mirror)
+    float     zOff{0.f};         // its entity origin over that floor (the viewer's, as placed)
 };
-Figure fig; // seat-shared: one figure, the first seat's view
+
+// The calibration room's place for the figure (the map's "_caldemo" point: make_vrcalibration_map.py), read off the
+// map's entities once a map.
+struct Spot
+{
+    const qmodel_t* readFor{nullptr};
+    const char*     readEnts{nullptr};
+    bool            found{false};
+    glm::vec3       origin{0.f};
+    float           angle{0.f}; // the way it faces
+};
+Spot   spot; // seat-shared (the client's map)
+Figure fig;  // seat-shared: one figure, the first seat's view
 
 // The vr_caldemo command's demonstration (-1 none; 0 standing, 1 the floor, 2.. Body Calibration's step - 2).
 struct Command
@@ -124,7 +145,71 @@ void glow()
     }
 }
 
+const Spot& mapSpot()
+{
+    const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
+    if (spot.readFor == cl.worldmodel && spot.readEnts == ents)
+    {
+        return spot;
+    }
+    spot             = Spot{};
+    spot.readFor     = cl.worldmodel;
+    spot.readEnts    = ents;
+    const char* data = ents;
+    while (data && !spot.found)
+    {
+        data = COM_Parse(data);
+        if (!data || com_token[0] != '{')
+        {
+            break;
+        }
+        bool      ours = false;
+        glm::vec3 origin{0.f};
+        float     angle = 0.f;
+        while (data)
+        {
+            data = COM_Parse(data);
+            if (!data || com_token[0] == '}')
+            {
+                break;
+            }
+            char key[64];
+            q_strlcpy(key, com_token, sizeof(key));
+            data = COM_Parse(data);
+            if (!data)
+            {
+                break;
+            }
+            if (!q_strcasecmp(key, "_caldemo"))
+            {
+                ours = true;
+            }
+            else if (!q_strcasecmp(key, "origin"))
+            {
+                (void)sscanf(com_token, "%f %f %f", &origin.x, &origin.y, &origin.z);
+            }
+            else if (!q_strcasecmp(key, "angle"))
+            {
+                angle = static_cast<float>(Q_atof(com_token));
+            }
+        }
+        if (ours)
+        {
+            spot.found  = true;
+            spot.origin = origin;
+            spot.angle  = angle;
+        }
+    }
+    return spot;
+}
+
 } // namespace
+
+float textDrop(float drop)
+{
+    constexpr float roomTextRise = 0.14f; // (9 degrees up at 0.9 m: the words' block clear of the figure's head)
+    return mapSpot().found ? -roomTextRise : drop;
+}
 
 Pose standing()
 {
@@ -224,17 +309,50 @@ void hideAll()
     }
 }
 
-// The figure posed from `fig` and drawn: false if it can't be.
-bool pose()
+constexpr double anchorGapSeconds = 0.3; // unseen this long: placed afresh where it is next shown
+
+// Where the figure stands (calibux2, the author 2026-12-04: "I would also prefer the VR calibration dummy to stay still
+// in place and not move along with the player"): fixed in the world when it is first shown (unseen for
+// anchorGapSeconds, or the vr_caldemo command begun), aheadMetres in front of where the viewer looked then, on the
+// floor under him; in the calibration room at its place there (just in front of the front board, facing the calibration
+// spot), whatever the player does.
+void anchor()
 {
     const hands::State& v   = fig.viewer;
     const float         m2u = units::metresToUnits();
-    const float         k   = units::bodyScale();
-    const glm::vec3     fwd = hands::forward(glm::vec3{0.f, fig.yaw, 0.f});
-    const glm::vec3     left{-fwd.y, fwd.x, 0.f};
-    const glm::vec3     up{0.f, 0.f, 1.f};
     const glm::vec3     floor{v.head.x, v.head.y, v.head.z - v.headHeight * m2u};
-    const glm::vec3     centre = floor + fwd * (aheadMetres * m2u);
+    const Spot&         sp     = mapSpot();
+    const bool          afresh = !fig.anchored || fig.reanchor || realtime < fig.anchorSeen ||
+                                 realtime - fig.anchorSeen > anchorGapSeconds;
+    fig.anchorSeen             = realtime;
+    if (!afresh)
+    {
+        return;
+    }
+    if (sp.found && !fig.ignoreSpot)
+    {
+        fig.centre = sp.origin;
+        fig.facing = sp.angle + 180.f;
+    }
+    else
+    {
+        fig.facing = fig.yaw;
+        fig.centre = floor + hands::forward(glm::vec3{0.f, fig.yaw, 0.f}) * (aheadMetres * m2u);
+    }
+    fig.zOff     = za::clamp(v.playerOrigin.z - floor.z, 0.f, 64.f);
+    fig.anchored = true;
+    fig.reanchor = false;
+}
+
+// The figure posed from `fig` and drawn: false if it can't be.
+bool pose()
+{
+    const float     m2u = units::metresToUnits();
+    const float     k   = units::bodyScale();
+    const glm::vec3 fwd = hands::forward(glm::vec3{0.f, fig.facing, 0.f});
+    const glm::vec3 left{-fwd.y, fwd.x, 0.f};
+    const glm::vec3 up{0.f, 0.f, 1.f};
+    const glm::vec3 centre = fig.centre; // (where it was placed: anchor)
     // Your body's frame as a mirror shows it (the stickman's).
     const auto  at  = [&](const glm::vec3& p) { return centre + (-fwd * p.x + left * p.y + up * p.z) * (k * m2u); };
     const auto  dir = [&](const glm::vec3& d) { return glm::normalize(-fwd * d.x + left * d.y + up * d.z); };
@@ -333,11 +451,10 @@ bool pose()
     hands::State s;
     s.valid          = true;
     s.head           = at(p.eye);
-    s.headAngles     = glm::vec3{p.pitch, fig.yaw + 180.f, 0.f};
-    const float zOff = za::clamp(v.playerOrigin.z - floor.z, 0.f, 64.f);
-    s.playerOrigin   = glm::vec3{centre.x, centre.y, centre.z + zOff};
+    s.headAngles     = glm::vec3{p.pitch, fig.facing + 180.f, 0.f};
+    s.playerOrigin   = glm::vec3{centre.x, centre.y, centre.z + fig.zOff};
     s.lean           = glm::vec3{s.head.x - centre.x, s.head.y - centre.y, 0.f};
-    s.bodyYaw        = fig.yaw + 180.f;
+    s.bodyYaw        = fig.facing + 180.f;
     s.standingHeight = units::eyeHeight();
     s.headHeight     = p.eye.z * k;
     s.crouchRatio    = s.headHeight > 0.f ? za::clamp(s.standingHeight / s.headHeight - 1.f, 0.f, 1.f) : 0.f;
@@ -475,6 +592,12 @@ struct Test
     int            frames{0};
     Sweep          sweep;
     testkit::Tally tally;
+    // After the cases (calibux2): the figure placed in front of you as anywhere but the room (Figure::ignoreSpot), then
+    // you turn 90 degrees and walk over a metre; it stays where it was.
+    int       stage{0};
+    int       stageFrames{0};
+    glm::vec3 centre0{0.f}, origin0{0.f};
+    float     facing0{0.f}, yaw0{0.f};
 };
 Test test; // seat-shared
 
@@ -538,6 +661,10 @@ void testCheck()
     check(fig.hand[0].visible && fig.hand[1].visible && fig.controller[0].visible && fig.controller[1].visible,
           "both hands and controllers drawn");
     check(glm::distance(k.headJoint, fig.head) < 0.3f * m2u, "its head under the pose's eyes");
+    if (mapSpot().found)
+    {
+        check(glm::distance(fig.centre, mapSpot().origin) < 0.5f, "it stands at the room's place for it");
+    }
     for (int h = 0; h < 2; h++)
     {
         const float gap = glm::distance(k.wrist[h], fig.wrists[h].wrist);
@@ -621,6 +748,92 @@ void testCheck()
         static_cast<double>(ownWidth));
 }
 
+constexpr int staticGiveUpFrames = 1200; // (a stage taking longer: FAIL "timed out")
+
+// The figure fixed in the world (calibux2): shown standing in front of you as anywhere but the room, you turn 90
+// degrees and walk over a metre (vr_mock_turn_to, vr_mock_walk_to); it stays where it was, facing as it did. Then the
+// verdict.
+void testStatic()
+{
+    const hands::State& s   = hands::current();
+    const float         m2u = units::metresToUnits();
+    command.demo            = 2; // (Stand)
+    command.hold            = 0.f;
+    test.stageFrames++;
+    const auto finish = [&]
+    {
+        Cbuf_AddText("vr_mock_walk_to off\n");
+        fig.ignoreSpot = false;
+        test.running   = false;
+        command.demo   = -1;
+        test.tally.verdict(testName);
+    };
+    if (test.stageFrames > staticGiveUpFrames)
+    {
+        test.tally.check(false, testName, va("the static figure's stage %d: timed out", test.stage));
+        finish();
+        return;
+    }
+    const auto horizontal = [](const glm::vec3& a, const glm::vec3& b)
+    { return glm::length(glm::vec2{a.x - b.x, a.y - b.y}); };
+    switch (test.stage)
+    {
+        case 0: // placed afresh in front of you, as anywhere but the room
+            fig.ignoreSpot   = true;
+            fig.reanchor     = true;
+            command.yaw      = s.headAngles.y;
+            test.stage       = 1;
+            test.stageFrames = 0;
+            break;
+        case 1: // (its frames settle) where it stands; turn left 90
+            if (test.stageFrames < testFrames || fig.drawnFrame != host_framecount - 1)
+            {
+                break;
+            }
+            test.centre0     = fig.centre;
+            test.facing0     = fig.facing;
+            test.origin0     = s.playerOrigin;
+            test.yaw0        = s.headAngles.y;
+            test.stage       = 2;
+            test.stageFrames = 0;
+            Cbuf_AddText(va("vr_mock_turn_to %.1f\n", static_cast<double>(test.yaw0 + 90.f)));
+            break;
+        case 2: // turned: walk 1.5 m that way
+            if (za::abs(za::remainder(s.headAngles.y - (test.yaw0 + 90.f), 360.f)) > 4.f)
+            {
+                break;
+            }
+            {
+                const glm::vec3 to = s.playerOrigin + hands::forward(glm::vec3{0.f, test.yaw0 + 90.f, 0.f}) * (1.5f * m2u);
+                Cbuf_AddText(va("vr_mock_walk_to %.1f %.1f 8\n", static_cast<double>(to.x), static_cast<double>(to.y)));
+            }
+            test.stage       = 3;
+            test.stageFrames = 0;
+            break;
+        default: // over a metre walked: it hasn't moved
+        {
+            const float moved = horizontal(s.playerOrigin, test.origin0) / m2u;
+            if (moved < 1.f || fig.drawnFrame != host_framecount - 1)
+            {
+                break;
+            }
+            const float turned = za::abs(za::remainder(s.headAngles.y - test.yaw0, 360.f));
+            const float drift  = glm::distance(fig.centre, test.centre0) / m2u;
+            const float spun   = za::abs(za::remainder(fig.facing - test.facing0, 360.f));
+            test.tally.check(turned > 80.f, testName, "the static figure: you turned 90 degrees");
+            test.tally.check(drift < 0.005f, testName, "the static figure stays where it was placed");
+            test.tally.check(spun < 0.5f, testName, "the static figure faces as it did");
+            Con_Printf("caldemo static: you walked %.2f m and turned %.1f deg; the figure moved %.3f m and turned %.1f deg\n",
+                       static_cast<double>(moved),
+                       static_cast<double>(turned),
+                       static_cast<double>(drift),
+                       static_cast<double>(spun));
+            finish();
+            break;
+        }
+    }
+}
+
 void testStep()
 {
     if (!test.running)
@@ -629,9 +842,7 @@ void testStep()
     }
     if (test.index >= testCount)
     {
-        test.running = false;
-        command.demo = -1;
-        test.tally.verdict(testName);
+        testStatic();
         return;
     }
     const TestCase& c    = testCases[test.index];
@@ -653,6 +864,7 @@ void test_f()
     test         = Test{};
     test.running = true;
     command.yaw  = s.headAngles.y;
+    fig.reanchor = true;
 }
 
 void command_f()
@@ -675,6 +887,7 @@ void command_f()
                                              : 2 + za::clamp(Q_atoi(a), 0, bodycal::demoSteps() - 1);
     command.start = realtime;
     command.yaw   = hands::current().headAngles.y;
+    fig.reanchor  = true; // (in front of you again)
 }
 
 } // namespace
@@ -690,7 +903,12 @@ void addEntities()
         fig.yaw        = command.yaw;
     }
     hideAll();
-    const bool drawn = cls.state == ca_connected && host_framecount - fig.askedFrame <= 1 && pose();
+    const bool asked = cls.state == ca_connected && host_framecount - fig.askedFrame <= 1;
+    if (asked)
+    {
+        anchor();
+    }
+    const bool drawn = asked && pose();
     // (the test's check after the case's frames, on the figure as posed this frame; a motion's frames measured first)
     if (test.running && test.index < testCount)
     {

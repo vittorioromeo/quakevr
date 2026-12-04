@@ -55,6 +55,13 @@ bool show(const hands::State& s, float yaw, const Pose& p);
 [[nodiscard]] Pose     floorDemo(float t);
 inline constexpr float floorDemoSeconds = 7.f;
 
+// Where the figure stands (calibux2, the author 2026-12-04: "stay still in place and not move along with the player"):
+// fixed in the world from when it is first shown (aheadMetres in front of where you looked then); in the calibration
+// room at the map's place for it ("_caldemo": just in front of the front board, facing the calibration spot).
+// The calibration's floating words' drop below the eyes (metres; theirs `drop`): in the calibration room above the eyes
+// instead, before the front board and over the figure standing in front of it.
+[[nodiscard]] float textDrop(float drop);
+
 // VR_AddMpAvatars: the figure (shown this frame or the last) posed and its entities added.
 void addEntities();
 // VR_AliasBonePoses: the figure's jointed hands' skinning matrices (their count; 0: not one of its entities).
