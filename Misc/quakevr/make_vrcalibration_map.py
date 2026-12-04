@@ -5,7 +5,8 @@
 #   python Misc/quakevr/make_vrcalibration_map.py [--compile] [--tools DIR] [--work DIR]
 #
 # Calibration only: an octagonal chamber (9.75 m across, 5.4 m to the ceiling), the player on the calibration spot in its
-# middle facing north (the calibration's own words float there), a board on the east wall that says what happens and
+# middle facing north (the calibration's own words float there, before a black board with the title, the demonstration
+# figure standing just in front of it), a board on the east wall that says what happens and
 # where each calibration is in the menus, and a doorway (south,
 # behind the player) whose teleporter glow takes him to the vrstart hub, or the tutorial at a first start
 # (trigger_changelevel; QC changelevel_touch). No buttons, items or
@@ -338,6 +339,17 @@ B.append(box(H - 5, -BX - F, BZ1, H, BX + F, BZ1 + F, Tex(STRIP_H, "fit", reps=(
 B.append(box(H - 5, -BX - F, BZ0, H, -BX, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
 B.append(box(H - 5, BX, BZ0, H, BX + F, BZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
 
+# ---- the front board (calibux2, the author 2026-12-04: "I still want a black screen in the front with the VR
+# calibration title at the very top"): a black panel in a frame on the north wall, the title at its top, nothing else on
+# it: the calibration's own words float in front of it (above the figure: vr_caldemo.cpp textDrop), the demonstration
+# figure stands just in front of its lower part (FIG_Y, below). Out over the wainscot's bands (4).
+FX, FZ0, FZ1, FD = 48, 16, 116, 6
+B.append(box(-FX, H - FD, FZ0, FX, H, FZ1, Tex(BOARD)))
+B.append(box(-FX - F, H - FD - 2, FZ0 - F, FX + F, H, FZ0, Tex(STRIP_H, "fit", reps=(1, 1))))
+B.append(box(-FX - F, H - FD - 2, FZ1, FX + F, H, FZ1 + F, Tex(STRIP_H, "fit", reps=(1, 1))))
+B.append(box(-FX - F, H - FD - 2, FZ0, -FX, H, FZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
+B.append(box(FX, H - FD - 2, FZ0, FX + F, H, FZ1, Tex(STRIP_V, "fit", reps=(1, 1))))
+
 # ---- the doorway: its casing on the room's side, the passage, the hub's teleporter glow at its end
 e = DOOR + CASE
 B.append(box(-e, -H, 0, -DOOR, -H + 6, DOOR_Z, Tex(STRIP_V, "fit", reps=(1, 1))))
@@ -366,16 +378,23 @@ def board(text, x, y, z, angle, scale, halign="1"):
 # The board's words, short (the author, 2026-12-04: "make it shorter [...] the blood edge sizes [...] just random
 # information"): what happens, and where the three calibrations are again later. On the east wall, facing west.
 N = "\\n"
+# The title on the front board, at its top, facing south (calibux2); the east board keeps the rest.
+board("VR CALIBRATION", 0, H - FD - 1, FZ1 - 12, 270, "0.6")
 TEXT_X = H - 4
-board("VR CALIBRATION", TEXT_X, 0, 140, 180, "0.6")
 board(N.join(["Stand in the middle of your play space", "and follow the words in front of you."]),
-      TEXT_X, 0, 122, 180, "0.3")
+      TEXT_X, 0, 134, 180, "0.3")
 MENU = menu_paths.load()
 board(N.join(["Again later, in the menus:",
               "Height: " + menu_paths.board("Options - Height and Hand Calibration", "Set Height Now", entries=MENU),
-              "Body: " + menu_paths.board("Body Calibration", entries=MENU)]), TEXT_X, 0, 98, 180, "0.26")
+              "Body: " + menu_paths.board("Body Calibration", entries=MENU)]), TEXT_X, 0, 108, 180, "0.26")
 # (its own board: a key's value over 127 characters is cut by qbsp)
-board("Hands: " + menu_paths.board("Hand/Gun Calibration", entries=MENU), TEXT_X, 0, 76, 180, "0.26")
+board("Hands: " + menu_paths.board("Hand/Gun Calibration", entries=MENU), TEXT_X, 0, 86, 180, "0.26")
+# The demonstration figure's place (vr_caldemo.cpp reads "_caldemo" off the map's entities; info_null: the game removes
+# it, and a key with a leading underscore is never a field): on the floor just in front of the front board, facing the
+# calibration spot, fixed there whatever the player does (the author, 2026-12-04: "place it in front, just in front of
+# the black panel [...] and make him static there").
+FIG_Y = H - FD - 20
+E.append(entity({"classname": "info_null", "_caldemo": "figure", "origin": f"0 {FIG_Y} 0", "angle": "270"}))
 # over the doorway, where it leads: "{calibration exit}" is VR TUTORIAL at a first start (QC changelevel_touch sends it
 # there until the tutorial has been started once), else VR HUB (the engine, as the room loads: vr_worldtext.cpp)
 board(N.join(["{calibration exit}", "Walk through when you are done."]), 0, -H + 7, DOOR_Z + CASE + 20, 90, "0.33")

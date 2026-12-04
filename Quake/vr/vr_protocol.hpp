@@ -142,7 +142,8 @@ enum SvcQuakeVr : int
                           // then each other part [short3 from the root * 8][6 bytes its turn]: a ragdoll's parts as the
                           // server last stepped them (vr_netragdoll.cpp; a snapshot record, ragKey + entity, multiplayer only, ragsync)
     QVR_SVC_EJECTOTHER = 52, // [short player entity] then QVR_SVC_EJECT's: another player's spent casings out of his
-                             // copy's weapon (vr_shells.cpp; to the others who see him, syncfix2)
+                             // copy's weapon (vr_shells.cpp; to the others who see him, syncfix2); an entity past
+                             // the players': a heavy revolver not in a hand, its hand byte 0 (propguns2 sendEjectGun)
     QVR_SVC_BOTPATH = 53, // [byte bot's client slot][byte next corner][byte count, 0 none] x ([byte link][coord3 corner]):
                           // a bot's navmesh path (vr_bot_navmesh), sent when it changes to the clients drawing it (their
                           // vr_nav_debug on: the "vr_nav_botpaths 1" client command; vr_navfollow.cpp), reliable

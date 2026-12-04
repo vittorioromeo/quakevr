@@ -239,7 +239,10 @@ struct Pending
     double opened{-1.0}; // FlagAfterOpen: when the gun was drawn fully open (the QC's delay counts from it)
     int    ent{0};       // another player's (his entity: out of his copy's weapon, syncfix2); 0 yours
     int    seat{0};      // the seat whose client read it (splitscreen: out of its weapons, in its pass)
+    int    gun{0};       // propguns2: a heavy revolver not in a hand (its entity: out of its cylinder as drawn); 0 none
 };
+// propguns2: casings thrown out of guns not in a hand (Pending::gun) since the game started (test 88 counts them).
+int gunCasings = 0; // seat-shared: a count for the tests, one seat's client throws each gun's casings (CL_SeatFxRepeat)
 
 // Each hand's ejection port as last seen, for its speed.
 struct Track
@@ -501,14 +504,16 @@ void trackPorts(const view::ViewEntity (&weapons)[2])
     return w && w->model == modelmeta::Id::VShot && autopump::rearTime(p.hand, p.created, rear, backSpeed);
 }
 
-// Out of `ve` (your hand's weapon; `own` false: another player's copy's, syncfix2 -- none of your hand's own state then:
-// its auto pump's stroke, the flick's spin, the broken-open barrels, the revolver's crane, the port's speed, your face).
+// Out of `ve` (your hand's weapon; `own` false: another player's copy's, syncfix2 -- none of your hand's own state
+// then: its auto pump's stroke, the flick's spin, the broken-open barrels, the revolver's crane, the port's speed, your
+// face). propguns2: `p.gun` set, out of that revolver lying about (or in flight, stuck, carried as a prop) as
+// setupWorldRevolvers draws it swung out (view::worldRevolverChamber; `ve` that gun, `own` false).
 void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pumped, double rear, float backSpeed)
 {
     // (another player's: mpavatar::drawnWeapon vetted it, hidden while drawn in its parts -- his auto pump stroking, mpopen)
     const Weapon* w = ve.visible || !own ? weaponFor(ve.ent.model) : nullptr;
     if (!w || p.kind < 0 || p.kind >= static_cast<int>(za::getArraySize(kindModels)) || w->ports <= 0 ||
-        (!own && w->model == modelmeta::Id::VRevolver))
+        (!own && !p.gun && w->model == modelmeta::Id::VRevolver))
     {
         return; // the weapon is gone from the hand (thrown, holstered) or has no port
     }
@@ -551,8 +556,19 @@ void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pump
             // The heavy revolver swung out: each out of a chamber of its cylinder as drawn (vr_view.cpp
             // setupRevolverParts: the crane's swing, the cylinder's own turn; its middle 0.364 behind the back face),
             // back along the bore and out, away from the frame (the side the cylinder hangs out on: not across the gun).
-            rvOut   = view::revolverOutward(view::revolverSwing(p.hand));
-            at      = view::revolverChamber(p.hand, i % 6, -0.364f) + shift;
+            float            swing = 0.f;
+            view::ViewEntity drawn;
+            if (p.gun && view::worldRevolverChamber(p.gun, i % 6, -0.364f, drawn, swing, at))
+            {
+                rvOut = view::revolverOutward(swing);
+                at += shift;
+                gunCasings++;
+            }
+            else
+            {
+                rvOut = view::revolverOutward(view::revolverSwing(p.hand));
+                at    = view::revolverChamber(p.hand, i % 6, -0.364f) + shift;
+            }
             portDir = glm::vec3{-vr_shells_rv_back.value, 0.f, vr_shells_rv_up.value} + rvOut * vr_shells_rv_out.value;
         }
         const glm::vec3 pos = view::modelPoint(ve, at);
@@ -1032,6 +1048,15 @@ void parseEjectOther()
     const int   count = MSG_ReadByte();
     const int   flags = MSG_ReadByte();
     const float delay = MSG_ReadByte() / 100.f;
+    if (vr_shells.value && ent > MAX_SCOREBOARD && ent < cl_max_edicts && pending.size() < 16 && CL_SeatFxRepeat() == 0)
+    {
+        // propguns2: a gun not in a hand (vr_server.cpp sendEjectGun): out of it as drawn, once (one seat's client)
+        Pending p{HAND_MAIN, kind, za::min(count, 8), flags, cl.time + delay, cl.time};
+        p.gun  = ent;
+        p.seat = seat::current().index;
+        pending.pushBack(p);
+        return;
+    }
     if (!vr_shells.value || ent <= 0 || ent > MAX_SCOREBOARD || ent == cl.viewentity ||
         (hand != HAND_OFF && hand != HAND_MAIN) || pending.size() >= 16)
     {
@@ -1069,6 +1094,27 @@ void frame(const view::ViewEntity (&weapons)[2])
         if (pe.seat != seatNow)
         {
             i++;
+            continue;
+        }
+        // propguns2: a revolver not in a hand: out of its cylinder as drawn now, after the QC's delay (none if it is
+        // not drawn swung out here: out of sight, or past the drawn ones)
+        if (pe.gun)
+        {
+            if (cl.time >= pe.time)
+            {
+                view::ViewEntity gun;
+                float            swing = 0.f;
+                glm::vec3        at{0.f};
+                if (vr_shells.value && view::worldRevolverChamber(pe.gun, 0, 0.f, gun, swing, at))
+                {
+                    ejectFrom(gun, pe, false, false, 0.0, 0.f);
+                }
+                pending.erase(pending.begin() + static_cast<za::PtrDiffT>(i));
+            }
+            else
+            {
+                i++;
+            }
             continue;
         }
         // Another player's (syncfix2): out of his copy's weapon in that hand as drawn now, after the QC's delay.
@@ -1246,6 +1292,11 @@ int liveCount()
         n += s.active ? 1 : 0;
     }
     return n;
+}
+
+int gunCasingsThrown()
+{
+    return gunCasings;
 }
 
 } // namespace qvr::shells

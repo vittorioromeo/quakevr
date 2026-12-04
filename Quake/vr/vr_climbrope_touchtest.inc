@@ -23,6 +23,15 @@ struct TouchTest
     int                   base{0};        // the frame the rope came to rest (rested)
     float                 handsWas{-1.f}; // vr_rope_hands before the body's cases (-1: untouched)
     bool                  shot{false};    // (ropephys2) `vr_rope_touch_test shot`: the view on the fist, a screenshot
+    // (ropevr2) The carried piece walked and turned with: per phase (still, walking, smooth turn, snap turn) the most
+    // its drawn carried point was off the drawn fist and the most its drawn points near the fist were off the server's
+    // of the tick its hand was there (units; frames measured); vr_snap_turn before (-1: untouched).
+    float                 lag[4][2]{};
+    int                   lagFrames[4]{};
+    float                 lagSum[4]{};   // (the points' most off, summed over the frames)
+    za::Vector<glm::vec3> srvHist[2];    // the server's points a tick and two ago
+    float                 matchOff[4]{}; // the most the nearest tick's carried point was off the drawn fist
+    float                 snapWas{-1.f};
 };
 TouchTest             touchTest; // seat-shared: a test's state
 constexpr const char* touchTestName = "vr_rope_touch_test";
@@ -33,8 +42,12 @@ constexpr int         touchHold     = 36;  // frames a still toucher is watched
 constexpr float touchChannelSlant = 15.f;
 constexpr float touchThumbLeast   = 60.f;
 constexpr float touchFingersLeast = 180.f;
-constexpr float touchSlow         = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
-constexpr float touchRest         = 0.05f; // units/s: a rope this slow is at rest (rested)
+// (ropevr2) Walked and turned with: the carried point this near the drawn fist, the piece's points this near the
+// server's shape about it (units; a frame's walk is 2.8)
+constexpr float touchCarryLag   = 0.5f;
+constexpr float touchCarryShape = 1.f;
+constexpr float touchSlow       = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
+constexpr float touchRest       = 0.05f; // units/s: a rope this slow is at rest (rested)
 
 void touchTestEnd(TouchTest& t)
 {
@@ -43,6 +56,10 @@ void touchTestEnd(TouchTest& t)
     if (t.handsWas >= 0.f)
     {
         Cvar_SetValueQuick(&vr_rope_hands, t.handsWas);
+    }
+    if (t.snapWas >= 0.f)
+    {
+        Cbuf_AddText(va("vr_snap_turn %g\nvr_mock_stick main 0 0\nvr_mock_stick off 0 0\n", t.snapWas));
     }
     t.tally.verdict(touchTestName);
     t.stage = 0;
@@ -497,7 +514,141 @@ void touchTestFrame()
                 {
                     t.tally.check(drawn, touchTestName, "the drawn hand's grip channel");
                 }
-                Cbuf_AddText(t.shot ? "screenshot\nvr_mock_button main grip 0\n" : "vr_mock_button main grip 0\n");
+                if (t.shot)
+                {
+                    Cbuf_AddText("screenshot\n");
+                }
+                next(carried && drawn ? 9 : 99); // (still carried: walked and turned with, ropevr2)
+                if (t.stage == 99)
+                {
+                    Cbuf_AddText("vr_mock_button main grip 0\n");
+                }
+            }
+            break;
+        }
+        case 9: // (ropevr2) carried while he walks (the stick) and turns (smooth, then snap): drawn with the fist
+        {
+            Rope* lr = ropeOf(t.loose);
+            if (!lr || lr->carryPoint < 0)
+            {
+                t.tally.check(false, touchTestName, "the piece still carried while he walks and turns");
+                Cbuf_AddText("vr_mock_button main grip 0\n");
+                next(99);
+                break;
+            }
+            // Phases by frame: still (1-48), walking (49-120), stopped (121-168), turning smoothly (169-240), stopped,
+            // one snap turn (289) and after it (289-312).
+            constexpr int walkFrom = 49, walkTo = 120, turnFrom = 169, turnTo = 240, snapAt = 289, snapTo = 312;
+            if (t.frames == 1)
+            {
+                t.snapWas = vr_snap_turn.value;
+                Cbuf_AddText("vr_snap_turn 0\n");
+            }
+            if (t.frames == walkFrom)
+            {
+                Cbuf_AddText("vr_mock_stick off 0 1\n");
+            }
+            if (t.frames == walkTo)
+            {
+                Cbuf_AddText("vr_mock_stick off 0 0\n");
+            }
+            if (t.frames == turnFrom)
+            {
+                Cbuf_AddText("vr_mock_stick main 1 0\n");
+            }
+            if (t.frames == turnTo)
+            {
+                Cbuf_AddText("vr_mock_stick main 0 0\nvr_snap_turn 45\n");
+            }
+            if (t.frames == snapAt - 1)
+            {
+                Cbuf_AddText("vr_mock_stick main 1 0\n");
+            }
+            if (t.frames == snapAt + 2)
+            {
+                Cbuf_AddText("vr_mock_stick main 0 0\n");
+            }
+            const int phase = t.frames > 24 && t.frames < walkFrom            ? 0
+                              : t.frames > walkFrom + 8 && t.frames <= walkTo ? 1
+                              : t.frames > turnFrom + 8 && t.frames <= turnTo ? 2
+                              : t.frames > snapAt && t.frames <= snapTo       ? 3
+                                                                              : -1;
+            auto      it    = clientRopes.find(t.loose);
+            glm::vec3 centre, dir;
+            if (phase >= 0 && it != clientRopes.end() && view::drawnGripChannel(1, centre, dir))
+            {
+                // The client's points as built for drawing last frame against the server's of the tick whose hand was
+                // where the drawn fist is (the piece where the server had it when its hand was there): the points 3
+                // to 6 either side of the carried one (the nearer ones are laid along the fist's channel). Drawn a
+                // tick behind or ahead of the fist, they are off by the tick's move.
+                const za::Vector<glm::vec3>& q = it->second.builtCarried;
+                const za::SizeT              k = static_cast<za::SizeT>(lr->carryPoint);
+                // The server's tick whose carried point was nearest the drawn fist (this one or the last two)
+                const za::Vector<glm::vec3>* match = nullptr;
+                float                        near  = 1e9f;
+                for (const za::Vector<glm::vec3>* s : {&lr->p, &t.srvHist[0], &t.srvHist[1]})
+                {
+                    if (s->size() == q.size() && k < s->size() && glm::distance((*s)[k], centre) < near)
+                    {
+                        near  = glm::distance((*s)[k], centre);
+                        match = s;
+                    }
+                }
+                if (match && k < q.size() && it->second.builtTime == cl.time) // (built for the fist read)
+                {
+                    float shape = 0.f;
+                    for (int o = -6; o <= 6; o++)
+                    {
+                        const za::SizeT i = k + static_cast<za::SizeT>(o); // (wraps past q.size() below 0)
+                        if (i < q.size() && (o <= -3 || o >= 3))
+                        {
+                            shape = za::max(shape, glm::distance(q[i], (*match)[i]));
+                        }
+                    }
+                    t.lagFrames[phase]++;
+                    t.lagSum[phase] += shape;
+                    t.lag[phase][0]   = za::max(t.lag[phase][0], glm::distance(q[k], centre));
+                    t.lag[phase][1]   = za::max(t.lag[phase][1], shape);
+                    t.matchOff[phase] = za::max(t.matchOff[phase], near);
+                }
+            }
+            t.srvHist[1] = t.srvHist[0];
+            t.srvHist[0] = lr->p;
+            if (t.frames == snapTo)
+            {
+                const char* names[4] = {"still", "walking", "turning smoothly", "after a snap turn"};
+                const auto  mean     = [&](int p) { return t.lagFrames[p] ? t.lagSum[p] / t.lagFrames[p] : 0.f; };
+                for (int p = 0; p < 4; p++)
+                {
+                    Con_Printf(
+                        "%s: carried piece %s: its point %.2f units off the drawn fist, its points %.2f off the "
+                        "server's with its hand there on average, %.2f at most (that tick's hand %.2f off; %d "
+                        "frames)\n",
+                        touchTestName,
+                        names[p],
+                        t.lag[p][0],
+                        mean(p),
+                        t.lag[p][1],
+                        t.matchOff[p],
+                        t.lagFrames[p]);
+                    t.tally.check(t.lagFrames[p] > 0 && t.lag[p][0] < touchCarryLag,
+                                  touchTestName,
+                                  va("carried, %s: its point in the drawn fist (%.2f units off it, at most %.1f)",
+                                     names[p],
+                                     t.lag[p][0],
+                                     touchCarryLag));
+                    if (p == 1 || p == 2)
+                    {
+                        t.tally.check(mean(p) < touchCarryShape,
+                                      touchTestName,
+                                      va("carried, %s: the piece drawn with the fist, not a tick off it (%.2f units "
+                                         "off the server's with its hand there on average, at most %.1f)",
+                                         names[p],
+                                         mean(p),
+                                         touchCarryShape));
+                    }
+                }
+                Cbuf_AddText("vr_mock_button main grip 0\n");
                 next(99);
             }
             break;

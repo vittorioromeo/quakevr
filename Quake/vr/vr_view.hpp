@@ -357,6 +357,10 @@ bool embedPinProbe(int hand, bool& on, bool& byHandle, int& spot);
 // the bore: the side the cylinder hangs out on).
 [[nodiscard]] glm::vec3 revolverChamber(int hand, int chamber, float back);
 [[nodiscard]] glm::vec3 revolverOutward(float swing);
+// propguns2: the heavy revolver entity `ent` drawn swung out not in a hand this frame (setupWorldRevolvers): `gun` its
+// entity as drawn (for its model space), `swing` its crane's swing (degrees) and `chamber`'s point as revolverChamber
+// gives a hand's (`back` along the bore from the cylinder's back face). False if it is not drawn so.
+bool worldRevolverChamber(int ent, int chamber, float back, ViewEntity& gun, float& swing, glm::vec3& at);
 
 // A gun model's loading port in its model space (frame 0; +x forward, +y left, +z up), moved by its Load Point offsets:
 // its point, the way a round goes in (a unit vector) and its opening's outward way (one), the super shotgun's turned
