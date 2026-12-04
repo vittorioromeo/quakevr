@@ -1,0 +1,11 @@
+# ogre_gate_e3m2: his 2026-12-05 report (docs/vr-port/ROUND26.md, "ogreinvis"). You stand by e3m2's teleporter exit pad,
+# as in his quicksave. The vault's ogre is put the way his save had it: half through the see-through teleporter below
+# (vr_portals_monster_stick: its torso 18 units past the gate's plane, never carried). At its first tick the safety net
+# must carry it out onto the pad, whole: never seen in part on the pad, and never unhittable. Shoot it: it bleeds and dies.
+# Debug > Tests, Teleporters: "Check The Monsters" must print 0 flagged.
+title E3M2: the vault ogre stuck half through the teleporter comes out whole on the pad
+map e3m2
+start 121 538 24 -170
+give "Super Shotgun" main
+cmd vr_portals_monster_stick monster_ogre 0 18
+hint The ogre comes out on the pad in front of you, whole. Shoot it: it bleeds and dies. Debug > Tests: Check The Monsters prints 0 flagged.
