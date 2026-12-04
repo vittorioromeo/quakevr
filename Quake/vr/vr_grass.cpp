@@ -54,6 +54,14 @@ constexpr za::U32 MAX_INSTANCES = 180000u;
 constexpr float BASE_BLADES_PER_SQ_UNIT = 1.f / 46.f;
 // Underwater-only seabed textures are slightly sparser than lush land turf.
 constexpr float UNDERWATER_SEABED_DENSITY_SCALE = 0.55f;
+// Kelp grows in patches on a fraction of the water floor, thinner than land grass (e2m3 had 42.9k kelp blades
+// of 45.7k, a carpet over every submerged rock): patches of value noise KELP_PATCH_CELL wide, kelp where the noise
+// is above KELP_PATCH_CUT (about a quarter of the floor), and KELP_KEEP of those blades.
+constexpr float KELP_PATCH_CELL = 112.f;
+constexpr float KELP_PATCH_CUT  = 0.62f;
+constexpr float KELP_KEEP       = 0.55f;
+// Swamp, bog and mud floors (id's wswamp*) sparser than turf: SWAMP_KEEP of their blades.
+constexpr float SWAMP_KEEP = 0.45f;
 
 constexpr int MAX_EMITTERS      = 64;
 constexpr int MAX_IMPULSES      = 16;
@@ -254,11 +262,12 @@ enum class SurfaceKind : za::U8
     }
 
     // Primary land grass / moss / turf / earth textures across id1, Hipnotic, Rogue, AD, Copper, Dwell, Quoth, Honey.
+    // (Not "vine": id's vine1_2 is a wall texture; its rare floor faces looked like stray grass on stone.)
     static constexpr const char* kLandGrass[] = {
         "grass",     "moss",   "turf",    "ground1_1", "ground1_2", "ground1_5", "ground1_6", "ground1_7", "ground1_8",
         "earth",     "meadow", "foliage", "clover",    "fern",      "soil",      "mud",       "swamp",     "bog",
-        "overgrown", "dirt",   "sod",     "lawn",      "vine",      "weed",      "hedge",     "bush",      "forest",
-        "jungle",    "peat",   "loam",    "leaf",      "leaves",    "lichen",    "briar",     "ground",
+        "overgrown", "dirt",   "sod",     "lawn",      "weed",      "hedge",     "bush",      "forest",    "jungle",
+        "peat",      "loam",   "leaf",    "leaves",    "lichen",    "briar",     "ground",
     };
     for (const char* kw : kLandGrass)
     {
@@ -313,6 +322,26 @@ enum class SurfaceKind : za::U8
 [[nodiscard]] float hashFloat(za::U32 seed)
 {
     return static_cast<float>(hashU32(seed) & 0x00ffffffu) * (1.f / 16777216.f);
+}
+
+// Smooth value noise in [0, 1) over the floor plane, cells `cell` units wide: the kelp's patches.
+[[nodiscard]] float patchNoise(const float x, const float y, const float cell, const za::U32 seed)
+{
+    const float fx       = x / cell;
+    const float fy       = y / cell;
+    const float ix       = za::floor(fx);
+    const float iy       = za::floor(fy);
+    float       tx       = fx - ix;
+    float       ty       = fy - iy;
+    tx                   = tx * tx * (3.f - 2.f * tx);
+    ty                   = ty * ty * (3.f - 2.f * ty);
+    const za::U32 cx     = static_cast<za::U32>(static_cast<za::I32>(ix));
+    const za::U32 cy     = static_cast<za::U32>(static_cast<za::I32>(iy));
+    auto          corner = [&](const za::U32 dx, const za::U32 dy)
+    { return hashFloat((cx + dx) * 73856093u ^ (cy + dy) * 19349663u ^ seed); };
+    const float a = corner(0u, 0u) + (corner(1u, 0u) - corner(0u, 0u)) * tx;
+    const float b = corner(0u, 1u) + (corner(1u, 1u) - corner(0u, 1u)) * tx;
+    return a + (b - a) * ty;
 }
 
 [[nodiscard]] const texture_t* surfaceTexture(const qmodel_t* model, const msurface_t* surf)
@@ -517,6 +546,7 @@ void buildForWorld(const qmodel_t* model)
         SurfaceKind kind{SurfaceKind::None};
         float       area{0.f};
         int         texSlot{-1}; // its state.matchedTextures entry
+        float       keep{1.f};   // the share of its land blades kept (swamp floors sparser)
     };
     za::Vector<CandidateSurface> candidates;
     za::Vector<glm::vec3>        poly;
@@ -583,7 +613,8 @@ void buildForWorld(const qmodel_t* model)
             state.matchedTextures.pushBack(MatchedTexture{tx, 0, 0, kind == SurfaceKind::UnderwaterOnly});
         }
         ++state.matchedTextures[static_cast<za::SizeT>(texSlot)].surfaces;
-        candidates.pushBack(CandidateSurface{i, kind, area, texSlot});
+        const bool swampy = containsCI(tx->name, "swamp") || containsCI(tx->name, "bog") || containsCI(tx->name, "mud");
+        candidates.pushBack(CandidateSurface{i, kind, area, texSlot, swampy ? SWAMP_KEEP : 1.f});
     }
 
     state.matchedSurfaces = static_cast<za::U32>(candidates.size());
@@ -675,6 +706,13 @@ void buildForWorld(const qmodel_t* model)
                 }
                 const bool isWater = (leaf->contents == CONTENTS_WATER);
                 if (!isWater && cand.kind == SurfaceKind::UnderwaterOnly)
+                {
+                    continue;
+                }
+                // Kelp only in its patches and thinner; swamp floors sparser.
+                if (isWater ? (patchNoise(pos.x, pos.y, KELP_PATCH_CELL, 0x6b656c70u) < KELP_PATCH_CUT ||
+                               hashFloat(s0 + 11u) > KELP_KEEP)
+                            : hashFloat(s0 + 11u) > cand.keep)
                 {
                     continue;
                 }
