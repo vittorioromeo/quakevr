@@ -1711,6 +1711,20 @@ bool isRagdoll(int num)
     return ragdollOf(num) != nullptr;
 }
 
+bool ragdollFallStats(int num, float& launched, float& flail, float& spin)
+{
+    const RagdollBodies* r = ragdollOf(num);
+    if (!r || !r->active.on)
+    {
+        return false;
+    }
+    const ragactive::Fall& f = r->active.fall;
+    launched                 = f.launched;
+    flail                    = f.flailMost;
+    spin                     = f.spinMost;
+    return true;
+}
+
 bool activeKind(const edict_t* ent)
 {
     return ent && !ent->free && activeClassOf(ent) != nullptr;

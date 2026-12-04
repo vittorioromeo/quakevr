@@ -59,6 +59,7 @@ struct Tuning
     float minOut{0.35f};     // the way out's share off the wall at least (0..1)
     float outSpeed{150.f};   // units/s straight off the wall at least (0: none)
     float ledge{16.f};       // units: a wall rises at least this far over his box's top where met (0: any)
+    float propLedge{8.f};    // units: a prop's top at least this far over his feet where met (impacts)
     float grace{0.5f};       // s: none this soon after swimming, a water jump, a mantle or a hold
     float up{240.f};         // units/s up
     float stamina{15.f};     // its cost from the melee's pool
@@ -114,6 +115,11 @@ void bankShot(const Tuning& t, const float* inVel, const float* n, const float* 
 // Server: a wall jump by `player` (pmove's EdictBody hook): the stamina paid, the grunt, the foot's knock, his client
 // told. Returns the share of the cost paid.
 float serverKicked(edict_s* player, const Kick& k);
+
+// (impacts) Server, the game's (vr_melee_bash.cpp): the player (`playerOfs`, an edict's prog offset) kicked off the
+// live monster `monsterOfs` at `at` along `dir` (into it): a one-handed shove on it, its push and damage times
+// `strength` (vr_walljump_enemy_shove): a stagger, rarely a fall.
+void gameShove(int playerOfs, int monsterOfs, const glm::vec3& at, const glm::vec3& dir, float strength);
 
 // (sysprefs2, A Loco 11) What a wall's trace met (pmove::Body::traceWallJump).
 struct WallMet

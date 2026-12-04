@@ -16,6 +16,7 @@
 #include "gview/vr_kdtrig.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
 #include "vr_dmgflags.h"
 
 namespace
@@ -2863,6 +2864,30 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 		}
 		// float roll = random();
 		roll = qbi::random ();
+		// impacts: a slide's or a shoulder charge's knock taken as a shove's (VR_Knockdown_Tackle: over a ledge as a
+		// shove sends one, turning and flailing; else down as a stagger losing its balance), not the old topple.
+		if (i == G->FL_CLIENT_) // (VR_KDT_TACKLE)
+		{
+			const float tPush = qbi::min_ (1.5f, qbi::max_ (0.600000024f, 0.600000024f * xStrike)) * pushK;
+			const float tLaunch = qbi::min_ (450.0f, 150.0f + 100.0f * xStrike * qbi::max_ (0.5f, pushK));
+			if (qc::VR_Knockdown_Tackle (m, dir, tPush, tLaunch, chance, roll) == 2.0f)
+			{
+				m.set (&qfields::vr_kdt_next,
+				       E (m)->vr_kd_until + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_cooldown)));
+				m.set (&qfields::vr_kdt_fired, i + 1.0f);
+				m.set (&qfields::vr_kdt_fired_time, G->time);
+				m.set (&qfields::vr_kdt_bump, 2.0f);
+				if (loud != 0.0f)
+				{
+					Con_Printf ("kdtrig: tackle on %s: down as a shove (%s, push %.2f, launch %.0f)\n",
+					            E (m)->classname.c_str (),
+					            game::Str (about).c_str (),
+					            tPush,
+					            tLaunch);
+				}
+				return 2.0f;
+			}
+		}
 		// if(roll < chance)
 		if (roll < chance)
 		{

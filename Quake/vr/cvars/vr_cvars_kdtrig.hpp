@@ -21,6 +21,7 @@ extern cvar_t vr_kdtrig_flung;
 extern cvar_t vr_kdtrig_tackle;
 extern cvar_t vr_kdtrig_tackle_runup;
 extern cvar_t vr_kdtrig_tackle_feel;
+extern cvar_t vr_kdtrig_tackle_shove;
 extern cvar_t vr_kdtrig_resist_size;
 extern cvar_t vr_kdtrig_debug;
 extern cvar_t vr_kdtrig_test;
