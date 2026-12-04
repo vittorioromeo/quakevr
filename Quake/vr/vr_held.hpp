@@ -285,6 +285,10 @@ void resetClientState();
 // (negative: sunk in); the worst of them on a last line.
 void carryCheck_f();
 
+// The last vr_carry_check's drawn fist gap for hand `h` (1 main, 0 off), in cm (negative: sunk in); 999 when that check
+// found nothing held in it (the tests: vr_bayonet3_test.cpp reads it the frame after asking for a check).
+[[nodiscard]] float lastCarryCheckGap(int h);
+
 // vr_held_report (the tests: attach_test.sh): for each hand, what the server says it carries (STAT_QVR_CARRY*), the entity
 // drawn in it last frame and whether it was (`held_report: off|main carried= ent= drawn= model= x_in_hand= inview=`): its
 // model's +x in the hand (forward, left, up) and how many of its drawn box's corners were in the view last drawn.

@@ -3485,6 +3485,14 @@ mem::Reset heldClientStateReset{"held", mem::ResetEvent::ClientState, mem::Reset
 
 void carryCheck();
 
+// The last vr_carry_check's drawn fist gaps (cm; 999 nothing held), by hand (0 off, 1 main): lastCarryCheckGap.
+float carryCheckGaps[2]{999.f, 999.f}; // seat-shared: a local game's test read-out (vr_carry_check measures EDICT 1)
+
+float lastCarryCheckGap(int h)
+{
+    return h == 0 || h == 1 ? carryCheckGaps[h] : 999.f;
+}
+
 void carryCheck_f()
 {
     if (!sv.active || cls.state != ca_connected)
@@ -3524,8 +3532,9 @@ void carryCheck()
         return glm::degrees(za::acos(glm::clamp(c, -1.f, 1.f)));
     };
     float    worstApart = 0.f, worstTurn = 0.f, worstGap = -999.f, worstWorld = 0.f;
-    int      count  = 0;
-    edict_t* player = EDICT_NUM(1);
+    int      count    = 0;
+    edict_t* player   = EDICT_NUM(1);
+    carryCheckGaps[0] = carryCheckGaps[1] = 999.f;
     for (int h = 1; h >= 0; h--)
     {
         const int ent      = cl.stats[h == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
@@ -3609,6 +3618,7 @@ void carryCheck()
         fistInWorld(h, svHandPos, svHandAngles, spheres);
         const bool  havePhys = fistContact(ed, spheres, 64.f * m2u, physGap);
         const float gap      = haveDrawn ? drawnGap.gap / m2u * 100.f : 999.f;
+        carryCheckGaps[h]    = gap;
         Con_Printf(
             "carry check: %s hand holds %d (%s%s): in the hand, drawn %.2f cm %.1f deg off the physical; fist gap drawn "
             "%.2f cm, physical %.2f cm; in the world %.2f cm apart (the controller %.2f cm off the server's hand)\n",
