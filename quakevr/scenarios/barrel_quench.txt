@@ -1,0 +1,11 @@
+# barrel_quench: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". quench2 (ROUND26.md, "quench2"):
+# a glowing barrel dipped in vrtesthall's pool is quenched as a hot blade is; shots under water add no heat
+# (Quake/vr/vr_gunfx.cpp muzzleWet / quenchAt; Misc/quakevr/barrelquench_test.py).
+title vrtesthall's pool: quench a red-hot barrel
+map vrtesthall
+start 160 -256 24 0
+god
+notarget
+give "Nailgun" main
+give "Shotgun" off
+hint The pool is ahead. Fire the nailgun until its barrel glows red, then dip the muzzle in the water: a hiss, a puff of steam and a buzz, and the glow is gone at once. Fire it with the muzzle under water: it never heats. Out of the water it heats as before; a barely warm barrel (one shotgun shot) hisses more quietly.

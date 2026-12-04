@@ -22426,3 +22426,22 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+
+## quench2: hot barrels quenched in water (branch `agent/quench2`, his VR note 2026-12-04 19:50)
+
+- **What**: with Barrel Heat on (`vr_gunfx_heat`, default 1), a held gun's muzzle going into water or slime (a current
+  is water; lava quenches nothing) quenches its barrel as a hot blade is quenched (QC VR_HotBlade_HandTick): if it was
+  glowing (heat over 0.15) one hiss (`vr/blade_quench.wav` at `vr_hotblade_sound`), the blade's steam (BigSmoke 6,
+  Smoke 4) and a 0.25 s 90 Hz buzz, all scaled 0.4..1 by the glow's share; the heat then falls full to cold in 0.25 s
+  (`kQuenchSeconds`) and no wisps smoke under water. Once per dip (`HandState::wet`, the muzzle's state last frame).
+  A shot with the muzzle under water adds no heat (yours, and other players' barrels as drawn here). `vr_gunfx_heat` 0:
+  nothing changes. Code: Quake/vr/vr_gunfx.cpp `muzzleWet`, `quenchAt`, `heatEffects(..., wet)`, `handFrame`.
+- **Not covered**: dropped/lying guns (their barrel heat is not kept once out of the hand, so they never glow); other
+  players' barrels are not quenched as they go under (their heat is only stepped at their shots); the muzzle wisps and
+  after-smoke of the shot itself still draw under water, as before.
+- **Debug**: `vr_debug_gunfx 1` adds `gunfx quench hand H wid W heat X vol V`; `vr_debug_gunfx 2` prints the muzzle's
+  point and wet state every frame.
+- **Test**: `Misc/quakevr/barrelquench_test.py <agent> [--flat]` (vrtesthall, the pool): 9/0 VR mock and 9/0 flat:
+  nailgun +0.1 a shot dry; dunked at 0.8 one quench (vol 0.86), cold 0.25 s after its last shot; 51 nails under water
+  all heat 0, no second quench; dry again +0.1 a shot; a 0.35 shotgun barrel's quench quieter (0.54); Barrel Heat off
+  no quench. gunfx_test wisps 8/0, player 16/0. Checklist scene `barrel_quench`.
