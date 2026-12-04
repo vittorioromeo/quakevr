@@ -22568,3 +22568,25 @@ moving and turning.
 ## monkeybars3 (2026-12-04): Beat 5 monkey bars another 20% closer
 - The twin poles in vrropesdemo Beat 5 moved from X = +-18 to +-14.4: gap 36 -> 28.8 units (-20%); size, length (Y 2152..2424), z and the platforms are unchanged, so the first and last bar reach is as before. Generator `make_vrropesdemo_map.py` (poles and their gantry mounts), map recompiled; the Tarzan test's grab placement in `vr_climbrope_cut.inc` moved to x 14.4. `vr_rope_info` in game: ent 32/33 at x -14.4 / 14.4.
 - Not proven: `vr_rope_wall_test vrropesdemo_tarzan` (flat 1/3: "cut Beat 4 rope" fails) and `_swing` (VR "took rope"; flat landing 1702) fail the same on the unchanged map (origin/next c26a31eac), so they cannot show the jump-off or the grab here; the jump-off at the lower platform lies away from the bars (X unchanged). No screenshot of the bars (a noclip walk missed them).
+
+## ropedemoreg: the Tarzan tests' inputs no longer wait behind a script's waits (branch agent/ropedemoreg, 2026-12-04)
+
+monkeybars3 saw `vr_rope_wall_test vrropesdemo_tarzan` flat 1/3 ("cut Beat 4 rope") and `vrropesdemo_swing` VR
+"took Beat 4's rope" / flat landing Y ~1700 on origin/next. Not a regression: origin/next (99094c912) passes all three
+(7/0, 6/0, 6/0) run the usual way (`map vrropesdemo;wait10;vr_rope_wall_test ...` with `-QuitOn`, or straight after
+`map`); no bisect was needed (ae3e2a153..next changed only vr_rope_touch_test, the checklist and Beat 5's bars).
+
+- **Cause**: monkeybars3's scripts ended `vr_rope_wall_test ...;wait3000;toggleconsole;quit`. run.sh writes a script as
+  autoexec.cfg with each wait a line of its own, so the tests' inputs, queued with Cbuf_AddText (+forward, +attack,
+  +jump, the dagger's give, the mock hand), ran after those 3000 waits: the dagger never swung (no cut), the jump never
+  came, and in VR the grip's bind (`+graboff`, LSHOULDER, added by Key_Event at the end of the command text) never took
+  the rope. Reproduced exactly with that shape on next.
+- **Fix** (the tests only, vr_climbrope_cut.inc): `sendNow` runs a test's input lines at once (Cmd_ExecuteString, as
+  the box3d and floorcal tests do); the VR swing test sends `+graboff`/`-graboff` with its mock grip, as
+  crate_grip_test.sh does (the bind itself still queues behind the waits). The run's numbers are unchanged (flat landed
+  Y 2439.7, VR 2427.2 z 116). Bars and geometry unchanged.
+- **Open**: any script-driven mock test's grip or button bind still runs only after the script's queued waits (vr_input.cpp
+  keyEvent puts controller binds first only for vr_motion_play). Putting them first for the mock backend too would match
+  the headset, but changes every script that leans on the current order: not done here.
+- **Tests**: vrropesdemo_tarzan flat 7/0, vrropesdemo_swing flat 6/0 and VR 6/0, three runs each, and also with the
+  trailing wait3000 (before the fix 1/3, 5/1, 1/1); vr_rope_touch_test 24/0, vr_rope_cut_test 27/0, rope_climb_test.sh all 11 plays pass (after merging origin/next 6f0e5199f).
