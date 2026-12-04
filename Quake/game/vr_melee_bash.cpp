@@ -4956,16 +4956,96 @@ namespace qvr::walljump
 // the enemy ... slightly pushed back or slightly staggered ... the same effect as a one-handed shove"): the player's wall
 // jump off a live monster is a one-handed shove on it (VR_Bash_Hit: its push, its pain, its knockdown's roll: a stagger,
 // rarely a fall), its push and damage times `strength`; the player's own run carries none (he leaves it).
-void gameShove (int playerOfs, int monsterOfs, const glm::vec3& at, const glm::vec3& dir, float strength)
+// wallreact (his words 2026-12-04: "You should always have a reaction on the enemy, like a slight stagger or walking back
+// or just the animation where you get staggered ... some wall jumps of enemies absolutely do nothing"): the shove's pain
+// is the monster's own, and many shrug off 5-7 damage (`random()*200 > damage`: a fiend 97% of the time, a death knight
+// 80%, a shambler 98%, a scrag 90%; a zombie under 9 always). With `react`, a shove that began neither its pain animation
+// (its frame unchanged: T_Damage's FoundTarget only sets its think) nor a knockdown calls its pain again, harder each
+// try, until its animation begins (each of its gates passed by the last); none (no pain function, or none plays), a
+// steady ragdoll stagger (balance 1: no fall) where it can stagger; else a short shove back.
+int gameShove (int playerOfs, int monsterOfs, const glm::vec3& at, const glm::vec3& dir, float strength, bool react)
 {
 	QCPP_VM ();
 	if (playerOfs <= 0 || monsterOfs <= 0 || strength <= 0.0f || E (monsterOfs)->health <= 0.0f)
 	{
+		return 0;
+	}
+	static constexpr float flinchDamage[] = {20.0f, 60.0f, 200.0f, 450.0f}; // (a zombie's 9..25: no fall; the rest pass)
+	static constexpr float flinchHold = 0.5f; // s: its attack held off after it
+	const Ent m (monsterOfs);
+	const Ent selfWas = G->self;
+	const float frameWas = E (m)->frame;
+	const bool downWas = E (m)->vr_knockdown != 0.0f;
+	G->self = Ent (playerOfs);
+	qc::VR_Bash_Hit (m, at, dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 0.0f, strength, strength);
+	int r = 0;
+	r |= E (m)->frame != frameWas ? qvr::walljump::reactPain : 0;
+	r |= !downWas && E (m)->vr_knockdown != 0.0f ? qvr::walljump::reactKnock : 0;
+	if (react && r == 0 && !downWas && E (m)->health > 0.0f && !E (m)->vr_knockdown)
+	{
+		if (E (m)->th_pain.bits () && !(float)((int)E (m)->flags & (int)G->FL_CLIENT_))
+		{
+			for (const float dmg : flinchDamage)
+			{
+				const float before = E (m)->frame;
+				G->self = m;
+				m.set (&qfields::pain_finished, 0.0f);
+				QCALLD (E (m)->th_pain, playerOfs, dmg);
+				G->self = Ent (playerOfs);
+				if (m.ed ()->free || E (m)->frame != before)
+				{
+					r |= qvr::walljump::reactFlinch;
+					break;
+				}
+			}
+			if (!m.ed ()->free)
+			{
+				m.set (&qfields::attack_finished, qbi::max_ (E (m)->attack_finished, G->time + flinchHold));
+			}
+		}
+		if (r == 0 && !m.ed ()->free && bi::ragdollcanstagger (m) != 0.0f &&
+		    qc::VR_Knockdown_Stagger (m, dir, strength, 1.0f) != 0.0f)
+		{
+			r |= qvr::walljump::reactStagger;
+		}
+		if (r == 0 && !m.ed ()->free)
+		{
+			qc::VR_Push (m, dir, 260.0f * strength, 70.0f * strength); // (half the shove's 520: its weight's share)
+			m.set (&qfields::attack_finished, qbi::max_ (E (m)->attack_finished, G->time + flinchHold));
+			r |= qvr::walljump::reactPush;
+		}
+	}
+	G->self = selfWas;
+	return r;
+}
+
+void gameTestState (int monsterOfs, int playerOfs, int state)
+{
+	QCPP_VM ();
+	if (monsterOfs <= 0 || playerOfs <= 0 || (state != 1 && state != 2))
+	{
 		return;
 	}
+	const Ent m (monsterOfs);
 	const Ent selfWas = G->self;
-	G->self = Ent (playerOfs);
-	qc::VR_Bash_Hit (Ent (monsterOfs), at, dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 0.0f, strength, strength);
+	G->self = m;
+	if (state == 1 && E (m)->th_walk.bits ())
+	{
+		QCALLD (E (m)->th_walk);
+	}
+	else if (state == 2)
+	{
+		m.set (&qfields::enemy, Ent (playerOfs));
+		m.set (&qfields::goalentity, Ent (playerOfs));
+		if (E (m)->th_melee.bits ())
+		{
+			QCALLD (E (m)->th_melee);
+		}
+		else if (E (m)->th_missile.bits ())
+		{
+			QCALLD (E (m)->th_missile);
+		}
+	}
 	G->self = selfWas;
 }
 } // namespace qvr::walljump

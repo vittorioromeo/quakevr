@@ -21449,6 +21449,45 @@ the wall".
   - `verlet::collide`: safe corner `pushOut`, `startsolid` recovery from previous neighbor, and 2-pass segment-corner resolution that snaps unpinned endpoints onto the clear face when the normal push is blocked by a slab.
   - `startRider` clamps initial `rd.bob` with `bobStopped(rd, low)`; `layRider` computes `aim` before clearing `rd.wrapped` and runs a laid-segment clearance fallback for any solid intersection `wrapPivot` didn't resolve.
 - **Tests**: `vr_rope_wall_test vrropesdemo` 3/0 (0.00 u max over 1677 frames, 0 solid points, `wrapped=1` under catwalk); `vr_rope_wall_test e4m1` 3/0 (0.00 u / 1443 frames); `vr_rope_wall_test e1m1` 3/0 (0.00 u / 1679 frames); `vr_rope_touch_test` 14/0; `vr_lookout_test` 5/0; `vr_rope_flat_test` 11/2 (pre-existing on `origin/next`, identical with `vr_rope_wrap 0`). Screenshot: `scratch/ropecollidefix_check.png`.
+## wallreact: every wall jump off an enemy makes it react; wall jumps push crates (branch agent/wallreact, 2026-12-04)
+
+His notes (12-04): "some wall jumps of enemies absolutely do nothing"; "Wall jumping of props like crates should also
+impart some force on the crates ... a few wall jumps should result in them toppling. At the moment, they are completely
+static."
+
+- **Why some enemy wall jumps did nothing** (vr_walljump_react_test, 9 monsters x standing / kicked high / walking /
+  attacking, `vr_walljump_enemy_react 0` = before: 25 of 36 reacted):
+  1. *Kicked high* (his waist over its head, his box's lower part meeting it: every grunt, enforcer, dog, knight, fiend,
+     zombie case): serverKicked looked for the kicked entity with a line at his waist only, which passed over the
+     monster: no shove, no body thud, nothing. Now (`kickedByBox`) his box along the kick finds it when the line misses.
+  2. *Its pain shrugged off*: the shove's 5-7 damage meets the monsters' own pain gates (`random()*200 > damage`: a fiend
+     97% of the time, a shambler `*400`, a death knight `*30`, a scrag `*70`, a zombie under 9 always). A fiend or a
+     shambler mid-attack with no knockdown roll (or the knockdown chance at 0: stamina spent, vr_knockdown 0) did
+     nothing visible (before: fiend attacking and shambler attacking had reaction 0).
+- **Now** (`vr_walljump_enemy_react`, default 1; Tunables > Movement > Wall Jumps, "Enemies Always React"; 0 = before):
+  gameShove (vr_melee_bash.cpp) runs the one-handed shove as before, then judges it: its frame changed (a pain
+  animation began; T_Damage's FoundTarget only sets its think) or a knockdown began. Neither: its pain called again with
+  20, 60, 200, 450 damage (pain_finished cleared each time) until its frame changes (a zombie's 9..25: no fall; the
+  last passes every gate), its attack held off 0.5 s; no pain function or none plays: a steady ragdoll stagger
+  (VR_Knockdown_Stagger, balance 1) where it can stagger; else a short shove back (VR_Push 260 u/s times the strength,
+  its weight's share). gameShove returns the React bits (1 pain, 2 knockdown, 4 pain again, 8 stagger, 16 shove back);
+  vr_walljump_debug 1 prints them per kick.
+- **Props** (`vr_walljump_prop_push`, default 1, "Push Off Props"; 0 = before): the prop his foot meets (footOnWall's
+  trace, the dust point; else the one kicked) gets box3d::push at that point along the kick: its point given 1.75 x his
+  speed into it (150 u/s at least) times the setting, against his 80 kg (a heavy prop takes little, never into what
+  holds it). A low point slides it, a high one tips it.
+- **Tests** (Debug > Tests): `vr_walljump_react_test [first] [last]` 102/0, 33 of 36 reacted, 3 skipped (no wall jump
+  at all off an ogre, death knight or shambler with his waist over its head: pmove's own, not judged; see Open).
+  Before: 88/11 (8 high kicks "off 0", fiend and shambler attacking reaction 0). Every humanoid case shows pain +
+  knockdown; fiend attacking: pain again; kicked high: found by his box. `vr_walljump_prop_test` 12/0 (40 kg crates):
+  the stack's middle crate kicked: kick 1 shifts it 4.2 u (top 0.6 u, not toppled), kick 2 5.8 u (top tilts 16 deg),
+  kick 3 the middle crate flies out and the top falls 31 u; the single crate kicked once moves 38 u (tips over: the test
+  height puts the foot near its top; at prop_push 0.85 it slides ~5 u without tipping). Before (prop_push 0): 10/3,
+  nothing moves. walljump_ent_test 12/0 (now runs with prop_push 0: its crate kept still), walljump_rest_test 16/0,
+  walljump_test 81/0 (VR mock).
+- **Open**: in the tests a wall jump never happens with his waist over the head of an ogre, death knight or shambler,
+  nor off a crate whose bottom is 32+ units up (the stack's top crate); the box placement 4 u off its face meets it
+  (blocked) but pmove's wall test does not fire. Not this task's; the prop test kicks the stack's middle crate.
 
 ## bayonet7: his config's axe sat in the loose bayonet's slot: no handle, no tip (branch agent/bayonet7, 2026-12-04; item 2 PARTIAL)
 
@@ -21579,3 +21618,26 @@ Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-
   matched as the menu matches them: the line without its trailing `{test:}`/`{tags:}`), with their section, and the count of
   stale ones (`--all` lists those too). Read only. Use it instead of the ticks file's tail when picking fails to triage.
 - Not changed: the ticks file format and writeTicks (a retired line's fail is his data; dropping it is his call).
+
+## flatcutcarryfix: cut rope never stays attached to hand in flatscreen or while climbing (branch agent/flatcutcarryfix, 2026-12-04)
+
+- **Root cause** (reproduced in `vrropesdemo` Beat 4 -> Beat 5 in `-flatscreenmode` before fix: `STRAY CARRY rope 42 loose=1 carryClient=0 carryHand=0 carryPoint=11`, minDist 2.7 u from hand, visually verified in `scratch/flatcutcarryfix_repro5.png` as a twisted orange rope hanging out of the left hand while gripping the Beat 5 monkey bar):
+  1. In flatscreen (`vr_client.cpp` `gripping(hand)`), both grip bits (`VRBITS0_OFFHAND_GRABBING` / `VRBITS0_MAINHAND_GRABBING`) are permanently synthesized `true` so weapons don't auto-drop.
+  2. When a rope cut created a loose piece while climbing (`climb::ropeSplit` -> `cutReleased`), `cutReleased` unconditionally set `r->carryClient = client` without checking `hull::isFlat(pl)` or `climb::handFree(pl, hand, false)`.
+  3. `carryHold` only dropped `carryClient` when `!(move->vrBits0 & carryGrabBit[r.carryHand])` — never true in flatscreen, and never checking `climb::gripHold` or `climb::handFree` even in VR. Thus the loose piece remained carried forever via `QVR_SVC_ROPECARRY` + client `throughFist`, even after jumping off and grabbing the Beat 5 monkey bars.
+- **Fix** (`Quake/vr/vr_climbrope_cut.inc`, `Quake/vr/vr_climbrope_touch.inc`, `Quake/vr/vr_climbrope.cpp`):
+  - `cutReleased` & `takeLoose`: VR-only (`!hull::isFlat(pl)`), require `r->loose`, free hand (`climb::handFree`), not climbing (`!climb::gripHold`), and no double-carry on the same hand.
+  - `carryHold`: drops `r.carryClient = -1` (and clears `r.sent` to flush `QVR_SVC_ROPECARRY slot=0` immediately) if `!r.loose`, `hull::isFlat(pl)`, grip released, `!climb::handFree(pl, r.carryHand, false)`, or `climb::gripHold(pl, r.carryHand, ...)`.
+  - Client `throughFist` & `carriedLine`: never attach a carried loose rope to a hand currently gripping a climbable rope/pole (`climb::ropeLine`).
+  - Added regression test `vr_rope_wall_test vrropesdemo_tarzan [shot]`.
+- **Tests**: `vr_rope_wall_test vrropesdemo_tarzan` 7/0 (screenshot `scratch/flatcutcarryfix_check.png` visually verified clean); `vr_rope_cut_test` 27/0; `vr_rope_touch_test` 14/0; `vr_rope_wall_test vrropesdemo` 3/0; `vr_rope_wall_test vrropesdemo_cut` 4/0; `vr_lookout_test` (`lookoutrope`) 5/0.
+
+
+## polechainmat: rusty/rugged dark blue-steel metal poles and forged-iron chains with bump/parallax relief (branch agent/polechainmat, 2026-12-04)
+
+- **Metal poles (`Pattern == 2`, `Quake/vr/vr_gfx_gl.cpp`, `vr_climbrope.cpp`, `vr_ladders.cpp`)**:
+  - Replaced flat `tubePattern(2)` multiplier with per-pixel `metalPoleShade()` + `metalPoleSample()`: dark weathered Quake blue-steel base (`albedo = {0.16, 0.23, 0.33}`), ragged crusty dark iron-oxide rust patches pooling around welded pipe collars (every 32 u with flanking seam grooves & bolt bumps), forged pitting & scratches, strong tangent-space normal perturbation, crevice AO, matte-rust vs glinting blue-steel specular/fresnel contrast, and 2-step desktop GL parallax (`#ifndef GL_ES`).
+- **Chains (`Pattern == 5 || (Pattern == 0 && Flat != 0)`, `Quake/vr/vr_gfx_gl.cpp`, `vr_coil.cpp`)**:
+  - Anchored per-link arc-length + deterministic per-link seed (`linkSeed + linkArc[j]`, scaled by wire radius) in `TubeRing::along.w` in `vr_coil.cpp:buildChain` so textures stay 100% locked to each individual chain link with zero world-space swimming.
+  - Added per-pixel `chainShade()` + `chainSample()` (shared across all `coil::Cord` chains: `vr_chain`, flail, holster, flashlight, cell cord) with forged wrought-iron hammer facets, deep corrosion pits, crusty mottled rust modulated by per-link `tubeWear` (`g.ambient.w` rust / `g.lamp.w` grime), beveled square-bar edges, strong tangent-space normal bump, crevice AO, roughness/specular contrast, and 2-step desktop GL parallax (`#ifndef GL_ES`).
+- **Tests**: `vr_multiview_check` (on `vrropesdemo`) 100/0 (99/99 twins built, 60 ported); `vr_rope_wall_test vrropesdemo` 3/0; `vr_rope_wall_test vrropesdemo_cut` 4/0; visual close-up + medium shots verified in `scratch/polechainmat_views.png`.

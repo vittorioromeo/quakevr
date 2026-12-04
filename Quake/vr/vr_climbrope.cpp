@@ -8246,19 +8246,26 @@ void wallTestFrame()
 
 void startCutSettleTest();
 void resetCutSettleTest();
+void startTarzanCarryTest(bool shot);
+void resetTarzanCarryTest();
 
 void wallTest_f()
 {
     if (!sv.active || !progs::bindings().isVrProgs || progs::fields().rope_length < 0)
     {
         Con_Printf(
-            "%s: FAIL usage: vr_rope_wall_test [x y z yaw length | e1m1 | vrropesdemo | vrropesdemo_cut] in flat-screen play "
-            "(-flatscreenmode), map e4m1, e1m1, or vrropesdemo\n",
+            "%s: FAIL usage: vr_rope_wall_test [x y z yaw length | e1m1 | vrropesdemo | vrropesdemo_cut | "
+            "vrropesdemo_tarzan] in flat-screen play (-flatscreenmode), map e4m1, e1m1, or vrropesdemo\n",
             wallTestName);
         testkit::verdict(wallTestName, 0, 1);
         return;
     }
     wallTest = WallTest{};
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo_tarzan"))
+    {
+        startTarzanCarryTest(Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "shot"));
+        return;
+    }
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo_cut"))
     {
         startCutSettleTest();
@@ -8310,6 +8317,7 @@ void serverReset()
     handSampler = HandSampler{};
     pauseTest   = PauseTest{};
     resetCutSettleTest();
+    resetTarzanCarryTest();
     for (auto& client : handsSeen)
     {
         for (HandSeen& h : client)
@@ -8340,6 +8348,12 @@ void throughFist(ClientRope& c)
     const za::SizeT n = c.shown.size();
     const int       k = c.carryPoint;
     if (c.carrySlot < 0 || c.carrySlot != cl.viewentity - 1 || n < 2 || k < 0 || static_cast<za::SizeT>(k) >= n)
+    {
+        return;
+    }
+    glm::vec3 climbAt, climbUp;
+    float     climbThick = 0.f, climbWeight = 0.f;
+    if (climb::ropeLine(c.carryHand, climbAt, climbUp, climbThick, climbWeight) && climbWeight > 0.f)
     {
         return;
     }
@@ -8467,9 +8481,9 @@ void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>
     else
     {
         s.wireRadius = m * 0.5f;
-        // (ropes7) A pole: dark varnished wood, or bare steel.
+        // (ropes7, polechainmat) A pole: dark varnished wood, or dark weathered Quake blue-steel iron.
         s.albedo = !c.pole   ? glm::vec3{0.42f, 0.32f, 0.2f}
-                   : c.metal ? glm::vec3{0.52f, 0.53f, 0.56f}
+                   : c.metal ? glm::vec3{0.16f, 0.23f, 0.33f}
                              : glm::vec3{0.33f, 0.2f, 0.1f};
         s.braid  = !c.pole && vr_rope_braid.value > 0.f; // (ropetex: a rope's strands)
     }
@@ -8821,6 +8835,10 @@ void serverFrame(bool worldRan)
     if (cutSettleTest.stage && worldRan)
     {
         cutSettleTestFrame(za::clamp(static_cast<float>(host_frametime), 0.f, 0.1f));
+    }
+    if (tarzanCarryTest.stage && worldRan)
+    {
+        tarzanCarryTestFrame();
     }
     if (idleTest.stage && worldRan)
     {
@@ -9812,6 +9830,12 @@ void parseCarry()
 
 bool carriedLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness)
 {
+    glm::vec3 climbAt, climbUp;
+    float     climbThick = 0.f, climbWeight = 0.f;
+    if (climb::ropeLine(hand, climbAt, climbUp, climbThick, climbWeight) && climbWeight > 0.f)
+    {
+        return false;
+    }
     for (auto& kv : clientRopes)
     {
         ClientRope& c = kv.second;

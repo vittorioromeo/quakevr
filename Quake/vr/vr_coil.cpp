@@ -255,14 +255,21 @@ void buildChain(const Style& style,
             lineAt(c + u, p, t, n);
             mid[j] = p + (turned ? glm::cross(t, n) : n) * (halfWid * za::sin(phi));
         }
-        const float     w       = za::clamp(c / za::max(length, 1e-3f), 0.f, 1.f) * 2.f;
-        const glm::vec3 ambient = w < 1.f ? glm::mix(light[0], light[1], w) : glm::mix(light[1], light[2], w - 1.f);
+        float linkArc[2 * (bend + 1) + 1];
+        linkArc[0] = 0.f;
+        for (int j = 0; j < loop; j++)
+        {
+            linkArc[j + 1] = linkArc[j] + glm::distance(mid[j], mid[(j + 1) % loop]);
+        }
+        const float     linkSeed = static_cast<float>(k % 97) * 19.37f * wireDrawn;
+        const float     w        = za::clamp(c / za::max(length, 1e-3f), 0.f, 1.f) * 2.f;
+        const glm::vec3 ambient  = w < 1.f ? glm::mix(light[0], light[1], w) : glm::mix(light[1], light[2], w - 1.f);
         glm::vec3       from;
         const glm::vec3 lamp  = lampAt(cp, numLights, from);
         const unsigned  id    = static_cast<unsigned>(k);
         const float     rust  = 0.2f + 0.65f * hash01(id * 2u + 1u);
         const float     grime = 0.35f * hash01(id * 2u + 7919u);
-        const auto      ring  = [&](int j, float radius)
+        const auto      ring  = [&](int j, float radius, float arc)
         {
             const int       a = (j + loop - 1) % loop, b = (j + 1) % loop;
             const glm::vec3 along = glm::normalize(mid[b] - mid[a]);
@@ -271,7 +278,7 @@ void buildChain(const Style& style,
             gfx::TubeRing& g      = out[at++];
             g.mid                 = glm::vec4{mid[j], radius};
             g.across              = glm::vec4{e, 0.f};
-            g.along               = glm::vec4{along, 0.f};
+            g.along               = glm::vec4{along, linkSeed + arc};
             const float patch = za::clamp(rust + 0.3f * za::sin(static_cast<float>(j) * 1.9f + static_cast<float>(k) * 2.3f),
                                           0.f,
                                           1.f);
@@ -279,13 +286,13 @@ void buildChain(const Style& style,
             g.lamp    = glm::vec4{lamp, grime};
             g.lampDir = glm::vec4{from, 0.f};
         };
-        ring(0, 0.f);
+        ring(0, 0.f, 0.f);
         for (int j = 0; j < loop; j++)
         {
-            ring(j, wireDrawn);
+            ring(j, wireDrawn, linkArc[j]);
         }
-        ring(0, wireDrawn);
-        ring(0, 0.f);
+        ring(0, wireDrawn, linkArc[loop]);
+        ring(0, 0.f, linkArc[loop]);
     }
 }
 

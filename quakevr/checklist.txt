@@ -20,6 +20,9 @@ Flat-screen: after a Body Calibration in VR, play flat-screen: the hands, guns a
 Flat-screen or VR: drop a nail pistol with a few shots left near an unarmed grunt: it fires them, throws the empty pistol away and never picks it up again while it is empty (nor does the grunt that saw it); an empty pistol you put down it picks up once, then throws away; reloaded, it is taken again. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_emptydrop}
 Flat-screen: jump and kick in the air: the leg stays out longer now and starts back only about 12 units over the floor; change Debug > Tunables > Flatscreen "Front Kick: Jumping Retract Height" (lower keeps it out longer) and check the leg follows it. {tags:flatscreen} {test:flatkick_jump}
 Flat-screen: jump kick held out, seen in third person and looking down at your own leg (try both legs with Front Kick leg): the foot's toes turn a little toward the middle, but the ankle is not bent inward; the sole stays square with the shin. {tags:flatscreen} {test:flatkick_jump}
+Flat-screen or VR: wall jump off the ogre several times, also jumping high so your feet hit its head and while it attacks you: every kick makes it react (a stagger, its pain flinch or a short shove back), never nothing {tags:vr,flatscreen,enemies} {test:walljump_ents}
+Flat-screen or VR: wall jump off the stack of crates a few times: each kick shoves the crate your foot hits, and after two or three kicks the top crate tips or falls off; a kick off the single low crate pushes it {tags:vr,flatscreen} {test:walljump_ents}
+Flat-screen: cut the Beat 4 Tarzan rope while climbing it in vrropesdemo, swing down and jump off onto the lower platform, then grab one of the Beat 5 monkey bars — the Tarzan swing works and no previously cut rope stays carried by or visually attached to either hand. {tags:flatscreen} {test:vrropesdemo}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -230,6 +233,7 @@ VR: in the start hub, on the lookout's deck a wooden doorway stands at the west 
 Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical chain climb, lava-gap chain swing, dagger pickup to cut the backlit doorway ropes, high horizontal rope mid-climb Tarzan cut down to the lower chasm platform, and twin parallel metal monkey bars to the finale shrine). {tags:vr,flatscreen} {test:vrropesdemo}
 VR or flat-screen: climb and swing the Beat 1 vertical chain at the start of vrropesdemo into the catwalk ledge, side pillars, walls, and floor — check that both the climbed upper chain and the free tail below your hands wrap around ledges and stay cleanly out of all solid geometry. {tags:vr} {test:vrropesdemo}
 VR or flat-screen: cut the doorway ropes in Beat 3 of vrropesdemo with the dagger and watch the cut halves fall against the walls and floor — they settle smoothly to stillness instead of wiggling or jittering perpetually. {tags:vr} {test:vrropesdemo}
+Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
 
 [10. VR: Weapons and reloading]
 ## Reloading

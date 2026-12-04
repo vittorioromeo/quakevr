@@ -73,9 +73,9 @@ constexpr float ghostAlpha   = 0.45f; // the toolgun's ghost, see-through (as it
 // flat play, a headset's body -- meet only the brush entities it has).
 constexpr float hiddenAlpha = 0.002f;
 
-// The look: the climbing poles' (vr_climbrope.cpp styleOf: dark varnished wood, bare steel).
+// The look: the climbing poles' (vr_climbrope.cpp styleOf: dark varnished wood, dark weathered blue-steel).
 constexpr glm::vec3 woodAlbedo{0.33f, 0.2f, 0.1f};
-constexpr glm::vec3 metalAlbedo{0.52f, 0.53f, 0.56f};
+constexpr glm::vec3 metalAlbedo{0.16f, 0.23f, 0.33f};
 constexpr int       woodPattern  = 1; // gfx::drawTube's `pattern`: grain along it
 constexpr int       metalPattern = 2; // brushed
 
