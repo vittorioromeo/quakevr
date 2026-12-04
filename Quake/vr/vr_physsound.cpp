@@ -147,6 +147,10 @@ constexpr Set grabSets[static_cast<int>(GrabKind::Count)] = {
 // words 2026-12-02: "a weird generic sound that sounds like a bouncing ball or trampoline": the stone kick's soft_h).
 constexpr Set plantSet = {{"vr/step_boot1.wav", "vr/step_boot2.wav", "vr/step_boot3.wav", "vr/step_boot4.wav", "vr/step_boot5.wav"}, 5};
 constexpr Set thudSet  = {{"vr/step_thud1.wav", "vr/step_thud2.wav", "vr/step_thud3.wav", "vr/step_thud4.wav", "vr/step_thud5.wav"}, 5};
+// (impacts, his words 2026-12-04: the wall jump's "sounds like a heavy step, maybe like a heavy step of a shambler or an
+// ogre ... a generic [...] concrete impact sound that is short and [...] normal dull impact against a wall") A wall
+// kick's: a short dull impact of a sole on a hard wall (Misc/quakevr/make_wallkick_sounds.py), 0.13 s.
+constexpr Set wallKickSet = {{"vr/wallkick1.wav", "vr/wallkick2.wav", "vr/wallkick3.wav", "vr/wallkick4.wav"}, 4};
 // (ropecut) A rope cut by a blade: its fibres ripped (the worn backpack's rip).
 constexpr Set ropeCutSet = {{"vr/pack_rip.wav"}, 1};
 // clang-format on
@@ -208,11 +212,12 @@ struct PhyssoundState
     Indices           grabs[static_cast<int>(GrabKind::Count)];
     Indices           plants; // (plantSet, thudSet)
     Indices           thuds;
-    Indices           ropeCuts; // (ropeCutSet)
-    za::Vector<Body>  bodies;   // by edict number
-    za::Vector<int>   scraping; // the props scraping now
-    za::Vector<Hit>   hits;     // this frame's, the hardest per prop
-    za::Vector<Slide> slides;   // this frame's
+    Indices           ropeCuts;  // (ropeCutSet)
+    Indices           wallKicks; // (wallKickSet)
+    za::Vector<Body>  bodies;    // by edict number
+    za::Vector<int>   scraping;  // the props scraping now
+    za::Vector<Hit>   hits;      // this frame's, the hardest per prop
+    za::Vector<Slide> slides;    // this frame's
     za::U32           frames{1};
     int               played{0}, skipped{0}; // the frame's impacts (vr_debug_physsound 2)
 };
@@ -626,6 +631,7 @@ void precache()
     precacheSet(plantSet, state.plants);
     precacheSet(thudSet, state.thuds);
     precacheSet(ropeCutSet, state.ropeCuts);
+    precacheSet(wallKickSet, state.wallKicks);
 }
 
 int precacheOne(const char* name)
@@ -939,7 +945,10 @@ void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt)
     }
 }
 
-const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played)
+namespace
+{
+// A foot meeting the world or a brush entity at `at`: a wall jump's (`wall`: wallKick) or a stomp's on the floor.
+const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played, bool wall)
 {
     played = 0;
     volume *= master();
@@ -957,26 +966,81 @@ const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& norm
                                     ? m->textures[s->texinfo->texnum]->name
                                     : "";
     const GrabKind    kind    = grabKindOf(texture);
-    // (walljump3) The boot planted hard, and under it the material's heavy knock (wood, metal) or a heavy step's thud
-    // (stone), from the world at the contact: always solid.
-    played += emit(0, 0, pick(plantSet, state.plants), volume, 1.f, at, jitter()) ? 1 : 0;
-    if (kind == GrabKind::Stone)
+    if (wall)
     {
-        played += emit(0, 0, pick(thudSet, state.thuds), volume * 0.8f, 1.f, at, jitter()) ? 1 : 0;
+        // (impacts) A wall jump's: the sole's short dull impact on a hard wall; on wood or metal its knock, lighter.
+        played += emit(0, 0, pick(wallKickSet, state.wallKicks), volume, 1.f, at, jitter()) ? 1 : 0;
+        if (kind != GrabKind::Stone)
+        {
+            const int mat = static_cast<int>(kind == GrabKind::Wood ? Material::Wood : Material::Metal);
+            played += emit(0, 0, pick(impactSets[mat][1], state.impacts[mat][1]), volume * 0.5f, 1.f, at, jitter()) ? 1 : 0;
+        }
     }
     else
     {
-        const int mat = static_cast<int>(kind == GrabKind::Wood ? Material::Wood : Material::Metal);
-        played += emit(0, 0, pick(impactSets[mat][2], state.impacts[mat][2]), volume * 0.8f, 1.f, at, jitter()) ? 1 : 0;
+        // (walljump3) A stomp's: the boot planted hard, and under it the material's heavy knock (wood, metal) or a
+        // heavy step's thud (stone), from the world at the contact: always solid.
+        played += emit(0, 0, pick(plantSet, state.plants), volume, 1.f, at, jitter()) ? 1 : 0;
+        if (kind == GrabKind::Stone)
+        {
+            played += emit(0, 0, pick(thudSet, state.thuds), volume * 0.8f, 1.f, at, jitter()) ? 1 : 0;
+        }
+        else
+        {
+            const int mat = static_cast<int>(kind == GrabKind::Wood ? Material::Wood : Material::Metal);
+            played += emit(0, 0, pick(impactSets[mat][2], state.impacts[mat][2]), volume * 0.8f, 1.f, at, jitter()) ? 1 : 0;
+        }
     }
     const char* name = kind == GrabKind::Wood ? "wood" : kind == GrabKind::Metal ? "metal" : "stone";
     if (debug())
     {
-        Con_Printf("physsound: %.2f %d kicks off a wall of %s (%s): %s, volume %.2f, %d sounds\n",
+        Con_Printf("physsound: %.2f %d %s %s (%s): %s, volume %.2f, %d sounds\n",
                    qcvm->time,
                    player ? NUM_FOR_EDICT(player) : 0,
+                   wall ? "kicks off a wall of" : "stomps on a floor of",
                    texture[0] ? texture : "?",
                    wallEnt ? PR_GetString(wallEnt->v.classname) : "the world",
+                   name,
+                   volume,
+                   played);
+    }
+    return name;
+}
+} // namespace
+
+const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played)
+{
+    return footKnock(player, at, normal, wallEnt, volume, played, true);
+}
+
+const char* wallKickOff(edict_t* player, const glm::vec3& at, edict_t* target, float volume, int& played)
+{
+    played = 0;
+    volume *= master();
+    if (volume <= 0.f || !sv.active || !target)
+    {
+        return "";
+    }
+    // (impacts) Off a big solid thing: the same short dull impact, softer, and under it a body's soft thud or a prop's
+    // own material's knock.
+    const int       index = static_cast<int>(target->v.modelindex);
+    const qmodel_t* m     = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    const bool      prop  = box3d::isBox3DProp(NUM_FOR_EDICT(target));
+    const Material  mat   = prop ? materialOf(target, m) : Material::Soft;
+    played += emit(0, 0, pick(wallKickSet, state.wallKicks), volume * (prop ? 0.8f : 0.6f), 1.f, at, jitter()) ? 1 : 0;
+    if (mat != Material::None)
+    {
+        const int k = static_cast<int>(mat);
+        played += emit(0, 0, pick(impactSets[k][1], state.impacts[k][1]), volume * 0.6f, 1.f, at, jitter()) ? 1 : 0;
+    }
+    const char* name = prop ? materialName(mat) : "body";
+    if (debug())
+    {
+        Con_Printf("physsound: %.2f %d kicks off %d (%s): %s, volume %.2f, %d sounds\n",
+                   qcvm->time,
+                   player ? NUM_FOR_EDICT(player) : 0,
+                   NUM_FOR_EDICT(target),
+                   PR_GetString(target->v.classname),
                    name,
                    volume,
                    played);
@@ -986,10 +1050,11 @@ const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& norm
 
 bool wallKickSets(const char* material, const char*& plant, const char*& knock)
 {
-    plant = plantSet.files[0];
+    // (impacts) The sole's dull impact always; on wood or metal its medium knock over it; on stone the impact alone.
+    plant = wallKickSet.files[0];
     if (!Q_strcmp(material, "stone"))
     {
-        knock = thudSet.files[0];
+        knock = wallKickSet.files[0];
         return true;
     }
     const bool wood = !Q_strcmp(material, "wood");
@@ -997,7 +1062,7 @@ bool wallKickSets(const char* material, const char*& plant, const char*& knock)
     {
         return false;
     }
-    knock = impactSets[static_cast<int>(wood ? Material::Wood : Material::Metal)][2].files[0];
+    knock = impactSets[static_cast<int>(wood ? Material::Wood : Material::Metal)][1].files[0];
     return true;
 }
 
@@ -1007,7 +1072,7 @@ const char* stomp(edict_t* player, const glm::vec3& at, edict_t* target, edict_t
     if (!target)
     {
         // (The floor: the boot's knock of the texture under the foot, wall jump's lookup with the floor's normal up.)
-        return wallKick(player, at, glm::vec3{0.f, 0.f, 1.f}, floorEnt, volume, played);
+        return footKnock(player, at, glm::vec3{0.f, 0.f, 1.f}, floorEnt, volume, played, false);
     }
     volume *= master();
     if (volume <= 0.f || !sv.active)

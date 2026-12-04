@@ -25,6 +25,25 @@ Flat-screen: three players in the Grid layout: the empty fourth quarter is black
 Flat-screen: four splitscreen players without four controllers: Debug > Splitscreen: Fill to 4 Players (or the console's seat_fill 4) adds pretend players in a local coop or deathmatch game; seat_fill 1 sends them away. {tags:flatscreen,splitscreen} {test:split_coop}
 Flat-screen: draw the shotgun, fire a shot or two, press F7 for the toolgun, then F7 again: the shotgun is back with the rounds it had (not 0), fires, and reloads normally. Try again with a weapon key or a holster key instead of the second F7 {tags:flatscreen,weapons} {test:flat_toolgun}
 Flat-screen or VR: drop a pistol with a few rounds near an unarmed grunt: it picks it up and fires exactly those rounds before its reload animation; kill it and pick the gun up: it has what it had left. Drop an empty gun: a grunt with spare rounds reloads it before its first shot, one with none picks it up, throws it away at once and leaves it alone {tags:vr,flatscreen,enemies,weapons} {test:agrunt_pickup}
+Flat-screen: climb a rope with the axe in your main hand: the hand on the rope is closed round it (a fist, not open), and the axe's swing whooshes while you hang. {tags:flatscreen,weapons} {test:flat_rope_axe}
+Flat-screen: hanging on a rope with the axe, look down and swing: it chops the rope under your hand (you keep hanging, the end falls); climb another and look up and swing: it chops over your hand and you fall holding the piece. {tags:flatscreen,weapons} {test:flat_rope_axe}
+Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
+Flat-screen: swim forward under water and press Escape mid-stroke: behind the menu the hands stop and no stroke sounds play; close the menu and the strokes go on from where they stopped. {tags:flatscreen} {test:flat_swim}
+Flat-screen: swing a melee weapon at the knight and press Escape mid-swing: the swing freezes behind the menu (no whoosh, no hit); close the menu and it finishes from where it stopped. {tags:flatscreen,weapons} {test:flat_melee_set}
+VR: in single player, swim a stroke or start a reload and open the menu mid-way: the body, the reload's hand moves and their sounds hold while the menu is open (your tracked hands still follow the controllers) and go on once it closes. {tags:vr} {test:tutorial_poolroom}
+Flat-screen: open the Checklist page (the corner's Checklist button): the corner buttons on the left keep their labels, and a long sub-heading is shrunk or cut to the menu's width instead of running off it. {tags:flatscreen} {test:hub_start}
+Flat-screen: in Options > Display and Graphics set Upscaling to DLSS and Frame Generation on: NVIDIA Reflex greys at once; turn Frame Generation off: Reflex is usable at once, the menu left open; set Upscaling to anything else: DLSS Mode greys. {tags:flatscreen} {test:flat_dlss_aa}
+Flat-screen: in Options > Display and Graphics > Desktop Screen try V-Sync Off, On, Adaptive and Half Rate, and Frame Rate Limit Unlimited, 60 and the "(Match Monitor)" choice: the status box's target frame rate and the game's smoothness follow each at once. {tags:flatscreen} {test:hub_start}
+Flat-screen or VR: point at a menu panel on the tutorial's wall and press its buttons and switches: each plays a short computer click or beep, not the menu's sounds; the main menu still sounds as it always did. {tags:vr,flatscreen} {test:tutorial_worldui}
+Flat-screen or VR: Kill grunts with a nailgun and a shotgun (not point-blank super shotgun): each takes a few balance steps away from the hit with his feet on the floor (no floating), arms flailing, then his legs give and he collapses; a few twitches on the ground {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: Kill armed grunts with nails or shotgun pellets: most of the time they fire a few wild last shots while flailing as they stagger and fall {tags:vr,flatscreen,enemies,weapons} {test:deathstudio_armed}
+Flat-screen or VR: Burn a grunt to death: he staggers away from the flames on his feet, arms flailing wildly, then kicks and rolls on the floor; poison one: a few staggering steps doubled over, then he collapses (no floating) {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: Behead a grunt or pop his head: once his body lies still it twitches a few weakening times {tags:vr,flatscreen,enemies} {test:deathstudio}
+Flat-screen or VR: slide (or in VR shoulder-charge) into the grunt at the platform's lip; it goes over the edge turning and flailing, as a kick sends it {tags:flatscreen,vr,enemies} {test:ragflail_ledge}
+Flat-screen or VR: wall jump off the single low crate and off the crate stack; both kick you off (before, crates never worked in flat) {tags:flatscreen,vr} {test:walljump_ents}
+Flat-screen or VR: wall jump off the ogre; you kick off it and it staggers or is pushed back (rarely knocked over) {tags:flatscreen,vr,enemies} {test:walljump_ents}
+Flat-screen or VR: the wall jump sounds like a short dull thump on walls and crates, with a soft body thud on the ogre {tags:flatscreen,vr} {test:walljump_ents}
+Flat-screen or VR: on load the crates stand on the floor, none floating {tags:flatscreen,vr} {test:walljump_ents}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -50,13 +69,14 @@ Flat-screen or VR: in vrstart, on the platform before the teleporter turn left: 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## Melee weapons and reloading
 ## Items and pickups
-Flat-screen or VR: with a gun in each hand, walk onto the nailgun ahead: it goes into a free holster; walk onto the next guns until every holster is full: the next one gives its ammo instead and the gun is gone. {tags:vr,flatscreen,weapons} {test:walkover_guns}
-Flat-screen: carry a box of shells in one hand and press a holster key for that hand: it goes into the pack (no more "drop it first") {tags:flatscreen,weapons} {test:flat_stow_ammo}
+Flat-screen or VR: with a gun in each hand, walk over the guns lying ahead: none is picked up, holstered or turned into ammo (they only get nudged aside); each stays a gun on the floor until you pick it up by hand. {tags:vr,flatscreen,weapons} {test:walkover_guns}
+Flat-screen: your pack is full of shells: pick up the box of shells ahead and carry it, then fire the shotgun once: the pack has room again and the box in your hand is taken into it at once (a shell box is only something to carry while the pack is full). {tags:flatscreen,weapons} {test:flat_stow_ammo}
 Flat-screen: aim at a key, a powerup or an AD artifact out of walking reach (on a ledge) and press Grab: it is taken as a VR hand's touch takes it; a health box at full health is left where it is. {tags:flatscreen} {test:sysitems2_pickups}
 Flat-screen or VR: take a loose bayonet in the free hand (flat-screen: H) and stab a grunt with it (flat-screen: V): it does about half the dagger's damage. {tags:vr,flatscreen,weapons} {test:bayonet_throw}
 ## New gun models
 ## The physgun
 ## The toolgun
+Flat-screen: force grab (mouse 4) a loose bayonet lying on the floor, a few times: it lands in the fist by its handle, blade up past the index finger; if it ever hangs beside the fist handle up, make a voice note at once (which way it came in). {tags:flatscreen,weapons} {test:bayonet_throw}
 
 [4. Flat-screen: Movement, swimming and ropes]
 ## Swimming
@@ -201,31 +221,20 @@ VR: holding the spear with both hands, grab a rope with the hand on the pole: th
 
 [10. VR: Weapons and reloading]
 ## Reloading
-Reloading Mode Simple: fire the shotgun, then press X and push the turning stick up: neither reloads it (there is no reload button in VR any more); bring the gun to a hip holster: it reloads there. With Immersive the shotgun still loads by hand from the ammo pouch. {tags:vr,weapons} {test:vr_simple_reload}
-Hold a gun two-handed with the gun in your off hand and pull the main hand's trigger near the ammo pouch: nothing is taken from the pouch while that hand steadies the gun. {tags:vr,weapons} {test:pouchtrigger}
 ## The nailgun and the ammo pouch
 Immersive reloading, a nailgun in hand: it has no ammo button, and the ammo pouch is split in two, plain magazines in its right half and lava ones in its left; take a lava one from the left and seat it, and the gun fires lava nails (and takes its lava look). {tags:vr,weapons} {test:ammomags}
 VR: with immersive reloading and the nailgun or nail pistol, carrying only plain nails: the ammo pouch is whole (no halves), its magazines in their usual places; with lava nails too (impulse 9 in the console) it splits in halves (plain right, lava left). {tags:vr,weapons} {test:pouchkinds}
 VR: holster a lava nailgun, a plasma thunderbolt or an AD Widowmaker: its ammo screen shows your count of its ammo, not "--" {tags:vr,weapons,mods} {test:holster_ammo}
-Drop a nailgun at your feet, then reach to the ammo pouch with your empty hands: it gives nailgun magazines, not the last ammo it gave. {tags:vr,weapons} {test:magthrow}
-VR: drop or throw a magazine: it clacks as it lands (a cell tinks) {tags:vr,weapons} {test:magthrow}
 ## Heavy revolver
 Heavy revolver: the pouch gives a taped pair of blue slugs that loads two chambers at once with the two-shell sound; with only one chamber empty one goes in and the other stays in your hand (Slug Pairs, on by default). {tags:vr,weapons} {test:revolver_reload}
 VR: Swing the heavy revolver's cylinder out (eject), then holster it: it stays swung out in the holster with its shells as they were; draw it, close it, holster it again: drawn shut. {tags:vr,weapons} {test:revolver_reload}
-VR: open the heavy revolver's cylinder and throw its unspent rounds at your ammo pouch: they go back in (shells +1 each) {tags:vr,weapons} {test:revolver_reload}
 ## New gun models
 VR: an armed grunt and AD's rocket soldier hold the new rocket launcher (grip in one hand, the other under the front), and in your hands it sits with one hand on the pistol grip and the other on the leather wrap; its magazine is a deep closed box along the tube's right side, held between the two riveted brass rings that wrap over it; fire it: the back-blast comes out of the bell at the back. {tags:vr,enemies,weapons} {test:rocket_soldier_launcher}
 VR: the AD grenade soldier's launcher in your hand: it sits like the burst rifle (pistol grip in the hand, the off hand under the drum's front), the muzzle ring's bore is empty and dark, the bayonet mount (and a grunt's bayonet) sits under the muzzle ring, never in the bore; fire it and the grenades leave the muzzle's middle; the two grunts before you hold it with both hands {tags:vr,enemies,weapons,mods} {test:ad_grenade_launcher}
-VR: hold the flamethrower (needs Arcane Dimensions) and move and stretch it about while watching its corrugated hose: the ridges stay locked to the gun's fitting and pay out through the clip instead of sliding along the hose; next to it the poison sprayer (Toolgun > Spawn, or an armed grunt's) is a weathered olive-green rusty iron, the flamethrower a reddish rust. {tags:vr,weapons,mods,ad} {test:flame_thrower}
 ## Guns on the floor
 VR: with a super shotgun lying on the floor, strike its barrels hard from above: it breaks open (spent shells out); strike them from below: it shuts {tags:vr,weapons} {test:lying_gun_hands}
-VR: grip a lying nailgun's magazine by its end (not the gun's body) and draw back: the magazine comes out into your hand and the gun stays on the floor; gripping the gun's body still picks the gun up {tags:vr,weapons} {test:lying_gun_hands}
-VR: hold a nailgun magazine (from the pouch) and strike the magazine of the nailgun lying on the floor (or one stuck in an enemy): it is knocked out, as from a gun in your hand; then push a magazine into the lying gun's well with one hand, without picking the gun up: it seats and the gun is loaded. {tags:vr,weapons} {test:lying_gun_hands}
-VR: bring a loose bayonet to the muzzle of a shotgun lying on the floor: it snaps on, as on a gun in your hand {tags:vr,weapons} {test:lying_gun_hands}
-VR: open the heavy revolver's cylinder, drop the revolver, then drop rounds into its open cylinder: they load; a shell held at a lying shotgun's port slides in, at a shut super shotgun it taps and stays in your hand {tags:vr,weapons} {test:lying_gun_hands}
 ## Items in the hand
 Pick up a weapon lying on the floor by hand: the hand gives a short buzz as it takes it. {tags:vr,weapons} {test:attach_bayonet}
-Take one of Arcane Dimensions' artifacts (Sharp Shooter, Jump Boots, the Tome) or a custom key in a hand: it stays held like a Quad or a key, goes into a holster when let go there, and AD's green or yellow armour is worn by letting go of it at the chest. {tags:vr,mods} {test:sysitems2_pickups}
 
 [11. VR: Melee, bayonets and embedded blades]
 ## Bayonets on guns

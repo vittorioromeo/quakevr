@@ -33,6 +33,8 @@ extern cvar_t vr_ragdoll_active_proc_shot;
 extern cvar_t vr_ragdoll_active_proc_blast;
 extern cvar_t vr_ragdoll_active_proc_melee;
 extern cvar_t vr_ragdoll_active_proc_blade;
+extern cvar_t vr_ragdoll_active_proc_stagger;
+extern cvar_t vr_ragdoll_active_death_flail;
 extern cvar_t vr_ragdoll_active_death_air;
 extern cvar_t vr_ragdoll_active_twitch_chance;
 extern cvar_t vr_ragdoll_active_twitch;

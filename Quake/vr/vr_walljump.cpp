@@ -26,6 +26,7 @@
 #include "vr_seat.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
+#include "vr_scenario.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 
@@ -61,6 +62,7 @@ struct Report
     const char* material{""};   // the last knock's material
     int         clientKicks{0}; // QVR_SVC_WALLKICK read by the client
     int         offEntity{0};   // (sysprefs2, A Loco 11) the last one's entity kicked off (kicksOff; 0: a wall)
+    int         shoved{0};      // (impacts) ... the live monster it shoved (0: none)
 };
 Report report; // seat-shared: the server's wall jumps (and the client's count of its kicks): the tests read it
 
@@ -602,24 +604,29 @@ void judge(edict_t* p, Case c, bool kicked)
         check(report.paid > 0.99f && report.staminaBefore - report.staminaAfter > tu.stamina * 0.9f,
               va("%s: stamina paid (%.1f)", caseName(static_cast<int>(c)), report.staminaBefore - report.staminaAfter));
     }
-    check(report.grunts > 0 && report.knocks >= 2 && report.material[0],
-          va("%s: the grunt and the knock sent (the plant and the %s knock)", caseName(static_cast<int>(c)), report.material));
+    check(report.grunts > 0 && report.knocks >= 1 && report.material[0],
+          va("%s: the grunt and the knock sent (the dull impact on %s, %d sounds)",
+             caseName(static_cast<int>(c)),
+             report.material,
+             report.knocks));
     check(report.clientKicks > test.clientKicksWas, va("%s: his client's kick read", caseName(static_cast<int>(c))));
 }
 
 void finish()
 {
     // (walljump3, his words 2026-12-02: "a weird generic sound that sounds like a bouncing ball or trampoline ... The
-    // sound should always feel solid") The kick's recordings by material: a boot planted hard, a heavy knock, no soft.
+    // sound should always feel solid") The kick's recordings by material, no soft. (impacts, his words 2026-12-04:
+    // "sounds like a heavy step ... of a shambler or an ogre ... a generic [...] concrete impact sound that is short")
+    // The sole's short dull impact, no heavy step, and on wood or metal a medium knock.
     constexpr const char* materials[] = {"wood", "metal", "stone"};
     for (const char* m : materials)
     {
         const char* plant = "";
         const char* knock = "";
         const bool  ok    = physsound::wallKickSets(m, plant, knock);
-        check(ok && q_strcasestr(plant, "step_boot") && !q_strcasestr(plant, "soft") && !q_strcasestr(knock, "soft") &&
-                  (q_strcasestr(knock, "_h1") || q_strcasestr(knock, "step_thud")),
-              va("the kick's sound on %s: a boot planted hard (%s) and a heavy knock (%s)", m, plant, knock));
+        check(ok && q_strcasestr(plant, "wallkick") && !q_strcasestr(knock, "soft") && !q_strcasestr(knock, "step_") &&
+                  (q_strcasestr(knock, "_m1") || q_strcasestr(knock, "wallkick")),
+              va("the kick's sound on %s: a short dull impact (%s) and a medium knock (%s)", m, plant, knock));
     }
     Cbuf_AddText(va("-jump\n-forward\nvr_walljump %g\nvr_stamina_set 1\n", test.wallWas));
     test.tally.verdict("walljump_test");
@@ -1108,6 +1115,7 @@ Tuning tuning()
     t.minOut      = za::clamp(vr_walljump_min_out.value, 0.f, 1.f);
     t.outSpeed    = za::clamp(vr_walljump_out_speed.value, 0.f, 1000.f);
     t.ledge       = za::clamp(vr_walljump_ledge.value, 0.f, 128.f);
+    t.propLedge   = za::clamp(vr_walljump_prop_ledge.value, 0.f, 128.f);
     t.grace       = za::clamp(vr_walljump_grace.value, 0.f, 5.f);
     t.up          = za::clamp(vr_walljump_up.value, 0.f, 1000.f);
     t.stamina     = za::clamp(vr_walljump_stamina.value, 0.f, 200.f);
@@ -1254,8 +1262,16 @@ float serverKicked(edict_t* ent, const Kick& k)
     const float     volume  = za::clamp(vr_walljump_volume.value, 0.f, 1.f);
     report.knocks           = 0;
     report.offEntity        = offEnt ? NUM_FOR_EDICT(any.ent) : 0;
-    report.material         = offEnt ? physsound::stomp(ent, at, any.ent, nullptr, volume, report.knocks)
+    report.material         = offEnt ? physsound::wallKickOff(ent, at, any.ent, volume, report.knocks)
                                      : physsound::wallKick(ent, at, k.normal, wallEnt, volume, report.knocks);
+    // (impacts) Off a live monster: a one-handed shove on it (the game's, VR_Bash_Hit: a stagger, rarely a fall).
+    report.shoved          = 0;
+    const float enemyShove = za::clamp(vr_walljump_enemy_shove.value, 0.f, 4.f);
+    if (offEnt && enemyShove > 0.f && (static_cast<int>(any.ent->v.flags) & FL_MONSTER) && any.ent->v.health > 0.f)
+    {
+        gameShove(EDICT_TO_PROG(ent), EDICT_TO_PROG(any.ent), at, -k.normal, enemyShove);
+        report.shoved = NUM_FOR_EDICT(any.ent);
+    }
     // His client's drawn foot.
     const int slot = progs::clientSlot(ent);
     if (slot >= 0 && slot < svs.maxclients && svs.clients[slot].active && svs.clients[slot].netconnection)
@@ -1366,23 +1382,32 @@ float footToes(int side, glm::vec3& toes)
 // vrtesthall (god, notarget), the player on the floor. A vr_crate is put 96 units ahead of him and left to settle
 // (settleFrames still, at most giveUp frames). Checks: kicksOff says yes to it at the defaults, no with
 // vr_walljump_prop_mass 1000 and with vr_walljump_entities 0; yes to a live player (the body rule), no at health 0.
-// Then two flights at its near face (his box 4 units off it, its middle's height, 300 u/s into it and along it, jump
+// Then flights at its near face (his box 4 units off it, its middle's height, 300 u/s into it and along it, jump
 // pressed): 1) vr_walljump_ledge 0: a wall jump off the crate (the report's entity the crate, his way out off its
-// face); 2) vr_walljump_ledge at its default: none (the crate is lower than the wall over his head: a ledge). Each
+// face); 2) (impacts) the defaults: a wall jump off it too (its top over his feet: before, a crate lower than the wall
+// over his head was a ledge, his "never works"); 3) vr_walljump_prop_ledge 128: none; 4) a live grunt made behind him,
+// the same flight at it: a wall jump off it that shoves it (report.shoved), and 0.5 s on it moved 4 units or more or
+// went into a knockdown's stagger (a one-handed shove's push and roll). Each
 // flight ends on the kick counted or on the ground again. Ends "walljump_ent_test: N passed, M failed".
 struct EntTest
 {
-    bool           on{false};
-    int            stage{0}; // 0 settle the player, 1 settle the crate, 2 fly, 3 wait for the end of the flight
+    bool on{false};
+    int  stage{0}; // 0 settle the player, 1 settle the crate, 2 fly, 3 wait for the end of the flight, 4 the
+                   // grunt's reaction
     int            flight{0};
     int            frames{0};
     int            still{0};
     int            crate{0};
+    int            grunt{0}; // (impacts) the last flight's live grunt
+    glm::vec3      gruntAt{0.f};
     int            kicksWas{0};
     float          ledgeWas{16.f};
+    float          propLedgeWas{8.f};
     testkit::Tally tally;
 };
-EntTest entTest; // seat-shared: vr_walljump_ent_test's state (the host's player)
+constexpr int entFlights  = 4;  // ledge 0, the defaults, prop ledge 128 (the crate's); the grunt's
+constexpr int reactFrames = 36; // (impacts) frames after the kick before the grunt's reaction is judged
+EntTest       entTest;          // seat-shared: vr_walljump_ent_test's state (the host's player)
 
 // A tuning constant set live (a development build's stand-in; the tests run on one).
 void setTunable(const char* name, float v)
@@ -1406,6 +1431,7 @@ bool entCheck(bool ok, const char* what)
 void entFinish()
 {
     setTunable("vr_walljump_ledge", entTest.ledgeWas);
+    setTunable("vr_walljump_prop_ledge", entTest.propLedgeWas);
     Cbuf_AddText("-jump\nvr_stamina_set 1\n");
     entTest.tally.verdict("walljump_ent_test");
     entTest.on = false;
@@ -1487,6 +1513,36 @@ void entFinish()
             {
                 return false;
             }
+            // (impacts) The last flight's at a live grunt behind him (made now, left to land), not the crate.
+            if (t.flight == entFlights - 1)
+            {
+                edict_t* g = t.grunt > 0 && t.grunt < sv.qcvm.num_edicts ? EDICT_NUM(t.grunt) : nullptr;
+                if (!g)
+                {
+                    const float     yaw = glm::radians(p->v.angles[1]);
+                    const glm::vec3 at  = geom::vec(p->v.origin) - glm::vec3{za::cos(yaw), za::sin(yaw), 0.f} * 96.f;
+                    g                   = box3d::spawnClass("monster_army",
+                                                            glm::vec3{at.x, at.y, p->v.origin[2] + 1.f},
+                                                            glm::vec3{0.f, yaw, 0.f});
+                    if (!entCheck(g != nullptr, "a grunt spawned behind him"))
+                    {
+                        return true;
+                    }
+                    t.grunt = NUM_FOR_EDICT(g);
+                    t.still = 0;
+                    return false;
+                }
+                if (g->free || g->v.health <= 0.f)
+                {
+                    entCheck(false, "the grunt is gone");
+                    return true;
+                }
+                if (!(static_cast<int>(g->v.flags) & FL_MONSTER) || !(static_cast<int>(g->v.flags) & FL_ONGROUND))
+                {
+                    return false; // (its walkmonster_start_go not run yet: no monster to kick off; giveUp's the limit)
+                }
+                c = g;
+            }
             // His box 4 units off the crate's face toward him (the crate's x or y side, whichever faces him more).
             const glm::vec3 mid  = (geom::vec(c->v.absmin) + geom::vec(c->v.absmax)) * 0.5f;
             const glm::vec3 away = geom::vec(p->v.origin) - mid;
@@ -1497,16 +1553,32 @@ void entFinish()
             const glm::vec3 o    = glm::vec3{mid.x, mid.y, mid.z} + n * half;
             const glm::vec3 along{-n.y, n.x, 0.f};
             setTunable("vr_walljump_ledge", t.flight == 0 ? 0.f : t.ledgeWas);
+            setTunable("vr_walljump_prop_ledge", t.flight == 2 ? 128.f : t.propLedgeWas);
             Cbuf_AddText("vr_stamina_set 1\n");
-            p->v.origin[0]    = o.x;
-            p->v.origin[1]    = o.y;
-            p->v.origin[2]    = za::max(o.z, c->v.absmin[2] - p->v.mins[2] + 6.f);
-            const glm::vec3 v = -n * 212.f + along * 212.f;
+            p->v.origin[0] = o.x;
+            p->v.origin[1] = o.y;
+            p->v.origin[2] = za::max(o.z, c->v.absmin[2] - p->v.mins[2] + 6.f);
+            // (The grunt: less along its face, which is narrower to his moves: vr_body_monster_inset.)
+            const glm::vec3 v = -n * 212.f + along * (t.flight == entFlights - 1 ? 60.f : 212.f);
             p->v.velocity[0]  = v.x;
             p->v.velocity[1]  = v.y;
             p->v.velocity[2]  = 60.f;
             p->v.flags        = static_cast<float>(static_cast<int>(p->v.flags) & ~FL_ONGROUND);
             SV_LinkEdict(p, false);
+            {
+                // (What his wall trace meets from there, straight at it: the flight's line.)
+                WallMet         wm;
+                const glm::vec3 to = geom::vec(p->v.origin) - n * 24.f;
+                const float     toF[3]{to.x, to.y, to.z};
+                const trace_t   tr = wallTrace(p, p->v.origin, toF, wm);
+                Con_Printf("walljump_ent_test: flight %d at %s %d: his trace at it %.2f of 24 units, %s (entity %d)\n",
+                           t.flight + 1,
+                           PR_GetString(c->v.classname),
+                           NUM_FOR_EDICT(c),
+                           tr.fraction,
+                           wm.entity ? (wm.body ? "a body" : "a prop") : "no entity",
+                           tr.ent ? NUM_FOR_EDICT(tr.ent) : -1);
+            }
             Cbuf_AddText("+jump\n");
             t.kicksWas = report.kicks;
             t.stage    = 3;
@@ -1514,10 +1586,38 @@ void entFinish()
             t.frames   = 0;
             return false;
         }
+        case 4:
+        {
+            // (impacts) The grunt kicked off: shoved as a one-handed shove shoves (pushed back or staggering).
+            edict_t* g = EDICT_NUM(t.grunt);
+            if (t.frames < reactFrames && !g->free)
+            {
+                return false;
+            }
+            const float moved = g->free ? 0.f : glm::length(geom::vec(g->v.origin) - t.gruntAt);
+            const float kd    = g->free ? 0.f : progs::fieldFloatOr(g, progs::fields().vr_knockdown, 0.f);
+            entCheck(!g->free && (moved >= 4.f || kd != 0.f),
+                     va("the grunt reacts to the wall jump off it: moved %.1f units, knockdown %.0f (a one-handed shove's)",
+                        moved,
+                        kd));
+            return true;
+        }
         default:
             if (t.frames == 4)
             {
                 Cbuf_AddText("-jump\n");
+            }
+            if (t.flight == entFlights - 1 && t.frames <= 24 && vr_walljump_debug.value != 0.f)
+            {
+                Con_Printf("walljump_ent_test: frame %d: him at %.1f %.1f %.1f, moving %.0f %.0f %.0f, flags %d\n",
+                           t.frames,
+                           p->v.origin[0],
+                           p->v.origin[1],
+                           p->v.origin[2],
+                           p->v.velocity[0],
+                           p->v.velocity[1],
+                           p->v.velocity[2],
+                           static_cast<int>(p->v.flags));
             }
             if (report.kicks != t.kicksWas || (ground && t.frames > 8))
             {
@@ -1530,13 +1630,50 @@ void entFinish()
                                 report.offEntity,
                                 t.crate));
                 }
+                else if (t.flight == 1)
+                {
+                    // (impacts: before, none: every crate lower than the wall over his head was a ledge)
+                    entCheck(kicked && report.offEntity == t.crate,
+                             va("the defaults: a wall jump off the crate, its top over his feet (kicked %d, off %d)",
+                                kicked ? 1 : 0,
+                                report.offEntity));
+                }
+                else if (t.flight == 2)
+                {
+                    entCheck(!kicked, "vr_walljump_prop_ledge 128: none off a crate lower than that over his feet");
+                }
                 else
                 {
-                    entCheck(!kicked,
-                             va("vr_walljump_ledge %g: none off a crate lower than the wall over his head (a ledge)",
-                                t.ledgeWas));
+                    const edict_t* g = EDICT_NUM(t.grunt);
+                    Con_Printf(
+                        "walljump_ent_test: the grunt %d at %.0f %.0f %.0f (solid %d, health %.0f), him at %.0f "
+                        "%.0f %.0f\n",
+                        t.grunt,
+                        g->v.origin[0],
+                        g->v.origin[1],
+                        g->v.origin[2],
+                        static_cast<int>(g->v.solid),
+                        g->v.health,
+                        p->v.origin[0],
+                        p->v.origin[1],
+                        p->v.origin[2]);
+                    entCheck(kicked && report.offEntity == t.grunt && report.shoved == t.grunt,
+                             va("a wall jump off the live grunt, a shove on it (kicked %d, off %d, shoved %d, grunt %d)",
+                                kicked ? 1 : 0,
+                                report.offEntity,
+                                report.shoved,
+                                t.grunt));
+                    if (!kicked)
+                    {
+                        return true;
+                    }
+                    t.gruntAt = geom::vec(EDICT_NUM(t.grunt)->v.origin);
+                    t.stage   = 4;
+                    t.frames  = 0;
+                    Cbuf_AddText("-jump\n");
+                    return false;
                 }
-                if (++t.flight >= 2)
+                if (++t.flight >= entFlights)
                 {
                     return true;
                 }
@@ -1555,16 +1692,143 @@ void walljumpEntTest_f()
         Con_Printf("walljump_ent_test: FAIL no game (map vrtesthall; god; notarget; vr_walljump_ent_test)\n");
         return;
     }
-    entTest          = EntTest{};
-    entTest.on       = true;
-    entTest.ledgeWas = vr_walljump_ledge.value;
+    entTest              = EntTest{};
+    entTest.on           = true;
+    entTest.ledgeWas     = vr_walljump_ledge.value;
+    entTest.propLedgeWas = vr_walljump_prop_ledge.value;
     Con_Printf("walljump_ent_test: started\n");
+}
+
+// ---- vr_walljump_rest_test (impacts, his words 2026-12-04: "some of the crates were floating before settling down,
+// so check if there's any issue with the physics at the level load time") --------------------------------------------
+//
+// Run with a scene (`vr_walljump_rest_test; vr_scenario walljump_ents`): from the scene's first frame (its things
+// placed), every box3d prop of the level is watched for restFrames frames: its first height, its lowest and its last. A
+// prop that starts restFloat units or more over where it comes to rest, or still moves restMove units in the watch's
+// last half second, FAILs (it floated, or it has not settled). Ends "walljump_rest_test: N passed, M failed".
+constexpr int   restFrames = 144; // frames watched (2 s)
+constexpr float restFloat  = 2.f; // units over its rest at the start: floating
+constexpr float restMove   = 1.f; // units moved in the last 36 frames: not settled
+constexpr int   restMost   = 64;  // props watched at most
+
+struct RestTest
+{
+    bool           on{false};
+    int            frames{0};
+    int            count{0};
+    int            waited{0};
+    int            num[restMost]{};
+    float          first[restMost]{};
+    float          lowest[restMost]{};
+    float          late[restMost]{};  // its height restFrames - 36 frames in
+    float          drawn[restMost]{}; // the client's drawn height at its highest (-1e9: not drawn yet)
+    testkit::Tally tally;
+};
+RestTest restTest; // seat-shared: vr_walljump_rest_test's state (the host's level)
+
+// One frame; true: the test ended.
+[[nodiscard]] bool restStep()
+{
+    RestTest& t = restTest;
+    if (!scenario::current()[0] && !scenario::active())
+    {
+        if (++t.waited > giveUp)
+        {
+            t.tally.check(false, "walljump_rest_test", "timed out waiting for the scene");
+            return true;
+        }
+        return false;
+    }
+    // (Its props as they come: the level's own at its load, the scene's as it places them.)
+    for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts && t.count < restMost && t.frames < restFrames - 36; i++)
+    {
+        edict_t* e     = EDICT_NUM(i);
+        bool     known = false;
+        for (int k = 0; k < t.count && !known; k++)
+        {
+            known = t.num[k] == i;
+        }
+        // (Not a weapon as a prop: his held or holstered one rides his hand or body, off any floor.)
+        if (!known && !e->free && box3d::isBox3DProp(i) && ZA_STRCMP(PR_GetString(e->v.classname), "thrown_weapon") != 0)
+        {
+            t.num[t.count]    = i;
+            t.first[t.count]  = e->v.origin[2];
+            t.lowest[t.count] = e->v.origin[2];
+            t.late[t.count]   = e->v.origin[2];
+            t.drawn[t.count]  = -1e9f;
+            t.count++;
+        }
+    }
+    t.frames++;
+    for (int k = 0; k < t.count; k++)
+    {
+        const edict_t* e = EDICT_NUM(t.num[k]);
+        if (e->free)
+        {
+            continue;
+        }
+        t.lowest[k] = za::min(t.lowest[k], e->v.origin[2]);
+        t.late[k]   = t.frames == restFrames - 36 ? e->v.origin[2] : t.late[k];
+        // (What he saw: the client's drawn place, once it draws it.)
+        const entity_t& drawn = cl_entities[t.num[k]];
+        if (t.num[k] < cl.num_entities && drawn.model)
+        {
+            t.drawn[k] = za::max(t.drawn[k], drawn.origin[2]);
+        }
+    }
+    if (t.frames < restFrames)
+    {
+        return false;
+    }
+    t.tally.check(t.count > 0, "walljump_rest_test", va("%d props in the level", t.count));
+    for (int k = 0; k < t.count; k++)
+    {
+        const edict_t* e = EDICT_NUM(t.num[k]);
+        if (e->free)
+        {
+            continue;
+        }
+        const float rest  = e->v.origin[2];
+        const float over  = t.first[k] - rest;
+        const float shown = t.drawn[k] > -1e8f ? t.drawn[k] - rest : 0.f;
+        const float moved = za::fabs(rest - t.late[k]);
+        const bool  ok    = over < restFloat && shown < restFloat && moved < restMove;
+        t.tally.check(ok,
+                      "walljump_rest_test",
+                      va("%s %d: starts %.1f units over its rest (drawn %.1f over; z %.1f, lowest %.1f), %.1f in the "
+                         "last 0.5 s",
+                         PR_GetString(e->v.classname),
+                         t.num[k],
+                         over,
+                         shown,
+                         rest,
+                         t.lowest[k],
+                         moved));
+        if (ok)
+        {
+            Con_Printf("walljump_rest_test: PASS %s %d at rest (z %.1f, %.1f over it at the start, drawn %.1f over)\n",
+                       PR_GetString(e->v.classname),
+                       t.num[k],
+                       rest,
+                       over,
+                       shown);
+        }
+    }
+    return true;
+}
+
+void walljumpRestTest_f()
+{
+    restTest    = RestTest{};
+    restTest.on = true;
+    Con_Printf("walljump_rest_test: started (waiting for a scene)\n");
 }
 
 void init()
 {
-    Cmd_AddCommand("vr_walljump_test", walljumpTest_f);        // Debug > Tests
-    Cmd_AddCommand("vr_walljump_ent_test", walljumpEntTest_f); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_test", walljumpTest_f);          // Debug > Tests
+    Cmd_AddCommand("vr_walljump_ent_test", walljumpEntTest_f);   // Debug > Tests
+    Cmd_AddCommand("vr_walljump_rest_test", walljumpRestTest_f); // Debug > Tests
 }
 
 bool action(bodyaction::State& out)
@@ -1588,6 +1852,15 @@ bool action(bodyaction::State& out)
 
 void testFrame()
 {
+    if (restTest.on && sv.active && cls.signon == SIGNONS)
+    {
+        progs::ServerVm serverVm;
+        if (restStep())
+        {
+            restTest.tally.verdict("walljump_rest_test");
+            restTest.on = false;
+        }
+    }
     if (entTest.on && sv.active && cls.signon == SIGNONS)
     {
         progs::ServerVm serverVm;

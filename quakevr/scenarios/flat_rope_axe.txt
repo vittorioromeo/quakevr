@@ -1,0 +1,9 @@
+# flat_rope_axe: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". (ropes3) vrropes with the axe in
+# the main hand and the other hand empty: climb a rope with it, the hand on the rope closed round it, the axe's swing
+# whooshing and cutting the rope he hangs on (vr_climbhands_test cases 6-7).
+title Flat-screen: climb a rope holding the axe, swing it, cut the rope you hang on
+map vrropes
+god
+notarget
+give "Axe" main
+hint Walk into the CUT ME rope ahead to the left: the empty hand takes it, closed round it. Swing the axe: it whooshes. Look down and swing: the rope parts under your hand and you keep hanging. Climb another, look up and swing: it parts over your hand and you fall holding the piece.

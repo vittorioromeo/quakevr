@@ -338,8 +338,15 @@ namespace
                                                       twohand::drawnHelping(hand) || view::onFlatPole(hand));
         // (An empty hand in flatscreen play closes into a fist by its share of the guard, and while it punches:
         // flatplay::fistShare.)
+        // (ropes3, his flat note 2026-12-03: "the hand is open, so it's not really closed as a fist anymore") And a
+        // hand on a climbing hold, by its drawn share on it: closed as a headset's hand climbs with its grip held,
+        // whatever its rest's guard (the other hand holding a weapon: the relaxed rest's open hand; flatspear's pin let
+        // go of the pole for the rope, where its grip had kept it closed).
         HandInput   fist      = input.hands[hand];
-        const float fistShare = flatplay::active() && !holder && !flatGrips ? flatplay::fistShare(hand) : 0.f;
+        const float climbGrip = flatplay::active() && !holder && !flatGrips ? climb::drawnShare(hand) : 0.f;
+        const float fistShare = flatplay::active() && !holder && !flatGrips
+                                    ? za::fmax(flatplay::fistShare(hand), climbGrip)
+                                    : 0.f;
         fist.gripValue        = za::fmax(fist.gripValue, fistShare);
         fist.triggerValue     = za::fmax(fist.triggerValue, fistShare);
         // (Flat-screen play's procedural reload, prlmove: its free hand holding the round grips it as a headset's hand does,
