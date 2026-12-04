@@ -180,6 +180,12 @@ void collide(glm::vec3*       p,
             p[i] += nrm * up;
             prev[i] = p[i] - v;
         };
+        const auto pushOut = [&](const glm::vec3& pos, const glm::vec3& nrm) -> glm::vec3
+        {
+            const glm::vec3 out = pos + nrm * rad;
+            const trace_t   chk = trace(pos, out);
+            return (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f) ? out : pos;
+        };
         if (glm::distance(from[i], p[i]) < 1e-4f)
         {
             settle();
@@ -189,7 +195,23 @@ void collide(glm::vec3*       p,
         const trace_t   tr = trace(was, to);
         if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
         {
-            if (!tr.startsolid && !tr.allsolid)
+            if (tr.startsolid || tr.allsolid)
+            {
+                // (ropecollidefix) A point that started in solid (e.g. a corner push or fast swing): pull it back to
+                // the clear side of the face met from its previous neighbor instead of leaving it trapped in solid.
+                if (i > 0)
+                {
+                    const trace_t rec = trace(p[i - 1], p[i]);
+                    if (!rec.startsolid && !rec.allsolid && rec.fraction < 1.f)
+                    {
+                        const glm::vec3 safe = pushOut(worldtrace::endPos(rec), worldtrace::normal(rec));
+                        prev[i] += safe - p[i];
+                        p[i] = safe;
+                        touch(i);
+                    }
+                }
+            }
+            else
             {
                 settle();
             }
@@ -197,7 +219,7 @@ void collide(glm::vec3*       p,
         }
         touch(i);
         const glm::vec3 nrm  = worldtrace::normal(tr);
-        const glm::vec3 at   = worldtrace::endPos(tr) + nrm * rad;
+        const glm::vec3 at   = pushOut(worldtrace::endPos(tr), nrm);
         glm::vec3       rest = to - at;
         rest -= nrm * glm::dot(rest, nrm);
         const trace_t tr2 = trace(at, at + rest);
@@ -207,7 +229,7 @@ void collide(glm::vec3*       p,
         }
         else if (tr2.fraction < 1.f)
         {
-            p[i] = worldtrace::endPos(tr2) + worldtrace::normal(tr2) * rad;
+            p[i] = pushOut(worldtrace::endPos(tr2), worldtrace::normal(tr2));
         }
         else
         {
@@ -218,36 +240,78 @@ void collide(glm::vec3*       p,
         prev[i] = p[i] - along * slide;
         settle();
     }
-    for (za::SizeT i = 0; i + 1 < n; i++)
+    const auto pushOutSeg = [&](const glm::vec3& pos, const glm::vec3& nrm) -> glm::vec3
     {
-        if (pinned[i] && pinned[i + 1])
+        const glm::vec3 out = pos + nrm * rad;
+        const trace_t   chk = trace(pos, out);
+        return (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f) ? out : pos;
+    };
+    for (int pass = 0; pass < 2; pass++)
+    {
+        bool anyHit = false;
+        for (za::SizeT i = 0; i + 1 < n; i++)
         {
-            continue;
-        }
-        const trace_t tr = trace(p[i], p[i + 1]);
-        if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
-        {
-            continue;
-        }
-        const glm::vec3 nrm = worldtrace::normal(tr);
-        const glm::vec3 hit = worldtrace::endPos(tr);
-        for (const za::SizeT j : {i, i + 1})
-        {
-            if (pinned[j])
+            if (pinned[i] && pinned[i + 1])
             {
                 continue;
             }
-            const float under = glm::dot(hit - p[j], nrm) + rad;
-            if (under > 0.f)
+            const trace_t tr = trace(p[i], p[i + 1]);
+            if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
             {
-                const glm::vec3 to = p[j] + nrm * under;
-                if (trace(p[j], to).fraction >= 1.f)
+                continue;
+            }
+            anyHit                = true;
+            const glm::vec3 nrm   = worldtrace::normal(tr);
+            const glm::vec3 hit   = worldtrace::endPos(tr);
+            bool            moved = false;
+            for (const za::SizeT j : {i, i + 1})
+            {
+                if (pinned[j])
                 {
-                    p[j] = to;
-                    prev[j] += nrm * under; // (no speed from it)
-                    touch(j);
+                    continue;
+                }
+                const float under = glm::dot(hit - p[j], nrm) + rad;
+                if (under > 0.f)
+                {
+                    const glm::vec3 to  = p[j] + nrm * under;
+                    const trace_t   chk = trace(p[j], to);
+                    if (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f)
+                    {
+                        p[j] = to;
+                        prev[j] += nrm * under; // (no speed from it)
+                        touch(j);
+                        moved = true;
+                    }
                 }
             }
+            // (ropecollidefix) Endpoints on opposite sides of a ledge/wall corner: the normal push above couldn't
+            // cross through the solid slab, leaving the segment cutting across it. Bring the unpinned endpoint onto
+            // the clear face met from the other endpoint (preferring p[i+1] so the free tail follows the upper rope).
+            if (!moved || trace(p[i], p[i + 1]).fraction < 1.f)
+            {
+                if (!pinned[i + 1])
+                {
+                    const glm::vec3 safe = pushOutSeg(hit, nrm);
+                    prev[i + 1] += safe - p[i + 1];
+                    p[i + 1] = safe;
+                    touch(i + 1);
+                }
+                else if (!pinned[i])
+                {
+                    const trace_t trRev = trace(p[i + 1], p[i]);
+                    if (!trRev.startsolid && !trRev.allsolid && trRev.fraction < 1.f)
+                    {
+                        const glm::vec3 safe = pushOutSeg(worldtrace::endPos(trRev), worldtrace::normal(trRev));
+                        prev[i] += safe - p[i];
+                        p[i] = safe;
+                        touch(i);
+                    }
+                }
+            }
+        }
+        if (!anyHit)
+        {
+            break;
         }
     }
     if (traces)
