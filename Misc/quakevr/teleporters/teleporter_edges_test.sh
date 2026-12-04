@@ -228,17 +228,21 @@ if want corpse; then
     done
 fi
 
-# monster: a dog spawned 200 units out of FA's flush player gate chases the player, put 150 units past the gate in the
-# north gallery (teleporters_test.sh chase): where it is first seen in the gallery (928 the far gate's face) and its step
-# there from its last place in FA, unfolded through the gate (less the gates' 288): one of its run's steps (32 units at
-# most); vr_portals_monsters 0 (a control): Quake's teleport, 48 out of the face, a jump of 60 to 110 units. Quake's sight
-# (vr_stealth_meter 0: the meter takes seconds on a still player; the dog must be hostile before he moves). It used to be
-# "never through" now and then: the dog spotted him in walkmonster_start_go's th_stand() and was made to forget him at
-# once (fixed in monsters.qc), standing till a later look, after he had gone behind the wall.
+# monster: a dog spawned 200 units behind the player, 40 out of FA's flush player gate, chases him as he walks through
+# the gate (60 frames: carried to 928, on to about y 1036 in the north gallery): where it is first seen in the gallery
+# (928 the far gate's face) and its step there from its last place in FA, unfolded through the gate (less the gates'
+# 288): one of its run's steps (32 units at most); vr_portals_monsters 0 (a control): Quake's teleport, 48 out of the
+# face, a jump of 60 to 110 units (70.5 or 78.4: its last run step before the trigger). Quake's sight (vr_stealth_meter
+# 0: the meter takes seconds on a still player; the dog must be hostile before he moves). He walks through (gatemonreg,
+# 2026-12-05): put past the wall by a setpos, as before, he left no trail through the gate (vr_nav_trail), so the dog
+# searched about his old place and wandered into the gate by chance (1 of 5 runs, any build; 2 of 10 seeds). The server's
+# random numbers seeded (sv_random_seed, SEED, default 1): the same run every time (seeds 1-12 all pass both cases).
+# It used to be "never through" now and then: the dog spotted him in walkmonster_start_go's th_stand() and was made to
+# forget him at once (fixed in monsters.qc), standing till a later look, after he had gone behind the wall.
 if want monster; then
     for m in 1 0; do
-        S="${UNDRAWN}developer 1;map vrteleporters;wait60;god;vr_stealth_meter 0;vr_portals_monsters $m;setpos -256 600 24 0 270 0;wait5;noclip 0;wait5;vr_test_spawn 7;vr_test_spawn_dist 200;impulse 241;wait40;setpos -256 1150 24 0 270 0;wait5;noclip 0"
-        for i in $(seq 1 200); do S="$S;wait1;echo SNAP $i;entities"; done
+        S="${UNDRAWN}developer 1;sv_random_seed ${SEED:-1};map vrteleporters;wait60;god;vr_stealth_meter 0;vr_portals_monsters $m;setpos -256 600 24 0 270 0;wait5;noclip 0;wait5;vr_test_spawn 7;vr_test_spawn_dist 200;impulse 241;wait40;setpos -256 600 24 0 90 0;wait1;noclip 0;vr_mock_stick off 0 1"
+        for i in $(seq 1 200); do [ $i = 60 ] && S="$S;vr_mock_stick off 0 0"; S="$S;wait1;echo SNAP $i;entities"; done
         run -Script "$S;toggleconsole;quit"
         awk -v m="$m" '/^SNAP/{s=$2} index($0, "progs/dog.mdl:") && s && s != seen {seen=s; split($0, a, "("); split(a[2], b, ","); y=b[2]+0
              if (y > 900 && !thru) {thru = s; out = y; step = y - 288 - py} if (y <= 900) py = y}
