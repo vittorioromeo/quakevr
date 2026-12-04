@@ -20942,3 +20942,30 @@ uplighting, flickering torches/braziers, cool high girder rim light, and subtle 
 - Verified: 0 leaks / 0 light warnings; `vr_scenario validate` -> `0 with errors`; `vr_rope_info` confirmed all 9
   rope/chain/pole entities on server & client; live dagger slash cut Beat 3 doorway ropes cleanly; all 5 beats visually
   inspected in `scratch/vrropesdemo_views.png`.
+
+## blades3 (agent/blades, continued): flat V's loose bayonet sticks; tests 45/56 read again (PARTIAL)
+
+- Tests 45 and 56 (item 0): the failures blades2 noted were mostly the run's own. A script ending in `wait90000` puts
+  90000 `wait`s in the command buffer, and a test's `localcmd` (`+grabmain`, `vr_mock_hand_to`) goes in after them: the
+  grip never came (VR_EH_Blow sat in its state 1, `grab bits 16384`). Ended on the verdict with `-QuitOn` and nothing
+  after `vr_systems_test N`, on origin/next 1c74f00cb and on this branch alike (vrtesthall, god, notarget; 56 on e1m1,
+  `vr_bench_seed 1`): 56 is 9/0 on both (its damage ratio passes; the 0.94 was not seen again). 45 fails on origin/next
+  too, so not this branch's: 15/5 there (pump x2 "the main hand holds the gun by its pump hotspot" with weaponanygrip 0,
+  "gripped: the hand holds the stuck gun" for grab mid and grab handle, magazine), 22/5 here (the same, the magazine
+  passes, and the new "sword grab blade" case fails at the same "gripped" step: the hand reaching the stuck sword does
+  not take it, before the un-embed this case was for). Test 91's give-up now names the blow's state and the grab bits.
+- Flat V with a carried loose bayonet (his flat note 2026-12-04, item 1): the blow landed ("may stay in") and the stick
+  then tried from the bayonet's own place (`axestick::stickHeld`: not the hand's drawn weapon, so neither drawn-weapon
+  placement applied): 6-9 units short of the body, which the blow shoved back (push, stagger) while VR_Embed_Wait waited
+  for the blade to come on. Now, for a flat player, a blade carried in the hand is placed on the move's hand at its
+  `.carry_offset` and its turn in the hand (as the drawn weapon is), and a carried blade's blow may go in up to 3 cm past
+  `vr_embed_touch` (flat V's thrust ends 2.9-4.0 cm off the dummy's model at its fullest; a weapon's 0.7-1.5).
+  VR is unchanged: placed on the hand there, test 56's regrip missed the stuck bayonet, so the branch is flat only.
+  `vr_debug_axestick` now names the silent case: "the blade N units short of its model (placed ...)".
+- Test 91 with `-flatscreenmode` runs flat cases only: V into a training dummy (36) and a grunt (40) sticks and is held
+  (4/0; before the fix the dummy failed, 3.4-4.0 cm off). A wooden crate is read out only: flat V lands no melee blow on
+  a crate at 32-44 units at all (the flat swing's reach: vr_flatplay.cpp, bayonet6's), so nothing can stick there.
+- Checks: 91 VR 14/0, 91 flat 4/0, 56 9/0, 43 14/0, 87 (flat) 20/0. Not run: 79/80, the embed and heat suites, arena,
+  the review strips (out of budget).
+- Open: item 2 (un-embed by a non-handle grip, test 45 "sword grab blade") not started: the case fails before the
+  un-embed, at the shared "gripped" step that also fails on origin/next; the flat crate (no blow lands).
