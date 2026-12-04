@@ -254,6 +254,10 @@ void LastShot (Ent g, Ent p)
 	const float i = E (g)->vr_ag_dg_fired;
 	const float w = 0.5f / (1.0f + i); // (its killer's pull: half at first, less each shot)
 	glm::vec3 dir = qbi::normalize (fw * (1.0f - w) + to * w);
+	if (qbi::vlen (dir) < 0.5f) // (its arm pointing right away from its killer, the first shot's half pull: zero, which
+	{ // VR_AG_ShootProp takes for no direction and aims at its target: its arm's own instead)
+		dir = fw;
+	}
 	const float wild = qbi::max_ (0.0f, qvr::vr_agrunt_deathgun_wild.value) * (1.0f + 0.5f * i);
 	if (wild > 0.0f)
 	{

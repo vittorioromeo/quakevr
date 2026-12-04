@@ -130,6 +130,12 @@ void RemoveThrown (Ent world)
 		bi::remove (e);
 	}
 }
+void RemoveClass (Ent world, const char* name)
+{
+	const Str cls (PR_SetEngineString (name));
+	for (Ent e = bi::find (world, kClassname, cls); e; e = bi::find (world, kClassname, cls))
+		bi::remove (e);
+}
 } // namespace
 
 namespace qc
@@ -224,6 +230,8 @@ void VR_AGDG_Frame ()
 		SetCvar (kCvars[6], 0.0f); // (its killing shots never knock its gun out of its hand: a case of its own)
 		E (p)->flags = (float)((int)E (p)->flags | 64); // (FL_NOTARGET: it stands)
 		RemoveThrown (G->world);
+		RemoveClass (G->world, "grenade"); // (the last one's dying grenades and rockets: none kills the next first)
+		RemoveClass (G->world, "missile");
 		float wid = 4.0f; // (WID_SHOTGUN)
 		float dist = 120.0f;
 		if (c == 8)
@@ -245,6 +253,24 @@ void VR_AGDG_Frame ()
 	}
 	if (G->vr_agt_step == 1.0f)
 	{
+		if (G->time >= dg.t0 + 5.0f) // (never posed armed and alive: a check failed, the next case)
+		{
+			char* const what = dg.msgs[dg.msg++ % kMsgs];
+			snprintf (what,
+			          sizeof dg.msgs[0],
+			          "deathgun: %s: its grunt never stood armed (takedamage %g, health %g, gun %d)",
+			          kNames[c],
+			          E (g_)->takedamage,
+			          E (g_)->health,
+			          E (g_)->vr_ag_prop ? 1 : 0);
+			qc::VR_AGT_Check (Str (PR_SetEngineString (what)), 0.0f);
+			qc::VR_AGT_Remove (g_);
+			G->vr_agt_grunt = G->world;
+			G->vr_agt_step = 0.0f;
+			dg.rateGun = dg.rateDeath = 0;
+			dg.cases++;
+			return;
+		}
 		if (!E (g_)->takedamage || G->time < dg.t0 + 0.3f || !E (g_)->vr_ag_prop)
 			return; // (its arms posed and sent first)
 		dg.s0 = deathgunStats;
