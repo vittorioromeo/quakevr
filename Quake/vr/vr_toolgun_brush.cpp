@@ -195,6 +195,8 @@ void tick(int hand, float amplitude)
             *c = *c == '\n' || *c == '\r' ? ' ' : *c;
         }
     }
+    // (Sent, not served here, is no box to hold: its id is the server's. Only vr_toolact_wire 1 sends one: a remote
+    // client's Brush tool stops before it, toolgun's frame, till the boxes are networked. Review 2026-12-04 M10.)
     const toolact::Result r = toolact::submit(a);
     return r.ok ? za::max(r.num, 1) : 0;
 }

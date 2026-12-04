@@ -561,6 +561,17 @@ struct GhostHold
 constexpr float ghostTurnRate = 2.f;
 constexpr int   swordKindBits = 3840; // AD support: QC QVR_WPNFLAG_SWORD_KIND (an AD melee weapon's kind)
 
+// (review H2) A remote client's streamed action (DragMove, Scale: each where the beam has it now) at most one each
+// remoteStreamGap: when it was last sent (realtime), the newest streamed (sent or held back) and whether it is held
+// back (sent once the gap has passed, before its DragEnd, or as the scale handle is let go). The physgun's stream().
+constexpr double remoteStreamGap = 1.0 / 20.0;
+struct Stream
+{
+    double          sentAt{-1e9};
+    toolact::Action last;
+    bool            pending{false};
+};
+
 struct ToolgunState
 {
     Selection sel;
@@ -603,9 +614,15 @@ struct ToolgunState
     int joint{-1};
     // (toolsync) The physgun's last move sent (DragMove only when it moved).
     glm::vec3 sentTo{0.f}, sentAngles{0.f}, sentPoint{0.f};
+    // (review H2) A remote client's physgun moves and scale changes, at most 20 a second (Stream).
+    Stream moveStream, scaleStream;
     // (toolsync2) vr_toolgun_test_aim: the seat's beam turned to this point (the sync tests'; a hand's aim otherwise).
     bool      testAim{false};
     glm::vec3 testAimAt{0.f};
+    // (review H2/H3) vr_toolgun_test_aim wobble/dropout: the point swaying up and down this far (a hand never still),
+    // and the aim lost for this many more frames (as a hand's tracking lost).
+    float testWobble{0.f};
+    int   testDropout{0};
 };
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Toolgun)
 [[nodiscard]] ToolgunState& tg()
@@ -1243,15 +1260,22 @@ void updateAim(const hands::State& s)
     {
         return;
     }
+    if (tg().testDropout > 0)
+    {
+        tg().testDropout--; // (vr_toolgun_test_aim dropout: no aim, as a hand's tracking lost)
+        return;
+    }
     glm::vec3 fwd, right, up;
     hands::angleVectors(s.rot[tg().hand], fwd, right, up);
     a.valid = true;
     a.from  = s.muzzleValid[tg().hand] ? s.muzzle[tg().hand] : s.pos[tg().hand];
     a.dir   = fwd;
     twoPointTestAim(a); // (vr_toolgun_tworope_test's aim)
-    if (tg().testAim && glm::length(tg().testAimAt - a.from) > 1.f)
+    const glm::vec3 testAt = tg().testAimAt +
+                             glm::vec3{0.f, 0.f, tg().testWobble * za::sin(static_cast<float>(realtime) * 3.f)};
+    if (tg().testAim && glm::length(testAt - a.from) > 1.f)
     {
-        a.dir = glm::normalize(tg().testAimAt - a.from); // (vr_toolgun_test_aim: the sync tests')
+        a.dir = glm::normalize(testAt - a.from); // (vr_toolgun_test_aim: the sync tests')
     }
     const float range = za::max(vr_toolgun_range.value, 64.f);
     vec3_t      start, end;
@@ -1697,6 +1721,7 @@ void frame(const hands::State& s)
     }
     if (tool != Tool::Scale)
     {
+        flushStream(tg().scaleStream); // (a remote client's last scale held back: sent, not lost with the tool)
         tg().gizmo = {};
     }
     if (tool != Tool::Joint)
@@ -2139,6 +2164,21 @@ void testAim(bool on, const glm::vec3& at)
 {
     tg().testAim   = on;
     tg().testAimAt = at;
+    if (!on)
+    {
+        tg().testWobble  = 0.f;
+        tg().testDropout = 0;
+    }
+}
+
+void testAimWobble(float units)
+{
+    tg().testWobble = units;
+}
+
+void testAimDropout(int frames)
+{
+    tg().testDropout = za::max(frames, 0);
 }
 
 void testTrigger(bool down)
@@ -2940,8 +2980,20 @@ void pick_f()
 // vr_toolgun_test_aim <x y z | off>: the current seat's beam turned to a point (toolsync2: the sync tests aim each seat's
 // toolgun as a hand would, its actions built and sent the seat's own way). `ahead <distance> <up>`: that far along the
 // view's yaw from the seat's player as this client has him, that much up (mp_test toolsync: a remote client's).
+// `wobble <units>`: the point sways up and down that far (a hand never quite still: a remote physgun's streamed moves);
+// `dropout <frames>`: no aim for that many frames (a hand's tracking lost mid-drag). Both: mp_test toolsync, review H2/H3.
 void testAim_f()
 {
+    if (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(1), "wobble"))
+    {
+        toolgun::testAimWobble(Q_atof(Cmd_Argv(2)));
+        return;
+    }
+    if (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(1), "dropout"))
+    {
+        toolgun::testAimDropout(Q_atoi(Cmd_Argv(2)));
+        return;
+    }
     if (Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(1), "ahead"))
     {
         if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
@@ -3733,19 +3785,20 @@ void toolgunStatus_f()
                        gh().ghostHold.seen.z);
         }
     }
-    if (tg().drag.num)
+    // (A remote client's hold read from his copy: EDICT_NUM there was a Host_Error, no server edicts: review H3's test.)
+    EntityRead held;
+    if (tg().drag.num && readEntity(tg().drag.num, held))
     {
-        edict_t* e = EDICT_NUM(tg().drag.num);
         Con_Printf("toolgun: physgun holds %d at %.0f %.0f %.0f (distance %.0f), angles %.1f %.1f %.1f\n",
                    tg().drag.num,
-                   e->v.origin[0],
-                   e->v.origin[1],
-                   e->v.origin[2],
+                   held.origin.x,
+                   held.origin.y,
+                   held.origin.z,
                    tg().drag.distance,
-                   e->v.angles[0],
-                   e->v.angles[1],
-                   e->v.angles[2]);
-        if (tg().drag.part >= 0)
+                   held.angles.x,
+                   held.angles.y,
+                   held.angles.z);
+        if (tg().drag.part >= 0 && toolact::hosting())
         {
             // (A ragdoll's held part's and root part's places, either way it is held: the physgun ragdoll test's jitter.)
             const glm::vec3  p    = box3d::ragdollPoint(tg().drag.num, tg().drag.part, glm::vec3{0.f}, true);
