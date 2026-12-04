@@ -8,9 +8,11 @@
 //   close     a hand pushing up from below the open lying revolver's cylinder swings it home (reloadFreeRevolverFrame:
 //             VR_Revolver_OtherHand with that gun on the other hand); a still hand there doesn't (control)
 //   spin      a swipe across the open cylinder spins it (its record's wi_rv_spin), and it runs down where it lies, turned
-//   eject     the ejector rod pressed back: its shells out (a live one a loose round, the spent one gone), the chambers
-//             empty
+//   eject     the ejector rod pressed back: its shells out (a live one a loose round, the spent one the view's casing
+//             out of its cylinder: propguns2, counted in drawn), the chambers empty
 //   carried   the same push on the open revolver carried as a prop by the other hand (VR_Carry) swings it home
+//   load      (propguns2) a round held at a chamber, a pair held, one dropped in: its count and its chambers agree
+//   drawn     (propguns2) the view draws the loaded rounds in its chambers, and threw the spent casing
 // Runs over frames (VR_PropGunsTest_Frame, from VR_SysTest_Frame): the guns made, then until their bodies lie still (a
 // counted most), then the hand checks in one frame, then until the spin has run down; ends on its verdict line
 // "propguns: N passed, M failed" (a give-up after giveUp seconds of game time: FAIL "timed out"). A test file: built only
@@ -26,8 +28,11 @@
 #include "game_ent.h"
 #include "common.h"
 #include "console.h"
+#include "cmd.h"
+#include "cvar.h"
 #include "vr_mpwpnhands.h"
 #include "../vr/vr_box3d.hpp"
+#include "../vr/vr_shells.hpp"
 
 #ifdef QVR_TESTS
 
@@ -46,9 +51,12 @@ constexpr float rvOpen = 95.0f; // degrees the revolver's crane swings out (vr_r
 constexpr float rvHalf = 0.99f; // the cylinder's half length (RV_CYL_LEN * 0.5 * RV_SCALE)
 constexpr float rvRadius = 1.0125f; // its radius (RV_CYL_RADIUS * RV_SCALE)
 constexpr float rvRodTip = 2.439f; // the ejector rod's tip ahead of the back face (RV_ROD_TIP * RV_SCALE)
-constexpr float giveUp = 12.0f; // s of game time the test may take
+constexpr float giveUp = 15.0f; // s of game time the test may take
 constexpr int settleFrames = 216; // the most frames the guns may take to lie still (3 s)
 constexpr int spinFrames = 720; // the most frames a spin may take to run down (10 s)
+constexpr int drawnFrames = 144; // the most frames the view may take to draw the loaded rounds and the casings (2 s)
+constexpr int shotFrames = 10; // frames after the change before the second screenshot (the update sent and drawn)
+constexpr float rvPitch = 0.9f; // a chamber's axis off the cylinder's (VR_Revolver_Eject's)
 
 enum class Step
 {
@@ -56,6 +64,8 @@ enum class Step
 	Waiting, // asked: until your client is in the game
 	Settle, // the guns made: until their bodies lie still
 	Spin, // the spin given: until it has run down
+	Drawn, // propguns2: rounds loaded into the open lying revolver: until the view draws them in its chambers
+	Shots, // propguns2, vr_test_propguns_shots 1: the screenshots
 };
 
 // the test's state (not saved: a test's own)
@@ -65,6 +75,7 @@ struct PropGunsTest
 	float started = 0.0f;
 	int player = 0, frames = 0, ssg = 0, open = 0, shut = 0;
 	float at0 = 0.0f;
+	int casings0 = 0, live = 0; // propguns2: the view's casings out of guns not in a hand before; the live rounds loaded
 };
 PropGunsTest pg;
 
@@ -260,6 +271,93 @@ void hands (const Ent p)
 	pg.at0 = E (rec)->wi_rv_at;
 }
 
+// propguns2: a loose round of `n` slugs with its reference at `at`, going in along `axis`.
+Ent roundAt (float n, const glm::vec3& at, const glm::vec3& axis)
+{
+	QCPP_VM ();
+	const Ent r = qc::VR_Reload_MakeRound (0.0f, qc::WeaponIdToAmmoId (widRevolver, 0.0f), n, at, glm::vec3 (0.0f));
+	if (r == G->world)
+		return r;
+	r.set (&qfields::angles, bi::vectoangles (axis));
+	bi::setorigin (r, E (r)->origin + (at - qc::VR_Reload_RoundRef (r)));
+	r.set (&qfields::vr_ammo_fresh_at, 0.0f);
+	r.set (&qfields::vr_ammo_front, 0.0f);
+	r.set (&qfields::velocity, glm::vec3 (0.0f));
+	return r;
+}
+
+// propguns2: a round of `n` slugs held by the main hand at chamber `k`'s mouth of the open lying revolver `w`, loaded by
+// the one loader (reloadFreeLoad: the in-hand code with that gun on the other hand).
+void loadHeld (const Ent p, const Ent w, int k, float n)
+{
+	QCPP_VM ();
+	const Cylinder c = cylinderOf (w);
+	const float a = (90.0f + 60.0f * (float)k) * 0.0174533f;
+	const glm::vec3 at = c.port + (c.left * qbi::cos (a) + c.up * qbi::sin (a)) * rvPitch;
+	const Ent r = roundAt (n, at, c.axis);
+	if (r == G->world)
+		return;
+	p.set (&qfields::handpos, at);
+	qc::VR_Carry_Start (p, handMain, r);
+	bi::setorigin (r, E (r)->origin + (at - qc::VR_Reload_RoundRef (r)));
+	(void)qc::reloadFreeLoad (handMain, r);
+	if (!r.ed ()->free && qc::VR_Carry_Held (p, handMain) == r)
+		qc::VR_Hand_Release (p, handMain, Str::engine ("test"));
+	drop (r.ofs ());
+}
+
+// propguns2 (his VR note 2026-12-04 17:17: rounds loaded into a revolver prop "are not going into the cylinder, and the
+// cylinder still appears empty"): into the emptied open lying revolver, one round held, a pair held, one dropped in;
+// each time its count (wi_clip) and its chambers (wi_rv: what every view draws) agree.
+void loads (const Ent p)
+{
+	QCPP_VM ();
+	const MainHand hand (p);
+	const Ent w (pg.open);
+	const Ent rec (E (w)->weaponinst);
+	rec.set (&qfields::wi_rv, 0.0f);
+	rec.set (&qfields::wi_clip, 0.0f);
+	rec.set (&qfields::wi_rv_open, 1.0f);
+	loadHeld (p, w, 0, 1.0f);
+	const float one = E (rec)->wi_clip, oneIn = qc::VR_Revolver_Count (rec, 1.0f);
+	loadHeld (p, w, 2, 2.0f);
+	const float pair = E (rec)->wi_clip, pairIn = qc::VR_Revolver_Count (rec, 1.0f);
+	bi::loadportof (w, rvOpen);
+	const Ent r = roundAt (1.0f, E (w)->loadportpos, E (w)->loadportaxis);
+	if (r != G->world)
+		qc::VR_Reload_PropRound (w, r);
+	drop (r.ofs ());
+	const float dropped = E (rec)->wi_clip, droppedIn = qc::VR_Revolver_Count (rec, 1.0f);
+	// carried as a prop by the off hand: a round held at an empty chamber's mouth (each in turn till one takes it)
+	qc::VR_Carry_Start (p, handOff, w);
+	const bool carried = qc::VR_Carry_Held (p, handOff) == w;
+	for (int k = 0; carried && k < 6 && E (rec)->wi_clip == dropped; k++)
+		loadHeld (p, w, k, 1.0f);
+	if (carried)
+		qc::VR_Hand_Release (p, handOff, Str::engine ("test"));
+	const float carriedClip = E (rec)->wi_clip, carriedIn = qc::VR_Revolver_Count (rec, 1.0f);
+	hand.restore (p);
+	Con_Printf (
+	    "propguns: load: held one: clip %g, %g in chambers; held pair: %g, %g; dropped in: %g, %g; carried as "
+	    "a prop (%d): %g, %g\n",
+	    one,
+	    oneIn,
+	    pair,
+	    pairIn,
+	    dropped,
+	    droppedIn,
+	    carried,
+	    carriedClip,
+	    carriedIn);
+	check (carried && carriedClip == dropped + 1.0f && carriedIn == carriedClip,
+	       "load: a round held at the cylinder of a revolver carried as a prop goes into a chamber");
+	check (one == 1.0f && oneIn == 1.0f, "load: a round held at the open lying revolver's chamber goes into it");
+	check (pair > one && pairIn == pair, "load: a pair held there goes into its chambers (as many as the pref gives)");
+	check (dropped == pair + 1.0f && droppedIn == dropped,
+	       "load: a round dropped into the open lying revolver goes into a chamber, not only its count");
+	pg.live = (int)carriedIn;
+}
+
 void finish ()
 {
 	drop (pg.ssg);
@@ -304,6 +402,7 @@ void settleFrame ()
 	if (!still && pg.frames < settleFrames)
 		return;
 	check (still, "the guns' bodies made, lying still");
+	pg.casings0 = qvr::shells::gunCasingsThrown ();
 	collide ();
 	hands (Ent (pg.player));
 	pg.frames = 0;
@@ -324,7 +423,57 @@ void spinFrame ()
 	            pg.at0,
 	            E (rec)->wi_rv_at);
 	check (done && E (rec)->wi_rv_at != pg.at0, "spin: the lying revolver's cylinder turns and runs down where it lies");
-	finish ();
+	loads (Ent (pg.player));
+	pg.frames = 0;
+	pg.step = Step::Drawn;
+}
+
+// propguns2: until this listen server's view draws the loaded rounds in the open lying revolver's chambers (weapondrawnpose
+// 62: setupWorldRevolvers) and has thrown the spent shell the ejector pushed out (as a casing from its cylinder).
+void drawnFrame ()
+{
+	QCPP_VM ();
+	const glm::vec3 d = bi::weapondrawnpose (Ent (pg.open), 0.0f, 62.0f);
+	const int casings = qvr::shells::gunCasingsThrown () - pg.casings0;
+	const bool drawn = d.z == 1.0f && (int)d.y == pg.live;
+	if (!(drawn && casings >= 1) && pg.frames < drawnFrames)
+		return;
+	Con_Printf (
+	    "propguns: drawn: after %d frames the open lying revolver drawn with %g shells (%d loaded, swung %.0f); "
+	    "%d spent casings thrown out of it\n",
+	    pg.frames,
+	    d.y,
+	    pg.live,
+	    d.x,
+	    casings);
+	check (drawn, "drawn: the rounds loaded into the open lying revolver drawn in its chambers");
+	check (casings == 1, "eject: the spent shell pushed out of the open lying revolver thrown as a casing (as in the hand)");
+	if (Cvar_VariableValue ("vr_test_propguns_shots") == 0.0f)
+	{
+		finish ();
+		return;
+	}
+	Cbuf_AddText ("screenshot\nvr_attach_report\n"); // (the open super shotgun, its bayonet and mount; the revolver loaded)
+	pg.frames = 0;
+	pg.step = Step::Shots;
+}
+
+// propguns2 (vr_test_propguns_shots 1): the super shotgun shut, the revolver's chambers emptied (as after its ejector),
+// drawn so (shotFrames: the counted frames its state takes to be drawn), the second screenshot, then the end.
+void shotsFrame ()
+{
+	QCPP_VM ();
+	if (pg.frames == 1)
+	{
+		const Ent ssg (pg.ssg), rec (E (Ent (pg.open))->weaponinst);
+		ssg.set (&qfields::weaponflags, (float)((int)E (ssg)->weaponflags & ~flagSsgOpen));
+		rec.set (&qfields::wi_rv, 0.0f);
+		rec.set (&qfields::wi_clip, 0.0f);
+	}
+	else if (pg.frames == shotFrames)
+		Cbuf_AddText ("screenshot\nvr_attach_report\n");
+	else if (pg.frames >= shotFrames + 3)
+		finish ();
 }
 } // namespace
 
@@ -367,6 +516,10 @@ void VR_PropGunsTest_Frame ()
 		settleFrame ();
 	else if (pg.step == Step::Spin)
 		spinFrame ();
+	else if (pg.step == Step::Drawn)
+		drawnFrame ();
+	else if (pg.step == Step::Shots)
+		shotsFrame ();
 }
 } // namespace qc
 

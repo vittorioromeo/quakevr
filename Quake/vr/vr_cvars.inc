@@ -3526,6 +3526,7 @@ QVR_CVAR(vr_collect_fx, "1", CVAR_ARCHIVE | QVR_RULE)            // what a hand 
 QVR_CVAR(vr_collect_fx_time, "0.25", CVAR_ARCHIVE | QVR_RULE)     // with it: seconds it takes to go in (game time: slowed in bullet time)
 QVR_CVAR(vr_collect_fx_size, "0.2", CVAR_ARCHIVE | QVR_RULE)      // with it: its size when it is gone (of its own)
 QVR_CVAR(vr_test_collect_chamber_off, "-1", CVAR_NONE) // (tests: vr_revolver_test.qc) set as a shell slid into a heavy revolver's chamber ends: how far its way's end is off the axis of the shell drawn in that chamber (units; 99 not measured)
+QVR_CVAR(vr_test_propguns_shots, "0", CVAR_NONE) // (tests: vr_propguns_test.cpp, propguns2) 1: test 88 ends with two screenshots of its guns (the open super shotgun and its mount, the revolver loaded; then shut and emptied)
 QVR_CVAR(vr_test_magslide, "0", CVAR_NONE)            // (tests: vr_magslide_test.qc) 1 the main hand's, 2 the off hand's: a magazine's slide measured as drawn each frame, in the gun's frame, into the next:
 QVR_CVAR(vr_test_magslide_mode, "0", CVAR_NONE)       // what it does now: 0 nothing, 1 seating, 2 sliding out
 QVR_CVAR(vr_test_handblood, "0", CVAR_NONE)           // (tests: vr_wpnany_test.cpp) set by the view: the record id of the main hand's weapon when its blood is drawn on it, 0 none, -1 no weapon drawn there
