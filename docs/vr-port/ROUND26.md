@@ -21558,3 +21558,16 @@ Follows "Flat arms nearer the centre" (flatposecheck): his Body Calibration (12-
   matched as the menu matches them: the line without its trailing `{test:}`/`{tags:}`), with their section, and the count of
   stale ones (`--all` lists those too). Read only. Use it instead of the ticks file's tail when picking fails to triage.
 - Not changed: the ticks file format and writeTicks (a retired line's fail is his data; dropping it is his call).
+
+## flatcutcarryfix: cut rope never stays attached to hand in flatscreen or while climbing (branch agent/flatcutcarryfix, 2026-12-04)
+
+- **Root cause** (reproduced in `vrropesdemo` Beat 4 -> Beat 5 in `-flatscreenmode` before fix: `STRAY CARRY rope 42 loose=1 carryClient=0 carryHand=0 carryPoint=11`, minDist 2.7 u from hand, visually verified in `scratch/flatcutcarryfix_repro5.png` as a twisted orange rope hanging out of the left hand while gripping the Beat 5 monkey bar):
+  1. In flatscreen (`vr_client.cpp` `gripping(hand)`), both grip bits (`VRBITS0_OFFHAND_GRABBING` / `VRBITS0_MAINHAND_GRABBING`) are permanently synthesized `true` so weapons don't auto-drop.
+  2. When a rope cut created a loose piece while climbing (`climb::ropeSplit` -> `cutReleased`), `cutReleased` unconditionally set `r->carryClient = client` without checking `hull::isFlat(pl)` or `climb::handFree(pl, hand, false)`.
+  3. `carryHold` only dropped `carryClient` when `!(move->vrBits0 & carryGrabBit[r.carryHand])` — never true in flatscreen, and never checking `climb::gripHold` or `climb::handFree` even in VR. Thus the loose piece remained carried forever via `QVR_SVC_ROPECARRY` + client `throughFist`, even after jumping off and grabbing the Beat 5 monkey bars.
+- **Fix** (`Quake/vr/vr_climbrope_cut.inc`, `Quake/vr/vr_climbrope_touch.inc`, `Quake/vr/vr_climbrope.cpp`):
+  - `cutReleased` & `takeLoose`: VR-only (`!hull::isFlat(pl)`), require `r->loose`, free hand (`climb::handFree`), not climbing (`!climb::gripHold`), and no double-carry on the same hand.
+  - `carryHold`: drops `r.carryClient = -1` (and clears `r.sent` to flush `QVR_SVC_ROPECARRY slot=0` immediately) if `!r.loose`, `hull::isFlat(pl)`, grip released, `!climb::handFree(pl, r.carryHand, false)`, or `climb::gripHold(pl, r.carryHand, ...)`.
+  - Client `throughFist` & `carriedLine`: never attach a carried loose rope to a hand currently gripping a climbable rope/pole (`climb::ropeLine`).
+  - Added regression test `vr_rope_wall_test vrropesdemo_tarzan [shot]`.
+- **Tests**: `vr_rope_wall_test vrropesdemo_tarzan` 7/0 (screenshot `scratch/flatcutcarryfix_check.png` visually verified clean); `vr_rope_cut_test` 27/0; `vr_rope_touch_test` 14/0; `vr_rope_wall_test vrropesdemo` 3/0; `vr_rope_wall_test vrropesdemo_cut` 4/0; `vr_lookout_test` (`lookoutrope`) 5/0.

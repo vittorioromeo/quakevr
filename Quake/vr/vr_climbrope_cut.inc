@@ -66,16 +66,24 @@ void cutFields(edict_t* e, const Rope& r)
     return static_cast<int>(r.p.size()) - 1;
 }
 
-// climb::ropeSplit's let-go of a hold on a loose part (`context`: its entity number): that hand carries it.
+// climb::ropeSplit's let-go of a hold on a loose part (`context`: its entity number): that hand carries it (VR only:
+// flatscreen synthesizes the grip bits permanently and has no grip trigger to release a carried loose piece).
 void cutReleased(int client, int hand, float s, void* context)
 {
     Rope* r = ropeOf(*static_cast<const int*>(context));
-    if (r && r->carryClient < 0)
+    if (!r || !r->loose || r->carryClient >= 0 || client < 0 || client >= svs.maxclients || !svs.clients[client].active)
     {
-        r->carryClient = client;
-        r->carryHand   = hand;
-        r->carryPoint  = pointNearArc(*r, s);
+        return;
     }
+    edict_t*      pl   = svs.clients[client].edict;
+    const VrMove* move = pl && pl->v.health > 0.f ? server::clientMove(pl) : nullptr;
+    if (!move || hull::isFlat(pl) || !(move->vrBits0 & carryGrabBit[hand]) || !climb::handFree(pl, hand, false))
+    {
+        return;
+    }
+    r->carryClient = client;
+    r->carryHand   = hand;
+    r->carryPoint  = pointNearArc(*r, s);
 }
 
 // Whether piece `j` of cut rope `r` can be climbed (his 01:08: "to be climbable, it always needs to be attached to
@@ -340,20 +348,35 @@ void cutRopes()
     touchScratch.cuts.clear();
 }
 
-// A grip pressed this frame by a free hand within reach of a loose rope's point: that hand carries it.
+// A grip pressed this frame by a free VR hand within reach of a loose rope's point: that hand carries it.
+// Flatscreen synthesizes the grip bits permanently and never carries loose rope pieces.
 void takeLoose()
 {
     for (int c = 0; c < svs.maxclients && c < MAX_SCOREBOARD; c++)
     {
         edict_t*      pl   = svs.clients[c].active ? svs.clients[c].edict : nullptr;
-        const VrMove* move = pl && pl->v.health > 0.f ? server::clientMove(pl) : nullptr;
+        const VrMove* move = pl && pl->v.health > 0.f && !hull::isFlat(pl) ? server::clientMove(pl) : nullptr;
         for (int h = 0; h < 2; h++)
         {
             const bool pressed = move && (move->vrBits0 & carryGrabBit[h]);
             const bool was     = carryGripWas[c][h];
             carryGripWas[c][h] = pressed;
             const int ofs      = progs::handFields(h).pos;
-            if (!pressed || was || ofs < 0 || !climb::handFree(pl, h))
+            glm::vec3 gripAt{0.f};
+            if (!pressed || was || ofs < 0 || !climb::handFree(pl, h) || climb::gripHold(pl, h, gripAt))
+            {
+                continue;
+            }
+            bool alreadyCarrying = false;
+            for (const auto& kv : ropes)
+            {
+                if (kv.second.carryClient == c && kv.second.carryHand == h)
+                {
+                    alreadyCarrying = true;
+                    break;
+                }
+            }
+            if (alreadyCarrying)
             {
                 continue;
             }
@@ -1188,5 +1211,319 @@ void cutSettleTestFrame(float dt)
             t.tally.verdict(wallTestName);
             t.stage = 0;
         }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_rope_wall_test vrropesdemo_tarzan [shot] (flatcutcarryfix, flat-screen play, map vrropesdemo):
+// Reproduces Beat 4 Tarzan cut while climbing -> swing -> jump off onto lower platform -> grab Beat 5 monkey bar.
+// Verifies: (1) Tarzan swing works (player stays climbing on anchored half after cut); (2) after jumping off and
+// grabbing the Beat 5 monkey bar, NO previously cut rope is carried by or attached to either hand (server carryClient
+// < 0, client carriedLine clear, cut/loose ropes far from the player's hands).
+struct TarzanCarryTest
+{
+    int            stage{0}; // 0 off
+    int            frames{0};
+    bool           shot{false};
+    int            tarzanRope{0};
+    int            monkeyBar{0};
+    int            cutsBefore{0};
+    bool           sawCut{false};
+    bool           swungAfterCut{false};
+    testkit::Tally tally;
+};
+TarzanCarryTest tarzanCarryTest; // seat-shared: a test's state
+
+void startTarzanCarryTest(bool shot)
+{
+    tarzanCarryTest       = TarzanCarryTest{};
+    tarzanCarryTest.shot  = shot;
+    tarzanCarryTest.stage = 1;
+}
+
+void resetTarzanCarryTest()
+{
+    tarzanCarryTest = TarzanCarryTest{};
+}
+
+void tarzanCarryTestFrame()
+{
+    TarzanCarryTest& t = tarzanCarryTest;
+    t.frames++;
+    edict_t* pl = firstPlayer();
+    if (!pl)
+    {
+        return;
+    }
+    bool climbing = false;
+    (void)climb::flatRopes(pl, climbing);
+    auto placeAt = [pl](const glm::vec3& at, float yaw, float pitch)
+    {
+        pl->v.origin[0]   = at.x;
+        pl->v.origin[1]   = at.y;
+        pl->v.origin[2]   = at.z;
+        pl->v.velocity[0] = 0.f;
+        pl->v.velocity[1] = 0.f;
+        pl->v.velocity[2] = 0.f;
+        pl->v.flags       = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+        cl.viewangles[0]  = pitch;
+        cl.viewangles[1]  = yaw;
+        cl.viewangles[2]  = 0.f;
+        SV_LinkEdict(pl, false);
+    };
+    switch (t.stage)
+    {
+        case 1: // wait for map settle, equip dagger, locate Beat 4 Tarzan rope and Beat 5 monkey bar
+            if (t.frames == 5)
+            {
+                Cbuf_AddText("vr_test_give_wid 13; vr_test_give_flags 3072; impulse 149\n");
+            }
+            if (t.frames < 20)
+            {
+                return;
+            }
+            for (const auto& kv : ropes)
+            {
+                const Rope& r = kv.second;
+                if (!r.params.pole && r.params.pinned && !r.loose && r.top.y >= 940.f && r.top.y <= 948.f)
+                {
+                    t.tarzanRope = kv.first;
+                }
+                if (r.params.pole && r.top.y >= 1580.f && r.top.x > 0.f)
+                {
+                    t.monkeyBar = kv.first;
+                }
+            }
+            t.tally.check(t.tarzanRope > 0 && t.monkeyBar > 0,
+                          wallTestName,
+                          va("found Beat 4 Tarzan rope (%d) and Beat 5 monkey bar (%d)", t.tarzanRope, t.monkeyBar));
+            if (t.tarzanRope <= 0 || t.monkeyBar <= 0)
+            {
+                t.tally.verdict(wallTestName);
+                t.stage = 0;
+                return;
+            }
+            placeAt(glm::vec3{0.f, 1020.f, 266.f}, 90.f, -20.f);
+            t.stage  = 2;
+            t.frames = 0;
+            return;
+        case 2: // grab Beat 4 Tarzan rope
+            cl.viewangles[0] = -20.f;
+            cl.viewangles[1] = 90.f;
+            if (climbing)
+            {
+                Con_Printf("%s: tarzan: grabbed Beat 4 rope at y=%.1f z=%.1f\n",
+                           wallTestName,
+                           pl->v.origin[1],
+                           pl->v.origin[2]);
+                Cbuf_AddText("+forward\n");
+                t.stage  = 3;
+                t.frames = 0;
+                return;
+            }
+            if (t.frames > 60)
+            {
+                t.tally.check(false, wallTestName, "failed to grab Beat 4 Tarzan rope");
+                t.tally.verdict(wallTestName);
+                t.stage = 0;
+            }
+            return;
+        case 3: // monkey-traverse forward along Beat 4 rope, then swing dagger to cut it while climbing
+            cl.viewangles[0] = t.sawCut ? -30.f : 0.f;
+            cl.viewangles[1] = 90.f;
+            if (t.frames == 45)
+            {
+                Cbuf_AddText("-forward\n");
+                t.cutsBefore = cutsDone;
+                Cbuf_AddText("+attack\n");
+                Con_Printf("%s: tarzan: swinging dagger at y=%.1f z=%.1f (cutsBefore=%d)\n",
+                           wallTestName,
+                           pl->v.origin[1],
+                           pl->v.origin[2],
+                           t.cutsBefore);
+            }
+            if (t.frames == 70)
+            {
+                Cbuf_AddText("-attack\n");
+            }
+            if (t.frames == 96)
+            {
+                Cbuf_AddText("+attack\n");
+            }
+            if (t.frames == 125)
+            {
+                Cbuf_AddText("-attack\n");
+            }
+            if (cutsDone > t.cutsBefore && !t.sawCut)
+            {
+                t.sawCut = true;
+                Con_Printf("%s: tarzan: cut detected at frame %d (cutsDone=%d, climbing=%d)\n",
+                           wallTestName,
+                           t.frames,
+                           cutsDone,
+                           climbing ? 1 : 0);
+                for (const auto& kv : ropes)
+                {
+                    const Rope& r = kv.second;
+                    if (r.cut || r.loose || r.carryClient >= 0)
+                    {
+                        Con_Printf("  rope %d: cut=%d loose=%d carryClient=%d carryHand=%d rider=%d pts=%d\n",
+                                   kv.first,
+                                   r.cut ? 1 : 0,
+                                   r.loose ? 1 : 0,
+                                   r.carryClient,
+                                   r.carryHand,
+                                   r.rider.client,
+                                   static_cast<int>(r.p.size()));
+                    }
+                }
+            }
+            if (t.frames == 108 && t.sawCut)
+            {
+                t.swungAfterCut = climbing;
+                t.tally.check(t.swungAfterCut,
+                              wallTestName,
+                              va("Tarzan swing stayed climbing on anchored half after cut (y=%.1f z=%.1f)",
+                                 pl->v.origin[1],
+                                 pl->v.origin[2]));
+            }
+            if (t.frames == 110 && t.sawCut)
+            {
+                // Second cut on the hanging Tarzan half while still climbing it (e.g. second dagger chop):
+                // creates a loose piece and triggers climb::ropeSplit(..., loose=true, cutReleased).
+                for (const auto& kv : ropes)
+                {
+                    const Rope& r = kv.second;
+                    if (r.rider.client == 0 && !r.loose && r.p.size() >= 4)
+                    {
+                        const int piece = za::max(1, static_cast<int>(r.p.size() / 2) - 1);
+                        (void)cutRope(
+                            CutAsk{kv.first, piece, 0.5f, glm::vec3{200.f, 0.f, 0.f}, glm::vec3{0.f, 0.f, 1.f}, 1, 1});
+                        break;
+                    }
+                }
+            }
+            if (t.frames >= 145)
+            {
+                Cbuf_AddText("-forward\n-attack\n");
+                for (const auto& kv : ropes)
+                {
+                    const Rope& r = kv.second;
+                    if (r.cut || r.loose || r.carryClient >= 0)
+                    {
+                        Con_Printf("  post-swing rope %d: cut=%d loose=%d carryClient=%d carryHand=%d rider=%d pts=%d\n",
+                                   kv.first,
+                                   r.cut ? 1 : 0,
+                                   r.loose ? 1 : 0,
+                                   r.carryClient,
+                                   r.carryHand,
+                                   r.rider.client,
+                                   static_cast<int>(r.p.size()));
+                    }
+                }
+                t.swungAfterCut = t.sawCut;
+                t.tally.check(t.sawCut,
+                              wallTestName,
+                              va("cut Beat 4 Tarzan rope while climbing (cuts=%d)", cutsDone - t.cutsBefore));
+                Cbuf_AddText("+jump\n");
+                t.stage  = 4;
+                t.frames = 0;
+            }
+            return;
+        case 4: // jump off the cut Tarzan rope onto the lower platform
+            if (t.frames == 8)
+            {
+                Cbuf_AddText("-jump\n");
+            }
+            if (t.frames >= 45)
+            {
+                Cbuf_AddText("-jump\n");
+                t.tally.check(!climbing, wallTestName, "released Tarzan rope on jump-off");
+                placeAt(glm::vec3{23.f, 1660.f, -72.f}, 90.f, -20.f);
+                t.stage  = 5;
+                t.frames = 0;
+            }
+            return;
+        case 5: // grab Beat 5 monkey bar
+            cl.viewangles[0] = -20.f;
+            cl.viewangles[1] = 90.f;
+            if (climbing)
+            {
+                Con_Printf("%s: tarzan: grabbed Beat 5 monkey bar at (%.1f %.1f %.1f)\n",
+                           wallTestName,
+                           pl->v.origin[0],
+                           pl->v.origin[1],
+                           pl->v.origin[2]);
+                t.stage  = 6;
+                t.frames = 0;
+                return;
+            }
+            if (t.frames > 60)
+            {
+                t.tally.check(false, wallTestName, "failed to grab Beat 5 monkey bar");
+                t.tally.verdict(wallTestName);
+                t.stage = 0;
+            }
+            return;
+        case 6: // hold Beat 5 monkey bar, verify no cut rope is carried or near hands
+            cl.viewangles[0] = 0.f;
+            cl.viewangles[1] = 90.f;
+            if (t.frames == 20)
+            {
+                int             carriedCount = 0;
+                int             carriedId    = -1;
+                float           minCutDist   = 1e9f;
+                const glm::vec3 hand0 = progs::handFields(0).pos >= 0 ? progs::fieldVec(pl, progs::handFields(0).pos)
+                                                                      : geom::vec(pl->v.origin);
+                const glm::vec3 hand1 = progs::handFields(1).pos >= 0 ? progs::fieldVec(pl, progs::handFields(1).pos)
+                                                                      : geom::vec(pl->v.origin);
+                for (const auto& kv : ropes)
+                {
+                    const Rope& r = kv.second;
+                    if (r.carryClient >= 0)
+                    {
+                        carriedCount++;
+                        carriedId = kv.first;
+                        Con_Printf("%s: tarzan: STRAY CARRY rope %d loose=%d carryClient=%d carryHand=%d carryPoint=%d\n",
+                                   wallTestName,
+                                   kv.first,
+                                   r.loose ? 1 : 0,
+                                   r.carryClient,
+                                   r.carryHand,
+                                   r.carryPoint);
+                    }
+                    if (r.cut || r.loose)
+                    {
+                        for (const glm::vec3& pt : r.p)
+                        {
+                            minCutDist = za::min(minCutDist, glm::distance(pt, hand0));
+                            minCutDist = za::min(minCutDist, glm::distance(pt, hand1));
+                        }
+                    }
+                }
+                glm::vec3  cat, cup;
+                float      cthick        = 0.f;
+                const bool clientCarried = climbrope::carriedLine(0, cat, cup, cthick) ||
+                                           climbrope::carriedLine(1, cat, cup, cthick);
+                t.tally.check(carriedCount == 0,
+                              wallTestName,
+                              va("no server rope carried while on Beat 5 monkey bar (carried=%d, id=%d)",
+                                 carriedCount,
+                                 carriedId));
+                t.tally.check(!clientCarried,
+                              wallTestName,
+                              va("client carriedLine clear for both hands on Beat 5 monkey bar"));
+                t.tally.check(minCutDist > 64.f,
+                              wallTestName,
+                              va("all cut/loose rope points far from hands on Beat 5 monkey bar (minDist=%.1f u > 64)",
+                                 minCutDist));
+                if (t.shot)
+                {
+                    Cbuf_AddText("screenshot\n");
+                }
+                t.tally.verdict(wallTestName);
+                t.stage = 0;
+            }
+            return;
     }
 }
