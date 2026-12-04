@@ -163,7 +163,7 @@ check(header_at >= 0 and header_at + 1 < len(rows) and rows[header_at + 1][1].st
       f"its fold row under it, shown folded ({rows[header_at + 1][1] if 0 <= header_at < len(rows) - 1 else ''})")
 after = rows[header_at + 2] if 0 <= header_at < len(rows) - 2 else ("", "")
 check(after[0] == "HEAD" or after == ("", ""), f"none of its items listed (next row: {after})")
-first_line = sections[A][1][0][:20]
+first_line = re.sub(r"^(Flat-screen or VR|Flat-screen|VR): ", "", sections[A][1][0])[:20]  # (past the prefix, shared by many lines)
 check(not any(first_line in label for label in labels), "its first item's text not on the page")
 check("Collapse All" in labels and "Expand All" in labels, "Collapse All and Expand All rows")
 # (A section with no items, such as an empty "Failed: waiting for your answer", has no rows: the page walks the items.)
