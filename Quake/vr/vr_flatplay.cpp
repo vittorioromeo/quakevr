@@ -1406,18 +1406,23 @@ constexpr float         jabThrough = 8.f;
 
 // bayonet4: how far past the arm's reach hand `h`'s blow may lean to what the crosshair is on (vr_flat_melee_lunge): a
 // weapon's or a prop's overhead swing, a one-handed blade's or a loose blade's thrust (thrustLunge); not a fist's, not
-// a bot's, not a pole weapon's (its pole reaches).
+// a bot's, not a pole weapon's (its pole reaches). (bayonet5: only a melee weapon or a stabbing blade (weapons.txt's
+// melee, embed 1), of the props only a loose blade (bladePropLocal): a gun's swing, the Crystal Lance's included (a
+// pole gun: poleParries), leaned on too and struck nothing, flatthrust_test's Lance case.)
+[[nodiscard]] bool  bladePropLocal(int h, glm::vec3& local, glm::vec3* tip = nullptr);
 [[nodiscard]] float swingLunge(int h)
 {
-    if (bot != nullptr || h < 0 || h >= HAND_COUNT || !punching(h) || !fs().punchOverhead[h] || fs().punchOverhand[h] ||
-        (heldIn(h) < 0 && !propInFist(h)))
+    if (bot != nullptr || h < 0 || h >= HAND_COUNT || !punching(h) || !fs().punchOverhead[h] || fs().punchOverhand[h])
     {
         return 0.f;
     }
-    return za::clamp(vr_flat_melee_lunge.value, 0.f, 32.f);
+    const int  slot = heldIn(h);
+    glm::vec3  blade{0.f};
+    const bool blades = slot >= 0 ? (meleeIn(h) || static_cast<int>(weapons::value(slot, weapons::Key::Embed)) == 1) &&
+                                        !twohand::poleWeapon(slot) && !poleParries(h)
+                                  : bladePropLocal(h, blade);
+    return blades ? za::clamp(vr_flat_melee_lunge.value, 0.f, 32.f) : 0.f;
 }
-
-[[nodiscard]] bool bladePropLocal(int h, glm::vec3& local, glm::vec3* tip = nullptr);
 
 // bayonet4: how far hand `h`'s weapon or loose blade reaches past the fist (its point, as last placed: flatsight's
 // muzzle, bladePropLocal's tip); 0 for anything else (a carried box, a brick).
@@ -6357,7 +6362,9 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         }
         // A spear thrust (vr_flat_thrust): a pole weapon's along its pole from the spear pose, a stabbing blade's from
         // its own. (A loose blade's in the fist: below, from the guard it is held in, as the prop's swing.)
-        const bool propThrust = fs().punchThrust[h] && punching(h) && heldIn(h) < 0;
+        // (bayonet5: only a loose blade in the fist, bladePropLocal; any other prop keeps its place here.)
+        glm::vec3  propBlade{0.f};
+        const bool propThrust = fs().punchThrust[h] && punching(h) && heldIn(h) < 0 && bladePropLocal(h, propBlade);
         if (!propThrust)
         {
             thrustPose(s, h, shoulder(s, h) + nudge, right, up, aim);
