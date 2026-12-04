@@ -1045,13 +1045,7 @@ void disturb(Rope& r, float h, float dt)
         }
         if (num <= svs.maxclients)
         {
-            // (ropephys: his body's capsule, not his box; ropephys2: not his who rides it, his hands on it lay it, as
-            // his hands and things in them don't push it: rope_climb_test monkey_jump's capsule top shoved the rope
-            // overhead along, 3 units/s, under his hands)
-            if (r.rider.client != num - 1)
-            {
-                bodyTouch(r, e, h, dt);
-            }
+            bodyTouch(r, e, h, dt); // (ropephys: his body's capsule, not his box)
             continue;
         }
         const glm::vec3 mins = vecOf(e->v.absmin), maxs = vecOf(e->v.absmax), vel = vecOf(e->v.velocity);
