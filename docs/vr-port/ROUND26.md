@@ -22426,3 +22426,30 @@ moved 0.207. Not a regression: ropevr2's own ship (9019429b4) gives the same 19/
   its lower points on the floor); the check's window keeps it out, but it is real.
 - **Tests**: vr_rope_touch_test 20/0 three times straight after `map`, 20/0 after wait10; vr_rope_cut_test 27/0;
   rope_climb_test.sh all 17 plays pass. No engine change, so the liedown2/propguns3/bayothrow tests were not run.
+
+## chainbunch: a chain's links no longer stay bunched after it hits the world (branch agent/chainbunch, 2026-12-04)
+
+His VR note (2026-12-04 20:09): the VR Ropes demo's first chain, after hitting the walls and floors above, "some of the
+chain links get closer to each other and get stuck in that position".
+
+- **Cause**: a hung rope's pieces are only ever pulled back to their rest (`verlet::holdLengths`: a rope pulls, it
+  doesn't push), so links that land in a heap on a floor or ledge stay at whatever spacing the landing left, friction
+  holds them, and the rope then falls asleep that way. Reproduced with `vr_rope_push 0 900 600` then `900 0 900`: the
+  Beat 1 chain landed on the winch housing's top (z 225) with its last 8 links bunched (pieces 0.16 .. 0.76 of their
+  rest), unchanged 8 s later. A chain hung longer than its drop is the same from the start: its points under the floor
+  are all laid on one spot (pieces 0). Loose cut pieces already had the fix (ropephys: `verlet::limitPieces`).
+- **Fix** (vr_climbrope.cpp step, vr_verlet): a hung chain's pieces kept no shorter than `chainShortShare` (3%) under
+  their rest after each frame's steps, by `verlet::limitPieces` (a new overload with separate shorter/longer shares; the
+  longer side left open, so how far a chain stretches is unchanged). The move gives no speed (prev moved with it), so
+  a heap spreads into a zig-zag of links at 0.97 and then lies still (speed 0, jostle 0, asleep). Ropes (not chains),
+  poles and loose pieces are unchanged.
+- **Measured** (vr_rope_info's new `rope_gap:` line, `vr_rope_info <ent>` adds each point): before, the ledge heap
+  0.162 .. 1.005 for good; after, 0.970 .. 1.007, still. During a hard throw the shortest piece can dip (0.87 in flight,
+  a wall contact after the limit) and is back within a few frames.
+- **Test** `vr_chain_gap_test [off]` (map vrropesdemo; `-QuitOn "vr_chain_gap_test: [0-9]+ passed"`): the Beat 1
+  chain laid as the throw left it (bunched on the ledge), then a chain 3x its drop long hung ahead of him (a heap on the
+  floor); 5 s, then 1 s watched: pieces 0.95 .. 1.05 of rest, jostle under 20. After 2/0 (0.970 .. 1.018, jostle 13
+  while it spreads; heap 0.963 .. 1.001, jostle 0); `off` (the fix left out) 0/2 (0.168, 0.000). Debug > Tests: "Test a
+  Chain's Link Spacing (vrropesdemo)".
+- **Other tests**: vr_rope_touch_test 20/0, vr_rope_cut_test 27/0, vr_rope_test 16/0, vr_rope_wall_test vrropesdemo
+  (flat) 5/0 (in VR it stops at stage 3, "taken in the air": a flat-screen walk-into grab, VR has no such grab).
