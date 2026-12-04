@@ -20466,3 +20466,35 @@ retracted as he lands or on a hit.
   which is the gap in his screenshot (the knife beside the fist's thumb side). Next step: measure the caught bayonet's
   middle against the fist's grip channel (a test placing it by force grab in flat mode) and, for a caught handled prop
   in Palm mode, place the handle in the channel (`handlePlace`) or re-place it once the fist has closed.
+
+## The lookout: flat ladder hands on its rungs; a beam to hang a toolgun rope from (branch agent/lookout, 2026-12-04)
+
+His flat notes (2026-12-03): the vrstart lookout ladder's hands sometimes on the tower's wood behind it; a wooden piece
+out of the lookout's side to hang a toolgun rope from, to climb the lookout by rope.
+
+- **Root cause (ladder)**: the ladder's rungs (y -680..-675) stand a hand's width in front of the tower's north ring
+  beams and cross braces (-690). Thin rungs don't stop the box, so it walks 8 into them and findRungs' probe column sits
+  12 behind the rungs, on the wood: each probe takes the nearest hold, a brace as often as a rung (vr_climb_debug 3: pair
+  92.0/116.9, the brace 12.5 behind; from the test's spot the ladder was never taken). vr_climb.cpp `findRungs`: holds at
+  more than one depth (more than `ladderPlane` 5 apart along the look) are the nearest face's rungs, or the face the
+  hands hold (flatLadderFrame passes the nearest grip's depth): probed again with the column on that face, holds off it
+  dropped. Holds all on one face: as before (vrtutorial, vrtesthall unchanged). `probeRungs` is the old probe loop.
+- **Down from its top**: lowered onto it off the deck (flatLadderMount) found its rungs facing the deck: a free rung's
+  hold faces the body, on the deck behind it. probeRungs (behind only): a rung whose far side is open and is a bar there
+  (a trace back meets its face) faces the drop. The mount's top hand holds the deck's lip (as the tutorial's top).
+- **The rope beam**: vrstart_gen.py build_tower: a joist's end 20 out of the deck's west side (x 1052..1085, y -775..-765,
+  underside 303, `ROPE_BEAM_OUT`), a gap in the west railing at it; banner line "Toolgun: hang a rope from the west beam".
+  Map recompiled (final). A toolgun Rope placed on the ground under its end hangs from it (top 302) to the ground at the
+  default 256 length; a Two-Point Rope works too.
+- **Off the rope onto the deck (flat)**: a jump off a rope now opens the flat mantle's window (vr_climb.cpp ropeJump:
+  `flatJumpAt`, `flatRopeJump`: not held off by the let-go's regrab delay, which outlasted the jump). From the rope's top
+  under the beam's end it mantles onto the beam's top (313) and forward walks on onto the deck. Hung further in under the
+  beam the head meets the beam: hang it at the end (the hint says so).
+- **Tests**: vr_flatladder_test on vrstart (4 cases: up, down from the top, down looking down, push off; each checks
+  every grip's hold on a rung, or the top's lip, `LadderCase::rung0..half`, climb::gripHold): 4/0; flatladder_test.sh
+  all blocks pass (vrtutorial 9/0 + 1/0, vrtesthall 5/0 + 1/0, vrstart 4/0, lookoutrope 5/0). vr_lookout_test (new,
+  vr_lookout_test.cpp): the rope's top at the beam, its end on the ground, taken, climbed, onto the deck: 5/0. Debug menu
+  rows Flat Lookout Ladder / Flat Lookout Rope. Scenes vrstart_lookout, vrstart_lookout_rope. Screenshot
+  review/lookout/lookout_rope_beam.png.
+- **VR**: a headset's hands take whatever hold they reach (no findRungs); not changed. Checklist: the MG rope line
+  replaced by ropes3's (Dawn of the Machine MG3 map6, scene mg3_rope).

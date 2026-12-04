@@ -1514,8 +1514,9 @@ struct Climber
     double     tiredAt{-1.0}; // a grip refused for want of stamina: its buzz (at most every 0.5 s)
     za::String handsLine[2];  // vr_debug_hands: the lines last printed
     // Flatscreen play's mantle (flatMantle): the jump it follows.
-    double flatJumpAt{-1.0};    // when the jump left the ground (-1: none since landing, or the jump key let go)
-    double gruntAt{-1.0};       // the flat mantle's grunt, put off until the jump's own has ended (-1: none waiting)
+    double flatJumpAt{-1.0};  // when the jump left the ground (-1: none since landing, or the jump key let go)
+    bool flatRopeJump{false}; // (lookout) flatJumpAt is a jump off a rope: the flat mantle not held off by noGrabUntil
+    double gruntAt{-1.0};     // the flat mantle's grunt, put off until the jump's own has ended (-1: none waiting)
     bool   flatGrounded{false}; // on the ground at the last frame
     int    flatMantles{0};      // mantles it started (vr_flat_mantle_test)
     // And its hands on the ledge while it mantles (flatMantleHands): each empty hand's place on the lip, drawn there
@@ -2451,6 +2452,13 @@ void reportRopes(edict_t* ent, const Climber& c)
         return false;
     }
     c.grips[0].active = c.grips[1].active = false;
+    if (c.flatRope)
+    {
+        // (lookout, his flat note 2026-12-03: up the lookout by a toolgun rope) Flatscreen play: a jump off a rope is a
+        // jump for the flat mantle too (flatMantle: its window from here), as one off the ground: onto the ledge by it.
+        c.flatJumpAt   = qcvm->time;
+        c.flatRopeJump = true;
+    }
     if (debug())
     {
         Con_Printf("climb: jumps off the rope\n");
@@ -4125,13 +4133,14 @@ void flatMantle(edict_t* ent, Climber& c, const VrMove* move, double time)
     constexpr float jumpedUp = 60.f; // u/s up off the ground: a jump, not a step off a ledge (vr_flatmove.cpp's)
     if ((wasGround || ent->v.waterlevel >= 2.f) && ent->v.velocity[2] > jumpedUp)
     {
-        c.flatJumpAt = time; // (swimming up: again each frame in the water, so the time runs from leaving it)
+        c.flatJumpAt   = time; // (swimming up: again each frame in the water, so the time runs from leaving it)
+        c.flatRopeJump = false;
     }
     const float up      = -move->headAngles.x; // (Quake's pitch: up is negative)
     const float lookMin = za::clamp(clientprefs::of(vr_flat_mantle_look, ent), -90.f, 90.f);
     const float lookMax = za::clamp(clientprefs::of(vr_flat_mantle_look_max, ent), lookMin, 90.f);
     if (c.flatJumpAt < 0.0 || time - c.flatJumpAt > za::max(0.f, clientprefs::of(vr_flat_mantle_time, ent)) ||
-        time < c.noGrabUntil || up < lookMin || up > lookMax)
+        (time < c.noGrabUntil && !c.flatRopeJump) || up < lookMin || up > lookMax)
     {
         return;
     }

@@ -53,6 +53,13 @@ out=$(tb_run_sh "${F[@]}" -QuitOn "^flatladder: [0-9]+ passed" -Timeout 180 -Fil
     -Script "$HS; vr_flatladder_test; wait9000; toggleconsole; quit" 2>&1)
 echo "$out" | grep -a "^flatladder: \(PASS\|FAIL\)"
 expect_verdict "$out" "flatladder" "vrstart's lookout ladder: up and over, down from the top, down looking down, push off; every hold on a rung"
+
+# vrstart's lookout's rope beam (lookout): a toolgun rope under its end hangs from it to the ground, is taken, climbed,
+# and a jump off its top mantles, walked on onto the deck (vr_lookout_test).
+out=$(tb_run_sh "${F[@]}" -QuitOn "^lookoutrope: [0-9]+ passed" -Timeout 120 -Filter "^lookoutrope" \
+    -Script "$HS; vr_lookout_test; wait9000; toggleconsole; quit" 2>&1)
+echo "$out" | grep -a "^lookoutrope: \(PASS\|FAIL\)"
+expect_verdict "$out" "lookoutrope" "vrstart's lookout: a toolgun rope from its beam to the ground, climbed, onto the deck"
 verdict
 }
 tb_main "$AGENT" tb_body

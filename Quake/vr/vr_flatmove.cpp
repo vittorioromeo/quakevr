@@ -14,6 +14,7 @@
 #include "vr_climb.hpp"
 #include "vr_tunables_api.hpp"
 #include "vr_climbhands_test.hpp"
+#include "vr_lookout_test.hpp"
 #include "vr_flattp.hpp"
 #include "vr_protocol.hpp"
 #include "cvars/vr_cvars_climb.hpp"
@@ -4302,6 +4303,7 @@ void init()
     Cmd_AddCommand("vr_flatmantle_test", mantleTest_f);
     Cmd_AddCommand("vr_flatladder_test", ladderTest_f);
     climbhandstest::init(); // (climbhands: vr_climbhands_test)
+    lookouttest::init();    // (lookout: vr_lookout_test)
     Cmd_AddCommand("vr_rung_grip_test", rungTest_f);
     Cmd_AddCommand("vr_flatladder_water_test", waterLadderTest_f);
     Cmd_AddCommand("vr_flatwater_test", flatWaterTest_f); // (systests: the flat water rule in game)
@@ -4329,6 +4331,7 @@ void frame(bool on)
         mantleTestFrame();
         ladderTestFrame();
         climbhandstest::frame(); // (climbhands: vr_climbhands_test.cpp)
+        lookouttest::frame();    // (lookout: vr_lookout_test.cpp)
         rungTestFrame();
         waterLadderTestFrame();
         flatWaterTestFrame();
