@@ -146,6 +146,13 @@ void collide(glm::vec3*       p,
         count++;
         return serverWorld ? worldtrace::serverLine(a, b, nullptr) : worldtrace::world(a, b);
     };
+    // A point at `pos` on a face (its normal `nrm`) held `rad` clear of it, if that way is clear.
+    const auto pushOut = [&](const glm::vec3& pos, const glm::vec3& nrm) -> glm::vec3
+    {
+        const glm::vec3 out = pos + nrm * rad;
+        const trace_t   chk = trace(pos, out);
+        return (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f) ? out : pos;
+    };
     for (za::SizeT i = 0; i < n; i++)
     {
         if (pinned[i])
@@ -222,12 +229,6 @@ void collide(glm::vec3*       p,
                 }
             }
         };
-        const auto pushOut = [&](const glm::vec3& pos, const glm::vec3& nrm) -> glm::vec3
-        {
-            const glm::vec3 out = pos + nrm * rad;
-            const trace_t   chk = trace(pos, out);
-            return (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f) ? out : pos;
-        };
         if (glm::distance(from[i], p[i]) < 1e-4f)
         {
             settle();
@@ -285,12 +286,6 @@ void collide(glm::vec3*       p,
         prev[i] = p[i] - along * slide;
         settle();
     }
-    const auto pushOutSeg = [&](const glm::vec3& pos, const glm::vec3& nrm) -> glm::vec3
-    {
-        const glm::vec3 out = pos + nrm * rad;
-        const trace_t   chk = trace(pos, out);
-        return (!chk.startsolid && !chk.allsolid && chk.fraction >= 1.f) ? out : pos;
-    };
     for (int pass = 0; pass < 4; pass++)
     {
         bool anyHit = false;
@@ -478,7 +473,7 @@ void collide(glm::vec3*       p,
                     const glm::vec3 hit = worldtrace::endPos(trNow);
                     if (!pinned[i + 1])
                     {
-                        const glm::vec3 safe = pushOutSeg(hit, nrm);
+                        const glm::vec3 safe = pushOut(hit, nrm);
                         prev[i + 1] += safe - p[i + 1];
                         p[i + 1]    = safe;
                         glm::vec3 v = p[i + 1] - prev[i + 1];
@@ -492,7 +487,7 @@ void collide(glm::vec3*       p,
                         if (!trRev.startsolid && !trRev.allsolid && trRev.fraction < 1.f)
                         {
                             const glm::vec3 rNrm = worldtrace::normal(trRev);
-                            const glm::vec3 safe = pushOutSeg(worldtrace::endPos(trRev), rNrm);
+                            const glm::vec3 safe = pushOut(worldtrace::endPos(trRev), rNrm);
                             prev[i] += safe - p[i];
                             p[i]        = safe;
                             glm::vec3 v = p[i] - prev[i];

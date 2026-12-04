@@ -235,17 +235,7 @@ vec3 tubePattern(vec3 q)
         vec3 c = mix(vec3(1.18, 1.1, 1.0), vec3(0.62, 0.48, 0.38), band);
         return c * (0.86 + 0.24 * fibre) * (0.9 + 0.2 * blotch);
     }
-    if(Pattern == 2)
-    {
-        // Metal: brushed along it (fine lines), mottled, a joint every 48 units (a dark groove), a few duller scratches.
-        float brush = tubeNoise(vec3(q.xy * 9.0, q.z * 0.04));
-        float mottle = tubeNoise(q * 0.05);
-        float dz = abs(fract(q.z / 48.0 + 0.5) - 0.5) * 48.0;
-        float groove = mix(0.45, 1.0, smoothstep(0.25, 0.9, dz));
-        float scratch = smoothstep(0.82, 0.9, tubeNoise(vec3(q.xy * 2.0 + q.z * 0.35, q.z * 0.6)));
-        return vec3((0.9 + 0.18 * brush) * (0.88 + 0.24 * mottle) * groove * (1.0 - 0.18 * scratch));
-    }
-    return vec3(1.0);
+    return vec3(1.0); // (a metal pole, Pattern 2, is metalPoleShade's)
 }
 // (ropetex) Pattern 3, a braided rope: `Braid` strands (x) laid round it, a full turn every |y| thicknesses (y > 0:
 // the grooves also shift with the view, parallax, on desktop GL), their relief (z: 0 flat, 1 round strands) and colour
