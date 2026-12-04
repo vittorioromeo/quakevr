@@ -175,6 +175,15 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
+
+// vrblade: blow `b` of player `p`'s hand `xHand` struck in VR by a blade carried in that hand (VR_Melee_Thing's sword
+// with no weapon in the hand: the loose bayonet), not flat play's button blow
+bool carriedBladeVR (Ent p, float xHand, Ent b)
+{
+	QCPP_VM ();
+	return E (b)->mh_thing == G->TRUE_ && (xHand == G->cVR_OffHand ? E (p)->weapon2 : E (p)->weapon) == 0.0f &&
+	       qc::VR_FlatPlay (p) == 0.0f;
+}
 } // namespace
 
 namespace qc
@@ -6035,6 +6044,13 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 					F (OFS_RETURN) = qc::VR_FlatPlay (self);
 				}
 				t0 = (t0 || F (OFS_RETURN)) || G->vr_mclose_blade;
+			}
+			// vrblade: in VR a carried blade's pommel (the hilt's end, behind the hand) touching first is its blunt, weak
+			// blow, never read as a stab by its tip: its tip and edge strike by their own touch (bayonet7b: as a sword its
+			// held stab registered on the pommel's touch, early in the thrust)
+			if (swordOrPoleNear && t0 && carriedBladeVR (self, xHand, b))
+			{
+				t0 = 0.0f;
 			}
 			if (swordOrPoleNear && t0)
 			{
