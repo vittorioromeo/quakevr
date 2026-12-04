@@ -872,13 +872,15 @@ struct Held
     bool            thumbTop{false}; // the hotspot's style: the thumb along the top
     bool            thumbAround{false}; // (ropes12) a rope or pole: the thumb round it the other way from the fingers
     bool            thumbAlong{false};  // (ropes13) a pole too thick to wrap: the thumb resting along its side
-    float ropeThick{0.f}; // (ropes14) a climbable rope or pole's thickness (units; 0 none): the thumb's tweaks
-                          // (vr_rope_thumb_curl ...: ropeThumbShare)
-    bool  inPalm{false};  // a prop held In the Palm (its Grip): the thumb round the outside of it
-    float palmMost{-1.f}; // flatgrabhands: cm the palm fit may move it at most (a flat hand laid on it already:
-                          // layOnSurface); negative: vr_hand_fit_palm's
-    float overlap{-1.f};  // cm the fingers and palm may sink into it (round 21, third pass: the weapon's or the
-                          // hotspot's overlap slider); negative: vr_hand_fit_overlap's (things)
+    float ropeThick{0.f};    // (ropes14) a climbable rope or pole's thickness (units; 0 none): the thumb's tweaks
+                             // (vr_rope_thumb_curl ...: ropeThumbShare)
+    bool ropeCarried{false}; // (ropehand) a loose rope carried (drawn through the fist): wrapped in the grip channel
+                             // as the hand is placed this frame (carriedInFist), not where the fist was last frame
+    bool  inPalm{false};     // a prop held In the Palm (its Grip): the thumb round the outside of it
+    float palmMost{-1.f};    // flatgrabhands: cm the palm fit may move it at most (a flat hand laid on it already:
+                             // layOnSurface); negative: vr_hand_fit_palm's
+    float overlap{-1.f};     // cm the fingers and palm may sink into it (round 21, third pass: the weapon's or the
+                             // hotspot's overlap slider); negative: vr_hand_fit_overlap's (things)
     // Round 21, third pass: the fingers set by hand (the weapon's or the hotspot's Fingers: Manual), no solve: each
     // finger's curl (0..1 of the fist; thumb first) and the thumb across the palm (0..1).
     bool  manual{false};
