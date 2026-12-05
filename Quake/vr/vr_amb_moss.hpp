@@ -1,0 +1,38 @@
+// vr_amb_moss.hpp -- hanging moss and roots (ambmoss, his request 2026-12-05; docs/vr-port/ROUND26.md "ambmoss"):
+// strands and clumps hanging from the undersides of ledges, ceilings, arch lips and beams of rock, brick, wood and dirt
+// textures, sparse and clustered at the lips.
+//
+// - Placement (the grass's way): at a map's start the world's faces looking down (normal.z <= -0.35) whose texture is
+//   marked (quakevr/ambient_moss.txt: name patterns, shipped with defaults; Auto: the debris's material of the name)
+//   are indexed into 256-unit chunks, with their lips (an edge no coplanar face of the same plane shares: where the
+//   face meets a wall or ends in the air). A chunk's strands are grown when it comes within reach of the view (nearest
+//   first, a per-frame ms budget) and freed past it: clumps along each lip (vr_moss_spacing, kept by chance), most near
+//   it (vr_moss_edge), a few across the face (vr_moss_inner); each strand's length checked against what is under it.
+//   Deterministic: seeded by the map's name, the face's plane and texture, the chunk; the same on every client.
+// - Drawn: one instanced draw a chunk (glprogs.moss), a ribbon a strand facing the eye, lit by the face's baked light
+//   and its light styles and by the dynamic lights (a spot's cone); distance and frustum culled; Quake's chunky texels.
+// - Alive: swaying with the grass's wind; pushed aside by you, monsters, props, ragdoll limbs, your hands and what they
+//   hold (upright capsules in the uniform block, the nearest MOSS_MAX_PUSHERS round the moss in reach); cut by a blade
+//   swung through it fast enough (the strand shortened, the piece falls); burnt by explosions and flames (charred,
+//   shorter, an ember's glow; kept for the map: the burns re-applied when a chunk is grown again).
+// - Settings: vr_moss (Off/Low/Medium/High: density, length, distance), Tunables > Graphics > Ambient > Moss.
+//   Debug > Ambient > Moss: info, go to, marks, tests.
+#pragma once
+
+#include <glm/vec3.hpp>
+
+namespace qvr::ambmoss
+{
+
+void init();      // its commands (once at client init)
+void shutdown();  // its buffers freed (video shutdown)
+void draw();      // the opaque scene pass (VR_DrawSceneOpaque, after the grass)
+void testFrame(); // vr_moss_test's steps, once a host frame
+
+// An explosion at `pos` (cl_tent.c, VR_MossBurn): the strands within vr_moss_burn_blast times `scale` burnt.
+void burn(const glm::vec3& pos, float radius);
+
+// Debug > Ambient > Moss: its status lines (0 the map's strands, 1 the frame's, 2 the texture aimed at, 3 the file).
+[[nodiscard]] const char* pageLine(int line);
+
+} // namespace qvr::ambmoss

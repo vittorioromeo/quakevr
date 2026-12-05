@@ -1,0 +1,22 @@
+# ambient_moss.txt: what hangs under the textures (Quake VR, hanging moss and roots; Quake/vr/vr_amb_moss.cpp,
+# docs/vr-port/ROUND26.md "ambmoss"). Read at each map's start (Debug > Ambient > Moss: Reload the Marks File); written
+# by Debug > Ambient > Moss: Mark Aimed Texture. One line a texture name or a pattern ('*' any run of characters, '?'
+# one), an exact name first, then the first pattern that matches, in this file's order:
+#   <texture or pattern> <moss | roots | both | never | auto> [density <times>] [length <times>]
+# moss: mostly moss under its faces that look down (ledges, ceilings, arch lips, beams); roots: mostly roots; both:
+# half and half; never: nothing; auto: what its name says (the debris's materials: rock, ground and dirt mostly roots,
+# rough stone both, dressed stone and brick moss, wood both; metal, tech and the rest nothing).
+#
+# Defaults (ambmoss, 2026-12-05): the id maps' damp natural ceilings and overhangs a little thicker, the castle's
+# dressed stone thinner, lights and trims nothing.
+*light* never
+*lite* never
+sky* never
+*trim* never
+*rock* roots density 1.2
+*ground* roots density 1.2
+*dirt* roots density 1.3 length 1.2
+*mud* roots density 1.3 length 1.2
+*moss* moss density 1.6 length 1.2
+*swamp* moss density 1.5 length 1.3
+*wood* both density 0.9

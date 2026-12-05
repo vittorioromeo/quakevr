@@ -285,6 +285,7 @@ vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Optio
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
 vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
 vr_grass_shadows|0|Options - Display and Graphics|Grass Shadows|Options > Display and Graphics > Grass Shadows
+vr_moss|0|Options - Display and Graphics|Hanging Moss|Options > Display and Graphics > Hanging Moss
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
@@ -5630,6 +5631,12 @@ vr_embed_stagger_twohand|2|Tunables|Stagger: Two Hands|Advanced Settings > Debug
 vr_embed_stagger_topple|2|Tunables|Stagger: Falls From|Advanced Settings > Debug > Tunables > Stagger: Falls From
 vr_embed_stagger_shallow|2|Tunables|Stagger: Barely In|Advanced Settings > Debug > Tunables > Stagger: Barely In
 vr_embed_stagger_push|2|Tunables|Stagger: Push|Advanced Settings > Debug > Tunables > Stagger: Push
+vr_embed_fall_collapse|2|Tunables|Fall Stab: Knocks Down|Advanced Settings > Debug > Tunables > Fall Stab: Knocks Down
+vr_embed_fall_collapse_speed|2|Tunables|Fall Stab: From Speed|Advanced Settings > Debug > Tunables > Fall Stab: From Speed
+vr_embed_fall_collapse_push|2|Tunables|Fall Stab: Push|Advanced Settings > Debug > Tunables > Fall Stab: Push
+vr_embed_fall_collapse_away|2|Tunables|Fall Stab: Away From Hilt|Advanced Settings > Debug > Tunables > Fall Stab: Away From Hilt
+vr_embed_fall_collapse_time|2|Tunables|Fall Stab: Going Down|Advanced Settings > Debug > Tunables > Fall Stab: Going Down
+vr_embed_blade_collide|2|Tunables|Stuck Blade Meets Floor|Advanced Settings > Debug > Tunables > Stuck Blade Meets Floor
 vr_embed_light_hold|2|Tunables|Light: Least Hold|Advanced Settings > Debug > Tunables > Light: Least Hold
 vr_embed_move_twohand|2|Tunables|Moving: Two Hands|Advanced Settings > Debug > Tunables > Moving: Two Hands
 vr_melee_body_speed|2|Tunables|Melee: Body Speed, To Hit|Advanced Settings > Debug > Tunables > Melee: Body Speed, To Hit
@@ -6069,6 +6076,28 @@ vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > 
 vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
 vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
 vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
+vr_moss_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
+vr_moss_length|2|Tunables|Length|Advanced Settings > Debug > Tunables > Length
+vr_moss_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
+vr_moss_spacing|2|Tunables|Spacing Along a Lip|Advanced Settings > Debug > Tunables > Spacing Along a Lip
+vr_moss_edge|2|Tunables|Lip Band|Advanced Settings > Debug > Tunables > Lip Band
+vr_moss_inner|2|Tunables|Away From Lips|Advanced Settings > Debug > Tunables > Away From Lips
+vr_moss_roots|2|Tunables|Roots|Advanced Settings > Debug > Tunables > Roots
+vr_moss_width|2|Tunables|Strand Width|Advanced Settings > Debug > Tunables > Strand Width
+vr_moss_green|2|Tunables|Moss Green|Advanced Settings > Debug > Tunables > Moss Green
+vr_moss_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
+vr_moss_texel|2|Tunables|Texel Size|Advanced Settings > Debug > Tunables > Texel Size
+vr_moss_sway|2|Tunables|Sway|Advanced Settings > Debug > Tunables > Sway
+vr_moss_push|2|Tunables|Push|Advanced Settings > Debug > Tunables > Push
+vr_moss_push_you|2|Tunables|Push: Your Body|Advanced Settings > Debug > Tunables > Push: Your Body
+vr_moss_push_hand|2|Tunables|Push: Hands|Advanced Settings > Debug > Tunables > Push: Hands
+vr_moss_cut|2|Tunables|Cut by Blades|Advanced Settings > Debug > Tunables > Cut by Blades
+vr_moss_cut_speed|2|Tunables|Cut: Blade Speed|Advanced Settings > Debug > Tunables > Cut: Blade Speed
+vr_moss_burn|2|Tunables|Burns|Advanced Settings > Debug > Tunables > Burns
+vr_moss_burn_blast|2|Tunables|Burn: Explosion Reach|Advanced Settings > Debug > Tunables > Burn: Explosion Reach
+vr_moss_burn_flame|2|Tunables|Burn: Flame Reach|Advanced Settings > Debug > Tunables > Burn: Flame Reach
+vr_moss_budget|2|Tunables|Streaming Budget|Advanced Settings > Debug > Tunables > Streaming Budget
+vr_moss_chunk_max|2|Tunables|Most a Chunk|Advanced Settings > Debug > Tunables > Most a Chunk
 vr_spectator_third_probe|2|Tunables|Third Person: Wall Clearance|Advanced Settings > Debug > Tunables > Third Person: Wall Clearance
 vr_spectator_third_ease_out|2|Tunables|Third Person: Ease Out|Advanced Settings > Debug > Tunables > Third Person: Ease Out
 vr_spectator_third_pitch_follow|2|Tunables|Third Person: Pitch Follow|Advanced Settings > Debug > Tunables > Third Person: Pitch Follow
@@ -6287,6 +6316,7 @@ vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings
 |2|Debug - Grass|Grass: GPU Probe|Advanced Settings > Debug > Grass > Grass: GPU Probe
 |2|Debug - Grass|Grass Test|Advanced Settings > Debug > Grass > Grass Test
 |2|Debug - Grass|Reset This Page|Advanced Settings > Debug > Grass > Reset This Page
+@page|2|Debug - Ambient||Advanced Settings > Debug > Ambient
 @page|2|Debug - Logging||Advanced Settings > Debug > Logging
 developer|2|Debug - Logging|Developer Messages|Advanced Settings > Debug > Logging > Developer Messages
 vr_gore_sound_debug|2|Debug - Logging|Gore Sounds|Advanced Settings > Debug > Logging > Gore Sounds
@@ -11038,6 +11068,21 @@ vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug
 |2|Grass - Texture Marks|Reload the Marks File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Marks File
 |2|Grass - Texture Marks|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Texture Marks > Test Texture Marks (start)
 |2|Grass - Texture Marks|Reset This Page|Advanced Settings > Debug > Grass > Texture Marks > Reset This Page
+@page|2|Ambient - Moss||Advanced Settings > Debug > Ambient > Moss
+|2|Ambient - Moss|Moss: Info|Advanced Settings > Debug > Ambient > Moss > Moss: Info
+|2|Ambient - Moss|Moss: Go to It|Advanced Settings > Debug > Ambient > Moss > Moss: Go to It
+|2|Ambient - Moss|Moss: Go to the Next|Advanced Settings > Debug > Ambient > Moss > Moss: Go to the Next
+vr_moss_show|2|Ambient - Moss|Moss: Tint by Kind|Advanced Settings > Debug > Ambient > Moss > Moss: Tint by Kind
+|2|Ambient - Moss|Mark Aimed Texture: Moss|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Moss
+|2|Ambient - Moss|Mark Aimed Texture: Roots|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Roots
+|2|Ambient - Moss|Mark Aimed Texture: Both|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Both
+|2|Ambient - Moss|Mark Aimed Texture: Never|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Never
+|2|Ambient - Moss|Mark Aimed Texture: Auto|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Auto
+|2|Ambient - Moss|Reload the Marks File|Advanced Settings > Debug > Ambient > Moss > Reload the Marks File
+|2|Ambient - Moss|Moss: Burn Here|Advanced Settings > Debug > Ambient > Moss > Moss: Burn Here
+|2|Ambient - Moss|Moss: Bench|Advanced Settings > Debug > Ambient > Moss > Moss: Bench
+|2|Ambient - Moss|Moss Test|Advanced Settings > Debug > Ambient > Moss > Moss Test
+|2|Ambient - Moss|Reset This Page|Advanced Settings > Debug > Ambient > Moss > Reset This Page
 @page|2|Armour Studio||Advanced Settings > Debug > Tools > Armour Studio
 |2|Armour Studio|Open the ImGui Window (Flat Screen)|Advanced Settings > Debug > Tools > Armour Studio > Open the ImGui Window (Flat Screen)
 |2|Armour Studio|Start: the Kind Ahead|Advanced Settings > Debug > Tools > Armour Studio > Start: the Kind Ahead
