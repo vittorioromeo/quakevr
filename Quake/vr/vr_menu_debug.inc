@@ -768,8 +768,8 @@ za::Vector<Item> pageDebugAmbShafts()
         command("GPU Probe", "vr_amb_shafts_probe")
             .help("vr_amb_shafts_probe [views]: the next views' shaft draws counted on the GPU (samples kept)."),
         command("Test", "vr_amb_shafts_test")
-            .help("vr_amb_shafts_test [map]: loads e1m4, checks the shafts are placed and the same when placed again, "
-                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust, "
+            .help("vr_amb_shafts_test [map]: loads e1m5, checks the shafts are placed, all along the map's one sun and the same when placed again, "
+                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust that stays put as you turn (and the still lights' drifting slowly), "
                   "and Off drawing and keeping nothing. Its verdict in the console."),
     };
 }
@@ -780,6 +780,7 @@ za::Vector<Item> pageDebugAmbMotes()
     return {
         infoLine([](int) { return qvr::ambshafts::motes::statsLine(); }, 0),
         infoLine(qvr::ambshafts::statsLine, 1),
+        infoLine([](int) { return qvr::ambshafts::motes::speedLine(); }, 0),
         command("Go to a Sky Shaft", "vr_amb_shafts_goto sky").help("vr_amb_shafts_goto sky [n]: dust drifting in a sky shaft."),
         command("Go to a Torch", "vr_amb_shafts_goto torch")
             .help("vr_amb_shafts_goto torch [n]: dust and grey ash rising round a torch."),

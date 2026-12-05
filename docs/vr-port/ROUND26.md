@@ -24596,6 +24596,75 @@ gles_render_test 16/5 (the 5 known on next).
 its font atlas only when it changes, and vr_imgui.cpp only saves and restores the state; Ironwail's lightmaps go up
 whole at load, the brush runtime's slots (vr/iw/r_brush_runtime.c) and the other VR textures are tight already.
 
+## ambshafts2: one sun per map for the sky shafts; Quake-pixel dust that stays put in your torch's beam (branch agent/ambshafts2, 2026-12-05)
+
+His flat feedback on ambshafts: dust "too big/smooth/circular", "flicker and move very rapidly and unpredictably fast
+when the flashlight is on"; sky shafts "can cross each other ... shouldn't they all go roughly in the same direction".
+- **Why they crossed:** only a ceiling opening went the sun's way. A sky face with normal z > -0.7 counted as a window
+  and went along its own normal, down and into the room (`n + (0,0,-0.8) + sun*0.3`), so a sky recess's four walls
+  (e1m4's lantern) and a dome's sloped faces (e1m5's, e2m1's) sent shafts every way.
+- **Now (vr_amb_shafts.cpp buildSky, sunDirection):** every sky shaft of a map goes one way, the map's sun:
+  worldspawn `_sunlight_mangle` / `_sun_mangle` / `sun_mangle` (ericw-tools: yaw pitch, -90 down), else a light with
+  `_sun 1` (its mangle or target; no spot cone made for it), else straight down leaning by Sky: Slant (0.3) at a yaw:
+  Sky: Sun Way Per Map (`vr_amb_shafts_sun_auto`, new, on) tries Sky: Sun Yaw and every 15 degrees from it and keeps
+  the one giving the most shaft (openings' area x strength, those reaching 32 u into the room; a tie keeps the
+  earlier), Off: Sky: Sun Yaw itself. At least 0.35 downward. No per-hole jitter (parallel). An opening's strength is
+  how squarely it faces the sun (smoothstep 0.12..0.4 of dot(sun, its normal into the room)) times the slit fade: a
+  window facing away or grazed gets none (counted, `developer 1` names each), a window facing the sun about half,
+  a ceiling hole full. The floor light's power range is narrower (0.6..1.25, was 0.3..1.5: id's floors under holes are
+  lit by lamps, not the sky, so it varied 5x between neighbouring holes). Unchanged after review: length (traced per
+  corner), the 8% fade-in and the end fade from 55% of the length (about the same in units for the usual 150-450 u
+  shafts), width/slit rules, the volumes. Torch glows, spot cones (their own mangle/target) and lava differ by source
+  as before: they are lights of their own, not the sun. Still open: a column's silhouette edges stay hard (its sides
+  at 45 degrees to the view keep half strength; the shading is per face).
+  Maps (Medium, auto yaw): e1m5 14 shafts (15 openings facing away), e2m1 7 (4), e1m4 1 (the lantern's -y window; 3
+  away): e1m4's four crossing window shafts are now one.
+- **Motes (vr_amb_motes.cpp, amb_motes shaders):** a mote is a solid square of whole pixels like Quake's particles:
+  its projected size (Size, now 0.2 u half) rounded, at most Most Pixels (`vr_amb_motes_pixels`, new, 3; ash about
+  twice), under a pixel a pixel dimmed by its area; no soft disc. Twinkle 0.35 (was 0.6) and three times slower.
+- **Why they raced in the torch:** the beam's motes were placed in the beam's own box (`base + axis*q.x + side*q.y`,
+  q scaled by the beam's traced length and width), so every turn of the hand swept them all round with it and every
+  change of the beam's reach (pointing past a door frame) rescaled them; and the beam, nearest, took the view's mote
+  budget first, so the other lights' mote counts changed with its size every frame (the flicker). Now a moving
+  volume (`Volume::moving`, the beam's) has its motes fixed in the world: 64-unit world tiles over its box, 2/4/8 a
+  tile (Low/Medium/High x Density), each wrapped in its tile as it drifts (faded 4 u at the tile's faces), lit by the
+  beam where it is: the beam sweeps over still dust. Its own budget (at most 1024 tiles), drawn after the others.
+- **Speed probe** (`vr_amb_motes_speed_info`, Debug > Ambient > Dust Motes line): the shader's placement mirrored on the
+  CPU, lit motes followed from the last frame (mean/most u/s), the beam's the new way and the old way, and the nearest
+  still light's. The test turning 90 degrees with the torch lit (vr_mock_turn_to, 48 frames): beam now 2.5 u/s at most
+  (mean a frame), the old way 157 u/s; torch off, still lights 3.1 u/s (the wind's drift and wander).
+- **Test** `vr_amb_shafts_test` now defaults to e1m5 (sky shafts and torches): + every sky shaft along the sun (least
+  cos 1.00000), the sun at least 0.35 down, the turn's beam speed < 12 u/s with lit motes, still lights' < 12 u/s.
+  e1m5 23/0, e2m1 20/0 (no torch), e1m4 23/0; vr_stereo_single 1 23/0, -glescompat -glesclipcontrol 23/0;
+  vr_multiview_check 106/0; tunables_test 15/0; menu paths regenerated (also picked up next's revolver rows).
+- Shots: qvr-kit/review/amb_shafts2/ (before/after at the same spots: e1m5 dome VR and flat, e2m1, e1m5 motes; the
+  beam's square specks on e1m3). Scene `ambshafts2_sky_e1m5`.
+- **Cost** (coordinator's ask; flatprof's method: release-lto, `run.sh --exclusive`, `-flatscreenmode` 3440x1440,
+  `-RealTime`, paced 90 Hz with fixed frames, 300-frame vr_bench windows after 90 settling, medians of 3 runs, RTX 4090;
+  driver `scratch/as2_prof.py`, table `as2_table.py`, results kit/benchresults/as2base, as2now2). e1m3 at the beam
+  scene's spot, your torch lit and swept (+right at 90 deg/s through every window); e1m5 in the domed sky room. Base
+  origin/next 8ccef7fb5, the same tree rebuilt. CPU busy p50 / GPU 3D p50, ms (default = shafts and motes Medium):
+
+  | window | next CPU / GPU | ambshafts2 CPU / GPU |
+  |---|---|---|
+  | e1m3 default | 1.614 / 1.612 | 1.613 / 1.591 |
+  | e1m3 motes Off | 1.678 / 1.590 | 1.574 / 1.572 |
+  | e1m3 motes High | 1.813 / 1.539 | 1.825 / 1.620 |
+  | e1m3 shafts Off | 1.678 / 1.549 | 1.699 / 1.584 |
+  | e1m3 shafts High | 1.595 / 1.605 | 1.670 / 1.614 |
+  | e1m5 default | 2.639 / 2.167 | 2.603 / 1.919 |
+  | e1m5 motes Off | 2.600 / 2.177 | 2.617 / 1.920 |
+  | e1m5 motes High | 2.531 / 2.169 | 2.610 / 1.914 |
+  | e1m5 shafts Off | 2.655 / 1.874 | 2.618 / 1.875 |
+  | e1m5 shafts High | 2.689 / 2.196 | 2.760 / 1.942 |
+
+  Noise about +-0.1 CPU, +-0.03 GPU. Default against Off: motes +0.04 CPU / +0.02 GPU in the swept beam, shafts
+  +0.045 GPU in e1m5's dome (next: +0.29 GPU there: its crossing shafts filled the screen; now 14 parallel ones).
+  High: motes in the swept beam +0.08 GPU over next (the beam's ~9,000 tile instances, most dropped in the vertex
+  shader), the same High CPU step as next (+0.2, next's too); not trimmed (under 0.3 GPU / 0.2 CPU at default, High
+  close to next). Found and fixed on the way: the speed probe ran every frame (thousands of motes mirrored on the CPU:
+  default motes cost +0.28 CPU, High +0.45 in the first run); it now runs only while asked (its Debug line on screen,
+  `vr_amb_motes_speed_info`, the test), 0.5 s each time; vr_amb_shafts_test e1m5 23/0 after it.
 ## grassjit: the grass crushed under ragdolls holds still (no jitter every frame) (branch agent/grassjit, 2026-12-05)
 
 His report: crushed tufts under a few ragdolls in e1m1 flickered every frame instead of settling. Reproduced and fixed.
