@@ -113,9 +113,9 @@ void finish2()
 }
 
 // The synthetic flicks: `n` spins (a sharp pitch, its sideways part within 18 degrees: an imprecise hand) and `n`
-// cylinder closes (lateral: their sideways part 35 to 90 degrees off the pitch axis), each at 900 to 2500 deg/s, the
-// sideways part split between yaw and roll at random. Counted as the classifier takes them, and as the old rule (the
-// 45-degree cone alone) took them.
+// cylinder closes (lateral: their sideways part 40 to 90 degrees off the pitch axis (revflick: 35 was up flicks'
+// limit)), each at 900 to 2500 deg/s, the sideways part split between yaw and roll at random. Counted as the classifier
+// takes them, and as the old rule (the 45-degree cone alone) took them.
 void classify(int n)
 {
     za::U32 seed       = 12345u;
@@ -125,7 +125,7 @@ void classify(int n)
         for (int i = 0; i < n; i++)
         {
             const float speed = 900.f + 1600.f * unit(seed);
-            const float off   = glm::radians(kind == 0 ? 18.f * unit(seed) : 35.f + 55.f * unit(seed));
+            const float off   = glm::radians(kind == 0 ? 18.f * unit(seed) : 40.f + 50.f * unit(seed));
             const float split = glm::radians(360.f * unit(seed));
             const float sign  = unit(seed) < 0.5f ? -1.f : 1.f;
             const float pitch = sign * speed * za::cos(off);
@@ -147,7 +147,144 @@ void classify(int n)
         closesTaken,
         closesOld);
     test2.tally.check(spinsTaken == n, test2Name, "every synthetic spin flick (within 18 deg sideways) is a spin");
-    test2.tally.check(closesTaken == 0, test2Name, "no synthetic lateral close flick (35-90 deg sideways) is a spin");
+    test2.tally.check(closesTaken == 0, test2Name, "no synthetic lateral close flick (40-90 deg sideways) is a spin");
+}
+
+// revflick (his note vrtesthall 18-49-20): his own recorded flicks (Misc/quakevr/revflick_takes.py: the main hand's
+// angles every frame of his 18:49 and 16:49 replays) through the flick's measure and verdict as they run in the game
+// (measureTurn, judgeFlick), the drawn revolver's frame in the hand: his up and his down spin flicks, and his cylinder
+// closes with the cylinder out until each close (and the stat's frame of lag), so its lockout as in the game.
+struct RecFrame
+{
+    int pitch, yaw, roll, dt, out; // hundredths of a degree; 10 us; the cylinder out
+};
+struct RecFlick
+{
+    const char* take;
+    char        kind; // 'u' up, 'd' down, 'c' a cylinder close
+    int         at, first, count;
+};
+#include "vr_revflick_takes.inc"
+
+// How a recorded close's cylinder is taken: shut all along (the classifier alone), out as recorded (until the close
+// roll has turned his close angle, a frame of lag), or shut at the close roll's first frame (a close seen sooner).
+enum class Cyl
+{
+    Shut,
+    AsRecorded,
+    ShutEarly,
+};
+
+// Whether the recorded flick spins the gun.
+[[nodiscard]] bool recordedSpins(const RecFlick& f, Cyl cyl)
+{
+    HandState h;
+    h.gunInHand = st().hands[HAND_MAIN].gunInHand;
+    double    now{100.0};
+    glm::vec3 lastFwd{0.f}, lastUp{0.f};
+    bool      spins = false;
+    for (int k = 0; k < f.count; k++)
+    {
+        const RecFrame& fr = recFrames[f.first + k];
+        glm::vec3       fwd, right, up;
+        hands::angleVectors({fr.pitch * 0.01f, fr.yaw * 0.01f, fr.roll * 0.01f}, fwd, right, up);
+        const float dt = static_cast<float>(fr.dt) * 1e-5f;
+        now += dt;
+        // (A close's frames start 5 before its roll: revflick_takes.py.)
+        const bool out = fr.out != 0 && (cyl == Cyl::AsRecorded || (cyl == Cyl::ShutEarly && k < 5));
+        if (out)
+        {
+            h.openAt = now;
+        }
+        if (k > 0 && dt > 1e-4f)
+        {
+            const FlickTurn t = measureTurn(lastFwd, lastUp, fwd, up, h.gunInHand, dt);
+            const char*     refused{nullptr};
+            const bool      taken = judgeFlick(h, t, 0.f, now, true, !out, "its cylinder out", refused) && !refused;
+            if (taken && f.kind == 'c' && cyl == Cyl::AsRecorded)
+            {
+                Con_Printf(
+                    "%s: his close %s frame %d spins it %.2f s after the roll's start (%+.0f deg/s; yaw %+.0f, "
+                    "roll %+.0f)\n",
+                    test2Name,
+                    f.take,
+                    f.at,
+                    now - 100.0 - 5.0 * dt,
+                    t.rate,
+                    t.yaw,
+                    t.roll);
+            }
+            spins = taken || spins;
+        }
+        lastFwd = fwd;
+        lastUp  = up;
+    }
+    return spins;
+}
+
+struct RecCounts
+{
+    int n[3]{}, spun[3]{}; // up, down, close
+    int closesAlone{0};    // closes the classifier alone takes (no cylinder, no lockout)
+    int closesEarly{0};    // closes that spin it with the cylinder seen shut at the close roll's start
+};
+
+[[nodiscard]] RecCounts recordedCounts()
+{
+    RecCounts c;
+    for (const RecFlick& f : recFlicks)
+    {
+        const int i = f.kind == 'u' ? 0 : f.kind == 'd' ? 1 : 2;
+        c.n[i]++;
+        c.spun[i] += recordedSpins(f, Cyl::AsRecorded) ? 1 : 0;
+        c.closesAlone += i == 2 && recordedSpins(f, Cyl::Shut) ? 1 : 0;
+        c.closesEarly += i == 2 && recordedSpins(f, Cyl::ShutEarly) ? 1 : 0;
+    }
+    return c;
+}
+
+void recorded()
+{
+    // next's rule for the comparison (the up flick as the down: 1300 deg/s, 25 deg sideways), then the current one.
+    // (Tunables: set and put back through their table, at once.)
+    const int speedId = tunableIndex("vr_revolver_twirl_flick_speed_up");
+    const int sideId  = tunableIndex("vr_revolver_twirl_flick_lateral_up");
+    char      speedUp[32], lateralUp[32], speed[32], lateral[32];
+    q_strlcpy(speedUp, vr_revolver_twirl_flick_speed_up.string, sizeof(speedUp));
+    q_strlcpy(lateralUp, vr_revolver_twirl_flick_lateral_up.string, sizeof(lateralUp));
+    q_strlcpy(speed, vr_revolver_twirl_flick_speed.string, sizeof(speed));
+    q_strlcpy(lateral, vr_revolver_twirl_flick_lateral.string, sizeof(lateral));
+    tunableSet(speedId, speed);
+    tunableSet(sideId, lateral);
+    const RecCounts old = recordedCounts();
+    tunableSet(speedId, speedUp);
+    tunableSet(sideId, lateralUp);
+    const RecCounts c = recordedCounts();
+    Con_Printf(
+        "%s: his recorded flicks: up %d/%d spin (the down's rule: %d), down %d/%d (%d), closes %d/%d (%d; seen shut at "
+        "the roll's start, a flick 0.55 s on or later: %d, %d; the classifier alone, no lockout: %d, %d)\n",
+        test2Name,
+        c.spun[0],
+        c.n[0],
+        old.spun[0],
+        c.spun[1],
+        c.n[1],
+        old.spun[1],
+        c.spun[2],
+        c.n[2],
+        old.spun[2],
+        c.closesEarly,
+        old.closesEarly,
+        c.closesAlone,
+        old.closesAlone);
+    const auto share = [](int k, int n) { return n > 0 ? static_cast<float>(k) / static_cast<float>(n) : 0.f; };
+    test2.tally.check(c.n[0] >= 10 && c.n[1] >= 3 && c.n[2] >= 10, test2Name, "his recorded up, down and close flicks");
+    test2.tally.check(share(c.spun[0], c.n[0]) >= 0.85f, test2Name, "his up flicks spin it (85% at least)");
+    test2.tally.check(share(c.spun[1], c.n[1]) >= 0.85f, test2Name, "his down flicks spin it (85% at least)");
+    test2.tally.check(za::abs(share(c.spun[0], c.n[0]) - share(c.spun[1], c.n[1])) <= 0.15f,
+                      test2Name,
+                      "up flicks as easy as down flicks (within 15%)");
+    test2.tally.check(c.spun[2] == 0, test2Name, "none of his cylinder closes spins it");
 }
 
 // Frames counted from a pitch flick down at frame 2 until it is home; true once home (the count in `out`).
@@ -209,6 +346,7 @@ void test2Frame()
 
         case T2::Classify:
             classify(200);
+            recorded();
             observed = Observed{};
             next2(T2::Fingers);
             break;

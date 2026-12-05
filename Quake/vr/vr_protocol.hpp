@@ -190,7 +190,11 @@ enum SvcQuakeVr : int
     QVR_SVC_PLAYERPOS2 = 65, // as QVR_SVC_PLAYERPOS, each record then [byte saturation * 100, 255 none][byte lightness
                              // * 200, 255 none]: the player's colour whole (vr_playercolour.hpp, fxhsl; the server
                              // writes this one; QVR_SVC_PLAYERPOS still read, a demo's: the defaults), unreliable
-    QVR_SVC_RIGSEQ = 37, // [short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
+    QVR_SVC_ROPEREST = 66,   // [short entity][byte count, 0: every piece the same, one float follows][count floats]: a
+                           // climbing rope's pieces' rest lengths (units), after its QVR_SVC_CLIMBROPE when they changed,
+                           // every 0.5 s and in the spawn message; the client lays its drawn links and braid by them
+                           // (vr_climbrope.cpp, chainbunch3; a demo without it: each piece's longest seen, as before)
+    QVR_SVC_RIGSEQ = 37, //[short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
                          // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)

@@ -26375,3 +26375,108 @@ and bounced off the tower" (the rope under the wooden tower, ent 123, top 1056 -
   (b) the world's DITHER/OIT/PDO variants made lazily for the current settings (R_PrewarmSelectedPrograms already does
   this for some forms), the others on first use or in the background; (c) KHR_parallel_shader_compile is absent there
   (no deferred set in the log), so (a) and (b) are the levers.
+## chainbunch3: a chain's links are drawn where its physics has them, never left bunched (branch agent/chainbunch3, 2026-12-05)
+
+His VR note vrropesdemo_2026-12-05_18-53-20 (build of 18:46, checkout ~649836620: chainbunch2 in, ropebunch not): "the
+chain links still bunch together". His note's CSVs hold no chain points (the player and his hand path only).
+- **Cause, in plain words**: the server's chain was fine. The game drew it wrong. The client spaces a chain's links
+  (and a rope's braid) along each piece by that piece's rest length. It had no rest length from the server, so it
+  used the longest the piece had ever been (ClientRope::pieceMost, braidNodes). A chain may stretch (chainbunch only
+  limits how short it gets), so once a slam, a hard swing or a hand's pull stretched a piece to 1.5x, that piece was
+  drawn from then on with 1.5x its links squeezed into its real length. Its links stayed bunched for good, along the
+  chain. Every earlier test (chainbunch, chainbunch2, ropebunch) read the server's points (0.95 .. 1.05), so they all
+  passed while he saw this.
+- **Fix** (vr_climbrope.cpp, vr_protocol.hpp, vr_client.cpp): a new message, QVR_SVC_ROPEREST (66: [short ent][byte
+  count, 0 = all pieces the same, one float][floats]). It goes after a rope's QVR_SVC_CLIMBROPE when its rest lengths
+  changed (spawn, cut), every refreshTime (0.5 s) and with an asleep rope's last sends, and every rope carries it in
+  the spawn message (serverWriteAll). That is usually 7 bytes per rope every 0.5 s, not every frame. braidNodes lays
+  the links and braid by those rest lengths while the client has them for the rope's point count. A demo or server
+  without them falls back to pieceMost, as before. Every link and braid drawing (ropes, chains, poles, cut and
+  carried pieces, monkey ropes) goes through braidNodes. Shadows and the HUD use the points only, and the
+  placement ghost has its own fallback (pieceMost cleared each frame).
+- **Test** (vr_climbrope_slamtest.inc): vr_chain_slam_test and vr_rope_slam_test now also check the rope as drawn
+  while it hangs settled. They rebuild drawOpaque's links (shownOf, smoothInto, braidNodes, Cord::build) and measure
+  each link's middle to the next over the link pitch (0.90 .. 1.10) and each piece's drawn length over its drawn
+  material (0.93 .. 1.07). They print `<test>: drawn: link gaps a .. b ...`.
+- **Numbers**: next (before the fix) chain seeds 1-3: drawn link gaps 0.559 / 0.664 / 0.466 of the pitch (FAIL),
+  while their physics pieces settled within 0.95 .. 1.05 (passed). Fix: vr_chain_slam_test seeds 1-10 10/10 at 72,
+  90 and 120 Hz (drawn gaps 0.990 .. 1.013, share 0.992 .. 1.010); vr_rope_slam_test seeds 1-10 10/10 at 72 and
+  120 Hz (share 0.992 .. 1.010).
+- **His replay** was not used: it can't re-grab the chain in the mock (chainbunch2: his run comes out slower and
+  misses it). The slam test's seed 1 is his grab (86% down, ~380 units/s, straight at the wall, held 2.5 s).
+- **Other tests**: vr_chain_ride_test 60 s seeds 1/2/3 6/1, 6/0, 6/0. Seed 1's fail ("1 after a drop, at least 2")
+  is the same on origin/next bc02bcb44 (built and run there: 6/1, identical), so it is not from this branch.
+  rope_touch 26/0, rope_cut 27/0, rope_climb_test.sh 17 plays 0 failed, mp_ropes 10/0, mp_bandwidth 10/0. After
+  merging next: chain slam 10/10 and rope slam seeds 1-3 3/3 at 72 Hz.
+
+## revflick: up flicks spin the revolver as easily as down flicks (branch agent/revflick, 2026-12-05)
+
+His note vrtesthall 18-49-20: "an upward flick seems almost impossible", easier with the wrist rolled. Measured on his
+replays (the main hand's angles every frame, rates as flicks() computes them; scratch/revflick_an.py): it is the
+wrist, not an axis or sign bug. Down flicks peak at 1300-1970 deg/s with a sideways part (yaw and roll about the gun)
+of 5-16 deg at the judged frame. Up flicks (radial deviation: about half the wrist's down range) peak at 1060-2170 and
+roll the forearm with it: 15-40 deg sideways. revspin2's rule (1300 deg/s and 25 deg for both ways) took 8 of his 14
+up flicks in the 18:49 take (about a third of 36 over all his takes that day), his downs 5/5.
+- **Fix:** an up flick has its own speed and sideways limit: `vr_revolver_twirl_flick_speed_up` (1000 deg/s, "Up Flick
+  Speed") and `vr_revolver_twirl_flick_lateral_up` (35 deg, "Up Flick Sideways at Most"), Debug > Tunables > Revolver
+  Spin; down flicks unchanged (1300, 25). The next flick arms under half the lower speed. flicks() split into
+  measureTurn (a frame's turn in the gun's frame) and judgeFlick (the verdict and its refusals, as before), so the test
+  runs the game's own code on recorded motion.
+- **Closes:** a cylinder close still never spins it: its frames are refused while the cylinder is out and for
+  `_close_lockout` (0.5 s) after. The classifier alone (no lockout) would now take 15 of his 25 closes (7 before): up
+  flicks and the close's roll overlap (closes 37-73 deg sideways, up flicks to 40), so the lockout is what keeps them
+  apart, as revspin2 intended.
+- **Test data:** `Misc/quakevr/revflick_takes.py <notes>` writes `Quake/vr/vr_revflick_takes.inc` (generated; 44
+  flicks, 2443 frames from his 18:49 and 16:49 replays: 14 up, 5 down, 25 closes, the cylinder simulated from the roll
+  with his open/close settings 350/30, 300/25, as the replays don't record it).
+- **Tests:** `vr_revolver_twirl2_test` 22/0 (was 17): his flicks through measureTurn/judgeFlick with the drawn
+  revolver's frame: up 14/14 (8 with the down's rule), down 5/5, closes 0/25; with the cylinder seen shut at the close
+  roll's first frame 4 spin, flicks 0.55-0.62 s after the roll (2 with next's rule; reported, not a check). The
+  synthetic closes start at 40 deg sideways now (35 was the up limit). `vr_revolver_twirl_test` 32/0, tunables_test
+  15/0, mp wpnsync 22/0; menu_paths.txt regenerated.
+- **Open:** the 18:49 take labels are inferred (no cylinder state recorded); his VR check should try up flicks at a
+  straight wrist, and close the cylinder by flick a few times. If up flicks now come too easily (raising the gun
+  sharply), raise Up Flick Speed.
+
+## ridedrop: vr_chain_ride_test seed 1's 6/1 was the run command's wait, not a change on next (branch agent/ridedrop, 2026-12-05)
+
+chainbunch3 and the coordinator saw `vr_chain_ride_test 1 60` at 6/1 ("1 after a drop, at least 2") on next bc02bcb44
+and df85d54fa, where ropebunch's ship (784f46f9c) had 7/0.
+- **Cause**: not a step between the commits. The same build (origin/next df85d54fa), run as ropebunch did
+  (`map vrropesdemo;wait30;vr_chain_ride_test 1 60`), gives 7/0 five times, byte-identical; run as chainbunch3 did
+  (`...;wait10;...`) it gives 6/1 (twice, identical). wait20 7/0, wait60 6/1. So the test is deterministic for a given
+  command, but the frames the map ran before it changed its whole run: the chains and the player start a few frames
+  apart and the ride's swings, catches and drops grow apart chaotically (wait30: 10 placings, 31 holds, caught 3;
+  wait10: 11 placings, 11 holds, caught 1 of 5). From Debug > Tests it depended on how long he had played on the map.
+  No bisect needed; 784f46f9c itself not rebuilt (no server rope code changed on next since, only chainbunch3's client
+  drawing and its message).
+- **Fix** (vr_climbrope_ridetest.inc): the test loads vrropesdemo afresh itself (`map vrropesdemo` inserted, the
+  server's random stream seeded once with srvrandom::seedNextMap(1)), waits for the new world (hopTest.worlds) and the
+  client signed on, checks VR there (a new check: "in VR (the mock headset) on vrropesdemo"; a 10 s give-up if the map
+  never comes up), then starts its 20 settle frames as before. Checks unchanged. The Debug > Tests row's help says so.
+- **Numbers** (mock VR, fixed frames): seed 1 8/0 after wait10, wait30, wait60, after `map start;wait50` then `map vrropesdemo;wait5`, and with no
+  map loaded first: all five outputs identical (caught 2 of 7, 13 holds, shortest 0.859, laid closest 1.592). Seeds
+  2 / 3 8/0 / 7/0 x3 each, identical (shortest 0.900 / 0.900, caught 3 of 8 / 6 of 9). (The counts are one higher than
+  before: the VR check.) vr_chain_slam_test and vr_rope_slam_test seeds 1-10 10/10 each; rope_touch 26/0, rope_cut
+  27/0, rope_climb_test.sh 17 plays 0 failed, mp_ropes 10/0 (= next).
+- Note: seed 1 now passes the "after a drop" check at exactly its minimum (2); it is the same every run, but a change to
+  the chain's physics may move it, as before.
+## beta9notes: the 1.2.0-beta9 notes written, cut pending the Intel fix (branch agent/beta9notes, 2026-12-05)
+
+His words: "Once the fix for the WMR user is shipped, please cut a new beta quickly (minimal testing) so that the user
+can report. Still write up the proper patch notes". Notes only; another worker cuts v1.2.0-beta9 after ssbo16 ships.
+- **docs/vr-port/RELEASE_NOTES_1.2.md**: the intro paragraph for beta 9, a "New in beta 9" section (Intel start-up crash
+  first, then Menus, Splitscreen and multiplayer, Ambient life, Weapons and hands, Climbing and movement, Enemies, VR /
+  calibration / hub, Performance, Retired settings and other fixes); beta 8's section is now "Beta 8 (2026-12-02)".
+  The Intel line carries **[PENDING ssbo16]**: the release worker confirms the fix shipped and drops the tag.
+- **docs/vr-port/PATCH_NOTES_1.2.md**: the same items appended by area (two highlights, "nine betas"), network version
+  55 -> 56 (fxhsl's `vr_hue <h> <s> <l>`): **everyone updates**.
+- **RELEASE_NOTES_1.2.md** (repo root, the 1.2.0 final DRAFT; it did not exist at beta 8): network line 56, "nine
+  betas", the beta 9 highlights by area, the Intel line [PENDING ssbo16]; its "pack vanishing near co-op starts"
+  [CHECK] dropped (upgrade11 found it is the coop player picking the pack up, not a bug).
+- Sources: ROUND26 sections after "beta8" (309), QUEUE lines after "PUBLISHED v1.2.0-beta8", defaults read on
+  origin/next (grass, moss, webs, flies, embers, drips, shafts: on for PC, off/low on the Quest; steam Off).
+- Checks (scratch/b9n_check.py): beta 9 section all list items/headings, 0 [CHECK], 1 [PENDING ssbo16]; links and bold
+  balanced in the added lines; patch notes' added lines under 122 columns.
+- **For the release worker:** the repo root now has its own RELEASE_NOTES_1.2.md (the final's draft): pass
+  `-Notes docs/vr-port/RELEASE_NOTES_1.2.md` to make_release.ps1, not the root file.
