@@ -26022,6 +26022,55 @@ origin/next first. Shots: qvr-kit/review/ambfix3/.
 
 - checklist_tests_check was failing on 5 lines: two VR-only lines (revolver spin, VR Ropes demo chain) sat in the Flat-screen session (moved into VR sections 10 and 9); a REPLACE/NEW prefix removed; the e1m1 skylight line got a new scene ambshafts_skylight_e1m1. Now 519 passed, 0 failed.
 - ambfix3: the steam line reworded (Steam Off by default; scene is the slime wisps); new line and scene e1m4_armour_platform (the armour rides the lowered platform, as in vanilla; vr_push_float_test covers the logic).
+## colorpop: a colour picker pop-up on every colour row, in addition to the strips (branch agent/colorpop, 2026-12-05)
+
+His decision: "yes to a pop-up HSL colour picker, in addition to the strips".
+- **Opening:** Enter / A on a colour row (any row colorpick drew as a picker: its page, Changed Settings), or a click
+  (the laser's trigger) on its swatch, opens a box over the menu (the page under it darkened). Multiplayer > Setup's
+  Hue, Saturation and Lightness rows the same (Enter / A or their swatch; a click on a strip still sets it there).
+- **What it shows:** the colour's name ("Glove Colour", "Player Effects Colour", "Crosshair Colour"), the colour large
+  as it was (Before) and now (Now), its RGB (0..255 and #hex), and the colour's settings as larger strips (128 pixels,
+  each the colours its steps give with the others as they are now; its thumb the colour picked; its value). The
+  strips are the row's and the others of the same colour (colourRows entries sharing the colour function): Player
+  Effects Hue/Saturation/Lightness, the gloves' and the nails' HSL, Weapon Sight Hue/Saturation, Force Grab
+  Hue/Saturation, Casing Tint/Tint Hue, the Texture Studio's Red/Green/Blue together; a hue-only setting (Crosshair,
+  Teleport Arc, Menu Laser, Screen Hue, Beam Hue, Red Hue, Map Board, Low/Empty Ammo, Front Sight Hue Shift, Skin Tone)
+  alone. The row it opened from is selected.
+- **Strips, not a hue ring and a saturation/lightness square (my call):** most colour settings are not HSL (a hue the
+  game shows at its own saturation, an RGB dye, a tint's strength and hue, the skin's darker..lighter, the sights' hue
+  and saturation with a separate front shift), and a strip is its setting's own range and steps: the pop-up stores
+  exactly what the row stores (the Player's step, an "r g b" low-ammo colour kept until moved), and steps evenly with
+  keys and a pad. The strips are 60% longer and taller than the rows'.
+- **Inputs:** up/down pick a strip or the buttons; left/right step a strip as its row does (fine steps with Shift or a
+  grip) or pick OK/Cancel; Enter / A is OK (on Cancel: Cancel); Escape, B, the right mouse button: Cancel. The mouse
+  and the laser press and drag a strip, press OK / Cancel, and select what they are over; the stick navigates it as
+  the arrows; the wheel steps the selected strip. A click outside the box does nothing (a laser a hair off a strip
+  loses no colour).
+- **Live, OK / Cancel:** the strips set the settings at once (gloves, crosshair, effects change as you drag, MP sends
+  the player colour as the rows do); OK keeps them; Cancel puts every strip's setting back to its value (string) as
+  the pop-up opened. Leaving the page another way (the menu closed by the menu button) keeps the colour as shown.
+- **Every menu:** the state is MenuInstance::colourPop (each seat's menu and each map panel its own; worldLook hashes it
+  so a map panel redraws). Flat Escape (VR_MenuKey's Back to game) is the pop-up's Cancel while open (escapeLocal).
+- **Code:** Quake/vr/vr_menu_colourpop.inc (openColourPop, colourPopKey, colourPopMousemove, drawColourPop; large
+  vertical extents scaled by the canvas's row spacing, Painter::k, so the box fits the text rows in the headset);
+  vr_menu.cpp (VR_Menu_Key/Mousemove/Draw hooks; Setup's VR_MenuSetupColourPop, VR_MenuColourPopKey/Mouse/Draw);
+  menu.c M_Setup_Draw/Key/Mousemove; the colour rows' help adds "Enter or the swatch: the colour picker" (VR: "The
+  swatch or A").
+- **Test:** `vr_menu_colourpop_test` (Debug > Tools > Colour Pop-up Test; Misc/quakevr/menu_colourpop_test.sh runs it
+  in the headset mock, the pointer the laser and its trigger, and flat, the pointer the mouse): Glove Hue by the
+  keyboard (Enter opens on the gloves' H/S/L, Hue selected, Before the gloves' colour; right, down, right step hue and
+  saturation; Enter OK keeps), Player Effects Lightness's swatch by the pointer (opens on the player's H/S/L,
+  Lightness selected; the hue strip pressed and dragged to a step; Cancel clicked puts all three back), Crosshair Hue
+  by the gamepad (A opens on the hue alone; d-pad right twice; B cancels; A, d-pad left, down to OK, A keeps). VR 19/0,
+  flat 19/0. `vr_menu_colourpop_test show <cvar> | setup` opens one (screenshots).
+- **Other checks:** vr_menu_colour_test 54/0 and mp_cosmetics 25/0 (as next), seat_menupad 13/0; menu_paths.txt
+  regenerated (the test's Debug row; it also picked up two rows next already had), `vr_menu_path_check` current; no
+  VR Settings row renamed or moved (calibration board unchanged).
+- **Proof:** C:/OHWorkspace/qvr-kit/review/colorpop/: colorpop_vr.png and colorpop_vr_crop.png (headset mock: Glove
+  Colour mid-edit with Before/Now, Crosshair Colour, Setup's Player Effects Colour), colorpop_flat.png and
+  colorpop_flat_crop.png (flat VR-style panel: Glove Colour; classic Quake style: Crosshair Colour, Setup).
+- **Open:** Search's result rows don't open it (Search has its own keys); a Hue ring / SL square could be added later
+  for the three HSL groups if he wants one.
 
 ## shaftsold: the old sky prisms removed; motes in the sun volume's lit air; Dust Noise on the volume (branch agent/shaftsold, 2026-12-05)
 

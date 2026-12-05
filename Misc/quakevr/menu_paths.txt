@@ -7207,6 +7207,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Reset Keyboard Place|Advanced Settings > Debug > Tools > Reset Keyboard Place
 |2|Debug - Tools|Ironwail Rows Test|Advanced Settings > Debug > Tools > Ironwail Rows Test
 |2|Debug - Tools|Colour Picker Test|Advanced Settings > Debug > Tools > Colour Picker Test
+|2|Debug - Tools|Colour Pop-up Test|Advanced Settings > Debug > Tools > Colour Pop-up Test
 |2|Debug - Tools|Filter Panel Test|Advanced Settings > Debug > Tools > Filter Panel Test
 |2|Debug - Tools|List Filter Test|Advanced Settings > Debug > Tools > List Filter Test
 |2|Debug - Tools|Splitscreen Menu Test|Advanced Settings > Debug > Tools > Splitscreen Menu Test
@@ -7858,6 +7859,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
 |2|Debug - Tests|Test Floating Pickups Ride Lifts (e1m4)|Advanced Settings > Debug > Tests > Test Floating Pickups Ride Lifts (e1m4)
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
+|2|Debug - Tests|Test Slamming the Chain Into the Wall (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Slamming the Chain Into the Wall (vrropesdemo, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable

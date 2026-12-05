@@ -2536,11 +2536,14 @@ void M_Setup_Draw (void)
 	M_DrawArrowCursor (56, setup_cursor_table [setup_cursor]);
 
 	// QVR: was the names' text cursors (textedit: M_DrawField draws the caret)
+	VR_MenuColourPopDraw (); // QVR: colorpop: the colour pop-up over it (if open)
 }
 
 
 void M_Setup_Key (int k)
 {
+	if (VR_MenuColourPopKey (k)) // QVR: colorpop: the colour pop-up open: its keys
+		return;
 	// QVR BEGIN (textedit): a name's row: its editing keys first (vr/vr_textedit.h)
 	if ((setup_cursor == 0 && M_FieldKey (setup_hostname, sizeof (setup_hostname), 15, NULL, k)) ||
 		(setup_cursor == 1 && M_FieldKey (setup_myname, sizeof (setup_myname), 15, NULL, k)))
@@ -2595,11 +2598,17 @@ forward:
 		// QVR BEGIN: fxhsl: the colour's rows
 		if (setup_cursor >= SETUP_COLOUR_ROW && setup_cursor < SETUP_ACCEPT_ROW)
 		{
-			// (a click on the strip: the value there, as the Options pages' sliders; else a step)
+			// (a click on the strip: the value there, as the Options pages' sliders; on the swatch, Enter or A: the
+			// colour pop-up, colorpop; else a step)
 			if (k == K_MOUSE1 && m_mousex >= SETUP_STRIP_X - 2 && m_mousex < SETUP_STRIP_X + 82)
 			{
 				M_ThrottledSound ("misc/menu3.wav");
 				VR_MenuSetupColourAt (setup_cursor - SETUP_COLOUR_ROW, SETUP_STRIP_X, m_mousex);
+				return;
+			}
+			if (k != K_MOUSE1 || (m_mousex >= SETUP_STRIP_X + 85 && m_mousex <= SETUP_STRIP_X + 104))
+			{
+				VR_MenuSetupColourPop (setup_cursor - SETUP_COLOUR_ROW);
 				return;
 			}
 			goto forward;
@@ -2641,6 +2650,8 @@ textmode_t M_Setup_TextEntry (void)
 void M_Setup_Mousemove (float cx, float cy)
 {
 	int prev = setup_cursor;
+	if (VR_MenuColourPopMouse (cx, cy)) // QVR: colorpop: the colour pop-up open: its mouse
+		return;
 	M_UpdateCursorWithTable (cy, setup_cursor_table, NUM_SETUP_CMDS, &setup_cursor);
 	if (setup_cursor != prev)
 		M_MouseSound ("misc/menu1.wav");

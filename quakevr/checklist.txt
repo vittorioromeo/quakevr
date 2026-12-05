@@ -57,6 +57,8 @@ Flat-screen or VR: In e1m5's domed room look up at the sky shafts: they all lean
 Flat-screen or VR: In Options > Player Appearance, Glove Hue, Saturation and Lightness and the Nail rows show strips of their colours and a swatch; moving one (keys, gamepad, mouse drag or laser) recolours the swatch and the other two strips, and your gloves and nails match the swatch. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: In Advanced Settings > HUD and Menus > Colours, every hue row is a colour strip with a swatch of the effect's real colour; the leftmost step of an effect's hue reads Player's and its swatch takes the Player Effects colour. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen: With the classic (non-VR) menu style, the colour rows keep Quake's slider ends and thumb round the colour strip, and their colours are not turned red by Blood Red Menus. {tags:flatscreen} {test:hub_start}
+Flat-screen or VR: In Options > Player Appearance, press Enter (A on a gamepad) on Glove Hue, or click its swatch (the trigger in VR): a colour picker opens with the gloves' Hue, Saturation and Lightness as large strips, a Before and a Now swatch and the RGB; drag or step the strips and your gloves change live; Cancel (Escape or B) puts the old colour back, OK keeps the new one. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: In Multiplayer > Setup, Enter or a click on a colour row's swatch opens the same picker on Hue, Saturation and Lightness; a hue-only row like Crosshair Hue opens it with just its hue strip (its leftmost step Player's). {tags:vr,flatscreen,multiplayer} {test:hub_start}
 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## The flamethrower's zoom
