@@ -23928,3 +23928,39 @@ His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, 
 - Open: on e1m1 the test's hand places don't hold (the mock's hand stops 15 u over its commanded spot there, likely the
   hand's own wall/body push: 7/3), so the test stays on e1m3. Flat screen not run (the same code: a flat hand low enough
   bends it). Other players' hands (MP) don't bend your grass (only the local player's hands are known as drawn).
+## fallstick (6): while he goes down the hold puts no force on him; the blade capsule only then (branch agent/fallstick, 2026-12-05)
+
+The coordinator's round-6 calls: simplify instead of adding rules.
+- **No hold force while he goes down** (vr_embedhold.cpp VR_Embed_Spring, `collapsing`): for
+  `vr_embed_fall_collapse_time` (1.5 s) after a fall's stab takes him down, the hand's spring is taken off (ragdolltug 4)
+  and the hold counts as held (no yank, no strain): the collapse's push alone decides where he goes. The blade rides his
+  body and the hand is carried on it while the arm reaches (VR_Embed_HoldThink's reach rule, unchanged). When the window
+  ends the hold is taken afresh where hand and body are then (ragdolltug 12: no snap back; a first try that only zeroed
+  the force kept the old anchor and lifted him 8.7 u at the pull-out). `vr_embed_fall_collapse_hold` is gone (59 tunable
+  headers renumbered).
+- **Already down** (seed 3): a fall's stab into a grunt its own blow knocked down a frame earlier now gets the same push
+  away from the hilt (collapseWay / collapsePush shared with collapseUnder); before, his random knockdown's way could take
+  him onto you (you landed in his box, the hold lost).
+- **The capsule only in that window**: measured with `vr_embed_blade_collide 0` (seeds 0-2): the hilt still went under
+  (seed 2 -1.3 as he goes down; the re-grabbed pull-out -1.4 / -5.2), so it stays, but `vr_embed_blade_collide` is now
+  2 by default: a capsule only on a host in a fall-stab collapse while its window lasts (box3d::ragdollBladeWindow, set by
+  noteCollapse; dropped "off or its window over" after); 1 = any knocked-down/dead body as before, 0 = never. Its line can
+  press up to its radius into the floor under his falling chest (seen 1.8 u; the hilt 3.2 over): test 95 now allows
+  that (`capsuleSink`).
+- **Weight holds** (weightHolds, round 1's pull-out rule) only for a host a fall's stab took down (`felledByFall`): it
+  was what broke vr_embed_test 23's case 45 (the body round with the wrist, 32 deg) on any knocked-down host.
+- **Seed 1's hilt -3.6 before the re-grabbed pull-out**: gone (the hilt's lowest since the fall 5.7-14.2 on every seed).
+- **Test 95**: the regrab presses within 3 cm of the crouch's goal (`crouchNear`; the goal follows the hilt as he
+  settles: an exact match came too late). `vr_momentum_shots 1` takes screenshots at falltough's land, collapse, hold,
+  pull-out (review strip: qvr-kit/review/fallstick/strip.png; the mock's view looks ahead, so the body is mostly out of
+  frame in the last two).
+- **Results** (Release, fast mode): test 95 31/0 on unseeded and sv_random_seed 1, 2, 3, twice each before the
+  weightHolds gate and once after; the second run after it: seeds 1-3 31/0, unseeded 29/2 (the regrab took 92 frames,
+  the hand 10.9 u off the hold; the pull across dragged him 7.8 u, the hilt -0.5): the runs aren't identical (the rocket
+  case's blow differs at frame 29 between two runs of one build), so that path is flaky. vr_embed_test 23 (seed 2):
+  37/1, equal to clean origin/next a5ab6ea38 built and run the same way (both: FAIL case 41 only). vr_embed_test 11:
+  first run 120/15 on both with the same 15 FAIL lines (numbers a little apart); a second branch run 117/15 (case 36's
+  message differs: the test is not run-to-run stable). The hand stab's stagger (test 11's "a stab at 6/9 m/s staggers")
+  passes. Test 94 8/0; 96 (vrropesdemo) 4/0.
+- **Open**: test 95's regrab/pull-across path is flaky run to run (one in eight). A wider shot of the grunt would need
+  the test to turn the mock's head down.
