@@ -179,6 +179,7 @@
 #include "vr_armrun.hpp"
 #include "vr_lightstyle.hpp"
 #include "vr_menuui.hpp"
+#include "vr_window.hpp"
 #include "vr_vkeyboard.hpp"
 #include "vr_motion.hpp"
 #include "vr_zancle.hpp"
@@ -2660,6 +2661,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_msgtokens_test", msgtokens::test_f);
     ctrlicons::init(); // vr_ctrlicons_test (vr_ctrlicons.cpp)
     Cmd_AddCommand("vr_mock_laser", menuui::mockLaser_f);
+    Cmd_AddCommand("vr_spectator_third_report", window::thirdReport);
+    Cmd_AddCommand("vr_spectator_preview_report", menuui::spectatorPreviewReport_f);
     Cmd_AddCommand("vr_laser_finger_test", menuui::laserFingerTest_f);
     Cmd_AddCommand("vr_menu_bindpanel_vr_test", menuui::bindPanelVrTest_f);
     Cmd_AddCommand("vr_menu_panel", menuui::panelPlace_f);

@@ -23535,6 +23535,49 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
 
+## specthird: the spectator camera in third person; its menu preview beside the bindings reminder, with quick buttons (branch agent/specthird, 2026-12-05)
+
+His note vrtesthall_2026-12-05_02-56-57: the spectator camera (the desktop window) in third person while he plays first
+person in the headset, an option in the recording settings; the menus' preview overlapped the controller bindings
+reminder: move it right into the free space, a bit bigger, with a third-person quick button and other common recording
+toggles above it.
+
+- **Third person** (`vr_spectator_third`, archived, default 0; Graphics > Recording > Spectator Camera > Third Person;
+  `Quake/vr/vr_window.cpp` `placeThird`). The steadied head (the spectator camera's own, as before) is the pivot; the camera
+  stands `vr_spectator_third_dist` (72 u) behind along the look's yaw and `vr_spectator_third_pitch_follow` (tunable, 0.5)
+  of its pitch, `vr_spectator_third_height` (10 u) up, `vr_spectator_third_side` (16 u; negative the left shoulder) to the
+  right, looking the head's way (that share of its pitch plus `vr_spectator_third_tilt`, 8 deg down; no roll), with its own
+  field of view `vr_spectator_third_fov` (100; 0 the camera's `vr_spectator_fov`). The pivot and yaw follow the head in
+  the world with `vr_spectator_third_smooth` (0.1 s): a snap turn swings it round, a jump over 128 u (teleport) starts
+  afresh. Its arm is swept from the head as the flat third-person camera's (out to the shoulder and up, then back; five
+  lines a `vr_spectator_third_probe` (8 u, tunable) ball): pulled in at once, eased back out over
+  `vr_spectator_third_ease_out` (0.4 s, tunable); a point left in a solid or the sky is drawn in towards the head. The
+  avatar already draws its head for views away from the eyes, so the body shows whole. `vr_spectator_third_report`.
+  Its own code rather than vr_flattp.cpp's: that camera is tied to flatscreen play (the seat's flatsight, ADS, the
+  ragdoll follow) and the pose's crosshair; only its sweep was worth reusing, and it is small.
+- **Preview** (`vr_menuui.cpp` `placePreview`, now after the reminder is drawn): right of the reminder's box and the
+  corner's rows (`vr_spectator_preview_x`), its bottom at the panel's (`vr_spectator_preview_y`), as wide as
+  `vr_spectator_preview_width` (250 menu px; tunables) where the page's own text leaves room (`menu::pageLeftBelow`, new:
+  `contentLeftBelow` without the content column's empty frame), else narrower (8% steps, 48 the least), its right end at
+  most 15% of the canvas past its middle (the zoom buttons and version box). Main menu: 212 wide (was about 180, the switch's
+  width, over the reminder). A page whose rows or help come down beside the reminder (VR pages such as Recording): the
+  reminder steps aside on that page while the camera's preview shows (`reminderGivesWay`; decided once from its box on
+  that page, so it does not flicker), and the preview takes the corner above the switch, as wide as the reminder was.
+  With no reminder at all it is above the switch as before.
+- **Quick buttons** over the preview (`vr_spectator_preview_buttons`, tunable 1): 3rd Person (`vr_spectator_third`),
+  FOV (steps 70, 90, 110, 130, 150 of the one in use: third person's or the camera's), HUD (`vr_window_hud_spectator`)
+  and Clean (`vr_recording_clean`, Recording Mode); a light for the toggles, lit under the laser with a haptic tick, a
+  trigger press toggles (one row where the page leaves room, wrapping otherwise). OBS's start/stop is not repeated:
+  its row is already in the corner's column. `vr_spectator_preview_report`, `vr_mock_laser spec<n>` (0..3).
+- **Tests**: `Misc/quakevr/spectator_third_test.sh` 16/0 (off at the head; on 75.8 u out in the open, not in a wall, FOV
+  100; 300 back pulled in to 0.69 by the hall's wall, not in a wall; main menu: beside the reminder, 212 wide, four
+  buttons above it clear of the reminder; each button pressed by the laser; Recording page: the reminder steps aside,
+  the preview and its four buttons in its place). Pictures in the tree's scratch/specthird/ (window_third.png,
+  eye_main.png, eye_recording.png). tunables_test 15/0; bindpanel_test 39/0 (its stale "Quest 3: the left hand's X"
+  check, X unbound since noreloadbtn b9e8ff401, now checks Y and no callout for X; it failed 37/1 on origin/next
+  f2540d6ad too). reload 93/23 on the branch and on origin/next f2540d6ad alike (not this branch); agrunt_276 54/0 on
+  both (one 53/1 batched run on a busy machine, then 54/0 alone and batched). Scenario `spectator_third`.
+- Open: the preview's room on VR pages is the reminder's; the FOV steps are fixed; the camera has no auto shoulder swap.
 ## Flamethrower right-click zoom; VR Start's lake-floor hole (branch agent/flamezoom, 2026-12-05)
 
 His flat-screen notes vrstart_2026-12-05_02-44-19 / 02-38-57.

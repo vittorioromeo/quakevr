@@ -3642,3 +3642,13 @@ QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the 
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)
+
+// Graphics > Recording - Spectator Camera (specthird, his note vrtesthall_2026-12-05_02-56-57)
+QVR_TUNABLE(vr_spectator_third_probe, "8") // units: third person: the spectator camera keeps this far off walls (its sweep's ball)
+QVR_TUNABLE(vr_spectator_third_ease_out, "0.4") // s: third person: after a wall pulled it in, it eases back out over this (in is at once)
+QVR_TUNABLE(vr_spectator_third_pitch_follow, "0.5") // third person: how much of your head's pitch it follows (0 level .. 1)
+QVR_TUNABLE(vr_spectator_third_tilt, "8") // degrees: third person: it looks down this much besides
+QVR_TUNABLE(vr_spectator_preview_width, "250") // menu pixels: the menus' spectator preview at most this wide (smaller where the menu leaves less room)
+QVR_TUNABLE(vr_spectator_preview_x, "0") // menu pixels: the preview moved right of its place (beside the bindings reminder)
+QVR_TUNABLE(vr_spectator_preview_y, "0") // true pixels: the preview raised off the panel's bottom
+QVR_TUNABLE(vr_spectator_preview_buttons, "1") // 1: the quick buttons above the preview (Third Person, FOV, HUD, Clean)
