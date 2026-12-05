@@ -194,6 +194,11 @@ enum SvcQuakeVr : int
                            // climbing rope's pieces' rest lengths (units), after its QVR_SVC_CLIMBROPE when they changed,
                            // every 0.5 s and in the spawn message; the client lays its drawn links and braid by them
                            // (vr_climbrope.cpp, chainbunch3; a demo without it: each piece's longest seen, as before)
+    QVR_SVC_PLAYERCOLOURS = 67, // [byte flags: 1 a team game][byte count][count x: byte slot, byte hue / 2 (255 none),
+                                // byte saturation * 100, byte lightness * 200 (255 none), byte flags (1 clothes in his
+                                // colour)]: every player's colour, in every game (deathmatch too: QVR_SVC_PLAYERPOS2
+                                // is co-op's), when one changes and to a joining client (vr_playercolour.cpp, clothhue;
+                                // a demo without it: the clothes as before), reliable
     QVR_SVC_RIGSEQ = 37, //[short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
                          // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
 };

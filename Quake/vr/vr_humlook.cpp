@@ -27,6 +27,9 @@
 #include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "zone.h"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_glutil.hpp"
@@ -84,8 +87,8 @@ constexpr const char* categoryNames[] = {
 };
 static_assert(countof(categoryNames) == maxCategories && catElite == maxCategories - 1);
 constexpr const char* partNames[] = {"clothes", "pack"};
-// The masks' keys: a kind's body, or a worn pack (any kind's).
-constexpr const char* keyNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow", "pack"};
+// The masks' keys: a kind's body, or a worn pack (any kind's), or a player's body (clothhue).
+constexpr const char* keyNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow", "pack", "player"};
 static_assert(countof(keyNames) == numKeys);
 // A texel's class names (Paint values; a palette row's class: none, clothes or pack).
 constexpr const char* classNames[] = {"none", "clothes", "pack", "never"};
@@ -347,7 +350,10 @@ void loadMasks()
     maskSet          = MaskSet{};
     maskSet.loaded   = true;
     maskSet.flesh[7] = true; // (Quake's peach row; a `flesh` line says otherwise)
-    bool fleshRead   = false;
+    // (clothhue: a player's clothes, the colour map's shirt and trousers rows; a `rows player` line says otherwise)
+    maskSet.rows[keyPlayer][1] = ClassClothes;
+    maskSet.rows[keyPlayer][6] = ClassClothes;
+    bool fleshRead             = false;
     skins.clear();
     bufferUsed = 0;
     char* data = reinterpret_cast<char*>(COM_LoadMallocFile(masksName(), nullptr));
@@ -496,10 +502,94 @@ void ensureLoaded()
     }
 }
 
+// clothhue: Quake VR's body (progs/vrbody*: its skins progs/vrbody_NN_00, painted texel by texel in Quake's palette by
+// make_vrbody.py, the same for every build) has no 8-bit skin of its own: its texels are its image's colours as palette
+// indices (a colour not the palette's: 0), at half its size (each 2 x 2 a clothes texel where two or more are; the
+// buffer holds a mask a quarter the size), its head's block (the hair, the ranger's head) and its boots' (the laces)
+// left out: rows 1 (the vest, shirt) and 6 (the trousers) are its clothes, as on id's player.mdl.
+constexpr const char* bodySkins = "progs/vrbody";
+
+[[nodiscard]] bool readBodyTexels(Skin& s)
+{
+    const int      mark = Hunk_LowMark();
+    int            w = 0, h = 0;
+    enum srcformat fmt;
+    const byte*    data = Image_LoadImage(va("%s_%02d_00", bodySkins, za::clamp(s.skin, 0, 15)), &w, &h, &fmt);
+    if (!data || fmt != SRC_RGBA || w < 2 || h < 2 || (w / 2) * (h / 2) > bufferWords * 8)
+    {
+        Hunk_FreeToLowMark(mark);
+        return false;
+    }
+    // (the palette's clothes and flesh colours: rows 1, 6 and 7)
+    za::U32 colours[48];
+    int     indices[48];
+    int     n = 0;
+    for (const int row : {1, 6, 7})
+    {
+        for (int i = row * 16; i < row * 16 + 16; i++)
+        {
+            colours[n]   = d_8to24table[i] & 0xffffffu;
+            indices[n++] = i;
+        }
+    }
+    const auto indexAt = [&](int x, int y)
+    {
+        const byte* p = data + (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x)) * 4;
+        const za::U32 c = static_cast<za::U32>(p[0]) | (static_cast<za::U32>(p[1]) << 8) |
+                          (static_cast<za::U32>(p[2]) << 16);
+        for (int k = 0; k < n; k++)
+        {
+            if (colours[k] == c)
+            {
+                return indices[k];
+            }
+        }
+        return 0;
+    };
+    const int hw = w / 2, hh = h / 2;
+    s.w = hw;
+    s.h = hh;
+    s.texels.clear();
+    s.texels.resize(static_cast<za::SizeT>(hw * hh), 0);
+    for (int y = 0; y < hh; y++)
+    {
+        for (int x = 0; x < hw; x++)
+        {
+            const float u = (static_cast<float>(x) + 0.5f) / static_cast<float>(hw);
+            const float v = (static_cast<float>(y) + 0.5f) / static_cast<float>(hh);
+            // (its head's block, u < 0.5, v 0.4 .. 0.5; its bracers', boots' and their shafts', u >= 0.5, v >= 0.5:
+            // make_vrbody.py BLOCKS; the bracers' leather is painted in row 1's olive browns too)
+            if ((u < 0.5f && v >= 0.4f && v < 0.5f) || (u >= 0.5f && v >= 0.5f))
+            {
+                continue;
+            }
+            int clothes = 0, first = 0, other = 0;
+            for (int k = 0; k < 4; k++)
+            {
+                const int i   = indexAt(x * 2 + (k & 1), y * 2 + (k >> 1));
+                const int row = i >> 4;
+                clothes += (row == 1 || row == 6) && i ? 1 : 0;
+                first = first ? first : (row == 1 || row == 6) && i ? i : 0;
+                other = other ? other : row == 7 ? i : 0;
+            }
+            s.texels[static_cast<za::SizeT>(y * hw + x)] = static_cast<unsigned char>(clothes >= 2 ? first : other);
+        }
+    }
+    Hunk_FreeToLowMark(mark);
+    s.paint.clear();
+    s.paint.resize(static_cast<za::SizeT>(hw * hh), 0);
+    markNearFlesh(s, maskSet);
+    return true;
+}
+
 // The skin's 8-bit texels from its model's file (an MDL: the skins' block; a group's first picture), or false.
 [[nodiscard]] bool readTexels(Skin& s)
 {
-    s.read   = true;
+    s.read = true;
+    if (!ZA_STRCMP(s.model.cStr(), bodySkins))
+    {
+        return readBodyTexels(s);
+    }
     int size = 0;
     // (AD's armed death guard and crossbow knight: made as they load, from AD's files, AD's skins kept; never on disk)
     byte* data = VR_AdArmedModelFile(s.model.cStr(), nullptr);
@@ -1702,6 +1792,140 @@ void registerCommands()
     Cmd_AddCommand("vr_humlook_glowtest", glowTest_f);
     Cmd_AddCommand("vr_humlook_fadetest", fadeTest_f);
     studioInit();
+}
+
+bool playerRows(const entity_t* e, const float rgb[3], const float light, float rows[4][4], int* texels)
+{
+    if (!e || !e->model || e->model->type != mod_alias)
+    {
+        return false;
+    }
+    const char* name = e->model->name;
+    Skin*       s    = nullptr;
+    if (!ZA_STRNCMP(name, bodySkins, ZA_STRLEN(bodySkins)))
+    {
+        ensureLoaded();
+        s = &addSkin(bodySkins, za::clamp(e->skinnum, 0, 15), keyPlayer);
+        if (!s->read)
+        {
+            (void)readTexels(*s);
+        }
+        s = s->texels.empty() ? nullptr : s;
+    }
+    else if (!ZA_STRCMP(name, "progs/player.mdl"))
+    {
+        s = skinFor(e->model, e->skinnum, keyPlayer);
+    }
+    const int first = s ? upload(*s) : -1;
+    if (first < 0)
+    {
+        return false;
+    }
+    if (texels)
+    {
+        *texels = 0;
+        for (int t = 0; t < s->w * s->h; t++)
+        {
+            *texels += classAt(*s, t) == ClassClothes ? 1 : 0;
+        }
+    }
+    ZA_MEMSET(rows, 0, sizeof(float) * 16);
+    rows[0][0] = rgb[0];
+    rows[0][1] = rgb[1];
+    rows[0][2] = rgb[2];
+    rows[0][3] = 1.f;   // (all of it: the clothes' colour his)
+    rows[2][0] = light; // (the clothes' own shading kept: the texel's lightness times this)
+    rows[2][1] = 0.f;   // (dyed, not tinted)
+    rows[3][0] = static_cast<float>(1 + first);
+    rows[3][1] = static_cast<float>(s->w);
+    rows[3][2] = static_cast<float>(s->h);
+    return true;
+}
+
+bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[playerMaskBlocks], int armour[2], int flesh[2])
+{
+    ensureLoaded();
+    Skin& s = addSkin(bodySkins, za::clamp(skin, 0, 15), keyPlayer);
+    if (!s.read)
+    {
+        (void)readTexels(s);
+    }
+    if (s.texels.empty())
+    {
+        return false;
+    }
+    const auto blockOf = [](const float u, const float v)
+    {
+        return u < 0.5f ? (v < 0.4f ? 0 : v < 0.5f ? 1 : 3) : (v < 0.5f ? 2 : v < 0.65f ? 5 : 4);
+    };
+    for (int b = 0; b < playerMaskBlocks; b++)
+    {
+        clothes[b] = all[b] = 0;
+    }
+    for (int y = 0; y < s.h; y++)
+    {
+        for (int x = 0; x < s.w; x++)
+        {
+            const int b = blockOf((static_cast<float>(x) + 0.5f) / static_cast<float>(s.w),
+                                  (static_cast<float>(y) + 0.5f) / static_cast<float>(s.h));
+            all[b]++;
+            clothes[b] += classAt(s, y * s.w + x) == ClassClothes ? 1 : 0;
+        }
+    }
+    // (the skin's own texels: its armour's and its flesh's colours, under a dyed mask texel or not)
+    armour[0] = armour[1] = flesh[0] = flesh[1] = 0;
+    const int      mark                         = Hunk_LowMark();
+    int            w = 0, h = 0;
+    enum srcformat fmt;
+    const byte*    data = Image_LoadImage(va("%s_%02d_00", bodySkins, za::clamp(skin, 0, 15)), &w, &h, &fmt);
+    if (!data || fmt != SRC_RGBA || w / 2 != s.w || h / 2 != s.h)
+    {
+        Hunk_FreeToLowMark(mark);
+        return false;
+    }
+    za::U32 armourRgb[30], fleshRgb[16];
+    int     n = 0;
+    for (const int first : {180, 198, 67})
+    {
+        for (int i = first; i < first + 10; i++)
+        {
+            armourRgb[n++] = d_8to24table[i] & 0xffffffu;
+        }
+    }
+    for (int i = 0; i < 16; i++)
+    {
+        fleshRgb[i] = d_8to24table[112 + i] & 0xffffffu;
+    }
+    for (int y = 0; y < h; y++)
+    {
+        for (int x = 0; x < w; x++)
+        {
+            const byte* p = data + (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x)) * 4;
+            const za::U32 c    = static_cast<za::U32>(p[0]) | (static_cast<za::U32>(p[1]) << 8) |
+                                 (static_cast<za::U32>(p[2]) << 16);
+            const bool    dyed = classAt(s, (y / 2) * s.w + x / 2) == ClassClothes;
+            for (const za::U32 a : armourRgb)
+            {
+                if (a == c)
+                {
+                    armour[1]++;
+                    armour[0] += dyed ? 1 : 0;
+                    break;
+                }
+            }
+            for (const za::U32 f : fleshRgb)
+            {
+                if (f == c)
+                {
+                    flesh[1]++;
+                    flesh[0] += dyed ? 1 : 0;
+                    break;
+                }
+            }
+        }
+    }
+    Hunk_FreeToLowMark(mark);
+    return true;
 }
 
 void instanceRows(const entity_t* e, float rows[4][4])

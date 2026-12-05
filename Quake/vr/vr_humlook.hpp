@@ -40,10 +40,12 @@ inline constexpr int eliteBit = 8192;
 inline constexpr int deadBit  = 16384;
 inline constexpr int catElite = 15;
 // The masks' keys: the six kinds' bodies (grunt, enforcer, knight, death knight, AD's death guard and crossbow knight),
-// then a worn pack. Named in the masks' file, so their numbers can grow.
-inline constexpr int numKeys  = 7;
-inline constexpr int keyPack  = 6;
-inline constexpr int numKinds = keyPack; // the kinds with a body key (the Texture Studio's Type row)
+// then a worn pack, then a player's body (clothhue: its shirt and trousers dyed his colour; vr_playercolour.cpp). Named
+// in the masks' file, so their numbers can grow.
+inline constexpr int numKeys   = 8;
+inline constexpr int keyPack   = 6;
+inline constexpr int keyPlayer = 7;
+inline constexpr int numKinds  = keyPack; // the kinds with a body key (the Texture Studio's Type row)
 
 // A texel's class: painted (ClassNone: its palette row decides), or a row's (none, clothes, pack).
 inline constexpr unsigned char ClassNone = 0, ClassClothes = 1, ClassPack = 2, ClassNever = 3;
@@ -86,6 +88,17 @@ void parseEvent();
 void registerCommands();
 // VR_AliasInstance: `e`'s four Recolor rows (all zero: none).
 void instanceRows(const struct entity_s* e, float rows[4][4]);
+// clothhue (vr_playercolour.cpp clothesRows): `e`'s rows dyeing a player body's clothes (Quake VR's body, id's
+// player.mdl: the player key's mask) `rgb`, its lightness times `light`; false (rows untouched) for another model or
+// when its mask cannot be had. Its mask's clothes texels counted into `texels` when given (the test's).
+[[nodiscard]] bool playerRows(const struct entity_s* e, const float rgb[3], float light, float rows[4][4], int* texels = nullptr);
+// clothhue's mask test: Quake VR's body skin `skin`'s player mask, its texels by make_vrbody.py's blocks (0 the arms'
+// skin, 1 the head, 2 the torso (vest, belt, armour), 3 the legs (trousers, thigh plates), 4 the boots and their shafts,
+// 5 the bracers): `clothes` dyed, `all` in the block (the mask's texels); of the skin's own texels (full size), those
+// of the worn armour's colours (make_vrbody.py ARMOR_RAMPS) and of the flesh (row 7): `armour[0]` / `flesh[0]` dyed,
+// `[1]` all. False when it cannot be had.
+inline constexpr int playerMaskBlocks = 6;
+[[nodiscard]] bool playerMaskStats(int skin, int clothes[playerMaskBlocks], int all[playerMaskBlocks], int armour[2], int flesh[2]);
 // VR_AliasInstance: the elite marker (vr_elite_glow; the shaders' Elite): an elite's body (its look's eliteBit) and the
 // armour plates and joints' leather drawn on it (agarmor::sourceOf) glow gold round their outline, unlit, pulsing with
 // the dye (vr_elite_pulse); its colour, rim and fill from Tunables > Armed Humanoids > Elite (vr_elite_glow_*). `out`:

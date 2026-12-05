@@ -1631,6 +1631,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_PLAYERPOS2:
             coopmarkers::parse(true);
             break; // ... with their colours' saturation and lightness (fxhsl)
+        case QVR_SVC_PLAYERCOLOURS:
+            playercolour::parseColours();
+            break; // every player's colour and clothes flag, the team game's (clothhue)
         case QVR_SVC_CLIMBROPE:
             climbrope::parse();
             break;

@@ -11,6 +11,7 @@ namespace qvr
 extern cvar_t vr_player_hue;
 extern cvar_t vr_player_saturation;
 extern cvar_t vr_player_lightness;
+extern cvar_t vr_player_clothes_colour;
 extern cvar_t vr_player_plates;
 extern cvar_t vr_player_plates_morph_time;
 extern cvar_t vr_player_shadows;

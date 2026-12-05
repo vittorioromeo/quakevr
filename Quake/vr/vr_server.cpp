@@ -14,6 +14,7 @@
 #include "vr_arenaxray.hpp"
 #include "vr_attach.hpp"
 #include "vr_humlook.hpp"
+#include "vr_playercolour.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_box3d.hpp"
 #include "vr_heldpose.hpp"
@@ -2844,12 +2845,13 @@ extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
         worldtext::serverWriteAll(msg);
         tips::serverWriteAll(msg);
         serverrules::serverWriteAll(msg);
-        agarmor::serverWriteAll(msg);   // (the armed humanoids' armour: vr_agarmor.cpp)
-        arenaxray::serverWriteAll(msg); // (the arena's last foes, seen through walls: vr_arenaxray.cpp)
-        attach::serverWriteAll(msg);    // (the weapons' attachments: vr_attach.cpp)
-        humlook::serverWriteAll(msg);   // (the armed humanoids' recolours by weapon: vr_humlook.cpp)
-        climbrope::serverWriteAll(msg); // (the climbable ropes: vr_climbrope.cpp)
-        mpavatar::serverWriteAll(msg);  // (the players' avatar calibrations: vr_mpavatar.cpp; multiplayer)
+        agarmor::serverWriteAll(msg);      // (the armed humanoids' armour: vr_agarmor.cpp)
+        arenaxray::serverWriteAll(msg);    // (the arena's last foes, seen through walls: vr_arenaxray.cpp)
+        attach::serverWriteAll(msg);       // (the weapons' attachments: vr_attach.cpp)
+        humlook::serverWriteAll(msg);      // (the armed humanoids' recolours by weapon: vr_humlook.cpp)
+        climbrope::serverWriteAll(msg);    // (the climbable ropes: vr_climbrope.cpp)
+        mpavatar::serverWriteAll(msg);     // (the players' avatar calibrations: vr_mpavatar.cpp; multiplayer)
+        playercolour::serverWriteAll(msg); // (every player's colour and clothes flag: vr_playercolour.cpp, clothhue)
     }
 }
 
@@ -3200,6 +3202,7 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     qvr::arenaxray::serverFrame(); // the arena's last foes marked or not, sent where it changed (vr_arenaxray.cpp)
     qvr::attach::serverFrame();    // the weapons' attachments, sent where they changed (vr_attach.cpp)
     qvr::humlook::serverFrame();   // the armed humanoids' recolours by weapon, sent where they changed (vr_humlook.cpp)
+    qvr::playercolour::serverFrame(); // every player's colour and clothes flag, sent when one changed (clothhue)
     QVR_TRACY_CALL("sv end: climbable ropes",
                    qvr::climbrope::serverFrame(
                        worldRan != 0)); // the climbable ropes stepped, pushed, sent (vr_climbrope.cpp; paused: they stand)

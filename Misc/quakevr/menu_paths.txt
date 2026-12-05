@@ -189,6 +189,7 @@ vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options 
 vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
 vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Colour|Options > HUD, Haptics and Sound > Player Effects Colour
+vr_player_clothes_colour|0|Options - HUD, Haptics and Sound|Clothes in Your Colour|Options > HUD, Haptics and Sound > Clothes in Your Colour
 scr_conscale|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
 |0|Options - HUD, Haptics and Sound|HUD Layout|Options > HUD, Haptics and Sound > HUD Layout
 scr_sbaralpha|0|Options - HUD, Haptics and Sound|HUD Alpha|Options > HUD, Haptics and Sound > HUD Alpha
@@ -2452,6 +2453,7 @@ vr_gadget_roll|1|Wrist Gadget|Roll|Advanced Settings > HUD and Menus > Wrist Gad
 |1|Wrist Gadget|Reset This Page|Advanced Settings > HUD and Menus > Wrist Gadget > Reset This Page
 @page|1|Colours||Advanced Settings > HUD and Menus > Colours
 vr_player_hue|1|Colours|Player Effects Colour|Advanced Settings > HUD and Menus > Colours > Player Effects Colour
+vr_player_clothes_colour|1|Colours|Clothes in Your Colour|Advanced Settings > HUD and Menus > Colours > Clothes in Your Colour
 vr_gadget_screen_hue|1|Colours|Screen Colour|Advanced Settings > HUD and Menus > Colours > Screen Colour
 vr_gadget_screen_brightness|1|Colours|Screen Brightness|Advanced Settings > HUD and Menus > Colours > Screen Brightness
 vr_gadget_screen_background|1|Colours|Screen Background|Advanced Settings > HUD and Menus > Colours > Screen Background
@@ -6763,6 +6765,7 @@ vr_gl_workarounds|2|Debug - Profiling and Memory|AMD Workarounds|Advanced Settin
 vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advanced Settings > Debug > Profiling and Memory > Startup Trace in the Console
 |2|Debug - Profiling and Memory|Startup Trace Summary|Advanced Settings > Debug > Profiling and Memory > Startup Trace Summary
 |2|Debug - Profiling and Memory|GL Safe Mode Status|Advanced Settings > Debug > Profiling and Memory > GL Safe Mode Status
+|2|Debug - Profiling and Memory|GL Storage Limits Audit|Advanced Settings > Debug > Profiling and Memory > GL Storage Limits Audit
 |2|Debug - Profiling and Memory|Retry the Full Renderer|Advanced Settings > Debug > Profiling and Memory > Retry the Full Renderer
 |2|Debug - Profiling and Memory|Recompile Shaders (Loading Panel)|Advanced Settings > Debug > Profiling and Memory > Recompile Shaders (Loading Panel)
 |2|Debug - Profiling and Memory|OpenGL ES Report|Advanced Settings > Debug > Profiling and Memory > OpenGL ES Report

@@ -29,6 +29,12 @@ struct CoopTest
     glm::vec3      extraSpot[2]{};
     int            placeCount = 0; // seat 1's place messages at the deathmatch gate
     float          eyeDist    = 0.f;
+    glm::vec3      far[2]{};        // clothhue: seat 1's place for the 20 m look, and the first of the two spots
+    float          farYaw   = -1.f; // ... the yaw seat 1 looks along at them (-1: not found yet)
+    int            farLight = 0;    // ... their light
+    float          yawWas   = 0.f;  // ... and seat 1's yaw, place and seats 3 and 4's spots before (put back after)
+    glm::vec3      meWas{0.f};
+    glm::vec3      extraWas[2]{};
 } coopTest;
 
 void gridHues();                            // (splitmenu2: the grid's hues, below)
@@ -224,6 +230,67 @@ void tfinish()
     return false;
 }
 
+// clothhue: a place for seat 1 and two spots side by side 20 m from it, each on the floor, his eyes seeing both (their
+// eyes and middles), the yaw he looks along at them: of every such place in the map (a 64-unit grid, 15-degree turns),
+// the one whose two spots have the least light, at least farLightMin (seen, not black). False: none.
+constexpr float farUnits    = 20.f * 26.25f; // (20 m: the world's 26.25 units a metre)
+constexpr int   farLightMin = 24;            // (R_LightPoint's level: 0 black, about 200 a lit room)
+
+struct FarPlace
+{
+    glm::vec3 me{0.f}, a{0.f}, b{0.f};
+    float     yaw   = 0.f;
+    int       light = -1; // the brighter spot's level (-1: none found)
+};
+
+[[nodiscard]] bool farPlace(FarPlace& out)
+{
+    if (!sv.worldmodel)
+    {
+        return false;
+    }
+    const glm::vec3 up{0.f, 0.f, eyeHeight};
+    const glm::vec3 down{0.f, 0.f, -48.f};
+    const glm::vec3 lo = vecOf(sv.worldmodel->mins), hi = vecOf(sv.worldmodel->maxs);
+    out.light = -1;
+    for (float x = lo.x + 32.f; x < hi.x; x += 64.f)
+    {
+        for (float y = lo.y + 32.f; y < hi.y; y += 64.f)
+        {
+            for (float z = lo.z + 32.f; z < hi.z; z += 32.f)
+            {
+                const glm::vec3 o{x, y, z};
+                if (!fits(o) || sightFraction(o, o + down) >= 1.f)
+                {
+                    continue;
+                }
+                const glm::vec3 eye = o + up;
+                for (int k = 0; k < 24; k++)
+                {
+                    const float     rad = glm::radians(15.f * static_cast<float>(k));
+                    const glm::vec3 dir{za::cos(rad), za::sin(rad), 0.f};
+                    const glm::vec3 p = o + dir * farUnits, q = p + glm::vec3{-dir.y, dir.x, 0.f} * 44.f;
+                    if (!fits(p) || !fits(q) || sightFraction(p, p + down) >= 1.f ||
+                        sightFraction(q, q + down) >= 1.f || sightFraction(eye, p + up) < 1.f ||
+                        sightFraction(eye, q + up) < 1.f || sightFraction(eye, p) < 1.f || sightFraction(eye, q) < 1.f)
+                    {
+                        continue;
+                    }
+                    lightcache_t lc{}, lq{};
+                    vec3_t       vp{p.x, p.y, p.z}, vq{q.x, q.y, q.z};
+                    const int    lp = R_LightPoint(vp, 0.f, &lc), lb = R_LightPoint(vq, 0.f, &lq);
+                    const int    l = lp > lb ? lp : lb;
+                    if ((lp < lb ? lp : lb) >= farLightMin && (out.light < 0 || l < out.light))
+                    {
+                        out = FarPlace{o, p, q, 15.f * static_cast<float>(k), l};
+                    }
+                }
+            }
+        }
+    }
+    return out.light >= 0;
+}
+
 void pin(const int slot, const glm::vec3& p)
 {
     edict_t* e = slotEdict(slot);
@@ -299,6 +366,93 @@ void pin(const int slot, const glm::vec3& p)
 void shot()
 {
     Cbuf_AddText("screenshot\n");
+}
+
+// clothhue: the current seat draws player `slot`'s body with its clothes dyed (in `want`'s colour, when given: else
+// in the colour it has for him).
+[[nodiscard]] bool clothesIn(const int slot, const playercolour::Colour* want)
+{
+    const entity_t*      body = mpavatar::drawnBody(slot);
+    float                rows[4][4]{};
+    playercolour::Colour c;
+    if (!body || !playercolour::clothesRows(body, rows) || !(want ? (c = *want, true) : playercolour::slotColour(slot, c)))
+    {
+        return false;
+    }
+    const glm::vec3 rgb = hue::shade(c.hue, 1.f, 1.f, za::clamp(c.saturation, 0.f, 2.f), c.lightness);
+    return glm::length(rgb - glm::vec3{rows[0][0], rows[0][1], rows[0][2]}) < 1e-3f;
+}
+
+// clothhue: the server's team (trousers' row) of `slot`, as its "color" command sets it (Host_Color_f's server half).
+void setTeamRow(const int slot, const int row)
+{
+    if (slot < 0 || slot >= svs.maxclients || !svs.clients[slot].edict)
+    {
+        return;
+    }
+    client_t& c     = svs.clients[slot];
+    c.colors        = row * 16 + row;
+    c.edict->v.team = static_cast<float>(row + 1);
+    MSG_WriteByte(&sv.reliable_datagram, svc_updatecolors);
+    MSG_WriteByte(&sv.reliable_datagram, slot);
+    MSG_WriteByte(&sv.reliable_datagram, c.colors);
+}
+
+[[nodiscard]] bool sameColour(const playercolour::Colour& a, const playercolour::Colour& b)
+{
+    return za::abs(a.hue - b.hue) < 0.5f && za::abs(a.saturation - b.saturation) < 0.01f &&
+           za::abs(a.lightness - b.lightness) < 0.01f;
+}
+
+// clothhue: the 2v2 team game as every seat has it: players `slots` on teams `rows`; each seat's own effects in its
+// team's colour, every player's colour (his marker's, the scoreboards') his team's, seat 1's drawing of the three's
+// clothes in their teams' colours. `report`: the checks made (else only whether all are right).
+[[nodiscard]] bool teamRight(const int slots[4], const int rows[4], const bool report)
+{
+    int own = 0, others = 0, othersAll = 0, dyed = 0;
+    for (int s = 0; s < MAX_SPLITSEATS; s++)
+    {
+        CL_SeatSet(s);
+        const int me = cl.viewentity - 1;
+        for (int i = 0; i < 4; i++)
+        {
+            const playercolour::Colour team = playercolour::teamColourOfRow(rows[i]);
+            playercolour::Colour       c;
+            if (slots[i] == me)
+            {
+                own += playercolour::teamGame() && sameColour(playercolour::ownDrawn(), team) &&
+                               za::abs(hue::playerHue() - team.hue) < 0.5f
+                           ? 1
+                           : 0;
+                continue;
+            }
+            othersAll++;
+            others += playercolour::slotColour(slots[i], c) && sameColour(c, team) ? 1 : 0;
+            if (s == 0)
+            {
+                dyed += clothesIn(slots[i], &team) ? 1 : 0;
+            }
+        }
+    }
+    CL_SeatSet(0);
+    const bool all = own == 4 && others == othersAll && dyed == 3;
+    if (report)
+    {
+        tcheck(own == 4,
+               va("clothhue 2v2 (rows %d %d %d %d): every seat's own effects (HUD, crosshair...) its team's colour (%d of 4)",
+                  rows[0],
+                  rows[1],
+                  rows[2],
+                  rows[3],
+                  own));
+        tcheck(others == othersAll,
+               va("clothhue 2v2: every seat has every other player in his team's colour (markers' and clothes' colour: %d "
+                  "of %d)",
+                  others,
+                  othersAll));
+        tcheck(dyed == 3, va("clothhue 2v2: seat 1 draws the three's clothes in their teams' colours (%d of 3)", dyed));
+    }
+    return all;
 }
 
 void testStep();
@@ -581,6 +735,146 @@ void testStep()
                 }
                 tcheck(apart, "the grid: the three in colours of their own");
                 gridHues();
+                shot();
+                tnext(3);
+            }
+            break;
+        }
+        case 16: // clothhue: seat 1 draws the three's clothes in their colours; then a 2v2 team game
+        {
+            int dyed = 0;
+            for (const int k : {t.other, t.extra[0], t.extra[1]})
+            {
+                dyed += clothesIn(k, nullptr) ? 1 : 0;
+            }
+            if (dyed == 3 || t.frames > testGiveUp)
+            {
+                tcheck(dyed == 3, va("clothhue: seat 1 draws the three's clothes dyed their own colours (%d of 3)", dyed));
+                // (the server's team game: seats 1 and 2 red, 3 and 4 blue, set as its "color" command sets them)
+                Cvar_SetQuick(&deathmatch, "1");
+                Cvar_SetQuick(&teamplay, "1");
+                setTeamRow(0, 4);
+                setTeamRow(t.other, 4);
+                setTeamRow(t.extra[0], 13);
+                setTeamRow(t.extra[1], 13);
+                tnext();
+            }
+            break;
+        }
+        case 17:
+        {
+            const int rows[4]{4, 4, 13, 13};
+            const int slots[4]{0, t.other, t.extra[0], t.extra[1]};
+            if ((teamRight(slots, rows, false) && t.frames > 36) || t.frames > testGiveUp)
+            {
+                (void)teamRight(slots, rows, true);
+                shot();
+                tnext(3); // (the screenshot taken before anything changes)
+            }
+            break;
+        }
+        case 18:
+            setTeamRow(t.other, 13); // (seat 2 changes team)
+            tnext();
+            break;
+        case 19:
+        {
+            const int rows[4]{4, 13, 13, 13};
+            const int slots[4]{0, t.other, t.extra[0], t.extra[1]};
+            if ((teamRight(slots, rows, false) && t.frames > 36) || t.frames > testGiveUp)
+            {
+                (void)teamRight(slots, rows, true);
+                shot();
+                tnext(3);
+            }
+            break;
+        }
+        case 20: // (the team game over)
+            Cvar_SetQuick(&teamplay, "0");
+            Cvar_SetQuick(&deathmatch, "0");
+            tnext();
+            break;
+        case 21:
+        {
+            int own = 0;
+            for (int s = 0; s < MAX_SPLITSEATS; s++)
+            {
+                CL_SeatSet(s);
+                const playercolour::Colour d = playercolour::ownDrawn(), o = playercolour::own();
+                own += !playercolour::teamGame() && d.hue == o.hue && d.saturation == o.saturation ? 1 : 0;
+            }
+            CL_SeatSet(0);
+            if (own == MAX_SPLITSEATS || t.frames > testGiveUp)
+            {
+                tcheck(own == MAX_SPLITSEATS,
+                       va("clothhue: the team game over: every seat's own colour again, its settings kept (%d of 4)", own));
+                setSeatColours(false); // (the far pair: seats 3 and 4 hue 0 and 120, as made: 120 degrees apart)
+                for (int s = 2; s <= 3; s++)
+                {
+                    const qvr::seat::Scope in(qvr::seat::at(s));
+                    Cvar_SetValueQuick(&vr_player_hue, s == 2 ? 0.f : 120.f);
+                }
+                t.farYaw      = -1.f;
+                t.yawWas      = cl.viewangles[YAW];
+                t.meWas       = slotEdict(0) ? vecOf(slotEdict(0)->v.origin) : glm::vec3{0.f};
+                t.extraWas[0] = t.extraSpot[0];
+                t.extraWas[1] = t.extraSpot[1];
+                tnext();
+            }
+            break;
+        }
+        case 22: // clothhue: two players 120 degrees of hue apart, 20 m from seat 1 (in the map's light), told apart
+        {
+            if (t.farYaw < 0.f)
+            {
+                FarPlace f;
+                if (!farPlace(f))
+                {
+                    tcheck(false, "clothhue: two spots 20 m from a place in the map, in its sight (none)");
+                    tnext(3);
+                    break;
+                }
+                t.far[0]       = f.me;
+                t.far[1]       = f.a;
+                t.farYaw       = f.yaw;
+                t.farLight     = f.light;
+                t.extraSpot[0] = f.a;
+                t.extraSpot[1] = f.b;
+            }
+            pin(0, t.far[0]);                // (seat 1 there,
+            cl.viewangles[YAW]   = t.farYaw; // looking at them)
+            cl.viewangles[PITCH] = 0.f;
+            const playercolour::Colour red{0.f, 1.f, 0.5f}, green{120.f, 1.f, 0.5f};
+            if ((clothesIn(t.extra[0], &red) && clothesIn(t.extra[1], &green) && t.frames > 36) || t.frames > testGiveUp)
+            {
+                const float dist = glm::length(t.far[1] - t.far[0]) / 26.25f;
+                tcheck(clothesIn(t.extra[0], &red) && clothesIn(t.extra[1], &green) && dist >= 19.5f,
+                       va("clothhue: seat 1 draws seat 3 (hue 0) and seat 4 (hue 120) %.1f m away (light %d, the map's "
+                          "darkest such place) in their own clothes colours (the screenshot: told apart)",
+                          static_cast<double>(dist),
+                          t.farLight));
+                shot();
+                tnext(3);
+            }
+            break;
+        }
+        case 23:
+            pin(0, t.meWas);
+            cl.viewangles[YAW] = t.yawWas; // (back to the three, seat 3 where he was)
+            t.extraSpot[0]     = t.extraWas[0];
+            t.extraSpot[1]     = t.extraWas[1];
+            Cbuf_AddText(va("vr_hurt 110 %d\n", t.other)); // (seat 2 killed whole: his dead body)
+            tnext(3);
+            break;
+        case 24: // clothhue: seat 2's dead body keeps his colour (seat 1 draws it so)
+        {
+            const edict_t* dead = slotEdict(t.other);
+            const bool     down = dead && dead->v.health <= 0.f;
+            if ((down && t.frames > 36 && clothesIn(t.other, nullptr)) || t.frames > testGiveUp)
+            {
+                tcheck(down && clothesIn(t.other, nullptr),
+                       va("clothhue: seat 2 dead (health %.0f): seat 1 draws his body's clothes in his colour still",
+                          dead ? static_cast<double>(dead->v.health) : 0.0));
                 shot();
                 tnext(3);
             }
