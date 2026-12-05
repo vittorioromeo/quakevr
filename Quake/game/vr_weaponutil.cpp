@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_arena.h"
+#include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
 #include "gview/vr_weaponutil.h"
 #include "game_fields.h"
