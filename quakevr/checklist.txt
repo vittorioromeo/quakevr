@@ -21,6 +21,10 @@ VR: crouch and sweep a hand through the grass tufts: a soft rustle while the han
 VR: kill a monster on grass or drop a body or a crate onto it, then lie down on the grass: a soft crush each time; monsters walking through grass rustle quietly; Grass Sounds off (Graphics > Grass) silences them all. {tags:vr,enemies} {test:grass_e1m1}
 Flat-screen or VR: Fire a grenade or a rocket into the grass: where it bursts a ragged circle of grass stays burnt (short, pressed flat, charred black, no longer swaying or bending as you walk through it), and nothing past it catches fire. {tags:vr,flatscreen,weapons} {test:grass_burn_e1m3}
 Flat-screen or VR: Debug > Grass > Show the Burn Map tints the burnt blades orange; Burn Here burns a circle 96 units ahead of you; leave the room and come back: the burn is still there. {tags:vr,flatscreen} {test:grass_burn_e1m3}
+Flat-screen: Empty right hand, look at the red wall button from a step or two away: the right hand eases out to it with its palm open, and walking in presses it with the hand (not before it touches); look away and it eases back. {tags:flatscreen} {test:flat_button_press}
+Flat-screen: Axe in the right hand (one-handed), look at the button: the left hand reaches and presses it instead. {tags:flatscreen,weapons} {test:flat_button_press}
+Flat-screen: Shotgun in both hands, look at the button: the left hand lets go of the shotgun smoothly, presses the button, and takes the grip again after; the shotgun stays steady in the right hand meanwhile. {tags:flatscreen,weapons} {test:flat_button_press}
+Flat-screen: At a menu panel on the wall with the axe in the right hand, the left hand points at the cursor with its index finger and the click still works; with a shotgun in both hands the left hand leaves the grip to point and goes back on it when you look away. {tags:flatscreen,weapons} {test:tutorial_worldui}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
