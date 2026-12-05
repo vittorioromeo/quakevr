@@ -96,6 +96,9 @@ void               requestRestart(const char* why);
 // With vr_bodytrack_replay, instead: a recorded dump's frames (vr_bodytrack_dump), the head, the controllers and the
 // tracked joints as they were.
 void synthesize(TrackingState& t);
+// vr_bodytrack_synth 2 (the mock): the synthetic body hung under the head as the frame's tracking has it (after a
+// take's poses: vr_motion_play), the head left there.
+void synthesizeUnderHead(TrackingState& t);
 
 // hands.cpp, once a frame in VR after the head is placed: the joints into the world as the hands are (`base` the world
 // point under the head's tracking-space floor point `floorBelowHead`, `turnYaw` the play space's turn, `m2u` units per

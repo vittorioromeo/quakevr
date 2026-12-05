@@ -421,6 +421,26 @@ int qvr::menu::pageByTitle(za::StringView title)
     return -1;
 }
 
+int qvr::menu::footerRowsShown(int instance, int page)
+{
+    if (page < 0 || page >= pageCount)
+    {
+        return -1;
+    }
+    const int was = currentMenu;
+    selectInstance(instance);
+    int shown = 0;
+    for (const Item& item : items(page)) // (marked for that instance: applyFilter)
+    {
+        const bool header = item.kind == Item::Header && item.look == Item::Minor && item.label &&
+                            !ZA_STRCMP(item.label, "Advanced");
+        shown += !item.hidden && (header || footerRow(item)) ? 1 : 0;
+    }
+    selectInstance(was);
+    (void)items(page); // (marked again for the instance shown)
+    return shown;
+}
+
 const char* qvr::menu::pageTitle(int page)
 {
     return page >= 0 && page < pageCount ? pages[page].title : "";

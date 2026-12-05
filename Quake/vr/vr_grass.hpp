@@ -39,6 +39,10 @@ void draw();
 // units over the grassy floor or under it, grout weeds), 1 a plain grassy floor, less on a sparse or banded one.
 [[nodiscard]] float densityAt(const glm::vec3& p, float above);
 
+// The height of the grassy floor under `p` (vr_grasshands.cpp: a hand in the blades), the highest within `above` units
+// under it (or 6 over it); false: no grass face there (grass Off, a bare floor).
+[[nodiscard]] bool turfBelow(const glm::vec3& p, float above, float& floorZ);
+
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
 bool landSpot(glm::vec3& out);
 
@@ -51,5 +55,12 @@ void addImpulse(const glm::vec3& pos, float radius, float strength);
 [[nodiscard]] bool landSample(glm::vec3& out);
 void               probeStart(int draws);
 [[nodiscard]] bool probeResult(unsigned long long& samples);
+
+// grassshade (vr_grass_shadows, a trial): the blades within vr_grass_shadow_radius of `reach` (you) drawn depth only
+// with `viewProj` (a light's shadow tile's: its framebuffer and viewport bound, vr_lighting.cpp) round the sphere
+// `center`, `radius` (the light's reach). Returns the blades drawn (0: off, no grass there).
+unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::vec3& center, float radius);
+// Whether drawShadow would draw now (the trial on, grass built).
+[[nodiscard]] bool shadowsOn();
 
 } // namespace qvr::grass

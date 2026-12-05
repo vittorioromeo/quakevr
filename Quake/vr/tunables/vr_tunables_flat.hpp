@@ -159,9 +159,9 @@ inline constexpr Tunable vr_flat_press_in_time{"vr_flat_press_in_time", "0.15", 
 inline constexpr Tunable vr_flat_press_out_time{"vr_flat_press_out_time", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_flat_press_reach{"vr_flat_press_reach", "0.95", tunableValue("0.95")};
 inline constexpr Tunable vr_flat_press_push{"vr_flat_press_push", "2", tunableValue("2")};
-inline constexpr Tunable vr_flat_press_fwd{"vr_flat_press_fwd", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_press_right{"vr_flat_press_right", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_press_up{"vr_flat_press_up", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_press_fwd{"vr_flat_press_fwd", "3", tunableValue("3")};
+inline constexpr Tunable vr_flat_press_right{"vr_flat_press_right", "-4.75", tunableValue("-4.75")};
+inline constexpr Tunable vr_flat_press_up{"vr_flat_press_up", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_press_pitch{"vr_flat_press_pitch", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_press_yaw{"vr_flat_press_yaw", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_press_roll{"vr_flat_press_roll", "15", tunableValue("15")};
@@ -1009,7 +1009,7 @@ inline constexpr Tunable vr_flat_xhair_melee_mass{"vr_flat_xhair_melee_mass", "3
 inline constexpr Tunable vr_flat_xhair_melee_fist{"vr_flat_xhair_melee_fist", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_flat_xhair_melee_decay{"vr_flat_xhair_melee_decay", "0.15", tunableValue("0.15")};
 #else
-extern Tunable tunables[3228]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3237]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1709];
 inline constexpr Tunable& vr_flat_gun_down = tunables[1710];
 inline constexpr Tunable& vr_flat_gun_out = tunables[1711];

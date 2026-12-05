@@ -73,6 +73,9 @@ bool worldScroll(int panel, int page, int rows);
 [[nodiscard]] unsigned worldLook(int panel);
 // The page whose title is `title` (any case; the {menu:...} specs' first part), -1 when none.
 [[nodiscard]] int pageByTitle(za::StringView title);
+// How many of the menu's "Advanced" footer rows (its header, Reset This Page, Menu Detail) page `page` shows in menu
+// instance `instance` (a world panel's: none, wuicrisp; vr_worldui_test). -1: no such page.
+[[nodiscard]] int footerRowsShown(int instance, int page);
 // The title of page `page` ("" when none).
 [[nodiscard]] const char* pageTitle(int page);
 // The world instance's selected row on its page: its label ("" none) and its setting (nullptr: none), for tests.
