@@ -869,10 +869,10 @@
 "			if (l.shadow.w != 0.)\n" \
 "			{\n" /* a map light's shadow of moving things (propshadow; ShadowFlags 256: vr_shadow_maplight_models), on the */ \
 "				if ((ShadowFlags & 256u) != 0u)\n" /* model's own light as on the world's baked light: in its units (Quake's light */ \
-"				{\n" /* times `unit`), faded out towards where the light grazes it (no acne along a curved mesh's terminator) */ \
-"					float mndl = dot(n, normalize(l.origin - spos));\n" \
-"					if (mndl > 0.)\n" \
-"						ownShade *= mix(1.0, MapLightShadow(l, spos, n, baked / (255.0 * unit)), smoothstep(0.0, 0.25, mndl));\n" \
+"				{\n" /* times `unit`), faded out towards where the light grazes it (no acne along a curved mesh's terminator); at */ \
+"					float mndl = dot(n, normalize(l.origin - spos));\n" /* most as dark as a full shadow on the floor (the model's */ \
+"					if (mndl > 0.)\n" /* one light can't tell this light's share from the fill and other lights' that the lightmap keeps) */ \
+"						ownShade *= mix(1.0, max(MapLightShadow(l, spos, n, baked / (255.0 * unit)), 1.0 - 0.9 * l.color.x), smoothstep(0.0, 0.25, mndl));\n" \
 "				}\n" \
 "				continue;\n" \
 "			}\n" \
@@ -1787,8 +1787,9 @@ QVR_DENT_FUNCTIONS \
     "	QVR_MP vec3 dyn_light = in_vdyn; // (C4y: no sheen from them)\n"                                                                                                                                                                      \
     "	spec = vec3(0.0);\n"                                                                                                                                                                                                                  \
     "#else\n"                                                                                                                                                                                                                               \
-    "	float own_shade; // QVR: the map lights' shadows of moving things on its own light (propshadow)\n"                                                                                                                                    \
-    "	QVR_MP vec3 dyn_light = ModelDynamicLights(n, bumped, in_color.rgb, own_shade, spec) * sqrt(vao); // QVR\n"                                                                                                                           \
+    "	float own_shade; // QVR: the map lights' shadows of moving things on its own light (propshadow): the model's light\n"                                                                                                                 \
+    "	vec3 own_baked = instances[in_instance].LightColor.rgb * (Fog.w < 0. ? 2.0 : 1.0); // as given (not the vertex's shade, which dims it)\n"                                                                                             \
+    "	QVR_MP vec3 dyn_light = ModelDynamicLights(n, bumped, own_baked, own_shade, spec) * sqrt(vao); // QVR\n"                                                                                                                              \
     "	own_light *= own_shade;\n"                                                                                                                                                                                                            \
     "#endif\n"                                                                                                                                                                                                                              \
     "	if (RetroLight[5].z > 0.) // QVR: retro lighting's levels (vr_retrolight.h; no derivatives after the discard)\n"                                                                                                                      \
