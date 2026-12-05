@@ -9634,12 +9634,26 @@ void serverFrame(bool worldRan)
             physsound::chainMoves(kv.first, r.p[r.p.size() / 2], ridden ? za::max(r.speed, r.jostle) : r.speed, r.jostle);
             if (vr_rope_debug.value >= 2.f && host_framecount % 18 == 0)
             {
-                Con_Printf("chainjostle %d: t %.2f speed %.1f jostle %.1f rider %d\n",
+                // (ropecut) and its shortest piece against its rest, where; a rider's holds (along, straight)
+                float     lo   = 1e9f;
+                za::SizeT loAt = 0;
+                for (za::SizeT j = 0; j + 1 < r.p.size(); j++)
+                {
+                    const float share = glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f);
+                    loAt              = share < lo ? j : loAt;
+                    lo                = za::min(lo, share);
+                }
+                Con_Printf("chainjostle %d: t %.2f speed %.1f jostle %.1f rider %d (s %.0f d %.0f) shortest %.3f@%d of %d\n",
                            kv.first,
                            qcvm->time,
                            r.speed,
                            r.jostle,
-                           r.rider.client);
+                           r.rider.client,
+                           r.rider.sLow,
+                           r.rider.dLow,
+                           lo,
+                           static_cast<int>(loAt),
+                           static_cast<int>(r.p.size()));
             }
         }
         send(kv.first, r);
