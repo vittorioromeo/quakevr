@@ -1,0 +1,9 @@
+# flat_button_strafe: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# vrstart's campaign row of wall buttons (44 apart, a wider gap in the middle), you 36 units out from it facing it, where
+# vr_flatpress_strafe_test strafes along it (vr_flatpress.cpp; ROUND26.md, "flathand3").
+title Flat-screen button row: strafing along vrstart's campaign buttons
+map vrstart
+start -1150 -143 137 90
+god
+notarget
+hint Play with -flatscreenmode. Facing the row of campaign buttons, strafe left and right (A/D) along it without walking in: the open hand stays out in front, gliding from one button to the next, and never drops back to your chest between two of them (the wider gap in the middle too). Stop between two buttons: it holds a moment, then eases back.
