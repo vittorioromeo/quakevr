@@ -4336,6 +4336,14 @@ QVR_CVAR(vr_rope_cut_speed, "150", CVAR_ARCHIVE | QVR_RULE)      // (ropecut; al
 QVR_CVAR(vr_rope_cut_climb_angle, "50", CVAR_ARCHIVE | QVR_RULE) // ... degrees from upright a cut rope's piece may lean and still be climbed (a cut rope lying near the floor, or slanting, isn't)
 QVR_CVAR(vr_rope_debug, "0", CVAR_NONE)                         // climbable ropes: print each rope as it is made
 QVR_CVAR(vr_rope_sleep, "1", CVAR_NONE)                         // climbable ropes, chains, poles at rest with no player near and nothing on them sleep (not stepped or sent until something reaches them), and the client builds and draws only those in view; 0: every one stepped, built and drawn every frame (to compare: vr_rope_idle_test)
+// ropeshadow (his ask 2026-12-05): Off on Quest standalone (not measured on the headset), All Lights elsewhere.
+#ifdef __ANDROID__
+#define QVR_ROPE_SHADOWS_DEFAULT "0"
+#else
+#define QVR_ROPE_SHADOWS_DEFAULT "2"
+#endif
+QVR_CVAR(vr_rope_shadows, QVR_ROPE_SHADOWS_DEFAULT, CVAR_ARCHIVE) // ropeshadow: the climbable ropes, chains and poles cast shadows (drawn depth only into the shadow tiles, vr_ropeshadow.cpp): 0 Off, 1 your flashlight's, 2 every shadowed dynamic light's (Graphics > Shadows)
+#undef QVR_ROPE_SHADOWS_DEFAULT
 QVR_CVAR(vr_rope_climb, "1", CVAR_ARCHIVE | QVR_RULE)            // the climbable ropes can be held and climbed (a grip at the rope, either hand; ROPES.md "Climbing"); 0: only pushed
 QVR_CVAR(vr_rope_wrap, "1", CVAR_ARCHIVE | QVR_RULE)            // (chaincollide) a climber's rope or chain bends round the world's edge it meets between its top and him (a hole's rim, a ledge's lip: he swings round it); 0: straight from the top, through it (the world collision only for the rope below his hands)
 QVR_CVAR(vr_rope_swing_drag, "0.15", CVAR_ARCHIVE | QVR_RULE)    // per second, of a climber's swing on a rope lost to the air (the rope's own damping is its rope_damping)

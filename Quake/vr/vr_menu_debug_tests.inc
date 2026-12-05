@@ -1843,6 +1843,14 @@ za::Vector<Item> pageDebugTests()
                   "sleeps, its cost counted asleep and then awake (vr_rope_sleep 0): steps, sends, builds, draws, times (rope_idle: cost "
                   "lines); then an explosion, a shot, a body, a carried top, a player near, a pole's top moved each wake a sleeping one "
                   "that very frame. Prints PASS/FAIL lines."),
+        command("Test Rope Shadows", "vr_rope_shadow_test")
+            .help("vr_rope_shadow_test (map vrropesdemo): a test light beside the nearest chain, then rope: Off and Flashlight "
+                  "draw no rope into its shadow tiles, All Lights does (texels in front of the world: a shadow); a light "
+                  "reaching no rope draws none; your flashlight on: the chain in its tile. Prints PASS/FAIL lines."),
+        command("Print Rope Shadows", "vr_rope_shadow_info")
+            .help("vr_rope_shadow_info: the last frame's shadowed lights, the ropes made into shadow tubes, the tiles and draws."),
+        command("Rope Shadows Cost", "vr_rope_shadow_bench")
+            .help("vr_rope_shadow_bench [frames] [mode]: the frame's time with Rope Shadows off, then on (All Lights)."),
         toggle("Idle Ropes Sleep", vr_rope_sleep)
             .help("vr_rope_sleep: ropes, chains and poles at rest with no player near and nothing on them sleep (not stepped or sent), "
                   "and only the ones in view are built and drawn. Off: every one stepped, built and drawn every frame (to compare)."),

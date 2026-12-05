@@ -1652,6 +1652,7 @@ void resetHandMoves()
         row(opt::vr_shadow_dlights),
         row(opt::vr_shadow_dlight_size),
         row(opt::vr_shadow_muzzleflash),
+        row(opt::vr_rope_shadows),
         row(opt::vr_shadow_maplights),
         row(opt::vr_shadow_maplight_size),
         row(opt::vr_shadow_maplight_strength),

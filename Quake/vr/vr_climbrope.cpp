@@ -11249,6 +11249,25 @@ void drawOpaque()
     drawStats.ms += (Sys_DoubleTime() - started) * 1000.0;
 }
 
+void shadowRopes(za::Vector<ShadowRope>& out)
+{
+    out.clear();
+    for (auto& kv : clientRopes)
+    {
+        ClientRope& c = kv.second;
+        if (c.p.size() < 2 || c.modelled)
+        {
+            continue;
+        }
+        out.pushBack({&shownOf(c), c.thickness, c.chain});
+    }
+}
+
+void smoothCurve(const za::Vector<glm::vec3>& points, za::Vector<glm::vec3>& out)
+{
+    smoothInto(points, out);
+}
+
 } // namespace qvr::climbrope
 
 // (ropes8c) SV_Move's shots, nails and blows against the chains' links (world.c SV_ClipToChains).

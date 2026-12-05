@@ -219,4 +219,16 @@ void parseCarry();
 // Client: each eye's opaque scene: the ropes.
 void drawOpaque();
 
+// Client (ropeshadow, vr_ropeshadow.cpp): each rope, chain and pole drawn here (not a modelled one) as shown this frame
+// (its points before the drawn curve's smoothing; a carried piece through the fist as last placed), into `out`.
+struct ShadowRope
+{
+    const za::Vector<glm::vec3>* points{nullptr}; // valid until the ropes change (the next message, frame or forget)
+    float                        thickness{1.5f};
+    bool                         chain{false};
+};
+void shadowRopes(za::Vector<ShadowRope>& out);
+// Client (ropeshadow): the drawn curve through `points` (smoothInto: each piece cut in four along a Catmull-Rom spline).
+void smoothCurve(const za::Vector<glm::vec3>& points, za::Vector<glm::vec3>& out);
+
 } // namespace qvr::climbrope

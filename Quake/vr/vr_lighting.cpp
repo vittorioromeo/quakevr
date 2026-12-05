@@ -17,6 +17,7 @@
 #include "vr_collectfx.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_grass.hpp"
+#include "vr_ropeshadow.hpp"
 #include "cvars/vr_cvars_flashlight.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -1096,6 +1097,35 @@ void grassShadow(DepthTarget&      target,
     }
 }
 
+// ropeshadow (vr_rope_shadows): a light's tiles get the climbable ropes, chains and poles near it (vr_ropeshadow.cpp
+// drawTile: their tubes, depth only), after its world, doors and models.
+void ropeShadow(DepthTarget&      target,
+                const dlight_t&   l,
+                const ShadowView* views,
+                int               numViews,
+                float             size,
+                const glm::vec3&  center,
+                float             reach,
+                bool              flash)
+{
+    QVR_PROFILE("shadow ropes");
+    const glm::vec3 p{l.origin[0], l.origin[1], l.origin[2]};
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
+    for (int v = 0; v < numViews; ++v)
+    {
+        if (numViews > 1 && !viewVisible(p, views[v], l.radius))
+        {
+            continue;
+        }
+        glViewport(static_cast<int>(views[v].at.x),
+                   static_cast<int>(views[v].at.y),
+                   static_cast<int>(size),
+                   static_cast<int>(size));
+        const glm::mat4 vp = viewProj(p, views[v], size);
+        ropeshadow::drawTile(&vp[0][0], center, reach, l.key, flash);
+    }
+}
+
 // ----------------------------------------------------------------------------
 // Light selection
 
@@ -1177,6 +1207,35 @@ void                         pickGrassLights(const glm::vec3& eye)
     {
         grassLights[order[k]] = true;
     }
+}
+
+// ropeshadow: the dlights whose tiles get the ropes this pass (ropeShadow): Flashlight (vr_rope_shadows 1) your
+// flashlight's spot tile, All Lights (2) every shadowed dynamic light's; the ropes near them made
+// (ropeshadow::beginPass). False: no rope near any.
+za::Array<bool, MAX_DLIGHTS> ropeLights; // seat-shared: picked and used within one shadow-map pass, as dlightSlots
+bool                         pickRopeLights()
+{
+    const int         mode = ropeshadow::mode();
+    ropeshadow::Light picked[MAX_DLIGHTS];
+    int               n = 0;
+    for (int i = 0; i < MAX_DLIGHTS; ++i)
+    {
+        ropeLights[i] = false;
+        if (!dlightSlots[i].selected)
+        {
+            continue;
+        }
+        const dlight_t&    l     = cl_dlights[i];
+        ropeshadow::Light& light = picked[n++];
+        light.origin             = glm::vec3{l.origin[0], l.origin[1], l.origin[2]};
+        light.radius             = l.radius;
+        light.key                = l.key;
+        light.spot               = dlightSlots[i].spot;
+        light.flashlight         = light.spot && flashlight::ownsLight(l.key);
+        light.ropes              = mode >= 2 || (mode == 1 && light.flashlight);
+        ropeLights[i]            = light.ropes;
+    }
+    return ropeshadow::beginPass(picked, n);
 }
 
 // A dynamic light's world casters (collectWorld; vr_shadow_caster_cache), kept while the light's sphere stays inside
@@ -2444,6 +2503,7 @@ extern "C" void VR_RenderShadowMaps(void)
 
         profile::begin("dlight shadows", true);
         pickGrassLights(eye);
+        const bool ropesNear = pickRopeLights();
         // Dynamic lights: the world, doors and lifts, and models.
         for (int i = 0; i < MAX_DLIGHTS; i++)
         {
@@ -2490,6 +2550,10 @@ extern "C" void VR_RenderShadowMaps(void)
             if (grassLights[i])
             {
                 grassShadow(atlas, l, views, numViews, slot.size, center, reach);
+            }
+            if (ropesNear && ropeLights[i])
+            {
+                ropeShadow(atlas, l, views, numViews, slot.size, center, reach, slot.spot && flashlight::ownsLight(l.key));
             }
         }
 
