@@ -2703,6 +2703,14 @@ void serverFrame(bool worldRan)
             setFieldVec(ent, f.vr_stick_lean, glm::length(lean) < 1e-3f ? glm::vec3{0.f} : lean);
         }
         axestickPlace(ent, *blade, stuckAt, stuckAxes);
+        if (kind == Model && blade->how == howPoint && worldRan)
+        {
+            // fallstick (4): its blade out of the body a shape of the ragdoll's part it is in (vr_embed_blade_collide)
+            const PointLine l    = pointLine(ent, *blade); // (in its axes from its origin, as placed)
+            const glm::mat3 turn = held::axesFromAngles(ent->v.angles, false);
+            const glm::vec3 o    = vec(ent->v.origin);
+            box3d::ragdollBlade(host, ent, o + turn * l.entry, o + turn * l.butt);
+        }
     };
     if (static_cast<int>(sv_perf_off.value) & 4096)
     {

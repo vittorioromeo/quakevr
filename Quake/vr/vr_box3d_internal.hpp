@@ -319,11 +319,18 @@ struct RagdollBodies
     // An armed humanoid's held weapons, knocked down or staggering (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a
     // box shape each on the hand that holds it (side 0 its main weapon, 1 its left one), its place in that part's body
     // and its half sizes (metres), until it is dropped, taken, or the body dies.
-    za::Array<b3ShapeId, 2>                 gun{b3_nullShapeId, b3_nullShapeId};
-    za::Array<int, 2>                       gunPart{-1, -1};
-    za::Array<b3Transform, 2>               gunLocal{};
-    za::Array<glm::vec3, 2>                 gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
-    za::Array<int, 2>                       gunProp{0, 0}; // (the weapon's edict)
+    za::Array<b3ShapeId, 2>   gun{b3_nullShapeId, b3_nullShapeId};
+    za::Array<int, 2>         gunPart{-1, -1};
+    za::Array<b3Transform, 2> gunLocal{};
+    za::Array<glm::vec3, 2>   gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
+    za::Array<int, 2>         gunProp{0, 0}; // (the weapon's edict)
+    // Blades stuck in it (vr_embed_blade_collide; vr_box3d_bladebody.cpp): a capsule each on the part it is in, from
+    // where it went in to its hilt (metres, in that part's body), meeting the level only, until it comes out.
+    static constexpr int                    maxBlades = 4;
+    za::Array<b3ShapeId, maxBlades>         blade{};
+    za::Array<int, maxBlades>               bladeEnt{};  // (the blade's edict; 0: a free slot)
+    za::Array<int, maxBlades>               bladePart{}; // (-1: none)
+    za::Array<glm::vec3, maxBlades>         bladeA{}, bladeB{};
     za::Array<glm::quat, ragdoll::maxBones> struggleRest{};
     bool                                    struggleReady{false};
     // Concussed stirring (vr_knockdown_stir; vr_box3d_ragdoll.cpp stirFrame): lying down alive, from as it lands, slow
@@ -1662,6 +1669,12 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent);
 // ... and refitted to the weapons as drawn on their hands (hitreact::ragdollWeaponStep) after each step's publish, when
 // one drifts off it (the hand's vertices blend over its forearm and fingers: not rigid on its part).
 void fitRagdollGuns(RagdollBodies& r, edict_t* ent, const Slot& s);
+// The stuck blades' shapes (vr_box3d_bladebody.cpp): none as a ragdoll is made (the server's frame adds them,
+// box3d::ragdollBlade); each step's write takes off those whose blade came out, went or whose part was cut off.
+void createRagdollBlades(RagdollBodies& r);
+void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
+// Whether `shape` is one of ragdoll `r`'s stuck blades' (it meets the level only; not a part's own surface).
+[[nodiscard]] bool isRagdollBlade(const RagdollBodies& r, b3ShapeId shape);
 // Whether ragdoll `r`'s gun shape (catGun) meets its own part `part` (selfMeets): its torso, head, legs and upper arms,
 // never a hand or a forearm (the hands on it), with vr_knockdown_gun_collide on.
 [[nodiscard]] bool gunMeets(const RagdollBodies& r, int part);

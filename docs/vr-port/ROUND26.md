@@ -23490,3 +23490,41 @@ Phase B of the grassv2 design (streamed generation). Three steps plus a bend-map
   -1247, looking 35 down; scratch/grasslight_shots.sh + grasslight_compose.py), the light the torch adds (on minus off,
   grey levels), before -> after: VR middle 30.3 -> 26.2, sides 10.7 -> 2.4; flat middle 31.7 -> 22.6, bottom corners
   10.3 -> 2.4; a test point light (vr_test_dlights 1 250 40) unchanged (45.9 / 45.6). Checklist scene grass_torch_e1m3.
+
+## fallstick (4): a fall's stab knocks him down at once; a stuck blade meets the floor (branch agent/fallstick, 2026-12-05; NOT DONE)
+
+His decision (2026-12-05): "Collapse at once".
+- **Collapse** (vr_embedhold.cpp collapseUnder, from VR_Embed_Stagger): VR_Embed_Blow keeps the blow's momentum
+  (VR_Melee_MomentumOf, fallBlow); a stick tried within 0.5 s by that hand on that host with momentum at least
+  `vr_embed_fall_collapse_speed` (8 m/s) skips the stagger: VR_Knockdown_MakeRoom + _Start + ragdollshovetopple, not
+  carried, along "away from the hilt" (his middle minus the blade's origin, plus its lean x 16 u; blended with the
+  blow's way by `vr_embed_fall_collapse_away`, 1), push `vr_embed_fall_collapse_push` (0.6) x momentum/threshold (at
+  most 2x). For `vr_embed_fall_collapse_time` (1.5 s) the hold yields to his weight (collapseYield): VR_Embed_Spring's
+  force capped at `vr_embed_fall_collapse_hold` (0.25) x his weight, and an off-axis yank doesn't free the blade. Off
+  (`vr_embed_fall_collapse 0`): the stagger as before. A hand stab (no momentum) staggers as before.
+- **Stuck Blade Meets Floor** (`vr_embed_blade_collide`, new vr_box3d_bladebody.cpp): a pointed blade stuck in a
+  ragdoll's model (knocked down, staggering, dead) is a capsule (2 u) on the part it is in, from where it went in to its
+  handle's end, catCorpse with a mask of the level only (not its own parts, bodies, props, players), no mass, no hit
+  events. Made/refitted from vr_axestick.cpp serverFrame (box3d::ragdollBlade, the drawn line put in the world by the
+  entity's origin and axes: pointLine is in its own axes), taken off in writeRagdoll when the blade is out, gone or its
+  part cut (updateRagdollBlades). Debug: vr_knockdown_debug 2 (made/off), 3 (refits). Before it, a 0.5 u refit
+  tolerance; now 3 u (a shape remade in the floor goes out its far side).
+- **Test 95** (vr_momentum_test.cpp): checks "knocks him straight down (no stagger upright)" (knocked down within 6
+  frames of the contact, vr_kd_stagger 0) and "the hilt stays above the floor" (the blade's origin and its capsule's
+  lowest, via box3d::ragdollBladeShapes) for falltough and fallstand, and "the hilt never went into the floor" at each
+  pull-out. Test fixes: the third fall's sword (pulled out into the hand, held by the hold's grip) emptied and given
+  afresh, the mock hand reset (`vr_mock_hand main`); PullOut releases the grip only if Regrab pressed it; Regrab puts
+  the palm on the handle as it lies (`vr_mock_hand_to main weaponpalmfwd 0.12`: the hand's point was 4-7 cm off the
+  blade near the floor, "the fist doesn't touch") and presses again every 24 frames; PullAcross 12 u (24 took a crouched
+  arm past its reach). An aim line every 24 frames of FallAim.
+- **Results** (seeded by the test, liveSeed 1; `sv_random_seed` 2/3 before the map): unseeded 26/1: lethal fall
+  unchanged; falltough: down 1 frame after the contact, over at once, hold kept all the way down, the pull straight back
+  along the blade frees it in 26 frames, his middle rose 1.1 u, the hilt's lowest 12.5 u over the floor (capsule 6.3);
+  fallstand: down at once, let go, blade stays, regrab takes it (54 frames). FAIL pullacross: drags him 42-46 u but the
+  hold is lost at the arm's reach (1-4 cm). Seed 2: 23/3: fallstand's capsule 20 u under the floor (the hilt -9.9) and
+  you land in his box, regrab fails. Seed 3: 12/4: falltough's blade "yanked off its axis" 11 u in as he goes down
+  (the yank gate is in; still freed: another path or after the 1.5 s), so nothing held after.
+- **Left**: the capsule tunnelling through the floor on seed 2 (a fast fall onto a thin capsule; try continuous
+  collision for the part, a bigger radius, or not making it while the part is inside the level); seed 3's yank; the
+  pull across (the body slides 40+ u under a 12 u pull: the hold's full force on a lying body once the 1.5 s pass).
+  vr_embed_test 23/11, 94, 96 not rerun on this commit.
