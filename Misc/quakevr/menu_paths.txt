@@ -5977,8 +5977,8 @@ vr_grass_spring|2|Tunables|Bend: Springiness|Advanced Settings > Debug > Tunable
 vr_grass_bend_root|2|Tunables|Bend: From the Root|Advanced Settings > Debug > Tunables > Bend: From the Root
 vr_grass_crush|2|Tunables|Crush: Flatness|Advanced Settings > Debug > Tunables > Crush: Flatness
 vr_grass_crush_radius|2|Tunables|Crush: Radius|Advanced Settings > Debug > Tunables > Crush: Radius
-vr_grass_crush_distance|2|Tunables|Crush: Distance|Advanced Settings > Debug > Tunables > Crush: Distance
-vr_grass_crush_slots|2|Tunables|Crush: Slots|Advanced Settings > Debug > Tunables > Crush: Slots
+vr_grass_foot|2|Tunables|Crush: Foot|Advanced Settings > Debug > Tunables > Crush: Foot
+vr_grass_body|2|Tunables|Crush: Body Lying|Advanced Settings > Debug > Tunables > Crush: Body Lying
 vr_grass_blast|2|Tunables|Blast: Strength|Advanced Settings > Debug > Tunables > Blast: Strength
 vr_grass_blast_radius|2|Tunables|Blast: Radius|Advanced Settings > Debug > Tunables > Blast: Radius
 vr_grass_blast_time|2|Tunables|Blast: Time|Advanced Settings > Debug > Tunables > Blast: Time
@@ -6192,6 +6192,7 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 |2|Debug - Grass|Grass: Go to Grass|Advanced Settings > Debug > Grass > Grass: Go to Grass
 |2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
 |2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds
+vr_grass_map_show|2|Debug - Grass|Grass: Show the Bend Map|Advanced Settings > Debug > Grass > Grass: Show the Bend Map
 vr_grass_grout_show|2|Debug - Grass|Grass: Grout Mask|Advanced Settings > Debug > Grass > Grass: Grout Mask
 |2|Debug - Grass|Grass: Blast Ring|Advanced Settings > Debug > Grass > Grass: Blast Ring
 |2|Debug - Grass|Grass: Walker Crossing|Advanced Settings > Debug > Grass > Grass: Walker Crossing

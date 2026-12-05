@@ -3554,8 +3554,8 @@ QVR_TUNABLE(vr_grass_spring, "0.1") // springiness standing up again after a wak
 QVR_TUNABLE(vr_grass_bend_root, "0.75") // the push's share at a blade's root: it leans over from the ground, the rest curving on up to the tip (0: only the tip droops)
 QVR_TUNABLE(vr_grass_crush, "60") // degrees from upright a blade lies under something on it (you, a monster, a crate, a body), splayed out of its tuft (0: no crush; at most 88)
 QVR_TUNABLE(vr_grass_crush_radius, "1") // what a body crushes under it, times its half width (you: 16 units), with a falloff at its edge
-QVR_TUNABLE(vr_grass_crush_distance, "1000") // units: a body crushes the grass under it out to this far from you, fading over the outer quarter (the grass itself fades out at Grass Distance)
-QVR_TUNABLE(vr_grass_crush_slots, "40") // of the 64 bend slots, kept for the nearest bodies crushing the grass (a ragdoll's limbs) before wake points and bends
+QVR_TUNABLE(vr_grass_foot, "9") // units: the crush under each foot of a walker (you, monsters: two feet, a dog four; times its size over a player's, and vr_grass_crush_radius)
+QVR_TUNABLE(vr_grass_body, "10") // units: crouched or lying, your body's crush on the grass: circles this big under you, a row of them back from your head lying flat (times vr_grass_crush_radius)
 QVR_TUNABLE(vr_grass_blast, "1") // a blast's push on the grass, times its own (rockets, grenades: its strength)
 QVR_TUNABLE(vr_grass_blast_radius, "1") // a blast's ring of flattened grass, times its own radius
 QVR_TUNABLE(vr_grass_blast_time, "1.4") // s: the blast's ring goes out and the grass it flattened springs back in this time
@@ -3574,10 +3574,10 @@ QVR_TUNABLE(vr_grass_root, "0.2") // colour: a blade's root this bright, times i
 QVR_TUNABLE(vr_grass_floor_mix, "0.75") // colour: the floor's own colour under the tuft mixed in by this share (the rest: the olive, khaki and straw palette)
 QVR_TUNABLE(vr_grass_mottle, "0.3") // texture: each texel's brightness varies by this much (the blocky dithered look)
 QVR_TUNABLE(vr_grass_speckle, "0.1") // texture: the share of texels that are dark specks
-QVR_TUNABLE(vr_grass_grout_density, "0.02") // grout weeds (grassgrout): the share of a tiled floor's grout-line texels a weed roots on (per unit of line; Grout Weeds Normal, before clusters and bare runs)
-QVR_TUNABLE(vr_grass_grout_height, "6") // units: the tallest grout weed's height (each 0.45..1 of it; vr_grass_height scales it too)
-QVR_TUNABLE(vr_grass_grout_width, "1.2") // units: a grout weed's blade width at its widest (thinner than turf's)
-QVR_TUNABLE(vr_grass_grout_band, "0.3") // the height band counted as grout: 0 the deepest .. 1 the surface (the relief's lowest band, or lines that much darker than across them)
+QVR_TUNABLE(vr_grass_grout_density, "0.005") // grout weeds (grassgrout): the share of a tiled floor's grout-line texels a weed roots on (per unit of line; Grout Weeds Normal, before clusters and bare runs)
+QVR_TUNABLE(vr_grass_grout_height, "20") // units: the tallest grout weed's height (each 0.45..1 of it; vr_grass_height scales it too)
+QVR_TUNABLE(vr_grass_grout_width, "1.3") // units: a grout weed's blade width at its widest (thinner than turf's)
+QVR_TUNABLE(vr_grass_grout_band, "0.275") // the height band counted as grout: 0 the deepest .. 1 the surface (the relief's lowest band, or lines that much darker than across them)
 QVR_TUNABLE(vr_grass_grout_cross, "3") // weeds near where grout lines cross, times (more at the corners of tiles)
 QVR_TUNABLE(vr_grass_grout_auto, "0.55") // a texture's grout grid score (0..1: long straight lines both ways) from which it grows grout weeds unmarked (above 1: only marked ones)
 QVR_TUNABLE(vr_grass_texel, "0.4") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)

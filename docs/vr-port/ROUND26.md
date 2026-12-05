@@ -23339,3 +23339,58 @@ His decision (2026-12-05): "Yes, make it stick."
   falls; or a mock crouch for the test), then the pull-out checked.
 - Tests: vr_embed_test 23 unseeded x3: 41 every run, 45 once, 36 FAILs 2 of 3 (with the dropped seeding); vr_systems_test 95 12/1 x2, the same run (FAIL keeps hold, landed; the pull-out skipped);
   94 8/0, 96 4/0. vr_embed_test 11 not rerun on the branch (next: 118/17, 36 among them).
+
+## grassv2 A: a bend map instead of the 64 emitter slots (branch agent/grassv2, 2026-12-05)
+
+His approved design (brief grassv2, 2026-12-05): A) a bend map, B) streamed generation, C) burns. Phase A here.
+- **The map** (vr_grassbend.{hpp,cpp}): 512 x 512 texels of 4 units (2048 across) round the view, on the CPU and in a
+  GL_RGBA32UI texture (GLES 3.0 safe: texelFetch in the vertex shader, no float render target or blending). A texel:
+  the push (snorm16 x2), the crush and the bottom's height of what did it (snorm16 x2), when it was written (float
+  bits) and its spring-back time and vertical reach (half x2). Toroidal: a world cell always has the same texel, the
+  window recentres on the view in whole texels and only the cells leaving it are cleared (a column/row upload); a jump
+  past the window (teleport, map change) clears it all. Only the tiles a frame wrote are uploaded (runs of 16x16 tiles).
+- **Splats** (vr_grass.cpp updateFrameUbo): every bender near grass in the window, no slots. A walker (you, the
+  vr_grass_walk walker, monsters by model name: player, soldier, enforcer, knight/hknight, ogre, shambler, zombie,
+  demon, shalrath, boss) is its legs' push circle (as before) plus a crush circle under each foot (**vr_grass_foot**,
+  9 u, times its size over a player's, across its yaw); a dog four feet; crouched or lying (eyes under 36 u over your
+  feet) your body adds circles (**vr_grass_body**, 10 u; lying flat a row back from your head). Items, gibs and heads:
+  one footprint as before. Box3D props, corpses and ragdoll limbs (head, torso, pelvis, thighs: each its own body): a
+  footprint each. Shots: a push circle. Blasts: their front splatted as a ring while it goes out.
+- **Decay** (in the shader, by each texel's age; frame-rate independent): held 0.15 s after its last write, then
+  vr_grass_recover's ease out with vr_grass_spring's swing (blasts: vr_grass_blast_time). Overlaps in one frame add
+  their pushes and keep the most crush; a new mark over an older one keeps the stronger (the older one after its decay
+  so far). A still body (the same circle within 0.075 s) is skipped (its texels still hold: nothing written or sent).
+  The wake points, crush points (grasslift), crush slots and crush distance (grasscrush) are gone: a body that leaves or
+  vanishes simply stops refreshing its texels. Removed tunables: vr_grass_crush_distance, vr_grass_crush_slots (the
+  map's window is the range: a crush holds to 813 u from the view, gone by 1016, the window's edge; Grass Distance
+  900 fades the blades first). vr_grass_lift's `off` and vr_grass_walkaway's `old` are gone (nothing to compare).
+- **Shader** (grass_vertex_shader): one texelFetch at the root's cell (in the window, else nothing), the same push /
+  crush / spine as before; the uniform block lost its 3 x 64 emitter and 2 x 16 impulse vec4s (now 2 vec4s). The CPU
+  replica (interactiveBendAt) reads the CPU copy the same way.
+- **Debug > Grass: Show the Bend Map** (vr_grass_map_show): the blades dimmed and tinted, red crush, green push, blue
+  springing back past upright. vr_grass_info prints the map: texels bent now, MB, the last frame's shapes (still ones
+  skipped), texels written, uploads and bytes, cleared texels and the splat's ms.
+- **Numbers** (e1m1's field, low-impact mode: his game was running): 8.0 MB (4 CPU + 4 GPU, fixed). With the walker
+  crossing and a dog running at you: 129 shapes (77 still, skipped), 3.5k texels written, 25 uploads / 197 KB, 0.39 ms
+  CPU a frame (before the still-skip: 106 shapes, 10k texels, 50 uploads / 330 KB, 0.55 ms). GPU: one texel fetch a
+  vertex instead of a loop over up to 64 emitters and 16 impulses (not timed: no exclusive run).
+- **Tests**: vr_grass_test 82/0 (e1m3, start, e1m7, e1m3; new: 160 crushing bodies at once 40 u apart out to 922 u all
+  hold their crush). Walker trace: laid flat (84 deg) and standing again, most jolt 7.55 deg (limit 8; grassbend 4.0:
+  a foot's crush edge is 4 u wide, the old 16 u footprint's 7). Crate removed: 88 deg at 2/4/8 frames, under 29 deg
+  after 104 frames (the push it leaves lays it over as it springs back). Walk-away from a crate (320 u/s): its crush held
+  to 884 u, gone by 1008 (the fade 813..1016). vr_multiview_check 101/0. -glescompat -glesclipcontrol: e1m3, grass
+  compiled, 1.25M samples, no shader errors. Screenshots: scratch/gv2_a_shots.png (the walker and a dog with the map
+  shown: red feet, yellow push round the dog; the same without it).
+- Open: splitscreen seats share one map round the drawing view (seats far apart: the far seat's grass gets no bend).
+  A bender on a ledge over grass: gated by its bottom's height as before (the old emitter's rules), but a texel holds
+  one bottom: two benders at very different heights over one cell keep the stronger's.
+- **B and C not started** (out of this run's budget). Notes for B (streamed generation), from reading buildForWorld:
+  placement is per triangle (tuft count = area x density, random barycentric points seeded by surface and triangle),
+  so one chunk can't be grown alone without growing every tuft of a big face (vrstart's turf faces are huge): B wants
+  tufts on a world-aligned jittered grid (a cell of 1 / tufts-per-area, its point hashed from map, cell and surface;
+  kept if inside the triangle in xy, a second point at probability 1/n.z - 1 so slopes keep their per-area density),
+  per chunk = the candidates whose bounds touch it. The whole-map build is also read by: vr_grass_test's per-blade
+  checks (cpuInstances), vr_grass_goto's land/water/grout samples, the grout weeds (growGrout, bandStubs, their own
+  MAX_INSTANCES guard), matchedTextures' blade counts and landTufts (vr_grass_info, the tufts check), and the single VBO
+  (draw's per-chunk attribute pointers: per-chunk buffers or a pool fit as is). Those need a "grow these chunks now"
+  path for the tests and goto (or samples from pass 1). The bend map (A) already covers the whole draw distance.
