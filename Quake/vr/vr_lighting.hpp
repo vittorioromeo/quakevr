@@ -45,6 +45,11 @@ void dlightSpot(const dlight_t* dl, const glm::vec3& dir, float innerDegrees, fl
 // texture, its 1x1 placeholder when none is made, 0 before the first frame (vr_grass.cpp: the blades' shadows).
 unsigned int shadowAtlasTexture();
 
+// The shadow maps' passes so far (VR_RenderShadowMaps: one per seat a frame, ROUND26 "shadowonce"): a number that
+// changes whenever the atlas's tiles (and VR_DlightShadow's slots) were drawn again. vr_debug_views counts them; the
+// grass refills its lights' shadow slots when it changed (another seat's pass).
+[[nodiscard]] int shadowPasses();
+
 void init();
 
 // The baked light's own settings, one place for the world shader (r_framedata.lighttweak, .ambient),

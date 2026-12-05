@@ -869,6 +869,12 @@ QVR_CVAR(vr_debug_hands_front, "0", CVAR_NONE)
 // collectWorldCached; vr_shadow_caster_stats); 0 collected again for each light each frame; 2 (a check) the wider set
 // collected for every light every frame. The same images either way.
 QVR_CVAR(vr_shadow_caster_cache, "1", CVAR_NONE)
+// Debug > Profiling and Memory > Shadow Maps Once a Seat: 1 the shadow maps drawn once a frame for each splitscreen seat,
+// at its first view, and sampled by all its views (both eyes, the spectator camera, the views through teleporters: the
+// camera's lights, every face drawn when a teleporter is looked through; vr_lighting.cpp VR_RenderShadowMaps,
+// ROUND26 "shadowonce"); 0 (a check) drawn again for each view through a teleporter, round its own camera, and for the
+// camera after them, as before.
+QVR_CVAR(vr_shadow_once, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Single-Pass Stereo: 1 the opaque world, brush models and the alias models other than
 // the view entities drawn once for both eyes (GL_OVR_multiview2, vr_stereo_single.cpp, docs/vr-port/STEREO.md), the
 // rest per eye from a copy of its layer; 0 every pass per eye. Off by itself with MSAA or without the extension.

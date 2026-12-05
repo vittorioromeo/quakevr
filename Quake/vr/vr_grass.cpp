@@ -352,6 +352,7 @@ struct GrassState
     float     walkerLeft{0.f}; // seconds it walks on (0: none)
 
     int                 uboFrame{-1};
+    int                 uboShadowPass{-1}; // lighting::shadowPasses() its dynamic lights' slots were filled at
     GrassUbo            ubo{};
     int                 lastSplats{0}; // the bend map's shapes splatted the last frame
     int                 lastActiveImpulses{0};
@@ -2116,6 +2117,7 @@ void fillLightStyles(GrassUbo& ubo)
 }
 
 void pileSplat(); // (vr_grass_test's still pile: below)
+void fillDlights(GrassUbo& ubo);
 
 void updateFrameUbo()
 {
@@ -2337,8 +2339,19 @@ void updateFrameUbo()
     ubo.burn0 = burnmap::uniform0();
     ubo.burn1 = burnmap::uniform1();
 
-    // Collect up to GRASS_MAX_DLIGHTS nearest active dynamic lights for live grass illumination
-    int dlCount = 0;
+    fillDlights(ubo);
+    fillLightStyles(ubo);
+}
+
+// Up to GRASS_MAX_DLIGHTS nearest active dynamic lights for live grass illumination, with their shadow slots: filled
+// with the frame's UBO, and again for a view after another shadow pass (shadowonce: a splitscreen seat's own pass, its
+// client's lights round its camera; the slots of the pass its views sample).
+void fillDlights(GrassUbo& ubo)
+{
+    state.uboShadowPass     = lighting::shadowPasses();
+    const glm::vec3 camPos  = portals::cameraOrigin();
+    const float     maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+    int             dlCount = 0;
     for (int i = 0; i < MAX_DLIGHTS && dlCount < GRASS_MAX_DLIGHTS; ++i)
     {
         const dlight_t& dl = cl_dlights[i];
@@ -2364,7 +2377,6 @@ void updateFrameUbo()
         ++dlCount;
     }
     ubo.params2.x = static_cast<float>(dlCount);
-    fillLightStyles(ubo);
 }
 
 // ---- Debug > Grass > Texture Marks (grassmarks): the texture under your aim and its mark's rows --------------------
@@ -6420,6 +6432,10 @@ void draw()
         walkawayStep(static_cast<float>(state.lastUpdateTime - before));
         bendWatchStep();
         pileStep();
+    }
+    else if (state.uboShadowPass != lighting::shadowPasses())
+    {
+        fillDlights(state.ubo); // another seat's shadow pass since (its lights, its tiles)
     }
 
     GLuint  uboBuf = 0;

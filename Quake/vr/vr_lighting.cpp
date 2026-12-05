@@ -298,10 +298,18 @@ void viewFrustum(const glm::vec3& light, const ShadowView& v, float size, mplane
     }
 }
 
+// The shadow pass's faces culled to the view's frustum (viewVisible), or all of them: a pass whose views include ones
+// through a teleporter (their frusta elsewhere) draws every face (shadowonce). seat-shared: set by each pass.
+bool cullToView = true;
+
 // Whether a view's pyramid (out to `radius`) can reach what the eyes see: its apex and far corners
 // all outside one view frustum plane (with a margin for the other eye) means it cannot.
 bool viewVisible(const glm::vec3& light, const ShadowView& v, float radius)
 {
+    if (!cullToView)
+    {
+        return true;
+    }
     glm::vec3 pts[5] = {light};
     int       n      = 1;
     for (float sx : {-1.f, 1.f})
@@ -1380,14 +1388,18 @@ mem::Scratch<ShadowScratch> shadowScratch{"shadow lights"};
     return za::exp2(za::floor(za::log2(za::max(v, 1.f))));
 }
 
-// The viewer's PVS, or null for everything visible (Mod_LeafPVS decompresses it on every call).
-[[nodiscard]] const byte* viewPVS()
+// The viewer's PVS, or null for everything visible (Mod_LeafPVS decompresses it on every call). Within a view through a
+// teleporter, its camera's (`eye`: the shadow pass is the camera's, shadowonce), not the gate view's leaf.
+[[nodiscard]] const byte* viewPVS(const glm::vec3& eye)
 {
-    if (!r_viewleaf || r_viewleaf->contents == CONTENTS_SOLID)
+    mleaf_t* leaf = portals::viewing() && vr_shadow_once.value != 0.f
+                        ? Mod_PointInLeaf(const_cast<float*>(&eye.x), cl.worldmodel)
+                        : r_viewleaf;
+    if (!leaf || leaf->contents == CONTENTS_SOLID)
     {
         return nullptr;
     }
-    return Mod_LeafPVS(r_viewleaf, cl.worldmodel);
+    return Mod_LeafPVS(leaf, cl.worldmodel);
 }
 
 bool lightVisible(const glm::vec3& p, const byte* vis)
@@ -1567,7 +1579,7 @@ void selectMapLights(const glm::vec3& eye, float dt)
     // The lights whose light reaches near the viewer (and that the viewer's leaf can see), the
     // brightest there first; the ones already shown keep their place unless clearly beaten.
     const auto&            lights     = modellight::mapLights();
-    const byte*            vis        = viewPVS();
+    const byte*            vis        = viewPVS(eye);
     za::Vector<Candidate>& candidates = shadowScratch.mapCandidates;
     candidates.clear();
     for (int i = 0; i < static_cast<int>(lights.size()); i++)
@@ -1884,6 +1896,10 @@ void selectPortalLights(const glm::vec3& eye)
             bool            visible    = true;
             for (const mplane_t& p : frustum)
             {
+                if (!cullToView)
+                {
+                    break; // (a pass for views through gates too: any light through a gate may be seen)
+                }
                 if (glm::dot(geom::vec(p.normal), virtualPos) - p.dist + l.radius < 0.f)
                 {
                     visible = false;
@@ -1965,8 +1981,12 @@ bool frameEnabled  = false;
 int  renderedFrame = -1;
 // Splitscreen phase 8: each drawn seat's pass renders its own shadow maps (its eye's lights, its client's dlights,
 // casters). seat-shared: the seat the shadow maps were last rendered for
-int    renderedSeat      = 0;
-bool   renderedPortal    = false; // shadow selection currently belongs to a portal or the ordinary camera
+int renderedSeat = 0;
+// seat-shared: the last pass's faces were culled to its view (no view through a gate seen to come)
+bool renderedCulled = false;
+bool renderedPortal = false; // (vr_shadow_once 0) the last pass was a view through a gate's
+// seat-shared: the passes so far, every seat's (lighting::shadowPasses)
+int    shadowPassCount   = 0;
 double lastTime          = 0.0;
 double lastPrint         = 0.0;   // vr_shadow_stats's last print (VR_RenderShadowMaps)
 bool   clipControlWarned = false; // (shadowsSupported: once)
@@ -2248,23 +2268,33 @@ void lighting::readbackTest(int& passed, int& failed)
 // R_SetupView, before R_PushDlights: once per frame (both eyes share it).
 extern "C" void VR_RenderShadowMaps(void)
 {
-    // Portal and ordinary cameras choose different lights. Rebuild when switching, preserving the existing budgets.
-    // The second eye without a portal still shares the first eye's data.
+    // shadowonce: one pass a seat a frame, at its first view, for all of that seat's views: the eyes, the spectator
+    // camera, and the views through teleporters (drawn before their camera's own: the pass is the camera's even then,
+    // its lights round portals::cameraOrigin, every face drawn). Each seat has its own client's lights and casters.
+    // A pass culled to its view (none through a gate came first) is made again, unculled, should one come after.
+    // (vr_shadow_once 0, a check: as before, each view through a gate made its own pass round its camera, culled to its
+    // frustum, and the camera after them another)
+    const bool once    = vr_shadow_once.value != 0.f;
     const bool portal  = portals::viewing();
     const int  seatNow = seat::current().index;
-    if (renderedFrame == host_framecount && renderedSeat == seatNow && !portal && !renderedPortal)
+    if (renderedFrame == host_framecount && renderedSeat == seatNow &&
+        (once ? !(portal && renderedCulled) : !portal && !renderedPortal))
     {
         return;
     }
-    renderedPortal = portal;
     renderedFrame  = host_framecount;
     renderedSeat   = seatNow;
+    renderedPortal = portal;
+    cullToView     = !once || (!portal && portals::viewCount(0) == 0);
+    renderedCulled = cullToView;
+    ++shadowPassCount;
     QVR_GPU_PROFILE("shadow maps");
     const double cpuStart = Sys_DoubleTime();
     const float  dt       = static_cast<float>(za::clamp(vr_gametime - lastTime, 0.0, 0.1));
     lastTime              = vr_gametime;
 
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 eye = once ? portals::cameraOrigin()
+                               : glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     selectPortalLights(eye);
     frameEnabled = (vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f || portalLightCount > 0) &&
                    cl.worldmodel && r_drawworld_cheatsafe && shadowsSupported() && ensureProgram();
@@ -2894,6 +2924,11 @@ void lighting::dlightRig(const dlight_t* dl)
 unsigned int lighting::shadowAtlasTexture()
 {
     return atlas.tex ? atlas.tex : noAtlas.tex;
+}
+
+int lighting::shadowPasses()
+{
+    return shadowPassCount;
 }
 
 void lighting::dlightNoShadow(const dlight_t* dl)
