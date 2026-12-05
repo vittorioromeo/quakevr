@@ -61,6 +61,8 @@ struct Camera
 };
 [[nodiscard]] const Camera& spectator(float aspect);
 [[nodiscard]] const Camera& spectatorCamera(); // as spectator() last made it
+// vr_spectator_third_report: the third-person spectator camera as last made (vr_spectator_third; tests).
+void thirdReport();
 
 // The spectator camera's resolution scale (vr_spectator_scale, clamped).
 [[nodiscard]] float spectatorScale();

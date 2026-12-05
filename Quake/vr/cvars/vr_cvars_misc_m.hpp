@@ -69,6 +69,7 @@ extern cvar_t vr_moss_show;
 extern cvar_t vr_map_seed;
 extern cvar_t vr_monster_health;
 extern cvar_t vr_monster_health_debug;
+extern cvar_t vr_momentum_shots;
 extern cvar_t vr_monster_head_aim;
 extern cvar_t vr_monster_head_aim_debug;
 extern cvar_t vr_model_collide;

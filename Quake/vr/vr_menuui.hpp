@@ -243,6 +243,10 @@ struct ThumbDrawn
 // zoom buttons, the spectator camera's switch (bottom left) or the version box's Ko-fi link (bottom right), whatever
 // the hand's pose.
 void mockLaser_f();
+// vr_spectator_preview_report (specthird): the menus' spectator preview as last placed (its frame, menu x and y), the
+// bindings reminder's box and the corner's rows beside it, and each quick button above it (its name, state, box).
+// `vr_mock_laser spec<n>` points at quick button n (0 Third Person, 1 FOV, 2 HUD, 3 Clean).
+void spectatorPreviewReport_f();
 void laserFingerTest_f();
 // vr_menu_bindpanel_vr_test (vrmenu3): the headset's main menu shows the VR controllers' bindings reminder, its rows
 // the Controller Bindings screen's bound buttons; its Setup Bindings pressed with the laser opens that screen.

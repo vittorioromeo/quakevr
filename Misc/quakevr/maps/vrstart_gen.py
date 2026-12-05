@@ -597,11 +597,13 @@ def build_terrain(mw):
     # the island's walkable ground keeps its heights (steps of GROUND_STEP: exactly level or clearly sloped, which is
     # what keeps the player from snagging on it; height())
     walk = [i for i, p in enumerate(pts) if coast_distance(p[0], p[1]) > -100 and H[i] % GROUND_STEP == 0 and H[i] >= 8]
-    H, polys, st = terrain_mesh(pts, tris, H, tri_tex, pinned=walk, levels=(WATER_Z,))
+    # (hair_apart: the hairline pairs no move makes coplanar pushed a quarter unit apart; flamezoom 2026-12-05, a black
+    # hole in the lake floor off the pier where qbsp 0.18.1 lost a face beside a pair 0.02 units apart)
+    H, polys, st = terrain_mesh(pts, tris, H, tri_tex, pinned=walk, levels=(WATER_Z,), hair_apart=0.25)
     print("terrain: %d corners moved (at most %.2f units, %d moves): %d nearly coplanar pairs and %d nearly level tops "
-          "left, %d hairline pairs made coplanar (%d left, pinned in); %d triangles -> %d prisms"
-          % (st["moved"], st["drift"], st["moves"], st["left"], st["tilted"], st["hair_moves"], st["hair_left"], st["tris"],
-             st["polys"]))
+          "left, %d hairline pairs made coplanar, %d pushed apart (%d left); %d triangles -> %d prisms"
+          % (st["moved"], st["drift"], st["moves"], st["left"], st["tilted"], st["hair_moves"], st["hair_pushed"],
+             st["hair_left"], st["tris"], st["polys"]))
     # detail: the structural world is only the sealing box (an open lake: vis has nothing to cull, and a structural
     # height field of ten thousand prisms makes qbsp's tree enormous)
     groups = {"terrain island": mw.detail("terrain: island"), "terrain lake": mw.detail("terrain: lake floor"),
