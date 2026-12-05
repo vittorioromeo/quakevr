@@ -3,9 +3,15 @@
 #include "vr_amb_motes.hpp"
 
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec4.hpp>
 
 #include "client.h"
 #include "console.h"
@@ -25,24 +31,268 @@ namespace qvr::ambshafts::motes
 namespace
 {
 
-// vr_amb_motes 1..3: the most motes a view, the most in one volume.
+// vr_amb_motes 1..3: the most motes a view, the most in one volume (the still lights').
 constexpr int   LEVEL_TOTAL[4]      = {0, 600, 1600, 4000};
 constexpr int   LEVEL_PER_VOLUME[4] = {0, 120, 320, 800};
 constexpr float BOX_UNIT            = 64.f * 64.f * 64.f;
 constexpr float MOTES_PER_BOX       = 26.f; // in a 64-unit cube of lit air, at density 1
 constexpr int   MIN_PER_VOLUME      = 6;
+// A moving light's (your torch's beam): world tiles of TILE units, LEVEL_PER_TILE motes each at density 1 (about the
+// still lights' density in a cone), at most MAX_MOVING_TILES tiles (its own budget: it no longer takes the others').
+constexpr float TILE              = 64.f;
+constexpr int   LEVEL_PER_TILE[4] = {0, 2, 4, 8};
+constexpr int   MAX_MOVING_TILES  = 1024;
+// The speed probe: motes of a volume followed from one frame to the next (vr_amb_motes_speed_info, the test).
+constexpr int   PROBE_MOTES = 384;
+constexpr float PROBE_LIT   = 0.003f; // (the shader's least light drawn)
+
+struct Speed
+{
+    float mean{0.f}, most{0.f};
+    int   lit{0};
+};
 
 struct MotesState
 {
-    int  drawn{0}, draws{0}, ash{0};
-    char line[160]{};
+    int  drawn{0}, draws{0}, ash{0}, moving{0};
+    char line[2][160]{};
+    // (the speed probe: once a host frame)
+    int    probeFrame{-1};
+    double probeTime{-1.0};
+    Volume prevBeam;
+    bool   prevBeamOk{false};
+    Speed  beam, beamOld, still;
 };
 MotesState motesState; // seat-shared: the last view's counts
+
+// The shader's placement mirrored on the CPU (the speed probe's; amb_motes_vertex_shader).
+[[nodiscard]] za::U32 pcg(const za::U32 v)
+{
+    const za::U32 s = v * 747796405u + 2891336453u;
+    const za::U32 w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+    return (w >> 22u) ^ w;
+}
+
+[[nodiscard]] glm::vec4 rand4(const za::U32 i)
+{
+    const za::U32 a = pcg(i), b = pcg(a), c = pcg(b), d = pcg(c);
+    return glm::vec4{static_cast<float>(a >> 8u),
+                     static_cast<float>(b >> 8u),
+                     static_cast<float>(c >> 8u),
+                     static_cast<float>(d >> 8u)} *
+           (1.f / 16777216.f);
+}
+
+[[nodiscard]] float gmod(const float x, const float y)
+{
+    return x - y * za::floor(x / y);
+}
+
+struct Consts
+{
+    glm::vec3 drift{0.f};
+    float     wander{0.f};
+    float     ashShare{0.f};
+};
+
+struct Mote
+{
+    glm::vec3 p{0.f};
+    float     light{0.f};
+};
+
+[[nodiscard]] float volumeLight(const Volume& v, const glm::vec3& q)
+{
+    const float L = v.length, R = v.radius;
+    const float s      = q.x / L;
+    const float across = glm::length(glm::vec2{q.y, q.z});
+    if (v.kind == VolumeKind::Shaft)
+    {
+        return (1.f - glm::smoothstep(0.55f * R, R, across)) * glm::smoothstep(0.f, 0.1f, s) *
+               (1.f - glm::smoothstep(0.6f, 1.f, s));
+    }
+    if (v.kind == VolumeKind::Cone)
+    {
+        if (s <= 0.f)
+        {
+            return 0.f;
+        }
+        const float rc = R * s;
+        return (1.f - glm::smoothstep(0.6f * rc, rc, across)) * (1.f - glm::smoothstep(0.7f, 1.f, s)) * 2.f /
+               (1.f + 4.f * s);
+    }
+    const float b = za::max(1.f - glm::length(q - glm::vec3{L * 0.5f, 0.f, 0.f}) / R, 0.f);
+    return b * b;
+}
+
+void basis(const Volume& v, glm::vec3& side, glm::vec3& up2)
+{
+    side = glm::normalize(
+        glm::cross(v.axis, za::fabs(v.axis.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
+    up2 = glm::cross(v.axis, side);
+}
+
+[[nodiscard]] glm::vec3 offsetAt(const glm::vec4& r, const glm::vec4& r2, const bool ash, const Volume& v, const Consts& k, const float t)
+{
+    glm::vec3 off = k.drift * t * (ash ? 0.6f : 1.f);
+    off += k.wander * glm::vec3{za::sin(t * 0.31f + r2.y * 6.283f),
+                                za::sin(t * 0.27f + r2.z * 6.283f),
+                                0.6f * za::sin(t * 0.23f + r2.w * 6.283f)};
+    if (ash)
+    {
+        off.z += v.rise * t + 2.f * za::sin(t * 1.3f + r.w * 6.283f);
+    }
+    return off;
+}
+
+// A still light's mote `inst` (in its own box).
+[[nodiscard]] Mote moteLocal(const Volume& v, const za::U32 inst, const float ashShare, const Consts& k, const float t)
+{
+    const za::U32   id = inst * 2654435761u + (v.seed & 0xFFFFFFu) * 40503u;
+    const glm::vec4 r = rand4(id), r2 = rand4(id ^ 0x9e3779b9u);
+    const bool      ash = r2.x < ashShare;
+    const glm::vec3 off = offsetAt(r, r2, ash, v, k, t);
+    glm::vec3       side, up2;
+    basis(v, side, up2);
+    glm::vec3 q{r.x * v.length, (r.y * 2.f - 1.f) * v.radius, (r.z * 2.f - 1.f) * v.radius};
+    q += glm::vec3{glm::dot(off, v.axis), glm::dot(off, side), glm::dot(off, up2)};
+    q.x = gmod(q.x, v.length);
+    q.y = gmod(q.y + v.radius, 2.f * v.radius) - v.radius;
+    q.z = gmod(q.z + v.radius, 2.f * v.radius) - v.radius;
+    return Mote{v.base + v.axis * q.x + side * q.y + up2 * q.z, volumeLight(v, q) * v.fade};
+}
+
+// A moving light's mote `slot` of world tile `tile` (its place a function of the tile, the slot and the clock alone).
+[[nodiscard]] Mote moteWorld(const Volume& v, const glm::ivec3& tile, const za::U32 slot, const Consts& k, const float t)
+{
+    const za::U32   id = pcg(static_cast<za::U32>(tile.x) * 73856093u ^ static_cast<za::U32>(tile.y) * 19349663u ^
+                             static_cast<za::U32>(tile.z) * 83492791u) +
+                         slot * 2654435761u + (v.seed & 0xFFFFFFu) * 40503u;
+    const glm::vec4 r = rand4(id), r2 = rand4(id ^ 0x9e3779b9u);
+    const glm::vec3 off = offsetAt(r, r2, false, v, k, t);
+    const glm::vec3 local{gmod(r.x * TILE + off.x, TILE), gmod(r.y * TILE + off.y, TILE), gmod(r.z * TILE + off.z, TILE)};
+    const glm::vec3 e = glm::min(local, glm::vec3{TILE} - local);
+    const glm::vec3 p = glm::vec3{tile} * TILE + local;
+    glm::vec3       side, up2;
+    basis(v, side, up2);
+    const glm::vec3 d = p - v.base;
+    const glm::vec3 q{glm::dot(d, v.axis), glm::dot(d, side), glm::dot(d, up2)};
+    return Mote{p, glm::smoothstep(0.f, 4.f, za::min(e.x, za::min(e.y, e.z))) * volumeLight(v, q) * v.fade};
+}
+
+// A moving light's world tiles: the first and how many each way (its box's).
+void tilesOf(const Volume& v, glm::ivec3& first, glm::ivec3& dims)
+{
+    const glm::vec3 end = v.base + v.axis * v.length;
+    const glm::vec3 lo  = glm::min(v.base, end) - glm::vec3{v.radius};
+    const glm::vec3 hi  = glm::max(v.base, end) + glm::vec3{v.radius};
+    first               = glm::ivec3{glm::floor(lo / TILE)};
+    dims                = glm::ivec3{glm::floor(hi / TILE)} - first + glm::ivec3{1};
+}
+
+void addSpeed(Speed& s, const float v)
+{
+    s.mean += v;
+    s.most = za::max(s.most, v);
+    s.lit++;
+}
+
+void finishSpeed(Speed& s)
+{
+    s.mean = s.lit > 0 ? s.mean / static_cast<float>(s.lit) : 0.f;
+}
+
+// Once a host frame: how fast the lit motes move in the world from the last frame to this one (the beam's motes the
+// way they are now and the old way, riding in the beam's box; the nearest still light's).
+void probeSpeeds(const za::Span<const Volume> volumes, const Consts& k, const float ashShare)
+{
+    if (motesState.probeFrame == host_framecount)
+    {
+        return;
+    }
+    motesState.probeFrame = host_framecount;
+    const double now      = cl.time;
+    const float  dt       = static_cast<float>(now - motesState.probeTime);
+    motesState.probeTime  = now;
+    motesState.beam = motesState.beamOld = motesState.still = Speed{};
+    const Volume* beam                                      = nullptr;
+    const Volume* still                                     = nullptr;
+    for (const Volume& v : volumes)
+    {
+        if (v.moving && !beam)
+        {
+            beam = &v;
+        }
+        else if (!v.moving && !still)
+        {
+            still = &v;
+        }
+    }
+    const bool  ok = dt > 0.f && dt < 0.25f;
+    const float t = static_cast<float>(now), t0 = t - dt;
+    if (ok && beam)
+    {
+        glm::ivec3 first, dims;
+        tilesOf(*beam, first, dims);
+        const int perTile = LEVEL_PER_TILE[za::clamp(static_cast<int>(vr_amb_motes.value), 0, 3)];
+        const int total   = za::min(dims.x * dims.y * dims.z, MAX_MOVING_TILES) * perTile;
+        for (int i = 0; i < za::min(total, PROBE_MOTES * 8); ++i)
+        {
+            const int        ti   = i / perTile;
+            const glm::ivec3 tile = first + glm::ivec3{ti % dims.x, (ti / dims.x) % dims.y, ti / (dims.x * dims.y)};
+            const Mote       a    = moteWorld(*beam, tile, static_cast<za::U32>(i % perTile), k, t);
+            if (a.light < PROBE_LIT)
+            {
+                continue;
+            }
+            const Mote b = moteWorld(*beam, tile, static_cast<za::U32>(i % perTile), k, t0);
+            addSpeed(motesState.beam, glm::length(a.p - b.p) / dt);
+        }
+        if (motesState.prevBeamOk)
+        {
+            for (int i = 0; i < PROBE_MOTES; ++i)
+            {
+                const Mote a = moteLocal(*beam, static_cast<za::U32>(i), 0.f, k, t);
+                const Mote b = moteLocal(motesState.prevBeam, static_cast<za::U32>(i), 0.f, k, t0);
+                if (a.light >= PROBE_LIT && b.light >= PROBE_LIT)
+                {
+                    addSpeed(motesState.beamOld, glm::length(a.p - b.p) / dt);
+                }
+            }
+        }
+    }
+    if (ok && still)
+    {
+        for (int i = 0; i < PROBE_MOTES; ++i)
+        {
+            const Mote a = moteLocal(*still, static_cast<za::U32>(i), ashShare * still->hot, k, t);
+            if (a.light >= PROBE_LIT)
+            {
+                const Mote b = moteLocal(*still, static_cast<za::U32>(i), ashShare * still->hot, k, t0);
+                addSpeed(motesState.still, glm::length(a.p - b.p) / dt);
+            }
+        }
+    }
+    finishSpeed(motesState.beam);
+    finishSpeed(motesState.beamOld);
+    finishSpeed(motesState.still);
+    motesState.prevBeamOk = beam != nullptr;
+    if (beam)
+    {
+        motesState.prevBeam = *beam;
+    }
+}
+
+void speedInfo_f()
+{
+    Con_Printf("%s\n", speedLine());
+}
 
 } // namespace
 
 void init()
 {
+    Cmd_AddCommand("vr_amb_motes_speed_info", speedInfo_f);
 }
 
 void shutdown()
@@ -51,7 +301,7 @@ void shutdown()
 
 void idle()
 {
-    motesState.drawn = motesState.draws = motesState.ash = 0;
+    motesState.drawn = motesState.draws = motesState.ash = motesState.moving = 0;
 }
 
 void draw(const za::Span<const Volume> volumes)
@@ -70,7 +320,11 @@ void draw(const za::Span<const Volume> volumes)
     const float speed = za::max(0.f, vr_amb_motes_speed.value);
     const float wind  = za::clamp(vr_grass_wind.value, 0.f, 2.5f);
     // (the grass's wind sways the blades; the dust drifts slowly with it, and settles)
-    const glm::vec3 drift = glm::vec3{2.2f, 0.9f, 0.f} * (wind * speed) + glm::vec3{0.f, 0.f, -0.35f * speed};
+    Consts k;
+    k.drift           = glm::vec3{2.2f, 0.9f, 0.f} * (wind * speed) + glm::vec3{0.f, 0.f, -0.35f * speed};
+    k.wander          = 3.f * za::min(1.f, speed);
+    const float ashOn = vr_amb_motes_ash.value != 0.f ? za::clamp(vr_amb_motes_ash_share.value, 0.f, 1.f) : 0.f;
+    probeSpeeds(volumes, k, ashOn);
 
     GL_UseProgram(glprogs.amb_motes);
     GL_Uniform4fFunc(1, r_framedata.eyepos[0], r_framedata.eyepos[1], r_framedata.eyepos[2], static_cast<float>(cl.time));
@@ -79,18 +333,32 @@ void draw(const za::Span<const Volume> volumes)
                      za::max(0.f, vr_amb_motes_bright.value),
                      za::clamp(vr_amb_motes_twinkle.value, 0.f, 1.f),
                      za::clamp(vr_amb_motes_distance.value, 32.f, 8192.f));
-    GL_Uniform4fFunc(7, drift.x, drift.y, drift.z, 3.f * za::min(1.f, speed));
+    GL_Uniform4fFunc(7, k.drift.x, k.drift.y, k.drift.z, k.wander);
+    const float most = za::clamp(za::floor(vr_amb_motes_pixels.value + 0.5f), 1.f, 16.f);
+    GL_Uniform4fFunc(10, most, za::min(16.f, most * 2.f - 1.f), 0.f, 0.f);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-    const float ashOn   = vr_amb_motes_ash.value != 0.f ? za::clamp(vr_amb_motes_ash_share.value, 0.f, 1.f) : 0.f;
-    int         left    = LEVEL_TOTAL[lvl];
-    const float density = za::max(0.f, vr_amb_motes_density.value);
+    int         left      = LEVEL_TOTAL[lvl];
+    const float density   = za::max(0.f, vr_amb_motes_density.value);
+    const auto  setVolume = [](const Volume& v, const float ash)
+    {
+        GL_Uniform4fFunc(3, v.base.x, v.base.y, v.base.z, static_cast<float>(v.kind));
+        GL_Uniform4fFunc(4, v.axis.x, v.axis.y, v.axis.z, v.length);
+        GL_Uniform4fFunc(5, v.color.x, v.color.y, v.color.z, v.radius);
+        GL_Uniform4fFunc(6, static_cast<float>(v.seed & 0xFFFFFFu), ash, v.rise, v.fade);
+    };
+    // The still lights' motes, in their own boxes, nearest first while the view's budget lasts.
+    GL_Uniform4fFunc(8, 0.f, 0.f, 0.f, 0.f);
     for (const Volume& v : volumes)
     {
         if (left <= 0)
         {
             break;
+        }
+        if (v.moving)
+        {
+            continue;
         }
         const float box   = v.length * (2.f * v.radius) * (2.f * v.radius) / BOX_UNIT;
         const float share = v.kind == VolumeKind::Cone ? 1.4f : 1.f;
@@ -106,15 +374,41 @@ void draw(const za::Span<const Volume> volumes)
         {
             continue;
         }
-        GL_Uniform4fFunc(3, v.base.x, v.base.y, v.base.z, static_cast<float>(v.kind));
-        GL_Uniform4fFunc(4, v.axis.x, v.axis.y, v.axis.z, v.length);
-        GL_Uniform4fFunc(5, v.color.x, v.color.y, v.color.z, v.radius);
-        GL_Uniform4fFunc(6, static_cast<float>(v.seed & 0xFFFFFFu), ash, v.rise, v.fade);
+        setVolume(v, ash);
         GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6, n);
         left -= n;
         motesState.drawn += n;
         motesState.ash += static_cast<int>(static_cast<float>(n) * ash);
         motesState.draws++;
+    }
+    // A moving light's (your torch's beam): the world tiles its box covers, a fixed number of motes each (its own
+    // budget: as it sweeps, the still lights' motes stay as they are).
+    const int perTile = za::max(1, static_cast<int>(static_cast<float>(LEVEL_PER_TILE[lvl]) * density + 0.5f));
+    for (const Volume& v : volumes)
+    {
+        if (!v.moving)
+        {
+            continue;
+        }
+        glm::ivec3 first, dims;
+        tilesOf(v, first, dims);
+        const int tiles = dims.x * dims.y * dims.z;
+        if (tiles <= 0 || tiles > MAX_MOVING_TILES)
+        {
+            continue;
+        }
+        setVolume(v, 0.f);
+        GL_Uniform4fFunc(8,
+                         static_cast<float>(first.x),
+                         static_cast<float>(first.y),
+                         static_cast<float>(first.z),
+                         static_cast<float>(perTile));
+        GL_Uniform4fFunc(9, static_cast<float>(dims.x), static_cast<float>(dims.y), static_cast<float>(dims.z), TILE);
+        GL_DrawArraysInstancedFunc(GL_TRIANGLES, 0, 6, tiles * perTile);
+        motesState.drawn += tiles * perTile;
+        motesState.moving += tiles * perTile;
+        motesState.draws++;
+        GL_Uniform4fFunc(8, 0.f, 0.f, 0.f, 0.f);
     }
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
 }
@@ -134,16 +428,49 @@ int lastAsh()
     return motesState.ash;
 }
 
+int lastMoving()
+{
+    return motesState.moving;
+}
+
+void lastSpeeds(float out[6], int lit[3])
+{
+    const Speed* s[3] = {&motesState.beam, &motesState.beamOld, &motesState.still};
+    for (int i = 0; i < 3; ++i)
+    {
+        out[i * 2]     = s[i]->mean;
+        out[i * 2 + 1] = s[i]->most;
+        lit[i]         = s[i]->lit;
+    }
+}
+
 const char* statsLine()
 {
-    q_snprintf(motesState.line,
-               sizeof(motesState.line),
-               "Motes: %d drawn (%d ash) in %d draws, of %d at most",
+    q_snprintf(motesState.line[0],
+               sizeof(motesState.line[0]),
+               "Motes: %d drawn (%d ash, %d in your torch's beam) in %d draws, of %d at most",
                motesState.drawn,
                motesState.ash,
+               motesState.moving,
                motesState.draws,
                LEVEL_TOTAL[za::clamp(static_cast<int>(vr_amb_motes.value), 0, 3)]);
-    return motesState.line;
+    return motesState.line[0];
+}
+
+const char* speedLine()
+{
+    q_snprintf(motesState.line[1],
+               sizeof(motesState.line[1]),
+               "Mote speed u/s (mean/most): beam %.1f/%.1f (%d; old way %.1f/%.1f), still lights %.1f/%.1f (%d)",
+               static_cast<double>(motesState.beam.mean),
+               static_cast<double>(motesState.beam.most),
+               motesState.beam.lit,
+               static_cast<double>(motesState.beamOld.mean),
+               static_cast<double>(motesState.beamOld.most),
+               static_cast<double>(motesState.still.mean),
+               static_cast<double>(motesState.still.most),
+               motesState.still.lit);
+    return motesState.line[1];
 }
 
 } // namespace qvr::ambshafts::motes

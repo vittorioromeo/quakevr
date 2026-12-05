@@ -18,6 +18,7 @@
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
 
 #include <stdio.h>
@@ -67,6 +68,12 @@ constexpr float SKY_MIN_AREA      = 96.f; // square units: a smaller sky face gr
 constexpr float SKY_MIN_WIDTH     = 12.f; // units across its narrower way: a narrower opening has no shaft
 constexpr float SKY_FULL_WIDTH    = 56.f; // and from this width on its full strength
 constexpr float SKY_MIN_LENGTH    = 32.f; // units: a shaft that stops sooner is none
+// ambshafts2: the map's one sun. An opening facing it less squarely than SUN_MIN_FACING (dot of the sun's way and the
+// opening's normal into the room: a window the sun barely grazes or that faces away) has no shaft; full strength from
+// SUN_FULL_FACING. The sun's way is kept at least SUN_LEAST_DOWN downward (a map's low sun would cross whole rooms).
+constexpr float SUN_MIN_FACING    = 0.12f;
+constexpr float SUN_FULL_FACING   = 0.4f;
+constexpr float SUN_LEAST_DOWN    = 0.35f;
 constexpr float SPOT_MAX_LENGTH   = 512.f;
 constexpr float LAVA_LAYERS[3][2] = {{6.f, 1.f}, {18.f, 0.6f}, {34.f, 0.3f}}; // height over the lava, weight
 constexpr float LAVA_CELL         = 256.f; // lava faces are cut into pieces no larger than this for the cull
@@ -121,20 +128,23 @@ struct AshSite
 
 struct Stats
 {
-    int       sky{0}, torches{0}, spots{0}, lava{0}, lamps{0};
-    za::SizeT vertices{0};
-    double    buildMs{0.0};
-    int       drawnSources{0}, drawnGlows{0}, drawCalls{0}, views{0};
-    double    cpuMs{0.0};      // the last frame's (volumes and the draws' CPU side)
-    double    cpuMsFrame{0.0}; // being summed for this frame
-    za::U64   hash{0};         // the placed geometry's
+    int         sky{0}, torches{0}, spots{0}, lava{0}, lamps{0};
+    za::SizeT   vertices{0};
+    double      buildMs{0.0};
+    glm::vec3   sun{0.f, 0.f, -1.f}; // the sky shafts' one way
+    const char* sunFrom{"default"};  // where from: "worldspawn", "a _sun light", "default" (Sky: Sun Yaw, Slant)
+    int         unlitWindows{0};     // sky openings the sun does not shine through (no shaft)
+    int         drawnSources{0}, drawnGlows{0}, drawCalls{0}, views{0};
+    double      cpuMs{0.0};      // the last frame's (volumes and the draws' CPU side)
+    double      cpuMsFrame{0.0}; // being summed for this frame
+    za::U64     hash{0};         // the placed geometry's
 };
 
 struct State
 {
     const qmodel_t*    builtModel{nullptr};
     int                builtGen{-1};
-    float              builtShape[5]{};
+    float              builtShape[6]{};
     za::Vector<Source> sources;
     za::Vector<Vertex> vertices; // the static ones (kept for the hash and a buffer made again)
     GLuint             vbo{0};
@@ -158,6 +168,8 @@ struct State
     int            testWait{0};
     int            testFrames{0};
     float          savedShafts{0.f}, savedMotes{0.f};
+    float          sweepBeam{0.f}, sweepBeamOld{0.f}, sweepStill{0.f}; // (the speed checks: the most mean seen)
+    int            sweepLit{0}, sweepOldLit{0}, sweepStillLit{0};
     za::U64        testHash{0};
     testkit::Tally tally;
     char           testMap[64]{};
@@ -186,13 +198,14 @@ void hashBytes(za::U64& h, const void* data, const za::SizeT n)
     }
 }
 
-void shape(float out[5])
+void shape(float out[6])
 {
     out[0] = vr_amb_shafts_length.value;
     out[1] = vr_amb_shafts_slant.value;
     out[2] = vr_amb_shafts_yaw.value;
     out[3] = vr_amb_shafts_max_area.value;
     out[4] = vr_amb_shafts_tint.value;
+    out[5] = vr_amb_shafts_sun_auto.value;
 }
 
 void releaseGpu()
@@ -316,7 +329,7 @@ struct SkyFace
     return i;
 }
 
-void buildSky(const qmodel_t* m)
+void buildSky(const qmodel_t* m, glm::vec3 sun)
 {
     za::Vector<SkyFace> faces;
     for (int i = 0; i < m->nummodelsurfaces; ++i)
@@ -362,58 +375,60 @@ void buildSky(const qmodel_t* m)
         }
     }
 
-    const float     yaw   = vr_amb_shafts_yaw.value * (PI / 180.f);
-    const float     slant = za::clamp(vr_amb_shafts_slant.value, 0.f, 3.f);
-    const glm::vec3 sun   = glm::normalize(glm::vec3{za::cos(yaw) * slant, za::sin(yaw) * slant, -1.f});
-    const float     most  = za::clamp(vr_amb_shafts_length.value, 16.f, 4096.f);
-    const float     tint  = za::clamp(vr_amb_shafts_tint.value, 0.f, 1.f);
-    const float     maxA  = za::max(0.f, vr_amb_shafts_max_area.value);
+    const float most = za::clamp(vr_amb_shafts_length.value, 16.f, 4096.f);
+    const float tint = za::clamp(vr_amb_shafts_tint.value, 0.f, 1.f);
+    const float maxA = za::max(0.f, vr_amb_shafts_max_area.value);
 
     za::Vector<glm::vec3> poly;
     za::Vector<int>       edgeCount(static_cast<za::SizeT>(m->numedges), 0);
     za::Vector<int>       members;
+
+    // The openings: their faces (members), area, middle, normal into the room, narrower width.
+    struct Opening
+    {
+        int       root{0};
+        za::SizeT first{0}, count{0}; // in openingFaces
+        float     area{0.f}, width{0.f};
+        glm::vec3 centre{0.f}, n{0.f};
+    };
+    za::Vector<Opening> openings;
+    za::Vector<int>     openingFaces;
     for (za::SizeT root = 0; root < faces.size(); ++root)
     {
         if (findRoot(faces, static_cast<int>(root)) != static_cast<int>(root))
         {
             continue;
         }
-        members.clear();
-        float     area = 0.f;
-        glm::vec3 centre{0.f};
+        Opening o;
+        o.root  = static_cast<int>(root);
+        o.first = openingFaces.size();
         for (za::SizeT i = root; i < faces.size(); ++i)
         {
             if (findRoot(faces, static_cast<int>(i)) == static_cast<int>(root))
             {
-                members.pushBack(static_cast<int>(i));
+                openingFaces.pushBack(static_cast<int>(i));
                 facePoly(m, faces[i].surf, poly);
                 glm::vec3   c;
                 const float a = polyArea(poly, c);
-                centre += c * a;
-                area += a;
+                o.centre += c * a;
+                o.area += a;
             }
         }
-        if (area < SKY_MIN_AREA || area > maxA)
+        o.count = openingFaces.size() - o.first;
+        if (o.area < SKY_MIN_AREA || o.area > maxA)
         {
             continue;
         }
-        centre /= area;
-        const glm::vec3 n    = faces[root].n;
-        const bool      wall = n.z > -0.7f;
-        glm::vec3       dir  = wall ? glm::normalize(n + glm::vec3{0.f, 0.f, -0.8f} + sun * 0.3f) : sun;
-        if (glm::dot(dir, n) < 0.2f)
-        {
-            dir = glm::normalize(dir + n);
-        }
-        // A slit (the gap over a wall's top, a crack) would make a thin bright line, not a beam: its strength fades out
-        // under SKY_FULL_WIDTH across its narrower way, none under SKY_MIN_WIDTH.
+        o.centre /= o.area;
+        o.n = faces[root].n;
+        // (its narrower way across: a slit, the gap over a wall's top or a crack, would make a thin bright line)
         const glm::vec3 pu = glm::normalize(
-            glm::cross(n, za::fabs(n.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
-        const glm::vec3 pv = glm::cross(n, pu);
+            glm::cross(o.n, za::fabs(o.n.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
+        const glm::vec3 pv = glm::cross(o.n, pu);
         float           lo[2]{1e9f, 1e9f}, hi[2]{-1e9f, -1e9f};
-        for (const int i : members)
+        for (za::SizeT j = o.first; j < o.first + o.count; ++j)
         {
-            facePoly(m, faces[static_cast<za::SizeT>(i)].surf, poly);
+            facePoly(m, faces[static_cast<za::SizeT>(openingFaces[j])].surf, poly);
             for (const glm::vec3& q : poly)
             {
                 const float d[2] = {glm::dot(q, pu), glm::dot(q, pv)};
@@ -424,24 +439,93 @@ void buildSky(const qmodel_t* m)
                 }
             }
         }
-        const float width = za::min(hi[0] - lo[0], hi[1] - lo[1]);
-        if (width < SKY_MIN_WIDTH)
+        o.width = za::min(hi[0] - lo[0], hi[1] - lo[1]);
+        if (o.width >= SKY_MIN_WIDTH)
         {
+            openings.pushBack(o);
+        }
+    }
+    const auto shaftStrength = [&](const Opening& o, const glm::vec3& way)
+    {
+        return glm::smoothstep(SUN_MIN_FACING, SUN_FULL_FACING, glm::dot(way, o.n)) *
+               glm::smoothstep(SKY_MIN_WIDTH, SKY_FULL_WIDTH, o.width);
+    };
+
+    // A map that names no sun (id's): of the ways round at Sky: Slant (Sky: Sun Yaw first, every 15 degrees), the one
+    // giving the most shafts (their openings' area by strength, those reaching SKY_MIN_LENGTH into the room; a tie
+    // keeps the earlier). One way for the whole map all the same: its windows on that side get shafts, the others none.
+    if (vr_amb_shafts_sun_auto.value != 0.f && !ZA_STRCMP(state.stats.sunFrom, "default"))
+    {
+        const float slant = za::clamp(vr_amb_shafts_slant.value, 0.f, 3.f);
+        float       best  = -1.f;
+        for (int k = 0; k < 24; ++k)
+        {
+            const float     yaw = (vr_amb_shafts_yaw.value + 15.f * static_cast<float>(k)) * (PI / 180.f);
+            const glm::vec3 way = glm::normalize(glm::vec3{za::cos(yaw) * slant, za::sin(yaw) * slant, -1.f});
+            float           lit = 0.f;
+            for (const Opening& o : openings)
+            {
+                const float w = shaftStrength(o, way);
+                if (w > 0.f && reach(o.centre + o.n, way, most) >= SKY_MIN_LENGTH)
+                {
+                    lit += o.area * w;
+                }
+            }
+            if (lit > best * 1.001f + 1.f)
+            {
+                best = lit;
+                sun  = way;
+            }
+        }
+        state.stats.sunFrom = "auto: the most sky lit";
+    }
+    state.stats.sun = sun;
+    for (const Opening& o : openings)
+    {
+        const int root = o.root;
+        members.clear();
+        for (za::SizeT j = o.first; j < o.first + o.count; ++j)
+        {
+            members.pushBack(openingFaces[j]);
+        }
+        const float     area   = o.area;
+        const glm::vec3 centre = o.centre;
+        const glm::vec3 n      = o.n;
+        // Every sky shaft of the map goes the sun's one way, so none crosses another (ambshafts2: a window's went
+        // along its own normal, down and into the room, so a sky recess's walls and a dome's faces sent shafts every
+        // way). An opening lets the sun in by how squarely it faces it; one it barely grazes or faces away has none.
+        // A slit's strength fades out under SKY_FULL_WIDTH across its narrower way (none under SKY_MIN_WIDTH).
+        const glm::vec3 dir      = sun;
+        const float     strength = shaftStrength(o, sun);
+        if (strength <= 0.f)
+        {
+            state.stats.unlitWindows++;
+            Con_DPrintf(
+                "vr_amb_shafts: the sky opening at (%.0f %.0f %.0f), %.0f square units, facing (%.2f %.2f %.2f): "
+                "the sun does not shine through it\n",
+                static_cast<double>(centre.x),
+                static_cast<double>(centre.y),
+                static_cast<double>(centre.z),
+                static_cast<double>(area),
+                static_cast<double>(n.x),
+                static_cast<double>(n.y),
+                static_cast<double>(n.z));
             continue;
         }
-        const float slit   = glm::smoothstep(SKY_MIN_WIDTH, SKY_FULL_WIDTH, width);
         const float length = reach(centre + n, dir, most);
         if (length < SKY_MIN_LENGTH)
         {
             continue;
         }
         // Its colour: a dusty daylight, toward the floor light it lands on, as strong as that is.
-        const glm::vec3 lit   = floorLight(centre + n + dir * za::max(0.f, length - 8.f));
-        const float     peak  = za::max(lit.x, za::max(lit.y, lit.z));
-        const glm::vec3 hue   = peak > 1.f ? lit / peak : glm::vec3{1.f};
-        const float     power = za::clamp(peak / 160.f, 0.3f, 1.5f);
+        const glm::vec3 lit  = floorLight(centre + n + dir * za::max(0.f, length - 8.f));
+        const float     peak = za::max(lit.x, za::max(lit.y, lit.z));
+        const glm::vec3 hue  = peak > 1.f ? lit / peak : glm::vec3{1.f};
+        // (a narrower range than 0.3..1.5: id's maps light the floor under a hole with lamps, not the sky, so the floor
+        // light varies far more than the sky's would; ambshafts2)
+        const float     power = za::clamp(peak / 160.f, 0.6f, 1.25f);
         const glm::vec3 base{1.f, 0.95f, 0.86f};
-        const glm::vec3 color = glm::mix(base, hue, tint * 0.7f) * (glm::mix(1.f, power, tint) * slit);
+        const glm::vec3 color = glm::mix(base, hue, tint * 0.7f) * (glm::mix(1.f, power, tint) * strength);
 
         // The opening's outline: the edges only one of its faces has.
         for (const int i : members)
@@ -532,6 +616,9 @@ struct Ent
     float     angle{40.f};
     int       style{0};
     bool      hasMangle{false};
+    glm::vec3 sunMangle{0.f}; // worldspawn's _sunlight_mangle / _sun_mangle / sun_mangle
+    bool      hasSunMangle{false};
+    bool      isSun{false}; // a light with "_sun" "1" (ericw-tools: the sun's way by its mangle or target)
 };
 
 using strings::startsWith;
@@ -594,9 +681,85 @@ void parseEntities(const qmodel_t* m, za::Vector<Ent>& out)
                 sscanf(v, "%f %f %f", &e.mangle.x, &e.mangle.y, &e.mangle.z);
                 e.hasMangle = true;
             }
+            else if (!ZA_STRCMP(key, "_sunlight_mangle") || !ZA_STRCMP(key, "_sun_mangle") || !ZA_STRCMP(key, "sun_mangle"))
+            {
+                sscanf(v, "%f %f %f", &e.sunMangle.x, &e.sunMangle.y, &e.sunMangle.z);
+                e.hasSunMangle = true;
+            }
+            else if (!ZA_STRCMP(key, "_sun"))
+            {
+                e.isSun = atoi(v) != 0;
+            }
         }
         out.pushBack(e);
     }
+}
+
+[[nodiscard]] glm::vec3 mangleDir(const glm::vec3& mangle) // (yaw, pitch: -90 straight down)
+{
+    const float y = mangle.x * (PI / 180.f), p = mangle.y * (PI / 180.f);
+    return glm::vec3{za::cos(y) * za::cos(p), za::sin(y) * za::cos(p), za::sin(p)};
+}
+
+// The map's sun, the way its light goes: the worldspawn's _sunlight_mangle (or _sun_mangle, sun_mangle: ericw-tools'
+// keys), else a light with "_sun" "1" (its mangle, or toward its target), else straight down leaning by Sky: Slant
+// toward Sky: Sun Yaw (id's maps name none). At least SUN_LEAST_DOWN downward.
+[[nodiscard]] glm::vec3 sunDirection(const za::Vector<Ent>& ents, const char*& from)
+{
+    glm::vec3 dir{0.f};
+    from = "default";
+    for (const Ent& e : ents)
+    {
+        if (!ZA_STRCMP(e.classname, "worldspawn") && e.hasSunMangle)
+        {
+            dir  = mangleDir(e.sunMangle);
+            from = "worldspawn";
+            break;
+        }
+    }
+    for (const Ent& e : ents)
+    {
+        if (glm::length(dir) > 0.5f)
+        {
+            break;
+        }
+        if (!e.isSun)
+        {
+            continue;
+        }
+        if (e.target[0])
+        {
+            for (const Ent& t : ents)
+            {
+                if (t.targetname[0] && !ZA_STRCMP(t.targetname, e.target) && glm::length(t.origin - e.origin) > 1.f)
+                {
+                    dir = glm::normalize(t.origin - e.origin);
+                    break;
+                }
+            }
+        }
+        else if (e.hasMangle)
+        {
+            dir = mangleDir(e.mangle);
+        }
+        from = "a _sun light";
+    }
+    if (glm::length(dir) < 0.5f)
+    {
+        const float yaw   = vr_amb_shafts_yaw.value * (PI / 180.f);
+        const float slant = za::clamp(vr_amb_shafts_slant.value, 0.f, 3.f);
+        dir               = glm::normalize(glm::vec3{za::cos(yaw) * slant, za::sin(yaw) * slant, -1.f});
+        from              = "default";
+    }
+    if (dir.z > -SUN_LEAST_DOWN)
+    {
+        const glm::vec2 h{dir.x, dir.y};
+        const float     hl = glm::length(h);
+        const glm::vec2 hd = hl > 0.001f ? h / hl : glm::vec2{1.f, 0.f};
+        const float     hz = za::sqrt(1.f - SUN_LEAST_DOWN * SUN_LEAST_DOWN);
+        dir                = glm::vec3{hd.x * hz, hd.y * hz, -SUN_LEAST_DOWN};
+    }
+    return dir;
 }
 
 void buildSpot(const Ent& e, const glm::vec3& dir)
@@ -654,12 +817,14 @@ void buildSpot(const Ent& e, const glm::vec3& dir)
     state.stats.spots++;
 }
 
-void buildLights(const qmodel_t* m)
+void buildLights(const za::Vector<Ent>& ents)
 {
-    za::Vector<Ent> ents;
-    parseEntities(m, ents);
     for (const Ent& e : ents)
     {
+        if (e.isSun)
+        {
+            continue; // (the sky shafts' way, not a spot light's cone)
+        }
         const bool torch = startsWith(e.classname, "light_torch");
         const bool flame = startsWith(e.classname, "light_flame");
         if (torch || flame)
@@ -709,8 +874,7 @@ void buildLights(const qmodel_t* m)
         }
         else if (e.hasMangle)
         {
-            const float y = e.mangle.x * (PI / 180.f), p = e.mangle.y * (PI / 180.f);
-            dir = glm::vec3{za::cos(y) * za::cos(p), za::sin(y) * za::cos(p), za::sin(p)};
+            dir = mangleDir(e.mangle);
         }
         if (glm::length(dir) > 0.5f)
         {
@@ -820,8 +984,10 @@ void build(const qmodel_t* m)
     {
         return;
     }
-    buildSky(m);
-    buildLights(m);
+    za::Vector<Ent> ents;
+    parseEntities(m, ents);
+    buildSky(m, sunDirection(ents, state.stats.sunFrom));
+    buildLights(ents);
     buildLava(m);
     state.stats.vertices = state.vertices.size();
     state.stats.hash     = 1469598103934665603ull;
@@ -831,9 +997,9 @@ void build(const qmodel_t* m)
 
 [[nodiscard]] bool shapeChanged()
 {
-    float now[5];
+    float now[6];
     shape(now);
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < 6; ++i)
     {
         if (now[i] != state.builtShape[i])
         {
@@ -1035,7 +1201,7 @@ void frameUpdate()
     {
         const float len  = za::min(range, 420.f);
         const float tanA = za::sqrt(za::max(0.f, 1.f - cosOuter * cosOuter)) / za::max(0.1f, cosOuter);
-        addVolume(Volume{lens, len, dir, len * tanA, glm::vec3{1.f, 0.95f, 0.85f}, VolumeKind::Cone, 0.f, 0.f, 0x5eedu, 1.f},
+        addVolume(Volume{lens, len, dir, len * tanA, glm::vec3{1.f, 0.95f, 0.85f}, VolumeKind::Cone, 0.f, 0.f, 0x5eedu, 1.f, true},
                   eye,
                   motesFar);
     }
@@ -1273,6 +1439,12 @@ void info_f()
         static_cast<double>(s.vertices * sizeof(Vertex)) / (1024.0 * 1024.0),
         s.buildMs,
         static_cast<unsigned long long>(s.hash));
+    Con_Printf("  sun (%s): way (%.2f %.2f %.2f); %d sky openings facing away from it (no shaft)\n",
+               s.sunFrom,
+               static_cast<double>(s.sun.x),
+               static_cast<double>(s.sun.y),
+               static_cast<double>(s.sun.z),
+               s.unlitWindows);
     Con_Printf("  last frame: %d sources drawn, %d dynamic glows, %d draw calls, %d volumes lit, CPU %.3f ms\n",
                s.drawnSources,
                s.drawnGlows,
@@ -1388,7 +1560,7 @@ void probe_f()
 
 constexpr const char* TEST_NAME    = "vr_amb_shafts_test";
 constexpr int         TEST_SETTLE  = 4;
-constexpr int         TEST_GIVE_UP = 600;
+constexpr int         TEST_GIVE_UP = 900;
 
 enum TestStep : int
 {
@@ -1398,6 +1570,8 @@ enum TestStep : int
     TestSkyView,
     TestTorchView,
     TestBeamView,
+    TestBeamSweep,
+    TestStill,
     TestOff,
     TestDone,
 };
@@ -1417,7 +1591,7 @@ void testEnd()
 
 void test_f()
 {
-    q_strlcpy(state.testMap, Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m4", sizeof(state.testMap));
+    q_strlcpy(state.testMap, Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m5", sizeof(state.testMap));
     state.tally.reset();
     state.savedShafts = vr_amb_shafts.value;
     state.savedMotes  = vr_amb_motes.value;
@@ -1487,6 +1661,35 @@ void testFrame()
             ensureBuilt();
             testCheck(state.stats.hash == state.testHash, "the shafts differ when made again");
             testCheck(state.stats.buildMs < 250.0, "the build took over 250 ms");
+            {
+                // ambshafts2: every sky shaft goes the map's one sun way (none crosses another).
+                int   sky = 0, off = 0;
+                float least = 1.f;
+                for (const Source& src : state.sources)
+                {
+                    if (src.kind == SourceKind::Sky)
+                    {
+                        const float d = glm::dot(src.volume.axis, state.stats.sun);
+                        least         = za::min(least, d);
+                        off += d < 0.9999f ? 1 : 0;
+                        ++sky;
+                    }
+                }
+                Con_Printf(
+                    "%s: sun (%s) way (%.2f %.2f %.2f): %d sky shafts, %d not along it (least cos %.5f), %d openings "
+                    "facing away\n",
+                    TEST_NAME,
+                    state.stats.sunFrom,
+                    static_cast<double>(state.stats.sun.x),
+                    static_cast<double>(state.stats.sun.y),
+                    static_cast<double>(state.stats.sun.z),
+                    sky,
+                    off,
+                    static_cast<double>(least),
+                    state.stats.unlitWindows);
+                testCheck(off == 0, "a sky shaft not along the map's sun");
+                testCheck(state.stats.sun.z <= -SUN_LEAST_DOWN + 0.001f, "the sun's way not downward enough");
+            }
             testCheck(gotoSource("sky", 0), "no sky shaft to go to");
             state.testStep = TestPlaced;
             state.testWait = 0;
@@ -1564,10 +1767,63 @@ void testFrame()
             }
             testCheck(lit, "your torch did not light");
             testCheck(beamVolume, "no lit volume in your torch's beam");
-            Cbuf_InsertText("vr_flashlight_toggle\n");
-            Cvar_SetValueQuick(&vr_amb_shafts, 0.f);
-            Cvar_SetValueQuick(&vr_amb_motes, 0.f);
-            state.testStep = TestOff;
+            // ambshafts2: turn round with the torch lit: its motes stay put in the world (the old way raced them).
+            state.sweepBeam = state.sweepBeamOld = state.sweepStill = 0.f;
+            state.sweepLit = state.sweepOldLit = state.sweepStillLit = 0;
+            Cbuf_InsertText(va("vr_mock_turn_to %.0f\n", static_cast<double>(cl.viewangles[YAW] + 90.f)));
+            state.testStep = TestBeamSweep;
+            state.testWait = 0;
+            break;
+        }
+        case TestBeamSweep:
+        case TestStill:
+        {
+            float speeds[6];
+            int   lit[3];
+            motes::lastSpeeds(speeds, lit);
+            if (state.testStep == TestBeamSweep)
+            {
+                state.sweepBeam    = za::max(state.sweepBeam, speeds[0]);
+                state.sweepBeamOld = za::max(state.sweepBeamOld, speeds[2]);
+                state.sweepLit += lit[0];
+                state.sweepOldLit += lit[1];
+            }
+            else
+            {
+                state.sweepStill = za::max(state.sweepStill, speeds[4]);
+                state.sweepStillLit += lit[2];
+            }
+            if (state.testWait < TEST_SETTLE + 48) // (the turn: about 2/3 s at 72 frames a second)
+            {
+                return;
+            }
+            if (state.testStep == TestBeamSweep)
+            {
+                Con_Printf(
+                    "%s: turning with your torch lit: its lit motes move %.1f u/s at most (mean a frame; %d seen), the "
+                    "old way %.1f u/s (%d seen)\n",
+                    TEST_NAME,
+                    static_cast<double>(state.sweepBeam),
+                    state.sweepLit,
+                    static_cast<double>(state.sweepBeamOld),
+                    state.sweepOldLit);
+                testCheck(state.sweepLit > 0, "no lit motes in your torch's beam while turning");
+                testCheck(state.sweepBeam < 12.f, "your torch's motes race (over 12 u/s) while you turn");
+                Cbuf_InsertText("vr_flashlight_toggle\n");
+                state.testStep = TestStill;
+            }
+            else
+            {
+                Con_Printf("%s: torch off: the still lights' motes move %.1f u/s at most (mean a frame; %d seen)\n",
+                           TEST_NAME,
+                           static_cast<double>(state.sweepStill),
+                           state.sweepStillLit);
+                testCheck(state.sweepStillLit > 0, "no lit motes in a still light");
+                testCheck(state.sweepStill < 12.f, "the still lights' motes race (over 12 u/s)");
+                Cvar_SetValueQuick(&vr_amb_shafts, 0.f);
+                Cvar_SetValueQuick(&vr_amb_motes, 0.f);
+                state.testStep = TestOff;
+            }
             state.testWait = 0;
             break;
         }

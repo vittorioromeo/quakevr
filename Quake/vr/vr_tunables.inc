@@ -3753,8 +3753,9 @@ QVR_TUNABLE(vr_amb_shafts_lamps, "0") // 1: glows round the map's plain bright l
 QVR_TUNABLE(vr_amb_shafts_dlights, "1") // 1: glows round dynamic lights: shots, flashes, explosions (High only)
 QVR_TUNABLE(vr_amb_shafts_length, "448") // units: a sky shaft reaches at most this far (it stops where the world does)
 QVR_TUNABLE(vr_amb_shafts_sky_bright, "0.12") // a sky shaft's strength
-QVR_TUNABLE(vr_amb_shafts_slant, "0.3") // how far the sky's shafts lean from straight down (the sun's tilt: 0 straight down)
-QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (the sun's yaw)
+QVR_TUNABLE(vr_amb_shafts_slant, "0.3") // how far the sky's shafts lean from straight down (the sun's tilt: 0 straight down), when the map names no sun
+QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (the sun's yaw), when the map names no sun
+QVR_TUNABLE(vr_amb_shafts_sun_auto, "1") // 1: on a map that names no sun, the sun's yaw (Sky: Sun Yaw first, every 15 degrees) that shines through the most sky
 QVR_TUNABLE(vr_amb_shafts_max_area, "40000") // square units: a sky opening larger than this (an open courtyard's sky) has no shaft
 QVR_TUNABLE(vr_amb_shafts_tint, "0.6") // 0..1: a sky shaft's colour and strength taken from the floor light it lands on (1 all, 0 none)
 QVR_TUNABLE(vr_amb_shafts_noise, "0.55") // 0..1: drifting dust in the shafts (0 smooth)
@@ -3767,10 +3768,11 @@ QVR_TUNABLE(vr_amb_shafts_lava_bright, "0.1") // the haze over lava's strength
 QVR_TUNABLE(vr_amb_shafts_distance, "1") // the distance shafts are drawn to (the level's) times this
 QVR_TUNABLE(vr_amb_shafts_dither, "1") // 0..1: a fine dither on the shafts against banding in dark rooms
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
-QVR_TUNABLE(vr_amb_motes_size, "0.3") // units: a mote's half size (ash twice this)
+QVR_TUNABLE(vr_amb_motes_size, "0.2") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
+QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)
 QVR_TUNABLE(vr_amb_motes_bright, "1") // how brightly the motes catch the light
 QVR_TUNABLE(vr_amb_motes_speed, "1") // how fast they drift (with the grass's wind, Grass Wind)
-QVR_TUNABLE(vr_amb_motes_twinkle, "0.6") // 0..1: how much a mote glints as it turns
+QVR_TUNABLE(vr_amb_motes_twinkle, "0.35") // 0..1: how much a mote glints as it turns (slowly)
 QVR_TUNABLE(vr_amb_motes_flashlight, "1") // 1: dust motes in your torch's beam
 QVR_TUNABLE(vr_amb_motes_ash, "1") // 1: grey ash flakes near torches, flames, lava and after explosions
 QVR_TUNABLE(vr_amb_motes_ash_share, "0.45") // 0..1: of the motes near fire, this share is ash

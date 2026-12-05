@@ -776,6 +776,7 @@ za::Vector<Item> pageDebugAmbMotes()
     return {
         infoLine([](int) { return qvr::ambshafts::motes::statsLine(); }, 0),
         infoLine(qvr::ambshafts::statsLine, 1),
+        infoLine([](int) { return qvr::ambshafts::motes::speedLine(); }, 0),
         command("Go to a Sky Shaft", "vr_amb_shafts_goto sky").help("vr_amb_shafts_goto sky [n]: dust drifting in a sky shaft."),
         command("Go to a Torch", "vr_amb_shafts_goto torch")
             .help("vr_amb_shafts_goto torch [n]: dust and grey ash rising round a torch."),

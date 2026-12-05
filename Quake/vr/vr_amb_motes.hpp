@@ -6,6 +6,12 @@
 // volume's falloff there: motes outside the light are dropped, so they show only in the light. Near fire some are ash:
 // larger grey flakes rising with the heat (an explosion's falling slowly, fading over vr_amb_motes_ash_life). Nothing
 // per mote on the CPU, no state: a mote's place is a function of the clock, the same on every client.
+// ambshafts2 (his words: "too big/smooth/circular", "flicker and move very rapidly ... when the flashlight is on"):
+// a mote is a solid square of whole pixels like Quake's particles, its size from its distance, at most
+// vr_amb_motes_pixels across. A moving light's (your torch's beam) motes are fixed in the world (world tiles of 64
+// units, a few each): the beam sweeps over them. They used to ride in the beam's box, scaled by its traced length, so
+// every turn of the hand or change of the beam's reach moved them all (hundreds of units a second); and the beam took
+// the view's budget first, so the other lights' motes popped as its size changed. Now it has its own budget.
 //
 // Options > Display and Graphics > Dust Motes (vr_amb_motes: Off, Low 600, Medium 1600, High 4000 motes at most);
 // tuning: Debug > Tunables > Graphics > Ambient > Dust Motes.
@@ -30,7 +36,15 @@ void draw(za::Span<const Volume> volumes);
 [[nodiscard]] int lastDrawn();
 [[nodiscard]] int lastDraws();
 [[nodiscard]] int lastAsh();
+// The last view's motes in a moving light (your torch's beam).
+[[nodiscard]] int lastMoving();
+// The speed probe (once a host frame): how fast lit motes moved in the world since the last frame, units/s: [0,1] your
+// torch's beam's (mean, most), [2,3] the beam's the old way (riding in its box), [4,5] the nearest still light's;
+// lit[] how many were measured of each.
+void lastSpeeds(float out[6], int lit[3]);
 // Debug > Ambient > Dust Motes: a stats line.
 [[nodiscard]] const char* statsLine();
+// and the speed probe's line (vr_amb_motes_speed_info).
+[[nodiscard]] const char* speedLine();
 
 } // namespace qvr::ambshafts::motes
