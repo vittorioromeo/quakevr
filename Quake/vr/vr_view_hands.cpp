@@ -5611,11 +5611,14 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
                 const glm::vec3 at = hp.gripPoint - palmAt(hand, glm::vec3{0.f}, attached, mirrored);
                 pos                = glm::mix(s.pos[hand], at, gripBlend);
             }
-            // (Your own hands: along the way it went last frame, keptBlend; another player's: the short way.)
+            // (Your own hands in flat play: along the way it went last frame, keptBlend; a headset's (its tracked hand
+            // turned by the player, the grip fit reads the drawn turn: btnhand7, crate_grip_test's close_fit took
+            // another grip with it) and another player's: the short way, as before.)
             const glm::quat from = glm::quat_cast(anglesBasis(handRot)), to = glm::quat_cast(anglesBasis(attached));
-            handRot = basisAngles(
-                glm::mat3_cast(otherSubject ? glm::slerp(from, to, gripBlend)
-                                            : keptBlend(vh().gripTurn[hand], lastGrip.known, from, to, gripBlend)));
+            handRot = basisAngles(glm::mat3_cast(
+                otherSubject || !flatplay::active()
+                    ? glm::slerp(from, to, gripBlend)
+                    : keptBlend(vh().gripTurn[hand], lastGrip.known, from, to, gripBlend)));
             // Flatscreen play, a pole weapon held as a spear (lancespear): the hand's grip channel closed round the
             // pole (the line from the holding hand to the tip) where it holds it. (Its own turn there,
             // vr_flat_pole_off_pitch / _yaw / _roll, is the last word on the drawn pose, before drawHand: flatsight's
