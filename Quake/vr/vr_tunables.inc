@@ -3790,9 +3790,9 @@ QVR_TUNABLE(vr_amb_shafts_dither, "1") // 0..1: a fine dither on the shafts agai
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
 QVR_TUNABLE(vr_amb_motes_size, "0.2") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
 QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)
-QVR_TUNABLE(vr_amb_motes_bright, "1") // how brightly the motes catch the light
+QVR_TUNABLE(vr_amb_motes_bright, "0.35") // how brightly the motes catch the light
 QVR_TUNABLE(vr_amb_motes_speed, "1") // how fast they drift (with the grass's wind, Grass Wind)
-QVR_TUNABLE(vr_amb_motes_twinkle, "0.35") // 0..1: how much a mote glints as it turns (slowly)
+QVR_TUNABLE(vr_amb_motes_twinkle, "0.2") // 0..1: how much a mote glints as it turns (slowly)
 QVR_TUNABLE(vr_amb_motes_flashlight, "1") // 1: dust motes in your torch's beam
 QVR_TUNABLE(vr_amb_motes_ash, "1") // 1: grey ash flakes near torches, flames, lava and after explosions
 QVR_TUNABLE(vr_amb_motes_ash_share, "0.45") // 0..1: of the motes near fire, this share is ash

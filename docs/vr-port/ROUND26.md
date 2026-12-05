@@ -24887,3 +24887,7 @@ All in `Quake/vr/vr_amb_webs.cpp` (the moss untouched; its blade rule copied as 
   move the flat view; the test's own goto does); a VR chop can leave 2 lines (the blade nearly flat to the web: its
   crossing jumps), accepted by the test (at most 2, no hole); webs are not chunk-streamed, so "re-stream" here is the
   rebuild.
+
+## cltidy8: the checker's 3 failed lines and the day's 12 unsorted checklist lines (branch agent/cltidy8, 2026-12-05)
+- The 12 lines (grassjit, webcut, grasscut, ambshafts2, ropeshadow) sat unsorted under "# Session: Flat-screen": now the grass, ambient and rope lines are in the flat session's sections; the cobweb hand push and the VR axe swing are in the VR session's Ambient and Grass.
+- The ragdoll grass line's unknown tags grass,ragdoll became vr,flatscreen,physics,graphics (no new tags). Wording untouched; checklist_tests_check 0 failed, fold_check clean, checklist_fails unchanged.
