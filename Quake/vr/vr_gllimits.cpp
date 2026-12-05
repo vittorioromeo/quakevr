@@ -55,9 +55,13 @@ constexpr Feature features[QVR_GLFEAT_COUNT] = {
     {"recolour masks", "QVR_NO_SSBO_HUMMASK", QVR_SSBO_BINDING_HUMMASK, stageFragment, "no armed humanoids' recolours"},
 };
 
-// The most storage blocks one program's stage holds, every feature on (2026-12-05: the alias program's vertex 8 and
-// fragment 5, cull/mark's 5; vr_gl_limits_audit checks it against every program linked).
-constexpr int heaviestBlocks[stageCount] = {8, 5, 5};
+// The most storage blocks one program's stage holds, every feature on (2026-12-05: the ES "alias body" form's vertex
+// 9, the PC's alias 8; the alias program's fragment 5; cull/mark's compute 5; vr_gl_limits_audit checks it against
+// every program linked, -glescompat for the ES forms).
+constexpr int heaviestBlocks[stageCount] = {9, 5, 5};
+// The most a program without the optional features holds (the ES "alias body" form's vertex 9, the world's fragment 4,
+// cull/mark's compute 5): turning features off goes no lower.
+constexpr int floorBlocks[stageCount] = {9, 4, 5};
 
 // The GL names (q_glapi.h: GL 4.3's program interface queries, also ES 3.1's).
 constexpr GLenum refByVertex        = GL_REFERENCED_BY_VERTEX_SHADER;
@@ -172,6 +176,7 @@ extern "C" void VR_GLLimitsDecide(void)
                 blocks--;
             }
         }
+        blocks = za::max(blocks, floorBlocks[st]);
         if (blocks > l.ssboBlocks[st])
         {
             Con_Warning("GL storage limits: %d %s blocks needed, the driver offers %d: a program may fail to link\n",
@@ -352,6 +357,7 @@ void auditCommand()
         {
             expected -= (features[f].stage == st && !s.on[f]) ? 1 : 0;
         }
+        expected = za::max(expected, floorBlocks[st]);
         stale += most[st] > expected ? 1 : 0;
         Con_Printf("limits_audit: heaviest %s stage %d storage blocks (%s), the table's %d%s\n",
                    stageNames[st],
