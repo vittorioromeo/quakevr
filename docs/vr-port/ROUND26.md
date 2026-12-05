@@ -25853,3 +25853,15 @@ His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_
 - **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenu3/mockup_vs_flat_classic_vr_midfold.png (the mockup | flat VR layout |
   classic flat | headset; under them each 4 frames into folding Singleplayer; the outlined big letters zoomed below),
   outlined_bigfont_zoom.png.
+
+## cutburn2: the webs test's e1m1/e4m1 failure named and fixed (branch agent/cutburn, 2026-12-05)
+
+Follows "cutburn" above (its NOT FIXED item). A print in `tear()` naming the tearer: the web the Cut step picks (e1m1
+web 91) was torn by **your body's sweep** (radius 14) on the frame after CutGo's `setpos`: the teleport from the Walk
+step's end to the picked web's view went through that very web (under 200 u, so it counted as a walk). The Cut step
+held the body off (`st.lastPlayer = false`) only from its own first frame, one frame late. Not the hot sources, not a
+shot's line, no game bug: what changed is where the webs lie (each on its own triangle's plane, the anchored corners),
+so the path now crosses the picked web on e1m1 and e4m1. Fix (test only, no check weakened): CutGo holds the body off
+the frame it queues the teleport. vr_amb_webs_test e1m1, e1m2, e4m1 32/0 each, VR and flat (-flatscreenmode);
+vr_grass_cut_test 23/0, vr_grass_burn_test 20/0, vr_moss_test 30/0, vr_amb_flies_test 8/0, tunables_test 15/0.
+New checklist scene `amb_webs_slope_e1m1` (his 16:17:34 spot under the sloped beam).
