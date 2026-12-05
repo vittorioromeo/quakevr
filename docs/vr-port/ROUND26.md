@@ -25087,9 +25087,10 @@ Closes ropecut3's open item ("the cap is a hard height: a swing pumped right up 
   the cap), then falling; the steps rise 0.5 -> 16.7 (at 79.4 degrees) -> 0.1, the hard stop never used. Seed 1 7/0.
 - **Tests** (fast mode, mock VR): vr_chain_ride_test 60 s seeds 1/2/3: 7/0 (shortest 0.649, laid closest 1.711), 6/0
   (0.900 / 2.000), 6/0 (0.902 / 1.904; seeds 2 and 3 never come near the cap, so no cap check); rope_climb_test.sh all
-  17 plays pass; mp_ropes 7/2 (the known "B sees them swing after the server's push"). vr_rope_touch_test 11/1 ("the
-  grip took the loose piece", 46.7) and vr_rope_cut_test 22/1 ("timed out") in this kit today, identical with
-  `tune vr_rope_top_band 0` (the code path then equal to next's): not this change.
+  17 plays pass; mp_ropes 7/2 (the known "B sees them swing after the server's push"). vr_rope_touch_test 26/0 and
+  vr_rope_cut_test 27/0, twice each, on this branch and on clean origin/next 834c4da7a alike. (A first run gave 11/1
+  and 22/1 on both: its script had `wait99999;toggleconsole;quit` after the test command, and that wait holds the
+  command buffer the tests drive the mock through, so they stall: run them as `map vrropes;wait30;<test>` with -QuitOn.)
 - **Open**: the feel in VR (band 25, soft 1: he tops out ~85 degrees, a few units short of level); tune live in Debug > Tunables.
 ## revfingers: the hand opens while the revolver spins (branch agent/revfingers, 2026-12-05)
 
