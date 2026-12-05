@@ -81,9 +81,9 @@ constexpr float roomLook = 600.0f; // units looked along either side for the roc
 constexpr float runSpeed = 320.0f; // a run (sv_maxspeed)
 constexpr float gruntHealth = 30.0f; // a grunt's (monster_army)
 constexpr float toughHealth = 1000.0f; // fallstick: a grunt the fall's stab doesn't kill
-constexpr float pullUp = 30.0f; // units the hand is pulled back up for the blade to come out
-constexpr int pullFrames = 72 * 3; // frames the pull-out may take (a safety net: FAIL "timed out")
-constexpr int pullWalkFrom = 24; // frames into the pull-out you step back if the arm's pull hasn't drawn it out
+constexpr float pullBack = 50.0f; // units the hand is drawn back along the blade's way in (vr_embed_edge_test's)
+constexpr float pullTime = 1.6f; // s it takes (vr_embed_edge_test's)
+constexpr int pullFrames = 72 * 4; // frames the pull-out may take (a safety net: FAIL "timed out")
 constexpr float fallHeight = 330.0f; // units the fall starts above the grunt (a 300+ unit fall)
 constexpr float handLow = 20.0f; // units above your feet the grip hangs, the arm straight down (0.76 m)
 constexpr float handOut = 6.0f; // units from your middle it hangs (level: at your side)
@@ -810,25 +810,18 @@ void liveFrame ()
 		}
 		case Live::PullOut:
 		{
-			// the hand pulled back up off him (from where it holds the hilt): the blade comes out into it
+			// the hand drawn back along the blade's way in, from where it holds the hilt, as vr_embed_edge_test's "pulled
+			// out of a knocked down body" does: the blade comes out into it
 			const Ent w = bladeIn (m);
 			if (mt.frames == 1)
 			{
-				Cbuf_AddText ("vr_mock_hand_glide 0.05\n"); // (a yank: a knocked-down body on the blade comes along with a slow pull)
-				const glm::vec3 ask = (w != G->world ? w->origin + mt.holdOff : p->handpos) + glm::vec3 (0.0f, 0.0f, pullUp);
-				Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", ask.x, ask.y, ask.z));
+				if (w == G->world)
+					break; // (checked below: nothing to pull)
+				const glm::vec3 ask = p->handpos - w->vr_stick_dir * pullBack;
+				Cbuf_AddText (va ("vr_mock_hand_glide %g\nvr_mock_hand_to main %f %f %f\n", pullTime, ask.x, ask.y, ask.z));
 				break;
 			}
 			const bool inHand = p->weapon == widSword;
-			if (w != G->world && mt.frames == pullWalkFrom)
-			{
-				// the arm up as far as it goes (overhead): stepping back off him draws it the rest of the way, as a
-				// player does (vr_embed_test 1's "walking off, it comes out into the hand")
-				glm::vec3 away = p->origin - m->origin;
-				away.z = 0.0f;
-				qc::VR_EM_Walk (p, qbi::vlen (away) > 1.0f ? qbi::normalize (away) : -mt.fwLevel);
-				Con_Printf ("momentum: live: pullout: the arm at its reach, still in: stepping back\n");
-			}
 			if (w != G->world && mt.frames % 12 == 2)
 				Con_Printf (
 				    "momentum: live: pullout: f %d: the hand %.0f %.0f %.0f, the blade %.0f %.0f %.0f, %.1f in (goal %.1f), "
@@ -854,7 +847,6 @@ void liveFrame ()
 				check (w == G->world && inHand && mt.frames <= pullFrames,
 				       "pullout: pulling the hand back frees the blade into it");
 				Cbuf_AddText ("vr_mock_hand_glide 0\n");
-				qc::VR_EM_Walk (p, glm::vec3 (0.0f));
 				nextCase (Live::Done);
 			}
 			break;
