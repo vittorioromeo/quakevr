@@ -1463,6 +1463,10 @@ za::Vector<Item> pageDebugProfiling()
         command("GL Safe Mode Status", "vr_glsafe_status")
             .help("vr_glsafe_status: whether this run is in safe mode and why, each feature, and the last GL steps "
                   "(quakevr/crash/gl_startup.log has the start-up's)."),
+        command("GL Storage Limits Audit", "vr_gl_limits_audit")
+            .help("vr_gl_limits_audit [1]: every linked program's storage and uniform blocks against the driver's limits "
+                  "(or -gllimits <bindings> <blocks> [<fragment blocks>]'s, a smaller GPU's): the programs past them and "
+                  "the heaviest stages; 1: every program. The features the limits turned off are in gl_startup.log."),
         command("Retry the Full Renderer", "vr_glsafe_retry")
             .help("vr_glsafe_retry: the automatic safe mode (kept after a start that crashed, or a safe start that was stopped) "
                   "off from the next start."),

@@ -26337,6 +26337,44 @@ and bounced off the tower" (the rope under the wooden tower, ent 123, top 1056 -
   FAIL; mp_ropes 10/0.
 - Not done: a flat-screen run (the test drives the mock hands; flat rope holds use the same step, so the fix covers
   both, but no flat test was written).
+
+## ssbo16: no start-up crash on a GPU with 16 storage buffer bindings; features past a driver's limits off (branch agent/ssbo16, 2026-12-05)
+
+- **Bug**: a WMR player on Intel Iris Plus (GL 4.3.0 Build 31.0.101.2130, 1.2.0-beta8) crashed at start-up compiling
+  the alias fragment shader: "shader storage buffer binding must be less than GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS (16)".
+  The hot barrels' masks (BarrelMaskBuffer) were on binding 16 and the recolour masks (HumMaskBuffer) on 17.
+- **Fix**: barrel masks on 15 (free in every alias program; the TAA stats' compute pass binds its own 15), recolour
+  masks on 4 (the world's DecalGrid's in its own program, bound again by VR_BindDecals before each world draw, as 12
+  already was between the dents and the world's DecalReach). `QVR_SSBO_BINDING_*` in Quake/vr/vr_gllimits.h.
+- **Audit** (vr_gl_limits_audit on e1m1, every linked program, 170 on the PC, 165 under -glescompat): the most
+  storage blocks a stage holds: vertex 8 (alias; 9 in the ES "alias body" form), fragment 5 (alias: light, instance,
+  dents, barrel and recolour masks), compute 5 (cull/mark). Bindings: storage 0..15, no two blocks sharing one in a
+  program. Target: 16 storage bindings and 16 blocks per stage (Intel's, the smallest we have met); any GPU with 16
+  bindings and 9 vertex / 5 fragment blocks runs every program. Uniform blocks under 24, image units under 8.
+- **Limits at start-up** (Quake/vr/vr_gllimits.cpp, VR_GLLimitsDecide after GL_CheckExtensions): the storage limits
+  read; an optional feature whose binding is past them, or whose stage would hold more blocks than allowed, is compiled
+  out (`QVR_NO_SSBO_BARRELMASK`: barrels glow whole; `QVR_NO_SSBO_HUMMASK`: no recolours; GL_ShaderStrings adds the
+  defines, so the program cache's keys follow) and its buffer not bound; a console warning and a gl_startup.log line
+  ("storage limits: bindings ..., N feature(s) off"). Nothing else is optional: a GPU under the floor (vertex 9,
+  fragment 4, compute 5) gets a warning that a program may fail to link.
+- **Tests**: `-gllimits <bindings> <blocks per stage> [<fragment blocks>]` lowers the limits (a smaller GPU). The audit
+  (Debug > Startup "GL Storage Limits Audit"; verdict `vr_gl_limits_audit: N programs, M over`, also counting a table
+  gone stale: heaviestBlocks/floorBlocks) gave 0 over at the driver's, `-gllimits 16 9`, `-gllimits 16 9 4` (barrel
+  masks off, fragment 4), and under -glescompat with and without `16 9 4`; `-gllimits 15 16`: barrel masks off, only
+  the TAA resolve (compute, binding 15) over. `qvr_checks glsl_bindings` (in the build): every storage/uniform/image
+  binding in Quake/ and every literal GL_BindBufferRange/bindStorage storage index under 16/24/8: passes (138 bindings);
+  on origin/next's vr_glsl_alias.h, vr_humlook.cpp and vr_barrelmask.cpp it fails on 16 and 17 (and stopped the build).
+  vr_multiview_check 108/0; gles_render 16/5 (the known 5); humlook fadetest (elitefade_test.sh) 17/0. Scene shot
+  (vr_scenario elite_marker, the nailgun fired): before/after differ by 7.7% of pixels, two runs of the same build by
+  6.6% (the elites animate and their dye pulses): the recolours draw; the gun's barrel was not in the shot.
+- **Start-up compile time on that GPU (report only, for a later decision)**: his log shows 100 s of shaders, 92 s of it
+  in links (Intel compiles at link). World variants 3-12 s each, 25 of them (world 53 s, world pdo 26 s: OIT 0/1 x
+  DITHER 0/1/2 x MODE x PDO), water 8 s, alias ~5 s. The program cache (vr_program_cache) is 1 by default: Android
+  only, so the PC compiles everything each start. Options: (a) vr_program_cache 2 on the PC by default, or on Intel
+  only (the second start then skips most of the 100 s; the driver's binary keyed by vendor/renderer/version already);
+  (b) the world's DITHER/OIT/PDO variants made lazily for the current settings (R_PrewarmSelectedPrograms already does
+  this for some forms), the others on first use or in the background; (c) KHR_parallel_shader_compile is absent there
+  (no deferred set in the log), so (a) and (b) are the levers.
 ## chainbunch3: a chain's links are drawn where its physics has them, never left bunched (branch agent/chainbunch3, 2026-12-05)
 
 His VR note vrropesdemo_2026-12-05_18-53-20 (build of 18:46, checkout ~649836620: chainbunch2 in, ropebunch not): "the

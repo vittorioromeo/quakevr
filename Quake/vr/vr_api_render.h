@@ -35,7 +35,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "bspfile.h"
 #include "modelgen.h"
 
-#include "vr_retro.h" // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
+#include "vr_retro.h"    // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
+#include "vr_gllimits.h" // VR_GLLimitsDecide, VR_GLLimitDefines, VR_GLFeatureOn (ssbo16)
 
 #ifdef __cplusplus
 extern "C"
@@ -329,8 +330,10 @@ extern "C"
                       const void*            aliashdr,
                       float                  dent[4],
                       float                  scale[4]); // instance: its flesh dents (vr_dents.cpp)
-    void VR_BarrelMaskBind(void); // the hot barrels' triangle masks bound for the alias shaders (SSBO 16; vr_barrelmask.cpp)
-    void VR_HumlookBind(void); // the armed humanoids' recolour masks bound for the alias shaders (SSBO 17; vr_humlook.cpp)
+    void VR_BarrelMaskBind(void); // the hot barrels' triangle masks bound for the alias shaders (SSBO
+                                  // QVR_SSBO_BINDING_BARRELMASK; vr_barrelmask.cpp)
+    void VR_HumlookBind(
+        void); // the armed humanoids' recolour masks bound for the alias shaders (SSBO QVR_SSBO_BINDING_HUMMASK; vr_humlook.cpp)
     void VR_DentBind(void); // the flesh dents' rows bound for the alias shaders (SSBO 12), the changed ones written first
     struct gltexture_s* VR_AliasSkinMask(const struct entity_s* e);
     void                VR_PrecacheSkinMasks(void);

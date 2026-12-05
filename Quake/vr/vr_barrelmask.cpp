@@ -868,9 +868,9 @@ float gpuMask(const qmodel_t* drawn, const qmodel_t* gun, int slot)
 
 void bind()
 {
-    if (buffer)
+    if (buffer && VR_GLFeatureOn(QVR_GLFEAT_BARRELMASK)) // (off: the driver's storage limits, vr_gllimits.cpp)
     {
-        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, 16, buffer, 0, sizeof(za::U32) * bufferWords);
+        GL_BindBufferRange(GL_SHADER_STORAGE_BUFFER, QVR_SSBO_BINDING_BARRELMASK, buffer, 0, sizeof(za::U32) * bufferWords);
     }
 }
 
