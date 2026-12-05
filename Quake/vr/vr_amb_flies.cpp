@@ -346,7 +346,6 @@ void update()
                     (now - t.seen > 0.3 && s.dist < 1000.f && inSight(view, s.centre));
         if (!gone && t.seen == now)
         {
-            const glm::vec3 c{t.pos.x, t.pos.y, s.centre.z};
             if (glm::length(glm::vec3{t.pos.x, t.pos.y, 0.f} - glm::vec3{s.centre.x, s.centre.y, 0.f}) > 40.f)
             {
                 gone = true; // (moved far: carried off)
@@ -355,7 +354,6 @@ void update()
             {
                 scatter(s, now); // (the body hit, kicked or moved)
             }
-            (void)c;
         }
         if (gone)
         {
