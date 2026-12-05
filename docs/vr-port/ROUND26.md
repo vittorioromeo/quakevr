@@ -25295,3 +25295,44 @@ across the view (with `vr_revolver_twirl_hand_open 0` too).
   gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
   the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
   vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.
+
+## mainmenusect: the main menu in collapsible sections, Single Player and Multiplayer expanded in place (branch agent/mainmenusect, 2026-12-05)
+
+His flat-screen feedback of 2026-12-05, item 8, and its mockup (C:/OHWorkspace/qvr-kit/review/mainmenu2/his_mockup.webp).
+- **What:** the main menu (Quake/vr/iw/menu_main.c, both menu looks, flat and VR) in sections, each under a header: a small
+  caret in the cursor's column, its name in the small letters in capitals (a light red; white when selected), a red rule
+  under it to the rows' right end. The mockup's order: RESUME PLAYING (Continue with its save card, Load Autosave), FIRST
+  STEPS (VR Calibration in the headset only, Play Tutorial, Go to Hub), SINGLEPLAYER (Select Campaign, New Game, Load,
+  Save), MULTIPLAYER (Join a Game, New Game, Setup, Splitscreen on a flat screen only), SETTINGS & CUSTOM CONTENT (Options,
+  Advanced Settings, half a gap, Download Maps, Play Custom Map), a gap, Quit. A section with nothing offered (Resume
+  Playing with no save) has no header. Hidden and greyed rows as before (Save greyed in an Ironman run, as Single
+  Player's page did; Join and New Game do nothing without TCP/IP, as before).
+- **In place:** Single Player's and Multiplayer's rows run their old pages' code (`m_singleplayer_cursor` /
+  `m_multiplayer_cursor` set, then `M_SinglePlayer_Key` / `M_MultiPlayer_Key (K_ENTER)`: the same confirms, Run Setup,
+  Join or Host page...). Their pages are gone: `M_Menu_SinglePlayer_f` and `M_Menu_MultiPlayer_f` (every Back to them,
+  `menu_singleplayer`, `menu_multiplayer`, F5, a reopened menu) open the main menu on the row their cursor names
+  (`M_Main_OpenAt`), so Back from Load lands on Load. The VR style's breadcrumb trail drops the "Single Player" and
+  "Multiplayer" crumbs (Main Menu > Load).
+- **Folding:** Enter, A or a click on a header folds or opens its section; Left folds the section of the item selected
+  (the cursor to its header), Right opens a folded one (a gamepad's d-pad). The caret points down when open, right when
+  folded (the mockup draws every caret pointing right; the usual convention chosen: his call). Remembered in
+  `vr_menu_main_collapsed` (archived, a bit a section: 1 Resume Playing, 2 First Steps, 4 Singleplayer, 8 Multiplayer,
+  16 Settings; default 0: all open). The arrows skip a folded section's rows; a section folded from the console moves the
+  cursor to its header.
+- **Fitting:** rows 20 apart, a gap of `vr_menu_main_gap` x 10 above each header but the first and above Quit; where the
+  canvas is short, the gaps close first (to 4), then the rows (to 16); still too tall, it scrolls: the rows clipped to the
+  view, a scrollbar right of the rows (the lists' look: `VR_MenuScrollbarState` + `M_DrawTextBox`, a click in its column
+  scrolls there), the wheel (`vr_menu_wheel_scroll`) and the VR stick (`M_ScrollList`) scroll it, the arrows keep the
+  selected item in view (a section's first row with its header). The Continue card stops short of the scrollbar then
+  (`VR_MenuDrawContinueCard`'s new `limit`). Fully open it is 508 tall: it fits the VR menu layout (flat and headset:
+  the content column's whole height); the classic flat look (VR Menu Layout on a Flat Screen off, Quake's 200 rows)
+  scrolls (214 in view of 378, rows 16 apart).
+- **Test:** `vr_menu_main_test` (Debug > Tests > Main Menu Sections Test): order, all open by default, the cvar archived;
+  Enter/Down/Up on a header (keyboard), A and Left/Right (gamepad), the mouse over a header and its click; Up round to Quit
+  in view, Down back; scrolled to the end where it scrolls; Setup and Load opened from their rows and Back to them; a
+  folded section's rows not drawn. "main_menu_sections: N passed, M failed".
+- **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenusect/mockup_vs_flat_vr.png: the mockup | flat open | flat Singleplayer
+  folded | flat classic look scrolled (the Continue card cut short of the scrollbar) | VR open | VR Multiplayer folded.
+  vr_menu_main_test 27/0 flat, VR and classic flat; vr_menu_quick_test 23/0 flat and VR; menu_layout_test 2/0
+  (vr_menu_layout_test 38/0); menu_flat_panel_test 31/0; bindpanel_test 39/0; menu_wheel_test 5/0; update_notice_test
+  all passed; split_join_test.sh 115/0 (Multiplayer's Splitscreen row now the main menu's); tunables_test 15/0.
