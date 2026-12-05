@@ -25906,3 +25906,8 @@ origin/next first. Shots: qvr-kit/review/ambfix3/.
   with sv_fastpushmove 2: no missed candidate). Before: the armour stayed at z 1361.7.
 - **Not run:** the full suites (his rule). A pickup on a sideways mover in deathmatch: the item return pulls it home
   after 4 s, as for any moved pickup.
+
+## cltidy9: checklist tidy (branch agent/cltidy9, 2026-12-05)
+
+- checklist_tests_check was failing on 5 lines: two VR-only lines (revolver spin, VR Ropes demo chain) sat in the Flat-screen session (moved into VR sections 10 and 9); a REPLACE/NEW prefix removed; the e1m1 skylight line got a new scene ambshafts_skylight_e1m1. Now 519 passed, 0 failed.
+- ambfix3: the steam line reworded (Steam Off by default; scene is the slime wisps); new line and scene e1m4_armour_platform (the armour rides the lowered platform, as in vanilla; vr_push_float_test covers the logic).
