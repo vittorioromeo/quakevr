@@ -34,3 +34,5 @@ city4_7 grout band 0.26
 rock4_1 grout band 0.25
 wizwood1_8 auto band 0.30
 city1_4 grout
+qvr_floor never
+qvr_panel never
