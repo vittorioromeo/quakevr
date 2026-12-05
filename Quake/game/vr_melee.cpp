@@ -10,6 +10,8 @@
 #include "gview/vr_melee.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "console.h"
 #include "../vr/tunables/vr_tunables_misc_m.hpp"
 #include "vr/vr_climbrope.hpp" // (momentummelee: a rope's swing carries the blade, climbrope::riding)
