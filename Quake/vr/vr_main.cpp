@@ -2820,12 +2820,12 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_decal_atlas", decals::atlas_f);
     Cmd_AddCommand("vr_gore_test", gore::test_f);
     Cmd_AddCommand("vr_gore_stream_test", bloodstream::test_f);
-    goresound::registerCommands();   // vr_gore_sound_stats, vr_gore_sound_test
-    grasssound::registerCommands();  // vr_grass_sound_test
+    goresound::registerCommands();         // vr_gore_sound_stats, vr_gore_sound_test
+    grasssound::registerCommands();        // vr_grass_sound_test
     grass::grasshands::registerCommands(); // vr_grass_hand_test, vr_grass_hand_info
-    drips::registerCommands();       // vr_drips_info, vr_drips_soak, vr_drips_test, vr_drips_bleed_test
-    playergore::registerCommands();  // vr_player_gore_info, vr_player_gore_test
-    bloodprints::registerCommands(); // vr_bloodprints_test, vr_bloodprints_info
+    drips::registerCommands();             // vr_drips_info, vr_drips_soak, vr_drips_test, vr_drips_bleed_test
+    playergore::registerCommands();        // vr_player_gore_info, vr_player_gore_test
+    bloodprints::registerCommands();       // vr_bloodprints_test, vr_bloodprints_info
     Cmd_AddCommand("vr_gore_streams_info", bloodstream::info_f);
     Cmd_AddCommand("vr_dummy_gore_reset", wounds::dummyReset_f);
     Cmd_AddCommand("vr_memstats", VR_MemStats_f);
