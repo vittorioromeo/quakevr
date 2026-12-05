@@ -217,7 +217,9 @@ extern "C"
                                  float yc,
                                  float half); // Menu Look: a big-letter menu's selected row's soft bar (vr_menu_big_hl)
     int VR_MenuWheelRows(int visible); // the rows a wheel notch scrolls a list with a scroll bar (vr_menu_wheel_scroll; 0: off)
-    float VR_MenuMainGap(void); // Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
+    float VR_MenuMainGap(void);           // Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
+    int   VR_MenuSectionHeaderSize(void); // splitmenu3: a settings page's section header's letters (pixels)
+    void  VR_MenuDrawSectionHeader(int xc, int y, const char* title); // and one drawn, centred on xc, row y's bottom
     int   VR_MenuDrawButton(int x0, int x1, int y, int selected); // M_Confirm's buttons (x0..x1 across, the label's row
                                                                   // y): the VR menu style's; nonzero if drawn
     // The corner's buttons (vr_menuui.cpp): "Back to game" closing the menu from any page, which reopens

@@ -4999,6 +4999,30 @@ extern "C" int VR_MenuDrawButton(int x0, int x1, int y, int selected)
     return 1;
 }
 
+// splitmenu3: the settings pages' section header on the C screens (Splitscreen, Multiplayer > New Game): white letters
+// at the pages' header size (vr_menu_header_scale), centred on xc, their bottom the row y's bottom, the open fold arrow
+// left of them (no arrow in the classic look).
+extern "C" int VR_MenuSectionHeaderSize(void)
+{
+    return static_cast<int>(za::lround(8.f * CLAMP(1.f, vr_menu_header_scale.value, 2.f)));
+}
+
+extern "C" void VR_MenuDrawSectionHeader(int xc, int y, const char* title)
+{
+    const int dim = VR_MenuSectionHeaderSize();
+    const int len = static_cast<int>(ZA_STRLEN(title));
+    const int x   = xc - dim * len / 2;
+    const int ty  = y + 8 - dim;
+    if (styled())
+    {
+        menuui::paintFoldArrow(static_cast<float>(x) - static_cast<float>(dim) * 0.5f - 5.f,
+                               static_cast<float>(ty) + static_cast<float>(dim) * 0.5f,
+                               static_cast<float>(dim) * 0.32f,
+                               1.f);
+    }
+    M_PrintWhiteEx(x, ty, dim, title);
+}
+
 void qvr::menuui::paintButton(float x0, float x1, float yc, float half, bool lit)
 {
     const Painter p;
