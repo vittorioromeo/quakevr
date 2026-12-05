@@ -156,17 +156,13 @@ vr_voice_pitch|0|Options - Player Appearance|Voice Pitch|Options > Player Appear
 vr_voice_formant|0|Options - Player Appearance|Voice Formants|Options > Player Appearance > Voice Formants
 |0|Options - Player Appearance|Hear Voice|Options > Player Appearance > Hear Voice
 vr_gloves|0|Options - Player Appearance|Gloves|Options > Player Appearance > Gloves
-vr_glove_hue|0|Options - Player Appearance|Glove Hue|Options > Player Appearance > Glove Hue
-vr_glove_saturation|0|Options - Player Appearance|Glove Saturation|Options > Player Appearance > Glove Saturation
-vr_glove_lightness|0|Options - Player Appearance|Glove Lightness|Options > Player Appearance > Glove Lightness
+vr_glove_hue|0|Options - Player Appearance|Glove Colour|Options > Player Appearance > Glove Colour
 vr_glove_thickness|0|Options - Player Appearance|Glove Thickness|Options > Player Appearance > Glove Thickness
 vr_glove_paint|0|Options - Player Appearance|Worn Leather|Options > Player Appearance > Worn Leather
 vr_glove_retro|0|Options - Player Appearance|Quake-Style Leather|Options > Player Appearance > Quake-Style Leather
 vr_glove_relief|0|Options - Player Appearance|Leather Relief|Options > Player Appearance > Leather Relief
 vr_nails|0|Options - Player Appearance|Painted Nails|Options > Player Appearance > Painted Nails
-vr_nail_hue|0|Options - Player Appearance|Nail Hue|Options > Player Appearance > Nail Hue
-vr_nail_saturation|0|Options - Player Appearance|Nail Saturation|Options > Player Appearance > Nail Saturation
-vr_nail_lightness|0|Options - Player Appearance|Nail Lightness|Options > Player Appearance > Nail Lightness
+vr_nail_hue|0|Options - Player Appearance|Nail Colour|Options > Player Appearance > Nail Colour
 vr_nail_gloss|0|Options - Player Appearance|Nail Gloss|Options > Player Appearance > Nail Gloss
 |0|Options - Player Appearance|Randomize|Options > Player Appearance > Randomize
 vr_player_plates|0|Options - Player Appearance|Armour Plates|Options > Player Appearance > Armour Plates
@@ -192,9 +188,7 @@ vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HU
 vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
 vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
-vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Hue|Options > HUD, Haptics and Sound > Player Effects Hue
-vr_player_saturation|0|Options - HUD, Haptics and Sound|Player Effects Saturation|Options > HUD, Haptics and Sound > Player Effects Saturation
-vr_player_lightness|0|Options - HUD, Haptics and Sound|Player Effects Lightness|Options > HUD, Haptics and Sound > Player Effects Lightness
+vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Colour|Options > HUD, Haptics and Sound > Player Effects Colour
 scr_conscale|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
 |0|Options - HUD, Haptics and Sound|HUD Layout|Options > HUD, Haptics and Sound > HUD Layout
 scr_sbaralpha|0|Options - HUD, Haptics and Sound|HUD Alpha|Options > HUD, Haptics and Sound > HUD Alpha
@@ -632,7 +626,7 @@ vr_flashlight_beams|1|Flashlight|Visible Beams|Advanced Settings > Flashlight > 
 vr_flashlight_beam_quality|1|Flashlight|Beam Quality|Advanced Settings > Flashlight > Beam Quality
 vr_flashlight_shadows|1|Flashlight|Casts Shadows|Advanced Settings > Flashlight > Casts Shadows
 vr_flashlight_cord|1|Flashlight|Cord|Advanced Settings > Flashlight > Cord
-vr_flashlight_hue|1|Flashlight|Beam Hue|Advanced Settings > Flashlight > Beam Hue
+vr_flashlight_hue|1|Flashlight|Beam Colour|Advanced Settings > Flashlight > Beam Colour
 vr_flashlight_flick|1|Flashlight|Flick to Turn Over|Advanced Settings > Flashlight > Flick to Turn Over
 vr_flashlight_flick_speed|1|Flashlight|Flick Strength|Advanced Settings > Flashlight > Flick Strength
 vr_flashlight_grab_range|1|Flashlight|Grab Range|Advanced Settings > Flashlight > Grab Range
@@ -918,14 +912,14 @@ vr_ammo_mag_scale|1|Screens|Ammo Numbers Size|Advanced Settings > Tips > Wrist G
 vr_ammo_total_scale|1|Screens|Ammo Total Size|Advanced Settings > Tips > Wrist Gadget Messages > Ammo Total Size
 vr_ammo_total_bright|1|Screens|Ammo Total Brightness|Advanced Settings > Tips > Wrist Gadget Messages > Ammo Total Brightness
 vr_ammo_color_warn|1|Screens|Low Ammo Colours|Advanced Settings > Tips > Wrist Gadget Messages > Low Ammo Colours
-vr_ammo_color_low|2|Screens|Low Ammo Hue|Advanced Settings > Tips > Wrist Gadget Messages > Low Ammo Hue
-vr_ammo_color_empty|1|Screens|Empty Ammo Hue|Advanced Settings > Tips > Wrist Gadget Messages > Empty Ammo Hue
+vr_ammo_color_low|2|Screens|Low Ammo Colour|Advanced Settings > Tips > Wrist Gadget Messages > Low Ammo Colour
+vr_ammo_color_empty|1|Screens|Empty Ammo Colour|Advanced Settings > Tips > Wrist Gadget Messages > Empty Ammo Colour
 vr_ammo_low_frac|2|Screens|Low Ammo Fraction|Advanced Settings > Tips > Wrist Gadget Messages > Low Ammo Fraction
 vr_weapon_screen_idle|1|Screens|Screens on Weapons at Rest|Advanced Settings > Tips > Wrist Gadget Messages > Screens on Weapons at Rest
 vr_weapon_world_attach_range|1|Screens|Lying Weapons' Parts Range|Advanced Settings > Tips > Wrist Gadget Messages > Lying Weapons' Parts Range
 vr_weapon_world_attach_max|1|Screens|Lying Weapons With Parts|Advanced Settings > Tips > Wrist Gadget Messages > Lying Weapons With Parts
 vr_worldtext_crt|1|Screens|Map Boards as CRTs|Advanced Settings > Tips > Wrist Gadget Messages > Map Boards as CRTs
-vr_worldtext_hue|2|Screens|Map Board Hue|Advanced Settings > Tips > Wrist Gadget Messages > Map Board Hue
+vr_worldtext_hue|2|Screens|Map Board Colour|Advanced Settings > Tips > Wrist Gadget Messages > Map Board Colour
 |1|Screens|Reset This Page|Advanced Settings > Tips > Wrist Gadget Messages > Reset This Page
 @page|1|Official Campaigns||Advanced Settings > Play > Official Campaigns
 |1|Official Campaigns|Campaign Data Status|Advanced Settings > Play > Official Campaigns > Campaign Data Status
@@ -2457,23 +2451,17 @@ vr_gadget_yaw|1|Wrist Gadget|Yaw|Advanced Settings > HUD and Menus > Wrist Gadge
 vr_gadget_roll|1|Wrist Gadget|Roll|Advanced Settings > HUD and Menus > Wrist Gadget > Roll
 |1|Wrist Gadget|Reset This Page|Advanced Settings > HUD and Menus > Wrist Gadget > Reset This Page
 @page|1|Colours||Advanced Settings > HUD and Menus > Colours
-vr_player_hue|1|Colours|Player Effects Hue|Advanced Settings > HUD and Menus > Colours > Player Effects Hue
-vr_player_saturation|1|Colours|Player Effects Saturation|Advanced Settings > HUD and Menus > Colours > Player Effects Saturation
-vr_player_lightness|1|Colours|Player Effects Lightness|Advanced Settings > HUD and Menus > Colours > Player Effects Lightness
-vr_gadget_screen_hue|1|Colours|Screen Hue|Advanced Settings > HUD and Menus > Colours > Screen Hue
+vr_player_hue|1|Colours|Player Effects Colour|Advanced Settings > HUD and Menus > Colours > Player Effects Colour
+vr_gadget_screen_hue|1|Colours|Screen Colour|Advanced Settings > HUD and Menus > Colours > Screen Colour
 vr_gadget_screen_brightness|1|Colours|Screen Brightness|Advanced Settings > HUD and Menus > Colours > Screen Brightness
 vr_gadget_screen_background|1|Colours|Screen Background|Advanced Settings > HUD and Menus > Colours > Screen Background
 vr_gadget_screen_text_white|1|Colours|Screen Text Whiteness|Advanced Settings > HUD and Menus > Colours > Screen Text Whiteness
-vr_gadget_tint|1|Colours|Casing Tint|Advanced Settings > HUD and Menus > Colours > Casing Tint
-vr_gadget_tint_hue|1|Colours|Casing Tint Hue|Advanced Settings > HUD and Menus > Colours > Casing Tint Hue
-vr_sight_hue|1|Colours|Weapon Sight Hue|Advanced Settings > HUD and Menus > Colours > Weapon Sight Hue
-vr_sight_saturation|1|Colours|Weapon Sight Saturation|Advanced Settings > HUD and Menus > Colours > Weapon Sight Saturation
-vr_sight_front_hue_shift|1|Colours|Front Sight Hue Shift|Advanced Settings > HUD and Menus > Colours > Front Sight Hue Shift
-vr_forcegrab_hue|1|Colours|Force Grab Hue|Advanced Settings > HUD and Menus > Colours > Force Grab Hue
-vr_forcegrab_saturation|1|Colours|Force Grab Saturation|Advanced Settings > HUD and Menus > Colours > Force Grab Saturation
-vr_teleport_hue|1|Colours|Teleport Arc Hue|Advanced Settings > HUD and Menus > Colours > Teleport Arc Hue
-vr_crosshair_hue|1|Colours|Crosshair Hue|Advanced Settings > HUD and Menus > Colours > Crosshair Hue
-vr_menu_laser_hue|1|Colours|Menu Laser Hue|Advanced Settings > HUD and Menus > Colours > Menu Laser Hue
+vr_gadget_tint|1|Colours|Casing Colour|Advanced Settings > HUD and Menus > Colours > Casing Colour
+vr_sight_hue|1|Colours|Weapon Sight Colour|Advanced Settings > HUD and Menus > Colours > Weapon Sight Colour
+vr_forcegrab_hue|1|Colours|Force Grab Colour|Advanced Settings > HUD and Menus > Colours > Force Grab Colour
+vr_teleport_hue|1|Colours|Teleport Arc Colour|Advanced Settings > HUD and Menus > Colours > Teleport Arc Colour
+vr_crosshair_hue|1|Colours|Crosshair Colour|Advanced Settings > HUD and Menus > Colours > Crosshair Colour
+vr_menu_laser_hue|1|Colours|Menu Laser Colour|Advanced Settings > HUD and Menus > Colours > Menu Laser Colour
 |1|Colours|Reset This Page|Advanced Settings > HUD and Menus > Colours > Reset This Page
 @page|1|Status Bar||Advanced Settings > HUD and Menus > Status Bar
 vr_hud_scale|1|Status Bar|HUD Scale|Advanced Settings > HUD and Menus > Status Bar > HUD Scale
@@ -2513,7 +2501,7 @@ scr_conbrightness|1|Menu|Darken Console|Advanced Settings > HUD and Menus > Menu
 vr_menu_fine_step|1|Menu|Fine Step|Advanced Settings > HUD and Menus > Menu > Fine Step
 vr_menu_section_gap|1|Menu|Section Gap|Advanced Settings > HUD and Menus > Menu > Section Gap
 vr_menu_recolor_strength|1|Menu|Red Strength|Advanced Settings > HUD and Menus > Menu > Red Strength
-vr_menu_recolor_hue|1|Menu|Red Hue|Advanced Settings > HUD and Menus > Menu > Red Hue
+vr_menu_recolor_hue|1|Menu|Red Colour|Advanced Settings > HUD and Menus > Menu > Red Colour
 vr_menu_recolor_saturation|1|Menu|Red Saturation|Advanced Settings > HUD and Menus > Menu > Red Saturation
 vr_menu_spacing|1|Menu|Row Spacing|Advanced Settings > HUD and Menus > Menu > Row Spacing
 vr_menu_height|1|Menu|Menu Height|Advanced Settings > HUD and Menus > Menu > Menu Height
@@ -11401,9 +11389,7 @@ vr_humstudio_turn|2|Texture Studio|Turntable|Advanced Settings > Debug > Tools >
 vr_humstudio_kind|2|Texture Studio|Type|Advanced Settings > Debug > Tools > Texture Studio > Type
 vr_humstudio_cat|2|Texture Studio|Weapon Category|Advanced Settings > Debug > Tools > Texture Studio > Weapon Category
 vr_humstudio_part|2|Texture Studio|Part|Advanced Settings > Debug > Tools > Texture Studio > Part
-vr_humstudio_r|2|Texture Studio|Red|Advanced Settings > Debug > Tools > Texture Studio > Red
-vr_humstudio_g|2|Texture Studio|Green|Advanced Settings > Debug > Tools > Texture Studio > Green
-vr_humstudio_b|2|Texture Studio|Blue|Advanced Settings > Debug > Tools > Texture Studio > Blue
+vr_humstudio_r|2|Texture Studio|Dye Colour|Advanced Settings > Debug > Tools > Texture Studio > Dye Colour
 vr_humstudio_strength|2|Texture Studio|Strength|Advanced Settings > Debug > Tools > Texture Studio > Strength
 vr_humstudio_light|2|Texture Studio|Lightness|Advanced Settings > Debug > Tools > Texture Studio > Lightness
 vr_humstudio_tint|2|Texture Studio|Tint|Advanced Settings > Debug > Tools > Texture Studio > Tint

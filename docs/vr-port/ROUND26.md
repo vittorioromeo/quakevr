@@ -26262,3 +26262,78 @@ screens, please use the same code path".
   on next too).
 - **Open:** on 16:9 the right column between the centre area and the banner is narrow (the panel ~250 px wide at
   1920 x 1080); a narrower `vr_menu_column_width` gives it more room.
+## colorrow: one menu row a colour, its swatch and "H 40, S 0.25, L 0.45"; the colour pop-up on it (branch agent/colorrow, 2026-12-05)
+
+His words: "a single item instead of three items per customizable colors in the menu. The row should show the color
+preview, followed by a string like "H 40, S 0.25, L 0.45". Clicking on the item will open up the color picker."
+- **The rows:** every colour is one row: its label, a swatch of the colour the game makes of its settings now (never
+  turned by Blood Red Menus), then its values: H whole degrees, S and L two decimals ("H 40, S 0.25, L 0.45"). Other
+  forms, each its own: a hue-only colour "H 220", a hue following the player's "Player's" (the sights: "Player's, S
+  1.00, Front 0"), the casing "Tint 0.40, H 120", Skin Tone "Tone -0.25", the Texture Studio's dye "R 1.00, G 0.50, B
+  0.25", a low-ammo colour typed as "r g b" in the console "R 1.00, G 0.50, B 0.00". Enter / A, a click anywhere on the
+  row or the laser's trigger opens the colour pop-up (colorpop) on all the colour's strips (titled with the row's
+  label); left and right on the row change nothing (help: "Enter or a click: the colour picker", VR "The trigger or A").
+- **Renamed / merged (page > old rows -> new row):** Colours and Options > HUD, Haptics and Sound: Player Effects
+  Hue/Saturation/Lightness -> Player Effects Colour; Colours: Screen Hue -> Screen Colour, Casing Tint + Casing Tint Hue
+  -> Casing Colour, Weapon Sight Hue/Saturation + Front Sight Hue Shift -> Weapon Sight Colour, Force Grab Hue/Saturation
+  -> Force Grab Colour, Teleport Arc / Crosshair / Menu Laser Hue -> ... Colour; Player Appearance: Glove
+  Hue/Saturation/Lightness -> Glove Colour, Nail ... -> Nail Colour (Skin Tone kept, now a colour row); Flashlight: Beam
+  Hue -> Beam Colour; Menu: Red Hue -> Red Colour, the link "Laser Hue: Colours" -> "Laser Colour: Colours"; Screens: Low
+  / Empty Ammo Hue, Map Board Hue -> ... Colour; Debug > Texture Studio: Red/Green/Blue -> Dye Colour. Multiplayer >
+  Setup: Hue, Saturation, Lightness -> one Colour row (menu.c: 4 rows; Enter / A / a click opens the pop-up titled
+  Player Effects Colour). Seat menus and map panels are the same pages.
+- **Unchanged underneath:** the cvars and what they store (configs, splitscreen seats and MP as before). The row is the
+  colour's first setting's slider (its cvar: menu paths, Search, menu_vr); its changed mark, Reset This Page, Reset All
+  and Changed Settings take every setting of the colour (rowCvars: colourSettings), and the seat-own flag
+  (markSeatPrefPages) too, so Glove Saturation etc. stay each seat's own without a row of their own.
+  forEachSettingPath (Save Default's paths, server rules) lists the colour's other settings under the row's label.
+- **Search:** finds the row by its label ("glove colour"); picking the result (or a recent one) opens its page on it
+  and the pop-up (openEntry). A search by a removed row's cvar name (vr_glove_saturation) no longer finds a row.
+- **Code:** vr_menu_colour.inc: colourRows gains each setting's strip name, tag and form (and the front sight's own
+  strip colours); colourGroup, colourSettings, colourRowText, colourRowTextWidest, drawColourRow (drawColourSlider and
+  the row strips removed); vr_menu_colourpop.inc: the title from the row, strip names from the table, a channel with no
+  row of its own (the dye's Green, Blue) the row's slider; vr_menu.cpp: the row's draw, keys, rowCvars,
+  playerColourRow(), Setup's VR_MenuSetupColourDraw(x, y) / VR_MenuSetupColourPop() (Step and At removed),
+  menu::colourPopOpener() for tests; Item::named().
+- **Tests:** vr_menu_colourpop_test 29/0 VR and flat (Misc/quakevr/menu_colourpop_test.sh: one Glove Colour row and its
+  text, left/right change nothing, Enter opens; the pointer on Player Effects Colour's text opens; the gamepad on
+  Crosshair Colour, its text after OK; Search's "glove colour" result opens the pop-up); vr_menu_colour_test 57/0 VR
+  and flat (every table setting on a colour row, one row a colour a page, the rows' text; the key and mouse round trips
+  now on the pop-up's strips; Crosshair's "Player's", Low Ammo's "r g b" text); seat_menupad_test 14/0 (stage 10: A on
+  seat 2's Player Effects Colour opens its pop-up, the d-pad steps seat 2's hue, A keeps; seat 1's kept); mp_cosmetics
+  25/0; menu_pagereset 14/0, menu_changed 4/0, tunables_test 15/0, menu_layout 38/0 flat, menu_quick 23/0, menu_opts
+  17/0. menu_paths.txt regenerated (`current`; it also picked up two rows of other jobs already on next); the
+  calibration board names no colour row (make_vrcalibration_map.py unchanged).
+- **Proof:** C:/OHWorkspace/qvr-kit/review/colorrow/: colorrow_after_vr.png (headset mock, low-impact: Player
+  Appearance's Glove and Nail Colour rows; the Glove Colour pop-up), colorrow_vr_crop.png, colorrow_flat_sheet.png
+  (flat: Player Appearance; Setup's pop-up), colorrow_flat_setup.png (Setup's Colour row). Before: colorpick's
+  C:/OHWorkspace/qvr-kit/scratch/fb1127n/colorpick_vr.png and colorpick_flat.png (the three strips a colour).
+
+## ropebunch: ropes keep their spacing too, no snap when a rope swings clear of a brace (branch agent/ropebunch, 2026-12-05)
+
+His note (checkout dd51c70b7, with chainbunch2): "Ropes now bunch up as well ... as soon as I grabbed the rope in vrstart
+and bounced off the tower" (the rope under the wooden tower, ent 123, top 1056 -769 403, 304 long).
+- **Test** `vr_rope_slam_test [seed] [off] [trace] ...` (vr_climbrope_slamtest.inc, the chain slam test's run on that
+  rope; map vrstart, VR; `-QuitOn "vr_rope_slam_test: [0-9]+ passed"`): the hand on the rope (seed 1: 86% down), the body
+  running at it towards the tower (seed 1 the nearest leg or brace round the hand's height, the others a seeded one within
+  160), held, let go; the same checks (held, the free part >= 0.85 of rest; never faster than he came in; settled
+  0.95-1.05, jostle < 20). Debug > Tests: "Test Slamming the Tower Rope Into the Tower (vrstart, VR)".
+- **Not chainbunch2's**: `off` (every chainbunch2 path that reaches a rope left out, plus this fix: as 6d0e1c3af was)
+  gives the same as origin/next: seeds 1-3 identical (held pieces 0.194 / 0.007 / 0.652). It was always there; ropes had
+  none of the chain's spacing (chainbunch and ropecut3 left ropes out on purpose), so a swing into the tower left pieces at
+  0.2 of their rest, down to 0.000, the braid squashed. (6d0e1c3af itself not built: the `off` switch covers every
+  changed path.)
+- **Fix** (vr_climbrope.cpp step, layRider): (1) a hung rope's pieces get the chain's passes (limitPieces at 3% short,
+  keepSpacing/spreadTo after the world's pushes); poles and loose pieces unchanged. (2) A bend round a brace swung clear
+  (or with no edge found for a line still through the brace, the old one no longer seeing his bob) no longer goes straight
+  at once: the bend point eased onto the straight line at `unwrapPullSpeed` (120 units/s). Before, his holds were re-laid
+  16 units away in a frame (a 1128 units/s snap, the pieces at his hands 6.7 times their rest). (3) The `chain_bunch`
+  counter (vr_rope_info) counts ropes too. The ease only runs on a mild bend (the two sides more than 60 degrees from
+  folded back, `unwrapEaseBend`): eased round a sharp in-air pivot, a laid chain folded on itself (ride seed 1's laid
+  links 0.216 apart).
+- **Numbers** (mock VR, fixed frames): vr_rope_slam_test seeds 1-10 10/10 at 72 Hz and 10/10 at 120 Hz (shortest piece
+  0.83-0.96, free part >= 0.90); `off` (as next) 9/10 fail (shortest 0.000-0.65). vr_chain_slam_test 10/10 at 72 and 120.
+  vr_chain_ride_test seeds 1-3 7/0, 7/0, 6/0 (= next or better); rope_touch 26/0; rope_cut 27/0; rope_climb 17 pass 0
+  FAIL; mp_ropes 10/0.
+- Not done: a flat-screen run (the test drives the mock hands; flat rope holds use the same step, so the fix covers
+  both, but no flat test was written).

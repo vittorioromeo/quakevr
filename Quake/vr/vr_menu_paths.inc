@@ -127,6 +127,13 @@ void qvr::menu::forEachSettingPath(za::FunctionRef<void(const cvar_t& var, const
                 if (indexedRow(item) && item.cvar && item.kind != Item::Action && item.kind != Item::Key)
                 {
                     found.pushBack({item.cvar, p, za::String{item.label}});
+                    // (a colour's row: its other settings there too, under its label: colorrow)
+                    cvar_t*   vars[rowCvarsMax];
+                    const int n = item.kind == Item::Slider ? colourSettings(item.cvar, vars, rowCvarsMax) : 0;
+                    for (int k = 1; k < n; k++)
+                    {
+                        found.pushBack({vars[k], p, za::String{item.label}});
+                    }
                 }
             }
         }

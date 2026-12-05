@@ -467,10 +467,8 @@ int VR_MenuSeatMay (void);					// the current seat may open or shut the menu (no
 void VR_MenuSeatNote (void);				// after a key or a command: the menu just opened is the current seat's
 void VR_PlayerColourSignon (void);			// splitmenu2: CL_SignonReply: _cl_color made from the seat's hue before it is sent (vr_playercolour.cpp)
 int VR_PlayerColourOf (float hue, float saturation, float lightness);	// ... the colours (shirt * 16 + pants) a player colour makes (fxhsl; the Setup menu's preview)
-void VR_MenuSetupColourDraw (int which, int x, int y);	// fxhsl: Setup's colour row (0 hue, 1 saturation, 2 lightness): the picker (vr_menu.cpp)
-void VR_MenuSetupColourStep (int which, int dir);		// ... a step left or right
-void VR_MenuSetupColourAt (int which, int x, float cx);	// ... the value at cx along its strip (drawn at x)
-void VR_MenuSetupColourPop (int which);			// colorpop: ... its colour pop-up opened (vr_menu_colourpop.inc)
+void VR_MenuSetupColourDraw (int x, int y);		// colorrow: Setup's Colour row: its swatch and values (vr_menu.cpp)
+void VR_MenuSetupColourPop (void);			// colorpop: ... its colour pop-up opened (vr_menu_colourpop.inc)
 int VR_MenuColourPopKey (int key);			// colorpop: the pop-up open: the key is its (1)
 int VR_MenuColourPopMouse (float cx, float cy);		// colorpop: the pop-up open: the mouse is its (1)
 void VR_MenuColourPopDraw (void);			// colorpop: the pop-up drawn over the menu (if open)

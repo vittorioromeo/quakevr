@@ -37,9 +37,9 @@
         row(opt::vr_menu_fine_step),
         row(opt::vr_menu_section_gap),
         open("Menu Look", pageIndex(pageMenuLook)).help("Headers, folding sections, footers, highlights and gaps."),
-        open("Laser Hue: Colours", pageIndex(pageColours)).help("Every hue is on HUD and Menus > Colours."),
+        open("Laser Colour: Colours", pageIndex(pageColours)).help("Every colour is on HUD and Menus > Colours."),
         row(opt::vr_menu_recolor_strength),
-        hueSlider("Red Hue", vr_menu_recolor_hue)
+        hueSlider("Red Colour", vr_menu_recolor_hue)
             .help("With Blood Red Menus: the hue they turn to. 0 red, the banner's (as shipped); 345 crimson, 20 a fiery red-orange. Player's: the Player Effects Hue."),
         row(opt::vr_menu_recolor_saturation),
         row(opt::vr_menu_spacing),
