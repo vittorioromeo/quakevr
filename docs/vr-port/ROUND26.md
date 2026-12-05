@@ -23773,3 +23773,4 @@ His decision ("Queue both"), three items, each its own commit.
   the shadow pass ran (6549 blades, 40 passes) and the contact pass drawn, no shader errors.
 - Open: the radius is from the lamp, not your feet; splitscreen: the first seat's torch's key only (ownsLight); no
   Quest run.
+- **After merging origin/next** (2314fec9c): test 95 unseeded 27/4 (fallstand: the hilt under the floor and you inside his box, as seed 2 before it; the re-grabbed pull-out): the outcome turns on how he falls (toward you or away), which the merge moved.
