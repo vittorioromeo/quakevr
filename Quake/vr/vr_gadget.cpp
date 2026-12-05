@@ -28,6 +28,7 @@
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_hue.hpp"
+#include "vr_hash.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -157,12 +158,7 @@ constexpr int otherLightKey = -0x5C40; // another player's (syncfix2): - (player
 // A number from 0 to 1 for `n`, the same every time.
 [[nodiscard]] float hash(uint32_t n)
 {
-    n ^= n >> 16;
-    n *= 0x7feb352dU;
-    n ^= n >> 15;
-    n *= 0x846ca68bU;
-    n ^= n >> 16;
-    return static_cast<float>(n & 0xffffff) / static_cast<float>(0x1000000);
+    return static_cast<float>(hashU32(n) & 0xffffff) / static_cast<float>(0x1000000);
 }
 
 // The status bar's pictures (gfx.wad) the screen draws, made grey (each one's brightness, its brightest texel white,

@@ -155,6 +155,17 @@ static void CL_SeatHazeTE (vec3_t pos, float strength)
 	if (CL_SeatEffectFirst (SEATFX_VR, 0x7300 + (int) (strength * 100.f), pos))
 		VR_HazeExplosion (pos, strength);
 }
+// A rocket's or a grenade's explosion (TE_EXPLOSION, TE_EXPLOSION2) at `pos`, its light `dl` already made: the light
+// tuned, its heat haze, the grass's blast ring and burn, the cobwebs and the hanging moss near it burnt.
+static void CL_ExplosionQVR (vec3_t pos, dlight_t *dl)
+{
+	VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl);
+	CL_SeatHazeTE (pos, 1.f); // heat haze (vr/vr_haze.cpp)
+	VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
+	VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
+	VR_AmbWebsHit (pos, 120.f, true); // the cobwebs near it burnt (vr/vr_amb_webs.cpp)
+	VR_MossBurn (pos, 1.f); // the hanging moss near it burnt (vr/vr_amb_moss.cpp)
+}
 // QVR END
 
 /*
@@ -261,14 +272,7 @@ void CL_ParseTEnt (void)
 		dl->radius = 350;
 		dl->die = cl.time + 0.5;
 		dl->decay = 300;
-		// QVR BEGIN: the explosion's light tuned, its heat haze, the grass's blast ring and burn
-		VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl);
-		CL_SeatHazeTE (pos, 1.f); // heat haze (vr/vr_haze.cpp)
-		VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
-		VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
-		VR_AmbWebsHit (pos, 120.f, true); // QVR: the cobwebs near it burnt (vr/vr_amb_webs.cpp)
-		VR_MossBurn (pos, 1.f); // the hanging moss near it burnt (vr/vr_amb_moss.cpp)
-		// QVR END
+		CL_ExplosionQVR (pos, dl); // QVR: its light tuned, haze, the grass's blast ring and burn, webs, moss
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
 
@@ -328,14 +332,7 @@ void CL_ParseTEnt (void)
 		dl->radius = 350;
 		dl->die = cl.time + 0.5;
 		dl->decay = 300;
-		// QVR BEGIN: the explosion's light tuned, its heat haze, the grass's blast ring and burn
-		VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl);
-		CL_SeatHazeTE (pos, 1.f); // heat haze (vr/vr_haze.cpp)
-		VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
-		VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
-		VR_AmbWebsHit (pos, 120.f, true); // QVR: the cobwebs near it burnt (vr/vr_amb_webs.cpp)
-		VR_MossBurn (pos, 1.f); // the hanging moss near it burnt (vr/vr_amb_moss.cpp)
-		// QVR END
+		CL_ExplosionQVR (pos, dl); // QVR: its light tuned, haze, the grass's blast ring and burn, webs, moss
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
 

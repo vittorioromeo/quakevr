@@ -129,6 +129,22 @@ struct ShotStop
     return Mod_PointInLeaf(v, cl.worldmodel)->contents;
 }
 
+// `p` in the client's map's solid or its sky's volume (clientContents).
+[[nodiscard]] inline bool clientSolid(const glm::vec3& p)
+{
+    const int c = clientContents(p);
+    return c == CONTENTS_SOLID || c == CONTENTS_SKY;
+}
+
+// The third-person cameras' sweep (flattp's and the desktop window's spectator view): how far from `from` towards `to`
+// a ball of radius `r` gets through world() (five lines: the middle one and four r off it), less r: the camera's room.
+// A side line starting in a wall is left out (the eye is that near it; the middle line decides); the middle one: 0.
+[[nodiscard]] float ballClearAlong(const glm::vec3& from, const glm::vec3& to, float r);
+
+// A camera in the sky's volume or a wall the sweep's lines missed (a sliver between them): `cam` drawn in towards `eye`
+// (halving, at most 6 times) till it isn't (clientSolid); still in one: `eye`.
+[[nodiscard]] glm::vec3 pullOutOfSolid(const glm::vec3& eye, glm::vec3 cam);
+
 [[nodiscard]] inline int liquidContents(const glm::vec3& p, bool client)
 {
     vec3_t v{p.x, p.y, p.z};

@@ -202,49 +202,6 @@ struct Arm
     return za::clamp(vr_flat_tp_probe.value, 0.f, probeMost);
 }
 
-[[nodiscard]] bool solidAt(const glm::vec3& p)
-{
-    const int c = worldtrace::clientContents(p);
-    return c == CONTENTS_SOLID || c == CONTENTS_SKY;
-}
-
-// How far along from `from` to `to` a ball of radius `r` gets (five lines: the middle one and four r off it), less r:
-// the camera's room. A side line starting in a wall is left out (the eye is that near it; the middle line decides).
-[[nodiscard]] float clearAlong(const glm::vec3& from, const glm::vec3& to, float r)
-{
-    const glm::vec3 d   = to - from;
-    const float     len = glm::length(d);
-    if (len < 0.01f)
-    {
-        return len;
-    }
-    const glm::vec3 dir        = d / len;
-    const glm::vec3 across     = glm::cross(dir, glm::vec3{0.f, 0.f, 1.f});
-    const glm::vec3 a          = glm::length(across) > 1e-3f ? glm::normalize(across) : glm::vec3{1.f, 0.f, 0.f};
-    const glm::vec3 b          = glm::cross(a, dir);
-    const glm::vec3 offsets[5] = {glm::vec3{0.f}, a * r, -a * r, b * r, -b * r};
-    float           best       = len;
-    const float     reach      = len + r; // (the ball's front past the camera)
-    const glm::vec3 end        = from + dir * reach;
-    for (int i = 0; i < (r > 0.f ? 5 : 1); i++)
-    {
-        const trace_t tr = worldtrace::world(from + offsets[i], end + offsets[i]);
-        if (tr.startsolid || tr.allsolid)
-        {
-            if (i == 0)
-            {
-                return 0.f;
-            }
-            continue;
-        }
-        if (tr.fraction < 1.f)
-        {
-            best = za::min(best, tr.fraction * reach - r); // (stopped r short of what it met)
-        }
-    }
-    return za::max(0.f, best);
-}
-
 // The camera's share of `arm` its sweep allows from `eye`: the shoulder's leg, then (all of that clear) the back's.
 [[nodiscard]] float allowedShare(const glm::vec3& eye, const Arm& arm)
 {
@@ -254,29 +211,19 @@ struct Arm
         return 1.f;
     }
     const float a     = glm::length(arm.side);
-    const float first = a < 0.01f ? a : clearAlong(eye, eye + arm.side, probe());
+    const float first = a < 0.01f ? a : worldtrace::ballClearAlong(eye, eye + arm.side, probe());
     if (first < a - 0.01f)
     {
         return first / total;
     }
     const float b = glm::length(arm.back);
-    return (a + (b < 0.01f ? b : clearAlong(eye + arm.side, eye + arm.whole(), probe()))) / total;
-}
-
-// A camera in the sky's volume or a wall the lines missed (a sliver between them): drawn in towards the eye till it isn't.
-[[nodiscard]] glm::vec3 keepOut(const glm::vec3& eye, glm::vec3 cam)
-{
-    for (int i = 0; i < 6 && solidAt(cam); i++)
-    {
-        cam = eye + (cam - eye) * 0.5f;
-    }
-    return solidAt(cam) ? eye : cam;
+    return (a + (b < 0.01f ? b : worldtrace::ballClearAlong(eye + arm.side, eye + arm.whole(), probe()))) / total;
 }
 
 [[nodiscard]] glm::vec3 flattpPlace(const glm::vec3& eye, const glm::vec3& aim, float share, float side)
 {
     const Arm arm = armFor(aim, side);
-    return keepOut(eye, eye + arm.at(za::min(share, allowedShare(eye, arm))));
+    return worldtrace::pullOutOfSolid(eye, eye + arm.at(za::min(share, allowedShare(eye, arm))));
 }
 
 // Following the ragdoll (followingBody): the pivot, eased onto its head's eyes vr_flat_tp_death_lift above them (no
@@ -505,7 +452,7 @@ void checkClear()
     }
     test.checked++;
     const trace_t tr      = worldtrace::world(st().cam, st().pivot);
-    const bool    inWall  = solidAt(st().cam);
+    const bool    inWall  = worldtrace::clientSolid(st().cam);
     const bool    between = tr.startsolid || tr.allsolid || tr.fraction < 0.999f;
     if (inWall || between)
     {
@@ -947,9 +894,9 @@ void flattpStatus_f()
             st().cam.x,
             st().cam.y,
             st().cam.z,
-            clearAlong(st().pivot, st().pivot + arm.side, probe()),
+            worldtrace::ballClearAlong(st().pivot, st().pivot + arm.side, probe()),
             glm::length(arm.side),
-            clearAlong(st().pivot + arm.side, st().pivot + arm.whole(), probe()),
+            worldtrace::ballClearAlong(st().pivot + arm.side, st().pivot + arm.whole(), probe()),
             glm::length(arm.back),
             allowedShare(st().pivot, arm));
     }
@@ -1094,7 +1041,7 @@ void view(float* vieworg, float* viewangles, float bob)
     {
         st().share = allowed;
     }
-    const glm::vec3 cam = keepOut(eye, eye + arm.at(st().share));
+    const glm::vec3 cam = worldtrace::pullOutOfSolid(eye, eye + arm.at(st().share));
     st().pivot          = eye;
     st().cam            = cam;
     st().offLen         = glm::distance(cam, eye);

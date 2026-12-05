@@ -69,41 +69,9 @@ constexpr float LINE_HEIGHT_SCALE = 0.25f;
 // A crossing's reach (texels) along its lines: the weeds' crossing bias.
 constexpr int CROSS_REACH = 2;
 
-[[nodiscard]] char lowerAscii(const char c)
-{
-    return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
-}
-
 [[nodiscard]] bool sameName(const char* a, const char* b)
 {
-    for (;; ++a, ++b)
-    {
-        if (lowerAscii(*a) != lowerAscii(*b))
-        {
-            return false;
-        }
-        if (!*a)
-        {
-            return true;
-        }
-    }
-}
-
-[[nodiscard]] bool containsWord(const char* haystack, const char* needle)
-{
-    for (const char* p = haystack; *p; ++p)
-    {
-        za::SizeT i = 0;
-        while (needle[i] && p[i] && lowerAscii(p[i]) == needle[i])
-        {
-            ++i;
-        }
-        if (!needle[i])
-        {
-            return true;
-        }
-    }
-    return false;
+    return q_strcasecmp(a, b) == 0;
 }
 
 constexpr const char* MARKS_HEAD =
@@ -477,10 +445,7 @@ bool setMark(const char* texName, const TextureMark& mark)
     }
     MarkEntry e{};
     q_strlcpy(e.name, texName, sizeof(e.name));
-    for (char* c = e.name; *c; ++c)
-    {
-        *c = lowerAscii(*c);
-    }
+    q_strlwr(e.name);
     e.mark = mark;
     marks.entries.pushBack(e);
     ++marks.generation;
@@ -525,7 +490,7 @@ const char* groutExcludedWord(const char* texName)
     };
     for (const char* ex : kExclude)
     {
-        if (containsWord(texName, ex))
+        if (q_strcasestr(texName, ex))
         {
             return ex;
         }

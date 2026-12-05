@@ -2,6 +2,7 @@
 
 #include "vr_visor.hpp"
 #include "vr_bullettime.hpp"
+#include "vr_hash.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_gadget.hpp"
 #include "vr_diskcache.hpp"
@@ -175,12 +176,7 @@ struct State
 
 [[nodiscard]] float hash(unsigned n)
 {
-    n ^= n >> 16;
-    n *= 0x7feb352dU;
-    n ^= n >> 15;
-    n *= 0x846ca68bU;
-    n ^= n >> 16;
-    return static_cast<float>(n & 0xffffff) / static_cast<float>(0x1000000);
+    return static_cast<float>(hashU32(n) & 0xffffff) / static_cast<float>(0x1000000);
 }
 
 using geom::smoothstep;

@@ -13,6 +13,7 @@
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
+#include "vr_grassburn.hpp"
 
 #include <glm/geometric.hpp>
 #include <glm/mat3x3.hpp>
@@ -179,12 +180,6 @@ int heldPoints(const int num, Point* out, const int room, HandPoints& hp)
     return alongBox(lo, hi, toWorld, out, room, hp);
 }
 
-// The blades' tallest top over their floor now (vr_grass_blade_max x Grass Height).
-[[nodiscard]] float bladeTop()
-{
-    return za::clamp(vr_grass_blade_max.value, 4.f, 64.f) * za::clamp(vr_grass_height.value, 0.4f, 2.f);
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // vr_grass_hand_test
 
@@ -271,7 +266,7 @@ void handTo(const char* hand, const glm::vec3& p)
 }
 [[nodiscard]] glm::vec3 highAt()
 {
-    return overTurf(glm::vec3{-40.f, 36.f, bladeTop() + 24.f});
+    return overTurf(glm::vec3{-40.f, 36.f, burnmap::cutSpan() + 24.f});
 }
 [[nodiscard]] glm::vec3 gunAt(const float t)
 {
@@ -582,7 +577,7 @@ int splat()
         st.hand[0].lastShapes = st.hand[1].lastShapes = st.lastShapes = 0;
         return 0;
     }
-    const float top     = bladeTop();
+    const float top     = burnmap::cutSpan(); // (the tallest blade's top)
     const float crushHi = za::max(za::clamp(vr_grass_blade_min.value, 1.f, 64.f) *
                                       za::clamp(vr_grass_height.value, 0.4f, 2.f) * 0.5f,
                                   3.f);

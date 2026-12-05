@@ -258,6 +258,40 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "#define QVR_BAYER4(it) float(4 * (((((it).x ^ (it).y) & 1) << 1) | ((it).y & 1)) + ((((((it).x ^ (it).y) >> 1) & 1) << 1) | (((it).y >> 1) & 1)))\n" \
     "#endif\n"
 
+// The grass's and the hanging moss's light at their light styles' levels now (vr_grass.cpp, vr_amb_moss.cpp):
+// `name`(base) from the instance's packed styles `styles` (each style * 256 + its share of the light, 0-255) and the
+// uniform block's levels `table` (4 a vec4), clamped to [`lo`, 2.2]. No styles: the light as it is; a style left out
+// (past the table) at its level 1.
+#define QVR_STYLED_LIGHT_GLSL(name, styles, table, lo)                  \
+    "vec3 " #name                                                       \
+    "(vec3 base)\n"                                                     \
+    "{\n"                                                               \
+    "	vec4 idx = floor(" #styles                                      \
+    " * (1.0 / 256.0));\n"                                              \
+    "	vec4 w = (" #styles                                             \
+    " - idx * 256.0) * (1.0 / 255.0);\n"                                \
+    "	float total = w.x + w.y + w.z + w.w;\n"                           \
+    "	if (total <= 0.0)\n"                                              \
+    "		return base;\n"                                                  \
+    "	ivec4 i = ivec4(idx);\n"                                          \
+    "	vec4 lv = vec4(" #table "[i.x >> 2][i.x & 3], " #table          \
+    "[i.y >> 2][i.y & 3],\n"                                            \
+    "	               " #table "[i.z >> 2][i.z & 3], " #table          \
+    "[i.w >> 2][i.w & 3]);\n"                                           \
+    "	return clamp(base * (dot(w, lv) + max(1.0 - total, 0.0)), " #lo \
+    ", 2.2);\n"                                                         \
+    "}\n"
+
+// A hash of a 2D point to [0, 1) (Dave Hoskins' hash12): the grass's and the moss's texel noise, as `name`(p).
+#define QVR_HASH12_GLSL(name)                   \
+    "float " #name                              \
+    "(vec2 p)\n"                                \
+    "{\n"                                       \
+    "	vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n" \
+    "	p3 += dot(p3, p3.yzx + 33.33);\n"         \
+    "	return fract((p3.x + p3.y) * p3.z);\n"    \
+    "}\n"
+
 #include "vr_glsl_world.h"
 #include "vr_glsl_alias.h"
 

@@ -51,6 +51,7 @@
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapons.hpp"
+#include "vr_hash.hpp"
 
 namespace qvr::ambmoss
 {
@@ -260,16 +261,6 @@ struct State
 State state;
 
 // ---- small helpers ----------------------------------------------------------------------------------------------
-
-[[nodiscard]] za::U32 hashU32(za::U32 x)
-{
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
 
 [[nodiscard]] float unit(const za::U32 h)
 {

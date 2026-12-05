@@ -11,6 +11,7 @@
 #include "vr_debris.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
+#include "vr_hash.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_amb.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -140,16 +141,6 @@ constexpr float LEVEL_DIST[4] = {0.f, 0.6f, 0.8f, 1.f};
 [[nodiscard]] float rank01(za::U32 seed)
 {
     return static_cast<float>((seed >> 8) & 0xFFFFu) * (1.f / 65536.f);
-}
-
-[[nodiscard]] za::U32 hashU32(za::U32 x)
-{
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
 }
 
 // The wind (Debug > Tunables > Graphics > Ambient > Wind): the grass shader's direction, slow gusts.

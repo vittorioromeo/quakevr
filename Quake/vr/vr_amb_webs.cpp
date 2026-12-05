@@ -51,6 +51,8 @@
 #include "vr_testkit.hpp"
 #include "vr_tunables_api.hpp"
 #include "vr_weapons.hpp"
+#include "vr_hash.hpp"
+#include "vr_grasshands.hpp"
 
 #include <stddef.h>
 
@@ -296,16 +298,6 @@ mem::Reset clientStateReset{"ambwebs", mem::ResetEvent::ClientState, mem::ResetP
     return t * t * (3.f - 2.f * t);
 }
 
-[[nodiscard]] za::U32 hashU32(za::U32 x)
-{
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
 [[nodiscard]] float hash01(const za::U32 x)
 {
     return static_cast<float>(hashU32(x) >> 8) * (1.f / 16777216.f);
@@ -363,19 +355,7 @@ bool hitWithin(const glm::vec3& from, const glm::vec3& dir, const float len, flo
 
 [[nodiscard]] bool hasWord(const char* name, const char* word)
 {
-    for (const char* p = name; *p; ++p)
-    {
-        int i = 0;
-        while (word[i] && p[i] && (p[i] | 32) == word[i])
-        {
-            ++i;
-        }
-        if (!word[i])
-        {
-            return true;
-        }
-    }
-    return false;
+    return q_strcasestr(name, word) != nullptr;
 }
 
 // A texture's mean brightness (0..1, from its palette pixels), cached by its number.
@@ -1478,31 +1458,6 @@ void sweep(const Mover& mv, const bool gentle = false)
 
 // ---- blades (webcut) ------------------------------------------------------------------------------------------------
 
-// A held blade: a weapon with a Blade hotspot, or a model named like one (the same rule as vr_amb_moss.cpp's).
-[[nodiscard]] bool bladeHeld(const int hand, const int slot)
-{
-    for (int i = 0; i < weapons::maxHotspots; ++i)
-    {
-        if (weapons::hotspot(slot, i).type == weapons::HotspotType::Blade)
-        {
-            return true;
-        }
-    }
-    const qmodel_t* m = weapons::heldModel(hand);
-    if (!m)
-    {
-        return false;
-    }
-    for (const char* word : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe"})
-    {
-        if (hasWord(m->name, word))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 // Segment [a, b] clipped to web w's outline (its plane's triangle or quad); false if none of it is inside.
 [[nodiscard]] bool clipToWeb(const Web& w, glm::vec3& a, glm::vec3& b)
 {
@@ -1642,9 +1597,10 @@ void bladesFrame()
         st.stats.bladeSlot  = slot;
         st.stats.bladeSpeed = za::max(st.stats.bladeSpeed, fastest);
         st.stats.bladeLen   = glm::length(b - a);
-        st.stats.bladeHeld  = slot >= 0 && bladeHeld(h, slot);
+        st.stats.bladeHeld  = grass::grasshands::bladeHeld(h, slot); // (false for slot < 0)
         if (st.bladeAt[h] == host_framecount - 1 && slot >= 0 && fastest >= vr_amb_webs_cut_speed.value &&
-            glm::length(a - st.bladeA[h]) < 24.f && bladeHeld(h, slot)) // (a jump: a teleport, a new pose)
+            glm::length(a - st.bladeA[h]) < 24.f &&
+            grass::grasshands::bladeHeld(h, slot)) // (a jump: a teleport, a new pose)
         {
             (void)bladeSweep(st.bladeA[h], st.bladeB[h], a, b, fastVel);
         }

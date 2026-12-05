@@ -8,6 +8,7 @@
 #include "tunables/vr_tunables_footstep.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "vr_grass.hpp"
+#include "vr_grassburn.hpp"
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
@@ -408,7 +409,7 @@ void handsFrame(const hands::State& s, const float dt, const double now)
     {
         return;
     }
-    const float top = za::clamp(vr_grass_blade_max.value, 4.f, 64.f) * za::clamp(vr_grass_height.value, 0.4f, 2.f);
+    const float top = grass::burnmap::cutSpan(); // (the tallest blade's top)
     for (int h = 0; h < 2; ++h)
     {
         Mover&          m = st.hands[h];
@@ -626,7 +627,7 @@ void testDecisions()
     check(simulate(Source::Player, g, 20.f, 144, feetReach, 1.f, nullptr) == 0, "shifting your weight (20 u/s): silent");
     check(simulate(Source::Player, b, 150.f, 72, feetReach, 1.f, nullptr) == 0, "walking on the bare floor: silent");
 
-    const float top   = za::clamp(vr_grass_blade_max.value, 4.f, 64.f) * za::clamp(vr_grass_height.value, 0.4f, 2.f);
+    const float top   = grass::burnmap::cutSpan();
     const int   swept = simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 120.f, 36, top, 1.f, &hand);
     check(swept >= 1,
           va("a hand sweeping through the blades (8 over the floor, 120 u/s): %d rustles, vol %.3f", swept, hand));
