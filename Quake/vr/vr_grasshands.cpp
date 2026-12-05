@@ -340,8 +340,8 @@ void testStep()
         }
         case TestStep::Place:
         {
-            const entity_t& pe = cl_entities[cl.viewentity];
-            if (!ready || glm::length(glm::vec2{pe.origin[0] - test.spot.x, pe.origin[1] - test.spot.y}) > 4.f ||
+            const entity_t* pe = ready ? &cl_entities[cl.viewentity] : nullptr; // (gemrev low: checked first)
+            if (!pe || glm::length(glm::vec2{pe->origin[0] - test.spot.x, pe->origin[1] - test.spot.y}) > 4.f ||
                 !cl.onground || test.frames < 16)
             {
                 if (test.frames == 2)
@@ -542,6 +542,7 @@ void frame(const hands::State& s, const view::ViewEntity weapon[2])
         hp.holds = false;
         if (!on)
         {
+            hp.weaponName = ""; // (vr_grass_hand_info: no weapon of a frame not looked at; gemrev low)
             continue;
         }
         Point& p = hp.pts[hp.count++];

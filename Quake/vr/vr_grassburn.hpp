@@ -51,8 +51,8 @@ void setChunkTest(ChunkTest test);
 bool blast(const glm::vec3& pos, float scale);
 // A flame whose bottom is at `bottom`: a circle of `radius` burnt on the floor if it is within a few units under it.
 bool flame(const glm::vec3& bottom, float radius);
-// A circle burnt (strength 0..1 at its middle; `fixed`: the lava edges' layer, never regrown).
-void disc(const glm::vec2& centre, float radius, float strength, bool fixed);
+// A circle burnt (strength 0..1 at its middle; `fixed`: the lava edges' layer, never regrown). True if a cell burnt more.
+bool disc(const glm::vec2& centre, float radius, float strength, bool fixed);
 
 // Once a frame (the grass's): the flames seen, the lava edges (on a new map), regrowth, the window round `view` and the
 // tiles sent. `now`: cl.time.
