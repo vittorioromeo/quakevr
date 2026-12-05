@@ -133,10 +133,10 @@ QVR_TUNABLE(vr_agarms_shoulder_twist, "80") // vr_agarms_limits: ... and twisted
 QVR_TUNABLE(vr_agarms_relax, "1.15") // vr_agarms (every armed humanoid's arms): every joint's range widened by this factor (the shoulder's cone and twist, the clavicle's, the wrist's most); 1 as made (ROUND26.md "dazzle6")
 QVR_TUNABLE(vr_agarms_stretch_base, "0.15") // vr_agarms: a base IK stretch every arm solve may use on top of its kind and class's (and the dazzle's): its arm lengthened up to this share to reach a goal out of reach (0.05: five per cent; on each client, nothing sent)
 QVR_TUNABLE(vr_agarms_soft, "0.15") // vr_agarms: the share of a joint limit's pull off its goal left out (the shoulder's range turning the hand away, the wrist's most turning it back): 0 as before, 1 the hand on its goal whatever its limits (only its elbow's choice keeps them)
-QVR_TUNABLE(vr_agarms_skin_retry_weight, "3") // vr_agarms_skin_retry 1: the natural solve's retry of an arm whose upper arm's skin is still in the torso weighs its inner skin's depth this many times the body's weight when it chooses the elbow again (more: the skin kept out, the elbow pushed further from its pole; 10 skinretry's: the crossbow knight's aiming elbow raised; ROUND26.md "skinretry2")
-QVR_TUNABLE(vr_agarms_skin_retry_pole, "20") // vr_agarms_skin_retry 1: ... and its elbow's pole weighed this many times more in that retry (more: the elbow stays near its pole, the hand turned out of the torso instead)
-QVR_TUNABLE(vr_agarms_skin_retry_ease, "2") // vr_agarms_skin_retry 1: ... both eased in over this many units of the upper arm's skin in the torso past its slack (0 at once: the elbow may jump as the retry starts)
-QVR_TUNABLE(vr_agarms_skin_retry_time, "0.5") // vr_agarms_skin_retry 1: ... and over this many seconds in and out (a pose that puts the upper arm's skin in the torso at once, or takes it out, still eases the retry; 0 at once)
+QVR_TUNABLE(vr_agarms_skin_retry_weight, "3") // the natural solve's skin retry of an arm whose upper arm's skin is still in the torso weighs its inner skin's depth this many times the body's weight when it chooses the elbow again (more: the skin kept out, the elbow pushed further from its pole; 10 skinretry's: the crossbow knight's aiming elbow raised; ROUND26.md "skinretry2")
+QVR_TUNABLE(vr_agarms_skin_retry_pole, "20") // the skin retry: ... and its elbow's pole weighed this many times more in that retry (more: the elbow stays near its pole, the hand turned out of the torso instead)
+QVR_TUNABLE(vr_agarms_skin_retry_ease, "2") // the skin retry: ... both eased in over this many units of the upper arm's skin in the torso past its slack (0 at once: the elbow may jump as the retry starts)
+QVR_TUNABLE(vr_agarms_skin_retry_time, "0.5") // the skin retry: ... and over this many seconds in and out (a pose that puts the upper arm's skin in the torso at once, or takes it out, still eases the retry; 0 at once)
 QVR_TUNABLE(vr_agrunt_second_reach, "1") // vr_agarms: 1 a long gun carried or aimed is brought in towards the off shoulder until its second grip is within the off arm's reach (as a chainsaw's front handle is: the laser cannon's); 0 where its rest pose's rifle is (before: the off hand slid back to the main handle or let go)
 QVR_TUNABLE(vr_agrunt_atk_stand, "1") // armed humanoids whose own aiming frames crouch and lean back (the enforcer's: a rifle at the hip) stand as they aim and fire, their posed arms holding the weapon (with vr_agarms); 0 their aiming frames (before: the enforcer's belly pushed forward, its legs bent)
 QVR_TUNABLE(vr_posestudio_reach, "2.5") // the Pose Studio (Grip Editor > Drag Mode): the armed humanoid nearest within this many metres of your head is the one shown and edited
@@ -3631,7 +3631,7 @@ QVR_TUNABLE(vr_grass_bend_player, "20") // units: the bend round your own feet (
 QVR_TUNABLE(vr_grass_bend_monster, "1.25") // monsters, other players and items lying in the grass: their bend's reach, times their size's (8 units past their box, 14..44)
 QVR_TUNABLE(vr_grass_bend_prop, "1.25") // physics props, corpses and ragdoll limbs: their bend's reach, times their size's
 QVR_TUNABLE(vr_grass_bend_projectile, "20") // units: a rocket, grenade, nail or other shot low over the grass bends this far round it
-QVR_TUNABLE(vr_grass_recover, "1.8") // s: the grass something walked through takes to stand up again (its wake)
+QVR_TUNABLE(vr_grass_recover, "1.2") // s: the grass something walked through takes to stand up again (its wake)
 QVR_TUNABLE(vr_grass_spring, "0.1") // springiness standing up again after a wake or a blast: the overshoot's share (0: eases back, 1: wobbles past upright)
 QVR_TUNABLE(vr_grass_bend_root, "0.75") // the push's share at a blade's root: it leans over from the ground, the rest curving on up to the tip (0: only the tip droops)
 QVR_TUNABLE(vr_grass_crush, "75") // degrees from upright a blade lies under something on it (you, a monster, a crate, a body), splayed out of its tuft (0: no crush; at most 88)
@@ -3643,9 +3643,9 @@ QVR_TUNABLE(vr_grass_hand_held, "1") // what a hand holds (a weapon, a prop, a t
 QVR_TUNABLE(vr_grass_hand_push, "1") // a hand's (and what it holds) push on the blades, times a body's (weaker toward the tips: a hand near the top of the blades only brushes them)
 QVR_TUNABLE(vr_grass_hand_crush, "0.5") // 0..1: a hand (or what it holds) pressed down to the floor crushes the blades under it this much (none from halfway up the shortest blade)
 QVR_TUNABLE(vr_grass_hand_wake, "1") // s: the blades a moving hand went through take this long to stand up again (its wake)
-QVR_TUNABLE(vr_grass_blast, "1") // a blast's push on the grass, times its own (rockets, grenades: its strength)
-QVR_TUNABLE(vr_grass_blast_radius, "1") // a blast's ring of flattened grass, times its own radius
-QVR_TUNABLE(vr_grass_blast_time, "1.4") // s: the blast's ring goes out and the grass it flattened springs back in this time
+QVR_TUNABLE(vr_grass_blast, "0.2") // a blast's push on the grass, times its own (rockets, grenades: its strength)
+QVR_TUNABLE(vr_grass_blast_radius, "0.25") // a blast's ring of flattened grass, times its own radius
+QVR_TUNABLE(vr_grass_blast_time, "0.2") // s: the blast's ring goes out and the grass it flattened springs back in this time
 QVR_TUNABLE(vr_grass_gust, "1") // the wind's gusts' speed, times (vr_grass_wind: their strength)
 QVR_TUNABLE(vr_grass_blade_width, "4.75") // units: a blade's width at its widest (each 0.75..1.25 times; pointed tip)
 QVR_TUNABLE(vr_grass_blade_min, "8") // units: the shortest tuft's height (vr_grass_height scales both)
@@ -3688,7 +3688,7 @@ QVR_TUNABLE(vr_grass_cut_clip_life, "5") // s: a clipping lies on the floor this
 QVR_TUNABLE(vr_grass_cut_regrow, "0") // s: cut grass grows back to its height in this time (0: never)
 QVR_TUNABLE(vr_grass_cut_flat, "1") // flat screen: a blade's swing (axe, knife...) cuts the grass under its path in front of you (0: only where the blade goes through the blades)
 QVR_TUNABLE(vr_grass_cut_flat_height, "5") // units: the flat screen swing's cut, its stub's height over the floor (where the blade passes over the grass)
-QVR_TUNABLE(vr_grass_cut_shot, "0.3") // cutburn: the share of the grass cells a shot's path goes through low enough that it nicks (cut to the path's height; 0: shots cut no grass)
+QVR_TUNABLE(vr_grass_cut_shot, "1") // cutburn: the share of the grass cells a shot's path goes through low enough that it nicks (cut to the path's height; 0: shots cut no grass)
 QVR_TUNABLE(vr_grass_cut_sound, "0.6") // a cut's soft swish, times (0: silent; times the grass sounds' volume)
 QVR_TUNABLE(vr_grass_sound_volume, "1") // grasssound (his words 2026-12-05: "subtle sounds when crushing grass and moving through it"; vr_grasssound.cpp): every grass sound, times this (vr_grass_sound 0: none)
 QVR_TUNABLE(vr_grass_sound_player, "1") // your feet and body moving through grass rustle (0: not)
@@ -3778,19 +3778,19 @@ QVR_TUNABLE(vr_amb_webs_cut_life, "4") // s: a loose piece drifts down, lies, an
 QVR_TUNABLE(vr_amb_webs_body_tear, "1") // cobwebs: you, your hands and slow monsters pushing through a web stretch it, then its threads snap (0: they pass through)
 QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a push before its threads snap (more: tougher webs)
 QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
-QVR_TUNABLE(vr_amb_flies_count, "2") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
+QVR_TUNABLE(vr_amb_flies_count, "0.8") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
-QVR_TUNABLE(vr_amb_flies_size, "5.25") // units: a fly's size (a dark speck)
+QVR_TUNABLE(vr_amb_flies_size, "0.5") // units: a fly's size (a dark speck)
 QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
-QVR_TUNABLE(vr_amb_flies_height, "6") // units: the flies buzz this far above the body's top (a ragdoll's bones, a gib's box: ambfix3), landing on it now and then
-QVR_TUNABLE(vr_amb_flies_speed, "1") // flies: how fast they buzz about, times
-QVR_TUNABLE(vr_amb_flies_scatter, "56") // units: something moving this near a swarm's body (you, your hands, a monster, a shot), or the body hit, scatters its flies
-QVR_TUNABLE(vr_amb_flies_settle, "4") // s: scattered flies come back and settle again after this
-QVR_TUNABLE(vr_amb_flies_near, "10") // units: flies never come nearer your eyes than this (they veer off)
+QVR_TUNABLE(vr_amb_flies_height, "12") // units: the flies buzz this far above the body's top (a ragdoll's bones, a gib's box: ambfix3), landing on it now and then
+QVR_TUNABLE(vr_amb_flies_speed, "0.6") // flies: how fast they buzz about, times
+QVR_TUNABLE(vr_amb_flies_scatter, "52") // units: something moving this near a swarm's body (you, your hands, a monster, a shot), or the body hit, scatters its flies
+QVR_TUNABLE(vr_amb_flies_settle, "6") // s: scattered flies come back and settle again after this
+QVR_TUNABLE(vr_amb_flies_near, "4") // units: flies never come nearer your eyes than this (they veer off)
 QVR_TUNABLE(vr_amb_flies_distance, "900") // units: swarms this far are drawn (and heard nearer)
 QVR_TUNABLE(vr_amb_flies_volume, "0.22") // flies: their buzz's volume (0 silent)
 QVR_TUNABLE(vr_amb_flies_gibs, "1") // flies come to gibs and heads too (0: corpses only)
-QVR_TUNABLE(vr_amb_shafts_bright, "1") // light shafts (vr_amb_shafts.cpp): every shaft and glow times this
+QVR_TUNABLE(vr_amb_shafts_bright, "0.3") // light shafts (vr_amb_shafts.cpp): every shaft and glow times this
 QVR_TUNABLE(vr_amb_shafts_sky, "1") // 1: shafts under the sky's openings (skylights, windows)
 QVR_TUNABLE(vr_amb_shafts_static, "1") // 1: glows round torches and flames, cones under the map's spot lights (Medium and High)
 QVR_TUNABLE(vr_amb_shafts_lava, "1") // 1: a glowing haze over lava (Medium and High)
@@ -3810,10 +3810,10 @@ QVR_TUNABLE(vr_amb_shafts_lava_bright, "0.1") // the haze over lava's strength
 QVR_TUNABLE(vr_amb_shafts_distance, "1") // the distance shafts are drawn to (the level's) times this
 QVR_TUNABLE(vr_amb_shafts_dither, "1") // 0..1: a fine dither on the shafts against banding in dark rooms
 QVR_TUNABLE(vr_amb_shafts_sun_size, "1.5") // degrees: the sun's angular radius: how much a sky shaft widens below its opening (soft edges)
-QVR_TUNABLE(vr_amb_shafts_vol_cell, "16") // units: the sun volume's cell across (1.5x along the sun); larger on big maps (at most 256x256x160)
+QVR_TUNABLE(vr_amb_shafts_vol_cell, "8") // units: the sun volume's cell across (1.5x along the sun); larger on big maps (at most 256x256x160)
 QVR_TUNABLE(vr_amb_shafts_open_radius, "256") // units: round each lit point, how far the open-sky test looks (a courtyard: most of it lit)
 QVR_TUNABLE(vr_amb_shafts_open_fade, "0.04") // 0..1: what is left of the light where the sky is wide open (1: courtyards as bright as shafts)
-QVR_TUNABLE(vr_amb_shafts_steps, "16") // the sun volume's samples a pixel (4..64)
+QVR_TUNABLE(vr_amb_shafts_steps, "32") // the sun volume's samples a pixel (4..64)
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
 QVR_TUNABLE(vr_amb_motes_size, "0.2") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
 QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)

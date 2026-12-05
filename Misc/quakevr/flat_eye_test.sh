@@ -1,7 +1,7 @@
 #!/bin/bash
 # flat_eye_test.sh <agent> [extra script] -- deskcam (his words 2026-12-01: "Let's try lifting the camera and un-shortening
 # the legs"): single-player flat play on vrtesthall, standing still: the view and the posed head at the flat body's own eye
-# height over the box's feet (vr_flat_eye_from_body 1: vr_flat_body_height times the world scale's units, 48.8 at the
+# height over the box's feet (vr_flat_body_height times the world scale's units, 48.8 at the
 # defaults), the lower foot on the floor (Quake/vr/vr_flatfeet.cpp vr_flat_eye_test). The splitscreen seats: flat_feet_test.sh;
 # the mixed desk seat: seat_mixed_test.sh. Prints "flat_eye_test: N passed, M failed"; exits 1 on a failure or no verdict.
 AGENT=${1:?agent}

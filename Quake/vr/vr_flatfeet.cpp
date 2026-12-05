@@ -211,7 +211,7 @@ void feetFloor_f()
 }
 
 // vr_flat_eye_test (deskcam; Misc/quakevr/flat_eye_test.sh): standing still in flat play, this seat's view as last
-// drawn and its posed head at its body's own eye height over its box's feet (vr_flat_eye_from_body 1), its lower foot
+// drawn and its posed head at its body's own eye height over its box's feet (deskcam), its lower foot
 // on the floor. Prints "flat_eye_test: N passed, M failed".
 void eyeTest_f()
 {
@@ -230,9 +230,7 @@ void eyeTest_f()
     }
     else
     {
-        const bool on = vr_flat_eye_from_body.value != 0.f;
-        check(!on || za::abs(view - body) < 0.5f,
-              va("the view %.2f units over the feet, the body's eye height %.2f", view, body));
+        check(za::abs(view - body) < 0.5f, va("the view %.2f units over the feet, the body's eye height %.2f", view, body));
         check(za::abs(head - view) < 0.5f, va("the posed head %.2f units over the feet, with the view", head));
         Feet        f;
         const float gap = ownFeet(f) ? za::min(f.sole[0] - f.floor[0], f.sole[1] - f.floor[1]) : 99.f;
@@ -422,9 +420,9 @@ void judge(const Case& c)
                 check(r.lo >= -flatTolerance, line);
             }
         }
-        // deskcam (vr_flat_eye_from_body 1): standing still on the flat floor, the seat sees from its body's own eye
+        // deskcam: standing still on the flat floor, the seat sees from its body's own eye
         // height and its posed head is there (no floor raised, the legs full length: the feet checks above).
-        if (c.strict && !c.crouch && vr_flat_eye_from_body.value != 0.f)
+        if (c.strict && !c.crouch)
         {
             const Range& v = test.view[s];
             const Range& h = test.head[s];

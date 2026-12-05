@@ -7,7 +7,6 @@
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
-#include "cvars/vr_cvars_agarms.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
@@ -516,16 +515,6 @@ void toolsWindow()
             "With the aim target on: each weapon's barrel line (cyan, from its muzzle as far as the target, its error "
             "beside it: yaw + left, pitch + up), the game's shot line where it is another (dashed magenta: "
             "the game sends it from the muzzle to the target) and a thin line from the muzzle to the target.");
-        bool natural = vr_agarms_natural.value != 0.f;
-        if (ImGui::Checkbox("Natural Arms", &natural))
-        {
-            Cvar_SetValueQuick(&vr_agarms_natural, natural ? 1.f : 0.f);
-        }
-        helpMarker(
-            "vr_agarms_natural: the natural arm solve for every armed humanoid (on: the wrist flexes before the "
-            "elbow swings, the elbow goes down and out from where the hand is, the clavicle and a little of the "
-            "chest help a reach; off: the older solve). On by default; toggle it off to compare a pose with the "
-            "older solve; your keys' elbow poles steer either way. Not saved: it is on again next launch.");
         ghostsDisplayUi(); // (the IK ghost; the onion skin is the strike timeline's, in the Pose Studio Data window)
     }
     if (ImGui::CollapsingHeader("Aim Target", ImGuiTreeNodeFlags_DefaultOpen))
@@ -1921,7 +1910,7 @@ void poseDataWindow()
                     ImGui::SetTooltip(
                         "This entry set to the grip carried from the weapon's hotspots into this kind's\n"
                         "fist (its hand closed at rest): a start for a new kind's grip, to tune from.\n"
-                        "Settings: vr_agrunt_grip_handframe 1 uses it wherever a kind has no grip row.");
+                        "A kind with no grip row is drawn with it.");
                 }
                 ImGui::SameLine();
                 if (ImGui::Button("Print"))
