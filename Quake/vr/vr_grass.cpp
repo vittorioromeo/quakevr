@@ -62,6 +62,8 @@
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 
+extern "C" vec3_t lightcolor; // (gl_rlight.c: R_LightPoint's result)
+
 namespace qvr::grass
 {
 namespace
@@ -828,15 +830,36 @@ void packLightStyles(const msurface_t* surf, int maps, const float* share, float
     }
 }
 
+// A face with no lightmap (lightofs -1, unlit: the world draws it black): the light at the point instead (R_LightPoint:
+// the lit face under it, else nothing; the styles at their levels now), so its blades are as dark as their corner. A map
+// with no light data at all is drawn fullbright: 0.85 there (ambmoss: the old 0.85 lit blades in pitch-dark corners).
+[[nodiscard]] glm::vec3 unlitFaceLight(const glm::vec3& pos)
+{
+    if (!cl.worldmodel || !cl.worldmodel->lightdata)
+    {
+        return glm::vec3{0.85f};
+    }
+    vec3_t       p{pos.x, pos.y, pos.z + 2.f};
+    lightcache_t cache{};
+    (void)R_LightPoint(p, 0.f, &cache);
+    return glm::clamp(glm::vec3{lightcolor[0], lightcolor[1], lightcolor[2]} * (1.f / 128.f),
+                      glm::vec3{0.06f},
+                      glm::vec3{2.2f});
+}
+
 // Fast direct bilinear sample of the surface's baked lightmap (including .lit RGB), every light style at its full
 // level (1): the shader scales each style's share by its level now (outStyles, packLightStyles). The shader's light
 // matches Quake's world shader brightness (1.0 = full standard light, ~0.08 minimum ambient floor).
 [[nodiscard]] glm::vec3 sampleSurfaceLightmap(const msurface_t* surf, const glm::vec3& pos, za::U16* outStyles)
 {
     outStyles[0] = outStyles[1] = outStyles[2] = outStyles[3] = 0;
-    if (!surf || !surf->samples || !surf->texinfo)
+    if (!surf || !surf->texinfo)
     {
         return glm::vec3{0.85f};
+    }
+    if (!surf->samples)
+    {
+        return unlitFaceLight(pos);
     }
     const float s = pos.x * surf->texinfo->vecs[0][0] + pos.y * surf->texinfo->vecs[0][1] +
                     pos.z * surf->texinfo->vecs[0][2] + surf->texinfo->vecs[0][3];
@@ -4441,9 +4464,13 @@ void marksTest_f()
 // The floor's lightmap at `pos` now (each style's map at its level, as the world's): the old build-time sample's maths.
 [[nodiscard]] glm::vec3 floorLightNow(const msurface_t* surf, const glm::vec3& pos)
 {
-    if (!surf || !surf->samples || !surf->texinfo)
+    if (!surf || !surf->texinfo)
     {
         return glm::vec3{0.85f}; // (sampleSurfaceLightmap's, no styles)
+    }
+    if (!surf->samples)
+    {
+        return unlitFaceLight(pos);
     }
     const float s    = pos.x * surf->texinfo->vecs[0][0] + pos.y * surf->texinfo->vecs[0][1] +
                        pos.z * surf->texinfo->vecs[0][2] + surf->texinfo->vecs[0][3];

@@ -762,8 +762,8 @@ void growClump(const Face& f, const int fi, const glm::vec3& c, za::U32 h, const
         MossInstance inst;
         inst.rootLen = glm::vec4{root, len};
         za::U16 styles[4]{};
-        // (a face with no lightmap is unlit: black, as the world draws it; the grass helper gives such a face 0.85)
-        const glm::vec3 light = s->samples ? grass::surf::light(s, root, styles) : glm::vec3{0.04f};
+        // (a face with no lightmap: the light at its root, as dark as its corner: the grass helper's)
+        const glm::vec3 light = grass::surf::light(s, root, styles);
         const float     w     = za::clamp(sh.width, 0.1f, 6.f) * (isRoot ? 0.5f : 0.8f + 0.5f * unit(hashU32(h + 13u)));
         inst.lightWidth       = glm::vec4{light, w};
         const float     tone  = 0.8f + 0.4f * unit(hashU32(h + 17u));
@@ -1666,7 +1666,7 @@ bool gotoStrand(const int nth, glm::vec3* strandOut)
     glm::vec3       bestEye{0.f}, bestTarget{0.f}, bestRoot{0.f}, bestLight{0.f};
     float           bestFloor = 0.f;
     const za::SizeT first     = static_cast<za::SizeT>(za::max(nth, 0));
-    for (za::SizeT pi = first; pi < picks.size() && pi < first + 4; ++pi)
+    for (za::SizeT pi = first; pi < picks.size() && pi < first + 12; ++pi)
     {
         growChunk(picks[pi].key, state.grow);
         const za::SizeT stride = za::max<za::SizeT>(1, state.grow.size() / 48);
@@ -1684,14 +1684,26 @@ bool gotoStrand(const int nth, glm::vec3* strandOut)
                 }
                 const float floorZ = floorUnder(eye);
                 const float eyeZ   = floorZ + 46.f;
-                if (!openAir(glm::vec3{eye.x, eye.y, eyeZ + 12.f}) || !openAir(glm::vec3{eye.x, eye.y, floorZ + 4.f}))
+                if (!openAir(glm::vec3{eye.x, eye.y, eyeZ + 12.f}) || !openAir(glm::vec3{eye.x, eye.y, floorZ + 4.f}) ||
+                    target.z - floorZ > 160.f)
                 {
                     continue;
                 }
-                // (a lit one: in the dark there is nothing to see)
+                // (in sight from your eyes: open air along the line)
+                const glm::vec3 from{eye.x, eye.y, eyeZ};
+                bool            seen = true;
+                for (int k = 1; k < 6 && seen; ++k)
+                {
+                    seen = openAir(from + (target - from) * (static_cast<float>(k) / 6.f));
+                }
+                if (!seen)
+                {
+                    continue;
+                }
+                // (the most lit first: in the dark there is nothing to see; then near your eyes' height)
                 const float lum   = s.lightWidth.x + s.lightWidth.y + s.lightWidth.z;
-                const float score = za::fabs(target.z - eyeZ) + static_cast<float>(pi - first) * 8.f +
-                                    (lum < 0.9f ? 100.f : 0.f);
+                const float score = -za::min(lum, 4.f) * 40.f + za::fabs(target.z - eyeZ) * 0.5f +
+                                    static_cast<float>(pi - first) * 2.f + (lum < 0.6f ? 400.f : 0.f);
                 if (score < best)
                 {
                     best       = score;
@@ -1717,8 +1729,8 @@ bool gotoStrand(const int nth, glm::vec3* strandOut)
         *strandOut = bestRoot;
     }
     Con_Printf(
-        "vr_moss_goto: strand at %.0f %.0f %.0f (its face's light %.2f %.2f %.2f), its lower part %.0f units off "
-        "your eyes' height\n",
+        "vr_moss_goto: strand at %.0f %.0f %.0f (its face's light %.2f %.2f %.2f), score %.0f (lower: more lit, nearer "
+        "your eyes' height)\n",
         bestRoot.x,
         bestRoot.y,
         bestRoot.z,
