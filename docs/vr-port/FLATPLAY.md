@@ -345,7 +345,13 @@ in a frame, twice: the crouch "instant" in his note). `hull::localEyeCap` answer
 and the biggest step each took against what the ease allows; `flatcrouch_test`. It also traces the drawn main gun in the
 view (`flatcrouchdrawn:`), and on its sights throughout judges it (`flatcrouchsight:`, at most 0.15 units and 1 degree a
 frame; `flatadscrouch_test.sh`). Flatscreen, a gun on its sights and its hand are not pushed by the body's own collision
-(adscrouch: the crouched torso blocked the sighted hand and jolted the gun across the view).
+(adscrouch: the crouched torso blocked the sighted hand and jolted the gun across the view). Off the sights (hipfire,
+and the zoom-only guns aimed) the gun follows the eye's crouch ease: through the crouch key's ease the shoulders and
+the torso the hands are posed against are the standing and the fully crouched body's, each off its own eye, blended by
+the share (the body's own crouch folds its trunk forward once the pelvis reaches the squat floor, near the crouch's
+end, which carried the gun 3 units forward and up in five frames), and the rest pose's crouched offsets move with the
+share at once, not eased again (hipcrouch). The trace judges such a run as `hipfire` (at most 0.25 units a frame, and
+0.1 in total while the share stands still).
 
 **The keys the mode reads, and an old config's binds.** The mode reads its keys itself (above), so a bind on the
 same key ran as well: an old config's `bind e +moveup` swam up as E leant, `bind 3 "impulse 3"` picked the third

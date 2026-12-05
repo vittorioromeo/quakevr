@@ -26905,3 +26905,40 @@ button keeps its words ("Mouse 4") and gets the icon of that button.
   drops it (unmarked). Tests: vr_ctrlicons_test flat 35/0, VR 39/0 (+3: the mark kept, its picture, unmarked);
   ctrlicons_test.sh 6/0; vr_msgtokens_test flat 14/0; bindpanel_test 39/0. Pictures (worktree scratch/):
   keycaps2_before.png, keycaps2_after.png (1:1 board, visor centre print, reminder; the board 3x).
+## hipcrouch: flatscreen, a hipfire gun stays put in the view at a crouch's end (branch agent/hipcrouch, 2026-12-05)
+
+adscrouch's open item: flatscreen, hipfire guns and the zoom-only nailgun and rocket launcher moved about 3 units forward
+and up over five frames near a crouch's end (and back when standing up). His answer: "Yes" to chasing it.
+**Cause** (traced stage by stage through `handOnBody`, the eye-relative hand at each step): the flat hands are posed off
+the body's rest shoulders (`avatar::restShoulders`, solveTorso), and the body's crouch isn't linear in the eye's drop.
+At a crouch share of about 0.81 the pelvis reaches the squat floor (`crouchedZ = max(..., squatZ)`), and the rest of the
+eye's drop folds the trunk forward. Over the crouch's last five frames that carries the shoulders 2.7 units forward and
+1.6 up off the eye, and the gun moves with them (1.15 units in one frame). Standing up does the same in reverse.
+Two smaller parts of the same mismatch:
+- The super shotgun's stock clearance (`handOnBody`, against `torsoCaps`) sees the folding chest and pushes the gun a
+  unit forward in three frames.
+- The rest pose's crouched offsets (Gun Forward/Down Crouched, crouch gun fwd/up/out), already eased by the crouch share,
+  were eased again by handEase in `fs().local`. The gun kept rising 0.4 units for 20 frames after the crouch ended and
+  lagged a unit behind standing up.
+Not the arm's hold, the body collision, sway or bob (sway is the jump's own kick, below).
+**Fix** (flatscreen only, the player's own pose; a headset never runs poseHands' flat path):
+- `crouchEnds` / `crouchEaseShoulders` / `torsoCapsEased` (vr_flatplay.cpp): while the crouch key's share is between 0
+  and 1, the body the hands are posed against is solved stood up and fully crouched, each off its own eye. Its shoulders
+  and torso capsules are blended off the eye by the share, so they follow the eye's ease. Standing, fully crouched, lying
+  down, sliding and bots: the body as it is. This costs two extra torso solves per pose, during the transition only.
+- `fs().local`: what the crouch share changed of the rest since the pose before is applied at once (`restAtRatio`,
+  targetOffset at the old share). The rest still eases toward everything else as before.
+The drawn body is unchanged; only the hands' targets moved. Result (e1m1, shotgun, level): in the view the gun now goes
+monotonically from its standing place to its crouched one on the eye's own curve: 1.6 forward, 0.75 out, 1.05 up all
+told, at most 0.17 a frame, and still once the crouch ends.
+**Crouch-jump:** hipfire, the take-off dips the gun 1.4 units in the view and back. That is the step's sway
+(`vr_flat_sway`: a change of velocity kicks the hands the other way), a designed look and already a tunable, not the
+crouch. The hipfire crouch-jump cases turn it off to judge the crouch alone.
+**Probe/test:** `vr_flat_crouch_trace`'s `flatcrouchsight:` line now judges a trace that never touched the sights:
+`hipfire, gun step at most X ... Y while the crouch is still: PASS` (at most 0.25 a frame, and 0.1 in total while the
+share stands at 0 or 1). `Misc/quakevr/flatadscrouch_test.sh` adds hipfire shotgun and super shotgun (level and 10 up),
+judges the aimed nailgun and rocket launcher as hipfire, and adds hipfire crouch-jumps: 36/0 on e1m1 and vrstart. With the
+fix disabled (same probe): 16/20, every hipfire and zoom-only case FAILs (1.12-1.16 a frame, 0.76-1.14 while still); the
+sighted ones pass either way. Strips: scratch/hipcrouch_before.png, _after.png (hipfire shotgun, frames 12-30 of the
+crouch, every other frame). In the gun's quarter, the difference between tiles is 3.4-3.9 before around the share's 0.81,
+2.3-3.4 after, falling to 0.8 at the end.
