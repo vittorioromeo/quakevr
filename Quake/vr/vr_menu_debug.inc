@@ -578,6 +578,10 @@ za::Vector<Item> pageDebugGrass()
         command("Grass: Print Hands", "vr_grass_hand_info")
             .help("vr_grass_hand_info: each hand's benders in the grass (the hand and what it holds), the shapes it "
                   "splatted last frame and its crush."),
+        command("Grass: Watch Still Bodies' Grass", "vr_grass_bendwatch")
+            .help("vr_grass_bendwatch [frames] [radius]: once every physics body within 200 u of you (crates, corpses, "
+                  "ragdolls' limbs) lies still, the blade under each is watched for 288 frames: it must hold still (no "
+                  "flicker or jitter). Its verdict in the console: steady or JITTER, the most a blade moved in a frame."),
         command("Grass: Light Style Test", "vr_grass_style_test")
             .help("vr_grass_style_test [map]: loads e1m3; every blade must carry its floor's light styles; the style "
                   "most of its grass sits under is set dark, then bright: the grass must follow the floor's light under "

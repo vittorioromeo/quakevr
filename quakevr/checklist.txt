@@ -12,6 +12,7 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+Flat-screen or VR: Grass under ragdolls holds still: five monsters die on e1m1's grass ahead; once their ragdolls lie still, the blades crushed under them stay put (no flicker or jitter every frame); Debug > Grass > Watch Still Bodies' Grass prints "steady" {tags:grass,ragdoll} {test:grass_ragdolls_e1m1}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}

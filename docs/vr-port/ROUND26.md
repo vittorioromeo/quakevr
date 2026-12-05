@@ -24596,6 +24596,41 @@ gles_render_test 16/5 (the 5 known on next).
 its font atlas only when it changes, and vr_imgui.cpp only saves and restores the state; Ironwail's lightmaps go up
 whole at load, the brush runtime's slots (vr/iw/r_brush_runtime.c) and the other VR textures are tight already.
 
+## grassjit: the grass crushed under ragdolls holds still (no jitter every frame) (branch agent/grassjit, 2026-12-05)
+
+His report: crushed tufts under a few ragdolls in e1m1 flickered every frame instead of settling. Reproduced and fixed.
+- **Cause** (vr_grassbend.cpp): a still circle (the same key within REFRESH, 0.075 s) is skipped, its texels holding. A
+  ragdoll's limbs overlap and came to rest at different frames, so each refreshed at its own frame: a texel under several
+  limbs was rewritten with only the limbs due that frame (bendfix made a frame's sum stand alone: before it, the sum was
+  added onto the carried value, so the crush only ever grew and held). The crush, its bottom (a limb on another limb is
+  higher: the blade's onTop share drops) and the push changed from frame to frame: e1m1's blades went 75 -> 88 -> 75 deg
+  every few frames for good. Not bisected (the mechanism is clear from the code and the trace).
+- **Fix**: the frame's shapes are kept till frameEnd (resolve). A still circle overlapping a shape splatted this frame
+  (its texel box's 8-texel cells, transitively) is splatted too, so a texel's sum is always every shape over it, and its
+  refresh falls in step with its neighbours' (a settled pile refreshes together, every REFRESH). A frame's touched texels
+  are written once at its end (finalize), and not at all when unchanged and written within REFRESH (a pulled-in pile
+  sends nothing new). A tie of crush takes the lower bottom (order-independent). A circle slower than 3 u/s is still
+  (STILL_SPEED: no lean to where it creeps, the same key; a resting ragdoll's speed flickers under 2 u/s). The recent
+  table is two-way, 4096 slots (1024 one-way: a pile's ~100 circles nearly always had a colliding pair, each splatted
+  every frame, pulling the whole pile in), emptied with the map (clearAll: a map loaded again at the same clock found
+  its circles still there and skipped them). Outside a frame (vr_grass_test's direct splats) a shape resolves at once.
+- **vr_grass_bendwatch [frames] [radius] [print]** (Debug > Grass: Watch Still Bodies' Grass): once every physics body
+  within the radius lies still (under 2 u/s for 36 frames), the blade under each is watched: its moves (> 0.5 deg a
+  frame), back-and-forths (a move one way then the other the next frame: jitter) and the worst blade's last angles;
+  blades a moving body reaches are not counted that frame (the grass follows the body). Verdict `steady` (at most 2
+  back-and-forths a blade) or `JITTER`, and the bend map's cost a frame. `print` N: the first N moves with their texel.
+- **vr_grass_test** new case: a still pile of 8 crushers at different heights, first splatted 2 frames apart (a
+  ragdoll's limbs settling), watched 144 frames: on next 3.54 deg a frame, 48 moves (FAIL); now 0.00, 0 moves. 84/0.
+- **e1m1 ragdolls** (scene grass_ragdolls_e1m1: 5 monsters killed on the grass, 32 bodies), bendwatch 432 frames, runs
+  differ (the physics): old bend map 89 / 712 / 406 / 397 back-and-forths (one blade up to 111), JITTER every run; now
+  0 / 0 / 2 / 0 / 0 / 1 / 0 (one run 5, one blade 3: two blades 20-30 u from your feet, under your own feet's and
+  hands' shapes and two crushers 17 u apart in height, a slow spring-back then a re-crush; left open). Two consecutive
+  frames' screenshots of the ragdolls on the grass (wind 0): 337 of 518k pixels differ (the hands).
+- **Cost** (headless, the 5-ragdoll scene, the mean over 432 frames): splat 0.37-0.45 ms, 1.2k texels written, 115-144
+  KB sent a frame; the old bend map's single frames there: 0.30-0.32 ms, 3.8-4.9k texels, 165-190 KB. The CPU splat is
+  up ~0.1 ms in this heavy scene (a pile is splatted whole when any of it moves or refreshes), the writes and uploads
+  down. Not a timing-grade measurement (no --exclusive).
+- vr_grass_hand_test 10/0.
 ## flathand3: the button hand strafing along a row stays out and glides, never back to the chest (branch agent/flathand3, 2026-12-05)
 
 His flat note 2026-12-05: strafing along vrstart's campaign buttons "the hand will appear a bit jittery"; "when the
