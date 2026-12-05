@@ -54,6 +54,8 @@
         open("Grass", pageIndex(pageDebugGrass))
             .help("The grass's tools: Texture Marks (the texture you aim at: grass, grout weeds or nothing), go to it, "
                   "its mask, info, traces and tests."),
+        open("Ambient", pageIndex(pageDebugAmbient))
+            .help("The ambient effects' tools: cobwebs and flies: where they are, go to one, tear or burn it, tests."),
         open("Logging", pageIndex(pageDebugLogging))
             .help("Printed as it happens: shots and damage, throws, climbing, swimming, the hook, wounds, physics; trace files."),
         open("Profiling and Memory", pageIndex(pageDebugProfiling))
@@ -610,6 +612,42 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_test [grassy map] [plain map]: loads the grassy map, the plain one and the grassy one again; "
                   "checks every blade is on a floor of a matched texture (never a wall, sky or liquid), that the blades "
                   "at your feet bend and a blast's ring does, then that Grass off frees everything."),
+    };
+}
+
+// Debug > Ambient (ambwebs): the cobwebs' and the flies' tools and numbers.
+za::Vector<Item> pageDebugAmbient()
+{
+    return {
+        header("Cobwebs"),
+        infoLine(qvr::ambwebs::pageLine, 0),
+        infoLine(qvr::ambwebs::pageLine, 1),
+        infoLine(qvr::ambwebs::pageLine, 2),
+        toggle("Cobwebs: Show Them", "vr_amb_webs_show")
+            .help("vr_amb_webs_show: every web drawn bright and opaque: green whole, red torn or burnt."),
+        command("Cobwebs: Go to the Nearest", "vr_amb_webs_goto")
+            .help("vr_amb_webs_goto [0 corner, 1 door frame, 2 beam gap]: you stand in front of the nearest web, "
+                  "looking at it (noclip on: noclip 0 to walk)."),
+        command("Cobwebs: Go to a Door Frame's", "vr_amb_webs_goto 1"),
+        command("Cobwebs: Go to a Beam Gap's", "vr_amb_webs_goto 2"),
+        command("Cobwebs: Tear the Nearest", "vr_amb_webs_tear")
+            .help("vr_amb_webs_tear: the nearest whole web torn through its middle: watch the pieces flutter, then "
+                  "hang (Tunables > Graphics > Ambient > Cobwebs: Tear rows)."),
+        command("Cobwebs: Burn the Nearest", "vr_amb_webs_burn")
+            .help("vr_amb_webs_burn: the nearest web set on fire from a corner: a glow runs across it, then it is gone."),
+        command("Cobwebs: Info", "vr_amb_webs_info").help("vr_amb_webs_info: the map's webs, drawn, torn, cost."),
+        command("Cobwebs Test", "vr_amb_webs_test")
+            .help("vr_amb_webs_test [map]: loads e1m2; webs placed in the open; a shot and your body tear them; an "
+                  "explosion burns one; the same webs again on a reload; Cobwebs Off frees them. Verdict in the console."),
+        header("Flies"),
+        infoLine(qvr::ambflies::pageLine, 0),
+        infoLine(qvr::ambflies::pageLine, 1),
+        toggle("Flies: Show Them", "vr_amb_flies_show").help("vr_amb_flies_show: the flies drawn big and red."),
+        command("Flies: Grunt Corpse Ahead", "god; notarget; vr_test_spawn 0; impulse 241; wait; wait; wait; vr_test_kill 1")
+            .help("A grunt put ahead of you and killed: its flies come after Delay (Tunables > Graphics > Ambient > Flies)."),
+        command("Flies Test", "vr_amb_flies_test")
+            .help("vr_amb_flies_test [map]: loads e1m1, kills a grunt ahead: its flies come after the delay, stay round "
+                  "it, scatter as you come near, settle, go with the corpse; Flies Off frees them. Verdict in the console."),
     };
 }
 

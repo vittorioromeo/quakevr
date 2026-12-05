@@ -3642,3 +3642,30 @@ QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the 
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)
+QVR_TUNABLE(vr_amb_webs_density, "1") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
+QVR_TUNABLE(vr_amb_webs_size, "1") // cobwebs: their size, times (a corner web about 20..44 units along each wall)
+QVR_TUNABLE(vr_amb_webs_alpha, "0.45") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
+QVR_TUNABLE(vr_amb_webs_bright, "0.75") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
+QVR_TUNABLE(vr_amb_webs_dark, "0.55") // cobwebs: the brightest a spot's baked light may be (1: Quake's normal full light) for a web on a clean metal or tech wall; old stone, wood and brick take up to twice it
+QVR_TUNABLE(vr_amb_webs_distance, "1100") // units: webs drawn this far (faded over the last fifth)
+QVR_TUNABLE(vr_amb_webs_spacing, "72") // units: the least distance between two webs
+QVR_TUNABLE(vr_amb_webs_corners, "1") // cobwebs in corners where two walls meet a ceiling (0 off)
+QVR_TUNABLE(vr_amb_webs_doors, "1") // cobwebs in the upper corners of door frames and openings (0 off)
+QVR_TUNABLE(vr_amb_webs_beams, "1") // cobwebs hung between close beams (or a narrow gap under a ceiling) (0 off)
+QVR_TUNABLE(vr_amb_webs_sway, "1") // cobwebs: their slow drift in the air, times (0 still)
+QVR_TUNABLE(vr_amb_webs_tear, "1") // cobwebs: you, monsters and shots passing through tear them (0: nothing tears them)
+QVR_TUNABLE(vr_amb_webs_hole, "0.45") // cobwebs: the hole a pass tears, as a share of the web's size (plus the passer's size)
+QVR_TUNABLE(vr_amb_webs_flutter, "2.5") // s: torn pieces flutter this long, then hang still
+QVR_TUNABLE(vr_amb_webs_burn, "120") // units: an explosion burns the webs this near it; flames (a burning body, a torch, a fireball) burn those within a third of it
+QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
+QVR_TUNABLE(vr_amb_flies_count, "1") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
+QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
+QVR_TUNABLE(vr_amb_flies_size, "0.45") // units: a fly's size (a dark speck)
+QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
+QVR_TUNABLE(vr_amb_flies_speed, "1") // flies: how fast they buzz about, times
+QVR_TUNABLE(vr_amb_flies_scatter, "56") // units: something moving this near a swarm's body (you, your hands, a monster, a shot), or the body hit, scatters its flies
+QVR_TUNABLE(vr_amb_flies_settle, "4") // s: scattered flies come back and settle again after this
+QVR_TUNABLE(vr_amb_flies_near, "10") // units: flies never come nearer your eyes than this (they veer off)
+QVR_TUNABLE(vr_amb_flies_distance, "900") // units: swarms this far are drawn (and heard nearer)
+QVR_TUNABLE(vr_amb_flies_volume, "0.22") // flies: their buzz's volume (0 silent)
+QVR_TUNABLE(vr_amb_flies_gibs, "1") // flies come to gibs and heads too (0: corpses only)

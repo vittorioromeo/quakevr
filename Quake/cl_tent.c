@@ -201,6 +201,7 @@ void CL_ParseTEnt (void)
 		R_RunParticleEffect (pos, vec3_origin, 0, 10);
 		CL_SeatImpactTE (QVR_DECAL_TE_SPIKE, pos); // QVR: by the surface's material
 		VR_GrassImpulse (pos, 48.f, 0.65f); // QVR: grass blast ripple (vr/vr_grass.cpp)
+		VR_AmbWebsHit (pos, 4.f, false); // QVR: a cobweb it hit torn (vr/vr_amb_webs.cpp)
 		if ( rand() % 5 )
 			S_StartSound (-1, 0, cl_sfx_tink1, pos, 1, 1);
 		else
@@ -222,6 +223,7 @@ void CL_ParseTEnt (void)
 		R_RunParticleEffect (pos, vec3_origin, 0, 20);
 		CL_SeatImpactTE (QVR_DECAL_TE_SUPERSPIKE, pos); // QVR: by the surface's material
 		VR_GrassImpulse (pos, 52.f, 0.7f); // QVR: grass blast ripple (vr/vr_grass.cpp)
+		VR_AmbWebsHit (pos, 4.f, false); // QVR: a cobweb it hit torn (vr/vr_amb_webs.cpp)
 
 		if ( rand() % 5 )
 			S_StartSound (-1, 0, cl_sfx_tink1, pos, 1, 1);
@@ -245,6 +247,7 @@ void CL_ParseTEnt (void)
 		R_RunParticleEffect (pos, vec3_origin, 0, 20);
 		CL_SeatImpactTE (QVR_DECAL_TE_GUNSHOT, pos); // QVR: by the surface's material
 		VR_GrassImpulse (pos, 52.f, 0.7f); // QVR: grass blast ripple (vr/vr_grass.cpp)
+		VR_AmbWebsHit (pos, 4.f, false); // QVR: a cobweb it hit torn (vr/vr_amb_webs.cpp)
 		break;
 
 	case TE_EXPLOSION:			// rocket explosion
@@ -263,6 +266,7 @@ void CL_ParseTEnt (void)
 		CL_SeatHazeTE (pos, 1.f); // heat haze (vr/vr_haze.cpp)
 		VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
 		VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
+		VR_AmbWebsHit (pos, 120.f, true); // QVR: the cobwebs near it burnt (vr/vr_amb_webs.cpp)
 		// QVR END
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
@@ -328,6 +332,7 @@ void CL_ParseTEnt (void)
 		CL_SeatHazeTE (pos, 1.f); // heat haze (vr/vr_haze.cpp)
 		VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
 		VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
+		VR_AmbWebsHit (pos, 120.f, true); // QVR: the cobwebs near it burnt (vr/vr_amb_webs.cpp)
 		// QVR END
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;

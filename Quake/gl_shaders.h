@@ -2404,6 +2404,50 @@ static const char debug3d_fragment_shader[] =
 "	out_fragcolor = in_color;\n"
 "}\n";
 
+// QVR BEGIN: the ambient effects' cobwebs and flies (vr/vr_amb_webs.cpp, vr/vr_amb_flies.cpp; ambwebs)
+// Vertices built on the CPU each frame (a web's small grid, a fly's speck): world position, a uv in the 256 x 64
+// atlas, the light on it (rgb, 0.5: Quake's full light) and its alpha; blended, fogged, toned as the scene.
+static const char ambwebs_vertex_shader[] =
+FRAMEDATA_BUFFER
+"\n"
+"layout(location=0) in vec3 in_pos;\n"
+"layout(location=1) in vec2 in_uv;\n"
+"layout(location=2) in vec4 in_color;\n"
+"\n"
+"layout(location=0) out vec2 out_uv;\n"
+"layout(location=1) out vec4 out_color;\n"
+"layout(location=2) out vec3 out_viewVec;\n"
+"\n"
+"void main()\n"
+"{\n"
+"	out_uv = in_uv;\n"
+"	out_color = in_color;\n"
+"	out_viewVec = in_pos - EyePos;\n"
+"	gl_Position = ViewProj * vec4(in_pos, 1.0);\n"
+"}\n";
+
+static const char ambwebs_fragment_shader[] =
+FRAMEDATA_BUFFER
+"\n"
+"layout(binding=0) uniform sampler2D Tex;\n"
+"\n"
+"layout(location=0) in vec2 in_uv;\n"
+"layout(location=1) in vec4 in_color;\n"
+"layout(location=2) in vec3 in_viewVec;\n"
+"\n"
+"layout(location=0) out vec4 out_fragcolor;\n"
+"\n"
+"void main()\n"
+"{\n"
+"	vec4 t = texture(Tex, in_uv);\n"
+"	float a = t.a * in_color.a;\n"
+"	if (a < 0.004)\n"
+"		discard;\n"
+"	vec3 c = ApplyFog(t.rgb * in_color.rgb * 2.0, in_viewVec);\n"
+"	out_fragcolor = vec4(QvrSceneTone(c), a);\n"
+"}\n";
+// QVR END
+
 // QVR BEGIN: procedural 3D grass (vr/vr_grass.cpp)
 ////////////////////////////////////////////////////////////////
 //

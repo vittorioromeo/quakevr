@@ -909,6 +909,16 @@ int aaRowsState()
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
         grassRow(),
         row(opt::vr_flat_model_fov).flatOnly().advanced(),
+        // Ambient life (ambwebs, his words 2026-12-05: "highly customizable and toggleable"): a row each; their
+        // details in Debug > Tunables > Graphics > Ambient
+        header("Ambient"),
+        cycle("Cobwebs", vr_amb_webs, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("Faint cobwebs in dark corners, door frames and between close beams on old stone and wood; they "
+                  "catch your torch's light, tear when you, a monster or a shot goes through and burn in fire. Low: "
+                  "fewer, simpler; High: more, smoother. Low on the Quest as shipped."),
+        cycle("Flies", vr_amb_flies, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("A small swarm of flies buzzing round corpses and gibs a few seconds after they come to rest; they "
+                  "scatter when something moves near and settle again. Low: 4 swarms at most; Medium 8; High 16."),
     };
 }
 

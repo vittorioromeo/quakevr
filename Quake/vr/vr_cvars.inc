@@ -2994,6 +2994,21 @@ QVR_CVAR(vr_grass_mark_low, "0", CVAR_NONE)                 // Debug > Grass > T
 QVR_CVAR(vr_grass_mark_density, "1", CVAR_NONE)             // Debug > Grass: the aimed texture's density, times
 QVR_CVAR(vr_grass_mark_height, "1", CVAR_NONE)               // Debug > Grass: the aimed texture's blade height, times
 QVR_CVAR(vr_grass_mask_show, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's grout mask shown in the world (dots on its line texels round where you aim)
+// Ambient life (ambwebs, his words 2026-12-05: "highly customizable and toggleable ... highly efficient and performant like
+// we did for the grass"): Options > Display and Graphics > Ambient, each 0 Off, 1 Low, 2 Medium, 3 High. Low on the Quest.
+#ifdef __ANDROID__
+#define QVR_AMB_WEBS_DEFAULT "1"
+#define QVR_AMB_FLIES_DEFAULT "1"
+#else
+#define QVR_AMB_WEBS_DEFAULT "2"
+#define QVR_AMB_FLIES_DEFAULT "2"
+#endif
+QVR_CVAR(vr_amb_webs, QVR_AMB_WEBS_DEFAULT, CVAR_ARCHIVE)   // cobwebs in dark corners, door frames and between close beams; torn passing through, burnt by fire (vr_amb_webs.cpp; tuning: Debug > Tunables > Graphics > Ambient > Cobwebs)
+QVR_CVAR(vr_amb_flies, QVR_AMB_FLIES_DEFAULT, CVAR_ARCHIVE) // flies buzzing round corpses and gibs a few seconds after they come to rest; scattered by movement (vr_amb_flies.cpp; tuning: Debug > Tunables > Graphics > Ambient > Flies)
+#undef QVR_AMB_WEBS_DEFAULT
+#undef QVR_AMB_FLIES_DEFAULT
+QVR_CVAR(vr_amb_webs_show, "0", CVAR_NONE)  // Debug > Ambient > Cobwebs: every web drawn bright and opaque (where they are; torn ones red)
+QVR_CVAR(vr_amb_flies_show, "0", CVAR_NONE) // Debug > Ambient > Flies: the flies drawn big and red (where the swarms are)
 QVR_CVAR(vr_positional_damage, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_hit_head_priority, "1", CVAR_ARCHIVE | QVR_RULE)      // where the contacted point lies in more than one body zone, the head's zone decides it (0: the limb/leg zones claim it first)
 QVR_CVAR(vr_headshot_sound, "1", CVAR_ARCHIVE | QVR_OWN)      // volume of the tick on a headshot (0 off)

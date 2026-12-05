@@ -580,9 +580,12 @@ static void GL_CreateShadersAll (void)
 				// QVR END
 
 	glprogs.debug3d = GL_CreateProgram (debug3d_vertex_shader, debug3d_fragment_shader, "debug3d");
+	// QVR BEGIN: the grass's and the ambient effects' programs
 	glprogs.grass = GL_CreateProgram (grass_vertex_shader, grass_fragment_shader, "grass"); // QVR: vr/vr_grass.cpp
 	glprogs.grass_shadow = GL_CreateProgram (grass_vertex_shader, NULL, "grass shadow|GRASS_SHADOW 1"); // QVR: vr/vr_grass.cpp (grassshade)
 	glprogs.grass_contact = GL_CreateProgram (grass_contact_vertex_shader, grass_contact_fragment_shader, "grass contact"); // QVR: vr/vr_grass.cpp (grassshade)
+	glprogs.ambwebs = GL_CreateProgram (ambwebs_vertex_shader, ambwebs_fragment_shader, "ambwebs"); // QVR: vr/vr_amb_webs.cpp, vr/vr_amb_flies.cpp
+	// QVR END
 
 	glprogs.clear_indirect = GL_WorldUnlitForms () // QVR: the ES profile's clears the world's lit commands too (C4v; the PC's with vr_gl_pc_forms 4)
 		? GL_CreateComputeProgram (clear_indirect_compute_shader, "clear indirect draw params|QVR_LITSPLIT 1")

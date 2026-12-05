@@ -1,0 +1,57 @@
+// vr_amb_webs.hpp -- cobwebs (ambwebs; his request 2026-12-05: "Cobwebs: in concave corners (wall-wall-ceiling), door frames
+// and between close beams on dark/old textures ... translucent strands ... faint, catching the flashlight. They tear when
+// you, a monster or a projectile passes through ... burn with fire"; docs/vr-port/ROUND26.md, "ambwebs").
+//
+// - Placed once a map (prewarm, or the first draw), deterministic per map: the world's face corners are gathered with the
+//   faces meeting at each; a corner where a ceiling and two walls meet (concave: short traces from just inside it hit all
+//   three) gets a corner web across it, the top corner of an opening (a ceiling and a jamb, the wall's face turning away)
+//   a door-frame web, a ceiling's edge with a facing wall 12..64 units across (close beams, a narrow gap) a hanging
+//   sheet. Only where it is dark enough (the baked light there; old stone, wood and brick or a dark texture allow more
+//   light than clean metal and tech), then by a hash of the map and the corner against the density, kept apart.
+// - Drawn in the translucent pass (after the particles: VR_DrawSceneTranslucent) as one draw: every web near enough
+//   built on the CPU once a frame as a few triangles (a small grid: they sag, sway and flutter), lit per vertex by
+//   the baked light at its light styles' levels and the dynamic lights (a spot's cone: your torch lights only what is
+//   in its beam), from a 256 x 64 atlas of webs drawn at start from the Quake palette's greys.
+// - Torn by what passes through (you, your hands, monsters, shots, impacts): a hole where it went, the pieces round it
+//   flutter (vr_amb_webs_flutter) then hang; burnt by explosions and flames (a quick glow, then gone). Client state,
+//   from what this client sees (MP: the same on every client that saw the same things); a new map starts whole.
+// - vr_amb_webs_test, vr_amb_webs_info, vr_amb_webs_goto; Debug > Ambient > Cobwebs.
+#pragma once
+
+#include "Zancle/Base/IntTypes.hpp"
+#include <glm/vec3.hpp>
+
+namespace qvr::ambwebs
+{
+
+// A vertex of the ambient effects' one program (glprogs.ambwebs): world position, atlas uv, colour (rgb lit, a alpha).
+struct Vertex
+{
+    float  pos[3];
+    float  uv[2];
+    za::U8 rgba[4];
+};
+
+void init();     // commands (once at client init)
+void prepare();  // the map's webs placed now (VR_NewMap prewarm)
+void shutdown(); // the GL objects freed (video shutdown)
+// The translucent pass (VR_DrawSceneTranslucent): the webs, then the flies (vr_amb_flies.cpp, through drawVertices).
+void drawTranslucent();
+// An explosion (burn) or a shot's impact at `pos` (cl_tent.c): the webs within `radius` burnt, or torn where it hit.
+void hit(const glm::vec3& pos, float radius, bool burn);
+// Once a frame (vr_view.cpp, the hands posed): your hands tear the webs they go through.
+void handsFrame(bool valid, const glm::vec3& off, const glm::vec3& main);
+// Your hands this frame (vr_amb_flies.cpp: they scatter the flies); false if not posed.
+bool handPositions(glm::vec3 out[2]);
+// vr_amb_webs_test's steps, once a host frame.
+void testFrame();
+// Debug > Ambient > Cobwebs: its status lines (0 the map's webs, 1 drawn and cost, 2 torn and burnt).
+[[nodiscard]] const char* pageLine(int line);
+
+// For vr_amb_flies.cpp: the program bound with the atlas and these vertices drawn as triangles (blended, no depth
+// write); the atlas cell of a round speck (uv 0..1 in it mapped by cellUv).
+void                 drawVertices(const Vertex* v, int count);
+void                 cellUv(int cell, float u, float v, float out[2]);
+inline constexpr int CELL_SPECK = 3;
+
+} // namespace qvr::ambwebs

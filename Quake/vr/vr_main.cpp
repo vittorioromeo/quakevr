@@ -263,6 +263,8 @@
 #include "vr_autopump.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_grass.hpp"
+#include "vr_amb_flies.hpp"
+#include "vr_amb_webs.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_water.hpp"
@@ -2359,6 +2361,8 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"detail textures", detail::prepare},
     {"liquids", water::prepare},
     {"grass", grass::prepare},
+    {"cobwebs", ambwebs::prepare}, // ambient: cobwebs placed (vr_amb_webs.cpp)
+    {"flies", ambflies::prepare},  // ambient: the flies' buzz (vr_amb_flies.cpp)
     {"view models", view::prepareModels},
     {"torch", flashlight::prepare},
     {"casings", shells::prepare},
@@ -2730,6 +2734,8 @@ extern "C" void VR_Init()
     particles::init();
     decals::init();
     grass::init();
+    ambwebs::init();  // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
+    ambflies::init(); // vr_amb_flies_test (vr_amb_flies.cpp)
     client::init();
     server::init();
     view::registerDiagCommands(); // vr_dumpview, vr_grasp_*, vr_hotspot_fit... (vr_view_diag.cpp)
@@ -2920,6 +2926,7 @@ extern "C" void VR_Shutdown()
     imgprefetch::shutdown(); // (the decoding tasks finished)
     ao::shutdown();          // (the models' occlusion bakes, VR or not)
     grass::shutdown();
+    ambwebs::shutdown();
     gpustats::stop();
     finishMemLog();         // (the last row written, the VRAM reads finished)
     highlights::shutdown(); // a log still open: its JSON and EDL written
@@ -3704,6 +3711,8 @@ extern "C" void VR_HostFrameEnd()
     qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
     qvr::grass::testFrame();        // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
+    qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
+    qvr::ambflies::testFrame();     // vr_amb_flies_test's steps (vr_amb_flies.cpp)
     qvr::mapinstall::poll();        // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::configsave::poll();        // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
     qvr::proposedefaults::frame();  // vr_propose_defaults's review file, once the menu pages are built (a few frames)

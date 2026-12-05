@@ -9,6 +9,7 @@
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_particles.hpp"
+#include "vr_amb_webs.hpp"
 #include "vr_tracy.h"
 #include "vr_units.hpp"
 #include <glm/vec2.hpp>
@@ -2295,6 +2296,7 @@ void logFrame(const gfx::ParticleSplit& split, const int viewport[4], bool half)
 // against the scene.
 extern "C" void VR_DrawSceneTranslucent()
 {
+    qvr::ambwebs::drawTranslucent(); // the cobwebs and the flies (vr_amb_webs.cpp, vr_amb_flies.cpp)
     QVR_GPU_PROFILE("vr particles");
     using namespace qvr;
     using namespace qvr::particles;
