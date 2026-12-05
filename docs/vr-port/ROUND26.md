@@ -23438,3 +23438,57 @@ Phase B of the grassv2 design (streamed generation). Three steps plus a bend-map
   -1247, looking 35 down; scratch/grasslight_shots.sh + grasslight_compose.py), the light the torch adds (on minus off,
   grey levels), before -> after: VR middle 30.3 -> 26.2, sides 10.7 -> 2.4; flat middle 31.7 -> 22.6, bottom corners
   10.3 -> 2.4; a test point light (vr_test_dlights 1 250 40) unchanged (45.9 / 45.6). Checklist scene grass_torch_e1m3.
+
+## grassburn: fire burns the grass, and the burn stays (branch agent/grassburn, 2026-12-05)
+
+Phase C of the grassv2 design (the burn map). First, on clean origin/next (grassstream and grasslight merged together):
+vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing to fix.
+- **What burns** (vr_grassburn.{hpp,cpp}): an explosion (TE_EXPLOSION, TE_EXPLOSION2: cl_tent.c's VR_GrassBurn next to
+  the blast ring) burns a circle of **vr_grass_burn_blast** (72 u) on the floor under it, the sphere's cut: smaller the
+  higher it went off, nothing with no floor within the radius, under water or from inside solid. A flame on the floor
+  (progs/flame2.mdl: burning bodies' and crates' flames, vr_burning.cpp; flame.mdl; lavaball.mdl), checked every 0.1 s
+  of cl.time over the visible entities, burns **vr_grass_burn_flame** (14 u, times its size) when its bottom is within
+  16 u of the floor (wall torches, braziers' flames and fireballs in the air: nothing). Lava pools' edges (the up-facing
+  SURF_DRAWLAVA faces' edges, a point each 8 u) burn **vr_grass_burn_lava** (24 u) into a fixed layer, scanned once a
+  map (e4m5: 8 chunks, 1385 cells, 0.17 ms). Each circle full over most of it with a ragged edge (each cell's own
+  hashed noise). Fire never spreads.
+- **Stored** sparsely: a 256 u chunk (vr_grass.cpp's) only once something burnt grass in it (and only chunks with grass
+  faces: hasGrassChunk), 32 x 32 cells of 8 u, a byte each, twice (the events' and the lava's): 2 KB a chunk. A cell
+  keeps the most any burn gave it (max: the order of events does not matter).
+- **Shader** (grass_vertex_shader): one bilinear read of a 1024 x 1024 R8 texture (1 MB, made at the first burn) on unit
+  1: a window of 32 x 32 chunks round the view (beyond Grass Distance's 2400 most), each chunk in a fixed 32 x 32 tile
+  (its key mod 32, GL_REPEAT), so moving sends only the tiles of burnt chunks entering (or zeros over a tile that held
+  some): 1 KB each. A burnt blade: **vr_grass_burn_height** (0.4) of its height, leaning over **vr_grass_burn_lean**
+  (50 deg) more, **vr_grass_burn_still** (0.85) of the wind, push and crush taken away, scorched brown then charred black
+  (**vr_grass_burn_dark** 1). Kelp is never burnt. GrassUBO gained GrassBurn0/1.
+- **Regrowth** (**vr_grass_burn_regrow**, s from burnt to grown, default 0: never): a step every 0.5 s of cl.time;
+  emptied chunks freed; lava edges never regrow.
+- **Determinism / MP**: client-side like the bend map; nothing new is sent. Clients agree because every input is the
+  same on each: the explosions' temp entities (broadcast to all), the floor traced in the same world model, the lava
+  from the map, flames from the same entity origins, regrowth ticks on the server's clock, the ragged edge hashed from
+  world cells, and max makes the order irrelevant (vr_grass_burn_test: two blasts either way round, the same hash).
+  Exceptions: a client that misses an unreliable broadcast (packet loss) or joins later lacks those burns; a flame only
+  burns for a client that sees it (in its PVS: anyone near enough to see the grass).
+- **Savegames**: not saved. The burn map is client state and the .sav is the server's; saving it would mean a sidecar
+  file per save (cheap in bytes: 2 KB a burnt chunk) but new save/load plumbing: not done (a BACKLOG candidate). A
+  loaded game has no burns but its lava edges.
+- **Debug > Grass**: Show the Burn Map (vr_grass_burn_show: blades dimmed, orange the burn), Burn Here
+  (vr_grass_burn_here [scale]: a rocket's burn 96 ahead at your feet's height), Burn Test. vr_grass_burn_clear.
+  vr_grass_info prints the map (chunks, lava chunks and cells, MB, blasts and flame burns, tiles sent). Tunables >
+  Graphics > Grass: the 8 Burn rows. menu_paths.txt regenerated.
+- **Test** vr_grass_burn_test [map] (default e1m3; `-QuitOn "vr_grass_burn_test: [0-9]+ passed"`): 13/0 plain, under
+  vr_stereo_single 1 (multiview) and -glescompat -glesclipcontrol. Lava scan; an explosion 60 over the grass (half a
+  rocket's radius) burns nothing; two blasts either way round give the same burns; a flame on the floor burns under it
+  (1.00) and not 40 away, one 100 up nothing; the 4x blast at your feet (VR_GrassBurn's path) 1.00 at its middle, 0 past
+  its radius; burns only on grass chunks (7); a smaller blast inside changes nothing; the grass counted on the GPU
+  (samples kept) 3.08M -> 1.20M once burnt (the shader reads it); the texture read back equals the store (0 of 7 tiles
+  differ), and again after the window moved away and back (14 tiles sent); memory 1.02 MB; regrowth 1 s: all grown back.
+  vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0 after.
+- **Screenshots** (scratch/gb_shots_vr.png, e1m3 looking 30 down): before; after Burn Here 1.5 (the grass ahead
+  charred and flat, a ragged edge); the burn map shown.
+- Open: a real grenade fired in a script run (flat-screen) did not fire, so the cl_tent.c hook was proven through
+  VR_GrassBurn itself, not a live TE_EXPLOSION; check it in the game (checklist grass_burn_e1m3). A burn is 2D: grass on
+  a floor right under a burnt ledge's grass (within a chunk) shows the burn too; lava edges are not checked for height.
+  The CPU replica of a blade's bend (interactiveBendAt / bladeSpine) does not know burns (no test needs it). e4m5 shows
+  82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
+  one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).

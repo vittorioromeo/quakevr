@@ -1,0 +1,7 @@
+# grass_burn_e1m3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Burnt grass: e1m3's grassy room, every weapon given
+map e1m3
+god
+cmd impulse 9
+cmd setpos 492 -1247 -127 35 -90 0
+hint Fire a grenade or a rocket into the grass in front of you: where it bursts a ragged circle of grass is left burnt: short, pressed down, charred black, and it no longer sways in the wind or bends round you. The burn stays (it never spreads). Advanced Settings > Debug > Grass > Show the Burn Map tints the burnt blades orange; Burn Here burns a circle ahead of you.
