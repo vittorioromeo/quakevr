@@ -26780,3 +26780,39 @@ saturation/lightness multiplier of the clothes".
   lineup, then Show the Masks); clothhue2_studio_paint.png (brush cursor and flat skin view after a stroke, skin 8);
   clothhue2_studio_vr.png (VR mock, the lineup and the overlay).
 - **Open:** the figures are drawn at the model's native pose and scale 1, a little smaller-looking than a player in game.
+## keycaps: keyboard keys in texts drawn as keycaps, mouse buttons with their icon (branch agent/keycaps, 2026-12-05)
+
+His notes (2026-12-05): keyboard keys named in the world texts in a little key border instead of apostrophes; a mouse
+button keeps its words ("Mouse 4") and gets the icon of that button.
+- **Where keys come from**: only msgtokens' `{key:}` (the tutorial's flat wordings, centre prints): `appendKey`
+  (vr_msgtokens.cpp) now writes a keyboard key as `{cap:<LABEL>}` and a mouse button as `{btn:mouse<n>}<words>`
+  (mouse1..mouse5, mousewheelup, mousewheeldown; "Left Click", "Mouse 4", "Wheel Up"...). Both as wide as the quoted
+  name was ('G' = 3 columns, 'Mouse 4' = icon 2 + 7): no text rewraps, the tutorial map unchanged. No apostrophes
+  around a key left anywhere (grep: no other string quotes a key; vrtutorial_gen.py's width placeholder too).
+- **Keycap token** (vr_ctrlicons.hpp/.cpp): `{cap:<label>}` (up to 16 chars, `{cap:}}` the } key), laid out as
+  " <label> " with a `Cap` (line, column, columns) in `Shown`; `capRects` gives the strokes (a border 3 units in from
+  the room's ends, 2.75 over and under the line, cut corners, a deeper lower lip and a dim line over it: raised).
+  Not an icon: shown whatever vr_ctrlicons is. Renderers: the boards' and tip screens' CRT images (drawBoardImage, in
+  the text's phosphor, dimmed so the CRT glow does not flood the label; a line with a cap or a mouse icon gets 3 font
+  pixels more above and below: text3d `pageLines`/`pageTop`/`pageRows`, so the board is that much taller), the
+  centre print (VR_ExpandMessageTokens marks a cap \1 label \2 in the same room: SCR_DrawCenterString draws it,
+  VR_DrawKeyCap2D) and the visor's / headset's centre popup (visorCenter). Plain renderers (vr_worldtext_crt 0, the
+  hologram: unmarked/plain) show the label alone. The overlay texts (VR Calibration's) lay it out but draw no border
+  (they never name a key).
+- **Mouse glyphs**: quakevr/gfx/vr/glyphs/drawn_mouse_{left,right,middle,m4,m5,wheelup,wheeldown}.png, drawn by
+  make_controller_art.py (`--mouse-only` writes just these) in the drawn glyphs' style (light body, bold dark outline,
+  the button dark; 4 and 5 on the left side, the wheel's turn an arrow). `bindsetup::buttonGlyph` gives them on any
+  device; `bindsetup::mouseGlyphId(key)`. On the boards a mouse icon is 1.9 characters (`tallIconSize`, a cap's height).
+- **Bindings reminder** (flat): a mouse key's row shows its icon then its cap (`BindPanelRow::icons`; main menu panel
+  vr_menuui.cpp and the holster panel vr_gadget_holster.inc); the main menu's caps a pixel border all round and 0.2
+  letter above and below the letters (widths as before: bindpanel_test's letter size kept).
+- **Big font**: no text in it names a key (menu titles and labels): nothing to do.
+- **Tests**: vr_ctrlicons_test flat 32/0, VR 36/0 (+11: caps' layout, plain/marked/unmarked, broken tokens, the mouse
+  glyphs on a keyboard, a Quest 3 and a pad); ctrlicons_test.sh 6/0; vr_msgtokens_test flat 14/0 (keys as `{cap:}`,
+  the centre print's marks, +attack on the left button "{btn:mouse1}Left Click", no key in apostrophes on the tips;
+  it leaves a centre print with caps up for a screenshot); bindpanel_test 39/0.
+- **Pictures** (worktree scratch/): keycaps_before_after.png (flat: LESSON 1 and LESSON 6 boards, the main menu's
+  reminder, before left / after right; the visor centre print; the mouse glyphs), keycaps_after_vr.png (VR LESSON 6:
+  pixel-identical to before, the headset wordings name no keys). Shots from the low-impact 960x540 mode.
+- **Open**: the 2D centre print and the visor popup keep Quake's 8-unit line pitch, so a cap on a multi-line centre
+  print reaches into the lines next to it (centre prints with keys are one line today).
