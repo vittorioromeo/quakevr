@@ -64,6 +64,15 @@ inline constexpr Tunable vr_grass_shadow_radius{"vr_grass_shadow_radius", "160",
 inline constexpr Tunable vr_grass_shadow_fraction{"vr_grass_shadow_fraction", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_shadow_lights{"vr_grass_shadow_lights", "4", tunableValue("4")};
 inline constexpr Tunable vr_grass_contact{"vr_grass_contact", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_grass_cut{"vr_grass_cut", "1", tunableValue("1")};
+inline constexpr Tunable vr_grass_cut_speed{"vr_grass_cut_speed", "80", tunableValue("80")};
+inline constexpr Tunable vr_grass_cut_min{"vr_grass_cut_min", "3", tunableValue("3")};
+inline constexpr Tunable vr_grass_cut_clippings{"vr_grass_cut_clippings", "48", tunableValue("48")};
+inline constexpr Tunable vr_grass_cut_clip_life{"vr_grass_cut_clip_life", "5", tunableValue("5")};
+inline constexpr Tunable vr_grass_cut_regrow{"vr_grass_cut_regrow", "0", tunableValue("0")};
+inline constexpr Tunable vr_grass_cut_flat{"vr_grass_cut_flat", "1", tunableValue("1")};
+inline constexpr Tunable vr_grass_cut_flat_height{"vr_grass_cut_flat_height", "5", tunableValue("5")};
+inline constexpr Tunable vr_grass_cut_sound{"vr_grass_cut_sound", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_grass_sound_volume{"vr_grass_sound_volume", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_sound_player{"vr_grass_sound_player", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_sound_hands{"vr_grass_sound_hands", "1", tunableValue("1")};
@@ -84,7 +93,7 @@ inline constexpr Tunable vr_grass_sound_crush_vol{"vr_grass_sound_crush_vol", "0
 inline constexpr Tunable vr_grass_sound_crush_speed{"vr_grass_sound_crush_speed", "120", tunableValue("120")};
 inline constexpr Tunable vr_grass_sound_lie_height{"vr_grass_sound_lie_height", "22", tunableValue("22")};
 #else
-extern Tunable tunables[3394]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3403]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_grass_bend = tunables[3190];
 inline constexpr Tunable& vr_grass_bend_max = tunables[3191];
 inline constexpr Tunable& vr_grass_bend_player = tunables[3192];
@@ -140,25 +149,34 @@ inline constexpr Tunable& vr_grass_shadow_radius = tunables[3241];
 inline constexpr Tunable& vr_grass_shadow_fraction = tunables[3242];
 inline constexpr Tunable& vr_grass_shadow_lights = tunables[3243];
 inline constexpr Tunable& vr_grass_contact = tunables[3244];
-inline constexpr Tunable& vr_grass_sound_volume = tunables[3245];
-inline constexpr Tunable& vr_grass_sound_player = tunables[3246];
-inline constexpr Tunable& vr_grass_sound_hands = tunables[3247];
-inline constexpr Tunable& vr_grass_sound_others = tunables[3248];
-inline constexpr Tunable& vr_grass_sound_crush = tunables[3249];
-inline constexpr Tunable& vr_grass_sound_walk_vol = tunables[3250];
-inline constexpr Tunable& vr_grass_sound_run_vol = tunables[3251];
-inline constexpr Tunable& vr_grass_sound_walk_speed = tunables[3252];
-inline constexpr Tunable& vr_grass_sound_run_speed = tunables[3253];
-inline constexpr Tunable& vr_grass_sound_min_speed = tunables[3254];
-inline constexpr Tunable& vr_grass_sound_stride = tunables[3255];
-inline constexpr Tunable& vr_grass_sound_gap = tunables[3256];
-inline constexpr Tunable& vr_grass_sound_max = tunables[3257];
-inline constexpr Tunable& vr_grass_sound_hand_vol = tunables[3258];
-inline constexpr Tunable& vr_grass_sound_hand_speed = tunables[3259];
-inline constexpr Tunable& vr_grass_sound_hand_stride = tunables[3260];
-inline constexpr Tunable& vr_grass_sound_crush_vol = tunables[3261];
-inline constexpr Tunable& vr_grass_sound_crush_speed = tunables[3262];
-inline constexpr Tunable& vr_grass_sound_lie_height = tunables[3263];
+inline constexpr Tunable& vr_grass_cut = tunables[3245];
+inline constexpr Tunable& vr_grass_cut_speed = tunables[3246];
+inline constexpr Tunable& vr_grass_cut_min = tunables[3247];
+inline constexpr Tunable& vr_grass_cut_clippings = tunables[3248];
+inline constexpr Tunable& vr_grass_cut_clip_life = tunables[3249];
+inline constexpr Tunable& vr_grass_cut_regrow = tunables[3250];
+inline constexpr Tunable& vr_grass_cut_flat = tunables[3251];
+inline constexpr Tunable& vr_grass_cut_flat_height = tunables[3252];
+inline constexpr Tunable& vr_grass_cut_sound = tunables[3253];
+inline constexpr Tunable& vr_grass_sound_volume = tunables[3254];
+inline constexpr Tunable& vr_grass_sound_player = tunables[3255];
+inline constexpr Tunable& vr_grass_sound_hands = tunables[3256];
+inline constexpr Tunable& vr_grass_sound_others = tunables[3257];
+inline constexpr Tunable& vr_grass_sound_crush = tunables[3258];
+inline constexpr Tunable& vr_grass_sound_walk_vol = tunables[3259];
+inline constexpr Tunable& vr_grass_sound_run_vol = tunables[3260];
+inline constexpr Tunable& vr_grass_sound_walk_speed = tunables[3261];
+inline constexpr Tunable& vr_grass_sound_run_speed = tunables[3262];
+inline constexpr Tunable& vr_grass_sound_min_speed = tunables[3263];
+inline constexpr Tunable& vr_grass_sound_stride = tunables[3264];
+inline constexpr Tunable& vr_grass_sound_gap = tunables[3265];
+inline constexpr Tunable& vr_grass_sound_max = tunables[3266];
+inline constexpr Tunable& vr_grass_sound_hand_vol = tunables[3267];
+inline constexpr Tunable& vr_grass_sound_hand_speed = tunables[3268];
+inline constexpr Tunable& vr_grass_sound_hand_stride = tunables[3269];
+inline constexpr Tunable& vr_grass_sound_crush_vol = tunables[3270];
+inline constexpr Tunable& vr_grass_sound_crush_speed = tunables[3271];
+inline constexpr Tunable& vr_grass_sound_lie_height = tunables[3272];
 #endif
 
 } // namespace qvr

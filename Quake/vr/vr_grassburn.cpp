@@ -53,13 +53,15 @@ constexpr float   DEG         = 3.14159265f / 180.f;
 
 static_assert((SLOTS & (SLOTS - 1)) == 0, "the burn map's window must be a power of two chunks across");
 
-// A chunk's burns: the events' (dyn, regrown) and the lava edges' (fixed); the texture shows the most of the two.
+// A chunk's burns: the events' (dyn, regrown) and the lava edges' (fixed); the texture's red shows the most of the two.
+// grasscut: its cuts (the texture's green): 0 none, else 255 x (1 - the stub's height / cutSpan()), the lowest cut kept.
 struct BurnChunk
 {
     za::I32                        cx{0};
     za::I32                        cy{0};
     za::Array<za::U8, CHUNK_CELLS> dyn{};
     za::Array<za::U8, CHUNK_CELLS> fixed{};
+    za::Array<za::U8, CHUNK_CELLS> cut{};
     bool                           hasFixed{false};
 };
 
@@ -85,8 +87,9 @@ struct BurnState
     float                                                 lavaRadius{-1.f};
     double                                                nextFlame{0.0};
     double                                                nextRegrow{-1.0};
+    double                                                nextCutRegrow{-1.0};
     Stats                                                 stats;
-    za::Array<za::U8, CHUNK_CELLS>                        upload{}; // a tile being sent
+    za::Array<za::U8, CHUNK_CELLS * 2>                    upload{}; // a tile being sent (RG: burn, cut)
 };
 
 // seat-shared: one burn map, the world's (splitscreen seats see the same burnt grass).
@@ -167,6 +170,30 @@ void dropChunk(const za::U32 i)
     return za::max(c.dyn[i], c.fixed[i]);
 }
 
+[[nodiscard]] bool hasCut(const BurnChunk& c)
+{
+    for (const za::U8 v : c.cut)
+    {
+        if (v)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+[[nodiscard]] bool hasBurn(const BurnChunk& c)
+{
+    for (const za::U8 v : c.dyn)
+    {
+        if (v)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 [[nodiscard]] float rawAt(const int gx, const int gy)
 {
     const int        cx = static_cast<int>(za::floor(static_cast<float>(gx) / CELLS));
@@ -189,12 +216,12 @@ void ensureTexture()
         return;
     }
     za::Vector<za::U8> zeros;
-    zeros.resize(static_cast<za::SizeT>(TEX) * TEX, za::U8{0});
+    zeros.resize(static_cast<za::SizeT>(TEX) * TEX * 2, za::U8{0});
     glGenTextures(1, &burns.tex);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0); // (as sendTile: unit 0 selected)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, TEX, TEX, 0, GL_RED, GL_UNSIGNED_BYTE, zeros.data());
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RG8, TEX, TEX, 0, GL_RG, GL_UNSIGNED_BYTE, zeros.data());
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -213,13 +240,16 @@ void sendTile(const int sx, const int sy, const BurnChunk* c)
 {
     for (za::SizeT i = 0; i < CHUNK_CELLS; ++i)
     {
-        burns.upload[i] = c ? cellValue(*c, i) : za::U8{0};
+        burns.upload[i * 2]     = c ? cellValue(*c, i) : za::U8{0};
+        burns.upload[i * 2 + 1] = c ? c->cut[i] : za::U8{0};
     }
     // (GL_BindNative skips a texture already bound there, unit and all: the null texture first selects unit 0, so the
     // upload never lands on another unit's texture: vr_grassbend.cpp's uploadRect)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, sx * CELLS, sy * CELLS, CELLS, CELLS, GL_RED, GL_UNSIGNED_BYTE, burns.upload.data());
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, sx * CELLS, sy * CELLS, CELLS, CELLS, GL_RG, GL_UNSIGNED_BYTE, burns.upload.data());
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     ++burns.stats.uploads;
     ++burns.stats.uploadsTotal;
 }
@@ -393,7 +423,37 @@ void regrow(const float seconds)
                 any      = any || c.dyn[k] != 0;
             }
         }
-        if (!any && !c.hasFixed)
+        if (!any && !c.hasFixed && !hasCut(c))
+        {
+            dropChunk(i);
+            continue;
+        }
+        if (changed)
+        {
+            markDirty(keyOf(c.cx, c.cy));
+        }
+        ++i;
+    }
+}
+
+// grasscut: one step of the cuts' regrowth (vr_grass_cut_regrow seconds from cut to the tallest blade's height).
+void regrowCuts(const float seconds)
+{
+    const int step = za::max(1, static_cast<int>(255.f * REGROW_TICK / seconds + 0.5f));
+    for (za::U32 i = 0; i < burns.chunks.size();)
+    {
+        BurnChunk& c   = burns.chunks[i];
+        bool       any = false, changed = false;
+        for (za::SizeT k = 0; k < CHUNK_CELLS; ++k)
+        {
+            if (c.cut[k])
+            {
+                c.cut[k] = static_cast<za::U8>(za::max(0, static_cast<int>(c.cut[k]) - step));
+                changed  = true;
+                any      = any || c.cut[k] != 0;
+            }
+        }
+        if (!any && !c.hasFixed && !hasBurn(c))
         {
             dropChunk(i);
             continue;
@@ -411,12 +471,14 @@ void countCells()
     burns.stats.chunks      = static_cast<za::U32>(burns.chunks.size());
     burns.stats.fixedChunks = 0;
     burns.stats.burntCells  = 0;
+    burns.stats.cutCells    = 0;
     for (const BurnChunk& c : burns.chunks)
     {
         burns.stats.fixedChunks += c.hasFixed ? 1u : 0u;
         for (za::SizeT i = 0; i < CHUNK_CELLS; ++i)
         {
             burns.stats.burntCells += cellValue(c, i) ? 1u : 0u;
+            burns.stats.cutCells += c.cut[i] ? 1u : 0u;
         }
     }
 }
@@ -569,6 +631,16 @@ void frame(const glm::vec3& view, const double now)
         burns.nextRegrow = now + REGROW_TICK;
         regrow(regrowSeconds);
     }
+    const float cutRegrowSeconds = za::clamp(vr_grass_cut_regrow.value, 0.f, 36000.f);
+    if (cutRegrowSeconds <= 0.f || burns.nextCutRegrow < 0.0 || now < burns.nextCutRegrow - 1.0)
+    {
+        burns.nextCutRegrow = now + REGROW_TICK; // (off, or a new clock)
+    }
+    else if (now >= burns.nextCutRegrow)
+    {
+        burns.nextCutRegrow = now + REGROW_TICK;
+        regrowCuts(cutRegrowSeconds);
+    }
     if (!burns.dirty.empty())
     {
         countCells();
@@ -612,10 +684,11 @@ void clear()
     burns.chunks.clear();
     burns.index.clear();
     burns.dirty.clear();
-    burns.lavaModel  = nullptr; // (scanned again)
-    burns.lavaRadius = -1.f;
-    burns.nextFlame  = 0.0;
-    burns.nextRegrow = -1.0;
+    burns.lavaModel     = nullptr; // (scanned again)
+    burns.lavaRadius    = -1.f;
+    burns.nextFlame     = 0.0;
+    burns.nextRegrow    = -1.0;
+    burns.nextCutRegrow = -1.0;
     for (Slot& s : burns.slots)
     {
         s.shown = false; // (a slot with old burns sent zeros at the next frame)
@@ -670,7 +743,7 @@ const Stats& stats()
 za::U32 bytes()
 {
     const za::U32 cpu = static_cast<za::U32>(burns.chunks.capacity() * sizeof(BurnChunk) + burns.index.size() * 16u);
-    return cpu + (burns.tex != 0 ? static_cast<za::U32>(TEX * TEX) : 0u);
+    return cpu + (burns.tex != 0 ? static_cast<za::U32>(TEX * TEX * 2) : 0u);
 }
 
 float read(const glm::vec3& p)
@@ -711,10 +784,77 @@ za::U64 hash()
         mix(keyOf(c.cx, c.cy));
         for (za::SizeT k = 0; k < CHUNK_CELLS; ++k)
         {
-            mix(cellValue(c, k));
+            mix(cellValue(c, k) | (static_cast<za::U64>(c.cut[k]) << 8));
         }
     }
     return h;
+}
+
+float cutSpan()
+{
+    return za::clamp(vr_grass_blade_max.value, 4.f, 64.f) * za::clamp(vr_grass_height.value, 0.4f, 2.f);
+}
+
+bool cut(const glm::vec2& xy, const float height)
+{
+    const float span = cutSpan();
+    if (!burns.chunkTest || height >= span)
+    {
+        return false;
+    }
+    const int gx = static_cast<int>(za::floor(xy.x / CELL));
+    const int gy = static_cast<int>(za::floor(xy.y / CELL));
+    const int cx = static_cast<int>(za::floor(static_cast<float>(gx) / CELLS));
+    const int cy = static_cast<int>(za::floor(static_cast<float>(gy) / CELLS));
+    if (!burns.chunkTest(cx, cy))
+    {
+        return false;
+    }
+    const auto      b = static_cast<za::U8>(za::clamp(255.f * (1.f - za::max(height, 0.f) / span) + 0.5f, 1.f, 255.f));
+    BurnChunk*      c = find(keyOf(cx, cy));
+    const za::SizeT i = static_cast<za::SizeT>((gy - cy * CELLS) * CELLS + (gx - cx * CELLS));
+    if (c && c->cut[i] >= b)
+    {
+        return false; // (cut as low already)
+    }
+    if (!c)
+    {
+        c = &obtain(cx, cy);
+    }
+    c->cut[i] = b;
+    markDirty(keyOf(cx, cy));
+    return true;
+}
+
+float cutAt(const glm::vec3& p)
+{
+    const int        gx = static_cast<int>(za::floor(p.x / CELL));
+    const int        gy = static_cast<int>(za::floor(p.y / CELL));
+    const int        cx = static_cast<int>(za::floor(static_cast<float>(gx) / CELLS));
+    const int        cy = static_cast<int>(za::floor(static_cast<float>(gy) / CELLS));
+    const BurnChunk* c  = find(keyOf(cx, cy));
+    const za::U8     b  = c ? c->cut[static_cast<za::SizeT>((gy - cy * CELLS) * CELLS + (gx - cx * CELLS))] : za::U8{0};
+    return b ? cutSpan() * (1.f - static_cast<float>(b) / 255.f) : -1.f;
+}
+
+void clearCuts()
+{
+    for (za::U32 i = 0; i < burns.chunks.size();)
+    {
+        BurnChunk& c = burns.chunks[i];
+        if (hasCut(c))
+        {
+            c.cut = za::Array<za::U8, CHUNK_CELLS>{};
+            if (!c.hasFixed && !hasBurn(c))
+            {
+                dropChunk(i);
+                continue;
+            }
+            markDirty(keyOf(c.cx, c.cy));
+        }
+        ++i;
+    }
+    countCells();
 }
 
 // ---- commands and vr_grass_burn_test ---------------------------------------------------------------------------------
@@ -824,11 +964,11 @@ void finish()
         return -1;
     }
     za::Vector<za::U8> gpu;
-    gpu.resize(static_cast<za::SizeT>(TEX) * TEX, za::U8{0});
+    gpu.resize(static_cast<za::SizeT>(TEX) * TEX * 2, za::U8{0});
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glGetTexImage(GL_TEXTURE_2D, 0, GL_RED, GL_UNSIGNED_BYTE, gpu.data());
+    glGetTexImage(GL_TEXTURE_2D, 0, GL_RG, GL_UNSIGNED_BYTE, gpu.data());
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     int differing = 0;
     for (int sy = 0; sy < SLOTS; ++sy)
@@ -842,8 +982,11 @@ void finish()
             {
                 for (int x = 0; x < CELLS && ok; ++x)
                 {
-                    const za::U8 want = c ? cellValue(*c, static_cast<za::SizeT>(y * CELLS + x)) : za::U8{0};
-                    ok                = gpu[static_cast<za::SizeT>((sy * CELLS + y) * TEX + sx * CELLS + x)] == want;
+                    const za::SizeT k    = static_cast<za::SizeT>(y * CELLS + x);
+                    const za::U8    want = c ? cellValue(*c, k) : za::U8{0};
+                    const za::U8    cutW = c ? c->cut[k] : za::U8{0};
+                    const za::SizeT g    = static_cast<za::SizeT>((sy * CELLS + y) * TEX + sx * CELLS + x) * 2;
+                    ok                   = gpu[g] == want && gpu[g + 1] == cutW;
                 }
             }
             compared += c ? 1 : 0;
@@ -976,6 +1119,11 @@ void burnClear_f()
 }
 
 } // namespace
+
+int textureDiffers(int& compared)
+{
+    return tilesDiffering(compared);
+}
 
 void init()
 {

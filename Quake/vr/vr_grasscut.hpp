@@ -1,0 +1,69 @@
+// vr_grasscut.hpp -- cutting the grass with a blade (grasscut; his words 2026-12-05: "Cutting the moss is really cool ...
+// Could we do something similar for grass ...?"; docs/vr-port/ROUND26.md, "grasscut").
+//
+// - A held blade (vr_grasshands.cpp bladeSweep: the test the hanging moss's cut shares) swept faster than
+//   vr_grass_cut_speed through the grass cuts the blades it crosses: each 8-unit cell of the burn map (vr_grassburn.hpp)
+//   its length passes through, between its place last frame and now, is cut down to the blade's height over the floor
+//   there (at least vr_grass_cut_min; a lower cut there stays). The cut is kept for the map in the burn map's chunks (its
+//   texture's green: the same read as the burn), so a grass chunk streamed away and back is cut again; not saved.
+// - Flat screen: a blade's swing (axe, knife...) cuts along its blow's path (flatplay::strikePath) the grass under it
+//   in front of you (vr_grass_cut_flat 1: at vr_grass_cut_flat_height where the blade passed over the blades).
+// - Clippings: some cut cells drop a piece of blade (at most vr_grass_cut_clippings): it tumbles and flutters down,
+//   lies vr_grass_cut_clip_life seconds and shrinks away; drawn with the blades (grass_vertex_shader: its seed + 2).
+// - A soft swish (the grass's rustle, pitched up; vr_grass_cut_sound) at most every 0.15 s.
+// - Client side, the local player's blades only: another client sees your cuts only where its own copy of your swing
+//   cut too (the flat swing: never; nothing is sent).
+// - Grows back over vr_grass_cut_regrow seconds (0: never, the default).
+// - vr_grass_cut_test [map]: a blade's sweep through the grass checked (the cells it crossed cut to its height,
+//   nothing outside, the lowest cut kept either way round, a slow blade or Off cutting nothing, the clippings falling,
+//   lying and gone, the shader reading it, kept across a stream away and back); in flat screen mode a swing of the axe.
+#pragma once
+
+#include "Zancle/Base/IntTypes.hpp"
+
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+
+namespace qvr::grass::cut
+{
+
+// A clipping as the grass draws it: GrassInstance's layout (vr_grass.cpp checks it), 72 bytes.
+struct Blade
+{
+    glm::vec4 posHeight{0.f};  // xyz: its bottom end, w: its length (units)
+    glm::vec4 normYaw{0.f};    // xyz: its axis (bottom to top), w: yaw (its width's way)
+    glm::vec4 lightWidth{0.f}; // rgb: the light where it was cut, a: half its width
+    glm::vec4 floorSeed{0.f};  // rgb: a colour, a: 2 + its seed (the shader's mark for a clipping)
+    za::U16   lightStyles[4]{};
+};
+static_assert(sizeof(Blade) == 72, "a clipping is a grass blade's 72 bytes");
+
+struct Stats
+{
+    za::U32 cells{0};       // cells cut (since the map's start)
+    za::U32 sweeps{0};      // sweeps that cut something
+    za::U32 flatSwings{0};  // flat screen swings that cut something
+    za::U32 clippings{0};   // clippings now
+    za::U32 falling{0};     // of those, still falling
+    za::U32 spawned{0};     // clippings dropped (since the map's start)
+    float   lastSpeed{0.f}; // the fastest held blade seen last frame (units/s; 0 none)
+    double  lastMs{0.0};    // the last frame's work
+};
+
+// Once a frame after the hands are posed (vr_view.cpp, after grasshands::frame): the held blades' sweeps, the flat
+// screen swings, the clippings' fall.
+void frame();
+
+// The blade from `a0`..`b0` (last frame) to `a1`..`b1` (now) moving at `vel`: the grass cells it crossed cut (the
+// cells newly cut). Off (vr_grass, vr_grass_cut): nothing.
+int sweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm::vec3& b1, const glm::vec3& vel);
+
+// The clippings to draw (vr_grass.cpp draw): `count` of them; null with none.
+[[nodiscard]] const Blade* clippings(int& count);
+
+[[nodiscard]] const Stats& stats();
+
+void init();      // its commands (vr_grass_cut_test, vr_grass_cut_here, vr_grass_cut_clear, vr_grass_cut_info)
+void testFrame(); // vr_grass_cut_test's steps, once a host frame
+
+} // namespace qvr::grass::cut
