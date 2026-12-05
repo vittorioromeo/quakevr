@@ -1909,6 +1909,10 @@ za::Vector<Item> pageDebugTests()
             .help("vr_push_float_test (map e1m4): the start's two panel triggers touched, the train under the armour "
                   "goes down; the armour, floating at Item Float Height over it, comes down with it as in Quake and "
                   "floats as high over it. Ends on a `vr_push_float_test: N passed, M failed` line."),
+        command("Test a Hand Reaching onto a Ledge (e1m1, VR)", "vr_hand_reach_test")
+            .help("vr_hand_reach_test (VR, map e1m1): before the secret alcove's ledge (the nails), the main hand put over "
+                  "the ledge at chest height must get there (it was pushed back out); put into the ledge, the back wall "
+                  "and a side wall it must stay out. Ends on a `vr_hand_reach_test: N passed, M failed` line."),
         command("Test Riding the Chains Hard (vrropesdemo, VR)", "vr_chain_ride_test 1 60")
             .help("vr_chain_ride_test [seed] [seconds] [off] (VR, map vrropesdemo): 60 s of the demo's two chains taken, "
                   "swung back and forth, pulled on, taken again lower and higher, let go of and caught as they swing, "

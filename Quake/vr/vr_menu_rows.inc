@@ -10237,6 +10237,12 @@ QVR_TOGGLE(vr_hand_collide_props_keep_out,
            "resting on its surface however deep you push, and gripping it there takes it in both hands from the "
            "outside. Hitting it and throwing it are your real hand's. Off: past the push the hand sinks in, as "
            "with a weapon.")
+QVR_TOGGLE(vr_hand_over_ledge,
+           "Hands Reach Over Ledges",
+           "A hand reaching onto a ledge or a shelf at about your chest's height (e1m1's secret alcove, its nails) "
+           "gets there when the way from your chest up to the hand's height and across to it is clear: your arm "
+           "goes over the lip. Hands still stop at walls, floors and the ledge's front. Off: a hand stops wherever "
+           "the straight line from your chest meets a wall, as before.")
 QVR_TOGGLE(vr_hand_collide_fingers,
            "Fingers Rest on Held Things",
            "With Empty Hand Against Held Things: the empty hand's fingers rest on what the other hand holds or bend "
@@ -14076,10 +14082,12 @@ QVR_CYCLE(vr_debug_crates,
 QVR_CYCLE(vr_debug_arm,
           "Arm IK",
           "Each drawn arm's joints once (shoulder, elbow, wrist in the body's axes, the elbow's swing, the wrist's bend "
-          "and twist, and the swing's cost every 15 degrees: armcost); or arm_trace.txt every frame.",
+          "and twist, and the swing's cost every 15 degrees: armcost); or arm_trace.txt every frame; Elbow Steps: each frame the elbow's step and its parts (armstep); Most: each new largest (elbowmax).",
           {0.f, "Off"},
           {1.f, "Print Once"},
-          {2.f, "Trace File"})
+          {2.f, "Trace File"},
+          {5.f, "Elbow Steps"},
+          {6.f, "Elbow Steps Most"})
 QVR_CYCLE(vr_debug_2h_grip,
           "Two-Handed Grip",
           "Each grip the helping hand takes (a sword's or the crowbar's: below the hand or along the blade) and why "

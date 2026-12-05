@@ -25853,6 +25853,38 @@ His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_
 - **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenu3/mockup_vs_flat_classic_vr_midfold.png (the mockup | flat VR layout |
   classic flat | headset; under them each 4 frames into folding Singleplayer; the outlined big letters zoomed below),
   outlined_bigfont_zoom.png.
+## btnhand6: the arm stays continuous on the regrip; an elbow-step metric (branch agent/btnhand6, 2026-12-05)
+
+His notes of 2026-12-05 (the follow-ups btnhand5 left):
+- **e1m1 15-50-44** (the regrip after a button press: the elbow jumped 3.8 units in a frame): FIXED. The cause was not the
+  avatar's elbow pole: the drawn off hand itself turned ~110 degrees in that frame. Flat play's look share
+  (flatsight::lookShare) slerps the free hand's turn onto the shotgun's grip (steadyOther, vr_view_hands.cpp); the two
+  were 178 degrees apart, and as the free hand turned the shortest way flipped sides at a third of the blend (dot of the
+  quaternions -0.02 -> +0.01). The arm followed the drawn wrist (it moved 5.5 units off the shoulder while the hand's
+  state moved 2.1). Now `keptBlend` (vr_view_hands.cpp): each end's quaternion kept on last frame's side, blended without
+  the shortest-way choice (the way goes on as it began; first frame or a whole turn: the short way), per hand in
+  ViewHands::gripTurn; the flat blade grip's own copy of that (bladeBlend) uses it too. Another player's hands: as before.
+  With the flip gone the next jump was the wrist's ease (easeWrist's best swing jumps sides; eased 0.05 s, its first
+  frame took 15 degrees, 2.2 units): the swivel now turns at most 480 degrees a second (`swivelRateMost`, vr_avatar.cpp).
+  The way back's elbow: largest step 3.74 -> 1.41 units in a frame (the wrist's then 0.77), mean 0.84.
+- **Climbing (vrtesthall's ladder, the launcher's hand), found by the metric:** the elbow went 8.8 units in a frame with the
+  wrist still: flatsight::elbowPole's wall share (the gun pushed back by the ladder, backIn: at once) went 0 -> 1. Now
+  eased once a frame (`wallElbow`, at most 1 per 0.15 s, `wallElbowTime`, vr_flatsight.cpp).
+- **e1m1 16-21-51** (VR: the hand pushed out of the secret alcove): NOT DONE (out of budget). Not reproduced yet; the
+  mock-VR test still to write: open the func_door_secret (its QC use with self the door), setpos 206 2374 40 yaw 359,
+  vr_mock_hand_to into the alcove towards the nails (272 2352 64), compare hands::current().pos with the target and
+  print stopAtWall's hit (vr_handpose.cpp:673, the chest-to-hand line). btnhand5's option stays the likely fix.
+- **Metric:** `avatar::elbowSteps(hand)` / `elbowStepsReset()` (vr_avatar.hpp): the drawn elbow's step frame to frame
+  off its shoulder in the player's yaw axes (walking and turning left out), the largest, the wrist's step then, the most
+  the elbow stepped past the wrist's (`excess`: an IK flip, not a moved hand), the sum and frames. vr_debug_arm 5 (Debug
+  > Arm IK: Elbow Steps): every frame's step and its parts (armstep: the pole's elbow, wrist, tuck, spread, flat shares,
+  swivel, out, the pole); 6 (Elbow Steps Most): each new largest (elbowmax). flatpress_test checks the way back's
+  largest step <= 2 units (new check). scratch/bh6_scen.sh runs scenarios with vr_debug_arm 6.
+- **Before -> after (largest step, units; elbowmax):** regrip 3.74 -> 1.41; vrtesthall ladder main hand 8.80 (excess
+  8.57) -> 8.71 at another frame (the wrist moving 4.45 then: excess 4.26; the off hand an excess of 3.41 -> 4.03 as it goes onto the rung): the wall-share jump is gone, these two are left (the drawn hand moving onto and off the rung; not traced: budget); flat e1m1 press reach main 2.85 -> 2.85; VR flatpress 0.01 both; VR two-hand regrip props (mock
+  hands set by jumps: legit steps) 5.13/5.20 -> 5.13/5.20 (unchanged).
+- **Tests:** flatpress_test 31/0 flat (new: the elbow check), 2/0 VR; flathand_test 33/0; climbhands_test all pass (9/0, 6/0, 6/0, 18/0 via the scenarios); bodytrack_elbow 7/0; flattwohand 16/0. Not run: flatpress_range/strafe, the full headset body suites, ragdoll/rig tests (the rigs do not use solveArm's swivel ease or steadyOther), hand collision tests (item 4 not touched).
+- Files: vr_view_hands.cpp, vr_avatar.{hpp,cpp}, vr_flatsight.cpp, vr_flatpress_test.cpp, vr_cvars.inc, vr_menu_rows.inc.
 
 ## chainbunch2: no throw back off the wall on a chain, its links never left bunched (branch agent/chainbunch2, 2026-12-05)
 
@@ -26025,3 +26057,153 @@ in item 8's commit: the final tree is what counts). 41 files, +187 / -922 lines.
   Scripts: scratch/retire_hash.sh, retire_shots.sh, retire_pixdiff.py; tests scratch/retire_tests.sh.
 - **His cfg**: `vr_agrunt_grip_handframe` and `vr_flat_eye_from_body` were archived: a saved line for either gives one
   "Unknown command" line at the next launch, then is not saved again. tunables.cfg is untouched.
+## menufix1205: main menu folds clip the cursor too, list menus filter fuzzily, a pad types Splitscreen's map filter (branch agent/menufix1205, 2026-12-05)
+
+His decisions of 2026-12-05 evening.
+- **Fold clip (1):** the folding rows were already cut under their header (header top + 16, three units under its
+  rule: measured in classic flat, flat VR layout and headset frames, no row pixel above the rule). What was not cut:
+  the selected row's highlight bar and the spinning Quake cursor, drawn before and after the rows without the clip:
+  Down (or the mouse) onto a row while its section still opens drew them at the row's sliding place, above the header's
+  rule for an instant. `M_Main_FoldClipBegin/End` (menu_main.c): one clip (from under the header's rule to the rows'
+  room's end) and fade for a folding or opening section's rows, the highlight and the cursor, in every look.
+- **Fuzzy lists (2):** Load Autosave, Play Custom Map and the map picker ("Choose a Map") matched every word as a
+  substring (no near misses). They now use the settings pages' match itself: `filterTextScore` (vr_menu_filter.inc;
+  `filterRowScore` calls it for the settings rows) over `filterMatch`, the suggestions best first, so the rows holding
+  the text rank above the near misses ("e1m1": 12 of 94 levels, e1m1 first, 11 near misses such as e1m2, e2m1).
+  Select Campaign was already a settings page (fuzzy).
+- **Pad keyboard in Splitscreen's picker (3):** while the picker is open from Splitscreen the screen reads every pad
+  itself (no pad keys reach the menus), so X did nothing there. Now any pad's X sends the list's X (the pad keyboard
+  toggled, as on the other filter panels); the flat keyboard shows for it (`flatWanted`: a pad on that screen is the
+  device in use; `vr_keyboard_flat 0` still never shows it); while it shows, the left stick that leans most moves the
+  menu's pad cursor (`VR_MenuPadStick`, as IN_Commands does elsewhere; the d-pad still steps the list) and A presses
+  the key under it (`VR_MenuPadKey`; with the cursor hidden A is Enter as before). In the headset the box's keyboard
+  is the floating one (lasers); X toggles it the same. `VR_ListFilterPadKeyboard` (C API), `vkeyboard::flatKeyRect`,
+  `flatShown` (test helpers).
+- **Tests:** vr_menu_main_test: every folding/opening row's clip under its header's rule (55 rows clipped, 0 above),
+  and reopened, Down onto Select Campaign mid-opening: its highlight and cursor clipped (7 frames, 0 above): 41/0
+  headset; flat (classic and VR layout) 35/6, the same 6 fails as without this branch (Setup/Load navigation phases:
+  31/6 there, pre-existing in this environment). vr_menu_listfilter_test 39/0 VR and flat (holders listed, near misses
+  counted and ranked below, exact name best and selected). vr_split_menu_test 14/0 flat (seat 2's pad: X, the stick
+  steered onto each key, A: "e1m3" typed; X hides it), 13/0 VR. vr_menu_filter_test 32/0 VR and flat.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/menufix1205/: split_picker_pad_keyboard_flat.png (the keyboard over
+  "Choose a Map", "E1M3" typed by the pad, the cursor on 3), classic_flat_folding_clipped.png and
+  classic_flat_opening_clipped.png (rows cut under the rule).
+## btnhand7: btnhand6's suites, a headset's helping hand as before, hands reach over a ledge (branch agent/btnhand6, 2026-12-05)
+
+Follows "btnhand6" (same branch; that worker ran out of budget before the suites).
+- **Suites vs origin/next (6d0e1c3af), the same scripts on both exes (scratch/bh7_suite.sh):** flatpress 30/0 -> 31/0 (its new
+  elbow check), flatpress_range 19/0 -> 21/0, flatpress_strafe 11/0, flathand 33/0, flathands 85/0, flatwall 17/0, gun_wall 9
+  PASS, bodytrack_solve 240/0, bodytrack_elbow 7/0, twohand_regrip 7/0, flattwohand 16/0, climbhands 6/0, ghost_climb 4/0,
+  seatviews (vr_debug_views_test) 207/0, prone 32/0, mp_body 13/0, mp_deathbody 40/0: equal. **crate_grip 10/0 -> 9/1**
+  (close_fit, twice alike; next twice 10/0): btnhand6's keptBlend for a helping hand's turn onto the grip (steadyOther)
+  ran in VR too, and the grip fit took another grip with the turn it drew. Now kept-side only in flat play (the regrip
+  jerk was flat's); a headset's and another player's hand turn the short way, as on next: crate_grip 10/0, flatpress's
+  regrip still 1.41 units. Not run: ragdoll/ and agrunt rig suites (doll rigs are mpavatar's; the swivel cap is on the
+  local body's path only, easeWrists && !posingOther).
+- **e1m1 16-21-51 (VR: the hand pushed out of the secret alcove): FIXED.** The alcove (behind the func_door_secret at
+  x 191-209) has a ledge at x 272, its top z 64 (the nails on it), the back wall about x 295, side walls y ~2312/2416.
+  A standing mock's chest is at z 60, a 1.45 m player's 52, crouched 45: under the ledge's top, so the straight line
+  from the chest to a hand resting on the ledge crossed its front and stopAtWall (vr_handpose.cpp) put the hand back at
+  x 272, 8 to 14 units short. Now when that line stops the hand, a bent path is tried (`reachedOver`): from the chest
+  straight up (or down) to the hand's height, then across to it; both legs clear and neither starting in a wall: the
+  hand stays where it is. A hand behind a wall, under a floor or inside the ledge meets a leg as before. Setting
+  **Hands Reach Over Ledges** (`vr_hand_over_ledge`, On; Physics page beside the hand-collision rows); Off: as before.
+- **Test** `vr_hand_reach_test` (vr_handreach_test.cpp; Debug > Tests "Test a Hand Reaching onto a Ledge"): the mock
+  standing at 248 2352 40 facing the ledge, the main hand put (absolute) at 14 points, 48 frames each, head 1.7 / 1.45
+  / 1.2 m: 8 reaches onto or over the ledge (within 1 unit) and 6 controls (into the ledge's front, through it from
+  above, the back wall, the side wall: pushed out, its point in no solid). 14/0; with `vr_hand_over_ledge 0` 11/3 (the
+  three low reaches onto the ledge's top: stopped at x 272). Scene e1m1_alcove_ledge.
+- **Not done:** the vrtesthall ladder's 8.71-unit elbow step (the drawn hand onto and off the rung): not traced (budget).
+## colorpop: a colour picker pop-up on every colour row, in addition to the strips (branch agent/colorpop, 2026-12-05)
+
+His decision: "yes to a pop-up HSL colour picker, in addition to the strips".
+- **Opening:** Enter / A on a colour row (any row colorpick drew as a picker: its page, Changed Settings), or a click
+  (the laser's trigger) on its swatch, opens a box over the menu (the page under it darkened). Multiplayer > Setup's
+  Hue, Saturation and Lightness rows the same (Enter / A or their swatch; a click on a strip still sets it there).
+- **What it shows:** the colour's name ("Glove Colour", "Player Effects Colour", "Crosshair Colour"), the colour large
+  as it was (Before) and now (Now), its RGB (0..255 and #hex), and the colour's settings as larger strips (128 pixels,
+  each the colours its steps give with the others as they are now; its thumb the colour picked; its value). The
+  strips are the row's and the others of the same colour (colourRows entries sharing the colour function): Player
+  Effects Hue/Saturation/Lightness, the gloves' and the nails' HSL, Weapon Sight Hue/Saturation, Force Grab
+  Hue/Saturation, Casing Tint/Tint Hue, the Texture Studio's Red/Green/Blue together; a hue-only setting (Crosshair,
+  Teleport Arc, Menu Laser, Screen Hue, Beam Hue, Red Hue, Map Board, Low/Empty Ammo, Front Sight Hue Shift, Skin Tone)
+  alone. The row it opened from is selected.
+- **Strips, not a hue ring and a saturation/lightness square (my call):** most colour settings are not HSL (a hue the
+  game shows at its own saturation, an RGB dye, a tint's strength and hue, the skin's darker..lighter, the sights' hue
+  and saturation with a separate front shift), and a strip is its setting's own range and steps: the pop-up stores
+  exactly what the row stores (the Player's step, an "r g b" low-ammo colour kept until moved), and steps evenly with
+  keys and a pad. The strips are 60% longer and taller than the rows'.
+- **Inputs:** up/down pick a strip or the buttons; left/right step a strip as its row does (fine steps with Shift or a
+  grip) or pick OK/Cancel; Enter / A is OK (on Cancel: Cancel); Escape, B, the right mouse button: Cancel. The mouse
+  and the laser press and drag a strip, press OK / Cancel, and select what they are over; the stick navigates it as
+  the arrows; the wheel steps the selected strip. A click outside the box does nothing (a laser a hair off a strip
+  loses no colour).
+- **Live, OK / Cancel:** the strips set the settings at once (gloves, crosshair, effects change as you drag, MP sends
+  the player colour as the rows do); OK keeps them; Cancel puts every strip's setting back to its value (string) as
+  the pop-up opened. Leaving the page another way (the menu closed by the menu button) keeps the colour as shown.
+- **Every menu:** the state is MenuInstance::colourPop (each seat's menu and each map panel its own; worldLook hashes it
+  so a map panel redraws). Flat Escape (VR_MenuKey's Back to game) is the pop-up's Cancel while open (escapeLocal).
+- **Code:** Quake/vr/vr_menu_colourpop.inc (openColourPop, colourPopKey, colourPopMousemove, drawColourPop; large
+  vertical extents scaled by the canvas's row spacing, Painter::k, so the box fits the text rows in the headset);
+  vr_menu.cpp (VR_Menu_Key/Mousemove/Draw hooks; Setup's VR_MenuSetupColourPop, VR_MenuColourPopKey/Mouse/Draw);
+  menu.c M_Setup_Draw/Key/Mousemove; the colour rows' help adds "Enter or the swatch: the colour picker" (VR: "The
+  swatch or A").
+- **Test:** `vr_menu_colourpop_test` (Debug > Tools > Colour Pop-up Test; Misc/quakevr/menu_colourpop_test.sh runs it
+  in the headset mock, the pointer the laser and its trigger, and flat, the pointer the mouse): Glove Hue by the
+  keyboard (Enter opens on the gloves' H/S/L, Hue selected, Before the gloves' colour; right, down, right step hue and
+  saturation; Enter OK keeps), Player Effects Lightness's swatch by the pointer (opens on the player's H/S/L,
+  Lightness selected; the hue strip pressed and dragged to a step; Cancel clicked puts all three back), Crosshair Hue
+  by the gamepad (A opens on the hue alone; d-pad right twice; B cancels; A, d-pad left, down to OK, A keeps). VR 19/0,
+  flat 19/0. `vr_menu_colourpop_test show <cvar> | setup` opens one (screenshots).
+- **Other checks:** vr_menu_colour_test 54/0 and mp_cosmetics 25/0 (as next), seat_menupad 13/0; menu_paths.txt
+  regenerated (the test's Debug row; it also picked up two rows next already had), `vr_menu_path_check` current; no
+  VR Settings row renamed or moved (calibration board unchanged).
+- **Proof:** C:/OHWorkspace/qvr-kit/review/colorpop/: colorpop_vr.png and colorpop_vr_crop.png (headset mock: Glove
+  Colour mid-edit with Before/Now, Crosshair Colour, Setup's Player Effects Colour), colorpop_flat.png and
+  colorpop_flat_crop.png (flat VR-style panel: Glove Colour; classic Quake style: Crosshair Colour, Setup).
+- **Open:** Search's result rows don't open it (Search has its own keys); a Hue ring / SL square could be added later
+  for the three HSL groups if he wants one.
+
+## shaftsold: the old sky prisms removed; motes in the sun volume's lit air; Dust Noise on the volume (branch agent/shaftsold, 2026-12-05)
+
+His decision on shafts3's A/B: "completely remove the old ones."
+- **Removed:** the sky prisms (each opening's outline pushed along the sun into flat faces, shaded by facing: `buildSky`'s
+  geometry, `addSide`, `floorLight`, `SourceKind::Sky` and its sources/volumes) and the A/B switch. Tunables removed:
+  `vr_amb_shafts_sky_volume` (Sky: Shaft Look), `vr_amb_shafts_length` (Sky: Length), `vr_amb_shafts_max_area` (Sky:
+  Largest Opening), `vr_amb_shafts_tint` (Sky: Floor Light Tint); no cvar of the Options was involved. The program
+  `amb_shafts` stays: its side-face shading (KIND_SIDE) is the spot cones' too, and it draws the glows and lava; torch
+  glows, spot cones and lava unchanged. The sun's way is unchanged: `pickSun` still weighs the sky openings for a map
+  that names no sun (Sky: Sun Way Per Map), with the removed tunables' shipped values as constants (448 u reach, 40000
+  su largest opening), so every map keeps its sun; it now also counts the openings the sun shines through (info, test).
+- **Motes in the lit air:** at the bake the volume lists the world's 128-unit cubes holding a cell of at least 0.1 light
+  (a shaft's; the open sky's 0.04 haze has none): e1m1 174, e1m4 177, e1m5 381. Each frame the nearest 64 within the
+  motes' distance (their own list: the torches' and lamps' volumes keep their 64) become `VolumeKind::Sun` volumes,
+  drawn like your torch's beam (world tiles of 64 u, motes fixed in the world, drifting), twice the beam's motes a tile,
+  at most twice the level's total; the motes' vertex shader samples the sun volume's 3D texture where each mote is and
+  fades it in over 0.1..0.45 light, so only motes inside the light show. The speed probe's "still light" is the nearest
+  sun cube when it comes first (its motes do not race either).
+- **Dust Noise** now modulates the volume: the shafts' 3D value noise (two octaves, 36 u, drifting at Dust Drift Speed)
+  on each lit sample of the march (skipped on dark samples: the cost stays on the lit pixels). The setting stays (cones,
+  glows and lava use it too); its help text says so.
+- Debug > Ambient > Light Shafts and Dust Motes: "Go to a Sky Shaft" is "Go to a Sun Shaft" (`vr_amb_shafts_goto sun`;
+  `sky` is kept as its alias); the stats line shows the openings the sun comes through and the lit cubes; the motes'
+  line counts the sun's motes.
+- Tests: vr_amb_shafts_test (the motes' checks are in it; no separate motes test): new checks: the lit cubes exist and
+  hold light (fewer than a tenth with none on a 4x4x4 lattice), the sun cubes near the strongest shaft, sun motes drawn,
+  sun motes lit (CPU mirror of the shader's placement), every lit one in at least 0.05 light; the old "every sky shaft
+  along the sun" and "a sky shaft placed" checks went with the prisms. e1m5 33/0, e1m4 33/0, e1m1 30/0 (no torch),
+  e1m5 -glescompat -glesclipcontrol 33/0; vr_multiview_check 107/0; tunables_test 15/0; menu_paths.txt regenerated
+  (-4 tunable rows, the two renamed buttons; it also picked up two rows of other jobs already on next).
+- Shot: scratch of the menuvis tree, shaftsold_motes.png (e1m4 strongest shaft and e1m1, motes on / off; low-impact,
+  960x540) and shaftsold_e1m1_crop.png (e1m1's shaft, motes on / off: specks only in the lit air).
+- Open: the look of the dust in the volume and the motes' density were judged on two low-res shots only; GPU cost of
+  the noise not measured (his game ran: low-impact runs only).
+## menufix1205 (addendum): vr_menu_main_test's 6 flat fails were the test's Escape (branch agent/menufix1205, 2026-12-05)
+
+- Classic flat with e1m1 running, vr_menu_main_test failed 6 checks (Back from Setup, Load's row, the fold after it)
+  on clean origin/next 0982aa88e and already at mainmenu3's ship 04e8f848f (31/6 both): the test went Back from Setup
+  and Load with Escape, which on a flat screen with a game running is Back to game by design (cfe4f9021,
+  vr_menu_flat_esc_game): the menu closed. The test now uses B (the pages' own Back); checks unchanged; the failing
+  ones print the menu's state. 41/0 classic flat, flat VR layout and headset (e1m1 running). Without a game, 3 flat
+  checks still fail on next and here (the big letters, Continue's card, a click fold: the attract demo's state), not
+  looked into. menu_layout_test 38/0 flat, 37/0 VR; menu_quick_test 23/0 flat and VR.

@@ -62,5 +62,10 @@ void registerCommands(); // vr_keyboard_test, vr_keyboard_reset, vr_keyboard_inf
 // A key pressed as a hand would (vr_textedit_test): its label ("Shift", "Bksp", "<-", "->", "Clear") or its letter.
 bool               pressNamed(const char* name);
 [[nodiscard]] bool shiftLatched();
+// menufix1205 (tests): the flat keyboard's key for letter or digit `lower`, its rect in window pixels (as the pad's
+// cursor would be over it); false when the flat keyboard is not shown or has no such key.
+[[nodiscard]] bool flatKeyRect(char lower, float& x0, float& y0, float& x1, float& y1);
+// Whether the flat screen's keyboard was shown when last drawn.
+[[nodiscard]] bool flatShown();
 
 } // namespace qvr::vkeyboard

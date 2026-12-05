@@ -20,7 +20,10 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_flatholster.hpp"
+#include "vr_vkeyboard.hpp"
+#include "vr_api_phys.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_menuui.hpp"
@@ -82,6 +85,7 @@ enum PadKey
     PadLeft,
     PadRight,
     PadY, // split11: the controller layout shown (or the rows again)
+    PadX, // menufix1205: in the map list, the on-screen keyboard for its filter (as the other filter panels' X)
     PadKeys
 };
 
@@ -1190,9 +1194,10 @@ void joinTest_f()
 
 // ---- splitmenu3: vr_split_menu_test [layout] ---------------------------------------------------------------------------
 // The reworked screen at this window's size: no part over another, all inside the canvas ("layout": only that). Then a
-// map picked by filtering the map list: Splitscreen's Map (Enter, "e1m3" typed, the second seat's pad's A takes it) and
-// a 2-seat game started on it; Multiplayer > New Game's Level (Enter, the title's "grisly" typed, Enter) and a listen
-// game begun on e1m4. Verdict "split_menu_test: N passed, M failed". Run with no game (-flatscreenmode -noudp).
+// map picked by filtering the map list: Splitscreen's Map (Enter, "e1m3" typed by the pad on the on-screen keyboard: X,
+// stick, A; menufix1205; the second seat's pad's A takes it) and a 2-seat game started on it; Multiplayer > New Game's
+// Level (Enter, the title's "grisly" typed, Enter) and a listen game begun on e1m4. Verdict "split_menu_test: N passed,
+// M failed". Run with no game (-flatscreenmode -noudp).
 struct SplitMenuTest
 {
     bool on         = false;
@@ -1204,6 +1209,8 @@ struct SplitMenuTest
     int  failed     = 0;
     int  releasePad = -1;
     bool shot       = false; // (a stage's screenshot asked for: the stage again once it is taken)
+    int  padStep    = 0;     // menufix1205: the pad typing the filter on the keyboard: its step, the letters typed
+    int  typed      = 0;
 };
 SplitMenuTest splitMenuTest; // seat-shared: the one test running
 
@@ -1251,6 +1258,100 @@ void splitMenuType(const char* text)
     for (const char* c = text; *c; c++)
     {
         M_Charinput(*c);
+    }
+}
+
+// menufix1205: seat 2's pad (mock pad 0) types `text` into the map list's filter as a player would: X shows the
+// on-screen keyboard, the left stick steers the menu's cursor onto each key (closed loop: full tilt when far, gentler
+// near), A presses it; X again hides it. One step a frame; true once done (its checks made).
+bool splitMenuPadTypes(const char* text)
+{
+    SplitMenuTest& t = splitMenuTest;
+    switch (t.padStep)
+    {
+        case 0:
+            t.typed = 0;
+            IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_X, true);
+            t.padStep = 1;
+            t.wait    = 2;
+            return false;
+        case 1:
+            IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_X, false);
+            t.padStep = 2;
+            t.wait    = 2;
+            return false;
+        case 2:
+            // (in the headset the box's keyboard is the floating one, typed with the lasers: only X's toggle checked)
+            splitMenuCheck(VR_ListFilterPadKeyboard() && (VR_IsActive() || qvr::vkeyboard::flatShown()),
+                           "seat 2's pad's X shows the on-screen keyboard for the filter");
+            if (qvr::vkeyboard::flatShown())
+            {
+                t.padStep = 3;
+                return false;
+            }
+            IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_X, true);
+            t.padStep = 5;
+            t.wait    = 2;
+            return false;
+        case 3:
+        {
+            if (!text[t.typed])
+            {
+                IN_MockPadAxes(0, 0.f, 0.f, 0.f, 0.f);
+                if (splitMenuShot()) // (the keyboard with the text typed)
+                {
+                    return false;
+                }
+                splitMenuCheck(!ZA_STRCMP(VR_ListFilterText(VR_LISTFILTER_LEVELS), text),
+                               va("the pad typed \"%s\" on it (the box: \"%s\")",
+                                  text,
+                                  VR_ListFilterText(VR_LISTFILTER_LEVELS)));
+                IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_X, true);
+                t.padStep = 5;
+                t.wait    = 2;
+                return false;
+            }
+            float x0, y0, x1, y1, cx = 0.f, cy = 0.f;
+            if (!qvr::vkeyboard::flatKeyRect(text[t.typed], x0, y0, x1, y1))
+            {
+                splitMenuCheck(false, va("the keyboard's '%c' key", text[t.typed]));
+                t.padStep = 6;
+                return false;
+            }
+            const bool  placed = qvr::menuui::padCursor(cx, cy);
+            const float dx = (x0 + x1) * 0.5f - cx, dy = (y0 + y1) * 0.5f - cy;
+            const float dist = za::sqrt(dx * dx + dy * dy);
+            if (placed && za::fabs(dx) < (x1 - x0) * 0.3f && za::fabs(dy) < (y1 - y0) * 0.3f)
+            {
+                IN_MockPadAxes(0, 0.f, 0.f, 0.f, 0.f);
+                IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_A, true);
+                t.padStep = 4;
+                t.wait    = 2;
+                return false;
+            }
+            const float tilt = !placed ? 0.5f : dist > 80.f ? 1.f : dist > 25.f ? 0.7f : 0.45f;
+            IN_MockPadAxes(0, placed ? dx / dist * tilt : tilt, placed ? dy / dist * tilt : 0.f, 0.f, 0.f);
+            return false;
+        }
+        case 4:
+            IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_A, false);
+            t.typed++;
+            t.padStep = 3;
+            t.wait    = 2;
+            return false;
+        case 5:
+            IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_X, false);
+            t.padStep = 6;
+            t.wait    = 2;
+            return false;
+        default:
+            splitMenuCheck(!VR_ListFilterPadKeyboard() && !qvr::vkeyboard::flatShown(), "X again hides it");
+            if (!VR_ListFilterText(VR_LISTFILTER_LEVELS)[0])
+            {
+                splitMenuType(text); // (the keyboard failed: the rest of the test goes on typed)
+            }
+            t.padStep = 0;
+            return true;
     }
 }
 
@@ -1313,9 +1414,15 @@ void splitMenuTestStage()
             splitMenuNext(2);
             return;
         case 2:
-            splitMenuCheck(M_Maps_Picking() && M_Splitscreen_OwnsPads(),
-                           "Map's Enter opens the map list as a picker, the pads its");
-            splitMenuType("e1m3");
+            if (t.padStep == 0)
+            {
+                splitMenuCheck(M_Maps_Picking() && M_Splitscreen_OwnsPads(),
+                               "Map's Enter opens the map list as a picker, the pads its");
+            }
+            if (!splitMenuPadTypes("e1m3"))
+            {
+                return; // (each frame until typed)
+            }
             splitMenuNext(2);
             return;
         case 3:
@@ -1323,8 +1430,10 @@ void splitMenuTestStage()
             {
                 return;
             }
-            splitMenuCheck(M_Maps_ShownCount() == 1 && !q_strcasecmp(M_Maps_CursorName(), "e1m3"),
-                           va("\"e1m3\" typed: %d map listed, %s selected", M_Maps_ShownCount(), M_Maps_CursorName()));
+            splitMenuCheck(M_Maps_ShownCount() >= 1 && !q_strcasecmp(M_Maps_CursorName(), "e1m3"),
+                           va("\"e1m3\" typed: %d maps listed (near misses kept: menufix1205), %s the best, selected",
+                              M_Maps_ShownCount(),
+                              M_Maps_CursorName()));
             IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_A, true); // (seat 2's pad)
             t.releasePad = 0;
             splitMenuNext(6);
@@ -1376,8 +1485,8 @@ void splitMenuTestStage()
             {
                 return;
             }
-            splitMenuCheck(M_Maps_ShownCount() == 1 && !q_strcasecmp(M_Maps_CursorName(), "e1m4"),
-                           va("\"grisly\" typed (a title): %d map listed, %s selected",
+            splitMenuCheck(M_Maps_ShownCount() >= 1 && !q_strcasecmp(M_Maps_CursorName(), "e1m4"),
+                           va("\"grisly\" typed (a title): %d maps listed (near misses kept), %s the best, selected",
                               M_Maps_ShownCount(),
                               M_Maps_CursorName()));
             M_Keydown(K_ENTER, false);
@@ -1534,13 +1643,53 @@ extern "C" void M_Menu_Splitscreen_f()
 }
 
 // splitmenu3: a pad's press in the map list opened from the screen: the list's keys (up and down a map, left and right
-// a page, A takes it, B clears the filter's text or goes back).
+// a page, A takes it, B clears the filter's text or goes back). menufix1205 (his "a pad can open the on-screen keyboard
+// there to type the filter", 2026-12-05): X shows or hides the keyboard for the filter's box (the list's own X: the other
+// filter panels'); while it shows, A is the menu cursor's (a key of the keyboard under it: vr_menuui VR_MenuPadKey).
 static void pickerPress(const int key)
 {
-    constexpr int keys[PadKeys] = {K_ENTER, K_ESCAPE, K_ENTER, K_UPARROW, K_DOWNARROW, K_PGUP, K_PGDN, 0};
+    constexpr int keys[PadKeys] = {K_ENTER, K_ESCAPE, K_ENTER, K_UPARROW, K_DOWNARROW, K_PGUP, K_PGDN, 0, K_XBUTTON};
+    if (key == PadA && VR_ListFilterPadKeyboard())
+    {
+        const int k = VR_MenuPadKey(K_ABUTTON, 1);
+        if (k > 0)
+        {
+            M_Keydown(k == K_ABUTTON ? K_ENTER : k, false); // (the cursor hidden: Enter takes the map, as before)
+        }
+        return;
+    }
     if (keys[key])
     {
         M_Keydown(keys[key], false);
+    }
+}
+
+// menufix1205: the map list's pads while its keyboard shows: the left stick that leans the most moves the menu's
+// gamepad cursor (as IN_Commands does in the other menus; the d-pad still steps the list), A let go ends a press there.
+static void pickerKeyboardPads(const bool (&aHeldBefore)[4])
+{
+    float bestX = 0.f, bestY = 0.f, best = -1.f;
+    for (int k = 0; k < 4; k++)
+    {
+        if (!IN_PadName(k))
+        {
+            continue;
+        }
+        const float x = IN_PadAxis(k, SDL_CONTROLLER_AXIS_LEFTX), y = IN_PadAxis(k, SDL_CONTROLLER_AXIS_LEFTY);
+        if (x * x + y * y > best)
+        {
+            best  = x * x + y * y;
+            bestX = x;
+            bestY = y;
+        }
+        if (aHeldBefore[k] && !IN_PadDown(k, SDL_CONTROLLER_BUTTON_A))
+        {
+            (void)VR_MenuPadKey(K_ABUTTON, 0);
+        }
+    }
+    if (best >= 0.f)
+    {
+        (void)VR_MenuPadStick(bestX, bestY, static_cast<float>(host_rawframetime));
     }
 }
 
@@ -1575,13 +1724,24 @@ static void confirmPress(const int key)
 
 extern "C" void M_Splitscreen_Pads()
 {
+    // menufix1205: the map list's keyboard showing: the sticks move the menu's cursor, not the list's rows
+    const bool keyboard = M_Splitscreen_OwnsPads() && !M_Splitscreen_Open() && VR_ListFilterPadKeyboard();
+    if (keyboard)
+    {
+        bool aHeld[4];
+        for (int k = 0; k < 4; k++)
+        {
+            aHeld[k] = screen.padHeld[k][PadA];
+        }
+        pickerKeyboardPads(aHeld);
+    }
     for (int k = 0; k < 4 && M_Splitscreen_OwnsPads(); k++)
     {
         bool now[PadKeys] = {};
         if (IN_PadName(k))
         {
-            const float lx = IN_PadAxis(k, SDL_CONTROLLER_AXIS_LEFTX);
-            const float ly = IN_PadAxis(k, SDL_CONTROLLER_AXIS_LEFTY);
+            const float lx = keyboard ? 0.f : IN_PadAxis(k, SDL_CONTROLLER_AXIS_LEFTX);
+            const float ly = keyboard ? 0.f : IN_PadAxis(k, SDL_CONTROLLER_AXIS_LEFTY);
             now[PadA]      = IN_PadDown(k, SDL_CONTROLLER_BUTTON_A);
             now[PadB]      = IN_PadDown(k, SDL_CONTROLLER_BUTTON_B);
             now[PadStart]  = IN_PadDown(k, SDL_CONTROLLER_BUTTON_START);
@@ -1590,6 +1750,7 @@ extern "C" void M_Splitscreen_Pads()
             now[PadLeft]   = IN_PadDown(k, SDL_CONTROLLER_BUTTON_DPAD_LEFT) || lx < -stickThreshold;
             now[PadRight]  = IN_PadDown(k, SDL_CONTROLLER_BUTTON_DPAD_RIGHT) || lx > stickThreshold;
             now[PadY]      = IN_PadDown(k, SDL_CONTROLLER_BUTTON_Y);
+            now[PadX]      = IN_PadDown(k, SDL_CONTROLLER_BUTTON_X);
         }
         for (int b = 0; b < PadKeys && M_Splitscreen_OwnsPads(); b++)
         {

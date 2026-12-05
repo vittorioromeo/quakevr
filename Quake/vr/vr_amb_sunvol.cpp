@@ -12,7 +12,9 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Tan.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/vector_relational.hpp>
 
 #include "glquake.h"
 #include "gl_model.h"
@@ -53,12 +55,13 @@ struct Leaf
 
 struct Baked
 {
-    Stats              stats;
-    glm::vec3          u{1.f, 0.f, 0.f}, v{0.f, 1.f, 0.f}, w{0.f, 0.f, -1.f}; // the grid's ways (w: the sun's)
-    glm::vec3          origin{0.f}; // (u, v, w) of the grid's corner, in units
-    za::Vector<za::U8> texels;      // nu x nv x nw (u fastest)
-    GLuint             tex{0};
-    bool               uploaded{false};
+    Stats                  stats;
+    glm::vec3              u{1.f, 0.f, 0.f}, v{0.f, 1.f, 0.f}, w{0.f, 0.f, -1.f}; // the grid's ways (w: the sun's)
+    glm::vec3              origin{0.f}; // (u, v, w) of the grid's corner, in units
+    za::Vector<za::U8>     texels;      // nu x nv x nw (u fastest)
+    za::Vector<glm::ivec3> bricks;      // the motes' (moteBricks)
+    GLuint                 tex{0};
+    bool                   uploaded{false};
 };
 Baked baked; // seat-shared: the map's sun volume
 
@@ -69,6 +72,7 @@ struct Work
     za::Vector<za::U8> kinds; // nu x nv x nw
     za::Vector<float>  light, age, lightIn, ageIn, tmpA, tmpB, display, colSum, bestRun, bestEnd;
     za::Vector<double> sat, satAir; // summed-area tables (nu+1) x (nv+1): the light, the open air
+    za::Vector<za::U8> brickLit;    // the world's mote bricks, 1 lit (shaftsold)
     const qmodel_t*    model{nullptr};
 };
 Work work; // seat-shared: the bake's working rows (one bake at a time, at the map's load)
@@ -197,7 +201,13 @@ void release()
     }
     baked.uploaded = false;
     baked.texels.clear();
+    baked.bricks.clear();
     baked.stats = Stats{};
+}
+
+za::Span<const glm::ivec3> moteBricks()
+{
+    return {baked.bricks.data(), baked.bricks.size()};
 }
 
 void bake(const qmodel_s* m, const glm::vec3& sun)
@@ -454,10 +464,48 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
                            v * (origin.y + (static_cast<float>(j) + 0.5f) * cellU) + w * (origin.z + kMid * cellW);
         st.bestLength    = static_cast<float>(bestSum) * cellW;
     }
-    for (const za::U8 t : baked.texels)
+    // The motes' bricks (shaftsold): the world's MOTE_BRICK cubes the middle of a cell with a shaft's light is in.
+    const glm::ivec3 bLo{glm::floor(glm::vec3{m->mins[0], m->mins[1], m->mins[2]} / MOTE_BRICK)};
+    const glm::ivec3 bDim = glm::ivec3{glm::floor(glm::vec3{m->maxs[0], m->maxs[1], m->maxs[2]} / MOTE_BRICK)} - bLo + 1;
+    work.brickLit.assign(static_cast<za::SizeT>(bDim.x) * static_cast<za::SizeT>(bDim.y) * static_cast<za::SizeT>(bDim.z), 0);
+    const za::U8 moteMin = static_cast<za::U8>(MOTE_LIGHT_MIN * 255.f + 0.5f);
+    for (int k = 0; k < nw; ++k)
     {
-        st.litCells += t > 2 ? 1 : 0;
+        for (int j = 0; j < nv; ++j)
+        {
+            for (int i = 0; i < nu; ++i)
+            {
+                const za::U8 t = baked.texels[(static_cast<za::SizeT>(k) * nv + j) * nu + i];
+                st.litCells += t > 2 ? 1 : 0;
+                if (t < moteMin)
+                {
+                    continue;
+                }
+                const glm::vec3  p = u * (origin.x + (static_cast<float>(i) + 0.5f) * cellU) +
+                                     v * (origin.y + (static_cast<float>(j) + 0.5f) * cellU) +
+                                     w * (origin.z + (static_cast<float>(k) + 0.5f) * cellW);
+                const glm::ivec3 b = glm::ivec3{glm::floor(p / MOTE_BRICK)} - bLo;
+                if (glm::all(glm::greaterThanEqual(b, glm::ivec3{0})) && glm::all(glm::lessThan(b, bDim)))
+                {
+                    work.brickLit[(static_cast<za::SizeT>(b.z) * bDim.y + b.y) * bDim.x + b.x] = 1;
+                }
+            }
+        }
     }
+    for (int z = 0; z < bDim.z; ++z)
+    {
+        for (int y = 0; y < bDim.y; ++y)
+        {
+            for (int x = 0; x < bDim.x; ++x)
+            {
+                if (work.brickLit[(static_cast<za::SizeT>(z) * bDim.y + y) * bDim.x + x])
+                {
+                    baked.bricks.pushBack(bLo + glm::ivec3{x, y, z});
+                }
+            }
+        }
+    }
+    st.moteBricks = static_cast<int>(baked.bricks.size());
     for (int l = 0; l < m->numleafs; ++l)
     {
         st.skyLeaves += m->leafs[l + 1].contents == CONTENTS_SKY ? 1 : 0;
@@ -496,9 +544,9 @@ float sample(const glm::vec3& p)
     return static_cast<float>(baked.texels[c]) / 255.f;
 }
 
-bool draw(const glm::vec3& color, const float far, const unsigned distances)
+bool bindTexture(glm::vec4 rows[3])
 {
-    if (baked.texels.empty() || !distances || !glprogs.amb_sunvol)
+    if (baked.texels.empty())
     {
         return false;
     }
@@ -521,22 +569,39 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances)
         glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
         baked.uploaded = true;
     }
-    QVR_GPU_PROFILE("amb sun volume");
+    GL_BindNative(GL_TEXTURE9, GL_TEXTURE_3D, baked.tex);
     // World to the texture's 0..1: a row each (u, v, w over the grid's size).
     const float su = 1.f / (static_cast<float>(st.nu) * st.cellU), sv = 1.f / (static_cast<float>(st.nv) * st.cellU),
                 sw = 1.f / (static_cast<float>(st.nw) * st.cellW);
+    rows[0]        = glm::vec4{baked.u * su, -baked.origin.x * su};
+    rows[1]        = glm::vec4{baked.v * sv, -baked.origin.y * sv};
+    rows[2]        = glm::vec4{baked.w * sw, -baked.origin.z * sw};
+    return true;
+}
+
+bool draw(const glm::vec3& color, const float far, const unsigned distances, const float noise, const float drift, const float clock)
+{
+    if (baked.texels.empty() || !distances || !glprogs.amb_sunvol)
+    {
+        return false;
+    }
+    QVR_GPU_PROFILE("amb sun volume");
+    glm::vec4 rows[3];
+    bindTexture(rows);
     GL_UseProgram(glprogs.amb_sunvol);
     GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
-    GL_BindNative(GL_TEXTURE9, GL_TEXTURE_3D, baked.tex);
     GL_Uniform4fFunc(1, color.x, color.y, color.z, far);
     GL_Uniform4fFunc(2,
                      static_cast<float>(za::clamp(static_cast<int>(vr_amb_shafts_steps.value), 4, 64)),
                      za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f),
                      0.f,
                      0.f);
-    GL_Uniform4fFunc(3, baked.u.x * su, baked.u.y * su, baked.u.z * su, -baked.origin.x * su);
-    GL_Uniform4fFunc(4, baked.v.x * sv, baked.v.y * sv, baked.v.z * sv, -baked.origin.y * sv);
-    GL_Uniform4fFunc(5, baked.w.x * sw, baked.w.y * sw, baked.w.z * sw, -baked.origin.z * sw);
+    for (int i = 0; i < 3; ++i)
+    {
+        GL_Uniform4fFunc(3 + i, rows[i].x, rows[i].y, rows[i].z, rows[i].w);
+    }
+    // Dust drifting through the light (Dust Noise, shaftsold): the shafts' 3D value noise, on the volume's samples.
+    GL_Uniform4fFunc(6, za::clamp(noise, 0.f, 1.f), za::max(0.f, drift), clock, 0.f);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glDrawArrays(GL_TRIANGLES, 0, 3);

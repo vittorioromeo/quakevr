@@ -624,6 +624,46 @@ static int m_main_scrollbar_x; // QVR: seat-shared: the one main menu's
 static qboolean m_main_text; // QVR: seat-shared: the one main menu's
 static float m_main_text_right[MAIN_ITEMS]; // QVR: seat-shared: the one main menu's
 
+// QVR (menufix1205): what the last draw clipped a folding or opening section's rows to: each row's clip top (menu y;
+// 1e9: drawn unclipped or not drawn), and the selected row's highlight and cursor's (1e9 the same; -1e9 not drawn)
+// (vr_menu_main_test: never above the section's header's rule).
+static float m_main_clip_top[MAIN_ITEMS]; // QVR: seat-shared: the one main menu's
+static float m_main_cursor_clip_top; // QVR: seat-shared: the one main menu's
+
+// QVR (menufix1205, his "Clip folding rows to below their header in every look" of 2026-12-05): an item of a folding
+// or opening section is cut at its header's foot (under its rule) and at its rows' room's end (they slide under the
+// next section's header, never over it), its fade as the pages' rows. 0: not folding (drawn as it is); 1: clipped
+// (Draw_SetClipRect; M_Main_FoldClipEnd after it); -1: nothing of it shows. Its rows, and the selected row's highlight
+// bar and spinning cursor (opening, the cursor may be on a row still sliding out from under the header: they showed
+// above the rule for an instant).
+static int M_Main_FoldClipBegin (int item, float left, float right, int viewTop, int viewBottom, float *clipTop)
+{
+	const int s = m_main_section[item];
+	float top, bottom, fade;
+
+	*clipTop = 1e9f;
+	if (s < 0 || M_Main_IsHeader (item) || !M_Main_Folding (s))
+		return 0;
+	top = (float) q_max (viewTop, M_Main_ItemTop (m_main_headers[s]) + MAIN_HEADER_HEIGHT);
+	bottom = (float) q_min (viewBottom, m_main_top + MAIN_TITLE_SPACE + m_main_lay.sectEnd[s] - m_main_scroll);
+	fade = VR_MenuFoldFade (M_Main_Open (item));
+	if (fade <= 0.f || bottom <= top)
+		return -1;
+	*clipTop = top;
+	Draw_SetClipRect (left, top, right - left, bottom - top);
+	GL_PushCanvasColor (1.f, 1.f, 1.f, fade);
+	return 1;
+}
+
+static void M_Main_FoldClipEnd (float left, float right, int viewTop, qboolean scrolls)
+{
+	GL_PopCanvasColor ();
+	if (scrolls)
+		Draw_SetClipRect (left, (float) viewTop, right - left, (float) m_main_lay.view);
+	else
+		Draw_ResetClipping ();
+}
+
 void M_Main_Draw (void)
 {
 	drawtransform_t transform;
@@ -675,40 +715,39 @@ void M_Main_Draw (void)
 		m_main_row_right[i] = -1e9f;
 		m_main_row_bottom[i] = -1e9f;
 		m_main_text_right[i] = -1e9f;
+		m_main_clip_top[i] = 1e9f;
 	}
+	m_main_cursor_clip_top = -1e9f;
 	if (M_Main_Shown (m_main_cursor)) // QVR: Menu Look: a soft bar behind the selected row (vr_menu_big_hl)
 	{
-		float x0, x1;
+		float x0, x1, clipTop;
+		const int clip = M_Main_FoldClipBegin (m_main_cursor, left, right, viewTop, viewBottom, &clipTop); // QVR (menufix1205)
 		y = M_Main_ItemTop (m_main_cursor);
 		M_Main_HighlightSpan (m_main_cursor, x, text, ruleRight, &x0, &x1);
-		if (M_Main_IsHeader (m_main_cursor))
-			VR_MenuDrawBigHighlight (x0, x1, y + 6.f, 7.f);
-		else
-			VR_MenuDrawBigHighlight (x0, x1, y + 10.f, 11.f);
+		if (clip >= 0)
+		{
+			m_main_cursor_clip_top = clipTop;
+			if (M_Main_IsHeader (m_main_cursor))
+				VR_MenuDrawBigHighlight (x0, x1, y + 6.f, 7.f);
+			else
+				VR_MenuDrawBigHighlight (x0, x1, y + 10.f, 11.f);
+		}
+		if (clip > 0)
+			M_Main_FoldClipEnd (left, right, viewTop, scrolls);
 	}
 	for (i = 0; i < MAIN_ITEMS; i++)
 	{
-		float fade = 1.f;
-		qboolean folding;
+		int folding;
 		if (!M_Main_Drawn (i))
 			continue;
 		y = M_Main_ItemTop (i);
 		if (y + M_Main_ItemHeight (i) <= viewTop || y >= viewBottom)
 			continue; // (scrolled out of view)
 		// QVR (mainmenu3, his item 4): a folding or opening section's rows fade as the pages' do, cut at its header and
-		// at its rows' room's end (they slide under the next section's header, never over it)
-		folding = !M_Main_IsHeader (i) && M_Main_Folding (m_main_section[i]);
-		if (folding)
-		{
-			const int s = m_main_section[i];
-			const float clipTop = (float) q_max (viewTop, M_Main_ItemTop (m_main_headers[s]) + MAIN_HEADER_HEIGHT);
-			const float clipBottom = (float) q_min (viewBottom, m_main_top + MAIN_TITLE_SPACE + m_main_lay.sectEnd[s] - m_main_scroll);
-			fade = VR_MenuFoldFade (M_Main_Open (i));
-			if (fade <= 0.f || clipBottom <= clipTop)
-				continue;
-			Draw_SetClipRect (left, clipTop, right - left, clipBottom - clipTop);
-			GL_PushCanvasColor (1.f, 1.f, 1.f, fade);
-		}
+		// at its rows' room's end (M_Main_FoldClipBegin)
+		folding = M_Main_FoldClipBegin (i, left, right, viewTop, viewBottom, &m_main_clip_top[i]);
+		if (folding < 0)
+			continue;
 		if (M_Main_IsHeader (i))
 		{
 			M_Main_DrawHeader (i, x, y, ruleRight, i == m_main_cursor);
@@ -722,18 +761,19 @@ void M_Main_Draw (void)
 		// QVR: Continue's save beside it, small: its map, its campaign and when (vr_continue.cpp)
 		if (i == MAIN_CONTINUE)
 			M_Main_DrawContinue (y, scrolls ? (float) (m_main_scrollbar_x - 6) : 1e9f);
-		if (folding)
-		{
-			GL_PopCanvasColor ();
-			if (scrolls)
-				Draw_SetClipRect (left, (float) viewTop, right - left, (float) m_main_lay.view);
-			else
-				Draw_ResetClipping ();
-		}
+		if (folding > 0)
+			M_Main_FoldClipEnd (left, right, viewTop, scrolls);
 	}
 
 	if (M_Main_Shown (m_main_cursor) && !M_Main_IsHeader (m_main_cursor))
-		M_DrawQuakeCursor (x - 18, M_Main_ItemTop (m_main_cursor));
+	{
+		float clipTop;
+		const int clip = M_Main_FoldClipBegin (m_main_cursor, left, right, viewTop, viewBottom, &clipTop); // QVR (menufix1205)
+		if (clip >= 0)
+			M_DrawQuakeCursor (x - 18, M_Main_ItemTop (m_main_cursor));
+		if (clip > 0)
+			M_Main_FoldClipEnd (left, right, viewTop, scrolls);
+	}
 
 	if (scrolls)
 	{
@@ -1078,8 +1118,10 @@ scrolls where it does not fit); Single Player's Load and Multiplayer's Setup ope
 folded section's rows not drawn; with a save, Continue's drawn whole (mainmenucaret: its title was cut where the menu
 scrolls). mainmenu3: every row in the big letters, Quit in Settings & Custom Content (folded with it), each row's
 highlight covering its letters; a fold from the console animated (a frame mid-fold with its rows drawn) and ended within
-vr_menu_fold_time; the menu closed and reopened still folded, at once. Phases (each queues the next): start, open,
-loaded, folding (each frame until the fold ends), folded, reopened. vr_menu_main_collapsed is put back. Ends with
+vr_menu_fold_time; the menu closed and reopened still folded, at once. menufix1205: every folding or opening row
+drawn clipped from under its header's rule; both opened again, Down onto Select Campaign while it slides out: its
+highlight and cursor clipped the same. Phases (each queues the next): start, open, loaded, folding (each frame until the
+fold ends), folded, reopened, openkey, opening (each frame). vr_menu_main_collapsed is put back. Ends with
 "main_menu_sections: N passed, M failed".
 ================
 */
@@ -1090,7 +1132,29 @@ static struct
 	double foldStart; // mainmenu3: when the console folded two sections
 	int foldFrames; // the frames the fold took
 	qboolean midFold; // a frame seen mid-fold, its rows drawn
+	int clipRows, clipBad; // menufix1205: folding or opening rows drawn clipped; of them, clipped above their header's rule
+	int openFrames, cursorSliding, cursorBad; // the frames the opening took; the cursor on a sliding row; drawn unclipped
 } m_main_test; // QVR: seat-shared: a console test's tally, run from one console
+
+// QVR (menufix1205): the last draw's folding or opening rows: each clipped from under its header's rule (its foot,
+// y + 13: M_Main_DrawHeader) down, never above it.
+static void M_Main_TestClips (void)
+{
+	int i;
+
+	for (i = 0; i < MAIN_ITEMS; i++)
+	{
+		if (m_main_clip_top[i] > 1e8f || m_main_section[i] < 0)
+			continue;
+		m_main_test.clipRows++;
+		if (m_main_clip_top[i] < (float) (M_Main_ItemTop (m_main_headers[m_main_section[i]]) + 13))
+		{
+			m_main_test.clipBad++;
+			Con_Printf ("main_menu_sections: \"%s\" clipped from %.1f, its header's rule at %d\n", m_main_labels[i],
+				m_main_clip_top[i], M_Main_ItemTop (m_main_headers[m_main_section[i]]) + 12);
+		}
+	}
+}
 
 static void M_Main_Check (qboolean ok, const char *what)
 {
@@ -1250,9 +1314,9 @@ static void M_Main_TestOpen (void)
 	M_Main_Place (MAIN_MP_SETUP);
 	M_Keydown (K_ENTER, false);
 	M_Main_Check (m_state == m_setup, "Setup's row opens Multiplayer's Setup");
-	M_Keydown (K_ESCAPE, false);
-	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_SETUP, va ("Back from it to the main menu's Setup row (on \"%s\")",
-		m_main_labels[m_main_cursor]));
+	M_Keydown (K_BBUTTON, false); // (Back: a flat screen's Escape with a game running is Back to game, by design: vr_menu_flat_esc_game)
+	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_SETUP, va ("Back from it to the main menu's Setup row (on \"%s\"; menu %d, key_dest %d)",
+		m_main_labels[m_main_cursor], (int) m_state, (int) key_dest));
 
 	// Single Player's Load from its row (menu_load, queued), Back next phase
 	M_Main_Place (MAIN_SP_LOAD);
@@ -1279,8 +1343,8 @@ static void M_Main_Test_f (void)
 	}
 	if (!strcmp (phase, "loaded"))
 	{
-		M_Main_Check (m_state == m_load, "Load's row opens Single Player's Load");
-		M_Keydown (K_ESCAPE, false);
+		M_Main_Check (m_state == m_load, va ("Load's row opens Single Player's Load (menu %d, key_dest %d)", (int) m_state, (int) key_dest));
+		M_Keydown (K_BBUTTON, false); // (Back: see Setup's)
 		M_Main_Check (m_state == m_main && m_main_cursor == MAIN_SP_LOAD, va ("Back from it to the main menu's Load row (on \"%s\")",
 			m_main_labels[m_main_cursor]));
 		Cvar_SetValue ("vr_menu_main_collapsed", 4.f + 8.f); // (Singleplayer and Multiplayer folded, animated as drawn)
@@ -1299,6 +1363,7 @@ static void M_Main_Test_f (void)
 			if (m_main_fold.folded[MAIN_SECT_SINGLE] > 0.f && m_main_fold.folded[MAIN_SECT_SINGLE] < 0.5f &&
 				m_main_row_bottom[MAIN_SP_NEWGAME] > -1e8f)
 				m_main_test.midFold = true;
+			M_Main_TestClips (); // menufix1205
 			if (++m_main_test.foldFrames > 500) // (a safety net: the fold never ended)
 			{
 				M_Main_Check (false, "the fold ended (timed out)");
@@ -1337,6 +1402,50 @@ static void M_Main_Test_f (void)
 	{
 		M_Main_Check (m_main_row_bottom[MAIN_HDR_SINGLE] > -1e8f && m_main_row_bottom[MAIN_SP_LOAD] < -1e8f &&
 			m_main_row_bottom[MAIN_MP_JOIN] < -1e8f, "reopened: drawn folded");
+		// menufix1205: both opened again, animated; a frame later Down from Singleplayer's header onto Select Campaign
+		// while it still slides out from under the header
+		Cvar_SetValue ("vr_menu_main_collapsed", 0.f);
+		M_Main_Place (MAIN_HDR_SINGLE);
+		m_main_test.openFrames = 0;
+		Cbuf_AddText ("wait\nvr_menu_main_test openkey\n");
+		return;
+	}
+	if (!strcmp (phase, "openkey"))
+	{
+		M_Main_Check (M_Main_Folding (MAIN_SECT_SINGLE) && !M_Main_Folded (MAIN_SECT_SINGLE), "opening: Singleplayer opening, animated");
+		M_Keydown (K_DOWNARROW, false);
+		M_Main_Check (m_main_cursor == MAIN_CAMPAIGNS, va ("opening: Down from its header onto Select Campaign (on \"%s\")",
+			m_main_labels[m_main_cursor]));
+		Cbuf_AddText ("wait\nvr_menu_main_test opening\n");
+		return;
+	}
+	if (!strcmp (phase, "opening")) // menufix1205: each frame until the opening has ended
+	{
+		if (M_Main_Folding (MAIN_SECT_SINGLE) || M_Main_Folding (MAIN_SECT_MULTI))
+		{
+			const float rule = (float) (M_Main_ItemTop (MAIN_HDR_SINGLE) + 13); // (its rule's foot: M_Main_DrawHeader)
+			M_Main_TestClips ();
+			if (m_main_cursor == MAIN_CAMPAIGNS && m_main_cursor_clip_top > -1e8f)
+			{
+				m_main_test.cursorSliding++;
+				if (m_main_cursor_clip_top < rule || m_main_cursor_clip_top > 1e8f)
+					m_main_test.cursorBad++;
+			}
+			if (++m_main_test.openFrames > 500) // (a safety net: the opening never ended)
+				M_Main_Check (false, "the opening ended (timed out)");
+			else
+			{
+				Cbuf_AddText ("wait\nvr_menu_main_test opening\n");
+				return;
+			}
+		}
+		Con_Printf ("main_menu_sections: folding/opening rows drawn clipped %d times, %d above their header's rule; "
+			"the cursor on a sliding row %d frames, %d unclipped or above the rule\n", m_main_test.clipRows,
+			m_main_test.clipBad, m_main_test.cursorSliding, m_main_test.cursorBad);
+		M_Main_Check (m_main_test.clipRows > 0 && m_main_test.clipBad == 0,
+			"every folding or opening row clipped under its header's rule (menufix1205)");
+		M_Main_Check (m_main_test.cursorSliding > 0 && m_main_test.cursorBad == 0,
+			"the selected sliding row's highlight and cursor clipped under its header's rule (menufix1205)");
 		Cvar_SetValue ("vr_menu_main_collapsed", m_main_test.collapsed);
 		Con_Printf ("main_menu_sections: %s\n", VR_IsActive () ? "in the headset" : "on a flat screen");
 		Con_Printf ("main_menu_sections: %d passed, %d failed\n", m_main_test.passed, m_main_test.failed);
