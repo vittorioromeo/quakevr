@@ -2003,6 +2003,13 @@ void syncGrassWrapper()
     wrapperBusy        = true;
     const float level  = CLAMP(0.f, za::round(vr_grass_quality.value), 2.f);
     showWrapper(vr_menu_grass, vr_grass.value == 0.f ? 0.f : 1.f + level);
+    // Player Markers (menuopts, his words 2026-12-05: "Merge "player markers" and "players behind walls" into a single
+    // combobox (off/dimmed markers/edge arrow)"): Off while vr_coop_markers is 0, else by vr_coop_markers_hidden. Read
+    // in the current seat's scope: the cvars are each player's own (QVR_OWN).
+    showWrapper(vr_menu_coop_markers,
+                vr_coop_markers.value == 0.f          ? 0.f
+                : vr_coop_markers_hidden.value != 0.f ? 1.f
+                                                      : 2.f);
     wrapperBusy = wasBusy;
 }
 
@@ -2097,6 +2104,16 @@ void onWrapperSet(cvar_t* var)
         if (choice != 0)
         {
             Cvar_SetValueQuick(&vr_grass_quality, static_cast<float>(choice - 1));
+        }
+    }
+    if (var == &vr_menu_coop_markers)
+    {
+        // Off leaves Behind Walls as it is (back on, as it was); Dimmed Markers, Edge Arrow: on, that way.
+        const int choice = static_cast<int>(CLAMP(0.f, var->value, 2.f));
+        Cvar_SetValueQuick(&vr_coop_markers, choice == 0 ? 0.f : 1.f);
+        if (choice != 0)
+        {
+            Cvar_SetValueQuick(&vr_coop_markers_hidden, choice == 1 ? 1.f : 0.f);
         }
     }
     if (var == &vr_menu_pickup_mode)
@@ -2609,6 +2626,12 @@ bool changedSetting(const cvar_t& var)
         out[1] = &vr_grass_quality;
         return 2;
     }
+    if (item.cvar == &vr_menu_coop_markers) // (Player Markers: likewise, menuopts)
+    {
+        out[0] = &vr_coop_markers;
+        out[1] = &vr_coop_markers_hidden;
+        return 2;
+    }
     out[0] = item.cvar == &vr_menu_mic_device   ? &vr_note_device         // (Microphone: the name it keeps, voicemic)
              : item.cvar == &vr_menu_desk_audio ? &vr_coop_flatseat_audio // (Desk Player Audio Output: likewise)
                                                 : item.cvar;
@@ -2983,6 +3006,15 @@ void applyFolds(int page, za::Vector<Item>& list)
     if (page == pageIndex(pageVrsItemCollection) && itemCollectionPageMode != static_cast<int>(vr_menu_pickup_mode.value))
     {
         done[page] = false; // another pickup mode: Backpacks Too dimmed or not
+    }
+    {
+        const int visorWhich = page == pageIndex(pageVrsHudHapticsSound) ? 0
+                               : page == pageIndex(pageVisorSettings)    ? 1
+                                                                         : -1;
+        if (visorWhich >= 0 && visorRowsBuilt[visorWhich] != (vr_flat_visor.value != 0.f ? 1 : 0))
+        {
+            done[page] = false; // the HUD set to Visor or Status Bar: Visor Panel Size dimmed or not (menuopts)
+        }
     }
     if (page == pageIndex(pageMotionRecorder) && motionPageCategory != static_cast<int>(vr_motion_category.value))
     {
@@ -6292,7 +6324,8 @@ bool qvr::menu::rowPlace(const cvar_t* var, const char* label, int& row, float& 
     for (int i = first; i < last; i++)
     {
         const Item& it = list[i];
-        if (it.partOf == 0 && ((var && it.cvar == var) || (label && it.label && !ZA_STRCMP(it.label, label))))
+        if (it.partOf == 0 && !it.hidden && // (a hidden row, the other mode's: no height, never under the mouse)
+            ((var && it.cvar == var) || (label && it.label && !ZA_STRCMP(it.label, label))))
         {
             row = i;
             cy  = static_cast<float>(layout().listTop + rowTop(list, first, i)) +
@@ -7019,6 +7052,8 @@ void changedTest()
     Cvar_SetQuick(&a, a.default_string);
     tally.verdict("menu_changed_test");
 }
+
+#include "vr_menu_opts_test.inc" // menu_vr optstest (menuopts)
 
 // menu_vr pageresettest (Misc/quakevr/menu_pagereset_test.sh; archive/ROUND25.md, "Reset This Page and changes on the weapon and
 // prop pages"): the weapon pages pinned to the shotgun's slot (no game needed), its hotspot 1 X changed (and, to stay:
@@ -8087,6 +8122,7 @@ void qvr::menu::init()
     Cvar_SetCallback(&vr_menu_bullettime, onWrapperSet);
     Cvar_SetCallback(&vr_menu_pickup_mode, onWrapperSet);
     Cvar_SetCallback(&vr_menu_grass, onWrapperSet);
+    Cvar_SetCallback(&vr_menu_coop_markers, onWrapperSet);
     Cvar_SetCallback(&vr_menu_mic_device, onWrapperSet);
     Cvar_SetCallback(&vr_menu_desk_audio, onWrapperSet);
 }
@@ -8164,6 +8200,11 @@ void qvr::menu::command_f()
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "anchortest"))
     {
         anchorTest();
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "optstest"))
+    {
+        optsTest();
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "consolepagetest"))

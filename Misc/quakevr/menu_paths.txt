@@ -190,21 +190,16 @@ vr_ghost_hands_ignore_embed|0|Options - Player Appearance|No Ghost on Stuck Blad
 vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
 vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
 vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
-vr_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
-vr_coop_markers_hidden|0|Options - HUD, Haptics and Sound|Players Behind Walls|Options > HUD, Haptics and Sound > Players Behind Walls
+vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
 vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Hue|Options > HUD, Haptics and Sound > Player Effects Hue
 scr_conscale|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
-ui_mouse|0|Options - HUD, Haptics and Sound|Menu Mouse|Options > HUD, Haptics and Sound > Menu Mouse
 |0|Options - HUD, Haptics and Sound|HUD Layout|Options > HUD, Haptics and Sound > HUD Layout
 scr_sbaralpha|0|Options - HUD, Haptics and Sound|HUD Alpha|Options > HUD, Haptics and Sound > HUD Alpha
 viewsize|0|Options - HUD, Haptics and Sound|HUD Detail|Options > HUD, Haptics and Sound > HUD Detail
 scr_clock|0|Options - HUD, Haptics and Sound|Show Time|Options > HUD, Haptics and Sound > Show Time
 scr_showfps|0|Options - HUD, Haptics and Sound|Show FPS|Options > HUD, Haptics and Sound > Show FPS
 scr_centerprintbg|0|Options - HUD, Haptics and Sound|Center Text BG|Options > HUD, Haptics and Sound > Center Text BG
-scr_conalpha|0|Options - HUD, Haptics and Sound|Console Alpha|Options > HUD, Haptics and Sound > Console Alpha
-scr_conbrightness|0|Options - HUD, Haptics and Sound|Darken Console|Options > HUD, Haptics and Sound > Darken Console
-ui_live_preview|0|Options - HUD, Haptics and Sound|Live Preview|Options > HUD, Haptics and Sound > Live Preview
 language|0|Options - HUD, Haptics and Sound|Language|Options > HUD, Haptics and Sound > Language
 vr_haptics_strength|0|Options - HUD, Haptics and Sound|Vibration Strength|Options > HUD, Haptics and Sound > Vibration Strength
 volume|0|Options - HUD, Haptics and Sound|Volume|Options > HUD, Haptics and Sound > Volume
@@ -2510,6 +2505,9 @@ vr_menu_flat_scale|1|Menu|Flat Menu Panel Size|Advanced Settings > HUD and Menus
 |1|Menu|Reset Flat Menu Panel|Advanced Settings > HUD and Menus > Menu > Reset Flat Menu Panel
 scr_pixelaspect|1|Menu|Pixels|Advanced Settings > HUD and Menus > Menu > Pixels
 scr_showspeed|1|Menu|Show Speed|Advanced Settings > HUD and Menus > Menu > Show Speed
+ui_mouse|1|Menu|Menu Mouse|Advanced Settings > HUD and Menus > Menu > Menu Mouse
+scr_conalpha|1|Menu|Console Alpha|Advanced Settings > HUD and Menus > Menu > Console Alpha
+scr_conbrightness|1|Menu|Darken Console|Advanced Settings > HUD and Menus > Menu > Darken Console
 vr_menu_fine_step|1|Menu|Fine Step|Advanced Settings > HUD and Menus > Menu > Fine Step
 vr_menu_section_gap|1|Menu|Section Gap|Advanced Settings > HUD and Menus > Menu > Section Gap
 vr_menu_recolor_strength|1|Menu|Red Strength|Advanced Settings > HUD and Menus > Menu > Red Strength
