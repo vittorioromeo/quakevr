@@ -23698,3 +23698,78 @@ The coordinator's calls on (4)'s leftovers.
   strip not done.
 - **Left**: the body falling toward you (seeds 2/3: the hold's pull vs the collapse's push; he lands on his blade and his
   box grows about you); the capsule's sink under load; the deep-sword lift with capsules on; then the seeded runs.
+
+## wuicrisp: world panels without the Advanced footer; crisp control icons on boards (branch agent/wuicrisp, 2026-12-05)
+
+His VR notes (2026-12-05): the calibration room's wall menu panels still showed the menu's Advanced section (Reset This
+Page, Menu Detail); the tutorial boards' control icons were glowy and blurry next to crisp text.
+- **No footer on world panels** (vr_menu_filter.inc applyFilter): on any world panel (a menu instance that
+  menu::isWorldInstance: the calibration room's, the tutorial's, vrstart's, a `vr_worldui_add` one), the minor
+  "Advanced" section (its header and every row under it: Reset This Page, Menu Detail, a page's own rows there such as
+  Select Campaign's) is marked hidden. Pages are built once and shared by every instance, so the mark is per instance:
+  applyFilter's cache key has the instance kind (FilterState::appliedWorld) and marks the page again when a world
+  panel and a menu show it in turn; a cursor left on a hidden row goes to the first setting. The menus keep the footer.
+  (worldPanelPage's own pages still get none at all, addMenuDetail.)
+- **Crisp icons** (vr_text3d.cpp faceIcons): the `{btn:}` icons are no longer drawn into the CRT image (drawBoardImage
+  leaves their room empty); each is a textured quad over the face (the glyph's own mipmapped texture, Shade::Texture,
+  alpha-blended), placed exactly where the image left its room: the boards' in drawTranslucent (depth-tested, at the
+  face's gap in front of it), the tip screens' in drawOverlay right after each tip's face. So the CRT shader's glow,
+  whitened cores, scanlines and tearing no longer touch them. Colour: the phosphor's, half-way to white (as the text's
+  lit strokes read). ctrlicons::stats().image counts them (vr_ctrlicons_test's "drawn").
+- **Tests**: vr_worldui_test gains a check (menu::footerRowsShown: on "Calibration Settings", 0 footer rows in world
+  slot 0 and some in the menu): VR mock 12/0, flat 26/0. ctrlicons_test.sh 6/0. Screens: scratch/wuicrisp/pair1.png
+  (Calibrations panel before/after; LESSON 1 board before/after), close_crop.png (the board's icons from near).
+- Open: the tip screens' icons share the code but were not looked at in a screenshot (the counters pass). The stick
+  glyph is still small detail at a distance (the art, not the filtering).
+## grassshade: grass follows the light styles; a trial of grass shadows in the flashlight; contact shading (branch agent/grassshade, 2026-12-05)
+
+His decision ("Queue both"), three items, each its own commit.
+- **Light styles** (vr_grass.cpp sampleSurfaceLightmap / packLightStyles, grass_vertex_shader GrassStyledLight): each
+  blade's floor light is now sampled with every style's map at level 1, and the blade carries the floor's styles
+  (GrassInstance::lightStyles, 4 unsigned shorts: style * 256 + its share of the light, 0-255, summing to 255; a 5th
+  instanced attribute, 72 bytes a blade). GrassUBO gets the styles' current levels (r_lightbuffer, the world's own, 16
+  vec4s); the shader scales the light by the shares' levels (a style past MAX_LIGHTSTYLES keeps level 1, as the world)
+  and clamps 0.06-2.2 as before. Mixed coloured styles under one tuft share one colour (a share of r+g+b): exact for
+  white. Found: the old build-time sample read a style at level 0 (switched off at load) as 1, so grass under a light
+  that starts off was lit at full; it is dark now until the light is switched on. Cost: 4 uniform reads a vertex, 8
+  bytes a blade (vrstart's 80 kept chunks: about +1.2 MB).
+- **vr_grass_style_test [map]** (Debug > Grass: Light Style Test; default e1m3): every blade's styles are its floor's
+  (22067 blades, 159 under a switched light, 0 wrong); e1m3's style 34 (switched, "a" at load) under the most grass set
+  'a' then 'z' on the client: the blade's light (the shader's maths, the levels the shader gets) is the floor
+  lightmap's under it both times (0.060 / 0.060 at 'a', 0.154 / 0.132 at 'z': the blade was sampled at its tuft, the
+  floor here at its root) and brighter at 'z'. 4/0. **vr_grass_lightstyle <style> [pattern]** sets a style on the
+  client by hand (until the server sends it again). Screenshot: vrstart's field with style 0 set to 'e': grass and floor
+  dim together.
+- **Grass shadows, flashlight only (trial: vr_grass_shadows, default 0)**: after the flashlight's spot tile is drawn
+  (vr_lighting.cpp grassShadow, the dlight loop of VR_RenderShadowMaps: a spot tile whose light flashlight::ownsLight),
+  vr_grass.cpp drawShadow draws the grass chunks within vr_grass_shadow_radius (160 u) of the lamp and inside the
+  light's reach, depth only, into that tile: glprogs.grass_shadow, the grass vertex shader with GRASS_SHADOW (the tile's
+  view-projection and the reach as uniforms; blades past the reach dropped before the bend maths; no fragment
+  shader). vr_grass_shadow_fraction (1) draws every Nth blade (the attributes' stride: a real saving). The grass's
+  uniform block is the last frame's (the shadow maps are drawn before this frame's grass: wind and bending a frame
+  behind in the shadow). Blades then shadow the floor, other blades (GrassShadow already reads the tile) and monsters.
+- **Cost (PC, real clock: run.sh -RealTime, not low-impact; vr_grass_shadow_bench: 600 frames off then 600 on, the
+  pass's GPU time by a GL_TIME_ELAPSED query on each pass)**:
+
+  | where | blades sent | pass GPU | frame off -> on |
+  |---|---|---|---|
+  | e1m3's grass room, flat, torch at the grass (radius 160) | 6549 | 0.006 ms | 4.06 -> 4.02 ms (noise) |
+  | vrstart's field, VR mock, torch on the belt (radius 160) | 12668 | 0.001 ms | 1.76 -> 1.87 ms (noise) |
+  | vrstart's field, VR mock (radius 512) | 26988 | 0.008 ms | 2.15 -> 1.88 ms (noise) |
+
+  ("blades sent": the chunks' blades; those past the radius are dropped in the vertex shader.) On this PC the pass is
+  lost in the frame's noise. Quest estimate: about 13k blades x 5-7 vertices = 65-90k runs of the grass's heavy vertex
+  shader (bend map, wind, burn) on an Adreno 740, roughly 0.2-0.5 ms a frame, inside the flashlight's own tile pass (no
+  extra render pass). Advice: PC-only to start (or Quest at radius 96 and Blades 0.5); not measured on the headset.
+- **Contact shading (vr_grass_contact, default 0; a cheap fake to compare)**: glprogs.grass_contact draws a soft dark
+  disc (2-7 u, by the blade's height) round each land blade's root, multiplied over the floor (GLS_BLEND_MULTIPLY, no
+  depth write, after the blades): the discs overlap, so dense grass darkens the floor more; the blade bases darker
+  (GrassLook1.w, unused before). A quad a blade within Grass Distance (faded with it).
+- Screenshots (flat, e1m3's grass room, torch lit): off / shadows / contact (scratch/gs_compare.png); shadows at Blades
+  0.5 sit between. With shadows on the beam's blades read darker and speckled: some of it may be the blades shadowing
+  themselves (acne: the grass's shadow lookup offsets along the floor's normal, not the blade's); his call in VR.
+- Tests: vr_grass_test 82/0 (plain; and multiview with shadows + contact on), vr_grass_stream_test 6/0, vr_grass_style_test
+  4/0 (multiview; -glescompat -glesclipcontrol), vr_multiview_check 103/0, tunables_test 3+15/0 (its last stages); -glescompat:
+  the shadow pass ran (6549 blades, 40 passes) and the contact pass drawn, no shader errors.
+- Open: the radius is from the lamp, not your feet; splitscreen: the first seat's torch's key only (ownsLight); no
+  Quest run.
