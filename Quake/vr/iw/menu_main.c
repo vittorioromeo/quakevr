@@ -228,7 +228,7 @@ void M_Main_Layout (int *step, int *gap)
 {
 	drawtransform_t transform;
 	float left, top, right, bottom, sx, sy;
-	int rows = 0, headers = 0, gaps = 0, halves = 0, i, avail, height, gapMax, gapMin, fixed, y, end;
+	int rows = 0, headers = 0, gaps = 0, halves = 0, i, avail, height, gapMax, gapMin, fixed, y, end, start, letters, cur;
 	qboolean centred = VR_MenuCanvas (&sx, &sy), first = true;
 
 	m_main_collapsed = (int) Cvar_VariableValue ("vr_menu_main_collapsed");
@@ -262,36 +262,54 @@ void M_Main_Layout (int *step, int *gap)
 	if (fixed + (rows - 1) * 20 + gaps * *gap + halves * (*gap / 2) > avail && rows > 1)
 		*step = CLAMP (16, (avail - fixed - gaps * *gap - halves * (*gap / 2)) / (rows - 1), 20);
 
-	// QVR (mainmenu3): the spacing above as the fitting for the sections' state wants it (above); a folding section's
-	// rows' room (and its half gaps) as far open as it is drawn, eased
+	// QVR (mainmenu3): the spacing above as the fitting for the sections' state wants it (above). A folding section's
+	// rows keep their spacing and slide up under its header (a drawer): its room as far open as it is drawn (eased),
+	// its rows moved up by what is closed (M_Main_Draw cuts them at the header and at the room's end, sectEnd).
 	y = 0;
 	first = true;
 	end = 0;
-	for (i = 0; i < MAIN_ITEMS; i++)
+	start = 0;
+	letters = 0;
+	cur = -1;
+	for (i = 0; i <= MAIN_ITEMS; i++)
 	{
-		const float open = M_Main_OpenEased (i);
+		if (i == MAIN_ITEMS || M_Main_IsHeader (i))
+		{
+			if (cur >= 0) // the section above ends
+			{
+				const int full = y - start, closed = full - Q_rint ((float) full * M_Main_OpenEased (m_main_headers[cur] + 1));
+				int j;
+				for (j = m_main_headers[cur] + 1; j < i; j++)
+					m_main_lay.y[j] -= closed;
+				y -= closed;
+				m_main_lay.sectEnd[cur] = q_max (y, letters - closed); // (the last row's letters kept inside)
+				end = q_max (end, m_main_lay.sectEnd[cur]);
+			}
+			if (i == MAIN_ITEMS)
+				break;
+			m_main_lay.y[i] = y;
+			if (!M_Main_Drawn (i))
+			{
+				cur = -1;
+				continue;
+			}
+			if (!first)
+				y += *gap;
+			m_main_lay.y[i] = y;
+			y += MAIN_HEADER_HEIGHT;
+			start = letters = y;
+			cur = m_main_section[i];
+			first = false;
+			continue;
+		}
 		m_main_lay.y[i] = y;
 		if (!M_Main_Drawn (i))
 			continue;
-		if (!first && M_Main_IsHeader (i))
-			y += *gap;
-		if (!first && (i == MAIN_MAPLIBRARY || i == MAIN_QUIT))
-			y += Q_rint ((float) (*gap / 2) * open);
+		if (i == MAIN_MAPLIBRARY || i == MAIN_QUIT)
+			y += *gap / 2;
 		m_main_lay.y[i] = y;
-		if (M_Main_IsHeader (i))
-		{
-			y += MAIN_HEADER_HEIGHT;
-			end = q_max (end, y);
-			m_main_lay.sectEnd[m_main_section[i]] = y;
-		}
-		else
-		{
-			const int bottom = y + Q_rint (MAIN_ROW_HEIGHT * open); // (the last row's letters kept inside)
-			y += Q_rint ((float) *step * open);
-			end = q_max (end, bottom);
-			m_main_lay.sectEnd[m_main_section[i]] = q_max (m_main_lay.sectEnd[m_main_section[i]], bottom);
-		}
-		first = false;
+		letters = q_max (letters, y + MAIN_ROW_HEIGHT);
+		y += *step;
 	}
 	m_main_lay.content = q_max (end, MAIN_ROW_HEIGHT);
 	m_main_lay.step = *step;
@@ -1187,6 +1205,7 @@ static void M_Main_TestOpen (void)
 		"Settings & Custom Content folded: Quit with its rows");
 	M_Keydown (K_ENTER, false);
 	M_Main_Check (!M_Main_Folded (MAIN_SECT_SETTINGS) && M_Main_Shown (MAIN_QUIT), "opened again: Quit back");
+	M_Main_Place (0); // (scrolled back to the top where it scrolls: the classic look)
 
 	// a gamepad: A on Multiplayer's header, the d-pad's Left on one of its rows and Right on the header
 	M_Main_Place (MAIN_HDR_MULTI);
@@ -1289,6 +1308,8 @@ static void M_Main_Test_f (void)
 			Cbuf_AddText ("wait\nvr_menu_main_test folding\n");
 			return;
 		}
+		Con_Printf ("main_menu_sections: the fold took %.3f s, %d frames (vr_menu_fold_time %.2f)\n",
+			realtime - m_main_test.foldStart, m_main_test.foldFrames, time);
 		M_Main_Check (time <= 0.f || m_main_test.midFold, "mid-fold: Singleplayer's rows drawn as they slide and fade");
 		M_Main_Check (realtime - m_main_test.foldStart <= time + 4.f / 72.f,
 			va ("the fold reached its end in %.3f s (vr_menu_fold_time %.2f, %d frames)", realtime - m_main_test.foldStart,
