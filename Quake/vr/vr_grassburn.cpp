@@ -37,6 +37,7 @@
 #include "vr_api_render.h"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
+#include "vr_hash.hpp"
 
 namespace qvr::grass::burnmap
 {
@@ -100,16 +101,6 @@ BurnState burns;
 [[nodiscard]] za::U64 keyOf(const int cx, const int cy)
 {
     return (static_cast<za::U64>(static_cast<za::U32>(cx)) << 32) | static_cast<za::U64>(static_cast<za::U32>(cy));
-}
-
-[[nodiscard]] za::U32 hashU32(za::U32 x)
-{
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
 }
 
 // A cell's own noise, -0.5..0.5 (the ragged edge of a burn: the same on every machine).

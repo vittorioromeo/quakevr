@@ -40,6 +40,7 @@
 #endif
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
+#include "vr_hash.hpp"
 
 extern "C" vec3_t lightcolor; // (gl_rlight.c: R_LightPoint's result)
 
@@ -100,16 +101,6 @@ CutState st;
 [[nodiscard]] bool on()
 {
     return vr_grass.value != 0.f && vr_grass_cut.value != 0.f && cl.worldmodel != nullptr;
-}
-
-[[nodiscard]] za::U32 hashU32(za::U32 x)
-{
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
 }
 
 [[nodiscard]] float hashF(const za::U32 h)

@@ -62,6 +62,7 @@
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
+#include "vr_hash.hpp"
 
 extern "C" vec3_t lightcolor; // (gl_rlight.c: R_LightPoint's result)
 
@@ -507,16 +508,6 @@ GrassState state;
 }
 
 // Fast deterministic 32-bit hash -> [0, 1).
-[[nodiscard]] za::U32 hashU32(za::U32 x)
-{
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
 [[nodiscard]] float hashFloat(za::U32 seed)
 {
     return static_cast<float>(hashU32(seed) & 0x00ffffffu) * (1.f / 16777216.f);

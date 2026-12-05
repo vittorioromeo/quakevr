@@ -15,6 +15,7 @@
 #include "vr_mem.hpp"
 #include "vr_units.hpp"
 #include "vr_geom.hpp"
+#include "vr_hash.hpp"
 
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -187,12 +188,7 @@ glm::vec3 lampAt(const glm::vec3& p, int count, glm::vec3& from)
 // 0 .. 1 from an integer (a link's own look).
 float hash01(unsigned x)
 {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return static_cast<float>(x & 0xffffffu) / static_cast<float>(0xffffff);
+    return static_cast<float>(hashU32(x) & 0xffffffu) / static_cast<float>(0xffffff);
 }
 
 constexpr int maxLinks = 640; // (the magnetic holsters' tether: 10 m of 1.6 cm links; the flashlight's under 2 m)

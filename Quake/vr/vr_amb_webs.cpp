@@ -51,6 +51,7 @@
 #include "vr_testkit.hpp"
 #include "vr_tunables_api.hpp"
 #include "vr_weapons.hpp"
+#include "vr_hash.hpp"
 
 #include <stddef.h>
 
@@ -294,16 +295,6 @@ mem::Reset clientStateReset{"ambwebs", mem::ResetEvent::ClientState, mem::ResetP
 {
     const float t = za::clamp((x - a) / (b - a), 0.f, 1.f);
     return t * t * (3.f - 2.f * t);
-}
-
-[[nodiscard]] za::U32 hashU32(za::U32 x)
-{
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
 }
 
 [[nodiscard]] float hash01(const za::U32 x)
