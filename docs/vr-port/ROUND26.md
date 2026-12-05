@@ -25540,3 +25540,43 @@ His "Yes, fix both" on mainmenusect's two open items (Quake/vr/iw/menu_main.c, Q
   classic flat (the full "The Slipgate Complex (e1m1)") | headset; under them the mockup's caret and ours, zoomed.
 - **Open:** in the classic look the scrollbar now stands right of the save, past the rules' right end (the mockup runs
   the rules to the card's end; not done: his call).
+## shafts3: sky light shafts reworked as a baked sun volume, ray-marched per pixel (branch agent/shafts3, 2026-12-05)
+
+His notes (flat): e1m1 15-37-22 "too narrow ... from some directions ... stripes of colour", wants them softer, widening
+after the hole, a sun with a position and size, rays cast through every opening at load; e1m4 15-31-53 "no light shafts
+in this position" (the checklist's scene). Both still so on origin/next (reproduced at his spots).
+
+**Research (step 1).** How shafts are done, and what fits us (per-eye translucent pass, both eyes alike, GLES3, Quest):
+- *Screen-space radial blur* (GPU Gems 3 ch. 13, Mitchell; CryEngine 2 "sun shafts", Sousa 2008; Unreal's Light Shaft
+  Bloom): blur the bright sky/sun outward from the sun's screen point. Needs the sun on or near the screen, fades as you
+  turn, differs between the eyes (each has its own sun point and occluders): view-dependent by design. Indoors under a
+  hole the sun is never on screen. Rejected.
+- *Shadow-map ray march* (Toth & Umenhoffer 2009, "Real-time volumetric lighting in participating media"; Q2RTX's god
+  rays: the sun's shadow map, a half-res march and a bilateral filter; most engines' directional "light shafts"): per
+  pixel, step along the view ray to the scene's depth, add in-scatter where the sun's shadow map says lit; interleaved
+  (dithered) start offsets, 8-32 steps. View-independent (a real volume), soft edges, both eyes agree. Needs a sun
+  shadow map: our world is static and the sun fixed per map, so it can be made once at load.
+- *Froxel volumetric fog* (Wronski 2014, AC4; Hillaire 2015, Frostbite; Unity HDRP, Godot 4): a view-frustum 3D grid
+  filled by compute each frame, integrated front to back. Best quality, every light at once; needs compute shaders and a
+  per-eye grid each frame: too heavy for Quest/GLES3 here.
+- *Shaft geometry* (what we draw today; also the cone/billboard shafts of many games, and "volume thickness" tricks,
+  James 2003; NVIDIA's shadow-volume scattering, Hoobler 2016): cheap, but the look depends on how each face is shaded.
+- *Baked lighting volumes* (Unreal's volumetric lightmaps; ericw-tools' sunlight test "the first face toward the sun is
+  sky"): what his idea is: decide at load where the sun reaches, store it.
+- **What we do wrong:** each opening's outline is extruded along the sun into a prism of flat faces, and each face is
+  shaded by facing^2 (face-on bright, edge-on none). A prism's brightness then depends on which faces you happen to see,
+  not on how much lit air the view crosses: from one side a wide panel, from another two thin bright edges ("stripes",
+  e1m1's slanted line and the thin vertical one), hard where the faces meet. The opening's shape is kept exactly to the
+  floor (no widening), a grate's bars cast nothing into it, and a vertical window's prism is cut off by its sill (e1m4).
+- **Verdict:** his idea, done as a volume: at the map's load, walk the BSP from the sun through a light-space grid
+  (columns along the sun, ~16 u across; ericw's rule: lit below sky, dark below solid), giving where sunlight is in the
+  air; spread it slice by slice downward with a blur growing with the sun's angular size (soft widening after every
+  opening, a grate's bars as soft dark bands); keep it in a small 3D texture (R8, ~1-4 MB; 1 MB on Quest). Drawn per
+  eye in the translucent pass as one full-screen ray march of that texture (12-16 dithered steps, clipped to the
+  volume's box and the scene's distances), so it is the same from every direction and in both eyes. Open courtyards
+  fade by an openness term (the lit share round a point), so only openings make shafts. Torch glows, spot cones and
+  lava stay as they are (not the complaint). Quest default Off until profiled overnight.
+- **e1m4 (step 3):** the feature, not his position: since ambshafts2's one sun, e1m4 has one sky shaft, the lantern's
+  -y window (a vertical sky face), and under a sun 0.96 down it is cut at its sill after 68 u; `vr_amb_shafts_goto sky
+  0` frames that stub from below: nothing to see. The other three windows face away. The rework lights whatever the
+  sun reaches through the lantern; the scene will go to the brightest baked shaft.
