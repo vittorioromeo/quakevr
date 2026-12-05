@@ -24996,3 +24996,25 @@ seed 1 4/2 (caught 1 of 2) plain and 6/0 (caught 3 of 6, ropecut3's exact number
   closest 1.743 / 2.000 / 1.904, caught 3 of 6 / 2 of 7 / 3 of 11 (equal to ropecut3's). vr_rope_touch_test 26/0,
   vr_rope_cut_test 27/0, rope_climb_test.sh all 17 plays pass, mp_ropes 7/2 ("B sees them swing after the server's
   push", the 7/2 known on next).
+
+## gemrev_dedup: Gemini review of 2c317c8..cecf03701, the cross-file duplicates and perf 7 (branch agent/gemrev_dedup, 2026-12-05)
+Every change is behaviour-identical: the same functions moved to one place, the callers unchanged.
+| id | verdict | what | commit |
+|---|---|---|---|
+| 5 hashU32 | CONFIRMED | The same lowbias32 hash in 7 files (grass, grassburn, grasscut, amb fx/flies/moss/webs), and its core in coil's `hash01`, gadget's and visor's `hash`: one `qvr::hashU32` (constexpr, `vr_hash.hpp`). Same outputs; the grass/moss/webs/flies placement tests unchanged. | 14a0e6028 |
+| 5 bladeTop/cutSpan | CONFIRMED | grasshands' `bladeTop()` and grasssound's two inline copies were `burnmap::cutSpan()`'s expression: they call it. | d7d0bcd6f |
+| 5 smoothstep01 | CONFIRMED | grass's, grassbend's and hands' `smoothstep01` were `geom::smoothstep` (the same clamp and cubic; the default minWidth leaves the width as given). hands' too (CLAMP macro; its edges never equal, so no NaN case differs). | 1a11d8828 |
+| 5 case-insensitive helpers | CONFIRMED | grass `containsCI` is now `q_strcasestr` behind its null/empty guard; grassmarks `lowerAscii`/`sameName`/`containsWord` are `q_strlwr`/`q_strcasecmp`/`q_strcasestr` (its needles are lower-case constants, texName non-null); webs' `hasWord` (`(c | 32) == w`) is `q_strcasestr` (its words are all lower-case letters, where the two agree). | 9d938628d |
+| 5 bladeHeld | CONFIRMED | webs' `bladeHeld` was grasshands' rule word for word (Blade hotspot, else the same nine model words) minus its `slot < 0` guard, which webs' callers applied themselves: they call `grass::grasshands::bladeHeld`. Not the flat melee: that is in the sweep (`flatplay::strikePath`), not the blade test. | 94792f9aa |
+| 5 GLSL helpers | CONFIRMED | `GrassStyledLight`/`MossStyledLight` differ only in their inputs, table and floor (0.06 / 0.04), `GrassHash`/`MossHash` are equal: `QVR_STYLED_LIGHT_GLSL(name, styles, table, lo)` and `QVR_HASH12_GLSL(name)` in vr_glsl.h. Proof: the four shader sources in the exe are byte-identical before/after (sha1 of each string), so the pixels are too (a screenshot diff is noise-bound here: two runs of the same exe differ in 2.5k px from moss sway and an item). | 6c52ae987 |
+| 5 third-person sweep | CONFIRMED | vr_window's spectator camera had flattp's `solidAt`/`clearAlong` and its 6-halving pull-in verbatim: `worldtrace::clientSolid`, `ballClearAlong`, `pullOutOfSolid` (vr_trace), the same float order. The window's share maths (its own `total > 0.01` edge) left as it was. | f2a128ada |
+| 5 explosion FX | CONFIRMED | TE_EXPLOSION and TE_EXPLOSION2 ran the same QVR block: `CL_ExplosionQVR(pos, dl)` (the same calls in the same order; Ironwail's own dlight lines left in place for upstream merges). | 015d53d61 |
+| perf 7 | DEFERRED | vr_text3d's ctrlicons are one `gfx::draw` (6 vertices) each, but each icon is its own glyph's texture: batching by texture merges only repeats of one glyph, a control-heavy board has a few tens of icons (microseconds), and grouping reorders alpha-blended draws (pixels can change where icons overlap). Not measurable, not free. | - |
+- Tests (VR mock, fast mode; equal to the numbers in gemrev_grass/amb): vr_grass_test 84/0 (plain, `vr_stereo_single 1`,
+  `-glescompat -glesclipcontrol`), vr_grass_cut_test 20/0, vr_grass_burn_test 13/0, vr_grass_sound_test 27/0,
+  vr_grass_marks_test 15/0, vr_grass_hand_test 10/0, vr_moss_test 24/0 (plain and gles), vr_amb_webs_test 29/0,
+  vr_amb_fx_test 23/0, vr_amb_flies_test 8/0, vr_multiview_check 107/0, spectator_third_test 16/0. Coil, gadget and visor
+  (their hash's core only: the same constexpr function) not run.
+- Not mine, open: `vr_flat_tp_test` (flat, `-flatscreenmode`, `map e1m1`) times out at step 5 (back at the start, the
+  crosshair's hit never steady: 4/1) on this branch, on an exe built before the sweep change and on an older exe in the
+  tree alike; with no map loaded it crashes (access violation) on both too.
