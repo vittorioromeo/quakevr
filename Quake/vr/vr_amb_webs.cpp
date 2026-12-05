@@ -18,6 +18,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -53,16 +54,17 @@ namespace qvr::ambwebs
 namespace
 {
 
-constexpr int   ATLAS_W    = 256;
-constexpr int   ATLAS_H    = 64;
-constexpr int   CELL_PX    = 64;
-constexpr int   CELL_HUB   = 0;     // a full web, its hub in the middle (corners)
-constexpr int   CELL_FAN   = 1;     // a quarter web fanning from the cell's corner (door frames)
-constexpr int   CELL_SHEET = 2;     // threads strung across (between beams)
-constexpr float BURN_FRONT = 160.f; // units/s a burn runs across a web
-constexpr float BURN_GLOW  = 0.3f;  // s a strand glows before it is gone
-constexpr int   WEB_LIGHTS = 16;    // dynamic lights a frame the webs read, at most
-constexpr float TEAR_FADE  = 0.12f; // s the hole takes to open
+constexpr int   ATLAS_W     = 256;
+constexpr int   ATLAS_H     = 64;
+constexpr int   CELL_PX     = 64;
+constexpr int   CELL_HUB    = 0;     // a full web, its hub in the middle (corners)
+constexpr int   CELL_FAN    = 1;     // a quarter web fanning from the cell's corner (door frames)
+constexpr int   CELL_SHEET  = 2;     // threads strung across (between beams)
+constexpr float BURN_FRONT  = 160.f; // units/s a burn runs across a web
+constexpr float BURN_GLOW   = 0.3f;  // s a strand glows before it is gone
+constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
+constexpr float TEAR_FADE   = 0.12f; // s the hole takes to open
+constexpr float LIGHT_FLOOR = 0.22f; // the least light on a web (1: full)
 
 enum class Kind : za::U8
 {
@@ -458,7 +460,7 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 }
                 const glm::vec3 da = horizontal(nb - na * glm::dot(na, nb)); // along wall a, out of the corner
                 const glm::vec3 db = horizontal(na - nb * glm::dot(na, nb));
-                const float     r  = (20.f + 24.f * u1) * size;
+                const float     r  = (26.f + 30.f * u1) * size;
                 const float     ra = za::min(r * (0.8f + 0.4f * u2), reach(p, da, r * 1.2f + 4.f) * 0.85f);
                 const float     rb = za::min(r * (0.8f + 0.4f * u3), reach(p, db, r * 1.2f + 4.f) * 0.85f);
                 const float     rd = za::min(r * (0.5f + 0.4f * u2 * u3), reach(p, -up, r + 4.f) * 0.8f);
@@ -517,7 +519,7 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 }
                 const float width  = reach(p, nj, 160.f);
                 const float height = reach(p, -up, 200.f);
-                const float r      = za::min((10.f + 12.f * u1) * size, za::min(width * 0.35f, height * 0.3f));
+                const float r      = za::min((12.f + 16.f * u1) * size, za::min(width * 0.35f, height * 0.3f));
                 if (r < 6.f)
                 {
                     continue;
@@ -1384,7 +1386,9 @@ void buildVertices(const glm::vec3& view)
                         p += down * (za::min(local, BURN_GLOW) * 10.f * inner);
                     }
                 }
-                glm::vec3 light = (baked + dynamicLight(rest, nearLights, nearCount)) * bright + glow;
+                // (a floor under the light: dusty threads show a little against a dark corner, as the eye sees them)
+                glm::vec3 light = glm::max(baked + dynamicLight(rest, nearLights, nearCount), glm::vec3{LIGHT_FLOOR}) * bright +
+                                  glow;
                 if (show)
                 {
                     light = tearAge >= 0.f || burnAge >= 0.f ? glm::vec3{2.f, 0.2f, 0.2f} : glm::vec3{0.3f, 2.f, 0.3f};

@@ -11,8 +11,8 @@ namespace qvr
 #ifdef QVR_RELEASE
 inline constexpr Tunable vr_amb_webs_density{"vr_amb_webs_density", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_webs_size{"vr_amb_webs_size", "1", tunableValue("1")};
-inline constexpr Tunable vr_amb_webs_alpha{"vr_amb_webs_alpha", "0.45", tunableValue("0.45")};
-inline constexpr Tunable vr_amb_webs_bright{"vr_amb_webs_bright", "0.75", tunableValue("0.75")};
+inline constexpr Tunable vr_amb_webs_alpha{"vr_amb_webs_alpha", "0.6", tunableValue("0.6")};
+inline constexpr Tunable vr_amb_webs_bright{"vr_amb_webs_bright", "1.2", tunableValue("1.2")};
 inline constexpr Tunable vr_amb_webs_dark{"vr_amb_webs_dark", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_amb_webs_distance{"vr_amb_webs_distance", "1100", tunableValue("1100")};
 inline constexpr Tunable vr_amb_webs_spacing{"vr_amb_webs_spacing", "72", tunableValue("72")};

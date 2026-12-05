@@ -1,0 +1,7 @@
+# amb_flies_e1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Flies round a corpse: a grunt killed ahead of you on e1m1
+map e1m1
+god
+notarget
+cmd vr_test_spawn 0; impulse 241; wait; wait; wait; wait; wait; wait; vr_test_kill 1
+hint A grunt dies ahead of you. After about 4 seconds a few tiny dark flies come to it, one by one, buzzing faintly round the body and now and then landing on it. Walk up to it or wave a hand over it: they scatter, then settle again. Gib it or punch it away: they go.

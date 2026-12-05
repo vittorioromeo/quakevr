@@ -1,0 +1,8 @@
+# amb_webs_e1m2: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Cobwebs in a dark room: e1m2's first hall, your torch lit
+map e1m2
+god
+notarget
+cmd vr_flashlight 1
+cmd vr_flashlight_toggle
+hint Look up at the upper corners of the windows and door frames, the beams and the ceiling's corners: faint grey cobwebs, dim in the dark, catching your torch's beam. Shoot one (nailgun) or walk through one with noclip: it tears, the pieces flutter then hang. A rocket near one burns it. Debug > Ambient: Show Them marks every web.
