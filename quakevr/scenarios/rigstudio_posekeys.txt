@@ -1,9 +1,9 @@
 # rigstudio_posekeys: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Rig Studio on a shotgun
-# grunt (rigauto1/1b: Display > Natural Arms; the pose-key edit limit).
-title Rig Studio: pose keys and Natural Arms on a shotgun grunt
+# grunt (rigauto1/1b: the natural arm solve; the pose-key edit limit).
+title Rig Studio: pose keys and the natural arm solve on a shotgun grunt
 map vrtesthall
 god
 notarget
 cvar vr_agrunt_freeze 1
 cmd vr_rigstudio monster_vr_grunt 4
-hint Play with -flatscreenmode. Display > Natural Arms on and off; step the Subject's kinds and weapons (rifle, pistol, two-handed sword, the death knight's rifle and chainsaw); Problems > Scan All compares the counts.
+hint Play with -flatscreenmode. Step the Subject's kinds and weapons (rifle, pistol, two-handed sword, the death knight's rifle and chainsaw); Problems > Scan All compares the counts.

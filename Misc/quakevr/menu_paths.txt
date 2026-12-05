@@ -1619,7 +1619,6 @@ vr_flat_pitch_down|1|Locomotion|Look Down Limit|Advanced Settings > Movement > L
 vr_flat_death_vomit|1|Locomotion|Vomit Mode on Death|Advanced Settings > Movement > Locomotion > Vomit Mode on Death
 vr_flat_death_vomit_look|1|Locomotion|Vomit Mode Mouse Look|Advanced Settings > Movement > Locomotion > Vomit Mode Mouse Look
 vr_flat_body_height|1|Locomotion|Body Height|Advanced Settings > Movement > Locomotion > Body Height
-vr_flat_eye_from_body|1|Locomotion|Eyes At Body Height|Advanced Settings > Movement > Locomotion > Eyes At Body Height
 vr_flat_mantle|1|Locomotion|Mantle|Advanced Settings > Movement > Locomotion > Mantle
 vr_flat_mantle_reach|1|Locomotion|Mantle Reach|Advanced Settings > Movement > Locomotion > Mantle Reach
 vr_flat_mantle_height|1|Locomotion|Mantle Height|Advanced Settings > Movement > Locomotion > Mantle Height
@@ -6382,8 +6381,6 @@ vr_agrunt_shotdisarm_debug|2|Debug - Views|Show Shot Disarms|Advanced Settings >
 |2|Debug - Views|Rig Studio: Test the Off Hand per Pose|Advanced Settings > Debug > Views > Rig Studio: Test the Off Hand per Pose
 |2|Debug - Views|Rig Studio: Test Typing in the Fields|Advanced Settings > Debug > Views > Rig Studio: Test Typing in the Fields
 |2|Debug - Views|Rig Studio: Test the Crossbow Knight's Elbow|Advanced Settings > Debug > Views > Rig Studio: Test the Crossbow Knight's Elbow
-|2|Debug - Views|Rig Studio: Compare Arm Radius 1 and 2|Advanced Settings > Debug > Views > Rig Studio: Compare Arm Radius 1 and 2
-|2|Debug - Views|Rig Studio: Compare the Skin Retry Off and On|Advanced Settings > Debug > Views > Rig Studio: Compare the Skin Retry Off and On
 |2|Debug - Views|Rig Studio: Test Keys on the Authored Rig|Advanced Settings > Debug > Views > Rig Studio: Test Keys on the Authored Rig
 |2|Debug - Views|Weapon Studio (Flat Screen)|Advanced Settings > Debug > Views > Weapon Studio (Flat Screen)
 |2|Debug - Views|Check the Authored Grunt Rig|Advanced Settings > Debug > Views > Check the Authored Grunt Rig
@@ -6744,7 +6741,6 @@ vr_agarms_warm|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Warm Start|
 vr_agarms_fast|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Grip Slide Bisected|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Grip Slide Bisected
 vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow Knight Arms Retargeted|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: AD Crossbow Knight Arms Retargeted
 vr_agpose_rigbase|2|Debug - Profiling and Memory|Armed Humanoids: Rig-Derived Base Pose|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Rig-Derived Base Pose
-vr_agpose_carry|2|Debug - Profiling and Memory|Armed Humanoids: Every Kind Posed by the Grunt's Keys|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Every Kind Posed by the Grunt's Keys
 vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
