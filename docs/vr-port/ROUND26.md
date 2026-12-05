@@ -26516,10 +26516,35 @@ deathmatch) the player colors (including hud and clothes) are forced to the resp
 - **Tests:** mp_cosmetics 32/0 (+7: A draws B's clothes in B's colour as B draws his own, off with B's flag; deathmatch 1
   teamplay 1: B blue (row 13) on A and on B's own effects, dyed with his flag off, switched to red live, teamplay 0: his
   own hue back). mp_look lines gain `clothes=r g b on`; mp_pcolour gains clothes, drawnhue; mp_pcolour_own clothes,
-  teamgame, drawn*. vr_playercolour_test 14/0, coopmarkers_test flat 37/0, tunables_test 15/0, menu_paths regenerated
-  (+3 rows).
-- **Proof:** scratch/clothhue_own_offon.png (flat, looking down: off the olive vest, on hue 240 blue),
-  scratch/clothhue_A_sees_B.png (MP: A sees B in green clothes in a dark corridor).
-- **Open:** no VR / four-seat / dead-body / 20 m screenshots yet; seat_opts and the splitscreen menu tests not rerun;
-  no in-engine test of the mask itself (texel counts). Quest drivers without the mask buffer (QVR_NO_SSBO_HUMMASK) draw
-  clothes as before. AD's own player bodies and mods' player models other than player.mdl/vrbody: as before.
+  teamgame, drawn*. vr_playercolour_test 14/0, tunables_test 15/0, menu_paths regenerated (+3 rows).
+  - **`vr_clothhue_mask_test`** (new, 30/0): the vrbody mask counted by skin block on skins 0, 3, 4, 8, 12: trousers
+    >40% dyed, torso >40% bare, arms <2%, head (hair), boots and bracers 0, flesh texels dyed <=1% (0 of 91930 on
+    skin 0), armour-ramp texels dyed <=2% (0 of 5651; armour skins <=5 of ~166k), the armoured torso less dyed than the
+    bare one, player.mdl has a mask, v_shot.mdl none. It found the bracers' leather painted in the shirt row (29.5%
+    dyed): every block right of u .5 under v .5 (bracers, boots, shafts) is now left out.
+  - **coopmarkers_test flat 47/0** (+10): 4 splitscreen seats: seat 1 draws the three's clothes in their colours; a
+    2v2 team game (deathmatch 1, teamplay 1, rows 4 4 13 13): every seat's own effects its team's colour, every seat has
+    every other player (markers, scoreboards) and seat 1 draws the three's clothes in their teams' colours; seat 2
+    switches team (4 13 13 13): the same; teamplay 0: every seat's own colour back, its settings kept; two players hue 0
+    and 120 20 m from seat 1 in the map's darkest such place (light 47) drawn in their colours; seat 2 killed: his dead
+    body's clothes still in his colour. (mpavatar::drawnBody(slot): the body drawn for a player this frame.)
+    coopmarkers VR 21/0 (two seats; the grid stages are flat-only).
+  - Equal to next: seat_opts 45/0, seat_menupad 14/0, seat_menu 52/0, seat_look 19/0, seat_mixed 110/0; humlook's
+    elitefade 17/0, humrepl 83/0, adrepl 5/0, vr_sight_front_test 10/0, agrunt 233/234/276 PASS; mp_elite 10/0,
+    mp_netsafe 14/0, mp_deathbody 40/0.
+  - The calibration boards' path check: "0 found, 0 missing" is the true result: vrcalibration.map has no {menu:} rows
+    since calibpanels (make_vrcalibration_map.py: the side boards' panels are the pages); no calibration page changed.
+- **Found on the way:** with `vr_alias_frame_cache 1` (off as shipped) a still body kept its clothes' old colour (the
+  kept instance data keyed by frame, skin, place and light): the players' colours are now in its key
+  (VR_PlayerColourKey). And a screenshot queued in fast mode shows a frame a few frames old: the team shots wait 36
+  frames with the state held (they showed the colours before the change).
+- **Proof (scratch/):** clothhue_own_offon.png (flat, looking down: off the olive vest, on hue 240 blue);
+  clothhue_vr_own_offon.png (VR, the mock head looking down, the left eye: the same); clothhue_A_sees_B.png (MP: A in
+  VR sees B in green clothes in a dark corridor); clothhue_seat1_grid_team_switch_dead.png (seat 1's view: four players
+  in four colours; the 2v2 red/blue; after the switch all three blue; out of the team game, seat 2 dead);
+  clothhue_dead_body.png; clothhue_20m_red_green.png and clothhue_20m_zoom.png (hue 0 and 120 at 20 m, light 47:
+  red and green told apart even in the low-impact mock's 480x270 seat tile); clothhue_setup_row.png (Setup's row).
+- **Open:** no picture of four MP clients (the seats go through the same server messages; mp_test's dm bots are
+  player.mdl); the Options row checked by menu_paths and the menu tests, not pictured (vr_menu_press presses buttons
+  only). Quest drivers without the mask buffer (QVR_NO_SSBO_HUMMASK) draw clothes as before. AD's own player bodies
+  and mods' player models other than player.mdl/vrbody: as before.

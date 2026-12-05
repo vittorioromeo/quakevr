@@ -29,6 +29,12 @@ struct CoopTest
     glm::vec3      extraSpot[2]{};
     int            placeCount = 0; // seat 1's place messages at the deathmatch gate
     float          eyeDist    = 0.f;
+    glm::vec3      far[2]{};        // clothhue: seat 1's place for the 20 m look, and the first of the two spots
+    float          farYaw   = -1.f; // ... the yaw seat 1 looks along at them (-1: not found yet)
+    int            farLight = 0;    // ... their light
+    float          yawWas   = 0.f;  // ... and seat 1's yaw, place and seats 3 and 4's spots before (put back after)
+    glm::vec3      meWas{0.f};
+    glm::vec3      extraWas[2]{};
 } coopTest;
 
 void gridHues();                            // (splitmenu2: the grid's hues, below)
@@ -222,6 +228,67 @@ void tfinish()
         }
     }
     return false;
+}
+
+// clothhue: a place for seat 1 and two spots side by side 20 m from it, each on the floor, his eyes seeing both (their
+// eyes and middles), the yaw he looks along at them: of every such place in the map (a 64-unit grid, 15-degree turns),
+// the one whose two spots have the least light, at least farLightMin (seen, not black). False: none.
+constexpr float farUnits    = 20.f * 26.25f; // (20 m: the world's 26.25 units a metre)
+constexpr int   farLightMin = 24;            // (R_LightPoint's level: 0 black, about 200 a lit room)
+
+struct FarPlace
+{
+    glm::vec3 me{0.f}, a{0.f}, b{0.f};
+    float     yaw   = 0.f;
+    int       light = -1; // the brighter spot's level (-1: none found)
+};
+
+[[nodiscard]] bool farPlace(FarPlace& out)
+{
+    if (!sv.worldmodel)
+    {
+        return false;
+    }
+    const glm::vec3 up{0.f, 0.f, eyeHeight};
+    const glm::vec3 down{0.f, 0.f, -48.f};
+    const glm::vec3 lo = vecOf(sv.worldmodel->mins), hi = vecOf(sv.worldmodel->maxs);
+    out.light = -1;
+    for (float x = lo.x + 32.f; x < hi.x; x += 64.f)
+    {
+        for (float y = lo.y + 32.f; y < hi.y; y += 64.f)
+        {
+            for (float z = lo.z + 32.f; z < hi.z; z += 32.f)
+            {
+                const glm::vec3 o{x, y, z};
+                if (!fits(o) || sightFraction(o, o + down) >= 1.f)
+                {
+                    continue;
+                }
+                const glm::vec3 eye = o + up;
+                for (int k = 0; k < 24; k++)
+                {
+                    const float     rad = glm::radians(15.f * static_cast<float>(k));
+                    const glm::vec3 dir{za::cos(rad), za::sin(rad), 0.f};
+                    const glm::vec3 p = o + dir * farUnits, q = p + glm::vec3{-dir.y, dir.x, 0.f} * 44.f;
+                    if (!fits(p) || !fits(q) || sightFraction(p, p + down) >= 1.f ||
+                        sightFraction(q, q + down) >= 1.f || sightFraction(eye, p + up) < 1.f ||
+                        sightFraction(eye, q + up) < 1.f || sightFraction(eye, p) < 1.f || sightFraction(eye, q) < 1.f)
+                    {
+                        continue;
+                    }
+                    lightcache_t lc{}, lq{};
+                    vec3_t       vp{p.x, p.y, p.z}, vq{q.x, q.y, q.z};
+                    const int    lp = R_LightPoint(vp, 0.f, &lc), lb = R_LightPoint(vq, 0.f, &lq);
+                    const int    l = lp > lb ? lp : lb;
+                    if ((lp < lb ? lp : lb) >= farLightMin && (out.light < 0 || l < out.light))
+                    {
+                        out = FarPlace{o, p, q, 15.f * static_cast<float>(k), l};
+                    }
+                }
+            }
+        }
+    }
+    return out.light >= 0;
 }
 
 void pin(const int slot, const glm::vec3& p)
@@ -741,12 +808,65 @@ void testStep()
             {
                 tcheck(own == MAX_SPLITSEATS,
                        va("clothhue: the team game over: every seat's own colour again, its settings kept (%d of 4)", own));
-                Cbuf_AddText(va("vr_hurt 110 %d\n", t.other)); // (seat 2 killed whole: his dead body)
+                setSeatColours(false); // (the far pair: seats 3 and 4 hue 0 and 120, as made: 120 degrees apart)
+                for (int s = 2; s <= 3; s++)
+                {
+                    const qvr::seat::Scope in(qvr::seat::at(s));
+                    Cvar_SetValueQuick(&vr_player_hue, s == 2 ? 0.f : 120.f);
+                }
+                t.farYaw      = -1.f;
+                t.yawWas      = cl.viewangles[YAW];
+                t.meWas       = slotEdict(0) ? vecOf(slotEdict(0)->v.origin) : glm::vec3{0.f};
+                t.extraWas[0] = t.extraSpot[0];
+                t.extraWas[1] = t.extraSpot[1];
+                tnext();
+            }
+            break;
+        }
+        case 22: // clothhue: two players 120 degrees of hue apart, 20 m from seat 1 (in the map's light), told apart
+        {
+            if (t.farYaw < 0.f)
+            {
+                FarPlace f;
+                if (!farPlace(f))
+                {
+                    tcheck(false, "clothhue: two spots 20 m from a place in the map, in its sight (none)");
+                    tnext(3);
+                    break;
+                }
+                t.far[0]       = f.me;
+                t.far[1]       = f.a;
+                t.farYaw       = f.yaw;
+                t.farLight     = f.light;
+                t.extraSpot[0] = f.a;
+                t.extraSpot[1] = f.b;
+            }
+            pin(0, t.far[0]);                // (seat 1 there,
+            cl.viewangles[YAW]   = t.farYaw; // looking at them)
+            cl.viewangles[PITCH] = 0.f;
+            const playercolour::Colour red{0.f, 1.f, 0.5f}, green{120.f, 1.f, 0.5f};
+            if ((clothesIn(t.extra[0], &red) && clothesIn(t.extra[1], &green) && t.frames > 36) || t.frames > testGiveUp)
+            {
+                const float dist = glm::length(t.far[1] - t.far[0]) / 26.25f;
+                tcheck(clothesIn(t.extra[0], &red) && clothesIn(t.extra[1], &green) && dist >= 19.5f,
+                       va("clothhue: seat 1 draws seat 3 (hue 0) and seat 4 (hue 120) %.1f m away (light %d, the map's "
+                          "darkest such place) in their own clothes colours (the screenshot: told apart)",
+                          static_cast<double>(dist),
+                          t.farLight));
+                shot();
                 tnext(3);
             }
             break;
         }
-        case 22: // clothhue: seat 2's dead body keeps his colour (seat 1 draws it so)
+        case 23:
+            pin(0, t.meWas);
+            cl.viewangles[YAW] = t.yawWas; // (back to the three, seat 3 where he was)
+            t.extraSpot[0]     = t.extraWas[0];
+            t.extraSpot[1]     = t.extraWas[1];
+            Cbuf_AddText(va("vr_hurt 110 %d\n", t.other)); // (seat 2 killed whole: his dead body)
+            tnext(3);
+            break;
+        case 24: // clothhue: seat 2's dead body keeps his colour (seat 1 draws it so)
         {
             const edict_t* dead = slotEdict(t.other);
             const bool     down = dead && dead->v.health <= 0.f;
