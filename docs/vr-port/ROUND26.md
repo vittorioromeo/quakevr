@@ -23394,3 +23394,30 @@ His approved design (brief grassv2, 2026-12-05): A) a bend map, B) streamed gene
   MAX_INSTANCES guard), matchedTextures' blade counts and landTufts (vr_grass_info, the tufts check), and the single VBO
   (draw's per-chunk attribute pointers: per-chunk buffers or a pool fit as is). Those need a "grow these chunks now"
   path for the tests and goto (or samples from pass 1). The bend map (A) already covers the whole draw distance.
+
+## fallstick (3): the test crouches and steps like a player; the pull-out still unproven (branch agent/fallstick, 2026-12-05; NOT DONE)
+
+- **The premise was off: the hilt isn't low after the landing, it is overhead.** New f-lines (heights over the floor):
+  after a fall-stab the tough grunt is knocked down but staggers upright for 1-2 s (his middle 26-30 units, his top
+  51-66), the sword standing out of his top: the blade's origin 56-76, the hand on the hilt 77-91 (your standing eyes
+  are 46 by origin + view_ofs, which doesn't follow the mock's head). Crouching at once (the mock's head to 0.62 m)
+  made it worse: the arm 25 -> 120 cm past its reach. The old "-10 over it" was read as "the hilt low": the hilt was
+  over your head.
+- **Test 95 now (vr_momentum_test.cpp)**: the mock's head is driven (`vr_mock_hand head 0 <m> 0`, at a crouch's pace,
+  36 frames standing to crouched): crouchTo keeps your eyes 0.45 m over a held hilt, between 0.62 and 1.7 m. Landed and
+  holding, the hand lets him down (goes down at 60 u/s, never more than 2 units under where it holds the hilt, never up
+  after it: a hand drawn up after a hilt the hold lifted held him up on the blade) and you step in after the hilt
+  (vr_mock_walk_to when 10+ units away level). The hold now lasts 70 frames after landing (before: ~35), then is lost at
+  the arm's reach overhead (1.6 cm) while he still staggers upright. The test waits until he lies (middle under 14
+  units: 157 frames, seed 1), then Regrab (step in, crouch, hand to the hilt, +grabmain), then PullOut; and a third
+  fall (FallStand: you stand and let go as you land, +grabmain/-grabmain) -> Regrab -> PullAcross -> PullOut.
+- **Blocker: once he lies, the blade is under him.** Its vr_stick_dir turns from (0 0 -1) to about (0.2 0.55 0.81):
+  the way in points up, the hilt (its origin back along it by the hold's offset) 26 units under the floor: he fell
+  forward onto the hilt. "Pull back up along the blade" (-vr_stick_dir) then points into the floor; the hand can't
+  reach the hilt (25 units off, crouched, 3-8 units level from it). Seed 1: 14/1 (FAIL regrab); FallStand, PullAcross
+  and the second PullOut never reached.
+- Needs a call: hold on all the way down (a longer reach overhead for a hilt in a staggering body, or the stagger
+  shorter after a fall-stab), or which way he falls when skewered from above (back, away from the hilt), or test the
+  pull-out on the staggering (upright) grunt with the hilt overhead (that drops at once: the hand already at the arm's
+  reach). The test's new pieces (crouchTo, the let-down hand, the step-in, Regrab, PullAcross, FallStand, the lift
+  measure) are in and build; checks for 94/96/vr_embed_test 23/11 not rerun (only the test file changed).
