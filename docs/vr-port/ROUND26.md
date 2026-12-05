@@ -25945,3 +25945,34 @@ origin/next first. Shots: qvr-kit/review/ambfix3/.
 
 - checklist_tests_check was failing on 5 lines: two VR-only lines (revolver spin, VR Ropes demo chain) sat in the Flat-screen session (moved into VR sections 10 and 9); a REPLACE/NEW prefix removed; the e1m1 skylight line got a new scene ambshafts_skylight_e1m1. Now 519 passed, 0 failed.
 - ambfix3: the steam line reworded (Steam Off by default; scene is the slime wisps); new line and scene e1m4_armour_platform (the armour rides the lowered platform, as in vanilla; vr_push_float_test covers the logic).
+## menufix1205: main menu folds clip the cursor too, list menus filter fuzzily, a pad types Splitscreen's map filter (branch agent/menufix1205, 2026-12-05)
+
+His decisions of 2026-12-05 evening.
+- **Fold clip (1):** the folding rows were already cut under their header (header top + 16, three units under its
+  rule: measured in classic flat, flat VR layout and headset frames, no row pixel above the rule). What was not cut:
+  the selected row's highlight bar and the spinning Quake cursor, drawn before and after the rows without the clip:
+  Down (or the mouse) onto a row while its section still opens drew them at the row's sliding place, above the header's
+  rule for an instant. `M_Main_FoldClipBegin/End` (menu_main.c): one clip (from under the header's rule to the rows'
+  room's end) and fade for a folding or opening section's rows, the highlight and the cursor, in every look.
+- **Fuzzy lists (2):** Load Autosave, Play Custom Map and the map picker ("Choose a Map") matched every word as a
+  substring (no near misses). They now use the settings pages' match itself: `filterTextScore` (vr_menu_filter.inc;
+  `filterRowScore` calls it for the settings rows) over `filterMatch`, the suggestions best first, so the rows holding
+  the text rank above the near misses ("e1m1": 12 of 94 levels, e1m1 first, 11 near misses such as e1m2, e2m1).
+  Select Campaign was already a settings page (fuzzy).
+- **Pad keyboard in Splitscreen's picker (3):** while the picker is open from Splitscreen the screen reads every pad
+  itself (no pad keys reach the menus), so X did nothing there. Now any pad's X sends the list's X (the pad keyboard
+  toggled, as on the other filter panels); the flat keyboard shows for it (`flatWanted`: a pad on that screen is the
+  device in use; `vr_keyboard_flat 0` still never shows it); while it shows, the left stick that leans most moves the
+  menu's pad cursor (`VR_MenuPadStick`, as IN_Commands does elsewhere; the d-pad still steps the list) and A presses
+  the key under it (`VR_MenuPadKey`; with the cursor hidden A is Enter as before). In the headset the box's keyboard
+  is the floating one (lasers); X toggles it the same. `VR_ListFilterPadKeyboard` (C API), `vkeyboard::flatKeyRect`,
+  `flatShown` (test helpers).
+- **Tests:** vr_menu_main_test: every folding/opening row's clip under its header's rule (55 rows clipped, 0 above),
+  and reopened, Down onto Select Campaign mid-opening: its highlight and cursor clipped (7 frames, 0 above): 41/0
+  headset; flat (classic and VR layout) 35/6, the same 6 fails as without this branch (Setup/Load navigation phases:
+  31/6 there, pre-existing in this environment). vr_menu_listfilter_test 39/0 VR and flat (holders listed, near misses
+  counted and ranked below, exact name best and selected). vr_split_menu_test 14/0 flat (seat 2's pad: X, the stick
+  steered onto each key, A: "e1m3" typed; X hides it), 13/0 VR. vr_menu_filter_test 32/0 VR and flat.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/menufix1205/: split_picker_pad_keyboard_flat.png (the keyboard over
+  "Choose a Map", "E1M3" typed by the pad, the cursor on 3), classic_flat_folding_clipped.png and
+  classic_flat_opening_clipped.png (rows cut under the rule).
