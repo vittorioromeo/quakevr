@@ -2169,6 +2169,12 @@ QVR_TUNABLE(vr_flat_press_open, "1") // how open the hand is, 0..1 (1: the finge
 QVR_TUNABLE(vr_flat_press_off, "1") // 1: the main hand busy, the off hand presses; 0: the main hand only
 QVR_TUNABLE(vr_flat_press_2h, "1") // 1: a weapon held in both hands, its grip's hand lets go of it and presses; 0 not
 QVR_TUNABLE(vr_flat_press_hand_only, "1") // 1: a button a hand reaches for is pressed by the hand alone (the body's touch waits); 0: the body's touch too
+QVR_TUNABLE(vr_flat_press_center, "1") // 1: the palm aimed at the button face's middle (an automatic correction under the offsets); 0: at the face's point nearest the shoulder
+QVR_TUNABLE(vr_flat_press_center_max, "16") // units the automatic correction moves the palm along the face (left/right/up/down) at most
+QVR_TUNABLE(vr_flat_press_cross, "4") // units the reaching hand may go past the body's middle (the arm's IK kept sane), at most
+QVR_TUNABLE(vr_flat_press_switch_margin, "6") // degrees nearer the view's middle another button must be to take the hand from the one it has (hysteresis)
+QVR_TUNABLE(vr_flat_press_switch_time, "0.15") // seconds the hand takes from one button to the next
+QVR_TUNABLE(vr_flat_regrip_wait, "0.3") // seconds at most a hand's pose (button, panel, force grab, throw guide, swim) waits on its way out while a two-handed grip takes the hand back under it (it then goes straight to the grip); 0: no wait; below 0: the old way (out to the side first, then the grip)
 // Flatscreen > Front Kick (vr_flatkick.cpp, the game's VR_FlatKick in vr_melee_bash.cpp; flatkick, his words 2026-12-01:
 // "Make every aspect of the feature customizable/tunable, including timing for the various parts of the animation and
 // the effect on the camera and other limbs"). The parts' times and curves, the leg, the trunk, the hands, the view, the
