@@ -100,7 +100,7 @@
 ## Performance
 
 - Two-player splitscreen about 54 to about 275 frames a second on our test PC; Quest first load 17 s; relighting about twice as fast; room reverb on the Quest costs about 1 ms less in big open maps; DLSS starts in the background so the hub's first frame comes sooner.
-- Intel integrated graphics no longer stop at start-up (also the "shader storage buffer binding" crash on Iris Plus and similar, fixed in beta 9 [PENDING ssbo16]).
+- Intel integrated graphics no longer stop at start-up (also the "shader storage buffer binding" crash on Iris Plus and similar, fixed in beta 9).
 
 ## Fixes
 

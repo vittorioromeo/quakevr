@@ -31,7 +31,7 @@ constexpr ForwardIt rotate(ForwardIt first, ForwardIt middle, const ForwardIt la
 
     do
     {
-        iterSwap(first++, read++);
+        ::za::iterSwap(first++, read++);
 
         if (first == middle)
             middle = read;
@@ -41,7 +41,7 @@ constexpr ForwardIt rotate(ForwardIt first, ForwardIt middle, const ForwardIt la
 
     for (read = middle; read != last;)
     {
-        iterSwap(first++, read++);
+        ::za::iterSwap(first++, read++);
 
         if (first == middle)
             middle = read;

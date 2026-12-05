@@ -14,6 +14,17 @@
     ////////////////////////////////////////////////////////////
     #define ZA_ADD_POINTER(...) __add_pointer(__VA_ARGS__)
 
+namespace za::priv
+{
+////////////////////////////////////////////////////////////
+template <typename T>
+struct AddPointerImpl
+{
+    using type = ZA_ADD_POINTER(T);
+};
+
+} // namespace za::priv
+
 #else
 
 ////////////////////////////////////////////////////////////
@@ -67,6 +78,10 @@ namespace za
 {
 ////////////////////////////////////////////////////////////
 template <typename T>
+#if defined(__GNUC__) && !defined(__clang__) // GCC rejects builtin traits in function signatures
+using AddPointer = typename priv::AddPointerImpl<T>::type;
+#else
 using AddPointer = ZA_ADD_POINTER(T);
+#endif
 
 } // namespace za

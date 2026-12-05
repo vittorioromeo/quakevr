@@ -9,6 +9,8 @@
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 
+#include "Zancle/Trait/IsIntegral.hpp"
+
 
 namespace za
 {
@@ -174,10 +176,15 @@ public:
     ////////////////////////////////////////////////////////////
     /// \brief Scale a time by an integer factor
     ///
+    /// A template (like the other integer overloads), so that `time * 2` is
+    /// an exact match rather than ambiguous with the `float` overload.
+    ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard, gnu::always_inline, gnu::pure]] friend constexpr Time operator*(const Time lhs, const za::I64 rhs)
+    template <typename T>
+        requires isIntegral<T>
+    [[nodiscard, gnu::always_inline, gnu::pure]] friend constexpr Time operator*(const Time lhs, const T rhs)
     {
-        return Time(lhs.m_microseconds * rhs);
+        return Time(lhs.m_microseconds * static_cast<za::I64>(rhs));
     }
 
 
@@ -195,7 +202,9 @@ public:
     /// \brief Scale a time by an integer factor
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard, gnu::always_inline, gnu::pure]] friend constexpr Time operator*(const za::I64 lhs, const Time rhs)
+    template <typename T>
+        requires isIntegral<T>
+    [[nodiscard, gnu::always_inline, gnu::pure]] friend constexpr Time operator*(const T lhs, const Time rhs)
     {
         return rhs * lhs;
     }
@@ -215,7 +224,9 @@ public:
     /// \brief Compound scale of a time by an integer factor
     ///
     ////////////////////////////////////////////////////////////
-    [[gnu::always_inline]] friend constexpr Time& operator*=(Time& lhs, const za::I64 rhs)
+    template <typename T>
+        requires isIntegral<T>
+    [[gnu::always_inline]] friend constexpr Time& operator*=(Time& lhs, const T rhs)
     {
         return lhs = lhs * rhs;
     }
@@ -236,10 +247,12 @@ public:
     /// \brief Divide a time by an integer divisor
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard, gnu::always_inline, gnu::pure]] friend constexpr Time operator/(const Time lhs, const za::I64 rhs)
+    template <typename T>
+        requires isIntegral<T>
+    [[nodiscard, gnu::always_inline, gnu::pure]] friend constexpr Time operator/(const Time lhs, const T rhs)
     {
         ZA_ASSERT(rhs != 0 && "Time::operator/ cannot divide by 0");
-        return Time(lhs.m_microseconds / rhs);
+        return Time(lhs.m_microseconds / static_cast<za::I64>(rhs));
     }
 
 
@@ -258,7 +271,9 @@ public:
     /// \brief Compound divide of a time by an integer divisor
     ///
     ////////////////////////////////////////////////////////////
-    [[gnu::always_inline]] friend constexpr Time& operator/=(Time& lhs, const za::I64 rhs)
+    template <typename T>
+        requires isIntegral<T>
+    [[gnu::always_inline]] friend constexpr Time& operator/=(Time& lhs, const T rhs)
     {
         ZA_ASSERT(rhs != 0 && "Time::operator/= cannot divide by 0");
         return lhs = lhs / rhs;

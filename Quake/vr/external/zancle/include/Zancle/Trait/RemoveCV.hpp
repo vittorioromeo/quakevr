@@ -14,6 +14,17 @@
     ////////////////////////////////////////////////////////////
     #define ZA_REMOVE_CV(...) __remove_cv(__VA_ARGS__)
 
+namespace za::priv
+{
+////////////////////////////////////////////////////////////
+template <typename T>
+struct RemoveCVImpl
+{
+    using type = ZA_REMOVE_CV(T);
+};
+
+} // namespace za::priv
+
 #else
 
 namespace za::priv
@@ -38,6 +49,10 @@ namespace za
 {
 ////////////////////////////////////////////////////////////
 template <typename T>
+#if defined(__GNUC__) && !defined(__clang__) // GCC rejects builtin traits in function signatures
+using RemoveCV = typename priv::RemoveCVImpl<T>::type;
+#else
 using RemoveCV = ZA_REMOVE_CV(T);
+#endif
 
 } // namespace za

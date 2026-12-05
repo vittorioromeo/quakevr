@@ -47,7 +47,7 @@ template <typename RandomIt, typename T>
                                                                               const RandomIt last,
                                                                               const T&       value)
 {
-    return upperBound(first, last, value, [](const auto& v, const auto& element) { return v < element; });
+    return ::za::upperBound(first, last, value, [](const auto& v, const auto& element) { return v < element; });
 }
 
 } // namespace za

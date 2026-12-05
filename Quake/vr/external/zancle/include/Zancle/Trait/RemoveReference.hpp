@@ -19,6 +19,17 @@
     ////////////////////////////////////////////////////////////
     #define ZA_REMOVE_REFERENCE(...) __remove_reference(__VA_ARGS__)
 
+namespace za::priv
+{
+////////////////////////////////////////////////////////////
+template <typename T>
+struct RemoveReferenceImpl
+{
+    using type = ZA_REMOVE_REFERENCE(T);
+};
+
+} // namespace za::priv
+
 #else
 
 namespace za::priv
@@ -42,6 +53,10 @@ namespace za
 {
 ////////////////////////////////////////////////////////////
 template <typename T>
+#if defined(__GNUC__) && !defined(__clang__) // GCC rejects builtin traits in function signatures
+using RemoveReference = typename priv::RemoveReferenceImpl<T>::type;
+#else
 using RemoveReference = ZA_REMOVE_REFERENCE(T);
+#endif
 
 } // namespace za

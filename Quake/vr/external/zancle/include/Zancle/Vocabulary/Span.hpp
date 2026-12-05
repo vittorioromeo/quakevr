@@ -241,7 +241,7 @@ struct ZA_GSL_POINTER(T) Span
             return false;
 
         for (SizeT i = 0u; i < theSize; ++i)
-            if (theData[i] != rhsData[i])
+            if (!(theData[i] == rhsData[i]))
                 return false;
 
         return true;
@@ -249,10 +249,10 @@ struct ZA_GSL_POINTER(T) Span
 
 
     ////////////////////////////////////////////////////////////
-    /// \brief Element-wise comparison with another span
+    /// \brief Element-wise comparison with another span (mutable or read-only)
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard, gnu::always_inline, gnu::pure]] constexpr bool valueEquals(const Span& rhs) const
+    [[nodiscard, gnu::always_inline, gnu::pure]] constexpr bool valueEquals(const Span<const T>& rhs) const
     {
         return valueEquals(rhs.theData, rhs.theSize);
     }

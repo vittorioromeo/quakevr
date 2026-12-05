@@ -56,6 +56,11 @@ ScopeGuard(F) -> ScopeGuard<F>; // Needed by clang-cl
 /// the guard's destructor even in unoptimized builds, without recursively
 /// inlining everything it calls (as `gnu::flatten` would on GCC).
 ///
+/// The guard is named after `__LINE__`, so at most one can be declared per
+/// line (e.g. a macro expanding to two would not compile). `__COUNTER__`
+/// is avoided: it would make inline functions using the macro differ
+/// token-wise between translation units.
+///
 ////////////////////////////////////////////////////////////
 #define ZA_SCOPE_GUARD(...)                                      \
     const ::za::ScopeGuard ZA_TOKEN_PASTE(_scopeGuard, __LINE__) \

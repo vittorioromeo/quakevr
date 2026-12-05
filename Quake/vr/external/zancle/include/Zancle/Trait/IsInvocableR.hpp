@@ -7,17 +7,20 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include "Zancle/Trait/IsConvertible.hpp"
+#include "Zancle/Trait/IsSame.hpp"
 #include "Zancle/Trait/IsVoid.hpp"
 #include "Zancle/Trait/ReferenceConvertsFromTemporary.hpp"
+#include "Zancle/Trait/RemoveCV.hpp"
 
 
 namespace za::priv
 {
 ////////////////////////////////////////////////////////////
 // `Ret` (the type of a call expression) can be returned as `R` without
-// binding a returned reference to a temporary (which would dangle)
+// binding a returned reference to a temporary (which would dangle). A
+// prvalue of the same type needs no conversion, so no move constructor.
 template <typename Ret, typename R>
-inline constexpr bool isResultConvertible = ZA_IS_VOID(R) ||
+inline constexpr bool isResultConvertible = ZA_IS_VOID(R) || ZA_IS_SAME(ZA_REMOVE_CV(Ret), ZA_REMOVE_CV(R)) ||
                                             (isConvertible<Ret, R> && !ZA_REFERENCE_CONVERTS_FROM_TEMPORARY(R, Ret));
 
 } // namespace za::priv

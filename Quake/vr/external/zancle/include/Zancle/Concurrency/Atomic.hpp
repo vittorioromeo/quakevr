@@ -10,6 +10,7 @@
 #include "Zancle/Config.hpp"
 
 #include "Zancle/Base/BitCast.hpp"
+#include "Zancle/Base/CpuRelax.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 
@@ -275,13 +276,13 @@ ZA_SYSTEM_API void atomicNotify64(const void* addr, bool wakeAll) noexcept;
 ////////////////////////////////////////////////////////////
 /// \brief Lock-free atomic wrapper around a numerical type
 ///
-/// \tparam T `bool`, integer, pointer, or floating-point type with `sizeof(T) <= 8`
+/// \tparam T `bool`, integer, enum, pointer, or floating-point type with `sizeof(T) <= 8`
 ///
 ////////////////////////////////////////////////////////////
 template <typename T>
 class [[nodiscard]] Atomic
 {
-    static_assert(priv::isAtomicSupported<T>, "Atomic<T> requires T to be integral, pointer, or floating-point");
+    static_assert(priv::isAtomicSupported<T>, "Atomic<T> requires T to be integral, enum, pointer, or floating-point");
 
     static_assert(sizeof(T) <= 8u,
                   "Atomic<T> intentionally does not support 16-byte types to avoid pulling in libatomic");
@@ -313,7 +314,7 @@ public:
     /// \brief Value-initialize to zero (or null)
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] constexpr Atomic() noexcept : m_value{}
+    [[nodiscard, gnu::always_inline]] constexpr Atomic() noexcept : m_value{}
     {
     }
 
@@ -326,7 +327,8 @@ public:
     /// `Atomic<int> a{42};` (not `Atomic<int> a = 42;`).
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] explicit constexpr Atomic(const T value) noexcept : m_value{priv::toAtomicStorage<T>(value)}
+    [[nodiscard, gnu::always_inline]] explicit constexpr Atomic(const T value) noexcept :
+        m_value{priv::toAtomicStorage<T>(value)}
     {
     }
 
@@ -348,9 +350,9 @@ public:
     }
 
     ////////////////////////////////////////////////////////////
-    ZA_PRIV_ATOMIC_LOAD_ALIAS(Relaxed);
-    ZA_PRIV_ATOMIC_LOAD_ALIAS(Acquire);
-    ZA_PRIV_ATOMIC_LOAD_ALIAS(SeqCst);
+    ZA_PRIV_ATOMIC_LOAD_ALIAS(Relaxed)
+    ZA_PRIV_ATOMIC_LOAD_ALIAS(Acquire)
+    ZA_PRIV_ATOMIC_LOAD_ALIAS(SeqCst)
 
 
     ////////////////////////////////////////////////////////////
@@ -601,11 +603,26 @@ public:
     /// Convenience loop on top of `waitOnce`. `predicate` is invoked
     /// with the most recent observed value.
     ///
+    /// Like `std::atomic::wait` in libstdc++ and libc++, polls the
+    /// predicate briefly (64 `pause`s, about 0.5-2 us on x86) before
+    /// parking: a wait that ends within that time skips the sleep and
+    /// wake syscalls, which add microseconds of latency.
+    ///
     ////////////////////////////////////////////////////////////
     template <MemoryOrder MO>
     [[gnu::always_inline, gnu::flatten]] void waitUntil(auto&& predicate) const noexcept
         requires(sizeof(T) == 4u || sizeof(T) == 8u)
     {
+        constexpr int spinPauses = 64;
+
+        for (int i = 0; i < spinPauses; ++i)
+        {
+            if (predicate(load<MO>()))
+                return;
+
+            ZA_CPU_RELAX();
+        }
+
         while (true)
         {
             const T val = load<MO>();
@@ -625,6 +642,12 @@ public:
 
     ////////////////////////////////////////////////////////////
     /// \brief Wake one waiter currently blocked in `waitOnce`/`waitUntil`
+    ///
+    /// For 8-byte `T`, everywhere except Windows and Emscripten, the
+    /// platform only waits on 32-bit words: 64-bit waiters sleep on a
+    /// counter shared by every address hashing to the same slot, so this
+    /// wakes all of them. Protocols where several threads wait on one
+    /// word (e.g. a semaphore) should use a 4-byte `T`.
     ///
     ////////////////////////////////////////////////////////////
     [[gnu::always_inline]] void notifyOne() noexcept
@@ -700,7 +723,7 @@ template <MemoryOrder MO>
 /// \brief Lightweight `std::atomic` substitute built on `__atomic_*` builtins
 ///
 /// `Atomic<T>` provides lock-free atomic operations for numerical
-/// types (integers, `bool`, `char`, pointers, and floating-point) on
+/// types (integers, `bool`, `char`, enums, pointers, and floating-point) on
 /// every target where the GCC/Clang `__atomic_*` builtins are
 /// available (x86, x86-64, ARM, ARM64, Emscripten/wasm, ...) without
 /// pulling in the `<atomic>` header or the libatomic runtime library.

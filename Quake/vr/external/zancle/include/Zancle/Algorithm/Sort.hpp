@@ -54,7 +54,7 @@ inline constexpr void insertionSort(const RandomIt first, const RandomIt last, a
 template <typename RandomIt>
 [[gnu::always_inline]] inline constexpr void insertionSort(const RandomIt first, const RandomIt last)
 {
-    insertionSort(first, last, [](const auto& a, const auto& b) { return a < b; });
+    ::za::insertionSort(first, last, [](const auto& a, const auto& b) { return a < b; });
 }
 
 } // namespace za
@@ -134,7 +134,7 @@ inline constexpr void heapSort(const RandomIt first, const RandomIt last, auto&&
 template <typename RandomIt>
 [[gnu::always_inline]] inline constexpr void heapSort(const RandomIt first, const RandomIt last)
 {
-    heapSort(first, last, [](const auto& a, const auto& b) { return a < b; });
+    ::za::heapSort(first, last, [](const auto& a, const auto& b) { return a < b; });
 }
 
 } // namespace za
@@ -182,18 +182,18 @@ template <typename RandomIt>
 
     // 2. Sort these three elements to find the median.
     if (comp(*mid, *first))
-        iterSwap(first, mid);
+        ::za::iterSwap(first, mid);
 
     if (comp(*(last - 1), *first))
-        iterSwap(first, last - 1);
+        ::za::iterSwap(first, last - 1);
 
     if (comp(*(last - 1), *mid))
-        iterSwap(mid, last - 1);
+        ::za::iterSwap(mid, last - 1);
 
     // 3. The median is now at `mid`. Place it just before the end
     //    to act as the pivot. The element at `last-1` is now a sentinel,
     //    guaranteed to be >= the pivot.
-    iterSwap(mid, last - 2);
+    ::za::iterSwap(mid, last - 2);
     RandomIt pivot = last - 2;
 
     // --- Hoare-like Partitioning ---
@@ -214,11 +214,11 @@ template <typename RandomIt>
         if (i >= j)
             break;
 
-        iterSwap(i, j);
+        ::za::iterSwap(i, j);
     }
 
     // Restore the pivot to its final sorted position.
-    iterSwap(i, pivot);
+    ::za::iterSwap(i, pivot);
     return i;
 }
 
@@ -237,29 +237,29 @@ inline constexpr void quickSortImpl(RandomIt first, RandomIt last, int depthLimi
         // Pathological input (e.g. median-of-three killer sequences): bail out to heapsort
         if (depthLimit-- == 0)
         {
-            heapSort(first, last, comp);
+            ::za::heapSort(first, last, comp);
             return;
         }
 
-        const RandomIt i = partitionAroundMedianOfThree(first, last, comp);
+        const RandomIt i = ::za::priv::partitionAroundMedianOfThree(first, last, comp);
 
         // --- Tail-call optimization ---
         // Recurse on the smaller partition and loop on the larger one
         // to limit recursion depth to O(log n).
         if ((i - first) < (last - (i + 1)))
         {
-            quickSortImpl(first, i, depthLimit, comp);
+            ::za::priv::quickSortImpl(first, i, depthLimit, comp);
             first = i + 1; // loop on the larger right part
         }
         else
         {
-            quickSortImpl(i + 1, last, depthLimit, comp);
+            ::za::priv::quickSortImpl(i + 1, last, depthLimit, comp);
             last = i; // loop on the larger left part
         }
     }
 
     // For the final small partitions, run insertion sort.
-    insertionSort(first, last, comp);
+    ::za::insertionSort(first, last, comp);
 }
 
 } // namespace za::priv
@@ -302,7 +302,7 @@ template <typename RandomIt>
 template <typename RandomIt>
 [[gnu::always_inline]] inline constexpr void quickSort(const RandomIt first, const RandomIt last)
 {
-    quickSort(first, last, [](const auto& a, const auto& b) { return a < b; });
+    ::za::quickSort(first, last, [](const auto& a, const auto& b) { return a < b; });
 }
 
 } // namespace za

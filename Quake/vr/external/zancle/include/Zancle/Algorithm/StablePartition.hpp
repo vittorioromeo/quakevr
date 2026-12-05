@@ -28,8 +28,8 @@ constexpr RandomIt stablePartitionImpl(const RandomIt first, const Diff count, P
     const Diff     leftCount = count / 2;
     const RandomIt middle    = first + leftCount;
 
-    const RandomIt leftEnd  = stablePartitionImpl(first, leftCount, predicate);
-    const RandomIt rightEnd = stablePartitionImpl(middle, count - leftCount, predicate);
+    const RandomIt leftEnd  = ::za::priv::stablePartitionImpl(first, leftCount, predicate);
+    const RandomIt rightEnd = ::za::priv::stablePartitionImpl(middle, count - leftCount, predicate);
 
     // `[leftEnd, middle)` is false, `[middle, rightEnd)` is true: swap the two blocks
     return ::za::rotate(leftEnd, middle, rightEnd); // qualified: ADL would also find `std::rotate` for `std` iterators

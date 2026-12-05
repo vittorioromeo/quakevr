@@ -65,7 +65,8 @@ public:
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline]] FunctionRef(FnPtrType fn) noexcept :
         m_obj{reinterpret_cast<void*>(fn)},
-        m_thunk{[](void* o, Ts&&... args) -> TReturn { return reinterpret_cast<FnPtrType>(o)(ZA_FORWARD(args)...); }}
+        m_thunk{[](void* o, Ts&&... args) static -> TReturn
+    { return reinterpret_cast<FnPtrType>(o)(ZA_FORWARD(args)...); }}
     {
         ZA_ASSERT(fn != nullptr);
     }
@@ -83,7 +84,7 @@ public:
         requires za::isInvocableR<TFnReturn (*&)(TFnArgs...), TReturn, Ts...>
     [[nodiscard, gnu::always_inline]] FunctionRef(TFnReturn (*fn)(TFnArgs...)) noexcept :
         m_obj{reinterpret_cast<void*>(fn)},
-        m_thunk{[](void* o, Ts&&... args) -> TReturn
+        m_thunk{[](void* o, Ts&&... args) static -> TReturn
     {
         const auto typedFn = reinterpret_cast<TFnReturn (*)(TFnArgs...)>(o);
 
@@ -113,7 +114,7 @@ public:
                  za::isInvocableR<TFFwd&, TReturn, Ts...>)
     [[nodiscard, gnu::always_inline]] FunctionRef(TFFwd&& f ZA_LIFETIMEBOUND) noexcept :
         m_obj{const_cast<void*>(static_cast<const void*>(&f))},
-        m_thunk{[](void* o, Ts&&... args) -> TReturn
+        m_thunk{[](void* o, Ts&&... args) static -> TReturn
     {
         using UnrefType = ZA_REMOVE_REFERENCE(TFFwd);
 

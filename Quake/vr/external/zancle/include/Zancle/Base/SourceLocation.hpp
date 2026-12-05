@@ -10,7 +10,7 @@
 
 
 ////////////////////////////////////////////////////////////
-#if !ZA_HAS_BUILTIN(__builtin_source_location)
+#if !defined(_MSC_VER) && !ZA_HAS_BUILTIN(__builtin_source_location)
     #error "Compiler does not support __builtin_source_location, which is required by za::SourceLocation"
 #endif
 
@@ -21,15 +21,16 @@
 #include "Zancle/Base/AssertAndAssume.hpp"
 
 
-#ifdef __CLANGD__
+#if defined(__CLANGD__) || defined(_MSC_VER)
 
+    // MSVC's STL lays `std::source_location` out differently (no `__impl`), so defining it below would be
+    // an ODR violation there (also with clang-cl)
     #include <source_location> // IWYU pragma: export
 
-#elif !defined(_GLIBCXX_SRCLOC) && !defined(_LIBCPP_SOURCE_LOCATION) && !defined(_SOURCE_LOCATION_)
+#elif !defined(_GLIBCXX_SRCLOC) && !defined(_LIBCPP_SOURCE_LOCATION)
 
     #define _GLIBCXX_SRCLOC         1 // libstdc++
     #define _LIBCPP_SOURCE_LOCATION   // libc++
-    #define _SOURCE_LOCATION_         // msstl
 
     #if __has_include(<__config>)
         #include <__config>
@@ -47,6 +48,13 @@
 // NOLINTBEGIN(readability-identifier-naming, bugprone-reserved-identifier)
 
 ZA_PRIV_BEGIN_NAMESPACE_STD
+
+    #ifdef __cpp_contracts
+namespace contracts
+{
+class contract_violation;
+} // namespace contracts
+    #endif
 
 ////////////////////////////////////////////////////////////
 /// \brief Lightweight alternative to the standard `std::source_location`
@@ -113,6 +121,10 @@ public:
 
 private:
     __builtin_ret_type _M_impl = nullptr;
+
+    #ifdef __cpp_contracts
+    friend class contracts::contract_violation; // reads `_M_impl` (libstdc++'s `<contracts>`)
+    #endif
 };
 
 ZA_PRIV_END_NAMESPACE_STD
@@ -127,6 +139,36 @@ ZA_PRIV_END_NAMESPACE_STD
 
 namespace za
 {
+#ifdef _MSC_VER
+
+////////////////////////////////////////////////////////////
+// MSVC's STL has no `__impl` for `__builtin_source_location` to point to: extend the real one instead
+struct [[nodiscard]] SourceLocation : std::source_location
+{
+    ////////////////////////////////////////////////////////////
+    [[nodiscard, gnu::always_inline]] static consteval SourceLocation current(
+        std::source_location loc = std::source_location::current()) noexcept
+    {
+        return {loc};
+    }
+
+
+    ////////////////////////////////////////////////////////////
+    [[nodiscard, gnu::always_inline]] constexpr const char* fileName() const noexcept
+    {
+        return file_name();
+    }
+
+
+    ////////////////////////////////////////////////////////////
+    [[nodiscard, gnu::always_inline]] constexpr const char* functionName() const noexcept
+    {
+        return function_name();
+    }
+};
+
+#else
+
 ////////////////////////////////////////////////////////////
 /// \brief Lightweight replacement for `std::source_location`
 ///
@@ -199,5 +241,7 @@ struct [[nodiscard]] SourceLocation
         return ptr->_M_function_name;
     }
 };
+
+#endif
 
 } // namespace za

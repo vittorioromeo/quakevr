@@ -433,7 +433,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   strike the living; a dead player's dagger dropping as a sword; coop-only campaigns started in deathmatch.
 - Fixed: a thrown axe left floating; the flat Crystal Lance lost after a thrust; a lift bouncing a monster underneath.
 - **Intel integrated graphics** (Iris Plus and similar): no more start-up crash "shader storage buffer binding must
-  be less than GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS (16)". [PENDING ssbo16]
+  be less than GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS (16)"; on a GPU with even fewer storage buffers the hot
+  barrel glow and enemy recolours turn off instead (a console warning says so).
 - e1m4's armour rides its platform; Save Default no longer stutters; the picture keeps moving after a Direct3D 12
   present fails; monsters are never left half through a see-through teleporter; a 1.1 config prints no "Unknown
   command" lines and a 1.1 Arcane Dimensions save wakes its waiting monsters.

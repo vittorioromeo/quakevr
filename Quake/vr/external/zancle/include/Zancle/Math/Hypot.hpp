@@ -21,16 +21,9 @@
     #define ZA_MATH_HYPOTL(...) ::std::hypotl(__VA_ARGS__)
 #endif
 
-#if defined(_WIN32) && defined(_MSC_VER)
-// The UCRT has no `hypotf` symbol: its <math.h> defines `hypotf` inline, calling `_hypotf`, so `__builtin_hypotf`
-// links only in a file that happened to include <math.h> (Quake VR, includes13). Call `_hypotf` as <math.h> declares it.
-    #if defined(_DLL)
-extern "C" __declspec(dllimport) float __cdecl _hypotf(float, float);
-    #else
-extern "C" float __cdecl _hypotf(float, float);
-    #endif
+#if defined(_MSC_VER) // MSVC, clang-cl: the C runtime exports no `hypotf` (`<cmath>` defines it inline)
     #undef ZA_MATH_HYPOTF
-    #define ZA_MATH_HYPOTF(...) ::_hypotf(__VA_ARGS__)
+    #define ZA_MATH_HYPOTF(x, y) static_cast<float>(ZA_MATH_HYPOT(static_cast<double>(x), static_cast<double>(y)))
 #endif
 
 

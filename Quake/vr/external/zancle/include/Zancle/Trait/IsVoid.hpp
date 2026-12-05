@@ -16,16 +16,24 @@
 
 #else
 
+namespace za::priv
+{
 ////////////////////////////////////////////////////////////
-// Headers
-////////////////////////////////////////////////////////////
-    #include "Zancle/Trait/IsSame.hpp"
+template <typename>
+inline constexpr bool isVoidImpl = false;
 
+////////////////////////////////////////////////////////////
+// clang-format off
+template <> inline constexpr bool isVoidImpl<void>                = true;
+template <> inline constexpr bool isVoidImpl<const void>          = true;
+template <> inline constexpr bool isVoidImpl<volatile void>       = true;
+template <> inline constexpr bool isVoidImpl<const volatile void> = true;
+// clang-format on
+
+} // namespace za::priv
 
     ////////////////////////////////////////////////////////////
-    #define ZA_IS_VOID(...)                                                      \
-        (ZA_IS_SAME(__VA_ARGS__, void) || ZA_IS_SAME(__VA_ARGS__, const void) || \
-         ZA_IS_SAME(__VA_ARGS__, volatile void) || ZA_IS_SAME(__VA_ARGS__, const volatile void))
+    #define ZA_IS_VOID(...) ::za::priv::isVoidImpl<__VA_ARGS__>
 
 #endif
 

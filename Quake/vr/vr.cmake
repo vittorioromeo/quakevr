@@ -258,13 +258,19 @@ endif()
 # computed (Android adds it to every file: android.cmake).
 # Windows: C++23 itself, no exceptions, and line tables only for the debug information
 # (stack traces, breakpoints by line; ~20% faster compiles: BUILD_SPEED.md, "Line tables only for the game code").
+# QVR_NO_TESTS: the named constants only a file's tests use are left unused (-Wunused-const-variable, an error under
+# the engine's /WX; a unity group hides it, since clang warns only for the main file's constants): not warned about.
+set(QVR_GAME_NOTESTS_OPTS "")
+if (QVR_NO_TESTS AND NOT (MSVC AND NOT QVR_WINCLANG))
+	set(QVR_GAME_NOTESTS_OPTS ";-Wno-unused-const-variable")
+endif()
 if (QVR_WINCLANG)
 	set_source_files_properties(${QVR_GAME_COMPILED} PROPERTIES COMPILE_OPTIONS
-		"/clang:-std=c++23;-Wno-overriding-option;-Wno-unused-command-line-argument;/clang:-ffp-contract=off;/clang:-gline-tables-only;/EHs-c-")
+		"/clang:-std=c++23;-Wno-overriding-option;-Wno-unused-command-line-argument;/clang:-ffp-contract=off;/clang:-gline-tables-only;/EHs-c-${QVR_GAME_NOTESTS_OPTS}")
 elseif (MSVC)
 	set_source_files_properties(${QVR_GAME_COMPILED} PROPERTIES COMPILE_OPTIONS "/clang:-ffp-contract=off")
 else()
-	set_source_files_properties(${QVR_GAME_COMPILED} PROPERTIES COMPILE_OPTIONS "-fno-strict-aliasing;-ffp-contract=off")
+	set_source_files_properties(${QVR_GAME_COMPILED} PROPERTIES COMPILE_OPTIONS "-fno-strict-aliasing;-ffp-contract=off${QVR_GAME_NOTESTS_OPTS}")
 endif()
 
 # Dear ImGui v1.92.8 (Quake/thirdparty/imgui, MIT: its LICENSE.txt): the flat-screen tools' UI (vr_imgui.cpp, the Rig

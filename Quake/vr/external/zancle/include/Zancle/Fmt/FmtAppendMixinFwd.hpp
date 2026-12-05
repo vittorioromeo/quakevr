@@ -44,7 +44,7 @@ namespace za
 struct FmtAppendMixin
 {
     template <typename... Args>
-    constexpr void appendFmt(this auto&& self, typename NonDeduced<const FmtString<Args...>>::type fmtStr, const Args&... args);
+    void appendFmt(this auto&& self, typename NonDeduced<const FmtString<Args...>>::type fmtStr, const Args&... args);
 
     template <typename T>
     void appendArg(this auto&& self, const T& value);

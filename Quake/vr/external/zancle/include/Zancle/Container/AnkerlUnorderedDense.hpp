@@ -72,7 +72,6 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "Zancle/Base/PlacementNew.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Swap.hpp"
@@ -92,6 +91,7 @@
 #include "Zancle/Trait/RemoveCVRef.hpp"
 #include "Zancle/Trait/UnderlyingType.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
+#include "Zancle/Container/Priv/VectorUtils.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Container/AnkerlUnorderedDenseFwd.hpp" // (the forward declarations must agree with the definitions)
 
@@ -140,102 +140,6 @@ template <typename Iter>
 {
     return static_cast<za::PtrDiffT>(last - first);
 }
-
-// Only used by the (currently disabled) `segmented_vector` below.
-#if 0
-template <typename T>
-class my_allocator {
-public:
-    using value_type = T;
-    using pointer = T*;
-    using const_pointer = const T*;
-    using reference = T&;
-    using const_reference = const T&;
-    using size_type = za::SizeT;
-    using difference_type = za::PtrDiffT;
-
-    template <typename U>
-    struct rebind {
-        using other = my_allocator<U>;
-    };
-
-    constexpr my_allocator() noexcept = default;
-
-    template <typename U>
-    constexpr my_allocator(const my_allocator<U>& /*other*/) noexcept {}
-
-    ~my_allocator() = default;
-
-    [[nodiscard]] pointer allocate(size_type n) {
-        if (n == 0) {
-            return nullptr; // Standard behavior for n=0 often implementation-defined, nullptr is safe.
-        }
-
-        if (n > max_size()) {
-            za::abort();
-        }
-
-        void* raw_mem = ::operator new(n * sizeof(T));
-        return static_cast<pointer>(raw_mem);
-    }
-
-    void deallocate(pointer p, size_type /*n*/) noexcept {
-        ::operator delete(p);
-    }
-
-    template <typename U, typename... Args>
-    void construct(U* p, Args&&... args) {
-        ZA_PLACEMENT_NEW(static_cast<void*>(p)) U(ZA_FORWARD(args)...);
-    }
-
-    template <typename U>
-    void destroy(U* p) noexcept {
-        p->~U();
-    }
-
-    [[nodiscard]] constexpr size_type max_size() const noexcept {
-        return static_cast<size_type>(-1) / sizeof(T);
-    }
-
-    pointer address(reference x) const noexcept {
-        return &x;
-    }
-
-    const_pointer address(const_reference x) const noexcept {
-        return &x;
-    }
-
-    template <typename U>
-    constexpr bool operator==(const my_allocator<U>& /*other*/) const noexcept {
-        return true;
-    }
-};
-
-template <>
-class my_allocator<void> {
-public:
-    using value_type = void;
-    using pointer = void*;
-    using const_pointer = const void*;
-    using size_type = za::SizeT;
-    using difference_type = za::PtrDiffT;
-
-    template <typename U>
-    struct rebind {
-        using other = my_allocator<U>;
-    };
-
-    template <typename U>
-    constexpr my_allocator(const my_allocator<U>& /*other*/) noexcept {}
-    constexpr my_allocator() noexcept = default;
-
-
-    template <typename U>
-    constexpr bool operator==(const my_allocator<U>& /*other*/) const noexcept {
-        return true; // All stateless allocators are equal
-    }
-};
-#endif
 
 
 template<typename T>
@@ -419,18 +323,18 @@ struct hash<StringLike> {
 };
 
 // Strong-typedef-like wrappers: any type that exposes `T::UnderlyingType` and a
-// `toUnderlying()` accessor returning something convertible to `za::U64` is hashed
-// by running the underlying value through wyhash. Tagged avalanching to skip the
-// second-stage mix.
+// `toUnderlying()` accessor whose result has an avalanching hasher (integers, enums,
+// floating-point types, ...) is hashed with that hasher. Tagged avalanching to skip
+// the second-stage mix.
 template <typename StrongTypedef>
     requires requires (const StrongTypedef& s) {
         typename StrongTypedef::UnderlyingType;
-        { static_cast<za::U64>(s.toUnderlying()) };
+        typename hash<ZA_REMOVE_CVREF(decltype(s.toUnderlying()))>::is_avalanching;
     }
 struct hash<StrongTypedef> {
     using is_avalanching = void;
     [[nodiscard, gnu::always_inline]] auto operator()(const StrongTypedef& value) const noexcept -> za::U64 {
-        return detail::wyhash::hash(static_cast<za::U64>(value.toUnderlying()));
+        return hash<ZA_REMOVE_CVREF(decltype(value.toUnderlying()))>{}(value.toUnderlying());
     }
 };
 
@@ -597,445 +501,6 @@ struct base_table_type_set
 {
 };
 
-} // namespace detail
-
-// `segmented_vector` and the `segmented_map`/`segmented_set` aliases built on it are currently disabled: they are
-// unused, do not compile against `za::Vector` (`popBack`/`shrinkToFit` mismatches) and the defaulted move constructor
-// leaves the source owning the same blocks. Kept (instead of deleted) for possible future use.
-#if 0
-// Very much like std::deque, but faster for indexing (in most cases). As of now this doesn't implement the full
-// detail::vector API, but merely what's necessary to work as an underlying container for ankerl::unordered_dense::{map,
-// set}. It allocates blocks of equal size and puts them into the m_blocks vector. That means it can grow simply by
-// adding a new block to the back of m_blocks, and doesn't double its size like an detail::vector. The disadvantage is
-// that memory is not linear and thus there is one more indirection necessary for indexing.
-template <typename T, za::SizeT MaxSegmentSizeBytes = 4096>
-class segmented_vector
-{
-    template <bool IsConst>
-    class iter_t;
-
-public:
-    using pointer         = T*;
-    using const_pointer   = const T*;
-    using difference_type = za::PtrDiffT;
-    using value_type      = T;
-    using size_type       = za::SizeT;
-    using reference       = T&;
-    using const_reference = const T&;
-    using iterator        = iter_t<false>;
-    using const_iterator  = iter_t<true>;
-
-private:
-    detail::vector<pointer> m_blocks{};
-    za::SizeT         m_size{};
-
-    // Calculates the maximum number for x in  (s << x) <= max_val
-    static constexpr auto num_bits_closest(za::SizeT max_val, za::SizeT s) -> za::SizeT
-    {
-        auto f = za::SizeT{0};
-        while (s << (f + 1) <= max_val)
-        {
-            ++f;
-        }
-        return f;
-    }
-
-    static constexpr auto num_bits              = num_bits_closest(MaxSegmentSizeBytes, sizeof(T));
-    static constexpr auto num_elements_in_block = 1U << num_bits;
-    static constexpr auto mask                  = num_elements_in_block - 1U;
-
-    /**
-     * Iterator class doubles as const_iterator and iterator
-     */
-    template <bool IsConst>
-    class iter_t
-    {
-        using ptr_t = typename za::Conditional<IsConst, const segmented_vector::const_pointer*, segmented_vector::pointer*>;
-        ptr_t           m_data{};
-        za::SizeT m_idx{};
-
-        template <bool B>
-        friend class iter_t;
-
-    public:
-        using difference_type = segmented_vector::difference_type;
-        // Use the outer alias rather than `T` directly: VS2022 hits C2061 with
-        // the latter inside a nested class template (upstream issue, MSVC bug).
-        using value_type = typename segmented_vector::value_type;
-        using reference  = typename za::Conditional<IsConst, const value_type&, value_type&>;
-        using pointer = typename za::Conditional<IsConst, segmented_vector::const_pointer, segmented_vector::pointer>;
-
-        iter_t() noexcept = default;
-
-        template <bool OtherIsConst>
-        // NOLINTNEXTLINE(google-explicit-constructor,hicpp-explicit-conversions)
-        constexpr iter_t(const iter_t<OtherIsConst>& other) noexcept
-            requires(IsConst && !OtherIsConst)
-            : m_data(other.m_data), m_idx(other.m_idx)
-        {
-        }
-
-        constexpr iter_t(ptr_t data, za::SizeT idx) noexcept : m_data(data), m_idx(idx)
-        {
-        }
-
-        template <bool OtherIsConst>
-        constexpr auto operator=(const iter_t<OtherIsConst>& other) noexcept -> iter_t&
-            requires(IsConst && !OtherIsConst)
-        {
-            m_data = other.m_data;
-            m_idx  = other.m_idx;
-            return *this;
-        }
-
-        // Random-access iterator ops.
-
-        constexpr auto operator++() noexcept -> iter_t&
-        {
-            ++m_idx;
-            return *this;
-        }
-
-        constexpr auto operator++(int) noexcept -> iter_t
-        {
-            iter_t prev(*this);
-            this->operator++();
-            return prev;
-        }
-
-        constexpr auto operator--() noexcept -> iter_t&
-        {
-            --m_idx;
-            return *this;
-        }
-
-        constexpr auto operator--(int) noexcept -> iter_t
-        {
-            iter_t prev(*this);
-            this->operator--();
-            return prev;
-        }
-
-        [[nodiscard]] constexpr auto operator+(difference_type diff) const noexcept -> iter_t
-        {
-            return {m_data, static_cast<za::SizeT>(static_cast<difference_type>(m_idx) + diff)};
-        }
-
-        constexpr auto operator+=(difference_type diff) noexcept -> iter_t&
-        {
-            m_idx = static_cast<za::SizeT>(static_cast<difference_type>(m_idx) + diff);
-            return *this;
-        }
-
-        [[nodiscard]] constexpr auto operator-(difference_type diff) const noexcept -> iter_t
-        {
-            return {m_data, static_cast<za::SizeT>(static_cast<difference_type>(m_idx) - diff)};
-        }
-
-        constexpr auto operator-=(difference_type diff) noexcept -> iter_t&
-        {
-            m_idx = static_cast<za::SizeT>(static_cast<difference_type>(m_idx) - diff);
-            return *this;
-        }
-
-        template <bool OtherIsConst>
-        [[nodiscard]] constexpr auto operator-(const iter_t<OtherIsConst>& other) const noexcept -> difference_type
-        {
-            return static_cast<difference_type>(m_idx) - static_cast<difference_type>(other.m_idx);
-        }
-
-        constexpr auto operator*() const noexcept -> reference
-        {
-            return m_data[m_idx >> num_bits][m_idx & mask];
-        }
-
-        constexpr auto operator->() const noexcept -> pointer
-        {
-            return &m_data[m_idx >> num_bits][m_idx & mask];
-        }
-
-        template <bool O>
-        [[nodiscard]] constexpr auto operator==(const iter_t<O>& o) const noexcept -> bool
-        {
-            return m_idx == o.m_idx;
-        }
-
-        template <bool O>
-        [[nodiscard]] constexpr auto operator<(const iter_t<O>& o) const noexcept -> bool
-        {
-            return m_idx < o.m_idx;
-        }
-
-        template <bool O>
-        [[nodiscard]] constexpr auto operator>(const iter_t<O>& o) const noexcept -> bool
-        {
-            return o < *this;
-        }
-
-        template <bool O>
-        [[nodiscard]] constexpr auto operator<=(const iter_t<O>& o) const noexcept -> bool
-        {
-            return !(o < *this);
-        }
-
-        template <bool O>
-        [[nodiscard]] constexpr auto operator>=(const iter_t<O>& o) const noexcept -> bool
-        {
-            return !(*this < o);
-        }
-    };
-
-    // slow path: need to allocate a new segment every once in a while
-    void increase_capacity()
-    {
-        auto    ba    = detail::my_allocator<T>{};
-        pointer block = ba.allocate(num_elements_in_block);
-        m_blocks.pushBack(block);
-    }
-
-    // Moves everything from other
-    void append_everything_from(segmented_vector&& other)
-    {
-        reserve(size() + other.size());
-        for (auto&& o : other)
-        {
-            emplace_back(ZA_MOVE(o));
-        }
-    }
-
-    // Copies everything from other
-    void append_everything_from(const segmented_vector& other)
-    {
-        reserve(size() + other.size());
-        for (const auto& o : other)
-        {
-            emplace_back(o);
-        }
-    }
-
-    void dealloc()
-    {
-        auto ba = detail::my_allocator<T>{};
-        for (auto ptr : m_blocks)
-        {
-            ba.deallocate(ptr, num_elements_in_block);
-        }
-    }
-
-    [[nodiscard]] static constexpr auto calc_num_blocks_for_capacity(za::SizeT capacity)
-    {
-        return (capacity + num_elements_in_block - 1U) / num_elements_in_block;
-    }
-
-    void resize_shrink(za::SizeT new_size)
-    {
-        if constexpr (!ZA_IS_TRIVIALLY_DESTRUCTIBLE(T))
-        {
-            for (za::SizeT i = new_size; i < m_size; ++i)
-            {
-                operator[](i).~T();
-            }
-        }
-        m_size = new_size;
-    }
-
-public:
-    segmented_vector() = default;
-
-    segmented_vector(segmented_vector&& other) noexcept = default;
-
-    segmented_vector(const segmented_vector& other)
-    {
-        append_everything_from(other);
-    }
-
-    auto operator=(const segmented_vector& other) -> segmented_vector&
-    {
-        if (this == &other)
-        {
-            return *this;
-        }
-        clear();
-        append_everything_from(other);
-        return *this;
-    }
-
-    auto operator=(segmented_vector&& other) noexcept -> segmented_vector&
-    {
-        clear();
-        dealloc();
-
-        m_blocks = ZA_MOVE(other.m_blocks);
-        m_size   = za::exchange(other.m_size, {});
-
-        return *this;
-    }
-
-    ~segmented_vector()
-    {
-        clear();
-        dealloc();
-    }
-
-    [[nodiscard]] constexpr auto size() const -> za::SizeT
-    {
-        return m_size;
-    }
-
-    [[nodiscard]] constexpr auto capacity() const -> za::SizeT
-    {
-        return m_blocks.size() * num_elements_in_block;
-    }
-
-    // Indexing is highly performance critical
-    [[nodiscard]] constexpr auto operator[](za::SizeT i) const noexcept -> const T&
-    {
-        return m_blocks[i >> num_bits][i & mask];
-    }
-
-    [[nodiscard]] constexpr auto operator[](za::SizeT i) noexcept -> T&
-    {
-        return m_blocks[i >> num_bits][i & mask];
-    }
-
-    [[nodiscard]] constexpr auto begin() -> iterator
-    {
-        return {m_blocks.data(), 0U};
-    }
-    [[nodiscard]] constexpr auto begin() const -> const_iterator
-    {
-        return {m_blocks.data(), 0U};
-    }
-    [[nodiscard]] constexpr auto cbegin() const -> const_iterator
-    {
-        return {m_blocks.data(), 0U};
-    }
-
-    [[nodiscard]] constexpr auto end() -> iterator
-    {
-        return {m_blocks.data(), m_size};
-    }
-    [[nodiscard]] constexpr auto end() const -> const_iterator
-    {
-        return {m_blocks.data(), m_size};
-    }
-    [[nodiscard]] constexpr auto cend() const -> const_iterator
-    {
-        return {m_blocks.data(), m_size};
-    }
-
-    [[nodiscard]] constexpr auto back() -> reference
-    {
-        return operator[](m_size - 1);
-    }
-    [[nodiscard]] constexpr auto back() const -> const_reference
-    {
-        return operator[](m_size - 1);
-    }
-
-    void pop_back()
-    {
-        back().~T();
-        --m_size;
-    }
-
-    [[nodiscard]] auto empty() const
-    {
-        return 0 == m_size;
-    }
-
-    void reserve(za::SizeT new_capacity)
-    {
-        m_blocks.reserve(calc_num_blocks_for_capacity(new_capacity));
-        while (new_capacity > capacity())
-        {
-            increase_capacity();
-        }
-    }
-
-    void resize(za::SizeT count)
-    {
-        if (count < m_size)
-        {
-            resize_shrink(count);
-        }
-        else if (count > m_size)
-        {
-            const za::SizeT newElems = count - m_size;
-            reserve(count);
-            for (za::SizeT i = 0; i < newElems; ++i)
-            {
-                emplace_back();
-            }
-        }
-    }
-
-    void resize(za::SizeT count, const value_type& value)
-    {
-        if (count < m_size)
-        {
-            resize_shrink(count);
-        }
-        else if (count > m_size)
-        {
-            const za::SizeT newElems = count - m_size;
-            reserve(count);
-            for (za::SizeT i = 0; i < newElems; ++i)
-            {
-                emplace_back(value);
-            }
-        }
-    }
-
-    template <class... Args>
-    auto emplace_back(Args&&... args) -> reference
-    {
-        if (m_size == capacity())
-        {
-            increase_capacity();
-        }
-        auto* ptr = static_cast<void*>(&operator[](m_size));
-        auto& ref = *ZA_PLACEMENT_NEW(ptr) T(ZA_FORWARD(args)...);
-        ++m_size;
-        return ref;
-    }
-
-    // Alias to match Base naming used by `detail::vector`.
-    template <class... Args>
-    auto emplaceBack(Args&&... args) -> reference
-    {
-        return emplace_back(ZA_FORWARD(args)...);
-    }
-
-    void clear()
-    {
-        if constexpr (!ZA_IS_TRIVIALLY_DESTRUCTIBLE(T))
-        {
-            for (za::SizeT i = 0, s = size(); i < s; ++i)
-            {
-                operator[](i).~T();
-            }
-        }
-        m_size = 0;
-    }
-
-    void shrink_to_fit()
-    {
-        auto ba                  = detail::my_allocator<T>{};
-        auto num_blocks_required = calc_num_blocks_for_capacity(m_size);
-        while (m_blocks.size() > num_blocks_required)
-        {
-            ba.deallocate(m_blocks.back(), num_elements_in_block);
-            m_blocks.popBack();
-        }
-        m_blocks.shrinkToFit();
-    }
-};
-#endif
-
-namespace detail
-{
-
 // This is it, the table. Doubles as map and set, and uses `void` for T when its used as a set.
 template <class Key,
           class T, // when void, treat it as a set.
@@ -1047,23 +512,14 @@ template <class Key,
 class table : public za::Conditional<is_map_v<T>, base_table_type_map<T>, base_table_type_set>
 {
     using underlying_value_type     = typename za::Conditional<is_map_v<T>, detail::pair<Key, T>, Key>;
-#if 0 // segmented containers are currently disabled, see `segmented_vector`
-    using underlying_container_type = za::
-        Conditional<IsSegmented, segmented_vector<underlying_value_type>, detail::vector<underlying_value_type>>;
-#else
-    static_assert(!IsSegmented, "segmented containers are currently disabled, see `segmented_vector`");
+    static_assert(!IsSegmented, "segmented containers are not supported");
     using underlying_container_type = detail::vector<underlying_value_type>;
-#endif
 
 public:
     using value_container_type = underlying_container_type;
 
 private:
-#if 0 // segmented containers are currently disabled, see `segmented_vector`
-    using default_bucket_container_type = za::Conditional<IsSegmented, segmented_vector<Bucket>, detail::vector<Bucket>>;
-#else
     using default_bucket_container_type = detail::vector<Bucket>;
-#endif
 
     using bucket_container_type = za::Conditional<ZA_IS_SAME(BucketContainer, detail::default_container_t),
                                                         default_bucket_container_type,
@@ -1108,6 +564,12 @@ private:
     Hash                  m_hash{};
     KeyEqual              m_equal{};
     za::U8          m_shifts = initial_shifts;
+
+    // Whether `other` lives outside the storage of `m_values` (i.e. is not part of one of our values)
+    [[nodiscard, gnu::always_inline]] auto is_outside_values(const table& other) const noexcept -> bool
+    {
+        return za::priv::VectorUtils::isOutsideStorage(m_values.data(), m_values.data() + m_values.size(), &other);
+    }
 
     // Branchless wraparound using `bucket_count - 1` as a mask
     // (bucket counts are always powers of two -- see `calc_num_buckets`).
@@ -1623,10 +1085,16 @@ public:
 
     ~table() = default;
 
+    // `other` may be (part of) a value of `*this` (e.g. `node.children = node.children[k].children`), but not of a
+    // value's own heap storage (e.g. `node.children = node.children[k].children[j].children` is undefined)
     auto operator=(const table& other) -> table&
     {
         if (&other != this)
         {
+            // `other` lives inside one of our values: copy it before destroying it
+            if (!is_outside_values(other)) [[unlikely]]
+                return *this = table(other);
+
             m_values          = other.m_values;
             m_max_load_factor = other.m_max_load_factor;
             m_hash            = other.m_hash;
@@ -1637,12 +1105,17 @@ public:
         return *this;
     }
 
+    // Same aliasing rules as the copy assignment
     auto operator=(table&& other) noexcept(ZA_IS_NOTHROW_MOVE_ASSIGNABLE(value_container_type) &&
                                            ZA_IS_NOTHROW_MOVE_ASSIGNABLE(Hash) &&
                                            ZA_IS_NOTHROW_MOVE_ASSIGNABLE(KeyEqual)) -> table&
     {
         if (&other != this)
         {
+            // `other` lives inside one of our values: take it over before destroying it
+            if (!is_outside_values(other)) [[unlikely]]
+                return *this = table(ZA_MOVE(other));
+
             m_values              = ZA_MOVE(other.m_values);
             m_buckets             = ZA_MOVE(other.m_buckets);
             m_max_bucket_capacity = za::exchange(other.m_max_bucket_capacity, za::SizeT{0});
@@ -2468,23 +1941,6 @@ template <class Key,
           class Bucket          = bucket_type::standard,
           class BucketContainer = detail::default_container_t>
 using set = detail::table<Key, void, Hash, KeyEqual, Bucket, BucketContainer, false>;
-
-#if 0 // segmented containers are currently disabled, see `segmented_vector`
-template <class Key,
-          class T,
-          class Hash            = hash<Key>,
-          class KeyEqual        = detail::EqualTo<Key>,
-          class Bucket          = bucket_type::standard,
-          class BucketContainer = detail::default_container_t>
-using segmented_map = detail::table<Key, T, Hash, KeyEqual, Bucket, BucketContainer, true>;
-
-template <class Key,
-          class Hash            = hash<Key>,
-          class KeyEqual        = detail::EqualTo<Key>,
-          class Bucket          = bucket_type::standard,
-          class BucketContainer = detail::default_container_t>
-using segmented_set = detail::table<Key, void, Hash, KeyEqual, Bucket, BucketContainer, true>;
-#endif
 
 } // namespace ankerl::unordered_dense::inline v4_8_1
 

@@ -633,6 +633,7 @@ extern "C" void VR_TracyFrame()
             for (const char* name :
                  {"vr_ragdolls",
                   "vr_jobs_threads",
+                  "vr_jobs_spin",
                   "vr_tracy_qc_detail",
                   "vr_tracy_memory_detail",
                   "vr_tracy_gpu",

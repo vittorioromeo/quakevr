@@ -31,7 +31,7 @@ namespace za::priv
 
 
 ////////////////////////////////////////////////////////////
-[[nodiscard, gnu::pure]] inline constexpr int stricmp(const char* const a, const char* const b) noexcept
+[[nodiscard, gnu::always_inline, gnu::pure]] inline constexpr int stricmp(const char* const a, const char* const b) noexcept
 {
     return strnicmp(a, b, static_cast<decltype(sizeof(0))>(-1));
 }

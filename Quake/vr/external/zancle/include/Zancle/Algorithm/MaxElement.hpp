@@ -32,7 +32,7 @@ template <typename ForwardIt, typename Comparer>
 template <typename ForwardIt>
 [[nodiscard, gnu::always_inline, gnu::flatten]] constexpr ForwardIt maxElement(const ForwardIt first, const ForwardIt last)
 {
-    return maxElement(first, last, [](const auto& a, const auto& b) { return a < b; });
+    return ::za::maxElement(first, last, [](const auto& a, const auto& b) { return a < b; });
 }
 
 } // namespace za

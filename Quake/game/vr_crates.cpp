@@ -7,6 +7,7 @@
 #include "decls/frikbot.h"
 #include "decls/items.h"
 #include "decls/vr_agarmor.h"
+#include "decls/vr_ad.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_util.h"

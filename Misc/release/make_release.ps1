@@ -60,6 +60,8 @@ param(
     [string]$Bump = "",
     # Release notes (Markdown). Default: out\release\<version>\release-notes.md when it is there (-DraftNotes wrote it, he
     # edited it), else a draft made while building (draft_release_notes.py). The files' SHA-256 table is added.
+    # Every path argument (-Notes, -Apk, -Textures, -EricwSource, -Assets, -TunablesCfg, -ReleaseDir, -QuakeDir): a
+    # relative one is the repository's (..\.. from this script), not the shell's folder; printed at start, checked there.
     [string]$Notes = "",
     # Only draft the release notes: the commits since the last v* tag grouped by area, into
     # out\release\<version>\release-notes.md (an earlier one moved aside), to edit before -Publish. Nothing else.
@@ -291,6 +293,31 @@ trap {
 }
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+# Path arguments: a relative one is the repository's (this script's ..\..), never the shell's folder (the beta9 dry
+# run from another folder picked up that folder's notes file). Each one given is printed resolved and must exist.
+function Resolve-RepoPath([string]$p) {
+    if (-not $p -or [System.IO.Path]::IsPathRooted($p)) { return $p }
+    return [System.IO.Path]::GetFullPath((Join-Path $root $p))
+}
+function Assert-PathArg([string]$name, [string]$p, [switch]$Folder) {
+    $type = if ($Folder) { "Container" } else { "Leaf" }
+    if (-not (Test-Path -LiteralPath $p -PathType $type)) {
+        throw "-${name}: no $(if ($Folder) { 'folder' } else { 'file' }) $p (a relative path is the repository's: $root)"
+    }
+    Write-Host "path: -$name $p"
+}
+Write-Host "repository: $root"
+if ($Notes) { $Notes = Resolve-RepoPath $Notes; Assert-PathArg "Notes" $Notes }
+if ($Apk -and $Apk -ne "build") { $Apk = Resolve-RepoPath $Apk; Assert-PathArg "Apk" $Apk }
+if ($Textures) { $Textures = Resolve-RepoPath $Textures; Assert-PathArg "Textures" $Textures }
+if ($EricwSource) { $EricwSource = Resolve-RepoPath $EricwSource; Assert-PathArg "EricwSource" $EricwSource }
+if ($TunablesCfg) { $TunablesCfg = Resolve-RepoPath $TunablesCfg; Assert-PathArg "TunablesCfg" $TunablesCfg }
+if ($ReleaseDir) { $ReleaseDir = Resolve-RepoPath $ReleaseDir; Assert-PathArg "ReleaseDir" $ReleaseDir -Folder }
+$Assets = @($Assets | Where-Object { $_ } | ForEach-Object { Resolve-RepoPath $_ })
+foreach ($a in $Assets) { Assert-PathArg "Assets" $a }
+# -QuakeDir given: it must be there; from QVR_QUAKE_DIR (the default): as before, a missing one skips the smoke launch.
+if ($QuakeDir) { $QuakeDir = Resolve-RepoPath $QuakeDir }
+if ($PSBoundParameters.ContainsKey("QuakeDir") -and $QuakeDir) { Assert-PathArg "QuakeDir" $QuakeDir -Folder }
 $versionFile = Join-Path $root "VERSION"
 $fileVersion = if (Test-Path -LiteralPath $versionFile -PathType Leaf) { "$(Get-Content -LiteralPath $versionFile -TotalCount 1)".Trim() } else { "" }
 if (-not $fileVersion) { throw "no version in $versionFile (one line: MAJOR.MINOR.PATCH; RELEASING.md, 'Versions')" }
