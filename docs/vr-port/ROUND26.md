@@ -25213,3 +25213,22 @@ and the motes (blended, no depth write) sit in `VR_DrawSceneTranslucent` (vr_par
   already build (vr_multiview_check), so the programs are ready if a late multiview stage ever comes.
 Worth revisiting only with a late multiview stage for the whole translucent pass (particles, sky, water first: STEREO.md
 "Order"); the shafts would join it as one more ported draw.
+## revspinflat: the flat revolver spin no longer swings the free hand through the view (branch agent/revspinflat, 2026-12-05)
+
+revfingers' find: in flat-screen play the revolver's spin (`vr_revolver_twirl_now`) brought a large skin-coloured shape
+across the view (with `vr_revolver_twirl_hand_open 0` too).
+- **What it was:** the free (off) hand. Flat play's pistol stance puts the free hand on the gun's hotspot (vr_flatsight.cpp
+  stanceAndLook, the "look"; vr_view_hands.cpp places it on the hotspot as drawn). The spin turns the drawn gun about the
+  trigger guard, its hotspots with it, so the free hand and its forearm were carried round the circle, up past the camera.
+  The holding hand never moved (hands::State printed through a spin: the same place and turn every frame). A headset's free
+  hand holds the gun only while he grips it, so VR never showed it.
+- **Fix (flat only):** while `revspin::spinning(holding hand)` the free hand lets go at once (stanceAndLook's `lookFast`,
+  as a punch or a reach does) and takes the gun again as it comes home. And flatsight's measures of the gun in the hand
+  (notePlaced: muzzle, 2H grip; noteDrawn: sights, stock, hotspot) are kept as last measured at rest while it spins: the
+  spun gun is not where the hand holds it (the aim's muzzle, the pistol-or-long-gun length, the free hand's grip). No grip,
+  pose or offset data touched; the gun still spins round the trigger finger in the holding hand, which opens as before.
+- **Proof:** flat strip through a spin (scratch/rsf_flat.sh, every 3 frames, then +153 and +353 frames), before | after in
+  C:/OHWorkspace/qvr-kit/review/revspinflat/flat_before_after.png: the shape through most of the first turn before (frames 6-21), none after; the
+  gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
+  the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
+  vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.
