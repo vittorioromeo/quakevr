@@ -77,6 +77,7 @@
 #include "vr_trace.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_rope.hpp"
+#include "vr_random.hpp"
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
 #include "vr_view.hpp"
@@ -129,6 +130,7 @@ constexpr float touchSkin         = 0.25f;
 constexpr float looseLengthShare  = 0.02f; // (ropephys) of its rest a loose piece's pieces stay within when pushed
 constexpr int   looseLengthRounds = 4;     // ... the passes holding them so (verlet::limitPieces)
 constexpr float chainShortShare = 0.03f; // (chainbunch) of its rest a hung chain's piece may be shorter (links in a heap)
+constexpr float riderLeastShare = 0.9f; // (ropecut2) of its laid length a rider's laid piece is at least (layRider)
 // (ropecut, his VR note 2026-12-05: a held cut rope "looks like it's a stick rather than a rope") degrees a carried
 // loose piece's first pieces either side of the fist may bend off its grip channel (they were laid along it, rigid)
 constexpr float carryBendMost = 60.f;
@@ -189,6 +191,7 @@ struct Rider
     int       frame{-1};              // host_framecount it was last told of (climb::ride: each frame he holds it)
     float     sHigh{0.f}, dHigh{0.f}; // the highest holding hand: along the rope from its top, and straight from it
     float     sLow{0.f}, dLow{0.f};   // the lowest
+    float     sTaken{0.f}; // (ropecut2) the lowest hand's place along the rope as he took it (startRider's aim)
     glm::vec3 bob{0.f}, bobPrev{0.f};
     float     radius{0.f}; // the bob's distance from the top: dHigh + riderBelow
     bool      started{false};
@@ -275,6 +278,9 @@ bool chainGapOff = false; // seat-shared: the server's ropes'
 // (ropecut) vr_rope_touch_test off: a carried piece's first pieces laid rigid along the fist's channel as before the
 // fix (its "before" run: carryBendMost 0)
 bool carryRigid = false; // seat-shared: the server's ropes' and your own carried piece's
+// (ropecut2) vr_chain_ride_test off: a rider's holds kept where they were taken along a slack rope, its links above his
+// lowest hand laid bunched as before the fix (its "before" run)
+bool rideSlackKept = false; // seat-shared: the server's ropes'
 
 // The players' hands as last seen (their speed: the move since), [client][0 off, 1 main].
 struct HandSeen
@@ -1508,8 +1514,9 @@ void startRider(Rope& r, float h)
         return;
     }
     rd.started = true;
-    glm::vec3       ropeVel{0.f};
-    const glm::vec3 low = pointAtArc(r, rd.sLow, &ropeVel);
+    glm::vec3 ropeVel{0.f};
+    // (ropecut2: his hand where he took it, on the rope as it hung: his holds' places along it are taken taut, ride)
+    const glm::vec3 low = pointAtArc(r, rd.sTaken > 0.f ? rd.sTaken : rd.sLow, &ropeVel);
     const glm::vec3 dir = riderDir(r, low);
     rd.bob              = r.top + dir * rd.radius;
     const float m = playerMass(), mr = r.params.mass;
@@ -1740,6 +1747,43 @@ void layRider(Rope& r, float h)
             const glm::vec3 shift = next - r.p[i];
             r.p[i]                = next;
             r.prev[i] += shift;
+        }
+    }
+    // (ropecut2, his VR note 2026-12-05 03:03: the chain's links "very bunched up together" swinging back and forth)
+    // The world's moves above each lay a point alone: the point nearest his edge put on it (up to half a piece along),
+    // a point pushed out of a lip or a railing to where its line met it (the next ones met it there too: one spot), so
+    // the laid links ran into each other while he swung against an edge. Each laid piece kept at least riderLeastShare
+    // of its laid length, from the top down: a point too near the one above it moved on towards its place on his line
+    // (or on along the piece above), as far as the world lets it.
+    if (!rideSlackKept)
+    {
+        for (za::SizeT i = 1; i <= lastLaid; i++)
+        {
+            const float want = r.rest[i - 1] * scale * riderLeastShare;
+            if (glm::distance(r.p[i - 1], r.p[i]) >= want)
+            {
+                continue;
+            }
+            float arcI = 0.f;
+            for (za::SizeT k = 0; k < i; k++)
+            {
+                arcI += r.rest[k];
+            }
+            glm::vec3 way = riderAt(r, rd.bob, arcI * scale) - r.p[i - 1];
+            if (glm::length(way) < want * 0.5f)
+            {
+                way = i >= 2 ? r.p[i - 1] - r.p[i - 2] : rd.bob - r.top;
+            }
+            if (glm::length(way) < 1e-3f)
+            {
+                continue;
+            }
+            const glm::vec3 to = r.p[i - 1] + glm::normalize(way) * want;
+            if (clearLine(r.p[i - 1], to))
+            {
+                r.prev[i] += to - r.p[i];
+                r.p[i] = to;
+            }
         }
     }
 }
@@ -9193,6 +9237,7 @@ void wallTestChainLinks(WallTest& t)
 
 #include "vr_climbrope_cut.inc"
 #include "vr_climbrope_touchtest.inc"
+#include "vr_climbrope_ridetest.inc"
 
 // ---- vr_climbable_test (sysprefs2, A Loco 9) ------------------------------------------------------------------
 // Any map. A vr_rope, a vr_chain and a vr_pole spawned 64 units apart over the player, and a vr_pole given the
@@ -9320,6 +9365,7 @@ void init()
     Cmd_AddCommand("vr_chain_gap_test", chainGapTest_f);
     Cmd_AddCommand("vr_rope_cut_test", cutTest_f);
     Cmd_AddCommand("vr_rope_touch_test", touchTest_f); // (ropephys)
+    Cmd_AddCommand("vr_chain_ride_test", rideTest_f);  // (ropecut2)
 }
 
 void clientFrame()
@@ -9537,6 +9583,10 @@ void serverFrame(bool worldRan)
     if (tarzanSwingTest.stage && worldRan)
     {
         tarzanSwingTestFrame();
+    }
+    if (rideTest.step != RideStep::Off && worldRan)
+    {
+        rideTestFrame(); // (ropecut2)
     }
     if (idleTest.stage && worldRan)
     {
@@ -9937,7 +9987,7 @@ glm::vec3 holdVelocity(int ent, int client, float s, float d)
     return vel;
 }
 
-bool ride(int client, int ent, float sHigh, float dHigh, float sLow, float dLow, const glm::vec3& grabVel)
+bool ride(int client, int ent, float& sHigh, float dHigh, float& sLow, float dLow, const glm::vec3& grabVel)
 {
     Rope* r = ropeOf(ent);
     if (!r || r->params.pole)
@@ -9979,6 +10029,23 @@ bool ride(int client, int ent, float sHigh, float dHigh, float sLow, float dLow,
         }
         bobStopped(rd, from); // (ropebridge: hand over hand down by a wall, the bob moved out into it)
         rd.radius = dHigh + riderBelow;
+    }
+    if (!rd.monkey && !rideSlackKept)
+    {
+        // (ropecut2, his VR note 2026-12-05 03:03: "many of the chain links became very bunched up together" playing
+        // with the chain back and forth) A hold taken on a slack rope (curved by its swing, the free part below his hand
+        // whipping about) is nearer the top (`d`) than along it (`s`): layRider laid the pieces above his lowest hand on
+        // the straight line at d / s of their rest, bunched, for as long as he held, and each new hold taken lower on a
+        // curve bunched them further. His weight takes the slack in: each hold's place along the rope is its distance
+        // from the top (the rope straight to it at its rest), the slack going to the part below him. His hands stay
+        // where they are; the link in them is the one that far along. (A rope stretched past its rest is left as it is.)
+        if (!rd.started)
+        {
+            rd.sTaken = za::max(sLow, sHigh);
+        }
+        const auto taut = [](float s, float d) { return d < s ? za::max(d, za::min(topClear, s)) : s; };
+        sHigh           = taut(sHigh, dHigh);
+        sLow            = taut(sLow, dLow);
     }
     rd.frame = host_framecount;
     rd.sHigh = sHigh;

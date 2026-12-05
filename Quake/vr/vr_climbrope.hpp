@@ -179,8 +179,9 @@ struct Grab
 [[nodiscard]] glm::vec3 holdVelocity(int ent, int client, float s, float d);
 // Server, each frame client `client` holds rope `ent` (climbPreThink): his highest and lowest holding hands' places on
 // it; `grabVel` his velocity as he took hold (a new rider's first swing). A frame he doesn't, he has let go. False:
-// another rides it (this one's holds follow its points).
-bool ride(int client, int ent, float sHigh, float dHigh, float sLow, float dLow, const glm::vec3& grabVel);
+// another rides it (this one's holds follow its points). (ropecut2) `sHigh` and `sLow` come back taut: a hold taken on
+// a slack rope (nearer its top than along it) is moved along it to its distance from the top; the caller keeps them.
+bool ride(int client, int ent, float& sHigh, float dHigh, float& sLow, float dLow, const glm::vec3& grabVel);
 // Server: the rider's body couldn't make `missed` (units) of this frame's carry: his swing stopped that way.
 void riderBlocked(int client, const glm::vec3& missed);
 // Server: the rider's pump (units/s/s, level; P3), until set again.

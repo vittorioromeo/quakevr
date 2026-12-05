@@ -1,0 +1,656 @@
+// vr_climbrope_ridetest.inc -- included by vr_climbrope.cpp, in its anonymous namespace (after vr_climbrope_touchtest.inc).
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_chain_ride_test [seed] [seconds] [off] (ropecut2, his VR note vrropesdemo_2026-12-05_03-03-09: "many of the chain
+// links became very bunched up together" playing with the chain back and forth; map vrropesdemo, VR: the mock headset).
+// A seeded stress of vrropesdemo's two chains (Beat 1's in the shaft, Beat 2's over the lava: he is made god for the
+// run): the mock hand put on a chain at a random height and its grip pressed; then, for `seconds` (90) of game time,
+// random turns of: the swing pumped back and forth (the stick), pulls up and lets down with the holding hands (slow and
+// fast), the other hand taking it higher or lower (on the part below him too, whipping about), one hand letting go,
+// both letting go for a moment and taking it again as it swings, and the part below him whipped sideways (his legs).
+// Every frame each chain's pieces are measured: the shortest against its rest, and the closest two points two or more
+// apart on the part laid above his lowest hand (links into each other). Checks: the shortest piece never under
+// rideShortLeast of its rest, the laid part's links never closer than that, and the run did ride (grabs, frames on it).
+// `off`: a rider's holds kept where they were taken along a slack rope (rideSlackKept, before the fix). The verdict line
+// `vr_chain_ride_test: N passed, M failed` ends it (-QuitOn).
+constexpr const char* rideTestName    = "vr_chain_ride_test";
+constexpr float       rideShortLeast  = 0.6f;    // a piece's length over its rest, at least, ever
+constexpr int         rideReport      = 72 * 10; // frames between progress lines
+constexpr int         rideGrabWait    = 24;      // frames a hand put on the chain waits for the hold
+constexpr int         ridePlaceGiveUp = 72;      // frames a placing waits for the first hold
+constexpr int         rideMissedMost  = 12;      // placings that took no hold, at most
+
+enum class RideStep
+{
+    Off,
+    Place, // put under a chain, a hand on it, the grip pressed
+    Ride,  // on it: the turns
+    Grab,  // the other hand (or after a drop, the first) put on it, waiting for the hold
+    Drop,  // let go: falling a few frames
+};
+
+enum class RideTurn
+{
+    Pump,
+    Pull,
+    Other,
+    LetOne,
+    Drop,
+    Whip,
+    Count
+};
+
+struct RideTest
+{
+    RideStep  step{RideStep::Off};
+    za::U32   rng{1u};
+    za::U32   seed{1u};
+    int       settle{0}, length{0}, total{0}, stepFrames{0}; // (length: the run's frames)
+    int       chains[2]{0, 0};
+    int       chain{0};     // the chain this turn
+    int       hand{0};      // the hand being put on it (0 off, 1 main)
+    glm::vec3 target{0.f};  // where on the chain that hand goes
+    float     targetS{0.f}; // along it
+    RideTurn  turn{RideTurn::Pump};
+    int       turnLeft{0}; // frames left of this turn
+    float     pumpWay{1.f};
+    int       pumpEvery{36};
+    float     pullSpeed{0.f}; // units/s the holding hands move down (up: negative)
+    int       dropFor{0};
+    bool      afterDrop{false};
+    // tallies
+    int   riding{0}, grabs{0}, regrabs{0}, missed{0}, whips{0}, places{0}, turns[static_cast<int>(RideTurn::Count)]{};
+    float shortest{1e9f}, laidClosest{1e9f}, scaleLeast{1e9f};
+    int   shortestFrame{0}, shortestPiece{-1}, laidFrame{0};
+    bool  shortestRidden{false};
+    float windowShortest{1e9f}; // this report window's
+    char  shortestWhy[256]{};   // the shortest's rope, rider and turn
+    int   otherTries{0}, otherTaken{0};
+    bool  dumped{false};
+    testkit::Tally tally;
+};
+RideTest rideTest; // seat-shared: a test's state
+
+[[nodiscard]] float rideRand(RideTest& t, float lo, float hi)
+{
+    return lo + (hi - lo) * vrand::xorshift01(t.rng);
+}
+
+[[nodiscard]] int rideRandInt(RideTest& t, int lo, int hi) // [lo, hi]
+{
+    return lo + static_cast<int>(vrand::xorshift32(t.rng) % static_cast<za::U32>(hi - lo + 1));
+}
+
+[[nodiscard]] const char* rideHandName(int hand)
+{
+    return hand == 0 ? "off" : "main";
+}
+
+void rideSetGrip(int hand, bool on)
+{
+    sendNow(va("vr_mock_button %s grip %d\n%cgrab%s\n", rideHandName(hand), on ? 1 : 0, on ? '+' : '-', rideHandName(hand)));
+}
+
+[[nodiscard]] bool rideHolds(edict_t* pl, int hand)
+{
+    glm::vec3 at{0.f}, out{0.f};
+    return climb::serverHold(pl, hand, at, out) && climb::ropeHands(pl) > 0;
+}
+
+[[nodiscard]] float rideLength(const Rope& r)
+{
+    float len = 0.f;
+    for (const float piece : r.rest)
+    {
+        len += piece;
+    }
+    return len;
+}
+
+// Each chain measured this frame: its shortest piece, and (ridden) its laid part's closest points two or more apart.
+void rideMeasure(RideTest& t, int client)
+{
+    for (const int id : t.chains)
+    {
+        const Rope* r = ropeOf(id);
+        if (!r)
+        {
+            continue;
+        }
+        const bool   ridden = r->rider.client == client && r->rider.started && !r->rider.monkey;
+        const Rider& rd     = r->rider;
+        float        arc    = 0.f;
+        za::SizeT    laid   = 0;
+        for (za::SizeT i = 1; ridden && i < r->p.size() && arc <= rd.sLow + 1e-3f; i++)
+        {
+            arc += r->rest[i - 1];
+            laid = i;
+        }
+        for (za::SizeT j = 0; j + 1 < r->p.size(); j++)
+        {
+            const float share = glm::distance(r->p[j], r->p[j + 1]) / za::max(r->rest[j], 1e-3f);
+            t.windowShortest  = za::min(t.windowShortest, share);
+            if (share < t.shortest)
+            {
+                t.shortest       = share;
+                t.shortestFrame  = t.total;
+                t.shortestPiece  = static_cast<int>(j);
+                t.shortestRidden = ridden;
+                if (share < 0.3f && !t.dumped)
+                {
+                    // (the first collapse: the chain's points and his line, once)
+                    t.dumped = true;
+                    Con_Printf("%s: f %d collapse: top (%.1f %.1f %.1f) bob (%.1f %.1f %.1f) radius %.1f pivot (%.1f %.1f %.1f)\n",
+                               rideTestName,
+                               t.total,
+                               r->top.x,
+                               r->top.y,
+                               r->top.z,
+                               rd.bob.x,
+                               rd.bob.y,
+                               rd.bob.z,
+                               rd.radius,
+                               rd.pivot.x,
+                               rd.pivot.y,
+                               rd.pivot.z);
+                    for (za::SizeT k = 0; k < r->p.size(); k++)
+                    {
+                        Con_Printf("%s:   p%d (%.1f %.1f %.1f)%s\n",
+                                   rideTestName,
+                                   static_cast<int>(k),
+                                   r->p[k].x,
+                                   r->p[k].y,
+                                   r->p[k].z,
+                                   r->pinned[k] ? " pinned" : "");
+                    }
+                }
+                q_snprintf(t.shortestWhy,
+                           sizeof(t.shortestWhy),
+                           "rope %d of %d pieces, laid to point %d, holds s %.1f d %.1f / s %.1f d %.1f, turn %d step %d, wrapped %d at %.1f, its ends z %.1f %.1f, the floor under it %.1f",
+                           id,
+                           static_cast<int>(r->p.size()) - 1,
+                           static_cast<int>(laid),
+                           rd.sHigh,
+                           rd.dHigh,
+                           rd.sLow,
+                           rd.dLow,
+                           static_cast<int>(t.turn),
+                           static_cast<int>(t.step),
+                           rd.wrapped ? 1 : 0,
+                           rd.pivotAt,
+                           r->p[j].z,
+                           r->p[j + 1].z,
+                           worldtrace::serverLine(r->p[j], r->p[j] - glm::vec3{0.f, 0.f, 512.f}, nullptr).endpos[2]);
+            }
+        }
+        if (!ridden)
+        {
+            continue;
+        }
+        t.scaleLeast = za::min(t.scaleLeast, rd.sLow > 1e-3f ? rd.dLow / rd.sLow : 1.f);
+        for (za::SizeT i = 0; i <= laid; i++)
+        {
+            for (za::SizeT j = i + 2; j <= laid; j++)
+            {
+                const float share = glm::distance(r->p[i], r->p[j]) / za::max(r->rest[i], 1e-3f);
+                if (share < t.laidClosest)
+                {
+                    t.laidClosest = share;
+                    t.laidFrame   = t.total;
+                }
+            }
+        }
+    }
+}
+
+// The nearest point on chain `id` to `to` (kept off its top): where and how far along.
+[[nodiscard]] bool rideNearest(int id, const glm::vec3& to, glm::vec3& at, float& s)
+{
+    const Rope* r = ropeOf(id);
+    if (!r || r->p.size() < 2)
+    {
+        return false;
+    }
+    float best = 1e9f, arc = 0.f;
+    for (za::SizeT j = 0; j + 1 < r->p.size(); arc += r->rest[j], j++)
+    {
+        const glm::vec3 a = r->p[j], ab = r->p[j + 1] - a;
+        const float     len2 = glm::dot(ab, ab);
+        const float     f    = len2 > 1e-6f ? za::clamp(glm::dot(to - a, ab) / len2, 0.f, 1.f) : 0.f;
+        const float     d    = glm::distance(to, a + ab * f);
+        if (d < best && arc + r->rest[j] * f > 16.f)
+        {
+            best = d;
+            at   = a + ab * f;
+            s    = arc + r->rest[j] * f;
+        }
+    }
+    return best < 1e9f;
+}
+
+void rideEnd(RideTest& t)
+{
+    sendNow("vr_mock_stick off 0 0\n");
+    rideSetGrip(0, false);
+    rideSetGrip(1, false);
+    Con_Printf(
+        "%s: seed %u, %d frames (%d on a chain), %d placings (%d missed), %d holds taken (%d again after a drop), "
+        "%d whips; turns pump %d pull %d other %d letone %d drop %d whip %d%s\n",
+        rideTestName,
+        t.seed,
+        t.total,
+        t.riding,
+        t.places,
+        t.missed,
+        t.grabs,
+        t.regrabs,
+        t.whips,
+        t.turns[0],
+        t.turns[1],
+        t.turns[2],
+        t.turns[3],
+        t.turns[4],
+        t.turns[5],
+        rideSlackKept ? " (fix off)" : "");
+    Con_Printf(
+        "%s: shortest piece %.3f of its rest (frame %d, piece %d, %s), laid links' closest %.3f (frame %d), the "
+        "rider's d/s lowest %.3f\n",
+        rideTestName,
+        t.shortest,
+        t.shortestFrame,
+        t.shortestPiece,
+        t.shortestRidden ? "ridden" : "free",
+        t.laidClosest < 1e8f ? t.laidClosest : -1.f,
+        t.laidFrame,
+        t.scaleLeast < 1e8f ? t.scaleLeast : -1.f);
+    Con_Printf("%s: the shortest: %s; the other hand took it %d of %d tries\n",
+               rideTestName,
+               t.shortestWhy,
+               t.otherTaken,
+               t.otherTries);
+    t.tally.check(t.riding >= t.total / 4,
+                  rideTestName,
+                  va("on a chain %d of %d frames (at least a quarter)", t.riding, t.total));
+    t.tally.check(t.grabs >= 10 && t.regrabs >= 2,
+                  rideTestName,
+                  va("%d holds taken (at least 10), %d after a drop (at least 2)", t.grabs, t.regrabs));
+    t.tally.check(t.missed <= rideMissedMost,
+                  rideTestName,
+                  va("%d placings took no hold (at most %d)", t.missed, rideMissedMost));
+    t.tally.check(t.shortest >= rideShortLeast,
+                  rideTestName,
+                  va("the shortest piece %.3f of its rest (at least %.2f; frame %d, piece %d, %s)",
+                     t.shortest,
+                     rideShortLeast,
+                     t.shortestFrame,
+                     t.shortestPiece,
+                     t.shortestRidden ? "ridden" : "free"));
+    t.tally.check(t.laidClosest >= rideShortLeast,
+                  rideTestName,
+                  va("the laid links' closest two %.3f of a rest apart (at least %.2f; frame %d)",
+                     t.laidClosest,
+                     rideShortLeast,
+                     t.laidFrame));
+    rideSlackKept = false;
+    t.step        = RideStep::Off;
+    t.tally.verdict(rideTestName);
+}
+
+void rideStartPlace(RideTest& t)
+{
+    t.step        = RideStep::Place;
+    t.stepFrames  = 0;
+    t.chain       = t.chains[rideRandInt(t, 0, 1)];
+    t.hand        = rideRandInt(t, 0, 1);
+    const Rope* r = ropeOf(t.chain);
+    t.targetS     = r ? rideRand(t, 0.3f, 0.8f) * rideLength(*r) : 0.f;
+    t.target      = r ? pointAtArc(*r, t.targetS) : glm::vec3{0.f};
+    t.places++;
+}
+
+void rideNextTurn(RideTest& t, edict_t* pl)
+{
+    t.step = RideStep::Ride;
+    t.turn = static_cast<RideTurn>(rideRandInt(t, 0, static_cast<int>(RideTurn::Count) - 1));
+    t.turns[static_cast<int>(t.turn)]++;
+    switch (t.turn)
+    {
+        case RideTurn::Pump:
+            t.turnLeft  = rideRandInt(t, 72, 72 * 4);
+            t.pumpEvery = rideRandInt(t, 24, 90);
+            break;
+        case RideTurn::Pull:
+            t.turnLeft  = rideRandInt(t, 18, 72);
+            t.pullSpeed = rideRand(t, 20.f, 140.f) * (rideRandInt(t, 0, 1) ? 1.f : -1.f);
+            break;
+        case RideTurn::Other:
+        {
+            // the free hand (if both hold: let one go first) put on the chain above or below the lowest hold
+            const bool off = rideHolds(pl, 0), main = rideHolds(pl, 1);
+            if (off && main)
+            {
+                const int letGo = rideRandInt(t, 0, 1);
+                rideSetGrip(letGo, false);
+                t.hand = letGo;
+            }
+            else
+            {
+                t.hand = off ? 1 : 0;
+            }
+            const Rope* r = ropeOf(t.chain);
+            if (!r)
+            {
+                t.turnLeft = 1;
+                break;
+            }
+            const float len = rideLength(*r);
+            t.targetS       = za::clamp(r->rider.sLow + rideRand(t, -24.f, 20.f), 24.f, len - 8.f);
+            t.target        = pointAtArc(*r, t.targetS);
+            t.step          = RideStep::Grab;
+            t.stepFrames    = 0;
+            t.afterDrop     = false;
+            t.otherTries++;
+            break;
+        }
+        case RideTurn::LetOne:
+            if (rideHolds(pl, 0) && rideHolds(pl, 1))
+            {
+                rideSetGrip(rideRandInt(t, 0, 1), false);
+            }
+            t.turnLeft = rideRandInt(t, 12, 48);
+            break;
+        case RideTurn::Drop:
+            rideSetGrip(0, false);
+            rideSetGrip(1, false);
+            sendNow("vr_mock_stick off 0 0\n");
+            t.step       = RideStep::Drop;
+            t.dropFor    = rideRandInt(t, 3, 24);
+            t.stepFrames = 0;
+            break;
+        case RideTurn::Whip:
+        {
+            // the part below his lowest hand knocked sideways (his legs): its points given 100-300 units/s
+            if (Rope* r = ropeOf(t.chain); r && r->rider.client >= 0)
+            {
+                const float     yaw = rideRand(t, 0.f, 6.2831853f);
+                const glm::vec3 v   = glm::vec3{za::cos(yaw), za::sin(yaw), 0.f} * rideRand(t, 100.f, 300.f);
+                const float     h   = r->lastStep > 0.f ? r->lastStep : 1.f / 72.f;
+                float           arc = 0.f;
+                for (za::SizeT i = 1; i < r->p.size(); i++)
+                {
+                    arc += r->rest[i - 1];
+                    if (arc > r->rider.sLow + 1e-3f && !r->pinned[i])
+                    {
+                        r->prev[i] -= v * h * za::min(1.f, (arc - r->rider.sLow) / 48.f);
+                    }
+                }
+                r->asleep   = false;
+                r->stillFor = 0.f;
+                t.whips++;
+            }
+            t.turnLeft = rideRandInt(t, 12, 48);
+            break;
+        }
+        case RideTurn::Count:
+            break;
+    }
+}
+
+void rideTestFrame()
+{
+    RideTest& t  = rideTest;
+    edict_t*  pl = firstPlayer();
+    if (!pl)
+    {
+        return;
+    }
+    const int client = NUM_FOR_EDICT(pl) - 1;
+    pl->v.flags      = static_cast<float>(static_cast<int>(pl->v.flags) | FL_GODMODE); // (Beat 2's lava)
+    pl->v.health     = za::max(pl->v.health, 100.f);
+    if (t.chains[0] == 0)
+    {
+        // the map settled: its two chains (Beat 1's top 0 136 438, Beat 2's 0 408 494)
+        if (++t.settle < 20)
+        {
+            return;
+        }
+        for (const auto& kv : ropes)
+        {
+            const Rope& r = kv.second;
+            if (r.params.chain && !r.loose && !r.params.pole && glm::distance(r.top, glm::vec3{0.f, 136.f, 438.f}) < 16.f)
+            {
+                t.chains[0] = kv.first;
+            }
+            if (r.params.chain && !r.loose && !r.params.pole && glm::distance(r.top, glm::vec3{0.f, 408.f, 494.f}) < 16.f)
+            {
+                t.chains[1] = kv.first;
+            }
+        }
+        if (!t.tally.check(t.chains[0] > 0 && t.chains[1] > 0,
+                           rideTestName,
+                           va("vrropesdemo's two chains found (%d, %d)", t.chains[0], t.chains[1])))
+        {
+            t.chains[0] = 0;
+            rideEnd(t);
+            return;
+        }
+        Con_Printf("%s: chains %d and %d, seed %u, %d frames%s\n",
+                   rideTestName,
+                   t.chains[0],
+                   t.chains[1],
+                   t.seed,
+                   t.length,
+                   rideSlackKept ? " (fix off)" : "");
+        rideStartPlace(t);
+        return;
+    }
+    t.total++;
+    t.stepFrames++;
+    const bool holding = climb::ropeHands(pl) > 0;
+    if (holding)
+    {
+        t.riding++;
+    }
+    rideMeasure(t, client);
+    if (t.total % rideReport == 0)
+    {
+        Con_Printf("%s: f %d shortest %.3f (window %.3f) laid %.3f, on it %d, holds %d\n",
+                   rideTestName,
+                   t.total,
+                   t.shortest,
+                   t.windowShortest,
+                   t.laidClosest < 1e8f ? t.laidClosest : -1.f,
+                   t.riding,
+                   t.grabs);
+        t.windowShortest = 1e9f;
+    }
+    if (t.total >= t.length)
+    {
+        rideEnd(t);
+        return;
+    }
+    switch (t.step)
+    {
+        case RideStep::Place:
+        {
+            if (holding)
+            {
+                // (the turns once he rides it: they go from his holds)
+                if (const Rope* r = ropeOf(t.chain); r && r->rider.client == client && r->rider.started)
+                {
+                    t.grabs++;
+                    rideNextTurn(t, pl);
+                }
+                return;
+            }
+            // (as vr_rope_wall_test vrropesdemo_swing: the chain 2 m over his feet, a step back from it, the hand on it)
+            pl->v.origin[0] = t.target.x;
+            pl->v.origin[1] = t.target.y - 12.f;
+            pl->v.origin[2] = t.target.z - 2.f * units::metresToUnits() - pl->v.mins[2];
+            VectorCopy(vec3_origin, pl->v.velocity);
+            pl->v.flags      = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+            cl.viewangles[0] = -20.f;
+            cl.viewangles[1] = 90.f;
+            SV_LinkEdict(pl, false);
+            if (t.stepFrames % 4 == 2)
+            {
+                sendNow(va("vr_mock_hand_to %s %.1f %.1f %.1f\n", rideHandName(t.hand), t.target.x, t.target.y, t.target.z));
+            }
+            if (t.stepFrames == 8)
+            {
+                rideSetGrip(t.hand, true);
+            }
+            if (t.stepFrames > ridePlaceGiveUp)
+            {
+                t.missed++;
+                rideSetGrip(t.hand, false);
+                if (t.missed > rideMissedMost * 2)
+                {
+                    rideEnd(t);
+                    return;
+                }
+                rideStartPlace(t);
+            }
+            return;
+        }
+        case RideStep::Grab:
+        {
+            if (!rideHolds(pl, t.hand))
+            {
+                // (followed while it moves: the hand put on its point as it is now; after a drop, the nearest to his
+                // hands as he falls)
+                glm::vec3 at{0.f};
+                float     s = 0.f;
+                if (t.afterDrop && rideNearest(t.chain, vecOf(pl->v.origin) + glm::vec3{0.f, 0.f, 24.f}, at, s))
+                {
+                    t.targetS = s;
+                }
+                if (const Rope* r = ropeOf(t.chain))
+                {
+                    t.target = pointAtArc(*r, t.targetS);
+                }
+                sendNow(va("vr_mock_hand_to %s %.1f %.1f %.1f\n", rideHandName(t.hand), t.target.x, t.target.y, t.target.z));
+            }
+            if (t.stepFrames == 6)
+            {
+                rideSetGrip(t.hand, true);
+            }
+            if (t.stepFrames > 6 && rideHolds(pl, t.hand))
+            {
+                t.grabs++;
+                t.regrabs += t.afterDrop ? 1 : 0;
+                t.otherTaken += t.afterDrop ? 0 : 1;
+                rideNextTurn(t, pl);
+                return;
+            }
+            if (t.stepFrames > rideGrabWait)
+            {
+                const Rope* r = ropeOf(t.chain);
+                Con_Printf(
+                    "%s: f %d the %s hand missed the chain at s %.1f (the lowest hold %.1f), %.1f from the body's "
+                    "middle, %.1f over its feet%s\n",
+                    rideTestName,
+                    t.total,
+                    rideHandName(t.hand),
+                    t.targetS,
+                    r ? r->rider.sLow : -1.f,
+                    glm::distance(t.target, vecOf(pl->v.origin)),
+                    t.target.z - pl->v.origin[2] - pl->v.mins[2],
+                    t.afterDrop ? " (after a drop)" : "");
+                rideSetGrip(t.hand, false);
+                if (holding)
+                {
+                    rideNextTurn(t, pl);
+                }
+                else
+                {
+                    t.missed += t.afterDrop ? 0 : 1;
+                    rideStartPlace(t);
+                }
+            }
+            return;
+        }
+        case RideStep::Drop:
+        {
+            if (t.stepFrames < t.dropFor)
+            {
+                return;
+            }
+            // taken again as it swings: the nearest point of the chain to his hands' height, if within reach
+            const glm::vec3 hands = vecOf(pl->v.origin) + glm::vec3{0.f, 0.f, 24.f};
+            glm::vec3       at{0.f};
+            float           s = 0.f;
+            if (rideNearest(t.chain, hands, at, s) && glm::distance(at, hands) < 40.f)
+            {
+                t.hand       = rideRandInt(t, 0, 1);
+                t.targetS    = s;
+                t.target     = at;
+                t.step       = RideStep::Grab;
+                t.stepFrames = 0;
+                t.afterDrop  = true;
+            }
+            else
+            {
+                rideStartPlace(t);
+            }
+            return;
+        }
+        case RideStep::Ride:
+        {
+            if (!holding)
+            {
+                rideStartPlace(t); // (let go: both hands off)
+                return;
+            }
+            if (t.turn == RideTurn::Pump && t.stepFrames % t.pumpEvery == 0)
+            {
+                t.pumpWay = -t.pumpWay;
+                sendNow(va("vr_mock_stick off 0 %.0f\n", t.pumpWay));
+            }
+            if (t.turn == RideTurn::Pull)
+            {
+                const float dt = za::max(static_cast<float>(host_frametime), 1e-4f);
+                for (int h = 0; h < 2; h++)
+                {
+                    glm::vec3 at{0.f}, out{0.f};
+                    if (climb::serverHold(pl, h, at, out))
+                    {
+                        // (the hand moved from its hold: down pulls him up, up lets him down)
+                        sendNow(
+                            va("vr_mock_hand_to %s %.1f %.1f %.1f\n", rideHandName(h), at.x, at.y, at.z - t.pullSpeed * dt));
+                    }
+                }
+            }
+            if (--t.turnLeft <= 0)
+            {
+                sendNow("vr_mock_stick off 0 0\n");
+                t.stepFrames = 0;
+                rideNextTurn(t, pl);
+            }
+            return;
+        }
+        case RideStep::Off:
+            break;
+    }
+}
+
+void rideTest_f()
+{
+    if (!sv.active || !progs::bindings().isVrProgs || !firstPlayer() || hull::isFlat(firstPlayer()))
+    {
+        Con_Printf("%s: FAIL usage: vr_chain_ride_test [seed] [seconds] [off] in VR (the mock headset), map vrropesdemo\n",
+                   rideTestName);
+        testkit::verdict(rideTestName, 0, 1);
+        return;
+    }
+    rideTest        = RideTest{};
+    rideTest.seed   = Cmd_Argc() >= 2 ? static_cast<za::U32>(za::max(1, Q_atoi(Cmd_Argv(1)))) : 1u;
+    rideTest.rng    = rideTest.seed * 2654435761u + 1u;
+    const int sec   = Cmd_Argc() >= 3 ? za::clamp(Q_atoi(Cmd_Argv(2)), 5, 600) : 90;
+    rideTest.length = sec * 72; // (vr_fixed_frames' 72 a second)
+    rideSlackKept   = false;
+    for (int i = 1; i < Cmd_Argc(); i++)
+    {
+        rideSlackKept = rideSlackKept || !q_strcasecmp(Cmd_Argv(i), "off");
+    }
+    rideTest.step = RideStep::Place;
+}
