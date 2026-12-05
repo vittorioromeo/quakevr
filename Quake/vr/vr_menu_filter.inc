@@ -92,6 +92,22 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
     return 1 + (vr_menu_other_mode.value != 0.f ? 2 : 0) + (vrActive() ? 1 : 0);
 }
 
+// A row's text and help as shown: a list's row (row(): Select Campaign's campaigns, their Continue) has them from its
+// functions, its label empty (menufilter3: Select Campaign's filter left nothing shown, his item 7 of 2026-12-05).
+[[nodiscard]] const char* filterRowText(const Item& item)
+{
+    const char* text = item.label && item.label[0] ? item.label : item.infoArg ? item.infoArg(item.arg) : nullptr;
+    return text ? text : "";
+}
+
+[[nodiscard]] const char* filterRowHelp(const Item& item)
+{
+    const char* help = item.helpText && item.helpText[0] ? item.helpText
+                       : item.helpArg                    ? item.helpArg(item.arg)
+                                                         : nullptr;
+    return help ? help : "";
+}
+
 // The row's score for the words typed (Search's, without the pages above).
 [[nodiscard]] float filterRowScore(const Item&                   item,
                                    const za::Vector<za::String>& words,
@@ -99,8 +115,8 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
                                    const za::String&             phrase)
 {
     SearchEntry e;
-    e.lowLabel  = lowered(item.label);
-    e.lowHelp   = lowered(item.helpText);
+    e.lowLabel  = lowered(filterRowText(item));
+    e.lowHelp   = lowered(filterRowHelp(item));
     e.lowCvar   = item.cvar ? lowered(item.cvar->name) : za::String{};
     e.level     = item.level;
     e.isPage    = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
@@ -335,8 +351,7 @@ void filterRefresh()
     for (int i = 0; i < static_cast<int>(list.size()); i++)
     {
         const Item& item = list[i];
-        if (item.hidden || item.kind == Item::Header || !selectable(item) || !item.label || !item.label[0] ||
-            item.partOf > 0)
+        if (item.hidden || item.kind == Item::Header || !selectable(item) || !filterRowText(item)[0] || item.partOf > 0)
         {
             continue;
         }
@@ -504,6 +519,37 @@ void filterOpen(int i)
 // Layout and drawing
 // ----------------------------------------------------------------------------
 
+// Panel `f` (its x0, x1, top and bottom set; cr: the canvas's right) kept clear of the banner, its parts placed: the
+// box, the count, the suggestions and (buttons: a settings page's) Expand/Collapse All and Grey/Hide at its foot; shown
+// if it has room. A settings page's (filterLayout) and a list menu's (listFilterLayout).
+void filterPlaceParts(FilterLayout& f, float cr, bool buttons)
+{
+    // Clear of the banner (the VR menu style's logo column, where it reaches the panel): narrower beside it while the
+    // panel keeps its own width there, else above it.
+    float bx0, bx1, by0, by1;
+    (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
+    if (menuui::bannerColumnShown() && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top && by0 < f.bottom)
+    {
+        if (bx0 - 4.f >= za::fmin(cr - 4.f, f.x0 + filterPanelWidth))
+        {
+            f.x1 = bx0 - 4.f;
+        }
+        else
+        {
+            f.bottom = za::fmin(f.bottom, by0 - 4.f);
+        }
+    }
+    f.boxY              = f.top + 9.f + f.half / f.k;
+    f.countY            = f.boxY + (f.half + 3.f) / f.k;
+    f.listTop           = f.countY + 9.f;
+    f.modeY             = buttons ? f.bottom - 8.f : -1e9f; // (no buttons: never hit)
+    f.foldY             = buttons ? f.modeY - 14.f : -1e9f;
+    f.modeX             = f.x0 + 4.f + 5.f * 10.f + 2.f; // (after "Flat only:")
+    const float listEnd = buttons ? f.foldY - 8.f : f.bottom - 3.f;
+    f.rows              = CLAMP(0, static_cast<int>((listEnd - f.listTop) / filterSuggestHeight), filterSuggestMax);
+    f.shown             = f.x1 - f.x0 >= filterPanelMinWidth && listEnd >= f.listTop;
+}
+
 [[nodiscard]] FilterLayout filterLayout()
 {
     FilterLayout f;
@@ -527,29 +573,7 @@ void filterOpen(int i)
     f.x1     = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
     f.top    = za::fmax(static_cast<float>(l.listTop) - 4.f, menuui::statusBottom(f.x1) + 4.f);
     f.bottom = za::fmin(static_cast<float>(l.bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
-    // Clear of the banner (the VR menu style's logo column, where it reaches the panel): narrower beside it while the
-    // panel keeps its own width there, else above it.
-    float bx0, bx1, by0, by1;
-    (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
-    if (menuui::bannerColumnShown() && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top && by0 < f.bottom)
-    {
-        if (bx0 - 4.f >= za::fmin(cr - 4.f, f.x0 + filterPanelWidth))
-        {
-            f.x1 = bx0 - 4.f;
-        }
-        else
-        {
-            f.bottom = za::fmin(f.bottom, by0 - 4.f);
-        }
-    }
-    f.boxY    = f.top + 9.f + f.half / f.k;
-    f.countY  = f.boxY + (f.half + 3.f) / f.k;
-    f.listTop = f.countY + 9.f;
-    f.modeY   = f.bottom - 8.f;
-    f.foldY   = f.modeY - 14.f;
-    f.modeX   = f.x0 + 4.f + 5.f * 10.f + 2.f; // (after "Flat only:")
-    f.rows    = CLAMP(0, static_cast<int>((f.foldY - 8.f - f.listTop) / filterSuggestHeight), filterSuggestMax);
-    f.shown   = f.x1 - f.x0 >= filterPanelMinWidth && f.foldY - 8.f >= f.listTop;
+    filterPlaceParts(f, cr, true);
     return f;
 }
 
@@ -565,7 +589,8 @@ void filterOpen(int i)
     return f.shown && x >= f.x0 - 2.f && x <= f.x1 + 2.f && y >= f.top && y <= f.bottom;
 }
 
-[[nodiscard]] int filterHitAt(const FilterLayout& f, float x, float y)
+// The part of panel `f` at (x, y): with text in its box (its x), `suggestions` listed (a list menu's panel: no buttons).
+[[nodiscard]] int filterHitAt(const FilterLayout& f, float x, float y, bool hasText, int suggestions)
 {
     if (!onFilterPanel(f, x, y))
     {
@@ -574,12 +599,12 @@ void filterOpen(int i)
     const float boxHalf = (f.half + 1.f) / f.k;
     if (za::fabs(y - f.boxY) <= boxHalf)
     {
-        return !filterPanel.query[ui().page].empty() && x >= f.x1 - 14.f ? FilterClear : FilterBox;
+        return hasText && x >= f.x1 - 14.f ? FilterClear : FilterBox;
     }
     if (y >= f.listTop && f.rows > 0)
     {
         const int i = static_cast<int>((y - f.listTop) / filterSuggestHeight);
-        if (i < f.rows && i < static_cast<int>(filterPanel.suggestions.size()))
+        if (i < f.rows && i < suggestions)
         {
             return FilterSuggest + i;
         }
@@ -595,6 +620,12 @@ void filterOpen(int i)
         return x < (f.modeX + f.x1 - 4.f) * 0.5f ? FilterGrey : FilterHide;
     }
     return FilterNone;
+}
+
+// The settings page's panel's part at (x, y).
+[[nodiscard]] int filterHitAt(const FilterLayout& f, float x, float y)
+{
+    return filterHitAt(f, x, y, !filterPanel.query[ui().page].empty(), static_cast<int>(filterPanel.suggestions.size()));
 }
 
 // Text that keeps its end where it is cut ("..ands > Grips"): a path.
@@ -636,6 +667,59 @@ void drawFilterButton(const menupaint::Painter& p,
     }
 }
 
+// The panel's frame and title, its text box (what is typed, its end if it is long, and a caret; an x to clear it) and
+// the line under it: a settings page's (drawFilterPanel) and a list menu's (listFilterDraw) alike.
+void drawFilterTop(const menupaint::Painter& p,
+                   const FilterLayout&       f,
+                   const char*               title,
+                   const za::String&         query,
+                   textedit::StringField&    edit,
+                   int                       hover,
+                   const char*               count)
+{
+    namespace colors    = menupaint::colors;
+    const float width   = f.x1 - f.x0;
+    const float mid     = (f.top + f.bottom) * 0.5f;
+    const float halfAll = (f.bottom - f.top) * 0.5f * f.k;
+    p.rounded(f.x0, f.x1, mid, halfAll, 4.f, colors::boxBorder);
+    p.rounded(f.x0 + 1.f, f.x1 - 1.f, mid, halfAll - 1.f, 3.f, colors::boxFill);
+    searchText(f.x0 + 4.f, f.top + 3.f, 6.f, width - 8.f, title, false);
+    const bool boxLit = hover == FilterBox || filterPanel.padKeyboard;
+    p.rounded(f.x0 + 3.f, f.x1 - 3.f, f.boxY, f.half, 3.f, boxLit ? colors::highlightEdge : colors::boxBorder);
+    p.rounded(f.x0 + 4.f, f.x1 - 4.f, f.boxY, f.half - 1.f, 2.f, colors::track);
+    const float textWidth = width - 8.f - 8.f - 12.f;
+    if (query.empty())
+    {
+        searchText(f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth, "Type to filter...", false);
+    }
+    else
+    {
+        textedit::drawString(query, edit, f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth); // (textedit)
+        searchText(f.x1 - 13.f, f.boxY - 3.5f, 7.f, 8.f, "x", hover == FilterClear);
+    }
+    searchText(f.x0 + 5.f, f.countY, 5.f, width - 10.f, count, false);
+}
+
+// Suggestion `i`: its name and, under it, where it is; the first (the best) framed, the one under the pointer lit.
+void drawFilterSuggestion(const menupaint::Painter& p, const FilterLayout& f, int i, const char* name, const char* where, bool hot)
+{
+    namespace colors  = menupaint::colors;
+    const float width = f.x1 - f.x0;
+    const float y     = f.listTop + filterSuggestHeight * static_cast<float>(i);
+    const float yc    = y + filterSuggestHeight * 0.5f - 0.5f;
+    if (i == 0)
+    {
+        p.rounded(f.x0 + 3.f, f.x1 - 3.f, yc, 6.8f * f.k, 2.f, colors::highlightEdge); // (the most relevant)
+        p.rounded(f.x0 + 4.f, f.x1 - 4.f, yc, 6.8f * f.k - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
+    }
+    else if (hot)
+    {
+        p.rounded(f.x0 + 3.f, f.x1 - 3.f, yc, 6.8f * f.k, 2.f, colors::buttonHover);
+    }
+    searchText(f.x0 + 7.f, y + 1.5f, 6.f, width - 12.f, name, i == 0 || hot);
+    filterTextEnd(f.x0 + 7.f, y + 8.5f, 5.f, width - 12.f, where, false);
+}
+
 void drawFilterPanel()
 {
     const FilterLayout f    = filterLayout();
@@ -653,30 +737,8 @@ void drawFilterPanel()
     }
     filterRefresh();
     const menupaint::Painter p;
-    namespace colors          = menupaint::colors;
-    const za::String& query   = filterPanel.query[page];
-    const float       width   = f.x1 - f.x0;
-    const float       mid     = (f.top + f.bottom) * 0.5f;
-    const float       halfAll = (f.bottom - f.top) * 0.5f * f.k;
-    p.rounded(f.x0, f.x1, mid, halfAll, 4.f, colors::boxBorder);
-    p.rounded(f.x0 + 1.f, f.x1 - 1.f, mid, halfAll - 1.f, 3.f, colors::boxFill);
-    searchText(f.x0 + 4.f, f.top + 3.f, 6.f, width - 8.f, "Filter this page", false);
-
-    // The text box: what is typed (its end, if it is long) and a cursor; an x to clear it.
-    const int  hover  = filterPanel.hover;
-    const bool boxLit = hover == FilterBox || filterPanel.padKeyboard;
-    p.rounded(f.x0 + 3.f, f.x1 - 3.f, f.boxY, f.half, 3.f, boxLit ? colors::highlightEdge : colors::boxBorder);
-    p.rounded(f.x0 + 4.f, f.x1 - 4.f, f.boxY, f.half - 1.f, 2.f, colors::track);
-    const float textWidth = width - 8.f - 8.f - 12.f;
-    if (query.empty())
-    {
-        searchText(f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth, "Type to filter...", false);
-    }
-    else
-    {
-        textedit::drawString(query, filterPanel.edit[page], f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth); // (textedit)
-        searchText(f.x1 - 13.f, f.boxY - 3.5f, 7.f, 8.f, "x", hover == FilterClear);
-    }
+    const za::String&        query = filterPanel.query[page];
+    const int                hover = filterPanel.hover;
 
     // How many match; the suggestions, the best lit.
     char count[64];
@@ -692,28 +754,16 @@ void drawFilterPanel()
     {
         q_snprintf(count, sizeof(count), "%d here, %d in submenus", filterPanel.here, filterPanel.below);
     }
-    searchText(f.x0 + 5.f, f.countY, 5.f, width - 10.f, count, false);
+    drawFilterTop(p, f, "Filter this page", query, filterPanel.edit[page], hover, count);
     const int n = q_min(f.rows, static_cast<int>(filterPanel.suggestions.size()));
     for (int i = 0; i < n; i++)
     {
-        const FilterSuggestion& s   = filterPanel.suggestions[i];
-        const float             y   = f.listTop + filterSuggestHeight * static_cast<float>(i);
-        const float             yc  = y + filterSuggestHeight * 0.5f - 0.5f;
-        const bool              hot = hover == FilterSuggest + i;
-        if (i == 0)
-        {
-            p.rounded(f.x0 + 3.f, f.x1 - 3.f, yc, 6.8f * f.k, 2.f, colors::highlightEdge); // (the most relevant)
-            p.rounded(f.x0 + 4.f, f.x1 - 4.f, yc, 6.8f * f.k - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
-        }
-        else if (hot)
-        {
-            p.rounded(f.x0 + 3.f, f.x1 - 3.f, yc, 6.8f * f.k, 2.f, colors::buttonHover);
-        }
-        char        name[80];
-        const char* where = "on this page";
+        const FilterSuggestion& s = filterPanel.suggestions[i];
+        char                    name[80];
+        const char*             where = "on this page";
         if (s.row >= 0)
         {
-            q_snprintf(name, sizeof(name), "%s", rowLabel(menuPages.built[page][s.row]));
+            q_snprintf(name, sizeof(name), "%s", filterRowText(menuPages.built[page][s.row]));
         }
         else
         {
@@ -721,8 +771,7 @@ void drawFilterPanel()
             q_snprintf(name, sizeof(name), "%s%s", e.label.cStr(), e.isPage ? " >" : "");
             where = e.path.cStr();
         }
-        searchText(f.x0 + 7.f, y + 1.5f, 6.f, width - 12.f, name, i == 0 || hot);
-        filterTextEnd(f.x0 + 7.f, y + 8.5f, 5.f, width - 12.f, where, false);
+        drawFilterSuggestion(p, f, i, name, where, hover == FilterSuggest + i);
     }
 
     // Expand All, Collapse All; the other mode's rows.
@@ -904,7 +953,7 @@ void filterCommand(const char* text)
     if (!filterPanel.suggestions.empty())
     {
         const FilterSuggestion& s = filterPanel.suggestions[0];
-        best = s.row >= 0 ? rowLabel(menuPages.built[page][s.row]) : search.index[s.entry].label.cStr();
+        best = s.row >= 0 ? filterRowText(menuPages.built[page][s.row]) : search.index[s.entry].label.cStr();
     }
     Con_Printf("FILTER|%d|%d|%d|%s\n", shown, filterPanel.here, filterPanel.below, best);
 }
