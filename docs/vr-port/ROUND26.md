@@ -24134,6 +24134,22 @@ His words (brief_ambient_common): ambient life effects, "highly customizable and
   nest it under an Ambient page if the other ambient workers add one. Water-edge steam on tech maps not done (slime and
   grates only). Embers don't flicker individually (the particle system has no per-particle flicker; their random
   brightness and the swirl stand in).
+- **ambfx2** (after the coordinator's review): merged with ambmoss and ambshafts. The three rows are in the one Ambient
+  group (pageVrsGraphics, ambfxRow), and the page is Debug > Ambient > Embers, Steam and Drips. vr_amb_goto without n
+  now picks the best-lit source that Medium keeps (ambient::lightPoint; a drip over water preferred). Defaults: ember
+  size 1.2 (small glows; at 6 they were blobs), steam opacity 0.3 and size 5 (at 0.14 / 1.4 the steam did not show in
+  a lit room). Shots (Off vs High, VR mock and -flatscreenmode) in C:/OHWorkspace/qvr-kit/review/amb_fx/: steam shows
+  as a visible puff, a drop as a streak, embers as small specks over the lava. Checks: vr_amb_fx_test 23/0 plain,
+  under vr_stereo_single 1 and under -glescompat -glesclipcontrol, with the same hashes; Misc/quakevr/tunables_test.sh
+  39/20/3/15 passed; menu_paths.txt regenerated.
+- **Cost, real clock** (LTO, --exclusive, uncapped, 300 frames a window with vr_bench; the effect Off / Medium / High
+  at the goto spot): e1m7 embers: GPU vr particles 0.031 / 0.032 / 0.033 ms, CPU vr particles 0.032 / 0.035 / 0.042,
+  frame() 0.001 ms (at most 0.06). e1m1 steam: GPU vr particles 0.001 / 0.004 / 0.005, CPU 0.028 / 0.042 / 0.064; the
+  eyes' GPU time 0.56 / 0.58 / 0.77 (at High the puffs fill the view by the vent; Medium adds 0.016). e1m4 drips: no
+  change past the noise (vr particles GPU 0.004-0.005, CPU 0.056-0.064). Medium is under the 0.3 ms GPU / 0.2 ms CPU
+  target. Quest not measured.
+- Ember flicker: not done. The particle system keeps no flicker per particle; adding one means a new field in the
+  shared Particle struct and its update, which is better left to whoever owns the particles.
 ## ropecut2: chain bunching while ridden, a stress test and two of its causes (branch agent/ropecut2, 2026-12-05) - PARTIAL
 
 His VR note vrropesdemo_2026-12-05_03-03-09 (links "very bunched up together" playing with the chain back and forth);
