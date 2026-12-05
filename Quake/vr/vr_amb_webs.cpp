@@ -91,6 +91,7 @@ struct Web
     float     tearR{0.f};
     glm::vec3 tearDir{0.f};
     float     burnT{-1.f}; // cl.time it caught fire (< 0 never)
+    bool      gone{false}; // (burnt by a torch from the start: never shown)
     glm::vec3 burnAt{0.f};
 };
 
@@ -144,6 +145,7 @@ struct State
     glm::vec3             lastBody{0.f};
     bool                  lastPlayer{false};
     double                nextFlames{0.0};
+    double                builtTime{0.0}; // cl.time of the build
     FrameLight            lights[WEB_LIGHTS]{};
     int                   lightCount{0};
 };
@@ -390,7 +392,7 @@ struct Face
     return l > 1e-4f ? h / l : glm::vec3{0.f};
 }
 
-void finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za::U32 seed)
+bool finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za::U32 seed)
 {
     const int corners = w.kind == Kind::Beam ? 4 : 3;
     glm::vec3 c{0.f};
@@ -406,6 +408,13 @@ void finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za:
     }
     sampleLightmap(ceiling, at, w.light, w.styles);
     w.phase = hash01(seed ^ 0x51ed27u) * 6.2831853f;
+    // (all of it in the open air: its middle, and each corner a little in from where it is anchored)
+    bool open = emptyAt(w.centre);
+    for (int i = 0; i < corners && open; ++i)
+    {
+        open = emptyAt(w.p[i] + (w.centre - w.p[i]) * 0.15f);
+    }
+    return open;
 }
 
 // The corner at `v` with the faces meeting there: a web of each kind it can take (the first that fits), or none.
@@ -475,8 +484,10 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 out.uv[0]         = glm::vec2{0.5f, 0.98f};
                 out.uv[1]         = glm::vec2{0.5f - 0.42f, 0.5f - 0.24f};
                 out.uv[2]         = glm::vec2{0.5f + 0.42f, 0.5f - 0.24f};
-                finishWeb(out, ceiling->surf, v, seed);
-                return true;
+                if (finishWeb(out, ceiling->surf, v, seed))
+                {
+                    return true;
+                }
             }
         }
     }
@@ -521,8 +532,10 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 out.uv[0]         = glm::vec2{0.02f, 0.02f};
                 out.uv[1]         = glm::vec2{0.98f, 0.02f};
                 out.uv[2]         = glm::vec2{0.02f, 0.98f};
-                finishWeb(out, ceiling->surf, v, seed);
-                return true;
+                if (finishWeb(out, ceiling->surf, v, seed))
+                {
+                    return true;
+                }
             }
         }
     }
@@ -572,8 +585,10 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
             out.uv[1]         = glm::vec2{0.98f, 0.02f};
             out.uv[2]         = glm::vec2{0.98f, 0.98f};
             out.uv[3]         = glm::vec2{0.02f, 0.98f};
-            finishWeb(out, ceiling->surf, v, seed);
-            return true;
+            if (finishWeb(out, ceiling->surf, v, seed))
+            {
+                return true;
+            }
         }
     }
     return false;
@@ -779,6 +794,7 @@ void build(const qmodel_t* m)
     }
     st.hash          = h;
     st.stats.buildMs = (Sys_DoubleTime() - t0) * 1000.0;
+    st.builtTime     = cl.time;
 }
 
 // ---- the atlas (drawn once, from the Quake palette's greys) ---------------------------------------------------------
@@ -1057,7 +1073,7 @@ void burn(Web& w, const glm::vec3& from)
 
 [[nodiscard]] bool burntOut(const Web& w)
 {
-    return w.burnT >= 0.f && static_cast<float>(cl.time) - w.burnT > w.radius * 2.f / BURN_FRONT + BURN_GLOW;
+    return w.gone || (w.burnT >= 0.f && static_cast<float>(cl.time) - w.burnT > w.radius * 2.f / BURN_FRONT + BURN_GLOW);
 }
 
 // A mover's sweep this frame against every web near it: the first it goes through torn where it went.
@@ -1197,6 +1213,11 @@ void tearsAndBurns(const glm::vec3& view)
                 if (w.burnT < 0.f && glm::length(w.centre - p) < r + w.radius * 0.5f)
                 {
                     burn(w, p);
+                    if (cl.time - st.builtTime < 3.0)
+                    {
+                        w.gone = true; // (by a flame from the start, a torch's: never there, no glow)
+                        --st.stats.burnt;
+                    }
                 }
             }
         }
@@ -1372,7 +1393,7 @@ void buildVertices(const glm::vec3& view)
                 GridPoint& g = grid[count++];
                 g.pos        = p;
                 float cuv[2];
-                cellUv(w.cell, uv.x, uv.y, cuv);
+                cellUv(show ? CELL_SPECK : w.cell, show ? 0.5f : uv.x, show ? 0.5f : uv.y, cuv); // (shown: solid)
                 g.u       = cuv[0];
                 g.v       = cuv[1];
                 g.rgba[0] = static_cast<za::U8>(za::clamp(light.x * 0.5f, 0.f, 1.f) * 255.f);
@@ -1495,7 +1516,7 @@ void info_f()
     for (za::SizeT i = 0; i < st.webs.size(); ++i)
     {
         const Web& w = st.webs[i];
-        if ((k >= 0 && static_cast<int>(w.kind) != k) || (whole && (w.tearT >= 0.f || w.burnT >= 0.f)))
+        if ((k >= 0 && static_cast<int>(w.kind) != k) || burntOut(w) || (whole && (w.tearT >= 0.f || w.burnT >= 0.f)))
         {
             continue;
         }
@@ -1512,16 +1533,15 @@ void info_f()
 // Where to stand to look at web i: in front of it (its normal's side, on the floor), and the angles.
 void viewOf(const Web& w, glm::vec3& at, glm::vec3& angles)
 {
-    glm::vec3 n          = w.n;
-    n.z                  = 0.f;
-    n                    = glm::length(n) > 0.1f ? glm::normalize(n) : glm::vec3{1.f, 0.f, 0.f};
-    const glm::vec3 from = w.centre + n * 80.f;
-    const float     drop = reach(from, glm::vec3{0.f, 0.f, -1.f}, 300.f);
-    at                   = glm::vec3{from.x, from.y, from.z - drop + 24.f};
-    if (!emptyAt(from))
-    {
-        at = w.centre + n * 40.f;
-    }
+    glm::vec3 n = w.n;
+    n.z         = 0.f;
+    n           = glm::length(n) > 0.1f ? glm::normalize(n) : glm::vec3{1.f, 0.f, 0.f};
+    // (in the air in front of it, a little under it: noclip floats you there; the origin 22 under the eyes)
+    // (as far as the room lets you, in sight of it: a trace from it)
+    const glm::vec3 out   = glm::normalize(n * (w.radius + 36.f) - glm::vec3{0.f, 0.f, 12.f});
+    const float     room  = reach(w.centre, out, w.radius + 38.f);
+    glm::vec3       eye   = w.centre + out * za::max(room - 8.f, 4.f);
+    at                    = eye - glm::vec3{0.f, 0.f, 22.f};
     const glm::vec3 d     = w.centre - (at + glm::vec3{0.f, 0.f, 22.f});
     const float     yaw   = za::atan2(d.y, d.x) * 57.29578f;
     const float     dist  = za::sqrt(d.x * d.x + d.y * d.y);
@@ -1543,6 +1563,8 @@ void goto_f()
     glm::vec3 at, ang;
     viewOf(st.webs[static_cast<za::SizeT>(i)], at, ang);
     Cbuf_AddText(va("setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
+    cl.viewangles[PITCH] = ang.x; // (the flat screen's view turned to it too)
+    cl.viewangles[YAW]   = ang.y;
     Con_Printf("vr_amb_webs_goto: a %s web at (%.0f %.0f %.0f)\n",
                KIND_NAMES[static_cast<int>(st.webs[static_cast<za::SizeT>(i)].kind)],
                st.webs[static_cast<za::SizeT>(i)].centre.x,
@@ -1705,7 +1727,19 @@ void testFrame()
                 int bad = 0;
                 for (const Web& w : st.webs)
                 {
-                    bad += emptyAt(w.centre) && w.radius > 4.f && w.radius < 120.f ? 0 : 1;
+                    const bool ok = emptyAt(w.centre) && w.radius > 4.f && w.radius < 120.f;
+                    if (!ok && bad < 5)
+                    {
+                        Con_Printf("%s: a %s web at (%.0f %.0f %.0f), radius %.1f, %s\n",
+                                   TEST,
+                                   KIND_NAMES[static_cast<int>(w.kind)],
+                                   w.centre.x,
+                                   w.centre.y,
+                                   w.centre.z,
+                                   w.radius,
+                                   emptyAt(w.centre) ? "in the open" : "in a wall");
+                    }
+                    bad += ok ? 0 : 1;
                 }
                 check(bad == 0, "every web in the open air, a sensible size");
             }

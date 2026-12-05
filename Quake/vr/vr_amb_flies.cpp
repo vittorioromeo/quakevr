@@ -31,6 +31,7 @@
 #include "q_sound.h"
 #include "render.h"
 #include "sys.h"
+#include "world.h"
 
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_amb.hpp"
@@ -190,6 +191,19 @@ mem::Reset clientStateReset{"ambflies", mem::ResetEvent::ClientState, mem::Reset
     return BodyKind::None;
 }
 
+// Nothing of the world between the view and p (a body there would be seen: in the view's PVS).
+[[nodiscard]] bool inSight(const glm::vec3& from, const glm::vec3& p)
+{
+    vec3_t  a{from.x, from.y, from.z};
+    vec3_t  b{p.x, p.y, p.z + 8.f};
+    trace_t tr{};
+    tr.fraction = 1.f;
+    tr.allsolid = true;
+    VectorCopy(b, tr.endpos);
+    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, a, b, &tr);
+    return !tr.startsolid && tr.fraction >= 1.f;
+}
+
 [[nodiscard]] float settleTime()
 {
     return za::clamp(vr_amb_flies_settle.value, 0.1f, 60.f);
@@ -315,9 +329,11 @@ void update()
     // The swarms: gone with their body, scattered by what moves near
     for (za::SizeT i = 0; i < st.swarms.size();)
     {
-        Swarm&       s    = st.swarms[i];
-        const Track& t    = st.tracks[static_cast<za::SizeT>(s.ent)];
-        bool         gone = t.model != s.model || now - t.seen > 60.0;
+        Swarm&       s = st.swarms[i];
+        const Track& t = st.tracks[static_cast<za::SizeT>(s.ent)];
+        // (gone: another model, unseen a minute, or unseen where you would see it: removed, not out of sight)
+        bool gone = t.model != s.model || now - t.seen > 60.0 ||
+                    (now - t.seen > 0.3 && s.dist < 1000.f && inSight(view, s.centre));
         if (!gone && t.seen == now)
         {
             const glm::vec3 c{t.pos.x, t.pos.y, s.centre.z};
