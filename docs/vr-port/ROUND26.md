@@ -24911,7 +24911,9 @@ His ask: verify each finding of gemini_review_cecf037.md independently and addre
 
 Not mine (later cleanup worker): webs' `bladeHeld` dedup, `hashU32` and the GLSL helper dedups.
 Tests (VR mock unless noted, fixed frames): vr_amb_webs_test e1m2 29/0 (VR, `vr_stereo_single 1`, -glescompat, flat),
-e4m1 29/0; vr_amb_flies_test e1m1 8/0 (one run of three 7/1 "the swarm gone with its body": flaky, untouched code);
+e4m1 29/0; vr_amb_flies_test e1m1 8/0 (one run of three 7/1 "the swarm gone with its body", in a batch on a busy
+machine; rechecked: 6 runs on this branch 0 failed, 6 on origin/next e5ea4fa0c 0 failed: a rare flake, not from this
+branch: the flies' code here only lost an unused local, and the webs' frame/view split doesn't reach their update);
 vr_amb_shafts_test e1m4 24/0 (VR, `vr_stereo_single 1`, -glescompat), e1m5 24/0; vr_moss_test 24/0; vr_amb_fx_test 23/0.
 No GLSL changed (vr_multiview_check not rerun). Perf: no LTO/exclusive timing taken (the changes add no GPU work; the
 motes' beam draws fewer instances).
