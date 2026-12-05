@@ -26606,3 +26606,41 @@ His OK (2026-12-05, "Yes, do both") to beta9's two follow-ups.
   no file ..."). QVR_QUAKE_DIR as before (missing: the smoke launch skipped). Tested `-Local -DryRun` from the kit's
   folder: `-Notes docs\vr-port\PATCH_NOTES_1.2.md -Assets VERSION` resolved into the tree, the plan printed (exit 0);
   a missing relative -Notes and -Apk stop with the resolved path.
+
+## questlink: every Quest flavour builds again; the ship's release check also compiles the release flavour with the tests (branch agent/questlink, 2026-12-05)
+
+zancleup's two Quest build failures, rebuilt on origin/next b3cb367a7 (NDK clang 18, `Android/build_native.sh` with
+`QVR_ANDROID_KEEP_GOING=1`; nothing packaged or signed, the key untouched):
+- **The shipping APK's build** (release_apk.sh's build step: `QVR_ANDROID_RELEASE=1 build_native.sh build-android-release`,
+  QVR_RELEASE + QVR_NO_TESTS + ThinLTO, one game file a compile): **builds and links today** (exit 0, 657 s, mostly the
+  ThinLTO link). beta9's fixes landed after zancleup's tree was cut: zancleup's (a) and five of its nine (b) files were those.
+- **The development build** (`build-android`: QVR_RELEASE off, tests on, one game file a compile; zancleup's "kit-style
+  Release"): 4 test files leaned on their unity group's includes: vr_blades_test (decls/vr_wpnholster.h, weapons.h),
+  vr_holdpoint_test (decls/vr_carry.h), vr_momentum_test (decls/combat.h, vr_util.h, vr_wpnholster.h), vr_arena_test
+  (`fminf`, now `za::fmin`). Fixed: builds and links.
+- **The measurement build** (`QVR_ANDROID_TESTS=1`: QVR_RELEASE with the tests built in, ThinLTO; never published):
+  vr_arena_test as above, and vr_armedgrunt_ghostgun_test assigned `vr_agrunt_ragfire_downmax.value` (a const Tunable in a
+  release; beta9's stubs cover only tunableSet/Index/Default): its two pins are `#ifndef QVR_RELEASE` (those cases are for a
+  development build), as beta9 did for vr_revspin. Fixed: builds and links (613 s).
+- **Flavours:** Quest: development (build-android: the agents' and his sideloads), measurement (QVR_ANDROID_TESTS=1) and
+  release (release_apk.sh: the only one that ships). PC: the dev build (unity groups of 8), release-dist (ships), and the
+  ship's release checks.
+- **The ship's release check** (kit `scratch/ship_relcheck.sh`, kit commit 5665704, local; .bak_questlink copies of
+  ship_relcheck.sh, ship_any.sh, README.md): after release-check it builds the new preset **release-check-tests**
+  (CMakePresets.json: QVR_RELEASE, tests on, QVR_GAME_UNITY=0; build/win-release-check-tests) when the tree has it
+  (QVR_RELCHECK_TESTS=0 skips it). It covers the tests-on-but-tunables-frozen combination (the measurement APK) and the
+  test files' own includes (the development APK compiles them one at a time too). Still not covered on the PC: code under
+  `#ifdef __ANDROID__`, and the development-only (`#ifndef QVR_RELEASE`) code of a one-file game compile.
+- **vr.cmake:** one game file a compile (QVR_GAME_UNITY 0) now leaves -Wunused-const-variable off, as QVR_NO_TESTS did:
+  with the tests on, the generated string immediates a file doesn't use (hip_items `item_artifact_wetsuit`) failed under
+  the PC's /WX (the unity groups hide them in the dev build; Android has no /WX).
+- **Cost** (ship_relcheck.sh on dagger, ccache warm): no change 4 s (+2 s); one game file's content changed (a ccache miss
+  in both presets) 6 s; both folders cold (a new tree's first ship, the shared ccache warm) 45 s, release-check-tests 22 s
+  of it (1202 compiles each); the tests preset's first build with game-file misses 26 s (761 compiles).
+- **Proof** (`ship_any.sh --check-only dagger`, local scratch branches off agent/questlink): scratch/questlink-p1
+  (ghostgun's pin outside `#ifndef QVR_RELEASE`): the dev build `built`, release-check passed, release-check-tests
+  `cannot assign to variable 'vr_agrunt_ragfire_downmax' with const-qualified type 'const Tunable'`, BUILD FAILED, exit 1;
+  scratch/questlink-p2 (vr_holdpoint_test without decls/vr_carry.h): `no member named 'VR_Carry_Held'`, exit 1;
+  agent/questlink: check-only passed (build 9 s, release check 3 s).
+- **Files:** CMakePresets.json, Quake/vr/vr.cmake, Quake/game/vr_arena_test.cpp, vr_blades_test.cpp,
+  vr_holdpoint_test.cpp, vr_momentum_test.cpp, vr_armedgrunt_ghostgun_test.cpp.
