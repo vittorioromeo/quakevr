@@ -15,7 +15,7 @@ EXTRA="-ExtraArgs -flatscreenmode"
 [ "$MODE" = "vr" ] && EXTRA=""
 bash $KIT/run.sh $AGENT $EXTRA -QuitOn "flatpress_test: [0-9]+ passed" -Timeout 240 \
     -Filter "^flatpress_test|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
-    -Script "map e1m1; wait60; vr_flatpress_test" > "$LOG" 2>&1
+    -Out "flatpress_$MODE.png" -Script "map e1m1; wait60; vr_flatpress_test" > "$LOG" 2>&1
 grep -a "flatpress_test\|Host_Error\|SV_Error\|Sys_Error\|ENGINE CRASH" "$LOG"
 V=$(grep -a "flatpress_test: [0-9]* passed" "$LOG" | tail -1)
 [ -n "$V" ] || { echo "flatpress_test: FAIL no verdict (see $LOG)"; exit 1; }

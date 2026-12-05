@@ -1752,7 +1752,125 @@ void testFrame()
             {
                 t.tally.check(true, name, "vr_flat_wuipoint 0: the hands back to their own pose");
                 Cbuf_AddText(va("screenshot\ntune vr_flat_wuipoint %g\n", t.wasPoint));
-                t.step = 12; // (the off hand's phase, steps 13 to 15, then back on to step 11)
+                t.step = 15; // (flathandpress's phase, steps 16 to 20; the off hand's, 13 to 15; then on to step 11)
+                next();
+            }
+            return;
+        case 16:
+            // flathandpress (his words 2026-12-05: "any free hand should take onto that role (right hand should be the
+            // priority, but if the right hand is busy, then we can use the left as well)"): the axe in the main hand
+            // (one-handed in flat play), the off hand empty: the off hand points.
+            Cbuf_AddText("tune vr_flat_wuipoint 1\nimpulse 152\n");
+            next();
+            return;
+        case 17:
+            if (flatplay::heldIn(HAND_MAIN) >= 0 && fp.hand == HAND_OFF && fp.share >= 1.f && fp.off >= 0.f &&
+                ++t.settled >= 72)
+            {
+                t.tally.check(fp.off < 8.f,
+                              name,
+                              va("flat, the main hand holds the axe: the off hand's index finger points at the cursor (%.1f deg off)",
+                                 fp.off));
+                Con_Printf("worldui_test: the main hand busy: hand %d points (%s), %.1f deg off\n",
+                           fp.hand,
+                           flathand::whyName(fp.why),
+                           fp.off);
+                // (his review; then the shotgun, in both hands, the pose off while the off hand takes its grip)
+                Cbuf_AddText("screenshot\ntune vr_flat_wuipoint 0\nimpulse 154\n");
+                next();
+            }
+            else if (t.frames > 300)
+            {
+                t.tally.check(false,
+                              name,
+                              va("the off hand points with the axe in the main hand (main held %d, hand %d, share %.2f, off %.1f)",
+                                 flatplay::heldIn(HAND_MAIN),
+                                 fp.hand,
+                                 fp.share,
+                                 fp.off));
+                t.step = 20;
+                next();
+            }
+            return;
+        case 18:
+            // "if the player is holding a single weapons with 2H the off-hand should cleanly smoothy detach and become
+            // the pointing hand": the pose off while the shotgun comes to the main hand and the off hand takes its
+            // grip, then on again.
+            if (fp.share <= 0.f && flatplay::heldIn(HAND_MAIN) >= 0 && flathand::onGrip(HAND_OFF) && ++t.settled >= 36)
+            {
+                Cbuf_AddText("tune vr_flat_wuipoint 1\n");
+                next();
+            }
+            else if (t.frames > 250)
+            {
+                t.tally.check(false,
+                              name,
+                              va("the shotgun in both hands, the pose off (share %.2f, main held %d, off on grip %d)",
+                                 fp.share,
+                                 flatplay::heldIn(HAND_MAIN),
+                                 flathand::onGrip(HAND_OFF) ? 1 : 0));
+                t.step = 20;
+                next();
+            }
+            return;
+        case 19:
+            // The off hand off the grip and pointing (the shotgun one-handed meanwhile).
+            if (fp.hand == HAND_OFF && fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
+            {
+                t.tally.check(fp.why == flathand::Why::TwoHand && fp.off < 8.f && !flathand::onGrip(HAND_OFF),
+                              name,
+                              va("flat, the shotgun in both hands: the off hand let go and points (%s, %.1f deg off)",
+                                 flathand::whyName(fp.why),
+                                 fp.off));
+                Con_Printf("worldui_test: two-handed: hand %d points (%s), %.1f deg off\n",
+                           fp.hand,
+                           flathand::whyName(fp.why),
+                           fp.off);
+                Cbuf_AddText("screenshot\ntune vr_flat_wuipoint 0\n"); // (his review; then the pose off: back on the grip)
+                next();
+            }
+            else if (t.frames > 250)
+            {
+                t.tally.check(false,
+                              name,
+                              va("the off hand leaves the shotgun's grip and points (hand %d, why %s, share %.2f, off %.1f)",
+                                 fp.hand,
+                                 flathand::whyName(fp.why),
+                                 fp.share,
+                                 fp.off));
+                Cbuf_AddText("tune vr_flat_wuipoint 0\n");
+                next();
+            }
+            return;
+        case 20:
+            if (fp.share <= 0.f && flathand::onGrip(HAND_OFF) && ++t.settled >= 36)
+            {
+                t.tally.check(!flathand::busy(HAND_OFF), name, "the pointing off: the off hand back on the shotgun's grip");
+                Cbuf_AddText(va("screenshot\ntune vr_flat_wuipoint %g\nimpulse 150\n", t.wasPoint));
+                next();
+            }
+            else if (t.frames > 250)
+            {
+                t.tally.check(false,
+                              name,
+                              va("the off hand takes the shotgun's grip again (share %.2f, on grip %d)",
+                                 fp.share,
+                                 flathand::onGrip(HAND_OFF) ? 1 : 0));
+                Cbuf_AddText(va("tune vr_flat_wuipoint %g\nimpulse 150\n", t.wasPoint));
+                next();
+            }
+            return;
+        case 21:
+            // The main hand empty again (the fist) for the off hand's gib phase.
+            if (flatplay::heldIn(HAND_MAIN) < 0 && ++t.settled >= 36)
+            {
+                t.step = 12;
+                next();
+            }
+            else if (t.frames > 250)
+            {
+                t.tally.check(false, name, "the main hand empty again (impulse 150)");
+                t.step = 12;
                 next();
             }
             return;
