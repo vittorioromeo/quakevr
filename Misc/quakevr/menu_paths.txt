@@ -660,6 +660,7 @@ vr_grass_distance|1|Graphics|Grass Distance|Advanced Settings > Graphics > Grass
 vr_grass_height|1|Graphics|Grass Height|Advanced Settings > Graphics > Grass Height
 vr_grass_wind|1|Graphics|Grass Wind|Advanced Settings > Graphics > Grass Wind
 vr_grass_interact|1|Graphics|Interactive Grass|Advanced Settings > Graphics > Interactive Grass
+vr_grass_sound|1|Graphics|Grass Sounds|Advanced Settings > Graphics > Grass Sounds
 vr_profile|1|Graphics|Performance Profile|Advanced Settings > Graphics > Performance Profile
 vr_gadget_fps|1|Graphics|FPS Counter on the Gadget|Advanced Settings > Graphics > FPS Counter on the Gadget
 vr_agarms_lod|1|Graphics|Armed Humanoids' Arms: Level of Detail|Advanced Settings > Graphics > Armed Humanoids' Arms: Level of Detail
@@ -6004,14 +6005,25 @@ vr_grass_grout_band|2|Tunables|Grout: Band|Advanced Settings > Debug > Tunables 
 vr_grass_grout_cross|2|Tunables|Grout: At Crossings|Advanced Settings > Debug > Tunables > Grout: At Crossings
 vr_grass_grout_auto|2|Tunables|Grout: Auto Score|Advanced Settings > Debug > Tunables > Grout: Auto Score
 vr_grass_texel|2|Tunables|Texture: Pixel Size|Advanced Settings > Debug > Tunables > Texture: Pixel Size
-vr_grass_burn_blast|2|Tunables|Burn: Blast Radius|Advanced Settings > Debug > Tunables > Burn: Blast Radius
-vr_grass_burn_flame|2|Tunables|Burn: Flame Radius|Advanced Settings > Debug > Tunables > Burn: Flame Radius
-vr_grass_burn_lava|2|Tunables|Burn: Lava Edge|Advanced Settings > Debug > Tunables > Burn: Lava Edge
-vr_grass_burn_height|2|Tunables|Burn: Height|Advanced Settings > Debug > Tunables > Burn: Height
-vr_grass_burn_dark|2|Tunables|Burn: Char|Advanced Settings > Debug > Tunables > Burn: Char
-vr_grass_burn_lean|2|Tunables|Burn: Pressed Down|Advanced Settings > Debug > Tunables > Burn: Pressed Down
-vr_grass_burn_still|2|Tunables|Burn: Stiffness|Advanced Settings > Debug > Tunables > Burn: Stiffness
-vr_grass_burn_regrow|2|Tunables|Burn: Regrowth Time|Advanced Settings > Debug > Tunables > Burn: Regrowth Time
+vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
+vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
+vr_grass_sound_hands|2|Tunables|Your Hands|Advanced Settings > Debug > Tunables > Your Hands
+vr_grass_sound_others|2|Tunables|Monsters, Props, Bodies|Advanced Settings > Debug > Tunables > Monsters, Props, Bodies
+vr_grass_sound_crush|2|Tunables|Crush|Advanced Settings > Debug > Tunables > Crush
+vr_grass_sound_walk_vol|2|Tunables|Rustle: Walking Volume|Advanced Settings > Debug > Tunables > Rustle: Walking Volume
+vr_grass_sound_run_vol|2|Tunables|Rustle: Running Volume|Advanced Settings > Debug > Tunables > Rustle: Running Volume
+vr_grass_sound_walk_speed|2|Tunables|Rustle: Walking Speed|Advanced Settings > Debug > Tunables > Rustle: Walking Speed
+vr_grass_sound_run_speed|2|Tunables|Rustle: Running Speed|Advanced Settings > Debug > Tunables > Rustle: Running Speed
+vr_grass_sound_min_speed|2|Tunables|Rustle: Slowest|Advanced Settings > Debug > Tunables > Rustle: Slowest
+vr_grass_sound_stride|2|Tunables|Rustle: Stride|Advanced Settings > Debug > Tunables > Rustle: Stride
+vr_grass_sound_gap|2|Tunables|Rustle: Least Gap|Advanced Settings > Debug > Tunables > Rustle: Least Gap
+vr_grass_sound_max|2|Tunables|At Once|Advanced Settings > Debug > Tunables > At Once
+vr_grass_sound_hand_vol|2|Tunables|Hands: Volume|Advanced Settings > Debug > Tunables > Hands: Volume
+vr_grass_sound_hand_speed|2|Tunables|Hands: Slowest|Advanced Settings > Debug > Tunables > Hands: Slowest
+vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > Tunables > Hands: Stride
+vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
+vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
+vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6202,10 +6214,8 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 |2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
 |2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds
 vr_grass_map_show|2|Debug - Grass|Grass: Show the Bend Map|Advanced Settings > Debug > Grass > Grass: Show the Bend Map
-vr_grass_burn_show|2|Debug - Grass|Grass: Show the Burn Map|Advanced Settings > Debug > Grass > Grass: Show the Burn Map
-|2|Debug - Grass|Grass: Burn Here|Advanced Settings > Debug > Grass > Grass: Burn Here
-|2|Debug - Grass|Grass: Burn Test|Advanced Settings > Debug > Grass > Grass: Burn Test
 vr_grass_grout_show|2|Debug - Grass|Grass: Grout Mask|Advanced Settings > Debug > Grass > Grass: Grout Mask
+vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings > Debug > Grass > Grass: Print Sound Events
 |2|Debug - Grass|Grass: Blast Ring|Advanced Settings > Debug > Grass > Grass: Blast Ring
 |2|Debug - Grass|Grass: Walker Crossing|Advanced Settings > Debug > Grass > Grass: Walker Crossing
 |2|Debug - Grass|Grass: Bend Trace|Advanced Settings > Debug > Grass > Grass: Bend Trace

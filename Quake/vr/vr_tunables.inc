@@ -3589,3 +3589,22 @@ QVR_TUNABLE(vr_grass_burn_dark, "1") // how scorched and charred burnt grass loo
 QVR_TUNABLE(vr_grass_burn_lean, "50") // degrees: burnt grass pressed down this much more
 QVR_TUNABLE(vr_grass_burn_still, "0.85") // the share of the wind and bending burnt grass loses (1: none moves it)
 QVR_TUNABLE(vr_grass_burn_regrow, "0") // s: burnt grass grows back fully in this time (0: never; lava edges never)
+QVR_TUNABLE(vr_grass_sound_volume, "1") // grasssound (his words 2026-12-05: "subtle sounds when crushing grass and moving through it"; vr_grasssound.cpp): every grass sound, times this (vr_grass_sound 0: none)
+QVR_TUNABLE(vr_grass_sound_player, "1") // your feet and body moving through grass rustle (0: not)
+QVR_TUNABLE(vr_grass_sound_hands, "1") // your hands brushing through the blades rustle (0: not)
+QVR_TUNABLE(vr_grass_sound_others, "1") // monsters, other players, props and bodies moving through grass rustle (0: not)
+QVR_TUNABLE(vr_grass_sound_crush, "1") // something landing on grass, or you lying down on it: a soft crush (0: none)
+QVR_TUNABLE(vr_grass_sound_walk_vol, "0.05") // a rustle's volume at the walking speed or slower (times how much grass is there)
+QVR_TUNABLE(vr_grass_sound_run_vol, "0.18") // ... at the running speed or faster (your steps at a run: about 0.3)
+QVR_TUNABLE(vr_grass_sound_walk_speed, "60") // units/s: this slow or slower, the walking volume
+QVR_TUNABLE(vr_grass_sound_run_speed, "320") // units/s: this fast or faster, the running volume
+QVR_TUNABLE(vr_grass_sound_min_speed, "30") // units/s: anything slower through the grass is silent (standing, shifting your weight)
+QVR_TUNABLE(vr_grass_sound_stride, "44") // units moved through grass for one rustle (a step's length; a big monster's, times its size)
+QVR_TUNABLE(vr_grass_sound_gap, "0.15") // s: one thing rustles at most this often
+QVR_TUNABLE(vr_grass_sound_max, "4") // at most this many grass sounds at once (the nearest kept)
+QVR_TUNABLE(vr_grass_sound_hand_vol, "0.1") // a hand's rustle at its full speed (times how much grass is there)
+QVR_TUNABLE(vr_grass_sound_hand_speed, "40") // units/s: a hand slower than this through the blades is silent; at four times this, full
+QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the blades for one rustle
+QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
+QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
+QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)

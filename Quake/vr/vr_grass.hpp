@@ -35,6 +35,13 @@ void draw();
 // blades and mask, 3 the marks file). Showing them starts the aim's picking (each frame with the menu closed).
 [[nodiscard]] const char* marksPageLine(int line);
 
+// How much grass grows under `p` (vr_grasssound.cpp): 0 none (a bare floor, grass Off, under water, `p` more than `above`
+// units over the grassy floor or under it, grout weeds), 1 a plain grassy floor, less on a sparse or banded one.
+[[nodiscard]] float densityAt(const glm::vec3& p, float above);
+
+// The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
+bool landSpot(glm::vec3& out);
+
 // Spawns a radial blast/impact shockwave that whips nearby grass outward and springs back.
 void addImpulse(const glm::vec3& pos, float radius, float strength);
 
