@@ -5,10 +5,10 @@
 // now (qvr_checks glsl_bindings keeps it so); what we target: 16 storage bindings and 16 storage blocks per stage (the
 // smallest a GPU we run on offers: Intel's), 24 uniform buffer bindings and 8 image units (ES 3.1's minimums).
 //
-// VR_GLLimitsDecide (GL_Init, before the shaders): the limits read, "-gllimits <bindings> <blocks per stage>" lowering
-// them (a smaller GPU's, for tests); an optional feature whose binding is past them, or whose stage would hold more
-// blocks than they allow, is left out of the shaders (its QVR_NO_SSBO_* define, VR_GLLimitDefines) and its buffer not
-// bound, said in the console and gl_startup.log. Never an error for a limit.
+// VR_GLLimitsDecide (GL_Init, before the shaders): the limits read, "-gllimits <bindings> <blocks per stage> [<fragment
+// blocks>]" lowering them (a smaller GPU's, for tests); an optional feature whose binding is past them, or whose stage
+// would hold more blocks than they allow, is left out of the shaders (its QVR_NO_SSBO_* define, VR_GLLimitDefines) and
+// its buffer not bound, said in the console and gl_startup.log. Never an error for a limit.
 //
 // vr_gl_limits_audit [1] (Debug > Startup's tests; 1: every program's line): every linked program's storage and
 // uniform blocks against the limits in effect (the driver's, or -gllimits'), and the heaviest stages against
@@ -55,9 +55,9 @@ constexpr Feature features[QVR_GLFEAT_COUNT] = {
     {"recolour masks", "QVR_NO_SSBO_HUMMASK", QVR_SSBO_BINDING_HUMMASK, stageFragment, "no armed humanoids' recolours"},
 };
 
-// The most storage blocks one program's stage holds, every feature on (the alias programs'; vr_gl_limits_audit checks
-// it against every program linked).
-constexpr int heaviestBlocks[stageCount] = {10, 7, 6};
+// The most storage blocks one program's stage holds, every feature on (2026-12-05: the alias program's vertex 8 and
+// fragment 5, cull/mark's 5; vr_gl_limits_audit checks it against every program linked).
+constexpr int heaviestBlocks[stageCount] = {8, 5, 5};
 
 // The GL names (q_glapi.h: GL 4.3's program interface queries, also ES 3.1's).
 constexpr GLenum refByVertex        = GL_REFERENCED_BY_VERTEX_SHADER;
@@ -89,6 +89,7 @@ struct Limits
     int uboBlocks[stageCount]  = {};
     int simulatedBindings      = 0; // -gllimits (0: none)
     int simulatedBlocks        = 0;
+    int simulatedFragment      = 0;
 };
 
 struct State
@@ -122,16 +123,19 @@ int lowered(int driver, int simulated)
 
 void readLimits(Limits& l)
 {
-    l.simulatedBindings = l.simulatedBlocks = 0;
-    const int at                            = COM_CheckParm("-gllimits");
+    // "-gllimits <bindings> <blocks per stage> [<fragment blocks>]" (0: the driver's)
+    l.simulatedBindings = l.simulatedBlocks = l.simulatedFragment = 0;
+    const int at                                                  = COM_CheckParm("-gllimits");
     if (at && at < com_argc - 2)
     {
         l.simulatedBindings = Q_atoi(com_argv[at + 1]);
         l.simulatedBlocks   = Q_atoi(com_argv[at + 2]);
+        const char* third   = at < com_argc - 3 ? com_argv[at + 3] : "";
+        l.simulatedFragment = third[0] >= '0' && third[0] <= '9' ? Q_atoi(third) : 0;
     }
     l.ssboBindings              = lowered(readLimit(maxSsboBindings), l.simulatedBindings);
     l.ssboBlocks[stageVertex]   = lowered(readLimit(maxVertexSsbos), l.simulatedBlocks);
-    l.ssboBlocks[stageFragment] = lowered(readLimit(maxFragmentSsbos), l.simulatedBlocks);
+    l.ssboBlocks[stageFragment] = lowered(lowered(readLimit(maxFragmentSsbos), l.simulatedBlocks), l.simulatedFragment);
     l.ssboBlocks[stageCompute]  = lowered(readLimit(maxComputeSsbos), l.simulatedBlocks);
     l.ssboCombined              = readLimit(maxCombinedSsbos);
     l.uboBindings               = readLimit(maxUboBindings);
@@ -202,7 +206,7 @@ extern "C" void VR_GLLimitsDecide(void)
               l.ssboBlocks[stageVertex],
               l.ssboBlocks[stageFragment],
               l.ssboBlocks[stageCompute],
-              (l.simulatedBindings || l.simulatedBlocks) ? " (-gllimits)" : "",
+              (l.simulatedBindings || l.simulatedBlocks || l.simulatedFragment) ? " (-gllimits)" : "",
               off,
               off ? ": " : "",
               off ? s.defines : "");
@@ -363,7 +367,7 @@ void auditCommand()
                l.ssboBlocks[stageVertex],
                l.ssboBlocks[stageFragment],
                l.ssboBlocks[stageCompute],
-               (l.simulatedBindings || l.simulatedBlocks) ? ", -gllimits" : "");
+               (l.simulatedBindings || l.simulatedBlocks || l.simulatedFragment) ? ", -gllimits" : "");
 }
 
 } // namespace
