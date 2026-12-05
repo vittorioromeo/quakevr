@@ -111,6 +111,10 @@ struct Particle
     // Custom: pushed about by a swirling flow (swirl: turbulence), 2 x this many units a second squared (a byte: it
     // fits the struct's padding); its own offset in the flow's time comes from `die` (puffs side by side swirl apart).
     za::U8 turb{0};
+    // Flickering and twinkling (embers, vr_amb_ember_flicker): its share of the flicker's depth in 255ths, 0 steady.
+    // Worked out in the particles' vertex shader (ParticleInstance::pad: -(this + a phase from `die`)); a byte in the
+    // struct's padding after turb.
+    za::U8 flicker{0};
     // The cosine and sine of `angle` as of `csAngle` (buildInstances, buildLying): worked out again only when it has
     // turned since (most particles never turn).
     glm::vec2 cs{1.f, 0.f};
