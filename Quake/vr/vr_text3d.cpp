@@ -1404,6 +1404,14 @@ void layoutBoard(za::SizeT index, const worldtext::WorldText& wt)
     }
 }
 
+// keycaps2 (his words 2026-12-05: "the rectangle is a bit too glowy"): a cap's stroke of `shade` (capRects': 1 the
+// border's full weight) on a face: darker than the face, an engraved frame, so the CRT shader's glow (which comes
+// from the bright strokes) leaves it quiet and the label inside keeps the text's own look.
+[[nodiscard]] glm::vec3 capInk(const glm::vec3& face, float shade)
+{
+    return face * (1.f - 0.6f * za::min(1.f, shade * 1.6f));
+}
+
 // A board's image (a tip screen's too): `text` on the face, its lines aligned in `columns` and the page centred in
 // `rows`, into `target` (made with mipmaps: the glow, and far away), boardPad font pixels round it.
 void drawBoardImage(gfx::RenderTarget& target,
@@ -1441,7 +1449,7 @@ void drawBoardImage(gfx::RenderTarget& target,
         gfx::draw2D::text(x, static_cast<float>(top + lineTops[i]), 8.f, line.cStr());
     }
     gfx::draw2D::color(glm::vec4{1.f});
-    // keycaps: each key's cap round its label, in the text's phosphor (through the CRT shader as the letters are).
+    // keycaps: each key's cap round its label, a frame darker than the face (capInk: no glow of its own).
     for (int k = 0; k < shownIcons.capCount; k++)
     {
         const ctrlicons::Cap& cap = shownIcons.caps[k];
@@ -1456,7 +1464,7 @@ void drawBoardImage(gfx::RenderTarget& target,
         ctrlicons::capRects(x, static_cast<float>(top + lineTops[static_cast<za::SizeT>(cap.line)]), cap.columns, r);
         for (const ctrlicons::CapRect& c : r)
         {
-            gfx::draw2D::fill(c.x, c.y, c.w, c.h, glm::mix(face, text, c.shade));
+            gfx::draw2D::fill(c.x, c.y, c.w, c.h, capInk(face, c.shade));
         }
     }
     // (ctrlicons: the icons' room left empty here: each icon is drawn over the face, faceIcons, not through the CRT

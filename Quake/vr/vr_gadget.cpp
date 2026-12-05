@@ -2280,7 +2280,8 @@ extern "C" void VR_GameCenterPrint(const char* str)
     {
         return;
     }
-    if (str && (ZA_STRCHR(str, qvr::ctrlicons::capStart) || ZA_STRCHR(str, qvr::ctrlicons::capEnd)))
+    if (str && (ZA_STRCHR(str, qvr::ctrlicons::capStart) || ZA_STRCHR(str, qvr::ctrlicons::capEnd) ||
+                ZA_STRCHR(str, qvr::ctrlicons::iconMark)))
     {
         qvr::ctrlicons::unmarked(str, centrePrintText); // (keycaps' marks: the hologram shows the label alone)
         str = centrePrintText.cStr();
