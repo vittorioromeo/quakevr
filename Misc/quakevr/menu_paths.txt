@@ -11398,6 +11398,8 @@ vr_humstudio_noweapon|2|Texture Studio|Line Up Without Weapons Drawn|Advanced Se
 vr_agrunt_freeze|2|Texture Studio|Hold Still|Advanced Settings > Debug > Tools > Texture Studio > Hold Still
 vr_humstudio_turn|2|Texture Studio|Turntable|Advanced Settings > Debug > Tools > Texture Studio > Turntable
 vr_humstudio_kind|2|Texture Studio|Type|Advanced Settings > Debug > Tools > Texture Studio > Type
+vr_humstudio_bodyskin|2|Texture Studio|Player Body Skin|Advanced Settings > Debug > Tools > Texture Studio > Player Body Skin
+vr_player_hue|2|Texture Studio|Player Effects Colour|Advanced Settings > Debug > Tools > Texture Studio > Player Effects Colour
 vr_humstudio_cat|2|Texture Studio|Weapon Category|Advanced Settings > Debug > Tools > Texture Studio > Weapon Category
 vr_humstudio_part|2|Texture Studio|Part|Advanced Settings > Debug > Tools > Texture Studio > Part
 vr_humstudio_r|2|Texture Studio|Dye Colour|Advanced Settings > Debug > Tools > Texture Studio > Dye Colour
