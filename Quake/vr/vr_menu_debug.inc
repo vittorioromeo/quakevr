@@ -3003,6 +3003,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_keyboard_reset: the floating keyboard back below the menu panel at its default size and tilt (vr_keyboard_x, _y, _z, _size, _tilt)."),
         command("Ironwail Rows Test", "vr_menu_ironwail_test")
             .help("vr_menu_ironwail_test: Ironwail's own options on the VR pages (Mouse Speed, Field Of View, Always Run, View Bob, Animations) changed: the * by the row, on Changed Settings, Reset This Page puts every setting of it back; Search finds them by label and cvar and opens their row; the filter panel keeps them. Prints a verdict."),
+        command("Colour Picker Test", "vr_menu_colour_test")
+            .help("vr_menu_colour_test: every colour setting's row drawn as a colour picker (listed in the console with what each stores), none missed; the swatches' colours against the game's; Glove Hue stepped with the keys and set with the mouse (the round trip), Crosshair Hue's Player's step. Settings put back. Prints a verdict."),
         command("Filter Panel Test", "vr_menu_filter_test")
             .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, \"recoil\" on Options keeping Display and Graphics marked with its matches (no header alone), a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
         command("List Filter Test", "vr_menu_listfilter_test")

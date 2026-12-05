@@ -3739,10 +3739,10 @@ QVR_TUNABLE(vr_amb_drip_sound_gap, "0.35") // seconds between two drip sounds at
 QVR_TUNABLE(vr_amb_drip_sound_distance, "500") // units: drops landing farther than this are not heard
 QVR_TUNABLE(vr_amb_wind, "8") // units/s: the air's drift carrying embers and steam (the grass wind's direction, slow gusts)
 QVR_TUNABLE(vr_amb_budget, "64") // an effect's particles made a frame at most
-QVR_TUNABLE(vr_amb_webs_density, "1") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
+QVR_TUNABLE(vr_amb_webs_density, "0.5") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
 QVR_TUNABLE(vr_amb_webs_size, "1") // cobwebs: their size, times (a corner web about 20..44 units along each wall)
-QVR_TUNABLE(vr_amb_webs_alpha, "0.6") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
-QVR_TUNABLE(vr_amb_webs_bright, "1.2") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
+QVR_TUNABLE(vr_amb_webs_alpha, "0.55") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
+QVR_TUNABLE(vr_amb_webs_bright, "1.1") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
 QVR_TUNABLE(vr_amb_webs_dark, "0.55") // cobwebs: the brightest a spot's baked light may be (1: Quake's normal full light) for a web on a clean metal or tech wall; old stone, wood and brick take up to twice it
 QVR_TUNABLE(vr_amb_webs_distance, "1100") // units: webs drawn this far (faded over the last fifth)
 QVR_TUNABLE(vr_amb_webs_spacing, "72") // units: the least distance between two webs
