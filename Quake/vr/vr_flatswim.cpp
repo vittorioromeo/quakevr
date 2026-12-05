@@ -51,6 +51,7 @@
 #include "glquake.h"
 #include "vr_flatfgrab.hpp"
 #include "vr_flatgrenade.hpp"
+#include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flatsight.hpp"
@@ -350,7 +351,8 @@ void bubblesOff(int h, const glm::vec3& at, float w)
                        static_cast<double>(za::clamp(vr_flat_swim_fire_hold.value, 0.f, 3.f));
     return fired || flatplay::punching(h) || flatplay::shoving(h) || flatplay::parryShare(h) > 0.f ||
            flatplay::melee2HShare(h) > 0.f || flatreload::busy(h) || flatfgrab::busy(h) || flatgrenade::busy(h) ||
-           flatswap::busy() || (holds && flatsight::adsShare() > 0.01f);
+           flatswap::busy() || (holds && flatsight::adsShare() > 0.01f) ||
+           flathand::busy(h); // (flathand2: a hand pointing at a panel, pressing a button, guiding a throw)
 }
 
 void flatswimReport_f()
@@ -428,7 +430,7 @@ void flatswimReport_f()
             "flatswim: %s hand %s share %.2f take %.2f helping %d stance %.2f; probe %d frames: ahead %.2f..%.2f out %.2f..%.2f up "
             "%.2f..%.2f palm (%+.2f %+.2f %+.2f) mean share %.2f seen %.0f..%.0f deg under the view\n",
             handName(h),
-            flatplay::heldIn(h) >= 0 || flatplay::holdsThing(h) ? "holds" : "free",
+            !flathand::empty(h) ? "holds" : "free",
             share(h),
             sw().take[h],
             twohand::helping(h) ? 1 : 0,
@@ -561,7 +563,7 @@ void step(float dt, const glm::vec3& aim)
     const float back = za::max(0.01f, vr_flat_swim_return_time.value);
     for (int h : {HAND_OFF, HAND_MAIN})
     {
-        const bool holds = flatplay::heldIn(h) >= 0 || flatplay::holdsThing(h);
+        const bool holds = !flathand::empty(h);
         sw().take[h] = takenOver(h, holds) ? za::max(0.f, sw().take[h] - dt / out) : za::min(1.f, sw().take[h] + dt / back);
     }
 }
@@ -581,7 +583,7 @@ void poseHand(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& sho
     hands::angleVectors({tip, aim.y, 0.f}, fwd, right, up);
     const glm::vec3 out   = right * side;
     const auto      world = [&](const glm::vec3& l) { return fwd * l.x + out * l.y + up * l.z; };
-    const bool      holds = flatplay::heldIn(h) >= 0 || flatplay::holdsThing(h);
+    const bool      holds = !flathand::empty(h);
     if (holds)
     {
         // (A weapon or a prop: the stroke's motion, a little; its aim kept.)
@@ -636,7 +638,7 @@ float share(int h)
 
 float openShare(int h)
 {
-    return flatplay::heldIn(h) >= 0 || flatplay::holdsThing(h) ? 0.f : share(h);
+    return !flathand::empty(h) ? 0.f : share(h);
 }
 
 float strokePhase()
