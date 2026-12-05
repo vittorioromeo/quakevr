@@ -11280,6 +11280,8 @@ vr_moss_show|2|Ambient - Moss|Moss: Tint by Kind|Advanced Settings > Debug > Amb
 |2|Ambient - Moss|Moss: Burn Here|Advanced Settings > Debug > Ambient > Moss > Moss: Burn Here
 |2|Ambient - Moss|Moss: Bench|Advanced Settings > Debug > Ambient > Moss > Moss: Bench
 |2|Ambient - Moss|Moss Test|Advanced Settings > Debug > Ambient > Moss > Moss Test
+|2|Ambient - Moss|Saved Marks: Info|Advanced Settings > Debug > Ambient > Moss > Saved Marks: Info
+|2|Ambient - Moss|Saved Marks Test|Advanced Settings > Debug > Ambient > Moss > Saved Marks Test
 |2|Ambient - Moss|Reset This Page|Advanced Settings > Debug > Ambient > Moss > Reset This Page
 @page|2|Ambient - Embers, Steam and Drips||Advanced Settings > Debug > Ambient > Embers, Steam and Drips
 |2|Ambient - Embers, Steam and Drips|Print Info|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Print Info
