@@ -252,12 +252,6 @@ void resetLean()
     rig().leanSense     = LeanSense{};
 }
 
-[[nodiscard]] float smoothstep01(float e0, float e1, float x)
-{
-    const float u = CLAMP(0.f, (x - e0) / (e1 - e0), 1.f);
-    return u * u * (3.f - 2.f * u);
-}
-
 // How sure the head's offset from the box (`lean`, world units) is a lean, from the tracking this frame (see
 // LeanSense); `step` is the head's horizontal motion this frame (world units, turned and scaled as the lean).
 void senseLean(const TrackingState& t, float m2u, const glm::vec3& step, float dt)
@@ -333,7 +327,7 @@ void senseLean(const TrackingState& t, float m2u, const glm::vec3& step, float d
     const float arm     = 0.43f * ls.standing;
     const float reach   = za::min(offLen, 0.9f * arm);
     const float arcDrop = arm - za::sqrt(arm * arm - reach * reach);
-    const float dropCue = smoothstep01(za::max(0.015f, 0.35f * arcDrop), za::max(0.035f, 0.75f * arcDrop), ls.drop);
+    const float dropCue = geom::smoothstep(za::max(0.015f, 0.35f * arcDrop), za::max(0.035f, 0.75f * arcDrop), ls.drop);
 
     // The head tilted the way it is off: rolled towards it (sideways), or pitched towards it (forward only half: the
     // eyes look down walking too).
@@ -348,7 +342,7 @@ void senseLean(const TrackingState& t, float m2u, const glm::vec3& step, float d
     const glm::vec2 side{-fwd.y, fwd.x};
     const float     along = glm::dot(dir, fwd);
     const float towards = glm::dot(dir, side) * glm::dot(up, side) + along * glm::dot(up, fwd) * (along > 0.f ? 0.5f : 1.f);
-    const float tiltCue = smoothstep01(0.08f, 0.26f, towards); // about 5 to 15 degrees
+    const float tiltCue = geom::smoothstep(0.08f, 0.26f, towards); // about 5 to 15 degrees
 
     // The hands: their middle off the box, learnt while the head is over it; with the head off, how far they went
     // along with it. Hanging at the sides they stay by the hips in a lean, and walk along in a step; held up they
@@ -368,7 +362,7 @@ void senseLean(const TrackingState& t, float m2u, const glm::vec3& step, float d
         {
             const float went = glm::dot(hands - ls.handsRef, dir) / offLen; // 1: as far as the head
             const float low  = za::max(t.hands[0].position.y, t.hands[1].position.y) < 0.62f * ls.standing ? 1.f : 0.5f;
-            handsCue         = low * smoothstep01(0.75f, 0.35f, went);
+            handsCue         = low * geom::smoothstep(0.75f, 0.35f, went);
         }
     }
     else
@@ -466,9 +460,10 @@ void updateRoomscale(const TrackingState& t, float m2u, const glm::vec3& body)
     if (detect && speed > 0.f)
     {
         const LeanSense& ls = rig().leanSense;
-        const float going = ls.moving > 0.f ? smoothstep01(0.12f, 0.35f, ls.moving) * smoothstep01(0.15f, 0.35f, ls.speed)
-                                            : 1.f;
-        speed = za::max(speed, length / 0.25f) * (1.f - ls.hold) * going;
+        const float going   = ls.moving > 0.f
+                                  ? geom::smoothstep(0.12f, 0.35f, ls.moving) * geom::smoothstep(0.15f, 0.35f, ls.speed)
+                                  : 1.f;
+        speed               = za::max(speed, length / 0.25f) * (1.f - ls.hold) * going;
     }
     if (length > 0.01f && speed > 0.f && !noclip_anglehack)
     {

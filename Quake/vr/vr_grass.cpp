@@ -2760,11 +2760,6 @@ void info_f()
 
 // The shader's interactive bend (grass_vertex_shader's bend map read) on the CPU, from this frame's bend map and
 // uniform block: vr_grass_test checks the blades by the player bend and the far ones do not.
-[[nodiscard]] float smoothstep01(const float e0, const float e1, const float x)
-{
-    const float t = za::clamp((x - e0) / (e1 - e0), 0.f, 1.f);
-    return t * t * (3.f - 2.f * t);
-}
 
 // A blade's interactive bend: the push (radians, a direction on the floor) and the crush on it (0..1, and its spring
 // past upright, <= 0).
@@ -2796,9 +2791,9 @@ struct BladeBend
         return out;
     }
     const glm::vec2 mid  = (glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x;
-    const float     fade = 1.f - smoothstep01(u.map1.x, u.map1.y, glm::length(glm::vec2{root} - mid));
+    const float     fade = 1.f - geom::smoothstep(u.map1.x, u.map1.y, glm::length(glm::vec2{root} - mid));
     out.push             = t.push * (fade * u.params2.z);
-    const float onTop    = 1.f - smoothstep01(height * 0.5f, height, -up);
+    const float onTop    = 1.f - geom::smoothstep(height * 0.5f, height, -up);
     const float c        = t.crush * fade * onTop;
     out.crushOn          = za::max(c, 0.f);
     out.crushBack        = za::min(c, 0.f);

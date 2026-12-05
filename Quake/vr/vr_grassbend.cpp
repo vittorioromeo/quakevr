@@ -1,6 +1,7 @@
 // vr_grassbend.cpp -- the grass's bend map (grassv2; vr_grassbend.hpp).
 
 #include "vr_grassbend.hpp"
+#include "vr_geom.hpp"
 
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -126,12 +127,6 @@ struct MapState
 
 // seat-shared: one map round the drawing view (splitscreen seats share the grass and its bends).
 MapState map;
-
-[[nodiscard]] float smoothstep01(const float e0, const float e1, const float x)
-{
-    const float t = za::clamp((x - e0) / (e1 - e0), 0.f, 1.f);
-    return t * t * (3.f - 2.f * t);
-}
 
 [[nodiscard]] za::U32 floatBits(const float f)
 {
@@ -508,7 +503,7 @@ void drawCircle(const Circle& c)
             glm::vec2       push{0.f};
             if (dist < c.pushRadius)
             {
-                const float falloff = 1.f - smoothstep01(c.pushRadius * 0.5f, c.pushRadius, dist);
+                const float falloff = 1.f - geom::smoothstep(c.pushRadius * 0.5f, c.pushRadius, dist);
                 glm::vec2   dir     = dist > 0.01f ? d / dist : velDir;
                 if (vLen > STILL_SPEED)
                 {
@@ -521,7 +516,7 @@ void drawCircle(const Circle& c)
             float crush = 0.f;
             if (c.footprint > 0.f)
             {
-                crush = c.crush * (1.f - smoothstep01(c.footprint * 0.75f, c.footprint * 1.2f, dist));
+                crush = c.crush * (1.f - geom::smoothstep(c.footprint * 0.75f, c.footprint * 1.2f, dist));
             }
             combine(cx, cy, push, crush, c.bottom.z, reach, c.duration, map.spring);
         }
@@ -556,8 +551,8 @@ void drawRing(const glm::vec3& centre,
             {
                 continue;
             }
-            const float ring = 1.f - smoothstep01(0.f, width, za::fabs(dist - front));
-            const float env  = 1.f - smoothstep01(maxRadius * 0.45f, maxRadius, dist);
+            const float ring = 1.f - geom::smoothstep(0.f, width, za::fabs(dist - front));
+            const float env  = 1.f - geom::smoothstep(maxRadius * 0.45f, maxRadius, dist);
             if (ring * env <= 0.f)
             {
                 continue;
