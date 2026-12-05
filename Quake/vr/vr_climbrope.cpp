@@ -294,6 +294,7 @@ constexpr float chainBunchedShare = 0.8f; // of its rest a chain's piece is bunc
 constexpr float pivotSnapMost     = 6.f;  // (chainbunch2) units a new edge may move his lowest hand's place, at most
 constexpr float wrapPullSpeed   = 240.f;  // (chainbunch2) units/s his bob is pulled onto a nearer edge's swing, at most
 constexpr float unwrapPullSpeed = 120.f; // (ropebunch) units/s a bend swung clear moves onto the straight line, at most
+constexpr float unwrapEaseBend  = 60.f;  // (ropebunch) degrees off straight a bend swung clear is eased within, at most
 
 // The players' hands as last seen (their speed: the move since), [client][0 off, 1 main].
 struct HandSeen
@@ -1826,11 +1827,16 @@ void layRider(Rope& r, float h)
             // it bent round, the line went straight at once: his holds re-laid 16 units away in a frame (a 1100 units/s
             // snap), the pieces at his hands stretched 6.7 times their rest (also when no edge was found for a line
             // still through the brace and the old one no longer saw his bob). The bend eased onto the straight line
-            // (unwrapPullSpeed), the rope straightening over a few frames, then let go.
+            // (unwrapPullSpeed), the rope straightening over a few frames, then let go. Only a mild bend (under
+            // unwrapEaseBend degrees off straight): a line folded back on itself round a point in the air laid the links
+            // either side of it onto each other (vr_chain_ride_test seed 1: 0.22 of a rest apart); that one goes at once.
             const glm::vec3 seg = aim - r.top;
             const float     k = za::clamp(glm::dot(wasAt - r.top, seg) / za::max(glm::dot(seg, seg), 1e-3f), 0.f, 1.f);
             const glm::vec3 off = r.top + seg * k - wasAt;
-            if (const float dist = glm::length(off); dist > 1.f)
+            const glm::vec3 up = r.top - wasAt, down = aim - wasAt;
+            const bool mild = glm::length(up) > 1e-3f && glm::length(down) > 1e-3f &&
+                              glm::dot(glm::normalize(up), glm::normalize(down)) < -za::cos(glm::radians(unwrapEaseBend));
+            if (const float dist = glm::length(off); mild && dist > 1.f)
             {
                 pivot   = wasAt + off * za::min(1.f, unwrapPullSpeed * h / dist);
                 blocked = true;
@@ -1861,17 +1867,6 @@ void layRider(Rope& r, float h)
             }
         }
     }
-        Con_Printf("rbdbg: wrapped %d -> %d pivot %.1f %.1f %.1f a %.1f dLow %.1f radius %.1f bob %.1f %.1f %.1f\n",
-                   was ? 1 : 0,
-                   rd.wrapped ? 1 : 0,
-                   rd.pivot.x,
-                   rd.pivot.y,
-                   rd.pivot.z,
-                   rd.pivotAt,
-                   rd.dLow,
-                   rd.radius,
-                   rd.bob.x,
-                   rd.bob.y,
     const float scale = rd.sLow > 1e-3f ? rd.dLow / rd.sLow : 1.f;
     // (ropejitter, his VR note start 2026-11-30 17:04: the hands jittered on a fast swinging rope or chain) Through the
     // piece the lowest hand holds, its end too: the rope drawn through that hand straight on the line, not curving off

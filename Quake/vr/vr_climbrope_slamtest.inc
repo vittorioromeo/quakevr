@@ -224,7 +224,7 @@ void slamFrame()
             lo                = za::min(lo, share);
             hi                = za::max(hi, share);
         }
-        Con_Printf("slam_trace: %.4f %d %d %.1f %.1f %.1f %.1f %.4f %.4f lo@%d sLow %.1f p %.1f %.1f %.1f speed %.1f\n",
+        Con_Printf("slam_trace: %.4f %d %d %.1f %.1f %.1f %.1f %.4f %.4f lo@%d sLow %.1f p %.1f %.1f %.1f speed %.1f rope %.1f jostle %.1f\n",
                    t.time,
                    static_cast<int>(t.step),
                    held ? 1 : 0,
@@ -239,7 +239,9 @@ void slamFrame()
                    loAt >= 0 ? r->p[static_cast<za::SizeT>(loAt)].x : 0.f,
                    loAt >= 0 ? r->p[static_cast<za::SizeT>(loAt)].y : 0.f,
                    loAt >= 0 ? r->p[static_cast<za::SizeT>(loAt)].z : 0.f,
-                   glm::length(vel));
+                   glm::length(vel),
+                   r->speed,
+                   r->jostle);
     }
     switch (t.step)
     {
