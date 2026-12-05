@@ -3859,3 +3859,7 @@ QVR_TUNABLE(vr_spectator_preview_width, "250") // menu pixels: the menus' specta
 QVR_TUNABLE(vr_spectator_preview_x, "0") // menu pixels: the preview moved right of its place (beside the bindings reminder)
 QVR_TUNABLE(vr_spectator_preview_y, "0") // true pixels: the preview raised off the panel's bottom
 QVR_TUNABLE(vr_spectator_preview_buttons, "1") // 1: the quick buttons above the preview (Third Person, FOV, HUD, Clean)
+// clothhue2: a player's clothes in his colour, a hue shift (vr_humlook.cpp humHue; ROUND26.md "clothhue2"): on top of it
+QVR_TUNABLE(vr_clothes_saturation, "1") // x: the clothes' saturation after the shift times this (1: as the shift makes it; every player, team colours too)
+QVR_TUNABLE(vr_clothes_lightness, "1") // x: the clothes' lightness after the shift times this (1: as the shift makes it)
+QVR_TUNABLE(vr_clothes_sat_floor, "0.4") // the texel's saturation lifted to mix(this, 1, its own) before the shift: even the vest's darkest browns read the hue (0: as painted)

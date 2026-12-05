@@ -88,10 +88,26 @@ void parseEvent();
 void registerCommands();
 // VR_AliasInstance: `e`'s four Recolor rows (all zero: none).
 void instanceRows(const struct entity_s* e, float rows[4][4]);
-// clothhue (vr_playercolour.cpp clothesRows): `e`'s rows dyeing a player body's clothes (Quake VR's body, id's
-// player.mdl: the player key's mask) `rgb`, its lightness times `light`; false (rows untouched) for another model or
-// when its mask cannot be had. Its mask's clothes texels counted into `texels` when given (the test's).
-[[nodiscard]] bool playerRows(const struct entity_s* e, const float rgb[3], float light, float rows[4][4], int* texels = nullptr);
+// clothhue2: a player's clothes are a hue shift, not a dye (his words: "look more tinted than a hue shift"): each texel
+// keeps its lightness and its saturation's variation, its hue his. `hsl`: his hue (degrees), saturation (0..2: its
+// factor on the texel's, 1 as painted) and lightness (0..1: 0.5 the texel's own, towards white above, black below).
+// The texel's saturation is first lifted by a soft floor (mix(floor, 1, s)): the olive vest's darkest browns (HSL
+// saturation 0.35 at lightness 0.04..0.35, Quake's row 1) read their new hue (0.35 -> 0.61), the order kept. His
+// tunables on top (Body > Clothes in Colour): vr_clothes_saturation (times his saturation), vr_clothes_lightness (the
+// shifted lightness times it), vr_clothes_sat_floor (the floor, 0.4 as made).
+inline constexpr float clothesLightReach = 0.85f; // (lightness 1 or 0: 85% of the way to white or black, details kept)
+// The shader's HumHue (vr_glsl_alias.h) on the CPU: `c` hue-shifted by `p` (hue 0..1, saturation factor, lightness,
+// floor); `q` the strength and the lightness's factor.
+void humHue(const float c[3], const float p[4], const float q[2], float out[3]);
+// clothhue (vr_playercolour.cpp clothesRows): `e`'s rows hue-shifting a player body's clothes (Quake VR's body, id's
+// player.mdl: the player key's mask) to `hsl` (hue degrees, saturation, lightness as above; `rgb` his colour at its
+// fullest, kept in row 0 for the readers); false (rows untouched) for another model or when its mask cannot be had.
+// Its mask's clothes texels counted into `texels` when given (the test's).
+[[nodiscard]] bool playerRows(const struct entity_s* e,
+                              const float            rgb[3],
+                              const float            hsl[3],
+                              float                  rows[4][4],
+                              int*                   texels = nullptr);
 // clothhue's mask test: Quake VR's body skin `skin`'s player mask, its texels by make_vrbody.py's blocks (0 the arms'
 // skin, 1 the head, 2 the torso (vest, belt, armour), 3 the legs (trousers, thigh plates), 4 the boots and their shafts,
 // 5 the bracers): `clothes` dyed, `all` in the block (the mask's texels); of the skin's own texels (full size), those

@@ -39,6 +39,7 @@
 #include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_elite.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -49,6 +50,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -1794,7 +1796,28 @@ void registerCommands()
     studioInit();
 }
 
-bool playerRows(const entity_t* e, const float rgb[3], const float light, float rows[4][4], int* texels)
+void humHue(const float c[3], const float p[4], const float q[2], float out[3])
+{
+    const float mx = za::max(c[0], za::max(c[1], c[2])), mn = za::min(c[0], za::min(c[1], c[2]));
+    float       l      = (mx + mn) * 0.5f;
+    float       s      = (mx - mn) / za::max(1.f - za::abs(2.f * l - 1.f), 1e-4f);
+    s                  = za::clamp(p[3] + (1.f - p[3]) * za::clamp(s, 0.f, 1.f), 0.f, 1.f);
+    s                  = za::clamp(s * p[1], 0.f, 1.f);
+    const float k      = za::clamp(p[2] * 2.f - 1.f, -1.f, 1.f) * clothesLightReach;
+    l                  = za::clamp((k >= 0.f ? l + (1.f - l) * k : l * (1.f + k)) * q[1], 0.f, 1.f);
+    const float chroma = (1.f - za::abs(2.f * l - 1.f)) * s;
+    for (int i = 0; i < 3; i++)
+    {
+        const float off  = i == 0 ? 0.f : i == 1 ? 4.f : 2.f; // (GLSL mod: never negative here, hue 0..1)
+        float       m    = za::fmod(p[0] * 6.f + off, 6.f);
+        m                = m < 0.f ? m + 6.f : m;
+        const float h    = za::clamp(za::abs(m - 3.f) - 1.f, 0.f, 1.f);
+        const float dyed = l + chroma * (h - 0.5f);
+        out[i]           = c[i] + (dyed - c[i]) * q[0];
+    }
+}
+
+bool playerRows(const entity_t* e, const float rgb[3], const float hsl[3], float rows[4][4], int* texels)
 {
     if (!e || !e->model || e->model->type != mod_alias)
     {
@@ -1833,9 +1856,15 @@ bool playerRows(const entity_t* e, const float rgb[3], const float light, float 
     rows[0][0] = rgb[0];
     rows[0][1] = rgb[1];
     rows[0][2] = rgb[2];
-    rows[0][3] = 1.f;   // (all of it: the clothes' colour his)
-    rows[2][0] = light; // (the clothes' own shading kept: the texel's lightness times this)
-    rows[2][1] = 0.f;   // (dyed, not tinted)
+    rows[0][3] = 1.f; // (all of it: the clothes' hue his; row 0's colour his at its fullest, for the readers)
+    // (clothhue2: a hue shift, row 1 its parameters: his hue 0..1, saturation factor, lightness, the floor)
+    float h    = za::fmod(hsl[0], 360.f);
+    rows[1][0] = (h < 0.f ? h + 360.f : h) / 360.f;
+    rows[1][1] = za::clamp(hsl[1], 0.f, 2.f) * za::clamp(vr_clothes_saturation.value, 0.f, 4.f); // (his tunables on top)
+    rows[1][2] = za::clamp(hsl[2], 0.f, 1.f);
+    rows[1][3] = za::clamp(vr_clothes_sat_floor.value, 0.f, 1.f);
+    rows[2][0] = za::clamp(vr_clothes_lightness.value, 0.f, 4.f);
+    rows[2][1] = -1.f; // (the hue shift's flag: the shader's HumHue)
     rows[3][0] = static_cast<float>(1 + first);
     rows[3][1] = static_cast<float>(s->w);
     rows[3][2] = static_cast<float>(s->h);

@@ -26712,3 +26712,45 @@ zancleup's two Quest build failures, rebuilt on origin/next b3cb367a7 (NDK clang
   agent/questlink: check-only passed (build 9 s, release check 3 s).
 - **Files:** CMakePresets.json, Quake/vr/vr.cmake, Quake/game/vr_arena_test.cpp, vr_blades_test.cpp,
   vr_holdpoint_test.cpp, vr_momentum_test.cpp, vr_armedgrunt_ghostgun_test.cpp.
+## clothhue2: a player's clothes are hue-shifted, not tinted; Player Appearance gets the colour row; clothes tunables (branch agent/clothhue2, 2026-12-05)
+
+His words: "The player's colored clothes look more tinted than a hue shift, also the masks need some work, could you add
+support for that in the texture studio?"; "Can you also add the player effects hue slider to the player customization
+menu atoo?"; "I also meant the player appearance menu in the normal settings. Also give me some tunables to control the
+saturation/lightness multiplier of the clothes".
+- **Hue shift:** clothhue dyed every clothes texel in one colour, the player's at its fullest, scaled to the texel's
+  luminance. That is why the clothes looked painted over in one colour. Now each texel is converted to HSL. It keeps its
+  own lightness, its saturation goes through a soft floor `mix(floor, 1, s)` (the order kept) and is then multiplied by
+  the player's saturation (0..2, 1 as painted), and only its hue becomes the player's. The player's lightness (0.5 = the
+  texel's own) moves it towards white (above 0.5) or black (below), at most 85% of the way (`clothesLightReach`), so the
+  seams and stitching stay readable even for white or black clothes.
+  - **Floor 0.4, why:** the vest is Quake's row 1 (HSL saturation 0.35..0.61 at lightness 0.04..0.35); the trousers row 6
+    (0.47..1.0). With 0.4 the darkest vest brown goes 0.35 -> 0.61 and every clothes colour keeps a chroma of at least 0.053
+    (the test's print): the hue reads on the darkest olive. A hard floor would flatten the darker browns; the soft one keeps
+    their order.
+  - **Same maths everywhere:** the shader's `HumHue` (vr_glsl_alias.h, one source for GL and ES/Quest) and the CPU's
+    `humlook::humHue` (the tests). The rows say which: `Recolor[2].y < 0` is the hue shift, `Recolor[1]` its parameters
+    (hue 0..1, saturation factor, lightness, floor), `Recolor[2].x` the lightness factor. Row 0 still holds the player's
+    colour at its fullest (the tests' and mp_look's readers unchanged). The armed humanoids' HumDye is untouched. Team
+    colours go through the same path (clothesRows' Colour).
+- **Tunables** (Advanced Settings > Debug > Tunables, group "Body > Clothes in Colour"; defaults = the result above):
+  `vr_clothes_saturation` (x, 1; slider 0..2, range 0..4): times the player's saturation; `vr_clothes_lightness` (x, 1;
+  slider 0..2, range 0..4): the shifted lightness times it, clamped 0..1; `vr_clothes_sat_floor` (0.4; 0..1): the floor.
+  Every player and team colour, GPU and CPU alike (they go through playerRows' rows).
+- **Menus:** Options > Player Appearance gets a "Your Colour" section above Gloves: Player Effects Colour (the colorrow
+  row and its HSL pop-up) and Clothes in Your Colour; per seat (the page is a seat preference page already). It already
+  had: Multiplayer > Setup ("Colour", the same row and pop-up, with "Clothes in colour" under it), Options > Colours and
+  Options > HUD, Haptics and Sound. The main menu and the splitscreen seats have no other self-customization screen (the
+  seats use these pages with their own cvars). menu_paths.txt regenerated (+5 rows: the two Appearance rows, three tunables).
+- **Texture Studio (item 2): not done.** What it needs, found on the way: the player body is an MD5 model (several
+  surfaces, `st` in the TGA's pixels, 512x2048) while its mask is the half-size palette mask (256x1024), so `drawnOf` and
+  `stAt` need a per-surface walk and a st scale of mask/skin; a lineup of bodies (client-side entities whose
+  `view::lookOf` gives a slot so clothesRows dyes them, or QC); the Type row past `numKinds` mapping to keyPlayer; the paint
+  rows written by saveMasks as `paint progs/vrbody <skin> player 256 1024 ...` (they round-trip with today's loader). The
+  editable mask already starts from the generated one: no paint means the rows decide.
+- **Tests:** vr_clothhue_mask_test 43/0 (+13: the rows ask for the hue shift; for hues 0/120/240/60 every row 1 and 6
+  colour gets the hue, keeps its lightness and its saturation order, least chroma 0.053; lightness 0.85 lighter, 0.15
+  darker (order kept), saturation 0 grey). coopmarkers_test.sh both 68/0 (flat 47, VR 21: the team and 20 m checks by
+  the rows). mp_cosmetics 32/0. tunables_test 15/0 (stages; 3443 constants reached).
+- **Pictures (scratch/):** clothhue2_vr_pairs.png (VR, mock head looking down at the vest, today left, new right: red,
+  blue, green, yellow, S0 L0.85, S0 L0.15, off); clothhue2_vr_before.png, clothhue2_vr_after.png; coopmarkers_flat.png.

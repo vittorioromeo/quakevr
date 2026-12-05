@@ -1104,6 +1104,11 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_voice_pitch),
         row(opt::vr_voice_formant),
         command("Hear Voice", "vr_voice_hear").help("One of your voice's sounds, as set now (a different one each press)."),
+        // (clothhue2, his words: "I also meant the player appearance menu in the normal settings": the same row and
+        // picker as Colours', HUD, Haptics and Sound's and Multiplayer > Setup's; each splitscreen player his own)
+        header("Your Colour"),
+        playerColourRow(),
+        row(opt::vr_player_clothes_colour),
         header("Gloves"),
         row(opt::vr_gloves),
         row(opt::vr_glove_hue)
