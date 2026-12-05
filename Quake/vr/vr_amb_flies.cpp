@@ -192,16 +192,24 @@ mem::Reset clientStateReset{"ambflies", mem::ResetEvent::ClientState, mem::Reset
 }
 
 // Nothing of the world between the view and p (a body there would be seen: in the view's PVS).
+// Two heights: a body lying on the floor can graze it at the lower one.
 [[nodiscard]] bool inSight(const glm::vec3& from, const glm::vec3& p)
 {
-    vec3_t  a{from.x, from.y, from.z};
-    vec3_t  b{p.x, p.y, p.z + 8.f};
-    trace_t tr{};
-    tr.fraction = 1.f;
-    tr.allsolid = true;
-    VectorCopy(b, tr.endpos);
-    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, a, b, &tr);
-    return !tr.startsolid && tr.fraction >= 1.f;
+    for (const float up : {8.f, 24.f})
+    {
+        vec3_t  a{from.x, from.y, from.z};
+        vec3_t  b{p.x, p.y, p.z + up};
+        trace_t tr{};
+        tr.fraction = 1.f;
+        tr.allsolid = true;
+        VectorCopy(b, tr.endpos);
+        SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, a, b, &tr);
+        if (!tr.startsolid && tr.fraction >= 1.f)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 [[nodiscard]] float settleTime()
@@ -743,16 +751,28 @@ void testFrame()
             return;
         }
         case Step::Cleaned:
-            if (test.frames < 36)
+        {
+            // (waits for the swarm to go; 2 s at most: it goes 0.3 s after its body stops being sent)
+            const Swarm* s    = swarmOf(test.ent);
+            const bool   gone = s == nullptr || st.tracks[static_cast<za::SizeT>(test.ent)].model != s->model;
+            if (!gone && test.frames < 144)
             {
                 return;
             }
-            check(swarmOf(test.ent) == nullptr ||
-                      st.tracks[static_cast<za::SizeT>(test.ent)].model != swarmOf(test.ent)->model,
-                  "the swarm gone with its body");
+            if (!gone)
+            {
+                const Track&    t = st.tracks[static_cast<za::SizeT>(test.ent)];
+                const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+                Con_Printf("vr_amb_flies_test: the body last seen %.2f s ago, %.0f units away, in sight %d\n",
+                           now - t.seen,
+                           s->dist,
+                           inSight(view, s->centre) ? 1 : 0);
+            }
+            check(gone, "the swarm gone with its body");
             Cvar_SetValueQuick(&vr_amb_flies, 0.f);
             testGo(Step::Off);
             return;
+        }
         case Step::Off:
             if (test.frames < 3)
             {

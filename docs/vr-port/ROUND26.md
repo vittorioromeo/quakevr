@@ -24251,3 +24251,11 @@ each its own Off/Low/Medium/High row, tunable, cheap like the grass.
   review/amb_webs/ (flat Off/On on e1m2, e2m2, e4m1; VR mock e1m2; e1m2 crops).
 - Not done: GPU timer numbers; a multiview (vr_stereo_single 1) run (the draw follows the grass's phase rule); the
   burn map's own burns (grass-only) do not reach webs (explosions and flames are hooked directly).
+- **Follow-up (before the ship)**: merged with ambmoss: one "Ambient" group in Options > Display and Graphics (Hanging
+  Moss, Cobwebs, Flies); the debug page is now Debug > Ambient > Cobwebs and Flies beside Moss; menu_paths.txt
+  regenerated. Door-frame webs halved: their chance 0.45 to 0.13 (0.22 gave 107, as the spacing thins fewer of them):
+  e1m2 now 186 webs (101 corners, 70 door frames, 15 beam gaps; was 153 door frames). Multiview runs
+  (`vr_stereo_single 1`): webs e1m2 12/0, flies e1m1 8/0 three times; single-pass flies 8/0. Flies' "swarm gone with
+  its body" failed once after the merge: the in-sight trace now tries two heights (a body low on the floor grazed it)
+  and the test waits on the swarm going (2 s give-up, a diagnostic line) instead of a fixed 36 frames.
+  `Misc/quakevr/tunables_test.sh`: 15/0 stages. GPU timing left to the profiling pass.
