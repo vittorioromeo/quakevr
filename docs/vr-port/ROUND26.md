@@ -25064,6 +25064,50 @@ gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashe
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
 
+## savefx: burnt and cut grass, moss burns and cuts, cobweb damage kept in saved games (branch agent/savefx, 2026-12-05)
+
+His words: "Yes please" to: burned and cut grass, moss and cobwebs aren't saved in savegames (after a load everything
+looked fresh). `Quake/vr/vr_savefx.{hpp,cpp}` (new), saveFx/loadFx in `vr_grassburn.cpp`, `vr_amb_moss.cpp`,
+`vr_amb_webs.cpp`; hooks in `pr_edict.c` (SaveData_Fill / SaveData_WriteHeader), `savedata.h`, `vr_progs.cpp`
+(VR_ReadSaveInfo, VR_OnLoadGame).
+- **How it rides**: as the permanent decals' marks do: comment lines after the save's header (COM_Parse skips them):
+  `// qvrfx 1 map <map> time <cl.time> n <bytes>`, then `// qvrf <base64>` lines (4000 characters each) of a blob of
+  sections (u8 tag, u32 length, the bytes; an unknown tag skipped): 1 grass (each burnt or cut chunk: cx, cy, which
+  layers, each layer's 1024 cells PackBits run-length coded; the lava edges' layer is the map's own, scanned again), 2
+  moss (the burns kept for the map: place, radius, time; the cut strands by chunk, the chunk's strand hash, index and share
+  left), 3 webs (each damaged web by key: the tear, the burn, gone, up to 4 cut lines with all their fields). Every save
+  goes through it: save, quicksave, autosaves (Host_Savegame). No level-change carry exists (a new map starts fresh, as
+  before). Nothing damaged: no lines.
+- **Load**: VR_ReadSaveInfo stages the blob; VR_OnLoadGame confirms it (a refused load never applies it; the load's own
+  SV_SpawnServer clear, VR_OnClearMemory's ClientState reset, comes in between and leaves it staged); the client's next
+  clear (CL_ParseServerInfo: the loaded map) arms it: a ClientState reset in the last phase (Settings, after the systems'
+  own clears) puts back the grass chunks and the webs (into the kept list: the map's build gives each web its damage by
+  key; webs already built get it at once); the moss takes its section when its draw indexes the loaded map (its own
+  new-map point). The map's name must match; the clear after that drops it. Times (cl.time) are moved by the loaded game's
+  clock less the save's (about 0: the save's time is restored), so a web torn long ago is still torn and settled.
+- **Old saves** (no lines) load as before: everything fresh. A cut-short blob: a console line, that part not kept.
+- **Moss cuts kept for the map** (new, needed to save them): a cut strand is recorded by chunk, index and the chunk's
+  strand hash, and put back when its chunk is grown again (it was lost when a chunk streamed away and back); a chunk
+  grown differently (a moss setting changed) drops its old cuts. Cleared with the burns (a new map, Moss Off).
+- **MP**: unchanged, client-local: a save holds the host's own view (a listen server's client); nothing is sent.
+- **Size and time** (e1m3, the test's heavy case: a rocket's burn plus 225 scattered blast circles over 2800 x 2800,
+  4358 grass cells cut in 41 rows of varied heights, 200 moss strands cut and 60 burns, 8 webs torn/cut/burnt (16 damaged webs
+  saved in all)): **45.8 KB** of lines (34.3 KB packed before base64) on a 677 KB save (+6.8%); written
+  in 0.3-0.6 ms (SaveData_Fill, the main thread), read 0.23-0.33 ms, put back 0.11 ms (the grass and webs; the moss's a
+  few us at its draw). Low-impact runs (his game was up): not exclusive timings. A real game's marks are far fewer.
+- **Debug > Ambient > Moss**: Saved Marks: Info (`vr_savefx_info`: the last save's bytes and ms, the last load's state and
+  ms), Saved Marks Test (`vr_savefx_test [map]`). menu_paths.txt regenerated (2 rows).
+- **Test** `vr_savefx_test [map]` (default e1m3; `-QuitOn "vr_savefx_test: [0-9]+ passed"`) 11/0: the map in and settled
+  (its signon, then 90 frames: the moss streamed, the webs built), god + notarget, burn and cut the grass, cut and burn
+  moss, tear/cut/burn webs; `save savefx_test 0` (the lines there); `save savefx_old 0` without the lines (an older
+  build's); e1m1: nothing burnt, cut or torn there; `load savefx_test`: the grass's burn/cut hash, the moss's kept
+  burns/cuts hash, the moss strands drawn cut (696 = 696), the webs' damage hash and count the same, the grass texture
+  equal to the store; `load savefx_old`: fresh (the map's own start state). The saves land in the tree's quakevr/.
+  Also: vr_grass_burn_test 13/0, vr_grass_cut_test 20/0, vr_moss_test 24/0, vr_amb_webs_test 29/0.
+  saveload_test.sh: 0/6, the same on origin/next 3241abbbc (built and run here: its QC check "the waterdrips scene not
+  placed" times out before any save: the scene's armed grunts or shotgun check), not this change's.
+- **Checklist scene** savefx_e1m3 (e1m3's grassy room, every weapon, god, notarget).
+- Open: a burn or cut made by another client in MP is not in the host's save (as before: client-local).
 ## revfingers: the hand opens while the revolver spins (branch agent/revfingers, 2026-12-05)
 
 His request (revspin's open item): during the revolver spin the fingers stayed curled round a grip that wasn't there.

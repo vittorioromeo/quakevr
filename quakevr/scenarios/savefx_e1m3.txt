@@ -1,0 +1,9 @@
+# savefx_e1m3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Saved grass, moss and cobweb marks: e1m3's grassy room, every weapon
+map e1m3
+god
+notarget
+cmd impulse 9
+cmd impulse 1
+cmd setpos 492 -1247 -127 35 -90 0
+hint Swing the axe low through the grass and fire a grenade or a rocket into it (burnt black patches, cut stubs); cut or burn some hanging moss and tear or cut a cobweb (Debug > Ambient > Moss: Burn Here; Cobwebs: Cut the Nearest). Quicksave, load another map, then quickload: the grass is still burnt and cut, the moss still short and charred, the webs still torn. Debug > Ambient > Moss: Saved Marks: Info shows the save's bytes and ms.
