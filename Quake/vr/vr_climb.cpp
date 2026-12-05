@@ -2388,12 +2388,12 @@ struct FlatRopeKeys
 
 // Told to the ropes each frame (climbrope::ride): the rope this climber's hands hold, his highest and lowest hand on it
 // (a rope's rider: his weight on it, its swing his). A hand on a ledge too: the ledge holds him, no ride.
-void reportRopes(edict_t* ent, const Climber& c)
+void reportRopes(edict_t* ent, Climber& c)
 {
-    const Grip* hi    = nullptr;
-    const Grip* lo    = nullptr;
-    bool        other = false;
-    for (const Grip& g : c.grips)
+    Grip* hi    = nullptr;
+    Grip* lo    = nullptr;
+    bool  other = false;
+    for (Grip& g : c.grips)
     {
         if (!g.active)
         {
@@ -2408,6 +2408,7 @@ void reportRopes(edict_t* ent, const Climber& c)
         lo = !lo || g.ropeS > lo->ropeS ? &g : lo;
     }
     const int client = NUM_FOR_EDICT(ent) - 1;
+    // (ropecut2: the holds' places along the rope come back taut, kept: ride)
     if (hi && !other && c.hanging() &&
         climbrope::ride(client,
                         hi->entNum,
