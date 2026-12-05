@@ -23573,8 +23573,10 @@ toggles above it.
   100; 300 back pulled in to 0.69 by the hall's wall, not in a wall; main menu: beside the reminder, 212 wide, four
   buttons above it clear of the reminder; each button pressed by the laser; Recording page: the reminder steps aside,
   the preview and its four buttons in its place). Pictures in the tree's scratch/specthird/ (window_third.png,
-  eye_main.png, eye_recording.png). tunables_test 15/0; bindpanel_test 37/1 (its "Quest 3: the left hand's X" callout:
-  X has been unbound since noreloadbtn b9e8ff401, not this branch). Scenario `spectator_third`.
+  eye_main.png, eye_recording.png). tunables_test 15/0; bindpanel_test 39/0 (its stale "Quest 3: the left hand's X"
+  check, X unbound since noreloadbtn b9e8ff401, now checks Y and no callout for X; it failed 37/1 on origin/next
+  f2540d6ad too). reload 93/23 on the branch and on origin/next f2540d6ad alike (not this branch); agrunt_276 54/0 on
+  both (one 53/1 batched run on a busy machine, then 54/0 alone and batched). Scenario `spectator_third`.
 - Open: the preview's room on VR pages is the reminder's; the FOV steps are fixed; the camera has no auto shoulder swap.
 ## ropecut: a held cut rope hangs past the fist; a strung rope cut ahead of you falls with you (branch agent/ropecut, 2026-12-05)
 
