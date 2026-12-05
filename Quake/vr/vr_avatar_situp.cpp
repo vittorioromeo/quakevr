@@ -10,11 +10,16 @@
 // back the trunk and the legs lie flat on the floor; through the sit-up the trunk rises from the hips by the sit-up's
 // angle, the hips staying where they lie; never a crouch. Prints "prone_situp_test: N passed, M failed".
 // (The run sets his scale and floor first: vr_world_scale 1.2, vr_height_calibration 1.5558, vr_floor_offset -24.448.)
+// `vr_prone_situp_test tracked`: the same with the mock's tracked body under the head (liedown4: his body tracking lying
+// down stood the trunk up off the head). `vr_prone_situp_test watch [every] [frames]`: no checks, the drawn trunk's
+// joints a line every few frames while a take plays (vr_motion_play), then "situp_watch: done".
 
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
+#include "vr_bodytrack.hpp"
 #include "vr_proneroll.hpp"
 #include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_bodytrack.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "q_limits.h"
@@ -167,6 +172,10 @@ struct Game
     bool  posed{false};
     bool  roseWhileLying{false}; // a lying step: any frame not lying once it was (lying down from standing takes some)
     bool  lain{false};
+    int   watchEvery{0}; // vr_prone_situp_test watch [every] [frames]: a line every this many frames (0: the test)
+    int   watchLeft{0};
+    bool  tracked{false}; // vr_prone_situp_test tracked: the mock's tracked body under the head (vr_bodytrack_synth 2)
+    float synthWas{0.f};
     float eyeLift{0.f}; // units: the eye over the box's floor less the head's tracked height (vr_floor_offset)
     glm::vec3 sitPelvis{0.f};
     Measure   flat;
@@ -366,6 +375,10 @@ void finish(const char* why)
         check(false, "%s", why);
     }
     Cbuf_InsertText("vr_mock_hand head\nvr_mock_hand main\nvr_mock_hand off\n");
+    if (game.tracked)
+    {
+        Cvar_SetValueQuick(&vr_bodytrack_synth, game.synthWas);
+    }
     game.on = false;
     tally.verdict(NAME);
 }
@@ -379,6 +392,11 @@ void flatChecks(const Measure& m, const char* name)
           name,
           m.pelvisZ,
           vr_prone_back_hip_floor.value + 1.f);
+    // (liedown4: the chest down with the hips, not bridged up off the floor between the head and the hips)
+    check(m.chestZ > 0.f && m.chestZ < m.pelvisZ + 2.f,
+          "%s: the chest %.1f units over the floor (0 .. the pelvis's + 2)",
+          name,
+          m.chestZ);
     check(m.kneeZ < m.pelvisZ + 0.5f && m.footZ < m.pelvisZ + 0.5f && m.legSlope < 6.f,
           "%s: the legs flat: knees %.1f, feet %.1f units over the floor (at most the pelvis's %.1f + 0.5), steepest %.1f "
           "deg (< 6)",
@@ -592,6 +610,66 @@ void frame(const Body& b, const hands::State& s)
     g.posed = false;
 }
 
+// vr_prone_situp_test watch: a line every watchEvery frames of the drawn trunk's joints over the floor (the pelvis, the
+// spine, the chest, the neck, the head), each one's axis over the floor, the legs, and what placed them (lying, the
+// body's pitch and its target, the drawn roll and the back's share, the neck's bend); "watch: done" after watchLeft.
+void watchFrame(const Body& b, const hands::State& s)
+{
+    Game& g = game;
+    if (g.total++ % g.watchEvery == 0)
+    {
+        const float floor = floorUnder(s.playerOrigin);
+        const Hull  h     = hullNow();
+        const auto  z     = [&](int bone) { return b.bones[bone].pos.z - floor; };
+        const auto  el    = [&](int bone) { return elevation(b.bones[bone].rot[0]); };
+        // (Three short lines: the console wraps a long one, and run.sh's filter keeps whole lines.)
+        Con_Printf("situp_watch: f %d eye %.1f hp %.0f hr %.0f prone %d back %d lying %.2f ang %.1f tgt %.1f roll %.0f bs %.2f\n",
+                   g.total - 1,
+                   s.head.z - floor,
+                   s.headAngles.x,
+                   s.headAngles.z,
+                   h.prone ? 1 : 0,
+                   h.back ? 1 : 0,
+                   bodyPitch.lying,
+                   bodyPitch.angle,
+                   bodyPitch.target,
+                   proneroll::drawnRoll(),
+                   backShare());
+        Con_Printf(
+            "situp_watchz: f %d nz %.1f z pel %.1f spn %.1f chs %.1f nck %.1f hd %.1f thi %.1f %.1f kne %.1f %.1f "
+            "ft %.1f %.1f\n",
+            g.total - 1,
+            bodyPitch.neckShift.z,
+            z(Pelvis),
+            z(Spine),
+            z(Chest),
+            z(Neck),
+            z(Head),
+            z(ThighL),
+            z(ThighR),
+            z(CalfL),
+            z(CalfR),
+            z(FootL),
+            z(FootR));
+        const bodytrack::Trunk tr = bodytrack::trunk();
+        Con_Printf("situp_watche: f %d el pel %.0f spn %.0f chs %.0f nck %.0f thi %.0f %.0f | tracked %.2f tilt %.0f\n",
+                   g.total - 1,
+                   el(Pelvis),
+                   el(Spine),
+                   el(Chest),
+                   el(Neck),
+                   el(ThighL),
+                   el(ThighR),
+                   tr.weight,
+                   glm::degrees(tr.tilt));
+    }
+    if (g.total >= g.watchLeft)
+    {
+        g = Game{};
+        Con_Printf("situp_watch: done\n");
+    }
+}
+
 // vr_prone_situp_test [<step>]: a headset game (vrActive: the mock) on a map; with a step (0 .. the steps' count - 1),
 // it stops there with the pose held and takes a screenshot (the view from his eyes: liedown3's shots).
 void situpTest_f()
@@ -602,17 +680,39 @@ void situpTest_f()
         finish("no headset game here (the mock, a map)");
         return;
     }
+    game = Game{};
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "watch"))
+    {
+        // (liedown4: a take played meanwhile, his replay -- vr_motion_play <take>; no checks, the drawn trunk's joints)
+        game.on         = true;
+        game.watchEvery = Cmd_Argc() > 2 ? za::max(1, Q_atoi(Cmd_Argv(2))) : 6;
+        game.watchLeft  = Cmd_Argc() > 3 ? za::max(1, Q_atoi(Cmd_Argv(3))) : 72 * 60;
+        return;
+    }
+    // tracked (liedown4): the same steps with the mock's tracked body hung under the head (vr_bodytrack_synth 2, as a
+    // headset's body tracking that reads the lying body right: Quest 3's through Virtual Desktop); put back at the end.
+    int arg = 1;
+    if (Cmd_Argc() > arg && !q_strcasecmp(Cmd_Argv(arg), "tracked"))
+    {
+        game.tracked  = true;
+        game.synthWas = vr_bodytrack_synth.value;
+        Cvar_SetValueQuick(&vr_bodytrack_synth, 2.f);
+        arg++;
+    }
     proneroll::reset();
-    game      = Game{};
     game.on   = true;
-    game.hold = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, STEPS - 1) : -1;
+    game.hold = Cmd_Argc() > arg ? za::clamp(Q_atoi(Cmd_Argv(arg)), 0, STEPS - 1) : -1;
 }
 
 } // namespace
 
 void situpTestFrame(const Body& b, const hands::State& s)
 {
-    if (game.on)
+    if (game.on && game.watchEvery > 0)
+    {
+        watchFrame(b, s);
+    }
+    else if (game.on)
     {
         frame(b, s);
     }
