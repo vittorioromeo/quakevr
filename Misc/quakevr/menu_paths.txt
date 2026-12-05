@@ -10452,7 +10452,6 @@ vr_flat_visor_warp|1|Visor HUD Look|Visor Lens|Advanced Settings > Movement > Lo
 vr_flat_visor_sway|1|Visor HUD Look|Visor Sway|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Sway
 vr_flat_visor_edge|1|Visor HUD Look|Visor Edge Thickness|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Edge Thickness
 vr_flat_visor_bevel|1|Visor HUD Look|Visor Bevel|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Bevel
-vr_flat_visor_sheen|1|Visor HUD Look|Visor Sheen|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Sheen
 vr_flat_visor_glow_outer|1|Visor HUD Look|Visor Outer Glow|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Outer Glow
 vr_flat_visor_glow_inner|1|Visor HUD Look|Visor Inner Glow|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Inner Glow
 vr_flat_visor_glow_width|1|Visor HUD Look|Visor Glow Width|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Glow Width

@@ -5322,7 +5322,6 @@ QVR_CVAR(vr_flat_visor_warp, "-0.08", CVAR_ARCHIVE)     // the visor's lens: the
 QVR_CVAR(vr_flat_visor_zoom, "0.94", CVAR_ARCHIVE)        // the whole visor zoomed about the screen's middle before the lens: over 1 the panels further off the edges (less of their empty face seen), under 1 further in (0.85 .. 1.2; past about 1.08 the small side mounts slide off; a barrel lens pairs with a little over 1, a pincushion one with a little under)
 QVR_CVAR(vr_flat_visor_depth, "1", CVAR_ARCHIVE)       // the panels' depth: a back plate a little behind each face that lags the sway, the contents a touch behind the glass (0 flat .. 3)
 QVR_CVAR(vr_flat_visor_bevel, "1.5", CVAR_ARCHIVE)       // the frames lit from above (brighter on top, darker below) with a thin inner highlight (0 flat .. 2)
-QVR_CVAR(vr_flat_visor_sheen, "0.5", CVAR_ARCHIVE)       // the glass's sheen down each face and a soft glint across its contents (0 none .. 3)
 QVR_CVAR(vr_flat_visor_glow_outer, "0.35", CVAR_ARCHIVE) // a glow outside each frame, in its colour (red with the low-health pulse) (0 none .. 2)
 QVR_CVAR(vr_flat_visor_glow_inner, "0.25", CVAR_ARCHIVE) // and inside it (0 none .. 2)
 QVR_CVAR(vr_flat_visor_glow_width, "8", CVAR_ARCHIVE)  // the glows' width, pixels at 1080p (scaled with the screen; 1 .. 60)
@@ -5332,7 +5331,7 @@ QVR_CVAR(vr_flat_visor_scanline_speed, "6", CVAR_ARCHIVE) // how fast the scanli
 QVR_CVAR(vr_flat_visor_ss, "2", CVAR_ARCHIVE)          // the visor drawn at this many times the screen's resolution and brought down (smooth edges: 1 .. 4; its frame lines are antialiased at 1 too)
 QVR_CVAR(vr_flat_visor_cache, "1", CVAR_NONE)         // debug: 1 the panels and the layer drawn again only when what they show changes; 0 every frame (Debug > Profiling: the cost of drawing them)
 QVR_CVAR(vr_flat_visor_panels, "127", CVAR_ARCHIVE)    // the visor's panels shown, a bit each: 1 health, 2 the bars and ammo grid, 4 the left hand, 8 the right hand, 16 the log, 32 the left side (keys), 64 the right side (powerups); 127 all
-QVR_CVAR(vr_flat_visor_frame, "1", CVAR_ARCHIVE)        // the visor's glass: a faint dark rim at the screen's edges and a reflection streak (0 none .. 3)
+QVR_CVAR(vr_flat_visor_frame, "1", CVAR_ARCHIVE)        // the visor's glass: a faint dark rim at the screen's edges, no glare (0 none .. 3)
 QVR_CVAR(vr_flat_visor_damage, "2", CVAR_ARCHIVE)       // a hit glitches the panels for a moment, more for more damage (0 never .. 2)
 QVR_CVAR(vr_flat_visor_fog, "1", CVAR_ARCHIVE)          // under water the visor's edges fog up, clearing over vr_flat_visor_fog_clear seconds after surfacing (0 never .. 2)
 QVR_CVAR(vr_flat_visor_fog_clear, "1.5", CVAR_ARCHIVE)  // seconds the visor's fog takes to clear after surfacing (0.2..10)

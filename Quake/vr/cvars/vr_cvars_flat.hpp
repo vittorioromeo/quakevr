@@ -198,7 +198,6 @@ extern cvar_t vr_flat_visor_warp;
 extern cvar_t vr_flat_visor_zoom;
 extern cvar_t vr_flat_visor_depth;
 extern cvar_t vr_flat_visor_bevel;
-extern cvar_t vr_flat_visor_sheen;
 extern cvar_t vr_flat_visor_glow_outer;
 extern cvar_t vr_flat_visor_glow_inner;
 extern cvar_t vr_flat_visor_glow_width;

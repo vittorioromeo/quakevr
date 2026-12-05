@@ -256,7 +256,6 @@
         header("Frames and Glow"),
         row(opt::vr_flat_visor_edge),
         row(opt::vr_flat_visor_bevel),
-        row(opt::vr_flat_visor_sheen),
         row(opt::vr_flat_visor_glow_outer),
         row(opt::vr_flat_visor_glow_inner),
         row(opt::vr_flat_visor_glow_width),
