@@ -6,4 +6,4 @@ start -238.4 2349 -136 -130
 god
 notarget
 spawn "Large Crate" 46 -2
-hint The light is behind you: your shadow falls on the crate ahead as on the floor, and moves with you (Graphics > Shadows > Map Shadows on Models: Off puts it back under the crate). Step aside, crouch, wave your arms over the crate.
+hint The light is behind you: your shadow falls on the crate ahead as on the floor, and moves with you (Advanced Settings > Graphics > Shadows > Map Shadows on Models: Off puts it back under the crate). Step aside, crouch, wave your arms over the crate.
