@@ -28,29 +28,33 @@
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
+#include <glm/common.hpp> // (vr_menu_colour.inc)
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
-#include "q_stdinc.h"        /* (the C library its included pieces call) */
-#include "gl_texmgr.h"       // (its .inc files)
-#include "progs.h"           // (its .inc files)
-#include "q_items.h"         // (its .inc files)
-#include "q_limits.h"        // (its .inc files)
-#include "q_sound.h"         // (its .inc files)
-#include "server.h"          // (its .inc files)
-#include "vid.h"             // (its .inc files)
-#include "vr_ad.hpp"         // (its .inc files)
-#include "vr_alloccount.h"   // (its .inc files)
-#include "vr_gfx.hpp"        // (its .inc files)
-#include "vr_gfxpresets.hpp" // (its .inc files)
-#include "vr_mapindex.hpp"   // (its .inc files)
-#include "vr_mapinstall.hpp" // (its .inc files)
-#include "vr_menupaint.hpp"  // (its .inc files)
-#include "vr_panel.hpp"      // (its .inc files)
-#include "vr_quoth.hpp"      // (its .inc files)
-#include "vr_ragtool.hpp"    // (its .inc files)
-#include "vr_slipseer.hpp"   // (its .inc files)
-#include "vr_textedit.h"     // (its .inc files)
+#include "q_stdinc.h"                   /* (the C library its included pieces call) */
+#include "gl_texmgr.h"                  // (its .inc files)
+#include "progs.h"                      // (its .inc files)
+#include "q_items.h"                    // (its .inc files)
+#include "q_limits.h"                   // (its .inc files)
+#include "q_sound.h"                    // (its .inc files)
+#include "server.h"                     // (its .inc files)
+#include "vid.h"                        // (its .inc files)
+#include "vr_ad.hpp"                    // (its .inc files)
+#include "vr_alloccount.h"              // (its .inc files)
+#include "vr_gfx.hpp"                   // (its .inc files)
+#include "vr_gfxpresets.hpp"            // (its .inc files)
+#include "vr_mapindex.hpp"              // (its .inc files)
+#include "vr_mapinstall.hpp"            // (its .inc files)
+#include "vr_menupaint.hpp"             // (its .inc files)
+#include "vr_color.hpp"                 // (vr_menu_colour.inc)
+#include "vr_hue.hpp"                   // (vr_menu_colour.inc's test)
+#include "cvars/vr_cvars_humstudio.hpp" // (vr_menu_colour.inc)
+#include "vr_panel.hpp"                 // (its .inc files)
+#include "vr_quoth.hpp"                 // (its .inc files)
+#include "vr_ragtool.hpp"               // (its .inc files)
+#include "vr_slipseer.hpp"              // (its .inc files)
+#include "vr_textedit.h"                // (its .inc files)
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -5533,6 +5537,7 @@ void drawArrowChar(int x, int y)
 }
 
 #include "vr_menu_icons.inc"
+#include "vr_menu_colour.inc" // (the colour picker rows)
 
 void drawItemLooked(const Item& item, int y, float open, bool selected);
 
@@ -5952,6 +5957,13 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
             const int   past  = item.negativeLabel && value < 0.f ? 0 : pastEnd(item, value);
             char        tinted[64];
             const char* text = past ? COM_TintString(buf, tinted, sizeof(tinted)) : buf;
+            if (const ColourRow* colour = colourRowOf(item.cvar)) // (a colour setting: its picker, vr_menu_colour.inc)
+            {
+                drawColourSlider(item, *colour, midPos, y8, value, text);
+                right  = midPos + colourTextOffset + 8 * static_cast<int>(ZA_STRLEN(buf));
+                widest = midPos + colourTextOffset + 8 * widestSliderText(item);
+                break;
+            }
             if (!menuui::drawSlider(midPos, y8, range, past, text))
             {
                 M_DrawSlider(midPos, y8, CLAMP(0.f, range, 1.f), text);
@@ -8547,6 +8559,7 @@ namespace
 } // namespace
 
 #include "vr_menu_instances.inc"
+#include "vr_menu_colour_test.inc" // (vr_menu_colour_test)
 namespace
 {
 void savePositions();
