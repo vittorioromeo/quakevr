@@ -288,6 +288,8 @@ vr_grass_shadows|0|Options - Display and Graphics|Grass Shadows|Options > Displa
 vr_moss|0|Options - Display and Graphics|Hanging Moss|Options > Display and Graphics > Hanging Moss
 vr_amb_shafts|0|Options - Display and Graphics|Light Shafts|Options > Display and Graphics > Light Shafts
 vr_amb_motes|0|Options - Display and Graphics|Dust Motes|Options > Display and Graphics > Dust Motes
+vr_amb_webs|0|Options - Display and Graphics|Cobwebs|Options > Display and Graphics > Cobwebs
+vr_amb_flies|0|Options - Display and Graphics|Flies|Options > Display and Graphics > Flies
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
@@ -6084,6 +6086,33 @@ vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > 
 vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
 vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
 vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
+vr_amb_webs_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
+vr_amb_webs_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
+vr_amb_webs_alpha|2|Tunables|Opacity|Advanced Settings > Debug > Tunables > Opacity
+vr_amb_webs_bright|2|Tunables|Strand Brightness|Advanced Settings > Debug > Tunables > Strand Brightness
+vr_amb_webs_dark|2|Tunables|Darkness Needed|Advanced Settings > Debug > Tunables > Darkness Needed
+vr_amb_webs_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
+vr_amb_webs_spacing|2|Tunables|Spacing|Advanced Settings > Debug > Tunables > Spacing
+vr_amb_webs_corners|2|Tunables|Corners|Advanced Settings > Debug > Tunables > Corners
+vr_amb_webs_doors|2|Tunables|Door Frames|Advanced Settings > Debug > Tunables > Door Frames
+vr_amb_webs_beams|2|Tunables|Between Beams|Advanced Settings > Debug > Tunables > Between Beams
+vr_amb_webs_sway|2|Tunables|Sway|Advanced Settings > Debug > Tunables > Sway
+vr_amb_webs_tear|2|Tunables|Tearing|Advanced Settings > Debug > Tunables > Tearing
+vr_amb_webs_hole|2|Tunables|Tear: Hole Size|Advanced Settings > Debug > Tunables > Tear: Hole Size
+vr_amb_webs_flutter|2|Tunables|Tear: Flutter Time|Advanced Settings > Debug > Tunables > Tear: Flutter Time
+vr_amb_webs_burn|2|Tunables|Burn Radius|Advanced Settings > Debug > Tunables > Burn Radius
+vr_amb_flies_delay|2|Tunables|Delay|Advanced Settings > Debug > Tunables > Delay
+vr_amb_flies_count|2|Tunables|Flies per Swarm|Advanced Settings > Debug > Tunables > Flies per Swarm
+vr_amb_flies_swarms|2|Tunables|Most Swarms|Advanced Settings > Debug > Tunables > Most Swarms
+vr_amb_flies_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
+vr_amb_flies_radius|2|Tunables|Swarm Radius|Advanced Settings > Debug > Tunables > Swarm Radius
+vr_amb_flies_speed|2|Tunables|Speed|Advanced Settings > Debug > Tunables > Speed
+vr_amb_flies_scatter|2|Tunables|Scatter Distance|Advanced Settings > Debug > Tunables > Scatter Distance
+vr_amb_flies_settle|2|Tunables|Settle Time|Advanced Settings > Debug > Tunables > Settle Time
+vr_amb_flies_near|2|Tunables|Keep From Eyes|Advanced Settings > Debug > Tunables > Keep From Eyes
+vr_amb_flies_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
+vr_amb_flies_volume|2|Tunables|Buzz Volume|Advanced Settings > Debug > Tunables > Buzz Volume
+vr_amb_flies_gibs|2|Tunables|On Gibs|Advanced Settings > Debug > Tunables > On Gibs
 vr_amb_shafts_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
 vr_amb_shafts_sky|2|Tunables|Sky Openings|Advanced Settings > Debug > Tunables > Sky Openings
 vr_amb_shafts_static|2|Tunables|Torches and Spot Lights|Advanced Settings > Debug > Tunables > Torches and Spot Lights
@@ -7694,6 +7723,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
+|2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable
@@ -11121,6 +11151,19 @@ vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug
 |2|Ambient - Dust Motes|Go to a Torch|Advanced Settings > Debug > Ambient > Dust Motes > Go to a Torch
 |2|Ambient - Dust Motes|Go to Lava|Advanced Settings > Debug > Ambient > Dust Motes > Go to Lava
 |2|Ambient - Dust Motes|Test|Advanced Settings > Debug > Ambient > Dust Motes > Test
+@page|2|Ambient - Cobwebs and Flies||Advanced Settings > Debug > Ambient > Cobwebs and Flies
+vr_amb_webs_show|2|Ambient - Cobwebs and Flies|Cobwebs: Show Them|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Show Them
+|2|Ambient - Cobwebs and Flies|Cobwebs: Go to the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Go to the Nearest
+|2|Ambient - Cobwebs and Flies|Cobwebs: Go to a Door Frame's|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Go to a Door Frame's
+|2|Ambient - Cobwebs and Flies|Cobwebs: Go to a Beam Gap's|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Go to a Beam Gap's
+|2|Ambient - Cobwebs and Flies|Cobwebs: Tear the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Tear the Nearest
+|2|Ambient - Cobwebs and Flies|Cobwebs: Burn the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Burn the Nearest
+|2|Ambient - Cobwebs and Flies|Cobwebs: Info|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Info
+|2|Ambient - Cobwebs and Flies|Cobwebs Test|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs Test
+vr_amb_flies_show|2|Ambient - Cobwebs and Flies|Flies: Show Them|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Show Them
+|2|Ambient - Cobwebs and Flies|Flies: Grunt Corpse Ahead|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Grunt Corpse Ahead
+|2|Ambient - Cobwebs and Flies|Flies Test|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies Test
+|2|Ambient - Cobwebs and Flies|Reset This Page|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Reset This Page
 @page|2|Ambient - Moss||Advanced Settings > Debug > Ambient > Moss
 |2|Ambient - Moss|Moss: Info|Advanced Settings > Debug > Ambient > Moss > Moss: Info
 |2|Ambient - Moss|Moss: Go to It|Advanced Settings > Debug > Ambient > Moss > Moss: Go to It

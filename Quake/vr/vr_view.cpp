@@ -138,6 +138,7 @@
 #include "vr_goresound.hpp"
 #include "vr_grasssound.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_amb_webs.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_meleehud.hpp"
@@ -7989,6 +7990,7 @@ extern "C" void VR_SetupViewEntities()
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
         grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
         grass::grasshands::frame(s, entities().weapon); // your hands bending the grass (vr_grasshands.cpp)
+        ambwebs::handsFrame(s.valid, s.pos[0], s.pos[1]); // your hands tearing cobwebs, scattering flies (vr_amb_webs.cpp)
     }
 
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.

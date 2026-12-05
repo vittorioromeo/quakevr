@@ -103,6 +103,8 @@ extern "C"
                          float        radius,
                          float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
     void VR_GrassBurn(const vec3_t pos, float scale); // cl_tent.c: an explosion burns the grass under it (vr_grassburn.cpp)
+    void VR_AmbWebsHit(const vec3_t pos, float radius, qboolean burn); // cl_tent.c: an explosion burns the cobwebs near
+                                                                       // it, a shot's impact tears one (vr_amb_webs.cpp)
     void VR_MossBurn(const vec3_t pos,
                      float        scale); // cl_tent.c: an explosion burns the hanging moss near it (vr_amb_moss.cpp)
     void VR_WaterView(int contents, int* waterwarp); // R_SetupView, after r_waterwarp: the liquids' look this view (the

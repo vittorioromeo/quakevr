@@ -24273,6 +24273,77 @@ The coordinator's round-6 calls: simplify instead of adding rules.
 - **Open**: test 95's regrab/pull-across path is flaky run to run (one in eight). A wider shot of the grunt would need
   the test to turn the mock's head down.
 - **After merging origin/next** (849868ccb): test 95 seeds 1-3 31/0; unseeded 30/1 (the re-grabbed pull-out's hilt -0.3 u, after the capsule's window: the flaky path above).
+
+## ambwebs: cobwebs in dark corners, door frames and beam gaps; flies round corpses and gibs (branch agent/ambwebs, 2026-12-05)
+
+His request (brief_ambwebs, the ambient effects' common brief): cobwebs that tear and burn, flies that scatter and settle,
+each its own Off/Low/Medium/High row, tunable, cheap like the grass.
+
+- **Settings**: Options > Display and Graphics > Ambient (a new group): Cobwebs (`vr_amb_webs`) and Flies (`vr_amb_flies`),
+  0 Off .. 3 High; Medium on PC, Low on the Quest (both cost next to nothing: below). Tunables: Debug > Tunables >
+  Graphics > Ambient > Cobwebs / Flies (`vr_amb_webs_*`, `vr_amb_flies_*`, 27 rows). Debug > Ambient: counts, cost, Show
+  Them (solid green/red webs, big red flies), go to the nearest web (of a kind), tear / burn the nearest, a grunt corpse
+  ahead, the two tests.
+- **Cobwebs** (`vr_amb_webs.cpp`): placed once a map (prewarm "cobwebs", 7-9 ms on e1m2) from the world's face corners,
+  grouped by position with the faces meeting there: a ceiling and two walls, concave (short traces from just inside hit
+  all three) get a corner web (a triangle across the corner, its hub in the middle); a ceiling, a jamb and the wall's face
+  turning away (an opening's top corner) a door-frame web (a quarter web fanning from the corner, in the opening's face);
+  a ceiling edge with a facing wall 10..64 units across, both walls still there a few units down, a hanging sheet. Kept
+  where the baked light is dark enough (`vr_amb_webs_dark` 0.55; old stone, wood, brick and dark textures (mean palette
+  brightness < 0.2) allow twice it, unnamed ones 1.5x, metal/tech 1x), then by a hash of the map name and the corner
+  against the density (Low 0.45, Medium 1, High 1.6), then spaced (`vr_amb_webs_spacing` 72) in a random but fixed
+  order; every web's middle and corners checked in the open. Same map and settings: the same webs (hash) on every
+  client. e1m2 at Medium: 268 (101 corners, 153 door frames, 14 beam gaps).
+- Drawn in the translucent pass (top of VR_DrawSceneTranslucent, each eye's own view in single-pass stereo as the grass)
+  as **one draw**: each web near enough (`vr_amb_webs_distance` 1100, faded) and in view (R_CullBox with a margin for
+  the other eye) built on the CPU once a frame as a small grid (Low 2, Medium 4, High 6 across: 12/48/108 vertices),
+  sagging, drifting (`vr_amb_webs_sway`), lit per vertex by its ceiling's lightmap at its styles' levels now plus the
+  dynamic lights (a spot's cone: the torch lights only what is in its beam), a light floor (0.22) so threads show a
+  little in the dark. Program `glprogs.ambwebs` (gl_shaders.h, its own; fog, scene tone), GLES 3.0 safe (checked with
+  -glescompat). Atlas 256 x 64 drawn at start from the palette's greys (a hub web, a quarter web, a sheet, a speck),
+  nearest magnification (pixel threads), mipmapped.
+- **Tearing**: you (body as three spheres, head), your hands (vr_view.cpp's hands, VR and flat), and every alias-model
+  entity seen moving (monsters, players, shots, gibs) are swept from their last frame's place; a sweep within its radius
+  of a web tears it there: a hole (`vr_amb_webs_hole` of its size plus the passer's) opens in 0.12 s, the pieces round it
+  flutter (`vr_amb_webs_flutter` 2.5 s) then hang lower, torn for the map. Shots' impacts (cl_tent.c TE_SPIKE,
+  SUPERSPIKE, GUNSHOT) tear one they hit. **Burning**: explosions (TE_EXPLOSION, EXPLOSION2) burn webs within
+  `vr_amb_webs_burn` 120; flames seen (flame*.mdl, lavaball) within a third of it: a glow runs across at 160 u/s, then
+  gone. Webs by a torch's flame from the start are simply never shown. Client state (MP: from what each client sees);
+  a load or a new map starts whole. Not the grass burn map: it only keeps grass chunks.
+- **Flies** (`vr_amb_flies.cpp`): a body is a monster's or player's model (gibs and heads too, `vr_amb_flies_gibs`) whose
+  place and frame have not changed for `vr_amb_flies_delay` 4 s (dead; idle monsters animate). Its swarm (Low 5, Medium
+  8, High 12 flies; a gib about half) comes a fly every 0.45 s. Each fly's place is a function of the swarm's seed and the
+  time (loops, darts, now and then a landing on the body): no simulation. Something moving within
+  `vr_amb_flies_scatter` 56 (you, your hands, a monster, a shot) or the body moved scatters them (wide and up), back
+  over `vr_amb_flies_settle` 4 s. Gone when the body becomes another model (gibbed: the head is a new body), moves 40+
+  away, or is not seen where it would be (a line of sight to it: removed, not just out of the PVS). The nearest Low 4 /
+  Medium 8 / High 16 swarms drawn as specks facing the view (at least ~1.5 px, fainter smaller), never nearer the eyes
+  than `vr_amb_flies_near` 10. The two nearest within 420 units buzz: `vr/amb/flies.wav` (synthesised,
+  `Misc/quakevr/make_amb_sounds.py`, SOUNDS_OURS.md), re-triggered end to end, `vr_amb_flies_volume` 0.22.
+- **Cost** (low-impact mode runs: his game was up, so no GPU timer numbers; `vr_amb_webs_info`): webs CPU 0.010-0.023 ms a
+  frame with 1-49 webs drawn (e1m2 hall: 29 webs, 1488 vertices; e4m1 start: 49, 2736), memory 0.13-0.21 MB (webs +
+  atlas). GPU: one blended draw of 1.5-3k vertices of small thin triangles; not measured with a timer query (todo with
+  `--exclusive` and the profiler's "vr cobwebs" / "vr flies" scopes, both QVR_GPU_PROFILE'd). Flies: a few hundred
+  vertices at most, CPU a loop over the bodies seen.
+- **Tests**: `vr_amb_webs_test [map]` (e1m2 12/0, e4m1 flat 12/0): placed, in the open, drawn in front of you, a shot's
+  sweep tears it where it went, its pieces still drawn after the flutter, the player's body (noclip setpos steps)
+  tears another, an explosion burns one and it is gone, the same hash on a reload with every web whole, Off frees
+  everything. `vr_amb_flies_test [map]` (e1m1 8/0): no swarm at start; a grunt killed (vr_test_spawn 0, impulse 241,
+  vr_test_kill 1): its swarm after the delay (5.6 s with its death), every fly drawn, settled flies within 1.6 radii,
+  you coming near scatters them, they settle, `vr_scene_clean corpses` takes the swarm, Off frees everything. Both end
+  on their verdict line (-QuitOn).
+- Scenes: `amb_webs_e1m2` (e1m2's first hall, torch lit), `amb_flies_e1m1` (a grunt killed ahead). Review shots:
+  review/amb_webs/ (flat Off/On on e1m2, e2m2, e4m1; VR mock e1m2; e1m2 crops).
+- Not done: GPU timer numbers; a multiview (vr_stereo_single 1) run (the draw follows the grass's phase rule); the
+  burn map's own burns (grass-only) do not reach webs (explosions and flames are hooked directly).
+- **Follow-up (before the ship)**: merged with ambmoss: one "Ambient" group in Options > Display and Graphics (Hanging
+  Moss, Cobwebs, Flies); the debug page is now Debug > Ambient > Cobwebs and Flies beside Moss; menu_paths.txt
+  regenerated. Door-frame webs halved: their chance 0.45 to 0.13 (0.22 gave 107, as the spacing thins fewer of them):
+  e1m2 now 186 webs (101 corners, 70 door frames, 15 beam gaps; was 153 door frames). Multiview runs
+  (`vr_stereo_single 1`): webs e1m2 12/0, flies e1m1 8/0 three times; single-pass flies 8/0. Flies' "swarm gone with
+  its body" failed once after the merge: the in-sight trace now tries two heights (a body low on the floor grazed it)
+  and the test waits on the swarm going (2 s give-up, a diagnostic line) instead of a fixed 36 frames.
+  `Misc/quakevr/tunables_test.sh`: 15/0 stages. GPU timing left to the profiling pass.
 ## ropecut3: chain bunching, the rest: the swing capped under the top, spacing after the world, the test's catches (branch agent/ropecut2, 2026-12-05)
 
 Continues "ropecut2" above (its Open list).
