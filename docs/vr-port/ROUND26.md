@@ -24098,3 +24098,36 @@ The coordinator's round-6 calls: simplify instead of adding rules.
 - **Open**: test 95's regrab/pull-across path is flaky run to run (one in eight). A wider shot of the grunt would need
   the test to turn the mock's head down.
 - **After merging origin/next** (849868ccb): test 95 seeds 1-3 31/0; unseeded 30/1 (the re-grabbed pull-out's hilt -0.3 u, after the capsule's window: the flaky path above).
+## ropecut3: chain bunching, the rest: the swing capped under the top, spacing after the world, the test's catches (branch agent/ropecut2, 2026-12-05)
+
+Continues "ropecut2" above (its Open list).
+- **Pumped over the top: capped, not slack-modelled** (vr_climbrope.cpp layRider): his weight's swing rises no higher
+  than riderTopGap (4 units) under the chain's top; at the cap its rise is stopped (bobPrev.z raised with it), so he
+  falls back inside the swing's circle as a swing pumped to the horizontal jerks. Chosen over a slack model (a body
+  above the anchor with the line hanging in a loop): the laid-line rider has no slack shape to draw, and a cap reads
+  natural (a pumped swing tops out level with its anchor). Seed 1's over-the-top (bob z 479 over the top's 438,
+  wrapped round the winch housing, the tail bunched on a truss, 0.000) no longer happens.
+- **Spacing after verlet::collide** (keepSpacing, chains only, not poles or loose pieces): after the world's pushes,
+  each free piece is kept at least chainAfterLeast (0.9) of its rest, from the top down: a point too near the one above
+  it moved on away from it (or along the piece above) if both lines are clear, no speed from the move. The first free
+  point is limited against the last laid one this way (the boundary piece, 0.58-0.60 before).
+- **Laid points past his weight at a wall** (layRider's spacing guard): where the way to a point's place on his line
+  runs into the world, it is put along the wall (the way projected on its face) or down it, instead of left on the
+  same spot as the one above (seen on a later seed-2 path: p18 and p19 at one spot past the bob, 0.000).
+- All three are off with `vr_chain_ride_test ... off` (rideSlackKept), as ropecut2's.
+- **The test's catches** (vr_climbrope_ridetest.inc rideCatch): the drop lets go only once his swing is under 60
+  units/s (3 s at most) and with 120 units of chain under his lowest hand (else he climbs up it hand over hand first,
+  at most 10 times); it waits out the climb's regrab delay (0.4 s: no hold could be taken before it, the main reason
+  catches missed); the hand follows the chain's point nearest over his head (at his shoulders, the shoulder holsters
+  won the grip: 5-7 presses at 7 units took nothing), the grip pressed when it is within 36 units, again every 4
+  frames, for 36 frames. The first under-limit frame now dumps the chain (was: under 0.3 only).
+- **Numbers** (60 s, Release, fast mode): fix on, seeds 1/2/3: shortest piece 0.649 / 0.900 / 0.902, laid links'
+  closest 1.74 / 2.00 / 1.90, catches 3 of 6 / 2 of 7 / 3 of 11: 6/0 each. `off`: seed 1 0.000 (frame 1019, the
+  over-the-top, 4/2), seed 3 0.505 (5/1), seed 2 0.970 6/0 (its path no longer meets a bunching). Before (276f1666d,
+  fix on): 0.000 / 0.597 / 0.900, 0-1 catches a run (3/3, 4/2, 5/1).
+- **Suites** (fix on): vr_rope_wall_test vrropesdemo_swing VR 6/0, vrropesdemo_cutahead VR 5/0, vrropesdemo_tarzan flat
+  7/0; vr_rope_touch_test 26/0; vr_rope_cut_test 27/0; rope_climb_test.sh all 17 plays pass (the monkey plays
+  monkey_drop/jump/keep/support and pole_monkey among them); mp_ropes 10/0 (7/2 known on next). All pass, so origin/next
+  was not built for a side-by-side (the rules: only when a targeted test fails); next's numbers are ropecut2's above.
+- **Open**: the catch rate is 2-3 a run (the check wants 2): most misses are the chain swung 50-130 units away by the
+  time the regrab delay ends. The cap is a hard height: a swing pumped right up to it stops rising abruptly.
