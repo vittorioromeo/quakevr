@@ -29,8 +29,8 @@ done
 for id in $PKG; do
     check $(hasnt "^SCNERR|$id|.*no map maps/") "$id: no 'no map' error"
     if [ "$MODE" = absent ]; then
-        check $(has "^SCNSKIP|$id|.*is not installed: install it from the Map Library") "$id says which package to install"
-        check $(has "^SCNRUN|$id|SKIP|.*Map Library package") "$id skipped (not failed), naming its package"
+        check $(has "^SCNSKIP|$id|.*is not installed: install it from Download Maps") "$id says which package to install"
+        check $(has "^SCNRUN|$id|SKIP|.*Download Maps package") "$id skipped (not failed), naming its package"
         check $(hasnt "^SCNERR|$id|") "$id: no error"
     else
         check $(has "^SCNOK|$id|") "$id read"

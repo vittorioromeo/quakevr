@@ -26,7 +26,8 @@ extern int m_singleplayer_cursor, m_multiplayer_cursor; // (menu.c, below: Singl
 // QVR (mainmenusect, his feedback 2026-12-05 item 8 and its mockup): the rows in sections, each under a header (a caret,
 // its name in capitals, a red rule) that folds it away (a click or Enter on it, Left and Right too;
 // vr_menu_main_collapsed remembers which), in the mockup's order. Single Player's and Multiplayer's rows are here
-// (their pages are gone: M_Menu_SinglePlayer_f and M_Menu_MultiPlayer_f open this menu on their rows); Quit apart.
+// (their pages are gone: M_Menu_SinglePlayer_f and M_Menu_MultiPlayer_f open this menu on their rows); Quit last in
+// Settings & Custom Content (mainmenu3, his item 2).
 enum
 {
 	MAIN_HDR_RESUME,
@@ -51,12 +52,12 @@ enum
 	MAIN_VRADVANCED, // QVR: Advanced Settings (as the corner's button of that name)
 	MAIN_MAPLIBRARY, // QVR: Download Maps, the map browser (vr_menu_maps.inc)
 	MAIN_PLAYCUSTOM, // QVR: Play Custom Map, Ironwail's Levels (the maps installed)
-	MAIN_QUIT, // QVR: no Help/Ordering row
+	MAIN_QUIT, // QVR: no Help/Ordering row; Settings & Custom Content's last (mainmenu3, his item 2)
 
 	MAIN_ITEMS,
 };
 
-// QVR: the sections (vr_menu_main_collapsed's bits), each item's (-1: Quit, in none) and each one's header.
+// QVR: the sections (vr_menu_main_collapsed's bits), each item's and each one's header.
 enum
 {
 	MAIN_SECT_RESUME,
@@ -67,7 +68,7 @@ enum
 
 	MAIN_SECTIONS,
 };
-static const signed char m_main_section[MAIN_ITEMS] = {0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, -1};
+static const signed char m_main_section[MAIN_ITEMS] = {0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4};
 static const int m_main_headers[MAIN_SECTIONS] = {MAIN_HDR_RESUME, MAIN_HDR_FIRST, MAIN_HDR_SINGLE, MAIN_HDR_MULTI, MAIN_HDR_SETTINGS};
 
 // QVR: the rows as text, in the lettering of Quake's picture of them (gfx/mainmenu.lmp), cut from id's menu pictures
@@ -86,18 +87,30 @@ static const char *const m_main_labels[MAIN_ITEMS] =
 #define MAIN_HEADER_HEIGHT 16
 #define MAIN_ROW_HEIGHT 20
 
-// QVR: the headers' red (his mockup's rule and caret) and their letters' (a lighter red; white when selected).
-static const float m_main_red[3] = {0.80f, 0.08f, 0.16f};
-static const float m_main_header_text[3] = {1.f, 0.32f, 0.40f};
+// QVR: the headers' red (his mockup's rule and caret) and their letters' (a lighter red; white when selected); a pure
+// red, no blue in it (mainmenu3, his item 3: the letters' 1, 0.32, 0.40 looked pinkish).
+static const float m_main_red[3] = {0.78f, 0.06f, 0.03f};
+static const float m_main_header_text[3] = {0.96f, 0.16f, 0.08f};
+
+// QVR (mainmenu3, his item 4): how far each section is folded as drawn (0 open .. 1 folded), moved towards
+// vr_menu_main_collapsed's each frame drawn by the settings pages' fold step (VR_MenuFoldStep: vr_menu_fold_time), and
+// when it was last moved (realtime). Its rows' room closes eased, they fade as the pages' do (VR_MenuFoldFade).
+static struct
+{
+	float folded[MAIN_SECTIONS];
+	double stepped;
+} m_main_fold; // QVR: seat-shared: the one main menu's
 
 // QVR: vr_menu_main_collapsed as last read (M_Main_Layout), a bit a section.
 static int m_main_collapsed; // QVR: seat-shared: the one main menu's
 
 // QVR: the layout M_Main_Layout last made: each item's top (from the first's, unscrolled), the whole height, the height
 // shown (less: it scrolls) and the rows' spacing; m_main_scroll how far it is scrolled (from the first item's top).
+// sectEnd: each section's rows' bottom as they fold (what a folding section's rows are clipped to).
 static struct
 {
 	int y[MAIN_ITEMS];
+	int sectEnd[MAIN_SECTIONS];
 	int content;
 	int view;
 	int step;
@@ -153,6 +166,42 @@ static qboolean M_Main_Shown (int item)
 	return M_Main_Offered (item) && (M_Main_IsHeader (item) || !M_Main_Folded (m_main_section[item]));
 }
 
+// QVR (mainmenu3): how far open an item's section is as drawn (0 folded .. 1; a header 1), and eased (its rows' room).
+static float M_Main_Open (int item)
+{
+	return M_Main_IsHeader (item) ? 1.f : 1.f - m_main_fold.folded[m_main_section[item]];
+}
+
+static float M_Main_OpenEased (int item)
+{
+	const float t = M_Main_Open (item);
+	return t * t * (3.f - 2.f * t);
+}
+
+// QVR (mainmenu3): whether an item is laid out and drawn: shown, or its section folding or opening (fading).
+static qboolean M_Main_Drawn (int item)
+{
+	return M_Main_Offered (item) && M_Main_Open (item) > 0.f;
+}
+
+// QVR (mainmenu3): whether a section is folding or opening as drawn.
+static qboolean M_Main_Folding (int section)
+{
+	return m_main_fold.folded[section] != (M_Main_Folded (section) ? 1.f : 0.f);
+}
+
+// QVR (mainmenu3): each section moved towards folded or open, at most once a frame; opened (M_Menu_Main_f): as it is.
+static void M_Main_StepFolds (qboolean snap)
+{
+	const float dt = (float) (realtime - m_main_fold.stepped);
+	int s;
+
+	m_main_fold.stepped = realtime;
+	for (s = 0; s < MAIN_SECTIONS; s++)
+		m_main_fold.folded[s] = snap ? (M_Main_Folded (s) ? 1.f : 0.f)
+			: 1.f - VR_MenuFoldStep (1.f - m_main_fold.folded[s], M_Main_Folded (s) ? 0.f : 1.f, dt);
+}
+
 // QVR: item `item`'s label (0 up), NULL when the menu does not offer it or past the last (vr_menu_quick_test:
 // vr_menu_instances.inc); a folded section's rows still named.
 const char *M_Main_ShownRow (int item)
@@ -170,8 +219,8 @@ static int m_main_top = 4;
 // drawn (its room reclaimed).
 #define MAIN_TITLE_SPACE 4
 
-// QVR: the sections' spacing: Quake's 20 between rows, a gap (vr_menu_main_gap) above each header but the first and
-// above Quit, half one above Download Maps (his mockup); where the canvas is too short for them all (a flat screen's 200
+// QVR: the sections' spacing: Quake's 20 between rows, a gap (vr_menu_main_gap) above each header but the first, half
+// one above Download Maps (his mockup) and Quit (Settings' last: mainmenu3, his item 2); where the canvas is too short for them all (a flat screen's 200
 // rows, the headset's panel at Menu Height 1) the gaps closer first (to 4), then the rows (to 16), then it scrolls
 // (m_main_scroll, a scrollbar right of the rows). In the headset the whole panel's height is theirs and the menu is
 // centred in it when it fits (m_main_top).
@@ -179,7 +228,7 @@ void M_Main_Layout (int *step, int *gap)
 {
 	drawtransform_t transform;
 	float left, top, right, bottom, sx, sy;
-	int rows = 0, headers = 0, gaps = 0, halves = 0, i, avail, height, gapMax, gapMin, fixed, y, last = MAIN_QUIT;
+	int rows = 0, headers = 0, gaps = 0, halves = 0, i, avail, height, gapMax, gapMin, fixed, y, end;
 	qboolean centred = VR_MenuCanvas (&sx, &sy), first = true;
 
 	m_main_collapsed = (int) Cvar_VariableValue ("vr_menu_main_collapsed");
@@ -191,10 +240,9 @@ void M_Main_Layout (int *step, int *gap)
 			headers++;
 		else
 			rows++;
-		gaps += !first && (M_Main_IsHeader (i) || i == MAIN_QUIT);
-		halves += !first && i == MAIN_MAPLIBRARY;
+		gaps += !first && M_Main_IsHeader (i);
+		halves += !first && (i == MAIN_MAPLIBRARY || i == MAIN_QUIT);
 		first = false;
-		last = i;
 	}
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
@@ -214,22 +262,38 @@ void M_Main_Layout (int *step, int *gap)
 	if (fixed + (rows - 1) * 20 + gaps * *gap + halves * (*gap / 2) > avail && rows > 1)
 		*step = CLAMP (16, (avail - fixed - gaps * *gap - halves * (*gap / 2)) / (rows - 1), 20);
 
+	// QVR (mainmenu3): the spacing above as the fitting for the sections' state wants it (above); a folding section's
+	// rows' room (and its half gaps) as far open as it is drawn, eased
 	y = 0;
 	first = true;
+	end = 0;
 	for (i = 0; i < MAIN_ITEMS; i++)
 	{
+		const float open = M_Main_OpenEased (i);
 		m_main_lay.y[i] = y;
-		if (!M_Main_Shown (i))
+		if (!M_Main_Drawn (i))
 			continue;
-		if (!first && (M_Main_IsHeader (i) || i == MAIN_QUIT))
+		if (!first && M_Main_IsHeader (i))
 			y += *gap;
-		if (!first && i == MAIN_MAPLIBRARY)
-			y += *gap / 2;
+		if (!first && (i == MAIN_MAPLIBRARY || i == MAIN_QUIT))
+			y += Q_rint ((float) (*gap / 2) * open);
 		m_main_lay.y[i] = y;
-		y += M_Main_IsHeader (i) ? MAIN_HEADER_HEIGHT : *step;
+		if (M_Main_IsHeader (i))
+		{
+			y += MAIN_HEADER_HEIGHT;
+			end = q_max (end, y);
+			m_main_lay.sectEnd[m_main_section[i]] = y;
+		}
+		else
+		{
+			const int bottom = y + Q_rint (MAIN_ROW_HEIGHT * open); // (the last row's letters kept inside)
+			y += Q_rint ((float) *step * open);
+			end = q_max (end, bottom);
+			m_main_lay.sectEnd[m_main_section[i]] = q_max (m_main_lay.sectEnd[m_main_section[i]], bottom);
+		}
 		first = false;
 	}
-	m_main_lay.content = m_main_lay.y[last] + (M_Main_IsHeader (last) ? MAIN_HEADER_HEIGHT : MAIN_ROW_HEIGHT);
+	m_main_lay.content = q_max (end, MAIN_ROW_HEIGHT);
 	m_main_lay.step = *step;
 
 	// the title's top to the last row's bottom, its middle at the panel's, never lower than Quake's place nor above the
@@ -314,6 +378,7 @@ void M_Menu_Main_f (void)
 	VR_ContinueRefresh ();
 	m_main_autosaves = VR_AutosaveAny ();
 	m_main_collapsed = (int) Cvar_VariableValue ("vr_menu_main_collapsed");
+	M_Main_StepFolds (true); // QVR (mainmenu3): opened as it was left, no fold to watch
 	if (M_Main_Shown (MAIN_CONTINUE) && !m_main_continue_offered)
 	{
 		m_main_continue_offered = true;
@@ -388,8 +453,9 @@ static void M_Main_DrawContinue (int row, float limit)
 static int m_main_shift;
 static float m_main_widest; // QVR: seat-shared: as m_main_shift
 
-// QVR: a row's width as drawn: in the big letters (text), else the picture's or the mods' row's letters; a header's
-// letters from 8 left of the rows.
+// QVR: a row's width as drawn (M_Main_DrawRow's right end from x): in the big letters (text), else the picture's or
+// the mods' row's letters; a header's letters from 8 left of the rows. The selected row's highlight is this long
+// (mainmenu3, his item 5: Setup's, a picture's row, was 16 a letter, short of the picture's letters).
 static float M_Main_Width (int item, qboolean text)
 {
 	if (M_Main_IsHeader (item))
@@ -398,7 +464,19 @@ static float M_Main_Width (int item, qboolean text)
 		return 1.f + VR_BigFont_WidthScaled (1.f, m_main_labels[item]);
 	if (item == MAIN_QUIT || item == MAIN_OPTIONS)
 		return (float) q_max (Draw_CachePic ("gfx/mainmenu.lmp")->width, 16 * (int) strlen (m_main_labels[item]) + 2);
+	if (item >= MAIN_SP_NEWGAME && item <= MAIN_SP_SAVE)
+		return (float) Draw_CachePic ("gfx/sp_menu.lmp")->width;
+	if (item >= MAIN_MP_JOIN && item <= MAIN_MP_SETUP)
+		return (float) Draw_CachePic ("gfx/mp_menu.lmp")->width;
 	return (float) (16 * (int) strlen (m_main_labels[item]) + 2);
+}
+
+// QVR (mainmenu3, his item 5): the selected row's highlight from x0 to x1 (menu x), the rows from x: from the cursor's
+// column to the letters' right end as drawn and a margin (their outline: Menu > Fonts), a header's to its rule's end.
+static void M_Main_HighlightSpan (int item, int x, qboolean text, float ruleRight, float *x0, float *x1)
+{
+	*x0 = (float) (x - 22);
+	*x1 = M_Main_IsHeader (item) ? ruleRight + 2.f : (float) x + M_Main_Width (item, text) + 6.f;
 }
 
 // QVR (mainmenucaret, his "Yes, fix both" 2026-12-05: the title cut, "The Slipgate Comp", where the menu scrolls): where
@@ -523,6 +601,11 @@ static float M_Main_DrawRow (int item, int x, int y, qboolean text)
 // QVR: the scrollbar's column (menu x) right of the rows, as M_Main_Draw last drew it.
 static int m_main_scrollbar_x; // QVR: seat-shared: the one main menu's
 
+// QVR (mainmenu3): whether the last draw wrote the rows in the big letters (his item 1), and each row's letters' right
+// end as drawn (-1e9: not drawn; vr_menu_main_test: the highlight covers them).
+static qboolean m_main_text; // QVR: seat-shared: the one main menu's
+static float m_main_text_right[MAIN_ITEMS]; // QVR: seat-shared: the one main menu's
+
 void M_Main_Draw (void)
 {
 	drawtransform_t transform;
@@ -537,6 +620,10 @@ void M_Main_Draw (void)
 		if (M_Main_Offered (i) && !M_Main_IsHeader (i) && !VR_BigFont_CanDraw (m_main_labels[i]))
 			text = false;
 
+	m_main_text = text;
+
+	m_main_collapsed = (int) Cvar_VariableValue ("vr_menu_main_collapsed");
+	M_Main_StepFolds (false); // QVR (mainmenu3): a fold or opening under way moved on
 	M_Main_Layout (&step, &gap);
 	if (!M_Main_Shown (m_main_cursor)) // QVR: its section folded from the console (vr_menu_main_collapsed): its header
 		M_Main_Place (m_main_cursor);
@@ -569,37 +656,63 @@ void M_Main_Draw (void)
 	{
 		m_main_row_right[i] = -1e9f;
 		m_main_row_bottom[i] = -1e9f;
+		m_main_text_right[i] = -1e9f;
 	}
 	if (M_Main_Shown (m_main_cursor)) // QVR: Menu Look: a soft bar behind the selected row (vr_menu_big_hl)
 	{
+		float x0, x1;
 		y = M_Main_ItemTop (m_main_cursor);
+		M_Main_HighlightSpan (m_main_cursor, x, text, ruleRight, &x0, &x1);
 		if (M_Main_IsHeader (m_main_cursor))
-			VR_MenuDrawBigHighlight ((float)(x - 22), ruleRight + 2.f, y + 6.f, 7.f);
+			VR_MenuDrawBigHighlight (x0, x1, y + 6.f, 7.f);
 		else
-			VR_MenuDrawBigHighlight ((float)(x - 22), x + M_Main_Width (m_main_cursor, text) + 6.f, y + 10.f, 11.f);
+			VR_MenuDrawBigHighlight (x0, x1, y + 10.f, 11.f);
 	}
 	for (i = 0; i < MAIN_ITEMS; i++)
 	{
-		if (!M_Main_Shown (i))
+		float fade = 1.f;
+		qboolean folding;
+		if (!M_Main_Drawn (i))
 			continue;
 		y = M_Main_ItemTop (i);
 		if (y + M_Main_ItemHeight (i) <= viewTop || y >= viewBottom)
 			continue; // (scrolled out of view)
+		// QVR (mainmenu3, his item 4): a folding or opening section's rows fade as the pages' do, cut at its header and
+		// at its rows' room's end (they slide under the next section's header, never over it)
+		folding = !M_Main_IsHeader (i) && M_Main_Folding (m_main_section[i]);
+		if (folding)
+		{
+			const int s = m_main_section[i];
+			const float clipTop = (float) q_max (viewTop, M_Main_ItemTop (m_main_headers[s]) + MAIN_HEADER_HEIGHT);
+			const float clipBottom = (float) q_min (viewBottom, m_main_top + MAIN_TITLE_SPACE + m_main_lay.sectEnd[s] - m_main_scroll);
+			fade = VR_MenuFoldFade (M_Main_Open (i));
+			if (fade <= 0.f || clipBottom <= clipTop)
+				continue;
+			Draw_SetClipRect (left, clipTop, right - left, clipBottom - clipTop);
+			GL_PushCanvasColor (1.f, 1.f, 1.f, fade);
+		}
 		if (M_Main_IsHeader (i))
 		{
 			M_Main_DrawHeader (i, x, y, ruleRight, i == m_main_cursor);
 			m_main_row_right[i] = ruleRight;
 		}
 		else
-			m_main_row_right[i] = M_Main_DrawRow (i, x, y, text);
+			m_main_row_right[i] = m_main_text_right[i] = M_Main_DrawRow (i, x, y, text);
 		if (i == MAIN_SP_SAVE && sv.active && VR_RunIronman ()) // QVR: the run's Ironman: Save greyed (as Single Player's was)
 			Draw_Fill (x - 2, y - 1, (int) M_Main_Width (i, text) + 4, 20, 0, 0.7f);
 		m_main_row_bottom[i] = (float) q_min (y + M_Main_ItemHeight (i), viewBottom);
+		// QVR: Continue's save beside it, small: its map, its campaign and when (vr_continue.cpp)
+		if (i == MAIN_CONTINUE)
+			M_Main_DrawContinue (y, scrolls ? (float) (m_main_scrollbar_x - 6) : 1e9f);
+		if (folding)
+		{
+			GL_PopCanvasColor ();
+			if (scrolls)
+				Draw_SetClipRect (left, (float) viewTop, right - left, (float) m_main_lay.view);
+			else
+				Draw_ResetClipping ();
+		}
 	}
-
-	// QVR: Continue's save beside it, small: its map, its campaign and when (vr_continue.cpp)
-	if (m_main_row_bottom[MAIN_CONTINUE] > -1e8f)
-		M_Main_DrawContinue (M_Main_ItemTop (MAIN_CONTINUE), scrolls ? (float) (m_main_scrollbar_x - 6) : 1e9f);
 
 	if (M_Main_Shown (m_main_cursor) && !M_Main_IsHeader (m_main_cursor))
 		M_DrawQuakeCursor (x - 18, M_Main_ItemTop (m_main_cursor));
@@ -945,14 +1058,20 @@ A (a gamepad) and click (the mouse: M_Main_Mousemove onto it) fold and open its 
 vr_menu_main_collapsed; Left and Right too; the arrows skip a folded section's rows; the cursor kept in view (it
 scrolls where it does not fit); Single Player's Load and Multiplayer's Setup opened from their rows, Back to them; a
 folded section's rows not drawn; with a save, Continue's drawn whole (mainmenucaret: its title was cut where the menu
-scrolls). Phases (each queues the next): start, open, loaded, folded. vr_menu_main_collapsed is
-put back. Ends with "main_menu_sections: N passed, M failed".
+scrolls). mainmenu3: every row in the big letters, Quit in Settings & Custom Content (folded with it), each row's
+highlight covering its letters; a fold from the console animated (a frame mid-fold with its rows drawn) and ended within
+vr_menu_fold_time; the menu closed and reopened still folded, at once. Phases (each queues the next): start, open,
+loaded, folding (each frame until the fold ends), folded, reopened. vr_menu_main_collapsed is put back. Ends with
+"main_menu_sections: N passed, M failed".
 ================
 */
 static struct
 {
 	int passed, failed;
 	float collapsed; // vr_menu_main_collapsed before it
+	double foldStart; // mainmenu3: when the console folded two sections
+	int foldFrames; // the frames the fold took
+	qboolean midFold; // a frame seen mid-fold, its rows drawn
 } m_main_test; // QVR: seat-shared: a console test's tally, run from one console
 
 static void M_Main_Check (qboolean ok, const char *what)
@@ -1008,6 +1127,34 @@ static void M_Main_TestOpen (void)
 	Con_Printf ("main_menu_sections: %d shown, %d tall, %d in view (rows %d apart, gaps %d)\n", shown,
 		m_main_lay.content, m_main_lay.view, step, gap);
 	M_Main_Check (m_main_row_bottom[m_main_cursor] > -1e8f, "the selected item drawn (in view)");
+
+	// mainmenu3: every row in the big letters (his item 1: New Game's N and Join a Game's J were missing, every row fell
+	// back); Quit Settings & Custom Content's last (item 2); each row's highlight covers its letters as drawn (item 5)
+	for (i = 0; i < MAIN_ITEMS; i++)
+		if (M_Main_Offered (i) && !M_Main_IsHeader (i) && !VR_BigFont_CanDraw (m_main_labels[i]))
+			Con_Printf ("main_menu_sections: \"%s\" not in the big letters\n", m_main_labels[i]);
+	M_Main_Check (m_main_text, "every row drawn in the big letters (none in the pictures or the console's letters)");
+	M_Main_Check (m_main_section[MAIN_QUIT] == MAIN_SECT_SETTINGS && m_main_lay.y[MAIN_QUIT] > m_main_lay.y[MAIN_PLAYCUSTOM] &&
+		m_main_lay.y[MAIN_QUIT] - m_main_lay.y[MAIN_PLAYCUSTOM] <= step + gap / 2,
+		va ("Quit in Settings & Custom Content, after Play Custom Map (%d below it)", m_main_lay.y[MAIN_QUIT] - m_main_lay.y[MAIN_PLAYCUSTOM]));
+	{
+		int checked = 0, short_ = 0;
+		for (i = 0; i < MAIN_ITEMS; i++)
+		{
+			float x0, x1;
+			if (m_main_text_right[i] < -1e8f)
+				continue;
+			M_Main_HighlightSpan (i, 72 + m_main_shift, m_main_text, 0.f, &x0, &x1);
+			checked++;
+			if (x0 > (float) (72 + m_main_shift - 18) || x1 < m_main_text_right[i] + 2.f)
+			{
+				short_++;
+				Con_Printf ("main_menu_sections: \"%s\" highlight %.0f..%.0f, its letters to %.0f\n", m_main_labels[i], x0, x1,
+					m_main_text_right[i]);
+			}
+		}
+		M_Main_Check (checked > 0 && short_ == 0, va ("every row's highlight covers its letters and their outline (%d rows)", checked));
+	}
 	if (M_Main_Shown (MAIN_CONTINUE)) // (mainmenucaret: with a save; its title was cut where the menu scrolls)
 	{
 		char title[96], detail[96];
@@ -1032,6 +1179,14 @@ static void M_Main_TestOpen (void)
 		M_Main_Shown (MAIN_SP_LOAD), "Enter again opens it");
 	M_Keydown (K_DOWNARROW, false);
 	M_Main_Check (m_main_cursor == MAIN_CAMPAIGNS, "Down from it to its first row, Select Campaign");
+
+	// mainmenu3: Settings & Custom Content folds Quit away with its other rows
+	M_Main_Place (MAIN_HDR_SETTINGS);
+	M_Keydown (K_ENTER, false);
+	M_Main_Check (M_Main_Folded (MAIN_SECT_SETTINGS) && !M_Main_Shown (MAIN_QUIT) && !M_Main_Shown (MAIN_OPTIONS),
+		"Settings & Custom Content folded: Quit with its rows");
+	M_Keydown (K_ENTER, false);
+	M_Main_Check (!M_Main_Folded (MAIN_SECT_SETTINGS) && M_Main_Shown (MAIN_QUIT), "opened again: Quit back");
 
 	// a gamepad: A on Multiplayer's header, the d-pad's Left on one of its rows and Right on the header
 	M_Main_Place (MAIN_HDR_MULTI);
@@ -1109,8 +1264,36 @@ static void M_Main_Test_f (void)
 		M_Keydown (K_ESCAPE, false);
 		M_Main_Check (m_state == m_main && m_main_cursor == MAIN_SP_LOAD, va ("Back from it to the main menu's Load row (on \"%s\")",
 			m_main_labels[m_main_cursor]));
-		Cvar_SetValue ("vr_menu_main_collapsed", 4.f + 8.f); // (Singleplayer and Multiplayer folded, drawn next)
-		Cbuf_AddText ("wait\nwait\nvr_menu_main_test folded\n");
+		Cvar_SetValue ("vr_menu_main_collapsed", 4.f + 8.f); // (Singleplayer and Multiplayer folded, animated as drawn)
+		m_main_test.foldStart = realtime;
+		m_main_test.foldFrames = 0;
+		m_main_test.midFold = false;
+		Cbuf_AddText ("wait\nvr_menu_main_test folding\n");
+		return;
+	}
+	if (!strcmp (phase, "folding")) // mainmenu3 (his item 4): each frame until the fold has ended (its own end)
+	{
+		const float time = CLAMP (0.f, Cvar_VariableValue ("vr_menu_fold_time"), 0.5f);
+		if (M_Main_Folding (MAIN_SECT_SINGLE) || M_Main_Folding (MAIN_SECT_MULTI))
+		{
+			// mid-fold: Singleplayer's rows still drawn as they fold (its room part closed, the rows fading)
+			if (m_main_fold.folded[MAIN_SECT_SINGLE] > 0.f && m_main_fold.folded[MAIN_SECT_SINGLE] < 0.5f &&
+				m_main_row_bottom[MAIN_SP_NEWGAME] > -1e8f)
+				m_main_test.midFold = true;
+			if (++m_main_test.foldFrames > 500) // (a safety net: the fold never ended)
+			{
+				M_Main_Check (false, "the fold ended (timed out)");
+				Cbuf_AddText ("vr_menu_main_test folded\n");
+				return;
+			}
+			Cbuf_AddText ("wait\nvr_menu_main_test folding\n");
+			return;
+		}
+		M_Main_Check (time <= 0.f || m_main_test.midFold, "mid-fold: Singleplayer's rows drawn as they slide and fade");
+		M_Main_Check (realtime - m_main_test.foldStart <= time + 4.f / 72.f,
+			va ("the fold reached its end in %.3f s (vr_menu_fold_time %.2f, %d frames)", realtime - m_main_test.foldStart,
+				time, m_main_test.foldFrames));
+		Cbuf_AddText ("vr_menu_main_test folded\n");
 		return;
 	}
 	if (!strcmp (phase, "folded"))
@@ -1119,6 +1302,20 @@ static void M_Main_Test_f (void)
 			m_main_row_bottom[MAIN_SP_LOAD] < -1e8f && m_main_row_bottom[MAIN_MP_JOIN] < -1e8f,
 			"folded: their headers drawn, their rows not");
 		M_Main_Check (m_main_cursor == MAIN_HDR_SINGLE, va ("folded: the cursor from Load to its header (on \"%s\")", m_main_labels[m_main_cursor]));
+		// mainmenu3: the folds kept: the menu closed and opened again shows them folded at once (no fold to watch)
+		key_dest = key_game;
+		m_state = m_none;
+		M_Menu_Main_f ();
+		M_Main_Check (M_Main_Folded (MAIN_SECT_SINGLE) && M_Main_Folded (MAIN_SECT_MULTI) &&
+			m_main_fold.folded[MAIN_SECT_SINGLE] == 1.f && m_main_fold.folded[MAIN_SECT_MULTI] == 1.f &&
+			Cvar_VariableValue ("vr_menu_main_collapsed") == 12.f, "reopened: still folded, at once (vr_menu_main_collapsed 12)");
+		Cbuf_AddText ("wait\nwait\nvr_menu_main_test reopened\n");
+		return;
+	}
+	if (!strcmp (phase, "reopened"))
+	{
+		M_Main_Check (m_main_row_bottom[MAIN_HDR_SINGLE] > -1e8f && m_main_row_bottom[MAIN_SP_LOAD] < -1e8f &&
+			m_main_row_bottom[MAIN_MP_JOIN] < -1e8f, "reopened: drawn folded");
 		Cvar_SetValue ("vr_menu_main_collapsed", m_main_test.collapsed);
 		Con_Printf ("main_menu_sections: %s\n", VR_IsActive () ? "in the headset" : "on a flat screen");
 		Con_Printf ("main_menu_sections: %d passed, %d failed\n", m_main_test.passed, m_main_test.failed);
