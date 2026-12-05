@@ -1,0 +1,14 @@
+# grass_ragdolls_e1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Ragdolls lying on e1m1's grass: the blades crushed under them hold still
+map e1m1
+start 228 1003 -199 0
+god
+notarget
+spawn "Grunt" 80 0
+spawn "Grunt" 92 16
+spawn "Grunt" 104 -20
+spawn "Rottweiler" 72 -36
+spawn "Rottweiler" 96 36
+cvar vr_grass 1
+cmd wait; vr_test_kill 1; wait; wait; vr_test_kill 1; wait; wait; vr_test_kill 1; wait; wait; vr_test_kill 1; wait; wait; vr_test_kill 1
+hint Five monsters die on the grass ahead and lie there as ragdolls. Once they lie still, the grass crushed under them must hold still too (no blade flickering or jittering every frame). Debug > Grass > Watch Still Bodies' Grass measures it.
