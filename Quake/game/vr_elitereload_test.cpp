@@ -1,6 +1,6 @@
 // vr_elitereload_test.cpp -- vr_systems_test 97 (elitereload: an elite reloads vr_elite_reload times quicker; archive
 // notes in docs/vr-port/ROUND26.md, "elitereload"). Prints its verdict line "elitereload: N passed, M failed" (the
-// run's -QuitOn) and gives up after giveUp seconds of game time (a FAIL "timed out"). vrtesthall, god (not notarget).
+// run's -QuitOn) and gives up after giveUp seconds of game time (a FAIL "timed out"). vrtesthall, god (notarget but in part 3).
 //   1. Synchronous: an ordinary armed humanoid and an elite holding the same gun (the grunt's shotgun, super shotgun,
 //      nailgun, rocket launcher; the enforcer's lightning gun): VR_AG_ReloadTime's ordinary / elite is vr_elite_reload
 //      (1.5), the ordinary one's as before (vr_agrunt_reload_time, the super shotgun's x vr_agrunt_reload_ssg).
@@ -63,6 +63,8 @@ struct Reloader
 	int ent = 0;
 	float reloads0 = 0.0f;
 	float soundAt = -1.0f, doneAt = -1.0f;
+	float restartAt = 0.0f; // s after the start its reload last began again (0: never)
+	int restarts = 0;
 };
 
 // the run (not saved: a test's own)
@@ -220,13 +222,22 @@ void trackReload (Reloader& r)
 {
 	QCPP_VM ();
 	const Ent g (r.ent);
+	// timed from the reload's own start (vr_ag_reload1 sets .vr_agp_rl_at): one broken off and begun again (seen
+	// rarely: the ordinary one's chain cut after its sound frame, its AI reloading anew later) counts from its restart
+	if (r.doneAt < 0.0f && E (g)->vr_agp_rl_at > er.t0 + r.restartAt)
+	{
+		r.restartAt = E (g)->vr_agp_rl_at - er.t0;
+		r.soundAt = -1.0f;
+		r.restarts++;
+	}
 	if (r.soundAt < 0.0f && E (g)->think == G->vr_ag_reload6) // (vr_ag_reload5 ran: its lock4.wav played)
 	{
-		r.soundAt = G->time - er.t0;
+		r.soundAt = G->time - er.t0 - r.restartAt;
 	}
 	if (r.doneAt < 0.0f && E (g)->vr_ag_reloads > r.reloads0)
 	{
-		r.doneAt = G->time - er.t0;
+		r.doneAt = G->time - er.t0 - r.restartAt;
+		qc::VR_AGTT_Hold (g); // (held again: it waits for the other still)
 	}
 }
 
@@ -251,12 +262,19 @@ void reloadsFrame ()
 	    er.ord.doneAt,
 	    er.elite.doneAt,
 	    doneRatio);
+	if (er.ord.restarts || er.elite.restarts)
+	{
+		Con_Printf ("elitereload: reloads begun again: ordinary %d, elite %d (timed from the last start)\n",
+		            er.ord.restarts,
+		            er.elite.restarts);
+	}
 	check (er.ord.soundAt > 0.0f && er.elite.soundAt > 0.0f && qbi::fabs (soundRatio - div) < frameTol,
 	       "the reload's sound frame vr_elite_reload times sooner for the elite (the animation's frames in step)");
 	check (qbi::fabs (doneRatio - div) < frameTol, "the elite's clip refilled vr_elite_reload times sooner");
 	removeOne (er.ord.ent);
 	removeOne (er.elite.ent);
-	// part 3: a hunting pair, only the reload differing
+	// part 3: a hunting pair, only the reload differing (you targetable now)
+	Ent (er.player).set (&qfields::flags, (float)((int)E (Ent (er.player))->flags & ~128));
 	for (int i = 0; i < otherStatCount; i++)
 	{
 		er.kept[i] = Cvar_VariableValue (otherStats[i]);
@@ -316,7 +334,9 @@ void begin ()
 	er.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
 	const Ent p (er.player);
 	er.flags0 = p->flags;
-	p.set (&qfields::flags, (float)(((int)er.flags0 | 64) & ~128)); // FL_GODMODE, not FL_NOTARGET (part 3 hunts you)
+	// FL_GODMODE | FL_NOTARGET: parts 1 and 2's held pair never wakes to you (a wake-up broke a reload's think chain);
+	// part 3 clears FL_NOTARGET (it hunts you)
+	p.set (&qfields::flags, (float)((int)er.flags0 | 64 | 128));
 	er.running = true;
 	runTimes ();
 	beginReloads ();
