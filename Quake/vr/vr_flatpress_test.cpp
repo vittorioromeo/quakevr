@@ -23,6 +23,7 @@
 #include "world.h"
 #include "console.h"
 #include "client.h"
+#include "vr_avatar.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
@@ -54,23 +55,218 @@ using namespace qvr::flatpress::detail;
 namespace
 {
 
+// btnhand5 (his note e1m1 15-50-44: "a smoother transition from the hand that is facing the button to the hand going
+// back onto a 2H grip ... the shortest possible path, including the rotation of the wrist and the movement of the
+// arm"): what a hand's way back was like. Its palm off the head (the view held still), its turn: the straight line's
+// share (1: straight), the most the distance to the end rose in a frame and its detour; the wrist's turn along the way
+// against the turn from the first frame to the last (1: the shortest) and its detour; the way's smoothness, the largest
+// change of a frame's move (and turn) from the last frame's against the mean move (a jolt).
+struct WayNumbers
+{
+    float start{0.f}, path{0.f}, ratio{1.f}, rise{0.f}, most{0.f};
+    float turnStart{0.f}, turnPath{0.f}, turnRatio{1.f}, turnMost{0.f};
+    float jolt{0.f}, meanStep{0.f}, turnJolt{0.f}, meanTurn{0.f};
+    // The arm: the elbow as the body posed it (off the head): its way against its straight line, and its jolt.
+    float elbowStart{0.f}, elbowRatio{1.f}, elbowJolt{0.f}, elbowMean{0.f};
+    int   frames{0}, moving{0}, elbowFrames{0};
+
+    void print(const char* name, const char* what) const
+    {
+        Con_Printf(
+            "%s: %s: the elbow %.1f units first to last, its way %.2f times the line, its move changed %.2f at "
+            "most (mean %.2f; %d frames posed)\n",
+            name,
+            what,
+            elbowStart,
+            elbowRatio,
+            elbowJolt,
+            elbowMean,
+            elbowFrames);
+        Con_Printf(
+            "%s: %s: %.1f units, %d frames (%d moving), the way %.2f times the line (rose %.2f in a frame, a "
+            "detour of %.1f); the wrist turned %.1f deg, %.1f along the way (%.2f times, a detour of %.1f); a "
+            "frame's move changed %.2f at most (mean %.2f), its turn %.2f deg (mean %.2f)\n",
+            name,
+            what,
+            start,
+            frames,
+            moving,
+            ratio,
+            rise,
+            most - start,
+            turnStart,
+            turnPath,
+            turnRatio,
+            turnMost - turnStart,
+            jolt,
+            meanStep,
+            turnJolt,
+            meanTurn);
+    }
+
+    // The checks: straight, the shortest turn, no jolt.
+    void check(testkit::Tally& tally, const char* name, const char* what) const
+    {
+        tally.check(rise <= 0.25f && most - start <= 0.5f && ratio <= 1.15f,
+                    name,
+                    va("%s: straight back to the grip: nearer every frame (rose %.2f at most, detour %.1f, the way %.2f "
+                       "times the line)",
+                       what,
+                       rise,
+                       most - start,
+                       ratio));
+        tally.check(turnRatio <= 1.15f && turnMost - turnStart <= 3.f,
+                    name,
+                    va("%s: the wrist's shortest turn back (%.2f times the turn, a detour of %.1f deg)",
+                       what,
+                       turnRatio,
+                       turnMost - turnStart));
+        tally.check(jolt <= za::max(0.6f, meanStep * 0.6f) && turnJolt <= za::max(1.5f, meanTurn * 0.6f),
+                    name,
+                    va("%s: no jolt on the way (a frame's move changed %.2f, mean %.2f; turn %.2f, mean %.2f deg)",
+                       what,
+                       jolt,
+                       meanStep,
+                       turnJolt,
+                       meanTurn));
+    }
+};
+
+[[nodiscard]] float quatDegrees(const glm::quat& a, const glm::quat& b)
+{
+    return glm::degrees(2.f * za::acos(za::min(1.f, za::fabs(glm::dot(a, b)))));
+}
+
+struct Way
+{
+    static constexpr int most = 256;
+    glm::vec3            rel[most]{};
+    glm::quat            turn[most]{};
+    glm::vec3            elbow[most]{};
+    bool                 elbowValid[most]{};
+    int                  count{0};
+
+    // Hand `h` this frame (its palm off the head, its turn; the elbow as the body was last posed, off its head).
+    void add(const hands::State& hs, int h)
+    {
+        if (!hs.valid || count >= most)
+        {
+            return;
+        }
+        glm::vec3 f, r, u;
+        hands::angleVectors(hs.rot[h], f, r, u);
+        turn[count] = glm::quat_cast(glm::mat3{f, -r, u});
+        rel[count]  = hands::palmPoint(hs, h) - hs.head;
+        avatar::Skeleton sk;
+        elbowValid[count] = avatar::skeleton(sk);
+        elbow[count]      = elbowValid[count] ? sk.elbow[h] - sk.head : glm::vec3{0.f};
+        count++;
+    }
+
+    [[nodiscard]] WayNumbers measure(const char* name) const
+    {
+        WayNumbers n;
+        n.frames = count;
+        if (count < 2)
+        {
+            return n;
+        }
+        const glm::vec3 end  = rel[count - 1];
+        const glm::quat qEnd = turn[count - 1];
+        n.start              = glm::distance(rel[0], end);
+        n.turnStart          = quatDegrees(turn[0], qEnd);
+        for (int i = 1; i < count; i++)
+        {
+            const float stepNow = glm::distance(rel[i], rel[i - 1]);
+            const float turnNow = quatDegrees(turn[i], turn[i - 1]);
+            n.rise              = za::max(n.rise, glm::distance(rel[i], end) - glm::distance(rel[i - 1], end));
+            n.most              = za::max(n.most, glm::distance(rel[i], end));
+            n.path += stepNow;
+            n.turnPath += turnNow;
+            n.turnMost = za::max(n.turnMost, quatDegrees(turn[i], qEnd));
+            n.moving += stepNow > 0.01f || turnNow > 0.05f ? 1 : 0;
+            if (i >= 2)
+            {
+                n.jolt     = za::max(n.jolt, za::fabs(stepNow - glm::distance(rel[i - 1], rel[i - 2])));
+                n.turnJolt = za::max(n.turnJolt, za::fabs(turnNow - quatDegrees(turn[i - 1], turn[i - 2])));
+            }
+        }
+        n.ratio     = n.path / za::max(1e-3f, n.start);
+        n.turnRatio = n.turnPath / za::max(1.f, n.turnStart);
+        n.meanStep  = n.path / static_cast<float>(za::max(1, n.moving));
+        n.meanTurn  = n.turnPath / static_cast<float>(za::max(1, n.moving));
+        // The elbow, over the frames the body was posed.
+        int       first = -1, last = -1, posed = 0;
+        float     elbowPath = 0.f, lastStep = -1.f;
+        glm::vec3 prev{0.f};
+        for (int i = 0; i < count; i++)
+        {
+            if (!elbowValid[i])
+            {
+                continue;
+            }
+            first = first < 0 ? i : first;
+            if (last >= 0)
+            {
+                const float stepNow = glm::distance(elbow[i], prev);
+                elbowPath += stepNow;
+                if (lastStep >= 0.f)
+                {
+                    n.elbowJolt = za::max(n.elbowJolt, za::fabs(stepNow - lastStep));
+                }
+                lastStep = stepNow;
+            }
+            last = i;
+            prev = elbow[i];
+            posed++;
+        }
+        n.elbowFrames = posed;
+        {
+            char line[2048] = "";
+            for (int i = 1; i < count && i < 60; i++)
+            {
+                q_strlcat(line,
+                          va(" %.1f/%.0f/%.1f",
+                             glm::distance(rel[i], rel[i - 1]),
+                             quatDegrees(turn[i], turn[i - 1]),
+                             glm::distance(elbow[i], elbow[i - 1])),
+                          sizeof(line));
+            }
+            Con_Printf("%s: way frames (palm/turn/elbow):%s\n", name, line);
+        }
+        if (first >= 0 && last > first)
+        {
+            n.elbowStart = glm::distance(elbow[first], elbow[last]);
+            n.elbowRatio = elbowPath / za::max(1.f, n.elbowStart);
+            n.elbowMean  = elbowPath / static_cast<float>(za::max(1, n.moving));
+        }
+        return n;
+    }
+};
+
 // The test (vr_flatpress_test): e1m1's hand buttons, each pressed by the hand a case gives: the main hand free (a fist),
 // the main hand busy (the axe: one-handed here), the shotgun held in both hands (its grip's hand lets go and presses,
 // then takes the grip again); a shot button never reached for. In a headset (the VR mock): nothing reaches at all.
 struct PressTest
 {
-    int            step{-1};
-    int            frames{0};
-    int            phase{0}; // the case: 0 main free, 1 main busy, 2 two-handed
-    int            button{0};
-    int            shot{0};
-    int            used[8]{};
-    int            usedCount{0};
-    int            wantHand{-1};
-    int            firedHand{-3}; // the touch that fired the test's button (fired)
-    float          wasDist{72.f}; // vr_flat_press_dist and _cone before the shot button's case widened them
-    float          wasCone{30.f};
-    glm::vec3      front{0.f};
+    int       step{-1};
+    int       frames{0};
+    int       phase{0}; // the case: 0 main free, 1 main busy, 2 two-handed
+    int       button{0};
+    int       shot{0};
+    int       used[8]{};
+    int       usedCount{0};
+    int       wantHand{-1};
+    int       firedHand{-3}; // the touch that fired the test's button (fired)
+    float     wasDist{72.f}; // vr_flat_press_dist and _cone before the shot button's case widened them
+    float     wasCone{30.f};
+    glm::vec3 front{0.f};
+    glm::vec3 out{1.f, 0.f, 0.f}; // the button's open side (standBefore)
+    // btnhand5: the reaching palm past the button's face as it is each frame (it moves in when pressed), while walking
+    // in and on the way back (units; above 0: in the button); the frames it was measured on the face.
+    float          sinkMost{-99.f};
+    int            sinkFrames{0};
+    Way            way; // case 2's way back onto the shotgun's grip
     testkit::Tally tally;
 };
 PressTest pt; // seat-shared, as rs
@@ -148,7 +344,44 @@ void standBefore(int b, float back, edict_t* player)
     const float     yaw   = glm::degrees(za::atan2(to.y, to.x));
     const float     pitch = -glm::degrees(za::atan2(to.z, glm::length(glm::vec2{to.x, to.y})));
     pt.front              = at;
+    pt.out                = out;
     Cbuf_InsertText(va("setpos %g %g %g %g %g 0\n", at.x, at.y, at.z, pitch, yaw));
+}
+
+// btnhand5: how far hand `h`'s drawn palm is past button `b`'s face on its open side `out` (above 0: in it), the box as
+// it is now (moving in as it is pressed); false when the palm is not over the face (off it by more than a hand's width).
+[[nodiscard]] bool palmPast(int b, int h, const glm::vec3& out, float& past)
+{
+    const hands::State& hs = hands::current();
+    if (!hs.valid || b <= 0 || b >= qcvm->num_edicts || EDICT_NUM(b)->free)
+    {
+        return false;
+    }
+    edict_t* const  e  = EDICT_NUM(b);
+    const glm::vec3 lo = geom::vec(e->v.absmin), hi = geom::vec(e->v.absmax);
+    const glm::vec3 p    = hands::palmPoint(hs, h);
+    constexpr float over = 3.f; // units off the face's edge the palm still counts as over it
+    for (int a = 0; a < 3; a++)
+    {
+        if (za::fabs(out[a]) < 0.5f && (p[a] < lo[a] - over || p[a] > hi[a] + over))
+        {
+            return false;
+        }
+    }
+    const glm::vec3 faceAt = glm::max(lo * out, hi * out); // (per axis: the face's coordinate along `out`)
+    past                   = faceAt.x + faceAt.y + faceAt.z - glm::dot(p, out);
+    return true;
+}
+
+// The palm's sink while the hand reaches for the test's button (steps 4 and 5).
+void notePalmSink()
+{
+    float past = 0.f;
+    if (rs.hand == pt.wantHand && rs.share > 0.f && palmPast(pt.button, pt.wantHand, pt.out, past))
+    {
+        pt.sinkMost = za::max(pt.sinkMost, past);
+        pt.sinkFrames++;
+    }
 }
 
 void pressFrame()
@@ -229,7 +462,9 @@ void pressFrame()
                     testEnd();
                     return;
                 }
-                standBefore(pt.button, 56.f, player);
+                // (48 units out: inside his promoted vr_flat_press_dist 56 with room; at 56 a new reach after the
+                // aim's was a tenth of a unit out of it.)
+                standBefore(pt.button, 48.f, player);
                 next();
             }
             else if (pt.frames > 400)
@@ -268,6 +503,14 @@ void pressFrame()
                                    "case 2: the off hand let go of the shotgun's grip");
                 }
                 pt.tally.check(progs::buttonPressable(EDICT_NUM(pt.button)), testName, "not pressed before the hand touches it");
+                if (pt.phase == 2)
+                {
+                    // btnhand5: the shotgun's case: the ironsight asked for first (steps 8 and 9).
+                    Cbuf_AddText("screenshot\nvr_flat_aim 1\n");
+                    pt.step   = 8;
+                    pt.frames = 0;
+                    return;
+                }
                 Cbuf_AddText("screenshot\n+forward\n");
                 next();
             }
@@ -288,6 +531,7 @@ void pressFrame()
         case 4:
         {
             // Walking in: pressed, by the hand.
+            notePalmSink();
             edict_t* const b = EDICT_NUM(pt.button);
             if (!progs::buttonPressable(b))
             {
@@ -324,6 +568,11 @@ void pressFrame()
         }
         case 5:
             // The hand back (and a two-handed grip's hand on its grip again).
+            notePalmSink();
+            if (pt.phase == 2)
+            {
+                pt.way.add(hands::current(), HAND_OFF);
+            }
             if (rs.share <= 0.f && rs.hand < 0 && (pt.phase != 2 || flathand::onGrip(HAND_OFF)) && pt.frames >= 24)
             {
                 Con_Printf("%s: case %d back: hand free of the reach%s\n",
@@ -333,6 +582,30 @@ void pressFrame()
                 pt.tally.check(!flathand::busy(HAND_OFF) && !flathand::busy(HAND_MAIN),
                                testName,
                                "no hand held after the reach");
+                // btnhand5 (his note vrstart 15-52-17: "the hand button pose can end up penetrating the button if I move
+                // forward ... always get pushed back ... sitting on its model ... the depth change of the button as
+                // they animate"): the palm never past the face, walking in and on the way back as the button moves in.
+                Con_Printf("%s: case %d: the palm %.2f past the button's face at most (%d frames over it)\n",
+                           testName,
+                           pt.phase,
+                           pt.sinkMost,
+                           pt.sinkFrames);
+                pt.tally.check(pt.sinkFrames > 0 && pt.sinkMost <= 0.5f,
+                               testName,
+                               va("case %d: walking in, the palm stays on the button's face (%.2f past it at most, %d "
+                                  "frames)",
+                                  pt.phase,
+                                  pt.sinkMost,
+                                  pt.sinkFrames));
+                pt.sinkMost   = -99.f;
+                pt.sinkFrames = 0;
+                if (pt.phase == 2)
+                {
+                    const WayNumbers n = pt.way.measure(testName);
+                    n.print(testName, "case 2: the off hand's way back onto the shotgun's grip after the press");
+                    n.check(pt.tally, testName, "case 2");
+                    pt.way = Way{};
+                }
                 Cbuf_AddText("screenshot\n");
                 if (++pt.phase < 3)
                 {
@@ -405,6 +678,66 @@ void pressFrame()
                 testEnd();
             }
             return;
+        case 8:
+            // btnhand5 (his note vrfiringrange 15-54-03: "when aiming down sights or zooming with a weapon, the hand
+            // ... should go back to holding the weapon, even if it's close to a button"): the ironsight asked for with
+            // the off hand at the button: it goes back onto the shotgun's grip and stays there while aiming.
+            if (rs.share <= 0.f && flathand::onGrip(HAND_OFF) && pt.frames >= 24)
+            {
+                pt.tally.check(rs.ent == 0 && !flathand::busy(HAND_OFF),
+                               testName,
+                               "case 2: aiming down the sights by the button, the off hand back on the shotgun's grip");
+                Con_Printf("%s: case 2 aiming: the reach off (share %.2f), the off hand on the grip; %d frames yielded\n",
+                           testName,
+                           rs.share,
+                           rs.aimYields);
+                Cbuf_AddText("screenshot\nvr_flat_aim 0\n");
+                pt.step   = 9;
+                pt.frames = 0;
+            }
+            else if (pt.frames > 200)
+            {
+                pt.tally.check(false,
+                               testName,
+                               va("case 2: aiming, the hand back on the grip (share %.2f, hand %d, on grip %d)",
+                                  rs.share,
+                                  rs.hand,
+                                  flathand::onGrip(HAND_OFF) ? 1 : 0));
+                Cbuf_AddText("vr_flat_aim 0\n");
+                pt.step   = 9;
+                pt.frames = 0;
+            }
+            return;
+        case 9:
+            // The aim let go: the hand out to the button again, then walking in as before.
+            if (rs.ent == pt.button && rs.share >= 1.f && pt.frames >= 12)
+            {
+                pt.tally.check(rs.hand == HAND_OFF, testName, "case 2: the aim let go, the off hand reaches again");
+                Cbuf_AddText("+forward\n");
+                pt.step   = 4;
+                pt.frames = 0;
+            }
+            else if (pt.frames > 200)
+            {
+                pt.tally.check(false,
+                               testName,
+                               va("case 2: the aim let go, the hand reaches again (%.1f units from the eye, %.1f deg "
+                                  "pitch, share %.2f, seen %d, aim %d %.2f, off on grip %d busy %d, takes %s)",
+                                  glm::distance(rs.eye,
+                                                glm::clamp(rs.eye,
+                                                           geom::vec(EDICT_NUM(pt.button)->v.absmin),
+                                                           geom::vec(EDICT_NUM(pt.button)->v.absmax))),
+                                  cl.viewangles[PITCH],
+                                  rs.share,
+                                  rs.seen,
+                                  flatsight::adsWanted() ? 1 : 0,
+                                  flatsight::adsShare(),
+                                  flathand::onGrip(HAND_OFF) ? 1 : 0,
+                                  flathand::busy(HAND_OFF) ? 1 : 0,
+                                  flathand::whyName(flathand::takes(flathand::User::Button, HAND_OFF, {}))));
+                testEnd();
+            }
+            return;
         case 20:
             // A headset: a second in front of a button, nothing reaches, no hand held, the body's touch not held back.
             if (pt.frames >= 72)
@@ -430,25 +763,25 @@ void pressFrame()
 // the grip (off the main hand) gets nearer the grip every frame (vr_flat_regrip_wait 0 first, for the before).
 struct RangeTest
 {
-    int            step{-1};
-    int            frames{0};
-    int            row[8]{};
-    int            rowCount{0};
-    glm::vec3      out{0.f};      // the row's open side
-    glm::vec3      stand{0.f};    // where the player stands
-    float          stepMost{6.f}; // units a frame the hand may move in the sweep
-    float          yawFrom{0.f}, yawTo{0.f}, yawMid{0.f}, pitch{0.f};
-    float          maxStep{0.f};
-    glm::vec3      lastPos{0.f};
-    bool           lastOk{false};
-    int            switches0{0};
-    int            heldSwitches{0}; // the jitter's switches with the margin
-    int            gun{0};          // (D)'s weapon: 0 the shotgun, 1 the rocket launcher
-    int            pass{0};         // the before / after runs of B and D
-    glm::vec3      rel[256]{};
-    int            relCount{0};
-    int            settled{0};
-    float          was[7]{}; // the tunables it changes: center, right, up, fwd, switch_time, switch_margin, regrip_wait
+    int       step{-1};
+    int       frames{0};
+    int       row[8]{};
+    int       rowCount{0};
+    glm::vec3 out{0.f};      // the row's open side
+    glm::vec3 stand{0.f};    // where the player stands
+    float     stepMost{6.f}; // units a frame the hand may move in the sweep
+    float     yawFrom{0.f}, yawTo{0.f}, yawMid{0.f}, pitch{0.f};
+    float     maxStep{0.f};
+    glm::vec3 lastPos{0.f};
+    bool      lastOk{false};
+    int       switches0{0};
+    int       heldSwitches{0}; // the jitter's switches with the margin
+    int       gun{0};          // (D)'s weapon: 0 the shotgun, 1 the rocket launcher
+    int       pass{0};         // the before / after runs of B and D
+    Way       way;             // (D)'s way back onto the grip
+    int       relCount{0};     // ... its frames
+    int       settled{0};
+    float was[8]{}; // the tunables it changes: center, right, up, fwd, switch_time, switch_margin, regrip_wait, dist
     testkit::Tally tally;
 };
 RangeTest rt; // seat-shared, as rs
@@ -495,14 +828,15 @@ void rangeEnd()
     Cbuf_AddText(
         va("vr_flat_press 1\ntune vr_flat_press_center %g\ntune vr_flat_press_right %g\ntune vr_flat_press_up "
            "%g\ntune vr_flat_press_fwd %g\ntune vr_flat_press_switch_time %g\ntune vr_flat_press_switch_margin "
-           "%g\ntune vr_flat_regrip_wait %g\n",
+           "%g\ntune vr_flat_regrip_wait %g\ntune vr_flat_press_dist %g\n",
            rt.was[0],
            rt.was[1],
            rt.was[2],
            rt.was[3],
            rt.was[4],
            rt.was[5],
-           rt.was[6]));
+           rt.was[6],
+           rt.was[7]));
     rt.tally.verdict(rangeName);
     rt.step = -1;
 }
@@ -526,7 +860,7 @@ void rangeFrame()
         rt.tally.check(false,
                        rangeName,
                        va("step %d pass %d: timed out (button %d, hand %d, share %.2f, %.0f units, %.0f deg; main held %d, "
-                          "free main %d off %d, on grip off %d)",
+                          "free main %d off %d, on grip off %d; presses %d, seen %d, lost %d, ads %d)",
                           rt.step,
                           rt.pass,
                           rs.ent,
@@ -537,7 +871,11 @@ void rangeFrame()
                           flatplay::heldIn(HAND_MAIN),
                           flathand::free(HAND_MAIN) ? 1 : 0,
                           flathand::free(HAND_OFF) ? 1 : 0,
-                          flathand::onGrip(HAND_OFF) ? 1 : 0));
+                          flathand::onGrip(HAND_OFF) ? 1 : 0,
+                          rs.presses,
+                          rs.seen,
+                          rs.lostWhy,
+                          flatsight::adsWanted() ? 1 : 0));
         rangeEnd();
         return;
     }
@@ -819,35 +1157,26 @@ void rangeFrame()
             if (rs.hand == HAND_OFF && rs.share >= 1.f && rt.frames >= 24)
             {
                 Cbuf_AddText("vr_flat_press 0\n");
-                rt.relCount = 0;
-                rt.settled  = 0;
+                rt.way     = Way{};
+                rt.settled = 0;
                 next();
             }
             return;
         case 10:
         {
             // The way back, off the head (as the view sees it), each frame until the hand is on the grip and still.
-            if (hs.valid && rt.relCount < 256)
-            {
-                rt.rel[rt.relCount++] = hands::palmPoint(hs, HAND_OFF) - hs.head; // (as seen: off the head, the view still)
-            }
+            rt.way.add(hs, HAND_OFF);
             bool       w  = false;
             float      sh = 0.f, tg = 1.f;
             const bool coming = flatsight::regrip(HAND_OFF, w, sh, tg) && sh < tg - 0.001f;
             const bool on     = rs.share <= 0.f && flathand::onGrip(HAND_OFF) && !coming;
             rt.settled        = on ? rt.settled + 1 : 0;
-            if (rt.settled >= 12 || rt.relCount >= 256)
+            if (rt.settled >= 12 || rt.way.count >= Way::most)
             {
-                const glm::vec3 end   = rt.rel[rt.relCount - 1];
-                const float     start = glm::distance(rt.rel[0], end);
-                float           rise = 0.f, most = 0.f, path = 0.f;
-                for (int i = 1; i < rt.relCount; i++)
-                {
-                    rise = za::max(rise, glm::distance(rt.rel[i], end) - glm::distance(rt.rel[i - 1], end));
-                    most = za::max(most, glm::distance(rt.rel[i], end));
-                    path += glm::distance(rt.rel[i], rt.rel[i - 1]);
-                }
-                const float ratio = path / za::max(1e-3f, start); // (1: a straight line)
+                const WayNumbers n     = rt.way.measure(rangeName);
+                const float      start = n.start, rise = n.rise, most = n.most, ratio = n.ratio;
+                rt.relCount = rt.way.count;
+                n.print(rangeName, va("%s regrip pass %d", rt.gun == 0 ? "shotgun" : "rocket launcher", rt.pass));
                 Con_Printf(
                     "%s: %s two-handed regrip %s: %.1f units from the grip, %d frames, the distance rose %.2f in a "
                     "frame at most, %.1f the furthest (a detour of %.1f), its way %.2f times the straight line, on the "
@@ -875,14 +1204,7 @@ void rangeFrame()
                     return;
                 }
                 rt.tally.check(rt.settled >= 12, rangeName, va("gun %d: the off hand back on the grip", rt.gun));
-                rt.tally.check(rise <= 0.25f && most - start <= 0.5f && ratio <= 1.15f,
-                               rangeName,
-                               va("gun %d: straight back to the grip: nearer every frame (rose %.2f at most, detour %.1f, "
-                                  "the way %.2f times the line)",
-                                  rt.gun,
-                                  rise,
-                                  most - start,
-                                  ratio));
+                n.check(rt.tally, rangeName, va("gun %d", rt.gun));
                 Cbuf_AddText("screenshot\n");
                 if (rt.gun == 0)
                 {
@@ -921,6 +1243,10 @@ void rangeTest_f()
     rt.was[4] = vr_flat_press_switch_time.value;
     rt.was[5] = vr_flat_press_switch_margin.value;
     rt.was[6] = vr_flat_regrip_wait.value;
+    rt.was[7] = vr_flat_press_dist.value;
+    // btnhand5: the sweep looks along the row from 36 units before its middle button: the first is about 73 units off
+    // (his promoted vr_flat_press_dist 56 left it out of reach and the sweep's start timed out). At least 80 here.
+    Cbuf_AddText(va("tune vr_flat_press_dist %g\n", za::max(80.f, rt.was[7])));
     Con_Printf("%s: started (%s)\n", rangeName, flatplay::active() ? "flat" : "headset");
 }
 
