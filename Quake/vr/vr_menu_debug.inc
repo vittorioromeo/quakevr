@@ -556,6 +556,9 @@ za::Vector<Item> pageDebugGrass()
         toggle("Grass: Grout Mask", "vr_grass_grout_show")
             .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you (built where "
                   "you stand as you turn it on): the lines the grout weeds grow on. vr_grass_grout_mask prints them."),
+        toggle("Grass: Print Sound Events", "vr_grass_sound_debug")
+            .help("vr_grass_sound_debug: each grass rustle and crush printed to the console (and each one dropped: too "
+                  "quiet, too far, too many at once): who made it, where, how much grass, its speed and volume."),
         command("Grass: Blast Ring", "vr_grass_blast")
             .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
                   "reaches flattens outward and springs back (Advanced Settings > Graphics > Interactive Grass on)."),

@@ -2975,6 +2975,8 @@ QVR_CVAR(vr_grass_distance, "900", CVAR_ARCHIVE)             // maximum grass dr
 QVR_CVAR(vr_grass_height, "1", CVAR_ARCHIVE)                 // grass blade height multiplier (0.4..2.0)
 QVR_CVAR(vr_grass_wind, "1", CVAR_ARCHIVE)                   // ambient wind / underwater current sway strength (0..2.5)
 QVR_CVAR(vr_grass_interact, "1", CVAR_ARCHIVE)               // real-time bending from players, enemies, props, ragdolls, shots and explosions (0 off, 1 on)
+QVR_CVAR(vr_grass_sound, "1", CVAR_ARCHIVE)                  // grasssound: quiet rustles moving through grass and a soft crush landing or lying on it (0 off; tuning: Debug > Tunables > Sound > Grass)
+QVR_CVAR(vr_grass_sound_debug, "0", CVAR_NONE)               // 1: each grass sound (and each one dropped) printed: its source, place, grass, speed, volume
 #ifdef __ANDROID__
 #define QVR_GRASS_GROUT_DEFAULT "0"
 #else

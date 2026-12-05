@@ -94,6 +94,8 @@ extern cvar_t vr_grass_distance;
 extern cvar_t vr_grass_height;
 extern cvar_t vr_grass_wind;
 extern cvar_t vr_grass_interact;
+extern cvar_t vr_grass_sound;
+extern cvar_t vr_grass_sound_debug;
 extern cvar_t vr_grass_grout;
 extern cvar_t vr_grass_map_show;
 extern cvar_t vr_grass_grout_show;

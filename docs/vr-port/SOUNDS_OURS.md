@@ -76,6 +76,13 @@ sound played by a constructed name may list only its table.
 | `vr/crate_break1.wav`, `vr/crate_break2.wav`, `vr/crate_break3.wav` | 1.20 s | derived: `make_crate_sounds.py` (Kenney wood knocks pitched down + synthesised splinters, boards clattering down, soft-clipped) | wooden crate breaking | vr_crates.qc:VR_Crates_Precache; vr_crates.qc:VR_Crate_Break; vr_tutorial.qc:func_vr_target_die |  |
 | `vr/crate_dust1.wav`, `vr/crate_dust2.wav` | 0.45 s | derived: `make_crate_sounds.py` (Kenney knock pitched up + synthesised dust hiss) | crate piece bursting into dust | vr_crates.qc:VR_Crates_Precache; vr_crates.qc:VR_CratePiece_Burst; vr_crates.qc:VR_CratePiece_BurnAway |  |
 
+## Grass
+
+| Files | Length | How made | For | Used (file:function) | Cvar |
+|---|---|---|---|---|---|
+| `vr/grass/rustle1.wav` ... `vr/grass/rustle5.wav` (5) | 0.30-0.40 s | synthesised: `Misc/quakevr/make_grass_sounds.py` (band-passed hiss swelling and dying, with many tiny high ticks; loudest 50 ms -20 dBFS) | something moving through grass: you, a hand, a monster, a prop or body | vr_grasssound.cpp:moved | vr_grass_sound, vr_grass_sound_* |
+| `vr/grass/crush1.wav` ... `vr/grass/crush4.wav` (4) | 0.27-0.33 s | synthesised: `make_grass_sounds.py` (a short dense crunch, a few stalk snaps, a soft low pat; -17 dBFS) | something landing on grass, you lying down on it | vr_grasssound.cpp:landed | vr_grass_sound, vr_grass_sound_crush |
+
 ## Gore
 
 | Files | Length | How made | For | Used (file:function) | Cvar |
