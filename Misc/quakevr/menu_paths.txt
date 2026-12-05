@@ -286,6 +286,9 @@ vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display 
 vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
 vr_grass_shadows|0|Options - Display and Graphics|Grass Shadows|Options > Display and Graphics > Grass Shadows
 vr_moss|0|Options - Display and Graphics|Hanging Moss|Options > Display and Graphics > Hanging Moss
+vr_amb_embers|0|Options - Display and Graphics|Embers|Options > Display and Graphics > Embers
+vr_amb_steam|0|Options - Display and Graphics|Steam|Options > Display and Graphics > Steam
+vr_amb_drips|0|Options - Display and Graphics|Drips|Options > Display and Graphics > Drips
 vr_amb_shafts|0|Options - Display and Graphics|Light Shafts|Options > Display and Graphics > Light Shafts
 vr_amb_motes|0|Options - Display and Graphics|Dust Motes|Options > Display and Graphics > Dust Motes
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
@@ -6084,6 +6087,48 @@ vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > 
 vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
 vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
 vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
+vr_amb_ember_lava|2|Tunables|From Lava|Advanced Settings > Debug > Tunables > From Lava
+vr_amb_ember_flames|2|Tunables|From Flames|Advanced Settings > Debug > Tunables > From Flames
+vr_amb_ember_bodies|2|Tunables|From Burning Bodies|Advanced Settings > Debug > Tunables > From Burning Bodies
+vr_amb_ember_rate|2|Tunables|Lava: Rate|Advanced Settings > Debug > Tunables > Lava: Rate
+vr_amb_ember_spacing|2|Tunables|Lava: Spacing|Advanced Settings > Debug > Tunables > Lava: Spacing
+vr_amb_ember_flame_rate|2|Tunables|Flame: Rate|Advanced Settings > Debug > Tunables > Flame: Rate
+vr_amb_ember_body_rate|2|Tunables|Burning Body: Rate|Advanced Settings > Debug > Tunables > Burning Body: Rate
+vr_amb_ember_life|2|Tunables|Life|Advanced Settings > Debug > Tunables > Life
+vr_amb_ember_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
+vr_amb_ember_rise|2|Tunables|Rise|Advanced Settings > Debug > Tunables > Rise
+vr_amb_ember_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
+vr_amb_ember_hue|2|Tunables|Colour|Advanced Settings > Debug > Tunables > Colour
+vr_amb_ember_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
+vr_amb_steam_grates|2|Tunables|From Grates and Vents|Advanced Settings > Debug > Tunables > From Grates and Vents
+vr_amb_steam_slime|2|Tunables|From Slime|Advanced Settings > Debug > Tunables > From Slime
+vr_amb_steam_rate|2|Tunables|Grate: Puffs|Advanced Settings > Debug > Tunables > Grate: Puffs
+vr_amb_steam_on|2|Tunables|Grate: Burst|Advanced Settings > Debug > Tunables > Grate: Burst
+vr_amb_steam_off|2|Tunables|Grate: Pause|Advanced Settings > Debug > Tunables > Grate: Pause
+vr_amb_steam_spacing|2|Tunables|Grate: Spacing|Advanced Settings > Debug > Tunables > Grate: Spacing
+vr_amb_steam_keep|2|Tunables|Grate: Share Venting|Advanced Settings > Debug > Tunables > Grate: Share Venting
+vr_amb_steam_slime_rate|2|Tunables|Slime: Wisps|Advanced Settings > Debug > Tunables > Slime: Wisps
+vr_amb_steam_slime_spacing|2|Tunables|Slime: Spacing|Advanced Settings > Debug > Tunables > Slime: Spacing
+vr_amb_steam_alpha|2|Tunables|Opacity|Advanced Settings > Debug > Tunables > Opacity
+vr_amb_steam_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
+vr_amb_steam_grow|2|Tunables|Spread|Advanced Settings > Debug > Tunables > Spread
+vr_amb_steam_life|2|Tunables|Life|Advanced Settings > Debug > Tunables > Life
+vr_amb_steam_rise|2|Tunables|Rise|Advanced Settings > Debug > Tunables > Rise
+vr_amb_steam_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
+vr_amb_drip_damp|2|Tunables|From Damp Ceilings|Advanced Settings > Debug > Tunables > From Damp Ceilings
+vr_amb_drip_water|2|Tunables|From Ceilings over Water|Advanced Settings > Debug > Tunables > From Ceilings over Water
+vr_amb_drip_interval|2|Tunables|Interval|Advanced Settings > Debug > Tunables > Interval
+vr_amb_drip_spacing|2|Tunables|Spacing|Advanced Settings > Debug > Tunables > Spacing
+vr_amb_drip_over_water|2|Tunables|Over Water: Share|Advanced Settings > Debug > Tunables > Over Water: Share
+vr_amb_drip_max_fall|2|Tunables|Highest Ceiling|Advanced Settings > Debug > Tunables > Highest Ceiling
+vr_amb_drip_size|2|Tunables|Drop Size|Advanced Settings > Debug > Tunables > Drop Size
+vr_amb_drip_ripple|2|Tunables|Ripple|Advanced Settings > Debug > Tunables > Ripple
+vr_amb_drip_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
+vr_amb_drip_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
+vr_amb_drip_sound_gap|2|Tunables|Gap|Advanced Settings > Debug > Tunables > Gap
+vr_amb_drip_sound_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
+vr_amb_wind|2|Tunables|Wind|Advanced Settings > Debug > Tunables > Wind
+vr_amb_budget|2|Tunables|Particles a Frame|Advanced Settings > Debug > Tunables > Particles a Frame
 vr_amb_shafts_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
 vr_amb_shafts_sky|2|Tunables|Sky Openings|Advanced Settings > Debug > Tunables > Sky Openings
 vr_amb_shafts_static|2|Tunables|Torches and Spot Lights|Advanced Settings > Debug > Tunables > Torches and Spot Lights
@@ -7694,6 +7739,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
+|2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable
@@ -11136,6 +11182,14 @@ vr_moss_show|2|Ambient - Moss|Moss: Tint by Kind|Advanced Settings > Debug > Amb
 |2|Ambient - Moss|Moss: Bench|Advanced Settings > Debug > Ambient > Moss > Moss: Bench
 |2|Ambient - Moss|Moss Test|Advanced Settings > Debug > Ambient > Moss > Moss Test
 |2|Ambient - Moss|Reset This Page|Advanced Settings > Debug > Ambient > Moss > Reset This Page
+@page|2|Ambient - Embers, Steam and Drips||Advanced Settings > Debug > Ambient > Embers, Steam and Drips
+|2|Ambient - Embers, Steam and Drips|Print Info|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Print Info
+|2|Ambient - Embers, Steam and Drips|Go to Lava Embers|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Go to Lava Embers
+|2|Ambient - Embers, Steam and Drips|Go to a Torch's Embers|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Go to a Torch's Embers
+|2|Ambient - Embers, Steam and Drips|Go to Grate Steam|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Go to Grate Steam
+|2|Ambient - Embers, Steam and Drips|Go to Slime Steam|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Go to Slime Steam
+|2|Ambient - Embers, Steam and Drips|Go to Drips|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Go to Drips
+|2|Ambient - Embers, Steam and Drips|Ambient Effects Test|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Ambient Effects Test
 @page|2|Armour Studio||Advanced Settings > Debug > Tools > Armour Studio
 |2|Armour Studio|Open the ImGui Window (Flat Screen)|Advanced Settings > Debug > Tools > Armour Studio > Open the ImGui Window (Flat Screen)
 |2|Armour Studio|Start: the Kind Ahead|Advanced Settings > Debug > Tools > Armour Studio > Start: the Kind Ahead
