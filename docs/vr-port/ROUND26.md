@@ -25295,3 +25295,18 @@ across the view (with `vr_revolver_twirl_hand_open 0` too).
   gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
   the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
   vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.
+## saveloadfix: a scene's `spawn "Grunt"` is armed as on a map again (branch agent/saveloadfix, 2026-12-05)
+
+saveload_test.sh failed 0/6 on origin/next (the QC's "waterdrips scene not placed": its two grunts were not armed).
+Bisected (first-parent, the waterdrips run): last good d764e94a7, first bad 1ee02cec3 (Merge agent/toolsync). toolsync
+sent `toolgun::spawnEntryAt` (a scene's `spawn` of a toolgun entry) through the spawn tool's served action, whose
+`spawnChoice` holds `progs::ToolSpawn` (the tool's Grunt is the plain one): every scene's Grunt, Enforcer and Knight
+became plain. Before, a scene's Grunt was made as a map makes it (armed by vr_agrunt_repl and the rest).
+
+- **Fix (engine, not the test):** `spawnEntryAt(..., permanent, asMap)`; vr_scenario.cpp's `spawn` passes asMap, which
+  sets `toolact::spawnAsMap` (1 << 10, honoured only when the actor is the host); the served spawn then makes it under
+  `progs::ToolSpawn(false)` (no hold; a caller's own ToolSpawn, as Death Studio's and the ragdoll tool's, still holds it
+  plain). The spawn tool, permanent spawns and the other callers are unchanged (plain). A scene that wants a plain grunt
+  sets `cvar vr_agrunt_repl 0` (one already does); TESTING.md's scene-syntax line says so.
+- **Tests:** saveload_test.sh 30/0 twice after merging origin/next (per mode: QC 13/0, wet kept, shine kept),
+  vr_savefx_test 11/0, vr_amb_fx_test 32/0; the waterdrips scene places 2 of 2.
