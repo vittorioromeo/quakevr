@@ -21,6 +21,8 @@
 #include <glm/mat3x3.hpp>
 #include "vr_hands.hpp"
 
+struct qmodel_s;
+
 namespace qvr::revspin
 {
 
@@ -35,6 +37,20 @@ void update(const hands::State& s);
 // flicks' axis; and, spinning, `gunBasis` and `gunPos` (its model's origin) turned about the trigger guard. True when
 // it turned them.
 bool turnDrawn(int hand, const glm::vec3& handRot, glm::mat3& gunBasis, glm::vec3& gunPos);
+
+// revspin2: the guns that spin (the nail pistol and the flare gun with vr_revolver_twirl_pistols, each round its own
+// pivot, vr_revolver_twirl_npistol_pivot_* / _flaregun_pivot_*).
+enum class Kind
+{
+    None,
+    Revolver,
+    NailPistol,
+    FlareGun,
+};
+// The kind of gun `model` is (None: one that never spins).
+[[nodiscard]] Kind kindOf(const qmodel_s* model);
+// Your own gun drawn in `hand` this frame (setupWeapon; None: none or one that doesn't spin): which spins there.
+void noteDrawn(int hand, Kind kind);
 // Where `hand`'s index fingertip is drawn in that gun's frame (forward, left, up from its model's origin, unspun): the
 // pivot's measure (vr_revolver_twirl_test prints it; vr_revolver_twirl_pivot_*).
 void noteIndexTip(int hand, const glm::vec3& inGun);
@@ -56,6 +72,16 @@ void fired(int hand);
 // vr_revolver_twirl_hand_open, opening over vr_revolver_twirl_hand_blend as it starts and closed again as it comes home
 // (vr_view_hands.cpp poseFinger; the curls drawn are what the other players see: VrDrawnHand).
 [[nodiscard]] float handOpen(int hand);
+
+// revspin2 (his notes vrtesthall 2026-12-05 16-35): the spin's own finger pose, eased in and out with the hand's open
+// ease (0 at rest .. 1 spinning): the index's curl each joint (vr_revolver_twirl_index_bend, inside the guard) in
+// `bend`, and the result its weight; and how much of the fingers' dodge out of the spinning gun is drawn over the open
+// pose (vr_revolver_twirl_finger_ik, _finger_ik_strength, times that ease; vr_view_hands.cpp poseFinger finds the
+// dodge: the curl nearest the pose whose finger clears the gun as drawn).
+[[nodiscard]] float indexBend(int hand, float& bend);
+[[nodiscard]] float dodgeWeight(int hand);
+// The self-test's notes of a finger's dodge this frame (curls a joint, the means): the pose, the dodge found, drawn.
+void noteDodge(int hand, int finger, float pose, float dodge, float drawn);
 
 void reset();
 

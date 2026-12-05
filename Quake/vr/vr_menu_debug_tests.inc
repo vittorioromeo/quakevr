@@ -1640,6 +1640,10 @@ za::Vector<Item> pageDebugTests()
             .help("vr_revolver_twirl_test (the VR mock; the heavy revolver given): a pitch flick spins it, a second adds "
                   "speed, one the other way brakes, it comes home pointing forward, the trigger catches it sooner and "
                   "fires nothing, a moving hand, a fresh shot or a roll (which swings the cylinder out) spin nothing."),
+        command("Revolver Spin Test 2", "vr_revolver_twirl2_test")
+            .help("vr_revolver_twirl2_test (the VR mock, in the Revolver spin scene): synthetic spin and close flicks "
+                  "classified, the spin's index bend and the fingers' dodge, the early stop, a lateral flick and the "
+                  "cylinder's close flick spinning nothing, the nail pistol and the flare gun spinning round their pivots."),
         command("Per-Weapon Recoil Test", "vr_recoil_test")
             .help("vr_recoil_test: the main hand's weapon's own Recoil Kick Back and Muzzle Rise move its recoil only "
                   "(no other weapon's), Recoil Amount scales it, its Return Time 2x / 0.5x takes twice / half as long "
