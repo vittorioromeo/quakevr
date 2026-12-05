@@ -4137,6 +4137,22 @@ def wpnsync(s, flat=""):
     s.check("A draws B's revolver in its parts, its crane home, its shells in (his look as his own stats)",
             wa["swing"] < 1 and wa["whole"] == 0 and wa["shells"] == live_chambers(wb["rv"]) > 0,
             "A's %s; B's own %s; after %d reports" % (wa, wb, n))
+    # (revspin) B spins his revolver round his trigger finger (vr_revolver_twirl_now: the flick's spin): A draws B's gun
+    # turned off its hold as B draws it (the drawn weapon's turn, VrDrawnHand), then home again.
+    rest = wa.get("wfwd")
+    if isinstance(rest, list):
+        b.cmd("vr_revolver_twirl_now")
+        turned = lambda w: isinstance(w.get("wfwd"), list) and sum(x * y for x, y in zip(w["wfwd"], rest)) < 0.87
+        wa, wb, n = gun_until(s, a, b, eb, 1, lambda w, o: turned(w), "A sees B's revolver spun (over 30 deg off its hold)", tries=20)
+        s.check("A sees B's revolver spin (its drawn forward %s, at rest %s)" % (wa.get("wfwd"), rest), turned(wa),
+                "after %d reports" % n)
+        wa, wb, n = gun_until(s, a, b, eb, 1,
+                              lambda w, o: isinstance(w.get("wfwd"), list) and sum(x * y for x, y in zip(w["wfwd"], rest)) > 0.99,
+                              "A sees B's revolver home after its spin", tries=40)
+        s.check("A sees B's revolver home after its spin", sum(x * y for x, y in zip(wa["wfwd"], rest)) > 0.99,
+                "A's %s; after %d reports" % (wa.get("wfwd"), n))
+    else:
+        s.check("A's mp_gun of B's revolver has its drawn forward (wfwd)", False, "A's %s" % wa)
     press_until(s, b, eb, "secondary", lambda o: int(o.get("rv", 0)) & RV_OPEN, "B's revolver swung out (B/Y)")
     wa, wb, n = gun_until(s, a, b, eb, 1, lambda w, o: look_same(w, o) and w.get("swing", 0) >= 90,
                           "A sees B's revolver's cylinder swung out")

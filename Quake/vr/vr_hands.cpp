@@ -1,5 +1,6 @@
 // vr_hands.cpp -- see vr_hands.hpp.
 
+#include "vr_revspin.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_animrec.hpp"
@@ -1004,6 +1005,7 @@ void handsUpdate()
 
     QVR_TRACY_CALL("hands: velocities", updateVelocities(vrActive() ? &t : nullptr));
     QVR_TRACY_CALL("hands: flick", flick::update(rig().state));
+    QVR_TRACY_CALL("hands: revolver twirl", revspin::update(rig().state)); // (the heavy revolver's spin: vr_revspin.cpp)
 
     // The torso's direction (vr_torso.cpp): the head's, pulled a little by the hands in front of it; with body
     // tracking, the tracked hips' (vr_bodytrack.cpp). Flatscreen play: the view's, turned by a long gun's stance

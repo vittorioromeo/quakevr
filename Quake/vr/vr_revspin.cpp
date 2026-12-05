@@ -1,0 +1,996 @@
+// vr_revspin.cpp -- see vr_revspin.hpp (revspin, 2026-12-05).
+
+#include "vr_revspin.hpp"
+
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_defs.h"
+#include "common.h"
+#include "console.h"
+#include "cmd.h"
+#include "cvar.h"
+#include "client.h"
+#include "host.h"
+#include "q_sound.h"
+#include "vr_api_host.h"
+#include "vr_backend.hpp"
+#include "vr_client.hpp"
+#include "vr_handsource.hpp"
+#include "vr_main.hpp"
+#include "vr_mem.hpp"
+#include "vr_protocol.hpp"
+#include "vr_seat.hpp"
+#include "vr_timescale.hpp"
+#include "cvars/vr_cvars_revolver.hpp"
+#include "tunables/vr_tunables_revolver.hpp"
+
+#include "vr_testkit.hpp"
+#include "vr_view.hpp"
+#include "vr_move.hpp"
+
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/MinMax.hpp"
+
+namespace qvr::revspin
+{
+namespace
+{
+
+constexpr int rvOpenBit = 4096;   // STAT_QVR_REVOLVER(2): its cylinder swung out (QC .vr_rv_hud; vr_view.cpp's)
+constexpr int rvHeldBit = 131072; // and a revolver in that hand
+
+enum class Phase
+{
+    Idle,
+    Free,   // spinning on its momentum, friction slowing it
+    Settle, // its last turn eased home (a catch's too: `caught`)
+};
+
+struct Spin
+{
+    Phase phase{Phase::Idle};
+    float angle{0.f}; // degrees, + the barrel going down first
+    float vel{0.f};   // degrees a second (Free)
+    // Settle: from `from` at speed `v0` (its sign the way) to `target` over `length` seconds (a Hermite ease: no
+    // overshoot, its speed falling to nothing at the end), `t` of it gone.
+    float from{0.f}, v0{0.f}, target{0.f}, length{0.f}, t{0.f};
+    bool  caught{false};
+    int   turns{0}; // the multiples of 360 (ticks) and of 180 (whooshes) passed: the last ones seen
+    int   halves{0};
+};
+
+struct HandState
+{
+    Spin      spin;
+    glm::mat3 gunInHand{1.f}; // the gun's axes (forward, left, up) in the hand's (setupWeapon, unspun)
+    glm::vec3 lastFwd{0.f}, lastUp{0.f};
+    bool      armed{true};
+    double    flickAt{-10.0};  // realtime of the last flick taken
+    float     flickDir{0.f};   // and its way
+    double    firedAt{-10.0};  // realtime of the last shot (recoil lockout)
+    bool      pressed{false};  // the trigger as last seen
+    bool      suppress{false}; // the trigger pressed during a spin: its fire bit held back until let go
+};
+
+struct SeatState
+{
+    HandState hands[2];
+    double    lastReal{-1.0};
+    double    lastGame{-1.0};
+};
+
+SeatState seatStates[seat::maxSeats]; // seat-shared: one per seat (st() picks the current one)
+
+// The self-test's observations (vr_revolver_twirl_test).
+struct Observed
+{
+    int         flicks{0};                                   // flicks taken
+    int         refusals{0};                                 // flicks refused
+    const char* lastRefusal{""};                             // why the last one was
+    int         shots[2]{0, 0};                              // shots fired (fired())
+    float       lastRate{0.f};                               // the last flick's rate about the gun's pitch axis
+    glm::vec3   indexTip[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // noteIndexTip's
+    glm::vec3   drawnFwd[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // turnDrawn's: the gun's forward as drawn
+    glm::vec3   heldFwd[2]{glm::vec3{0.f}, glm::vec3{0.f}};  // and unspun
+};
+Observed observed; // seat-shared: the self-test's notes (one test at a time)
+
+[[nodiscard]] SeatState& st()
+{
+    const seat::Seat* cur = &seat::current();
+    for (int i = 0; i < seat::maxSeats; i++)
+    {
+        if (&seat::at(i) == cur)
+        {
+            return seatStates[i];
+        }
+    }
+    return seatStates[0];
+}
+
+[[nodiscard]] int revolverBits(int hand)
+{
+    return cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_REVOLVER : protocol::STAT_QVR_REVOLVER2];
+}
+
+[[nodiscard]] glm::mat3 handBasis(const glm::vec3& rot)
+{
+    glm::vec3 f, r, u;
+    hands::angleVectors(rot, f, r, u);
+    return glm::mat3{f, -r, u};
+}
+
+void sound(int hand, const char* name, float volume, const hands::State* s)
+{
+    const float v = volume * za::clamp(vr_revolver_twirl_volume.value, 0.f, 1.f);
+    if (v <= 0.f)
+    {
+        return;
+    }
+    if (sfx_t* sfx = S_PrecacheSound(name))
+    {
+        const glm::vec3 p = s->pos[hand];
+        vec3_t          org{p.x, p.y, p.z};
+        S_StartSound(cl.viewentity, 0, sfx, org, v, 1.f);
+    }
+}
+
+// The next forward pose (a multiple of 360) `way` (+1, -1) of `a`, at least `least` degrees on.
+[[nodiscard]] float nextForward(float a, float way, float least)
+{
+    return way > 0.f ? za::ceil((a + least) / 360.f) * 360.f : za::floor((a - least) / 360.f) * 360.f;
+}
+
+// Its last turn from where it is: home at the next forward `least` on, at the speed it has (a natural settle: its
+// speed falling evenly to nothing there), or within the catch time (a catch, no slower than it spins).
+void settle(Spin& sp, float speed, bool catching)
+{
+    const float way  = speed < 0.f ? -1.f : 1.f;
+    const float fast = za::max(za::abs(speed), 1.f);
+    sp.from          = sp.angle;
+    sp.target        = nextForward(sp.angle, way, catching ? 0.5f : za::max(vr_revolver_twirl_settle_min.value, 0.f));
+    const float d    = za::abs(sp.target - sp.from);
+    sp.v0            = way * fast;
+    // Monotone while the start's slope (speed times length) is at most 3 times the way (no overshoot, no coming back).
+    sp.length = catching ? za::min(za::max(vr_revolver_twirl_catch_time.value, 0.01f), 3.f * d / fast) : 2.f * d / fast;
+    sp.length = za::max(sp.length, 0.001f);
+    sp.t      = 0.f;
+    sp.caught = catching;
+    sp.phase  = Phase::Settle;
+}
+
+[[nodiscard]] float settleAngle(const Spin& sp, float t)
+{
+    const float s  = za::clamp(t / sp.length, 0.f, 1.f);
+    const float s2 = s * s, s3 = s2 * s;
+    return sp.from + (s3 - 2.f * s2 + s) * sp.v0 * sp.length + (3.f * s2 - 2.f * s3) * (sp.target - sp.from);
+}
+
+[[nodiscard]] float settleSpeed(const Spin& sp)
+{
+    const float s = za::clamp(sp.t / sp.length, 0.f, 1.f);
+    return (3.f * s * s - 4.f * s + 1.f) * sp.v0 + (6.f * s - 6.f * s * s) * (sp.target - sp.from) / sp.length;
+}
+
+[[nodiscard]] float speedOf(const Spin& sp)
+{
+    return sp.phase == Phase::Free ? sp.vel : sp.phase == Phase::Settle ? settleSpeed(sp) : 0.f;
+}
+
+void stop(Spin& sp)
+{
+    sp = Spin{};
+}
+
+void start(int hand, float way, const char* how)
+{
+    HandState&  h   = st().hands[hand];
+    Spin&       sp  = h.spin;
+    const float add = za::max(vr_revolver_twirl_flick_add.value, 0.f);
+    const float top = za::max(vr_revolver_twirl_max_speed.value, 1.f);
+    const float now = speedOf(sp);
+    if (sp.phase == Phase::Idle)
+    {
+        sp       = Spin{};
+        sp.phase = Phase::Free;
+        sp.vel   = way * za::min(add, top);
+    }
+    else if (now * way >= 0.f) // the same way: faster (a last turn starts spinning again)
+    {
+        sp.vel   = way * za::min(za::abs(now) + add, top);
+        sp.phase = Phase::Free;
+    }
+    else if (sp.phase == Phase::Free) // the other way: braked
+    {
+        sp.vel = now + way * za::min(add, za::abs(now));
+    }
+    if (vr_revolver_twirl_debug.value)
+    {
+        Con_Printf("revolver twirl: %s hand %s, %+.0f deg/s\n", hand == HAND_MAIN ? "main" : "off", how, speedOf(sp));
+    }
+}
+
+// The trigger: during a spin it catches it (its press and release the catch's).
+void trigger(int hand, const hands::State& s)
+{
+    HandState& h       = st().hands[hand];
+    const bool pressed = client::attacking(hand);
+    const bool edge    = pressed && !h.pressed;
+    h.pressed          = pressed;
+    if (h.spin.phase != Phase::Idle && pressed)
+    {
+        h.suppress = true;
+        if (edge && !(h.spin.phase == Phase::Settle && h.spin.caught))
+        {
+            settle(h.spin, speedOf(h.spin), true);
+            haptics::pulse(hand, 0.04f, za::clamp(vr_revolver_twirl_catch_haptic.value, 0.f, 1.f));
+            sound(hand, "vr/revspin_catch.wav", 1.f, &s);
+            if (vr_revolver_twirl_debug.value)
+            {
+                Con_Printf("revolver twirl: %s hand caught at %.0f deg, home in %.2f s\n",
+                           hand == HAND_MAIN ? "main" : "off",
+                           h.spin.angle,
+                           h.spin.length);
+            }
+        }
+    }
+    if (!pressed)
+    {
+        h.suppress = false;
+    }
+}
+
+// The turns passed: a tick in the hand each time the barrel comes round forward, a whoosh as it passes behind.
+void turnsPassed(int hand, Spin& sp, const hands::State& s)
+{
+    const int turns  = static_cast<int>(za::floor(sp.angle / 360.f));
+    const int halves = static_cast<int>(za::floor((sp.angle + 180.f) / 360.f));
+    if (turns != sp.turns)
+    {
+        sp.turns = turns;
+        haptics::pulse(hand, 0.012f, za::clamp(vr_revolver_twirl_tick_haptic.value, 0.f, 1.f));
+    }
+    if (halves != sp.halves)
+    {
+        sp.halves = halves;
+        sound(hand, "vr/revspin_whoosh.wav", za::min(1.f, za::abs(speedOf(sp)) / 1440.f + 0.3f), &s);
+    }
+}
+
+void step(int hand, float dt, const hands::State& s)
+{
+    Spin& sp = st().hands[hand].spin;
+    if (sp.phase == Phase::Free)
+    {
+        sp.angle += sp.vel * dt;
+        const float slow = za::max(vr_revolver_twirl_friction.value, 0.f) * dt;
+        sp.vel           = sp.vel > 0.f ? za::max(sp.vel - slow, 0.f) : za::min(sp.vel + slow, 0.f);
+        const float home = za::max(vr_revolver_twirl_settle_speed.value, 30.f);
+        if (za::abs(sp.vel) <= home)
+        {
+            settle(sp, sp.vel != 0.f ? sp.vel : home, false);
+            sp.v0     = (sp.v0 < 0.f ? -1.f : 1.f) * za::max(za::abs(sp.v0), 0.5f * home);
+            sp.length = 2.f * za::abs(sp.target - sp.from) / za::abs(sp.v0);
+        }
+    }
+    else if (sp.phase == Phase::Settle)
+    {
+        sp.t += dt;
+        if (sp.t >= sp.length)
+        {
+            if (vr_revolver_twirl_debug.value)
+            {
+                Con_Printf("revolver twirl: %s hand home (%s)\n",
+                           hand == HAND_MAIN ? "main" : "off",
+                           sp.caught ? "caught" : "settled");
+            }
+            stop(sp);
+            return;
+        }
+        sp.angle = settleAngle(sp, sp.t);
+    }
+    if (sp.phase != Phase::Idle)
+    {
+        turnsPassed(hand, sp, s);
+    }
+}
+
+// The wrist's flicks about the gun's pitch axis (as the torch's, vr_flashlight.cpp flickFlip: its turn since the last
+// frame on the body, the play space's turn taken out; in the player's real time).
+void flicks(int hand, const hands::State& s, float dt, bool have, bool canSpin, const char* cannot)
+{
+    HandState& h = st().hands[hand];
+    glm::vec3  fwd, right, up;
+    hands::angleVectors(s.rot[hand], fwd, right, up);
+    fwd                     = hands::rotateYaw(fwd, -s.turnYaw);
+    up                      = hands::rotateYaw(up, -s.turnYaw);
+    const glm::vec3 lastFwd = h.lastFwd, lastUp = h.lastUp;
+    h.lastFwd = fwd;
+    h.lastUp  = up;
+    if (vr_revolver_twirl_debug.value >= 3.f && hand == HAND_MAIN)
+    {
+        Con_Printf("revolver twirl: trace have %d dt %.4f turned %.2f deg, can %d\n",
+                   have ? 1 : 0,
+                   dt,
+                   glm::degrees(glm::acos(za::clamp(glm::dot(fwd, lastFwd), -1.f, 1.f))),
+                   canSpin ? 1 : 0);
+    }
+    if (!have)
+    {
+        return;
+    }
+    const glm::mat3 before{lastFwd, glm::cross(lastUp, lastFwd), lastUp};
+    const glm::mat3 after{fwd, glm::cross(up, fwd), up};
+    glm::quat       q = glm::quat_cast(after * glm::transpose(before));
+    if (q.w < 0.f)
+    {
+        q = -q;
+    }
+    const float     turned = 2.f * glm::acos(za::clamp(q.w, -1.f, 1.f));
+    const glm::vec3 axis{q.x, q.y, q.z};
+    const float     axisLen = glm::length(axis);
+    const glm::vec3 turn    = axisLen > 1e-6f ? axis * (turned / axisLen) : glm::vec3{0.f};
+    // The gun's left (its pitch axis: a turn about it by + takes the barrel down) on the body.
+    const glm::vec3 gunLeft = glm::normalize(after * h.gunInHand[1]);
+    const float     rate    = glm::degrees(glm::dot(turn, gunLeft)) / dt;
+    const float     total   = glm::degrees(glm::length(turn)) / dt;
+    const float     need    = za::max(vr_revolver_twirl_flick_speed.value, 1.f);
+    if (vr_revolver_twirl_debug.value >= 2.f && za::abs(rate) > 0.25f * need)
+    {
+        Con_Printf("revolver twirl: %s hand pitch %+.0f deg/s of %.0f\n", hand == HAND_MAIN ? "main" : "off", rate, total);
+    }
+    if (za::abs(rate) < 0.5f * need)
+    {
+        h.armed = true;
+    }
+    if (za::abs(rate) < need || !h.armed || !handsource::gestures(hand))
+    {
+        return;
+    }
+    h.armed          = false; // (this turn judged once, whatever comes of it)
+    const float  way = rate > 0.f ? 1.f : -1.f;
+    const double now = realtime;
+    // The hand's own speed, the wrist's turn at the controller (its lever) taken out: a flick moves the controller too.
+    const float lever   = za::max(vr_revolver_twirl_wrist_lever.value, 0.f) * glm::radians(total);
+    const float moving  = za::max(glm::length(s.vel[hand]) * timescale::handScale() - lever, 0.f);
+    const float cone    = za::cos(glm::radians(za::clamp(vr_revolver_twirl_flick_cone.value, 0.f, 90.f)));
+    const char* refused = !canSpin                       ? cannot
+                          : turned > glm::radians(120.f) ? "a jump (tracking)"
+                          : za::abs(rate) < cone * total ? "not about the gun's pitch (a roll or a wave)"
+                          : moving > vr_revolver_twirl_still_speed.value             ? "the hand moving"
+                          : now - h.firedAt < vr_revolver_twirl_recoil_lockout.value ? "just fired (recoil)"
+                          : way != h.flickDir && now - h.flickAt < vr_revolver_twirl_return_time.value
+                              ? "the wrist coming back"
+                              : nullptr;
+    observed.lastRate   = rate;
+    if (vr_revolver_twirl_debug.value)
+    {
+        Con_Printf("revolver twirl: %s hand flick %s at %+.0f deg/s (of %.0f), moving %.2f m/s: %s\n",
+                   hand == HAND_MAIN ? "main" : "off",
+                   way > 0.f ? "down" : "up",
+                   rate,
+                   total,
+                   moving,
+                   refused ? refused : "taken");
+    }
+    if (refused)
+    {
+        observed.refusals++;
+        observed.lastRefusal = refused;
+        return;
+    }
+    observed.flicks++;
+    h.flickAt  = now;
+    h.flickDir = way;
+    start(hand, way, "flicked");
+}
+
+void twirl_f()
+{
+    const int hand = (revolverBits(HAND_MAIN) & rvHeldBit)  ? HAND_MAIN
+                     : (revolverBits(HAND_OFF) & rvHeldBit) ? HAND_OFF
+                                                            : -1;
+    if (hand < 0)
+    {
+        Con_Printf("vr_revolver_twirl_now: no heavy revolver in your hands\n");
+        return;
+    }
+    if (revolverBits(hand) & rvOpenBit)
+    {
+        Con_Printf("vr_revolver_twirl_now: its cylinder is out\n");
+        return;
+    }
+    const float way = Cmd_Argc() >= 2 && Q_atof(Cmd_Argv(1)) < 0.f ? -1.f : 1.f;
+    start(hand, way, "spun (vr_revolver_twirl_now)");
+}
+
+void testFrame(const hands::State& s);
+void test_f();
+
+} // namespace
+
+void init()
+{
+    Cmd_AddCommand("vr_revolver_twirl_now", twirl_f);
+    Cmd_AddCommand("vr_revolver_twirl_test", test_f);
+}
+
+void update(const hands::State& s)
+{
+    SeatState&   ss   = st();
+    const double real = realtime;
+    const float  dt   = static_cast<float>(real - ss.lastReal);
+    // (Not s.valid: the hands are marked valid later in their update, after this.)
+    const bool tracked = vrActive();
+    const bool have    = tracked && ss.lastReal >= 0.0 && dt > 1e-4f && dt <= 0.1f;
+    ss.lastReal        = tracked ? real : -1.0;
+    const float gameDt = ss.lastGame >= 0.0 ? static_cast<float>(za::clamp(vr_gametime - ss.lastGame, 0.0, 0.1)) : 0.f;
+    ss.lastGame        = vr_gametime;
+
+    for (int hand = 0; hand < 2; hand++)
+    {
+        HandState& h    = ss.hands[hand];
+        const int  bits = revolverBits(hand);
+        const bool held = (bits & rvHeldBit) != 0;
+        const bool open = (bits & rvOpenBit) != 0;
+        const bool on   = vr_revolver_twirl.value != 0.f;
+        if (h.spin.phase != Phase::Idle && (!held || open || !on))
+        {
+            stop(h.spin); // (out of the hand, swung out, switched off: as it is held)
+        }
+        trigger(hand, s);
+        if (vrActive())
+        {
+            flicks(hand,
+                   s,
+                   dt,
+                   have,
+                   held && !open && on,
+                   !on     ? "off (vr_revolver_twirl)"
+                   : !held ? "no revolver in the hand"
+                           : "its cylinder out");
+        }
+        step(hand, gameDt, s);
+    }
+    testFrame(s);
+}
+
+void noteIndexTip(int hand, const glm::vec3& inGun)
+{
+    if (hand >= 0 && hand < 2)
+    {
+        observed.indexTip[hand] = inGun;
+    }
+}
+
+bool turnDrawn(int hand, const glm::vec3& handRot, glm::mat3& gunBasis, glm::vec3& gunPos)
+{
+    if (hand < 0 || hand > 1)
+    {
+        return false;
+    }
+    HandState& h            = st().hands[hand];
+    h.gunInHand             = glm::transpose(handBasis(handRot)) * gunBasis;
+    observed.heldFwd[hand]  = gunBasis[0];
+    observed.drawnFwd[hand] = gunBasis[0];
+    if (h.spin.phase == Phase::Idle || h.spin.angle == 0.f)
+    {
+        return false;
+    }
+    // About the trigger guard: its place in the gun's frame (forward, left, up from the model's origin, units).
+    const glm::vec3 pivotLocal{vr_revolver_twirl_pivot_x.value,
+                               vr_revolver_twirl_pivot_y.value,
+                               vr_revolver_twirl_pivot_z.value};
+    const glm::vec3 pivot   = gunPos + gunBasis * pivotLocal;
+    const glm::mat3 turn    = glm::mat3_cast(glm::angleAxis(glm::radians(h.spin.angle), glm::normalize(gunBasis[1])));
+    gunBasis                = turn * gunBasis;
+    gunPos                  = pivot + turn * (gunPos - pivot);
+    observed.drawnFwd[hand] = gunBasis[0];
+    return true;
+}
+
+bool holdsFire(int hand)
+{
+    if (hand < 0 || hand > 1)
+    {
+        return false;
+    }
+    const HandState& h = st().hands[hand];
+    return h.spin.phase != Phase::Idle || h.suppress;
+}
+
+void fired(int hand)
+{
+    if (hand >= 0 && hand < 2)
+    {
+        st().hands[hand].firedAt = realtime;
+        observed.shots[hand]++;
+    }
+}
+
+float angle(int hand)
+{
+    return hand >= 0 && hand < 2 ? st().hands[hand].spin.angle : 0.f;
+}
+
+bool spinning(int hand)
+{
+    return hand >= 0 && hand < 2 && st().hands[hand].spin.phase != Phase::Idle;
+}
+
+void reset()
+{
+    for (SeatState& s : seatStates)
+    {
+        s = SeatState{};
+    }
+}
+
+namespace
+{
+// Forgotten when the client's state is cleared (vr_mem.hpp's resets).
+// seat-shared: a registration, no state
+mem::Reset revspinClientStateReset{"revspin", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_revolver_twirl_test (the VR mock): the heavy revolver in the main hand, the mock hand held still and flicked by
+// absolute poses a frame at a time. A pitch flick spins it (its angle printed a frame at a time), a second flick the
+// same way adds speed, one the other way brakes, left alone it comes home pointing forward; the trigger catches a spin
+// sooner and fires nothing, the next press fires, and a flick just after that shot is refused (recoil); a flick with
+// the hand moving is refused; a roll flick opens the cylinder and spins nothing; a pitch flick with it open is refused.
+// Prints "revolver_twirl_test: N passed, M failed".
+
+constexpr const char* testName = "revolver_twirl_test";
+constexpr float       handX = 0.12f, handY = 1.5f, handZ = -0.4f; // the mock hand's place (tracking space, metres)
+
+enum class T
+{
+    Off,
+    Setup,
+    Flick,     // the first flick
+    Add,       // a second the same way
+    Brake,     // one the other way
+    Settle,    // left alone until home
+    Catch,     // a flick, then the trigger
+    Fire,      // the next press fires
+    Recoil,    // a flick just after the shot
+    Moving,    // a flick with the hand moving
+    Roll,      // a roll flick: the cylinder out, no spin
+    OpenFlick, // a pitch flick with it out
+    Done,
+};
+
+struct Test
+{
+    T              phase{T::Off};
+    int            frame{0}; // frames into the phase
+    int            total{0};
+    testkit::Tally tally;
+    float          pitch{0.f}, roll{0.f}; // the mock hand's
+    float          x{handX};
+    float          mark{0.f}, mark2{0.f}; // a phase's notes
+    int            count{0}, count2{0};
+    float          lastAngle{0.f};
+    float          caughtAt{0.f};   // its speed as the trigger caught it
+    char           openAngle[32]{}; // vr_revolver_open_flick_angle before the roll
+    bool           shots{false};    // screenshots of the first spin (vr_revolver_twirl_test shots)
+    int            shotsAt{0};
+};
+Test test; // seat-shared: the self-test (one at a time)
+
+void pose()
+{
+    Cbuf_AddText(va("vr_mock_hand main %.3f %.3f %.3f %.2f 0 %.2f\n", test.x, handY, handZ, test.pitch, test.roll));
+}
+
+void next(T phase)
+{
+    test.phase = phase;
+    test.frame = 0;
+    test.count = test.count2 = 0;
+}
+
+// A flick of the mock wrist: `deg` a frame for `frames` frames (pitch: + up; roll), from the frame `at`.
+bool flickFrames(int at, int frames, float deg, bool rollIt = false)
+{
+    if (test.frame >= at && test.frame < at + frames)
+    {
+        (rollIt ? test.roll : test.pitch) += deg;
+        pose();
+        return true;
+    }
+    return false;
+}
+
+// The wrist back level slowly (under half the flick speed), from the frame `at`. True while it moves.
+bool comeBack(int at)
+{
+    if (test.frame < at || (test.pitch == 0.f && test.roll == 0.f))
+    {
+        return false;
+    }
+    const auto toward = [](float& v) { v = v > 0.f ? za::max(v - 2.f, 0.f) : za::min(v + 2.f, 0.f); };
+    toward(test.pitch);
+    toward(test.roll);
+    pose();
+    return true;
+}
+
+void finish()
+{
+    Cbuf_AddText("vr_mock_button main trigger 0\n");
+    if (test.openAngle[0])
+    {
+        Cbuf_AddText(va("vr_revolver_open_flick_angle \"%s\"\n", test.openAngle)); // (put back)
+    }
+    test.tally.verdict(testName);
+    test.phase = T::Off;
+}
+
+void testFrame(const hands::State& s)
+{
+    (void)s;
+    if (test.phase == T::Off)
+    {
+        return;
+    }
+    test.frame++;
+    test.total++;
+    if (test.total > 72 * 60)
+    {
+        test.tally.check(false, testName, "timed out");
+        finish();
+        return;
+    }
+    const auto  check = [](bool ok, const char* what) { test.tally.check(ok, testName, what); };
+    const float a     = angle(HAND_MAIN);
+    const Spin& sp    = st().hands[HAND_MAIN].spin;
+    const int   bits  = revolverBits(HAND_MAIN);
+    switch (test.phase)
+    {
+        case T::Setup:
+            // (Again every second until it is in the hand: the map may still be coming in.)
+            if (test.frame % 72 == 1)
+            {
+                pose();
+            }
+            else if (test.frame > 90 && (bits & rvHeldBit) && !(bits & rvOpenBit))
+            {
+                check(!spinning(HAND_MAIN), "no spin with the hand still");
+                Con_Printf(
+                    "%s: the revolver in the main hand; its index fingertip at %.2f %.2f %.2f in the gun's frame "
+                    "(the pivot: %g %g %g); flicking\n",
+                    testName,
+                    observed.indexTip[HAND_MAIN].x,
+                    observed.indexTip[HAND_MAIN].y,
+                    observed.indexTip[HAND_MAIN].z,
+                    vr_revolver_twirl_pivot_x.value,
+                    vr_revolver_twirl_pivot_y.value,
+                    vr_revolver_twirl_pivot_z.value);
+                next(T::Flick);
+            }
+            else if (test.frame > 600)
+            {
+                check(false, "no heavy revolver in the main hand");
+                finish();
+            }
+            break;
+
+        case T::Flick:
+            if (flickFrames(1, 4, -12.f))
+            {
+                break;
+            }
+            comeBack(8);
+            if (spinning(HAND_MAIN))
+            {
+                if (test.shots && test.count % 3 == 0 && test.count < 15)
+                {
+                    Cbuf_AddText("screenshot\n"); // (vr_revolver_twirl_test shots: the spin's strip)
+                }
+                if (test.count < 12)
+                {
+                    Con_Printf("%s: frame %d angle %.1f (speed %+.0f deg/s)\n", testName, test.frame, a, speedOf(sp));
+                }
+                test.count++;
+                test.mark = za::max(test.mark, za::abs(speedOf(sp)));
+            }
+            if (test.frame == 16 && spinning(HAND_MAIN))
+            {
+                VrDrawnHand sent[2];
+                view::netHands(sent);
+                glm::vec3       f, r, u;
+                const glm::vec3 wa = sent[HAND_MAIN].weaponAngles;
+                hands::angleVectors({-wa.x, wa.y, wa.z}, f, r, u); // (alias models' pitch the other way)
+                const float off = glm::degrees(
+                    glm::acos(za::clamp(glm::dot(observed.heldFwd[HAND_MAIN], observed.drawnFwd[HAND_MAIN]), -1.f, 1.f)));
+                const float sent1 = glm::dot(f, observed.drawnFwd[HAND_MAIN]);
+                Con_Printf("%s: sent to the other players: the gun's forward %.0f deg off its hold (spun %.0f), %.3f along the drawn one\n",
+                           testName,
+                           glm::degrees(glm::acos(za::clamp(glm::dot(f, observed.heldFwd[HAND_MAIN]), -1.f, 1.f))),
+                           off,
+                           sent1);
+                check((sent[HAND_MAIN].flags & VrDrawnHand::weaponBit) && sent1 > 0.995f && off > 20.f,
+                      "the other players are sent the gun as spun (the drawn weapon's turn)");
+            }
+            if (test.frame == 30)
+            {
+                check(spinning(HAND_MAIN), "a pitch flick spins it");
+                check(observed.lastRate > 0.f ? a > 0.f : a < 0.f, "it spins the way of the flick");
+                check(za::abs(a) > 90.f, "it has turned over a quarter turn in 0.4 s");
+                test.lastAngle = a;
+                test.mark2     = za::abs(speedOf(sp));
+                next(T::Add);
+            }
+            break;
+
+        case T::Add:
+            if (test.frame == 1)
+            {
+                test.mark = za::abs(speedOf(sp));
+            }
+            if (flickFrames(2, 4, -12.f))
+            {
+                break;
+            }
+            comeBack(8);
+            if (test.frame == 7)
+            {
+                Con_Printf("%s: speed %.0f before the second flick, %.0f after\n", testName, test.mark, za::abs(speedOf(sp)));
+                check(spinning(HAND_MAIN) && za::abs(speedOf(sp)) > test.mark + 200.f,
+                      "a second flick the same way adds speed");
+            }
+            if (test.frame == 40)
+            {
+                next(T::Brake);
+            }
+            break;
+
+        case T::Brake:
+            if (test.frame == 1)
+            {
+                test.mark = za::abs(speedOf(sp));
+            }
+            if (flickFrames(2, 4, 12.f)) // up: the other way
+            {
+                break;
+            }
+            comeBack(8);
+            if (test.frame == 7)
+            {
+                Con_Printf("%s: speed %.0f before the opposite flick, %.0f after\n", testName, test.mark, za::abs(speedOf(sp)));
+                check(za::abs(speedOf(sp)) < test.mark - 300.f, "a flick the other way brakes it");
+                next(T::Settle);
+            }
+            break;
+
+        case T::Settle:
+            if (spinning(HAND_MAIN))
+            {
+                test.mark      = za::abs(a - test.lastAngle); // the last frame's step
+                test.mark2     = sp.phase == Phase::Settle ? za::abs(sp.target - a) : 999.f;
+                test.lastAngle = a;
+                test.count++;
+            }
+            else
+            {
+                Con_Printf("%s: home after %d frames; its last step %.2f deg, %.2f deg short of forward the frame before\n",
+                           testName,
+                           test.count,
+                           test.mark,
+                           test.mark2);
+                check(test.mark2 < 2.f, "it comes home pointing forward (within 2 deg the frame before)");
+                check(test.mark < 3.f, "its last turn eases in (under 3 deg a frame at the end)");
+                check(angle(HAND_MAIN) == 0.f && !holdsFire(HAND_MAIN), "home: as held, the trigger the gun's again");
+                next(T::Catch);
+            }
+            if (test.frame > 72 * 15)
+            {
+                check(false, "a spin left alone never stops");
+                next(T::Catch);
+            }
+            break;
+
+        case T::Catch:
+            if (test.frame == 1)
+            {
+                test.shotsAt = observed.shots[HAND_MAIN];
+            }
+            if (flickFrames(2, 4, -12.f))
+            {
+                break;
+            }
+            comeBack(8);
+            if (test.frame == 20)
+            {
+                check(spinning(HAND_MAIN), "a flick spins it again");
+                Cbuf_AddText("vr_mock_button main trigger 1\n");
+                test.count    = 0;
+                test.caughtAt = za::abs(speedOf(sp));
+            }
+            if (test.frame > 20 && spinning(HAND_MAIN))
+            {
+                test.count++;
+            }
+            if (test.frame > 22 && !spinning(HAND_MAIN) && test.count2 == 0)
+            {
+                test.count2 = 1;
+                // (left alone: its friction down to the settle speed, at least, before its last turn)
+                const float alone = (test.caughtAt - vr_revolver_twirl_settle_speed.value) /
+                                    za::max(vr_revolver_twirl_friction.value, 1.f) * 72.f;
+                Con_Printf("%s: caught at %.0f deg/s: home %d frames after the trigger (left alone: over %.0f frames)\n",
+                           testName,
+                           test.caughtAt,
+                           test.count,
+                           alone);
+                check(test.count <= static_cast<int>(vr_revolver_twirl_catch_time.value * 72.f) + 4,
+                      "the trigger catches it within the catch time");
+                check(static_cast<float>(test.count) < alone, "a catch ends it sooner than letting it spin");
+                check(holdsFire(HAND_MAIN), "the catch's press is held back until let go");
+            }
+            if (test.frame == 60)
+            {
+                Cbuf_AddText("vr_mock_button main trigger 0\n");
+            }
+            if (test.frame == 90)
+            {
+                check(observed.shots[HAND_MAIN] == test.shotsAt, "the catch fires nothing");
+                check(!holdsFire(HAND_MAIN), "let go: the trigger is the gun's again");
+                next(T::Fire);
+            }
+            break;
+
+        case T::Fire:
+            if (test.frame == 2)
+            {
+                Cbuf_AddText("vr_mock_button main trigger 1\n");
+            }
+            if (test.frame == 8)
+            {
+                Cbuf_AddText("vr_mock_button main trigger 0\n");
+            }
+            if (observed.shots[HAND_MAIN] > test.shotsAt)
+            {
+                check(true, "the next press fires");
+                next(T::Recoil);
+            }
+            else if (test.frame == 60)
+            {
+                check(false, "the next press fires");
+                next(T::Recoil);
+            }
+            break;
+
+        case T::Recoil:
+            if (test.frame == 1)
+            {
+                test.count = observed.refusals;
+            }
+            if (flickFrames(2, 4, -12.f))
+            {
+                break;
+            }
+            comeBack(8);
+            if (test.frame == 10)
+            {
+                check(!spinning(HAND_MAIN) && observed.refusals > test.count &&
+                          !ZA_STRCMP(observed.lastRefusal, "just fired (recoil)"),
+                      "a flick just after a shot is refused (recoil)");
+            }
+            if (test.frame == 72)
+            {
+                next(T::Moving);
+            }
+            break;
+
+        case T::Moving:
+            if (test.frame == 1)
+            {
+                test.count = observed.refusals;
+            }
+            // A swing (~4.3 m/s) with the flick in its middle.
+            if (test.frame >= 2 && test.frame < 14)
+            {
+                test.x += 0.06f;
+                test.pitch -= test.frame >= 7 && test.frame < 11 ? 12.f : 0.f;
+                pose();
+                break;
+            }
+            if (test.x > handX)
+            {
+                test.x = za::max(test.x - 0.005f, handX);
+                pose();
+            }
+            comeBack(14);
+            if (test.frame == 16)
+            {
+                check(!spinning(HAND_MAIN) && observed.refusals > test.count &&
+                          !ZA_STRCMP(observed.lastRefusal, "the hand moving"),
+                      "a flick with the hand moving is refused");
+            }
+            if (test.frame == 72)
+            {
+                next(T::Roll);
+            }
+            break;
+
+        case T::Roll:
+            // (The server sees under half of the mock controller's roll as its gun's: the open flick's angle lowered
+            // for the test, put back at its end. What is tested is that a roll still opens it and spins nothing.)
+            if (test.frame == 1)
+            {
+                q_strlcpy(test.openAngle, Cvar_VariableString("vr_revolver_open_flick_angle"), sizeof(test.openAngle));
+                Cbuf_AddText("vr_revolver_open_flick_angle 60\n");
+            }
+            // The open flick: a roll towards the cylinder's side (tried one way, then the other: the other is the close
+            // flick, nothing with it shut).
+            // (240 degrees, sharply: the server sees under half of the controller's roll as its gun's, and needs
+            // vr_revolver_open_flick_angle 120 in one go at 400 a second)
+            if (flickFrames(2, 8, 30.f, true) || (!(bits & rvOpenBit) && flickFrames(150, 8, -30.f, true)))
+            {
+                break;
+            }
+            if (test.frame < 150 || test.frame >= 158)
+            {
+                comeBack(test.frame < 150 ? 12 : 160);
+            }
+            if (spinning(HAND_MAIN))
+            {
+                test.count2 = 1;
+            }
+            if (bits & rvOpenBit)
+            {
+                test.count = 1;
+            }
+            if (test.frame == 300)
+            {
+                check(test.count2 == 0, "a roll flick spins nothing");
+                check(test.count == 1, "a roll flick still swings the cylinder out");
+                next(T::OpenFlick);
+            }
+            break;
+
+        case T::OpenFlick:
+            if (test.frame == 1)
+            {
+                test.count = observed.refusals;
+            }
+            if (flickFrames(2, 4, -12.f))
+            {
+                break;
+            }
+            comeBack(8);
+            if (test.frame == 12)
+            {
+                const bool open = (bits & rvOpenBit) != 0;
+                check(!open || (!spinning(HAND_MAIN) && !ZA_STRCMP(observed.lastRefusal, "its cylinder out")),
+                      "a pitch flick with the cylinder out is refused");
+                next(T::Done);
+            }
+            break;
+
+        case T::Done:
+        case T::Off:
+            finish();
+            break;
+    }
+}
+
+void test_f()
+{
+    test       = Test{};
+    observed   = Observed{};
+    test.phase = T::Setup;
+    test.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
+    Con_Printf("%s: starting (vr_revolver_twirl %g)\n", testName, vr_revolver_twirl.value);
+}
+} // namespace
+
+} // namespace qvr::revspin

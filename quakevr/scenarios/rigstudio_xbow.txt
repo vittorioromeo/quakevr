@@ -1,0 +1,9 @@
+# rigstudio_xbow: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy7: the flat Rig Studio
+# opened on AD's crossbow knight with a shotgun (the Rig Studio is flat-screen only: -flatscreenmode).
+title Rig Studio: AD's crossbow knight, his rest pose and pose keys
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cmd vr_rigstudio monster_vr_dcrossbow 4
+hint Play with -flatscreenmode. Show the rest pose: his head looks straight ahead and his hips, chest and feet face forward like the AD Death Guard's; his poses and taunt still hold their weapons.

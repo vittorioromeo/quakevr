@@ -1,0 +1,9 @@
+# vrstart_lake_floor: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy7: the flamezoom
+# round's lake-floor hole (ROUND26 flamezoom, "Hole"): you under water on VR Start's lake floor south-east of the pier,
+# facing the spot (around 217 -1526 -206) where a black wedge was.
+title VR Start's lake floor south-east of the pier (the old black wedge's spot)
+map vrstart
+start 150 -1460 -170 -45
+god
+notarget
+hint Look down and ahead at the sandy lake floor: it is whole, no black wedge or hole in it (around 217 -1526 -206).

@@ -321,7 +321,8 @@ void printSkeleton(const char* what, int e, const char* model, const avatar::Ske
 
 // His guns and torch as last drawn (wpnsync; the harness's mp_wpnsync): each hand's look as received and what was drawn
 // of it ("mp_gun:": in parts or whole, the super shotgun's barrels' angle, the revolver's crane and cylinder and shells
-// drawn, the magazine in (its frame: the rounds shown), sliding out, the ammo screen's button), each holstered gun's
+// drawn, the magazine in (its frame: the rounds shown), sliding out, the ammo screen's button; revspin: the drawn gun's
+// forward, wfwd, his revolver's spin as he draws it), each holstered gun's
 // ("mp_gun_holster:"), the torch ("mp_lamp:": placed, its model drawn, lit, its lights alive, its lens and beam).
 void printGuns(int e, const Avatar& a, const Drawn& d)
 {
@@ -336,9 +337,12 @@ void printGuns(int e, const Avatar& a, const Drawn& d)
         {
             shells += vis(p[view::GunParts::RvShell + i]);
         }
+        glm::vec3       wf, wr, wu;
+        const glm::vec3 wa{d.weapon[side].ent.angles[0], d.weapon[side].ent.angles[1], d.weapon[side].ent.angles[2]};
+        hands::angleVectors({-wa.x, wa.y, wa.z}, wf, wr, wu); // (alias models' pitch is the other way)
         Con_Printf(
             "mp_gun: ent=%d side=%d bits=%d flags=%d clip=%d rv=%d cyl=%.1f model=%s whole=%d parts=%d ssg=%.1f "
-            "swing=%.1f turn=%.1f shells=%d mag=%d magframe=%d magout=%d well=%d button=%d\n",
+            "swing=%.1f turn=%.1f shells=%d mag=%d magframe=%d magout=%d well=%d button=%d wfwd=%.3f %.3f %.3f\n",
             e,
             side,
             l.bits,
@@ -357,7 +361,10 @@ void printGuns(int e, const Avatar& a, const Drawn& d)
             p[view::GunParts::MagIn].ent.frame,
             vis(p[view::GunParts::MagOut]),
             vis(p[view::GunParts::Well]),
-            vis(p[view::GunParts::Button]));
+            vis(p[view::GunParts::Button]),
+            static_cast<double>(wf.x),
+            static_cast<double>(wf.y),
+            static_cast<double>(wf.z));
     }
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {

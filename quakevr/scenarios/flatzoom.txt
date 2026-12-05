@@ -1,0 +1,11 @@
+# flatzoom: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy7: the flamezoom line's scene
+# (ROUND26 flamezoom): the AD flamethrower in your right hand on e1m1 (vr_test_give_wid 26, put back after, + impulse 149, as
+# Misc/quakevr/flatzoom_test.sh gives it; no Arcane Dimensions needed), to hold the right mouse button and zoom.
+title Flat-screen: the AD flamethrower in your hand, to zoom with the right mouse button
+map e1m1
+start 480 -352 64 0
+god
+notarget
+cvar vr_test_give_wid 26
+cmd impulse 149
+hint Play with -flatscreenmode. The AD flamethrower is in your right hand. Hold the right mouse button: the view zooms in like the poison sprayer's; let go: it zooms back out. Other guns' right-click aim is unchanged.

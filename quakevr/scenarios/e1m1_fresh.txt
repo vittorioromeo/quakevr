@@ -1,0 +1,8 @@
+# e1m1_fresh: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy7: e1m1 loaded fresh with
+# nothing given, for the collision cache's line (Setup prepares Quake's maps' collision: the load shows no collision
+# build step on the loading panel).
+title e1m1 loaded fresh, nothing given (the collision cache's first visit)
+map e1m1
+god
+notarget
+hint Watch the loading panel as e1m1 loads: with Setup's "Prepare collision for Quake's maps" done, it shows no collision build step and the map is up at once.

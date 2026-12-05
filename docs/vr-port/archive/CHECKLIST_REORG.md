@@ -1,3 +1,53 @@
+# Checklist tidy: the day's lines, a test scene for every line (cltidy7, 2026-12-05 night)
+
+His ask (2026-12-05): "tidy up the checklist and ensure every item has a straightforward test scenario that I can easily
+use to provide feedback". 198 item lines (47 unsorted: the day's rounds, sitting under "# Session: Flat-screen" before
+section 1) down to 194: the Flat-screen session 86, the VR session 108. His ticks and voice notes read from his checkout
+(read only). Every original line's fate: scratch/cltidy7_table.txt in the questi tree (143 kept in their section, 42
+moved, 9 reworded, 4 merged into 3).
+
+**Summary to pass on:** the day's new lines are in place: grass and a new Ambient sub-heading (moss, light shafts, dust,
+embers, steam, drips, cobwebs, flies) in the Flat-screen session's section 2, their hand-only lines under Grass and
+Ambient in the VR session's section 8; the flat hand's button presses with your offsets' note (Auto Centre aims the palm
+now: set Hand Out/Up/Forward near 0); the flamethrower's zoom, the VR Start lake floor, the fall's stab and the revolver
+spin each with a scene that loads straight into them. The old Tunables grass-shadows line is folded into the Options >
+Grass Shadows one (Off on the Quest now). Your 4 open fails and 20 voice-noted lines are word for word as they were.
+
+## Sections (before; after)
+
+Before: [New] 0 (+47 unsorted before section 1); 1. 10; 2. 0; 3. 1; 4. 1; 5. 8; 6. 1; 7. 35; 8. 6; 9. 13; 10. 1;
+11. 3; 12. 2; 13. 35; 14. 11; 15. 24.
+After: [New] 0; 1. 10; 2. 17 ("Grass", new "Ambient: moss, light shafts, dust, embers, steam, drips, cobwebs and
+flies"); 3. 12 (new "The flamethrower's zoom", "Free hands: wall buttons", "Free hands: menu panels, grabs, throws and
+swimming"); 4. 2 (new "Swimming"); 5. 8; 6. 1; 7. 35; 8. 11 (renamed "VR: Start-up, calibration, menus and graphics";
+new "The spectator camera", "Grass", "Ambient"); 9. 16 (the body-tracking lying line moved from "Ropes and chains" to
+"Lying down"); 10. 4 (new "The heavy revolver's spin"); 11. 6 (new "Blades on the move: rocket jumps, ropes and walking
+into grunts"); 12. 2; 13. 35; 14. 11; 15. 24. Empty sub-headings left out ("Tutorial boards", "The quick grenade",
+"Survival Arena: waves...", "The knight's aiming elbow", "Hot barrels", "Armed humanoids").
+
+## Merged (4 into 3), reworded (9), new scenes (6), retired (0)
+
+- Merged: "VR: Turn on Grass Shadows (Flashlight) in Tunables ..." into the Options > Grass Shadows (Off / Flashlight /
+  All Lights) line (its judging asks kept); "VR: crouch and sweep a hand through the grass tufts: a soft rustle ..." and
+  the hand-through-grass line -> one sweep line; "Hold a sword point down and drop from a high ledge (300+ units) ..."
+  and "Hold a sword point down and drop from a ledge onto a grunt that survives the stab ... say whether it comes out"
+  into fallstick's newer line ("it slides out and he stays down"), now with its own scene.
+- Reworded to "load the scene, do X, look at Y: expect Z (tweak W)": the grass flicker line (was "VR:" with both tags:
+  now "Flat-screen or VR:"), the grass shadows line, the flamethrower zoom, the e1m1 button press (with the offsets'
+  note), the VR Start lake floor, the hand in grass, the fall's stab, the arena run, the crossbow knight's Grip Editor.
+- New scenes (each checked: `vr_scenario runall` OK in the VR mock and under -flatscreenmode; the Rig Studio one is flat
+  only, as the Rig Studio is): flatzoom (the AD flamethrower in hand: was missing), e1m1_fresh (the collision cache's
+  first visit, was the toolgun's scene), vrstart_lake_floor (was Quake's start map), fall_stab (the test hall platform's
+  lip, a sword, an elite grunt below), rigstudio_xbow (the flat Rig Studio on the crossbow knight, was the death guard's
+  line-up), ad_xbow_grip_editor (two frozen crossbow knights, was the grunts' Grip Editor scene). The port-reachable
+  line's scene is now hub_start (it starts from Multiplayer > Host Game).
+- `cl_retire_ticks.py --dry`: 0 retired, 20 kept (voice note). checklist_fails: the same 4 open fails (3 lying on the
+  back, the chain thrown onto the ledge).
+- Lines with no scene of their own (the scene only gives a start): Setup's lines (8 in section 1, 4 Quest installs in
+  15: Setup runs outside the game; hub_start), the Copper line (Copper's maps come from the Map Library, not in the test
+  game), the Steam Frame buttons (hardware), the second-machine and mp_local.ps1 lines (a scene starts a local game: the
+  host's half), the Dwell deathmatch (its scene is Quake's dm3: Dwell is not in the test game).
+
 # Checklist sort: the evening's lines (cltidy6, 2026-12-04 evening)
 
 His ask: "Tidy up and reorganize the checklist please." 176 item lines (24 unsorted in [New], several of them "VR:"

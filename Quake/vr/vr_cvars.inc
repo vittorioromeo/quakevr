@@ -2995,7 +2995,14 @@ QVR_CVAR(vr_grass_sound_debug, "0", CVAR_NONE)               // 1: each grass so
 QVR_CVAR(vr_amb_shafts, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE) // light shafts: beams under sky openings, spot lights' cones, glows round torches and over lava (Low: the sky's only; High: also the dynamic lights')
 QVR_CVAR(vr_amb_motes, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE)  // dust motes drifting in the light (shafts, your torch's beam, round lamps), ash near fire, lava and after explosions
 #undef QVR_AMB_SHAFTS_DEFAULT
-QVR_CVAR(vr_grass_shadows, "1", CVAR_ARCHIVE)                // grassshade2: the grass casts shadows: 0 Off, 1 your flashlight's, 2 every shadowed dynamic light's (experimental; Debug > Tunables > Grass: radius, blades, lights)
+// cltidy7 (his ask 2026-12-05): Off on Quest standalone (mobile GPU headroom), Flashlight elsewhere.
+#ifdef __ANDROID__
+#define QVR_GRASS_SHADOWS_DEFAULT "0"
+#else
+#define QVR_GRASS_SHADOWS_DEFAULT "1"
+#endif
+QVR_CVAR(vr_grass_shadows, QVR_GRASS_SHADOWS_DEFAULT, CVAR_ARCHIVE) // grassshade2: the grass casts shadows: 0 Off, 1 your flashlight's, 2 every shadowed dynamic light's (experimental; Debug > Tunables > Grass: radius, blades, lights; Off on Quest standalone)
+#undef QVR_GRASS_SHADOWS_DEFAULT
 #ifdef __ANDROID__
 #define QVR_GRASS_GROUT_DEFAULT "0"
 #else
@@ -3185,6 +3192,7 @@ QVR_CVAR(vr_revolver_spent_first, "1", CVAR_ARCHIVE) // out, an eject (B/Y, the 
 QVR_CVAR(vr_revolver_shell_pairs, "1", CVAR_ARCHIVE | QVR_PREF) // the pouch gives it two slugs taped together, both into two empty chambers at once (one, the other kept in the hand, if only one is empty); a single slug when only one is left or it has one place left (0: one at a time)
 QVR_CVAR(vr_revolver_spin, "1", CVAR_ARCHIVE) // out, the other hand swiping across the cylinder spins it (the chamber that comes next changes)
 QVR_CVAR(vr_revolver_spin_speed, "0.7", CVAR_ARCHIVE) // m/s a swipe must reach across it (configVersion 209: was 0.5, spun by accident while loading)
+QVR_CVAR(vr_revolver_twirl_debug, "0", CVAR_NONE) // revspin: 1 prints each wrist flick that spins the heavy revolver, taken or refused (and why), its catch and its stop; 2: also the wrist's pitch speed as it turns
 QVR_CVAR(vr_revolver_spin_hold, "0.35", CVAR_ARCHIVE) // seconds after the other hand held anything (a shell; one just gone in) before its swipe spins the cylinder
 QVR_CVAR(vr_dmg_grenade, "120", CVAR_ARCHIVE | QVR_RULE)        // a grenade's blast (the launcher's, a hand grenade's, a returned ogre grenade's)
 QVR_CVAR(vr_dmg_rocket, "100", CVAR_ARCHIVE | QVR_RULE)         // a rocket's direct hit (and up to a fifth more at random); its blast 1.2 times it
