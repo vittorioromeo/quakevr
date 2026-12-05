@@ -2775,11 +2775,6 @@ void testElbow_f()
 // "rigstudio armradius: N passed, M failed". `vr_rigstudio_test_armradius <r>`: setting r only (Aim, Carry): the elbow
 // keeps a cost for leaving its last place, so a change of setting with the pose held can leave it where it was; set
 // vr_agarms_arm_radius before opening the studio and compare two runs for what each setting alone gives.
-//
-// vr_rigstudio_test_skinretry (skinretry) is the same with vr_agarms_skin_retry 0 (the natural solve's skin retry as
-// before: its skin's cost lost) then 1 (it counts), `<v>` (0 or 1) that setting alone; each step also prints each
-// arm's hand (chest space) and how many of its settling frames fired the retry and took its elbow; ends on
-// "rigstudio skinretry: N passed, M failed".
 struct ArmRadiusTest
 {
     int         phase{-1}; // -1 off; 0 waits for the subject; 1 a step settling
@@ -2925,29 +2920,6 @@ void armRadiusTestTick()
         artest.pole[i][s]  = P.poleOff[s];
         artest.hand[i][s]  = glm::inverse(glm::normalize(P.chest.rot)) * (P.hand[s].pos - P.shoulder[s]);
     }
-    if (artest.var != &vr_agarms_arm_radius)
-    {
-        Con_Printf(
-            "rigstudio %s: %s, %s %d: R hand (%.2f %.2f %.2f) retry fired %d taken %d of %d frames, now %d | "
-            "L hand (%.2f %.2f %.2f) fired %d taken %d, now %d\n",
-            artest.name,
-            artest.pose[i] == agpose::Aim ? "Aim" : "Carry",
-            artest.var->name,
-            artest.radius[i],
-            artest.hand[i][0].x,
-            artest.hand[i][0].y,
-            artest.hand[i][0].z,
-            artest.fired[i][0],
-            artest.taken[i][0],
-            artest.frames,
-            P.skinRetry[0],
-            artest.hand[i][1].x,
-            artest.hand[i][1].y,
-            artest.hand[i][1].z,
-            artest.fired[i][1],
-            artest.taken[i][1],
-            P.skinRetry[1]);
-    }
     char text[400];
     q_snprintf(text,
                sizeof(text),
@@ -3046,11 +3018,6 @@ void testArmRadius_f()
     (void)settingTestBegin("armradius", &vr_agarms_arm_radius, 1, only == 0 ? -1 : only);
 }
 
-void testSkinRetry_f()
-{
-    const int only = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 1) : -1;
-    (void)settingTestBegin("skinretry", &vr_agarms_skin_retry, 0, only);
-}
 
 struct OffModesStep
 {
@@ -4929,7 +4896,6 @@ void init()
     Cmd_AddCommand("vr_rigstudio_test_offhand", testOffHand_f);
     Cmd_AddCommand("vr_rigstudio_test_xbowelbow", testElbow_f);
     Cmd_AddCommand("vr_rigstudio_test_armradius", testArmRadius_f);
-    Cmd_AddCommand("vr_rigstudio_test_skinretry", testSkinRetry_f);
     Cmd_AddCommand("vr_rigstudio_test_offmodes", testOffModes_f);
     Cmd_AddCommand("vr_rigstudio_test_stretch", testStretch_f);
     Cmd_AddCommand("vr_rigstudio_test_typing", testTyping_f);
