@@ -228,8 +228,12 @@ struct Rope
     za::Vector<float>     rest;
     za::Vector<char>      pinned;
     double                sentAt{-1.0};
-    float                 lastStep{0.f}; // the last step's length (seconds; 0: none yet)
-    float                 speed{0.f};    // the fastest point's speed over the last frame (units/s)
+    // (chainbunch3) Its rest lengths as last sent (QVR_SVC_ROPEREST), and when: sent again when they change and every
+    // refreshTime with its points.
+    za::Vector<float> restSent;
+    double            restSentAt{-1e9};
+    float             lastStep{0.f}; // the last step's length (seconds; 0: none yet)
+    float             speed{0.f};    // the fastest point's speed over the last frame (units/s)
     float jostle{0.f}; // (ropes8b) how hard its links knock (units/s; step): against their neighbours, climbed, kicked
     float handsWas[2]{-1.f, -1.f}; // (ropes8b) its rider's highest and lowest hands along it last frame (-1: none)
     bool  monkey{false}; // (ropes7) traversed hanging under it: pinned at both ends, slanted past vr_rope_monkey_angle
@@ -338,9 +342,14 @@ struct ClientRope
     double                shownTime{-1.0}; // the client time it was made for (-1: to make again)
     float                 thickness{1.5f};
     bool                  chain{false};
-    // (ropephys) each piece's longest length seen while it had this many points: its rest, as the server holds it (a
-    // piece never stretches past it): the braid's place along it (braidNodes)
+    // (ropephys) each piece's longest length seen while it had this many points: the braid's and links' place along it
+    // (braidNodes) only when the server sent no rest lengths (chainbunch3: a chain's piece does stretch past its rest,
+    // and this then kept its links squeezed in for good)
     za::Vector<float> pieceMost;
+    // (chainbunch3) Its pieces' rest lengths as the server sent them (QVR_SVC_ROPEREST) for `restPoints` points: used
+    // in place of pieceMost while it has that many (pieceMost only for a demo or server without them).
+    za::Vector<float> rest;
+    za::SizeT         restPoints{0};
     bool              pole{false}, metal{false}; // (ropes7) a climbing pole, of metal or wood
     bool           monkey{false};   // (ropes7) traversed hanging under it: the legs hang (vr_avatar_climb.cpp ropeFoot)
     bool           modelled{false}; // (sysprefs2) drawn by another entity's model: not drawn here
@@ -2333,8 +2342,31 @@ void step(Rope& r, float dt)
     r.jostle = za::max(dt > 0.f ? za::max(knock / dt, za::min(climbed / dt, climbKnock)) : 0.f, kicked);
 }
 
-// Writes rope `num` to `msg` (as it is, or gone).
-void write(sizebuf_t* msg, int num, const Rope* r)
+// (chainbunch3, his VR note 2026-12-05 18:53: "the chain links still bunch together") Writes rope `r`'s pieces' rest
+// lengths (QVR_SVC_ROPEREST): the client lays its drawn links and braid along them (braidNodes). Before, it took each
+// piece's longest length seen as its rest; a chain stretches (only its shortening is limited), so a piece once pulled
+// long (a slam into a wall, a hard swing) was drawn from then on with that many more links squeezed into it: its links
+// bunched for good while the server's spacing was right.
+void writeRest(sizebuf_t* msg, int num, const Rope& r)
+{
+    const za::SizeT n    = r.rest.size();
+    bool            same = n > 0;
+    for (za::SizeT j = 1; j < n && same; j++)
+    {
+        same = r.rest[j] == r.rest[0];
+    }
+    MSG_WriteByte(msg, protocol::svc_quakevr);
+    MSG_WriteByte(msg, protocol::QVR_SVC_ROPEREST);
+    MSG_WriteShort(msg, num);
+    MSG_WriteByte(msg, same ? 0 : static_cast<int>(za::min(n, static_cast<za::SizeT>(255))));
+    for (za::SizeT j = 0; j < (same ? 1 : za::min(n, static_cast<za::SizeT>(255))); j++)
+    {
+        MSG_WriteFloat(msg, r.rest[j]);
+    }
+}
+
+// Writes rope `num` to `msg` (as it is, or gone); `withRest`: its rest lengths too (writeRest).
+void write(sizebuf_t* msg, int num, const Rope* r, bool withRest)
 {
     const int n = r ? static_cast<int>(r->p.size()) : 0;
     MSG_WriteByte(msg, protocol::svc_quakevr);
@@ -2375,6 +2407,10 @@ void write(sizebuf_t* msg, int num, const Rope* r)
             MSG_WriteShort(msg, za::clamp(static_cast<int>(za::lround(r->face[e][k] * 32000.f)), -32000, 32000));
         }
     }
+    if (r && withRest)
+    {
+        writeRest(msg, num, *r);
+    }
     // (ropephys2) A loose rope's carrier, its own message (the flags byte above is full)
     if (r && r->loose)
     {
@@ -2388,9 +2424,10 @@ void write(sizebuf_t* msg, int num, const Rope* r)
     }
 }
 
-[[nodiscard]] int writeSize(const Rope& r)
+[[nodiscard]] int writeSize(const Rope& r, bool withRest)
 {
-    return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12 + (r.loose ? 7 : 0);
+    return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12 + (r.loose ? 7 : 0) +
+           (withRest ? 5 + 4 * static_cast<int>(r.rest.size()) : 0);
 }
 
 void send(int num, Rope& r)
@@ -2405,14 +2442,23 @@ void send(int num, Rope& r)
         changed = glm::length(r.p[i] - r.sent[i]) > sentMoved;
     }
     const bool due = sv.qcvm.time - r.sentAt >= refreshTime || sv.qcvm.time < r.sentAt;
-    if ((!changed && !due) || sv.datagram.cursize + writeSize(r) > MAX_DATAGRAM - 64)
+    // (chainbunch3) its rest lengths with it when they changed, every refreshTime (a lost datagram, a late joiner) and
+    // with an asleep rope's last sends
+    const bool withRest = r.restSent != r.rest || r.asleep || sv.qcvm.time - r.restSentAt >= refreshTime ||
+                          sv.qcvm.time < r.restSentAt;
+    if ((!changed && !due) || sv.datagram.cursize + writeSize(r, withRest) > MAX_DATAGRAM - 64)
     {
         return;
     }
-    write(&sv.datagram, num, &r);
+    write(&sv.datagram, num, &r, withRest);
     VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
     r.sent   = r.p;
     r.sentAt = sv.qcvm.time;
+    if (withRest)
+    {
+        r.restSent   = r.rest;
+        r.restSentAt = sv.qcvm.time;
+    }
     sleepStats.sent++;
     if (r.asleep)
     {
@@ -9256,8 +9302,8 @@ void fistCurve(const ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<g
 
 // (ropephys, his VR note 2026-12-04: "The braiding should be consistent, and the [length] should be consistent") The
 // braid's place along `c` (drawn through `p`, its points as shown) at each of smoothInto's points: each piece's rest
-// (its longest seen: ClientRope::pieceMost), cut in four, so the strands stay on the rope's material as it bends or
-// bunches (not slid along by the curve's length changing).
+// (the server's, QVR_SVC_ROPEREST; else its longest seen: ClientRope::pieceMost), cut in four, so the strands stay on
+// the rope's material as it bends or bunches (not slid along by the curve's length changing).
 void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>& out)
 {
     out.clear();
@@ -9272,10 +9318,13 @@ void braidNodes(ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<float>
     }
     constexpr int cuts = 4; // (smoothInto's)
     float         s    = 0.f;
+    // (chainbunch3) the server's rest lengths when it sent them for this many points: a piece once stretched is not
+    // drawn with its links (or braid) squeezed in for good, as its longest seen did
+    const bool haveRest = c.restPoints == n && c.rest.size() == n - 1;
     for (za::SizeT j = 0; j + 1 < n; j++)
     {
         c.pieceMost[j]    = za::max(c.pieceMost[j], glm::distance(p[j], p[j + 1]));
-        const float piece = c.pieceMost[j];
+        const float piece = haveRest ? c.rest[j] : c.pieceMost[j];
         for (int k = 0; k < cuts; k++)
         {
             out.pushBack(s + piece * static_cast<float>(k) / cuts);
@@ -10059,9 +10108,9 @@ void serverWriteAll(sizebuf_t* msg)
     }
     for (auto& kv : ropes)
     {
-        if (msg->cursize + writeSize(kv.second) < msg->maxsize - 64)
+        if (msg->cursize + writeSize(kv.second, true) < msg->maxsize - 64)
         {
-            write(msg, kv.first, &kv.second);
+            write(msg, kv.first, &kv.second, true);
         }
     }
 }
@@ -10074,7 +10123,7 @@ void forget(int num)
     }
     if (ropes.erase(num) && sv.active && sv.reliable_datagram.cursize + 16 < sv.reliable_datagram.maxsize)
     {
-        write(&sv.reliable_datagram, num, nullptr);
+        write(&sv.reliable_datagram, num, nullptr, false);
     }
 }
 
@@ -10939,6 +10988,43 @@ void parseCarry()
     c.carryHand   = hand;
     c.carryPoint  = point;
     c.shownTime   = -1.0;
+}
+
+void parseRest()
+{
+    const int num   = MSG_ReadShort();
+    const int count = MSG_ReadByte();
+    if (count < 0) // (a message cut short)
+    {
+        return;
+    }
+    const int   read  = count == 0 ? 1 : count;
+    float       first = 0.f;
+    const auto  it    = clientRopes.find(num);
+    ClientRope* c     = it != clientRopes.end() ? &it->second : nullptr;
+    if (c)
+    {
+        c->rest.clear();
+    }
+    for (int j = 0; j < read; j++)
+    {
+        const float v = MSG_ReadFloat();
+        first         = j == 0 ? v : first;
+        if (c && count > 0)
+        {
+            c->rest.pushBack(v);
+        }
+    }
+    if (!c)
+    {
+        return; // (a rope not sent)
+    }
+    c->restPoints = c->p.size();
+    if (count == 0 && c->p.size() >= 2)
+    {
+        c->rest.assign(c->p.size() - 1, first); // (every piece the same)
+    }
+    c->shownTime = -1.0;
 }
 
 bool carriedLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness)

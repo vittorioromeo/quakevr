@@ -213,7 +213,8 @@ bool cutRope(const CutAsk& c)
         part.faceDir[e] = endOut(part.p, e);
     }
     part.sentAt = -1e9;
-    edict_t* e  = box3d::spawnClass("vr_rope", part.top, glm::vec3{0.f});
+    part.restSent.clear(); // (chainbunch3: its rest lengths sent with its first points)
+    edict_t* e = box3d::spawnClass("vr_rope", part.top, glm::vec3{0.f});
     if (!e)
     {
         return false;

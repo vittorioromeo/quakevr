@@ -26337,6 +26337,39 @@ and bounced off the tower" (the rope under the wooden tower, ent 123, top 1056 -
   FAIL; mp_ropes 10/0.
 - Not done: a flat-screen run (the test drives the mock hands; flat rope holds use the same step, so the fix covers
   both, but no flat test was written).
+## chainbunch3: a chain's links are drawn where its physics has them, never left bunched (branch agent/chainbunch3, 2026-12-05)
+
+His VR note vrropesdemo_2026-12-05_18-53-20 (build of 18:46, checkout ~649836620: chainbunch2 in, ropebunch not): "the
+chain links still bunch together". His note's CSVs hold no chain points (the player and his hand path only).
+- **Cause, in plain words**: the server's chain was fine. The game drew it wrong. The client spaces a chain's links
+  (and a rope's braid) along each piece by that piece's rest length. It had no rest length from the server, so it
+  used the longest the piece had ever been (ClientRope::pieceMost, braidNodes). A chain may stretch (chainbunch only
+  limits how short it gets), so once a slam, a hard swing or a hand's pull stretched a piece to 1.5x, that piece was
+  drawn from then on with 1.5x its links squeezed into its real length. Its links stayed bunched for good, along the
+  chain. Every earlier test (chainbunch, chainbunch2, ropebunch) read the server's points (0.95 .. 1.05), so they all
+  passed while he saw this.
+- **Fix** (vr_climbrope.cpp, vr_protocol.hpp, vr_client.cpp): a new message, QVR_SVC_ROPEREST (66: [short ent][byte
+  count, 0 = all pieces the same, one float][floats]). It goes after a rope's QVR_SVC_CLIMBROPE when its rest lengths
+  changed (spawn, cut), every refreshTime (0.5 s) and with an asleep rope's last sends, and every rope carries it in
+  the spawn message (serverWriteAll). That is usually 7 bytes per rope every 0.5 s, not every frame. braidNodes lays
+  the links and braid by those rest lengths while the client has them for the rope's point count. A demo or server
+  without them falls back to pieceMost, as before. Every link and braid drawing (ropes, chains, poles, cut and
+  carried pieces, monkey ropes) goes through braidNodes. Shadows and the HUD use the points only, and the
+  placement ghost has its own fallback (pieceMost cleared each frame).
+- **Test** (vr_climbrope_slamtest.inc): vr_chain_slam_test and vr_rope_slam_test now also check the rope as drawn
+  while it hangs settled. They rebuild drawOpaque's links (shownOf, smoothInto, braidNodes, Cord::build) and measure
+  each link's middle to the next over the link pitch (0.90 .. 1.10) and each piece's drawn length over its drawn
+  material (0.93 .. 1.07). They print `<test>: drawn: link gaps a .. b ...`.
+- **Numbers**: next (before the fix) chain seeds 1-3: drawn link gaps 0.559 / 0.664 / 0.466 of the pitch (FAIL),
+  while their physics pieces settled within 0.95 .. 1.05 (passed). Fix: vr_chain_slam_test seeds 1-10 10/10 at 72,
+  90 and 120 Hz (drawn gaps 0.990 .. 1.013, share 0.992 .. 1.010); vr_rope_slam_test seeds 1-10 10/10 at 72 and
+  120 Hz (share 0.992 .. 1.010).
+- **His replay** was not used: it can't re-grab the chain in the mock (chainbunch2: his run comes out slower and
+  misses it). The slam test's seed 1 is his grab (86% down, ~380 units/s, straight at the wall, held 2.5 s).
+- **Other tests**: vr_chain_ride_test 60 s seeds 1/2/3 6/1, 6/0, 6/0. Seed 1's fail ("1 after a drop, at least 2")
+  is the same on origin/next bc02bcb44 (built and run there: 6/1, identical), so it is not from this branch.
+  rope_touch 26/0, rope_cut 27/0, rope_climb_test.sh 17 plays 0 failed, mp_ropes 10/0, mp_bandwidth 10/0. After
+  merging next: chain slam 10/10 and rope slam seeds 1-3 3/3 at 72 Hz.
 
 ## revflick: up flicks spin the revolver as easily as down flicks (branch agent/revflick, 2026-12-05)
 
