@@ -25853,6 +25853,38 @@ His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_
 - **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenu3/mockup_vs_flat_classic_vr_midfold.png (the mockup | flat VR layout |
   classic flat | headset; under them each 4 frames into folding Singleplayer; the outlined big letters zoomed below),
   outlined_bigfont_zoom.png.
+## btnhand6: the arm stays continuous on the regrip; an elbow-step metric (branch agent/btnhand6, 2026-12-05)
+
+His notes of 2026-12-05 (the follow-ups btnhand5 left):
+- **e1m1 15-50-44** (the regrip after a button press: the elbow jumped 3.8 units in a frame): FIXED. The cause was not the
+  avatar's elbow pole: the drawn off hand itself turned ~110 degrees in that frame. Flat play's look share
+  (flatsight::lookShare) slerps the free hand's turn onto the shotgun's grip (steadyOther, vr_view_hands.cpp); the two
+  were 178 degrees apart, and as the free hand turned the shortest way flipped sides at a third of the blend (dot of the
+  quaternions -0.02 -> +0.01). The arm followed the drawn wrist (it moved 5.5 units off the shoulder while the hand's
+  state moved 2.1). Now `keptBlend` (vr_view_hands.cpp): each end's quaternion kept on last frame's side, blended without
+  the shortest-way choice (the way goes on as it began; first frame or a whole turn: the short way), per hand in
+  ViewHands::gripTurn; the flat blade grip's own copy of that (bladeBlend) uses it too. Another player's hands: as before.
+  With the flip gone the next jump was the wrist's ease (easeWrist's best swing jumps sides; eased 0.05 s, its first
+  frame took 15 degrees, 2.2 units): the swivel now turns at most 480 degrees a second (`swivelRateMost`, vr_avatar.cpp).
+  The way back's elbow: largest step 3.74 -> 1.41 units in a frame (the wrist's then 0.77), mean 0.84.
+- **Climbing (vrtesthall's ladder, the launcher's hand), found by the metric:** the elbow went 8.8 units in a frame with the
+  wrist still: flatsight::elbowPole's wall share (the gun pushed back by the ladder, backIn: at once) went 0 -> 1. Now
+  eased once a frame (`wallElbow`, at most 1 per 0.15 s, `wallElbowTime`, vr_flatsight.cpp).
+- **e1m1 16-21-51** (VR: the hand pushed out of the secret alcove): NOT DONE (out of budget). Not reproduced yet; the
+  mock-VR test still to write: open the func_door_secret (its QC use with self the door), setpos 206 2374 40 yaw 359,
+  vr_mock_hand_to into the alcove towards the nails (272 2352 64), compare hands::current().pos with the target and
+  print stopAtWall's hit (vr_handpose.cpp:673, the chest-to-hand line). btnhand5's option stays the likely fix.
+- **Metric:** `avatar::elbowSteps(hand)` / `elbowStepsReset()` (vr_avatar.hpp): the drawn elbow's step frame to frame
+  off its shoulder in the player's yaw axes (walking and turning left out), the largest, the wrist's step then, the most
+  the elbow stepped past the wrist's (`excess`: an IK flip, not a moved hand), the sum and frames. vr_debug_arm 5 (Debug
+  > Arm IK: Elbow Steps): every frame's step and its parts (armstep: the pole's elbow, wrist, tuck, spread, flat shares,
+  swivel, out, the pole); 6 (Elbow Steps Most): each new largest (elbowmax). flatpress_test checks the way back's
+  largest step <= 2 units (new check). scratch/bh6_scen.sh runs scenarios with vr_debug_arm 6.
+- **Before -> after (largest step, units; elbowmax):** regrip 3.74 -> 1.41; vrtesthall ladder main hand 8.80 (excess
+  8.57) -> 8.71 at another frame (the wrist moving 4.45 then: excess 4.26; the off hand an excess of 3.41 -> 4.03 as it goes onto the rung): the wall-share jump is gone, these two are left (the drawn hand moving onto and off the rung; not traced: budget); flat e1m1 press reach main 2.85 -> 2.85; VR flatpress 0.01 both; VR two-hand regrip props (mock
+  hands set by jumps: legit steps) 5.13/5.20 -> 5.13/5.20 (unchanged).
+- **Tests:** flatpress_test 31/0 flat (new: the elbow check), 2/0 VR; flathand_test 33/0; climbhands_test all pass (9/0, 6/0, 6/0, 18/0 via the scenarios); bodytrack_elbow 7/0; flattwohand 16/0. Not run: flatpress_range/strafe, the full headset body suites, ragdoll/rig tests (the rigs do not use solveArm's swivel ease or steadyOther), hand collision tests (item 4 not touched).
+- Files: vr_view_hands.cpp, vr_avatar.{hpp,cpp}, vr_flatsight.cpp, vr_flatpress_test.cpp, vr_cvars.inc, vr_menu_rows.inc.
 
 ## chainbunch2: no throw back off the wall on a chain, its links never left bunched (branch agent/chainbunch2, 2026-12-05)
 
