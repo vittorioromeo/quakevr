@@ -109,6 +109,12 @@ constexpr float acrossTime = 0.5f; // s it takes
 constexpr float dragLeast = 20.0f, dragLift = 8.0f;
 constexpr float handOverFloor = 6.0f; // units over the floor the pull out's hand stays at least (a fist on the floor)
 constexpr int letGoFrames = 6; // frames the grip is held before it is let go (a press and release lets go of a stuck blade)
+// fallstick (6): m the crouch may still be from its goal when the grip is pressed (the goal follows the hilt, which
+// settles as he does: an exact match came too late)
+constexpr float crouchNear = 0.03f;
+// fallstick (6): units the blade's capsule (2 u round) may press into the floor under his falling chest: its line, the
+// blade, stays over it (Box3D's soft contact gives most of a radius for a moment; seen 1.8)
+constexpr float capsuleSink = 2.0f;
 constexpr int regrabRetry = 24; // fallstick (4): frames after a press that didn't take it the grip is let go to press again
 constexpr int regrabFrames = 72 * 2; // frames the re-grab may take (a safety net: FAIL "timed out")
 constexpr float fallHeight = 330.0f; // units the fall starts above the grunt (a 300+ unit fall)
@@ -1024,7 +1030,7 @@ void liveFrame ()
 					check (mt.downAt > 0 && !mt.kdStagger && mt.downAt - mt.contactAt <= collapseFrames,
 					       standing ? "fallstand: the fall's stab knocks him straight down (no stagger upright)"
 					                : "falltough: the fall's stab knocks him straight down (no stagger upright)");
-					check (mt.hiltLow > 0.0f && mt.capsules > 0 && mt.capsuleLow > -1.0f,
+					check (mt.hiltLow > 0.0f && mt.capsules > 0 && mt.capsuleLow > -capsuleSink,
 					       standing ? "fallstand: the hilt stays above the floor as he goes down (the blade meets it)"
 					                : "falltough: the hilt stays above the floor as he goes down (the blade meets it)");
 					if (standing)
@@ -1169,7 +1175,7 @@ void liveFrame ()
 				Cbuf_AddText ("-grabmain\n");
 				mt.grabAt = 0;
 			}
-			else if (mt.grabAt == 0 && mt.eye == mt.eyeWant && lv <= stepFar && mt.frames > 12)
+			else if (mt.grabAt == 0 && qbi::fabs (mt.eye - mt.eyeWant) <= crouchNear && lv <= stepFar && mt.frames > 12)
 			{
 				mt.grabAt = mt.frames;
 				Cbuf_AddText ("+grabmain\n");
