@@ -1,3 +1,49 @@
+# Checklist tidy before a flat-screen and a VR session (cltidy10, 2026-12-06)
+
+His ask (2026-12-06): "Please tidy up checklist, I will do both a flatscreen and VR test session". 186 item lines (24
+unsorted, sitting under "# Session: Flat-screen" before section 1: keycaps, the revolver spin's tuning, clothes colours,
+the Next Run panel, elites, crouching with a gun, a reload into a map change, the chain's even links, your shadow on a
+crate) down to 185: the Flat-screen session 78, the VR session 107. His ticks and voice notes read from his checkout (read
+only). Every original line's fate: scratch/cltidy10_table.txt in the dagger tree (158 kept in place, 12 moved word for
+word, 14 reworded, 2 merged into 1).
+
+**Summary to pass on:** Flat-screen session (78 lines): new are the menus' gamepad keyboard, the one-row colour picker and
+the keycaps and mouse icons (tutorial Lessons 1 and 6, the bindings reminder), the hub's Next Run panel, the clothes in
+each player's colour and team colours (two new deathmatch scenes with still bots), the elites' quicker reload and their
+spawn on Nightmare, the sights and the hipfire gun through a crouch, a reload into the tutorial's exit portal, flies not
+coming to a removed grunt, AD's knights in the Armour Studio. VR session (107 lines): your shadow on a crate, the revolver
+spin's finger pose, early stop, sideways-flick lockout and the pistols' spin all under one sub-heading, the chain's even
+links and the hub's tower rope (a new scene). Your 3 open fails (the ropes demo's chain) and 39 voice-noted lines are word
+for word as they were.
+
+## Sections (before; after)
+
+Before: [New] 0 (+24 unsorted before section 1); 1. 10; 2. 6; 3. 2; 4. 0; 5. 8; 6. 0; 7. 35; 8. 4; 9. 15; 10. 4; 11. 6;
+12. 2; 13. 35; 14. 11; 15. 24.
+After: [New] 0; 1. 10; 2. 14 (new "Main menu: filters, colour rows and the bindings reminder", "The tutorial's keycaps and
+mouse icons", "The hub's Next Run panel"; the Colour row line out of Ambient); 3. 3 (new "Reloading into a map change");
+4. 2 (new "Crouching with a gun: sights and hipfire"); 5. 10 (new "Elites"); 6. 1; 7. 38 (new "Clothes and team colours";
+the MP spin under "Seeing the other player in co-op"); 8. 5 (new "Shadows"); 9. 16 (the ropes demo's pump-swing line under
+"Ropes and chains"); 10. 8 (every spin line under "The heavy revolver's spin"); 11. 6; 12. 2; 13. 35; 14. 11; 15. 24.
+Empty sub-headings left out: "The flamethrower's zoom", "Free hands: menu panels, grabs, throws and swimming", "Swimming",
+"Ropes", and section 8's "The spectator camera", "Grass", "Ambient".
+
+## Merged, reworded, new scenes, retired
+
+- Merged: keycaps' "small raised keycap" line and keycaps2's "quiet dark frame with no glow" line into one (the glow
+  superseded). The ropes demo's even-links line (chainbunch3) lost its vrstart clause to ropebunch's tower-rope line, which
+  got its own scene. Nothing dropped otherwise: clothhue2's and the elites-default lines were already retired as ticked;
+  clothhue's multiplayer line is reworded for the hue shift and the Colours page's Clothes in Your Colour row.
+- Reworded "load the scene, do X: expect Y" (14): the gamepad keyboard, Lesson 6's mouse icon, the punch tip's icon, the
+  removed grunt's flies, the reload into the portal, the crouched sights, the crouched hipfire, the Armour Studio's AD
+  knights, the MP spin, the clothes and team colours, the crate shadow (now "VR:"), the chain's links, the tower rope.
+- New scenes, each `vr_scenario runall` OK under -flatscreenmode and in the VR mock: tutorial_lesson6 (Lesson 6's board
+  and crate), flat_reload_exit (the tutorial's exit portal ahead), flat_crouch_guns (shotgun in hand, SSG, nailgun, RL
+  beside), amb_flies_remove (toolgun and a grunt on e1m1), armourstudio_adknights (Kind Death Guard), mp_dm_clothes
+  (three still bots), mp_tdm_clothes (teamplay 1, two still bots), vrstart_tower_rope. tutorial_lesson1's hint updated
+  for keycaps (it described the old quoted keys).
+- Retired: 0 (cl_retire_ticks --dry: 0 retired, 29 kept for a voice note).
+
 # Checklist tidy: the day's lines, a test scene for every line (cltidy7, 2026-12-05 night)
 
 His ask (2026-12-05): "tidy up the checklist and ensure every item has a straightforward test scenario that I can easily

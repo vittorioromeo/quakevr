@@ -1,0 +1,12 @@
+# armourstudio_adknights: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy10 (panelstudio):
+# the Armour Studio open on Kind Death Guard (vr_armourstudio_kind 5; 6 the Crossbow Knight), as beaststudio opens it on
+# the rottweiler. Arcane Dimensions must be installed for AD's two knights.
+title Armour Studio with AD's knights: the death guard (then the crossbow knight) ahead
+map vrtesthall
+god
+notarget
+cvar vr_armourstudio_kind 5
+cvar vr_armourstudio_tier 2
+cvar vr_agrunt_freeze 0
+cmd vr_armourstudio
+hint The Armour Studio is open on Kind Death Guard: it stands ahead wearing its armour (Arcane Dimensions installed). Step Kind to Crossbow Knight: it appears in its place, armoured too.

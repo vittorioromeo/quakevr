@@ -1,0 +1,9 @@
+# tutorial_lesson6: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy10 (keycaps): vrtutorial's
+# Lesson 6 room, facing its crate (5216 1344 -142) and the "LESSON 6: MELEE" board behind it (5216 1468 -24), whose
+# flat-screen page and the crate's tip name a mouse button ("Left Click", drawn with the mouse icon).
+title Tutorial lesson 6: the melee board and the crate's tip (a mouse button named)
+map vrtutorial
+start 5216 1230 -120 90
+god
+notarget
+hint Read the LESSON 6 board ahead: in flat-screen play "Left Click" keeps its words with a small mouse icon before it, the left button dark. Walk up to the crate: the visor's popup naming the punch key "(or Left Click)" shows the same icon.

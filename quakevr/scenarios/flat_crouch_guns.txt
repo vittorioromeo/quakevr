@@ -1,0 +1,15 @@
+# flat_crouch_guns: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy10 (adscrouch,
+# hipcrouch): the shotgun in hand on vrtesthall's open floor, the super shotgun, nailgun and rocket launcher lying beside
+# you with their ammo, for the crouch's sights and hipfire lines.
+title Flat-screen: crouching with a gun (sights and hipfire)
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+spawn "Super Shotgun" 40 70
+spawn "Nailgun" 40 -70
+spawn "Rocket Launcher" 80 70
+cmd give s 50
+cmd give n 100
+cmd give r 20
+hint Play with -flatscreenmode. Crouch (hold Left Ctrl), stand and crouch-jump, on the sights (right mouse) and in hipfire: the sights stay put on the screen; a hipfire gun glides with the camera into its crouched place, no forward lurch at the crouch's end. The other guns lie beside you.
