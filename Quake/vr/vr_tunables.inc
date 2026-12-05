@@ -3677,8 +3677,8 @@ QVR_TUNABLE(vr_amb_steam_spacing, "112") // units between grate steam sources (t
 QVR_TUNABLE(vr_amb_steam_keep, "0.35") // the share of grate grid points that vent (read at the map's load)
 QVR_TUNABLE(vr_amb_steam_slime_rate, "0.6") // wisps a second off each slime source at Medium
 QVR_TUNABLE(vr_amb_steam_slime_spacing, "176") // units between slime steam sources (read at the map's load)
-QVR_TUNABLE(vr_amb_steam_alpha, "0.14") // a puff's opacity at its thickest
-QVR_TUNABLE(vr_amb_steam_size, "3.5") // a puff's size as it leaves (particle scale)
+QVR_TUNABLE(vr_amb_steam_alpha, "0.3") // a puff's opacity at its thickest
+QVR_TUNABLE(vr_amb_steam_size, "5") // a puff's size as it leaves (particle scale)
 QVR_TUNABLE(vr_amb_steam_grow, "5") // how fast a puff spreads (scale a second)
 QVR_TUNABLE(vr_amb_steam_life, "3") // seconds a puff lasts on average
 QVR_TUNABLE(vr_amb_steam_rise, "16") // units/s a puff rises at

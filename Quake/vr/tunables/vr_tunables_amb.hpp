@@ -31,8 +31,8 @@ inline constexpr Tunable vr_amb_steam_spacing{"vr_amb_steam_spacing", "112", tun
 inline constexpr Tunable vr_amb_steam_keep{"vr_amb_steam_keep", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_amb_steam_slime_rate{"vr_amb_steam_slime_rate", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_amb_steam_slime_spacing{"vr_amb_steam_slime_spacing", "176", tunableValue("176")};
-inline constexpr Tunable vr_amb_steam_alpha{"vr_amb_steam_alpha", "0.14", tunableValue("0.14")};
-inline constexpr Tunable vr_amb_steam_size{"vr_amb_steam_size", "3.5", tunableValue("3.5")};
+inline constexpr Tunable vr_amb_steam_alpha{"vr_amb_steam_alpha", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_amb_steam_size{"vr_amb_steam_size", "5", tunableValue("5")};
 inline constexpr Tunable vr_amb_steam_grow{"vr_amb_steam_grow", "5", tunableValue("5")};
 inline constexpr Tunable vr_amb_steam_life{"vr_amb_steam_life", "3", tunableValue("3")};
 inline constexpr Tunable vr_amb_steam_rise{"vr_amb_steam_rise", "16", tunableValue("16")};
