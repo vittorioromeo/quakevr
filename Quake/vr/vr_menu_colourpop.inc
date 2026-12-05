@@ -132,7 +132,8 @@ void openColourPop(const Item& opener, const za::Vector<Item>* list, int page, b
     const int    right   = inWorld ? static_cast<int>(view[2]) - 4 : static_cast<int>(glcanvas.right) - 4;
     const int    top     = inWorld ? static_cast<int>(view[1]) + 4 : l.top + 4;
     const int    bottom  = inWorld ? static_cast<int>(view[3]) - 4 : l.bottom - 4;
-    pop.x                = q_max(left, q_min((left + right - popWidth) / 2, right - popWidth));
+    const int    middle  = inWorld ? (left + right) / 2 : midPos; // (over the page's rows: their values start there)
+    pop.x                = q_max(left, q_min(middle - popWidth / 2, right - popWidth));
     pop.top              = q_max(top, q_min((top + bottom - pop.height) / 2, bottom - pop.height));
     pop.open             = true;
     qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
@@ -417,12 +418,12 @@ void drawColourPop()
     p.rect(glcanvas.left,
            glcanvas.right,
            (glcanvas.top + glcanvas.bottom) * 0.5f,
-           za::fabs(glcanvas.bottom - glcanvas.top) * 0.5f,
+           za::fabs(glcanvas.bottom - glcanvas.top) * 0.5f * p.k,
            glm::vec4{0.f, 0.f, 0.f, 0.45f});
     if (styled)
     {
-        p.rounded(x0 - 1.f, x1 + 1.f, (y0 + y1) * 0.5f, (y1 - y0) * 0.5f + 1.f, 4.f, mpc::boxBorder);
-        p.rounded(x0, x1, (y0 + y1) * 0.5f, (y1 - y0) * 0.5f, 3.f, glm::vec4{0.07f, 0.055f, 0.04f, 1.f});
+        p.rounded(x0 - 1.f, x1 + 1.f, (y0 + y1) * 0.5f, ((y1 - y0) * 0.5f + 1.f) * p.k, 4.f, mpc::boxBorder);
+        p.rounded(x0, x1, (y0 + y1) * 0.5f, (y1 - y0) * 0.5f * p.k, 3.f, glm::vec4{0.07f, 0.055f, 0.04f, 1.f});
     }
     else
     {
@@ -441,12 +442,12 @@ void drawColourPop()
     p.rounded(bx - 1.f,
               nx + popPreviewW + 1.f,
               py,
-              popPreviewH * 0.5f + 1.f,
+              (popPreviewH * 0.5f + 1.f) * p.k,
               2.f,
               styled ? mpc::boxBorder : glm::vec4{0.35f, 0.35f, 0.35f, 1.f});
     const qboolean recolor = Draw_SetMenuRecolor(false); // (the colours as they are: never Blood Red Menus')
-    p.rect(bx, bx + popPreviewW, py, popPreviewH * 0.5f, rgba(pop.beforeColour));
-    p.rect(nx, nx + popPreviewW, py, popPreviewH * 0.5f, rgba(now));
+    p.rect(bx, bx + popPreviewW, py, popPreviewH * 0.5f * p.k, rgba(pop.beforeColour));
+    p.rect(nx, nx + popPreviewW, py, popPreviewH * 0.5f * p.k, rgba(now));
     Draw_SetMenuRecolor(recolor);
     const int labelY = pop.top + popPad + popTitleH + popPreviewH + 2;
     M_Print(static_cast<int>(bx), labelY, "Before");
@@ -508,7 +509,7 @@ void drawColourPop()
         const int         tx2   = static_cast<int>(left + popButtonW * 0.5f) - 4 * static_cast<int>(ZA_STRLEN(label));
         if (styled)
         {
-            menuui::paintButton(left, left + popButtonW, by, popButtonH * 0.5f, lit);
+            menuui::paintButton(left, left + popButtonW, by, popButtonH * 0.5f * p.k, lit);
         }
         else if (lit)
         {

@@ -8,7 +8,7 @@
 //      pressed half way and dragged to a quarter sets the hue there; Cancel clicked: all three back as they were.
 //   3. Crosshair Hue, by the gamepad: A opens it (the hue alone); the d-pad right twice steps it; B cancels (back);
 //      A again, d-pad left, down to OK, A: kept.
-// Every setting put back. Ends on "menu_colourpop: N passed, M failed".
+// Every setting put back. Ends on "menu_colourpop: N passed, M failed". "show <cvar>" / "show setup": a pop-up open.
 
 namespace
 {
@@ -271,7 +271,12 @@ void qvr::menu::colourPopTest_f()
     }
     if (!strcmp(phase, "show"))
     {
-        // (screenshots: `show <cvar>`: that row's pop-up open)
+        // (screenshots: `show <cvar>`: that row's pop-up open; `show setup`: Multiplayer > Setup's, its menu open)
+        if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "setup"))
+        {
+            VR_MenuSetupColourPop(0);
+            return;
+        }
         cvar_t* var = Cmd_Argc() > 2 ? Cvar_FindVar(Cmd_Argv(2)) : &vr_glove_hue;
         Cvar_SetValueQuick(&vr_menu_level, LevelDeveloper);
         int page = -1, row = -1;
