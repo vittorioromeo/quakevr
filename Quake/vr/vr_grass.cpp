@@ -4907,6 +4907,83 @@ void clientReset()
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
+float densityAt(const glm::vec3& p, const float above)
+{
+    if (vr_grass.value == 0.f || !cl.worldmodel || grassIndex.faces.empty())
+    {
+        return 0.f;
+    }
+    const auto it = grassIndex.chunkFaces.find(chunkOf(p.x, p.y));
+    if (it == grassIndex.chunkFaces.end())
+    {
+        return 0.f;
+    }
+    float most = 0.f;
+    for (const za::U32 fi : it->second)
+    {
+        const GrassFace& f = grassIndex.faces[fi];
+        if (f.n.z <= 0.f || p.x < f.lo.x - 4.f || p.x > f.hi.x + 4.f || p.y < f.lo.y - 4.f || p.y > f.hi.y + 4.f ||
+            f.kindIdx < 0 || static_cast<za::SizeT>(f.kindIdx) >= state.kinds.size())
+        {
+            continue;
+        }
+        const glm::vec3 floor{p.x, p.y, (glm::dot(f.n, f.poly[0]) - f.n.x * p.x - f.n.y * p.y) / f.n.z};
+        const float     up = p.z - floor.z;
+        if (up < -6.f || up > above || !insidePoly(f.poly, f.n, floor, 4.f))
+        {
+            continue;
+        }
+        const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+        float              d  = 0.f;
+        if (f.kind == SurfaceKind::LandGrass)
+        {
+            const float band = kindBand(tk);
+            d                = tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f);
+        }
+        else if (f.kind == SurfaceKind::Grout)
+        {
+            d = 0.15f * groutLevel() * tk.mark.density; // (a few thin weeds)
+        }
+        most = za::max(most, d);
+    }
+    if (most > 0.f)
+    {
+        // (under water: kelp, not grass; the water's own sounds)
+        vec3_t    at{p.x, p.y, p.z + 2.f};
+        const int contents = Mod_PointInLeaf(at, cl.worldmodel)->contents;
+        if (contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA)
+        {
+            return 0.f;
+        }
+    }
+    return za::clamp(most, 0.f, 4.f);
+}
+
+bool landSpot(glm::vec3& out)
+{
+    float best = 0.f;
+    for (const GrassFace& f : grassIndex.faces)
+    {
+        const float area = (f.hi.x - f.lo.x) * (f.hi.y - f.lo.y);
+        if (f.kind != SurfaceKind::LandGrass || f.n.z < 0.95f || area <= best || f.poly.empty())
+        {
+            continue;
+        }
+        glm::vec3 c{0.f};
+        for (const glm::vec3& v : f.poly)
+        {
+            c += v;
+        }
+        c /= static_cast<float>(f.poly.size());
+        if (densityAt(c + glm::vec3{0.f, 0.f, 1.f}, 8.f) > 0.f)
+        {
+            best = area;
+            out  = c;
+        }
+    }
+    return best > 0.f;
+}
+
 void addImpulse(const glm::vec3& pos, float radius, float strength)
 {
     if (vr_grass.value == 0.f || vr_grass_interact.value == 0.f)

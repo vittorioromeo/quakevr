@@ -942,6 +942,9 @@ int aaRowsState()
             .help("Strength of ambient wind gusts and underwater current sway on grass blades."),
         toggle("Interactive Grass", vr_grass_interact)
             .help("Grass bends naturally under players, enemies, physics props, ragdolls, gunfire and explosions."),
+        toggle("Grass Sounds", vr_grass_sound)
+            .help("A quiet rustle when you, your hands, monsters or bodies move through grass, and a soft crush when "
+                  "something lands on it or you lie down on it. Their tuning: Debug > Tunables > Sound > Grass."),
     };
 }
 
