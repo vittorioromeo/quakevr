@@ -144,6 +144,8 @@ struct Way
     glm::quat            turn[most]{};
     glm::vec3            elbow[most]{};
     bool                 elbowValid[most]{};
+    float                pole[most]{}; // (flatsight::elbowPole's share)
+    float                span[most]{}; // the wrist off the shoulder, as posed
     int                  count{0};
 
     // Hand `h` this frame (its palm off the head, its turn; the elbow as the body was last posed, off its head).
@@ -160,6 +162,9 @@ struct Way
         avatar::Skeleton sk;
         elbowValid[count] = avatar::skeleton(sk);
         elbow[count]      = elbowValid[count] ? sk.elbow[h] - sk.head : glm::vec3{0.f};
+        glm::vec3 way;
+        pole[count] = flatsight::elbowPole(h, way);
+        span[count] = elbowValid[count] ? glm::distance(sk.wrist[h], sk.shoulder[h]) : 0.f;
         count++;
     }
 
@@ -226,10 +231,12 @@ struct Way
             for (int i = 1; i < count && i < 60; i++)
             {
                 q_strlcat(line,
-                          va(" %.1f/%.0f/%.1f",
+                          va(" %.1f/%.0f/%.1f/%.0f/%.1f",
                              glm::distance(rel[i], rel[i - 1]),
                              quatDegrees(turn[i], turn[i - 1]),
-                             glm::distance(elbow[i], elbow[i - 1])),
+                             glm::distance(elbow[i], elbow[i - 1]),
+                             pole[i] * 100.f,
+                             span[i]),
                           sizeof(line));
             }
             Con_Printf("%s: way frames (palm/turn/elbow):%s\n", name, line);
