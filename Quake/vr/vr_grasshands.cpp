@@ -14,6 +14,7 @@
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "vr_grassburn.hpp"
+#include "vr_attach.hpp"
 
 #include <glm/geometric.hpp>
 #include <glm/mat3x3.hpp>
@@ -632,11 +633,52 @@ void alsoWanted(const bool on)
     st.alsoWanted = on;
 }
 
+bool bluntModel(const char* name)
+{
+    // (crowbar: v_crowbar; Mjolnir: v_hammer, g_hammer; AD's hammers and maces; a club; the fist: hand.mdl)
+    for (const char* w : {"crowbar", "hammer", "mjol", "mace", "club", "progs/hand.mdl"})
+    {
+        if (q_strcasestr(name, w))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool sharpModel(const char* name)
+{
+    for (const char* w : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe", "bayonet"})
+    {
+        if (q_strcasestr(name, w))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool bladeHeld(const int hand, const int slot)
 {
     if (slot < 0)
     {
         return false;
+    }
+    // cutburn (his words 2026-12-05: "Blunt melee weapons like the crowbar should not cut grass, only bladed weapons
+    // should"): a blunt one never cuts, whatever its hotspots (the crowbar and Mjolnir have a Blade hotspot: the melee's
+    // striking length); a gun with a bayonet or a dagger on it does (attach::strikes: it has an edge and a point).
+    const qmodel_t* m = weapons::heldModel(hand);
+    if (m && bluntModel(m->name))
+    {
+        return false;
+    }
+    if (hand >= 0 && hand <= 1 && attach::strikes(view::ownGunLook(hand).attach))
+    {
+        return true;
+    }
+    if (m && sharpModel(m->name))
+    {
+        return true;
     }
     for (int i = 0; i < weapons::maxHotspots; ++i)
     {
@@ -645,22 +687,10 @@ bool bladeHeld(const int hand, const int slot)
             return true;
         }
     }
-    const qmodel_t* m = weapons::heldModel(hand);
-    if (!m)
-    {
-        return false;
-    }
-    for (const char* w : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe"})
-    {
-        if (q_strcasestr(m->name, w))
-        {
-            return true;
-        }
-    }
     return false;
 }
 
-bool bladeSweep(const int hand, const float minSpeed, glm::vec3& a, glm::vec3& b, glm::vec3& vel)
+bool bladeSweep(const int hand, const float minSpeed, glm::vec3& a, glm::vec3& b, glm::vec3& vel, const Edge edge)
 {
     if (hand < 0 || hand > 1 || st.time < 0.0 || cl.time - st.time > 0.1 || cl.time < st.time)
     {
@@ -681,7 +711,7 @@ bool bladeSweep(const int hand, const float minSpeed, glm::vec3& a, glm::vec3& b
             vel     = hp.pts[i].vel;
         }
     }
-    if (fastest < minSpeed || !bladeHeld(hand, hp.weaponSlot))
+    if (fastest < minSpeed || (edge == Edge::Sharp && !bladeHeld(hand, hp.weaponSlot)))
     {
         return false;
     }

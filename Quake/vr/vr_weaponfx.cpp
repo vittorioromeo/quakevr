@@ -13,6 +13,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_grass.hpp"
+#include "vr_amb_webs.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_adweapons.hpp"
@@ -818,6 +819,7 @@ void parseTracer()
     }
     grass::addImpulse(from, 72.f, 0.75f);
     grass::addImpulse(to, 44.f, 0.55f);
+    (void)ambwebs::shotLine(from, to); // (cutburn: the cobwebs the pellet's line goes through torn)
     const int slot   = own ? weapons::heldSlot(hand) : -1;
     bool      tracer = tracersOn(slot) && !(hand > 1 && !vr_tracers_enemies.value);
     if (tracer)

@@ -692,6 +692,9 @@ za::Vector<Item> pageDebugWebs()
         command("Cobwebs: Info", "vr_amb_webs_info").help("vr_amb_webs_info: the map's webs, drawn, torn, cut, cost."),
         command("Cobwebs: Cut Bench", "vr_amb_webs_cut_bench")
             .help("vr_amb_webs_cut_bench [n]: the cost of a blade's swing against every web (2000 strokes, undone)."),
+        command("Cobwebs: Loose Ends", "vr_amb_webs_anchors")
+            .help("vr_amb_webs_anchors [n]: how many of the map's webs hang loose at an end (off the wall or the "
+                  "ceiling over it), and where the first n are."),
         command("Cobwebs Test", "vr_amb_webs_test")
             .help("vr_amb_webs_test [map]: loads e1m2; webs placed in the open; a shot and your body tear them (it "
                   "stretches first); a blade cuts only the threads it crosses; Cut Off cuts nothing; the damage kept "

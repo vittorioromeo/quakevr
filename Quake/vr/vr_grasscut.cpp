@@ -5,6 +5,7 @@
 #include "vr_grass.hpp"
 #include "vr_grassburn.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_weapons.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -560,7 +561,9 @@ enum class TestStep : za::U8
     Slow,
     OffFast,
     Fast,
-    FlatSet, // flat screen: the axe out, looking down at the grass
+    Crowbar,     // cutburn: the crowbar first, resting in the grass as the axe will, the blade speed 0: nothing cut
+    FlatCrowbar, // cutburn, flat: the crowbar's swing first: nothing cut
+    FlatSet,     // flat screen: the axe out, looking down at the grass
     FlatSwing,
     Fall, // the clippings coming down
     Gone, // and shrinking away
@@ -601,6 +604,7 @@ struct CutTest
     bool                                      flat{false};
     float                                     fastest{0.f}; // the fastest blade seen in a sweep
     float                                     sampleCut{-1.f};
+    int                                       crowbarStrikes{-1}; // (FlatCrowbar: the blows' count when it swung)
     za::String                                savedGrass;
     za::Array<za::String, TEST_TUNABLE_COUNT> saved;
 };
@@ -812,21 +816,31 @@ void testDirect()
 
 void startHands()
 {
-    // (the axe in the main hand, gripped, low ahead of you; pointed down ahead: its head in the blades)
-    Cbuf_AddText("+grabright\nvr_mock_button main grip 1\nimpulse 152\n"); // (150 + WID_AXE: given)
+    // (the crowbar first, then the axe, in the main hand, gripped, low ahead of you; pointed down ahead: its head in
+    // the blades)
+    Cbuf_AddText("+grabright\nvr_mock_button main grip 1\nimpulse 167\n"); // (150 + WID_CROWBAR: given)
     handTo(handLine(0.f));
     // (the axe's length runs back from the fist along the hand's aim: aimed back and up, its head ahead and down)
     const glm::vec3 aim = overTurf(0.f, LINE_Y - 600.f, -300.f);
     Cbuf_AddText(va("vr_mock_hand_aim main %.1f %.1f %.1f\n", aim.x, aim.y, aim.z));
-    next(TestStep::HandSet);
+    setTunable(vr_grass_cut_speed, "0");
+    next(TestStep::Crowbar);
 }
 
 void startFlat()
 {
-    Cbuf_AddText("impulse 152\n"); // (the axe: given)
+    Cbuf_AddText("impulse 167\n"); // (the crowbar: given)
     cl.viewangles[PITCH] = 40.f;
     cl.viewangles[YAW]   = 90.f;
-    next(TestStep::FlatSet);
+    test.crowbarStrikes  = -1;
+    next(TestStep::FlatCrowbar);
+}
+
+// The model in the main hand's name has `word` (the mock's or the flat screen's weapon drawn).
+[[nodiscard]] bool mainHolds(const char* word)
+{
+    const qmodel_t* m = weapons::heldModel(1);
+    return m && q_strcasestr(m->name, word);
 }
 
 void afterHands()
@@ -1067,6 +1081,72 @@ void testFrame()
             t.probing = false;
             t.before  = samples;
             bigCut();
+            return;
+        }
+        case TestStep::Crowbar:
+        {
+            // cutburn: the crowbar is blunt: resting in the grass where the axe will, the blade speed 0, it cuts nothing
+            float     at[12], rad[4], vel[12], ha[3], hb[3];
+            int       slot = -2;
+            const int n    = grass::grasshands::handPoints(1, at, rad, vel, 4, ha, hb, slot);
+            t.settled      = n > 1 && mainHolds("crowbar") && st.stats.lastSpeed < 10.f ? t.settled + 1 : 0;
+            if (t.settled == 12)
+            {
+                burnmap::clearCuts(); // (whatever it did on its way there: nothing, being blunt)
+                clearClips();
+            }
+            if (t.settled < 12 + STILL_FRAMES / 3)
+            {
+                return;
+            }
+            check(!grass::grasshands::bladeHeld(1, slot) && burnmap::stats().cutCells == 0 && st.count == 0,
+                  va("the crowbar (blunt) in the grass, the blade speed 0, cuts nothing (%u cells; a blade: %s)",
+                     burnmap::stats().cutCells,
+                     grass::grasshands::bladeHeld(1, slot) ? "yes" : "no"));
+            check(grass::grasshands::bluntModel("progs/v_crowbar.mdl") &&
+                      grass::grasshands::bluntModel("progs/v_hammer.mdl") &&
+                      !grass::grasshands::bluntModel("progs/v_axe.mdl") && grass::grasshands::sharpModel("progs/v_axe.mdl") &&
+                      grass::grasshands::sharpModel("progs/v_ksword.mdl") &&
+                      grass::grasshands::sharpModel("progs/bayonet.mdl") &&
+                      grass::grasshands::sharpModel("progs/v_chainsaw.mdl"),
+                  "blunt: the crowbar, Mjolnir; bladed: the axe, the swords, the bayonet, the chainsaw");
+            setTunable(vr_grass_cut_speed, "80");
+            Cbuf_AddText("impulse 152\n"); // (150 + WID_AXE: given)
+            next(TestStep::HandSet);
+            return;
+        }
+        case TestStep::FlatCrowbar:
+        {
+            // cutburn, flat: the crowbar's swing cuts no grass (the axe's after it does)
+            cl.viewangles[PITCH] = 40.f;
+            cl.viewangles[YAW]   = 90.f;
+            float since = 0.f, mass = 0.f;
+            int   count = 0;
+            (void)flatplay::lastStrike(1, since, count, mass);
+            if (t.crowbarStrikes < 0)
+            {
+                t.settled = mainHolds("crowbar") ? t.settled + 1 : 0;
+                if (t.settled >= 24)
+                {
+                    burnmap::clearCuts();
+                    t.crowbarStrikes = count;
+                    t.frames         = 0;
+                    Cbuf_AddText("+attack\n");
+                }
+                return;
+            }
+            if (t.frames == 6)
+            {
+                Cbuf_AddText("-attack\n");
+            }
+            if (count == t.crowbarStrikes || t.frames < 48)
+            {
+                return; // (its blow begun, and through)
+            }
+            check(burnmap::stats().cutCells == 0,
+                  va("flat screen: the crowbar's swing (blunt) cuts no grass (%u cells)", burnmap::stats().cutCells));
+            Cbuf_AddText("impulse 152\n"); // (the axe: given)
+            next(TestStep::FlatSet);
             return;
         }
         case TestStep::HandSet:
