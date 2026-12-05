@@ -86,6 +86,7 @@ constexpr float ropeLead = 8.0f; // frames of the swing ahead of the blade the g
 constexpr float ropeChest = 20.0f; // units over the grunt's origin the blade meets him (his chest)
 constexpr int ropeFramesMost = 72 * 10; // frames the rope case may take (a safety net: FAIL "timed out")
 constexpr float flFly = 1.0f; // QC FL_FLY: the grunt held in the air (no gravity)
+constexpr float solidBBox = 2.0f, solidSlideBox = 3.0f; // QC SOLID_BBOX, SOLID_SLIDEBOX
 constexpr int dryFrames = 40; // frames the dry rocket jump is followed
 constexpr int liveFrames = 288; // frames a real case may take (a safety net: FAIL "timed out")
 constexpr int trailMax = 64;
@@ -675,7 +676,9 @@ void liveFrame ()
 				if ((mt.landed > 0.0f && mt.frames >= (int)mt.landed + 72) || mt.frames > liveFrames)
 				{
 					const glm::vec3 pmin = p->absmin, pmax = p->absmax, gmin = m->absmin, gmax = m->absmax;
-					const bool inside = m->solid != 0.0f && pmin.x < gmax.x - 1.0f && pmax.x > gmin.x + 1.0f &&
+					// (inside a live, blocking body; a corpse or its ragdoll, solid 0 or 5, is walked over and through)
+					const bool blocks = m->health > 0.0f && (m->solid == solidBBox || m->solid == solidSlideBox);
+					const bool inside = blocks && pmin.x < gmax.x - 1.0f && pmax.x > gmin.x + 1.0f &&
 					                    pmin.y < gmax.y - 1.0f && pmax.y > gmin.y + 1.0f && pmin.z < gmax.z - 1.0f &&
 					                    pmax.z > gmin.z + 1.0f;
 					const glm::vec3 off = p->origin - m->origin;
@@ -694,7 +697,8 @@ void liveFrame ()
 					check (mt.hit && mt.contact >= Cvar_VariableValue ("vr_embed_stab_speed"),
 					       "fall: falling 300+ units point down onto a grunt: a stab by momentum, fast enough to stick");
 					check (mt.stuck || cutOrKilled (m), "fall: the point embeds in him (or kills him outright)");
-					check (onFloor && !inside && mt.frames <= liveFrames, "fall: you land sanely: standing, not inside him");
+					check (onFloor && !inside && mt.frames <= liveFrames,
+					       "fall: you land sanely: standing, not inside him (alive)");
 					nextCase (Live::Done);
 				}
 			}
