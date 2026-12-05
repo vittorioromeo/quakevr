@@ -68,6 +68,7 @@ constexpr int   CELL_SHEET  = 2;     // threads strung across (between beams)
 constexpr float BURN_FRONT  = 160.f; // units/s a burn runs across a web
 constexpr float BURN_GLOW   = 0.3f;  // s a strand glows before it is gone
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
+constexpr int   VIEW_KEY    = 15;    // a view: its origin, its frustum's 4 normals
 constexpr float TEAR_FADE   = 0.12f; // s the hole takes to open
 constexpr float LIGHT_FLOOR = 0.22f; // the least light on a web (1: full)
 // webcut (his words 2026-12-05: "Cutting the moss is really cool ... Could we do something similar for ... cobwebs?")
@@ -211,7 +212,9 @@ struct State
     Stats                 stats;
     GLuint                atlas{0};
     int                   frame{-1};
-    za::Vector<Vertex>    verts;   // this frame's
+    za::Vector<Vertex>    verts;               // this view's
+    float                 viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
+    int                   viewKeyFrame{-1};
     za::Vector<glm::vec3> lastPos; // each entity's origin the last frame it was seen
     za::Vector<int>       lastFrame;
     glm::vec3             hands[2]{};
@@ -2228,6 +2231,27 @@ void frame()
 // one list built in the first view popped webs at the other eye's outer edge and hid seat 2's).
 void viewVertices()
 {
+    // (the same view drawn again this frame, its origin and frustum unchanged: the list it has)
+    float key[VIEW_KEY];
+    for (int i = 0; i < 3; ++i)
+    {
+        key[i] = r_refdef.vieworg[i];
+        for (int p = 0; p < 4; ++p)
+        {
+            key[3 + p * 3 + i] = frustum[p].normal[i];
+        }
+    }
+    bool same = st.viewKeyFrame == host_framecount;
+    for (int i = 0; i < VIEW_KEY; ++i)
+    {
+        same          = same && key[i] == st.viewKey[i];
+        st.viewKey[i] = key[i];
+    }
+    if (same)
+    {
+        return;
+    }
+    st.viewKeyFrame = host_framecount;
     const double t0 = Sys_DoubleTime();
     buildVertices(glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]});
     st.stats.frameMs += (Sys_DoubleTime() - t0) * 1000.0;
@@ -2274,13 +2298,16 @@ void info_f()
         st.stats.candidates,
         static_cast<unsigned long long>(st.hash),
         st.stats.buildMs);
-    Con_Printf("vr_amb_webs: %u drawn (%u vertices), %u torn, %u burnt, CPU %.3f ms a frame, %.2f MB\n",
-               st.stats.drawn,
-               st.stats.verts,
-               st.stats.torn,
-               st.stats.burnt,
-               st.stats.frameMsAvg,
-               static_cast<double>(bytes()) / (1024.0 * 1024.0));
+    Con_Printf(
+        "vr_amb_webs: %u drawn (%u vertices; %d views culled their own last frame), %u torn, %u burnt, CPU %.3f "
+        "ms a frame, %.2f MB\n",
+        st.stats.drawn,
+        st.stats.verts,
+        st.stats.viewsLast,
+        st.stats.torn,
+        st.stats.burnt,
+        st.stats.frameMsAvg,
+        static_cast<double>(bytes()) / (1024.0 * 1024.0));
     Con_Printf(
         "vr_amb_webs: %u blade cuts, %u snapped by a push, %u pieces shed (%d falling), blades' sweep %.4f ms a "
         "frame, %u webs' damage kept\n",
