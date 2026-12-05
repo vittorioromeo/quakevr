@@ -3701,6 +3701,9 @@ QVR_TUNABLE(vr_amb_ember_size, "1.4") // an ember's size (particle scale)
 QVR_TUNABLE(vr_amb_ember_rise, "36") // units/s an ember rises at (its buoyancy)
 QVR_TUNABLE(vr_amb_ember_bright, "1") // an ember's glow at its hottest (0..1)
 QVR_TUNABLE(vr_amb_ember_hue, "0.4") // 0 deep red .. 1 yellow-white
+QVR_TUNABLE(vr_amb_ember_flicker, "1") // embers flicker and twinkle as they rise (1 on; in the particles' shader)
+QVR_TUNABLE(vr_amb_ember_flicker_rate, "3") // the flicker's speed: its slowest wave's cycles a second
+QVR_TUNABLE(vr_amb_ember_flicker_depth, "0.6") // how far the flicker swings: 0 none .. 1 from dark to ~3x as bright
 QVR_TUNABLE(vr_amb_ember_distance, "1400") // units: embers are made within this of you at High (Low 0.6x, Medium 0.8x)
 QVR_TUNABLE(vr_amb_steam_grates, "1") // steam out of grate and vent floors (1 on)
 QVR_TUNABLE(vr_amb_steam_slime, "1") // steam wisping off slime (1 on)

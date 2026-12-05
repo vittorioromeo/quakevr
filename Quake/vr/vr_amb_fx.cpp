@@ -487,7 +487,11 @@ void ember(const glm::vec3& at, float spread, float bright, const glm::vec3& win
         p.drag           = 1.1f;
         p.spin           = vrand::range(rng, -7.f, 7.f);
         p.turb           = 40; // (wandering on the swirling flow)
-        const float rise = za::max(0.f, vr_amb_ember_rise.value);
+        // Flickering and twinkling as it rises (in the particles' shader: vr_amb_ember_flicker, _rate, _depth), some
+        // more than others (by its death time: the random stream as it was, the same embers made with it off).
+        const double deep = p.die * 977.0;
+        p.flicker         = static_cast<za::U8>(150.0 + 105.0 * (deep - za::floor(deep)));
+        const float rise  = za::max(0.f, vr_amb_ember_rise.value);
         // Buoyant: its speed settles at rise + the wind (acc / drag), from a quicker start.
         p.acc = glm::vec3{0.f, 0.f, rise * 1.1f} + wind * 1.1f;
         p.vel = glm::vec3{vrand::range(rng, -8.f, 8.f), vrand::range(rng, -8.f, 8.f), rise * vrand::range(rng, 0.8f, 1.8f)};
