@@ -4684,6 +4684,27 @@ vr_flat_wuipoint_rest_down|2|Tunables|Panel Resting Hand: Down|Advanced Settings
 vr_flat_wuipoint_rest_pitch|2|Tunables|Panel Resting Hand: Fingers Down|Advanced Settings > Debug > Tunables > Panel Resting Hand: Fingers Down
 vr_flat_wuipoint_rest_yaw|2|Tunables|Panel Resting Hand: Turn In|Advanced Settings > Debug > Tunables > Panel Resting Hand: Turn In
 vr_flat_wuipoint_rest_roll|2|Tunables|Panel Resting Hand: Palm In|Advanced Settings > Debug > Tunables > Panel Resting Hand: Palm In
+vr_flat_wuipoint_off|2|Tunables|Panel Pointing: Off Hand Too|Advanced Settings > Debug > Tunables > Panel Pointing: Off Hand Too
+vr_flat_wuipoint_2h|2|Tunables|Panel Pointing: Two-Handed Grip's Hand|Advanced Settings > Debug > Tunables > Panel Pointing: Two-Handed Grip's Hand
+vr_flat_press|2|Tunables|Button Press Hand|Advanced Settings > Debug > Tunables > Button Press Hand
+vr_flat_press_dist|2|Tunables|Button Press: Distance|Advanced Settings > Debug > Tunables > Button Press: Distance
+vr_flat_press_cone|2|Tunables|Button Press: View Cone|Advanced Settings > Debug > Tunables > Button Press: View Cone
+vr_flat_press_keep_dist|2|Tunables|Button Press: Keep Distance|Advanced Settings > Debug > Tunables > Button Press: Keep Distance
+vr_flat_press_keep_cone|2|Tunables|Button Press: Keep Cone|Advanced Settings > Debug > Tunables > Button Press: Keep Cone
+vr_flat_press_in_time|2|Tunables|Button Press: Reach Time|Advanced Settings > Debug > Tunables > Button Press: Reach Time
+vr_flat_press_out_time|2|Tunables|Button Press: Return Time|Advanced Settings > Debug > Tunables > Button Press: Return Time
+vr_flat_press_reach|2|Tunables|Button Press: Reach|Advanced Settings > Debug > Tunables > Button Press: Reach
+vr_flat_press_push|2|Tunables|Button Press: Push Past Face|Advanced Settings > Debug > Tunables > Button Press: Push Past Face
+vr_flat_press_fwd|2|Tunables|Button Press: Hand Forward|Advanced Settings > Debug > Tunables > Button Press: Hand Forward
+vr_flat_press_right|2|Tunables|Button Press: Hand Out|Advanced Settings > Debug > Tunables > Button Press: Hand Out
+vr_flat_press_up|2|Tunables|Button Press: Hand Up|Advanced Settings > Debug > Tunables > Button Press: Hand Up
+vr_flat_press_pitch|2|Tunables|Button Press: Fingers Forward|Advanced Settings > Debug > Tunables > Button Press: Fingers Forward
+vr_flat_press_yaw|2|Tunables|Button Press: Palm Out|Advanced Settings > Debug > Tunables > Button Press: Palm Out
+vr_flat_press_roll|2|Tunables|Button Press: Fingers Out|Advanced Settings > Debug > Tunables > Button Press: Fingers Out
+vr_flat_press_open|2|Tunables|Button Press: Open Hand|Advanced Settings > Debug > Tunables > Button Press: Open Hand
+vr_flat_press_off|2|Tunables|Button Press: Off Hand Too|Advanced Settings > Debug > Tunables > Button Press: Off Hand Too
+vr_flat_press_2h|2|Tunables|Button Press: Two-Handed Grip's Hand|Advanced Settings > Debug > Tunables > Button Press: Two-Handed Grip's Hand
+vr_flat_press_hand_only|2|Tunables|Button Press: Hand Only|Advanced Settings > Debug > Tunables > Button Press: Hand Only
 vr_flat_kick_chamber_time|2|Tunables|Front Kick: Chamber Time|Advanced Settings > Debug > Tunables > Front Kick: Chamber Time
 vr_flat_kick_extend_time|2|Tunables|Front Kick: Extend Time|Advanced Settings > Debug > Tunables > Front Kick: Extend Time
 vr_flat_kick_handoff|2|Tunables|Front Kick: Chamber to Extend Hand-off|Advanced Settings > Debug > Tunables > Front Kick: Chamber to Extend Hand-off
@@ -6528,6 +6549,7 @@ vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > De
 |2|Debug - Reports|Flatscreen Swim Report|Advanced Settings > Debug > Reports > Flatscreen Swim Report
 |2|Debug - Reports|Flatscreen Swim Probe|Advanced Settings > Debug > Reports > Flatscreen Swim Probe
 |2|Debug - Reports|Flatscreen Force Grab Report|Advanced Settings > Debug > Reports > Flatscreen Force Grab Report
+|2|Debug - Reports|Flatscreen Button Press Report|Advanced Settings > Debug > Reports > Flatscreen Button Press Report
 |2|Debug - Reports|Flatscreen Force Grab: Press E|Advanced Settings > Debug > Reports > Flatscreen Force Grab: Press E
 vr_flat_reload_debug|2|Debug - Reports|Flatscreen Reload Print|Advanced Settings > Debug > Reports > Flatscreen Reload Print
 vr_flat_attach_debug|2|Debug - Reports|Flatscreen Attach Print|Advanced Settings > Debug > Reports > Flatscreen Attach Print
