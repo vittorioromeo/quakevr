@@ -3513,6 +3513,25 @@ vr_revolver_spin_friction|2|Tunables|Spin Friction|Advanced Settings > Debug > T
 vr_revolver_lineup_turn_time|2|Tunables|Line-Up Turn Time|Advanced Settings > Debug > Tunables > Line-Up Turn Time
 vr_revolver_spin_max|2|Tunables|Fastest Spin|Advanced Settings > Debug > Tunables > Fastest Spin
 vr_revolver_hand_reach|2|Tunables|Hand Reach|Advanced Settings > Debug > Tunables > Hand Reach
+vr_revolver_twirl|2|Tunables|Revolver Spin|Advanced Settings > Debug > Tunables > Revolver Spin
+vr_revolver_twirl_flick_speed|2|Tunables|Flick Speed|Advanced Settings > Debug > Tunables > Flick Speed
+vr_revolver_twirl_flick_cone|2|Tunables|Flick Axis Cone|Advanced Settings > Debug > Tunables > Flick Axis Cone
+vr_revolver_twirl_still_speed|2|Tunables|Hand Still Below|Advanced Settings > Debug > Tunables > Hand Still Below
+vr_revolver_twirl_wrist_lever|2|Tunables|Wrist Lever|Advanced Settings > Debug > Tunables > Wrist Lever
+vr_revolver_twirl_recoil_lockout|2|Tunables|Recoil Lockout|Advanced Settings > Debug > Tunables > Recoil Lockout
+vr_revolver_twirl_return_time|2|Tunables|Wrist Return Time|Advanced Settings > Debug > Tunables > Wrist Return Time
+vr_revolver_twirl_flick_add|2|Tunables|Speed per Flick|Advanced Settings > Debug > Tunables > Speed per Flick
+vr_revolver_twirl_max_speed|2|Tunables|Fastest Spin|Advanced Settings > Debug > Tunables > Fastest Spin
+vr_revolver_twirl_friction|2|Tunables|Spin Friction|Advanced Settings > Debug > Tunables > Spin Friction
+vr_revolver_twirl_settle_speed|2|Tunables|Settle Speed|Advanced Settings > Debug > Tunables > Settle Speed
+vr_revolver_twirl_settle_min|2|Tunables|Last Turn at Least|Advanced Settings > Debug > Tunables > Last Turn at Least
+vr_revolver_twirl_catch_time|2|Tunables|Catch Time|Advanced Settings > Debug > Tunables > Catch Time
+vr_revolver_twirl_pivot_x|2|Tunables|Pivot Forward|Advanced Settings > Debug > Tunables > Pivot Forward
+vr_revolver_twirl_pivot_y|2|Tunables|Pivot Left|Advanced Settings > Debug > Tunables > Pivot Left
+vr_revolver_twirl_pivot_z|2|Tunables|Pivot Up|Advanced Settings > Debug > Tunables > Pivot Up
+vr_revolver_twirl_tick_haptic|2|Tunables|Tick Haptic|Advanced Settings > Debug > Tunables > Tick Haptic
+vr_revolver_twirl_catch_haptic|2|Tunables|Catch Haptic|Advanced Settings > Debug > Tunables > Catch Haptic
+vr_revolver_twirl_volume|2|Tunables|Sound Volume|Advanced Settings > Debug > Tunables > Sound Volume
 vr_reload_front_hold_yaw|2|Tunables|Round In Hand Yaw|Advanced Settings > Debug > Tunables > Round In Hand Yaw
 vr_reload_front_hold_roll|2|Tunables|Round In Hand Roll|Advanced Settings > Debug > Tunables > Round In Hand Roll
 vr_grenade_scale|2|Tunables|Grenade Size|Advanced Settings > Debug > Tunables > Grenade Size
@@ -4726,6 +4745,10 @@ vr_flat_press_center_max|2|Tunables|Button Press: Auto Centre Most|Advanced Sett
 vr_flat_press_cross|2|Tunables|Button Press: Cross Body Most|Advanced Settings > Debug > Tunables > Button Press: Cross Body Most
 vr_flat_press_switch_margin|2|Tunables|Button Press: Switch Margin|Advanced Settings > Debug > Tunables > Button Press: Switch Margin
 vr_flat_press_switch_time|2|Tunables|Button Press: Switch Time|Advanced Settings > Debug > Tunables > Button Press: Switch Time
+vr_flat_press_switch_wide|2|Tunables|Button Press: Wide Switch|Advanced Settings > Debug > Tunables > Button Press: Wide Switch
+vr_flat_press_grace|2|Tunables|Button Press: Grace Time|Advanced Settings > Debug > Tunables > Button Press: Grace Time
+vr_flat_press_depth|2|Tunables|Button Press: Side Depth|Advanced Settings > Debug > Tunables > Button Press: Side Depth
+vr_flat_press_glide|2|Tunables|Button Press: Glide Time|Advanced Settings > Debug > Tunables > Button Press: Glide Time
 vr_flat_regrip_wait|2|Tunables|Button Press: Regrip Wait|Advanced Settings > Debug > Tunables > Button Press: Regrip Wait
 vr_flat_kick_chamber_time|2|Tunables|Front Kick: Chamber Time|Advanced Settings > Debug > Tunables > Front Kick: Chamber Time
 vr_flat_kick_extend_time|2|Tunables|Front Kick: Extend Time|Advanced Settings > Debug > Tunables > Front Kick: Extend Time
@@ -6436,6 +6459,7 @@ vr_gore_sound_debug|2|Debug - Logging|Gore Sounds|Advanced Settings > Debug > Lo
 vr_bloodprints_debug|2|Debug - Logging|Bloody Prints|Advanced Settings > Debug > Logging > Bloody Prints
 vr_debug_bullettime|2|Debug - Logging|Bullet Time|Advanced Settings > Debug > Logging > Bullet Time
 vr_flashlight_flick_debug|2|Debug - Logging|Flashlight Flicks|Advanced Settings > Debug > Logging > Flashlight Flicks
+vr_revolver_twirl_debug|2|Debug - Logging|Revolver Spin Flicks|Advanced Settings > Debug > Logging > Revolver Spin Flicks
 vr_debug_chainsaw|2|Debug - Logging|Chainsaw|Advanced Settings > Debug > Logging > Chainsaw
 vr_debug_flame_wobble|2|Debug - Logging|Flame Wobble|Advanced Settings > Debug > Logging > Flame Wobble
 vr_debug_wallbuttons|2|Debug - Logging|Wall Buttons|Advanced Settings > Debug > Logging > Wall Buttons
@@ -6755,6 +6779,7 @@ vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > De
 |2|Debug - Reports|Flatscreen Swim Probe|Advanced Settings > Debug > Reports > Flatscreen Swim Probe
 |2|Debug - Reports|Flatscreen Force Grab Report|Advanced Settings > Debug > Reports > Flatscreen Force Grab Report
 |2|Debug - Reports|Flatscreen Button Press Report|Advanced Settings > Debug > Reports > Flatscreen Button Press Report
+|2|Debug - Reports|Flatscreen Button Press Strafe Test|Advanced Settings > Debug > Reports > Flatscreen Button Press Strafe Test
 |2|Debug - Reports|Flatscreen Free Hands Report|Advanced Settings > Debug > Reports > Flatscreen Free Hands Report
 |2|Debug - Reports|Flatscreen Force Grab: Press E|Advanced Settings > Debug > Reports > Flatscreen Force Grab: Press E
 vr_flat_reload_debug|2|Debug - Reports|Flatscreen Reload Print|Advanced Settings > Debug > Reports > Flatscreen Reload Print
@@ -7674,6 +7699,7 @@ vr_nailslide_debug|2|Debug - Tests|Slide: Print|Advanced Settings > Debug > Test
 vr_debug_impacts|2|Debug - Tests|Print Impact Effects|Advanced Settings > Debug > Tests > Print Impact Effects
 |2|Debug - Tests|Every Hit Ladder on Every Material|Advanced Settings > Debug > Tests > Every Hit Ladder on Every Material
 vr_debug_gunfx|2|Debug - Tests|Print Gunfire Particles|Advanced Settings > Debug > Tests > Print Gunfire Particles
+|2|Debug - Tests|Revolver Spin Test|Advanced Settings > Debug > Tests > Revolver Spin Test
 |2|Debug - Tests|Per-Weapon Recoil Test|Advanced Settings > Debug > Tests > Per-Weapon Recoil Test
 |2|Debug - Tests|Print Two-Handed Recoil|Advanced Settings > Debug > Tests > Print Two-Handed Recoil
 |2|Debug - Tests|Gunfire Sound and Punch Test|Advanced Settings > Debug > Tests > Gunfire Sound and Punch Test

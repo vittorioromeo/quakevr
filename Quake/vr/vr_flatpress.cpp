@@ -1369,6 +1369,17 @@ void report_f()
         rs.switches,
         100.f * rs.switchT,
         rs.waited);
+    Con_Printf(
+        "flatpress: along a row: grace %g s (%d frames kept, unseen %.2f s, last lost by %d: 1 distance, 2 cone, "
+        "4 pressed, 8 hidden), wide switch %g, side depth %g (turned %.0f%% to the button), glide %g s\n",
+        vr_flat_press_grace.value,
+        rs.graced,
+        rs.lostFor,
+        rs.lostWhy,
+        vr_flat_press_switch_wide.value,
+        vr_flat_press_depth.value,
+        100.f * rs.sideBlend,
+        vr_flat_press_glide.value);
     Con_Printf("flathand: panel %d, button %d; free main %d off %d; on a grip main %d off %d\n",
                flathand::heldBy(flathand::User::Panel),
                flathand::heldBy(flathand::User::Button),
@@ -1582,6 +1593,7 @@ void strafeFrame()
         const glm::vec3 eye{st.stand.x, st.stand.y, st.stand.z + 22.f};
         const glm::vec3 m = boxMid(st.row[0]);
         st.pitch          = -glm::degrees(za::atan2(m.z - eye.z, glm::length(glm::vec2{m.x - eye.x, m.y - eye.y})));
+        Con_Printf("%s: %s from %.0f %.0f %.0f, yaw %.0f\n", strafeName, strafePass(), st.stand.x, st.stand.y, st.stand.z, st.yaw);
         Cbuf_AddText(va("cl_alwaysrun %d\ncl_sidespeed %g\nsetpos %g %g %g %g %g 0\n",
                         st.pass == 1 ? 1 : 0,
                         st.pass == 2 ? 120.f : st.was[4],

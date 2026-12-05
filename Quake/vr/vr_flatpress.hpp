@@ -15,6 +15,11 @@
 // and the hand's own touch presses the button (the same .handtouch a headset's hand presses through). While the hand is
 // on its way the body's touch does not press it (vr_flat_press_hand_only: vr_physics.cpp touch, claims). Looking away, the
 // button pressed or out of reach: the hand eases back (vr_flat_press_out_time) and a grip's hand takes the grip again.
+// flathand3 (along a row of buttons): while the hand is out another button inside the keep cone takes it over
+// (vr_flat_press_switch_wide); a button no longer looked at keeps the hand out, held in front of the view, for
+// vr_flat_press_grace; off to the side and out of reach the arm turns towards the button rather than folding back to the
+// chest (vr_flat_press_depth); the hand's place and turn follow the pose critically damped (vr_flat_press_glide).
+// vr_flatpress_strafe_test (vrstart's campaign row) is its test.
 //
 // Single player and the host of a game (the server's buttons are read); seat 1's (the keyboard and mouse). Never in a
 // headset. vr_flatpress_report (Debug > Reports) prints it; vr_flatpress_test is its test (e1m1).
