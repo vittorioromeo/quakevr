@@ -25295,3 +25295,45 @@ across the view (with `vr_revolver_twirl_hand_open 0` too).
   gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
   the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
   vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.
+
+## menufilter3: one filter panel on every list menu: Select Campaign fixed, Load Autosave and Play Custom Map get it (branch agent/menufilter3, 2026-12-05)
+
+His items 6, 7 and 9 of 2026-12-05 (flat-screen feedback).
+- **Select Campaign showed nothing when filtering (item 7).** Its campaign rows are `row()` rows: their text and help come
+  from functions (`infoArg`, `helpArg`), their label is empty, so the filter's score (`filterRowScore`) matched nothing and
+  the suggestions skipped them. `filterRowText` / `filterRowHelp` (vr_menu_filter.inc) take the text as shown; the
+  suggestions and `menu_vr filter`'s best use them too. A campaign's title typed now keeps its row and its Continue, and it
+  is the best suggestion.
+- **The list menus' panel (items 6, 9).** vr_menu_listfilter.inc gives a C list menu the settings pages' panel, drawn by
+  the same code (`drawFilterTop`, `drawFilterSuggestion`, `filterPlaceParts` were split out of `drawFilterPanel` /
+  `filterLayout`) and worked the same way: the box (typing from a keyboard, the floating keyboard in the headset, the flat
+  gamepad's keyboard on X: `textField()` returns `Filter` on these menus), its x and Escape to clear it, Backspace,
+  "N of M shown" / "No match", the best matches (the row's name and the line under it) best first; a click on one selects
+  it. No Expand/Collapse All or Grey/Hide row (no sections or other-mode rows there). The matching is stricter than
+  Search's: every word typed must be in the row's name or its second line (no near misses: "e1m1" is not e1m2), ordered by
+  Search's score (the exact name first). The menu keeps only the rows that match and selects the best as you type. Each
+  list keeps its text while the game runs. Flat Escape (Back to game) leaves the menu alone while the box has text
+  (`escapeLocal`). C API in vr_api_client.h (`VR_ListFilter*`).
+  - **Play Custom Map** (menu.c, Ironwail's Levels): the panel right of the scrollbar, from the title to the menu's foot
+    (the list narrower, never under 30 columns, where the canvas has no room; list and panel centred together). The
+    filtered list keeps its section bars between matches; the name and title tint the text typed. Ironwail's own
+    type-ahead search remains only with `vr_menu_filter_panel 0`. `menu_maps <map>` clears the text first.
+  - **Load Autosave** (vr/iw/menu_autosaves.c): a scrollbar right of the rows (Ironwail's list scrollbar, dragged or
+    clicked; the rows now 32 units apart, 4 of its steps) and the panel right of it; no "more below..." line. The
+    Showing/Select row stays; "No autosave matches the filter." when none does. The death menu has no panel (its rows few
+    and urgent).
+- **Audit (list menus with filtering or scrolling):** settings pages (all but Search, Console, Map Library: the shared
+  panel), Select Campaign (shared panel), Play Custom Map and Load Autosave (the same panel now, a scrollbar each).
+  Not converted, their own box kept: Search (it is the search), Console (its line), Map Library (searches the online
+  packages, its own box and results), Checklist (its tag filter), Ironwail's Controls (m_keys) and Controller Bindings
+  (m_bindsetup): type-ahead search on binding screens, where letters are also keys being bound: a follow-up if he wants
+  the panel there too. The death menu: no panel (above).
+- **Tests:** `vr_menu_listfilter_test` (Debug > Tools: List Filter Test): each campaign's title on Select Campaign keeps
+  its row and is the best suggestion, nonsense hides every row, cleared all back; on Play Custom Map "e1m1" typed as a
+  keyboard types lists exactly the levels holding it (1 of 94 here), selects it; Backspace widens, Escape clears (the menu
+  stays, a game running), nonsense lists none, the second suggestion clicked selects its level; on Load Autosave an
+  autosave's map typed lists exactly those (3 of 9), the best selected; nonsense none; Escape all back (no autosave: one
+  made on e1m1 first). 37/0 in VR and flat (flat with e1m1 running). vr_menu_filter_test 32/0 VR and flat.
+  `menu_listfilter <autosaves|levels> [text]` sets a list's text. menu_paths.txt regenerated.
+- Screenshots: scratch/mf3_flat.png and scratch/mf3_vr.png (Select Campaign, then "quake"; Play Custom Map, then "e1m";
+  Load Autosave, then "e1m2").
