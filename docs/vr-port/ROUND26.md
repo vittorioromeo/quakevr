@@ -25580,3 +25580,35 @@ in this position" (the checklist's scene). Both still so on origin/next (reprodu
   -y window (a vertical sky face), and under a sun 0.96 down it is cut at its sill after 68 u; `vr_amb_shafts_goto sky
   0` frames that stub from below: nothing to see. The other three windows face away. The rework lights whatever the
   sun reaches through the lantern; the scene will go to the brightest baked shaft.
+- **Built (steps 2-4)** (`Quake/vr/vr_amb_sunvol.cpp/.hpp`, program `glprogs.amb_sunvol`, drawn from vr_amb_shafts.cpp's
+  translucent pass with the other shafts): at the map's load the BSP is walked along columns from the sun (16 u across,
+  24 u along, at most 256x256x160; larger cells on big maps). id's sky brushes are solid leaves (e1m1 has no sky leaf),
+  so ericw's rule is applied at the faces: air entered from solid through a sky face (point in the node's sky polygon)
+  starts the light; solid stops it; a cell with air then a floor shows the light but passes none. The light goes down
+  slice by slice, blurred by the sun's size with a per-cell age (slices since its sky), so the shaft widens linearly
+  below its opening (Sky: Sun Size 1.5 deg). Open sky fades: the lit share of the open air within Sky: Open Sky Radius
+  (256 u) in the slice; 0.3..0.75 fades to Sky: Open Sky Haze (0.04): a room open all over is lit all over, so it reads
+  as faint haze, a hole in a ceiling as a shaft. R8 3D texture (e1m1 2.35 MB, e1m3 7.2 MB). Per eye one full-screen
+  triangle: the view ray to the opaque scene (water's half-size scene distances), clipped to the volume's box, 16
+  dithered samples (interleaved gradient noise), faded over the last quarter of the level's distance, 1-exp(-x) of the
+  light crossed times warm white x Sky: Strength x 0.008. Both eyes see the same lit air (no view-dependent shading).
+- Tunables (Graphics > Ambient > Light Shafts): Sky: Shaft Look (`vr_amb_shafts_sky_volume`, 1 Baked Sun Volume, 0 Old
+  Prisms: the A/B for one round), Sky: Sun Size, Sky: Volume Detail, Sky: Open Sky Radius, Sky: Open Sky Haze, Sky:
+  Volume Samples. The sun's way is unchanged (worldspawn/_sun light, else Sky: Slant at the auto/Sun Yaw way); the
+  prisms are still built (they place the motes; Old Prisms draws them). Quest: vr_amb_shafts stays Off there.
+- **Go to a Sun Shaft**: `vr_amb_shafts_goto sun`: the column with the longest run of a shaft's (not open sky's) light,
+  2/3 down it; the eye on a dry floor 96-384 u away with the target in sight. The e1m4 scene uses it
+  (ambshafts_sky_e1m4: e1m4's strongest shaft, setpos 929.9 372.1 897).
+- Bake (vr_amb_shafts_info, a busy machine): e1m1 33 ms (135x228x80), e1m4 ~40, e1m5 40-48 (181x193x79), e2m1 43,
+  e1m3 87-90 (239x256x123). Not measured: e1m2/e1m6/e1m7 and a big map (out of budget).
+- Tests: vr_amb_shafts_test + sun volume checks (lit, the same hash twice, bake < 200 ms, strongest shaft lit, Off frees
+  it): e1m5 29/0, e1m4 29/0, e1m1 26/0, vr_stereo_single 1 29/0, -glescompat -glesclipcontrol 29/0;
+  vr_multiview_check 107/0 (the new twin builds); tunables_test 15/0; menu paths regenerated (+6 rows).
+- Shots (scratch of the menuvis tree): shafts3_e1m1_before.png / shafts3_e1m1_v2.png (his spot, 4 ways),
+  shafts3_e1m1_v3.png (sun size and openness variants, old prisms last), shafts3_maps_v3.png (e1m4, e1m5 dome, e2m1
+  skylight, e1m3); VR eyeshots e1m1_000/001 _L/_R (volume, then old prisms) in the kit's menuvis base eyeshots folder.
+- Open: GPU cost not measured (his game ran: low-impact runs only, and vr_profile_dump printed no "amb sun volume"
+  row in the run); a full-res 16-sample march per eye, likely well under 0.3 ms on PC, too much for Quest unless
+  half-res: Quest stays Off. Dust noise (Dust Noise) does not modulate the volume yet; the motes still sit in the
+  old prisms' volumes. The look was tuned on screenshots only (e2m1's skylight reads best; e1m1's big grated skylight
+  is a broad soft wash with faint bar shadows).
