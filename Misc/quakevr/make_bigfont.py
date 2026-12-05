@@ -15,6 +15,7 @@
 # (Game) and p (Options); L from P's stem and l's foot; y from ay; f from e without its bottom arm, on i's foot; c from
 # o's left half and G's end; v is Save's without a's leg, A is a (Join a Game's) 2 rows taller, as R is r and D is d. w is New Game's own (it was
 # made of v's, which he found "a bit weird": menufont, 2026-11-30). T is t (Multiplayer's small capital) with its bar 2 rows higher. m and G (Go to Hub) are Game's.
+# N (New Game) and J (Join a Game) are cut as they are.
 # "ay" is one glyph: the two letters overlap in the pictures.
 # --preview draws the given texts (the main menu's rows by default) with the pak's letters, 3 times the size.
 import argparse
@@ -82,6 +83,11 @@ glyph('A', 19, [C('J0', 71, 90, 0, 5, dy=-1), C('J0', 71, 90, 4, 12), C('J0', 71
 glyph('D', 19, [C('S1', 58, 77, 0, 5, dy=-1), C('S1', 58, 77, 4, 12), C('S1', 58, 77, 11, 16, dy=1)])  # d, 2 rows taller
 cut('w', 'S0', 40, 66)  # New Game's w, as it is (Download Maps: here, in the font's order, not with the cuts above)
 glyph('T', 18, [C('J2', 40, 58, 0, 8, dy=-2), C('J2', 46, 52, 6, 20, dx=6)])  # t, its bar 2 rows higher (its stem longer)
+# New Game's N and Join a Game's J as they are (mainmenu3, his item 1: without them the main menu's New Game and Join a
+# Game rows could not be written, and every row fell back to the pictures and the console's letters). Here, in the
+# font's order, not with the cuts above (the glyphs before them keep their places in the .inc).
+cut('N', 'S0', 1, 22, adv=22)
+cut('J', 'J0', 3, 13, adv=11)
 
 
 def read_pak(path):

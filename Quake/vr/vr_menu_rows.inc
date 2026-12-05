@@ -9672,11 +9672,11 @@ QVR_TOGGLE_BYNAME(
 QVR_CYCLE_BYNAME(
     vr_relight_batch_set,
     "Maps",
-    "What Relight These Maps relights, with the settings below: the map you are in, an episode (E1M1 to E1M8...), a whole game (Quake, a mission pack, a campaign), every map installed from the Map Library, or every map there is.",
+    "What Relight These Maps relights, with the settings below: the map you are in, an episode (E1M1 to E1M8...), a whole game (Quake, a mission pack, a campaign), every map installed from Download Maps, or every map there is.",
     {0.f, "This Map"},
     {1.f, "An Episode"},
     {2.f, "A Game"},
-    {3.f, "Map Library's"},
+    {3.f, "Downloaded Maps"},
     {4.f, "Every Map"})
 QVR_CYCLE_BYNAME(
     vr_relight_batch_episode,
@@ -16186,7 +16186,7 @@ QVR_SLIDER(vr_ghost_hands_test_offset,
            "vr_ghost_hands_test_offset: moves each ghost hand this far sideways, to see it apart from the drawn hand without a heavy weapon or a wall.")
 QVR_TOGGLE(vr_maps_slipseer,
            "Slipseer Maps",
-           "vr_maps_slipseer: Slipseer (slipseer.com) listed in the Map Library beside Quaddicted. Its listing is read at start-up at a person's pace and kept in a cache (cache/slipseer/); a map's own page only when you pick it, its download only when you install it. Off: Slipseer is left out and nothing is fetched from it.")
+           "vr_maps_slipseer: Slipseer (slipseer.com) listed in Download Maps beside Quaddicted. Its listing is read at start-up at a person's pace and kept in a cache (cache/slipseer/); a map's own page only when you pick it, its download only when you install it. Off: Slipseer is left out and nothing is fetched from it.")
 QVR_SLIDER(vr_maps_slipseer_delay,
            "Slipseer Page Spacing",
            1.f,
@@ -16208,7 +16208,7 @@ QVR_SLIDER(vr_maps_cache_mb,
            "vr_maps_cache_mb: the downloaded packages' zips (cache/maps/) kept up to this size; past it the oldest are removed (before a download, at start-up, and when this is lowered). 0: none kept once a package is installed. Installed maps are not affected. The Slipseer page and screenshot cache (cache/slipseer/) is held under the same size at start-up, the least recently fetched first (0: not trimmed).")
 QVR_TOGGLE(vr_maps_allow_local,
            "Allow Local Map Hosts",
-           "vr_maps_allow_local: test aid. On: the Map Library may fetch screenshots and downloads from local addresses (localhost, loopback, a LAN's private addresses), as the tests' local servers need. Off (the default): such URLs are refused, and so is a public name that resolves to one.")
+           "vr_maps_allow_local: test aid. On: Download Maps may fetch screenshots and downloads from local addresses (localhost, loopback, a LAN's private addresses), as the tests' local servers need. Off (the default): such URLs are refused, and so is a public name that resolves to one.")
 QVR_SLIDER(vr_maps_max_download_mb,
            "Largest Download",
            0.f,

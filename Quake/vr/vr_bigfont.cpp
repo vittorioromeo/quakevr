@@ -12,8 +12,8 @@
 // not have, are made of others (v, r, G and p: the script says how). The letters go side by side into one texture,
 // drawn a letter at a time (Draw_SubPic).
 //
-// The menus' other rows of the same lettering (Easy, Normal...; New Game, Load...) have letters these pictures do not
-// give (E, N, h, G, J...), and a mod's art may have any: those pictures are restyled whole, as one letter
+// The menus' other rows of the same lettering (Easy, Normal...) have letters these pictures do not give (E, h...), and
+// a mod's art may have any: those pictures are restyled whole, as one letter
 // (VR_BigFont_DrawPicture), and stay where they were drawn, whoever made them.
 
 #include "vr_bigfont.hpp"
