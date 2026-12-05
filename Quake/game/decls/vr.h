@@ -3066,6 +3066,10 @@ void VR_PouchKinds_Test (); // (vr_pouchkinds_test.cpp: vr_reload_test 56)
 void VR_MagMomTest_Frame ();
 void VR_EmbedGhostTest_Start (); // (vr_embedghost_test.cpp: vr_systems_test 22)
 void VR_EmbedGhostTest_Frame ();
+void VR_MomentumTest_Start (); // (vr_momentum_test.cpp: vr_systems_test 94)
+void VR_MomentumLiveTest_Start (); // (vr_momentum_test.cpp: vr_systems_test 95)
+void VR_MomentumRopeTest_Start (); // (vr_momentum_test.cpp: vr_systems_test 96)
+void VR_MomentumTest_Frame ();
 void VR_AiHearTest_Start (float); // (vr_aihear_test.cpp: vr_systems_test 31-32)
 void VR_AiHearTest_Frame ();
 void VR_PropBayonetTest_Start (); // (vr_propbayonet_test.cpp: vr_systems_test 23)

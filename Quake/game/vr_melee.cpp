@@ -6,9 +6,13 @@
 #include "decls/vr_carry.h"
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
+#include "decls/vr_reload.h"
 #include "gview/vr_melee.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
+#include "../vr/tunables/vr_tunables_misc_m.hpp"
+#include "vr/vr_climbrope.hpp" // (momentummelee: a rope's swing carries the blade, climbrope::riding)
 
 namespace
 {
@@ -186,8 +190,83 @@ bool carriedBladeVR (Ent p, float xHand, Ent b)
 }
 } // namespace
 
+namespace
+{
+// momentummelee: the momentum (play space, m/s) the last blow each blow record (VR_Blow: a hand of a player) landed by,
+// and the server time it did: VR_Decap_Slash adds it to the blade's own speed in that frame (VR_Melee_MomentumOf).
+// Not saved: a frame's.
+struct MomentumBlow
+{
+	int blow = 0;
+	float time = -1.0f;
+	glm::vec3 vel {0.0f};
+};
+constexpr int momentumSlots = 32; // (two hands of 16 players)
+// units the blade's grip may move in the world in a frame beyond your body's carry and the hand's own motion (the head's
+// own steps, a smooth turn's arc) before the frame counts as a jump (a teleport, a snap turn): VR_Melee_Track
+constexpr float momentumJumpSlack = 8.0f;
+MomentumBlow momentumBlows[momentumSlots];
+MomentumBlow momentumLatest; // (the last blow landed by momentum, any hand: the live test's, VR_Melee_MomentumLatest)
+bool momentumLog = false; // (the momentum test's: each carried decision printed, as with developer 2)
+
+// momentummelee: the body's world velocity that carries the blade: yours and a lift's (VR_Reload_CarrierVel), plus the
+// swing of a rope you ride (the climb moves your body by its origin with no velocity: the rope's at your lowest hand,
+// climbrope::riding; a 450 u/s swing otherwise carried nothing and its frames looked like jumps, VR_Melee_Track).
+glm::vec3 bodyCarry (const int p)
+{
+	glm::vec3 v = qc::VR_Reload_CarrierVel (p);
+	int rope = 0;
+	glm::vec3 ropeVel (0.0f);
+	if (qvr::climbrope::riding (NUM_FOR_EDICT (PROG_TO_EDICT (p)) - 1, rope, ropeVel))
+		v = v + ropeVel;
+	return v;
+}
+
+void momentumKeep (const game::Ent b, const glm::vec3 vel)
+{
+	const float now = game::glob<QG_VIEW> ().time;
+	if (qbi::vlen (vel) > 0.0f)
+		momentumLatest = MomentumBlow {b.ofs (), now, vel};
+	MomentumBlow* slot = nullptr;
+	for (MomentumBlow& m : momentumBlows)
+	{
+		if (m.blow == b.ofs ())
+		{
+			slot = &m;
+			break;
+		}
+		if (slot == nullptr || m.time < slot->time)
+			slot = &m; // (the oldest, for a new blow)
+	}
+	*slot = MomentumBlow {b.ofs (), now, vel};
+}
+} // namespace
+
 namespace qc
 {
+
+glm::vec3 VR_Melee_MomentumOf (Ent b)
+{
+	const float now = game::glob<QG_VIEW> ().time;
+	for (const MomentumBlow& m : momentumBlows)
+	{
+		if (m.blow == b.ofs () && m.time == now)
+			return m.vel;
+	}
+	return glm::vec3 (0.0f);
+}
+
+// The momentum (play space, m/s) of the last blow any hand landed by momentum at server time xSince or later (zero:
+// none): the live momentum test's contact speed (vr_momentum_test.cpp, vr_systems_test 95).
+glm::vec3 VR_Melee_MomentumLatest (float xSince)
+{
+	return momentumLatest.time >= xSince ? momentumLatest.vel : glm::vec3 (0.0f);
+}
+
+void VR_Melee_MomentumLog (float xOn)
+{
+	momentumLog = xOn != 0.0f;
+}
 
 // vr_melee.qc:1262
 void ArraySet_vr_rib_p0 (float indexs___, glm::vec3 value___)
@@ -5002,6 +5081,18 @@ float VR_Melee_Track (Ent self, float xHand, Ent b)
 		// same = FALSE;
 		same = G->cVR_OffHand;
 	}
+	// momentummelee: a teleport, a snap turn, a respawn or a portal's carry moves the blade in the world farther than your
+	// body's speed and the hand's own motion could in this frame: no sweep across it (the last points were left behind
+	// there), as after a switch of weapon. The carried speed itself is your velocity's, which none of those set.
+	if (same != 0.0f && E (b)->mh_n > 0.0f)
+	{
+		const float bodyU = qbi::vlen (bodyCarry (self.ofs ())) * dt;
+		const float handU = qbi::vlen (rgrip - E (b)->mh_rgrip) * m2u;
+		if (qbi::vlen (G->vr_mline_grip - E (b)->mh_grip) > bodyU + handU + momentumJumpSlack)
+		{
+			same = 0.0f;
+		}
+	}
 	// float jumped = FALSE;
 	jumped = 0.0f;
 	// vector vgripOwn = '0 0 0';
@@ -6502,6 +6593,12 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 		// float toward = 0;
 	}
 	toward = 0.0f;
+	// momentummelee: what the body carries is the blade's world velocity relative to what it meets: your velocity (and
+	// the lift or train you stand on, VR_Reload_CarrierVel) less the target's (a leaping fiend meets a held blade at
+	// both speeds). It counts when it goes towards the struck point (toward > 0); all of it, not only that component.
+	glm::vec3 rel (0.0f);
+	float relSpeed = 0.0f;
+	momentumKeep (b, glm::vec3 (0.0f)); // (this decision's: none unless it lands by momentum, below)
 	// if(xThing != world && VR_Melee_BodyCarries(xHand, b.mh_thing))
 	t0 = xThing != G->world;
 	if (QI (t0))
@@ -6510,10 +6607,17 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 	}
 	if (t0 && F (OFS_RETURN))
 	{
-		// vector to = normalize(xAt - self.origin);
-		to = qbi::normalize (xAt - self->origin);
-		// toward = (self.velocity * to) / VRMetersToUnits() * (vr_hand_time_scale > 0 ? vr_hand_time_scale : 1);
-		t0 = qdot (self->velocity, to);
+		rel = bodyCarry (self.ofs ()); // (with a rope's swing you ride)
+		if (E (xThing)->movetype != 7.0f) // (MOVETYPE_PUSH: a door or lift met is a wall, its motion not a blow)
+		{
+			rel = rel - E (xThing)->velocity;
+		}
+		relSpeed = qbi::vlen (rel);
+		// (was: from your origin to the struck point, which a blade carried sideways past him, a rocket jump's or a rope's
+		// pass, never went along: now from the struck point into his middle, the way the blade goes on into him)
+		const glm::vec3 mid = E (xThing)->origin + (E (xThing)->mins + E (xThing)->maxs) * 0.5f;
+		to = qbi::vlen (mid - xAt) >= 1.0f ? qbi::normalize (mid - xAt) : qbi::normalize (xAt - self->origin);
+		t0 = qdot (rel, to);
 		t0 = t0 / qc::VRMetersToUnits ();
 		t1 = G->vr_hand_time_scale > 0.0f;
 		if (QI (t1))
@@ -6557,8 +6661,8 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 		// return did1;
 		return did1;
 	}
-	// vector play = VR_Blow_ToPlaySpace(normalize(xAt - self.origin)) * toward;
-	play = qc::VR_Blow_ToPlaySpace (self, qbi::normalize (xAt - self->origin)) * toward;
+	// momentummelee: the whole relative velocity, in play space (m/s), as the hand's own is
+	play = qc::VR_Blow_ToPlaySpace (self, rel) * (ternary / qc::VRMetersToUnits ()); // (ternary: the hand time scale)
 	// vector add = play * max(0, cvar_hget(cvarh_vr_melee_body_speed));
 	add = play * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_melee_body_speed));
 	// vector gnear = b.mh_vnear, ggrip = b.mh_vgrip, gfar = b.mh_vfar;
@@ -6567,8 +6671,25 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 	gfar = E (b)->mh_vfar;
 	// vr_mbody_hit = add;
 	G->vr_mbody_hit = add;
+	// momentummelee: momentum (a rocket jump, a rope's swing, a fall, a leaping monster met: relative speed at least
+	// vr_melee_momentum_floor u/s, above a run) strikes as a swing of that speed: its damage whole, and the decap and
+	// dismember slash (VR_Decap_Slash) gets it (VR_Melee_MomentumOf). Below it (walking, running into something): as
+	// before, a hit and a stick, vr_melee_body_damage of it for damage, no beheading by a run.
+	const float floorU = qvr::vr_melee_momentum_floor.value;
+	const bool momentum = floorU > 0.0f && relSpeed >= floorU;
 	// vr_mbody_dmg = play * max(0, cvar_hget(cvarh_vr_melee_body_damage));
-	G->vr_mbody_dmg = play * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_melee_body_damage));
+	G->vr_mbody_dmg = momentum ? add : play * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_melee_body_damage));
+	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f || momentumLog)
+	{
+		Con_Printf ("melee momentum: hand %g at %s: relative %.0f u/s (%.1f m/s, %.1f towards), floor %.0f: %s\n",
+		            static_cast<double> (xHand),
+		            E (xThing)->classname.c_str (),
+		            static_cast<double> (relSpeed),
+		            static_cast<double> (qbi::vlen (play)),
+		            static_cast<double> (toward),
+		            static_cast<double> (floorU),
+		            momentum ? "momentum, a swing's" : "a carry");
+	}
 	// b.mh_vnear = gnear + add;
 	b.set (&qfields::mh_vnear, gnear + add);
 	// b.mh_vgrip = ggrip + add;
@@ -6576,11 +6697,15 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 	// b.mh_vfar = gfar + add;
 	b.set (&qfields::mh_vfar, gfar + add);
 	// b.mh_bodyspeed = toward;
-	b.set (&qfields::mh_bodyspeed, toward);
+	b.set (&qfields::mh_bodyspeed, qbi::vlen (play));
 	// float did = VR_Melee_Decide(xHand, b, xI, xKind);
 	did = qc::VR_Melee_Decide (self, xHand, b, xI, xKind);
 	// vr_mclose_blade = FALSE;
 	G->vr_mclose_blade = G->cVR_OffHand;
+	if (did != 0.0f)
+	{
+		momentumKeep (b, momentum ? add : glm::vec3 (0.0f));
+	}
 	// b.mh_vnear = gnear;
 	b.set (&qfields::mh_vnear, gnear);
 	// b.mh_vgrip = ggrip;

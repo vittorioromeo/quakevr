@@ -23062,6 +23062,41 @@ the quicksave brought it back the same way.
   bundle leaves stock textures out, so id1 uses the pixel path). Left: the Debug > Grass page and its commands, the
   marks sync, the mask overlay, the shipped marks file, the test (vr_grass_grout_test) and a rotated/scaled test map.
 
+
+## momentummelee: a held blade carried by momentum strikes as a swing of that speed (branch agent/momentummelee, 2026-12-05)
+
+His words (2026-12-05): a VR player holding a melee weapon still, carried fast (rocket jump, rope swing, fall), should
+cut/behead/dismember/impale as a fast swing would; falling point-down onto an enemy should embed.
+
+Audit (before): contact is the world sweep of the blade's points frame to frame (mh_pp -> mh_cp), so body motion already
+carried the blade into targets. The speed gate (VR_Melee_Decide) reads the head-relative play-space hand/blade velocities
+plus a "body carry" (VR_Melee_DecideOn, vr_melee_body_speed 1): only the component of your velocity from your origin
+towards the struck point, not the target's velocity nor a lift's; outer half of a blade only (vr_melee_body_min_part);
+a body-driven blow skips the pulled-back / wrist / came-far / wiggle gates; damage counts it x0.25. Embedding reads
+mh_speed (carry included). Decapitation and limb cuts (VR_Decap_Slash, used by vr_limbs) read the hand's room velocity
+only (VR_Melee_PointVel, after DecideOn restored it): a still blade never beheaded. Snap turns/teleports add no hand speed
+(play space), but the sweep was drawn across a teleport. Units: 1 m = 26.25 u: a run (320 u/s) is 12.2 m/s, far above
+the swing need (4 m/s), so walking into a grunt with a blade out already hit (by design).
+
+Now (Quake/game/vr_melee.cpp, vr_decap.cpp):
+- The carry is the whole relative velocity: yours plus the lift/train you stand on (VR_Reload_CarrierVel) less the
+  target's (a door/lift met is a wall: not subtracted). It counts when it goes from the struck point into the target's
+  middle (was: from your origin to the point, which a pass-by never met).
+- **vr_melee_momentum_floor** (tunable, 360 u/s; Debug > Tunables "Melee: Momentum Strikes From"): a relative speed at
+  least this (above a run) is momentum: the whole of it counts for damage (a swing's), and the decap/limb slash adds it
+  (VR_Melee_MomentumOf: kept per blow record for that server frame). A gate, not a subtraction (his coordinator's
+  caveat: a rope swing at ~450 u/s keeps all 14 m/s). Below it: a hit and a stick as before, x0.25 damage, no beheading.
+- A monster's own velocity counts (a leaping fiend onto a still sword: relative speed). Walking monsters step (no
+  velocity): not counted.
+- VR_Melee_Track: a frame whose grip moved in the world farther than your body's carry + the hand's own room motion +
+  8 units (a teleport, a snap turn, a respawn, a portal carry) is not swept (as after a weapon switch).
+- vr_systems_test 94 (vr_momentum_test.cpp, vrtesthall): the still mock-hand sword aimed at a grunt, the decision and the
+  decap slash per case: rocketpast 762 u/s -> slash 24.2 m/s, cuts; ropeswing 450 -> 14.3 m/s, cuts; fallpoint 693 along
+  the point -> stab 22.0 m/s (sticks from 2.5), no beheading; walk 200 -> hit 6.4 m/s (damage 1.8), no cut; run 320 ->
+  hit 10.2, no cut; fiend 600 -> cuts; still -> no blow; teleport 128 u -> that frame swept nothing. 8/0.
+- Not done (budget): live scenarios (a real rocket jump, rope, a 300-unit fall landing on the grunt and how the player
+  lands after the embed); the test drives the decision with those speeds, not the physics. vr_embed_test 23 / 11 runs
+  printed "embedmove" 36/2 and 117/15 (cases 37, 41 among them): not compared against origin/next (out of budget).
 ## Teleporter edges: the chasing dog follows you through the gate every run (branch agent/gatemonreg, 2026-12-05)
 
 - **Not a regression**: teleporter_edges_test.sh's `monster` case (a dog chasing the player through FA's flush player
@@ -23082,6 +23117,67 @@ the quicksave brought it back the same way.
   bend, spring, root) make its "nearly flat" and smoothness checks fail; with the old values it is 59/0.
 - Open: teleporters_test.sh chase still uses the setpos (with 3 to 8 seeded tries); it could walk through the same way.
 
+## momentummelee (2): checks against origin/next, a rope's swing, the live scenarios (branch agent/momentummelee, 2026-12-05)
+
+- Same failures on clean origin/next (0899c458c, built detached in the same tree): vr_embed_test 23: branch 36/2
+  (case 41 stuck; case 45 the body goes round with the wrist, 34 degrees of 20), next 37/1 (case 41). vr_embed_test 11:
+  branch 120/15, next 120/15; the same 13 (cases 8, 37, 41, the x0.35 / dragging / fist-run-into / damage checks) plus
+  one each: branch "two hands: a grunt comes up on the blade 6 of 16", next "case 36: 66% settled". Case 45 and those
+  two alternate (physics-settling cases); none touches the carry. Decap suite (decap_test.sh) and limbs_test.sh, branch
+  vs next: every melee line identical (sword/axe slashes behead the same monsters, the stab / pommel / slow slash
+  don't, the sword cuts a limb); the differences are gun head-pop rolls and small-gib counts (random), and the slow
+  slash's damage (grunt left at -28 vs -22).
+- A rope's swing never counted: the climb moves your body by its origin with velocity 0, so the carry
+  (VR_Reload_CarrierVel) read nothing while you swung, and VR_Melee_Track's jump guard could drop a fast swing's frames.
+  Now vr_melee.cpp's bodyCarry adds the rope's velocity at your lowest hand (climbrope::riding) to both.
+- vr_systems_test 95 (vr_momentum_test.cpp, `momentumlive`, vrtesthall): real physics, the mock hand held still in the
+  room (its aim steered once, then no more hand commands). Rocket jump: a run (320) plus a rocket's knockback (the
+  explosion beside and below you, T_RadiusDamage 120, half to yourself) launches you at 710 u/s; a dry pass finds where
+  the point goes, a fresh 30-health grunt stands there: contact at 645 u/s, the blow by momentum at 18.4-20.5 m/s:
+  beheaded (health -1, headless 1). Snap turn (vr_snap_turn 45, the turning stick): the point jumps 55 units into a grunt
+  placed where the dry pass's landed: no blow, no damage. Fall: the blade steered point down (-0.05 0.44 -0.90), you
+  dropped from 330 units with the point over the grunt's middle: no blade contact yet (FAIL 2 of 3): the point is only 17
+  below your origin (7 above your feet) and you land 54 units beside him; the grunt took 200 from something else (a
+  landing stomp?). The landing check passes (standing, not inside him). 4/2.
+- Not done (budget): the fall case's geometry (the point must reach below your feet, or you land on him: next step is
+  printing the point's offset at his top, then holding the hand lower/further out); a live rope swing (riding needs the
+  VR climb's off-hand grab of a rope: vr_rope_climb_test's machinery; the fix above is covered only by reading
+  climbrope::riding, not by a run). vr_systems_test 94 8/0 after the merge.
+
+## momentummelee (3): the fall lands on the grunt, a live rope swing, embed case 45 (branch agent/momentummelee, 2026-12-05)
+
+- **vr_embed_test 23 case 45 is a flake on both** ("the body goes round with the wrist", the wound's angle off its way
+  in the hand, at most 20): branch 4 of 5 runs failed (23, 35, 33, 34 degrees), origin/next 76bc805e6 8 of 11 (22, 25;
+  then 35, 36, 39, 34, 21, 21), merged branch 1 of 3 (26). Case 41 fails every run on both. Not touched.
+  vr_embed_test 11: next 116/16, merged branch 121/14 (the same steady set: cases 8, 37, 41, x0.35, dragging, fist).
+- **Test 95's fall never fell**: the drop put you at 330 over the floor, your head (VR hull 50 tall) in vrtesthall's
+  ceiling (383): "Unstuck." put you back where you stood, 54 units from the grunt, every run (the old "landed 54 units
+  beside him" and the old "landing passes"). Now the start is under the ceiling (traced), and 16 units lower again if
+  put back: a 314-unit drop (266 onto his top), 633 u/s at contact.
+- **The arm hangs down**: the hand at your side (6 units out), the grip 20 units over your feet (0.76 m; asked once
+  more by what the grip missed: the hand's tracked point isn't the grip), the blade steered to 0.96 down: its point 1
+  below your feet, 13 units level from your middle (a check). The drop puts that point over his middle.
+- **Result** (real grunt health, 30): contact by momentum at 20-23 m/s ("melee momentum: hand 1 at monster_army:
+  relative 633 u/s, 20.1 towards": a stab, above vr_embed_stab_speed); he dies (30 -> -20), the corpse flung 23-52
+  units; you land standing on the floor beside it. **The 200 damage** of earlier runs was not a stomp: every dummy
+  grunt the test makes (health 1000) already has 800 before the fall starts (and in the snap case), set by its spawn,
+  not by you; no `ragimpact stomp` line prints (developer 1). A dummy (1000 health) is not killed: the stab doesn't
+  stick (no NOT STUCK line either: the embed is not tried), he is knocked down (ragdoll, solid 5) and you fall into his
+  box; with vr_knockdown 0 you still end inside his box on the floor (solid 3, 13 units from his middle). Open: a
+  non-lethal stab from a fall neither sticks nor stops you (see "Open" below); the test uses a real grunt.
+- **The landing check** counts a live blocking body only (health > 0, solid 2/3): a corpse's ragdoll (solid 5) is
+  walked through.
+- **vr_systems_test 96** (`momentumrope`, vrropesdemo; VR mock, the off hand's grab, not flat): the Tarzan swing test
+  (vr_rope_wall_test vrropesdemo_swing) takes Beat 4's rope with the mock off hand, cuts it behind you and swings you
+  down; on the rope the still sword is turned out level across the swing (aim 8000 units off: it keeps its way); at
+  550 u/s going down a fresh grunt (30) is held in the air (FL_FLY) 8 frames ahead of the blade's outer part (61 units,
+  27 aside from your body's line). Contact on the rope at 602 u/s (19.1 m/s), the hand's own 0.00 m/s; the blow by
+  momentum (monster_army relative 595 u/s), he dies (30 -> -12). The swing's fastest 675 u/s. 4/0, 3 runs.
+- Debug > Tests: "Test Momentum Strikes (vrtesthall)" (95), "Test a Rope Swing's Strike (vrropesdemo)" (96).
+- Tests: vr_systems_test 95 7/0 x3, 96 4/0 x3, 94 8/0. Decap/limb suites not rerun: no game code changed since
+  momentummelee (2)'s comparison (tests and the merge of origin/next only).
+- Open: a dummy's knockdown under a fall's stab lets you into its box (a VR landing on a knocked-down body); whether a
+  fall's stab on a monster that survives should stick (the embed isn't tried for that blow) is his call.
 ## grassgrout2: vr_grass_test on its own values, the walk-away trace (A's slot bug found and fixed), grout weeds WIP (branch agent/grassgrout, 2026-12-05)
 
 - **vr_grass_test with his tunables moving** (his words: "adjust or ignore the grass tests, I am still actively

@@ -124,7 +124,7 @@ inline constexpr Tunable vr_embed_arm_letgo{"vr_embed_arm_letgo", "1", tunableVa
 inline constexpr Tunable vr_embed_handle_free{"vr_embed_handle_free", "1", tunableValue("1")};
 inline constexpr Tunable vr_embed_tether_far{"vr_embed_tether_far", "10", tunableValue("10")};
 #else
-extern Tunable tunables[3171]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3172]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_embed_sword_speed = tunables[2683];
 inline constexpr Tunable& vr_embed_sword_tip = tunables[2684];
 inline constexpr Tunable& vr_embed_sword_angle = tunables[2685];
@@ -210,35 +210,35 @@ inline constexpr Tunable& vr_embed_stagger_shallow = tunables[2764];
 inline constexpr Tunable& vr_embed_stagger_push = tunables[2765];
 inline constexpr Tunable& vr_embed_light_hold = tunables[2766];
 inline constexpr Tunable& vr_embed_move_twohand = tunables[2767];
-inline constexpr Tunable& vr_embed_move_sword_force = tunables[2771];
-inline constexpr Tunable& vr_embed_move_sword_force_deep = tunables[2772];
-inline constexpr Tunable& vr_embed_move_give = tunables[2773];
-inline constexpr Tunable& vr_embed_move_hertz = tunables[2774];
-inline constexpr Tunable& vr_embed_move_handle = tunables[2775];
-inline constexpr Tunable& vr_embed_move_handle_hertz = tunables[2776];
-inline constexpr Tunable& vr_embed_move_match = tunables[2777];
-inline constexpr Tunable& vr_embed_move_turn = tunables[2778];
-inline constexpr Tunable& vr_embed_drag_slack = tunables[2779];
-inline constexpr Tunable& vr_embed_tether_speed = tunables[2780];
-inline constexpr Tunable& vr_embed_brake = tunables[2781];
-inline constexpr Tunable& vr_embed_brake_speed = tunables[2782];
-inline constexpr Tunable& vr_embed_props = tunables[2783];
-inline constexpr Tunable& vr_embed_prop_force = tunables[2784];
-inline constexpr Tunable& vr_embed_prop_lift = tunables[2785];
-inline constexpr Tunable& vr_embed_prop_hertz = tunables[2786];
-inline constexpr Tunable& vr_embed_prop_stick = tunables[2787];
-inline constexpr Tunable& vr_embed_move_sword_lift = tunables[2788];
-inline constexpr Tunable& vr_embed_move_sword_lift_deep = tunables[2789];
-inline constexpr Tunable& vr_embed_lean_sword = tunables[2790];
-inline constexpr Tunable& vr_embed_free_ease = tunables[2791];
-inline constexpr Tunable& vr_embed_ragdoll_smooth_time = tunables[2792];
-inline constexpr Tunable& vr_embed_ragdoll_smooth_max_pos = tunables[2793];
-inline constexpr Tunable& vr_embed_ragdoll_smooth_max_deg = tunables[2794];
-inline constexpr Tunable& vr_embed_arm_stretch = tunables[2795];
-inline constexpr Tunable& vr_embed_arm_stretch_ease = tunables[2796];
-inline constexpr Tunable& vr_embed_arm_letgo = tunables[2797];
-inline constexpr Tunable& vr_embed_handle_free = tunables[2798];
-inline constexpr Tunable& vr_embed_tether_far = tunables[2799];
+inline constexpr Tunable& vr_embed_move_sword_force = tunables[2772];
+inline constexpr Tunable& vr_embed_move_sword_force_deep = tunables[2773];
+inline constexpr Tunable& vr_embed_move_give = tunables[2774];
+inline constexpr Tunable& vr_embed_move_hertz = tunables[2775];
+inline constexpr Tunable& vr_embed_move_handle = tunables[2776];
+inline constexpr Tunable& vr_embed_move_handle_hertz = tunables[2777];
+inline constexpr Tunable& vr_embed_move_match = tunables[2778];
+inline constexpr Tunable& vr_embed_move_turn = tunables[2779];
+inline constexpr Tunable& vr_embed_drag_slack = tunables[2780];
+inline constexpr Tunable& vr_embed_tether_speed = tunables[2781];
+inline constexpr Tunable& vr_embed_brake = tunables[2782];
+inline constexpr Tunable& vr_embed_brake_speed = tunables[2783];
+inline constexpr Tunable& vr_embed_props = tunables[2784];
+inline constexpr Tunable& vr_embed_prop_force = tunables[2785];
+inline constexpr Tunable& vr_embed_prop_lift = tunables[2786];
+inline constexpr Tunable& vr_embed_prop_hertz = tunables[2787];
+inline constexpr Tunable& vr_embed_prop_stick = tunables[2788];
+inline constexpr Tunable& vr_embed_move_sword_lift = tunables[2789];
+inline constexpr Tunable& vr_embed_move_sword_lift_deep = tunables[2790];
+inline constexpr Tunable& vr_embed_lean_sword = tunables[2791];
+inline constexpr Tunable& vr_embed_free_ease = tunables[2792];
+inline constexpr Tunable& vr_embed_ragdoll_smooth_time = tunables[2793];
+inline constexpr Tunable& vr_embed_ragdoll_smooth_max_pos = tunables[2794];
+inline constexpr Tunable& vr_embed_ragdoll_smooth_max_deg = tunables[2795];
+inline constexpr Tunable& vr_embed_arm_stretch = tunables[2796];
+inline constexpr Tunable& vr_embed_arm_stretch_ease = tunables[2797];
+inline constexpr Tunable& vr_embed_arm_letgo = tunables[2798];
+inline constexpr Tunable& vr_embed_handle_free = tunables[2799];
+inline constexpr Tunable& vr_embed_tether_far = tunables[2800];
 #endif
 
 } // namespace qvr

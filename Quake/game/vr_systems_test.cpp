@@ -1115,6 +1115,7 @@ void VR_SysTest_Frame ()
 	qc::VR_CrucTest_Frame (); // (vr_crucified_test.cpp: 19-20's frames)
 	qc::VR_MagMomTest_Frame (); // (vr_magmom_test.cpp: 21's frames)
 	qc::VR_EmbedGhostTest_Frame (); // (vr_embedghost_test.cpp: 22's frames)
+	qc::VR_MomentumTest_Frame (); // (vr_momentum_test.cpp: 94's frames)
 	qc::VR_AiHearTest_Frame (); // (vr_aihear_test.cpp: 31-32's frames)
 	qc::VR_PropBayonetTest_Frame (); // (vr_propbayonet_test.cpp: 23's frames)
 	qc::VR_WpnStateTest_Frame (); // (vr_wpnstate_test.cpp: 41's frames)
@@ -1240,6 +1241,21 @@ void VR_SysTest_Frame ()
 	if (ask == 92.0f)
 	{
 		qc::VR_VRBladeTest_Start ();
+	}
+	// if(ask == 94) // momentummelee: a still sword carried by momentum strikes as a swing (vr_momentum_test.cpp)
+	if (ask == 94.0f)
+	{
+		qc::VR_MomentumTest_Start ();
+	}
+	// if(ask == 95) // momentummelee2: the live scenarios (a real rocket jump, snap turn and fall; vr_momentum_test.cpp)
+	if (ask == 95.0f)
+	{
+		qc::VR_MomentumLiveTest_Start ();
+	}
+	// if(ask == 96) // momentummelee3: a rope's swing (the Tarzan swing, vrropesdemo) carries the still sword into a grunt
+	if (ask == 96.0f)
+	{
+		qc::VR_MomentumRopeTest_Start ();
 	}
 	// if(ask == 93) // bayothrow: a loose bayonet thrown from the hand (VR swing, flat key) sticks in a grunt, the wall, the floor and a crate as the dagger does (vr_bayothrow_test.cpp)
 	if (ask == 93.0f)

@@ -1,0 +1,964 @@
+// vr_momentum_test.cpp -- vr_systems_test 94 (momentummelee: his ask 2026-12-05, a VR player holding a melee weapon
+// still, carried fast by a rocket jump, a rope's swing or a fall, strikes as a swing of that speed; archive notes in
+// docs/vr-port/ROUND26.md, "momentummelee"). VR, any open floor (vrtesthall), god, notarget:
+//   The mock hand takes a sword and holds it still, aimed at a grunt ahead (the embed test's VR_EH_Blow up to its aim).
+//   Then each case gives you (or the grunt) a velocity and asks the blow's decision on the blade's outer edge where it
+//   meets him (VR_Melee_DecideOn: the real layout, the hand's own speed ~0) and the decap/dismember slash
+//   (VR_Decap_Slash, the same as vr_limbs' cut):
+//     rocketpast  700 u/s across the blade + 300 up (a rocket jump past him): a slash; beheads/cuts limbs
+//     ropeswing   450 u/s across (a rope's swing into him): a slash; beheads/cuts limbs
+//     fallpoint   693 u/s along the blade's point (the speed of a 300-unit fall, point first): a stab that sticks
+//                 (its speed over vr_embed_stab_speed); no beheading (a stab)
+//     walk        200 u/s across: a hit as before (the body's carry), no beheading
+//     run         320 u/s across: a hit as before, no beheading
+//     fiend       you still, the grunt at 600 u/s onto the blade (a leaping fiend): relative speed: beheads
+//     still       nothing moving: no blow
+//   teleport: you set 128 units aside between two frames (a teleport; a snap turn is the same jump of the blade): that
+//   frame tracks no sweep (the blow's mh_dt 0) and no blow lands.
+// Ends on its verdict line "momentum: N passed, M failed"; a give-up after giveUp s of game time is a FAIL "timed out".
+// vr_systems_test 95 ("momentumlive", vrtesthall) and 96 ("momentumrope", vrropesdemo): the live scenarios (liveFrame).
+// A test file: built only with the tests (QVR_TESTS).
+#include "game_rt.h"
+#include "decls/vr.h"
+#include "decls/vr_embed.h"
+#include "decls/vr_melee.h"
+#include "gview/vr_momentum_test.h"
+#include "game_fields.h"
+#include "game_ent.h"
+#include "console.h"
+#include "cmd.h"
+#include "cvar.h"
+#include "vr/vr_climbrope.hpp" // (vr_systems_test 96: climbrope::riding)
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace bi = game::bi;
+using game::Ent;
+using game::Str;
+
+constexpr float giveUp = 8.0f; // s of game time the aim may take
+constexpr float handMain = 1.0f; // QC cVR_MainHand
+constexpr float widSword = 13.0f; // QC WID_SWORD
+constexpr float kindSlash = 0.0f, kindStab = 1.0f; // QC VR_MKIND_SLASH, VR_MKIND_STAB
+constexpr float partEdge = 0.0f; // QC VR_MPT_EDGE
+constexpr int settleFrames = 24; // frames the still hand is tracked before the cases (its speed down to ~0)
+constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
+constexpr float teleportAside = 128.0f; // units the teleport case sets you aside
+
+enum class Step
+{
+	Idle,
+	Waiting, // until your client is in the game
+	Aim, // VR_EH_Blow up to its aimed, still hand (state 3)
+	Settle, // the still hand tracked a few frames
+	Teleport, // set aside: the next frame's track
+	Live, // vr_systems_test 95: the live scenarios (liveFrame)
+};
+
+// vr_systems_test 95's scenarios, in turn (each a dry pass, the grunt out of the way, then the real one where needed)
+enum class Live
+{
+	RocketDry, // the rocket jump with no grunt: where the blade's point goes
+	Rocket, // again, a fresh grunt standing where the point went
+	SnapDry, // the snap turn with no grunt: where the point lands
+	SnapBack, // turned back
+	Snap, // again, a fresh grunt standing where it lands
+	FallAim, // the hand aimed straight down, held
+	Fall, // dropped from 330 units above a fresh grunt, the point over his middle
+	RopeWait, // vr_systems_test 96: the Tarzan swing test (vr_rope_wall_test vrropesdemo_swing) puts you on Beat 4's rope
+	Rope, // the swing: a grunt put ahead of the blade on its way
+	Done,
+};
+
+constexpr float floorFlags = 512.0f; // QC FL_ONGROUND
+constexpr float rocketSide = 160.0f; // units aside the rocket jump starts
+constexpr float rocketDamage = 120.0f; // a rocket's (T_RadiusDamage, W_Rocket_Touch)
+constexpr float roomLook = 600.0f; // units looked along either side for the rocket jump's room
+constexpr float runSpeed = 320.0f; // a run (sv_maxspeed)
+constexpr float gruntHealth = 30.0f; // a grunt's (monster_army)
+constexpr float fallHeight = 330.0f; // units the fall starts above the grunt (a 300+ unit fall)
+constexpr float handLow = 20.0f; // units above your feet the grip hangs, the arm straight down (0.76 m)
+constexpr float handOut = 6.0f; // units from your middle it hangs (level: at your side)
+constexpr float ropePlaceSpeed = 550.0f; // u/s: the swing this fast (going down), the grunt is put ahead of the blade
+constexpr float ropeLead = 8.0f; // frames of the swing ahead of the blade the grunt is put
+constexpr float ropeChest = 20.0f; // units over the grunt's origin the blade meets him (his chest)
+constexpr int ropeFramesMost = 72 * 10; // frames the rope case may take (a safety net: FAIL "timed out")
+constexpr float flFly = 1.0f; // QC FL_FLY: the grunt held in the air (no gravity)
+constexpr float solidBBox = 2.0f, solidSlideBox = 3.0f; // QC SOLID_BBOX, SOLID_SLIDEBOX
+constexpr int dryFrames = 40; // frames the dry rocket jump is followed
+constexpr int liveFrames = 288; // frames a real case may take (a safety net: FAIL "timed out")
+constexpr int trailMax = 64;
+
+struct MomentumTest
+{
+	Step step = Step::Idle;
+	float started = 0.0f, caseStart = 0.0f;
+	int player = 0, frames = 0;
+	float flags0 = 0.0f, flat0 = 0.0f, stagger0 = 0.0f, push0 = 0.0f, snap0 = 0.0f;
+	glm::vec3 home {0.0f};
+	bool sawJump = false;
+	// vr_systems_test 95
+	bool live = false;
+	Live at = Live::RocketDry;
+	glm::vec3 gruntHome {0.0f}, across {0.0f}, fwLevel {0.0f}, aimDir {0.0f}, start {0.0f}, place {0.0f}, tip0 {0.0f};
+	glm::vec3 trail[trailMax] {};
+	int trailN = 0, lowered = 0;
+	float yaw0 = 0.0f, contact = 0.0f, contactBody = 0.0f, health0 = 0.0f, landed = 0.0f;
+	bool hit = false, stuck = false, turned = false, corrected = false;
+	// vr_systems_test 96
+	bool rope = false, rode = false, placed = false;
+	int ropeFrames = 0; // frames since you left the rope
+	float ropePeak = 0.0f, ropeAtContact = 0.0f, handAtContact = 0.0f;
+};
+MomentumTest mt;
+
+void check (bool ok, const char* what)
+{
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
+}
+
+void finish ()
+{
+	QCPP_VM ();
+	const Ent p (mt.player);
+	if (p)
+	{
+		p.set (&qfields::flags, mt.flags0);
+		p.set (&qfields::vr_flatscreen, mt.flat0);
+		p.set (&qfields::velocity, glm::vec3 (0.0f));
+	}
+	Cvar_SetValue ("vr_hit_stagger", mt.stagger0);
+	Cvar_SetValue ("vr_melee_push", mt.push0);
+	if (mt.live)
+		Cvar_SetValue ("vr_snap_turn", mt.snap0);
+	Cbuf_AddText (
+	    "-grabmain\nvr_mock_hand_aim main off\nvr_mock_hand_glide 0\nvr_mock_hand_to_absolute 0\n"
+	    "vr_mock_stick main 0 0\n");
+	qc::VR_Melee_MomentumLog (0.0f);
+	if (G->vr_et_m != G->world)
+		bi::remove (G->vr_et_m);
+	G->vr_et_m = G->world;
+	mt = MomentumTest {};
+	qc::VR_Test_Verdict ();
+}
+
+struct Outcome
+{
+	bool did = false;
+	float kind = -1.0f, speed = 0.0f, decap = 0.0f;
+};
+
+// the blow's decision on the outer edge part where it meets the grunt, and the decap slash's, with these velocities
+Outcome decide (const char* name, const glm::vec3 you, const glm::vec3 him)
+{
+	QCPP_VM ();
+	const Ent p (mt.player);
+	const Ent m = G->vr_et_m;
+	const Ent b = qc::VR_Blow (p, handMain);
+	qc::VR_Melee_LayoutOf (b);
+	int part = -1;
+	for (int i = 0; i < (int)G->vr_mpt_n && i < 9; i++)
+	{
+		if (G->vr_mpt_kind[i] == partEdge && (part < 0 || G->vr_mpt_f[i] > G->vr_mpt_f[part]))
+			part = i;
+	}
+	Outcome o;
+	if (part < 0 || !m)
+	{
+		Con_Printf ("momentum: %s: no edge part (%d) or no grunt\n", name, part);
+		return o;
+	}
+	// where the blade meets him: on the side it comes from (the sweep's entry), else where its edge is
+	const glm::vec3 mid = m->origin + (m->mins + m->maxs) * 0.5f, rel = you - him;
+	const glm::vec3 at = qbi::vlen (rel) > 0.0f ? mid - qbi::normalize (rel) * 16.0f : qc::VR_Melee_At (G->vr_mpt_f[part]);
+	const glm::vec3 v0 = p->velocity, m0 = m->velocity;
+	p.set (&qfields::velocity, you);
+	m.set (&qfields::velocity, him);
+	o.did = qc::VR_Melee_DecideOn (p, handMain, b, (float)part, partEdge, m, at) != 0.0f;
+	o.kind = b->mh_kind;
+	o.speed = b->mh_speed;
+	if (o.did)
+	{
+		b.set (&qfields::mh_c_f, G->vr_mpt_f[part]);
+		G->vr_decap_quiet = 1.0f;
+		o.decap = qc::VR_Decap_Slash (p, handMain, at, 1.0f);
+		G->vr_decap_quiet = 0.0f;
+	}
+	const float relU = qbi::vlen (rel);
+	Con_Printf (
+	    "momentum: %s: relative %.0f u/s (%.1f m/s), hand %.1f m/s: %s, kind %g, speed %.1f m/s (damage %.1f), "
+	    "decap/limb slash %g (%s)\n",
+	    name,
+	    relU,
+	    relU / qc::VRMetersToUnits (),
+	    qbi::vlen (b->mh_vgrip),
+	    o.did ? "a blow" : "no blow",
+	    o.kind,
+	    o.speed,
+	    b->mh_dmgspeed,
+	    o.decap,
+	    o.decap != 0.0f ? "cuts" : G->vr_decap_no.c_str ());
+	p.set (&qfields::velocity, v0);
+	m.set (&qfields::velocity, m0);
+	return o;
+}
+
+void cases ()
+{
+	QCPP_VM ();
+	const Ent p (mt.player);
+	const Ent b = qc::VR_Blow (p, handMain);
+	const glm::vec3 fw = qbi::normalize (b->mh_far - b->mh_grip);
+	glm::vec3 across = qbi::normalize (glm::vec3 (-fw.y, fw.x, 0.0f)); // (level, square to the blade)
+	if (qbi::vlen (across) < 0.5f)
+		across = glm::vec3 (0.0f, 1.0f, 0.0f);
+	const glm::vec3 up (0.0f, 0.0f, 1.0f);
+	const float floorU = Cvar_VariableValue ("vr_melee_momentum_floor");
+	const float decapNeed = Cvar_VariableValue ("vr_decap_speed"), stabNeed = Cvar_VariableValue ("vr_embed_stab_speed");
+	Con_Printf ("momentum: the blade along %.2f %.2f %.2f; floor %.0f u/s, decap needs %.1f m/s, a stab sticks from %.1f\n",
+	            fw.x,
+	            fw.y,
+	            fw.z,
+	            floorU,
+	            decapNeed,
+	            stabNeed);
+	qc::VR_Melee_MomentumLog (1.0f);
+	Outcome o = decide ("rocketpast", across * 700.0f + up * 300.0f, glm::vec3 (0.0f));
+	check (o.did && o.kind == kindSlash && o.decap != 0.0f,
+	       "rocketpast: a still sword carried past at 700 u/s slashes, beheads/cuts");
+	o = decide ("ropeswing", across * 450.0f, glm::vec3 (0.0f));
+	check (o.did && o.kind == kindSlash && o.decap != 0.0f,
+	       "ropeswing: a still sword swung into him at 450 u/s slashes, beheads/cuts");
+	o = decide ("fallpoint", fw * 693.0f, glm::vec3 (0.0f));
+	check (o.did && o.kind == kindStab && o.speed >= stabNeed && o.decap == 0.0f,
+	       "fallpoint: point first at a 300-unit fall's 693 u/s: a stab fast enough to stick, no beheading");
+	o = decide ("walk", across * 200.0f, glm::vec3 (0.0f));
+	check (o.decap == 0.0f, "walk: walking (200 u/s) into him with the sword out: no beheading or limb cut");
+	o = decide ("run", across * 320.0f, glm::vec3 (0.0f));
+	check (o.decap == 0.0f, "run: running (320 u/s) into him with the sword out: no beheading or limb cut");
+	o = decide ("fiend", glm::vec3 (0.0f), across * -600.0f);
+	check (o.did && o.decap != 0.0f, "fiend: a monster leaping onto the still sword at 600 u/s: its relative speed cuts");
+	o = decide ("still", glm::vec3 (0.0f), glm::vec3 (0.0f));
+	check (!o.did, "still: nothing moving, the hand still: no blow");
+	qc::VR_Melee_MomentumLog (0.0f);
+}
+
+// ---- vr_systems_test 95: the live scenarios (real physics; the hand held still in the room) ----
+
+// a turn of `d` degrees put in -180..180
+float turnOf (const float d)
+{
+	float a = d;
+	while (a > 180.0f)
+		a -= 360.0f;
+	while (a < -180.0f)
+		a += 360.0f;
+	return a;
+}
+
+// how far a turn of `d` degrees is from none
+float turnSize (const float d)
+{
+	const float a = turnOf (d);
+	return a < 0.0f ? -a : a;
+}
+
+// the blade's outer point in the world this frame
+glm::vec3 tipNow ()
+{
+	QCPP_VM ();
+	return qc::VR_Blow (Ent (mt.player), handMain)->mh_far;
+}
+
+// the grunt out of the way (a dry pass): not solid, not hurt
+void gruntAway ()
+{
+	QCPP_VM ();
+	const Ent m = G->vr_et_m;
+	if (m == G->world)
+		return;
+	m.set (&qfields::solid, 0.0f);
+	m.set (&qfields::takedamage, 0.0f);
+	bi::setorigin (m, mt.gruntHome + glm::vec3 (0.0f, 0.0f, -4000.0f));
+}
+
+// a fresh grunt standing at `at` (level: its floor height), facing you; the last one put away
+bool gruntAt (const glm::vec3 at, const float health)
+{
+	QCPP_VM ();
+	const Ent p (mt.player);
+	if (G->vr_et_m != G->world && G->vr_et_m->health > 0.0f)
+		bi::remove (G->vr_et_m);
+	const Ent was = G->self;
+	G->self = p;
+	const Ent m = qc::VR_ET_Grunt (200.0f);
+	G->self = was;
+	G->vr_et_m = m;
+	if (m == G->world)
+		return false;
+	bi::setorigin (m, glm::vec3 (at.x, at.y, mt.gruntHome.z));
+	m.set (&qfields::velocity, glm::vec3 (0.0f));
+	if (health > 0.0f)
+		m.set (&qfields::health, health); // (the test spawn's is a dummy's)
+	mt.health0 = m->health;
+	return true;
+}
+
+// units free from you along `dir` (level; at most roomLook)
+float roomTowards (const glm::vec3 dir)
+{
+	QCPP_VM ();
+	const Ent p (mt.player);
+	bi::traceline (p->origin, p->origin + dir * roomLook, 1.0f, p);
+	return G->trace_fraction * roomLook;
+}
+
+// you put at `at`, still, off the floor's hold
+void youAt (const glm::vec3 at)
+{
+	QCPP_VM ();
+	const Ent p (mt.player);
+	bi::setorigin (p, at);
+	p.set (&qfields::velocity, glm::vec3 (0.0f));
+	p.set (&qfields::flags, (float)((int)p->flags & ~(int)floorFlags));
+}
+
+// a rocket's explosion beside and a little under you (a rocket jump fired at the floor behind you): its knockback
+void rocketJump ()
+{
+	QCPP_VM ();
+	const Ent p (mt.player);
+	const Ent boom = bi::spawn ();
+	bi::setorigin (boom, p->origin - mt.across * 28.0f + glm::vec3 (0.0f, 0.0f, -16.0f));
+	// running at it first (a run's speed along the way), as a rocket jump is made
+	p.set (&qfields::velocity, p->velocity + mt.across * runSpeed);
+	qc::T_RadiusDamage (boom, p, rocketDamage, G->vr_et_m); // (not the grunt: the blade's to meet him)
+	bi::remove (boom);
+	Con_Printf ("momentum: live: rocket jump: you launched at %.0f u/s (%.0f %.0f %.0f)\n",
+	            qbi::vlen (p->velocity),
+	            p->velocity.x,
+	            p->velocity.y,
+	            p->velocity.z);
+}
+
+void nextCase (const Live to)
+{
+	QCPP_VM ();
+	mt.at = to;
+	mt.frames = 0;
+	mt.trailN = 0;
+	mt.hit = false;
+	mt.stuck = false;
+	mt.turned = false;
+	mt.contact = 0.0f;
+	mt.contactBody = 0.0f;
+	mt.landed = 0.0f;
+	mt.caseStart = G->time;
+}
+
+// the rope you ride (the Tarzan swing test's): its velocity at your lowest hand (u/s)
+bool ridingRope (glm::vec3& vel)
+{
+	int rope = 0;
+	return qvr::climbrope::riding (NUM_FOR_EDICT (PROG_TO_EDICT (mt.player)) - 1, rope, vel);
+}
+
+// a blow landed by momentum since the case started: its speed (m/s) and yours at that frame (u/s)
+void watchContact ()
+{
+	QCPP_VM ();
+	const glm::vec3 v = qc::VR_Melee_MomentumLatest (mt.caseStart);
+	if (!mt.hit && qbi::vlen (v) > 0.0f)
+	{
+		mt.hit = true;
+		mt.contact = qbi::vlen (v);
+		mt.contactBody = qbi::vlen (Ent (mt.player)->velocity);
+		Con_Printf ("momentum: live: contact at frame %d: a blow by momentum at %.1f m/s, you at %.0f u/s\n",
+		            mt.frames,
+		            mt.contact,
+		            mt.contactBody);
+	}
+}
+
+bool cutOrKilled (const Ent m)
+{
+	QCPP_VM ();
+	return m != G->world && (m->health <= 0.0f || m->vr_headless != 0.0f);
+}
+
+void liveFrame ()
+{
+	QCPP_VM ();
+	const Ent p (mt.player);
+	const Ent m = G->vr_et_m;
+	mt.frames++;
+	const float yaw = p->v_viewangle.y;
+	switch (mt.at)
+	{
+		case Live::RocketDry:
+			if (mt.frames == 1)
+			{
+				gruntAway ();
+				youAt (mt.start);
+			}
+			else if (mt.frames == 6)
+			{
+				mt.tip0 = tipNow ();
+				rocketJump ();
+			}
+			else if (mt.frames > 6 && mt.trailN < trailMax)
+			{
+				mt.trail[mt.trailN++] = tipNow ();
+				if (mt.trailN >= dryFrames)
+				{
+					// the grunt where the point has gone farthest across while it rose 30 units at most
+					int k = -1;
+					float best = 0.0f;
+					for (int i = 0; i < mt.trailN; i++)
+					{
+						const glm::vec3 d = mt.trail[i] - mt.tip0;
+						const float along = qdot (d, mt.across);
+						if (d.z <= 30.0f && d.z >= -20.0f && along <= 200.0f && along > best)
+						{
+							k = i;
+							best = along;
+						}
+					}
+					const glm::vec3 last = mt.trail[mt.trailN - 1] - mt.tip0;
+					Con_Printf ("momentum: live: rocket: dry: the point went %.0f across, %.0f up in %d frames\n",
+					            qdot (last, mt.across),
+					            last.z,
+					            mt.trailN);
+					if (k < 0)
+					{
+						check (false, "rocket: the dry jump's point never passed level within 200 units");
+						nextCase (Live::SnapDry);
+						break;
+					}
+					mt.place = mt.trail[k] + mt.across * 8.0f;
+					Con_Printf (
+					    "momentum: live: rocket: the dry jump's point %.0f units across, %.0f up at frame %d: the grunt "
+					    "there\n",
+					    qdot (mt.trail[k] - mt.tip0, mt.across),
+					    mt.trail[k].z - mt.tip0.z,
+					    k + 1);
+					nextCase (Live::Rocket);
+				}
+			}
+			break;
+		case Live::Rocket:
+			if (mt.frames == 1)
+			{
+				youAt (mt.start);
+				if (!gruntAt (mt.place, mt.at == Live::Rocket ? gruntHealth : 0.0f))
+				{
+					check (false, "rocket: no grunt made");
+					nextCase (Live::SnapDry);
+				}
+			}
+			else if (mt.frames == 6)
+			{
+				mt.caseStart = G->time;
+				rocketJump ();
+			}
+			else if (mt.frames > 6)
+			{
+				watchContact ();
+				if (cutOrKilled (m) || mt.frames > 6 + 72)
+				{
+					Con_Printf ("momentum: live: rocket: grunt health %.0f -> %.0f, headless %g\n",
+					            mt.health0,
+					            m->health,
+					            m->vr_headless);
+					check (mt.hit && mt.contactBody >= Cvar_VariableValue ("vr_melee_momentum_floor"),
+					       "rocket: a real rocket jump carries the still sword past the grunt: a blow by momentum");
+					check (cutOrKilled (m), "rocket: the blow cuts him down (killed or beheaded) as a swing would");
+					nextCase (Live::SnapDry);
+				}
+			}
+			break;
+		case Live::SnapDry:
+		case Live::Snap:
+			if (mt.frames == 1)
+			{
+				youAt (mt.home);
+				if (mt.at == Live::SnapDry)
+					gruntAway ();
+				else if (!gruntAt (mt.place, mt.at == Live::Rocket ? gruntHealth : 0.0f))
+				{
+					check (false, "snap: no grunt made");
+					nextCase (Live::FallAim);
+				}
+			}
+			else if (mt.frames == 12)
+			{
+				mt.tip0 = tipNow ();
+				mt.yaw0 = yaw;
+				mt.caseStart = G->time;
+				mt.health0 = m->health;
+				Cbuf_AddText ("vr_mock_stick main 1 0\n");
+			}
+			else if (mt.frames > 12)
+			{
+				watchContact ();
+				if (!mt.turned && turnSize (yaw - mt.yaw0) > 20.0f)
+				{
+					mt.turned = true;
+					mt.landed = (float)mt.frames;
+					Cbuf_AddText ("vr_mock_stick main 0 0\n");
+				}
+				if (mt.turned && mt.frames >= (int)mt.landed + 6)
+				{
+					const glm::vec3 t1 = tipNow ();
+					Con_Printf ("momentum: live: snap: turned %.0f degrees, the point jumped %.0f units\n",
+					            turnOf (yaw - mt.yaw0),
+					            qbi::vlen (t1 - mt.tip0));
+					if (mt.at == Live::SnapDry)
+					{
+						mt.place = t1;
+						nextCase (Live::SnapBack);
+						Cbuf_AddText ("vr_mock_stick main -1 0\n");
+					}
+					else
+					{
+						Con_Printf ("momentum: live: snap: grunt health %.0f -> %.0f\n", mt.health0, m->health);
+						check (!mt.hit && m->health >= mt.health0,
+						       "snap: a snap turn swings the blade into a grunt beside you: no blow, no harm");
+						Cbuf_AddText ("vr_mock_stick main -1 0\n");
+						nextCase (Live::FallAim);
+					}
+				}
+				else if (mt.frames > 12 + 72)
+				{
+					check (false, "snap: the snap turn never turned you (timed out)");
+					nextCase (Live::FallAim);
+				}
+			}
+			break;
+		case Live::SnapBack:
+			if (turnSize (yaw - mt.yaw0) < 5.0f || mt.frames > 72)
+			{
+				Cbuf_AddText ("vr_mock_stick main 0 0\n");
+				nextCase (Live::Snap);
+			}
+			break;
+		case Live::FallAim:
+			if (mt.frames == 1)
+			{
+				Cbuf_AddText ("vr_mock_stick main 0 0\n");
+				gruntAway ();
+				youAt (mt.home);
+			}
+			else if (mt.frames >= 8 && (mt.frames - 8) % 6 == 0)
+			{
+				// the aim turns what the hand holds by its muzzle, not along the blade: steered until the blade points
+				// down (a little ahead of straight down: no yaw looking straight down), as VR_EH_Blow steers its aim
+				const Ent b = qc::VR_Blow (p, handMain);
+				const glm::vec3 want = qbi::normalize (mt.fwLevel * 0.05f - glm::vec3 (0.0f, 0.0f, 1.0f));
+				const glm::vec3 have = qbi::normalize (b->mh_far - b->mh_grip);
+				const bool there = mt.frames > 8 && qdot (have, want) > 0.996f;
+				if (!there && mt.frames < 8 + 6 * 24 && mt.lowered == 0)
+				{
+					mt.aimDir = mt.frames == 8 ? want : qbi::normalize (mt.aimDir + want - have);
+					const glm::vec3 aim = b->mh_grip + mt.aimDir * 8000.0f;
+					Cbuf_AddText (va ("vr_mock_hand_aim main %f %f %f\n", aim.x, aim.y, aim.z));
+					break;
+				}
+				if (mt.lowered == 0)
+				{
+					// the arm hanging straight down, as a player holds a sword point down to fall on him: the hand at
+					// your side (handOut units from your middle, the side it was on), handLow units above your feet; the
+					// aim kept (its point 8000 units off)
+					glm::vec3 out = b->mh_grip - p->origin;
+					out.z = 0.0f;
+					out = qbi::vlen (out) > 1.0f ? qbi::normalize (out) : mt.fwLevel;
+					mt.place = glm::vec3 (p->origin.x, p->origin.y, p->origin.z + p->mins.z + handLow) + out * handOut;
+					Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", mt.place.x, mt.place.y, mt.place.z));
+					mt.lowered = mt.frames;
+					break;
+				}
+				if (!mt.corrected)
+				{
+					// (the hand's tracked point isn't the grip: asked again off by what the grip missed by)
+					const glm::vec3 ask = mt.place + (mt.place - b->mh_grip);
+					Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", ask.x, ask.y, ask.z));
+					mt.corrected = true;
+					break;
+				}
+				const glm::vec3 d = b->mh_far - p->origin, fw = have;
+				Con_Printf (
+				    "momentum: live: fall: the arm down: the blade along %.2f %.2f %.2f, its point %.0f below "
+				    "your feet, the grip %.0f above them, %.0f from your middle (%.0f off the hand's place asked), the "
+				    "point %.0f from it\n",
+				    fw.x,
+				    fw.y,
+				    fw.z,
+				    -(d.z - p->mins.z),
+				    b->mh_grip.z - (p->origin.z + p->mins.z),
+				    qbi::vlen (glm::vec3 (b->mh_grip.x - p->origin.x, b->mh_grip.y - p->origin.y, 0.0f)),
+				    qbi::vlen (b->mh_grip - mt.place),
+				    qbi::vlen (glm::vec3 (d.x, d.y, 0.0f)));
+				check (d.z < p->mins.z, "fall: the arm down, the point reaches below your feet");
+				// you above him, the point over his middle (your feet above his top)
+				// (under the hall's ceiling: put in it, you were put back on the floor and never fell)
+				mt.start = glm::vec3 (mt.gruntHome.x - d.x, mt.gruntHome.y - d.y, mt.gruntHome.z);
+				bi::traceline (mt.start, mt.start + glm::vec3 (0.0f, 0.0f, fallHeight + 64.0f), 1.0f, p);
+				mt.start.z = qbi::min_ (mt.gruntHome.z + fallHeight, G->trace_endpos.z - p->maxs.z - 2.0f);
+				Con_Printf (
+				    "momentum: live: fall: from %.0f units over the floor (your feet), %.0f over his top (the ceiling "
+				    "%.0f over the floor, %g; your height %.0f)\n",
+				    mt.start.z - mt.gruntHome.z,
+				    mt.start.z + p->mins.z - (mt.gruntHome.z + 40.0f),
+				    G->trace_endpos.z - (mt.gruntHome.z - 24.0f),
+				    G->trace_fraction,
+				    p->maxs.z - p->mins.z);
+				nextCase (Live::Fall);
+			}
+			break;
+		case Live::Fall:
+			if (mt.frames == 1)
+			{
+				if (!gruntAt (mt.gruntHome, gruntHealth))
+				{
+					check (false, "fall: no grunt made");
+					nextCase (Live::Done);
+					break;
+				}
+				youAt (mt.start);
+				mt.caseStart = G->time;
+				Con_Printf ("momentum: live: fall: put at %.0f %.0f %.0f (asked %.0f %.0f %.0f), his at %.0f %.0f %.0f\n",
+				            p->origin.x,
+				            p->origin.y,
+				            p->origin.z,
+				            mt.start.x,
+				            mt.start.y,
+				            mt.start.z,
+				            G->vr_et_m->origin.x,
+				            G->vr_et_m->origin.y,
+				            G->vr_et_m->origin.z);
+			}
+			else
+			{
+				if (mt.frames == 2 && p->origin.z < mt.start.z - 8.0f && mt.start.z > mt.gruntHome.z + 160.0f)
+				{
+					// put back where you were (stuck up there: the ceiling, your head's height): again 16 units lower
+					Con_Printf ("momentum: live: fall: put back to %.0f over the floor from %.0f: 16 lower\n",
+					            p->origin.z - mt.gruntHome.z,
+					            mt.start.z - mt.gruntHome.z);
+					mt.start.z -= 16.0f;
+					youAt (mt.start);
+					mt.frames = 1;
+					break;
+				}
+				watchContact ();
+				if (m != G->world && qc::VR_EH_Blade (m) != G->world)
+					mt.stuck = true;
+				const bool onFloor = ((int)p->flags & (int)floorFlags) != 0;
+				if (mt.frames % 12 == 0 || mt.hit || mt.frames <= 3)
+				{
+					const Ent b = qc::VR_Blow (p, handMain);
+					if (mt.frames % 12 == 0 || mt.landed == 0.0f)
+						Con_Printf (
+						    "momentum: live: fall: f %d your feet %.0f over his top, the point %.0f, %.0f level "
+						    "from his middle; %.0f u/s down; his health %.0f%s\n",
+						    mt.frames,
+						    p->absmin.z - m->absmax.z,
+						    b->mh_far.z - m->absmax.z,
+						    qbi::vlen (glm::vec3 (b->mh_far.x - m->origin.x, b->mh_far.y - m->origin.y, 0.0f)),
+						    -p->velocity.z,
+						    m->health,
+						    onFloor ? ", on the ground" : "");
+				}
+				if (mt.hit && onFloor && mt.landed == 0.0f)
+					mt.landed = (float)mt.frames;
+				if ((mt.landed > 0.0f && mt.frames >= (int)mt.landed + 72) || mt.frames > liveFrames)
+				{
+					const glm::vec3 pmin = p->absmin, pmax = p->absmax, gmin = m->absmin, gmax = m->absmax;
+					// (inside a live, blocking body; a corpse or its ragdoll, solid 0 or 5, is walked over and through)
+					const bool blocks = m->health > 0.0f && (m->solid == solidBBox || m->solid == solidSlideBox);
+					const bool inside = blocks && pmin.x < gmax.x - 1.0f && pmax.x > gmin.x + 1.0f &&
+					                    pmin.y < gmax.y - 1.0f && pmax.y > gmin.y + 1.0f && pmin.z < gmax.z - 1.0f &&
+					                    pmax.z > gmin.z + 1.0f;
+					const glm::vec3 off = p->origin - m->origin;
+					Con_Printf (
+					    "momentum: live: fall: from %.0f over the floor: grunt health %.0f -> %.0f; stuck in him %d; you landed %s: %.0f units "
+					    "level from him, your feet %.0f above his top (solid %g), at %.0f u/s\n",
+					    mt.start.z - mt.gruntHome.z,
+					    mt.health0,
+					    m->health,
+					    (int)mt.stuck,
+					    onFloor ? "on something" : "NOT on anything",
+					    qbi::vlen (glm::vec3 (off.x, off.y, 0.0f)),
+					    pmin.z - gmax.z,
+					    m->solid,
+					    qbi::vlen (p->velocity));
+					check (mt.hit && mt.contact >= Cvar_VariableValue ("vr_embed_stab_speed"),
+					       "fall: falling 300+ units point down onto a grunt: a stab by momentum, fast enough to stick");
+					check (mt.stuck || cutOrKilled (m), "fall: the point embeds in him (or kills him outright)");
+					check (onFloor && !inside && mt.frames <= liveFrames,
+					       "fall: you land sanely: standing, not inside him (alive)");
+					nextCase (Live::Done);
+				}
+			}
+			break;
+		case Live::RopeWait:
+		{
+			glm::vec3 ropeVel (0.0f);
+			if (ridingRope (ropeVel))
+			{
+				// the blade held out level across the swing (Beat 4's goes along +Y): the edge leads, as a slash. Out to
+				// the side the hand is on, a little down; the aim's point 8000 units off (it keeps its way, not a place)
+				const Ent b = qc::VR_Blow (p, handMain);
+				const float side = b->mh_grip.x >= p->origin.x ? 1.0f : -1.0f;
+				const glm::vec3 aim = b->mh_grip + qbi::normalize (glm::vec3 (side, 0.0f, -0.25f)) * 8000.0f;
+				Cbuf_AddText (va ("vr_mock_hand_aim main %f %f %f\n", aim.x, aim.y, aim.z));
+				mt.rode = true;
+				nextCase (Live::Rope);
+			}
+			else if (mt.frames > ropeFramesMost)
+			{
+				check (false, "rope: never on the rope (vr_rope_wall_test vrropesdemo_swing; timed out)");
+				nextCase (Live::Done);
+			}
+			break;
+		}
+		case Live::Rope:
+		{
+			glm::vec3 ropeVel (0.0f);
+			const bool riding = ridingRope (ropeVel);
+			const float ropeSpeed = qbi::vlen (ropeVel);
+			const Ent b = qc::VR_Blow (p, handMain);
+			if (riding)
+				mt.ropePeak = qbi::max_ (mt.ropePeak, ropeSpeed);
+			if (!mt.placed && riding && ropeSpeed >= ropePlaceSpeed && ropeVel.z < 0.0f)
+			{
+				// a fresh grunt held in the air ahead of the blade's outer half, ropeLead frames on along the swing
+				const glm::vec3 outer = b->mh_grip + (b->mh_far - b->mh_grip) * 0.7f;
+				const glm::vec3 at = outer + ropeVel * (ropeLead / 72.0f) - glm::vec3 (0.0f, 0.0f, ropeChest);
+				if (gruntAt (at, gruntHealth))
+				{
+					const Ent g = G->vr_et_m;
+					bi::setorigin (g, at); // (gruntAt stands him on the hall's floor height)
+					g.set (&qfields::flags, (float)((int)g->flags | (int)flFly));
+					mt.placed = true;
+					mt.caseStart = G->time;
+					Con_Printf (
+					    "momentum: live: rope: swinging at %.0f u/s (%.0f %.0f %.0f): a grunt put %.0f units "
+					    "ahead of the blade, %.0f aside from your body's line, its point %.0f from your origin\n",
+					    ropeSpeed,
+					    ropeVel.x,
+					    ropeVel.y,
+					    ropeVel.z,
+					    ropeLead / 72.0f * ropeSpeed,
+					    at.x > p->origin.x ? at.x - p->origin.x : p->origin.x - at.x,
+					    qbi::vlen (b->mh_far - p->origin));
+				}
+			}
+			if (mt.placed)
+			{
+				const bool had = mt.hit;
+				watchContact ();
+				if (mt.hit && !had)
+				{
+					mt.ropeAtContact = ropeSpeed;
+					mt.handAtContact = qbi::vlen (b->mh_vgrip);
+					Con_Printf (
+					    "momentum: live: rope: contact speed %.0f u/s (%.1f m/s) on the rope, the hand's own "
+					    "%.2f m/s\n",
+					    ropeSpeed,
+					    ropeSpeed / qc::VRMetersToUnits (),
+					    mt.handAtContact);
+				}
+			}
+			mt.ropeFrames = riding ? 0 : mt.ropeFrames + 1;
+			if (mt.hit && mt.landed == 0.0f)
+				mt.landed = (float)mt.frames; // (the contact's frame)
+			const bool over = (mt.hit && mt.frames >= (int)mt.landed + 12) || mt.ropeFrames > 24;
+			if (over || mt.frames > ropeFramesMost)
+			{
+				Con_Printf ("momentum: live: rope: the swing's fastest %.0f u/s; grunt health %.0f -> %.0f, headless %g\n",
+				            mt.ropePeak,
+				            mt.health0,
+				            m != G->world ? m->health : 0.0f,
+				            m != G->world ? m->vr_headless : 0.0f);
+				check (mt.placed, "rope: the swing reached 550 u/s going down: a grunt put in the blade's way");
+				check (mt.hit && mt.ropeAtContact >= Cvar_VariableValue ("vr_melee_momentum_floor"),
+				       "rope: the swing carries the still sword into him: a blow by momentum");
+				check (mt.hit && mt.handAtContact < 1.0f,
+				       "rope: the hand itself still (under 1 m/s): the rope's swing did it");
+				check (mt.placed && cutOrKilled (m), "rope: the blow cuts him down (killed or beheaded) as a swing would");
+				nextCase (Live::Done);
+			}
+			break;
+		}
+		case Live::Done:
+			break;
+	}
+	if (mt.at == Live::Done)
+		finish ();
+}
+
+void begin ()
+{
+	QCPP_VM ();
+	qc::VR_Test_BeginFlags (Str::engine (mt.rope   ? "momentumrope"
+	                                     : mt.live ? "momentumlive"
+	                                               : "momentum"),
+	                        1.0f); // (VR_TEST_LOUD)
+	mt.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
+	const Ent p (mt.player);
+	mt.snap0 = Cvar_VariableValue ("vr_snap_turn");
+	if (mt.live)
+		Cvar_Set ("vr_snap_turn", "45");
+	mt.flags0 = p->flags;
+	mt.flat0 = p->vr_flatscreen;
+	mt.stagger0 = Cvar_VariableValue ("vr_hit_stagger");
+	mt.push0 = Cvar_VariableValue ("vr_melee_push");
+	p.set (&qfields::vr_flatscreen, 0.0f);
+	p.set (&qfields::flags, (float)((int)mt.flags0 | flGodNotarget));
+	Cvar_Set ("vr_hit_stagger", "0");
+	Cvar_Set ("vr_melee_push", "0");
+	Cbuf_AddText ("vr_mock_hand_to_absolute 1\n");
+	G->vr_eh_home = p->origin;
+	G->vr_eh_givecmd = Str ();
+	G->vr_ee_target = G->world;
+	G->vr_eh_ahead = 0.0f;
+	G->vr_eh_down = 0.0f;
+	G->vr_eh_along = 0.0f;
+	G->vr_eh_flags = 0.0f;
+	G->vr_et_m = G->world;
+	mt.caseStart = G->time;
+	qc::VR_ET_To (0.0f);
+	mt.step = Step::Aim;
+}
+} // namespace
+
+namespace qc
+{
+void VR_MomentumTest_Start ()
+{
+	mt = MomentumTest {};
+	mt.started = game::glob<QG_VIEW> ().time;
+	mt.step = Step::Waiting;
+}
+
+void VR_MomentumLiveTest_Start ()
+{
+	VR_MomentumTest_Start ();
+	mt.live = true;
+}
+
+void VR_MomentumRopeTest_Start ()
+{
+	VR_MomentumTest_Start ();
+	mt.live = true;
+	mt.rope = true;
+}
+
+void VR_MomentumTest_Frame ()
+{
+	if (mt.step == Step::Idle)
+		return;
+	QCPP_VM ();
+	if (mt.step == Step::Waiting)
+	{
+		if (svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned)
+		{
+			const Ent was = G->self;
+			G->self = Ent (EDICT_TO_PROG (EDICT_NUM (1)));
+			begin ();
+			G->self = was;
+		}
+		else if (G->time > mt.started + giveUp)
+		{
+			mt = MomentumTest {};
+			Con_Printf ("momentum: 0 passed, 1 failed (timed out: no player in the game)\n");
+		}
+		return;
+	}
+	const Ent was = G->self;
+	G->self = Ent (mt.player);
+	if (!mt.live && G->vr_et_m != G->world && G->vr_et_m->health > 0.0f)
+		G->vr_et_m.set (&qfields::health, 1000.0f); // (never killed)
+	qc::VR_PE_HoldStill ();
+	if (mt.step == Step::Live)
+	{
+		liveFrame ();
+		G->self = was;
+		return;
+	}
+	mt.frames++;
+	if (G->time > mt.caseStart + giveUp)
+	{
+		Con_Printf ("momentum: timed out at step %d (VR_EH_Blow state %g)\n", (int)mt.step, G->vr_et_s);
+		check (false, "timed out");
+		finish ();
+	}
+	else if (mt.step == Step::Aim)
+	{
+		qc::VR_EH_Blow (widSword, 3.0f, 0.0f, 1.0f, G->time - G->vr_et_t0);
+		if (G->vr_et_s >= 3.0f)
+		{
+			mt.frames = 0;
+			mt.step = Step::Settle;
+		}
+	}
+	else if (mt.step == Step::Settle && mt.frames >= settleFrames && mt.live)
+	{
+		const Ent p (mt.player);
+		const Ent b = qc::VR_Blow (p, handMain);
+		const glm::vec3 fw = qbi::normalize (b->mh_far - b->mh_grip);
+		mt.across = qbi::normalize (glm::vec3 (-fw.y, fw.x, 0.0f));
+		mt.fwLevel = qbi::normalize (glm::vec3 (fw.x, fw.y, 0.0f));
+		mt.home = p->origin;
+		mt.gruntHome = G->vr_et_m->origin;
+		// the rocket jump from here, towards the side with more room (the hall's walls)
+		const float room0 = roomTowards (mt.across), room1 = roomTowards (-mt.across);
+		if (room1 > room0)
+			mt.across = -mt.across;
+		Con_Printf ("momentum: live: room %.0f / %.0f units either side: the jump goes the roomier way\n", room0, room1);
+		mt.start = mt.home;
+		qc::VR_Melee_MomentumLog (1.0f);
+		nextCase (Live::RocketDry);
+		if (mt.rope)
+		{
+			// vr_systems_test 96: the aim's grunt put away; the Tarzan swing test takes you to Beat 4's rope (the off hand
+			// on it), cuts it behind you and swings you down on it; the sword stays in the still main hand
+			gruntAway ();
+			Cbuf_AddText ("vr_rope_wall_test vrropesdemo_swing\n");
+			nextCase (Live::RopeWait);
+		}
+		mt.step = Step::Live;
+	}
+	else if (mt.step == Step::Settle && mt.frames >= settleFrames)
+	{
+		cases ();
+		const Ent p (mt.player);
+		mt.home = p->origin;
+		bi::setorigin (p, p->origin + glm::vec3 (0.0f, teleportAside, 0.0f));
+		mt.frames = 0;
+		mt.step = Step::Teleport;
+	}
+	else if (mt.step == Step::Teleport)
+	{
+		const Ent p (mt.player);
+		const Ent b = qc::VR_Blow (p, handMain);
+		if (b->mh_dt == 0.0f && b->mh_n > 0.0f)
+			mt.sawJump = true; // (the jump's frame tracked as no sweep: its points start there afresh)
+		if (mt.frames >= 3)
+		{
+			Con_Printf ("momentum: teleport: set %.0f units aside: %s\n",
+			            teleportAside,
+			            mt.sawJump ? "that frame swept nothing (dt 0)" : "swept across it");
+			check (mt.sawJump, "teleport: set 128 units aside, the blade's sweep is not drawn across the jump");
+			bi::setorigin (p, mt.home);
+			finish ();
+		}
+	}
+	G->self = was;
+}
+} // namespace qc
+
+#endif

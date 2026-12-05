@@ -1864,6 +1864,16 @@ za::Vector<Item> pageDebugTests()
                   "with one hand, cut behind you, the swing down measured (the body's speed, the rope's at the hand), let "
                   "go by a jump once risen past the bottom; the swing keeps its momentum (VR as the flat screen) and you land "
                   "across the chasm. Ends on a `vr_rope_wall_test: N passed, M failed` line."),
+        command("Test Momentum Strikes (vrtesthall)", "map vrtesthall; wait60; god; notarget; vr_systems_test 95")
+            .help("vr_systems_test 95 (VR, map vrtesthall): the sword held still; a real rocket jump carries it past a "
+                  "grunt (cut down), a snap turn swings it into one (no blow), a 300-unit fall point down onto one (the "
+                  "arm hanging down: a stab by momentum, you land beside him). Ends on a `momentumlive: N passed, M "
+                  "failed` line."),
+        command("Test a Rope Swing's Strike (vrropesdemo)", "map vrropesdemo; wait60; god; notarget; vr_systems_test 96")
+            .help("vr_systems_test 96 (VR, map vrropesdemo): the Tarzan swing (the off hand on Beat 4's rope, cut behind "
+                  "you) carries the sword, held still out to the side, into a grunt held in the air ahead: a blow by "
+                  "momentum that cuts him down; the contact speed printed. Ends on a `momentumrope: N passed, M failed` "
+                  "line."),
         command("Test a Chain's Link Spacing (vrropesdemo)", "vr_chain_gap_test")
             .help("vr_chain_gap_test (map vrropesdemo): Beat 1's chain laid with its last links bunched on the ledge above "
                   "(as a throw left it), then a chain three times the drop long hung ahead of you (a heap on the floor); "
