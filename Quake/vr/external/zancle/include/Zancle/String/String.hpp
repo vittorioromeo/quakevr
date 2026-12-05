@@ -22,6 +22,59 @@
 #include "Zancle/Trait/IsSame.hpp"
 
 
+namespace za::priv
+{
+////////////////////////////////////////////////////////////
+/// \brief Encoding of `String`'s heap capacity together with the "is heap" flag
+///
+/// The flag lives in the last byte of the representation in memory (the
+/// byte holding the SSO size tag), so it must not share a bit with the
+/// capacity. Which *numeric* bits that byte holds depends on endianness:
+///   LE: last memory byte = MSB → flag is the top bit, capacity stored as is
+///   BE: last memory byte = LSB → flag is bit `0`, capacity stored shifted left by one
+///
+/// Templated on the word type only so that the 32-bit layout can be
+/// tested on 64-bit hosts. GCC/Clang always define `__BYTE_ORDER__`;
+/// MSVC is always little-endian.
+///
+////////////////////////////////////////////////////////////
+template <typename Word>
+struct StringHeapCapacityCodec
+{
+    static constexpr Word maxCapacity = Word(-1) >> 1u; // the flag takes one bit
+
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    static constexpr unsigned char flagInLastByte = 0x01u;
+    static constexpr Word          flagMask       = Word{1u};
+
+    [[nodiscard, gnu::always_inline, gnu::const]] static constexpr Word encode(const Word capacity) noexcept
+    {
+        return (capacity << 1u) | flagMask;
+    }
+
+    [[nodiscard, gnu::always_inline, gnu::const]] static constexpr Word decode(const Word capacityAndFlag) noexcept
+    {
+        return capacityAndFlag >> 1u;
+    }
+#else
+    static constexpr unsigned char flagInLastByte = 0x80u;
+    static constexpr Word          flagMask       = Word{1u} << (sizeof(Word) * 8u - 1u);
+
+    [[nodiscard, gnu::always_inline, gnu::const]] static constexpr Word encode(const Word capacity) noexcept
+    {
+        return capacity | flagMask;
+    }
+
+    [[nodiscard, gnu::always_inline, gnu::const]] static constexpr Word decode(const Word capacityAndFlag) noexcept
+    {
+        return capacityAndFlag & ~flagMask;
+    }
+#endif
+};
+
+} // namespace za::priv
+
+
 namespace za
 {
 ////////////////////////////////////////////////////////////
@@ -66,26 +119,9 @@ public:
 
 private:
     ////////////////////////////////////////////////////////////
-    enum [[nodiscard]] : unsigned char
-    {
-        flagIsHeap = 0x01, // Flag bit in the last byte of the union to indicate non-SSO
-    };
-
-
-    ////////////////////////////////////////////////////////////
     // `buffer[maxSsoSize]` (last byte of the union) overlaps with byte
-    // `sizeof(SizeT) - 1` of `capacityAndFlag` in memory. Which *numeric*
-    // bit that byte corresponds to depends on endianness:
-    //   LE: last memory byte = MSB → flag at bit `((sizeof(SizeT) - 1) * 8)`
-    //   BE: last memory byte = LSB → flag at bit `0`
-    //
-    // GCC/Clang always define `__BYTE_ORDER__`; MSVC is always little-endian.
-    ////////////////////////////////////////////////////////////
-#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-    static constexpr SizeT heapFlagMask = static_cast<SizeT>(flagIsHeap);
-#else
-    static constexpr SizeT heapFlagMask = static_cast<SizeT>(flagIsHeap) << ((sizeof(SizeT) - 1) * 8);
-#endif
+    // `sizeof(SizeT) - 1` of `capacityAndFlag` in memory
+    using HeapCapacityCodec = priv::StringHeapCapacityCodec<SizeT>;
 
 
     ////////////////////////////////////////////////////////////
@@ -93,7 +129,7 @@ private:
     {
         char* data{nullptr};
         SizeT size{0u};
-        SizeT capacityAndFlag{0u}; // Stores `(capacity << 1) | heapFlagMask`
+        SizeT capacityAndFlag{0u}; // Stores `HeapCapacityCodec::encode(capacity)`
     };
 
 
@@ -116,7 +152,7 @@ public:
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline, gnu::pure]] constexpr bool isSso() const noexcept
     {
-        return (m_rep.sso.buffer[maxSsoSize] & flagIsHeap) == 0;
+        return (m_rep.sso.buffer[maxSsoSize] & HeapCapacityCodec::flagInLastByte) == 0;
     }
 
 
@@ -140,14 +176,16 @@ private:
     {
         m_rep.heap.data            = data;
         m_rep.heap.size            = size;
-        m_rep.heap.capacityAndFlag = (capacity << 1) | heapFlagMask;
+        m_rep.heap.capacityAndFlag = HeapCapacityCodec::encode(capacity);
+
+        ZA_ASSERT(getHeapCapacity() == capacity && "capacity too large for the heap flag encoding");
     }
 
 
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline, gnu::pure]] constexpr SizeT getHeapCapacity() const noexcept
     {
-        return (m_rep.heap.capacityAndFlag & ~heapFlagMask) >> 1;
+        return HeapCapacityCodec::decode(m_rep.heap.capacityAndFlag);
     }
 
 
@@ -196,6 +234,7 @@ public:
 
 
     ////////////////////////////////////////////////////////////
+    String(decltype(nullptr)) = delete;
     /* implicit */ String(const char* cStr);
     explicit String(const char* cStr, SizeT count);
 
@@ -253,6 +292,7 @@ public:
     String& operator=(String&& other) noexcept;
     String& operator=(const char* cStr);
     String& operator=(StringView view);
+    String& operator=(decltype(nullptr)) = delete;
 
 
     ////////////////////////////////////////////////////////////

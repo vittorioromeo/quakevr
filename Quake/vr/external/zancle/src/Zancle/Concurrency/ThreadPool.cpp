@@ -7,10 +7,13 @@
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Concurrency/Thread.hpp"
 
+#include "Zancle/Chrono/Clock.hpp"
+
 #include "Zancle/Container/Vector.hpp"
 
 #include "Zancle/Base/Abort.hpp"
 #include "Zancle/Base/Assert.hpp"
+#include "Zancle/Base/CpuRelax.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/ScopeGuard.hpp"
@@ -42,6 +45,14 @@ using TaskQueue = moodycamel::BlockingConcurrentQueue<ThreadPool::Task>;
 ////////////////////////////////////////////////////////////
 Atomic<void (*)()> idleHook{nullptr};
 Atomic<int>        idleHookMs{0};
+
+
+////////////////////////////////////////////////////////////
+/// \brief `ThreadPool::setWorkerSpin`'s (read each time a worker runs out of tasks)
+///
+////////////////////////////////////////////////////////////
+Atomic<I64> workerSpinNanoseconds{I64{ThreadPool::defaultWorkerSpinMicroseconds} * 1000};
+Atomic<int> maxSpinningWorkers{ThreadPool::defaultMaxSpinningWorkers};
 
 
 ////////////////////////////////////////////////////////////
@@ -127,6 +138,69 @@ struct ThreadPool::Impl
 {
     TaskQueue              queue;
     za::Vector<za::Thread> workers;
+    Atomic<int>            spinningWorkers{0}; //!< Workers polling the queue before they block
+
+    ////////////////////////////////////////////////////////////
+    /// \brief Take one of the `maxSpinningWorkers` slots, if one is free
+    ///
+    ////////////////////////////////////////////////////////////
+    [[nodiscard]] bool tryTakeSpinnerSlot() noexcept
+    {
+        for (int spinners = spinningWorkers.loadRelaxed(); spinners < maxSpinningWorkers.loadRelaxed();)
+            if (spinningWorkers.compareExchangeWeak<MemoryOrder::Relaxed, MemoryOrder::Relaxed>(spinners, spinners + 1))
+                return true;
+
+        return false;
+    }
+
+    ////////////////////////////////////////////////////////////
+    /// \brief Dequeue a task, waiting up to `timeoutMicroseconds` for one (forever if negative)
+    ///
+    /// A worker that still finds the queue empty after the semaphore's own
+    /// brief spin keeps polling it for up to `workerSpinNanoseconds` before
+    /// it blocks, if fewer than `maxSpinningWorkers` already do (see
+    /// `setWorkerSpin`). It polls as a registered waiter of the semaphore:
+    /// a task posted while other workers block goes to whichever takes it
+    /// first, usually the poller (a blocked worker woken for it finds
+    /// nothing and blocks again).
+    ///
+    ////////////////////////////////////////////////////////////
+    [[nodiscard]] bool waitForTask(moodycamel::ConsumerToken& token, Task& task, const I64 timeoutMicroseconds)
+    {
+        bool spinning = false; // holding a spinner slot
+        I64  deadline = 0;
+        int  polls    = 0;
+
+        // Only called once this worker is a registered waiter (the queue is empty), until it returns `false`
+        const auto keepPolling = [&]
+        {
+            if (polls == 0) // first call: take a slot, if one is free
+            {
+                const I64 spinNanoseconds = workerSpinNanoseconds.loadRelaxed();
+                if (spinNanoseconds <= 0 || !tryTakeSpinnerSlot())
+                    return false;
+
+                spinning = true;
+                deadline = Clock::nowNanoseconds() + spinNanoseconds;
+            }
+
+            ZA_CPU_RELAX();
+
+            if (++polls % 64 != 0 || Clock::nowNanoseconds() < deadline)
+                return true;
+
+            spinningWorkers.fetchSubRelaxed(1); // before blocking
+            spinning = false;
+            return false;
+        };
+
+        const bool dequeued = queue.wait_dequeue_polling(token, task, timeoutMicroseconds, keepPolling);
+
+        if (spinning)
+            spinningWorkers.fetchSubRelaxed(1);
+
+        return dequeued;
+    }
 
     ////////////////////////////////////////////////////////////
     /// \brief Post one stop task per worker, and join them all
@@ -164,29 +238,26 @@ ThreadPool::ThreadPool(const SizeT workerCount)
 
     for (SizeT i = 0u; i < workerCount; ++i)
         // `noexcept`: a task that throws terminates the program (see the class documentation)
-        m_impl->workers.emplaceBack([&queue = m_impl->queue]() noexcept
+        m_impl->workers.emplaceBack([&impl = *m_impl]() noexcept
         {
-            moodycamel::ConsumerToken token{queue};
+            moodycamel::ConsumerToken token{impl.queue};
             bool                      idleHookRan = false; // (since this worker's last task)
 
             while (true)
             {
                 Task task; // destroyed right after running, releasing whatever it captured
 
-                void (*const hook)() = idleHook.loadAcquire();
-                if (hook != nullptr && !idleHookRan)
+                void (*const hook)() = idleHookRan ? nullptr : idleHook.loadAcquire();
+                const I64 timeoutUs  = hook != nullptr ? static_cast<I64>(idleHookMs.loadRelaxed()) * 1000 : -1;
+
+                if (!impl.waitForTask(token, task, timeoutUs))
                 {
-                    const int ms = idleHookMs.loadRelaxed();
-                    if (!queue.wait_dequeue_timed(token, task, static_cast<I64>(ms) * 1000))
+                    if (hook != nullptr)
                     {
                         hook(); // idle that long: its housekeeping, once
                         idleHookRan = true;
-                        continue;
                     }
-                }
-                else
-                {
-                    queue.wait_dequeue(token, task);
+                    continue;
                 }
                 idleHookRan = false;
 
@@ -206,6 +277,14 @@ void ThreadPool::setIdleHook(void (*hook)(), int idleMilliseconds) noexcept
 {
     idleHookMs.storeRelaxed(idleMilliseconds > 0 ? idleMilliseconds : 0);
     idleHook.storeRelease(hook);
+}
+
+
+////////////////////////////////////////////////////////////
+void ThreadPool::setWorkerSpin(const int microseconds, const int maxWorkers) noexcept
+{
+    workerSpinNanoseconds.storeRelaxed(microseconds > 0 ? static_cast<I64>(microseconds) * 1000 : 0);
+    maxSpinningWorkers.storeRelaxed(maxWorkers > 0 ? maxWorkers : 0);
 }
 
 

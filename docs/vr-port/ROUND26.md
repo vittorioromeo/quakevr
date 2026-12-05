@@ -26481,6 +26481,71 @@ can report. Still write up the proper patch notes". Notes only; another worker c
 - **For the release worker:** the repo root now has its own RELEASE_NOTES_1.2.md (the final's draft): pass
   `-Notes docs/vr-port/RELEASE_NOTES_1.2.md` to make_release.ps1, not the root file.
 
+## zancleup: Zancle upgraded to upstream master b794edb27, with a risk review (branch agent/zancleup, 2026-12-05)
+
+His ask: "Upstream Zancle was updated quite a bit recently, can you check out the diff with our vendored version, see if
+there's anything that could be risky for us, and upgrade?" The vendored copy (Quake/vr/external/zancle, no local edits) went
+from `d9b7b073` (2026-12-02) to `b794edb27` (2026-12-05): upstream PRs #30-#63, 150 commits. Of the 206 vendored files 69
+changed, `String/Priv/PowersOf10.hpp` is newly reached, and `Base/IsInf.hpp`, `Base/Signbit.hpp`, `Trait/IsBaseOf.hpp`
+are no longer reached (removed): 205 files. No new extlib, no licence change, no API we call was removed or renamed (the
+engine built unchanged, 0 warnings). Made with `zancle_vendor.py --update` from a clone of the public repo.
+
+Risk review, by module (none: no effect on us; low: a change we reach but can't feel; RISKY: changed behaviour we run):
+
+| File / area | Change | Risk | Why |
+|---|---|---|---|
+| Concurrency/ThreadPool.cpp, .hpp; moodycamel lightweightsemaphore.h, blockingconcurrentqueue.h (#58 perf-bounded-worker-spin) | A worker that runs out of tasks now busy-polls the queue for up to 50 us (at most 2 workers per pool at once) before it sleeps; new `ThreadPool::setWorkerSpin(us, maxWorkers)`; the semaphore gains a polling wait. The idle hook (our heap tidy) keeps working: same timeout logic | **RISKY** | Our pool (vr_jobs) gets a busy core or two for 50 us after each burst of jobs: faster pickup of the next parallelFor, but CPU/power cost, most of all on Quest (thermals). Now a setting: `vr_jobs_spin` (below), measured |
+| Concurrency/Atomic.hpp (#55 perf-waituntil-spin) | `waitUntil` polls 64 `pause`s (0.5-2 us) before parking; enums allowed; doc: 8-byte `notifyOne` wakes all on POSIX | **RISKY** (small) | We wait in `vr_imgprefetch` (waitUntilAcquire) and the jobs phase (`waitOnceAcquire`, no spin): a 2 us spin is harmless; ordering unchanged (same memory orders) |
+| Concurrency/ParallelFor.hpp (#57 finer default chunks) | Default `chunkSize` now ~4096-item chunks, 4-16 per thread (was a quarter of an even share) | none | `jobs::Pool::parallelFor` always passes its own chunk (it keeps the old default, comment updated in vr_jobs.cpp); nothing calls `za::parallelFor` directly |
+| Concurrency/Thread.cpp (#56 sleepfor timer slack) | Linux/Android: a thread's first `sleepFor` lowers its timer slack 50 us -> 1 ns (unless set by the user) | **RISKY** (Quest, small) | Our Android `sleepFor` (vr_android.cpp quit wait, vr_discord) threads: tighter wakeups for every timed wait of those threads, a few more timer interrupts. Not on the render/game hot paths |
+| Container/Vector, SmallVector, ChunkedVector, Priv/VectorUtils (#30 size overflow, #32 aliasing, #52 insert-range) | `resize` above capacity grows geometrically (max(n, 1.5x cap)) and may take its fill value from an element of the vector; `insert` memmoves trivially relocatable tails; counts that overflow abort in release too (were a debug assert); self-aliasing copy/move assignment made safe | low | Same elements and order; only capacity after a growing `resize` can be up to 1.5x (memory, no reallocation more); an overflow was UB before |
+| Container/AnkerlUnorderedDense | Segmented storage removed (static_assert), types with `toUnderlying()` hashed through it, self-aliasing assignment safe | low | We don't use the segmented maps (builds); iteration order is the dense insertion order, unchanged |
+| Algorithm/Sort, StableSort, NthElement, StablePartition, Rotate, Remove, Erase, Lower/UpperBound, MaxElement, Swap | Internal calls qualified `::za::` (no ADL) | none | Same algorithms, same stability and comparator rules |
+| Algorithm/Fill, Find | `memset` / `memchr` fast paths for byte-sized integer pointer ranges (out-of-range targets handled as the loop did) | low | Same results |
+| String/StringView.hpp (#39 string fixes) | `substrByPosLen(start)` no longer clamps `start > size()` to an empty view: debug-asserts `start <= size()`, out of bounds in release | **RISKY** | 162 call sites in Quake/vr (103 with a non-zero start, String forwards to it): every one audited, all bounded (found position + 1, size/prefix checked first, loop bounds); 3 use an unchecked `rfind`, whose `nPos + 1` wraps to 0 (the whole string, as before) |
+| String/String.hpp, String.cpp, ToChars.hpp | Heap-capacity flag codec (same layout), `String(nullptr)` deleted, overflow aborts; ToChars prints NaN/inf by bits | low | Builds (no nullptr Strings); same text |
+| Base/IsFiniteBits, IsFinite/IsNan docs, ToChars | Bit tests kept under `-ffinite-math-only` (an asm barrier) | none | We don't build with fast-math (no `-ffast-math`/`-ffinite-math-only` in any build file) |
+| Math/Hypot.hpp (MSVC/clang-cl) | `hypotf` now `(float)hypot((double)x, (double)y)` (was the UCRT's `_hypotf`) | low | Windows only; at most a last-bit float difference in `za::hypot(float)` (vr_climb's lenient reach and similar): no threshold that close |
+| Math/Priv/Impl.hpp | `long double` wrappers go through `double` on MSVC ABI | none | Same representation there; we use float/double |
+| Math/Remainder.hpp | `za::remainder` (float) debug-asserts the quotient fits an int | low | Debug builds only; angles mod 360 never near 2^31 |
+| Random/FastNonCryptoRng.hpp | `getF` maps the 24 random bits as `(r + (r >> 23)) * 2^-24` (was `r * 2^-24 + r * 2^-48`) | **RISKY** (determinism) | Each value moves by under 2^-24, but seeded runs no longer replay the old sequence of outcomes: the gore, debris and particle draws, and the server's legsweep streams (vr_srvrandom `draw01`; QC's `random()` uses `next()`, unchanged). The fight in the bench's combat_48 (seed 7) now plays out differently, the same way on every run: 28 monsters left at the end instead of 36, so more gore and more heap events (below). Tests with recorded outcomes of a seeded fight may need their baselines refreshed. The rope/chain slams, mp_ropes and the jobs tests pass unchanged |
+| Base/Assert.cpp, Assert.hpp | A handler that `longjmp`s is re-armed by `setAssertHandler`; exceptions pass through | none | Our handler (vr_zancle.cpp) ends in `Sys_Error`, no longjmp |
+| Base/SourceLocation.hpp (#41) | On MSVC/clang-cl `za::SourceLocation` derives from `std::source_location` (was its own `__impl` copy) | low | vr_jobs' `QVR_JOBS_WHERE` uses it: builds, the same file/line/function |
+| Base/MaxAlignT.hpp | MSVC/clang-cl: `MaxAlignT` is 8-byte (as `std::max_align_t` there) | low | FixedFunction/InPlacePImpl storage alignment 8 on Windows: our captures and impls need no more (builds; static_asserts check fits) |
+| Chrono/Time.hpp | Integer `*`, `/` take any integer type (no ambiguity with float) | none | Same readings; Clock untouched |
+| Vocabulary (FixedFunction, FunctionRef `static` lambdas, UniquePtr convertible pointers + `= nullptr`, Span, Pair, InPlacePImpl) | C++23 static lambdas; `makeUnique` uses `()` | none | Builds with clang-cl and the NDK's clang 18 (static lambdas need clang 16+) |
+| Trait/* (IsVoid, IsFunction, RemoveCV..., MakeUnsigned) | GCC workarounds, variable-template forms | none | Same answers |
+| Base/InitializerList, FwdStdHash, Exchange, ReverseIterator, ScopeGuard, Strnlen, Stricmp | Field names for GCC LTO, libc++ pragma, noexcept, const conversion | none | Not our compilers' paths, or same behaviour |
+| Config.hpp, Fmt/FmtAppendMixinFwd.hpp | Comment; `appendFmt` no longer constexpr | none | |
+
+- **Setting** `vr_jobs_spin` (microseconds; vr_cvars.inc, its callback in vr_jobs_engine.cpp: `za::ThreadPool::setWorkerSpin`,
+  at most Zancle's default 2 workers polling at once; clamped 0..10000; shown in Tracy captures' settings): how long a pool
+  worker that ran out of jobs polls for the next before it sleeps. Default 50 on PC (Zancle's own), **0 on Quest**
+  standalone (`#ifdef __ANDROID__`: today's behaviour, the power kept; the Quest default needs his on-device check: try
+  `vr_jobs_spin 50` with `vr_profile` on a busy map, and watch the CPU level and temperature).
+- **Frame times** (ThinLTO, `bench.sh --exclusive`, 90 Hz paced, 5400 frames = 60 s each, vrfiringrange; the first run after
+  a build is a warm-up that reads ~0.5 ms slow, so each side ran twice and the second runs are compared). CPU busy ms avg /
+  frame p99:
+  - combat_48 (48 monsters, gore, Box3D): before (d9b7b073) 7.37-7.45 / 9.5-10.6; after, spin 50: 7.51 / 10.1; after, spin 0:
+    7.75 / 11.2. ragdolls_32_active (the Box3D parallel solve): before 5.75-5.83 / 9.0-9.1; after, spin 50: 5.85 / 8.9; after,
+    spin 0: 6.10 / 11.5. The upgrade alone is within the run-to-run noise (+0.8% and +1.8% CPU, p99 a little better). Spin 50
+    beat spin 0 by 3-4% CPU. The spin-0 run was the second on its exe, so that gap is partly noise: it doesn't argue against 50 on PC.
+  - combat_48's heap allocations a frame rose from 5.03 to 6.00 on both spins. This is the RNG row's different fight, not a new
+    cost: the end state differs (`counts`: 28 monsters left instead of 36, fewer Box3D bodies at the end), and the added
+    events are Box3D's growth and hull mallocs (`vr_alloc_sites 900` over that scenario's set-up: malloc 1.65 -> 2.69 a frame).
+    ragdolls_32_active's allocations are unchanged (4.35 / 4.34).
+- **Tests:** vr_jobs_test 15/0 with spin 50 and with spin 0 (Release), 15/0 in the Debug build (`QVR_ZANCLE_DEBUG`: Zancle's
+  asserts on, e1m1 played); vr_multiview_check 108/0; vr_chain_slam_test seeds 1-10 10/10 (5/0 each); vr_rope_slam_test seeds
+  1-10 10/10 (5/0 each); mp_test.py ropes 10/0; gles_render 16/5 (the known 5); e1m1 smoke.
+- **Builds:** Windows Release, Debug and ThinLTO clean with 0 warnings. Quest (NDK clang 18): Zancle and all of Quake/vr
+  compile with 0 warnings. Neither Android build links, and neither failure comes from Zancle; both are on origin/next
+  already:
+  - The kit-style Release (`build-android`) has `QVR_GAME_UNITY 0`, and 9 Quake/game files fail to compile on their own:
+    missing includes or declarations (vr_crates `qc::AD_BreakKind`, vr_melee `glm::dot`, vr_reload `Con_Printf`, ...).
+  - `QVR_ANDROID_RELEASE=1` stops in tests that call `tunableSet`/`tunableIndex`, which QVR_RELEASE freezes (vr_amb_webs,
+    vr_amb_fx, vr_flatplay, vr_flatmove, vr_armrun, vr_revspin2_test.inc).
+- **Files:** Quake/vr/external/zancle/ (README: commit, date, 205 files), vr_jobs.cpp (comment), vr_jobs_engine.cpp,
+  vr_cvars.inc and cvars/vr_cvars_misc_j.hpp, vr_tracy.cpp.
 ## beta9: 1.2.0-beta9 published (branch agent/beta9, 2026-12-05)
 
 His words (2026-12-05 night): "Once the fix for the WMR user is shipped, please cut a new beta quickly (minimal testing)

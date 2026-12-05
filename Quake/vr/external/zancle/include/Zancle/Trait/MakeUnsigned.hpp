@@ -13,11 +13,7 @@
 // the `__make_unsigned` keyword as a plain identifier for the rest of the translation unit, so `__make_unsigned(T)`
 // becomes "unknown type name". Keyed on the header's presence rather than `__GLIBCXX__`, since <type_traits> may be
 // included after this header.
-#if __has_include(<bits/c++config.h>)
-    #define ZA_PRIV_LIBSTDCXX_AROUND
-#endif
-
-#if ZA_HAS_BUILTIN(__make_unsigned) && !defined(ZA_PRIV_LIBSTDCXX_AROUND)
+#if ZA_HAS_BUILTIN(__make_unsigned) && !__has_include(<bits/c++config.h>)
 
     ////////////////////////////////////////////////////////////
     #define ZA_MAKE_UNSIGNED(...) __make_unsigned(__VA_ARGS__)

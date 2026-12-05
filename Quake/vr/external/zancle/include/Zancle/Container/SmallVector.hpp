@@ -34,8 +34,9 @@ namespace za
 /// `size() <= N`.
 ///
 /// Growth follows the same policy as `Vector` (geometric, floored at 4,
-/// constructors and assignments allocate exactly), and growing
-/// operations accept arguments referencing existing elements.
+/// constructors and assignments allocate exactly), growing operations
+/// accept arguments referencing existing elements, and element counts
+/// too large to store abort the program in all builds.
 ///
 /// Implementation note: `m_heapData == nullptr` encodes "currently
 /// inline" -- after a `memcpy`, the recomputed inline-storage pointer
@@ -298,30 +299,27 @@ public:
 
 
     ////////////////////////////////////////////////////////////
-    /// \warning When growing, `args...` must not reference an element of
-    ///          `*this`: the growth may reallocate (and, when escaping the
-    ///          inline buffer, relocate) before constructing the new
-    ///          elements, leaving such a reference dangling. Debug-asserted.
+    /// \brief Resize to `newSize` elements, constructing new ones from `args...` (which may reference elements of `*this`)
     ///
     ////////////////////////////////////////////////////////////
     [[gnu::always_inline]] void resize(const SizeT newSize, auto&&... args)
     {
-        const auto oldSize = m_size;
+        if (newSize > m_capacity) [[unlikely]]
+        {
+            growAndResize(newSize, args...);
+            return;
+        }
+
+        const auto   oldSize = m_size;
+        TItem* const d       = data();
 
         if (newSize > oldSize)
         {
-            // See \warning above: fill args must not alias existing elements.
-            ZA_ASSERT((priv::VectorUtils::isOutsideStorage(data(), data() + m_size, &args) && ...));
-
-            reserve(newSize);
-
-            TItem* const d = data();
             for (auto* p = d + oldSize; p != d + newSize; ++p)
                 ZA_PLACEMENT_NEW(p) TItem(args...); // intentionally not forwarding
         }
         else
         {
-            TItem* const d = data();
             priv::VectorUtils::destroyRange(d + newSize, d + oldSize);
         }
 
@@ -435,7 +433,8 @@ public:
     ////////////////////////////////////////////////////////////
     [[gnu::always_inline, gnu::flatten]] void reserveMore(const SizeT n)
     {
-        reserve(m_size + n);
+        if (n > m_capacity - m_size) [[unlikely]] // cannot wrap around, unlike `m_size + n > m_capacity`
+            reserveImpl(priv::VectorUtils::checkedSizeSum(m_size, n));
     }
 
 

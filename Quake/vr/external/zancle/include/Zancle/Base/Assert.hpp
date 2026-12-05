@@ -27,6 +27,10 @@ using AssertHandler = void (*)(const char* code, const char* file, int line);
 /// printing the failure and a stack trace to `stderr`, then aborting. A
 /// failed assertion within the handler itself also gets the default handling.
 ///
+/// A handler may also leave by throwing. One that leaves by `longjmp` is
+/// still considered running: on that thread, later failures get the default
+/// handling until `setAssertHandler` is called again.
+///
 /// The handler is not synchronized: install it at startup, before other
 /// threads may fail an assertion. Assertions only exist in debug builds
 /// (`ZA_DEBUG`); elsewhere, installing a handler has no effect.

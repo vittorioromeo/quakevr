@@ -13,6 +13,12 @@ namespace za
 /// object (e.g. inside `InPlacePImpl`).
 ///
 ////////////////////////////////////////////////////////////
+#if defined(_MSC_VER) // MSVC and clang-cl: `std::max_align_t` is `double`
+struct MaxAlignT
+{
+    double a;
+};
+#else
 struct MaxAlignT
 {
     long long   a [[gnu::aligned(alignof(long long))]];
@@ -21,5 +27,6 @@ struct MaxAlignT
     __float128 c [[gnu::aligned(alignof(__float128))]];
 #endif
 };
+#endif
 
 } // namespace za

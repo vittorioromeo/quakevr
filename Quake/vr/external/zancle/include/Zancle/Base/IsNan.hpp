@@ -32,8 +32,8 @@
 /// \warning Under `-ffinite-math-only` (implied by `-ffast-math`, which
 ///          the release presets use), the compiler assumes that no
 ///          NaN values exist and folds `ZA_ISNAN(x)` to `false`.
-///          Guard such checks with `#if !__FINITE_MATH_ONLY__` (as
-///          `ToChars.hpp` does), or inspect the bit pattern via
-///          `ZA_BIT_CAST` when the check must work in every build.
+///          Guard such checks with `#if !__FINITE_MATH_ONLY__`. A bit-pattern
+///          test via `ZA_BIT_CAST` works in every build only if the bits first
+///          pass through a `volatile`, as in `ToChars.hpp`: Clang folds it too.
 ///
 ////////////////////////////////////////////////////////////

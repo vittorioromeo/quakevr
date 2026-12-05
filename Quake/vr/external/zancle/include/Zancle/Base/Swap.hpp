@@ -97,7 +97,7 @@ template <typename ForwardIt1, typename ForwardIt2>
 [[gnu::always_inline]] inline constexpr ForwardIt2 swapRanges(ForwardIt1 first1, const ForwardIt1 last1, ForwardIt2 first2)
 {
     for (; first1 != last1; ++first1, ++first2)
-        iterSwap(first1, first2);
+        ::za::iterSwap(first1, first2);
 
     return first2;
 }

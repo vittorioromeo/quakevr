@@ -10,6 +10,8 @@
 
 #include "Zancle/Container/Priv/VectorUtils.hpp"
 
+#include "Zancle/Math/MinMaxMacros.hpp"
+
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -45,9 +47,12 @@ namespace za
 ////////////////////////////////////////////////////////////
 void String::grow(const SizeT minCapacity)
 {
-    const SizeT oldCapacity   = capacity();
-    const SizeT newCapacity   = oldCapacity + oldCapacity / 2u + 8u;
+    const SizeT oldCapacity   = capacity(); // at most `maxCapacity`, so the growth below cannot wrap around
+    const SizeT newCapacity   = ZA_MIN(oldCapacity + oldCapacity / 2u + 8u, HeapCapacityCodec::maxCapacity);
     const SizeT finalCapacity = newCapacity > minCapacity ? newCapacity : minCapacity;
+
+    if (finalCapacity > HeapCapacityCodec::maxCapacity) [[unlikely]] // also keeps `finalCapacity + 1u` from wrapping
+        priv::VectorUtils::sizeOverflow();
 
     char* newData = priv::VectorUtils::allocate<char>(finalCapacity + 1u); // +1 for null terminator
 
@@ -76,6 +81,9 @@ void String::createFrom(const char* const cStr, const SizeT count)
     }
     else
     {
+        if (count > HeapCapacityCodec::maxCapacity) [[unlikely]] // also keeps `count + 1` from wrapping around
+            priv::VectorUtils::sizeOverflow();
+
         char* const newData = priv::VectorUtils::allocate<char>(count + 1);
         ZA_MEMCPY(newData, cStr, count);
         setHeap(newData, count, count);
@@ -85,9 +93,10 @@ void String::createFrom(const char* const cStr, const SizeT count)
 
 
 ////////////////////////////////////////////////////////////
-String::String(const char* const cStr) : String{cStr, ZA_STRLEN(cStr)}
+String::String(const char* const cStr) : m_rep{}
 {
-    ZA_ASSERT(cStr != nullptr);
+    ZA_ASSERT(cStr != nullptr); // before `strlen`, which would crash first
+    createFrom(cStr, ZA_STRLEN(cStr));
 }
 
 
@@ -118,9 +127,8 @@ String::String(const String& other) : String{other.data(), other.size()}
 
 
 ////////////////////////////////////////////////////////////
-String::String(String&& other) noexcept : m_rep{}
+String::String(String&& other) noexcept : m_rep{other.m_rep}
 {
-    ZA_MEMCPY(&m_rep, &other.m_rep, sizeof(m_rep));
     other.resetToEmptySso(); // prevent double-free, and keep `other.cStr()` terminated
 }
 
@@ -145,7 +153,7 @@ String& String::operator=(String&& other) noexcept
     if (!isSso())
         priv::VectorUtils::deallocate(m_rep.heap.data, getHeapCapacity() + 1u);
 
-    ZA_MEMCPY(&m_rep, &other.m_rep, sizeof(m_rep));
+    m_rep = other.m_rep;
     other.resetToEmptySso(); // prevent double-free, and keep `other.cStr()` terminated
 
     return *this;
@@ -182,8 +190,8 @@ String& String::operator=(const StringView view)
         return *this;
     }
 
-    if (!isSso())
-        priv::VectorUtils::deallocate(m_rep.heap.data, getHeapCapacity() + 1u);
+    if (!isSso()) // allocate before freeing our buffer, so that a throwing allocation leaves `*this` intact
+        return *this = String{view};
 
     createFrom(view.data(), view.size());
     return *this;
@@ -556,20 +564,9 @@ SizeT String::replaceAllOccurrences(const StringView target, const StringView re
 ////////////////////////////////////////////////////////////
 void String::swap(String& other) noexcept
 {
-#if defined(__GNUC__) && !defined(__clang__) // (GCC's warning; clang knows no -Wclass-memaccess)
-    #pragma GCC diagnostic push
-    #pragma GCC diagnostic ignored "-Wclass-memaccess"
-#endif
-
-    alignas(String::RepUnion) char temp[sizeof(String::RepUnion)];
-
-    ZA_MEMCPY(&temp, &m_rep, sizeof(String::RepUnion));
-    ZA_MEMCPY(&m_rep, &other.m_rep, sizeof(String::RepUnion));
-    ZA_MEMCPY(&other.m_rep, &temp, sizeof(String::RepUnion));
-
-#if defined(__GNUC__) && !defined(__clang__)
-    #pragma GCC diagnostic pop
-#endif
+    const RepUnion temp = m_rep;
+    m_rep               = other.m_rep;
+    other.m_rep         = temp;
 }
 
 

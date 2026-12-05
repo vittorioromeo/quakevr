@@ -43,7 +43,7 @@ inline constexpr void nthElement(RandomIt first, const RandomIt nth, RandomIt la
     {
         if (depthLimit-- == 0)
         {
-            heapSort(first, last, comp);
+            ::za::heapSort(first, last, comp);
             return;
         }
 
@@ -59,7 +59,7 @@ inline constexpr void nthElement(RandomIt first, const RandomIt nth, RandomIt la
             first = pivot + 1;
     }
 
-    insertionSort(first, last, comp);
+    ::za::insertionSort(first, last, comp);
 }
 
 
@@ -70,7 +70,7 @@ inline constexpr void nthElement(RandomIt first, const RandomIt nth, RandomIt la
 template <typename RandomIt>
 [[gnu::always_inline]] inline constexpr void nthElement(const RandomIt first, const RandomIt nth, const RandomIt last)
 {
-    nthElement(first, nth, last, [](const auto& a, const auto& b) { return a < b; });
+    ::za::nthElement(first, nth, last, [](const auto& a, const auto& b) { return a < b; });
 }
 
 } // namespace za

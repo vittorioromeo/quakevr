@@ -65,12 +65,12 @@ private:
 
     ////////////////////////////////////////////////////////////
     using FnPtrType   = RetType (*)(Ts...);
-    using InvokerType = RetType (*)(char*, Ts&&...);
-    using ManagerType = void (*)(char* target, char* source, Operation operation);
+    using InvokerType = RetType (*)(unsigned char*, Ts&&...);
+    using ManagerType = void (*)(unsigned char* target, unsigned char* source, Operation operation);
 
 
     ////////////////////////////////////////////////////////////
-    alignas(MaxAlignT) char objStorage[TStorageSize];
+    alignas(MaxAlignT) unsigned char objStorage[TStorageSize];
     InvokerType m_invokerPtr; //!< `nullptr` if empty
     ManagerType m_managerPtr; //!< `nullptr` if empty or if the stored callable is trivially copyable
 
@@ -85,7 +85,7 @@ private:
         ZA_PLACEMENT_NEW(objStorage) StoredType(ZA_FORWARD(f));
 
         // NOLINTNEXTLINE(readability-non-const-parameter)
-        m_invokerPtr = [](char* s, Ts&&... xs) -> RetType
+        m_invokerPtr = [](unsigned char* s, Ts&&... xs) static -> RetType
         {
             if constexpr (ZA_IS_SAME(RetType, void))
                 (*ZA_LAUNDER_CAST(StoredType*, s))(ZA_FORWARD(xs)...); // Discard any result
@@ -105,7 +105,7 @@ private:
     [[nodiscard, gnu::always_inline]] static ManagerType makeManager() noexcept
     {
         // NOLINTNEXTLINE(readability-non-const-parameter)
-        return [](char* target, char* source, const Operation operation)
+        return [](unsigned char* target, unsigned char* source, const Operation operation) static
         {
             ZA_ASSERT(target != nullptr);
 
@@ -161,7 +161,7 @@ private:
         if (rhs.m_managerPtr == nullptr)
             ZA_MEMCPY(objStorage, rhs.objStorage, TStorageSize);
         else
-            rhs.m_managerPtr(objStorage, const_cast<char*>(rhs.objStorage), Operation::CopyConstruct);
+            rhs.m_managerPtr(objStorage, const_cast<unsigned char*>(rhs.objStorage), Operation::CopyConstruct);
 
         m_invokerPtr = rhs.m_invokerPtr;
         m_managerPtr = rhs.m_managerPtr;
@@ -306,7 +306,7 @@ public:
     [[gnu::always_inline, gnu::flatten]] RetType operator()(Ts... args) const
     {
         ZA_ASSERT(m_invokerPtr != nullptr);
-        return m_invokerPtr(const_cast<char*>(objStorage), ZA_FORWARD(args)...);
+        return m_invokerPtr(const_cast<unsigned char*>(objStorage), ZA_FORWARD(args)...);
     }
 
 

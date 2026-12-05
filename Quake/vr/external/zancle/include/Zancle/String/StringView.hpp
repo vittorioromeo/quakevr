@@ -78,6 +78,10 @@ private:
             return static_cast<SizeT>(end - cStr);
         }
 
+        // Null check is runtime-only: GCC cannot constant-evaluate `pointerToGlobal != nullptr`
+        // under `-fsanitize=null` / `-fsanitize=nonnull-attribute`, and in constant evaluation any access
+        // through a null pointer is a compile error anyway
+        ZA_ASSERT(cStr != nullptr); // assert before strlen to avoid UB
         return ZA_STRLEN(cStr);
     }
 
@@ -100,19 +104,8 @@ public:
 
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline]] constexpr StringView(const char* const cStr) noexcept :
-        theData{[cStr]
-    {
-        // Null checks here are runtime-only: GCC cannot constant-evaluate `pointerToGlobal != nullptr`
-        // under `-fsanitize=null` / `-fsanitize=nonnull-attribute`, and in constant evaluation any access
-        // through a null pointer is a compile error anyway
-        if !consteval
-        {
-            ZA_ASSERT(cStr != nullptr); // assert before strlen to avoid UB
-        }
-
-        return cStr;
-    }()},
-        theSize{constexprStrLen(cStr)}
+        theData{cStr},
+        theSize{constexprStrLen(cStr)} // asserts `cStr != nullptr`
     {
     }
 
@@ -122,7 +115,7 @@ public:
         theData{cStr},
         theSize{len}
     {
-        if !consteval // see the null-terminated constructor
+        if !consteval // see `constexprStrLen`
         {
             ZA_ASSERT(cStr != nullptr || (cStr == nullptr && len == 0u));
         }
@@ -140,7 +133,7 @@ public:
         : theData{stringLike.data()}, theSize{stringLike.size()}
     {
         // Empty containers may legitimately have no storage
-        if !consteval // see the null-terminated constructor
+        if !consteval // see `constexprStrLen`
         {
             ZA_ASSERT(theData != nullptr || theSize == 0u);
         }
@@ -177,14 +170,12 @@ public:
     ///
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline, gnu::pure]] constexpr StringView substrByPosLen(const SizeT startPos = 0u,
-                                                                                     const SizeT len      = nPos) const
+                                                                                     const SizeT len = nPos) const noexcept
     {
         ZA_ASSERT(startPos <= theSize);
 
-        const SizeT maxPossibleLength = startPos > theSize ? 0 : theSize - startPos;
-        const SizeT lengthToUse       = ZA_MIN(len, maxPossibleLength);
-
-        return {theData + startPos, lengthToUse};
+        const SizeT available = theSize - startPos;
+        return {theData + startPos, ZA_MIN(len, available)};
     }
 
 
@@ -553,12 +544,7 @@ public:
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline, gnu::pure]] constexpr const char& operator[](const SizeT i) const noexcept
     {
-        if !consteval // see the null-terminated constructor
-        {
-            ZA_ASSERT(theData != nullptr);
-        }
-
-        ZA_ASSERT(i < theSize);
+        ZA_ASSERT(i < theSize); // implies `theData != nullptr`, as only empty views may have no storage
 
         return theData[i];
     }

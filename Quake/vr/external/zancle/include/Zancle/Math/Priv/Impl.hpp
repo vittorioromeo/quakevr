@@ -55,6 +55,32 @@
 
 
 ////////////////////////////////////////////////////////////
+// The MSVC ABI (MSVC, clang-cl) has `long double` with `double`'s representation, and its C runtime exports no
+// `<name>l` functions (`<cmath>` defines them inline): there `ZA_MATH_<NAME>L` would lower to calls of missing
+// symbols, so the `long double` wrappers go through the `double` ones instead.
+#if defined(_MSC_VER)
+    #define ZA_PRIV_MATH_LONG_DOUBLE_VIA_DOUBLE 1
+#else
+    #define ZA_PRIV_MATH_LONG_DOUBLE_VIA_DOUBLE 0
+#endif
+
+namespace za::priv
+{
+////////////////////////////////////////////////////////////
+/// \brief A `double` wrapper's result as the `long double` one's: `double` becomes `long double`, others (e.g. `lround`'s `long`) stay
+template <typename R>
+[[nodiscard, gnu::always_inline, gnu::const]] inline constexpr auto mathResultAsLongDouble(const R result) noexcept
+{
+    if constexpr (ZA_IS_SAME(R, double))
+        return static_cast<long double>(result);
+    else
+        return result;
+}
+
+} // namespace za::priv
+
+
+////////////////////////////////////////////////////////////
 #define ZA_PRIV_DEFINE_MATH_WRAPPER_1ARG(name, NAME)                                                             \
     namespace za                                                                                                 \
     {                                                                                                            \
@@ -66,6 +92,8 @@
             return ZA_MATH_##NAME##F(arg);                                                                       \
         else if constexpr (ZA_IS_SAME(T, double))                                                                \
             return ZA_MATH_##NAME(arg);                                                                          \
+        else if constexpr (ZA_IS_SAME(T, long double) && ZA_PRIV_MATH_LONG_DOUBLE_VIA_DOUBLE)                    \
+            return ::za::priv::mathResultAsLongDouble(ZA_MATH_##NAME(static_cast<double>(arg)));                 \
         else if constexpr (ZA_IS_SAME(T, long double))                                                           \
             return ZA_MATH_##NAME##L(arg);                                                                       \
         else                                                                                                     \
@@ -86,6 +114,8 @@
             return ZA_MATH_##NAME##F(arg0, arg1);                                                                               \
         else if constexpr (ZA_IS_SAME(T, double))                                                                               \
             return ZA_MATH_##NAME(arg0, arg1);                                                                                  \
+        else if constexpr (ZA_IS_SAME(T, long double) && ZA_PRIV_MATH_LONG_DOUBLE_VIA_DOUBLE)                                   \
+            return ::za::priv::mathResultAsLongDouble(ZA_MATH_##NAME(static_cast<double>(arg0), static_cast<double>(arg1)));          \
         else if constexpr (ZA_IS_SAME(T, long double))                                                                          \
             return ZA_MATH_##NAME##L(arg0, arg1);                                                                               \
         else                                                                                                                    \

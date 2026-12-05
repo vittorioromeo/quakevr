@@ -337,7 +337,9 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
     const za::SizeT threads = static_cast<za::SizeT>(impl->workers) + 1;
     if (chunk == 0)
     {
-        chunk = za::max<za::SizeT>(count / (threads * 4), 1); // (as za::parallelFor's own default)
+        // (za::parallelFor's default until upstream #57; its own now aims at ~4096-item chunks, 4-16 per thread, for
+        // cheap items: ours are few and costly, so a quarter of an even share stays, and za::parallelFor gets it)
+        chunk = za::max<za::SizeT>(count / (threads * 4), 1);
     }
     const za::SizeT chunks = (count - 1) / chunk + 1;
 

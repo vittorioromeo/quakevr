@@ -51,6 +51,10 @@
         #include <sys/sysctl.h>
     #endif
 
+    #ifdef __linux__
+        #include <sys/prctl.h>
+    #endif
+
 #elif ZA_THREAD_WIN32
 
     #ifndef WIN32_LEAN_AND_MEAN
@@ -405,6 +409,20 @@ void ThisThread::sleepFor(Time duration)
         return;
 
 #if ZA_THREAD_POSIX
+
+    #ifdef __linux__
+    // `nanosleep` may wake up as late as the thread's timer slack, 50us by default:
+    // lower it to 1ns once per thread, unless the user already chose a slack
+    thread_local bool timerSlackChecked = false;
+
+    if (!timerSlackChecked) [[unlikely]]
+    {
+        timerSlackChecked = true;
+
+        if (prctl(PR_GET_TIMERSLACK) == 50'000)
+            prctl(PR_SET_TIMERSLACK, 1ul);
+    }
+    #endif
 
     const za::I64 usecs = duration.asMicroseconds();
 

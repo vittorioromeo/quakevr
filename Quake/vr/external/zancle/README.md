@@ -6,17 +6,18 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
 
 - Upstream: https://github.com/vittorioromeo/zancle, branch `master` (the one to use: his word,
   2026-12-01).
-- Commit: `d9b7b073518b56e40bd578c8b1167bcda35918a3` (2026-12-02, `master`: the merge of vittorioromeo/zancle#29,
-  `MakeUnsigned`'s libstdc++ fallback, the last local edit). The vendored files are upstream's, unchanged: no local changes.
+- Commit: `b794edb277693098e2fac8f1a497a0834f5480b1` (2026-12-05, `master`: the merge of vittorioromeo/zancle#62;
+  from `d9b7b073` (2026-12-02) by zancleup: #30-#63, the risk review in `docs/vr-port/ROUND26.md`, "zancleup"). The
+  vendored files are upstream's, unchanged: no local changes.
 
 The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code
 includes and every header they reach, each reached header's source file, and moodycamel's three headers (upstream's
-`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 206 files, about 1.5 MB.
+`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 205 files, about 1.5 MB.
 
 - `include/Zancle/`: `Algorithm` (Sort, StableSort, NthElement, Find, AnyOf, Count, Copy, Erase, Remove, Rotate,
   Unique, MaxElement, Fill, Iota, Replace, LowerBound, UpperBound, StablePartition), `Base` (the builtin macros:
-  Memcpy, Strcmp, BitCast, IsNan, IsInf, IsFinite..., Limits, Assert, Macros, Swap, IntTypes, SizeT, ReverseIterator...),
+  Memcpy, Strcmp, BitCast, IsNan, IsFinite..., Limits, Assert, Macros, Swap, IntTypes, SizeT, ReverseIterator...),
   `Chrono` (Clock, with nanosecond readings, and Time), `Concurrency` (Atomic, AtomicMutex, LockGuard, Thread,
   ThreadPool, ParallelFor), `Container` (Vector, SmallVector, InPlaceVector, Array, Bitset, AnkerlUnorderedDense), `Math` (the math
   wrappers, with Abs, Hypot, Cbrt, Log2, Exp2, Llround, Copysign, Trunc; MinMax, Clamp), `Random` (FastNonCryptoRng and

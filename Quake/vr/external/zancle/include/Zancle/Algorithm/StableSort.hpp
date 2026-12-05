@@ -37,7 +37,7 @@ inline constexpr void mergeWithoutBuffer(const RandomIt first, const RandomIt mi
     if (length1 + length2 == 2)
     {
         if (comp(*middle, *first))
-            iterSwap(first, middle);
+            ::za::iterSwap(first, middle);
 
         return;
     }
@@ -48,18 +48,18 @@ inline constexpr void mergeWithoutBuffer(const RandomIt first, const RandomIt mi
     if (length1 > length2)
     {
         firstCut  = first + length1 / 2;
-        secondCut = lowerBound(middle, last, *firstCut, comp); // equivalents of `*firstCut` stay after it
+        secondCut = ::za::lowerBound(middle, last, *firstCut, comp); // equivalents of `*firstCut` stay after it
     }
     else
     {
         secondCut = middle + length2 / 2;
-        firstCut  = upperBound(first, middle, *secondCut, comp); // equivalents of `*secondCut` stay before it
+        firstCut  = ::za::upperBound(first, middle, *secondCut, comp); // equivalents of `*secondCut` stay before it
     }
 
-    const RandomIt newMiddle = rotate(firstCut, middle, secondCut);
+    const RandomIt newMiddle = ::za::rotate(firstCut, middle, secondCut);
 
-    mergeWithoutBuffer(first, firstCut, newMiddle, comp);
-    mergeWithoutBuffer(newMiddle, secondCut, last, comp);
+    ::za::priv::mergeWithoutBuffer(first, firstCut, newMiddle, comp);
+    ::za::priv::mergeWithoutBuffer(newMiddle, secondCut, last, comp);
 }
 
 
@@ -69,20 +69,20 @@ inline constexpr void stableSortImpl(const RandomIt first, const RandomIt last, 
 {
     if (last - first <= insertionSortCutoffThreshold)
     {
-        insertionSort(first, last, comp);
+        ::za::insertionSort(first, last, comp);
         return;
     }
 
     const RandomIt middle = first + (last - first) / 2;
 
-    stableSortImpl(first, middle, comp);
-    stableSortImpl(middle, last, comp);
+    ::za::priv::stableSortImpl(first, middle, comp);
+    ::za::priv::stableSortImpl(middle, last, comp);
 
     // Already in order (e.g. presorted input): nothing to merge
     if (!comp(*middle, *(middle - 1)))
         return;
 
-    mergeWithoutBuffer(first, middle, last, comp);
+    ::za::priv::mergeWithoutBuffer(first, middle, last, comp);
 }
 
 } // namespace za::priv
@@ -121,7 +121,7 @@ template <typename RandomIt>
 template <typename RandomIt>
 [[gnu::always_inline]] inline constexpr void stableSort(const RandomIt first, const RandomIt last)
 {
-    stableSort(first, last, [](const auto& a, const auto& b) { return a < b; });
+    ::za::stableSort(first, last, [](const auto& a, const auto& b) { return a < b; });
 }
 
 } // namespace za

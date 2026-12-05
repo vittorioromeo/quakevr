@@ -42,7 +42,7 @@ class AtomicMutex
 {
 public:
     ////////////////////////////////////////////////////////////
-    AtomicMutex() = default;
+    [[gnu::always_inline]] constexpr AtomicMutex() noexcept = default;
 
     AtomicMutex(const AtomicMutex&)            = delete;
     AtomicMutex& operator=(const AtomicMutex&) = delete;

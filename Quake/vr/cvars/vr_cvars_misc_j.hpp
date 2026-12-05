@@ -9,6 +9,7 @@ namespace qvr
 {
 
 extern cvar_t vr_jobs_threads;
+extern cvar_t vr_jobs_spin;
 extern cvar_t vr_jobs_parallel;
 
 } // namespace qvr

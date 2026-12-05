@@ -23,9 +23,18 @@
     #include "Zancle/Trait/IsReference.hpp"
 
 
+namespace za::priv
+{
+////////////////////////////////////////////////////////////
+// Only function and reference types cannot be `const`-qualified. A template, so that
+// `const T` qualifies the whole type (`int* const`, not the `const int*` of macro text)
+template <typename T>
+inline constexpr bool isFunctionImpl = !ZA_IS_CONST(const T) && !ZA_IS_REFERENCE(T);
+
+} // namespace za::priv
+
     ////////////////////////////////////////////////////////////
-    // Only function and reference types cannot be `const`-qualified
-    #define ZA_IS_FUNCTION(...) (!ZA_IS_CONST(const __VA_ARGS__) && !ZA_IS_REFERENCE(__VA_ARGS__))
+    #define ZA_IS_FUNCTION(...) ::za::priv::isFunctionImpl<__VA_ARGS__>
 
 #endif
 

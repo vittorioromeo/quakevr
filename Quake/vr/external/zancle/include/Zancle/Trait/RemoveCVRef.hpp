@@ -15,13 +15,12 @@
 /// \brief `std::remove_cvref` replacement
 ///
 /// `RemoveCVRef<T>` strips both references and top-level cv-qualifiers
-/// from `T`. The macro form `ZA_REMOVE_CVREF(T)` prefers the
-/// compiler builtin when available; the type alias forwards to it.
+/// from `T`. The macro form `ZA_REMOVE_CVREF(T)` prefers the compiler
+/// builtin when available, and so does the alias, except on GCC, which
+/// rejects builtin traits in function signatures (including `requires`
+/// constraints): there, the alias goes through a class template instead.
 ///
-/// `RemoveCVRefIndirect<T>` is the same trait expressed without the
-/// builtin, which is required when the type appears in a function
-/// signature, including `requires` constraints: GCC rejects builtin
-/// type traits there ("use of built-in trait in function signature").
+/// `RemoveCVRefIndirect<T>` goes through the class template on every compiler.
 ///
 ////////////////////////////////////////////////////////////
 
@@ -74,10 +73,14 @@ namespace za
 {
 ////////////////////////////////////////////////////////////
 template <typename T>
+#if defined(__GNUC__) && !defined(__clang__) // GCC rejects builtin traits in function signatures
+using RemoveCVRef = typename priv::RemoveCVRefImpl<T>::type;
+#else
 using RemoveCVRef = ZA_REMOVE_CVREF(T);
+#endif
 
 ////////////////////////////////////////////////////////////
 template <typename T>
-using RemoveCVRefIndirect = typename priv::RemoveCVRefImpl<T>::type; // no builtin, see file docs
+using RemoveCVRefIndirect = typename priv::RemoveCVRefImpl<T>::type; // see file docs
 
 } // namespace za

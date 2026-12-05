@@ -8,6 +8,8 @@
 ////////////////////////////////////////////////////////////
 #include "Zancle/Container/Priv/VectorUtils.hpp"
 
+#include "Zancle/Math/MinMaxMacros.hpp"
+
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/InitializerList.hpp" // IWYU pragma: keep
 #include "Zancle/Base/LifetimeAttributes.hpp"
@@ -72,7 +74,8 @@ namespace za
 /// slots. Existing elements are never relocated, so pointers/references
 /// to elements remain valid across insertions. Consequently, inserting
 /// or resizing from a reference to an existing element (e.g.
-/// `resize(n, v[0])` or `pushBack(v[0])`) is supported.
+/// `resize(n, v[0])` or `pushBack(v[0])`) is supported. Element counts
+/// too large to store abort the program in all builds.
 ///
 ///     pushBack / emplaceBack  -- amortized O(1)
 ///     operator[]              -- O(1)
@@ -114,15 +117,7 @@ private:
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline]] static constexpr SizeT sizeToBlockCount(const SizeT n) noexcept
     {
-        ZA_ASSERT(n <= static_cast<SizeT>(-1) - blockMask); // `n + blockMask` must not wrap around
-        return (n + blockMask) >> blockShift;
-    }
-
-
-    ////////////////////////////////////////////////////////////
-    [[nodiscard, gnu::always_inline, gnu::const]] static constexpr SizeT minSizeT(const SizeT lhs, const SizeT rhs) noexcept
-    {
-        return lhs < rhs ? lhs : rhs;
+        return priv::VectorUtils::checkedSizeSum(n, blockMask) >> blockShift;
     }
 
 
@@ -251,7 +246,7 @@ private:
     {
         while (first < last)
         {
-            const SizeT count = minSizeT(last - first, blockSize - (first & blockMask));
+            const SizeT count = ZA_MIN(last - first, blockSize - (first & blockMask));
 
             if (!fn(self.slotPtrUnchecked(first), count))
                 return false;
@@ -622,10 +617,21 @@ public:
 
 
     ////////////////////////////////////////////////////////////
+    /// \brief Copy assignment; `rhs` may be (part of) an element of `*this`
+    ///
+    ////////////////////////////////////////////////////////////
     ChunkedVector& operator=(const ChunkedVector& rhs)
     {
         if (this == &rhs)
             return *this;
+
+        const bool rhsIsOutside = forEachChunk(0u, m_size, [&](const TItem* const ptr, const SizeT count) {
+            return priv::VectorUtils::isOutsideStorage(ptr, ptr + count, &rhs);
+        });
+
+        // `rhs` lives inside one of our elements (e.g. `v = v[0].children`): copy it before destroying it
+        if (!rhsIsOutside) [[unlikely]]
+            return *this = ChunkedVector(rhs);
 
         clear();
         copyFromOther(rhs);
@@ -649,23 +655,13 @@ public:
 
 
     ////////////////////////////////////////////////////////////
+    /// \brief Move assignment; `rhs` may be (part of) an element of `*this`
+    ///
+    ////////////////////////////////////////////////////////////
     ChunkedVector& operator=(ChunkedVector&& rhs) noexcept
     {
-        if (this == &rhs)
-            return *this;
-
-        releaseStorage();
-
-        m_directory         = rhs.m_directory;
-        m_size              = rhs.m_size;
-        m_numBlocks         = rhs.m_numBlocks;
-        m_directoryCapacity = rhs.m_directoryCapacity;
-
-        rhs.m_directory         = nullptr;
-        rhs.m_size              = 0u;
-        rhs.m_numBlocks         = 0u;
-        rhs.m_directoryCapacity = 0u;
-
+        ChunkedVector tmp{static_cast<ChunkedVector&&>(rhs)}; // taken over before our elements are destroyed
+        swap(tmp);
         return *this;
     }
 
@@ -747,7 +743,8 @@ public:
     ////////////////////////////////////////////////////////////
     [[gnu::always_inline]] void reserveMore(const SizeT n)
     {
-        reserve(m_size + n);
+        if (n > capacity() - m_size) [[unlikely]] // cannot wrap around, unlike `m_size + n > capacity()`
+            reserveImpl(priv::VectorUtils::checkedSizeSum(m_size, n));
     }
 
 

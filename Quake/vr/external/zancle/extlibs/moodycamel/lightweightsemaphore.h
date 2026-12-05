@@ -276,7 +276,11 @@ private:
 	details::Semaphore m_sema;
 	int m_maxSpins;
 
-	bool waitWithPartialSpinning(std::int64_t timeout_usecs = -1)
+	// Zancle: `keepPolling`, see `wait(timeout_usecs, keepPolling)`
+	struct NoPolling { bool operator()() const { return false; } };
+
+	template <typename KeepPolling = NoPolling>
+	bool waitWithPartialSpinning(std::int64_t timeout_usecs = -1, KeepPolling&& keepPolling = KeepPolling())
 	{
 		ssize_t oldCount;
 		int spin = m_maxSpins;
@@ -290,6 +294,16 @@ private:
 		oldCount = m_count.fetch_sub(1, std::memory_order_acquire);
 		if (oldCount > 0)
 			return true;
+		// Zancle: registered as a waiter, poll for a token released to the waiters before blocking.
+		// Reads the count on each poll, and only tries the semaphore (a syscall on some platforms)
+		// when the count went up, and every 64 polls (a `signal` that raised it may not have posted yet).
+		for (ssize_t seen = oldCount - 1, polls = 0; keepPolling(); ++polls)
+		{
+			const ssize_t count = m_count.load(std::memory_order_relaxed);
+			if ((count > seen || polls % 64 == 0) && m_sema.try_wait())
+				return true;
+			seen = count;
+		}
 		if (timeout_usecs < 0)
 		{
 			if (m_sema.wait())
@@ -374,6 +388,15 @@ public:
 	bool wait(std::int64_t timeout_usecs)
 	{
 		return tryWait() || waitWithPartialSpinning(timeout_usecs);
+	}
+
+	// Zancle: like `wait(timeout_usecs)`, but once it has to wait as a registered waiter, polls for
+	// a token while `keepPolling()` (which should pause) returns true, before blocking. A signal
+	// still wakes a blocked waiter, if any, but the polling one usually takes the token first.
+	template <typename KeepPolling>
+	bool wait(std::int64_t timeout_usecs, KeepPolling&& keepPolling)
+	{
+		return tryWait() || waitWithPartialSpinning(timeout_usecs, keepPolling);
 	}
 
 	// Acquires between 0 and (greedily) max, inclusive

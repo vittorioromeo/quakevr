@@ -14,6 +14,7 @@
 #include "vr_jobs.hpp"
 
 #include "Zancle/Concurrency/Thread.hpp"
+#include "Zancle/Concurrency/ThreadPool.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_api_runtime.h"
 
@@ -37,6 +38,13 @@ void onThreads(cvar_t* var)
 void onParallel(cvar_t* var)
 {
     setParallel(var->value != 0.f);
+}
+
+// vr_jobs_spin: Zancle's worker spin (every pool; from each worker's next wait), at most its default 2 workers at once.
+void onSpin(cvar_t* var)
+{
+    za::ThreadPool::setWorkerSpin(za::clamp(static_cast<int>(var->value), 0, 10'000),
+                                  za::ThreadPool::defaultMaxSpinningWorkers);
 }
 
 } // namespace
@@ -71,6 +79,8 @@ void registerCommands()
     Cvar_SetCallback(&vr_jobs_threads, onThreads);
     Cvar_SetCallback(&vr_jobs_parallel, onParallel);
     setParallel(vr_jobs_parallel.value != 0.f);
+    Cvar_SetCallback(&vr_jobs_spin, onSpin);
+    onSpin(&vr_jobs_spin);
     registerDiagCommands(); // vr_jobs_info, vr_jobs_test, vr_jobs_sites, vr_jobs_bench (vr_jobs_diag.cpp)
 }
 

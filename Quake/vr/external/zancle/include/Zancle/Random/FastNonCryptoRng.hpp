@@ -184,12 +184,12 @@ public:
     {
         ZA_ASSERT_AND_ASSUME(min <= max);
 
-        // The top 24 bits `r` fill a float's significand. `r * 2^-24 + r * 2^-48` is `r / (2^24 - 1)`
-        // to within 2^-48, without a division: both products are exact, so the sum is rounded once,
-        // yielding 2^24 distinct values from exactly `0.f` to exactly `1.f`
+        // The top 24 bits `r`, plus one in the upper half: 2^24 integers from `0` to `2^24` (all but `2^23`),
+        // scaled exactly by `2^-24` to 2^24 values from exactly `0.f` to exactly `1.f`. Integer arithmetic,
+        // as `-ffast-math` cannot reassociate it (it turned `r * 2^-24 + r * 2^-48` into `r * 2^-24`)
         // (Via `I32`: converting from `U64` to `float` takes a slow branchy sequence at `-O0`)
-        const auto  r = static_cast<float>(static_cast<I32>(m_engine.next() >> 40u));
-        const float t = r * 0x1p-24f + r * 0x1p-48f;
+        const auto  r = static_cast<I32>(m_engine.next() >> 40u);
+        const float t = static_cast<float>(r + (r >> 23)) * 0x1p-24f;
 
         // Exactly `min` for `t == 0` or `min == max`. (Unlike `min * (1 - t) + max * t`, which is exact at both
         // ends but often strays by an ulp in between, e.g. for 30% of results when `min == max == 0.1f`)

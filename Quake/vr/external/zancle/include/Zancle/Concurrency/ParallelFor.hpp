@@ -398,9 +398,12 @@ private:
 ///
 /// Chunks are claimed dynamically by the calling thread (which always
 /// takes part) and by up to `pool.getWorkerCount()` helper tasks, so
-/// uneven work balances itself. `chunkSize` defaults to about a quarter
-/// of an even split between all threads; pass `1` for few, very uneven
-/// work items.
+/// uneven work balances itself. `chunkSize` defaults to equal chunks of
+/// about 4096 items, but at least 4 and at most 16 per thread: large
+/// loops get many chunks, so threads on slower cores leave a short tail,
+/// and short ones few, as every chunk is claimed from one shared counter.
+/// Pass a smaller size, down to `1`, for fewer items of high or very
+/// uneven cost (e.g. 100,000 items of a few microseconds each).
 ///
 /// Returns as soon as every chunk is done. The calling thread never runs
 /// unrelated tasks while waiting, and does not wait for helper tasks that
@@ -440,8 +443,18 @@ void parallelForImpl(ThreadPool& pool, ParallelForSlots& slots, const SizeT coun
 
     const SizeT nThreads = pool.getWorkerCount() + 1u; // workers and the calling thread
 
+    // Default: equal chunks, about a multiple of `nThreads` of them (so threads on equal cores end together), of about
+    // `targetChunkSize` items but 4 to 16 per thread. Short loops of cheap items (e.g. 256K-element array operations)
+    // keep few chunks: all threads claim them from one counter, which caps how many a loop can go through.
     if (chunkSize == 0u)
-        chunkSize = count / (nThreads * 4u) > 0u ? count / (nThreads * 4u) : 1u;
+    {
+        constexpr SizeT targetChunkSize = 4096u;
+
+        const SizeT perThread = count / (nThreads * targetChunkSize);
+        const SizeT nWanted   = nThreads * (perThread < 4u ? 4u : perThread > 16u ? 16u : perThread);
+
+        chunkSize = (count - 1u) / nWanted + 1u;
+    }
 
     const SizeT nChunks  = (count - 1u) / chunkSize + 1u;
     const SizeT nHelpers = nChunks - 1u < nThreads - 1u ? nChunks - 1u : nThreads - 1u;
