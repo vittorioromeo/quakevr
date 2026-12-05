@@ -3794,3 +3794,7 @@ QVR_TUNABLE_SLIDER(vr_spectator_preview_width, "Preview: Widest", 100.0f, 400.0f
 QVR_TUNABLE_SLIDER(vr_spectator_preview_x, "Preview: Right", -100.0f, 200.0f, 1.0f, "%.0f", -400.0f, 400.0f, "The preview moved right of its place beside the bindings reminder (menu pixels) (vr_spectator_preview_x).")
 QVR_TUNABLE_SLIDER(vr_spectator_preview_y, "Preview: Up", 0.0f, 200.0f, 1.0f, "%.0f", 0.0f, 400.0f, "The preview raised off the panel's bottom (pixels) (vr_spectator_preview_y).")
 QVR_TUNABLE_SLIDER(vr_spectator_preview_buttons, "Preview: Quick Buttons", 0.0f, 1.0f, 1.0f, "%.0f", 0.0f, 1.0f, "1: the quick buttons above the menus' spectator preview: Third Person, FOV, HUD, Clean (vr_spectator_preview_buttons).")
+QVR_TUNABLE_GROUP("Body > Clothes in Colour")
+QVR_TUNABLE_SLIDER(vr_clothes_saturation, "Clothes: Saturation", 0.0f, 2.0f, 0.05f, "%.2fx", 0.0f, 4.0f, "A player's clothes in his colour: their saturation after the hue shift times this; 1 as the shift makes it (vr_clothes_saturation).")
+QVR_TUNABLE_SLIDER(vr_clothes_lightness, "Clothes: Lightness", 0.0f, 2.0f, 0.05f, "%.2fx", 0.0f, 4.0f, "A player's clothes in his colour: their lightness after the hue shift times this; 1 as the shift makes it (vr_clothes_lightness).")
+QVR_TUNABLE_SLIDER(vr_clothes_sat_floor, "Clothes: Saturation Floor", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "Each clothes texel's saturation lifted to mix(floor, 1, its own) before the hue shift, so dark browns read the new hue; 0 as painted (vr_clothes_sat_floor).")

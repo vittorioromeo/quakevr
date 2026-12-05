@@ -406,13 +406,12 @@ bool clothesRows(const entity_t* e, float rows[4][4])
     {
         return false; // (his clothes as before: the colour map's row on id's player, the ranger's on ours)
     }
-    // (his colour as his effects have it: shade at its fullest; its lightness below 0.5 darkening the clothes, above it
-    // lightening them a little: the dye keeps each texel's own lightness)
-    const glm::vec3 rgb   = hue::shade(c.hue, 1.f, 1.f, za::clamp(c.saturation, 0.f, 2.f), c.lightness);
-    const float     l     = za::clamp(c.lightness, 0.f, 1.f);
-    const float     light = l < 0.5f ? 2.f * l : 1.f + (l - 0.5f);
+    // (clothhue2: a hue shift of each texel to his hue, its saturation times his, its lightness moved by his around its
+    // own: humlook::humHue; row 0 keeps his colour as his effects have it, shade at its fullest, for the readers)
+    const glm::vec3 rgb = hue::shade(c.hue, 1.f, 1.f, za::clamp(c.saturation, 0.f, 2.f), c.lightness);
     const float     col[3]{rgb.r, rgb.g, rgb.b};
-    return humlook::playerRows(e, col, light, rows);
+    const float     hsl[3]{c.hue, c.saturation, c.lightness};
+    return humlook::playerRows(e, col, hsl, rows);
 }
 
 void serverFrame()
