@@ -23233,3 +23233,32 @@ Now (Quake/game/vr_melee.cpp, vr_decap.cpp):
   density 0.02, auto 0.55, his put back after); vr_multiview_check 100/0; -glescompat -glesclipcontrol: start's weeds
   drawn, no shader errors (no shader change). Checklist scene grout_start.
 - Open: the marking page, grass_textures.txt shipping and the id1 seed marks (brief grassgrout items 2 and 3).
+
+## fallstick: a fall's stab sticks in a grunt it doesn't kill; you land beside him (branch agent/fallstick, 2026-12-05; PARTIAL)
+
+His decision (2026-12-05): "Yes, make it stick."
+- **Why "the embed is not tried" (momentummelee (3)) was wrong**: test 95 read `VR_EH_Blade(m)`, which reads a
+  *player's* main hand (VR_Hand_Kind / VR_Hand_BusyEnt of its argument): given the grunt it is always world, so
+  "stuck in him" was always 0. A momentum stab already goes through the hand stab's decision (VR_Melee_Deal ->
+  VR_Embed_Blow -> VR_Embed_StabWhy at vr_embed_stab_speed -> VR_Embed_BlowsDone -> VR_Embed_Try): on a 1000-health
+  grunt from 314 units, "blow of hand 1 at monster_army, kind 1, 20.1 m/s ... may stay in", "Knight's Sword held by
+  hand 1", "staggers monster_army, 20.1 m/s: 2.50 s" (the stagger topples him: knocked down, solid 5). No engine
+  change was needed for item 1. The test now finds a blade by its vr_stick_ent (bladeIn) and the held one by your hand.
+- **You landed inside him**: after the stick you kept falling into his box (the holder isn't blocked by his host; he
+  is knocked down under you). Now (vr_embedhold.cpp fallClear, from VR_Embed_HoldThink while a hand holds a blade
+  stuck in a live monster): the frame your falling feet would go into his box you are put out of it level, by the
+  shorter way out on the side your middle is on (else the other axis, else the far sides; the world's room traced);
+  no room either way: you stop on his top. Your fall continues beside him. Test: put out by 23.7 units, landed 36
+  units from him, not in his box (the landing frame's check, any solid; at the end only a blocking box counts, as for
+  a corpse: a knocked-down ragdoll's box grows about you as he lies down).
+- **Not done: pulling it out.** Held on (the test keeps the mock hand on the hilt as he goes down), then the hand
+  yanked up (it reaches overhead: 8 units more) and stepping back (VR_EM_Walk): the sword stays in, 16 -> 11 units
+  deep, and his body comes along, hanging off it ("his middle" 32-44 units over the floor). The rule: a live,
+  knocked-down, skewered host yields (VR_Embed_HostYields -> VR_Embed_Light) and its corpse-tug share is
+  vr_embed_hold_corpse_tug_sword x (vr_embed_hold_strength - 1) = 0 at strength 1, so a pull carries the body
+  instead of sliding the blade. Freeing it needs a design call (a yank past a speed frees it from a knocked-down
+  body as from a corpse; or it comes out when he gets up; or a foot on him), not a test tweak.
+- vr_systems_test 95 (`momentumlive`): after the lethal fall (unchanged: 30 -> -20, PASS x3) the sword is freed from
+  the corpse, given back, aimed and lowered again (FallAim), then FallTough (a 1000-health grunt; the spawn sets 800:
+  769 after) and PullOut. 13/1: the one FAIL is "pullout: pulling the hand back frees the blade into it" (above).
+  94 8/0, 96 4/0.
