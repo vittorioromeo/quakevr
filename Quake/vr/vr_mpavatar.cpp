@@ -1,6 +1,7 @@
 // vr_mpavatar.cpp -- other players' VR state (QVR_SVC_AVATAR; vr_mpavatar.hpp): kept, drawn, reported.
 
 #include "vr_mpavatar.hpp"
+#include "vr_playercolour.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_hand.hpp"
@@ -923,6 +924,7 @@ void avatars_f()
         PR_SwitchQCVM(nullptr);
     }
     printCalibrations();
+    playercolour::report(); // (fxhsl: the players' colours as this client has them)
     Con_Printf("mp_avatars: done\n");
 }
 

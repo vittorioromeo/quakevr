@@ -278,6 +278,8 @@ typedef struct
 	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
 	double		qvr_playerpos_time[MAX_SCOREBOARD];
 	int			qvr_playerhue[MAX_SCOREBOARD];	// splitmenu2: each player's Player Effects Hue byte as sent with his place, + 1 (0: none; vr_playercolour.hpp)
+	int			qvr_playersat[MAX_SCOREBOARD];	// fxhsl: ... and his Player Effects Saturation and Lightness bytes, + 1 (0: none,
+	int			qvr_playerlight[MAX_SCOREBOARD];	// his defaults: an older server's QVR_SVC_PLAYERPOS; vr_playercolour.hpp)
 	int			qvr_playerscheme[MAX_SCOREBOARD];	// nameicons: each player's control scheme as sent with his place (0: none; vr_playerscheme.hpp)
 	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
 	// QVR END
@@ -464,7 +466,10 @@ int VR_MenuSeat (void);						// the seat 1..3 whose tile and pad have the open m
 int VR_MenuSeatMay (void);					// the current seat may open or shut the menu (no other seat's open; seat 1's console)
 void VR_MenuSeatNote (void);				// after a key or a command: the menu just opened is the current seat's
 void VR_PlayerColourSignon (void);			// splitmenu2: CL_SignonReply: _cl_color made from the seat's hue before it is sent (vr_playercolour.cpp)
-int VR_PlayerColourOfHue (float hue);		// ... the colours (shirt * 16 + pants) a hue makes (the Setup menu's preview)
+int VR_PlayerColourOf (float hue, float saturation, float lightness);	// ... the colours (shirt * 16 + pants) a player colour makes (fxhsl; the Setup menu's preview)
+void VR_MenuSetupColourDraw (int which, int x, int y);	// fxhsl: Setup's colour row (0 hue, 1 saturation, 2 lightness): the picker (vr_menu.cpp)
+void VR_MenuSetupColourStep (int which, int dir);		// ... a step left or right
+void VR_MenuSetupColourAt (int which, int x, float cx);	// ... the value at cx along its strip (drawn at x)
 int VR_MenuDrawHere (void);					// M_Draw: the menu drawn here (the window's pass, or its seat's tile)
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
 void VR_SightsApply (void);					// the iron sights' colour the current seat's (vr_sights.cpp: before its view's drawn)

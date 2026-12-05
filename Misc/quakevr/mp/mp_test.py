@@ -2240,6 +2240,40 @@ def cosmetics(s):
     s.check("B's height: A's copy of his body is posed at it", True, "after %d reports" % n)
     cosmetics_b6b(s, srv, a, b, ea, eb)
     cosmetics_b6c(s, srv, a, b, ea, eb)
+    cosmetics_colour(s, a, b, ea, eb)
+
+
+def pcolours_of(lines, prefix):
+    """"mp_pcolour:" / "mp_pcolour_own:" lines -> {slot: {hue, sat, light, colors, ...}} (vr_playercolour.cpp report)."""
+    out = {}
+    for l in lines:
+        if l.startswith(prefix + ":"):
+            f = dict(re.findall(r"(\w+)=([-\d.]+)", l.split(":", 1)[1]))
+            out[int(f["slot"])] = {k: float(v) for k, v in f.items()}
+    return out
+
+
+def cosmetics_colour(s, a, b, ea, eb):
+    """fxhsl: B's Player Effects colour whole, hue, saturation and lightness, reaches A (sent with B's place, live as it
+    changes): A has B's hue, saturation and lightness as B has them, and B's shirt and trousers made from all three."""
+    b.cmd("vr_player_hue 200; vr_player_saturation 0.4; vr_player_lightness 0.7")
+    slot_b = eb - 1
+
+    def seen(lines):
+        la, lb = lines
+        own, at_a = pcolours_of(lb, "mp_pcolour_own").get(slot_b), pcolours_of(la, "mp_pcolour").get(slot_b)
+        return own is not None and at_a is not None and own["sat"] == 40 and all(
+            at_a[k] == own[k] for k in ("hue", "sat", "light", "colors"))
+
+    (la, lb), n = reports_until(s, [a, b], seen, "A has B's colour: hue, saturation and lightness")
+    own, at_a = pcolours_of(lb, "mp_pcolour_own")[slot_b], pcolours_of(la, "mp_pcolour")[slot_b]
+    s.check("fxhsl: A has B's Player Effects hue, saturation and lightness, and B's colours made of them", True,
+            "B's own %r, A's %r, after %d reports" % (own, at_a, n))
+    b.cmd("vr_player_lightness 0.3")
+    (la, lb), n = reports_until(s, [a, b], lambda ls: (pcolours_of(ls[0], "mp_pcolour").get(slot_b) or {}).get(
+        "light") == 60, "A has B's lightness changed live (0.3)")
+    s.check("fxhsl: B's lightness changed: A has the new one live", True, "after %d reports" % n)
+    b.cmd("vr_player_hue 100; vr_player_saturation 1; vr_player_lightness 0.5")
 
 
 def plates_of(lines, prefix):

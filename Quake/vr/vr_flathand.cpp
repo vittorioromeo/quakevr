@@ -168,6 +168,11 @@ bool gripTakesBack(int h, bool starting)
     return now - fh.waitFrom[h] < static_cast<double>(za::clamp(vr_flat_regrip_wait.value, 0.f, 2.f));
 }
 
+bool aimTakesBack()
+{
+    return flatplay::active() && (flatsight::adsWanted() || flatsight::adsShare() > 0.f);
+}
+
 int heldBy(User user)
 {
     return fh.hand[static_cast<int>(user)];

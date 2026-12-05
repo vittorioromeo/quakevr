@@ -2261,8 +2261,8 @@ za::Vector<Item> pageDebugReports()
         command("Network: Edicts in Use", "vr_mp_edicts")
             .help("vr_mp_edicts: hosting, the edicts in use and the commonest classnames: what piles up in a long game."),
         toggle("Network: Install the Server's Map", vr_mp_download)
-            .help("vr_mp_download: joining a server whose map is a Map Library package you lack, it is installed as the "
-                  "Map Library's Install does (your own index, its mirrors and checks: the server names only the package), "
+            .help("vr_mp_download: joining a server whose map is a Download Maps package you lack, it is installed as the "
+                  "Download Maps Install does (your own index, its mirrors and checks: the server names only the package), "
                   "then you join again. Off: you are told what to install, and stay out."),
         toggle("Network: Keep a Leaver's Things", vr_mp_rejoin_keep)
             .help("vr_mp_rejoin_keep: hosting a coop game, a player who leaves (quits, crashes or loses his link) and "
@@ -2984,7 +2984,7 @@ za::Vector<Item> pageDebugTools()
         command("Download Cache Usage", "maps_cache")
             .help("maps_cache [trim]: the download cache's zips, oldest first (the first removed when it is over the size above), and how much of it they use. maps_cache trim: trimmed to the size now."),
         command("Map Browser Costs", "maps_page_stats")
-            .help("maps_page_stats: the Map Library page - how many times its list was built and what it cost, what a frame of the page costs, and its layout, and where its first row, Uninstall and Reinstall are drawn. The list is built when the text, a filter or the index changes, never per frame."),
+            .help("maps_page_stats: the Download Maps page - how many times its list was built and what it cost, what a frame of the page costs, and its layout, and where its first row, Uninstall and Reinstall are drawn. The list is built when the text, a filter or the index changes, never per frame."),
         command("Clear Search's Recent List", "menu_vr recent clear")
             .help("menu_vr recent [clear]: the Search page's results opened recently (quakevr/search_recent.txt), printed with where each is drawn, or cleared."),
         command("Slipseer Status", "maps_slipseer")
@@ -2993,13 +2993,13 @@ za::Vector<Item> pageDebugTools()
         row(opt::vr_maps_slipseer_delay),
         row(opt::vr_maps_allow_local),
         command("Pick the First Map", "maps_page; maps_page_pick 0")
-            .help("maps_page_pick <row> [source]: the Map Library open with that row picked (its detail; a Slipseer map's page read). Source: 0 both, 1 Quaddicted, 2 Slipseer."),
+            .help("maps_page_pick <row> [source]: Download Maps open with that row picked (its detail; a Slipseer map's page read). Source: 0 both, 1 Quaddicted, 2 Slipseer."),
         command("Search Flash Test", "vr_menu_flash_test")
             .help("vr_menu_flash_test: a Search result opened (Campaign Gap on Menu Look) lands on its row, which flashes and sits in the list's middle; the flash over after its time; none with Search Result Flash 0. Prints a verdict."),
         command("Preset Row Cycle Test", "vr_menu_preset_cycle_test")
             .help("vr_menu_preset_cycle_test: Comfort, Handedness and Gore Preset stepped both ways through their choices: each step shows another choice, never Custom (Left-handed clicked on is Right-handed again); the settings put back. Prints a verdict."),
         command("Floating Keyboard Test", "vr_keyboard_test")
-            .help("vr_keyboard_test: the floating keyboard typed into Search, the Console page, the Map Library and (in the headset) the drop-down console through its hit tests: Clear, Backspace, Shift, Caps Lock, a history chip put back; the console's Time button pressed with the laser's pointer. Prints a verdict."),
+            .help("vr_keyboard_test: the floating keyboard typed into Search, the Console page, Download Maps and (in the headset) the drop-down console through its hit tests: Clear, Backspace, Shift, Caps Lock, a history chip put back; the console's Time button pressed with the laser's pointer. Prints a verdict."),
         command("Reset Keyboard Place", "vr_keyboard_reset")
             .help("vr_keyboard_reset: the floating keyboard back below the menu panel at its default size and tilt (vr_keyboard_x, _y, _z, _size, _tilt)."),
         command("Ironwail Rows Test", "vr_menu_ironwail_test")
@@ -3010,6 +3010,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, \"recoil\" on Options keeping Display and Graphics marked with its matches (no header alone), a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
         command("List Filter Test", "vr_menu_listfilter_test")
             .help("vr_menu_listfilter_test: the list menus' filter panels: each campaign's title typed on Select Campaign shows its row, the best suggestion; a level's name typed on Play Custom Map lists exactly the levels holding it, selected; Backspace, Escape, nonsense, a suggestion clicked; an autosave's map typed on Load Autosave (one made on e1m1 if none) lists exactly those. Loads e1m1 when there is no autosave. Prints a verdict."),
+        command("Splitscreen Menu Test", "vr_split_menu_test")
+            .help("vr_split_menu_test [layout]: Multiplayer > Splitscreen laid out for this canvas (no part over another, the picture beside the seats' text; \"layout\": only that, and a screenshot); then a controller joins, Map's Enter opens the map list, \"e1m3\" typed lists it alone, the second seat's pad's A takes it and a 2-seat game starts on it; Multiplayer > New Game's Level opens the list, \"grisly\" (a title) typed, Enter, a listen game begins on e1m4. Ends any game first. Prints a verdict."),
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")
@@ -3029,17 +3031,17 @@ za::Vector<Item> pageDebugTools()
         command("Menu Stops Walking Test", "vr_menu_stop_test")
             .help("vr_menu_stop_test: on e1m1, +forward walks; the VR Settings opened over the running game (live preview): no movement button held, the move 0, he comes to rest; closed, nothing resumes. Plays e1m1. Prints a verdict."),
         command("Continue Rows Test", "vr_continue_rows_test")
-            .help("vr_continue_rows_test: Continue on Select Campaign's and the Map Library's rows -- none without an autosave; a Hard / Classic / Glass cannon run saved: Quake's row gets \"Continue (just now): <run>\" (a map package's fixture save too), pressing it loads the save with its run's choices; its files removed afterwards. Plays e1m1. Prints a verdict."),
+            .help("vr_continue_rows_test: Continue on Select Campaign's and Download Maps' rows -- none without an autosave; a Hard / Classic / Glass cannon run saved: Quake's row gets \"Continue (just now): <run>\" (a map package's fixture save too), pressing it loads the save with its run's choices; its files removed afterwards. Plays e1m1. Prints a verdict."),
         command("List Continue Rows", "vr_continue_rows")
             .help("vr_continue_rows: each game's Continue (the campaigns' and the map packages' newest autosave), with its row's text."),
         command("Run Setup Screen Test", "vr_runsetup_screen_test")
-            .help("vr_runsetup_screen_test: the Run Setup screen -- the Map Library's Play, New Game, Official Campaigns and the hub open it, Start the first row on every way in, a start hall with skill selection has no Difficulty (elsewhere it is second), Difficulty's cards spaced as the guns', a held row is a line, Back cancels, Start makes the choices the run's. Prints a verdict."),
+            .help("vr_runsetup_screen_test: the Run Setup screen -- Download Maps' Play, New Game, Official Campaigns and the hub open it, Start the first row on every way in, a start hall with skill selection has no Difficulty (elsewhere it is second), Difficulty's cards spaced as the guns', a held row is a line, Back cancels, Start makes the choices the run's. Prints a verdict."),
         command("Run Launch Test", "vr_runlaunch_test")
-            .help("vr_runlaunch_test: every way a run starts (the Levels list, the Map Library's Play, New Game, Official Campaigns, the hub's teleporter, a saved run loaded, the Firing Range button, a map from the console), each with other choices than the last: the map spawns with the new run's choices and plays as they say (Glass Cannon on a monster and the firing range's dummy by a gun's and a hand's blow, Melee Only on the map's guns and ammunition, the enemies and pickups on e1m1). Loads maps; prints a verdict."),
+            .help("vr_runlaunch_test: every way a run starts (the Levels list, Download Maps' Play, New Game, Official Campaigns, the hub's teleporter, a saved run loaded, the Firing Range button, a map from the console), each with other choices than the last: the map spawns with the new run's choices and plays as they say (Glass Cannon on a monster and the firing range's dummy by a gun's and a hand's blow, Melee Only on the map's guns and ammunition, the enemies and pickups on e1m1). Loads maps; prints a verdict."),
         command("Run Setup Test", "vr_runsetup_test")
             .help("vr_runsetup_test: the run's choices -- the registry, a run's start (presets, mutators), Melee Only's rule, the save line written and loaded back (a run's choices and the presets' values), an old save's defaults. The presets' My Settings in test files; settings set back. Prints a verdict."),
         command("Open the Map Browser", "maps_page")
-            .help("maps_page [text]: the Map Library page (the corner's Maps button, Single Player > Map Library), with the text typed in. maps_install <sha> gets a package, maps_play <sha> starts it."),
+            .help("maps_page [text]: the Download Maps page (the corner's Maps button, the main menu's Download Maps), with the text typed in. maps_install <sha> gets a package, maps_play <sha> starts it."),
         header("Test Effects"),
         command("Font Sample Message", "vr_fontstyle_sample")
             .help("vr_fontstyle_sample: a centre message and a console line in white and gold, to judge Menu > Fonts (upscaling, outline, shadow) over the game. vr_fontstyle_test: its self-test."),
