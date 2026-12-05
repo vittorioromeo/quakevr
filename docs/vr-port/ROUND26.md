@@ -23744,3 +23744,35 @@ His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, 
 - Open: on e1m1 the test's hand places don't hold (the mock's hand stops 15 u over its commanded spot there, likely the
   hand's own wall/body push: 7/3), so the test stays on e1m3. Flat screen not run (the same code: a flat hand low enough
   bends it). Other players' hands (MP) don't bend your grass (only the local player's hands are known as drawn).
+## ropecut2: chain bunching while ridden, a stress test and two of its causes (branch agent/ropecut2, 2026-12-05) - PARTIAL
+
+His VR note vrropesdemo_2026-12-05_03-03-09 (links "very bunched up together" playing with the chain back and forth);
+ropecut's lead: layRider lays the links above his lowest hand at dLow/sLow of their rest, with no floor.
+- **Stress test** `vr_chain_ride_test [seed] [seconds] [off]` (VR mock, map vrropesdemo; vr_climbrope_ridetest.inc;
+  `-QuitOn "vr_chain_ride_test: [0-9]+ passed"`; Debug > Tests "Test Riding the Chains Hard"): both demo chains, seeded
+  turns of pumping back and forth, pulls up/down, the other hand taking it higher/lower, one hand off, drop and catch,
+  the tail whipped (god for Beat 2's lava). Every frame: the shortest piece (at least 0.6 of rest) and the laid part's
+  closest non-adjacent points (at least 0.6). On the worst frame it prints the rope, holds, turn, wrap; the first
+  collapse under 0.3 dumps the points.
+- **Found** (60 s runs, seeds 1-3): the lead's d/s never went under 0.984 in the mock (grabs are on a hanging chain), so it
+  is not what bunches here. What did: (1) layRider's wrap "bend" point snapped onto the pivot (the catwalk edge 24 units
+  from Beat 1's chain): up to half a piece, the piece next to it 0.57 (seed 1, piece 14, wrapped at 233.7); (2) the
+  world pushes of laid points (ropecollidefix's fallback, ropebridge) put successive points on one spot; (3) pumped over
+  the top (seed 1: the body swung above the anchor, bob z 479 over the top's 438, wrapped round the winch housing at
+  11.7) the laid part rose into the roof trusses and the free tail lay bunched on one (z 499.3, points 1.4 apart):
+  0.000, fix on or off; (4) the free point under the last laid one pushed up to it (0.58-0.60, the boundary piece).
+- **Fixes** (vr_climbrope.cpp, `off` = rideSlackKept leaves both out): ride() takes the holds taut (a hold's s becomes
+  its d when d < s: the slack goes below his hand; his hands don't move; the caller, vr_climb reportRopes, keeps the
+  new s; startRider aims at the hold as taken, Rider::sTaken); layRider ends with a spacing guard: each laid piece at
+  least riderLeastShare (0.9) of its laid length, a short one's lower point moved on toward its place on his line, if
+  the line there is clear.
+- **Numbers** (shortest piece, off -> on): seed 1 0.000 -> 0.000 (over the top, above); seed 2 0.582 -> 0.597 (the
+  boundary piece); seed 3 0.237 -> 0.900. The test's "2 holds after a drop" check also fails (the catch after a drop
+  rarely lands: 0-1 per run) - a test aid to fix.
+- **Suites** (fix on): vr_rope_wall_test vrropesdemo_swing 6/0, vrropesdemo_cutahead 5/0, vr_rope_touch_test 26/0,
+  vr_rope_cut_test 27/0, rope_climb_test.sh rope_climb 12/0, rope_pump 6/0, rope_hands 8/0, chain_hands 8/0, rope_short
+  3/0, monkey_keep 7/0. mp_ropes not run.
+- **Open**: the over-the-top swing (a bob above the anchor on a chain should go slack, not ride a rigid circle; or the
+  swing cap should stop it) and the free tail bunched on a surface (limitPieces runs before verlet::collide: collide's
+  pushes can land points on one spot; a limit after collide, or collide keeping spacing); the boundary piece (the first
+  free point limited against the last laid one). The test's drop-and-catch.
