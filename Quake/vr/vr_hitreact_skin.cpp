@@ -53,7 +53,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "cvars/vr_cvars_agarms.hpp"
 
 namespace hitreact_detail
 {
@@ -395,7 +394,7 @@ void clearWant(ClearSide&             cs,
     wantS = s;
 }
 
-// vr_agarms_natural (rigauto1): a two-handed hold's chest share. Its grips beyond the arms' comfortable reach
+// The natural arm solve (rigauto1): a two-handed hold's chest share. Its grips beyond the arms' comfortable reach
 // (chestComfort of each arm, shoulder to wrist) turn the chest a few degrees toward them (yaw about its up, pitch about
 // its side, through its joint; at most vr_agarms_chest_most, its pitch chestPitch of it): the turn that leaves least
 // beyond reach, each degree costing a little, eased (agbody::upperShare). Laid on the chest and every bone on it (the
@@ -877,9 +876,9 @@ bool relinkSkinnedBegin(const ArmPose&    s,
         rigseq::adjustTargets(*rig, spec, posed, kicked ? kick : nullptr, t); // (the Rig Studio's arms: the hands on their bones)
     }
     headClearApply(s, t); // (the dazzle shield's weapons out of its drawn head: the last frame's measure)
-    if (uppered && !layerArms && vr_agarms_natural.value != 0.f)
+    if (uppered && !layerArms)
     {
-        chestShare(s.ent, *rig, spec, t, posed); // (vr_agarms_natural: a two-handed hold's chest share, rigauto1)
+        chestShare(s.ent, *rig, spec, t, posed); // (the natural arm solve's: a two-handed hold's chest share, rigauto1)
     }
     t.aimHold              = s.cur.shield; // (shielding: its gun hand's aim kept past its wrist's comfort, dazzle6)
     agarms::Placed& placed = w.placed;

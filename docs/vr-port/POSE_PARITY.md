@@ -233,7 +233,6 @@ Gap ceiling: 0
 | Mirror Pose | menu bar | VR | `Mirror Pose` the Bone page's (Properties) Mirror Pose |
 | Name | Snapshots; Sequence | VR | `Name: %s` the Sequence page's Name (touch: the next name; no typing in VR); a snapshot's: named by its time |
 | Names | Tools | VR | `Names: On` the Display page's (Tools) Names (the bones' names on the subject) |
-| Natural Arms | Tools | VR | `Natural Arms: On` the Display page's (Tools) Natural Arms (vr_agarms_natural: the natural arm solve on / off, rigauto1) |
 | Neutral dir | Range of Motion | VR | `Neutral X` the Motion page's values: a ball's Neutral X / Y / Z |
 | New Sequence | Sequence | VR | `New Sequence` the Sequence page's New Sequence (named in turn: taunt, wave, salute ...) |
 | New sequences | Timeline | VR | `Sequence: %s` the Timeline page's < Source > (the new sequences after the animations) |

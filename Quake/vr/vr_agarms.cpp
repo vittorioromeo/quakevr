@@ -64,7 +64,6 @@
 
 #include "vr_jobs.hpp"
 #include "vr_seat.hpp" // (vr_agarms_lod: the other seats' views)
-#include "cvars/vr_cvars_agarms.hpp"
 
 using namespace qvr;
 
@@ -104,7 +103,7 @@ constexpr int   numSamples = 36;                // the elbow's places tried roun
 constexpr glm::vec3 hangDir{0.3f, 0.15f, -1.f}; // a free arm's wrist from its shoulder (chest space; the left's, y mirrored)
 constexpr float hangOut = 0.35f; // ... its y with vr_agarms_arm_clear (the rest pose's upper arms' 18 degrees out)
 constexpr glm::vec3 elbowPref{-0.3f, 0.45f, -1.f}; // an elbow's way from its shoulder: down, out, a little back (the left's)
-// vr_agarms_natural (rigauto1, solveArmOnce): the natural solve's
+// The natural arm solve (rigauto1, solveArmOnce): its
 constexpr float natRefArm = 16.f; // the unit costs (shoulder, last place, body) made for this arm (upper + forearm); each scaled to its own
 constexpr float natWrist = 0.5f; // the wrist's comfort weighed this much (1 before: the elbow swung to line the forearm up),
 constexpr float natWristFree = 0.26f; // ... free within this (radians, 15 degrees: the wrist flexes first)
@@ -1319,7 +1318,6 @@ struct Limits
     float second{vr_agarms_second.value};
     float wrist{vr_agarms_wrist.value};
     float debug{vr_agrunt_ik_debug.value};
-    bool  natural{vr_agarms_natural.value != 0.f}; // rigauto1: the natural solve (solveArmOnce)
     bool  skinCost{false}; // (rigauto1b, solveArm's retry: its upper arm's inner skin weighed, as arm_clear tests it)
     // (skinretry2: the retry's inner skin weighed this many times bodyWeight, its pole this much
     // more (times natPole), both eased in over this many units of the skin in past the slack; retryShare that ease now;
@@ -1385,11 +1383,10 @@ ArmOut solveArmOnce(const Side&      sd,
             const float ahead = za::atan2(dc.x, dc.y * sideSign) * (180.f / pi); // (0 out to its side, 90 ahead, 180 across)
             float up = za::min(lim.clavMost, lim.clavShare * za::max(0.f, lift - clavicleFrom));
             float fwd = za::min(lim.clavMost, lim.clavShare * za::max(0.f, ahead - clavicleFwd) * (1.f - za::abs(dc.z)));
-            if (lim.natural)
             {
-                // vr_agarms_natural: past a comfortable reach (natComfort of the arm, wholly at reachMost) the shoulder
-                // girdle brings the shoulder toward the wrist: up for a high one, forward for one ahead or across, back
-                // for one behind, down for one far below (those two by at most natClavBack of the most)
+                // The natural solve (rigauto1): past a comfortable reach (natComfort of the arm, wholly at reachMost)
+                // the shoulder girdle brings the shoulder toward the wrist: up for a high one, forward for one ahead or
+                // across, back for one behind, down for one far below (those two by at most natClavBack of the most)
                 const float r   = glm::length(rigpose::apply(H, sd.W) - S0) / (a + b);
                 const float ex  = za::clamp((r - natComfort) / (reachMost - natComfort), 0.f, 1.5f);
                 const float out = dc.y * sideSign; // (+ out to its side, - across the body)
@@ -1489,10 +1486,9 @@ ArmOut solveArmOnce(const Side&      sd,
     const float     rho      = a * sinA;
     // The circle's basis: e1 the preferred elbow's way across the reach.
     glm::vec3 pref = cq * glm::normalize(glm::vec3{elbowPref.x, elbowPref.y * sideSign, elbowPref.z});
-    if (lim.natural)
     {
-        // vr_agarms_natural: the elbow's way from where the hand is (chest space, the reach's way): down and out,
-        // further out with the hand high or across the body, tucked in with it close (a pistol's, a close hold's)
+        // The natural solve (rigauto1): the elbow's way from where the hand is (chest space, the reach's way): down and
+        // out, further out with the hand high or across the body, tucked in with it close (a pistol's, a close hold's)
         const glm::vec3 hl     = glm::inverse(cq) * dir;
         const float     high   = za::clamp(hl.z + 0.2f, 0.f, 1.f);
         const float     across = za::clamp(-hl.y * sideSign, 0.f, 1.f);
@@ -1508,8 +1504,8 @@ ArmOut solveArmOnce(const Side&      sd,
     glm::vec3 e1 = pref - dir * glm::dot(pref, dir);
     if (glm::length(e1) < 1e-3f)
     {
-        // (natural: out to its side, the way the elbow goes with a hand straight down or ahead)
-        e1 = cq * (lim.natural ? glm::vec3{0.f, sideSign, 0.f} : glm::vec3{0.f, 0.f, -1.f});
+        // (out to its side, the way the elbow goes with a hand straight down or ahead)
+        e1 = cq * glm::vec3{0.f, sideSign, 0.f};
         e1 -= dir * glm::dot(e1, dir);
     }
     e1                 = norm(e1, glm::vec3{0.f, 0.f, -1.f});
@@ -1522,12 +1518,11 @@ ArmOut solveArmOnce(const Side&      sd,
     // as much, its elbow where it was put as far as its wrist allows)
     // (vr_agarms_pole_key: a key's pole, its share 1, weighed that much more: it stays where the studio put it)
     // (skinretry2: the skin retry's pole weighed more, eased in with its skin's weight)
-    const float poleWeight = (lim.natural ? natPole : 0.5f) +
-                             za::max(0.f, lim.poleKey) * za::clamp((poleShare - 0.8f) / 0.2f, 0.f, 1.f) +
+    const float poleWeight = natPole + za::max(0.f, lim.poleKey) * za::clamp((poleShare - 0.8f) / 0.2f, 0.f, 1.f) +
                              (lim.skinCost ? natPole * za::max(0.f, lim.retryPole) * lim.retryShare : 0.f);
-    // (vr_agarms_natural: the unit costs scaled by the arm's length, so the kinds behave alike; the wrist's comfort
+    // (the natural solve: the unit costs scaled by the arm's length, so the kinds behave alike; the wrist's comfort
     // free a little, then weak, then hard near its most; the wrist's most as below)
-    const float     unit2       = lim.natural ? (natRefArm / (sd.Lu + sd.Lf)) * (natRefArm / (sd.Lu + sd.Lf)) : 1.f;
+    const float     unit2       = (natRefArm / (sd.Lu + sd.Lf)) * (natRefArm / (sd.Lu + sd.Lf));
     const float     bendMost    = za::min(za::max((lim.wristMost + lim.wristMore) * lim.relax, 10.f), 179.f);
     const float     wristHardAt = natWristAt * za::min(bendMost, za::max(lim.wrist, 10.f)) * (pi / 180.f);
     const float     bendLetGo   = natBendAt * za::min(bendMost, za::max(lim.wrist, 10.f) + natWristFree * (180.f / pi));
@@ -1569,7 +1564,6 @@ ArmOut solveArmOnce(const Side&      sd,
         }
         const glm::vec3 f     = norm(W1 - E, fWant);
         const float     wrist = za::acos(za::clamp(glm::dot(f, fWant), -1.f, 1.f));
-        if (lim.natural)
         {
             const float soft = za::max(0.f, wrist - natWristFree), hard = za::max(0.f, wrist - wristHardAt);
             t.wrist = natWrist * soft * soft + natWristHard * hard * hard;
@@ -1583,10 +1577,6 @@ ArmOut solveArmOnce(const Side&      sd,
                 const float over = za::max(0.f, angleDeg(glm::inverse(rb) * H.rot) - bendLetGo) * (pi / 180.f);
                 t.wrist += natWristHard * over * over;
             }
-        }
-        else
-        {
-            t.wrist = wrist * wrist;
         }
         const glm::vec3 eDir = norm(E - S1, pref);
         t.pole               = poleWeight * (1.f - glm::dot(eDir, pref));
@@ -1610,7 +1600,6 @@ ArmOut solveArmOnce(const Side&      sd,
             dep       = za::max(dep, agbody::depth(*lim.body, (E + W1) * 0.5f, bodyClear));
             dep       = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.6f, armClearShare * armR));
             float bw  = bodyWeight * unit2;
-            if (lim.natural)
             {
                 // (rigauto1b: the upper arm's skin, not only its bone's line, kept out: its lower half most of its
                 // radius clear, weighed natSkinWeight times)
@@ -1795,9 +1784,9 @@ ArmOut solveArm(const Side&      sd,
     ArmOut     o    = solveArmOnce(sd, s, S0, cq, H, prevElbow, pole, lim);
     const bool in   = o.armIn > armClearSlack && o.armAt >= 0.5f;
     const int  side = s & 1;
-    if (lim.natural && lim.body && lim.rest && (in || lim.retryLast[side] > 0.f))
+    if (lim.body && lim.rest && (in || lim.retryLast[side] > 0.f))
     {
-        // vr_agarms_natural's skin retry (skinretry2): before its hand is turned off its goal,
+        // The natural solve's skin retry (skinretry2): before its hand is turned off its goal,
         // its elbow chosen again with its upper arm's inner skin weighed vr_agarms_skin_retry_weight times and its pole
         // vr_agarms_skin_retry_pole more, both eased in over vr_agarms_skin_retry_ease units of the first's skin in
         // past the slack (at the slack the retry's elbow is the first's) and over vr_agarms_skin_retry_time seconds in
@@ -1852,9 +1841,9 @@ ArmOut solveArmTurnOut(const Side&      sd,
     {
         return o;
     }
-    // (vr_agarms_natural, rigauto1b: turned out only by what is in past the slack, not all of it: no 2-unit jump of the
+    // (rigauto1b: turned out only by what is in past the slack, not all of it: no 2-unit jump of the
     // hand as the skin crosses the slack)
-    const float     inBy = lim.natural ? o.armIn - armClearSlack : o.armIn;
+    const float     inBy = o.armIn - armClearSlack;
     const float     turn = za::min(za::atan2(inBy, o.armAt), lim.clearMost * (pi / 180.f));
     const glm::vec3 W2   = o.S + glm::angleAxis(turn, glm::normalize(axis)) * d;
     rigpose::Rigid  H2   = o.H;
@@ -2975,10 +2964,10 @@ void solveCore(SolveJob& j)
         const ArmOut tryL = solveArm(m->side[1], 1, S1, C.rot, hl, prevOf(1), t.pole[1], limHeld);
         // (a grip held is let go a little further than it is taken, no toggling at its edge)
         const bool keep = st->held2;
-        // (vr_agarms_natural: its wrist flexes natWristFree before its elbow turns: so much more bend kept)
+        // (the natural solve: its wrist flexes natWristFree before its elbow turns: so much more bend kept)
         bool can = reach <= (lim.second + (keep ? secondSlack : 0.f)) * armLen &&
                    tryL.bend <= lim.wrist + (keep ? secondBendSlack : 0.f) + (rig.authored ? authoredWristMore : 0.f) +
-                                    (lim.natural ? natWristFree * (180.f / pi) : 0.f);
+                                    natWristFree * (180.f / pi);
         out.grip2Reach = reach / za::max(armLen, 1e-3f);
         out.grip2Bend  = tryL.bend;
         if (lim.debug >= 4.f)

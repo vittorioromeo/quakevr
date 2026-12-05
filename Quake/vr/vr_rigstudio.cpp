@@ -14,7 +14,6 @@
 #include "vr_attach.hpp"
 #include "vr_box3d.hpp"
 #include "vr_scenario.hpp"
-#include "cvars/vr_cvars_agarms.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
