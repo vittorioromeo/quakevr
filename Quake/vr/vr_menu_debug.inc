@@ -1425,6 +1425,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_fg_report: each hand's force grab as drawn (turning its palm out, pulling, back), its pose's share, how "
                   "open the hand is, the carry pose's share, the palm's angle off its object, what the server says it pulls, and E's "
                   "presses, the grabs sent, the presses with no free hand and the second presses on a busy hand."),
+        command("Flatscreen Button Press Report", "vr_flatpress_report")
+            .help("vr_flatpress_report: the free hand reaching for a wall button as drawn: the hand and why it was the one "
+                  "(free, a two-handed grip's hand that let go), its share, the button, its distance and angle off the view, "
+                  "the hand's gap to its face, the reaches and presses (and the hand the server says touched), and which hand "
+                  "the panels' pointing and the button press each hold."),
         command("Flatscreen Force Grab: Press E", "vr_flat_fg_press")
             .help("vr_flat_fg_press: E's force grab, as the key presses it (the palm turns out first, then the grab)."),
         row(opt::vr_flat_reload_debug),

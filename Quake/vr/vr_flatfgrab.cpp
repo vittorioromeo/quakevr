@@ -269,7 +269,7 @@ void press_f()
 // The pose's turn: hand axes (world: forward, left, up as columns) with its palm's normal along `palm` and its fingers
 // along `fingers` (both unit, at right angles), for hand `h` as its jointed model is drawn (grip::handFrame: its palm's
 // way in the hand's frame).
-[[nodiscard]] glm::mat3 palmAxes(int h, const glm::vec3& palm, const glm::vec3& fingers)
+[[nodiscard]] glm::mat3 palmAxesOf(int h, const glm::vec3& palm, const glm::vec3& fingers)
 {
     const grip::HandFrame f = grip::handFrame(h, h == HAND_OFF, true);
     glm::vec3             p = glm::length(f.palmNormal) > 1e-3f ? glm::normalize(f.palmNormal)
@@ -350,7 +350,7 @@ void grabPose(hands::State& s, int h, const glm::vec3& aim)
     const float tilt = glm::radians(za::clamp(vr_flat_fg_finger_tilt.value, -90.f, 90.f)) * side;
     fingers          = glm::normalize(glm::angleAxis(-tilt, palm) * fingers);
 
-    const glm::mat3 axes = palmAxes(h, palm, fingers);
+    const glm::mat3 axes = palmAxesOf(h, palm, fingers);
     blendTo(s, h, pos, axes, k);
     g.palmOff = glm::degrees(za::acos(za::clamp(glm::dot(palm, toward), -1.f, 1.f)));
 }
@@ -937,6 +937,11 @@ float carryShare(int h)
 void blendHand(hands::State& s, int h, const glm::vec3& pos, const glm::mat3& axes, float share)
 {
     blendTo(s, h, pos, axes, share);
+}
+
+glm::mat3 palmAxes(int h, const glm::vec3& palm, const glm::vec3& fingers)
+{
+    return palmAxesOf(h, palm, fingers);
 }
 
 } // namespace qvr::flatfgrab
