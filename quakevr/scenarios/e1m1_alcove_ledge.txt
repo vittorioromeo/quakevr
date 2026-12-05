@@ -1,0 +1,6 @@
+# e1m1_alcove_ledge: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title e1m1: the secret alcove's ledge (the nails)
+map e1m1
+god
+start 240 2352 40 0
+hint In the secret alcove, reach onto the ledge ahead (the nails lie on it) and rest your hand on its top, also crouched: the hand gets there; pushed into the ledge's front or the walls it stays out.

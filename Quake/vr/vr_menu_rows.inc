@@ -10237,6 +10237,12 @@ QVR_TOGGLE(vr_hand_collide_props_keep_out,
            "resting on its surface however deep you push, and gripping it there takes it in both hands from the "
            "outside. Hitting it and throwing it are your real hand's. Off: past the push the hand sinks in, as "
            "with a weapon.")
+QVR_TOGGLE(vr_hand_over_ledge,
+           "Hands Reach Over Ledges",
+           "A hand reaching onto a ledge or a shelf at about your chest's height (e1m1's secret alcove, its nails) "
+           "gets there when the way from your chest up to the hand's height and across to it is clear: your arm "
+           "goes over the lip. Hands still stop at walls, floors and the ledge's front. Off: a hand stops wherever "
+           "the straight line from your chest meets a wall, as before.")
 QVR_TOGGLE(vr_hand_collide_fingers,
            "Fingers Rest on Held Things",
            "With Empty Hand Against Held Things: the empty hand's fingers rest on what the other hand holds or bend "
