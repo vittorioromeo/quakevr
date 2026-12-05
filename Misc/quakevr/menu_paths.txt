@@ -6189,6 +6189,7 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 |2|Debug - Views|Reset This Page|Advanced Settings > Debug > Views > Reset This Page
 @page|2|Debug - Grass||Advanced Settings > Debug > Grass
 |2|Debug - Grass|Grass: Info|Advanced Settings > Debug > Grass > Grass: Info
+|2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
 |2|Debug - Grass|Grass: Go to Grass|Advanced Settings > Debug > Grass > Grass: Go to Grass
 |2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
 |2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds
