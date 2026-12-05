@@ -25885,6 +25885,51 @@ His notes of 2026-12-05 (the follow-ups btnhand5 left):
   hands set by jumps: legit steps) 5.13/5.20 -> 5.13/5.20 (unchanged).
 - **Tests:** flatpress_test 31/0 flat (new: the elbow check), 2/0 VR; flathand_test 33/0; climbhands_test all pass (9/0, 6/0, 6/0, 18/0 via the scenarios); bodytrack_elbow 7/0; flattwohand 16/0. Not run: flatpress_range/strafe, the full headset body suites, ragdoll/rig tests (the rigs do not use solveArm's swivel ease or steadyOther), hand collision tests (item 4 not touched).
 - Files: vr_view_hands.cpp, vr_avatar.{hpp,cpp}, vr_flatsight.cpp, vr_flatpress_test.cpp, vr_cvars.inc, vr_menu_rows.inc.
+
+## chainbunch2: no throw back off the wall on a chain, its links never left bunched (branch agent/chainbunch2, 2026-12-05)
+
+His VR note vrropesdemo_2026-12-05_16-47-48: the first chain taken running, swung into the wall ahead, "the rope will push
+me back with a very high speed"; let go, "the chain links will all be bunched up again". His take: hand ~90 over the floor
+(86% down the chain), ~330-380 units/s; at the wall his body went 226 -> 205 -> 226 -> 200 in 1/30 s steps, then back to
+y -48 at ~800-1000 units/s. (The replay itself can't re-grab in the mock: his run comes out slower and misses the chain.)
+- **Cause** (traced, vr_climbrope.cpp layRider/riderBlocked): pressed into the wall, his line from the ledge's lip to his
+  bob ran through the world and the fresh edge search each step found a second edge 80 units lower, by his hands (pivot
+  233 -> 314). (1) The bob was put onto the much shorter swing at once (36 units in a 1/144 s step) and Verlet took the
+  move as speed (the 800 units/s cap): the throw back. (2) The search flipped between the two edges step to step, each
+  flip re-laying his holds 23 units away: him snapped back and forth (his 226/205/226/200). (3) The laid links' spacing pass (ropecut2) and
+  the free part's (keepSpacing, ropecut3) only moved a point if the way was clear *from the bunched point too* and only
+  along the line or the piece above: a point pushed onto a face (its traces start solid) or into a corner was never moved
+  (laid pieces down to 0.04 of their rest while held; a free one stays so and the rope then sleeps).
+- **Fix** (vr_climbrope.cpp): (1) the pull onto a nearer edge's swing moves the bob without speed (its swing kept but for
+  the outward part) and at most `wrapPullSpeed` (240 units/s); (2) an edge it lies over is kept while it still sees the top
+  and where it aims, and a new edge that would move his lowest hand's place more than `pivotSnapMost` (6) keeps the old
+  edge that step; (3) `spreadTo`: a point too near the one above goes
+  `want` from it the first clear way of: on along the line, along the piece above (the old two, from the point too), then
+  down, level each way, up, needing only the way from the point above clear; the extra ways only for a piece under
+  `chainBunchedShare` (0.8: a piece a little short against the world is left as before, not moved to and fro). Used by
+  keepSpacing and the laid pass. Ropes, poles, loose pieces unchanged.
+- **Debug counter**: `vr_rope_info` prints `chain_bunch: bunched=N frames ... stuck=M points` (since the map's start): a
+  frame a chain ended with a piece under 0.8 of its rest, and a point no way could spread. Debug > Tests: "Test Slamming
+  the Chain Into the Wall (vrropesdemo, VR)".
+- **Test** `vr_chain_slam_test [seed] [off] [trace] [speed s] [share f] [hold s] [pump s]` (vr_climbrope_slamtest.inc;
+  map vrropesdemo, VR; `-QuitOn "vr_chain_slam_test: [0-9]+ passed"`): the mock hand on Beat 1's chain, the body running
+  at it, the grip pressed: he swings into the wall ahead, holds (seeded 1.5-4 s; half the seeds pump back and forth with
+  the stick), lets go; watched once at rest (5-12 s). Checks: held, the free part's pieces >= 0.85 of rest; his body never
+  faster than he came in; settled, pieces 0.95-1.05 and jostle < 20. Seed 1 is his take's grab. `off` (bunch2Off) = next.
+- **Numbers**: off (= next) seeds 1-10: 7/10 pass, seeds 1, 4, 10 fail: push-back 1686 / 1284 / 1701 units/s (from
+  380 / 354 / ~380 in), held pieces 0.042 / - / 0.040; long (`4 hold 8 pump 0.6`) 0.041 and 2121 units/s.
+  Fix: seeds 1-10 10/10 at 72 Hz and 10/10 at `vr_fixed_frames_rate 120`, the long run 4/0; held pieces >= 0.900, push
+  back: his fastest held at most 304 units/s (seed 1: 1679 -> ~250). Spacing over time (0.5 s windows, min/max piece, min body vy):
+  scratch/cb2_spacing_table.txt (off: 0.04 / 2.73 / -2120 at 5.0-5.5 s; fix: >= 0.90, >= -306). No graph image:
+  matplotlib isn't installed.
+- **Other tests**: vr_chain_ride_test 60 s seeds 1/2/3 7/0, 6/0, 6/0 (as next; shortest 0.877 / 0.900 / 0.902, laid
+  closest 1.618 / 2.000 / 2.000); vr_rope_touch_test 26/0, vr_rope_cut_test 27/0, rope_climb_test.sh all 17 plays pass,
+  mp_ropes 7/2 (the known 7/2). (A cap of riderBlocked's lever at 3, tried first, cost ride seed 1 its holds, 5/1:
+  bisected and dropped; the slam fix doesn't need it.)
+- **Open**: the post-release "bunched for good" wasn't reproduced in the mock (the settle always passed, on next too):
+  the fix targets the paths that can leave it (a point whose traces start solid never moved); the counter will show it if
+  it comes back in his play. Seed 1's catch still re-lays his holds once when the lower edge takes over (a 23-unit
+  positional settle of the bob eased over ~0.15 s, no speed).
 ## revspin2: the spin's finger pose, an early stop, the pistols spin, a stricter flick (branch agent/revspin2, 2026-12-05)
 
 His notes vrtesthall 16-35-09 .. 16-49-09 (the pivot he set himself: vr_revolver_twirl_pivot_* kept as named).
