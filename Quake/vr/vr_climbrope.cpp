@@ -291,7 +291,6 @@ bool bunch2Off = false; // seat-shared: the server's ropes'
 int             chainStuck        = 0;    // seat-shared: the server's ropes'
 int             chainBunched      = 0;    // seat-shared: the server's ropes'
 constexpr float chainBunchedShare = 0.8f; // of its rest a chain's piece is bunched under, at a frame's end
-constexpr float riderLeverMost    = 3.f;  // (chainbunch2) a wall's miss moves his bob back this many times it, at most
 constexpr float pivotSnapMost     = 6.f;  // (chainbunch2) units a new edge may move his lowest hand's place, at most
 constexpr float wrapPullSpeed = 240.f;    // (chainbunch2) units/s his bob is pulled onto a nearer edge's swing, at most
 
@@ -10380,10 +10379,7 @@ void riderBlocked(int client, const glm::vec3& missed)
         v -= n * into;
     }
     const glm::vec3 from = rd.bob;
-    // (chainbunch2: wrapped on an edge just above his hands, the lever ((radius - a) / (dLow - a)) grows without end:
-    // a wall's few units missed threw the bob tens of units back; held to riderLeverMost)
-    const float lever = rd.monkey ? 1.f : bunch2Off ? riderLever(rd) : za::min(riderLever(rd), riderLeverMost);
-    rd.bob -= missed * lever; // (ropes7: a monkey's bob at his hands)
+    rd.bob -= missed * (rd.monkey ? 1.f : riderLever(rd)); // (ropes7: a monkey's bob at his hands)
     rd.bobPrev = rd.bob - v;
     if (!rd.monkey)
     {
