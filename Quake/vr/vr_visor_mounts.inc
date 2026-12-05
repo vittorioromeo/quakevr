@@ -14,9 +14,9 @@
 // into an atlas when what they show changes; the composite (vr_visor.cpp) applies the sway, each depth its own share,
 // the zoom and the lens per pixel. The panels read as lit glass in metal mounts: a back plate a little behind and below
 // the face that lags the sway (vr_flat_visor_depth; its _depth_* tweaks: opacity, colour, size, offset, lag, its own
-// bevel), a frame lit from above (vr_flat_visor_bevel) with an inner highlight, a sheen down each whole face and a
-// glint across it, the contents a little behind the glass (vr_flat_visor_sheen), glows outside and inside the frame
-// (vr_flat_visor_glow_outer, _inner, _width), the frame vr_flat_visor_edge across.
+// bevel), a frame lit from above (vr_flat_visor_bevel) with an inner highlight, the contents a little behind the glass
+// (no sheen or glint on it: retired 2026-12-06), glows outside and inside the frame (vr_flat_visor_glow_outer, _inner,
+// _width), the frame vr_flat_visor_edge across.
 
 constexpr float mountPad     = 4.f;   // virtual pixels round a panel's contents
 constexpr float mountChamfer = 8.f;   // its inner corners cut
@@ -486,58 +486,16 @@ void grow(Ring& r, float by)
     }
 }
 
-// What of the ring is on the screen: its bounding box clamped to the view (x0, y0, x1, y1; view pixels).
-[[nodiscard]] glm::vec4 shownBox(const Layer& L, const Ring& r)
+// The face: a fan from the ring's first point (far off the screen) over the rest, premultiplied, one colour (no sheen:
+// the glare retired 2026-12-06).
+void face(const Layer& L, const Ring& r, const glm::vec4& c, za::Vector<gfx::Vertex>& out)
 {
-    glm::vec2 lo{1e9f}, hi{-1e9f};
-    for (int i = 0; i < r.n; i++)
-    {
-        lo = glm::min(lo, r.at[i]);
-        hi = glm::max(hi, r.at[i]);
-    }
-    lo = glm::clamp(lo, glm::vec2{0.f}, glm::vec2{L.w, L.h});
-    hi = glm::clamp(hi, glm::vec2{0.f}, glm::vec2{L.w, L.h});
-    return {lo, glm::max(hi, lo + glm::vec2{1.f})};
-}
-
-// The face: a fan from the ring's first point (far off the screen) over the rest, premultiplied; a sheen brightening it
-// towards its top (the light from above) by `sheen`, `topBottom` the face's top and bottom as seen.
-void face(const Layer& L, const Ring& r, const glm::vec4& c, const glm::vec2& topBottom, float sheen, za::Vector<gfx::Vertex>& out)
-{
-    const auto colour = [&](const glm::vec2& px)
-    {
-        const float t = glm::clamp((px.y - topBottom.x) / za::max(1.f, topBottom.y - topBottom.x), 0.f, 1.f);
-        return glm::vec4{glm::vec3{c} * (1.f + sheen * 0.9f * (1.f - t)) + glm::vec3{0.025f * sheen * (1.f - t)} * c.a,
-                         c.a};
-    };
-    const gfx::Vertex apex{layerAt(L, r, 0, r.at[0]), {0.f, 0.f}, colour(r.at[0])};
+    const gfx::Vertex apex{layerAt(L, r, 0, r.at[0]), {0.f, 0.f}, c};
     for (int i = 1; i + 1 < r.n; i++)
     {
         out.pushBack(apex);
-        out.pushBack({layerAt(L, r, i, r.at[i]), {0.f, 0.f}, colour(r.at[i])});
-        out.pushBack({layerAt(L, r, i + 1, r.at[i + 1]), {0.f, 0.f}, colour(r.at[i + 1])});
-    }
-}
-
-// The glass's glint over the whole face (clipped to its outline: the face's own fan): a soft diagonal band
-// (Shade::SoftEdge, its falloff across uv.y, exact over any triangles: it is linear in the position) from the top left
-// of what is seen of it, `box`, a third of the way down to its bottom right.
-void glint(const Layer& L, const Ring& r, const glm::vec4& box, float strength, za::Vector<gfx::Vertex>& out)
-{
-    const glm::vec2 size{box.z - box.x, box.w - box.y};
-    const auto      vertex = [&](int i)
-    {
-        const glm::vec2 t = (r.at[i] - glm::vec2{box.x, box.y}) / size; // 0 the top left .. 1 the bottom right
-        return gfx::Vertex{layerAt(L, r, i, r.at[i]),
-                           {0.f, ((t.x + t.y) * 0.5f - 0.3f) * 5.f},
-                           glm::vec4{1.f, 1.f, 1.f, 0.05f * strength}};
-    };
-    const gfx::Vertex apex = vertex(0);
-    for (int i = 1; i + 1 < r.n; i++)
-    {
-        out.pushBack(apex);
-        out.pushBack(vertex(i));
-        out.pushBack(vertex(i + 1));
+        out.pushBack({layerAt(L, r, i, r.at[i]), {0.f, 0.f}, c});
+        out.pushBack({layerAt(L, r, i + 1, r.at[i + 1]), {0.f, 0.f}, c});
     }
 }
 

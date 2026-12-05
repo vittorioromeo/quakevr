@@ -540,8 +540,8 @@ struct GlassGrid
 // seat-shared: GL resources (the glass's grid and passes; phase 7's per-view caches)
 GlassGrid glassGrid;
 
-// The glass: a faint dark rim at the edges, the fog towards them, a reflection streak. In clip space (x, y -1..1).
-void drawGlass(float aspect)
+// The glass: a faint dark rim at the edges and the fog towards them (no glare). In clip space (x, y -1..1).
+void drawGlass()
 {
     const float rim = za::clamp(vr_flat_visor_frame.value, 0.f, 3.f);
     const float fog = state().fog * za::clamp(vr_flat_visor_fog.value, 0.f, 2.f);
@@ -606,27 +606,6 @@ void drawGlass(float aspect)
         gfx::draw({tris.data(), static_cast<za::SizeT>(n)},
                   glm::mat4{1.f},
                   {.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false});
-    }
-    if (rim > 0.f)
-    {
-        // The streak: a long soft glint across the glass's top left, and a thinner one beside it.
-        for (int k = 0; k < 2; k++)
-        {
-            const glm::vec2   p0    = glm::vec2{-0.62f, 0.98f} + glm::vec2{0.07f, 0.f} * static_cast<float>(k);
-            const glm::vec2   p1    = glm::vec2{-0.12f, 0.46f} + glm::vec2{0.07f, 0.f} * static_cast<float>(k);
-            glm::vec2         along = (p1 - p0) * glm::vec2{aspect, 1.f}; // (in square units, so the width is even)
-            const glm::vec2   side  = glm::normalize(glm::vec2{-along.y, along.x}) * (k == 0 ? 0.025f : 0.01f) /
-                                      glm::vec2{aspect, 1.f};
-            const glm::vec4   c{1.f, 1.f, 1.f, rim * (k == 0 ? 0.035f : 0.025f)};
-            const gfx::Vertex q[4]    = {{{p0 - side, 0.5f}, {-1.f, -1.f}, c},
-                                         {{p1 - side, 0.5f}, {1.f, -1.f}, c},
-                                         {{p1 + side, 0.5f}, {1.f, 1.f}, c},
-                                         {{p0 + side, 0.5f}, {-1.f, 1.f}, c}};
-            const gfx::Vertex quad[6] = {q[0], q[1], q[2], q[0], q[2], q[3]};
-            gfx::draw(quad,
-                      glm::mat4{1.f},
-                      {.shade = gfx::Shade::SoftEdge, .blend = gfx::Blend::Additive, .depthTest = false, .depthWrite = false});
-        }
     }
 }
 
@@ -1046,7 +1025,6 @@ void drawPanel(LayerPass& lp, int p, bool all)
     const float               opacity   = za::clamp(vr_flat_visor_opacity.value, 0.f, 1.f);
     const float               edge      = za::clamp(vr_flat_visor_edge.value, 0.f, 8.f) * L.px1080;
     const float               bevel     = za::clamp(vr_flat_visor_bevel.value, 0.f, 2.f);
-    const float               sheen     = za::clamp(vr_flat_visor_sheen.value, 0.f, 3.f);
     const float               glowOut   = za::clamp(vr_flat_visor_glow_outer.value, 0.f, 2.f);
     const float               glowIn    = za::clamp(vr_flat_visor_glow_inner.value, 0.f, 2.f);
     const float               glowWidth = za::clamp(vr_flat_visor_glow_width.value, 1.f, 60.f) * L.px1080;
@@ -1102,7 +1080,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
                                        ? glm::mix(plateOwn, alarmFace * 0.55f, za::clamp(alarm, 0.f, 1.f) * 0.85f)
                                        : faceRgb * 0.55f;
         useSlot(lp, pl, SlotPlate);
-        face(L, ring, premul(plateRgb, plateAlpha), glm::vec2{0.f, 1.f}, 0.f, lp.tris);
+        face(L, ring, premul(plateRgb, plateAlpha), lp.tris);
         line(L, ring, 0.f, za::max(1.f, edge * 0.75f), premul(lineRgb * 0.35f, 0.8f), 0.f, lp.tris);
         if (plateBevel > 0.f)
         {
@@ -1115,20 +1093,19 @@ void drawPanel(LayerPass& lp, int p, bool all)
         drawList(lp, lp.tris, gfx::Blend::Premultiplied);
         useSlot(lp, pl, SlotShapes);
         glColorMask(GL_TRUE, GL_FALSE, GL_FALSE, GL_FALSE);
-        face(L, ring, premul(glm::vec3{1.f}, 1.f), glm::vec2{0.f, 1.f}, 0.f, lp.tris);
+        face(L, ring, premul(glm::vec3{1.f}, 1.f), lp.tris);
         drawList(lp, lp.tris, gfx::Blend::Premultiplied);
         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     }
 
-    // The face, its sheen down the whole of it as seen (its top to its bottom on the screen).
-    const Ring&     ring = pl.face;
-    const glm::vec4 box  = shownBox(L, ring);
+    // The face (flat: no sheen or glint, 2026-12-06).
+    const Ring& ring = pl.face;
     useSlot(lp, pl, SlotFace);
-    face(L, ring, premul(faceRgb, opacity), glm::vec2{box.y, box.w}, sheen, lp.tris);
+    face(L, ring, premul(faceRgb, opacity), lp.tris);
     drawList(lp, lp.tris, gfx::Blend::Premultiplied);
     useSlot(lp, pl, SlotShapes);
     glColorMask(GL_FALSE, GL_TRUE, GL_FALSE, GL_FALSE);
-    face(L, ring, premul(glm::vec3{1.f}, 1.f), glm::vec2{0.f, 1.f}, 0.f, lp.tris);
+    face(L, ring, premul(glm::vec3{1.f}, 1.f), lp.tris);
     drawList(lp, lp.tris, gfx::Blend::Premultiplied);
     // (b: where anything of it can be -- the face and the plate and a band round each as far as the lines and glows
     // reach and the plate and the contents move from the face with the sway: the composite skips the rest of its box)
@@ -1139,21 +1116,15 @@ void drawPanel(LayerPass& lp, int p, bool all)
         for (int r = 0; r < (pl.hasPlate ? 2 : 1); r++)
         {
             const Ring& outline = r == 0 ? pl.face : pl.plate;
-            face(L, outline, premul(glm::vec3{1.f}, 1.f), glm::vec2{0.f, 1.f}, 0.f, lp.tris);
+            face(L, outline, premul(glm::vec3{1.f}, 1.f), lp.tris);
             band(L, outline, -2.f, reach, premul(glm::vec3{1.f}, 1.f), premul(glm::vec3{1.f}, 1.f), 0.f, lp.tris);
         }
         drawList(lp, lp.tris, gfx::Blend::Premultiplied);
     }
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
-    // Over them: the glass's glint over the whole face, the glows (added: premultiplied with no alpha), the frame lit
-    // from above and its inner highlight.
+    // Over them: the glows (added: premultiplied with no alpha), the frame lit from above and its inner highlight.
     useSlot(lp, pl, SlotOver);
-    if (sheen > 0.f)
-    {
-        glint(L, ring, box, sheen, lp.glows);
-        drawList(lp, lp.glows, gfx::Blend::Additive, gfx::Shade::SoftEdge);
-    }
     const float half = edge * 0.5f;
     if (glowIn > 0.f)
     {
@@ -1191,7 +1162,7 @@ void drawPanel(LayerPass& lp, int p, bool all)
 }
 
 // The mounts and their contents (vr_flat_visor_panels: which; `only` >= 0: that panel alone) on `layer` into lp's
-// atlas, at rest, unfaded: each panel's back plate and its bevel, face, contents, glint, glows, frame and its
+// atlas, at rest, unfaded: each panel's back plate and its bevel, face, contents, glows, frame and its
 // highlight, its shapes for the glass. False: no atlas.
 [[nodiscard]] bool buildPanels(LayerPass& lp, const Layer& layer, int wantSs, int only)
 {
@@ -1320,31 +1291,18 @@ void drawPanel(LayerPass& lp, int p, bool all)
 
 // The cvars buildPanels reads (the atlas drawn again when one changes).
 const cvar_t* const layerCvars[] =
-    {&vr_flat_visor_scale,
-     &vr_flat_visor_warp,
-     &vr_flat_visor_zoom,
-     &vr_flat_visor_side_out,
-     &vr_flat_visor_log_out,
-     &vr_flat_visor_log_width,
-     &vr_flat_visor_crt,
-     &vr_flat_visor_opacity,
-     &vr_flat_visor_panels,
-     &vr_flat_visor_edge,
-     &vr_flat_visor_depth,
-     &vr_flat_visor_bevel,
-     &vr_flat_visor_sheen,
-     &vr_flat_visor_glow_outer,
-     &vr_flat_visor_glow_inner,
-     &vr_flat_visor_glow_width,
-     &vr_flat_visor_depth_opacity,
-     &vr_flat_visor_depth_size,
-     &vr_flat_visor_depth_offset,
-     &vr_flat_visor_depth_lag,
-     &vr_flat_visor_depth_content_lag,
-     &vr_flat_visor_depth_bevel,
-     &vr_flat_visor_depth_bevel_width,
-     &vr_flat_visor_side_scale,
-     &vr_flat_visor_ink_crt,
+    {&vr_flat_visor_scale,       &vr_flat_visor_warp,
+     &vr_flat_visor_zoom,        &vr_flat_visor_side_out,
+     &vr_flat_visor_log_out,     &vr_flat_visor_log_width,
+     &vr_flat_visor_crt,         &vr_flat_visor_opacity,
+     &vr_flat_visor_panels,      &vr_flat_visor_edge,
+     &vr_flat_visor_depth,       &vr_flat_visor_bevel,
+     &vr_flat_visor_glow_outer,  &vr_flat_visor_glow_inner,
+     &vr_flat_visor_glow_width,  &vr_flat_visor_depth_opacity,
+     &vr_flat_visor_depth_size,  &vr_flat_visor_depth_offset,
+     &vr_flat_visor_depth_lag,   &vr_flat_visor_depth_content_lag,
+     &vr_flat_visor_depth_bevel, &vr_flat_visor_depth_bevel_width,
+     &vr_flat_visor_side_scale,  &vr_flat_visor_ink_crt,
      &vr_flat_visor_center_gap};
 
 // What the atlas is laid out and drawn from: the view, the cvars, the colours, which panels are shown and their sizes.
@@ -1641,7 +1599,7 @@ void draw(unsigned framebuffer, int x, int y, int w, int h)
     glViewport(x, y, w, h);
     const float ty     = glm::tan(glm::radians(za::clamp(r_refdef.fov_y, 10.f, 170.f)) * 0.5f);
     const float aspect = static_cast<float>(w) / static_cast<float>(h);
-    drawGlass(aspect);
+    drawGlass();
 
     LayerPass& lp = layerPass();
     GlassPass& gp = glassPass;

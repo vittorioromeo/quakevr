@@ -22,12 +22,12 @@ mkdir -p "$S"
 LOG=$S/visorboot_test.log
 R="vr_flat_visor_report"
 E="echo visorboot_test:"
-START="vr_flat_visor_fx trace 1; vr_flat_visor_autohide_log 0; map e1m1; wait14; $E start dark; $R; screenshot; wait18; $E start fading; $R; screenshot; wait10; screenshot; wait20; $E start sweeping; $R; screenshot; wait60; $E start booted; $R; screenshot"
+START="tune flat_visor_boot_glitch; vr_flat_visor_fx trace 1; vr_flat_visor_autohide_log 0; map e1m1; wait14; $E start dark; $R; screenshot; wait18; $E start fading; $R; screenshot; wait10; screenshot; wait20; $E start sweeping; $R; screenshot; wait60; $E start booted; $R; screenshot"
 CHANGE="notarget; changelevel e1m2; wait140; $E change done"
 DEATH="notarget; vr_hurt 500; wait36; restart; wait150; $E death done"
 COOP="vr_death_menu 0; coop 1; map e1m1; wait140; notarget; vr_hurt 500; wait110; +attack; wait3; -attack; wait140; $E coop done; coop 0; reset vr_death_menu"
 OFF="vr_flat_visor_boot_seq 0; vr_flat_visor_fx boot; wait90; $E off done; reset vr_flat_visor_boot_seq"
 SCRIPT="$START; $CHANGE; $DEATH; $COOP; $OFF; $E end"
 timeout 600 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -Clean -Out "$S/visorboot_strip.png" -QuitOn "visorboot_test: end" \
-    -Timeout 400 -Filter "^visor" -Script "$SCRIPT; toggleconsole; quit" > "$LOG" 2>&1
+    -Timeout 400 -Filter "^visor|boot_glitch =" -Script "$SCRIPT; toggleconsole; quit" > "$LOG" 2>&1
 python "$WT/Misc/quakevr/visorboot_check.py" "$LOG"

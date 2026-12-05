@@ -27047,3 +27047,25 @@ docs/vr-port/archive/CHECKLIST_REORG.md.
   cl_retire_ticks --dry 0 retired. vr_menu_path_check (vrcalibration) printed "0 found, 0 missing", the same with the map
   loaded: no menu row changed here, so not chased (one line for the coordinator: the check finds no {menu:} tokens in
   the base's vrcalibration). Table of every original line: scratch/cltidy10_table.txt.
+## visorglare: the flat visor's glass has no glare (branch agent/visorglare, 2026-12-06)
+
+His report (flat): "some light streaks at the top of the visor near the top left corner ... It looks like sort of like
+glare". They were the glass's reflection streak: two additive white quads (Shade::SoftEdge) from the top left towards
+the middle, drawn by drawGlass under `vr_flat_visor_frame` (toggling the sheen left them; toggling the frame took them).
+The panels' own glare was `vr_flat_visor_sheen` (0.5): each face brighter towards its top and a soft diagonal glint
+over it.
+- **Gone:** the streak (drawGlass takes no aspect now), the face's sheen (`face()` draws one colour), `glint()`,
+  `shownBox()`, the cvar `vr_flat_visor_sheen` and its Visor HUD Look row "Visor Sheen". It is in retiredCvars: a saved
+  line in an old config is ignored with a developer-only line (checked: no "Unknown command").
+- **Kept:** `vr_flat_visor_frame` (row "Visor Glass", 0..3) now drives the faint dark rim alone; the fog
+  (`vr_flat_visor_fog`) unchanged.
+- **Proof:** flat e1m1 shots (dark start, then r_fullbright): the amplified difference against the old build with the
+  sheen off shows only the two streaks gone (plus the scanlines' and hands' frame-to-frame motion). Scripts:
+  scratch/vg_shots.sh, vg_diff.py, vg_amp.py; images scratch/vg_before_crops.png, vg_after_crops.png, vg_before_amp.png,
+  vg_after_amp.png. menu_paths.txt regenerated (one row less).
+- **Tests:** visor_test 37/0, flathud 11/0, menu_layout 2/0 (VR 37, flat 38), menu_opts 17/0, menu_changed 4/0,
+  tunables_test 20/0 + 3/0 + 15/0, menu_paths current. visorboot_test 37/5 as on next: its 5 glitch-peak checks expect
+  0.6 but his promoted `vr_flat_visor_boot_glitch` is 2 (c1789a5b22, peak 1.0); untouched here.
+- **visorboot_check follows the glitch tunable:** visorboot_test.sh prints `tune flat_visor_boot_glitch` and the check
+  derives the peak from it (min(1, g) at the fade's start, from 0.9 g; g 0: no glitch at all), else from the
+  vr_tunables.inc default. origin/next df45630f0 (tree vgnext): 37/5, the same five glitch-peak checks; here 42/0.

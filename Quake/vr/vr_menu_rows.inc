@@ -15264,14 +15264,6 @@ QVR_SLIDER(vr_flat_visor_bevel,
            noExt,
            "The visor's frames lit from above, brighter on top and darker below, with a thin inner highlight. 0: flat "
            "(vr_flat_visor_bevel).")
-QVR_SLIDER(vr_flat_visor_sheen,
-           "Visor Sheen",
-           0.f,
-           3.f,
-           0.1f,
-           "%.1f",
-           noExt,
-           "The glass's sheen down each panel and a soft glint across it. 0: none (vr_flat_visor_sheen).")
 QVR_SLIDER(vr_flat_visor_glow_outer,
            "Visor Outer Glow",
            0.f,
@@ -15345,7 +15337,7 @@ QVR_SLIDER(vr_flat_visor_frame,
            0.1f,
            "%.1f",
            noExt,
-           "The visor's glass: a faint dark rim at the screen's edges and a reflection streak. 0: none (vr_flat_visor_frame).")
+           "The visor's glass: a faint dark rim at the screen's edges (no glare). 0: none (vr_flat_visor_frame).")
 QVR_SLIDER(vr_flat_visor_damage,
            "Visor Hit Glitch",
            0.f,
