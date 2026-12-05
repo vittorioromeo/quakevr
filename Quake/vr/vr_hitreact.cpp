@@ -22,7 +22,7 @@
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
-#include "vr_seat.hpp" // (vr_agarms_seat_share: the seat posing, the seats compared by its test)
+#include "vr_seat.hpp" // (seat-shared arm poses: the seat posing, the seats compared by its test)
 #include "Zancle/Math/Remainder.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -689,7 +689,7 @@ rigpose::Rigid gripRigidOf(const ArmedRig* a, int slot, int hand)
     const int kind = armedPoseKind(a);
     if (aggrip::autoUsed(kind, slot, hand))
     {
-        // (rigauto4, vr_agrunt_grip_handframe: the weapon's hotspots carried into this row's fist frame)
+        // (rigauto4, no grip row: the weapon's hotspots carried into this row's fist frame)
         rigpose::Rigid gripInFist;
         float          handLen = 1.f;
         if (agarms::restFist(static_cast<int>(a - armedRigs), hand == aggrip::Main ? 0 : 1, gripInFist, handLen))
@@ -1539,7 +1539,7 @@ SkinWork      skinWorks[maxSkinWorks];
 int           skinWorkN = 0;
 
 // vr_agarms_seat_test [frames] [shot] [solo] (armedarms; splitscreen, flat; Misc/quakevr/agarms_seat_test.sh): the
-// armed humanoids' arms posed once a frame for both seats (vr_agarms_seat_share). Once in a local coop game it joins
+// armed humanoids' arms posed once a frame for both seats (seat-shared arm poses). Once in a local coop game it joins
 // seat 2 (seat_join 1), waits for it and some armed humanoids drawn in both seats with their weapons (a give-up: FAIL
 // timed out), lets them settle, then for `frames` frames (default 120), after the last seat's relink, compares each
 // one's weapons as the two seats place them (place and turn), counts the poses shared and those posed again; prints the
@@ -1677,10 +1677,7 @@ void seatTestTick()
         if (st.settled == seatTestSettle)
         {
             st.start = armShareCount;
-            Con_Printf("agarms_seat_test: %d armed humanoids drawn in both seats; measuring %d frames (vr_agarms_seat_share %g)\n",
-                       n,
-                       st.frames,
-                       vr_agarms_seat_share.value);
+            Con_Printf("agarms_seat_test: %d armed humanoids drawn in both seats; measuring %d frames\n", n, st.frames);
         }
         return;
     }
@@ -1692,7 +1689,6 @@ void seatTestTick()
     const int        noted  = armShareCount.noted - st.start.noted;
     const int        shared = armShareCount.shared - st.start.shared;
     const int        unlike = armShareCount.unlike - st.start.unlike;
-    const bool       share  = vr_agarms_seat_share.value != 0.f;
     const SeatApart& sa     = st.apart[0];
     const SeatApart& so     = st.apart[1];
     Con_Printf(
@@ -1720,7 +1716,7 @@ void seatTestTick()
         // (one seat: nothing to share)
         t.check(shared == 0 && unlike == 0, "agarms_seat_test", va("one seat: shared %d, posed again %d", shared, unlike));
     }
-    else if (share)
+    else
     {
         // (the seats see nearly all alike: shared; some posed again where their drawn places differ, each seat's own
         // move lerp in a fight: 0.3-2.3% measured; the shared drawn exactly alike in both)
@@ -1733,10 +1729,6 @@ void seatTestTick()
         t.check(sa.place == 0.f && sa.turn == 0.f,
                 "agarms_seat_test",
                 va("the shared weapons apart %.4f units, %.4f degrees (want the same)", sa.place, sa.turn));
-    }
-    else
-    {
-        t.check(shared == 0, "agarms_seat_test", va("vr_agarms_seat_share 0 shared %d", shared));
     }
     if (st.shot)
     {
@@ -1821,7 +1813,7 @@ void relinkArms()
         int         pose1 = 0, pose2 = 0;
         float       blend = 0.f;
         drawnPoses(e, hdr, pose1, pose2, blend);
-        // (splitscreen, vr_agarms_seat_share: posed once a frame, by the first seat drawing it; its drawn arms are
+        // (splitscreen: posed once a frame, by the first seat drawing it; its drawn arms are
         // kept by its number, the seats' alike: a later seat seeing it alike places its weapons from that pose)
         const unsigned long long sig = poseSig(s, e, pose1, pose2, blend);
         if (relinkShared(s, e, sig))

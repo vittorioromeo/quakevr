@@ -842,7 +842,7 @@ Offset fromRigid(const rigpose::Rigid& r)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// rigauto4 (vr_agrunt_grip_handframe): the grips carried into each kind's fist frame (agarms::restFist).
+// rigauto4: the grips carried into each kind's fist frame (agarms::restFist), where a kind has no grip row.
 
 namespace
 {
@@ -939,12 +939,11 @@ constexpr FistRow fistGrips[] = {
 
 bool autoUsed(int kind, int slot, int hand)
 {
-    const int mode = static_cast<int>(vr_agrunt_grip_handframe.value);
-    if (mode <= 0 || kind < 0 || kind >= numKinds)
+    if (kind < 0 || kind >= numKinds)
     {
         return false;
     }
-    return mode >= 2 || (!hasRow(kind, allWeapons, hand) && (slot < 0 || !hasRow(kind, slot, hand)));
+    return !hasRow(kind, allWeapons, hand) && (slot < 0 || !hasRow(kind, slot, hand));
 }
 
 rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, float handLen)
@@ -1147,7 +1146,7 @@ QVR_DEBUG_CMD void adUnshareTest_f()
 // into the old hinge frame (restHand: the wrist to the middle, the elbow's hinge), places in hand lengths; per kind:
 // how far (degrees / units) his row is from no row (the rest weapon's frame), from the mean of the other tuned kinds'
 // rows carried back (hinge, fist: the transfer to a kind he has not tuned), from the grunt's row carried (hinge: the
-// gripFits way; fist), and from the shipped carried grip (fistGrips, what vr_agrunt_grip_handframe draws); then the
+// gripFits way; fist), and from the shipped carried grip (fistGrips, what a kind with no row draws); then the
 // mean row to paste into fistGrips. Ends with "handframe report: done".
 struct FrameSample
 {
@@ -1280,13 +1279,12 @@ void handframeReport_f()
 
 // vr_agrunt_grip_handframe_test (rigauto4): on every kind drawn so far, its hands' carried grips: the Seed from Hotspot
 // offset (autoOffset) lays the carried grip back (an All Weapons entry on its own; a weapon's own on its kind's row);
-// the setting off, nothing carried; at 1 his rows win (every kind ships All Weapons rows for its hands: none carried);
-// at 2 every hand carried. Leaves vr_agrunt_grip_handframe and his rows as they were. Ends "handframe test: N passed,
+// his rows win (every kind ships All Weapons rows for its hands: none carried). Leaves his rows as they were. Ends
+// "handframe test: N passed,
 // M failed" (none drawn: a failure).
 void handframeTest_f()
 {
     testkit::Tally t;
-    const float    was   = vr_agrunt_grip_handframe.value;
     int            drawn = 0;
     int            shot  = -1; // (the shotgun's slot: a weapon with a Grip hotspot)
     for (int s = 0; s < weapons::numSlots && shot < 0; s++)
@@ -1319,15 +1317,7 @@ void handframeTest_f()
                         "handframe test",
                         va("kind %d hand %d: the seeded shotgun entry on the kind's row is not the carried grip", k, hand));
             }
-            Cvar_SetValueQuick(&vr_agrunt_grip_handframe, 0.f);
-            t.check(!aggrip::autoUsed(k, shot, hand), "handframe test", va("kind %d hand %d: carried at 0", k, hand));
-            Cvar_SetValueQuick(&vr_agrunt_grip_handframe, 1.f);
-            t.check(!aggrip::autoUsed(k, shot, hand),
-                    "handframe test",
-                    va("kind %d hand %d: carried at 1 over his row", k, hand));
-            Cvar_SetValueQuick(&vr_agrunt_grip_handframe, 2.f);
-            t.check(aggrip::autoUsed(k, shot, hand), "handframe test", va("kind %d hand %d: not carried at 2", k, hand));
-            Cvar_SetValueQuick(&vr_agrunt_grip_handframe, was);
+            t.check(!aggrip::autoUsed(k, shot, hand), "handframe test", va("kind %d hand %d: carried over his row", k, hand));
         }
     }
     t.check(drawn > 0, "handframe test", "no armed kind drawn yet");

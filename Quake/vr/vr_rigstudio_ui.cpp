@@ -1910,7 +1910,7 @@ void poseDataWindow()
                     ImGui::SetTooltip(
                         "This entry set to the grip carried from the weapon's hotspots into this kind's\n"
                         "fist (its hand closed at rest): a start for a new kind's grip, to tune from.\n"
-                        "Settings: vr_agrunt_grip_handframe 1 uses it wherever a kind has no grip row.");
+                        "A kind with no grip row is drawn with it.");
                 }
                 ImGui::SameLine();
                 if (ImGui::Button("Print"))
