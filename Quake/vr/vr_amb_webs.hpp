@@ -15,6 +15,12 @@
 // - Torn by what passes through (you, your hands, monsters, shots, impacts): a hole where it went, the pieces round it
 //   flutter (vr_amb_webs_flutter) then hang; burnt by explosions and flames (a quick glow, then gone). Client state,
 //   from what this client sees (MP: the same on every client that saw the same things); a new map starts whole.
+// - Cut (webcut, his words 2026-12-05: "Cutting the moss is really cool ... Could we do something similar for grass and
+//   cobwebs?"): a held blade (VR, or the flat screen's melee swing) faster than vr_amb_webs_cut_speed cuts the threads
+//   it crosses: a slit along its path, the threads near it slack (they droop and sway from their other anchor), loose
+//   pieces drifting down and fading; through a web's middle it tears open. You, your hands and slow monsters press a
+//   web: it stretches, then the pressed threads snap (vr_amb_webs_body_stretch). The damage is kept for the map (a
+//   rebuild, Off and on: put back), not saved. The flies near a fresh tear scatter.
 // - vr_amb_webs_test, vr_amb_webs_info, vr_amb_webs_goto; Debug > Ambient > Cobwebs.
 #pragma once
 
@@ -40,7 +46,10 @@ void drawTranslucent();
 // An explosion (burn) or a shot's impact at `pos` (cl_tent.c): the webs within `radius` burnt, or torn where it hit.
 void hit(const glm::vec3& pos, float radius, bool burn);
 // Once a frame (vr_view.cpp, the hands posed): your hands tear the webs they go through.
+// Called before vr_grasshands.cpp's frame (the blades' points wanted from it).
 void handsFrame(bool valid, const glm::vec3& off, const glm::vec3& main);
+// webcut: the webs torn, cut or snapped in the last moment (vr_amb_flies.cpp: the flies near one scatter); the count.
+int recentTears(glm::vec3* out, int room);
 // Your hands this frame (vr_amb_flies.cpp: they scatter the flies); false if not posed.
 bool handPositions(glm::vec3 out[2]);
 // vr_amb_webs_test's steps, once a host frame.

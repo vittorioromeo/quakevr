@@ -42,10 +42,14 @@
 #include "tunables/vr_tunables_amb.hpp"
 
 #include "vr_api_render.h"
+#include "vr_flatplay.hpp"
+#include "vr_grasshands.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
+#include "vr_tunables_api.hpp"
+#include "vr_weapons.hpp"
 
 #include <stddef.h>
 
@@ -65,6 +69,17 @@ constexpr float BURN_GLOW   = 0.3f;  // s a strand glows before it is gone
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
 constexpr float TEAR_FADE   = 0.12f; // s the hole takes to open
 constexpr float LIGHT_FLOOR = 0.22f; // the least light on a web (1: full)
+// webcut (his words 2026-12-05: "Cutting the moss is really cool ... Could we do something similar for ... cobwebs?")
+constexpr int   MAX_CUTS    = 4;     // cuts and holes a web keeps (more: it is shredded already)
+constexpr int   CUT_GRID    = 8;     // a cut web's grid across (finer than whole ones: the slit and its slack)
+constexpr int   MAX_GRID    = 8;     // the largest grid across
+constexpr int   MAX_PIECES  = 48;    // loose pieces falling at once (the oldest goes)
+constexpr int   RECENT_MAX  = 8;     // tears remembered for the flies (vr_amb_flies.cpp scatters near them)
+constexpr float RECENT_TIME = 0.35f; // s a tear stays recent
+constexpr float FAST_MOVER  = 400.f; // u/s: a mover this fast (a shot, a flying gib) tears at once, no stretch
+constexpr float SLACK_FALL  = 0.3f;  // s cut threads take to fall slack
+constexpr float PIECE_FALL  = 22.f;  // u/s a loose piece of silk falls at most (it drifts down)
+constexpr float HAND_RADIUS = 4.f;   // a hand's size as a mover
 
 enum class Kind : za::U8
 {
@@ -74,6 +89,23 @@ enum class Kind : za::U8
     Count,
 };
 constexpr const char* KIND_NAMES[] = {"corner", "door frame", "beam gap"};
+
+// A cut through a web's threads (a blade's line across it) or a hole (a shot, a push that snapped them): the threads it
+// crosses are gone, those near it hang slack from their other anchor.
+struct Cut
+{
+    glm::vec3 a{0.f}; // its ends on the web's plane (a hole: a == b, its middle)
+    glm::vec3 b{0.f};
+    glm::vec3 dir{0.f};   // the way the cutter went (the flutter's way)
+    glm::vec3 perp{0.f};  // in the plane, across the line (the two sides part along it)
+    float     t{0.f};     // cl.time
+    float     lastT{0.f}; // cl.time the stroke last went on (one stroke over several frames: one line)
+    float     gap{0.f};   // a hole's radius
+    float     reach{0.f}; // how far from the line the threads go slack
+    float     slack{0.f}; // how far they droop
+    float     open{0.f};  // how far the two sides part
+    bool      hole{false};
+};
 
 struct Web
 {
@@ -95,6 +127,36 @@ struct Web
     float     burnT{-1.f}; // cl.time it caught fire (< 0 never)
     bool      gone{false}; // (burnt by a torch from the start: never shown)
     glm::vec3 burnAt{0.f};
+    za::U64   key{0}; // its corner and kind (the same web after a rebuild: its damage kept)
+    Cut       cuts[MAX_CUTS]{};
+    za::U8    cutCount{0};
+    // a push stretching it (you, a hand, a monster: it gives, then the threads snap)
+    float     strain{0.f};
+    glm::vec3 strainAt{0.f};
+    glm::vec3 strainDir{0.f};
+    float     strainMax{0.f}; // the most it stretched (vr_amb_webs_test)
+};
+
+// A loose piece of silk a cut sheds: it drifts down, lies, fades.
+struct Piece
+{
+    glm::vec3 pos{0.f};
+    glm::vec3 vel{0.f};
+    float     t{0.f}; // cl.time it came loose
+    float     floorZ{0.f};
+    float     size{3.f};
+    float     spin{0.f};
+    float     spinRate{1.f};
+    float     phase{0.f};
+    float     uv[2]{};
+    za::U8    cell{0};
+    za::U8    rgb[3]{};
+};
+
+struct Recent
+{
+    glm::vec3 at{0.f};
+    float     t{-100.f};
 };
 
 struct Mover
@@ -120,9 +182,20 @@ struct Stats
     za::U32 verts{0};
     za::U32 torn{0};
     za::U32 burnt{0};
-    double  buildMs{0.0};
-    double  frameMs{0.0}; // the last frame's CPU (tears, burns, the vertices)
-    double  frameMsAvg{0.0};
+    za::U32 cuts{0};        // blade cuts
+    za::U32 snaps{0};       // pushes that stretched a web till it snapped
+    za::U32 pieces{0};      // loose pieces shed
+    za::U32 trisCut{0};     // this frame: triangles of cut webs left out (the slits)
+    za::U32 trisCutWebs{0}; // and the cut webs' triangles in all
+    double  cutMs{0.0};     // the blades' sweeps against the webs (CPU, a frame, averaged)
+    // the last blade seen (vr_amb_webs_test's diagnostics)
+    int    bladeSlot{-2};
+    float  bladeSpeed{0.f}; // the fastest since cleared
+    float  bladeLen{0.f};
+    bool   bladeHeld{false};
+    double buildMs{0.0};
+    double frameMs{0.0}; // the last frame's CPU (tears, burns, the vertices)
+    double frameMsAvg{0.0};
 };
 
 struct State
@@ -150,6 +223,16 @@ struct State
     double                builtTime{0.0}; // cl.time of the build
     FrameLight            lights[WEB_LIGHTS]{};
     int                   lightCount{0};
+    // webcut: the blades' last ends, the loose pieces, the recent tears, the damage kept across rebuilds
+    glm::vec3       bladeA[2]{};
+    glm::vec3       bladeB[2]{};
+    int             bladeAt[2]{-10, -10}; // the host frame of each
+    Piece           pieces[MAX_PIECES]{};
+    int             pieceCount{0};
+    double          piecesTime{0.0};
+    Recent          recent[RECENT_MAX]{};
+    int             recentNext{0};
+    za::Vector<Web> kept; // every damaged web of this map, by key (a rebuild puts its damage back)
 };
 // seat-shared: one world's webs (splitscreen seats see the same torn and burnt webs; the movers are every seat's view).
 State st;
@@ -182,6 +265,12 @@ void clientReset()
 {
     st.builtModel = nullptr; // (a new map, a load: whole webs again)
     st.webs.clear();
+    st.kept.clear();
+    st.pieceCount = 0;
+    for (Recent& r : st.recent)
+    {
+        r = Recent{};
+    }
     st.lastPos.clear();
     st.lastFrame.clear();
     st.lastPlayer = false;
@@ -620,9 +709,80 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
            vr_amb_webs_beams.value * 409.f;
 }
 
+// ---- the damage kept for the map (webcut: a rebuild, Off and on again, a settings change put it back) ----------------
+
+[[nodiscard]] bool damaged(const Web& w)
+{
+    return w.tearT >= 0.f || w.burnT >= 0.f || w.gone || w.cutCount > 0;
+}
+
+void copyDamage(Web& to, const Web& from)
+{
+    to.tearT    = from.tearT;
+    to.tearAt   = from.tearAt;
+    to.tearR    = from.tearR;
+    to.tearDir  = from.tearDir;
+    to.burnT    = from.burnT;
+    to.gone     = from.gone;
+    to.burnAt   = from.burnAt;
+    to.cutCount = from.cutCount;
+    for (int i = 0; i < MAX_CUTS; ++i)
+    {
+        to.cuts[i] = from.cuts[i];
+    }
+}
+
+// The webs built now (this map's: a new map clears them first) into the kept list, by key.
+void keepDamage()
+{
+    for (const Web& w : st.webs)
+    {
+        if (!damaged(w))
+        {
+            continue;
+        }
+        bool found = false;
+        for (Web& k : st.kept)
+        {
+            if (k.key == w.key)
+            {
+                copyDamage(k, w);
+                found = true;
+                break;
+            }
+        }
+        if (!found)
+        {
+            st.kept.pushBack(w);
+        }
+    }
+}
+
+void restoreDamage()
+{
+    if (st.kept.empty())
+    {
+        return;
+    }
+    for (Web& w : st.webs)
+    {
+        for (const Web& k : st.kept)
+        {
+            if (k.key == w.key)
+            {
+                copyDamage(w, k);
+                st.stats.torn += w.tearT >= 0.f ? 1u : 0u;
+                st.stats.burnt += w.burnT >= 0.f && !w.gone ? 1u : 0u;
+                break;
+            }
+        }
+    }
+}
+
 void build(const qmodel_t* m)
 {
     const double t0 = Sys_DoubleTime();
+    keepDamage(); // (the same map built again: its torn, cut and burnt webs stay so)
     st.webs.clear();
     st.stats      = Stats{};
     st.builtModel = m;
@@ -778,8 +938,10 @@ void build(const qmodel_t* m)
         scratch.next.pushBack(scratch.head[static_cast<za::SizeT>(b)]);
         scratch.head[static_cast<za::SizeT>(b)] = static_cast<int>(st.webs.size());
         st.webs.pushBack(c.web);
+        st.webs.back().key = c.key ^ (static_cast<za::U64>(c.web.kind) << 61);
         ++st.stats.placed[static_cast<int>(c.web.kind)];
     }
+    restoreDamage();
 
     // The placement's hash (the same map and settings: the same webs on every client)
     za::U64 h = 1469598103934665603ull;
@@ -1049,17 +1211,154 @@ void ensureAtlas()
     return q;
 }
 
-void tear(Web& w, const glm::vec3& at, const glm::vec3& dir, const float radius)
+[[nodiscard]] float distToSegment(const glm::vec3& p, const glm::vec3& a, const glm::vec3& b)
 {
-    if (w.tearT >= 0.f || w.burnT >= 0.f)
+    const glm::vec3 ab = b - a;
+    const float     l2 = glm::dot(ab, ab);
+    const float     t  = l2 > 1e-6f ? za::clamp(glm::dot(p - a, ab) / l2, 0.f, 1.f) : 0.f;
+    return glm::length(a + ab * t - p);
+}
+
+[[nodiscard]] float cross2(const glm::vec2& a, const glm::vec2& b, const glm::vec2& c)
+{
+    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+[[nodiscard]] bool segmentsCross(const glm::vec2& a, const glm::vec2& b, const glm::vec2& c, const glm::vec2& d)
+{
+    const float d1 = cross2(c, d, a), d2 = cross2(c, d, b), d3 = cross2(a, b, c), d4 = cross2(a, b, d);
+    return ((d1 > 0.f) != (d2 > 0.f)) && ((d3 > 0.f) != (d4 > 0.f));
+}
+
+// Segment ab through triangle pqr (2D): an end inside it, or crossing one of its sides.
+[[nodiscard]] bool segmentCrossesTriangle(const glm::vec2& a,
+                                          const glm::vec2& b,
+                                          const glm::vec2& p,
+                                          const glm::vec2& q,
+                                          const glm::vec2& r)
+{
+    const auto inside = [&](const glm::vec2& x)
+    {
+        const float s0 = cross2(p, q, x), s1 = cross2(q, r, x), s2 = cross2(r, p, x);
+        return (s0 >= 0.f && s1 >= 0.f && s2 >= 0.f) || (s0 <= 0.f && s1 <= 0.f && s2 <= 0.f);
+    };
+    return inside(a) || inside(b) || segmentsCross(a, b, p, q) || segmentsCross(a, b, q, r) || segmentsCross(a, b, r, p);
+}
+
+void noteRecent(const glm::vec3& at)
+{
+    st.recent[st.recentNext] = Recent{at, static_cast<float>(cl.time)};
+    st.recentNext            = (st.recentNext + 1) % RECENT_MAX;
+}
+
+// A web's first damage (the stats, vr_amb_webs_test's "torn" checks)
+void markTorn(Web& w, const glm::vec3& at, const glm::vec3& dir, const float r)
+{
+    if (w.tearT >= 0.f)
     {
         return;
     }
     w.tearT   = static_cast<float>(cl.time);
     w.tearAt  = at;
-    w.tearR   = za::clamp(vr_amb_webs_hole.value, 0.f, 3.f) * w.radius + radius;
+    w.tearR   = r;
     w.tearDir = dir;
     ++st.stats.torn;
+}
+
+// A hole torn at `at` (a shot, a push that snapped the threads): `radius` the passer's size.
+void tear(Web& w, const glm::vec3& at, const glm::vec3& dir, const float radius)
+{
+    if (w.burnT >= 0.f || w.cutCount >= MAX_CUTS)
+    {
+        return;
+    }
+    const float r = za::clamp(vr_amb_webs_hole.value, 0.f, 3.f) * w.radius + radius;
+    for (int i = 0; i < w.cutCount; ++i)
+    {
+        if (w.cuts[i].hole && glm::length(w.cuts[i].a - at) < w.cuts[i].gap)
+        {
+            return; // (through a hole already there)
+        }
+    }
+    Cut& c = w.cuts[w.cutCount++];
+    c      = Cut{};
+    c.a    = at;
+    c.b    = at;
+    c.dir  = dir;
+    c.t    = static_cast<float>(cl.time);
+    c.gap  = r;
+    c.hole = true;
+    markTorn(w, at, dir, r);
+    noteRecent(at);
+}
+
+// A blade's line across web w from `a` to `b` (on its plane, inside it): the threads it crosses cut; through its middle
+// the web tears open (its halves fall slack), else the cut threads near the line droop from their other anchor.
+void spawnPieces(const Web& w, const glm::vec3& a, const glm::vec3& b, const glm::vec3& dir);
+void addCut(Web& w, const glm::vec3& a, const glm::vec3& b, const glm::vec3& dir)
+{
+    if (w.burnT >= 0.f)
+    {
+        return;
+    }
+    const float now = static_cast<float>(cl.time);
+    // (the same blade's next frame of one stroke: the line goes on)
+    for (int i = 0; i < w.cutCount; ++i)
+    {
+        Cut&        c    = w.cuts[i];
+        const float near = za::max(4.f, w.radius * 0.25f);
+        if (!c.hole && now - c.lastT < 0.1f && (distToSegment(a, c.a, c.b) < near || distToSegment(b, c.a, c.b) < near))
+        {
+            // (the line: the two of its ends and the new ones farthest apart)
+            const glm::vec3 pts[4]{c.a, c.b, a, b};
+            float           best = -1.f;
+            for (int p = 0; p < 4; ++p)
+            {
+                for (int q = p + 1; q < 4; ++q)
+                {
+                    if (glm::length(pts[q] - pts[p]) > best)
+                    {
+                        best = glm::length(pts[q] - pts[p]);
+                        c.a  = pts[p];
+                        c.b  = pts[q];
+                    }
+                }
+            }
+            const glm::vec3 across = glm::cross(w.n, c.b - c.a);
+            c.perp                 = glm::length(across) > 1e-4f ? glm::normalize(across) : c.perp;
+            c.lastT                = now;
+            if (distToSegment(w.centre, c.a, c.b) < w.radius * 0.3f) // (on through its middle now: it falls open)
+            {
+                const float slack = za::clamp(vr_amb_webs_cut_slack.value, 0.f, 4.f);
+                c.reach           = w.radius * 0.9f;
+                c.slack           = w.radius * 0.45f * slack;
+                c.open            = w.radius * 0.18f * slack;
+            }
+            return;
+        }
+    }
+    if (w.cutCount >= MAX_CUTS)
+    {
+        return;
+    }
+    const float slack      = za::clamp(vr_amb_webs_cut_slack.value, 0.f, 4.f);
+    const bool  middle     = distToSegment(w.centre, a, b) < w.radius * 0.3f;
+    Cut&        c          = w.cuts[w.cutCount++];
+    c                      = Cut{};
+    c.a                    = a;
+    c.b                    = b;
+    c.dir                  = dir;
+    const glm::vec3 across = glm::cross(w.n, b - a);
+    c.perp                 = glm::length(across) > 1e-4f ? glm::normalize(across) : glm::vec3{0.f, 0.f, 1.f};
+    c.t                    = now;
+    c.lastT                = now;
+    c.reach                = w.radius * (middle ? 0.9f : 0.45f);
+    c.slack                = w.radius * (middle ? 0.45f : 0.15f) * slack;
+    c.open                 = middle ? w.radius * 0.18f * slack : 1.2f;
+    markTorn(w, (a + b) * 0.5f, dir, 0.f);
+    ++st.stats.cuts;
+    noteRecent((a + b) * 0.5f);
+    spawnPieces(w, a, b, dir);
 }
 
 void burn(Web& w, const glm::vec3& from)
@@ -1078,16 +1377,65 @@ void burn(Web& w, const glm::vec3& from)
     return w.gone || (w.burnT >= 0.f && static_cast<float>(cl.time) - w.burnT > w.radius * 2.f / BURN_FRONT + BURN_GLOW);
 }
 
-// A mover's sweep this frame against every web near it: the first it goes through torn where it went.
-void sweep(const Mover& mv)
+// A slow passer (you, a hand, a walking monster) pressing on web w at its nearest point q: the web gives (stretches
+// along the push), and past vr_amb_webs_body_stretch the threads it presses snap (a hole its size).
+void press(Web& w, const Mover& mv, const glm::vec3& dir)
+{
+    const float s0 = glm::dot(mv.from - w.p[0], w.n);
+    const float s1 = glm::dot(mv.to - w.p[0], w.n);
+    // (its middle went through the web's plane this frame: where, and was that on the web)
+    const bool      crossed = (s0 > 0.f) != (s1 > 0.f);
+    const glm::vec3 through = crossed ? mv.from + (mv.to - mv.from) * (s0 / (s0 - s1)) : mv.to;
+    const glm::vec3 q       = nearestOnWeb(w, through);
+    const float     dist    = glm::length(q - through);
+    if (dist > mv.radius)
+    {
+        return;
+    }
+    for (int i = 0; i < w.cutCount; ++i)
+    {
+        const Cut& c = w.cuts[i];
+        if (c.hole ? glm::length(q - c.a) < c.gap * 0.9f : distToSegment(q, c.a, c.b) < mv.radius + 1.f)
+        {
+            return; // (going through a hole or a slit already there)
+        }
+    }
+    const float side = za::fabs(s0) > 0.01f ? (s0 > 0.f ? 1.f : -1.f) : (glm::dot(dir, w.n) > 0.f ? -1.f : 1.f);
+    // (over its face: how far the passer's front pressed past the web's rest; at an edge, how far into it; its middle
+    // through the web's face: the threads it pressed have snapped)
+    const bool  over = glm::length(q - (through - w.n * glm::dot(through - w.p[0], w.n))) < 0.5f;
+    const float push = over ? mv.radius - side * s1 : mv.radius - dist;
+    if (push > za::clamp(vr_amb_webs_body_stretch.value, 0.f, 64.f) || (crossed && over))
+    {
+        tear(w, q, dir, mv.radius);
+        ++st.stats.snaps;
+        w.strain = 0.f;
+        return;
+    }
+    if (push > w.strain)
+    {
+        w.strain    = push;
+        w.strainAt  = q;
+        w.strainDir = w.n * -side;
+        w.strainMax = za::max(w.strainMax, push);
+    }
+}
+
+// A mover's sweep this frame against every web near it: a fast one (a shot, a flying gib) tears each it goes through
+// where it went; a slow one (`gentle`: you, your hands, a walking monster) presses it (press: it stretches, then snaps).
+void sweep(const Mover& mv, const bool gentle = false)
 {
     const glm::vec3 d     = mv.to - mv.from;
     const float     len   = glm::length(d);
     const glm::vec3 dir   = len > 1e-3f ? d / len : glm::vec3{0.f, 0.f, -1.f};
     const int       steps = za::clamp(static_cast<int>(len / za::max(mv.radius, 1.f)) + 1, 1, 16);
+    if (gentle && vr_amb_webs_body_tear.value == 0.f)
+    {
+        return;
+    }
     for (Web& w : st.webs)
     {
-        if (w.tearT >= 0.f || w.burnT >= 0.f)
+        if (w.burnT >= 0.f || w.cutCount >= MAX_CUTS)
         {
             continue;
         }
@@ -1096,6 +1444,11 @@ void sweep(const Mover& mv)
         const float dc = glm::length(mv.from + dir * t - w.centre);
         if (dc > w.radius + mv.radius)
         {
+            continue;
+        }
+        if (gentle)
+        {
+            press(w, mv, dir);
             continue;
         }
         for (int s = 0; s <= steps; ++s)
@@ -1116,12 +1469,341 @@ void sweep(const Mover& mv)
     return m && m->type == mod_alias;
 }
 
+// ---- blades (webcut) ------------------------------------------------------------------------------------------------
+
+// A held blade: a weapon with a Blade hotspot, or a model named like one (the same rule as vr_amb_moss.cpp's).
+[[nodiscard]] bool bladeHeld(const int hand, const int slot)
+{
+    for (int i = 0; i < weapons::maxHotspots; ++i)
+    {
+        if (weapons::hotspot(slot, i).type == weapons::HotspotType::Blade)
+        {
+            return true;
+        }
+    }
+    const qmodel_t* m = weapons::heldModel(hand);
+    if (!m)
+    {
+        return false;
+    }
+    for (const char* word : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe"})
+    {
+        if (hasWord(m->name, word))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Segment [a, b] clipped to web w's outline (its plane's triangle or quad); false if none of it is inside.
+[[nodiscard]] bool clipToWeb(const Web& w, glm::vec3& a, glm::vec3& b)
+{
+    const int count = w.kind == Kind::Beam ? 4 : 3;
+    glm::vec3 mid{0.f};
+    for (int i = 0; i < count; ++i)
+    {
+        mid += w.p[i];
+    }
+    mid /= static_cast<float>(count);
+    float           t0 = 0.f, t1 = 1.f;
+    const glm::vec3 d = b - a;
+    for (int i = 0; i < count; ++i)
+    {
+        const glm::vec3 e0 = w.p[i], e1 = w.p[(i + 1) % count];
+        glm::vec3       in = glm::cross(w.n, e1 - e0);
+        if (glm::dot(in, mid - e0) < 0.f)
+        {
+            in = -in;
+        }
+        const float num = glm::dot(in, a - e0);
+        const float den = glm::dot(in, d);
+        if (za::fabs(den) < 1e-6f)
+        {
+            if (num < 0.f)
+            {
+                return false;
+            }
+            continue;
+        }
+        const float t = -num / den;
+        if (den > 0.f)
+        {
+            t0 = za::max(t0, t);
+        }
+        else
+        {
+            t1 = za::min(t1, t);
+        }
+    }
+    if (t1 - t0 < 1e-4f)
+    {
+        return false;
+    }
+    const glm::vec3 a0 = a;
+    a                  = a0 + d * t0;
+    b                  = a0 + d * t1;
+    return true;
+}
+
+// A blade's sweep this frame: its edge from (a0, b0) to (a1, b1). Each web the swept quad passes through is cut along
+// the line where it crossed the web's plane. The cuts made.
+int bladeSweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm::vec3& b1, const glm::vec3& vel)
+{
+    int made = 0;
+    if (vr_amb_webs_cut.value == 0.f)
+    {
+        return made;
+    }
+    const glm::vec3 lo  = glm::min(glm::min(a0, b0), glm::min(a1, b1));
+    const glm::vec3 hi  = glm::max(glm::max(a0, b0), glm::max(a1, b1));
+    const float     sp  = glm::length(vel);
+    const glm::vec3 dir = sp > 1e-3f ? vel / sp : glm::vec3{0.f, 0.f, -1.f};
+    const glm::vec3 quad[4]{a0, b0, b1, a1};
+    for (Web& w : st.webs)
+    {
+        if (w.burnT >= 0.f || burntOut(w))
+        {
+            continue;
+        }
+        const glm::vec3 c = glm::clamp(w.centre, lo, hi);
+        if (glm::length(c - w.centre) > w.radius)
+        {
+            continue;
+        }
+        // (where the quad's edges cross the plane)
+        glm::vec3 hit[4];
+        int       hits = 0;
+        for (int i = 0; i < 4 && hits < 4; ++i)
+        {
+            const glm::vec3& p   = quad[i];
+            const glm::vec3& q   = quad[(i + 1) % 4];
+            const float      sp0 = glm::dot(p - w.p[0], w.n);
+            const float      sq  = glm::dot(q - w.p[0], w.n);
+            if ((sp0 < 0.f) != (sq < 0.f))
+            {
+                hit[hits++] = p + (q - p) * (sp0 / (sp0 - sq));
+            }
+        }
+        if (hits < 2)
+        {
+            continue;
+        }
+        glm::vec3 a = hit[0], b = hit[1];
+        if (glm::length(b - a) < 0.5f || !clipToWeb(w, a, b))
+        {
+            continue;
+        }
+        addCut(w, a, b, dir);
+        ++made;
+    }
+    return made;
+}
+
+// Your hands' blades this frame (VR or the flat screen's melee swing: the hands as drawn, vr_grasshands.cpp's points).
+void bladesFrame()
+{
+    if (vr_amb_webs_cut.value == 0.f)
+    {
+        st.bladeAt[0] = st.bladeAt[1] = -10;
+        return;
+    }
+    const double t0 = Sys_DoubleTime();
+    for (int h = 0; h < 2; ++h)
+    {
+        constexpr int ROOM = 10;
+        float         at[ROOM * 3], rad[ROOM], vel[ROOM * 3], ha[3], hb[3];
+        int           slot = -2;
+        const int     n    = grass::grasshands::handPoints(h, at, rad, vel, ROOM, ha, hb, slot);
+        if (n < 2)
+        {
+            st.bladeAt[h] = -10;
+            continue;
+        }
+        float     fastest = 0.f;
+        glm::vec3 fastVel{0.f};
+        for (int i = 1; i < n; ++i)
+        {
+            const glm::vec3 v{vel[i * 3], vel[i * 3 + 1], vel[i * 3 + 2]};
+            if (glm::length(v) > fastest)
+            {
+                fastest = glm::length(v);
+                fastVel = v;
+            }
+        }
+        const glm::vec3 a{ha[0], ha[1], ha[2]}, b{hb[0], hb[1], hb[2]};
+        st.stats.bladeSlot  = slot;
+        st.stats.bladeSpeed = za::max(st.stats.bladeSpeed, fastest);
+        st.stats.bladeLen   = glm::length(b - a);
+        st.stats.bladeHeld  = slot >= 0 && bladeHeld(h, slot);
+        if (st.bladeAt[h] == host_framecount - 1 && slot >= 0 && fastest >= vr_amb_webs_cut_speed.value &&
+            glm::length(a - st.bladeA[h]) < 24.f && bladeHeld(h, slot)) // (a jump: a teleport, a new pose)
+        {
+            (void)bladeSweep(st.bladeA[h], st.bladeB[h], a, b, fastVel);
+        }
+        st.bladeA[h]  = a;
+        st.bladeB[h]  = b;
+        st.bladeAt[h] = host_framecount;
+    }
+    st.stats.cutMs = st.stats.cutMs * 0.95 + (Sys_DoubleTime() - t0) * 1000.0 * 0.05;
+}
+
+// ---- loose pieces ---------------------------------------------------------------------------------------------------
+
+// The atlas uv (in the web's cell, 0..1) at point p of web w (on its plane)
+[[nodiscard]] glm::vec2 uvAt(const Web& w, const glm::vec3& p)
+{
+    const auto bary = [&](const int i0, const int i1, const int i2, glm::vec3& out)
+    {
+        const glm::vec3 v0 = w.p[i1] - w.p[i0], v1 = w.p[i2] - w.p[i0], v2 = p - w.p[i0];
+        const float     d00 = glm::dot(v0, v0), d01 = glm::dot(v0, v1), d11 = glm::dot(v1, v1);
+        const float     d20 = glm::dot(v2, v0), d21 = glm::dot(v2, v1);
+        const float     den = d00 * d11 - d01 * d01;
+        if (za::fabs(den) < 1e-6f)
+        {
+            out = glm::vec3{1.f, 0.f, 0.f};
+            return;
+        }
+        const float v = (d11 * d20 - d01 * d21) / den;
+        const float u = (d00 * d21 - d01 * d20) / den;
+        out           = glm::vec3{1.f - v - u, v, u};
+    };
+    glm::vec3 k;
+    bary(0, 1, 2, k);
+    if (w.kind == Kind::Beam && k.z > 0.f && k.y < 0.f)
+    {
+        bary(0, 2, 3, k);
+        return w.uv[0] * k.x + w.uv[2] * k.y + w.uv[3] * k.z;
+    }
+    return w.uv[0] * k.x + w.uv[1] * k.y + w.uv[2] * k.z;
+}
+
+[[nodiscard]] glm::vec3 bakedLight(const Web& w);
+
+void spawnPieces(const Web& w, const glm::vec3& a, const glm::vec3& b, const glm::vec3& dir)
+{
+    const int count = za::clamp(static_cast<int>(vr_amb_webs_cut_pieces.value + 0.5f), 0, 8);
+    if (count == 0)
+    {
+        return;
+    }
+    const glm::vec3 lit = glm::max(bakedLight(w), glm::vec3{LIGHT_FLOOR}) * za::clamp(vr_amb_webs_bright.value, 0.f, 4.f);
+    const glm::vec3 down{0.f, 0.f, -1.f};
+    const float     drop = reach((a + b) * 0.5f, down, 1024.f);
+    for (int i = 0; i < count; ++i)
+    {
+        if (st.pieceCount >= MAX_PIECES)
+        {
+            for (int k = 1; k < MAX_PIECES; ++k)
+            {
+                st.pieces[k - 1] = st.pieces[k];
+            }
+            --st.pieceCount;
+        }
+        const za::U32 seed = hashU32(static_cast<za::U32>(w.key) ^ static_cast<za::U32>(w.key >> 32) ^
+                                     (static_cast<za::U32>(st.stats.pieces) * 0x9e3779b9u));
+        Piece&        p    = st.pieces[st.pieceCount++];
+        const float   f    = (static_cast<float>(i) + 0.5f) / static_cast<float>(count);
+        p                  = Piece{};
+        p.pos              = a + (b - a) * f;
+        p.vel              = dir * (10.f + 12.f * hash01(seed)) + glm::vec3{0.f, 0.f, 4.f};
+        p.t                = static_cast<float>(cl.time);
+        p.floorZ           = (a.z + b.z) * 0.5f - drop + 0.5f;
+        p.size             = (1.8f + 2.2f * hash01(seed ^ 0x51u)) * za::clamp(vr_amb_webs_size.value, 0.3f, 2.5f);
+        p.spin             = 6.283f * hash01(seed ^ 0x77u);
+        p.spinRate         = (hash01(seed ^ 0x99u) - 0.5f) * 3.f;
+        p.phase            = 6.283f * hash01(seed ^ 0x3au);
+        const glm::vec2 uv = uvAt(w, p.pos);
+        p.uv[0]            = za::clamp(uv.x, 0.1f, 0.9f);
+        p.uv[1]            = za::clamp(uv.y, 0.1f, 0.9f);
+        p.cell             = w.cell;
+        p.rgb[0]           = static_cast<za::U8>(za::clamp(lit.x * 0.5f, 0.f, 1.f) * 255.f);
+        p.rgb[1]           = static_cast<za::U8>(za::clamp(lit.y * 0.5f, 0.f, 1.f) * 255.f);
+        p.rgb[2]           = static_cast<za::U8>(za::clamp(lit.z * 0.5f, 0.f, 1.f) * 255.f);
+        ++st.stats.pieces;
+    }
+}
+
+// The pieces drift down (light: terminal speed PIECE_FALL, a sideways flutter), lie, fade (vr_amb_webs_cut_life).
+void piecesStep()
+{
+    const float dt   = static_cast<float>(za::clamp(cl.time - st.piecesTime, 0.0, 0.1));
+    st.piecesTime    = cl.time;
+    const float now  = static_cast<float>(cl.time);
+    const float life = za::clamp(vr_amb_webs_cut_life.value, 0.2f, 60.f);
+    int         keep = 0;
+    for (int i = 0; i < st.pieceCount; ++i)
+    {
+        Piece& p = st.pieces[i];
+        if (now - p.t > life)
+        {
+            continue;
+        }
+        if (p.pos.z > p.floorZ)
+        {
+            p.vel.x *= 1.f - za::min(dt * 2.5f, 1.f);
+            p.vel.y *= 1.f - za::min(dt * 2.5f, 1.f);
+            p.vel.z = za::max(p.vel.z - 60.f * dt, -PIECE_FALL);
+            p.pos += p.vel * dt;
+            p.spin += p.spinRate * dt;
+            p.pos.z = za::max(p.pos.z, p.floorZ);
+        }
+        st.pieces[keep++] = p;
+    }
+    st.pieceCount = keep;
+}
+
+// The pieces' quads (a flat scrap of the web's own texture, turning as it drifts, fading at the end).
+void piecesVertices()
+{
+    const float now  = static_cast<float>(cl.time);
+    const float life = za::clamp(vr_amb_webs_cut_life.value, 0.2f, 60.f);
+    const float a0   = za::clamp(vr_amb_webs_alpha.value, 0.f, 1.f);
+    for (int i = 0; i < st.pieceCount; ++i)
+    {
+        const Piece& p     = st.pieces[i];
+        const float  age   = now - p.t;
+        const float  alpha = a0 * (1.f - smooth(life - 1.f, life, age));
+        const bool   lying = p.pos.z <= p.floorZ + 0.01f;
+        const float  tilt  = lying ? 0.f : 0.9f + 0.4f * za::sin(age * 3.1f + p.phase);
+        const glm::vec3 sway = lying ? glm::vec3{0.f}
+                                     : glm::vec3{za::sin(age * 2.3f + p.phase), za::cos(age * 1.9f + p.phase), 0.f} * 2.f;
+        const glm::vec3 c = p.pos + sway;
+        const glm::vec3 u{za::cos(p.spin), za::sin(p.spin), 0.f};
+        const glm::vec3 side{-u.y, u.x, 0.f};
+        const glm::vec3 v = side * za::cos(tilt) + glm::vec3{0.f, 0.f, za::sin(tilt)};
+        const float     s = p.size;
+        const glm::vec3 q[4]{c - u * s - v * s, c + u * s - v * s, c + u * s + v * s, c - u * s + v * s};
+        const float     du = 0.12f;
+        float           uv[4][2];
+        cellUv(p.cell, p.uv[0] - du, p.uv[1] + du, uv[0]);
+        cellUv(p.cell, p.uv[0] + du, p.uv[1] + du, uv[1]);
+        cellUv(p.cell, p.uv[0] + du, p.uv[1] - du, uv[2]);
+        cellUv(p.cell, p.uv[0] - du, p.uv[1] - du, uv[3]);
+        const za::U8 al = static_cast<za::U8>(za::clamp(alpha, 0.f, 1.f) * 255.f);
+        for (const int k : {0, 1, 2, 0, 2, 3})
+        {
+            st.verts.pushBack(Vertex{{q[k].x, q[k].y, q[k].z}, {uv[k][0], uv[k][1]}, {p.rgb[0], p.rgb[1], p.rgb[2], al}});
+        }
+    }
+}
+
 // Everything that moved this frame through the webs: you (your body, your head, your hands), what you see moving
 // (monsters, other players, shots, gibs); and the flames near them.
 void tearsAndBurns(const glm::vec3& view)
 {
+    // (a push let go: the web springs back)
+    const float springDt = static_cast<float>(za::clamp(cl.time - cl.oldtime, 0.0, 0.1));
+    for (Web& w : st.webs)
+    {
+        if (w.strain > 0.f)
+        {
+            w.strain = w.strain > 0.05f ? w.strain * za::exp(-springDt * 14.f) : 0.f;
+        }
+    }
     if (vr_amb_webs_tear.value != 0.f)
     {
+        bladesFrame();
         // You: your head, and your body's box as three spheres
         if (cl.viewentity > 0 && cl.viewentity < cl_max_edicts)
         {
@@ -1131,9 +1813,9 @@ void tearsAndBurns(const glm::vec3& view)
             {
                 for (const float dz : {-12.f, 8.f, 26.f})
                 {
-                    sweep(Mover{st.lastBody + glm::vec3{0.f, 0.f, dz}, body + glm::vec3{0.f, 0.f, dz}, 14.f});
+                    sweep(Mover{st.lastBody + glm::vec3{0.f, 0.f, dz}, body + glm::vec3{0.f, 0.f, dz}, 14.f}, true);
                 }
-                sweep(Mover{st.lastHead, view, 6.f});
+                sweep(Mover{st.lastHead, view, 6.f}, true);
             }
             st.lastBody   = body;
             st.lastHead   = view;
@@ -1147,7 +1829,7 @@ void tearsAndBurns(const glm::vec3& view)
             {
                 if (glm::length(st.hands[h] - st.lastHands[h]) < 100.f)
                 {
-                    sweep(Mover{st.lastHands[h], st.hands[h], 4.f});
+                    sweep(Mover{st.lastHands[h], st.hands[h], HAND_RADIUS}, true);
                 }
             }
         }
@@ -1187,9 +1869,11 @@ void tearsAndBurns(const glm::vec3& view)
             const float     halfW = za::clamp(za::max(maxs.x - mins.x, maxs.y - mins.y) * 0.5f, 3.f, 32.f);
             const float     midZ  = (mins.z + maxs.z) * 0.5f;
             const float     halfH = za::max((maxs.z - mins.z) * 0.5f - halfW, 0.f);
+            const float     dtE   = static_cast<float>(za::max(cl.time - cl.oldtime, 1e-3));
+            const bool      slow  = glm::length(p - from) / dtE < FAST_MOVER;
             for (const float dz : {midZ - halfH, midZ + halfH})
             {
-                sweep(Mover{from + glm::vec3{0.f, 0.f, dz}, p + glm::vec3{0.f, 0.f, dz}, halfW});
+                sweep(Mover{from + glm::vec3{0.f, 0.f, dz}, p + glm::vec3{0.f, 0.f, dz}, halfW}, slow);
                 if (halfH <= 0.f)
                 {
                     break;
@@ -1290,7 +1974,7 @@ void buildVertices(const glm::vec3& view)
     const float     far    = za::clamp(vr_amb_webs_distance.value, 100.f, 8000.f);
     const float     now    = static_cast<float>(cl.time);
     const int       lv     = level();
-    const int       n      = lv == 1 ? 2 : lv == 2 ? 4 : 6; // (its grid: Low 2, Medium 4, High 6 across)
+    const int       nWhole = lv == 1 ? 2 : lv == 2 ? 4 : 6; // (its grid: Low 2, Medium 4, High 6 across; cut: CUT_GRID)
     const float     alpha0 = za::clamp(vr_amb_webs_alpha.value, 0.f, 1.f);
     const float     bright = za::clamp(vr_amb_webs_bright.value, 0.f, 4.f);
     const float     sway   = za::clamp(vr_amb_webs_sway.value, 0.f, 10.f);
@@ -1300,11 +1984,14 @@ void buildVertices(const glm::vec3& view)
     struct GridPoint
     {
         glm::vec3 pos;
+        glm::vec2 flat; // its rest place in the web's plane (a cut's slit: the triangles it crosses left out)
         float     u, v;
         za::U8    rgba[4];
     };
-    GridPoint grid[(6 + 1) * (6 + 1)];
+    GridPoint grid[(MAX_GRID + 1) * (MAX_GRID + 1)];
     int       nearLights[WEB_LIGHTS];
+    st.stats.trisCut     = 0;
+    st.stats.trisCutWebs = 0;
     for (Web& w : st.webs)
     {
         const float dist = glm::length(w.centre - view);
@@ -1330,8 +2017,13 @@ void buildVertices(const glm::vec3& view)
             }
         }
         const bool  quad    = w.kind == Kind::Beam;
-        const float tearAge = w.tearT >= 0.f ? now - w.tearT : -1.f;
+        const int   n       = w.cutCount > 0 ? za::max(nWhole, CUT_GRID) : nWhole;
         const float burnAge = w.burnT >= 0.f ? now - w.burnT : -1.f;
+        // (the plane's axes: the grid's rest places flat, for the slits)
+        const glm::vec3 ax   = glm::normalize(w.p[1] - w.p[0]);
+        const glm::vec3 ay   = glm::cross(w.n, ax);
+        const auto      flat = [&](const glm::vec3& q)
+        { return glm::vec2{glm::dot(q - w.p[0], ax), glm::dot(q - w.p[0], ay)}; };
         const float swayAmp = sway * za::min(w.radius * 0.03f, 1.2f) * (dist < 900.f ? 1.f : 0.f);
         // Its grid's points: a triangle's barycentric rows (i + j <= n), a quad's n+1 x n+1
         int count = 0;
@@ -1365,16 +2057,47 @@ void buildVertices(const glm::vec3& view)
                 p += w.n * (swayAmp * inner * za::sin(now * 0.9f + w.phase + (a - b) * 2.1f));
                 float     alpha = alpha0 * fade;
                 glm::vec3 glow{0.f};
-                if (tearAge >= 0.f)
+                for (int ci = 0; ci < w.cutCount; ++ci)
                 {
-                    const float d   = glm::length(rest - w.tearAt);
-                    const float cut = smooth(w.tearR * 0.75f, w.tearR * 1.05f, d);
-                    alpha *= 1.f + (cut - 1.f) * za::min(tearAge / TEAR_FADE, 1.f);
-                    const float nearHole = 1.f - smooth(w.tearR, w.tearR * 2.2f, d);
-                    const float env      = za::clamp(1.f - tearAge / flutT, 0.f, 1.f);
-                    p += (w.n + w.tearDir * 0.5f) *
-                         (nearHole * env * env * 2.5f * za::sin(tearAge * 13.f + d * 0.4f + w.phase));
-                    p += down * (nearHole * za::min(tearAge * 3.f, 1.f) * w.tearR * 0.3f);
+                    const Cut&  c   = w.cuts[ci];
+                    const float age = now - c.t;
+                    const float env = za::clamp(1.f - age / flutT, 0.f, 1.f);
+                    if (c.hole)
+                    {
+                        // A hole: the threads gone round it, those at its rim flutter, then hang lower
+                        const float d   = glm::length(rest - c.a);
+                        const float cut = smooth(c.gap * 0.75f, c.gap * 1.05f, d);
+                        alpha *= 1.f + (cut - 1.f) * za::min(age / TEAR_FADE, 1.f);
+                        const float nearHole = 1.f - smooth(c.gap, c.gap * 2.2f, d);
+                        p += (w.n + c.dir * 0.5f) *
+                             (nearHole * env * env * 2.5f * za::sin(age * 13.f + d * 0.4f + w.phase));
+                        p += down * (nearHole * za::min(age * 3.f, 1.f) * c.gap * 0.3f);
+                        continue;
+                    }
+                    // A cut: the threads near the line hang slack from their other anchor (they fall, bounce a little,
+                    // part from the line), flutter, then sway more than the whole web does
+                    const float d = distToSegment(rest, c.a, c.b);
+                    const float k = 1.f - smooth(0.f, c.reach, d);
+                    if (k <= 0.f)
+                    {
+                        continue;
+                    }
+                    const float fall = age >= SLACK_FALL ? 1.f : 1.f - (1.f - age / SLACK_FALL) * (1.f - age / SLACK_FALL);
+                    const float bounce = 1.f + 0.15f * za::exp(-age * 4.f) * za::sin(age * 16.f);
+                    const float side   = glm::dot(rest - c.a, c.perp) >= 0.f ? 1.f : -1.f;
+                    const float hang   = za::sqrt(za::max(inner, 0.f));
+                    p += c.perp * (side * c.open * k * fall);
+                    p += down * (c.slack * k * hang * fall * bounce);
+                    p += (w.n + c.dir * 0.5f) * (k * env * env * 1.8f * za::sin(age * 11.f + d * 0.5f + w.phase));
+                    p += w.n * (k * hang * (swayAmp + 0.4f) * 1.5f * za::sin(now * 1.4f + w.phase + d * 0.2f));
+                    alpha *= 1.f - 0.25f * k;
+                }
+                if (w.strain > 0.f)
+                {
+                    // Pressed: it gives along the push round where it is pressed, held at its anchors
+                    const float d = glm::length(rest - w.strainAt);
+                    const float k = 1.f - smooth(0.f, w.radius * 0.8f + 4.f, d);
+                    p += w.strainDir * (w.strain * k * za::sqrt(za::max(inner, 0.f)) * 1.2f);
                 }
                 if (burnAge >= 0.f)
                 {
@@ -1391,11 +2114,12 @@ void buildVertices(const glm::vec3& view)
                                   glow;
                 if (show)
                 {
-                    light = tearAge >= 0.f || burnAge >= 0.f ? glm::vec3{2.f, 0.2f, 0.2f} : glm::vec3{0.3f, 2.f, 0.3f};
+                    light = w.tearT >= 0.f || burnAge >= 0.f ? glm::vec3{2.f, 0.2f, 0.2f} : glm::vec3{0.3f, 2.f, 0.3f};
                     alpha = za::max(alpha, 0.9f);
                 }
                 GridPoint& g = grid[count++];
                 g.pos        = p;
+                g.flat       = flat(rest);
                 float cuv[2];
                 cellUv(show ? CELL_SPECK : w.cell, show ? 0.5f : uv.x, show ? 0.5f : uv.y, cuv); // (shown: solid)
                 g.u       = cuv[0];
@@ -1406,10 +2130,37 @@ void buildVertices(const glm::vec3& view)
                 g.rgba[3] = static_cast<za::U8>(za::clamp(alpha, 0.f, 1.f) * 255.f);
             }
         }
-        const auto emit = [&](const int k)
+        // (a cut's line, flat: the triangles it crosses are left out, a slit where its threads were)
+        glm::vec2 slitA[MAX_CUTS], slitB[MAX_CUTS];
+        int       slits = 0;
+        for (int ci = 0; ci < w.cutCount; ++ci)
         {
-            const GridPoint& g = grid[k];
-            st.verts.pushBack(Vertex{{g.pos.x, g.pos.y, g.pos.z}, {g.u, g.v}, {g.rgba[0], g.rgba[1], g.rgba[2], g.rgba[3]}});
+            if (!w.cuts[ci].hole)
+            {
+                slitA[slits]   = flat(w.cuts[ci].a);
+                slitB[slits++] = flat(w.cuts[ci].b);
+            }
+        }
+        const auto emit = [&](const int k0, const int k1, const int k2)
+        {
+            if (w.cutCount > 0)
+            {
+                ++st.stats.trisCutWebs;
+                for (int s = 0; s < slits; ++s)
+                {
+                    if (segmentCrossesTriangle(slitA[s], slitB[s], grid[k0].flat, grid[k1].flat, grid[k2].flat))
+                    {
+                        ++st.stats.trisCut;
+                        return;
+                    }
+                }
+            }
+            for (const int k : {k0, k1, k2})
+            {
+                const GridPoint& g = grid[k];
+                st.verts.pushBack(
+                    Vertex{{g.pos.x, g.pos.y, g.pos.z}, {g.u, g.v}, {g.rgba[0], g.rgba[1], g.rgba[2], g.rgba[3]}});
+            }
         };
         if (quad)
         {
@@ -1418,8 +2169,8 @@ void buildVertices(const glm::vec3& view)
                 for (int i = 0; i < n; ++i)
                 {
                     const int k = j * (n + 1) + i;
-                    emit(k), emit(k + 1), emit(k + n + 1);
-                    emit(k + 1), emit(k + n + 2), emit(k + n + 1);
+                    emit(k, k + 1, k + n + 1);
+                    emit(k + 1, k + n + 2, k + n + 1);
                 }
             }
         }
@@ -1433,16 +2184,17 @@ void buildVertices(const glm::vec3& view)
                 const int next = rowStart + len;
                 for (int i = 0; i < len - 1; ++i)
                 {
-                    emit(rowStart + i), emit(rowStart + i + 1), emit(next + i);
+                    emit(rowStart + i, rowStart + i + 1, next + i);
                     if (i < len - 2)
                     {
-                        emit(rowStart + i + 1), emit(next + i + 1), emit(next + i);
+                        emit(rowStart + i + 1, next + i + 1, next + i);
                     }
                 }
                 rowStart = next;
             }
         }
     }
+    piecesVertices();
     st.stats.verts = static_cast<za::U32>(st.verts.size());
 }
 
@@ -1461,6 +2213,7 @@ void frame()
     }
     const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     tearsAndBurns(view);
+    piecesStep();
     buildVertices(view);
     st.stats.frameMs    = (Sys_DoubleTime() - t0) * 1000.0;
     st.stats.frameMsAvg = st.stats.frameMsAvg * 0.95 + st.stats.frameMs * 0.05;
@@ -1469,6 +2222,8 @@ void frame()
 // The webs freed (the atlas kept while the flies draw with it: drawTranslucent frees it once both are off).
 void release()
 {
+    keepDamage();
+    st.pieceCount = 0;
     st.webs.clear();
     st.webs.shrinkToFit();
     st.verts.clear();
@@ -1484,7 +2239,8 @@ void release()
 
 [[nodiscard]] za::U32 bytes()
 {
-    return static_cast<za::U32>(st.webs.capacity() * sizeof(Web) + st.verts.capacity() * sizeof(Vertex)) +
+    return static_cast<za::U32>((st.webs.capacity() + st.kept.capacity()) * sizeof(Web) +
+                                st.verts.capacity() * sizeof(Vertex) + sizeof(st.pieces)) +
            (st.atlas != 0 ? static_cast<za::U32>(ATLAS_W * ATLAS_H * 4 * 4 / 3) : 0u);
 }
 
@@ -1510,6 +2266,15 @@ void info_f()
                st.stats.burnt,
                st.stats.frameMsAvg,
                static_cast<double>(bytes()) / (1024.0 * 1024.0));
+    Con_Printf(
+        "vr_amb_webs: %u blade cuts, %u snapped by a push, %u pieces shed (%d falling), blades' sweep %.4f ms a "
+        "frame, %u webs' damage kept\n",
+        st.stats.cuts,
+        st.stats.snaps,
+        st.stats.pieces,
+        st.pieceCount,
+        st.stats.cutMs,
+        static_cast<unsigned>(st.kept.size()));
 }
 
 // The web nearest `p` (with kind `k` unless -1), -1 if none.
@@ -1566,7 +2331,9 @@ void goto_f()
     }
     glm::vec3 at, ang;
     viewOf(st.webs[static_cast<za::SizeT>(i)], at, ang);
-    Cbuf_AddText(va("setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
+    // (inserted, not added: from a script or a scene the rest of its lines are already queued, and an added setpos ran
+    // only after them all)
+    Cbuf_InsertText(va("setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
     cl.viewangles[PITCH] = ang.x; // (the flat screen's view turned to it too)
     cl.viewangles[YAW]   = ang.y;
     Con_Printf("vr_amb_webs_goto: a %s web at (%.0f %.0f %.0f)\n",
@@ -1585,6 +2352,65 @@ void tearHere_f()
         Web& w = st.webs[static_cast<za::SizeT>(i)];
         tear(w, w.centre, w.n, 4.f);
     }
+}
+
+// A blade's stroke straight through web w: its edge along the plane's axis `along`, across the line `off` (a share of
+// its size) from its middle, from `depth` in front of the web to `depth` behind it. The cuts made.
+int strokeThrough(const Web& w, const float off, const float depth = 6.f)
+{
+    const glm::vec3 ax    = glm::normalize(w.p[1] - w.p[0]);
+    const glm::vec3 along = glm::cross(w.n, ax);
+    const glm::vec3 c     = w.centre + ax * (off * w.radius);
+    const glm::vec3 e     = along * (w.radius * 1.6f);
+    return bladeSweep(c + w.n * depth - e, c + w.n * depth + e, c - w.n * depth - e, c - w.n * depth + e, w.n * -300.f);
+}
+
+// vr_amb_webs_cut_nearest [off]: the nearest whole web cut by a blade's stroke `off` of its size from its middle (0:
+// through it: it tears open).
+void cutHere_f()
+{
+    const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const int       i = nearestWeb(view, -1, true);
+    if (i < 0)
+    {
+        Con_Printf("vr_amb_webs_cut_nearest: no whole web on this map\n");
+        return;
+    }
+    const float off = Cmd_Argc() > 1 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(1))), -0.9f, 0.9f) : 0.f;
+    Con_Printf("vr_amb_webs_cut_nearest: %d cut\n", strokeThrough(st.webs[static_cast<za::SizeT>(i)], off));
+}
+
+// vr_amb_webs_cut_bench [n]: n blade strokes in front of you against every web (the cost of a swing's sweep), the webs
+// and pieces as they were afterwards.
+void cutBench_f()
+{
+    const int n = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 1, 100000) : 2000;
+    frame();
+    const za::Vector<Web> saved      = st.webs;
+    const int             savedCount = st.pieceCount;
+    const Stats           savedStats = st.stats;
+    const glm::vec3       view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    int                   cuts = 0;
+    const double          t0   = Sys_DoubleTime();
+    for (int k = 0; k < n; ++k)
+    {
+        const float     f = static_cast<float>(k % 64) / 64.f * 6.283f;
+        const glm::vec3 c = view + glm::vec3{za::cos(f) * 30.f, za::sin(f) * 30.f, 0.f};
+        cuts += bladeSweep(c,
+                           c + glm::vec3{0.f, 0.f, 28.f},
+                           c + glm::vec3{4.f, 0.f, 0.f},
+                           c + glm::vec3{4.f, 0.f, 28.f},
+                           glm::vec3{300.f, 0.f, 0.f});
+    }
+    const double ms = (Sys_DoubleTime() - t0) * 1000.0;
+    st.webs         = saved;
+    st.pieceCount   = za::min(savedCount, st.pieceCount);
+    st.stats        = savedStats;
+    Con_Printf("vr_amb_webs_cut_bench: %d strokes against %u webs: %.3f us a stroke (%d cuts made, undone)\n",
+               n,
+               static_cast<unsigned>(saved.size()),
+               ms * 1000.0 / n,
+               cuts);
 }
 
 void burnHere_f()
@@ -1613,6 +2439,16 @@ enum class Step
     Torn,
     Walk,
     Walked,
+    CutGo,   // webcut: in front of a whole web
+    Cut,     // a blade's strokes: off a web's middle, through another's; Cut Off, Body Tear Off
+    CutLook, // the slit drawn, the slack fallen, the pieces drifting
+    SwingGo, // the mock's hand with the axe beside a whole web
+    Swing,   // swept across in front of it, the blade through it
+    Swung,
+    Restream,  // built again at High
+    Restream2, // and back at Medium: the damage kept
+    Restream3, // Off, then Medium again: kept
+    BurnGo,
     Burnt,
     Reload,
     Again,
@@ -1634,6 +2470,15 @@ struct Test
     glm::vec3      walkTo{0.f};
     int            walkStep{0};
     float          oldLevel{2.f};
+    za::U64        cutKey{0};
+    float          cutT{0.f};
+    int            cutCount{0};
+    float          pieceZ{0.f};
+    float          oldCut{1.f};
+    float          oldBody{1.f};
+    glm::vec3      swingFrom{0.f};
+    glm::vec3      swingTo{0.f};
+    za::U32        swingSnaps{0};
 };
 // seat-shared: one test at a time, the local game's (it loads maps).
 Test test;
@@ -1819,6 +2664,242 @@ void testFrame()
                 return;
             }
             check(test.web >= 0 && st.webs[static_cast<za::SizeT>(test.web)].tearT >= 0.f, "walking through a web tears it");
+            if (test.web >= 0)
+            {
+                const Web& w = st.webs[static_cast<za::SizeT>(test.web)];
+                check(w.strainMax > 0.5f && st.stats.snaps > 0,
+                      va("pushing through it stretched it first (%.1f u), then its threads snapped (%u snaps)",
+                         w.strainMax,
+                         st.stats.snaps));
+            }
+            testGo(Step::CutGo);
+            return;
+        case Step::CutGo:
+        {
+            test.web = nearestWeb(view, -1, true);
+            if (test.web >= 0)
+            {
+                glm::vec3 at, ang;
+                viewOf(st.webs[static_cast<za::SizeT>(test.web)], at, ang);
+                Cbuf_AddText(va("setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
+            }
+            testGo(test.web >= 0 ? Step::Cut : Step::BurnGo);
+            return;
+        }
+        case Step::Cut:
+        {
+            if (test.frames < 10)
+            {
+                return;
+            }
+            Web&          w      = st.webs[static_cast<za::SizeT>(test.web)];
+            const za::U32 pieces = st.stats.pieces;
+            const int     made   = strokeThrough(w, 0.5f);
+            check(made >= 1 && w.cutCount == 1 && !w.cuts[0].hole, va("a blade's stroke cuts a web (%d cut)", made));
+            if (w.cutCount == 1)
+            {
+                // (on the stroke's line: half its size out from the middle along the plane's first axis)
+                const glm::vec3 ax   = glm::normalize(w.p[1] - w.p[0]);
+                const float     offA = glm::dot(w.cuts[0].a - w.centre, ax) - 0.5f * w.radius;
+                const float     offB = glm::dot(w.cuts[0].b - w.centre, ax) - 0.5f * w.radius;
+                const float     len  = glm::length(w.cuts[0].b - w.cuts[0].a);
+                check(za::fabs(offA) < 0.5f && za::fabs(offB) < 0.5f && len > 1.f && len < w.radius * 2.5f,
+                      va("the cut along the blade's path, inside the web (%.2f, %.2f off, %.1f long)", offA, offB, len));
+                check(w.cuts[0].open < 2.f, "off its middle: a slit, the web not fallen open");
+                test.cutKey   = w.key;
+                test.cutT     = w.cuts[0].t;
+                test.cutCount = w.cutCount;
+            }
+            check(st.stats.pieces > pieces && st.pieceCount > 0, va("the cut sheds pieces (%u)", st.stats.pieces - pieces));
+            test.pieceZ = st.pieceCount > 0 ? st.pieces[st.pieceCount - 1].pos.z : 0.f;
+            glm::vec3 recent[4];
+            check(recentTears(recent, 4) > 0, "a fresh tear for the flies to scatter from");
+            // Through another web's middle: it falls open
+            const int other = nearestWeb(w.centre, -1, true);
+            if (other >= 0)
+            {
+                Web& o = st.webs[static_cast<za::SizeT>(other)];
+                (void)strokeThrough(o, 0.f);
+                check(o.cutCount == 1 && o.cuts[0].open > 2.f, "a cut through a web's middle tears it open");
+            }
+            // Cut Off: a blade's stroke cuts nothing; Body Tear Off: a slow push neither stretches nor tears
+            test.oldCut  = vr_amb_webs_cut.value;
+            test.oldBody = vr_amb_webs_body_tear.value;
+            tunableSet(tunableIndex("vr_amb_webs_cut"), "0");
+            tunableSet(tunableIndex("vr_amb_webs_body_tear"), "0");
+            const int third = nearestWeb(w.centre + glm::vec3{0.f, 0.f, 1.f}, -1, true);
+            if (third >= 0)
+            {
+                Web& t3 = st.webs[static_cast<za::SizeT>(third)];
+                check(strokeThrough(t3, 0.f) == 0 && t3.cutCount == 0, "Cut by Blades Off: a stroke cuts nothing");
+                sweep(Mover{t3.centre + t3.n * 6.f, t3.centre + t3.n * 3.f, 4.f}, true);
+                check(t3.strain == 0.f && t3.cutCount == 0, "Body and Hands Tear Off: a push does nothing");
+            }
+            tunableSet(tunableIndex("vr_amb_webs_cut"), va("%g", static_cast<double>(test.oldCut)));
+            tunableSet(tunableIndex("vr_amb_webs_body_tear"), va("%g", static_cast<double>(test.oldBody)));
+            testGo(Step::CutLook);
+            return;
+        }
+        case Step::CutLook:
+        {
+            if (test.frames < static_cast<int>(SLACK_FALL * 72.f) + 20)
+            {
+                return;
+            }
+            check(st.stats.trisCut > 0 && st.stats.trisCut * 3 < st.stats.trisCutWebs,
+                  va("only the crossed threads cut: %u of the cut webs' %u triangles left out",
+                     st.stats.trisCut,
+                     st.stats.trisCutWebs));
+            check(st.pieceCount > 0 && st.pieces[st.pieceCount - 1].pos.z < test.pieceZ - 2.f,
+                  va("its pieces drift down (%.1f u)",
+                     st.pieceCount > 0 ? test.pieceZ - st.pieces[st.pieceCount - 1].pos.z : 0.f));
+            testGo(Step::SwingGo);
+            return;
+        }
+        case Step::SwingGo:
+        {
+            // The real path: the mock's hand holding the axe, swept across in front of a web, its blade through it
+            if (test.frames == 1)
+            {
+                test.web = nearestWeb(view, -1, true);
+                if (test.web < 0)
+                {
+                    testGo(Step::Swung);
+                    return;
+                }
+                const Web& w = st.webs[static_cast<za::SizeT>(test.web)];
+                glm::vec3  at, ang;
+                viewOf(w, at, ang);
+                if (flatplay::active())
+                {
+                    // (the flat screen: you close in front of it, at its height, the axe swung at it)
+                    const glm::vec3 eye = w.centre + w.n * 18.f;
+                    const glm::vec3 d   = w.centre - eye;
+                    at                  = eye - glm::vec3{0.f, 0.f, 22.f};
+                    ang                 = glm::vec3{-za::atan2(d.z, za::sqrt(d.x * d.x + d.y * d.y)) * 57.29578f,
+                                                    za::atan2(d.y, d.x) * 57.29578f,
+                                                    0.f};
+                }
+                Cbuf_AddText(va("+grabright\nvr_mock_button main grip 1\nimpulse 152\nsetpos %.1f %.1f %.1f %.1f %.1f 0\n",
+                                at.x,
+                                at.y,
+                                at.z,
+                                ang.x,
+                                ang.y));
+                // (a chop through its middle: the axe's edge crosses the web a little before the hand, which then
+                // goes through the slit it made)
+                test.swingFrom = w.centre + w.n * 14.f;
+                test.swingTo   = w.centre - w.n * 10.f;
+                return;
+            }
+            if (test.frames < 60)
+            {
+                st.lastPlayer     = false; // (the teleport is no walk through the webs)
+                st.lastHandsValid = false;
+                if (!flatplay::active())
+                {
+                    Cbuf_AddText(
+                        va("vr_mock_hand_to main %.1f %.1f %.1f\n", test.swingFrom.x, test.swingFrom.y, test.swingFrom.z));
+                }
+                return;
+            }
+            test.swingSnaps = st.stats.snaps;
+            test.walkStep   = 0;
+            testGo(Step::Swing);
+            return;
+        }
+        case Step::Swing:
+        {
+            if (flatplay::active())
+            {
+                // The flat screen's melee swing (attack held a moment)
+                Cbuf_AddText(test.walkStep == 0 ? "+attack\n" : test.walkStep == 6 ? "-attack\n" : "");
+                if (++test.walkStep > 60)
+                {
+                    testGo(Step::Swung);
+                }
+                return;
+            }
+            const float     t = static_cast<float>(test.walkStep) / 12.f;
+            const glm::vec3 p = test.swingFrom + (test.swingTo - test.swingFrom) * za::min(t, 1.f);
+            Cbuf_AddText(va("vr_mock_hand_to main %.1f %.1f %.1f\n", p.x, p.y, p.z));
+            if (++test.walkStep > 16)
+            {
+                testGo(Step::Swung);
+            }
+            return;
+        }
+        case Step::Swung:
+        {
+            if (test.web >= 0)
+            {
+                const Web&      w       = st.webs[static_cast<za::SizeT>(test.web)];
+                const glm::vec3 hand    = st.hands[1];
+                bool            anyLine = false;
+                for (int i = 0; i < w.cutCount; ++i)
+                {
+                    anyLine = anyLine || !w.cuts[i].hole;
+                }
+                // (VR: a chop, the blade first, the hand through its slit; flat: the melee swing cuts it)
+                const bool ok = flatplay::active() ? anyLine
+                                                   : w.cutCount >= 1 && w.cutCount <= 2 && !w.cuts[0].hole &&
+                                                         st.stats.snaps == test.swingSnaps;
+                check(ok,
+                      va("the hand's axe swung through a web cuts it, no hole (%d cuts, %s; held %s; blade %s slot %d "
+                         "%s, %.0f u long, %.0f u/s; its ends %.1f / %.1f off the web's plane, the hand %.1f)",
+                         static_cast<int>(w.cutCount),
+                         w.cutCount > 0 && w.cuts[0].hole ? "a hole" : "a line",
+                         weapons::heldModel(1) ? weapons::heldModel(1)->name : "nothing",
+                         st.bladeAt[1] >= host_framecount - 1 ? "seen" : "not seen",
+                         st.stats.bladeSlot,
+                         st.stats.bladeHeld ? "a blade" : "no blade",
+                         st.stats.bladeLen,
+                         st.stats.bladeSpeed,
+                         glm::dot(st.bladeA[1] - w.p[0], w.n),
+                         glm::dot(st.bladeB[1] - w.p[0], w.n),
+                         glm::dot(hand - w.p[0], w.n)));
+            }
+            Cbuf_AddText("-grabright\nvr_mock_button main grip 0\n");
+            Cvar_SetValueQuick(&vr_amb_webs, 3.f);
+            testGo(Step::Restream);
+            return;
+        }
+        case Step::Restream:
+        case Step::Restream2:
+        case Step::Restream3:
+        {
+            if (test.frames < 3)
+            {
+                return;
+            }
+            if (test.step == Step::Restream)
+            {
+                check(st.builtLevel == 3, "the webs built again at High");
+                Cvar_SetValueQuick(&vr_amb_webs, 2.f);
+                testGo(Step::Restream2);
+                return;
+            }
+            const Web* found = nullptr;
+            for (const Web& w : st.webs)
+            {
+                found = w.key == test.cutKey ? &w : found;
+            }
+            check(found && found->cutCount == test.cutCount && found->cuts[0].t == test.cutT,
+                  test.step == Step::Restream2 ? "built again (High, then Medium): the cut web still cut"
+                                               : "Cobwebs Off and on again: the cut web still cut");
+            if (test.step == Step::Restream2)
+            {
+                Cvar_SetValueQuick(&vr_amb_webs, 0.f);
+                release(); // (as the draw does with Cobwebs Off)
+                check(st.webs.empty(), "Cobwebs Off: the webs freed");
+                Cvar_SetValueQuick(&vr_amb_webs, 2.f);
+                testGo(Step::Restream3);
+                return;
+            }
+            testGo(Step::BurnGo);
+            return;
+        }
+        case Step::BurnGo:
             // An explosion beside another: burnt, then gone
             test.burnWeb = nearestWeb(view, -1, true);
             if (test.burnWeb >= 0)
@@ -1854,10 +2935,13 @@ void testFrame()
 void init()
 {
     Cmd_AddCommand("vr_amb_webs_info", info_f);
-    Cmd_AddCommand("vr_amb_webs_goto", goto_f);     // vr_amb_webs_goto [kind: 0 corner, 1 door frame, 2 beam gap]
-    Cmd_AddCommand("vr_amb_webs_tear", tearHere_f); // the nearest whole web torn through its middle
-    Cmd_AddCommand("vr_amb_webs_burn", burnHere_f); // the nearest web set on fire
-    Cmd_AddCommand("vr_amb_webs_test", test_f);     // vr_amb_webs_test [map]
+    Cmd_AddCommand("vr_amb_webs_goto", goto_f); // vr_amb_webs_goto [kind: 0 corner, 1 door frame, 2 beam gap]
+    // (not vr_amb_webs_tear / _burn: those are tunables' names, a command of the same name never registers)
+    Cmd_AddCommand("vr_amb_webs_tear_nearest", tearHere_f); // the nearest whole web torn through its middle
+    Cmd_AddCommand("vr_amb_webs_burn_nearest", burnHere_f); // the nearest web set on fire
+    Cmd_AddCommand("vr_amb_webs_cut_nearest", cutHere_f); // vr_amb_webs_cut_nearest [off]: a blade's stroke through it
+    Cmd_AddCommand("vr_amb_webs_cut_bench", cutBench_f);  // vr_amb_webs_cut_bench [n]: a swing's sweep's cost
+    Cmd_AddCommand("vr_amb_webs_test", test_f);           // vr_amb_webs_test [map]
 }
 
 void prepare()
@@ -1906,8 +2990,28 @@ void hit(const glm::vec3& pos, const float radius, const bool burnIt)
     }
 }
 
+int recentTears(glm::vec3* out, const int room)
+{
+    int         n   = 0;
+    const float now = static_cast<float>(cl.time);
+    for (const Recent& r : st.recent)
+    {
+        if (n < room && now - r.t >= 0.f && now - r.t < RECENT_TIME)
+        {
+            out[n++] = r.at;
+        }
+    }
+    return n;
+}
+
 void handsFrame(const bool valid, const glm::vec3& off, const glm::vec3& main)
 {
+    // (before vr_grasshands.cpp's frame: the blades' points wanted with the grass and the moss off; the moss's draw
+    // sets the flag for itself later in the frame)
+    if (level() != 0 && vr_amb_webs_tear.value != 0.f && vr_amb_webs_cut.value != 0.f)
+    {
+        grass::grasshands::alsoWanted(true);
+    }
     st.handsValid = valid;
     st.handsAt    = host_framecount;
     st.hands[0]   = off;
@@ -1989,7 +3093,13 @@ const char* pageLine(const int line)
                       st.stats.frameMsAvg,
                       static_cast<double>(bytes()) / (1024.0 * 1024.0));
         default:
-            return va("Torn: %u; burnt: %u; placed in %.1f ms", st.stats.torn, st.stats.burnt, st.stats.buildMs);
+            return va("Torn: %u (cut %u, snapped %u); burnt: %u; pieces %d; placed in %.1f ms",
+                      st.stats.torn,
+                      st.stats.cuts,
+                      st.stats.snaps,
+                      st.stats.burnt,
+                      st.pieceCount,
+                      st.stats.buildMs);
     }
 }
 

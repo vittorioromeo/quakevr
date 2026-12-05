@@ -3737,6 +3737,13 @@ QVR_TUNABLE(vr_amb_webs_tear, "1") // cobwebs: you, monsters and shots passing t
 QVR_TUNABLE(vr_amb_webs_hole, "0.45") // cobwebs: the hole a pass tears, as a share of the web's size (plus the passer's size)
 QVR_TUNABLE(vr_amb_webs_flutter, "2.5") // s: torn pieces flutter this long, then hang still
 QVR_TUNABLE(vr_amb_webs_burn, "120") // units: an explosion burns the webs this near it; flames (a burning body, a torch, a fireball) burn those within a third of it
+QVR_TUNABLE(vr_amb_webs_cut, "1") // cobwebs (webcut): a held blade swung through a web cuts the threads it crosses (0: blades press and tear as hands do)
+QVR_TUNABLE(vr_amb_webs_cut_speed, "50") // u/s: a blade moving faster than this cuts a web's threads (slower: it presses as a hand does)
+QVR_TUNABLE(vr_amb_webs_cut_slack, "1") // cobwebs: how far cut threads droop and a web cut through its middle falls open, times
+QVR_TUNABLE(vr_amb_webs_cut_pieces, "3") // cobwebs: loose pieces of silk a cut sheds (0 none; 48 falling at most)
+QVR_TUNABLE(vr_amb_webs_cut_life, "4") // s: a loose piece drifts down, lies, and has faded by this
+QVR_TUNABLE(vr_amb_webs_body_tear, "1") // cobwebs: you, your hands and slow monsters pushing through a web stretch it, then its threads snap (0: they pass through)
+QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a push before its threads snap (more: tougher webs)
 QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
 QVR_TUNABLE(vr_amb_flies_count, "1") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)

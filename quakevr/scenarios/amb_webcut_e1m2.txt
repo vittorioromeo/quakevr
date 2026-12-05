@@ -1,0 +1,10 @@
+# amb_webcut_e1m2: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Cutting cobwebs: e1m2's first hall, in front of a web, the axe in hand
+map e1m2
+god
+notarget
+cmd vr_flashlight 1
+cmd vr_flashlight_toggle
+cmd impulse 152
+cmd vr_amb_webs_goto
+hint A cobweb in front of you (noclip on: noclip 0 to walk). Swing the axe through it: a slit where the blade went, the cut threads droop and sway, a few scraps drift down and fade; swing through its middle and it falls open. Push a hand or walk slowly into another: it gives, then the threads snap. Debug > Ambient > Cobwebs and Flies: Cut the Nearest, Show Them.

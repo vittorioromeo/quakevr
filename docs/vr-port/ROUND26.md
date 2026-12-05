@@ -24742,3 +24742,45 @@ crosshair is exactly between two buttons, the hand is placed very close to the p
 - **Open**: standing 24 out (the hand reaches the faces) the strafe presses the campaign buttons (the hand lets go after
   each press, by design) and the campaign switch stalled the test's slow pass; not this note's case. His Button Press
   offsets (tunables.cfg) untouched.
+
+## webcut: cobwebs cut by blades, stretched then snapped by a push, the damage kept for the map (branch agent/webcut, 2026-12-05)
+
+His words: "Cutting the moss is really cool ... Could we do something similar for grass and cobwebs?" (the grass: grasscut).
+All in `Quake/vr/vr_amb_webs.cpp` (the moss untouched; its blade rule copied as `bladeHeld`, for the coordinator to share).
+
+- **Blade cut**: each frame each hand's held thing (vr_grasshands.cpp's `handPoints`: VR hands, and the flat screen's hands
+  as drawn, so the flat melee swing too) that is a blade (a Blade hotspot or a blade-named model) moving faster than
+  `vr_amb_webs_cut_speed` (50 u/s) sweeps a quad from last frame's edge to this frame's; where it crosses a web's plane,
+  clipped to the web's outline, is the cut's line. One stroke over several frames extends one line (merged within 0.1 s
+  and a quarter of the web's size). Up to 4 cuts/holes a web. Drawn: a cut web's grid is 8 across; the triangles the line
+  crosses are left out (a slit); the grid points within its reach droop (`vr_amb_webs_cut_slack`), part from the line,
+  bounce once, flutter for `vr_amb_webs_flutter`, then sway more than whole threads; a line within 0.3 of the web's size
+  of its middle tears it open (reach 0.9, droop 0.45, the halves part 0.18 of its size). A cut sheds
+  `vr_amb_webs_cut_pieces` (3) scraps of the web's own texture that drift down (at most 22 u/s, a sideways flutter,
+  turning), lie, and fade by `vr_amb_webs_cut_life` (4 s); 48 at most (the oldest goes). All in the webs' one draw.
+- **Body and hand tear**: you (three spheres, head), your hands and monsters slower than 400 u/s now press a web instead of
+  tearing it at once: it bulges along the push round where it is pressed (held at its anchors), and when the press passes
+  `vr_amb_webs_body_stretch` (8 u) or the passer's middle goes through its face, the threads snap (a hole, the old tear's
+  look); let go, it springs back. A hand going through a slit or hole passes. Shots and flying gibs tear at once as before.
+- **Kept for the map**: every web now has a key (its corner and kind); a rebuild (level or placement tunables) and Cobwebs
+  Off take the damaged webs into a kept list, and a build puts their damage back; a new map or a load clears it. Not saved.
+- **Flies**: `ambwebs::recentTears` (the last 0.35 s); a swarm within twice `vr_amb_flies_scatter` of one scatters.
+- **Tunables** (Graphics > Ambient > Cobwebs > Cut): Cut by Blades, Blade Speed, Slack, Pieces, Piece Lifetime, Body and
+  Hands Tear, Body Tear: Strength. Debug > Ambient > Cobwebs and Flies: Cut the Nearest (through / off its middle), Cut
+  Bench. The old Tear/Burn the Nearest rows ran `vr_amb_webs_tear`/`_burn`, the tunables' own names (a command of that
+  name never registered): now `vr_amb_webs_tear_nearest` / `_burn_nearest`.
+- **Test** `vr_amb_webs_test` (e1m2) 28/0 VR, flat (`-flatscreenmode`), `vr_stereo_single 1` and `-glescompat`: the old
+  checks plus: pushing through stretched it first (4.2 u), then snapped; a stroke cuts one line along its path inside the
+  web, a slit not torn open, 3 pieces; a stroke through another's middle tears it open; Cut Off cuts nothing, Body Tear Off
+  does nothing; drawn: only the crossed threads cut (16 of the cut webs' 128 triangles left out); the pieces drift down;
+  built again at High and back, and Off and on: the cut web still cut; the mock's hand chopping the axe through a web
+  (VR) / the flat melee swing (flat) cuts it, no hole. `vr_amb_flies_test` 8/0. Scene `amb_webcut_e1m2` (axe in hand,
+  in front of a web).
+- **Cost** (release, no LTO, not exclusive: his game may have been up): `vr_amb_webs_cut_bench 5000`: 0.22 us a blade
+  stroke against e1m2's 186 webs (a box test each; a cut a few us more); the webs' frame CPU 0.018-0.020 ms with two cut
+  webs drawn (as before: 0.010-0.023); nothing while no blade is held but one float per web for the push's spring-back.
+  Memory: a web 432 bytes (was ~150): e1m2's 186 webs 80 KB, the pieces 3 KB.
+- **Open**: an LTO `--exclusive` timing not taken; review shots not kept (a console script's `vr_amb_webs_goto` did not
+  move the flat view; the test's own goto does); a VR chop can leave 2 lines (the blade nearly flat to the web: its
+  crossing jumps), accepted by the test (at most 2, no hole); webs are not chunk-streamed, so "re-stream" here is the
+  rebuild.
