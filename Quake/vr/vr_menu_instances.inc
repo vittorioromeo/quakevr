@@ -281,7 +281,6 @@ void qvr::menu::worldDraw(int panel, int page, float (&transform)[4], bool held)
     for (int pass = 0; pass < 2; pass++)
     {
         worldRows.count = 0;
-        worldRows.title = -1;
         worldCentreX    = centre;
         drawnInstance   = worldSlot(panel);
         M_DrawPanel();
@@ -292,7 +291,7 @@ void qvr::menu::worldDraw(int panel, int page, float (&transform)[4], bool held)
         bool  any = false;
         for (int i = 0; i < worldRows.count; i++)
         {
-            if (i == worldRows.title)
+            if (worldRows.centred[i])
             {
                 continue;
             }

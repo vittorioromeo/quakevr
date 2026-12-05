@@ -260,6 +260,7 @@ struct BindPanelRow
     const char* action{""};
     const char* keys[2]{"", ""};
     const void* glyphs[2]{nullptr, nullptr}; // a key's glyph (nullptr: its cap, `keys`)
+    const void* icons[2]{nullptr, nullptr};  // keycaps: a mouse button's icon, drawn before its cap
     bool        minor{false};                // smaller letters (a secondary binding)
     const char* header{""};                  // a group's title over this row ("" none)
 };

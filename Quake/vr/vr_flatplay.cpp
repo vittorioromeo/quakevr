@@ -5300,6 +5300,16 @@ void frame()
 {
     const bool on = active();
     Cvar_SetValue("vr_flatplay", on ? 1.f : 0.f);
+    // reloadcrash (2026-12-05, his words: "Got this crash when I was leaving the tutorial via the final portal, I was
+    // reloading as well"): between a map's end and the next map's signon (Host_ClearMemory: cl_entities gone, cls.signon
+    // 0; a changelevel, a portal's map, a loaded game, a connect) nothing of the mode steps: its parts read the player
+    // and the hands' entities. They are held as they were (a toggled crouch, the lean, the ironsight go on in the next
+    // map); what belongs to the old world resets itself with the client's state (mem::ResetEvent::ClientState: the
+    // procedural reload's trip, vr_flatprocreload.cpp). As seatFrame does for the other seats.
+    if (on && (cls.signon != SIGNONS || cl_entities == nullptr))
+    {
+        return;
+    }
     flycam::frame(on); // the fly camera (vr_flat_flycam; vr_flycam.cpp): its key, the flight. While it flies nothing of
                        // his is read or stepped below -- no keys, no ironsight, no hit's punch into the aim, no lean:
                        // he stands exactly as he was
