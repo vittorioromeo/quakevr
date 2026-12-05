@@ -31,6 +31,10 @@ void testFrame();
 // Draws visible grass chunks in the opaque scene pass (VR_DrawSceneOpaque).
 void draw();
 
+// Debug > Grass > Texture Marks (grassmarks): its status lines (0 the texture aimed at, 1 its kind now and why, 2 its
+// blades and mask, 3 the marks file). Showing them starts the aim's picking (each frame with the menu closed).
+[[nodiscard]] const char* marksPageLine(int line);
+
 // Spawns a radial blast/impact shockwave that whips nearby grass outward and springs back.
 void addImpulse(const glm::vec3& pos, float radius, float strength);
 

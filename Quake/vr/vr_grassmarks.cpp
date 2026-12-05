@@ -107,10 +107,10 @@ constexpr int CROSS_REACH = 2;
 
 constexpr const char* MARKS_HEAD =
     "# grass_textures.txt: textures marked for the grass (Quake VR; Quake/vr/vr_grassmarks.cpp, docs/vr-port/ROUND26.md\n"
-    "# \"grassgrout\"). Written by Advanced Settings > Debug > Grass (the texture you aim at); read at each map's start,\n"
+    "# \"grassgrout\"). Written by Debug > Grass > Texture Marks (the texture you aim at); read at each map's start,\n"
     "# over the name rules. One line a texture:\n"
-    "#   <texture> <grass | grout | never | auto> [band <0..1>] [density <times>] [height <times>]\n"
-    "# grass: turf on its up-facing faces (only texels in its height band, when it has one); grout: small weeds in its grout\n"
+    "#   <texture> <grass | grout | never | auto> [band <0..1>] [low <0..1>] [density <times>] [height <times>]\n"
+    "# grass: turf on its up-facing faces (only texels in its height band, low..band, when it has one); grout: small weeds in its grout\n"
     "# lines (the texels in the band: its relief's lowest, else its thin dark lines); never: nothing; auto: the name rules,\n"
     "# then the grout grid's score (vr_grass_grout_auto). band: 0 the deepest .. 1 the surface (default: the grout's\n"
     "# vr_grass_grout_band, grass 1).\n";
@@ -162,6 +162,10 @@ void loadMarks()
             {
                 e.mark.band = za::clamp(value, 0.f, 1.f);
             }
+            else if (sameName(key.cStr(), "low"))
+            {
+                e.mark.low = za::clamp(value, 0.f, 1.f);
+            }
             else if (sameName(key.cStr(), "density"))
             {
                 e.mark.density = za::clamp(value, 0.f, 8.f);
@@ -195,6 +199,10 @@ bool saveMarks()
         if (e.mark.band >= 0.f)
         {
             n += q_snprintf(line + n, sizeof(line) - static_cast<za::SizeT>(n), " band %.2f", e.mark.band);
+        }
+        if (e.mark.low > 0.f)
+        {
+            n += q_snprintf(line + n, sizeof(line) - static_cast<za::SizeT>(n), " low %.2f", e.mark.low);
         }
         if (e.mark.density != 1.f)
         {
@@ -443,7 +451,8 @@ bool setMark(const char* texName, const TextureMark& mark)
     {
         return false;
     }
-    const bool plain = mark.kind == Mark::Auto && mark.band < 0.f && mark.density == 1.f && mark.height == 1.f;
+    const bool plain = mark.kind == Mark::Auto && mark.band < 0.f && mark.low <= 0.f && mark.density == 1.f &&
+                       mark.height == 1.f;
     for (za::SizeT i = 0; i < marks.entries.size(); ++i)
     {
         if (sameName(marks.entries[i].name, texName))
@@ -491,6 +500,12 @@ int markCount()
 {
     ensureLoaded();
     return static_cast<int>(marks.entries.size());
+}
+
+const char* markNameAt(const int i)
+{
+    ensureLoaded();
+    return i >= 0 && i < static_cast<int>(marks.entries.size()) ? marks.entries[static_cast<za::SizeT>(i)].name : "";
 }
 
 const char* groutExcludedWord(const char* texName)

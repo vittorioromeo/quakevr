@@ -51,6 +51,9 @@
         header("Debug"),
         open("Views", pageIndex(pageDebugViews))
             .help("Drawn in the world: physics shapes, hand bones, ledges, grab tests, the skeleton, collisions, foveation, entity boxes."),
+        open("Grass", pageIndex(pageDebugGrass))
+            .help("The grass's tools: Texture Marks (the texture you aim at: grass, grout weeds or nothing), go to it, "
+                  "its mask, info, traces and tests."),
         open("Logging", pageIndex(pageDebugLogging))
             .help("Printed as it happens: shots and damage, throws, climbing, swimming, the hook, wounds, physics; trace files."),
         open("Profiling and Memory", pageIndex(pageDebugProfiling))
@@ -520,6 +523,99 @@ za::Vector<Item> pageDebugViews()
     };
 }
 
+// Debug > Grass (grassmarks): the grass's tools, and Texture Marks: the texture you aim at marked to grow grass, weeds
+// in its grout lines or nothing (quakevr/grass_textures.txt).
+za::Vector<Item> pageDebugGrass()
+{
+    return {
+        open("Texture Marks", pageIndex(pageGrassMarks))
+            .help("The texture you aim at (VR: your main hand's laser; flat: the crosshair) with the menu closed: what grows "
+                  "on it and why, and its mark: Auto, Grass, Grout or Never, its relief band, density and height (written "
+                  "to quakevr/grass_textures.txt, the grass rebuilt at once)."),
+        command("Grass: Info", "vr_grass_info")
+            .help("vr_grass_info: this map's grass (Options > Display and Graphics > Grass): its blades, chunks and buffer size, the "
+                  "textures it grew on, what the last frame drew and its bend emitters and blasts."),
+        command("Grass: Go to Grass", "vr_grass_goto land")
+            .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
+        command("Grass: Go to Kelp", "vr_grass_goto water")
+            .help("vr_grass_goto water: you stand on this map's first kelp under water, when it has some."),
+        command("Grass: Go to Grout Weeds", "vr_grass_goto grout")
+            .help("vr_grass_goto grout: you stand amid this map's most grout weeds (Advanced Settings > Graphics > Grass: "
+                  "Grout Weeds on), when it has tiled floors."),
+        toggle("Grass: Grout Mask", "vr_grass_grout_show")
+            .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you (built where "
+                  "you stand as you turn it on): the lines the grout weeds grow on. vr_grass_grout_mask prints them."),
+        command("Grass: Blast Ring", "vr_grass_blast")
+            .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
+                  "reaches flattens outward and springs back (Advanced Settings > Graphics > Interactive Grass on)."),
+        command("Grass: Walker Crossing", "vr_grass_walk")
+            .help("vr_grass_walk [speed]: an unseen walker crosses the grass 80 units ahead of you, left to right: "
+                  "watch the blades curve away from its feet and spring back behind it (Tunables > Graphics > Grass)."),
+        command("Grass: Bend Trace", "vr_grass_trace")
+            .help("vr_grass_trace [speed] [offset]: the walker crossing, and the bend of a blade 12 units past its path "
+                  "printed every frame, then the most it moved in a frame and its most jolt (a stair step: a big jolt)."),
+        command("Grass: Lift Trace (Jump)", "vr_grass_lift jump")
+            .help("vr_grass_lift jump [off]: stand on grass; once it is crushed under you, you jump on the spot and the "
+                  "blade's angle is printed every frame till it stands: it springs back like a wake (off: as before, "
+                  "up within a frame or two)."),
+        command("Grass: Lift Trace (Crate)", "vr_grass_lift crate")
+            .help("vr_grass_lift crate [off]: a crate dropped 64 units ahead onto the grass, once still, tossed straight "
+                  "up: the angle of the blade it crushed printed every frame till it stands (remove: the crate removed, "
+                  "as a gib or a ragdoll)."),
+        command("Grass: Walk-Away Trace", "vr_grass_walkaway")
+            .help("vr_grass_walkaway [speed] [old]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
+                  "you walk straight away from it: the blade's angle against your distance, printed every frame past "
+                  "Crush: Distance (old: no fade, as before: it stands up at once)."),
+        command("Grass: GPU Probe", "vr_grass_probe")
+            .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
+                  "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),
+        command("Grass Test", "vr_grass_test")
+            .help("vr_grass_test [grassy map] [plain map]: loads the grassy map, the plain one and the grassy one again; "
+                  "checks every blade is on a floor of a matched texture (never a wall, sky or liquid), that the blades "
+                  "at your feet bend and a blast's ring does, then that Grass off frees everything."),
+    };
+}
+
+// Debug > Grass > Texture Marks (grassmarks; vr_grass.cpp aimFrame): the rows are the aimed texture's mark; a change
+// is written to quakevr/grass_textures.txt and the grass rebuilt.
+za::Vector<Item> pageGrassMarks()
+{
+    return {
+        infoLine(qvr::grass::marksPageLine, 0),
+        infoLine(qvr::grass::marksPageLine, 1),
+        infoLine(qvr::grass::marksPageLine, 2),
+        cycle("Kind", vr_grass_mark_kind, {{0.f, "Auto"}, {1.f, "Grass"}, {2.f, "Grout"}, {3.f, "Never"}})
+            .help("vr_grass_mark_kind: what grows on the texture aimed at. Auto: the name rules (grass, moss, swamp... "
+                  "turf; seabed names kelp), then a tile or brick grid's score (grout weeds). Grass: turf on its floors. "
+                  "Grout: small weeds in its grout lines (Advanced Settings > Graphics > Grass: Grout Weeds on). Never: "
+                  "nothing."),
+        slider("Relief Band", vr_grass_mark_band, 0.f, 1.f, 0.05f, "%.2f")
+            .help("vr_grass_mark_band: the relief's height (0 the deepest, 1 the surface: its PBR relief, else its thin "
+                  "dark lines) counted as grout lines (Grout), or the top of the band where turf grows (Grass: 1 "
+                  "everywhere). Grass > Grout Mask shows it: magenta the grout lines, green a Grass band's texels."),
+        slider("Relief Band Floor (Grass)", vr_grass_mark_low, 0.f, 1.f, 0.05f, "%.2f")
+            .help("vr_grass_mark_low: Grass only: turf grows on texels between this and the band (0: from the deepest; "
+                  "e.g. 0.5 to 1: on the raised parts, not in the cracks)."),
+        slider("Density", vr_grass_mark_density, 0.f, 4.f, 0.1f, "x%.1f")
+            .help("vr_grass_mark_density: its turf or grout weeds this many times as many."),
+        slider("Height", vr_grass_mark_height, 0.25f, 3.f, 0.05f, "x%.2f")
+            .help("vr_grass_mark_height: its blades this many times as tall."),
+        toggle("Grout Mask", "vr_grass_grout_show")
+            .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you, a green one "
+                  "on each texel in a Grass mark's band (built where you stand as you turn it on)."),
+        command("Back to Auto", "vr_grass_mark_reset")
+            .help("vr_grass_mark_reset: the aimed texture's mark removed (its line in quakevr/grass_textures.txt)."),
+        command("Reload the Marks File", "vr_grass_marks_reload")
+            .help("vr_grass_marks_reload: quakevr/grass_textures.txt read again (edited by hand). Each map's start reads it "
+                  "too."),
+        infoLine(qvr::grass::marksPageLine, 3),
+        command("Test Texture Marks (start)", "vr_grass_marks_test")
+            .help("vr_grass_marks_test: loads start and marks its grout floor through these rows, step by step (its own "
+                  "marks file, emptied first): Never, Grout x2 density and height, Grass and its bands. Then vr_grass_marks_test "
+                  "verify after a restart."),
+    };
+}
+
 // Printed as it happens (the console, and the wrist log), or a trace file written every frame.
 za::Vector<Item> pageDebugLogging()
 {
@@ -562,47 +658,6 @@ za::Vector<Item> pageDebugLogging()
         command("Water Drips: Soak Everything Near", "vr_drips_soak")
             .help("vr_drips_soak: you, your hands and weapons and everything within 512 units soaked, as if just out of "
                   "the water: their drips, tapering off as they dry. vr_drips_info lists what is wet."),
-        command("Grass: Info", "vr_grass_info")
-            .help("vr_grass_info: this map's grass (Options > Display and Graphics > Grass): its blades, chunks and buffer size, the "
-                  "textures it grew on, what the last frame drew and its bend emitters and blasts."),
-        command("Grass: Go to Grass", "vr_grass_goto land")
-            .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
-        command("Grass: Go to Kelp", "vr_grass_goto water")
-            .help("vr_grass_goto water: you stand on this map's first kelp under water, when it has some."),
-        command("Grass: Go to Grout Weeds", "vr_grass_goto grout")
-            .help("vr_grass_goto grout: you stand amid this map's most grout weeds (Advanced Settings > Graphics > Grass: "
-                  "Grout Weeds on), when it has tiled floors."),
-        toggle("Grass: Grout Mask", "vr_grass_grout_show")
-            .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you (built where "
-                  "you stand as you turn it on): the lines the grout weeds grow on. vr_grass_grout_mask prints them."),
-        command("Grass: Blast Ring", "vr_grass_blast")
-            .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
-                  "reaches flattens outward and springs back (Advanced Settings > Graphics > Interactive Grass on)."),
-        command("Grass: Walker Crossing", "vr_grass_walk")
-            .help("vr_grass_walk [speed]: an unseen walker crosses the grass 80 units ahead of you, left to right: "
-                  "watch the blades curve away from its feet and spring back behind it (Tunables > Graphics > Grass)."),
-        command("Grass: Bend Trace", "vr_grass_trace")
-            .help("vr_grass_trace [speed] [offset]: the walker crossing, and the bend of a blade 12 units past its path "
-                  "printed every frame, then the most it moved in a frame and its most jolt (a stair step: a big jolt)."),
-        command("Grass: Lift Trace (Jump)", "vr_grass_lift jump")
-            .help("vr_grass_lift jump [off]: stand on grass; once it is crushed under you, you jump on the spot and the "
-                  "blade's angle is printed every frame till it stands: it springs back like a wake (off: as before, "
-                  "up within a frame or two)."),
-        command("Grass: Lift Trace (Crate)", "vr_grass_lift crate")
-            .help("vr_grass_lift crate [off]: a crate dropped 64 units ahead onto the grass, once still, tossed straight "
-                  "up: the angle of the blade it crushed printed every frame till it stands (remove: the crate removed, "
-                  "as a gib or a ragdoll)."),
-        command("Grass: Walk-Away Trace", "vr_grass_walkaway")
-            .help("vr_grass_walkaway [speed] [old]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
-                  "you walk straight away from it: the blade's angle against your distance, printed every frame past "
-                  "Crush: Distance (old: no fade, as before: it stands up at once)."),
-        command("Grass: GPU Probe", "vr_grass_probe")
-            .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
-                  "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),
-        command("Grass Test", "vr_grass_test")
-            .help("vr_grass_test [grassy map] [plain map]: loads the grassy map, the plain one and the grassy one again; "
-                  "checks every blade is on a floor of a matched texture (never a wall, sky or liquid), that the blades "
-                  "at your feet bend and a blast's ring does, then that Grass off frees everything."),
         row(opt::vr_debug_grasp),
         row(opt::vr_debug_collect_fx),
         command("Check Last Pose", "vr_pose_check")
