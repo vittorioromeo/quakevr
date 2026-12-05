@@ -189,6 +189,7 @@ vr_ghost_hands_ignore_embed|0|Options - Player Appearance|No Ghost on Stuck Blad
 @page|0|Options - HUD, Haptics and Sound||Options > HUD, Haptics and Sound
 vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
 vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
+vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
 vr_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_hidden|0|Options - HUD, Haptics and Sound|Players Behind Walls|Options > HUD, Haptics and Sound > Players Behind Walls
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
@@ -2629,6 +2630,7 @@ vr_weapon_screen_light|1|Graphics - Lights|Ammo Screen Light|Advanced Settings >
 vr_shadow_dlights|1|Graphics - Shadows|Shadowed Dynamic Lights|Advanced Settings > Graphics > Shadows > Shadowed Dynamic Lights
 vr_shadow_dlight_size|1|Graphics - Shadows|Dynamic Shadow Detail|Advanced Settings > Graphics > Shadows > Dynamic Shadow Detail
 vr_shadow_muzzleflash|1|Graphics - Shadows|Muzzle Flash Shadows|Advanced Settings > Graphics > Shadows > Muzzle Flash Shadows
+vr_rope_shadows|1|Graphics - Shadows|Rope Shadows|Advanced Settings > Graphics > Shadows > Rope Shadows
 vr_shadow_maplights|1|Graphics - Shadows|Map Light Shadows|Advanced Settings > Graphics > Shadows > Map Light Shadows
 vr_shadow_maplight_size|1|Graphics - Shadows|Map Shadow Detail|Advanced Settings > Graphics > Shadows > Map Shadow Detail
 vr_shadow_maplight_strength|1|Graphics - Shadows|Map Shadow Strength|Advanced Settings > Graphics > Shadows > Map Shadow Strength
@@ -7805,6 +7807,11 @@ vr_debug_pain|2|Debug - Tests|Print Hits|Advanced Settings > Debug > Tests > Pri
 |2|Debug - Tests|Test Climbing Hands and Weapons|Advanced Settings > Debug > Tests > Test Climbing Hands and Weapons
 |2|Debug - Tests|Test the Climbable Ropes|Advanced Settings > Debug > Tests > Test the Climbable Ropes
 |2|Debug - Tests|Test Idle Ropes Cost Nothing|Advanced Settings > Debug > Tests > Test Idle Ropes Cost Nothing
+|2|Debug - Tests|Test Rope Shadows|Advanced Settings > Debug > Tests > Test Rope Shadows
+|2|Debug - Tests|Rope Shadow Test Light|Advanced Settings > Debug > Tests > Rope Shadow Test Light
+|2|Debug - Tests|Remove the Rope Shadow Light|Advanced Settings > Debug > Tests > Remove the Rope Shadow Light
+|2|Debug - Tests|Print Rope Shadows|Advanced Settings > Debug > Tests > Print Rope Shadows
+|2|Debug - Tests|Rope Shadows Cost|Advanced Settings > Debug > Tests > Rope Shadows Cost
 vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests > Idle Ropes Sleep
 |2|Debug - Tests|Test the Flat-Screen Rope Climb|Advanced Settings > Debug > Tests > Test the Flat-Screen Rope Climb
 |2|Debug - Tests|Test the Rope Climb Across Maps|Advanced Settings > Debug > Tests > Test the Rope Climb Across Maps

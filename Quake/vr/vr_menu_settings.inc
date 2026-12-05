@@ -754,6 +754,7 @@ void resetBodyEquipment()
                cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
                    .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
                          "in the middle of the screen. Off: none.")),
+        row(opt::vr_flat_visor_scale).flatOnly(), // (visorsize: also on Visor HUD Look, by the visor's other rows)
         row(opt::vr_coop_markers),
         row(opt::vr_coop_markers_hidden),
         row(opt::vr_coop_markers_icons),
