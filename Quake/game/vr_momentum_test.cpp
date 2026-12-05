@@ -104,7 +104,9 @@ constexpr float liftMost = 4.0f; // units his middle may rise on the pull out al
 constexpr float acrossPull = 12.0f; // units the hand is drawn level across the blade (fallstick (4): he lies with it low
 // by the floor, the hand crouched near it: 24 took the arm past its reach)
 constexpr float acrossTime = 0.5f; // s it takes
-constexpr float dragLeast = 4.0f; // units the pull across moves him at least (lifted or dragged)
+// units level the pull across drags him at least (fallstick (5), his call: dragged 42 units, then the hold breaking at
+// the arm's reach, is right), and his middle rises at most (dragged, not lifted)
+constexpr float dragLeast = 20.0f, dragLift = 8.0f;
 constexpr int letGoFrames = 6; // frames the grip is held before it is let go (a press and release lets go of a stuck blade)
 constexpr int regrabRetry = 24; // fallstick (4): frames after a press that didn't take it the grip is let go to press again
 constexpr int regrabFrames = 72 * 2; // frames the re-grab may take (a safety net: FAIL "timed out")
@@ -151,7 +153,7 @@ struct MomentumTest
 	int heldLost = 0; // FallTough: the frame the hand's hold was lost (0: not)
 	float handTop = 0.0f; // the hand's height asked last, holding on (landed: it only goes down)
 	glm::vec3 host0 {0.0f}; // his middle when a pull started
-	float hostMoved = 0.0f, hostRose = 0.0f; // the most his middle moved / rose since
+	float hostMoved = 0.0f, hostRose = 0.0f, hostDragged = 0.0f; // the most his middle moved / rose / moved level since
 	// fallstick (4): the blade's hilt (its origin, the grip) and its capsule's lowest (vr_box3d_bladebody.cpp) over the
 	// floor at their lowest since the fall began; the frame he was knocked down after the contact, and whether he
 	// staggered upright first (kdStagger) or went over at once
@@ -501,6 +503,7 @@ void pullStart (const Ent m)
 	QCPP_VM ();
 	mt.host0 = (m->absmin + m->absmax) * 0.5f;
 	mt.hostMoved = 0.0f;
+	mt.hostDragged = 0.0f;
 	mt.hostRose = 0.0f;
 }
 
@@ -529,6 +532,7 @@ void liveFrame ()
 		const glm::vec3 mid = (m->absmin + m->absmax) * 0.5f;
 		mt.hostMoved = qbi::max_ (mt.hostMoved, qbi::vlen (mid - mt.host0));
 		mt.hostRose = qbi::max_ (mt.hostRose, mid.z - mt.host0.z);
+		mt.hostDragged = qbi::max_ (mt.hostDragged, qbi::vlen (glm::vec3 (mid.x - mt.host0.x, mid.y - mt.host0.y, 0.0f)));
 	}
 	if (m != G->world && mt.tough && mt.at != Live::FallAim && mt.at != Live::Fall && mt.at != Live::Done)
 	{
@@ -1196,18 +1200,21 @@ void liveFrame ()
 				    va ("vr_mock_hand_glide %g\nvr_mock_hand_to main %f %f %f\n", acrossTime, ask.x, ask.y, ask.z));
 				break;
 			}
-			if (w == G->world || mt.frames >= (int)(acrossTime * 72.0f) + 24)
+			// fallstick (5): until it comes out, the hold breaks (at the arm's reach: right, his call) or the pull is over
+			if (w == G->world || !heldIn (m) || mt.frames >= (int)(acrossTime * 72.0f) + 24)
 			{
 				Con_Printf (
 				    "momentum: live: pullacross: after %d frames: blade %s, held %d; his middle moved %.1f units at "
-				    "most (rose %.1f)\n",
+				    "most (level %.1f, rose %.1f)\n",
 				    mt.frames,
 				    w == G->world ? "out" : "in",
 				    (int)heldIn (m),
 				    mt.hostMoved,
+				    mt.hostDragged,
 				    mt.hostRose);
-				check (w != G->world && heldIn (m) && mt.hostMoved >= dragLeast,
-				       "pullacross: a pull across the blade drags him along on it (it stays in, held)");
+				check (mt.hostDragged >= dragLeast && mt.hostRose < dragLift,
+				       "pullacross: a pull across the blade drags him along on it (not lifted)");
+				check (w != G->world, "pullacross: the blade stays in him (held, or the hold broken at the arm's reach)");
 				Cbuf_AddText ("vr_mock_hand_glide 0\n");
 				nextCase (heldIn (m) ? Live::PullOut : Live::Done);
 			}

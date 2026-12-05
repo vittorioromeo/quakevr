@@ -1675,6 +1675,12 @@ void createRagdollBlades(RagdollBodies& r);
 void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // Whether `shape` is one of ragdoll `r`'s stuck blades' (it meets the level only; not a part's own surface).
 [[nodiscard]] bool isRagdollBlade(const RagdollBodies& r, b3ShapeId shape);
+// b3Body_GetClosestPoint of ragdoll `r`'s part `part` without its stuck blades' shapes (fallstick (5): a hand at the hilt
+// is on the blade, not on the part it is in): its distance (metres) from `target` (metres), the point in `closest`.
+[[nodiscard]] float partClosestPoint(const RagdollBodies& r, int part, b3Vec3* closest, b3Vec3 target);
+// The part a stuck blade's capsule is on whose way in is nearest `wound` (units) within `within` units; -1 if none
+// (a hand taking a blade holds the part it is in, as it meets the level).
+[[nodiscard]] int bladePartAt(const RagdollBodies& r, const glm::vec3& wound, float within);
 // Whether ragdoll `r`'s gun shape (catGun) meets its own part `part` (selfMeets): its torso, head, legs and upper arms,
 // never a hand or a forearm (the hands on it), with vr_knockdown_gun_collide on.
 [[nodiscard]] bool gunMeets(const RagdollBodies& r, int part);

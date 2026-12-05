@@ -316,6 +316,39 @@ float fallMomentum (const Ent p, const float xHand, const Ent m)
 	           : 0.0f;
 }
 
+// `m` going down under a fall's stab from now: the hold yields to his weight for vr_embed_fall_collapse_time.
+void noteCollapse (const Ent m)
+{
+	QCPP_VM ();
+	Collapse* slot = &collapses[0];
+	for (Collapse& c : collapses)
+	{
+		if (c.host == m.ofs () || c.until < slot->until)
+			slot = &c; // (his own, else the oldest)
+		if (c.host == m.ofs ())
+			break;
+	}
+	*slot = Collapse {m.ofs (), G->time + qbi::max_ (0.0f, qvr::vr_embed_fall_collapse_time.value)};
+}
+
+// fallstick (5): a fall's stab (momentum at least vr_embed_fall_collapse_speed) sticking in `m` already down (the
+// blow's own damage knocked him down a frame before the stick: sv_random_seed 3) goes down with him the same: the hold
+// yields to his weight meanwhile, as collapseUnder's, so his fall turning the blade off the hand's axis is no yank.
+bool collapseAlreadyDown (const Ent m, const float momentum)
+{
+	QCPP_VM ();
+	if (qvr::vr_embed_fall_collapse.value == 0.0f || momentum < qbi::max_ (0.1f, qvr::vr_embed_fall_collapse_speed.value) ||
+	    E (m)->health <= 0.0f || E (m)->vr_knockdown == 0.0f)
+		return false;
+	noteCollapse (m);
+	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+		bi::dprint (bi::sprintf (Str::engine ("embedhold: a fall's stab at %.1f m/s sticks in %s already down: the hold "
+		                                      "yields to his weight\n"),
+		                         momentum,
+		                         E (m)->classname.bits ()));
+	return true;
+}
+
 // fallstick (4) (his decision 2026-12-05, "Collapse at once"): a stab by a fall (momentum at least
 // vr_embed_fall_collapse_speed) that sticks in `m` without killing him knocks him straight down under your weight: no
 // stagger upright with the hilt overhead. He goes over at once (a shove's topple about his feet, not carried), away from
@@ -349,15 +382,7 @@ bool collapseUnder (const Ent e, const Ent m, const glm::vec3 xDir, const float 
 	const float push = qbi::max_ (0.0f, qvr::vr_embed_fall_collapse_push.value) * qbi::min_ (2.0f, momentum / least);
 	bi::ragdollshovetopple (m, way, push, 0.0f, 0.0f); // (down where he stands: not carried)
 	m.set (&qfields::vr_kd_dir, way);
-	Collapse* slot = &collapses[0];
-	for (Collapse& c : collapses)
-	{
-		if (c.host == m.ofs () || c.until < slot->until)
-			slot = &c; // (his own, else the oldest)
-		if (c.host == m.ofs ())
-			break;
-	}
-	*slot = Collapse {m.ofs (), G->time + qbi::max_ (0.0f, qvr::vr_embed_fall_collapse_time.value)};
+	noteCollapse (m);
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 		bi::dprint (bi::sprintf (Str::engine ("embedhold: a fall's stab at %.1f m/s knocks %s down at once, away from the "
 		                                      "hilt along %v, push %.2f\n"),
@@ -1682,6 +1707,7 @@ void VR_Embed_Stagger (Ent e, Ent m, glm::vec3 xDir, float xSpeed)
 	t0 = t0 || (xSpeed < least);
 	if (t0 || (how <= 0.0f))
 	{
+		collapseAlreadyDown (m, staggerMomentum); // fallstick (5): down already, the hold still yields to his weight
 		// VR_Embed_Say(sprintf("no stagger of %s: %.1f m/s of %.1f, skewer %.2f, alive %g", m.classname, xSpeed, least, skewer, alive));
 		qc::VR_Embed_Say (Str (QI (
 		    bi::sprintf (qstr::no_stagger_of_s_1f_m, E (m)->classname.bits (), xSpeed, least, skewer, alive).bits ())));

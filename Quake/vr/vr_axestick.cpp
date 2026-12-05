@@ -2709,7 +2709,22 @@ void serverFrame(bool worldRan)
             const PointLine l    = pointLine(ent, *blade); // (in its axes from its origin, as placed)
             const glm::mat3 turn = held::axesFromAngles(ent->v.angles, false);
             const glm::vec3 o    = vec(ent->v.origin);
-            box3d::ragdollBlade(host, ent, o + turn * l.entry, o + turn * l.butt);
+            glm::vec3       keptIn{0.f}, keptOut{0.f};
+            if (box3d::ragdollBlade(host, ent, o + turn * l.entry, o + turn * l.butt, keptIn, keptOut))
+            {
+                // fallstick (5): placed into the level (leant or eased there), its capsule kept where it was: drawn on
+                // it, turned about where it goes in onto the capsule's line (the hilt never under the floor)
+                const glm::vec3 from = glm::normalize(turn * (l.butt - l.entry));
+                const glm::vec3 to   = keptOut - keptIn;
+                const glm::vec3 axis = glm::cross(from, to);
+                glm::mat3       r    = turn;
+                if (glm::length(to) > 1e-3f && glm::length(axis) > 1e-4f * glm::length(to))
+                {
+                    const float angle = za::atan2(glm::length(axis), glm::dot(from, to));
+                    r                 = glm::mat3_cast(glm::angleAxis(angle, glm::normalize(axis))) * turn;
+                }
+                setPose(ent, keptIn - r * l.entry, r, keptIn, r * l.along);
+            }
         }
     };
     if (static_cast<int>(sv_perf_off.value) & 4096)

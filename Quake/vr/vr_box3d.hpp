@@ -545,8 +545,14 @@ bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet)
 // its hilt's end `butt`, as placed this server frame (vr_axestick.cpp serverFrame): a capsule on the part of `host`'s
 // ragdoll it is in, meeting the level only, so the body lies on its blade and never pushes it through the floor. Made
 // the first time, refitted when it moves on the part; nothing without a ragdoll. Taken off by the ragdoll's step when
-// the blade comes out.
-void ragdollBlade(edict_t* host, edict_t* blade, const glm::vec3& entry, const glm::vec3& butt);
+// the blade comes out. fallstick (5): true when the blade as placed goes into the level and its capsule stays where it
+// was (never made in the level): `keptEntry`/`keptButt` its line now (units), where the caller draws the blade instead.
+[[nodiscard]] bool ragdollBlade(edict_t*         host,
+                                edict_t*         blade,
+                                const glm::vec3& entry,
+                                const glm::vec3& butt,
+                                glm::vec3&       keptEntry,
+                                glm::vec3&       keptButt);
 // Tests: how many blade capsules edict `num`'s ragdoll has, and the lowest point of them (units; 0 none).
 [[nodiscard]] int ragdollBladeShapes(int num, float& lowest);
 // Whether hand point `at` (units) is within vr_ragdoll_grab_reach of a limb of edict `num`'s ragdoll (a hand touching it).
