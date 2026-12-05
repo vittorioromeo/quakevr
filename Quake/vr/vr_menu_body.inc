@@ -596,8 +596,8 @@ void flashlightFingers(za::Vector<Item>& list, const FlashlightFingerCvars& c, i
         row(opt::vr_flashlight_beam_quality),
         row(opt::vr_flashlight_shadows),
         row(opt::vr_flashlight_cord),
-        hueSlider("Beam Hue", vr_flashlight_hue)
-            .help("The beam's colour, with Beam Saturation (at 0 it is white): its light, the beam in the air and the lens. 40 warm, 200 cold blue; Player's: the Player Effects Hue."),
+        hueSlider("Beam Colour", vr_flashlight_hue)
+            .help("The beam's colour's hue, with Beam Saturation (at 0 it is white): its light, the beam in the air and the lens. 40 warm, 200 cold blue; Player's: the Player Effects Hue."),
         header("Turning It Over"),
         row(opt::vr_flashlight_flick),
         row(opt::vr_flashlight_flick_speed),

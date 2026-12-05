@@ -1,5 +1,6 @@
-// vr_menu_colourpop.inc -- the colour pop-up (included by vr_menu.cpp after the rows' table; ROUND26.md, "colorpop"):
-// Enter / A on a colour row, or a click (the laser's trigger) on its swatch, opens a box over the menu: the colour large
+// vr_menu_colourpop.inc -- the colour pop-up (included by vr_menu.cpp after the rows' table; ROUND26.md, "colorpop",
+// "colorrow"): Enter / A on a colour's row, or a click (the laser's trigger) on it, or the row picked in Search, opens
+// a box over the menu titled with the row's label: the colour large
 // with the colour as it was beside it, the colour's settings as larger strips (the row's and the others of its colour:
 // Player Effects Hue, Saturation and Lightness together; a hue-only setting alone), their values and the colour's RGB,
 // OK and Cancel. The strips set the settings at once (the game shows the colour live, as the rows' strips do); OK
@@ -61,8 +62,9 @@ void closeColourPop()
     return &pop;
 }
 
-// `cvar`'s slider row: on `list` (the page it opened on) if there, else from the rows' table; false: none.
-[[nodiscard]] bool colourChannelRow(const cvar_t* cvar, const za::Vector<Item>* list, Item& out)
+// `cvar`'s slider row: on `list` (the page it opened on) if there, else from the rows' table, else the colour's row's
+// slider with `cvar` (the Texture Studio's Green and Blue: Red's range and steps); false: none.
+[[nodiscard]] bool colourChannelRow(const cvar_t* cvar, const za::Vector<Item>* list, const Item& opener, Item& out)
 {
     if (list)
     {
@@ -84,7 +86,10 @@ void closeColourPop()
             return out.cvar == cvar;
         }
     }
-    return false;
+    out          = opener;
+    out.cvar     = const_cast<cvar_t*>(cvar);
+    out.helpText = nullptr;
+    return true;
 }
 
 // Opens the pop-up on `opener`'s colour (its row's slider; `list` the page's rows, null: Setup's).
@@ -100,20 +105,20 @@ void openColourPop(const Item& opener, const za::Vector<Item>* list, int page, b
     pop.setup      = setup;
     pop.page       = page;
     pop.opener     = opener.cvar;
+    pop.title      = opener.label;
     // The colour's settings in the table's order (Hue, Saturation, Lightness; Red, Green, Blue...).
-    for (const ColourRow& r : colourRows)
+    const ColourRow* group[3];
+    const int        n = colourGroup(*c, group);
+    for (int g = 0; g < n && pop.count < ColourPop::most; g++)
     {
-        if (r.colour != c->colour || pop.count >= ColourPop::most)
-        {
-            continue;
-        }
-        Item it;
+        const ColourRow& r = *group[g];
+        Item             it;
         if (r.cvar == opener.cvar)
         {
             it        = opener;
             pop.focus = pop.count;
         }
-        else if (!colourChannelRow(r.cvar, list, it))
+        else if (!colourChannelRow(r.cvar, list, opener, it))
         {
             continue;
         }
@@ -364,33 +369,11 @@ bool colourPopMousemove(float cx, float cy)
     return true;
 }
 
-// The title: the colour's name (its first setting's label less its last word, "Hue" too: "Glove Colour").
-void colourPopTitle(const ColourPop& pop, char* out, za::SizeT size)
-{
-    const char* label = pop.channels[0].label ? pop.channels[0].label : "";
-    q_strlcpy(out, label, size);
-    for (int pass = 0; pass < 2; pass++)
-    {
-        char* space = strrchr(out, ' ');
-        if (!space || (pass == 1 && ZA_STRCMP(space + 1, "Hue")))
-        {
-            break;
-        }
-        *space = '\0';
-    }
-    if (!strchr(label, ' '))
-    {
-        out[0] = '\0'; // (one word: Red, Green, Blue)
-    }
-    q_strlcat(out, out[0] ? " Colour" : "Colour", size);
-}
-
-// A strip's name: its row's label's last word (Hue, Saturation, Lightness, Tint, Shift, Tone, Red...).
+// A strip's name: its setting's in the colours' table (Hue, Saturation, Lightness, Tint, Front Shift, Tone, Red...).
 [[nodiscard]] const char* colourPopName(const Item& item)
 {
-    const char* label = item.label ? item.label : "";
-    const char* space = strrchr(label, ' ');
-    return space ? space + 1 : label;
+    const ColourRow* r = colourRowOf(item.cvar);
+    return r ? r->name : (item.label ? item.label : "");
 }
 
 void drawColourPop()
@@ -430,9 +413,7 @@ void drawColourPop()
         M_DrawTextBox(pop.x - 8, pop.top - 8, popWidth / 8, (pop.height + 7) / 8); // (its inside the box's)
     }
 
-    char title[64];
-    colourPopTitle(pop, title, sizeof(title));
-    M_PrintWhite(pop.x + popPad, pop.top + popPad, title);
+    M_PrintWhite(pop.x + popPad, pop.top + popPad, pop.title ? pop.title : "Colour"); // (the colour's row's label)
 
     // The colour large: as it was, and now; their names under them; the colour's RGB beside them.
     const glm::vec3 now = c->colour(ColourProbe{});
@@ -476,7 +457,7 @@ void drawColourPop()
         for (float cx = sx; cx < sx + popStripW; cx += 1.f)
         {
             const float v = colourPopValueAt(item, colourPopFrac(cx + 0.5f, pop));
-            p.rect(cx, cx + 1.f, yc, 4.5f, rgba((rc ? rc : c)->colour(ColourProbe{item.cvar, v})));
+            p.rect(cx, cx + 1.f, yc, 4.5f, rgba((rc ? rc : c)->stripColour()(ColourProbe{item.cvar, v})));
         }
         Draw_SetMenuRecolor(recolor);
         const float value = item.cvar->value;
@@ -485,7 +466,7 @@ void drawColourPop()
         p.disc(thumb, yc, 6.f, glm::vec4{0.06f, 0.05f, 0.04f, 1.f});
         p.disc(thumb, yc, 5.f, i == pop.grab || i == pop.focus ? mpc::thumb : mpc::thumbRing);
         Draw_SetMenuRecolor(false);
-        p.disc(thumb, yc, 3.5f, rgba((rc ? rc : c)->colour(ColourProbe{item.cvar, value})));
+        p.disc(thumb, yc, 3.5f, rgba((rc ? rc : c)->stripColour()(ColourProbe{item.cvar, value})));
         Draw_SetMenuRecolor(recolor);
         char text[32];
         if (item.negativeLabel && value < 0.f)

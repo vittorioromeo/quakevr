@@ -777,9 +777,7 @@ int visorRowsBuilt[2] = {-1, -1}; // seat-shared: the built pages are; vr_flat_v
                   "but behind a wall: Dimmed Markers, his marker dimmed where he is; Edge Arrow, an arrow at the edge "
                   "as for a player out of view. Off: none."),
         row(opt::vr_coop_markers_icons),
-        row(opt::vr_player_hue), // (splitmenu2, his item 4: also here, by the markers it colours; the Colours page's)
-        row(opt::vr_player_saturation), // (fxhsl: the whole colour picker, as on the Colours page)
-        row(opt::vr_player_lightness),
+        playerColourRow(), // (splitmenu2, his item 4: also here, by the markers it colours; the Colours page's; colorrow)
         open("Doom on the Wrist Gadget", pageIndex(pageDoom))
             .help("Play Doom on the gadget's screen while you play Quake: touch it with your fingertip."),
     };
@@ -1107,18 +1105,20 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         command("Hear Voice", "vr_voice_hear").help("One of your voice's sounds, as set now (a different one each press)."),
         header("Gloves"),
         row(opt::vr_gloves),
-        row(opt::vr_glove_hue),
-        row(opt::vr_glove_saturation),
-        row(opt::vr_glove_lightness),
+        row(opt::vr_glove_hue)
+            .named("Glove Colour")
+            .help("The leather's colour: its hue round the colour wheel (0 red, 25 brown, 60 yellow, 120 green, 240 blue, "
+                  "300 purple), saturation (0 grey, black or white leather; 1 the purest) and lightness (0 black, 1 white)."),
         row(opt::vr_glove_thickness),
         row(opt::vr_glove_paint),
         row(opt::vr_glove_retro),
         row(opt::vr_glove_relief),
         header("Nails"),
         row(opt::vr_nails),
-        row(opt::vr_nail_hue),
-        row(opt::vr_nail_saturation),
-        row(opt::vr_nail_lightness),
+        row(opt::vr_nail_hue)
+            .named("Nail Colour")
+            .help("The polish's colour: its hue round the colour wheel (0 and 355 red, 20 coral, 330 pink, 270 violet, 210 "
+                  "blue, 150 green), saturation and lightness."),
         row(opt::vr_nail_gloss),
         header("Random Look"), // (menurows, his words 2026-11-30 item 10: its own section, it randomizes more than the nails)
         action("Randomize", randomAppearance)

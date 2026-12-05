@@ -1,15 +1,15 @@
-// vr_menu_colour.inc -- the colour picker rows (included by vr_menu.cpp; ROUND26.md, "colorpick"): every colour
-// setting's slider drawn as a strip of the colours it gives (a hue strip, a saturation or lightness bar, a red, green
-// or blue channel), its thumb filled with the colour it picks, and a swatch of the colour the game makes of it now,
-// before its number. Still a slider underneath: its cvar, steps, menu paths, Search, Reset, the keys, the gamepad, a
-// mouse drag and the laser as any slider's; the cvar stores what it always stored (old configs load unchanged; a
-// player's colours sync to the others as they did).
+// vr_menu_colour.inc -- the colour rows (included by vr_menu.cpp; ROUND26.md, "colorpick", "colorrow"): one row a
+// colour (Glove Colour: the gloves' hue, saturation and lightness together), drawn as a swatch of the colour the game
+// makes of its settings now and their values as text ("H 40, S 0.25, L 0.45"); Enter / A, a click or the laser's
+// trigger on it opens the colour pop-up (vr_menu_colourpop.inc) on all its settings' strips. The row is its first
+// setting's slider underneath (its cvar: menu paths, Search, menu_vr; left and right change nothing), its changed mark
+// and Reset This Page every setting of the colour (rowCvars); the cvars store what they always stored (old configs load
+// unchanged; a player's colours sync to the others as they did).
 //
-// A colour setting is one line of `colourRows` (its cvar, the function that makes the game's colour of it, what it
-// stores): wherever a row shows that cvar (its page, Search, Changed Settings) it is drawn as a picker. A setting that
-// stores a hue alone gets the game's own saturation and value (or lightness) for it, so the strip and the swatch show
-// the real result; settings of one colour together (Glove Hue, Saturation, Lightness) each strip the others' current
-// values, as an HSL picker's bars.
+// A colour setting is one line of `colourRows` (its cvar, the function that makes the game's colour of it, its strip's
+// name and its short tag in the row's text, what it stores); the lines sharing a colour function are one colour, in the
+// table's order (Hue, Saturation, Lightness; Red, Green, Blue). A setting that stores a hue alone gets the game's own
+// saturation and value (or lightness) for it, so the strips and the swatch show the real result.
 
 namespace
 {
@@ -34,7 +34,16 @@ struct ColourRow
 {
     cvar_t*     cvar;
     ColourOf    colour;
-    const char* stores; // what the cvar holds (the test's list; ROUND26.md)
+    const char* name;    // its strip's name in the pop-up (Hue, Saturation, Tint...)
+    const char* tag;     // ... and its value's in the row's text ("H 40")
+    bool        degrees; // its value whole degrees ("H 40"; a negative hue: "Player's"), else two decimals ("S 0.25")
+    const char* stores;  // what the cvar holds (the test's list; ROUND26.md)
+    ColourOf strip{nullptr}; // its strip's colours when not the colour's own (the front sight's shift: the front post's)
+
+    [[nodiscard]] ColourOf stripColour() const
+    {
+        return strip ? strip : colour;
+    }
 };
 
 // An effect's colour as vr_hue.hpp makes it: its own hue (negative: the player's), saturation `s` (times its own
@@ -184,35 +193,35 @@ struct ColourRow
 
 // clang-format off
 const ColourRow colourRows[] = {
-    {&vr_player_hue,            playerColour,       "hue 0..355 (hue::shade: HSV, full saturation x Player Effects Saturation; each effect at its own); MP: sent whole, and as the shirt and trousers' palette row"},
-    {&vr_player_saturation,     playerColour,       "saturation 0..2 (1 as made)"},
-    {&vr_player_lightness,      playerColour,       "lightness 0..1 (0.5 as made, 0 black, 1 white)"},
-    {&vr_gadget_screen_hue,     gadgetScreenColour, "hue, -1 the player's (HSV, saturation 0.55)"},
-    {&vr_gadget_tint,           gadgetCasingColour, "tint strength 0..1 over the olive drab casing"},
-    {&vr_gadget_tint_hue,       gadgetCasingColour, "hue (HSV 1, 1, times 1.4, mixed by Casing Tint)"},
-    {&vr_sight_hue,             sightRearColour,    "hue, -1 the player's (the sights' orange turned to it)"},
-    {&vr_sight_saturation,      sightRearColour,    "saturation 0..2 (1 their own)"},
-    {&vr_sight_front_hue_shift, sightFrontColour,   "hue shift 0..355 from the rear notches'"},
-    {&vr_forcegrab_hue,         forceGrabColour,    "hue, -1 the player's (HSV, saturation 0.75)"},
-    {&vr_forcegrab_saturation,  forceGrabColour,    "saturation 0..2 (1 as made)"},
-    {&vr_teleport_hue,          teleportColour,     "hue, -1 the player's (HSV, saturation 0.8)"},
-    {&vr_crosshair_hue,         crosshairColour,    "hue, -1 the player's (HSV, saturation 1)"},
-    {&vr_menu_laser_hue,        menuLaserColour,    "hue, -1 the player's (HSV, saturation 0.5)"},
-    {&vr_flashlight_hue,        flashlightColour,   "hue, -1 the player's (HSV, saturation vr_flashlight_saturation)"},
-    {&vr_menu_recolor_hue,      menuRecolourColour, "hue, -1 the player's (full saturation)"},
-    {&vr_worldtext_hue,         worldTextColour,    "hue (HSV, saturation 0.6)"},
-    {&vr_ammo_color_low,        ammoLowColour,      "hue, or \"r g b\" 0..1 from the console (kept until the picker moves)"},
-    {&vr_ammo_color_empty,      ammoEmptyColour,    "hue, or \"r g b\" 0..1 from the console (kept until the picker moves)"},
-    {&vr_glove_hue,             gloveColour,        "HSL hue 0..360"},
-    {&vr_glove_saturation,      gloveColour,        "HSL saturation 0..1"},
-    {&vr_glove_lightness,       gloveColour,        "HSL lightness 0..1"},
-    {&vr_nail_hue,              nailColour,         "HSL hue 0..360"},
-    {&vr_nail_saturation,       nailColour,         "HSL saturation 0..1"},
-    {&vr_nail_lightness,        nailColour,         "HSL lightness 0..1"},
-    {&vr_skin_tone,             skinColour,         "darker -1 .. lighter 1 of the painted skin"},
-    {&vr_humstudio_r,           humStudioColour,    "RGB red 0..1"},
-    {&vr_humstudio_g,           humStudioColour,    "RGB green 0..1"},
-    {&vr_humstudio_b,           humStudioColour,    "RGB blue 0..1"},
+    {&vr_player_hue,            playerColour,       "Hue",         "H",     true,  "hue 0..355 (hue::shade: HSV, full saturation x Player Effects Saturation; each effect at its own); MP: sent whole, and as the shirt and trousers' palette row"},
+    {&vr_player_saturation,     playerColour,       "Saturation",  "S",     false, "saturation 0..2 (1 as made)"},
+    {&vr_player_lightness,      playerColour,       "Lightness",   "L",     false, "lightness 0..1 (0.5 as made, 0 black, 1 white)"},
+    {&vr_gadget_screen_hue,     gadgetScreenColour, "Hue",         "H",     true,  "hue, -1 the player's (HSV, saturation 0.55)"},
+    {&vr_gadget_tint,           gadgetCasingColour, "Tint",        "Tint",  false, "tint strength 0..1 over the olive drab casing"},
+    {&vr_gadget_tint_hue,       gadgetCasingColour, "Hue",         "H",     true,  "hue (HSV 1, 1, times 1.4, mixed by Casing Tint)"},
+    {&vr_sight_hue,             sightRearColour,    "Hue",         "H",     true,  "hue, -1 the player's (the sights' orange turned to it)"},
+    {&vr_sight_saturation,      sightRearColour,    "Saturation",  "S",     false, "saturation 0..2 (1 their own)"},
+    {&vr_sight_front_hue_shift, sightRearColour,    "Front Shift", "Front", true,  "hue shift 0..355 of the front post from the rear notches'", sightFrontColour},
+    {&vr_forcegrab_hue,         forceGrabColour,    "Hue",         "H",     true,  "hue, -1 the player's (HSV, saturation 0.75)"},
+    {&vr_forcegrab_saturation,  forceGrabColour,    "Saturation",  "S",     false, "saturation 0..2 (1 as made)"},
+    {&vr_teleport_hue,          teleportColour,     "Hue",         "H",     true,  "hue, -1 the player's (HSV, saturation 0.8)"},
+    {&vr_crosshair_hue,         crosshairColour,    "Hue",         "H",     true,  "hue, -1 the player's (HSV, saturation 1)"},
+    {&vr_menu_laser_hue,        menuLaserColour,    "Hue",         "H",     true,  "hue, -1 the player's (HSV, saturation 0.5)"},
+    {&vr_flashlight_hue,        flashlightColour,   "Hue",         "H",     true,  "hue, -1 the player's (HSV, saturation vr_flashlight_saturation)"},
+    {&vr_menu_recolor_hue,      menuRecolourColour, "Hue",         "H",     true,  "hue, -1 the player's (full saturation)"},
+    {&vr_worldtext_hue,         worldTextColour,    "Hue",         "H",     true,  "hue (HSV, saturation 0.6)"},
+    {&vr_ammo_color_low,        ammoLowColour,      "Hue",         "H",     true,  "hue, or \"r g b\" 0..1 from the console (kept until the picker moves)"},
+    {&vr_ammo_color_empty,      ammoEmptyColour,    "Hue",         "H",     true,  "hue, or \"r g b\" 0..1 from the console (kept until the picker moves)"},
+    {&vr_glove_hue,             gloveColour,        "Hue",         "H",     true,  "HSL hue 0..360"},
+    {&vr_glove_saturation,      gloveColour,        "Saturation",  "S",     false, "HSL saturation 0..1"},
+    {&vr_glove_lightness,       gloveColour,        "Lightness",   "L",     false, "HSL lightness 0..1"},
+    {&vr_nail_hue,              nailColour,         "Hue",         "H",     true,  "HSL hue 0..360"},
+    {&vr_nail_saturation,       nailColour,         "Saturation",  "S",     false, "HSL saturation 0..1"},
+    {&vr_nail_lightness,        nailColour,         "Lightness",   "L",     false, "HSL lightness 0..1"},
+    {&vr_skin_tone,             skinColour,         "Tone",        "Tone",  false, "darker -1 .. lighter 1 of the painted skin"},
+    {&vr_humstudio_r,           humStudioColour,    "Red",         "R",     false, "RGB red 0..1"},
+    {&vr_humstudio_g,           humStudioColour,    "Green",       "G",     false, "RGB green 0..1"},
+    {&vr_humstudio_b,           humStudioColour,    "Blue",        "B",     false, "RGB blue 0..1"},
 };
 // clang-format on
 
@@ -233,66 +242,124 @@ const ColourRow colourRows[] = {
     return nullptr;
 }
 
-// The value at `frac` along a slider's bar, on its steps (the mouse's: setSliderAt).
-[[nodiscard]] float colourStripValue(const Item& item, float frac)
+// The settings of `c`'s colour (the lines sharing its colour function), in the table's order: how many.
+[[nodiscard]] int colourGroup(const ColourRow& c, const ColourRow* (&out)[3])
 {
-    const float v = item.min + (item.max - item.min) * CLAMP(0.f, frac, 1.f);
-    return item.step > 0.f ? item.min + za::round((v - item.min) / item.step) * item.step : v;
+    int n = 0;
+    for (const ColourRow& r : colourRows)
+    {
+        if (r.colour == c.colour && n < 3)
+        {
+            out[n++] = &r;
+        }
+    }
+    return n;
 }
 
-// The picker's text starts this far right of its bar (the swatch between them).
-constexpr int colourTextOffset = 108;
+// A colour's row's settings (rowCvars: its changed mark, Reset This Page): `cvar` first, then the others of its colour.
+[[nodiscard]] int colourSettings(const cvar_t* cvar, cvar_t** out, int most)
+{
+    const ColourRow* c = colourRowOf(cvar);
+    if (!c)
+    {
+        return 0;
+    }
+    const ColourRow* group[3];
+    const int        n     = colourGroup(*c, group);
+    int              count = 0;
+    out[count++]           = c->cvar;
+    for (int i = 0; i < n && count < most; i++)
+    {
+        if (group[i] != c)
+        {
+            out[count++] = group[i]->cvar;
+        }
+    }
+    return count;
+}
 
-// A colour row's widget at x (midPos), y (its 8 pixels' top): the strip of the colours its steps give from x to x + 80
-// (the thumb's middle from x + 4 to x + 76, as a slider's: the mouse and laser set it there), the thumb filled with
-// the colour picked; the swatch of the game's colour now; its value's text (the numeric readout). The VR style's
-// rounded track and thumb; the classic style's Quake slider ends and thumb (characters 128, 130, 131).
-void drawColourSlider(const Item& item, const ColourRow& c, int x, int y, float value, const char* text)
+// A low-ammo colour typed in the console as "r g b" (kept until the picker moves it): true, and its channels.
+[[nodiscard]] bool colourTypedRgb(const cvar_t& cvar, float& r, float& g, float& b)
+{
+    return (&cvar == &vr_ammo_color_low || &cvar == &vr_ammo_color_empty) &&
+           sscanf(cvar.string, "%f %f %f", &r, &g, &b) == 3;
+}
+
+// One setting's part of a colour row's text: "H 40" (whole degrees; a negative hue "Player's"), "S 0.25".
+void colourChannelText(const ColourRow& r, float value, char* out, za::SizeT size)
+{
+    if (r.degrees && value < 0.f)
+    {
+        q_strlcpy(out, "Player's", size);
+    }
+    else if (r.degrees)
+    {
+        q_snprintf(out, size, "%s %d", r.tag, static_cast<int>(za::round(value)));
+    }
+    else
+    {
+        q_snprintf(out, size, "%s %.2f", r.tag, value);
+    }
+}
+
+// A colour row's text: its settings' values, "H 40, S 0.25, L 0.45" (a hue alone "H 220"; a tint "Tint 0.40, H 120"; an
+// RGB dye "R 1.00, G 0.50, B 0.25"; a low-ammo colour typed as "r g b" those three).
+void colourRowText(const ColourRow& c, char* out, za::SizeT size)
+{
+    out[0]  = '\0';
+    float r = 0.f, g = 0.f, b = 0.f;
+    if (colourTypedRgb(*c.cvar, r, g, b))
+    {
+        q_snprintf(out, size, "R %.2f, G %.2f, B %.2f", r, g, b);
+        return;
+    }
+    const ColourRow* group[3];
+    const int        n = colourGroup(c, group);
+    for (int i = 0; i < n; i++)
+    {
+        char part[24];
+        colourChannelText(*group[i], group[i]->cvar->value, part, sizeof(part));
+        if (i > 0)
+        {
+            q_strlcat(out, ", ", size);
+        }
+        q_strlcat(out, part, size);
+    }
+}
+
+// The row's text at its widest (its row's extent, so it does not move as the values change): each value at its
+// longest ("H 355", "Tone -0.25").
+[[nodiscard]] int colourRowTextWidest(const ColourRow& c)
+{
+    const ColourRow* group[3];
+    const int        n     = colourGroup(c, group);
+    int              chars = 0;
+    for (int i = 0; i < n; i++)
+    {
+        char part[24];
+        colourChannelText(*group[i], group[i]->degrees ? 355.f : -1.f, part, sizeof(part));
+        chars += static_cast<int>(ZA_STRLEN(part)) + (i > 0 ? 2 : 0);
+    }
+    return chars;
+}
+
+constexpr int colourSwatchW  = 24;                // the row's swatch
+constexpr int colourRowTextX = colourSwatchW + 8; // its text, right of the swatch
+
+// A colour row's value at x (midPos), y (its 8 pixels' top): the swatch of the colour the game makes of its settings
+// now (never turned by Blood Red Menus: the colour as it is; its frame the style's), then its settings' values.
+void drawColourRow(const ColourRow& c, int x, int y, const char* text)
 {
     const qvr::menupaint::Painter p;
     const float                   yc     = static_cast<float>(y) + 4.f;
     const float                   fx     = static_cast<float>(x);
-    const float                   range  = CLAMP(0.f, (value - item.min) / za::fmax(item.max - item.min, 1e-6f), 1.f);
     const bool                    styled = menuui::active() && glcanvas.type == CANVAS_MENU;
     const glm::vec3               now    = c.colour(ColourProbe{});
-    const auto                    rgba   = [](const glm::vec3& v) { return glm::vec4{v, 1.f}; };
-    if (styled)
-    {
-        p.rounded(fx - 2.f, fx + 82.f, yc, 4.f, 2.f, mpc::track);
-    }
-    else
-    {
-        M_DrawCharacter(x - 8, y, 128);
-        M_DrawCharacter(x + 80, y, 130);
-    }
-    // The colours themselves as they are: never turned by Blood Red Menus (vr_menu_recolor; the frames and text are).
+    p.rounded(fx - 1.f, fx + colourSwatchW + 1.f, yc, 5.25f, 1.5f, styled ? mpc::boxBorder : glm::vec4{0.35f, 0.35f, 0.35f, 1.f});
     const qboolean recolor = Draw_SetMenuRecolor(false);
-    const float    half    = styled ? 2.75f : 3.f;
-    for (float cx = styled ? fx - 1.f : fx; cx < fx + (styled ? 81.f : 80.f); cx += 1.f)
-    {
-        const float v = colourStripValue(item, (cx + 0.5f - fx - 4.f) / 72.f);
-        p.rect(cx, cx + 1.f, yc, half, rgba(c.colour(ColourProbe{item.cvar, v})));
-    }
+    p.rect(fx, fx + colourSwatchW, yc, 4.25f, glm::vec4{now, 1.f});
     Draw_SetMenuRecolor(recolor);
-    const float thumb = fx + 4.f + 72.f * range;
-    if (styled)
-    {
-        p.disc(thumb, yc, 4.75f, glm::vec4{0.06f, 0.05f, 0.04f, 1.f});
-        p.disc(thumb, yc, 4.f, mpc::thumb);
-        Draw_SetMenuRecolor(false);
-        p.disc(thumb, yc, 2.75f, rgba(c.colour(ColourProbe{item.cvar, value})));
-        Draw_SetMenuRecolor(recolor);
-    }
-    else
-    {
-        Draw_CharacterEx(fx + 72.f * range, static_cast<float>(y), 8.f, 8.f, 131);
-    }
-    // The swatch: the colour the game makes of the settings now (its frame the style's).
-    p.rounded(fx + 87.f, fx + 102.f, yc, 5.25f, 1.5f, styled ? mpc::boxBorder : glm::vec4{0.35f, 0.35f, 0.35f, 1.f});
-    Draw_SetMenuRecolor(false);
-    p.rect(fx + 88.f, fx + 101.f, yc, 4.25f, rgba(now));
-    Draw_SetMenuRecolor(recolor);
-    M_Print(x + colourTextOffset, y, text);
+    M_Print(x + colourRowTextX, y, text);
 }
 
 } // namespace

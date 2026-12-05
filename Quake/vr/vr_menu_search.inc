@@ -783,6 +783,10 @@ void openEntry(int entry)
                 ui().flashStart  = realtime;
                 ui().flashCentre = true;
                 Con_DPrintf("menu search: flash %s row %d\n", pages[target].title, i);
+                if (list[i].kind == Item::Slider && colourRowOf(list[i].cvar) && !lockedItem(list[i]))
+                {
+                    openColourPop(list[i], &list, target, false); // (a colour's row: its picker open on it, colorrow)
+                }
                 break;
             }
         }
