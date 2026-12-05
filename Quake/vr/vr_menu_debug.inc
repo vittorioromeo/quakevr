@@ -677,15 +677,26 @@ za::Vector<Item> pageDebugWebs()
                   "looking at it (noclip on: noclip 0 to walk)."),
         command("Cobwebs: Go to a Door Frame's", "vr_amb_webs_goto 1"),
         command("Cobwebs: Go to a Beam Gap's", "vr_amb_webs_goto 2"),
-        command("Cobwebs: Tear the Nearest", "vr_amb_webs_tear")
-            .help("vr_amb_webs_tear: the nearest whole web torn through its middle: watch the pieces flutter, then "
-                  "hang (Tunables > Graphics > Ambient > Cobwebs: Tear rows)."),
-        command("Cobwebs: Burn the Nearest", "vr_amb_webs_burn")
-            .help("vr_amb_webs_burn: the nearest web set on fire from a corner: a glow runs across it, then it is gone."),
-        command("Cobwebs: Info", "vr_amb_webs_info").help("vr_amb_webs_info: the map's webs, drawn, torn, cost."),
+        command("Cobwebs: Tear the Nearest", "vr_amb_webs_tear_nearest")
+            .help("vr_amb_webs_tear_nearest: the nearest whole web torn through its middle: watch the pieces flutter, "
+                  "then hang (Tunables > Graphics > Ambient > Cobwebs: Tear rows)."),
+        command("Cobwebs: Cut the Nearest Through Its Middle", "vr_amb_webs_cut_nearest 0")
+            .help("vr_amb_webs_cut_nearest [off]: a blade's stroke through the nearest whole web (off: a share of its "
+                  "size from its middle); through the middle it falls open, its pieces drift down (Tunables > Graphics "
+                  "> Ambient > Cobwebs > Cut)."),
+        command("Cobwebs: Cut the Nearest Off Its Middle", "vr_amb_webs_cut_nearest 0.5")
+            .help("vr_amb_webs_cut_nearest 0.5: a cut half way out: a slit, the threads near it slack."),
+        command("Cobwebs: Burn the Nearest", "vr_amb_webs_burn_nearest")
+            .help("vr_amb_webs_burn_nearest: the nearest web set on fire from a corner: a glow runs across it, then it "
+                  "is gone."),
+        command("Cobwebs: Info", "vr_amb_webs_info").help("vr_amb_webs_info: the map's webs, drawn, torn, cut, cost."),
+        command("Cobwebs: Cut Bench", "vr_amb_webs_cut_bench")
+            .help("vr_amb_webs_cut_bench [n]: the cost of a blade's swing against every web (2000 strokes, undone)."),
         command("Cobwebs Test", "vr_amb_webs_test")
-            .help("vr_amb_webs_test [map]: loads e1m2; webs placed in the open; a shot and your body tear them; an "
-                  "explosion burns one; the same webs again on a reload; Cobwebs Off frees them. Verdict in the console."),
+            .help("vr_amb_webs_test [map]: loads e1m2; webs placed in the open; a shot and your body tear them (it "
+                  "stretches first); a blade cuts only the threads it crosses; Cut Off cuts nothing; the damage kept "
+                  "when the webs are built again; an explosion burns one; the same webs again on a reload; Cobwebs Off "
+                  "frees them. Verdict in the console."),
         header("Flies"),
         infoLine(qvr::ambflies::pageLine, 0),
         infoLine(qvr::ambflies::pageLine, 1),
@@ -777,8 +788,8 @@ za::Vector<Item> pageDebugAmbShafts()
         command("GPU Probe", "vr_amb_shafts_probe")
             .help("vr_amb_shafts_probe [views]: the next views' shaft draws counted on the GPU (samples kept)."),
         command("Test", "vr_amb_shafts_test")
-            .help("vr_amb_shafts_test [map]: loads e1m4, checks the shafts are placed and the same when placed again, "
-                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust, "
+            .help("vr_amb_shafts_test [map]: loads e1m5, checks the shafts are placed, all along the map's one sun and the same when placed again, "
+                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust that stays put as you turn (and the still lights' drifting slowly), "
                   "and Off drawing and keeping nothing. Its verdict in the console."),
     };
 }
@@ -789,6 +800,7 @@ za::Vector<Item> pageDebugAmbMotes()
     return {
         infoLine([](int) { return qvr::ambshafts::motes::statsLine(); }, 0),
         infoLine(qvr::ambshafts::statsLine, 1),
+        infoLine([](int) { return qvr::ambshafts::motes::speedLine(); }, 0),
         command("Go to a Sky Shaft", "vr_amb_shafts_goto sky").help("vr_amb_shafts_goto sky [n]: dust drifting in a sky shaft."),
         command("Go to a Torch", "vr_amb_shafts_goto torch")
             .help("vr_amb_shafts_goto torch [n]: dust and grey ash rising round a torch."),

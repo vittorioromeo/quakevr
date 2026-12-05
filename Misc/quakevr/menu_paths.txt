@@ -6178,6 +6178,13 @@ vr_amb_webs_tear|2|Tunables|Tearing|Advanced Settings > Debug > Tunables > Teari
 vr_amb_webs_hole|2|Tunables|Tear: Hole Size|Advanced Settings > Debug > Tunables > Tear: Hole Size
 vr_amb_webs_flutter|2|Tunables|Tear: Flutter Time|Advanced Settings > Debug > Tunables > Tear: Flutter Time
 vr_amb_webs_burn|2|Tunables|Burn Radius|Advanced Settings > Debug > Tunables > Burn Radius
+vr_amb_webs_cut|2|Tunables|Cut by Blades|Advanced Settings > Debug > Tunables > Cut by Blades
+vr_amb_webs_cut_speed|2|Tunables|Blade Speed|Advanced Settings > Debug > Tunables > Blade Speed
+vr_amb_webs_cut_slack|2|Tunables|Slack|Advanced Settings > Debug > Tunables > Slack
+vr_amb_webs_cut_pieces|2|Tunables|Pieces|Advanced Settings > Debug > Tunables > Pieces
+vr_amb_webs_cut_life|2|Tunables|Piece Lifetime|Advanced Settings > Debug > Tunables > Piece Lifetime
+vr_amb_webs_body_tear|2|Tunables|Body and Hands Tear|Advanced Settings > Debug > Tunables > Body and Hands Tear
+vr_amb_webs_body_stretch|2|Tunables|Body Tear: Strength|Advanced Settings > Debug > Tunables > Body Tear: Strength
 vr_amb_flies_delay|2|Tunables|Delay|Advanced Settings > Debug > Tunables > Delay
 vr_amb_flies_count|2|Tunables|Flies per Swarm|Advanced Settings > Debug > Tunables > Flies per Swarm
 vr_amb_flies_swarms|2|Tunables|Most Swarms|Advanced Settings > Debug > Tunables > Most Swarms
@@ -6200,6 +6207,7 @@ vr_amb_shafts_length|2|Tunables|Sky: Length|Advanced Settings > Debug > Tunables
 vr_amb_shafts_sky_bright|2|Tunables|Sky: Strength|Advanced Settings > Debug > Tunables > Sky: Strength
 vr_amb_shafts_slant|2|Tunables|Sky: Slant|Advanced Settings > Debug > Tunables > Sky: Slant
 vr_amb_shafts_yaw|2|Tunables|Sky: Sun Yaw|Advanced Settings > Debug > Tunables > Sky: Sun Yaw
+vr_amb_shafts_sun_auto|2|Tunables|Sky: Sun Way Per Map|Advanced Settings > Debug > Tunables > Sky: Sun Way Per Map
 vr_amb_shafts_max_area|2|Tunables|Sky: Largest Opening|Advanced Settings > Debug > Tunables > Sky: Largest Opening
 vr_amb_shafts_tint|2|Tunables|Sky: Floor Light Tint|Advanced Settings > Debug > Tunables > Sky: Floor Light Tint
 vr_amb_shafts_noise|2|Tunables|Dust Noise|Advanced Settings > Debug > Tunables > Dust Noise
@@ -6213,6 +6221,7 @@ vr_amb_shafts_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables 
 vr_amb_shafts_dither|2|Tunables|Dither|Advanced Settings > Debug > Tunables > Dither
 vr_amb_motes_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_amb_motes_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
+vr_amb_motes_pixels|2|Tunables|Most Pixels|Advanced Settings > Debug > Tunables > Most Pixels
 vr_amb_motes_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
 vr_amb_motes_speed|2|Tunables|Drift Speed|Advanced Settings > Debug > Tunables > Drift Speed
 vr_amb_motes_twinkle|2|Tunables|Twinkle|Advanced Settings > Debug > Tunables > Twinkle
@@ -11240,8 +11249,11 @@ vr_amb_webs_show|2|Ambient - Cobwebs and Flies|Cobwebs: Show Them|Advanced Setti
 |2|Ambient - Cobwebs and Flies|Cobwebs: Go to a Door Frame's|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Go to a Door Frame's
 |2|Ambient - Cobwebs and Flies|Cobwebs: Go to a Beam Gap's|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Go to a Beam Gap's
 |2|Ambient - Cobwebs and Flies|Cobwebs: Tear the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Tear the Nearest
+|2|Ambient - Cobwebs and Flies|Cobwebs: Cut the Nearest Through Its Middle|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut the Nearest Through Its Middle
+|2|Ambient - Cobwebs and Flies|Cobwebs: Cut the Nearest Off Its Middle|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut the Nearest Off Its Middle
 |2|Ambient - Cobwebs and Flies|Cobwebs: Burn the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Burn the Nearest
 |2|Ambient - Cobwebs and Flies|Cobwebs: Info|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Info
+|2|Ambient - Cobwebs and Flies|Cobwebs: Cut Bench|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut Bench
 |2|Ambient - Cobwebs and Flies|Cobwebs Test|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs Test
 vr_amb_flies_show|2|Ambient - Cobwebs and Flies|Flies: Show Them|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Show Them
 |2|Ambient - Cobwebs and Flies|Flies: Grunt Corpse Ahead|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Grunt Corpse Ahead

@@ -334,7 +334,9 @@ void update()
         t.seenFrame = host_framecount;
     }
 
-    // The swarms: gone with their body, scattered by what moves near
+    // The swarms: gone with their body, scattered by what moves near (and a web torn near them)
+    glm::vec3 tears[8];
+    const int tearCount = ambwebs::recentTears(tears, 8);
     for (za::SizeT i = 0; i < st.swarms.size();)
     {
         Swarm&       s = st.swarms[i];
@@ -365,6 +367,14 @@ void update()
         for (const glm::vec3& m : movers)
         {
             if (glm::length(m - s.centre) < scatterR)
+            {
+                scatter(s, now);
+                break;
+            }
+        }
+        for (int k = 0; k < tearCount; ++k)
+        {
+            if (glm::length(tears[k] - s.centre) < scatterR * 2.f) // (webcut: a web torn near them shakes them off)
             {
                 scatter(s, now);
                 break;
