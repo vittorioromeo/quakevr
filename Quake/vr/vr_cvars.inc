@@ -3758,6 +3758,7 @@ QVR_CVAR(vr_knockdown_ledge, "1", CVAR_ARCHIVE | QVR_RULE)           // a shove 
 QVR_CVAR(vr_test_shove_run, "0", CVAR_NONE)               // u/s: vr_knockdown_test 21/22 shove as if you ran into it this fast (vr_shove_run_carry); 0: your own velocity
 QVR_CVAR(vr_knockdown_ledge_show, "0", CVAR_NONE)       // debug: Show Ledge Shove Zones: a line from your feet ahead along the floor to the first ledge, red where a monster shoved on topples over it at once, yellow where it backpedals to it (vr_ledgeshow.cpp)
 QVR_CVAR(vr_knockdown_debug, "0", CVAR_NONE)             // prints each shove's chance and roll, and the get-ups; 2: and each get-up's drawn motion (ragdoll.cpp watchGetup); 3: and each frame's
+QVR_CVAR(vr_momentum_shots, "0", CVAR_NONE)             // fallstick (6): 1: vr_systems_test 95 takes a screenshot at falltough's land, collapse, hold and pull-out
 
 QVR_CVAR(vr_ragdoll_inherit, "1", CVAR_ARCHIVE | QVR_RULE)       // share of the death animation's motion its parts start with (0: still)
 QVR_CVAR(vr_debug_ragdoll, "0", CVAR_NONE)            // print each ragdoll made, its pushes and blasts

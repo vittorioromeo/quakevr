@@ -470,6 +470,16 @@ Ent bladeIn (const Ent m)
 }
 
 // the blade your main hand holds stuck in `m`
+// fallstick (6): with `set vr_momentum_shots 1` before the test, a screenshot at falltough's moments (land, collapse,
+// hold, pull-out) for review; named in the log ("shot <what>"). Off by default: no files.
+void shot (const char* what)
+{
+	if (Cvar_VariableValue ("vr_momentum_shots") == 0.0f)
+		return;
+	Con_Printf ("momentum: live: shot %s\n", what);
+	Cbuf_AddText ("screenshot\n");
+}
+
 bool heldIn (const Ent m)
 {
 	QCPP_VM ();
@@ -953,7 +963,11 @@ void liveFrame ()
 					// standing lets go (FallStand: the grip pressed and released lets go of a stuck blade)
 					if (standing)
 						Cbuf_AddText ("+grabmain\n");
+					else if (tough)
+						shot ("land");
 				}
+				if (tough && !standing && mt.landed > 0.0f && mt.frames == (int)mt.landed + 24)
+					shot ("collapse");
 				if (standing && mt.landed > 0.0f && mt.frames == (int)mt.landed + letGoFrames)
 					Cbuf_AddText ("-grabmain\n");
 				// (fallstick (3): you wait until he is down on the floor: knocked down, he staggers upright with the hilt
@@ -982,6 +996,8 @@ void liveFrame ()
 						            name,
 						            midNow,
 						            mt.frames);
+					if (tough && !standing)
+						shot ("hold");
 					const glm::vec3 pmin = p->absmin, gmax = m->absmax;
 					// (inside a live, blocking body; a corpse or its ragdoll, solid 0 or 5, is walked over and through)
 					const bool blocks = m->health > 0.0f && (m->solid == solidBBox || m->solid == solidSlideBox);
@@ -1080,6 +1096,8 @@ void liveFrame ()
 				break;
 			}
 			const bool inHand = p->weapon == widSword;
+			if (!mt.standing && mt.frames == 14)
+				shot ("pullout");
 			if (w != G->world && mt.frames % 12 == 2)
 				Con_Printf (
 				    "momentum: live: pullout: f %d: the hand %.0f %.0f %.0f, the blade %.0f %.0f %.0f, %.1f in (goal %.1f), "
