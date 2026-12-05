@@ -1,0 +1,8 @@
+# ambshafts_torch_e1m4: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title A torch's glow, its dust and ash: e1m4's first torch
+map e1m4
+god
+cmd vr_amb_shafts 2
+cmd vr_amb_motes 2
+cmd vr_amb_shafts_goto torch 0
+hint The torch has a soft warm glow in the air round its flame that flickers a little; specks of dust glint round it and a few grey ash flakes rise. Fire a rocket at a wall: grey ash hangs there and slowly falls for a while.

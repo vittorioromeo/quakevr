@@ -16,7 +16,7 @@ inline constexpr Tunable vr_amb_shafts_lava{"vr_amb_shafts_lava", "1", tunableVa
 inline constexpr Tunable vr_amb_shafts_lamps{"vr_amb_shafts_lamps", "0", tunableValue("0")};
 inline constexpr Tunable vr_amb_shafts_dlights{"vr_amb_shafts_dlights", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_shafts_length{"vr_amb_shafts_length", "448", tunableValue("448")};
-inline constexpr Tunable vr_amb_shafts_sky_bright{"vr_amb_shafts_sky_bright", "0.2", tunableValue("0.2")};
+inline constexpr Tunable vr_amb_shafts_sky_bright{"vr_amb_shafts_sky_bright", "0.12", tunableValue("0.12")};
 inline constexpr Tunable vr_amb_shafts_slant{"vr_amb_shafts_slant", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_amb_shafts_yaw{"vr_amb_shafts_yaw", "30", tunableValue("30")};
 inline constexpr Tunable vr_amb_shafts_max_area{"vr_amb_shafts_max_area", "40000", tunableValue("40000")};

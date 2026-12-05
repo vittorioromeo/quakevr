@@ -3649,7 +3649,7 @@ QVR_TUNABLE(vr_amb_shafts_lava, "1") // 1: a glowing haze over lava (Medium and 
 QVR_TUNABLE(vr_amb_shafts_lamps, "0") // 1: glows round the map's plain bright light entities too (unseen lamps: off as shipped)
 QVR_TUNABLE(vr_amb_shafts_dlights, "1") // 1: glows round dynamic lights: shots, flashes, explosions (High only)
 QVR_TUNABLE(vr_amb_shafts_length, "448") // units: a sky shaft reaches at most this far (it stops where the world does)
-QVR_TUNABLE(vr_amb_shafts_sky_bright, "0.2") // a sky shaft's strength
+QVR_TUNABLE(vr_amb_shafts_sky_bright, "0.12") // a sky shaft's strength
 QVR_TUNABLE(vr_amb_shafts_slant, "0.3") // how far the sky's shafts lean from straight down (the sun's tilt: 0 straight down)
 QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (the sun's yaw)
 QVR_TUNABLE(vr_amb_shafts_max_area, "40000") // square units: a sky opening larger than this (an open courtyard's sky) has no shaft

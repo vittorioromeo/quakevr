@@ -100,12 +100,12 @@ void main()
     f *= Vol3.w;
     float dist = length(p - Eye.xyz);
     f *= smoothstep(4.0, 12.0, dist) * (1.0 - smoothstep(Look.w * 0.7, Look.w, dist));
-    float half = Look.x * (0.6 + 0.8 * r2.y) * (ash ? 2.0 : 1.0);
+    float hs = Look.x * (0.6 + 0.8 * r2.y) * (ash ? 2.0 : 1.0);
     float least = dist * 0.0011; // (about a pixel: smaller would shimmer; dimmer for it)
-    if (half < least)
+    if (hs < least)
     {
-        f *= (half * half) / (least * least);
-        half = least;
+        f *= (hs * hs) / (least * least);
+        hs = least;
     }
     if (f < 0.003)
     {
@@ -123,7 +123,7 @@ void main()
     vec3 right = normalize(cross(abs(fwd.z) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0), fwd));
     vec3 up = cross(fwd, right);
     vCorner = c;
-    gl_Position = ViewProj * vec4(p + (right * c.x + up * c.y) * half, 1.0);
+    gl_Position = ViewProj * vec4(p + (right * c.x + up * c.y) * hs, 1.0);
 }
 )";
 

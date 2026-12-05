@@ -23709,3 +23709,49 @@ His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, 
 - Open: on e1m1 the test's hand places don't hold (the mock's hand stops 15 u over its commanded spot there, likely the
   hand's own wall/body push: 7/3), so the test stays on e1m3. Flat screen not run (the same code: a flat hand low enough
   bends it). Other players' hands (MP) don't bend your grass (only the local player's hands are known as drawn).
+
+## ambshafts: light shafts and dust motes in the light (branch agent/ambshafts, 2026-12-05)
+
+His request ("light shaft effects in general, because we don't have those"; ambient brief): visible beams of light and
+dust drifting in them, highly tweakable and cheap.
+- **Light shafts** (vr_amb_shafts.cpp; Options > Display and Graphics > Ambient > Light Shafts, vr_amb_shafts Off/Low/
+  Medium/High, PC Medium, Quest Off): analytic geometry placed at the map's load, no ray marching. Sky openings: the
+  world's sky faces over a room (ceilings) or beside it (windows) joined by shared edges into openings; one no larger than
+  Sky: Largest Opening (40000 su: a courtyard's open sky has none) is pushed out along the sun's way (Sky: Slant 0.3 toward
+  Sky: Sun Yaw 30; a window's into the room and down), its outline's corners each traced to the world (a corner starting in
+  solid takes the opening's length), its colour and strength toward the floor light it lands on (Sky: Floor Light Tint).
+  The map's light entities: a glow round each torch/flame (light style + a slight flicker), a cone under each spot light
+  ("target"/"mangle", 16 sides each traced), plain bright lamps (off as shipped: most are unseen); lava faces get three
+  stacked glow sheets. High adds a glow round each dynamic light (not your torch: its beam is vr_flashlight_beam's) and
+  draws farther (Low 1024 / Medium 1536 / High 2048 u, times Distance). Low: the sky's only.
+  One program (gfx::glProgram, per eye in the translucent pass after the flashlight's beam): a static vertex buffer made at
+  the load (e1m4: 708 vertices, 0.04 MB, 0.4 ms), the sources near and in view drawn as runs of it; the dynamic glows a
+  small upload. The look is the fragment shader's: facing^2 (face-on = a long way through lit air, edge-on = none: soft
+  edges), faded along the shaft, near the eye (walk through it) and far off, soft against the scene's distances (Soft
+  Edges 24 u), drifting 3D value noise for dust (Dust Noise, Dust Drift Speed), a fine dither (Dither).
+- **Dust motes and ash** (vr_amb_motes.cpp; Dust Motes row, vr_amb_motes, PC Medium, Quest Off): GPU-only. Each lit
+  volume near you (the shafts', glows', cones', lava's, your torch's beam (flashlight::beamNow), an explosion's site: a new
+  dynamic light of radius >= 250) gets motes for its size (at most 600/1600/4000 a view and 120/320/800 a volume by
+  level, nearest volumes first), one instanced draw each of camera-facing quads; the vertex shader places mote i from a
+  hash of (i, the volume's seed), drifts it with the grass's wind (Grass Wind) plus a wander, wraps it in the volume's box
+  and lights it by the volume's falloff: motes outside the light are dropped. Near fire a share (Ash: Share 0.45) are grey
+  ash flakes rising with the heat; an explosion's site is all ash, falling, fading over Ash: After Explosions (14 s). No
+  per-mote CPU work or state: a pure function of the map and cl.time (the same on every MP client, no network).
+- Tunables: Debug > Tunables > Graphics > Ambient > Light Shafts / Dust Motes (31: per-source toggles Sky Openings, Torches
+  and Spot Lights, Lava Glow, Plain Lamps, Dynamic Lights, In Your Torch's Beam, Ash; strengths, sizes, speeds, distances).
+  Debug > Ambient > Light Shafts / Dust Motes: stats lines, Go to a Sky Shaft / Torch / Spot Light / Lava
+  (vr_amb_shafts_goto kind [n]), Info (vr_amb_shafts_info [all]), Rebuild, GPU Probe, Test.
+- **Cost** (e1m4 beside sky shaft 0, `-RealTime`, vr_profile over 5 s, the mock's eyes, not --exclusive LTO; per eye):
+  Medium: shafts GPU 0.004 ms, motes GPU 0.001 ms, CPU 0.001 ms each (+ the volumes 0.003-0.004 ms a frame); High: the
+  same within noise. Off: draw returns first (no buffer, program calls or volumes; test). Under the 0.3 / 0.2 ms target
+  by far; a headset-resolution --exclusive LTO measure is still worth doing (fill rate of the shafts grows with eye size).
+- **Test** `vr_amb_shafts_test [map]` (default e1m4; verdict "vr_amb_shafts_test: N passed, M failed", run with -QuitOn):
+  placed (sky shafts, torch glows), the same hash when made again (1f255fd5dcecfe9c on e1m4, the same on two runs), build
+  under 250 ms; beside a sky shaft: drawn, GPU samples > 0, lit volumes, motes drawn; beside a torch: glow drawn, ash;
+  your torch lit: its beam's volume; both Off: no draws, no buffer, no volumes, no CPU time. 18/0 (e1m1 has no torch:
+  15/3 there, as expected). tunables_test, menu_paths regenerated (Light Shafts, Dust Motes rows, 31 tunables).
+- Scenes: ambshafts_sky_e1m4, ambshafts_torch_e1m4, ambshafts_beam_e1m3.
+- Open / choices: the look is calibrated only on screenshots (sky strength 0.12 after 0.2 read strong; e1m4's courtyard
+  opening shows thin bright lines where two short sides line up face-on: worth his look); multiview: the two programs are
+  per-eye (allowlisted as the VR particles, STEREO.md stage 4) and the translucent pass runs per eye; -glescompat not run
+  (budget); dynamic-light glows only at High; plain lamps off.

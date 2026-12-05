@@ -582,7 +582,9 @@ void buildSky(const qmodel_t* m)
                     return p + (d > SKY_INSET ? toC * (SKY_INSET / d) : toC * 0.5f) + n;
                 };
                 const glm::vec3 ai = in(a), bi = in(b);
-                const float     la = reach(ai, dir, most), lb = reach(bi, dir, most);
+                // (a corner in a wall's corner starts in solid: the opening's own length there)
+                const float     la0 = reach(ai, dir, most), lb0 = reach(bi, dir, most);
+                const float     la = la0 < 8.f ? length : la0, lb = lb0 < 8.f ? length : lb0;
                 const glm::vec3 side = glm::cross(b - a, dir);
                 const float     sl   = glm::length(side);
                 if (sl < 0.001f)
@@ -1438,10 +1440,10 @@ bool gotoSource(const char* kind, const int index)
     {
         return false;
     }
-    const Volume&   v      = s->volume;
-    const glm::vec3 target = s->kind == SourceKind::Torch || s->kind == SourceKind::Lamp
-                                 ? v.base + v.axis * (v.length * 0.5f)
-                                 : v.base + v.axis * (v.length * 0.5f);
+    const Volume& v = s->volume;
+    // (a glow's middle; a shaft's or cone's lower part, where it is seen side-on from the floor)
+    const float     along  = s->kind == SourceKind::Torch || s->kind == SourceKind::Lamp ? 0.5f : 0.65f;
+    const glm::vec3 target = v.base + v.axis * (v.length * along);
     // The floor under the target, then the way round it with the most room.
     const glm::vec3 below = target + glm::vec3{0.f, 0.f, -1.f} * reach(target, glm::vec3{0.f, 0.f, -1.f}, 1024.f);
     glm::vec3       best  = below;
@@ -1451,7 +1453,7 @@ bool gotoSource(const char* kind, const int index)
         const float     a = 2.f * PI * static_cast<float>(k) / 8.f;
         const glm::vec3 d{za::cos(a), za::sin(a), 0.f};
         const glm::vec3 from = below + glm::vec3{0.f, 0.f, 30.f};
-        const float     r    = za::min(reach(from, d, 200.f), 200.f);
+        const float     r    = za::min(reach(from, d, 320.f), 320.f);
         if (r > room)
         {
             room = r;
