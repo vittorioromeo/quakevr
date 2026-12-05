@@ -107,7 +107,9 @@ void VR_AGGG_Frame ()
 		{
 			for (int i = 0; i < 4; i++)
 				SetCvar (kCvars[i], gg.keep[i]);
+#ifndef QVR_RELEASE // (a release's tunables are constants: no pin, those cases are for a development build)
 			qvr::vr_agrunt_ragfire_downmax.value = gg.keepDownMax;
+#endif
 			SetCvar ("vr_agrunt_test", 0.0f);
 			E (p)->flags = (float)((int)E (p)->flags & ~(64 | 128)); // (FL_NOTARGET | FL_GODMODE)
 			gg.cases = 0;
@@ -115,7 +117,9 @@ void VR_AGGG_Frame ()
 		}
 		SetCvar (kCvars[2], DownTime (c));
 		SetCvar (kCvars[3], DownTime (c));
+#ifndef QVR_RELEASE // (as above)
 		qvr::vr_agrunt_ragfire_downmax.value = c == 1 || c == 4 ? kDownMax : 12.0f;
+#endif
 		E (p)->flags = (float)((int)E (p)->flags | 64); // (FL_NOTARGET: it hears nothing yet)
 		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (4.0f, 80.0f); // (WID_SHOTGUN)
 		E (g_)->health = 400.0f;
