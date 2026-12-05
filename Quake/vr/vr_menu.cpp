@@ -1072,6 +1072,7 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
     return {
         row(opt::vr_player_hue),
         row(opt::vr_player_saturation),
+        row(opt::vr_player_lightness),
         header("Wrist Gadget"),
         hueSlider("Screen Hue", vr_gadget_screen_hue)
             .help("The screen's colour (and your weapons' screens'). Player's: the Player Effects Hue."),
@@ -9230,4 +9231,46 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
     }
+}
+
+// fxhsl: Multiplayer > Setup's colour rows (menu.c M_Setup_Draw, M_Setup_Key): the Player Effects colour's three
+// settings drawn and set as the Options pages' colour picker (vr_menu_colour.inc), on the menu's seat's cvars.
+namespace
+{
+[[nodiscard]] Item setupColourItem(const int which)
+{
+    return which <= 0   ? row(opt::vr_player_hue)
+           : which == 1 ? row(opt::vr_player_saturation)
+                        : row(opt::vr_player_lightness);
+}
+} // namespace
+
+extern "C" void VR_MenuSetupColourDraw(int which, int x, int y)
+{
+    const Item item = setupColourItem(which);
+    if (const ColourRow* c = colourRowOf(item.cvar))
+    {
+        char buf[64];
+        sliderText(item, valueOf(item), buf, sizeof(buf));
+        drawColourSlider(item, *c, x, y, valueOf(item), buf);
+    }
+}
+
+extern "C" void VR_MenuSetupColourStep(int which, int dir)
+{
+    // (the hue wraps round, as Setup's hue did; the others stop at their ends)
+    const Item item = setupColourItem(which);
+    float      v    = item.cvar->value + static_cast<float>(dir) * item.step;
+    if (which == 0)
+    {
+        v = v > item.max + item.step * 0.5f ? item.min : v < item.min - item.step * 0.5f ? item.max : v;
+    }
+    Cvar_SetValueQuick(item.cvar, CLAMP(item.min, za::round(v / item.step) * item.step, item.max));
+}
+
+extern "C" void VR_MenuSetupColourAt(int which, int x, float cx)
+{
+    const Item item = setupColourItem(which);
+    Cvar_SetValueQuick(item.cvar,
+                       CLAMP(item.min, colourStripValue(item, (cx - static_cast<float>(x) - 4.f) / 72.f), item.max));
 }

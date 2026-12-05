@@ -1240,6 +1240,7 @@ QVR_CVAR(vr_debug_doom, "0", CVAR_NONE)                // Debug: 1 Doom's text, 
 QVR_CVAR(vr_gadget_crt, "1.5", CVAR_ARCHIVE)            // the screen looks like a small CRT (scanlines, a flicker, faint static, now and then a glitch): strength (0 off, up to 2)
 QVR_CVAR(vr_player_hue, "100", CVAR_ARCHIVE | QVR_OWN)          // the player's colour (vr_hue.hpp): the hue (degrees; 128 green, 40 amber, 200 blue) of the gadget's and weapons' screens, the sights, the force grab, the teleport arc, the crosshair, the menu laser (each: -1 follows it),
 QVR_CVAR(vr_player_saturation, "1", CVAR_ARCHIVE | QVR_OWN)     // and how saturated they are (1 as made, 0 white, up to 2)
+QVR_CVAR(vr_player_lightness, "0.5", CVAR_ARCHIVE | QVR_OWN)    // and how light (0.5 as made, 0 black, 1 white; fxhsl: hue::shade); all three sent to the other players (vr_playercolour.hpp)
 QVR_CVAR(vr_sight_hue, "-1", CVAR_ARCHIVE | QVR_OWN)            // the glowing iron sights of the shotgun and double shotgun (vr_sights.cpp): hue (degrees; 30 their own orange, 0 red, 120 green, 240 blue; -1 vr_player_hue),
 QVR_CVAR(vr_sight_saturation, "0.65", CVAR_ARCHIVE | QVR_OWN)      // and saturation (1 their own, 0 white, up to 2)
 QVR_CVAR(vr_sight_front_hue_shift, "90", CVAR_ARCHIVE | QVR_OWN) // the front post's hue turned this far (degrees) from the rear notches' (shotgun, double shotgun, lightning gun, nail pistol), to tell them apart; 0 the same colour

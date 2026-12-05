@@ -25589,6 +25589,64 @@ overlaps the text ... maps searched and entered in a more functional and flexibl
 - Screenshots: scratch/sm3_before_flat.png (before: Splitscreen | New Game), scratch/sm3_after_flat.png and
   scratch/sm3_after_vr.png (Splitscreen with 2 seats | the picker filtered "e1m3" | New Game's picker "grisly" | New Game
   on e1m4), scratch/sm3_after_<canvas>.png.
+## fxhsl: the player's effects colour has a saturation and a lightness too, one colour everywhere, synced to seats and MP (branch agent/fxhsl, 2026-12-05)
+
+His words: "Can you also add customizable saturation and lightness to the player effect (currently we can only change hue)
+and ensure that they're applied consistently and also synchronized in splitscreen and multiplayer?"
+- **Settings:** `vr_player_hue` (as before), `vr_player_saturation` (it already existed: 0..2, 1 as made, 0 white; kept,
+  not a new vr_player_sat, so old configs keep it) and new `vr_player_lightness` (0..1, 0.5 as made, 0 black, 1 white).
+  All three archived and per player (QVR_OWN: each splitscreen seat its own, saved per seat). Defaults change nothing.
+- **One function:** `qvr::hue::shade(h, s, v, k, l)` (vr_hue.hpp): an effect made at HSV saturation s and value v (its
+  own look) in hue h; saturation times k (the player's, times an effect's own), lightness l: below 0.5 the value scaled
+  down to black, above it the saturation down to white at the effect's own brightness (a dark screen background stays
+  dark). k 1, l 0.5 give `hsv(h, s, v)` bit for bit (the test checks 1728 hue/look/saturation cases). The player's
+  saturation and lightness apply only while an effect's hue follows the player's (as the saturation did).
+- **Consumers (before -> after):**
+  - hue::color (wrist gadget screen, light, labels, background; ammo screens; wrist log and screen text; Doom-on-wrist
+    fps/holo; flashlight following the player's hue; teleport arc; crosshair; menu laser and its mouse dot): hsv(hue,
+    s x sat, v) -> shade(hue, s, v, sat, light).
+  - hue::color with own saturation (force grab: line, tendril, glow, sparkles; vr_fgfx, vr_particles): same, k = own x
+    player's.
+  - iron sights (vr_sights.cpp recolor of the skins' sight texels): hsv(h + shift, s x sat, v) -> shade(..., light);
+    lightness in the reload key and a callback on vr_player_lightness.
+  - player markers (vr_coopmarkers.cpp rgbOf): mix(hsv(h, 1, 1), white, 0.15) from the hue byte -> markerRgb: mix(shade(h,
+    1, 1, s, l), white, 0.15) from the hue, saturation and lightness sent.
+  - shirt and trousers (scoreboards, bodies' colour map, teamplay team; vr_playercolour.cpp): the hue's row -> rowOf: the
+    hue's row, or the grey row 0 when the colour is nearly grey (saturation as shade makes it < 0.25) or black (value <
+    0.2); sent on any of the three changing.
+  - menu pickers and swatches (vr_menu_colour.inc effectColour, sightColour, playerColour): their own copy of the
+    formula -> shade. Player Effects Hue/Saturation/Lightness show the player's colour at its fullest (shade(h, 1, 1, s,
+    l): a vivid hue strip at the defaults; lightness black, colour, white) instead of the wrist screen's 0.55.
+  - Multiplayer > Setup (menu.c): "Player hue" (15-degree steps, applied on Accept) -> Hue, Saturation and Lightness
+    rows drawn as the Options pages' picker (strips, thumb, swatch, number; `VR_MenuSetupColourDraw/Step/At` in
+    vr_menu.cpp), set at once on the menu's seat's cvars (keys and pad a step, the hue wrapping; a click on a strip the
+    value there); the shirt preview made from all three. Names still on Accept Changes.
+  - force-grab tendril preview while a colour row is selected: Lightness added.
+  - Not changed: Blood Red Menus' recolour hue (-1: the player's hue; it takes a hue only), gloves and nails (their own
+    HSL), the gadget casing tint (its own hue).
+- **Menus:** Player Effects Lightness after Saturation on Advanced Settings > HUD and Menus > Colours; Options > HUD,
+  Haptics and Sound now has all three after Player Effects Hue (one picker: each strip shows the others' values). Seat 2-4
+  menus are the same pages (their own values). menu_paths.txt regenerated (3 new rows; nothing renamed or moved, so the
+  calibration board needs no change).
+- **Sync:** each seat's client sends `vr_hue <h> <s> <l>` when any changes (a server before fxhsl reads the hue alone; a
+  client sending the hue alone gets the defaults). The server sends them on with the places in **QVR_SVC_PLAYERPOS2
+  (65)**: QVR_SVC_PLAYERPOS's record plus [saturation x 100][lightness x 200] (255 none); the old QVR_SVC_PLAYERPOS (a
+  demo's) is still read, with the defaults. **QVR_NET_VERSION 56.** cl.qvr_playersat / qvr_playerlight beside
+  cl.qvr_playerhue. Saves don't store the colour (client cvars); demos record the new message.
+- **Tests:** `vr_playercolour_test` (new, vr_playercolour_test.inc; no map): 14/0 (defaults bit for bit: shade vs hsv,
+  markers, rows, the game's effects; S/L change the crosshair, screen, force grab, marker, rows; an own-hue effect
+  untouched; wire bytes; "vr_hue 120" alone -> defaults; old QVR_SVC_PLAYERPOS -> defaults; PLAYERPOS2 -> its values).
+  coopmarkers_test.sh flat 37/0 (the 4-seat grid: each seat its own saturation and lightness; every seat's markers of
+  the others in their sent colour, shirts from all three, each seat's own crosshair in its own colour). vr_menu_colour_test
+  54/0 (+3: lightness on the swatch, strip and teleport arc). mp_cosmetics 25/0 (+2: A has B's hue, saturation,
+  lightness and colours, and a lightness change live). seat_opts 45/0, seat_menupad 13/0, tunables_test 15/0,
+  vr_sight_front_test 10/0, mp_version 12/0, mp_coop 12/0, mp_bandwidth 10/0, mp_netsafe 14/0.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/fxhsl/: fxhsl_flat.png (flat: Colours page, Setup), fxhsl_flat_colours_crop.png,
+  fxhsl_setup_crop.png, fxhsl_vr.png (headset mock: Colours page), fxhsl_grid_markers_flat.png (the coop markers test's
+  shots; its grid: four seats, different saturation and lightness).
+- **Open:** Setup's colour rows apply at once (Escape no longer undoes a colour; the names still need Accept). Above 0.5
+  lightness and below 1 saturation both whiten (for an effect at full value they are the same move); lightness's own
+  half is the darkening.
 ## mainmenu3: every main menu row in the big Quake font, Quit in Settings, redder headers, folds animated (branch agent/mainmenu3, 2026-12-05)
 
 His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_main.c, vr_bigfont, vr_menu.cpp).

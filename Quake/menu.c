@@ -2469,16 +2469,19 @@ void M_MultiPlayer_Mousemove (float cx, float cy)
 // QVR BEGIN: splitmenu2 (his words 2026-11-30: the old shirt and pants colours "should be completely removed"): a player's
 // colour is his Player Effects Hue (vr_player_hue), set here in their place; his shirt and pants are made from it
 // (vr/vr_playercolour.cpp: the scoreboards, the body's colours, teamplay's team), the preview shows them.
-int		setup_cursor = 3;
-int		setup_cursor_table[] = {40, 56, 80, 140};
+// fxhsl (his words 2026-12-05: "customizable saturation and lightness to the player effect"): the colour's three rows,
+// Hue, Saturation and Lightness, are the Options pages' colour picker (vr_menu_colour.inc: the strips, the swatch),
+// set at once as there (the cvars of the menu's seat); the names still with Accept Changes.
+int		setup_cursor = 5;
+int		setup_cursor_table[] = {40, 56, 144, 156, 168, 186};
 
 char	setup_hostname[16];
 char	setup_myname[16];
-int		setup_oldhue;	// seat-shared: the one open menu's (its owner's page)
-int		setup_hue;		// seat-shared: (the same)
 
-#define	NUM_SETUP_CMDS	4
-#define	SETUP_HUE_STEP	15
+#define	NUM_SETUP_CMDS	6
+#define	SETUP_COLOUR_ROW	2	// the first colour row (Hue; Saturation, Lightness after it)
+#define	SETUP_ACCEPT_ROW	5
+#define	SETUP_STRIP_X	152	// the strips' left (vr_menu.cpp VR_MenuSetupColourDraw)
 // QVR END
 
 void M_Menu_Setup_f (void)
@@ -2489,7 +2492,7 @@ void M_Menu_Setup_f (void)
 	m_entersound = true;
 	Q_strcpy(setup_myname, cl_name.string);
 	Q_strcpy(setup_hostname, hostname.string);
-	setup_hue = setup_oldhue = ((int) (Cvar_VariableValue ("vr_player_hue") + 0.5f)) % 360; // QVR: splitmenu2: the hue
+	// QVR: fxhsl: (was splitmenu2's setup_hue read here: the colour's rows set the cvars at once)
 }
 
 
@@ -2508,16 +2511,27 @@ void M_Setup_Draw (void)
 	M_DrawTextBox (160, 48, 16, 1);
 	M_DrawField (168, 56, setup_myname, sizeof (setup_myname), setup_cursor == 1); // QVR: (textedit) the caret
 
-	M_Print (64, 80, "Player hue"); // QVR: splitmenu2: the hue's row
-	M_Print (64, 96, va ("%3d", setup_hue));
+	// QVR BEGIN: fxhsl: the colour's rows, the Options pages' picker (vr_menu_colour.inc)
+	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW], "Hue");
+	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW + 1], "Saturation");
+	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW + 2], "Lightness");
+	for (int i = 0; i < 3; i++)
+		VR_MenuSetupColourDraw (i, SETUP_STRIP_X, setup_cursor_table[SETUP_COLOUR_ROW + i]);
 
-	M_DrawTextBox (64, 140-8, 14, 1);
-	M_Print (72, 140, "Accept Changes");
+	M_DrawTextBox (64, setup_cursor_table[SETUP_ACCEPT_ROW]-8, 14, 1);
+	M_Print (72, setup_cursor_table[SETUP_ACCEPT_ROW], "Accept Changes");
+	// QVR END
 
 	p = Draw_CachePic ("gfx/bigbox.lmp");
 	M_DrawTransPic (160, 64, p);
 	p = Draw_CachePic ("gfx/menuplyr.lmp");
-	M_DrawTransPicTranslate (172, 72, p, VR_PlayerColourOfHue ((float) setup_hue) >> 4, VR_PlayerColourOfHue ((float) setup_hue) & 15); // QVR: splitmenu2: shirt and pants of the hue
+	// QVR BEGIN: splitmenu2, fxhsl: shirt and pants of the player's colour
+	{
+		const int colours = VR_PlayerColourOf (Cvar_VariableValue ("vr_player_hue"), Cvar_VariableValue ("vr_player_saturation"),
+			Cvar_VariableValue ("vr_player_lightness"));
+		M_DrawTransPicTranslate (172, 72, p, colours >> 4, colours & 15);
+	}
+	// QVR END
 
 	M_DrawArrowCursor (56, setup_cursor_table [setup_cursor]);
 
@@ -2558,19 +2572,17 @@ void M_Setup_Key (int k)
 
 	case K_LEFTARROW:
 	//case K_MOUSE2:
-		if (setup_cursor < 2)
+		if (setup_cursor < SETUP_COLOUR_ROW || setup_cursor >= SETUP_ACCEPT_ROW) // QVR: fxhsl: the colour's rows
 			return;
 		M_ThrottledSound ("misc/menu3.wav");
-		if (setup_cursor == 2)
-			setup_hue -= SETUP_HUE_STEP; // QVR: splitmenu2: the hue
+		VR_MenuSetupColourStep (setup_cursor - SETUP_COLOUR_ROW, -1); // QVR: fxhsl: the colour's row a step
 		break;
 	case K_RIGHTARROW:
-		if (setup_cursor < 2)
+		if (setup_cursor < SETUP_COLOUR_ROW || setup_cursor >= SETUP_ACCEPT_ROW) // QVR: fxhsl: the colour's rows
 			return;
 forward:
 		M_ThrottledSound ("misc/menu3.wav");
-		if (setup_cursor == 2)
-			setup_hue += SETUP_HUE_STEP; // QVR: splitmenu2: the hue
+		VR_MenuSetupColourStep (setup_cursor - SETUP_COLOUR_ROW, 1); // QVR: fxhsl: the colour's row a step
 		break;
 
 	case K_ENTER:
@@ -2580,24 +2592,32 @@ forward:
 		if (setup_cursor == 0 || setup_cursor == 1)
 			return;
 
-		if (setup_cursor == 2) // QVR: splitmenu2: one row for the hue
+		// QVR BEGIN: fxhsl: the colour's rows
+		if (setup_cursor >= SETUP_COLOUR_ROW && setup_cursor < SETUP_ACCEPT_ROW)
+		{
+			// (a click on the strip: the value there, as the Options pages' sliders; else a step)
+			if (k == K_MOUSE1 && m_mousex >= SETUP_STRIP_X - 2 && m_mousex < SETUP_STRIP_X + 82)
+			{
+				M_ThrottledSound ("misc/menu3.wav");
+				VR_MenuSetupColourAt (setup_cursor - SETUP_COLOUR_ROW, SETUP_STRIP_X, m_mousex);
+				return;
+			}
 			goto forward;
+		}
+		// QVR END
 
-		// setup_cursor == 3 (OK) // QVR: (was 4: one row less)
+		// setup_cursor == SETUP_ACCEPT_ROW (OK) // QVR: (was 4)
 		if (Q_strcmp(cl_name.string, setup_myname) != 0)
 			Cbuf_AddText ( va ("name \"%s\"\n", setup_myname) );
 		if (Q_strcmp(hostname.string, setup_hostname) != 0)
 			Cvar_Set("hostname", setup_hostname);
-		if (setup_hue != setup_oldhue) // QVR: splitmenu2: the hue
-			Cvar_SetValue ("vr_player_hue", (float) setup_hue); // (his colours follow: vr_playercolour.cpp)
+		// QVR: fxhsl: (was splitmenu2's hue set here: the colour's rows set it at once)
 		m_entersound = true;
 		M_Menu_MultiPlayer_f ();
 		break;
 
 		// QVR: was K_BACKSPACE's name editing (textedit: M_FieldKey)
 	}
-
-	setup_hue = (setup_hue % 360 + 360) % 360; // QVR: splitmenu2: the hue wraps round (was the colours' 0..13)
 }
 
 
