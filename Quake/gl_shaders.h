@@ -2420,7 +2420,7 @@ static const char debug3d_fragment_shader[] =
 "	vec4 GrassParams2; // x: numDlights, y: interactOn, z: bend strength, w: lean scale\n" \
 "	vec4 GrassParams3; // x: gust speed, y: texel size, z: most bend (radians), w: 0\n" \
 "	vec4 GrassLook0;   // x: desaturation, y: brightness, z: tip brightness, w: root brightness\n" \
-"	vec4 GrassLook1;   // x: floor colour mix, y: mottling, z: dark specks, w: 0\n" \
+"	vec4 GrassLook1;   // x: floor colour mix, y: mottling, z: dark specks, w: contact shading (grassshade)\n" \
 "	vec4 GrassParams4; // x: crushed blade's angle (radians, 0 off), y: the bend's share at the root, zw: 0\n" \
 "	vec4 GrassMap0;    // the bend map (vr_grassbend.cpp): x: texel size (units), y: texels across, zw: the window's centre cell\n" \
 "	vec4 GrassMap1;    // x, y: its bends fade out between these distances from its centre, z: spring, w: 1 shows it (Debug)\n" \
@@ -2767,6 +2767,8 @@ GRASS_UBO
 "	}\n"
 "\n"
 "	out_color = alb * light * sideShade;\n"
+"	// grassshade: contact shading (GrassLook1.w, vr_grass_contact): the base darker, down among the other blades\n"
+"	out_color *= 1.0 - GrassLook1.w * 0.4 * (1.0 - t) * (1.0 - t);\n"
 "	// Debug > Grass > Show the Bend Map: the blades dimmed, red the crush, green the push, blue springing back\n"
 "	if (GrassMap1.w > 0.5)\n"
 "		out_color = out_color * 0.3 + vec3(clamp(crushOn, 0.0, 1.0), clamp(length(pushXY) / 1.5, 0.0, 1.0), clamp(-crushBack * 4.0, 0.0, 1.0));\n"
@@ -2776,6 +2778,53 @@ GRASS_UBO
 "	out_blade = vec4(side * W, t * H, H, seed);\n"
 "	out_viewVec = worldPos - EyePos;\n"
 "	gl_Position = ViewProj * vec4(worldPos, 1.0);\n"
+"}\n";
+
+// grassshade: contact shading (vr_grass_contact, a cheap fake beside the flashlight's grass shadows): a soft dark disc
+// on the floor round each land blade's root, multiplied over the floor; the discs overlap, so dense grass darkens the
+// floor more. vr_grass.cpp drawContact (GLS_BLEND_MULTIPLY, no depth write), the blades' own instanced attributes.
+static const char grass_contact_vertex_shader[] =
+FRAMEDATA_BUFFER
+"\n"
+GRASS_UBO
+"\n"
+"layout(location=0) in vec4 in_posHeight;\n"
+"layout(location=1) in vec4 in_normYaw;\n"
+"layout(location=2) in vec4 in_lightWidth;\n"
+"\n"
+"layout(location=0) out vec3 out_disc; // xy: across the disc (-1..1), z: its darkness\n"
+"\n"
+"void main()\n"
+"{\n"
+"	vec3 root = in_posHeight.xyz;\n"
+"	float dist = length(root - EyePos);\n"
+"	float fade = 1.0 - smoothstep(GrassParams1.x, GrassParams0.z, dist);\n"
+"	if (in_lightWidth.a < 0.0 || fade <= 0.001 || GrassLook1.w <= 0.0)\n"
+"	{\n"
+"		gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // (under water, too far, off: none)\n"
+"		out_disc = vec3(0.0);\n"
+"		return;\n"
+"	}\n"
+"	vec3 n = normalize(in_normYaw.xyz);\n"
+"	vec3 u = normalize(cross(n, abs(n.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));\n"
+"	vec3 v = cross(n, u);\n"
+"	vec2 c = vec2((gl_VertexID & 1) == 0 ? -1.0 : 1.0, (gl_VertexID & 2) == 0 ? -1.0 : 1.0);\n"
+"	float r = clamp(in_posHeight.w * GrassParams0.w * 0.45, 2.0, 7.0); // (a tall blade's a wider disc)\n"
+"	// (the root sunk 0.35 into the floor: the disc just over it, a little more far off against z-fighting)\n"
+"	vec3 p = root + n * (0.45 + dist * 0.0015) + (u * c.x + v * c.y) * r;\n"
+"	out_disc = vec3(c, GrassLook1.w * fade);\n"
+"	gl_Position = ViewProj * vec4(p, 1.0);\n"
+"}\n";
+
+static const char grass_contact_fragment_shader[] =
+"layout(location=0) in vec3 in_disc;\n"
+"\n"
+"layout(location=0) out vec4 out_fragcolor;\n"
+"\n"
+"void main()\n"
+"{\n"
+"	float d = 1.0 - smoothstep(0.0, 1.0, length(in_disc.xy));\n"
+"	out_fragcolor = vec4(vec3(1.0 - 0.22 * in_disc.z * d * d), 1.0);\n"
 "}\n";
 
 static const char grass_fragment_shader[] =

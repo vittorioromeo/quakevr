@@ -169,7 +169,7 @@ struct alignas(16) GrassUbo
     glm::vec4 params2{0.f}; // x: numDlights, y: interactOn, z: bend strength, w: lean scale
     glm::vec4 params3{0.f}; // x: gust speed, y: texel size, z: most bend (radians), w: 0
     glm::vec4 look0{0.f};   // x: desaturation, y: brightness, z: tip brightness, w: root brightness
-    glm::vec4 look1{0.f};   // x: floor colour mix, y: mottling, z: dark specks, w: 0
+    glm::vec4 look1{0.f};   // x: floor colour mix, y: mottling, z: dark specks, w: contact shading (grassshade)
     glm::vec4 params4{0.f}; // x: crushed blade's angle (radians, 0 off), y: the bend's share at the root, zw: 0
     glm::vec4 map0{0.f};    // the bend map (vr_grassbend.cpp): x: texel size, y: texels across, zw: its centre cell
     glm::vec4 map1{0.f};    // x, y: its bends fade out between these distances from its centre, z: spring, w: shown
@@ -2093,7 +2093,7 @@ void updateFrameUbo()
     ubo.look1     = glm::vec4{za::clamp(vr_grass_floor_mix.value, 0.f, 1.f),
                               za::clamp(vr_grass_mottle.value, 0.f, 1.f),
                               za::clamp(vr_grass_speckle.value, 0.f, 1.f),
-                              0.f};
+                              za::clamp(vr_grass_contact.value, 0.f, 1.f)}; // (grassshade: contact shading)
     ubo.params4   = glm::vec4{za::clamp(vr_grass_crush.value, 0.f, 88.f) * (3.14159265f / 180.f),
                               za::clamp(vr_grass_bend_root.value, 0.f, 1.f),
                               0.f,
@@ -5452,6 +5452,32 @@ void bindBlades(const GLuint vbo, const int step)
                                reinterpret_cast<const void*>(offsetof(GrassInstance, lightStyles)));
 }
 
+// grassshade: contact shading (vr_grass_contact, off at 0): a soft dark disc under each land blade's root multiplied
+// over the floor (the discs overlapping: dense grass darker), the chunks the blades were drawn in (grass_contact_*).
+void drawContact(const glm::vec3& camPos, const float maxDist2)
+{
+    if (vr_grass_contact.value <= 0.f || !glprogs.grass_contact)
+    {
+        return;
+    }
+    QVR_GPU_PROFILE("vr grass contact");
+    GL_UseProgram(glprogs.grass_contact);
+    GL_SetState(GLS_BLEND_MULTIPLY | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) |
+                GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
+    for (const GrassChunk& chunk : state.chunks)
+    {
+        const glm::vec3 diff = glm::clamp(camPos, chunk.mins, chunk.maxs) - camPos;
+        vec3_t          mins{chunk.mins.x, chunk.mins.y, chunk.mins.z};
+        vec3_t          maxs{chunk.maxs.x, chunk.maxs.y, chunk.maxs.z};
+        if (chunk.count == 0 || glm::dot(diff, diff) > maxDist2 || R_CullBox(mins, maxs))
+        {
+            continue;
+        }
+        bindBlades(chunk.vbo, 1);
+        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(chunk.count));
+    }
+}
+
 } // namespace
 
 void draw()
@@ -5635,6 +5661,8 @@ void draw()
                 static_cast<unsigned long long>(v[3]));
         }
     }
+
+    drawContact(camPos, maxDist2);
 
     state.lastDrawnChunks    = drawnChunks;
     state.lastDrawnInstances = drawnInstances;

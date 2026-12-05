@@ -698,6 +698,7 @@ typedef struct glprogs_s {
 	GLuint		debug3d;
 	GLuint		grass; // QVR: procedural 3D grass (vr/vr_grass.cpp)
 	GLuint		grass_shadow; // QVR: the grass into the flashlight's shadow tile (vr/vr_grass.cpp, grassshade)
+	GLuint		grass_contact; // QVR: the grass's contact shading on the floor (vr/vr_grass.cpp, grassshade)
 
 	/* compute */
 	GLuint		clear_indirect;
