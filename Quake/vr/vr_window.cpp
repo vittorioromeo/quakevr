@@ -392,47 +392,6 @@ Third third; // seat-shared: the desktop window has one spectator camera (the he
 
 constexpr float thirdJump = 128.f; // the head this far from the pivot in a step: a teleport (start afresh)
 
-[[nodiscard]] bool solidAt(const glm::vec3& p)
-{
-    const int c = worldtrace::clientContents(p);
-    return c == CONTENTS_SOLID || c == CONTENTS_SKY;
-}
-
-// How far from `from` towards `to` a ball of radius `r` gets (its middle line and four r off it), less r.
-[[nodiscard]] float clearAlong(const glm::vec3& from, const glm::vec3& to, float r)
-{
-    const glm::vec3 d   = to - from;
-    const float     len = glm::length(d);
-    if (len < 0.01f)
-    {
-        return len;
-    }
-    const glm::vec3 dir        = d / len;
-    const glm::vec3 across     = glm::cross(dir, glm::vec3{0.f, 0.f, 1.f});
-    const glm::vec3 a          = glm::length(across) > 1e-3f ? glm::normalize(across) : glm::vec3{1.f, 0.f, 0.f};
-    const glm::vec3 b          = glm::cross(a, dir);
-    const glm::vec3 offsets[5] = {glm::vec3{0.f}, a * r, -a * r, b * r, -b * r};
-    const float     reach      = len + r;
-    float           best       = len;
-    for (int i = 0; i < (r > 0.f ? 5 : 1); i++)
-    {
-        const trace_t tr = worldtrace::world(from + offsets[i], from + dir * reach + offsets[i]);
-        if (tr.startsolid || tr.allsolid)
-        {
-            if (i == 0)
-            {
-                return 0.f;
-            }
-            continue; // (a side line starting in a wall: the head is that near it; the middle line decides)
-        }
-        if (tr.fraction < 1.f)
-        {
-            best = za::min(best, tr.fraction * reach - r);
-        }
-    }
-    return za::max(0.f, best);
-}
-
 void placeThird(float aspect)
 {
     const glm::vec3 head = camera.origin;
@@ -466,12 +425,12 @@ void placeThird(float aspect)
     const float     a        = glm::length(shoulder);
     const float     b        = glm::length(back);
     const float     probe    = za::clamp(vr_spectator_third_probe.value, 0.f, 32.f);
-    const float     first    = a < 0.01f ? a : clearAlong(head, head + shoulder, probe);
+    const float     first    = a < 0.01f ? a : worldtrace::ballClearAlong(head, head + shoulder, probe);
     const float     total    = a + b;
     float           allowed  = total > 0.01f ? first / total : 1.f;
     if (first >= a - 0.01f && total > 0.01f)
     {
-        allowed = (a + (b < 0.01f ? b : clearAlong(head + shoulder, head + shoulder + back, probe))) / total;
+        allowed = (a + (b < 0.01f ? b : worldtrace::ballClearAlong(head + shoulder, head + shoulder + back, probe))) / total;
     }
     third.allowed   = allowed;
     const float tau = za::clamp(vr_spectator_third_ease_out.value, 0.f, 5.f);
@@ -486,11 +445,7 @@ void placeThird(float aspect)
     const float d   = third.share * total;
     glm::vec3   cam = head + (d <= a ? (a > 0.f ? shoulder * (d / a) : glm::vec3{0.f})
                                      : shoulder + (b > 0.f ? back * ((d - a) / b) : glm::vec3{0.f}));
-    for (int i = 0; i < 6 && solidAt(cam); i++)
-    {
-        cam = head + (cam - head) * 0.5f; // (a sliver the lines missed, or the sky's volume)
-    }
-    third.cam       = solidAt(cam) ? head : cam;
+    third.cam       = worldtrace::pullOutOfSolid(head, cam); // (a sliver the lines missed, or the sky's volume)
     camera.origin   = third.cam;
     camera.angles   = {pitch, third.yaw, 0.f};
     const float fov = vr_spectator_third_fov.value > 0.f ? vr_spectator_third_fov.value : vr_spectator_fov.value;
@@ -534,7 +489,7 @@ void thirdReport()
                glm::distance(camera.origin, filter.worldHead),
                third.share,
                third.allowed,
-               solidAt(camera.origin) ? 1 : 0,
+               worldtrace::clientSolid(camera.origin) ? 1 : 0,
                glm::degrees(2.f * za::atan(camera.tanX)));
 }
 

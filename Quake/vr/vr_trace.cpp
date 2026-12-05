@@ -8,6 +8,7 @@
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/vector_relational.hpp>
+#include <glm/geometric.hpp>
 #include "mathlib.h"
 #include "protocol.h"
 #include "progs.h"
@@ -21,6 +22,7 @@
 #include "vr_geom.hpp"
 
 #include "Zancle/Base/Memset.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_api_content.h"
@@ -309,6 +311,50 @@ float line(const glm::vec3& start, const glm::vec3& end)
 {
     const trace_t tr = world(start, end, false);
     return tr.startsolid ? 0.f : tr.fraction;
+}
+
+float ballClearAlong(const glm::vec3& from, const glm::vec3& to, const float r)
+{
+    const glm::vec3 d   = to - from;
+    const float     len = glm::length(d);
+    if (len < 0.01f)
+    {
+        return len;
+    }
+    const glm::vec3 dir        = d / len;
+    const glm::vec3 across     = glm::cross(dir, glm::vec3{0.f, 0.f, 1.f});
+    const glm::vec3 a          = glm::length(across) > 1e-3f ? glm::normalize(across) : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 b          = glm::cross(a, dir);
+    const glm::vec3 offsets[5] = {glm::vec3{0.f}, a * r, -a * r, b * r, -b * r};
+    float           best       = len;
+    const float     reach      = len + r; // (the ball's front past the camera)
+    const glm::vec3 end        = from + dir * reach;
+    for (int i = 0; i < (r > 0.f ? 5 : 1); i++)
+    {
+        const trace_t tr = world(from + offsets[i], end + offsets[i]);
+        if (tr.startsolid || tr.allsolid)
+        {
+            if (i == 0)
+            {
+                return 0.f;
+            }
+            continue;
+        }
+        if (tr.fraction < 1.f)
+        {
+            best = za::min(best, tr.fraction * reach - r); // (stopped r short of what it met)
+        }
+    }
+    return za::max(0.f, best);
+}
+
+glm::vec3 pullOutOfSolid(const glm::vec3& eye, glm::vec3 cam)
+{
+    for (int i = 0; i < 6 && clientSolid(cam); i++)
+    {
+        cam = eye + (cam - eye) * 0.5f;
+    }
+    return clientSolid(cam) ? eye : cam;
 }
 
 } // namespace qvr::worldtrace
