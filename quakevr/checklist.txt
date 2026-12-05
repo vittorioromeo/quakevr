@@ -19,6 +19,8 @@ Flat-screen or VR: drop a crate (or stand by a still body) on the grass, then wa
 VR: walk, then run through grass: a quiet rustle with your steps, louder running, never louder than the steps themselves; stand still on the grass: silent; walk on a bare or tiled floor: no rustle. {tags:vr} {test:grass_e1m1}
 VR: crouch and sweep a hand through the grass tufts: a soft rustle while the hand moves through the blades, none with the hand held still or above them. {tags:vr} {test:grass_e1m1}
 VR: kill a monster on grass or drop a body or a crate onto it, then lie down on the grass: a soft crush each time; monsters walking through grass rustle quietly; Grass Sounds off (Graphics > Grass) silences them all. {tags:vr,enemies} {test:grass_e1m1}
+Flat-screen or VR: Fire a grenade or a rocket into the grass: where it bursts a ragged circle of grass stays burnt (short, pressed flat, charred black, no longer swaying or bending as you walk through it), and nothing past it catches fire. {tags:vr,flatscreen,weapons} {test:grass_burn_e1m3}
+Flat-screen or VR: Debug > Grass > Show the Burn Map tints the burnt blades orange; Burn Here burns a circle 96 units ahead of you; leave the room and come back: the burn is still there. {tags:vr,flatscreen} {test:grass_burn_e1m3}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
