@@ -284,6 +284,15 @@ bool carryRigid = false; // seat-shared: the server's ropes' and your own carrie
 // (ropecut2) vr_chain_ride_test off: a rider's holds kept where they were taken along a slack rope, its links above his
 // lowest hand laid bunched as before the fix (its "before" run)
 bool rideSlackKept = false; // seat-shared: the server's ropes'
+// (chainbunch2) vr_chain_slam_test off: its fixes left out (the before run: as origin/next was)
+bool bunch2Off = false; // seat-shared: the server's ropes'
+// (chainbunch2) The debug counters vr_rope_info prints: a chain's point no way could spread from the one above it
+// (spreadTo), and frames a chain ended with a piece under chainBunchedShare of its rest (step: it was bunched).
+int             chainStuck        = 0;    // seat-shared: the server's ropes'
+int             chainBunched      = 0;    // seat-shared: the server's ropes'
+constexpr float chainBunchedShare = 0.8f; // of its rest a chain's piece is bunched under, at a frame's end
+constexpr float pivotSnapMost     = 6.f;  // (chainbunch2) units a new edge may move his lowest hand's place, at most
+constexpr float wrapPullSpeed = 240.f;    // (chainbunch2) units/s his bob is pulled onto a nearer edge's swing, at most
 
 // The players' hands as last seen (their speed: the move since), [client][0 off, 1 main].
 struct HandSeen
@@ -1696,6 +1705,14 @@ void capTraceStep(const Rope& r, float h)
 // A step of a rider: his bob swung round the top (gravity, the pump; never further than its radius: the rope pulls, it
 // doesn't push), then the pieces above his lowest hand laid on the line from the top through it, pinned for the step (a
 // pinned rope's rider doesn't swing).
+[[nodiscard]] bool spreadTo(const glm::vec3& seen,
+                            const glm::vec3& a,
+                            const glm::vec3& q,
+                            const glm::vec3& above,
+                            float            want,
+                            glm::vec3&       to,
+                            bool             deep);
+
 void layRider(Rope& r, float h)
 {
     Rider& rd = r.rider;
@@ -1774,10 +1791,33 @@ void layRider(Rope& r, float h)
     if (vr_rope_wrap.value != 0.f)
     {
         blocked = !clearLine(r.anchor, aim);
-        if (blocked && !wrapPivot(r, aim, pivot))
+        // (chainbunch2: swung against the wall ahead, a fresh search each step flipped between the ledge's lip and an
+        // edge 80 units further down, by his hands: each flip moved his holds, and him, 23 units in a frame, back and
+        // forth. An edge it lies over is kept while it still sees the top and where it aims.)
+        if (blocked && !bunch2Off && was && clearLine(r.anchor, wasAt) && clearLine(wasAt, aim))
+        {
+            pivot = wasAt;
+        }
+        else if (blocked && !wrapPivot(r, aim, pivot))
         {
             blocked = was && clearLine(r.anchor, wasAt) && clearLine(wasAt, aim);
             pivot   = wasAt;
+        }
+        else if (blocked && !bunch2Off && was && clearLine(r.anchor, wasAt))
+        {
+            // (chainbunch2) A new edge whose line puts his lowest hand more than pivotSnapMost from where the edge he
+            // was over puts it (an edge by his hands, his body into an alcove): the old edge kept this step (the
+            // line through the world's corner a moment), not the hands and him thrown back 23 units in a frame.
+            const auto handOn = [&](const glm::vec3& at)
+            {
+                const float a = glm::distance(at, r.top);
+                return rd.dLow <= a ? r.top + (at - r.top) * (rd.dLow / za::max(a, 1e-3f))
+                                    : at + (rd.bob - at) * ((rd.dLow - a) / za::max(glm::distance(rd.bob, at), 1e-3f));
+            };
+            if (glm::distance(handOn(pivot), handOn(wasAt)) > pivotSnapMost)
+            {
+                pivot = wasAt;
+            }
         }
     }
     if (blocked)
@@ -1790,7 +1830,17 @@ void layRider(Rope& r, float h)
             rd.pivotAt = a;
             if (const glm::vec3 d = rd.bob - pivot; glm::length(d) > rd.radius - a)
             {
-                rd.bob = pivot + d * ((rd.radius - a) / glm::length(d));
+                // (chainbunch2, his VR note 2026-12-05 16:47: swung into the wall ahead, "the rope will push me back
+                // with a very high speed") A new edge found further down (his body against the wall, the line through
+                // the ledge's lip under the first) shortens the swing's radius at once: the bob pulled 36 units onto
+                // it in one step, which the step after took as speed (36 units a 1/144 s step: the 800 units/s cap),
+                // throwing him back off the wall, and the pull itself carried him back 23 units in a frame. Moved
+                // without speed (its swing kept but for the part outward), at most wrapPullSpeed: eased onto it.
+                const glm::vec3 v    = rd.bob - rd.bobPrev;
+                const glm::vec3 out  = glm::normalize(d);
+                const float     over = glm::length(d) - (rd.radius - a);
+                rd.bob -= out * (bunch2Off ? over : za::min(over, za::max(wrapPullSpeed * h, 0.5f)));
+                rd.bobPrev = bunch2Off ? rd.bobPrev : rd.bob - (v - out * za::max(0.f, glm::dot(v, out)));
             }
         }
     }
@@ -1894,9 +1944,11 @@ void layRider(Rope& r, float h)
             }
             way                = glm::normalize(way);
             const glm::vec3 to = r.p[i - 1] + way * want;
+            bool            ok = false;
+            glm::vec3       at = to;
             if (const trace_t tr = worldtrace::serverLine(r.p[i - 1], to, nullptr); !tr.startsolid && !tr.allsolid)
             {
-                glm::vec3 at = to;
+                ok = true;
                 if (tr.fraction < 1.f)
                 {
                     // (ropecut3: the points laid past his weight, stopped at a wall it swung against, all on one spot:
@@ -1909,16 +1961,19 @@ void layRider(Rope& r, float h)
                         // gemrev 2.11: the old minus pointed into a floor's slope, away from a ceiling's)
                         slide = glm::vec3{0.f, 0.f, -1.f} + nrm * nrm.z;
                     }
-                    if (glm::length(slide) < 1e-3f)
-                    {
-                        continue;
-                    }
-                    at = r.p[i - 1] + glm::normalize(slide) * want;
-                    if (!clearLine(r.p[i - 1], at))
-                    {
-                        continue;
-                    }
+                    at = glm::length(slide) < 1e-3f ? to : r.p[i - 1] + glm::normalize(slide) * want;
+                    ok = glm::length(slide) >= 1e-3f && clearLine(r.p[i - 1], at);
                 }
+            }
+            // (chainbunch2: no such way clear, the point stayed on the one above it for as long as he held; the first
+            // clear way of spreadTo's)
+            if (!ok && !bunch2Off)
+            {
+                ok = spreadTo(r.p[i - 1], r.p[i - 1], r.p[i], i >= 2 ? r.p[i - 1] - r.p[i - 2] : rd.bob - r.top, want, at, true);
+                chainStuck += ok ? 0 : 1;
+            }
+            if (ok)
+            {
                 r.prev[i] += at - r.p[i];
                 r.p[i] = at;
             }
@@ -1977,6 +2032,49 @@ void carryBend(Rope& r, za::SizeT k, const glm::vec3& way)
     }
 }
 
+// (chainbunch2, his VR note 2026-12-05 16:47: "Make sure the chain links can never be bunched up") Where a chain's
+// point `q`, too near the point `a` above it (`seen`: `a` or, for the top's, the anchor clear of the world), goes:
+// `want` from `a`, the first clear way of: on from `a` through `q`, on along the piece above (`above`), then down,
+// level each way, up. Before this the way had to be clear from `q` itself too, and only the first two were tried: a
+// point pushed into a wall or a ledge's top (on its face: its traces start solid) or into a corner was never moved, and
+// the chain stayed bunched for good (it falls asleep so). False when no way is clear (`chainStuck` counts them).
+[[nodiscard]] bool spreadTo(const glm::vec3& seen,
+                            const glm::vec3& a,
+                            const glm::vec3& q,
+                            const glm::vec3& above,
+                            float            want,
+                            glm::vec3&       to,
+                            bool             deep)
+{
+    const glm::vec3 d   = q - a;
+    const float     len = glm::length(d);
+    const glm::vec3 ways[8]{len > 1e-3f ? d / len : glm::vec3{0.f},
+                            glm::length(above) > 1e-3f ? glm::normalize(above) : glm::vec3{0.f},
+                            {0.f, 0.f, -1.f},
+                            {1.f, 0.f, 0.f},
+                            {-1.f, 0.f, 0.f},
+                            {0.f, 1.f, 0.f},
+                            {0.f, -1.f, 0.f},
+                            {0.f, 0.f, 1.f}};
+    // (the old rule first, both ways clear from `q` too: a free chain moves as it did; then from `a` alone)
+    for (int pass = 0; pass < (bunch2Off || !deep ? 1 : 2); pass++)
+    {
+        for (int k = 0; k < (pass == 0 ? 2 : 8); k++)
+        {
+            if (glm::length(ways[k]) < 0.5f)
+            {
+                continue;
+            }
+            to = a + ways[k] * want;
+            if ((pass == 1 || clearLine(q, to)) && clearLine(seen, to))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // (ropecut3) A hung chain's free pieces kept at least chainAfterLeast of their rest after the world's pushes
 // (verlet::collide): the limit before it (chainbunch) was undone where a push put a point on the one above it (the
 // first free point pressed up to his last laid one, the tail's points pushed onto one spot of a ledge). From the top
@@ -1999,21 +2097,17 @@ void keepSpacing(Rope& r)
             continue;
         }
         const glm::vec3 above = j >= 1 ? r.p[j] - r.p[j - 1] : glm::vec3{0.f, 0.f, -1.f};
-        const glm::vec3 ways[2]{len > 1e-3f ? d / len : glm::vec3{0.f},
-                                glm::length(above) > 1e-3f ? glm::normalize(above) : glm::vec3{0.f}};
-        for (const glm::vec3& way : ways)
+        glm::vec3       to{0.f};
+        // (the other ways only for a piece truly bunched: one a little short is left as before, the world
+        // holding it, not moved to and fro against it each frame)
+        if (spreadTo(j == 0 ? r.anchor : r.p[j], r.p[j], r.p[j + 1], above, want, to, len < r.rest[j] * chainBunchedShare))
         {
-            if (glm::length(way) < 0.5f)
-            {
-                continue;
-            }
-            const glm::vec3 to = r.p[j] + way * want;
-            if (clearLine(r.p[j + 1], to) && clearLine(j == 0 ? r.anchor : r.p[j], to))
-            {
-                r.prev[j + 1] += to - r.p[j + 1];
-                r.p[j + 1] = to;
-                break;
-            }
+            r.prev[j + 1] += to - r.p[j + 1];
+            r.p[j + 1] = to;
+        }
+        else
+        {
+            chainStuck++;
         }
     }
 }
@@ -2156,6 +2250,19 @@ void step(Rope& r, float dt)
     if (pr.chain && !pr.pole && !r.loose && !chainGapOff && !rideSlackKept)
     {
         keepSpacing(r);
+    }
+    if (pr.chain && !pr.pole && !r.loose)
+    {
+        // (chainbunch2) The check that would catch it again: a piece still bunched at the frame's end, counted
+        // (vr_rope_info's rope_gap line; the slam test's verdict reads it).
+        for (za::SizeT j = 0; j + 1 < n; j++)
+        {
+            if (glm::distance(r.p[j], r.p[j + 1]) < r.rest[j] * chainBunchedShare)
+            {
+                chainBunched++;
+                break;
+            }
+        }
     }
     if (carried < n)
     {
@@ -2720,6 +2827,13 @@ void info_f()
     Con_Printf("climbable ropes: %d on the server, %d on the client\n",
                sv.active ? static_cast<int>(ropes.size()) : 0,
                static_cast<int>(clientRopes.size()));
+    // (chainbunch2: the debug counters since the map's start; any `bunched` frame in play is the bug come back)
+    Con_Printf(
+        "chain_bunch: bunched=%d frames (a piece under %.2f of its rest at a frame's end), stuck=%d points (no "
+        "way clear to spread)\n",
+        chainBunched,
+        chainBunchedShare,
+        chainStuck);
     for (const auto& kv : ropes)
     {
         const Rope& r = kv.second;
@@ -8887,14 +9001,15 @@ void serverReset()
 {
     hopTest.worlds++; // (ropefix5: vr_rope_hop_test waits for a new world)
     ropes.clear();
-    solidTest   = SolidTest{};
-    soundTest   = SoundTest{};
-    climbTest   = ClimbTest{};
-    flatTest    = FlatTest{};
-    handsTest   = HandsTest{};
-    tipTest     = TipTest{};
-    handSampler = HandSampler{};
-    pauseTest   = PauseTest{};
+    chainBunched = chainStuck = 0; // (chainbunch2: the debug counters, per map)
+    solidTest                 = SolidTest{};
+    soundTest                 = SoundTest{};
+    climbTest                 = ClimbTest{};
+    flatTest                  = FlatTest{};
+    handsTest                 = HandsTest{};
+    tipTest                   = TipTest{};
+    handSampler               = HandSampler{};
+    pauseTest                 = PauseTest{};
     resetCutSettleTest();
     resetTarzanCarryTest();
     resetTarzanSwingTest();
@@ -9421,6 +9536,7 @@ void wallTestChainLinks(WallTest& t)
 #include "vr_climbrope_cut.inc"
 #include "vr_climbrope_touchtest.inc"
 #include "vr_climbrope_ridetest.inc"
+#include "vr_climbrope_slamtest.inc"
 
 // ---- vr_climbable_test (sysprefs2, A Loco 9) ------------------------------------------------------------------
 // Any map. A vr_rope, a vr_chain and a vr_pole spawned 64 units apart over the player, and a vr_pole given the
@@ -9549,6 +9665,7 @@ void init()
     Cmd_AddCommand("vr_rope_cut_test", cutTest_f);
     Cmd_AddCommand("vr_rope_touch_test", touchTest_f); // (ropephys)
     Cmd_AddCommand("vr_chain_ride_test", rideTest_f);  // (ropecut2)
+    Cmd_AddCommand("vr_chain_slam_test", slamTest_f);  // (chainbunch2)
 }
 
 void clientFrame()
@@ -9770,6 +9887,10 @@ void serverFrame(bool worldRan)
     if (rideTest.step != RideStep::Off && worldRan)
     {
         rideTestFrame(); // (ropecut2)
+    }
+    if (slamTest.step != SlamStep::Off && worldRan)
+    {
+        slamFrame(); // (chainbunch2)
     }
     if (idleTest.stage && worldRan)
     {

@@ -781,24 +781,25 @@ za::Vector<Item> pageDebugAmbShafts()
         infoLine(qvr::ambshafts::statsLine, 0),
         infoLine(qvr::ambshafts::statsLine, 1),
         infoLine(qvr::ambshafts::statsLine, 2),
-        command("Go to a Sky Shaft", "vr_amb_shafts_goto sky")
-            .help("vr_amb_shafts_goto sky [n]: you stand beside this map's first sky shaft (n: the next ones), looking at it."),
+        command("Go to a Sun Shaft", "vr_amb_shafts_goto sun")
+            .help("vr_amb_shafts_goto sun: you stand beside this map's strongest shaft of sunlight (the baked sun volume), "
+                  "looking at it."),
         command("Go to a Torch", "vr_amb_shafts_goto torch")
             .help("vr_amb_shafts_goto torch [n]: beside a torch or flame: its glow, dust and ash round it."),
         command("Go to a Spot Light", "vr_amb_shafts_goto spot")
             .help("vr_amb_shafts_goto spot [n]: beside a spot light's cone (maps with spot lights only)."),
         command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: beside lava: its haze and ash rising."),
         command("Info", "vr_amb_shafts_info")
-            .help("vr_amb_shafts_info [all]: what this map has (sky shafts, torches, spots, lava, lamps), the buffer's "
-                  "size, the build's time and hash; the last frame's draws, lit volumes and CPU time; the sources."),
+            .help("vr_amb_shafts_info [all]: what this map has (the sun's way and volume, torches, spots, lava, lamps), "
+                  "the buffer's size, the build's time and hash; the last frame's draws, lit volumes and CPU time; the sources."),
         command("Rebuild", "vr_amb_shafts_rebuild")
-            .help("vr_amb_shafts_rebuild: places the shafts again now (after changing Sky: Length, Slant, Sun Yaw, "
-                  "Largest Opening or Floor Light Tint in Tunables > Graphics > Ambient > Light Shafts)."),
+            .help("vr_amb_shafts_rebuild: places the shafts and bakes the sun volume again now (after changing Sky: "
+                  "Slant, Sun Yaw, Sun Size or the volume's rows in Tunables > Graphics > Ambient > Light Shafts)."),
         command("GPU Probe", "vr_amb_shafts_probe")
             .help("vr_amb_shafts_probe [views]: the next views' shaft draws counted on the GPU (samples kept)."),
         command("Test", "vr_amb_shafts_test")
-            .help("vr_amb_shafts_test [map]: loads e1m5, checks the shafts are placed, all along the map's one sun and the same when placed again, "
-                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust that stays put as you turn (and the still lights' drifting slowly), "
+            .help("vr_amb_shafts_test [map]: loads e1m5, checks the sun volume is baked and the same when baked again, the sun's way, "
+                  "drawn beside its strongest shaft with dust lit in its light, a torch's glow with ash, your torch's beam full of dust that stays put as you turn (and the still lights' drifting slowly), "
                   "and Off drawing and keeping nothing. Its verdict in the console."),
     };
 }
@@ -810,7 +811,7 @@ za::Vector<Item> pageDebugAmbMotes()
         infoLine([](int) { return qvr::ambshafts::motes::statsLine(); }, 0),
         infoLine(qvr::ambshafts::statsLine, 1),
         infoLine([](int) { return qvr::ambshafts::motes::speedLine(); }, 0),
-        command("Go to a Sky Shaft", "vr_amb_shafts_goto sky").help("vr_amb_shafts_goto sky [n]: dust drifting in a sky shaft."),
+        command("Go to a Sun Shaft", "vr_amb_shafts_goto sun").help("vr_amb_shafts_goto sun: dust drifting in the sunlight."),
         command("Go to a Torch", "vr_amb_shafts_goto torch")
             .help("vr_amb_shafts_goto torch [n]: dust and grey ash rising round a torch."),
         command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: ash rising off lava."),
@@ -3009,6 +3010,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_ironwail_test: Ironwail's own options on the VR pages (Mouse Speed, Field Of View, Always Run, View Bob, Animations) changed: the * by the row, on Changed Settings, Reset This Page puts every setting of it back; Search finds them by label and cvar and opens their row; the filter panel keeps them. Prints a verdict."),
         command("Colour Picker Test", "vr_menu_colour_test")
             .help("vr_menu_colour_test: every colour setting's row drawn as a colour picker (listed in the console with what each stores), none missed; the swatches' colours against the game's; Glove Hue stepped with the keys and set with the mouse (the round trip), Crosshair Hue's Player's step. Settings put back. Prints a verdict."),
+        command("Colour Pop-up Test", "vr_menu_colourpop_test")
+            .help("vr_menu_colourpop_test: the colour pop-up opened from Glove Hue (Enter; keys step, Enter is OK: kept), Player Effects Lightness's swatch (the mouse, or the laser in the headset: a strip dragged, Cancel puts all three back) and Crosshair Hue (A; the d-pad steps, B cancels, OK with A keeps). Settings put back. Prints a verdict."),
         command("Filter Panel Test", "vr_menu_filter_test")
             .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, \"recoil\" on Options keeping Display and Graphics marked with its matches (no header alone), a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
         command("List Filter Test", "vr_menu_listfilter_test")

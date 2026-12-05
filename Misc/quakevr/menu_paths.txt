@@ -6123,6 +6123,7 @@ vr_grass_cut_clip_life|2|Tunables|Clippings Lie|Advanced Settings > Debug > Tuna
 vr_grass_cut_regrow|2|Tunables|Regrowth Time|Advanced Settings > Debug > Tunables > Regrowth Time
 vr_grass_cut_flat|2|Tunables|Flat Screen Swing|Advanced Settings > Debug > Tunables > Flat Screen Swing
 vr_grass_cut_flat_height|2|Tunables|Flat Swing Cut|Advanced Settings > Debug > Tunables > Flat Swing Cut
+vr_grass_cut_shot|2|Tunables|Shots Nick|Advanced Settings > Debug > Tunables > Shots Nick
 vr_grass_cut_sound|2|Tunables|Cut Sound|Advanced Settings > Debug > Tunables > Cut Sound
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
@@ -6229,13 +6230,10 @@ vr_amb_shafts_static|2|Tunables|Torches and Spot Lights|Advanced Settings > Debu
 vr_amb_shafts_lava|2|Tunables|Lava Glow|Advanced Settings > Debug > Tunables > Lava Glow
 vr_amb_shafts_lamps|2|Tunables|Plain Lamps|Advanced Settings > Debug > Tunables > Plain Lamps
 vr_amb_shafts_dlights|2|Tunables|Dynamic Lights|Advanced Settings > Debug > Tunables > Dynamic Lights
-vr_amb_shafts_length|2|Tunables|Sky: Length|Advanced Settings > Debug > Tunables > Sky: Length
 vr_amb_shafts_sky_bright|2|Tunables|Sky: Strength|Advanced Settings > Debug > Tunables > Sky: Strength
 vr_amb_shafts_slant|2|Tunables|Sky: Slant|Advanced Settings > Debug > Tunables > Sky: Slant
 vr_amb_shafts_yaw|2|Tunables|Sky: Sun Yaw|Advanced Settings > Debug > Tunables > Sky: Sun Yaw
 vr_amb_shafts_sun_auto|2|Tunables|Sky: Sun Way Per Map|Advanced Settings > Debug > Tunables > Sky: Sun Way Per Map
-vr_amb_shafts_max_area|2|Tunables|Sky: Largest Opening|Advanced Settings > Debug > Tunables > Sky: Largest Opening
-vr_amb_shafts_tint|2|Tunables|Sky: Floor Light Tint|Advanced Settings > Debug > Tunables > Sky: Floor Light Tint
 vr_amb_shafts_noise|2|Tunables|Dust Noise|Advanced Settings > Debug > Tunables > Dust Noise
 vr_amb_shafts_scroll|2|Tunables|Dust Drift Speed|Advanced Settings > Debug > Tunables > Dust Drift Speed
 vr_amb_shafts_soft|2|Tunables|Soft Edges|Advanced Settings > Debug > Tunables > Soft Edges
@@ -6245,7 +6243,6 @@ vr_amb_shafts_spot_bright|2|Tunables|Spot: Strength|Advanced Settings > Debug > 
 vr_amb_shafts_lava_bright|2|Tunables|Lava: Strength|Advanced Settings > Debug > Tunables > Lava: Strength
 vr_amb_shafts_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_amb_shafts_dither|2|Tunables|Dither|Advanced Settings > Debug > Tunables > Dither
-vr_amb_shafts_sky_volume|2|Tunables|Sky: Shaft Look|Advanced Settings > Debug > Tunables > Sky: Shaft Look
 vr_amb_shafts_sun_size|2|Tunables|Sky: Sun Size|Advanced Settings > Debug > Tunables > Sky: Sun Size
 vr_amb_shafts_vol_cell|2|Tunables|Sky: Volume Detail|Advanced Settings > Debug > Tunables > Sky: Volume Detail
 vr_amb_shafts_open_radius|2|Tunables|Sky: Open Sky Radius|Advanced Settings > Debug > Tunables > Sky: Open Sky Radius
@@ -7210,6 +7207,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Reset Keyboard Place|Advanced Settings > Debug > Tools > Reset Keyboard Place
 |2|Debug - Tools|Ironwail Rows Test|Advanced Settings > Debug > Tools > Ironwail Rows Test
 |2|Debug - Tools|Colour Picker Test|Advanced Settings > Debug > Tools > Colour Picker Test
+|2|Debug - Tools|Colour Pop-up Test|Advanced Settings > Debug > Tools > Colour Pop-up Test
 |2|Debug - Tools|Filter Panel Test|Advanced Settings > Debug > Tools > Filter Panel Test
 |2|Debug - Tools|List Filter Test|Advanced Settings > Debug > Tools > List Filter Test
 |2|Debug - Tools|Splitscreen Menu Test|Advanced Settings > Debug > Tools > Splitscreen Menu Test
@@ -7861,6 +7859,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
 |2|Debug - Tests|Test Floating Pickups Ride Lifts (e1m4)|Advanced Settings > Debug > Tests > Test Floating Pickups Ride Lifts (e1m4)
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
+|2|Debug - Tests|Test Slamming the Chain Into the Wall (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Slamming the Chain Into the Wall (vrropesdemo, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable
@@ -11275,7 +11274,7 @@ vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug
 |2|Grass - Texture Marks|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Texture Marks > Test Texture Marks (start)
 |2|Grass - Texture Marks|Reset This Page|Advanced Settings > Debug > Grass > Texture Marks > Reset This Page
 @page|2|Ambient - Light Shafts||Advanced Settings > Debug > Ambient > Light Shafts
-|2|Ambient - Light Shafts|Go to a Sky Shaft|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Sky Shaft
+|2|Ambient - Light Shafts|Go to a Sun Shaft|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Sun Shaft
 |2|Ambient - Light Shafts|Go to a Torch|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Torch
 |2|Ambient - Light Shafts|Go to a Spot Light|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Spot Light
 |2|Ambient - Light Shafts|Go to Lava|Advanced Settings > Debug > Ambient > Light Shafts > Go to Lava
@@ -11284,7 +11283,7 @@ vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug
 |2|Ambient - Light Shafts|GPU Probe|Advanced Settings > Debug > Ambient > Light Shafts > GPU Probe
 |2|Ambient - Light Shafts|Test|Advanced Settings > Debug > Ambient > Light Shafts > Test
 @page|2|Ambient - Dust Motes||Advanced Settings > Debug > Ambient > Dust Motes
-|2|Ambient - Dust Motes|Go to a Sky Shaft|Advanced Settings > Debug > Ambient > Dust Motes > Go to a Sky Shaft
+|2|Ambient - Dust Motes|Go to a Sun Shaft|Advanced Settings > Debug > Ambient > Dust Motes > Go to a Sun Shaft
 |2|Ambient - Dust Motes|Go to a Torch|Advanced Settings > Debug > Ambient > Dust Motes > Go to a Torch
 |2|Ambient - Dust Motes|Go to Lava|Advanced Settings > Debug > Ambient > Dust Motes > Go to Lava
 |2|Ambient - Dust Motes|Test|Advanced Settings > Debug > Ambient > Dust Motes > Test
@@ -11299,6 +11298,7 @@ vr_amb_webs_show|2|Ambient - Cobwebs and Flies|Cobwebs: Show Them|Advanced Setti
 |2|Ambient - Cobwebs and Flies|Cobwebs: Burn the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Burn the Nearest
 |2|Ambient - Cobwebs and Flies|Cobwebs: Info|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Info
 |2|Ambient - Cobwebs and Flies|Cobwebs: Cut Bench|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut Bench
+|2|Ambient - Cobwebs and Flies|Cobwebs: Loose Ends|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Loose Ends
 |2|Ambient - Cobwebs and Flies|Cobwebs Test|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs Test
 vr_amb_flies_show|2|Ambient - Cobwebs and Flies|Flies: Show Them|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Show Them
 |2|Ambient - Cobwebs and Flies|Flies: Grunt Corpse Ahead|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Grunt Corpse Ahead

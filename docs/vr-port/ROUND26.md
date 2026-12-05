@@ -25885,6 +25885,51 @@ His notes of 2026-12-05 (the follow-ups btnhand5 left):
   hands set by jumps: legit steps) 5.13/5.20 -> 5.13/5.20 (unchanged).
 - **Tests:** flatpress_test 31/0 flat (new: the elbow check), 2/0 VR; flathand_test 33/0; climbhands_test all pass (9/0, 6/0, 6/0, 18/0 via the scenarios); bodytrack_elbow 7/0; flattwohand 16/0. Not run: flatpress_range/strafe, the full headset body suites, ragdoll/rig tests (the rigs do not use solveArm's swivel ease or steadyOther), hand collision tests (item 4 not touched).
 - Files: vr_view_hands.cpp, vr_avatar.{hpp,cpp}, vr_flatsight.cpp, vr_flatpress_test.cpp, vr_cvars.inc, vr_menu_rows.inc.
+
+## chainbunch2: no throw back off the wall on a chain, its links never left bunched (branch agent/chainbunch2, 2026-12-05)
+
+His VR note vrropesdemo_2026-12-05_16-47-48: the first chain taken running, swung into the wall ahead, "the rope will push
+me back with a very high speed"; let go, "the chain links will all be bunched up again". His take: hand ~90 over the floor
+(86% down the chain), ~330-380 units/s; at the wall his body went 226 -> 205 -> 226 -> 200 in 1/30 s steps, then back to
+y -48 at ~800-1000 units/s. (The replay itself can't re-grab in the mock: his run comes out slower and misses the chain.)
+- **Cause** (traced, vr_climbrope.cpp layRider/riderBlocked): pressed into the wall, his line from the ledge's lip to his
+  bob ran through the world and the fresh edge search each step found a second edge 80 units lower, by his hands (pivot
+  233 -> 314). (1) The bob was put onto the much shorter swing at once (36 units in a 1/144 s step) and Verlet took the
+  move as speed (the 800 units/s cap): the throw back. (2) The search flipped between the two edges step to step, each
+  flip re-laying his holds 23 units away: him snapped back and forth (his 226/205/226/200). (3) The laid links' spacing pass (ropecut2) and
+  the free part's (keepSpacing, ropecut3) only moved a point if the way was clear *from the bunched point too* and only
+  along the line or the piece above: a point pushed onto a face (its traces start solid) or into a corner was never moved
+  (laid pieces down to 0.04 of their rest while held; a free one stays so and the rope then sleeps).
+- **Fix** (vr_climbrope.cpp): (1) the pull onto a nearer edge's swing moves the bob without speed (its swing kept but for
+  the outward part) and at most `wrapPullSpeed` (240 units/s); (2) an edge it lies over is kept while it still sees the top
+  and where it aims, and a new edge that would move his lowest hand's place more than `pivotSnapMost` (6) keeps the old
+  edge that step; (3) `spreadTo`: a point too near the one above goes
+  `want` from it the first clear way of: on along the line, along the piece above (the old two, from the point too), then
+  down, level each way, up, needing only the way from the point above clear; the extra ways only for a piece under
+  `chainBunchedShare` (0.8: a piece a little short against the world is left as before, not moved to and fro). Used by
+  keepSpacing and the laid pass. Ropes, poles, loose pieces unchanged.
+- **Debug counter**: `vr_rope_info` prints `chain_bunch: bunched=N frames ... stuck=M points` (since the map's start): a
+  frame a chain ended with a piece under 0.8 of its rest, and a point no way could spread. Debug > Tests: "Test Slamming
+  the Chain Into the Wall (vrropesdemo, VR)".
+- **Test** `vr_chain_slam_test [seed] [off] [trace] [speed s] [share f] [hold s] [pump s]` (vr_climbrope_slamtest.inc;
+  map vrropesdemo, VR; `-QuitOn "vr_chain_slam_test: [0-9]+ passed"`): the mock hand on Beat 1's chain, the body running
+  at it, the grip pressed: he swings into the wall ahead, holds (seeded 1.5-4 s; half the seeds pump back and forth with
+  the stick), lets go; watched once at rest (5-12 s). Checks: held, the free part's pieces >= 0.85 of rest; his body never
+  faster than he came in; settled, pieces 0.95-1.05 and jostle < 20. Seed 1 is his take's grab. `off` (bunch2Off) = next.
+- **Numbers**: off (= next) seeds 1-10: 7/10 pass, seeds 1, 4, 10 fail: push-back 1686 / 1284 / 1701 units/s (from
+  380 / 354 / ~380 in), held pieces 0.042 / - / 0.040; long (`4 hold 8 pump 0.6`) 0.041 and 2121 units/s.
+  Fix: seeds 1-10 10/10 at 72 Hz and 10/10 at `vr_fixed_frames_rate 120`, the long run 4/0; held pieces >= 0.900, push
+  back: his fastest held at most 304 units/s (seed 1: 1679 -> ~250). Spacing over time (0.5 s windows, min/max piece, min body vy):
+  scratch/cb2_spacing_table.txt (off: 0.04 / 2.73 / -2120 at 5.0-5.5 s; fix: >= 0.90, >= -306). No graph image:
+  matplotlib isn't installed.
+- **Other tests**: vr_chain_ride_test 60 s seeds 1/2/3 7/0, 6/0, 6/0 (as next; shortest 0.877 / 0.900 / 0.902, laid
+  closest 1.618 / 2.000 / 2.000); vr_rope_touch_test 26/0, vr_rope_cut_test 27/0, rope_climb_test.sh all 17 plays pass,
+  mp_ropes 7/2 (the known 7/2). (A cap of riderBlocked's lever at 3, tried first, cost ride seed 1 its holds, 5/1:
+  bisected and dropped; the slam fix doesn't need it.)
+- **Open**: the post-release "bunched for good" wasn't reproduced in the mock (the settle always passed, on next too):
+  the fix targets the paths that can leave it (a point whose traces start solid never moved); the counter will show it if
+  it comes back in his play. Seed 1's catch still re-lays his holds once when the lower edge takes over (a 23-unit
+  positional settle of the bob eased over ~0.15 s, no speed).
 ## revspin2: the spin's finger pose, an early stop, the pistols spin, a stricter flick (branch agent/revspin2, 2026-12-05)
 
 His notes vrtesthall 16-35-09 .. 16-49-09 (the pivot he set himself: vr_revolver_twirl_pivot_* kept as named).
@@ -26003,3 +26048,87 @@ Follows "btnhand6" (same branch; that worker ran out of budget before the suites
   above, the back wall, the side wall: pushed out, its point in no solid). 14/0; with `vr_hand_over_ledge 0` 11/3 (the
   three low reaches onto the ledge's top: stopped at x 272). Scene e1m1_alcove_ledge.
 - **Not done:** the vrtesthall ladder's 8.71-unit elbow step (the drawn hand onto and off the rung): not traced (budget).
+## colorpop: a colour picker pop-up on every colour row, in addition to the strips (branch agent/colorpop, 2026-12-05)
+
+His decision: "yes to a pop-up HSL colour picker, in addition to the strips".
+- **Opening:** Enter / A on a colour row (any row colorpick drew as a picker: its page, Changed Settings), or a click
+  (the laser's trigger) on its swatch, opens a box over the menu (the page under it darkened). Multiplayer > Setup's
+  Hue, Saturation and Lightness rows the same (Enter / A or their swatch; a click on a strip still sets it there).
+- **What it shows:** the colour's name ("Glove Colour", "Player Effects Colour", "Crosshair Colour"), the colour large
+  as it was (Before) and now (Now), its RGB (0..255 and #hex), and the colour's settings as larger strips (128 pixels,
+  each the colours its steps give with the others as they are now; its thumb the colour picked; its value). The
+  strips are the row's and the others of the same colour (colourRows entries sharing the colour function): Player
+  Effects Hue/Saturation/Lightness, the gloves' and the nails' HSL, Weapon Sight Hue/Saturation, Force Grab
+  Hue/Saturation, Casing Tint/Tint Hue, the Texture Studio's Red/Green/Blue together; a hue-only setting (Crosshair,
+  Teleport Arc, Menu Laser, Screen Hue, Beam Hue, Red Hue, Map Board, Low/Empty Ammo, Front Sight Hue Shift, Skin Tone)
+  alone. The row it opened from is selected.
+- **Strips, not a hue ring and a saturation/lightness square (my call):** most colour settings are not HSL (a hue the
+  game shows at its own saturation, an RGB dye, a tint's strength and hue, the skin's darker..lighter, the sights' hue
+  and saturation with a separate front shift), and a strip is its setting's own range and steps: the pop-up stores
+  exactly what the row stores (the Player's step, an "r g b" low-ammo colour kept until moved), and steps evenly with
+  keys and a pad. The strips are 60% longer and taller than the rows'.
+- **Inputs:** up/down pick a strip or the buttons; left/right step a strip as its row does (fine steps with Shift or a
+  grip) or pick OK/Cancel; Enter / A is OK (on Cancel: Cancel); Escape, B, the right mouse button: Cancel. The mouse
+  and the laser press and drag a strip, press OK / Cancel, and select what they are over; the stick navigates it as
+  the arrows; the wheel steps the selected strip. A click outside the box does nothing (a laser a hair off a strip
+  loses no colour).
+- **Live, OK / Cancel:** the strips set the settings at once (gloves, crosshair, effects change as you drag, MP sends
+  the player colour as the rows do); OK keeps them; Cancel puts every strip's setting back to its value (string) as
+  the pop-up opened. Leaving the page another way (the menu closed by the menu button) keeps the colour as shown.
+- **Every menu:** the state is MenuInstance::colourPop (each seat's menu and each map panel its own; worldLook hashes it
+  so a map panel redraws). Flat Escape (VR_MenuKey's Back to game) is the pop-up's Cancel while open (escapeLocal).
+- **Code:** Quake/vr/vr_menu_colourpop.inc (openColourPop, colourPopKey, colourPopMousemove, drawColourPop; large
+  vertical extents scaled by the canvas's row spacing, Painter::k, so the box fits the text rows in the headset);
+  vr_menu.cpp (VR_Menu_Key/Mousemove/Draw hooks; Setup's VR_MenuSetupColourPop, VR_MenuColourPopKey/Mouse/Draw);
+  menu.c M_Setup_Draw/Key/Mousemove; the colour rows' help adds "Enter or the swatch: the colour picker" (VR: "The
+  swatch or A").
+- **Test:** `vr_menu_colourpop_test` (Debug > Tools > Colour Pop-up Test; Misc/quakevr/menu_colourpop_test.sh runs it
+  in the headset mock, the pointer the laser and its trigger, and flat, the pointer the mouse): Glove Hue by the
+  keyboard (Enter opens on the gloves' H/S/L, Hue selected, Before the gloves' colour; right, down, right step hue and
+  saturation; Enter OK keeps), Player Effects Lightness's swatch by the pointer (opens on the player's H/S/L,
+  Lightness selected; the hue strip pressed and dragged to a step; Cancel clicked puts all three back), Crosshair Hue
+  by the gamepad (A opens on the hue alone; d-pad right twice; B cancels; A, d-pad left, down to OK, A keeps). VR 19/0,
+  flat 19/0. `vr_menu_colourpop_test show <cvar> | setup` opens one (screenshots).
+- **Other checks:** vr_menu_colour_test 54/0 and mp_cosmetics 25/0 (as next), seat_menupad 13/0; menu_paths.txt
+  regenerated (the test's Debug row; it also picked up two rows next already had), `vr_menu_path_check` current; no
+  VR Settings row renamed or moved (calibration board unchanged).
+- **Proof:** C:/OHWorkspace/qvr-kit/review/colorpop/: colorpop_vr.png and colorpop_vr_crop.png (headset mock: Glove
+  Colour mid-edit with Before/Now, Crosshair Colour, Setup's Player Effects Colour), colorpop_flat.png and
+  colorpop_flat_crop.png (flat VR-style panel: Glove Colour; classic Quake style: Crosshair Colour, Setup).
+- **Open:** Search's result rows don't open it (Search has its own keys); a Hue ring / SL square could be added later
+  for the three HSL groups if he wants one.
+
+## shaftsold: the old sky prisms removed; motes in the sun volume's lit air; Dust Noise on the volume (branch agent/shaftsold, 2026-12-05)
+
+His decision on shafts3's A/B: "completely remove the old ones."
+- **Removed:** the sky prisms (each opening's outline pushed along the sun into flat faces, shaded by facing: `buildSky`'s
+  geometry, `addSide`, `floorLight`, `SourceKind::Sky` and its sources/volumes) and the A/B switch. Tunables removed:
+  `vr_amb_shafts_sky_volume` (Sky: Shaft Look), `vr_amb_shafts_length` (Sky: Length), `vr_amb_shafts_max_area` (Sky:
+  Largest Opening), `vr_amb_shafts_tint` (Sky: Floor Light Tint); no cvar of the Options was involved. The program
+  `amb_shafts` stays: its side-face shading (KIND_SIDE) is the spot cones' too, and it draws the glows and lava; torch
+  glows, spot cones and lava unchanged. The sun's way is unchanged: `pickSun` still weighs the sky openings for a map
+  that names no sun (Sky: Sun Way Per Map), with the removed tunables' shipped values as constants (448 u reach, 40000
+  su largest opening), so every map keeps its sun; it now also counts the openings the sun shines through (info, test).
+- **Motes in the lit air:** at the bake the volume lists the world's 128-unit cubes holding a cell of at least 0.1 light
+  (a shaft's; the open sky's 0.04 haze has none): e1m1 174, e1m4 177, e1m5 381. Each frame the nearest 64 within the
+  motes' distance (their own list: the torches' and lamps' volumes keep their 64) become `VolumeKind::Sun` volumes,
+  drawn like your torch's beam (world tiles of 64 u, motes fixed in the world, drifting), twice the beam's motes a tile,
+  at most twice the level's total; the motes' vertex shader samples the sun volume's 3D texture where each mote is and
+  fades it in over 0.1..0.45 light, so only motes inside the light show. The speed probe's "still light" is the nearest
+  sun cube when it comes first (its motes do not race either).
+- **Dust Noise** now modulates the volume: the shafts' 3D value noise (two octaves, 36 u, drifting at Dust Drift Speed)
+  on each lit sample of the march (skipped on dark samples: the cost stays on the lit pixels). The setting stays (cones,
+  glows and lava use it too); its help text says so.
+- Debug > Ambient > Light Shafts and Dust Motes: "Go to a Sky Shaft" is "Go to a Sun Shaft" (`vr_amb_shafts_goto sun`;
+  `sky` is kept as its alias); the stats line shows the openings the sun comes through and the lit cubes; the motes'
+  line counts the sun's motes.
+- Tests: vr_amb_shafts_test (the motes' checks are in it; no separate motes test): new checks: the lit cubes exist and
+  hold light (fewer than a tenth with none on a 4x4x4 lattice), the sun cubes near the strongest shaft, sun motes drawn,
+  sun motes lit (CPU mirror of the shader's placement), every lit one in at least 0.05 light; the old "every sky shaft
+  along the sun" and "a sky shaft placed" checks went with the prisms. e1m5 33/0, e1m4 33/0, e1m1 30/0 (no torch),
+  e1m5 -glescompat -glesclipcontrol 33/0; vr_multiview_check 107/0; tunables_test 15/0; menu_paths.txt regenerated
+  (-4 tunable rows, the two renamed buttons; it also picked up two rows of other jobs already on next).
+- Shot: scratch of the menuvis tree, shaftsold_motes.png (e1m4 strongest shaft and e1m1, motes on / off; low-impact,
+  960x540) and shaftsold_e1m1_crop.png (e1m1's shaft, motes on / off: specks only in the lit air).
+- Open: the look of the dust in the volume and the motes' density were judged on two low-res shots only; GPU cost of
+  the noise not measured (his game ran: low-impact runs only).

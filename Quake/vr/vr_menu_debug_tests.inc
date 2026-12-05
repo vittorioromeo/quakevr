@@ -1919,6 +1919,12 @@ za::Vector<Item> pageDebugTests()
                   "their tails whipped (you are made god for Beat 2's lava). Every frame no link may come under 60% of its "
                   "spacing, the part over your hands included. `off`: the holds kept slack as before the fix (the links "
                   "bunch). Ends on a `vr_chain_ride_test: N passed, M failed` line."),
+        command("Test Slamming the Chain Into the Wall (vrropesdemo, VR)", "vr_chain_slam_test 1")
+            .help("vr_chain_slam_test [seed] [off] [trace] (VR, map vrropesdemo): you run at the first chain, take it "
+                  "low and swing into the wall ahead, hold on, let go. Held, you're never thrown back faster than you "
+                  "came; let go, its links settle evenly spaced (95-105%). Seed 1 is the take of his note, others vary "
+                  "the grab and pump the swing. `off`: as before the fix. `vr_rope_info` prints the bunched-link "
+                  "counter. Ends on a `vr_chain_slam_test: N passed, M failed` line."),
         toggle("Chains Bend Round Edges", vr_rope_wrap)
             .help("vr_rope_wrap: a climber's rope or chain bends round the world's edge between its top and him (a hole's rim, "
                   "a ledge's lip) and he swings round it. Off: it hangs straight from its top to his hands, through the edge."),

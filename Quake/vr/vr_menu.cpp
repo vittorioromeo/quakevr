@@ -1692,6 +1692,23 @@ struct DropDown
     int x{0}, width{0}, top{0}, rows{0}, chars{0}, labelChars{0};
 };
 
+// The colour pop-up open (a colour row's picker, larger, with OK and Cancel: vr_menu_colourpop.inc).
+struct ColourPop
+{
+    static constexpr int most = 3;
+    bool                 open{false};
+    bool                 setup{false}; // opened from Multiplayer > Setup (menu.c), not a VR page
+    int                  page{-1};
+    const cvar_t*        opener{nullptr}; // the row's setting it opened from
+    int                  count{0};
+    Item                 channels[most]; // the colour's settings, a strip each (the row's and the others of its colour)
+    za::String           before[most];   // their values as it opened (Cancel puts them back)
+    glm::vec3            beforeColour{0.f};
+    int                  focus{0};                // a strip (0..count - 1), OK (count) or Cancel (count + 1)
+    int                  grab{-1};                // the strip the mouse or the laser drags
+    int                  x{0}, top{0}, height{0}; // laid out as it opened (menu coordinates; its width: popWidth)
+};
+
 // The help shown, and since when (its pages turn from the first; a new text starts over).
 struct HelpPaging
 {
@@ -1736,6 +1753,7 @@ struct MenuInstance
     bool          scrollGrab{false}; // the scrollbar likewise
     SliderHold    sliderHold;        // (stepSlider: the menu's keys)
     DropDown      dropDown;
+    ColourPop     colourPop;
     HelpBox       helpBox;
     HelpPaging    helpPaging;
     RowsLeft      rowsLeft;
@@ -6280,6 +6298,7 @@ void qvr::menu::markSeatPrefPages()
 }
 
 #include "vr_menu_paths.inc"
+#include "vr_menu_colourpop.inc" // (the colour pop-up: a colour row's picker, larger, OK / Cancel)
 int qvr::menu::bodyCalibrationPage()
 {
     return pageIndex(pageBodyCalibration);
@@ -8614,7 +8633,8 @@ namespace
 } // namespace
 
 #include "vr_menu_instances.inc"
-#include "vr_menu_colour_test.inc" // (vr_menu_colour_test)
+#include "vr_menu_colour_test.inc"    // (vr_menu_colour_test)
+#include "vr_menu_colourpop_test.inc" // (vr_menu_colourpop_test)
 namespace
 {
 void savePositions();
@@ -8889,6 +8909,7 @@ extern "C" void VR_Menu_Draw()
 
     drawFilterPanel(); // right of the scrollbar (vr_menu_filter.inc)
     drawDropDown();    // over the rows, the help and the filter panel
+    drawColourPop();   // over everything (vr_menu_colourpop.inc)
 
     if (cursor < n && list[cursor].cvar)
     {
@@ -8926,6 +8947,10 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             setKeyRow(var, key);
         }
         return;
+    }
+    if (colourPopKey(key, repeat != 0))
+    {
+        return; // (the colour pop-up's: vr_menu_colourpop.inc)
     }
     const auto& list   = items(ui().page);
     const int   cursor = ui().cursors[ui().page];
@@ -9053,6 +9078,12 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             {
                 break;
             }
+            if (list[cursor].kind == Item::Slider && colourRowOf(list[cursor].cvar) && m_mousex >= midPos + 85 &&
+                m_mousex <= midPos + 104)
+            {
+                openColourPop(list[cursor], &list, ui().page, false); // (its swatch: the colour pop-up)
+                break;
+            }
             if (list[cursor].kind == Item::Slider)
             {
                 if (m_mousex >= midPos - 12 && m_mousex <= midPos + 84)
@@ -9113,6 +9144,10 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             {
                 openDropDown(list[cursor], cursor);
             }
+            else if (list[cursor].kind == Item::Slider && colourRowOf(list[cursor].cvar) && !lockedItem(list[cursor]))
+            {
+                openColourPop(list[cursor], &list, ui().page, false); // (a colour row: its pop-up)
+            }
             else if (list[cursor].kind != Item::Slider)
             {
                 change(list[cursor], 1);
@@ -9172,7 +9207,7 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
         mapsMouse(cx, cy);
         return;
     }
-    if (dropDownMousemove(cx, cy))
+    if (colourPopMousemove(cx, cy) || dropDownMousemove(cx, cy))
     {
         return;
     }
@@ -9273,4 +9308,27 @@ extern "C" void VR_MenuSetupColourAt(int which, int x, float cx)
     const Item item = setupColourItem(which);
     Cvar_SetValueQuick(item.cvar,
                        CLAMP(item.min, colourStripValue(item, (cx - static_cast<float>(x) - 4.f) / 72.f), item.max));
+}
+
+// colorpop: Setup's colour rows open the colour pop-up (vr_menu_colourpop.inc) on Enter / A or a click on a swatch;
+// while it is open it takes the menu's keys and mouse and is drawn over the menu.
+extern "C" void VR_MenuSetupColourPop(int which)
+{
+    const Item item = setupColourItem(which);
+    openColourPop(item, nullptr, -1, true);
+}
+
+extern "C" int VR_MenuColourPopKey(int key)
+{
+    return colourPopKey(key, false) ? 1 : 0;
+}
+
+extern "C" int VR_MenuColourPopMouse(float cx, float cy)
+{
+    return colourPopMousemove(cx, cy) ? 1 : 0;
+}
+
+extern "C" void VR_MenuColourPopDraw(void)
+{
+    drawColourPop();
 }
