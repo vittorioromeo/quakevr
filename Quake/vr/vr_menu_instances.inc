@@ -3728,7 +3728,7 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
             add("Difficulty", -1, m_skill);
             break;
         case m_maps:
-            add("Play Custom Map", -1, m_maps);
+            add(M_Maps_Picking() ? "Choose a Map" : "Play Custom Map", -1, m_maps); // (splitmenu3: a screen's map picker)
             break;
         case m_multiplayer:
             break;

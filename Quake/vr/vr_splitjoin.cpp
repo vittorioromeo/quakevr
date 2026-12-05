@@ -1203,6 +1203,7 @@ struct SplitMenuTest
     int  passed     = 0;
     int  failed     = 0;
     int  releasePad = -1;
+    bool shot       = false; // (a stage's screenshot asked for: the stage again once it is taken)
 };
 SplitMenuTest splitMenuTest; // seat-shared: the one test running
 
@@ -1230,6 +1231,21 @@ void splitMenuNext(const int wait)
     splitMenuTest.wait   = wait;
 }
 
+// A screenshot of the screen as this stage finds it (not in the layout-only run): true while it is taken (the stage
+// returns and runs again after).
+bool splitMenuShot()
+{
+    if (splitMenuTest.layoutOnly || splitMenuTest.shot)
+    {
+        splitMenuTest.shot = false;
+        return false;
+    }
+    Cbuf_AddText("screenshot\n");
+    splitMenuTest.shot = true;
+    splitMenuTest.wait = 3;
+    return true;
+}
+
 void splitMenuType(const char* text)
 {
     for (const char* c = text; *c; c++)
@@ -1245,6 +1261,20 @@ void splitMenuTestStage()
     {
         case 0:
         {
+            if (sv.active)
+            {
+                if (t.frames % 36 == 1)
+                {
+                    Cbuf_AddText("disconnect\n"); // (the game running ends first: the start's map may come late)
+                }
+                return;
+            }
+            if (!M_Splitscreen_Open())
+            {
+                M_Menu_Splitscreen_f();
+                t.wait = 3; // (drawn first: the VR menu style's column known)
+                return;
+            }
             char      what[128];
             const int problems = splitLayoutProblems(what, sizeof(what));
             splitMenuCheck(problems == 0,
@@ -1257,7 +1287,9 @@ void splitMenuTestStage()
                               problems ? what : "no part over another, all inside, the picture beside the seats' text"));
             if (t.layoutOnly)
             {
-                splitMenuFinish();
+                Cbuf_AddText("screenshot\n"); // (the screen as checked; then the verdict)
+                t.stage = 100;
+                t.wait  = 3;
                 return;
             }
             IN_MockPad(0, true);
@@ -1268,6 +1300,10 @@ void splitMenuTestStage()
             return;
         }
         case 1:
+            if (splitMenuShot())
+            {
+                return;
+            }
             IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_A, false);
             t.releasePad = -1;
             splitMenuCheck(M_Splitscreen_Open() && inPlay() == 2, va("a pad's A joins: %d seats", inPlay()));
@@ -1283,6 +1319,10 @@ void splitMenuTestStage()
             splitMenuNext(2);
             return;
         case 3:
+            if (splitMenuShot())
+            {
+                return;
+            }
             splitMenuCheck(M_Maps_ShownCount() == 1 && !q_strcasecmp(M_Maps_CursorName(), "e1m3"),
                            va("\"e1m3\" typed: %d map listed, %s selected", M_Maps_ShownCount(), M_Maps_CursorName()));
             IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_A, true); // (seat 2's pad)
@@ -1332,6 +1372,10 @@ void splitMenuTestStage()
             splitMenuNext(2);
             return;
         case 8:
+            if (splitMenuShot())
+            {
+                return;
+            }
             splitMenuCheck(M_Maps_ShownCount() == 1 && !q_strcasecmp(M_Maps_CursorName(), "e1m4"),
                            va("\"grisly\" typed (a title): %d map listed, %s selected",
                               M_Maps_ShownCount(),
@@ -1340,6 +1384,10 @@ void splitMenuTestStage()
             splitMenuNext(2);
             return;
         case 9:
+            if (splitMenuShot())
+            {
+                return;
+            }
             splitMenuCheck(key_dest == key_menu && m_state == m_gameoptions && gameoptions_cursor == 8 &&
                                !q_strcasecmp(M_GameOptions_MapName(), "e1m4"),
                            va("Enter takes it: New Game again on Level, its map %s", M_GameOptions_MapName()));
@@ -1368,6 +1416,10 @@ void splitMenuTest_f()
     splitMenuTest.layoutOnly = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "layout");
     splitMenuTest.on         = true;
     screen                   = JoinScreen{};
+    if (sv.active)
+    {
+        Cbuf_AddText("disconnect\n"); // (a game running: Start Game would ask first; stage 0 waits for none)
+    }
     Con_Printf("split_menu_test: started%s\n", splitMenuTest.layoutOnly ? " (layout)" : "");
 }
 
@@ -1676,7 +1728,7 @@ extern "C" void M_Splitscreen_Draw()
     constexpr const char* hints[3] = {
         "Pads: A joins, B leaves, Start plays",
         "Map: Enter, A or click: every map",
-        "Y or Tab: buttons. In a game: Start joins",
+        "Tab or Y: buttons. Start joins a game",
     };
     for (int i = 0; i < splitLay.footLines; i++)
     {
