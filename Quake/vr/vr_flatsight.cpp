@@ -2738,6 +2738,33 @@ float pinShare(int h)
     return flatplay::active() && st().pinned && h == st().helping ? za::clamp(st().pinShare, 0.f, 1.f) : 0.f;
 }
 
+bool regrip(int h, bool& wanted, float& share, float& target)
+{
+    wanted = false;
+    share  = 0.f;
+    target = 1.f;
+    if (!flatplay::active() || h < 0 || h != st().helping || !emptyHand(h) || flatplay::holdsThing(h) || climb::holding(h))
+    {
+        return false;
+    }
+    // A grip the pose carries the hand to (the pin: gripT), else the stance's look on the gun's hotspot (lookT, as far
+    // as the stance wants it: lookTarget).
+    if (st().carryToGrip)
+    {
+        wanted = st().gripWanted;
+        share  = st().gripT;
+        return true;
+    }
+    if (lookTakes(h))
+    {
+        wanted = st().lookWanted;
+        share  = st().lookHand == h ? st().lookT : 0.f;
+        target = za::clamp(st().lookTarget, 0.f, 1.f);
+        return target > 0.f;
+    }
+    return false;
+}
+
 float lookSlide(int h)
 {
     return flatplay::active() && h == st().lookHand ? st().lookSlide : 0.f;

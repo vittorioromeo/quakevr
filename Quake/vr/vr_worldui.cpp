@@ -715,8 +715,9 @@ struct FlatPoint
     float         share{0.f}; // the pose's share, before its ease
     int           hand{-1};   // the pointing hand (flathand's pick; -1: none)
     flathand::Why why{flathand::Why::None};
-    double        last{-1.0};  // cl.time of its last step
-    glm::vec3     cursor{0.f}; // the cursor's point (kept while the pose eases out)
+    double        last{-1.0};    // cl.time of its last step
+    bool          wanted{false}; // the pose was wanted last frame (its return's first frame: flathand::gripTakesBack)
+    glm::vec3     cursor{0.f};   // the cursor's point (kept while the pose eases out)
     glm::vec3     indexDir[2]{{1.f, 0.f, 0.f},
                               {1.f, 0.f, 0.f}}; // the drawn index finger's way in its hand's frame (fwd, left, up)
     glm::vec3     indexBase[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // its knuckle there (units off the hand's place)
@@ -1143,8 +1144,15 @@ void flatPose(hands::State& s, const glm::vec3& aim)
     {
         fp.cursor = pm().hit.point;
     }
-    const float time = za::clamp(vr_flat_wuipoint_time.value, 0.02f, 2.f);
-    fp.share         = za::clamp(fp.share + (want ? 1.f : -1.f) * static_cast<float>(dt) / time, 0.f, 1.f);
+    // (flathandpress2: going back onto a two-handed grip, the pose held while the grip takes the hand under it, then
+    // the hand straight from the pointing pose to the grip: flathand::gripTakesBack.)
+    const float time      = za::clamp(vr_flat_wuipoint_time.value, 0.02f, 2.f);
+    const bool  returning = !want && fp.share > 0.f && fp.hand >= 0;
+    if (!(returning && flathand::gripTakesBack(fp.hand, fp.wanted)))
+    {
+        fp.share = za::clamp(fp.share + (want ? 1.f : -1.f) * static_cast<float>(dt) / time, 0.f, 1.f);
+    }
+    fp.wanted = want;
     if (fp.share <= 0.f && !want)
     {
         fp.hand = -1;
@@ -1155,7 +1163,7 @@ void flatPose(hands::State& s, const glm::vec3& aim)
         fp.share = 0.f;
         fp.hand  = -1;
     }
-    flathand::hold(flathand::User::Panel, fp.hand);
+    flathand::hold(flathand::User::Panel, fp.hand, !want);
     fp.off        = -1.f;
     const float k = geom::smooth01(fp.share);
     if (k <= 0.f || fp.hand < 0)

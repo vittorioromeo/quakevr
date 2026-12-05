@@ -856,6 +856,14 @@ void frame(bool on)
             }
             case Phase::Back:
             {
+                // (flathandpress2: back onto a two-handed grip, the pose held while the grip takes the hand under it,
+                // then straight from the grab's pose to the grip: flathand::gripTakesBack.)
+                if (flathand::gripTakesBack(h, t < 0.05))
+                {
+                    g.at    = now;
+                    g.share = g.backFrom;
+                    break;
+                }
                 const float back = za::max(0.01f, vr_flat_fg_release_time.value);
                 const float k    = za::clamp(static_cast<float>(t / back), 0.f, 1.f);
                 g.share          = g.backFrom * (1.f - k);
