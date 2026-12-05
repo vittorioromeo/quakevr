@@ -521,22 +521,21 @@ const Camera& spectator(float aspect)
 
 void thirdReport()
 {
-    const glm::vec3 off = third.cam - filter.worldHead;
-    Con_Printf(
-        "spectator third: %s, camera %.1f %.1f %.1f, angles %.1f %.1f %.1f, off the head %.1f (out %.2f of the arm, "
-        "the sweep allows %.2f), in a wall %d, fov %.1f\n",
-        vr_spectator_third.value != 0.f && third.valid ? "on" : "off",
-        camera.origin.x,
-        camera.origin.y,
-        camera.origin.z,
-        camera.angles.x,
-        camera.angles.y,
-        camera.angles.z,
-        glm::length(off),
-        third.share,
-        third.allowed,
-        solidAt(camera.origin) ? 1 : 0,
-        glm::degrees(2.f * za::atan(camera.tanX)));
+    // (Two lines: the console wraps a long one.)
+    Con_Printf("spectator third: %s, camera %.1f %.1f %.1f, angles %.1f %.1f %.1f\n",
+               vr_spectator_third.value != 0.f && third.valid ? "on" : "off",
+               camera.origin.x,
+               camera.origin.y,
+               camera.origin.z,
+               camera.angles.x,
+               camera.angles.y,
+               camera.angles.z);
+    Con_Printf("spectator third: off the head %.1f, out %.2f, the sweep allows %.2f, in a wall %d, fov %.1f\n",
+               glm::distance(camera.origin, filter.worldHead),
+               third.share,
+               third.allowed,
+               solidAt(camera.origin) ? 1 : 0,
+               glm::degrees(2.f * za::atan(camera.tanX)));
 }
 
 } // namespace qvr::window

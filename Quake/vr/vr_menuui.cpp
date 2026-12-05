@@ -2247,21 +2247,36 @@ void placePreview(const Painter& p, const ToolbarLayout& l, const BannerLayout& 
     int         nRows = 0;
     float       bx[SpecButtonCount][2]{};
     int         row[SpecButtonCount]{};
+    // The widest that fits: the image clear of the page's text beside it, then its buttons over it in as few rows as
+    // the room there allows (they may reach further right than the image, where the page leaves room above it).
     for (float w = CLAMP(smallest, vr_spectator_preview_width.value, 800.f); w >= smallest; w *= 0.92f)
     {
-        nRows               = buttons ? specButtonRows(x0, w, bx, row) : 0;
-        const float h       = (w - 2.f * border) * aspect + 2.f * border; // (true pixels)
-        const float t       = bottom - (h + static_cast<float>(nRows) * rowH) / l.k;
+        const float h      = (w - 2.f * border) * aspect + 2.f * border; // (true pixels)
+        const float tp     = bottom - h / l.k;
+        const float rowTop = tp - rowH / l.k;
+        nRows              = 0;
+        float right        = x0 + w; // (the image's and its buttons' right end)
+        if (buttons)
+        {
+            const float rowRoom = za::fmax(w, za::fmin(xr, menu::pageLeftBelow(rowTop)) - gap - x0);
+            nRows               = specButtonRows(x0, rowRoom, bx, row);
+            for (int i = 0; i < SpecButtonCount; i++)
+            {
+                right = za::fmax(right, bx[i][1]);
+            }
+        }
+        const float t       = tp - static_cast<float>(nRows) * rowH / l.k;
         const float colLeft = t < l.buttonsBottom() + gap / l.k ? qvr::menuui::toolbarRight() + gap : -1e9f;
         if (w >= vr_spectator_preview_width.value - 0.01f)
         {
             pp.tried[0] = x0, pp.tried[1] = xr, pp.tried[2] = menu::pageLeftBelow(t), pp.tried[3] = t;
             pp.tried[4] = colLeft, pp.tried[5] = canvasT;
         }
-        if (x0 >= colLeft && x0 + w + gap <= za::fmin(xr, menu::pageLeftBelow(t)) && t > canvasT + 4.f * gap / l.k)
+        if (x0 >= colLeft && x0 + w + gap <= za::fmin(xr, menu::pageLeftBelow(tp)) &&
+            right + gap <= za::fmin(xr, menu::pageLeftBelow(t)) && t > canvasT + 4.f * gap / l.k)
         {
             x1  = x0 + w;
-            top = bottom - h / l.k;
+            top = tp;
             break;
         }
     }
