@@ -25,6 +25,7 @@
 #include "vr_timescale.hpp"
 #include "cvars/vr_cvars_revolver.hpp"
 #include "tunables/vr_tunables_revolver.hpp"
+#include "vr_tunables_api.hpp"
 
 #include "vr_testkit.hpp"
 #include "vr_view.hpp"
@@ -180,11 +181,100 @@ Observed observed; // seat-shared: the self-test's notes (one test at a time)
 
 // revspin2 (his note vrtesthall 16-49-09): a flick's turn (degrees a second about the gun's pitch, yaw and roll axes)
 // nearly vertical for the gun: its sideways part (yaw and roll together) within vr_revolver_twirl_flick_lateral of the
-// pitch axis. The cylinder's close (a lateral flick) is not.
+// pitch axis. The cylinder's close (a lateral flick) is not. revflick (his note vrtesthall 18-49-20, "an upward flick
+// seems almost impossible"): an up flick (pitch < 0) within vr_revolver_twirl_flick_lateral_up: the wrist bends up
+// with the forearm rolling (his recorded up flicks: 15-40 degrees sideways, his down flicks 5-16).
 [[nodiscard]] bool verticalFlick(float pitch, float yaw, float roll)
 {
     const float side = za::sqrt(yaw * yaw + roll * roll);
-    return glm::degrees(za::atan2(side, za::abs(pitch))) <= za::clamp(vr_revolver_twirl_flick_lateral.value, 0.f, 90.f);
+    const float most = pitch < 0.f ? vr_revolver_twirl_flick_lateral_up.value : vr_revolver_twirl_flick_lateral.value;
+    return glm::degrees(za::atan2(side, za::abs(pitch))) <= za::clamp(most, 0.f, 90.f);
+}
+
+// revflick: the turn a flick must reach, by its way: down (rate > 0) vr_revolver_twirl_flick_speed, up
+// vr_revolver_twirl_flick_speed_up (the wrist bends up about half as far as down: his up flicks peaked at 1060-2170
+// deg/s, his downs at 1300-1970).
+[[nodiscard]] float flickNeed(float rate)
+{
+    return za::max(rate < 0.f ? vr_revolver_twirl_flick_speed_up.value : vr_revolver_twirl_flick_speed.value, 1.f);
+}
+
+// A frame's turn of the hand (its forward and up then and now, on the body), in the gun's frame: degrees a second about
+// its pitch axis (+: the barrel down), its up (yaw) and its barrel (roll); all of it; and the turn's angle (radians).
+struct FlickTurn
+{
+    float rate{0.f}, yaw{0.f}, roll{0.f}, total{0.f}, turned{0.f};
+};
+
+[[nodiscard]] FlickTurn measureTurn(
+    const glm::vec3& lastFwd,
+    const glm::vec3& lastUp,
+    const glm::vec3& fwd,
+    const glm::vec3& up,
+    const glm::mat3& gunInHand,
+    float            dt)
+{
+    const glm::mat3 before{lastFwd, glm::cross(lastUp, lastFwd), lastUp};
+    const glm::mat3 after{fwd, glm::cross(up, fwd), up};
+    glm::quat       q = glm::quat_cast(after * glm::transpose(before));
+    if (q.w < 0.f)
+    {
+        q = -q;
+    }
+    FlickTurn t;
+    t.turned = 2.f * glm::acos(za::clamp(q.w, -1.f, 1.f));
+    const glm::vec3 axis{q.x, q.y, q.z};
+    const float     axisLen = glm::length(axis);
+    const glm::vec3 turn    = axisLen > 1e-6f ? axis * (t.turned / axisLen) : glm::vec3{0.f};
+    // The gun's left (its pitch axis: a turn about it by + takes the barrel down) on the body.
+    t.rate  = glm::degrees(glm::dot(turn, glm::normalize(after * gunInHand[1]))) / dt;
+    t.total = glm::degrees(glm::length(turn)) / dt;
+    // (revspin2: its sideways parts, about the gun's up and its barrel)
+    t.yaw  = glm::degrees(glm::dot(turn, glm::normalize(after * gunInHand[2]))) / dt;
+    t.roll = glm::degrees(glm::dot(turn, glm::normalize(after * gunInHand[0]))) / dt;
+    return t;
+}
+
+// The flick's verdict on a frame's turn: false while there's none to judge (too slow, or this turn already judged:
+// the wrist must slow under half the lower of the two speeds to arm the next); else `refused` the reason it doesn't
+// spin, or nullptr: taken (its time and way noted). `moving`: the hand's own speed (m/s, the wrist's lever out).
+bool judgeFlick(HandState&       h,
+                const FlickTurn& t,
+                float            moving,
+                double           now,
+                bool             gestures,
+                bool             canSpin,
+                const char*      cannot,
+                const char*&     refused)
+{
+    refused = nullptr;
+    if (za::abs(t.rate) < 0.5f * za::min(flickNeed(1.f), flickNeed(-1.f)))
+    {
+        h.armed = true;
+    }
+    if (za::abs(t.rate) < flickNeed(t.rate) || !h.armed || !gestures)
+    {
+        return false;
+    }
+    h.armed          = false; // (this turn judged once, whatever comes of it)
+    const float way  = t.rate > 0.f ? 1.f : -1.f;
+    const float cone = za::cos(glm::radians(za::clamp(vr_revolver_twirl_flick_cone.value, 0.f, 90.f)));
+    refused = !canSpin                                ? cannot
+              : t.turned > glm::radians(120.f)        ? "a jump (tracking)"
+              : za::abs(t.rate) < cone * t.total      ? "not about the gun's pitch (a roll or a wave)"
+              : !verticalFlick(t.rate, t.yaw, t.roll) ? "not vertical enough (a lateral flick: the cylinder's close)"
+              : now - h.openAt < vr_revolver_twirl_close_lockout.value   ? "the cylinder just shut"
+              : moving > vr_revolver_twirl_still_speed.value             ? "the hand moving"
+              : now - h.firedAt < vr_revolver_twirl_recoil_lockout.value ? "just fired (recoil)"
+              : way != h.flickDir && now - h.flickAt < vr_revolver_twirl_return_time.value
+                  ? "the wrist coming back"
+                  : nullptr;
+    if (!refused)
+    {
+        h.flickAt  = now;
+        h.flickDir = way;
+    }
+    return true;
 }
 
 [[nodiscard]] glm::mat3 handBasis(const glm::vec3& rot)
@@ -450,65 +540,30 @@ void flicks(int hand, const hands::State& s, float dt, bool have, bool canSpin, 
     {
         return;
     }
-    const glm::mat3 before{lastFwd, glm::cross(lastUp, lastFwd), lastUp};
-    const glm::mat3 after{fwd, glm::cross(up, fwd), up};
-    glm::quat       q = glm::quat_cast(after * glm::transpose(before));
-    if (q.w < 0.f)
+    const FlickTurn t = measureTurn(lastFwd, lastUp, fwd, up, h.gunInHand, dt);
+    if (vr_revolver_twirl_debug.value >= 2.f && za::abs(t.rate) > 0.25f * flickNeed(t.rate))
     {
-        q = -q;
+        Con_Printf("revolver twirl: %s hand pitch %+.0f deg/s of %.0f\n", hand == HAND_MAIN ? "main" : "off", t.rate, t.total);
     }
-    const float     turned = 2.f * glm::acos(za::clamp(q.w, -1.f, 1.f));
-    const glm::vec3 axis{q.x, q.y, q.z};
-    const float     axisLen = glm::length(axis);
-    const glm::vec3 turn    = axisLen > 1e-6f ? axis * (turned / axisLen) : glm::vec3{0.f};
-    // The gun's left (its pitch axis: a turn about it by + takes the barrel down) on the body.
-    const glm::vec3 gunLeft = glm::normalize(after * h.gunInHand[1]);
-    const float     rate    = glm::degrees(glm::dot(turn, gunLeft)) / dt;
-    const float     total   = glm::degrees(glm::length(turn)) / dt;
-    // (revspin2: its sideways parts, about the gun's up and its barrel)
-    const float yawRate  = glm::degrees(glm::dot(turn, glm::normalize(after * h.gunInHand[2]))) / dt;
-    const float rollRate = glm::degrees(glm::dot(turn, glm::normalize(after * h.gunInHand[0]))) / dt;
-    const float need     = za::max(vr_revolver_twirl_flick_speed.value, 1.f);
-    if (vr_revolver_twirl_debug.value >= 2.f && za::abs(rate) > 0.25f * need)
-    {
-        Con_Printf("revolver twirl: %s hand pitch %+.0f deg/s of %.0f\n", hand == HAND_MAIN ? "main" : "off", rate, total);
-    }
-    if (za::abs(rate) < 0.5f * need)
-    {
-        h.armed = true;
-    }
-    if (za::abs(rate) < need || !h.armed || !handsource::gestures(hand))
+    // The hand's own speed, the wrist's turn at the controller (its lever) taken out: a flick moves the controller too.
+    const float lever  = za::max(vr_revolver_twirl_wrist_lever.value, 0.f) * glm::radians(t.total);
+    const float moving = za::max(glm::length(s.vel[hand]) * timescale::handScale() - lever, 0.f);
+    const char* refused{nullptr};
+    if (!judgeFlick(h, t, moving, realtime, handsource::gestures(hand), canSpin, cannot, refused))
     {
         return;
     }
-    h.armed          = false; // (this turn judged once, whatever comes of it)
-    const float  way = rate > 0.f ? 1.f : -1.f;
-    const double now = realtime;
-    // The hand's own speed, the wrist's turn at the controller (its lever) taken out: a flick moves the controller too.
-    const float lever   = za::max(vr_revolver_twirl_wrist_lever.value, 0.f) * glm::radians(total);
-    const float moving  = za::max(glm::length(s.vel[hand]) * timescale::handScale() - lever, 0.f);
-    const float cone    = za::cos(glm::radians(za::clamp(vr_revolver_twirl_flick_cone.value, 0.f, 90.f)));
-    const char* refused = !canSpin                       ? cannot
-                          : turned > glm::radians(120.f) ? "a jump (tracking)"
-                          : za::abs(rate) < cone * total ? "not about the gun's pitch (a roll or a wave)"
-                          : !verticalFlick(rate, yawRate, rollRate)
-                              ? "not vertical enough (a lateral flick: the cylinder's close)"
-                          : now - h.openAt < vr_revolver_twirl_close_lockout.value   ? "the cylinder just shut"
-                          : moving > vr_revolver_twirl_still_speed.value             ? "the hand moving"
-                          : now - h.firedAt < vr_revolver_twirl_recoil_lockout.value ? "just fired (recoil)"
-                          : way != h.flickDir && now - h.flickAt < vr_revolver_twirl_return_time.value
-                              ? "the wrist coming back"
-                              : nullptr;
-    observed.lastRate   = rate;
+    const float way   = t.rate > 0.f ? 1.f : -1.f;
+    observed.lastRate = t.rate;
     if (vr_revolver_twirl_debug.value)
     {
         Con_Printf("revolver twirl: %s hand flick %s at %+.0f deg/s (of %.0f; yaw %+.0f, roll %+.0f), moving %.2f m/s: %s\n",
                    hand == HAND_MAIN ? "main" : "off",
                    way > 0.f ? "down" : "up",
-                   rate,
-                   total,
-                   yawRate,
-                   rollRate,
+                   t.rate,
+                   t.total,
+                   t.yaw,
+                   t.roll,
                    moving,
                    refused ? refused : "taken");
     }
@@ -519,8 +574,6 @@ void flicks(int hand, const hands::State& s, float dt, bool have, bool canSpin, 
         return;
     }
     observed.flicks++;
-    h.flickAt  = now;
-    h.flickDir = way;
     start(hand, way, "flicked");
 }
 

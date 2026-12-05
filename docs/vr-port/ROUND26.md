@@ -26337,3 +26337,32 @@ and bounced off the tower" (the rope under the wooden tower, ent 123, top 1056 -
   FAIL; mp_ropes 10/0.
 - Not done: a flat-screen run (the test drives the mock hands; flat rope holds use the same step, so the fix covers
   both, but no flat test was written).
+
+## revflick: up flicks spin the revolver as easily as down flicks (branch agent/revflick, 2026-12-05)
+
+His note vrtesthall 18-49-20: "an upward flick seems almost impossible", easier with the wrist rolled. Measured on his
+replays (the main hand's angles every frame, rates as flicks() computes them; scratch/revflick_an.py): it is the
+wrist, not an axis or sign bug. Down flicks peak at 1300-1970 deg/s with a sideways part (yaw and roll about the gun)
+of 5-16 deg at the judged frame. Up flicks (radial deviation: about half the wrist's down range) peak at 1060-2170 and
+roll the forearm with it: 15-40 deg sideways. revspin2's rule (1300 deg/s and 25 deg for both ways) took 8 of his 14
+up flicks in the 18:49 take (about a third of 36 over all his takes that day), his downs 5/5.
+- **Fix:** an up flick has its own speed and sideways limit: `vr_revolver_twirl_flick_speed_up` (1000 deg/s, "Up Flick
+  Speed") and `vr_revolver_twirl_flick_lateral_up` (35 deg, "Up Flick Sideways at Most"), Debug > Tunables > Revolver
+  Spin; down flicks unchanged (1300, 25). The next flick arms under half the lower speed. flicks() split into
+  measureTurn (a frame's turn in the gun's frame) and judgeFlick (the verdict and its refusals, as before), so the test
+  runs the game's own code on recorded motion.
+- **Closes:** a cylinder close still never spins it: its frames are refused while the cylinder is out and for
+  `_close_lockout` (0.5 s) after. The classifier alone (no lockout) would now take 15 of his 25 closes (7 before): up
+  flicks and the close's roll overlap (closes 37-73 deg sideways, up flicks to 40), so the lockout is what keeps them
+  apart, as revspin2 intended.
+- **Test data:** `Misc/quakevr/revflick_takes.py <notes>` writes `Quake/vr/vr_revflick_takes.inc` (generated; 44
+  flicks, 2443 frames from his 18:49 and 16:49 replays: 14 up, 5 down, 25 closes, the cylinder simulated from the roll
+  with his open/close settings 350/30, 300/25, as the replays don't record it).
+- **Tests:** `vr_revolver_twirl2_test` 22/0 (was 17): his flicks through measureTurn/judgeFlick with the drawn
+  revolver's frame: up 14/14 (8 with the down's rule), down 5/5, closes 0/25; with the cylinder seen shut at the close
+  roll's first frame 4 spin, flicks 0.55-0.62 s after the roll (2 with next's rule; reported, not a check). The
+  synthetic closes start at 40 deg sideways now (35 was the up limit). `vr_revolver_twirl_test` 32/0, tunables_test
+  15/0, mp wpnsync 22/0; menu_paths.txt regenerated.
+- **Open:** the 18:49 take labels are inferred (no cylinder state recorded); his VR check should try up flicks at a
+  straight wrist, and close the cylinder by flick a few times. If up flicks now come too easily (raising the gun
+  sharply), raise Up Flick Speed.
