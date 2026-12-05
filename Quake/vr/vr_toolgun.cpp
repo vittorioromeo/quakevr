@@ -2739,7 +2739,7 @@ void spawnTest_f()
 
 } // namespace
 
-edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, bool permanent)
+edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, bool permanent, bool asMap)
 {
     if (i < 0 || i >= spawnableTotal || !sv.active || !entryAvailable(spawnables[i]))
     {
@@ -2757,7 +2757,8 @@ edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, boo
     copyText(sel.model, sizeof(sel.model), s.model);
     copyText(sel.key, sizeof(sel.key), s.key ? s.key : "");
     toolact::Action a = spawnAction(sel, feet + glm::vec3{0.f, 0.f, s.lift + 1.f}, glm::vec3{0.f, yaw, 0.f});
-    a.flags = (a.flags & ~toolact::spawnPermanent) | (permanent ? toolact::spawnPermanent : 0) | toolact::spawnQuiet;
+    a.flags = (a.flags & ~toolact::spawnPermanent) | (permanent ? toolact::spawnPermanent : 0) | toolact::spawnQuiet |
+              (asMap ? toolact::spawnAsMap : 0);
     a.c     = feet;    // (a rope: hung from the ceiling above the feet, as the spawn tool hangs one)
     a.armour[4] = 5.f; // (no beast armour of the page's: the skill's roll)
     a.armour[0] = a.armour[1] = a.armour[2] = a.armour[3] = 0.f;
