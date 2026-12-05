@@ -14,6 +14,7 @@
 #include "vr_hash.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_amb.hpp"
+#include "vr_tunables_api.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -1036,6 +1037,43 @@ void testCheck(bool ok, const char* what)
     }
 }
 
+// The flicker (emberflick): only the embers flicker (a glow, added), every other particle stays steady (pad 0 for the
+// shader: its look unchanged); the shader's depth follows vr_amb_ember_flicker.
+void flickerCheck(bool embersScene)
+{
+    int flickering = 0, notEmber = 0, steadyOthers = 0;
+    for (const Particle& p : pool)
+    {
+        if (p.flicker == 0)
+        {
+            steadyOthers += p.cell != CellGlow || !p.additive;
+            continue;
+        }
+        flickering++;
+        notEmber += p.cell != CellGlow || !p.additive || p.flicker < 150;
+    }
+    Con_Printf("vr_amb_fx_test: flicker: %d flickering, %d of them not embers, %d steady others; depth %.2f\n",
+               flickering,
+               notEmber,
+               steadyOthers,
+               particles::flicker().depth);
+    testCheck(notEmber == 0, "only embers flicker");
+    if (!embersScene)
+    {
+        testCheck(steadyOthers > 0, "the scene's other particles (steam, drops) steady");
+        return;
+    }
+    testCheck(flickering > 0, "embers flicker");
+    const int   id  = tunableIndex("vr_amb_ember_flicker");
+    const float was = vr_amb_ember_flicker.value;
+    tunableSet(id, "1");
+    const bool on = particles::flicker().depth > 0.f;
+    tunableSet(id, "0");
+    const bool off = particles::flicker().depth == 0.f;
+    tunableSet(id, va("%g", static_cast<double>(was)));
+    testCheck(on && off, "the flicker's depth follows vr_amb_ember_flicker");
+}
+
 void testEnd()
 {
     setLevels(test.saved[0], test.saved[1], test.saved[2]);
@@ -1283,6 +1321,7 @@ void testFrame()
                            st.visited[sc.effect],
                            st.mostMs);
                 testCheck(st.total[sc.effect] > 0, va("%s made at Medium", kindName(sc.kind)));
+                flickerCheck(sc.effect == Embers);
                 if (sc.effect == Drips)
                 {
                     Con_Printf("vr_amb_fx_test: drips landed %d (in a liquid %d, ripples %d), heard %d\n",
