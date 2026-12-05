@@ -40,6 +40,10 @@ struct TouchTest
     int             gripWasFrame{-1};
     int             flips[4]{}; // the frames the piece's way through the fist turned round
     float           wayWas{0.f};
+    // (ropecut) Lifted and held: the most its first pieces bent off the fist's channel (degrees) and hung under the
+    // fist (units); the most the drawn curve's first step out of the fist was off the drawn channel (degrees)
+    float bendMost{0.f}, dropMost{0.f}, fistOff{0.f};
+    int   fistFrames{0};
 };
 TouchTest             touchTest; // seat-shared: a test's state
 constexpr const char* touchTestName = "vr_rope_touch_test";
@@ -60,8 +64,12 @@ constexpr float touchCarryShape = 1.f;
 constexpr float touchGripOff   = 0.25f;
 constexpr float touchCurlJump  = 0.05f;
 constexpr float touchThumbJump = 0.5f;
-constexpr float touchSlow      = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
-constexpr float touchRest      = 0.05f; // units/s: a rope this slow is at rest (rested)
+// (ropecut) Lifted and held: its first pieces bent at least this far off the fist's channel (degrees; before: laid on
+// it, 0), the drawn curve out of the fist at most this far off it (degrees)
+constexpr float touchBendLeast    = 15.f;
+constexpr float touchFistStraight = 12.f;
+constexpr float touchSlow         = 6.f;   // units/s: the slow hand's approach (a twelfth of a unit a frame)
+constexpr float touchRest         = 0.05f; // units/s: a rope this slow is at rest (rested)
 
 void touchTestEnd(TouchTest& t)
 {
@@ -76,7 +84,8 @@ void touchTestEnd(TouchTest& t)
         Cbuf_AddText(va("vr_snap_turn %g\nvr_mock_stick main 0 0\nvr_mock_stick off 0 0\n", t.snapWas));
     }
     t.tally.verdict(touchTestName);
-    t.stage = 0;
+    t.stage    = 0;
+    carryRigid = false;
 }
 
 // A made-up box toucher: its middle `c`, half sizes `half`, moving at `vel`; a player's (main) empty hand or no one's.
@@ -501,11 +510,15 @@ void touchTestFrame()
                     t.tally.check(off < 1.f,
                                   touchTestName,
                                   va("the carried point sits in the drawn fist's middle (%.2f units off it)", off));
-                    // (ropephys2) Through the fist along its grip channel (the points either side of the carried one,
-                    // as the server lays them, against the drawn channel), and the fingers round it as on a climbed
-                    // rope (ropeWraps, thumbHolds: the climbing plays' checks).
-                    const za::SizeT cp  = static_cast<za::SizeT>(lr->carryPoint);
-                    const glm::vec3 way = lr->p[cp + 1 < lr->p.size() ? cp + 1 : cp] - lr->p[cp > 0 ? cp - 1 : cp];
+                    // (ropephys2) Through the fist along its grip channel, and the fingers round it as on a climbed
+                    // rope (ropeWraps, thumbHolds: the climbing plays' checks). (ropecut: the drawn curve's steps either
+                    // side of the carried point against the drawn channel; the points either side now hang off it)
+                    const za::SizeT              cp  = static_cast<za::SizeT>(lr->carryPoint);
+                    auto                         cit = clientRopes.find(t.loose);
+                    const za::Vector<glm::vec3>& sm  = cit != clientRopes.end() ? cit->second.builtSmooth : lr->p;
+                    const za::SizeT              at  = cit != clientRopes.end() ? cp * 4 : cp;
+                    const glm::vec3 way = at < sm.size() ? sm[at + 1 < sm.size() ? at + 1 : at] - sm[at > 0 ? at - 1 : at]
+                                                         : glm::vec3{0.f};
                     const float slant = glm::length(way) > 1e-3f
                                             ? glm::degrees(
                                                   za::acos(za::min(1.f, za::fabs(glm::dot(glm::normalize(way), dir)))))
@@ -732,6 +745,88 @@ void touchTestFrame()
                                          touchCarryShape));
                     }
                 }
+                next(10);
+            }
+            break;
+        }
+        case 10: // (ropecut) lifted, held still: the piece past the fist hangs from it (a rope, not a stick)
+        {
+            Rope* lr = ropeOf(t.loose);
+            if (!lr || lr->carryPoint < 0)
+            {
+                t.tally.check(false, touchTestName, "the piece still carried when lifted");
+                Cbuf_AddText("vr_mock_button main grip 0\n");
+                next(99);
+                break;
+            }
+            const glm::vec3 hp = progs::fieldVec(pl, progs::handFields(1).pos);
+            if (t.frames == 1)
+            {
+                Cbuf_AddText(va("vr_mock_hand_to main %.2f %.2f %.2f\n", hp.x, hp.y, hp.z + 40.f));
+            }
+            // Watched once it hung a second: each first piece's bend off the fist's channel (server), the drawn curve's
+            // first steps out of the fist off the drawn channel (client, fistCurve)
+            const za::SizeT k = static_cast<za::SizeT>(lr->carryPoint);
+            const za::SizeT n = lr->p.size();
+            if (t.frames > 72 && k < n)
+            {
+                const glm::vec3 ch   = carryChannelAt(pl, 1);
+                const glm::vec3 next = k + 1 < n ? lr->p[k + 1] - lr->p[k] : lr->p[k] - lr->p[k - 1];
+                const float     way  = glm::dot(next, ch) >= 0.f ? 1.f : -1.f;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    const za::SizeT j = side < 0 ? k - 1 : k + 1; // (wraps past n at 0)
+                    if (j < n)
+                    {
+                        const glm::vec3 d = glm::normalize(lr->p[j] - lr->p[k]);
+                        const float bend = glm::degrees(za::acos(za::clamp(glm::dot(d, ch * (way * side)), -1.f, 1.f)));
+                        t.bendMost       = za::max(t.bendMost, bend);
+                        t.dropMost       = za::max(t.dropMost, lr->p[k].z - lr->p[j].z);
+                    }
+                }
+                auto      it = clientRopes.find(t.loose);
+                glm::vec3 centre, dir;
+                if (it != clientRopes.end() && it->second.builtTime == cl.time && view::drawnGripChannel(1, centre, dir))
+                {
+                    const za::Vector<glm::vec3>& sm = it->second.builtSmooth;
+                    const za::SizeT              at = k * 4;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        const za::SizeT s = at + static_cast<za::SizeT>(side); // (wraps past the end below 0)
+                        if (at < sm.size() && s < sm.size() && glm::distance(sm[s], sm[at]) > 1e-3f)
+                        {
+                            const float off = glm::degrees(
+                                za::acos(za::min(1.f, za::fabs(glm::dot(glm::normalize(sm[s] - sm[at]), dir)))));
+                            t.fistOff = za::max(t.fistOff, off);
+                            t.fistFrames++;
+                        }
+                    }
+                }
+            }
+            if (t.frames == 216)
+            {
+                Con_Printf(
+                    "%s: lifted: the first pieces either side bend %.1f degrees off the fist's channel at most "
+                    "(up to %.0f), hang %.1f units under it; the drawn curve leaves the fist %.1f degrees off "
+                    "its channel at most (%d samples)\n",
+                    touchTestName,
+                    t.bendMost,
+                    carryBendMost,
+                    t.dropMost,
+                    t.fistOff,
+                    t.fistFrames);
+                t.tally.check(t.bendMost > touchBendLeast && t.bendMost <= carryBendMost + 1.f,
+                              touchTestName,
+                              va("lifted: the piece hangs from the fist, not a stick: its first pieces bend %.1f degrees "
+                                 "off the channel (at least %.0f, at most %.0f)",
+                                 t.bendMost,
+                                 touchBendLeast,
+                                 carryBendMost));
+                t.tally.check(t.fistFrames > 0 && t.fistOff < touchFistStraight,
+                              touchTestName,
+                              va("lifted: drawn straight in the fist (%.1f degrees off its channel, at most %.0f)",
+                                 t.fistOff,
+                                 touchFistStraight));
                 Cbuf_AddText("vr_mock_button main grip 0\n");
                 next(99);
             }
@@ -758,5 +853,11 @@ void touchTest_f()
     }
     touchTest       = TouchTest{};
     touchTest.stage = 1;
-    touchTest.shot  = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shot");
+    touchTest.shot  = false;
+    carryRigid      = false;
+    for (int a = 1; a < Cmd_Argc(); a++)
+    {
+        touchTest.shot = touchTest.shot || !q_strcasecmp(Cmd_Argv(a), "shot");
+        carryRigid     = carryRigid || !q_strcasecmp(Cmd_Argv(a), "off"); // (ropecut: the "before" run)
+    }
 }
