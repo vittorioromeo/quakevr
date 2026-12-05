@@ -533,9 +533,14 @@ za::Vector<Item> pageDebugGrass()
                   "on it and why, and its mark: Auto, Grass, Grout or Never, its relief band, density and height (written "
                   "to quakevr/grass_textures.txt, the grass rebuilt at once)."),
         command("Grass: Info", "vr_grass_info")
-            .help("vr_grass_info: this map's grass (Options > Display and Graphics > Grass): its blades, chunks and buffer size, the "
-                  "textures it grew on, what the last frame drew, its bend map (texels bent now, its memory, the last frame's shapes "
-                  "and uploads) and blasts."),
+            .help("vr_grass_info: this map's grass (Options > Display and Graphics > Grass): the chunks grown round you now "
+                  "(blades, memory, the most so far, the streaming's ms), the whole map's blades and the textures it grew "
+                  "on, what the last frame drew, its bend map (texels bent now, its memory, the last frame's shapes and "
+                  "uploads) and blasts."),
+        command("Grass: Stream Test", "vr_grass_stream_test")
+            .help("vr_grass_stream_test [map] [speed]: loads vrstart and runs you straight across its grass at 640 u/s: "
+                  "the grass round you must be there every frame, the streaming's time small, the chunks kept few, each "
+                  "the same as the whole map's. Its verdict in the console."),
         command("Grass: Go to Grass", "vr_grass_goto land")
             .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
         command("Grass: Go to Kelp", "vr_grass_goto water")

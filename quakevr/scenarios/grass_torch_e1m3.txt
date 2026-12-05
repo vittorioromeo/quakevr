@@ -1,0 +1,8 @@
+# grass_torch_e1m3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Grass in the dark lit by your torch: e1m3's dark grassy room, your torch lit
+map e1m3
+god
+cmd vr_flashlight 1
+cmd setpos 492 -1247 -127 35 -90 0
+cmd vr_flashlight_toggle
+hint Your torch is lit (flat-screen: on your head; VR: take it from the belt and point it about). Only the blades inside the beam's cone light up, matching the lit spot on the floor and walls; the blades round your feet and beside you stay dark. Fire a rocket or the nailgun: its flash still lights the grass all round it.
