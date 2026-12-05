@@ -1064,28 +1064,36 @@ void renderLight(DepthTarget&      target,
     aliasShadowClip = glm::vec4{0.f, 0.f, 0.f, 1.f};
 }
 
-// grassshade (vr_grass_shadows, a trial): your flashlight's spot tile gets the grass near the lamp too (vr_grass.cpp
-// drawShadow: depth only, the blades within vr_grass_shadow_radius), so blades shadow the floor, other blades and
-// monsters in the beam. The flashlight's only: every other light's tile is the world's and the models'.
+// grassshade (vr_grass_shadows, a trial): a light's shadow tiles get the grass near the light too (vr_grass.cpp
+// drawShadow: depth only, the blades within vr_grass_shadow_radius of the light), so blades shadow the floor, other
+// blades and monsters in its light. Flashlight (1): your flashlight's spot tile only. All lights (2, grassshade2):
+// every shadowed dynamic light's (a point light's six cube faces, those the light reaches past the near plane), the
+// flashlight always and the vr_grass_shadow_lights others nearest you (pickGrassLights).
 void grassShadow(DepthTarget&      target,
                  const dlight_t&   l,
                  const ShadowView* views,
                  int               numViews,
-                 bool              spot,
                  float             size,
                  const glm::vec3&  center,
                  float             reach)
 {
-    if (!spot || numViews != 1 || !flashlight::ownsLight(l.key) || !grass::shadowsOn())
-    {
-        return;
-    }
     QVR_PROFILE("shadow grass");
     const glm::vec3 p{l.origin[0], l.origin[1], l.origin[2]};
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
-    glViewport(static_cast<int>(views[0].at.x), static_cast<int>(views[0].at.y), static_cast<int>(size), static_cast<int>(size));
-    const glm::mat4 vp = viewProj(p, views[0], size);
-    grass::drawShadow(&vp[0][0], p, center, reach);
+    grass::shadowLightBegin();
+    for (int v = 0; v < numViews; ++v)
+    {
+        if (numViews > 1 && !viewVisible(p, views[v], l.radius))
+        {
+            continue;
+        }
+        glViewport(static_cast<int>(views[v].at.x),
+                   static_cast<int>(views[v].at.y),
+                   static_cast<int>(size),
+                   static_cast<int>(size));
+        const glm::mat4 vp = viewProj(p, views[v], size);
+        grass::drawShadow(&vp[0][0], p, center, reach);
+    }
 }
 
 // ----------------------------------------------------------------------------
@@ -1126,6 +1134,50 @@ constexpr int   shadowFadeExtra    = 2;
     return za::clamp((d - beyond) / (shadowDistanceFade * d), 0.f, 1.f);
 }
 za::Array<DlightSlot, MAX_DLIGHTS> dlightSlots;
+
+// grassshade2: the dlights whose tiles get the grass this frame (grassShadow): Flashlight (vr_grass_shadows 1) your
+// flashlight's spot tile; All lights (2) that and the vr_grass_shadow_lights other shadowed lights nearest `eye` (by
+// their reach's distance: the light's distance less its radius).
+za::Array<bool, MAX_DLIGHTS> grassLights; // seat-shared: picked and used within one shadow-map pass, as dlightSlots
+void                         pickGrassLights(const glm::vec3& eye)
+{
+    const int mode = grass::shadowMode();
+    int       order[MAX_DLIGHTS];
+    float     dist[MAX_DLIGHTS];
+    int       n = 0;
+    for (int i = 0; i < MAX_DLIGHTS; ++i)
+    {
+        grassLights[i] = false;
+        if (mode == 0 || !dlightSlots[i].selected)
+        {
+            continue;
+        }
+        const dlight_t& l = cl_dlights[i];
+        if (dlightSlots[i].spot && flashlight::ownsLight(l.key))
+        {
+            grassLights[i] = true;
+            continue;
+        }
+        if (mode < 2)
+        {
+            continue;
+        }
+        const float d  = glm::length(glm::vec3{l.origin[0], l.origin[1], l.origin[2]} - eye) - l.radius;
+        int         at = n++;
+        for (; at > 0 && dist[at - 1] > d; --at) // (insertion: a few lights)
+        {
+            order[at] = order[at - 1];
+            dist[at]  = dist[at - 1];
+        }
+        order[at] = i;
+        dist[at]  = d;
+    }
+    const int cap = za::min(n, grass::shadowLightCap());
+    for (int k = 0; k < cap; ++k)
+    {
+        grassLights[order[k]] = true;
+    }
+}
 
 // A dynamic light's world casters (collectWorld; vr_shadow_caster_cache), kept while the light's sphere stays inside
 // the one they were collected for (the world does not move): a light that moved or grew out of it is collected again,
@@ -2391,6 +2443,7 @@ extern "C" void VR_RenderShadowMaps(void)
         profile::end();
 
         profile::begin("dlight shadows", true);
+        pickGrassLights(eye);
         // Dynamic lights: the world, doors and lifts, and models.
         for (int i = 0; i < MAX_DLIGHTS; i++)
         {
@@ -2434,7 +2487,10 @@ extern "C" void VR_RenderShadowMaps(void)
             profile::end();
             profile::end();
             renderLight(atlas, p, l.radius, views, numViews, slot.size, worldCount, true, true);
-            grassShadow(atlas, l, views, numViews, slot.spot, slot.size, center, reach);
+            if (grassLights[i])
+            {
+                grassShadow(atlas, l, views, numViews, slot.size, center, reach);
+            }
         }
 
         profile::end();

@@ -15,7 +15,10 @@ struct qgv_vr_embedhold
 	float frametime; // 32
 	int _33[32];
 	glm::vec3 v_right; // 65
-	int _68[26];
+	float trace_allsolid; // 68
+	float trace_startsolid; // 69
+	float trace_fraction; // 70
+	int _71[23];
 	float vr_hand_time_scale; // 94
 	int _95[521];
 	float cVR_OffHand; // 616

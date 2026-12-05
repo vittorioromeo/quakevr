@@ -33,6 +33,10 @@ VR: cut the CUT ME rope with the axe, grab the loose piece near one end and lift
 VR: on vrropes hang one-handed under the TARZAN rope near its low (west) end and cut it on the far side of your hand: the part you hold falls from its anchor and carries you down with it (no rope frozen straight in the air); cutting behind you still gives the Tarzan swing. {tags:vr} {test:ropecut}
 Flat-screen: pick up the AD flamethrower (toolgun spawn or a pyro's drop) and hold the right mouse button: the view zooms in like the poison sprayer's, and letting go zooms back out; the other guns' right-click aim is unchanged. {tags:flatscreen,weapons} {test:flatzoom}
 Flat-screen or VR: in VR Start, swim under the pier's end to the lake floor south-east of it (around 217 -1526 -206) and look down and ahead: the sandy floor is whole, no black wedge or hole in it. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: Walk on vrfiringrange's metal floors (they lie over its grass terrain): no grass rustle there; step onto the grass outside and the rustles come back. {tags:vr,flatscreen} {test:grass_sound_firingrange}
+Flat-screen or VR: Set Grass Shadows to All Lights (Options > Display and Graphics, under Grass): the test lights, rockets and explosions over grass make the blades cast shadows onto the floor, walls and other blades, not only your flashlight. Judge the look and the fps against Flashlight; the radius, blades and lights cap are in Tunables (Grass Shadows: Radius, Blades, Lights). {tags:vr,flatscreen} {test:grass_shadows_lights_e1m3}
+Hold a sword point down and drop from a ledge onto a grunt that survives the stab: the blade sticks in him and you land beside him (never inside him); keep hold and pull back or step away, and say whether it comes out or the knocked-down body hangs off the blade. {tags:vr,weapons,enemies} {test:embed_stab}
+VR: Fall point down onto a tough grunt (Debug > Tests or vrtesthall): he collapses at once onto his back or side, no stagger upright; keep hold as he goes down (crouch with him), then pull straight back along the blade: it slides out and he stays down; the hilt never goes into the floor. {tags:vr,weapons,enemies} {test:embed_stab}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -137,6 +141,8 @@ In the VR Calibration room, turn right: the Calibrations panel. Point a laser at
 In the tutorial's first room, the LESSON 1 board shows your controller's stick icon before "left thumbstick" and "right thumbstick" (and the stick-click icon before "To run"), the same icons as the bindings reminder in the menu; the tips that name a trigger, grip or button show its icon too. {tags:vr} {test:tutorial_lesson1}
 ## The headset
 On a Steam Frame (or streaming to one), the controllers get their own buttons: A and B on the right, the left d-pad's down and up as X and Y, the left view button or the right menu button opens the menu. {tags:vr,menus} {test:hub_start}
+VR: with the Spectator Camera on and Third Person on (Graphics > Recording), the desktop window shows you from behind and over the shoulder while the headset stays first person; walk, snap turn and back into a wall: it follows smoothly, swings round on the turn and never shows the inside of a wall. {tags:vr,recording} {test:spectator_third}
+VR: open the menu with the Spectator Camera on: its preview sits right of the bindings reminder (not over it) and a bit larger, with 3rd Person, FOV, HUD and Clean buttons above it that each work with the laser; on Graphics > Recording the reminder steps aside and the preview takes its corner. {tags:vr,recording} {test:spectator_third}
 
 [9. VR: Body, locomotion and climbing]
 ## Arm-Swing Sprint

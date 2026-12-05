@@ -16921,6 +16921,53 @@ QVR_SLIDER_BYNAME(vr_spectator_pos_smooth,
                   noExt,
                   "How much your head's small movements are smoothed out (its lag). Walking, turning and teleporting are "
                   "never smoothed.")
+QVR_TOGGLE_BYNAME(vr_spectator_third,
+                  "Third Person",
+                  "The Spectator Camera follows you from behind and over your shoulder, showing your body, while the "
+                  "headset stays first person. It keeps out of walls (pulled in at once, easing back out). Off: from "
+                  "your head (the default). Also a quick button over the menus' preview.")
+QVR_SLIDER_BYNAME(vr_spectator_third_dist,
+                  "Third Person: Distance",
+                  16.f,
+                  300.f,
+                  2.f,
+                  "%.0f u",
+                  noExt,
+                  "How far behind your head the third-person camera stands (units; 72 is about 2 m).")
+QVR_SLIDER_BYNAME(vr_spectator_third_height,
+                  "Third Person: Height",
+                  -48.f,
+                  128.f,
+                  1.f,
+                  "%.0f u",
+                  noExt,
+                  "How far above your head the third-person camera stands (units).")
+QVR_SLIDER_BYNAME(vr_spectator_third_side,
+                  "Third Person: Shoulder",
+                  -64.f,
+                  64.f,
+                  1.f,
+                  "%.0f u",
+                  noExt,
+                  "How far to your right the third-person camera stands (units; negative: over the left shoulder, 0 "
+                  "straight behind).")
+QVR_SLIDER_BYNAME(vr_spectator_third_smooth,
+                  "Third Person: Smoothing",
+                  0.f,
+                  1.f,
+                  0.01f,
+                  "%.2f s",
+                  noExt,
+                  "How far the third-person camera lags behind your moves and turns (seconds): a snap turn swings it "
+                  "round smoothly. 0: rigidly behind you. A teleport jumps it.")
+QVR_SLIDER_BYNAME(vr_spectator_third_fov,
+                  "Third Person: Field of View",
+                  0.f,
+                  150.f,
+                  1.f,
+                  "%.0f deg",
+                  ext(0.f, 160.f),
+                  "The window's horizontal field of view in third person (0: the Field of View above).")
 QVR_SLIDER_BYNAME(vr_timescale,
                   "Time Scale",
                   0.1f,
