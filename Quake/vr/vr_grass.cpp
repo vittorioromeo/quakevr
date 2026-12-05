@@ -349,14 +349,15 @@ struct GrassState
     glm::vec3 walkerVel{0.f};
     float     walkerLeft{0.f}; // seconds it walks on (0: none)
 
-    int      uboFrame{-1};
-    GrassUbo ubo{};
-    int      lastSplats{0}; // the bend map's shapes splatted the last frame
-    int      lastActiveImpulses{0};
-    int      lastDrawnChunks{0};
-    za::U32  lastDrawnInstances{0};
-    double   lastDrawMs{0.0};
-    bool     commandsRegistered{false};
+    int                 uboFrame{-1};
+    GrassUbo            ubo{};
+    int                 lastSplats{0}; // the bend map's shapes splatted the last frame
+    int                 lastActiveImpulses{0};
+    int                 lastDrawnChunks{0};
+    za::U32             lastDrawnInstances{0};
+    za::Vector<za::U32> drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
+    double              lastDrawMs{0.0};
+    bool                commandsRegistered{false};
 
     // vr_grass_probe / vr_grass_test: the next draws counted on the GPU (vertex shader runs, triangles, fragments,
     // samples kept): proof the blades reach the eye image, not only that a draw was issued.
@@ -772,6 +773,24 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
     return static_cast<int>(state.kinds.size() - 1);
 }
 
+// Whether texture tx's kind is turf, read only (gemrev 1.1): its state.kinds entry, else textureKindIndex's own rules
+// for turf (a Grass mark, or an Auto mark and a grass name), which never need the grout grid. For the frame's queries
+// (densityAt from the step sounds): no state.kinds entry added (a reference into it held by a caller stays valid) and
+// no grout mask made (an image read and filtered on the main thread) for a texture the build never indexed.
+[[nodiscard]] bool isTurfTexture(const texture_t* tx)
+{
+    for (const TextureKind& k : state.kinds)
+    {
+        if (k.tex == tx)
+        {
+            return k.kind == SurfaceKind::LandGrass;
+        }
+    }
+    const TextureMark* m    = findMark(tx->name);
+    const Mark         mark = m ? m->kind : Mark::Auto;
+    return mark == Mark::Grass || (mark == Mark::Auto && classifyTextureName(tx->name) == SurfaceKind::LandGrass);
+}
+
 // Samples the surface's underlying 8-bit BSP miptex texel RGB (in 0..1) directly from (texture_t + 1) via d_8to24table.
 // 100% CPU, zero I/O, GLES3 safe. Returns false if texel memory is unavailable.
 [[nodiscard]] bool sampleSurfaceTexel(const qmodel_t* model, const msurface_t* surf, const glm::vec3& pos, glm::vec3& outRgb)
@@ -855,17 +874,10 @@ void packLightStyles(const msurface_t* surf, int maps, const float* share, float
 // Fast direct bilinear sample of the surface's baked lightmap (including .lit RGB), every light style at its full
 // level (1): the shader scales each style's share by its level now (outStyles, packLightStyles). The shader's light
 // matches Quake's world shader brightness (1.0 = full standard light, ~0.08 minimum ambient floor).
-[[nodiscard]] glm::vec3 sampleSurfaceLightmap(const msurface_t* surf, const glm::vec3& pos, za::U16* outStyles)
+// Each of a lit face's lightmap styles' light at `pos` (bilinear, at its full level: 1); the number of styles. (Its
+// surf, texinfo and samples there.)
+[[nodiscard]] int styleLights(const msurface_t* surf, const glm::vec3& pos, glm::vec3 (&out)[MAXLIGHTMAPS])
 {
-    outStyles[0] = outStyles[1] = outStyles[2] = outStyles[3] = 0;
-    if (!surf || !surf->texinfo)
-    {
-        return glm::vec3{0.85f};
-    }
-    if (!surf->samples)
-    {
-        return unlitFaceLight(pos);
-    }
     const float s = pos.x * surf->texinfo->vecs[0][0] + pos.y * surf->texinfo->vecs[0][1] +
                     pos.z * surf->texinfo->vecs[0][2] + surf->texinfo->vecs[0][3];
     const float t = pos.x * surf->texinfo->vecs[1][0] + pos.y * surf->texinfo->vecs[1][1] +
@@ -884,13 +896,7 @@ void packLightStyles(const msurface_t* surf, int maps, const float* share, float
 
     const int   mapStride = smax * tmax * 3;
     const byte* base      = surf->samples;
-    glm::vec3   rgb{0.f};
-    float       share[MAXLIGHTMAPS]{}; // each style's light (r + g + b)
-    float       total = 0.f;
-
-    // grassshade: each style's map at its full level (1); the shader scales each by its style's level now, as the
-    // world's lightmap does (the styles' shares of the light in outStyles)
-    int maps = 0;
+    int         maps      = 0;
     for (; maps < MAXLIGHTMAPS && surf->styles[maps] != 255; ++maps)
     {
         const byte*     p00 = base + (ty0 * smax + sx0) * 3;
@@ -899,11 +905,36 @@ void packLightStyles(const msurface_t* surf, int maps, const float* share, float
         const byte*     p11 = base + (ty1 * smax + sx1) * 3;
         const glm::vec3 top = glm::vec3{p00[0], p00[1], p00[2]} * (1.f - fx) + glm::vec3{p01[0], p01[1], p01[2]} * fx;
         const glm::vec3 bot = glm::vec3{p10[0], p10[1], p10[2]} * (1.f - fx) + glm::vec3{p11[0], p11[1], p11[2]} * fx;
-        const glm::vec3 c   = (top * (1.f - fy) + bot * fy) * (1.f / 128.f);
-        rgb += c;
-        share[maps] = c.r + c.g + c.b;
-        total += share[maps];
+        out[maps]           = (top * (1.f - fy) + bot * fy) * (1.f / 128.f);
         base += mapStride;
+    }
+    return maps;
+}
+
+[[nodiscard]] glm::vec3 sampleSurfaceLightmap(const msurface_t* surf, const glm::vec3& pos, za::U16* outStyles)
+{
+    outStyles[0] = outStyles[1] = outStyles[2] = outStyles[3] = 0;
+    if (!surf || !surf->texinfo)
+    {
+        return glm::vec3{0.85f};
+    }
+    if (!surf->samples)
+    {
+        return unlitFaceLight(pos);
+    }
+    glm::vec3 light[MAXLIGHTMAPS];
+    glm::vec3 rgb{0.f};
+    float     share[MAXLIGHTMAPS]{}; // each style's light (r + g + b)
+    float     total = 0.f;
+
+    // grassshade: each style's map at its full level (1); the shader scales each by its style's level now, as the
+    // world's lightmap does (the styles' shares of the light in outStyles)
+    const int maps = styleLights(surf, pos, light);
+    for (int i = 0; i < maps; ++i)
+    {
+        rgb += light[i];
+        share[i] = light[i].r + light[i].g + light[i].b;
+        total += share[i];
     }
     packLightStyles(surf, maps, share, total, outStyles);
     return glm::clamp(rgb, glm::vec3{0.06f}, glm::vec3{2.2f}); // (the shader clamps again after the styles)
@@ -1067,6 +1098,18 @@ void releaseGpuBuffers()
     state.hasLandSample         = false;
     state.hasWaterSample        = false;
     state.hasGroutSample        = false;
+}
+
+// The build's index of the map's faces and texture kinds dropped (gemrev 1.2): a kind's texture_t lives in its map's
+// hunk, freed at the next map, so none is kept past a build's own map (vr_grass off at a map's start, shutdown).
+void releaseWorldIndex()
+{
+    grassIndex.faces.clear();
+    grassIndex.faces.shrinkToFit();
+    grassIndex.chunkFaces.clear();
+    grassIndex.keys.clear();
+    state.kinds.clear();
+    state.kindsModel = nullptr;
 }
 
 // A point's leaf 2 units over the floor: usable (not solid, lava, slime or sky), and water or not.
@@ -1916,10 +1959,7 @@ void buildForWorld(const qmodel_t* model)
 {
     const double t0 = Sys_DoubleTime();
     releaseGpuBuffers();
-    grassIndex.faces.clear();
-    grassIndex.chunkFaces.clear();
-    grassIndex.keys.clear();
-    state.kinds.clear(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
+    releaseWorldIndex(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
     state.kindsModel    = model;
     state.groutBlades   = 0;
     state.groutSurfaces = 0;
@@ -2744,7 +2784,7 @@ struct BladeBend
     float     crushBack{0.f};
 };
 
-[[nodiscard]] BladeBend interactiveBendAt(const glm::vec3& root, const float height, const bool /*withImpulses*/)
+[[nodiscard]] BladeBend interactiveBendAt(const glm::vec3& root, const float height)
 {
     // (grass_vertex_shader's bend map read, the same steps)
     const GrassUbo& u = state.ubo;
@@ -2773,9 +2813,9 @@ struct BladeBend
     out.crushBack        = za::min(c, 0.f);
     return out;
 }
-[[nodiscard]] float interactiveBend(const glm::vec3& root, const bool withImpulses)
+[[nodiscard]] float interactiveBend(const glm::vec3& root)
 {
-    return glm::length(interactiveBendAt(root, 16.f, withImpulses).push);
+    return glm::length(interactiveBendAt(root, 16.f).push);
 }
 
 // The most a spine's segment turns from upright (radians): 88 degrees, lying on the floor, never into it.
@@ -2827,7 +2867,7 @@ void bladeSpine(const float       height,
 [[nodiscard]] float bladeAngleAt(const glm::vec3& root, const float height)
 {
     constexpr int   SEGS = MIN_SEGMENTS + 2;
-    const BladeBend b    = interactiveBendAt(root, height, true);
+    const BladeBend b    = interactiveBendAt(root, height);
     glm::vec2       rows[SEGS + 1];
     bladeSpine(height, glm::length(b.push), b.crushOn, b.crushBack, currentShape(), SEGS, rows);
     return za::atan2(rows[SEGS].x, rows[SEGS].y) * 57.29578f;
@@ -3135,10 +3175,9 @@ void liftStep(const float dt)
     }
 }
 
-// vr_grass_walkaway [speed] [old]: a crate dropped 64 ahead crushing the grass, then you walk straight away from it (a
+// vr_grass_walkaway [speed]: a crate dropped 64 ahead crushing the grass, then you walk straight away from it (a
 // setpos a frame, a walker at your feet leaving your wake): the blade under it against your distance, till past the
-// crush's end (grasscrush: it holds, then fades over the outer quarter of Crush: Distance). `old`: no fade and no
-// crushers' slots (as before grasscrush: it stands up in a frame at the end of the bodies' reach). (Debug menu.)
+// crush's end (grasscrush: it holds, then fades over the outer quarter of Crush: Distance). (Debug menu.)
 constexpr int   WALKAWAY_HOLD_FRAMES = 8;    // frames the crush has held before the walk
 constexpr float WALKAWAY_HELD_SHARE  = 0.9f; // the blade "holds" its crush while at this share of it
 constexpr float WALKAWAY_UP          = 2.f;  // degrees: the blade stands again
@@ -3148,7 +3187,6 @@ struct GrassWalkaway
 {
     bool      active{false};
     bool      print{true};
-    bool      old{false};
     bool      walking{false};
     int       held{0};
     glm::vec3 root{0.f};
@@ -3169,11 +3207,10 @@ struct GrassWalkaway
 // seat-shared: a debug trace of the shared grass.
 GrassWalkaway grassWalkaway;
 
-void startWalkaway(const float speed, const bool old, const bool print)
+void startWalkaway(const float speed, const bool print)
 {
     grassWalkaway        = GrassWalkaway{};
     grassWalkaway.speed  = za::clamp(speed, 40.f, 2000.f);
-    grassWalkaway.old    = old;
     grassWalkaway.print  = print;
     grassWalkaway.active = true;
     glm::vec3 root{0.f};
@@ -3191,9 +3228,8 @@ void walkawayEnd()
     state.walkerLeft     = 0.f;
     const glm::vec2 span = crushFadeSpan();
     Con_Printf(
-        "vr_grass_walkaway: done (%s), crushed %.1f deg; held to %.0f u, stood again at %.0f u (the fade: %.0f to "
+        "vr_grass_walkaway: done (fade), crushed %.1f deg; held to %.0f u, stood again at %.0f u (the fade: %.0f to "
         "%.0f u), most rise in a frame %.2f deg, %d frames\n",
-        w.old ? "old" : "fade",
         w.crushed,
         w.heldTo,
         w.upAt,
@@ -3267,7 +3303,7 @@ void walkawayStep(const float dt)
     }
     if (w.print)
     {
-        const BladeBend bb = interactiveBendAt(w.root, TRACE_HEIGHT, true);
+        const BladeBend bb = interactiveBendAt(w.root, TRACE_HEIGHT);
         Con_Printf("vr_grass_walkaway: %.0f %.2f (%d shapes; push %.2f, crush %.2f)\n",
                    d,
                    a,
@@ -3357,7 +3393,7 @@ GrassBendWatch bendWatch;
 void bendWatchSample(const glm::vec3& root, float& angle, glm::vec2& push)
 {
     angle = bladeAngleAt(root, TRACE_HEIGHT);
-    push  = interactiveBendAt(root, TRACE_HEIGHT, false).push;
+    push  = interactiveBendAt(root, TRACE_HEIGHT).push;
 }
 
 // A watched blade's frame (`frame` from 0): its moves since the last.
@@ -4217,7 +4253,7 @@ void testPlaced()
     }
     if (hasFar)
     {
-        const float farBend = interactiveBend(farRoot, false);
+        const float farBend = interactiveBend(farRoot);
         // (on failure: what its bend map texel holds)
         const bendmap::Texel ft = bendmap::read(farRoot, state.ubo.map1.z);
         testCheck(farBend < 0.05f,
@@ -4287,7 +4323,7 @@ void testBlast()
     const Impulse&  imp = state.impulses[0];
     const glm::vec4 ip{imp.pos, imp.age * imp.speed};
     const glm::vec3 onRing{ip.x + za::max(ip.w, 1.f), ip.y, ip.z};
-    const float     ringBend = state.lastActiveImpulses > 0 ? interactiveBend(onRing, true) : 0.f;
+    const float     ringBend = state.lastActiveImpulses > 0 ? interactiveBend(onRing) : 0.f;
     testCheck(ringBend > 0.5f, va("%s: grass on the blast's ring bends (%.2f at %.0f)", map, ringBend, ip.w));
 
     ++grassTest.mapIdx;
@@ -4403,7 +4439,7 @@ void testLifted()
         return;
     }
     // Then a crate's crush as you walk away from it (grasscrush).
-    startWalkaway(320.f, false, false);
+    startWalkaway(320.f, false);
     grassTest.phase  = TestPhase::WalkAway;
     grassTest.frames = 0;
 }
@@ -4938,34 +4974,14 @@ void marksTest_f()
     {
         return unlitFaceLight(pos);
     }
-    const float s    = pos.x * surf->texinfo->vecs[0][0] + pos.y * surf->texinfo->vecs[0][1] +
-                       pos.z * surf->texinfo->vecs[0][2] + surf->texinfo->vecs[0][3];
-    const float t    = pos.x * surf->texinfo->vecs[1][0] + pos.y * surf->texinfo->vecs[1][1] +
-                       pos.z * surf->texinfo->vecs[1][2] + surf->texinfo->vecs[1][3];
-    const int   ds   = za::clamp(static_cast<int>(s) - surf->texturemins[0], 0, static_cast<int>(surf->extents[0]));
-    const int   dt   = za::clamp(static_cast<int>(t) - surf->texturemins[1], 0, static_cast<int>(surf->extents[1]));
-    const int   smax = (surf->extents[0] >> 4) + 1;
-    const int   tmax = (surf->extents[1] >> 4) + 1;
-    const int   sx0  = za::clamp(ds >> 4, 0, smax - 1);
-    const int   ty0  = za::clamp(dt >> 4, 0, tmax - 1);
-    const int   sx1  = za::min(sx0 + 1, smax - 1);
-    const int   ty1  = za::min(ty0 + 1, tmax - 1);
-    const float fx   = static_cast<float>(ds & 15) * (1.f / 16.f);
-    const float fy   = static_cast<float>(dt & 15) * (1.f / 16.f);
-    const byte* base = surf->samples;
-    glm::vec3   rgb{0.f};
-    for (int maps = 0; maps < MAXLIGHTMAPS && surf->styles[maps] != 255; ++maps)
+    glm::vec3 light[MAXLIGHTMAPS];
+    glm::vec3 rgb{0.f};
+    const int maps = styleLights(surf, pos, light); // (sampleSurfaceLightmap's maths: gemrev cleanup)
+    for (int i = 0; i < maps; ++i)
     {
-        const int       style = surf->styles[maps];
-        const float     level = style < MAX_LIGHTSTYLES ? r_lightbuffer.lightstyles[style] : 1.f;
-        const byte*     p00   = base + (ty0 * smax + sx0) * 3;
-        const byte*     p01   = base + (ty0 * smax + sx1) * 3;
-        const byte*     p10   = base + (ty1 * smax + sx0) * 3;
-        const byte*     p11   = base + (ty1 * smax + sx1) * 3;
-        const glm::vec3 top   = glm::vec3{p00[0], p00[1], p00[2]} * (1.f - fx) + glm::vec3{p01[0], p01[1], p01[2]} * fx;
-        const glm::vec3 bot   = glm::vec3{p10[0], p10[1], p10[2]} * (1.f - fx) + glm::vec3{p11[0], p11[1], p11[2]} * fx;
-        rgb += (top * (1.f - fy) + bot * fy) * (level / 128.f);
-        base += smax * tmax * 3;
+        const int   style = surf->styles[i];
+        const float level = style < MAX_LIGHTSTYLES ? r_lightbuffer.lightstyles[style] : 1.f;
+        rgb += light[i] * level;
     }
     return glm::clamp(rgb, glm::vec3{0.06f}, glm::vec3{2.2f});
 }
@@ -5642,7 +5658,8 @@ void testFrame()
     {
         return;
     }
-    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel;
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel && cl.viewentity > 0 &&
+                        cl.viewentity < cl.num_entities;
     if (++grassTest.frames > TEST_GIVE_UP)
     {
         if (grassTest.kind == TestKind::Test)
@@ -5668,9 +5685,11 @@ void testFrame()
         }
         case TestPhase::Placed:
         {
-            const entity_t& pe = cl_entities[cl.viewentity];
-            const glm::vec2 d{pe.origin[0] - grassTest.target.x, pe.origin[1] - grassTest.target.y};
-            grassTest.settled = (inGame && glm::dot(d, d) < 48.f * 48.f) ? grassTest.settled + 1 : 0;
+            // (the player's entity read only in game: cl.viewentity checked first; gemrev low)
+            const entity_t* pe = inGame ? &cl_entities[cl.viewentity] : nullptr;
+            const glm::vec2 d  = pe ? glm::vec2{pe->origin[0] - grassTest.target.x, pe->origin[1] - grassTest.target.y}
+                                    : glm::vec2{1e9f};
+            grassTest.settled  = (pe && glm::dot(d, d) < 48.f * 48.f) ? grassTest.settled + 1 : 0;
             if (grassTest.settled == TEST_SETTLE_FRAMES)
             {
                 // There: the next draws counted on the GPU (the blades' samples kept in the eye image).
@@ -5884,7 +5903,7 @@ void lift_f()
     startLift(kind, true);
 }
 
-// vr_grass_walkaway [speed] [old]: see startWalkaway (Debug menu).
+// vr_grass_walkaway [speed]: see startWalkaway (Debug menu).
 void walkaway_f()
 {
     if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
@@ -5892,7 +5911,7 @@ void walkaway_f()
         return;
     }
     const float speed = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 320.f;
-    startWalkaway(speed > 0.f ? speed : 320.f, false, true); // (grassv2: no "old" any more: the bend map has no slots)
+    startWalkaway(speed > 0.f ? speed : 320.f, true); // (grassv2: no "old" any more: the bend map has no slots)
 }
 
 void goto_f()
@@ -5937,7 +5956,7 @@ void init()
     Cmd_AddCommand("vr_grass_walk", walk_f);         // vr_grass_walk [speed]: a walker crossing the grass ahead of you
     Cmd_AddCommand("vr_grass_probe", probe_f);       // vr_grass_probe [draws]: the next draws' GPU counters printed
     Cmd_AddCommand("vr_grass_trace", trace_f);       // vr_grass_trace [speed] [offset]: a blade's bend each frame
-    Cmd_AddCommand("vr_grass_walkaway", walkaway_f); // vr_grass_walkaway [speed] [old]: a crate's crush walked away from
+    Cmd_AddCommand("vr_grass_walkaway", walkaway_f); // vr_grass_walkaway [speed]: a crate's crush walked away from
     Cmd_AddCommand("vr_grass_lift", lift_f);         // vr_grass_lift <jump | crate | remove> [off]: a crush lifted
     Cmd_AddCommand("vr_grass_bendwatch", bendWatch_f);  // vr_grass_bendwatch [frames] [radius]: still bodies' blades
     Cmd_AddCommand("vr_grass_mark", mark_f);            // vr_grass_mark <texture> <auto|grass|grout|never> [band b] ...
@@ -5962,6 +5981,7 @@ void prepare()
     if (vr_grass.value == 0.f)
     {
         releaseGpuBuffers();
+        releaseWorldIndex();
         state.builtModel    = nullptr;
         state.builtWorldGen = -1;
         state.builtDensity  = -1.f;
@@ -5973,10 +5993,18 @@ void prepare()
 void shutdown()
 {
     releaseGpuBuffers();
+    releaseWorldIndex();
     if (state.probeQueries[0])
     {
         GL_DeleteQueriesFunc(4, state.probeQueries);
         state.probeQueries[0] = 0;
+    }
+    if (shadowBench.queries[0])
+    {
+        // (gemrev medium 1: the bench's timer queries are the old GL context's; made again at its next measure)
+        GL_DeleteQueriesFunc(SHADOW_QUERIES, shadowBench.queries);
+        ZA_MEMSET(shadowBench.queries, 0, sizeof(shadowBench.queries));
+        shadowBench.used = 0;
     }
     state.probeFrames   = 0;
     state.builtModel    = nullptr;
@@ -6024,9 +6052,7 @@ static constexpr float BURNT_SOUND_DROP = 0.6f; // a fully burnt cell's grass: 4
     {
         return false;
     }
-    const int k = textureKindIndex(tx);
-    return k >= 0 && static_cast<za::SizeT>(k) < state.kinds.size() &&
-           state.kinds[static_cast<za::SizeT>(k)].kind == SurfaceKind::LandGrass;
+    return isTurfTexture(tx);
 }
 
 // densityAt's body; `cover` false: without turfUncovered (the sweep's count of what it silences).
@@ -6056,12 +6082,12 @@ static constexpr float BURNT_SOUND_DROP = 0.6f; // a fully burnt cell's grass: 4
         {
             continue;
         }
-        const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
         // (turf only: a tiled floor's few grout weeds are not grass to walk through)
         if (f.kind == SurfaceKind::LandGrass && (!cover || turfUncovered(p, floor.z)))
         {
-            const float band = kindBand(tk);
-            most             = za::max(most, tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f));
+            const TextureKind& tk   = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+            const float        band = kindBand(tk);
+            most = za::max(most, tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f));
         }
     }
     if (most > 0.f)
@@ -6343,10 +6369,11 @@ struct ShadowTimer
 };
 
 // grassshade: contact shading (vr_grass_contact, off at 0): a soft dark disc under each land blade's root multiplied
-// over the floor (the discs overlapping: dense grass darker), the chunks the blades were drawn in (grass_contact_*).
-void drawContact(const glm::vec3& camPos, const float maxDist2)
+// over the floor (the discs overlapping: dense grass darker), the chunks the blades were drawn in (grass_contact_*):
+// draw's own list of them (gemrev perf 2: not culled again).
+void drawContact()
 {
-    if (vr_grass_contact.value <= 0.f || !glprogs.grass_contact)
+    if (vr_grass_contact.value <= 0.f || !glprogs.grass_contact || state.drawnChunkList.empty())
     {
         return;
     }
@@ -6354,15 +6381,9 @@ void drawContact(const glm::vec3& camPos, const float maxDist2)
     GL_UseProgram(glprogs.grass_contact);
     GL_SetState(GLS_BLEND_MULTIPLY | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) |
                 GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
-    for (const GrassChunk& chunk : state.chunks)
+    for (const za::U32 ci : state.drawnChunkList)
     {
-        const glm::vec3 diff = glm::clamp(camPos, chunk.mins, chunk.maxs) - camPos;
-        vec3_t          mins{chunk.mins.x, chunk.mins.y, chunk.mins.z};
-        vec3_t          maxs{chunk.maxs.x, chunk.maxs.y, chunk.maxs.z};
-        if (chunk.count == 0 || glm::dot(diff, diff) > maxDist2 || R_CullBox(mins, maxs))
-        {
-            continue;
-        }
+        const GrassChunk& chunk = state.chunks[ci];
         bindBlades(chunk.vbo, 1);
         GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(chunk.count));
     }
@@ -6376,8 +6397,9 @@ void draw()
     {
         if (!state.chunks.empty() || state.builtModel)
         {
-            // Off: nothing kept (its buffer freed now, not at the next map).
+            // Off: nothing kept (its buffer and index freed now, not at the next map).
             releaseGpuBuffers();
+            releaseWorldIndex();
             state.builtModel    = nullptr;
             state.builtWorldGen = -1;
         }
@@ -6482,8 +6504,10 @@ void draw()
         }
     }
 
-    for (const GrassChunk& chunk : state.chunks)
+    state.drawnChunkList.clear();
+    for (za::SizeT ci = 0; ci < state.chunks.size(); ++ci)
     {
+        const GrassChunk& chunk = state.chunks[ci];
         if (chunk.count == 0)
         {
             continue;
@@ -6507,6 +6531,7 @@ void draw()
 
         bindBlades(chunk.vbo, 1);
         GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(chunk.count));
+        state.drawnChunkList.pushBack(static_cast<za::U32>(ci));
         ++drawnChunks;
         drawnInstances += chunk.count;
     }
@@ -6565,7 +6590,7 @@ void draw()
         GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(clipCount));
     }
 
-    drawContact(camPos, maxDist2);
+    drawContact();
 
     state.lastDrawnChunks    = drawnChunks;
     state.lastDrawnInstances = drawnInstances;
@@ -6735,30 +6760,34 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
     const float reachR = za::clamp(vr_grass_shadow_radius.value, 0.f, 2048.f);
     const int   step   = static_cast<int>(1.f / za::clamp(vr_grass_shadow_fraction.value, 0.05f, 1.f) + 0.5f);
 
-    // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's grass;
-    // uploaded once for the frame's tiles)
-    if (shadowPass.uboFrame != host_framecount || !shadowPass.uboBuf)
+    // The pass's GL state, set at its first chunk drawn (gemrev perf 3: a tile with no chunk in view sets nothing).
+    const auto setUp = [&]()
     {
-        GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &shadowPass.uboBuf, &shadowPass.uboOfs);
-        shadowPass.uboFrame = host_framecount;
-    }
-    GL_BindBufferRange(GL_UNIFORM_BUFFER,
-                       2,
-                       shadowPass.uboBuf,
-                       reinterpret_cast<GLintptr>(shadowPass.uboOfs),
-                       sizeof(state.ubo));
-    GL_UseProgram(glprogs.grass_shadow);
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, viewProj);
-    GL_Uniform4fFunc(4, reach.x, reach.y, reach.z, reachR);
-    if (bendmap::texture() != 0)
-    {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
-    }
-    if (burnmap::texture() != 0)
-    {
-        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture()); // (GrassBurnMap)
-    }
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) | GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
+        // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's
+        // grass; uploaded once for the frame's tiles)
+        if (shadowPass.uboFrame != host_framecount || !shadowPass.uboBuf)
+        {
+            GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &shadowPass.uboBuf, &shadowPass.uboOfs);
+            shadowPass.uboFrame = host_framecount;
+        }
+        GL_BindBufferRange(GL_UNIFORM_BUFFER,
+                           2,
+                           shadowPass.uboBuf,
+                           reinterpret_cast<GLintptr>(shadowPass.uboOfs),
+                           sizeof(state.ubo));
+        GL_UseProgram(glprogs.grass_shadow);
+        GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, viewProj);
+        GL_Uniform4fFunc(4, reach.x, reach.y, reach.z, reachR);
+        if (bendmap::texture() != 0)
+        {
+            GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
+        }
+        if (burnmap::texture() != 0)
+        {
+            GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture()); // (GrassBurnMap)
+        }
+        GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) | GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
+    };
 
     const int quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int vertsPerBlade = (quality + MIN_SEGMENTS) * 2 + 1;
@@ -6787,6 +6816,10 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
         if (count == 0)
         {
             continue;
+        }
+        if (chunks == 0)
+        {
+            setUp();
         }
         bindBlades(chunk.vbo, step);
         GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(count));

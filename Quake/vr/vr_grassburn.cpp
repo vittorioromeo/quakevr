@@ -88,6 +88,8 @@ struct BurnState
     double                                                nextFlame{0.0};
     double                                                nextRegrow{-1.0};
     double                                                nextCutRegrow{-1.0};
+    float                                                 regrowCarry{0.f}; // (a step's fraction: regrow)
+    float                                                 cutRegrowCarry{0.f};
     Stats                                                 stats;
     za::Array<za::U8, CHUNK_CELLS * 2>                    upload{}; // a tile being sent (RG: burn, cut)
 };
@@ -405,55 +407,34 @@ void scanLava(const qmodel_t* m, const float radius)
     burns.stats.lavaMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
-// One step of regrowth (vr_grass_burn_regrow seconds from fully burnt to grown): every event's burn less a step,
-// chunks left with nothing dropped.
-void regrow(const float seconds)
+// One step of regrowth, `cuts` false: the events' burns (vr_grass_burn_regrow seconds from fully burnt to grown); true:
+// grasscut's cuts (vr_grass_cut_regrow seconds from cut to the tallest blade's height). Every cell's value less a step,
+// chunks left with nothing dropped. The step's fraction carried to the next tick (`carry`): any time up to the
+// tunables' 36000 s kept, not rounded to whole steps of 255 a tick (gemrev medium 4: 127.5 s at most before).
+void regrow(const float seconds, const bool cuts, float& carry)
 {
-    const int step = za::max(1, static_cast<int>(255.f * REGROW_TICK / seconds + 0.5f));
-    for (za::U32 i = 0; i < burns.chunks.size();)
+    carry += 255.f * REGROW_TICK / seconds;
+    const int step = static_cast<int>(carry);
+    if (step <= 0)
     {
-        BurnChunk& c   = burns.chunks[i];
-        bool       any = false, changed = false;
-        for (za::SizeT k = 0; k < CHUNK_CELLS; ++k)
-        {
-            if (c.dyn[k])
-            {
-                c.dyn[k] = static_cast<za::U8>(za::max(0, static_cast<int>(c.dyn[k]) - step));
-                changed  = true;
-                any      = any || c.dyn[k] != 0;
-            }
-        }
-        if (!any && !c.hasFixed && !hasCut(c))
-        {
-            dropChunk(i);
-            continue;
-        }
-        if (changed)
-        {
-            markDirty(keyOf(c.cx, c.cy));
-        }
-        ++i;
+        return;
     }
-}
-
-// grasscut: one step of the cuts' regrowth (vr_grass_cut_regrow seconds from cut to the tallest blade's height).
-void regrowCuts(const float seconds)
-{
-    const int step = za::max(1, static_cast<int>(255.f * REGROW_TICK / seconds + 0.5f));
+    carry -= static_cast<float>(step);
     for (za::U32 i = 0; i < burns.chunks.size();)
     {
-        BurnChunk& c   = burns.chunks[i];
+        BurnChunk& c     = burns.chunks[i];
+        auto&      cells = cuts ? c.cut : c.dyn;
         bool       any = false, changed = false;
         for (za::SizeT k = 0; k < CHUNK_CELLS; ++k)
         {
-            if (c.cut[k])
+            if (cells[k])
             {
-                c.cut[k] = static_cast<za::U8>(za::max(0, static_cast<int>(c.cut[k]) - step));
+                cells[k] = static_cast<za::U8>(za::max(0, static_cast<int>(cells[k]) - step));
                 changed  = true;
-                any      = any || c.cut[k] != 0;
+                any      = any || cells[k] != 0;
             }
         }
-        if (!any && !c.hasFixed && !hasBurn(c))
+        if (!any && !c.hasFixed && !(cuts ? hasBurn(c) : hasCut(c)))
         {
             dropChunk(i);
             continue;
@@ -497,16 +478,17 @@ void setChunkTest(const ChunkTest test)
     burns.chunkTest = test;
 }
 
-void disc(const glm::vec2& centre, const float radius, const float strength, const bool fixed)
+bool disc(const glm::vec2& centre, const float radius, const float strength, const bool fixed)
 {
     if (!burns.chunkTest || radius <= 0.f || strength <= 0.f)
     {
-        return;
+        return false;
     }
-    const int c0x = static_cast<int>(za::floor((centre.x - radius) / CHUNK));
-    const int c1x = static_cast<int>(za::floor((centre.x + radius) / CHUNK));
-    const int c0y = static_cast<int>(za::floor((centre.y - radius) / CHUNK));
-    const int c1y = static_cast<int>(za::floor((centre.y + radius) / CHUNK));
+    bool      burnt = false;
+    const int c0x   = static_cast<int>(za::floor((centre.x - radius) / CHUNK));
+    const int c1x   = static_cast<int>(za::floor((centre.x + radius) / CHUNK));
+    const int c0y   = static_cast<int>(za::floor((centre.y - radius) / CHUNK));
+    const int c1y   = static_cast<int>(za::floor((centre.y + radius) / CHUNK));
     for (int cy = c0y; cy <= c1y; ++cy)
     {
         for (int cx = c0x; cx <= c1x; ++cx)
@@ -550,12 +532,14 @@ void disc(const glm::vec2& centre, const float radius, const float strength, con
                     {
                         cell            = b;
                         chunk->hasFixed = chunk->hasFixed || fixed;
+                        burnt           = true;
                         markDirty(keyOf(cx, cy));
                     }
                 }
             }
         }
     }
+    return burnt;
 }
 
 bool blast(const glm::vec3& pos, const float scale)
@@ -577,9 +561,8 @@ bool blast(const glm::vec3& pos, const float scale)
     {
         return false;
     }
-    const za::SizeT before = burns.dirty.size();
-    disc(glm::vec2{pos.x, pos.y}, rr, 1.f, false);
-    const bool burnt = burns.dirty.size() > before;
+    // (disc's own answer, not the dirty list's growth: a chunk already dirty this frame burnt more too; gemrev low)
+    const bool burnt = disc(glm::vec2{pos.x, pos.y}, rr, 1.f, false);
     burns.stats.blasts += burnt ? 1u : 0u;
     return burnt;
 }
@@ -595,9 +578,7 @@ bool flame(const glm::vec3& bottom, const float radius)
     {
         return false;
     }
-    const za::SizeT before = burns.dirty.size();
-    disc(glm::vec2{bottom.x, bottom.y}, radius, 1.f, false);
-    return burns.dirty.size() > before;
+    return disc(glm::vec2{bottom.x, bottom.y}, radius, 1.f, false);
 }
 
 void frame(const glm::vec3& view, const double now)
@@ -624,22 +605,24 @@ void frame(const glm::vec3& view, const double now)
     const float regrowSeconds = za::clamp(vr_grass_burn_regrow.value, 0.f, 36000.f);
     if (regrowSeconds <= 0.f || burns.nextRegrow < 0.0 || now < burns.nextRegrow - 1.0)
     {
-        burns.nextRegrow = now + REGROW_TICK; // (off, or a new clock: the next step a tick from now)
+        burns.nextRegrow  = now + REGROW_TICK; // (off, or a new clock: the next step a tick from now)
+        burns.regrowCarry = 0.f;
     }
     else if (now >= burns.nextRegrow)
     {
         burns.nextRegrow = now + REGROW_TICK;
-        regrow(regrowSeconds);
+        regrow(regrowSeconds, false, burns.regrowCarry);
     }
     const float cutRegrowSeconds = za::clamp(vr_grass_cut_regrow.value, 0.f, 36000.f);
     if (cutRegrowSeconds <= 0.f || burns.nextCutRegrow < 0.0 || now < burns.nextCutRegrow - 1.0)
     {
-        burns.nextCutRegrow = now + REGROW_TICK; // (off, or a new clock)
+        burns.nextCutRegrow  = now + REGROW_TICK; // (off, or a new clock)
+        burns.cutRegrowCarry = 0.f;
     }
     else if (now >= burns.nextCutRegrow)
     {
         burns.nextCutRegrow = now + REGROW_TICK;
-        regrowCuts(cutRegrowSeconds);
+        regrow(cutRegrowSeconds, true, burns.cutRegrowCarry);
     }
     if (!burns.dirty.empty())
     {
@@ -684,11 +667,13 @@ void clear()
     burns.chunks.clear();
     burns.index.clear();
     burns.dirty.clear();
-    burns.lavaModel     = nullptr; // (scanned again)
-    burns.lavaRadius    = -1.f;
-    burns.nextFlame     = 0.0;
-    burns.nextRegrow    = -1.0;
-    burns.nextCutRegrow = -1.0;
+    burns.lavaModel      = nullptr; // (scanned again)
+    burns.lavaRadius     = -1.f;
+    burns.nextFlame      = 0.0;
+    burns.nextRegrow     = -1.0;
+    burns.nextCutRegrow  = -1.0;
+    burns.regrowCarry    = 0.f;
+    burns.cutRegrowCarry = 0.f;
     for (Slot& s : burns.slots)
     {
         s.shown = false; // (a slot with old burns sent zeros at the next frame)
@@ -1145,7 +1130,8 @@ void testFrame()
         finish();
         return;
     }
-    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel;
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel && cl.viewentity > 0 &&
+                        cl.viewentity < cl.num_entities;
     switch (t.step)
     {
         case TestStep::Load:
@@ -1173,9 +1159,10 @@ void testFrame()
         }
         case TestStep::Placed:
         {
-            const entity_t& pe = cl_entities[cl.viewentity];
-            const glm::vec2 d{pe.origin[0] - t.feet.x, pe.origin[1] - t.feet.y};
-            t.settled = (inGame && glm::dot(d, d) < 48.f * 48.f) ? t.settled + 1 : 0;
+            // (the player's entity read only in game: cl.viewentity checked first; gemrev low)
+            const entity_t* pe = inGame ? &cl_entities[cl.viewentity] : nullptr;
+            const glm::vec2 d  = pe ? glm::vec2{pe->origin[0] - t.feet.x, pe->origin[1] - t.feet.y} : glm::vec2{1e9f};
+            t.settled          = (pe && glm::dot(d, d) < 48.f * 48.f) ? t.settled + 1 : 0;
             if (t.settled == TEST_SETTLE)
             {
                 grass::probeStart(2);
