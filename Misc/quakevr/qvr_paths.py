@@ -14,6 +14,7 @@ CMakePresets.json; docs/vr-port/BUILD_SPEED.md, "Building with CMake on Windows"
 The presets' build folders are build/win-<preset> (CMakePresets.json's binaryDir; the exe and its DLLs at its top).
 Release builds: release (development, no ThinLTO), release-lto (ThinLTO: timings), release-dist (the release package:
 release-lto with QVR_RELEASE and QVR_NO_TESTS; Misc/release/make_release.ps1, Windows/package-quakevr.ps1),
+release-check (the ship's release compile check: release-dist's code without ThinLTO, one game file a compile),
 release-tracy / release-tracyfull (Tracy), debug, compdb (configure only: compile_commands.json, Misc/quakevr/compile_db.py).
 
 As a module: `from qvr_paths import bin_dir, exe_path, build, checks_exe` (sys.path: Misc/quakevr).
