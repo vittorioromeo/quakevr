@@ -24,7 +24,7 @@ static struct
 extern int m_singleplayer_cursor, m_multiplayer_cursor; // (menu.c, below: Single Player's and Multiplayer's rows)
 
 // QVR (mainmenusect, his feedback 2026-12-05 item 8 and its mockup): the rows in sections, each under a header (a caret,
-// its name in capitals, a red rule) that folds it away (a click or Enter on it, Left and Right too: the caret turns;
+// its name in capitals, a red rule) that folds it away (a click or Enter on it, Left and Right too;
 // vr_menu_main_collapsed remembers which), in the mockup's order. Single Player's and Multiplayer's rows are here
 // (their pages are gone: M_Menu_SinglePlayer_f and M_Menu_MultiPlayer_f open this menu on their rows); Quit apart.
 enum
@@ -401,6 +401,34 @@ static float M_Main_Width (int item, qboolean text)
 	return (float) (16 * (int) strlen (m_main_labels[item]) + 2);
 }
 
+// QVR (mainmenucaret, his "Yes, fix both" 2026-12-05: the title cut, "The Slipgate Comp", where the menu scrolls): where
+// Continue's save, right of its row from the rows' left x, would end whole (*full) and how far right it may go (*edge:
+// the content column's or the canvas's right), as M_Main_DrawContinue draws it; false when Continue is not offered.
+// m_main_continue_whole: whether the last draw had room for it whole (vr_menu_main_test).
+static qboolean m_main_continue_whole; // QVR: seat-shared: the one main menu's
+
+// MAIN_SCROLLBAR_ROOM: the scrollbar's column right of it (its x 10 right, its box 12 right of that, 2 spare).
+#define MAIN_SCROLLBAR_ROOM 24.f
+
+static qboolean M_Main_ContinueFit (int x, qboolean text, float *full, float *edge)
+{
+	drawtransform_t transform;
+	float left, top, right, bottom;
+	char title[96], detail[96];
+	const float from = (float) x + M_Main_Width (MAIN_CONTINUE, text) + 10.f;
+
+	if (!M_Main_Offered (MAIN_CONTINUE))
+		return false;
+	VR_ContinueDescribe (title, sizeof (title), detail, sizeof (detail));
+	if (VR_MenuContinueCardFit (from, title, detail, full, edge))
+		return true;
+	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
+	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
+	*full = from + 8.f * (float) q_max ((int) strlen (title), (int) strlen (detail));
+	*edge = right - 4.f;
+	return true;
+}
+
 // QVR: the main menu centred (the author's note: its rows sat right of the title, the menu looked misaligned): the rows
 // from their cursor's column (Quake's 54) to the widest one's right end centred under the title (x 160), never right of
 // Quake's place; no further left than x 0 (the VR menu style's corner buttons stand left of it: M_ContentLeft) nor than
@@ -408,8 +436,8 @@ static float M_Main_Width (int item, qboolean text)
 static int M_Main_Shift (qboolean text)
 {
 	drawtransform_t transform;
-	float left, top, right, bottom, bannerLeft, bannerRight;
-	int i, least = -54;
+	float left, top, right, bottom, bannerLeft, bannerRight, full, edge;
+	int i, least = -54, shift;
 
 	m_main_widest = 0.f;
 	for (i = 0; i < MAIN_ITEMS; i++)
@@ -419,26 +447,25 @@ static int M_Main_Shift (qboolean text)
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
 	if (VR_MenuBannerExtent (16, &bannerLeft, &bannerRight))
 		least = q_max (least, (int) ceil (left + 2.f - bannerLeft));
-	return CLAMP (least, Q_rint (160.f - (54.f + 72.f + m_main_widest) * 0.5f), 0);
+	shift = CLAMP (least, Q_rint (160.f - (54.f + 72.f + m_main_widest) * 0.5f), 0);
+	// QVR (mainmenucaret): further left, as far as that allows, where Continue's save would not fit whole right of its
+	// row with a scrollbar's column after it (kept whether it scrolls or not: folding a section moves nothing across)
+	if (M_Main_Offered (MAIN_CONTINUE) && M_Main_ContinueFit (72 + shift, text, &full, &edge) &&
+		full + MAIN_SCROLLBAR_ROOM > edge)
+		shift = q_min (shift, q_max (least, shift - (int) ceil (full + MAIN_SCROLLBAR_ROOM - edge)));
+	return shift;
 }
 
-// QVR (mainmenusect): a section's header at y: its caret in the cursor's column (pointing right when folded, down when
-// open), its name in small capitals, a red rule under it to `right`; brighter when selected.
+// QVR (mainmenusect): a section's header at y: its caret in the cursor's column, its name in small capitals, a red rule
+// under it to `right`; brighter when selected. The caret (mainmenucaret, his "Yes, fix both" 2026-12-05) as his mockup
+// draws it: a filled triangle pointing right, as tall as the name's capitals and nearly as wide (11 by 12 of the
+// mockup's pixels), centred on them, on every header, open or folded (a folded section shows by its rows gone: the
+// mockup has no other caret).
 static void M_Main_DrawHeader (int item, int x, int y, float right, qboolean selected)
 {
-	const float cx = (float) (x - 16), cy = (float) y + 6.f;
-	float caret[8];
+	const float cx = (float) (x - 17), cy = (float) y + 5.5f;
+	const float caret[8] = {cx, cy - 3.25f, cx + 6.f, cy, cx + 6.f, cy, cx, cy + 3.25f};
 
-	if (M_Main_Folded (m_main_section[item]))
-	{
-		const float pts[8] = {cx, cy - 3.5f, cx + 5.f, cy, cx + 5.f, cy, cx, cy + 3.5f};
-		memcpy (caret, pts, sizeof (caret));
-	}
-	else
-	{
-		const float pts[8] = {cx - 1.f, cy - 2.5f, cx + 6.f, cy - 2.5f, cx + 2.5f, cy + 2.5f, cx + 2.5f, cy + 2.5f};
-		memcpy (caret, pts, sizeof (caret));
-	}
 	Draw_FillQuad (caret, selected ? m_main_header_text : m_main_red, 1.f);
 	if (selected)
 		GL_PushCanvasColor (1.f, 0.92f, 0.90f, 1.f);
@@ -499,7 +526,7 @@ static int m_main_scrollbar_x; // QVR: seat-shared: the one main menu's
 void M_Main_Draw (void)
 {
 	drawtransform_t transform;
-	float left, top, right, bottom, ruleRight;
+	float left, top, right, bottom, ruleRight, full, edge; // QVR: ruleRight, full, edge
 	int i, step, gap, x, viewTop, viewBottom, y; // QVR: i, step, gap, x, viewTop, viewBottom, y
 	qboolean text, scrolls; // QVR: the rows as text (VR_BigFont_Draw); more than the view holds
 
@@ -513,13 +540,22 @@ void M_Main_Draw (void)
 	M_Main_Layout (&step, &gap);
 	if (!M_Main_Shown (m_main_cursor)) // QVR: its section folded from the console (vr_menu_main_collapsed): its header
 		M_Main_Place (m_main_cursor);
-	m_main_shift = M_Main_Shift (text);
+	m_main_shift = M_Main_Shift (text); // QVR: (room for Continue's save: M_Main_ContinueFit)
 	x = 72 + m_main_shift; // QVR: the rows' left (Quake's 72), centred
 	viewTop = m_main_top + MAIN_TITLE_SPACE;
 	viewBottom = viewTop + m_main_lay.view;
 	scrolls = m_main_lay.content > m_main_lay.view;
 	ruleRight = x + m_main_widest + 4.f;
 	m_main_scrollbar_x = (int) ruleRight + 10;
+	m_main_continue_whole = true;
+	if (M_Main_Shown (MAIN_CONTINUE) && M_Main_ContinueFit (x, text, &full, &edge))
+	{
+		// QVR (mainmenucaret): the scrollbar right of Continue's save where that is wider than the rows (it stood
+		// between them: the title was cut short of it), within the canvas (M_Main_Shift made room where it could)
+		if (scrolls)
+			m_main_scrollbar_x = q_max (m_main_scrollbar_x, q_min ((int) ceil (full) + 10, (int) edge - 8));
+		m_main_continue_whole = full <= q_min (edge, scrolls ? (float) (m_main_scrollbar_x - 6) : 1e9f) + 0.5f;
+	}
 
 	M_DrawPlaque (16 + m_main_shift, m_main_top); // QVR: the Quake VR banner, moved with the rows
 	// QVR (menulayout3, his item 22): no vanilla title plaque ("MAIN")
@@ -908,7 +944,8 @@ The main menu's sections: the mockup's order (headers and rows), all open by def
 A (a gamepad) and click (the mouse: M_Main_Mousemove onto it) fold and open its section, remembered in an archived
 vr_menu_main_collapsed; Left and Right too; the arrows skip a folded section's rows; the cursor kept in view (it
 scrolls where it does not fit); Single Player's Load and Multiplayer's Setup opened from their rows, Back to them; a
-folded section's rows not drawn. Phases (each queues the next): start, open, loaded, folded. vr_menu_main_collapsed is
+folded section's rows not drawn; with a save, Continue's drawn whole (mainmenucaret: its title was cut where the menu
+scrolls). Phases (each queues the next): start, open, loaded, folded. vr_menu_main_collapsed is
 put back. Ends with "main_menu_sections: N passed, M failed".
 ================
 */
@@ -971,6 +1008,14 @@ static void M_Main_TestOpen (void)
 	Con_Printf ("main_menu_sections: %d shown, %d tall, %d in view (rows %d apart, gaps %d)\n", shown,
 		m_main_lay.content, m_main_lay.view, step, gap);
 	M_Main_Check (m_main_row_bottom[m_main_cursor] > -1e8f, "the selected item drawn (in view)");
+	if (M_Main_Shown (MAIN_CONTINUE)) // (mainmenucaret: with a save; its title was cut where the menu scrolls)
+	{
+		char title[96], detail[96];
+		VR_ContinueDescribe (title, sizeof (title), detail, sizeof (detail));
+		Con_Printf ("main_menu_sections: Continue's save \"%s\" (rows from %d, its end %.0f, scrollbar %d)\n", title,
+			72 + m_main_shift, m_main_row_right[MAIN_CONTINUE], m_main_lay.content > m_main_lay.view ? m_main_scrollbar_x : -1);
+		M_Main_Check (m_main_continue_whole && m_main_row_right[MAIN_CONTINUE] > -1e8f, "Continue's save drawn whole (its title not cut)");
+	}
 
 	// the keyboard: Enter on Singleplayer's header folds it, Down skips its rows, Up back, Enter opens it
 	M_Main_Place (MAIN_HDR_SINGLE);

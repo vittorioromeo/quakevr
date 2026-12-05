@@ -198,6 +198,12 @@ extern "C"
         int   cx,
         int   cy,
         float right); // as VR_MenuDrawHighlight, the bar ending at right (the level list's short of its scrollbar)
+    int VR_MenuContinueCardFit(
+        float       x,
+        const char* title,
+        const char* detail,
+        float*      full,
+        float* edge); // M_Main_Draw: where Continue's card from x would end whole, how far right it may go; 0: unstyled
     float VR_MenuDrawContinueCard(
         float       x,
         float       yc,

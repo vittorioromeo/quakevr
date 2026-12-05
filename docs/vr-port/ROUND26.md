@@ -25421,8 +25421,8 @@ His flat-screen feedback of 2026-12-05, item 8, and its mockup (C:/OHWorkspace/q
   (`M_Main_OpenAt`), so Back from Load lands on Load. The VR style's breadcrumb trail drops the "Single Player" and
   "Multiplayer" crumbs (Main Menu > Load).
 - **Folding:** Enter, A or a click on a header folds or opens its section; Left folds the section of the item selected
-  (the cursor to its header), Right opens a folded one (a gamepad's d-pad). The caret points down when open, right when
-  folded (the mockup draws every caret pointing right; the usual convention chosen: his call). Remembered in
+  (the cursor to its header), Right opens a folded one (a gamepad's d-pad). The caret points right, open or folded, as
+  the mockup draws it (mainmenucaret, below). Remembered in
   `vr_menu_main_collapsed` (archived, a bit a section: 1 Resume Playing, 2 First Steps, 4 Singleplayer, 8 Multiplayer,
   16 Settings; default 0: all open). The arrows skip a folded section's rows; a section folded from the console moves the
   cursor to its header.
@@ -25518,3 +25518,25 @@ His flat-screen menu feedback of 2026-12-05, items 1, 2, 4 and 5:
   Menu page, the Ambient section; menuopts_vr.png: the HUD page and Display and Graphics in the headset mock).
   menu_paths.txt regenerated: Player Markers is `vr_menu_coop_markers`; the four rows left Options; `ui_mouse`,
   `scr_conalpha`, `scr_conbrightness` on `Menu`.
+## mainmenucaret: the main menu's section carets as the mockup draws them; Continue's save title whole where it scrolls (branch agent/mainmenucaret, 2026-12-05)
+
+His "Yes, fix both" on mainmenusect's two open items (Quake/vr/iw/menu_main.c, Quake/vr/vr_menuui.cpp).
+- **Carets:** the mockup (C:/OHWorkspace/qvr-kit/review/mainmenu2/his_mockup.webp), zoomed: every header's caret is the
+  same filled triangle pointing right (11 by 12 of its pixels, as tall as the header's capitals, centred on them), all
+  five sections drawn open. Now drawn so on every header, open or folded, in every look (flat VR layout, classic flat,
+  headset): 6 wide, 6.5 tall, its tip 5 left of the name. A folded section shows by its rows gone (no down caret).
+- **Continue's title:** where the menu scrolls (the classic flat look: 214 in view of 378), the scrollbar stood right of
+  the widest row, between Continue and the canvas edge, and the save's lines were cut short of it ("The Slipgate
+  Comp"). Now `M_Main_ContinueFit` measures the save's lines before drawing (`VR_MenuContinueCardFit` for the VR
+  style's card, 8 a letter for the classic lines): the scrollbar's column goes right of the save where that is wider
+  than the rows (`m_main_scrollbar_x`, still within the canvas), and `M_Main_Shift` moves the rows further left (as far
+  as the banner allows) where the save and a scrollbar's column (24) would not fit; kept whether it scrolls or not,
+  so folding moves nothing across. Only a canvas too narrow even then cuts it (as before). At 960x540 the rows did not
+  move (the save fits once the scrollbar is past it); the VR layout and headset look are pixel-identical to before.
+- **Test:** `vr_menu_main_test` checks, with a save, "Continue's save drawn whole" (and prints its title, the rows' x,
+  its end and the scrollbar's): 28/0 classic flat (scrollbar at 398), flat VR layout and headset (no scrollbar).
+  menu_layout_test 2/0 (38/0), menu_quick_test 2/0 (23/0), menu_flat_panel_test 31/0, menu_wheel_test 5/0: as on next.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenucaret/mockup_vs_flat_classic_vr.png: the mockup | flat VR layout |
+  classic flat (the full "The Slipgate Complex (e1m1)") | headset; under them the mockup's caret and ours, zoomed.
+- **Open:** in the classic look the scrollbar now stands right of the save, past the rules' right end (the mockup runs
+  the rules to the card's end; not done: his call).
