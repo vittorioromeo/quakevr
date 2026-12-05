@@ -144,6 +144,7 @@ struct OverlayIcon
     gfx::Vertex  v[6]{};
 };
 za::Vector<OverlayIcon> overlayIcons;    // seat-shared: the pass's own, cleared each frame (as logText)
+za::Vector<OverlayIcon> boardIcons;      // seat-shared: the boards' icons over their faces (faceIcons), likewise
 constexpr float         iconSize = 1.4f; // an icon's side, in characters (its room: ctrlicons::iconColumns)
 ctrlicons::Shown shownIcons; // seat-shared: scratch: a text laid out just before it is drawn; a text as drawn with its
                              // icons (layoutOverlay, the boards' and tips' images)
@@ -479,6 +480,7 @@ za::Array<TipImage, maxTipImages> tipImages;
 struct TipDraw
 {
     za::Vector<gfx::Vertex> cableBezel, cableFace, cableGlows, bezel, face, glows;
+    za::Vector<OverlayIcon> icons; // its control icons over its face (faceIcons)
     gfx::Texture            texture{0};
     glm::vec4               params{0.f};
     glm::vec3               size{1.f};
@@ -1259,6 +1261,17 @@ void layoutBoardBody(const BoardBody& d)
     }
 }
 
+void                    faceIcons(za::Vector<OverlayIcon>& out,
+                                  const glm::vec3&         topLeft,
+                                  const glm::vec3&         right,
+                                  const glm::vec3&         up,
+                                  float                    unitsPerPixel,
+                                  int                      columns,
+                                  int                      rows,
+                                  Align                    align,
+                                  const glm::vec4&         tint);
+[[nodiscard]] glm::vec4 faceIconTint(const glm::vec3& phosphor, float alpha);
+
 // World text `index` as a CRT board (vr_worldtext_crt): a bezel box round its text's block (the
 // largest page's), the face its image through the CRT shader (the plain face until the image is
 // drawn: a frame), a soft glow round it (vr_screen_glow). Read from behind, it turns round, as the
@@ -1340,6 +1353,13 @@ void layoutBoard(za::SizeT index, const worldtext::WorldText& wt)
          .turn = !b.panel && sinceChange >= 0.f && sinceChange < 0.3f ? 0.8f * za::sin(sinceChange / 0.3f * 3.14159265f) : 0.f,
          .seed      = 11.3 + 5.9 * static_cast<double>(index),
          .trueColor = b.panel});
+    // Its control icons over the face, in front of it by its gap (the face is that far behind `pos`), once its image
+    // (their room) is drawn (wuicrisp).
+    if (!b.panel && b.width > 0 && b.target.tex && shownIcons.count > 0)
+    {
+        const glm::vec3 topLeft = wt.pos - right * (halfW + pad) + up * (halfH + pad);
+        faceIcons(boardIcons, topLeft, right, up, charSize / 8.f, b.columns, b.rows, b.align, faceIconTint(boardText(), 1.f));
+    }
 }
 
 // A board's image (a tip screen's too): `text` on the face, its lines aligned in `columns` and the page centred in
@@ -1378,12 +1398,33 @@ void drawBoardImage(gfx::RenderTarget& target,
         gfx::draw2D::text(x, static_cast<float>(top + 8 * static_cast<int>(i)), 8.f, line.cStr());
     }
     gfx::draw2D::color(glm::vec4{1.f});
-    // ctrlicons: each icon at the left of its room, a little taller than a character, centred on its line; in the
-    // text's colour, dimmed (as the reminder's glyphs on a screen: its glow no longer floods their marks).
+    // (ctrlicons: the icons' room left empty here: each icon is drawn over the face, faceIcons, not through the CRT
+    // shader, whose glow blurred them; his VR note 2026-12-05, wuicrisp.)
+    gfx::end2D();
+}
+
+// ctrlicons over a board's or tip's face (wuicrisp: as crisp as the text; the glyph's own mipmapped texture, no CRT glow
+// or scanlines): the icons of the text laid out last (shownIcons, textLines), each where drawBoardImage leaves its room
+// (at the left of it, a little taller than a character, centred on its line), as textured quads into `out`. `topLeft`:
+// the face's top left corner (the image's), `right`, `up` its directions, `unitsPerPixel` world units a pixel of its
+// virtual screen; `columns`, `rows`, `align` as the image was drawn; `tint` the icons' colour (alpha: how shown).
+void faceIcons(za::Vector<OverlayIcon>& out,
+               const glm::vec3&         topLeft,
+               const glm::vec3&         right,
+               const glm::vec3&         up,
+               float                    unitsPerPixel,
+               int                      columns,
+               int                      rows,
+               Align                    align,
+               const glm::vec4&         tint)
+{
+    const int top = boardPad + (rows - static_cast<int>(textLines.size())) * 4; // (drawBoardImage's)
     for (int k = 0; k < shownIcons.count; k++)
     {
         const ctrlicons::Icon& ic = shownIcons.icons[k];
-        if (ic.line >= static_cast<int>(textLines.size()))
+        glm::vec4              uv;
+        const gfx::Texture     tex = gfx::picTexture(ic.pic, uv);
+        if (!tex || ic.line >= static_cast<int>(textLines.size()))
         {
             continue;
         }
@@ -1391,11 +1432,26 @@ void drawBoardImage(gfx::RenderTarget& target,
         const float     side = 8.f * iconSize;
         const float x = static_cast<float>(boardPad) +
                         8.f * (indent(align, static_cast<za::SizeT>(columns), len) + static_cast<float>(ic.column)) + 0.4f;
-        const float y = static_cast<float>(top + 8 * ic.line) - (side - 8.f) * 0.5f;
-        gfx::draw2D::qpic(ic.pic, x, y, side, side, glm::mix(face, glm::vec3{1.f}, 0.85f));
+        const float     y      = static_cast<float>(top + 8 * ic.line) - (side - 8.f) * 0.5f;
+        const glm::vec3 tl     = topLeft + right * (x * unitsPerPixel) - up * (y * unitsPerPixel);
+        const glm::vec3 across = right * (side * unitsPerPixel), below = -up * (side * unitsPerPixel);
+        OverlayIcon&    o = out.emplaceBack();
+        o.texture         = tex;
+        o.v[0]            = {tl, {uv.x, uv.y}, tint};
+        o.v[1]            = {tl + across, {uv.z, uv.y}, tint};
+        o.v[2]            = {tl + across + below, {uv.z, uv.w}, tint};
+        o.v[3]            = o.v[0];
+        o.v[4]            = o.v[2];
+        o.v[5]            = {tl + below, {uv.x, uv.w}, tint};
         ctrlicons::stats().image++;
     }
-    gfx::end2D();
+}
+
+// The icons' colour on a screen: the phosphor's, lit towards white as the text's strokes are (their cores whitened).
+[[nodiscard]] glm::vec4 faceIconTint(const glm::vec3& phosphor, float alpha)
+{
+    constexpr float whitened = 0.5f;
+    return {glm::mix(phosphor, glm::vec3{1.f}, whitened), alpha};
 }
 
 // The tip screens' images whose text or palette changed (renderScreens): each this frame's text in an image, the one
@@ -1466,6 +1522,7 @@ void layoutTipScreen(const TipScreen& t)
     d.face.clear();
     d.glows.clear();
     d.cableGlows.clear();
+    d.icons.clear();
     d.texture = 0;
 
     const glm::vec3  textColor = boardText();
@@ -1512,6 +1569,18 @@ void layoutTipScreen(const TipScreen& t)
     // The screen: its bezel, its face (the plain face colour until the image is drawn), its glow.
     rect(d.bezel, halfW + pad + bezel, halfH + pad + bezel, bezelColor);
     rect(image ? d.face : d.bezel, halfW + pad, halfH + pad, image ? phosphor : glm::vec4{boardFace(), t.alpha});
+    if (image && shownIcons.count > 0)
+    {
+        faceIcons(d.icons,
+                  t.pos - r * (halfW + pad) + u * (halfH + pad),
+                  r,
+                  u,
+                  t.charSize / 8.f,
+                  static_cast<int>(columns),
+                  static_cast<int>(textLines.size()),
+                  Align::Centre,
+                  faceIconTint(textColor, t.alpha));
+    }
     if (glowK > 0.f)
     {
         glow({.centre   = t.pos,
@@ -1684,11 +1753,18 @@ void drawTranslucent()
 {
     gadget::drawHologram(); // the wrist gadget's game messages (vr_gadget.cpp)
     if (!(cl.protocolflags & PRFL_QUAKEVR) || builtFrame != host_framecount ||
-        (floating.empty() && glows.empty() && screenGlows.empty()))
+        (floating.empty() && glows.empty() && screenGlows.empty() && boardIcons.empty()))
     {
         return;
     }
     const glm::mat4 viewProjection = gfx::sceneViewProjection();
+    for (const OverlayIcon& o : boardIcons) // (ctrlicons over the boards' faces: each its glyph's mipmapped texture)
+    {
+        gfx::draw(za::Span<const gfx::Vertex>{o.v, 6},
+                  viewProjection,
+                  {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Alpha, .depthTest = true, .depthWrite = false},
+                  o.texture);
+    }
     if (!glows.empty())
     {
         gfx::draw(glows,
@@ -1773,6 +1849,13 @@ void drawOverlay()
         if (d.texture && !d.face.empty())
         {
             gfx::draw(d.face, viewProjection, face, d.texture);
+            for (const OverlayIcon& o : d.icons) // (ctrlicons over its face: faceIcons)
+            {
+                gfx::draw(za::Span<const gfx::Vertex>{o.v, 6},
+                          viewProjection,
+                          {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false},
+                          o.texture);
+            }
         }
         gfx::draw(d.glows, viewProjection, glowState);
     }
@@ -2315,6 +2398,7 @@ extern "C" void VR_DrawSceneOpaque()
         backings.clear();
         logText.clear();
         overlayIcons.clear();
+        boardIcons.clear();
         wristLogText.clear();
         glows.clear();
         screenQuads.clear();

@@ -23,6 +23,8 @@ Flat-screen: Shotgun in both hands, look at the button: the left hand lets go of
 Flat-screen: At a menu panel on the wall with the axe in the right hand, the left hand points at the cursor with its index finger and the click still works; with a shotgun in both hands the left hand leaves the grip to point and goes back on it when you look away. {tags:flatscreen,weapons} {test:tutorial_worldui}
 VR: In a grass field under a flickering or switched light, the grass blades brighten and dim together with the floor under them (they no longer keep the light level they had when the map loaded). {tags:vr,flatscreen} {test:grass_flicker_vrstart}
 VR: Turn on Grass Shadows (Flashlight) in Tunables (Graphics > Grass), light your torch over grass: the blades near you cast shadows onto the floor, other blades and monsters in the beam. Judge the look (and whether the blades look too dark or speckled) and the fps; try Grass Shadows: Radius and Blades. Then try Grass Contact Shading instead and say which you prefer. {tags:vr} {test:grass_torch_e1m3}
+In the calibration room, both wall menu panels (Calibrations, Calibration Settings) end with their own rows: no "Advanced" section, no Reset This Page, no Menu Detail; the same pages in the VR Settings menu still have them. {tags:vr} {test:vrcalibration_panels}
+On the tutorial's LESSON 1 board, the thumbstick icons in the lines are as sharp as the letters beside them, with no glow or blur round them, and still read from a few steps back. {tags:vr} {test:tutorial_lesson1}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

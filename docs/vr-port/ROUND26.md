@@ -23535,6 +23535,28 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
 
+## wuicrisp: world panels without the Advanced footer; crisp control icons on boards (branch agent/wuicrisp, 2026-12-05)
+
+His VR notes (2026-12-05): the calibration room's wall menu panels still showed the menu's Advanced section (Reset This
+Page, Menu Detail); the tutorial boards' control icons were glowy and blurry next to crisp text.
+- **No footer on world panels** (vr_menu_filter.inc applyFilter): on any world panel (a menu instance that
+  menu::isWorldInstance: the calibration room's, the tutorial's, vrstart's, a `vr_worldui_add` one), the minor
+  "Advanced" section (its header and every row under it: Reset This Page, Menu Detail, a page's own rows there such as
+  Select Campaign's) is marked hidden. Pages are built once and shared by every instance, so the mark is per instance:
+  applyFilter's cache key has the instance kind (FilterState::appliedWorld) and marks the page again when a world
+  panel and a menu show it in turn; a cursor left on a hidden row goes to the first setting. The menus keep the footer.
+  (worldPanelPage's own pages still get none at all, addMenuDetail.)
+- **Crisp icons** (vr_text3d.cpp faceIcons): the `{btn:}` icons are no longer drawn into the CRT image (drawBoardImage
+  leaves their room empty); each is a textured quad over the face (the glyph's own mipmapped texture, Shade::Texture,
+  alpha-blended), placed exactly where the image left its room: the boards' in drawTranslucent (depth-tested, at the
+  face's gap in front of it), the tip screens' in drawOverlay right after each tip's face. So the CRT shader's glow,
+  whitened cores, scanlines and tearing no longer touch them. Colour: the phosphor's, half-way to white (as the text's
+  lit strokes read). ctrlicons::stats().image counts them (vr_ctrlicons_test's "drawn").
+- **Tests**: vr_worldui_test gains a check (menu::footerRowsShown: on "Calibration Settings", 0 footer rows in world
+  slot 0 and some in the menu): VR mock 12/0, flat 26/0. ctrlicons_test.sh 6/0. Screens: scratch/wuicrisp/pair1.png
+  (Calibrations panel before/after; LESSON 1 board before/after), close_crop.png (the board's icons from near).
+- Open: the tip screens' icons share the code but were not looked at in a screenshot (the counters pass). The stick
+  glyph is still small detail at a distance (the art, not the filtering).
 ## grassshade: grass follows the light styles; a trial of grass shadows in the flashlight; contact shading (branch agent/grassshade, 2026-12-05)
 
 His decision ("Queue both"), three items, each its own commit.
