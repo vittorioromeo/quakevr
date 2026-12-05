@@ -588,6 +588,7 @@ static void GL_CreateShadersAll (void)
 	glprogs.amb_shafts = GL_CreateProgram (amb_shafts_vertex_shader, amb_shafts_fragment_shader, "ambient light shafts"); // QVR: vr/vr_amb_shafts.cpp
 	glprogs.amb_motes = GL_CreateProgram (amb_motes_vertex_shader, amb_motes_fragment_shader, "ambient dust motes"); // QVR: vr/vr_amb_motes.cpp
 	glprogs.moss = GL_CreateProgram (moss_vertex_shader, moss_fragment_shader, "moss"); // vr/vr_amb_moss.cpp (ambmoss)
+	glprogs.ambwebs = GL_CreateProgram (ambwebs_vertex_shader, ambwebs_fragment_shader, "ambwebs"); // vr/vr_amb_webs.cpp, vr/vr_amb_flies.cpp
 	// QVR END
 
 	glprogs.clear_indirect = GL_WorldUnlitForms () // QVR: the ES profile's clears the world's lit commands too (C4v; the PC's with vr_gl_pc_forms 4)

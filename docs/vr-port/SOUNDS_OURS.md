@@ -82,6 +82,7 @@ sound played by a constructed name may list only its table.
 |---|---|---|---|---|---|
 | `vr/grass/rustle1.wav` ... `vr/grass/rustle5.wav` (5) | 0.30-0.40 s | synthesised: `Misc/quakevr/make_grass_sounds.py` (band-passed hiss swelling and dying, with many tiny high ticks; loudest 50 ms -20 dBFS) | something moving through grass: you, a hand, a monster, a prop or body | vr_grasssound.cpp:moved | vr_grass_sound, vr_grass_sound_* |
 | `vr/grass/crush1.wav` ... `vr/grass/crush4.wav` (4) | 0.27-0.33 s | synthesised: `make_grass_sounds.py` (a short dense crunch, a few stalk snaps, a soft low pat; -17 dBFS) | something landing on grass, you lying down on it | vr_grasssound.cpp:landed | vr_grass_sound, vr_grass_sound_crush |
+| `vr/amb/flies.wav` | 1.6 s | synthesised: `Misc/quakevr/make_amb_sounds.py` (five buzzing wing-beat tones 170-235 Hz wandering in pitch and swelling, a faint wing hiss; -24 dBFS; re-triggered end to end) | the flies round a corpse or gib, the two nearest swarms | vr_amb_flies.cpp:update | vr_amb_flies, vr_amb_flies_volume |
 
 ## Ambient drips
 

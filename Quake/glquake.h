@@ -704,6 +704,7 @@ typedef struct glprogs_s {
 	GLuint		amb_shafts; // QVR: the ambient light shafts (vr/vr_amb_shafts.cpp)
 	GLuint		amb_motes; // QVR: the ambient dust motes (vr/vr_amb_motes.cpp)
 	GLuint		moss; // hanging moss and roots (vr/vr_amb_moss.cpp, ambmoss)
+	GLuint		ambwebs; // the cobwebs and the flies (vr/vr_amb_webs.cpp, vr/vr_amb_flies.cpp)
 	// QVR END
 
 	/* compute */
