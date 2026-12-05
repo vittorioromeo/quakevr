@@ -1252,6 +1252,11 @@ void VR_SysTest_Frame ()
 	{
 		qc::VR_MomentumLiveTest_Start ();
 	}
+	// if(ask == 96) // momentummelee3: a rope's swing (the Tarzan swing, vrropesdemo) carries the still sword into a grunt
+	if (ask == 96.0f)
+	{
+		qc::VR_MomentumRopeTest_Start ();
+	}
 	// if(ask == 93) // bayothrow: a loose bayonet thrown from the hand (VR swing, flat key) sticks in a grunt, the wall, the floor and a crate as the dagger does (vr_bayothrow_test.cpp)
 	if (ask == 93.0f)
 	{

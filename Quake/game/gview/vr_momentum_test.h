@@ -14,7 +14,8 @@ struct qgv_vr_momentum_test
 	float time; // 31
 	int _32[38];
 	float trace_fraction; // 70
-	int _71[7046];
+	glm::vec3 trace_endpos; // 71
+	int _74[7043];
 	float vr_mpt_f[9]; // 7117
 	int _7126[9];
 	float vr_mpt_kind[9]; // 7135
