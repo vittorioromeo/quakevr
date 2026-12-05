@@ -107,6 +107,7 @@ constexpr float acrossTime = 0.5f; // s it takes
 // units level the pull across drags him at least (fallstick (5), his call: dragged 42 units, then the hold breaking at
 // the arm's reach, is right), and his middle rises at most (dragged, not lifted)
 constexpr float dragLeast = 20.0f, dragLift = 8.0f;
+constexpr float handOverFloor = 6.0f; // units over the floor the pull out's hand stays at least (a fist on the floor)
 constexpr int letGoFrames = 6; // frames the grip is held before it is let go (a press and release lets go of a stuck blade)
 constexpr int regrabRetry = 24; // fallstick (4): frames after a press that didn't take it the grip is let go to press again
 constexpr int regrabFrames = 72 * 2; // frames the re-grab may take (a safety net: FAIL "timed out")
@@ -1065,7 +1066,10 @@ void liveFrame ()
 					break; // (checked below: nothing to pull)
 				pullStart (m);
 				Cbuf_AddText ("vr_mock_walk_to off\n");
-				const glm::vec3 ask = p->handpos - w->vr_stick_dir * pullBack;
+				glm::vec3 ask = p->handpos - w->vr_stick_dir * pullBack;
+				// fallstick (5): never into the floor (a hand pulling a blade lying level by it, as after the pull across:
+				// a player's hand stops on the floor; the mock's went in, and the hilt in its fist)
+				ask.z = qbi::max_ (ask.z, mt.gruntHome.z - 24.0f + handOverFloor);
 				Cbuf_AddText (va ("vr_mock_hand_glide %g\nvr_mock_hand_to main %f %f %f\n", pullTime, ask.x, ask.y, ask.z));
 				break;
 			}
@@ -1195,7 +1199,8 @@ void liveFrame ()
 				pullStart (m);
 				glm::vec3 side = glm::vec3 (w->vr_stick_dir.y, -w->vr_stick_dir.x, 0.0f); // (across: its way in x up)
 				side = qbi::vlen (side) > 0.1f ? qbi::normalize (side) : mt.fwLevel;
-				const glm::vec3 ask = p->handpos + side * acrossPull;
+				glm::vec3 ask = p->handpos + side * acrossPull;
+				ask.z = qbi::max_ (ask.z, mt.gruntHome.z - 24.0f + handOverFloor); // (fallstick (5): not into the floor)
 				Cbuf_AddText (
 				    va ("vr_mock_hand_glide %g\nvr_mock_hand_to main %f %f %f\n", acrossTime, ask.x, ask.y, ask.z));
 				break;

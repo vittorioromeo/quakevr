@@ -23659,3 +23659,42 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   The CPU replica of a blade's bend (interactiveBendAt / bladeSpine) does not know burns (no test needs it). e4m5 shows
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
+## fallstick (5): the blade's capsule kept out of the level; a stab into a grunt already down yields the hold (branch agent/fallstick, 2026-12-05; NOT DONE)
+
+The coordinator's calls on (4)'s leftovers.
+- **Capsule through the floor** (seed 2, fallstand; vr_box3d_bladebody.cpp): it was never tunnelling. Box3D's continuous
+  collision against the static world is on for every dynamic body (and counts the 2 u capsule in the part's extents), but
+  gives up on a shape that starts in the level, and a capsule remade in the floor is pushed out its far side. The blade as
+  drawn leans/eases with the hold relative to its part, so each refit (> 3 u) remade it where the drawn blade was: in the
+  floor (capsule 20 u under). Now: never made where its line comes within 1 u of the level (an overlap query of the world
+  and movers, `inLevel`); one made stays where it is meanwhile, and the blade is drawn on it (vr_axestick.cpp serverFrame:
+  ragdollBlade returns the kept line; the blade turned about where it goes in onto it, `setPose`), so what the body lies
+  on is what is seen. One pushed in deeper (its line within 0.25 u of the level) is taken off (`in the level`).
+  vr_knockdown_debug 3 prints "in the level: kept / not made". Seed 2's fallstand now: hilt lowest +1.5 (was -9.9), the
+  capsule -1.6 (was -20.3; its contact under the chest's load, the test wants > -1).
+- **Seed 3's yank**: the same path (VR_Embed_HoldThink's "yanked off its axis"), not another: the blow's own damage
+  knocked the grunt down (a random knockdown) the frame before the stick, so VR_Embed_Stagger returned early (not
+  "alive": vr_knockdown set) and collapseUnder never registered the 1.5 s yield. `collapseAlreadyDown` (vr_embedhold.cpp)
+  registers it for a fall's stab (momentum >= vr_embed_fall_collapse_speed) into a living host already down
+  (noteCollapse, shared). The yank is gone; seed 3 now loses the hand 21 frames after landing to "out of the arm's
+  reach (6.3 cm)": the body falls away from the mock's crouch (not made to yield: that rule is the arm's length).
+- **Pull across** (test 95): now ends when the blade comes out, the hold breaks or the pull is over; checks he is dragged
+  >= 20 u level with his middle rising < 8 u, and that the blade is still in him then. Seeds 0/1: dragged 34.6 u, rose
+  0.6, the hold kept (so the re-grabbed pull-out runs: 3 more checks). The pull across's and pull-out's mock hand is kept
+  6 u over the floor (it went into the floor with the blade lying level by it).
+- **The capsule is no part surface** (`partClosestPoint`: b3Body_GetClosestPoint without the part's blade capsules; every
+  ragdoll-part closest-point call in vr_box3d_ragparts.cpp, so nearestPart and the grabs): a hand at the hilt is no longer
+  "on" the part through the capsule. The blade hold (ragdollTug what 12) takes the part the blade's capsule is on when
+  its way in is within 8 u of the wound (`bladePartAt`; before, the capsule made that part the nearest; without it the
+  head won over the chest and the hold was 10x weaker); the capsule keeps its part unless another is 3 u nearer.
+- **Results** (Release, fast mode): test 95 unseeded and seed 1: 30/1 each (FAIL "pullout (re-grabbed): the hilt never went
+  into the floor": the hilt's lowest -3.6 since the fall, set before the re-grabbed pull-out, in the regrab/pull across
+  near the floor; not found). Seed 2: 26/5 (fallstand: capsule -1.6; you land inside his box as it grows about you; the
+  pull across 17 u; the hilt -8.1 in the re-grabbed pull-out after the capsule was taken off as too deep). Seed 3: 13/4
+  (the arm's reach above; you land inside his box; regrab). vr_embed_test 23 sv_random_seed 2: 34/4 (36, 41, 45 and "one
+  hand lifts a grunt on a deep sword" 4%); with `vr_embed_blade_collide 0` 36/2 (41, 45: origin/next's), so 36 and the
+  deep-sword lift come with the capsule (this round's or (4)'s: not bisected). vr_embed_test 11: 117/15 (next in (2):
+  118/17; the lists differ in 7 lines, not compared on one base). 94/96, the hand-stab stagger check and the screenshot
+  strip not done.
+- **Left**: the body falling toward you (seeds 2/3: the hold's pull vs the collapse's push; he lands on his blade and his
+  box grows about you); the capsule's sink under load; the deep-sword lift with capsules on; then the seeded runs.
