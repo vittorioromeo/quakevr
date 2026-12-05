@@ -64,6 +64,8 @@ extern cvar_t vr_models_lean_flat;
 extern cvar_t vr_mdl_dequant_cache;
 extern cvar_t vr_model_light_parity;
 extern cvar_t vr_map_liquid_alpha;
+extern cvar_t vr_moss;
+extern cvar_t vr_moss_show;
 extern cvar_t vr_map_seed;
 extern cvar_t vr_monster_health;
 extern cvar_t vr_monster_health_debug;

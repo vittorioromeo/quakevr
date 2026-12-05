@@ -179,6 +179,12 @@ void keepRecoil(glm::vec3& pos, glm::vec3& angles);
 // a headset.
 [[nodiscard]] float pinShare(int h);
 
+// flathandpress2: whether the held weapon's two-handed grip carries the free hand `h` back onto it once nothing holds
+// it off (a grip a pose carries the hand to, else the stance's look on the gun's hotspot; the hand empty); `wanted`:
+// nothing holds it off now (last frame's answer), `share`: how far the hand has gone onto it, `target`: the share it
+// goes to (the look's may be less than 1). False in a headset.
+[[nodiscard]] bool regrip(int h, bool& wanted, float& share, float& target);
+
 // How far down the fore-end, towards the holding hand, the free hand `h` holds instead of on the hotspot itself (units
 // along the held hand's forward): where its arm can't take the hotspot (sighted with a long gun, looking up), it slides
 // along the gun and stays on it rather than letting go. 0 elsewhere.

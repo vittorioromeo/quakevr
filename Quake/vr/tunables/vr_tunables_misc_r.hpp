@@ -61,7 +61,7 @@ inline constexpr Tunable vr_raggoals_pivot{"vr_raggoals_pivot", "1.5", tunableVa
 inline constexpr Tunable vr_raggoals_gun_cone{"vr_raggoals_gun_cone", "10", tunableValue("10")};
 inline constexpr Tunable vr_raggoals_overlap{"vr_raggoals_overlap", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3274]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3302]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rigqol_small_u = tunables[4];
 inline constexpr Tunable& vr_rigqol_big_u = tunables[5];
 inline constexpr Tunable& vr_rigqol_small_deg = tunables[6];
@@ -87,32 +87,32 @@ inline constexpr Tunable& vr_ragknock_sure = tunables[1340];
 inline constexpr Tunable& vr_ragknock_air = tunables[1341];
 inline constexpr Tunable& vr_ragknock_low = tunables[1342];
 inline constexpr Tunable& vr_ragknock_low_ratio = tunables[1343];
-inline constexpr Tunable& vr_revgrip = tunables[2924];
-inline constexpr Tunable& vr_revgrip_flip_time = tunables[2925];
-inline constexpr Tunable& vr_revgrip_forcegrab = tunables[2926];
-inline constexpr Tunable& vr_revgrip_volume = tunables[2927];
-inline constexpr Tunable& vr_revgrip_pivot = tunables[2954];
-inline constexpr Tunable& vr_revgrip_pivot_shift = tunables[2955];
-inline constexpr Tunable& vr_revgrip_2h_gate = tunables[2956];
-inline constexpr Tunable& vr_revgrip_blocked_pulse = tunables[2957];
-inline constexpr Tunable& vr_revgrip_2h_mirror = tunables[2958];
-inline constexpr Tunable& vr_raggoals_gun_time = tunables[3060];
-inline constexpr Tunable& vr_raggoals_gun_lift = tunables[3061];
-inline constexpr Tunable& vr_raggoals_torso_time = tunables[3062];
-inline constexpr Tunable& vr_raggoals_torso_angle = tunables[3063];
-inline constexpr Tunable& vr_raggoals_head_time = tunables[3064];
-inline constexpr Tunable& vr_raggoals_gravity = tunables[3065];
-inline constexpr Tunable& vr_raggoals_drive = tunables[3066];
-inline constexpr Tunable& vr_raggoals_gun_gravity = tunables[3067];
-inline constexpr Tunable& vr_raggoals_gun_motor = tunables[3068];
-inline constexpr Tunable& vr_raggoals_gun_damping = tunables[3069];
-inline constexpr Tunable& vr_raggoals_gun_follow = tunables[3070];
-inline constexpr Tunable& vr_raggoals_torso_motor = tunables[3071];
-inline constexpr Tunable& vr_raggoals_roll = tunables[3072];
-inline constexpr Tunable& vr_raggoals_roll_gain = tunables[3073];
-inline constexpr Tunable& vr_raggoals_pivot = tunables[3074];
-inline constexpr Tunable& vr_raggoals_gun_cone = tunables[3075];
-inline constexpr Tunable& vr_raggoals_overlap = tunables[3076];
+inline constexpr Tunable& vr_revgrip = tunables[2930];
+inline constexpr Tunable& vr_revgrip_flip_time = tunables[2931];
+inline constexpr Tunable& vr_revgrip_forcegrab = tunables[2932];
+inline constexpr Tunable& vr_revgrip_volume = tunables[2933];
+inline constexpr Tunable& vr_revgrip_pivot = tunables[2960];
+inline constexpr Tunable& vr_revgrip_pivot_shift = tunables[2961];
+inline constexpr Tunable& vr_revgrip_2h_gate = tunables[2962];
+inline constexpr Tunable& vr_revgrip_blocked_pulse = tunables[2963];
+inline constexpr Tunable& vr_revgrip_2h_mirror = tunables[2964];
+inline constexpr Tunable& vr_raggoals_gun_time = tunables[3066];
+inline constexpr Tunable& vr_raggoals_gun_lift = tunables[3067];
+inline constexpr Tunable& vr_raggoals_torso_time = tunables[3068];
+inline constexpr Tunable& vr_raggoals_torso_angle = tunables[3069];
+inline constexpr Tunable& vr_raggoals_head_time = tunables[3070];
+inline constexpr Tunable& vr_raggoals_gravity = tunables[3071];
+inline constexpr Tunable& vr_raggoals_drive = tunables[3072];
+inline constexpr Tunable& vr_raggoals_gun_gravity = tunables[3073];
+inline constexpr Tunable& vr_raggoals_gun_motor = tunables[3074];
+inline constexpr Tunable& vr_raggoals_gun_damping = tunables[3075];
+inline constexpr Tunable& vr_raggoals_gun_follow = tunables[3076];
+inline constexpr Tunable& vr_raggoals_torso_motor = tunables[3077];
+inline constexpr Tunable& vr_raggoals_roll = tunables[3078];
+inline constexpr Tunable& vr_raggoals_roll_gain = tunables[3079];
+inline constexpr Tunable& vr_raggoals_pivot = tunables[3080];
+inline constexpr Tunable& vr_raggoals_gun_cone = tunables[3081];
+inline constexpr Tunable& vr_raggoals_overlap = tunables[3082];
 #endif
 
 } // namespace qvr

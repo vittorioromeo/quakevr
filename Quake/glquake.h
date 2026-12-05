@@ -696,12 +696,14 @@ typedef struct glprogs_s {
 	GLuint		sprites[2];			// [dither]
 	GLuint		particles[2][2];	// [OIT][dither]
 	GLuint		debug3d;
-	GLuint		grass; // QVR: procedural 3D grass (vr/vr_grass.cpp)
+	// QVR BEGIN: the ambient effects grown on the world
+	GLuint		grass; // procedural 3D grass (vr/vr_grass.cpp)
 	GLuint		grass_shadow; // QVR: the grass into the flashlight's shadow tile (vr/vr_grass.cpp, grassshade)
 	GLuint		grass_contact; // QVR: the grass's contact shading on the floor (vr/vr_grass.cpp, grassshade)
 	// QVR BEGIN: ambshafts
 	GLuint		amb_shafts; // QVR: the ambient light shafts (vr/vr_amb_shafts.cpp)
 	GLuint		amb_motes; // QVR: the ambient dust motes (vr/vr_amb_motes.cpp)
+	GLuint		moss; // hanging moss and roots (vr/vr_amb_moss.cpp, ambmoss)
 	// QVR END
 
 	/* compute */

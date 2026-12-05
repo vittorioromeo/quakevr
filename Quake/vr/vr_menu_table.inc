@@ -59,6 +59,7 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageDebugAmbShafts();
 [[nodiscard]] za::Vector<Item> pageDebugAmbMotes();
 [[nodiscard]] za::Vector<Item> pageGrassMarks();
+[[nodiscard]] za::Vector<Item> pageDebugMoss();
 [[nodiscard]] za::Vector<Item> pageDebugProfiling();
 [[nodiscard]] za::Vector<Item> pageDebugReports();
 [[nodiscard]] za::Vector<Item> pageDebugTools();
@@ -512,6 +513,7 @@ inline constexpr Page pages[] = {
     {"Ambient - Dust Motes", pageDebugAmbMotes, pageDebugAmbient, LevelDeveloper}, // (vr_amb_motes.cpp)
     {"Debug - Grass", pageDebugGrass, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp: the grass tools)
     {"Grass - Texture Marks", pageGrassMarks, pageDebugGrass, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp aimFrame, vr_grassmarks.cpp)
+    {"Ambient - Moss", pageDebugMoss, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_moss.cpp)
     // clang-format on
     // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
     {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},

@@ -7,8 +7,11 @@
 // nearest point is within vr_flat_press_dist of the eye and whose middle is within vr_flat_press_cone of the view's middle
 // (kept vr_flat_press_keep_* further once it has it), seen from the eye, takes the hand vr_flathand.cpp gives
 // (flathand::User::Button: the main hand free, else the off hand, else a two-handed grip's hand, which lets go of it).
-// That hand eases out (vr_flat_press_in_time) towards the button's face nearest its shoulder, as far as
-// vr_flat_press_reach of the arm, its palm open and turned to the face, the fingers up; walking in brings the face to it
+// That hand eases out (vr_flat_press_in_time) towards the button's face, as far as vr_flat_press_reach of the arm, its
+// palm open and turned to the face, the fingers up (flathandpress2: the palm's middle aimed at the middle of the face
+// turned to the eye, corrected along the face from its point nearest the shoulder by vr_flat_press_center_max at most,
+// the arm kept in reach and off the body's middle, then the manual offsets; another button looked at: the hand blends
+// to it over vr_flat_press_switch_time, vr_flat_press_switch_margin keeping the one it has); walking in brings the face to it
 // and the hand's own touch presses the button (the same .handtouch a headset's hand presses through). While the hand is
 // on its way the body's touch does not press it (vr_flat_press_hand_only: vr_physics.cpp touch, claims). Looking away, the
 // button pressed or out of reach: the hand eases back (vr_flat_press_out_time) and a grip's hand takes the grip again.
@@ -32,6 +35,10 @@ void frame();
 // After the other flat poses (flatplay's pose chain, after the world panels' pointing hand): the button looked at
 // found, the hand taken or given back, and its pose blended in by its share. `aim`: the view's angles.
 void apply(hands::State& s, const glm::vec3& aim);
+
+// flathandpress2: the reaching hand's drawn palm (hands::current) off the middle of the button's face, along the face
+// (units; -1: no reach). The aim (vr_flat_press_center) puts the palm's middle there before the manual offsets.
+[[nodiscard]] float palmError();
 
 // How open hand `h` is held by the reach, 0..1 (vr_view.cpp's finger curls; flatplay::fistShare opens the guard's fist).
 [[nodiscard]] float openShare(int h);
