@@ -28,6 +28,13 @@
         // (Ironwail's niche desktop extras, from Options > HUD, Haptics and Sound: optfix)
         classic("OPT_PIXELASPECT").flatOnly().help("Square pixels, or 5:6 tall ones as Quake's 320x200 screens had (menus and HUD only)."),
         classic("OPT_SHOWSPEED").flatOnly().help("Your speed, under the crosshair."),
+        // (menuopts, his words 2026-12-05: from Options > HUD, Haptics and Sound to Advanced Settings; Live Preview's
+        // row is below, by the menu background's)
+        classic("OPT_UIMOUSE", "Menu Mouse")
+            .flatOnly()
+            .help("Whether the mouse moves a pointer in the menus, and whether it clicks as it moves over items."),
+        classic("OPT_CONALPHA").flatOnly().help("How see-through the console is."),
+        classic("OPT_CONBRIGHTNESS").flatOnly().help("How dark the console's background picture is."),
         row(opt::vr_menu_fine_step),
         row(opt::vr_menu_section_gap),
         open("Menu Look", pageIndex(pageMenuLook)).help("Headers, folding sections, footers, highlights and gaps."),
@@ -231,7 +238,7 @@
     return {
         row(opt::vr_flat_visor),
         header("Panels"),
-        row(opt::vr_flat_visor_scale),
+        visorScaleRow(1), // (menuopts: dimmed while the HUD is the status bar)
         row(opt::vr_flat_visor_opacity),
         row(opt::vr_flat_visor_log),
         row(opt::vr_flat_visor_autohide_log),

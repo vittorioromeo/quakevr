@@ -283,7 +283,10 @@ void runLaunchTestFrame(); // ... its steps, a frame at a time (VR_HostFrameEnd)
 void continueRowsTest_f(); // vr_continue_rows_test: Continue on Select Campaign's and the Map Library's rows
 void flashTest_f();        // vr_menu_flash_test: a Search result's row flashed and centred
 void presetCycleTest_f(); // vr_menu_preset_cycle_test: the preset rows (Comfort, Handedness, Gore) step both ways, never stuck on Custom
-void filterTest_f();   // vr_menu_filter_test: the settings pages' filter panel (vr_menu_filter.inc)
+void filterTest_f(); // vr_menu_filter_test: the settings pages' filter panel (vr_menu_filter.inc)
+void listFilterTest_f(); // vr_menu_listfilter_test: the list menus' filter panels, Select Campaign's (vr_menu_listfilter.inc)
+void listFilter_f();   // menu_listfilter <autosaves|levels> [text]: a list menu's filter text (tests)
+void colourTest_f();   // vr_menu_colour_test: the colour picker rows (vr_menu_colour.inc)
 void ironwailTest_f(); // vr_menu_ironwail_test: Ironwail's options as our rows (changed mark, Reset This Page, Search)
 void filter_f();       // vr_menu_filter [text]: the page shown filtered (none: cleared), FILTER| line
 void searchFilterTest_f(); // vr_menu_search_filter_test: Search's filter row (Both, Cvars, Tunables)

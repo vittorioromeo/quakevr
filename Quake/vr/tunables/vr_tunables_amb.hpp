@@ -54,10 +54,10 @@ inline constexpr Tunable vr_amb_drip_sound_gap{"vr_amb_drip_sound_gap", "0.35", 
 inline constexpr Tunable vr_amb_drip_sound_distance{"vr_amb_drip_sound_distance", "500", tunableValue("500")};
 inline constexpr Tunable vr_amb_wind{"vr_amb_wind", "8", tunableValue("8")};
 inline constexpr Tunable vr_amb_budget{"vr_amb_budget", "64", tunableValue("64")};
-inline constexpr Tunable vr_amb_webs_density{"vr_amb_webs_density", "1", tunableValue("1")};
+inline constexpr Tunable vr_amb_webs_density{"vr_amb_webs_density", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_amb_webs_size{"vr_amb_webs_size", "1", tunableValue("1")};
-inline constexpr Tunable vr_amb_webs_alpha{"vr_amb_webs_alpha", "0.6", tunableValue("0.6")};
-inline constexpr Tunable vr_amb_webs_bright{"vr_amb_webs_bright", "1.2", tunableValue("1.2")};
+inline constexpr Tunable vr_amb_webs_alpha{"vr_amb_webs_alpha", "0.55", tunableValue("0.55")};
+inline constexpr Tunable vr_amb_webs_bright{"vr_amb_webs_bright", "1.1", tunableValue("1.1")};
 inline constexpr Tunable vr_amb_webs_dark{"vr_amb_webs_dark", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_amb_webs_distance{"vr_amb_webs_distance", "1100", tunableValue("1100")};
 inline constexpr Tunable vr_amb_webs_spacing{"vr_amb_webs_spacing", "72", tunableValue("72")};
@@ -77,7 +77,7 @@ inline constexpr Tunable vr_amb_webs_cut_life{"vr_amb_webs_cut_life", "4", tunab
 inline constexpr Tunable vr_amb_webs_body_tear{"vr_amb_webs_body_tear", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_webs_body_stretch{"vr_amb_webs_body_stretch", "8", tunableValue("8")};
 inline constexpr Tunable vr_amb_flies_delay{"vr_amb_flies_delay", "4", tunableValue("4")};
-inline constexpr Tunable vr_amb_flies_count{"vr_amb_flies_count", "1", tunableValue("1")};
+inline constexpr Tunable vr_amb_flies_count{"vr_amb_flies_count", "2", tunableValue("2")};
 inline constexpr Tunable vr_amb_flies_swarms{"vr_amb_flies_swarms", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_flies_size{"vr_amb_flies_size", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_amb_flies_radius{"vr_amb_flies_radius", "14", tunableValue("14")};

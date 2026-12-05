@@ -13,10 +13,14 @@
 // its choices respawn).
 // (The author, 2026-10-22: it sat low on the VR menu's canvas, its rows crammed: the title now near the canvas's top,
 // the rows further apart.)
+// (menufilter3, his item 6 of 2026-12-05: a scrollbar and the filter panel right of the rows, as the settings pages and
+// Play Custom Map have them; the rows the panel's text matches (their two lines), the death menu's all; no "more
+// below...")
 #define AUTOSAVES_PAD	16	// the title below the canvas's top
 #define AUTOSAVES_TITLEH	36	// the title's room (its big letters at AUTOSAVES_TITLESCALE, and a gap below)
 #define AUTOSAVES_TITLESCALE	1.25f
-#define AUTOSAVES_ROWH	30	// a row's height (two lines; the laser's target)
+#define AUTOSAVES_ROWH	32	// a row's height (two lines; the laser's target): 4 scrollbar steps (M_List_*'s 8)
+#define AUTOSAVES_MAXRIGHT	472	// the rows' right (menu x) at most, the scrollbar there, the filter panel right of it
 
 static struct
 {
@@ -27,7 +31,46 @@ static struct
 	int			count;			// autosaves listed
 	int			cursor;			// the row (the death menu's actions first)
 	int			first;			// the first row drawn (scrolled)
+	int			*shown;			// the autosaves listed (VEC): those the filter panel's text matches (menufilter3)
+	int			filterversion;	// the text they are for (VR_ListFilterVersion; -1: listed again)
+	qboolean	scrollgrab;		// the scrollbar dragged
 } autosavesmenu;
+
+// Load Autosave has the filter panel; the death menu not (its rows few and urgent). (vr_menu_listfilter.inc)
+int M_Autosaves_Filterable (void)
+{
+	return m_state == m_autosaves && !autosavesmenu.death;
+}
+
+static void M_Autosaves_KeepVisible (void);
+
+// The autosaves listed again when the panel's text changed (or the list was read again): those it matches, the best
+// selected as you type.
+static void M_Autosaves_Filter (void)
+{
+	char line1[96], line2[96];
+	int i, best, version = autosavesmenu.death ? 0 : VR_ListFilterVersion (VR_LISTFILTER_AUTOSAVES);
+
+	if (version == autosavesmenu.filterversion)
+		return;
+	best = autosavesmenu.filterversion != -1; // (the text changed: its best match selected)
+	autosavesmenu.filterversion = version;
+	VEC_CLEAR (autosavesmenu.shown);
+	VR_ListFilterBegin (VR_LISTFILTER_AUTOSAVES);
+	for (i = 0; i < autosavesmenu.count; i++)
+	{
+		VR_AutosaveDescribe (i, line1, sizeof (line1), line2, sizeof (line2));
+		if (autosavesmenu.death || VR_ListFilterAdd (VR_LISTFILTER_AUTOSAVES, i, line1, line2))
+			VEC_PUSH (autosavesmenu.shown, i);
+	}
+	if (!best)
+		return;
+	best = VR_ListFilterBest (VR_LISTFILTER_AUTOSAVES);
+	for (i = 0; i < (int) VEC_SIZE (autosavesmenu.shown); i++)
+		if (autosavesmenu.shown[i] == best)
+			autosavesmenu.cursor = i + (autosavesmenu.death ? 3 : 1); // (after the actions: M_Autosaves_Actions)
+	M_Autosaves_KeepVisible ();
+}
 
 // The rows above the autosaves: the death menu's Respawn and Restart, then which games' autosaves are listed (this
 // game's or every game's: vr_autosave_list_all; selecting it switches).
@@ -43,7 +86,15 @@ static int M_Autosaves_ScopeRow (void)
 
 static int M_Autosaves_Rows (void)
 {
-	return M_Autosaves_Actions () + autosavesmenu.count;
+	M_Autosaves_Filter ();
+	return M_Autosaves_Actions () + (int) VEC_SIZE (autosavesmenu.shown);
+}
+
+// Row `row`'s autosave (VR_AutosaveDescribe's index), -1 for an action's.
+static int M_Autosaves_Index (int row)
+{
+	row -= M_Autosaves_Actions ();
+	return row >= 0 && row < (int) VEC_SIZE (autosavesmenu.shown) ? autosavesmenu.shown[row] : -1;
 }
 
 // The canvas's top and bottom as shown (the VR panel's canvas reaches far above and below Quake's 320 x 200; a flat
@@ -73,13 +124,51 @@ static int M_Autosaves_Top (void)
 	return M_Autosaves_TitleY () + AUTOSAVES_TITLEH;
 }
 
-// How many rows the canvas has room for, below the title (and a line for "more below...").
+// How many rows the canvas has room for, below the title (the scrollbar beside them says there are more).
 static int M_Autosaves_Visible (void)
 {
 	float top, bottom;
 
 	M_Autosaves_Bounds (&top, &bottom);
-	return q_max (3, (int) (bottom - 16 - M_Autosaves_Top ()) / AUTOSAVES_ROWH);
+	return q_max (3, (int) (bottom - 8 - M_Autosaves_Top ()) / AUTOSAVES_ROWH);
+}
+
+// The rows' right (menu x): the scrollbar's column, the filter panel right of it where it is shown.
+static int M_Autosaves_Right (void)
+{
+	drawtransform_t transform;
+	float left, top, right, bottom;
+
+	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
+	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
+	return q_max (264, q_min (AUTOSAVES_MAXRIGHT, (int) right - 4 - (autosavesmenu.death ? 0 : VR_ListFilterReserve ())));
+}
+
+// The scrollbar's list (M_List_*: 8 units a step, a row 4 of them).
+static void M_Autosaves_ScrollList (menulist_t *list)
+{
+	memset (list, 0, sizeof (*list));
+	list->numitems = M_Autosaves_Rows () * (AUTOSAVES_ROWH / 8);
+	list->viewsize = M_Autosaves_Visible () * (AUTOSAVES_ROWH / 8);
+	list->scroll = autosavesmenu.first * (AUTOSAVES_ROWH / 8);
+}
+
+// The first row shown kept in range (a scroll, a shorter list).
+static void M_Autosaves_ClampFirst (void)
+{
+	autosavesmenu.first = CLAMP (0, autosavesmenu.first, q_max (0, M_Autosaves_Rows () - M_Autosaves_Visible ()));
+}
+
+// The scrollbar's thumb put at menu y `y` (a press on it, a drag).
+static void M_Autosaves_UseScrollbar (int y)
+{
+	menulist_t list;
+
+	M_Autosaves_ScrollList (&list);
+	if (!M_List_UseScrollbar (&list, y - M_Autosaves_Top ()))
+		return;
+	autosavesmenu.first = (list.scroll + AUTOSAVES_ROWH / 16) / (AUTOSAVES_ROWH / 8);
+	M_Autosaves_ClampFirst ();
 }
 
 static void M_Autosaves_KeepVisible (void)
@@ -90,7 +179,7 @@ static void M_Autosaves_KeepVisible (void)
 		autosavesmenu.first = autosavesmenu.cursor;
 	if (autosavesmenu.cursor >= autosavesmenu.first + visible)
 		autosavesmenu.first = autosavesmenu.cursor - visible + 1;
-	autosavesmenu.first = CLAMP (0, autosavesmenu.first, q_max (0, M_Autosaves_Rows () - visible));
+	M_Autosaves_ClampFirst ();
 }
 
 static void M_Menu_Autosaves_Open (qboolean death)
@@ -101,7 +190,9 @@ static void M_Menu_Autosaves_Open (qboolean death)
 	m_entersound = true;
 	autosavesmenu.death = death;
 	autosavesmenu.count = VR_AutosaveListRefresh ();
-	autosavesmenu.cursor = !death && autosavesmenu.count ? M_Autosaves_Actions () : 0; // (the newest autosave; Respawn)
+	autosavesmenu.filterversion = -1; // (listed again: M_Autosaves_Filter)
+	autosavesmenu.scrollgrab = false;
+	autosavesmenu.cursor = !death && M_Autosaves_Rows () > M_Autosaves_Actions () ? M_Autosaves_Actions () : 0; // (the newest autosave; Respawn)
 	autosavesmenu.first = 0;
 	Con_DPrintf ("%s: %d autosaves (title at y %d, rows from y %d, %d apart)\n", death ? "Death menu" : "Load Autosave",
 		autosavesmenu.count, M_Autosaves_TitleY (), M_Autosaves_Top (), AUTOSAVES_ROWH);
@@ -129,7 +220,7 @@ static void M_Autosaves_Print (int x, int y, qboolean white, const char *text)
 
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
-	chars = CLAMP (8, (int) (right - 4 - x) / 8, (int) sizeof (line) - 1);
+	chars = CLAMP (8, (M_Autosaves_Right () - 10 - x) / 8, (int) sizeof (line) - 1); // (short of the scrollbar)
 	q_strlcpy (line, text, sizeof (line));
 	if ((int) strlen (line) > chars)
 		line[chars] = 0;
@@ -151,7 +242,9 @@ void M_Autosaves_Draw (void)
 	else // (the big letters lack the capital Y and I: twice the menu's letters)
 		M_PrintWhiteEx (160 - 8 * (int) strlen (title), titley + 4, 16, title);
 
-	M_Autosaves_KeepVisible ();
+	M_Autosaves_ClampFirst ();
+	if (!Key_Seat ()->down[K_MOUSE1])
+		autosavesmenu.scrollgrab = false;
 	for (i = 0; i < visible; i++)
 	{
 		row = autosavesmenu.first + i;
@@ -181,23 +274,87 @@ void M_Autosaves_Draw (void)
 		}
 		else
 		{
-			VR_AutosaveDescribe (row - M_Autosaves_Actions (), line1, sizeof (line1), line2, sizeof (line2));
+			VR_AutosaveDescribe (M_Autosaves_Index (row), line1, sizeof (line1), line2, sizeof (line2));
 			M_Autosaves_Print (24, y + 1, true, line1);
 			M_Autosaves_Print (24, y + 10, false, line2);
 		}
 		if (row == autosavesmenu.cursor)
 			M_DrawArrowCursor (12, y + 6);
 	}
-	y = rowstop + visible * AUTOSAVES_ROWH + 4;
 	if (!autosavesmenu.count)
 		M_Autosaves_Print (24, rowstop + M_Autosaves_Actions () * AUTOSAVES_ROWH + 11, false, VR_AutosaveListHidden () ? "No autosaves of this game yet." : "No autosaves yet.");
-	else if (autosavesmenu.first + visible < M_Autosaves_Rows ())
-		M_Print (24, y, "more below...");
+	else if (M_Autosaves_Rows () == M_Autosaves_Actions ())
+		M_Autosaves_Print (24, rowstop + M_Autosaves_Actions () * AUTOSAVES_ROWH + 11, false, "No autosave matches the filter.");
+	// The scrollbar right of the rows (no "more below...": menufilter3), the filter panel right of it.
+	{
+		menulist_t list;
+		int right = M_Autosaves_Right ();
+
+		M_Autosaves_ScrollList (&list);
+		if (M_List_GetOverflow (&list) > 0)
+		{
+			if (autosavesmenu.scrollgrab)
+				VR_MenuScrollbarState (2, rowstop, rowstop + list.viewsize * 8);
+			M_List_DrawScrollbar (&list, right - 4, rowstop);
+		}
+		if (!autosavesmenu.death)
+			VR_ListFilterDraw (VR_LISTFILTER_AUTOSAVES, (float) (right + 4), (float) titley, (float) (rowstop + visible * AUTOSAVES_ROWH));
+	}
+}
+
+// The autosaves listed (those the filter panel's text matches) and the one selected, -1 for none (vr_menu_listfilter_test).
+int M_Autosaves_ShownCount (void)
+{
+	return M_Autosaves_Rows () - M_Autosaves_Actions ();
+}
+
+int M_Autosaves_CursorIndex (void)
+{
+	return M_Autosaves_Index (autosavesmenu.cursor);
+}
+
+// A letter typed: into the filter panel's box.
+void M_Autosaves_Char (int key)
+{
+	if (!autosavesmenu.death)
+		VR_ListFilterChar (VR_LISTFILTER_AUTOSAVES, key);
+}
+
+textmode_t M_Autosaves_TextEntry (void)
+{
+	return autosavesmenu.death || autosavesmenu.scrollgrab ? TEXTMODE_OFF : TEXTMODE_NOPOPUP;
 }
 
 void M_Autosaves_Key (int key)
 {
-	int rows = M_Autosaves_Rows ();
+	int rows = M_Autosaves_Rows (), i, taken;
+
+	// The filter panel's keys first (a click on it, X, its text's Backspace and Escape; a match picked there selected),
+	// then a press on the scrollbar (menufilter3).
+	taken = autosavesmenu.death ? VR_LISTFILTER_NOTTAKEN : VR_ListFilterKey (VR_LISTFILTER_AUTOSAVES, key);
+	if (taken != VR_LISTFILTER_NOTTAKEN)
+	{
+		rows = M_Autosaves_Rows ();
+		for (i = 0; taken >= 0 && i < rows; i++)
+			if (M_Autosaves_Index (i) == taken)
+				autosavesmenu.cursor = i;
+		autosavesmenu.cursor = CLAMP (0, autosavesmenu.cursor, q_max (0, rows - 1));
+		M_Autosaves_KeepVisible ();
+		return;
+	}
+	if (key == K_MOUSE1 && m_mousex >= M_Autosaves_Right () - 12 && m_mousex < M_Autosaves_Right () + 2 &&
+		m_mousey >= M_Autosaves_Top () && rows > M_Autosaves_Visible ())
+	{
+		autosavesmenu.scrollgrab = true;
+		M_Autosaves_UseScrollbar (m_mousey);
+		return;
+	}
+	if (autosavesmenu.scrollgrab)
+	{
+		if (key == K_ESCAPE || key == K_BBUTTON || key == K_MOUSE4 || key == K_MOUSE2)
+			autosavesmenu.scrollgrab = false;
+		return;
+	}
 
 	switch (key)
 	{
@@ -224,6 +381,7 @@ void M_Autosaves_Key (int key)
 		if (autosavesmenu.cursor == M_Autosaves_ScopeRow ()) // this game's autosaves or every game's: the list again
 		{
 			autosavesmenu.count = VR_AutosaveListToggleAll ();
+			autosavesmenu.filterversion = -1; // (listed again)
 			break;
 		}
 		M_Autosaves_Close ();
@@ -233,7 +391,7 @@ void M_Autosaves_Key (int key)
 		else if (autosavesmenu.cursor < M_Autosaves_Actions ())
 			Cbuf_InsertText (autosavesmenu.cursor == 0 ? "restart\n" : "restart fresh\n"); // (next, before any command queued)
 		else
-			VR_AutosaveLoad (autosavesmenu.cursor - M_Autosaves_Actions ());
+			VR_AutosaveLoad (M_Autosaves_Index (autosavesmenu.cursor));
 		break;
 
 	case K_UPARROW:
@@ -243,6 +401,7 @@ void M_Autosaves_Key (int key)
 			break;
 		M_ThrottledSound ("misc/menu1.wav");
 		autosavesmenu.cursor = (autosavesmenu.cursor - 1 + rows) % rows;
+		M_Autosaves_KeepVisible ();
 		break;
 
 	case K_DOWNARROW:
@@ -252,6 +411,7 @@ void M_Autosaves_Key (int key)
 			break;
 		M_ThrottledSound ("misc/menu1.wav");
 		autosavesmenu.cursor = (autosavesmenu.cursor + 1) % rows;
+		M_Autosaves_KeepVisible ();
 		break;
 	}
 }
@@ -261,6 +421,16 @@ void M_Autosaves_Mousemove (float cx, float cy)
 	int prev = autosavesmenu.cursor;
 	int row = (int) floor ((cy - M_Autosaves_Top ()) / AUTOSAVES_ROWH);
 
+	if (autosavesmenu.scrollgrab) // (the scrollbar dragged: menufilter3)
+	{
+		if (!Key_Seat ()->down[K_MOUSE1])
+			autosavesmenu.scrollgrab = false;
+		else
+			M_Autosaves_UseScrollbar ((int) cy);
+		return;
+	}
+	if (!autosavesmenu.death && VR_ListFilterMouse (VR_LISTFILTER_AUTOSAVES, cx, cy)) // (over the filter panel)
+		return;
 	if (row < 0 || row >= M_Autosaves_Visible () || autosavesmenu.first + row >= M_Autosaves_Rows ())
 		return;
 	autosavesmenu.cursor = autosavesmenu.first + row;

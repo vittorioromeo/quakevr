@@ -3003,12 +3003,18 @@ za::Vector<Item> pageDebugTools()
             .help("vr_keyboard_reset: the floating keyboard back below the menu panel at its default size and tilt (vr_keyboard_x, _y, _z, _size, _tilt)."),
         command("Ironwail Rows Test", "vr_menu_ironwail_test")
             .help("vr_menu_ironwail_test: Ironwail's own options on the VR pages (Mouse Speed, Field Of View, Always Run, View Bob, Animations) changed: the * by the row, on Changed Settings, Reset This Page puts every setting of it back; Search finds them by label and cvar and opens their row; the filter panel keeps them. Prints a verdict."),
+        command("Colour Picker Test", "vr_menu_colour_test")
+            .help("vr_menu_colour_test: every colour setting's row drawn as a colour picker (listed in the console with what each stores), none missed; the swatches' colours against the game's; Glove Hue stepped with the keys and set with the mouse (the round trip), Crosshair Hue's Player's step. Settings put back. Prints a verdict."),
         command("Filter Panel Test", "vr_menu_filter_test")
             .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, \"recoil\" on Options keeping Display and Graphics marked with its matches (no header alone), a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
+        command("List Filter Test", "vr_menu_listfilter_test")
+            .help("vr_menu_listfilter_test: the list menus' filter panels: each campaign's title typed on Select Campaign shows its row, the best suggestion; a level's name typed on Play Custom Map lists exactly the levels holding it, selected; Backspace, Escape, nonsense, a suggestion clicked; an autosave's map typed on Load Autosave (one made on e1m1 if none) lists exactly those. Loads e1m1 when there is no autosave. Prints a verdict."),
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")
             .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
+        command("Main Menu Sections Test", "vr_menu_main_test")
+            .help("vr_menu_main_test: the main menu's sections in his mockup's order, all open by default; a header's Enter, A and click fold and open it (remembered in vr_menu_main_collapsed), Left and Right too; the arrows skip a folded section's rows; the cursor kept in view (it scrolls where it does not fit); Load and Setup opened from their rows, Back to them. Prints \"main_menu_sections: N passed, M failed\"."),
         command("Console Zone Test", "vr_console_zone_test")
             .help("vr_console_zone_test: the drop-down console in the headset opened: its rectangle lies inside the menus' central zone and, at full height (con_height_vr 1, the headset's own console height), fills it; its text is not much smaller than the menus'. Prints \"console_zone: N passed, M failed\"."),
         command("Console Page Test", "menu_vr consolepagetest")

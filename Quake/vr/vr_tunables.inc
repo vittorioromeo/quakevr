@@ -2185,7 +2185,7 @@ QVR_TUNABLE(vr_flat_press_reach, "0.95") // the hand out from its shoulder towar
 QVR_TUNABLE(vr_flat_press_push, "2") // units the hand may go past the button's face (so that it touches it)
 QVR_TUNABLE(vr_flat_press_fwd, "3") // units the hand's place moves forward (along the view) off the pose
 QVR_TUNABLE(vr_flat_press_right, "0") // units it moves to its own side
-QVR_TUNABLE(vr_flat_press_up, "0") // units it moves up
+QVR_TUNABLE(vr_flat_press_up, "-2.25") // units it moves up
 QVR_TUNABLE(vr_flat_press_pitch, "0") // degrees the fingers tip forward towards the button from straight up
 QVR_TUNABLE(vr_flat_press_yaw, "0") // degrees the palm turns out off facing the button (mirrored for the left hand)
 QVR_TUNABLE(vr_flat_press_roll, "15") // degrees the fingers lean out about the palm's normal (mirrored for the left hand)
@@ -3739,10 +3739,10 @@ QVR_TUNABLE(vr_amb_drip_sound_gap, "0.35") // seconds between two drip sounds at
 QVR_TUNABLE(vr_amb_drip_sound_distance, "500") // units: drops landing farther than this are not heard
 QVR_TUNABLE(vr_amb_wind, "8") // units/s: the air's drift carrying embers and steam (the grass wind's direction, slow gusts)
 QVR_TUNABLE(vr_amb_budget, "64") // an effect's particles made a frame at most
-QVR_TUNABLE(vr_amb_webs_density, "1") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
+QVR_TUNABLE(vr_amb_webs_density, "0.5") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
 QVR_TUNABLE(vr_amb_webs_size, "1") // cobwebs: their size, times (a corner web about 20..44 units along each wall)
-QVR_TUNABLE(vr_amb_webs_alpha, "0.6") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
-QVR_TUNABLE(vr_amb_webs_bright, "1.2") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
+QVR_TUNABLE(vr_amb_webs_alpha, "0.55") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
+QVR_TUNABLE(vr_amb_webs_bright, "1.1") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
 QVR_TUNABLE(vr_amb_webs_dark, "0.55") // cobwebs: the brightest a spot's baked light may be (1: Quake's normal full light) for a web on a clean metal or tech wall; old stone, wood and brick take up to twice it
 QVR_TUNABLE(vr_amb_webs_distance, "1100") // units: webs drawn this far (faded over the last fifth)
 QVR_TUNABLE(vr_amb_webs_spacing, "72") // units: the least distance between two webs
@@ -3762,7 +3762,7 @@ QVR_TUNABLE(vr_amb_webs_cut_life, "4") // s: a loose piece drifts down, lies, an
 QVR_TUNABLE(vr_amb_webs_body_tear, "1") // cobwebs: you, your hands and slow monsters pushing through a web stretch it, then its threads snap (0: they pass through)
 QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a push before its threads snap (more: tougher webs)
 QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
-QVR_TUNABLE(vr_amb_flies_count, "1") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
+QVR_TUNABLE(vr_amb_flies_count, "2") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
 QVR_TUNABLE(vr_amb_flies_size, "0.45") // units: a fly's size (a dark speck)
 QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
