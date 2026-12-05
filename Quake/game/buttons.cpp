@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_flatpress.hpp" // (flathandpress2: flatpress::claims, VR_Button_PressBy)
 #include "decls/base.h"
 #include "decls/dwell.h"
 #include "decls/frikbot.h"
@@ -915,6 +916,12 @@ void VR_Button_PressBy (Ent xPlayer, float xHand, Ent xButton)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Button_PressBy);
 	int oself, t0;
+	// (flathandpress2: a weapon or a prop never presses a wall button a flat hand reaches for: the hand's touch does.)
+	if (qvr::flatpress::claims (NUM_FOR_EDICT (PROG_TO_EDICT (xPlayer.ofs ())),
+	                            NUM_FOR_EDICT (PROG_TO_EDICT (xButton.ofs ()))))
+	{
+		return;
+	}
 	// xPlayer.touchinghand = xHand; // the buzz's hand (VRButtonPressHaptic)
 	xPlayer.set (&qfields::touchinghand, xHand);
 	// entity oself = self;

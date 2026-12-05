@@ -23937,6 +23937,60 @@ His decision ("Queue both"), three items, each its own commit.
   the shadow pass ran (6549 blades, 40 passes) and the contact pass drawn, no shader errors.
 - Open: the radius is from the lamp, not your feet; splitscreen: the first seat's torch's key only (ownsLight); no
   Quest run.
+## flathandpress2: the button palm auto-centred, blended button switches, the hand straight back onto a two-handed grip (branch agent/flathandpress2, 2026-12-05)
+
+His flat notes 2026-12-05 on flathandpress: the palm "still a bit off" the button even after his offset tuning; a two-handed
+weapon's hand "first goes down to the side and then back to the 2H grip hotspot (it takes the long route)"; in vrfiringrange
+"the hand position snaps from one button to the other abruptly without transition".
+- **Auto centre** (`vr_flatpress.cpp` pose, `vr_flat_press_center` 1): the button's front is the box face turned to the eye
+  (of the faces facing it, the most squarely: frontFace; the box read off the edict each frame, so it moves in with the
+  press). From the face's point nearest the shoulder (the old aim) the palm is moved along the face towards its middle, at
+  most `vr_flat_press_center_max` (16), and the palm's middle (hands::palmPoint's palmLocal, turned as the pose turns the
+  hand) put there, `_push` past it. The arm's limits after: the middle out of `_reach`, the aim slides back towards the face's nearest point while that is in reach (pressing first), else the hand backs out along the face's normal
+  (the palm still aimed at the middle; walking in brings the face to it), else towards the shoulder; not past the body's
+  middle by more than `vr_flat_press_cross` (4); at least 4 ahead of the shoulder. His manual offsets (`_fwd/_right/_up`:
+  3, -4.75, 3) go on top, as he asked. Found: the old aim put the hand's point (the wrist), not the palm, on the face's
+  point nearest the shoulder: 4.5 units off the middle in vrfiringrange. `vr_flat_press_center 0` is the old aim.
+- **Switching buttons**: another button chosen while reaching, the pose (its place off the shoulder and its turn) blends
+  from where it was to the new one's over `vr_flat_press_switch_time` (0.15 s, smooth01); the button it has keeps the hand
+  unless another is `vr_flat_press_switch_margin` (6 deg) nearer the view's middle.
+- **Straight back to the grip** (`vr_flathand.{hpp,cpp}`): `hold(user, h, returning)`: a user easing its pose out keeps the
+  hand (no other user takes it) but it is no longer `busy`, so the two-handed grip takes the hand again under the pose at
+  once; `gripTakesBack(h, starting)`: while that grip (flatsight::regrip: the pin's gripT for a grip a pose carries the hand
+  to, else the stance look's lookT up to its target) is not all the way back, the user holds its share where it is (at
+  most `vr_flat_regrip_wait`, 0.3 s), then eases out straight onto the grip. Used by the button press, the world panels'
+  pointing hand (vr_worldui.cpp flatPose), E's force grab's way back (vr_flatfgrab.cpp Phase::Back), the throw's guiding
+  hand (vr_flatgrenade.cpp) and the swim strokes on leaving the water (vr_flatswim.cpp, its `in`). Before: the hand was
+  busy until its pose was all the way out, so it went to the let-go pose (the side) first and the grip came after.
+  `vr_flat_regrip_wait` below 0 is that old way (kept for comparison).
+- Tunables > Flatscreen > Button Press: Auto Centre, Auto Centre Most, Cross Body Most, Switch Margin, Switch Time, Regrip
+  Wait. `vr_flatpress_report` adds a line: the correction, the palm off the face's middle before and after the manual
+  offsets and the drawn palm's, the limits that held, switches, the last return's wait.
+- **Test** `Misc/quakevr/flatpress_range_test.sh <tree> [step]` (`vr_flatpress_range_test`, vrfiringrange, flat) 15/0:
+  the row (3 buttons, 64 apart). Palm off the face's middle: the old aim 4.47 (drawn 4.47); auto centre 0.00 before the
+  offsets, his offsets on top 5.39 (drawn 5.39); no manual offsets drawn 0.00. Sweep at 0.5 deg a frame: a near-snap
+  switch (0.02 s) moved the hand 14.1 units in a frame, the blend 2.7 (allowed 6). Jittered 2.5 deg either way between two
+  buttons for 2 s: 0 switches with the margin, 24 without. Regrip (off the head, the view still): the shotgun (the
+  stance look) was straight already (path 1.01x the line, both ways: its let-go pose is its support pose); the rocket
+  launcher (the pin) the old way 6.60x the line, a detour of 16.8 units, the distance rising 2.9 in a frame; handed back
+  1.13x with no wait, 1.10x with the wait, never further from the grip. Screens: scratch/flatpress_range.png (old aim,
+  auto centre with his offsets, without; the sweep's end; the shotgun and the launcher back on their grips).
+  flathand_test 33/0, flatfg2h_test 11/0, vr_worldui_test flat 26/0 and VR 12/0, tunables_test 20+3+15/0, flatpress_test VR
+  2/0, flatpress_test flat 22/0 (after the follow-up below).
+- Open / decision: his offsets (-4.75 out, 3 up, 3 forward) were compensating the old aim; under the auto centre they put
+  the palm 5.4 off the middle, further than the old 4.5. Kept as he asked ("then apply the manual tuned offsets on top");
+  he will likely want them near 0 now (checklist line says so). The guide hand's grip still waits on the throw's own
+  let-go (flatgrenade::letsGo) after the guide is out: unchanged.
+- **Only the reaching hand presses** (the follow-up to a flatpress_test regression, 20/2): aimed at the middle, the off
+  hand reaches the face later than it did aimed at the face's point nearest its shoulder (the middle is further from that
+  shoulder: on e1m1's button the body or the other hand's weapon got there a frame first, at walking speed). So while a
+  hand reaches for a button (`flatpress::claims`), nothing else of that player presses it: besides the body's .handtouch
+  (as before), the body's plain .touch (vr_physics.cpp touch), the engine's SV_Impact on walking into it (sv_phys.c,
+  `VR_FlatPressClaims`, vr_api_progs.h), the weapon line's .vr_wpntouch (vr_physics.cpp weaponTouches) and the game's
+  weapon and prop presses (Quake/game/buttons.cpp VR_Button_PressBy: the whole weapon's line, VR_Buttons_WeaponFrame,
+  was the one that pressed it in the shotgun case). flatpress_test flat 22/0 with the default centre max.
+- **His offsets**: with the auto centre on, his Button Press offsets (fwd 3, out -4.75, up 3; his tunables.cfg, left as
+  they are) were made for the old aim and now probably want to be near 0 (5.4 off the middle with them, 0.0 without).
 - **After merging origin/next** (2314fec9c): test 95 unseeded 27/4 (fallstand: the hilt under the floor and you inside his box, as seed 2 before it; the re-grabbed pull-out): the outcome turns on how he falls (toward you or away), which the merge moved.
 
 ## grassshade2: grass sounds only where grass grows; grass shadows from every light (experimental); Grass Shadows a menu setting (branch agent/grassshade2, 2026-12-05)
@@ -24080,6 +24134,74 @@ His words (brief_ambient_common): ambient life effects, "highly customizable and
   nest it under an Ambient page if the other ambient workers add one. Water-edge steam on tech maps not done (slime and
   grates only). Embers don't flicker individually (the particle system has no per-particle flicker; their random
   brightness and the swirl stand in).
+
+## ambmoss: hanging moss and roots under ledges, ceilings, arch lips and beams (branch agent/ambmoss, 2026-12-05)
+
+His request (ambient life, idea 1). Strands and clumps of dark moss and brown roots hang from the world's faces that look
+down (outward normal z <= -0.35: ceilings, ledge undersides, arch lips, beams) of rock, brick, wood and dirt textures;
+sparse, clustered along the lips. `Quake/vr/vr_amb_moss.cpp/.hpp` (one file: index, growth, streaming, draw, life,
+commands, test), shaders `moss_vertex_shader` / `moss_fragment_shader` (gl_shaders.h, `glprogs.moss`).
+
+- **Which textures:** `quakevr/ambient_moss.txt` (shipped with defaults: lights, trims, sky never; rock, ground, dirt,
+  mud mostly roots; moss, swamp thick moss; wood both): `<texture or pattern> <moss|roots|both|never|auto> [density x]
+  [length x]`, an exact name first, then the first pattern ('*', '?') in file order. Auto: `debris::materialOf` (Natural
+  mostly roots, Fieldstone both, Masonry and Brick moss, Wood both, Metal/Other nothing). Debug > Ambient > Moss: Mark
+  Aimed Texture (moss, roots, both, never, auto: writes the file, rebuilt at once), Reload. A separate small page rather
+  than the grass's Texture Marks (that page is floor-only and its rows are the grass's band/height).
+- **Placement (deterministic, the grass's way):** at a map's start the faces are indexed into 256-unit chunks with their
+  lips: an edge whose far side (2 units out, just under the plane) is inside no other face of the same plane; open air
+  there: a ledge's lip (weight 1), else where the ceiling meets a wall (0.5). A chunk's clumps: along each lip every
+  `vr_moss_spacing`/density units, kept by a patchy chance along it, set in by `vr_moss_edge` (most near the lip), plus a
+  few across the face (`vr_moss_inner`); a clump is 3-8 moss strands or 1-3 roots; each strand's length halved until
+  its tip and middle are in open air (no strand into a floor, a step or water). Seeded by the map's name, the face's
+  plane and texture, the chunk: every client grows the same strands, no network traffic. Lit by the face's lightmap at
+  its root with its light styles (a face with no lightmap is black, as the world draws it), coloured from its texel
+  mixed toward a dark moss green (`vr_moss_green`) or a root brown.
+- **Streaming and drawing:** chunks within the draw distance + 128 grown nearest first within `vr_moss_budget` ms a frame
+  (those within 384 at once), freed a chunk past it. One instanced draw a chunk (72-byte strands, 5 attributes; GLES3
+  safe: no storage buffers, texelFetch-free), distance and frustum culled, a ribbon a strand facing the eye (3/4/5
+  segments Low/Medium/High), Quake-chunky texels (`vr_moss_texel`), fog, scene tone; drawn in each eye's own view after
+  the multiview pass, as the grass (vr_stereo_single 1 safe).
+- **Alive:** sways with the grass's wind and gusts (`vr_grass_wind`, `vr_grass_gust`, times `vr_moss_sway`). Parts round
+  bodies: up to 24 upright capsules in the uniform block, the nearest round the moss in reach: you (feet to head,
+  `vr_moss_push_you`), monsters and other entities (their box), Box3D props/corpses/ragdoll limbs, your hands and what
+  they hold (the grass's hand points, `grasshands::handPoints`, gathered also with the grass off: `alsoWanted`). Cut: a
+  held blade (a weapon with a Blade hotspot, or a model named axe/knife/dagger/sword/saw/...) moving faster than
+  `vr_moss_cut_speed` crossing a strand shortens it there; the piece falls (tumbling, light: it flutters), lies 5 s and
+  shrinks away (48 at most). Burnt: explosions (cl_tent.c `VR_MossBurn`, `vr_moss_burn_blast`) and flames seen (flame,
+  flame2, lavaball: burning bodies and crates, torches, fireballs; `vr_moss_burn_flame`) char the strands near them,
+  shorter and nearly still, an ember glow for 1.8 s; the burns are kept for the map (512) and re-applied when a chunk is
+  grown again. Not saved in savegames (client state, like the grass's burn map).
+- **Settings:** Options > Display and Graphics > Ambient > Hanging Moss (`vr_moss`: Off, Low, Medium, High = density
+  0.5/1/1.6, length 0.75/1/1.25, distance 500/800/1200); PC default Medium, Quest standalone Off (not measured on the
+  Quest). Tunables > Graphics > Ambient > Moss: density, length, distance, spacing, lip band, away from lips, roots,
+  width, green, brightness, texel, sway, push (strength, you, hands), cut (on, blade speed), burns (on, explosion and
+  flame reach), streaming budget, most a chunk. Debug > Ambient > Moss: stats lines, Info, Go to It/the Next, Tint by
+  Kind (`vr_moss_show`), the marks, Burn Here, Bench, Test.
+- **Cost** (`vr_moss_bench 300`, e1m3 by its densest moss, PC, mock headset, not low-impact; the bench's CPU time leaves
+  out its own wait on the timer query, which had read as 0.6 ms):
+
+  | e1m3 | strands round you | drawn | CPU ms/frame | GPU ms/frame | memory (CPU copy + GPU) |
+  |---|---|---|---|---|---|
+  | Medium | 5,929 | 3,132 | < 0.03 | 0.008 | ~0.85 MB |
+  | High | 15,123 | 10,948 | 0.028 | 0.014 | ~2.2 MB |
+  | Off | 0 | 0 | ~0 (returns at once, everything freed) | 0 | 0 |
+
+  Whole maps at Medium: e1m3 10,548 strands (505 faces looking down), e1m4 6,390, e2m3 3,896; e1m1 87, e2m1 15 and
+  e3m1 0 (tech bases: metal).
+- **Test:** `vr_moss_test [map] [map]` (Debug > Ambient > Moss > Moss Test; default e1m3, e1m4, e1m3 again): every
+  strand of the whole map under a face looking down of a growing texture, a hair under its plane, in open air to its
+  tip; grown twice the same (hash), each streamed chunk the same as grown alone, the same hash on the map's second load;
+  by the densest moss: drawn (ANY_SAMPLES_PASSED), pushers gathered, a blade across a strand's middle cuts it there
+  (0.5 left, its piece falls 57 units in 90 frames, its chunk sent again), a burn at a root chars it and nothing 80
+  units off, kept when its chunk is grown again; Off: nothing kept, nothing drawn. 24/0 (`-QuitOn "vr_moss_test: \d+
+  passed"`, ~40 s). Scene `moss_e2m3` (vr_moss_goto 0: a lit strand at eye height in front of you).
+- **Review shots:** `review/amb_moss/` (flat, before/after on e1m3, e1m4, e2m3; e1m3's dark corner against fullbright).
+- **Open:** the goto spots are uneven (e1m3's and e1m4's put you by water or in the dark: the scene uses e2m3); no VR
+  mock shot worth keeping yet (the mock looks level; vr_moss_goto picks eye-height strands for it). Not run: multiview
+  (`vr_stereo_single 1`) and `-glescompat` runs, tunables_test, the menu path regeneration. The grass's own
+  `sampleSurfaceLightmap` gives an unlit face (no lightmap) 0.85: its blades in pitch-dark corners are lit (one line,
+  not fixed here).
 ## fallstick (6): while he goes down the hold puts no force on him; the blade capsule only then (branch agent/fallstick, 2026-12-05)
 
 The coordinator's round-6 calls: simplify instead of adding rules.

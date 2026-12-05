@@ -73,8 +73,18 @@ struct Rules
 // it stays the answer (Why::Kept) while it is neither holding anything nor taken by another user.
 [[nodiscard]] Pick available(User user, const Rules& rules, int keep = -1);
 
-// `user` has hand `h` this frame (-1: none): it lets go of a two-handed grip for as long (busy).
-void hold(User user, int h);
+// `user` has hand `h` this frame (-1: none): it lets go of a two-handed grip for as long (busy). `returning`: the
+// user's pose is easing out of it, handing it back: still its own (no other user takes it) but not busy, so a
+// two-handed grip takes the hand again under the pose (flathandpress2).
+void hold(User user, int h, bool returning = false);
+
+// flathandpress2 (his flat note 2026-12-05: "when it needs to reattach to the weapon, it first goes down to the side
+// and then back to the 2H grip hotspot (it takes the long route)"): whether a pose easing out of hand `h` holds its
+// share where it is for now: the two-handed grip is taking the hand back under it (flatsight::regrip) and is not all
+// the way there yet. Once it is, the pose's share falls and the hand goes straight from the pose onto the grip, never
+// by the rest pose at the side. `starting`: the pose's first frame easing out (the grip's own answer is a frame
+// behind). At most vr_flat_regrip_wait s each time (0: never waits).
+[[nodiscard]] bool gripTakesBack(int h, bool starting = false);
 
 // The hand `user` holds (-1: none).
 [[nodiscard]] int heldBy(User user);

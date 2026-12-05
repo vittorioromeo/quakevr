@@ -1,6 +1,7 @@
 // vr_amb_fx.cpp -- ambient embers, steam and drips (vr_amb_fx.hpp; docs/vr-port/ROUND26.md, "ambfx").
 
 #include "vr_amb_fx.hpp"
+#include "vr_ambient.hpp"
 #include "vr_particles.hpp"
 #include "vr_particles_internal.hpp"
 #include "vr_decals.hpp"
@@ -918,7 +919,30 @@ void lookAt(const glm::vec3& eye, const glm::vec3& target)
                    : !q_strcasecmp(what, "steam")                               ? KindGrate
                    : !q_strcasecmp(what, "slime")                               ? KindSlime
                                                                                 : KindDrip;
-    const int  i = findSource(k, nth, me, nth < 0);
+    int        i = nth >= 0 ? findSource(k, nth, me, false) : -1;
+    if (nth < 0)
+    {
+        // The best lit source of the kind that Medium keeps (dark corners hide steam and drops); ties to the nearest.
+        float best = -1e30f;
+        for (za::SizeT j = 0; j < st.sources.size(); ++j)
+        {
+            const Source& c = st.sources[j];
+            if (c.kind != k || rank01(c.seed) >= LEVEL_KEEP[2])
+            {
+                continue;
+            }
+            const glm::vec3 at = k == KindDrip ? glm::vec3{c.pos.x, c.pos.y, 0.5f * (c.pos.z + c.landZ)}
+                                               : c.pos + glm::vec3{0.f, 0.f, 24.f};
+            lightcache_t    cache{};
+            const float     light = static_cast<float>(ambient::lightPoint(at, cache));
+            const float     score = light - 0.02f * glm::length(c.pos - me) + (k == KindDrip && c.liquid ? 40.f : 0.f);
+            if (score > best)
+            {
+                best = score;
+                i    = static_cast<int>(j);
+            }
+        }
+    }
     if (i < 0)
     {
         return false;

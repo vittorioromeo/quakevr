@@ -57,6 +57,8 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageDebugGrass();
 [[nodiscard]] za::Vector<Item> pageGrassMarks();
 [[nodiscard]] za::Vector<Item> pageDebugAmbientFx();
+[[nodiscard]] za::Vector<Item> pageDebugAmbient();
+[[nodiscard]] za::Vector<Item> pageDebugMoss();
 [[nodiscard]] za::Vector<Item> pageDebugProfiling();
 [[nodiscard]] za::Vector<Item> pageDebugReports();
 [[nodiscard]] za::Vector<Item> pageDebugTools();
@@ -507,7 +509,9 @@ inline constexpr Page pages[] = {
     {"Options - Keyboard, Mouse and Controller", pageControlsDesktop, pageMain, LevelStandard}, // (menumerge: Ironwail's Options' controls; vr_menu_settings.inc)
     {"Debug - Grass", pageDebugGrass, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp: the grass tools)
     {"Grass - Texture Marks", pageGrassMarks, pageDebugGrass, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp aimFrame, vr_grassmarks.cpp)
-    {"Debug - Embers, Steam and Drips", pageDebugAmbientFx, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_fx.cpp: ambfx's tools)
+    {"Debug - Ambient", pageDebugAmbient, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc: the ambient effects' tools)
+    {"Ambient - Moss", pageDebugMoss, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_moss.cpp)
+    {"Ambient - Embers, Steam and Drips", pageDebugAmbientFx, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_fx.cpp: ambfx's tools)
     // clang-format on
     // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
     {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},
