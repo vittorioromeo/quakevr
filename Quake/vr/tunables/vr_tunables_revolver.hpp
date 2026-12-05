@@ -49,12 +49,26 @@ inline constexpr Tunable vr_revolver_twirl_volume{"vr_revolver_twirl_volume", "0
 inline constexpr Tunable vr_revolver_twirl_hand_open{"vr_revolver_twirl_hand_open", "1", tunableValue("1")};
 inline constexpr Tunable vr_revolver_twirl_hand_relaxed{"vr_revolver_twirl_hand_relaxed", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_revolver_twirl_hand_blend{"vr_revolver_twirl_hand_blend", "0.12", tunableValue("0.12")};
+inline constexpr Tunable vr_revolver_twirl_index_bend{"vr_revolver_twirl_index_bend", "1.1", tunableValue("1.1")};
+inline constexpr Tunable vr_revolver_twirl_finger_ik{"vr_revolver_twirl_finger_ik", "1", tunableValue("1")};
+inline constexpr Tunable vr_revolver_twirl_finger_ik_strength{"vr_revolver_twirl_finger_ik_strength", "0.6", tunableValue("0.6")};
+inline constexpr Tunable vr_revolver_twirl_stop_speed{"vr_revolver_twirl_stop_speed", "720", tunableValue("720")};
+inline constexpr Tunable vr_revolver_twirl_return_speed{"vr_revolver_twirl_return_speed", "1080", tunableValue("1080")};
+inline constexpr Tunable vr_revolver_twirl_flick_lateral{"vr_revolver_twirl_flick_lateral", "25", tunableValue("25")};
+inline constexpr Tunable vr_revolver_twirl_close_lockout{"vr_revolver_twirl_close_lockout", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_revolver_twirl_pistols{"vr_revolver_twirl_pistols", "1", tunableValue("1")};
+inline constexpr Tunable vr_revolver_twirl_npistol_pivot_x{"vr_revolver_twirl_npistol_pivot_x", "0.9", tunableValue("0.9")};
+inline constexpr Tunable vr_revolver_twirl_npistol_pivot_y{"vr_revolver_twirl_npistol_pivot_y", "0", tunableValue("0")};
+inline constexpr Tunable vr_revolver_twirl_npistol_pivot_z{"vr_revolver_twirl_npistol_pivot_z", "-1.2", tunableValue("-1.2")};
+inline constexpr Tunable vr_revolver_twirl_flaregun_pivot_x{"vr_revolver_twirl_flaregun_pivot_x", "0.4", tunableValue("0.4")};
+inline constexpr Tunable vr_revolver_twirl_flaregun_pivot_y{"vr_revolver_twirl_flaregun_pivot_y", "0", tunableValue("0")};
+inline constexpr Tunable vr_revolver_twirl_flaregun_pivot_z{"vr_revolver_twirl_flaregun_pivot_z", "-1.3", tunableValue("-1.3")};
 inline constexpr Tunable vr_revolver_dmg_random{"vr_revolver_dmg_random", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_revolver_heavy_health{"vr_revolver_heavy_health", "150", tunableValue("150")};
 inline constexpr Tunable vr_revolver_cock_time{"vr_revolver_cock_time", "0.10", tunableValue("0.10")};
 inline constexpr Tunable vr_revolver_spread{"vr_revolver_spread", "0.15", tunableValue("0.15")};
 #else
-extern Tunable tunables[3428]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3442]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_revolver_volume = tunables[78];
 inline constexpr Tunable& vr_revolver_smoke = tunables[79];
 inline constexpr Tunable& vr_revolver_close_flick_time = tunables[641];
@@ -95,10 +109,24 @@ inline constexpr Tunable& vr_revolver_twirl_volume = tunables[675];
 inline constexpr Tunable& vr_revolver_twirl_hand_open = tunables[676];
 inline constexpr Tunable& vr_revolver_twirl_hand_relaxed = tunables[677];
 inline constexpr Tunable& vr_revolver_twirl_hand_blend = tunables[678];
-inline constexpr Tunable& vr_revolver_dmg_random = tunables[1433];
-inline constexpr Tunable& vr_revolver_heavy_health = tunables[1434];
-inline constexpr Tunable& vr_revolver_cock_time = tunables[1435];
-inline constexpr Tunable& vr_revolver_spread = tunables[1436];
+inline constexpr Tunable& vr_revolver_twirl_index_bend = tunables[679];
+inline constexpr Tunable& vr_revolver_twirl_finger_ik = tunables[680];
+inline constexpr Tunable& vr_revolver_twirl_finger_ik_strength = tunables[681];
+inline constexpr Tunable& vr_revolver_twirl_stop_speed = tunables[682];
+inline constexpr Tunable& vr_revolver_twirl_return_speed = tunables[683];
+inline constexpr Tunable& vr_revolver_twirl_flick_lateral = tunables[684];
+inline constexpr Tunable& vr_revolver_twirl_close_lockout = tunables[685];
+inline constexpr Tunable& vr_revolver_twirl_pistols = tunables[686];
+inline constexpr Tunable& vr_revolver_twirl_npistol_pivot_x = tunables[687];
+inline constexpr Tunable& vr_revolver_twirl_npistol_pivot_y = tunables[688];
+inline constexpr Tunable& vr_revolver_twirl_npistol_pivot_z = tunables[689];
+inline constexpr Tunable& vr_revolver_twirl_flaregun_pivot_x = tunables[690];
+inline constexpr Tunable& vr_revolver_twirl_flaregun_pivot_y = tunables[691];
+inline constexpr Tunable& vr_revolver_twirl_flaregun_pivot_z = tunables[692];
+inline constexpr Tunable& vr_revolver_dmg_random = tunables[1447];
+inline constexpr Tunable& vr_revolver_heavy_health = tunables[1448];
+inline constexpr Tunable& vr_revolver_cock_time = tunables[1449];
+inline constexpr Tunable& vr_revolver_spread = tunables[1450];
 #endif
 
 } // namespace qvr

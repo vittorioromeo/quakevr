@@ -42,7 +42,7 @@ inline constexpr Tunable vr_flashlight_high_yaw{"vr_flashlight_high_yaw", "0", t
 inline constexpr Tunable vr_flashlight_high_roll{"vr_flashlight_high_roll", "0", tunableValue("0")};
 inline constexpr Tunable vr_flashlight_mount_preview{"vr_flashlight_mount_preview", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3428]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3442]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flashlight_brightness = tunables[201];
 inline constexpr Tunable& vr_flashlight_range = tunables[202];
 inline constexpr Tunable& vr_flashlight_beam = tunables[203];
@@ -74,7 +74,7 @@ inline constexpr Tunable& vr_flashlight_high_z = tunables[228];
 inline constexpr Tunable& vr_flashlight_high_pitch = tunables[229];
 inline constexpr Tunable& vr_flashlight_high_yaw = tunables[230];
 inline constexpr Tunable& vr_flashlight_high_roll = tunables[231];
-inline constexpr Tunable& vr_flashlight_mount_preview = tunables[726];
+inline constexpr Tunable& vr_flashlight_mount_preview = tunables[740];
 #endif
 
 } // namespace qvr

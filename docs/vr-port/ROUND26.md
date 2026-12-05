@@ -25853,6 +25853,40 @@ His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_
 - **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenu3/mockup_vs_flat_classic_vr_midfold.png (the mockup | flat VR layout |
   classic flat | headset; under them each 4 frames into folding Singleplayer; the outlined big letters zoomed below),
   outlined_bigfont_zoom.png.
+## revspin2: the spin's finger pose, an early stop, the pistols spin, a stricter flick (branch agent/revspin2, 2026-12-05)
+
+His notes vrtesthall 16-35-09 .. 16-49-09 (the pivot he set himself: vr_revolver_twirl_pivot_* kept as named).
+- **Fingers:** while it spins the index takes a fixed bend, `vr_revolver_twirl_index_bend` (1.1 a joint: in the guard),
+  eased in and out with the hand's open ease (revfingers' `_hand_blend`). The other fingers and the thumb dodge the gun
+  (`vr_revolver_twirl_finger_ik` On): vr_view_hands.cpp dodgeSpinningGun finds the curl nearest the open pose
+  (`_hand_relaxed`) whose finger lines (knuckle, joints, tip: grasp::fingerPoints) meet none of the spun gun's triangles
+  as drawn (grasp::rayHit on its shape): half-curl steps opening or closing, then four halvings; drawn over the open pose
+  at `_finger_ik_strength` (0.6) times the ease; the joints' usual follow easing smooths it. Only while spinning.
+- **Early stop:** a slowing spin under `vr_revolver_twirl_stop_speed` (720 deg/s; 0 never) goes straight home to the next
+  forward at `_return_speed` (1080 deg/s on average; at least 0.12 s when its speed allows), the same monotone ease (no
+  overshoot) instead of the settle speed's slow last turn (still there with the stop speed at or under the settle speed).
+- **Pistols:** `vr_revolver_twirl_pistols` (On): the nail pistol (and its lava look) and the flare gun spin as the revolver
+  does (setupWeapon notes the drawn gun, revspin::kindOf / noteDrawn), each about its own pivot,
+  `vr_revolver_twirl_npistol_pivot_*` (0.9 0 -1.2) and `_flaregun_pivot_*` (0.4 0 -1.3): the drawn index fingertips
+  measured by the test, centred. The flat keybind (vr_revolver_twirl_now) spins whichever is in hand.
+- **Flick:** a spin flick must be nearly vertical for the gun: its sideways part (yaw and roll together, gun frame)
+  within `vr_revolver_twirl_flick_lateral` (25 deg) of the pitch axis ("not vertical enough" refusal); and none within
+  `_close_lockout` (0.5 s real time) of the cylinder last seen out ("the cylinder just shut": the close flick's rebound).
+  The debug line now prints the yaw and roll parts.
+- **MP:** no new message: the drawn weapon's place and turn (VrDrawnHand, every report) already carry the spun gun and
+  the fingers as drawn, so the other players see the spin (and the dodge, index bend) of all three guns; mp wpnsync now
+  also spins B's nail pistol (22/0). A compact angle/speed message (net version bump) was not needed for that; left out.
+- **Tests:** `vr_revolver_twirl2_test` (vr_revspin2_test.inc; Debug > Tests > Revolver Spin Test 2; scene revolver_spin):
+  17/0. 400 synthetic flicks (200 spins within 18 deg sideways, 200 lateral closes 35-90 deg): 200/200 spins, 0/200
+  closes taken (the old 45-degree cone alone took 55 of the closes); mid-spin index 1.89 at bend 2 (rest 0.95), back to
+  0.95 home; dodge 24 frames, at most 2.44 a joint, drawn 0.60 of it at strength 0.6; early stop from 720: home 56
+  frames after a flick vs 90 without; a pitch flick with a yaw part refused (not vertical); the cylinder rolled out and
+  flicked shut with a sloppy pitch part: shut, no spin, the next flick refused (just shut); the nail pistol and the flare
+  gun spin about their pivots; with pistols Off the flare gun doesn't. `vr_revolver_twirl_test` 32/0: it now flicks
+  at 20 deg a frame (12 no longer reached his promoted flick speed 1300: it had been failing) and runs with the stop
+  speed 0 (its slow last turn's checks). tunables_test 15/0; menu_paths.txt regenerated (15 rows).
+- **Open:** the look is unjudged in VR (the mock's view shows little of the hand): his check should set the index bend,
+  the dodge strength, the stop and return speeds and the pistols' pivots.
 
 ## cutburn2: the webs test's e1m1/e4m1 failure named and fixed (branch agent/cutburn, 2026-12-05)
 

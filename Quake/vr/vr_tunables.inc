@@ -813,6 +813,21 @@ QVR_TUNABLE(vr_revolver_twirl_volume, "0.6") // the whoosh a turn and the catch'
 QVR_TUNABLE(vr_revolver_twirl_hand_open, "1") // revfingers: how far the fingers (all but the index, the pivot) ease open off the grip while it spins (0: they stay curled; 1: to the relaxed curl)
 QVR_TUNABLE(vr_revolver_twirl_hand_relaxed, "1.5") // the open fingers' curl, each joint (0 flat .. 4 a fist)
 QVR_TUNABLE(vr_revolver_twirl_hand_blend, "0.12") // seconds the fingers take to open as it starts spinning, and to close back on the grip as it comes home (ending as it arrives)
+// revspin2 (his notes vrtesthall 2026-12-05 16-35 .. 16-49)
+QVR_TUNABLE(vr_revolver_twirl_index_bend, "1.1") // the index's curl while it spins, each joint (bent a little: inside the trigger guard, the pivot), eased in and out as the hand opens
+QVR_TUNABLE(vr_revolver_twirl_finger_ik, "1") // 1: the other fingers and the thumb move out of the spinning gun's way (the closest curl to the open pose that clears it); 0: the open pose alone
+QVR_TUNABLE(vr_revolver_twirl_finger_ik_strength, "0.6") // how much of that move is drawn (0: the open pose .. 1: all of it)
+QVR_TUNABLE(vr_revolver_twirl_stop_speed, "720") // degrees a second under which a slowing spin ends early: straight home, upright (0: never; then the settle speed's slow last turn)
+QVR_TUNABLE(vr_revolver_twirl_return_speed, "1080") // degrees a second, on average, of that early return home
+QVR_TUNABLE(vr_revolver_twirl_flick_lateral, "25") // degrees: the wrist's turn must be within this of the gun's pitch axis sideways (its yaw and roll together): a lateral flick, the cylinder's close, never spins it
+QVR_TUNABLE(vr_revolver_twirl_close_lockout, "0.5") // real seconds after the cylinder shuts before a flick counts (the close flick's own wrist coming back)
+QVR_TUNABLE(vr_revolver_twirl_pistols, "1") // 1: the nail pistol and the flare gun spin as well (their own pivots); 0: the heavy revolver only
+QVR_TUNABLE(vr_revolver_twirl_npistol_pivot_x, "0.9") // the nail pistol's pivot in its frame (its trigger guard): units forward of the model's origin
+QVR_TUNABLE(vr_revolver_twirl_npistol_pivot_y, "0") // units left
+QVR_TUNABLE(vr_revolver_twirl_npistol_pivot_z, "-1.2") // units up
+QVR_TUNABLE(vr_revolver_twirl_flaregun_pivot_x, "0.4") // the flare gun's pivot in its frame (its trigger guard): units forward of the model's origin
+QVR_TUNABLE(vr_revolver_twirl_flaregun_pivot_y, "0") // units left
+QVR_TUNABLE(vr_revolver_twirl_flaregun_pivot_z, "-1.3") // units up
 
 // Weapons > Reloading - Launchers
 QVR_TUNABLE(vr_reload_front_hold_yaw, "0")
