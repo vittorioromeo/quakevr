@@ -21,6 +21,8 @@ Flat-screen: Empty right hand, look at the red wall button from a step or two aw
 Flat-screen: Axe in the right hand (one-handed), look at the button: the left hand reaches and presses it instead. {tags:flatscreen,weapons} {test:flat_button_press}
 Flat-screen: Shotgun in both hands, look at the button: the left hand lets go of the shotgun smoothly, presses the button, and takes the grip again after; the shotgun stays steady in the right hand meanwhile. {tags:flatscreen,weapons} {test:flat_button_press}
 Flat-screen: At a menu panel on the wall with the axe in the right hand, the left hand points at the cursor with its index finger and the click still works; with a shotgun in both hands the left hand leaves the grip to point and goes back on it when you look away. {tags:flatscreen,weapons} {test:tutorial_worldui}
+VR: In a grass field under a flickering or switched light, the grass blades brighten and dim together with the floor under them (they no longer keep the light level they had when the map loaded). {tags:vr,flatscreen} {test:grass_flicker_vrstart}
+VR: Turn on Grass Shadows (Flashlight) in Tunables (Graphics > Grass), light your torch over grass: the blades near you cast shadows onto the floor, other blades and monsters in the beam. Judge the look (and whether the blades look too dark or speckled) and the fps; try Grass Shadows: Radius and Blades. Then try Grass Contact Shading instead and say which you prefer. {tags:vr} {test:grass_torch_e1m3}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
