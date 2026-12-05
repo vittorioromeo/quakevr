@@ -9,6 +9,7 @@
 // then "vr_debug_views: done" after the last (a test's end line). (ROUND26 "seatviews".)
 
 #include "vr_viewtrace.hpp"
+#include "vr_lighting.hpp"
 #include "vr_portals.hpp"
 #include "vr_stereo.hpp"
 #include "vr_testkit.hpp"
@@ -49,6 +50,8 @@ struct TraceState
     int        frame      = -1; // host_framecount of the frame being traced
     int        views      = 0;  // its views so far
     int        same       = 0;  // ... drawn already from the same origin, angles and size
+    int        shadows    = 0;  // its shadow-map passes (lighting::shadowPasses; shadowonce: one a seat)
+    int        passesSeen = 0;  // lighting::shadowPasses() at the last view traced
     TracedView seen[maxViews];
     // vr_debug_views_test: the frame's own views (not through a gate) expected, and what it found
     bool           testing  = false;
@@ -111,15 +114,25 @@ void purpose(char* out, int size, int multiview)
 
 void endFrame()
 {
-    Con_Printf("vr_debug_views: frame %d: %d views (%d the same as an earlier one)\n", state.frame, state.views, state.same);
+    Con_Printf("vr_debug_views: frame %d: %d views (%d the same as an earlier one), %d shadow-map passes\n",
+               state.frame,
+               state.views,
+               state.same,
+               state.shadows);
     if (state.testing)
     {
+        const int seats = za::max(1, SCR_SeatsDrawn());
         check(state.own == state.expected, va("%d own views drawn, %d expected", state.own, state.expected));
         check(state.same == 0, va("%d views drawn again", state.same));
         check(state.pending == 0, va("%d views through a gate for a camera never drawn", state.pending));
-        Con_Printf("vr_debug_views_test: frame %d: %d own views, %d through gates\n", state.frame, state.own, state.gates);
+        check(state.shadows <= seats, va("%d shadow-map passes for %d seat(s)", state.shadows, seats));
+        Con_Printf("vr_debug_views_test: frame %d: %d own views, %d through gates, %d shadow-map passes\n",
+                   state.frame,
+                   state.own,
+                   state.gates,
+                   state.shadows);
     }
-    state.views = state.same = state.own = state.gates = state.pending = 0;
+    state.views = state.same = state.own = state.gates = state.pending = state.shadows = 0;
     if (--state.framesLeft <= 0)
     {
         state.framesLeft = 0;
@@ -141,7 +154,8 @@ void arm(int frames)
     }
     state.framesLeft = frames;
     state.frame      = -1;
-    state.views = state.same = state.own = state.gates = state.pending = 0;
+    state.views = state.same = state.own = state.gates = state.pending = state.shadows = 0;
+    state.passesSeen                                                                   = lighting::shadowPasses();
     Con_Printf("vr_debug_views: the views of the next %d frame(s)\n", state.framesLeft);
 }
 
@@ -248,7 +262,12 @@ extern "C" void VR_DebugViewTrace(int multiview)
         v.multiview = multiview != 0;
     }
     s.same += sameAs >= 0 ? 1 : 0;
-    Con_Printf("vr_debug_views: #%d %s: org %.1f %.1f %.1f ang %.1f %.1f %.1f, %dx%d scale %g%s\n",
+    // (R_SetupView's shadow-map pass came before this report)
+    const int  passes = lighting::shadowPasses();
+    const bool built  = passes != s.passesSeen;
+    s.shadows += passes - s.passesSeen;
+    s.passesSeen = passes;
+    Con_Printf("vr_debug_views: #%d %s: org %.1f %.1f %.1f ang %.1f %.1f %.1f, %dx%d scale %g%s%s\n",
                s.views,
                what,
                r_refdef.vieworg[0],
@@ -260,6 +279,7 @@ extern "C" void VR_DebugViewTrace(int multiview)
                r_refdef.vrect.width,
                r_refdef.vrect.height,
                static_cast<double>(r_refdef.scale),
-               sameAs >= 0 ? va(", SAME AS #%d", sameAs) : "");
+               sameAs >= 0 ? va(", SAME AS #%d", sameAs) : "",
+               built ? ", shadow maps drawn" : "");
     ++s.views;
 }

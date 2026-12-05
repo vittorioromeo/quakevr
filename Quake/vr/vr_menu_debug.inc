@@ -967,7 +967,7 @@ za::Vector<Item> pageDebugProfiling()
         command("List the Frame's Views", "vr_debug_views 1")
             .help("vr_debug_views 1: every scene view the next frame draws, in the console: what it is for (the window, a "
                   "splitscreen seat, an eye, the spectator camera, a view through a teleporter), where from, its size, "
-                  "and any drawn twice (vr_debug_views <frames> for more frames)."),
+                  "any drawn twice, and the views that drew the shadow maps (vr_debug_views <frames> for more frames)."),
         command("List the Frame's Render Passes", "vr_gl_passes 1")
             .help("vr_gl_passes 1: the next frame's framebuffer binds in the console, in order, each with the draws made "
                   "into it (and the profiler's scope at the bind with vr_profile on), the calls a tiler may end its render "
@@ -1212,6 +1212,7 @@ za::Vector<Item> pageDebugProfiling()
                   "shadow faces, by model, how many of them posed, and any drawn twice in one view, in the console."),
         row(opt::vr_shadow_setup_share),
         row(opt::vr_shadow_caster_cache),
+        row(opt::vr_shadow_once),
         command("Check Kept Light Casters", "vr_shadow_layered_check 20 casters")
             .help("vr_shadow_layered_check 20 casters: this frame's shadow maps drawn with each dynamic light's exact world "
                   "casters, then with the wider set kept for a moving light, 20 times each, timed, then read back and "

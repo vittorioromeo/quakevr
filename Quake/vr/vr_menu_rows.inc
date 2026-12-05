@@ -14458,6 +14458,11 @@ QVR_TOGGLE(vr_shadow_caster_cache,
            "vr_shadow_caster_cache: each dynamic light's world shadow casters kept between frames while it stays "
            "where they were collected for (a moving light's collected a little wider); off: collected again every "
            "frame. The same images either way.")
+QVR_TOGGLE(vr_shadow_once,
+           "Shadow Maps Once a Seat",
+           "vr_shadow_once: the shadow maps drawn once a frame for each splitscreen seat and shared by all its views "
+           "(both eyes, the spectator camera, the views through teleporters); off (a check): drawn again for each "
+           "view through a teleporter and for its camera after them, as before.")
 QVR_TOGGLE(vr_stereo_single,
            "Single-Pass Stereo (Experimental)",
            "vr_stereo_single: the opaque world, brush models and the models away from the eyes drawn once for both "

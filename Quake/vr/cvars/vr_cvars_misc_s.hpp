@@ -35,6 +35,7 @@ extern cvar_t vr_spacewarp_test;
 extern cvar_t vr_spacewarp_debug;
 extern cvar_t vr_shadow_setup_share;
 extern cvar_t vr_shadow_caster_cache;
+extern cvar_t vr_shadow_once;
 extern cvar_t vr_stereo_single;
 extern cvar_t vr_stereo_single_passes;
 extern cvar_t vr_stereo_single_ran;

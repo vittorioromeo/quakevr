@@ -10,6 +10,7 @@
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -352,6 +353,9 @@ struct GrassState
     float     walkerLeft{0.f}; // seconds it walks on (0: none)
 
     int                 uboFrame{-1};
+    int                 uboShadowPass{-1};     // lighting::shadowPasses() its dynamic lights' slots were filled at
+    int                 slotRefills{0};        // ... filled again for a later view (vr_grass_info)
+    int                 slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
     GrassUbo            ubo{};
     int                 lastSplats{0}; // the bend map's shapes splatted the last frame
     int                 lastActiveImpulses{0};
@@ -2116,6 +2120,7 @@ void fillLightStyles(GrassUbo& ubo)
 }
 
 void pileSplat(); // (vr_grass_test's still pile: below)
+void fillDlights(GrassUbo& ubo);
 
 void updateFrameUbo()
 {
@@ -2337,8 +2342,19 @@ void updateFrameUbo()
     ubo.burn0 = burnmap::uniform0();
     ubo.burn1 = burnmap::uniform1();
 
-    // Collect up to GRASS_MAX_DLIGHTS nearest active dynamic lights for live grass illumination
-    int dlCount = 0;
+    fillDlights(ubo);
+    fillLightStyles(ubo);
+}
+
+// Up to GRASS_MAX_DLIGHTS nearest active dynamic lights for live grass illumination, with their shadow slots: filled
+// with the frame's UBO, and again for a view after another shadow pass (shadowonce: a splitscreen seat's own pass, its
+// client's lights round its camera; the slots of the pass its views sample).
+void fillDlights(GrassUbo& ubo)
+{
+    state.uboShadowPass     = lighting::shadowPasses();
+    const glm::vec3 camPos  = portals::cameraOrigin();
+    const float     maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+    int             dlCount = 0;
     for (int i = 0; i < MAX_DLIGHTS && dlCount < GRASS_MAX_DLIGHTS; ++i)
     {
         const dlight_t& dl = cl_dlights[i];
@@ -2364,7 +2380,6 @@ void updateFrameUbo()
         ++dlCount;
     }
     ubo.params2.x = static_cast<float>(dlCount);
-    fillLightStyles(ubo);
 }
 
 // ---- Debug > Grass > Texture Marks (grassmarks): the texture under your aim and its mark's rows --------------------
@@ -2604,6 +2619,11 @@ void groutMask_f()
 void info_f()
 {
     ensureWhole(); // (the whole map's counts: grown on the CPU once a build)
+    Con_Printf(
+        "vr_grass_info: dynamic lights' shadow slots filled again for a view after another seat's shadow pass: %d "
+        "times, %d with other slots\n",
+        state.slotRefills,
+        state.slotRefillsChanged);
     {
         const StreamStats& s = state.stream;
         Con_Printf(
@@ -6420,6 +6440,14 @@ void draw()
         walkawayStep(static_cast<float>(state.lastUpdateTime - before));
         bendWatchStep();
         pileStep();
+    }
+    else if (state.uboShadowPass != lighting::shadowPasses())
+    {
+        // another seat's shadow pass since (its lights, its tiles)
+        const GrassUbo before = state.ubo;
+        fillDlights(state.ubo);
+        ++state.slotRefills;
+        state.slotRefillsChanged += ZA_MEMCMP(&before, &state.ubo, sizeof(before)) != 0 ? 1 : 0;
     }
 
     GLuint  uboBuf = 0;

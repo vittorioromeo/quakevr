@@ -25295,6 +25295,48 @@ across the view (with `vr_revolver_twirl_hand_open 0` too).
   gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
   the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
   vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.
+
+## shadowonce: the shadow maps drawn once a seat a frame, every view sampling them (branch agent/shadowonce, 2026-12-05)
+
+His ask (seatviews' open item): "ensure we are not doing any redundant or useless work". The shadow atlas
+(vr_lighting.cpp VR_RenderShadowMaps, from R_SetupView) was drawn again for every view through a teleporter (each round
+its own camera, culled to its frustum) and again for the camera's own view after them: start, VR mock, 8 passes a frame
+(2 eyes x 3 gates + 2 eyes), flat 4, flat 2 seats 7. A gate view's own selection also moved the lights' hysteresis
+(fades, holds) and the map lights' slots (their cached world depth drawn again) back and forth every frame.
+
+**Now (vr_shadow_once 1, default)**: one pass a seat a frame, at the seat's first view, sampled by all its views (both
+eyes, the spectator camera, the views through teleporters, single-pass stereo's). The pass is the camera's even when the
+first view is a gate's: its lights round `portals::cameraOrigin()`, the map lights' PVS from the camera's leaf (viewPVS),
+and when a gate view is drawn (the pass made inside one, or `portals::viewCount(0)` > 0) every face drawn (`cullToView`
+false: viewVisible, and the portal lights' frustum test, skipped); otherwise culled to the first view as before (the
+other eye within its 16-unit margin). A culled pass followed by a gate view in the same seat (a gate on the second eye's
+screen only) is made once more, unculled. Splitscreen seats keep a pass each (each has its own client's dlights and
+casters). `vr_shadow_once 0` (Debug > Profiling and Memory > Shadow Maps Once a Seat, a check) is the old way.
+Look: gate views now show the camera's shadowed lights (the same shadows as the room seen directly) instead of a set
+chosen round the gate's far side.
+
+**Grass's dynamic-light slots (lead 2)**: the grass's frame UBO took VR_DlightShadow's tiles once a frame, at the first
+view; a splitscreen seat 2 draws its own pass (other lights, other tiles), so seat 2's grass read seat 1's slots.
+Measured (flat 2 seats, e1m3, vr_grass_shadows 2, a test light): seat 2's slots differed from the frame's first view's in
+167 of 177 frames. Now `fillDlights` fills them again for a view after another pass (`lighting::shadowPasses()` changed),
+round that view's camera; `vr_grass_info` prints the count. (Gate views no longer differ: one pass a seat.)
+
+**vr_debug_views** marks the view that drew the shadow maps (", shadow maps drawn") and ends each frame with
+"N shadow-map passes"; vr_debug_views_test checks at most one a seat drawn.
+
+Passes a frame on start (vr_debug_views): VR 8 -> 1, flat 4 -> 1, flat 2 seats 7 -> 2.
+Timings (his game or another worker running: a busy machine, not --exclusive; 3 repeats, medians of the last
+vr_profile dump over 400 frames on start; "shadow maps" = its rows summed): VR mock shadow maps CPU/GPU 0.74/4.06 ->
+0.21/0.09 ms, frame 16.4/18.4 -> 10.4/10.4; flat 1 seat 0.38/2.21 -> 0.21/0.09, frame 5.7/8.5 -> 3.9/5.2; flat 2 seats
+0.87/2.04 -> 0.55/0.19, frame 16.8/14.0 -> 11.6/9.8 (frame numbers noisy). Remeasure: scratch/shadowonce_time.sh <r>,
+scratch/shadowonce_time_parse.py.
+
+Images: start, vr_shadow_once 1 vs 0 vs 1 again (full-size, pixels off by > 8): VR 551 vs repeat 8,880; flat 285 vs 269;
+flat 2 seats 8,681 vs 10,773; single-pass 8,646 vs 9,127: run-to-run noise (the gates' views included).
+
+Tests: seatviews_test.sh 207/0 (now with the shadow-pass check), vr_grass_test 84/0 (plain; and vr_stereo_single 1 with
+vr_grass_shadows 2), vr_rope_shadow_test 8/0, selfchecks (vr_multiview_check 107/0) PASS, gles_render_test 16/5 (the 5
+known dark-eye "both drew"). menu_paths.txt regenerated.
 ## saveloadfix: a scene's `spawn "Grunt"` is armed as on a map again (branch agent/saveloadfix, 2026-12-05)
 
 saveload_test.sh failed 0/6 on origin/next (the QC's "waterdrips scene not placed": its two grunts were not armed).
