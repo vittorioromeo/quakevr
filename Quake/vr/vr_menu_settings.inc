@@ -908,6 +908,15 @@ int aaRowsState()
         toggle("Parallax Mapping", "vr_parallax")
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
         grassRow(),
+        // (ambshafts, his request 2026-12-05: the ambient effects, one Off/Low/Medium/High row each)
+        header("Ambient"),
+        cycle("Light Shafts", vr_amb_shafts, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("Visible beams of light in the air under skylights and windows. Medium: also glows round torches and "
+                  "flames, cones under spot lights and a haze over lava; High: also round shots and explosions, and "
+                  "farther off. Off on the Quest as shipped. More: Debug > Tunables > Graphics > Ambient."),
+        cycle("Dust Motes", vr_amb_motes, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("Tiny specks of dust drifting in the light (the shafts, your torch's beam, round lamps), grey ash near "
+                  "fire and lava and after explosions. Low, Medium, High: more of them. Off on the Quest as shipped."),
         row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }
