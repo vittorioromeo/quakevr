@@ -1,0 +1,11 @@
+# spectator_third: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The spectator camera on the
+# desktop window in third person (vr_window.cpp placeThird; ROUND26 "specthird"; spectator_third_test.sh): the headset
+# stays first person, the window follows your body from behind and over the shoulder.
+title vrtesthall: the spectator camera in third person
+map vrtesthall
+start -1 -288 24 90
+god
+notarget
+cvar vr_window_view 2
+cvar vr_spectator_third 1
+hint Watch the desktop window: it shows you from behind and over the right shoulder while the headset stays first person. Walk, snap turn and back into a wall: it follows smoothly, swings round on a turn, and pulls in rather than going through the wall. Open the menu: the preview sits right of the bindings reminder with 3rd Person, FOV, HUD and Clean buttons over it.

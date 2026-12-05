@@ -78,7 +78,7 @@ inline constexpr Tunable vr_dw_lance_haptic_charge{"vr_dw_lance_haptic_charge", 
 inline constexpr Tunable vr_dw_lance_haptic_fire{"vr_dw_lance_haptic_fire", "0.9", tunableValue("0.9")};
 inline constexpr Tunable vr_dither_in_scene{"vr_dither_in_scene", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3235]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3243]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_doom_args = tunables[45];
 inline constexpr Tunable& vr_doom_attenuation = tunables[46];
 inline constexpr Tunable& vr_doom_focus_angle = tunables[47];

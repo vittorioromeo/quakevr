@@ -94,7 +94,9 @@ q3() { grep -qE "$1" <<<"$Q" && echo 1 || echo 0; }
 ix() { grep -qE "$1" <<<"$I" && echo 1 || echo 0; }
 check $(q3 '^bindpanel: headset panel on: quest3, pictures 2, callouts ([0-9]+), glyphs \1;') "Quest 3: both hands' pictures, every callout a glyph"
 check $(q3 '^bindpanel: callout [0-9]+ hand 1 "Trigger" glyph "quest_trigger_right" "') "Quest 3: the right trigger's callout, Kenney's Quest glyph"
-check $(q3 '^bindpanel: callout [0-9]+ hand 0 "X" glyph "quest_button_x" "') "Quest 3: the left hand's X"
+# (noreloadbtn b9e8ff401 unbound X, the left hand's reload: no callout for it; Y, Previous weapon, is the left face button's.)
+check $(q3 '^bindpanel: callout [0-9]+ hand 0 "Y" glyph "quest_button_y" "') "Quest 3: the left hand's Y"
+check $(q3 '^bindpanel: callout [0-9]+ hand 0 "X" ' | sed 's/1/x/;s/0/1/;s/x/0/') "Quest 3: no callout for the unbound X"
 check $(ix '^bindpanel: headset panel on: index, pictures 2, callouts ([0-9]+), glyphs \1;') "Index: both hands' pictures, every callout a glyph"
 check $(ix '^bindpanel: callout [0-9]+ hand 1 "Trigger" glyph "index_rt" "') "Index: the right trigger, Kenney's Index glyph"
 check $(grep -q "(missing)" "$S/run_vr.log" && echo 0 || echo 1) "no glyph missing"
