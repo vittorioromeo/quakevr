@@ -3395,6 +3395,7 @@ int lookOf(const entity_t* e, view::SkinLook& look)
                                static_cast<float>(v[calNailLight]) / 255.f};
     look.nailGloss = static_cast<float>(v[calNailGloss]) / 255.f;
     look.bare      = v[calBracers] == 0;
+    look.slot      = owner - 1; // (clothhue: his colour's)
     return kind;
 }
 

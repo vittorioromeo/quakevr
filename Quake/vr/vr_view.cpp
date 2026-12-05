@@ -5935,6 +5935,11 @@ int viewLookOf(const entity_t* e, SkinLook& look)
     return mpavatar::lookOf(e, look); // (another player's hands and body: his own look)
 }
 
+int lookOf(const entity_t* e, SkinLook& look)
+{
+    return viewLookOf(e, look);
+}
+
 int skinTone(const entity_t* e, float tone[4])
 {
     SkinLook        look;

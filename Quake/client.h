@@ -280,6 +280,8 @@ typedef struct
 	int			qvr_playerhue[MAX_SCOREBOARD];	// splitmenu2: each player's Player Effects Hue byte as sent with his place, + 1 (0: none; vr_playercolour.hpp)
 	int			qvr_playersat[MAX_SCOREBOARD];	// fxhsl: ... and his Player Effects Saturation and Lightness bytes, + 1 (0: none,
 	int			qvr_playerlight[MAX_SCOREBOARD];	// his defaults: an older server's QVR_SVC_PLAYERPOS; vr_playercolour.hpp)
+	int			qvr_playerflags[MAX_SCOREBOARD];	// clothhue: his colour's flags (QVR_SVC_PLAYERCOLOURS), + 1 (0: none: an older server's, drawn as before)
+	int			qvr_teammode;	// clothhue: 1 the server's game is a team game (deathmatch with teamplay): colours by team (vr_playercolour.hpp)
 	int			qvr_playerscheme[MAX_SCOREBOARD];	// nameicons: each player's control scheme as sent with his place (0: none; vr_playerscheme.hpp)
 	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
 	// QVR END
@@ -467,6 +469,7 @@ int VR_MenuSeatMay (void);					// the current seat may open or shut the menu (no
 void VR_MenuSeatNote (void);				// after a key or a command: the menu just opened is the current seat's
 void VR_PlayerColourSignon (void);			// splitmenu2: CL_SignonReply: _cl_color made from the seat's hue before it is sent (vr_playercolour.cpp)
 int VR_PlayerColourOf (float hue, float saturation, float lightness);	// ... the colours (shirt * 16 + pants) a player colour makes (fxhsl; the Setup menu's preview)
+int VR_PlayerTeamRow (void);	// clothhue: a team game: the current seat's team (its trousers' row, 0-15), else -1
 void VR_MenuSetupColourDraw (int x, int y);		// colorrow: Setup's Colour row: its swatch and values (vr_menu.cpp)
 void VR_MenuSetupColourPop (void);			// colorpop: ... its colour pop-up opened (vr_menu_colourpop.inc)
 int VR_MenuColourPopKey (int key);			// colorpop: the pop-up open: the key is its (1)

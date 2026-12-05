@@ -2441,15 +2441,18 @@ void M_MultiPlayer_Mousemove (float cx, float cy)
 // 2026-12-05: "a single item instead of three items per customizable colors"): one Colour row, the Options pages' colour
 // row (vr_menu_colour.inc: a swatch and "H 60, S 1.00, L 0.50"); Enter, A or a click opens the colour pop-up on its
 // Hue, Saturation and Lightness, set at once (the cvars of the menu's seat); the names still with Accept Changes.
-int		setup_cursor = 3;
-int		setup_cursor_table[] = {40, 56, 144, 164};
+// clothhue: the Clothes row (vr_player_clothes_colour, set at once) under it; in a team game a line under Accept says the
+// team's colour is drawn instead (VR_PlayerTeamRow), the preview in it.
+int		setup_cursor = 4;
+int		setup_cursor_table[] = {40, 56, 144, 158, 178};
 
 char	setup_hostname[16];
 char	setup_myname[16];
 
-#define	NUM_SETUP_CMDS	4
+#define	NUM_SETUP_CMDS	5
 #define	SETUP_COLOUR_ROW	2	// the Colour row
-#define	SETUP_ACCEPT_ROW	3
+#define	SETUP_CLOTHES_ROW	3	// the Clothes row (clothhue)
+#define	SETUP_ACCEPT_ROW	4
 #define	SETUP_SWATCH_X	116	// its swatch's left, its values right of it (vr_menu.cpp VR_MenuSetupColourDraw)
 // QVR END
 
@@ -2483,8 +2486,13 @@ void M_Setup_Draw (void)
 	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW], "Colour");
 	VR_MenuSetupColourDraw (SETUP_SWATCH_X, setup_cursor_table[SETUP_COLOUR_ROW]);
 
+	M_Print (64, setup_cursor_table[SETUP_CLOTHES_ROW], "Clothes in colour"); // clothhue
+	M_DrawCheckbox (SETUP_SWATCH_X + 92, setup_cursor_table[SETUP_CLOTHES_ROW], Cvar_VariableValue ("vr_player_clothes_colour") != 0.f);
+
 	M_DrawTextBox (64, setup_cursor_table[SETUP_ACCEPT_ROW]-8, 14, 1);
 	M_Print (72, setup_cursor_table[SETUP_ACCEPT_ROW], "Accept Changes");
+	if (VR_PlayerTeamRow () >= 0) // clothhue: a team game: the team's colour over his
+		M_PrintWhite (24, setup_cursor_table[SETUP_ACCEPT_ROW] + 16, "Team game: you wear your team's colour");
 	// QVR END
 
 	p = Draw_CachePic ("gfx/bigbox.lmp");
@@ -2492,8 +2500,9 @@ void M_Setup_Draw (void)
 	p = Draw_CachePic ("gfx/menuplyr.lmp");
 	// QVR BEGIN: splitmenu2, fxhsl: shirt and pants of the player's colour
 	{
-		const int colours = VR_PlayerColourOf (Cvar_VariableValue ("vr_player_hue"), Cvar_VariableValue ("vr_player_saturation"),
-			Cvar_VariableValue ("vr_player_lightness"));
+		const int team = VR_PlayerTeamRow (); // clothhue: a team game's: his team's
+		const int colours = team >= 0 ? team * 16 + team : VR_PlayerColourOf (Cvar_VariableValue ("vr_player_hue"),
+			Cvar_VariableValue ("vr_player_saturation"), Cvar_VariableValue ("vr_player_lightness"));
 		M_DrawTransPicTranslate (172, 72, p, colours >> 4, colours & 15);
 	}
 	// QVR END
@@ -2539,6 +2548,16 @@ void M_Setup_Key (int k)
 		break;
 
 	// QVR: colorrow: (was left and right stepping the colour's rows: its settings are the pop-up's)
+	// QVR BEGIN: clothhue: the Clothes row's left and right turn it over
+	case K_LEFTARROW:
+	case K_RIGHTARROW:
+		if (setup_cursor == SETUP_CLOTHES_ROW)
+		{
+			M_ThrottledSound ("misc/menu3.wav");
+			Cvar_SetValue ("vr_player_clothes_colour", Cvar_VariableValue ("vr_player_clothes_colour") != 0.f ? 0.f : 1.f);
+		}
+		break;
+	// QVR END
 
 	case K_ENTER:
 	case K_KP_ENTER:
@@ -2551,6 +2570,12 @@ void M_Setup_Key (int k)
 		if (setup_cursor == SETUP_COLOUR_ROW)
 		{
 			VR_MenuSetupColourPop ();
+			return;
+		}
+		if (setup_cursor == SETUP_CLOTHES_ROW) // clothhue: Enter, A or a click turns it over
+		{
+			M_ThrottledSound ("misc/menu3.wav");
+			Cvar_SetValue ("vr_player_clothes_colour", Cvar_VariableValue ("vr_player_clothes_colour") != 0.f ? 0.f : 1.f);
 			return;
 		}
 		// QVR END

@@ -22,6 +22,7 @@ namespace qvr::sights
 {
 
 void init(); // vr_sight_front_test: the front post table against the models' skins and the colours they upload with
+void colourChanged(); // the player's colour as drawn changed without a setting (clothhue: his team's): the skins again
 
 // The sight indices of the skin of `name` (a model's path, or a skin texture's name "progs/x.mdl:frame0"): the fire
 // palette (224..239, 252, 253), or on a lava-sighted skin (the nail pistol's lava look: its lava glows in the fire

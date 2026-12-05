@@ -45,10 +45,35 @@ void                    send(); // the current seat's client, each move: its col
 [[nodiscard]] float hueOfByte(int b);    // ... read back (-1: none)
 [[nodiscard]] int   satByteOf(float s);
 [[nodiscard]] int   lightByteOf(float l);
-[[nodiscard]] float satOfByte(int b);                  // (none: 1)
-[[nodiscard]] float lightOfByte(int b);                // (none: 0.5)
-[[nodiscard]] bool  slotColour(int slot, Colour& out); // the client: a player's colour as sent with his place
-void                report();                          // vr_mp_avatars: "mp_pcolour:" lines (mp_test.py)
-void                init();                            // the "vr_hue" client command, the test
+[[nodiscard]] float satOfByte(int b);                 // (none: 1)
+[[nodiscard]] float lightOfByte(int b);               // (none: 0.5)
+[[nodiscard]] bool slotColour(int slot, Colour& out); // the client: a player's colour as drawn (his team's in a team game)
+void report();                                        // vr_mp_avatars: "mp_pcolour:" lines (mp_test.py)
+void init();                                          // the "vr_hue" client command, the test
+
+// clothhue (his words 2026-12-05: "an option, on by default, that changes the hue of the player model's clothes to
+// match the player color ... especially important in multiplayer to easily recognize players"; and "in team-based modes
+// (e.g. team deathmatch) the player colors (including hud and clothes) are forced to the respective team's colors"):
+//   - vr_player_clothes_colour (per player, default 1): his body's clothes -- the texels of the colour map's shirt and
+//     trousers rows, 1 and 6, on Quake VR's body (its skins' palette colours) and on id's player.mdl -- dyed his colour
+//     (the humanoids' recolour, vr_humlook.cpp's player key; their own shading kept), as every player sees him: his own
+//     body (and its mirror copy), the other players' bodies (seats too), their dead bodies. Off: the colour map's row.
+//   - the server sends every player's colour and flag in every game, deathmatch too (QVR_SVC_PLAYERCOLOURS, when one
+//     changes and to a joining client; "vr_hue <h> <s> <l> <clothes>"; QVR_NET_VERSION 57); a demo without it: none.
+//   - a team game (deathmatch with teamplay, the server's): each player's colour is his team's, the team being his
+//     trousers' row as the server has it (Quake's own: teamplay's team is the pants colour; the rogue team modes set it
+//     too): his effects, his marker, his clothes (dyed whatever his flag), on every client and seat alike. His own
+//     colour is kept and comes back outside one.
+[[nodiscard]] bool   teamGame();                 // the client: its server's game a team game
+[[nodiscard]] Colour teamColourOfRow(int row);   // a team's colour (its trousers' row 0-15)
+[[nodiscard]] bool   ownTeamColour(Colour& out); // the current seat's team's colour (a team game), else false
+[[nodiscard]] Colour ownDrawn();                 // the current seat's colour as drawn (its team's, or own())
+[[nodiscard]] bool   clothesOf(int slot);        // a player's clothes flag as sent (none: false)
+// The alias instance's recolour rows of a player's body (vraliasinstance_t's recolor; the humlook dye): true when `e`
+// is a player's body (his, another player's, a dead one; id's player.mdl in a player's colours) whose clothes are dyed.
+[[nodiscard]] bool clothesRows(const struct entity_s* e, float rows[4][4]);
+void               serverFrame();                         // the server: every colour, sent when one changed
+void               serverWriteAll(struct sizebuf_s* msg); // ... to a joining client
+void               parseColours();                        // the client: QVR_SVC_PLAYERCOLOURS
 
 } // namespace qvr::playercolour
