@@ -2331,7 +2331,9 @@ void goto_f()
     }
     glm::vec3 at, ang;
     viewOf(st.webs[static_cast<za::SizeT>(i)], at, ang);
-    Cbuf_AddText(va("setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
+    // (inserted, not added: from a script or a scene the rest of its lines are already queued, and an added setpos ran
+    // only after them all)
+    Cbuf_InsertText(va("setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
     cl.viewangles[PITCH] = ang.x; // (the flat screen's view turned to it too)
     cl.viewangles[YAW]   = ang.y;
     Con_Printf("vr_amb_webs_goto: a %s web at (%.0f %.0f %.0f)\n",
