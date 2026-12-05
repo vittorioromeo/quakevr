@@ -23332,3 +23332,40 @@ His approved design (brief grassv2, 2026-12-05): A) a bend map, B) streamed gene
   MAX_INSTANCES guard), matchedTextures' blade counts and landTufts (vr_grass_info, the tufts check), and the single VBO
   (draw's per-chunk attribute pointers: per-chunk buffers or a pool fit as is). Those need a "grow these chunks now"
   path for the tests and goto (or samples from pass 1). The bend map (A) already covers the whole draw distance.
+
+## grasssound: rustles moving through grass, a soft crush landing or lying on it (branch agent/grasssound, 2026-12-05)
+
+His words: "Can you add subtle sounds when crushing grass and moving through it?" `Quake/vr/vr_grasssound.cpp` (called
+from the view's effects once a frame, beside goresound), all client side: each client hears what it sees, no network
+traffic (the grass is the client's own and the same for everyone; things are the client's entities and their networked
+moves, you and your hands the client's own).
+- How much grass: `grass::densityAt(p, above)` (vr_grass.cpp, a read-only query on the grass index: the faces over p's
+  chunk, p inside one's polygon and between 6 under and `above` over its plane): its mark's density x its keep x its
+  band's share (e1m3's turf: 0.45); 0 on a bare floor, grout weeds (a tiled floor does not rustle), under water, with
+  grass Off. `grass::landSpot` (the widest flat turf face's middle) is the test's spot.
+- Rustles: you (your feet's move along the floor in the frame, the stick's and the room's, on the ground), each hand
+  (low enough: under vr_grass_blade_max x Grass Height over the turf) and every alias entity (monsters, players, props,
+  gibs, bodies; speed from its last two networked origins): one each `vr_grass_sound_stride` units moved through grass
+  (hands `_hand_stride`; a big thing's stride x its size), at most one per thing each `_gap` s, nothing under
+  `_min_speed` (hands `_hand_speed`). Volume: `_walk_vol` at `_walk_speed` to `_run_vol` at `_run_speed` (hands
+  `_hand_vol`), times the grass's density: e1m3 walking 0.054 at 200 u/s, running 0.08 (your steps there: 0.2 / 0.3).
+- Crushes: you landing (onground again after falling faster than `_crush_speed`), your eyes under `_lie_height` over
+  your feet on grass (once; again after rising 8 over it), an entity's networked fall stopping (its downward speed under
+  0.35 of the last) with its bottom within 4 units of the turf (a scrag swooping low: not), weight by its size (a gib 0.3,
+  a crate 1). Debris from explosions and gibs crunch too (quietly, 0.02-0.05).
+- Playback: `S_StartSoundPitch` on entity 0 (any free channel), attenuation 2 (rustle) / 1.5 (crush), pitch within 0.8 x
+  vr_snd_pitch_jitter, never the same take twice running, at most `_max` (4) at once (a nearer one takes the farthest's
+  place), none past 1000 units.
+- Sounds: synthesised by `Misc/quakevr/make_grass_sounds.py` (rustle1..5: band-passed hiss swelling and dying with tiny
+  high ticks, 0.30-0.40 s, loudest 50 ms -20 dBFS; crush1..4: a crunch, stalk snaps, a low pat, 0.27-0.33 s, -17 dBFS;
+  the monsters' boots are -15), 152 KB in `quakevr/sound/vr/grass/`. Nothing downloaded (SOUNDS_OURS.md, "Grass").
+- Settings: Grass Sounds (vr_grass_sound, Advanced Settings > Graphics > Grass, on); Debug > Tunables > Sound > Grass
+  (volume, per source on/off, the speeds, strides, gap, at once, crush); Debug > Grass > Grass: Print Sound Events
+  (vr_grass_sound_debug: each one with its source, model, place, grass, speed, volume, and the dropped ones).
+- Test: `vr_grass_sound_test [map]` (e1m3): the decisions on their own (walk 3 / run 5 rustles a second, louder running,
+  under your steps, standing and shifting silent, bare floor silent, a hand low 120 u/s rustles, over the tops or
+  resting silent, a grunt walking, a ragdoll, crate and gib falling (the gib softer), a slow settle and a fall on the bare
+  floor silent, Grass Sounds off and grass Off silent), then you walking a second on the grass (+forward: 4 rustles) and
+  standing (0), then a grunt and a crate spawned by you, their events printed (not checked). 23 passed, 0 failed.
+- A first version walked `cl_visedicts` from the view's effects: it crashed reading a -1 pointer (the list at that point
+  holds the view's own models and is last frame's); the entities themselves (`msgtime == cl.mtime[0]`) are read instead.
