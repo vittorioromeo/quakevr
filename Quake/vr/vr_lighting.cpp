@@ -2744,6 +2744,11 @@ void lighting::dlightRig(const dlight_t* dl)
     }
 }
 
+unsigned int lighting::shadowAtlasTexture()
+{
+    return atlas.tex ? atlas.tex : noAtlas.tex;
+}
+
 void lighting::dlightNoShadow(const dlight_t* dl)
 {
     const za::PtrDiffT index = dl - cl_dlights;
