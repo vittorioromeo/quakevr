@@ -24638,9 +24638,33 @@ when the flashlight is on"; sky shafts "can cross each other ... shouldn't they 
   e1m5 23/0, e2m1 20/0 (no torch), e1m4 23/0; vr_stereo_single 1 23/0, -glescompat -glesclipcontrol 23/0;
   vr_multiview_check 106/0; tunables_test 15/0; menu paths regenerated (also picked up next's revolver rows).
 - Shots: qvr-kit/review/amb_shafts2/ (before/after at the same spots: e1m5 dome VR and flat, e2m1, e1m5 motes; the
-  beam's square specks on e1m3). Scene `ambshafts2_sky_e1m5`. Cost not re-measured: the beam now draws its tiles'
-  motes (Medium up to ~2,000 instances, most outside the cone and dropped in the vertex shader; High ~9,000 in the
-  test), a few hundredths of a ms by the earlier per-instance cost; worth a --exclusive check.
+  beam's square specks on e1m3). Scene `ambshafts2_sky_e1m5`.
+- **Cost** (coordinator's ask; flatprof's method: release-lto, `run.sh --exclusive`, `-flatscreenmode` 3440x1440,
+  `-RealTime`, paced 90 Hz with fixed frames, 300-frame vr_bench windows after 90 settling, medians of 3 runs, RTX 4090;
+  driver `scratch/as2_prof.py`, table `as2_table.py`, results kit/benchresults/as2base, as2now2). e1m3 at the beam
+  scene's spot, your torch lit and swept (+right at 90 deg/s through every window); e1m5 in the domed sky room. Base
+  origin/next 8ccef7fb5, the same tree rebuilt. CPU busy p50 / GPU 3D p50, ms (default = shafts and motes Medium):
+
+  | window | next CPU / GPU | ambshafts2 CPU / GPU |
+  |---|---|---|
+  | e1m3 default | 1.614 / 1.612 | 1.613 / 1.591 |
+  | e1m3 motes Off | 1.678 / 1.590 | 1.574 / 1.572 |
+  | e1m3 motes High | 1.813 / 1.539 | 1.825 / 1.620 |
+  | e1m3 shafts Off | 1.678 / 1.549 | 1.699 / 1.584 |
+  | e1m3 shafts High | 1.595 / 1.605 | 1.670 / 1.614 |
+  | e1m5 default | 2.639 / 2.167 | 2.603 / 1.919 |
+  | e1m5 motes Off | 2.600 / 2.177 | 2.617 / 1.920 |
+  | e1m5 motes High | 2.531 / 2.169 | 2.610 / 1.914 |
+  | e1m5 shafts Off | 2.655 / 1.874 | 2.618 / 1.875 |
+  | e1m5 shafts High | 2.689 / 2.196 | 2.760 / 1.942 |
+
+  Noise about +-0.1 CPU, +-0.03 GPU. Default against Off: motes +0.04 CPU / +0.02 GPU in the swept beam, shafts
+  +0.045 GPU in e1m5's dome (next: +0.29 GPU there: its crossing shafts filled the screen; now 14 parallel ones).
+  High: motes in the swept beam +0.08 GPU over next (the beam's ~9,000 tile instances, most dropped in the vertex
+  shader), the same High CPU step as next (+0.2, next's too); not trimmed (under 0.3 GPU / 0.2 CPU at default, High
+  close to next). Found and fixed on the way: the speed probe ran every frame (thousands of motes mirrored on the CPU:
+  default motes cost +0.28 CPU, High +0.45 in the first run); it now runs only while asked (its Debug line on screen,
+  `vr_amb_motes_speed_info`, the test), 0.5 s each time; vr_amb_shafts_test e1m5 23/0 after it.
 ## flathand3: the button hand strafing along a row stays out and glides, never back to the chest (branch agent/flathand3, 2026-12-05)
 
 His flat note 2026-12-05: strafing along vrstart's campaign buttons "the hand will appear a bit jittery"; "when the
