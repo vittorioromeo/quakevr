@@ -2424,9 +2424,10 @@ void write(sizebuf_t* msg, int num, const Rope* r, bool withRest)
     }
 }
 
-[[nodiscard]] int writeSize(const Rope& r)
+[[nodiscard]] int writeSize(const Rope& r, bool withRest)
 {
-    return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12 + (r.loose ? 7 : 0) + 5 + 4 * static_cast<int>(r.rest.size());
+    return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12 + (r.loose ? 7 : 0) +
+           (withRest ? 5 + 4 * static_cast<int>(r.rest.size()) : 0);
 }
 
 void send(int num, Rope& r)
@@ -2441,14 +2442,14 @@ void send(int num, Rope& r)
         changed = glm::length(r.p[i] - r.sent[i]) > sentMoved;
     }
     const bool due = sv.qcvm.time - r.sentAt >= refreshTime || sv.qcvm.time < r.sentAt;
-    if ((!changed && !due) || sv.datagram.cursize + writeSize(r) > MAX_DATAGRAM - 64)
-    {
-        return;
-    }
     // (chainbunch3) its rest lengths with it when they changed, every refreshTime (a lost datagram, a late joiner) and
     // with an asleep rope's last sends
     const bool withRest = r.restSent != r.rest || r.asleep || sv.qcvm.time - r.restSentAt >= refreshTime ||
                           sv.qcvm.time < r.restSentAt;
+    if ((!changed && !due) || sv.datagram.cursize + writeSize(r, withRest) > MAX_DATAGRAM - 64)
+    {
+        return;
+    }
     write(&sv.datagram, num, &r, withRest);
     VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
     r.sent   = r.p;
@@ -10107,7 +10108,7 @@ void serverWriteAll(sizebuf_t* msg)
     }
     for (auto& kv : ropes)
     {
-        if (msg->cursize + writeSize(kv.second) < msg->maxsize - 64)
+        if (msg->cursize + writeSize(kv.second, true) < msg->maxsize - 64)
         {
             write(msg, kv.first, &kv.second, true);
         }
