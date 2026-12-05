@@ -139,6 +139,7 @@ struct Stats
     const char* sunFrom{"default"};  // where from: "worldspawn", "a _sun light", "default" (Sky: Sun Yaw, Slant)
     int         unlitWindows{0};     // sky openings the sun does not shine through (no shaft)
     int         drawnSources{0}, drawnGlows{0}, drawCalls{0}, views{0};
+    int         volumeDrawn{0};  // views the sun volume was drawn in (since the build)
     double      cpuMs{0.0};      // the last frame's (volumes and the draws' CPU side)
     double      cpuMsFrame{0.0}; // being summed for this frame
     za::U64     hash{0};         // the placed geometry's
@@ -1354,6 +1355,7 @@ void drawShafts()
         if (sunvol::draw(glm::vec3{1.f, 0.93f, 0.8f} * k, far, distances))
         {
             ++calls;
+            ++state.stats.volumeDrawn;
         }
     }
     GL_UseProgram(glprogs.amb_shafts);
@@ -1774,11 +1776,30 @@ void testFrame()
             {
                 Con_Printf("%s: %s has no torch: the torch checks skipped\n", TEST_NAME, state.testMap);
             }
-            state.testHash   = s.hash;
-            state.builtModel = nullptr; // made again: the same
+            state.testHash          = s.hash;
+            const za::U64 sunHash   = sunvol::stats().hash;
+            const double  sunBakeMs = sunvol::stats().bakeMs;
+            state.builtModel        = nullptr; // made again: the same
             ensureBuilt();
             testCheck(state.stats.hash == state.testHash, "the shafts differ when made again");
             testCheck(state.stats.buildMs < 250.0, "the build took over 250 ms");
+            {
+                // shafts3: the sun volume baked, lit, the same when made again, its strongest shaft lit.
+                const sunvol::Stats& v = sunvol::stats();
+                Con_Printf("%s: sun volume %dx%dx%d, %d lit cells, baked in %.1f ms, hash %016llx (again %016llx)\n",
+                           TEST_NAME,
+                           v.nu,
+                           v.nv,
+                           v.nw,
+                           v.litCells,
+                           sunBakeMs,
+                           static_cast<unsigned long long>(sunHash),
+                           static_cast<unsigned long long>(v.hash));
+                testCheck(v.litCells > 0, "the sun volume has no light");
+                testCheck(v.hash == sunHash, "the sun volume differs when baked again");
+                testCheck(sunBakeMs < 200.0, "the sun volume's bake took over 200 ms");
+                testCheck(v.hasBest && sunvol::sample(v.best) > 0.25f, "the sun volume's strongest shaft is not lit");
+            }
             {
                 // ambshafts2: every sky shaft goes the map's one sun way (none crosses another).
                 int   sky = 0, off = 0;
@@ -1831,7 +1852,7 @@ void testFrame()
                        motes::lastDrawn(),
                        motes::lastDraws(),
                        state.stats.cpuMs);
-            testCheck(state.stats.drawnSources > 0, "no shaft drawn beside a sky shaft");
+            testCheck(state.stats.drawnSources > 0 || state.stats.volumeDrawn > 0, "no shaft drawn beside a sky shaft");
             testCheck(state.probeSamples > 0, "the shafts reached no pixel");
             testCheck(!state.frameVolumes.empty(), "no lit volume beside a sky shaft");
             testCheck(motes::lastDrawn() > 0, "no dust motes in the sky shaft");
@@ -1961,6 +1982,7 @@ void testFrame()
             }
             testCheck(state.stats.drawCalls == 0 && state.stats.drawnSources == 0, "Off still draws");
             testCheck(state.vbo == 0 && state.sources.empty(), "Off keeps its buffer");
+            testCheck(!sunvol::ready(), "Off keeps its sun volume");
             testCheck(state.frameVolumes.empty() && motes::lastDrawn() == 0, "Off still lights motes");
             testCheck(state.stats.cpuMs < 0.01, "Off still costs CPU time");
             testEnd();
