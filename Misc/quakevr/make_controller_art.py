@@ -482,12 +482,64 @@ def drawn_glyph(path, text, shape=None):
     img.resize((64, 64), Image.LANCZOS).save(path, optimize=True)
 
 
+# keycaps (his note 2026-12-05): a mouse button named in a text ("Mouse 4") gets a mouse with that button dark, in the
+# drawn glyphs' style (a light body, a dark outline); the side buttons (4: the back one, 5: the front one) on its left
+# side, the wheel's turn an arrow by it. Quake/vr/vr_bindsetup.cpp's mouseGlyphs names the files.
+MOUSE_BUTTONS = ('left', 'right', 'middle', 'm4', 'm5', 'wheelup', 'wheeldown')
+
+
+def drawn_mouse(path, button):
+    s = 64 * SS
+    light, dark = (238, 238, 238, 255), (40, 40, 44, 255)
+    side = button in ('m4', 'm5')
+    wheel = button.startswith('wheel')
+    x0 = 18 if side else 10 if wheel else 14  # the body: 36 wide, 56 tall
+    body = [x0 * SS, 4 * SS, (x0 + 36) * SS, 60 * SS]
+    split = 27 * SS  # the buttons' lower edge
+    mid = (x0 + 18) * SS
+    img = Image.new('RGBA', (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    if side:  # (under the body: their outer half shows)
+        for b, y in (('m5', 22), ('m4', 34)):
+            d.rounded_rectangle([(x0 - 9) * SS, y * SS, (x0 + 4) * SS, (y + 9) * SS], radius=3 * SS,
+                                fill=dark if b == button else light, outline=dark, width=3 * SS)
+    d.rounded_rectangle(body, radius=17 * SS, fill=light)
+    # The button pressed: its part of the body, dark.
+    region = {'left': [0, 0, mid, split], 'right': [mid, 0, s, split]}.get(button)
+    if region:
+        mask = Image.new('L', (s, s), 0)
+        ImageDraw.Draw(mask).rounded_rectangle(body, radius=17 * SS, fill=255)
+        part = Image.new('L', (s, s), 0)
+        ImageDraw.Draw(part).rectangle(region, fill=255)
+        from PIL import ImageChops
+        img.paste(Image.new('RGBA', (s, s), dark), (0, 0), ImageChops.multiply(mask, part))
+    d.rounded_rectangle(body, radius=17 * SS, outline=dark, width=3 * SS)
+    d.line([(x0 * SS, split), ((x0 + 36) * SS, split)], fill=dark, width=3 * SS)
+    d.line([(mid, 4 * SS), (mid, split)], fill=dark, width=3 * SS)
+    pressed = button in ('middle', 'wheelup', 'wheeldown')
+    d.rounded_rectangle([mid - 4 * SS, 9 * SS, mid + 4 * SS, 22 * SS], radius=4 * SS,
+                        fill=dark if pressed else light, outline=dark, width=3 * SS)
+    if wheel:  # the turn: an arrow right of the body
+        ax, up = (x0 + 46) * SS, button == 'wheelup'
+        tip, base = (8 if up else 30) * SS, (20 if up else 18) * SS
+        d.polygon([(ax, tip), (ax + 8 * SS, base), (ax - 8 * SS, base)], fill=dark)
+        d.rectangle([ax - 3 * SS, min(base, 28 * SS) if up else 8 * SS, ax + 3 * SS, 28 * SS if up else base],
+                    fill=dark)
+    img.resize((64, 64), Image.LANCZOS).save(path, optimize=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kenney', help="Kenney's Input Prompts zip (CC0): its Default glyphs are copied")
+    ap.add_argument('--mouse-only', action='store_true', help='write only the mouse glyphs (drawn_mouse_*)')
     args = ap.parse_args()
     os.makedirs(OUT_PICS, exist_ok=True)
     os.makedirs(OUT_GLYPHS, exist_ok=True)
+    for b in MOUSE_BUTTONS:
+        drawn_mouse(os.path.join(OUT_GLYPHS, f'drawn_mouse_{b}.png'), b)
+    if args.mouse_only:
+        print(f'{len(MOUSE_BUTTONS)} mouse glyphs')
+        return
 
     rows = []  # (art, hand, button, u, v, name, glyph)
     used_kenney = set()

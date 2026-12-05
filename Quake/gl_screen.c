@@ -361,6 +361,7 @@ static void SCR_DrawCenterString (seathud_t *hud) //actually do the drawing
 	int		j;
 	int		x, y;
 	int		remaining;
+	int		capx; // QVR: keycaps: the cap's left (its start mark's), -1 none
 	float	alpha, forcedalpha;
 
 	GL_SetCanvas (CANVAS_MENU); //johnfitz
@@ -402,8 +403,23 @@ static void SCR_DrawCenterString (seathud_t *hud) //actually do the drawing
 			if (start[l] == '\n')
 				break;
 		x = (320 - l*8)/2;	//johnfitz -- 320x200 coordinate system
+		capx = -1; // QVR: keycaps
 		for (j=0 ; j<l ; j++, x+=8)
 		{
+			// QVR BEGIN: keycaps (VR_ExpandMessageTokens' marks round a key's label: its cap's sides, vr_ctrlicons.hpp)
+			if (start[j] == 1)
+			{
+				capx = x;
+				continue;
+			}
+			if (start[j] == 2)
+			{
+				if (capx >= 0)
+					VR_DrawKeyCap2D (capx, y, (x + 8 - capx) / 8, alpha);
+				capx = -1;
+				continue;
+			}
+			// QVR END
 			Draw_Character (x, y, start[j]);	//johnfitz -- stretch overlays
 			if (!remaining--)
 				return;

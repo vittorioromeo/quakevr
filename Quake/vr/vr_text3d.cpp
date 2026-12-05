@@ -1399,6 +1399,24 @@ void drawBoardImage(gfx::RenderTarget& target,
         gfx::draw2D::text(x, static_cast<float>(top + 8 * static_cast<int>(i)), 8.f, line.cStr());
     }
     gfx::draw2D::color(glm::vec4{1.f});
+    // keycaps: each key's cap round its label, in the text's phosphor (through the CRT shader as the letters are).
+    for (int k = 0; k < shownIcons.capCount; k++)
+    {
+        const ctrlicons::Cap& cap = shownIcons.caps[k];
+        if (cap.line >= static_cast<int>(textLines.size()))
+        {
+            continue;
+        }
+        const za::SizeT len = textLines[static_cast<za::SizeT>(cap.line)].size();
+        const float x = static_cast<float>(boardPad) +
+                        8.f * (indent(align, static_cast<za::SizeT>(columns), len) + static_cast<float>(cap.column));
+        ctrlicons::CapRect r[ctrlicons::capRectCount];
+        ctrlicons::capRects(x, static_cast<float>(top + 8 * cap.line), cap.columns, r);
+        for (const ctrlicons::CapRect& c : r)
+        {
+            gfx::draw2D::fill(c.x, c.y, c.w, c.h, glm::mix(face, text, c.shade));
+        }
+    }
     // (ctrlicons: the icons' room left empty here: each icon is drawn over the face, faceIcons, not through the CRT
     // shader, whose glow blurred them; his VR note 2026-12-05, wuicrisp.)
     gfx::end2D();

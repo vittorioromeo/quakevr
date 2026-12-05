@@ -1752,6 +1752,7 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
         {
             const char* key = r.keys[s];
             k += r.glyphs[s] ? BindPanelMenu::glyph + 0.5f : key[0] ? static_cast<float>(ZA_STRLEN(key)) + 1.f : 0.f;
+            k += r.icons[s] && !r.glyphs[s] ? BindPanelMenu::glyph + 0.25f : 0.f; // (keycaps: a mouse button's icon)
         }
         float& labelOf     = r.minor ? labelMinor : labelMain;
         float& keysOf      = r.minor ? keysMinor : keysMain;
@@ -1864,7 +1865,10 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
         for (int slot = 0; slot < 2; slot++)
         {
             const char* key = r.keys[slot];
-            if (const void* g = r.glyphs[slot])
+            // keycaps: a mouse button's icon before its cap (as the glyph below; then the cap).
+            const void* g    = r.glyphs[slot] ? r.glyphs[slot] : r.icons[slot];
+            const bool  icon = !r.glyphs[slot] && g;
+            if (g)
             {
                 // A pad's button (bindpanel2): its glyph, square on the stretched canvas, centred on the row. flatmenu3
                 // (his words 2026-11-28: hard to read, too small): drawn BindPanelMenu::glyphGrow larger round the same
@@ -1883,8 +1887,11 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
                             1.f,
                             nullptr,
                             1.f);
-                kx += gw + sz * 0.5f;
-                continue;
+                kx += gw + sz * (icon ? 0.25f : 0.5f);
+                if (!icon)
+                {
+                    continue;
+                }
             }
             if (key[0])
             {
