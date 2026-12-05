@@ -1519,12 +1519,14 @@ bool gotoSource(const char* kind, const int index)
     const glm::vec3 look = target - eye;
     const float     yaw  = za::atan2(look.y, look.x) * (180.f / PI);
     const float     pit  = -za::atan2(look.z, za::sqrt(look.x * look.x + look.y * look.y)) * (180.f / PI);
-    Cbuf_InsertText(va("setpos %.1f %.1f %.1f %.1f %.1f 0\n",
-                       static_cast<double>(best.x),
-                       static_cast<double>(best.y),
-                       static_cast<double>(best.z),
-                       static_cast<double>(pit),
-                       static_cast<double>(yaw)));
+    const char*     go   = va("setpos %.1f %.1f %.1f %.1f %.1f 0\n",
+                              static_cast<double>(best.x),
+                              static_cast<double>(best.y),
+                              static_cast<double>(best.z),
+                              static_cast<double>(pit),
+                              static_cast<double>(yaw));
+    Con_Printf("vr_amb_shafts_goto: %s", go); // (the spot, for a scene or a shot)
+    Cbuf_InsertText(go);
     return true;
 }
 
