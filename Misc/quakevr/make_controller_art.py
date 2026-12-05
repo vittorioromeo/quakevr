@@ -493,38 +493,40 @@ def drawn_mouse(path, button):
     light, dark = (238, 238, 238, 255), (40, 40, 44, 255)
     side = button in ('m4', 'm5')
     wheel = button.startswith('wheel')
-    x0 = 18 if side else 10 if wheel else 14  # the body: 36 wide, 56 tall
-    body = [x0 * SS, 4 * SS, (x0 + 36) * SS, 60 * SS]
-    split = 27 * SS  # the buttons' lower edge
-    mid = (x0 + 18) * SS
+    # The body as big as the square allows (read at a text's size: a keycap's height), its outline bold.
+    x0, bw = (22, 40) if side else (1, 38) if wheel else (11, 42)
+    ow = 5 * SS
+    body = [x0 * SS, 1 * SS, (x0 + bw) * SS, 63 * SS]
+    rad = 19 * SS
+    split = 31 * SS  # the buttons' lower edge
+    mid = (x0 + bw // 2) * SS
     img = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    if side:  # (under the body: their outer half shows)
-        for b, y in (('m5', 22), ('m4', 34)):
-            d.rounded_rectangle([(x0 - 9) * SS, y * SS, (x0 + 4) * SS, (y + 9) * SS], radius=3 * SS,
-                                fill=dark if b == button else light, outline=dark, width=3 * SS)
-    d.rounded_rectangle(body, radius=17 * SS, fill=light)
+    if side:  # (under the body: their outer half shows; 5 the front one, 4 the back one)
+        for b, y in (('m5', 22), ('m4', 38)):
+            d.rounded_rectangle([(x0 - 13) * SS, y * SS, (x0 + 4) * SS, (y + 13) * SS], radius=4 * SS,
+                                fill=dark if b == button else light, outline=dark, width=4 * SS)
+    d.rounded_rectangle(body, radius=rad, fill=light)
     # The button pressed: its part of the body, dark.
     region = {'left': [0, 0, mid, split], 'right': [mid, 0, s, split]}.get(button)
     if region:
         mask = Image.new('L', (s, s), 0)
-        ImageDraw.Draw(mask).rounded_rectangle(body, radius=17 * SS, fill=255)
+        ImageDraw.Draw(mask).rounded_rectangle(body, radius=rad, fill=255)
         part = Image.new('L', (s, s), 0)
         ImageDraw.Draw(part).rectangle(region, fill=255)
         from PIL import ImageChops
         img.paste(Image.new('RGBA', (s, s), dark), (0, 0), ImageChops.multiply(mask, part))
-    d.rounded_rectangle(body, radius=17 * SS, outline=dark, width=3 * SS)
-    d.line([(x0 * SS, split), ((x0 + 36) * SS, split)], fill=dark, width=3 * SS)
-    d.line([(mid, 4 * SS), (mid, split)], fill=dark, width=3 * SS)
+    d.rounded_rectangle(body, radius=rad, outline=dark, width=ow)
+    d.line([(x0 * SS, split), ((x0 + bw) * SS, split)], fill=dark, width=ow)
+    d.line([(mid, 1 * SS), (mid, split)], fill=dark, width=ow)
     pressed = button in ('middle', 'wheelup', 'wheeldown')
-    d.rounded_rectangle([mid - 4 * SS, 9 * SS, mid + 4 * SS, 22 * SS], radius=4 * SS,
-                        fill=dark if pressed else light, outline=dark, width=3 * SS)
-    if wheel:  # the turn: an arrow right of the body
-        ax, up = (x0 + 46) * SS, button == 'wheelup'
-        tip, base = (8 if up else 30) * SS, (20 if up else 18) * SS
-        d.polygon([(ax, tip), (ax + 8 * SS, base), (ax - 8 * SS, base)], fill=dark)
-        d.rectangle([ax - 3 * SS, min(base, 28 * SS) if up else 8 * SS, ax + 3 * SS, 28 * SS if up else base],
-                    fill=dark)
+    d.rounded_rectangle([mid - 6 * SS, 7 * SS, mid + 6 * SS, 25 * SS], radius=6 * SS,
+                        fill=dark if pressed else light, outline=dark, width=4 * SS)
+    if wheel:  # the turn: a bold arrow right of the body
+        ax, up = 51 * SS, button == 'wheelup'
+        tip, base = (3 if up else 37) * SS, (17 if up else 23) * SS
+        d.polygon([(ax, tip), (ax + 12 * SS, base), (ax - 12 * SS, base)], fill=dark)
+        d.rectangle([ax - 5 * SS, base if up else 3 * SS, ax + 5 * SS, 37 * SS if up else base], fill=dark)
     img.resize((64, 64), Image.LANCZOS).save(path, optimize=True)
 
 

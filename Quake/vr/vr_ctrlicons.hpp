@@ -42,6 +42,7 @@ struct Icon
     int         line{0};   // in the shown text
     int         column{0}; // its first character's
     const void* pic{nullptr};
+    bool        tall{false}; // keycaps: a mouse button's (drawn as tall as a keycap: its line given their room)
 };
 struct Cap
 {

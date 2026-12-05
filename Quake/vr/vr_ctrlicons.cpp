@@ -8,6 +8,7 @@
 #include "draw.h"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_bindpanel.hpp"
 #include "vr_bindsetup.hpp"
@@ -135,7 +136,7 @@ void layout(za::StringView text, Shown& out, bool icons)
         {
             continue; // (the text alone)
         }
-        out.icons[out.count++] = {.line = line, .column = column, .pic = pic};
+        out.icons[out.count++] = {.line = line, .column = column, .pic = pic, .tall = !ZA_STRNCMP(id, "mouse", 5)};
         for (int k = 0; k < iconColumns; k++)
         {
             out.text += ' ';
@@ -202,11 +203,12 @@ void unmarked(const char* text, za::String& out)
 
 void capRects(float x, float y, int columns, CapRect (&out)[capRectCount])
 {
-    // The border 3 units in from the room's ends and a little over the line's height (the label's letters inside with
-    // a unit to spare), its corners cut (rounded), its lower edge twice as deep with a dimmer line over it (raised).
+    // The border 3 units in from the room's ends, 2.75 over and under the line (the letters clear of it by about 1.75:
+    // the boards give such a line that room), its corners cut (rounded), its lower edge deeper with a dim line over it
+    // (raised).
     constexpr float t = 1.f, r = 1.f;
-    const float     left = x + 2.5f, right = x + 8.f * static_cast<float>(columns) - 2.5f;
-    const float     top = y - 1.5f, bottom = y + 9.f;
+    const float     left = x + 3.f, right = x + 8.f * static_cast<float>(columns) - 3.f;
+    const float     top = y - 2.75f, bottom = y + 10.75f;
     const float     w = right - left, h = bottom - top;
     out[0] = {left + r, top, w - 2.f * r, t, 0.5f};                       // top
     out[1] = {left + r, bottom - 1.5f * t, w - 2.f * r, 1.5f * t, 0.65f}; // the deep lower edge
