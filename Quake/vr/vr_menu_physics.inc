@@ -78,6 +78,7 @@
         row(opt::vr_grip_fit),
         row(opt::vr_held_collide),
         row(opt::vr_hand_collide_props_keep_out),
+        row(opt::vr_hand_over_ledge),
         row(opt::vr_hand_collide_fingers),
         row(opt::vr_held_collide_walls),
         row(opt::vr_model_collide_rest),

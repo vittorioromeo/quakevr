@@ -25977,3 +25977,29 @@ origin/next first. Shots: qvr-kit/review/ambfix3/.
 
 - checklist_tests_check was failing on 5 lines: two VR-only lines (revolver spin, VR Ropes demo chain) sat in the Flat-screen session (moved into VR sections 10 and 9); a REPLACE/NEW prefix removed; the e1m1 skylight line got a new scene ambshafts_skylight_e1m1. Now 519 passed, 0 failed.
 - ambfix3: the steam line reworded (Steam Off by default; scene is the slime wisps); new line and scene e1m4_armour_platform (the armour rides the lowered platform, as in vanilla; vr_push_float_test covers the logic).
+## btnhand7: btnhand6's suites, a headset's helping hand as before, hands reach over a ledge (branch agent/btnhand6, 2026-12-05)
+
+Follows "btnhand6" (same branch; that worker ran out of budget before the suites).
+- **Suites vs origin/next (6d0e1c3af), the same scripts on both exes (scratch/bh7_suite.sh):** flatpress 30/0 -> 31/0 (its new
+  elbow check), flatpress_range 19/0 -> 21/0, flatpress_strafe 11/0, flathand 33/0, flathands 85/0, flatwall 17/0, gun_wall 9
+  PASS, bodytrack_solve 240/0, bodytrack_elbow 7/0, twohand_regrip 7/0, flattwohand 16/0, climbhands 6/0, ghost_climb 4/0,
+  seatviews (vr_debug_views_test) 207/0, prone 32/0, mp_body 13/0, mp_deathbody 40/0: equal. **crate_grip 10/0 -> 9/1**
+  (close_fit, twice alike; next twice 10/0): btnhand6's keptBlend for a helping hand's turn onto the grip (steadyOther)
+  ran in VR too, and the grip fit took another grip with the turn it drew. Now kept-side only in flat play (the regrip
+  jerk was flat's); a headset's and another player's hand turn the short way, as on next: crate_grip 10/0, flatpress's
+  regrip still 1.41 units. Not run: ragdoll/ and agrunt rig suites (doll rigs are mpavatar's; the swivel cap is on the
+  local body's path only, easeWrists && !posingOther).
+- **e1m1 16-21-51 (VR: the hand pushed out of the secret alcove): FIXED.** The alcove (behind the func_door_secret at
+  x 191-209) has a ledge at x 272, its top z 64 (the nails on it), the back wall about x 295, side walls y ~2312/2416.
+  A standing mock's chest is at z 60, a 1.45 m player's 52, crouched 45: under the ledge's top, so the straight line
+  from the chest to a hand resting on the ledge crossed its front and stopAtWall (vr_handpose.cpp) put the hand back at
+  x 272, 8 to 14 units short. Now when that line stops the hand, a bent path is tried (`reachedOver`): from the chest
+  straight up (or down) to the hand's height, then across to it; both legs clear and neither starting in a wall: the
+  hand stays where it is. A hand behind a wall, under a floor or inside the ledge meets a leg as before. Setting
+  **Hands Reach Over Ledges** (`vr_hand_over_ledge`, On; Physics page beside the hand-collision rows); Off: as before.
+- **Test** `vr_hand_reach_test` (vr_handreach_test.cpp; Debug > Tests "Test a Hand Reaching onto a Ledge"): the mock
+  standing at 248 2352 40 facing the ledge, the main hand put (absolute) at 14 points, 48 frames each, head 1.7 / 1.45
+  / 1.2 m: 8 reaches onto or over the ledge (within 1 unit) and 6 controls (into the ledge's front, through it from
+  above, the back wall, the side wall: pushed out, its point in no solid). 14/0; with `vr_hand_over_ledge 0` 11/3 (the
+  three low reaches onto the ledge's top: stopped at x 272). Scene e1m1_alcove_ledge.
+- **Not done:** the vrtesthall ladder's 8.71-unit elbow step (the drawn hand onto and off the rung): not traced (budget).

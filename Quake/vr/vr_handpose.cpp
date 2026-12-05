@@ -40,6 +40,7 @@
 #include "cvars/vr_cvars_melee.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_protocol.hpp"
@@ -112,7 +113,8 @@ constexpr float strikePassEase = 0.15f; // s from let in to held out whole again
 // (SV_HullForEntity's offset), so the hand stopped a unit short of a surface it came at going -x, -y or -z and a unit
 // in going +x, +y or +z; a punch at a wall or a shootable door facing +x/+y never reached it (the fist's reach past the
 // stopped hand, VR_Melee_Sweep, is under a unit: archive/ROUND25.md, "realfix doorpunch").
-void stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool xWallsOnly = false)
+// Returns whether it hit (a line starting in a wall: `clear` false too, `pos` kept).
+bool stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool xWallsOnly = false, bool* clear = nullptr)
 {
     const glm::vec3 point{0.f};
     auto tr = worldtrace::move(from, point, point, to, (xWallsOnly ? MOVE_NOMONSTERS : MOVE_NORMAL) | MOVE_PORTALS);
@@ -121,9 +123,13 @@ void stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool x
     {
         tr = worldtrace::move(from, point, point, to, MOVE_NOMONSTERS | MOVE_PORTALS);
     }
+    if (clear)
+    {
+        *clear = tr && tr->fraction >= 1.f && !tr->startsolid;
+    }
     if (!tr || tr->fraction >= 1.f)
     {
-        return;
+        return false;
     }
 
     const glm::vec3 n    = worldtrace::normal(*tr);
@@ -135,6 +141,26 @@ void stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool x
             pos[i] = stop[i];
         }
     }
+    return true;
+}
+
+// The hand's point reached the other way an arm goes onto a shelf: from the chest straight up (or down) to the hand's
+// height, then across to it; both legs clear of walls and neither starting in one (btnhand7, his VR note e1m1
+// 16-21-51: e1m1's secret alcove keeps its nails on a ledge at a short player's chest height, and the straight line
+// from a chest under the ledge's top to a hand resting on it crossed the ledge's front: the hand was pushed back out,
+// 8 to 14 units). A hand behind a wall or under a floor meets it on one of the legs as on the straight line.
+[[nodiscard]] bool reachedOver(const glm::vec3& chest, const glm::vec3& hand, bool xWallsOnly)
+{
+    const glm::vec3 corner{chest.x, chest.y, hand.z};
+    glm::vec3       unused = hand;
+    bool            up = false, across = false;
+    stopAtWall(unused, chest, corner, xWallsOnly, &up);
+    if (!up)
+    {
+        return false;
+    }
+    stopAtWall(unused, corner, hand, xWallsOnly, &across);
+    return across;
 }
 
 // A line from `from` to `to` through the level (and the things lying in it); monsters don't stop it (stopAtWall).
@@ -670,7 +696,12 @@ void resolvePositions(hands::State& s, float /* turnYaw */)
         // above for the moment its box is still solid, and a stop that comes and goes, a hand inside that box, read as
         // a tug that pulled it out.)
         const bool onBlade = axestick::handOnBlade(h);
-        stopAtWall(pos, torso, s.pos[h], onBlade);
+        // (Stopped on the straight line from the chest, but reached over a ledge's lip: where it is. vr_hand_over_ledge.)
+        if (stopAtWall(pos, torso, s.pos[h], onBlade) && vr_hand_over_ledge.value != 0.f &&
+            reachedOver(torso, s.pos[h], onBlade))
+        {
+            pos = s.pos[h];
+        }
 
         // The weapon (and what the hand holds) must not go through walls either: from where it was placed last frame.
         // However it is held: by its handle, or carried off it (by a hotspot, anywhere on it, after the hand-off), its
