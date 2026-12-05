@@ -10,6 +10,9 @@
 constexpr int cutParticleColor = 20; // Quake's palette: the brown ramp (the rope's fibres)
 constexpr int cutParticleCount = 24;
 int           cutsDone         = 0; // seat-shared: the server's cuts, ever (tests count the new ones: across loads too)
+// (ropecut) vr_rope_wall_test vrropesdemo_cutahead off: a monkey rider kept on the cut rope's first part as before the
+// fix (its "before" run: held taut to where the cut left its end)
+bool cutKeepsMonkey = false; // seat-shared: the server's ropes'
 
 // Rope entity `e`'s fields set as rope `r` lies now (a saved game makes it again from them: hung from the entity's
 // origin as long as it is, or loose).
@@ -264,6 +267,34 @@ bool cutRope(const CutAsk& c)
     if (r.rider.client >= 0 && r.rider.sLow > sCut)
     {
         r.rider = Rider{}; // (his holds past the cut go with the part: his swing starts afresh there)
+    }
+    else if (r.rider.client >= 0 && r.rider.monkey && !cutKeepsMonkey)
+    {
+        // (ropecut, his VR note 2026-12-05: hanging under the strung rope, its far side cut, "the side that I'm holding
+        // will not fall down, it will still stay straight") A monkey rider's rope was held taut from its top through
+        // his bob to its bottom (monkeyHold, layMonkey), and its bottom stayed where the cut left it: a second anchor
+        // in the air. Now a rope hung from its top alone: he rides it as any hung rope, his swing starting afresh from
+        // the bob's (at his hands) speed, so he and the rope fall and swing down from the top.
+        const Rider     was = r.rider;
+        const float     h   = r.lastStep > 0.f ? r.lastStep : longestStep;
+        const glm::vec3 vel = was.started ? (was.bob - was.bobPrev) / h : glm::vec3{0.f};
+        r.rider             = Rider{};
+        r.rider.client      = was.client;
+        r.rider.frame       = was.frame;
+        r.rider.sHigh       = was.sHigh;
+        r.rider.dHigh       = was.dHigh;
+        r.rider.sLow        = was.sLow;
+        r.rider.dLow        = was.dLow;
+        r.rider.grabVel     = was.started ? vel : was.grabVel;
+        r.rider.pump        = was.pump;
+        if (vr_rope_debug.value > 0.f)
+        {
+            Con_Printf("ropecut: rope %d's monkey rider %d now hangs from its top (holds %.0f .. %.0f along it)\n",
+                       c.rope,
+                       was.client,
+                       was.sHigh,
+                       was.sLow);
+        }
     }
     if (r.carryClient >= 0 && r.carryPoint > static_cast<int>(j + 1))
     {
@@ -1576,39 +1607,49 @@ void tarzanCarryTestFrame()
 // (swingKeptShare: momentum kept), landed across the chasm (past Y 1912, out of the lava). `tarzanswing:` lines every 6 frames.
 struct TarzanSwingTest
 {
-    int            stage{0}; // 0 off
-    int            frames{0};
-    int            rope{0};
-    glm::vec3      ropeAt{0.f}; // the rope's point over the place he takes it
-    glm::vec3      last{0.f};   // the body's place last frame
-    float          cutZ{0.f};   // the body's height as the rope was cut
-    float          lowZ{1e9f};  // its lowest since
-    float          peak{0.f};   // the body's fastest
-    float          peakVy{0.f}; // its fastest forward (+Y)
-    float          handPeak{0.f};
-    float          lagSum{0.f};
-    int            lagFrames{0};
-    float          lagMost{0.f};
-    glm::vec3      releasedAt{0.f};
-    float          releaseSpeed{0.f};
+    int       stage{0}; // 0 off
+    int       frames{0};
+    int       rope{0};
+    glm::vec3 ropeAt{0.f}; // the rope's point over the place he takes it
+    glm::vec3 last{0.f};   // the body's place last frame
+    float     cutZ{0.f};   // the body's height as the rope was cut
+    float     lowZ{1e9f};  // its lowest since
+    float     peak{0.f};   // the body's fastest
+    float     peakVy{0.f}; // its fastest forward (+Y)
+    float     handPeak{0.f};
+    float     lagSum{0.f};
+    int       lagFrames{0};
+    float     lagMost{0.f};
+    glm::vec3 releasedAt{0.f};
+    float     releaseSpeed{0.f};
+    // (ropecut) vrropesdemo_cutahead: the cut ahead of him (towards the far anchor): he stays on the rope's first part,
+    // hung from its top alone: it and he fall and swing down. Its cut end's height at the cut and lowest since.
+    bool           ahead{false};
+    float          endZ{0.f}, endLow{1e9f};
     testkit::Tally tally;
 };
-TarzanSwingTest tarzanSwingTest; // seat-shared: a test's state
+TarzanSwingTest tarzanSwingTest;       // seat-shared: a test's state
+constexpr int   aheadWatch     = 144;  // frames the cut-ahead rope is watched
+constexpr float aheadDropLeast = 24.f; // units his body falls at least, hung from the top alone
+constexpr float aheadEndLeast  = 48.f; // units the rope's cut end falls at least
 
 constexpr float swingReleaseZ = -96.f; // let go past the bottom once risen to this (the lower platform's top -128, and 32)
 constexpr float swingKeptShare = 0.8f; // the rope's fastest at his hand at least this of a free pendulum's from the drop
 constexpr float swingLagMost = 40.f;   // units/s: the body's speed off the rope's at his hand, on average
 constexpr float swingTakeY   = 1092.f; // where along Beat 4's rope he takes it (as vrropesdemo_tarzan)
 
-void startTarzanSwingTest()
+void startTarzanSwingTest(bool ahead, bool off)
 {
     tarzanSwingTest       = TarzanSwingTest{};
     tarzanSwingTest.stage = 1;
+    tarzanSwingTest.ahead = ahead;
+    cutKeepsMonkey        = ahead && off;
 }
 
 void resetTarzanSwingTest()
 {
     tarzanSwingTest = TarzanSwingTest{};
+    cutKeepsMonkey  = false;
 }
 
 void tarzanSwingTestFrame()
@@ -1630,6 +1671,7 @@ void tarzanSwingTestFrame()
         sendNow("-jump\n");
         tarzanSwingTest.tally.verdict(wallTestName);
         tarzanSwingTest.stage = 0;
+        cutKeepsMonkey        = false;
     };
     switch (t.stage)
     {
@@ -1718,7 +1760,7 @@ void tarzanSwingTestFrame()
             int   piece = -1;
             for (za::SizeT i = 0; r && i + 1 < r->p.size(); i++)
             {
-                const float y = swingTakeY - 40.f;
+                const float y = swingTakeY + (t.ahead ? 40.f : -40.f); // (ropecut: ahead of him, or behind)
                 if ((r->p[i].y - y) * (r->p[i + 1].y - y) <= 0.f)
                 {
                     piece = static_cast<int>(i);
@@ -1733,11 +1775,17 @@ void tarzanSwingTestFrame()
             ask.player     = client + 1;
             ask.hand       = 1;
             const bool cut = piece >= 0 && cutRope(ask);
-            t.tally.check(cut, wallTestName, va("%s: the rope cut behind him (piece %d)", mode, piece));
+            t.tally.check(cut,
+                          wallTestName,
+                          va("%s: the rope cut %s him (piece %d)", mode, t.ahead ? "ahead of" : "behind", piece));
             if (!cut)
             {
                 finish();
                 return;
+            }
+            if (const Rope* left = ropeOf(t.rope); left && !left->p.empty())
+            {
+                t.endZ = left->p.back().z;
             }
             t.cutZ   = pl->v.origin[2];
             t.last   = vecOf(pl->v.origin);
@@ -1788,6 +1836,39 @@ void tarzanSwingTestFrame()
                            v.y,
                            v.z,
                            glm::length(handVel));
+            }
+            if (t.ahead)
+            {
+                // (ropecut) Hung from its top alone: the cut end and he fall, he swings down with it
+                const Rope* left = ropeOf(t.rope);
+                if (left && !left->p.empty())
+                {
+                    t.endLow = za::min(t.endLow, left->p.back().z);
+                }
+                if (t.frames < aheadWatch)
+                {
+                    return;
+                }
+                const float drop = t.cutZ - t.lowZ, endDrop = t.endZ - t.endLow;
+                Con_Printf("%s: cutahead %s: the body fell %.1f units, the rope's cut end %.1f (in %d frames)%s\n",
+                           wallTestName,
+                           mode,
+                           drop,
+                           endDrop,
+                           aheadWatch,
+                           cutKeepsMonkey ? " (fix off)" : "");
+                t.tally.check(drop >= aheadDropLeast,
+                              wallTestName,
+                              va("%s: cut ahead: he fell with the rope (%.1f units, at least %.0f)", mode, drop, aheadDropLeast));
+                t.tally.check(endDrop >= aheadEndLeast,
+                              wallTestName,
+                              va("%s: cut ahead: the rope he holds hangs from its top (its cut end fell %.1f, at least %.0f)",
+                                 mode,
+                                 endDrop,
+                                 aheadEndLeast));
+                sendNow(flat ? "" : "vr_mock_button off grip 0\n-graboff\n");
+                finish();
+                return;
             }
             const bool rising = t.frames > 24 && t.cutZ - t.lowZ > 32.f && v.z > 0.f &&
                                 at.z > t.lowZ + 1.f; // (past the bottom)

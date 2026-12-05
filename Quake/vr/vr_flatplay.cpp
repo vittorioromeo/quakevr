@@ -5267,6 +5267,7 @@ void init()
     bindpanel::init();      // vr_bindpanel_report, vr_bindpanel_setup (vr_bindpanel.cpp: wheelui)
     flatfgrab::init();      // vr_flat_fg_report, vr_flat_fg_press (vr_flatfgrab.cpp)
     flatpress::init();      // vr_flatpress_report, vr_flatpress_test (vr_flatpress.cpp)
+    flathand::init();       // vr_flathand_report, vr_flathand_test (vr_flathand_test.cpp)
     flatgrenade::init();    // vr_flatgrenade_report (vr_flatgrenade.cpp)
     flatswap::init();       // vr_flatswap_report (vr_flatswap.cpp)
     flatkick::init();       // vr_flat_kick_now, _report, _test (vr_flatkick.cpp)
@@ -5355,7 +5356,8 @@ void frame()
         flatswap::frame(false);
         flatkick::frame(vrActive() && cls.signon == SIGNONS); // (vrkick: the headset's kick runs on its clock too)
         flatlegsweep::frame(false);
-        flatpress::frame(); // (vr_flatpress_test in a headset: that nothing reaches)
+        flatpress::frame();    // (vr_flatpress_test in a headset: that nothing reaches)
+        flathand::testFrame(); // (vr_flathand_test in a headset: nothing picked)
         return;
     }
 
@@ -5380,6 +5382,7 @@ void frame()
     slidesound::frame(true);   // its scrape (vr_slidesound.cpp)
     flatxhair::frame();        // vr_flat_xhair_turntest's mouse (vr_flatxhair.cpp)
     flatpress::frame();        // vr_flatpress_test's next step, when one runs
+    flathand::testFrame();     // the vr_flathand_test next step, when one runs
 }
 
 void seatFrame()
