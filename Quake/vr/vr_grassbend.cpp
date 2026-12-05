@@ -41,8 +41,11 @@ constexpr float REFRESH = 0.075f;
 constexpr int RECENT = 1024; // circles splatted lately (a still one is skipped till its REFRESH): a hash table's slots
 // The frame's shapes' footprints, in cells this many texels across (resolve: a still circle overlapping one splatted
 // this frame is splatted too).
-constexpr int CELL  = 8;
-constexpr int CELLS = SIZE / CELL;
+constexpr int CELL = 8;
+// u/s: a circle slower than this is still (no lean toward where it goes; the same key: a ragdoll lying there creeps a
+// little, its speed flickering under 1-2 u/s)
+constexpr float STILL_SPEED = 3.f;
+constexpr int   CELLS       = SIZE / CELL;
 
 static_assert((SIZE & MASK) == 0, "the bend map's size must be a power of two");
 
@@ -92,7 +95,6 @@ struct FrameTexel
     Decoded old;
     Decoded sum;
     bool    hadOld{false};
-    bool    written{false}; // (written this frame: a later shape's sum written again)
 };
 
 struct MapState
@@ -287,11 +289,10 @@ void writeTexel(const int cx, const int cy, const Decoded& v)
     ++map.stats.writtenTexels;
 }
 
-// A shape's mark on a texel. A frame's shapes over one texel add their pushes and keep the most crush (their sum);
-// the sum against what the texel held before this frame (its decay so far): the stronger of each is kept, from now.
-// (The texel's old value is kept aside at the frame's first touch: summed onto a value carried over from an earlier
-// frame, two still shapes refreshed together added one of them again at each refresh, the push growing to its most:
-// bendfix, 2026-12-05.)
+// A shape's mark on a texel. A frame's shapes over one texel add their pushes and keep the most crush (their sum,
+// written at the frame's end: finalize). (The texel's old value is kept aside at the frame's first touch: summed onto a
+// value carried over from an earlier frame, two still shapes refreshed together added one of them again at each
+// refresh, the push growing to its most: bendfix, 2026-12-05.)
 void combine(const int       cx,
              const int       cy,
              const glm::vec2 push,
@@ -309,21 +310,8 @@ void combine(const int       cx,
     auto          it  = map.frame.find(idx);
     if (it == map.frame.end())
     {
-        const Packed& p   = map.texels[idx];
-        Decoded       cur = decode(p);
-        if (cur.age >= 0.f && cur.age < REFRESH)
-        {
-            // (the same again, written lately: it still holds; nothing to write nor send)
-            const Packed again{glm::packSnorm2x16(push / PUSH_RANGE),
-                               glm::packSnorm2x16(glm::vec2{za::clamp(crush, -1.f, 1.f), bottomZ / Z_RANGE}),
-                               0,
-                               glm::packHalf2x16(glm::vec2{dur, reach})};
-            if (again.push == p.push && again.crushZ == p.crushZ && again.durReach == p.durReach)
-            {
-                return;
-            }
-        }
-        FrameTexel ft;
+        const Decoded cur = decode(map.texels[idx]);
+        FrameTexel    ft;
         ft.hadOld = cur.age >= 0.f;
         if (ft.hadOld)
         {
@@ -337,42 +325,56 @@ void combine(const int       cx,
         ft.sum.bottomZ = bottomZ;
         ft.sum.reach   = reach;
         ft.sum.dur     = dur;
-        it             = map.frame.emplace(idx, ft).first;
-    }
-    else
-    {
-        Decoded& s = it->second.sum;
-        s.push += push;
-        // (the most crush's bottom; at a tie the lower one, whatever the shapes' order: two limbs fully crushing a
-        // texel at different heights gave whichever came first's)
-        s.bottomZ = (crush > s.crush || (crush == s.crush && bottomZ < s.bottomZ)) ? bottomZ : s.bottomZ;
-        s.crush   = za::max(s.crush, crush);
-        s.reach   = za::max(s.reach, reach);
-        s.dur     = za::max(s.dur, dur);
-    }
-    FrameTexel&    ft  = it->second;
-    const Decoded& sum = ft.sum;
-    if (!ft.hadOld)
-    {
-        writeTexel(cx, cy, sum);
-        ft.written = true;
+        map.frame.emplace(idx, ft);
         return;
     }
-    const Decoded& old       = ft.old;
-    const bool     takePush  = glm::dot(sum.push, sum.push) >= glm::dot(old.push, old.push);
-    const bool     takeCrush = sum.crush >= old.crush;
-    if (!takePush && !takeCrush && !ft.written)
+    Decoded& s = it->second.sum;
+    s.push += push;
+    // (the most crush's bottom; at a tie the lower one, whatever the shapes' order: two limbs fully crushing a texel at
+    // different heights gave whichever came first's)
+    s.bottomZ = (crush > s.crush || (crush == s.crush && bottomZ < s.bottomZ)) ? bottomZ : s.bottomZ;
+    s.crush   = za::max(s.crush, crush);
+    s.reach   = za::max(s.reach, reach);
+    s.dur     = za::max(s.dur, dur);
+}
+
+// The texels the frame's shapes touched, written: each one's sum against what it held before the frame (its decay so
+// far), the stronger of each kept, from now. One that would hold the same as now, written within REFRESH, is left as
+// it is (nothing to send: a still pile splatted again with a neighbour each frame, grassjit).
+void finalize()
+{
+    for (const auto& [idx, ft] : map.frame)
     {
-        return; // (the old one is stronger: left as it was, ageing on)
+        const Decoded& sum = ft.sum;
+        Decoded        out = sum;
+        if (ft.hadOld)
+        {
+            const Decoded& old       = ft.old;
+            const bool     takePush  = glm::dot(sum.push, sum.push) >= glm::dot(old.push, old.push);
+            const bool     takeCrush = sum.crush >= old.crush;
+            if (!takePush && !takeCrush)
+            {
+                continue; // (the old one is stronger: left as it was, ageing on)
+            }
+            out.push    = takePush ? sum.push : old.push;
+            out.crush   = takeCrush ? sum.crush : za::max(old.crush, 0.f);
+            out.bottomZ = (!takeCrush && old.crush > 0.f) ? old.bottomZ : sum.bottomZ;
+            out.reach   = takePush ? sum.reach : old.reach;
+            out.dur     = sum.dur;
+        }
+        const Packed& p = map.texels[idx];
+        if (p.time != 0)
+        {
+            const float age = map.now - bitsFloat(p.time);
+            if (age >= 0.f && age < REFRESH && p.push == glm::packSnorm2x16(out.push / PUSH_RANGE) &&
+                p.crushZ == glm::packSnorm2x16(glm::vec2{za::clamp(out.crush, -1.f, 1.f), out.bottomZ / Z_RANGE}) &&
+                p.durReach == glm::packHalf2x16(glm::vec2{out.dur, out.reach}))
+            {
+                continue;
+            }
+        }
+        writeTexel(static_cast<int>(idx % SIZE), static_cast<int>(idx / SIZE), out);
     }
-    Decoded out;
-    out.push    = takePush ? sum.push : old.push;
-    out.crush   = takeCrush ? sum.crush : za::max(old.crush, 0.f);
-    out.bottomZ = (!takeCrush && old.crush > 0.f) ? old.bottomZ : sum.bottomZ;
-    out.reach   = takePush ? sum.reach : old.reach;
-    out.dur     = sum.dur;
-    writeTexel(cx, cy, out);
-    ft.written = true;
 }
 
 } // namespace
@@ -462,7 +464,7 @@ void drawCircle(const Circle& c)
 {
     const float     reachXY = za::max(c.pushRadius, c.footprint * 1.2f);
     const float     vLen    = glm::length(c.vel);
-    const glm::vec2 velDir  = vLen > 0.5f ? c.vel / vLen : glm::vec2{0.f};
+    const glm::vec2 velDir  = vLen > STILL_SPEED ? c.vel / vLen : glm::vec2{0.f};
     const float     toVel   = 0.32f * za::min(vLen / 40.f, 1.f);
     const float     reach   = za::max(c.pushRadius, c.footprint);
     const int       x0      = static_cast<int>(za::floor((c.bottom.x - reachXY) / TEXEL));
@@ -485,7 +487,7 @@ void drawCircle(const Circle& c)
             {
                 const float falloff = 1.f - smoothstep01(c.pushRadius * 0.5f, c.pushRadius, dist);
                 glm::vec2   dir     = dist > 0.01f ? d / dist : velDir;
-                if (vLen > 0.5f)
+                if (vLen > STILL_SPEED)
                 {
                     const glm::vec2 m = dir + (velDir - dir) * toVel;
                     const float     l = glm::length(m);
@@ -626,6 +628,7 @@ void resolve()
         }
     }
     map.shapes.clear();
+    finalize();
 }
 
 } // namespace
@@ -644,10 +647,12 @@ void splatCircle(const Circle& c)
     ++map.stats.shapes;
     const auto q = [](const float v, const float scale)
     { return static_cast<za::U64>(static_cast<za::U32>(static_cast<int>(za::floor(v * scale + 0.5f))) & 0xffffu); };
-    Shape s;
+    // (a body creeping slower than STILL_SPEED is still: its speed's last flickers no new key each frame)
+    const glm::vec2 keyVel = glm::length(c.vel) > STILL_SPEED ? c.vel : glm::vec2{0.f};
+    Shape           s;
     s.circle = c;
     s.key    = (q(c.bottom.x, 4.f) | q(c.bottom.y, 4.f) << 16 | q(c.bottom.z, 4.f) << 32 |
-                q(c.vel.x + c.vel.y * 7.f, 1.f) << 48) ^
+                q(keyVel.x + keyVel.y * 7.f, 1.f) << 48) ^
                (q(c.pushRadius, 16.f) * 0x9E3779B97F4A7C15ull) ^ (q(c.footprint, 16.f) * 0xC2B2AE3D27D4EB4Full) ^
                (q(c.push * 64.f + c.crush * 4096.f, 1.f) * 0x165667B19E3779F9ull) ^
                (q(c.duration, 64.f) * 0x27D4EB2F165667C5ull);
