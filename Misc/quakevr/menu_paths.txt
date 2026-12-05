@@ -3538,6 +3538,20 @@ vr_revolver_twirl_volume|2|Tunables|Sound Volume|Advanced Settings > Debug > Tun
 vr_revolver_twirl_hand_open|2|Tunables|Hand Opens|Advanced Settings > Debug > Tunables > Hand Opens
 vr_revolver_twirl_hand_relaxed|2|Tunables|Open Finger Curl|Advanced Settings > Debug > Tunables > Open Finger Curl
 vr_revolver_twirl_hand_blend|2|Tunables|Hand Blend Time|Advanced Settings > Debug > Tunables > Hand Blend Time
+vr_revolver_twirl_index_bend|2|Tunables|Spin Index Bend|Advanced Settings > Debug > Tunables > Spin Index Bend
+vr_revolver_twirl_finger_ik|2|Tunables|Fingers Dodge the Spin|Advanced Settings > Debug > Tunables > Fingers Dodge the Spin
+vr_revolver_twirl_finger_ik_strength|2|Tunables|Finger Dodge Strength|Advanced Settings > Debug > Tunables > Finger Dodge Strength
+vr_revolver_twirl_stop_speed|2|Tunables|Early Stop Below|Advanced Settings > Debug > Tunables > Early Stop Below
+vr_revolver_twirl_return_speed|2|Tunables|Early Stop Return Speed|Advanced Settings > Debug > Tunables > Early Stop Return Speed
+vr_revolver_twirl_flick_lateral|2|Tunables|Flick Sideways at Most|Advanced Settings > Debug > Tunables > Flick Sideways at Most
+vr_revolver_twirl_close_lockout|2|Tunables|After Closing Lockout|Advanced Settings > Debug > Tunables > After Closing Lockout
+vr_revolver_twirl_pistols|2|Tunables|Pistols Spin Too|Advanced Settings > Debug > Tunables > Pistols Spin Too
+vr_revolver_twirl_npistol_pivot_x|2|Tunables|Nail Pistol Pivot Forward|Advanced Settings > Debug > Tunables > Nail Pistol Pivot Forward
+vr_revolver_twirl_npistol_pivot_y|2|Tunables|Nail Pistol Pivot Left|Advanced Settings > Debug > Tunables > Nail Pistol Pivot Left
+vr_revolver_twirl_npistol_pivot_z|2|Tunables|Nail Pistol Pivot Up|Advanced Settings > Debug > Tunables > Nail Pistol Pivot Up
+vr_revolver_twirl_flaregun_pivot_x|2|Tunables|Flare Gun Pivot Forward|Advanced Settings > Debug > Tunables > Flare Gun Pivot Forward
+vr_revolver_twirl_flaregun_pivot_y|2|Tunables|Flare Gun Pivot Left|Advanced Settings > Debug > Tunables > Flare Gun Pivot Left
+vr_revolver_twirl_flaregun_pivot_z|2|Tunables|Flare Gun Pivot Up|Advanced Settings > Debug > Tunables > Flare Gun Pivot Up
 vr_reload_front_hold_yaw|2|Tunables|Round In Hand Yaw|Advanced Settings > Debug > Tunables > Round In Hand Yaw
 vr_reload_front_hold_roll|2|Tunables|Round In Hand Roll|Advanced Settings > Debug > Tunables > Round In Hand Roll
 vr_grenade_scale|2|Tunables|Grenade Size|Advanced Settings > Debug > Tunables > Grenade Size
@@ -7738,6 +7752,7 @@ vr_debug_impacts|2|Debug - Tests|Print Impact Effects|Advanced Settings > Debug 
 |2|Debug - Tests|Every Hit Ladder on Every Material|Advanced Settings > Debug > Tests > Every Hit Ladder on Every Material
 vr_debug_gunfx|2|Debug - Tests|Print Gunfire Particles|Advanced Settings > Debug > Tests > Print Gunfire Particles
 |2|Debug - Tests|Revolver Spin Test|Advanced Settings > Debug > Tests > Revolver Spin Test
+|2|Debug - Tests|Revolver Spin Test 2|Advanced Settings > Debug > Tests > Revolver Spin Test 2
 |2|Debug - Tests|Per-Weapon Recoil Test|Advanced Settings > Debug > Tests > Per-Weapon Recoil Test
 |2|Debug - Tests|Print Two-Handed Recoil|Advanced Settings > Debug > Tests > Print Two-Handed Recoil
 |2|Debug - Tests|Gunfire Sound and Punch Test|Advanced Settings > Debug > Tests > Gunfire Sound and Punch Test

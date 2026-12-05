@@ -2011,7 +2011,13 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
 
     // revspin: the heavy revolver spun round the trigger finger by a wrist flick (vr_revspin.cpp): turned about its
     // trigger guard as drawn (its muzzle, parts and grips with it; the other players see it as drawn: VrDrawnHand).
-    if (!floating && own && !carried && model && modelmeta::is(model, modelmeta::Id::VRevolver))
+    // (revspin2: the nail pistol and the flare gun too, each about its own pivot: revspin::kindOf)
+    const revspin::Kind spinKind = !floating && own && !carried ? revspin::kindOf(model) : revspin::Kind::None;
+    if (own && !floating)
+    {
+        revspin::noteDrawn(hand, spinKind);
+    }
+    if (spinKind != revspin::Kind::None)
     {
         glm::mat3 basis = anglesBasis(wt);
         // (Where the index fingertip is drawn in the gun's frame, last frame: the pivot's measure, vr_revolver_twirl_test.)
