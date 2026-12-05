@@ -1549,7 +1549,9 @@ bool saveTable()
             }
         }
     }
-    return files::writeText(writePath(tableName()), out.cStr());
+    return files::writeBytes(writePath(tableName()),
+                             out.cStr(),
+                             out.size()); // (LF, as shipped: a save of an unchanged file the same bytes; clothhue2)
 }
 
 bool saveMasks()
@@ -1666,7 +1668,7 @@ bool saveMasks()
             }
         }
     }
-    return files::writeText(writePath(masksName()), out.cStr());
+    return files::writeBytes(writePath(masksName()), out.cStr(), out.size()); // (LF, as shipped)
 }
 
 void serverFrame()
