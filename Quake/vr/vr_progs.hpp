@@ -210,22 +210,28 @@ struct Bindings
 // A tool's spawn (the toolgun, the Rig Studio, the ragdoll tool) while one stands: the plain monster it names, never
 // its armed replacement (vr_agrunt_repl, vr_agknight: QC vr_agr_hold, read by VR_AGR_Replace and VR_AKN_Replace; QC's
 // own spawner, VR_Test_Spawn, holds it too). The armed kinds are their own classes (monster_vr_grunt...).
+// `ToolSpawn(false)` holds nothing: a spawn made as a map makes it (a scene's, toolact::spawnAsMap); an outer hold
+// still stands.
 struct ToolSpawn
 {
-    ToolSpawn()
+    ToolSpawn() : ToolSpawn(true)
     {
-        if (float* h = bindings().agrHold)
+    }
+    explicit ToolSpawn(bool hold) : held{hold}
+    {
+        if (float* h = bindings().agrHold; h && held)
         {
             *h += 1.f;
         }
     }
     ~ToolSpawn()
     {
-        if (float* h = bindings().agrHold)
+        if (float* h = bindings().agrHold; h && held)
         {
             *h -= 1.f;
         }
     }
+    bool held{true};
     ToolSpawn(const ToolSpawn&)            = delete;
     ToolSpawn& operator=(const ToolSpawn&) = delete;
 };

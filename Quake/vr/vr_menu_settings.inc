@@ -740,6 +740,19 @@ void resetBodyEquipment()
     };
 }
 
+// Visor Panel Size (menuopts, his words 2026-12-05: "Make "visor panel size" greyed out unless the visor HUD is
+// selected"): dimmed while the HUD is the status bar (vr_flat_visor 0), on HUD, Haptics and Sound (which 0) and on
+// Visor HUD Look (1). Each page is built again when the HUD changes (items(): visorRowsBuilt).
+int visorRowsBuilt[2] = {-1, -1}; // seat-shared: the built pages are; vr_flat_visor on (1) or off (0) as each was built (-1 not yet)
+
+[[nodiscard]] Item visorScaleRow(const int which)
+{
+    visorRowsBuilt[which] = vr_flat_visor.value != 0.f ? 1 : 0;
+    return row(opt::vr_flat_visor_scale)
+        .unavailableBecause(
+            visorRowsBuilt[which] != 0 ? nullptr : "Only with the visor HUD (HUD: Visor): the size of its panels.");
+}
+
 [[nodiscard]] za::Vector<Item> pageVrsHud()
 {
     return {
@@ -754,9 +767,15 @@ void resetBodyEquipment()
                cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
                    .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
                          "in the middle of the screen. Off: none.")),
-        row(opt::vr_flat_visor_scale).flatOnly(), // (visorsize: also on Visor HUD Look, by the visor's other rows)
-        row(opt::vr_coop_markers),
-        row(opt::vr_coop_markers_hidden),
+        visorScaleRow(0).flatOnly(), // (visorsize: also on Visor HUD Look, by the visor's other rows)
+        // (menuopts, his words 2026-12-05: Player Markers and Players Behind Walls "into a single combobox (off/dimmed
+        // markers/edge arrow)": vr_menu_coop_markers, a wrapper over vr_coop_markers and vr_coop_markers_hidden:
+        // vr_menu.cpp syncGrassWrapper, onWrapperSet)
+        cycle("Player Markers", vr_menu_coop_markers, {{0.f, "Off"}, {1.f, "Dimmed Markers"}, {2.f, "Edge Arrow"}})
+            .help("Co-op (splitscreen or online; never deathmatch): each other player's name and distance in his colour "
+                  "over him, and an arrow at the edge of your view toward a player out of view. A player in front of you "
+                  "but behind a wall: Dimmed Markers, his marker dimmed where he is; Edge Arrow, an arrow at the edge "
+                  "as for a player out of view. Off: none."),
         row(opt::vr_coop_markers_icons),
         row(opt::vr_player_hue), // (splitmenu2, his item 4: also here, by the markers it colours; the Colours page's)
         open("Doom on the Wrist Gadget", pageIndex(pageDoom))
@@ -908,6 +927,10 @@ int aaRowsState()
         row(opt::vr_pbr_strength),
         toggle("Parallax Mapping", "vr_parallax")
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
+        // (ambient life effects, his request 2026-12-05: one row each, Off / Low / Medium / High; the grass's rows
+        // first, menuopts, his words 2026-12-05: "Move the grass-related settings in "display and graphics" under the
+        // "ambient" subsection")
+        header("Ambient"),
         grassRow(),
         // (grassshade2, his words 2026-12-05: "Dynamic grass shadow toggle should go in the normal graphics settings";
         // its radius, blades and lights cap: Debug > Tunables > Grass)
@@ -915,8 +938,6 @@ int aaRowsState()
             .help("The grass near a light casts its shadow onto the floor, other blades and monsters. Flashlight: your "
                   "flashlight's only. All Lights (experimental): rockets, explosions and every other light that casts "
                   "shadows too, the few nearest you. Costs GPU: an extra pass of the grass for each light."),
-        // (ambient life effects, his request 2026-12-05: one row each, Off / Low / Medium / High)
-        header("Ambient"),
         mossRow(),
         ambfxRow(0), // embers, steam, drips (ambfx: vr_amb_fx.cpp)
         ambfxRow(1),
@@ -1136,9 +1157,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         classic("OPT_UISCALE", "Menu and HUD Scale")
             .flatOnly()
             .help("How big the menus, the console, the status bar and the crosshair are drawn on the screen."),
-        classic("OPT_UIMOUSE", "Menu Mouse")
-            .flatOnly()
-            .help("Whether the mouse moves a pointer in the menus, and whether it clicks as it moves over items."),
+        // (menuopts, his words 2026-12-05: "Move "console alpha", "darken console bg", "live preview", "menu mouse" to
+        // advanced settings": Advanced Settings > HUD and Menus > Menu, pageMenuSettings)
         classic("OPT_HUDSTYLE")
             .flatOnly()
             .help("The status bar's layout when the visor HUD is off: Classic, Modern or Quake Champions style."),
@@ -1153,9 +1173,6 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         classic("OPT_CENTERPRINTBG")
             .flatOnly()
             .help("A box behind messages in the middle of the screen (the visor shows them in its own panel)."),
-        classic("OPT_CONALPHA").flatOnly().help("How see-through the console is."),
-        classic("OPT_CONBRIGHTNESS").flatOnly().help("How dark the console's background picture is."),
-        classic("OPT_PREVIEW").flatOnly().help("Ironwail's screens (Display) fade to show the game while you change a setting."),
         classic("OPT_LANGUAGE")
             .bothModes()
             .help("The language of the 2021 re-release's text (its levels' messages); Auto follows Steam's."),

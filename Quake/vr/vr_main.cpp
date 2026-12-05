@@ -2664,7 +2664,10 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_menu_preset_cycle_test", menu::presetCycleTest_f);
     Cmd_AddCommand("vr_menu_search_filter_test", menu::searchFilterTest_f);
     Cmd_AddCommand("vr_menu_filter_test", menu::filterTest_f);
+    Cmd_AddCommand("vr_menu_listfilter_test", menu::listFilterTest_f);
+    Cmd_AddCommand("menu_listfilter", menu::listFilter_f);
     Cmd_AddCommand("vr_menu_ironwail_test", menu::ironwailTest_f);
+    Cmd_AddCommand("vr_menu_colour_test", menu::colourTest_f);
     Cmd_AddCommand("vr_menu_filter", menu::filter_f);
     Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
     Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);

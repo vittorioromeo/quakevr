@@ -1311,6 +1311,7 @@ QVR_CVAR(vr_menu_panel_remember, "1", CVAR_ARCHIVE)   // the menu panels after t
 QVR_CVAR(vr_menu_section_gap, "0.75", CVAR_ARCHIVE)   // the VR pages' space above each section's header (and under the page's title), in rows (0 to 2: 0 none)
 // Menu Look (vr_menu_pages.inc pageMenuLook; archive/ROUND25.md, "Menu look"): the menus' visual hierarchy, each part tweakable.
 QVR_CVAR(vr_menu_main_gap, "1.6", CVAR_ARCHIVE)        // the main menu's gap between its groups, over Quake's 10 pixels (0 to 3: 0 none; less where the canvas is short)
+QVR_CVAR(vr_menu_main_collapsed, "0", CVAR_ARCHIVE)    // mainmenusect: the main menu's sections folded away, a bit each (1 Resume Playing, 2 First Steps, 4 Singleplayer, 8 Multiplayer, 16 Settings & Custom Content; 0: all open). Its headers' click or Enter set it
 QVR_CVAR(vr_menu_header_scale, "1.25", CVAR_ARCHIVE)   // the VR pages' section headers' letters over a row's (1 to 2)
 QVR_CVAR(vr_menu_minor_scale, "0.75", CVAR_ARCHIVE)    // the Advanced footer section's letters and rows over the others' (0.5 to 1: 1 as the rest)
 QVR_CVAR(vr_menu_minor_alpha, "0.65", CVAR_ARCHIVE)    // and how opaque they are (0.2 to 1)
@@ -1433,6 +1434,7 @@ QVR_CVAR(vr_handedness, "0", CVAR_NONE)              // Body and Display's Hande
 // vr_offhandpitch/vr_offhandyaw, each its default plus this; the off hand's yaw the other way).
 QVR_CVAR(vr_menu_turning, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_flat_crosshair, "0", CVAR_NONE)  // Options > HUD's Crosshair on the flat screen (optfix): 0 Visor (vr_flat_xhair 1), 1 Classic (vr_flat_xhair 0, crosshair 1), 2 Off (both 0); a menu wrapper, never saved
+QVR_CVAR(vr_menu_coop_markers, "1", CVAR_NONE)    // Options > HUD's Player Markers (menuopts): 0 Off (vr_coop_markers 0), 1 Dimmed Markers (vr_coop_markers 1, vr_coop_markers_hidden 1), 2 Edge Arrow (1, 0); a menu wrapper, never saved
 QVR_CVAR(vr_menu_move_towards, "1", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_x, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_y, "0", CVAR_NONE)

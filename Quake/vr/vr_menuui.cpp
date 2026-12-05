@@ -5072,7 +5072,7 @@ extern "C" int VR_MenuWheelRows(int visible)
 // The main menu's Continue: its save (the level, then the game and how long ago) in a small card right of the row,
 // centred on it (menulayout3, his item 29: the two loose lines beside it looked out of place), the box like the
 // corner's, an accent along its left edge; cut to the content column's right edge (the canvas's without it).
-extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, const char* detail)
+extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, const char* detail, float limit)
 {
     if (!styled())
     {
@@ -5083,6 +5083,7 @@ extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, c
     {
         right = cx1 - 6.f;
     }
+    right = za::fmin(right, limit); // (mainmenusect: short of the main menu's scrollbar, when it scrolls)
     // At vr_menu_continue_scale (menulayout4, his item 4: ~80%, the full size touched Load Autosave's row below).
     const float s    = CLAMP(0.5f, vr_menu_continue_scale.value, 1.f);
     const float size = 8.f * s, pad = 5.f * s, step = 10.f * s, accent = 3.f * s;

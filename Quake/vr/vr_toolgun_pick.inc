@@ -307,10 +307,12 @@ void armedArmour(edict_t* e, const ArmourChoice& ac)
 [[nodiscard]] edict_t* spawnChoice(const Selection&    sel,
                                    const glm::vec3&    origin,
                                    const glm::vec3&    angles,
-                                   const ArmourChoice& ac = armourNow())
+                                   const ArmourChoice& ac    = armourNow(),
+                                   bool                asMap = false)
 {
     TOOLACT_SERVES();
-    const progs::ToolSpawn plain; // (the toolgun's Grunt, Enforcer, Knight plain ones; its armed ones are their own entries)
+    // (the toolgun's Grunt, Enforcer, Knight plain ones; its armed ones are their own entries. A scene's: as a map's.)
+    const progs::ToolSpawn plain(!asMap);
     // A beast with the Monsters page's armour: its own skill roll held (as the arena holds a wave foe's: QC
     // vr_ar_hold_roll), the page's armour on it after.
     const bool   beast = beastArmourChosen(sel, ac);
@@ -488,14 +490,15 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
         return {l != nullptr, l ? NUM_FOR_EDICT(l) : 0};
     }
     ArmourChoice ac;
-    ac.armour      = a.armour[0];
-    ac.pieces      = a.armour[1];
-    ac.infected    = a.armour[2];
-    ac.elite       = a.armour[3];
-    ac.beastArmour = a.armour[4];
-    ac.beastPieces = a.armour[5];
-    ac.altAmmo     = (a.flags & spawnAltAmmo) != 0;
-    edict_t* e     = spawnChoice(sel, a.a, a.b, ac);
+    ac.armour        = a.armour[0];
+    ac.pieces        = a.armour[1];
+    ac.infected      = a.armour[2];
+    ac.elite         = a.armour[3];
+    ac.beastArmour   = a.armour[4];
+    ac.beastPieces   = a.armour[5];
+    ac.altAmmo       = (a.flags & spawnAltAmmo) != 0;
+    const bool asMap = (a.flags & spawnAsMap) != 0 && toolact::actorIsHost();
+    edict_t*   e     = spawnChoice(sel, a.a, a.b, ac, asMap);
     if (!e || e->free)
     {
         return {};

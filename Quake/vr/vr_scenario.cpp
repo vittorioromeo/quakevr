@@ -1230,7 +1230,9 @@ void scenarioPlace()
         }
         else if (sp.entry >= 0)
         {
-            e = toolgun::spawnEntryAt(sp.entry, at, faceYaw);
+            // As a map makes it (asMap): a Grunt the armed one the settings make, as in a game and as before toolsync
+            // (the waterdrips scene's armed grunts: vr_saveload_test); the armed entries and `spawnarmed` their own.
+            e = toolgun::spawnEntryAt(sp.entry, at, faceYaw, false, true);
         }
         else
         {

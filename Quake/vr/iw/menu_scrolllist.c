@@ -25,6 +25,8 @@ static menulist_t *M_CurrentList (void)
 qboolean M_ScrollList (int rows) // QVR
 {
 	menulist_t *list = M_CurrentList ();
+	if (m_state == m_main) // (mainmenusect: the main menu's sections, when they do not fit)
+		return M_Main_Scroll (rows);
 	if (!list || bind_grab || list->numitems <= 0 || M_List_GetOverflow (list) <= 0)
 		return false;
 	list->scroll = CLAMP (0, list->scroll + rows, M_List_GetOverflow (list));

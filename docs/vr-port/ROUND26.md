@@ -25337,3 +25337,184 @@ flat 2 seats 8,681 vs 10,773; single-pass 8,646 vs 9,127: run-to-run noise (the 
 Tests: seatviews_test.sh 207/0 (now with the shadow-pass check), vr_grass_test 84/0 (plain; and vr_stereo_single 1 with
 vr_grass_shadows 2), vr_rope_shadow_test 8/0, selfchecks (vr_multiview_check 107/0) PASS, gles_render_test 16/5 (the 5
 known dark-eye "both drew"). menu_paths.txt regenerated.
+## saveloadfix: a scene's `spawn "Grunt"` is armed as on a map again (branch agent/saveloadfix, 2026-12-05)
+
+saveload_test.sh failed 0/6 on origin/next (the QC's "waterdrips scene not placed": its two grunts were not armed).
+Bisected (first-parent, the waterdrips run): last good d764e94a7, first bad 1ee02cec3 (Merge agent/toolsync). toolsync
+sent `toolgun::spawnEntryAt` (a scene's `spawn` of a toolgun entry) through the spawn tool's served action, whose
+`spawnChoice` holds `progs::ToolSpawn` (the tool's Grunt is the plain one): every scene's Grunt, Enforcer and Knight
+became plain. Before, a scene's Grunt was made as a map makes it (armed by vr_agrunt_repl and the rest).
+
+- **Fix (engine, not the test):** `spawnEntryAt(..., permanent, asMap)`; vr_scenario.cpp's `spawn` passes asMap, which
+  sets `toolact::spawnAsMap` (1 << 10, honoured only when the actor is the host); the served spawn then makes it under
+  `progs::ToolSpawn(false)` (no hold; a caller's own ToolSpawn, as Death Studio's and the ragdoll tool's, still holds it
+  plain). The spawn tool, permanent spawns and the other callers are unchanged (plain). A scene that wants a plain grunt
+  sets `cvar vr_agrunt_repl 0` (one already does); TESTING.md's scene-syntax line says so.
+- **Tests:** saveload_test.sh 30/0 twice after merging origin/next (per mode: QC 13/0, wet kept, shine kept),
+  vr_savefx_test 11/0, vr_amb_fx_test 32/0; the waterdrips scene places 2 of 2.
+- **Scenes:** 13 spawning a Grunt/Enforcer/Knight were added while the bug stood (2026-12-03 to 05). Two relied on a
+  plain one and now set `cvar vr_agrunt_repl 0`: ledge_hand_hit (the enforcer hangs by both hands: ledgebreak_test.sh
+  proves the plain one) and mp_coop_enforcer (its drop by the killer's arsenal). The rest (barrel_kill, bayonet_throw,
+  env_damage, fall_stab, flat_melee_set, grass_ragdolls_e1m1, ragflail_ledge, ragflail_rise, revolver_spin,
+  throw_props, vr_kick) take what a map gives. headaim_grunt already set it.
+- **Suites:** mp_toolsync 22/0, mp_mapcheck 11/0, mp_ropes 7/2 (the same 7/2 on a clean origin/next 44facee61:
+  the known "B sees them swing"); toolsync_split_test 30/0, toolgun_spawnall PASS, toolgun_panel PASS, tworope PASS,
+  vr_toolgun_permanent_test 73/0, vr_toolgun_ropeghost_test 46/0; scenario_check every scene run, 0 failed (the
+  whole run hit its 900 s limit at "ropes" on a busy machine, 341 OK; shards 7/8 and 8/8 55/0 each).
+
+## menufilter3: one filter panel on every list menu: Select Campaign fixed, Load Autosave and Play Custom Map get it (branch agent/menufilter3, 2026-12-05)
+
+His items 6, 7 and 9 of 2026-12-05 (flat-screen feedback).
+- **Select Campaign showed nothing when filtering (item 7).** Its campaign rows are `row()` rows: their text and help come
+  from functions (`infoArg`, `helpArg`), their label is empty, so the filter's score (`filterRowScore`) matched nothing and
+  the suggestions skipped them. `filterRowText` / `filterRowHelp` (vr_menu_filter.inc) take the text as shown; the
+  suggestions and `menu_vr filter`'s best use them too. A campaign's title typed now keeps its row and its Continue, and it
+  is the best suggestion.
+- **The list menus' panel (items 6, 9).** vr_menu_listfilter.inc gives a C list menu the settings pages' panel, drawn by
+  the same code (`drawFilterTop`, `drawFilterSuggestion`, `filterPlaceParts` were split out of `drawFilterPanel` /
+  `filterLayout`) and worked the same way: the box (typing from a keyboard, the floating keyboard in the headset, the flat
+  gamepad's keyboard on X: `textField()` returns `Filter` on these menus), its x and Escape to clear it, Backspace,
+  "N of M shown" / "No match", the best matches (the row's name and the line under it) best first; a click on one selects
+  it. No Expand/Collapse All or Grey/Hide row (no sections or other-mode rows there). The matching is stricter than
+  Search's: every word typed must be in the row's name or its second line (no near misses: "e1m1" is not e1m2), ordered by
+  Search's score (the exact name first). The menu keeps only the rows that match and selects the best as you type. Each
+  list keeps its text while the game runs. Flat Escape (Back to game) leaves the menu alone while the box has text
+  (`escapeLocal`). C API in vr_api_client.h (`VR_ListFilter*`).
+  - **Play Custom Map** (menu.c, Ironwail's Levels): the panel right of the scrollbar, from the title to the menu's foot
+    (the list narrower, never under 30 columns, where the canvas has no room; list and panel centred together). The
+    filtered list keeps its section bars between matches; the name and title tint the text typed. Ironwail's own
+    type-ahead search remains only with `vr_menu_filter_panel 0`. `menu_maps <map>` clears the text first.
+  - **Load Autosave** (vr/iw/menu_autosaves.c): a scrollbar right of the rows (Ironwail's list scrollbar, dragged or
+    clicked; the rows now 32 units apart, 4 of its steps) and the panel right of it; no "more below..." line. The
+    Showing/Select row stays; "No autosave matches the filter." when none does. The death menu has no panel (its rows few
+    and urgent).
+- **Audit (list menus with filtering or scrolling):** settings pages (all but Search, Console, Map Library: the shared
+  panel), Select Campaign (shared panel), Play Custom Map and Load Autosave (the same panel now, a scrollbar each).
+  Not converted, their own box kept: Search (it is the search), Console (its line), Map Library (searches the online
+  packages, its own box and results), Checklist (its tag filter), Ironwail's Controls (m_keys) and Controller Bindings
+  (m_bindsetup): type-ahead search on binding screens, where letters are also keys being bound: a follow-up if he wants
+  the panel there too. The death menu: no panel (above).
+- **Tests:** `vr_menu_listfilter_test` (Debug > Tools: List Filter Test): each campaign's title on Select Campaign keeps
+  its row and is the best suggestion, nonsense hides every row, cleared all back; on Play Custom Map "e1m1" typed as a
+  keyboard types lists exactly the levels holding it (1 of 94 here), selects it; Backspace widens, Escape clears (the menu
+  stays, a game running), nonsense lists none, the second suggestion clicked selects its level; on Load Autosave an
+  autosave's map typed lists exactly those (3 of 9), the best selected; nonsense none; Escape all back (no autosave: one
+  made on e1m1 first). 37/0 in VR and flat (flat with e1m1 running). vr_menu_filter_test 32/0 VR and flat.
+  `menu_listfilter <autosaves|levels> [text]` sets a list's text. menu_paths.txt regenerated.
+- Screenshots: scratch/mf3_flat.png and scratch/mf3_vr.png (Select Campaign, then "quake"; Play Custom Map, then "e1m";
+  Load Autosave, then "e1m2").
+## mainmenusect: the main menu in collapsible sections, Single Player and Multiplayer expanded in place (branch agent/mainmenusect, 2026-12-05)
+
+His flat-screen feedback of 2026-12-05, item 8, and its mockup (C:/OHWorkspace/qvr-kit/review/mainmenu2/his_mockup.webp).
+- **What:** the main menu (Quake/vr/iw/menu_main.c, both menu looks, flat and VR) in sections, each under a header: a small
+  caret in the cursor's column, its name in the small letters in capitals (a light red; white when selected), a red rule
+  under it to the rows' right end. The mockup's order: RESUME PLAYING (Continue with its save card, Load Autosave), FIRST
+  STEPS (VR Calibration in the headset only, Play Tutorial, Go to Hub), SINGLEPLAYER (Select Campaign, New Game, Load,
+  Save), MULTIPLAYER (Join a Game, New Game, Setup, Splitscreen on a flat screen only), SETTINGS & CUSTOM CONTENT (Options,
+  Advanced Settings, half a gap, Download Maps, Play Custom Map), a gap, Quit. A section with nothing offered (Resume
+  Playing with no save) has no header. Hidden and greyed rows as before (Save greyed in an Ironman run, as Single
+  Player's page did; Join and New Game do nothing without TCP/IP, as before).
+- **In place:** Single Player's and Multiplayer's rows run their old pages' code (`m_singleplayer_cursor` /
+  `m_multiplayer_cursor` set, then `M_SinglePlayer_Key` / `M_MultiPlayer_Key (K_ENTER)`: the same confirms, Run Setup,
+  Join or Host page...). Their pages are gone: `M_Menu_SinglePlayer_f` and `M_Menu_MultiPlayer_f` (every Back to them,
+  `menu_singleplayer`, `menu_multiplayer`, F5, a reopened menu) open the main menu on the row their cursor names
+  (`M_Main_OpenAt`), so Back from Load lands on Load. The VR style's breadcrumb trail drops the "Single Player" and
+  "Multiplayer" crumbs (Main Menu > Load).
+- **Folding:** Enter, A or a click on a header folds or opens its section; Left folds the section of the item selected
+  (the cursor to its header), Right opens a folded one (a gamepad's d-pad). The caret points down when open, right when
+  folded (the mockup draws every caret pointing right; the usual convention chosen: his call). Remembered in
+  `vr_menu_main_collapsed` (archived, a bit a section: 1 Resume Playing, 2 First Steps, 4 Singleplayer, 8 Multiplayer,
+  16 Settings; default 0: all open). The arrows skip a folded section's rows; a section folded from the console moves the
+  cursor to its header.
+- **Fitting:** rows 20 apart, a gap of `vr_menu_main_gap` x 10 above each header but the first and above Quit; where the
+  canvas is short, the gaps close first (to 4), then the rows (to 16); still too tall, it scrolls: the rows clipped to the
+  view, a scrollbar right of the rows (the lists' look: `VR_MenuScrollbarState` + `M_DrawTextBox`, a click in its column
+  scrolls there), the wheel (`vr_menu_wheel_scroll`) and the VR stick (`M_ScrollList`) scroll it, the arrows keep the
+  selected item in view (a section's first row with its header). The Continue card stops short of the scrollbar then
+  (`VR_MenuDrawContinueCard`'s new `limit`). Fully open it is 508 tall: it fits the VR menu layout (flat and headset:
+  the content column's whole height); the classic flat look (VR Menu Layout on a Flat Screen off, Quake's 200 rows)
+  scrolls (214 in view of 378, rows 16 apart).
+- **Test:** `vr_menu_main_test` (Debug > Tests > Main Menu Sections Test): order, all open by default, the cvar archived;
+  Enter/Down/Up on a header (keyboard), A and Left/Right (gamepad), the mouse over a header and its click; Up round to Quit
+  in view, Down back; scrolled to the end where it scrolls; Setup and Load opened from their rows and Back to them; a
+  folded section's rows not drawn. "main_menu_sections: N passed, M failed".
+- **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenusect/mockup_vs_flat_vr.png: the mockup | flat open | flat Singleplayer
+  folded | flat classic look scrolled (the Continue card cut short of the scrollbar) | VR open | VR Multiplayer folded.
+  vr_menu_main_test 27/0 flat, VR and classic flat; vr_menu_quick_test 23/0 flat and VR; menu_layout_test 2/0
+  (vr_menu_layout_test 38/0); menu_flat_panel_test 31/0; bindpanel_test 39/0; menu_wheel_test 5/0; update_notice_test
+  all passed; split_join_test.sh 115/0 (Multiplayer's Splitscreen row now the main menu's); tunables_test 15/0.
+## colorpick: every colour setting is a colour picker with a live swatch (branch agent/colorpick, 2026-12-05)
+
+His flat-menu feedback item 3 ("a HSL color picker widget ... that shows a preview of the color selected, use it for all
+color-related settings like player effects hue and the player customization stuff like nails, gloves").
+
+- **What it is:** a colour setting's row draws its bar as a strip of the colours its steps give (a hue strip; a
+  saturation bar grey to full; a lightness bar black, colour, white; a red, green or blue channel), its thumb filled with
+  the colour picked, and a swatch of the colour the game makes of the settings now between the bar and its number (the
+  numeric readout, as before). The settings of one colour together (Glove Hue, Saturation, Lightness; Nail ...; Player
+  Effects Hue and Saturation; Weapon Sight Hue, Saturation and Front Sight Hue Shift; Force Grab Hue and Saturation;
+  Casing Tint and its hue) make one HSL picker: each strip shows the others' current values, so moving one recolours the
+  others' strips. VR style: a rounded framed strip and a ringed thumb; classic (Quake) style: Quake's slider ends and
+  thumb characters round the strip. The strips, thumb fill and swatch are drawn with Blood Red Menus off (the true
+  colours); frames and text keep the menu's look.
+- **Still a slider underneath:** the same cvar, range and steps, so the keys and gamepad (left/right a step), the mouse
+  and laser (click and drag along the bar), menu paths, Search, the filter panel, Reset This Page and Changed Settings are
+  unchanged; the cvar stores exactly what it stored (old configs load unchanged; MP: vr_player_hue is still sent as the
+  shirt and trousers' palette row, the glove and nail HSL as the avatar's look, as before). Row labels unchanged (no menu
+  path or calibration board change).
+- **Code:** `Quake/vr/vr_menu_colour.inc`: `colourRows` (cvar, the function giving the game's colour of it with one
+  setting overridden: `ColourProbe`, what the cvar stores), `drawColourSlider`; drawItemLooked's Slider case draws a
+  picker for any row whose cvar is in the table (its page, Search, Changed Settings alike). A new colour setting = one
+  line in the table. `qvr::hsl` moved into vr_color.hpp (vr_view.cpp's glove and nail colour use it; same formula).
+- **Converted rows (page > label: what is stored; the preview's maths):**
+  Colours > Player Effects Hue (hue 0..355; HSV S 0.55 x Player Effects Saturation, the wrist screen's) and Player
+  Effects Saturation (0..2) (Player Effects Hue on a second page too, by the player markers); Screen Hue (hue, -1 the player's; S 0.55); Casing Tint
+  (strength 0..1) and Casing Tint Hue (hue; olive drab casing times the mix to hsv x1.4, approximate casing colour);
+  Weapon Sight Hue (hue, -1 player's; the sights' orange turned, S about 0.9 x Weapon Sight Saturation), Weapon Sight
+  Saturation (0..2), Front Sight Hue Shift (degrees from the rear's); Force Grab Hue and Saturation (S 0.75 x own);
+  Teleport Arc Hue (S 0.8); Crosshair Hue (S 1); Menu Laser Hue (S 0.5); Flashlight > Beam Hue (S vr_flashlight_saturation);
+  Menu Look > Red Hue (vr_menu_recolor_hue, full S); HUD > Map Board Hue (S 0.6, developer); Low Ammo Hue and Empty Ammo
+  Hue (hue, or "r g b" typed in the console: shown as that RGB and kept until the picker is moved, as the slider did);
+  Player Appearance > Glove Hue / Saturation / Lightness and Nail Hue / Saturation / Lightness (HSL as vr_view.cpp);
+  Skin Tone (-1 darker .. 1 lighter: the painted skin's approximate colour times the game's multiplier); Debug > Texture
+  Studio > Red / Green / Blue (RGB 0..1 channels). The leftmost "Player's" step of a hue shows the player's colour.
+- **Not converted (not colour pickers):** Bloom: Coloured Lights, Flat: Colour Grade, Glass Colour Drained, Ghost Tint,
+  Glass Tint (amounts); Back Plate Colour (three preset buttons for the "r g b" string vr_flat_visor_depth_color: a
+  picker would need a value that is not a cvar).
+- **Test:** `vr_menu_colour_test` (Debug > Tools: Colour Picker Test): every page at developer level, each picker row
+  listed with what it stores (the list above, from the game), no slider named Hue/Colour without a picker (but the
+  three amounts), each table cvar on a page; swatches against known values and the game's own (hue::color for the
+  teleport arc following the player's, the force grab, the menu laser; gloves/nails HSL; a console "r g b"); Glove Hue
+  stepped with the keys (100 -> 105 -> 95), set with the mouse at half (180) and the round trip at 270 and Glove
+  Lightness 0.35; Crosshair Hue's leftmost step (the player's, its swatch the crosshair's colour). 51/0.
+  `vr_menu_colour_test show <cvar>` opens that row (screenshots).
+- **Proof:** C:/OHWorkspace/qvr-kit/scratch/fb1127n/colorpick_vr.png (VR mock: Player Appearance gloves/nails, Colours),
+  colorpick_flat.png (flat VR-style panel: Player Appearance, Colours; flat classic Quake style: Colours),
+  colorpick_flat_styled.png and colorpick_flat_classic.png (closer crops). menu_flat_panel_test 31/0, tunables_test 15/0,
+  mp_cosmetics 23/0; menu_paths.txt regenerated (its new row: the test's).
+## Options rows: visor size greyed, one Player Markers choice, desktop rows to Advanced, grass under Ambient (branch agent/menuopts, 2026-12-05)
+
+His flat-screen menu feedback of 2026-12-05, items 1, 2, 4 and 5:
+- **Visor Panel Size greyed unless the visor HUD is on** (Options > HUD, Haptics and Sound and Advanced Settings > Movement >
+  Locomotion > Visor HUD Look): `visorScaleRow(which)` (vr_menu_settings.inc) dims the row (`unavailableBecause`, its help
+  "Only with the visor HUD (HUD: Visor)") while `vr_flat_visor` is 0; `visorRowsBuilt[2]` records what each page was built
+  for and items() rebuilds the page when the HUD row changes, so it greys/ungreys at once.
+- **One Player Markers row: Off / Dimmed Markers / Edge Arrow**, replacing Player Markers and Players Behind Walls:
+  `vr_menu_coop_markers` (CVAR_NONE, never saved), a wrapper like Grass's: 0 sets `vr_coop_markers 0` (Behind Walls kept),
+  1 `vr_coop_markers 1, vr_coop_markers_hidden 1`, 2 `1, 0`; shown from the two each time a page is built (syncGrassWrapper),
+  so old configs and the console keep working; its changed mark and Reset This Page go to the two (rowCvars). The two cvars
+  stay per player (QVR_OWN): set in a seat 2-4's menu, they are that seat's own.
+- **Menu Mouse, Console Alpha, Darken Console** moved to Advanced Settings > HUD and Menus > Menu (after Pixels and Show
+  Speed); **Live Preview** dropped from Options (it was already on that page, by Menu Background).
+- **Grass and Grass Shadows under the Ambient header** of Options > Display and Graphics (the header moved above them).
+- **Tests:** `menu_vr optstest` (Quake/vr/vr_menu_opts_test.inc; Misc/quakevr/menu_opts_test.sh): 17 checks of the four
+  items on the built pages, verdict `menu_opts_test: N passed, M failed`. vr_seat_menupad_test retargeted: its switch is
+  Control Scheme Icons, its choice the new Player Markers (its old choice, vr_crosshair, is not on the flat HUD page since
+  optfix's byMode: rowPlace never found it there, so stage 6 timed out). Its link stage (Doom on the Wrist Gadget) is
+  skipped on the flat screen (VR-only since optfix: hidden, no height); `menu::rowPlace` now skips hidden rows.
+  seat_menupad_test 13/0, menu_opts_test 17/0, menu_layout vr 37/0 flat 38/0, pagereset_test 14/0, menu_changed_test 4/0,
+  tunables_test all passed; vr_menu_path_check: vrcalibration.map 0 missing, menu_paths.txt current.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/menuopts/ (menuopts_flat_hud.png, flat crops: HUD Status Bar then Visor, the
+  Menu page, the Ambient section; menuopts_vr.png: the HUD page and Display and Graphics in the headset mock).
+  menu_paths.txt regenerated: Player Markers is `vr_menu_coop_markers`; the four rows left Options; `ui_mouse`,
+  `scr_conalpha`, `scr_conbrightness` on `Menu`.

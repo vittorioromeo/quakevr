@@ -143,7 +143,36 @@ extern "C"
     void VR_Menu_Key(int key, int repeat);      // M_Keydown, m_vr (repeat: the key's auto-repeat)
     void VR_Menu_Mousemove(float cx, float cy); // M_Mousemove, m_vr
     void VR_Menu_Char(int key);                 // M_Charinput, m_vr: a typed character (the Search page's box)
-    int  VR_Menu_TextEntry(void);               // M_TextEntry, m_vr: a textmode_t (the Search page takes typing)
+    // A list menu's filter panel (vr_menu_listfilter.inc; menufilter3): Load Autosave's and Play Custom Map's, the
+    // settings pages' panel right of the list's scrollbar. The menu lists its rows again when the version changes:
+    // Begin, then Add for each (nonzero: shown, as it matches or nothing is typed), the best match's id selected
+    // (Best). Key: a menu key the panel takes first (NOTTAKEN, TAKEN, or a picked suggestion's id); Char: a typed
+    // character (nonzero: taken); Mouse: nonzero over the panel.
+    enum
+    {
+        VR_LISTFILTER_AUTOSAVES,
+        VR_LISTFILTER_LEVELS,
+        VR_LISTFILTER_COUNT,
+        VR_LISTFILTER_NOTTAKEN = -1,
+        VR_LISTFILTER_TAKEN    = -2
+    };
+    int VR_ListFilterReserve(void); // the room (menu x) a list leaves right of its scrollbar for the panel (0: none)
+    int VR_ListFilterVersion(int list);
+    const char* VR_ListFilterText(int list); // what is typed ("": nothing)
+    void        VR_ListFilterClear(int list);
+    void        VR_ListFilterBegin(int list);
+    int         VR_ListFilterAdd(int list, int id, const char* name, const char* detail);
+    int         VR_ListFilterBest(int list);                             // -1: no match
+    void VR_ListFilterDraw(int list, float x0, float top, float bottom); // x0: right of the scrollbar (menu x, y)
+    int  VR_ListFilterMouse(int list, float x, float y);
+    int  VR_ListFilterKey(int list, int key);
+    int  VR_ListFilterChar(int list, int key);
+    int  M_Autosaves_Filterable(void); // menu_autosaves.c: Load Autosave (not the death menu) has the panel
+    int  M_Autosaves_ShownCount(void); // its autosaves listed (the filter's), the selected one's index (-1: none)
+    int  M_Autosaves_CursorIndex(void);
+    int  M_Maps_ShownCount(void); // menu.c: Play Custom Map's levels listed, the selected one's name
+    const char* M_Maps_CursorName(void);
+    int         VR_Menu_TextEntry(void); // M_TextEntry, m_vr: a textmode_t (the Search page takes typing)
     // The Controller Bindings screen (vr_bindsetup.cpp, m_bindsetup). VR_BindSetup_Open: Options > Controller Bindings,
     // the VR menu's Controls, the main menu's Setup Bindings for a controller (the keyboard: Options > Controls).
     void VR_BindSetup_Open(void);
@@ -173,8 +202,10 @@ extern "C"
         float       x,
         float       yc,
         const char* title,
-        const char* detail); // M_Main_Draw: Continue's save in a card right of its row (menulayout3);
-                             // its right end, -1e9 where not drawn (Quake's own two lines then)
+        const char* detail,
+        float       limit); // M_Main_Draw: Continue's save in a card right of its row (menulayout3), no further
+                            // right than limit (the main menu's scrollbar); its right end, -1e9 where not drawn
+                            // (Quake's own two lines then)
     void VR_MenuDrawBigHighlight(float x0,
                                  float x1,
                                  float yc,
