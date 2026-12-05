@@ -67,8 +67,8 @@ struct MenuPadTest
     int            row           = -1;  // the goal's row
     float          before        = 0.f; // seat 2's value of the goal's setting before A
     float          seat1         = 0.f; // ... seat 1's
-    float          markers1 = 0.f, hidden1 = 0.f, cross1 = 0.f, hue1 = 0.f; // seat 1's values as the test began
-} menuPadTest;                                                              // seat-shared: the test's own state
+    float markers1 = 0.f, hidden1 = 0.f, icons1 = 0.f, cross1 = 0.f, hue1 = 0.f; // seat 1's values as the test began
+} menuPadTest;                                                                   // seat-shared: the test's own state
 
 bool pcheck(const bool ok, const char* what)
 {
@@ -219,6 +219,7 @@ void pfinish()
         const Scope in(at(0));
         Cvar_SetValueQuick(&vr_coop_markers, t.markers1);
         Cvar_SetValueQuick(&vr_coop_markers_hidden, t.hidden1);
+        Cvar_SetValueQuick(&vr_coop_markers_icons, t.icons1);
         Cvar_SetValueQuick(&vr_crosshair, t.cross1);
         Cvar_SetValueQuick(&vr_player_hue, t.hue1);
     }
@@ -258,6 +259,7 @@ void stageStep()
             }
             t.markers1 = vr_coop_markers.value;
             t.hidden1  = vr_coop_markers_hidden.value;
+            t.icons1   = vr_coop_markers_icons.value;
             t.cross1   = vr_crosshair.value;
             t.hue1     = vr_player_hue.value;
             IN_MockPad(seatPad, true);
@@ -288,24 +290,24 @@ void stageStep()
                    "seat 2's menu on Options > HUD, Haptics and Sound (its own, in its tile)");
             pnext();
             return;
-        case 4: // the stick onto the markers' switch
-            if (!steerToRow(&vr_coop_markers, nullptr, 0.5f))
+        case 4: // the stick onto the marker icons' switch (Player Markers is a choice: menuopts)
+            if (!steerToRow(&vr_coop_markers_icons, nullptr, 0.5f))
             {
                 return;
             }
             cursorChecks("the stick onto a switch: its row selected");
             Cbuf_AddText("screenshot\n");
-            t.before = valueOf(1, vr_coop_markers);
-            t.seat1  = valueOf(0, vr_coop_markers);
+            t.before = valueOf(1, vr_coop_markers_icons);
+            t.seat1  = valueOf(0, vr_coop_markers_icons);
             ppress(SDL_CONTROLLER_BUTTON_A);
             pnext();
             return;
         case 5:
-            pcheck(valueOf(1, vr_coop_markers) != t.before && valueOf(0, vr_coop_markers) == t.seat1,
-                   va("A on the switch flips seat 2's Player Markers (%.0f -> %.0f), seat 1's kept (%.0f)",
+            pcheck(valueOf(1, vr_coop_markers_icons) != t.before && valueOf(0, vr_coop_markers_icons) == t.seat1,
+                   va("A on the switch flips seat 2's Control Scheme Icons (%.0f -> %.0f), seat 1's kept (%.0f)",
                       t.before,
-                      valueOf(1, vr_coop_markers),
-                      valueOf(0, vr_coop_markers)));
+                      valueOf(1, vr_coop_markers_icons),
+                      valueOf(0, vr_coop_markers_icons)));
             pnext();
             return;
         case 6: // a choice
@@ -375,12 +377,12 @@ void stageStep()
             {
                 const MenuWindow w;
                 float            cy = 0.f;
-                (void)menu::rowPlace(&vr_coop_markers_hidden, nullptr, t.row, cy);
+                (void)menu::rowPlace(&vr_coop_markers_icons, nullptr, t.row, cy);
             }
-            t.before = valueOf(1, vr_coop_markers_hidden);
+            t.before = valueOf(1, vr_coop_markers_icons);
             pnext();
             return;
-        case 14: // the d-pad onto the hidden markers' switch, then A
+        case 14: // the d-pad onto the marker icons' switch, then A
             if (menu::cursorRow() != t.row && t.presses < 24)
             {
                 ppress(menu::cursorRow() < t.row ? SDL_CONTROLLER_BUTTON_DPAD_DOWN : SDL_CONTROLLER_BUTTON_DPAD_UP);
@@ -390,14 +392,14 @@ void stageStep()
             {
                 float px, py;
                 pcheck(menu::cursorRow() == t.row && !menuui::padCursor(px, py),
-                       va("the d-pad steps the rows to the hidden markers' switch (%d presses), the cursor hidden",
+                       va("the d-pad steps the rows to the marker icons' switch (%d presses), the cursor hidden",
                           t.presses));
             }
             ppress(SDL_CONTROLLER_BUTTON_A);
             pnext();
             return;
         case 15:
-            pcheck(valueOf(1, vr_coop_markers_hidden) != t.before, "A (no cursor) flips the selected switch");
+            pcheck(valueOf(1, vr_coop_markers_icons) != t.before, "A (no cursor) flips the selected switch");
             pnext();
             return;
         case 16: // the corner's Options shortcut

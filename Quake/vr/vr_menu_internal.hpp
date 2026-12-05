@@ -900,6 +900,8 @@ void                               allowTwoHands(int slot);
 [[nodiscard]] int                  editedHotspot();
 extern int                         handCalPageOwn;
 extern int                         itemCollectionPageMode;
+extern int         visorRowsBuilt[2]; // (menuopts) Visor Panel Size dimmed or not, as built: vr_menu_settings.inc
+[[nodiscard]] Item visorScaleRow(int which);
 // (dlssopts, his words 2026-12-01 item 1) The antialiasing rows another one leaves without effect, dimmed with why:
 // Antialiasing (MSAA) under TAA or DLSS (msaaRowsOff: the reason or null); TAA, TAA Sharpening and Render Scale under
 // flat DLSS (flatDlssOn; the upscaler's Sharpening stays: dlsssharpen sharpens DLSS's output). aaRowsState: both as
