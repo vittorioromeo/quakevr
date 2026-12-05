@@ -7,15 +7,16 @@
 // (the crosshair's point, the pose's question whether the view is his own eyes) reads it without stepping it, with the
 // sweep redone for its own eye and aim: the camera it is told is never further out than that sweep allows either.
 //
-// vr_flat_tp_test (e1m1's start, a gun in hand): the option off leaves the view exactly as it was; on, in the open the
-// camera stands at the offsets; backed into a wall it is pulled in; a walk round the room turning and strafing along
-// its walls and corners never has the camera in a wall or a wall between it and the eye; the gun's shot (the visor
-// crosshair's trace of it) lands on the camera's crosshair point; aiming down the sights goes into his eyes
-// (vr_flat_tp_aim 0) and back out after, or stays out drawn in (vr_flat_tp_aim 1) with the gun still on the point; the
-// camera turned (vr_flat_tp_pitch / _yaw / _roll) turns the drawn view by them, leaves the aim's point where it was and
-// the shot on the moved crosshair, and aiming down the sights is first person on the look again; dead (impulse 195,
-// vr_flat_tp_death 1) the camera stays out on the ragdoll's head, no first-person death view, no dead roll.
-// `vr_flat_tp_test shots` takes a screenshot in the open, against the wall, in each aim, turned and dead.
+// vr_flat_tp_test (where he stands, a gun in hand; with no map loaded it loads e1m1 first, and with no gun in the main
+// hand it gives him the grunt's two-handed one, impulse 154; god and notarget): the option off leaves the view exactly
+// as it was; on, in the open the camera stands at the offsets; backed into a wall it is pulled in; a walk round the
+// room turning and strafing along its walls and corners never has the camera in a wall or a wall between it and the
+// eye; the gun's shot (the visor crosshair's trace of it) lands on the camera's crosshair point; aiming down the sights
+// goes into his eyes (vr_flat_tp_aim 0) and back out after, or stays out drawn in (vr_flat_tp_aim 1) with the gun still
+// on the point; the camera turned (vr_flat_tp_pitch / _yaw / _roll) turns the drawn view by them, leaves the aim's
+// point where it was and the shot on the moved crosshair, and aiming down the sights is first person on the look again;
+// dead (impulse 195, vr_flat_tp_death 1) the camera stays out on the ragdoll's head, no first-person death view, no
+// dead roll. `vr_flat_tp_test shots` takes a screenshot in the open, against the wall, in each aim, turned and dead.
 
 #include "vr_flattp.hpp"
 #include "vr_hand.hpp"
@@ -47,6 +48,7 @@
 #include "vr_flycam.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
+#include "vr_scenario.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 
@@ -303,12 +305,15 @@ void reset()
 // ---------------------------------------------------------------------------------------------------------------------------
 // vr_flat_tp_test
 
-constexpr double phaseSeconds    = 8.0; // a step's give-up (a safety net: the steps wait on what they test)
-constexpr int    settleFrames    = 10;
-constexpr int    walkFrames      = 432; // 6 s at 72 frames a second
-constexpr int    walkStrafeEvery = 72;
-constexpr float  walkTurn        = 0.75f; // degrees a frame
-constexpr int    dirCount        = 16;
+constexpr double      phaseSeconds    = 8.0; // a step's give-up (a safety net: the steps wait on what they test)
+constexpr int         settleFrames    = 10;
+constexpr int         walkFrames      = 432; // 6 s at 72 frames a second
+constexpr int         walkStrafeEvery = 72;
+constexpr float       walkTurn        = 0.75f; // degrees a frame
+constexpr int         dirCount        = 16;
+constexpr int         readyPhase      = 50; // before step 1: a map in, a gun in the main hand, standing on the floor
+constexpr int         readyFrames     = 72 * 30; // its give-up, in frames (vr_gametime starts again with a map)
+constexpr const char* testMap = "e1m1"; // loaded when the test is started with no map (its steps were written there)
 
 struct FlattpTest
 {
@@ -317,6 +322,7 @@ struct FlattpTest
     int            frames{0};
     int            steady{0};
     bool           shots{false};
+    bool           armAsked{false}; // impulse 154 sent (getting ready)
     testkit::Tally tally;
     int            offFrames{0}, offMoved{0};
     int            checked{0}, bad{0}; // frames with the camera checked, and in a wall / a wall between it and the eye
@@ -507,11 +513,78 @@ void checkAim(const char* when)
     check(known && miss < 2.f + range * 0.01f && offPx < 6.f, line);
 }
 
+// A local game in, its player and view entity there (cl_entities is null with no map: the test touched it and crashed).
+[[nodiscard]] bool inGame()
+{
+    return cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel != nullptr && cl_entities != nullptr &&
+           sv.active && sv_player != nullptr;
+}
+
+// A scene (vr_scenario, e.g. flat_tp_camera) asked for and its map not yet in or its things not yet placed.
+[[nodiscard]] bool sceneLoading()
+{
+    return scenario::current()[0] != '\0' && !scenario::active();
+}
+
+// Step 1 begins where he stands now: the aim's spot (step 5 comes back to it).
+void begin()
+{
+    const float* o = cl_entities[cl.viewentity].origin;
+    q_snprintf(test.startPos, sizeof(test.startPos), "setpos %.1f %.1f %.1f\n", o[0], o[1], o[2]);
+    test.startOrigin = geom::vec(o);
+    walkMode();
+    Cbuf_InsertText("vr_flat_tp 0\nvr_flat_tp_aim 0\n");
+    nextPhase(1);
+}
+
+// Getting ready (the steps need a gun's crosshair: its hit is what step 5 waits on; the run script that armed him,
+// flattp_test.sh, went with cleanup2): the map in, a gun in the main hand, alive, on the floor and still for a moment.
+void readyFrame()
+{
+    FlattpTest& t = test;
+    t.frames++;
+    if (t.frames > readyFrames)
+    {
+        check(false, "timed out getting ready (a map in, a gun in the main hand, on the floor)");
+        t.tally.verdict("flattp");
+        t.phase = 0;
+        return;
+    }
+    if (!inGame() || cl.stats[STAT_HEALTH] <= 0 || sceneLoading())
+    {
+        t.steady = 0;
+        return;
+    }
+    sv_player->v.flags = static_cast<float>(static_cast<int>(sv_player->v.flags) | FL_GODMODE | FL_NOTARGET);
+    const bool still   = (static_cast<int>(sv_player->v.flags) & FL_ONGROUND) != 0 &&
+                         glm::length(geom::vec(sv_player->v.velocity)) < 1.f;
+    t.steady           = still ? t.steady + 1 : 0;
+    if (t.steady < settleFrames)
+    {
+        return; // (settled first: a scene's own gun, its `cmd impulse 154`, is in hand by then)
+    }
+    if (flatplay::heldIn(HAND_MAIN) < 0)
+    {
+        if (!t.armAsked)
+        {
+            Cbuf_InsertText("impulse 154\n");
+            t.armAsked = true;
+        }
+        return;
+    }
+    begin();
+}
+
 void testFrame()
 {
     FlattpTest& t = test;
     if (t.phase == 0)
     {
+        return;
+    }
+    if (t.phase == readyPhase)
+    {
+        readyFrame();
         return;
     }
     t.frames++;
@@ -835,14 +908,15 @@ void flattpTest_f()
         Con_Printf("flattp: flatscreen play only (start the game with -flatscreenmode)\n");
         return;
     }
-    test           = FlattpTest{};
-    test.shots     = Cmd_Argc() > 1 && q_strcasecmp(Cmd_Argv(1), "shots") == 0;
-    const float* o = cl_entities[cl.viewentity].origin;
-    q_snprintf(test.startPos, sizeof(test.startPos), "setpos %.1f %.1f %.1f\n", o[0], o[1], o[2]);
-    test.startOrigin = geom::vec(o);
-    walkMode();
-    Cbuf_InsertText("vr_flat_tp 0\nvr_flat_tp_aim 0\n");
-    nextPhase(1);
+    test       = FlattpTest{};
+    test.shots = Cmd_Argc() > 1 && q_strcasecmp(Cmd_Argv(1), "shots") == 0;
+    // (Nothing in and nothing coming: a map loading, or a scene's, is waited for, getting ready.)
+    if (!sv.active && cls.state != ca_connected && !sceneLoading())
+    {
+        Con_Printf("flattp: no game: loading %s\n", testMap);
+        Cbuf_InsertText(va("map %s\n", testMap)); // (ahead of what a script still has waiting)
+    }
+    test.phase = readyPhase; // (not nextPhase: it prints his place, and with no map there is none)
 }
 
 void toggle_f()

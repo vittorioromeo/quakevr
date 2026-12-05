@@ -51,6 +51,12 @@ void fired(int hand);
 [[nodiscard]] float angle(int hand);
 [[nodiscard]] bool  spinning(int hand);
 
+// revfingers: how far `hand`'s fingers (all but the index, the spin's pivot in the trigger guard) are eased off the
+// grip to their relaxed curl (vr_revolver_twirl_hand_relaxed) while the gun spins: 0 holding ..
+// vr_revolver_twirl_hand_open, opening over vr_revolver_twirl_hand_blend as it starts and closed again as it comes home
+// (vr_view_hands.cpp poseFinger; the curls drawn are what the other players see: VrDrawnHand).
+[[nodiscard]] float handOpen(int hand);
+
 void reset();
 
 } // namespace qvr::revspin
