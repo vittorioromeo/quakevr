@@ -36,6 +36,7 @@
 #endif
 #include "vr_api_render.h"
 #include "vr_mem.hpp"
+#include "vr_savefx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hash.hpp"
 
@@ -831,6 +832,84 @@ void clearCuts()
         ++i;
     }
     countCells();
+}
+
+// ---- savefx: the burnt and cut layers in a saved game ------------------------------------------------------------
+//
+// u32 chunks, each: i32 cx, i32 cy, u8 layers (1: burns, 2: cuts), each layer's 1024 cells PackBits coded. The lava
+// edges' layer is the map's own (scanned again), never saved.
+
+void saveFx(savefx::Writer& w)
+{
+    za::U32 count = 0;
+    for (const BurnChunk& c : burns.chunks)
+    {
+        count += hasBurn(c) || hasCut(c) ? 1u : 0u;
+    }
+    w.u32(count);
+    for (const BurnChunk& c : burns.chunks)
+    {
+        const za::U8 layers = static_cast<za::U8>((hasBurn(c) ? 1u : 0u) | (hasCut(c) ? 2u : 0u));
+        if (!layers)
+        {
+            continue;
+        }
+        w.i32(c.cx);
+        w.i32(c.cy);
+        w.u8(layers);
+        if (layers & 1u)
+        {
+            w.packed(c.dyn.data(), CHUNK_CELLS);
+        }
+        if (layers & 2u)
+        {
+            w.packed(c.cut.data(), CHUNK_CELLS);
+        }
+    }
+}
+
+bool loadFx(savefx::Reader& r)
+{
+    const za::U32 count = r.u32();
+    if (!r.ok || count > 65536u)
+    {
+        return false;
+    }
+    za::Array<za::U8, CHUNK_CELLS> dyn{}, cuts{};
+    for (za::U32 k = 0; k < count; ++k)
+    {
+        const za::I32 cx     = r.i32();
+        const za::I32 cy     = r.i32();
+        const za::U8  layers = r.u8();
+        dyn                  = za::Array<za::U8, CHUNK_CELLS>{};
+        cuts                 = za::Array<za::U8, CHUNK_CELLS>{};
+        if (((layers & 1u) && !r.packed(dyn.data(), CHUNK_CELLS)) ||
+            ((layers & 2u) && !r.packed(cuts.data(), CHUNK_CELLS)) || !r.ok)
+        {
+            return false;
+        }
+        BurnChunk& c = obtain(cx, cy);
+        for (za::SizeT i = 0; i < CHUNK_CELLS; ++i)
+        {
+            c.dyn[i] = za::max(c.dyn[i], dyn[i]);
+            c.cut[i] = za::max(c.cut[i], cuts[i]);
+        }
+        markDirty(keyOf(cx, cy));
+    }
+    countCells();
+    return true;
+}
+
+bool empty()
+{
+    for (const BurnChunk& c : burns.chunks)
+    {
+        if (hasBurn(c) || hasCut(c))
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 // ---- commands and vr_grass_burn_test ---------------------------------------------------------------------------------

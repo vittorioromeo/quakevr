@@ -10,7 +10,7 @@
 //
 // Client-side, from what every client gets: the explosions' temp entities, the flame models seen, the map's lava. A
 // cell keeps the most any burn gave it (max: the order of the events does not matter), regrowth ticks on the server's
-// clock (cl.time): clients that saw the same events hold the same map. Not saved in savegames (client state).
+// clock (cl.time): clients that saw the same events hold the same map. Kept in savegames (savefx: vr_savefx.cpp).
 
 #pragma once
 
@@ -86,4 +86,19 @@ void                clearCuts(); // every cut gone (the burns kept)
 void init();      // its commands (vr_grass_burn_test, vr_grass_burn_here, vr_grass_burn_clear)
 void testFrame(); // vr_grass_burn_test's steps, once a host frame
 
+} // namespace qvr::grass::burnmap
+
+namespace qvr::savefx
+{
+struct Writer;
+struct Reader;
+} // namespace qvr::savefx
+
+namespace qvr::grass::burnmap
+{
+// savefx (vr_savefx.cpp): the burns' and cuts' layers of every stored chunk into a saved game, and back (after the
+// client's clear: the lava edges are scanned again). loadFx false: the section was cut short (nothing kept).
+void               saveFx(savefx::Writer& w);
+bool               loadFx(savefx::Reader& r);
+[[nodiscard]] bool empty(); // nothing burnt or cut by events (the lava edges' layer aside)
 } // namespace qvr::grass::burnmap
