@@ -599,6 +599,30 @@ void visorCenter(const Palette& pal, float w)
         int capFrom      = -1;
         for (za::SizeT c = 0; c < line.size(); c++)
         {
+            if (line[c] == ctrlicons::iconMark && c + 1 < line.size())
+            {
+                // keycaps2: a mouse button's icon in its 2 columns, 1.4 characters square, in the text's colour.
+                if (const void* pic = ctrlicons::markedIcon(line[c + 1]))
+                {
+                    const float     side   = visorCenterChar * 1.4f;
+                    const glm::vec3 ink    = glm::mix(pal.value, glm::vec3{1.f}, 0.5f);
+                    const float     rgb[3] = {ink.x, ink.y, ink.z};
+                    Draw_SubPic(x + static_cast<float>(c) * visorCenterChar + visorCenterChar * 0.05f,
+                                y - (side - visorCenterChar) * 0.5f,
+                                side,
+                                side,
+                                static_cast<qpic_t*>(const_cast<void*>(pic)),
+                                0.f,
+                                0.f,
+                                1.f,
+                                1.f,
+                                rgb,
+                                1.f);
+                }
+                line[c] = line[c + 1] = ' ';
+                c++;
+                continue;
+            }
             if (line[c] != ctrlicons::capStart && line[c] != ctrlicons::capEnd)
             {
                 continue;
@@ -615,7 +639,8 @@ void visorCenter(const Palette& pal, float w)
                 const float cx = x + static_cast<float>(capFrom) * visorCenterChar;
                 for (const ctrlicons::CapRect& q : r)
                 {
-                    fill(cx + q.x * k, y + q.y * k, q.w * k, q.h * k, pal.value * q.shade);
+                    // (keycaps2, his words "a bit too glowy": dim, a quiet frame under the popup's glow)
+                    fill(cx + q.x * k, y + q.y * k, q.w * k, q.h * k, pal.value * (q.shade * 0.55f));
                 }
                 capFrom = -1;
             }

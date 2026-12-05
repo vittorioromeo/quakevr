@@ -70,6 +70,7 @@ extern "C"
                            // (vr_msgtokens.cpp); `text` itself when it has none, else valid until the next call; a
                            // key's keycap marked by \1 and \2 round its label (vr_ctrlicons.hpp)
     void VR_DrawKeyCap2D(float x, float y, int columns, float alpha); // SCR_DrawCenterString: a keycap (vr_ctrlicons.cpp)
+    void VR_DrawMarkedIcon2D(float x, float y, char code, float alpha); // SCR_DrawCenterString: a mouse button's icon
     void VR_GameCenterPrint(const char* str); // SCR_CenterPrint: a centre print, for the wrist gadget's hologram (vr_gadget.cpp)
     int VR_CenterPrintOnWrist(void); // SCR_CheckDrawCenterString: nonzero while that hologram shows it (not in view)
     int VR_CenterPrintInView(const char* text, float alpha); // SCR_CheckDrawCenterString: nonzero when the headset shows

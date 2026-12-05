@@ -419,6 +419,13 @@ static void SCR_DrawCenterString (seathud_t *hud) //actually do the drawing
 				capx = -1;
 				continue;
 			}
+			if (start[j] == 3 && j + 1 < l) // keycaps2: a mouse button's icon (its mark and code: 2 characters' room)
+			{
+				VR_DrawMarkedIcon2D (x, y, start[j + 1], alpha);
+				j++;
+				x += 8;
+				continue;
+			}
 			// QVR END
 			Draw_Character (x, y, start[j]);	//johnfitz -- stretch overlays
 			if (!remaining--)
