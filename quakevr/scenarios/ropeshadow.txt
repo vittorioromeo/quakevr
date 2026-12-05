@@ -1,0 +1,10 @@
+# ropeshadow: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Rope and chain shadows (ROUND26.md,
+# "ropeshadow"): vrropesdemo's first chain ahead, a lasting test light beside it (vr_rope_shadow_light), Graphics >
+# Shadows > Rope Shadows at its default (All Lights on PC).
+title Rope and chain shadows: a light beside the chain, then your flashlight
+map vrropesdemo
+start 0 20 26 90
+god
+notarget
+cmd vr_rope_shadow_light 20 300
+hint The chain ahead has a light beside it: its shadow streaks across the floor behind it (Graphics > Shadows > Rope Shadows: Off removes it, All Lights brings it back). Debug > Ropes > Rope Shadow Test Light puts the light by whatever rope you look at. Then take your flashlight and shine it past a chain or rope onto a wall or the floor: its shadow moves as it swings. Walk on to the cordon ropes and the swinging chain.
