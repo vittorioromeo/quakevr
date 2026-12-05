@@ -16,6 +16,10 @@
 #include "vr_twohand.hpp"
 #include "vr_view.hpp"
 
+#include "client.h"
+#include "tunables/vr_tunables_flat.hpp"
+#include "Zancle/Math/Clamp.hpp"
+
 namespace
 {
 
@@ -23,7 +27,10 @@ namespace
 static_assert(static_cast<int>(qvr::flathand::User::Count) == 4, "a user's hand starts at -1: one entry each below");
 struct FlatHandState
 {
-    int hand[static_cast<int>(qvr::flathand::User::Count)]{-1, -1, -1, -1};
+    int    hand[static_cast<int>(qvr::flathand::User::Count)]{-1, -1, -1, -1};
+    bool   returning[static_cast<int>(qvr::flathand::User::Count)]{}; // ... easing out, handing it back (not busy)
+    double waitFrom[2]{-1.0, -1.0}; // cl.time a pose easing out of each hand began waiting for its grip (gripTakesBack)
+    double waitLast[2]{-1.0, -1.0}; // ... and last asked
 };
 FlatHandState fh; // seat-shared: flat play is seat 1's alone (the keyboard and mouse)
 
@@ -129,9 +136,31 @@ Pick available(User user, const Rules& rules, int keep)
     return {};
 }
 
-void hold(User user, int h)
+void hold(User user, int h, bool returning)
 {
     fh.hand[static_cast<int>(user)] = h == HAND_OFF || h == HAND_MAIN ? h : -1;
+    // (vr_flat_regrip_wait below 0: the old way, the hand busy until its pose is all the way out: the side, then the grip.)
+    fh.returning[static_cast<int>(user)] = returning && fh.hand[static_cast<int>(user)] >= 0 &&
+                                           vr_flat_regrip_wait.value >= 0.f;
+}
+
+bool gripTakesBack(int h, bool starting)
+{
+    bool  wanted = false;
+    float share = 0.f, target = 1.f;
+    if ((h != HAND_OFF && h != HAND_MAIN) || !flatsight::regrip(h, wanted, share, target) || share >= target - 0.001f ||
+        (!wanted && !starting))
+    {
+        return false;
+    }
+    // A wait at most vr_flat_regrip_wait long (a frame or more without asking: a new one).
+    const double now = cl.time;
+    if (fh.waitLast[h] < 0.0 || now - fh.waitLast[h] > 0.05 || now < fh.waitLast[h])
+    {
+        fh.waitFrom[h] = now;
+    }
+    fh.waitLast[h] = now;
+    return now - fh.waitFrom[h] < static_cast<double>(za::clamp(vr_flat_regrip_wait.value, 0.f, 2.f));
 }
 
 int heldBy(User user)
@@ -145,9 +174,10 @@ bool busy(int h)
     {
         return false;
     }
-    for (const int held : fh.hand)
+    // (A user handing its hand back is not: the grip takes the hand again under its pose, gripTakesBack.)
+    for (int u = 0; u < static_cast<int>(User::Count); u++)
     {
-        if (held >= 0 && held == h)
+        if (fh.hand[u] >= 0 && fh.hand[u] == h && !fh.returning[u])
         {
             return true;
         }

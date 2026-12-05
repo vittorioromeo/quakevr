@@ -835,10 +835,14 @@ bool adsApplies()
     // sight taken before the wall is kept.)
     const bool tilted = vr_flat_wall_block_ads.value != 0.f && st().holding >= 0 &&
                         st().upAngle[st().holding] > tiltBlocksFire;
-    // (Nor while the gun goes to the hip to reload, vr_flatreload.cpp: the key's ask is kept, and the sight comes back after.)
-    // (Nor with the other hand busy, from the console too: a prop in it, or a blade it holds stuck in a body, flatplay::holdsThing;
-    // his words 2026-11-21: "ADS also becomes possible in that state". The sight comes back once it is free.)
-    return flatplay::active() && st().ads && st().holding >= 0 && sightalign::alignable(st().holding) && !tilted &&
+    // (Nor while the gun goes to the hip to reload, vr_flatreload.cpp: the key's ask is kept, and the sight comes back
+    // after.) (Nor with the other hand busy, from the console too: a prop in it, or a blade it holds stuck in a body,
+    // flatplay::holdsThing; his words 2026-11-21: "ADS also becomes possible in that state". The sight comes back once
+    // it is free.) (A zoom-only gun (fsight_mode 1) needs no sight line: the view narrows and the gun stays in its
+    // pose. flamezoom, his note 2026-12-05: the flamethrower's right button did nothing, its line not learnt;
+    // sightalign::learnLine.)
+    return flatplay::active() && st().ads && st().holding >= 0 &&
+           (zoomOnly(st().holding) || sightalign::alignable(st().holding)) && !tilted &&
            !flatreload::busy(st().holding) && !flatgrenade::throwsWith(st().holding) && emptyHand(st().helping) &&
            !flatplay::poleParries(st().holding); // (polepose: the Lance's right button is its parry)
 }
@@ -1667,7 +1671,7 @@ void setAds(bool on, const char* by)
         Con_Printf("flatsight: ironsight %s (%s)%s\n",
                    on ? "on" : "off",
                    by,
-                   st().ads && st().holding >= 0 && !sightalign::alignable(st().holding)
+                   st().ads && st().holding >= 0 && !zoomOnly(st().holding) && !sightalign::alignable(st().holding)
                        ? " -- the weapon held has no sights to align"
                        : "");
     }
@@ -2736,6 +2740,33 @@ bool pinPoint(int h, glm::vec3& out)
 float pinShare(int h)
 {
     return flatplay::active() && st().pinned && h == st().helping ? za::clamp(st().pinShare, 0.f, 1.f) : 0.f;
+}
+
+bool regrip(int h, bool& wanted, float& share, float& target)
+{
+    wanted = false;
+    share  = 0.f;
+    target = 1.f;
+    if (!flatplay::active() || h < 0 || h != st().helping || !emptyHand(h) || flatplay::holdsThing(h) || climb::holding(h))
+    {
+        return false;
+    }
+    // A grip the pose carries the hand to (the pin: gripT), else the stance's look on the gun's hotspot (lookT, as far
+    // as the stance wants it: lookTarget).
+    if (st().carryToGrip)
+    {
+        wanted = st().gripWanted;
+        share  = st().gripT;
+        return true;
+    }
+    if (lookTakes(h))
+    {
+        wanted = st().lookWanted;
+        share  = st().lookHand == h ? st().lookT : 0.f;
+        target = za::clamp(st().lookTarget, 0.f, 1.f);
+        return target > 0.f;
+    }
+    return false;
 }
 
 float lookSlide(int h)

@@ -290,6 +290,8 @@ constexpr double grabStuckTime = 0.5;   // s: this long is let go of (behind a w
 constexpr double downTugStuckTime = 0.2;
 constexpr float  downTugTear      = 1.5f;
 constexpr float handleFollow = 12.f; // 1/s: a blade's handle hold's point on the limb takes the drawn handle's place (what 17)
+// units: a stuck blade's capsule whose way in is this near the wound a hand takes it by is that blade's (what 12)
+constexpr float bladeWoundNear = 8.f;
 
 // A blade's spring's rate (Hz; ragdollTug what 12): Moving: Stiffness, its N per m times Blade Hold Strength (the Hz by
 // its square root). (At a limb grab's 8 it held a grunt's chest 15-40 cm off a hand moving it, its pull a tenth to half
@@ -407,8 +409,8 @@ void handPose(edict_t* player, int hand, glm::vec3& at, glm::quat& turn)
     distance = 1e30f;
     for (int b = 0; b < r.count; b++)
     {
-        b3Vec3 closest;
-        const float d = b3Body_GetClosestPoint(r.body[static_cast<za::SizeT>(b)], &closest, world->toM(at)) * world->m2u;
+        b3Vec3      closest;
+        const float d = partClosestPoint(r, b, &closest, world->toM(at)) * world->m2u;
         if (d < distance)
         {
             distance = d;
@@ -763,7 +765,7 @@ int grabRagdollReachImpl(edict_t*         corpse,
             continue;
         }
         b3Vec3      closest;
-        const float d = b3Body_GetClosestPoint(r->body[static_cast<za::SizeT>(b)], &closest, targetM) * world->m2u;
+        const float d = partClosestPoint(*r, b, &closest, targetM) * world->m2u;
         if (d > maxDist)
         {
             continue;
@@ -872,8 +874,7 @@ bool holdSoft(edict_t* ent, edict_t* player, int hand, float reach, float force,
             if ((b == 0 || !ZA_STRCMP(r->rig->bones[b].name, "chest")) && !partCut(*r, b))
             {
                 b3Vec3      closest;
-                const float d = b3Body_GetClosestPoint(r->body[static_cast<za::SizeT>(b)], &closest, world->toM(at)) *
-                                world->m2u;
+                const float d = partClosestPoint(*r, b, &closest, world->toM(at)) * world->m2u;
                 if (d <= bestD)
                 {
                     best  = b;
@@ -1166,16 +1167,18 @@ float tugRagdoll(edict_t* ent, edict_t* player, int hand, int what, const glm::v
         {
             return 0.f;
         }
-        int   bpart = -1;
-        float bd    = 1e30f;
-        for (int b = 0; b < r->count; b++)
+        // fallstick (5): the part its capsule is on if it has one there (Stuck Blade Meets Floor's), else the nearest
+        const int onCapsule = bladePartAt(*r, grip, bladeWoundNear);
+        int       bpart     = onCapsule;
+        float     bd        = 1e30f;
+        for (int b = 0; b < r->count && onCapsule < 0; b++)
         {
             if (partCut(*r, b) || r->rig->bones[b].joint == ragdoll::Joint::Loose)
             {
                 continue;
             }
             b3Vec3      closest;
-            const float d = b3Body_GetClosestPoint(r->body[static_cast<za::SizeT>(b)], &closest, world->toM(grip));
+            const float d = partClosestPoint(*r, b, &closest, world->toM(grip));
             if (d < bd)
             {
                 bd    = d;
@@ -1519,7 +1522,7 @@ bool physgunGrab(int              holder,
         {
             return false;
         }
-        (void)b3Body_GetClosestPoint(r->body[static_cast<za::SizeT>(part)], &point, world->toM(fallback));
+        (void)partClosestPoint(*r, part, &point, world->toM(fallback));
     }
     const glm::vec3    grip = world->toU(point);
     const b3BodyId     body = r->body[static_cast<za::SizeT>(part)];
@@ -2530,7 +2533,7 @@ bool ragdollWeaponHold(int num, int rides, int part, const glm::vec3& grip)
             return true;
         }
         b3Vec3 closest;
-        if (b3Body_GetClosestPoint(r->body[static_cast<za::SizeT>(hand)], &closest, world->toM(grip)) * world->m2u <= onGrip)
+        if (partClosestPoint(*r, hand, &closest, world->toM(grip)) * world->m2u <= onGrip)
         {
             return true;
         }
@@ -3037,7 +3040,7 @@ int ragdollPartInBox(int num, const glm::vec3& lo, const glm::vec3& hi, int afte
     if (part >= 0)
     {
         b3Vec3 closest;
-        (void)b3Body_GetClosestPoint(r->body[static_cast<za::SizeT>(part)], &closest, world->toM((lo + hi) * 0.5f));
+        (void)partClosestPoint(*r, part, &closest, world->toM((lo + hi) * 0.5f));
         at = world->toU(closest);
     }
     return part;

@@ -37,34 +37,34 @@ inline constexpr Tunable vr_amb_flies_distance{"vr_amb_flies_distance", "900", t
 inline constexpr Tunable vr_amb_flies_volume{"vr_amb_flies_volume", "0.22", tunableValue("0.22")};
 inline constexpr Tunable vr_amb_flies_gibs{"vr_amb_flies_gibs", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3256]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_amb_webs_density = tunables[3229];
-inline constexpr Tunable& vr_amb_webs_size = tunables[3230];
-inline constexpr Tunable& vr_amb_webs_alpha = tunables[3231];
-inline constexpr Tunable& vr_amb_webs_bright = tunables[3232];
-inline constexpr Tunable& vr_amb_webs_dark = tunables[3233];
-inline constexpr Tunable& vr_amb_webs_distance = tunables[3234];
-inline constexpr Tunable& vr_amb_webs_spacing = tunables[3235];
-inline constexpr Tunable& vr_amb_webs_corners = tunables[3236];
-inline constexpr Tunable& vr_amb_webs_doors = tunables[3237];
-inline constexpr Tunable& vr_amb_webs_beams = tunables[3238];
-inline constexpr Tunable& vr_amb_webs_sway = tunables[3239];
-inline constexpr Tunable& vr_amb_webs_tear = tunables[3240];
-inline constexpr Tunable& vr_amb_webs_hole = tunables[3241];
-inline constexpr Tunable& vr_amb_webs_flutter = tunables[3242];
-inline constexpr Tunable& vr_amb_webs_burn = tunables[3243];
-inline constexpr Tunable& vr_amb_flies_delay = tunables[3244];
-inline constexpr Tunable& vr_amb_flies_count = tunables[3245];
-inline constexpr Tunable& vr_amb_flies_swarms = tunables[3246];
-inline constexpr Tunable& vr_amb_flies_size = tunables[3247];
-inline constexpr Tunable& vr_amb_flies_radius = tunables[3248];
-inline constexpr Tunable& vr_amb_flies_speed = tunables[3249];
-inline constexpr Tunable& vr_amb_flies_scatter = tunables[3250];
-inline constexpr Tunable& vr_amb_flies_settle = tunables[3251];
-inline constexpr Tunable& vr_amb_flies_near = tunables[3252];
-inline constexpr Tunable& vr_amb_flies_distance = tunables[3253];
-inline constexpr Tunable& vr_amb_flies_volume = tunables[3254];
-inline constexpr Tunable& vr_amb_flies_gibs = tunables[3255];
+extern Tunable tunables[3276]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_amb_webs_density = tunables[3241];
+inline constexpr Tunable& vr_amb_webs_size = tunables[3242];
+inline constexpr Tunable& vr_amb_webs_alpha = tunables[3243];
+inline constexpr Tunable& vr_amb_webs_bright = tunables[3244];
+inline constexpr Tunable& vr_amb_webs_dark = tunables[3245];
+inline constexpr Tunable& vr_amb_webs_distance = tunables[3246];
+inline constexpr Tunable& vr_amb_webs_spacing = tunables[3247];
+inline constexpr Tunable& vr_amb_webs_corners = tunables[3248];
+inline constexpr Tunable& vr_amb_webs_doors = tunables[3249];
+inline constexpr Tunable& vr_amb_webs_beams = tunables[3250];
+inline constexpr Tunable& vr_amb_webs_sway = tunables[3251];
+inline constexpr Tunable& vr_amb_webs_tear = tunables[3252];
+inline constexpr Tunable& vr_amb_webs_hole = tunables[3253];
+inline constexpr Tunable& vr_amb_webs_flutter = tunables[3254];
+inline constexpr Tunable& vr_amb_webs_burn = tunables[3255];
+inline constexpr Tunable& vr_amb_flies_delay = tunables[3256];
+inline constexpr Tunable& vr_amb_flies_count = tunables[3257];
+inline constexpr Tunable& vr_amb_flies_swarms = tunables[3258];
+inline constexpr Tunable& vr_amb_flies_size = tunables[3259];
+inline constexpr Tunable& vr_amb_flies_radius = tunables[3260];
+inline constexpr Tunable& vr_amb_flies_speed = tunables[3261];
+inline constexpr Tunable& vr_amb_flies_scatter = tunables[3262];
+inline constexpr Tunable& vr_amb_flies_settle = tunables[3263];
+inline constexpr Tunable& vr_amb_flies_near = tunables[3264];
+inline constexpr Tunable& vr_amb_flies_distance = tunables[3265];
+inline constexpr Tunable& vr_amb_flies_volume = tunables[3266];
+inline constexpr Tunable& vr_amb_flies_gibs = tunables[3267];
 #endif
 
 } // namespace qvr

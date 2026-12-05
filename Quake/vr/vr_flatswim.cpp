@@ -493,9 +493,17 @@ bool freesHand()
 
 void step(float dt, const glm::vec3& aim)
 {
+    const bool was    = sw().swimming;
     sw().swimming     = on() && swimming();
     const float enter = za::max(0.02f, vr_flat_swim_enter_time.value);
-    sw().in           = za::clamp(sw().in + (sw().swimming ? dt : -dt) / enter, 0.f, 1.f);
+    // (flathandpress2: out of the water, a hand going back onto a two-handed grip: the strokes held while the grip
+    // takes the hand under them, then straight from the stroke to the grip: flathand::gripTakesBack.)
+    const bool regrips = !sw().swimming && sw().in > 0.f && vr_flat_swim_one_hand.value != 0.f &&
+                         (flathand::gripTakesBack(HAND_OFF, was) || flathand::gripTakesBack(HAND_MAIN, was));
+    if (!regrips)
+    {
+        sw().in = za::clamp(sw().in + (sw().swimming ? dt : -dt) / enter, 0.f, 1.f);
+    }
 
     // The move in the view's frame: its forward along the look, its up the world's, its side the body's right.
     const glm::vec3 v{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
