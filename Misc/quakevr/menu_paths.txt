@@ -6544,6 +6544,7 @@ vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced 
 |2|Debug - Profiling and Memory|Add 3 Big Test Lights|Advanced Settings > Debug > Profiling and Memory > Add 3 Big Test Lights
 |2|Debug - Profiling and Memory|Remove the Test Lights|Advanced Settings > Debug > Profiling and Memory > Remove the Test Lights
 |2|Debug - Profiling and Memory|List the Dynamic Lights|Advanced Settings > Debug > Profiling and Memory > List the Dynamic Lights
+|2|Debug - Profiling and Memory|List the Frame's Views|Advanced Settings > Debug > Profiling and Memory > List the Frame's Views
 |2|Debug - Profiling and Memory|List the Frame's Render Passes|Advanced Settings > Debug > Profiling and Memory > List the Frame's Render Passes
 |2|Debug - Profiling and Memory|Brush Models Gathered Between Draws (Quest)|Advanced Settings > Debug > Profiling and Memory > Brush Models Gathered Between Draws (Quest)
 |2|Debug - Profiling and Memory|One Render Pass an Eye (Quest)|Advanced Settings > Debug > Profiling and Memory > One Render Pass an Eye (Quest)

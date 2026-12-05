@@ -25046,3 +25046,67 @@ Every change is behaviour-identical: the same functions moved to one place, the 
 ## visorsize (agent/visorsize)
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
+
+## Every scene view a frame draws, and the once-a-frame work's camera (branch agent/seatviews, 2026-12-05)
+
+His ask: "check it, ensure we are not doing any redundant or useless work" (gemrev_amb's "5 views a frame" in a 2-seat
+flat game on e1m2).
+
+**vr_debug_views [frames]** (Debug > Profiling and Memory > List the Frame's Views; vr/vr_viewtrace.cpp): every
+R_RenderView and single-pass stereo's multiview pass of the next frames on the console, as drawn: its purpose (flat
+window, seat N tile, eye L/R, eye's own view after multiview, spectator camera, desk seat, "teleporter view (depth d) for
+<camera>"), origin, angles, size, scale; a view the frame already drew from the same origin, angles and size is marked
+"SAME AS #n"; then `vr_debug_views: frame F: K views (D the same as an earlier one)` and `vr_debug_views: done`.
+Hooks: R_RenderView after R_SetupView, R_RenderStereoSingle (VR_DebugViewTrace). Every full scene goes through one of
+the two (R_RenderScene has no other caller; VR_DrawSceneTranslucent, where the webs counted their views, runs only there).
+
+The views, measured (e1m2's start: no gate in view; start's: its 3 skill gates in view):
+
+| mode | e1m2 | start | views | purpose | needed? |
+| --- | --- | --- | --- | --- | --- |
+| flat, 1 seat | 1 | 1 + 3 gates | flat window; a teleporter view per gate on screen | the window; each gate's picture | yes |
+| flat, 2 seats | 2 | 2 + 5 gates | seat 1 tile, seat 2 tile; each seat's own gate views (its camera, its frustum) | the tiles | yes |
+| VR mock | 2 | 2 + 6 gates | eye L, eye R; each eye's gate views (2 u apart, own frustum, drawn into the shared eye portal array) | the eyes | yes |
+| VR, vr_stereo_single 1 | 3 (multiview + 2) | 2 + 6 gates | multiview pass (both eyes' opaque entities), then each eye's own view goes on in its layer (no clear); with gates in view no multiview pass | the eyes | yes (one scene in two parts, by design) |
+| VR + spectator (vr_window_view 2) | 3 | 3 + 9 gates | eyes, spectator camera (steadied head, its FOV, window size), the spectator's own gate views | the window | yes; already skipped when the window is hidden (vr_spectator_skip_hidden) and paced (vr_spectator_rate) |
+
+No view was drawn twice and none for nothing: each gate view is gated by the gate's PVS, range, facing and its box on
+that camera's screen (portals::update, wantedForView), drawn only inside the gate's box (VR_DrawPortalMask), and none is
+drawn for a camera not drawn after it. The menu's spectator preview, mirror (vr_window_view 1, 3-5), DLSS FG's HUD-less
+copy and the 2D are copies of drawn images, not scenes. The "5 views" of gemrev_amb: 2 seat tiles and 3 gate views.
+
+**Fixed: the once-a-frame effect work ran round a teleporter's destination** whenever a gate was on screen: a camera's
+gate views are drawn before its own view (V_RenderView -> VR_RenderPortalForView), so the first R_RenderScene of the
+frame was a gate's, and the work "once a frame, round the first view" took r_refdef there: grass streaming and its frame
+uniforms (dlights in range, the burn map's window), moss streaming, the shafts' and motes' volumes and dynamic-light
+glows (distance-culled from it), the webs' tears and burns, the flies' nearest swarms and scatter. Your own room's
+grass, moss, motes and flies could stream out or be culled while you looked at a teleporter. Now
+`portals::cameraOrigin()` (the camera looking through the gate, else r_refdef's) is their origin (one line in each of
+vr_grass.cpp x2, vr_amb_moss/shafts/webs/flies.cpp). Visible change: on start, the lava room seen through the right
+gate no longer shows the glow/flame light it got from that work being placed there (before vs after: 9,800 pixels in
+the gate's box; run-to-run noise 1,000); elsewhere the same as run-to-run noise (e1m2 2 seats, start 2 seats, VR, VR +
+spectator).
+
+Per-view effect passes (audited; every once-a-frame guard is on host_framecount, none on r_framecount): simulation and
+uploads already once a frame for the grass (stream, frame UBO update, bend/burn maps), moss, webs (frame(); the vertex
+list per view, culled by its frustum), shafts (frameUpdate, static VBO), VR particles (sim, instances), grapple rope.
+Left per view, small and noted (not changed: they are a few KB, and other workers edit these files): the grass and moss
+UBO re-uploaded each view (identical data; the grass's dlight shadow slots are set once a frame from the first view's
+shadow pass, while a seat or gate view re-renders the shadow maps: a seat 2 / gate view's grass may read the first
+view's slots: open), moss cut pieces, shafts' glow list, flies' positions (flyAt) before their per-view billboards, the
+haze's ellipsoid gather, Ironwail's classic particles (empty while Quake VR's particles are on). The shadow maps are
+rebuilt for each gate view and again for the camera's own view after it (one shared atlas; gate cameras select other
+lights): start in VR, ~1 ms CPU / ~1.6 ms GPU a frame in 4 passes where a frame with no gate has 1. Keeping a gate
+view's own atlas, or letting gate views reuse the camera's selection, would save that: a design choice (open).
+
+Timings (his game was running: the kit's low-impact mode, no --exclusive; 3 repeats, vr_profile's frame line, 400
+frames): medians CPU/GPU ms before -> after: flat 1 seat start 4.7/1.8 -> 10.1/6.8, flat 2 seats start 6.6/3.6 ->
+11.1/5.3, flat 2 seats e1m2 5.5/3.2 -> 7.2/4.6, VR start 8.2/6.7 -> 7.9/5.3: noise (e1m2's path is unchanged but for a
+return per view); no view was removed, so no change is expected. Remeasure exclusive if wanted:
+scratch/seatviews_time.sh in the tree.
+
+Tests: `bash Misc/quakevr/seatviews_test.sh <agent>` (vr_debug_views_test <own views>: 3 frames, own views counted,
+none twice, no gate view orphaned, cameraOrigin inside a gate view = its camera's): 177/0 over flat 1/2 seats, VR,
+single-pass, spectator, on e1m2 and start. vr_amb_webs_test 29/0, vr_amb_flies_test 8/0, vr_amb_shafts_test 24/0,
+vr_moss_test 24/0, vr_grass_test 84/0, vr_grass_stream_test 6/0, selfchecks (vr_multiview_check) PASS, seat_view_test
+28/0, spectator_third 16/0, split_hotplug_test.sh 53/0 (passes here). menu_paths.txt regenerated (1 line).
