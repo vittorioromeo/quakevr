@@ -193,6 +193,26 @@ struct ShadowPass
 };
 ShadowPass shadowPass; // seat-shared: the one flashlight shadow (yours)
 
+// vr_grass_shadow_bench [frames] (grassshade): the frame's wall time with vr_grass_shadows off, then on, and the pass's
+// GPU time (ShadowTimer). A real-time measure: run it with the real clock (run.sh -RealTime), the torch lit on grass.
+struct ShadowBench
+{
+    int      step{0}; // 0 off, 1 warm (off), 2 measure (off), 3 warm (on), 4 measure (on)
+    int      frames{0};
+    int      want{600};
+    double   last{0.0};
+    double   offMs{0.0};
+    double   onMs{0.0};
+    double   gpuMs{0.0};
+    int      gpuSamples{0};
+    bool     measuring{false};
+    bool     pending{false};
+    GLuint   query{0};
+    unsigned blades{0};
+    int      force{-1}; // Grass Shadows forced off (0) or on (1) while it runs; -1 the setting
+};
+ShadowBench shadowBench; // seat-shared: one bench of the one GL context
+
 struct Impulse
 {
     glm::vec3 pos{0.f};
@@ -4671,6 +4691,74 @@ void styleTest_f()
     Cbuf_AddText(va("map %s\n", styleTest.map.cStr()));
 }
 
+constexpr int SHADOW_BENCH_WARM = 60; // frames before each half's measure (the change settled)
+
+void shadowBenchFrame()
+{
+    ShadowBench& b = shadowBench;
+    if (b.step == 0)
+    {
+        return;
+    }
+    const double now = Sys_DoubleTime();
+    const double ms  = (now - b.last) * 1000.0;
+    b.last           = now;
+    ++b.frames;
+    if (b.step == 2 || b.step == 4)
+    {
+        (b.step == 2 ? b.offMs : b.onMs) += ms;
+    }
+    const int length = (b.step == 1 || b.step == 3) ? SHADOW_BENCH_WARM : b.want;
+    if (b.frames < length)
+    {
+        return;
+    }
+    b.frames = 0;
+    ++b.step;
+    if (b.step == 3)
+    {
+        b.force = 1;
+    }
+    b.measuring = b.step == 4;
+    if (b.step == 5)
+    {
+        const double off = b.offMs / b.want, on = b.onMs / b.want;
+        const double gpu = b.gpuSamples > 0 ? b.gpuMs / b.gpuSamples : -1.0;
+        Con_Printf(
+            "vr_grass_shadow_bench: done: a frame %.3f ms with Grass Shadows off, %.3f ms on (%+.3f); the pass "
+            "%.3f ms GPU (%d samples; -1: none timed), %u blades sent (radius %.0f, share %.2f)\n",
+            off,
+            on,
+            on - off,
+            gpu,
+            b.gpuSamples,
+            shadowPass.blades,
+            static_cast<double>(vr_grass_shadow_radius.value),
+            static_cast<double>(vr_grass_shadow_fraction.value));
+        b.force = -1;
+        b.step  = 0;
+    }
+}
+
+void shadowBench_f()
+{
+    ShadowBench& b = shadowBench;
+    if (b.step != 0)
+    {
+        Con_Printf("vr_grass_shadow_bench: already running\n");
+        return;
+    }
+    const GLuint query = b.query;
+    b                  = ShadowBench{};
+    b.query            = query;
+    b.want             = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 30, 20000) : 600;
+
+    b.step  = 1;
+    b.last  = Sys_DoubleTime();
+    b.force = 0;
+    Con_Printf("vr_grass_shadow_bench: %d frames off, then %d on (a real clock run: -RealTime)\n", b.want, b.want);
+}
+
 // vr_grass_lightstyle <style> [pattern] (grassshade, Debug): prints a light style's pattern, or sets it on the client
 // till the server sends it again (a map's switch, a load): "a" dark, "m" normal, "z" double,
 // "mmamammmmammamamaaamammma" a flicker. To see the grass and the floor under it follow it.
@@ -4966,6 +5054,7 @@ void testFrame()
     marksTestFrame();
     streamTestFrame();
     styleTestFrame();
+    shadowBenchFrame();
     burnmap::testFrame();
     if (grassTest.kind == TestKind::None)
     {
@@ -5269,6 +5358,7 @@ void init()
     Cmd_AddCommand("vr_grass_stream_test", streamTest_f);   // vr_grass_stream_test [map] [speed]
     Cmd_AddCommand("vr_grass_style_test", styleTest_f);     // vr_grass_style_test [map] (grassshade)
     Cmd_AddCommand("vr_grass_lightstyle", lightstyle_f);    // vr_grass_lightstyle <style> [pattern] (grassshade)
+    Cmd_AddCommand("vr_grass_shadow_bench", shadowBench_f); // vr_grass_shadow_bench [frames] (grassshade)
     burnmap::init();
     burnmap::setChunkTest(&hasGrassChunk); // (burns kept only where grass grows)
 }
@@ -5451,6 +5541,49 @@ void bindBlades(const GLuint vbo, const int step)
                                stride,
                                reinterpret_cast<const void*>(offsetof(GrassInstance, lightStyles)));
 }
+
+// grassshade: vr_grass_shadow_bench's GPU time of the flashlight's grass pass (a GL_TIME_ELAPSED query; desktop GL
+// only), read a pass later (no stall); the whole pass's: state, binds and draws.
+#ifdef __ANDROID__
+constexpr GLenum SHADOW_TIMER_TARGET = 0;
+#else
+constexpr GLenum SHADOW_TIMER_TARGET = GL_TIME_ELAPSED;
+#endif
+
+struct ShadowTimer
+{
+    ShadowTimer()
+    {
+        if (!SHADOW_TIMER_TARGET || !shadowBench.measuring)
+        {
+            return;
+        }
+        if (!shadowBench.query)
+        {
+            GL_GenQueriesFunc(1, &shadowBench.query);
+        }
+        else if (shadowBench.pending)
+        {
+            GLuint ns = 0;
+            GL_GetQueryObjectuivFunc(shadowBench.query, GL_QUERY_RESULT, &ns);
+            shadowBench.gpuMs += static_cast<double>(ns) * 1e-6;
+            ++shadowBench.gpuSamples;
+        }
+        GL_BeginQueryFunc(SHADOW_TIMER_TARGET, shadowBench.query);
+        started = true;
+    }
+    ~ShadowTimer()
+    {
+        if (started)
+        {
+            GL_EndQueryFunc(SHADOW_TIMER_TARGET);
+            shadowBench.pending = true;
+        }
+    }
+    ShadowTimer(const ShadowTimer&)            = delete;
+    ShadowTimer& operator=(const ShadowTimer&) = delete;
+    bool         started{false};
+};
 
 // grassshade: contact shading (vr_grass_contact, off at 0): a soft dark disc under each land blade's root multiplied
 // over the floor (the discs overlapping: dense grass darker), the chunks the blades were drawn in (grass_contact_*).
@@ -5763,8 +5896,9 @@ bool probeResult(unsigned long long& samples)
 
 bool shadowsOn()
 {
-    return vr_grass_shadows.value != 0.f && vr_grass.value != 0.f && glprogs.grass_shadow != 0 &&
-           state.liveBlades > 0 && state.builtModel == cl.worldmodel && cl.worldmodel;
+    const bool on = shadowBench.force >= 0 ? shadowBench.force == 1 : vr_grass_shadows.value != 0.f;
+    return on && vr_grass.value != 0.f && glprogs.grass_shadow != 0 && state.liveBlades > 0 &&
+           state.builtModel == cl.worldmodel && cl.worldmodel;
 }
 
 unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::vec3& center, const float radius)
@@ -5774,6 +5908,7 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
         return 0;
     }
     QVR_GPU_PROFILE("vr grass shadow");
+    ShadowTimer timer;
     const float reachR = za::clamp(vr_grass_shadow_radius.value, 0.f, 2048.f);
     const int   step   = static_cast<int>(1.f / za::clamp(vr_grass_shadow_fraction.value, 0.05f, 1.f) + 0.5f);
 
