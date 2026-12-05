@@ -15,6 +15,8 @@
 #include "vr_avatar.hpp"
 #include "vr_main.hpp"
 #include "vr_collectfx.hpp"
+#include "vr_flashlight.hpp"
+#include "vr_grass.hpp"
 #include "cvars/vr_cvars_flashlight.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -1060,6 +1062,30 @@ void renderLight(DepthTarget&      target,
         glDisable(GL_CLIP_DISTANCE0);
     }
     aliasShadowClip = glm::vec4{0.f, 0.f, 0.f, 1.f};
+}
+
+// grassshade (vr_grass_shadows, a trial): your flashlight's spot tile gets the grass near the lamp too (vr_grass.cpp
+// drawShadow: depth only, the blades within vr_grass_shadow_radius), so blades shadow the floor, other blades and
+// monsters in the beam. The flashlight's only: every other light's tile is the world's and the models'.
+void grassShadow(DepthTarget&      target,
+                 const dlight_t&   l,
+                 const ShadowView* views,
+                 int               numViews,
+                 bool              spot,
+                 float             size,
+                 const glm::vec3&  center,
+                 float             reach)
+{
+    if (!spot || numViews != 1 || !flashlight::ownsLight(l.key) || !grass::shadowsOn())
+    {
+        return;
+    }
+    QVR_PROFILE("shadow grass");
+    const glm::vec3 p{l.origin[0], l.origin[1], l.origin[2]};
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
+    glViewport(static_cast<int>(views[0].at.x), static_cast<int>(views[0].at.y), static_cast<int>(size), static_cast<int>(size));
+    const glm::mat4 vp = viewProj(p, views[0], size);
+    grass::drawShadow(&vp[0][0], p, center, reach);
 }
 
 // ----------------------------------------------------------------------------
@@ -2408,6 +2434,7 @@ extern "C" void VR_RenderShadowMaps(void)
             profile::end();
             profile::end();
             renderLight(atlas, p, l.radius, views, numViews, slot.size, worldCount, true, true);
+            grassShadow(atlas, l, views, numViews, slot.spot, slot.size, center, reach);
         }
 
         profile::end();
