@@ -760,8 +760,9 @@ void growClump(const Face& f, const int fi, const glm::vec3& c, za::U32 h, const
         }
         MossInstance inst;
         inst.rootLen = glm::vec4{root, len};
-        za::U16         styles[4]{};
-        const glm::vec3 light = grass::surf::light(s, root, styles);
+        za::U16 styles[4]{};
+        // (a face with no lightmap is unlit: black, as the world draws it; the grass helper gives such a face 0.85)
+        const glm::vec3 light = s->samples ? grass::surf::light(s, root, styles) : glm::vec3{0.04f};
         const float     w     = za::clamp(sh.width, 0.1f, 6.f) * (isRoot ? 0.5f : 0.8f + 0.5f * unit(hashU32(h + 13u)));
         inst.lightWidth       = glm::vec4{light, w};
         const float     tone  = 0.8f + 0.4f * unit(hashU32(h + 17u));
@@ -1632,7 +1633,8 @@ void info_f()
     }
 }
 
-// You stand 72 units from a strand of the n-th densest chunk, looking at it (noclip off).
+// You stand 60 units from a strand of the n-th densest chunk, looking at it: of its strands (and the next chunks'),
+// the one whose lower part is nearest your eyes' height from a floor near it (a headset looks level).
 bool gotoStrand(const int nth, glm::vec3* strandOut)
 {
     if (!state.model || state.model != cl.worldmodel)
@@ -1659,49 +1661,71 @@ bool gotoStrand(const int nth, glm::vec3* strandOut)
     {
         return p.count != q.count ? p.count > q.count : (p.key.cy != q.key.cy ? p.key.cy < q.key.cy : p.key.cx < q.key.cx);
     });
-    for (za::SizeT pi = static_cast<za::SizeT>(za::max(nth, 0)); pi < picks.size(); ++pi)
+    float           best = 1e30f;
+    glm::vec3       bestEye{0.f}, bestTarget{0.f}, bestRoot{0.f}, bestLight{0.f};
+    float           bestFloor = 0.f;
+    const za::SizeT first     = static_cast<za::SizeT>(za::max(nth, 0));
+    for (za::SizeT pi = first; pi < picks.size() && pi < first + 4; ++pi)
     {
         growChunk(picks[pi].key, state.grow);
-        // (its longest strands first)
-        for (int tries = 0; tries < 24; ++tries)
+        const za::SizeT stride = za::max<za::SizeT>(1, state.grow.size() / 48);
+        for (za::SizeT si = 0; si < state.grow.size(); si += stride)
         {
-            const MossInstance& s = state.grow[(static_cast<za::SizeT>(tries) * 7919u) % state.grow.size()];
-            const glm::vec3     target{s.rootLen.x, s.rootLen.y, s.rootLen.z - s.rootLen.w * 0.5f};
+            const MossInstance& s = state.grow[si];
+            const glm::vec3     target{s.rootLen.x, s.rootLen.y, s.rootLen.z - s.rootLen.w * 0.7f};
             for (int d = 0; d < 8; ++d)
             {
                 const float     ang = static_cast<float>(d) * 0.785398f;
-                const glm::vec3 eye = target + glm::vec3{za::cos(ang) * 72.f, za::sin(ang) * 72.f, 0.f};
+                const glm::vec3 eye = target + glm::vec3{za::cos(ang) * 60.f, za::sin(ang) * 60.f, 0.f};
                 if (!openAir(eye) || !openAir((eye + target) * 0.5f))
                 {
                     continue;
                 }
                 const float floorZ = floorUnder(eye);
                 const float eyeZ   = floorZ + 46.f;
-                if (target.z - floorZ > 220.f || !openAir(glm::vec3{eye.x, eye.y, eyeZ + 8.f}))
+                if (!openAir(glm::vec3{eye.x, eye.y, eyeZ + 12.f}) || !openAir(glm::vec3{eye.x, eye.y, floorZ + 4.f}))
                 {
                     continue;
                 }
-                const glm::vec3 from{eye.x, eye.y, eyeZ};
-                const glm::vec3 to    = target - from;
-                const float     yaw   = za::atan2(to.y, to.x) * 57.29578f;
-                const float     pitch = -za::atan2(to.z, za::sqrt(to.x * to.x + to.y * to.y)) * 57.29578f;
-                Cbuf_AddText(va("setpos %.1f %.1f %.1f %.1f %.1f 0\n", eye.x, eye.y, floorZ + 24.5f, pitch, yaw));
-                if (strandOut)
+                // (a lit one: in the dark there is nothing to see)
+                const float lum   = s.lightWidth.x + s.lightWidth.y + s.lightWidth.z;
+                const float score = za::fabs(target.z - eyeZ) + static_cast<float>(pi - first) * 8.f +
+                                    (lum < 0.9f ? 100.f : 0.f);
+                if (score < best)
                 {
-                    *strandOut = glm::vec3{s.rootLen};
+                    best       = score;
+                    bestEye    = glm::vec3{eye.x, eye.y, eyeZ};
+                    bestTarget = target;
+                    bestRoot   = glm::vec3{s.rootLen};
+                    bestLight  = glm::vec3{s.lightWidth};
+                    bestFloor  = floorZ;
                 }
-                Con_Printf("vr_moss_goto: chunk %d %d (%u strands), strand at %.0f %.0f %.0f\n",
-                           picks[pi].key.cx,
-                           picks[pi].key.cy,
-                           picks[pi].count,
-                           s.rootLen.x,
-                           s.rootLen.y,
-                           s.rootLen.z);
-                return true;
             }
         }
     }
-    return false;
+    if (best >= 1e29f)
+    {
+        return false;
+    }
+    const glm::vec3 to    = bestTarget - bestEye;
+    const float     yaw   = za::atan2(to.y, to.x) * 57.29578f;
+    const float     pitch = -za::atan2(to.z, za::sqrt(to.x * to.x + to.y * to.y)) * 57.29578f;
+    Cbuf_InsertText(va("setpos %.1f %.1f %.1f %.1f %.1f 0\n", bestEye.x, bestEye.y, bestFloor + 24.5f, pitch, yaw));
+    if (strandOut)
+    {
+        *strandOut = bestRoot;
+    }
+    Con_Printf(
+        "vr_moss_goto: strand at %.0f %.0f %.0f (its face's light %.2f %.2f %.2f), its lower part %.0f units off "
+        "your eyes' height\n",
+        bestRoot.x,
+        bestRoot.y,
+        bestRoot.z,
+        bestLight.x,
+        bestLight.y,
+        bestLight.z,
+        best);
+    return true;
 }
 
 void goto_f()
@@ -1962,18 +1986,25 @@ void testPlaced()
     check(state.pieceCount > pieces && state.stats.uploads > uploads, "its piece falls, its chunk sent again");
     test.pieceTop = state.pieceCount > 0 ? state.pieces[state.pieceCount - 1].inst.rootLen.z : 0.f;
     // Burnt: a flame at its root chars it, one far away nothing; grown again, the burn stays
-    const int burnt = burnAt(root - glm::vec3{0.f, 0.f, 4.f}, 24.f);
-    s               = liveStrandNear(test.strand, &chunk);
-    check(burnt > 0 && s->state.y > 0.9f, va("a burn at its root chars it (%d burnt, %.2f)", burnt, s->state.y));
-    za::U32 farBurnt = 0;
-    for (const Chunk& c : state.chunks)
+    auto farBurnt = [&]
     {
-        for (const MossInstance& o : c.strands)
+        za::U32 n = 0;
+        for (const Chunk& c : state.chunks)
         {
-            farBurnt += (o.state.y > 0.f && glm::length(glm::vec3{o.rootLen} - root) > 80.f) ? 1u : 0u;
+            for (const MossInstance& o : c.strands)
+            {
+                n += (o.state.y > 0.f && glm::length(glm::vec3{o.rootLen} - root) > 80.f) ? 1u : 0u;
+            }
         }
-    }
-    check(farBurnt == 0, va("strands 80 units away unburnt (%u)", farBurnt));
+        return n;
+    };
+    const za::U32 farBefore = farBurnt(); // (the torches' flames burn what is over them too)
+    const int     burnt     = burnAt(root - glm::vec3{0.f, 0.f, 4.f}, 24.f);
+    s                       = liveStrandNear(test.strand, &chunk);
+    check(burnt > 0 && s->state.y > 0.9f, va("a burn at its root chars it (%d burnt, %.2f)", burnt, s->state.y));
+    const za::U32 farAfter = farBurnt();
+    check(farAfter == farBefore,
+          va("strands 80 units away unburnt by it (%u burnt before, %u after)", farBefore, farAfter));
     const ChunkKey key = chunk->key;
     freeChunk(static_cast<za::SizeT>(chunk - state.chunks.data()));
     makeChunk(key);
@@ -2061,8 +2092,8 @@ void test_f()
     test           = Test{};
     test.savedMoss = vr_moss.value;
     Cvar_SetValueQuick(&vr_moss, 2.f);
-    const char* a = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m1";
-    const char* b = Cmd_Argc() > 2 ? Cmd_Argv(2) : "e2m1";
+    const char* a = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3";
+    const char* b = Cmd_Argc() > 2 ? Cmd_Argv(2) : "e1m4";
     test.maps.pushBack(za::String{a});
     test.maps.pushBack(za::String{b});
     test.maps.pushBack(za::String{a});
@@ -2131,6 +2162,10 @@ void draw()
         return; // (drawn in each eye's own view after the multiview pass, as the grass)
     }
     const double t0 = Sys_DoubleTime();
+    if (!state.marksLoaded)
+    {
+        marksLoad(); // (before the shape: its generation is in it)
+    }
     if (state.model != cl.worldmodel || state.worldGen != worldGeneration() || q_strcasecmp(state.mapName, cl.mapname) != 0)
     {
         state.burns.clear();

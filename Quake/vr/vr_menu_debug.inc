@@ -655,7 +655,7 @@ za::Vector<Item> pageDebugMoss()
         command("Moss: Bench", "vr_moss_bench 600")
             .help("vr_moss_bench [frames]: the moss's CPU and GPU time a frame over 600 frames, in the console."),
         command("Moss Test", "vr_moss_test")
-            .help("vr_moss_test [map] [map]: loads e1m1, e2m1 and e1m1 again: every strand under a face looking "
+            .help("vr_moss_test [map] [map]: loads e1m3, e1m4 and e1m3 again: every strand under a face looking "
                   "down in open air, the same strands every time, drawn, cut, burnt; then Off frees it all. Its "
                   "verdict in the console."),
     };
