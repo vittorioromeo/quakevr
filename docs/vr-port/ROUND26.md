@@ -27066,3 +27066,6 @@ over it.
 - **Tests:** visor_test 37/0, flathud 11/0, menu_layout 2/0 (VR 37, flat 38), menu_opts 17/0, menu_changed 4/0,
   tunables_test 20/0 + 3/0 + 15/0, menu_paths current. visorboot_test 37/5 as on next: its 5 glitch-peak checks expect
   0.6 but his promoted `vr_flat_visor_boot_glitch` is 2 (c1789a5b22, peak 1.0); untouched here.
+- **visorboot_check follows the glitch tunable:** visorboot_test.sh prints `tune flat_visor_boot_glitch` and the check
+  derives the peak from it (min(1, g) at the fade's start, from 0.9 g; g 0: no glitch at all), else from the
+  vr_tunables.inc default. origin/next df45630f0 (tree vgnext): 37/5, the same five glitch-peak checks; here 42/0.
