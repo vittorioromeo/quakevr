@@ -6198,6 +6198,7 @@ vr_amb_flies_count|2|Tunables|Flies per Swarm|Advanced Settings > Debug > Tunabl
 vr_amb_flies_swarms|2|Tunables|Most Swarms|Advanced Settings > Debug > Tunables > Most Swarms
 vr_amb_flies_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_flies_radius|2|Tunables|Swarm Radius|Advanced Settings > Debug > Tunables > Swarm Radius
+vr_amb_flies_height|2|Tunables|Height Above Body|Advanced Settings > Debug > Tunables > Height Above Body
 vr_amb_flies_speed|2|Tunables|Speed|Advanced Settings > Debug > Tunables > Speed
 vr_amb_flies_scatter|2|Tunables|Scatter Distance|Advanced Settings > Debug > Tunables > Scatter Distance
 vr_amb_flies_settle|2|Tunables|Settle Time|Advanced Settings > Debug > Tunables > Settle Time
