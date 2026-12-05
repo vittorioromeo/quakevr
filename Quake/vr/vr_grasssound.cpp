@@ -697,8 +697,8 @@ void testFrame()
         }
         case TestStep::Place:
         {
-            const entity_t& pe = cl_entities[cl.viewentity];
-            if (!ready || glm::length(glm::vec2{pe.origin[0] - test.spot.x, pe.origin[1] - test.spot.y}) > 4.f ||
+            const entity_t* pe = ready ? &cl_entities[cl.viewentity] : nullptr; // (gemrev low: checked first)
+            if (!pe || glm::length(glm::vec2{pe->origin[0] - test.spot.x, pe->origin[1] - test.spot.y}) > 4.f ||
                 !cl.onground || test.frames < 8)
             {
                 return;
