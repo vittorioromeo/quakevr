@@ -20,6 +20,8 @@ constexpr float       slamJostle = 20.f;
 constexpr float slamHeldShort    = 0.85f; // the free part's pieces while he holds it, at least (after the first 0.1 s)
 constexpr float slamPushMost     = 1.0f;  // his speed back off the wall over the speed he came in with, at most
 constexpr float slamSettleTime   = 5.f;   // seconds let go before the watch
+constexpr float slamSettleMost   = 12.f;  // ... at most (still swinging)
+constexpr float slamStill        = 20.f;  // units/s its fastest point under, at rest
 constexpr float slamWatchTime    = 1.f;
 constexpr float slamPlaceMost    = 1.f;  // seconds the placing waits for the hold
 constexpr float slamFindAfter    = 0.3f; // seconds after the map's start the chain is looked for
@@ -47,6 +49,7 @@ struct SlamTest
     float          side{0.f};                                    // ... sideways
     float          holdFor{2.5f};                                // seconds held
     float          pumpEvery{0.f}, pumpNext{0.f}, pumpWay{-1.f}; // (a pumped seed: the stick turned every pumpEvery s)
+    float          watchFrom{-1.f};                              // (settling: when the watch began)
     float          fastest{0.f};                                 // his body's fastest while held
     glm::vec3      target{0.f};
     glm::vec3      lastOrigin{0.f};
@@ -97,7 +100,7 @@ void slamMeasure(SlamTest& t, const Rope& r, bool held)
         {
             t.heldShortest = za::min(t.heldShortest, share);
         }
-        if (t.step == SlamStep::Settle && t.stepTime > slamSettleTime)
+        if (t.step == SlamStep::Settle && t.watchFrom >= 0.f)
         {
             t.settleShortest = za::min(t.settleShortest, share);
             t.settleLongest  = za::max(t.settleLongest, share);
@@ -285,8 +288,14 @@ void slamFrame()
         }
         case SlamStep::Settle:
         {
-            t.jostle = t.stepTime > slamSettleTime ? za::max(t.jostle, r->jostle) : t.jostle;
-            if (t.stepTime < slamSettleTime + slamWatchTime)
+            // (watched once it has come to rest: slamSettleTime let go and swinging slower than slamStill, or
+            // slamSettleMost at most; a swing still knocking off the wall is not a bunch)
+            if (t.watchFrom < 0.f && t.stepTime >= slamSettleTime && (r->speed < slamStill || t.stepTime >= slamSettleMost))
+            {
+                t.watchFrom = t.stepTime;
+            }
+            t.jostle = t.watchFrom >= 0.f ? za::max(t.jostle, r->jostle) : t.jostle;
+            if (t.watchFrom < 0.f || t.stepTime < t.watchFrom + slamWatchTime)
             {
                 return;
             }

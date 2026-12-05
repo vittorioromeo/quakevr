@@ -1711,7 +1711,8 @@ void capTraceStep(const Rope& r, float h)
                             const glm::vec3& q,
                             const glm::vec3& above,
                             float            want,
-                            glm::vec3&       to);
+                            glm::vec3&       to,
+                            bool             deep);
 
 void layRider(Rope& r, float h)
 {
@@ -1969,7 +1970,7 @@ void layRider(Rope& r, float h)
             // clear way of spreadTo's)
             if (!ok && !bunch2Off)
             {
-                ok = spreadTo(r.p[i - 1], r.p[i - 1], r.p[i], i >= 2 ? r.p[i - 1] - r.p[i - 2] : rd.bob - r.top, want, at);
+                ok = spreadTo(r.p[i - 1], r.p[i - 1], r.p[i], i >= 2 ? r.p[i - 1] - r.p[i - 2] : rd.bob - r.top, want, at, true);
                 chainStuck += ok ? 0 : 1;
             }
             if (ok)
@@ -2043,7 +2044,8 @@ void carryBend(Rope& r, za::SizeT k, const glm::vec3& way)
                             const glm::vec3& q,
                             const glm::vec3& above,
                             float            want,
-                            glm::vec3&       to)
+                            glm::vec3&       to,
+                            bool             deep)
 {
     const glm::vec3 d   = q - a;
     const float     len = glm::length(d);
@@ -2056,7 +2058,7 @@ void carryBend(Rope& r, za::SizeT k, const glm::vec3& way)
                             {0.f, -1.f, 0.f},
                             {0.f, 0.f, 1.f}};
     // (the old rule first, both ways clear from `q` too: a free chain moves as it did; then from `a` alone)
-    for (int pass = 0; pass < (bunch2Off ? 1 : 2); pass++)
+    for (int pass = 0; pass < (bunch2Off || !deep ? 1 : 2); pass++)
     {
         for (int k = 0; k < (pass == 0 ? 2 : 8); k++)
         {
@@ -2097,7 +2099,9 @@ void keepSpacing(Rope& r)
         }
         const glm::vec3 above = j >= 1 ? r.p[j] - r.p[j - 1] : glm::vec3{0.f, 0.f, -1.f};
         glm::vec3       to{0.f};
-        if (spreadTo(j == 0 ? r.anchor : r.p[j], r.p[j], r.p[j + 1], above, want, to))
+        // (the other ways only for a piece truly bunched: one a little short is left as before, the world
+        // holding it, not moved to and fro against it each frame)
+        if (spreadTo(j == 0 ? r.anchor : r.p[j], r.p[j], r.p[j + 1], above, want, to, len < r.rest[j] * chainBunchedShare))
         {
             r.prev[j + 1] += to - r.p[j + 1];
             r.p[j + 1] = to;
