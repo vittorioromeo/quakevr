@@ -25060,3 +25060,31 @@ gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashe
   he stands. The checks are unchanged. Debug menu help updated.
 - Tests: vr_flat_tp_test 13/0 three times each from the bare console (loads e1m1), after `map e1m1`, and from
   `vr_scenario flat_tp_camera`; spectator_third_test 16/0; the flat_tp_body scene loads.
+## visorsize (agent/visorsize)
+Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
+menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
+
+## shaftsmv: light shafts and motes stay per eye; why multiview can't draw them with the same look (agent/shaftsmv, 2026-12-05)
+Asked: draw the light shafts (and their motes) once for both eyes with multiview, identical look, per eye as the fallback.
+Not done: no code change. The frame has one multiview pass, at its start (STEREO.md "Targets", "Order"): it draws only the
+opaque world, brush and alias models; then each eye runs its whole `V_RenderView` (grass, moss, opaque particles, sky,
+water, alpha entities, OIT, heat haze, `VR_DrawSceneTranslucent`, the view model) and its post-process (`R_WarpScaleView`,
+bloom, the eye's image) before the other eye starts (vr_stereo.cpp eye loop). The shafts (premultiplied, no depth write)
+and the motes (blended, no depth write) sit in `VR_DrawSceneTranslucent` (vr_particles.cpp, after the flashlight's beam):
+- Moved into the multiview pass, everything the eye draws later lands over them: the sky (opaque) wipes a shaft in front
+  of it, grass and opaque particles in front of nothing but behind the shaft wipe it (no depth written to stop them),
+  water and OIT blend over instead of under, the haze distorts them. Not the same look, and the sky shafts would vanish
+  exactly where they show most.
+- The shafts' soft edges read `water::opaqueSceneDistances()`: each eye's own copy of its scene, made in the eye's pass
+  (STEREO.md: "the liquids' scene distances ... liquids not ported"); it does not exist yet at the multiview pass.
+- A late multiview draw (both eyes' scenes up to that point, then the shafts once, then each eye's rest) means splitting
+  `V_RenderView` / `R_RenderScene` in two and keeping every eye's state between the halves (temporal jitter, foveation,
+  the direct image's acquire, the alias eye cache, clusters, fog, OIT, targets): the per-view loop the seatviews job
+  audits, and far past "keep the translucent pass minimal".
+- What it would save: ambshafts' cost (e1m4 sky shaft, `-RealTime`, per eye): shafts GPU 0.004 ms, motes GPU 0.001 ms,
+  CPU 0.001 ms each, the volumes 0.003-0.004 ms once a frame (frameUpdate keys on host_framecount: already once). The GPU
+  work is fill (blended fragments), the same with multiview; the saving is one eye's submission, ~0.002 ms CPU a frame.
+  No new measurement: his game ran (low-impact runs give no timings); the multiview twins of `amb_shafts` / `amb_motes`
+  already build (vr_multiview_check), so the programs are ready if a late multiview stage ever comes.
+Worth revisiting only with a late multiview stage for the whole translucent pass (particles, sky, water first: STEREO.md
+"Order"); the shafts would join it as one more ported draw.
