@@ -1,0 +1,8 @@
+# ambshafts2_sky_e1m5: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Parallel light shafts under e1m5's domed sky: one sun for the whole map
+map e1m5
+god
+cmd vr_amb_shafts 2
+cmd vr_amb_motes 2
+cmd setpos 434.1 2658.5 431.0 -10.6 -135.0 0
+hint The domed room's sky shafts all lean the same way (one sun for the map) and never cross; the dome's faces turned away from that sun have none. Dust drifts slowly in them. Tweak Sky: Sun Yaw / Slant / Sun Way Per Map in Debug > Tunables > Graphics > Ambient > Light Shafts (then Debug > Ambient > Light Shafts > Rebuild).

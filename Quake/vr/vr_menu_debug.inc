@@ -764,8 +764,8 @@ za::Vector<Item> pageDebugAmbShafts()
         command("GPU Probe", "vr_amb_shafts_probe")
             .help("vr_amb_shafts_probe [views]: the next views' shaft draws counted on the GPU (samples kept)."),
         command("Test", "vr_amb_shafts_test")
-            .help("vr_amb_shafts_test [map]: loads e1m4, checks the shafts are placed and the same when placed again, "
-                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust, "
+            .help("vr_amb_shafts_test [map]: loads e1m5, checks the shafts are placed, all along the map's one sun and the same when placed again, "
+                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust that stays put as you turn (and the still lights' drifting slowly), "
                   "and Off drawing and keeping nothing. Its verdict in the console."),
     };
 }
