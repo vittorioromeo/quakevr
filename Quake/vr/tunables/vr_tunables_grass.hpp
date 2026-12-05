@@ -40,9 +40,15 @@ inline constexpr Tunable vr_grass_root{"vr_grass_root", "0.2", tunableValue("0.2
 inline constexpr Tunable vr_grass_floor_mix{"vr_grass_floor_mix", "0.75", tunableValue("0.75")};
 inline constexpr Tunable vr_grass_mottle{"vr_grass_mottle", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_grass_speckle{"vr_grass_speckle", "0.1", tunableValue("0.1")};
+inline constexpr Tunable vr_grass_grout_density{"vr_grass_grout_density", "0.02", tunableValue("0.02")};
+inline constexpr Tunable vr_grass_grout_height{"vr_grass_grout_height", "6", tunableValue("6")};
+inline constexpr Tunable vr_grass_grout_width{"vr_grass_grout_width", "1.2", tunableValue("1.2")};
+inline constexpr Tunable vr_grass_grout_band{"vr_grass_grout_band", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_grass_grout_cross{"vr_grass_grout_cross", "3", tunableValue("3")};
+inline constexpr Tunable vr_grass_grout_auto{"vr_grass_grout_auto", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_grass_texel{"vr_grass_texel", "0.4", tunableValue("0.4")};
 #else
-extern Tunable tunables[3166]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3172]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_grass_bend = tunables[3134];
 inline constexpr Tunable& vr_grass_bend_max = tunables[3135];
 inline constexpr Tunable& vr_grass_bend_player = tunables[3136];
@@ -74,7 +80,13 @@ inline constexpr Tunable& vr_grass_root = tunables[3161];
 inline constexpr Tunable& vr_grass_floor_mix = tunables[3162];
 inline constexpr Tunable& vr_grass_mottle = tunables[3163];
 inline constexpr Tunable& vr_grass_speckle = tunables[3164];
-inline constexpr Tunable& vr_grass_texel = tunables[3165];
+inline constexpr Tunable& vr_grass_grout_density = tunables[3165];
+inline constexpr Tunable& vr_grass_grout_height = tunables[3166];
+inline constexpr Tunable& vr_grass_grout_width = tunables[3167];
+inline constexpr Tunable& vr_grass_grout_band = tunables[3168];
+inline constexpr Tunable& vr_grass_grout_cross = tunables[3169];
+inline constexpr Tunable& vr_grass_grout_auto = tunables[3170];
+inline constexpr Tunable& vr_grass_texel = tunables[3171];
 #endif
 
 } // namespace qvr

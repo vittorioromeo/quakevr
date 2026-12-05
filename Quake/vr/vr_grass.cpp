@@ -42,8 +42,12 @@
 #endif
 #include "vr_box3d.hpp"
 #include "vr_engine_render.hpp"
+#include "keys.h"
 #include "vr_geom.hpp"
+#include "vr_grassmarks.hpp"
+#include "vr_hands.hpp"
 #include "vr_main.hpp"
+#include "vr_physsound.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
@@ -74,6 +78,16 @@ constexpr float KELP_PATCH_CUT  = 0.62f;
 constexpr float KELP_KEEP       = 0.55f;
 // Swamp, bog and mud floors (id's wswamp*) sparser than turf: SWAMP_KEEP of their blades.
 constexpr float SWAMP_KEEP = 0.45f;
+// Grout weeds (grassgrout): in clusters along the lines (value noise this wide, units; the weeds' odds up to
+// GROUT_CLUSTER_MOST times inside one), with bare runs where another noise GROUT_BARE_CELL wide is under GROUT_BARE_CUT.
+constexpr float GROUT_CLUSTER_CELL = 14.f;
+constexpr float GROUT_CLUSTER_MOST = 2.5f;
+constexpr float GROUT_BARE_CELL    = 56.f;
+constexpr float GROUT_BARE_CUT     = 0.5f;
+// vr_grass_grout_show (Debug > Grass: Grout Mask): a stub on every grout-line texel this near the player, lit magenta.
+constexpr float GROUT_SHOW_RADIUS = 160.f;
+// The tunables and cvars a build reads (buildShape): one changed, the grass is built again.
+constexpr za::SizeT SHAPE_COUNT = 15;
 
 constexpr int MAX_EMITTERS      = 64;
 constexpr int MAX_IMPULSES      = 16;
@@ -196,6 +210,39 @@ struct MatchedTexture
     za::U32          surfaces{0};
     za::U32          blades{0};
     bool             underwaterOnly{false};
+    bool             grout{false};
+};
+
+// How grass grows on a texture (grassgrout): turf, kelp only, weeds in its grout lines, or nothing.
+enum class SurfaceKind : za::U8
+{
+    None,
+    LandGrass,      // mossy/grassy/turf/earth textures: sprouts on land AND underwater
+    UnderwaterOnly, // riverbed/seabed stone/sand/mud textures: sprouts ONLY when submerged in CONTENTS_WATER
+    Grout,          // tiled and brick floors: small weeds in the grout lines (land only)
+};
+
+// A texture's kind this map, its mark and why (Debug > Grass), its grout mask (Grout, or a band on Grass).
+struct TextureKind
+{
+    const texture_t* tex{nullptr};
+    SurfaceKind      kind{SurfaceKind::None};
+    TextureMark      mark{};
+    bool             marked{false};
+    char             why[96]{};
+    GroutMask        mask{};
+};
+
+// The texture under your aim (Debug > Grass): picked each frame with the menu closed, kept while it is open.
+struct AimTarget
+{
+    char      name[32]{};
+    int       surf{-1};
+    glm::vec3 point{0.f};
+    bool      valid{false};
+    // what the page's rows (vr_grass_mark_*) showed for it: a row set differently is a change to its mark
+    float  shownKind{-1.f}, shownBand{-1.f}, shownDensity{-1.f}, shownHeight{-1.f};
+    double nextDots{0.0}; // (the mask's dots: respawned this often)
 };
 
 struct GrassState
@@ -212,23 +259,31 @@ struct GrassState
     glm::vec3                  sampleWaterPos{0.f};
     bool                       hasLandSample{false};
     bool                       hasWaterSample{false};
+    glm::vec3                  sampleGroutPos{0.f}; // (vr_grass_goto grout: amid the chunk with the most grout weeds)
+    bool                       hasGroutSample{false};
     double                     lastBuildMs{0.0};
     const qmodel_t*            builtModel{nullptr};
     int                        builtWorldGen{-1};
     float                      builtDensity{-1.f};
-    za::Array<float, 6>        builtShape{}; // the tunables the build read (buildShape): changed, it rebuilds
-    za::U32                    landTufts{0}; // tufts and their blades on land (vr_grass_test: blades per tuft)
-    za::U32                    landBlades{0};
-    za::String                 builtMapName;
-    int                        builds{0};
-    float                      capScale{1.f};         // the build's density cap (MAX_INSTANCES over the expected)
-    float                      capScaleAllFaces{1.f}; // (the cap as counted before grassdense: dry seabed faces too)
-    float                      landArea{0.f};
+    za::Array<float, SHAPE_COUNT> builtShape{}; // the tunables the build read (buildShape): changed, it rebuilds
+    za::Vector<TextureKind>       kinds;        // this map's textures' kinds (grassgrout; cleared with the model)
+    const qmodel_t*               kindsModel{nullptr};
+    za::U32                       groutBlades{0};
+    za::U32                       groutSurfaces{0};
+    AimTarget                     aim;
+    za::U32                       landTufts{0}; // tufts and their blades on land (vr_grass_test: blades per tuft)
+    za::U32                       landBlades{0};
+    za::String                    builtMapName;
+    int                           builds{0};
+    float                         capScale{1.f};         // the build's density cap (MAX_INSTANCES over the expected)
+    float                         capScaleAllFaces{1.f}; // (the cap as counted before grassdense: dry seabed faces too)
+    float                         landArea{0.f};
 
     // vr_grass_test: the built blades kept on the CPU (with their surface) while a test runs, to check each one.
     bool                      keepCpuCopy{false};
     za::Vector<GrassInstance> cpuInstances;
     za::Vector<int>           cpuSurfaces;
+    za::Vector<za::U8>        cpuGrout;  // (1: a grout weed)
     za::Vector<RawEmitter>    emitters;  // this frame's bend emitters (kept: no allocation a frame)
     za::Vector<CrushTrack>    crushPrev; // last frame's crushing bodies, and this frame's (grasslift; kept)
     za::Vector<CrushTrack>    crushNow;
@@ -269,13 +324,6 @@ struct GrassState
 
 // seat-shared: world grass geometry, GPU VBO, bend trail and combat impulses are shared across splitscreen seats.
 GrassState state;
-
-enum class SurfaceKind : za::U8
-{
-    None,
-    LandGrass,      // mossy/grassy/turf/earth textures: sprouts on land AND underwater
-    UnderwaterOnly, // riverbed/seabed stone/sand/mud textures: sprouts ONLY when submerged in CONTENTS_WATER
-};
 
 [[nodiscard]] char asciiLower(char c)
 {
@@ -449,22 +497,40 @@ enum class SurfaceKind : za::U8
 }
 
 // The build's shape tunables now (clamped as the build uses them): a change rebuilds the grass (draw).
-[[nodiscard]] za::Array<float, 6> buildShape()
+// Grout Weeds' levels (vr_grass_grout 0..3: Off, Low, Medium, High): the weeds' density, times.
+constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
+
+[[nodiscard]] float groutLevel()
+{
+    return GROUT_LEVELS[za::clamp(static_cast<int>(vr_grass_grout.value), 0, 3)];
+}
+
+[[nodiscard]] za::Array<float, SHAPE_COUNT> buildShape()
 {
     const float hMin = za::clamp(vr_grass_blade_min.value, 0.5f, 64.f);
-    return za::Array<float, 6>{{
+    return za::Array<float, SHAPE_COUNT>{{
         za::clamp(vr_grass_clump.value, 1.f, 32.f),
         za::clamp(vr_grass_spacing.value, 3.f, 128.f),
         za::clamp(vr_grass_bare.value, 0.f, 0.95f),
         za::clamp(vr_grass_blade_width.value, 0.25f, 20.f),
         hMin,
         za::clamp(vr_grass_blade_max.value, hMin, 96.f),
+        // grassgrout: the grout weeds' tunables, their level and the texture marks' generation
+        za::clamp(vr_grass_grout_density.value, 0.f, 1.f),
+        za::clamp(vr_grass_grout_height.value, 0.5f, 48.f),
+        za::clamp(vr_grass_grout_width.value, 0.25f, 12.f),
+        za::clamp(vr_grass_grout_band.value, 0.f, 1.f),
+        za::clamp(vr_grass_grout_cross.value, 0.f, 16.f),
+        za::clamp(vr_grass_grout_auto.value, 0.f, 2.f),
+        groutLevel(),
+        static_cast<float>(marksGeneration()),
+        vr_grass_grout_show.value != 0.f ? 1.f : 0.f,
     }};
 }
 
-[[nodiscard]] bool sameShape(const za::Array<float, 6>& a, const za::Array<float, 6>& b)
+[[nodiscard]] bool sameShape(const za::Array<float, SHAPE_COUNT>& a, const za::Array<float, SHAPE_COUNT>& b)
 {
-    for (za::SizeT i = 0; i < 6; ++i)
+    for (za::SizeT i = 0; i < SHAPE_COUNT; ++i)
     {
         if (za::fabs(a[i] - b[i]) > 1e-4f)
         {
@@ -486,6 +552,179 @@ enum class SurfaceKind : za::U8
         return nullptr;
     }
     return model->textures[texnum];
+}
+
+// A point's texture coordinates on a face (its texinfo's vecs: texels).
+[[nodiscard]] glm::vec2 texelCoords(const msurface_t* surf, const glm::vec3& p)
+{
+    const float (*v)[4] = surf->texinfo->vecs;
+    return glm::vec2{p.x * v[0][0] + p.y * v[0][1] + p.z * v[0][2] + v[0][3],
+                     p.x * v[1][0] + p.y * v[1][1] + p.z * v[1][2] + v[1][3]};
+}
+
+// The point on a face's plane (normal n, n . p = dist) at texture coordinates (s, t): the texinfo's vecs inverted with
+// the plane (Cramer's rule). False if the texture's axes are along the normal (no such point).
+[[nodiscard]] bool pointAtTexel(const msurface_t* surf,
+                                const glm::vec3&  n,
+                                const float       dist,
+                                const float       s,
+                                const float       t,
+                                glm::vec3&        out)
+{
+    const float (*v)[4] = surf->texinfo->vecs;
+    const glm::vec3 a{v[0][0], v[0][1], v[0][2]};
+    const glm::vec3 b{v[1][0], v[1][1], v[1][2]};
+    const float     det = glm::dot(a, glm::cross(b, n));
+    if (za::fabs(det) < 1e-8f)
+    {
+        return false;
+    }
+    const glm::vec3 r{s - v[0][3], t - v[1][3], dist};
+    // rows a, b, n; columns of the inverse: cross(b, n), cross(n, a), cross(a, b), over det
+    out = (glm::cross(b, n) * r.x + glm::cross(n, a) * r.y + glm::cross(a, b) * r.z) / det;
+    return true;
+}
+
+// Inside a convex face's polygon (its outward normal n), within `slack` units of its edges.
+[[nodiscard]] bool insidePoly(const za::Vector<glm::vec3>& poly, const glm::vec3& n, const glm::vec3& p, const float slack)
+{
+    bool outPos = false; // outside an edge if the face winds one way
+    bool outNeg = false; // or the other
+    for (za::SizeT i = 0; i < poly.size(); ++i)
+    {
+        const glm::vec3& a    = poly[i];
+        const glm::vec3& b    = poly[(i + 1) % poly.size()];
+        const glm::vec3  edge = b - a;
+        const float      len  = glm::length(edge);
+        if (len < 1e-4f)
+        {
+            continue;
+        }
+        // (the inside is where cross(edge, p - a) points the same way along n for every edge, whichever way the face
+        // winds: both tried)
+        const float side = glm::dot(glm::cross(edge, p - a), n) / len;
+        outPos           = outPos || side < -slack;
+        outNeg           = outNeg || side > slack;
+        if (outPos && outNeg)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+[[nodiscard]] za::U8 maskAt(const GroutMask& m, const glm::vec2& st)
+{
+    if (!m.valid || m.w <= 0 || m.h <= 0)
+    {
+        return 0;
+    }
+    int x = static_cast<int>(za::floor(st.x)) % m.w;
+    int y = static_cast<int>(za::floor(st.y)) % m.h;
+    x += x < 0 ? m.w : 0;
+    y += y < 0 ? m.h : 0;
+    return m.line[static_cast<za::SizeT>(y * m.w + x)];
+}
+
+[[nodiscard]] float maskHeightAt(const GroutMask& m, const glm::vec2& st)
+{
+    if (!m.valid || m.w <= 0 || m.h <= 0)
+    {
+        return 1.f;
+    }
+    int x = static_cast<int>(za::floor(st.x)) % m.w;
+    int y = static_cast<int>(za::floor(st.y)) % m.h;
+    x += x < 0 ? m.w : 0;
+    y += y < 0 ? m.h : 0;
+    return static_cast<float>(m.height[static_cast<za::SizeT>(y * m.w + x)]) * (1.f / 255.f);
+}
+
+[[nodiscard]] SurfaceKind classifyTextureName(const char* name);
+
+// The band a texture's kind uses: its mark's, else the grout's default (vr_grass_grout_band) or the whole surface (1).
+[[nodiscard]] float kindBand(const TextureKind& k)
+{
+    if (k.mark.band >= 0.f)
+    {
+        return k.mark.band;
+    }
+    return k.kind == SurfaceKind::Grout ? za::clamp(vr_grass_grout_band.value, 0.f, 1.f) : 1.f;
+}
+
+// This map's kind for texture tx (state.kinds, made at its first use in a build): its mark (grass_textures.txt) first,
+// then the name rules (grass words: turf; seabed words: kelp), then the grout grid's score (a tile or brick floor's
+// lines), names of metal, tech, wood, lights and the like never taking grout. Its index in state.kinds.
+[[nodiscard]] int textureKindIndex(const texture_t* tx)
+{
+    for (za::SizeT i = 0; i < state.kinds.size(); ++i)
+    {
+        if (state.kinds[i].tex == tx)
+        {
+            return static_cast<int>(i);
+        }
+    }
+    state.kinds.pushBack(TextureKind{});
+    TextureKind& k = state.kinds.back();
+    k.tex          = tx;
+    if (const TextureMark* m = findMark(tx->name))
+    {
+        k.mark   = *m;
+        k.marked = true;
+    }
+    const SurfaceKind byName = classifyTextureName(tx->name);
+    switch (k.mark.kind)
+    {
+        case Mark::Grass:
+            k.kind = SurfaceKind::LandGrass;
+            q_snprintf(k.why, sizeof(k.why), "marked Grass in %s", marksName());
+            break;
+        case Mark::Grout:
+            k.kind = SurfaceKind::Grout;
+            q_snprintf(k.why, sizeof(k.why), "marked Grout in %s", marksName());
+            break;
+        case Mark::Never:
+            k.kind = SurfaceKind::None;
+            q_snprintf(k.why, sizeof(k.why), "marked Never in %s", marksName());
+            break;
+        case Mark::Auto:
+            if (byName == SurfaceKind::LandGrass)
+            {
+                k.kind = byName;
+                q_snprintf(k.why, sizeof(k.why), "Auto: a grass name");
+            }
+            else if (const char* word = groutExcludedWord(tx->name))
+            {
+                k.kind = byName;
+                q_snprintf(k.why,
+                           sizeof(k.why),
+                           "Auto: \"%s\" in its name: %s",
+                           word,
+                           byName == SurfaceKind::UnderwaterOnly ? "kelp under water" : "nothing");
+            }
+            else
+            {
+                makeGroutMask(tx, k.mark.band >= 0.f ? k.mark.band : za::clamp(vr_grass_grout_band.value, 0.f, 1.f), k.mask);
+                const float need = za::clamp(vr_grass_grout_auto.value, 0.f, 2.f);
+                k.kind           = k.mask.score >= need ? SurfaceKind::Grout : byName;
+                q_snprintf(k.why,
+                           sizeof(k.why),
+                           "Auto: grid score %.2f %s %.2f%s",
+                           k.mask.score,
+                           k.mask.score >= need ? ">=" : "<",
+                           need,
+                           k.kind == SurfaceKind::Grout            ? ": grout"
+                           : byName == SurfaceKind::UnderwaterOnly ? ": kelp under water"
+                                                                   : "");
+            }
+            break;
+    }
+    const float band = kindBand(k);
+    if ((k.kind == SurfaceKind::Grout || (k.kind == SurfaceKind::LandGrass && band < 1.f)) &&
+        (!k.mask.valid || za::fabs(k.mask.band - band) > 1e-4f))
+    {
+        makeGroutMask(tx, band, k.mask);
+    }
+    return static_cast<int>(state.kinds.size() - 1);
 }
 
 // Samples the surface's underlying 8-bit BSP miptex texel RGB (in 0..1) directly from (texture_t + 1) via d_8to24table.
@@ -624,6 +863,7 @@ void releaseGpuBuffers()
     state.matchedTextures.clear();
     state.cpuInstances.clear();
     state.cpuSurfaces.clear();
+    state.cpuGrout.clear();
     state.lastDrawnChunks       = 0;
     state.lastDrawnInstances    = 0;
     state.totalInstances        = 0;
@@ -632,6 +872,7 @@ void releaseGpuBuffers()
     state.rejectedSlopeSurfaces = 0;
     state.hasLandSample         = false;
     state.hasWaterSample        = false;
+    state.hasGroutSample        = false;
 }
 
 struct ChunkKey
@@ -655,6 +896,10 @@ void buildForWorld(const qmodel_t* model)
 {
     const double t0 = Sys_DoubleTime();
     releaseGpuBuffers();
+    state.kinds.clear(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
+    state.kindsModel    = model;
+    state.groutBlades   = 0;
+    state.groutSurfaces = 0;
 
     const float density = za::clamp(vr_grass_density.value, 0.2f, 2.5f);
     state.builtModel    = model;
@@ -677,6 +922,7 @@ void buildForWorld(const qmodel_t* model)
         float       area{0.f};
         int         texSlot{-1}; // its state.matchedTextures entry
         float       keep{1.f};   // the share of its land blades kept (swamp floors sparser)
+        int         kindIdx{-1}; // its texture's state.kinds entry
     };
     za::Vector<CandidateSurface> candidates;
     za::Vector<glm::vec3>        poly;
@@ -703,15 +949,19 @@ void buildForWorld(const qmodel_t* model)
         {
             continue;
         }
-        const SurfaceKind kind = classifyTextureName(tx->name);
-        if (kind == SurfaceKind::None)
-        {
-            continue;
-        }
         const glm::vec3 n = surfaceOutwardNormal(surf);
         if (n.z < MIN_FLOOR_NORMAL_Z)
         {
-            ++state.rejectedSlopeSurfaces;
+            if (classifyTextureName(tx->name) != SurfaceKind::None)
+            {
+                ++state.rejectedSlopeSurfaces;
+            }
+            continue;
+        }
+        const int         kindIdx = textureKindIndex(tx);
+        const SurfaceKind kind    = state.kinds[static_cast<za::SizeT>(kindIdx)].kind;
+        if (kind == SurfaceKind::None || (kind == SurfaceKind::Grout && groutLevel() <= 0.f))
+        {
             continue;
         }
         extractSurfacePoly(model, surf, poly);
@@ -743,7 +993,9 @@ void buildForWorld(const qmodel_t* model)
             const mleaf_t* leaf = Mod_PointInLeaf(probe, const_cast<qmodel_t*>(model));
             wet                 = leaf && leaf->contents == CONTENTS_WATER;
         }
-        const float weight = (kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE : 1.f;
+        const float weight = (kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE
+                             : kind == SurfaceKind::Grout          ? 0.f // (sparse: the cap is the turf's)
+                                                                   : 1.f;
         totalWeightedArea += wet ? static_cast<double>(area) * static_cast<double>(weight) : 0.0;
         allWeightedArea += static_cast<double>(area) * static_cast<double>(weight);
         landArea += kind == SurfaceKind::LandGrass ? static_cast<double>(area) : 0.0;
@@ -759,11 +1011,13 @@ void buildForWorld(const qmodel_t* model)
         if (texSlot < 0)
         {
             texSlot = static_cast<int>(state.matchedTextures.size());
-            state.matchedTextures.pushBack(MatchedTexture{tx, 0, 0, kind == SurfaceKind::UnderwaterOnly});
+            state.matchedTextures.pushBack(
+                MatchedTexture{tx, 0, 0, kind == SurfaceKind::UnderwaterOnly, kind == SurfaceKind::Grout});
         }
         ++state.matchedTextures[static_cast<za::SizeT>(texSlot)].surfaces;
         const bool swampy = containsCI(tx->name, "swamp") || containsCI(tx->name, "bog") || containsCI(tx->name, "mud");
-        candidates.pushBack(CandidateSurface{i, kind, area, texSlot, swampy ? SWAMP_KEEP : 1.f});
+        candidates.pushBack(CandidateSurface{i, kind, area, texSlot, swampy ? SWAMP_KEEP : 1.f, kindIdx});
+        state.groutSurfaces += kind == SurfaceKind::Grout ? 1u : 0u;
     }
 
     state.matchedSurfaces = static_cast<za::U32>(candidates.size());
@@ -774,21 +1028,21 @@ void buildForWorld(const qmodel_t* model)
     }
 
     // Tufts per area: density / spacing^2; blades per tuft: vr_grass_clump on average (bare patches thin it more).
-    const za::Array<float, 6> shape         = buildShape();
-    const float               clump         = shape[0];
-    const float               spacing       = shape[1];
-    const float               bare          = shape[2];
-    const float               bladeW        = shape[3] * 0.5f; // (half widths: the shader puts the edges at +-W)
-    const float               hMin          = shape[4];
-    const float               hMax          = shape[5];
-    const float               tuftsPerArea  = density / (spacing * spacing);
-    const double              expectedTotal = totalWeightedArea * static_cast<double>(tuftsPerArea * clump);
-    const float               capScale = (expectedTotal > static_cast<double>(MAX_INSTANCES))
-                                             ? static_cast<float>(static_cast<double>(MAX_INSTANCES) / expectedTotal)
-                                             : 1.f;
-    state.builtShape                   = shape;
-    state.capScale                     = capScale;
-    state.capScaleAllFaces             = static_cast<float>(
+    const za::Array<float, SHAPE_COUNT> shape   = buildShape();
+    const float                         clump   = shape[0];
+    const float                         spacing = shape[1];
+    const float                         bare    = shape[2];
+    const float                         bladeW  = shape[3] * 0.5f; // (half widths: the shader puts the edges at +-W)
+    const float                         hMin    = shape[4];
+    const float                         hMax    = shape[5];
+    const float                         tuftsPerArea  = density / (spacing * spacing);
+    const double                        expectedTotal = totalWeightedArea * static_cast<double>(tuftsPerArea * clump);
+    const float capScale   = (expectedTotal > static_cast<double>(MAX_INSTANCES))
+                                 ? static_cast<float>(static_cast<double>(MAX_INSTANCES) / expectedTotal)
+                                 : 1.f;
+    state.builtShape       = shape;
+    state.capScale         = capScale;
+    state.capScaleAllFaces = static_cast<float>(
         za::min(1.0,
                 static_cast<double>(MAX_INSTANCES) /
                     za::max(allWeightedArea * static_cast<double>(tuftsPerArea * clump), 1.0)));
@@ -802,6 +1056,7 @@ void buildForWorld(const qmodel_t* model)
     {
         GrassInstance inst;
         int           surf{0};
+        bool          grout{false};
     };
     ankerl::unordered_dense::map<ChunkKey, za::Vector<BuiltBlade>, ChunkKeyHash> buckets;
     za::U32                                                                      generated  = 0;
@@ -815,6 +1070,165 @@ void buildForWorld(const qmodel_t* model)
         isWater             = leaf && leaf->contents == CONTENTS_WATER;
         return leaf && leaf->contents != CONTENTS_SOLID && leaf->contents != CONTENTS_LAVA &&
                leaf->contents != CONTENTS_SLIME && leaf->contents != CONTENTS_SKY;
+    };
+
+    // Grout weeds (grassgrout): on the face's texels that are grout lines (its mask through the texinfo's vecs, wrapping
+    // as the texture repeats: exact at any scale, offset or rotation), a weed now and then: in clusters along the lines
+    // (value noise GROUT_CLUSTER_CELL wide), with long bare runs (GROUT_BARE_CELL), more near crossings
+    // (vr_grass_grout_cross); each weed's blades rooted inside its texel, thinner and shorter than turf. Land only.
+    auto growGrout =
+        [&](const qmodel_t*              m,
+            const int                    surfIdx,
+            const msurface_t*            surf,
+            const glm::vec3&             n,
+            const za::Vector<glm::vec3>& facePoly,
+            const TextureKind&           tk,
+            auto&                        bucketMap,
+            const int                    texSlot,
+            const za::U32                already) -> za::U32
+    {
+        const GroutMask& mask     = tk.mask;
+        const float      perTexel = za::clamp(vr_grass_grout_density.value, 0.f, 1.f) * groutLevel() * tk.mark.density;
+        if (!mask.valid || perTexel <= 0.f || facePoly.size() < 3)
+        {
+            return 0u;
+        }
+        const float (*v)[4] = surf->texinfo->vecs;
+        const float lenS    = glm::length(glm::vec3{v[0][0], v[0][1], v[0][2]});
+        const float lenT    = glm::length(glm::vec3{v[1][0], v[1][1], v[1][2]});
+        if (lenS < 1e-4f || lenT < 1e-4f)
+        {
+            return 0u;
+        }
+        // (a texel's size in units: the weeds per unit of line the same at any texture scale)
+        const float     pTexel  = perTexel * za::clamp(za::sqrt(1.f / (lenS * lenT)), 0.25f, 4.f);
+        const float     dist    = glm::dot(facePoly[0], n);
+        const float     crossX  = za::clamp(vr_grass_grout_cross.value, 0.f, 16.f);
+        const float     hMax    = za::clamp(vr_grass_grout_height.value, 0.5f, 48.f) * tk.mark.height;
+        const float     halfW   = za::clamp(vr_grass_grout_width.value, 0.25f, 12.f) * 0.5f;
+        const glm::vec3 refAxis = za::fabs(n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
+        const glm::vec3 axisU   = glm::normalize(refAxis - n * glm::dot(refAxis, n));
+        const glm::vec3 axisV   = glm::cross(n, axisU);
+        za::U32         made    = 0;
+        za::U32         stubs   = 0; // (vr_grass_grout_show)
+        const int       sMin    = surf->texturemins[0];
+        const int       tMin    = surf->texturemins[1];
+        // (vr_grass_grout_show: the mask itself near the player, a short magenta stub on each line texel)
+        const bool      show    = vr_grass_grout_show.value != 0.f;
+        const bool      haveEye = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
+        const glm::vec3 eye     = haveEye ? glm::vec3{cl_entities[cl.viewentity].origin[0],
+                                                      cl_entities[cl.viewentity].origin[1],
+                                                      cl_entities[cl.viewentity].origin[2]}
+                                          : glm::vec3{0.f};
+        for (int t = tMin; t < tMin + surf->extents[1] && already + made + stubs < MAX_INSTANCES; ++t)
+        {
+            for (int s = sMin; s < sMin + surf->extents[0] && already + made + stubs < MAX_INSTANCES; ++s)
+            {
+                const za::U8 line = maskAt(mask, glm::vec2{static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f});
+                if (!line)
+                {
+                    continue;
+                }
+                glm::vec3 at{0.f};
+                if (show && haveEye &&
+                    pointAtTexel(surf, n, dist, static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f, at) &&
+                    insidePoly(facePoly, n, at, 0.f) && glm::length(at - eye) <= GROUT_SHOW_RADIUS)
+                {
+                    GrassInstance inst{};
+                    inst.posHeight  = glm::vec4{at, line == 2 ? 2.f : 1.2f}; // (taller at crossings)
+                    inst.normYaw    = glm::vec4{n, 0.f};
+                    inst.lightWidth = glm::vec4{6.f, 0.f, 6.f, 0.3f};
+                    inst.floorSeed  = glm::vec4{0.3f, 0.1f, 0.3f, 0.f};
+                    const ChunkKey ck{
+                        static_cast<za::I32>(za::floor(at.x / CHUNK_SIZE)),
+                        static_cast<za::I32>(za::floor(at.y / CHUNK_SIZE)),
+                    };
+                    bucketMap[ck].pushBack(BuiltBlade{inst, surfIdx, false});
+                    ++stubs; // (the weeds grow too: on the stubs, the lines)
+                }
+                const za::U32 seed = static_cast<za::U32>(surfIdx) * 73856093u ^ static_cast<za::U32>(s) * 19349663u ^
+                                     static_cast<za::U32>(t) * 83492791u;
+                const float   p    = pTexel * (line == 2 ? crossX : 1.f);
+                const float   roll = hashFloat(seed);
+                if (roll >= p * GROUT_CLUSTER_MOST)
+                {
+                    continue;
+                }
+                glm::vec3 mid{0.f};
+                if (!pointAtTexel(surf, n, dist, static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f, mid) ||
+                    !insidePoly(facePoly, n, mid, 0.f))
+                {
+                    continue;
+                }
+                if (patchNoise(mid.x, mid.y, GROUT_BARE_CELL, 0x62617273u) < GROUT_BARE_CUT)
+                {
+                    continue;
+                }
+                const float c = za::clamp((patchNoise(mid.x, mid.y, GROUT_CLUSTER_CELL, 0x67726f75u) - 0.35f) / 0.4f, 0.f, 1.f);
+                if (roll >= p * GROUT_CLUSTER_MOST * c * c * (3.f - 2.f * c))
+                {
+                    continue;
+                }
+                bool water = false;
+                if (!rootLeaf(mid, n, water) || water)
+                {
+                    continue;
+                }
+                // (the floor's colour round the weed: its tiles', not the dark grout's)
+                glm::vec3 floorRgb{0.30f, 0.28f, 0.15f};
+                glm::vec3 sum{0.f};
+                float     got = 0.f;
+                for (int q = 0; q < 4; ++q)
+                {
+                    glm::vec3 rgb{0.f};
+                    if (sampleSurfaceTexel(m, surf, mid + (q & 1 ? axisU : axisV) * (q & 2 ? -5.f : 5.f), rgb))
+                    {
+                        sum += rgb;
+                        got += 1.f;
+                    }
+                }
+                if (got > 0.f)
+                {
+                    floorRgb = sum / got;
+                }
+                const glm::vec3 lm = sampleSurfaceLightmap(surf, mid);
+                const int   blades = 1 + (hashFloat(seed + 1u) < 0.45f ? 1 : 0) + (hashFloat(seed + 2u) < 0.2f ? 1 : 0);
+                const float weedH  = hMax * (0.45f + 0.55f * hashFloat(seed + 3u));
+                for (int k = 0; k < blades && already + made + stubs < MAX_INSTANCES; ++k)
+                {
+                    const za::U32 sk = seed ^ (static_cast<za::U32>(k + 1) * 2654435761u);
+                    // rooted inside its texel (within 0.4 of a texel of its middle, both ways)
+                    const float js = static_cast<float>(s) + 0.5f + (hashFloat(sk + 1u) - 0.5f) * 0.8f;
+                    const float jt = static_cast<float>(t) + 0.5f + (hashFloat(sk + 2u) - 0.5f) * 0.8f;
+                    glm::vec3   root{0.f};
+                    bool        rootWater = false;
+                    if (!pointAtTexel(surf, n, dist, js, jt, root) || !insidePoly(facePoly, n, root, 0.f) ||
+                        !rootLeaf(root, n, rootWater) || rootWater)
+                    {
+                        continue;
+                    }
+                    GrassInstance inst{};
+                    inst.posHeight  = glm::vec4{root - n * 0.35f, weedH * (0.6f + 0.4f * hashFloat(sk + 3u))};
+                    inst.normYaw    = glm::vec4{n, hashFloat(sk + 4u) * 6.2831853f};
+                    inst.lightWidth = glm::vec4{lm, halfW * (0.75f + 0.5f * hashFloat(sk + 5u))};
+                    inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 6u)};
+                    const ChunkKey ck{
+                        static_cast<za::I32>(za::floor(root.x / CHUNK_SIZE)),
+                        static_cast<za::I32>(za::floor(root.y / CHUNK_SIZE)),
+                    };
+                    bucketMap[ck].pushBack(BuiltBlade{inst, surfIdx, true});
+                    ++made;
+                    if (!state.hasLandSample)
+                    {
+                        state.sampleLandPos = root;
+                        state.hasLandSample = true;
+                    }
+                }
+            }
+        }
+        state.groutBlades += made;
+        state.matchedTextures[static_cast<za::SizeT>(texSlot)].blades += made;
+        return made + stubs;
     };
 
     for (const CandidateSurface& cand : candidates)
@@ -831,11 +1245,18 @@ void buildForWorld(const qmodel_t* model)
             continue;
         }
         // The floor's own plane axes (a tuft's blades spread on it).
-        const glm::vec3 refAxis = za::fabs(n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
-        const glm::vec3 axisU   = glm::normalize(refAxis - n * glm::dot(refAxis, n));
-        const glm::vec3 axisV   = glm::cross(n, axisU);
+        const glm::vec3    refAxis = za::fabs(n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
+        const glm::vec3    axisU   = glm::normalize(refAxis - n * glm::dot(refAxis, n));
+        const glm::vec3    axisV   = glm::cross(n, axisU);
+        const TextureKind& tk      = state.kinds[static_cast<za::SizeT>(cand.kindIdx)];
+        if (cand.kind == SurfaceKind::Grout)
+        {
+            generated += growGrout(model, cand.surfIdx, surf, n, poly, tk, buckets, cand.texSlot, generated);
+            continue;
+        }
+        const float band = kindBand(tk); // (a Grass mark's band: tufts only on texels that low)
 
-        const float surfaceTufts = tuftsPerArea * capScale *
+        const float surfaceTufts = tuftsPerArea * capScale * tk.mark.density *
                                    ((cand.kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE : 1.f);
 
         for (za::SizeT v = 1; v + 1 < poly.size() && generated < MAX_INSTANCES; ++v)
@@ -870,6 +1291,10 @@ void buildForWorld(const qmodel_t* model)
                     r2 = 1.f - r2;
                 }
                 const glm::vec3 pos = p0 + (p1 - p0) * r1 + (p2 - p0) * r2;
+                if (band < 1.f && maskHeightAt(tk.mask, texelCoords(surf, pos)) > band)
+                {
+                    continue;
+                }
 
                 bool isWater = false;
                 if (!rootLeaf(pos, n, isWater))
@@ -927,9 +1352,10 @@ void buildForWorld(const qmodel_t* model)
                 const glm::vec3 lm = sampleSurfaceLightmap(surf, pos);
 
                 // The tuft: its height (most short), its blades (5-9 at clump 7) fanning out of the middle.
-                const float tuftH = isWater ? (14.f + hashFloat(s0 + 3u) * 18.f) * za::clamp(greenBias, 0.75f, 1.25f)
-                                            : (hMin + (hMax - hMin) * hashFloat(s0 + 3u) * hashFloat(s0 + 6u)) *
-                                                  za::clamp(greenBias, 0.7f, 1.2f);
+                const float tuftH = tk.mark.height *
+                                    (isWater ? (14.f + hashFloat(s0 + 3u) * 18.f) * za::clamp(greenBias, 0.75f, 1.25f)
+                                             : (hMin + (hMax - hMin) * hashFloat(s0 + 3u) * hashFloat(s0 + 6u)) *
+                                                   za::clamp(greenBias, 0.7f, 1.2f));
                 const float meanBlades = isWater ? za::max(2.f, clump * 0.45f) : clump;
                 const int blades = za::max(1, static_cast<int>(meanBlades * (0.6f + 0.8f * hashFloat(s0 + 4u)) + 0.5f));
                 const float turn = hashFloat(s0 + 5u) * 6.2831853f;
@@ -1003,6 +1429,7 @@ void buildForWorld(const qmodel_t* model)
     packed.reserve(generated);
     state.chunks.reserve(buckets.size());
     za::U32 bestLand  = 0;
+    za::U32 bestGrout = 0;
     za::U32 bestWater = 0;
 
     for (const auto& [key, list] : buckets)
@@ -1028,6 +1455,7 @@ void buildForWorld(const qmodel_t* model)
             if (state.keepCpuCopy)
             {
                 state.cpuSurfaces.pushBack(blade.surf);
+                state.cpuGrout.pushBack(blade.grout ? 1 : 0);
             }
         }
         state.chunks.pushBack(chunk);
@@ -1054,6 +1482,25 @@ void buildForWorld(const qmodel_t* model)
                 if ((blade.inst.lightWidth.a > 0.f) == (kind == 0) && seen++ == have / 2)
                 {
                     (kind == 0 ? state.sampleLandPos : state.sampleWaterPos) = glm::vec3{blade.inst.posHeight};
+                    break;
+                }
+            }
+        }
+        za::U32 grout = 0;
+        for (const BuiltBlade& blade : list)
+        {
+            grout += blade.grout ? 1u : 0u;
+        }
+        if (grout > bestGrout)
+        {
+            bestGrout    = grout;
+            za::U32 seen = 0;
+            for (const BuiltBlade& blade : list)
+            {
+                if (blade.grout && seen++ == grout / 2)
+                {
+                    state.sampleGroutPos = glm::vec3{blade.inst.posHeight};
+                    state.hasGroutSample = true;
                     break;
                 }
             }
@@ -1574,6 +2021,32 @@ void updateFrameUbo()
     ubo.params2.x = static_cast<float>(dlCount);
 }
 
+// vr_grass_grout_mask [texture]: each grout texture's mask as text rows ("groutmask <name> <row> <texels>": '#' a
+// line texel, '+' a crossing, '.' none), to lay over the texture (a script, or by eye).
+void groutMask_f()
+{
+    const char* only = Cmd_Argc() > 1 ? Cmd_Argv(1) : nullptr;
+    char        row[1025];
+    for (const TextureKind& k : state.kinds)
+    {
+        if (!k.tex || !k.mask.valid || (only && q_strcasecmp(only, k.tex->name)) || (!only && k.kind != SurfaceKind::Grout))
+        {
+            continue;
+        }
+        for (int y = 0; y < k.mask.h; ++y)
+        {
+            const int w = za::min(k.mask.w, 1024);
+            for (int x = 0; x < w; ++x)
+            {
+                const za::U8 l = k.mask.line[static_cast<za::SizeT>(y * k.mask.w + x)];
+                row[x]         = l == 2 ? '+' : l ? '#' : '.';
+            }
+            row[w] = '\0';
+            Con_Printf("groutmask %s %d %s\n", k.tex->name, y, row);
+        }
+    }
+}
+
 void info_f()
 {
     Con_Printf(
@@ -1610,6 +2083,31 @@ void info_f()
                    m.surfaces,
                    m.blades,
                    m.underwaterOnly ? " (underwater only)" : "");
+    }
+    Con_Printf("vr_grass_info: grout weeds %u blades on %u surfaces (Grout Weeds %d)\n",
+               state.groutBlades,
+               state.groutSurfaces,
+               static_cast<int>(vr_grass_grout.value));
+    // Each texture's kind and why; a grout mask's grid score and its line texels' share.
+    for (const TextureKind& k : state.kinds)
+    {
+        if (k.kind == SurfaceKind::None && !k.marked)
+        {
+            continue;
+        }
+        Con_Printf("vr_grass_info:   kind %s: %s (%s)%s score %.2f lines %.1f%% mask %dx%d%s\n",
+                   k.tex ? k.tex->name : "?",
+                   k.kind == SurfaceKind::Grout       ? "grout"
+                   : k.kind == SurfaceKind::LandGrass ? "grass"
+                   : k.kind == SurfaceKind::None      ? "never"
+                                                      : "underwater",
+                   k.why,
+                   k.marked ? " marked" : "",
+                   static_cast<double>(k.mask.score),
+                   static_cast<double>(k.mask.share * 100.f),
+                   k.mask.w,
+                   k.mask.h,
+                   k.mask.valid ? (k.mask.relief ? " relief" : " pixels") : " none");
     }
     if (state.hasLandSample)
     {
@@ -2285,19 +2783,24 @@ struct TestTunable
     const Tunable* tunable;
     const char*    value;
 };
-const TestTunable TEST_TUNABLES[6] = {
+const TestTunable TEST_TUNABLES[8] = {
     {&vr_grass_bend, "1.75"},
     {&vr_grass_bend_max, "120"},
     {&vr_grass_bend_player, "36"},
     {&vr_grass_spring, "0.25"},
     {&vr_grass_bend_root, "0.45"},
     {&vr_grass_crush, "84"},
+    {&vr_grass_grout_density, "0.02"}, // (grassgrout3: start's grout weeds at Low)
+    {&vr_grass_grout_auto, "0.55"},
 };
-constexpr za::SizeT TEST_TUNABLE_COUNT = 6;
+constexpr za::SizeT TEST_TUNABLE_COUNT = 8;
+// The test's Grout Weeds level (vr_grass_grout: Low), his put back as it ends.
+constexpr const char* TEST_GROUT_LEVEL = "1";
 
 struct TestTunablesSaved
 {
     za::Array<za::String, TEST_TUNABLE_COUNT> values; // "" where at its default
+    za::String                                grout;  // his vr_grass_grout
     bool                                      set{false};
 };
 
@@ -2314,8 +2817,10 @@ void testSetTunables()
         testSaved.values[i] = tunableChanged(id) ? za::String{TEST_TUNABLES[i].tunable->string} : za::String{};
         tunableSet(id, TEST_TUNABLES[i].value);
     }
-    testSaved.set = true;
 #endif
+    testSaved.grout = za::String{vr_grass_grout.string};
+    Cvar_SetQuick(&vr_grass_grout, TEST_GROUT_LEVEL);
+    testSaved.set = true;
 }
 
 void testRestoreTunables()
@@ -2333,8 +2838,12 @@ void testRestoreTunables()
             tunableSet(id, testSaved.values[i].cStr());
         }
     }
-    testSaved.set = false;
 #endif
+    if (testSaved.set)
+    {
+        Cvar_SetQuick(&vr_grass_grout, testSaved.grout.cStr());
+    }
+    testSaved.set = false;
 }
 
 constexpr const char* TEST_NAME = "vr_grass_test";
@@ -2395,8 +2904,8 @@ void testCheckBlades(const char* map)
             ++steep;
         }
         const texture_t* tx = surfaceTexture(model, surf);
-        if (!tx || (surf->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || tx->type == TEXTYPE_SKY ||
-            TEXTYPE_ISLIQUID(tx->type) || classifyTextureName(tx->name) == SurfaceKind::None)
+        if (!tx || (surf->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || tx->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(tx->type) ||
+            (classifyTextureName(tx->name) == SurfaceKind::None && !state.cpuGrout[i])) // (grout: testCheckGrout)
         {
             ++badTex;
         }
@@ -2421,6 +2930,143 @@ void testCheckBlades(const char* map)
     testCheck(kelpMismatch == 0, va("%s: kelp exactly on the submerged blades (%u mismatched)", map, kelpMismatch));
 }
 
+// texel (s, t) -> world through a face's texinfo (pointAtTexel) and back: exact at any texture rotation, scale or
+// offset (a made-up face per case; the start map's grout faces are all plain).
+void testCheckTexelMapping()
+{
+    struct Case
+    {
+        float deg, scaleS, scaleT, offS, offT;
+    };
+    constexpr Case CASES[] = {{0.f, 1.f, 1.f, 0.f, 0.f},
+                              {30.f, 1.f, 1.f, 17.f, -5.f},
+                              {45.f, 0.5f, 0.5f, 3.f, 9.f},
+                              {-60.f, 2.f, 1.f, -40.f, 22.f},
+                              {90.f, 0.25f, 3.f, 1.5f, 0.25f}};
+    float          worst   = 0.f;
+    for (const Case& c : CASES)
+    {
+        const float r = c.deg / 57.29578f;
+        mtexinfo_t  ti{};
+        msurface_t  surf{};
+        const float cs = za::cos(r), sn = za::sin(r);
+        ti.vecs[0][0] = cs / c.scaleS;
+        ti.vecs[0][1] = sn / c.scaleS;
+        ti.vecs[0][3] = c.offS;
+        ti.vecs[1][0] = -sn / c.scaleT;
+        ti.vecs[1][1] = cs / c.scaleT;
+        ti.vecs[1][3] = c.offT;
+        surf.texinfo  = &ti;
+        const glm::vec3 n{0.f, 0.f, 1.f};
+        for (int k = 0; k < 16; ++k)
+        {
+            const float s = -50.f + 13.7f * static_cast<float>(k);
+            const float t = 31.f - 7.3f * static_cast<float>(k);
+            glm::vec3   p{0.f};
+            if (!pointAtTexel(&surf, n, 64.f, s, t, p))
+            {
+                worst = 99.f;
+                continue;
+            }
+            const float bs = p.x * ti.vecs[0][0] + p.y * ti.vecs[0][1] + p.z * ti.vecs[0][2] + ti.vecs[0][3];
+            const float bt = p.x * ti.vecs[1][0] + p.y * ti.vecs[1][1] + p.z * ti.vecs[1][2] + ti.vecs[1][3];
+            worst          = za::max(worst, za::max(za::fabs(bs - s), za::max(za::fabs(bt - t), za::fabs(p.z - 64.f))));
+        }
+    }
+    testCheck(worst < 0.01f,
+              va("grout: a texel's point on a rotated, scaled or offset face maps back to that texel (worst %.4f texels)",
+                 static_cast<double>(worst)));
+}
+
+// grassgrout3: every grout weed rooted within half a texel of a grout-line texel of its face's mask (its root back to
+// texels through the face's texinfo); grout weeds only on Grout textures, an unmarked one's grid score past
+// vr_grass_grout_auto, never one of the excluded names (metal, tech, wood...).
+void testCheckGrout(const char* map, const bool expectSome)
+{
+    const qmodel_t* model  = cl.worldmodel;
+    za::U32         blades = 0, off = 0, wrongKind = 0, oddFaces = 0;
+    float           worst  = 0.f;
+    int             lastSi = -1;
+    for (za::SizeT i = 0; i < state.cpuInstances.size(); ++i)
+    {
+        if (!state.cpuGrout[i])
+        {
+            continue;
+        }
+        ++blades;
+        const int          si   = state.cpuSurfaces[i];
+        const msurface_t*  surf = &model->surfaces[si];
+        const texture_t*   tx   = surfaceTexture(model, surf);
+        const TextureKind* tk   = nullptr;
+        for (const TextureKind& k : state.kinds)
+        {
+            tk = k.tex == tx ? &k : tk;
+        }
+        if (!tk || tk->kind != SurfaceKind::Grout || !tk->mask.valid)
+        {
+            ++wrongKind;
+            continue;
+        }
+        const float (*v)[4] = surf->texinfo->vecs;
+        if (si != lastSi)
+        {
+            lastSi                  = si;
+            const float a           = glm::length(glm::vec3{v[0][0], v[0][1], v[0][2]});
+            const float b           = glm::length(glm::vec3{v[1][0], v[1][1], v[1][2]});
+            const bool  axisAligned = (za::fabs(v[0][0]) < 1e-3f || za::fabs(v[0][1]) < 1e-3f);
+            oddFaces += (za::fabs(a - 1.f) > 0.01f || za::fabs(b - 1.f) > 0.01f || !axisAligned) ? 1u : 0u;
+        }
+        const GrassInstance& inst = state.cpuInstances[i];
+        const glm::vec3      root = glm::vec3{inst.posHeight} + glm::vec3{inst.normYaw} * 0.35f;
+        const float          s    = root.x * v[0][0] + root.y * v[0][1] + root.z * v[0][2] + v[0][3];
+        const float          t    = root.x * v[1][0] + root.y * v[1][1] + root.z * v[1][2] + v[1][3];
+        float                best = 99.f;
+        for (int dy = -1; dy <= 1; ++dy)
+        {
+            for (int dx = -1; dx <= 1; ++dx)
+            {
+                const float ts = za::floor(s) + static_cast<float>(dx);
+                const float tt = za::floor(t) + static_cast<float>(dy);
+                if (!maskAt(tk->mask, glm::vec2{ts + 0.5f, tt + 0.5f}))
+                {
+                    continue;
+                }
+                const float ds = za::max(0.f, za::max(ts - s, s - (ts + 1.f)));
+                const float dt = za::max(0.f, za::max(tt - t, t - (tt + 1.f)));
+                best           = za::min(best, za::sqrt(ds * ds + dt * dt));
+            }
+        }
+        off += best > 0.5f ? 1u : 0u;
+        worst = za::max(worst, best);
+    }
+    za::U32     badAuto = 0, badName = 0;
+    const float need = za::clamp(vr_grass_grout_auto.value, 0.f, 2.f);
+    for (const TextureKind& k : state.kinds)
+    {
+        badAuto += (k.kind == SurfaceKind::Grout && !k.marked && k.mask.score < need) ? 1u : 0u;
+        badName += (k.kind == SurfaceKind::Grout && !k.marked && k.tex && groutExcludedWord(k.tex->name)) ? 1u : 0u;
+    }
+    testCheck(!expectSome || blades > 0,
+              va("%s: grout weeds grow in the tiled floors' lines (%u blades, Grout Weeds %s)",
+                 map,
+                 blades,
+                 vr_grass_grout.string));
+    testCheck(off == 0,
+              va("%s: every grout weed within half a texel of a grout-line texel (%u off; farthest %.2f texels; %u faces "
+                 "rotated or scaled)",
+                 map,
+                 off,
+                 static_cast<double>(worst > 98.f ? -1.f : worst),
+                 oddFaces));
+    testCheck(wrongKind == 0, va("%s: grout weeds only on Grout textures (%u on others)", map, wrongKind));
+    testCheck(badAuto == 0 && badName == 0,
+              va("%s: an unmarked texture grows grout weeds only past the grid score, never an excluded name (%u under, "
+                 "%u excluded)",
+                 map,
+                 badAuto,
+                 badName));
+}
+
 void testMapReady()
 {
     const char* map = grassTest.maps[grassTest.mapIdx].cStr();
@@ -2443,6 +3089,14 @@ void testMapReady()
     }
 
     testCheck(state.liveBuffers <= 1, va("%s: at most one grass buffer alive (%d)", map, state.liveBuffers));
+    if (grassTest.expectGrass[grassTest.mapIdx] == 2)
+    {
+        testCheckBlades(map);
+        testCheckGrout(map, true);
+        ++grassTest.mapIdx;
+        testStartMap();
+        return;
+    }
     if (!grassTest.expectGrass[grassTest.mapIdx])
     {
         testCheck(state.totalInstances == 0 && state.vbo == 0,
@@ -2470,6 +3124,7 @@ void testMapReady()
                   va("%s again: the same blades (%u, first %u)", map, state.totalInstances, grassTest.firstGrassCount));
     }
     testCheckBlades(map);
+    testCheckGrout(map, false);
     {
         // Tufts, not a carpet: about vr_grass_clump blades each (a few dropped by a wall or the water's edge).
         const float clump = buildShape()[0];
@@ -2785,6 +3440,8 @@ void test_f()
         testSetTunables();
         grassTest.maps.pushBack(za::String{grassy});
         grassTest.expectGrass.pushBack(1);
+        grassTest.maps.pushBack(za::String{"start"}); // (grassgrout3: its tiled floors' grout weeds checked)
+        grassTest.expectGrass.pushBack(2);
         grassTest.maps.pushBack(za::String{plain});
         grassTest.expectGrass.pushBack(0);
         grassTest.maps.pushBack(za::String{grassy});
@@ -2800,6 +3457,7 @@ void test_f()
         testCheck(classifyTextureName("*water0") == SurfaceKind::None, "*water0: none");
         testCheck(classifyTextureName("sky1") == SurfaceKind::None, "sky1: none");
         testCheck(classifyTextureName("clip") == SurfaceKind::None, "clip: none");
+        testCheckTexelMapping();
 
         // A pushed blade leans over from its root and curves on up (grassbend: "the bending seems to mostly affect the
         // upper part of the blades"): pushed 80 degrees, its length kept, its root segment tilted at least 40% of the
@@ -3110,6 +3768,17 @@ void walkaway_f()
 void goto_f()
 {
     const bool water = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "water");
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "grout"))
+    {
+        if (!state.hasGroutSample)
+        {
+            Con_Printf("vr_grass_goto: no grout weeds on this map (Grout Weeds on, a map with tiled floors)\n");
+            return;
+        }
+        const glm::vec3& g = state.sampleGroutPos;
+        Cbuf_InsertText(va("setpos %.1f %.1f %.1f\n", g.x, g.y, g.z + 25.f));
+        return;
+    }
     if (!(water ? state.hasWaterSample : state.hasLandSample))
     {
         Con_Printf("vr_grass_goto: no %s on this map (vr_grass 1, a map with grassy floors)\n", water ? "kelp" : "grass");
@@ -3129,8 +3798,9 @@ void init()
     }
     state.commandsRegistered = true;
     Cmd_AddCommand("vr_grass_info", info_f);
-    Cmd_AddCommand("vr_grass_goto", goto_f);         // vr_grass_goto [land|water]
-    Cmd_AddCommand("vr_grass_test", test_f);         // vr_grass_test [grassy map] [map without grass]
+    Cmd_AddCommand("vr_grass_grout_mask", groutMask_f); // vr_grass_grout_mask [texture]: the grout masks as text rows
+    Cmd_AddCommand("vr_grass_goto", goto_f);            // vr_grass_goto [land|water]
+    Cmd_AddCommand("vr_grass_test", test_f);            // vr_grass_test [grassy map] [map without grass]
     Cmd_AddCommand("vr_grass_scan", test_f);         // vr_grass_scan <map...>: each map's matched textures and blades
     Cmd_AddCommand("vr_grass_blast", blast_f);       // vr_grass_blast [radius]: a blast's ring 96 ahead of you
     Cmd_AddCommand("vr_grass_walk", walk_f);         // vr_grass_walk [speed]: a walker crossing the grass ahead of you
