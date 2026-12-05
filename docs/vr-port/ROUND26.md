@@ -25295,3 +25295,30 @@ across the view (with `vr_revolver_twirl_hand_open 0` too).
   gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
   the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
   vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.
+
+## Options rows: visor size greyed, one Player Markers choice, desktop rows to Advanced, grass under Ambient (branch agent/menuopts, 2026-12-05)
+
+His flat-screen menu feedback of 2026-12-05, items 1, 2, 4 and 5:
+- **Visor Panel Size greyed unless the visor HUD is on** (Options > HUD, Haptics and Sound and Advanced Settings > Movement >
+  Locomotion > Visor HUD Look): `visorScaleRow(which)` (vr_menu_settings.inc) dims the row (`unavailableBecause`, its help
+  "Only with the visor HUD (HUD: Visor)") while `vr_flat_visor` is 0; `visorRowsBuilt[2]` records what each page was built
+  for and items() rebuilds the page when the HUD row changes, so it greys/ungreys at once.
+- **One Player Markers row: Off / Dimmed Markers / Edge Arrow**, replacing Player Markers and Players Behind Walls:
+  `vr_menu_coop_markers` (CVAR_NONE, never saved), a wrapper like Grass's: 0 sets `vr_coop_markers 0` (Behind Walls kept),
+  1 `vr_coop_markers 1, vr_coop_markers_hidden 1`, 2 `1, 0`; shown from the two each time a page is built (syncGrassWrapper),
+  so old configs and the console keep working; its changed mark and Reset This Page go to the two (rowCvars). The two cvars
+  stay per player (QVR_OWN): set in a seat 2-4's menu, they are that seat's own.
+- **Menu Mouse, Console Alpha, Darken Console** moved to Advanced Settings > HUD and Menus > Menu (after Pixels and Show
+  Speed); **Live Preview** dropped from Options (it was already on that page, by Menu Background).
+- **Grass and Grass Shadows under the Ambient header** of Options > Display and Graphics (the header moved above them).
+- **Tests:** `menu_vr optstest` (Quake/vr/vr_menu_opts_test.inc; Misc/quakevr/menu_opts_test.sh): 17 checks of the four
+  items on the built pages, verdict `menu_opts_test: N passed, M failed`. vr_seat_menupad_test retargeted: its switch is
+  Control Scheme Icons, its choice the new Player Markers (its old choice, vr_crosshair, is not on the flat HUD page since
+  optfix's byMode: rowPlace never found it there, so stage 6 timed out). Its link stage (Doom on the Wrist Gadget) is
+  skipped on the flat screen (VR-only since optfix: hidden, no height); `menu::rowPlace` now skips hidden rows.
+  seat_menupad_test 13/0, menu_opts_test 17/0, menu_layout vr 37/0 flat 38/0, pagereset_test 14/0, menu_changed_test 4/0,
+  tunables_test all passed; vr_menu_path_check: vrcalibration.map 0 missing, menu_paths.txt current.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/menuopts/ (menuopts_flat_hud.png, flat crops: HUD Status Bar then Visor, the
+  Menu page, the Ambient section; menuopts_vr.png: the HUD page and Display and Graphics in the headset mock).
+  menu_paths.txt regenerated: Player Markers is `vr_menu_coop_markers`; the four rows left Options; `ui_mouse`,
+  `scr_conalpha`, `scr_conbrightness` on `Menu`.
