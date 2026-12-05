@@ -47,6 +47,8 @@
 #include "vr_testkit.hpp"
 #include "vr_hash.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_progs.hpp"   // (the test: the monster nearest you)
+#include "vr_toolact.hpp" // (the test: removed as the toolgun does)
 
 namespace qvr::ambflies
 {
@@ -674,6 +676,11 @@ enum class Step
     Disturbed,
     Settled,
     Cleaned,
+    RemoveSpawn, // panelstudio: a living monster spawned, then removed with the toolgun
+    RemoveWatch, //   no flies where it stood
+    KillSpawn,   // another spawned, killed, its corpse removed with the toolgun
+    KillDead,
+    KillWatch, //   no flies on a body where it lay
     Off,
 };
 
@@ -687,6 +694,8 @@ struct Test
     int            ent{-1};
     glm::vec3      centre{0.f};
     float          oldLevel{2.f};
+    glm::vec3      spot{0.f}; // where the monster removed with the toolgun stood or lay
+    int            near{0};   // frames a swarm of that kind was near it since
 };
 // seat-shared: one test at a time, the local game's (it loads maps).
 Test test;
@@ -734,6 +743,66 @@ void test_f()
         }
     }
     return nullptr;
+}
+
+// The monster nearest you on the server, living or dead (its entity number, 0: none), and where it is.
+[[nodiscard]] int nearestMonster(const bool alive, glm::vec3& at)
+{
+    if (!sv.active)
+    {
+        return 0;
+    }
+    const progs::ServerVm vm;
+    const edict_t*        me   = progs::playerEdict();
+    int                   best = 0;
+    float                 bestD{1e9f};
+    for (int i = 1; me && i < qcvm->num_edicts; ++i)
+    {
+        const edict_t* e = EDICT_NUM(i);
+        if (e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) || (e->v.health > 0.f) != alive || !e->v.modelindex)
+        {
+            continue;
+        }
+        const glm::vec3 p{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+        const float     d = glm::length(p - glm::vec3{me->v.origin[0], me->v.origin[1], me->v.origin[2]});
+        if (d < bestD)
+        {
+            bestD = d;
+            best  = i;
+            at    = p;
+        }
+    }
+    return best;
+}
+
+// Entity `num` removed as the toolgun's Remove does (the host's path: QC VR_Toolgun_Remove).
+void toolgunRemove(const int num)
+{
+    toolact::Action a;
+    a.op    = toolact::Op::Remove;
+    a.num   = num;
+    a.flags = toolact::spawnQuiet;
+    (void)toolact::submitHost(a);
+}
+
+// Whether a swarm (a body's, or any) buzzes within 64 units of p across.
+[[nodiscard]] bool swarmNear(const glm::vec3& p, const bool bodiesOnly)
+{
+    for (const Swarm& s : st.swarms)
+    {
+        if ((!bodiesOnly || kindOf(s.model) == BodyKind::Corpse) &&
+            glm::length(glm::vec3{s.origin.x - p.x, s.origin.y - p.y, 0.f}) < 64.f)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Frames to watch a removed monster's place: the flies' delay and 2 s more.
+[[nodiscard]] int watchFrames()
+{
+    return static_cast<int>((za::clamp(vr_amb_flies_delay.value, 0.f, 120.f) + 2.f) * 72.f);
 }
 
 } // namespace
@@ -917,10 +986,80 @@ void testFrame()
                            inSight(view, bodySpot(*s)) ? 1 : 0);
             }
             check(gone, "the swarm gone with its body");
+            Cbuf_AddText("vr_test_spawn 0; impulse 241\n");
+            testGo(Step::RemoveSpawn);
+            return;
+        }
+        // panelstudio (his note of 2026-12-05: "if I ... remove it with the tool gun, flies spawn in the position where
+        // the enemy used to be ... it shouldn't count as a death"): the toolgun's Remove is no death, no flies after it.
+        case Step::RemoveSpawn:
+        {
+            glm::vec3 at{0.f};
+            const int num = test.frames < 36 ? 0 : nearestMonster(true, at);
+            if (!num)
+            {
+                return;
+            }
+            test.spot = at;
+            test.near = 0;
+            toolgunRemove(num);
+            Con_Printf("%s: a living monster (entity %d) removed with the toolgun at %.0f %.0f %.0f\n",
+                       TEST,
+                       num,
+                       at.x,
+                       at.y,
+                       at.z);
+            testGo(Step::RemoveWatch);
+            return;
+        }
+        case Step::RemoveWatch:
+            test.near += swarmNear(test.spot, false) ? 1 : 0;
+            if (test.frames < watchFrames())
+            {
+                return;
+            }
+            check(test.near == 0,
+                  va("a living monster removed with the toolgun: no flies where it stood (%d frames with)", test.near));
+            Cbuf_AddText("vr_test_spawn 0; impulse 241\n");
+            testGo(Step::KillSpawn);
+            return;
+        case Step::KillSpawn:
+            if (test.frames < 36)
+            {
+                return;
+            }
+            Cbuf_AddText("vr_test_kill 1\n");
+            testGo(Step::KillDead);
+            return;
+        case Step::KillDead:
+        {
+            // (its corpse once it lies still: its death frames played, before the flies' delay)
+            glm::vec3 at{0.f};
+            const int num = test.frames < 72 ? 0 : nearestMonster(false, at);
+            if (!num)
+            {
+                return;
+            }
+            test.spot = at;
+            test.near = 0;
+            toolgunRemove(num);
+            Con_Printf("%s: a corpse (entity %d) removed with the toolgun at %.0f %.0f %.0f\n", TEST, num, at.x, at.y, at.z);
+            testGo(Step::KillWatch);
+            return;
+        }
+        case Step::KillWatch:
+            // (a body's swarm only: a gib its death threw may get flies, his "if it was because some small gibs were
+            // generated, that's fine")
+            test.near += swarmNear(test.spot, true) ? 1 : 0;
+            if (test.frames < watchFrames())
+            {
+                return;
+            }
+            check(test.near == 0,
+                  va("a corpse removed with the toolgun: no flies on a body where it lay (%d frames with)", test.near));
             Cvar_SetValueQuick(&vr_amb_flies, 0.f);
             testGo(Step::Off);
             return;
-        }
         case Step::Off:
             if (test.frames < 3)
             {

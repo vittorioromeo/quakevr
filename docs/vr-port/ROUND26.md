@@ -26780,6 +26780,37 @@ saturation/lightness multiplier of the clothes".
   lineup, then Show the Masks); clothhue2_studio_paint.png (brush cursor and flat skin view after a stroke, skin 8);
   clothhue2_studio_vr.png (VR mock, the lineup and the overlay).
 - **Open:** the figures are drawn at the model's native pose and scale 1, a little smaller-looking than a player in game.
+## panelstudio: world panels' sections never fold (and never lose a header); AD's knights in the Armour Studio; flies after the toolgun's Remove (branch agent/panelstudio, 2026-12-05)
+
+His notes of 2026-12-05 (A, B, C).
+- **A, the Next Run panel's vanishing sections (cause):** a fit world panel's view (vr_worldui.cpp viewOf ->
+  menu::worldContent) is cut to the boxes the page notes as it draws (noteWorldRow): the title and the rows did, a
+  section's header never did. With every Next Run section folded (his vr_menu_folded had all four) only "Next Run" was
+  noted, so the panel shrank to its name and the headers fell outside its view: not drawn, not clickable, no way to
+  unfold; a folded section below the last open row was cut off the same way. Fixed in the shared code: a header notes
+  its box too (WorldRows::centred: like the title, left out of the rows' middle so it cannot drift), so no folding
+  page on a world panel can lose a header.
+- **A, non-collapsible on world panels:** `foldsOn(page)` is false on a world panel (vr_menu.cpp): headers drawn as plain
+  titles (no arrow), not a place for the cursor, no fold input; vr_menu_folded's entries for the page ignored there (the
+  filter's world/menu re-marking applies the folds per context), so his saved folds hide nothing; the menu's fold
+  animation of the same page is left alone there (rowOpen, stepFolds). The settings pages and the main menu keep folding.
+- **B, AD's death guard and crossbow knight in the Armour Studio:** QC VR_ArmourStudio_Spawn (Quake/game/
+  vr_armourstudio.cpp) refused every kind from VR_AM_COUNT (4), so subjects 5 and 6 were never made ("armourstudio: no
+  Death Guard made"). It now refuses only kind < 0; VR_StudioSubject's own check decides (AD's kinds only while AD's
+  data is mounted). Without AD's data the console now says so ("Arcane Dimensions' data not loaded, vr_ad_mounted 0").
+- **C, flies after the toolgun's Remove:** not from the removal. QC VR_Toolgun_Remove -> VR_Scene_Remove is a plain
+  remove (no death, no corpse); a living monster removed leaves no swarm, a corpse removed takes its swarm with it (0.3 s
+  after it stops being sent, when its place is in sight). The flies he saw came from a real kill: the corpse (after the
+  delay) or its gibs (vr_amb_flies_gibs). No change.
+- **Tests:** vr_runpanel_test now runs with his folds (every Next Run section folded): VR 18/0, flat 18/0 (old code:
+  11/3, the panel 68 x 22 units, no rows found). `vr_armourstudio_spawn_test` (Debug > Tests "Armour Studio: Every
+  Subject Test"): every subject made, its model the kind's: 11/0 (AD loaded; the kit's bases all have AD, so the
+  without-AD case is untested beyond reading). vr_amb_flies_test: + a living monster and a corpse removed with the
+  toolgun, no flies where they were: 14/0. menu_layout_test 2/0, menu_quick_test 2/0, vr_menu_filter_test 32/0,
+  vr_beaststudio_test 47/0; vr_menu_main_test flat 39/2, the same 2 failures on origin/next (big letters, Continue's
+  title: the base's data).
+- **Proof:** C:/OHWorkspace/qvr-kit/review/panelstudio/nextrun_folds_before_after.png (flat and VR, his folds: before
+  only "Next Run", after every section open, headers plain).
 ## keycaps: keyboard keys in texts drawn as keycaps, mouse buttons with their icon (branch agent/keycaps, 2026-12-05)
 
 His notes (2026-12-05): keyboard keys named in the world texts in a little key border instead of apostrophes; a mouse
