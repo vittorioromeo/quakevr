@@ -88,6 +88,10 @@ constexpr float gruntHealth = 30.0f; // a grunt's (monster_army)
 constexpr float toughHealth = 1000.0f; // fallstick: a grunt the fall's stab doesn't kill
 constexpr float pullBack = 50.0f; // units the hand is drawn back along the blade's way in (vr_embed_edge_test's)
 constexpr float pullTime = 1.6f; // s it takes (vr_embed_edge_test's)
+// fallstick7: units the hand is drawn past the blade's depth in him (then pullBack at most, at pullBack / pullTime's
+// pace): a player draws it until it comes out, not a fixed 50 units past it (127 cm: crouched by him after the re-grab, a
+// hand no arm reaches; the hold let go "out of the arm's reach" with 1.1 units still in)
+constexpr float pullPast = 10.0f;
 constexpr int pullFrames = 72 * 4; // frames the pull-out may take (a safety net: FAIL "timed out")
 constexpr float standEye = 1.7f; // m, the mock's head over the play space's floor standing (vr_backend_mock standingPose)
 constexpr float crouchEye = 0.62f; // m, crouched (his replay's deep crouch: vr_avatar_lie's CROUCH_EYE)
@@ -115,6 +119,7 @@ constexpr float crouchNear = 0.03f;
 // fallstick (6): units the blade's capsule (2 u round) may press into the floor under his falling chest: its line, the
 // blade, stays over it (Box3D's soft contact gives most of a radius for a moment; seen 1.8)
 constexpr float capsuleSink = 2.0f;
+constexpr float handRest = 0.25f; // fallstick7: units a frame the hand may still move when the re-grab's grip is pressed
 constexpr int regrabRetry = 24; // fallstick (4): frames after a press that didn't take it the grip is let go to press again
 constexpr int regrabFrames = 72 * 2; // frames the re-grab may take (a safety net: FAIL "timed out")
 constexpr float fallHeight = 330.0f; // units the fall starts above the grunt (a 300+ unit fall)
@@ -156,6 +161,7 @@ struct MomentumTest
 	bool crouching = false; // the mock's head driven: at eye, going to eyeWant (m over the play space's floor)
 	float eye = standEye, eyeWant = standEye;
 	int grabAt = 0; // Regrab: the frame the grip was pressed
+	glm::vec3 handWas {0.0f}; // Regrab: the hand's place a frame ago (fallstick7: the grip pressed once it has come to rest)
 	bool heldLanded = false; // FallTough: the hand held it holdLanded frames after landing
 	int heldLost = 0; // FallTough: the frame the hand's hold was lost (0: not)
 	float handTop = 0.0f; // the hand's height asked last, holding on (landed: it only goes down)
@@ -1088,11 +1094,17 @@ void liveFrame ()
 					break; // (checked below: nothing to pull)
 				pullStart (m);
 				Cbuf_AddText ("vr_mock_walk_to off\n");
-				glm::vec3 ask = p->handpos - w->vr_stick_dir * pullBack;
+				const float pullLen = qbi::min_ (pullBack,
+				                                 qbi::max_ (0.0f, w->vr_stick_depth + w->vr_stick_slide) + pullPast);
+				glm::vec3 ask = p->handpos - w->vr_stick_dir * pullLen;
 				// fallstick (5): never into the floor (a hand pulling a blade lying level by it, as after the pull across:
 				// a player's hand stops on the floor; the mock's went in, and the hilt in its fist)
 				ask.z = qbi::max_ (ask.z, mt.gruntHome.z - 24.0f + handOverFloor);
-				Cbuf_AddText (va ("vr_mock_hand_glide %g\nvr_mock_hand_to main %f %f %f\n", pullTime, ask.x, ask.y, ask.z));
+				Cbuf_AddText (va ("vr_mock_hand_glide %g\nvr_mock_hand_to main %f %f %f\n",
+				                  pullTime * pullLen / pullBack,
+				                  ask.x,
+				                  ask.y,
+				                  ask.z));
 				break;
 			}
 			const bool inHand = p->weapon == widSword;
@@ -1101,7 +1113,8 @@ void liveFrame ()
 			if (w != G->world && mt.frames % 12 == 2)
 				Con_Printf (
 				    "momentum: live: pullout: f %d: the hand %.0f %.0f %.0f, the blade %.0f %.0f %.0f, %.1f in (goal %.1f), "
-				    "his middle %.0f over the floor, hands %g (down %g, stagger %g)\n",
+				    "his middle %.0f over the floor, hands %g (down %g, stagger %g); you %.0f %.0f %.0f, eyes %.2f m, arm "
+				    "%.1f cm past its reach\n",
 				    mt.frames,
 				    p->handpos.x,
 				    p->handpos.y,
@@ -1114,7 +1127,12 @@ void liveFrame ()
 				    (m->absmin.z + m->absmax.z) * 0.5f - mt.gruntHome.z - p->mins.z,
 				    w->vr_hold_hands,
 				    m->vr_knockdown,
-				    m->vr_kd_stagger);
+				    m->vr_kd_stagger,
+				    p->origin.x,
+				    p->origin.y,
+				    p->origin.z,
+				    mt.eye,
+				    p->vr_embed_armgap.y);
 			if ((w == G->world && inHand) || mt.frames > pullFrames)
 			{
 				Con_Printf ("momentum: live: pullout: after %d frames: blade %s, the hand holds weapon %g; his health %.0f\n",
@@ -1193,11 +1211,18 @@ void liveFrame ()
 				Cbuf_AddText ("-grabmain\n");
 				mt.grabAt = 0;
 			}
-			else if (mt.grabAt == 0 && qbi::fabs (mt.eye - mt.eyeWant) <= crouchNear && lv <= stepFar && mt.frames > 12)
+			else if (mt.grabAt == 0 && qbi::fabs (mt.eye - mt.eyeWant) <= crouchNear && lv <= stepFar &&
+			         mt.frames > 12 && qbi::vlen (p->handpos - mt.handWas) <= handRest)
 			{
+				// (fallstick7: the hand come to rest on the handle first, as a player's: pressed while it still went
+				// there, the hold was taken 11 units off the hilt's and the pulls after it went wrong)
 				mt.grabAt = mt.frames;
 				Cbuf_AddText ("+grabmain\n");
+				Con_Printf ("momentum: live: regrab: f %d: the grip pressed, the hand %.1f units off the hilt's hold\n",
+				            mt.frames,
+				            qbi::vlen (p->handpos - at));
 			}
+			mt.handWas = p->handpos;
 			if (heldIn (m) || mt.frames > regrabFrames)
 			{
 				Con_Printf (

@@ -24981,6 +24981,30 @@ them". The review: kit `scratch/fb1127n/gemini_review_cecf037.md`; this worker's
   the same re-grabbed pull-out FAIL as this branch (30/1 three times): next's, not these changes. vr_chain_ride_test seed 1
   4/2 ("13 placings took no hold", "1 after a drop") already at ropecut3's own commit dbb5308b5, its branch tip 243c333e9
   and its merge c4cf52d89: no later commit broke it; ropecut3's 6/0 does not reproduce in today's kit (caught 1 of 3 drops).
+## fallstick7: test 95's seed 1 re-grabbed pull-out (branch agent/fallstick7, 2026-12-05)
+
+- **Not a commit on next.** With the coordinator's invocation (`sv_random_seed 1; map vrtesthall; wait60; god; notarget;
+  vr_systems_test 95`, release, fast mode) seed 1 fails "pullout (re-grabbed): ... frees it into it" 30/1 on origin/next
+  fd322b8ac, on fallstick's own merged tip 315bb2176 and on fallstick (6)'s pre-merge commit fdb90a47a alike: no later merge
+  broke it. The test is chaotic in what runs before it: `map vrtesthall; vr_systems_test 95` (no wait60/god) gives 30/1
+  "pullacross" at both fdb90a47a's tip and next instead, and on the start map (no `map`) the rocket case fails. Fallstick (6)'s
+  31/0 was another invocation. Use the one above.
+- **The cause: the test aid** (Quake/game/vr_momentum_test.cpp), not the game. The pull-out drew the mock hand a fixed 50
+  units (127 cm) back along the blade. After the re-grab you are crouched by him (seed 1: at -15 -141 24, eyes 0.92 m) and
+  the blade's way out runs past your side: the hand went 45 units from you, where no arm reaches. The blade slid out with it
+  from 16.2 to 1.1 units in, then the hold let go "out of the arm's reach (1.3 cm, from 0.0)" (vr_embed_arm_letgo 1 cm) and
+  the blade stayed in. The game's let-go there is right: a real hand can't be there.
+- **Fix**: the pull-out draws the hand as far as the blade is in plus `pullPast` 10 units (50 at most), at the old pace
+  (50 units / 1.6 s). The re-grab presses the grip only once the hand has come to rest on the handle (`handRest` 0.25 units
+  a frame): before, a press while it was still moving could take the hold 11 units off the hilt's. The pull-out's progress
+  line now also prints where you are, your eye height and the arm's gap. The checks are the same.
+- **Results** (release, fast mode, his invocation): test 95 seeds 1, 2, 3 31/0 (each twice); unseeded 31/0 in 6 of 8 runs.
+  The 2 failures were 28/3 (pullacross, the re-grabbed hilt -0.2 / -1.6 under the floor, the pull-out): the regrab
+  took 91-93 frames and ended with the hand 11 units off the hold, because he was still settling after a first press
+  didn't take. That is fallstick (6)'s known flaky unseeded path (1 in 8 there), still open. Unseeded runs differ from one
+  another because the map's 60 frames before the test aren't seeded.
+- Only the test file changed: vr_embed_test 23/11 and the game code are byte-identical to next, so they are equal to next
+  without a rerun.
 
 ## ropecut4: vr_chain_ride_test seed 1's 4/2 was stamina, not the chain (branch agent/ropecut4, 2026-12-05)
 
