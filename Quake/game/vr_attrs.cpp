@@ -401,6 +401,7 @@ float VR_Elite_Rolls (Ent e, float chance)
 	const FnFrame frame (fnum::VR_Elite_Rolls);
 	float t0, t1;
 	// if(!cvar_hget(cvarh_vr_elite_spawn) || skill < 2 || vr_agr_hold > 0 || vr_ar_hold_roll || !e.vr_ag || deathmatch ||
+	// (skill: set at worldspawn too since elitereload, before the map's entities spawn: world.cpp)
 	t0 = !qbi::cvar_hget (G->cvarh_vr_elite_spawn);
 	t0 = t0 || (G->skill < 2.0f);
 	t1 = G->vr_agr_hold > 0.0f;

@@ -1130,6 +1130,7 @@ void VR_SysTest_Frame ()
 	qc::VR_BayoThrowTest_Frame (); // (vr_bayothrow_test.cpp: 93's frames)
 	qc::VR_PropGunsTest_Frame (); // (vr_propguns_test.cpp: 88's frames)
 	qc::VR_SysHands2Test_Frame (); // (vr_syshands2_test.cpp: 72-75's frames)
+	qc::VR_EliteReloadTest_Frame (); // (vr_elitereload_test.cpp: 97's frames)
 	qc::VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 86's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
@@ -1325,6 +1326,11 @@ void VR_SysTest_Frame ()
 	if (ask == 75.0f)
 	{
 		qc::VR_SysHands2Test_Start (75.0f);
+	}
+	// if(ask == 97) // elitereload: an elite reloads vr_elite_reload times quicker (vr_elitereload_test.cpp)
+	if (ask == 97.0f)
+	{
+		qc::VR_EliteReloadTest_Start ();
 	}
 	// if(ask == 77) // sysitems: party-aware loot, one powerup table, a weapon walked over with both hands busy (vr_sysitems_test.cpp: synchronous)
 	if (ask == 77.0f)

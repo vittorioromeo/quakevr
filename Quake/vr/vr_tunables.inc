@@ -3497,6 +3497,7 @@ QVR_TUNABLE(vr_elite_health, "1.5") // ... its health times this
 QVR_TUNABLE(vr_elite_recover, "1.75") // ... it recovers from a stagger this much sooner (a ragdoll's stagger paced: as far in its time, carried less; a parry's or a hit's stagger shorter)
 QVR_TUNABLE(vr_elite_getup, "1.75") // ... it gets up from a knockdown this much sooner (its time down divided, its get-up's rise quicker)
 QVR_TUNABLE(vr_elite_steady, "1.75") // ... this much harder to make an active ragdoll (every knockdown chance and a thrown body's strike divided by it)
+QVR_TUNABLE(vr_elite_reload, "1.5") // ... it reloads its gun this much quicker (its reload time divided by it: the animation, the clip's refill and the sounds in step; every armed kind and gun)
 QVR_TUNABLE(vr_elite_spawn_chance, "0.15") // with Elites in Hard and Nightmare (vr_elite_spawn): each armed humanoid the map spawns an elite with this chance
 QVR_TUNABLE(vr_elite_arena_wave, "4") // the Survival Arena's waves from this one on may send elites (0: never)
 QVR_TUNABLE(vr_elite_arena_chance, "0.2") // ... each armed humanoid in them an elite with this chance

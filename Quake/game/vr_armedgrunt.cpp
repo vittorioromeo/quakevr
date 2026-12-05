@@ -25,6 +25,7 @@
 #include "game_ent.h"
 #include "decls/combat.h"
 #include "vr_dmgflags.h"
+#include "../vr/tunables/vr_tunables_elite.hpp"
 
 namespace
 {
@@ -762,6 +763,9 @@ float VR_AG_ReloadTime (Ent g_)
 	int t0;
 	// float t = max(0.02, cvar_hget(cvarh_vr_agrunt_reload_time));
 	t = qbi::max_ (0.0199999996f, qbi::cvar_hget (G->cvarh_vr_agrunt_reload_time));
+	// elitereload (2026-12-05): an elite reloads vr_elite_reload (1.5) times quicker, every gun and kind: the frames'
+	// pace (VR_AG_ReloadFrame), the pose's progress and the lying reload all read this (the engine's agReloadTime too).
+	const float elite = ((int)E (g_)->vr_attrs & (int)G->VR_ATT_DAGGER_) ? qbi::max_ (0.1f, qvr::vr_elite_reload.value) : 1.0f;
 	// syshands2 (2026-12-04; part A Armed 9): the weapon's own, weapons.txt's ag_reload (seconds at the shipped
 	// vr_agrunt_reload_time, 1.5; scaled with it), read by the prop's model as the reload pose does (vr_builtins_agpose.inc
 	// agReloadTime); 0, every weapon's for now: the uniform time below.
@@ -770,7 +774,7 @@ float VR_AG_ReloadTime (Ent g_)
 		const float own = bi::weaponvalue (E (E (g_)->vr_ag_prop)->model, game::Str::engine ("ag_reload"));
 		if (own > 0.0f)
 		{
-			return qbi::max_ (0.0199999996f, own * t / 1.5f);
+			return qbi::max_ (0.0199999996f, own * t / 1.5f) / elite;
 		}
 	}
 	// if(g.vr_ag_prop && g.vr_ag_prop.weapon == WID_SUPER_SHOTGUN)
@@ -785,7 +789,7 @@ float VR_AG_ReloadTime (Ent g_)
 		t = t * qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_reload_ssg));
 	}
 	// return t;
-	return t;
+	return t / elite;
 }
 
 // vr_armedgrunt.qc:176
