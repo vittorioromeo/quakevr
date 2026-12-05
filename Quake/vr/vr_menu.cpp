@@ -6312,7 +6312,8 @@ bool qvr::menu::rowPlace(const cvar_t* var, const char* label, int& row, float& 
     for (int i = first; i < last; i++)
     {
         const Item& it = list[i];
-        if (it.partOf == 0 && ((var && it.cvar == var) || (label && it.label && !ZA_STRCMP(it.label, label))))
+        if (it.partOf == 0 && !it.hidden && // (a hidden row, the other mode's: no height, never under the mouse)
+            ((var && it.cvar == var) || (label && it.label && !ZA_STRCMP(it.label, label))))
         {
             row = i;
             cy  = static_cast<float>(layout().listTop + rowTop(list, first, i)) +

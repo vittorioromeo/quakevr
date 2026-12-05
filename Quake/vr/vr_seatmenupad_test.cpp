@@ -18,6 +18,7 @@
 #include "keys_seat.h"
 #include "vr_seat.hpp"
 
+#include "cvars/vr_cvars_menu.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_player.hpp"
 #include "common.h"
@@ -122,6 +123,12 @@ void ppress(const int button)
     return var.value;
 }
 
+// Seat s's Player Markers as its two settings are (menuopts): markers on/off and behind walls, in one number
+[[nodiscard]] float markersOf(const int s)
+{
+    return valueOf(s, vr_coop_markers) * 2.f + valueOf(s, vr_coop_markers_hidden);
+}
+
 // The menus' window (seat 2's tile) for a look at their layout, as their input sees it
 struct MenuWindow
 {
@@ -156,16 +163,20 @@ void steer(const float cx, const float cy, const bool there, bool& arrived)
     const float dx = wx - px, dy = wy - py, d = za::sqrt(dx * dx + dy * dy);
     if (menuPadTest.frames % 240 == 0)
     {
-        Con_Printf("seat_menupad_test: steering: cursor %.1f %.1f, goal %.1f %.1f (menu %.1f %.1f), menu's mouse %.1f %.1f, %s\n",
-                   px,
-                   py,
-                   wx,
-                   wy,
-                   cx,
-                   cy,
-                   m_mousex,
-                   m_mousey,
-                   there ? "on it" : "not on it");
+        Con_Printf(
+            "seat_menupad_test: steering: cursor %.1f %.1f, goal %.1f %.1f (menu %.1f %.1f), menu's mouse %.1f %.1f, %s; "
+            "seat 2's hue %.0f, mouse1 %s\n",
+            px,
+            py,
+            wx,
+            wy,
+            cx,
+            cy,
+            m_mousex,
+            m_mousey,
+            there ? "on it" : "not on it",
+            valueOf(1, vr_player_hue),
+            Key_SeatOf(1)->down[K_MOUSE1] ? "down" : "up");
     }
     if (d < 0.01f)
     {
@@ -310,21 +321,21 @@ void stageStep()
                       valueOf(0, vr_coop_markers_icons)));
             pnext();
             return;
-        case 6: // a choice
-            if (!steerToRow(&vr_crosshair, nullptr, 0.5f))
+        case 6: // a choice: Player Markers (menuopts: a wrapper over seat 2's own two settings; the flat screen's
+                // Crosshair row is vr_menu_flat_crosshair's since optfix, so vr_crosshair's is not on this page)
+            if (!steerToRow(&vr_menu_coop_markers, nullptr, 0.5f))
             {
                 return;
             }
             cursorChecks("the stick onto a choice");
-            t.before = valueOf(1, vr_crosshair);
+            t.before = markersOf(1);
             ppress(SDL_CONTROLLER_BUTTON_A);
             pnext();
             return;
         case 7:
         {
             const bool list = menu::escapeLocal();
-            pcheck(list || valueOf(1, vr_crosshair) != t.before,
-                   va("A on the choice %s", list ? "opens its list" : "steps it"));
+            pcheck(list || markersOf(1) != t.before, va("A on the choice %s", list ? "opens its list" : "steps it"));
             if (list)
             {
                 ppress(SDL_CONTROLLER_BUTTON_B);
@@ -358,6 +369,22 @@ void stageStep()
             return;
         }
         case 11: // a link
+        {
+            int   row = 0;
+            float cy  = 0.f;
+            bool  shown;
+            {
+                const MenuWindow w;
+                shown = menu::rowPlace(nullptr, "Doom on the Wrist Gadget", row, cy);
+            }
+            if (!shown) // (the headset's only since optfix: hidden on the flat screen, so no link on this page here)
+            {
+                Con_Printf("seat_menupad_test: (no link shown on the HUD page on the flat screen: its stage skipped)\n");
+                t.stage = 12;
+                pnext();
+                return;
+            }
+        }
             if (!steerToRow(nullptr, "Doom on the Wrist Gadget", 0.5f))
             {
                 return;
