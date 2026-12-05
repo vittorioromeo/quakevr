@@ -26480,3 +26480,40 @@ can report. Still write up the proper patch notes". Notes only; another worker c
   balanced in the added lines; patch notes' added lines under 122 columns.
 - **For the release worker:** the repo root now has its own RELEASE_NOTES_1.2.md (the final's draft): pass
   `-Notes docs/vr-port/RELEASE_NOTES_1.2.md` to make_release.ps1, not the root file.
+
+## zancleup: Zancle upgraded to upstream master b794edb27, with a risk review (branch agent/zancleup, 2026-12-05)
+
+His ask: "Upstream Zancle was updated quite a bit recently, can you check out the diff with our vendored version, see if
+there's anything that could be risky for us, and upgrade?" The vendored copy (Quake/vr/external/zancle, no local edits) went
+from `d9b7b073` (2026-12-02) to `b794edb27` (2026-12-05): upstream PRs #30-#63, 150 commits. Of the 206 vendored files 69
+changed, `String/Priv/PowersOf10.hpp` is newly reached, and `Base/IsInf.hpp`, `Base/Signbit.hpp`, `Trait/IsBaseOf.hpp`
+are no longer reached (removed): 205 files. No new extlib, no licence change, no API we call was removed or renamed (the
+engine built unchanged, 0 warnings). Made with `zancle_vendor.py --update` from a clone of the public repo.
+
+Risk review, by module (none: no effect on us; low: a change we reach but can't feel; RISKY: changed behaviour we run):
+
+| File / area | Change | Risk | Why |
+|---|---|---|---|
+| Concurrency/ThreadPool.cpp, .hpp; moodycamel lightweightsemaphore.h, blockingconcurrentqueue.h (#58 perf-bounded-worker-spin) | A worker that runs out of tasks now busy-polls the queue for up to 50 us (at most 2 workers per pool at once) before it sleeps; new `ThreadPool::setWorkerSpin(us, maxWorkers)`; the semaphore gains a polling wait. The idle hook (our heap tidy) keeps working: same timeout logic | **RISKY** | Our pool (vr_jobs) gets a busy core or two for 50 us after each burst of jobs: faster pickup of the next parallelFor, but CPU/power cost, most of all on Quest (thermals). Now a setting: `vr_jobs_spin` / `vr_jobs_spinners` (below), measured |
+| Concurrency/Atomic.hpp (#55 perf-waituntil-spin) | `waitUntil` polls 64 `pause`s (0.5-2 us) before parking; enums allowed; doc: 8-byte `notifyOne` wakes all on POSIX | **RISKY** (small) | We wait in `vr_imgprefetch` (waitUntilAcquire) and the jobs phase (`waitOnceAcquire`, no spin): a 2 us spin is harmless; ordering unchanged (same memory orders) |
+| Concurrency/ParallelFor.hpp (#57 finer default chunks) | Default `chunkSize` now ~4096-item chunks, 4-16 per thread (was a quarter of an even share) | none | `jobs::Pool::parallelFor` always passes its own chunk (it keeps the old default, comment updated in vr_jobs.cpp); nothing calls `za::parallelFor` directly |
+| Concurrency/Thread.cpp (#56 sleepfor timer slack) | Linux/Android: a thread's first `sleepFor` lowers its timer slack 50 us -> 1 ns (unless set by the user) | **RISKY** (Quest, small) | Our Android `sleepFor` (vr_android.cpp quit wait, vr_discord) threads: tighter wakeups for every timed wait of those threads, a few more timer interrupts. Not on the render/game hot paths |
+| Container/Vector, SmallVector, ChunkedVector, Priv/VectorUtils (#30 size overflow, #32 aliasing, #52 insert-range) | `resize` above capacity grows geometrically (max(n, 1.5x cap)) and may take its fill value from an element of the vector; `insert` memmoves trivially relocatable tails; counts that overflow abort in release too (were a debug assert); self-aliasing copy/move assignment made safe | low | Same elements and order; only capacity after a growing `resize` can be up to 1.5x (memory, no reallocation more); an overflow was UB before |
+| Container/AnkerlUnorderedDense | Segmented storage removed (static_assert), types with `toUnderlying()` hashed through it, self-aliasing assignment safe | low | We don't use the segmented maps (builds); iteration order is the dense insertion order, unchanged |
+| Algorithm/Sort, StableSort, NthElement, StablePartition, Rotate, Remove, Erase, Lower/UpperBound, MaxElement, Swap | Internal calls qualified `::za::` (no ADL) | none | Same algorithms, same stability and comparator rules |
+| Algorithm/Fill, Find | `memset` / `memchr` fast paths for byte-sized integer pointer ranges (out-of-range targets handled as the loop did) | low | Same results |
+| String/StringView.hpp (#39 string fixes) | `substrByPosLen(start)` no longer clamps `start > size()` to an empty view: debug-asserts `start <= size()`, out of bounds in release | **RISKY** | 162 call sites in Quake/vr (103 with a non-zero start, String forwards to it): every one audited, all bounded (found position + 1, size/prefix checked first, loop bounds); 3 use an unchecked `rfind`, whose `nPos + 1` wraps to 0 (the whole string, as before) |
+| String/String.hpp, String.cpp, ToChars.hpp | Heap-capacity flag codec (same layout), `String(nullptr)` deleted, overflow aborts; ToChars prints NaN/inf by bits | low | Builds (no nullptr Strings); same text |
+| Base/IsFiniteBits, IsFinite/IsNan docs, ToChars | Bit tests kept under `-ffinite-math-only` (an asm barrier) | none | We don't build with fast-math (no `-ffast-math`/`-ffinite-math-only` in any build file) |
+| Math/Hypot.hpp (MSVC/clang-cl) | `hypotf` now `(float)hypot((double)x, (double)y)` (was the UCRT's `_hypotf`) | low | Windows only; at most a last-bit float difference in `za::hypot(float)` (vr_climb's lenient reach and similar): no threshold that close |
+| Math/Priv/Impl.hpp | `long double` wrappers go through `double` on MSVC ABI | none | Same representation there; we use float/double |
+| Math/Remainder.hpp | `za::remainder` (float) debug-asserts the quotient fits an int | low | Debug builds only; angles mod 360 never near 2^31 |
+| Random/FastNonCryptoRng.hpp | `getF` maps the 24 random bits as `(r + (r >> 23)) * 2^-24` (was `r * 2^-24 + r * 2^-48`) | low | Values move by under 2^-24; cosmetic users (debris, blood, drips, ambient fx), the seeded ones (vr_explosiondebris seed 1, vr_amb_fx) shift imperceptibly |
+| Base/Assert.cpp, Assert.hpp | A handler that `longjmp`s is re-armed by `setAssertHandler`; exceptions pass through | none | Our handler (vr_zancle.cpp) ends in `Sys_Error`, no longjmp |
+| Base/SourceLocation.hpp (#41) | On MSVC/clang-cl `za::SourceLocation` derives from `std::source_location` (was its own `__impl` copy) | low | vr_jobs' `QVR_JOBS_WHERE` uses it: builds, the same file/line/function |
+| Base/MaxAlignT.hpp | MSVC/clang-cl: `MaxAlignT` is 8-byte (as `std::max_align_t` there) | low | FixedFunction/InPlacePImpl storage alignment 8 on Windows: our captures and impls need no more (builds; static_asserts check fits) |
+| Chrono/Time.hpp | Integer `*`, `/` take any integer type (no ambiguity with float) | none | Same readings; Clock untouched |
+| Vocabulary (FixedFunction, FunctionRef `static` lambdas, UniquePtr convertible pointers + `= nullptr`, Span, Pair, InPlacePImpl) | C++23 static lambdas; `makeUnique` uses `()` | none | Builds with clang-cl and the NDK's clang 18 (static lambdas need clang 16+) |
+| Trait/* (IsVoid, IsFunction, RemoveCV..., MakeUnsigned) | GCC workarounds, variable-template forms | none | Same answers |
+| Base/InitializerList, FwdStdHash, Exchange, ReverseIterator, ScopeGuard, Strnlen, Stricmp | Field names for GCC LTO, libc++ pragma, noexcept, const conversion | none | Not our compilers' paths, or same behaviour |
+| Config.hpp, Fmt/FmtAppendMixinFwd.hpp | Comment; `appendFmt` no longer constexpr | none | |
