@@ -47,8 +47,16 @@ inline constexpr Tunable vr_grass_grout_band{"vr_grass_grout_band", "0.275", tun
 inline constexpr Tunable vr_grass_grout_cross{"vr_grass_grout_cross", "3", tunableValue("3")};
 inline constexpr Tunable vr_grass_grout_auto{"vr_grass_grout_auto", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_grass_texel{"vr_grass_texel", "0.4", tunableValue("0.4")};
+inline constexpr Tunable vr_grass_burn_blast{"vr_grass_burn_blast", "72", tunableValue("72")};
+inline constexpr Tunable vr_grass_burn_flame{"vr_grass_burn_flame", "14", tunableValue("14")};
+inline constexpr Tunable vr_grass_burn_lava{"vr_grass_burn_lava", "24", tunableValue("24")};
+inline constexpr Tunable vr_grass_burn_height{"vr_grass_burn_height", "0.4", tunableValue("0.4")};
+inline constexpr Tunable vr_grass_burn_dark{"vr_grass_burn_dark", "1", tunableValue("1")};
+inline constexpr Tunable vr_grass_burn_lean{"vr_grass_burn_lean", "50", tunableValue("50")};
+inline constexpr Tunable vr_grass_burn_still{"vr_grass_burn_still", "0.85", tunableValue("0.85")};
+inline constexpr Tunable vr_grass_burn_regrow{"vr_grass_burn_regrow", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3172]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3180]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_grass_bend = tunables[3134];
 inline constexpr Tunable& vr_grass_bend_max = tunables[3135];
 inline constexpr Tunable& vr_grass_bend_player = tunables[3136];
@@ -87,6 +95,14 @@ inline constexpr Tunable& vr_grass_grout_band = tunables[3168];
 inline constexpr Tunable& vr_grass_grout_cross = tunables[3169];
 inline constexpr Tunable& vr_grass_grout_auto = tunables[3170];
 inline constexpr Tunable& vr_grass_texel = tunables[3171];
+inline constexpr Tunable& vr_grass_burn_blast = tunables[3172];
+inline constexpr Tunable& vr_grass_burn_flame = tunables[3173];
+inline constexpr Tunable& vr_grass_burn_lava = tunables[3174];
+inline constexpr Tunable& vr_grass_burn_height = tunables[3175];
+inline constexpr Tunable& vr_grass_burn_dark = tunables[3176];
+inline constexpr Tunable& vr_grass_burn_lean = tunables[3177];
+inline constexpr Tunable& vr_grass_burn_still = tunables[3178];
+inline constexpr Tunable& vr_grass_burn_regrow = tunables[3179];
 #endif
 
 } // namespace qvr

@@ -3581,3 +3581,11 @@ QVR_TUNABLE(vr_grass_grout_band, "0.275") // the height band counted as grout: 0
 QVR_TUNABLE(vr_grass_grout_cross, "3") // weeds near where grout lines cross, times (more at the corners of tiles)
 QVR_TUNABLE(vr_grass_grout_auto, "0.55") // a texture's grout grid score (0..1: long straight lines both ways) from which it grows grout weeds unmarked (above 1: only marked ones)
 QVR_TUNABLE(vr_grass_texel, "0.4") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)
+QVR_TUNABLE(vr_grass_burn_blast, "72") // units: the circle of grass a rocket's or grenade's explosion burns (smaller the higher over the floor it was; 0 none)
+QVR_TUNABLE(vr_grass_burn_flame, "14") // units: the circle a flame on the floor burns (a burning body's, a fireball's; times its size; 0 none)
+QVR_TUNABLE(vr_grass_burn_lava, "24") // units: grass this near a lava pool's edge is burnt (0 none)
+QVR_TUNABLE(vr_grass_burn_height, "0.4") // a fully burnt blade's height, times its own
+QVR_TUNABLE(vr_grass_burn_dark, "1") // how scorched and charred burnt grass looks (0: its own colour)
+QVR_TUNABLE(vr_grass_burn_lean, "50") // degrees: burnt grass pressed down this much more
+QVR_TUNABLE(vr_grass_burn_still, "0.85") // the share of the wind and bending burnt grass loses (1: none moves it)
+QVR_TUNABLE(vr_grass_burn_regrow, "0") // s: burnt grass grows back fully in this time (0: never; lava edges never)

@@ -96,6 +96,7 @@ extern cvar_t vr_grass_wind;
 extern cvar_t vr_grass_interact;
 extern cvar_t vr_grass_grout;
 extern cvar_t vr_grass_map_show;
+extern cvar_t vr_grass_burn_show;
 extern cvar_t vr_grass_grout_show;
 extern cvar_t vr_grass_marks_file;
 extern cvar_t vr_grass_mark_kind;

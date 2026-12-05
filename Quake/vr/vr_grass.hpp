@@ -38,4 +38,11 @@ void draw();
 // Spawns a radial blast/impact shockwave that whips nearby grass outward and springs back.
 void addImpulse(const glm::vec3& pos, float radius, float strength);
 
+// For vr_grass_burn_test (vr_grassburn.cpp): the grass built for this map with blades kept, a land blade's root (the
+// whole map grown once), the next `draws` grass draws counted on the GPU and their samples kept once done.
+[[nodiscard]] bool ready();
+[[nodiscard]] bool landSample(glm::vec3& out);
+void               probeStart(int draws);
+[[nodiscard]] bool probeResult(unsigned long long& samples);
+
 } // namespace qvr::grass
