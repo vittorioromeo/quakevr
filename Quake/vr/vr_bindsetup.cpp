@@ -2093,14 +2093,7 @@ void drawScreen()
         M_GetBounds(&left, &top, &width, &height);
         t = static_cast<float>(top);
         b = static_cast<float>(top + height);
-        if (menuui::toolbarRow())
-        {
-            t = za::max(t, menuui::toolbarBottom() + 4.f);
-        }
-        else
-        {
-            l = za::max(l, menuui::toolbarRight() + 10.f);
-        }
+        l = za::max(l, menuui::toolbarRight() + 10.f);
         float vx, vy;
         if (menuui::versionLabelClearance(vx, vy))
         {

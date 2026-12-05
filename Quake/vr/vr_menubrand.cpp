@@ -5,12 +5,9 @@
 // vr_menubrand.cpp -- the menus in Quake VR's colours:
 //
 // - The banner: Quake VR: UNLEASHED's vertical logo (quakevr/gfx/vr/menu_banner.png, made by
-//   Misc/quakevr/make_menu_banner.py) where Quake's vertical plaque (gfx/qplaque.lmp) was, as tall (144 menu pixels
-//   from its top), centred a little left of the plaque's column so that the main menu's cursor stays clear of it
-//   (menu.c, M_DrawPlaque). With the VR menu style the plaque is left out (the panel's rows reach its column), so the
-//   banner stands at the panel's right edge, vertically centred (menulayout), on every menu, the same size on all. The
-//   image is mipmapped and filtered smoothly, and only its opaque rectangle is drawn (the image found from its alpha).
-//   Without the image: Quake's plaque, as before.
+//   Misc/quakevr/make_menu_banner.py) at the panel's right edge, vertically centred (menulayout), on every menu, the
+//   same size on all (Quake's vertical plaque, gfx/qplaque.lmp, is never drawn: flatclassic). The image is mipmapped
+//   and filtered smoothly, and only its opaque rectangle is drawn (the image found from its alpha). Without it: none.
 // - The version label (vr_menu_version): "Quake VR: UNLEASHED - v0.9" over "by Vittorio Romeo" over a "Support on
 //   Ko-fi" link (Ko-fi's cup before it), small, right-aligned in a box like the status box's (as far from the corner,
 //   its lines as far inside it) in the canvas's bottom right corner of every menu (VR and flat), the version from the
@@ -72,21 +69,17 @@
 #include "SDL_error.h"
 #include "SDL_misc.h"
 
-extern "C" int   M_TextLeft(void);   // menu.c
 extern "C" float m_mousex, m_mousey; // menu.c: the menus' mouse, in menu coordinates
 
 namespace
 {
 
-constexpr const char* bannerImage  = "gfx/vr/menu_banner"; // png, tga or jpg
-constexpr float       plaqueHeight = 144.f;                // gfx/qplaque.lmp's height (menu pixels)
-constexpr float plaqueCentre = 14.f;  // the banner's middle from the plaque's left (its column 32 wide: 16 would put
-                                      // a 48 wide banner's right edge on the main menu's cursor, at x 54)
+constexpr const char* bannerImage = "gfx/vr/menu_banner"; // png, tga or jpg
 constexpr float columnHeight = 216.f; // the banner's height there (true pixels: the plaque's at the shipped row spacing,
                                       // 1.5), the same on every menu (their canvases stretch y by different amounts)
 constexpr float columnGap       = 8.f;  // under the buttons, and above the panel's bottom (true pixels)
 constexpr float columnMinHeight = 40.f; // the least banner worth drawing there (true pixels)
-constexpr float flatGap         = 8.f;  // a flat screen's banner: at least this clear left of the menu's text (menu x)
+constexpr float flatGap         = 8.f;  // the banner at least this clear right of the menu's text (menu x)
 
 // An image drawn in the menus: the banner, and Ko-fi's logo (the version box's link).
 struct Banner
@@ -100,15 +93,14 @@ struct Banner
 Banner banner{bannerImage};
 Banner kofiLogo{"gfx/vr/kofi_symbol"}; // Ko-fi's cup, unaltered (Ko-fi's brand assets; the installer's Assets/kofi_symbol.png)
 
-// Where the banner was last drawn (menu x and y; nothing: x1 < x0), for menu_vr pos: on a flat screen's menus
-// (bannerPlace), and in the VR menu style's column (columnPlace, when: host_framecount; `beside` the buttons or under them).
+// Where the banner was last drawn (menu x and y; nothing: x1 < x0), for menu_vr pos: in the VR menu style's column
+// (columnPlace, when: host_framecount; `beside` the buttons or under them).
 struct BannerPlace
 {
     float x0{0.f}, x1{-1.f}, y0{0.f}, y1{-1.f};
     int   frame{-10};
     bool  beside{false};
 };
-BannerPlace bannerPlace;
 BannerPlace columnPlace;
 
 [[nodiscard]] qpic_t* imagePic(Banner& b)
@@ -207,67 +199,6 @@ void drawBanner(qpic_t* pic, float x, float top, float width, float height)
 
 } // namespace
 
-// Where VR_MenuDrawBanner (x, y) draws across, before it keeps clear of the menu's text (M_Main_Draw: the main menu's
-// rows moved left, the banner with them, as far as the canvas leaves it room).
-extern "C" int VR_MenuBannerExtent(int x, float* left, float* right)
-{
-    if (VR_MenuHidesPlaque())
-    {
-        return 0;
-    }
-    if (!bannerPic())
-    {
-        *left  = static_cast<float>(x);
-        *right = *left + 32.f; // (gfx/qplaque.lmp's width)
-        return 1;
-    }
-    const float width = plaqueHeight * glyphStretch() * bannerAspect();
-    *left             = static_cast<float>(x) + plaqueCentre - width * 0.5f;
-    *right            = *left + width;
-    return 1;
-}
-
-// Quake's plaque's place, its top left at (x, y): the banner as tall, centred on plaqueCentre.
-extern "C" int VR_MenuDrawBanner(int x, int y)
-{
-    qpic_t* pic = bannerPic();
-    if (!pic)
-    {
-        return 0;
-    }
-    const float k      = glyphStretch();
-    float       height = plaqueHeight * k;
-    float       width  = height * bannerAspect();
-    float       left   = static_cast<float>(x) + plaqueCentre - width * 0.5f;
-    // Clear left of the menu's text, as the headset's column is (menu::contentLeft): the VR pages' long labels and
-    // help, and Ironwail's lists, reach into the plaque's column. As far left as the canvas goes; narrower (and
-    // shorter) where even that is too near; left out where too little of it would be left.
-    const float text  = m_state == m_vr ? qvr::menu::contentLeft() : static_cast<float>(M_TextLeft());
-    const float right = za::fmin(left + width, text - flatGap);
-    if (right < left + width)
-    {
-        left   = za::fmax(right - width, glcanvas.left + 2.f);
-        width  = right - left;
-        height = width / bannerAspect();
-        if (height < columnMinHeight)
-        {
-            bannerPlace = {};
-            return 1; // (no plaque either)
-        }
-    }
-    drawBanner(pic, left, static_cast<float>(y), width, height);
-    bannerPlace = {left, left + width, static_cast<float>(y), static_cast<float>(y) + height / k};
-    return 1;
-}
-
-void qvr::menuui::bannerRect(float& x0, float& x1, float& y0, float& y1)
-{
-    x0 = bannerPlace.x0;
-    x1 = bannerPlace.x1;
-    y0 = bannerPlace.y0;
-    y1 = bannerPlace.y1;
-}
-
 bool qvr::menuui::bannerColumnRect(float& x0, float& x1, float& y0, float& y1)
 {
     x0 = columnPlace.x0;
@@ -296,6 +227,30 @@ extern "C" void VR_MenuBrandPreload()
 // version box is shorter, or narrower where the menu reaches nearer: menu::contentRightBelow), kept between them. Where
 // that leaves less than columnMinHeight: under the corner's buttons in their column (or, where they are only icons, in
 // the panel's margin left of the menus), as before.
+// The banner at the right edge at its full size, before the menu's content narrows it (the same on every menu: the
+// filter panel keeps clear of it, listpanelpos), in the menu canvas's coordinates; false: no banner image.
+bool qvr::menuui::bannerColumnNominal(float& x0, float& x1, float& y0, float& y1)
+{
+    if (!bannerPic())
+    {
+        return false;
+    }
+    drawtransform_t t;
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    float left, top, right, bottom;
+    Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
+    const float k          = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
+    const float spanTop    = za::fmax(top, qvr::menuui::statusBottom(1e9f)) + columnGap / k;
+    const float spanBottom = za::fmin(bottom, qvr::menuui::zoomButtonsTop()) - columnGap / k;
+    const float height     = za::fmin(columnHeight, (spanBottom - spanTop) * k); // (as VR_MenuDrawBannerColumn's)
+    const float mid        = (top + bottom) * 0.5f;
+    x1                     = right - columnGap;
+    x0                     = x1 - height * bannerAspect();
+    y0                     = za::fmin(za::fmax(mid - height * 0.5f / k, spanTop), spanBottom - height / k);
+    y1                     = y0 + height / k;
+    return height >= columnMinHeight;
+}
+
 extern "C" void VR_MenuDrawBannerColumn()
 {
     if (!qvr::menuui::active() || glcanvas.type != CANVAS_MENU)

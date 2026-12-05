@@ -25,8 +25,8 @@ enum FilterHit
     FilterSuggest, // + the suggestion's place
 };
 
-constexpr float filterPanelWidth    = 150.f; // menu x, where the canvas has it
-constexpr float filterPanelMaxWidth = 300.f; // up to twice that where there is room (menufilter, his item 13)
+constexpr float filterPanelMaxWidth = 300.f; // menu x, where there is room (menufilter, his item 13)
+constexpr float filterPanelGap      = 8.f;   // from the status box above and the zoom buttons below (true pixels)
 constexpr float filterPanelMinWidth = 104.f; // less: no panel
 constexpr float filterSuggestHeight = 15.f;  // a suggestion's two lines (menu y)
 constexpr int   filterSuggestMax    = 40;    // (as many as the panel's height fits)
@@ -549,12 +549,14 @@ void filterOpen(int i)
 void filterPlaceParts(FilterLayout& f, float cr, bool buttons)
 {
     // Clear of the banner (the VR menu style's logo column, where it reaches the panel): narrower beside it while the
-    // panel keeps its own width there, else above it.
+    // panel keeps its least width there (listpanelpos: a 16:9 window's right column; above it, it was a few rows
+    // tall), else above it. Its full-size place, not as drawn: the menu's content narrows the banner differently on
+    // each menu, and the panel's place is the same on all.
     float bx0, bx1, by0, by1;
-    (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
-    if (menuui::bannerColumnShown() && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top && by0 < f.bottom)
+    if (menuui::bannerColumnNominal(bx0, bx1, by0, by1) && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top &&
+        by0 < f.bottom)
     {
-        if (bx0 - 4.f >= za::fmin(cr - 4.f, f.x0 + filterPanelWidth))
+        if (bx0 - 4.f - f.x0 >= za::fmin(cr - 4.f - f.x0, filterPanelMinWidth))
         {
             f.x1 = bx0 - 4.f;
         }
@@ -574,31 +576,43 @@ void filterPlaceParts(FilterLayout& f, float cr, bool buttons)
     f.shown             = f.x1 - f.x0 >= filterPanelMinWidth && listEnd >= f.listTop;
 }
 
-[[nodiscard]] FilterLayout filterLayout()
+// The filter panel's place, the same on every screen that has one (listpanelpos, his words 2026-12-05: "The position
+// of the filter panel and its layout should be consistent in all screens, please use the same code path"): the settings
+// pages (filterLayout: Select Campaign, Choose a Map...) and the list menus (listFilterLayout: Play Custom Map, Load
+// Autosave). In the right column: from the content column's right edge and vr_menu_column_gap (never over the centre
+// area nor its border), as wide as the canvas leaves room for up to filterPanelMaxWidth; down the free height between
+// the top right corner's status box and the bottom right corner's zoom buttons, filterPanelGap from each (so centred
+// between them). No content column (no menu open): not shown. Its parts: filterPlaceParts (buttons: a settings page's).
+[[nodiscard]] FilterLayout filterPanelPlace(bool buttons)
 {
     FilterLayout f;
-    if (m_state != m_vr || !filterPageKind(ui().page))
+    float        cx0, cx1, cy0, cy1;
+    if (!menuui::contentColumn(cx0, cx1, cy0, cy1))
     {
         return f;
     }
-    const Layout    l = layout();
     drawtransform_t t;
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
     float canvasLeft, canvasTop, cr, canvasBottom;
     Draw_GetTransformBounds(&t, &canvasLeft, &canvasTop, &cr, &canvasBottom);
-    f.k  = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
-    f.x0 = static_cast<float>(midPos + 200) + 8.f; // (right of the scrollbar's box)
-    // Beside the content column (menulayout3, his item 20), as the corner's other widgets.
-    if (float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
-    {
-        f.x0 = za::fmax(f.x0, cx1 + CLAMP(0.f, vr_menu_column_gap.value, 64.f));
-    }
-    // As wide as the canvas leaves room for, up to twice its width; as tall as the rows' part of the menu (his item 13).
-    f.x1     = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
-    f.top    = za::fmax(static_cast<float>(l.listTop) - 4.f, menuui::statusBottom(f.x1) + 4.f);
-    f.bottom = za::fmin(static_cast<float>(l.bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
-    filterPlaceParts(f, cr, true);
+    f.k               = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
+    f.x0              = cx1 + CLAMP(0.f, vr_menu_column_gap.value, 64.f);
+    f.x1              = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
+    const float above = za::fmax(canvasTop, menuui::statusBottom(cr)); // (as if it reached under the status box)
+    const float below = za::fmin(canvasBottom, menuui::zoomButtonsTop());
+    f.top             = above + filterPanelGap / f.k;
+    f.bottom          = below - filterPanelGap / f.k;
+    filterPlaceParts(f, cr, buttons);
     return f;
+}
+
+[[nodiscard]] FilterLayout filterLayout()
+{
+    if (m_state != m_vr || !filterPageKind(ui().page))
+    {
+        return FilterLayout{};
+    }
+    return filterPanelPlace(true);
 }
 
 // The page shown has the panel (laid out now: a key can come before the page is drawn, and a hidden flat window draws

@@ -222,14 +222,14 @@ static int m_main_top = 4;
 // QVR: the sections' spacing: Quake's 20 between rows, a gap (vr_menu_main_gap) above each header but the first, half
 // one above Download Maps (his mockup) and Quit (Settings' last: mainmenu3, his item 2); where the canvas is too short for them all (a flat screen's 200
 // rows, the headset's panel at Menu Height 1) the gaps closer first (to 4), then the rows (to 16), then it scrolls
-// (m_main_scroll, a scrollbar right of the rows). In the headset the whole panel's height is theirs and the menu is
-// centred in it when it fits (m_main_top).
+// (m_main_scroll, a scrollbar right of the rows). The whole panel's height is theirs (in the headset and on a flat
+// screen alike: flatclassic) and the menu is centred in it when it fits (m_main_top).
 void M_Main_Layout (int *step, int *gap)
 {
 	drawtransform_t transform;
-	float left, top, right, bottom, sx, sy;
+	float left, top, right, bottom;
 	int rows = 0, headers = 0, gaps = 0, halves = 0, i, avail, height, gapMax, gapMin, fixed, y, end, start, letters, cur;
-	qboolean centred = VR_MenuCanvas (&sx, &sy), first = true;
+	qboolean first = true;
 
 	m_main_collapsed = (int) Cvar_VariableValue ("vr_menu_main_collapsed");
 	for (i = 0; i < MAIN_ITEMS; i++)
@@ -246,11 +246,6 @@ void M_Main_Layout (int *step, int *gap)
 	}
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
-	if (!centred)
-	{
-		top = q_max (top, -24.f); // (the title up to y -20 at most: the canvas above Quake's 4 spaces the groups)
-		bottom = q_min (bottom, 200.f); // to Quake's 200, not the screen's: the notice box and corner buttons fill below it
-	}
 	avail = (int)(bottom - 2 - (q_min (top, 0.f) + 4) - MAIN_TITLE_SPACE);
 	gapMax = (int)(10 * VR_MenuMainGap () + 0.5f); // QVR: Menu Look's gap
 	gapMin = q_min (4, gapMax);
@@ -317,11 +312,7 @@ void M_Main_Layout (int *step, int *gap)
 	// the title's top to the last row's bottom, its middle at the panel's, never lower than Quake's place nor above the
 	// panel's top; what does not fit scrolls
 	height = MAIN_TITLE_SPACE + m_main_lay.content;
-	m_main_top = 4;
-	if (!centred)
-		m_main_top = q_min (4, (int) ceil (top + 4.f));
-	else
-		m_main_top = CLAMP ((int) ceil (top + 4.f), Q_rint ((top + bottom - height) * 0.5f), 4);
+	m_main_top = CLAMP ((int) ceil (top + 4.f), Q_rint ((top + bottom - height) * 0.5f), 4);
 	m_main_lay.view = CLAMP (MAIN_ROW_HEIGHT, (int)(bottom - 2) - (m_main_top + MAIN_TITLE_SPACE), m_main_lay.content);
 	m_main_scroll = CLAMP (0, m_main_scroll, m_main_lay.content - m_main_lay.view);
 }
@@ -527,22 +518,16 @@ static qboolean M_Main_ContinueFit (int x, qboolean text, float *full, float *ed
 
 // QVR: the main menu centred (the author's note: its rows sat right of the title, the menu looked misaligned): the rows
 // from their cursor's column (Quake's 54) to the widest one's right end centred under the title (x 160), never right of
-// Quake's place; no further left than x 0 (the VR menu style's corner buttons stand left of it: M_ContentLeft) nor than
-// a flat screen's canvas leaves room for the banner moved with them.
+// Quake's place; no further left than x -54 (the VR menu style's corner buttons stand left of it: M_ContentLeft).
 static int M_Main_Shift (qboolean text)
 {
-	drawtransform_t transform;
-	float left, top, right, bottom, bannerLeft, bannerRight, full, edge;
+	float full, edge;
 	int i, least = -54, shift;
 
 	m_main_widest = 0.f;
 	for (i = 0; i < MAIN_ITEMS; i++)
 		if (M_Main_Offered (i)) // (folding a section moves nothing across)
 			m_main_widest = q_max (m_main_widest, M_Main_Width (i, text));
-	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
-	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
-	if (VR_MenuBannerExtent (16, &bannerLeft, &bannerRight))
-		least = q_max (least, (int) ceil (left + 2.f - bannerLeft));
 	shift = CLAMP (least, Q_rint (160.f - (54.f + 72.f + m_main_widest) * 0.5f), 0);
 	// QVR (mainmenucaret): further left, as far as that allows, where Continue's save would not fit whole right of its
 	// row with a scrollbar's column after it (kept whether it scrolls or not: folding a section moves nothing across)
@@ -702,7 +687,6 @@ void M_Main_Draw (void)
 		m_main_continue_whole = full <= q_min (edge, scrolls ? (float) (m_main_scrollbar_x - 6) : 1e9f) + 0.5f;
 	}
 
-	M_DrawPlaque (16 + m_main_shift, m_main_top); // QVR: the Quake VR banner, moved with the rows
 	// QVR (menulayout3, his item 22): no vanilla title plaque ("MAIN")
 
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);

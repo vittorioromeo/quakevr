@@ -5885,10 +5885,6 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         const float half = static_cast<float>(fullHeight(item)) * 0.5f;
         const float yc   = static_cast<float>(y) + half;
         menuui::paintButton(x0, x0 + w, yc, half, selected);
-        if (selected && !menuui::active())
-        {
-            M_DrawArrowCursor(static_cast<int>(x0) - 12, static_cast<int>(yc) - 4); // (the classic style's arrow)
-        }
         M_PrintWhiteEx(160 - dim * len / 2, static_cast<int>(yc) - dim / 2, dim, item.label);
         return;
     }
@@ -8438,16 +8434,6 @@ void qvr::menu::command_f()
                 Con_Printf("menu_vr pos: rows from y %d, %d shown\n", layout().listTop, visibleRows(items(ui().page)));
             }
             float bx0, bx1, by0, by1;
-            menuui::bannerRect(bx0, bx1, by0, by1);
-            if (!menuui::active() && bx1 >= bx0)
-            {
-                Con_Printf("menu_vr pos: banner x %.0f..%.0f, y %.0f..%.0f (text from x %d)\n",
-                           bx0,
-                           bx1,
-                           by0,
-                           by1,
-                           m_state == m_vr ? static_cast<int>(menu::contentLeft()) : M_TextLeft());
-            }
             if (menuui::active())
             {
                 const bool beside = menuui::bannerColumnRect(bx0, bx1, by0, by1);
@@ -8815,11 +8801,8 @@ extern "C" void VR_Menu_Draw()
         ui().sliderGrab = ui().scrollGrab = false;
     }
 
-    const Layout l = layout();
-    // (Below a flat screen's row of icons where that reaches over it: a window narrower than 16:9.)
-    const bool underRow = menuui::toolbarRow() && menuui::toolbarRight() > 16.f;
-    M_DrawPlaque(16, underRow ? q_max(l.top + 4, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2) : l.top + 4);
-    const char* name = pages[ui().page].title;
+    const Layout l    = layout();
+    const char*  name = pages[ui().page].title;
 #ifndef QVR_RELEASE
     if (const char* submenu = tunablesTitle(ui().page))
     {

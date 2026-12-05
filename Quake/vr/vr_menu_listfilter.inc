@@ -29,7 +29,8 @@ struct ListFilter
     int                       shown{0};
     FilterLayout              layout;         // as last drawn
     bool                      laidOut{false}; // (not drawn yet: keys taken as if it were shown)
-    int                       hover{FilterNone};
+    float listRight{-1e9f}; // the list's right edge as last drawn, its scrollbar's too (menu x: the tests' overlap check)
+    int hover{FilterNone};
 };
 ListFilter listFilters[VR_LISTFILTER_COUNT]; // seat-shared, as the settings pages' panel (filterPanel)
 
@@ -69,11 +70,6 @@ void listFilterClear(ListFilter& lf)
 {
     lf.edit = textedit::StringField{};
     listFilterSet(lf, za::String{});
-}
-
-extern "C" int VR_ListFilterReserve(void)
-{
-    return vr_menu_filter_panel.value != 0.f ? static_cast<int>(filterPanelWidth) + 8 : 0;
 }
 
 extern "C" int VR_ListFilterVersion(int list)
@@ -163,33 +159,22 @@ extern "C" int VR_ListFilterBest(int list)
     return lf->rows[static_cast<za::SizeT>(lf->matches[0])].id;
 }
 
-// The panel's place: its left at x0 (right of the list's scrollbar), from top to bottom (menu y), as wide as the canvas
-// leaves room for up to twice its width.
-[[nodiscard]] FilterLayout listFilterLayout(float x0, float top, float bottom)
+// The panel's place: the settings pages' (filterPanelPlace), without their buttons.
+[[nodiscard]] FilterLayout listFilterLayout()
 {
-    FilterLayout    f;
-    drawtransform_t t;
-    Draw_GetCanvasTransform(CANVAS_MENU, &t);
-    float canvasLeft, canvasTop, cr, canvasBottom;
-    Draw_GetTransformBounds(&t, &canvasLeft, &canvasTop, &cr, &canvasBottom);
-    f.k      = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
-    f.x0     = x0;
-    f.x1     = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
-    f.top    = za::fmax(top, menuui::statusBottom(f.x1) + 4.f);
-    f.bottom = za::fmin(bottom, menuui::zoomButtonsTop() - 4.f);
-    filterPlaceParts(f, cr, false);
-    return f;
+    return filterPanelPlace(false);
 }
 
-extern "C" void VR_ListFilterDraw(int list, float x0, float top, float bottom)
+extern "C" void VR_ListFilterDraw(int list, float listRight)
 {
     ListFilter* lf = listFilter(list);
     if (!lf)
     {
         return;
     }
-    lf->layout  = vr_menu_filter_panel.value != 0.f ? listFilterLayout(x0, top, bottom) : FilterLayout{};
-    lf->laidOut = true;
+    lf->layout    = vr_menu_filter_panel.value != 0.f ? listFilterLayout() : FilterLayout{};
+    lf->laidOut   = true;
+    lf->listRight = listRight;
     if (!lf->layout.shown)
     {
         if (!lf->query.empty())

@@ -5279,10 +5279,6 @@ QVR_TOGGLE_BYNAME(
     "map's name, single player, co-op, deathmatch or the Survival Arena's wave, VR or flat screen, and the time on "
     "this map. Nothing else is sent, and only to the Discord app on this PC. Off: nothing sent, and what was shown is "
     "cleared.")
-QVR_TOGGLE_BYNAME(
-    vr_menu_flat_vr_style,
-    "VR Menu Layout on a Flat Screen",
-    "With VR off: the menus as the headset shows them, on a panel in the window: the corner's buttons in a column beside the menu, rows spaced out, modern sliders and switches; the mouse points and clicks as the laser does, the wheel scrolls lists. Press a corner of the panel and drag it to move it; turn the wheel while dragging to resize it. The - and + buttons under the corner's buttons zoom it too.")
 QVR_SLIDER_BYNAME(
     vr_menu_flat_scale,
     "Flat Menu Panel Size",
@@ -5291,7 +5287,7 @@ QVR_SLIDER_BYNAME(
     0.05f,
     "%.2f",
     noExt,
-    "With the VR Menu Layout on a Flat Screen: the panel's size, a share of the window's (1 fills it). The - and + buttons under the corner's buttons step it, as the wheel does while a corner is dragged.")
+    "With VR off: the menu panel's size, a share of the window's (1 fills it). Press a corner of the panel and drag it to move it; turn the wheel while dragging to resize it. The - and + buttons under the corner's buttons step it too.")
 QVR_SLIDER_BYNAME(
     vr_menu_fine_step,
     "Fine Step",

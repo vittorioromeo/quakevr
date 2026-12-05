@@ -156,14 +156,14 @@ extern "C"
         VR_LISTFILTER_NOTTAKEN = -1,
         VR_LISTFILTER_TAKEN    = -2
     };
-    int VR_ListFilterReserve(void); // the room (menu x) a list leaves right of its scrollbar for the panel (0: none)
-    int VR_ListFilterVersion(int list);
+    int         VR_MenuContentRight(void); // the centre area's right inside its edge (menu x): a list's rows end there
+    int         VR_ListFilterVersion(int list);
     const char* VR_ListFilterText(int list); // what is typed ("": nothing)
     void        VR_ListFilterClear(int list);
     void        VR_ListFilterBegin(int list);
     int         VR_ListFilterAdd(int list, int id, const char* name, const char* detail);
-    int         VR_ListFilterBest(int list);                             // -1: no match
-    void VR_ListFilterDraw(int list, float x0, float top, float bottom); // x0: right of the scrollbar (menu x, y)
+    int         VR_ListFilterBest(int list);           // -1: no match
+    void VR_ListFilterDraw(int list, float listRight); // listRight: the list's right edge, its scrollbar's (menu x)
     int  VR_ListFilterMouse(int list, float x, float y);
     int  VR_ListFilterKey(int list, int key);
     int  VR_ListFilterChar(int list, int key);
@@ -231,7 +231,7 @@ extern "C"
     // there; "Advanced Settings" and "Levels" jumping to those from any page.
     void VR_MenuDrawStatus(void);  // M_Draw, last: the status box (vr_menu_status) in the top right corner
     void VR_MenuDrawOverlay(void); // M_Draw, after the menu: the buttons
-    // The flat screen's VR menu layout (vr_menu_flat_vr_style; vr_menuui.cpp, FlatPanel): the menu canvas in a panel of the window.
+    // The flat screen's VR menu layout (vr_menuui.cpp, FlatPanel): the menu canvas in a panel of the window.
     int VR_MenuFlatViewport(int* x,
                             int* y,
                             int* w,
@@ -243,13 +243,7 @@ extern "C"
     void VR_MenuDrawFlatPanel(void); // M_Draw, before the page: the panel's background
     void VR_MenuDrawFlatFrame(
         void); // M_Draw, last: the panel's frame and corner handles, on the window (CANVAS_DEFAULT, out of the panel's viewport)
-    int VR_MenuHidesPlaque(void); // M_DrawTransPic: the options pages' vertical Quake plaque left out (the VR menu style)
-    // The menus' branding (vr_menubrand.cpp): the Quake VR banner in place of Quake's plaque, and their browns turned red.
-    int VR_MenuDrawBanner(
-        int x,
-        int y); // M_DrawPlaque: the banner where the plaque's top left would be; nonzero if drawn (0: no image, draw the plaque)
-    int VR_MenuBannerExtent(int x, float* left, float* right); // M_Main_Draw: where M_DrawPlaque (x, y) puts the banner
-                                                               // (or the plaque) across (menu x); 0 if nothing
+    // The menus' branding (vr_menubrand.cpp): the Quake VR banner at the panel's right edge, and their browns turned red.
     void VR_MenuDrawBannerColumn(
         void); // M_Draw, before the page: the VR menu style's banner, in the left column under the corner's buttons
     void VR_MenuDrawColumn(

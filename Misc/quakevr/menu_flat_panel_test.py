@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""menu_flat_panel_test.py <agent> -- the VR menu layout on a flat screen (vr_menu_flat_vr_style) and the zoom buttons,
+"""menu_flat_panel_test.py <agent> -- the VR menu layout on a flat screen (always, since flatclassic) and the zoom buttons,
 headless (archive/ROUND24.md, "VR menu layout on a flat screen, zoom buttons").
   flat run (vr_enabled 0):
     1. the layout: the corner's buttons a column beside the menu (menu_vr pos "beside"), the panel's rect (MENUZOOM)
@@ -37,7 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 FILTER = "STEP|MENUZOOM|menu_vr pos: text from|menu_vr pos: menu|menu_vr pos: dialog|vr_mock_mouse|vr_mock_key|vr_menu_zoom|MENUPANEL|MENUFLAT|exit=|TIMEOUT"
 
 flat = ";".join([
-    "vr_enabled 0", "wait5", "map start", "wait30", "vr_menu_flat_vr_style 1", "vr_menu_flat_scale 0.9", "vr_menu_flat_y 0.5", "menu_main", "wait5",
+    "vr_enabled 0", "wait5", "map start", "wait30", "vr_menu_flat_scale 0.9", "vr_menu_flat_y 0.5", "menu_main", "wait5",
     "echo STEP layout", "menu_vr pos", "vr_menu_zoom",
     "echo STEP click", "vr_mock_mouse settings click", "wait3", "menu_vr pos",
     "echo STEP zoomout", "vr_mock_mouse zoomout click", "wait3", "vr_menu_zoom",
@@ -57,9 +57,6 @@ flat = ";".join([
     "echo STEP shots", "wait3", "screenshot", "wait2", "vr_menu_flat_scale 0.55", "vr_menu_flat_x 0.36", "vr_menu_flat_y 0.4",
     "wait3", "screenshot", "wait2", "vr_menu_flat_scale 1", "vr_menu_flat_x 0.5", "vr_menu_flat_y 0.5", "wait3", "screenshot",
     "wait2", "vr_menu_zoom reset flat",
-    # (scr_menuscale 4: past what the canvas fits, whatever the base's config holds: the first - steps from the fit)
-    "echo STEP classic", "vr_menu_flat_vr_style 0", "scr_menuscale 4", "menu_main", "wait3", "menu_vr pos", "vr_mock_mouse zoomout click",
-    "wait3", "vr_menu_zoom", "vr_menu_zoom reset classic",
     "echo MENUFLAT done", "toggleconsole", "quit"])
 
 vr = ";".join([
@@ -232,12 +229,6 @@ check(any(l.startswith(f"menu_vr pos: menu {M_CONFIRM} ") for l in vd) and any("
 # 6
 keys =[l for l in after(fl, "keys") if l.startswith("menu_vr pos: menu")]
 check(len(keys) == 3 and keys[0] != keys[1] != keys[2], f"flat: the arrow keys move the selection: {[k[13:60] for k in keys]}")
-cl = after(fl, "classic")
-cpos = next((l for l in cl if l.startswith("menu_vr pos: text from")), "")
-cz = next((re.match(r"MENUZOOM classic: scr_menuscale ([\d.]+) \(1 to ([\d.]+)\)", l) for l in cl
-           if l.startswith("MENUZOOM classic")), None)
-check("(over)" in cpos and cz is not None and abs(float(cz.group(1)) - round(float(cz.group(2)) / 1.1, 3)) < 0.006,
-      f"classic flat row: - steps scr_menuscale from what the canvas fits: {cz.group(0) if cz else None}")
 # 8
 vlay = after(vl, "vrlayout")
 vpos = next((l for l in vlay if l.startswith("menu_vr pos: text from")), "")
