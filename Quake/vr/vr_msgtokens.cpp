@@ -10,7 +10,9 @@
 #include "console.h"
 #include "client.h"
 #include "keys.h"
+#include "screen.h"
 #include "Zancle/Vocabulary/Span.hpp"
+#include "vr_bindsetup.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_main.hpp"
 #include "vr_testkit.hpp"
@@ -64,38 +66,56 @@ void appendUpper(za::String& out, const char* s)
     }
 }
 
-// A key as a message names it: 'G', 'SPACE', 'Mouse 4'.
+// A key as a message names it (keycaps, his note 2026-12-05: no apostrophes): a keyboard key in a keycap ("{cap:G}",
+// "{cap:SPACE}": vr_ctrlicons.hpp), a mouse button its icon and its words ("{btn:mouse4}Mouse 4"). Each as wide as
+// the quoted name was ('G', 'Mouse 4'): the texts wrap as before.
 void appendKey(za::String& out, int key)
 {
-    out += '\'';
+    const char* words = nullptr;
     switch (key)
     {
         case K_MOUSE1:
-            out += "Left Click";
+            words = "Left Click";
             break;
         case K_MOUSE2:
-            out += "Right Click";
+            words = "Right Click";
             break;
         case K_MOUSE3:
-            out += "Middle Click";
+            words = "Middle Click";
             break;
         case K_MOUSE4:
-            out += "Mouse 4";
+            words = "Mouse 4";
             break;
         case K_MOUSE5:
-            out += "Mouse 5";
+            words = "Mouse 5";
             break;
         case K_MWHEELUP:
-            out += "Wheel Up";
+            words = "Wheel Up";
             break;
         case K_MWHEELDOWN:
-            out += "Wheel Down";
+            words = "Wheel Down";
             break;
         default:
-            appendUpper(out, Key_KeynumToFriendlyString(key));
             break;
     }
-    out += '\'';
+    if (words)
+    {
+        out += "{btn:";
+        out += bindsetup::mouseGlyphId(key);
+        out += '}';
+        out += words;
+        return;
+    }
+    za::String label;
+    appendUpper(label, Key_KeynumToFriendlyString(key));
+    if (label.size() > static_cast<za::SizeT>(ctrlicons::maxCapLabel))
+    {
+        out += label; // (no cap holds it: the name alone)
+        return;
+    }
+    out += "{cap:";
+    out += label;
+    out += '}';
 }
 
 void appendUnbound(za::String& out, const char* what)
@@ -327,15 +347,15 @@ void runTest()
         const za::String grenadeWas{grenade->string};
         Cvar_SetQuick(grenade, "g");
         za::String g = tips::shownTextOf("t2_grenade");
-        check(t, contains(g, "'G'"), "grenade key", g.cStr());
+        check(t, contains(g, "{cap:G}"), "grenade key", g.cStr());
         // A centre print's path (SCR_CenterPrint).
         const char* c = VR_ExpandMessageTokens("A{flat}B {key:vr_flat_key_grenade}");
-        check(t, !ZA_STRCMP(c, "B 'G'"), "centre print", c);
+        check(t, !ZA_STRCMP(c, "B \x01G\x02"), "centre print", "B <keycap G>"); // (ctrlicons::marked)
         Cvar_SetQuick(grenade, "j");
         g = tips::shownTextOf("t2_grenade");
-        check(t, contains(g, "'J'") && !contains(g, "'G'"), "grenade rebound", g.cStr());
+        check(t, contains(g, "{cap:J}") && !contains(g, "{cap:G}"), "grenade rebound", g.cStr());
         za::String board = boardText("GRENADES");
-        check(t, contains(board, "'J'"), "board follows", board.cStr());
+        check(t, contains(board, "{cap:J}"), "board follows", board.cStr());
         Cvar_SetQuick(grenade, "");
         g = tips::shownTextOf("t2_grenade");
         check(t, contains(g, "[Quick grenade: not bound]"), "grenade unbound", g.cStr());
@@ -347,9 +367,9 @@ void runTest()
         Cvar_SetQuick(throwKey, "j");
         const za::String rock = tips::shownTextOf("t2_throw"), axe = tips::shownTextOf("t3_axe");
         const za::String b10 = boardText("LESSON 10: THROWING"), b12 = boardText("LESSON 12: BLADES");
-        check(t, contains(rock, "'J'") && !contains(rock, "not in flat play"), "throw key: rock", rock.cStr());
-        check(t, contains(axe, "'J'") && !contains(axe, "not in flat play"), "throw key: axe", axe.cStr());
-        check(t, contains(b10, "'J'") && contains(b12, "'J'"), "throw key: boards", b10.cStr());
+        check(t, contains(rock, "{cap:J}") && !contains(rock, "not in flat play"), "throw key: rock", rock.cStr());
+        check(t, contains(axe, "{cap:J}") && !contains(axe, "not in flat play"), "throw key: axe", axe.cStr());
+        check(t, contains(b10, "{cap:J}") && contains(b12, "{cap:J}"), "throw key: boards", b10.cStr());
         Cvar_SetQuick(throwKey, throwWas.cStr());
 
         // A command's bind: +jump on SPACE, then on U alone.
@@ -357,11 +377,11 @@ void runTest()
         const za::String uWas{Key_Seat()->bindings['u'] ? Key_Seat()->bindings['u'] : ""};
         Key_SetBinding(K_SPACE, "+jump");
         za::String j = tips::shownTextOf("t2_jump");
-        check(t, contains(j, "'SPACE'"), "jump key", j.cStr());
+        check(t, contains(j, "{cap:SPACE}"), "jump key", j.cStr());
         Key_SetBinding(K_SPACE, nullptr);
         Key_SetBinding('u', "+jump");
         j = tips::shownTextOf("t2_jump");
-        check(t, contains(j, "'U'") && !contains(j, "'SPACE'"), "jump rebound", j.cStr());
+        check(t, contains(j, "{cap:U}") && !contains(j, "{cap:SPACE}"), "jump rebound", j.cStr());
         Key_SetBinding(K_SPACE, spaceWas.empty() ? nullptr : spaceWas.cStr());
         Key_SetBinding('u', uWas.empty() ? nullptr : uWas.cStr());
 
@@ -371,9 +391,24 @@ void runTest()
         Key_SetBinding('a', "+moveleft");
         Key_SetBinding(',', "+moveleft");
         const za::String m = tips::shownTextOf("t2_move");
-        check(t, contains(m, "'A'") && !contains(m, "','"), "the letter first", m.cStr());
+        check(t, contains(m, "{cap:A}") && !contains(m, "{cap:,}"), "the letter first", m.cStr());
         Key_SetBinding('a', aWas.empty() ? nullptr : aWas.cStr());
         Key_SetBinding(',', commaWas.empty() ? nullptr : commaWas.cStr());
+        // keycaps: a mouse button its icon and words (+attack on the left button), no key in apostrophes anywhere.
+        const za::String mouse1Was{Key_Seat()->bindings[K_MOUSE1] ? Key_Seat()->bindings[K_MOUSE1] : ""};
+        Key_SetBinding(K_MOUSE1, "+attack");
+        const za::String fire = expand("{flat}Fire: {key:+attack}.");
+        check(t, fire == za::String{"Fire: {btn:mouse1}Left Click."}, "mouse button", fire.cStr());
+        Key_SetBinding(K_MOUSE1, mouse1Was.empty() ? nullptr : mouse1Was.cStr());
+        bool quoted = false;
+        for (const char* name : tipNames)
+        {
+            const za::String s = tips::shownTextOf(name);
+            quoted             = quoted || contains(s, "'{cap:") || contains(s, "}'") || contains(s, "'{btn:mouse");
+        }
+        check(t, !quoted, "keycaps", "no key's name in apostrophes on the tips");
+        // On screen for the run's screenshot: a centre print with keycaps (SCR_DrawCenterString, VR_DrawKeyCap2D).
+        SCR_CenterPrint("{flat}Throw: {key:vr_flat_key_throw}   Jump: {key:+jump}   Fire: {key:+attack}");
     }
     t.verdict("msgtokens");
 }
@@ -411,16 +446,12 @@ void frame()
 
 extern "C" const char* VR_ExpandMessageTokens(const char* text)
 {
-    const bool icons = text && qvr::ctrlicons::has(text); // (a centre print has no control icons: the text alone)
-    if (!qvr::msgtokens::has(text) && !icons)
+    if (!qvr::msgtokens::has(text) && !(text && qvr::ctrlicons::has(text)))
     {
         return text;
     }
-    qvr::msgtokens::expandedForC = qvr::msgtokens::expand(text);
-    if (icons)
-    {
-        const za::String expanded = qvr::msgtokens::expandedForC;
-        qvr::ctrlicons::plain(expanded, qvr::msgtokens::expandedForC);
-    }
+    // (A centre print has no control icons: the text alone; its keycaps marked, SCR_DrawCenterString draws them.)
+    const za::String expanded = qvr::msgtokens::expand(text);
+    qvr::ctrlicons::marked(expanded, qvr::msgtokens::expandedForC);
     return qvr::msgtokens::expandedForC.cStr();
 }

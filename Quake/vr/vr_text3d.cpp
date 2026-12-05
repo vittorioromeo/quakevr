@@ -144,9 +144,10 @@ struct OverlayIcon
     gfx::Texture texture{0};
     gfx::Vertex  v[6]{};
 };
-za::Vector<OverlayIcon> overlayIcons;    // seat-shared: the pass's own, cleared each frame (as logText)
-za::Vector<OverlayIcon> boardIcons;      // seat-shared: the boards' icons over their faces (faceIcons), likewise
-constexpr float         iconSize = 1.4f; // an icon's side, in characters (its room: ctrlicons::iconColumns)
+za::Vector<OverlayIcon> overlayIcons; // seat-shared: the pass's own, cleared each frame (as logText)
+za::Vector<OverlayIcon> boardIcons;   // seat-shared: the boards' icons over their faces (faceIcons), likewise
+constexpr float         iconSize = 1.4f;
+constexpr float tallIconSize = 1.9f; // keycaps: a mouse button's (as tall as a keycap) // an icon's side, in characters (its room: ctrlicons::iconColumns)
 ctrlicons::Shown shownIcons; // seat-shared: scratch: a text laid out just before it is drawn; a text as drawn with its
                              // icons (layoutOverlay, the boards' and tips' images)
 za::String plainText; // seat-shared: scratch: a text laid out just before it is drawn; a text without its icons (the plain world texts)
@@ -553,7 +554,9 @@ bool sphereSeen(const glm::vec3& c, float r)
     return true;
 }
 za::Vector<za::StringView> textLines; // layout()'s, kept between calls
-za::String                 lineText; // one of textLines as a C string (the board and screen images), kept between calls
+za::Vector<int> lineTops; // seat-shared: scratch: pageLines()'s, for the text laid out last (keycaps' taller lines)
+int             pageHeight{0}; // seat-shared: scratch: pageLines()'s page height (font pixels)
+za::String      lineText;      // one of textLines as a C string (the board and screen images), kept between calls
 
 void glyph(const glm::vec3&         topLeft,
            const glm::vec3&         right,
@@ -778,6 +781,44 @@ za::SizeT splitLines(za::StringView text)
         longest = za::max(longest, l.size());
     }
     return longest;
+}
+
+// keycaps (the coordinator's review 2026-12-05: the letters clear of the cap): on a board's or tip's image a line with a
+// keycap or a mouse button's icon has capLinePad font pixels more above and below it, its cap that much taller.
+// lineTops: the lines' tops in their page (font pixels) for the text laid out last (shownIcons, textLines); its height.
+constexpr int capLinePad = 3;
+int           pageLines()
+{
+    lineTops.clear();
+    int y = 0;
+    for (za::SizeT i = 0; i < textLines.size(); i++)
+    {
+        bool tall = false;
+        for (int k = 0; k < shownIcons.capCount && !tall; k++)
+        {
+            tall = shownIcons.caps[k].line == static_cast<int>(i);
+        }
+        for (int k = 0; k < shownIcons.count && !tall; k++)
+        {
+            tall = shownIcons.icons[k].line == static_cast<int>(i) && shownIcons.icons[k].tall;
+        }
+        lineTops.pushBack(y + (tall ? capLinePad : 0));
+        y += 8 + (tall ? 2 * capLinePad : 0);
+    }
+    pageHeight = y;
+    return y;
+}
+
+// The page's rows (8 font pixels each) for the text laid out last, its taller lines' room counted.
+[[nodiscard]] int pageRows()
+{
+    return (pageLines() + 7) / 8;
+}
+
+// The page's top in an image of `rows` rows (the page centred; pageLines first): add lineTops[i] for line i's.
+[[nodiscard]] int pageTop(int rows)
+{
+    return boardPad + (rows * 8 - pageHeight) / 2;
 }
 
 // textLines' line `i` size, times the first's (queue's `glyphs`: the lines after the first restSize).
@@ -1308,7 +1349,7 @@ void layoutBoard(za::SizeT index, const worldtext::WorldText& wt)
     if (!b.panel)
     {
         b.columns = za::max(b.columns, static_cast<int>(longest));
-        b.rows    = za::max(b.rows, static_cast<int>(textLines.size()));
+        b.rows    = za::max(b.rows, pageRows()); // (keycaps: its taller lines' room)
     }
     b.wanted = true;
 
@@ -1363,6 +1404,14 @@ void layoutBoard(za::SizeT index, const worldtext::WorldText& wt)
     }
 }
 
+// keycaps2 (his words 2026-12-05: "the rectangle is a bit too glowy"): a cap's stroke of `shade` (capRects': 1 the
+// border's full weight) on a face: darker than the face, an engraved frame, so the CRT shader's glow (which comes
+// from the bright strokes) leaves it quiet and the label inside keeps the text's own look.
+[[nodiscard]] glm::vec3 capInk(const glm::vec3& face, float shade)
+{
+    return face * (1.f - 0.6f * za::min(1.f, shade * 1.6f));
+}
+
 // A board's image (a tip screen's too): `text` on the face, its lines aligned in `columns` and the page centred in
 // `rows`, into `target` (made with mipmaps: the glow, and far away), boardPad font pixels round it.
 void drawBoardImage(gfx::RenderTarget& target,
@@ -1390,15 +1439,34 @@ void drawBoardImage(gfx::RenderTarget& target,
     gfx::draw2D::color(glm::vec4{text, 1.f});
     ctrlicons::layout(boardText, shownIcons); // (ctrlicons: each icon's room in the lines)
     splitLines(shownIcons.text);
-    const int top = boardPad + (rows - static_cast<int>(textLines.size())) * 4; // the page centred
+    pageLines();
+    const int top = pageTop(rows); // the page centred
     for (za::SizeT i = 0; i < textLines.size(); i++)
     {
         za::String& line = lineText;
         line             = textLines[i];
         const float x = static_cast<float>(boardPad) + 8.f * indent(align, static_cast<za::SizeT>(columns), line.size());
-        gfx::draw2D::text(x, static_cast<float>(top + 8 * static_cast<int>(i)), 8.f, line.cStr());
+        gfx::draw2D::text(x, static_cast<float>(top + lineTops[i]), 8.f, line.cStr());
     }
     gfx::draw2D::color(glm::vec4{1.f});
+    // keycaps: each key's cap round its label, a frame darker than the face (capInk: no glow of its own).
+    for (int k = 0; k < shownIcons.capCount; k++)
+    {
+        const ctrlicons::Cap& cap = shownIcons.caps[k];
+        if (cap.line >= static_cast<int>(textLines.size()))
+        {
+            continue;
+        }
+        const za::SizeT len = textLines[static_cast<za::SizeT>(cap.line)].size();
+        const float x = static_cast<float>(boardPad) +
+                        8.f * (indent(align, static_cast<za::SizeT>(columns), len) + static_cast<float>(cap.column));
+        ctrlicons::CapRect r[ctrlicons::capRectCount];
+        ctrlicons::capRects(x, static_cast<float>(top + lineTops[static_cast<za::SizeT>(cap.line)]), cap.columns, r);
+        for (const ctrlicons::CapRect& c : r)
+        {
+            gfx::draw2D::fill(c.x, c.y, c.w, c.h, capInk(face, c.shade));
+        }
+    }
     // (ctrlicons: the icons' room left empty here: each icon is drawn over the face, faceIcons, not through the CRT
     // shader, whose glow blurred them; his VR note 2026-12-05, wuicrisp.)
     gfx::end2D();
@@ -1419,7 +1487,7 @@ void faceIcons(za::Vector<OverlayIcon>& out,
                Align                    align,
                const glm::vec4&         tint)
 {
-    const int top = boardPad + (rows - static_cast<int>(textLines.size())) * 4; // (drawBoardImage's)
+    const int top = pageTop(rows); // (drawBoardImage's; lineTops: the text's pageLines)
     for (int k = 0; k < shownIcons.count; k++)
     {
         const ctrlicons::Icon& ic = shownIcons.icons[k];
@@ -1430,11 +1498,11 @@ void faceIcons(za::Vector<OverlayIcon>& out,
             continue;
         }
         const za::SizeT len  = textLines[static_cast<za::SizeT>(ic.line)].size();
-        const float     side = 8.f * iconSize;
+        const float     side = 8.f * (ic.tall ? tallIconSize : iconSize);
         const float x = static_cast<float>(boardPad) +
                         8.f * (indent(align, static_cast<za::SizeT>(columns), len) + static_cast<float>(ic.column)) + 0.4f;
-        const float     y      = static_cast<float>(top + 8 * ic.line) - (side - 8.f) * 0.5f;
-        const glm::vec3 tl     = topLeft + right * (x * unitsPerPixel) - up * (y * unitsPerPixel);
+        const float     y  = static_cast<float>(top + lineTops[static_cast<za::SizeT>(ic.line)]) - (side - 8.f) * 0.5f;
+        const glm::vec3 tl = topLeft + right * (x * unitsPerPixel) - up * (y * unitsPerPixel);
         const glm::vec3 across = right * (side * unitsPerPixel), below = -up * (side * unitsPerPixel);
         OverlayIcon&    o = out.emplaceBack();
         o.texture         = tex;
@@ -1490,7 +1558,7 @@ void renderTipImages()
         }
         ctrlicons::layout(t.text, shownIcons); // (ctrlicons: each icon's room in the lines)
         const za::SizeT columns = splitLines(shownIcons.text);
-        const int       rows    = static_cast<int>(textLines.size());
+        const int       rows    = pageRows();
         drawBoardImage(image->target, t.text, static_cast<int>(columns), rows, Align::Centre, text, face, "tip screen");
         image->text    = t.text;
         image->palette = palette;
@@ -1529,12 +1597,13 @@ void layoutTipScreen(const TipScreen& t)
     const glm::vec3  textColor = boardText();
     const glm::vec4  phosphor{textColor, t.alpha};
     const glm::vec4  bezelColor{0.1f, 0.1f, 0.11f, t.alpha};
-    const float      glowK = CLAMP(0.f, vr_screen_glow.value, 3.f);
-    const float      rows  = static_cast<float>(textLines.size());
-    const float      halfW = t.charSize * static_cast<float>(columns) * 0.5f;
-    const float      halfH = t.charSize * rows * 0.5f;
-    const float      pad   = t.charSize / 8.f * static_cast<float>(boardPad);
-    const float      bezel = t.charSize * 0.45f;
+    const float      glowK   = CLAMP(0.f, vr_screen_glow.value, 3.f);
+    const int        tipRows = pageRows(); // (keycaps: its taller lines' room)
+    const float      rows    = static_cast<float>(tipRows);
+    const float      halfW   = t.charSize * static_cast<float>(columns) * 0.5f;
+    const float      halfH   = t.charSize * rows * 0.5f;
+    const float      pad     = t.charSize / 8.f * static_cast<float>(boardPad);
+    const float      bezel   = t.charSize * 0.45f;
     const glm::vec3 &r = t.right, &u = t.up;
     const auto       rect = [&](za::Vector<gfx::Vertex>& out, float hw, float hh, const glm::vec4& color)
     {
@@ -1578,7 +1647,7 @@ void layoutTipScreen(const TipScreen& t)
                   u,
                   t.charSize / 8.f,
                   static_cast<int>(columns),
-                  static_cast<int>(textLines.size()),
+                  tipRows,
                   Align::Centre,
                   faceIconTint(textColor, t.alpha));
     }

@@ -194,6 +194,7 @@ int controllerRows(bindsetup::Model m, gadget::BindPanelRow* out, int max)
         r.keys[1]               = "";
         r.glyphs[0]             = b.glyph;
         r.glyphs[1]             = nullptr;
+        r.icons[0] = r.icons[1] = nullptr;
         r.minor                 = false; // (a pad's bound buttons: one group, all large)
         r.header                = "";
     }
@@ -298,11 +299,17 @@ int rows(gadget::BindPanelRow* out, int max)
         {
             keyName(keys[s], texts.keys[n][s]);
             r.keys[s] = texts.keys[n][s];
+            // keycaps: a mouse button its icon (that button dark) before its cap, as the texts naming it show it.
+            const char* mouse = keys[s] >= 0 ? bindsetup::mouseGlyphId(keys[s]) : nullptr;
+            r.glyphs[s]       = nullptr;
+            r.icons[s]        = mouse ? bindsetup::buttonGlyph(bindsetup::Model::Keyboard, mouse) : nullptr;
         }
         if (!r.keys[0][0] && r.keys[1][0]) // (the second alone: first)
         {
-            r.keys[0] = r.keys[1];
-            r.keys[1] = "";
+            r.keys[0]  = r.keys[1];
+            r.keys[1]  = "";
+            r.icons[0] = r.icons[1];
+            r.icons[1] = nullptr;
         }
         n++;
     }
@@ -470,6 +477,7 @@ int headsetRows(gadget::BindPanelRow* out, int max)
         r.keys[1]               = "";
         r.glyphs[0]             = nullptr;
         r.glyphs[1]             = nullptr;
+        r.icons[0] = r.icons[1] = nullptr;
         r.minor                 = false;
         r.header                = "";
     }

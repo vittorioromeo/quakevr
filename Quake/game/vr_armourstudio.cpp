@@ -168,10 +168,12 @@ Ent VR_ArmourStudio_Spawn (float kind, float ahead)
 		// vr_as_subject = world;
 		G->vr_as_subject = G->world;
 	}
-	// if(kind >= VR_AM_COUNT)
-	if (kind >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	// if(kind < 0)
+	if (kind < 0.0f)
 	{
-		// return world; // (as before: AD's two by their own table, not here)
+		// return world; // (panelstudio: AD's death guard and crossbow knight (4, 5) made too, VR_StudioSubject's own
+		// check: only with AD's data loaded; this refused every kind from VR_AM_COUNT, so the Armour Studio's two AD
+		// subjects were never made: "no Death Guard made")
 		return G->world;
 	}
 	// vr_as_subject = VR_StudioSubject(kind, ahead, -1, 0);

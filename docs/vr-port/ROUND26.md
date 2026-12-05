@@ -26805,3 +26805,79 @@ His report: a crash leaving the tutorial by the final portal while reloading (fl
 - **Tests:** new `Misc/quakevr/reloadcrash_test.sh <tree> [cmd:N...]` (shotgun fired empty, R, a `changelevel` or `map`
   N frames into the trip; after it: no trip, then a new R starts one): 9/0 (every changelevel offset crashed on
   origin/next; the `map` offsets kept the old trip).
+## panelstudio: world panels' sections never fold (and never lose a header); AD's knights in the Armour Studio; flies after the toolgun's Remove (branch agent/panelstudio, 2026-12-05)
+
+His notes of 2026-12-05 (A, B, C).
+- **A, the Next Run panel's vanishing sections (cause):** a fit world panel's view (vr_worldui.cpp viewOf ->
+  menu::worldContent) is cut to the boxes the page notes as it draws (noteWorldRow): the title and the rows did, a
+  section's header never did. With every Next Run section folded (his vr_menu_folded had all four) only "Next Run" was
+  noted, so the panel shrank to its name and the headers fell outside its view: not drawn, not clickable, no way to
+  unfold; a folded section below the last open row was cut off the same way. Fixed in the shared code: a header notes
+  its box too (WorldRows::centred: like the title, left out of the rows' middle so it cannot drift), so no folding
+  page on a world panel can lose a header.
+- **A, non-collapsible on world panels:** `foldsOn(page)` is false on a world panel (vr_menu.cpp): headers drawn as plain
+  titles (no arrow), not a place for the cursor, no fold input; vr_menu_folded's entries for the page ignored there (the
+  filter's world/menu re-marking applies the folds per context), so his saved folds hide nothing; the menu's fold
+  animation of the same page is left alone there (rowOpen, stepFolds). The settings pages and the main menu keep folding.
+- **B, AD's death guard and crossbow knight in the Armour Studio:** QC VR_ArmourStudio_Spawn (Quake/game/
+  vr_armourstudio.cpp) refused every kind from VR_AM_COUNT (4), so subjects 5 and 6 were never made ("armourstudio: no
+  Death Guard made"). It now refuses only kind < 0; VR_StudioSubject's own check decides (AD's kinds only while AD's
+  data is mounted). Without AD's data the console now says so ("Arcane Dimensions' data not loaded, vr_ad_mounted 0").
+- **C, flies after the toolgun's Remove:** not from the removal. QC VR_Toolgun_Remove -> VR_Scene_Remove is a plain
+  remove (no death, no corpse); a living monster removed leaves no swarm, a corpse removed takes its swarm with it (0.3 s
+  after it stops being sent, when its place is in sight). The flies he saw came from a real kill: the corpse (after the
+  delay) or its gibs (vr_amb_flies_gibs). No change.
+- **Tests:** vr_runpanel_test now runs with his folds (every Next Run section folded): VR 18/0, flat 18/0 (old code:
+  11/3, the panel 68 x 22 units, no rows found). `vr_armourstudio_spawn_test` (Debug > Tests "Armour Studio: Every
+  Subject Test"): every subject made, its model the kind's: 11/0 (AD loaded; the kit's bases all have AD, so the
+  without-AD case is untested beyond reading). vr_amb_flies_test: + a living monster and a corpse removed with the
+  toolgun, no flies where they were: 14/0. menu_layout_test 2/0, menu_quick_test 2/0, vr_menu_filter_test 32/0,
+  vr_beaststudio_test 47/0; vr_menu_main_test flat 39/2, the same 2 failures on origin/next (big letters, Continue's
+  title: the base's data).
+- **Proof:** C:/OHWorkspace/qvr-kit/review/panelstudio/nextrun_folds_before_after.png (flat and VR, his folds: before
+  only "Next Run", after every section open, headers plain).
+## keycaps: keyboard keys in texts drawn as keycaps, mouse buttons with their icon (branch agent/keycaps, 2026-12-05)
+
+His notes (2026-12-05): keyboard keys named in the world texts in a little key border instead of apostrophes; a mouse
+button keeps its words ("Mouse 4") and gets the icon of that button.
+- **Where keys come from**: only msgtokens' `{key:}` (the tutorial's flat wordings, centre prints): `appendKey`
+  (vr_msgtokens.cpp) now writes a keyboard key as `{cap:<LABEL>}` and a mouse button as `{btn:mouse<n>}<words>`
+  (mouse1..mouse5, mousewheelup, mousewheeldown; "Left Click", "Mouse 4", "Wheel Up"...). Both as wide as the quoted
+  name was ('G' = 3 columns, 'Mouse 4' = icon 2 + 7): no text rewraps, the tutorial map unchanged. No apostrophes
+  around a key left anywhere (grep: no other string quotes a key; vrtutorial_gen.py's width placeholder too).
+- **Keycap token** (vr_ctrlicons.hpp/.cpp): `{cap:<label>}` (up to 16 chars, `{cap:}}` the } key), laid out as
+  " <label> " with a `Cap` (line, column, columns) in `Shown`; `capRects` gives the strokes (a border 3 units in from
+  the room's ends, 2.75 over and under the line, cut corners, a deeper lower lip and a dim line over it: raised).
+  Not an icon: shown whatever vr_ctrlicons is. Renderers: the boards' and tip screens' CRT images (drawBoardImage, in
+  the text's phosphor, dimmed so the CRT glow does not flood the label; a line with a cap or a mouse icon gets 3 font
+  pixels more above and below: text3d `pageLines`/`pageTop`/`pageRows`, so the board is that much taller), the
+  centre print (VR_ExpandMessageTokens marks a cap \1 label \2 in the same room: SCR_DrawCenterString draws it,
+  VR_DrawKeyCap2D) and the visor's / headset's centre popup (visorCenter). Plain renderers (vr_worldtext_crt 0, the
+  hologram: unmarked/plain) show the label alone. The overlay texts (VR Calibration's) lay it out but draw no border
+  (they never name a key).
+- **Mouse glyphs**: quakevr/gfx/vr/glyphs/drawn_mouse_{left,right,middle,m4,m5,wheelup,wheeldown}.png, drawn by
+  make_controller_art.py (`--mouse-only` writes just these) in the drawn glyphs' style (light body, bold dark outline,
+  the button dark; 4 and 5 on the left side, the wheel's turn an arrow). `bindsetup::buttonGlyph` gives them on any
+  device; `bindsetup::mouseGlyphId(key)`. On the boards a mouse icon is 1.9 characters (`tallIconSize`, a cap's height).
+- **Bindings reminder** (flat): a mouse key's row shows its icon then its cap (`BindPanelRow::icons`; main menu panel
+  vr_menuui.cpp and the holster panel vr_gadget_holster.inc); the main menu's caps a pixel border all round and 0.2
+  letter above and below the letters (widths as before: bindpanel_test's letter size kept).
+- **Big font**: no text in it names a key (menu titles and labels): nothing to do.
+- **Tests**: vr_ctrlicons_test flat 32/0, VR 36/0 (+11: caps' layout, plain/marked/unmarked, broken tokens, the mouse
+  glyphs on a keyboard, a Quest 3 and a pad); ctrlicons_test.sh 6/0; vr_msgtokens_test flat 14/0 (keys as `{cap:}`,
+  the centre print's marks, +attack on the left button "{btn:mouse1}Left Click", no key in apostrophes on the tips;
+  it leaves a centre print with caps up for a screenshot); bindpanel_test 39/0.
+- **Pictures** (worktree scratch/): keycaps_before_after.png (flat: LESSON 1 and LESSON 6 boards, the main menu's
+  reminder, before left / after right; the visor centre print; the mouse glyphs), keycaps_after_vr.png (VR LESSON 6:
+  pixel-identical to before, the headset wordings name no keys). Shots from the low-impact 960x540 mode.
+- **Open**: the 2D centre print and the visor popup keep Quake's 8-unit line pitch, so a cap on a multi-line centre
+  print reaches into the lines next to it (centre prints with keys are one line today).
+- **keycaps2** (branch agent/keycaps2; his words 2026-12-05: "the rectangle is a bit too glowy"): on the boards' and
+  tips' CRT images the cap is now an engraved frame darker than the face (text3d `capInk`: face x 0.4-0.7 by stroke),
+  so the CRT glow (from the bright strokes) leaves it quiet and the label keeps the text's own look; the visor's centre
+  popup draws its frame at 0.55 of the old weight. A centre print keeps a mouse button's icon: `marked()` writes
+  iconMark (\3) and a code ('1' + its index in markedIds) in the icon's 2 columns, `markedIcon(code)`;
+  SCR_DrawCenterString draws it (VR_DrawMarkedIcon2D), the visor/headset popup in the text's colour, the hologram
+  drops it (unmarked). Tests: vr_ctrlicons_test flat 35/0, VR 39/0 (+3: the mark kept, its picture, unmarked);
+  ctrlicons_test.sh 6/0; vr_msgtokens_test flat 14/0; bindpanel_test 39/0. Pictures (worktree scratch/):
+  keycaps2_before.png, keycaps2_after.png (1:1 board, visor centre print, reminder; the board 3x).

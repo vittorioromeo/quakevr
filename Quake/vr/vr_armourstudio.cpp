@@ -466,7 +466,10 @@ void spawnSubject()
             }
         }
     }
-    Con_Printf(num ? "armourstudio: a %s ahead (entity %d)\n" : "armourstudio: no %s made (a map with you in it needed)\n",
+    const bool adMissing = (kind == subjectAdGuard || kind == subjectAdCrossbow) && !vr_ad_mounted.value;
+    Con_Printf(num         ? "armourstudio: a %s ahead (entity %d)\n"
+               : adMissing ? "armourstudio: no %s made (Arcane Dimensions' data not loaded, vr_ad_mounted 0)\n"
+                           : "armourstudio: no %s made (a map with you in it needed)\n",
                subjectLabel(kind),
                num);
 }
@@ -1932,10 +1935,121 @@ void beastTest_f()
     bt.step = 1;
 }
 
+// ---- vr_armourstudio_spawn_test (panelstudio, his note of 2026-12-05: "I cannot seem to spawn a death guard or
+// crossbow knight from AD in the armor studio window"): every subject picked in turn and put ahead of you, as the
+// window's Kind does (keepSubject): each made, its model the kind's (AD's two: their armed models, made as they load,
+// vr_monstermods.cpp VR_AdArmedModelFile); with AD's data not loaded (vr_ad_mounted 0) AD's two not made, said so; the
+// player's kind puts nobody there. Each subject waits on its own spawn (a safety net: FAIL "timed out"). Ends
+// "armourspawn: N passed, M failed". ----
+constexpr const char* spawnTestName   = "armourspawn";
+constexpr int         spawnTestFrames = 72 * 5; // frames a subject may take (a safety net)
+
+struct SpawnTest
+{
+    bool           on{false};
+    int            subject{0};
+    int            frames{0};
+    float          kindWas{0.f};
+    testkit::Tally tally;
+};
+SpawnTest spawnTest; // seat-shared: the Armour Studio's (seat 1's editor tool)
+
+// The model a subject is drawn with (nullptr: the player's kind, nobody put there).
+[[nodiscard]] const char* subjectModel(int subject)
+{
+    constexpr const char* humanModels[] = {"progs/vrgrunt.mdl", "progs/vrenforcer.mdl", "progs/vrknight.mdl", "progs/vrhknight.mdl"};
+    if (subject >= 0 && subject < static_cast<int>(countof(humanModels)))
+    {
+        return humanModels[subject];
+    }
+    if (subject == subjectAdGuard || subject == subjectAdCrossbow)
+    {
+        return adModels[subject - subjectAdGuard];
+    }
+    const int beast = beastOf(subject);
+    return beast >= 0 ? beastarmour::kindModel(beast) : nullptr;
+}
+
+void spawnTestEnd()
+{
+    spawnTest.on = false;
+    Cvar_SetValueQuick(&vr_armourstudio_kind, spawnTest.kindWas);
+    Cbuf_AddText("vr_armourstudio_close\n");
+    spawnTest.tally.verdict(spawnTestName);
+}
+
+void spawnTestFrame()
+{
+    SpawnTest& t = spawnTest;
+    if (!t.on)
+    {
+        return;
+    }
+    const char* label = subjectLabel(t.subject);
+    if (st.subjectKind != t.subject)
+    {
+        if (++t.frames > spawnTestFrames)
+        {
+            t.tally.check(false, spawnTestName, va("%s: timed out (not picked up by the studio)", label));
+            spawnTestEnd();
+        }
+        return;
+    }
+    const char* want    = subjectModel(t.subject);
+    const bool  ad      = t.subject == subjectAdGuard || t.subject == subjectAdCrossbow;
+    const bool  mounted = vr_ad_mounted.value != 0.f;
+    const char* model   = "";
+    if (st.subject && sv.active)
+    {
+        const progs::ServerVm vm;
+        const edict_t*        e  = progs::edictAt(st.subject);
+        const int             mi = e ? static_cast<int>(e->v.modelindex) : 0;
+        model                    = mi > 0 && mi < MAX_MODELS && sv.models[mi] ? sv.models[mi]->name : "";
+    }
+    if (!want)
+    {
+        t.tally.check(st.subject == 0, spawnTestName, va("%s: nobody put there (you are the subject)", label));
+    }
+    else if (ad && !mounted)
+    {
+        t.tally.check(st.subject == 0, spawnTestName, va("%s: not made without AD's data (vr_ad_mounted 0)", label));
+    }
+    else
+    {
+        Con_Printf("%s: %s: entity %d, %s\n", spawnTestName, label, st.subject, model[0] ? model : "(none)");
+        t.tally.check(st.subject != 0 && !ZA_STRCMP(model, want),
+                      spawnTestName,
+                      va("%s made ahead of you, drawn with %s (%s)", label, want, model[0] ? model : "none made"));
+    }
+    if (++t.subject >= subjectCount())
+    {
+        spawnTestEnd();
+        return;
+    }
+    t.frames = 0;
+    Cvar_SetValueQuick(&vr_armourstudio_kind, static_cast<float>(t.subject));
+}
+
+void spawnTest_f()
+{
+    if (!sv.active)
+    {
+        Con_Printf("%s: a map with you in it needed\n", spawnTestName);
+        return;
+    }
+    spawnTest         = SpawnTest{};
+    spawnTest.on      = true;
+    spawnTest.kindWas = vr_armourstudio_kind.value;
+    Con_Printf("%s: started (AD's data %s)\n", spawnTestName, vr_ad_mounted.value != 0.f ? "loaded" : "not loaded");
+    Cvar_SetValueQuick(&vr_armourstudio_kind, 0.f);
+    Cbuf_AddText("vr_armourstudio\n");
+}
+
 void testFrame()
 {
     beastTestFrame();
     cloneTestFrame();
+    spawnTestFrame();
     if (test.step == 2)
     {
         testStep2();
@@ -1959,6 +2073,7 @@ void init()
     Cmd_AddCommand("vr_armour_test", armourstudioTest_f);
     Cmd_AddCommand("vr_armourstudio_clone_test", cloneTest_f);
     Cmd_AddCommand("vr_beaststudio_test", beastTest_f);
+    Cmd_AddCommand("vr_armourstudio_spawn_test", spawnTest_f);
     Cmd_AddCommand("vr_armourstudio_anim_info",
                    []
     {
