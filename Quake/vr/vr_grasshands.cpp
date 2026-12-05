@@ -79,6 +79,7 @@ struct GrassHands
     HandPoints hand[2];
     double     time{-1.0}; // cl.time of the points (stale: not splatted)
     int        lastShapes{0};
+    bool       alsoWanted{false}; // (ambmoss: the moss reads the points, the grass off)
 };
 
 // seat-shared: the local player's hands as last posed (one pair of hands per client).
@@ -526,7 +527,8 @@ void frame(const hands::State& s, const view::ViewEntity weapon[2])
     testStep();
     const double now = cl.time;
     const float  dt  = static_cast<float>(now - st.time);
-    const bool on = s.valid && vr_grass.value != 0.f && vr_grass_interact.value != 0.f && vr_grass_hand_radius.value > 0.f;
+    const bool   on  = s.valid && (st.alsoWanted || (vr_grass.value != 0.f && vr_grass_interact.value != 0.f)) &&
+                       vr_grass_hand_radius.value > 0.f;
     for (int h = 0; h < 2; ++h)
     {
         HandPoints& hp  = st.hand[h];
@@ -627,6 +629,38 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_grass_hand_test", test_f);
     Cmd_AddCommand("vr_grass_hand_info", info_f);
+}
+
+void alsoWanted(const bool on)
+{
+    st.alsoWanted = on;
+}
+
+int handPoints(const int hand, float* at, float* radius, float* vel, const int room, float* heldA, float* heldB, int& weaponSlot)
+{
+    weaponSlot = -2;
+    if (hand < 0 || hand > 1 || st.time < 0.0 || cl.time - st.time > 0.1 || cl.time < st.time)
+    {
+        return 0;
+    }
+    const HandPoints& hp = st.hand[hand];
+    const int         n  = za::min(hp.count, room);
+    for (int i = 0; i < n; ++i)
+    {
+        for (int k = 0; k < 3; ++k)
+        {
+            at[i * 3 + k]  = hp.pts[i].at[k];
+            vel[i * 3 + k] = hp.pts[i].vel[k];
+        }
+        radius[i] = hp.pts[i].radius;
+    }
+    for (int k = 0; k < 3; ++k)
+    {
+        heldA[k] = hp.heldA[k];
+        heldB[k] = hp.heldB[k];
+    }
+    weaponSlot = hp.holds ? hp.weaponSlot : -2;
+    return n;
 }
 
 } // namespace qvr::grass::grasshands

@@ -89,6 +89,7 @@ struct Shares
     float follow{0.f};
     float charge{0.f}; // the wind-up's charge (its share of the full wind-up): drawn further back
     float guide{0.f};  // the other hand, free, guiding the throw (forward, its palm away, open: vr_flat_throw_guide_*)
+    bool  guided{false};  // ... it guided last frame (its return's first frame: flathand::gripTakesBack)
     float grabReach{0.f}; // Grab / Pull (H): brief forward reach-out animation
     float grabHold{0.f};  // Grab / Pull (H): comfortable forward hold-out pose while carrying a 2H crate or ragdoll
     float grabPulse{0.f}; // remaining seconds of the brief reach-out pulse
@@ -552,7 +553,14 @@ void frame(bool on)
         const bool wantHold  = gs().grabHeld[h] && gs().grabHoldPose;
         step(a.grabReach, wantReach, grabUp, grabDown, t);
         step(a.grabHold, wantHold, grabUp, grabDown, t);
-        step(a.guide, guides && h == guider, secs(vr_flat_throw_wind_time), secs(vr_flat_throw_back_time), t);
+        // (flathandpress2: back onto a two-handed grip, the guide held while the grip takes the hand under it, then
+        // straight from the guide's pose to the grip: flathand::gripTakesBack.)
+        const bool guiding = guides && h == guider;
+        if (guiding || a.guide <= 0.f || !flathand::gripTakesBack(h, a.guided))
+        {
+            step(a.guide, guiding, secs(vr_flat_throw_wind_time), secs(vr_flat_throw_back_time), t);
+        }
+        a.guided           = guiding;
         const int   mine   = gs().ph[h]; // (this hand's own grenade phase, 0 none)
         const bool  throws = throwPhase != 0 &&
                              h == gs().throwHand; // (the other hand of a thing held in both goes with it: apply)

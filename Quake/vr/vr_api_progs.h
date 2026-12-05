@@ -195,6 +195,9 @@ extern "C"
                                                      // (VR_PortalToss): it meets its owner (Quake's owner rule off)
     void VR_PhysicsFrameEnd(void); // end of SV_Physics's entity loop: Box3D's world steps (vr_box3d.cpp)
     int VR_PushSkips(struct edict_s* ent); // SV_PushMove: nonzero for an entity it must not move (a Box3D body: lifts carry it by contact)
+    // flathandpress2: nonzero when player `player` walking into button `button` must not press it (SV_Impact): a flat
+    // hand reaches for it and presses it itself (vr_flatpress.cpp claims).
+    int  VR_FlatPressClaims(struct edict_s* player, struct edict_s* button);
     void VR_PlayerBumps(struct edict_s* ent,
                         struct edict_s* other,
                         const float* normal); // SV_FlyMove, a move stopped by a plane of `other`: a player walking into

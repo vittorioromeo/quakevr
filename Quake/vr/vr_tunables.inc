@@ -2169,6 +2169,12 @@ QVR_TUNABLE(vr_flat_press_open, "1") // how open the hand is, 0..1 (1: the finge
 QVR_TUNABLE(vr_flat_press_off, "1") // 1: the main hand busy, the off hand presses; 0: the main hand only
 QVR_TUNABLE(vr_flat_press_2h, "1") // 1: a weapon held in both hands, its grip's hand lets go of it and presses; 0 not
 QVR_TUNABLE(vr_flat_press_hand_only, "1") // 1: a button a hand reaches for is pressed by the hand alone (the body's touch waits); 0: the body's touch too
+QVR_TUNABLE(vr_flat_press_center, "1") // 1: the palm aimed at the button face's middle (an automatic correction under the offsets); 0: at the face's point nearest the shoulder
+QVR_TUNABLE(vr_flat_press_center_max, "16") // units the automatic correction moves the palm along the face (left/right/up/down) at most
+QVR_TUNABLE(vr_flat_press_cross, "4") // units the reaching hand may go past the body's middle (the arm's IK kept sane), at most
+QVR_TUNABLE(vr_flat_press_switch_margin, "6") // degrees nearer the view's middle another button must be to take the hand from the one it has (hysteresis)
+QVR_TUNABLE(vr_flat_press_switch_time, "0.15") // seconds the hand takes from one button to the next
+QVR_TUNABLE(vr_flat_regrip_wait, "0.3") // seconds at most a hand's pose (button, panel, force grab, throw guide, swim) waits on its way out while a two-handed grip takes the hand back under it (it then goes straight to the grip); 0: no wait; below 0: the old way (out to the side first, then the grip)
 // Flatscreen > Front Kick (vr_flatkick.cpp, the game's VR_FlatKick in vr_melee_bash.cpp; flatkick, his words 2026-12-01:
 // "Make every aspect of the feature customizable/tunable, including timing for the various parts of the animation and
 // the effect on the camera and other limbs"). The parts' times and curves, the leg, the trunk, the hands, the view, the
@@ -3648,6 +3654,28 @@ QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the 
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)
+QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
+QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
+QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)
+QVR_TUNABLE(vr_moss_spacing, "14") // units between clumps along a lip at density 1 (before the clumps left out)
+QVR_TUNABLE(vr_moss_edge, "28") // units in from a lip the clumps grow (most near it)
+QVR_TUNABLE(vr_moss_inner, "0.05") // clumps across a ceiling away from its lips, a share of a lip's
+QVR_TUNABLE(vr_moss_roots, "1") // roots' share, times the texture's (dirt and rock mostly roots, brick and stone mostly moss)
+QVR_TUNABLE(vr_moss_width, "0.9") // units: a strand's half width at its root
+QVR_TUNABLE(vr_moss_green, "0.6") // 0..1: moss coloured toward a dark moss green (0: the face's own colour)
+QVR_TUNABLE(vr_moss_bright, "1") // brightness, times
+QVR_TUNABLE(vr_moss_texel, "1.5") // units: its texels' size (Quake's chunky look; 0 smooth)
+QVR_TUNABLE(vr_moss_sway, "1") // the wind's sway, times the grass's wind (Grass Wind)
+QVR_TUNABLE(vr_moss_push, "1") // how far bodies push it aside, times
+QVR_TUNABLE(vr_moss_push_you, "16") // units: your body's push round it (monsters: their size's)
+QVR_TUNABLE(vr_moss_push_hand, "1") // your hands' and what they hold: times the grass's hand radius (vr_grass_hand_radius)
+QVR_TUNABLE(vr_moss_cut, "1") // 1: a blade swung through a strand cuts it (the piece falls)
+QVR_TUNABLE(vr_moss_cut_speed, "80") // units/s: a blade moving slower than this pushes the strands, faster cuts them
+QVR_TUNABLE(vr_moss_burn, "1") // 1: explosions and flames burn the strands near them (the burn stays)
+QVR_TUNABLE(vr_moss_burn_blast, "110") // units: an explosion burns the strands this near it
+QVR_TUNABLE(vr_moss_burn_flame, "28") // units: a flame (burning bodies and crates, torches, fireballs) burns the strands this near its top
+QVR_TUNABLE(vr_moss_budget, "1") // ms a frame the strands may take to grow round you as you move (the chunks nearest you at once)
+QVR_TUNABLE(vr_moss_chunk_max, "6000") // strands a 256-unit chunk holds at most
 
 // Graphics > Recording - Spectator Camera (specthird, his note vrtesthall_2026-12-05_02-56-57)
 QVR_TUNABLE(vr_spectator_third_probe, "8") // units: third person: the spectator camera keeps this far off walls (its sweep's ball)

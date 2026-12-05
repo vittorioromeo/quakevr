@@ -3003,6 +3003,17 @@ QVR_CVAR(vr_grass_mark_low, "0", CVAR_NONE)                 // Debug > Grass > T
 QVR_CVAR(vr_grass_mark_density, "1", CVAR_NONE)             // Debug > Grass: the aimed texture's density, times
 QVR_CVAR(vr_grass_mark_height, "1", CVAR_NONE)               // Debug > Grass: the aimed texture's blade height, times
 QVR_CVAR(vr_grass_mask_show, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's grout mask shown in the world (dots on its line texels round where you aim)
+// Hanging moss and roots (ambmoss, vr_amb_moss.cpp): strands under ledges, ceilings, arch lips and beams of rock, brick,
+// wood and dirt textures. Options > Display and Graphics > Ambient > Hanging Moss: 0 Off, 1 Low, 2 Medium, 3 High
+// (density, length, distance). Off on Quest standalone (#ifdef __ANDROID__).
+#ifdef __ANDROID__
+#define QVR_MOSS_DEFAULT "0"
+#else
+#define QVR_MOSS_DEFAULT "2"
+#endif
+QVR_CVAR(vr_moss, QVR_MOSS_DEFAULT, CVAR_ARCHIVE)            // hanging moss and roots: 0 Off, 1 Low, 2 Medium, 3 High
+#undef QVR_MOSS_DEFAULT
+QVR_CVAR(vr_moss_show, "0", CVAR_NONE)                       // Debug > Ambient > Moss: strands tinted by kind (moss green, roots orange, falling pieces red)
 QVR_CVAR(vr_positional_damage, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_hit_head_priority, "1", CVAR_ARCHIVE | QVR_RULE)      // where the contacted point lies in more than one body zone, the head's zone decides it (0: the limb/leg zones claim it first)
 QVR_CVAR(vr_headshot_sound, "1", CVAR_ARCHIVE | QVR_OWN)      // volume of the tick on a headshot (0 off)
