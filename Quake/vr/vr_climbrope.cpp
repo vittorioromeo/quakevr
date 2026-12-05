@@ -96,6 +96,7 @@
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -1603,6 +1604,95 @@ void layMonkey(Rope& r, float h)
     }
 }
 
+// (chaincap) The over-the-top cap's trace (vr_chain_ride_test turns it on): each rider step in the band under the cap,
+// his weight's height under it and its vertical speed; the largest speed change a step made there (beyond gravity's),
+// and what the hard stop at the cap took off.
+struct CapTrace
+{
+    bool        on{false}, print{false};
+    const Rope* rope{nullptr}; // the rope last traced (its vz below is that rope's)
+    float       vz{0.f};       // its last step's vertical speed, units/s
+    int         steps{0};      // steps in the band
+    int         entries{0};    // swings that came into it
+    bool        inBand{false};
+    float       nearest{1e9f}; // the closest his weight came under the cap, units
+    float       stepMost{0.f}; // the largest |vz change - gravity's| a step in the band made, units/s
+    float       stopMost{0.f}; // the most upward speed the hard stop took off, units/s
+    int         stops{0};      // steps the hard stop moved him
+    int         frame{0};      // the ride test's frame (set by it), for the prints
+};
+CapTrace capTrace;                  // seat-shared: a test's state
+constexpr float capTraceDeg = 25.f; // degrees under the cap the trace measures (whatever vr_rope_top_band: before/after)
+
+// A rider's step traced (layRider, after its moves): in the measured band, the step's vertical speed change beyond
+// gravity's (a smooth swing: a few units/s; the hard stop: his whole rise at once).
+void capTraceStep(const Rope& r, float h)
+{
+    CapTrace&    c        = capTrace;
+    const Rider& rd       = r.rider;
+    const float  vz       = (rd.bob.z - rd.bobPrev.z) / h;
+    const float  len      = za::max(glm::distance(rd.bob, r.top), riderTopGap + 1.f);
+    const float  left     = r.top.z - rd.bob.z - riderTopGap;
+    const float  capAngle = za::acos(riderTopGap / len);
+    const float  band     = len * za::cos(za::max(capAngle - glm::radians(capTraceDeg), 0.f)) - riderTopGap;
+    const bool   in       = c.rope == &r && left < band;
+    if (in)
+    {
+        const float step = za::fabs(vz - c.vz + sv_gravity.value * h);
+        c.steps++;
+        c.entries += c.inBand ? 0 : 1;
+        c.stepMost = za::max(c.stepMost, step);
+        c.nearest  = za::min(c.nearest, left);
+        if (c.print)
+        {
+            const float angle = glm::degrees(za::acos(za::clamp((r.top.z - rd.bob.z) / len, -1.f, 1.f)));
+            Con_Printf("captrace %d: angle %.2f (cap %.2f) under the cap %.2f vz %.1f speed %.1f step %.1f\n",
+                       c.frame,
+                       angle,
+                       glm::degrees(capAngle),
+                       left,
+                       vz,
+                       glm::length(rd.bob - rd.bobPrev) / h,
+                       step);
+        }
+    }
+    c.inBand = in;
+    c.rope   = &r;
+    c.vz     = vz;
+}
+
+// (chaincap, the open item of ropecut3) The cap eased: his rise slowed over the band of his swing under it
+// (vr_rope_top_band degrees), so a swing pumped up to it tops out without a stop. Under the cap by `left` units of a
+// band `band` units high, his upward speed is kept as (left/band)^(1/soft) would have it: each step scales it by
+// exp(-k w v h / left) (k = 1/soft, w a smoothstep over the band so the resistance itself rises from nothing). As
+// `left` goes to 0 the factor goes to 0 faster than he closes in: he never reaches the cap (gravity takes him back),
+// and the slowing (k w v^2 / left, v ~ left^k) fades out at it instead of jumping. Returns the factor for his
+// vertical speed (1: outside the band, or falling).
+[[nodiscard]] float topEase(float len, float under, float vzUp, float h)
+{
+    const float bandDeg = za::min(vr_rope_top_band.value, 85.f);
+    if (bandDeg <= 0.f || vzUp <= 0.f || len <= riderTopGap + 1.f)
+    {
+        return 1.f;
+    }
+    const float capAngle = za::acos(riderTopGap / len); // from straight down
+    const float from     = za::max(capAngle - glm::radians(bandDeg), 0.f);
+    const float band     = len * za::cos(from) - riderTopGap; // the band's height, up to the cap
+    const float left     = under - riderTopGap;
+    if (band <= 1e-3f || left >= band)
+    {
+        return 1.f;
+    }
+    if (left <= 1e-3f)
+    {
+        return 0.f;
+    }
+    const float s = 1.f - left / band;
+    const float w = s * s * (3.f - 2.f * s);
+    const float k = 1.f / za::clamp(vr_rope_top_soft.value, 0.25f, 4.f);
+    return za::exp(-k * w * vzUp * h / left);
+}
+
 // A step of a rider: his bob swung round the top (gravity, the pump; never further than its radius: the rope pulls, it
 // doesn't push), then the pieces above his lowest hand laid on the line from the top through it, pinned for the step (a
 // pinned rope's rider doesn't swing).
@@ -1632,6 +1722,11 @@ void layRider(Rope& r, float h)
                 pump = glm::vec3{0.f};
             }
         }
+        // (chaincap) Near the over-the-top cap below, his rise slowed smoothly (topEase) instead of stopped at it.
+        if (!rideSlackKept && v.z > 0.f)
+        {
+            v.z *= topEase(za::max(glm::distance(rd.bob, r.top), 1.f), r.top.z - rd.bob.z, v.z / h, h);
+        }
         rd.bobPrev           = rd.bob;
         const glm::vec3 from = rd.bob;
         rd.bob += v + (glm::vec3{0.f, 0.f, -sv_gravity.value} + pump) * (h * h);
@@ -1642,17 +1737,27 @@ void layRider(Rope& r, float h)
         }
         // (ropecut3, his VR note 2026-12-05 03:03) Pumped over the top: his weight swung above the top rode a rigid
         // circle on, the line from the top rising through the winch housing (wrapped round it) and the tail laid up on
-        // the roof's trusses, bunched. A chain only pulls: his swing rises no higher than riderTopGap under the top,
-        // its rise there stopped (the chain slack an instant: he falls back inside its circle, as a swing pumped to
-        // the horizontal jerks).
+        // the roof's trusses, bunched. A chain only pulls: his swing rises no higher than riderTopGap under the top.
+        // (chaincap) With the band (topEase) he never gets here; this stays as the guard (and is the whole of it
+        // with vr_rope_top_band 0: his rise stopped at once, the jerk ropecut3 left open).
+        const float stopVz = (rd.bob.z - rd.bobPrev.z) / h;
         if (const float most = r.top.z - riderTopGap; !rideSlackKept && rd.bob.z > most)
         {
             rd.bob.z     = most;
             rd.bobPrev.z = za::max(rd.bobPrev.z, most);
+            if (capTrace.on)
+            {
+                capTrace.stops++;
+                capTrace.stopMost = za::max(capTrace.stopMost, stopVz - (rd.bob.z - rd.bobPrev.z) / h);
+            }
         }
         // (chaincollide) His weight doesn't swing into the world (a hole's side, the floor round it): stopped at it,
         // its speed into it gone (the line to it is bent round the edge below; the body's own blocks move it back too).
         bobStopped(rd, from);
+        if (capTrace.on)
+        {
+            capTraceStep(r, h);
+        }
     }
     // (chaincollide) His line through the world (a hole's rim, a ledge's lip between the top and him): bent round its
     // edge, the bob held within the rest of its radius of it (it swings round the edge, as a chain over a lip does).

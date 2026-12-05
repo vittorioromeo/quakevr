@@ -25064,6 +25064,34 @@ gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashe
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
 
+## chaincap: the over-the-top swing cap eased, no stop at the top (branch agent/chaincap, 2026-12-05)
+
+Closes ropecut3's open item ("the cap is a hard height: a swing pumped right up to it stops rising abruptly").
+- **What** (vr_climbrope.cpp topEase, layRider): over the last `vr_rope_top_band` (tunable, 25) degrees of a rider's
+  swing under the cap (riderTopGap, 4 units under the chain's top), his upward speed is scaled each step by
+  exp(-k w v h / left) (`left` the height still under the cap, k = 1 / `vr_rope_top_soft` (tunable, 1; 0.25-4), w a
+  smoothstep across the band, so the resistance itself rises from nothing). His rise then goes as (left/band)^k: he
+  never reaches the cap, the slowing fades out at the top instead of jumping, and gravity takes him back. Falling,
+  or outside the band, nothing changes. Lower soft: slowed sooner, lower in the band; over 2 the last of it gets abrupt.
+  ropecut3's hard stop stays as the guard (the whole of it with band 0); `off` (rideSlackKept) skips both, as before.
+  Rows: Debug > Tunables, "Rope Swing Top Band" / "Rope Swing Top Softness".
+- **Trace and check** (vr_climbrope_ridetest.inc, capTrace): vr_chain_ride_test traces each rider step in the last 25
+  degrees under the cap (the same window whatever the band): the largest change of the vertical speed a step makes
+  beyond gravity's, and what the hard stop takes off; the summary line "the top cap: ..." and a check (when a swing came
+  near it): step <= 40 units/s, hard stop <= 10. `vr_chain_ride_test 1 60 captrace` prints every step (angle from
+  straight down, the cap's angle, height under the cap, vz, speed, step).
+- **Trace, seed 1** (the only seed whose swing reaches the top; frames ~991-1010, two steps a frame):
+  before (`tune vr_rope_top_band 0`): vz +475 at 64 degrees, +350 at 87.7 degrees 1.2 under the cap, then 0 in one
+  step at 88.2 degrees (the hard stop: 343.7 units/s taken off, step 344.1; the check FAILs);
+  after (25, 1): +475 at 64, +389 at 74, +311 at 78, +202 at 81.4, +103 at 83.9, +44 at 85.0, +5 at 85.4 (6.3 under
+  the cap), then falling; the steps rise 0.5 -> 16.7 (at 79.4 degrees) -> 0.1, the hard stop never used. Seed 1 7/0.
+- **Tests** (fast mode, mock VR): vr_chain_ride_test 60 s seeds 1/2/3: 7/0 (shortest 0.649, laid closest 1.711), 6/0
+  (0.900 / 2.000), 6/0 (0.902 / 1.904; seeds 2 and 3 never come near the cap, so no cap check); rope_climb_test.sh all
+  17 plays pass; mp_ropes 7/2 (the known "B sees them swing after the server's push"). vr_rope_touch_test 26/0 and
+  vr_rope_cut_test 27/0, twice each, on this branch and on clean origin/next 834c4da7a alike. (A first run gave 11/1
+  and 22/1 on both: its script had `wait99999;toggleconsole;quit` after the test command, and that wait holds the
+  command buffer the tests drive the mock through, so they stall: run them as `map vrropes;wait30;<test>` with -QuitOn.)
+- **Open**: the feel in VR (band 25, soft 1: he tops out ~85 degrees, a few units short of level); tune live in Debug > Tunables.
 ## savefx: burnt and cut grass, moss burns and cuts, cobweb damage kept in saved games (branch agent/savefx, 2026-12-05)
 
 His words: "Yes please" to: burned and cut grass, moss and cobwebs aren't saved in savegames (after a load everything
