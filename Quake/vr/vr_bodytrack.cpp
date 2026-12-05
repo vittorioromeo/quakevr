@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "vr_backend.hpp"
+#include "vr_main.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_cvars.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
@@ -1663,6 +1664,8 @@ void restartTest_f()
     testNext(0);
 }
 
+void synthBody(TrackingState& t, bool under);
+
 } // namespace
 
 void synthesize(TrackingState& t)
@@ -1678,21 +1681,43 @@ void synthesize(TrackingState& t)
         replayFrame(t);
         return;
     }
-    if (vr_bodytrack_synth.value == 0.f)
+    if (vr_bodytrack_synth.value == 0.f || vr_bodytrack_synth.value >= 2.f)
     {
-        return;
+        return; // (2: synthesizeUnderHead, after a take's poses)
     }
+    synthBody(t, false);
+}
+
+void synthesizeUnderHead(TrackingState& t)
+{
+    const Backend* be = qvr::backend();
+    if (vr_bodytrack_synth.value >= 2.f && !vr_bodytrack_replay.string[0] && be && ZA_STRCMP(be->name(), "mock") == 0)
+    {
+        synthBody(t, true);
+    }
+}
+
+namespace
+{
+
+void synthBody(TrackingState& t, bool under)
+{
     const double t0 = Sys_DoubleTime();
     // A body standing where the mock's head stands (its eyes at the head's height), facing -z: forward f, right r, up u.
     const glm::vec3 f{0.f, 0.f, -1.f}, r{1.f, 0.f, 0.f}, u{0.f, 1.f, 0.f};
-    const float     eye = za::max(1.f, t.head.position.y);
-    const glm::vec3 floor{t.head.position.x, 0.f, t.head.position.z};
+    // liedown4: 2, the body hung under the head as it is, the head left where the take or the mock puts it
+    // (vr_motion_play drives it): the head's own axes are the whole body's, standing's lengths (vr_height_calibration).
+    // Lying face up, the body laid flat behind the head, as a tracker that reads it right would report it (Quest 3's
+    // through Virtual Desktop: the lying solve's case with a tracked body, vr_prone_situp_test's "tracked" steps).
+    const glm::quat hang = under ? t.head.orientation : glm::quat{1.f, 0.f, 0.f, 0.f};
+    const float     eye  = za::max(1.f, under ? vr_height_calibration.value : t.head.position.y);
+    glm::vec3       floor{t.head.position.x, 0.f, t.head.position.z};
     const float     scale  = units::bodyScale();
     const float     eyeFwd = vr_body_eye_forward.value * scale, eyeUp = vr_body_eye_up.value * scale;
     const float     hipH = 0.52f * eye, neckLen = 0.06f * eye;
     const float     spineLen = eye - hipH - neckLen - eyeUp; // the eyes at `eye` standing upright
 
-    const glm::quat tilt  = glm::angleAxis(glm::radians(vr_bodytrack_synth_roll.value), glm::cross(u, r)) *
+    const glm::quat tilt  = hang * glm::angleAxis(glm::radians(vr_bodytrack_synth_roll.value), glm::cross(u, r)) *
                             glm::angleAxis(glm::radians(vr_bodytrack_synth_pitch.value), glm::cross(u, f));
     const glm::quat chest = tilt * glm::angleAxis(glm::radians(vr_bodytrack_synth_twist.value), u);
     const glm::quat head  = chest * glm::angleAxis(glm::radians(vr_bodytrack_synth_neck.value), glm::cross(u, f));
@@ -1710,8 +1735,14 @@ void synthesize(TrackingState& t)
         raw.flags[j]    = raw.active ? POS_VALID | ROT_VALID | (seen ? POS_TRACKED | ROT_TRACKED : 0u) : 0u;
     };
 
-    const glm::vec3 hips = floor + u * (hipH - za::max(0.f, vr_bodytrack_synth_crouch.value));
-    const glm::vec3 up   = tilt * u;
+    const glm::vec3 up = tilt * u;
+    // (Under the head: the neck under the eyes by the head's own offsets, the hips the spine's length down the body.)
+    const glm::vec3 hips = under ? t.head.position - head * (f * eyeFwd + u * eyeUp) - head * (u * neckLen) - up * spineLen
+                                 : floor + u * (hipH - za::max(0.f, vr_bodytrack_synth_crouch.value));
+    if (under)
+    {
+        floor = hips - hang * (u * hipH); // (the standing floor in the body's frame: the generated legs reach it)
+    }
     set(Hips, hips, true);
     set(SpineLower, hips + up * (0.15f * spineLen), true);
     set(SpineMiddle, hips + up * (0.35f * spineLen), true);
@@ -1721,9 +1752,12 @@ void synthesize(TrackingState& t)
     set(Neck, neck, true);
     const glm::vec3 top = neck + head * (u * neckLen);
     set(Head, top + head * (u * 0.05f * eye), true);
-    const glm::vec3 eyes = top + head * (f * eyeFwd + u * eyeUp);
-    t.head.position      = eyes;
-    t.head.orientation   = head * t.head.orientation;
+    if (!under)
+    {
+        const glm::vec3 eyes = top + head * (f * eyeFwd + u * eyeUp);
+        t.head.position      = eyes;
+        t.head.orientation   = head * t.head.orientation;
+    }
 
     // The arms, as Meta's are: its own skeleton (vr_bodytrack_synth_shoulders, _upper_arm, _forearm times this body's
     // proportions: wider shoulders, longer arms than the avatar's), the shoulders off ours
@@ -1769,13 +1803,14 @@ void synthesize(TrackingState& t)
         }
 
         // The legs (generated: valid, not tracked): the feet under the hips, the knees forward, turned out.
-        const glm::vec3 hip      = hips + r * (sgn * 0.055f * eye) - u * (0.03f * eye);
-        const glm::vec3 ankleAt  = floor + r * (sgn * 0.07f * eye) + u * (0.045f * eye);
-        const glm::vec3 kneePole = glm::angleAxis(glm::radians(-sgn * vr_bodytrack_synth_knees.value), u) * f;
+        // (Under the head: in the body's frame, the head's.)
+        const glm::vec3 hip      = hips + hang * (r * (sgn * 0.055f * eye) - u * (0.03f * eye));
+        const glm::vec3 ankleAt  = floor + hang * (r * (sgn * 0.07f * eye) + u * (0.045f * eye));
+        const glm::vec3 kneePole = hang * (glm::angleAxis(glm::radians(-sgn * vr_bodytrack_synth_knees.value), u) * f);
         set(upperLeg(side), hip, false);
         set(lowerLeg(side), twoBone(hip, ankleAt, 0.245f * eye, 0.245f * eye, kneePole), false);
         set(ankle(side), ankleAt, false);
-        set(side == 0 ? BallL : BallR, ankleAt + f * (0.08f * eye) - u * (0.035f * eye), false);
+        set(side == 0 ? BallL : BallR, ankleAt + hang * (f * (0.08f * eye) - u * (0.035f * eye)), false);
     }
     if (vr_bodytrack_synth_broken.value > 0.f)
     {
@@ -1789,6 +1824,8 @@ void synthesize(TrackingState& t)
     submit(raw);
     st.placeSeconds += Sys_DoubleTime() - t0;
 }
+
+} // namespace
 
 void registerCommands()
 {
