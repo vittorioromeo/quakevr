@@ -155,6 +155,8 @@ vr_voice|0|Options - Player Appearance|Voice|Options > Player Appearance > Voice
 vr_voice_pitch|0|Options - Player Appearance|Voice Pitch|Options > Player Appearance > Voice Pitch
 vr_voice_formant|0|Options - Player Appearance|Voice Formants|Options > Player Appearance > Voice Formants
 |0|Options - Player Appearance|Hear Voice|Options > Player Appearance > Hear Voice
+vr_player_hue|0|Options - Player Appearance|Player Effects Colour|Options > Player Appearance > Player Effects Colour
+vr_player_clothes_colour|0|Options - Player Appearance|Clothes in Your Colour|Options > Player Appearance > Clothes in Your Colour
 vr_gloves|0|Options - Player Appearance|Gloves|Options > Player Appearance > Gloves
 vr_glove_hue|0|Options - Player Appearance|Glove Colour|Options > Player Appearance > Glove Colour
 vr_glove_thickness|0|Options - Player Appearance|Glove Thickness|Options > Player Appearance > Glove Thickness
@@ -6280,6 +6282,9 @@ vr_spectator_preview_width|2|Tunables|Preview: Widest|Advanced Settings > Debug 
 vr_spectator_preview_x|2|Tunables|Preview: Right|Advanced Settings > Debug > Tunables > Preview: Right
 vr_spectator_preview_y|2|Tunables|Preview: Up|Advanced Settings > Debug > Tunables > Preview: Up
 vr_spectator_preview_buttons|2|Tunables|Preview: Quick Buttons|Advanced Settings > Debug > Tunables > Preview: Quick Buttons
+vr_clothes_saturation|2|Tunables|Clothes: Saturation|Advanced Settings > Debug > Tunables > Clothes: Saturation
+vr_clothes_lightness|2|Tunables|Clothes: Lightness|Advanced Settings > Debug > Tunables > Clothes: Lightness
+vr_clothes_sat_floor|2|Tunables|Clothes: Saturation Floor|Advanced Settings > Debug > Tunables > Clothes: Saturation Floor
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode

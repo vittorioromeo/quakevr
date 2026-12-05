@@ -1511,6 +1511,16 @@ QVR_DENT_FUNCTIONS \
     "	vec3 dyed = min(col.rgb * (l / max(dot(col.rgb, vec3(0.299, 0.587, 0.114)), 0.02)), vec3(1.0));\n"                                                        \
     "	vec3 tinted = min(c * lt.x * col.rgb / max(max(col.r, max(col.g, col.b)), 0.02), vec3(1.0));\n"                                                           \
     "	return mix(c, mix(dyed, tinted, lt.y), col.a);\n"                                                                                                         \
+    "}\n"                                                                                                                                                       \
+    "vec3 HumHue(vec3 c, vec4 p, vec2 q) // clothhue2: a player's clothes, a hue shift: p x his hue (0..1), y his saturation's\n"                               \
+    "{ // factor (1 as made), z his lightness (0.5 as made), w the saturation's floor; q x the strength, y the lightness's factor\n"                            \
+    "	float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), l = (mx + mn) * 0.5;\n"                                                                 \
+    "	float s = (mx - mn) / max(1.0 - abs(2.0 * l - 1.0), 1e-4);\n"                                                                                             \
+    "	s = clamp(mix(p.w, 1.0, clamp(s, 0.0, 1.0)) * p.y, 0.0, 1.0);\n"                                                                                          \
+    "	float k = clamp(p.z * 2.0 - 1.0, -1.0, 1.0) * 0.85;\n"                                                                                                    \
+    "	l = clamp((k >= 0.0 ? l + (1.0 - l) * k : l * (1.0 + k)) * q.y, 0.0, 1.0); // (vr/vr_humlook.cpp humHue)\n"                                               \
+    "	vec3 h = clamp(abs(mod(p.x * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);\n"                                                                  \
+    "	return mix(c, l + (1.0 - abs(2.0 * l - 1.0)) * s * (h - 0.5), q.x);\n"                                                                                    \
     "}\n"
 
 // the skin's masked texels dyed (Recolor: vr/vr_humlook.cpp instanceRows; [3].x 0: none); [3].w the mask shown (the
@@ -1525,9 +1535,11 @@ QVR_DENT_FUNCTIONS \
     "			uint ri = uint(rt.y * rs.x + rt.x);\n"                                                                                                          \
     "			uint rk = (QVR_HUMMASK(uint(rm.x) - 1u + (ri >> 4u)) >> ((ri & 15u) * 2u)) & 3u;\n"                                                             \
     "			vec4 rl = instances[in_instance].Recolor[2];\n"                                                                                                 \
-    "			if (rk == 1u)\n"                                                                                                                                \
+    "			if (rk == 1u && rl.y < 0.0) // (a player's clothes: a hue shift, [1] its parameters)\n"                                                         \
+    "				result.rgb = HumHue(result.rgb, instances[in_instance].Recolor[1], vec2(instances[in_instance].Recolor[0].a, rl.x));\n"                        \
+    "			else if (rk == 1u)\n"                                                                                                                           \
     "				result.rgb = HumDye(result.rgb, instances[in_instance].Recolor[0], rl.xy);\n"                                                                  \
-    "			else if (rk == 2u)\n"                                                                                                                           \
+    "			else if (rk == 2u && rl.y >= 0.0)\n"                                                                                                            \
     "				result.rgb = HumDye(result.rgb, instances[in_instance].Recolor[1], rl.zw);\n"                                                                  \
     "			if (rm.w > 0.0 && rk != 3u)\n"                                                                                                                  \
     "				result.rgb = mix(result.rgb, rk == 1u ? vec3(0.1, 0.9, 0.2) : rk == 2u ? vec3(0.2, 0.4, 1.0) : vec3(0.4, 0.0, 0.0), rk == 0u ? 0.3 : 0.55);\n" \
