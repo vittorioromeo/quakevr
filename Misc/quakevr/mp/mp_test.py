@@ -4229,6 +4229,16 @@ def wpnsync(s, flat=""):
     # (ammomags) B's immersive reloading: the magazine loaded sets its ammo, its look's bit 64: A draws no button on it.
     s.check("A draws B's nail pistol without its ammo button (his immersive reloading: the magazine sets the ammo)",
             int(wa.get("bits", 0)) & 64 != 0 and wa.get("button", 1) == 0, "A's %s" % wa)
+    # (revspin2) The nail pistol spins too (vr_revolver_twirl_pistols, round its own pivot): A sees B's spun.
+    rest = wa.get("wfwd")
+    if isinstance(rest, list):
+        b.cmd("vr_revolver_twirl_now")
+        turned = lambda w: isinstance(w.get("wfwd"), list) and sum(x * y for x, y in zip(w["wfwd"], rest)) < 0.87
+        wa, wb, n = gun_until(s, a, b, eb, 1, lambda w, o: turned(w), "A sees B's nail pistol spun (over 30 deg off its hold)", tries=20)
+        s.check("A sees B's nail pistol spin (its drawn forward %s, at rest %s)" % (wa.get("wfwd"), rest), turned(wa),
+                "after %d reports" % n)
+        gun_until(s, a, b, eb, 1, lambda w, o: isinstance(w.get("wfwd"), list) and sum(x * y for x, y in zip(w["wfwd"], rest)) > 0.99,
+                  "A sees B's nail pistol home after its spin", tries=40)
     srv.cmd("vr_reload_mode_npistol 0")  # (no reloading for the pistol, the host's rule since sysprefs: its button back, and pressed)
     wa, wb, n = gun_until(s, a, b, eb, 1, lambda w, o: look_same(w, o) and w.get("button", 0) == 1,
                           "A draws B's nail pistol with its button (no reloading for it)")
