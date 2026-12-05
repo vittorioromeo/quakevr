@@ -42,6 +42,7 @@
     #include "vr_tunables_api.hpp"
 #endif
 #include "vr_box3d.hpp"
+#include "vr_debris.hpp"
 #include "vr_engine_render.hpp"
 #include "keys.h"
 #include "vr_files.hpp"
@@ -67,6 +68,13 @@ constexpr float MIN_FLOOR_NORMAL_Z = 0.70f;
 constexpr float CHUNK_SIZE = 256.f;
 // Hard safety cap on total grass instances per map so giant Arcane Dimensions maps stay fast & VRAM-friendly.
 constexpr za::U32 MAX_INSTANCES = 180000u;
+// Grass streamed round the view (grassstream): chunks grown out to Grass Distance and this margin, freed a chunk past
+// it; a frame's growing kept to this budget (ms; at least one chunk a frame), except the chunks this near the view (a
+// teleport: grown at once). A chunk's blades are capped (a safety net: a 256 x 256 chunk of turf is about 3k).
+constexpr float   STREAM_MARGIN    = 128.f;
+constexpr double  STREAM_BUDGET_MS = 1.0;
+constexpr float   STREAM_NOW       = 256.f;
+constexpr za::U32 MAX_CHUNK_BLADES = 1u << 18;
 // The blades grow in tufts (vr_grass_clump blades fanning out of one root), vr_grass_spacing apart on average at
 // vr_grass_density 1, in patches with bare floor between (vr_grass_bare: value noise BARE_CELL_SPACINGS spacings wide).
 constexpr float BARE_CELL_SPACINGS = 3.5f;
@@ -122,12 +130,31 @@ struct GrassInstance
 };
 static_assert(sizeof(GrassInstance) == 64, "GrassInstance must be 64 bytes");
 
+// A chunk grown and kept while the view is near it (grassstream): its blades in their own buffer.
 struct GrassChunk
 {
     glm::vec3 mins{0.f};
     glm::vec3 maxs{0.f};
-    za::U32   first{0};
     za::U32   count{0};
+    GLuint    vbo{0}; // (none: no blades grew on it)
+    za::I32   cx{0};  // its key
+    za::I32   cy{0};
+    za::U64   hash{0}; // its blades' (vr_grass_stream_test: grown alone the same as in the whole map)
+};
+
+// The streaming's numbers (vr_grass_info, vr_grass_stream_test).
+struct StreamStats
+{
+    double  lastMs{0.0};      // the last frame's streaming (frees and grows)
+    double  mostMs{0.0};      // the most of any frame since the build (or vr_grass_stream_test's start)
+    double  mostChunkMs{0.0}; // the slowest chunk grown
+    int     lastGrown{0};
+    int     lastFreed{0};
+    za::U32 grown{0}; // since the build
+    za::U32 freed{0};
+    int     waiting{0};    // chunks in reach not grown yet (the budget spent)
+    za::U32 mostBlades{0}; // the most blades kept at once
+    int     mostChunks{0}; // the most chunks kept at once
 };
 
 // Mirrors GrassUBO (std140, binding=2) in Quake/gl_shaders.h.
@@ -211,10 +238,15 @@ struct AimTarget
 
 struct GrassState
 {
-    GLuint                     vbo{0};
-    int                        liveBuffers{0}; // GL buffers made minus deleted (vr_grass_test: never above 1)
-    za::Vector<GrassChunk>     chunks;
-    za::U32                    totalInstances{0};
+    int                        liveBuffers{0}; // GL buffers made minus deleted (vr_grass_test: the kept chunks')
+    za::Vector<GrassChunk>     chunks;         // the chunks kept (grown near the view: grassstream)
+    za::U32                    liveBlades{0};  // their blades
+    StreamStats                stream;
+    bool                       streamAll{false}; // (a build's first frame: every chunk in reach grown at once)
+    int                        streamFrame{-1};
+    za::U64                    wholeHashAll{0};   // (its chunks' hashes in order: the same grass every run)
+    bool                       wholeGrown{false}; // the whole map grown on the CPU (growWhole: the counts below)
+    za::U32                    totalInstances{0}; // (the whole map's: growWhole)
     za::U32                    underwaterInstances{0};
     za::U32                    matchedSurfaces{0};
     za::U32                    rejectedSlopeSurfaces{0};
@@ -805,31 +837,6 @@ void extractSurfacePoly(const qmodel_t* model, const msurface_t* surf, za::Vecto
     }
 }
 
-void releaseGpuBuffers()
-{
-    if (state.vbo)
-    {
-        GL_DeleteBuffer(state.vbo); // (the engine's: its cached bindings cleared too)
-        state.vbo = 0;
-        --state.liveBuffers;
-    }
-    state.chunks.clear();
-    state.chunks.shrinkToFit();
-    state.matchedTextures.clear();
-    state.cpuInstances.clear();
-    state.cpuSurfaces.clear();
-    state.cpuGrout.clear();
-    state.lastDrawnChunks       = 0;
-    state.lastDrawnInstances    = 0;
-    state.totalInstances        = 0;
-    state.underwaterInstances   = 0;
-    state.matchedSurfaces       = 0;
-    state.rejectedSlopeSurfaces = 0;
-    state.hasLandSample         = false;
-    state.hasWaterSample        = false;
-    state.hasGroutSample        = false;
-}
-
 struct ChunkKey
 {
     za::I32 cx{0};
@@ -847,44 +854,562 @@ struct ChunkKeyHash
     }
 };
 
-void buildForWorld(const qmodel_t* model)
+[[nodiscard]] ChunkKey chunkOf(const float x, const float y)
 {
-    const double t0 = Sys_DoubleTime();
-    releaseGpuBuffers();
-    state.kinds.clear(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
-    state.kindsModel    = model;
-    state.groutBlades   = 0;
-    state.groutSurfaces = 0;
+    return ChunkKey{static_cast<za::I32>(za::floor(x / CHUNK_SIZE)), static_cast<za::I32>(za::floor(y / CHUNK_SIZE))};
+}
 
-    const float density = za::clamp(vr_grass_density.value, 0.2f, 2.5f);
-    state.builtModel    = model;
-    state.builtWorldGen = worldGeneration();
-    state.builtDensity  = density;
-    state.builtMapName  = (model && model->name[0]) ? za::String{model->name} : za::String{};
-    ++state.builds;
+// The map's grass faces (grassstream): every eligible floor face, found once a build (the scan, cheap), and the faces
+// over each chunk. A chunk's blades are grown from these alone (growChunk): the same blades whichever chunks are grown.
+struct GrassFace
+{
+    int                   surfIdx{0};
+    SurfaceKind           kind{SurfaceKind::None};
+    int                   texSlot{-1}; // its state.matchedTextures entry
+    float                 keep{1.f};   // the share of its land blades kept (swamp floors sparser)
+    int                   kindIdx{-1}; // its texture's state.kinds entry
+    glm::vec3             n{0.f, 0.f, 1.f};
+    glm::vec2             lo{0.f}; // its xy bounds
+    glm::vec2             hi{0.f};
+    za::U32               seed{0}; // its tufts' grid: the map, its texture, its plane (coplanar faces share one grid)
+    za::Vector<glm::vec3> poly;
+};
 
-    if (!model || model->type != mod_brush || !model->surfaces || model->numsurfaces <= 0)
+// The shape a build grows (buildShape, read once a build: every chunk grown with the same).
+struct GrowParams
+{
+    float clump{7.f};
+    float spacing{12.f};
+    float bare{0.f};
+    float bladeW{0.5f}; // (half widths: the shader puts the edges at +-W)
+    float hMin{1.f};
+    float hMax{1.f};
+    float tuftsPerArea{0.f}; // (on the floor's own plane, before a texture's mark)
+};
+
+struct GrassIndex
+{
+    za::Vector<GrassFace>                                                     faces;
+    ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash> chunkFaces;
+    za::Vector<ChunkKey>                                                      keys; // (sorted: y, then x)
+    GrowParams                                                                grow;
+    ankerl::unordered_dense::map<ChunkKey, za::U32, ChunkKeyHash>             live; // a kept chunk's state.chunks index
+    ankerl::unordered_dense::map<ChunkKey, za::U64, ChunkKeyHash> wholeHash;        // each chunk's hash in growWhole
+};
+
+// seat-shared: the world's grass faces, as the grass geometry.
+GrassIndex grassIndex;
+
+
+// A blade as grown, with its face's surface and texture (the build's counts, vr_grass_test's checks).
+struct BuiltBlade
+{
+    GrassInstance inst;
+    int           surf{0};
+    int           texSlot{-1};
+    bool          grout{false};
+    bool          tuftStart{false}; // the first blade of a land tuft (the tufts' count)
+};
+
+// A chunk in reach not grown yet, its distance (streamChunks: nearest first).
+struct WantedChunk
+{
+    ChunkKey key;
+    float    dist{0.f};
+};
+
+// Scratch for growing chunks (kept between frames: no allocation a frame).
+struct GrowScratch
+{
+    za::Vector<BuiltBlade>    blades;
+    za::Vector<GrassInstance> packed;
+    za::Vector<WantedChunk>   wanted;
+};
+
+// seat-shared: scratch.
+GrowScratch growScratch;
+
+void releaseGpuBuffers()
+{
+    for (GrassChunk& c : state.chunks)
     {
-        state.lastBuildMs = (Sys_DoubleTime() - t0) * 1000.0;
+        if (c.vbo)
+        {
+            GL_DeleteBuffer(c.vbo); // (the engine's: its cached bindings cleared too)
+            --state.liveBuffers;
+        }
+    }
+    state.chunks.clear();
+    state.chunks.shrinkToFit();
+    grassIndex.live.clear();
+    grassIndex.wholeHash.clear();
+    state.liveBlades = 0;
+    state.wholeGrown = false;
+    state.matchedTextures.clear();
+    state.cpuInstances.clear();
+    state.cpuSurfaces.clear();
+    state.cpuGrout.clear();
+    state.lastDrawnChunks       = 0;
+    state.lastDrawnInstances    = 0;
+    state.totalInstances        = 0;
+    state.underwaterInstances   = 0;
+    state.matchedSurfaces       = 0;
+    state.rejectedSlopeSurfaces = 0;
+    state.hasLandSample         = false;
+    state.hasWaterSample        = false;
+    state.hasGroutSample        = false;
+}
+
+// A point's leaf 2 units over the floor: usable (not solid, lava, slime or sky), and water or not.
+[[nodiscard]] bool rootLeaf(const qmodel_t* model, const glm::vec3& p, const glm::vec3& n, bool& isWater)
+{
+    vec3_t         probe{p.x + n.x * 2.f, p.y + n.y * 2.f, p.z + n.z * 2.f};
+    const mleaf_t* leaf = Mod_PointInLeaf(probe, const_cast<qmodel_t*>(model));
+    isWater             = leaf && leaf->contents == CONTENTS_WATER;
+    return leaf && leaf->contents != CONTENTS_SOLID && leaf->contents != CONTENTS_LAVA &&
+           leaf->contents != CONTENTS_SLIME && leaf->contents != CONTENTS_SKY;
+}
+
+// A chunk's xy rectangle, half open: [x0, x1) x [y0, y1).
+struct ChunkRect
+{
+    float x0{0.f}, y0{0.f}, x1{0.f}, y1{0.f};
+
+    [[nodiscard]] bool holds(const glm::vec3& p) const
+    {
+        return p.x >= x0 && p.x < x1 && p.y >= y0 && p.y < y1;
+    }
+};
+
+[[nodiscard]] ChunkRect rectOf(const ChunkKey& k)
+{
+    const float x0 = static_cast<float>(k.cx) * CHUNK_SIZE;
+    const float y0 = static_cast<float>(k.cy) * CHUNK_SIZE;
+    return ChunkRect{x0, y0, x0 + CHUNK_SIZE, y0 + CHUNK_SIZE};
+}
+
+// The texel range (s, t) of a face over a chunk's rectangle (clipped to the face's bounds and extents): its four
+// corners on the face's plane through the texinfo (affine: the range is theirs). False if none.
+[[nodiscard]] bool texelRange(const GrassFace& f, const msurface_t* surf, const ChunkRect& r, int& s0, int& s1, int& t0, int& t1)
+{
+    const float ax = za::max(r.x0, f.lo.x), bx = za::min(r.x1, f.hi.x);
+    const float ay = za::max(r.y0, f.lo.y), by = za::min(r.y1, f.hi.y);
+    if (ax > bx || ay > by)
+    {
+        return false;
+    }
+    const float dist = glm::dot(f.n, f.poly[0]);
+    glm::vec2   lo{1e30f}, hi{-1e30f};
+    for (int c = 0; c < 4; ++c)
+    {
+        const float     x  = (c & 1) ? bx : ax;
+        const float     y  = (c & 2) ? by : ay;
+        const glm::vec2 st = texelCoords(surf, glm::vec3{x, y, (dist - f.n.x * x - f.n.y * y) / za::max(f.n.z, 1e-3f)});
+        lo                 = glm::min(lo, st);
+        hi                 = glm::max(hi, st);
+    }
+    s0 = za::max(static_cast<int>(za::floor(lo.x)) - 1, surf->texturemins[0]);
+    s1 = za::min(static_cast<int>(za::floor(hi.x)) + 2, surf->texturemins[0] + surf->extents[0]);
+    t0 = za::max(static_cast<int>(za::floor(lo.y)) - 1, surf->texturemins[1]);
+    t1 = za::min(static_cast<int>(za::floor(hi.y)) + 2, surf->texturemins[1] + surf->extents[1]);
+    return s0 < s1 && t0 < t1;
+}
+
+// Grout weeds (grassgrout): on the face's texels that are grout lines (its mask through the texinfo's vecs, wrapping
+// as the texture repeats: exact at any scale, offset or rotation), a weed now and then: in clusters along the lines
+// (value noise GROUT_CLUSTER_CELL wide), with long bare runs (GROUT_BARE_CELL), more near crossings
+// (vr_grass_grout_cross); each weed's blades rooted inside its texel, thinner and shorter than turf. Land only. The
+// chunk's: the texels whose middle is in it.
+void growGrout(const qmodel_t* m, const GrassFace& f, const ChunkRect& r, const za::U32 room, za::Vector<BuiltBlade>& out)
+{
+    const msurface_t*  surf     = &m->surfaces[f.surfIdx];
+    const TextureKind& tk       = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+    const GroutMask&   mask     = tk.mask;
+    const float        perTexel = za::clamp(vr_grass_grout_density.value, 0.f, 1.f) * groutLevel() * tk.mark.density;
+    if (!mask.valid || perTexel <= 0.f || f.poly.size() < 3)
+    {
         return;
     }
-
-    // Pass 1: identify eligible surfaces and sum total area so giant maps scale smoothly under MAX_INSTANCES.
-    struct CandidateSurface
+    const float (*v)[4] = surf->texinfo->vecs;
+    const float lenS    = glm::length(glm::vec3{v[0][0], v[0][1], v[0][2]});
+    const float lenT    = glm::length(glm::vec3{v[1][0], v[1][1], v[1][2]});
+    if (lenS < 1e-4f || lenT < 1e-4f)
     {
-        int         surfIdx{0};
-        SurfaceKind kind{SurfaceKind::None};
-        float       area{0.f};
-        int         texSlot{-1}; // its state.matchedTextures entry
-        float       keep{1.f};   // the share of its land blades kept (swamp floors sparser)
-        int         kindIdx{-1}; // its texture's state.kinds entry
-    };
-    za::Vector<CandidateSurface> candidates;
-    za::Vector<glm::vec3>        poly;
-    double                       totalWeightedArea = 0.0;
-    double                       allWeightedArea   = 0.0; // (as the cap counted before: dry seabed faces too)
-    double                       landArea          = 0.0; // (turf textures' faces: the build line's blades per area)
+        return;
+    }
+    int sMin = 0, sMax = 0, tMin = 0, tMax = 0;
+    if (!texelRange(f, surf, r, sMin, sMax, tMin, tMax))
+    {
+        return;
+    }
+    const glm::vec3&             n        = f.n;
+    const za::Vector<glm::vec3>& facePoly = f.poly;
+    // (a texel's size in units: the weeds per unit of line the same at any texture scale)
+    const float     pTexel  = perTexel * za::clamp(za::sqrt(1.f / (lenS * lenT)), 0.25f, 4.f);
+    const float     dist    = glm::dot(facePoly[0], n);
+    const float     crossX  = za::clamp(vr_grass_grout_cross.value, 0.f, 16.f);
+    const float     hMax    = za::clamp(vr_grass_grout_height.value, 0.5f, 48.f) * tk.mark.height;
+    const float     halfW   = za::clamp(vr_grass_grout_width.value, 0.25f, 12.f) * 0.5f;
+    const glm::vec3 refAxis = za::fabs(n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
+    const glm::vec3 axisU   = glm::normalize(refAxis - n * glm::dot(refAxis, n));
+    const glm::vec3 axisV   = glm::cross(n, axisU);
+    za::U32         made    = 0;
+    // (vr_grass_grout_show: the mask itself near the player, a short magenta stub on each line texel)
+    const bool      show    = vr_grass_grout_show.value != 0.f;
+    const bool      haveEye = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
+    const glm::vec3 eye     = haveEye ? glm::vec3{cl_entities[cl.viewentity].origin[0],
+                                                  cl_entities[cl.viewentity].origin[1],
+                                                  cl_entities[cl.viewentity].origin[2]}
+                                      : glm::vec3{0.f};
+    for (int t = tMin; t < tMax && made < room; ++t)
+    {
+        for (int s = sMin; s < sMax && made < room; ++s)
+        {
+            const za::U8 line = maskAt(mask, glm::vec2{static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f});
+            if (!line)
+            {
+                continue;
+            }
+            glm::vec3 mid{0.f};
+            if (!pointAtTexel(surf, n, dist, static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f, mid) ||
+                !r.holds(mid) || !insidePoly(facePoly, n, mid, 0.f))
+            {
+                continue;
+            }
+            if (show && haveEye && glm::length(mid - eye) <= GROUT_SHOW_RADIUS)
+            {
+                GrassInstance inst{};
+                inst.posHeight  = glm::vec4{mid, line == 2 ? 2.f : 1.2f}; // (taller at crossings)
+                inst.normYaw    = glm::vec4{n, 0.f};
+                inst.lightWidth = glm::vec4{6.f, 0.f, 6.f, 0.3f};
+                inst.floorSeed  = glm::vec4{0.3f, 0.1f, 0.3f, 0.f};
+                out.pushBack(BuiltBlade{inst, f.surfIdx, -1, false, false});
+                ++made; // (the weeds grow too: on the stubs, the lines)
+            }
+            const za::U32 seed = static_cast<za::U32>(f.surfIdx) * 73856093u ^ static_cast<za::U32>(s) * 19349663u ^
+                                 static_cast<za::U32>(t) * 83492791u;
+            const float   p    = pTexel * (line == 2 ? crossX : 1.f);
+            const float   roll = hashFloat(seed);
+            if (roll >= p * GROUT_CLUSTER_MOST)
+            {
+                continue;
+            }
+            if (patchNoise(mid.x, mid.y, GROUT_BARE_CELL, 0x62617273u) < GROUT_BARE_CUT)
+            {
+                continue;
+            }
+            const float c = za::clamp((patchNoise(mid.x, mid.y, GROUT_CLUSTER_CELL, 0x67726f75u) - 0.35f) / 0.4f, 0.f, 1.f);
+            if (roll >= p * GROUT_CLUSTER_MOST * c * c * (3.f - 2.f * c))
+            {
+                continue;
+            }
+            bool water = false;
+            if (!rootLeaf(m, mid, n, water) || water)
+            {
+                continue;
+            }
+            // (the floor's colour round the weed: its tiles', not the dark grout's)
+            glm::vec3 floorRgb{0.30f, 0.28f, 0.15f};
+            glm::vec3 sum{0.f};
+            float     got = 0.f;
+            for (int q = 0; q < 4; ++q)
+            {
+                glm::vec3 rgb{0.f};
+                if (sampleSurfaceTexel(m, surf, mid + (q & 1 ? axisU : axisV) * (q & 2 ? -5.f : 5.f), rgb))
+                {
+                    sum += rgb;
+                    got += 1.f;
+                }
+            }
+            if (got > 0.f)
+            {
+                floorRgb = sum / got;
+            }
+            const glm::vec3 lm     = sampleSurfaceLightmap(surf, mid);
+            const int       blades = 1 + (hashFloat(seed + 1u) < 0.45f ? 1 : 0) + (hashFloat(seed + 2u) < 0.2f ? 1 : 0);
+            const float     weedH  = hMax * (0.45f + 0.55f * hashFloat(seed + 3u));
+            for (int k = 0; k < blades && made < room; ++k)
+            {
+                const za::U32 sk = seed ^ (static_cast<za::U32>(k + 1) * 2654435761u);
+                // rooted inside its texel (within 0.4 of a texel of its middle, both ways)
+                const float js = static_cast<float>(s) + 0.5f + (hashFloat(sk + 1u) - 0.5f) * 0.8f;
+                const float jt = static_cast<float>(t) + 0.5f + (hashFloat(sk + 2u) - 0.5f) * 0.8f;
+                glm::vec3   root{0.f};
+                bool        rootWater = false;
+                if (!pointAtTexel(surf, n, dist, js, jt, root) || !insidePoly(facePoly, n, root, 0.f) ||
+                    !rootLeaf(m, root, n, rootWater) || rootWater)
+                {
+                    continue;
+                }
+                GrassInstance inst{};
+                inst.posHeight  = glm::vec4{root - n * 0.35f, weedH * (0.6f + 0.4f * hashFloat(sk + 3u))};
+                inst.normYaw    = glm::vec4{n, hashFloat(sk + 4u) * 6.2831853f};
+                inst.lightWidth = glm::vec4{lm, halfW * (0.75f + 0.5f * hashFloat(sk + 5u))};
+                inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 6u)};
+                out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, true, false});
+                ++made;
+            }
+        }
+    }
+}
 
+// (vr_grass_grout_show on a Grass mark with a band, grassmarks: a short green stub on each texel within
+// GROUT_SHOW_RADIUS whose height is in the band, low..band: where its tufts may grow)
+void bandStubs(const qmodel_t*         m,
+               const GrassFace&        f,
+               const ChunkRect&        r,
+               const float             band,
+               const float             low,
+               const za::U32           room,
+               za::Vector<BuiltBlade>& out)
+{
+    const msurface_t*  surf    = &m->surfaces[f.surfIdx];
+    const TextureKind& tk      = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+    const bool         haveEye = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
+    int                sMin = 0, sMax = 0, tMin = 0, tMax = 0;
+    if (!tk.mask.valid || !haveEye || f.poly.size() < 3 || !texelRange(f, surf, r, sMin, sMax, tMin, tMax))
+    {
+        return;
+    }
+    const glm::vec3 eye{cl_entities[cl.viewentity].origin[0],
+                        cl_entities[cl.viewentity].origin[1],
+                        cl_entities[cl.viewentity].origin[2]};
+    const float     dist  = glm::dot(f.poly[0], f.n);
+    za::U32         stubs = 0;
+    for (int t = tMin; t < tMax; ++t)
+    {
+        for (int s = sMin; s < sMax; ++s)
+        {
+            if (stubs >= room)
+            {
+                return;
+            }
+            const glm::vec2 st{static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f};
+            const float     h = maskHeightAt(tk.mask, st);
+            glm::vec3       at{0.f};
+            if (h > band || h < low || !pointAtTexel(surf, f.n, dist, st.x, st.y, at) || !r.holds(at) ||
+                !insidePoly(f.poly, f.n, at, 0.f) || glm::length(at - eye) > GROUT_SHOW_RADIUS)
+            {
+                continue;
+            }
+            GrassInstance inst{};
+            inst.posHeight  = glm::vec4{at, 1.2f};
+            inst.normYaw    = glm::vec4{f.n, 0.f};
+            inst.lightWidth = glm::vec4{0.f, 6.f, 0.f, 0.3f};
+            inst.floorSeed  = glm::vec4{0.1f, 0.3f, 0.1f, 0.f};
+            out.pushBack(BuiltBlade{inst, f.surfIdx, -1, false, false});
+            ++stubs;
+        }
+    }
+}
+
+// A face's tufts in one chunk (grassstream): on a world-aligned jittered grid over the floor's xy, one cell per tuft
+// at the face's density (its cells the smaller on a slope: the same tufts per unit of floor), each cell's point hashed
+// from the face's grid seed and the cell; kept where it is on the face and in the chunk. So a chunk grows alone
+// exactly as in the whole map, and the same on every machine.
+void growTufts(const qmodel_t*         model,
+               const GrassFace&        f,
+               const ChunkRect&        r,
+               const float             capScale,
+               const za::U32           room,
+               za::Vector<BuiltBlade>& out)
+{
+    const GrowParams&  P    = grassIndex.grow;
+    const msurface_t*  surf = &model->surfaces[f.surfIdx];
+    const TextureKind& tk   = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+    const glm::vec3&   n    = f.n;
+    // (a Grass mark's band: tufts only on texels between its low and its band)
+    const float band   = kindBand(tk);
+    const float low    = f.kind == SurfaceKind::LandGrass ? tk.mark.low : 0.f;
+    const bool  banded = band < 1.f || low > 0.f;
+    za::U32     made   = 0;
+    if (banded && vr_grass_grout_show.value != 0.f)
+    {
+        const za::SizeT before = out.size();
+        bandStubs(model, f, r, band, low, room, out);
+        made += static_cast<za::U32>(out.size() - before);
+    }
+    const float surfaceTufts = P.tuftsPerArea * capScale * tk.mark.density *
+                               ((f.kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE : 1.f);
+    const float ax = za::max(r.x0, f.lo.x), bx = za::min(r.x1, f.hi.x);
+    const float ay = za::max(r.y0, f.lo.y), by = za::min(r.y1, f.hi.y);
+    if (surfaceTufts <= 0.f || n.z <= 0.f || ax > bx || ay > by)
+    {
+        return;
+    }
+    const float cell = 1.f / za::sqrt(surfaceTufts / n.z); // (xy cells: a sloped face's floor is n.z of its xy)
+    const int   i0   = static_cast<int>(za::floor(ax / cell));
+    const int   i1   = static_cast<int>(za::floor(bx / cell));
+    const int   j0   = static_cast<int>(za::floor(ay / cell));
+    const int   j1   = static_cast<int>(za::floor(by / cell));
+    const float dist = glm::dot(n, f.poly[0]);
+
+    // The floor's own plane axes (a tuft's blades spread on it).
+    const glm::vec3 refAxis = za::fabs(n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
+    const glm::vec3 axisU   = glm::normalize(refAxis - n * glm::dot(refAxis, n));
+    const glm::vec3 axisV   = glm::cross(n, axisU);
+
+    for (int j = j0; j <= j1 && made < room; ++j)
+    {
+        for (int i = i0; i <= i1 && made < room; ++i)
+        {
+            const za::U32 s0 = hashU32(f.seed ^ static_cast<za::U32>(i) * 73856093u ^ static_cast<za::U32>(j) * 19349663u);
+            const float     x = (static_cast<float>(i) + hashFloat(s0 + 21u)) * cell;
+            const float     y = (static_cast<float>(j) + hashFloat(s0 + 22u)) * cell;
+            const glm::vec3 pos{x, y, (dist - n.x * x - n.y * y) / n.z};
+            if (!r.holds(pos) || !insidePoly(f.poly, n, pos, 0.f))
+            {
+                continue;
+            }
+            if (banded)
+            {
+                const float h = maskHeightAt(tk.mask, texelCoords(surf, pos));
+                if (h > band || h < low)
+                {
+                    continue;
+                }
+            }
+
+            bool isWater = false;
+            if (!rootLeaf(model, pos, n, isWater))
+            {
+                continue;
+            }
+            if (!isWater && f.kind == SurfaceKind::UnderwaterOnly)
+            {
+                continue;
+            }
+            // Kelp only in its patches and thinner; land tufts in patches with bare floor between; swamp floors
+            // sparser.
+            if (isWater ? (patchNoise(pos.x, pos.y, KELP_PATCH_CELL, 0x6b656c70u) < KELP_PATCH_CUT ||
+                           hashFloat(s0 + 11u) > KELP_KEEP)
+                        : (hashFloat(s0 + 11u) > f.keep ||
+                           patchNoise(pos.x, pos.y, P.spacing * BARE_CELL_SPACINGS, 0x62617265u) < P.bare))
+            {
+                continue;
+            }
+
+            // The floor texel's colour under the tuft (the blades' colour family) and how mossy it is.
+            glm::vec3 floorRgb{0.30f, 0.28f, 0.15f};
+            float     greenBias = 1.f;
+            if (sampleSurfaceTexel(model, surf, pos, floorRgb))
+            {
+                // (the floor's colour round the tuft, not one speck's: four more texels 6 units out)
+                glm::vec3 sum = floorRgb;
+                float     got = 1.f;
+                for (int q = 0; q < 4; ++q)
+                {
+                    const glm::vec3 off = (q & 1 ? axisU : axisV) * (q & 2 ? -6.f : 6.f);
+                    glm::vec3       rgb{0.f};
+                    if (sampleSurfaceTexel(model, surf, pos + off, rgb))
+                    {
+                        sum += rgb;
+                        got += 1.f;
+                    }
+                }
+                floorRgb          = sum / got;
+                const float maxRB = za::max(floorRgb.r, floorRgb.b);
+                const float luma  = floorRgb.r * 0.299f + floorRgb.g * 0.587f + floorRgb.b * 0.114f;
+                // On mixed mossy-stone textures (like ground1_6), greener/earthy texels grow taller tufts.
+                const float mossy = za::clamp((floorRgb.g - floorRgb.b) * 2.5f + (0.45f - luma) * 0.5f, -0.35f, 0.55f);
+                greenBias         = za::clamp(0.85f + mossy, 0.55f, 1.35f);
+                // Bright neutral grey stone specks thin out so grass clusters in crevices and moss.
+                if (!isWater && luma > 0.42f && (floorRgb.g - maxRB) < 0.03f)
+                {
+                    if (hashFloat(s0 + 9u) > 0.52f)
+                    {
+                        continue;
+                    }
+                    greenBias *= 0.72f;
+                }
+            }
+            const glm::vec3 lm = sampleSurfaceLightmap(surf, pos);
+
+            // The tuft: its height (most short), its blades (5-9 at clump 7) fanning out of the middle.
+            const float tuftH      = tk.mark.height *
+                                     (isWater ? (14.f + hashFloat(s0 + 3u) * 18.f) * za::clamp(greenBias, 0.75f, 1.25f)
+                                              : (P.hMin + (P.hMax - P.hMin) * hashFloat(s0 + 3u) * hashFloat(s0 + 6u)) *
+                                                    za::clamp(greenBias, 0.7f, 1.2f));
+            const float meanBlades = isWater ? za::max(2.f, P.clump * 0.45f) : P.clump;
+            const int   blades = za::max(1, static_cast<int>(meanBlades * (0.6f + 0.8f * hashFloat(s0 + 4u)) + 0.5f));
+            const float turn   = hashFloat(s0 + 5u) * 6.2831853f;
+            const float halfW  = isWater ? P.bladeW * 0.6f : P.bladeW;
+            bool        first  = !isWater;
+            for (int k = 0; k < blades && made < room; ++k)
+            {
+                const za::U32   sk  = s0 ^ (static_cast<za::U32>(k + 1) * 2654435761u);
+                const float     ang = turn + 6.2831853f * (static_cast<float>(k) + 0.7f * (hashFloat(sk + 1u) - 0.5f)) /
+                                                 static_cast<float>(blades);
+                const float     ca  = za::cos(ang);
+                const float     sa  = za::sin(ang);
+                const glm::vec3 outV = axisU * ca + axisV * sa; // splaying out of the tuft
+                const glm::vec3 root = pos + outV * (halfW * 2.f * TUFT_SPREAD * (0.25f + 0.75f * hashFloat(sk + 2u)));
+                bool            bladeWater = false;
+                if (!rootLeaf(model, root, n, bladeWater) || bladeWater != isWater)
+                {
+                    continue;
+                }
+                // yaw: the blade's forward (the shader's bladeFwd = cross(normal, right)) points out of the tuft
+                const float   yaw = ang - 1.5707963f;
+                GrassInstance inst{};
+                const float   h = tuftH * (0.6f + 0.4f * hashFloat(sk + 3u));
+                const float   w = halfW * (0.75f + 0.5f * hashFloat(sk + 4u));
+                // Sink root 0.35 units into floor so slopes never show floating roots.
+                inst.posHeight  = glm::vec4{root - n * 0.35f, h};
+                inst.normYaw    = glm::vec4{n, yaw};
+                inst.lightWidth = glm::vec4{lm, isWater ? -w : w};
+                inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 5u)};
+                out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, false, first});
+                first = false;
+                ++made;
+            }
+        }
+    }
+}
+
+// One chunk's blades, from the faces over it (its tufts centred in it; a few blades of an edge tuft stray a unit out).
+void growChunk(const qmodel_t* model, const ChunkKey& key, const za::U32 room, za::Vector<BuiltBlade>& out)
+{
+    out.clear();
+    const auto it = grassIndex.chunkFaces.find(key);
+    if (it == grassIndex.chunkFaces.end())
+    {
+        return;
+    }
+    const ChunkRect r = rectOf(key);
+    for (const za::U32 fi : it->second)
+    {
+        const GrassFace& f    = grassIndex.faces[fi];
+        const za::U32    have = static_cast<za::U32>(out.size());
+        if (have >= room)
+        {
+            break;
+        }
+        if (f.kind == SurfaceKind::Grout)
+        {
+            growGrout(model, f, r, room - have, out);
+        }
+        else
+        {
+            growTufts(model, f, r, state.capScale, room - have, out);
+        }
+    }
+}
+
+// The map's grass faces (the scan): pass 1 of a build. Every eligible face, its area (the cap's), its texture's tally
+// and the chunks its xy bounds touch.
+void indexFaces(const qmodel_t* model, double& totalWeightedArea, double& allWeightedArea, double& landArea)
+{
+    grassIndex.faces.clear();
+    grassIndex.chunkFaces.clear();
+    grassIndex.keys.clear();
+    totalWeightedArea     = 0.0;
+    allWeightedArea       = 0.0; // (as the cap counted before: dry seabed faces too)
+    landArea              = 0.0; // (turf textures' faces: the build line's blades per area)
+    const za::U32 mapSeed = static_cast<za::U32>(
+        debris::hashString(state.builtMapName.empty() ? "" : state.builtMapName.cStr()));
+
+    za::Vector<glm::vec3> poly;
     // The world's own faces only (not its brush entities': doors, lifts and func_walls move or vanish).
     const int firstSurf = za::max(model->firstmodelsurface, 0);
     const int lastSurf  = za::min(firstSurf + model->nummodelsurfaces, model->numsurfaces);
@@ -944,9 +1469,9 @@ void buildForWorld(const qmodel_t* model)
                 mid += pv;
             }
             mid /= static_cast<float>(poly.size());
-            vec3_t         probe{mid.x + n.x * 2.f, mid.y + n.y * 2.f, mid.z + n.z * 2.f};
-            const mleaf_t* leaf = Mod_PointInLeaf(probe, const_cast<qmodel_t*>(model));
-            wet                 = leaf && leaf->contents == CONTENTS_WATER;
+            bool water = false;
+            (void)rootLeaf(model, mid, n, water);
+            wet = water;
         }
         const float weight = (kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE
                              : kind == SurfaceKind::Grout          ? 0.f // (sparse: the cap is the turf's)
@@ -971,523 +1496,264 @@ void buildForWorld(const qmodel_t* model)
         }
         ++state.matchedTextures[static_cast<za::SizeT>(texSlot)].surfaces;
         const bool swampy = containsCI(tx->name, "swamp") || containsCI(tx->name, "bog") || containsCI(tx->name, "mud");
-        candidates.pushBack(CandidateSurface{i, kind, area, texSlot, swampy ? SWAMP_KEEP : 1.f, kindIdx});
         state.groutSurfaces += kind == SurfaceKind::Grout ? 1u : 0u;
-    }
 
-    state.matchedSurfaces = static_cast<za::U32>(candidates.size());
-    if (candidates.empty())
-    {
-        state.lastBuildMs = (Sys_DoubleTime() - t0) * 1000.0;
-        return;
-    }
-
-    // Tufts per area: density / spacing^2; blades per tuft: vr_grass_clump on average (bare patches thin it more).
-    const za::Array<float, SHAPE_COUNT> shape   = buildShape();
-    const float                         clump   = shape[0];
-    const float                         spacing = shape[1];
-    const float                         bare    = shape[2];
-    const float                         bladeW  = shape[3] * 0.5f; // (half widths: the shader puts the edges at +-W)
-    const float                         hMin    = shape[4];
-    const float                         hMax    = shape[5];
-    const float                         tuftsPerArea  = density / (spacing * spacing);
-    const double                        expectedTotal = totalWeightedArea * static_cast<double>(tuftsPerArea * clump);
-    const float capScale   = (expectedTotal > static_cast<double>(MAX_INSTANCES))
-                                 ? static_cast<float>(static_cast<double>(MAX_INSTANCES) / expectedTotal)
-                                 : 1.f;
-    state.builtShape       = shape;
-    state.capScale         = capScale;
-    state.capScaleAllFaces = static_cast<float>(
-        za::min(1.0,
-                static_cast<double>(MAX_INSTANCES) /
-                    za::max(allWeightedArea * static_cast<double>(tuftsPerArea * clump), 1.0)));
-    state.landArea   = static_cast<float>(landArea);
-    state.landTufts  = 0;
-    state.landBlades = 0;
-
-    // Pass 2: deterministically scatter tufts across eligible floor triangles, their blades bucketed into 256x256 XY
-    // chunks.
-    struct BuiltBlade
-    {
-        GrassInstance inst;
-        int           surf{0};
-        bool          grout{false};
-    };
-    ankerl::unordered_dense::map<ChunkKey, za::Vector<BuiltBlade>, ChunkKeyHash> buckets;
-    za::U32                                                                      generated  = 0;
-    za::U32                                                                      underwater = 0;
-
-    // A point's leaf 2 units over the floor: usable (not solid, lava, slime or sky), and water or not.
-    auto rootLeaf = [&](const glm::vec3& p, const glm::vec3& n, bool& isWater)
-    {
-        vec3_t         probe{p.x + n.x * 2.f, p.y + n.y * 2.f, p.z + n.z * 2.f};
-        const mleaf_t* leaf = Mod_PointInLeaf(probe, const_cast<qmodel_t*>(model));
-        isWater             = leaf && leaf->contents == CONTENTS_WATER;
-        return leaf && leaf->contents != CONTENTS_SOLID && leaf->contents != CONTENTS_LAVA &&
-               leaf->contents != CONTENTS_SLIME && leaf->contents != CONTENTS_SKY;
-    };
-
-    // Grout weeds (grassgrout): on the face's texels that are grout lines (its mask through the texinfo's vecs, wrapping
-    // as the texture repeats: exact at any scale, offset or rotation), a weed now and then: in clusters along the lines
-    // (value noise GROUT_CLUSTER_CELL wide), with long bare runs (GROUT_BARE_CELL), more near crossings
-    // (vr_grass_grout_cross); each weed's blades rooted inside its texel, thinner and shorter than turf. Land only.
-    auto growGrout =
-        [&](const qmodel_t*              m,
-            const int                    surfIdx,
-            const msurface_t*            surf,
-            const glm::vec3&             n,
-            const za::Vector<glm::vec3>& facePoly,
-            const TextureKind&           tk,
-            auto&                        bucketMap,
-            const int                    texSlot,
-            const za::U32                already) -> za::U32
-    {
-        const GroutMask& mask     = tk.mask;
-        const float      perTexel = za::clamp(vr_grass_grout_density.value, 0.f, 1.f) * groutLevel() * tk.mark.density;
-        if (!mask.valid || perTexel <= 0.f || facePoly.size() < 3)
+        GrassFace f{};
+        f.surfIdx = i;
+        f.kind    = kind;
+        f.texSlot = texSlot;
+        f.keep    = swampy ? SWAMP_KEEP : 1.f;
+        f.kindIdx = kindIdx;
+        f.n       = n;
+        f.lo      = glm::vec2{1e30f};
+        f.hi      = glm::vec2{-1e30f};
+        for (const glm::vec3& pv : poly)
         {
-            return 0u;
+            f.lo = glm::min(f.lo, glm::vec2{pv});
+            f.hi = glm::max(f.hi, glm::vec2{pv});
         }
-        const float (*v)[4] = surf->texinfo->vecs;
-        const float lenS    = glm::length(glm::vec3{v[0][0], v[0][1], v[0][2]});
-        const float lenT    = glm::length(glm::vec3{v[1][0], v[1][1], v[1][2]});
-        if (lenS < 1e-4f || lenT < 1e-4f)
+        const za::U32 planeIdx = static_cast<za::U32>(surf->plane - model->planes) * 2u +
+                                 ((surf->flags & SURF_PLANEBACK) ? 1u : 0u);
+        f.seed = hashU32(mapSeed ^ static_cast<za::U32>(debris::hashString(tx->name)) ^ hashU32(planeIdx + 0x9e3779b9u));
+        f.poly           = poly;
+        const za::U32 fi = static_cast<za::U32>(grassIndex.faces.size());
+        grassIndex.faces.pushBack(static_cast<GrassFace&&>(f));
+
+        const ChunkKey a = chunkOf(grassIndex.faces[fi].lo.x, grassIndex.faces[fi].lo.y);
+        const ChunkKey b = chunkOf(grassIndex.faces[fi].hi.x, grassIndex.faces[fi].hi.y);
+        for (za::I32 cy = a.cy; cy <= b.cy; ++cy)
         {
-            return 0u;
-        }
-        // (a texel's size in units: the weeds per unit of line the same at any texture scale)
-        const float     pTexel  = perTexel * za::clamp(za::sqrt(1.f / (lenS * lenT)), 0.25f, 4.f);
-        const float     dist    = glm::dot(facePoly[0], n);
-        const float     crossX  = za::clamp(vr_grass_grout_cross.value, 0.f, 16.f);
-        const float     hMax    = za::clamp(vr_grass_grout_height.value, 0.5f, 48.f) * tk.mark.height;
-        const float     halfW   = za::clamp(vr_grass_grout_width.value, 0.25f, 12.f) * 0.5f;
-        const glm::vec3 refAxis = za::fabs(n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
-        const glm::vec3 axisU   = glm::normalize(refAxis - n * glm::dot(refAxis, n));
-        const glm::vec3 axisV   = glm::cross(n, axisU);
-        za::U32         made    = 0;
-        za::U32         stubs   = 0; // (vr_grass_grout_show)
-        const int       sMin    = surf->texturemins[0];
-        const int       tMin    = surf->texturemins[1];
-        // (vr_grass_grout_show: the mask itself near the player, a short magenta stub on each line texel)
-        const bool      show    = vr_grass_grout_show.value != 0.f;
-        const bool      haveEye = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
-        const glm::vec3 eye     = haveEye ? glm::vec3{cl_entities[cl.viewentity].origin[0],
-                                                      cl_entities[cl.viewentity].origin[1],
-                                                      cl_entities[cl.viewentity].origin[2]}
-                                          : glm::vec3{0.f};
-        for (int t = tMin; t < tMin + surf->extents[1] && already + made + stubs < MAX_INSTANCES; ++t)
-        {
-            for (int s = sMin; s < sMin + surf->extents[0] && already + made + stubs < MAX_INSTANCES; ++s)
+            for (za::I32 cx = a.cx; cx <= b.cx; ++cx)
             {
-                const za::U8 line = maskAt(mask, glm::vec2{static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f});
-                if (!line)
-                {
-                    continue;
-                }
-                glm::vec3 at{0.f};
-                if (show && haveEye &&
-                    pointAtTexel(surf, n, dist, static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f, at) &&
-                    insidePoly(facePoly, n, at, 0.f) && glm::length(at - eye) <= GROUT_SHOW_RADIUS)
-                {
-                    GrassInstance inst{};
-                    inst.posHeight  = glm::vec4{at, line == 2 ? 2.f : 1.2f}; // (taller at crossings)
-                    inst.normYaw    = glm::vec4{n, 0.f};
-                    inst.lightWidth = glm::vec4{6.f, 0.f, 6.f, 0.3f};
-                    inst.floorSeed  = glm::vec4{0.3f, 0.1f, 0.3f, 0.f};
-                    const ChunkKey ck{
-                        static_cast<za::I32>(za::floor(at.x / CHUNK_SIZE)),
-                        static_cast<za::I32>(za::floor(at.y / CHUNK_SIZE)),
-                    };
-                    bucketMap[ck].pushBack(BuiltBlade{inst, surfIdx, false});
-                    ++stubs; // (the weeds grow too: on the stubs, the lines)
-                }
-                const za::U32 seed = static_cast<za::U32>(surfIdx) * 73856093u ^ static_cast<za::U32>(s) * 19349663u ^
-                                     static_cast<za::U32>(t) * 83492791u;
-                const float   p    = pTexel * (line == 2 ? crossX : 1.f);
-                const float   roll = hashFloat(seed);
-                if (roll >= p * GROUT_CLUSTER_MOST)
-                {
-                    continue;
-                }
-                glm::vec3 mid{0.f};
-                if (!pointAtTexel(surf, n, dist, static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f, mid) ||
-                    !insidePoly(facePoly, n, mid, 0.f))
-                {
-                    continue;
-                }
-                if (patchNoise(mid.x, mid.y, GROUT_BARE_CELL, 0x62617273u) < GROUT_BARE_CUT)
-                {
-                    continue;
-                }
-                const float c = za::clamp((patchNoise(mid.x, mid.y, GROUT_CLUSTER_CELL, 0x67726f75u) - 0.35f) / 0.4f, 0.f, 1.f);
-                if (roll >= p * GROUT_CLUSTER_MOST * c * c * (3.f - 2.f * c))
-                {
-                    continue;
-                }
-                bool water = false;
-                if (!rootLeaf(mid, n, water) || water)
-                {
-                    continue;
-                }
-                // (the floor's colour round the weed: its tiles', not the dark grout's)
-                glm::vec3 floorRgb{0.30f, 0.28f, 0.15f};
-                glm::vec3 sum{0.f};
-                float     got = 0.f;
-                for (int q = 0; q < 4; ++q)
-                {
-                    glm::vec3 rgb{0.f};
-                    if (sampleSurfaceTexel(m, surf, mid + (q & 1 ? axisU : axisV) * (q & 2 ? -5.f : 5.f), rgb))
-                    {
-                        sum += rgb;
-                        got += 1.f;
-                    }
-                }
-                if (got > 0.f)
-                {
-                    floorRgb = sum / got;
-                }
-                const glm::vec3 lm = sampleSurfaceLightmap(surf, mid);
-                const int   blades = 1 + (hashFloat(seed + 1u) < 0.45f ? 1 : 0) + (hashFloat(seed + 2u) < 0.2f ? 1 : 0);
-                const float weedH  = hMax * (0.45f + 0.55f * hashFloat(seed + 3u));
-                for (int k = 0; k < blades && already + made + stubs < MAX_INSTANCES; ++k)
-                {
-                    const za::U32 sk = seed ^ (static_cast<za::U32>(k + 1) * 2654435761u);
-                    // rooted inside its texel (within 0.4 of a texel of its middle, both ways)
-                    const float js = static_cast<float>(s) + 0.5f + (hashFloat(sk + 1u) - 0.5f) * 0.8f;
-                    const float jt = static_cast<float>(t) + 0.5f + (hashFloat(sk + 2u) - 0.5f) * 0.8f;
-                    glm::vec3   root{0.f};
-                    bool        rootWater = false;
-                    if (!pointAtTexel(surf, n, dist, js, jt, root) || !insidePoly(facePoly, n, root, 0.f) ||
-                        !rootLeaf(root, n, rootWater) || rootWater)
-                    {
-                        continue;
-                    }
-                    GrassInstance inst{};
-                    inst.posHeight  = glm::vec4{root - n * 0.35f, weedH * (0.6f + 0.4f * hashFloat(sk + 3u))};
-                    inst.normYaw    = glm::vec4{n, hashFloat(sk + 4u) * 6.2831853f};
-                    inst.lightWidth = glm::vec4{lm, halfW * (0.75f + 0.5f * hashFloat(sk + 5u))};
-                    inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 6u)};
-                    const ChunkKey ck{
-                        static_cast<za::I32>(za::floor(root.x / CHUNK_SIZE)),
-                        static_cast<za::I32>(za::floor(root.y / CHUNK_SIZE)),
-                    };
-                    bucketMap[ck].pushBack(BuiltBlade{inst, surfIdx, true});
-                    ++made;
-                    if (!state.hasLandSample)
-                    {
-                        state.sampleLandPos = root;
-                        state.hasLandSample = true;
-                    }
-                }
+                grassIndex.chunkFaces[ChunkKey{cx, cy}].pushBack(fi);
             }
         }
-        state.groutBlades += made;
-        state.matchedTextures[static_cast<za::SizeT>(texSlot)].blades += made;
-        return made + stubs;
-    };
-
-    // (vr_grass_grout_show on a Grass mark with a band, grassmarks: a short green stub on each texel within
-    // GROUT_SHOW_RADIUS whose height is in the band, low..band: where its tufts may grow)
-    auto bandStubs =
-        [&](const msurface_t*            surf,
-            const glm::vec3&             n,
-            const za::Vector<glm::vec3>& facePoly,
-            const TextureKind&           tk,
-            const float                  band,
-            const float                  low,
-            const int                    surfIdx,
-            auto&                        bucketMap,
-            const za::U32                already) -> za::U32
+    }
+    for (const auto& [key, list] : grassIndex.chunkFaces)
     {
-        const bool haveEye = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
-        if (!tk.mask.valid || !haveEye || facePoly.size() < 3)
+        grassIndex.keys.pushBack(key);
+    }
+    za::quickSort(grassIndex.keys.begin(), grassIndex.keys.end(), [](const ChunkKey& p, const ChunkKey& q) {
+        return p.cy != q.cy ? p.cy < q.cy : p.cx < q.cx;
+    });
+}
+
+// A chunk's blades' hash (FNV-1a over their instance bytes): grown alone or in the whole map, the same.
+[[nodiscard]] za::U64 bladesHash(const za::Vector<BuiltBlade>& list)
+{
+    za::U64 h = 1469598103934665603ull;
+    for (const BuiltBlade& b : list)
+    {
+        const auto* bytes = reinterpret_cast<const unsigned char*>(&b.inst);
+        for (za::SizeT i = 0; i < sizeof(GrassInstance); ++i)
         {
-            return 0u;
+            h = (h ^ bytes[i]) * 1099511628211ull;
         }
-        const glm::vec3 eye{cl_entities[cl.viewentity].origin[0],
-                            cl_entities[cl.viewentity].origin[1],
-                            cl_entities[cl.viewentity].origin[2]};
-        const float     dist  = glm::dot(facePoly[0], n);
-        za::U32         stubs = 0;
-        for (int t = surf->texturemins[1]; t < surf->texturemins[1] + surf->extents[1]; ++t)
+    }
+    return h;
+}
+
+// A chunk's bounds and count from its blades.
+[[nodiscard]] GrassChunk chunkFromBlades(const ChunkKey& key, const za::Vector<BuiltBlade>& list)
+{
+    GrassChunk c{};
+    c.cx    = key.cx;
+    c.cy    = key.cy;
+    c.count = static_cast<za::U32>(list.size());
+    c.mins  = glm::vec3{1e9f};
+    c.maxs  = glm::vec3{-1e9f};
+    for (const BuiltBlade& blade : list)
+    {
+        const glm::vec3 p{blade.inst.posHeight};
+        // (the tallest blade, height x2 at vr_grass_height 2, bent over: its reach)
+        const float pad = blade.inst.posHeight.w * 2.0f + 8.f;
+        c.mins          = glm::min(c.mins, p - glm::vec3{pad, pad, 4.f});
+        c.maxs          = glm::max(c.maxs, p + glm::vec3{pad, pad, pad});
+    }
+    c.hash = bladesHash(list);
+    return c;
+}
+
+// How far (xy) a point is from a chunk's square.
+[[nodiscard]] float chunkDistance(const ChunkKey& k, const glm::vec3& p)
+{
+    const ChunkRect r  = rectOf(k);
+    const float     dx = za::max(za::max(r.x0 - p.x, p.x - r.x1), 0.f);
+    const float     dy = za::max(za::max(r.y0 - p.y, p.y - r.y1), 0.f);
+    return za::sqrt(dx * dx + dy * dy);
+}
+
+// A kept chunk freed (its buffer deleted; the last one takes its place).
+void freeChunk(const za::SizeT i)
+{
+    GrassChunk& c = state.chunks[i];
+    if (c.vbo)
+    {
+        GL_DeleteBuffer(c.vbo); // (the engine's: its cached bindings cleared too)
+        --state.liveBuffers;
+    }
+    state.liveBlades -= c.count;
+    grassIndex.live.erase(ChunkKey{c.cx, c.cy});
+    if (i + 1 != state.chunks.size())
+    {
+        state.chunks[i]                                                   = state.chunks.back();
+        grassIndex.live[ChunkKey{state.chunks[i].cx, state.chunks[i].cy}] = static_cast<za::U32>(i);
+    }
+    state.chunks.popBack();
+    ++state.stream.freed;
+}
+
+// A chunk grown and kept: its blades in a buffer of their own (none if nothing grew: kept, not grown again).
+void makeChunk(const qmodel_t* model, const ChunkKey& key)
+{
+    const double t0 = Sys_DoubleTime();
+    growChunk(model, key, MAX_CHUNK_BLADES, growScratch.blades);
+    GrassChunk c = chunkFromBlades(key, growScratch.blades);
+    if (c.count > 0)
+    {
+        growScratch.packed.clear();
+        growScratch.packed.reserve(c.count);
+        for (const BuiltBlade& b : growScratch.blades)
         {
-            for (int s = surf->texturemins[0]; s < surf->texturemins[0] + surf->extents[0]; ++s)
+            growScratch.packed.pushBack(b.inst);
+        }
+        GL_GenBuffersFunc(1, &c.vbo);
+        ++state.liveBuffers;
+        GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
+        GL_BufferDataFunc(GL_ARRAY_BUFFER,
+                          static_cast<GLsizeiptr>(growScratch.packed.size() * sizeof(GrassInstance)),
+                          growScratch.packed.data(),
+                          GL_STATIC_DRAW);
+        GL_ObjectLabelFunc(GL_BUFFER, c.vbo, -1, "vr_grass chunk");
+    }
+    grassIndex.live[key] = static_cast<za::U32>(state.chunks.size());
+    state.chunks.pushBack(c);
+    state.liveBlades += c.count;
+    ++state.stream.grown;
+    state.stream.mostChunkMs = za::max(state.stream.mostChunkMs, (Sys_DoubleTime() - t0) * 1000.0);
+}
+
+// Grass streamed round the view (grassstream): the chunks within Grass Distance (and a margin) grown, nearest first,
+// in all directions, a frame's growing kept to STREAM_BUDGET_MS (the chunks within STREAM_NOW of the view at once: a
+// teleport); the chunks past the margin and a chunk more (no grow/free flicker at an edge) freed. `all`: every chunk
+// in reach now (a build's first frame, the tests).
+void streamChunks(const qmodel_t* model, const glm::vec3& view, const bool all)
+{
+    const double t0      = Sys_DoubleTime();
+    const float  maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+    const float  loadR   = maxDist + STREAM_MARGIN;
+    const float  freeR   = loadR + CHUNK_SIZE;
+    int          freed   = 0;
+    for (za::SizeT i = state.chunks.size(); i-- > 0;)
+    {
+        if (chunkDistance(ChunkKey{state.chunks[i].cx, state.chunks[i].cy}, view) > freeR)
+        {
+            freeChunk(i);
+            ++freed;
+        }
+    }
+    growScratch.wanted.clear();
+    const ChunkKey a = chunkOf(view.x - loadR, view.y - loadR);
+    const ChunkKey b = chunkOf(view.x + loadR, view.y + loadR);
+    for (za::I32 cy = a.cy; cy <= b.cy; ++cy)
+    {
+        for (za::I32 cx = a.cx; cx <= b.cx; ++cx)
+        {
+            const ChunkKey k{cx, cy};
+            const float    d = chunkDistance(k, view);
+            if (d <= loadR && grassIndex.live.find(k) == grassIndex.live.end() &&
+                grassIndex.chunkFaces.find(k) != grassIndex.chunkFaces.end())
             {
-                if (already + stubs >= MAX_INSTANCES)
-                {
-                    return stubs;
-                }
-                const glm::vec2 st{static_cast<float>(s) + 0.5f, static_cast<float>(t) + 0.5f};
-                const float     h = maskHeightAt(tk.mask, st);
-                glm::vec3       at{0.f};
-                if (h > band || h < low || !pointAtTexel(surf, n, dist, st.x, st.y, at) ||
-                    !insidePoly(facePoly, n, at, 0.f) || glm::length(at - eye) > GROUT_SHOW_RADIUS)
-                {
-                    continue;
-                }
-                GrassInstance inst{};
-                inst.posHeight  = glm::vec4{at, 1.2f};
-                inst.normYaw    = glm::vec4{n, 0.f};
-                inst.lightWidth = glm::vec4{0.f, 6.f, 0.f, 0.3f};
-                inst.floorSeed  = glm::vec4{0.1f, 0.3f, 0.1f, 0.f};
-                const ChunkKey ck{
-                    static_cast<za::I32>(za::floor(at.x / CHUNK_SIZE)),
-                    static_cast<za::I32>(za::floor(at.y / CHUNK_SIZE)),
-                };
-                bucketMap[ck].pushBack(BuiltBlade{inst, surfIdx, false});
-                ++stubs;
+                growScratch.wanted.pushBack(WantedChunk{k, d});
             }
         }
-        return stubs;
-    };
-
-    for (const CandidateSurface& cand : candidates)
+    }
+    za::quickSort(growScratch.wanted.begin(), growScratch.wanted.end(), [](const WantedChunk& p, const WantedChunk& q) {
+        return p.dist < q.dist;
+    });
+    int grown = 0;
+    for (const WantedChunk& w : growScratch.wanted)
     {
-        if (generated >= MAX_INSTANCES)
+        if (!all && w.dist > STREAM_NOW && grown > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= STREAM_BUDGET_MS)
         {
             break;
         }
-        const msurface_t* surf = &model->surfaces[cand.surfIdx];
-        const glm::vec3   n    = surfaceOutwardNormal(surf);
-        extractSurfacePoly(model, surf, poly);
-        if (poly.size() < 3)
-        {
-            continue;
-        }
-        // The floor's own plane axes (a tuft's blades spread on it).
-        const glm::vec3    refAxis = za::fabs(n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
-        const glm::vec3    axisU   = glm::normalize(refAxis - n * glm::dot(refAxis, n));
-        const glm::vec3    axisV   = glm::cross(n, axisU);
-        const TextureKind& tk      = state.kinds[static_cast<za::SizeT>(cand.kindIdx)];
-        if (cand.kind == SurfaceKind::Grout)
-        {
-            generated += growGrout(model, cand.surfIdx, surf, n, poly, tk, buckets, cand.texSlot, generated);
-            continue;
-        }
-        // (a Grass mark's band: tufts only on texels between its low and its band)
-        const float band   = kindBand(tk);
-        const float low    = cand.kind == SurfaceKind::LandGrass ? tk.mark.low : 0.f;
-        const bool  banded = band < 1.f || low > 0.f;
-        if (banded && vr_grass_grout_show.value != 0.f)
-        {
-            generated += bandStubs(surf, n, poly, tk, band, low, cand.surfIdx, buckets, generated);
-        }
-
-        const float surfaceTufts = tuftsPerArea * capScale * tk.mark.density *
-                                   ((cand.kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE : 1.f);
-
-        for (za::SizeT v = 1; v + 1 < poly.size() && generated < MAX_INSTANCES; ++v)
-        {
-            const glm::vec3& p0 = poly[0];
-            const glm::vec3& p1 = poly[v];
-            const glm::vec3& p2 = poly[v + 1];
-
-            const float triArea = 0.5f * glm::length(glm::cross(p1 - p0, p2 - p0));
-            if (triArea < 1.f)
-            {
-                continue;
-            }
-
-            const float exactCount = triArea * surfaceTufts;
-            const za::U32 triSeed = static_cast<za::U32>(cand.surfIdx) * 73856093u ^ static_cast<za::U32>(v) * 19349663u;
-            za::U32 count = static_cast<za::U32>(exactCount);
-            if (hashFloat(triSeed + 17u) < (exactCount - static_cast<float>(count)))
-            {
-                ++count;
-            }
-
-            for (za::U32 b = 0; b < count && generated < MAX_INSTANCES; ++b)
-            {
-                const za::U32 s0 = triSeed ^ (b * 83492791u + 13u);
-                // Uniform barycentric point on triangle: the tuft's middle
-                float r1 = hashFloat(s0 + 1u);
-                float r2 = hashFloat(s0 + 2u);
-                if (r1 + r2 > 1.f)
-                {
-                    r1 = 1.f - r1;
-                    r2 = 1.f - r2;
-                }
-                const glm::vec3 pos = p0 + (p1 - p0) * r1 + (p2 - p0) * r2;
-                if (banded)
-                {
-                    const float h = maskHeightAt(tk.mask, texelCoords(surf, pos));
-                    if (h > band || h < low)
-                    {
-                        continue;
-                    }
-                }
-
-                bool isWater = false;
-                if (!rootLeaf(pos, n, isWater))
-                {
-                    continue;
-                }
-                if (!isWater && cand.kind == SurfaceKind::UnderwaterOnly)
-                {
-                    continue;
-                }
-                // Kelp only in its patches and thinner; land tufts in patches with bare floor between; swamp floors
-                // sparser.
-                if (isWater ? (patchNoise(pos.x, pos.y, KELP_PATCH_CELL, 0x6b656c70u) < KELP_PATCH_CUT ||
-                               hashFloat(s0 + 11u) > KELP_KEEP)
-                            : (hashFloat(s0 + 11u) > cand.keep ||
-                               patchNoise(pos.x, pos.y, spacing * BARE_CELL_SPACINGS, 0x62617265u) < bare))
-                {
-                    continue;
-                }
-
-                // The floor texel's colour under the tuft (the blades' colour family) and how mossy it is.
-                glm::vec3 floorRgb{0.30f, 0.28f, 0.15f};
-                float     greenBias = 1.f;
-                if (sampleSurfaceTexel(model, surf, pos, floorRgb))
-                {
-                    // (the floor's colour round the tuft, not one speck's: four more texels 6 units out)
-                    glm::vec3 sum = floorRgb;
-                    float     got = 1.f;
-                    for (int q = 0; q < 4; ++q)
-                    {
-                        const glm::vec3 off = (q & 1 ? axisU : axisV) * (q & 2 ? -6.f : 6.f);
-                        glm::vec3       rgb{0.f};
-                        if (sampleSurfaceTexel(model, surf, pos + off, rgb))
-                        {
-                            sum += rgb;
-                            got += 1.f;
-                        }
-                    }
-                    floorRgb          = sum / got;
-                    const float maxRB = za::max(floorRgb.r, floorRgb.b);
-                    const float luma  = floorRgb.r * 0.299f + floorRgb.g * 0.587f + floorRgb.b * 0.114f;
-                    // On mixed mossy-stone textures (like ground1_6), greener/earthy texels grow taller tufts.
-                    const float mossy = za::clamp((floorRgb.g - floorRgb.b) * 2.5f + (0.45f - luma) * 0.5f, -0.35f, 0.55f);
-                    greenBias = za::clamp(0.85f + mossy, 0.55f, 1.35f);
-                    // Bright neutral grey stone specks thin out so grass clusters in crevices and moss.
-                    if (!isWater && luma > 0.42f && (floorRgb.g - maxRB) < 0.03f)
-                    {
-                        if (hashFloat(s0 + 9u) > 0.52f)
-                        {
-                            continue;
-                        }
-                        greenBias *= 0.72f;
-                    }
-                }
-                const glm::vec3 lm = sampleSurfaceLightmap(surf, pos);
-
-                // The tuft: its height (most short), its blades (5-9 at clump 7) fanning out of the middle.
-                const float tuftH = tk.mark.height *
-                                    (isWater ? (14.f + hashFloat(s0 + 3u) * 18.f) * za::clamp(greenBias, 0.75f, 1.25f)
-                                             : (hMin + (hMax - hMin) * hashFloat(s0 + 3u) * hashFloat(s0 + 6u)) *
-                                                   za::clamp(greenBias, 0.7f, 1.2f));
-                const float meanBlades = isWater ? za::max(2.f, clump * 0.45f) : clump;
-                const int blades = za::max(1, static_cast<int>(meanBlades * (0.6f + 0.8f * hashFloat(s0 + 4u)) + 0.5f));
-                const float turn = hashFloat(s0 + 5u) * 6.2831853f;
-                const float halfW = isWater ? bladeW * 0.6f : bladeW;
-                za::U32     made  = 0;
-                for (int k = 0; k < blades && generated < MAX_INSTANCES; ++k)
-                {
-                    const za::U32 sk = s0 ^ (static_cast<za::U32>(k + 1) * 2654435761u);
-                    const float ang = turn + 6.2831853f * (static_cast<float>(k) + 0.7f * (hashFloat(sk + 1u) - 0.5f)) /
-                                                 static_cast<float>(blades);
-                    const float ca  = za::cos(ang);
-                    const float sa  = za::sin(ang);
-                    const glm::vec3 out = axisU * ca + axisV * sa; // splaying out of the tuft
-                    const glm::vec3 root = pos + out * (halfW * 2.f * TUFT_SPREAD * (0.25f + 0.75f * hashFloat(sk + 2u)));
-                    bool bladeWater = false;
-                    if (!rootLeaf(root, n, bladeWater) || bladeWater != isWater)
-                    {
-                        continue;
-                    }
-                    // yaw: the blade's forward (the shader's bladeFwd = cross(normal, right)) points out of the tuft
-                    const float   yaw = ang - 1.5707963f;
-                    GrassInstance inst{};
-                    const float   h = tuftH * (0.6f + 0.4f * hashFloat(sk + 3u));
-                    const float   w = halfW * (0.75f + 0.5f * hashFloat(sk + 4u));
-                    // Sink root 0.35 units into floor so slopes never show floating roots.
-                    inst.posHeight  = glm::vec4{root - n * 0.35f, h};
-                    inst.normYaw    = glm::vec4{n, yaw};
-                    inst.lightWidth = glm::vec4{lm, isWater ? -w : w};
-                    inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 5u)};
-
-                    const ChunkKey ck{
-                        static_cast<za::I32>(za::floor(root.x / CHUNK_SIZE)),
-                        static_cast<za::I32>(za::floor(root.y / CHUNK_SIZE)),
-                    };
-                    buckets[ck].pushBack(BuiltBlade{inst, cand.surfIdx});
-                    ++state.matchedTextures[static_cast<za::SizeT>(cand.texSlot)].blades;
-                    ++generated;
-                    ++made;
-                    if (isWater)
-                    {
-                        ++underwater;
-                        if (!state.hasWaterSample)
-                        {
-                            state.sampleWaterPos = root;
-                            state.hasWaterSample = true;
-                        }
-                    }
-                    else if (!state.hasLandSample)
-                    {
-                        state.sampleLandPos = root;
-                        state.hasLandSample = true;
-                    }
-                }
-                if (!isWater && made > 0)
-                {
-                    ++state.landTufts;
-                    state.landBlades += made;
-                }
-            }
-        }
+        makeChunk(model, w.key);
+        ++grown;
     }
+    StreamStats& s = state.stream;
+    s.lastGrown    = grown;
+    s.lastFreed    = freed;
+    s.waiting      = static_cast<int>(growScratch.wanted.size()) - grown;
+    s.lastMs       = (Sys_DoubleTime() - t0) * 1000.0;
+    s.mostMs       = all ? s.mostMs : za::max(s.mostMs, s.lastMs);
+    s.mostBlades   = za::max(s.mostBlades, state.liveBlades);
+    s.mostChunks   = za::max(s.mostChunks, static_cast<int>(state.chunks.size()));
+}
 
-    if (generated == 0)
+// The whole map grown on the CPU (no buffers): its counts (vr_grass_info, the marks page), the samples (vr_grass_goto)
+// and, for the tests, every blade kept with its surface (vr_grass_test) and each chunk's hash (vr_grass_stream_test).
+void growWhole(const qmodel_t* model)
+{
+    const double t0 = Sys_DoubleTime();
+    state.cpuInstances.clear();
+    state.cpuSurfaces.clear();
+    state.cpuGrout.clear();
+    grassIndex.wholeHash.clear();
+    for (MatchedTexture& m : state.matchedTextures)
     {
-        state.lastBuildMs = (Sys_DoubleTime() - t0) * 1000.0;
-        return;
+        m.blades = 0;
     }
-
-    // Pass 3: pack all chunks contiguously into one shared GPU VBO.
-    za::Vector<GrassInstance> packed;
-    packed.reserve(generated);
-    state.chunks.reserve(buckets.size());
-    za::U32 bestLand  = 0;
-    za::U32 bestGrout = 0;
-    za::U32 bestWater = 0;
-
-    for (const auto& [key, list] : buckets)
+    state.totalInstances      = 0;
+    state.underwaterInstances = 0;
+    state.groutBlades         = 0;
+    state.landTufts           = 0;
+    state.landBlades          = 0;
+    state.hasLandSample       = false;
+    state.hasWaterSample      = false;
+    state.hasGroutSample      = false;
+    state.wholeGrown          = true;
+    state.wholeHashAll        = 1469598103934665603ull;
+    za::U32 bestLand = 0, bestGrout = 0, bestWater = 0;
+    for (const ChunkKey& key : grassIndex.keys)
     {
+        za::Vector<BuiltBlade>& list = growScratch.blades;
+        growChunk(model, key, MAX_CHUNK_BLADES, list);
         if (list.empty())
         {
             continue;
         }
-        GrassChunk chunk{};
-        chunk.first = static_cast<za::U32>(packed.size());
-        chunk.count = static_cast<za::U32>(list.size());
-        chunk.mins  = glm::vec3{1e9f};
-        chunk.maxs  = glm::vec3{-1e9f};
+        grassIndex.wholeHash[key] = bladesHash(list);
+        za::U32 land = 0, grout = 0;
         for (const BuiltBlade& blade : list)
         {
             const GrassInstance& inst = blade.inst;
-            const glm::vec3      p{inst.posHeight.x, inst.posHeight.y, inst.posHeight.z};
-            // (the tallest blade, height x2 at vr_grass_height 2, bent over: its reach)
-            const float pad = inst.posHeight.w * 2.0f + 8.f;
-            chunk.mins      = glm::min(chunk.mins, p - glm::vec3{pad, pad, 4.f});
-            chunk.maxs      = glm::max(chunk.maxs, p + glm::vec3{pad, pad, pad});
-            packed.pushBack(inst);
             if (state.keepCpuCopy)
             {
+                state.cpuInstances.pushBack(inst);
                 state.cpuSurfaces.pushBack(blade.surf);
                 state.cpuGrout.pushBack(blade.grout ? 1 : 0);
             }
+            if (blade.texSlot >= 0)
+            {
+                ++state.matchedTextures[static_cast<za::SizeT>(blade.texSlot)].blades;
+            }
+            const bool isLand = inst.lightWidth.a > 0.f;
+            land += isLand ? 1u : 0u;
+            grout += blade.grout ? 1u : 0u;
+            state.underwaterInstances += isLand ? 0u : 1u;
+            state.groutBlades += blade.grout ? 1u : 0u;
+            if (isLand && !blade.grout && blade.texSlot >= 0)
+            {
+                state.landTufts += blade.tuftStart ? 1u : 0u;
+                ++state.landBlades;
+            }
         }
-        state.chunks.pushBack(chunk);
+        state.totalInstances += static_cast<za::U32>(list.size());
+        state.wholeHashAll = (state.wholeHashAll ^ grassIndex.wholeHash[key]) * 1099511628211ull;
 
         // The samples (vr_grass_goto, vr_grass_test): a blade amid the chunk with the most grass (and kelp).
-        za::U32 land = 0;
-        for (const BuiltBlade& blade : list)
-        {
-            land += blade.inst.lightWidth.a > 0.f ? 1u : 0u;
-        }
-        const za::U32 water = chunk.count - land;
+        const za::U32 water = static_cast<za::U32>(list.size()) - land;
         for (int kind = 0; kind < 2; ++kind)
         {
             const za::U32 have = kind == 0 ? land : water;
@@ -1503,14 +1769,10 @@ void buildForWorld(const qmodel_t* model)
                 if ((blade.inst.lightWidth.a > 0.f) == (kind == 0) && seen++ == have / 2)
                 {
                     (kind == 0 ? state.sampleLandPos : state.sampleWaterPos) = glm::vec3{blade.inst.posHeight};
+                    (kind == 0 ? state.hasLandSample : state.hasWaterSample) = true;
                     break;
                 }
             }
-        }
-        za::U32 grout = 0;
-        for (const BuiltBlade& blade : list)
-        {
-            grout += blade.grout ? 1u : 0u;
         }
         if (grout > bestGrout)
         {
@@ -1527,38 +1789,101 @@ void buildForWorld(const qmodel_t* model)
             }
         }
     }
+    const double ms = (Sys_DoubleTime() - t0) * 1000.0;
+    Con_DPrintf(
+        "vr_grass: whole map grown: %u blades (%u underwater) in %zu chunks, %.1f ms; land turf %u tufts %u "
+        "blades on %.0f sq u: %.4f a sq u (cap %.3f)\n",
+        state.totalInstances,
+        state.underwaterInstances,
+        static_cast<size_t>(grassIndex.wholeHash.size()),
+        ms,
+        state.landTufts,
+        state.landBlades,
+        state.landArea,
+        state.landArea > 0.f ? static_cast<float>(state.landBlades) / state.landArea : 0.f,
+        state.capScale);
+}
 
-    GL_GenBuffersFunc(1, &state.vbo);
-    ++state.liveBuffers;
-    GL_BindBuffer(GL_ARRAY_BUFFER, state.vbo);
-    GL_BufferDataFunc(GL_ARRAY_BUFFER,
-                      static_cast<GLsizeiptr>(packed.size() * sizeof(GrassInstance)),
-                      packed.data(),
-                      GL_STATIC_DRAW);
-    GL_ObjectLabelFunc(GL_BUFFER, state.vbo, -1, "vr_grass instances");
-
-    state.totalInstances      = static_cast<za::U32>(packed.size());
-    state.underwaterInstances = underwater;
-    state.lastBuildMs         = (Sys_DoubleTime() - t0) * 1000.0;
-    if (state.keepCpuCopy)
+// The whole map's counts and samples, grown if not yet this build.
+void ensureWhole()
+{
+    if (!state.wholeGrown && state.builtModel && state.builtModel == cl.worldmodel)
     {
-        state.cpuInstances = static_cast<za::Vector<GrassInstance>&&>(packed);
+        growWhole(state.builtModel);
+    }
+}
+
+// A build (grassstream): the map's grass faces found and indexed (pass 1), its chunks then grown round the view as it
+// moves (streamChunks: the first frame every chunk in reach). The whole map is grown on the CPU only for the tests,
+// vr_grass_goto and the counts (growWhole).
+void buildForWorld(const qmodel_t* model)
+{
+    const double t0 = Sys_DoubleTime();
+    releaseGpuBuffers();
+    grassIndex.faces.clear();
+    grassIndex.chunkFaces.clear();
+    grassIndex.keys.clear();
+    state.kinds.clear(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
+    state.kindsModel    = model;
+    state.groutBlades   = 0;
+    state.groutSurfaces = 0;
+    state.stream        = StreamStats{};
+    state.streamAll     = true;
+
+    const float density = za::clamp(vr_grass_density.value, 0.2f, 2.5f);
+    state.builtModel    = model;
+    state.builtWorldGen = worldGeneration();
+    state.builtDensity  = density;
+    state.builtMapName  = (model && model->name[0]) ? za::String{model->name} : za::String{};
+    ++state.builds;
+
+    if (!model || model->type != mod_brush || !model->surfaces || model->numsurfaces <= 0)
+    {
+        state.lastBuildMs = (Sys_DoubleTime() - t0) * 1000.0;
+        return;
     }
 
-    Con_DPrintf("vr_grass: cap %.3f (counting dry seabed faces: %.3f), land turf %u tufts %u blades on %.0f sq u: %.4f a sq u\n",
-                state.capScale,
-                state.capScaleAllFaces,
-                state.landTufts,
-                state.landBlades,
-                state.landArea,
-                state.landArea > 0.f ? static_cast<float>(state.landBlades) / state.landArea : 0.f);
-    Con_DPrintf("vr_grass: built %u instances (%u underwater) across %zu chunks from %u surfaces (%u steep/wall rejected) in %.1f ms\n",
-                state.totalInstances,
-                state.underwaterInstances,
-                static_cast<size_t>(state.chunks.size()),
+    // Pass 1: the eligible faces and their total area, so giant maps scale smoothly under MAX_INSTANCES.
+    double totalWeightedArea = 0.0, allWeightedArea = 0.0, landArea = 0.0;
+    indexFaces(model, totalWeightedArea, allWeightedArea, landArea);
+    state.matchedSurfaces = static_cast<za::U32>(grassIndex.faces.size());
+
+    // Tufts per area: density / spacing^2; blades per tuft: vr_grass_clump on average (bare patches thin it more).
+    const za::Array<float, SHAPE_COUNT> shape = buildShape();
+    GrowParams&                         P     = grassIndex.grow;
+    P.clump                                   = shape[0];
+    P.spacing                                 = shape[1];
+    P.bare                                    = shape[2];
+    P.bladeW                                  = shape[3] * 0.5f;
+    P.hMin                                    = shape[4];
+    P.hMax                                    = shape[5];
+    P.tuftsPerArea                            = density / (P.spacing * P.spacing);
+    const double expectedTotal                = totalWeightedArea * static_cast<double>(P.tuftsPerArea * P.clump);
+    state.capScale         = (expectedTotal > static_cast<double>(MAX_INSTANCES))
+                                 ? static_cast<float>(static_cast<double>(MAX_INSTANCES) / expectedTotal)
+                                 : 1.f;
+    state.builtShape       = shape;
+    state.capScaleAllFaces = static_cast<float>(
+        za::min(1.0,
+                static_cast<double>(MAX_INSTANCES) /
+                    za::max(allWeightedArea * static_cast<double>(P.tuftsPerArea * P.clump), 1.0)));
+    state.landArea       = static_cast<float>(landArea);
+    state.lastBuildMs    = (Sys_DoubleTime() - t0) * 1000.0;
+    za::SizeT indexBytes = grassIndex.faces.size() * sizeof(GrassFace);
+    for (const GrassFace& f : grassIndex.faces)
+    {
+        indexBytes += f.poly.size() * sizeof(glm::vec3);
+    }
+    Con_DPrintf("vr_grass: indexed %u surfaces (%u steep/wall rejected) over %zu chunks (%.2f MB) in %.1f ms\n",
                 state.matchedSurfaces,
                 state.rejectedSlopeSurfaces,
+                static_cast<size_t>(grassIndex.keys.size()),
+                static_cast<double>(indexBytes) / (1024.0 * 1024.0),
                 state.lastBuildMs);
+    if (state.keepCpuCopy)
+    {
+        growWhole(model); // (the tests: every blade checked)
+    }
 }
 
 // 0 at or below 0, 1 at or above 1, smooth between.
@@ -1937,6 +2262,7 @@ void updateFrameUbo()
 // The blades the last build grew on texture `name` (turf, kelp and grout weeds).
 [[nodiscard]] za::U32 bladesNamed(const char* name)
 {
+    ensureWhole(); // (the whole map's counts)
     za::U32 n = 0;
     for (const MatchedTexture& m : state.matchedTextures)
     {
@@ -2154,15 +2480,38 @@ void groutMask_f()
 
 void info_f()
 {
+    ensureWhole(); // (the whole map's counts: grown on the CPU once a build)
+    {
+        const StreamStats& s = state.stream;
+        Con_Printf(
+            "vr_grass_info: streamed: %zu chunks kept of %zu (%u blades, %.2f MB; most %d chunks, %u blades, "
+            "%.2f MB), %u grown, %u freed; last frame %d grown, %d freed, %d waiting, %.3f ms; most a frame %.3f "
+            "ms, slowest chunk %.3f ms\n",
+            static_cast<size_t>(state.chunks.size()),
+            static_cast<size_t>(grassIndex.keys.size()),
+            state.liveBlades,
+            static_cast<double>(state.liveBlades) * sizeof(GrassInstance) / (1024.0 * 1024.0),
+            s.mostChunks,
+            s.mostBlades,
+            static_cast<double>(s.mostBlades) * sizeof(GrassInstance) / (1024.0 * 1024.0),
+            s.grown,
+            s.freed,
+            s.lastGrown,
+            s.lastFreed,
+            s.waiting,
+            s.lastMs,
+            s.mostMs,
+            s.mostChunkMs);
+    }
     Con_Printf(
-        "vr_grass_info: enabled=%d map=%s chunks=%zu instances=%u (underwater=%u) vbo_bytes=%zu surfaces=%u "
+        "vr_grass_info: enabled=%d map=%s chunks=%zu instances=%u (underwater=%u) whole_map_bytes=%zu surfaces=%u "
         "(slope_rejected=%u) build=%.2fms splats=%d impulses=%d last_draw=%d chunks / %u instances (%.3fms)\n",
         vr_grass.value != 0.f ? 1 : 0,
         state.builtMapName.empty() ? "<none>" : state.builtMapName.cStr(),
-        static_cast<size_t>(state.chunks.size()),
+        static_cast<size_t>(grassIndex.wholeHash.size()),
         state.totalInstances,
         state.underwaterInstances,
-        static_cast<size_t>(state.vbo ? state.totalInstances * sizeof(GrassInstance) : 0),
+        static_cast<size_t>(state.totalInstances * sizeof(GrassInstance)),
         state.matchedSurfaces,
         state.rejectedSlopeSurfaces,
         state.lastBuildMs,
@@ -2779,7 +3128,13 @@ void walkawayStep(const float dt)
     }
     if (w.print)
     {
-        Con_Printf("vr_grass_walkaway: %.0f %.2f (%d shapes)\n", d, a, state.lastSplats);
+        const BladeBend bb = interactiveBendAt(w.root, TRACE_HEIGHT, true);
+        Con_Printf("vr_grass_walkaway: %.0f %.2f (%d shapes; push %.2f, crush %.2f)\n",
+                   d,
+                   a,
+                   state.lastSplats,
+                   glm::length(bb.push),
+                   bb.crushOn);
     }
     if (d > crushFadeSpan().y + WALKAWAY_PAST || w.frames > 2000)
     {
@@ -2836,6 +3191,7 @@ struct GrassTest
     int                    settled{0}; // frames drawn in game since the step's condition began to hold
     testkit::Tally         tally;
     za::U32                firstGrassCount{0};
+    za::U64                firstHash{0};
     int                    buildsBefore{0}; // state.builds when a shape tunable was changed
     float     savedClump{0.f}; // vr_grass_clump before the test changed it (and whether it was off default)
     bool      clumpChanged{false};
@@ -3159,7 +3515,18 @@ void testMapReady()
         return;
     }
 
-    testCheck(state.liveBuffers <= 1, va("%s: at most one grass buffer alive (%d)", map, state.liveBuffers));
+    {
+        int withBlades = 0;
+        for (const GrassChunk& c : state.chunks)
+        {
+            withBlades += c.vbo ? 1 : 0;
+        }
+        testCheck(state.liveBuffers == withBlades,
+                  va("%s: a grass buffer for each kept chunk with blades, no more (%d buffers, %d chunks)",
+                     map,
+                     state.liveBuffers,
+                     withBlades));
+    }
     if (grassTest.expectGrass[grassTest.mapIdx] == 2)
     {
         testCheckBlades(map);
@@ -3170,14 +3537,14 @@ void testMapReady()
     }
     if (!grassTest.expectGrass[grassTest.mapIdx])
     {
-        testCheck(state.totalInstances == 0 && state.vbo == 0,
+        testCheck(state.totalInstances == 0 && state.liveBuffers == 0,
                   va("%s: no grass and no buffer on a map without grassy floors (%u blades)", map, state.totalInstances));
         ++grassTest.mapIdx;
         testStartMap();
         return;
     }
 
-    testCheck(state.totalInstances > 0 && state.vbo != 0,
+    testCheck(state.totalInstances > 0,
               va("%s: grass built (%u blades, %u underwater, %d textures)",
                  map,
                  state.totalInstances,
@@ -3188,11 +3555,17 @@ void testMapReady()
     if (grassTest.firstGrassCount == 0)
     {
         grassTest.firstGrassCount = state.totalInstances;
+        grassTest.firstHash       = state.wholeHashAll;
     }
     else
     {
-        testCheck(state.totalInstances == grassTest.firstGrassCount,
-                  va("%s again: the same blades (%u, first %u)", map, state.totalInstances, grassTest.firstGrassCount));
+        testCheck(state.totalInstances == grassTest.firstGrassCount && state.wholeHashAll == grassTest.firstHash,
+                  va("%s again: the same blades (%u, first %u; hash %016llx, first %016llx)",
+                     map,
+                     state.totalInstances,
+                     grassTest.firstGrassCount,
+                     static_cast<unsigned long long>(state.wholeHashAll),
+                     static_cast<unsigned long long>(grassTest.firstHash)));
     }
     testCheckBlades(map);
     testCheckGrout(map, false);
@@ -3267,9 +3640,11 @@ void testPlaced()
     glm::vec3 nearRoot{0.f}, farRoot{0.f};
     bool      hasFar = false;
     nearAndFarBlades(feet, 200.f, nearRoot, farRoot, hasFar);
-    const float nearBend = interactiveBend(nearRoot, false);
+    // (its whole lean: pushed aside or crushed. The sample blade is right under your middle, where the feet's pushes
+    // cancel and the crush lays it down)
+    const float nearBend = bladeAngleAt(nearRoot, 16.f) * (3.14159265f / 180.f);
     testCheck(state.lastSplats > 0 && nearBend > 0.3f,
-              va("%s: the blade at the feet bends (%.2f, %d shapes splatted)", map, nearBend, state.lastSplats));
+              va("%s: the blade at the feet bends (%.2f rad, %d shapes splatted)", map, nearBend, state.lastSplats));
     {
         // Standing on a tuft presses it nearly flat (grassbend: "almost go flat when there's something on top of it").
         const float underFeet = bladeAngleAt(glm::vec3{feet.x, feet.y, nearRoot.z}, 16.f);
@@ -3935,11 +4310,264 @@ void marksTest_f()
     Cbuf_AddText("map start\n");
 }
 
+// vr_grass_stream_test [map] [speed] (grassstream): you run straight across the map's grass (default vrstart, 640 u/s,
+// a step a frame); each frame the grass within Grass Distance must be there, the streaming's time kept small, the
+// chunks kept bounded; at the end every kept chunk the same as grown in the whole map, the buffers the kept chunks'.
+constexpr const char* STREAM_TEST = "vr_grass_stream_test";
+// (the most a frame may spend streaming: a hitch past this; the budget is STREAM_BUDGET_MS and a chunk)
+constexpr double STREAM_TEST_MOST_MS = 6.0;
+
+enum class StreamStep : za::U8
+{
+    Off,
+    Load,
+    Run,
+    Settle,
+};
+
+struct StreamTest
+{
+    StreamStep     step{StreamStep::Off};
+    testkit::Tally tally;
+    za::String     map;
+    float          speed{640.f};
+    int            frames{0};
+    int            settled{0};
+    glm::vec3      from{0.f};
+    glm::vec2      dir{0.f};
+    float          length{0.f};
+    float          walked{0.f};
+    int            missingFrames{0}; // frames a chunk within Grass Distance (less a margin) was not kept
+    int            mostMissing{0};
+    double         lastT{0.0};
+    double         mostFrameMs{0.0}; // (wall clock between frames: a fast-mode run's, not a real frame's)
+    za::String     savedGrass;
+};
+
+// seat-shared: a test run of the shared grass.
+StreamTest streamTest;
+
+void streamCheck(const bool ok, const char* what)
+{
+    streamTest.tally.check(ok, STREAM_TEST, what);
+    if (ok)
+    {
+        Con_Printf("%s: PASS %s\n", STREAM_TEST, what);
+    }
+}
+
+void streamFinish()
+{
+    Cvar_SetQuick(&vr_grass, streamTest.savedGrass.cStr());
+    streamTest.tally.verdict(STREAM_TEST);
+    streamTest.step = StreamStep::Off;
+}
+
+// The chunks with grass faces within `reach` of `p` not kept now.
+[[nodiscard]] int missingChunks(const glm::vec3& p, const float reach)
+{
+    int            n = 0;
+    const ChunkKey a = chunkOf(p.x - reach, p.y - reach);
+    const ChunkKey b = chunkOf(p.x + reach, p.y + reach);
+    for (za::I32 cy = a.cy; cy <= b.cy; ++cy)
+    {
+        for (za::I32 cx = a.cx; cx <= b.cx; ++cx)
+        {
+            const ChunkKey k{cx, cy};
+            n += (chunkDistance(k, p) <= reach && grassIndex.chunkFaces.find(k) != grassIndex.chunkFaces.end() &&
+                  grassIndex.live.find(k) == grassIndex.live.end())
+                     ? 1
+                     : 0;
+        }
+    }
+    return n;
+}
+
+// The run's line: through the middle of the land grass's bounds along their longer side, end to end.
+void streamStartRun()
+{
+    StreamTest& t = streamTest;
+    glm::vec2   lo{1e30f}, hi{-1e30f};
+    for (const GrassFace& f : grassIndex.faces)
+    {
+        if (f.kind == SurfaceKind::LandGrass)
+        {
+            lo = glm::min(lo, f.lo);
+            hi = glm::max(hi, f.hi);
+        }
+    }
+    ensureWhole(); // (the whole map's chunks' hashes; the land sample's height for the run)
+    if (lo.x > hi.x || !state.hasLandSample)
+    {
+        streamCheck(false, va("%s: land grass to run across", t.map.cStr()));
+        streamFinish();
+        return;
+    }
+    const glm::vec2 mid = (lo + hi) * 0.5f;
+    const bool      inX = hi.x - lo.x >= hi.y - lo.y;
+    t.dir               = inX ? glm::vec2{1.f, 0.f} : glm::vec2{0.f, 1.f};
+    t.length            = inX ? hi.x - lo.x : hi.y - lo.y;
+    t.from              = glm::vec3{inX ? lo.x : mid.x, inX ? mid.y : lo.y, state.sampleLandPos.z + 48.f};
+    t.walked            = 0.f;
+    t.step              = StreamStep::Run;
+    t.frames            = 0;
+    t.lastT             = Sys_DoubleTime();
+    Cbuf_AddText(va("setpos %.1f %.1f %.1f\n", t.from.x, t.from.y, t.from.z));
+    // (the run's own numbers: the first frame there grows the chunks round it at once, a teleport)
+    state.stream.mostMs      = 0.0;
+    state.stream.mostChunkMs = 0.0;
+    state.stream.mostBlades  = 0;
+    state.stream.mostChunks  = 0;
+    state.stream.grown       = 0;
+    state.stream.freed       = 0;
+    Con_Printf("%s: running %.0f u across %s from %.0f %.0f %.0f at %.0f u/s\n",
+               STREAM_TEST,
+               t.length,
+               t.map.cStr(),
+               t.from.x,
+               t.from.y,
+               t.from.z,
+               t.speed);
+}
+
+void streamTestFrame()
+{
+    StreamTest& t = streamTest;
+    if (t.step == StreamStep::Off)
+    {
+        return;
+    }
+    if (++t.frames > 20000)
+    {
+        streamCheck(false, va("step %d timed out", static_cast<int>(t.step)));
+        streamFinish();
+        return;
+    }
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel;
+    switch (t.step)
+    {
+        case StreamStep::Load:
+        {
+            const bool built = inGame && !q_strcasecmp(cl.mapname, t.map.cStr()) && state.builtModel == cl.worldmodel &&
+                               state.builtWorldGen == worldGeneration() && state.streamFrame == host_framecount;
+            t.settled        = built ? t.settled + 1 : 0;
+            if (t.settled >= TEST_SETTLE_FRAMES)
+            {
+                streamStartRun();
+            }
+            break;
+        }
+        case StreamStep::Run:
+        {
+            const double now = Sys_DoubleTime();
+            if (t.frames > 2)
+            {
+                t.mostFrameMs = za::max(t.mostFrameMs, (now - t.lastT) * 1000.0);
+                // (the view a frame behind the step: what the grass streamed round)
+                const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+                const float     reach   = za::clamp(vr_grass_distance.value, 250.f, 2400.f) - 64.f;
+                const int       missing = missingChunks(view, reach);
+                t.missingFrames += missing > 0 ? 1 : 0;
+                t.mostMissing = za::max(t.mostMissing, missing);
+            }
+            t.lastT = now;
+            if (t.frames <= 2)
+            {
+                break; // (the teleport to the start and its chunks grown)
+            }
+            t.walked += t.speed / 72.f; // (a step a frame: fast mode's frames are 1/72 s)
+            const glm::vec2 at = glm::vec2{t.from} + t.dir * za::min(t.walked, t.length);
+            Cbuf_AddText(va("setpos %.1f %.1f %.1f\n", at.x, at.y, t.from.z));
+            if (t.walked >= t.length)
+            {
+                t.step    = StreamStep::Settle;
+                t.settled = 0;
+            }
+            break;
+        }
+        case StreamStep::Settle:
+        {
+            t.settled = state.stream.waiting == 0 ? t.settled + 1 : 0;
+            if (t.settled < 2)
+            {
+                break;
+            }
+            const StreamStats& s       = state.stream;
+            const float        maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+            const float        span    = (maxDist + STREAM_MARGIN + CHUNK_SIZE) / CHUNK_SIZE;
+            const int          bound   = static_cast<int>((2.f * span + 2.f) * (2.f * span + 2.f));
+            streamCheck(t.missingFrames == 0,
+                        va("the grass within Grass Distance was there every frame of the run (%d frames short, at "
+                           "most %d chunks)",
+                           t.missingFrames,
+                           t.mostMissing));
+            streamCheck(s.grown > 0 && s.freed > 0,
+                        va("chunks grown ahead and freed behind (%u grown, %u freed)", s.grown, s.freed));
+            streamCheck(s.mostChunks <= bound,
+                        va("the chunks kept bounded (most %d, bound %d; most %u blades, %.2f MB)",
+                           s.mostChunks,
+                           bound,
+                           s.mostBlades,
+                           static_cast<double>(s.mostBlades) * sizeof(GrassInstance) / (1024.0 * 1024.0)));
+            streamCheck(s.mostMs < STREAM_TEST_MOST_MS,
+                        va("no hitch: the most a frame spent streaming %.3f ms (limit %.1f; the budget %.1f, the "
+                           "slowest chunk %.3f ms; the most between frames %.1f ms)",
+                           s.mostMs,
+                           STREAM_TEST_MOST_MS,
+                           STREAM_BUDGET_MS,
+                           s.mostChunkMs,
+                           t.mostFrameMs));
+            int same = 0, differ = 0, buffers = 0;
+            for (const GrassChunk& c : state.chunks)
+            {
+                const auto it = grassIndex.wholeHash.find(ChunkKey{c.cx, c.cy});
+                const bool ok = c.count == 0 ? it == grassIndex.wholeHash.end()
+                                             : (it != grassIndex.wholeHash.end() && it->second == c.hash);
+                (ok ? same : differ)++;
+                buffers += c.vbo ? 1 : 0;
+            }
+            streamCheck(differ == 0 && same > 0,
+                        va("each kept chunk grown alone is the whole map's (%d the same, %d differ)", same, differ));
+            streamCheck(state.liveBuffers == buffers,
+                        va("a buffer for each kept chunk with blades, no more (%d buffers, %d chunks)",
+                           state.liveBuffers,
+                           buffers));
+            Con_Printf("%s: %s whole map %u blades in %zu chunks, hash %016llx\n",
+                       STREAM_TEST,
+                       t.map.cStr(),
+                       state.totalInstances,
+                       static_cast<size_t>(grassIndex.wholeHash.size()),
+                       static_cast<unsigned long long>(state.wholeHashAll));
+            streamFinish();
+            break;
+        }
+        case StreamStep::Off:
+            break;
+    }
+}
+
+void streamTest_f()
+{
+    if (streamTest.step != StreamStep::Off)
+    {
+        Con_Printf("%s: already running\n", STREAM_TEST);
+        return;
+    }
+    streamTest            = StreamTest{};
+    streamTest.map        = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "vrstart"};
+    streamTest.speed      = Cmd_Argc() > 2 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 40.f, 4000.f) : 640.f;
+    streamTest.savedGrass = za::String{vr_grass.string};
+    Cvar_SetQuick(&vr_grass, "1");
+    streamTest.step = StreamStep::Load;
+    Cbuf_AddText(va("map %s\n", streamTest.map.cStr()));
+}
+
 } // namespace
 
 void testFrame()
 {
     marksTestFrame();
+    streamTestFrame();
     if (grassTest.kind == TestKind::None)
     {
         return;
@@ -4022,7 +4650,7 @@ void testFrame()
         case TestPhase::TurnOff:
             if (++grassTest.settled >= 2)
             {
-                testCheck(state.vbo == 0 && state.liveBuffers == 0 && state.chunks.empty() && state.totalInstances == 0,
+                testCheck(state.liveBuffers == 0 && state.chunks.empty() && state.totalInstances == 0,
                           va("vr_grass 0: nothing kept (%d buffers, %u blades)", state.liveBuffers, state.totalInstances));
                 Cvar_SetValueQuick(&vr_grass, grassTest.savedGrass != 0.f ? grassTest.savedGrass : 1.f);
                 grassTest.phase   = TestPhase::TurnOn;
@@ -4031,9 +4659,9 @@ void testFrame()
             }
             break;
         case TestPhase::TurnOn:
-            if (state.vbo && ++grassTest.settled >= 2)
+            if (state.builtModel == cl.worldmodel && ++grassTest.settled >= 2)
             {
-                testCheck(state.totalInstances == grassTest.firstGrassCount && state.liveBuffers == 1,
+                testCheck(state.totalInstances == grassTest.firstGrassCount,
                           va("vr_grass 1: the same grass again (%u blades, %d buffers)",
                              state.totalInstances,
                              state.liveBuffers));
@@ -4053,7 +4681,7 @@ void testFrame()
             break;
 #ifndef QVR_RELEASE
         case TestPhase::Shape:
-            if (state.builds > grassTest.buildsBefore && state.vbo && ++grassTest.settled >= 2)
+            if (state.builds > grassTest.buildsBefore && ++grassTest.settled >= 2)
             {
                 const float per = state.landTufts
                                       ? static_cast<float>(state.landBlades) / static_cast<float>(state.landTufts)
@@ -4078,7 +4706,7 @@ void testFrame()
             }
             break;
         case TestPhase::ShapeBack:
-            if (state.builds > grassTest.buildsBefore && state.vbo && ++grassTest.settled >= 2)
+            if (state.builds > grassTest.buildsBefore && ++grassTest.settled >= 2)
             {
                 testCheck(state.totalInstances == grassTest.firstGrassCount,
                           va("vr_grass_clump back: the same grass again (%u blades)", state.totalInstances));
@@ -4193,6 +4821,7 @@ void walkaway_f()
 
 void goto_f()
 {
+    ensureWhole(); // (the samples: the whole map grown on the CPU once a build)
     const bool water = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "water");
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "grout"))
     {
@@ -4238,6 +4867,7 @@ void init()
     Cmd_AddCommand("vr_grass_mark_reset", markReset_f);     // the aimed texture back to Auto
     Cmd_AddCommand("vr_grass_marks_reload", marksReload_f); // quakevr/grass_textures.txt read again
     Cmd_AddCommand("vr_grass_marks_test", marksTest_f);     // vr_grass_marks_test [verify]
+    Cmd_AddCommand("vr_grass_stream_test", streamTest_f);   // vr_grass_stream_test [map] [speed]
 }
 
 void prepare()
@@ -4324,7 +4954,7 @@ void draw()
 {
     if (vr_grass.value == 0.f || !cl.worldmodel || !glprogs.grass)
     {
-        if (state.vbo || state.builtModel)
+        if (!state.chunks.empty() || state.builtModel)
         {
             // Off: nothing kept (its buffer freed now, not at the next map).
             releaseGpuBuffers();
@@ -4352,8 +4982,15 @@ void draw()
         buildForWorld(cl.worldmodel);
     }
     ++state.drawCalls;
+    if (state.streamFrame != host_framecount)
+    {
+        // (once a frame, round the first eye's view)
+        state.streamFrame = host_framecount;
+        streamChunks(cl.worldmodel, glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]}, state.streamAll);
+        state.streamAll = false;
+    }
 
-    if (!state.vbo || state.chunks.empty())
+    if (state.liveBlades == 0)
     {
         state.lastDrawnChunks    = 0;
         state.lastDrawnInstances = 0;
@@ -4391,7 +5028,6 @@ void draw()
     // blade's shape from gl_VertexID. Each chunk's attributes point at its first blade.
     constexpr GLuint ATTRIBS = sizeof(GrassInstance) / sizeof(glm::vec4);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(ATTRIBS) | GLS_INSTANCED_ATTRIBS(ATTRIBS));
-    GL_BindBuffer(GL_ARRAY_BUFFER, state.vbo);
 
     const int       quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       vertsPerBlade = (quality + MIN_SEGMENTS) * 2 + 1; // 5 (Low), 7 (Medium), 9 (High)
@@ -4422,6 +5058,10 @@ void draw()
 
     for (const GrassChunk& chunk : state.chunks)
     {
+        if (chunk.count == 0)
+        {
+            continue;
+        }
         // Distance cull against chunk AABB
         const glm::vec3 closest = glm::clamp(camPos, chunk.mins, chunk.maxs);
         const glm::vec3 diff    = closest - camPos;
@@ -4439,7 +5079,7 @@ void draw()
             continue;
         }
 
-        const za::SizeT base = static_cast<za::SizeT>(chunk.first) * sizeof(GrassInstance);
+        GL_BindBuffer(GL_ARRAY_BUFFER, chunk.vbo);
         for (GLuint a = 0; a < ATTRIBS; ++a)
         {
             GL_VertexAttribPointerFunc(a,
@@ -4447,7 +5087,7 @@ void draw()
                                        GL_FLOAT,
                                        GL_FALSE,
                                        sizeof(GrassInstance),
-                                       reinterpret_cast<const void*>(base + a * sizeof(glm::vec4)));
+                                       reinterpret_cast<const void*>(a * sizeof(glm::vec4)));
         }
         GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(chunk.count));
         ++drawnChunks;

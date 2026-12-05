@@ -5,6 +5,7 @@
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -52,6 +53,26 @@ struct Packed
 };
 static_assert(sizeof(Packed) == 16, "a bend map texel is 16 bytes");
 
+// A decoded texel (decode).
+struct Decoded
+{
+    glm::vec2 push{0.f};
+    float     crush{0.f};
+    float     bottomZ{0.f};
+    float     dur{0.f};
+    float     reach{0.f};
+    float     age{-1.f};
+};
+
+// A texel this frame's shapes touched: its value before the frame (its decay so far), the shapes' sum.
+struct FrameTexel
+{
+    Decoded old;
+    Decoded sum;
+    bool    hadOld{false};
+    bool    written{false}; // (written this frame: a later shape's sum written again)
+};
+
 struct MapState
 {
     za::Vector<Packed>               texels; // SIZE * SIZE, row-major (y rows), allocated on first use
@@ -67,6 +88,8 @@ struct MapState
     // circles splatted lately (their key, when): one the same again within REFRESH is skipped (its texels still hold)
     za::Array<za::U64, RECENT> recentKey{};
     za::Array<float, RECENT>   recentTime{};
+    // the texels this frame's shapes touched: what each held before the frame, and the frame's shapes' sum (combine)
+    ankerl::unordered_dense::map<za::U32, FrameTexel> frame;
 };
 
 // seat-shared: one map round the drawing view (splitscreen seats share the grass and its bends).
@@ -200,16 +223,6 @@ void clearAll()
     uploadRect(0, 0, SIZE, SIZE);
 }
 
-struct Decoded
-{
-    glm::vec2 push{0.f};
-    float     crush{0.f};
-    float     bottomZ{0.f};
-    float     dur{0.f};
-    float     reach{0.f};
-    float     age{-1.f};
-};
-
 [[nodiscard]] Decoded decode(const Packed& p)
 {
     Decoded d;
@@ -243,8 +256,11 @@ void writeTexel(const int cx, const int cy, const Decoded& v)
     ++map.stats.writtenTexels;
 }
 
-// A shape's mark on a texel: written this frame already (another shape), pushes add up and the most crush wins;
-// else the stronger of it and what is there now (its decay so far) is kept, from now.
+// A shape's mark on a texel. A frame's shapes over one texel add their pushes and keep the most crush (their sum);
+// the sum against what the texel held before this frame (its decay so far): the stronger of each is kept, from now.
+// (The texel's old value is kept aside at the frame's first touch: summed onto a value carried over from an earlier
+// frame, two still shapes refreshed together added one of them again at each refresh, the push growing to its most:
+// bendfix, 2026-12-05.)
 void combine(const int       cx,
              const int       cy,
              const glm::vec2 push,
@@ -258,56 +274,72 @@ void combine(const int       cx,
     {
         return;
     }
-    const Packed& p   = map.texels[indexOf(cx, cy)];
-    Decoded       cur = decode(p);
-    Decoded       out;
-    out.dur = dur;
-    if (p.time == map.nowBits && cur.age >= 0.f)
+    const za::U32 idx = static_cast<za::U32>(indexOf(cx, cy));
+    auto          it  = map.frame.find(idx);
+    if (it == map.frame.end())
     {
-        out.push    = cur.push + push;
-        out.crush   = za::max(cur.crush, crush);
-        out.bottomZ = crush > cur.crush ? bottomZ : cur.bottomZ;
-        out.reach   = za::max(cur.reach, reach);
-        out.dur     = za::max(cur.dur, dur);
-        writeTexel(cx, cy, out);
-        return;
-    }
-    if (cur.age < 0.f)
-    {
-        out.push    = push;
-        out.crush   = crush;
-        out.bottomZ = bottomZ;
-        out.reach   = reach;
-        writeTexel(cx, cy, out);
-        return;
-    }
-    if (cur.age < REFRESH)
-    {
-        // (the same again, written lately: it still holds; nothing to write nor send)
-        const Packed again{glm::packSnorm2x16(push / PUSH_RANGE),
-                           glm::packSnorm2x16(glm::vec2{za::clamp(crush, -1.f, 1.f), bottomZ / Z_RANGE}),
-                           0,
-                           glm::packHalf2x16(glm::vec2{dur, reach})};
-        if (again.push == p.push && again.crushZ == p.crushZ && again.durReach == p.durReach)
+        const Packed& p   = map.texels[idx];
+        Decoded       cur = decode(p);
+        if (cur.age >= 0.f && cur.age < REFRESH)
         {
-            return;
+            // (the same again, written lately: it still holds; nothing to write nor send)
+            const Packed again{glm::packSnorm2x16(push / PUSH_RANGE),
+                               glm::packSnorm2x16(glm::vec2{za::clamp(crush, -1.f, 1.f), bottomZ / Z_RANGE}),
+                               0,
+                               glm::packHalf2x16(glm::vec2{dur, reach})};
+            if (again.push == p.push && again.crushZ == p.crushZ && again.durReach == p.durReach)
+            {
+                return;
+            }
         }
+        FrameTexel ft;
+        ft.hadOld = cur.age >= 0.f;
+        if (ft.hadOld)
+        {
+            const float k = decay(cur.age, cur.dur, spring);
+            ft.old        = cur;
+            ft.old.push   = k > 0.f ? cur.push * k : glm::vec2{0.f};
+            ft.old.crush  = cur.crush * k;
+        }
+        ft.sum.push    = push;
+        ft.sum.crush   = crush;
+        ft.sum.bottomZ = bottomZ;
+        ft.sum.reach   = reach;
+        ft.sum.dur     = dur;
+        it             = map.frame.emplace(idx, ft).first;
     }
-    const float     k         = decay(cur.age, cur.dur, spring);
-    const glm::vec2 effPush   = cur.push * k;
-    const float     effCrush  = cur.crush * k;
-    const bool      takePush  = glm::dot(push, push) >= glm::dot(effPush, effPush);
-    const bool      takeCrush = crush >= effCrush;
-    if (!takePush && !takeCrush)
+    else
     {
+        Decoded& s = it->second.sum;
+        s.push += push;
+        s.bottomZ = crush > s.crush ? bottomZ : s.bottomZ;
+        s.crush   = za::max(s.crush, crush);
+        s.reach   = za::max(s.reach, reach);
+        s.dur     = za::max(s.dur, dur);
+    }
+    FrameTexel&    ft  = it->second;
+    const Decoded& sum = ft.sum;
+    if (!ft.hadOld)
+    {
+        writeTexel(cx, cy, sum);
+        ft.written = true;
         return;
     }
-    out.push    = takePush ? push : (k > 0.f ? effPush : glm::vec2{0.f});
-    out.crush   = takeCrush ? crush : za::max(effCrush, 0.f);
-    out.bottomZ = (!takeCrush && effCrush > 0.f) ? cur.bottomZ : bottomZ;
-    out.reach   = takePush ? reach : cur.reach;
-    out.dur     = dur;
+    const Decoded& old       = ft.old;
+    const bool     takePush  = glm::dot(sum.push, sum.push) >= glm::dot(old.push, old.push);
+    const bool     takeCrush = sum.crush >= old.crush;
+    if (!takePush && !takeCrush && !ft.written)
+    {
+        return; // (the old one is stronger: left as it was, ageing on)
+    }
+    Decoded out;
+    out.push    = takePush ? sum.push : old.push;
+    out.crush   = takeCrush ? sum.crush : za::max(old.crush, 0.f);
+    out.bottomZ = (!takeCrush && old.crush > 0.f) ? old.bottomZ : sum.bottomZ;
+    out.reach   = takePush ? sum.reach : old.reach;
+    out.dur     = sum.dur;
     writeTexel(cx, cy, out);
+    ft.written = true;
 }
 
 } // namespace
@@ -315,8 +347,9 @@ void combine(const int       cx,
 void frameBegin(const glm::vec3& view, const float now, const float spring)
 {
     map.frameStart = Sys_DoubleTime();
-    map.spring     = spring;
-    map.stats      = Stats{};
+    map.frame.clear();
+    map.spring = spring;
+    map.stats  = Stats{};
     ensureTexture();
     map.now     = now;
     map.nowBits = floatBits(za::max(now, 1e-4f));
@@ -507,6 +540,7 @@ void release()
         map.tex = 0;
     }
     map.texels  = za::Vector<Packed>{};
+    map.frame   = {};
     map.centred = false;
     for (za::U8& d : map.dirty)
     {
