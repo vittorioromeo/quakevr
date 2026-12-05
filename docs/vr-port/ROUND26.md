@@ -26137,3 +26137,12 @@ His decision on shafts3's A/B: "completely remove the old ones."
   960x540) and shaftsold_e1m1_crop.png (e1m1's shaft, motes on / off: specks only in the lit air).
 - Open: the look of the dust in the volume and the motes' density were judged on two low-res shots only; GPU cost of
   the noise not measured (his game ran: low-impact runs only).
+## menufix1205 (addendum): vr_menu_main_test's 6 flat fails were the test's Escape (branch agent/menufix1205, 2026-12-05)
+
+- Classic flat with e1m1 running, vr_menu_main_test failed 6 checks (Back from Setup, Load's row, the fold after it)
+  on clean origin/next 0982aa88e and already at mainmenu3's ship 04e8f848f (31/6 both): the test went Back from Setup
+  and Load with Escape, which on a flat screen with a game running is Back to game by design (cfe4f9021,
+  vr_menu_flat_esc_game): the menu closed. The test now uses B (the pages' own Back); checks unchanged; the failing
+  ones print the menu's state. 41/0 classic flat, flat VR layout and headset (e1m1 running). Without a game, 3 flat
+  checks still fail on next and here (the big letters, Continue's card, a click fold: the attract demo's state), not
+  looked into. menu_layout_test 38/0 flat, 37/0 VR; menu_quick_test 23/0 flat and VR.
