@@ -1914,7 +1914,8 @@ za::Vector<Item> pageDebugTests()
                   "the ledge at chest height must get there (it was pushed back out); put into the ledge, the back wall "
                   "and a side wall it must stay out. Ends on a `vr_hand_reach_test: N passed, M failed` line."),
         command("Test Riding the Chains Hard (vrropesdemo, VR)", "vr_chain_ride_test 1 60")
-            .help("vr_chain_ride_test [seed] [seconds] [off] (VR, map vrropesdemo): 60 s of the demo's two chains taken, "
+            .help("vr_chain_ride_test [seed] [seconds] [off] (VR; it loads vrropesdemo afresh itself, so a seed always "
+                  "plays the same): 60 s of the demo's two chains taken, "
                   "swung back and forth, pulled on, taken again lower and higher, let go of and caught as they swing, "
                   "their tails whipped (you are made god for Beat 2's lava). Every frame no link may come under 60% of its "
                   "spacing, the part over your hands included. `off`: the holds kept slack as before the fix (the links "

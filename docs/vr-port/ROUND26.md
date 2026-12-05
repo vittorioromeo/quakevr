@@ -26400,6 +26400,29 @@ up flicks in the 18:49 take (about a third of 36 over all his takes that day), h
   straight wrist, and close the cylinder by flick a few times. If up flicks now come too easily (raising the gun
   sharply), raise Up Flick Speed.
 
+## ridedrop: vr_chain_ride_test seed 1's 6/1 was the run command's wait, not a change on next (branch agent/ridedrop, 2026-12-05)
+
+chainbunch3 and the coordinator saw `vr_chain_ride_test 1 60` at 6/1 ("1 after a drop, at least 2") on next bc02bcb44
+and df85d54fa, where ropebunch's ship (784f46f9c) had 7/0.
+- **Cause**: not a step between the commits. The same build (origin/next df85d54fa), run as ropebunch did
+  (`map vrropesdemo;wait30;vr_chain_ride_test 1 60`), gives 7/0 five times, byte-identical; run as chainbunch3 did
+  (`...;wait10;...`) it gives 6/1 (twice, identical). wait20 7/0, wait60 6/1. So the test is deterministic for a given
+  command, but the frames the map ran before it changed its whole run: the chains and the player start a few frames
+  apart and the ride's swings, catches and drops grow apart chaotically (wait30: 10 placings, 31 holds, caught 3;
+  wait10: 11 placings, 11 holds, caught 1 of 5). From Debug > Tests it depended on how long he had played on the map.
+  No bisect needed; 784f46f9c itself not rebuilt (no server rope code changed on next since, only chainbunch3's client
+  drawing and its message).
+- **Fix** (vr_climbrope_ridetest.inc): the test loads vrropesdemo afresh itself (`map vrropesdemo` inserted, the
+  server's random stream seeded once with srvrandom::seedNextMap(1)), waits for the new world (hopTest.worlds) and the
+  client signed on, checks VR there (a new check: "in VR (the mock headset) on vrropesdemo"; a 10 s give-up if the map
+  never comes up), then starts its 20 settle frames as before. Checks unchanged. The Debug > Tests row's help says so.
+- **Numbers** (mock VR, fixed frames): seed 1 8/0 after wait10, wait30, wait60, after `map start;wait50` then `map vrropesdemo;wait5`, and with no
+  map loaded first: all five outputs identical (caught 2 of 7, 13 holds, shortest 0.859, laid closest 1.592). Seeds
+  2 / 3 8/0 / 7/0 x3 each, identical (shortest 0.900 / 0.900, caught 3 of 8 / 6 of 9). (The counts are one higher than
+  before: the VR check.) vr_chain_slam_test and vr_rope_slam_test seeds 1-10 10/10 each; rope_touch 26/0, rope_cut
+  27/0, rope_climb_test.sh 17 plays 0 failed, mp_ropes 10/0 (= next).
+- Note: seed 1 now passes the "after a drop" check at exactly its minimum (2); it is the same every run, but a change to
+  the chain's physics may move it, as before.
 ## beta9notes: the 1.2.0-beta9 notes written, cut pending the Intel fix (branch agent/beta9notes, 2026-12-05)
 
 His words: "Once the fix for the WMR user is shipped, please cut a new beta quickly (minimal testing) so that the user
