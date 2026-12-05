@@ -1,0 +1,9 @@
+# flat_button_row: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# vrfiringrange's row of wall buttons (64 units apart) right ahead, the one vr_flatpress_range_test reaches for first
+# (vr_flatpress.cpp, vr_flathand.cpp; ROUND26.md, "flathandpress2").
+title Flat-screen button row: vrfiringrange's wall buttons, side by side
+map vrfiringrange
+start 340 -524 56 0
+god
+give "Rocket Launcher" main
+hint Play with -flatscreenmode. Look at a red button from a step away: the open palm goes to its middle. Turn slowly along the row: the hand glides from one button to the next, and looking between two it does not flicker. With the rocket launcher (both hands), look away from the button: the left hand goes straight back onto the launcher's grip, not down to your side first.

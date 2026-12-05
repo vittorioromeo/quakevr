@@ -272,8 +272,8 @@ void pose(hands::State& s, const glm::vec3& aim, float k)
         // flathandpress2 (his flat note 2026-12-05: "automatically figure out the center of the button and point the
         // hand there (automatically adjusting left/right/up/down offsets up to a maximum and without screwing up the
         // player IK), then apply the manual tuned offsets on top"): from the face's point nearest the shoulder, moved
-        // along the face towards its middle (at most vr_flat_press_center_max), the palm's middle put there and the
-        // given push past it; then the arm's limits: its reach, not past the body's middle by more than
+        // along the face towards its middle (at most vr_flat_press_center_max), the palm's middle put there, the hand's
+        // point the given push past the face; then the arm's limits: its reach, not past the body's middle by more than
         // vr_flat_press_cross, ahead of the shoulder; then the manual offsets.
         rs.centre      = face;
         rs.normal      = normal;
@@ -293,10 +293,26 @@ void pose(hands::State& s, const glm::vec3& aim, float k)
             const glm::vec3& l = s.palmLocal[h];
             palmOff            = axes[0] * l.x - axes[1] * l.y + axes[2] * l.z;
         }
-        pos = near + corr - normal * push - palmOff;
+        // (Along the face the palm's middle on the aim; its depth the hand's point's, as before: the server's hand
+        // touch is at the hand's point, and the palm lies a little deeper than it.)
+        pos                      = near + corr - normal * push - (palmOff - normal * glm::dot(palmOff, normal));
+        const glm::vec3 nearPose = near - normal * push; // (the old aim: the hand's point on the face's nearest point)
+        // The middle out of the arm's reach but the face's nearest point in it: as far towards the middle as it reaches
+        // (pressing comes first: the hand still touches the face as the body walks in).
+        if (glm::length(pos - shoulder) > reach && glm::length(nearPose - shoulder) <= reach)
+        {
+            float lo = 0.f, hi = 1.f;
+            for (int i = 0; i < 12; i++)
+            {
+                const float mid                                                                = (lo + hi) * 0.5f;
+                (glm::length(nearPose + (pos - nearPose) * mid - shoulder) <= reach ? lo : hi) = mid;
+            }
+            pos = nearPose + (pos - nearPose) * lo;
+            rs.limited |= 2;
+        }
         // Out of the arm's reach: back out along the face's normal (the palm still on the line through its aim, walking
         // in brings the face to it), else (that line never in reach) towards the shoulder.
-        if (glm::vec3 from = pos - shoulder; glm::length(from) > reach)
+        if (glm::vec3 from = pos - shoulder; glm::length(from) > reach + 1e-3f)
         {
             const float b    = glm::dot(from, normal);
             const float c    = glm::dot(from, from) - reach * reach;
