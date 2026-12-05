@@ -636,6 +636,64 @@ void alsoWanted(const bool on)
     st.alsoWanted = on;
 }
 
+bool bladeHeld(const int hand, const int slot)
+{
+    if (slot < 0)
+    {
+        return false;
+    }
+    for (int i = 0; i < weapons::maxHotspots; ++i)
+    {
+        if (weapons::hotspot(slot, i).type == weapons::HotspotType::Blade)
+        {
+            return true;
+        }
+    }
+    const qmodel_t* m = weapons::heldModel(hand);
+    if (!m)
+    {
+        return false;
+    }
+    for (const char* w : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe"})
+    {
+        if (q_strcasestr(m->name, w))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool bladeSweep(const int hand, const float minSpeed, glm::vec3& a, glm::vec3& b, glm::vec3& vel)
+{
+    if (hand < 0 || hand > 1 || st.time < 0.0 || cl.time - st.time > 0.1 || cl.time < st.time)
+    {
+        return false;
+    }
+    const HandPoints& hp = st.hand[hand];
+    if (!hp.holds || hp.count < 2 || hp.weaponSlot < 0)
+    {
+        return false;
+    }
+    float fastest = 0.f;
+    for (int i = 1; i < hp.count; ++i)
+    {
+        const float s = glm::length(hp.pts[i].vel);
+        if (s > fastest)
+        {
+            fastest = s;
+            vel     = hp.pts[i].vel;
+        }
+    }
+    if (fastest < minSpeed || !bladeHeld(hand, hp.weaponSlot))
+    {
+        return false;
+    }
+    a = hp.heldA;
+    b = hp.heldB;
+    return true;
+}
+
 int handPoints(const int hand, float* at, float* radius, float* vel, const int room, float* heldA, float* heldB, int& weaponSlot)
 {
     weaponSlot = -2;

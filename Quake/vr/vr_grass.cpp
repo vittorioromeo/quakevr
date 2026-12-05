@@ -4,6 +4,7 @@
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grassburn.hpp"
+#include "vr_grasscut.hpp"
 #include "vr_grasssurf.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -138,6 +139,10 @@ struct GrassInstance
     za::U16 lightStyles[4]{};
 };
 static_assert(sizeof(GrassInstance) == 72, "GrassInstance must be 72 bytes (no padding: its bytes are hashed)");
+// grasscut: a clipping is drawn as a blade (vr_grasscut.hpp cut::Blade)
+static_assert(sizeof(cut::Blade) == sizeof(GrassInstance) &&
+                  offsetof(cut::Blade, lightStyles) == offsetof(GrassInstance, lightStyles),
+              "a clipping is laid out as a blade");
 
 // A chunk grown and kept while the view is near it (grassstream): its blades in their own buffer.
 struct GrassChunk
@@ -2138,7 +2143,7 @@ void updateFrameUbo()
 
     GrassUbo& ubo = state.ubo;
     ubo.params0   = glm::vec4{static_cast<float>(now), windStr, maxDist, hScale};
-    ubo.params1   = glm::vec4{maxDist * 0.80f, static_cast<float>(segments), 0.f, 0.f};
+    ubo.params1   = glm::vec4{maxDist * 0.80f, static_cast<float>(segments), burnmap::cutSpan(), 0.f};
     ubo.params2   = glm::vec4{0.f,
                               interact ? 1.f : 0.f,
                               za::clamp(vr_grass_bend.value, 0.f, 8.f),
@@ -5632,6 +5637,7 @@ void testFrame()
     styleTestFrame();
     shadowBenchFrame();
     burnmap::testFrame();
+    cut::testFrame();
     if (grassTest.kind == TestKind::None)
     {
         return;
@@ -5945,6 +5951,7 @@ void init()
     Cmd_AddCommand("vr_grass_shadow_testlights", shadowTestLights_f); // [count] [radius] [height] [ahead] (grassshade2)
     burnmap::init();
     burnmap::setChunkTest(&hasGrassChunk); // (burns kept only where grass grows)
+    cut::init();
 }
 
 void prepare()
@@ -6187,6 +6194,11 @@ bool turfBelow(const glm::vec3& p, const float above, float& floorZ)
     return found;
 }
 
+bool chunkLive(const glm::vec3& p)
+{
+    return grassIndex.live.find(chunkOf(p.x, p.y)) != grassIndex.live.end();
+}
+
 bool landSpot(glm::vec3& out)
 {
     float best = 0.f;
@@ -6254,21 +6266,22 @@ constexpr GLuint BLADE_ATTRIBS = VEC4_ATTRIBS + 1;
 static_assert(offsetof(GrassInstance, lightStyles) == VEC4_ATTRIBS * sizeof(glm::vec4), "GrassInstance's layout");
 
 
-// A chunk's blades bound from its first, every `step`th (grassshade's shadow pass: a share of them).
-void bindBlades(const GLuint vbo, const int step)
+// A chunk's blades bound from its first (at `ofs` in the buffer), every `step`th (grassshade's shadow pass: a share of
+// them).
+void bindBlades(const GLuint vbo, const int step, const GLintptr ofs = 0)
 {
     const GLsizei stride = static_cast<GLsizei>(sizeof(GrassInstance)) * step;
     GL_BindBuffer(GL_ARRAY_BUFFER, vbo);
     for (GLuint a = 0; a < VEC4_ATTRIBS; ++a)
     {
-        GL_VertexAttribPointerFunc(a, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(a * sizeof(glm::vec4)));
+        GL_VertexAttribPointerFunc(a, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(ofs + a * sizeof(glm::vec4)));
     }
     GL_VertexAttribPointerFunc(VEC4_ATTRIBS,
                                4,
                                GL_UNSIGNED_SHORT,
                                GL_FALSE,
                                stride,
-                               reinterpret_cast<const void*>(offsetof(GrassInstance, lightStyles)));
+                               reinterpret_cast<const void*>(ofs + offsetof(GrassInstance, lightStyles)));
 }
 
 // grassshade: vr_grass_shadow_bench's GPU time of the flashlight's grass pass (a GL_TIME_ELAPSED query; desktop GL
@@ -6539,6 +6552,17 @@ void draw()
                 static_cast<unsigned long long>(v[2]),
                 static_cast<unsigned long long>(v[3]));
         }
+    }
+
+    // grasscut: the clippings falling or lying (vr_grasscut.cpp), drawn as blades (their seed marks them)
+    int clipCount = 0;
+    if (const cut::Blade* clips = cut::clippings(clipCount); clips && clipCount > 0)
+    {
+        GLuint  buf = 0;
+        GLbyte* ofs = nullptr;
+        GL_Upload(GL_ARRAY_BUFFER, clips, sizeof(cut::Blade) * static_cast<za::SizeT>(clipCount), &buf, &ofs);
+        bindBlades(buf, 1, reinterpret_cast<GLintptr>(ofs));
+        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(clipCount));
     }
 
     drawContact(camPos, maxDist2);

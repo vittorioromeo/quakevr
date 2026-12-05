@@ -59,6 +59,8 @@ struct BareFloorSweep
 // under it (or 6 over it); false: no grass face there (grass Off, a bare floor).
 [[nodiscard]] bool turfBelow(const glm::vec3& p, float above, float& floorZ);
 
+// Whether the grass chunk under `p` is grown now (vr_grass_cut_test: streamed away and back).
+[[nodiscard]] bool chunkLive(const glm::vec3& p);
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
 bool landSpot(glm::vec3& out);
 

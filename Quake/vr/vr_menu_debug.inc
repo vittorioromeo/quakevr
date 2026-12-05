@@ -617,6 +617,15 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_burn_test [map]: loads e1m3, stands you on grass and burns round you: the burns where they "
                   "should be, the same whatever the order, sent to the GPU, the grass drawn lower; then regrowth. Its "
                   "verdict in the console."),
+        command("Grass: Cut Here", "vr_grass_cut_here")
+            .help("vr_grass_cut_here: a blade swept across the grass where you look, 4 over the floor: the stubs it "
+                  "leaves, the clippings falling (Tunables > Graphics > Grass > Cut). Show the Burn Map tints the cuts blue; "
+                  "vr_grass_cut_clear: every cut gone; vr_grass_cut_info prints the counts."),
+        command("Grass: Cut Test", "vr_grass_cut_test")
+            .help("vr_grass_cut_test [map]: loads e1m3, stands you on grass and sweeps a blade through it (and the axe in "
+                  "your hand, slow and fast; flat screen: a swing): the cells it crossed cut to its height and nothing "
+                  "else, Off cutting nothing, the clippings falling and gone, the grass drawn lower, the cut kept when you "
+                  "go away and come back. Its verdict in the console."),
         toggle("Grass: Grout Mask", "vr_grass_grout_show")
             .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you (built where "
                   "you stand as you turn it on): the lines the grout weeds grow on. vr_grass_grout_mask prints them."),

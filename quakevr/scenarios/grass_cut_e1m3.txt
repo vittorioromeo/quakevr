@@ -1,0 +1,8 @@
+# grass_cut_e1m3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Cutting grass: e1m3's grassy room, the axe in your hand
+map e1m3
+god
+cmd impulse 9
+cmd impulse 1
+cmd setpos 492 -1247 -127 35 -90 0
+hint Swing the axe (or a knife, a sword) fast low through the grass in front of you: the blades it crosses are cut to short stubs at the blade's height and a few clippings tumble down, lie a few seconds and shrink away; a slow sweep only bends the grass. Flat screen: swing the axe at the grass ahead. Advanced Settings > Debug > Grass > Cut Here cuts where you look; Show the Burn Map tints the cuts blue.
