@@ -23535,6 +23535,25 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
 
+## Flamethrower right-click zoom; VR Start's lake-floor hole (branch agent/flamezoom, 2026-12-05)
+
+His flat-screen notes vrstart_2026-12-05_02-44-19 / 02-38-57.
+- **Zoom**: the right button's aim (vr_flatsight.cpp adsApplies) asked every gun for a sight line
+  (sightalign::alignable), the zoom-only ones (weapons.txt fsight_mode 1) too, which never use it. The AD flamethrower's
+  line is learnt from its mesh as it is held (sightalign::learnLine); a learn that found no mesh between the hand and the
+  muzzle gave up for the session, leaving the gun with no line, so no zoom (his session: grabbed from the toolgun's spawn;
+  not reproduced in the mock, where the learn succeeds). Now a zoom-only gun zooms without a line; and learnLine does not
+  give up while the hand and the muzzle are wholly off the gun's own length (the gun drawn elsewhere: a grab's catch).
+  Test flatzoom_test.sh part d: with vr_flat_sight_learn 0 (no line) the right button (+offhandattack) zooms the
+  flamethrower (fov 106 -> 59; before the fix it stayed 106) and the poison sprayer; parts a-c (shotgun ironsight, nailgun
+  zoom) unchanged: 12/0.
+- **Hole**: two neighbouring lake-floor triangles south-east of the pier (brushes 1004/1012 in the old .map, around
+  300 -1520 -240) were a hairline pair 0.02 units apart that terrain_mesh's hairline pass could not make coplanar (every
+  corner move made another hairline). qbsp 0.18.1 warned "New portal was clipped away" there, listed two faces in no leaf,
+  and bsp_holes.py found 22,520 missing-face hits on one plane over ~4 m of floor: the black wedge he saw. mapgeom.py
+  terrain_mesh `hair_apart` (default 0, off; vrstart 0.25): a hairline pair left is pushed that far apart instead (a
+  corner off the other's plane, never one on the water level). vrstart: 6 pairs pushed, 0 left; qbsp no warnings; the
+  focus ray test 0 holes; recompiled final with `--check 1000000`. vrtrailer (same terrain code) not rebuilt: off there.
 ## ropecut: a held cut rope hangs past the fist; a strung rope cut ahead of you falls with you (branch agent/ropecut, 2026-12-05)
 
 His VR notes 2026-12-05 03:00-03:05 (vrropes, vrropesdemo).
