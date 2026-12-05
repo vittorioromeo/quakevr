@@ -1,6 +1,7 @@
 // vr_client.cpp -- client side of the Quake VR protocol extensions (see vr_protocol.hpp):
 // VR input commands, building the VR move from tracking, and parsing VR server data.
 
+#include "vr_revspin.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_agarmor.hpp"
@@ -513,7 +514,8 @@ void setButtons(VrMove& move)
     // Flatscreen play routes the mouse's buttons by what the hands hold (flatplay::routeFire: one weapon, the right
     // button is the ironsight's and fires nothing).
     const bool rmb = seatButtons().offhandAttack || seatButtons().offhandAttackImpulse;
-    if (flatplay::active() ? flatplay::routeFire(seatButtons().moveLmb, rmb).fire[HAND_OFF] : rmb)
+    if ((flatplay::active() ? flatplay::routeFire(seatButtons().moveLmb, rmb).fire[HAND_OFF] : rmb) &&
+        !revspin::holdsFire(HAND_OFF)) // (the revolver's spin has the trigger: vr_revspin.cpp)
     {
         move.buttons |= QVR_BUTTON_OFFHANDATTACK;
     }
@@ -1324,6 +1326,10 @@ extern "C" void VR_OnClientClearState()
 extern "C" int VR_MoveMainFire(int lmb)
 {
     seatButtons().moveLmb = lmb != 0 && !flycam::on(); // (the fly camera has the mouse: vr_flycam.cpp)
+    if (revspin::holdsFire(HAND_MAIN))
+    {
+        return 0; // (the revolver's spin has the trigger: vr_revspin.cpp)
+    }
     if (!flatplay::active())
     {
         return seatButtons().moveLmb ? 1 : 0;

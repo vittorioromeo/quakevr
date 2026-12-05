@@ -2375,6 +2375,14 @@
   "sha256": "411193459a70ea611929571f3d88b0f8e4b57552321a99f1722f19fa352c2b70",
   "by": "make_physics_sounds.py"
  },
+ "quakevr/sound/vr/revspin_catch.wav": {
+  "sha256": "158b348a6e76876de0fc5f1c1b4874674dd0c629a38804b276458971bb210ce7",
+  "by": "make_revspin_sounds.py"
+ },
+ "quakevr/sound/vr/revspin_whoosh.wav": {
+  "sha256": "b6e82e95aeac8231733a52fe1965428f5b1791a4840966996f83dd821e5a365d",
+  "by": "make_revspin_sounds.py"
+ },
  "quakevr/sound/vr/worldui_adjust.wav": {
   "sha256": "d3fea55397c66880cfd66fc223f5aa96fbd800e388ad07c70f025084472c262d",
   "by": "make_worldui_sounds.py"

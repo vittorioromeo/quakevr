@@ -13836,6 +13836,12 @@ QVR_CYCLE(vr_debug_bullettime,
           {0.f, "Off"},
           {1.f, "On, Off, Refused, Refills"},
           {2.f, "And the Screen Tap"})
+QVR_CYCLE(vr_revolver_twirl_debug,
+          "Revolver Spin Flicks",
+          "vr_revolver_twirl_debug: the wrist flicks that spin the heavy revolver round the trigger finger, taken or refused (and why), its catch and its stop; 2: the wrist's pitch speed as it turns.",
+          {0.f, "Off"},
+          {1.f, "Each Flick and Why"},
+          {2.f, "And the Wrist"})
 QVR_CYCLE(vr_flashlight_flick_debug,
           "Flashlight Flicks",
           "vr_flashlight_flick_debug: the wrist flick that turns the held torch over, taken or refused (and why); 2: the held hand's wrist speed every frame.",
