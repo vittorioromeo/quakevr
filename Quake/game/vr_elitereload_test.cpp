@@ -11,6 +11,7 @@
 //      gets more shots off.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "decls/base.h" // (FoundTarget)
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "gview/vr_elitereload_test.h"
