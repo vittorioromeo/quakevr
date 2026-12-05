@@ -259,6 +259,7 @@ struct Sight
     // along the wall's normal; met head-on it goes back and tilts up as above. One share between the two (slideFor).
     float slideWanted[2]{0.f, 0.f};  // this pose's share from the angle it meets the wall at (1: along it, 0: head-on)
     float slide[2]{0.f, 0.f};        // and that share eased once a frame (pushBack reads it)
+    float wallElbow[2]{0.f, 0.f};    // (btnhand6) elbowPole's wall share, eased once a frame (wallElbowTime)
     bool  slideMet[2]{false, false}; // the weapon met a wall this pose (slideWanted is measured, not held from before)
     glm::vec3 slideNormal[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the wall's level normal, out of it, last met (world)
     float flatYawNeed[2]{0.f, 0.f}; // the level turn out of the wall it needs (degrees, signed: + to the left), this pose
@@ -347,6 +348,9 @@ constexpr float elbowUpFrom = 15.f; // elbowPole: the free arm's elbow starts go
 constexpr float elbowUpFull = 60.f; // and is all the way there by this far up (smooth between)
 constexpr float wallElbowFull = 3.f; // elbowPole: the gun hand's elbow is all the way out with its gun this far back off a wall (units)
 constexpr float wallElbowDown = 0.5f; // and goes this far down per its way out
+// (btnhand6) and comes out over at least this long (s), and goes back as long: the gun meets a wall at once, nearly
+// (backIn), and the elbow went 8.8 units out in a frame (vrtesthall's ladder, the launcher's hand)
+constexpr float wallElbowTime = 0.15f;
 constexpr float screenMax     = 25.f; // vr_flat_ads_screen_x / _y's range: percent of the screen's height
 constexpr float backIn = 80.f; // how fast a weapon goes back from a wall it meets (1/s: at once, nearly, as vr_model_collide's)
 constexpr float backOut       = 12.f; // and comes out again as the wall clears: no jump
@@ -2087,6 +2091,7 @@ void forget()
             st().roomNeed[h] = st().raiseNeed[h] = st().raise[h] = 0.f;
             st().eyeCapped[h]                                    = false;
             st().slideWanted[h] = st().slide[h] = st().flatYawNeed[h] = st().flatYaw[h] = st().upAngle[h] = 0.f;
+            st().wallElbow[h]                                                                             = 0.f;
             st().slideMet[h]                                                                              = false;
             st().slideNormal[h] = glm::vec3{0.f};
             st().sightModel[h]  = nullptr;
@@ -2208,6 +2213,14 @@ void frame()
         const float slideStep = slideTime > 0.f ? ease(slideEaseTimes / slideTime, dt) : 1.f;
         st().slide[h] += (st().slideWanted[h] - st().slide[h]) * slideStep;
         st().flatYaw[h] += (st().flatYawNeed[h] - st().flatYaw[h]) * slideStep;
+        // The gun hand's elbow out of a wall (elbowPole): as the gun is pushed back, over wallElbowTime at least.
+        const float wallWant = h == st().stanceHand && h != st().lookHand
+                                   ? za::clamp(vr_flat_wall_elbow.value, 0.f, 1.f) *
+                                         geom::smooth01(za::clamp(st().back[h] / wallElbowFull, 0.f, 1.f)) *
+                                         (1.f - st().slide[h]) // (along a wall the push is out of it, not back: the elbow stays)
+                                   : 0.f;
+        const float wallStep = dt / wallElbowTime;
+        st().wallElbow[h] += za::clamp(wallWant - st().wallElbow[h], -wallStep, wallStep);
         const auto angleOf = [](const glm::mat3& r)
         { return glm::degrees(za::acos(za::clamp(0.5f * (r[0][0] + r[1][1] + r[2][2] - 1.f), -1.f, 1.f))); };
         const glm::mat3 axes = axesOf(geom::vec(cl.viewangles));
@@ -2800,11 +2813,10 @@ float elbowPole(int h, glm::vec3& way)
     }
     // The gun's own hand, its gun pushed back by a wall into the turned chest: its elbow out at its side and a little
     // down, so the forearm comes across in front of the chest, not into it (vr_flat_wall_elbow).
-    if (h == st().stanceHand && h != st().lookHand)
+    // (Eased once a frame: wallElbow; it eases out after the hand stops being the gun's.)
+    if (const float wall = h >= 0 && h < HAND_COUNT && h != st().lookHand ? st().wallElbow[h] : 0.f;
+        wall > 0.f || (h == st().stanceHand && h != st().lookHand))
     {
-        const float wall = za::clamp(vr_flat_wall_elbow.value, 0.f, 1.f) *
-                           geom::smooth01(za::clamp(st().back[h] / wallElbowFull, 0.f, 1.f)) *
-                           (1.f - st().slide[h]); // (along a wall the push is out of it, not back: the elbow stays)
         if (wall <= 0.f)
         {
             return 0.f;

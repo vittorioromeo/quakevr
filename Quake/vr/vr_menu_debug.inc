@@ -781,24 +781,25 @@ za::Vector<Item> pageDebugAmbShafts()
         infoLine(qvr::ambshafts::statsLine, 0),
         infoLine(qvr::ambshafts::statsLine, 1),
         infoLine(qvr::ambshafts::statsLine, 2),
-        command("Go to a Sky Shaft", "vr_amb_shafts_goto sky")
-            .help("vr_amb_shafts_goto sky [n]: you stand beside this map's first sky shaft (n: the next ones), looking at it."),
+        command("Go to a Sun Shaft", "vr_amb_shafts_goto sun")
+            .help("vr_amb_shafts_goto sun: you stand beside this map's strongest shaft of sunlight (the baked sun volume), "
+                  "looking at it."),
         command("Go to a Torch", "vr_amb_shafts_goto torch")
             .help("vr_amb_shafts_goto torch [n]: beside a torch or flame: its glow, dust and ash round it."),
         command("Go to a Spot Light", "vr_amb_shafts_goto spot")
             .help("vr_amb_shafts_goto spot [n]: beside a spot light's cone (maps with spot lights only)."),
         command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: beside lava: its haze and ash rising."),
         command("Info", "vr_amb_shafts_info")
-            .help("vr_amb_shafts_info [all]: what this map has (sky shafts, torches, spots, lava, lamps), the buffer's "
-                  "size, the build's time and hash; the last frame's draws, lit volumes and CPU time; the sources."),
+            .help("vr_amb_shafts_info [all]: what this map has (the sun's way and volume, torches, spots, lava, lamps), "
+                  "the buffer's size, the build's time and hash; the last frame's draws, lit volumes and CPU time; the sources."),
         command("Rebuild", "vr_amb_shafts_rebuild")
-            .help("vr_amb_shafts_rebuild: places the shafts again now (after changing Sky: Length, Slant, Sun Yaw, "
-                  "Largest Opening or Floor Light Tint in Tunables > Graphics > Ambient > Light Shafts)."),
+            .help("vr_amb_shafts_rebuild: places the shafts and bakes the sun volume again now (after changing Sky: "
+                  "Slant, Sun Yaw, Sun Size or the volume's rows in Tunables > Graphics > Ambient > Light Shafts)."),
         command("GPU Probe", "vr_amb_shafts_probe")
             .help("vr_amb_shafts_probe [views]: the next views' shaft draws counted on the GPU (samples kept)."),
         command("Test", "vr_amb_shafts_test")
-            .help("vr_amb_shafts_test [map]: loads e1m5, checks the shafts are placed, all along the map's one sun and the same when placed again, "
-                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust that stays put as you turn (and the still lights' drifting slowly), "
+            .help("vr_amb_shafts_test [map]: loads e1m5, checks the sun volume is baked and the same when baked again, the sun's way, "
+                  "drawn beside its strongest shaft with dust lit in its light, a torch's glow with ash, your torch's beam full of dust that stays put as you turn (and the still lights' drifting slowly), "
                   "and Off drawing and keeping nothing. Its verdict in the console."),
     };
 }
@@ -810,7 +811,7 @@ za::Vector<Item> pageDebugAmbMotes()
         infoLine([](int) { return qvr::ambshafts::motes::statsLine(); }, 0),
         infoLine(qvr::ambshafts::statsLine, 1),
         infoLine([](int) { return qvr::ambshafts::motes::speedLine(); }, 0),
-        command("Go to a Sky Shaft", "vr_amb_shafts_goto sky").help("vr_amb_shafts_goto sky [n]: dust drifting in a sky shaft."),
+        command("Go to a Sun Shaft", "vr_amb_shafts_goto sun").help("vr_amb_shafts_goto sun: dust drifting in the sunlight."),
         command("Go to a Torch", "vr_amb_shafts_goto torch")
             .help("vr_amb_shafts_goto torch [n]: dust and grey ash rising round a torch."),
         command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: ash rising off lava."),
