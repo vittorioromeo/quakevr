@@ -183,6 +183,16 @@ struct alignas(16) GrassUbo
 };
 static_assert(MAX_LIGHTSTYLES % 4 == 0, "GrassUbo packs the light styles 4 a vec4");
 
+// grassshade: the flashlight's grass shadow pass's last frame (vr_grass_info)
+struct ShadowPass
+{
+    int      frame{-1};
+    unsigned blades{0}; // sent (those past the reach dropped in the shader)
+    int      chunks{0};
+    unsigned passes{0}; // since the start
+};
+ShadowPass shadowPass; // seat-shared: the one flashlight shadow (yours)
+
 struct Impulse
 {
     glm::vec3 pos{0.f};
@@ -2586,6 +2596,15 @@ void info_f()
             u.uploads,
             u.uploadsTotal);
     }
+    Con_Printf(
+        "vr_grass_info: grass shadows (flashlight) %s: last pass frame %d (now %d), %u blades sent in %d chunks, "
+        "%u passes\n",
+        vr_grass_shadows.value != 0.f ? "on" : "off",
+        shadowPass.frame,
+        host_framecount,
+        shadowPass.blades,
+        shadowPass.chunks,
+        shadowPass.passes);
     for (const MatchedTexture& m : state.matchedTextures)
     {
         Con_Printf("vr_grass_info:   texture %s: %u surfaces, %u blades%s\n",
@@ -5407,6 +5426,34 @@ void addImpulse(const glm::vec3& pos, float radius, float strength)
     imp.duration  = za::clamp(vr_grass_blast_time.value, 0.1f, 20.f);
 }
 
+namespace
+{
+
+// The blades as instanced vertex attributes: the vec4s, then the light styles (4 unsigned shorts).
+constexpr GLuint VEC4_ATTRIBS  = 4;
+constexpr GLuint BLADE_ATTRIBS = VEC4_ATTRIBS + 1;
+static_assert(offsetof(GrassInstance, lightStyles) == VEC4_ATTRIBS * sizeof(glm::vec4), "GrassInstance's layout");
+
+
+// A chunk's blades bound from its first, every `step`th (grassshade's shadow pass: a share of them).
+void bindBlades(const GLuint vbo, const int step)
+{
+    const GLsizei stride = static_cast<GLsizei>(sizeof(GrassInstance)) * step;
+    GL_BindBuffer(GL_ARRAY_BUFFER, vbo);
+    for (GLuint a = 0; a < VEC4_ATTRIBS; ++a)
+    {
+        GL_VertexAttribPointerFunc(a, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(a * sizeof(glm::vec4)));
+    }
+    GL_VertexAttribPointerFunc(VEC4_ATTRIBS,
+                               4,
+                               GL_UNSIGNED_SHORT,
+                               GL_FALSE,
+                               stride,
+                               reinterpret_cast<const void*>(offsetof(GrassInstance, lightStyles)));
+}
+
+} // namespace
+
 void draw()
 {
     if (vr_grass.value == 0.f || !cl.worldmodel || !glprogs.grass)
@@ -5488,10 +5535,7 @@ void draw()
     }
     // The blades as 4 instanced vertex attributes (GLES 3.0 / Quest safe: no storage buffer in a vertex shader); the
     // blade's shape from gl_VertexID. Each chunk's attributes point at its first blade.
-    constexpr GLuint VEC4_ATTRIBS = 4; // (the vec4s; then the light styles, 4 unsigned shorts)
-    constexpr GLuint ATTRIBS      = VEC4_ATTRIBS + 1;
-    static_assert(offsetof(GrassInstance, lightStyles) == VEC4_ATTRIBS * sizeof(glm::vec4), "GrassInstance's layout");
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(ATTRIBS) | GLS_INSTANCED_ATTRIBS(ATTRIBS));
+    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) | GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
 
     const int       quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       vertsPerBlade = (quality + MIN_SEGMENTS) * 2 + 1; // 5 (Low), 7 (Medium), 9 (High)
@@ -5543,22 +5587,7 @@ void draw()
             continue;
         }
 
-        GL_BindBuffer(GL_ARRAY_BUFFER, chunk.vbo);
-        for (GLuint a = 0; a < VEC4_ATTRIBS; ++a)
-        {
-            GL_VertexAttribPointerFunc(a,
-                                       4,
-                                       GL_FLOAT,
-                                       GL_FALSE,
-                                       sizeof(GrassInstance),
-                                       reinterpret_cast<const void*>(a * sizeof(glm::vec4)));
-        }
-        GL_VertexAttribPointerFunc(VEC4_ATTRIBS,
-                                   4,
-                                   GL_UNSIGNED_SHORT,
-                                   GL_FALSE,
-                                   sizeof(GrassInstance),
-                                   reinterpret_cast<const void*>(offsetof(GrassInstance, lightStyles)));
+        bindBlades(chunk.vbo, 1);
         GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(chunk.count));
         ++drawnChunks;
         drawnInstances += chunk.count;
@@ -5702,6 +5731,74 @@ bool probeResult(unsigned long long& samples)
 {
     samples = state.probeSamples;
     return state.probeFrames == 0 && state.probeDraws > 0;
+}
+
+bool shadowsOn()
+{
+    return vr_grass_shadows.value != 0.f && vr_grass.value != 0.f && glprogs.grass_shadow != 0 &&
+           state.liveBlades > 0 && state.builtModel == cl.worldmodel && cl.worldmodel;
+}
+
+unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::vec3& center, const float radius)
+{
+    if (!shadowsOn())
+    {
+        return 0;
+    }
+    QVR_GPU_PROFILE("vr grass shadow");
+    const float reachR = za::clamp(vr_grass_shadow_radius.value, 0.f, 2048.f);
+    const int   step   = static_cast<int>(1.f / za::clamp(vr_grass_shadow_fraction.value, 0.05f, 1.f) + 0.5f);
+
+    // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's grass)
+    GLuint  uboBuf = 0;
+    GLbyte* uboOfs = nullptr;
+    GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &uboBuf, &uboOfs);
+    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(state.ubo));
+    GL_UseProgram(glprogs.grass_shadow);
+    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, viewProj);
+    GL_Uniform4fFunc(4, reach.x, reach.y, reach.z, reachR);
+    if (bendmap::texture() != 0)
+    {
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
+    }
+    if (burnmap::texture() != 0)
+    {
+        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture()); // (GrassBurnMap)
+    }
+    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) | GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
+
+    const int quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
+    const int vertsPerBlade = (quality + MIN_SEGMENTS) * 2 + 1;
+    unsigned  blades        = 0;
+    int       chunks        = 0;
+    for (const GrassChunk& chunk : state.chunks)
+    {
+        if (chunk.count == 0)
+        {
+            continue;
+        }
+        // Its box within the reach round you and the light's sphere
+        const glm::vec3 nearYou   = glm::clamp(reach, chunk.mins, chunk.maxs) - reach;
+        const glm::vec3 nearLight = glm::clamp(center, chunk.mins, chunk.maxs) - center;
+        if (glm::dot(nearYou, nearYou) > reachR * reachR || glm::dot(nearLight, nearLight) > radius * radius)
+        {
+            continue;
+        }
+        const za::U32 count = chunk.count / static_cast<za::U32>(step);
+        if (count == 0)
+        {
+            continue;
+        }
+        bindBlades(chunk.vbo, step);
+        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(count));
+        blades += count;
+        ++chunks;
+    }
+    shadowPass.frame  = host_framecount;
+    shadowPass.blades = blades;
+    shadowPass.chunks = chunks;
+    ++shadowPass.passes;
+    return blades;
 }
 
 } // namespace qvr::grass
