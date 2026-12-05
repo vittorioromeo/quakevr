@@ -187,7 +187,8 @@ void previewInMenu(const hands::State& s)
 {
     const cvar_t* selected = menu::selectedSetting();
     const bool    colour   = selected == &vr_player_hue || selected == &vr_player_saturation ||
-                             selected == &vr_forcegrab_hue || selected == &vr_forcegrab_saturation;
+                             selected == &vr_player_lightness || selected == &vr_forcegrab_hue ||
+                             selected == &vr_forcegrab_saturation;
     if (!s.valid || !colour)
     {
         return;

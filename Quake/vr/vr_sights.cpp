@@ -134,7 +134,13 @@ namespace
 [[nodiscard]] float sightSaturation()
 {
     const float own = za::clamp(vr_sight_saturation.value, 0.f, 2.f);
-    return hue::follows(vr_sight_hue) ? own * za::clamp(vr_player_saturation.value, 0.f, 2.f) : own;
+    return hue::follows(vr_sight_hue) ? own * hue::playerSaturation() : own;
+}
+
+// ... and lightness: the player's while following his hue (fxhsl; 0.5 as painted).
+[[nodiscard]] float sightLightness()
+{
+    return hue::lightness(vr_sight_hue);
 }
 
 // The front post's hue, turned this far (degrees) from the rear notches' (vr_sight_front_hue_shift).
@@ -215,8 +221,8 @@ void toHsv(const za::U8* rgb, float& h, float& s, float& v)
 }
 
 // An RGB colour (0..255) turned `shift` degrees round the hue circle, its saturation times
-// `saturation`, its value (the brightest channel) kept.
-void recolor(za::U8* rgb, float shift, float saturation)
+// `saturation`, its value (the brightest channel) kept, then the player's `lightness` (hue::shade, fxhsl).
+void recolor(za::U8* rgb, float shift, float saturation, float lightness)
 {
     float h = 0.f, s = 0.f, v = 0.f;
     toHsv(rgb, h, s, v);
@@ -224,7 +230,7 @@ void recolor(za::U8* rgb, float shift, float saturation)
     {
         return;
     }
-    const glm::vec3 c = hsv(h + shift, za::clamp(s * saturation, 0.f, 1.f), v);
+    const glm::vec3 c = hue::shade(h + shift, s, v, saturation, lightness);
     for (int k = 0; k < 3; ++k)
     {
         rgb[k] = static_cast<za::U8>(za::clamp(za::lround(c[k] * 255.f), 0L, 255L));
@@ -234,6 +240,7 @@ void recolor(za::U8* rgb, float shift, float saturation)
 // The sights' colour as last applied, to reload the skins only when it changed.
 float appliedHue        = ownHue;
 float appliedSaturation = 1.f;
+float appliedLightness  = hue::lightnessAsMade; // seat-shared: as its neighbours (the skins' colour as last uploaded)
 float appliedShift      = 0.f;
 
 // The sighted models' skins' name prefixes ("progs/v_shot.mdl:"), for TexMgr_SwapImagesNamed (it keeps the list's
@@ -248,10 +255,10 @@ struct SightPrefixes
 SightPrefixes sightPrefixes; // seat-shared: the models' names, the same for every seat
 
 // A colour's key for TexMgr_SwapImagesNamed (nonzero): its three numbers' bits mixed.
-[[nodiscard]] unsigned int colorKey(const float hue, const float sat, const float shift)
+[[nodiscard]] unsigned int colorKey(const float hue, const float sat, const float light, const float shift)
 {
     unsigned int key = 2166136261u;
-    for (const float f : {hue, sat, shift})
+    for (const float f : {hue, sat, light, shift})
     {
         unsigned int bits = 0;
         ZA_MEMCPY(&bits, &f, sizeof(bits));
@@ -267,13 +274,15 @@ void applySightColor(const bool swap)
 {
     const float hue   = sightHue();
     const float sat   = sightSaturation();
+    const float light = sightLightness();
     const float shift = frontShift();
-    if (hue == appliedHue && sat == appliedSaturation && shift == appliedShift)
+    if (hue == appliedHue && sat == appliedSaturation && light == appliedLightness && shift == appliedShift)
     {
         return;
     }
     appliedHue        = hue;
     appliedSaturation = sat;
+    appliedLightness  = light;
     appliedShift      = shift;
     // Loaded skins are uploaded again (with VR_SightPalette's palette); ones not loaded yet take it
     // as they load.
@@ -289,7 +298,7 @@ void applySightColor(const bool swap)
             }
             p.made = true;
         }
-        TexMgr_SwapImagesNamed(p.list, static_cast<int>(sightedCount), colorKey(hue, sat, shift));
+        TexMgr_SwapImagesNamed(p.list, static_cast<int>(sightedCount), colorKey(hue, sat, light, shift));
         return;
     }
     for (const char* m : sightedModels)
@@ -325,14 +334,14 @@ SightPalette sightPalette;
 
 // `palette` with the sight entries recoloured: turned `shift` degrees, saturation times `sat` (a lava-sighted skin's:
 // only its inserts' indices).
-void recolorPalette(unsigned int (&out)[256], const unsigned int* palette, float shift, float sat, bool lava)
+void recolorPalette(unsigned int (&out)[256], const unsigned int* palette, float shift, float sat, float light, bool lava)
 {
     ZA_MEMCPY(out, palette, sizeof(out));
     for (int i = 0; i < 256; ++i)
     {
         if (sights::isSightIndex(i, lava))
         {
-            recolor(reinterpret_cast<za::U8*>(&out[i]), shift, sat); // alpha (the byte after) kept
+            recolor(reinterpret_cast<za::U8*>(&out[i]), shift, sat, light); // alpha (the byte after) kept
         }
     }
 }
@@ -349,6 +358,7 @@ extern "C" unsigned int* VR_SightPalette(const char* texname, unsigned int* pale
         Cvar_SetCallback(&vr_sight_saturation, onSightColorChanged);
         Cvar_SetCallback(&vr_player_hue, onSightColorChanged);
         Cvar_SetCallback(&vr_player_saturation, onSightColorChanged);
+        Cvar_SetCallback(&vr_player_lightness, onSightColorChanged);
         Cvar_SetCallback(&vr_sight_front_hue_shift, onSightColorChanged);
         callbacks = true;
     }
@@ -360,10 +370,12 @@ extern "C" unsigned int* VR_SightPalette(const char* texname, unsigned int* pale
     }
     const float hue   = sightHue();
     const float sat   = sightSaturation();
+    const float light = sightLightness();
     const float shift = frontShift();
     const bool  lava  = sights::lavaSighted(texname);
     appliedHue        = hue;
     appliedSaturation = sat;
+    appliedLightness  = light;
     appliedShift      = shift;
 
     // TexMgr_LoadImage8 converts the texture with them straight away: one copy of each is enough.
@@ -372,14 +384,14 @@ extern "C" unsigned int* VR_SightPalette(const char* texname, unsigned int* pale
         sightPalette.post = frontPostOf(texname);
         if (sightPalette.post)
         {
-            recolorPalette(sightPalette.front, palette, hue - ownHue + shift, sat, lava);
+            recolorPalette(sightPalette.front, palette, hue - ownHue + shift, sat, light, lava);
         }
     }
-    if (za::fabs(hue - ownHue) < 0.01f && za::fabs(sat - 1.f) < 0.001f)
+    if (za::fabs(hue - ownHue) < 0.01f && za::fabs(sat - 1.f) < 0.001f && light == hue::lightnessAsMade)
     {
         return palette; // as painted: nothing changes
     }
-    recolorPalette(sightPalette.recolored, palette, hue - ownHue, sat, lava);
+    recolorPalette(sightPalette.recolored, palette, hue - ownHue, sat, light, lava);
     return sightPalette.recolored;
 }
 

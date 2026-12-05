@@ -1265,7 +1265,7 @@ void drawMapsPage()
 
     if (pageTitleDrawn()) // (under the breadcrumb trail: named by its last crumb, menunav4)
     {
-        M_PrintWhite((320 - 8 * 11) / 2, pageTitleTop(l.top), "Map Library");
+        M_PrintWhite((320 - 8 * 13) / 2, pageTitleTop(l.top), "Download Maps");
     }
 
     // The text box: what is typed, a cursor after it.
@@ -1331,7 +1331,7 @@ void drawMapsPage()
                        6.f,
                        width,
                        mapPage.shown == MapsShowInstalled && mapinstall::installedList().empty()
-                           ? "Nothing installed from the Map Library yet"
+                           ? "No maps downloaded yet"
                            : "Nothing matches",
                        false);
         }

@@ -171,7 +171,8 @@ struct WorlduiTest
     float          wasPoint{1.f};    // vr_flat_wuipoint before the test
     float          wasDropdown{0.f}; // vr_menu_dropdown before the test
     int            settled{0};       // frames the pose has held
-    float          dragU{0.6f};      // the slider's drag: where across the face the view is turned to
+    int            adsPhase{0}; // btnhand5, step 19: 0 pointing, 1 aiming (the hand back on the grip), 2 pointing again
+    float          dragU{0.6f}; // the slider's drag: where across the face the view is turned to
     float          lastValue{0.f};
     int            valueSteps{0}; // the slider's changes while dragged
     int            modePanel{-1}; // vrtutorial's Turning panel
@@ -1129,7 +1130,8 @@ void flatPose(hands::State& s, const glm::vec3& aim)
 {
     const double dt = fp.last >= 0.0 ? za::clamp(cl.time - fp.last, 0.0, 0.1) : 0.0;
     fp.last         = cl.time;
-    bool want       = flatPointWanted();
+    // (btnhand5: aiming down the sights or zooming, the hand goes back onto the weapon: flathand::aimTakesBack.)
+    bool want = flatPointWanted() && !flathand::aimTakesBack();
     // The pointing hand: the main one free, else the off one, else a two-handed grip's (it lets go); kept while the
     // pose is on (a hand taken from it eases out first, then the other eases in).
     const flathand::Rules rules{.offHand = vr_flat_wuipoint_off.value != 0.f, .twoHand = vr_flat_wuipoint_2h.value != 0.f};
@@ -1830,18 +1832,58 @@ void testFrame()
             }
             return;
         case 19:
+            // btnhand5 (his note vrfiringrange 15-54-03: aiming, "the interaction should be overridden by the aiming
+            // and the hand should go back onto the gun"): the ironsight asked for while pointing: the off hand back on
+            // the shotgun's grip; let go: it points again.
+            if (t.adsPhase == 1)
+            {
+                if (fp.share <= 0.f && flathand::onGrip(HAND_OFF) && ++t.settled >= 24)
+                {
+                    t.tally.check(!flathand::busy(HAND_OFF),
+                                  name,
+                                  "flat, aiming down the sights at a panel: the pointing hand back on the shotgun's grip");
+                    Con_Printf("worldui_test: aiming: the pointing off, the off hand on the grip after %d frames\n",
+                               t.frames);
+                    Cbuf_AddText("screenshot\nvr_flat_aim 0\n");
+                    t.adsPhase = 2;
+                    t.settled  = 0;
+                    t.frames   = 0;
+                }
+                else if (t.frames > 250)
+                {
+                    t.tally.check(false,
+                                  name,
+                                  va("aiming at a panel: the off hand back on the grip (share %.2f, on grip %d)",
+                                     fp.share,
+                                     flathand::onGrip(HAND_OFF) ? 1 : 0));
+                    Cbuf_AddText("vr_flat_aim 0\n");
+                    t.adsPhase = 2;
+                    t.settled  = 0;
+                    t.frames   = 0;
+                }
+                return;
+            }
             // The off hand off the grip and pointing (the shotgun one-handed meanwhile).
             if (fp.hand == HAND_OFF && fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
             {
                 t.tally.check(fp.why == flathand::Why::TwoHand && fp.off < 8.f && !flathand::onGrip(HAND_OFF),
                               name,
-                              va("flat, the shotgun in both hands: the off hand let go and points (%s, %.1f deg off)",
+                              va("flat, the shotgun in both hands: the off hand let go and points (%s, %.1f deg off)%s",
                                  flathand::whyName(fp.why),
-                                 fp.off));
+                                 fp.off,
+                                 t.adsPhase == 2 ? ", again after the aim" : ""));
                 Con_Printf("worldui_test: two-handed: hand %d points (%s), %.1f deg off\n",
                            fp.hand,
                            flathand::whyName(fp.why),
                            fp.off);
+                if (t.adsPhase == 0)
+                {
+                    Cbuf_AddText("screenshot\nvr_flat_aim 1\n");
+                    t.adsPhase = 1;
+                    t.settled  = 0;
+                    t.frames   = 0;
+                    return;
+                }
                 Cbuf_AddText("screenshot\ntune vr_flat_wuipoint 0\n"); // (his review; then the pose off: back on the grip)
                 next();
             }

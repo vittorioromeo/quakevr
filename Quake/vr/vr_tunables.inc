@@ -792,26 +792,26 @@ QVR_TUNABLE(vr_revolver_hand_reach, "0.25") // units from the swung-out cylinder
 
 // Weapons > Revolver Spin (revspin: the heavy revolver spun round the trigger finger by a wrist flick, vr_revspin.cpp)
 QVR_TUNABLE(vr_revolver_twirl, "1") // 1: a sharp wrist flick up or down about the heavy revolver's pitch spins it round the trigger finger; 0: never
-QVR_TUNABLE(vr_revolver_twirl_flick_speed, "650") // degrees a second the wrist must turn about the gun's pitch axis to flick it
+QVR_TUNABLE(vr_revolver_twirl_flick_speed, "1300") // degrees a second the wrist must turn about the gun's pitch axis to flick it
 QVR_TUNABLE(vr_revolver_twirl_flick_cone, "45") // degrees: the wrist's turn must lie within this of the gun's pitch axis (a roll or a wave doesn't count)
-QVR_TUNABLE(vr_revolver_twirl_still_speed, "1") // m/s: the hand moving faster than this (the wrist's own turn at the controller taken out) never flicks it
+QVR_TUNABLE(vr_revolver_twirl_still_speed, "0.5") // m/s: the hand moving faster than this (the wrist's own turn at the controller taken out) never flicks it
 QVR_TUNABLE(vr_revolver_twirl_wrist_lever, "0.1") // metres from the wrist's axis to the controller: its turn's share of the controller's speed
 QVR_TUNABLE(vr_revolver_twirl_recoil_lockout, "0.4") // real seconds after a shot before a flick counts (the kick is not a flick)
 QVR_TUNABLE(vr_revolver_twirl_return_time, "0.35") // real seconds after a flick in which one the other way is the wrist coming back (not a brake)
 QVR_TUNABLE(vr_revolver_twirl_flick_add, "1080") // degrees a second each flick adds (the first starts it at this), or takes off the other way
-QVR_TUNABLE(vr_revolver_twirl_max_speed, "2160") // degrees a second at most
+QVR_TUNABLE(vr_revolver_twirl_max_speed, "1860") // degrees a second at most
 QVR_TUNABLE(vr_revolver_twirl_friction, "720") // degrees a second, each second, a spin slows by
-QVR_TUNABLE(vr_revolver_twirl_settle_speed, "540") // degrees a second under which its last turn eases it home, pointing forward
+QVR_TUNABLE(vr_revolver_twirl_settle_speed, "660") // degrees a second under which its last turn eases it home, pointing forward
 QVR_TUNABLE(vr_revolver_twirl_settle_min, "120") // degrees: that last turn at least this long (else one more turn)
 QVR_TUNABLE(vr_revolver_twirl_catch_time, "0.12") // seconds the trigger's catch takes to bring it home, at most
-QVR_TUNABLE(vr_revolver_twirl_pivot_x, "1.5") // the pivot (the trigger guard) in the gun's frame: units forward of the model's origin (the drawn index fingertip: 1.55 -0.59 -1.15, vr_revolver_twirl_test)
+QVR_TUNABLE(vr_revolver_twirl_pivot_x, "0.5") // the pivot (the trigger guard) in the gun's frame: units forward of the model's origin (the drawn index fingertip: 1.55 -0.59 -1.15, vr_revolver_twirl_test)
 QVR_TUNABLE(vr_revolver_twirl_pivot_y, "0") // units left
 QVR_TUNABLE(vr_revolver_twirl_pivot_z, "-1.1") // units up
 QVR_TUNABLE(vr_revolver_twirl_tick_haptic, "0.2") // the tick in the hand each turn (0..1)
 QVR_TUNABLE(vr_revolver_twirl_catch_haptic, "0.7") // the buzz of the catch (0..1)
 QVR_TUNABLE(vr_revolver_twirl_volume, "0.6") // the whoosh a turn and the catch's click (0: silent)
 QVR_TUNABLE(vr_revolver_twirl_hand_open, "1") // revfingers: how far the fingers (all but the index, the pivot) ease open off the grip while it spins (0: they stay curled; 1: to the relaxed curl)
-QVR_TUNABLE(vr_revolver_twirl_hand_relaxed, "0.7") // the open fingers' curl, each joint (0 flat .. 4 a fist)
+QVR_TUNABLE(vr_revolver_twirl_hand_relaxed, "1.5") // the open fingers' curl, each joint (0 flat .. 4 a fist)
 QVR_TUNABLE(vr_revolver_twirl_hand_blend, "0.12") // seconds the fingers take to open as it starts spinning, and to close back on the grip as it comes home (ending as it arrives)
 
 // Weapons > Reloading - Launchers
@@ -3765,7 +3765,7 @@ QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a
 QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
 QVR_TUNABLE(vr_amb_flies_count, "2") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
-QVR_TUNABLE(vr_amb_flies_size, "0.45") // units: a fly's size (a dark speck)
+QVR_TUNABLE(vr_amb_flies_size, "5.25") // units: a fly's size (a dark speck)
 QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
 QVR_TUNABLE(vr_amb_flies_speed, "1") // flies: how fast they buzz about, times
 QVR_TUNABLE(vr_amb_flies_scatter, "56") // units: something moving this near a swarm's body (you, your hands, a monster, a shot), or the body hit, scatters its flies
@@ -3796,6 +3796,12 @@ QVR_TUNABLE(vr_amb_shafts_spot_bright, "0.12") // a spot light's cone strength
 QVR_TUNABLE(vr_amb_shafts_lava_bright, "0.1") // the haze over lava's strength
 QVR_TUNABLE(vr_amb_shafts_distance, "1") // the distance shafts are drawn to (the level's) times this
 QVR_TUNABLE(vr_amb_shafts_dither, "1") // 0..1: a fine dither on the shafts against banding in dark rooms
+QVR_TUNABLE(vr_amb_shafts_sky_volume, "1") // 1: the sky's shafts as the baked sun volume (shafts3); 0: the old prisms (A/B, one round)
+QVR_TUNABLE(vr_amb_shafts_sun_size, "1.5") // degrees: the sun's angular radius: how much a sky shaft widens below its opening (soft edges)
+QVR_TUNABLE(vr_amb_shafts_vol_cell, "16") // units: the sun volume's cell across (1.5x along the sun); larger on big maps (at most 256x256x160)
+QVR_TUNABLE(vr_amb_shafts_open_radius, "256") // units: round each lit point, how far the open-sky test looks (a courtyard: most of it lit)
+QVR_TUNABLE(vr_amb_shafts_open_fade, "0.04") // 0..1: what is left of the light where the sky is wide open (1: courtyards as bright as shafts)
+QVR_TUNABLE(vr_amb_shafts_steps, "16") // the sun volume's samples a pixel (4..64)
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
 QVR_TUNABLE(vr_amb_motes_size, "0.2") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
 QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)

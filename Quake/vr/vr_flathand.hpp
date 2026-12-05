@@ -86,6 +86,14 @@ void hold(User user, int h, bool returning = false);
 // behind). At most vr_flat_regrip_wait s each time (0: never waits).
 [[nodiscard]] bool gripTakesBack(int h, bool starting = false);
 
+// btnhand5 (his note vrfiringrange 2026-12-05 15:54: "when aiming down sights or zooming with a weapon, the hand
+// preview on the button should go back to holding the weapon, even if it's close to a button. This also would apply to
+// the other interactions, like with the world UI screens and the same code paths"): whether the aim takes a free hand's
+// reach back now: the ironsight or a zoom asked for (flatsight::adsWanted) or still on its way out (adsShare). The wall
+// button's hand (vr_flatpress.cpp) and a world panel's pointing hand (vr_worldui.cpp) let go while it does; E's force
+// grab and the throw's guide are moves of their own and keep theirs. False outside flat play.
+[[nodiscard]] bool aimTakesBack();
+
 // The hand `user` holds (-1: none).
 [[nodiscard]] int heldBy(User user);
 

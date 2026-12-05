@@ -193,6 +193,8 @@ vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options 
 vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
 vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Hue|Options > HUD, Haptics and Sound > Player Effects Hue
+vr_player_saturation|0|Options - HUD, Haptics and Sound|Player Effects Saturation|Options > HUD, Haptics and Sound > Player Effects Saturation
+vr_player_lightness|0|Options - HUD, Haptics and Sound|Player Effects Lightness|Options > HUD, Haptics and Sound > Player Effects Lightness
 scr_conscale|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
 |0|Options - HUD, Haptics and Sound|HUD Layout|Options > HUD, Haptics and Sound > HUD Layout
 scr_sbaralpha|0|Options - HUD, Haptics and Sound|HUD Alpha|Options > HUD, Haptics and Sound > HUD Alpha
@@ -2457,6 +2459,7 @@ vr_gadget_roll|1|Wrist Gadget|Roll|Advanced Settings > HUD and Menus > Wrist Gad
 @page|1|Colours||Advanced Settings > HUD and Menus > Colours
 vr_player_hue|1|Colours|Player Effects Hue|Advanced Settings > HUD and Menus > Colours > Player Effects Hue
 vr_player_saturation|1|Colours|Player Effects Saturation|Advanced Settings > HUD and Menus > Colours > Player Effects Saturation
+vr_player_lightness|1|Colours|Player Effects Lightness|Advanced Settings > HUD and Menus > Colours > Player Effects Lightness
 vr_gadget_screen_hue|1|Colours|Screen Hue|Advanced Settings > HUD and Menus > Colours > Screen Hue
 vr_gadget_screen_brightness|1|Colours|Screen Brightness|Advanced Settings > HUD and Menus > Colours > Screen Brightness
 vr_gadget_screen_background|1|Colours|Screen Background|Advanced Settings > HUD and Menus > Colours > Screen Background
@@ -6227,6 +6230,12 @@ vr_amb_shafts_spot_bright|2|Tunables|Spot: Strength|Advanced Settings > Debug > 
 vr_amb_shafts_lava_bright|2|Tunables|Lava: Strength|Advanced Settings > Debug > Tunables > Lava: Strength
 vr_amb_shafts_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_amb_shafts_dither|2|Tunables|Dither|Advanced Settings > Debug > Tunables > Dither
+vr_amb_shafts_sky_volume|2|Tunables|Sky: Shaft Look|Advanced Settings > Debug > Tunables > Sky: Shaft Look
+vr_amb_shafts_sun_size|2|Tunables|Sky: Sun Size|Advanced Settings > Debug > Tunables > Sky: Sun Size
+vr_amb_shafts_vol_cell|2|Tunables|Sky: Volume Detail|Advanced Settings > Debug > Tunables > Sky: Volume Detail
+vr_amb_shafts_open_radius|2|Tunables|Sky: Open Sky Radius|Advanced Settings > Debug > Tunables > Sky: Open Sky Radius
+vr_amb_shafts_open_fade|2|Tunables|Sky: Open Sky Haze|Advanced Settings > Debug > Tunables > Sky: Open Sky Haze
+vr_amb_shafts_steps|2|Tunables|Sky: Volume Samples|Advanced Settings > Debug > Tunables > Sky: Volume Samples
 vr_amb_motes_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_amb_motes_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_motes_pixels|2|Tunables|Most Pixels|Advanced Settings > Debug > Tunables > Most Pixels
@@ -7188,6 +7197,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Colour Picker Test|Advanced Settings > Debug > Tools > Colour Picker Test
 |2|Debug - Tools|Filter Panel Test|Advanced Settings > Debug > Tools > Filter Panel Test
 |2|Debug - Tools|List Filter Test|Advanced Settings > Debug > Tools > List Filter Test
+|2|Debug - Tools|Splitscreen Menu Test|Advanced Settings > Debug > Tools > Splitscreen Menu Test
 |2|Debug - Tools|Search Filter Test|Advanced Settings > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Settings > Debug > Tools > Main Menu, Corner and Scrollbar Test
 |2|Debug - Tools|Main Menu Sections Test|Advanced Settings > Debug > Tools > Main Menu Sections Test

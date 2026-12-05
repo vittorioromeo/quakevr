@@ -1377,7 +1377,7 @@ extern "C" int VR_SavePackageReady(const char* text, const char* savepath)
     }
     Con_Printf(
         "Saves: this save was made in the map package %s (%.16s), which is not installed: not loaded. Install it "
-        "again from Single Player > Map Library to load it.\n",
+        "again from the main menu's Download Maps to load it.\n",
         packageName(ctx),
         ctx.package);
     SCR_CenterPrint(va("This save needs the map package\n%s\nwhich is not installed: not loaded", packageName(ctx)));
