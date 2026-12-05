@@ -2,8 +2,10 @@
 // don't have those"): visible light in the air, analytic geometry placed at the map's load, no ray marching.
 //
 // - Sky openings: the sky faces of the world over a room (ceilings) or beside it (windows), joined into openings by
-//   their shared edges; an opening no larger than vr_amb_shafts_max_area is pushed out along the sun's way (straight
-//   down, leaning by vr_amb_shafts_slant toward vr_amb_shafts_yaw; a window's into the room and down), each corner
+//   their shared edges; an opening no larger than vr_amb_shafts_max_area is pushed out along the map's one sun
+//   direction (sunDirection: the worldspawn's _sunlight_mangle / _sun_mangle or a "_sun" light's, else straight down
+//   leaning by vr_amb_shafts_slant toward vr_amb_shafts_yaw), so every sky shaft of a map is parallel (ambshafts2: a
+//   window's no longer went along its own normal); a window the sun does not shine through has none. Each corner
 //   traced to the world (the shaft stops where a floor or wall does), its colour from the floor light it lands on.
 // - The map's light entities: glows round torches and flames (their light style's flicker), cones under spot lights
 //   ("target"/"mangle"), optionally plain bright lamps; a haze over lava faces.
@@ -48,6 +50,9 @@ struct Volume
     float      rise{0.f}; // units/s its ash rises (negative: falls)
     za::U32    seed{0};   // fixed for a source (its motes stay its own)
     float      fade{1.f}; // 0..1 (an explosion's ash fading)
+    // A light that moves (your torch's beam): its motes are fixed in the world (world tiles) and the light sweeps over
+    // them, instead of riding in its box (which raced them round with every turn of the hand; ambshafts2).
+    bool moving{false};
 };
 
 // Registers the console commands (vr_amb_shafts_info, _goto, _rebuild, _probe, vr_amb_shafts_test). Client init.
