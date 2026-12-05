@@ -117,6 +117,7 @@ struct MomentumTest
 	bool tough = false; // fallstick: the second fall (FallTough), onto a grunt the stab doesn't kill
 	bool holding = false, landInside = false; // fallstick: the hand kept on the stuck blade; landed in his box
 	glm::vec3 holdOff {0.0f}; // fallstick: the hand from the stuck blade's origin when it went in
+	float holdSlide = 0.0f; // fallstick: the blade's vr_stick_slide then
 	// vr_systems_test 96
 	bool rope = false, rode = false, placed = false;
 	int ropeFrames = 0; // frames since you left the rope
@@ -738,14 +739,16 @@ void liveFrame ()
 				if (tough && heldIn (m))
 				{
 					// you hold on to it as he goes down (a player's hand stays on the hilt): the hand kept where it held
-					// it, by the blade's place
+					// it by the blade, less what the blade slid since (a hand following the sliding blade drew it out
+					// after itself, and itself after it, until it came out: the landing's hold varied run to run)
 					const Ent w = qc::VR_EH_Blade (p);
 					if (!mt.holding)
 					{
 						mt.holdOff = p->handpos - w->origin;
+						mt.holdSlide = w->vr_stick_slide;
 						mt.holding = true;
 					}
-					const glm::vec3 at = w->origin + mt.holdOff;
+					const glm::vec3 at = w->origin - w->vr_stick_dir * (w->vr_stick_slide - mt.holdSlide) + mt.holdOff;
 					Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", at.x, at.y, at.z));
 				}
 				if (mt.hit && onFloor && mt.landed == 0.0f)
@@ -825,7 +828,7 @@ void liveFrame ()
 			if (w != G->world && mt.frames % 12 == 2)
 				Con_Printf (
 				    "momentum: live: pullout: f %d: the hand %.0f %.0f %.0f, the blade %.0f %.0f %.0f, %.1f in (goal %.1f), "
-				    "his middle %.0f over the floor, hands %g\n",
+				    "his middle %.0f over the floor, hands %g (down %g, stagger %g)\n",
 				    mt.frames,
 				    p->handpos.x,
 				    p->handpos.y,
@@ -836,7 +839,9 @@ void liveFrame ()
 				    w->vr_stick_depth + w->vr_stick_slide,
 				    w->vr_stick_goal,
 				    (m->absmin.z + m->absmax.z) * 0.5f - mt.gruntHome.z - p->mins.z,
-				    w->vr_hold_hands);
+				    w->vr_hold_hands,
+				    m->vr_knockdown,
+				    m->vr_kd_stagger);
 			if ((w == G->world && inHand) || mt.frames > pullFrames)
 			{
 				Con_Printf ("momentum: live: pullout: after %d frames: blade %s, the hand holds weapon %g; his health %.0f\n",

@@ -202,6 +202,18 @@ constexpr float solidNot = 0.0f, solidBsp = 4.0f; // QC SOLID_NOT, SOLID_BSP
 constexpr float fallClearSpare = 1.0f; // units past his box's side you are put
 constexpr float fallClearSpeed = 200.0f; // u/s down at least: a fall (a step off, a hop or a lifted grunt's push is not)
 
+// fallstick: how much a live, knocked-down host (lying, or staggering on its feet: its ragdoll on the ground) holds by its
+// weight against a pull back out along a sword's point `e` in it, 0..1: the blade's way out's upward share (a stab in
+// steeply down, pulled back up: nearly all; in level: none, a pull along it drags him as before). VR_Embed_HoldThink's
+// slide: that share of his drift out with the hand isn't taken off the blade's slide out.
+float weightHolds (const Ent e, const Ent h)
+{
+	QCPP_VM ();
+	if (E (h)->health <= 0.0f || E (h)->vr_knockdown == 0.0f || E (e)->vr_stick_embed != G->TRUE_)
+		return 0.0f;
+	return qbi::max_ (0.0f, qbi::min_ (1.0f, -E (e)->vr_stick_dir.z));
+}
+
 // fallstick (ROUND26 "fallstick"): player `p` falling with a blade stuck in a live monster `h` (a fall's stab, point down
 // onto him) lands beside him, never inside his box: his box is not one you stand on (a stab's stagger knocks him down:
 // a corpse-like ragdoll's box; the holder of a blade in him isn't blocked by him). The frame your feet would go into his
@@ -2844,7 +2856,7 @@ float VR_Embed_HoldThink ()
 	qc::VR_Embed_HandFrame (Ent (e), Ent (p), G->cVR_OffHand);
 	// VR_Embed_HandFrame(e, p, cVR_MainHand);
 	qc::VR_Embed_HandFrame (Ent (e), Ent (p), G->TRUE_);
-	// float letgo =max(0, cvar_hget(cvarh_vr_embed_arm_letgo)) + VR_Embed_FireMargin(e);
+	// float letgo = max(0, cvar_hget(cvarh_vr_embed_arm_letgo)) + VR_Embed_FireMargin(e);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_arm_letgo);
 	t0 = qbi::max_ (0.0f, F (OFS_RETURN));
 	letgo = t0 + qc::VR_Embed_FireMargin (Ent (e));
@@ -3285,6 +3297,12 @@ float VR_Embed_HoldThink ()
 	stepAlong = qdot (slideMove, dir) - tugged;
 	// float woundAlong = wound * dir;
 	woundAlong = qdot (wound, dir);
+	// fallstick (ROUND26): a live, knocked-down host on the ground holds against a pull back up along a sword stabbed down
+	// into him by his weight: that share of the hand's draw out along it is the blade's (his drift out with it, the hold's
+	// spring lifting him, not counted against the slide), as a blade in the floor slides out. A pull across the blade
+	// still lifts or drags him (the spring; vr_embed_test 23 cases 35, 36), a level one along it as before.
+	if (stepAlong < 0.0f)
+		woundAlong = woundAlong * (1.0f - weightHolds (Ent (e), Ent (h)));
 	// stepAlong = tugged + stepAlong - (stepAlong > 0 ? max(0, min(stepAlong, woundAlong)) : min(0, max(stepAlong, woundAlong)));
 	t0 = tugged + stepAlong;
 	if (stepAlong > 0.0f)
