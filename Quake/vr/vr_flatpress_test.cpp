@@ -6,6 +6,7 @@
 #include "vr_hand.hpp"
 #include "vr_api_host.h"
 #include "common.h"
+#include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec2.hpp>
@@ -69,9 +70,21 @@ struct WayNumbers
     // The arm: the elbow as the body posed it (off the head): its way against its straight line, and its jolt.
     float elbowStart{0.f}, elbowRatio{1.f}, elbowJolt{0.f}, elbowMean{0.f};
     int   frames{0}, moving{0}, elbowFrames{0};
+    // (btnhand6) The elbow's steps frame to frame off its shoulder (avatar::elbowSteps): the largest, the wrist's then,
+    // the mean.
+    avatar::ElbowSteps steps;
 
     void print(const char* name, const char* what) const
     {
+        Con_Printf(
+            "%s: %s: the elbow's largest step %.2f units in a frame (the wrist's then %.2f), mean %.2f over %d "
+            "frames\n",
+            name,
+            what,
+            steps.most,
+            steps.wristThen,
+            steps.sum / static_cast<float>(za::max(1, steps.frames)),
+            steps.frames);
         Con_Printf(
             "%s: %s: the elbow %.1f units first to last, its way %.2f times the line, its move changed %.2f at "
             "most (mean %.2f; %d frames posed)\n",
@@ -121,6 +134,14 @@ struct WayNumbers
                        what,
                        turnRatio,
                        turnMost - turnStart));
+        // (btnhand6, his note e1m1 15-50-44: the elbow jumped 3.8 units in a frame, the drawn hand's turn onto the grip
+        // flipping its way round; the other frames 0.3 to 1.5.)
+        tally.check(steps.frames > 0 && steps.most <= 2.f,
+                    name,
+                    va("%s: the elbow moves smoothly (its largest step %.2f units in a frame, %d frames)",
+                       what,
+                       steps.most,
+                       steps.frames));
         tally.check(jolt <= za::max(0.6f, meanStep * 0.6f) && turnJolt <= za::max(1.5f, meanTurn * 0.6f),
                     name,
                     va("%s: no jolt on the way (a frame's move changed %.2f, mean %.2f; turn %.2f, mean %.2f deg)",
@@ -147,6 +168,7 @@ struct Way
     float                pole[most]{}; // (flatsight::elbowPole's share)
     float                span[most]{}; // the wrist off the shoulder, as posed
     int                  count{0};
+    int                  hand{HAND_OFF}; // (the hand added)
 
     // Hand `h` this frame (its palm off the head, its turn; the elbow as the body was last posed, off its head).
     void add(const hands::State& hs, int h)
@@ -165,6 +187,15 @@ struct Way
         glm::vec3 way;
         pole[count] = flatsight::elbowPole(h, way);
         span[count] = elbowValid[count] ? glm::distance(sk.wrist[h], sk.shoulder[h]) : 0.f;
+        if (count == 0)
+        {
+            avatar::elbowStepsReset(); // (measure: the steps from here)
+        }
+        hand = h;
+        if (vr_debug_arm.value == 5.f)
+        {
+            Con_Printf("armway %d\n", count); // (vr_debug_arm 5's armstep lines between these: the way's frames)
+        }
         count++;
     }
 
@@ -172,6 +203,7 @@ struct Way
     {
         WayNumbers n;
         n.frames = count;
+        n.steps  = avatar::elbowSteps(hand);
         if (count < 2)
         {
             return n;

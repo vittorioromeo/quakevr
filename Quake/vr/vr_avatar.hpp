@@ -236,6 +236,20 @@ void neckReport_f();
 // (climbfix) How far (world units) the drawn hand's wrist is from the end of its drawn arm, as last solved for your own body:
 // 0 while the arm reaches it; past all of the arm's reach (stretch, shoulder, soft reach) the hand shows off the wrist.
 [[nodiscard]] float armWristGap(int hand);
+// (btnhand6) The elbow's steps from one frame to the next, your own drawn body (units; the elbow and the wrist from the
+// shoulder, in the player's yaw axes: the body's walking and turning left out): the most since elbowStepsReset, the
+// wrist's step that frame, and the frames counted. The tests' smoothness metric (an arm IK that flips its bend jumps).
+struct ElbowSteps
+{
+    float most{0.f};      // the largest elbow step in a frame
+    float wristThen{0.f}; // the wrist's step that frame
+    float excess{0.f};    // the most the elbow stepped past the wrist's step in a frame (an IK flip, not a hand moved)
+    float sum{0.f};       // all the elbow's steps
+    int   frames{0};      // frames counted
+    float now{0.f};       // the last frame's step
+};
+void                     elbowStepsReset();
+[[nodiscard]] ElbowSteps elbowSteps(int hand);
 
 // A body build's proportions (vr_body_build: 0 lean, 1 athletic, 2 brawny, 3 feminine; make_vrbody.py's BUILDS), for
 // what is fitted to the body: the factors are 1 for the athletic build, and multiply the engine's athletic numbers.
