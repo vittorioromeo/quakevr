@@ -1,0 +1,24 @@
+# propshadow_busy: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Map lights' shadows on models
+# (ROUND26.md, "propshadow"): propshadow's spot in e1m1 with crates and idle monsters round it (its cost measured here).
+title Many crates and monsters under e1m1's lights: your shadow and theirs on them
+map e1m1
+start -238.4 2349 -136 -130
+god
+notarget
+spawn "Large Crate" 46 -2
+spawn "Large Crate" 110 40
+spawn "Wooden Crate" 110 -40
+spawn "Large Crate" 170 0
+spawn "Wooden Crate" 170 70
+spawn "Wooden Crate" 170 -70
+spawn "Large Crate" 230 40
+spawn "Wooden Crate" 230 -40
+spawn "Wooden Crate" 80 -90
+spawn "Large Crate" 290 0
+spawn "Grunt" 140 110 0 180
+spawn "Grunt" 200 -110 0 180
+spawn "Ogre" 260 100 0 180
+spawn "Knight" 260 -100 0 180
+spawn "Grunt" 320 60 0 180
+spawn "Knight" 320 -60 0 180
+hint Crates and monsters (asleep, you unseen) under the room's lights: your shadow falls on the crates nearest you, the monsters' on the crates near them.

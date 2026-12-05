@@ -2626,6 +2626,7 @@ vr_rope_shadows|1|Graphics - Shadows|Rope Shadows|Advanced Settings > Graphics >
 vr_shadow_maplights|1|Graphics - Shadows|Map Light Shadows|Advanced Settings > Graphics > Shadows > Map Light Shadows
 vr_shadow_maplight_size|1|Graphics - Shadows|Map Shadow Detail|Advanced Settings > Graphics > Shadows > Map Shadow Detail
 vr_shadow_maplight_strength|1|Graphics - Shadows|Map Shadow Strength|Advanced Settings > Graphics > Shadows > Map Shadow Strength
+vr_shadow_maplight_models|1|Graphics - Shadows|Map Shadows on Models|Advanced Settings > Graphics > Shadows > Map Shadows on Models
 vr_shadow_self|1|Graphics - Shadows|Your Shadow|Advanced Settings > Graphics > Shadows > Your Shadow
 vr_shadow_filter|1|Graphics - Shadows|Shadow Softness|Advanced Settings > Graphics > Shadows > Shadow Softness
 vr_shadow_distance|1|Graphics - Shadows|Shadow Distance|Advanced Settings > Graphics > Shadows > Shadow Distance
@@ -7431,6 +7432,7 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests 
 |2|Debug - Tests|Rig Studio: Class Picker Test|Advanced Settings > Debug > Tests > Rig Studio: Class Picker Test
 |2|Debug - Tests|Rig Studio: Every Weapon's Dazzle Shield|Advanced Settings > Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield
 vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Advanced Settings > Debug > Tests > Dazzle Shield: Weapons Out of Its Head
+|2|Debug - Tests|Armour Studio: Every Subject Test|Advanced Settings > Debug > Tests > Armour Studio: Every Subject Test
 |2|Debug - Tests|Armour Tweaks: Data File Test|Advanced Settings > Debug > Tests > Armour Tweaks: Data File Test
 |2|Debug - Tests|Armour Plates: Pop-through Check|Advanced Settings > Debug > Tests > Armour Plates: Pop-through Check
 |2|Debug - Tests|Armour Plates: Broken Halves Check|Advanced Settings > Debug > Tests > Armour Plates: Broken Halves Check

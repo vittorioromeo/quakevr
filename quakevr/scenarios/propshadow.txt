@@ -1,0 +1,9 @@
+# propshadow: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Map lights' shadows on models
+# (ROUND26.md, "propshadow"): e1m1, his spot between a ceiling light and a crate (his quicksave of 2026-12-05).
+title Your shadow from a map light falls on a crate
+map e1m1
+start -238.4 2349 -136 -130
+god
+notarget
+spawn "Large Crate" 46 -2
+hint The light is behind you: your shadow falls on the crate ahead as on the floor, and moves with you (Advanced Settings > Graphics > Shadows > Map Shadows on Models: Off puts it back under the crate). Step aside, crouch, wave your arms over the crate.
