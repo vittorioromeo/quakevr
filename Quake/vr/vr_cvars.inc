@@ -2977,6 +2977,7 @@ QVR_CVAR(vr_grass_wind, "1", CVAR_ARCHIVE)                   // ambient wind / u
 QVR_CVAR(vr_grass_interact, "1", CVAR_ARCHIVE)               // real-time bending from players, enemies, props, ragdolls, shots and explosions (0 off, 1 on)
 QVR_CVAR(vr_grass_sound, "1", CVAR_ARCHIVE)                  // grasssound: quiet rustles moving through grass and a soft crush landing or lying on it (0 off; tuning: Debug > Tunables > Sound > Grass)
 QVR_CVAR(vr_grass_sound_debug, "0", CVAR_NONE)               // 1: each grass sound (and each one dropped) printed: its source, place, grass, speed, volume
+QVR_CVAR(vr_grass_shadows, "1", CVAR_ARCHIVE)                // grassshade2: the grass casts shadows: 0 Off, 1 your flashlight's, 2 every shadowed dynamic light's (experimental; Debug > Tunables > Grass: radius, blades, lights)
 #ifdef __ANDROID__
 #define QVR_GRASS_GROUT_DEFAULT "0"
 #else

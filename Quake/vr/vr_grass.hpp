@@ -74,5 +74,12 @@ void               probeStart(int draws);
 unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::vec3& center, float radius);
 // Whether drawShadow would draw now (the trial on, grass built).
 [[nodiscard]] bool shadowsOn();
+// grassshade2: which lights' tiles get the grass now: 0 none (off, or no grass), 1 the flashlight's, 2 every shadowed
+// dynamic light's (vr_grass_shadows; vr_grass_shadow_bench's forced mode while it runs).
+[[nodiscard]] int shadowMode();
+// All lights: the most lights besides the flashlight a frame (vr_grass_shadow_lights), the nearest you.
+[[nodiscard]] int shadowLightCap();
+// A light's grass tiles begin (vr_grass_info's and the bench's lights a frame).
+void shadowLightBegin();
 
 } // namespace qvr::grass
