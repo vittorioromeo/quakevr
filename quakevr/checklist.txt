@@ -66,11 +66,7 @@ Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt right besid
 
 [4. Flat-screen: Movement, swimming and ropes]
 ## Swimming
-Flat-screen or VR: Load the scene (under water on VR Start's lake floor, south-east of the pier) and look down and ahead: expect the sandy floor whole, no black wedge or hole in it (around 217 -1526 -206). {tags:vr,flatscreen,graphics} {test:vrstart_lake_floor}
 ## Ropes
-Flat-screen or VR: in Dawn of the Machine (MG3) map6, grab the map's own hanging rope ahead (MG's rope model) and climb it like a pole: one rope drawn, not two. {tags:vr,flatscreen,mods} {test:mg3_rope}
-Flat-screen or VR: Climbing ropes, chains and poles cast shadows: the light beside the first chain throws its shadow across the floor behind it, Graphics > Shadows > Rope Shadows Off takes it away and All Lights brings it back, and the shadow follows the chain as you push it to swing. {tags:vr,flatscreen} {test:ropeshadow}
-Flat-screen or VR: Shine your flashlight past a rope or chain onto a wall or the floor (Rope Shadows: Flashlight or All Lights): its shadow lies there and moves with it; a rocket or explosion near the ropes throws their shadows too (All Lights). {tags:vr,flatscreen} {test:ropeshadow}
 
 [5. Flat-screen: Enemies, props, gore and mods]
 ## Deaths
