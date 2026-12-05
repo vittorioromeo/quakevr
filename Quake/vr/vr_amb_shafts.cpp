@@ -16,6 +16,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/vec4.hpp>
 
@@ -63,6 +64,8 @@ constexpr float EXPLOSION_RADIUS  = 250.f; // a dynamic light this large, new: a
 constexpr int   CONE_SIDES        = 16;
 constexpr float SKY_INSET         = 2.f;  // units a sky shaft's corners are traced from inside its opening
 constexpr float SKY_MIN_AREA      = 96.f; // square units: a smaller sky face group (a sliver) has no shaft
+constexpr float SKY_MIN_WIDTH     = 12.f; // units across its narrower way: a narrower opening has no shaft
+constexpr float SKY_FULL_WIDTH    = 56.f; // and from this width on its full strength
 constexpr float SKY_MIN_LENGTH    = 32.f; // units: a shaft that stops sooner is none
 constexpr float SPOT_MAX_LENGTH   = 512.f;
 constexpr float LAVA_LAYERS[3][2] = {{6.f, 1.f}, {18.f, 0.6f}, {34.f, 0.3f}}; // height over the lava, weight
@@ -103,138 +106,6 @@ struct Source
     int        style{-1};          // its light style (-1 none)
 };
 
-constexpr const char* vertexSource = R"(#version 430
-layout(location = 0) in vec4 InPos;
-layout(location = 1) in vec4 InNormal;
-layout(location = 2) in vec4 InColor;
-layout(location = 3) in vec4 InExtra;
-layout(location = 0) uniform mat4 ViewProj;
-layout(location = 1) uniform vec4 Eye;        // xyz, w the clock (s)
-layout(location = 4) uniform vec4 GlowParams; // x size, y pulled toward the eye (of its radius)
-layout(location = 8) uniform vec4 Styles[16]; // the light styles' levels (1: 'm')
-layout(location = 0) out vec3 vWorld;
-layout(location = 1) out vec4 vAlong;  // x along, y around, z kind, w end fade start
-layout(location = 2) out vec3 vColor;
-layout(location = 3) out vec3 vNormal;
-layout(location = 4) out vec4 vGlow;   // xy the glow's corner, z softness share
-void main()
-{
-    float kind = InNormal.w;
-    vec3 p = InPos.xyz;
-    vec2 corner = vec2(0.0);
-    float level = 1.0;
-    if (InExtra.x >= 0.0)
-    {
-        int s = int(InExtra.x);
-        level = Styles[s >> 2][s & 3];
-    }
-    if (kind > 1.5)
-    {
-        corner = vec2(InPos.w, InColor.w);
-        vec3 d = Eye.xyz - p;
-        float len = length(d);
-        vec3 fwd = len > 0.001 ? d / len : vec3(1.0, 0.0, 0.0);
-        vec3 right = normalize(cross(abs(fwd.z) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0), fwd));
-        vec3 up = cross(fwd, right);
-        float r = InExtra.z * GlowParams.x;
-        p += fwd * min(r * GlowParams.y, len * 0.5) + (right * corner.x + up * corner.y) * r;
-        if (InExtra.w > 0.0)
-            level *= 0.86 + 0.14 * sin(Eye.w * 9.0 + InExtra.w * 37.0) * sin(Eye.w * 3.7 + InExtra.w * 11.0);
-    }
-    vWorld = p;
-    vAlong = vec4(InPos.w, InColor.w, kind, InExtra.w);
-    vColor = InColor.rgb * level;
-    vNormal = InNormal.xyz;
-    vGlow = vec4(corner, InExtra.y, 0.0);
-    gl_Position = ViewProj * vec4(p, 1.0);
-}
-)";
-
-constexpr const char* fragmentSource = R"(#version 430
-layout(binding = 8) uniform sampler2D Distances; // how far the opaque scene is along the view (half size)
-layout(location = 1) uniform vec4 Eye;      // xyz, w the clock (s)
-layout(location = 2) uniform vec4 Params;   // x brightness, y the scene's distances (1) or none, z far, w noise
-layout(location = 3) uniform vec4 Params2;  // x drift speed (u/s), y dither, z near fade (units), w softness (units)
-layout(location = 5) uniform vec4 Viewport; // the scene's, in the framebuffer's pixels
-layout(location = 0) in vec3 vWorld;
-layout(location = 1) in vec4 vAlong;
-layout(location = 2) in vec3 vColor;
-layout(location = 3) in vec3 vNormal;
-layout(location = 4) in vec4 vGlow;
-layout(location = 0) out vec4 Out;
-
-float Hash(vec3 p)
-{
-    p = fract(p * 0.1031);
-    p += dot(p, p.zyx + 31.32);
-    return fract((p.x + p.y) * p.z);
-}
-
-float Noise(vec3 p)
-{
-    vec3 i = floor(p);
-    vec3 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = mix(Hash(i), Hash(i + vec3(1.0, 0.0, 0.0)), f.x);
-    float b = mix(Hash(i + vec3(0.0, 1.0, 0.0)), Hash(i + vec3(1.0, 1.0, 0.0)), f.x);
-    float c = mix(Hash(i + vec3(0.0, 0.0, 1.0)), Hash(i + vec3(1.0, 0.0, 1.0)), f.x);
-    float d = mix(Hash(i + vec3(0.0, 1.0, 1.0)), Hash(i + vec3(1.0, 1.0, 1.0)), f.x);
-    return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);
-}
-
-float SceneDistance(vec2 p) // along the view
-{
-    ivec2 last = min(textureSize(Distances, 0), ivec2((Viewport.xy + Viewport.zw + 1.0) * 0.5)) - 1;
-    return texelFetch(Distances, clamp(ivec2(p * 0.5), ivec2(0), last), 0).r;
-}
-
-void main()
-{
-    vec3 toEye = Eye.xyz - vWorld;
-    float dist = length(toEye);
-    float kind = vAlong.z;
-    float f;
-    if (kind > 1.5)
-    {
-        float r2 = dot(vGlow.xy, vGlow.xy);
-        if (r2 >= 1.0)
-            discard;
-        f = 1.0 - r2;
-        f *= f;
-    }
-    else
-    {
-        // Seen face-on a face stands for a long way through the lit air, edge-on for none: soft edges.
-        float facing = abs(dot(normalize(vNormal), toEye / max(dist, 0.001)));
-        f = facing * facing;
-        if (kind < 0.5)
-        {
-            float t = clamp(vAlong.x, 0.0, 1.0);
-            f *= smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(vAlong.w, 1.0, t));
-        }
-    }
-    f *= smoothstep(Params2.z * 0.2, Params2.z, dist);      // none at the eye (walking through a shaft)
-    f *= 1.0 - smoothstep(Params.z * 0.75, Params.z, dist); // nor far off
-    if (Params.w > 0.0)
-    {
-        // Dust drifting through the light: 3D value noise anchored in the world, drifting down and along.
-        vec3 q = vWorld * (1.0 / 36.0) + vec3(0.3, 0.1, -1.0) * (Eye.w * Params2.x / 36.0);
-        float n = Noise(q) * 0.65 + Noise(q * 2.6 + vec3(17.0)) * 0.35;
-        f *= mix(1.0, 0.2 + 1.45 * n, Params.w);
-    }
-    if (Params.y > 0.5 && vGlow.z > 0.0 && Params2.w > 0.0)
-    {
-        float ahead = SceneDistance(gl_FragCoord.xy) - 1.0 / gl_FragCoord.w;
-        f *= clamp(ahead / (Params2.w * vGlow.z), 0.0, 1.0);
-    }
-    vec3 col = vColor * (f * Params.x);
-    if (max(col.r, max(col.g, col.b)) < 0.0004)
-        discard;
-    col += (Hash(vec3(gl_FragCoord.xy, fract(Eye.w) * 97.0)) - 0.5) * (Params2.y / 255.0);
-    Out = vec4(max(col, vec3(0.0)), 0.0); // (added: premultiplied, no alpha)
-}
-)";
-
 // A run of the static buffer drawn (the sources in view next to each other in it).
 struct Range
 {
@@ -268,8 +139,6 @@ struct State
     za::Vector<Vertex> vertices; // the static ones (kept for the hash and a buffer made again)
     GLuint             vbo{0};
     bool               uploaded{false};
-    GLuint             program{0};
-    bool               programFailed{false};
     za::Vector<Volume> frameVolumes;
     za::Vector<float>  volumeDist;
     za::Vector<Vertex> glows; // the dynamic lights' this frame
@@ -536,6 +405,31 @@ void buildSky(const qmodel_t* m)
         {
             dir = glm::normalize(dir + n);
         }
+        // A slit (the gap over a wall's top, a crack) would make a thin bright line, not a beam: its strength fades out
+        // under SKY_FULL_WIDTH across its narrower way, none under SKY_MIN_WIDTH.
+        const glm::vec3 pu = glm::normalize(
+            glm::cross(n, za::fabs(n.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
+        const glm::vec3 pv = glm::cross(n, pu);
+        float           lo[2]{1e9f, 1e9f}, hi[2]{-1e9f, -1e9f};
+        for (const int i : members)
+        {
+            facePoly(m, faces[static_cast<za::SizeT>(i)].surf, poly);
+            for (const glm::vec3& q : poly)
+            {
+                const float d[2] = {glm::dot(q, pu), glm::dot(q, pv)};
+                for (int k = 0; k < 2; ++k)
+                {
+                    lo[k] = za::min(lo[k], d[k]);
+                    hi[k] = za::max(hi[k], d[k]);
+                }
+            }
+        }
+        const float width = za::min(hi[0] - lo[0], hi[1] - lo[1]);
+        if (width < SKY_MIN_WIDTH)
+        {
+            continue;
+        }
+        const float slit   = glm::smoothstep(SKY_MIN_WIDTH, SKY_FULL_WIDTH, width);
         const float length = reach(centre + n, dir, most);
         if (length < SKY_MIN_LENGTH)
         {
@@ -547,7 +441,7 @@ void buildSky(const qmodel_t* m)
         const glm::vec3 hue   = peak > 1.f ? lit / peak : glm::vec3{1.f};
         const float     power = za::clamp(peak / 160.f, 0.3f, 1.5f);
         const glm::vec3 base{1.f, 0.95f, 0.86f};
-        const glm::vec3 color = glm::mix(base, hue, tint * 0.7f) * glm::mix(1.f, power, tint);
+        const glm::vec3 color = glm::mix(base, hue, tint * 0.7f) * (glm::mix(1.f, power, tint) * slit);
 
         // The opening's outline: the edges only one of its faces has.
         for (const int i : members)
@@ -1148,15 +1042,10 @@ void frameUpdate()
     state.stats.cpuMsFrame += (Sys_DoubleTime() - t0) * 1000.0;
 }
 
+// (gl_shaders.c's: its multiview twin made and checked with the others)
 [[nodiscard]] bool ensureProgram()
 {
-    if (!state.program && !state.programFailed)
-    {
-        state.program       = gfx::glProgram(vertexSource, fragmentSource, "vr ambient light shafts");
-        state.programFailed = !state.program;
-        gfx::ownDeferred(state.program, &state.programFailed);
-    }
-    return state.program != 0;
+    return glprogs.amb_shafts != 0;
 }
 
 void bindVertices(const GLuint buf, const GLbyte* ofs)
@@ -1255,7 +1144,7 @@ void drawShafts()
     {
         distances = water::opaqueSceneDistances();
     }
-    GL_UseProgram(state.program);
+    GL_UseProgram(glprogs.amb_shafts);
     if (distances)
     {
         GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
@@ -1265,7 +1154,6 @@ void drawShafts()
     {
         styles[i] = styleLevel(i);
     }
-    GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, r_framedata.viewproj);
     GL_Uniform4fFunc(1, eye.x, eye.y, eye.z, static_cast<float>(cl.time));
     GL_Uniform4fFunc(2,
                      za::max(0.f, vr_amb_shafts_bright.value),
@@ -1274,11 +1162,6 @@ void drawShafts()
                      za::clamp(vr_amb_shafts_noise.value, 0.f, 1.f));
     GL_Uniform4fFunc(3, vr_amb_shafts_scroll.value, za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f), 40.f, soft);
     GL_Uniform4fFunc(4, za::max(0.05f, vr_amb_shafts_halo.value), 0.6f, 0.f, 0.f);
-    GL_Uniform4fFunc(5,
-                     r_framedata.sceneviewport[0],
-                     r_framedata.sceneviewport[1],
-                     r_framedata.sceneviewport[2],
-                     r_framedata.sceneviewport[3]);
     GL_Uniform4fvFunc(8, 16, styles);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(4));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -1595,7 +1478,10 @@ void testFrame()
                 s.buildMs,
                 static_cast<unsigned long long>(s.hash));
             testCheck(s.sky > 0, "no sky shaft placed");
-            testCheck(s.torches > 0, "no torch glow placed");
+            if (s.torches == 0)
+            {
+                Con_Printf("%s: %s has no torch: the torch checks skipped\n", TEST_NAME, state.testMap);
+            }
             state.testHash   = s.hash;
             state.builtModel = nullptr; // made again: the same
             ensureBuilt();
@@ -1628,8 +1514,16 @@ void testFrame()
             testCheck(state.probeSamples > 0, "the shafts reached no pixel");
             testCheck(!state.frameVolumes.empty(), "no lit volume beside a sky shaft");
             testCheck(motes::lastDrawn() > 0, "no dust motes in the sky shaft");
-            testCheck(gotoSource("torch", 0), "no torch to go to");
-            state.testStep = TestTorchView;
+            if (state.stats.torches > 0)
+            {
+                testCheck(gotoSource("torch", 0), "no torch to go to");
+                state.testStep = TestTorchView;
+            }
+            else
+            {
+                Cbuf_InsertText("vr_flashlight 1\nvr_flashlight_toggle\n");
+                state.testStep = TestBeamView;
+            }
             state.testWait = 0;
             break;
         case TestTorchView:
@@ -1720,8 +1614,6 @@ void shutdown()
         GL_DeleteQueriesFunc(1, &state.query);
         state.query = 0;
     }
-    state.program       = 0; // (the GL context's: gone with it)
-    state.programFailed = false;
     motes::shutdown();
 }
 

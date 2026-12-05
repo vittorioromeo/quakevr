@@ -229,8 +229,6 @@ gl-program-no-twin Quake/vr/vr_gfx.hpp 1  # gfx::glProgram's declaration
 gl-program-no-twin Quake/vr/vr_gfx_gl.cpp 16  # glProgram's definition and its link; VR particles (7 variants, 4 composites), triangles, tube, bent mesh: scene effects not ported yet (STEREO.md stage 4); precompilePrograms makes it at start-up too; the triangles' own motion (State::prevFromNow: motion vectors are two-pass only)
 gl-program-no-twin Quake/vr/vr_bttrails.cpp 2  # bullet time's distortion trails: a screen-space pass over each eye's image (stage 5); precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_haze.cpp 2  # heat haze: reads each eye's scene copy (stage 5); precompilePrograms makes it at start-up too
-gl-program-no-twin Quake/vr/vr_amb_shafts.cpp 1  # ambshafts: light shafts in the translucent pass, drawn per eye as the VR particles (STEREO.md stage 4: not ported yet)
-gl-program-no-twin Quake/vr/vr_amb_motes.cpp 1  # ambshafts: dust motes in the translucent pass, drawn per eye as the VR particles (STEREO.md stage 4: not ported yet)
 gl-program-no-twin Quake/vr/vr_water.cpp 1  # the scene's distances for the liquids: per eye's scene copy (stage 2's liquids, not ported)
 gl-program-no-twin Quake/vr/vr_bloom.cpp 4  # bloom: post on each eye's image (stage 5)
 gl-program-no-twin Quake/vr/vr_tonemap.cpp 3  # vr_gl_probe 2 to 5's one-colour draw: a debug probe of one eye's scene, never multiview; the in-tile grade (qfov: an eye drawn straight into its image, never single-pass)
