@@ -6123,6 +6123,7 @@ vr_grass_cut_clip_life|2|Tunables|Clippings Lie|Advanced Settings > Debug > Tuna
 vr_grass_cut_regrow|2|Tunables|Regrowth Time|Advanced Settings > Debug > Tunables > Regrowth Time
 vr_grass_cut_flat|2|Tunables|Flat Screen Swing|Advanced Settings > Debug > Tunables > Flat Screen Swing
 vr_grass_cut_flat_height|2|Tunables|Flat Swing Cut|Advanced Settings > Debug > Tunables > Flat Swing Cut
+vr_grass_cut_shot|2|Tunables|Shots Nick|Advanced Settings > Debug > Tunables > Shots Nick
 vr_grass_cut_sound|2|Tunables|Cut Sound|Advanced Settings > Debug > Tunables > Cut Sound
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
@@ -7210,6 +7211,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Reset Keyboard Place|Advanced Settings > Debug > Tools > Reset Keyboard Place
 |2|Debug - Tools|Ironwail Rows Test|Advanced Settings > Debug > Tools > Ironwail Rows Test
 |2|Debug - Tools|Colour Picker Test|Advanced Settings > Debug > Tools > Colour Picker Test
+|2|Debug - Tools|Colour Pop-up Test|Advanced Settings > Debug > Tools > Colour Pop-up Test
 |2|Debug - Tools|Filter Panel Test|Advanced Settings > Debug > Tools > Filter Panel Test
 |2|Debug - Tools|List Filter Test|Advanced Settings > Debug > Tools > List Filter Test
 |2|Debug - Tools|Splitscreen Menu Test|Advanced Settings > Debug > Tools > Splitscreen Menu Test
@@ -11299,6 +11301,7 @@ vr_amb_webs_show|2|Ambient - Cobwebs and Flies|Cobwebs: Show Them|Advanced Setti
 |2|Ambient - Cobwebs and Flies|Cobwebs: Burn the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Burn the Nearest
 |2|Ambient - Cobwebs and Flies|Cobwebs: Info|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Info
 |2|Ambient - Cobwebs and Flies|Cobwebs: Cut Bench|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut Bench
+|2|Ambient - Cobwebs and Flies|Cobwebs: Loose Ends|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Loose Ends
 |2|Ambient - Cobwebs and Flies|Cobwebs Test|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs Test
 vr_amb_flies_show|2|Ambient - Cobwebs and Flies|Flies: Show Them|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Show Them
 |2|Ambient - Cobwebs and Flies|Flies: Grunt Corpse Ahead|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Grunt Corpse Ahead
