@@ -2767,7 +2767,8 @@ void testFrame()
                 glm::vec3 at, ang;
                 viewOf(st.webs[static_cast<za::SizeT>(test.web)], at, ang);
                 // (notarget: the monsters' shots tear the webs they go through now: cutburn)
-                Cbuf_AddText(va("god; noclip; notarget; setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
+                Cbuf_AddText(
+                    va("god; noclip; notarget; setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
             }
             testGo(Step::Look);
             return;
