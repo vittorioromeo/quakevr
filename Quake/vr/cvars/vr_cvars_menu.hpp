@@ -66,6 +66,7 @@ extern cvar_t vr_menu_body_clone_distance;
 extern cvar_t vr_menu_body_clone_side;
 extern cvar_t vr_menu_turning;
 extern cvar_t vr_menu_flat_crosshair;
+extern cvar_t vr_menu_coop_markers;
 extern cvar_t vr_menu_move_towards;
 extern cvar_t vr_menu_hands_x;
 extern cvar_t vr_menu_hands_y;

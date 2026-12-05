@@ -1428,6 +1428,7 @@ QVR_CVAR(vr_handedness, "0", CVAR_NONE)              // Body and Display's Hande
 // vr_offhandpitch/vr_offhandyaw, each its default plus this; the off hand's yaw the other way).
 QVR_CVAR(vr_menu_turning, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_flat_crosshair, "0", CVAR_NONE)  // Options > HUD's Crosshair on the flat screen (optfix): 0 Visor (vr_flat_xhair 1), 1 Classic (vr_flat_xhair 0, crosshair 1), 2 Off (both 0); a menu wrapper, never saved
+QVR_CVAR(vr_menu_coop_markers, "1", CVAR_NONE)    // Options > HUD's Player Markers (menuopts): 0 Off (vr_coop_markers 0), 1 Dimmed Markers (vr_coop_markers 1, vr_coop_markers_hidden 1), 2 Edge Arrow (1, 0); a menu wrapper, never saved
 QVR_CVAR(vr_menu_move_towards, "1", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_x, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_y, "0", CVAR_NONE)
