@@ -22,6 +22,8 @@ namespace
 constexpr za::StringView tokenStart{"{btn:"};
 constexpr za::StringView capStartToken{"{cap:"};
 constexpr za::SizeT      maxIdSize = 24;
+// keycaps2: the icons a centre print keeps (marked(): iconMark, then '1' + the index), the mouse's buttons.
+constexpr const char* markedIds[] = {"mouse1", "mouse2", "mouse3", "mouse4", "mouse5", "mousewheelup", "mousewheeldown"};
 
 Stats drawnStats; // seat-shared: icons drawn so far (a count for the test's report)
 
@@ -180,13 +182,30 @@ void marked(za::StringView text, za::String& out)
             i += c;
             continue;
         }
-        const za::SizeT n = tokenAt(text, i);
+        char            id[maxIdSize + 1];
+        const za::SizeT n = tokenAt(text, i, id, sizeof(id));
         if (n == 0)
         {
             out += text[i++];
+            continue;
         }
         i += n;
+        // keycaps2: a mouse button's icon kept (iconMark and its code: the same 2 columns); a controller's dropped.
+        for (za::SizeT k = 0; k < sizeof(markedIds) / sizeof(markedIds[0]); k++)
+        {
+            if (!ZA_STRCMP(id, markedIds[k]) && icon(id))
+            {
+                out += iconMark;
+                out += static_cast<char>('1' + k);
+            }
+        }
     }
+}
+
+const void* markedIcon(char code)
+{
+    const int k = code - '1';
+    return k >= 0 && k < static_cast<int>(sizeof(markedIds) / sizeof(markedIds[0])) ? icon(markedIds[k]) : nullptr;
 }
 
 void unmarked(const char* text, za::String& out)
@@ -194,6 +213,11 @@ void unmarked(const char* text, za::String& out)
     out.clear();
     for (; text && *text; text++)
     {
+        if (*text == iconMark)
+        {
+            text += text[1] ? 1 : 0; // (its code too)
+            continue;
+        }
         if (*text != capStart && *text != capEnd)
         {
             out += *text;
@@ -358,6 +382,15 @@ void test_f()
     za::String u;
     unmarked(p.cStr(), u);
     check(t, u == za::String{"Hold SHIFT"}, "keycaps unmarked: the hologram's text");
+    // keycaps2: a mouse button's icon kept in a centre print (its mark and code), dropped for the hologram.
+    marked("Fire: {btn:mouse1}Left Click", p);
+    check(t,
+          vr_ctrlicons.value == 0.f || p == za::String{"Fire: \x03"
+                                                       "1Left Click"},
+          va("keycaps2 marked: the mouse's icon kept \"%s\"", p.cStr()));
+    check(t, vr_ctrlicons.value == 0.f || markedIcon('1') != nullptr, "keycaps2: the marked icon's picture");
+    unmarked(p.cStr(), u);
+    check(t, u == za::String{"Fire: Left Click"}, "keycaps2 unmarked: the icon's mark dropped");
     layout("{cap:} {cap:TOOLONGKEYNAME_XXXXX} {cap:A", s);
     check(t, s.capCount == 0, va("keycaps: broken tokens kept as written \"%s\"", s.text.cStr()));
     checkGlyph(t, Model::Keyboard, "mouse1", "drawn_mouse_left");
@@ -392,7 +425,28 @@ extern "C" void VR_DrawKeyCap2D(float x, float y, int columns, float alpha)
     qvr::ctrlicons::capRects(x, y, columns, r);
     for (const qvr::ctrlicons::CapRect& c : r)
     {
-        constexpr float rgb[3] = {0.78f, 0.76f, 0.7f};
+        constexpr float rgb[3] = {0.78f, 0.76f, 0.7f}; // (2D: no glow; the Quake font's grey)
         Draw_FillEx(c.x, c.y, c.w, c.h, rgb, alpha * za::min(1.f, c.shade * 1.6f));
+    }
+}
+
+// keycaps2: a centre print's marked icon (SCR_DrawCenterString: iconMark and `code` at x, the line at y, 2 characters'
+// room): the icon 1.4 characters square, centred on its line; `alpha` as the text.
+extern "C" void VR_DrawMarkedIcon2D(float x, float y, char code, float alpha)
+{
+    if (const void* pic = qvr::ctrlicons::markedIcon(code))
+    {
+        constexpr float side = 8.f * 1.4f;
+        Draw_SubPic(x + 0.4f,
+                    y - (side - 8.f) * 0.5f,
+                    side,
+                    side,
+                    static_cast<qpic_t*>(const_cast<void*>(pic)),
+                    0.f,
+                    0.f,
+                    1.f,
+                    1.f,
+                    nullptr,
+                    alpha);
     }
 }

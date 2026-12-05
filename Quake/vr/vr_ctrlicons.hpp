@@ -67,10 +67,15 @@ struct Shown
 [[nodiscard]] za::SizeT capAt(za::StringView text, za::SizeT at, char (&label)[maxCapLabel + 1]);
 
 // `text` for the Quake font's centre print: each keycap as capStart, its label, capEnd (the same room: the marks drawn
-// as the cap's sides, SCR_DrawCenterString), the icons dropped.
+// as the cap's sides, SCR_DrawCenterString); a mouse button's icon as iconMark and its code (its 2 columns: drawn as
+// markedIcon(code), keycaps2), the other icons dropped.
 inline constexpr char capStart = '\x01';
 inline constexpr char capEnd   = '\x02';
+inline constexpr char iconMark = '\x03';
 void                  marked(za::StringView text, za::String& out);
+
+// The icon a marked text's iconMark code names (nullptr: none, or vr_ctrlicons 0).
+[[nodiscard]] const void* markedIcon(char code);
 
 // `text` with marked()'s marks dropped (a centre print's text elsewhere: the gadget's hologram).
 void unmarked(const char* text, za::String& out);

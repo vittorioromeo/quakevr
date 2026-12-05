@@ -26816,3 +26816,12 @@ button keeps its words ("Mouse 4") and gets the icon of that button.
   pixel-identical to before, the headset wordings name no keys). Shots from the low-impact 960x540 mode.
 - **Open**: the 2D centre print and the visor popup keep Quake's 8-unit line pitch, so a cap on a multi-line centre
   print reaches into the lines next to it (centre prints with keys are one line today).
+- **keycaps2** (branch agent/keycaps2; his words 2026-12-05: "the rectangle is a bit too glowy"): on the boards' and
+  tips' CRT images the cap is now an engraved frame darker than the face (text3d `capInk`: face x 0.4-0.7 by stroke),
+  so the CRT glow (from the bright strokes) leaves it quiet and the label keeps the text's own look; the visor's centre
+  popup draws its frame at 0.55 of the old weight. A centre print keeps a mouse button's icon: `marked()` writes
+  iconMark (\3) and a code ('1' + its index in markedIds) in the icon's 2 columns, `markedIcon(code)`;
+  SCR_DrawCenterString draws it (VR_DrawMarkedIcon2D), the visor/headset popup in the text's colour, the hologram
+  drops it (unmarked). Tests: vr_ctrlicons_test flat 35/0, VR 39/0 (+3: the mark kept, its picture, unmarked);
+  ctrlicons_test.sh 6/0; vr_msgtokens_test flat 14/0; bindpanel_test 39/0. Pictures (worktree scratch/):
+  keycaps2_before.png, keycaps2_after.png (1:1 board, visor centre print, reminder; the board 3x).
