@@ -1,24 +1,24 @@
 // vr_amb_shafts.hpp -- light shafts (ambshafts, his request 2026-12-05: "light shaft effects in general, because we
-// don't have those"): visible light in the air, analytic geometry placed at the map's load, no ray marching.
+// don't have those"): visible light in the air.
 //
-// - Sky openings: the sky faces of the world over a room (ceilings) or beside it (windows), joined into openings by
-//   their shared edges; an opening no larger than vr_amb_shafts_max_area is pushed out along the map's one sun
-//   direction (sunDirection: the worldspawn's _sunlight_mangle / _sun_mangle or a "_sun" light's, else straight down
-//   leaning by vr_amb_shafts_slant toward vr_amb_shafts_yaw), so every sky shaft of a map is parallel (ambshafts2: a
-//   window's no longer went along its own normal); a window the sun does not shine through has none. Each corner
-//   traced to the world (the shaft stops where a floor or wall does), its colour from the floor light it lands on.
+// - The sky's light: the baked sun volume (vr_amb_sunvol.hpp, shafts3), ray-marched per pixel, along the map's one sun
+//   way (sunDirection: the worldspawn's _sunlight_mangle / _sun_mangle or a "_sun" light's, else straight down leaning
+//   by vr_amb_shafts_slant toward vr_amb_shafts_yaw, or the way round that shines through the most sky openings). The
+//   old sky prisms (each opening's outline pushed along the sun, shaded by facing) were removed (shaftsold).
 // - The map's light entities: glows round torches and flames (their light style's flicker), cones under spot lights
 //   ("target"/"mangle"), optionally plain bright lamps; a haze over lava faces.
 // - Dynamic lights (High): a glow round each (shots, flashes, explosions).
-// Drawn in each eye's translucent pass (VR_DrawSceneTranslucent) with one program: the static ones from one vertex
-// buffer made at the load (the shafts near the view drawn, a range each), the dynamic glows from a small upload. The
-// look is the fragment shader's: a face seen face-on stands for a long way through the lit air, edge-on for none
-// (soft edges), faded along the shaft, near the eye and far off, soft against the scene's distances, with drifting
-// 3D value noise for dust and a fine dither. Deterministic per map: the same on every client, no network.
+// Drawn in each eye's translucent pass (VR_DrawSceneTranslucent): the sun volume's march, then the glows, cones and
+// lava with one program: the static ones from one vertex buffer made at the load (those near the view drawn, a range
+// each), the dynamic glows from a small upload. Their look is the fragment shader's: a face seen face-on stands for a
+// long way through the lit air, edge-on for none (soft edges), faded near the eye and far off, soft against the
+// scene's distances, with drifting 3D value noise for dust and a fine dither. Deterministic per map: the same on every
+// client, no network.
 //
 // Options > Display and Graphics > Light Shafts (vr_amb_shafts: Off, Low = the sky's, Medium = + torches, spots and
 // lava, High = + dynamic lights and farther); tuning: Debug > Tunables > Graphics > Ambient > Light Shafts; tools:
-// Debug > Ambient > Light Shafts. The dust motes (vr_amb_motes.cpp) are lit by the same volumes (volumes()).
+// Debug > Ambient > Light Shafts. The dust motes (vr_amb_motes.cpp) are lit by the same volumes (volumes()): in the
+// sky's light, the sun volume's lit cubes (VolumeKind::Sun).
 
 #pragma once
 
@@ -34,9 +34,11 @@ namespace qvr::ambshafts
 // `length`, `radius` across each way; its shape and falloff by `kind`.
 enum class VolumeKind : int
 {
-    Shaft  = 0, // a column (sky shaft, lava haze): brightest in its middle, faded at both ends
+    Shaft  = 0, // a column (lava haze): brightest in its middle, faded at both ends
     Cone   = 1, // a cone from `base` (a spot light, your torch): `radius` the cone's at `length`
     Sphere = 2, // round `base` + axis * length / 2 (a glow, a lamp, an explosion's ash)
+    Sun = 3, // a cube of the sun volume's lit air: `base` its low corner, `axis` * `length` its diagonal; moving (world
+             // tiles), its motes lit by the baked light where they are (vr_amb_sunvol.hpp; shaftsold)
 };
 struct Volume
 {

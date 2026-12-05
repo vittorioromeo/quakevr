@@ -59,19 +59,22 @@ constexpr float PI = 3.14159265f;
 
 // The levels (vr_amb_shafts 1..3): how far off shafts are drawn (times vr_amb_shafts_distance).
 constexpr float LEVEL_DISTANCE[4] = {0.f, 1024.f, 1536.f, 2048.f};
-constexpr int   MAX_VOLUMES       = 64; // lit volumes handed to the motes a frame, nearest first
+constexpr int   MAX_VOLUMES       = 96; // lit volumes handed to the motes a frame, nearest first (the sun's cubes too)
 constexpr int   MAX_DLIGHT_GLOWS  = 24; // dynamic lights' glows a frame (High)
 constexpr int   MAX_ASH_SITES     = 8;  // explosions' ash hanging at once
 constexpr float ASH_SITE_RADIUS   = 120.f;
 constexpr float EXPLOSION_RADIUS  = 250.f; // a dynamic light this large, new: an explosion (its ash)
 constexpr int   CONE_SIDES        = 16;
-constexpr float SKY_INSET         = 2.f;  // units a sky shaft's corners are traced from inside its opening
-constexpr float SKY_MIN_AREA      = 96.f; // square units: a smaller sky face group (a sliver) has no shaft
-constexpr float SKY_MIN_WIDTH     = 12.f; // units across its narrower way: a narrower opening has no shaft
-constexpr float SKY_FULL_WIDTH    = 56.f; // and from this width on its full strength
-constexpr float SKY_MIN_LENGTH    = 32.f; // units: a shaft that stops sooner is none
+// The sky openings weighed for a map's sun way (pickSun; the old prisms' rules and their shipped tunables' values,
+// so the way is what it was: shaftsold).
+constexpr float SKY_MIN_AREA   = 96.f;    // square units: a smaller sky face group (a sliver) counts for none
+constexpr float SKY_MAX_AREA   = 40000.f; // and a larger one (an open courtyard's sky) neither
+constexpr float SKY_MIN_WIDTH  = 12.f;    // units across its narrower way: a narrower opening counts for none
+constexpr float SKY_FULL_WIDTH = 56.f;    // and from this width on in full
+constexpr float SKY_MIN_LENGTH = 32.f;    // units: the light must reach this far into the room
+constexpr float SKY_REACH      = 448.f;   // units: traced at most this far
 // ambshafts2: the map's one sun. An opening facing it less squarely than SUN_MIN_FACING (dot of the sun's way and the
-// opening's normal into the room: a window the sun barely grazes or that faces away) has no shaft; full strength from
+// opening's normal into the room: a window the sun barely grazes or that faces away) counts for none; in full from
 // SUN_FULL_FACING. The sun's way is kept at least SUN_LEAST_DOWN downward (a map's low sun would cross whole rooms).
 constexpr float SUN_MIN_FACING    = 0.12f;
 constexpr float SUN_FULL_FACING   = 0.4f;
@@ -80,10 +83,10 @@ constexpr float SPOT_MAX_LENGTH   = 512.f;
 constexpr float LAVA_LAYERS[3][2] = {{6.f, 1.f}, {18.f, 0.6f}, {34.f, 0.3f}}; // height over the lava, weight
 constexpr float LAVA_CELL         = 256.f; // lava faces are cut into pieces no larger than this for the cull
 
-// The program's vertex: 4 vec4s (64 bytes). Shaft sides and lava sheets: pos.xyz the world, pos.w along the shaft (0 at
-// its opening, 1 at its end); normal.xyz the face's normal, normal.w the kind; color.rgb the light (its strength in
-// it), color.w along the perimeter (the noise's); extra: x light style (-1 none), y softness share, z a glow's radius,
-// w a shaft's end fade start (a glow's flicker seed). Glows: pos.xyz the middle, pos.w and color.w the corner.
+// The program's vertex: 4 vec4s (64 bytes). Cone sides and lava sheets: pos.xyz the world, pos.w along the cone (0 at
+// its tip, 1 at its end); normal.xyz the face's normal, normal.w the kind; color.rgb the light (its strength in it),
+// color.w along the perimeter (the noise's); extra: x light style (-1 none), y softness share, z a glow's radius, w a
+// cone's end fade start (a glow's flicker seed). Glows: pos.xyz the middle, pos.w and color.w the corner.
 struct Vertex
 {
     glm::vec4 pos;
@@ -93,15 +96,17 @@ struct Vertex
 };
 static_assert(sizeof(Vertex) == 64);
 
-constexpr int SHAPE_N = 10;            // the tunables a build depends on (shape())
+constexpr int SHAPE_N = 7;             // the tunables a build depends on (shape())
 constexpr float SUNVOL_SCALE = 0.008f; // the sun volume's light a unit of lit air crossed, per Sky: Strength (calibrated on shots)
 constexpr float KIND_SIDE  = 0.f;
 constexpr float KIND_SHEET = 1.f;
 constexpr float KIND_GLOW  = 2.f;
+constexpr int   KINDS      = 4;
+// The sky's motes' light (the sun volume's cubes): warm white, about the old prisms' (shaftsold).
+constexpr glm::vec3 SUN_MOTE_COLOR{1.f, 0.93f, 0.8f};
 
 enum class SourceKind : za::U8
 {
-    Sky,
     Torch,
     Spot,
     Lava,
@@ -110,7 +115,7 @@ enum class SourceKind : za::U8
 
 struct Source
 {
-    SourceKind kind{SourceKind::Sky};
+    SourceKind kind{SourceKind::Torch};
     glm::vec3  mins{0.f}, maxs{0.f};
     za::U32    first{0}, count{0}; // its vertices in the buffer
     Volume     volume;             // what lights the motes
@@ -132,12 +137,12 @@ struct AshSite
 
 struct Stats
 {
-    int         sky{0}, torches{0}, spots{0}, lava{0}, lamps{0};
+    int         sunOpenings{0}, torches{0}, spots{0}, lava{0}, lamps{0};
     za::SizeT   vertices{0};
     double      buildMs{0.0};
-    glm::vec3   sun{0.f, 0.f, -1.f}; // the sky shafts' one way
+    glm::vec3   sun{0.f, 0.f, -1.f}; // the sun's one way
     const char* sunFrom{"default"};  // where from: "worldspawn", "a _sun light", "default" (Sky: Sun Yaw, Slant)
-    int         unlitWindows{0};     // sky openings the sun does not shine through (no shaft)
+    int         unlitWindows{0};     // sky openings the sun does not shine through
     int         drawnSources{0}, drawnGlows{0}, drawCalls{0}, views{0};
     int         volumeDrawn{0};  // views the sun volume was drawn in (since the build)
     double      cpuMs{0.0};      // the last frame's (volumes and the draws' CPU side)
@@ -159,7 +164,7 @@ struct State
     za::Vector<Vertex> glows; // the dynamic lights' this frame
     za::Vector<Vertex> glowUpload;
     za::Vector<Range>  ranges;
-    float              uploadedStrength[5]{}; // the kinds' strengths baked into the buffer
+    float              uploadedStrength[KINDS]{}; // the kinds' strengths baked into the buffer
     int                frame{-1};
     AshSite            ash[MAX_ASH_SITES];
     float              dlightDie[MAX_DLIGHTS]{};
@@ -207,16 +212,13 @@ void hashBytes(za::U64& h, const void* data, const za::SizeT n)
 
 void shape(float out[SHAPE_N])
 {
-    out[0] = vr_amb_shafts_length.value;
-    out[1] = vr_amb_shafts_slant.value;
-    out[2] = vr_amb_shafts_yaw.value;
-    out[3] = vr_amb_shafts_max_area.value;
-    out[4] = vr_amb_shafts_tint.value;
-    out[5] = vr_amb_shafts_sun_auto.value;
-    out[6] = vr_amb_shafts_sun_size.value; // (the sun volume's: shafts3)
-    out[7] = vr_amb_shafts_vol_cell.value;
-    out[8] = vr_amb_shafts_open_radius.value;
-    out[9] = vr_amb_shafts_open_fade.value;
+    out[0] = vr_amb_shafts_slant.value;
+    out[1] = vr_amb_shafts_yaw.value;
+    out[2] = vr_amb_shafts_sun_auto.value;
+    out[3] = vr_amb_shafts_sun_size.value; // (the sun volume's: shafts3)
+    out[4] = vr_amb_shafts_vol_cell.value;
+    out[5] = vr_amb_shafts_open_radius.value;
+    out[6] = vr_amb_shafts_open_fade.value;
 }
 
 void releaseGpu()
@@ -265,32 +267,6 @@ void facePoly(const qmodel_t* m, const msurface_t* s, za::Vector<glm::vec3>& out
     return za::max(0.f, tr.fraction * most - 1.f);
 }
 
-// The floor light where a shaft lands (lightmap units, 0..~255 a channel).
-[[nodiscard]] glm::vec3 floorLight(const glm::vec3& p)
-{
-    vec3_t       at{p.x, p.y, p.z};
-    lightcache_t cache{};
-    R_LightPoint(at, 0.f, &cache);
-    return glm::vec3{lightcolor[0], lightcolor[1], lightcolor[2]};
-}
-
-void addSide(const glm::vec3& a,
-             const glm::vec3& b,
-             const glm::vec3& a2,
-             const glm::vec3& b2,
-             const glm::vec3& n,
-             const glm::vec3& color,
-             const float      u0,
-             const float      u1,
-             const float      endFade,
-             const int        style)
-{
-    const float st = static_cast<float>(style);
-    const auto  v  = [&](const glm::vec3& p, const float t, const float u)
-    { return Vertex{glm::vec4{p, t}, glm::vec4{n, KIND_SIDE}, glm::vec4{color, u}, glm::vec4{st, 1.f, 0.f, endFade}}; };
-    state.vertices.pushBackMultiple(v(a, 0.f, u0), v(b, 0.f, u1), v(b2, 1.f, u1), v(a, 0.f, u0), v(b2, 1.f, u1), v(a2, 1.f, u0));
-}
-
 void addGlow(za::Vector<Vertex>& out, const glm::vec3& c, const float radius, const glm::vec3& color, const int style, const float flicker)
 {
     const float st    = static_cast<float>(style);
@@ -321,7 +297,8 @@ void finishSource(Source& s)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Sky openings.
+// Sky openings: weighed for a map's sun way (the sun volume shows the light: the old prisms built here were removed,
+// shaftsold).
 
 struct SkyFace
 {
@@ -340,8 +317,11 @@ struct SkyFace
     return i;
 }
 
-void buildSky(const qmodel_t* m, glm::vec3 sun)
+// The sun's way for the map (state.stats.sun): `sun` as named, or on a map that names none (Sky: Sun Way Per Map) the
+// way round that shines through the most of its sky openings; the openings it shines through counted.
+void pickSun(const qmodel_t* m, glm::vec3 sun)
 {
+    state.stats.sun = sun;
     za::Vector<SkyFace> faces;
     for (int i = 0; i < m->nummodelsurfaces; ++i)
     {
@@ -386,13 +366,10 @@ void buildSky(const qmodel_t* m, glm::vec3 sun)
         }
     }
 
-    const float most = za::clamp(vr_amb_shafts_length.value, 16.f, 4096.f);
-    const float tint = za::clamp(vr_amb_shafts_tint.value, 0.f, 1.f);
-    const float maxA = za::max(0.f, vr_amb_shafts_max_area.value);
+    const float most = SKY_REACH;
+    const float maxA = SKY_MAX_AREA;
 
     za::Vector<glm::vec3> poly;
-    za::Vector<int>       edgeCount(static_cast<za::SizeT>(m->numedges), 0);
-    za::Vector<int>       members;
 
     // The openings: their faces (members), area, middle, normal into the room, narrower width.
     struct Opening
@@ -493,122 +470,24 @@ void buildSky(const qmodel_t* m, glm::vec3 sun)
     state.stats.sun = sun;
     for (const Opening& o : openings)
     {
-        const int root = o.root;
-        members.clear();
-        for (za::SizeT j = o.first; j < o.first + o.count; ++j)
-        {
-            members.pushBack(openingFaces[j]);
-        }
-        const float     area   = o.area;
-        const glm::vec3 centre = o.centre;
-        const glm::vec3 n      = o.n;
-        // Every sky shaft of the map goes the sun's one way, so none crosses another (ambshafts2: a window's went
-        // along its own normal, down and into the room, so a sky recess's walls and a dome's faces sent shafts every
-        // way). An opening lets the sun in by how squarely it faces it; one it barely grazes or faces away has none.
-        // A slit's strength fades out under SKY_FULL_WIDTH across its narrower way (none under SKY_MIN_WIDTH).
-        const glm::vec3 dir      = sun;
-        const float     strength = shaftStrength(o, sun);
-        if (strength <= 0.f)
+        if (shaftStrength(o, sun) <= 0.f)
         {
             state.stats.unlitWindows++;
             Con_DPrintf(
                 "vr_amb_shafts: the sky opening at (%.0f %.0f %.0f), %.0f square units, facing (%.2f %.2f %.2f): "
                 "the sun does not shine through it\n",
-                static_cast<double>(centre.x),
-                static_cast<double>(centre.y),
-                static_cast<double>(centre.z),
-                static_cast<double>(area),
-                static_cast<double>(n.x),
-                static_cast<double>(n.y),
-                static_cast<double>(n.z));
-            continue;
+                static_cast<double>(o.centre.x),
+                static_cast<double>(o.centre.y),
+                static_cast<double>(o.centre.z),
+                static_cast<double>(o.area),
+                static_cast<double>(o.n.x),
+                static_cast<double>(o.n.y),
+                static_cast<double>(o.n.z));
         }
-        const float length = reach(centre + n, dir, most);
-        if (length < SKY_MIN_LENGTH)
+        else if (reach(o.centre + o.n, sun, most) >= SKY_MIN_LENGTH)
         {
-            continue;
+            state.stats.sunOpenings++;
         }
-        // Its colour: a dusty daylight, toward the floor light it lands on, as strong as that is.
-        const glm::vec3 lit  = floorLight(centre + n + dir * za::max(0.f, length - 8.f));
-        const float     peak = za::max(lit.x, za::max(lit.y, lit.z));
-        const glm::vec3 hue  = peak > 1.f ? lit / peak : glm::vec3{1.f};
-        // (a narrower range than 0.3..1.5: id's maps light the floor under a hole with lamps, not the sky, so the floor
-        // light varies far more than the sky's would; ambshafts2)
-        const float     power = za::clamp(peak / 160.f, 0.6f, 1.25f);
-        const glm::vec3 base{1.f, 0.95f, 0.86f};
-        const glm::vec3 color = glm::mix(base, hue, tint * 0.7f) * (glm::mix(1.f, power, tint) * strength);
-
-        // The opening's outline: the edges only one of its faces has.
-        for (const int i : members)
-        {
-            const msurface_t* s = faces[static_cast<za::SizeT>(i)].surf;
-            for (int k = 0; k < s->numedges; ++k)
-            {
-                edgeCount[static_cast<za::SizeT>(za::abs(m->surfedges[s->firstedge + k]))]++;
-            }
-        }
-        Source src;
-        src.kind  = SourceKind::Sky;
-        src.first = static_cast<za::U32>(state.vertices.size());
-        float u   = 0.f;
-        for (const int i : members)
-        {
-            const msurface_t* s = faces[static_cast<za::SizeT>(i)].surf;
-            for (int k = 0; k < s->numedges; ++k)
-            {
-                const int se = m->surfedges[s->firstedge + k];
-                if (edgeCount[static_cast<za::SizeT>(za::abs(se))] != 1)
-                {
-                    continue;
-                }
-                const medge_t&  e  = m->edges[za::abs(se)];
-                const glm::vec3 a  = vec(m->vertexes[se >= 0 ? e.v[0] : e.v[1]].position);
-                const glm::vec3 b  = vec(m->vertexes[se >= 0 ? e.v[1] : e.v[0]].position);
-                const auto      in = [&](const glm::vec3& p)
-                {
-                    const glm::vec3 toC = centre - p;
-                    const float     d   = glm::length(toC);
-                    return p + (d > SKY_INSET ? toC * (SKY_INSET / d) : toC * 0.5f) + n;
-                };
-                const glm::vec3 ai = in(a), bi = in(b);
-                // (a corner in a wall's corner starts in solid: the opening's own length there)
-                const float     la0 = reach(ai, dir, most), lb0 = reach(bi, dir, most);
-                const float     la = la0 < 8.f ? length : la0, lb = lb0 < 8.f ? length : lb0;
-                const glm::vec3 side = glm::cross(b - a, dir);
-                const float     sl   = glm::length(side);
-                if (sl < 0.001f)
-                {
-                    continue;
-                }
-                const float du = glm::length(b - a) / 64.f;
-                addSide(ai, bi, ai + dir * la, bi + dir * lb, side / sl, color, u, u + du, 0.55f, -1);
-                u += du;
-            }
-        }
-        for (const int i : members)
-        {
-            const msurface_t* s = faces[static_cast<za::SizeT>(i)].surf;
-            for (int k = 0; k < s->numedges; ++k)
-            {
-                edgeCount[static_cast<za::SizeT>(za::abs(m->surfedges[s->firstedge + k]))] = 0;
-            }
-        }
-        if (state.vertices.size() == src.first)
-        {
-            continue;
-        }
-        src.volume = Volume{centre + n * 2.f,
-                            length,
-                            dir,
-                            za::min(160.f, za::sqrt(area / PI) * 0.9f),
-                            color,
-                            VolumeKind::Shaft,
-                            0.f,
-                            0.f,
-                            static_cast<za::U32>(root) * 2654435761u,
-                            1.f};
-        finishSource(src);
-        state.stats.sky++;
     }
 }
 
@@ -1005,8 +884,8 @@ void build(const qmodel_t* m)
     }
     za::Vector<Ent> ents;
     parseEntities(m, ents);
-    buildSky(m, sunDirection(ents, state.stats.sunFrom));
-    sunvol::bake(m, state.stats.sun); // (the sky's shafts as lit air: shafts3; the prisms above stay for the motes and A/B)
+    pickSun(m, sunDirection(ents, state.stats.sunFrom));
+    sunvol::bake(m, state.stats.sun); // (the sky's shafts as lit air: shafts3; its lit cubes the motes', shaftsold)
     buildLights(ents);
     buildLava(m);
     state.stats.vertices = state.vertices.size();
@@ -1041,8 +920,6 @@ void ensureBuilt()
 {
     switch (k)
     {
-        case SourceKind::Sky:
-            return vr_amb_shafts_sky.value != 0.f;
         case SourceKind::Torch:
         case SourceKind::Spot:
             return vr_amb_shafts_static.value != 0.f && lvl >= 2;
@@ -1058,8 +935,6 @@ void ensureBuilt()
 {
     switch (k)
     {
-        case SourceKind::Sky:
-            return vr_amb_shafts_sky_bright.value;
         case SourceKind::Torch:
         case SourceKind::Lamp:
             return vr_amb_shafts_halo_bright.value;
@@ -1069,6 +944,17 @@ void ensureBuilt()
             return vr_amb_shafts_lava_bright.value;
     }
     return 0.f;
+}
+
+// The sky's light (the sun volume): Sky Openings on, at any level; Sky: Strength.
+[[nodiscard]] bool skyOn()
+{
+    return vr_amb_shafts_sky.value != 0.f;
+}
+
+[[nodiscard]] float skyStrength()
+{
+    return za::max(0.f, vr_amb_shafts_sky_bright.value);
 }
 
 [[nodiscard]] float boxDistance(const glm::vec3& p, const glm::vec3& mins, const glm::vec3& maxs)
@@ -1150,6 +1036,25 @@ void frameUpdate()
         Volume v = s.volume;
         v.color *= styleLevel(s.style);
         addVolume(v, eye, motesFar);
+    }
+    // The sky's light: the sun volume's lit cubes near you (shaftsold: the motes sit in its lit air, each lit by it).
+    if (skyOn() && motesLvl > 0 && sunvol::ready())
+    {
+        constexpr float   B = sunvol::MOTE_BRICK;
+        const glm::vec3   diagonal{1.f / 1.7320508f};
+        const glm::ivec3* bricks = sunvol::moteBricks().data();
+        const za::SizeT   n      = sunvol::moteBricks().size();
+        for (za::SizeT i = 0; i < n; ++i)
+        {
+            const glm::vec3 lo = glm::vec3{bricks[i]} * B;
+            if (boxDistance(eye, lo, lo + glm::vec3{B}) > motesFar)
+            {
+                continue;
+            }
+            addVolume(Volume{lo, B * 1.7320508f, diagonal, 1.f, SUN_MOTE_COLOR, VolumeKind::Sun, 0.f, 0.f, 0x50a1u, 1.f, true},
+                      eye,
+                      motesFar);
+        }
     }
 
     // Explosions (a new large dynamic light): their ash hangs a while.
@@ -1264,16 +1169,14 @@ void drawShafts()
     const glm::vec3 eye = vec(r_framedata.eyepos);
     const float     far = LEVEL_DISTANCE[lvl] * za::clamp(vr_amb_shafts_distance.value, 0.1f, 8.f);
 
-    // The static shafts near and in view: their ranges (one draw for each run of them in the buffer).
+    // The static glows, cones and lava near and in view: their ranges (one draw for each run of them in the buffer).
     za::Vector<Range>& ranges = state.ranges;
     ranges.clear();
-    int        drawn     = 0;
-    const bool skyVolume = vr_amb_shafts_sky_volume.value != 0.f;
-    const bool volume = skyVolume && sunvol::ready() && sourceOn(SourceKind::Sky, lvl) && kindStrength(SourceKind::Sky) > 0.f;
+    int        drawn  = 0;
+    const bool volume = sunvol::ready() && skyOn() && skyStrength() > 0.f;
     for (const Source& s : state.sources)
     {
-        if (s.count == 0 || (skyVolume && s.kind == SourceKind::Sky) || !sourceOn(s.kind, lvl) ||
-            kindStrength(s.kind) <= 0.f || boxDistance(eye, s.mins, s.maxs) > far)
+        if (s.count == 0 || !sourceOn(s.kind, lvl) || kindStrength(s.kind) <= 0.f || boxDistance(eye, s.mins, s.maxs) > far)
         {
             continue;
         }
@@ -1300,12 +1203,11 @@ void drawShafts()
         state.stats.cpuMsFrame += (Sys_DoubleTime() - t0) * 1000.0;
         return;
     }
-    const float strength[5] = {kindStrength(SourceKind::Sky),
-                               kindStrength(SourceKind::Torch),
-                               kindStrength(SourceKind::Spot),
-                               kindStrength(SourceKind::Lava),
-                               kindStrength(SourceKind::Lamp)};
-    for (int i = 0; i < 5; ++i)
+    const float strength[KINDS] = {kindStrength(SourceKind::Torch),
+                                   kindStrength(SourceKind::Spot),
+                                   kindStrength(SourceKind::Lava),
+                                   kindStrength(SourceKind::Lamp)};
+    for (int i = 0; i < KINDS; ++i)
     {
         state.uploaded            = state.uploaded && strength[i] == state.uploadedStrength[i];
         state.uploadedStrength[i] = strength[i];
@@ -1358,9 +1260,15 @@ void drawShafts()
     int calls = 0;
     if (volume)
     {
-        // The sun's light: warm white, the sky's strength (Sky: Strength 0.12 about as bright as the prisms were).
-        const float k = za::max(0.f, vr_amb_shafts_bright.value) * za::max(0.f, kindStrength(SourceKind::Sky)) * SUNVOL_SCALE;
-        if (sunvol::draw(glm::vec3{1.f, 0.93f, 0.8f} * k, far, distances))
+        // The sun's light: warm white, the sky's strength (Sky: Strength 0.12 about as bright as the old prisms were),
+        // with the shafts' drifting dust (Dust Noise, Dust Drift Speed).
+        const float k = za::max(0.f, vr_amb_shafts_bright.value) * skyStrength() * SUNVOL_SCALE;
+        if (sunvol::draw(SUN_MOTE_COLOR * k,
+                         far,
+                         distances,
+                         vr_amb_shafts_noise.value,
+                         vr_amb_shafts_scroll.value,
+                         static_cast<float>(cl.time)))
         {
             ++calls;
             ++state.stats.volumeDrawn;
@@ -1442,8 +1350,6 @@ void drawShafts()
 {
     switch (k)
     {
-        case SourceKind::Sky:
-            return "sky";
         case SourceKind::Torch:
             return "torch";
         case SourceKind::Spot:
@@ -1466,10 +1372,9 @@ void info_f()
     ensureBuilt();
     const Stats& s = state.stats;
     Con_Printf(
-        "vr_amb_shafts_info: level %d: %d sky shafts, %d torch glows, %d spot cones, %d lava pieces, %d lamps; "
+        "vr_amb_shafts_info: level %d: %d torch glows, %d spot cones, %d lava pieces, %d lamps; "
         "%u vertices (%.2f MB), built in %.2f ms; hash %016llx\n",
         level(),
-        s.sky,
         s.torches,
         s.spots,
         s.lava,
@@ -1478,16 +1383,17 @@ void info_f()
         static_cast<double>(s.vertices * sizeof(Vertex)) / (1024.0 * 1024.0),
         s.buildMs,
         static_cast<unsigned long long>(s.hash));
-    Con_Printf("  sun (%s): way (%.2f %.2f %.2f); %d sky openings facing away from it (no shaft)\n",
+    Con_Printf("  sun (%s): way (%.2f %.2f %.2f); it shines through %d sky openings, %d face away from it\n",
                s.sunFrom,
                static_cast<double>(s.sun.x),
                static_cast<double>(s.sun.y),
                static_cast<double>(s.sun.z),
+               s.sunOpenings,
                s.unlitWindows);
     const sunvol::Stats& v = sunvol::stats();
     Con_Printf(
         "  sun volume: %dx%dx%d cells of %.0f/%.0f u, %.2f MB, %d lit (%d sky, %d air; %d sky leaves), baked in %.1f ms, hash %016llx; strongest shaft (%.0f %.0f "
-        "%.0f), %.0f u of light\n",
+        "%.0f), %.0f u of light; %d lit %.0f-unit cubes for the motes\n",
         v.nu,
         v.nv,
         v.nw,
@@ -1503,7 +1409,9 @@ void info_f()
         static_cast<double>(v.best.x),
         static_cast<double>(v.best.y),
         static_cast<double>(v.best.z),
-        static_cast<double>(v.bestLength));
+        static_cast<double>(v.bestLength),
+        v.moteBricks,
+        static_cast<double>(sunvol::MOTE_BRICK));
     Con_Printf("  last frame: %d sources drawn, %d dynamic glows, %d draw calls, %d volumes lit, CPU %.3f ms\n",
                s.drawnSources,
                s.drawnGlows,
@@ -1551,7 +1459,7 @@ void gotoTarget(const glm::vec3& target, bool sideOn);
 bool gotoSource(const char* kind, const int index)
 {
     ensureBuilt();
-    if (!ZA_STRCMP(kind, "sun"))
+    if (!ZA_STRCMP(kind, "sun") || !ZA_STRCMP(kind, "sky")) // ("sky": the old prisms', removed: shaftsold)
     {
         // The sun volume's strongest shaft (shafts3): its middle.
         if (!sunvol::stats().hasBest)
@@ -1658,7 +1566,7 @@ void gotoTarget(const glm::vec3& target, const bool sideOn)
 
 void goto_f()
 {
-    const char* kind  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "sky";
+    const char* kind  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "sun";
     const int   index = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
     if (!cl.worldmodel || !gotoSource(kind, index))
     {
@@ -1683,8 +1591,9 @@ void probe_f()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// vr_amb_shafts_test [map]: the shafts placed, the same when made again, drawn (samples on the GPU) beside a sky shaft,
-// dust motes lit in it; a torch's glow and its ash; your torch's beam full of motes; both Off: nothing drawn, nothing kept.
+// vr_amb_shafts_test [map]: the shafts placed, the same when made again; the sun volume baked, the same when baked
+// again, its lit cubes holding its light, drawn (samples on the GPU) beside its strongest shaft, dust motes lit in it
+// (only in its lit air: shaftsold); a torch's glow and its ash; your torch's beam full of motes; both Off: nothing drawn, nothing kept.
 
 constexpr const char* TEST_NAME    = "vr_amb_shafts_test";
 constexpr int         TEST_SETTLE  = 4;
@@ -1768,18 +1677,17 @@ void testFrame()
             ensureBuilt();
             const Stats s = state.stats;
             Con_Printf(
-                "%s: %s: %d sky shafts, %d torch glows, %d spot cones, %d lava pieces, %u vertices, built in %.2f ms, "
-                "hash %016llx\n",
+                "%s: %s: the sun through %d sky openings, %d torch glows, %d spot cones, %d lava pieces, %u vertices, "
+                "built in %.2f ms, hash %016llx\n",
                 TEST_NAME,
                 state.testMap,
-                s.sky,
+                s.sunOpenings,
                 s.torches,
                 s.spots,
                 s.lava,
                 static_cast<unsigned>(s.vertices),
                 s.buildMs,
                 static_cast<unsigned long long>(s.hash));
-            testCheck(s.sky > 0, "no sky shaft placed");
             if (s.torches == 0)
             {
                 Con_Printf("%s: %s has no torch: the torch checks skipped\n", TEST_NAME, state.testMap);
@@ -1807,37 +1715,34 @@ void testFrame()
                 testCheck(v.hash == sunHash, "the sun volume differs when baked again");
                 testCheck(sunBakeMs < 200.0, "the sun volume's bake took over 200 ms");
                 testCheck(v.hasBest && sunvol::sample(v.best) > 0.25f, "the sun volume's strongest shaft is not lit");
-            }
-            {
-                // ambshafts2: every sky shaft goes the map's one sun way (none crosses another).
-                int   sky = 0, off = 0;
-                float least = 1.f;
-                for (const Source& src : state.sources)
+                // shaftsold: the motes' lit cubes, each holding a shaft's light (the old prisms' volumes are gone).
+                int unlit = 0;
+                for (const glm::ivec3& b : sunvol::moteBricks())
                 {
-                    if (src.kind == SourceKind::Sky)
+                    float most = 0.f;
+                    for (int c = 0; c < 64; ++c) // (a 4x4x4 lattice of the cube's points)
                     {
-                        const float d = glm::dot(src.volume.axis, state.stats.sun);
-                        least         = za::min(least, d);
-                        off += d < 0.9999f ? 1 : 0;
-                        ++sky;
+                        const glm::vec3 f{static_cast<float>(c & 3),
+                                          static_cast<float>((c >> 2) & 3),
+                                          static_cast<float>(c >> 4)};
+                        most = za::max(most, sunvol::sample((glm::vec3{b} + (f + 0.5f) * 0.25f) * sunvol::MOTE_BRICK));
                     }
+                    unlit += most < sunvol::MOTE_LIGHT_MIN * 0.5f ? 1 : 0;
                 }
-                Con_Printf(
-                    "%s: sun (%s) way (%.2f %.2f %.2f): %d sky shafts, %d not along it (least cos %.5f), %d openings "
-                    "facing away\n",
-                    TEST_NAME,
-                    state.stats.sunFrom,
-                    static_cast<double>(state.stats.sun.x),
-                    static_cast<double>(state.stats.sun.y),
-                    static_cast<double>(state.stats.sun.z),
-                    sky,
-                    off,
-                    static_cast<double>(least),
-                    state.stats.unlitWindows);
-                testCheck(off == 0, "a sky shaft not along the map's sun");
-                testCheck(state.stats.sun.z <= -SUN_LEAST_DOWN + 0.001f, "the sun's way not downward enough");
+                Con_Printf("%s: %d lit cubes for the motes, %d of them with no shaft light\n", TEST_NAME, v.moteBricks, unlit);
+                testCheck(v.moteBricks > 0, "the sun volume has no lit cube for the motes");
+                testCheck(unlit * 10 <= v.moteBricks, "over a tenth of the motes' cubes hold no shaft light");
             }
-            testCheck(gotoSource("sky", 0), "no sky shaft to go to");
+            Con_Printf("%s: sun (%s) way (%.2f %.2f %.2f): through %d sky openings, %d facing away\n",
+                       TEST_NAME,
+                       state.stats.sunFrom,
+                       static_cast<double>(state.stats.sun.x),
+                       static_cast<double>(state.stats.sun.y),
+                       static_cast<double>(state.stats.sun.z),
+                       state.stats.sunOpenings,
+                       state.stats.unlitWindows);
+            testCheck(state.stats.sun.z <= -SUN_LEAST_DOWN + 0.001f, "the sun's way not downward enough");
+            testCheck(gotoSource("sun", 0), "no sun shaft to go to");
             state.testStep = TestPlaced;
             state.testWait = 0;
             break;
@@ -1852,18 +1757,35 @@ void testFrame()
             {
                 return;
             }
-            Con_Printf("%s: beside sky shaft 0: %d drawn, %llu samples, %d volumes, %d motes (%d draws), CPU %.3f ms\n",
-                       TEST_NAME,
-                       state.stats.drawnSources,
-                       static_cast<unsigned long long>(state.probeSamples),
-                       static_cast<int>(state.frameVolumes.size()),
-                       motes::lastDrawn(),
-                       motes::lastDraws(),
-                       state.stats.cpuMs);
-            testCheck(state.stats.drawnSources > 0 || state.stats.volumeDrawn > 0, "no shaft drawn beside a sky shaft");
-            testCheck(state.probeSamples > 0, "the shafts reached no pixel");
-            testCheck(!state.frameVolumes.empty(), "no lit volume beside a sky shaft");
-            testCheck(motes::lastDrawn() > 0, "no dust motes in the sky shaft");
+            {
+                int sunCubes = 0;
+                for (const Volume& v : state.frameVolumes)
+                {
+                    sunCubes += v.kind == VolumeKind::Sun ? 1 : 0;
+                }
+                float     least = 1.f;
+                const int lit   = motes::litSunMotes(volumes(), least);
+                Con_Printf(
+                    "%s: beside the sun shaft: volume drawn %d, %llu samples, %d volumes (%d sun cubes), %d motes (%d in "
+                    "the sun, %d of them lit, the least light a lit one is in %.2f; %d draws), CPU %.3f ms\n",
+                    TEST_NAME,
+                    state.stats.volumeDrawn,
+                    static_cast<unsigned long long>(state.probeSamples),
+                    static_cast<int>(state.frameVolumes.size()),
+                    sunCubes,
+                    motes::lastDrawn(),
+                    motes::lastSun(),
+                    lit,
+                    static_cast<double>(least),
+                    motes::lastDraws(),
+                    state.stats.cpuMs);
+                testCheck(state.stats.volumeDrawn > 0, "the sun volume not drawn beside its shaft");
+                testCheck(state.probeSamples > 0, "the shafts reached no pixel");
+                testCheck(sunCubes > 0, "no lit sun cube beside the sun shaft");
+                testCheck(motes::lastSun() > 0, "no dust motes drawn in the sun's light");
+                testCheck(lit > 0, "no dust mote lit in the sun's light");
+                testCheck(least >= sunvol::MOTE_LIGHT_MIN * 0.5f, "a lit dust mote outside the sun's lit air");
+            }
             if (state.stats.torches > 0)
             {
                 testCheck(gotoSource("torch", 0), "no torch to go to");
@@ -2095,13 +2017,21 @@ const char* statsLine(const int line)
     char*        o = state.line[za::clamp(line, 0, 2)];
     if (line == 0)
     {
-        q_snprintf(o, 160, "Placed: %d sky, %d torches, %d spots, %d lava, %d lamps", s.sky, s.torches, s.spots, s.lava, s.lamps);
+        q_snprintf(o,
+                   160,
+                   "Placed: sun through %d openings (%d lit cubes), %d torches, %d spots, %d lava, %d lamps",
+                   s.sunOpenings,
+                   sunvol::stats().moteBricks,
+                   s.torches,
+                   s.spots,
+                   s.lava,
+                   s.lamps);
     }
     else if (line == 1)
     {
         q_snprintf(o,
                    160,
-                   "Drawn: %d shafts, %d glows, %d calls; %d lit volumes",
+                   "Drawn: %d sources, %d glows, %d calls; %d lit volumes",
                    s.drawnSources,
                    s.drawnGlows,
                    s.drawCalls,
