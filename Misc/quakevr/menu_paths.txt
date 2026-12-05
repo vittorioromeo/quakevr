@@ -6215,6 +6215,7 @@ vr_amb_flies_count|2|Tunables|Flies per Swarm|Advanced Settings > Debug > Tunabl
 vr_amb_flies_swarms|2|Tunables|Most Swarms|Advanced Settings > Debug > Tunables > Most Swarms
 vr_amb_flies_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_flies_radius|2|Tunables|Swarm Radius|Advanced Settings > Debug > Tunables > Swarm Radius
+vr_amb_flies_height|2|Tunables|Height Above Body|Advanced Settings > Debug > Tunables > Height Above Body
 vr_amb_flies_speed|2|Tunables|Speed|Advanced Settings > Debug > Tunables > Speed
 vr_amb_flies_scatter|2|Tunables|Scatter Distance|Advanced Settings > Debug > Tunables > Scatter Distance
 vr_amb_flies_settle|2|Tunables|Settle Time|Advanced Settings > Debug > Tunables > Settle Time
@@ -6244,6 +6245,12 @@ vr_amb_shafts_spot_bright|2|Tunables|Spot: Strength|Advanced Settings > Debug > 
 vr_amb_shafts_lava_bright|2|Tunables|Lava: Strength|Advanced Settings > Debug > Tunables > Lava: Strength
 vr_amb_shafts_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_amb_shafts_dither|2|Tunables|Dither|Advanced Settings > Debug > Tunables > Dither
+vr_amb_shafts_sky_volume|2|Tunables|Sky: Shaft Look|Advanced Settings > Debug > Tunables > Sky: Shaft Look
+vr_amb_shafts_sun_size|2|Tunables|Sky: Sun Size|Advanced Settings > Debug > Tunables > Sky: Sun Size
+vr_amb_shafts_vol_cell|2|Tunables|Sky: Volume Detail|Advanced Settings > Debug > Tunables > Sky: Volume Detail
+vr_amb_shafts_open_radius|2|Tunables|Sky: Open Sky Radius|Advanced Settings > Debug > Tunables > Sky: Open Sky Radius
+vr_amb_shafts_open_fade|2|Tunables|Sky: Open Sky Haze|Advanced Settings > Debug > Tunables > Sky: Open Sky Haze
+vr_amb_shafts_steps|2|Tunables|Sky: Volume Samples|Advanced Settings > Debug > Tunables > Sky: Volume Samples
 vr_amb_motes_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_amb_motes_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_motes_pixels|2|Tunables|Most Pixels|Advanced Settings > Debug > Tunables > Most Pixels
@@ -7852,6 +7859,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
+|2|Debug - Tests|Test Floating Pickups Ride Lifts (e1m4)|Advanced Settings > Debug > Tests > Test Floating Pickups Ride Lifts (e1m4)
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity

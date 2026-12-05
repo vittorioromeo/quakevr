@@ -36,7 +36,7 @@ inline constexpr Tunable vr_ragimpact_stomp_speed{"vr_ragimpact_stomp_speed", "4
 inline constexpr Tunable vr_ragimpact_stomp_heavy{"vr_ragimpact_stomp_heavy", "120", tunableValue("120")};
 inline constexpr Tunable vr_ragimpact_stomp_bounce{"vr_ragimpact_stomp_bounce", "200", tunableValue("200")};
 #else
-extern Tunable tunables[3434]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3441]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ragimpact_body = tunables[102];
 inline constexpr Tunable& vr_ragimpact_whip = tunables[103];
 inline constexpr Tunable& vr_ragimpact_held_mass = tunables[104];

@@ -3781,6 +3781,7 @@ QVR_TUNABLE(vr_amb_flies_count, "2") // flies: a swarm's flies, times (Low 5, Me
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
 QVR_TUNABLE(vr_amb_flies_size, "5.25") // units: a fly's size (a dark speck)
 QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
+QVR_TUNABLE(vr_amb_flies_height, "6") // units: the flies buzz this far above the body's top (a ragdoll's bones, a gib's box: ambfix3), landing on it now and then
 QVR_TUNABLE(vr_amb_flies_speed, "1") // flies: how fast they buzz about, times
 QVR_TUNABLE(vr_amb_flies_scatter, "56") // units: something moving this near a swarm's body (you, your hands, a monster, a shot), or the body hit, scatters its flies
 QVR_TUNABLE(vr_amb_flies_settle, "4") // s: scattered flies come back and settle again after this
@@ -3810,6 +3811,12 @@ QVR_TUNABLE(vr_amb_shafts_spot_bright, "0.12") // a spot light's cone strength
 QVR_TUNABLE(vr_amb_shafts_lava_bright, "0.1") // the haze over lava's strength
 QVR_TUNABLE(vr_amb_shafts_distance, "1") // the distance shafts are drawn to (the level's) times this
 QVR_TUNABLE(vr_amb_shafts_dither, "1") // 0..1: a fine dither on the shafts against banding in dark rooms
+QVR_TUNABLE(vr_amb_shafts_sky_volume, "1") // 1: the sky's shafts as the baked sun volume (shafts3); 0: the old prisms (A/B, one round)
+QVR_TUNABLE(vr_amb_shafts_sun_size, "1.5") // degrees: the sun's angular radius: how much a sky shaft widens below its opening (soft edges)
+QVR_TUNABLE(vr_amb_shafts_vol_cell, "16") // units: the sun volume's cell across (1.5x along the sun); larger on big maps (at most 256x256x160)
+QVR_TUNABLE(vr_amb_shafts_open_radius, "256") // units: round each lit point, how far the open-sky test looks (a courtyard: most of it lit)
+QVR_TUNABLE(vr_amb_shafts_open_fade, "0.04") // 0..1: what is left of the light where the sky is wide open (1: courtyards as bright as shafts)
+QVR_TUNABLE(vr_amb_shafts_steps, "16") // the sun volume's samples a pixel (4..64)
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
 QVR_TUNABLE(vr_amb_motes_size, "0.2") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
 QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)

@@ -1905,6 +1905,10 @@ za::Vector<Item> pageDebugTests()
                   "after 5 s each link is at least 95% of its spacing apart and the links lie still. "
                   "`vr_chain_gap_test off`: the same without the fix (both fail). Ends on a `vr_chain_gap_test: N passed, "
                   "M failed` line."),
+        command("Test Floating Pickups Ride Lifts (e1m4)", "vr_push_float_test")
+            .help("vr_push_float_test (map e1m4): the start's two panel triggers touched, the train under the armour "
+                  "goes down; the armour, floating at Item Float Height over it, comes down with it as in Quake and "
+                  "floats as high over it. Ends on a `vr_push_float_test: N passed, M failed` line."),
         command("Test Riding the Chains Hard (vrropesdemo, VR)", "vr_chain_ride_test 1 60")
             .help("vr_chain_ride_test [seed] [seconds] [off] (VR, map vrropesdemo): 60 s of the demo's two chains taken, "
                   "swung back and forth, pulled on, taken again lower and higher, let go of and caught as they swing, "

@@ -168,9 +168,15 @@ constexpr float LEVEL_DIST[4] = {0.f, 0.6f, 0.8f, 1.f};
 // The texture lists (his maps: the id1 maps' textures scanned, ROUND26 "ambfx"; a mod's names often match too).
 [[nodiscard]] bool grateTexture(const char* n)
 {
-    // id1's vents and grilles (sfloor4_5, sfloor4_7: slotted floors; comp1_4: a grille) and any named so.
-    return hasCI(n, "grate") || hasCI(n, "grill") || hasCI(n, "vent") || hasCI(n, "sfloor4_5") ||
-           hasCI(n, "sfloor4_7") || hasCI(n, "comp1_4") || hasCI(n, "drain");
+    // ambfix3 (his flat note e1m1 15-34-59): id1 has no open vent. Its slotted floors (sfloor4_5, sfloor4_7: e1m1's
+    // metal steps) and the comp1_4 grille are closed metal with the slots painted on; they puffed steam. Only a
+    // texture named as a grate, grille, vent or drain (a mod's) vents now: none in id1 (ROUND26 "ambfix3": the
+    // counts per map), so Steam is Off by default and slime keeps its wisps when he turns it on.
+    if (!q_strncasecmp(n, "sfloor", 6) || !q_strncasecmp(n, "comp1", 5) || hasCI(n, "step"))
+    {
+        return false;
+    }
+    return hasCI(n, "grate") || hasCI(n, "grill") || hasCI(n, "vent") || hasCI(n, "drain");
 }
 
 [[nodiscard]] bool dampTexture(const char* n)
@@ -1002,10 +1008,11 @@ struct Scene
     Kind        kind;
     const char* gotoName;
     Effect      effect;
+    bool        none{false}; // (ambfix3: the map must have none of these: e1m1's closed slotted steps vent no steam)
 };
 constexpr Scene SCENES[] = {
     {"e1m7", KindLava, "embers", Embers},
-    {"e1m1", KindGrate, "steam", Steam},
+    {"e1m1", KindGrate, "steam", Steam, true},
     {"e1m1", KindSlime, "slime", Steam},
     {"e1m4", KindDrip, "drips", Drips},
 };
@@ -1297,6 +1304,23 @@ void testFrame()
                            kindName(sc.kind),
                            n,
                            static_cast<unsigned long long>(h));
+                if (sc.none)
+                {
+                    // ambfix3: his e1m1 steps (sfloor4_5) and id1's comp1_4 grille are closed metal: no steam; a
+                    // mod's texture named as a vent still vents.
+                    testCheck(n == 0, va("%s has no %s sources (closed metal)", sc.map, kindName(sc.kind)));
+                    testCheck(!grateTexture("sfloor4_5") && !grateTexture("SFLOOR4_7") && !grateTexture("comp1_4") &&
+                                  grateTexture("metal_grate1") && grateTexture("vent_floor"),
+                              "vents by name only (id1's slotted floors and grille are not)");
+                    test.scene++;
+                    test.phase = test.scene < NUM_SCENES ? 1 : 0;
+                    test.wait  = 0;
+                    if (test.phase == 0)
+                    {
+                        testEnd();
+                    }
+                    break;
+                }
                 testCheck(n > 0, va("%s has %s sources", sc.map, kindName(sc.kind)));
                 scan();
                 testCheck(st.hash == h, va("%s: a second scan gives the same hash", sc.map));
