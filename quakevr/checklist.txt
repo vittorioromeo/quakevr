@@ -47,6 +47,9 @@ Flat-screen or VR: Light your torch in e1m3's dark room and sweep it slowly roun
 Flat-screen or VR: Load the cobweb-cutting scene and swing the axe through the web in front of you off its middle: a thin slit opens where the blade went, the threads beside it droop and sway, two or three scraps of silk drift down and fade; nothing else of the web changes. Tweak Debug > Tunables > Graphics > Ambient > Cobwebs > Cut (Slack, Pieces, Blade Speed). {tags:vr,flatscreen} {test:amb_webcut_e1m2}
 Flat-screen or VR: Load the cobweb-cutting scene and swing the axe through the web's middle: it falls open, its two halves hanging slack from the walls. Then cut it again elsewhere: up to four cuts stay. {tags:vr,flatscreen} {test:amb_webcut_e1m2}
 Flat-screen or VR: Load the cobweb-cutting scene, cut a web, then set Options > Display and Graphics > Cobwebs to High and back to Medium (or Off and on): the cut web is still cut. {tags:vr,flatscreen} {test:amb_webcut_e1m2}
+Flat-screen or VR: In Options > Player Appearance, Glove Hue, Saturation and Lightness and the Nail rows show strips of their colours and a swatch; moving one (keys, gamepad, mouse drag or laser) recolours the swatch and the other two strips, and your gloves and nails match the swatch. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: In Advanced Settings > HUD and Menus > Colours, every hue row is a colour strip with a swatch of the effect's real colour; the leftmost step of an effect's hue reads Player's and its swatch takes the Player Effects colour. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen: With the classic (non-VR) menu style, the colour rows keep Quake's slider ends and thumb round the colour strip, and their colours are not turned red by Blood Red Menus. {tags:flatscreen} {test:hub_start}
 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## The flamethrower's zoom

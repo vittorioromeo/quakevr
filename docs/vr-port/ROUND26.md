@@ -25296,6 +25296,55 @@ across the view (with `vr_revolver_twirl_hand_open 0` too).
   the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
   vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.
 
+## colorpick: every colour setting is a colour picker with a live swatch (branch agent/colorpick, 2026-12-05)
+
+His flat-menu feedback item 3 ("a HSL color picker widget ... that shows a preview of the color selected, use it for all
+color-related settings like player effects hue and the player customization stuff like nails, gloves").
+
+- **What it is:** a colour setting's row draws its bar as a strip of the colours its steps give (a hue strip; a
+  saturation bar grey to full; a lightness bar black, colour, white; a red, green or blue channel), its thumb filled with
+  the colour picked, and a swatch of the colour the game makes of the settings now between the bar and its number (the
+  numeric readout, as before). The settings of one colour together (Glove Hue, Saturation, Lightness; Nail ...; Player
+  Effects Hue and Saturation; Weapon Sight Hue, Saturation and Front Sight Hue Shift; Force Grab Hue and Saturation;
+  Casing Tint and its hue) make one HSL picker: each strip shows the others' current values, so moving one recolours the
+  others' strips. VR style: a rounded framed strip and a ringed thumb; classic (Quake) style: Quake's slider ends and
+  thumb characters round the strip. The strips, thumb fill and swatch are drawn with Blood Red Menus off (the true
+  colours); frames and text keep the menu's look.
+- **Still a slider underneath:** the same cvar, range and steps, so the keys and gamepad (left/right a step), the mouse
+  and laser (click and drag along the bar), menu paths, Search, the filter panel, Reset This Page and Changed Settings are
+  unchanged; the cvar stores exactly what it stored (old configs load unchanged; MP: vr_player_hue is still sent as the
+  shirt and trousers' palette row, the glove and nail HSL as the avatar's look, as before). Row labels unchanged (no menu
+  path or calibration board change).
+- **Code:** `Quake/vr/vr_menu_colour.inc`: `colourRows` (cvar, the function giving the game's colour of it with one
+  setting overridden: `ColourProbe`, what the cvar stores), `drawColourSlider`; drawItemLooked's Slider case draws a
+  picker for any row whose cvar is in the table (its page, Search, Changed Settings alike). A new colour setting = one
+  line in the table. `qvr::hsl` moved into vr_color.hpp (vr_view.cpp's glove and nail colour use it; same formula).
+- **Converted rows (page > label: what is stored; the preview's maths):**
+  Colours > Player Effects Hue (hue 0..355; HSV S 0.55 x Player Effects Saturation, the wrist screen's) and Player
+  Effects Saturation (0..2) (Player Effects Hue on a second page too, by the player markers); Screen Hue (hue, -1 the player's; S 0.55); Casing Tint
+  (strength 0..1) and Casing Tint Hue (hue; olive drab casing times the mix to hsv x1.4, approximate casing colour);
+  Weapon Sight Hue (hue, -1 player's; the sights' orange turned, S about 0.9 x Weapon Sight Saturation), Weapon Sight
+  Saturation (0..2), Front Sight Hue Shift (degrees from the rear's); Force Grab Hue and Saturation (S 0.75 x own);
+  Teleport Arc Hue (S 0.8); Crosshair Hue (S 1); Menu Laser Hue (S 0.5); Flashlight > Beam Hue (S vr_flashlight_saturation);
+  Menu Look > Red Hue (vr_menu_recolor_hue, full S); HUD > Map Board Hue (S 0.6, developer); Low Ammo Hue and Empty Ammo
+  Hue (hue, or "r g b" typed in the console: shown as that RGB and kept until the picker is moved, as the slider did);
+  Player Appearance > Glove Hue / Saturation / Lightness and Nail Hue / Saturation / Lightness (HSL as vr_view.cpp);
+  Skin Tone (-1 darker .. 1 lighter: the painted skin's approximate colour times the game's multiplier); Debug > Texture
+  Studio > Red / Green / Blue (RGB 0..1 channels). The leftmost "Player's" step of a hue shows the player's colour.
+- **Not converted (not colour pickers):** Bloom: Coloured Lights, Flat: Colour Grade, Glass Colour Drained, Ghost Tint,
+  Glass Tint (amounts); Back Plate Colour (three preset buttons for the "r g b" string vr_flat_visor_depth_color: a
+  picker would need a value that is not a cvar).
+- **Test:** `vr_menu_colour_test` (Debug > Tools: Colour Picker Test): every page at developer level, each picker row
+  listed with what it stores (the list above, from the game), no slider named Hue/Colour without a picker (but the
+  three amounts), each table cvar on a page; swatches against known values and the game's own (hue::color for the
+  teleport arc following the player's, the force grab, the menu laser; gloves/nails HSL; a console "r g b"); Glove Hue
+  stepped with the keys (100 -> 105 -> 95), set with the mouse at half (180) and the round trip at 270 and Glove
+  Lightness 0.35; Crosshair Hue's leftmost step (the player's, its swatch the crosshair's colour). 51/0.
+  `vr_menu_colour_test show <cvar>` opens that row (screenshots).
+- **Proof:** C:/OHWorkspace/qvr-kit/scratch/fb1127n/colorpick_vr.png (VR mock: Player Appearance gloves/nails, Colours),
+  colorpick_flat.png (flat VR-style panel: Player Appearance, Colours; flat classic Quake style: Colours),
+  colorpick_flat_styled.png and colorpick_flat_classic.png (closer crops). menu_flat_panel_test 31/0, tunables_test 15/0,
+  mp_cosmetics 23/0; menu_paths.txt regenerated (its new row: the test's).
 ## Options rows: visor size greyed, one Player Markers choice, desktop rows to Advanced, grass under Ambient (branch agent/menuopts, 2026-12-05)
 
 His flat-screen menu feedback of 2026-12-05, items 1, 2, 4 and 5:

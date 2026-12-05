@@ -5947,26 +5947,6 @@ int skinTone(const entity_t* e, float tone[4])
     return kind;
 }
 
-namespace
-{
-// HSL (hue in degrees, saturation and lightness 0..1) to RGB.
-[[nodiscard]] glm::vec3 hslToRgb(float hue, float sat, float light)
-{
-    const float     h   = (hue - 360.f * za::floor(hue / 360.f)) / 60.f;
-    const float     c   = (1.f - za::fabs(2.f * light - 1.f)) * sat;
-    const float     x   = c * (1.f - za::fabs(za::fmod(h, 2.f) - 1.f));
-    const float     m   = light - 0.5f * c;
-    const glm::vec3 rgb = h < 1.f   ? glm::vec3{c, x, 0.f}
-                          : h < 2.f ? glm::vec3{x, c, 0.f}
-                          : h < 3.f ? glm::vec3{0.f, c, x}
-                          : h < 4.f ? glm::vec3{0.f, x, c}
-                          : h < 5.f ? glm::vec3{x, 0.f, c}
-                                    : glm::vec3{c, 0.f, x};
-    return rgb + glm::vec3{m};
-}
-
-} // namespace
-
 int gloveLook(const entity_t* e, float glove[4], float cuff[4])
 {
     SkinLook  look;
@@ -5978,7 +5958,7 @@ int gloveLook(const entity_t* e, float glove[4], float cuff[4])
     {
         return 0;
     }
-    const glm::vec3 colour = hslToRgb(look.glove.x, CLAMP(0.f, look.glove.y, 1.f), CLAMP(0.f, look.glove.z, 1.f));
+    const glm::vec3 colour = hsl(look.glove.x, CLAMP(0.f, look.glove.y, 1.f), CLAMP(0.f, look.glove.z, 1.f));
     geom::store(colour, glove);
     glove[3] = static_cast<float>(mode); // the skin mask's channel: G fingerless, B full (make_skin_masks.py)
     if (kind == 2)
@@ -6016,7 +5996,7 @@ bool nailLook(const entity_t* e, float nails[4])
     {
         return false;
     }
-    const glm::vec3 colour = hslToRgb(look.nail.x, CLAMP(0.f, look.nail.y, 1.f), CLAMP(0.f, look.nail.z, 1.f));
+    const glm::vec3 colour = hsl(look.nail.x, CLAMP(0.f, look.nail.y, 1.f), CLAMP(0.f, look.nail.z, 1.f));
     geom::store(colour, nails);
     nails[3] = 1.f + CLAMP(0.f, look.nailGloss, 1.f);
     return true;
