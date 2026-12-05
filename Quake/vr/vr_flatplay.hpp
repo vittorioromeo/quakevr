@@ -258,6 +258,9 @@ void seatFrame();
 [[nodiscard]] float crouchSwim();
 // vr_flat_crouch_trace's sample, once a frame from VR_FlatViewDrop with the drawn eye's height (world z).
 void traceCrouch(float eyeZ);
+// Its gun sample (adscrouch), once a frame from VR_SetupViewEntities: the main hand's weapon as drawn this frame, its
+// model's origin and forward in the drawn view's frame (forward, right, up), from the drawn eye.
+void traceCrouchGun(const glm::vec3& at, const glm::vec3& forward);
 
 // The model FOV (vr_flat_model_fov, docs/vr-port/FLATPLAY.md): the player's own models and what leaves them drawn as if at
 // their own field of view, whatever the world's. View-space x and y are scaled round the view axis by
