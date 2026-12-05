@@ -25042,3 +25042,7 @@ Every change is behaviour-identical: the same functions moved to one place, the 
 - Not mine, open: `vr_flat_tp_test` (flat, `-flatscreenmode`, `map e1m1`) times out at step 5 (back at the start, the
   crosshair's hit never steady: 4/1) on this branch, on an exe built before the sweep change and on an older exe in the
   tree alike; with no map loaded it crashes (access violation) on both too.
+
+## visorsize (agent/visorsize)
+Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
+menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
