@@ -452,14 +452,14 @@ int sweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const g
     }
     const float span = burnmap::cutSpan();
     const float minH = za::clamp(vr_grass_cut_min.value, 0.f, 64.f);
-    // (a cheap way out: the sweep's lowest end over the blades' tops there, or no grass under it)
-    glm::vec3 low = a0;
-    for (const glm::vec3& p : {b0, a1, b1})
+    // (a cheap way out: none of the sweep's corners nor its middle within the blades' reach over grass; each corner
+    // tried, not the lowest alone: a sweep from stone onto turf, or over a step, still cuts: gemrev medium 3)
+    const auto reaches = [span](const glm::vec3& p)
     {
-        low = p.z < low.z ? p : low;
-    }
-    float floorZ = 0.f;
-    if (!grass::turfBelow(low, span + 64.f, floorZ) || low.z - floorZ > span + 2.f)
+        float floorZ = 0.f;
+        return grass::turfBelow(p, span + 64.f, floorZ) && p.z - floorZ <= span + 2.f;
+    };
+    if (!reaches(a0) && !reaches(b0) && !reaches(a1) && !reaches(b1) && !reaches((a0 + b0 + a1 + b1) * 0.25f))
     {
         return 0;
     }
@@ -523,8 +523,10 @@ void frame()
         }
     }
     benchStep();
-    if (st.count > 0 && dt > 0.f)
+    if (st.count > 0)
     {
+        // (dt 0 too, paused or a first frame: st.drawn made again for this frame's clippings, a new one's included;
+        // gemrev medium 2)
         clipsStep(dt);
     }
     playSound();
@@ -1028,9 +1030,10 @@ void testFrame()
         }
         case TestStep::Place:
         {
-            const entity_t& pe = cl_entities[cl.viewentity];
-            const glm::vec2 d{pe.origin[0] - t.spot.x, pe.origin[1] - t.spot.y};
-            t.settled = (inGame && glm::dot(d, d) < 16.f && cl.onground) ? t.settled + 1 : 0;
+            // (the player's entity read only in game: cl.viewentity checked first; gemrev low)
+            const entity_t* pe = inGame ? &cl_entities[cl.viewentity] : nullptr;
+            const glm::vec2 d  = pe ? glm::vec2{pe->origin[0] - t.spot.x, pe->origin[1] - t.spot.y} : glm::vec2{1e9f};
+            t.settled          = (pe && glm::dot(d, d) < 16.f && cl.onground) ? t.settled + 1 : 0;
             if (t.settled < 16)
             {
                 return;
