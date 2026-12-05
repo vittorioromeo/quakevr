@@ -41,9 +41,9 @@ inline constexpr Tunable vr_grass_floor_mix{"vr_grass_floor_mix", "0.75", tunabl
 inline constexpr Tunable vr_grass_mottle{"vr_grass_mottle", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_grass_speckle{"vr_grass_speckle", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_grass_grout_density{"vr_grass_grout_density", "0.005", tunableValue("0.005")};
-inline constexpr Tunable vr_grass_grout_height{"vr_grass_grout_height", "17", tunableValue("17")};
-inline constexpr Tunable vr_grass_grout_width{"vr_grass_grout_width", "1.2", tunableValue("1.2")};
-inline constexpr Tunable vr_grass_grout_band{"vr_grass_grout_band", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_grass_grout_height{"vr_grass_grout_height", "20", tunableValue("20")};
+inline constexpr Tunable vr_grass_grout_width{"vr_grass_grout_width", "1.3", tunableValue("1.3")};
+inline constexpr Tunable vr_grass_grout_band{"vr_grass_grout_band", "0.275", tunableValue("0.275")};
 inline constexpr Tunable vr_grass_grout_cross{"vr_grass_grout_cross", "3", tunableValue("3")};
 inline constexpr Tunable vr_grass_grout_auto{"vr_grass_grout_auto", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_grass_texel{"vr_grass_texel", "0.4", tunableValue("0.4")};

@@ -3575,9 +3575,9 @@ QVR_TUNABLE(vr_grass_floor_mix, "0.75") // colour: the floor's own colour under 
 QVR_TUNABLE(vr_grass_mottle, "0.3") // texture: each texel's brightness varies by this much (the blocky dithered look)
 QVR_TUNABLE(vr_grass_speckle, "0.1") // texture: the share of texels that are dark specks
 QVR_TUNABLE(vr_grass_grout_density, "0.005") // grout weeds (grassgrout): the share of a tiled floor's grout-line texels a weed roots on (per unit of line; Grout Weeds Normal, before clusters and bare runs)
-QVR_TUNABLE(vr_grass_grout_height, "17") // units: the tallest grout weed's height (each 0.45..1 of it; vr_grass_height scales it too)
-QVR_TUNABLE(vr_grass_grout_width, "1.2") // units: a grout weed's blade width at its widest (thinner than turf's)
-QVR_TUNABLE(vr_grass_grout_band, "0.3") // the height band counted as grout: 0 the deepest .. 1 the surface (the relief's lowest band, or lines that much darker than across them)
+QVR_TUNABLE(vr_grass_grout_height, "20") // units: the tallest grout weed's height (each 0.45..1 of it; vr_grass_height scales it too)
+QVR_TUNABLE(vr_grass_grout_width, "1.3") // units: a grout weed's blade width at its widest (thinner than turf's)
+QVR_TUNABLE(vr_grass_grout_band, "0.275") // the height band counted as grout: 0 the deepest .. 1 the surface (the relief's lowest band, or lines that much darker than across them)
 QVR_TUNABLE(vr_grass_grout_cross, "3") // weeds near where grout lines cross, times (more at the corners of tiles)
 QVR_TUNABLE(vr_grass_grout_auto, "0.55") // a texture's grout grid score (0..1: long straight lines both ways) from which it grows grout weeds unmarked (above 1: only marked ones)
 QVR_TUNABLE(vr_grass_texel, "0.4") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)

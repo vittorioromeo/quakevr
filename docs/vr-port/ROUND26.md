@@ -23322,3 +23322,13 @@ His approved design (brief grassv2, 2026-12-05): A) a bend map, B) streamed gene
 - Open: splitscreen seats share one map round the drawing view (seats far apart: the far seat's grass gets no bend).
   A bender on a ledge over grass: gated by its bottom's height as before (the old emitter's rules), but a texel holds
   one bottom: two benders at very different heights over one cell keep the stronger's.
+- **B and C not started** (out of this run's budget). Notes for B (streamed generation), from reading buildForWorld:
+  placement is per triangle (tuft count = area x density, random barycentric points seeded by surface and triangle),
+  so one chunk can't be grown alone without growing every tuft of a big face (vrstart's turf faces are huge): B wants
+  tufts on a world-aligned jittered grid (a cell of 1 / tufts-per-area, its point hashed from map, cell and surface;
+  kept if inside the triangle in xy, a second point at probability 1/n.z - 1 so slopes keep their per-area density),
+  per chunk = the candidates whose bounds touch it. The whole-map build is also read by: vr_grass_test's per-blade
+  checks (cpuInstances), vr_grass_goto's land/water/grout samples, the grout weeds (growGrout, bandStubs, their own
+  MAX_INSTANCES guard), matchedTextures' blade counts and landTufts (vr_grass_info, the tufts check), and the single VBO
+  (draw's per-chunk attribute pointers: per-chunk buffers or a pool fit as is). Those need a "grow these chunks now"
+  path for the tests and goto (or samples from pass 1). The bend map (A) already covers the whole draw distance.
