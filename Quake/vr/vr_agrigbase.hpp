@@ -14,9 +14,6 @@
 // - the fit: x and z scaled by the arms' reach (both arms' mean over the grunt's), y by the shoulders' width, the grunt's
 //   shoulders' middle onto this one's, forward by the clearance.
 // The pose keys stay deltas on the base: their places unchanged in what they store.
-//
-// vr_agpose_carry 1 (a measure; the Debug menu): every kind's keys are the grunt's of the same code, their places scaled
-// by each arm's reach over the grunt's when rigbase is on (as they are when off): "the grunt's keys carried over".
 
 #pragma once
 
@@ -48,7 +45,6 @@ struct Base
 };
 
 [[nodiscard]] bool on();         // vr_agpose_rigbase
-[[nodiscard]] bool carryOn();    // vr_agpose_carry
 [[nodiscard]] int  generation(); // bumped by a change of either, or a rig perturbed
 
 // Kind `kind`'s base from its rig (`model`'s) and the grunt's row `ref` on its rig (`refModel`'s). False: no rig.
@@ -56,10 +52,6 @@ bool derive(int kind, const char* model, const char* refModel, const Arms& ref, 
 
 // Arm `side`'s reach (0 right) for the base pose: the derived one with rigbase on (its kind derived), else `qc`.
 [[nodiscard]] float armOf(int kind, int side, float qc);
-
-// vr_agpose_carry: a grunt's key's places carried to `kind`'s arm `side` scale by this (its arm over the grunt's with
-// rigbase on and the kind derived; else 1).
-[[nodiscard]] float carryScale(int kind, int side);
 
 void registerCommands();
 

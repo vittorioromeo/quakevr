@@ -507,8 +507,8 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // so the floor the head's height gives was 2.8 units under the box's: the feet sank. Its floor is raised to the
     // box's (the legs fitted that much shorter: legFit, the trunk where it was), and its feet stand on its box's floor
     // (footFloorZ: the local body's floorZ also rides the view's bob and a step's easing with the drawn body; the feet
-    // do not). deskcam (his words 2026-12-01: "Let's try lifting the camera and un-shortening the legs"): with vr_flat_eye_from_body
-    // on (the default) a flat body's head stands at its own eye height over its box's feet (flatplay::bodyEyeLift over
+    // do not). deskcam (his words 2026-12-01: "Let's try lifting the camera and un-shortening the legs"): a flat
+    // body's head stands at its own eye height over its box's feet (flatplay::bodyEyeLift over
     // Quake's 46: his client lifts his view, his posed head and the head his moves send, so another's copy comes lifted
     // too), the floor its head gives is its box's already: nothing raised, the legs full length. (Another's lift is
     // taken as this client's setting gives it: the same in one process, splitscreen and the desk seat.)

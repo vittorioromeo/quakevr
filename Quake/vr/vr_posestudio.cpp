@@ -69,7 +69,6 @@
 
 #include <stdio.h>
 #include <time.h>
-#include "cvars/vr_cvars_agarms.hpp"
 
 namespace qvr::rigstudio::detail
 {

@@ -219,17 +219,10 @@ void sendRect(int x, int y, int w, int h, const unsigned* texels)
 // A rectangle of the atlas sent, packed tight first (dlightprof 2026-12-05; as the grass bend map's, flatprof): sent
 // straight from the atlas's rows with GL_UNPACK_ROW_LENGTH the NVIDIA driver took far longer a call for this packed
 // format (ROUND26 "dlightprof" has the numbers). A rectangle as wide as the atlas is tight already. No ROW_LENGTH also
-// keeps it to what GLES 2 has. r_perf_off 134217728: the old way (the A/B).
+// keeps it to what GLES 2 has.
 void sendAtlasRect(int x, int y, int w, int h)
 {
     const unsigned* from = written.atlas.data() + static_cast<za::SizeT>(y) * lightmap_width + x;
-    if (static_cast<int>(r_perf_off.value) & 134217728)
-    {
-        glPixelStorei(GL_UNPACK_ROW_LENGTH, lightmap_width);
-        sendRect(x, y, w, h, from);
-        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-        return;
-    }
     if (w == lightmap_width)
     {
         sendRect(x, y, w, h, from);

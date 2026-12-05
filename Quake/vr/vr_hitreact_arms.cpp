@@ -42,10 +42,10 @@
 namespace hitreact_detail
 {
 
-ArmPoses armPoses;
-ArmSeen  armSeen[maxArmPoses]; // seat-shared: a report's record by arm pose slot, like armPoses
-ArmShared armShared[maxArmPoses]; // seat-shared: the frame's pose shared by the seats (vr_agarms_seat_share), like armPoses
-ArmShareCount armShareCount;      // seat-shared: ... its counts (vr_agarms_seat_test)
+ArmPoses      armPoses;
+ArmSeen       armSeen[maxArmPoses];   // seat-shared: a report's record by arm pose slot, like armPoses
+ArmShared     armShared[maxArmPoses]; // seat-shared: the frame's pose shared by the seats, like armPoses
+ArmShareCount armShareCount;          // seat-shared: ... its counts (vr_agarms_seat_test)
 
 // The client's state cleared (a map, a load, a disconnect: cl_entities and cl.mtime start over): the armed humanoids'
 // arm poses forgotten. Kept by entity number, the next map's entity of that number found the old one's slot (its

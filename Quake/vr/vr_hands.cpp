@@ -793,7 +793,7 @@ void placeTracked(const TrackingState& t, float m2u, float seatedLift)
     // less the flat body's eye height (vr_flat_body_height; placeFlat's head less its headHeight). Not
     // vr_floor_offset's play-space floor, 2 units over the box's at the defaults (the crouched box another unit up):
     // the legs bent up to it from the hips, the feet 4 units over the flat slide's. With the flat body's eyes lifted to
-    // its own height (deskcam, vr_flat_eye_from_body: flatplay::bodyEyeLift) its floor is that much higher, the box's
+    // its own height (deskcam: flatplay::bodyEyeLift) its floor is that much higher, the box's
     // at the defaults (redmove: the VR slide's feet had sunk 2.8 units under the flat slide's).
     if (const float share = slide::viewDropShare(); share > 0.f)
     {

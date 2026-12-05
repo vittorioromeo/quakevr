@@ -5130,7 +5130,7 @@ float bodyEyeLift(float eyeMetres, float m2u)
 {
     constexpr float quakeEye = DEFAULT_VIEWHEIGHT + 24.f; // Quake's standing eyes over the box's feet (mins z -24)
     constexpr float most     = 24.f;                      // (avatar.cpp's flatLiftMost: the body height range's ends)
-    return vr_flat_eye_from_body.value != 0.f && eyeMetres > 0.f ? za::clamp(eyeMetres * m2u - quakeEye, -most, most) : 0.f;
+    return eyeMetres > 0.f ? za::clamp(eyeMetres * m2u - quakeEye, -most, most) : 0.f;
 }
 
 float eyeLift()
