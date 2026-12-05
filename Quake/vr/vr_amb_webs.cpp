@@ -354,19 +354,7 @@ bool hitWithin(const glm::vec3& from, const glm::vec3& dir, const float len, flo
 
 [[nodiscard]] bool hasWord(const char* name, const char* word)
 {
-    for (const char* p = name; *p; ++p)
-    {
-        int i = 0;
-        while (word[i] && p[i] && (p[i] | 32) == word[i])
-        {
-            ++i;
-        }
-        if (!word[i])
-        {
-            return true;
-        }
-    }
-    return false;
+    return q_strcasestr(name, word) != nullptr;
 }
 
 // A texture's mean brightness (0..1, from its palette pixels), cached by its number.

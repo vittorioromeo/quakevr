@@ -372,30 +372,10 @@ struct GrassState
 // seat-shared: world grass geometry, GPU VBO, bend trail and combat impulses are shared across splitscreen seats.
 GrassState state;
 
-[[nodiscard]] char asciiLower(char c)
-{
-    return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
-}
-
+// `needle` in `haystack`, case aside (ASCII); false for a null or empty one.
 [[nodiscard]] bool containsCI(const char* haystack, const char* needle)
 {
-    if (!haystack || !needle || !needle[0])
-    {
-        return false;
-    }
-    for (const char* p = haystack; *p; ++p)
-    {
-        za::SizeT i = 0;
-        while (needle[i] && p[i] && asciiLower(p[i]) == asciiLower(needle[i]))
-        {
-            ++i;
-        }
-        if (!needle[i])
-        {
-            return true;
-        }
-    }
-    return false;
+    return haystack && needle && needle[0] && q_strcasestr(haystack, needle);
 }
 
 [[nodiscard]] SurfaceKind classifyTextureName(const char* name)
