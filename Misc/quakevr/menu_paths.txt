@@ -7190,6 +7190,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|List Filter Test|Advanced Settings > Debug > Tools > List Filter Test
 |2|Debug - Tools|Search Filter Test|Advanced Settings > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Settings > Debug > Tools > Main Menu, Corner and Scrollbar Test
+|2|Debug - Tools|Main Menu Sections Test|Advanced Settings > Debug > Tools > Main Menu Sections Test
 |2|Debug - Tools|Console Zone Test|Advanced Settings > Debug > Tools > Console Zone Test
 |2|Debug - Tools|Console Page Test|Advanced Settings > Debug > Tools > Console Page Test
 |2|Debug - Tools|VR Bindings Reminder Test|Advanced Settings > Debug > Tools > VR Bindings Reminder Test
