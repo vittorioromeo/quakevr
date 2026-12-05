@@ -88,6 +88,7 @@ struct Grab
     bool   sawFlight{false}; // the server had its object flying
     bool   detached{false};  // it began on a gun's grip
     float  palmOff{0.f};     // the last pose's palm off the way to its object, degrees (vr_flat_fg_report)
+    bool   backFirst{false}; // Phase::Back's first frame is next (gripTakesBack's `starting`)
 };
 
 struct GrabState
@@ -177,10 +178,11 @@ void send(int h)
 
 void startBack(int h, const char* why)
 {
-    Grab& g    = gs().grab[h];
-    g.phase    = Phase::Back;
-    g.at       = vr_gametime;
-    g.backFrom = g.share;
+    Grab& g     = gs().grab[h];
+    g.phase     = Phase::Back;
+    g.at        = vr_gametime;
+    g.backFrom  = g.share;
+    g.backFirst = true;
     if (vr_flatplay_debug.value)
     {
         Con_Printf("flatfgrab: %s hand: back to its pose (%s)\n", handName(h), why);
@@ -857,8 +859,12 @@ void frame(bool on)
             case Phase::Back:
             {
                 // (flathandpress2: back onto a two-handed grip, the pose held while the grip takes the hand under it,
-                // then straight from the grab's pose to the grip: flathand::gripTakesBack.)
-                if (flathand::gripTakesBack(h, t < 0.05))
+                // then straight from the grab's pose to the grip: flathand::gripTakesBack. Its `starting` the first
+                // frame alone, as the other poses' (gemrev 9: `t < 0.05` with `g.at` reset each waiting frame stayed
+                // true, and held the pose the whole vr_flat_regrip_wait for a grip that did not want the hand back).
+                const bool starting = g.backFirst;
+                g.backFirst         = false;
+                if (flathand::gripTakesBack(h, starting))
                 {
                     g.at    = now;
                     g.share = g.backFrom;
