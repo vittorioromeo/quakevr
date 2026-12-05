@@ -284,6 +284,7 @@ vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Displ
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
 vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
+vr_grass_shadows|0|Options - Display and Graphics|Grass Shadows|Options > Display and Graphics > Grass Shadows
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
@@ -833,6 +834,12 @@ vr_spectator_scale|1|Recording|Resolution Scale|Advanced Settings > Body and Dis
 vr_spectator_skip_hidden|1|Recording|Skip While the Window Is Minimized|Advanced Settings > Body and Display > Recording (Window View) > Skip While the Window Is Minimized
 vr_spectator_aa|1|Recording|Anti-Aliasing|Advanced Settings > Body and Display > Recording (Window View) > Anti-Aliasing
 vr_spectator_pos_smooth|1|Recording|Position Smoothing|Advanced Settings > Body and Display > Recording (Window View) > Position Smoothing
+vr_spectator_third|1|Recording|Third Person|Advanced Settings > Body and Display > Recording (Window View) > Third Person
+vr_spectator_third_dist|1|Recording|Third Person: Distance|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Distance
+vr_spectator_third_height|1|Recording|Third Person: Height|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Height
+vr_spectator_third_side|1|Recording|Third Person: Shoulder|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Shoulder
+vr_spectator_third_smooth|1|Recording|Third Person: Smoothing|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Smoothing
+vr_spectator_third_fov|1|Recording|Third Person: Field of View|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Field of View
 vr_timescale|1|Recording|Time Scale|Advanced Settings > Body and Display > Recording (Window View) > Time Scale
 vr_slowmo_scale|1|Recording|Toggle's Time Scale|Advanced Settings > Body and Display > Recording (Window View) > Toggle's Time Scale
 vr_timescale_ramp|1|Recording|Ease In and Out|Advanced Settings > Body and Display > Recording (Window View) > Ease In and Out
@@ -6039,9 +6046,9 @@ vr_grass_burn_dark|2|Tunables|Burn: Char|Advanced Settings > Debug > Tunables > 
 vr_grass_burn_lean|2|Tunables|Burn: Pressed Down|Advanced Settings > Debug > Tunables > Burn: Pressed Down
 vr_grass_burn_still|2|Tunables|Burn: Stiffness|Advanced Settings > Debug > Tunables > Burn: Stiffness
 vr_grass_burn_regrow|2|Tunables|Burn: Regrowth Time|Advanced Settings > Debug > Tunables > Burn: Regrowth Time
-vr_grass_shadows|2|Tunables|Grass Shadows (Flashlight)|Advanced Settings > Debug > Tunables > Grass Shadows (Flashlight)
 vr_grass_shadow_radius|2|Tunables|Grass Shadows: Radius|Advanced Settings > Debug > Tunables > Grass Shadows: Radius
 vr_grass_shadow_fraction|2|Tunables|Grass Shadows: Blades|Advanced Settings > Debug > Tunables > Grass Shadows: Blades
+vr_grass_shadow_lights|2|Tunables|Grass Shadows: Lights|Advanced Settings > Debug > Tunables > Grass Shadows: Lights
 vr_grass_contact|2|Tunables|Grass Contact Shading|Advanced Settings > Debug > Tunables > Grass Contact Shading
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
@@ -6062,6 +6069,14 @@ vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > 
 vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
 vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
 vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
+vr_spectator_third_probe|2|Tunables|Third Person: Wall Clearance|Advanced Settings > Debug > Tunables > Third Person: Wall Clearance
+vr_spectator_third_ease_out|2|Tunables|Third Person: Ease Out|Advanced Settings > Debug > Tunables > Third Person: Ease Out
+vr_spectator_third_pitch_follow|2|Tunables|Third Person: Pitch Follow|Advanced Settings > Debug > Tunables > Third Person: Pitch Follow
+vr_spectator_third_tilt|2|Tunables|Third Person: Tilt Down|Advanced Settings > Debug > Tunables > Third Person: Tilt Down
+vr_spectator_preview_width|2|Tunables|Preview: Widest|Advanced Settings > Debug > Tunables > Preview: Widest
+vr_spectator_preview_x|2|Tunables|Preview: Right|Advanced Settings > Debug > Tunables > Preview: Right
+vr_spectator_preview_y|2|Tunables|Preview: Up|Advanced Settings > Debug > Tunables > Preview: Up
+vr_spectator_preview_buttons|2|Tunables|Preview: Quick Buttons|Advanced Settings > Debug > Tunables > Preview: Quick Buttons
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6252,6 +6267,8 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 |2|Debug - Grass|Grass: Print Hands|Advanced Settings > Debug > Grass > Grass: Print Hands
 |2|Debug - Grass|Grass: Light Style Test|Advanced Settings > Debug > Grass > Grass: Light Style Test
 |2|Debug - Grass|Grass: Shadow Bench|Advanced Settings > Debug > Grass > Grass: Shadow Bench
+|2|Debug - Grass|Grass: Shadow Test Lights|Advanced Settings > Debug > Grass > Grass: Shadow Test Lights
+|2|Debug - Grass|Grass: Remove the Test Lights|Advanced Settings > Debug > Grass > Grass: Remove the Test Lights
 |2|Debug - Grass|Grass: Go to Grass|Advanced Settings > Debug > Grass > Grass: Go to Grass
 |2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
 |2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds
@@ -7603,6 +7620,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test the Rope Climb Across Maps|Advanced Settings > Debug > Tests > Test the Rope Climb Across Maps
 |2|Debug - Tests|Test a Chain Down a Hole (e4m1)|Advanced Settings > Debug > Tests > Test a Chain Down a Hole (e4m1)
 |2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
+|2|Debug - Tests|Test a Strung Rope Cut Ahead (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Strung Rope Cut Ahead (vrropesdemo)
 |2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)

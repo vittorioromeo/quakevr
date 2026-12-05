@@ -23939,6 +23939,64 @@ His decision ("Queue both"), three items, each its own commit.
   Quest run.
 - **After merging origin/next** (2314fec9c): test 95 unseeded 27/4 (fallstand: the hilt under the floor and you inside his box, as seed 2 before it; the re-grabbed pull-out): the outcome turns on how he falls (toward you or away), which the merge moved.
 
+## grassshade2: grass sounds only where grass grows; grass shadows from every light (experimental); Grass Shadows a menu setting (branch agent/grassshade2, 2026-12-05)
+
+His words (2026-12-05): rustles on vrfiringrange's metal ground though he disabled grass for it; "can we experimentally
+add an option to cast them from every dynamic light source and not just the flashlight?"; "Dynamic grass shadow toggle
+should go in the normal graphics settings, not in the advanced ones".
+- **Sounds on the metal floor: the cause.** vrfiringrange's only turf texture is wgrass1_1 (Auto, a grass name); its
+  walkways and floors (sfloor4_2 at z 17, tech04_1, sfloor3_2: never turf, his marks were not the issue) lie a few units
+  over the grass terrain, which runs on under them. grass::densityAt took any turf face whose plane at p was within
+  -6..`above` (12 for feet) under p: the face under the metal counted. Its blades are not grown there (their roots' leaf
+  is solid: the metal brush sits right on it), so nothing was drawn, only heard. Fix at the query (vr_grass.cpp
+  turfUncovered): the first world surface straight down from p (or just over the floor) to just under the turf must be a
+  turf texture's (physsound::surfaceOnSegment): a floor laid over turf, the 4 units of slack past a turf face's edge onto
+  another floor, a ledge between: silent. Burnt grass (burnmap::read) is 60% quieter (BURNT_SOUND_DROP; still a crunch).
+  Grout weeds, "never" marks, Grass Off, under water: silent as before.
+- **The sweep** (grass::sweepBareFloors, in vr_grass_sound_test): every up-facing world floor that is not turf, sampled
+  each 16 u (8 in from its edges), densityAt at the feet's and the others' reach: vrfiringrange 3782 spots, 3064 over turf
+  within 12 u (3361 within 20) that the old query called grassy, 0 now; e1m3 9328 spots, 0 and 0. And the turf's own
+  spots: vrfiringrange 3523 of 8062 silenced by the cover check, of those 21 with blades grown (an edge or two); e1m3 0 of
+  4810. vr_grass_sound_test vrfiringrange: 26/0 (rustles walking on its turf: 4 a second); e1m3 27/0. (On vrfiringrange
+  the widest flat turf face now picked lies by a grassy slope: the "hand over the tops" check is skipped there, noted.)
+  densityAt(p, above, cover = true): `false` is the old query (the sweep's count; the stand line prints both).
+- **Grass Shadows: Off / Flashlight / All Lights** (vr_grass_shadows, now an archived cvar, default 1 Flashlight as he
+  had it; Options > Display and Graphics, under Grass; the Tunables row is gone, Radius / Blades / Lights and Contact
+  Shading stay in Debug > Tunables > Grass). All Lights: vr_lighting.cpp pickGrassLights before the dlight loop: the
+  flashlight's spot tile always, then the shadowed dynamic lights (those with an atlas tile this frame) nearest you (the
+  light's distance less its radius), at most **vr_grass_shadow_lights** (4, a tunable, 0..32). grassShadow draws the
+  grass into each of the light's tiles: a spot light's one, a point light's cube faces (those viewVisible); drawShadow as
+  before (blades within vr_grass_shadow_radius of the light, every Nth by vr_grass_shadow_fraction) plus a per-tile
+  chunk cull (boxInView: the chunk's box cut to the radius, against the tile's frustum; a cube face draws about a
+  quarter of the chunks), the uniform block uploaded once a frame for every tile. Map lights' cached tiles: not (their
+  static world depth is cached; only dlights).
+- **Debug > Grass: Shadow Test Lights / Remove the Test Lights** (vr_grass_shadow_testlights [count 3] [radius 350]
+  [height 48] [ahead 140]): lasting warm point lights over the floor ahead, 96 u apart (vr_test_dlights' decay like an
+  explosion's: gone in half a second). vr_grass_shadow_bench [frames] [mode] times every tile's pass (a pool of 64
+  queries, summed a frame) and prints lights, tiles and blades a frame. vr_grass_info: the last frame's lights, tiles,
+  blades, chunks.
+- **Cost (PC, real clock, not low-impact; e1m3's grass room, vr_grass_shadow_bench 600 2):**
+
+  | lights (radius 350) | cap | blades | lights / tiles a frame | blades sent a frame | passes GPU | frame off -> on |
+  |---|---|---|---|---|---|---|
+  | 3 | 4 | 1 | 3 / 18 | 67.8k | 0.025 ms | 1.60 -> 1.80 ms |
+  | 6 | 4 | 1 | 4 / 24 | 93.3k | 0.031 ms | 2.62 -> 2.74 ms |
+  | 6 | 8 | 1 | 6 / 32 | 108.3k | 0.042 ms | 1.59 -> 1.90 ms |
+  | 6 | 8 | 0.5 | 6 / 32 | 54.1k | 0.033 ms | 1.63 -> 2.28 ms (noise) |
+
+  The GPU side is tiny on this PC; the frame's added time (0.1-0.3 ms, noisy) is the CPU's: a draw a chunk a tile. PC:
+  safe at the default cap 4. Quest: not measured; each light is up to 6 more passes of the heavy grass vertex shader
+  (the flashlight's estimate was 0.2-0.5 ms for one tile): Flashlight at most there, All Lights PC-only for now.
+- Screenshot: scratch/gs2_shadow_light_crop.png (e1m3, one test light just ahead: off | All Lights: blade shadows on the
+  walls, the grass darker where other blades shade it). 9.6% of pixels changed.
+- Tests: vr_grass_sound_test vrfiringrange 26/0, e1m3 27/0 (also multiview and -glescompat -glesclipcontrol, with All
+  Lights and 3 test lights: 3 lights, 18 tiles drawn, no shader errors); vr_grass_test 82/0 (All Lights + 3 test lights);
+  vr_grass_stream_test 6/0; vr_multiview_check 102/0; tunables_test 3/0 + 15/0; settings_page_test 23/0;
+  vr_menu_path_check maps/vrcalibration.map 0 missing; menu_paths.txt regenerated (it had none of the grass shadow rows).
+- Open: the checklist's "Turn on Grass Shadows (Flashlight) in Tunables" line is stale (now Options > Display and
+  Graphics > Grass Shadows: Flashlight). Brush-entity floors (a func_wall plate) over turf still rustle (the world's
+  surfaces only). Graphics presets do not set Grass Shadows. vr_test_dlights' lights decay at once (VR_TuneDlight's
+  explosion decay): not touched.
 ## grasshands: your hands, and what they hold, bend the grass (branch agent/grasshands, 2026-12-05)
 
 His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, or an empty hand, did not. Now
