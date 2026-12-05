@@ -618,7 +618,7 @@ za::Vector<Item> pageDebugGrass()
                   "should be, the same whatever the order, sent to the GPU, the grass drawn lower; then regrowth. Its "
                   "verdict in the console."),
         command("Grass: Cut Here", "vr_grass_cut_here")
-            .help("vr_grass_cut_here: a blade swept across the grass 48 units ahead of you, 4 over the floor: the stubs it "
+            .help("vr_grass_cut_here: a blade swept across the grass where you look, 4 over the floor: the stubs it "
                   "leaves, the clippings falling (Tunables > Graphics > Grass > Cut). Show the Burn Map tints the cuts blue; "
                   "vr_grass_cut_clear: every cut gone; vr_grass_cut_info prints the counts."),
         command("Grass: Cut Test", "vr_grass_cut_test")

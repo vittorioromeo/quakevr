@@ -372,6 +372,76 @@ void clientReset()
 // seat-shared: a registration, not state.
 mem::Reset cutClientStateReset{"grasscut", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 
+// vr_grass_cut_bench [frames]: the cut's own CPU time a frame (frame(): the hands' blades, the clippings, the sweeps),
+// its first half idle (nothing cut), then a blade swept on through the grass where you look, 6 units a frame (a fresh
+// swath: the cells, clippings and burn map tiles a real sweep makes).
+struct CutBench
+{
+    int       frames{0}; // left
+    int       total{0};
+    glm::vec3 from{0.f};
+    glm::vec2 fwd{1.f, 0.f};
+    double    idleMs{0.0}, idleMost{0.0}, sweepMs{0.0}, sweepMost{0.0};
+    int       idleN{0}, sweepN{0};
+    za::U32   cells0{0}, uploads0{0};
+};
+// seat-shared: one bench at a time.
+CutBench bench;
+
+[[nodiscard]] bool benchSweeping()
+{
+    return bench.frames > 0 && bench.frames <= bench.total / 2;
+}
+
+void benchStep()
+{
+    if (!benchSweeping())
+    {
+        return;
+    }
+    const float     k = static_cast<float>(bench.total / 2 - bench.frames) * 6.f;
+    const glm::vec2 side{-bench.fwd.y, bench.fwd.x};
+    const glm::vec3 d{bench.fwd.x * k, bench.fwd.y * k, 0.f};
+    const glm::vec3 s{side.x * 20.f, side.y * 20.f, 0.f};
+    const glm::vec3 step{bench.fwd.x * 6.f, bench.fwd.y * 6.f, 0.f};
+    (void)sweep(bench.from + d - s, bench.from + d + s, bench.from + d - s + step, bench.from + d + s + step, step * 72.f);
+}
+
+void benchNote(const double ms)
+{
+    if (bench.frames <= 0)
+    {
+        return;
+    }
+    if (benchSweeping())
+    {
+        bench.sweepMs += ms;
+        bench.sweepMost = za::max(bench.sweepMost, ms);
+        ++bench.sweepN;
+    }
+    else
+    {
+        bench.idleMs += ms;
+        bench.idleMost = za::max(bench.idleMost, ms);
+        ++bench.idleN;
+    }
+    if (--bench.frames == 0)
+    {
+        Con_Printf(
+            "vr_grass_cut_bench: idle %.4f ms a frame (most %.4f, %d frames); sweeping %.4f ms (most %.4f, %d "
+            "frames): %u cells cut, %u burn map tiles sent, %d clippings\n",
+            bench.idleN ? bench.idleMs / bench.idleN : 0.0,
+            bench.idleMost,
+            bench.idleN,
+            bench.sweepN ? bench.sweepMs / bench.sweepN : 0.0,
+            bench.sweepMost,
+            bench.sweepN,
+            st.stats.cells - bench.cells0,
+            burnmap::stats().uploadsTotal - bench.uploads0,
+            st.count);
+    }
+}
+
 } // namespace
 
 int sweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm::vec3& b1, const glm::vec3& vel)
@@ -452,12 +522,14 @@ void frame()
             st.stats.cells += static_cast<za::U32>(cells);
         }
     }
+    benchStep();
     if (st.count > 0 && dt > 0.f)
     {
         clipsStep(dt);
     }
     playSound();
     st.stats.lastMs = (Sys_DoubleTime() - t0) * 1000.0;
+    benchNote(st.stats.lastMs);
 }
 
 const Blade* clippings(int& count)
@@ -820,7 +892,8 @@ void test_f()
     Cbuf_AddText(va("map %s\n", test.map.cStr()));
 }
 
-// vr_grass_cut_here: a blade swept across 48 ahead of you, 4 over the floor (Debug > Grass).
+// vr_grass_cut_here: a blade swept across the grass where you look (the view's ray to the grassy floor, within 400
+// units; else 48 ahead of you), 4 over the floor (Debug > Grass).
 void here_f()
 {
     if (!cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
@@ -828,12 +901,24 @@ void here_f()
         return;
     }
     const float     yaw = cl.viewangles[YAW] * (3.14159265f / 180.f);
-    const glm::vec2 fwd{za::cos(yaw), za::sin(yaw)};
-    const glm::vec2 side{-fwd.y, fwd.x};
-    const entity_t& pe = cl_entities[cl.viewentity];
-    const glm::vec3 o{pe.origin[0] + fwd.x * 48.f, pe.origin[1] + fwd.y * 48.f, pe.origin[2] - 24.f + 4.f};
+    const entity_t& pe  = cl_entities[cl.viewentity];
+    glm::vec3       o{pe.origin[0] + za::cos(yaw) * 48.f, pe.origin[1] + za::sin(yaw) * 48.f, pe.origin[2] - 20.f};
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 ray{vpn[0], vpn[1], vpn[2]};
     float           floorZ = 0.f;
-    const float     z      = grass::turfBelow(o + glm::vec3{0.f, 0.f, 24.f}, 64.f, floorZ) ? floorZ + 4.f : o.z;
+    for (float d = 16.f; d < 400.f && ray.z < -0.05f; d += 4.f)
+    {
+        const glm::vec3 p = eye + ray * d;
+        if (grass::turfBelow(p, 4.f, floorZ))
+        {
+            o = glm::vec3{p.x, p.y, floorZ + 4.f};
+            break;
+        }
+    }
+    const glm::vec2 fwd = glm::length(glm::vec2{ray}) > 0.05f ? glm::normalize(glm::vec2{ray})
+                                                              : glm::vec2{za::cos(yaw), za::sin(yaw)};
+    const glm::vec2 side{-fwd.y, fwd.x};
+    const float     z = grass::turfBelow(o + glm::vec3{0.f, 0.f, 24.f}, 64.f, floorZ) ? floorZ + 4.f : o.z;
     const glm::vec3 a0{o.x - side.x * 24.f - fwd.x * 16.f, o.y - side.y * 24.f - fwd.y * 16.f, z};
     const glm::vec3 b0{o.x + side.x * 24.f - fwd.x * 16.f, o.y + side.y * 24.f - fwd.y * 16.f, z};
     const glm::vec3 d{fwd.x * 32.f, fwd.y * 32.f, 0.f};
@@ -845,6 +930,30 @@ void clear_f()
 {
     burnmap::clearCuts();
     clearClips();
+}
+
+void bench_f()
+{
+    if (!cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        return;
+    }
+    const int       frames = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 20, 100000) : 600;
+    const float     yaw    = cl.viewangles[YAW] * (3.14159265f / 180.f);
+    const entity_t& pe     = cl_entities[cl.viewentity];
+    bench                  = CutBench{};
+    bench.fwd              = glm::vec2{za::cos(yaw), za::sin(yaw)};
+    bench.from   = glm::vec3{pe.origin[0] + bench.fwd.x * 32.f, pe.origin[1] + bench.fwd.y * 32.f, pe.origin[2] - 20.f};
+    float floorZ = 0.f;
+    if (grass::turfBelow(bench.from + glm::vec3{0.f, 0.f, 24.f}, 64.f, floorZ))
+    {
+        bench.from.z = floorZ + 4.f;
+    }
+    bench.total    = frames;
+    bench.frames   = frames;
+    bench.cells0   = st.stats.cells;
+    bench.uploads0 = burnmap::stats().uploadsTotal;
+    Con_Printf("vr_grass_cut_bench: %d frames (%s)\n", frames, on() ? "the first half idle" : "Cut by Blades off: nothing");
 }
 
 void info_f()
@@ -873,6 +982,7 @@ void init()
     Cmd_AddCommand("vr_grass_cut_here", here_f);   // a cut 48 ahead of you
     Cmd_AddCommand("vr_grass_cut_clear", clear_f); // every cut gone
     Cmd_AddCommand("vr_grass_cut_info", info_f);
+    Cmd_AddCommand("vr_grass_cut_bench", bench_f); // vr_grass_cut_bench [frames]
 }
 
 void testFrame()
