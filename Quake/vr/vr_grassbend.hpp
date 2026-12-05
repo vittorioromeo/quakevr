@@ -55,6 +55,7 @@ struct Stats
     za::U32 clearedTexels{0}; // (recentring)
     za::U32 shapes{0};
     za::U32 skipped{0}; // (still: the same circle splatted within the refresh time, its texels still holding)
+    za::U32 pulled{0};  // (still, but overlapping a shape splatted this frame: splatted too, grassjit)
     double  splatMs{0.0};
 };
 

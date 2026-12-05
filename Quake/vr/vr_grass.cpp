@@ -2630,7 +2630,7 @@ void info_f()
         const bendmap::Stats& b = bendmap::stats();
         Con_Printf(
             "vr_grass_info: bend map %dx%d of %.0f u (%.0f u across), %u texels bent now, %.1f MB; last frame %u "
-            "shapes (%u still, skipped), %u texels written, %u uploads (%u bytes), %u cleared, %.3f ms\n",
+            "shapes (%u still, skipped; %u still but splatted with ones overlapping them), %u texels written, %u uploads (%u bytes), %u cleared, %.3f ms\n",
             bendmap::SIZE,
             bendmap::SIZE,
             static_cast<double>(bendmap::TEXEL),
@@ -2639,6 +2639,7 @@ void info_f()
             static_cast<double>(bendmap::bytes()) / (1024.0 * 1024.0),
             b.shapes,
             b.skipped,
+            b.pulled,
             b.writtenTexels,
             b.uploadCalls,
             b.uploadBytes,
@@ -3293,17 +3294,25 @@ constexpr float BENDWATCH_MOVED   = 0.5f;  // degrees: a frame's change counted 
 constexpr float BENDWATCH_STILL   = 2.f;   // u/s: a body this slow lies still
 constexpr int   BENDWATCH_SETTLE  = 36;    // frames every body has lain still before the watch
 constexpr int   BENDWATCH_GIVE_UP = 2160;  // frames waiting for them to settle (a safety net: "timed out")
-constexpr float BENDWATCH_STEADY  = 0.05f; // degrees: the most a still body's blade may move in a frame
+constexpr float BENDWATCH_NEAR    = 24.f;  // units: a moving body stirs the blades within its reach and this (xy)
+constexpr float BENDWATCH_STEADY  = 0.05f; // degrees: the most a still pile's blade may move in a frame (vr_grass_test)
+// vr_grass_bendwatch: the most moves (BENDWATCH_MOVED) one blade may make with no body by it moving: once or twice as
+// a pile settles (its full sum written the first time a neighbour moves), never back and forth.
+constexpr int BENDWATCH_MOST_MOVES = 2;
 
 struct BendWatchPoint
 {
     glm::vec3                        root{0.f};
     float                            angle{0.f};
     glm::vec2                        push{0.f};
-    float                            mostStep{0.f}; // degrees: the angle's most change in a frame
-    float                            mostPush{0.f}; // radians: the push's most change in a frame
-    int                              moves{0};      // frames it moved more than BENDWATCH_MOVED
-    za::Array<float, BENDWATCH_RING> last{};        // its last angles (a ring)
+    float                            mostStep{0.f};    // degrees: the angle's most change in a frame
+    float                            mostPush{0.f};    // radians: the push's most change in a frame
+    int                              stirredFrames{0}; // frames not counted: a body by it moving
+    bool                             stirred{false};
+    int                              mostAt{0}; // the frame of its most change, and its angle before it
+    float                            mostFrom{0.f};
+    int                              moves{0}; // frames it moved more than BENDWATCH_MOVED
+    za::Array<float, BENDWATCH_RING> last{};   // its last angles (a ring)
 };
 
 struct GrassBendWatch
@@ -3320,10 +3329,12 @@ struct GrassBendWatch
     int                                         bodies{0};
     int                                         count{0};
     za::Array<BendWatchPoint, BENDWATCH_POINTS> points{};
-    float                                       bodySpeed{0.f}; // the bodies' most speed while watched
-    float                                       mostStep{0.f};  // the result (vr_grass_test reads it)
+    float                                       bodySpeed{0.f};   // the bodies' most speed while watched
+    int                                         stirredFrames{0}; // blade frames not counted (a body by it moving)
+    float                                       mostStep{0.f};    // the result (vr_grass_test reads it)
     float                                       mostPush{0.f};
     int                                         moves{0};
+    int                                         mostMoves{0}; // one blade's
 };
 
 // seat-shared: a debug watch of the shared grass.
@@ -3337,18 +3348,32 @@ void bendWatchSample(const glm::vec3& root, float& angle, glm::vec2& push)
 }
 
 // A watched blade's frame (`frame` from 0): its moves since the last.
-void bendWatchTrack(BendWatchPoint& p, const int frame)
+// `stirred`: a body by it moved this frame or the last (its moves not counted: the grass follows the body).
+void bendWatchTrack(BendWatchPoint& p, const int frame, const bool stirred)
 {
     float     angle;
     glm::vec2 push;
     bendWatchSample(p.root, angle, push);
-    const float step = za::fabs(angle - p.angle);
-    p.mostStep       = za::max(p.mostStep, step);
-    p.mostPush       = za::max(p.mostPush, glm::length(push - p.push));
-    p.moves += step > BENDWATCH_MOVED ? 1 : 0;
+    const float step                                       = za::fabs(angle - p.angle);
     p.last[static_cast<za::SizeT>(frame % BENDWATCH_RING)] = angle;
-    p.angle                                                = angle;
-    p.push                                                 = push;
+    if (stirred || p.stirred)
+    {
+        p.stirred = stirred;
+        p.angle   = angle;
+        p.push    = push;
+        ++p.stirredFrames;
+        return;
+    }
+    if (step > p.mostStep)
+    {
+        p.mostAt   = frame;
+        p.mostFrom = p.angle;
+    }
+    p.mostStep = za::max(p.mostStep, step);
+    p.mostPush = za::max(p.mostPush, glm::length(push - p.push));
+    p.moves += step > BENDWATCH_MOVED ? 1 : 0;
+    p.angle = angle;
+    p.push  = push;
 }
 
 // vr_grass_test (grassjit): a still pile of overlapping crushers at different heights (a ragdoll's limbs lying on the
@@ -3432,7 +3457,7 @@ void pileStep()
     for (int i = 0; i < PILE_POINTS; ++i)
     {
         BendWatchPoint& w = p.points[static_cast<za::SizeT>(i)];
-        bendWatchTrack(w, f - WATCH_FROM);
+        bendWatchTrack(w, f - WATCH_FROM, false);
         p.mostStep = za::max(p.mostStep, w.mostStep);
         p.mostPush = za::max(p.mostPush, w.mostPush);
     }
@@ -3467,6 +3492,7 @@ void bendWatchEnd()
         w.mostStep              = za::max(w.mostStep, p.mostStep);
         w.mostPush              = za::max(w.mostPush, p.mostPush);
         w.moves += p.moves;
+        w.mostMoves = za::max(w.mostMoves, p.moves);
         if (worst < 0 || p.mostStep > w.points[static_cast<za::SizeT>(worst)].mostStep)
         {
             worst = i;
@@ -3485,19 +3511,21 @@ void bendWatchEnd()
                               static_cast<double>(p.last[static_cast<za::SizeT>((w.frames + k) % BENDWATCH_RING)]));
         }
         Con_Printf(
-            "vr_grass_bendwatch: the worst blade at %.0f %.0f %.0f: most %.2f deg a frame, %d moves; its last "
-            "angles%s\n",
+            "vr_grass_bendwatch: the worst blade at %.0f %.0f %.0f: most %.2f deg a frame (frame %d, from %.1f deg), "
+            "%d moves; its last angles%s\n",
             p.root.x,
             p.root.y,
             p.root.z,
             p.mostStep,
+            p.mostAt,
+            p.mostFrom,
             p.moves,
             ring);
     }
-    const bool steady = !w.timedOut && w.count > 0 && w.mostStep <= BENDWATCH_STEADY;
+    const bool steady = !w.timedOut && w.count > 0 && w.mostMoves <= BENDWATCH_MOST_MOVES;
     Con_Printf(
         "vr_grass_bendwatch: %s: %d blades under %d bodies, %d frames: most %.2f deg a frame (push %.3f), %d "
-        "moves over %.1f deg; the bodies' most speed %.1f u/s\n",
+        "moves over %.1f deg (one blade's most %d); the bodies' most speed %.1f u/s (%d blade frames by a moving body not counted)\n",
         w.timedOut ? "timed out" : (w.count == 0 ? "no bodies" : (steady ? "steady" : "JITTER")),
         w.count,
         w.bodies,
@@ -3506,7 +3534,9 @@ void bendWatchEnd()
         w.mostPush,
         w.moves,
         BENDWATCH_MOVED,
-        w.bodySpeed);
+        w.mostMoves,
+        w.bodySpeed,
+        w.stirredFrames);
 }
 
 // Each frame's uniform block: wait for the bodies to lie still, pick the blades at their bottoms, then watch them.
@@ -3578,9 +3608,32 @@ void bendWatchStep()
         return;
     }
     w.bodySpeed = za::max(w.bodySpeed, speed);
+    // (a blade a moving body is near: not counted this frame and the next)
+    za::Array<bool, BENDWATCH_POINTS> stirred{};
+    box3d::forEachNearbyBody(feet,
+                             w.radius + 64.f,
+                             [&](const glm::vec3& pos, const float radius, const glm::vec3& vel, const float footprint, float)
+    {
+        if (footprint <= 0.f || glm::length(vel) < BENDWATCH_STILL)
+        {
+            return;
+        }
+        // (its push's reach and its crush's, as updateFrameUbo splats it, and a margin)
+        const float reach = za::max(radius * za::clamp(vr_grass_bend_prop.value, 0.f, 6.f),
+                                    footprint * za::clamp(vr_grass_crush_radius.value, 0.f, 4.f) * 1.2f) +
+                            BENDWATCH_NEAR;
+        for (int i = 0; i < w.count; ++i)
+        {
+            if (glm::length(glm::vec2{pos - w.points[static_cast<za::SizeT>(i)].root}) < reach)
+            {
+                stirred[static_cast<za::SizeT>(i)] = true;
+            }
+        }
+    });
     for (int i = 0; i < w.count; ++i)
     {
-        bendWatchTrack(w.points[static_cast<za::SizeT>(i)], w.frames);
+        bendWatchTrack(w.points[static_cast<za::SizeT>(i)], w.frames, stirred[static_cast<za::SizeT>(i)]);
+        w.stirredFrames += stirred[static_cast<za::SizeT>(i)] ? 1 : 0;
     }
     if (++w.frames >= w.want)
     {
