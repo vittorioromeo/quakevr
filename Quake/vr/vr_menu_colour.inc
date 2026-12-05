@@ -258,18 +258,23 @@ void drawColourSlider(const Item& item, const ColourRow& c, int x, int y, float 
         M_DrawCharacter(x - 8, y, 128);
         M_DrawCharacter(x + 80, y, 130);
     }
-    const float half = styled ? 2.75f : 3.f;
+    // The colours themselves as they are: never turned by Blood Red Menus (vr_menu_recolor; the frames and text are).
+    const qboolean recolor = Draw_SetMenuRecolor(false);
+    const float    half    = styled ? 2.75f : 3.f;
     for (float cx = styled ? fx - 1.f : fx; cx < fx + (styled ? 81.f : 80.f); cx += 1.f)
     {
         const float v = colourStripValue(item, (cx + 0.5f - fx - 4.f) / 72.f);
         p.rect(cx, cx + 1.f, yc, half, rgba(c.colour(ColourProbe{item.cvar, v})));
     }
+    Draw_SetMenuRecolor(recolor);
     const float thumb = fx + 4.f + 72.f * range;
     if (styled)
     {
         p.disc(thumb, yc, 4.75f, glm::vec4{0.06f, 0.05f, 0.04f, 1.f});
         p.disc(thumb, yc, 4.f, mpc::thumb);
+        Draw_SetMenuRecolor(false);
         p.disc(thumb, yc, 2.75f, rgba(c.colour(ColourProbe{item.cvar, value})));
+        Draw_SetMenuRecolor(recolor);
     }
     else
     {
@@ -277,7 +282,9 @@ void drawColourSlider(const Item& item, const ColourRow& c, int x, int y, float 
     }
     // The swatch: the colour the game makes of the settings now (its frame the style's).
     p.rounded(fx + 87.f, fx + 102.f, yc, 5.25f, 1.5f, styled ? mpc::boxBorder : glm::vec4{0.35f, 0.35f, 0.35f, 1.f});
+    Draw_SetMenuRecolor(false);
     p.rect(fx + 88.f, fx + 101.f, yc, 4.25f, rgba(now));
+    Draw_SetMenuRecolor(recolor);
     M_Print(x + colourTextOffset, y, text);
 }
 
