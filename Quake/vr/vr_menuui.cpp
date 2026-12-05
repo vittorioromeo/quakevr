@@ -5072,20 +5072,51 @@ extern "C" int VR_MenuWheelRows(int visible)
 // The main menu's Continue: its save (the level, then the game and how long ago) in a small card right of the row,
 // centred on it (menulayout3, his item 29: the two loose lines beside it looked out of place), the box like the
 // corner's, an accent along its left edge; cut to the content column's right edge (the canvas's without it).
+namespace
+{
+// The card's farthest right: the content column's right edge, the canvas's without it.
+float continueCardEdge()
+{
+    float right = glcanvas.right - 4.f;
+    if (float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+    {
+        right = cx1 - 6.f;
+    }
+    return right;
+}
+
+// At vr_menu_continue_scale (menulayout4, his item 4: ~80%, the full size touched Load Autosave's row below).
+float continueCardScale()
+{
+    return CLAMP(0.5f, vr_menu_continue_scale.value, 1.f);
+}
+} // namespace
+
+// mainmenucaret (his "Yes, fix both" 2026-12-05: the title cut short where the main menu scrolls): where the card from
+// x would end with both lines whole (*full) and how far right it may go (*edge), before it is drawn, so that the main
+// menu places its rows and scrollbar for it. 0: the VR menu style is off (the menu's own two lines instead).
+extern "C" int VR_MenuContinueCardFit(float x, const char* title, const char* detail, float* full, float* edge)
+{
+    if (!styled())
+    {
+        return 0;
+    }
+    const float s = continueCardScale();
+    const int   n = q_max(static_cast<int>(ZA_STRLEN(title)), static_cast<int>(ZA_STRLEN(detail)));
+    *full         = x + 3.f * s + 2.f * 5.f * s + 8.f * s * static_cast<float>(n);
+    *edge         = continueCardEdge();
+    return 1;
+}
+
 extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, const char* detail, float limit)
 {
     if (!styled())
     {
         return -1e9f;
     }
-    float right = glcanvas.right - 4.f;
-    if (float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
-    {
-        right = cx1 - 6.f;
-    }
-    right = za::fmin(right, limit); // (mainmenusect: short of the main menu's scrollbar, when it scrolls)
-    // At vr_menu_continue_scale (menulayout4, his item 4: ~80%, the full size touched Load Autosave's row below).
-    const float s    = CLAMP(0.5f, vr_menu_continue_scale.value, 1.f);
+    // (mainmenusect: short of the main menu's scrollbar, when it scrolls)
+    const float right = za::fmin(continueCardEdge(), limit);
+    const float s     = continueCardScale();
     const float size = 8.f * s, pad = 5.f * s, step = 10.f * s, accent = 3.f * s;
     const int   room = static_cast<int>((right - x - 2.f * pad - accent) / size);
     if (room < 8)
