@@ -15,7 +15,7 @@ inline constexpr Tunable vr_grass_bend_player{"vr_grass_bend_player", "20", tuna
 inline constexpr Tunable vr_grass_bend_monster{"vr_grass_bend_monster", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_grass_bend_prop{"vr_grass_bend_prop", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_grass_bend_projectile{"vr_grass_bend_projectile", "20", tunableValue("20")};
-inline constexpr Tunable vr_grass_recover{"vr_grass_recover", "1.8", tunableValue("1.8")};
+inline constexpr Tunable vr_grass_recover{"vr_grass_recover", "1.2", tunableValue("1.2")};
 inline constexpr Tunable vr_grass_spring{"vr_grass_spring", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_grass_bend_root{"vr_grass_bend_root", "0.75", tunableValue("0.75")};
 inline constexpr Tunable vr_grass_crush{"vr_grass_crush", "75", tunableValue("75")};
@@ -27,9 +27,9 @@ inline constexpr Tunable vr_grass_hand_held{"vr_grass_hand_held", "1", tunableVa
 inline constexpr Tunable vr_grass_hand_push{"vr_grass_hand_push", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_hand_crush{"vr_grass_hand_crush", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_grass_hand_wake{"vr_grass_hand_wake", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_blast{"vr_grass_blast", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_blast_radius{"vr_grass_blast_radius", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_blast_time{"vr_grass_blast_time", "1.4", tunableValue("1.4")};
+inline constexpr Tunable vr_grass_blast{"vr_grass_blast", "0.2", tunableValue("0.2")};
+inline constexpr Tunable vr_grass_blast_radius{"vr_grass_blast_radius", "0.25", tunableValue("0.25")};
+inline constexpr Tunable vr_grass_blast_time{"vr_grass_blast_time", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_grass_gust{"vr_grass_gust", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_blade_width{"vr_grass_blade_width", "4.75", tunableValue("4.75")};
 inline constexpr Tunable vr_grass_blade_min{"vr_grass_blade_min", "8", tunableValue("8")};
@@ -72,7 +72,7 @@ inline constexpr Tunable vr_grass_cut_clip_life{"vr_grass_cut_clip_life", "5", t
 inline constexpr Tunable vr_grass_cut_regrow{"vr_grass_cut_regrow", "0", tunableValue("0")};
 inline constexpr Tunable vr_grass_cut_flat{"vr_grass_cut_flat", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_cut_flat_height{"vr_grass_cut_flat_height", "5", tunableValue("5")};
-inline constexpr Tunable vr_grass_cut_shot{"vr_grass_cut_shot", "0.3", tunableValue("0.3")};
+inline constexpr Tunable vr_grass_cut_shot{"vr_grass_cut_shot", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_cut_sound{"vr_grass_cut_sound", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_grass_sound_volume{"vr_grass_sound_volume", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_sound_player{"vr_grass_sound_player", "1", tunableValue("1")};
