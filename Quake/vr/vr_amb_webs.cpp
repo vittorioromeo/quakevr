@@ -2854,6 +2854,10 @@ void testFrame()
                 glm::vec3 at, ang;
                 viewOf(st.webs[static_cast<za::SizeT>(test.web)], at, ang);
                 Cbuf_AddText(va("setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
+                // (cutburn2: the teleport is no walk through the webs from this frame on, not only from Cut's first:
+                // the body's sweep from the walk's end to here went through this very web on e1m1 and e4m1, now that
+                // each web lies on its own triangle's plane)
+                st.lastPlayer = false;
             }
             testGo(test.web >= 0 ? Step::Cut : Step::BurnGo);
             return;
