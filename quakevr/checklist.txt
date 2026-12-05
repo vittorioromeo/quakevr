@@ -137,6 +137,8 @@ In the VR Calibration room, turn right: the Calibrations panel. Point a laser at
 In the tutorial's first room, the LESSON 1 board shows your controller's stick icon before "left thumbstick" and "right thumbstick" (and the stick-click icon before "To run"), the same icons as the bindings reminder in the menu; the tips that name a trigger, grip or button show its icon too. {tags:vr} {test:tutorial_lesson1}
 ## The headset
 On a Steam Frame (or streaming to one), the controllers get their own buttons: A and B on the right, the left d-pad's down and up as X and Y, the left view button or the right menu button opens the menu. {tags:vr,menus} {test:hub_start}
+VR: with the Spectator Camera on and Third Person on (Graphics > Recording), the desktop window shows you from behind and over the shoulder while the headset stays first person; walk, snap turn and back into a wall: it follows smoothly, swings round on the turn and never shows the inside of a wall. {tags:vr,recording} {test:spectator_third}
+VR: open the menu with the Spectator Camera on: its preview sits right of the bindings reminder (not over it) and a bit larger, with 3rd Person, FOV, HUD and Clean buttons above it that each work with the laser; on Graphics > Recording the reminder steps aside and the preview takes its corner. {tags:vr,recording} {test:spectator_third}
 
 [9. VR: Body, locomotion and climbing]
 ## Arm-Swing Sprint
