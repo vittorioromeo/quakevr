@@ -4228,10 +4228,12 @@ void testPlaced()
     {
         // No slots (grassv2): 160 crushing bodies at once, 40 units apart behind you out to 900 units, each holds its
         // crush (the emitter slots kept 64, the crushers 40; a ragdoll is 8 or more).
-        constexpr int   GRID     = 160;
-        const glm::vec3 behind   = glm::vec3{feet.x - 300.f, feet.y, feet.z};
-        int             holding  = 0;
-        float           farthest = 0.f;
+        constexpr int   GRID            = 160;
+        const glm::vec3 behind          = glm::vec3{feet.x - 300.f, feet.y, feet.z};
+        int             holding         = 0;
+        float           farthest        = 0.f;
+        int             firstShort      = -1; // (on failure: the first one short of its crush, what its texel holds)
+        float           firstShortCrush = 0.f, firstShortAge = 0.f;
         for (int i = 0; i < GRID; ++i)
         {
             const glm::vec3 at = behind +
@@ -4242,18 +4244,29 @@ void testPlaced()
         {
             const glm::vec3 at = behind +
                                  glm::vec3{-40.f * static_cast<float>(i % 16), 40.f * static_cast<float>(i / 16) - 200.f, 0.f};
-            if (bendmap::read(at, 0.f).crush > 0.99f)
+            const bendmap::Texel t = bendmap::read(at, 0.f);
+            if (t.crush > 0.99f)
             {
                 ++holding;
                 farthest = za::max(farthest, glm::length(glm::vec2{at - feet}));
             }
+            else if (firstShort < 0)
+            {
+                firstShort      = i;
+                firstShortCrush = t.crush;
+                firstShortAge   = t.age;
+            }
         }
         testCheck(holding == GRID,
-                  va("%s: %d crushing bodies at once all hold their crush (%d; the farthest %.0f u away; no slots)",
+                  va("%s: %d crushing bodies at once all hold their crush (%d; the farthest %.0f u away; no slots; the first "
+                     "short %d: crush %.2f age %.3f)",
                      map,
                      GRID,
                      holding,
-                     farthest));
+                     farthest,
+                     firstShort,
+                     static_cast<double>(firstShortCrush),
+                     static_cast<double>(firstShortAge)));
     }
     // A rocket's blast at the feet: its ring bends the blades it reaches.
     addImpulse(feet, 180.f, 1.8f);

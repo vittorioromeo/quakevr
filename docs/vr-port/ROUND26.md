@@ -24612,7 +24612,8 @@ His report: crushed tufts under a few ragdolls in e1m1 flickered every frame ins
   sends nothing new). A tie of crush takes the lower bottom (order-independent). A circle slower than 3 u/s is still
   (STILL_SPEED: no lean to where it creeps, the same key; a resting ragdoll's speed flickers under 2 u/s). The recent
   table is two-way, 4096 slots (1024 one-way: a pile's ~100 circles nearly always had a colliding pair, each splatted
-  every frame, pulling the whole pile in). Outside a frame (vr_grass_test's direct splats) a shape resolves at once.
+  every frame, pulling the whole pile in), emptied with the map (clearAll: a map loaded again at the same clock found
+  its circles still there and skipped them). Outside a frame (vr_grass_test's direct splats) a shape resolves at once.
 - **vr_grass_bendwatch [frames] [radius] [print]** (Debug > Grass: Watch Still Bodies' Grass): once every physics body
   within the radius lies still (under 2 u/s for 36 frames), the blade under each is watched: its moves (> 0.5 deg a
   frame), back-and-forths (a move one way then the other the next frame: jitter) and the worst blade's last angles;

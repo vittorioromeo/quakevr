@@ -256,6 +256,13 @@ void clearAll()
     {
         d = 0;
     }
+    // (nothing holds now: no circle may be skipped as still on what it wrote before; a map loaded again at the same
+    // clock, as vr_grass_test's second e1m3, found its circles' keys there and skipped them all)
+    for (za::SizeT i = 0; i < RECENT; ++i)
+    {
+        map.recentKey[i]  = 0;
+        map.recentTime[i] = -1e9f;
+    }
     uploadRect(0, 0, SIZE, SIZE);
 }
 
