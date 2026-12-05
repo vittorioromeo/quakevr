@@ -24480,3 +24480,18 @@ Continues "ropecut2" above (its Open list).
   was not built for a side-by-side (the rules: only when a targeted test fails); next's numbers are ropecut2's above.
 - **Open**: the catch rate is 2-3 a run (the check wants 2): most misses are the chain swung 50-130 units away by the
   time the regrab delay ends. The cap is a hard height: a swing pumped right up to it stops rising abruptly.
+
+## cltidy7: the day's checklist lines sorted, a scene for every line (branch agent/cltidy7, 2026-12-05)
+
+His words: "tidy up the checklist and ensure every item has a straightforward test scenario that I can easily use to
+provide feedback". quakevr/checklist.txt: 198 item lines (47 unsorted) down to 194 (Flat-screen 86, VR 108); counts per
+section, the summary for him and the lines without a scene of their own at the top of archive/CHECKLIST_REORG.md, every
+original line's fate in the questi tree's scratch/cltidy7_table.txt.
+- Sorted the 47 lines; a new "Ambient" sub-heading beside Grass (flat section 2), Grass and Ambient in the VR session's
+  section 8 (renamed "Start-up, calibration, menus and graphics"); 4 lines merged into 3 (the stale Tunables grass-shadows
+  line into the Options one), 9 reworded "load the scene, do X: expect Z (tweak W)"; the 20 voice-noted and 4 failed
+  lines word for word; 0 ticked lines to retire.
+- New scenes: flatzoom, e1m1_fresh, vrstart_lake_floor, fall_stab, rigstudio_xbow, ad_xbow_grip_editor (runall OK in
+  the VR mock and under -flatscreenmode; rigstudio_xbow opens only flat, as the Rig Studio does).
+- vr_grass_shadows: Off by default on Quest standalone (`#ifdef __ANDROID__`, vr_cvars.inc), Flashlight elsewhere.
+- Checks: checklist_tests_check 567/0 (was 553/20), checklist_fold_check 45/0, vr_menu_path_check 0 missing.

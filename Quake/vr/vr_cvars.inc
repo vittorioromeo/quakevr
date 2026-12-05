@@ -2995,7 +2995,14 @@ QVR_CVAR(vr_grass_sound_debug, "0", CVAR_NONE)               // 1: each grass so
 QVR_CVAR(vr_amb_shafts, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE) // light shafts: beams under sky openings, spot lights' cones, glows round torches and over lava (Low: the sky's only; High: also the dynamic lights')
 QVR_CVAR(vr_amb_motes, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE)  // dust motes drifting in the light (shafts, your torch's beam, round lamps), ash near fire, lava and after explosions
 #undef QVR_AMB_SHAFTS_DEFAULT
-QVR_CVAR(vr_grass_shadows, "1", CVAR_ARCHIVE)                // grassshade2: the grass casts shadows: 0 Off, 1 your flashlight's, 2 every shadowed dynamic light's (experimental; Debug > Tunables > Grass: radius, blades, lights)
+// cltidy7 (his ask 2026-12-05): Off on Quest standalone (mobile GPU headroom), Flashlight elsewhere.
+#ifdef __ANDROID__
+#define QVR_GRASS_SHADOWS_DEFAULT "0"
+#else
+#define QVR_GRASS_SHADOWS_DEFAULT "1"
+#endif
+QVR_CVAR(vr_grass_shadows, QVR_GRASS_SHADOWS_DEFAULT, CVAR_ARCHIVE) // grassshade2: the grass casts shadows: 0 Off, 1 your flashlight's, 2 every shadowed dynamic light's (experimental; Debug > Tunables > Grass: radius, blades, lights; Off on Quest standalone)
+#undef QVR_GRASS_SHADOWS_DEFAULT
 #ifdef __ANDROID__
 #define QVR_GRASS_GROUT_DEFAULT "0"
 #else

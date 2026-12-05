@@ -1,0 +1,12 @@
+# fall_stab: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy7: the fallstick lines'
+# scene (ROUND26 fallstick): you at the test hall platform's lip with a sword, an elite grunt (tougher) on the floor
+# below just past the lip, to drop on point down.
+title A sword drop: you on the test hall platform's lip, a tough grunt below
+map vrtesthall
+start 430 430 216 180
+god
+notarget
+give "Knight's Sword" main
+spawn "Grunt" 175 0
+cmd vr_attr_set elite 1
+hint Hold the sword point down and step off the lip onto the grunt below without pushing your hand down: the blade stabs in and sticks, you land beside him (never inside him) and he collapses onto his back or side. Keep hold as he goes down, then pull straight back along the blade: it slides out and he stays down.
