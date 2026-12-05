@@ -772,6 +772,24 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
     return static_cast<int>(state.kinds.size() - 1);
 }
 
+// Whether texture tx's kind is turf, read only (gemrev 1.1): its state.kinds entry, else textureKindIndex's own rules
+// for turf (a Grass mark, or an Auto mark and a grass name), which never need the grout grid. For the frame's queries
+// (densityAt from the step sounds): no state.kinds entry added (a reference into it held by a caller stays valid) and
+// no grout mask made (an image read and filtered on the main thread) for a texture the build never indexed.
+[[nodiscard]] bool isTurfTexture(const texture_t* tx)
+{
+    for (const TextureKind& k : state.kinds)
+    {
+        if (k.tex == tx)
+        {
+            return k.kind == SurfaceKind::LandGrass;
+        }
+    }
+    const TextureMark* m    = findMark(tx->name);
+    const Mark         mark = m ? m->kind : Mark::Auto;
+    return mark == Mark::Grass || (mark == Mark::Auto && classifyTextureName(tx->name) == SurfaceKind::LandGrass);
+}
+
 // Samples the surface's underlying 8-bit BSP miptex texel RGB (in 0..1) directly from (texture_t + 1) via d_8to24table.
 // 100% CPU, zero I/O, GLES3 safe. Returns false if texel memory is unavailable.
 [[nodiscard]] bool sampleSurfaceTexel(const qmodel_t* model, const msurface_t* surf, const glm::vec3& pos, glm::vec3& outRgb)
@@ -1067,6 +1085,18 @@ void releaseGpuBuffers()
     state.hasLandSample         = false;
     state.hasWaterSample        = false;
     state.hasGroutSample        = false;
+}
+
+// The build's index of the map's faces and texture kinds dropped (gemrev 1.2): a kind's texture_t lives in its map's
+// hunk, freed at the next map, so none is kept past a build's own map (vr_grass off at a map's start, shutdown).
+void releaseWorldIndex()
+{
+    grassIndex.faces.clear();
+    grassIndex.faces.shrinkToFit();
+    grassIndex.chunkFaces.clear();
+    grassIndex.keys.clear();
+    state.kinds.clear();
+    state.kindsModel = nullptr;
 }
 
 // A point's leaf 2 units over the floor: usable (not solid, lava, slime or sky), and water or not.
@@ -1916,10 +1946,7 @@ void buildForWorld(const qmodel_t* model)
 {
     const double t0 = Sys_DoubleTime();
     releaseGpuBuffers();
-    grassIndex.faces.clear();
-    grassIndex.chunkFaces.clear();
-    grassIndex.keys.clear();
-    state.kinds.clear(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
+    releaseWorldIndex(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
     state.kindsModel    = model;
     state.groutBlades   = 0;
     state.groutSurfaces = 0;
@@ -5642,7 +5669,8 @@ void testFrame()
     {
         return;
     }
-    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel;
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel && cl.viewentity > 0 &&
+                        cl.viewentity < cl.num_entities;
     if (++grassTest.frames > TEST_GIVE_UP)
     {
         if (grassTest.kind == TestKind::Test)
@@ -5668,9 +5696,11 @@ void testFrame()
         }
         case TestPhase::Placed:
         {
-            const entity_t& pe = cl_entities[cl.viewentity];
-            const glm::vec2 d{pe.origin[0] - grassTest.target.x, pe.origin[1] - grassTest.target.y};
-            grassTest.settled = (inGame && glm::dot(d, d) < 48.f * 48.f) ? grassTest.settled + 1 : 0;
+            // (the player's entity read only in game: cl.viewentity checked first; gemrev low)
+            const entity_t* pe = inGame ? &cl_entities[cl.viewentity] : nullptr;
+            const glm::vec2 d  = pe ? glm::vec2{pe->origin[0] - grassTest.target.x, pe->origin[1] - grassTest.target.y}
+                                    : glm::vec2{1e9f};
+            grassTest.settled  = (pe && glm::dot(d, d) < 48.f * 48.f) ? grassTest.settled + 1 : 0;
             if (grassTest.settled == TEST_SETTLE_FRAMES)
             {
                 // There: the next draws counted on the GPU (the blades' samples kept in the eye image).
@@ -5962,6 +5992,7 @@ void prepare()
     if (vr_grass.value == 0.f)
     {
         releaseGpuBuffers();
+        releaseWorldIndex();
         state.builtModel    = nullptr;
         state.builtWorldGen = -1;
         state.builtDensity  = -1.f;
@@ -5973,10 +6004,18 @@ void prepare()
 void shutdown()
 {
     releaseGpuBuffers();
+    releaseWorldIndex();
     if (state.probeQueries[0])
     {
         GL_DeleteQueriesFunc(4, state.probeQueries);
         state.probeQueries[0] = 0;
+    }
+    if (shadowBench.queries[0])
+    {
+        // (gemrev medium 1: the bench's timer queries are the old GL context's; made again at its next measure)
+        GL_DeleteQueriesFunc(SHADOW_QUERIES, shadowBench.queries);
+        ZA_MEMSET(shadowBench.queries, 0, sizeof(shadowBench.queries));
+        shadowBench.used = 0;
     }
     state.probeFrames   = 0;
     state.builtModel    = nullptr;
@@ -6024,9 +6063,7 @@ static constexpr float BURNT_SOUND_DROP = 0.6f; // a fully burnt cell's grass: 4
     {
         return false;
     }
-    const int k = textureKindIndex(tx);
-    return k >= 0 && static_cast<za::SizeT>(k) < state.kinds.size() &&
-           state.kinds[static_cast<za::SizeT>(k)].kind == SurfaceKind::LandGrass;
+    return isTurfTexture(tx);
 }
 
 // densityAt's body; `cover` false: without turfUncovered (the sweep's count of what it silences).
@@ -6056,12 +6093,12 @@ static constexpr float BURNT_SOUND_DROP = 0.6f; // a fully burnt cell's grass: 4
         {
             continue;
         }
-        const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
         // (turf only: a tiled floor's few grout weeds are not grass to walk through)
         if (f.kind == SurfaceKind::LandGrass && (!cover || turfUncovered(p, floor.z)))
         {
-            const float band = kindBand(tk);
-            most             = za::max(most, tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f));
+            const TextureKind& tk   = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+            const float        band = kindBand(tk);
+            most = za::max(most, tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f));
         }
     }
     if (most > 0.f)
@@ -6376,8 +6413,9 @@ void draw()
     {
         if (!state.chunks.empty() || state.builtModel)
         {
-            // Off: nothing kept (its buffer freed now, not at the next map).
+            // Off: nothing kept (its buffer and index freed now, not at the next map).
             releaseGpuBuffers();
+            releaseWorldIndex();
             state.builtModel    = nullptr;
             state.builtWorldGen = -1;
         }
