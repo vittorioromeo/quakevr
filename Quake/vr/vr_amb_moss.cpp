@@ -245,6 +245,7 @@ struct State
     GLuint gpuQuery{0};
     bool   gpuPending{false};
     double gpuMs{0.0};
+    double stallMs{0.0}; // (the bench's wait for the last timer query: left out of its CPU time)
     int    gpuSamples{0};
     GLuint anyQuery{0};
     int    probeFrames{0};
@@ -2201,8 +2202,10 @@ void draw()
         }
         else if (state.gpuPending)
         {
-            GLuint ns = 0;
+            GLuint       ns = 0;
+            const double w0 = Sys_DoubleTime();
             GL_GetQueryObjectuivFunc(state.gpuQuery, GL_QUERY_RESULT, &ns);
+            state.stallMs = (Sys_DoubleTime() - w0) * 1000.0;
             state.gpuMs += static_cast<double>(ns) * 1e-6;
             ++state.gpuSamples;
             state.gpuPending = false;
@@ -2279,7 +2282,8 @@ void draw()
     state.stats.drawnChunks  = chunks;
     state.stats.drawnStrands = strands;
     state.stats.drawMs       = (Sys_DoubleTime() - t1) * 1000.0;
-    benchFrame((Sys_DoubleTime() - t0) * 1000.0);
+    benchFrame((Sys_DoubleTime() - t0) * 1000.0 - state.stallMs);
+    state.stallMs = 0.0;
 }
 
 const char* pageLine(const int line)
