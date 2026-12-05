@@ -64,6 +64,36 @@ constexpr float bladeDeep = 0.25f;
     return hit;
 }
 
+// fallstick (6): the hosts going down under a fall's stab (QC vr_embedhold's collapse window: ragdollBladeWindow) and
+// until when (sv.time). With vr_embed_blade_collide 2 a capsule is on only meanwhile: the other embeds keep none.
+struct BladeWindow
+{
+    int    num   = 0;
+    double until = -1.0;
+};
+constexpr int    bladeWindowSlots = 8;
+constexpr double bladeWindowMost  = 10.0; // s: a window longer than this is a past map's
+// seat-shared: server state (the host edicts going down under a fall's stab), not a player's
+za::Array<BladeWindow, bladeWindowSlots> bladeWindows{};
+
+// Whether edict `num`'s ragdoll may have blade capsules now (vr_embed_blade_collide 0 none, 1 always, 2 in a window).
+[[nodiscard]] bool bladeAllowed(int num)
+{
+    const float mode = vr_embed_blade_collide.value;
+    if (mode == 0.f || mode == 1.f)
+    {
+        return mode != 0.f;
+    }
+    for (const BladeWindow& w : bladeWindows)
+    {
+        if (w.num == num && sv.qcvm.time < w.until && w.until - sv.qcvm.time <= bladeWindowMost)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 [[nodiscard]] bool bladeOn(const RagdollBodies& r, int i)
 {
     const za::SizeT s = static_cast<za::SizeT>(i);
@@ -132,12 +162,13 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent)
         {
             continue;
         }
-        const bool on = bladeOn(r, i);
-        if (on && stillIn(r.bladeEnt[s], ent) && !partCut(r, r.bladePart[s]) && vr_embed_blade_collide.value != 0.f)
+        const bool on      = bladeOn(r, i);
+        const bool allowed = bladeAllowed(r.num);
+        if (on && stillIn(r.bladeEnt[s], ent) && !partCut(r, r.bladePart[s]) && allowed)
         {
             continue;
         }
-        dropBlade(r, i, !on ? "its part gone" : vr_embed_blade_collide.value == 0.f ? "off" : "out of the body");
+        dropBlade(r, i, !on ? "its part gone" : !allowed ? "off or its window over" : "out of the body");
     }
 }
 
@@ -252,7 +283,7 @@ using namespace ::box3d::detail;
 
 bool ragdollBlade(edict_t* host, edict_t* blade, const glm::vec3& entry, const glm::vec3& butt, glm::vec3& keptEntry, glm::vec3& keptButt)
 {
-    if (vr_embed_blade_collide.value == 0.f || !host || !blade || host->free || blade->free)
+    if (!host || !blade || host->free || blade->free || !bladeAllowed(NUM_FOR_EDICT(host)))
     {
         return false;
     }
@@ -393,6 +424,23 @@ bool ragdollBlade(edict_t* host, edict_t* blade, const glm::vec3& entry, const g
             wb.z);
     }
     return false;
+}
+
+void ragdollBladeWindow(int num, float seconds)
+{
+    BladeWindow* slot = &bladeWindows[0];
+    for (BladeWindow& w : bladeWindows)
+    {
+        if (w.num == num || w.until < slot->until)
+        {
+            slot = &w; // (his own, else the oldest)
+        }
+        if (w.num == num)
+        {
+            break;
+        }
+    }
+    *slot = BladeWindow{num, ::sv.qcvm.time + za::max(seconds, 0.f)};
 }
 
 int ragdollBladeShapes(int num, float& lowest)

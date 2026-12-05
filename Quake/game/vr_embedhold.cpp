@@ -16,6 +16,7 @@
 #include "game_ent.h"
 #include "../vr/vr_physics.hpp"
 #include "../vr/vr_axestick.hpp"
+#include "../vr/vr_box3d.hpp"
 #include "../vr/tunables/vr_tunables_embed.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -283,8 +284,8 @@ FallBlow fallBlow;
 float staggerMomentum = 0.0f; // (VR_Embed_Try's blow's momentum, for VR_Embed_Stagger it calls)
 constexpr float fallBlowKeep = 0.5f; // s a blow's momentum is kept for a stick tried late (vr_embed_touch_wait is 0.12)
 constexpr float collapseHiltLever = 16.0f; // units: the hilt back from where it went in, for "away from the hilt"
-// The hosts going down under a fall's stab (collapseUnder) and until when: a hand's hold on the blade gives to his weight
-// meanwhile (VR_Embed_Spring: collapseYield). Not saved: a second's.
+// The hosts going down under a fall's stab (collapseUnder) and until when: a hand's hold on the blade puts no force on
+// him meanwhile (VR_Embed_Spring: collapsing). Not saved: a second's.
 struct Collapse
 {
 	int host = 0;
@@ -293,17 +294,17 @@ struct Collapse
 constexpr int collapseSlots = 8;
 Collapse collapses[collapseSlots];
 
-// How much of his weight a hand's hold on a blade in `h` may bear now (0..: vr_embed_fall_collapse_hold) while he goes
-// down under a fall's stab; -1: not going down (the hold as it is).
-float collapseYield (const Ent h)
+// `h` is going down under a fall's stab now (vr_embed_fall_collapse_time): a hand's hold on its blade puts no force on
+// him meanwhile (VR_Embed_Spring), and his fall turning the blade is no yank.
+bool collapsing (const Ent h)
 {
 	QCPP_VM ();
 	for (const Collapse& c : collapses)
 	{
 		if (c.host == h.ofs () && G->time < c.until)
-			return qbi::max_ (0.0f, qvr::vr_embed_fall_collapse_hold.value);
+			return true;
 	}
-	return -1.0f;
+	return false;
 }
 
 // The momentum (m/s) the blow player `p`'s hand `xHand` stabs `m` with now landed by (0: none, a hand's own).
@@ -316,7 +317,8 @@ float fallMomentum (const Ent p, const float xHand, const Ent m)
 	           : 0.0f;
 }
 
-// `m` going down under a fall's stab from now: the hold yields to his weight for vr_embed_fall_collapse_time.
+// `m` going down under a fall's stab from now: for vr_embed_fall_collapse_time the hold puts no force on him, and the
+// blade stuck in him meets the floor (its capsule: vr_embed_blade_collide 2, box3d::ragdollBladeWindow).
 void noteCollapse (const Ent m)
 {
 	QCPP_VM ();
@@ -328,7 +330,9 @@ void noteCollapse (const Ent m)
 		if (c.host == m.ofs ())
 			break;
 	}
-	*slot = Collapse {m.ofs (), G->time + qbi::max_ (0.0f, qvr::vr_embed_fall_collapse_time.value)};
+	const float window = qbi::max_ (0.0f, qvr::vr_embed_fall_collapse_time.value);
+	*slot = Collapse {m.ofs (), G->time + window};
+	qvr::box3d::ragdollBladeWindow (NUM_FOR_EDICT (m.ed ()), window);
 }
 
 // fallstick (5): a fall's stab (momentum at least vr_embed_fall_collapse_speed) sticking in `m` already down (the
@@ -1878,6 +1882,17 @@ float VR_Embed_Spring (Ent e, Ent p, Ent h, float xIn, float xAxial)
 		ternary_77507 = G->cVR_OffHand;
 	}
 	hand = ternary_77507;
+	// fallstick (6): going down under a fall's stab, the hold puts no force on him: no spring at all (any taken off), so
+	// the collapse's push alone decides where he goes (down, away from the hilt); the blade goes with him and the hand is
+	// carried on it while the arm reaches (VR_Embed_HoldThink's reach rule). When the window ends the hold is taken
+	// afresh where hand and body are then (ragdolltug 12 below: no snap back to where it was).
+	if (collapsing (h))
+	{
+		qc::ragdolltug (h, p, hand, 4.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
+		e.set (&qfields::vr_hold_strain, 0.0f);
+		e.set (&qfields::vr_hold_axial, 0.0f);
+		return G->TRUE_;
+	}
 	// float force = cvar_hget(cvarh_vr_embed_move_axe_force);
 	force = qbi::cvar_hget (G->cvarh_vr_embed_move_axe_force);
 	// if(e.vr_stick_embed == AXESTICK_POINT)
@@ -1922,10 +1937,6 @@ float VR_Embed_Spring (Ent e, Ent p, Ent h, float xIn, float xAxial)
 	force = t0 * ternary_77512;
 	// force = force * max(0, cvar_hget(cvarh_vr_embed_hold_strength)); // (Blade Hold Strength: the player's own, all of it)
 	force = force * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_hold_strength));
-	// fallstick (4): going down under a fall's stab, the hold bears only a share of his weight: he goes down, the blade
-	// with him, and the hand follows it (it can't hold him up on it)
-	if (const float bear = collapseYield (h); bear >= 0.0f)
-		force = qbi::min_ (force, bear * kg * qbi::cvar_hget (G->cvarh_sv_gravity) / qc::VRMetersToUnits ());
 	// if(cvar_hget(cvarh_vr_debug_axestick) >= 3)
 	t0 = qbi::cvar_hget (G->cvarh_vr_debug_axestick) >= 3.0f;
 	if (QI (t0))
@@ -3627,7 +3638,7 @@ float VR_Embed_HoldThink ()
 		t2 = !sprung || across >= qbi::cvar_hget (G->cvarh_vr_embed_hold_yank);
 	}
 	// fallstick (4): going down under a fall's stab, his fall turns it off the hand's axis: not a yank (the hold gives)
-	if (t1 && t2 && collapseYield (E (e)->vr_stick_ent) >= 0.0f)
+	if (t1 && t2 && collapsing (E (e)->vr_stick_ent))
 		t2 = 0.0f;
 	if (t1 && t2)
 	{

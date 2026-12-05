@@ -553,6 +553,9 @@ bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet)
                                 const glm::vec3& butt,
                                 glm::vec3&       keptEntry,
                                 glm::vec3&       keptButt);
+// fallstick (6): edict `num` goes down under a fall's stab for `seconds` from now (QC vr_embedhold's collapse window):
+// with vr_embed_blade_collide 2 (the default) a blade capsule is made on his ragdoll only meanwhile, and taken off after.
+void ragdollBladeWindow(int num, float seconds);
 // Tests: how many blade capsules edict `num`'s ragdoll has, and the lowest point of them (units; 0 none).
 [[nodiscard]] int ragdollBladeShapes(int num, float& lowest);
 // Whether hand point `at` (units) is within vr_ragdoll_grab_reach of a limb of edict `num`'s ragdoll (a hand touching it).
