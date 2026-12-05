@@ -5,7 +5,7 @@ mp dm
 map dm3
 start 632 -648 88 0
 god
-bot passive 128 0
-bot passive 128 56
-bot passive 128 -56
+bot passive 128 40
+bot passive 96 0
+bot passive 128 -40
 hint Each bot's shirt and trousers are hue-shifted to his own colour (seams and worn patches kept); kill one: his dead body keeps it. Advanced Settings > HUD and Menus > Colours > Clothes in Your Colour off: your own clothes as before.

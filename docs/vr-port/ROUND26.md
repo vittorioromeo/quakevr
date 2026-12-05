@@ -27028,3 +27028,22 @@ fix disabled (same probe): 16/20, every hipfire and zoom-only case FAILs (1.12-1
 sighted ones pass either way. Strips: scratch/hipcrouch_before.png, _after.png (hipfire shotgun, frames 12-30 of the
 crouch, every other frame). In the gun's quarter, the difference between tiles is 3.4-3.9 before around the share's 0.81,
 2.3-3.4 after, falling to 0.8 at the end.
+
+## cltidy10: checklist tidy before a flat-screen and a VR session (branch agent/cltidy10, 2026-12-06)
+
+His words: "Please tidy up checklist, I will do both a flatscreen and VR test session". Full notes at the top of
+docs/vr-port/archive/CHECKLIST_REORG.md.
+- The 24 unsorted lines (from beta9notes .. propshadow) sorted: Flat-screen session 78 lines, VR session 107 (186 -> 185).
+  8 new sub-headings (menus' rows, the tutorial's keycaps, the Next Run panel, a reload into a map change, crouching with
+  a gun, elites, clothes and team colours, shadows), 7 empty ones left out; the revolver spin's 6 VR lines under one
+  sub-heading; the ropes demo's pump-swing line under "Ropes and chains"; the Colour row line out of Ambient.
+- keycaps' line merged into keycaps2's (no glow); 14 lines reworded "load the scene, do X: expect Y"; the 3 lines without a
+  scene (clothes, team colours, hipfire crouch) have one now. 8 new scenes: tutorial_lesson6, flat_reload_exit,
+  flat_crouch_guns, amb_flies_remove, armourstudio_adknights, mp_dm_clothes, mp_tdm_clothes, vrstart_tower_rope; each
+  SCNRUN OK under -flatscreenmode and in the VR mock (mp_dm_clothes' bots moved off dm3's wall first); tutorial_lesson1's
+  hint updated for keycaps.
+- Checks: checklist_tests_check 543/0 (was 529/9), checklist_fold_check 45/0, vr_scenario validate 0 errors / 0 missing
+  tags; checklist_fails 3 open, the same 3 (the ropes demo's chain); the 39 ticked-or-noted lines word for word;
+  cl_retire_ticks --dry 0 retired. vr_menu_path_check (vrcalibration) printed "0 found, 0 missing", the same with the map
+  loaded: no menu row changed here, so not chased (one line for the coordinator: the check finds no {menu:} tokens in
+  the base's vrcalibration). Table of every original line: scratch/cltidy10_table.txt.
