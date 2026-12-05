@@ -269,6 +269,7 @@
 #include "vr_grass.hpp"
 #include "vr_amb_fx.hpp"
 #include "vr_amb_flies.hpp"
+#include "vr_pushfloat_test.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_amb_shafts.hpp"
 #include "vr_amb_moss.hpp"
@@ -2755,6 +2756,7 @@ extern "C" void VR_Init()
     ambfx::init();     // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
     ambwebs::init();   // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
     ambflies::init();  // vr_amb_flies_test (vr_amb_flies.cpp)
+    pushfloat::init(); // vr_push_float_test (vr_pushfloat_test.cpp)
     ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
     ambmoss::init();
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
@@ -3740,6 +3742,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::ambfx::testFrame();        // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
     qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
     qvr::ambflies::testFrame();     // vr_amb_flies_test's steps (vr_amb_flies.cpp)
+    qvr::pushfloat::testFrame();    // vr_push_float_test's steps (vr_pushfloat_test.cpp)
     qvr::ambmoss::testFrame();      // vr_moss_test's steps (vr_amb_moss.cpp)
     qvr::savefx::testFrame();       // vr_savefx_test's steps (vr_savefx.cpp)
     qvr::mapinstall::poll();        // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)

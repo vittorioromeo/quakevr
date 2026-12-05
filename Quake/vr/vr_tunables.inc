@@ -3766,6 +3766,7 @@ QVR_TUNABLE(vr_amb_flies_count, "2") // flies: a swarm's flies, times (Low 5, Me
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
 QVR_TUNABLE(vr_amb_flies_size, "5.25") // units: a fly's size (a dark speck)
 QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
+QVR_TUNABLE(vr_amb_flies_height, "6") // units: the flies buzz this far above the body's top (a ragdoll's bones, a gib's box: ambfix3), landing on it now and then
 QVR_TUNABLE(vr_amb_flies_speed, "1") // flies: how fast they buzz about, times
 QVR_TUNABLE(vr_amb_flies_scatter, "56") // units: something moving this near a swarm's body (you, your hands, a monster, a shot), or the body hit, scatters its flies
 QVR_TUNABLE(vr_amb_flies_settle, "4") // s: scattered flies come back and settle again after this

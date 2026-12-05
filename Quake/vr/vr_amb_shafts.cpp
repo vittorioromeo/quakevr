@@ -163,6 +163,7 @@ struct State
     int                frame{-1};
     AshSite            ash[MAX_ASH_SITES];
     float              dlightDie[MAX_DLIGHTS]{};
+    int                ashMade{0}; // ash sites made since the map (ambfix3: the test's count)
     GLuint             query{0};
     int                probeViews{0};
     za::U64            probeSamples{0};
@@ -175,6 +176,7 @@ struct State
     float          savedShafts{0.f}, savedMotes{0.f};
     float          sweepBeam{0.f}, sweepBeamOld{0.f}, sweepStill{0.f}; // (the speed checks: the most mean seen)
     int            sweepLit{0}, sweepOldLit{0}, sweepStillLit{0};
+    int            ashAtTorch{0}, ashAtBlast{0}; // (ambfix3: ash sites made before the torch lit, before a blast)
     za::U64        testHash{0};
     testkit::Tally tally;
     char           testMap[64]{};
@@ -1161,7 +1163,12 @@ void frameUpdate()
             state.dlightDie[i] = 0.f;
             continue;
         }
-        const bool fresh   = state.dlightDie[i] != dl.die;
+        // ambfix3: an explosion's light is new in its slot (not alive the frame before) and lives a while (Quake's 0.5
+        // s). A light renewed every frame (your torch's: its die moves on each frame; a rocket's, a powerup's glow, a
+        // muzzle flash: 0.1 s at most) is not one: it made a fresh ash site, reseeded, every frame, so the flakes round
+        // your lit torch jumped about as fast-flickering dark specks (his flat notes e1m1 15-44-23, 16-24-21).
+        const bool fresh   = state.dlightDie[i] == 0.f && dl.die - static_cast<float>(cl.time) >= 0.25f &&
+                             !flashlight::ownsLight(dl.key);
         state.dlightDie[i] = dl.die;
         if (fresh && dl.radius >= EXPLOSION_RADIUS && life > 0.f)
         {
@@ -1174,6 +1181,7 @@ void frameUpdate()
                 }
             }
             state.ash[slot] = AshSite{vec(dl.origin), now};
+            ++state.ashMade;
         }
         // High: a glow round each dynamic light (yours: your torch's beam is its own).
         if (lvl >= 3 && vr_amb_shafts_dlights.value != 0.f &&
@@ -1864,7 +1872,8 @@ void testFrame()
             else
             {
                 Cbuf_InsertText("vr_flashlight 1\nvr_flashlight_toggle\n");
-                state.testStep = TestBeamView;
+                state.ashAtTorch = state.ashMade;
+                state.testStep   = TestBeamView;
             }
             state.testWait = 0;
             break;
@@ -1881,8 +1890,9 @@ void testFrame()
             testCheck(state.stats.drawnSources > 0, "no glow drawn beside a torch");
             testCheck(motes::lastAsh() > 0, "no ash near a torch");
             Cbuf_InsertText("vr_flashlight 1\nvr_flashlight_toggle\n");
-            state.testStep = TestBeamView;
-            state.testWait = 0;
+            state.ashAtTorch = state.ashMade;
+            state.testStep   = TestBeamView;
+            state.testWait   = 0;
             break;
         case TestBeamView:
         {
@@ -1906,6 +1916,20 @@ void testFrame()
             }
             testCheck(lit, "your torch did not light");
             testCheck(beamVolume, "no lit volume in your torch's beam");
+            // ambfix3: your lit torch's light is renewed every frame: no explosion, so no ash (each frame's fresh
+            // site was the fast-flickering dark specks in the beam); a blast's light, new and lasting, still makes it.
+            Con_Printf("%s: ash sites made while your torch lit: %d\n", TEST_NAME, state.ashMade - state.ashAtTorch);
+            testCheck(state.ashMade == state.ashAtTorch, "your lit torch makes ash (explosion sites) every frame");
+            if (dlight_t* blast = CL_AllocDlight(0))
+            {
+                blast->origin[0] = lens.x + dir.x * 96.f;
+                blast->origin[1] = lens.y + dir.y * 96.f;
+                blast->origin[2] = lens.z + dir.z * 96.f;
+                blast->radius    = 350.f; // (Quake's TE_EXPLOSION light: 350, 0.5 s, decaying 300 a second)
+                blast->die       = static_cast<float>(cl.time) + 0.5f;
+                blast->decay     = 300.f;
+            }
+            state.ashAtBlast = state.ashMade;
             // gemrev 6: the beam at its longest aimed diagonally (35 degrees up, 45 across) still gets its motes
             {
                 const float     tanA = za::sqrt(za::max(0.f, 1.f - cosOuter * cosOuter)) / za::max(0.1f, cosOuter);
@@ -1957,6 +1981,8 @@ void testFrame()
                     state.sweepOldLit);
                 testCheck(state.sweepLit > 0, "no lit motes in your torch's beam while turning");
                 testCheck(state.sweepBeam < 12.f, "your torch's motes race (over 12 u/s) while you turn");
+                Con_Printf("%s: ash sites made by a blast's light: %d\n", TEST_NAME, state.ashMade - state.ashAtBlast);
+                testCheck(state.ashMade - state.ashAtBlast == 1, "a blast's light makes one ash site");
                 Cbuf_InsertText("vr_flashlight_toggle\n");
                 state.testStep = TestStill;
             }
