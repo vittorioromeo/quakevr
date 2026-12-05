@@ -79,6 +79,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Floor.hpp"
+#include "tunables/vr_tunables_amb.hpp"
 #include "Zancle/Math/Log.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -106,6 +107,18 @@ NearLimits nearLimits()
     const float cm   = units::metresToUnits() * 0.01f;
     const float cull = za::max(0.f, vr_particle_near_cull.value) * cm;
     return {cull, za::max(cull, za::max(0.f, vr_particle_near_fade.value) * cm)};
+}
+
+Flicker flicker()
+{
+    if (vr_amb_ember_flicker.value == 0.f)
+    {
+        return {0.f, 0.f};
+    }
+    // The game's clock (cl.time: still while paused, the same in every view); wrapped where every wave turns whole.
+    const double cycles = cl.time * za::max(0.0, static_cast<double>(vr_amb_ember_flicker_rate.value));
+    return {static_cast<float>(cycles - 4096.0 * za::floor(cycles / 4096.0)),
+            za::clamp(vr_amb_ember_flicker_depth.value, 0.f, 1.f)};
 }
 
 namespace detail
@@ -1852,7 +1865,17 @@ void fillInstances()
             q.flat   = p.flat ? 1.f : 0.f;
             q.cell   = cellTrim[p.cell] ? static_cast<float>(p.cell) : -1.f;
             q.kind   = static_cast<float>(p.cell);
-            q.pad    = 0.f; // (flags.w: the shader skips retro textures; none does since the shore's spray, round 23)
+            // flags.w: > 0.5 the shader skips retro textures (none does since the shore's spray, round 23); < 0 it
+            // flickers (Particle::flicker): -(its depth in 255ths + a phase 0..1 from its death time).
+            if (p.flicker)
+            {
+                const double ph = p.die * 0.618034;
+                q.pad = -(static_cast<float>(p.flicker) + za::min(static_cast<float>(ph - za::floor(ph)), 0.998f));
+            }
+            else
+            {
+                q.pad = 0.f;
+            }
             trim |= cellTrim[p.cell];
         }
         instanceChunks[begin / step] = {lo, hi, lyingHere, trim};

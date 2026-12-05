@@ -6138,6 +6138,9 @@ vr_amb_ember_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_ember_rise|2|Tunables|Rise|Advanced Settings > Debug > Tunables > Rise
 vr_amb_ember_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
 vr_amb_ember_hue|2|Tunables|Colour|Advanced Settings > Debug > Tunables > Colour
+vr_amb_ember_flicker|2|Tunables|Flicker|Advanced Settings > Debug > Tunables > Flicker
+vr_amb_ember_flicker_rate|2|Tunables|Flicker: Rate|Advanced Settings > Debug > Tunables > Flicker: Rate
+vr_amb_ember_flicker_depth|2|Tunables|Flicker: Depth|Advanced Settings > Debug > Tunables > Flicker: Depth
 vr_amb_ember_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_amb_steam_grates|2|Tunables|From Grates and Vents|Advanced Settings > Debug > Tunables > From Grates and Vents
 vr_amb_steam_slime|2|Tunables|From Slime|Advanced Settings > Debug > Tunables > From Slime

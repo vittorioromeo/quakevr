@@ -25043,6 +25043,23 @@ Every change is behaviour-identical: the same functions moved to one place, the 
   crosshair's hit never steady: 4/1) on this branch, on an exe built before the sweep change and on an older exe in the
   tree alike; with no map loaded it crashes (access violation) on both too.
 
+## flattpfix: vr_flat_tp_test arms itself and loads its own map (branch agent/flattpfix, 2026-12-05)
+
+gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashed with no map loaded.
+- The step-5 timeout was the test, not the camera: its steps need a gun's crosshair (step 5 waits for the visor
+  crosshair's hit to hold still), but a new game starts empty-handed (parm8 WID_FIST, the shotgun holstered) and the
+  test never armed him: the run script that did (`flattp_test.sh`: god, notarget, `impulse 154`) went with cleanup2
+  (7808f1573). With a fist `flatxhair::lastHit` is never known, so step 5 could only time out. Already so at msbuildout
+  (12-01) and on every exe since; the third-person sweep (worldtrace::clientSolid / ballClearAlong / pullOutOfSolid) is
+  fine.
+- The crash: the command read `cl_entities[cl.viewentity]` with no map (cl_entities null).
+- Fix (vr_flattp.cpp): the command no longer touches the world. With no game and none coming (no map, no scene
+  loading) it loads e1m1; then a getting-ready phase (50; a 30 s give-up counted in frames) waits for the map and a
+  scene's load (`scenario::current` / `active`), sets god and notarget, waits for him alive, on the floor and still for
+  10 frames, gives the grunt's two-handed gun (`impulse 154`, once) if the main hand has none, and starts step 1 where
+  he stands. The checks are unchanged. Debug menu help updated.
+- Tests: vr_flat_tp_test 13/0 three times each from the bare console (loads e1m1), after `map e1m1`, and from
+  `vr_scenario flat_tp_camera`; spectator_third_test 16/0; the flat_tp_body scene loads.
 ## visorsize (agent/visorsize)
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
@@ -25070,3 +25087,57 @@ His request (revspin's open item): during the revolver spin the fingers stayed c
   `vr_revolver_twirl_test shots` adds rest / mid-spin / catch / caught screenshots to the spin strip.
 - Seen (pre-existing, not this branch): in flat-screen play the spinning gun brings a large skin-coloured shape across
   the view (the same with `vr_revolver_twirl_hand_open 0`).
+## emberflick: embers flicker and twinkle like hot sparks as they rise (branch agent/emberflick, 2026-12-05)
+
+Follows ambfx's open item (the particle system had no per-particle flicker).
+- **How** (no per-frame CPU work beyond one branch a particle): `Particle::flicker`, a byte in the struct's padding after
+  `turb` (the struct's size unchanged): the particle's share of the flicker's depth in 255ths, 0 steady. Embers (vr_amb_fx
+  ember(): lava, torches' flames, burning bodies) get 150..255 from their death time (the random stream untouched: the
+  same embers as before). fillInstances writes it into the instance's spare `pad` (flags.w) as -(depth + a phase 0..1
+  from `die`); every other particle keeps 0 there as before (flags.w > 0.5, PARTICLE_PLAIN's retro-texture skip, is
+  unused and never negative). The particles' vertex shader, for flags.w < 0 only: three waves at 1, 2.75 and 4.25x a
+  clock, each at the particle's own phase, n round 0.5, brightness x mix(1, 3.4 n^2, depth) (mean ~1: dips and brief pops
+  to ~2.4x at the default). The clock (uniform 99, vec2: cycles, depth; particles::flicker()): cl.time x the rate,
+  wrapped every 4096 cycles where every wave is whole (seamless); still while paused; the same in both eyes and under
+  multiview. Plain GLSL (floor, fract, sin): GLES-safe.
+- **Tunables** (Debug > Tunables > Graphics > Ambient > Embers): Flicker (vr_amb_ember_flicker, On), Flicker: Rate
+  (vr_amb_ember_flicker_rate 3 /s), Flicker: Depth (vr_amb_ember_flicker_depth 0.6). Toggle, rate and depth act at once
+  on the embers already alive (a uniform). Look choice: fast, irregular, never fully dark at 0.6 (0.4x..2.4x), so an
+  ember reads as a hot spark rather than a blinking light.
+- **Proof**: vr_amb_fx_test now also checks the flicker in every scene (only embers flicker, the scene's other particles
+  steady, the depth follows the toggle): 32 passed, 0 failed plain, under vr_stereo_single 1 and under -glescompat
+  -glesclipcontrol; the scenes' hashes as before (e1m7 b3b4d09e29b4553e, e1m1 1b738138eb9e7048, e1m4 4856c73cd553605b).
+  Shots (one run, the game paused so every particle is still: flicker off, on, off again; scratch/emberflick_shots3.sh)
+  in C:/OHWorkspace/qvr-kit/review/emberflick/ (off | on | difference x4): e1m7 VR off vs off 0 px differ, off vs on
+  0.84% of the pixels (only the embers, max 36/255); e1m1 steam and drips with embers Off: flicker on vs off 0 px differ
+  (the other particles unchanged). Flat-screen: pause does not hold the view still there (13% differs off vs off), so its
+  pair is for the eye only. tunables_test 3/0 and 15/0 (stages); menu_paths.txt regenerated (3 rows).
+- **Cost**: not timed on the real clock (his game was running: low-impact mode; --exclusive waits for it to close). By
+  construction: CPU one branch a particle in fillInstances (a floor for embers); GPU three sin()s a vertex for flickering
+  particles only (6 vertices an ember; ~250 embers alive on e1m7 at High) and one branch for the rest: far under the
+  timer's resolution next to the vr particles pass it is in (0.03 ms on e1m7, ambfx).
+- **Open**: the rate and depth were chosen from still shots: his VR check (checklist line) should set them.
+## shaftsmv: light shafts and motes stay per eye; why multiview can't draw them with the same look (agent/shaftsmv, 2026-12-05)
+Asked: draw the light shafts (and their motes) once for both eyes with multiview, identical look, per eye as the fallback.
+Not done: no code change. The frame has one multiview pass, at its start (STEREO.md "Targets", "Order"): it draws only the
+opaque world, brush and alias models; then each eye runs its whole `V_RenderView` (grass, moss, opaque particles, sky,
+water, alpha entities, OIT, heat haze, `VR_DrawSceneTranslucent`, the view model) and its post-process (`R_WarpScaleView`,
+bloom, the eye's image) before the other eye starts (vr_stereo.cpp eye loop). The shafts (premultiplied, no depth write)
+and the motes (blended, no depth write) sit in `VR_DrawSceneTranslucent` (vr_particles.cpp, after the flashlight's beam):
+- Moved into the multiview pass, everything the eye draws later lands over them: the sky (opaque) wipes a shaft in front
+  of it, grass and opaque particles in front of nothing but behind the shaft wipe it (no depth written to stop them),
+  water and OIT blend over instead of under, the haze distorts them. Not the same look, and the sky shafts would vanish
+  exactly where they show most.
+- The shafts' soft edges read `water::opaqueSceneDistances()`: each eye's own copy of its scene, made in the eye's pass
+  (STEREO.md: "the liquids' scene distances ... liquids not ported"); it does not exist yet at the multiview pass.
+- A late multiview draw (both eyes' scenes up to that point, then the shafts once, then each eye's rest) means splitting
+  `V_RenderView` / `R_RenderScene` in two and keeping every eye's state between the halves (temporal jitter, foveation,
+  the direct image's acquire, the alias eye cache, clusters, fog, OIT, targets): the per-view loop the seatviews job
+  audits, and far past "keep the translucent pass minimal".
+- What it would save: ambshafts' cost (e1m4 sky shaft, `-RealTime`, per eye): shafts GPU 0.004 ms, motes GPU 0.001 ms,
+  CPU 0.001 ms each, the volumes 0.003-0.004 ms once a frame (frameUpdate keys on host_framecount: already once). The GPU
+  work is fill (blended fragments), the same with multiview; the saving is one eye's submission, ~0.002 ms CPU a frame.
+  No new measurement: his game ran (low-impact runs give no timings); the multiview twins of `amb_shafts` / `amb_motes`
+  already build (vr_multiview_check), so the programs are ready if a late multiview stage ever comes.
+Worth revisiting only with a late multiview stage for the whole translucent pass (particles, sky, water first: STEREO.md
+"Order"); the shafts would join it as one more ported draw.
