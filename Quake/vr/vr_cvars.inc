@@ -5328,3 +5328,18 @@ QVR_CVAR(vr_lootbeam_powerups, "0", CVAR_ARCHIVE)       // power-ups (quad, pent
 QVR_CVAR(vr_lootbeam_keys, "0", CVAR_ARCHIVE)           // keys and runes
 QVR_CVAR(vr_lootbeam_backpacks, "0", CVAR_ARCHIVE)      // backpacks
 QVR_CVAR(vr_lootbeam_debug, "0", CVAR_NONE)             // a console line a second: the beams drawn by category, and the things skipped (held, moving, an empty magazine)
+// Ambient life (ambfx, vr_amb_fx.cpp; his words 2026-12-05): Options > Display and Graphics > Ambient, each 0 Off,
+// 1 Low, 2 Medium, 3 High (a level keeps a share of the map's sources, scales their rates and distance). The Quest: the
+// steam's big soft puffs cost fill rate (Off); embers and drips are a few small particles (Low).
+#ifdef __ANDROID__
+#define QVR_AMB_LOW_DEFAULT "1"
+#define QVR_AMB_STEAM_DEFAULT "0"
+#else
+#define QVR_AMB_LOW_DEFAULT "2"
+#define QVR_AMB_STEAM_DEFAULT "2"
+#endif
+QVR_CVAR(vr_amb_embers, QVR_AMB_LOW_DEFAULT, CVAR_ARCHIVE)  // embers rising off lava, torches' flames and burning bodies
+QVR_CVAR(vr_amb_steam, QVR_AMB_STEAM_DEFAULT, CVAR_ARCHIVE) // steam puffing out of grates and vents, wisping off slime
+QVR_CVAR(vr_amb_drips, QVR_AMB_LOW_DEFAULT, CVAR_ARCHIVE)   // drops falling from damp ceilings and ceilings over water, heard
+#undef QVR_AMB_LOW_DEFAULT
+#undef QVR_AMB_STEAM_DEFAULT

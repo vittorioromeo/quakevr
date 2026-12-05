@@ -22,7 +22,8 @@
 #include "vr_warmup.hpp"       // (its .inc files)
 #include "vr_weight.hpp"       // (its .inc files)
 #include "vr_armourstudio.hpp"
-#include "vr_grass.hpp" // (Debug > Grass > Texture Marks: its status lines)
+#include "vr_grass.hpp"  // (Debug > Grass > Texture Marks: its status lines)
+#include "vr_amb_fx.hpp" // (Debug > Embers, Steam and Drips: its status lines)
 #include "vr_humlook.hpp"
 #include "vr_cvars.hpp"
 #include "vr_takes.hpp"

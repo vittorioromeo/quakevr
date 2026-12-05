@@ -54,6 +54,9 @@
         open("Grass", pageIndex(pageDebugGrass))
             .help("The grass's tools: Texture Marks (the texture you aim at: grass, grout weeds or nothing), go to it, "
                   "its mask, info, traces and tests."),
+        open("Embers, Steam and Drips", pageIndex(pageDebugAmbientFx))
+            .help("The ambient effects' tools (Options > Display and Graphics > Ambient): their sources on this map, the "
+                  "last frame's work, go to one, the test."),
         open("Logging", pageIndex(pageDebugLogging))
             .help("Printed as it happens: shots and damage, throws, climbing, swimming, the hook, wounds, physics; trace files."),
         open("Profiling and Memory", pageIndex(pageDebugProfiling))
@@ -520,6 +523,33 @@ za::Vector<Item> pageDebugViews()
                   "against not moved (0-255), in the console."),
         row(opt::vr_parallax_debug),
         row(opt::r_showbboxes),
+    };
+}
+
+// Debug > Embers, Steam and Drips (ambfx, vr_amb_fx.cpp): the sources found on this map, the last frame's work, the goto
+// rows and the test. (An "Ambient" debug page of its own for each effect would be three near-empty pages: one here.)
+za::Vector<Item> pageDebugAmbientFx()
+{
+    return {
+        info(ambfx::embersLine),
+        info(ambfx::steamLine),
+        info(ambfx::dripsLine),
+        info(ambfx::scanLine),
+        command("Print Info", "vr_amb_info")
+            .help("vr_amb_info: this map's ember, steam and drip sources, the scan's time and memory, its hash (the same "
+                  "on every machine), the last frame's work and the particles, drops and sounds made since."),
+        command("Go to Lava Embers", "vr_amb_goto embers")
+            .help("vr_amb_goto embers: you float (noclip) looking at the nearest lava ember source."),
+        command("Go to a Torch's Embers", "vr_amb_goto flame 0")
+            .help("vr_amb_goto flame 0: you float looking at the map's first torch flame."),
+        command("Go to Grate Steam", "vr_amb_goto steam")
+            .help("vr_amb_goto steam: you float looking at the nearest venting grate (it puffs now and then)."),
+        command("Go to Slime Steam", "vr_amb_goto slime").help("vr_amb_goto slime: you float looking at the nearest slime wisps."),
+        command("Go to Drips", "vr_amb_goto drips")
+            .help("vr_amb_goto drips: you float looking at the nearest dripping ceiling and where its drops land."),
+        command("Ambient Effects Test", "vr_amb_fx_test")
+            .help("vr_amb_fx_test: loads e1m7, e1m1 and e1m4; each effect's sources found (the same hash on a second scan), "
+                  "particles made at Medium, none Off, drops landing and heard. Its verdict in the console."),
     };
 }
 

@@ -1214,6 +1214,25 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
     };
 }
 
+// Ambient life (his words 2026-12-05: "highly customizable and toggleable"): one Off/Low/Medium/High row per effect,
+// like Grass; the fine tunables under Debug > Tunables > Graphics > Ambient, the tools under Debug > Ambient.
+[[nodiscard]] za::Vector<Item> pageVrsAmbient()
+{
+    const za::Vector<Choice> levels{{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}};
+    return {
+        // (ambfx: vr_amb_fx.cpp)
+        cycle("Embers", vr_amb_embers, levels)
+            .help("Glowing embers rising off lava, torches' flames and burning bodies, drifting and cooling as they go. "
+                  "Low: fewer and nearer; High: more and farther."),
+        cycle("Steam", vr_amb_steam, levels)
+            .help("Soft steam puffing out of grates and vents now and then, and thin wisps off slime. Off on the Quest "
+                  "as shipped (big soft puffs cost its graphics)."),
+        cycle("Drips", vr_amb_drips, levels)
+            .help("Drops falling from damp ceilings and ceilings over water, splashing (a ripple on water) with a quiet "
+                  "drip heard. Its volume: Debug > Tunables > Sound > Drips."),
+    };
+}
+
 // (Quake's own renderer's choices, menumerge: Dynamic Lights is Lighting's row (grassmenu); the rest are niche,
 // Advanced Settings > Graphics' Quake Renderer section (menurows, his words 2026-11-30 item 1); Model Warping and AA
 // Mode are Advanced Settings' (Graphics > Models), optfix.)
@@ -1225,6 +1244,7 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
     addVrsPart(out, "Lighting", pageVrsLighting());
     addVrsPart(out, "Scaling", pageVrsScaling());
     addVrsPart(out, "Graphics", pageVrsGraphics());
+    addVrsPart(out, "Ambient", pageVrsAmbient());
     return out;
 }
 

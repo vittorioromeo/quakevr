@@ -94,5 +94,8 @@ extern cvar_t vr_ai_prop_push;
 extern cvar_t vr_anim_smooth_tension;
 extern cvar_t vr_anim_smooth_rig;
 extern cvar_t vr_anim_smooth_rebuild;
+extern cvar_t vr_amb_embers;
+extern cvar_t vr_amb_steam;
+extern cvar_t vr_amb_drips;
 
 } // namespace qvr
