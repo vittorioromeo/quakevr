@@ -2879,7 +2879,13 @@ void walkawayStep(const float dt)
     }
     if (w.print)
     {
-        Con_Printf("vr_grass_walkaway: %.0f %.2f (%d shapes)\n", d, a, state.lastSplats);
+        const BladeBend bb = interactiveBendAt(w.root, TRACE_HEIGHT, true);
+        Con_Printf("vr_grass_walkaway: %.0f %.2f (%d shapes; push %.2f, crush %.2f)\n",
+                   d,
+                   a,
+                   state.lastSplats,
+                   glm::length(bb.push),
+                   bb.crushOn);
     }
     if (d > crushFadeSpan().y + WALKAWAY_PAST || w.frames > 2000)
     {
@@ -3367,9 +3373,11 @@ void testPlaced()
     glm::vec3 nearRoot{0.f}, farRoot{0.f};
     bool      hasFar = false;
     nearAndFarBlades(feet, 200.f, nearRoot, farRoot, hasFar);
-    const float nearBend = interactiveBend(nearRoot, false);
+    // (its whole lean: pushed aside or crushed. The sample blade is right under your middle, where the feet's pushes
+    // cancel and the crush lays it down)
+    const float nearBend = bladeAngleAt(nearRoot, 16.f) * (3.14159265f / 180.f);
     testCheck(state.lastSplats > 0 && nearBend > 0.3f,
-              va("%s: the blade at the feet bends (%.2f, %d shapes splatted)", map, nearBend, state.lastSplats));
+              va("%s: the blade at the feet bends (%.2f rad, %d shapes splatted)", map, nearBend, state.lastSplats));
     {
         // Standing on a tuft presses it nearly flat (grassbend: "almost go flat when there's something on top of it").
         const float underFeet = bladeAngleAt(glm::vec3{feet.x, feet.y, nearRoot.z}, 16.f);
