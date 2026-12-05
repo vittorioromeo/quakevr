@@ -93,6 +93,7 @@ extern cvar_t vr_hand_fit_thumb_wide;
 extern cvar_t vr_hand_fit_thumb_outside;
 extern cvar_t vr_hand_collide_fingers;
 extern cvar_t vr_hand_collide_props_keep_out;
+extern cvar_t vr_hand_over_ledge;
 extern cvar_t vr_haptics_strength;
 extern cvar_t vr_hipnotic_status;
 extern cvar_t vr_honey_context;
