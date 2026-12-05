@@ -17,6 +17,7 @@
 #include "vr_view.hpp"
 
 #include "client.h"
+#include "host.h"
 #include "tunables/vr_tunables_flat.hpp"
 #include "Zancle/Math/Clamp.hpp"
 
@@ -31,6 +32,7 @@ struct FlatHandState
     bool   returning[static_cast<int>(qvr::flathand::User::Count)]{}; // ... easing out, handing it back (not busy)
     double waitFrom[2]{-1.0, -1.0}; // cl.time a pose easing out of each hand began waiting for its grip (gripTakesBack)
     double waitLast[2]{-1.0, -1.0}; // ... and last asked
+    int    waitFrame[2]{-2, -2};    // ... the host frame it was last asked in (host_framecount)
 };
 FlatHandState fh; // seat-shared: flat play is seat 1's alone (the keyboard and mouse)
 
@@ -153,13 +155,16 @@ bool gripTakesBack(int h, bool starting)
     {
         return false;
     }
-    // A wait at most vr_flat_regrip_wait long (a frame or more without asking: a new one).
-    const double now = cl.time;
-    if (fh.waitLast[h] < 0.0 || now - fh.waitLast[h] > 0.05 || now < fh.waitLast[h])
+    // A wait at most vr_flat_regrip_wait long (a frame or more without asking: a new one). Counted in host frames, not
+    // cl.time (gemrev: a frame over 50 ms, under 20 FPS, began a new wait each frame: the pose held until the grip came).
+    const double now   = cl.time;
+    const int    frame = host_framecount;
+    if (fh.waitLast[h] < 0.0 || (fh.waitFrame[h] != frame && fh.waitFrame[h] != frame - 1) || now < fh.waitLast[h])
     {
         fh.waitFrom[h] = now;
     }
-    fh.waitLast[h] = now;
+    fh.waitLast[h]  = now;
+    fh.waitFrame[h] = frame;
     return now - fh.waitFrom[h] < static_cast<double>(za::clamp(vr_flat_regrip_wait.value, 0.f, 2.f));
 }
 
