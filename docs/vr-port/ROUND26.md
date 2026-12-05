@@ -25540,6 +25540,61 @@ His "Yes, fix both" on mainmenusect's two open items (Quake/vr/iw/menu_main.c, Q
   classic flat (the full "The Slipgate Complex (e1m1)") | headset; under them the mockup's caret and ours, zoomed.
 - **Open:** in the classic look the scrollbar now stands right of the save, past the rules' right end (the mockup runs
   the rules to the card's end; not done: his call).
+## cutburn: what cuts what, everything hot burns, cobwebs hung from their surfaces, gunfire nicks the grass (branch agent/cutburn, 2026-12-05)
+
+His flat notes e1m1 15:30-16:20 and his VR note 16:31 (kit scratch/fb1127n/notes_1205e_raw.txt, notes_1205f_raw.txt).
+Verdicts: 15-30-06 / 15-30-15 (blunt cuts no grass; moss bladed; webs any weapon or shot): still so on origin/next
+(bladeHeld took every Blade hotspot: the crowbar and Mjolnir have one), FIXED. 16-19-29 (the flamethrower burns no grass):
+still so (the burn read only flame.mdl, flame2.mdl, lavaball.mdl, alias models: AD's flames are sprites), FIXED; webs
+already burnt (their word match took "flame" sprites). 16-20-05 (a dropped torch, flares, lava nails): still so, FIXED.
+16-17-20 / 16-17-34 (webs not on the sloped ceiling): still so (a corner's top ends were laid level from the corner),
+FIXED. VR 16:31 (moss ignores gunfire; gunfire should nick grass): FIXED.
+- **Cutting by weapon kind** (`grasshands::bladeHeld`, shared by grass and moss): never a blunt model (`bluntModel`:
+  crowbar, hammer (Mjolnir v_/g_hammer), mjol, mace, club, the fist's hand.mdl) whatever its hotspots; a gun with a bayonet
+  or a dagger on it (`attach::strikes`); a model named axe, knife, dagger, sword, saw (the chainsaw), blade, machete,
+  sickle, scythe, bayonet; else a Blade hotspot. Bladed: axe, super axe, swords, daggers, the chainsaw, a bayonet gun.
+  Cobwebs (`ambwebs::bladesFrame`): any held weapon (slot >= 0) swept past vr_amb_webs_cut_speed (`Edge::Any`), plus
+  `ambwebs::shotLine` (a hitscan pellet's tracer line, vr_weaponfx.cpp parseTracer; a beam, cl_tent.c CL_ParseBeam:
+  the thunderbolt, the grapple): every web the line crosses torn there. Projectiles (nails, rockets, grenades, flares)
+  were already swept as fast movers (now counted: stats.moverTears).
+- **One hot query** (`Quake/vr/vr_hotsources.{hpp,cpp}`, `hot::sources()`, gathered once a host frame): the seen
+  entities by model file (one table: flame/flame2/flame3/vrtorch_fire/misc_flame_big, AD's s_flame*.spr, fireball,
+  lavaball, proj_balllava; the flamethrower's s_burst_flame(dp).spr; a taken torch's stick vrtorch.mdl at frames 1..16,
+  its fire's place from walltorch::fire; vr_flare.mdl; lspike.mdl). Each source: middle, foot, tip, size, moving
+  (> 120 u/s), grow (a torch or a flare lying still: 1 to 2.5x over 8 s). Grass (`burnHot`), moss (`burnHot`) and webs
+  (tearsAndBurns) read it: still sources on their old tick, moving ones every frame (a lava nail is on the floor one
+  frame). The three copies of the flame-model list are gone. Grass: the foot, else the middle (a sprite half in the
+  floor, a flare lying on it). Moss: over a still source's tip (the heat rises), through a moving one.
+- **Webs hung at both ends** (vr_amb_webs.cpp): a corner's top ends follow each wall's crease with the ceiling
+  (`crease`: cross of the wall and ceiling normals), a door frame's along the lintel's crease, a beam gap's across along
+  the ceiling: sloped ceilings followed, flat ones as before. A corner's bottom end no lower than both walls go on down
+  the corner's edge. At the source: `finishWeb` places a web only if `anchorGaps` finds its top ends within LOOSE_GAP
+  (2.5 u) under the ceiling and every end within 2.5 u of a surface (14 directions); else the next kind or corner. The
+  web's normal is now its own triangle's (cuts, shots and pushes go through its real plane). With the creases alone
+  e1m1 still had 20 of 106 loose (bottom ends off a short edge, door frames off their lintel); now 0 loose on e1m1 (103),
+  e1m2 (120), e1m3 (68), e1m4 (63), e2m1 (143), e2m3 (138), e3m1 (121), e4m1 (82). Build ~21 ms (e1m1, 680 candidates).
+  Debug > Ambient > Cobwebs: Loose Ends (`vr_amb_webs_anchors [n]`). His two spots: scratch shots
+  `cutburn_webs_after.png` (flat, his positions): the 16:17:34 web runs up the sloped beam from the wall's edge.
+- **Gunfire on grass and moss** (VR note): `grass::cut::shotLine` (a tracer's line; each fast alias entity's move this
+  frame, grasscut frame()) cuts **vr_grass_cut_shot** (0.3; Tunables > Graphics > Grass > Cut, "Shots Nick") of the 8 u
+  cells it crosses low in the blades to its height (hashed from the cell and the shot's start: the same on every
+  client); clippings as a blade's. `ambmoss::shotLine`: up to 8 short-lived pushers (0.35 s, 9 u shrinking) where a
+  tracer's line passes the moss (projectiles already pushed it as entities). Moss is still cut only by blades.
+- **Tests** (VR mock unless noted, fast mode): vr_grass_cut_test 23/0 (VR), 18/0 (flat): the crowbar resting in the
+  grass (speed 0) cuts nothing, its flat swing nothing; the model lists; a shot 5 over the grass nicks 8 of 16 cells at
+  5.0, 60 over nothing, Shots Nick 0 nothing. vr_grass_burn_test 20/0: the flamethrower's flame, a torch alight (frame
+  10), a flare, a lava nail each burn under them (0.75-1.00); spike.mdl and a torch gone out nothing; a torch lying 9.6 s
+  burns 16 u off (x2.5). vr_moss_test 30/0: the same four char a strand, spike.mdl nothing; a shot's line flicks it (8
+  pushers), one far off nothing. vr_amb_webs_test e1m2 32/0 (VR, flat, vr_stereo_single 1), 31/0 -glescompat
+  -glesclipcontrol (before the last checks were added): every web attached; a shot's line tears a web, one beside it
+  nothing; the mock's crowbar chopping a web cuts it (no hole; up to 4 lines, it jitters). vr_amb_flies_test 8/0.
+  tunables_test 15/0.
+- **Open**: lava nails and flares in flight are taken from the frame they were seen (a nail landing in grass is on the
+  floor its last frame only if it came down steeply: a shallow one may land burning nothing); the hot list is client
+  state (MP: each client burns what it sees, as before). Webs' own fast-mover loop and grasscut's are two loops over
+  the entities (not shared). NOT FIXED: vr_amb_webs_test on e1m1 and e4m1 (not its map; e4m1 was 29/0 on next) 27/3: the
+  web the Cut step picks has a hole torn in it before the stroke (not the teleport, the hands or the held weapon: those
+  are held off; notarget did not help), so the cut-kept checks after it fail too. e1m2 (its map) 32/0.
 ## shafts3: sky light shafts reworked as a baked sun volume, ray-marched per pixel (branch agent/shafts3, 2026-12-05)
 
 His notes (flat): e1m1 15-37-22 "too narrow ... from some directions ... stripes of colour", wants them softer, widening
@@ -25798,6 +25853,18 @@ His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_
 - **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenu3/mockup_vs_flat_classic_vr_midfold.png (the mockup | flat VR layout |
   classic flat | headset; under them each 4 frames into folding Singleplayer; the outlined big letters zoomed below),
   outlined_bigfont_zoom.png.
+
+## cutburn2: the webs test's e1m1/e4m1 failure named and fixed (branch agent/cutburn, 2026-12-05)
+
+Follows "cutburn" above (its NOT FIXED item). A print in `tear()` naming the tearer: the web the Cut step picks (e1m1
+web 91) was torn by **your body's sweep** (radius 14) on the frame after CutGo's `setpos`: the teleport from the Walk
+step's end to the picked web's view went through that very web (under 200 u, so it counted as a walk). The Cut step
+held the body off (`st.lastPlayer = false`) only from its own first frame, one frame late. Not the hot sources, not a
+shot's line, no game bug: what changed is where the webs lie (each on its own triangle's plane, the anchored corners),
+so the path now crosses the picked web on e1m1 and e4m1. Fix (test only, no check weakened): CutGo holds the body off
+the frame it queues the teleport. vr_amb_webs_test e1m1, e1m2, e4m1 32/0 each, VR and flat (-flatscreenmode);
+vr_grass_cut_test 23/0, vr_grass_burn_test 20/0, vr_moss_test 30/0, vr_amb_flies_test 8/0, tunables_test 15/0.
+New checklist scene `amb_webs_slope_e1m1` (his 16:17:34 spot under the sloped beam).
 ## ambfix3: no steam from closed metal, no dark specks in your torch, flies over the body, e1m4's armour rides its lift (branch agent/ambfix3, 2026-12-05)
 
 His flat notes of 2026-12-05 (e1m1 15-34-59, 15-44-23, 15-45-12, 16-24-21; e1m4 15-32-40), each reproduced on

@@ -3599,6 +3599,7 @@ QVR_TUNABLE_SLIDER(vr_grass_cut_clip_life, "Clippings Lie", 0.0f, 30.0f, 0.5f, "
 QVR_TUNABLE_SLIDER(vr_grass_cut_regrow, "Regrowth Time", 0.0f, 600.0f, 5.0f, "%.0f s", 0.0f, 36000.0f, "Cut grass grows back to its height in this time. 0: never (vr_grass_cut_regrow).")
 QVR_TUNABLE_CYCLE(vr_grass_cut_flat, "Flat Screen Swing", "Flat screen: a blade's swing cuts the grass under its path in front of you, or only where the blade goes through the blades (vr_grass_cut_flat).", {0.0f, "Through Only"}, {1.0f, "In Front"})
 QVR_TUNABLE_SLIDER(vr_grass_cut_flat_height, "Flat Swing Cut", 0.0f, 24.0f, 0.5f, "%.1f u", 0.0f, 64.0f, "The flat screen swing's stubs, their height over the floor where the blade passes over the grass (vr_grass_cut_flat_height).")
+QVR_TUNABLE_SLIDER(vr_grass_cut_shot, "Shots Nick", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "A bullet's or a projectile's path low through the grass cuts a few blades: the share of the 8-unit cells it goes through that it cuts, to its height. 0: shots cut no grass (vr_grass_cut_shot).")
 QVR_TUNABLE_SLIDER(vr_grass_cut_sound, "Cut Sound", 0.0f, 2.0f, 0.05f, "%.2fx", 0.0f, 4.0f, "A cut's soft swish, times the grass sounds' volume. 0: silent (vr_grass_cut_sound).")
 QVR_TUNABLE_GROUP("Sound > Grass")
 QVR_TUNABLE_SLIDER(vr_grass_sound_volume, "Volume", 0.0f, 2.0f, 0.05f, "%.2fx", 0.0f, 4.0f, "Every grass sound (rustles and crushes), times this. Off altogether: Grass Sounds (Graphics > Grass) (vr_grass_sound_volume).")
