@@ -1712,6 +1712,7 @@ constexpr const char* retiredCvars[] = {
     "vr_runsetup_groups",
     "vr_menu_main_mods", // optfix (f2f3140e7): the Mods screen and its main menu row
     "vr_qcexec",         // qcprofile (3269ce885): QuakeC statement counts
+    "vr_menu_flat_vr_style", // flatclassic: the VR menu layout always on a flat screen ("VR Menu Layout should always be on")
 };
 
 // Settings renamed: the old name still reads and sets the new one (Cvar_FindVar asks here when a name is not found):

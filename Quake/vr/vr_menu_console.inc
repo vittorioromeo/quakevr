@@ -39,11 +39,8 @@ void consoleEdges(float& left, float& right)
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
     float cLeft, ct, cr, cb;
     Draw_GetTransformBounds(&t, &cLeft, &ct, &cr, &cb);
-    left = cLeft + 4.f;
-    if (!menuui::toolbarRow())
-    {
-        left = za::fmax(left, menuui::toolbarRight() + 4.f); // (right of the corner's buttons: the text from the top)
-    }
+    left  = cLeft + 4.f;
+    left  = za::fmax(left, menuui::toolbarRight() + 4.f); // (right of the corner's buttons: the text from the top)
     right = za::fmin(cr - 4.f, left + 460.f);
 }
 
@@ -58,12 +55,8 @@ void consoleEdges(float& left, float& right)
     c.k    = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
     c.half = 8.5f;
     consoleEdges(c.left, c.right);
-    c.boxY    = static_cast<float>(l.bottom) - 2.f - c.half / c.k;
-    c.textTop = static_cast<float>(l.top) + 2.f; // (no title: the page is the console's)
-    if (menuui::toolbarRow())
-    {
-        c.textTop = za::fmax(c.textTop, menuui::toolbarBottom() + 2.f); // (below the flat screen's row of icons)
-    }
+    c.boxY       = static_cast<float>(l.bottom) - 2.f - c.half / c.k;
+    c.textTop    = static_cast<float>(l.top) + 2.f; // (no title: the page is the console's)
     c.textBottom = c.boxY - (c.half + 4.f) / c.k;
     return c;
 }
@@ -327,6 +320,6 @@ void consolePageTestRun(bool check)
         t.tally.check(right - left >= (x1 - x0) - 10.f, name, "its full width");
         t.tally.check(za::fabs((left + right) * 0.5f - (x0 + x1) * 0.5f) < 1.f, name, "centred on the column");
     }
-    t.tally.check(menuui::toolbarRow() || left > menuui::toolbarRight(), name, "clear of the shortcut bar");
+    t.tally.check(left > menuui::toolbarRight(), name, "clear of the shortcut bar");
     t.tally.verdict(name);
 }

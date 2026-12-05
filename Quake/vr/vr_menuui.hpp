@@ -51,9 +51,7 @@ inline void uiSound(const UiSound kind)
 [[nodiscard]] int         worldSoundsPlayed();
 [[nodiscard]] const char* worldSoundLast();
 
-// Where a flat screen's banner (vr_menubrand.cpp, M_DrawPlaque) was last drawn, menu x and y (x1 < x0: not drawn).
-void bannerRect(float& x0, float& x1, float& y0, float& y1);
-// And the VR menu style's banner (VR_MenuDrawBannerColumn): its rect, true at the panel's right edge (menulayout;
+// The VR menu style's banner (VR_MenuDrawBannerColumn): its rect, true at the panel's right edge (menulayout;
 // false: under the corner's buttons); whether it was drawn in the last frames.
 bool               bannerColumnRect(float& x0, float& x1, float& y0, float& y1);
 [[nodiscard]] bool bannerColumnShown();
@@ -102,7 +100,7 @@ void printRecordingButton();
 // Opens Ironwail's menu `state` (m_main, m_singleplayer, m_options...) as its own way in does; m_none closes the menu.
 void openMenu(int state);
 // A menu is open in the VR menu style's layout: in the headset with vr_menu_vr_style on, or on a flat screen (VR off)
-// with vr_menu_flat_vr_style on (a panel in the window, the desktop mouse as the laser: flatPanel()).
+// (a panel in the window, the desktop mouse as the laser: flatPanel(); always, since flatclassic).
 [[nodiscard]] bool active();
 // The first of those: the headset's (the laser, the hands, the panel in the world).
 [[nodiscard]] bool inHeadset();
@@ -111,9 +109,9 @@ void bindPanelReport();
 // The second: the flat screen's panel.
 [[nodiscard]] bool flatPanel();
 
-// vr_menu_zoom [in | out | reset] [vr | flat | classic]: the menu's zoom (the corner's - and + buttons) stepped by 1.1
-// or back to the shipped size, in the layout shown (or the one named): the headset's vr_menu_scale, the flat screen's
-// VR layout panel (vr_menu_flat_scale, and its place on reset), the flat menus' scr_menuscale. Alone: MENUZOOM, each.
+// vr_menu_zoom [in | out | reset] [vr | flat]: the menu's zoom (the corner's - and + buttons) stepped by 1.1 or back
+// to the shipped size, in the layout shown (or the one named): the headset's vr_menu_scale, the flat screen's panel
+// (vr_menu_flat_scale, and its place on reset). Alone: MENUZOOM, each.
 void zoom_f();
 
 // The menu panel's height in world units while the style is active (0 otherwise): one menu pixel
@@ -172,7 +170,7 @@ void paintSlider(int x, int y, float range, const char* desc);
 void paintButton(float x0, float x1, float yc, float half, bool lit);
 
 // Menu Look (archive/ROUND25.md, "Menu look"): the selected row's bar x0..x1 round yc, `half` (true pixels) each way
-// (false: none drawn: the classic style, or the corner's buttons have the selection); a section's fold arrow at xc, yc,
+// (false: none drawn: the corner's buttons have the selection); a section's fold arrow at xc, yc,
 // `size` from its middle to its tip, pointing right folded (open 0) and turning down as it opens (open 1).
 bool rowHighlight(float x0, float x1, float yc, float half);
 void paintFoldArrow(float xc, float yc, float size, float open);
@@ -204,8 +202,7 @@ void backToGame(int hand);
 [[nodiscard]] bool  toolbarFocused();
 // The mouse wheel on a list with a scroll bar: the rows a notch scrolls it (vr_menu_wheel_scroll's part of the
 // `visible` rows, at least 1); 0 with that setting at 0 (the wheel moves the selection a row, as before).
-[[nodiscard]] int  wheelRows(int visible);
-[[nodiscard]] bool toolbarRow(); // on a flat screen: a row of icons along the canvas's top
+[[nodiscard]] int wheelRows(int visible);
 // In the headset: whether the column (its buttons, the banner under them, the spectator switch) stands clear left of
 // what the menu draws, so that the menu's rows start at its top rather than below the buttons; and the nearest the
 // column comes to the menu (menu x: the menu's leftmost text, less a gap).

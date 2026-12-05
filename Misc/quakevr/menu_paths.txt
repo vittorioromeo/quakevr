@@ -1871,6 +1871,7 @@ vr_held_surface_fit|1|Carrying|Fit to the Hand|Advanced Settings > Carrying and 
 vr_grip_fit|1|Carrying|Keep Fingers Out of Props|Advanced Settings > Carrying and Throwing > Carrying > Keep Fingers Out of Props
 vr_held_collide|1|Carrying|Held Things Collide|Advanced Settings > Carrying and Throwing > Carrying > Held Things Collide
 vr_hand_collide_props_keep_out|1|Carrying|Empty Hand Stays Out of Held Props|Advanced Settings > Carrying and Throwing > Carrying > Empty Hand Stays Out of Held Props
+vr_hand_over_ledge|1|Carrying|Hands Reach Over Ledges|Advanced Settings > Carrying and Throwing > Carrying > Hands Reach Over Ledges
 vr_hand_collide_fingers|1|Carrying|Fingers Rest on Held Things|Advanced Settings > Carrying and Throwing > Carrying > Fingers Rest on Held Things
 vr_held_collide_walls|1|Carrying|Held Things Stop at Walls|Advanced Settings > Carrying and Throwing > Carrying > Held Things Stop at Walls
 vr_model_collide_rest|1|Carrying|Things Rest on Hands|Advanced Settings > Carrying and Throwing > Carrying > Things Rest on Hands
@@ -2503,7 +2504,6 @@ vr_menu_status|1|Menu|Status Box|Advanced Settings > HUD and Menus > Menu > Stat
 vr_menu_version|1|Menu|Version Label|Advanced Settings > HUD and Menus > Menu > Version Label
 vr_update_check|1|Menu|Check for Updates|Advanced Settings > HUD and Menus > Menu > Check for Updates
 vr_discord|1|Menu|Discord Status|Advanced Settings > HUD and Menus > Menu > Discord Status
-vr_menu_flat_vr_style|1|Menu|VR Menu Layout on a Flat Screen|Advanced Settings > HUD and Menus > Menu > VR Menu Layout on a Flat Screen
 vr_menu_flat_scale|1|Menu|Flat Menu Panel Size|Advanced Settings > HUD and Menus > Menu > Flat Menu Panel Size
 |1|Menu|Reset Flat Menu Panel|Advanced Settings > HUD and Menus > Menu > Reset Flat Menu Panel
 scr_pixelaspect|1|Menu|Pixels|Advanced Settings > HUD and Menus > Menu > Pixels
@@ -7858,6 +7858,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
 |2|Debug - Tests|Test Floating Pickups Ride Lifts (e1m4)|Advanced Settings > Debug > Tests > Test Floating Pickups Ride Lifts (e1m4)
+|2|Debug - Tests|Test a Hand Reaching onto a Ledge (e1m1, VR)|Advanced Settings > Debug > Tests > Test a Hand Reaching onto a Ledge (e1m1, VR)
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
 |2|Debug - Tests|Test Slamming the Chain Into the Wall (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Slamming the Chain Into the Wall (vrropesdemo, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges

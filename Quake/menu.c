@@ -443,22 +443,8 @@ static void M_DrawRowsPic (int x, int y, const char *name)
 		M_DrawTransPic (x, y, Draw_CachePic (name));
 }
 
-/*
-================
-M_DrawPlaque -- QVR
-
-The vertical banner at the menus' left, its top left at x, y (where Quake's plaque, gfx/qplaque.lmp, was): Quake
-VR's (vr_menubrand.cpp), or Quake's plaque without its image. Not with the VR menu style, whose taller panel has it
-in the column under the corner's buttons instead (VR_MenuDrawBannerColumn).
-================
-*/
-void M_DrawPlaque (int x, int y)
-{
-	if (VR_MenuHidesPlaque ())
-		return;
-	if (!VR_MenuDrawBanner (x, y))
-		Draw_Pic (x, y, Draw_CachePic ("gfx/qplaque.lmp"));
-}
+/* QVR (flatclassic): no vertical plaque (Quake's gfx/qplaque.lmp, M_DrawPlaque): the VR menu layout, the only one, has
+   the Quake VR banner at the panel's right edge (vr_menubrand.cpp, VR_MenuDrawBannerColumn). */
 // QVR END
 
 void M_DrawPic (int x, int y, qpic_t *pic)
@@ -1268,7 +1254,6 @@ void M_SinglePlayer_Draw (void)
 	// QVR: was qpic_t *p (no title plaque)
 
 	// QVR BEGIN: Quake VR's banner, Menu Look's row bar, an Ironman run's Save greyed
-	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, m_singleplayer_cursor >= 3 ? "gfx/sp_maps.lmp" : "gfx/sp_menu.lmp", m_singleplayer_cursor); // QVR
 	M_DrawRowsPic (72, 32, "gfx/sp_menu.lmp");
@@ -2252,7 +2237,6 @@ void M_Skill_Draw (void)
 	int		x, y, f;
 	// QVR: was qpic_t *p (no title plaque)
 
-	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	x = 72;
@@ -2378,7 +2362,6 @@ void M_MultiPlayer_Draw (void)
 	// QVR: was qpic_t *p (no title plaque)
 
 	// QVR BEGIN: Quake VR's banner, Menu Look's row bar, the Splitscreen row
-	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, "gfx/mp_menu.lmp", m_multiplayer_cursor); // QVR: Menu Look
 	M_DrawRowsPic (72, 32, "gfx/mp_menu.lmp");
@@ -2500,7 +2483,6 @@ void M_Setup_Draw (void)
 {
 	qpic_t	*p;
 
-	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	M_Print (64, 40, "Hostname");
@@ -4884,7 +4866,6 @@ void M_Options_Draw (void)
 	alpha *= alpha;
 	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 
-	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	if (optionsmenu.subtitle && optionsmenu.subtitle[0])
@@ -6052,7 +6033,7 @@ void M_Quit_Draw (void) //johnfitz -- modified for new quit message
 		m_recursiveDraw = true;
 		M_Draw ();
 		m_state = m_quit;
-		// QVR BEGIN: the VR menu layout on a flat screen (vr_menu_flat_vr_style): the menu under it faded, as under M_Confirm's
+		// QVR BEGIN: the VR menu layout on a flat screen: the menu under it faded, as under M_Confirm's
 		// dialogs; M_Draw ends on the window's canvas (the panel's frame): back on the menu's, centred in the panel
 		if (VR_MenuCanvas (&sx, &sy))
 			Draw_FadeScreen (1.f);
@@ -6105,7 +6086,6 @@ void M_LanConfig_Draw (void)
 	const char	*startJoin;
 	// QVR: was const char *protocol (TCP/IP only)
 
-	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	basex = 72; /* Arcane Dimensions has an oversized gfx/p_multi.lmp */
@@ -6548,7 +6528,6 @@ void M_GameOptions_Draw (void)
 	// QVR: was qpic_t *p (no title plaque)
 	int		x;
 
-	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
 	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	M_DrawTextBox (152, 32, 10, 1);
@@ -7102,7 +7081,7 @@ void M_DrawPanel (void) // QVR: Ironwail's M_Draw (M_Draw picks the panel)
 
 	GL_SetCanvas (CANVAS_MENU); //johnfitz
 	// QVR BEGIN: the VR menu style's panel, column, banner and version label
-	VR_MenuDrawFlatPanel (); // QVR: the flat screen's VR menu panel's background (vr_menu_flat_vr_style)
+	VR_MenuDrawFlatPanel (); // QVR: the flat screen's VR menu panel's background
 	VR_MenuDrawColumn (); // QVR: the VR menu style's content column (menulayout3)
 	VR_MenuDrawBannerColumn (); // QVR: the VR menu style's banner, under the corner's buttons
 	VR_MenuDrawVersion (); // QVR: the version label in the bottom right corner (under the page: what opens over it hides it)

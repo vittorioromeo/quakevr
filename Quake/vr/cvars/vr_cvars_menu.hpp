@@ -45,7 +45,6 @@ extern cvar_t vr_menu_icon_size;
 extern cvar_t vr_menu_icon_dim;
 extern cvar_t vr_menu_icon_gap;
 extern cvar_t vr_menu_icon_name_pitch;
-extern cvar_t vr_menu_flat_vr_style;
 extern cvar_t vr_menu_flat_scale;
 extern cvar_t vr_menu_flat_x;
 extern cvar_t vr_menu_flat_y;

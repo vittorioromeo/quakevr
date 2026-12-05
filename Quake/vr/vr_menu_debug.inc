@@ -2451,7 +2451,7 @@ za::Vector<Item> pageDebugReports()
         command("Menu Panel Place", "vr_menu_panel")
             .help("vr_menu_panel: where the menu panel is (MENUPANEL: moved by a hand or not, held, its middle, from the head, the way it faces, its size). vr_menu_panel reset puts it back in front of you."),
         command("Menu Zoom: Where", "vr_menu_zoom")
-            .help("vr_menu_zoom: the menu's zoom in each layout (MENUZOOM: the headset's Menu Scale, the flat screen's VR layout panel's size and place in the window, the flat menus' scale) and which one the - and + buttons step now. vr_menu_zoom in | out | reset [vr | flat | classic]: a step, or back to the shipped size."),
+            .help("vr_menu_zoom: the menu's zoom in each layout (MENUZOOM: the headset's Menu Scale, the flat screen's panel's size and place in the window) and which one the - and + buttons step now. vr_menu_zoom in | out | reset [vr | flat]: a step, or back to the shipped size."),
         command("Menu Panel Back in Front", "vr_menu_panel reset")
             .help("vr_menu_panel reset: the menu panel, moved by a grip, back in front of your head, as it opens."),
         command("Menu Panels", "vr_menu_panels")

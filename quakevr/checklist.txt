@@ -14,7 +14,6 @@ Flat-screen or VR: e1m4 start: shoot both panels: the armour rides the lowered p
 
 # Session: Flat-screen
 Flat-screen or VR: burn and cut the grass (a grenade, the axe), cut or burn some hanging moss and tear a cobweb, quicksave, load another map and quickload: the burnt and cut grass, the short charred moss and the torn webs are all still there, not fresh. {tags:vr,flatscreen} {test:savefx_e1m3}
-Flat-screen: with Advanced Settings > HUD and Menus > Menu > VR Menu Layout on a Flat Screen off, the main menu is taller than the screen: it scrolls with the wheel and the arrows, a scrollbar right of the rows, the selected row always in view. {tags:flatscreen} {test:hub_start}
 Flat-screen or VR: on Select Campaign type a campaign's name (e.g. "dimension") in the filter panel: its rows stay shown and it is the best suggestion. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: on Play Custom Map type "e1m" in the filter panel right of the scrollbar: only the episode 1 levels are listed, the best selected; Backspace, the x and Escape clear it back (Escape does not close the menu), a suggestion clicked selects its level. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: Load Autosave has a scrollbar (no "more below...") and the same filter panel: type a map name and only its autosaves are listed; the death menu has no panel. {tags:vr,flatscreen} {test:hub_start}

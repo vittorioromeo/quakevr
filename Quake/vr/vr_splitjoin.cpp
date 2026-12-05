@@ -1832,12 +1832,6 @@ extern "C" void M_Splitscreen_Mousemove(const int cx, const int cy)
 extern "C" void M_Splitscreen_Draw()
 {
     splitLayOut();
-    float cx0, cx1, cy0, cy1;
-    if (qvr::menuui::contentColumn(cx0, cx1, cy0, cy1))
-    {
-        M_DrawPlaque(16, 4); // (the VR menu style's banner beside the column; Quake's plaque would be under the cards)
-    }
-
     // Players: seat 1 the keyboard and mouse, the others the controllers that joined (or how to join); their tiles
     VR_MenuDrawSectionHeader(160, splitLay.playersY + splitLay.hdr - 8, "Players");
     for (int s = 0; s < maxSeats; s++)

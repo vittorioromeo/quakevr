@@ -21,7 +21,6 @@
         row(opt::vr_menu_version),
         row(opt::vr_update_check),
         row(opt::vr_discord),
-        row(opt::vr_menu_flat_vr_style),
         row(opt::vr_menu_flat_scale),
         command("Reset Flat Menu Panel", "vr_menu_zoom reset flat")
             .help("The flat screen's VR menu panel back to its shipped size, in the window's middle."),
