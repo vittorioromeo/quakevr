@@ -25592,7 +25592,9 @@ FIXED. VR 16:31 (moss ignores gunfire; gunfire should nick grass): FIXED.
 - **Open**: lava nails and flares in flight are taken from the frame they were seen (a nail landing in grass is on the
   floor its last frame only if it came down steeply: a shallow one may land burning nothing); the hot list is client
   state (MP: each client burns what it sees, as before). Webs' own fast-mover loop and grasscut's are two loops over
-  the entities (not shared). The webs test on e1m1/e4m1 (not its map) needs notarget: monsters' shots now tear webs.
+  the entities (not shared). NOT FIXED: vr_amb_webs_test on e1m1 and e4m1 (not its map; e4m1 was 29/0 on next) 27/3: the
+  web the Cut step picks has a hole torn in it before the stroke (not the teleport, the hands or the held weapon: those
+  are held off; notarget did not help), so the cut-kept checks after it fail too. e1m2 (its map) 32/0.
 ## shafts3: sky light shafts reworked as a baked sun volume, ray-marched per pixel (branch agent/shafts3, 2026-12-05)
 
 His notes (flat): e1m1 15-37-22 "too narrow ... from some directions ... stripes of colour", wants them softer, widening
