@@ -44,6 +44,7 @@
 #include "vr_api_render.h"
 #include "vr_flatplay.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
@@ -196,6 +197,8 @@ struct Stats
     double buildMs{0.0};
     double frameMs{0.0}; // the last frame's CPU (tears, burns, the vertices)
     double frameMsAvg{0.0};
+    int    views{0};     // the views (eyes, seats) given their own culled vertices this frame
+    int    viewsLast{0}; // and the last frame
 };
 
 struct State
@@ -2208,6 +2211,8 @@ void frame()
     }
     st.frame            = host_framecount;
     st.stats.frameMsAvg = st.stats.frameMsAvg * 0.95 + st.stats.frameMs * 0.05; // (the last frame's, its views too)
+    st.stats.viewsLast  = st.stats.views;
+    st.stats.views      = 0;
     const double t0     = Sys_DoubleTime();
     if (st.builtModel != cl.worldmodel || st.builtLevel != level() || st.builtKey != placementKey())
     {
@@ -2226,6 +2231,7 @@ void viewVertices()
     const double t0 = Sys_DoubleTime();
     buildVertices(glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]});
     st.stats.frameMs += (Sys_DoubleTime() - t0) * 1000.0;
+    ++st.stats.views;
 }
 
 // The webs freed (the atlas kept while the flies draw with it: drawTranslucent frees it once both are off).
@@ -2618,6 +2624,9 @@ void testFrame()
                 return;
             }
             check(st.stats.drawn > 0 && st.stats.verts > 0, "webs drawn in front of you");
+            // gemrev 1.3: each eye culls the webs with its own frustum (the first eye's list popped at the other's edge)
+            Con_Printf("%s: %d views culled their own webs last frame\n", TEST, st.stats.viewsLast);
+            check(st.stats.viewsLast >= (vrActive() ? 2 : 1), "each eye given its own culled webs");
             if (test.web >= 0)
             {
                 // A shot through it: the path a nail takes, swept as the moving entities are
