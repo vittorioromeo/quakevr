@@ -470,6 +470,10 @@ int VR_PlayerColourOf (float hue, float saturation, float lightness);	// ... the
 void VR_MenuSetupColourDraw (int which, int x, int y);	// fxhsl: Setup's colour row (0 hue, 1 saturation, 2 lightness): the picker (vr_menu.cpp)
 void VR_MenuSetupColourStep (int which, int dir);		// ... a step left or right
 void VR_MenuSetupColourAt (int which, int x, float cx);	// ... the value at cx along its strip (drawn at x)
+void VR_MenuSetupColourPop (int which);			// colorpop: ... its colour pop-up opened (vr_menu_colourpop.inc)
+int VR_MenuColourPopKey (int key);			// colorpop: the pop-up open: the key is its (1)
+int VR_MenuColourPopMouse (float cx, float cy);		// colorpop: the pop-up open: the mouse is its (1)
+void VR_MenuColourPopDraw (void);			// colorpop: the pop-up drawn over the menu (if open)
 int VR_MenuDrawHere (void);					// M_Draw: the menu drawn here (the window's pass, or its seat's tile)
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
 void VR_SightsApply (void);					// the iron sights' colour the current seat's (vr_sights.cpp: before its view's drawn)

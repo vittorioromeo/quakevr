@@ -164,6 +164,10 @@ const char* itemHelp(const Item& item)
         text             = help && help[0] ? help : "";
         text += text.empty() ? "" : " ";
         text += vrActive() ? "Hold a grip for fine steps." : "Hold Shift for fine steps.";
+        if (colourRowOf(item.cvar))
+        {
+            text += vrActive() ? " The swatch or A: the colour picker." : " Enter or the swatch: the colour picker.";
+        }
         help = text.cStr();
     }
     return help;

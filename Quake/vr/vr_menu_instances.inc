@@ -394,6 +394,7 @@ unsigned qvr::menu::worldLook(int panel)
                          w.scrolls[w.page],
                          static_cast<int>(w.scrollLag * 4.f),
                          w.dropDown.open ? 1 : 0,
+                         w.colourPop.open ? 1 + w.colourPop.focus * 4 + (w.colourPop.grab + 1) * 64 : 0,
                          w.dropDown.hover,
                          w.dropDown.scroll,
                          w.sliderGrab ? 1 : 0,
@@ -3945,6 +3946,10 @@ void qvr::menu::reopen(int target)
 
 bool qvr::menu::escapeLocal()
 {
+    if (colourPopShown())
+    {
+        return true; // (the colour pop-up's Cancel, on a VR page or Setup: vr_menu_colourpop.inc)
+    }
     // (the filter panel's text too: Escape clears it first, vr_menu_filter.inc; a list menu's too, vr_menu_listfilter.inc)
     if (const int list = listFilterShownList(); m_state != m_vr && list >= 0)
     {
@@ -3956,9 +3961,9 @@ bool qvr::menu::escapeLocal()
 
 bool qvr::menu::scroll(int rows)
 {
-    if (m_state != m_vr || ui().sliderGrab || ui().scrollGrab)
+    if (m_state != m_vr || ui().sliderGrab || ui().scrollGrab || colourPopShown())
     {
-        return false;
+        return false; // (the colour pop-up: the stick navigates it, as the arrow keys)
     }
     if (ui().page == pageIndex(pageConsole))
     {
