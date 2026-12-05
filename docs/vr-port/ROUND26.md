@@ -23332,3 +23332,25 @@ His approved design (brief grassv2, 2026-12-05): A) a bend map, B) streamed gene
   MAX_INSTANCES guard), matchedTextures' blade counts and landTufts (vr_grass_info, the tufts check), and the single VBO
   (draw's per-chunk attribute pointers: per-chunk buffers or a pool fit as is). Those need a "grow these chunks now"
   path for the tests and goto (or samples from pass 1). The bend map (A) already covers the whole draw distance.
+
+## grasslight: the grass lit by a spot light only in its cone, and shadowed as the world (branch agent/grasslight, 2026-12-05)
+
+- **Cause:** grass_vertex_shader added every dynamic light as a point light (`(1 - d/r)^2`): the flashlight's spot (radius
+  about its range, at your lens) lit every blade round you, a halo, while the world and models lit only its cone.
+- **Fix:** each of the grass's 16 lights carries what the world gets from `VR_DlightShadow`: its spot cone
+  (`GrassDlightSpot`, gpulight_t `spot`, read with the world's SpotCone formula: 1 for a point light, so rockets, muzzle
+  flashes and explosions keep their round shape) and its shadow tile (`GrassDlightShadow`: xy origin, z size, w a spot's
+  spread; `GrassDlightColor.w` the share the shadow lets through while it fades). `GrassShadow` reads the dynamic lights'
+  `ShadowAtlas` (unit 4, bound by the grass draw: `lighting::shadowAtlasTexture()`) as vr_glsl_lighting.h does (a spot's
+  one tile as SpotShadowAt, six faces as ShadowOffset + ShadowFace), a 2x2 filter, the floor's normal for the offset.
+  Per vertex (5-9 a blade). The grass's own radial falloff is kept (its light units are its own).
+- **Found on the way:** vr_grassbend.cpp's upload bound its texture with GL_BindNative, which skips a cached bind and
+  the unit select with it: with unit 4 left active by the grass draw its glTexSubImage2D went to the atlas. It now binds
+  0 first (as vr_dlightmap.cpp's bindLightmap).
+- **Static light (brief item 2):** each tuft's lightmap is sampled at its own root on its own face (bilinear, as the floor
+  under it: sampleSurfaceLightmap), so no other floor's light reaches it; nothing changed. Open: the lightstyles are
+  frozen at build time (a switched or flickering light leaves the grass at the level it had then; a BACKLOG candidate).
+- **Tests:** vr_grass_test 82/0 plain, under vr_stereo_single 1 (multiview) and -glescompat. e1m3's dark grass (492
+  -1247, looking 35 down; scratch/grasslight_shots.sh + grasslight_compose.py), the light the torch adds (on minus off,
+  grey levels), before -> after: VR middle 30.3 -> 26.2, sides 10.7 -> 2.4; flat middle 31.7 -> 22.6, bottom corners
+  10.3 -> 2.4; a test point light (vr_test_dlights 1 250 40) unchanged (45.9 / 45.6). Checklist scene grass_torch_e1m3.
