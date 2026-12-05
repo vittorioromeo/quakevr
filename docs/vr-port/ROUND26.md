@@ -25314,7 +25314,11 @@ His flat-screen menu feedback of 2026-12-05, items 1, 2, 4 and 5:
 - **Tests:** `menu_vr optstest` (Quake/vr/vr_menu_opts_test.inc; Misc/quakevr/menu_opts_test.sh): 17 checks of the four
   items on the built pages, verdict `menu_opts_test: N passed, M failed`. vr_seat_menupad_test retargeted: its switch is
   Control Scheme Icons, its choice the new Player Markers (its old choice, vr_crosshair, is not on the flat HUD page since
-  optfix's byMode: rowPlace never finds it there, so stage 6 times out).
-- **Proof:** C:/OHWorkspace/qvr-kit/review/menuopts/ (flat: HUD Status Bar then Visor, the Menu page, the Ambient section).
+  optfix's byMode: rowPlace never found it there, so stage 6 timed out). Its link stage (Doom on the Wrist Gadget) is
+  skipped on the flat screen (VR-only since optfix: hidden, no height); `menu::rowPlace` now skips hidden rows.
+  seat_menupad_test 13/0, menu_opts_test 17/0, menu_layout vr 37/0 flat 38/0, pagereset_test 14/0, menu_changed_test 4/0,
+  tunables_test all passed; vr_menu_path_check: vrcalibration.map 0 missing, menu_paths.txt current.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/menuopts/ (menuopts_flat_hud.png, flat crops: HUD Status Bar then Visor, the
+  Menu page, the Ambient section; menuopts_vr.png: the HUD page and Display and Graphics in the headset mock).
   menu_paths.txt regenerated: Player Markers is `vr_menu_coop_markers`; the four rows left Options; `ui_mouse`,
   `scr_conalpha`, `scr_conbrightness` on `Menu`.
