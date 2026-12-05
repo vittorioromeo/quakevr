@@ -3764,7 +3764,7 @@ QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a
 QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
 QVR_TUNABLE(vr_amb_flies_count, "2") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
-QVR_TUNABLE(vr_amb_flies_size, "0.45") // units: a fly's size (a dark speck)
+QVR_TUNABLE(vr_amb_flies_size, "5.25") // units: a fly's size (a dark speck)
 QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
 QVR_TUNABLE(vr_amb_flies_speed, "1") // flies: how fast they buzz about, times
 QVR_TUNABLE(vr_amb_flies_scatter, "56") // units: something moving this near a swarm's body (you, your hands, a monster, a shot), or the body hit, scatters its flies
