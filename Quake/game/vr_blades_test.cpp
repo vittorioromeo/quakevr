@@ -20,6 +20,8 @@
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
 #include "decls/vr_util.h"
+#include "decls/vr_wpnholster.h" // (VRMetersToUnits)
+#include "decls/weapons.h" // (W_SetCurrentAmmoFor)
 #include "gview/vr_blades_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
