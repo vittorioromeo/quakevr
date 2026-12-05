@@ -63,7 +63,7 @@ int sweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const g
 
 [[nodiscard]] const Stats& stats();
 
-void init();      // its commands (vr_grass_cut_test, vr_grass_cut_here, vr_grass_cut_clear, vr_grass_cut_info)
+void init();      // its commands (vr_grass_cut_test, _here, _clear, _info, _bench)
 void testFrame(); // vr_grass_cut_test's steps, once a host frame
 
 } // namespace qvr::grass::cut
