@@ -25584,3 +25584,145 @@ frames, and it points again after); flathand_test 33/0, flatpress_strafe_test 11
 
 Files: Quake/vr/vr_flathand.{hpp,cpp}, vr_flatpress.cpp, vr_flatpress_internal.hpp, vr_flatpress_test.cpp, vr_worldui.cpp.
 vr_flatpress_report prints the palm's face gap, the push back and the aim's yields.
+## splitmenu3: Splitscreen reworked in the settings pages' look; a searchable map picker for it and Multiplayer > New Game (branch agent/splitmenu3, 2026-12-05)
+
+His item 9 of 2026-12-05 evening ("the splitscreen screen ... looks too plain and text-based, and the split preview
+overlaps the text ... maps searched and entered in a more functional and flexible way").
+- **Before (scratch/sm3_before_flat.png):** Splitscreen was Quake's text table: a "Splitscreen: who plays" line, four
+  numbered seat lines, label/value rows (Game, Map, Skill, Layout cycled with the arrows, the map stepped through the
+  game's own level table only), "Start Game" as text, three hint lines. The layout's picture sat at a fixed x 236..312
+  over y 40..100, on top of the seat lines' text ("A on a controller joins" runs to x 264), at every size. Multiplayer >
+  New Game: Quake's table, Episode and Level stepped with the arrows (only the episodes' levels). In the headset the same
+  C drawing on the panel (Splitscreen is not offered there).
+- **Splitscreen now** (vr/vr_splitjoin.cpp, laid out per frame by `splitLayOut`): a "Players" section header and a
+  "Game" one (the settings pages' look: their header size, `vr_menu_header_scale`, the open fold arrow;
+  `VR_MenuDrawSectionHeader` in vr_menuui.cpp), the seats as cards (the seat's colour and number, "Keyboard and mouse",
+  the pad's name with "B: out", or "Free: press A to join"), the picture of the tiles in a column of its own right of the
+  cards (x 220..304, as the window is shaped, never taller than the cards; "N seats" under it). Game and Skill are
+  choices side by side (the chosen one lit), Map a field (name, title, an arrow) that opens the map list, Layout five
+  pictures of the tiles (two seats at least; `SCR_LayoutTileAs`), the chosen lit and named under them; Start Game (and
+  Back to the Game in a local game) as buttons. Hints at the foot (as many as fit). Roomy in the VR menu style's column,
+  compact in Quake's 200 rows (the classic look: no plaque there, it would sit under the cards). Every old option kept:
+  the arrows still cycle Game, Skill, Layout and step Map through the game's levels; Enter, A or a click on Map opens the
+  list; a click on a choice or picture takes it. A joined pad's A is now Enter (was nothing); an unjoined pad's A still
+  joins, B leaves, Start starts.
+- **The map picker** (menu.c, `M_Menu_MapsPick`): Play Custom Map's list itself (menufilter3's filter panel, names and
+  titles, suggestions, Backspace/Escape, the pad keyboard on X, mouse, the VR keyboard in the headset) titled "Choose a
+  Map" (its crumb too), the cursor on the map chosen now, the filter's text cleared. Enter, A or a click on a map takes
+  it and reopens the screen it came from; Back reopens it unchanged. Any map can be chosen (custom ones too).
+  `M_MapTitle` gives a map's title. From Splitscreen the screen keeps every pad while the list is open (seat 2's pad
+  drives it: up/down a map, left/right a page, A takes, B clears the text or goes back); typing is the keyboard's (the
+  flat pad keyboard needs the pad cursor, which the join screen's pads don't feed).
+- **Multiplayer > New Game:** Level's Enter, A or click opens the same picker ("Enter: list" beside the map's name while
+  on Level); a map an episode lists selects that episode and level; another is shown as "From the map list" with its
+  title and name, and Begin Game starts it (`M_GameOptions_MapName`). Episode's or Level's arrows go back to the
+  episodes. Not brought over: the section headers, cards and buttons (its rows are Quake's 8-apart table with a cursor
+  table, the room code and port check lines under it: no room in 200 rows without re-laying all of it), the preview and
+  seats (not on that page).
+- **Test:** `vr_split_menu_test [layout]` (Debug > Tools > Splitscreen Menu Test): the layout's parts (headers, cards,
+  picture with its label, rows, buttons, hints) none over another and all inside the canvas; then a pad joins, Map's
+  Enter opens the picker, "e1m3" typed lists only it, seat 2's pad's A takes it, Down to Start, a 2-seat coop game on
+  e1m3; New Game's Level opens the picker, "grisly" (a title) lists e1m4 alone, Enter, New Game on Level with e1m4,
+  Begin Game: a listen game on e1m4. 11/0 flat and VR (-noudp). Layout-only on four canvases (run.ps1 fixes the window
+  at 960x540: the canvas varied instead): default (rows -47..256), vr_menu_height 2 (-87..296), vr_menu_height 1.5 with
+  vr_menu_flat_scale 0.7 (-39..248), classic look (4..198, compact): 1/0 each (scratch/sm3_canvas.sh). Existing:
+  split_join_test.sh 115/0 (equal to next's 115/0), seat_menupad_test 13/0, vr_menu_listfilter_test 37/0 flat and VR.
+  menu_paths.txt regenerated (the Debug row).
+- **Also:** vr_timescale.cpp includes vr_api_client.h (it used VR_RuntimeMenuPause and VR_MenuRunsGame through its
+  unity batch's neighbours; the batches moved and it stopped compiling).
+- Screenshots: scratch/sm3_before_flat.png (before: Splitscreen | New Game), scratch/sm3_after_flat.png and
+  scratch/sm3_after_vr.png (Splitscreen with 2 seats | the picker filtered "e1m3" | New Game's picker "grisly" | New Game
+  on e1m4), scratch/sm3_after_<canvas>.png.
+## fxhsl: the player's effects colour has a saturation and a lightness too, one colour everywhere, synced to seats and MP (branch agent/fxhsl, 2026-12-05)
+
+His words: "Can you also add customizable saturation and lightness to the player effect (currently we can only change hue)
+and ensure that they're applied consistently and also synchronized in splitscreen and multiplayer?"
+- **Settings:** `vr_player_hue` (as before), `vr_player_saturation` (it already existed: 0..2, 1 as made, 0 white; kept,
+  not a new vr_player_sat, so old configs keep it) and new `vr_player_lightness` (0..1, 0.5 as made, 0 black, 1 white).
+  All three archived and per player (QVR_OWN: each splitscreen seat its own, saved per seat). Defaults change nothing.
+- **One function:** `qvr::hue::shade(h, s, v, k, l)` (vr_hue.hpp): an effect made at HSV saturation s and value v (its
+  own look) in hue h; saturation times k (the player's, times an effect's own), lightness l: below 0.5 the value scaled
+  down to black, above it the saturation down to white at the effect's own brightness (a dark screen background stays
+  dark). k 1, l 0.5 give `hsv(h, s, v)` bit for bit (the test checks 1728 hue/look/saturation cases). The player's
+  saturation and lightness apply only while an effect's hue follows the player's (as the saturation did).
+- **Consumers (before -> after):**
+  - hue::color (wrist gadget screen, light, labels, background; ammo screens; wrist log and screen text; Doom-on-wrist
+    fps/holo; flashlight following the player's hue; teleport arc; crosshair; menu laser and its mouse dot): hsv(hue,
+    s x sat, v) -> shade(hue, s, v, sat, light).
+  - hue::color with own saturation (force grab: line, tendril, glow, sparkles; vr_fgfx, vr_particles): same, k = own x
+    player's.
+  - iron sights (vr_sights.cpp recolor of the skins' sight texels): hsv(h + shift, s x sat, v) -> shade(..., light);
+    lightness in the reload key and a callback on vr_player_lightness.
+  - player markers (vr_coopmarkers.cpp rgbOf): mix(hsv(h, 1, 1), white, 0.15) from the hue byte -> markerRgb: mix(shade(h,
+    1, 1, s, l), white, 0.15) from the hue, saturation and lightness sent.
+  - shirt and trousers (scoreboards, bodies' colour map, teamplay team; vr_playercolour.cpp): the hue's row -> rowOf: the
+    hue's row, or the grey row 0 when the colour is nearly grey (saturation as shade makes it < 0.25) or black (value <
+    0.2); sent on any of the three changing.
+  - menu pickers and swatches (vr_menu_colour.inc effectColour, sightColour, playerColour): their own copy of the
+    formula -> shade. Player Effects Hue/Saturation/Lightness show the player's colour at its fullest (shade(h, 1, 1, s,
+    l): a vivid hue strip at the defaults; lightness black, colour, white) instead of the wrist screen's 0.55.
+  - Multiplayer > Setup (menu.c): "Player hue" (15-degree steps, applied on Accept) -> Hue, Saturation and Lightness
+    rows drawn as the Options pages' picker (strips, thumb, swatch, number; `VR_MenuSetupColourDraw/Step/At` in
+    vr_menu.cpp), set at once on the menu's seat's cvars (keys and pad a step, the hue wrapping; a click on a strip the
+    value there); the shirt preview made from all three. Names still on Accept Changes.
+  - force-grab tendril preview while a colour row is selected: Lightness added.
+  - Not changed: Blood Red Menus' recolour hue (-1: the player's hue; it takes a hue only), gloves and nails (their own
+    HSL), the gadget casing tint (its own hue).
+- **Menus:** Player Effects Lightness after Saturation on Advanced Settings > HUD and Menus > Colours; Options > HUD,
+  Haptics and Sound now has all three after Player Effects Hue (one picker: each strip shows the others' values). Seat 2-4
+  menus are the same pages (their own values). menu_paths.txt regenerated (3 new rows; nothing renamed or moved, so the
+  calibration board needs no change).
+- **Sync:** each seat's client sends `vr_hue <h> <s> <l>` when any changes (a server before fxhsl reads the hue alone; a
+  client sending the hue alone gets the defaults). The server sends them on with the places in **QVR_SVC_PLAYERPOS2
+  (65)**: QVR_SVC_PLAYERPOS's record plus [saturation x 100][lightness x 200] (255 none); the old QVR_SVC_PLAYERPOS (a
+  demo's) is still read, with the defaults. **QVR_NET_VERSION 56.** cl.qvr_playersat / qvr_playerlight beside
+  cl.qvr_playerhue. Saves don't store the colour (client cvars); demos record the new message.
+- **Tests:** `vr_playercolour_test` (new, vr_playercolour_test.inc; no map): 14/0 (defaults bit for bit: shade vs hsv,
+  markers, rows, the game's effects; S/L change the crosshair, screen, force grab, marker, rows; an own-hue effect
+  untouched; wire bytes; "vr_hue 120" alone -> defaults; old QVR_SVC_PLAYERPOS -> defaults; PLAYERPOS2 -> its values).
+  coopmarkers_test.sh flat 37/0 (the 4-seat grid: each seat its own saturation and lightness; every seat's markers of
+  the others in their sent colour, shirts from all three, each seat's own crosshair in its own colour). vr_menu_colour_test
+  54/0 (+3: lightness on the swatch, strip and teleport arc). mp_cosmetics 25/0 (+2: A has B's hue, saturation,
+  lightness and colours, and a lightness change live). seat_opts 45/0, seat_menupad 13/0, tunables_test 15/0,
+  vr_sight_front_test 10/0, mp_version 12/0, mp_coop 12/0, mp_bandwidth 10/0, mp_netsafe 14/0.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/fxhsl/: fxhsl_flat.png (flat: Colours page, Setup), fxhsl_flat_colours_crop.png,
+  fxhsl_setup_crop.png, fxhsl_vr.png (headset mock: Colours page), fxhsl_grid_markers_flat.png (the coop markers test's
+  shots; its grid: four seats, different saturation and lightness).
+- **Open:** Setup's colour rows apply at once (Escape no longer undoes a colour; the names still need Accept). Above 0.5
+  lightness and below 1 saturation both whiten (for an effect at full value they are the same move); lightness's own
+  half is the darkening.
+## mainmenu3: every main menu row in the big Quake font, Quit in Settings, redder headers, folds animated (branch agent/mainmenu3, 2026-12-05)
+
+His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_main.c, vr_bigfont, vr_menu.cpp).
+- **Font (1):** the big letters (vr_bigfont.cpp, cut from id's menu pictures) had no N and no J, so New Game and Join a
+  Game could not be written and M_Main_Draw dropped every row to the fallback (the pictures for some rows, the
+  console's letters at 16 for Continue, Load Autosave, Splitscreen...). make_bigfont.py now cuts N (sp_menu.lmp's New
+  Game) and J (mp_menu.lmp's Join a Game) as they are; vr_bigfont_glyphs.inc regenerated from Quake 1.06's pak. Every
+  row is text in the big letters again (the fallback stays for a mod whose pictures differ).
+- **Outline and shadow (6):** the big letters are drawn restyled by Menu > Fonts (qvr::fontstyle::restyleStrip, the
+  same outline and drop shadow baked as the small letters'), so the outline now shows on every row (zoom in the proof);
+  the drop shadow follows vr_font_shadow_opacity (0 by default for all menu text). Every place the big lettering is
+  drawn in menus, all through that one path: the main menu's rows; the autosaves page's title (menu_autosaves.c); the
+  restyled row pictures (M_DrawRowsPic: skillmenu.lmp, Quake 64's New Game; sp_menu/sp_maps/mp_menu on the old Single
+  Player and Multiplayer pages, no longer opened). Not restyled: the main menu's fallback pictures for a mod's own art.
+- **Quit (2):** last in Settings & Custom Content, half a gap below Play Custom Map (as Download Maps'); folds with it.
+- **Header red (3):** letters 0.96, 0.16, 0.08 (were 1, 0.32, 0.40: pinkish), rule and caret 0.78, 0.06, 0.03.
+- **Fold animation (4):** the settings pages' fold step is shared (`VR_MenuFoldStep`, vr_menu_fold_time, default 0.15 s;
+  `VR_MenuFoldFade`, the rows' fade): the main menu moves each section's fold (`m_main_fold`) once a frame drawn; a
+  folding section's rows keep their spacing and slide up under its header (clipped there and at the section's room,
+  which closes eased), fading as the pages' rows do; the sections below follow and so does the scroll area.
+  vr_menu_main_collapsed unchanged: the menu opens as it was left, at once.
+- **Highlight (5):** `M_Main_HighlightSpan`: the selected row's bar from the cursor's column to the letters' right end as
+  drawn (M_Main_Width now gives the pictures' width for the fallback picture rows: Setup's was 16 a letter, short).
+- **Download Maps (8):** the page's title and breadcrumb ("Map Library" in vr_menu_table.inc), its drawn title, its empty
+  list ("No maps downloaded yet"), the help of Relight These Maps (its choice "Downloaded Maps"), Slipseer and local
+  fetches, the Debug pages' helps, the console's messages (Continue's, joining a server's package, the relight, the
+  rules' and the scenarios'; quoth_scenes.sh follows). Left: code comments, the installer's own texts (Installer/:
+  "the Map Library's installed maps") and the checklist's two lines (the coordinator's).
+- **Test:** `vr_menu_main_test` 37/0 flat VR layout, classic flat and headset: also every row in the big letters, Quit
+  in Settings (and folded with it), each drawn row's highlight covering its letters, a fold from the console seen
+  mid-fold (rows drawn) and ended in 0.167 s (11 frames at 72), the menu reopened folded at once and drawn so.
+  menu_layout_test 2/0 (38/0 flat, 37/0 VR: its library stage now "Main Menu > Download Maps"), menu_quick_test 2/0.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenu3/mockup_vs_flat_classic_vr_midfold.png (the mockup | flat VR layout |
+  classic flat | headset; under them each 4 frames into folding Singleplayer; the outlined big letters zoomed below),
+  outlined_bigfont_zoom.png.

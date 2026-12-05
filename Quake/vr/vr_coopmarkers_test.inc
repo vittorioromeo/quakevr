@@ -31,7 +31,26 @@ struct CoopTest
     float          eyeDist    = 0.f;
 } coopTest;
 
-void gridHues(); // (splitmenu2: the grid's hues, below)
+void gridHues();                            // (splitmenu2: the grid's hues, below)
+bool gridColoursIn(int& right, int& total); // (fxhsl: every marker in its player's colour)
+
+// fxhsl: the seats' own Player Effects Saturation and Lightness in the grid (seat 1 as made; 2 paler; 3 lighter; 4
+// darker), each sent with its hue and each seat's markers of the others in them; set back as made at the end.
+constexpr float gridSat[MAX_SPLITSEATS]   = {1.f, 0.4f, 1.f, 1.5f};
+constexpr float gridLight[MAX_SPLITSEATS] = {0.5f, 0.5f, 0.75f, 0.3f};
+
+void setSeatColours(const bool grid)
+{
+    for (int s = 0; s < MAX_SPLITSEATS; s++)
+    {
+        if (CL_SeatNetIfMade(s))
+        {
+            const qvr::seat::Scope in(qvr::seat::at(s));
+            Cvar_SetValueQuick(&vr_player_saturation, grid ? gridSat[s] : 1.f);
+            Cvar_SetValueQuick(&vr_player_lightness, grid ? gridLight[s] : 0.5f);
+        }
+    }
+}
 
 constexpr const char* testName   = "coop_markers_test";
 constexpr int         testGiveUp = 240; // frames a state may take to show (a FAIL "timed out" after)
@@ -55,6 +74,7 @@ void tnext(const int wait = 0)
 void tfinish()
 {
     coopTest.on = false;
+    setSeatColours(false);
     Cvar_SetQuick(&vr_coop_markers_hidden, "1");
     Cvar_SetQuick(&vr_coop_markers, "1");
     Cvar_SetQuick(&vr_coop_markers_icons, "1");
@@ -525,6 +545,7 @@ void testStep()
                 const bool a = seenSpot(0.f, t.spot), b = seenSpot(-15.f, t.extraSpot[0]),
                            c = seenSpot(15.f, t.extraSpot[1]);
                 tcheck(a && b && c, "spots in front of seat 1 for the three");
+                setSeatColours(true); // (fxhsl: each seat its own saturation and lightness)
                 tnext(36);
             }
             else if (t.frames > 1000)
@@ -540,7 +561,8 @@ void testStep()
             {
                 all = all && drawn[s].count == 3;
             }
-            if (all || t.frames > testGiveUp)
+            int right = 0, total = 0; // (fxhsl: and their colours come: sent with the places, vr_coop_markers_sendhz)
+            if ((all && gridColoursIn(right, total)) || t.frames > testGiveUp)
             {
                 for (int s = 0; s < MAX_SPLITSEATS; s++)
                 {
@@ -596,6 +618,51 @@ void gridHues()
               hues[2],
               hues[3]));
     int right = 0, total = 0, coloured = 0, slots = 0;
+    gridColoursIn(right, total);
+    tcheck(total == 12 && right == total,
+           va("the grid: every marker in its player's own colour, his hue, saturation and lightness (%d of %d)", right, total));
+    for (int s = 0; s < MAX_SPLITSEATS; s++)
+    {
+        for (int slot = 0; slot < svs.maxclients; slot++)
+        {
+            const client_t& c = svs.clients[slot];
+            if (c.active && c.netconnection && NET_QSocketLocalSeat(c.netconnection) == s)
+            {
+                slots++;
+                coloured += c.colors == playercolour::coloursOf({hues[s], gridSat[s], gridLight[s]}) ? 1 : 0;
+            }
+        }
+    }
+    tcheck(slots == 4 && coloured == slots,
+           va("the grid: each player's shirt and trousers made from his colour (%d of %d slots; rows %d %d %d %d)",
+              coloured,
+              slots,
+              playercolour::rowOf({hues[0], gridSat[0], gridLight[0]}),
+              playercolour::rowOf({hues[1], gridSat[1], gridLight[1]}),
+              playercolour::rowOf({hues[2], gridSat[2], gridLight[2]}),
+              playercolour::rowOf({hues[3], gridSat[3], gridLight[3]})));
+    // (fxhsl: each seat's own colour reaches its own effects: the crosshair as hue::shade makes it of the seat's three)
+    int own = 0;
+    for (int s = 0; s < MAX_SPLITSEATS; s++)
+    {
+        const qvr::seat::Scope in(qvr::seat::at(s));
+        const glm::vec3        want = hue::shade(hues[s], 1.f, 1.f, gridSat[s], gridLight[s]);
+        own += hue::follows(vr_crosshair_hue) && glm::length(hue::color(vr_crosshair_hue, 1.f, 1.f) - want) < 1e-5f ? 1 : 0;
+    }
+    tcheck(own == MAX_SPLITSEATS, va("the grid: each seat's own effects in its own colour (%d of 4)", own));
+}
+
+// fxhsl: each seat's marker of a player is in that player's colour as sent with his place (hue 2 degrees a step,
+// saturation and lightness as their bytes); `right` of `total` markers.
+bool gridColoursIn(int& right, int& total)
+{
+    float hues[MAX_SPLITSEATS]{};
+    for (int s = 0; s < MAX_SPLITSEATS; s++)
+    {
+        const qvr::seat::Scope in(qvr::seat::at(s));
+        hues[s] = vr_player_hue.value;
+    }
+    right = total = 0;
     for (int s = 0; s < MAX_SPLITSEATS; s++)
     {
         for (int i = 0; i < drawn[s].count; i++)
@@ -607,48 +674,29 @@ void gridHues()
             {
                 continue;
             }
-            const float     h    = playercolour::hueOfByte(static_cast<int>(za::lround(hues[seat] * 0.5f)) % 180);
-            const glm::vec3 want = glm::mix(qvr::hsv(h, 1.f, 1.f), glm::vec3{1.f}, 0.15f);
+            const playercolour::Colour sent{playercolour::hueOfByte(static_cast<int>(za::lround(hues[seat] * 0.5f)) % 180),
+                                            playercolour::satOfByte(playercolour::satByteOf(gridSat[seat])),
+                                            playercolour::lightOfByte(playercolour::lightByteOf(gridLight[seat]))};
+            const glm::vec3 want = playercolour::markerRgb(sent);
             const float     d    = glm::length(drawn[s].entries[i].rgb - want);
             right += d < 0.02f ? 1 : 0;
             total++;
-            if (d >= 0.02f)
+            if (d >= 0.02f && coopTest.frames > testGiveUp)
             {
-                Con_Printf("%s: seat %d's marker of seat %d: %.2f %.2f %.2f, his hue %.0f's %.2f %.2f %.2f\n",
+                Con_Printf("%s: seat %d's marker of seat %d: %.2f %.2f %.2f, his colour's %.2f %.2f %.2f\n",
                            testName,
                            s + 1,
                            seat + 1,
                            drawn[s].entries[i].rgb.r,
                            drawn[s].entries[i].rgb.g,
                            drawn[s].entries[i].rgb.b,
-                           hues[seat],
                            want.r,
                            want.g,
                            want.b);
             }
         }
     }
-    tcheck(total == 12 && right == total, va("the grid: every marker in its player's own hue (%d of %d)", right, total));
-    for (int s = 0; s < MAX_SPLITSEATS; s++)
-    {
-        for (int slot = 0; slot < svs.maxclients; slot++)
-        {
-            const client_t& c = svs.clients[slot];
-            if (c.active && c.netconnection && NET_QSocketLocalSeat(c.netconnection) == s)
-            {
-                slots++;
-                coloured += c.colors == playercolour::coloursOfHue(hues[s]) ? 1 : 0;
-            }
-        }
-    }
-    tcheck(slots == 4 && coloured == slots,
-           va("the grid: each player's shirt and trousers made from his hue (%d of %d slots; rows %d %d %d %d)",
-              coloured,
-              slots,
-              playercolour::rowOfHue(hues[0]),
-              playercolour::rowOfHue(hues[1]),
-              playercolour::rowOfHue(hues[2]),
-              playercolour::rowOfHue(hues[3])));
+    return total == 12 && right == total;
 }
 
 void test_f()

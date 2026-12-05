@@ -48,13 +48,15 @@ struct ColourRow
     {
         k *= CLAMP(0.f, p.of(vr_player_saturation), 2.f);
     }
-    return hsv(follows ? p.of(vr_player_hue) : hue, CLAMP(0.f, s * k, 1.f), v);
+    return qvr::hue::shade(follows ? p.of(vr_player_hue) : hue, s, v, k, follows ? p.of(vr_player_lightness) : qvr::hue::lightnessAsMade);
 }
 
-// The player's colour: his effects follow it (the wrist gadget's screen shown: its saturation 0.55 of his).
+// The player's colour (Player Effects Hue, Saturation and Lightness, fxhsl): his effects follow it, each at its own
+// saturation and value; shown at their fullest (a full colour, as his marker and shirt take it), as hue::shade makes
+// it: an HSL picker's strips (the hue's vivid at the defaults; lightness black, colour, white).
 [[nodiscard]] glm::vec3 playerColour(const ColourProbe& p)
 {
-    return hsv(p.of(vr_player_hue), CLAMP(0.f, 0.55f * CLAMP(0.f, p.of(vr_player_saturation), 2.f), 1.f), 1.f);
+    return qvr::hue::shade(p.of(vr_player_hue), 1.f, 1.f, CLAMP(0.f, p.of(vr_player_saturation), 2.f), p.of(vr_player_lightness));
 }
 
 [[nodiscard]] glm::vec3 gadgetScreenColour(const ColourProbe& p)
@@ -78,7 +80,11 @@ struct ColourRow
     const bool  follows = hue < 0.f;
     const float k       = CLAMP(0.f, p.of(vr_sight_saturation), 2.f) *
                           (follows ? CLAMP(0.f, p.of(vr_player_saturation), 2.f) : 1.f);
-    return hsv((follows ? p.of(vr_player_hue) : hue) + shift, CLAMP(0.f, 0.9f * k, 1.f), 1.f);
+    return qvr::hue::shade((follows ? p.of(vr_player_hue) : hue) + shift,
+                           0.9f,
+                           1.f,
+                           k,
+                           follows ? p.of(vr_player_lightness) : qvr::hue::lightnessAsMade);
 }
 
 [[nodiscard]] glm::vec3 sightRearColour(const ColourProbe& p)
@@ -178,8 +184,9 @@ struct ColourRow
 
 // clang-format off
 const ColourRow colourRows[] = {
-    {&vr_player_hue,            playerColour,       "hue 0..355 (HSV, saturation 0.55 x Player Effects Saturation, as the wrist screen); MP: sent as the shirt and trousers' palette row"},
+    {&vr_player_hue,            playerColour,       "hue 0..355 (hue::shade: HSV, full saturation x Player Effects Saturation; each effect at its own); MP: sent whole, and as the shirt and trousers' palette row"},
     {&vr_player_saturation,     playerColour,       "saturation 0..2 (1 as made)"},
+    {&vr_player_lightness,      playerColour,       "lightness 0..1 (0.5 as made, 0 black, 1 white)"},
     {&vr_gadget_screen_hue,     gadgetScreenColour, "hue, -1 the player's (HSV, saturation 0.55)"},
     {&vr_gadget_tint,           gadgetCasingColour, "tint strength 0..1 over the olive drab casing"},
     {&vr_gadget_tint_hue,       gadgetCasingColour, "hue (HSV 1, 1, times 1.4, mixed by Casing Tint)"},

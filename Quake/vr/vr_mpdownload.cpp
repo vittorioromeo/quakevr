@@ -162,7 +162,7 @@ void mountOrInstall()
             return;
         }
         Con_Printf(
-            "mp_package: the server's map package (sha256 %s) is not in the Map Library's index: it cannot be "
+            "mp_package: the server's map package (sha256 %s) is not in Download Maps' index: it cannot be "
             "installed, so this game cannot join.\n",
             pending.sha.cStr());
         stop();
@@ -172,8 +172,8 @@ void mountOrInstall()
     if (!vr_mp_download.value)
     {
         Con_Printf(
-            "mp_package: the server plays %s, a Map Library package this game lacks (vr_mp_download 0: not "
-            "installed). Install it from the Map Library, then join again.\n",
+            "mp_package: the server plays %s, a Download Maps package this game lacks (vr_mp_download 0: not "
+            "installed). Install it from Download Maps, then join again.\n",
             title.cStr());
         stop();
         return;
@@ -182,7 +182,7 @@ void mountOrInstall()
     {
         Con_Printf(
             "mp_package: the server plays %s, another package after the one this game installed for it: not "
-            "installed (one automatic install a join). Install it from the Map Library, then join again.\n",
+            "installed (one automatic install a join). Install it from Download Maps, then join again.\n",
             title.cStr());
         stop();
         return;
@@ -194,7 +194,7 @@ void mountOrInstall()
         stop();
         return;
     }
-    Con_Printf("mp_package: the server plays %s: installing it from the Map Library, then joining again.\n", title.cStr());
+    Con_Printf("mp_package: the server plays %s: installing it from Download Maps, then joining again.\n", title.cStr());
     autoInstalls++;
     pending.step = Step::Install;
 }

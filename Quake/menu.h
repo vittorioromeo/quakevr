@@ -83,6 +83,16 @@ qboolean M_Splitscreen_Shown (void);	// Multiplayer has the Splitscreen row (fla
 int M_NetLevelCount (void);				// the Host Game page's levels (the game's own: id1, hipnotic, rogue)
 const char *M_NetLevelName (int i);
 const char *M_NetLevelDesc (int i);
+// QVR (splitmenu3): Play Custom Map's list as a map picker (Splitscreen's and Multiplayer > New Game's Map): its filter
+// panel, the list from `current`; Enter, A or a click on a map calls done (name), Back calls done (NULL); done reopens
+// the screen it came from. M_MapTitle: a map's title as the list shows it ("" unknown).
+void M_Menu_MapsPick (const char *current, void (*done) (const char *name));
+qboolean M_Maps_Picking (void);
+const char *M_MapTitle (const char *name);
+qboolean M_MapExists (const char *name);
+const char *M_GameOptions_MapName (void); // Multiplayer > New Game's map (Begin Game's)
+extern int gameoptions_cursor; // its row (vr_split_menu_test)
+void M_Menu_GameOptions_f (void); // and it opened
 
 // QVR: the menus' bounds as last laid out (menu x, y; the Controller Bindings screen lays out in them).
 void M_GetBounds (int *left, int *top, int *width, int *height);

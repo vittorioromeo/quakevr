@@ -1158,7 +1158,7 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_physics_mtbench 300 300 chains: a physics world of its own (boxes and ragdoll-like jointed "
                   "chains) stepped from the same start with 1, 2, 3, 4 ... threads: the same hash with every count."),
         command("SHA-256 Self-Test", "vr_sha256_test")
-            .help("vr_sha256_test: the SHA-256 that checks each Map Library download against its index, on the standard "
+            .help("vr_sha256_test: the SHA-256 that checks each Download Maps download against its index, on the standard "
                   "test vectors (FIPS 180-2's, a million a's, the padding's edges); one line."),
         command("Grasp Bench", "vr_grasp_bench")
             .help("vr_grasp_bench: each hand's grasp solve on what it holds, timed (afresh, and again 1000 times)."),

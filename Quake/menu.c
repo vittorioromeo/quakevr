@@ -1623,6 +1623,7 @@ static struct
 	int				generation;			// QVR: the extralevels_generation the items come from
 	int				filterversion;		// QVR: and the filter panel's text (VR_ListFilterVersion; menufilter3)
 	mapitem_t		*items;
+	void			(*pick) (const char *name); // QVR (splitmenu3): a picker's (M_Menu_MapsPick; NULL: Play Custom Map)
 } mapsmenu;
 
 const char *M_Maps_GetMessage (const mapitem_t *item)
@@ -1831,6 +1832,7 @@ void M_Menu_Maps_f (void)
 	key_dest = key_menu;
 	m_state = m_maps;
 	m_entersound = true;
+	mapsmenu.pick = NULL; // QVR (splitmenu3): Play Custom Map's own (not a picker's)
 	if (Cmd_Argc () >= 2) // QVR: a map named: the whole list (the filter panel's text cleared), as it is found there
 		VR_ListFilterClear (VR_LISTFILTER_LEVELS);
 	M_Maps_Init ();
@@ -1857,6 +1859,80 @@ void M_Menu_Maps_f (void)
 		VR_RunSetupLevel (mapname); // QVR: the Run Setup screen, not the old difficulty menu
 	}
 }
+
+// QVR BEGIN (splitmenu3, his item 9 of 2026-12-05 evening): the list as a map picker for Splitscreen's and Multiplayer > New
+// Game's Map: the same list, filter panel, suggestions, keys and mouse; its title "Choose a Map"; the cursor on the map
+// chosen now (the whole list: the filter's text cleared). A map taken (Enter, A, a click) or Back ends it: done (name or
+// NULL) reopens the screen it came from.
+void M_Menu_MapsPick (const char *current, void (*done) (const char *name))
+{
+	int i;
+
+	IN_DeactivateForMenu ();
+	key_dest = key_menu;
+	m_state = m_maps;
+	m_entersound = true;
+	VR_ListFilterClear (VR_LISTFILTER_LEVELS);
+	M_Maps_Init ();
+	mapsmenu.pick = done;
+	for (i = 0; current && i < mapsmenu.list.numitems; i++)
+	{
+		if (mapsmenu.items[i].source && !q_strcasecmp (mapsmenu.items[i].name, current))
+		{
+			mapsmenu.list.cursor = i;
+			M_List_CenterCursor (&mapsmenu.list);
+			break;
+		}
+	}
+	mapsmenu.prev_cursor = mapsmenu.list.cursor;
+}
+
+qboolean M_Maps_Picking (void)
+{
+	return key_dest == key_menu && m_state == m_maps && mapsmenu.pick != NULL;
+}
+
+// The picker ended: its screen again (name: the map taken; NULL: none).
+static void M_Maps_PickDone (const char *name)
+{
+	void (*done) (const char *name) = mapsmenu.pick;
+	char picked[MAX_QPATH];
+
+	q_strlcpy (picked, name ? name : "", sizeof (picked)); // (the items are rebuilt as the screen comes back)
+	mapsmenu.pick = NULL;
+	if (done)
+		done (name ? picked : NULL);
+}
+
+static const filelist_item_t *M_MapItem (const char *name)
+{
+	int i;
+
+	for (i = 0; name && name[0] && extralevels_sorted && extralevels_sorted[i]; i++)
+		if (!q_strcasecmp (extralevels_sorted[i]->name, name))
+			return extralevels_sorted[i];
+	return NULL;
+}
+
+qboolean M_MapExists (const char *name)
+{
+	return M_MapItem (name) != NULL;
+}
+
+const char *M_MapTitle (const char *name)
+{
+	const filelist_item_t *item = M_MapItem (name);
+	const char *message = item ? ExtraMaps_GetMessage (item) : NULL;
+	int i;
+
+	if (message && message[0])
+		return message;
+	for (i = 0; name && i < M_NetLevelCount (); i++) // (the game's own table: a map not found on disk yet)
+		if (!q_strcasecmp (M_NetLevelName (i), name))
+			return M_NetLevelDesc (i);
+	return "";
+}
+// QVR END
 
 void M_Maps_Draw (void)
 {
@@ -1889,7 +1965,7 @@ void M_Maps_Draw (void)
 	y = mapsmenu.y;
 	cols = mapsmenu.cols;
 
-	Draw_StringEx (x, y + 4, 12, "Play Custom Map"); // QVR: the main menu's row's name (his words 2026-11-30, item 24; was "Levels")
+	Draw_StringEx (x, y + 4, 12, mapsmenu.pick ? "Choose a Map" : "Play Custom Map"); // QVR: the main menu's row's name (his words 2026-11-30, item 24; was "Levels"); a picker's (splitmenu3)
 	M_DrawQuakeBar (x - 8, y + 16, namecols + 1);
 	M_DrawQuakeBar (x + namecols * 8, y + 16, cols + 1 - namecols);
 
@@ -2048,6 +2124,14 @@ void M_Maps_Key (int key)
 	case K_MOUSE4:
 	case K_MOUSE2:
 		M_List_ClearSearch (&mapsmenu.list);
+		// QVR BEGIN (splitmenu3): a picker's Back: its screen, the map as it was
+		if (mapsmenu.pick)
+		{
+			M_ThrottledSound ("misc/menu1.wav");
+			M_Maps_PickDone (NULL);
+			break;
+		}
+		// QVR END
 		if (!VR_NavBack (m_maps)) // QVR: where they were opened from (Play Custom Map, the corner's Levels)
 			M_Menu_SinglePlayer_f ();
 		break;
@@ -2061,6 +2145,14 @@ void M_Maps_Key (int key)
 		if (mapsmenu.list.cursor >= 0 && mapsmenu.list.cursor < mapsmenu.list.numitems &&
 			mapsmenu.items[mapsmenu.list.cursor].name[0])
 		{
+			// QVR BEGIN (splitmenu3): a picker's: the map taken, its screen again
+			if (mapsmenu.pick)
+			{
+				M_ThrottledSound ("misc/menu2.wav");
+				M_Maps_PickDone (mapsmenu.items[mapsmenu.list.cursor].name);
+				break;
+			}
+			// QVR END
 			VR_RunSetupLevel (mapsmenu.items[mapsmenu.list.cursor].name); // QVR: the Run Setup screen, not the old difficulty menu
 		}
 		else
@@ -2377,16 +2469,19 @@ void M_MultiPlayer_Mousemove (float cx, float cy)
 // QVR BEGIN: splitmenu2 (his words 2026-11-30: the old shirt and pants colours "should be completely removed"): a player's
 // colour is his Player Effects Hue (vr_player_hue), set here in their place; his shirt and pants are made from it
 // (vr/vr_playercolour.cpp: the scoreboards, the body's colours, teamplay's team), the preview shows them.
-int		setup_cursor = 3;
-int		setup_cursor_table[] = {40, 56, 80, 140};
+// fxhsl (his words 2026-12-05: "customizable saturation and lightness to the player effect"): the colour's three rows,
+// Hue, Saturation and Lightness, are the Options pages' colour picker (vr_menu_colour.inc: the strips, the swatch),
+// set at once as there (the cvars of the menu's seat); the names still with Accept Changes.
+int		setup_cursor = 5;
+int		setup_cursor_table[] = {40, 56, 144, 156, 168, 186};
 
 char	setup_hostname[16];
 char	setup_myname[16];
-int		setup_oldhue;	// seat-shared: the one open menu's (its owner's page)
-int		setup_hue;		// seat-shared: (the same)
 
-#define	NUM_SETUP_CMDS	4
-#define	SETUP_HUE_STEP	15
+#define	NUM_SETUP_CMDS	6
+#define	SETUP_COLOUR_ROW	2	// the first colour row (Hue; Saturation, Lightness after it)
+#define	SETUP_ACCEPT_ROW	5
+#define	SETUP_STRIP_X	152	// the strips' left (vr_menu.cpp VR_MenuSetupColourDraw)
 // QVR END
 
 void M_Menu_Setup_f (void)
@@ -2397,7 +2492,7 @@ void M_Menu_Setup_f (void)
 	m_entersound = true;
 	Q_strcpy(setup_myname, cl_name.string);
 	Q_strcpy(setup_hostname, hostname.string);
-	setup_hue = setup_oldhue = ((int) (Cvar_VariableValue ("vr_player_hue") + 0.5f)) % 360; // QVR: splitmenu2: the hue
+	// QVR: fxhsl: (was splitmenu2's setup_hue read here: the colour's rows set the cvars at once)
 }
 
 
@@ -2416,16 +2511,27 @@ void M_Setup_Draw (void)
 	M_DrawTextBox (160, 48, 16, 1);
 	M_DrawField (168, 56, setup_myname, sizeof (setup_myname), setup_cursor == 1); // QVR: (textedit) the caret
 
-	M_Print (64, 80, "Player hue"); // QVR: splitmenu2: the hue's row
-	M_Print (64, 96, va ("%3d", setup_hue));
+	// QVR BEGIN: fxhsl: the colour's rows, the Options pages' picker (vr_menu_colour.inc)
+	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW], "Hue");
+	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW + 1], "Saturation");
+	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW + 2], "Lightness");
+	for (int i = 0; i < 3; i++)
+		VR_MenuSetupColourDraw (i, SETUP_STRIP_X, setup_cursor_table[SETUP_COLOUR_ROW + i]);
 
-	M_DrawTextBox (64, 140-8, 14, 1);
-	M_Print (72, 140, "Accept Changes");
+	M_DrawTextBox (64, setup_cursor_table[SETUP_ACCEPT_ROW]-8, 14, 1);
+	M_Print (72, setup_cursor_table[SETUP_ACCEPT_ROW], "Accept Changes");
+	// QVR END
 
 	p = Draw_CachePic ("gfx/bigbox.lmp");
 	M_DrawTransPic (160, 64, p);
 	p = Draw_CachePic ("gfx/menuplyr.lmp");
-	M_DrawTransPicTranslate (172, 72, p, VR_PlayerColourOfHue ((float) setup_hue) >> 4, VR_PlayerColourOfHue ((float) setup_hue) & 15); // QVR: splitmenu2: shirt and pants of the hue
+	// QVR BEGIN: splitmenu2, fxhsl: shirt and pants of the player's colour
+	{
+		const int colours = VR_PlayerColourOf (Cvar_VariableValue ("vr_player_hue"), Cvar_VariableValue ("vr_player_saturation"),
+			Cvar_VariableValue ("vr_player_lightness"));
+		M_DrawTransPicTranslate (172, 72, p, colours >> 4, colours & 15);
+	}
+	// QVR END
 
 	M_DrawArrowCursor (56, setup_cursor_table [setup_cursor]);
 
@@ -2466,19 +2572,17 @@ void M_Setup_Key (int k)
 
 	case K_LEFTARROW:
 	//case K_MOUSE2:
-		if (setup_cursor < 2)
+		if (setup_cursor < SETUP_COLOUR_ROW || setup_cursor >= SETUP_ACCEPT_ROW) // QVR: fxhsl: the colour's rows
 			return;
 		M_ThrottledSound ("misc/menu3.wav");
-		if (setup_cursor == 2)
-			setup_hue -= SETUP_HUE_STEP; // QVR: splitmenu2: the hue
+		VR_MenuSetupColourStep (setup_cursor - SETUP_COLOUR_ROW, -1); // QVR: fxhsl: the colour's row a step
 		break;
 	case K_RIGHTARROW:
-		if (setup_cursor < 2)
+		if (setup_cursor < SETUP_COLOUR_ROW || setup_cursor >= SETUP_ACCEPT_ROW) // QVR: fxhsl: the colour's rows
 			return;
 forward:
 		M_ThrottledSound ("misc/menu3.wav");
-		if (setup_cursor == 2)
-			setup_hue += SETUP_HUE_STEP; // QVR: splitmenu2: the hue
+		VR_MenuSetupColourStep (setup_cursor - SETUP_COLOUR_ROW, 1); // QVR: fxhsl: the colour's row a step
 		break;
 
 	case K_ENTER:
@@ -2488,24 +2592,32 @@ forward:
 		if (setup_cursor == 0 || setup_cursor == 1)
 			return;
 
-		if (setup_cursor == 2) // QVR: splitmenu2: one row for the hue
+		// QVR BEGIN: fxhsl: the colour's rows
+		if (setup_cursor >= SETUP_COLOUR_ROW && setup_cursor < SETUP_ACCEPT_ROW)
+		{
+			// (a click on the strip: the value there, as the Options pages' sliders; else a step)
+			if (k == K_MOUSE1 && m_mousex >= SETUP_STRIP_X - 2 && m_mousex < SETUP_STRIP_X + 82)
+			{
+				M_ThrottledSound ("misc/menu3.wav");
+				VR_MenuSetupColourAt (setup_cursor - SETUP_COLOUR_ROW, SETUP_STRIP_X, m_mousex);
+				return;
+			}
 			goto forward;
+		}
+		// QVR END
 
-		// setup_cursor == 3 (OK) // QVR: (was 4: one row less)
+		// setup_cursor == SETUP_ACCEPT_ROW (OK) // QVR: (was 4)
 		if (Q_strcmp(cl_name.string, setup_myname) != 0)
 			Cbuf_AddText ( va ("name \"%s\"\n", setup_myname) );
 		if (Q_strcmp(hostname.string, setup_hostname) != 0)
 			Cvar_Set("hostname", setup_hostname);
-		if (setup_hue != setup_oldhue) // QVR: splitmenu2: the hue
-			Cvar_SetValue ("vr_player_hue", (float) setup_hue); // (his colours follow: vr_playercolour.cpp)
+		// QVR: fxhsl: (was splitmenu2's hue set here: the colour's rows set it at once)
 		m_entersound = true;
 		M_Menu_MultiPlayer_f ();
 		break;
 
 		// QVR: was K_BACKSPACE's name editing (textedit: M_FieldKey)
 	}
-
-	setup_hue = (setup_hue % 360 + 360) % 360; // QVR: splitmenu2: the hue wraps round (was the colours' 0..13)
 }
 
 
@@ -6378,6 +6490,48 @@ int gameoptions_cursor_table[] = {40, 56, 64, 72, 80, 88, 96, 112, 120, 136}; //
 #define	NUM_GAMEOPTIONS	10
 int		gameoptions_cursor;
 
+// QVR BEGIN (splitmenu3): a map chosen from Play Custom Map's list (M_Menu_MapsPick: Level's Enter, A or click) that no
+// episode lists ("": the episode's level). Episode's and Level's arrows go back to the episodes.
+static char gameoptions_map[MAX_QPATH]; // seat-shared: the host's page (seat 1's menu), as startepisode
+
+static const level_t *M_GameOptions_Level (void)
+{
+	if (hipnotic)
+		return &hipnoticlevels[hipnoticepisodes[startepisode].firstLevel + startlevel];
+	if (rogue)
+		return &roguelevels[rogueepisodes[startepisode].firstLevel + startlevel];
+	return &levels[episodes[startepisode].firstLevel + startlevel];
+}
+
+const char *M_GameOptions_MapName (void)
+{
+	return gameoptions_map[0] ? gameoptions_map : M_GameOptions_Level ()->name;
+}
+
+// The picker's map: an episode's level selected there, any other kept as itself; the page again on Level.
+static void M_GameOptions_Picked (const char *name)
+{
+	int e, l, count = hipnotic ? 6 : rogue ? 4 : registered.value ? 7 : 2;
+	const episode_t *eps = hipnotic ? hipnoticepisodes : rogue ? rogueepisodes : episodes;
+	const level_t *lv = hipnotic ? hipnoticlevels : rogue ? roguelevels : levels;
+
+	if (name)
+	{
+		q_strlcpy (gameoptions_map, name, sizeof (gameoptions_map));
+		for (e = 0; e < count; e++)
+			for (l = 0; l < eps[e].levels; l++)
+				if (!q_strcasecmp (lv[eps[e].firstLevel + l].name, name))
+				{
+					startepisode = e;
+					startlevel = l;
+					gameoptions_map[0] = 0;
+				}
+	}
+	M_Menu_GameOptions_f ();
+	gameoptions_cursor = 8;
+}
+// QVR END
+
 void M_GameOptions_Draw (void)
 {
 	// QVR: was qpic_t *p (no title plaque)
@@ -6451,6 +6605,16 @@ void M_GameOptions_Draw (void)
 		M_Print (160, 96, va("%i minutes", (int)timelimit.value));
 
 	M_Print (0, 112, "         Episode");
+	// QVR BEGIN (splitmenu3): a map chosen from the list: its title and name; Level's Enter the list (a hint while there)
+	if (gameoptions_map[0])
+	{
+		M_Print (160, 112, "From the map list");
+		M_Print (0, 120, "           Level");
+		M_PrintWhite (160, 120, M_MapTitle (gameoptions_map)[0] ? va ("%.20s", M_MapTitle (gameoptions_map)) : gameoptions_map);
+		M_Print (160, 128, gameoptions_map);
+	}
+	else
+	// QVR END
 	// MED 01/06/97 added hipnotic episodes
 	if (hipnotic)
 		M_Print (160, 112, hipnoticepisodes[startepisode].description);
@@ -6460,9 +6624,17 @@ void M_GameOptions_Draw (void)
 	else
 		M_Print (160, 112, episodes[startepisode].description);
 
-	M_Print (0, 120, "           Level");
+	// QVR BEGIN (splitmenu3): Level's label (a chosen map's drawn above); Level's Enter, A or click: the whole map list,
+	// filtered as typed (a hint while on it)
+	if (!gameoptions_map[0])
+		M_Print (0, 120, "           Level");
+	if (gameoptions_cursor == 8)
+		M_Print (160 + 8 * ((int) strlen (M_GameOptions_MapName ()) + 1), 128, "Enter: list");
+	if (gameoptions_map[0])
+		;
+	// QVR END
 	// MED 01/06/97 added hipnotic episodes
-	if (hipnotic)
+	else if (hipnotic) // QVR: (was if: a chosen map's above, splitmenu3)
 	{
 		M_Print (160, 120, hipnoticlevels[hipnoticepisodes[startepisode].firstLevel + startlevel].description);
 		M_Print (160, 128, hipnoticlevels[hipnoticepisodes[startepisode].firstLevel + startlevel].name);
@@ -6572,6 +6744,13 @@ void M_NetStart_Change (int dir)
 		break;
 
 	case 7:
+		// QVR BEGIN (splitmenu3): from a chosen map back to the episode it was on
+		if (gameoptions_map[0])
+		{
+			gameoptions_map[0] = 0;
+			break;
+		}
+		// QVR END
 		startepisode += dir;
 	//MED 01/06/97 added hipnotic count
 		if (hipnotic)
@@ -6595,6 +6774,13 @@ void M_NetStart_Change (int dir)
 		break;
 
 	case 8:
+		// QVR BEGIN (splitmenu3): (as Episode's)
+		if (gameoptions_map[0])
+		{
+			gameoptions_map[0] = 0;
+			break;
+		}
+		// QVR END
 		startlevel += dir;
 	//MED 01/06/97 added hipnotic episodes
 		if (hipnotic)
@@ -6681,15 +6867,17 @@ void M_GameOptions_Key (int key)
 			Cbuf_AddText ( va ("maxplayers %u\n", maxplayers) );
 			SCR_BeginLoadingPlaque ();
 
-			if (hipnotic)
-				Cbuf_AddText ( va ("map %s\n", hipnoticlevels[hipnoticepisodes[startepisode].firstLevel + startlevel].name) );
-			else if (rogue)
-				Cbuf_AddText ( va ("map %s\n", roguelevels[rogueepisodes[startepisode].firstLevel + startlevel].name) );
-			else
-				Cbuf_AddText ( va ("map %s\n", levels[episodes[startepisode].firstLevel + startlevel].name) );
+			Cbuf_AddText (va ("map %s\n", M_GameOptions_MapName ())); // QVR (splitmenu3): an episode's level or a map chosen from the list
 
 			return;
 		}
+		// QVR BEGIN (splitmenu3): Level: the map list, the map chosen there
+		if (gameoptions_cursor == 8)
+		{
+			M_Menu_MapsPick (M_GameOptions_MapName (), M_GameOptions_Picked);
+			return;
+		}
+		// QVR END
 
 		M_NetStart_Change (1);
 		break;
