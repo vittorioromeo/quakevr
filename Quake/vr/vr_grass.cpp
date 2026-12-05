@@ -2229,6 +2229,7 @@ void aimFrame()
             a.valid = true;
             if (!same)
             {
+                Con_DPrintf("grass: aiming at %s (face %d, up %.2f)\n", a.name, a.surf, a.up);
                 aimRowsLoad();
                 return;
             }

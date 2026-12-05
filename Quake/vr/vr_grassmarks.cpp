@@ -215,7 +215,8 @@ bool saveMarks()
         out += line;
         out += "\n";
     }
-    return files::writeText(marksWritePath(), out.cStr());
+    // (LF only, as committed: his edits from play diff line by line against the shipped file, ship_task's patch)
+    return files::writeBytes(marksWritePath(), out.cStr(), out.size());
 }
 
 // Each texel's run length along x (rows) or y (columns) of set texels, wrapping round the texture.
