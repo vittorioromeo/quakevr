@@ -541,13 +541,26 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_stream_test [map] [speed]: loads vrstart and runs you straight across its grass at 640 u/s: "
                   "the grass round you must be there every frame, the streaming's time small, the chunks kept few, each "
                   "the same as the whole map's. Its verdict in the console."),
+        command("Grass: Hands Test", "vr_grass_hand_test")
+            .help("vr_grass_hand_test [map]: loads e1m3 and moves the mock's hands over its grass: a hand swept through "
+                  "the blades must push them aside and leave a wake, one pressed down a little crush, one over the tops "
+                  "nothing, a shotgun dragged through them must bend them along its length. Its verdict in the console."),
+        command("Grass: Print Hands", "vr_grass_hand_info")
+            .help("vr_grass_hand_info: each hand's benders in the grass (the hand and what it holds), the shapes it "
+                  "splatted last frame and its crush."),
         command("Grass: Light Style Test", "vr_grass_style_test")
             .help("vr_grass_style_test [map]: loads e1m3; every blade must carry its floor's light styles; the style "
                   "most of its grass sits under is set dark, then bright: the grass must follow the floor's light under "
                   "it. Its verdict in the console. (vr_grass_lightstyle <style> <pattern> sets one by hand.)"),
         command("Grass: Shadow Bench", "vr_grass_shadow_bench")
-            .help("vr_grass_shadow_bench [frames]: with your torch lit on grass, the frame's time with Grass Shadows "
-                  "off, then on (600 frames each), and the grass shadow pass's GPU time. Its result in the console."),
+            .help("vr_grass_shadow_bench [frames] [mode]: with your torch lit on grass (or the test lights below), the "
+                  "frame's time with Grass Shadows off, then on (600 frames each; mode 1 Flashlight, 2 All Lights, "
+                  "else the setting's), and the grass shadow passes' GPU time a frame. Its result in the console."),
+        command("Grass: Shadow Test Lights", "vr_grass_shadow_testlights 3")
+            .help("vr_grass_shadow_testlights [count] [radius] [height]: lasting explosion-coloured lights (3, radius "
+                  "350) over the grass ahead of you, each its shadow (Grass Shadows: All Lights shows the grass's). "
+                  "0 removes them."),
+        command("Grass: Remove the Test Lights", "vr_grass_shadow_testlights 0"),
         command("Grass: Go to Grass", "vr_grass_goto land")
             .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
         command("Grass: Go to Kelp", "vr_grass_goto water")

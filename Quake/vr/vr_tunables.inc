@@ -3184,6 +3184,12 @@ QVR_TUNABLE(vr_embed_stagger_twohand, "1.5") // times its time and its amount wi
 QVR_TUNABLE(vr_embed_stagger_topple, "0.55") // the amount from which it may fall (under it, it stands on sure footed)
 QVR_TUNABLE(vr_embed_stagger_shallow, "0.5") // times that barely in
 QVR_TUNABLE(vr_embed_stagger_push, "0.3") // the stagger's push along the blow (a shove of two hands: 1)
+QVR_TUNABLE(vr_embed_fall_collapse, "1") // fallstick (4): a fall's stab (by momentum) that sticks without killing knocks him straight down under your weight, falling away from the hilt (0: he staggers as from a hand stab)
+QVR_TUNABLE(vr_embed_fall_collapse_speed, "8") // m/s of the blow's momentum from which it does
+QVR_TUNABLE(vr_embed_fall_collapse_push, "0.6") // the fall's push at that speed (a shove of two hands: 1); more with the momentum, at most twice
+QVR_TUNABLE(vr_embed_fall_collapse_away, "1") // 1: he falls away from the hilt (it stays above him); 0: along the blow
+QVR_TUNABLE(vr_embed_fall_collapse_time, "1.5") // s he goes down for, a hand's hold on the blade putting no force on him (his fall is the push's)
+QVR_TUNABLE(vr_embed_blade_collide, "2") // a blade stuck in a ragdoll meets the level with the part it is in (the body lies on it, never pushes it through the floor): 2 only while he goes down under a fall's stab (vr_embed_fall_collapse_time), 1 always (any knocked-down or dead body), 0 never
 QVR_TUNABLE(vr_embed_light_hold, "0.5") // the least Skewer (groups.txt) of a standing body for walking away to drag it
 QVR_TUNABLE(vr_embed_move_twohand, "2.5") // times that force with both hands on the blade
 QVR_TUNABLE(vr_melee_body_speed, "1") // of your body's speed towards what you hit, how much a melee blow's or a punch's speed gets for hitting and sticking
@@ -3587,6 +3593,11 @@ QVR_TUNABLE(vr_grass_crush, "75") // degrees from upright a blade lies under som
 QVR_TUNABLE(vr_grass_crush_radius, "1") // what a body crushes under it, times its half width (you: 16 units), with a falloff at its edge
 QVR_TUNABLE(vr_grass_foot, "9") // units: the crush under each foot of a walker (you, monsters: two feet, a dog four; times its size over a player's, and vr_grass_crush_radius)
 QVR_TUNABLE(vr_grass_body, "10") // units: crouched or lying, your body's crush on the grass: circles this big under you, a row of them back from your head lying flat (times vr_grass_crush_radius)
+QVR_TUNABLE(vr_grass_hand_radius, "5") // grasshands (his words 2026-12-05: "it should be possible to disturb the blades of grass with your hands"): units: an empty hand's bend round it in the grass (full inside half of it); 0: hands bend nothing
+QVR_TUNABLE(vr_grass_hand_held, "1") // what a hand holds (a weapon, a prop, a torch): its bend round its length, times its thickness (plus 2 units); 0: only the hand
+QVR_TUNABLE(vr_grass_hand_push, "1") // a hand's (and what it holds) push on the blades, times a body's (weaker toward the tips: a hand near the top of the blades only brushes them)
+QVR_TUNABLE(vr_grass_hand_crush, "0.5") // 0..1: a hand (or what it holds) pressed down to the floor crushes the blades under it this much (none from halfway up the shortest blade)
+QVR_TUNABLE(vr_grass_hand_wake, "1") // s: the blades a moving hand went through take this long to stand up again (its wake)
 QVR_TUNABLE(vr_grass_blast, "1") // a blast's push on the grass, times its own (rockets, grenades: its strength)
 QVR_TUNABLE(vr_grass_blast_radius, "1") // a blast's ring of flattened grass, times its own radius
 QVR_TUNABLE(vr_grass_blast_time, "1.4") // s: the blast's ring goes out and the grass it flattened springs back in this time
@@ -3620,9 +3631,9 @@ QVR_TUNABLE(vr_grass_burn_dark, "1") // how scorched and charred burnt grass loo
 QVR_TUNABLE(vr_grass_burn_lean, "50") // degrees: burnt grass pressed down this much more
 QVR_TUNABLE(vr_grass_burn_still, "0.85") // the share of the wind and bending burnt grass loses (1: none moves it)
 QVR_TUNABLE(vr_grass_burn_regrow, "0") // s: burnt grass grows back fully in this time (0: never; lava edges never)
-QVR_TUNABLE(vr_grass_shadows, "1") // grassshade trial (his "Queue both", 2026-12-05): the grass near you casts the flashlight's shadow (1; its own depth pass into the flashlight's tile; default off till he decides)
-QVR_TUNABLE(vr_grass_shadow_radius, "160") // units: the grass within this of you casts the flashlight's shadow (vr_grass_shadows)
+QVR_TUNABLE(vr_grass_shadow_radius, "160") // units: the grass within this of a light casts its shadow (vr_grass_shadows: the flashlight, or every shadowed dynamic light)
 QVR_TUNABLE(vr_grass_shadow_fraction, "1") // the share of those blades that cast it (1: all; 0.5: every second one; cheaper)
+QVR_TUNABLE(vr_grass_shadow_lights, "4") // grassshade2: Grass Shadows All lights: the most lights besides the flashlight a frame whose shadows get the grass, the nearest you (0: the flashlight only)
 QVR_TUNABLE(vr_grass_contact, "0.5") // grassshade: contact shading, the floor and the blades' bases darkened where grass is dense (0: off; 1: full; a cheap fake beside vr_grass_shadows)
 QVR_TUNABLE(vr_grass_sound_volume, "1") // grasssound (his words 2026-12-05: "subtle sounds when crushing grass and moving through it"; vr_grasssound.cpp): every grass sound, times this (vr_grass_sound 0: none)
 QVR_TUNABLE(vr_grass_sound_player, "1") // your feet and body moving through grass rustle (0: not)
@@ -3643,3 +3654,13 @@ QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the 
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)
+
+// Graphics > Recording - Spectator Camera (specthird, his note vrtesthall_2026-12-05_02-56-57)
+QVR_TUNABLE(vr_spectator_third_probe, "8") // units: third person: the spectator camera keeps this far off walls (its sweep's ball)
+QVR_TUNABLE(vr_spectator_third_ease_out, "0.4") // s: third person: after a wall pulled it in, it eases back out over this (in is at once)
+QVR_TUNABLE(vr_spectator_third_pitch_follow, "0.5") // third person: how much of your head's pitch it follows (0 level .. 1)
+QVR_TUNABLE(vr_spectator_third_tilt, "8") // degrees: third person: it looks down this much besides
+QVR_TUNABLE(vr_spectator_preview_width, "250") // menu pixels: the menus' spectator preview at most this wide (smaller where the menu leaves less room)
+QVR_TUNABLE(vr_spectator_preview_x, "0") // menu pixels: the preview moved right of its place (beside the bindings reminder)
+QVR_TUNABLE(vr_spectator_preview_y, "0") // true pixels: the preview raised off the panel's bottom
+QVR_TUNABLE(vr_spectator_preview_buttons, "1") // 1: the quick buttons above the preview (Third Person, FOV, HUD, Clean)

@@ -37,7 +37,27 @@ void draw();
 
 // How much grass grows under `p` (vr_grasssound.cpp): 0 none (a bare floor, grass Off, under water, `p` more than `above`
 // units over the grassy floor or under it, grout weeds), 1 a plain grassy floor, less on a sparse or banded one.
-[[nodiscard]] float densityAt(const glm::vec3& p, float above);
+[[nodiscard]] float densityAt(const glm::vec3& p, float above, bool cover = true);
+
+// vr_grass_sound_test's bare-floor sweep (grassshade2): every up-facing world floor that is not turf, sampled each 16
+// units (8 in from its edges) at `above`: the points checked, those over a turf face within reach (silenced by the
+// cover check: vrfiringrange's walkways over its terrain) and those densityAt still finds grass at (the first's spot).
+struct BareFloorSweep
+{
+    int       checked      = 0;
+    int       overTurf     = 0;
+    int       grassy       = 0;
+    int       turfChecked  = 0; // (the turf faces' own points too: those the cover check silences, a brush over them)
+    int       turfSilenced = 0;
+    int       turfGrownSilenced = 0; // (of those, where the blades still grow: their roots' leaf is open)
+    glm::vec3 firstAt{0.f};
+    char      firstTex[16]{};
+};
+[[nodiscard]] BareFloorSweep sweepBareFloors(float above);
+
+// The height of the grassy floor under `p` (vr_grasshands.cpp: a hand in the blades), the highest within `above` units
+// under it (or 6 over it); false: no grass face there (grass Off, a bare floor).
+[[nodiscard]] bool turfBelow(const glm::vec3& p, float above, float& floorZ);
 
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
 bool landSpot(glm::vec3& out);
@@ -58,5 +78,12 @@ void               probeStart(int draws);
 unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::vec3& center, float radius);
 // Whether drawShadow would draw now (the trial on, grass built).
 [[nodiscard]] bool shadowsOn();
+// grassshade2: which lights' tiles get the grass now: 0 none (off, or no grass), 1 the flashlight's, 2 every shadowed
+// dynamic light's (vr_grass_shadows; vr_grass_shadow_bench's forced mode while it runs).
+[[nodiscard]] int shadowMode();
+// All lights: the most lights besides the flashlight a frame (vr_grass_shadow_lights), the nearest you.
+[[nodiscard]] int shadowLightCap();
+// A light's grass tiles begin (vr_grass_info's and the bench's lights a frame).
+void shadowLightBegin();
 
 } // namespace qvr::grass

@@ -129,8 +129,11 @@ constexpr float touchSkin         = 0.25f;
 constexpr float looseLengthShare  = 0.02f; // (ropephys) of its rest a loose piece's pieces stay within when pushed
 constexpr int   looseLengthRounds = 4;     // ... the passes holding them so (verlet::limitPieces)
 constexpr float chainShortShare = 0.03f; // (chainbunch) of its rest a hung chain's piece may be shorter (links in a heap)
-constexpr float shotReach = 2.f;         // units beyond the rope's thickness a shot pushes it from
-constexpr float maxKick   = 400.f;       // units/s a shot gives a point at most
+// (ropecut, his VR note 2026-12-05: a held cut rope "looks like it's a stick rather than a rope") degrees a carried
+// loose piece's first pieces either side of the fist may bend off its grip channel (they were laid along it, rigid)
+constexpr float carryBendMost = 60.f;
+constexpr float shotReach     = 2.f;   // units beyond the rope's thickness a shot pushes it from
+constexpr float maxKick       = 400.f; // units/s a shot gives a point at most
 constexpr float chainHitGrow = 1.f; // (ropes8c) units beyond a chain's thickness its links stop a shot, a nail or a blow
 constexpr float maxHandSpeed  = 1000.f; // units/s a hand's speed counts at most (a teleport: none)
 constexpr int   flagChain     = 1;      // QVR_SVC_CLIMBROPE's flags: drawn as a chain
@@ -242,8 +245,13 @@ struct Rope
     bool cut{false};
     bool loose{false};
     int  carryClient{-1};
-    int  carryHand{0};
-    int  carryPoint{0};
+    // (ropecut) The way its run goes through the fist's channel (+1 along it, -1 against; 0 not taken yet), taken as it
+    // was gripped (at point carryWayPoint) and kept: its first pieces now bend off the channel, and a snap turn would
+    // otherwise turn the rope round in the hand.
+    float carryWay{0.f};
+    int   carryWayPoint{-1};
+    int   carryHand{0};
+    int   carryPoint{0};
     // (ropefray, his words 2026-12-03: "the cut end of a rope should look slightly frayed ... cut by a blade") Its ends
     // cut by a blade, [0] its first point's, [1] its last's: the cut face's unit normal out of the rope (world; carried
     // round with that end's direction each step, carryFaces), zero where it was not cut; `faceDir` the end's outward
@@ -264,6 +272,9 @@ SleepStats sleepStats; // seat-shared: the server's, this frame
 ankerl::unordered_dense::map<int, Rope> ropes;
 // (chainbunch) vr_chain_gap_test off: a hung chain's pieces left to bunch as before the fix (its "before" run)
 bool chainGapOff = false; // seat-shared: the server's ropes'
+// (ropecut) vr_rope_touch_test off: a carried piece's first pieces laid rigid along the fist's channel as before the
+// fix (its "before" run: carryBendMost 0)
+bool carryRigid = false; // seat-shared: the server's ropes' and your own carried piece's
 
 // The players' hands as last seen (their speed: the move since), [client][0 off, 1 main].
 struct HandSeen
@@ -332,6 +343,9 @@ struct ClientRope
     glm::vec3             fistAt{0.f}, fistDir{0.f};
     bool                  fistSet{false};
     za::Vector<glm::vec3> builtCarried;
+    za::Vector<glm::vec3> builtSmooth;  // (ropecut) its drawn curve then (fistCurve's), for vr_rope_touch_test
+    float                 fistWay{0.f}; // (ropecut) its run's way along the drawn channel, kept (0: not taken)
+    int                   fistWayPoint{-1};
     double                builtTime{-1.0}; // the client time it was built at
 };
 
@@ -1742,6 +1756,45 @@ void layRider(Rope& r, float h)
     return nullptr;
 }
 
+// (ropecut) `p` kept within `most` degrees of the way `want` (unit) from `c`, as far from it: on the cone's edge
+// nearest it (straight back along `want`: turned down, or across).
+[[nodiscard]] glm::vec3 coneLimit(const glm::vec3& c, const glm::vec3& p, const glm::vec3& want, float most)
+{
+    const glm::vec3 d   = p - c;
+    const float     len = glm::length(d);
+    const float     cm  = za::cos(glm::radians(most));
+    if (len < 1e-4f || glm::dot(d, want) >= cm * len)
+    {
+        return p;
+    }
+    const glm::vec3 u    = d / len;
+    glm::vec3       side = u - want * glm::dot(u, want);
+    if (glm::length(side) < 1e-3f)
+    {
+        side = glm::vec3{0.f, 0.f, -1.f} + want * want.z;
+        side = glm::length(side) < 1e-3f ? glm::vec3{1.f, 0.f, 0.f} - want * want.x : side;
+    }
+    return c + (want * cm + glm::normalize(side) * za::sin(glm::radians(most))) * len;
+}
+
+// (ropecut) A carried loose rope's points either side of its carried one `k` (pinned at the fist) kept within
+// carryBendMost of the fist's channel `way` (unit, along the rope's run), no speed from the move.
+void carryBend(Rope& r, za::SizeT k, const glm::vec3& way)
+{
+    for (int side = -1; side <= 1; side += 2)
+    {
+        const za::SizeT j = side < 0 ? k - 1 : k + 1; // (k - 1 wraps past n at 0)
+        if (j >= r.p.size())
+        {
+            continue;
+        }
+        const glm::vec3 shift = coneLimit(r.p[k], r.p[j], way * static_cast<float>(side), carryRigid ? 0.f : carryBendMost) -
+                                r.p[j];
+        r.p[j] += shift;
+        r.prev[j] += shift;
+    }
+}
+
 constexpr float climbKnock = 90.f; // (ropes8b) units/s: the most a hold taken along it knocks a chain's links (step)
 
 // A frame of `dt` seconds for `r`.
@@ -1798,13 +1851,25 @@ void step(Rope& r, float dt)
     glm::vec3       carryFrom{0.f}, carryTo{0.f}, carryAxis{0.f, 0.f, 1.f};
     const za::SizeT carried = carryHold(r, carryFrom, carryTo, carryAxis) ? static_cast<za::SizeT>(r.carryPoint) : n;
     // (ropephys2: "the part of the rope that you grabbed should sit straight in the middle of the hand") Its points
-    // either side of the carried one laid through the fist along its channel, each on the side it is on (the rope not
-    // turned round in the hand), at its piece's rest.
+    // either side of the carried one leave the fist along its channel, each on the side it is on (the rope not turned
+    // round in the hand). (ropecut, his VR note 2026-12-05: "The only part that should be straight is the part that
+    // it's in the hand") They were pinned there at their piece's rest, a rigid rod a piece long each way; now they
+    // hang free but for carryBendMost off the channel (carryBend), the drawn curve straight in the fist (fistCurve).
+    // The way through it taken as it was gripped and kept (carryWay).
     float carrySide = 1.f;
     if (carried < n && n >= 2)
     {
-        const glm::vec3 next = carried + 1 < n ? r.p[carried + 1] - r.p[carried] : r.p[carried] - r.p[carried - 1];
-        carrySide            = glm::dot(next, carryAxis) >= 0.f ? 1.f : -1.f;
+        if (r.carryWay == 0.f || r.carryWayPoint != r.carryPoint)
+        {
+            const glm::vec3 next = carried + 1 < n ? r.p[carried + 1] - r.p[carried] : r.p[carried] - r.p[carried - 1];
+            r.carryWay           = glm::dot(next, carryAxis) >= 0.f ? 1.f : -1.f;
+            r.carryWayPoint      = r.carryPoint;
+        }
+        carrySide = r.carryWay;
+    }
+    else
+    {
+        r.carryWay = 0.f;
     }
     for (int s = 0; s < steps; s++)
     {
@@ -1821,18 +1886,6 @@ void step(Rope& r, float dt)
             r.pinned[carried] = 1;
             r.p[carried]      = glm::mix(carryFrom, carryTo, static_cast<float>(s + 1) / static_cast<float>(steps));
             r.prev[carried]   = glm::mix(carryFrom, carryTo, static_cast<float>(s) / static_cast<float>(steps));
-            for (int side = -1; side <= 1; side += 2)
-            {
-                const za::SizeT k = side < 0 ? carried - 1 : carried + 1; // (carried - 1 wraps past n at 0)
-                if (k >= n)
-                {
-                    continue;
-                }
-                const glm::vec3 off = carryAxis * (carrySide * static_cast<float>(side) * r.rest[za::min(k, carried)]);
-                r.pinned[k]         = 1;
-                r.p[k]              = r.p[carried] + off;
-                r.prev[k]           = r.prev[carried] + off;
-            }
         }
         verlet::fall(r.p.data(), r.prev.data(), r.pinned.data(), n, h, r.lastStep, pr.damping, sv_gravity.value);
         r.lastStep = h;
@@ -1845,6 +1898,10 @@ void step(Rope& r, float dt)
             r.p[n - 1] = r.bottom;
         }
         verlet::holdLengths(r.p.data(), r.pinned.data(), n, r.rest.data(), iterations, pr.stiffness);
+        if (carried < n)
+        {
+            carryBend(r, carried, carryAxis * carrySide);
+        }
     }
     disturb(r, h, dt);
     if (r.loose)
@@ -1872,6 +1929,10 @@ void step(Rope& r, float dt)
     if (useAnchor)
     {
         r.p[0] = r.top;
+    }
+    if (carried < n)
+    {
+        carryBend(r, carried, carryAxis * carrySide); // (ropecut: again after the loose limits and the world's pushes)
     }
     for (za::SizeT i = r.loose ? 0 : 1; i < n; i++)
     {
@@ -8524,7 +8585,7 @@ void startCutSettleTest();
 void resetCutSettleTest();
 void startTarzanCarryTest(bool shot);
 void resetTarzanCarryTest();
-void startTarzanSwingTest();
+void startTarzanSwingTest(bool ahead, bool off);
 void resetTarzanSwingTest();
 
 void wallTest_f()
@@ -8533,7 +8594,8 @@ void wallTest_f()
     {
         Con_Printf(
             "%s: FAIL usage: vr_rope_wall_test [x y z yaw length | e1m1 | vrropesdemo | vrropesdemo_cut | "
-            "vrropesdemo_tarzan | vrropesdemo_swing] in flat-screen play (-flatscreenmode; vrropesdemo_swing VR too), "
+            "vrropesdemo_tarzan | vrropesdemo_swing | vrropesdemo_cutahead [off]] in flat-screen play "
+            "(-flatscreenmode; vrropesdemo_swing and _cutahead VR too), "
             "map e4m1, e1m1, or vrropesdemo\n",
             wallTestName);
         testkit::verdict(wallTestName, 0, 1);
@@ -8542,7 +8604,13 @@ void wallTest_f()
     wallTest = WallTest{};
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo_swing"))
     {
-        startTarzanSwingTest(); // (tarzanvr: VR or flat-screen play)
+        startTarzanSwingTest(false, false); // (tarzanvr: VR or flat-screen play)
+        return;
+    }
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo_cutahead"))
+    {
+        // (ropecut: hanging under Beat 4's rope, cut ahead of him: he falls with the part he holds; "off": before)
+        startTarzanSwingTest(true, Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "off"));
         return;
     }
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "vrropesdemo_tarzan"))
@@ -8680,8 +8748,13 @@ void throughFist(ClientRope& c, const glm::vec3& centre, const glm::vec3& dir, b
         const float     len = glm::length(on);
         c.shown[i] += len > most ? on * (most / len) : on;
     }
-    const glm::vec3 next = j + 1 < n ? c.shown[j + 1] - c.shown[j] : c.shown[j] - c.shown[j - 1];
-    const float     sign = glm::dot(next, dir) >= 0.f ? 1.f : -1.f;
+    if (c.fistWay == 0.f || c.fistWayPoint != c.carryPoint) // (ropecut: taken once, kept: as the server's carryWay)
+    {
+        const glm::vec3 next = j + 1 < n ? c.shown[j + 1] - c.shown[j] : c.shown[j] - c.shown[j - 1];
+        c.fistWay            = glm::dot(next, dir) >= 0.f ? 1.f : -1.f;
+        c.fistWayPoint       = c.carryPoint;
+    }
+    const float     sign = c.fistWay;
     const glm::vec3 was  = c.shown[j];
     c.shown[j]           = centre;
     for (int side = -1; side <= 1; side += 2)
@@ -8691,12 +8764,15 @@ void throughFist(ClientRope& c, const glm::vec3& centre, const glm::vec3& dir, b
         {
             continue;
         }
-        const float piece = glm::distance(c.shown[a], was);
-        c.shown[a]        = centre + dir * (sign * static_cast<float>(side) * piece);
+        // (ropecut: no longer laid rigid along the channel) As the server has it about the carried point, moved with it
+        // to the fist and kept within carryBendMost of the drawn channel; the next one moved half as far.
+        const glm::vec3 from  = c.shown[a];
+        const glm::vec3 moved = centre + (from - was);
+        c.shown[a] = coneLimit(centre, moved, dir * (sign * static_cast<float>(side)), carryRigid ? 0.f : carryBendMost);
         const za::SizeT b = side < 0 ? a - 1 : a + 1;
         if (b < n)
         {
-            c.shown[b] = glm::mix(c.shown[b], c.shown[a] + (c.shown[a] - centre), 0.5f);
+            c.shown[b] += (c.shown[a] - from) * 0.5f;
         }
     }
 }
@@ -8759,6 +8835,54 @@ void smoothInto(const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& out)
     if (n)
     {
         out.pushBack(p[n - 1]);
+    }
+}
+
+// (ropecut, his VR note 2026-12-05: "The only part that should be straight is the part that it's in the hand") Your
+// own carried piece's curve (`out`, smoothInto's through `p`) on the pieces either side of its carried point (drawn in
+// the fist, throughFist): a Hermite curve leaving the fist along its channel, then bending to its neighbours' (the
+// spline's own turn at the fist was set by its neighbours alone, which now hang off the channel).
+void fistCurve(const ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<glm::vec3>& out)
+{
+    constexpr int   cuts = 4; // (smoothInto's)
+    const za::SizeT n    = p.size();
+    const za::SizeT j    = static_cast<za::SizeT>(c.carryPoint);
+    if (!c.fistSet || n < 2 || j >= n || out.size() != (n - 1) * cuts + 1)
+    {
+        return;
+    }
+    const glm::vec3 next    = j + 1 < n ? p[j + 1] - p[j] : p[j] - p[j - 1];
+    const float     sign    = c.fistWay != 0.f ? c.fistWay : (glm::dot(next, c.fistDir) >= 0.f ? 1.f : -1.f);
+    const glm::vec3 way     = c.fistDir * sign;
+    const auto      tangent = [&](za::SizeT i) // (smoothInto's at point i: its ends' phantom points)
+    {
+        const glm::vec3 d = p[i + 1 < n ? i + 1 : i] - p[i > 0 ? i - 1 : i];
+        return i > 0 && i + 1 < n ? d * 0.5f : d;
+    };
+    for (int side = -1; side <= 1; side += 2)
+    {
+        const za::SizeT a = side < 0 ? j - 1 : j + 1; // (j - 1 wraps past n at 0)
+        if (a >= n)
+        {
+            continue;
+        }
+        // The cut next to the fist straight along its channel (a quarter piece: the fist's width or so), then a Hermite
+        // curve from there to the neighbour, leaving along the channel and meeting the neighbour's own turn.
+        const za::SizeT lo     = za::min(a, j);
+        const float     len    = glm::distance(p[lo], p[lo + 1]);
+        const float     rest   = static_cast<float>(cuts - 1) / cuts; // (of the piece past the straight cut)
+        const glm::vec3 inFist = p[j] + way * (static_cast<float>(side) * len / cuts);
+        const glm::vec3 a0 = lo == j ? inFist : p[lo], a1 = lo == j ? p[lo + 1] : inFist;
+        const glm::vec3 m0                        = (lo == j ? way * len : tangent(lo)) * rest;
+        const glm::vec3 m1                        = (lo == j ? tangent(lo + 1) : way * len) * rest;
+        out[lo * cuts + (lo == j ? 1 : cuts - 1)] = inFist;
+        for (int k = 1; k < cuts - 1; k++)
+        {
+            const float t = static_cast<float>(k) / (cuts - 1), t2 = t * t, t3 = t2 * t;
+            out[lo * cuts + static_cast<za::SizeT>(lo == j ? k + 1 : k)] = (2.f * t3 - 3.f * t2 + 1.f) * a0 +
+                                                                           (t3 - 2.f * t2 + t) * m0 +
+                                                                           (-2.f * t3 + 3.f * t2) * a1 + (t3 - t2) * m1;
+        }
     }
 }
 
@@ -9510,12 +9634,26 @@ void serverFrame(bool worldRan)
             physsound::chainMoves(kv.first, r.p[r.p.size() / 2], ridden ? za::max(r.speed, r.jostle) : r.speed, r.jostle);
             if (vr_rope_debug.value >= 2.f && host_framecount % 18 == 0)
             {
-                Con_Printf("chainjostle %d: t %.2f speed %.1f jostle %.1f rider %d\n",
+                // (ropecut) and its shortest piece against its rest, where; a rider's holds (along, straight)
+                float     lo   = 1e9f;
+                za::SizeT loAt = 0;
+                for (za::SizeT j = 0; j + 1 < r.p.size(); j++)
+                {
+                    const float share = glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f);
+                    loAt              = share < lo ? j : loAt;
+                    lo                = za::min(lo, share);
+                }
+                Con_Printf("chainjostle %d: t %.2f speed %.1f jostle %.1f rider %d (s %.0f d %.0f) shortest %.3f@%d of %d\n",
                            kv.first,
                            qcvm->time,
                            r.speed,
                            r.jostle,
-                           r.rider.client);
+                           r.rider.client,
+                           r.rider.sLow,
+                           r.rider.dLow,
+                           lo,
+                           static_cast<int>(loAt),
+                           static_cast<int>(r.p.size()));
             }
         }
         send(kv.first, r);
@@ -10399,6 +10537,7 @@ void parseCarry()
     }
     ClientRope& c = it->second;
     c.carrySlot   = slot > 0 && (hand == 0 || hand == 1) ? slot - 1 : -1;
+    c.fistWay     = c.carrySlot < 0 ? 0.f : c.fistWay; // (ropecut: let go: taken afresh at the next grip)
     c.carryHand   = hand;
     c.carryPoint  = point;
     c.shownTime   = -1.0;
@@ -10871,6 +11010,11 @@ void buildRope(ClientRope& c, const za::Vector<glm::vec3>& q, const glm::vec3& e
         c.builtTime    = cl.time;
     }
     smoothInto(q, scratch.smooth);
+    if (c.carrySlot >= 0 && ownCarried(c))
+    {
+        fistCurve(c, q, scratch.smooth); // (ropecut: straight in the fist, bending past it)
+        c.builtSmooth = scratch.smooth;
+    }
     c.cord.shape(scratch.smooth.data(), scratch.smooth.size(), styleOf(c));
     braidNodes(c, q, scratch.braid);
     c.cord.alongNodes(scratch.braid.data(), scratch.braid.size());

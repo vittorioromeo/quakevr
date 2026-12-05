@@ -108,6 +108,7 @@
 #include "vr_bloodstream.hpp"
 #include "vr_goresound.hpp"
 #include "vr_grasssound.hpp"
+#include "vr_grasshands.hpp"
 #include "vr_bloodprints.hpp"
 #include "vr_envmap.hpp"
 #include "vr_lighting.hpp"
@@ -178,6 +179,7 @@
 #include "vr_armrun.hpp"
 #include "vr_lightstyle.hpp"
 #include "vr_menuui.hpp"
+#include "vr_window.hpp"
 #include "vr_vkeyboard.hpp"
 #include "vr_motion.hpp"
 #include "vr_zancle.hpp"
@@ -2659,6 +2661,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_msgtokens_test", msgtokens::test_f);
     ctrlicons::init(); // vr_ctrlicons_test (vr_ctrlicons.cpp)
     Cmd_AddCommand("vr_mock_laser", menuui::mockLaser_f);
+    Cmd_AddCommand("vr_spectator_third_report", window::thirdReport);
+    Cmd_AddCommand("vr_spectator_preview_report", menuui::spectatorPreviewReport_f);
     Cmd_AddCommand("vr_laser_finger_test", menuui::laserFingerTest_f);
     Cmd_AddCommand("vr_menu_bindpanel_vr_test", menuui::bindPanelVrTest_f);
     Cmd_AddCommand("vr_menu_panel", menuui::panelPlace_f);
@@ -2819,11 +2823,12 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_decal_atlas", decals::atlas_f);
     Cmd_AddCommand("vr_gore_test", gore::test_f);
     Cmd_AddCommand("vr_gore_stream_test", bloodstream::test_f);
-    goresound::registerCommands();   // vr_gore_sound_stats, vr_gore_sound_test
-    grasssound::registerCommands();  // vr_grass_sound_test
-    drips::registerCommands();       // vr_drips_info, vr_drips_soak, vr_drips_test, vr_drips_bleed_test
-    playergore::registerCommands();  // vr_player_gore_info, vr_player_gore_test
-    bloodprints::registerCommands(); // vr_bloodprints_test, vr_bloodprints_info
+    goresound::registerCommands();         // vr_gore_sound_stats, vr_gore_sound_test
+    grasssound::registerCommands();        // vr_grass_sound_test
+    grass::grasshands::registerCommands(); // vr_grass_hand_test, vr_grass_hand_info
+    drips::registerCommands();             // vr_drips_info, vr_drips_soak, vr_drips_test, vr_drips_bleed_test
+    playergore::registerCommands();        // vr_player_gore_info, vr_player_gore_test
+    bloodprints::registerCommands();       // vr_bloodprints_test, vr_bloodprints_info
     Cmd_AddCommand("vr_gore_streams_info", bloodstream::info_f);
     Cmd_AddCommand("vr_dummy_gore_reset", wounds::dummyReset_f);
     Cmd_AddCommand("vr_memstats", VR_MemStats_f);
