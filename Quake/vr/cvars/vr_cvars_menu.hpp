@@ -22,6 +22,7 @@ extern cvar_t vr_menu_grab;
 extern cvar_t vr_menu_panel_remember;
 extern cvar_t vr_menu_section_gap;
 extern cvar_t vr_menu_main_gap;
+extern cvar_t vr_menu_main_collapsed;
 extern cvar_t vr_menu_header_scale;
 extern cvar_t vr_menu_minor_scale;
 extern cvar_t vr_menu_minor_alpha;

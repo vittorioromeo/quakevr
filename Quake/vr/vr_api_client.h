@@ -173,8 +173,10 @@ extern "C"
         float       x,
         float       yc,
         const char* title,
-        const char* detail); // M_Main_Draw: Continue's save in a card right of its row (menulayout3);
-                             // its right end, -1e9 where not drawn (Quake's own two lines then)
+        const char* detail,
+        float       limit); // M_Main_Draw: Continue's save in a card right of its row (menulayout3), no further
+                            // right than limit (the main menu's scrollbar); its right end, -1e9 where not drawn
+                            // (Quake's own two lines then)
     void VR_MenuDrawBigHighlight(float x0,
                                  float x1,
                                  float yc,
