@@ -6230,6 +6230,12 @@ vr_amb_shafts_spot_bright|2|Tunables|Spot: Strength|Advanced Settings > Debug > 
 vr_amb_shafts_lava_bright|2|Tunables|Lava: Strength|Advanced Settings > Debug > Tunables > Lava: Strength
 vr_amb_shafts_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_amb_shafts_dither|2|Tunables|Dither|Advanced Settings > Debug > Tunables > Dither
+vr_amb_shafts_sky_volume|2|Tunables|Sky: Shaft Look|Advanced Settings > Debug > Tunables > Sky: Shaft Look
+vr_amb_shafts_sun_size|2|Tunables|Sky: Sun Size|Advanced Settings > Debug > Tunables > Sky: Sun Size
+vr_amb_shafts_vol_cell|2|Tunables|Sky: Volume Detail|Advanced Settings > Debug > Tunables > Sky: Volume Detail
+vr_amb_shafts_open_radius|2|Tunables|Sky: Open Sky Radius|Advanced Settings > Debug > Tunables > Sky: Open Sky Radius
+vr_amb_shafts_open_fade|2|Tunables|Sky: Open Sky Haze|Advanced Settings > Debug > Tunables > Sky: Open Sky Haze
+vr_amb_shafts_steps|2|Tunables|Sky: Volume Samples|Advanced Settings > Debug > Tunables > Sky: Volume Samples
 vr_amb_motes_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_amb_motes_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_motes_pixels|2|Tunables|Most Pixels|Advanced Settings > Debug > Tunables > Most Pixels
