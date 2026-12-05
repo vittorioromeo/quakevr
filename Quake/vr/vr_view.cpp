@@ -7991,8 +7991,8 @@ extern "C" void VR_SetupViewEntities()
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
         grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
         ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
-        grass::grasshands::frame(s, entities().weapon); // your hands bending the grass (vr_grasshands.cpp)
         ambwebs::handsFrame(s.valid, s.pos[0], s.pos[1]); // your hands tearing cobwebs, scattering flies (vr_amb_webs.cpp)
+        grass::grasshands::frame(s, entities().weapon); // your hands bending the grass (vr_grasshands.cpp; the webs' blades)
     }
 
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.

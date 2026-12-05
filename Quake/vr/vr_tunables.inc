@@ -3683,13 +3683,13 @@ QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over y
 QVR_TUNABLE(vr_amb_ember_lava, "1") // embers off lava tops (1 on)
 QVR_TUNABLE(vr_amb_ember_flames, "1") // embers off the torches' and braziers' flame models (1 on)
 QVR_TUNABLE(vr_amb_ember_bodies, "1") // embers off burning bodies (vr_smoulder's fires; 1 on)
-QVR_TUNABLE(vr_amb_ember_rate, "0.6") // embers a second from each lava source at Medium
+QVR_TUNABLE(vr_amb_ember_rate, "2.5") // embers a second from each lava source at Medium
 QVR_TUNABLE(vr_amb_ember_spacing, "80") // units between lava ember sources (their grid; read at the map's load)
-QVR_TUNABLE(vr_amb_ember_flame_rate, "1.2") // embers a second off a flame at Medium
+QVR_TUNABLE(vr_amb_ember_flame_rate, "1.5") // embers a second off a flame at Medium
 QVR_TUNABLE(vr_amb_ember_body_rate, "5") // embers a second off a burning body at Medium
 QVR_TUNABLE(vr_amb_ember_life, "2.2") // seconds an ember glows on average (it cools: dims and shrinks)
-QVR_TUNABLE(vr_amb_ember_size, "1.2") // an ember's size (particle scale)
-QVR_TUNABLE(vr_amb_ember_rise, "22") // units/s an ember rises at (its buoyancy)
+QVR_TUNABLE(vr_amb_ember_size, "1.4") // an ember's size (particle scale)
+QVR_TUNABLE(vr_amb_ember_rise, "36") // units/s an ember rises at (its buoyancy)
 QVR_TUNABLE(vr_amb_ember_bright, "1") // an ember's glow at its hottest (0..1)
 QVR_TUNABLE(vr_amb_ember_hue, "0.4") // 0 deep red .. 1 yellow-white
 QVR_TUNABLE(vr_amb_ember_distance, "1400") // units: embers are made within this of you at High (Low 0.6x, Medium 0.8x)
@@ -3737,6 +3737,13 @@ QVR_TUNABLE(vr_amb_webs_tear, "1") // cobwebs: you, monsters and shots passing t
 QVR_TUNABLE(vr_amb_webs_hole, "0.45") // cobwebs: the hole a pass tears, as a share of the web's size (plus the passer's size)
 QVR_TUNABLE(vr_amb_webs_flutter, "2.5") // s: torn pieces flutter this long, then hang still
 QVR_TUNABLE(vr_amb_webs_burn, "120") // units: an explosion burns the webs this near it; flames (a burning body, a torch, a fireball) burn those within a third of it
+QVR_TUNABLE(vr_amb_webs_cut, "1") // cobwebs (webcut): a held blade swung through a web cuts the threads it crosses (0: blades press and tear as hands do)
+QVR_TUNABLE(vr_amb_webs_cut_speed, "50") // u/s: a blade moving faster than this cuts a web's threads (slower: it presses as a hand does)
+QVR_TUNABLE(vr_amb_webs_cut_slack, "1") // cobwebs: how far cut threads droop and a web cut through its middle falls open, times
+QVR_TUNABLE(vr_amb_webs_cut_pieces, "3") // cobwebs: loose pieces of silk a cut sheds (0 none; 48 falling at most)
+QVR_TUNABLE(vr_amb_webs_cut_life, "4") // s: a loose piece drifts down, lies, and has faded by this
+QVR_TUNABLE(vr_amb_webs_body_tear, "1") // cobwebs: you, your hands and slow monsters pushing through a web stretch it, then its threads snap (0: they pass through)
+QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a push before its threads snap (more: tougher webs)
 QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
 QVR_TUNABLE(vr_amb_flies_count, "1") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
@@ -3757,8 +3764,9 @@ QVR_TUNABLE(vr_amb_shafts_lamps, "0") // 1: glows round the map's plain bright l
 QVR_TUNABLE(vr_amb_shafts_dlights, "1") // 1: glows round dynamic lights: shots, flashes, explosions (High only)
 QVR_TUNABLE(vr_amb_shafts_length, "448") // units: a sky shaft reaches at most this far (it stops where the world does)
 QVR_TUNABLE(vr_amb_shafts_sky_bright, "0.12") // a sky shaft's strength
-QVR_TUNABLE(vr_amb_shafts_slant, "0.3") // how far the sky's shafts lean from straight down (the sun's tilt: 0 straight down)
-QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (the sun's yaw)
+QVR_TUNABLE(vr_amb_shafts_slant, "0.3") // how far the sky's shafts lean from straight down (the sun's tilt: 0 straight down), when the map names no sun
+QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (the sun's yaw), when the map names no sun
+QVR_TUNABLE(vr_amb_shafts_sun_auto, "1") // 1: on a map that names no sun, the sun's yaw (Sky: Sun Yaw first, every 15 degrees) that shines through the most sky
 QVR_TUNABLE(vr_amb_shafts_max_area, "40000") // square units: a sky opening larger than this (an open courtyard's sky) has no shaft
 QVR_TUNABLE(vr_amb_shafts_tint, "0.6") // 0..1: a sky shaft's colour and strength taken from the floor light it lands on (1 all, 0 none)
 QVR_TUNABLE(vr_amb_shafts_noise, "0.55") // 0..1: drifting dust in the shafts (0 smooth)
@@ -3771,10 +3779,11 @@ QVR_TUNABLE(vr_amb_shafts_lava_bright, "0.1") // the haze over lava's strength
 QVR_TUNABLE(vr_amb_shafts_distance, "1") // the distance shafts are drawn to (the level's) times this
 QVR_TUNABLE(vr_amb_shafts_dither, "1") // 0..1: a fine dither on the shafts against banding in dark rooms
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
-QVR_TUNABLE(vr_amb_motes_size, "0.3") // units: a mote's half size (ash twice this)
+QVR_TUNABLE(vr_amb_motes_size, "0.2") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
+QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)
 QVR_TUNABLE(vr_amb_motes_bright, "1") // how brightly the motes catch the light
 QVR_TUNABLE(vr_amb_motes_speed, "1") // how fast they drift (with the grass's wind, Grass Wind)
-QVR_TUNABLE(vr_amb_motes_twinkle, "0.6") // 0..1: how much a mote glints as it turns
+QVR_TUNABLE(vr_amb_motes_twinkle, "0.35") // 0..1: how much a mote glints as it turns (slowly)
 QVR_TUNABLE(vr_amb_motes_flashlight, "1") // 1: dust motes in your torch's beam
 QVR_TUNABLE(vr_amb_motes_ash, "1") // 1: grey ash flakes near torches, flames, lava and after explosions
 QVR_TUNABLE(vr_amb_motes_ash_share, "0.45") // 0..1: of the motes near fire, this share is ash
