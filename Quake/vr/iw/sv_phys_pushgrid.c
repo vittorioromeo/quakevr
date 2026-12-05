@@ -216,9 +216,10 @@ static void PushGrid_Verify (edict_t *pusher, const float *mins, const float *ma
 	for (e = 1, check = NEXT_EDICT (qcvm->edicts); e < qcvm->num_edicts; e++, check = NEXT_EDICT (check))
 	{
 		qboolean act;
-		if (check->free || check->v.movetype == MOVETYPE_PUSH || check->v.movetype == MOVETYPE_NONE || check->v.movetype == MOVETYPE_NOCLIP)
+		if (check->free || ((check->v.movetype == MOVETYPE_PUSH || check->v.movetype == MOVETYPE_NONE || check->v.movetype == MOVETYPE_NOCLIP) &&
+			!SV_FloatingRider (check, pusher))) // (ambfix3: a pickup floating over it rides it)
 			continue;
-		act = (((int)check->v.flags & FL_ONGROUND) && PROG_TO_EDICT (check->v.groundentity) == pusher) ||
+		act = (((int)check->v.flags & FL_ONGROUND) && PROG_TO_EDICT (check->v.groundentity) == pusher) || SV_FloatingRider (check, pusher) ||
 			(e <= svs.maxclients && VR_ClimbHangsFrom (check, pusher)) ||
 			!(check->v.absmin[0] >= maxs[0] || check->v.absmin[1] >= maxs[1] || check->v.absmin[2] >= maxs[2] ||
 			  check->v.absmax[0] <= mins[0] || check->v.absmax[1] <= mins[1] || check->v.absmax[2] <= mins[2]);
