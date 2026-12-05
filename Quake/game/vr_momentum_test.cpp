@@ -22,6 +22,9 @@
 #include "decls/vr.h"
 #include "decls/vr_embed.h"
 #include "decls/vr_melee.h"
+#include "decls/combat.h" // (T_RadiusDamage)
+#include "decls/vr_util.h" // (VRSetHandEmpty)
+#include "decls/vr_wpnholster.h" // (VRMetersToUnits)
 #include "gview/vr_momentum_test.h"
 #include "game_fields.h"
 #include "game_ent.h"

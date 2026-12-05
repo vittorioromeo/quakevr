@@ -64,6 +64,13 @@
       "cacheVariables": { "QVR_RELEASE": "ON", "QVR_NO_TESTS": "ON", "QVR_GAME_UNITY": "0" }
     },
     {
+      "name": "release-check-tests",
+      "displayName": "Windows x64, release compile check with the tests (clang-cl, Ninja, QVR_RELEASE, tests built in, one game file a compile)",
+      "description": "The ship's second release-flavour compile (the kit's scratch/ship_relcheck.sh): as release-check with the game code's tests built in (QVR_NO_TESTS off), as the Quest's measurement APK (Android/build_native.sh with QVR_ANDROID_TESTS=1) and, for the test files' includes, the Quest's development build (one game file a compile too): a test that calls the development-only tunables API without the release stubs, or a test file that leans on its unity group's includes, fails here, not on the Quest. Only the game files' flags differ from release-check (the engine's objects are ccache hits). Output: build/win-release-check-tests.",
+      "inherits": "release",
+      "cacheVariables": { "QVR_RELEASE": "ON", "QVR_NO_TESTS": "OFF", "QVR_GAME_UNITY": "0" }
+    },
+    {
       "name": "compdb",
       "displayName": "Windows x64, compile_commands.json only (one file a compile, no precompiled header)",
       "description": "Configure only (Misc/quakevr/compile_db.py): as release with every engine and game file compiled on its own (QVR_UNITY=OFF, QVR_GAME_UNITY=0) and no precompiled header, so each entry of build/win-compdb/compile_commands.json stands alone for clang-tidy, clangd and clang-include-cleaner.",

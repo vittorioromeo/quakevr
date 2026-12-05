@@ -17,6 +17,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/vr.h"
+#include "decls/vr_carry.h" // (VR_Carry_Held)
 #include "decls/vr_embed.h"
 #include "decls/weapons.h"
 #include "decls/vr_melee.h"

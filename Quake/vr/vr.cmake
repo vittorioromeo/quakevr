@@ -258,10 +258,11 @@ endif()
 # computed (Android adds it to every file: android.cmake).
 # Windows: C++23 itself, no exceptions, and line tables only for the debug information
 # (stack traces, breakpoints by line; ~20% faster compiles: BUILD_SPEED.md, "Line tables only for the game code").
-# QVR_NO_TESTS: the named constants only a file's tests use are left unused (-Wunused-const-variable, an error under
+# QVR_NO_TESTS, or one game file a compile (QVR_GAME_UNITY 0: the release-check presets; questlink): named constants a
+# file does not use (only its tests, or the generated string immediates) are left unused (-Wunused-const-variable, an error under
 # the engine's /WX; a unity group hides it, since clang warns only for the main file's constants): not warned about.
 set(QVR_GAME_NOTESTS_OPTS "")
-if (QVR_NO_TESTS AND NOT (MSVC AND NOT QVR_WINCLANG))
+if ((QVR_NO_TESTS OR QVR_GAME_UNITY EQUAL 0) AND NOT (MSVC AND NOT QVR_WINCLANG))
 	set(QVR_GAME_NOTESTS_OPTS ";-Wno-unused-const-variable")
 endif()
 if (QVR_WINCLANG)

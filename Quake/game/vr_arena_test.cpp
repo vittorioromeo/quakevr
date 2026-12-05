@@ -16,6 +16,7 @@
 #include "gview/vr_arena_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "Zancle/Math/Fmin.hpp" // (za::fmin: the t6 drops probe)
 
 #ifdef QVR_TESTS
 
@@ -10042,7 +10043,7 @@ void VR_AT6_Finish ()
 			else
 			{
 				byWave[int (E (d)->ar_drop_wave) & 63]++;
-				oldest = fminf (oldest, E (d)->ar_drop_wave);
+				oldest = za::fmin (oldest, E (d)->ar_drop_wave);
 			}
 		}
 		int at = q_snprintf (vr_at6_drops_msg, sizeof vr_at6_drops_msg, "arena: t6 drops lying at wave %g:", G->ar_wave);
