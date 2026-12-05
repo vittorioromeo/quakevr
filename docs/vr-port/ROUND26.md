@@ -25865,3 +25865,44 @@ so the path now crosses the picked web on e1m1 and e4m1. Fix (test only, no chec
 the frame it queues the teleport. vr_amb_webs_test e1m1, e1m2, e4m1 32/0 each, VR and flat (-flatscreenmode);
 vr_grass_cut_test 23/0, vr_grass_burn_test 20/0, vr_moss_test 30/0, vr_amb_flies_test 8/0, tunables_test 15/0.
 New checklist scene `amb_webs_slope_e1m1` (his 16:17:34 spot under the sloped beam).
+## ambfix3: no steam from closed metal, no dark specks in your torch, flies over the body, e1m4's armour rides its lift (branch agent/ambfix3, 2026-12-05)
+
+His flat notes of 2026-12-05 (e1m1 15-34-59, 15-44-23, 15-45-12, 16-24-21; e1m4 15-32-40), each reproduced on
+origin/next first. Shots: qvr-kit/review/ambfix3/.
+- **e1m1 15-34-59 (steam on the metal steps): still on next; fixed, Steam Off by default.** The steam scan called
+  sfloor4_5, sfloor4_7 (slotted floors: his e1m1 steps) and comp1_4 (a grille) vents; all three are closed metal with
+  the slots painted on. id1 has no texture that is surely an open vent (scratch/ambfix3_vents.py over the id1 paks; its
+  contact sheet in review). Up-facing faces the old rule called vents / now: e1m1 32 (sfloor4_5 28, comp1_4 4) / 0;
+  e1m2-e1m8 0 / 0; e2m1 33 / 0; e3m1 35 / 0; e4m1 307 / 0; start 7 / 0; dm3 50 / 0; e2m2-e2m6, e3m2-e3m6, e4m3, e4m5
+  0 / 0. Now only a texture named grate, grill, vent or drain vents (a mod's; never sfloor*, comp1*, *step*). As vents
+  can't be found reliably in id1, Steam (vr_amb_steam) is Off by default on PC too (his rule); slime keeps its wisps
+  when he turns it on. Scene ambfx_steam_e1m1 now goes to the slime. vr_amb_fx_test: e1m1 has no grate source and the
+  names rule is checked (27 passed, 0 failed).
+- **e1m1 15-44-23, 16-24-21 (fast-flickering dark dots in the torch's beam, flat): still on next; fixed.** Not the
+  motes and not the flies: explosions' ash. An ash site (8 at most, dark flakes in a 120-unit ball) was made for a new
+  large dynamic light, and new meant its die time had changed. Your torch's light is renewed every frame (die = now +
+  0.1, radius its reach): every frame a fresh site at the lens, reseeded, so the flakes round the beam jumped every
+  frame. At his spot (531 -224 72) with the torch lit, next lit 9 volumes (the beam and 8 ash sites), now 1. A light
+  now counts as an explosion only when new in its slot (dead the frame before), living at least 0.25 s (Quake's is
+  0.5 s), and not your torch's (rockets, muzzle flashes and powerup glows were renewed lights too).
+  vr_amb_shafts_test: no ash site while the torch is lit, one for a blast's light (26 passed, 0 failed; also under
+  -glescompat -glesclipcontrol).
+- **e1m1 15-45-12, 16-24-21 (flies low, inside the corpse): fixed; new tunable.** The swarm's centre was the entity's
+  origin plus the model's mins + 4 (about 20 under a ragdoll's origin): at or under the body's top. Now the body's box
+  as drawn: a ragdoll's bones as they lie (ragdoll::drawnBox), else the frame's box turned with the entity (a gib, a
+  corpse's death frame). The swarm buzzes over the box's middle at **Height Above Body** (vr_amb_flies_height, 6 u;
+  Debug > Tunables > Graphics > Ambient - Flies; a gib's 0.6 of it) and lands on its top; re-placed every frame the
+  body is seen (a ragdoll settling, his slider). The test: the top from its bones, the swarm 6 above it, the flies a
+  mean 6.2-6.6 above it, none of 1280 samples under it, about 300 landed. Two test fixes: it waited 5 s for all 16
+  flies (at his Flies per Swarm 2 they take 7.2 s: "all drawn" failed most runs); a body gone is judged in sight at its
+  own spot, not the raised swarm's. vr_amb_flies_test 12/0 (three runs, one GLES).
+- **e1m4 15-32-40 (the armour stays up when its train comes down): ours, fixed in the engine (no QC).** Quake's
+  PlaceItem drops it onto the train (MOVETYPE_TOSS, groundentity the train) and SV_PushMove carries it down. Ours:
+  VR_PickupObj_Place floats map pickups at Item Float Height with MOVETYPE_NONE, and SV_PushMove skips every
+  MOVETYPE_NONE entity. Now a map pickup (FL_ITEM, touchable, MOVETYPE_NONE) whose groundentity is the pusher rides it
+  (sv_phys.c SV_FloatingRider; the push grid's query reaches VR_PushFloatReach higher for them; sv_fastpushmove 2's
+  check knows them). vr_push_float_test (Debug > Tests > Test Floating Pickups Ride Lifts): e1m4, both panel triggers
+  touched, the train down 436, the armour 436 with it, 14.7 over the train before and after: 5 passed, 0 failed (also
+  with sv_fastpushmove 2: no missed candidate). Before: the armour stayed at z 1361.7.
+- **Not run:** the full suites (his rule). A pickup on a sideways mover in deathmatch: the item return pulls it home
+  after 4 s, as for any moved pickup.

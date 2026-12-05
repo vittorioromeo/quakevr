@@ -3701,6 +3701,7 @@ QVR_TUNABLE_SLIDER(vr_amb_flies_count, "Flies per Swarm", 0.2f, 2.0f, 0.1f, "%.1
 QVR_TUNABLE_SLIDER(vr_amb_flies_swarms, "Most Swarms", 0.25f, 2.0f, 0.25f, "%.2f", 0.0f, 4.0f, "The most swarms at once, the nearest you, times (Low 4, Medium 8, High 16) (vr_amb_flies_swarms).")
 QVR_TUNABLE_SLIDER(vr_amb_flies_size, "Size", 0.1f, 2.0f, 0.05f, "%.2f u", 0.05f, 8.0f, "A fly's size: a tiny dark speck (vr_amb_flies_size).")
 QVR_TUNABLE_SLIDER(vr_amb_flies_radius, "Swarm Radius", 2.0f, 48.0f, 1.0f, "%.0f u", 1.0f, 128.0f, "How far round the body its flies buzz (a gib's smaller) (vr_amb_flies_radius).")
+QVR_TUNABLE_SLIDER(vr_amb_flies_height, "Height Above Body", 0.0f, 40.0f, 1.0f, "%.0f u", 0.0f, 128.0f, "How far above the body's top the flies buzz (a ragdoll's bones as they lie, a gib's box): above it, so they are not lost inside it; they still land on it now and then (vr_amb_flies_height).")
 QVR_TUNABLE_SLIDER(vr_amb_flies_speed, "Speed", 0.1f, 3.0f, 0.1f, "%.1f", 0.0f, 10.0f, "How fast the flies buzz about, times (vr_amb_flies_speed).")
 QVR_TUNABLE_SLIDER(vr_amb_flies_scatter, "Scatter Distance", 0.0f, 200.0f, 2.0f, "%.0f u", 0.0f, 1000.0f, "Something moving this near the body (you, your hands, a monster, a shot), or the body hit, scatters its flies (vr_amb_flies_scatter).")
 QVR_TUNABLE_SLIDER(vr_amb_flies_settle, "Settle Time", 0.5f, 20.0f, 0.5f, "%.1f s", 0.1f, 60.0f, "Scattered flies come back and settle again after this (vr_amb_flies_settle).")

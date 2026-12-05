@@ -5407,7 +5407,7 @@ QVR_CVAR(vr_lootbeam_debug, "0", CVAR_NONE)             // a console line a seco
 #define QVR_AMB_STEAM_DEFAULT "0"
 #else
 #define QVR_AMB_LOW_DEFAULT "2"
-#define QVR_AMB_STEAM_DEFAULT "2"
+#define QVR_AMB_STEAM_DEFAULT "0" // ambfix3: Off until he reviews it (id1 has no texture that is surely an open vent)
 #endif
 QVR_CVAR(vr_amb_embers, QVR_AMB_LOW_DEFAULT, CVAR_ARCHIVE)  // embers rising off lava, torches' flames and burning bodies
 QVR_CVAR(vr_amb_steam, QVR_AMB_STEAM_DEFAULT, CVAR_ARCHIVE) // steam puffing out of grates and vents, wisping off slime
