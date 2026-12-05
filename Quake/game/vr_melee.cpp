@@ -13,6 +13,7 @@
 #include "console.h"
 #include "../vr/tunables/vr_tunables_misc_m.hpp"
 #include "vr/vr_climbrope.hpp" // (momentummelee: a rope's swing carries the blade, climbrope::riding)
+#include "vr/vr_mem.hpp"
 
 namespace
 {
@@ -208,6 +209,16 @@ constexpr float momentumJumpSlack = 8.0f;
 MomentumBlow momentumBlows[momentumSlots];
 MomentumBlow momentumLatest; // (the last blow landed by momentum, any hand: the live test's, VR_Melee_MomentumLatest)
 bool momentumLog = false; // (the momentum test's: each carried decision printed, as with developer 2)
+
+// (gemrev 2.10) The blows are times on the server's clock: a new map or a loaded game (vr_mem.hpp's ServerWorld)
+// forgets them, or a past map's later time read as a blow since (VR_Melee_MomentumLatest) and outlived new ones.
+void forgetMomentum ()
+{
+	for (MomentumBlow& m : momentumBlows)
+		m = MomentumBlow {};
+	momentumLatest = MomentumBlow {};
+}
+qvr::mem::Reset momentumReset {"melee", qvr::mem::ResetEvent::ServerWorld, qvr::mem::ResetPhase::State, &forgetMomentum};
 
 // momentummelee: the body's world velocity that carries the blade: yours and a lift's (VR_Reload_CarrierVel), plus the
 // swing of a rope you ride (the climb moves your body by its origin with no velocity: the rope's at your lowest hand,

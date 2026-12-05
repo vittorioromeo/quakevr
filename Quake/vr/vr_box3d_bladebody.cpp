@@ -20,6 +20,7 @@
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Container/Array.hpp"
+#include "vr_mem.hpp"
 
 
 namespace box3d::detail
@@ -75,6 +76,15 @@ constexpr int    bladeWindowSlots = 8;
 constexpr double bladeWindowMost  = 10.0; // s: a window longer than this is a past map's
 // seat-shared: server state (the host edicts going down under a fall's stab), not a player's
 za::Array<BladeWindow, bladeWindowSlots> bladeWindows{};
+
+// (gemrev 2.10) A new map or a loaded game (vr_mem.hpp's ServerWorld) forgets them: by edict and on sv.time, a past
+// map's window within bladeWindowMost of the new clock matched another body in its slot.
+void forgetBladeWindows()
+{
+    bladeWindows = {};
+}
+// seat-shared: a reset hook
+qvr::mem::Reset bladeWindowsReset{"bladebody", qvr::mem::ResetEvent::ServerWorld, qvr::mem::ResetPhase::State, &forgetBladeWindows};
 
 // Whether edict `num`'s ragdoll may have blade capsules now (vr_embed_blade_collide 0 none, 1 always, 2 in a window).
 [[nodiscard]] bool bladeAllowed(int num)

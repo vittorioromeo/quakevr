@@ -62,8 +62,8 @@ struct Spin
     // overshoot, its speed falling to nothing at the end), `t` of it gone.
     float from{0.f}, v0{0.f}, target{0.f}, length{0.f}, t{0.f};
     bool  caught{false};
-    int   turns{0}; // the multiples of 360 (ticks) and of 180 (whooshes) passed: the last ones seen
-    int   halves{0};
+    float seen{0.f}; // the angle the last ticks were counted at (forwardReached)
+    int   halves{0}; // the multiples of 360 passed by the angle plus 180 (whooshes): the last seen
 };
 
 struct HandState
@@ -247,14 +247,22 @@ void trigger(int hand, const hands::State& s)
     }
 }
 
+// Whether the barrel came round to a forward pose (a multiple of 360) going from `from` to `to` degrees: the one it
+// arrives at counts, the one it leaves does not, whichever way it turns (gemrev 3: a floor of the angle ticked as a
+// backward spin left home, at -5 degrees, and only just past each turn after).
+[[nodiscard]] bool forwardReached(float from, float to)
+{
+    return to > from ? za::floor(to / 360.f) > za::floor(from / 360.f) : za::ceil(to / 360.f) < za::ceil(from / 360.f);
+}
+
 // The turns passed: a tick in the hand each time the barrel comes round forward, a whoosh as it passes behind.
 void turnsPassed(int hand, Spin& sp, const hands::State& s)
 {
-    const int turns  = static_cast<int>(za::floor(sp.angle / 360.f));
-    const int halves = static_cast<int>(za::floor((sp.angle + 180.f) / 360.f));
-    if (turns != sp.turns)
+    const int  halves  = static_cast<int>(za::floor((sp.angle + 180.f) / 360.f));
+    const bool reached = forwardReached(sp.seen, sp.angle);
+    sp.seen            = sp.angle;
+    if (reached)
     {
-        sp.turns = turns;
         haptics::pulse(hand, 0.012f, za::clamp(vr_revolver_twirl_tick_haptic.value, 0.f, 1.f));
     }
     if (halves != sp.halves)
@@ -275,9 +283,9 @@ void step(int hand, float dt, const hands::State& s)
         const float home = za::max(vr_revolver_twirl_settle_speed.value, 30.f);
         if (za::abs(sp.vel) <= home)
         {
-            settle(sp, sp.vel != 0.f ? sp.vel : home, false);
-            sp.v0     = (sp.v0 < 0.f ? -1.f : 1.f) * za::max(za::abs(sp.v0), 0.5f * home);
-            sp.length = 2.f * za::abs(sp.target - sp.from) / za::abs(sp.v0);
+            // (at least half the settle speed: settle's own length then, kept above nothing on a target it is
+            // already at with vr_revolver_twirl_settle_min 0, gemrev 2.12; it had divided by it again unclamped)
+            settle(sp, sp.vel != 0.f ? (sp.vel < 0.f ? -1.f : 1.f) * za::max(za::abs(sp.vel), 0.5f * home) : home, false);
         }
     }
     else if (sp.phase == Phase::Settle)
@@ -664,6 +672,33 @@ void testFrame(const hands::State& s)
             else if (test.frame > 90 && (bits & rvHeldBit) && !(bits & rvOpenBit))
             {
                 check(!spinning(HAND_MAIN), "no spin with the hand still");
+                // (gemrev 3) A tick as the barrel arrives forward, either way, none as it leaves home.
+                check(!forwardReached(0.f, 5.f) && !forwardReached(0.f, -5.f) && forwardReached(355.f, 360.f) &&
+                          forwardReached(-355.f, -360.f) && !forwardReached(360.f, 365.f) &&
+                          !forwardReached(-360.f, -365.f) && forwardReached(5.f, -5.f) && forwardReached(-5.f, 5.f),
+                      "a tick as it comes round forward either way, none leaving home");
+                {
+                    // (gemrev 2.12) Slowed to its last turn exactly forward with vr_revolver_twirl_settle_min 0: its
+                    // target is where it is, a length of nothing had made its speed NaN.
+                    const float saved                  = vr_revolver_twirl_settle_min.value;
+                    vr_revolver_twirl_settle_min.value = 0.f;
+                    Spin probe;
+                    probe.phase     = Phase::Free;
+                    probe.angle     = 720.f;
+                    probe.vel       = 1.f;
+                    probe.seen      = 720.f; // (no tick or whoosh from the probe)
+                    probe.halves    = 2;
+                    Spin&      real = st().hands[HAND_MAIN].spin;
+                    const Spin kept = real;
+                    real            = probe;
+                    step(HAND_MAIN, 0.f, s);
+                    const Spin got                     = real;
+                    real                               = kept;
+                    vr_revolver_twirl_settle_min.value = saved;
+                    const float v                      = settleSpeed(got);
+                    check(got.phase == Phase::Settle && got.length > 0.f && v == v && settleAngle(got, 0.f) == 720.f,
+                          "a last turn already home (settle_min 0) is no NaN");
+                }
                 Con_Printf(
                     "%s: the revolver in the main hand; its index fingertip at %.2f %.2f %.2f in the gun's frame "
                     "(the pivot: %g %g %g); flicking\n",

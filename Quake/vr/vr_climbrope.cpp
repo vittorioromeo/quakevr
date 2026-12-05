@@ -1769,17 +1769,14 @@ void layRider(Rope& r, float h)
     // (or on along the piece above), as far as the world lets it.
     if (!rideSlackKept)
     {
+        float arcI = 0.f; // (the rest length down to point i: summed as it goes, gemrev 4.8)
         for (za::SizeT i = 1; i <= lastLaid; i++)
         {
+            arcI += r.rest[i - 1];
             const float want = r.rest[i - 1] * scale * riderLeastShare;
             if (glm::distance(r.p[i - 1], r.p[i]) >= want)
             {
                 continue;
-            }
-            float arcI = 0.f;
-            for (za::SizeT k = 0; k < i; k++)
-            {
-                arcI += r.rest[k];
             }
             glm::vec3 way = riderAt(r, rd.bob, arcI * scale) - r.p[i - 1];
             if (glm::length(way) < want * 0.5f)
@@ -1803,7 +1800,9 @@ void layRider(Rope& r, float h)
                     glm::vec3       slide = way - nrm * glm::dot(way, nrm);
                     if (glm::length(slide) < 0.3f)
                     {
-                        slide = glm::vec3{0.f, 0.f, -1.f} - nrm * nrm.z;
+                        // (down projected onto the surface: dot(down, nrm) is -nrm.z, so + nrm * nrm.z, as coneLimit;
+                        // gemrev 2.11: the old minus pointed into a floor's slope, away from a ceiling's)
+                        slide = glm::vec3{0.f, 0.f, -1.f} + nrm * nrm.z;
                     }
                     if (glm::length(slide) < 1e-3f)
                     {

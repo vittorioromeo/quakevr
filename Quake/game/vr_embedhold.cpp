@@ -20,6 +20,7 @@
 #include "../vr/tunables/vr_tunables_embed.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "../vr/vr_mem.hpp"
 
 namespace
 {
@@ -296,6 +297,17 @@ struct Collapse
 constexpr int collapseSlots = 8;
 Collapse collapses[collapseSlots];
 
+// (gemrev 2.10) The blow and the collapses name hosts by edict and times on the server's clock: a new map or a loaded
+// game (vr_mem.hpp's ServerWorld) forgets them, or another monster in a slot (sooner on the clock) matched them.
+void forgetFalls ()
+{
+	fallBlow = FallBlow {};
+	staggerMomentum = 0.0f;
+	for (Collapse& c : collapses)
+		c = Collapse {};
+}
+qvr::mem::Reset fallsReset {"embedhold", qvr::mem::ResetEvent::ServerWorld, qvr::mem::ResetPhase::State, &forgetFalls};
+
 // `h` is going down under a fall's stab now (vr_embed_fall_collapse_time): a hand's hold on its blade puts no force on
 // him meanwhile (VR_Embed_Spring), and his fall turning the blade is no yank.
 bool collapsing (const Ent h)
@@ -328,7 +340,7 @@ float fallMomentum (const Ent p, const float xHand, const Ent m)
 {
 	QCPP_VM ();
 	const FallBlow& f = fallBlow;
-	return f.player == p.ofs () && f.hand == xHand && f.host == m.ofs () && G->time - f.time <= fallBlowKeep
+	return f.player == p.ofs () && f.hand == xHand && f.host == m.ofs () && G->time >= f.time && G->time - f.time <= fallBlowKeep
 	           ? f.momentum
 	           : 0.0f;
 }
