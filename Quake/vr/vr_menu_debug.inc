@@ -3013,6 +3013,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")
             .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
+        command("Main Menu Sections Test", "vr_menu_main_test")
+            .help("vr_menu_main_test: the main menu's sections in his mockup's order, all open by default; a header's Enter, A and click fold and open it (remembered in vr_menu_main_collapsed), Left and Right too; the arrows skip a folded section's rows; the cursor kept in view (it scrolls where it does not fit); Load and Setup opened from their rows, Back to them. Prints \"main_menu_sections: N passed, M failed\"."),
         command("Console Zone Test", "vr_console_zone_test")
             .help("vr_console_zone_test: the drop-down console in the headset opened: its rectangle lies inside the menus' central zone and, at full height (con_height_vr 1, the headset's own console height), fills it; its text is not much smaller than the menus'. Prints \"console_zone: N passed, M failed\"."),
         command("Console Page Test", "menu_vr consolepagetest")

@@ -3714,48 +3714,38 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
         case m_main:
             break;
         case m_singleplayer:
-            add("Single Player", -1, m_singleplayer);
-            break;
+            break; // (mainmenusect: Single Player's and Multiplayer's rows are the main menu's sections: no crumb)
         case m_load:
-            add("Single Player", -1, m_singleplayer);
             add("Load", -1, m_load);
             break;
         case m_save:
-            add("Single Player", -1, m_singleplayer);
             add("Save", -1, m_save);
             break;
         case m_autosaves:
             add("Load Autosave", -1, m_autosaves);
             break; // (the main menu's row: menunav4, his item 7)
         case m_skill:
-            add("Single Player", -1, m_singleplayer);
             add("Difficulty", -1, m_skill);
             break;
         case m_maps:
             add("Play Custom Map", -1, m_maps);
             break;
         case m_multiplayer:
-            add("Multiplayer", -1, m_multiplayer);
             break;
         case m_setup:
-            add("Multiplayer", -1, m_multiplayer);
             add("Setup", -1, m_setup);
             break;
         case m_lanconfig:
-            add("Multiplayer", -1, m_multiplayer);
             add("Join or Host", -1, m_lanconfig);
             break;
         case m_gameoptions:
-            add("Multiplayer", -1, m_multiplayer);
             add("Game Options", -1, m_gameoptions);
             break;
         case m_search:
         case m_slist:
-            add("Multiplayer", -1, m_multiplayer);
             add("Servers", -1, m_state);
             break;
         case m_splitscreen:
-            add("Multiplayer", -1, m_multiplayer);
             add("Splitscreen", -1, m_splitscreen);
             break;
         case m_keys:

@@ -5,7 +5,7 @@
 //=============================================================================
 /* MAIN MENU */
 
-int	m_main_cursor = 6; // QVR: MAIN_CAMPAIGNS (below): the playing group's first row (Select Campaign), below the VR rows
+int	m_main_cursor = 8; // QVR: MAIN_CAMPAIGNS (below): Singleplayer's first row (Select Campaign)
 qboolean m_main_continue_offered; // QVR: the cursor put on Continue once, at the menu's first opening with a save to continue
 qboolean m_main_autosaves; // QVR: an autosave to load (Load Autosave's row shown), as the menu's opening found
 // QVR: how the main menu last opened and how its VR Hub row was answered, for M_Main_StartHub's console line (his
@@ -21,71 +21,279 @@ static struct
 	float laserx, lasery; // the mouse (the laser) then
 } m_main_opened = {0.0, -1, -1, -1, 0.0, 0.f, 0.f};
 
+extern int m_singleplayer_cursor, m_multiplayer_cursor; // (menu.c, below: Single Player's and Multiplayer's rows)
+
+// QVR (mainmenusect, his feedback 2026-12-05 item 8 and its mockup): the rows in sections, each under a header (a caret,
+// its name in capitals, a red rule) that folds it away (a click or Enter on it, Left and Right too: the caret turns;
+// vr_menu_main_collapsed remembers which), in the mockup's order. Single Player's and Multiplayer's rows are here
+// (their pages are gone: M_Menu_SinglePlayer_f and M_Menu_MultiPlayer_f open this menu on their rows); Quit apart.
 enum
 {
-	MAIN_CONTINUE, // QVR: the newest save of a campaign's map (vr_continue.cpp), the first row; shown only when there is one
+	MAIN_HDR_RESUME,
+	MAIN_CONTINUE, // QVR: the newest save of a campaign's map (vr_continue.cpp); shown only when there is one
 	MAIN_LOADAUTOSAVE, // QVR: Load Autosave, the rotating autosaves newest first (M_Menu_Autosaves_f); shown when there is one
+	MAIN_HDR_FIRST,
 	MAIN_VRCALIBRATION, // QVR: the first-time setup (vr_setup.hpp); in the headset only
 	MAIN_VRTUTORIAL, // QVR: Play Tutorial: the tutorial (as the Play page's Tutorial), confirmed
 	MAIN_VRHUB, // QVR: Go to Hub: the VR hub (vrstart, as the Play page's VR Hub), confirmed
-	MAIN_VRSETTINGS, // QVR: the VR Settings (as Options > VR Settings), after the VR places; Back from them to this menu
-	MAIN_CAMPAIGNS, // QVR: Select Campaign, the official campaigns' page (was Single Player > Official Campaigns)
-	MAIN_SINGLEPLAYER,
-	MAIN_MULTIPLAYER,
-	MAIN_MAPLIBRARY, // QVR: Download Maps, the map browser (vr_menu_maps.inc)
-	MAIN_PLAYCUSTOM, // QVR: Play Custom Map, Ironwail's Levels (the maps installed)
+	MAIN_HDR_SINGLE,
+	MAIN_CAMPAIGNS, // QVR: Select Campaign, the official campaigns' page
+	MAIN_SP_NEWGAME, // QVR: Single Player's rows (M_SinglePlayer_Key's, as they were)
+	MAIN_SP_LOAD,
+	MAIN_SP_SAVE,
+	MAIN_HDR_MULTI,
+	MAIN_MP_JOIN, // QVR: Multiplayer's rows (M_MultiPlayer_Key's, as they were)
+	MAIN_MP_NEWGAME,
+	MAIN_MP_SETUP,
+	MAIN_MP_SPLITSCREEN, // QVR: flatscreen only (M_Splitscreen_Shown)
+	MAIN_HDR_SETTINGS,
 	MAIN_OPTIONS,
 	MAIN_VRADVANCED, // QVR: Advanced Settings (as the corner's button of that name)
+	MAIN_MAPLIBRARY, // QVR: Download Maps, the map browser (vr_menu_maps.inc)
+	MAIN_PLAYCUSTOM, // QVR: Play Custom Map, Ironwail's Levels (the maps installed)
 	MAIN_QUIT, // QVR: no Help/Ordering row
 
 	MAIN_ITEMS,
 };
 
+// QVR: the sections (vr_menu_main_collapsed's bits), each item's (-1: Quit, in none) and each one's header.
+enum
+{
+	MAIN_SECT_RESUME,
+	MAIN_SECT_FIRST,
+	MAIN_SECT_SINGLE,
+	MAIN_SECT_MULTI,
+	MAIN_SECT_SETTINGS,
+
+	MAIN_SECTIONS,
+};
+static const signed char m_main_section[MAIN_ITEMS] = {0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, -1};
+static const int m_main_headers[MAIN_SECTIONS] = {MAIN_HDR_RESUME, MAIN_HDR_FIRST, MAIN_HDR_SINGLE, MAIN_HDR_MULTI, MAIN_HDR_SETTINGS};
+
 // QVR: the rows as text, in the lettering of Quake's picture of them (gfx/mainmenu.lmp), cut from id's menu pictures
-// (vr_bigfont.cpp), so that VR Calibration looks like the others.
+// (vr_bigfont.cpp), so that VR Calibration looks like the others; the headers in the small letters, as written.
 static const char *const m_main_labels[MAIN_ITEMS] =
 {
-	"Continue", "Load Autosave", "VR Calibration", "Play Tutorial", "Go to Hub", "VR Settings", "Select Campaign", "Single Player", "Multiplayer", "Download Maps",
-	"Play Custom Map", "Options", "Advanced Settings", "Quit", // QVR: Play Tutorial, Go to Hub, Advanced Settings: his words 2026-11-30 (were VR Tutorial, VR Hub, Advanced VR)
+	"RESUME PLAYING", "Continue", "Load Autosave",
+	"FIRST STEPS", "VR Calibration", "Play Tutorial", "Go to Hub", // QVR: his words 2026-11-30 (were VR Tutorial, VR Hub)
+	"SINGLEPLAYER", "Select Campaign", "New Game", "Load", "Save",
+	"MULTIPLAYER", "Join a Game", "New Game", "Setup", "Splitscreen",
+	"SETTINGS & CUSTOM CONTENT", "Options", "Advanced Settings", "Download Maps", "Play Custom Map",
+	"Quit",
 };
+
+// QVR: a header's height (its caret and letters 8 tall, 2 down; its rule 12 down) and a row's letters'.
+#define MAIN_HEADER_HEIGHT 16
+#define MAIN_ROW_HEIGHT 20
+
+// QVR: the headers' red (his mockup's rule and caret) and their letters' (a lighter red; white when selected).
+static const float m_main_red[3] = {0.80f, 0.08f, 0.16f};
+static const float m_main_header_text[3] = {1.f, 0.32f, 0.40f};
+
+// QVR: vr_menu_main_collapsed as last read (M_Main_Layout), a bit a section.
+static int m_main_collapsed; // QVR: seat-shared: the one main menu's
+
+// QVR: the layout M_Main_Layout last made: each item's top (from the first's, unscrolled), the whole height, the height
+// shown (less: it scrolls) and the rows' spacing; m_main_scroll how far it is scrolled (from the first item's top).
+static struct
+{
+	int y[MAIN_ITEMS];
+	int content;
+	int view;
+	int step;
+} m_main_lay; // QVR: seat-shared: the one main menu's
+static int m_main_scroll; // QVR: seat-shared: the one main menu's
 
 const char *M_Main_RowLabel (void) // QVR: menu_vr pos
 {
 	return m_main_labels[m_main_cursor];
 }
 
-// QVR: whether a row is shown (the Mods row and screen are gone: optfix, his item 12).
+static qboolean M_Main_IsHeader (int item)
+{
+	return m_main_section[item] >= 0 && m_main_headers[m_main_section[item]] == item;
+}
+
+static qboolean M_Main_Folded (int section)
+{
+	return section >= 0 && ((m_main_collapsed >> section) & 1);
+}
+
+// QVR: whether the menu offers an item, its section open or not (the Mods row and screen are gone: optfix, his item 12):
+// a header when its section has a row offered.
+static qboolean M_Main_Offered (int item)
+{
+	int i;
+
+	if (M_Main_IsHeader (item))
+	{
+		for (i = item + 1; i < MAIN_ITEMS && m_main_section[i] == m_main_section[item]; i++)
+			if (M_Main_Offered (i))
+				return true;
+		return false;
+	}
+	switch (item)
+	{
+	case MAIN_CONTINUE: // QVR: only with a save to continue (vr_continue.cpp)
+		return VR_ContinueAvailable ();
+	case MAIN_LOADAUTOSAVE: // QVR: only with an autosave to load
+		return m_main_autosaves;
+	case MAIN_VRCALIBRATION: // QVR: only with the headset on (none on a flat screen: his words 2026-11-30)
+		return VR_IsActive ();
+	case MAIN_MP_SPLITSCREEN: // QVR: splitscreen phase 10 (flatscreen)
+		return M_Splitscreen_Shown ();
+	default:
+		return true;
+	}
+}
+
+// QVR: whether an item is shown: offered, its section open (a header: offered).
 static qboolean M_Main_Shown (int item)
 {
-	if (item == MAIN_CONTINUE) // QVR: only with a save to continue (vr_continue.cpp)
-		return VR_ContinueAvailable ();
-	if (item == MAIN_LOADAUTOSAVE) // QVR: only with an autosave to load
-		return m_main_autosaves;
-	if (item == MAIN_VRCALIBRATION) // QVR: only with the headset on (none on a flat screen: his words 2026-11-30)
-		return VR_IsActive ();
-	if (item == MAIN_VRSETTINGS) // QVR: menumerge: merged into Options (his words 2026-11-30, item 3)
-		return false;
-	return true;
+	return M_Main_Offered (item) && (M_Main_IsHeader (item) || !M_Main_Folded (m_main_section[item]));
 }
 
-// QVR: row `item`'s label (0 up), NULL when it is not shown or past the last (vr_menu_quick_test: vr_menu_instances.inc)
+// QVR: item `item`'s label (0 up), NULL when the menu does not offer it or past the last (vr_menu_quick_test:
+// vr_menu_instances.inc); a folded section's rows still named.
 const char *M_Main_ShownRow (int item)
 {
-	return item >= 0 && item < MAIN_ITEMS && M_Main_Shown (item) ? m_main_labels[item] : NULL;
+	return item >= 0 && item < MAIN_ITEMS && M_Main_Offered (item) ? m_main_labels[item] : NULL;
 }
 
-// QVR: the rows in groups, a gap above each but the first: the VR rows (VR Calibration, VR Tutorial, VR Hub, VR Settings:
-// the author's note vrstart_2026-10-09_18-37-10), playing (Select
-// Campaign, Single Player, Multiplayer), the maps
-// (Download Maps, Play Custom Map), the settings (Options, Advanced Settings, Mods), Quit apart (the author's note
-// vrfiringrange_2026-10-08_00-02-55).
-static qboolean M_Main_GroupStart (int item)
+// QVR: the main menu's top (menu y: the flat banner's; the rows start MAIN_TITLE_SPACE below), as M_Main_Layout last
+// placed it: Quake's 4, or in the headset higher, the title, rows and banner centred in the panel (the author's note:
+// the VR main menu sat towards the panel's bottom). A flat screen keeps Quake's place (its corner buttons and notices
+// stand above it, level with the title's row).
+static int m_main_top = 4;
+
+// QVR (menulayout3, his item 22): the rows this far under the menu's top: Quake's 28 was its "MAIN" plaque's, no longer
+// drawn (its room reclaimed).
+#define MAIN_TITLE_SPACE 4
+
+// QVR: the sections' spacing: Quake's 20 between rows, a gap (vr_menu_main_gap) above each header but the first and
+// above Quit, half one above Download Maps (his mockup); where the canvas is too short for them all (a flat screen's 200
+// rows, the headset's panel at Menu Height 1) the gaps closer first (to 4), then the rows (to 16), then it scrolls
+// (m_main_scroll, a scrollbar right of the rows). In the headset the whole panel's height is theirs and the menu is
+// centred in it when it fits (m_main_top).
+void M_Main_Layout (int *step, int *gap)
 {
-	if (item == MAIN_LOADAUTOSAVE) // QVR: with Continue when it is shown, else the first row
-		return false;
-	if (item == MAIN_VRCALIBRATION) // QVR: Continue and Load Autosave on their own above the VR rows, when shown
-		return M_Main_Shown (MAIN_CONTINUE) || M_Main_Shown (MAIN_LOADAUTOSAVE);
-	return item == MAIN_CAMPAIGNS || item == MAIN_MAPLIBRARY || item == MAIN_OPTIONS || item == MAIN_QUIT;
+	drawtransform_t transform;
+	float left, top, right, bottom, sx, sy;
+	int rows = 0, headers = 0, gaps = 0, halves = 0, i, avail, height, gapMax, gapMin, fixed, y, last = MAIN_QUIT;
+	qboolean centred = VR_MenuCanvas (&sx, &sy), first = true;
+
+	m_main_collapsed = (int) Cvar_VariableValue ("vr_menu_main_collapsed");
+	for (i = 0; i < MAIN_ITEMS; i++)
+	{
+		if (!M_Main_Shown (i))
+			continue;
+		if (M_Main_IsHeader (i))
+			headers++;
+		else
+			rows++;
+		gaps += !first && (M_Main_IsHeader (i) || i == MAIN_QUIT);
+		halves += !first && i == MAIN_MAPLIBRARY;
+		first = false;
+		last = i;
+	}
+	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
+	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
+	if (!centred)
+	{
+		top = q_max (top, -24.f); // (the title up to y -20 at most: the canvas above Quake's 4 spaces the groups)
+		bottom = q_min (bottom, 200.f); // to Quake's 200, not the screen's: the notice box and corner buttons fill below it
+	}
+	avail = (int)(bottom - 2 - (q_min (top, 0.f) + 4) - MAIN_TITLE_SPACE);
+	gapMax = (int)(10 * VR_MenuMainGap () + 0.5f); // QVR: Menu Look's gap
+	gapMin = q_min (4, gapMax);
+	fixed = headers * MAIN_HEADER_HEIGHT + MAIN_ROW_HEIGHT; // (the last row's letters kept inside)
+	*step = 20;
+	*gap = gapMax;
+	if (fixed + (rows - 1) * 20 + gaps * gapMax + halves * (gapMax / 2) > avail && 2 * gaps + halves > 0)
+		*gap = CLAMP (gapMin, 2 * (avail - fixed - (rows - 1) * 20) / (2 * gaps + halves), gapMax);
+	if (fixed + (rows - 1) * 20 + gaps * *gap + halves * (*gap / 2) > avail && rows > 1)
+		*step = CLAMP (16, (avail - fixed - gaps * *gap - halves * (*gap / 2)) / (rows - 1), 20);
+
+	y = 0;
+	first = true;
+	for (i = 0; i < MAIN_ITEMS; i++)
+	{
+		m_main_lay.y[i] = y;
+		if (!M_Main_Shown (i))
+			continue;
+		if (!first && (M_Main_IsHeader (i) || i == MAIN_QUIT))
+			y += *gap;
+		if (!first && i == MAIN_MAPLIBRARY)
+			y += *gap / 2;
+		m_main_lay.y[i] = y;
+		y += M_Main_IsHeader (i) ? MAIN_HEADER_HEIGHT : *step;
+		first = false;
+	}
+	m_main_lay.content = m_main_lay.y[last] + (M_Main_IsHeader (last) ? MAIN_HEADER_HEIGHT : MAIN_ROW_HEIGHT);
+	m_main_lay.step = *step;
+
+	// the title's top to the last row's bottom, its middle at the panel's, never lower than Quake's place nor above the
+	// panel's top; what does not fit scrolls
+	height = MAIN_TITLE_SPACE + m_main_lay.content;
+	m_main_top = 4;
+	if (!centred)
+		m_main_top = q_min (4, (int) ceil (top + 4.f));
+	else
+		m_main_top = CLAMP ((int) ceil (top + 4.f), Q_rint ((top + bottom - height) * 0.5f), 4);
+	m_main_lay.view = CLAMP (MAIN_ROW_HEIGHT, (int)(bottom - 2) - (m_main_top + MAIN_TITLE_SPACE), m_main_lay.content);
+	m_main_scroll = CLAMP (0, m_main_scroll, m_main_lay.content - m_main_lay.view);
+}
+
+// QVR: an item's top (menu y) as laid out and scrolled.
+static int M_Main_ItemTop (int item)
+{
+	return m_main_top + MAIN_TITLE_SPACE + m_main_lay.y[item] - m_main_scroll;
+}
+
+// QVR: an item's height: a header's, a row's letters'.
+static int M_Main_ItemHeight (int item)
+{
+	return M_Main_IsHeader (item) ? MAIN_HEADER_HEIGHT : MAIN_ROW_HEIGHT;
+}
+
+// QVR: whether an item shown is wholly in view (M_Main_Layout first).
+static qboolean M_Main_InView (int item)
+{
+	return M_Main_Shown (item) && m_main_lay.y[item] >= m_main_scroll &&
+		m_main_lay.y[item] + M_Main_ItemHeight (item) <= m_main_scroll + m_main_lay.view;
+}
+
+// QVR: scrolled to show an item (M_Main_Layout first): a section's first row with its header.
+static void M_Main_ScrollTo (int item)
+{
+	int top = m_main_lay.y[item], bottom = top + M_Main_ItemHeight (item), s = m_main_section[item], i;
+
+	if (s >= 0 && !M_Main_IsHeader (item))
+	{
+		for (i = m_main_headers[s] + 1; i < item && !M_Main_Shown (i); i++)
+			;
+		if (i == item)
+			top = m_main_lay.y[m_main_headers[s]];
+	}
+	if (bottom > m_main_scroll + m_main_lay.view)
+		m_main_scroll = bottom - m_main_lay.view;
+	if (top < m_main_scroll)
+		m_main_scroll = top;
+	m_main_scroll = CLAMP (0, m_main_scroll, m_main_lay.content - m_main_lay.view);
+}
+
+// QVR: the cursor on an item shown: itself, else its section's header (folded), else the next item shown.
+static void M_Main_Place (int item)
+{
+	int step, gap, i;
+
+	if (!M_Main_Shown (item) && m_main_section[item] >= 0 && M_Main_Shown (m_main_headers[m_main_section[item]]))
+		item = m_main_headers[m_main_section[item]];
+	for (i = 0; i < MAIN_ITEMS && !M_Main_Shown (item); i++)
+		item = (item + 1) % MAIN_ITEMS;
+	m_main_cursor = item;
+	M_Main_Layout (&step, &gap);
+	M_Main_ScrollTo (m_main_cursor);
 }
 
 void M_Menu_Main_f (void)
@@ -102,106 +310,48 @@ void M_Menu_Main_f (void)
 	m_entersound = true;
 
 	// QVR: Continue (vr_continue.cpp): the saves looked at again; the cursor on it the first time it is offered, off it
-	// when there is none (the playing group's first row)
+	// when there is none (Singleplayer's first row)
 	VR_ContinueRefresh ();
 	m_main_autosaves = VR_AutosaveAny ();
-	if (!M_Main_Shown (MAIN_LOADAUTOSAVE) && m_main_cursor == MAIN_LOADAUTOSAVE)
-		m_main_cursor = MAIN_CAMPAIGNS;
-	if (!M_Main_Shown (MAIN_VRCALIBRATION) && m_main_cursor == MAIN_VRCALIBRATION) // (the headset taken off)
-		m_main_cursor = MAIN_VRTUTORIAL;
+	m_main_collapsed = (int) Cvar_VariableValue ("vr_menu_main_collapsed");
 	if (M_Main_Shown (MAIN_CONTINUE) && !m_main_continue_offered)
 	{
 		m_main_continue_offered = true;
 		m_main_cursor = MAIN_CONTINUE;
 	}
-	if (!M_Main_Shown (MAIN_CONTINUE) && m_main_cursor == MAIN_CONTINUE)
+	if (!M_Main_Offered (m_main_cursor) && (m_main_cursor == MAIN_CONTINUE || m_main_cursor == MAIN_LOADAUTOSAVE))
 		m_main_cursor = MAIN_CAMPAIGNS;
+	if (!M_Main_Offered (m_main_cursor) && m_main_cursor == MAIN_VRCALIBRATION) // (the headset taken off)
+		m_main_cursor = MAIN_VRTUTORIAL;
+	M_Main_Place (m_main_cursor);
 }
 
-
-// QVR: the main menu's top (menu y: the flat banner's; the rows start MAIN_TITLE_SPACE below), as M_Main_Layout last
-// placed it: Quake's 4, or in the headset higher, the title, rows and banner centred in the panel (the author's note:
-// the VR main menu sat towards the panel's bottom). A flat screen keeps Quake's place (its corner buttons and notices
-// stand above it, level with the title's row).
-static int m_main_top = 4;
-
-// QVR (menulayout3, his item 22): the rows this far under the menu's top: Quake's 28 was its "MAIN" plaque's, no longer
-// drawn (its room reclaimed).
-#define MAIN_TITLE_SPACE 4
-
-// QVR: the rows' spacing and the groups' gaps: Quake's 20 and 10, closer where the canvas is too short for them all (a
-// flat screen's 200 rows, the headset's panel at Menu Height 1): the gaps a little first, then the rows (to 15), then the
-// gaps the rest of the way; then, still too short, the rows to 13 with no gaps, their letters drawn smaller (to fit 15
-// apart); the last row's letters, 20 tall, kept inside it. In the headset the whole panel's height is theirs and the
-// menu is centred in it (m_main_top).
-void M_Main_Layout (int *step, int *gap)
+// QVR (mainmenusect): the main menu opened on an item (Back from Single Player's and Multiplayer's pages: their rows
+// are this menu's now), its section's header when folded.
+static void M_Main_OpenAt (int item)
 {
-	drawtransform_t transform;
-	float left, top, right, bottom, sx, sy;
-	int rows = 0, groups = 0, i, avail, height;
-	qboolean centred = VR_MenuCanvas (&sx, &sy);
-
-	for (i = 0; i < MAIN_ITEMS; i++)
-	{
-		rows += M_Main_Shown (i);
-		groups += i > 0 && M_Main_GroupStart (i);
-	}
-	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
-	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
-	if (!centred)
-	{
-		top = q_max (top, -24.f); // (the title up to y -20 at most: the canvas above Quake's 4 spaces the groups)
-		bottom = q_min (bottom, 200.f); // to Quake's 200, not the screen's: the notice box and corner buttons fill below it
-	}
-	avail = (int)(bottom - 2 - (q_min (top, 0.f) + 4) - MAIN_TITLE_SPACE - 20);
-	*step = CLAMP (15, (avail - groups * (int)(6 * VR_MenuMainGap ())) / (rows - 1), 20); // QVR: Menu Look's gap
-	if ((rows - 1) * *step > avail) // more rows than fit 15 apart (a flat screen's 200 rows): closer, to 13, their letters
-		*step = q_max (13, avail / (rows - 1)); // smaller (M_Main_Draw), no gaps
-	*gap = CLAMP (0, (avail - (rows - 1) * *step) / groups, (int)(10 * VR_MenuMainGap () + 0.5f)); // QVR: vr_menu_main_gap
-
-	// the title's top to the last row's bottom, its middle at the panel's, never lower than Quake's place nor above the
-	// panel's top
-	height = MAIN_TITLE_SPACE + (rows - 1) * *step + groups * *gap + 20;
-	m_main_top = 4;
-	if (!centred)
-		m_main_top = q_min (4, (int) ceil (top + 4.f));
-	else
-		m_main_top = CLAMP ((int) ceil (top + 4.f), Q_rint ((top + bottom - height) * 0.5f), 4);
+	M_Menu_Main_f ();
+	M_Main_Place (item);
 }
 
 // QVR: each row's right end and bottom (menu x and y) as last drawn: M_ContentRightBelow (the corner's version box and
-// update notice keep clear of them: vr_menubrand.cpp). A row not shown: nothing.
+// update notice keep clear of them: vr_menubrand.cpp). A row not shown (or scrolled out of view): nothing.
 static float m_main_row_right[MAIN_ITEMS], m_main_row_bottom[MAIN_ITEMS];
 
-// QVR: a row's top (menu y): MAIN_TITLE_SPACE below the menu's top (Quake's 28: 32) for the first, a step for each row shown above it, a
-// gap for each group.
-static int M_Main_RowY (int item, int step, int gap)
-{
-	int i, y = m_main_top + MAIN_TITLE_SPACE;
-
-	for (i = 0; i < item; i++)
-		if (M_Main_Shown (i))
-			y += step;
-	for (i = 1; i <= item; i++)
-		if (M_Main_GroupStart (i))
-			y += gap;
-	return y;
-}
-
-// QVR: the top (menu y) of the row shown under Continue (Load Autosave's, or the next group's first); 1e9 with none.
-static float M_Main_NextRowTop (int step, int gap)
+// QVR: the top (menu y) of the item shown under Continue (Load Autosave's, or the next section's header); 1e9 with none.
+static float M_Main_NextRowTop (void)
 {
 	int i;
 
 	for (i = MAIN_CONTINUE + 1; i < MAIN_ITEMS; i++)
 		if (M_Main_Shown (i))
-			return (float) M_Main_RowY (i, step, gap);
+			return (float) M_Main_ItemTop (i);
 	return 1e9f;
 }
 
-// QVR: Continue's save in two small lines right of its row (as far right as the canvas goes), the row's right end
-// moved to theirs (M_ContentRightBelow: the corner's version box keeps clear of them).
-static void M_Main_DrawContinue (int row)
+// QVR: Continue's save in two small lines right of its row (as far right as the canvas goes, or `limit`: the scrollbar),
+// the row's right end moved to theirs (M_ContentRightBelow: the corner's version box keeps clear of them).
+static void M_Main_DrawContinue (int row, float limit)
 {
 	drawtransform_t transform;
 	float left, top, right, bottom;
@@ -211,7 +361,7 @@ static void M_Main_DrawContinue (int row)
 	VR_ContinueDescribe (title, sizeof (title), detail, sizeof (detail));
 	{
 		// menulayout3 (his item 29): the VR menu style's card, centred on the row, within the content column
-		const float cardRight = VR_MenuDrawContinueCard ((float) x, (float) row + 10.f, title, detail);
+		const float cardRight = VR_MenuDrawContinueCard ((float) x, (float) row + 10.f, title, detail, limit);
 		if (cardRight > -1e8f)
 		{
 			m_main_row_right[MAIN_CONTINUE] = cardRight;
@@ -220,7 +370,7 @@ static void M_Main_DrawContinue (int row)
 	}
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
-	chars = (int) (right - 4 - x) / 8;
+	chars = (int) (q_min (right - 4, limit) - x) / 8;
 	if (chars < 8)
 		return;
 	if ((int) strlen (title) > chars)
@@ -234,112 +384,205 @@ static void M_Main_DrawContinue (int row)
 
 
 // QVR: how far right of Quake's columns (left: negative) the rows, their cursor and a flat screen's banner are drawn,
-// as M_Main_Draw last drew them (M_Main_Shift).
+// as M_Main_Draw last drew them (M_Main_Shift); and the rows' widest (from their left).
 static int m_main_shift;
+static float m_main_widest; // QVR: seat-shared: as m_main_shift
+
+// QVR: a row's width as drawn: in the big letters (text), else the picture's or the mods' row's letters; a header's
+// letters from 8 left of the rows.
+static float M_Main_Width (int item, qboolean text)
+{
+	if (M_Main_IsHeader (item))
+		return 8.f * (float) strlen (m_main_labels[item]) - 8.f;
+	if (text)
+		return 1.f + VR_BigFont_WidthScaled (1.f, m_main_labels[item]);
+	if (item == MAIN_QUIT || item == MAIN_OPTIONS)
+		return (float) q_max (Draw_CachePic ("gfx/mainmenu.lmp")->width, 16 * (int) strlen (m_main_labels[item]) + 2);
+	return (float) (16 * (int) strlen (m_main_labels[item]) + 2);
+}
 
 // QVR: the main menu centred (the author's note: its rows sat right of the title, the menu looked misaligned): the rows
 // from their cursor's column (Quake's 54) to the widest one's right end centred under the title (x 160), never right of
 // Quake's place; no further left than x 0 (the VR menu style's corner buttons stand left of it: M_ContentLeft) nor than
 // a flat screen's canvas leaves room for the banner moved with them.
-static int M_Main_Shift (qboolean text, float scale)
+static int M_Main_Shift (qboolean text)
 {
 	drawtransform_t transform;
-	float left, top, right, bottom, bannerLeft, bannerRight, widest = 0.f, width;
-	qpic_t *p = text ? NULL : Draw_CachePic ("gfx/mainmenu.lmp");
+	float left, top, right, bottom, bannerLeft, bannerRight;
 	int i, least = -54;
 
+	m_main_widest = 0.f;
 	for (i = 0; i < MAIN_ITEMS; i++)
-	{
-		if (!M_Main_Shown (i))
-			continue;
-		width = text ? 1.f + VR_BigFont_WidthScaled (scale, m_main_labels[i])
-					 : (float) q_max (p->width, 16 * (int) strlen (m_main_labels[i]) + 2);
-		widest = q_max (widest, width);
-	}
+		if (M_Main_Offered (i)) // (folding a section moves nothing across)
+			m_main_widest = q_max (m_main_widest, M_Main_Width (i, text));
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
 	if (VR_MenuBannerExtent (16, &bannerLeft, &bannerRight))
 		least = q_max (least, (int) ceil (left + 2.f - bannerLeft));
-	return CLAMP (least, Q_rint (160.f - (54.f + 72.f + widest) * 0.5f), 0);
+	return CLAMP (least, Q_rint (160.f - (54.f + 72.f + m_main_widest) * 0.5f), 0);
 }
+
+// QVR (mainmenusect): a section's header at y: its caret in the cursor's column (pointing right when folded, down when
+// open), its name in small capitals, a red rule under it to `right`; brighter when selected.
+static void M_Main_DrawHeader (int item, int x, int y, float right, qboolean selected)
+{
+	const float cx = (float) (x - 16), cy = (float) y + 6.f;
+	float caret[8];
+
+	if (M_Main_Folded (m_main_section[item]))
+	{
+		const float pts[8] = {cx, cy - 3.5f, cx + 5.f, cy, cx + 5.f, cy, cx, cy + 3.5f};
+		memcpy (caret, pts, sizeof (caret));
+	}
+	else
+	{
+		const float pts[8] = {cx - 1.f, cy - 2.5f, cx + 6.f, cy - 2.5f, cx + 2.5f, cy + 2.5f, cx + 2.5f, cy + 2.5f};
+		memcpy (caret, pts, sizeof (caret));
+	}
+	Draw_FillQuad (caret, selected ? m_main_header_text : m_main_red, 1.f);
+	if (selected)
+		GL_PushCanvasColor (1.f, 0.92f, 0.90f, 1.f);
+	else
+		GL_PushCanvasColor (m_main_header_text[0], m_main_header_text[1], m_main_header_text[2], 1.f);
+	M_PrintWhite (x - 6, y + 2, m_main_labels[item]);
+	GL_PopCanvasColor ();
+	Draw_FillEx ((float) (x - 6), (float) y + 12.f, right - (float) (x - 6), 1.f, m_main_red, 0.95f);
+}
+
+// QVR: a row's letters at y: in the big letters (text), else the picture's rows (their Help row left out) and the
+// others in the mods' fallback row's letters. Its right end.
+static float M_Main_DrawRow (int item, int x, int y, qboolean text)
+{
+	qpic_t *p;
+
+	if (text)
+		return x + 1.f + VR_BigFont_DrawScaled (x + 1, y, 1.f, m_main_labels[item]);
+	switch (item)
+	{
+	case MAIN_OPTIONS:
+		p = Draw_CachePic ("gfx/mainmenu.lmp");
+		M_DrawSubpic (x, y, p, 0, 40, p->width, 20);
+		break;
+	case MAIN_QUIT:
+		p = Draw_CachePic ("gfx/mainmenu.lmp");
+		M_DrawSubpic (x, y, p, 0, 80, p->width, p->height - 80);
+		break;
+	case MAIN_SP_NEWGAME:
+	case MAIN_SP_LOAD:
+	case MAIN_SP_SAVE:
+		p = Draw_CachePic ("gfx/sp_menu.lmp");
+		M_DrawSubpic (x, y, p, 0, 20 * (item - MAIN_SP_NEWGAME), p->width, 20);
+		return (float) (x + p->width);
+	case MAIN_MP_JOIN:
+	case MAIN_MP_NEWGAME:
+	case MAIN_MP_SETUP:
+		p = Draw_CachePic ("gfx/mp_menu.lmp");
+		M_DrawSubpic (x, y, p, 0, 20 * (item - MAIN_MP_JOIN), p->width, 20);
+		return (float) (x + p->width);
+	default:
+		{
+			char upper[32];
+			int i;
+			for (i = 0; m_main_labels[item][i] && i < (int) sizeof (upper) - 1; i++)
+				upper[i] = m_main_labels[item][i] >= 'a' && m_main_labels[item][i] <= 'z' ? (char) (m_main_labels[item][i] - 'a' + 'A') : m_main_labels[item][i];
+			upper[i] = 0;
+			M_PrintEx (x + 2, y + 1, 16, upper);
+		}
+		break;
+	}
+	return x + M_Main_Width (item, false);
+}
+
+// QVR: the scrollbar's column (menu x) right of the rows, as M_Main_Draw last drew it.
+static int m_main_scrollbar_x; // QVR: seat-shared: the one main menu's
 
 void M_Main_Draw (void)
 {
-	int		i, step, gap, x; // QVR: i, step, gap, x
-	qpic_t	*p;
-	qboolean text; // QVR: the rows as text (VR_BigFont_Draw)
-	float scale; // QVR: their letters' size
+	drawtransform_t transform;
+	float left, top, right, bottom, ruleRight;
+	int i, step, gap, x, viewTop, viewBottom, y; // QVR: i, step, gap, x, viewTop, viewBottom, y
+	qboolean text, scrolls; // QVR: the rows as text (VR_BigFont_Draw); more than the view holds
 
 	// QVR: the rows as text in the picture's letters when the pictures give every one (a mod's own pictures may not):
 	// else the picture's rows, the others in the mods' fallback row's letters.
 	text = true;
 	for (i = 0; i < MAIN_ITEMS; i++)
-		if (M_Main_Shown (i) && !VR_BigFont_CanDraw (m_main_labels[i]))
+		if (M_Main_Offered (i) && !M_Main_IsHeader (i) && !VR_BigFont_CanDraw (m_main_labels[i]))
 			text = false;
 
 	M_Main_Layout (&step, &gap);
-	scale = step < 15 ? step / 15.f : 1.f; // (rows closer than 15: smaller letters)
-	m_main_shift = M_Main_Shift (text, scale);
+	if (!M_Main_Shown (m_main_cursor)) // QVR: its section folded from the console (vr_menu_main_collapsed): its header
+		M_Main_Place (m_main_cursor);
+	m_main_shift = M_Main_Shift (text);
 	x = 72 + m_main_shift; // QVR: the rows' left (Quake's 72), centred
+	viewTop = m_main_top + MAIN_TITLE_SPACE;
+	viewBottom = viewTop + m_main_lay.view;
+	scrolls = m_main_lay.content > m_main_lay.view;
+	ruleRight = x + m_main_widest + 4.f;
+	m_main_scrollbar_x = (int) ruleRight + 10;
 
 	M_DrawPlaque (16 + m_main_shift, m_main_top); // QVR: the Quake VR banner, moved with the rows
 	// QVR (menulayout3, his item 22): no vanilla title plaque ("MAIN")
 
+	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
+	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
+	if (scrolls) // QVR: the rows cut at the view's ends
+		Draw_SetClipRect (left, (float) viewTop, right - left, (float) m_main_lay.view);
+
 	for (i = 0; i < MAIN_ITEMS; i++)
 	{
 		m_main_row_right[i] = -1e9f;
-		m_main_row_bottom[i] = M_Main_Shown (i) ? (float)(M_Main_RowY (i, step, gap) + 20) : -1e9f;
+		m_main_row_bottom[i] = -1e9f;
 	}
 	if (M_Main_Shown (m_main_cursor)) // QVR: Menu Look: a soft bar behind the selected row (vr_menu_big_hl)
 	{
-		int row = M_Main_RowY (m_main_cursor, step, gap);
-		float w = text ? 1.f + VR_BigFont_WidthScaled (scale, m_main_labels[m_main_cursor])
-					   : (float) q_max (Draw_CachePic ("gfx/mainmenu.lmp")->width, 16 * (int) strlen (m_main_labels[m_main_cursor]) + 2);
-		VR_MenuDrawBigHighlight ((float)(x - 22), x + w + 6.f, row + 10.f * scale, 11.f * scale);
+		y = M_Main_ItemTop (m_main_cursor);
+		if (M_Main_IsHeader (m_main_cursor))
+			VR_MenuDrawBigHighlight ((float)(x - 22), ruleRight + 2.f, y + 6.f, 7.f);
+		else
+			VR_MenuDrawBigHighlight ((float)(x - 22), x + M_Main_Width (m_main_cursor, text) + 6.f, y + 10.f, 11.f);
 	}
-	if (text)
+	for (i = 0; i < MAIN_ITEMS; i++)
 	{
-		for (i = 0; i < MAIN_ITEMS; i++) // QVR: the rows as text
-			if (M_Main_Shown (i))
-			{
-				int row = M_Main_RowY (i, step, gap);
-				m_main_row_right[i] = x + 1.f + VR_BigFont_DrawScaled (x + 1, row, scale, m_main_labels[i]);
-			}
-	}
-	else
-	{ // QVR: the picture's rows (its Help row left out), the others in the mods' row's letters
-		p = Draw_CachePic ("gfx/mainmenu.lmp");
-		for (i = 0; i < MAIN_ITEMS; i++)
+		if (!M_Main_Shown (i))
+			continue;
+		y = M_Main_ItemTop (i);
+		if (y + M_Main_ItemHeight (i) <= viewTop || y >= viewBottom)
+			continue; // (scrolled out of view)
+		if (M_Main_IsHeader (i))
 		{
-			int row = M_Main_RowY (i, step, gap);
-			if (!M_Main_Shown (i))
-				continue;
-			m_main_row_right[i] = (float)(x + q_max (p->width, 16 * (int) strlen (m_main_labels[i]) + 2));
-			switch (i)
-			{
-			case MAIN_SINGLEPLAYER: M_DrawSubpic (x, row, p, 0, 0, p->width, 20); break;
-			case MAIN_MULTIPLAYER: M_DrawSubpic (x, row, p, 0, 20, p->width, 20); break;
-			case MAIN_OPTIONS: M_DrawSubpic (x, row, p, 0, 40, p->width, 20); break;
-			case MAIN_QUIT: M_DrawSubpic (x, row, p, 0, 80, p->width, p->height - 80); break;
-			case MAIN_CONTINUE: M_PrintEx (x + 2, row + 1, 16, "CONTINUE"); break;
-			case MAIN_LOADAUTOSAVE: M_PrintEx (x + 2, row + 1, 16, "LOAD AUTOSAVE"); break;
-			case MAIN_VRCALIBRATION: M_PrintEx (x + 2, row + 1, 16, "VR CALIBRATION"); break;
-			case MAIN_VRTUTORIAL: M_PrintEx (x + 2, row + 1, 16, "PLAY TUTORIAL"); break;
-			case MAIN_VRHUB: M_PrintEx (x + 2, row + 1, 16, "GO TO HUB"); break;
-			case MAIN_CAMPAIGNS: M_PrintEx (x + 2, row + 1, 16, "SELECT CAMPAIGN"); break;
-			case MAIN_MAPLIBRARY: M_PrintEx (x + 2, row + 1, 16, "DOWNLOAD MAPS"); break;
-			case MAIN_PLAYCUSTOM: M_PrintEx (x + 2, row + 1, 16, "PLAY CUSTOM MAP"); break;
-			case MAIN_VRSETTINGS: M_PrintEx (x + 2, row + 1, 16, "VR SETTINGS"); break;
-			case MAIN_VRADVANCED: M_PrintEx (x + 2, row + 1, 16, "ADVANCED SETTINGS"); break;
-			}
+			M_Main_DrawHeader (i, x, y, ruleRight, i == m_main_cursor);
+			m_main_row_right[i] = ruleRight;
 		}
+		else
+			m_main_row_right[i] = M_Main_DrawRow (i, x, y, text);
+		if (i == MAIN_SP_SAVE && sv.active && VR_RunIronman ()) // QVR: the run's Ironman: Save greyed (as Single Player's was)
+			Draw_Fill (x - 2, y - 1, (int) M_Main_Width (i, text) + 4, 20, 0, 0.7f);
+		m_main_row_bottom[i] = (float) q_min (y + M_Main_ItemHeight (i), viewBottom);
 	}
 
 	// QVR: Continue's save beside it, small: its map, its campaign and when (vr_continue.cpp)
-	if (M_Main_Shown (MAIN_CONTINUE))
-		M_Main_DrawContinue (M_Main_RowY (MAIN_CONTINUE, step, gap));
+	if (m_main_row_bottom[MAIN_CONTINUE] > -1e8f)
+		M_Main_DrawContinue (M_Main_ItemTop (MAIN_CONTINUE), scrolls ? (float) (m_main_scrollbar_x - 6) : 1e9f);
 
-	M_DrawQuakeCursor (x - 18, M_Main_RowY (m_main_cursor, step, gap));
+	if (M_Main_Shown (m_main_cursor) && !M_Main_IsHeader (m_main_cursor))
+		M_DrawQuakeCursor (x - 18, M_Main_ItemTop (m_main_cursor));
+
+	if (scrolls)
+	{
+		// QVR: the scrollbar right of the rows, as the lists' (M_List_DrawScrollbar): its thumb as long as the view
+		// is of the whole, 8 a line
+		const int sbx = m_main_scrollbar_x, lines = q_max (2, (m_main_lay.view * m_main_lay.view / m_main_lay.content + 4) / 8);
+		const int thumbTop = (int) ((float) m_main_scroll / (float) (m_main_lay.content - m_main_lay.view) *
+			(float) (m_main_lay.view - 8 * lines) + 0.5f);
+		Draw_ResetClipping ();
+		VR_MenuScrollbarState (m_mousex >= sbx - 8 && m_mousex < sbx + 12 && m_mousey >= viewTop && m_mousey < viewBottom,
+			viewTop, viewBottom);
+		M_DrawTextBox (sbx - 4, viewTop + thumbTop - 4, 0, lines - 1);
+		for (i = 0; i < MAIN_ITEMS; i++) // (the bar's column the rows', for what keeps clear of them)
+			if (m_main_row_bottom[i] > -1e8f)
+				m_main_row_right[i] = q_max (m_main_row_right[i], (float) (sbx + 12));
+	}
 }
 
 // QVR: the main menu's rows' left and right ends as last drawn (menu x: from their cursor's column), for menu_vr pos.
@@ -350,7 +593,7 @@ void M_Main_RowsExtent (float *left, float *right)
 	*left = 54.f + m_main_shift;
 	*right = -1e9f;
 	for (i = 0; i < MAIN_ITEMS; i++)
-		if (M_Main_Shown (i) && i != MAIN_CONTINUE)
+		if (m_main_row_bottom[i] > -1e8f && i != MAIN_CONTINUE)
 			*right = q_max (*right, m_main_row_right[i]);
 }
 
@@ -370,7 +613,7 @@ void M_Main_RowsSpan (float *top, float *bottom, float *canvasTop, float *canvas
 	Draw_GetTransformBounds (&transform, &left, canvasTop, &right, canvasBottom);
 }
 
-// QVR: Continue's row's top and the next row's (Load Autosave's, or the next group's) top (menu y), for
+// QVR: Continue's row's top and the next item's (Load Autosave's, or the next section's header) top (menu y), for
 // vr_menu_layout_test (menulayout4: the Continue card clear of the row below). False without a Continue row.
 qboolean M_Main_ContinueRows (float *top, float *nextTop)
 {
@@ -379,15 +622,15 @@ qboolean M_Main_ContinueRows (float *top, float *nextTop)
 	if (!M_Main_Shown (MAIN_CONTINUE))
 		return false;
 	M_Main_Layout (&step, &gap);
-	*top = (float) M_Main_RowY (MAIN_CONTINUE, step, gap);
-	*nextTop = M_Main_NextRowTop (step, gap);
+	*top = (float) M_Main_ItemTop (MAIN_CONTINUE);
+	*nextTop = M_Main_NextRowTop ();
 	return true;
 }
 
-// QVR: the cursor to the next row shown up (-1) or down (1), round the ends.
+// QVR: the cursor to the next item shown up (-1) or down (1), round the ends; scrolled into view.
 static void M_Main_MoveCursor (int dir)
 {
-	int i;
+	int i, step, gap;
 
 	for (i = 0; i < MAIN_ITEMS; i++)
 	{
@@ -395,6 +638,50 @@ static void M_Main_MoveCursor (int dir)
 		if (M_Main_Shown (m_main_cursor))
 			break;
 	}
+	M_Main_Layout (&step, &gap);
+	M_Main_ScrollTo (m_main_cursor);
+}
+
+// QVR (mainmenusect): a section folded (fold true) or opened, remembered (vr_menu_main_collapsed); the cursor on its
+// header when it folds.
+static void M_Main_Fold (int section, qboolean fold)
+{
+	if (section < 0 || M_Main_Folded (section) == fold)
+		return;
+	m_main_collapsed ^= 1 << section;
+	Cvar_SetValue ("vr_menu_main_collapsed", (float) m_main_collapsed);
+	M_ThrottledSound ("misc/menu1.wav");
+	M_Main_Place (fold ? m_main_headers[section] : m_main_cursor);
+}
+
+// QVR: the cursor scrolled out of view onto the nearest item wholly in view (the first below it, else the last).
+static void M_Main_CursorIntoView (void)
+{
+	int i, best = -1;
+
+	if (M_Main_InView (m_main_cursor))
+		return;
+	for (i = 0; i < MAIN_ITEMS; i++)
+		if (M_Main_InView (i) && (best < 0 || i < m_main_cursor))
+			best = i;
+	if (best >= 0)
+		m_main_cursor = best;
+}
+
+// QVR: the main menu scrolled by `rows` rows (the wheel, the VR stick: M_ScrollList), the cursor kept in view; 0 rows:
+// only whether it can. False when it all fits.
+qboolean M_Main_Scroll (int rows)
+{
+	int step, gap;
+
+	M_Main_Layout (&step, &gap);
+	if (m_main_lay.content <= m_main_lay.view)
+		return false;
+	if (!rows)
+		return true;
+	m_main_scroll = CLAMP (0, m_main_scroll + rows * step, m_main_lay.content - m_main_lay.view);
+	M_Main_CursorIntoView ();
+	return true;
 }
 
 // QVR: VR Calibration's confirmed: the menu closed, the calibration room (vr_setup.hpp).
@@ -439,6 +726,8 @@ static void M_Main_StartHub (void)
 
 void M_Main_Key (int key)
 {
+	int step, gap, viewTop;
+
 	switch (key)
 	{
 	case K_ESCAPE:
@@ -452,7 +741,7 @@ void M_Main_Key (int key)
 
 	case K_DOWNARROW:
 		M_ThrottledSound ("misc/menu1.wav");
-		M_Main_MoveCursor (1); // QVR: past a row not shown
+		M_Main_MoveCursor (1); // QVR: past a row not shown (a folded section's)
 		break;
 
 	case K_UPARROW:
@@ -460,10 +749,47 @@ void M_Main_Key (int key)
 		M_Main_MoveCursor (-1);
 		break;
 
+	// QVR BEGIN (mainmenusect): Left folds the selected item's section, Right opens a folded one's (a gamepad's d-pad)
+	case K_LEFTARROW:
+		M_Main_Fold (m_main_section[m_main_cursor], true);
+		break;
+
+	case K_RIGHTARROW:
+		M_Main_Fold (m_main_section[m_main_cursor], false);
+		break;
+
+	case K_MWHEELUP: // QVR: the wheel scrolls it when it does not fit (vr_menu_wheel_scroll)
+	case K_MWHEELDOWN:
+		M_Main_Layout (&step, &gap);
+		{
+			const int rows = VR_MenuWheelRows (m_main_lay.view / step) > 0 ? VR_MenuWheelRows (m_main_lay.view / step) : 3;
+			M_Main_Scroll (key == K_MWHEELUP ? -rows : rows);
+		}
+		break;
+	// QVR END
+
 	case K_ENTER:
 	case K_KP_ENTER:
 	case K_ABUTTON:
 	case K_MOUSE1:
+		// QVR BEGIN (mainmenusect): a click in the scrollbar's column scrolls there (its thumb's middle to the mouse)
+		M_Main_Layout (&step, &gap);
+		viewTop = m_main_top + MAIN_TITLE_SPACE;
+		if (key == K_MOUSE1 && m_main_lay.content > m_main_lay.view && m_mousex >= m_main_scrollbar_x - 8 &&
+			m_mousex < m_main_scrollbar_x + 12 && m_mousey >= viewTop && m_mousey < viewTop + m_main_lay.view)
+		{
+			const float half = (float) m_main_lay.view * m_main_lay.view / m_main_lay.content * 0.5f;
+			const float t = ((float) (m_mousey - viewTop) - half) / q_max (1.f, (float) m_main_lay.view - 2.f * half);
+			m_main_scroll = CLAMP (0, Q_rint (t * (m_main_lay.content - m_main_lay.view)), m_main_lay.content - m_main_lay.view);
+			M_Main_CursorIntoView ();
+			break;
+		}
+		if (M_Main_IsHeader (m_main_cursor)) // a header folds or opens its section
+		{
+			M_Main_Fold (m_main_section[m_main_cursor], !M_Main_Folded (m_main_section[m_main_cursor]));
+			break;
+		}
+		// QVR END
 		m_entersound = true;
 
 		switch (m_main_cursor)
@@ -509,16 +835,23 @@ void M_Main_Key (int key)
 				"Go", "Cancel", 0.f, M_Main_StartHub);
 			break;
 
-		case MAIN_SINGLEPLAYER:
-			M_Menu_SinglePlayer_f ();
-			break;
-
 		case MAIN_CAMPAIGNS: // QVR: the official campaigns' page; Back from it to this menu
 			VR_OpenCampaignSelector ();
 			break;
 
-		case MAIN_MULTIPLAYER:
-			M_Menu_MultiPlayer_f ();
+		case MAIN_SP_NEWGAME: // QVR (mainmenusect): Single Player's rows, as its page did them (Back: here)
+		case MAIN_SP_LOAD:
+		case MAIN_SP_SAVE:
+			m_singleplayer_cursor = m_main_cursor - MAIN_SP_NEWGAME;
+			M_SinglePlayer_Key (K_ENTER);
+			break;
+
+		case MAIN_MP_JOIN: // QVR (mainmenusect): Multiplayer's rows, as its page did them (Back: here)
+		case MAIN_MP_NEWGAME:
+		case MAIN_MP_SETUP:
+		case MAIN_MP_SPLITSCREEN:
+			m_multiplayer_cursor = m_main_cursor - MAIN_MP_JOIN;
+			M_MultiPlayer_Key (K_ENTER);
 			break;
 
 		case MAIN_MAPLIBRARY: // QVR
@@ -533,10 +866,6 @@ void M_Main_Key (int key)
 			VR_Menu_OpenFromMain (0);
 			break;
 
-		case MAIN_VRSETTINGS: // QVR
-			VR_Menu_OpenFromMain (0);
-			break;
-
 		case MAIN_VRADVANCED: // QVR
 			VR_Menu_OpenFromMain (1);
 			break;
@@ -548,23 +877,208 @@ void M_Main_Key (int key)
 	}
 }
 
-// QVR: the row under the mouse (the laser's spot in the headset): each row from its top down a step; in a gap between
-// groups, above the rows or below them, the row selected stays.
+// QVR: the item under the mouse (the laser's spot in the headset): each row from its top down a step, each header its
+// height; in a gap between them, above the rows, below them or outside the view, the item selected stays.
 void M_Main_Mousemove (float cx, float cy)
 {
 	int prev = m_main_cursor;
-	int i, y, step, gap;
+	int i, y, step, gap, viewTop;
 
+	M_Main_Layout (&step, &gap);
+	viewTop = m_main_top + MAIN_TITLE_SPACE;
+	if (cy < viewTop || cy >= viewTop + m_main_lay.view)
+		return;
+	for (i = 0; i < MAIN_ITEMS; i++)
+	{
+		if (!M_Main_Shown (i))
+			continue;
+		y = M_Main_ItemTop (i);
+		if (cy >= y && cy < y + (M_Main_IsHeader (i) ? MAIN_HEADER_HEIGHT : step))
+			m_main_cursor = i;
+	}
+	if (m_main_cursor != prev)
+		M_MouseSound ("misc/menu1.wav");
+}
+
+/*
+================
+vr_menu_main_test -- QVR (mainmenusect; Debug > Tests; ROUND26.md, "mainmenusect")
+
+The main menu's sections: the mockup's order (headers and rows), all open by default; a header's Enter (the keyboard),
+A (a gamepad) and click (the mouse: M_Main_Mousemove onto it) fold and open its section, remembered in an archived
+vr_menu_main_collapsed; Left and Right too; the arrows skip a folded section's rows; the cursor kept in view (it
+scrolls where it does not fit); Single Player's Load and Multiplayer's Setup opened from their rows, Back to them; a
+folded section's rows not drawn. Phases (each queues the next): start, open, loaded, folded. vr_menu_main_collapsed is
+put back. Ends with "main_menu_sections: N passed, M failed".
+================
+*/
+static struct
+{
+	int passed, failed;
+	float collapsed; // vr_menu_main_collapsed before it
+} m_main_test; // QVR: seat-shared: a console test's tally, run from one console
+
+static void M_Main_Check (qboolean ok, const char *what)
+{
+	if (ok)
+		m_main_test.passed++;
+	else
+	{
+		m_main_test.failed++;
+		Con_Printf ("main_menu_sections: FAIL %s\n", what);
+	}
+}
+
+// QVR: an item's middle (menu y) as laid out now, for the mouse.
+static float M_Main_TestMiddle (int item)
+{
+	int step, gap;
+
+	M_Main_Layout (&step, &gap);
+	return (float) M_Main_ItemTop (item) + (float) (M_Main_IsHeader (item) ? MAIN_HEADER_HEIGHT : step) * 0.5f;
+}
+
+// QVR: the mockup's order: each section's header, then its rows (those offered everywhere)
+static const int m_main_test_order[] = {MAIN_HDR_FIRST, MAIN_VRTUTORIAL, MAIN_VRHUB, MAIN_HDR_SINGLE, MAIN_CAMPAIGNS,
+	MAIN_SP_NEWGAME, MAIN_SP_LOAD, MAIN_SP_SAVE, MAIN_HDR_MULTI, MAIN_MP_JOIN, MAIN_MP_NEWGAME, MAIN_MP_SETUP,
+	MAIN_HDR_SETTINGS, MAIN_OPTIONS, MAIN_VRADVANCED, MAIN_MAPLIBRARY, MAIN_PLAYCUSTOM, MAIN_QUIT};
+
+static void M_Main_TestOpen (void)
+{
+	int i, n = 0, shown = 0, prevY = -1, step, gap;
+	qboolean ordered = true;
+	cvar_t *var = Cvar_FindVar ("vr_menu_main_collapsed");
+
+	M_Main_Check (key_dest == key_menu && m_state == m_main, "the main menu shown");
+	M_Main_Check (var && (var->flags & CVAR_ARCHIVE) && m_main_collapsed == 0, "vr_menu_main_collapsed archived, 0: all open");
+	for (i = 0; i < (int) Q_COUNTOF (m_main_test_order); i++)
+		ordered = ordered && M_Main_Offered (m_main_test_order[i]);
 	M_Main_Layout (&step, &gap);
 	for (i = 0; i < MAIN_ITEMS; i++)
 	{
 		if (!M_Main_Shown (i))
 			continue;
-		y = M_Main_RowY (i, step, gap);
-		if (cy >= y && cy < y + step)
-			m_main_cursor = i;
+		shown++;
+		ordered = ordered && m_main_lay.y[i] > prevY;
+		prevY = m_main_lay.y[i];
+		Con_Printf ("main_menu_sections: %s \"%s\" at %d\n", M_Main_IsHeader (i) ? "header" : "row", m_main_labels[i],
+			m_main_lay.y[i]);
 	}
-	if (m_main_cursor != prev)
-		M_MouseSound ("misc/menu1.wav");
+	M_Main_Check (ordered, "every section and row of the mockup offered, in its order, top to bottom");
+	for (i = 0; i < MAIN_ITEMS; i++)
+		n += M_Main_Offered (i) && !M_Main_Shown (i);
+	M_Main_Check (n == 0, "all open by default");
+	Con_Printf ("main_menu_sections: %d shown, %d tall, %d in view (rows %d apart, gaps %d)\n", shown,
+		m_main_lay.content, m_main_lay.view, step, gap);
+	M_Main_Check (m_main_row_bottom[m_main_cursor] > -1e8f, "the selected item drawn (in view)");
+
+	// the keyboard: Enter on Singleplayer's header folds it, Down skips its rows, Up back, Enter opens it
+	M_Main_Place (MAIN_HDR_SINGLE);
+	M_Keydown (K_ENTER, false);
+	M_Main_Check (M_Main_Folded (MAIN_SECT_SINGLE) && Cvar_VariableValue ("vr_menu_main_collapsed") == 4.f &&
+		m_main_cursor == MAIN_HDR_SINGLE && !M_Main_Shown (MAIN_SP_LOAD), "Enter on Singleplayer's header folds it (vr_menu_main_collapsed 4)");
+	M_Keydown (K_DOWNARROW, false);
+	M_Main_Check (m_main_cursor == MAIN_HDR_MULTI, va ("Down from it to Multiplayer's header, past its rows (on \"%s\")",
+		m_main_labels[m_main_cursor]));
+	M_Keydown (K_UPARROW, false);
+	M_Main_Check (m_main_cursor == MAIN_HDR_SINGLE, "Up back to it");
+	M_Keydown (K_ENTER, false);
+	M_Main_Check (!M_Main_Folded (MAIN_SECT_SINGLE) && Cvar_VariableValue ("vr_menu_main_collapsed") == 0.f &&
+		M_Main_Shown (MAIN_SP_LOAD), "Enter again opens it");
+	M_Keydown (K_DOWNARROW, false);
+	M_Main_Check (m_main_cursor == MAIN_CAMPAIGNS, "Down from it to its first row, Select Campaign");
+
+	// a gamepad: A on Multiplayer's header, the d-pad's Left on one of its rows and Right on the header
+	M_Main_Place (MAIN_HDR_MULTI);
+	M_Keydown (K_ABUTTON, false);
+	M_Main_Check (M_Main_Folded (MAIN_SECT_MULTI) && !M_Main_Shown (MAIN_MP_SETUP), "A on Multiplayer's header folds it");
+	M_Keydown (K_ABUTTON, false);
+	M_Main_Check (!M_Main_Folded (MAIN_SECT_MULTI) && M_Main_Shown (MAIN_MP_SETUP), "A again opens it");
+	M_Main_Place (MAIN_MP_SETUP);
+	M_Keydown (K_LEFTARROW, false);
+	M_Main_Check (M_Main_Folded (MAIN_SECT_MULTI) && m_main_cursor == MAIN_HDR_MULTI, "Left on Setup folds Multiplayer, the cursor on its header");
+	M_Keydown (K_RIGHTARROW, false);
+	M_Main_Check (!M_Main_Folded (MAIN_SECT_MULTI), "Right opens it");
+
+	// the mouse: onto First Steps' header (the laser's spot the same), a click folds it, another opens it
+	M_Main_Place (MAIN_CAMPAIGNS);
+	M_Main_Mousemove (160.f, M_Main_TestMiddle (MAIN_HDR_FIRST));
+	M_Main_Check (m_main_cursor == MAIN_HDR_FIRST, va ("the mouse over First Steps' header selects it (on \"%s\")", m_main_labels[m_main_cursor]));
+	M_Keydown (K_MOUSE1, false);
+	M_Main_Check (M_Main_Folded (MAIN_SECT_FIRST) && !M_Main_Shown (MAIN_VRHUB), "a click on it folds First Steps");
+	M_Main_Mousemove (160.f, M_Main_TestMiddle (MAIN_HDR_FIRST));
+	M_Keydown (K_MOUSE1, false);
+	M_Main_Check (!M_Main_Folded (MAIN_SECT_FIRST) && M_Main_Shown (MAIN_VRHUB), "another opens it");
+	M_Main_Mousemove (160.f, M_Main_TestMiddle (MAIN_MP_JOIN));
+	M_Main_Check (m_main_cursor == MAIN_MP_JOIN, "the mouse over Join a Game selects it");
+
+	// the cursor kept in view: Up from the first item round to Quit, Down back
+	M_Main_Place (0);
+	M_Keydown (K_UPARROW, false);
+	M_Main_Check (m_main_cursor == MAIN_QUIT && M_Main_InView (MAIN_QUIT), va ("Up from the top round to Quit, in view (scroll %d)", m_main_scroll));
+	M_Keydown (K_DOWNARROW, false);
+	M_Main_Check (M_Main_InView (m_main_cursor) && m_main_scroll == 0, "Down round to the top, in view, unscrolled");
+	if (m_main_lay.content > m_main_lay.view)
+	{
+		M_Main_Check (M_Main_Scroll (1000) && m_main_scroll == m_main_lay.content - m_main_lay.view && M_Main_InView (m_main_cursor),
+			"scrolled to the end (the wheel, the stick), the cursor moved into view");
+		M_Main_Scroll (-1000);
+	}
+	else
+		M_Main_Check (!M_Main_Scroll (1), "it fits: nothing to scroll");
+
+	// Multiplayer's Setup from its row (its page at once), Back to the row
+	M_Main_Place (MAIN_MP_SETUP);
+	M_Keydown (K_ENTER, false);
+	M_Main_Check (m_state == m_setup, "Setup's row opens Multiplayer's Setup");
+	M_Keydown (K_ESCAPE, false);
+	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_SETUP, va ("Back from it to the main menu's Setup row (on \"%s\")",
+		m_main_labels[m_main_cursor]));
+
+	// Single Player's Load from its row (menu_load, queued), Back next phase
+	M_Main_Place (MAIN_SP_LOAD);
+	M_Keydown (K_ENTER, false);
+	Cbuf_AddText ("wait\nwait\nvr_menu_main_test loaded\n");
+}
+
+static void M_Main_Test_f (void)
+{
+	const char *phase = Cmd_Argc () > 1 ? Cmd_Argv (1) : "start";
+
+	if (!strcmp (phase, "start"))
+	{
+		memset (&m_main_test, 0, sizeof (m_main_test));
+		m_main_test.collapsed = Cvar_VariableValue ("vr_menu_main_collapsed");
+		Cvar_SetValue ("vr_menu_main_collapsed", 0.f);
+		Cbuf_AddText ("menu_main\nwait\nwait\nvr_menu_main_test open\n");
+		return;
+	}
+	if (!strcmp (phase, "open"))
+	{
+		M_Main_TestOpen ();
+		return;
+	}
+	if (!strcmp (phase, "loaded"))
+	{
+		M_Main_Check (m_state == m_load, "Load's row opens Single Player's Load");
+		M_Keydown (K_ESCAPE, false);
+		M_Main_Check (m_state == m_main && m_main_cursor == MAIN_SP_LOAD, va ("Back from it to the main menu's Load row (on \"%s\")",
+			m_main_labels[m_main_cursor]));
+		Cvar_SetValue ("vr_menu_main_collapsed", 4.f + 8.f); // (Singleplayer and Multiplayer folded, drawn next)
+		Cbuf_AddText ("wait\nwait\nvr_menu_main_test folded\n");
+		return;
+	}
+	if (!strcmp (phase, "folded"))
+	{
+		M_Main_Check (m_main_row_bottom[MAIN_HDR_SINGLE] > -1e8f && m_main_row_bottom[MAIN_HDR_MULTI] > -1e8f &&
+			m_main_row_bottom[MAIN_SP_LOAD] < -1e8f && m_main_row_bottom[MAIN_MP_JOIN] < -1e8f,
+			"folded: their headers drawn, their rows not");
+		M_Main_Check (m_main_cursor == MAIN_HDR_SINGLE, va ("folded: the cursor from Load to its header (on \"%s\")", m_main_labels[m_main_cursor]));
+		Cvar_SetValue ("vr_menu_main_collapsed", m_main_test.collapsed);
+		Con_Printf ("main_menu_sections: %s\n", VR_IsActive () ? "in the headset" : "on a flat screen");
+		Con_Printf ("main_menu_sections: %d passed, %d failed\n", m_main_test.passed, m_main_test.failed);
+		return;
+	}
+	Con_Printf ("vr_menu_main_test: no phase \"%s\"\n", phase);
 }
 

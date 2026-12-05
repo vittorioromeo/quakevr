@@ -1255,6 +1255,11 @@ void M_Menu_SinglePlayer_f (void)
 	key_dest = key_menu;
 	m_state = m_singleplayer;
 	m_entersound = true;
+	// QVR BEGIN (mainmenusect): its rows are the main menu's Singleplayer section's (his feedback 2026-12-05 item 8):
+	// the main menu opened instead, on the row this page's cursor names (Back from Load, Save, the Run Setup screen...;
+	// its fourth, Levels: Play Custom Map)
+	M_Main_OpenAt (m_singleplayer_cursor >= 3 ? MAIN_PLAYCUSTOM : MAIN_SP_NEWGAME + m_singleplayer_cursor);
+	// QVR END
 }
 
 
@@ -2269,6 +2274,10 @@ void M_Menu_MultiPlayer_f (void)
 	key_dest = key_menu;
 	m_state = m_multiplayer;
 	m_entersound = true;
+	// QVR BEGIN (mainmenusect): its rows are the main menu's Multiplayer section's (his feedback 2026-12-05 item 8):
+	// the main menu opened instead, on the row this page's cursor names (Back from Join or Host, Setup, Splitscreen...)
+	M_Main_OpenAt (MAIN_MP_JOIN + m_multiplayer_cursor);
+	// QVR END
 }
 
 
@@ -6774,6 +6783,7 @@ void M_Init (void)
 	Cmd_AddCommand ("menu_singleplayer", M_Menu_SinglePlayer_f);
 	Cmd_AddCommand ("menu_load", M_Menu_Load_f);
 	Cmd_AddCommand ("menu_autosaves", M_Menu_Autosaves_f); // QVR: Load Autosave ("menu_autosaves death": the death menu)
+	Cmd_AddCommand ("vr_menu_main_test", M_Main_Test_f); // QVR: mainmenusect: the main menu's sections
 	Cmd_AddCommand ("menu_save", M_Menu_Save_f);
 	Cmd_AddCommand ("menu_multiplayer", M_Menu_MultiPlayer_f);
 	Cmd_AddCommand ("menu_setup", M_Menu_Setup_f);
