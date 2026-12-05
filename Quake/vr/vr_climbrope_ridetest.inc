@@ -315,6 +315,7 @@ void rideEnd(RideTest& t)
     rideSlackKept = false;
     t.step        = RideStep::Off;
     Cvar_Set("vr_climb_stamina", t.staminaWas);
+    Con_Printf("%s: vr_climb_stamina given back: %s\n", rideTestName, vr_climb_stamina.string);
     t.tally.verdict(rideTestName);
 }
 
