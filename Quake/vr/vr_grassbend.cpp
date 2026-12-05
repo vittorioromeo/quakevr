@@ -1,0 +1,581 @@
+// vr_grassbend.cpp -- the grass's bend map (grassv2; vr_grassbend.hpp).
+
+#include "vr_grassbend.hpp"
+
+#include "Zancle/Base/BitCast.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Array.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+
+#include <glm/geometric.hpp>
+#include <glm/packing.hpp>
+
+#include "glquake.h"
+#include "sys.h"
+
+namespace qvr::grass::bendmap
+{
+namespace
+{
+
+constexpr int   MASK       = SIZE - 1;
+constexpr int   HALF       = SIZE / 2;
+constexpr int   TILE       = 16; // texels a dirty tile across
+constexpr int   TILES      = SIZE / TILE;
+constexpr float PUSH_RANGE = 8.f;    // the push stored as a snorm of this (radians)
+constexpr float Z_RANGE    = 8192.f; // the bottom's height stored as a snorm of this (units: 0.25 steps)
+constexpr float SWINGS     = 1.5f;   // the decay's swings past upright (vr_grass_spring their share)
+// A texel holds what was written for this long before it springs back (grass_vertex_shader's GRASS_HOLD): a body lying
+// still is written again only every REFRESH (not each frame: nothing to send), and its grass never starts to rise.
+constexpr float HOLD    = 0.15f;
+constexpr float REFRESH = 0.075f;
+constexpr int RECENT = 1024; // circles splatted lately (a still one is skipped till its REFRESH): a hash table's slots
+
+static_assert((SIZE & MASK) == 0, "the bend map's size must be a power of two");
+
+// A texel as stored (GL_RGBA32UI): x the push (snorm16 x2), y the crush and the bottom's height (snorm16 x2), z when it
+// was written (float bits; 0 nothing), w its spring-back time and its push's vertical reach (half x2).
+struct Packed
+{
+    za::U32 push{0};
+    za::U32 crushZ{0};
+    za::U32 time{0};
+    za::U32 durReach{0};
+};
+static_assert(sizeof(Packed) == 16, "a bend map texel is 16 bytes");
+
+struct MapState
+{
+    za::Vector<Packed>               texels; // SIZE * SIZE, row-major (y rows), allocated on first use
+    za::Array<za::U8, TILES * TILES> dirty{};
+    GLuint                           tex{0};
+    glm::ivec2                       centre{0};
+    bool                             centred{false};
+    float                            now{0.f};
+    za::U32                          nowBits{0};
+    float                            spring{0.f}; // (the frame's vr_grass_spring: splats compare with decays by it)
+    Stats                            stats;
+    double                           frameStart{0.0};
+    // circles splatted lately (their key, when): one the same again within REFRESH is skipped (its texels still hold)
+    za::Array<za::U64, RECENT> recentKey{};
+    za::Array<float, RECENT>   recentTime{};
+};
+
+// seat-shared: one map round the drawing view (splitscreen seats share the grass and its bends).
+MapState map;
+
+[[nodiscard]] float smoothstep01(const float e0, const float e1, const float x)
+{
+    const float t = za::clamp((x - e0) / (e1 - e0), 0.f, 1.f);
+    return t * t * (3.f - 2.f * t);
+}
+
+[[nodiscard]] za::U32 floatBits(const float f)
+{
+    return ZA_BIT_CAST(za::U32, f);
+}
+
+[[nodiscard]] float bitsFloat(const za::U32 u)
+{
+    return ZA_BIT_CAST(float, u);
+}
+
+// The decay curve (grass_vertex_shader's GrassDecay): 1 when written, easing out to 0 over `dur`, swinging past
+// upright by `spring`'s share.
+[[nodiscard]] float decay(const float ageWritten, const float dur, const float spring)
+{
+    const float age = ageWritten - HOLD;
+    if (age <= 0.f)
+    {
+        return 1.f;
+    }
+    if (age >= dur)
+    {
+        return 0.f;
+    }
+    const float f   = age / dur;
+    const float rem = 1.f - f;
+    return rem * rem * (1.f - spring + spring * za::cos(f * 3.14159265f * 2.f * SWINGS));
+}
+
+[[nodiscard]] za::SizeT indexOf(const int cx, const int cy)
+{
+    return static_cast<za::SizeT>((cy & MASK) * SIZE + (cx & MASK));
+}
+
+[[nodiscard]] bool inWindow(const int cx, const int cy)
+{
+    return map.centred && cx >= map.centre.x - HALF && cx < map.centre.x + HALF && cy >= map.centre.y - HALF &&
+           cy < map.centre.y + HALF;
+}
+
+void ensureTexture()
+{
+    if (map.texels.empty())
+    {
+        map.texels.resize(static_cast<za::SizeT>(SIZE) * SIZE, Packed{});
+    }
+    if (map.tex != 0)
+    {
+        return;
+    }
+    glGenTextures(1, &map.tex);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, map.tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32UI, SIZE, SIZE, 0, GL_RGBA_INTEGER, GL_UNSIGNED_INT, map.texels.data());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    GL_ObjectLabelFunc(GL_TEXTURE, map.tex, -1, "grass bend map"); // (vr_vram_report)
+}
+
+// Texels x0..x0+w-1, y0..y0+h-1 (in the texture, no wrap) sent to the GPU from the CPU copy.
+void uploadRect(const int x0, const int y0, const int w, const int h)
+{
+    if (map.tex == 0 || w <= 0 || h <= 0)
+    {
+        return;
+    }
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, map.tex);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, SIZE);
+    glTexSubImage2D(GL_TEXTURE_2D,
+                    0,
+                    x0,
+                    y0,
+                    w,
+                    h,
+                    GL_RGBA_INTEGER,
+                    GL_UNSIGNED_INT,
+                    &map.texels[static_cast<za::SizeT>(y0) * SIZE + static_cast<za::SizeT>(x0)]);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    ++map.stats.uploadCalls;
+    map.stats.uploadBytes += static_cast<za::U32>(w * h) * static_cast<za::U32>(sizeof(Packed));
+}
+
+// The world cells cx (a column, all rows) emptied and sent at once (recentring).
+void clearColumn(const int cx)
+{
+    const int x = cx & MASK;
+    for (int y = 0; y < SIZE; ++y)
+    {
+        map.texels[static_cast<za::SizeT>(y) * SIZE + static_cast<za::SizeT>(x)] = Packed{};
+    }
+    uploadRect(x, 0, 1, SIZE);
+    map.stats.clearedTexels += SIZE;
+}
+
+void clearRow(const int cy)
+{
+    const int y = cy & MASK;
+    for (int x = 0; x < SIZE; ++x)
+    {
+        map.texels[static_cast<za::SizeT>(y) * SIZE + static_cast<za::SizeT>(x)] = Packed{};
+    }
+    uploadRect(0, y, SIZE, 1);
+    map.stats.clearedTexels += SIZE;
+}
+
+void clearAll()
+{
+    for (Packed& p : map.texels)
+    {
+        p = Packed{};
+    }
+    for (za::U8& d : map.dirty)
+    {
+        d = 0;
+    }
+    uploadRect(0, 0, SIZE, SIZE);
+}
+
+struct Decoded
+{
+    glm::vec2 push{0.f};
+    float     crush{0.f};
+    float     bottomZ{0.f};
+    float     dur{0.f};
+    float     reach{0.f};
+    float     age{-1.f};
+};
+
+[[nodiscard]] Decoded decode(const Packed& p)
+{
+    Decoded d;
+    if (p.time == 0)
+    {
+        return d;
+    }
+    d.push             = glm::unpackSnorm2x16(p.push) * PUSH_RANGE;
+    const glm::vec2 cz = glm::unpackSnorm2x16(p.crushZ);
+    d.crush            = cz.x;
+    d.bottomZ          = cz.y * Z_RANGE;
+    const glm::vec2 dr = glm::unpackHalf2x16(p.durReach);
+    d.dur              = dr.x;
+    d.reach            = dr.y;
+    d.age              = map.now - bitsFloat(p.time);
+    if (d.age < 0.f || d.age >= d.dur + HOLD)
+    {
+        d.age = -1.f; // (spent, or from a clock gone back: nothing)
+    }
+    return d;
+}
+
+void writeTexel(const int cx, const int cy, const Decoded& v)
+{
+    Packed& p  = map.texels[indexOf(cx, cy)];
+    p.push     = glm::packSnorm2x16(v.push / PUSH_RANGE);
+    p.crushZ   = glm::packSnorm2x16(glm::vec2{za::clamp(v.crush, -1.f, 1.f), v.bottomZ / Z_RANGE});
+    p.time     = map.nowBits;
+    p.durReach = glm::packHalf2x16(glm::vec2{v.dur, v.reach});
+    map.dirty[static_cast<za::SizeT>(((cy & MASK) / TILE) * TILES + (cx & MASK) / TILE)] = 1;
+    ++map.stats.writtenTexels;
+}
+
+// A shape's mark on a texel: written this frame already (another shape), pushes add up and the most crush wins;
+// else the stronger of it and what is there now (its decay so far) is kept, from now.
+void combine(const int       cx,
+             const int       cy,
+             const glm::vec2 push,
+             const float     crush,
+             const float     bottomZ,
+             const float     reach,
+             const float     dur,
+             const float     spring)
+{
+    if (glm::dot(push, push) < 1e-8f && crush <= 0.f)
+    {
+        return;
+    }
+    const Packed& p   = map.texels[indexOf(cx, cy)];
+    Decoded       cur = decode(p);
+    Decoded       out;
+    out.dur = dur;
+    if (p.time == map.nowBits && cur.age >= 0.f)
+    {
+        out.push    = cur.push + push;
+        out.crush   = za::max(cur.crush, crush);
+        out.bottomZ = crush > cur.crush ? bottomZ : cur.bottomZ;
+        out.reach   = za::max(cur.reach, reach);
+        out.dur     = za::max(cur.dur, dur);
+        writeTexel(cx, cy, out);
+        return;
+    }
+    if (cur.age < 0.f)
+    {
+        out.push    = push;
+        out.crush   = crush;
+        out.bottomZ = bottomZ;
+        out.reach   = reach;
+        writeTexel(cx, cy, out);
+        return;
+    }
+    if (cur.age < REFRESH)
+    {
+        // (the same again, written lately: it still holds; nothing to write nor send)
+        const Packed again{glm::packSnorm2x16(push / PUSH_RANGE),
+                           glm::packSnorm2x16(glm::vec2{za::clamp(crush, -1.f, 1.f), bottomZ / Z_RANGE}),
+                           0,
+                           glm::packHalf2x16(glm::vec2{dur, reach})};
+        if (again.push == p.push && again.crushZ == p.crushZ && again.durReach == p.durReach)
+        {
+            return;
+        }
+    }
+    const float     k         = decay(cur.age, cur.dur, spring);
+    const glm::vec2 effPush   = cur.push * k;
+    const float     effCrush  = cur.crush * k;
+    const bool      takePush  = glm::dot(push, push) >= glm::dot(effPush, effPush);
+    const bool      takeCrush = crush >= effCrush;
+    if (!takePush && !takeCrush)
+    {
+        return;
+    }
+    out.push    = takePush ? push : (k > 0.f ? effPush : glm::vec2{0.f});
+    out.crush   = takeCrush ? crush : za::max(effCrush, 0.f);
+    out.bottomZ = (!takeCrush && effCrush > 0.f) ? cur.bottomZ : bottomZ;
+    out.reach   = takePush ? reach : cur.reach;
+    out.dur     = dur;
+    writeTexel(cx, cy, out);
+}
+
+} // namespace
+
+void frameBegin(const glm::vec3& view, const float now, const float spring)
+{
+    map.frameStart = Sys_DoubleTime();
+    map.spring     = spring;
+    map.stats      = Stats{};
+    ensureTexture();
+    map.now     = now;
+    map.nowBits = floatBits(za::max(now, 1e-4f));
+    const glm::ivec2 c{static_cast<int>(za::floor(view.x / TEXEL)), static_cast<int>(za::floor(view.y / TEXEL))};
+    if (!map.centred || za::abs(c.x - map.centre.x) >= SIZE || za::abs(c.y - map.centre.y) >= SIZE)
+    {
+        map.centre  = c;
+        map.centred = true;
+        clearAll();
+        return;
+    }
+    // Cells entering the window take the texels of those leaving it: emptied (a column or row a texel moved).
+    while (map.centre.x < c.x)
+    {
+        clearColumn(map.centre.x + HALF);
+        ++map.centre.x;
+    }
+    while (map.centre.x > c.x)
+    {
+        clearColumn(map.centre.x - HALF - 1);
+        --map.centre.x;
+    }
+    while (map.centre.y < c.y)
+    {
+        clearRow(map.centre.y + HALF);
+        ++map.centre.y;
+    }
+    while (map.centre.y > c.y)
+    {
+        clearRow(map.centre.y - HALF - 1);
+        --map.centre.y;
+    }
+}
+
+void splatCircle(const Circle& c)
+{
+    if (!map.centred)
+    {
+        return;
+    }
+    const float reachXY = za::max(c.pushRadius, c.footprint * 1.2f);
+    if (reachXY <= 0.f)
+    {
+        return;
+    }
+    ++map.stats.shapes;
+    {
+        // A circle the same as one splatted within REFRESH (a still body) is skipped: its texels still hold.
+        const auto q = [](const float v, const float scale)
+        { return static_cast<za::U64>(static_cast<za::U32>(static_cast<int>(za::floor(v * scale + 0.5f))) & 0xffffu); };
+        const za::U64   key  = (q(c.bottom.x, 4.f) | q(c.bottom.y, 4.f) << 16 | q(c.bottom.z, 4.f) << 32 |
+                                q(c.vel.x + c.vel.y * 7.f, 1.f) << 48) ^
+                               (q(c.pushRadius, 16.f) * 0x9E3779B97F4A7C15ull) ^
+                               (q(c.footprint, 16.f) * 0xC2B2AE3D27D4EB4Full) ^
+                               (q(c.push * 64.f + c.crush * 4096.f, 1.f) * 0x165667B19E3779F9ull) ^
+                               (q(c.duration, 64.f) * 0x27D4EB2F165667C5ull);
+        const za::SizeT slot = static_cast<za::SizeT>((key ^ (key >> 29) ^ (key >> 47)) & (RECENT - 1));
+        if (map.recentKey[slot] == key && map.now - map.recentTime[slot] >= 0.f && map.now - map.recentTime[slot] < REFRESH)
+        {
+            ++map.stats.skipped;
+            return;
+        }
+        map.recentKey[slot]  = key;
+        map.recentTime[slot] = map.now;
+    }
+    const float     vLen   = glm::length(c.vel);
+    const glm::vec2 velDir = vLen > 0.5f ? c.vel / vLen : glm::vec2{0.f};
+    const float     toVel  = 0.32f * za::min(vLen / 40.f, 1.f);
+    const float     reach  = za::max(c.pushRadius, c.footprint);
+    const int       x0     = static_cast<int>(za::floor((c.bottom.x - reachXY) / TEXEL));
+    const int       x1     = static_cast<int>(za::floor((c.bottom.x + reachXY) / TEXEL));
+    const int       y0     = static_cast<int>(za::floor((c.bottom.y - reachXY) / TEXEL));
+    const int       y1     = static_cast<int>(za::floor((c.bottom.y + reachXY) / TEXEL));
+    for (int cy = y0; cy <= y1; ++cy)
+    {
+        for (int cx = x0; cx <= x1; ++cx)
+        {
+            if (!inWindow(cx, cy))
+            {
+                continue;
+            }
+            const glm::vec2 d{(static_cast<float>(cx) + 0.5f) * TEXEL - c.bottom.x,
+                              (static_cast<float>(cy) + 0.5f) * TEXEL - c.bottom.y};
+            const float     dist = glm::length(d);
+            glm::vec2       push{0.f};
+            if (dist < c.pushRadius)
+            {
+                const float falloff = 1.f - smoothstep01(c.pushRadius * 0.5f, c.pushRadius, dist);
+                glm::vec2   dir     = dist > 0.01f ? d / dist : velDir;
+                if (vLen > 0.5f)
+                {
+                    const glm::vec2 m = dir + (velDir - dir) * toVel;
+                    const float     l = glm::length(m);
+                    dir               = l > 1e-4f ? m / l : dir;
+                }
+                push = dir * (falloff * c.push);
+            }
+            float crush = 0.f;
+            if (c.footprint > 0.f)
+            {
+                crush = c.crush * (1.f - smoothstep01(c.footprint * 0.75f, c.footprint * 1.2f, dist));
+            }
+            combine(cx, cy, push, crush, c.bottom.z, reach, c.duration, map.spring);
+        }
+    }
+}
+
+void splatRing(const glm::vec3& centre,
+               const float      front,
+               const float      width,
+               const float      maxRadius,
+               const float      strength,
+               const float      duration)
+{
+    if (!map.centred || front - width > maxRadius)
+    {
+        return;
+    }
+    ++map.stats.shapes;
+    const float outer = za::min(front + width, maxRadius);
+    const float inner = za::max(front - width, 0.f);
+    const int   x0    = static_cast<int>(za::floor((centre.x - outer) / TEXEL));
+    const int   x1    = static_cast<int>(za::floor((centre.x + outer) / TEXEL));
+    const int   y0    = static_cast<int>(za::floor((centre.y - outer) / TEXEL));
+    const int   y1    = static_cast<int>(za::floor((centre.y + outer) / TEXEL));
+    for (int cy = y0; cy <= y1; ++cy)
+    {
+        for (int cx = x0; cx <= x1; ++cx)
+        {
+            if (!inWindow(cx, cy))
+            {
+                continue;
+            }
+            const glm::vec2 d{(static_cast<float>(cx) + 0.5f) * TEXEL - centre.x,
+                              (static_cast<float>(cy) + 0.5f) * TEXEL - centre.y};
+            const float     dist = glm::length(d);
+            if (dist < inner || dist > outer)
+            {
+                continue;
+            }
+            const float ring = 1.f - smoothstep01(0.f, width, za::fabs(dist - front));
+            const float env  = 1.f - smoothstep01(maxRadius * 0.45f, maxRadius, dist);
+            if (ring * env <= 0.f)
+            {
+                continue;
+            }
+            const glm::vec2 dir = dist > 0.01f ? d / dist : glm::vec2{1.f, 0.f};
+            combine(cx, cy, dir * (ring * env * strength * 1.85f), 0.f, centre.z, maxRadius * 0.8f, duration, map.spring);
+        }
+    }
+}
+
+void frameEnd()
+{
+    // Each tile row's runs of written tiles, one upload a run.
+    for (int ty = 0; ty < TILES; ++ty)
+    {
+        int tx = 0;
+        while (tx < TILES)
+        {
+            if (!map.dirty[static_cast<za::SizeT>(ty * TILES + tx)])
+            {
+                ++tx;
+                continue;
+            }
+            const int start = tx;
+            while (tx < TILES && map.dirty[static_cast<za::SizeT>(ty * TILES + tx)])
+            {
+                map.dirty[static_cast<za::SizeT>(ty * TILES + tx)] = 0;
+                ++tx;
+            }
+            uploadRect(start * TILE, ty * TILE, (tx - start) * TILE, TILE);
+        }
+    }
+    map.stats.splatMs = (Sys_DoubleTime() - map.frameStart) * 1000.0;
+}
+
+void clear()
+{
+    map.centred = false; // (the next frame empties it all and sends it)
+}
+
+void release()
+{
+    if (map.tex != 0)
+    {
+        GL_DeleteNativeTexture(map.tex);
+        map.tex = 0;
+    }
+    map.texels  = za::Vector<Packed>{};
+    map.centred = false;
+    for (za::U8& d : map.dirty)
+    {
+        d = 0;
+    }
+}
+
+unsigned texture()
+{
+    return map.tex;
+}
+
+bool live()
+{
+    return map.tex != 0 && map.centred;
+}
+
+glm::vec4 uniform0()
+{
+    return glm::vec4{TEXEL, static_cast<float>(SIZE), static_cast<float>(map.centre.x), static_cast<float>(map.centre.y)};
+}
+
+glm::vec2 fadeSpan()
+{
+    const float end = static_cast<float>(HALF - 2) * TEXEL;
+    return glm::vec2{end * 0.8f, end};
+}
+
+const Stats& stats()
+{
+    return map.stats;
+}
+
+za::U32 activeTexels()
+{
+    za::U32 n = 0;
+    for (const Packed& p : map.texels)
+    {
+        if (p.time != 0 && decode(p).age >= 0.f)
+        {
+            ++n;
+        }
+    }
+    return n;
+}
+
+za::U32 bytes()
+{
+    const za::U32 one = static_cast<za::U32>(SIZE * SIZE * sizeof(Packed));
+    return (map.texels.empty() ? 0u : one) + (map.tex != 0 ? one : 0u);
+}
+
+Texel read(const glm::vec3& p, const float spring)
+{
+    Texel     t;
+    const int cx = static_cast<int>(za::floor(p.x / TEXEL));
+    const int cy = static_cast<int>(za::floor(p.y / TEXEL));
+    if (map.texels.empty() || !inWindow(cx, cy))
+    {
+        return t;
+    }
+    const Decoded d = decode(map.texels[indexOf(cx, cy)]);
+    if (d.age < 0.f)
+    {
+        return t;
+    }
+    const float k = decay(d.age, d.dur, spring);
+    t.push        = d.push * k;
+    t.crush       = d.crush * k;
+    t.bottomZ     = d.bottomZ;
+    t.reach       = d.reach;
+    t.age         = d.age;
+    return t;
+}
+
+} // namespace qvr::grass::bendmap

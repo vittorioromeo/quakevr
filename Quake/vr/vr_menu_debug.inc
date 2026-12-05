@@ -534,7 +534,8 @@ za::Vector<Item> pageDebugGrass()
                   "to quakevr/grass_textures.txt, the grass rebuilt at once)."),
         command("Grass: Info", "vr_grass_info")
             .help("vr_grass_info: this map's grass (Options > Display and Graphics > Grass): its blades, chunks and buffer size, the "
-                  "textures it grew on, what the last frame drew and its bend emitters and blasts."),
+                  "textures it grew on, what the last frame drew, its bend map (texels bent now, its memory, the last frame's shapes "
+                  "and uploads) and blasts."),
         command("Grass: Go to Grass", "vr_grass_goto land")
             .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
         command("Grass: Go to Kelp", "vr_grass_goto water")
@@ -542,6 +543,11 @@ za::Vector<Item> pageDebugGrass()
         command("Grass: Go to Grout Weeds", "vr_grass_goto grout")
             .help("vr_grass_goto grout: you stand amid this map's most grout weeds (Advanced Settings > Graphics > Grass: "
                   "Grout Weeds on), when it has tiled floors."),
+        toggle("Grass: Show the Bend Map", "vr_grass_map_show")
+            .help("vr_grass_map_show: the blades dimmed and tinted by the bend map round you (2048 units across): red where "
+                  "something crushes them, green where it pushes them, blue springing back past upright. Bodies, feet, props, "
+                  "ragdoll limbs, shots and blasts are splatted into it each frame; what they leave springs back over "
+                  "Bend: Recovery Time (Tunables > Graphics > Grass)."),
         toggle("Grass: Grout Mask", "vr_grass_grout_show")
             .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you (built where "
                   "you stand as you turn it on): the lines the grout weeds grow on. vr_grass_grout_mask prints them."),
@@ -555,17 +561,16 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_trace [speed] [offset]: the walker crossing, and the bend of a blade 12 units past its path "
                   "printed every frame, then the most it moved in a frame and its most jolt (a stair step: a big jolt)."),
         command("Grass: Lift Trace (Jump)", "vr_grass_lift jump")
-            .help("vr_grass_lift jump [off]: stand on grass; once it is crushed under you, you jump on the spot and the "
-                  "blade's angle is printed every frame till it stands: it springs back like a wake (off: as before, "
-                  "up within a frame or two)."),
+            .help("vr_grass_lift jump: stand on grass; once it is crushed under you, you jump on the spot and the "
+                  "blade's angle is printed every frame till it stands: it springs back like a wake."),
         command("Grass: Lift Trace (Crate)", "vr_grass_lift crate")
-            .help("vr_grass_lift crate [off]: a crate dropped 64 units ahead onto the grass, once still, tossed straight "
+            .help("vr_grass_lift crate: a crate dropped 64 units ahead onto the grass, once still, tossed straight "
                   "up: the angle of the blade it crushed printed every frame till it stands (remove: the crate removed, "
                   "as a gib or a ragdoll)."),
         command("Grass: Walk-Away Trace", "vr_grass_walkaway")
-            .help("vr_grass_walkaway [speed] [old]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
-                  "you walk straight away from it: the blade's angle against your distance, printed every frame past "
-                  "Crush: Distance (old: no fade, as before: it stands up at once)."),
+            .help("vr_grass_walkaway [speed]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
+                  "you walk straight away from it: the blade's angle against your distance, printed every frame till "
+                  "past the bend map's fade (its crush holds to about 810 units, gone by about 1020)."),
         command("Grass: GPU Probe", "vr_grass_probe")
             .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
                   "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),

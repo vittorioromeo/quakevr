@@ -1,6 +1,7 @@
 // vr_grass.cpp -- procedural 3D Quake-style instanced grass & underwater kelp with real-time bending.
 
 #include "vr_grass.hpp"
+#include "vr_grassbend.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -93,25 +94,12 @@ constexpr float AIM_REACH = 4096.f;
 // The tunables and cvars a build reads (buildShape): one changed, the grass is built again.
 constexpr za::SizeT SHAPE_COUNT = 15;
 
-constexpr int MAX_EMITTERS      = 64;
 constexpr int MAX_IMPULSES      = 16;
 constexpr int GRASS_MAX_DLIGHTS = 16;
-constexpr int MAX_TRAIL         = 64;
 // A blade's segments at vr_grass_quality 0 (Low); each quality step adds one. The bend curves the whole blade.
 constexpr int MIN_SEGMENTS = 2;
-// A trail point's spring-back: the overshoot's swings over its time (vr_grass_spring); a blast's swing rate (1/s).
-constexpr float TRAIL_SWINGS = 1.5f;
-constexpr float BLAST_SWING  = 14.f;
-// Seconds between a mover's wake samples; a new one's bend fades in over the same time, so the wake's bend grows
-// smoothly each frame (added at once it stepped up 15 times a second: his "low fps" bend, grassbend).
-constexpr double TRAIL_SAMPLE = 1.0 / 15.0;
-// A wake point's bend this weak is dropped (it fades to 0: dropped at 0.03 it stepped down a few degrees).
-constexpr float TRAIL_MIN_STRENGTH = 0.004f;
-// Your body's footprint (units round your origin) for the crush (a player's hull: 16 each way).
+// Your body's half width (units round your origin: a player's hull, 16 each way): your feet's spread and size.
 constexpr float PLAYER_FOOTPRINT = 16.f;
-// A crushing body's bottom rising this fast (units/s) is lifting off the grass (a jump, a crate picked up or tossed):
-// it leaves a crush point where it stood (grasslift). Under it, settling and bobbing props.
-constexpr float LIFT_SPEED = 40.f;
 
 // vr_grass_probe's GPU counters: vertex shader runs, triangles, fragment shader runs (GL 4.6 /
 // ARB_pipeline_statistics_query), samples kept. OpenGL ES has none of the first three and only "any samples
@@ -145,17 +133,14 @@ struct GrassChunk
 struct alignas(16) GrassUbo
 {
     glm::vec4 params0{0.f}; // x: time, y: windStrength, z: maxDist, w: heightScale
-    glm::vec4 params1{0.f}; // x: fadeStart, y: segments, z: numEmitters, w: numImpulses
+    glm::vec4 params1{0.f}; // x: fadeStart, y: segments, zw: 0
     glm::vec4 params2{0.f}; // x: numDlights, y: interactOn, z: bend strength, w: lean scale
-    glm::vec4 params3{0.f}; // x: gust speed, y: texel size, z: most bend (radians), w: blast spring amplitude
+    glm::vec4 params3{0.f}; // x: gust speed, y: texel size, z: most bend (radians), w: 0
     glm::vec4 look0{0.f};   // x: desaturation, y: brightness, z: tip brightness, w: root brightness
     glm::vec4 look1{0.f};   // x: floor colour mix, y: mottling, z: dark specks, w: 0
     glm::vec4 params4{0.f}; // x: crushed blade's angle (radians, 0 off), y: the bend's share at the root, zw: 0
-    glm::vec4 emitterPosRad[MAX_EMITTERS]{}; // xyz: its bottom, w: bend radius
-    glm::vec4 emitterVelStr[MAX_EMITTERS]{}; // xy: velocity, z: 0, w: bend strength
-    glm::vec4 emitterCrush[MAX_EMITTERS]{};  // x: footprint radius (0: none), y: crush (signed)
-    glm::vec4 impulsePosRad[MAX_IMPULSES]{};
-    glm::vec4 impulseInfo[MAX_IMPULSES]{};
+    glm::vec4 map0{0.f};    // the bend map (vr_grassbend.cpp): x: texel size, y: texels across, zw: its centre cell
+    glm::vec4 map1{0.f};    // x, y: its bends fade out between these distances from its centre, z: spring, w: shown
     glm::vec4 dlightPosRad[GRASS_MAX_DLIGHTS]{};
     glm::vec4 dlightColor[GRASS_MAX_DLIGHTS]{};
 };
@@ -169,42 +154,6 @@ struct Impulse
     float     ringWidth{48.f};
     float     age{0.f};
     float     duration{1.4f}; // (seconds: the ring out, then the flattened grass springing back)
-};
-
-struct TrailPoint
-{
-    glm::vec3 pos{0.f};
-    glm::vec3 vel{0.f};
-    float     radius{18.f};
-    float     footprint{0.f}; // (a body on the grass: it stays crushed, springing back over the duration)
-    float     age{0.f};
-    float     duration{1.8f};
-    bool      active{false};
-};
-
-struct RawEmitter
-{
-    glm::vec3 pos{0.f}; // (its bottom)
-    glm::vec3 vel{0.f};
-    float     radius{16.f};
-    float     strength{1.f};
-    float     dist2{0.f};
-    float     footprint{0.f}; // the crush: the root inside it (0: crushes nothing), and how much (< 0: past upright)
-    float     crush{0.f};
-    bool      live{true}; // a body now (not a wake point): its crush is kept first (vr_grass_crush_slots)
-};
-
-// A body crushing the grass in a frame (grasslift): matched to the next frame's, so one that rises off the grass or is
-// gone leaves a crush point where it was (the spring-back a wake has).
-struct CrushTrack
-{
-    glm::vec3 pos{0.f}; // (its bottom)
-    glm::vec3 vel{0.f};
-    float     radius{16.f};
-    float     footprint{0.f};
-    float     dist2{0.f};     // (squared distance from the view)
-    bool      rising{false};  // its bottom rising faster than LIFT_SPEED (its crush already left behind)
-    bool      matched{false}; // (the next frame's: found again)
 };
 
 // A matched texture's tally for vr_grass_info (the names the scan matched, with their surface and blade counts).
@@ -295,21 +244,12 @@ struct GrassState
     bool                      keepCpuCopy{false};
     za::Vector<GrassInstance> cpuInstances;
     za::Vector<int>           cpuSurfaces;
-    za::Vector<za::U8>        cpuGrout;  // (1: a grout weed)
-    za::Vector<RawEmitter>    emitters;  // this frame's bend emitters (kept: no allocation a frame)
-    za::Vector<CrushTrack>    crushPrev; // last frame's crushing bodies, and this frame's (grasslift; kept)
-    za::Vector<CrushTrack>    crushNow;
-    za::U32                   crushPoints{0}; // crush points left by lifted or removed bodies (vr_grass_info, tests)
-    bool                      liftPointsOff{false}; // vr_grass_lift ... off: none left (as before grasslift)
-    bool    crushFadeOff{false}; // vr_grass_walkaway ... old: no crush fade nor crushers' slots (as before grasscrush)
-    za::U32 drawCalls{0};        // grass::draw calls that reached the draw (vr_grass_test: none while off)
+    za::Vector<za::U8>        cpuGrout;     // (1: a grout weed)
+    za::U32                   drawCalls{0}; // grass::draw calls that reached the draw (vr_grass_test: none while off)
 
     za::Array<Impulse, MAX_IMPULSES> impulses{};
     int                              impulseCount{0};
-    za::Array<TrailPoint, MAX_TRAIL> trail{};
-    int                              trailCursor{0};
     double                           lastUpdateTime{0.0};
-    double                           lastTrailSampleTime{0.0};
 
     // vr_grass_walk: an unseen walker crossing the grass ahead of you (a player's bend and wake), to watch the bend
     glm::vec3 walkerPos{0.f};
@@ -318,7 +258,7 @@ struct GrassState
 
     int      uboFrame{-1};
     GrassUbo ubo{};
-    int      lastActiveEmitters{0};
+    int      lastSplats{0}; // the bend map's shapes splatted the last frame
     int      lastActiveImpulses{0};
     int      lastDrawnChunks{0};
     za::U32  lastDrawnInstances{0};
@@ -1619,25 +1559,16 @@ void buildForWorld(const qmodel_t* model)
 }
 
 // 0 at or below 0, 1 at or above 1, smooth between.
-[[nodiscard]] float smoothstepTo1(const float x)
-{
-    const float t = za::clamp(x, 0.f, 1.f);
-    return t * t * (3.f - 2.f * t);
-}
-
-// A crushing body's crush fades out between these distances from you (x: full crush up to it, y: none past it): the
-// outer quarter of vr_grass_crush_distance, ending by Grass Distance (no body is gathered past it: the crush would
-// pop off there, unseen but still a step). vr_grass_walkaway and vr_grass_test check the blade against it.
+// The bend map's fade (vr_grassbend.cpp): a body's crush holds out to its start from the view and is gone by its end
+// (inside the map's window; Grass Distance's own fade is nearer by default). vr_grass_walkaway and vr_grass_test
+// check the blade against it.
 [[nodiscard]] glm::vec2 crushFadeSpan()
 {
-    const float range = za::clamp(vr_grass_crush_distance.value, 64.f, 4000.f);
-    const float end   = za::min(range, za::clamp(vr_grass_distance.value, 250.f, 2400.f));
-    return glm::vec2{za::max(end - range * 0.25f, 0.f), end};
+    return bendmap::fadeSpan();
 }
 
-// Whether a bend emitter at `pos` reaching `reach` round it touches any grass chunk (its blades' heights above it):
-// one over bare floor bends nothing. Kept out of the emitter slots, items and monsters on bare floors by you took the
-// crushers' slots before a crate or ragdoll on the grass 700 away (vr_grass_walkaway: its crush gone at once).
+// Whether a bender at `pos` reaching `reach` round it touches any grass chunk (its blades' heights above it): one over
+// bare floor bends nothing and is not splatted.
 [[nodiscard]] bool nearGrass(const glm::vec3& pos, const float reach)
 {
     constexpr float BLADE_REACH = 48.f; // (a blade leans this far over at most; its tip this high over its chunk)
@@ -1659,101 +1590,90 @@ void buildForWorld(const qmodel_t* model)
     return za::clamp(vr_grass_crush.value, 0.f, 88.f);
 }
 
-void pushTrailSample(const glm::vec3& pos, const glm::vec3& vel, float radius, float footprint)
+// How a model stands on the grass (grassv2): two feet, four, or one footprint (items, gibs, heads, anything else).
+enum class Gait : za::U8
 {
-    TrailPoint& tp    = state.trail[static_cast<za::SizeT>(state.trailCursor)];
-    tp.pos            = pos;
-    tp.vel            = vel;
-    tp.radius         = radius;
-    tp.footprint      = footprint;
-    tp.age            = 0.f;
-    tp.duration       = za::clamp(vr_grass_recover.value, 0.05f, 20.f);
-    tp.active         = true;
-    state.trailCursor = (state.trailCursor + 1) % MAX_TRAIL;
-}
+    Footprint,
+    Biped,
+    Quadruped,
+};
 
-// A body that crushed the grass has lifted off it or is gone: a crush point where it stood (as a wake point: the crush
-// held, springing back over vr_grass_recover with vr_grass_spring's swing), if that is over the grass.
-void leaveCrushPoint(const CrushTrack& c)
+[[nodiscard]] Gait gaitOf(const qmodel_t* m)
 {
-    for (const GrassChunk& ch : state.chunks)
+    if (containsCI(m->name, "dog"))
     {
-        const float m = c.footprint;
-        if (c.pos.x > ch.mins.x - m && c.pos.x < ch.maxs.x + m && c.pos.y > ch.mins.y - m && c.pos.y < ch.maxs.y + m &&
-            c.pos.z > ch.mins.z - 16.f && c.pos.z < ch.maxs.z + 16.f)
+        return Gait::Quadruped;
+    }
+    constexpr const char* BIPEDS[] =
+        {"player", "soldier", "enforcer", "knight", "ogre", "shambler", "zombie", "demon", "shalrath", "boss"};
+    for (const char* b : BIPEDS)
+    {
+        if (containsCI(m->name, b))
         {
-            pushTrailSample(c.pos, glm::vec3{c.vel.x, c.vel.y, 0.f}, c.radius * 0.85f, c.footprint);
-            ++state.crushPoints;
-            return;
+            return Gait::Biped;
         }
     }
+    return Gait::Footprint;
 }
 
-// grasslift: only horizontal movers leave wake points, so grass crushed by something that lifted straight up or was
-// removed while still (a jump, a crate picked up, a gib or an item gone) stood up within a frame or two. Last frame's
-// crushing bodies are matched to this frame's (the nearest within its footprint and its move): one that began to rise,
-// or is gone, leaves a crush point where it was. (Nothing crushing: nothing done.)
-void releaseLiftedCrushes(const za::Vector<RawEmitter>& emitters, const za::SizeT liveCount, const float dt, const float drawnDist2)
+// The frame's splats (vr_grass_info, vr_grass_test).
+struct SplatCount
 {
-    za::Vector<CrushTrack>& now  = state.crushNow;
-    za::Vector<CrushTrack>& prev = state.crushPrev;
-    now.clear();
-    for (za::SizeT i = 0; i < liveCount; ++i)
+    int shapes{0};
+    int walkers{0};
+    int bodies{0};
+    int rings{0};
+};
+
+// A walker's bend: its legs' push round it (pushRadius, no crush) and a crush circle under each foot (vr_grass_foot,
+// times its size: halfWidth over a player's 16); its feet across its yaw (`yaw` degrees), a quadruped's fore and aft
+// too. Footprint: one crush circle of its half width (crushReach times) under its middle instead.
+void splatWalker(const glm::vec3& bottom,
+                 const glm::vec2& vel,
+                 const float      yaw,
+                 const float      halfWidth,
+                 const Gait       gait,
+                 const float      pushRadius,
+                 const float      dur,
+                 const float      crushReach,
+                 SplatCount&      n)
+{
+    bendmap::splatCircle(bendmap::Circle{bottom, vel, pushRadius, 1.f, 0.f, 0.f, dur});
+    ++n.walkers;
+    if (gait == Gait::Footprint)
     {
-        const RawEmitter& e = emitters[i];
-        if (e.footprint > 0.f)
-        {
-            now.pushBack(CrushTrack{e.pos, e.vel, e.radius, e.footprint, e.dist2, false, false});
-        }
+        const float foot = za::clamp(halfWidth, 4.f, 40.f) * crushReach;
+        bendmap::splatCircle(bendmap::Circle{bottom, vel, 0.f, 0.f, foot, 1.f, dur});
+        return;
     }
-    if (now.empty() && prev.empty())
+    const float foot = za::clamp(vr_grass_foot.value, 0.f, 64.f) * za::clamp(halfWidth / 16.f, 0.6f, 2.5f) * crushReach;
+    if (foot <= 0.f)
     {
         return;
     }
-    const float zReach = 16.f + 600.f * dt; // (a frame's rise or fall at most)
-    for (CrushTrack& c : now)
+    const float     a = yaw * (3.14159265f / 180.f);
+    const glm::vec3 fwd{za::cos(a), za::sin(a), 0.f};
+    const glm::vec3 right{fwd.y, -fwd.x, 0.f};
+    const float     spread = halfWidth * 0.4f;
+    if (gait == Gait::Biped)
     {
-        const float reach  = za::max(c.footprint, 8.f) + glm::length(glm::vec2{c.vel}) * dt + 8.f;
-        CrushTrack* best   = nullptr;
-        float       bestD2 = reach * reach;
-        for (CrushTrack& p : prev)
-        {
-            const glm::vec2 d{c.pos - p.pos};
-            const float     d2 = glm::dot(d, d);
-            if (!p.matched && d2 < bestD2 && za::fabs(c.pos.z - p.pos.z) < zReach)
-            {
-                best   = &p;
-                bestD2 = d2;
-            }
-        }
-        if (best == nullptr)
-        {
-            continue; // (new: nothing it crushed yet)
-        }
-        best->matched = true;
-        c.rising      = c.pos.z - best->pos.z > LIFT_SPEED * dt;
-        if (c.rising && !best->rising)
-        {
-            if (!state.liftPointsOff)
-            {
-                leaveCrushPoint(*best); // (where it stood, the frame before it rose)
-            }
-        }
+        bendmap::splatCircle(bendmap::Circle{bottom + right * spread, vel, 0.f, 0.f, foot, 1.f, dur});
+        bendmap::splatCircle(bendmap::Circle{bottom - right * spread, vel, 0.f, 0.f, foot, 1.f, dur});
+        return;
     }
-    for (const CrushTrack& p : prev)
+    for (int i = 0; i < 4; ++i)
     {
-        // (one only gone out of the drawn distance was not removed)
-        if (!p.matched && !p.rising && p.dist2 < drawnDist2 && !state.liftPointsOff)
-        {
-            leaveCrushPoint(p);
-        }
-    }
-    prev.clear();
-    for (const CrushTrack& c : now)
-    {
-        prev.pushBack(c);
+        const float     side = (i & 1) ? 0.8f : -0.8f;
+        const float     fore = (i & 2) ? 0.9f : -0.9f;
+        const glm::vec3 at   = bottom + right * (spread * side) + fwd * (halfWidth * fore);
+        bendmap::splatCircle(bendmap::Circle{at, vel, 0.f, 0.f, foot, 1.f, dur});
     }
 }
+
+// Your eyes this low over your feet (crouched, lying): your body presses the grass too.
+constexpr float BODY_EYE_HEIGHT = 36.f;
+// Lying flat: your body's length on the grass behind your head (units).
+constexpr float BODY_LYING_LENGTH = 56.f;
 
 void updateFrameUbo()
 {
@@ -1782,23 +1702,8 @@ void updateFrameUbo()
     }
     state.impulseCount = writeIdx;
 
-    // Advance elastic wake trail
-    for (TrailPoint& tp : state.trail)
-    {
-        if (!tp.active)
-        {
-            continue;
-        }
-        tp.age += dt;
-        if (tp.age >= tp.duration)
-        {
-            tp.active = false;
-        }
-    }
-
     const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const float     maxDist  = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
-    const float     maxDist2 = (maxDist + 64.f) * (maxDist + 64.f);
     const int       quality  = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       segments = quality + MIN_SEGMENTS; // 2 (Low), 3 (Medium), 4 (High)
     const bool      interact = (vr_grass_interact.value != 0.f);
@@ -1816,7 +1721,7 @@ void updateFrameUbo()
     ubo.params3   = glm::vec4{za::clamp(vr_grass_gust.value, 0.f, 10.f),
                               za::clamp(vr_grass_texel.value, 0.f, 8.f),
                               za::clamp(vr_grass_bend_max.value, 0.f, 180.f) * (3.14159265f / 180.f),
-                              spring * 0.5f};
+                              0.f};
     ubo.look0     = glm::vec4{za::clamp(vr_grass_desat.value, 0.f, 1.f),
                               za::clamp(vr_grass_bright.value, 0.f, 5.f),
                               za::clamp(vr_grass_tip.value, 0.f, 4.f),
@@ -1830,72 +1735,74 @@ void updateFrameUbo()
                               0.f,
                               0.f};
 
-    // Collect nearest active bend emitters (players, monsters, projectiles, Box3D props, ragdoll limbs, wake trail)
-    za::Vector<RawEmitter>& emitters = state.emitters;
-    emitters.clear();
-    if (!interact)
-    {
-        state.crushPrev.clear(); // (turned on again: nothing remembered from before)
-    }
+    // The bend map (grassv2): every bender splatted as shapes, what they leave springing back by its own age (no slots:
+    // every one near grass in the map's window counts, out to its edge).
+    SplatCount n;
     if (interact)
     {
-        // (pos: the thing's bottom; footprint: what it crushes under it, 0 nothing)
-        auto pushEmitter =
-            [&](const glm::vec3& pos, const glm::vec3& vel, float radius, float strength, float footprint, float crush, bool live = true)
+        bendmap::frameBegin(camPos, static_cast<float>(now), spring);
+        const glm::vec2 fade       = bendmap::fadeSpan();
+        const float     gather     = fade.y + 64.f;
+        const float     gather2    = gather * gather;
+        const float     crushReach = za::clamp(vr_grass_crush_radius.value, 0.f, 4.f);
+        const float     dur        = za::clamp(vr_grass_recover.value, 0.05f, 20.f);
+        auto            wanted     = [&](const glm::vec3& pos, const float reach)
         {
-            const glm::vec3 d  = pos - camPos;
-            const float     d2 = glm::dot(d, d);
-            if (d2 > maxDist2 || !nearGrass(pos, za::max(radius, footprint * 1.2f)))
-            {
-                return;
-            }
-            emitters.pushBack(RawEmitter{pos, vel, radius, strength, d2, footprint, crush, live});
+            const glm::vec3 d = pos - camPos;
+            return glm::dot(glm::vec2{d}, glm::vec2{d}) <= gather2 && nearGrass(pos, reach);
         };
 
-        // (a new map's clock starts again: a sample time ahead of it is the old map's)
-        const bool sampleTrail = (now - state.lastTrailSampleTime) >= TRAIL_SAMPLE || now < state.lastTrailSampleTime;
-        if (sampleTrail)
-        {
-            state.lastTrailSampleTime = now;
-        }
-        const float crushReach = za::clamp(vr_grass_crush_radius.value, 0.f, 4.f);
-
-        // Local player body: its bottom at its feet
+        // Local player body: its bottom at its feet, two feet; crouched or lying, the body too
         const bool hasPlayer = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
         glm::vec3  playerFeet{0.f};
         if (hasPlayer)
         {
             const entity_t& pe = cl_entities[cl.viewentity];
             playerFeet         = glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
-            const glm::vec3 v{cl.velocity[0], cl.velocity[1], cl.velocity[2]};
-            // (36: past the body's 16 so the parting is seen looking down, not only under your own feet)
-            const float playerRad = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
-            if (playerRad > 0.5f)
+            const glm::vec2 v{cl.velocity[0], cl.velocity[1]};
+            const float     playerRad = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
+            const float     yaw       = cl.viewangles[YAW];
+            if (wanted(playerFeet, za::max(playerRad, PLAYER_FOOTPRINT)))
             {
-                const float foot = PLAYER_FOOTPRINT * crushReach;
-                pushEmitter(playerFeet, v, playerRad, 1.0f, foot, 1.f);
-                if (sampleTrail && (v.x * v.x + v.y * v.y) > 400.f)
+                splatWalker(playerFeet, v, yaw, PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
+                const float eyeUp = camPos.z - playerFeet.z;
+                const float bodyR = za::clamp(vr_grass_body.value, 0.f, 64.f) * crushReach;
+                if (eyeUp < BODY_EYE_HEIGHT && bodyR > 0.f)
                 {
-                    pushTrailSample(playerFeet, v, playerRad * 0.85f, foot);
+                    // (crouched: a circle under you; lying: a row of them from your head back along your body)
+                    const float     lie = za::clamp((BODY_EYE_HEIGHT - eyeUp) / 24.f, 0.f, 1.f);
+                    const float     a   = yaw * (3.14159265f / 180.f);
+                    const glm::vec3 back{-za::cos(a), -za::sin(a), 0.f};
+                    const glm::vec3 head{camPos.x, camPos.y, playerFeet.z};
+                    const float     len   = BODY_LYING_LENGTH * lie;
+                    const int       steps = 1 + static_cast<int>(len / za::max(bodyR, 4.f));
+                    for (int i = 0; i <= steps; ++i)
+                    {
+                        const glm::vec3 at = lie > 0.f
+                                                 ? head + back * (len * static_cast<float>(i) / static_cast<float>(steps))
+                                                 : playerFeet;
+                        bendmap::splatCircle(bendmap::Circle{at, v, bodyR * 1.5f, 1.f, bodyR, 1.f, dur});
+                        ++n.bodies;
+                        if (lie <= 0.f)
+                        {
+                            break;
+                        }
+                    }
                 }
             }
         }
 
-        // vr_grass_walk's walker: a player's bend, crush and wake crossing the view
+        // vr_grass_walk's walker: a player's two feet and push crossing the view
         if (state.walkerLeft > 0.f)
         {
             state.walkerLeft -= dt;
             state.walkerPos += state.walkerVel * dt;
-            const float rad  = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
-            const float foot = PLAYER_FOOTPRINT * crushReach;
-            pushEmitter(state.walkerPos, state.walkerVel, rad, 1.0f, foot, 1.f);
-            if (sampleTrail)
-            {
-                pushTrailSample(state.walkerPos, state.walkerVel, rad * 0.85f, foot);
-            }
+            const float rad = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
+            const float yaw = za::atan2(state.walkerVel.y, state.walkerVel.x) * 57.29578f;
+            splatWalker(state.walkerPos, glm::vec2{state.walkerVel}, yaw, PLAYER_FOOTPRINT, Gait::Biped, rad, dur, crushReach, n);
         }
 
-        // Visible client entities: monsters, remote players, low-flying projectiles (rockets, grenades, nails, plasma)
+        // Visible client entities: monsters, remote players, items, low-flying projectiles (rockets, grenades, nails)
         for (int i = 0; i < cl_numvisedicts; ++i)
         {
             const entity_t* e = cl_visedicts[i];
@@ -1911,171 +1818,74 @@ void updateFrameUbo()
             // (its speed between its last two updates: the same all the way between them; from the lerped origin it
             // grew from 0 after each update, turning the push 10 times a second)
             const float     msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
-            const glm::vec3 v{
+            const glm::vec2 v{
                 (e->msg_origins[0][0] - e->msg_origins[1][0]) / msgDt,
                 (e->msg_origins[0][1] - e->msg_origins[1][1]) / msgDt,
-                0.f,
             };
-            const glm::vec3 ext{
-                (e->model->maxs[0] - e->model->mins[0]) * 0.5f,
-                (e->model->maxs[1] - e->model->mins[1]) * 0.5f,
-                (e->model->maxs[2] - e->model->mins[2]) * 0.5f,
-            };
+            const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
             // A shot (a trail-leaving model: rocket, grenade, tracer; or a small fast one: a nail) bends
             // vr_grass_bend_projectile round it; anything else (monsters, players, items) by its size.
             const bool trails = (e->model->flags & (EF_ROCKET | EF_GRENADE | EF_TRACER | EF_TRACER2 | EF_TRACER3)) != 0;
-            const bool shot   = trails || (za::max(ext.x, ext.y) < 8.f && glm::dot(v, v) > 150.f * 150.f);
-            const float rad   = shot ? za::clamp(vr_grass_bend_projectile.value, 0.f, 256.f)
-                                     : za::clamp(za::max(ext.x, ext.y) + 8.f, 14.f, 44.f) *
-                                           za::clamp(vr_grass_bend_monster.value, 0.f, 6.f);
+            const bool shot   = trails || (halfW < 8.f && glm::dot(v, v) > 150.f * 150.f);
+            const float rad = shot ? za::clamp(vr_grass_bend_projectile.value, 0.f, 256.f)
+                                   : za::clamp(halfW + 8.f, 14.f, 44.f) * za::clamp(vr_grass_bend_monster.value, 0.f, 6.f);
             if (rad < 0.5f)
             {
                 continue;
             }
-            // Its bottom (a shot's middle); not a shot, it crushes what is under it
+            // Its bottom (a shot's middle)
             const glm::vec3 footPos{p.x, p.y, shot ? p.z : p.z + e->model->mins[2]};
-            const float     foot = shot ? 0.f : za::clamp(za::max(ext.x, ext.y), 4.f, 40.f) * crushReach;
             // You, your body and what you hold and wear (hands, weapons, holsters: by you, at or above your feet)
-            // are the player's bend: as more emitters they took the nearest slots and pushed against it.
+            // are the player's bend: as more benders they pushed against it.
             const glm::vec2 fromYou{footPos.x - playerFeet.x, footPos.y - playerFeet.y};
             if (hasPlayer && glm::dot(fromYou, fromYou) < 48.f * 48.f && footPos.z > playerFeet.z - 8.f)
             {
                 continue;
             }
-            pushEmitter(footPos, v, rad, 1.0f, foot, 1.f);
-            if (sampleTrail && (v.x * v.x + v.y * v.y) > 900.f)
+            if (!wanted(footPos, rad))
             {
-                pushTrailSample(footPos, v, rad * 0.85f, foot);
+                continue;
             }
+            if (shot)
+            {
+                bendmap::splatCircle(bendmap::Circle{footPos, v, rad, 1.f, 0.f, 0.f, dur});
+                continue;
+            }
+            splatWalker(footPos, v, e->angles[YAW], halfW, gaitOf(e->model), rad, dur, crushReach, n);
         }
 
-        // Box3D physics props, corpses & ragdoll limbs (by their bottoms: a crate on the grass crushes it)
+        // Box3D physics props, corpses & ragdoll limbs (head, torso, pelvis, thighs...: each its own body): a footprint
+        // each, by its bottom (a crate on the grass crushes it)
         box3d::forEachNearbyBody(camPos,
-                                 maxDist,
+                                 gather,
                                  [&](const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)
         {
             radius *= za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
-            if (radius < 0.5f)
+            const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
+            if (radius < 0.5f || !wanted(bottom, za::max(radius, footprint * 1.2f)))
             {
                 return;
             }
-            const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
-            const float     foot = footprint * crushReach;
-            pushEmitter(bottom, vel, radius, 1.0f, foot, 1.f);
-            if (sampleTrail && (vel.x * vel.x + vel.y * vel.y) > 900.f)
-            {
-                pushTrailSample(bottom, vel, radius * 0.85f, foot);
-            }
+            bendmap::splatCircle(bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * crushReach, 1.f, dur});
+            ++n.bodies;
         });
 
-        // Bodies lifted off the grass or gone since the last frame: their crush springs back too (grasslift)
-        releaseLiftedCrushes(emitters, emitters.size(), dt, maxDist * maxDist);
-
-        // Elastic recovery trail points: eased out over vr_grass_recover, swinging past upright by vr_grass_spring (a
-        // negative strength bends the blade back toward where the thing was). A new one's bend fades in over a sample's
-        // time (smooth, not stepped); its crush holds what was crushed (the most crush wins: no fade in needed).
-        for (const TrailPoint& tp : state.trail)
+        // Blasts: each one's front as a ring while it goes out (the grass it passed springs back over vr_grass_blast_time)
+        for (int i = 0; i < state.impulseCount; ++i)
         {
-            if (!tp.active)
-            {
-                continue;
-            }
-            const float f      = za::clamp(tp.age / tp.duration, 0.f, 1.f);
-            const float rem    = 1.f - f;
-            const float swing  = za::cos(f * 3.14159265f * 2.f * TRAIL_SWINGS);
-            const float back   = rem * rem * (1.f - spring + spring * swing);
-            const float fadeIn = smoothstepTo1(tp.age / static_cast<float>(TRAIL_SAMPLE));
-            const float str    = back * 0.72f * fadeIn;
-            if (za::fabs(str) > TRAIL_MIN_STRENGTH || (tp.footprint > 0.f && za::fabs(back) > TRAIL_MIN_STRENGTH))
-            {
-                pushEmitter(tp.pos, tp.vel, tp.radius, str, tp.footprint, back, false);
-            }
+            const Impulse& imp = state.impulses[static_cast<za::SizeT>(i)];
+            const float    env = za::clamp(1.f - imp.age / imp.duration, 0.f, 1.f);
+            bendmap::splatRing(imp.pos, imp.age * imp.speed, imp.ringWidth, imp.maxRadius, imp.strength * env, imp.duration);
+            ++n.rings;
         }
-
-        // Crushing bodies keep their crush out to the crush range, fading over its outer quarter (no pop as you walk
-        // away). Over MAX_EMITTERS, the nearest crushing bodies take up to vr_grass_crush_slots slots before the rest
-        // (the nearest wake points, bends and shots): walking away from a ragdoll, your own wake points (up to 64 by
-        // you) were nearer than its limbs and took every slot, so its grass stood up at once (his note 2026-12-05).
-        // A body's bend fades out the same way by Grass Distance, where it is no longer gathered (a body lying on the
-        // grass bends it too: that bend stood up in a frame there).
-        const glm::vec2 crushSpan = crushFadeSpan();
-        const float     bendBand  = za::min(crushSpan.y - crushSpan.x, maxDist);
-        for (za::SizeT i = 0; i < emitters.size() && !state.crushFadeOff; ++i)
-        {
-            RawEmitter& e = emitters[i];
-            if (e.footprint <= 0.f)
-            {
-                continue;
-            }
-            const float d    = za::sqrt(e.dist2);
-            const float fade = 1.f - smoothstepTo1((d - crushSpan.x) / (crushSpan.y - crushSpan.x));
-            e.crush *= fade;
-            e.strength *= 1.f - smoothstepTo1((d - (maxDist - bendBand)) / bendBand);
-            if (fade <= 0.f)
-            {
-                e.footprint = 0.f; // (out of the crush range: a bend only)
-            }
-        }
-        if (emitters.size() > static_cast<za::SizeT>(MAX_EMITTERS))
-        {
-            const float crushSlots = state.crushFadeOff
-                                         ? 0.f
-                                         : za::clamp(vr_grass_crush_slots.value, 0.f, static_cast<float>(MAX_EMITTERS));
-            // (live crushing bodies first by distance, then everything else by distance)
-            za::quickSort(emitters.begin(), emitters.end(), [](const RawEmitter& a, const RawEmitter& b) {
-                return a.dist2 < b.dist2;
-            });
-            za::SizeT taken = 0;
-            for (za::SizeT i = 0; i < emitters.size() && taken < static_cast<za::SizeT>(crushSlots); ++i)
-            {
-                if (emitters[i].footprint > 0.f && emitters[i].live)
-                {
-                    const RawEmitter keep = emitters[i]; // (the crushers kept in order: i only grows past taken)
-                    emitters[i]           = emitters[taken];
-                    emitters[taken]       = keep;
-                    ++taken;
-                }
-            }
-            za::quickSort(emitters.begin() + taken, emitters.end(), [](const RawEmitter& a, const RawEmitter& b) {
-                return a.dist2 < b.dist2;
-            });
-        }
-
-        const int count = za::min(static_cast<int>(emitters.size()), MAX_EMITTERS);
-        for (int i = 0; i < count; ++i)
-        {
-            ubo.emitterPosRad[i] = glm::vec4{emitters[static_cast<za::SizeT>(i)].pos,
-                                             emitters[static_cast<za::SizeT>(i)].radius};
-            ubo.emitterVelStr[i] = glm::vec4{emitters[static_cast<za::SizeT>(i)].vel.x,
-                                             emitters[static_cast<za::SizeT>(i)].vel.y,
-                                             0.f,
-                                             emitters[static_cast<za::SizeT>(i)].strength};
-            ubo.emitterCrush[i]  = glm::vec4{emitters[static_cast<za::SizeT>(i)].footprint,
-                                             emitters[static_cast<za::SizeT>(i)].crush,
-                                             0.f,
-                                             0.f};
-        }
-        ubo.params1.z            = static_cast<float>(count);
-        state.lastActiveEmitters = count;
-
-        // Upload active combat impulses
-        const int impCount = za::min(state.impulseCount, MAX_IMPULSES);
-        for (int i = 0; i < impCount; ++i)
-        {
-            const Impulse& imp   = state.impulses[static_cast<za::SizeT>(i)];
-            const float    cur   = imp.age * imp.speed;
-            const float    env   = za::clamp(1.f - imp.age / imp.duration, 0.f, 1.f);
-            ubo.impulsePosRad[i] = glm::vec4{imp.pos, cur};
-            ubo.impulseInfo[i]   = glm::vec4{imp.maxRadius, imp.strength * env, imp.ringWidth, imp.age};
-        }
-        ubo.params1.w            = static_cast<float>(impCount);
-        state.lastActiveImpulses = impCount;
+        bendmap::frameEnd();
     }
-    else
-    {
-        state.lastActiveEmitters = 0;
-        state.lastActiveImpulses = 0;
-    }
+    n.shapes                 = static_cast<int>(bendmap::stats().shapes);
+    state.lastSplats         = n.shapes;
+    state.lastActiveImpulses = interact ? state.impulseCount : 0;
+    const glm::vec2 fade     = bendmap::fadeSpan();
+    ubo.map0                 = bendmap::uniform0();
+    ubo.map1                 = glm::vec4{fade.x, fade.y, spring, vr_grass_map_show.value != 0.f ? 1.f : 0.f};
 
     // Collect up to GRASS_MAX_DLIGHTS nearest active dynamic lights for live grass illumination
     int dlCount = 0;
@@ -2336,7 +2146,7 @@ void info_f()
 {
     Con_Printf(
         "vr_grass_info: enabled=%d map=%s chunks=%zu instances=%u (underwater=%u) vbo_bytes=%zu surfaces=%u "
-        "(slope_rejected=%u) build=%.2fms emitters=%d impulses=%d last_draw=%d chunks / %u instances (%.3fms)\n",
+        "(slope_rejected=%u) build=%.2fms splats=%d impulses=%d last_draw=%d chunks / %u instances (%.3fms)\n",
         vr_grass.value != 0.f ? 1 : 0,
         state.builtMapName.empty() ? "<none>" : state.builtMapName.cStr(),
         static_cast<size_t>(state.chunks.size()),
@@ -2346,20 +2156,29 @@ void info_f()
         state.matchedSurfaces,
         state.rejectedSlopeSurfaces,
         state.lastBuildMs,
-        state.lastActiveEmitters,
+        state.lastSplats,
         state.lastActiveImpulses,
         state.lastDrawnChunks,
         state.lastDrawnInstances,
         state.lastDrawMs);
-    if (state.lastActiveEmitters > 0)
     {
-        const glm::vec4 e = state.ubo.emitterPosRad[0];
-        Con_Printf("vr_grass_info: nearest bend emitter (%.0f %.0f %.0f) radius %.0f strength %.2f\n",
-                   e.x,
-                   e.y,
-                   e.z,
-                   e.w,
-                   state.ubo.emitterVelStr[0].w);
+        const bendmap::Stats& b = bendmap::stats();
+        Con_Printf(
+            "vr_grass_info: bend map %dx%d of %.0f u (%.0f u across), %u texels bent now, %.1f MB; last frame %u "
+            "shapes (%u still, skipped), %u texels written, %u uploads (%u bytes), %u cleared, %.3f ms\n",
+            bendmap::SIZE,
+            bendmap::SIZE,
+            static_cast<double>(bendmap::TEXEL),
+            static_cast<double>(bendmap::TEXEL * bendmap::SIZE),
+            bendmap::activeTexels(),
+            static_cast<double>(bendmap::bytes()) / (1024.0 * 1024.0),
+            b.shapes,
+            b.skipped,
+            b.writtenTexels,
+            b.uploadCalls,
+            b.uploadBytes,
+            b.clearedTexels,
+            b.splatMs);
     }
     for (const MatchedTexture& m : state.matchedTextures)
     {
@@ -2410,7 +2229,7 @@ void info_f()
     }
 }
 
-// The shader's interactive bend (grass_vertex_shader's emitter and impulse loops) on the CPU, from this frame's
+// The shader's interactive bend (grass_vertex_shader's bend map read) on the CPU, from this frame's bend map and
 // uniform block: vr_grass_test checks the blades by the player bend and the far ones do not.
 [[nodiscard]] float smoothstep01(const float e0, const float e1, const float x)
 {
@@ -2427,69 +2246,35 @@ struct BladeBend
     float     crushBack{0.f};
 };
 
-[[nodiscard]] BladeBend interactiveBendAt(const glm::vec3& root, const float height, const bool withImpulses)
+[[nodiscard]] BladeBend interactiveBendAt(const glm::vec3& root, const float height, const bool /*withImpulses*/)
 {
+    // (grass_vertex_shader's bend map read, the same steps)
     const GrassUbo& u = state.ubo;
     BladeBend       out;
-    glm::vec2&      bend        = out.push;
-    const int       numEmitters = static_cast<int>(u.params1.z + 0.5f);
-    for (int i = 0; i < numEmitters; ++i)
+    if (u.params2.y < 0.5f)
     {
-        const glm::vec4 er  = u.emitterPosRad[i];
-        const glm::vec3 d   = root - glm::vec3{er};
-        const float     rad = er.w;
-        if (d.z > rad * 1.1f || d.z < -rad * 1.6f)
-        {
-            continue;
-        }
-        const float distXY = glm::length(glm::vec2{d});
-        if (distXY >= rad)
-        {
-            continue;
-        }
-        const float     falloff = 1.f - smoothstep01(rad * 0.5f, rad, distXY);
-        glm::vec2       dir     = distXY > 0.01f ? glm::vec2{d} / distXY : glm::vec2{1.f, 0.f};
-        const glm::vec2 ev{u.emitterVelStr[i]};
-        const float     vLen = glm::length(ev);
-        if (vLen > 0.5f)
-        {
-            dir = glm::normalize(glm::mix(dir, ev / vLen, 0.32f * za::min(vLen / 40.f, 1.f)));
-        }
-        bend += dir * (falloff * u.emitterVelStr[i].w * u.params2.z);
-        const glm::vec4 ec = u.emitterCrush[i];
-        if (ec.x > 0.f)
-        {
-            const float onTop = 1.f - smoothstep01(height * 0.5f, height, -d.z);
-            const float c     = ec.y * onTop * (1.f - smoothstep01(ec.x * 0.75f, ec.x * 1.2f, distXY));
-            out.crushOn       = za::max(out.crushOn, c);
-            out.crushBack     = za::min(out.crushBack, c);
-        }
+        return out;
     }
-    const int numImpulses = withImpulses ? static_cast<int>(u.params1.w + 0.5f) : 0;
-    for (int i = 0; i < numImpulses; ++i)
+    const bendmap::Texel t = bendmap::read(root, u.map1.z);
+    if (t.age < 0.f)
     {
-        const glm::vec4 ip = u.impulsePosRad[i];
-        const glm::vec4 ii = u.impulseInfo[i];
-        const glm::vec3 d  = root - glm::vec3{ip};
-        if (za::fabs(d.z) > ii.x * 0.85f)
-        {
-            continue;
-        }
-        const float distXY = glm::length(glm::vec2{d});
-        if (distXY > ii.x)
-        {
-            continue;
-        }
-        const float     ring   = 1.f - smoothstep01(0.f, ii.z, za::fabs(distXY - ip.w));
-        const float     passed = 1.f - smoothstep01(ip.w - ii.z, ip.w, distXY);
-        const float     env    = 1.f - smoothstep01(ii.x * 0.45f, ii.x, distXY);
-        const glm::vec2 dir    = distXY > 0.01f ? glm::vec2{d} / distXY : glm::vec2{1.f, 0.f};
-        // (the spring's swing at its lowest: 1 - 2 * amplitude)
-        bend += dir * (za::max(ring, passed * 0.8f) * env * ii.y * 1.85f * (1.f - 2.f * u.params3.w));
+        return out;
     }
+    const float up    = root.z - t.bottomZ;
+    const float reach = za::max(t.reach, 8.f);
+    if (up > reach * 1.1f || up < -reach * 1.6f)
+    {
+        return out;
+    }
+    const glm::vec2 mid  = (glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x;
+    const float     fade = 1.f - smoothstep01(u.map1.x, u.map1.y, glm::length(glm::vec2{root} - mid));
+    out.push             = t.push * (fade * u.params2.z);
+    const float onTop    = 1.f - smoothstep01(height * 0.5f, height, -up);
+    const float c        = t.crush * fade * onTop;
+    out.crushOn          = za::max(c, 0.f);
+    out.crushBack        = za::min(c, 0.f);
     return out;
 }
-
 [[nodiscard]] float interactiveBend(const glm::vec3& root, const bool withImpulses)
 {
     return glm::length(interactiveBendAt(root, 16.f, withImpulses).push);
@@ -2705,7 +2490,6 @@ struct GrassLift
     float      mostJolt{0.f};
     SpikeMeter spikes;
     float      tail{0.f}; // seconds since the lift
-    za::U32    pointsBefore{0};
     bool       done{false};
 };
 
@@ -2743,12 +2527,11 @@ GrassLift grassLift;
     return found && still;
 }
 
-void startLift(const LiftKind kind, const bool print, const bool off)
+void startLift(const LiftKind kind, const bool print)
 {
-    grassLift           = GrassLift{};
-    grassLift.kind      = kind;
-    grassLift.print     = print;
-    state.liftPointsOff = off;
+    grassLift       = GrassLift{};
+    grassLift.kind  = kind;
+    grassLift.print = print;
     if (kind != LiftKind::Jump && !liftCrateRoot(grassLift.root))
     {
         Cbuf_AddText("vr_physics_spawn vr_crate 64\n"); // (none lying here yet)
@@ -2787,10 +2570,9 @@ void liftStep(const float dt)
         l.held        = a > crushDegrees() * LIFT_CRUSHED_SHARE ? l.held + 1 : 0;
         if (l.held >= LIFT_HOLD_FRAMES)
         {
-            l.lifted       = true;
-            l.crushed      = a;
-            l.prev         = a;
-            l.pointsBefore = state.crushPoints;
+            l.lifted  = true;
+            l.crushed = a;
+            l.prev    = a;
             Cbuf_AddText(l.kind == LiftKind::Jump    ? "+jump\n"
                          : l.kind == LiftKind::Crate ? "vr_physics_fling vr_crate 0 0 400\n"
                                                      : "vr_scene_clean props\n");
@@ -2837,12 +2619,10 @@ void liftStep(const float dt)
     }
     if (l.tail > za::clamp(vr_grass_recover.value, 0.05f, 20.f) + 0.2f)
     {
-        l.done              = true;
-        state.liftPointsOff = false;
+        l.done = true;
         Con_Printf(
             "vr_grass_lift: done (%s), crushed %.1f deg; after the lift %.1f %.1f %.1f %.1f deg at 2/4/8/16 "
-            "frames, under %.0f deg after %d frames, least %.1f deg, most jolt %.2f deg, most spike %.2f deg, %u crush "
-            "points left\n",
+            "frames, under %.0f deg after %d frames, least %.1f deg, most jolt %.2f deg, most spike %.2f deg\n",
             liftName(l.kind),
             l.crushed,
             l.marks[0],
@@ -2853,8 +2633,7 @@ void liftStep(const float dt)
             l.upAfter,
             l.least,
             l.mostJolt,
-            l.spikes.most,
-            state.crushPoints - l.pointsBefore);
+            l.spikes.most);
     }
 }
 
@@ -2911,7 +2690,6 @@ void walkawayEnd()
     GrassWalkaway& w     = grassWalkaway;
     w.active             = false;
     w.done               = true;
-    state.crushFadeOff   = false;
     state.walkerLeft     = 0.f;
     const glm::vec2 span = crushFadeSpan();
     Con_Printf(
@@ -2957,12 +2735,11 @@ void walkawayStep(const float dt)
         {
             best = room[i] > room[best] ? i : best;
         }
-        w.dir              = axes[best];
-        w.start            = glm::vec3{w.root.x, w.root.y, you.z};
-        w.walking          = true;
-        w.crushed          = a;
-        w.prev             = a;
-        state.crushFadeOff = w.old;
+        w.dir     = axes[best];
+        w.start   = glm::vec3{w.root.x, w.root.y, you.z};
+        w.walking = true;
+        w.crushed = a;
+        w.prev    = a;
         if (w.print)
         {
             Con_Printf("vr_grass_walkaway: the blade at %.0f %.0f %.0f crushed at %.1f deg; walking away at %.0f u/s\n",
@@ -2992,7 +2769,7 @@ void walkawayStep(const float dt)
     }
     if (w.print)
     {
-        Con_Printf("vr_grass_walkaway: %.0f %.2f (%d emitters)\n", d, a, state.lastActiveEmitters);
+        Con_Printf("vr_grass_walkaway: %.0f %.2f (%d shapes)\n", d, a, state.lastSplats);
     }
     if (d > crushFadeSpan().y + WALKAWAY_PAST || w.frames > 2000)
     {
@@ -3052,7 +2829,6 @@ struct GrassTest
     int                    buildsBefore{0}; // state.builds when a shape tunable was changed
     float     savedClump{0.f}; // vr_grass_clump before the test changed it (and whether it was off default)
     bool      clumpChanged{false};
-    bool      liftOff{false}; // (vr_grass_test ... off: the lifts without crush points, as before grasslift: fails)
     glm::vec3 target{0.f};
     float     savedGrass{1.f};
     int       stillFrames{0}; // (Crate) frames the crate has lain still
@@ -3436,16 +3212,7 @@ void testMapReady()
 // A root inside this frame's bend emitters (a rock, prop or monster on it): not a blade far from every bend.
 [[nodiscard]] bool underEmitter(const glm::vec3& root)
 {
-    for (int i = 0; i < state.lastActiveEmitters; ++i)
-    {
-        const glm::vec4 e = state.ubo.emitterPosRad[i];
-        const glm::vec2 d{root.x - e.x, root.y - e.y};
-        if (glm::dot(d, d) < e.w * e.w)
-        {
-            return true;
-        }
-    }
-    return false;
+    return bendmap::read(root, state.ubo.map1.z).age >= 0.f; // (a bend map texel with a mark on it)
 }
 
 // The grass blade nearest `p` among the kept ones, and one at least `minDist` away (in the plane) with no bend
@@ -3491,8 +3258,8 @@ void testPlaced()
     bool      hasFar = false;
     nearAndFarBlades(feet, 200.f, nearRoot, farRoot, hasFar);
     const float nearBend = interactiveBend(nearRoot, false);
-    testCheck(state.lastActiveEmitters > 0 && nearBend > 0.3f,
-              va("%s: the blade at the feet bends (%.2f, %d emitters)", map, nearBend, state.lastActiveEmitters));
+    testCheck(state.lastSplats > 0 && nearBend > 0.3f,
+              va("%s: the blade at the feet bends (%.2f, %d shapes splatted)", map, nearBend, state.lastSplats));
     {
         // Standing on a tuft presses it nearly flat (grassbend: "almost go flat when there's something on top of it").
         const float underFeet = bladeAngleAt(glm::vec3{feet.x, feet.y, nearRoot.z}, 16.f);
@@ -3505,30 +3272,47 @@ void testPlaced()
     if (hasFar)
     {
         const float farBend = interactiveBend(farRoot, false);
-        // (on failure: the emitter nearest the far blade, what bends it)
-        glm::vec4 nearest{0.f};
-        float     best = 1e30f;
-        for (int i = 0; i < state.lastActiveEmitters; ++i)
-        {
-            const glm::vec4 e  = state.ubo.emitterPosRad[i];
-            const float     d2 = glm::dot(glm::vec3{e} - farRoot, glm::vec3{e} - farRoot);
-            if (d2 < best)
-            {
-                best    = d2;
-                nearest = e;
-            }
-        }
+        // (on failure: what its bend map texel holds)
+        const bendmap::Texel ft = bendmap::read(farRoot, state.ubo.map1.z);
         testCheck(farBend < 0.05f,
-                  va("%s: a blade 200+ away does not (%.2f at %.0f %.0f %.0f; nearest emitter %.0f %.0f %.0f r %.0f)",
+                  va("%s: a blade 200+ away does not (%.2f at %.0f %.0f %.0f; its texel age %.2f crush %.2f)",
                      map,
                      farBend,
                      farRoot.x,
                      farRoot.y,
                      farRoot.z,
-                     nearest.x,
-                     nearest.y,
-                     nearest.z,
-                     nearest.w));
+                     static_cast<double>(ft.age),
+                     static_cast<double>(ft.crush)));
+    }
+    {
+        // No slots (grassv2): 160 crushing bodies at once, 40 units apart behind you out to 900 units, each holds its
+        // crush (the emitter slots kept 64, the crushers 40; a ragdoll is 8 or more).
+        constexpr int   GRID     = 160;
+        const glm::vec3 behind   = glm::vec3{feet.x - 300.f, feet.y, feet.z};
+        int             holding  = 0;
+        float           farthest = 0.f;
+        for (int i = 0; i < GRID; ++i)
+        {
+            const glm::vec3 at = behind +
+                                 glm::vec3{-40.f * static_cast<float>(i % 16), 40.f * static_cast<float>(i / 16) - 200.f, 0.f};
+            bendmap::splatCircle(bendmap::Circle{at, glm::vec2{0.f}, 0.f, 0.f, 12.f, 1.f, 1.8f});
+        }
+        for (int i = 0; i < GRID; ++i)
+        {
+            const glm::vec3 at = behind +
+                                 glm::vec3{-40.f * static_cast<float>(i % 16), 40.f * static_cast<float>(i / 16) - 200.f, 0.f};
+            if (bendmap::read(at, 0.f).crush > 0.99f)
+            {
+                ++holding;
+                farthest = za::max(farthest, glm::length(glm::vec2{at - feet}));
+            }
+        }
+        testCheck(holding == GRID,
+                  va("%s: %d crushing bodies at once all hold their crush (%d; the farthest %.0f u away; no slots)",
+                     map,
+                     GRID,
+                     holding,
+                     farthest));
     }
     // A rocket's blast at the feet: its ring bends the blades it reaches.
     addImpulse(feet, 180.f, 1.8f);
@@ -3540,8 +3324,9 @@ void testBlast()
 {
     const char* map = grassTest.maps[grassTest.mapIdx].cStr();
     testCheck(state.lastActiveImpulses > 0, va("%s: the blast's ring uploaded (%d)", map, state.lastActiveImpulses));
-    // A point on the ring now (its radius in impulsePosRad.w) bends outward.
-    const glm::vec4 ip = state.ubo.impulsePosRad[0];
+    // A point on the ring now (its front splatted into the bend map this frame) bends outward.
+    const Impulse&  imp = state.impulses[0];
+    const glm::vec4 ip{imp.pos, imp.age * imp.speed};
     const glm::vec3 onRing{ip.x + za::max(ip.w, 1.f), ip.y, ip.z};
     const float     ringBend = state.lastActiveImpulses > 0 ? interactiveBend(onRing, true) : 0.f;
     testCheck(ringBend > 0.5f, va("%s: grass on the blast's ring bends (%.2f at %.0f)", map, ringBend, ip.w));
@@ -3626,7 +3411,7 @@ void testCrate()
                  bottom.z - rootZ));
     // Then the crate tossed straight up off the grass, then (landed and still) removed (grasslift). (Your jump: by hand,
     // vr_grass_lift jump: the test's setpos leaves you in noclip, and walking again put you back at the map's start.)
-    startLift(LiftKind::Crate, true, grassTest.liftOff);
+    startLift(LiftKind::Crate, true);
     grassTest.phase  = TestPhase::Lift;
     grassTest.frames = 0;
 }
@@ -3635,28 +3420,26 @@ void testCrate()
 // wake does, smoothly, from a crush point left where it was (before grasslift it rose within a frame or two).
 void testLifted()
 {
-    const GrassLift& l      = grassLift;
-    const char*      what   = l.kind == LiftKind::Jump    ? "you jump on the spot"
-                              : l.kind == LiftKind::Crate ? "a crate tossed straight up"
-                                                          : "a crate removed";
-    const za::U32    points = state.crushPoints - l.pointsBefore;
-    testCheck(l.crushed > crushDegrees() * LIFT_CRUSHED_SHARE && points > 0 &&
-                  l.marks[1] > l.crushed * LIFT_HELD_SHARE && (l.upAfter < 0 || l.upAfter > LIFT_MARKS[1]),
-              va("%s off the grass: the crushed blade springs back from a crush point, not up at once (%.1f deg crushed; "
-                 "%.1f / %.1f / %.1f deg 2/4/8 frames after; under %.0f deg after %d frames; %u crush points)",
+    const GrassLift& l    = grassLift;
+    const char*      what = l.kind == LiftKind::Jump    ? "you jump on the spot"
+                            : l.kind == LiftKind::Crate ? "a crate tossed straight up"
+                                                        : "a crate removed";
+    testCheck(l.crushed > crushDegrees() * LIFT_CRUSHED_SHARE && l.marks[1] > l.crushed * LIFT_HELD_SHARE &&
+                  (l.upAfter < 0 || l.upAfter > LIFT_MARKS[1]),
+              va("%s off the grass: the crushed blade springs back from the bend map, not up at once (%.1f deg crushed; "
+                 "%.1f / %.1f / %.1f deg 2/4/8 frames after; under %.0f deg after %d frames)",
                  what,
                  l.crushed,
                  l.marks[0],
                  l.marks[1],
                  l.marks[2],
                  crushDegrees() * LIFT_UP_SHARE,
-                 l.upAfter,
-                 points));
+                 l.upAfter));
     testCheck(l.mostJolt < TRACE_MOST_JOLT,
               va("%s: the blade springs back smoothly (most spike %.2f deg; most jolt %.2f deg)", what, l.spikes.most, l.mostJolt));
     if (l.kind != LiftKind::Remove)
     {
-        startLift(LiftKind::Remove, true, grassTest.liftOff);
+        startLift(LiftKind::Remove, true);
         grassTest.frames = 0;
         return;
     }
@@ -3717,11 +3500,9 @@ void test_f()
     }
     else
     {
-        // vr_grass_test [grassy map] [map without grass] [off]: grassy, plain, grassy again (three map changes), then
-        // off/on. `off`: the lifts without the crush points they leave (as before grasslift: their checks fail).
+        // vr_grass_test [grassy map] [map without grass]: grassy, plain, grassy again (three map changes), then off/on.
         const char* grassy = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3";
         const char* plain  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "e1m7"; // (start has kelp)
-        grassTest.liftOff  = Cmd_Argc() > 3 && !q_strcasecmp(Cmd_Argv(3), "off");
         testSetTunables();
         grassTest.maps.pushBack(za::String{grassy});
         grassTest.expectGrass.pushBack(1);
@@ -4366,15 +4147,14 @@ void trace_f()
     startTrace(speed, offset, true);
 }
 
-// vr_grass_lift <jump | crate | remove> [off]: a blade crushed under you (jump: you jump on the spot) or under a crate
+// vr_grass_lift <jump | crate | remove>: a blade crushed under you (jump: you jump on the spot) or under a crate
 // dropped 64 ahead (crate: tossed straight up; remove: removed, as a gib or a ragdoll), its angle printed every frame
-// from the lift till it stands, then how fast it rose. `off`: without the crush points lifted bodies leave (as before
-// grasslift: up within a frame or two). (Debug menu.)
+// from the lift till it stands, then how fast it rose (the bend map's texel springs back on its own). (Debug menu.)
 void lift_f()
 {
     if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities || Cmd_Argc() < 2)
     {
-        Con_Printf("usage: vr_grass_lift <jump | crate | remove> [off]\n");
+        Con_Printf("usage: vr_grass_lift <jump | crate | remove>\n");
         return;
     }
     const char*    what = Cmd_Argv(1);
@@ -4384,10 +4164,10 @@ void lift_f()
                                                           : LiftKind::None;
     if (kind == LiftKind::None)
     {
-        Con_Printf("usage: vr_grass_lift <jump | crate | remove> [off]\n");
+        Con_Printf("usage: vr_grass_lift <jump | crate | remove>\n");
         return;
     }
-    startLift(kind, true, Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "off"));
+    startLift(kind, true);
 }
 
 // vr_grass_walkaway [speed] [old]: see startWalkaway (Debug menu).
@@ -4398,7 +4178,7 @@ void walkaway_f()
         return;
     }
     const float speed = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 320.f;
-    startWalkaway(speed > 0.f ? speed : 320.f, Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "old"), true);
+    startWalkaway(speed > 0.f ? speed : 320.f, false, true); // (grassv2: no "old" any more: the bend map has no slots)
 }
 
 void goto_f()
@@ -4479,10 +4259,7 @@ void shutdown()
     state.builtWorldGen = -1;
     state.builtDensity  = -1.f;
     state.impulseCount  = 0;
-    for (TrailPoint& tp : state.trail)
-    {
-        tp.active = false;
-    }
+    bendmap::release();
 }
 
 namespace
@@ -4490,16 +4267,11 @@ namespace
 // The client's state cleared (a new map, a disconnect): the blasts and the wake trail belong to the old one.
 void clientReset()
 {
-    state.impulseCount = 0;
-    for (TrailPoint& tp : state.trail)
-    {
-        tp.active = false;
-    }
-    state.uboFrame            = -1;
-    state.lastUpdateTime      = 0.0;
-    state.lastTrailSampleTime = 0.0;
-    state.walkerLeft          = 0.f;
-    state.crushPrev.clear();
+    state.impulseCount   = 0;
+    state.uboFrame       = -1;
+    state.lastUpdateTime = 0.0;
+    state.walkerLeft     = 0.f;
+    bendmap::clear(); // (the old map's bends)
 }
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
@@ -4549,6 +4321,10 @@ void draw()
             state.builtModel    = nullptr;
             state.builtWorldGen = -1;
         }
+        if (bendmap::texture() != 0)
+        {
+            bendmap::release();
+        }
         return;
     }
     // Single-pass stereo: the multiview pass draws only the ported passes (STEREO.md); the grass is drawn in each
@@ -4593,6 +4369,10 @@ void draw()
     GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(state.ubo));
 
     GL_UseProgram(glprogs.grass);
+    if (bendmap::texture() != 0)
+    {
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
+    }
     // The blades as 4 instanced vertex attributes (GLES 3.0 / Quest safe: no storage buffer in a vertex shader); the
     // blade's shape from gl_VertexID. Each chunk's attributes point at its first blade.
     constexpr GLuint ATTRIBS = sizeof(GrassInstance) / sizeof(glm::vec4);

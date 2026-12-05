@@ -2982,6 +2982,7 @@ QVR_CVAR(vr_grass_interact, "1", CVAR_ARCHIVE)               // real-time bendin
 #endif
 QVR_CVAR(vr_grass_grout, QVR_GRASS_GROUT_DEFAULT, CVAR_ARCHIVE) // small weeds now and then in tiled and brick floors' grout lines (grassgrout): 0 off, 1 low (shipped on PC; off on Quest standalone), 2 medium, 3 high (with Grass on; Advanced Settings > Graphics > Grass: Grout Weeds)
 #undef QVR_GRASS_GROUT_DEFAULT
+QVR_CVAR(vr_grass_map_show, "0", CVAR_NONE)              // Debug > Grass: Show the Bend Map: the blades dimmed and tinted by the bend map (red crush, green push, blue springing back)
 QVR_CVAR(vr_grass_grout_show, "0", CVAR_NONE)            // Debug > Grass: Grout Mask: a short magenta stub on every grout-line texel within 160 u of the player (the mask the weeds grow on; rebuilt when set)
 QVR_CVAR(vr_grass_marks_file, "grass_textures.txt", CVAR_NONE) // the texture marks file in quakevr/ (Debug > Grass; tests use their own)
 QVR_CVAR(vr_grass_mark_kind, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's mark (0 auto, 1 grass, 2 grout, 3 never); set: its mark changed and saved
