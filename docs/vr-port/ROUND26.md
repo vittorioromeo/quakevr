@@ -26366,6 +26366,10 @@ chain links still bunch together". His note's CSVs hold no chain points (the pla
   120 Hz (share 0.992 .. 1.010).
 - **His replay** was not used: it can't re-grab the chain in the mock (chainbunch2: his run comes out slower and
   misses it). The slam test's seed 1 is his grab (86% down, ~380 units/s, straight at the wall, held 2.5 s).
+- **Other tests**: vr_chain_ride_test 60 s seeds 1/2/3 6/1, 6/0, 6/0. Seed 1's fail ("1 after a drop, at least 2")
+  is the same on origin/next bc02bcb44 (built and run there: 6/1, identical), so it is not from this branch.
+  rope_touch 26/0, rope_cut 27/0, rope_climb_test.sh 17 plays 0 failed, mp_ropes 10/0, mp_bandwidth 10/0. After
+  merging next: chain slam 10/10 and rope slam seeds 1-3 3/3 at 72 Hz.
 
 ## revflick: up flicks spin the revolver as easily as down flicks (branch agent/revflick, 2026-12-05)
 
