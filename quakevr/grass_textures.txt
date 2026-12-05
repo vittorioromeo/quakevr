@@ -12,12 +12,11 @@ city4_2 grout
 wbrick1_5 grout
 city2_7 grout
 wwall1_1 grout
-city1_4 grout
 wall9_8 grout
 city4_8 grout
 city6_8 grout
 afloor1_8 grout
-wiz1_4 grout
+wiz1_4 grout band 0.28
 city2_6 grout
 wall14_5 grout
 city2_3 grout
@@ -33,3 +32,5 @@ uwall1_2 grass
 arrow_m never
 city4_7 grout band 0.26
 rock4_1 grout band 0.25
+wizwood1_8 auto band 0.30
+city1_4 grout
