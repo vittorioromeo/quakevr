@@ -1521,6 +1521,14 @@ void testFrame()
                                  st.panels[0].facePixels.y,
                                  st.panels[0].halfW * 2.f,
                                  st.panels[0].halfH * 2.f));
+                // A world panel never shows the menu's "Advanced" footer (Reset This Page, Menu Detail; wuicrisp, his
+                // note 2026-12-05), on any page; the menu keeps it on the same page.
+                const int cal   = menu::pageByTitle("Calibration Settings");
+                const int world = menu::footerRowsShown(menu::worldSlot(0), cal);
+                const int flat  = menu::footerRowsShown(0, cal);
+                t.tally.check(cal >= 0 && world == 0 && flat > 0,
+                              name,
+                              va("the menu's Advanced footer: %d row(s) on a world panel, %d in the menu", world, flat));
                 t.scanV = 0.04f;
                 st.mock[HAND_MAIN] = {true, 0, {0.67f, t.scanV}}; // (over the rows' widgets: a click there changes a setting)
                 next();
