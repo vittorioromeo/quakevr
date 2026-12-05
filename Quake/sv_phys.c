@@ -225,7 +225,7 @@ void SV_Impact (edict_t *e1, edict_t *e2)
 
 	// QVR: never a freed e2's touch (e1's touch can remove it; after vkQuake c664a5b3). A freed e1 still reaches e2's touch as
 	// `other`, as in id's engine: a missile removing itself in its touch is the usual case and QC expects e2's to run.
-	if (!e2->free && e2->v.touch && e2->v.solid != SOLID_NOT)
+	if (!e2->free && e2->v.touch && e2->v.solid != SOLID_NOT && !VR_FlatPressClaims (e1, e2)) // QVR: not a button a flat hand reaches for (its touch presses it)
 	{
 		pr_global_struct->self = EDICT_TO_PROG(e2);
 		pr_global_struct->other = EDICT_TO_PROG(e1);

@@ -894,10 +894,15 @@ void weaponTouches(edict_t* ent)
         }
         const trace_t trace = moveTrace(from, -gunExtent, gunExtent, to, tracked ? MOVE_NORMAL | MOVE_PORTALS : MOVE_NORMAL, ent);
 
-        if (trace.fraction < 1.f && trace.ent && fieldFunc(trace.ent, f().vr_wpntouch))
+        // (flathandpress2: not a wall button a flat hand reaches for: the reaching hand presses it, not the other
+        // hand's weapon poking it first, as flatpress::claims holds the body's touch back.)
+        if (trace.fraction < 1.f && trace.ent && fieldFunc(trace.ent, f().vr_wpntouch) &&
+            !flatpress::claims(NUM_FOR_EDICT(ent), NUM_FOR_EDICT(trace.ent)))
         {
+            const bool watched = watchButton(trace.ent);
             setHandtouchParams(handIndex[i], ent, trace.ent);
             impactField(ent, trace.ent, f().vr_wpntouch);
+            afterButton(trace.ent, watched, 3.f); // (3: a weapon's poke)
         }
     }
 }
@@ -1108,9 +1113,12 @@ void touch(edict_t* ent, edict_t* target)
         {
             verifyPropTouch(ent, target); // (vr_prop_touch_verify: run anyway, nothing must change)
         }
-        else
+        else if (!(isClient(ent) && flatpress::claims(NUM_FOR_EDICT(ent), NUM_FOR_EDICT(target))))
         {
+            // (flathandpress2: nor the body's plain touch of a wall button a flat hand reaches for: the hand presses it.)
+            const bool watched = isClient(ent) && watchButton(target);
             callField(target, ent, target->v.touch);
+            afterButton(target, watched, HAND_FAKE);
         }
     }
 

@@ -23976,17 +23976,21 @@ weapon's hand "first goes down to the side and then back to the 2H grip hotspot 
   1.13x with no wait, 1.10x with the wait, never further from the grip. Screens: scratch/flatpress_range.png (old aim,
   auto centre with his offsets, without; the sweep's end; the shotgun and the launcher back on their grips).
   flathand_test 33/0, flatfg2h_test 11/0, vr_worldui_test flat 26/0 and VR 12/0, tunables_test 20+3+15/0, flatpress_test VR
-  2/0; flatpress_test flat 20/2 (below).
+  2/0, flatpress_test flat 22/0 (after the follow-up below).
 - Open / decision: his offsets (-4.75 out, 3 up, 3 forward) were compensating the old aim; under the auto centre they put
   the palm 5.4 off the middle, further than the old 4.5. Kept as he asked ("then apply the manual tuned offsets on top");
   he will likely want them near 0 now (checklist line says so). The guide hand's grip still waits on the throw's own
   let-go (flatgrenade::letsGo) after the guide is out: unchanged.
-- **Open (regression)**: flatpress_test flat fails 2 checks: on e1m1, the off hand (axe in the main hand; the shotgun's
-  grip hand) aimed at the middle loses the race to the face: the body (case 1) or the other hand's weapon poke (case 2,
-  vr_wpntouch) presses the button first (fired by neither hand's handtouch); the button still presses. With
-  vr_flat_press_center_max 0 or vr_flat_press_center 0 it is 22/0. Out of reach the aim already slides back towards the
-  face's nearest point (pressing first); not enough here. Next: find why (the hand's touch box against the face's
-  middle, or hold the other weapon's poke back as claims holds the body's).
+- **Only the reaching hand presses** (the follow-up to a flatpress_test regression, 20/2): aimed at the middle, the off
+  hand reaches the face later than it did aimed at the face's point nearest its shoulder (the middle is further from that
+  shoulder: on e1m1's button the body or the other hand's weapon got there a frame first, at walking speed). So while a
+  hand reaches for a button (`flatpress::claims`), nothing else of that player presses it: besides the body's .handtouch
+  (as before), the body's plain .touch (vr_physics.cpp touch), the engine's SV_Impact on walking into it (sv_phys.c,
+  `VR_FlatPressClaims`, vr_api_progs.h), the weapon line's .vr_wpntouch (vr_physics.cpp weaponTouches) and the game's
+  weapon and prop presses (Quake/game/buttons.cpp VR_Button_PressBy: the whole weapon's line, VR_Buttons_WeaponFrame,
+  was the one that pressed it in the shotgun case). flatpress_test flat 22/0 with the default centre max.
+- **His offsets**: with the auto centre on, his Button Press offsets (fwd 3, out -4.75, up 3; his tunables.cfg, left as
+  they are) were made for the old aim and now probably want to be near 0 (5.4 off the middle with them, 0.0 without).
 - **After merging origin/next** (2314fec9c): test 95 unseeded 27/4 (fallstand: the hilt under the floor and you inside his box, as seed 2 before it; the re-grabbed pull-out): the outcome turns on how he falls (toward you or away), which the merge moved.
 
 ## grassshade2: grass sounds only where grass grows; grass shadows from every light (experimental); Grass Shadows a menu setting (branch agent/grassshade2, 2026-12-05)

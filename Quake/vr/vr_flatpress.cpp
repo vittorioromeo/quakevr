@@ -1498,11 +1498,25 @@ void fired(int buttonNum, int hand)
     {
         Con_Printf("flatpress: button %d fired by %s\n",
                    buttonNum,
-                   hand == 2           ? "the body"
+                   hand == 3           ? "a weapon's poke"
+                   : hand == 2         ? "the body"
                    : hand == HAND_MAIN ? "the main hand"
                                        : "the off hand");
     }
 }
+
+} // namespace qvr::flatpress
+
+extern "C" int VR_FlatPressClaims(edict_t* player, edict_t* button)
+{
+    return player && button && !player->free && !button->free &&
+                   qvr::flatpress::claims(NUM_FOR_EDICT(player), NUM_FOR_EDICT(button))
+               ? 1
+               : 0;
+}
+
+namespace qvr::flatpress
+{
 
 bool claims(int playerNum, int buttonNum)
 {
