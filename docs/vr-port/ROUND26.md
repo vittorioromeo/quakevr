@@ -25043,6 +25043,23 @@ Every change is behaviour-identical: the same functions moved to one place, the 
   crosshair's hit never steady: 4/1) on this branch, on an exe built before the sweep change and on an older exe in the
   tree alike; with no map loaded it crashes (access violation) on both too.
 
+## flattpfix: vr_flat_tp_test arms itself and loads its own map (branch agent/flattpfix, 2026-12-05)
+
+gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashed with no map loaded.
+- The step-5 timeout was the test, not the camera: its steps need a gun's crosshair (step 5 waits for the visor
+  crosshair's hit to hold still), but a new game starts empty-handed (parm8 WID_FIST, the shotgun holstered) and the
+  test never armed him: the run script that did (`flattp_test.sh`: god, notarget, `impulse 154`) went with cleanup2
+  (7808f1573). With a fist `flatxhair::lastHit` is never known, so step 5 could only time out. Already so at msbuildout
+  (12-01) and on every exe since; the third-person sweep (worldtrace::clientSolid / ballClearAlong / pullOutOfSolid) is
+  fine.
+- The crash: the command read `cl_entities[cl.viewentity]` with no map (cl_entities null).
+- Fix (vr_flattp.cpp): the command no longer touches the world. With no game and none coming (no map, no scene
+  loading) it loads e1m1; then a getting-ready phase (50; a 30 s give-up counted in frames) waits for the map and a
+  scene's load (`scenario::current` / `active`), sets god and notarget, waits for him alive, on the floor and still for
+  10 frames, gives the grunt's two-handed gun (`impulse 154`, once) if the main hand has none, and starts step 1 where
+  he stands. The checks are unchanged. Debug menu help updated.
+- Tests: vr_flat_tp_test 13/0 three times each from the bare console (loads e1m1), after `map e1m1`, and from
+  `vr_scenario flat_tp_camera`; spectator_third_test 16/0; the flat_tp_body scene loads.
 ## visorsize (agent/visorsize)
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
