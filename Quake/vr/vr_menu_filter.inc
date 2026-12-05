@@ -108,20 +108,44 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
     return help ? help : "";
 }
 
-// The row's score for the words typed (Search's, without the pages above).
+// A row's score for the words typed, from its text, the line under it (help) and its setting (Search's, without the
+// pages above; fuzzy: near misses score too, below the exact name). Over filterMatch it matches. The one match of the
+// settings pages' rows (filterRowScore) and the list menus' (vr_menu_listfilter.inc: menufix1205, his "we want
+// filtering to be fuzzy" of 2026-12-05).
+[[nodiscard]] float filterTextScore(
+    const char*                   text,
+    const char*                   help,
+    const cvar_t*                 cvar,
+    int                           level,
+    bool                          isPage,
+    const za::Vector<za::String>& words,
+    const za::Vector<za::String>& tokens,
+    const za::String&             phrase)
+{
+    SearchEntry e;
+    e.lowLabel  = lowered(text ? text : "");
+    e.lowHelp   = lowered(help ? help : "");
+    e.lowCvar   = cvar ? lowered(cvar->name) : za::String{};
+    e.level     = level;
+    e.isPage    = isPage;
+    bool byCvar = false;
+    return searchScore(e, words, tokens, phrase, byCvar, false);
+}
+
+// The row's score for the words typed (filterTextScore).
 [[nodiscard]] float filterRowScore(const Item&                   item,
                                    const za::Vector<za::String>& words,
                                    const za::Vector<za::String>& tokens,
                                    const za::String&             phrase)
 {
-    SearchEntry e;
-    e.lowLabel  = lowered(filterRowText(item));
-    e.lowHelp   = lowered(filterRowHelp(item));
-    e.lowCvar   = item.cvar ? lowered(item.cvar->name) : za::String{};
-    e.level     = item.level;
-    e.isPage    = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
-    bool byCvar = false;
-    return searchScore(e, words, tokens, phrase, byCvar, false);
+    return filterTextScore(filterRowText(item),
+                           filterRowHelp(item),
+                           item.cvar,
+                           item.level,
+                           item.kind == Item::Action && item.page >= 0 && !item.actionArg,
+                           words,
+                           tokens,
+                           phrase);
 }
 
 // Whether page `p` is under `ancestor` in the menus' tree (homeOf), not `ancestor` itself.

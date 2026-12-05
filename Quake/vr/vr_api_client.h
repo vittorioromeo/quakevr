@@ -167,8 +167,9 @@ extern "C"
     int  VR_ListFilterMouse(int list, float x, float y);
     int  VR_ListFilterKey(int list, int key);
     int  VR_ListFilterChar(int list, int key);
-    int  M_Autosaves_Filterable(void); // menu_autosaves.c: Load Autosave (not the death menu) has the panel
-    int  M_Autosaves_ShownCount(void); // its autosaves listed (the filter's), the selected one's index (-1: none)
+    int  VR_ListFilterPadKeyboard(void); // menufix1205: the list shown has the pad keyboard asked for (X) on its box
+    int  M_Autosaves_Filterable(void);   // menu_autosaves.c: Load Autosave (not the death menu) has the panel
+    int  M_Autosaves_ShownCount(void);   // its autosaves listed (the filter's), the selected one's index (-1: none)
     int  M_Autosaves_CursorIndex(void);
     int  M_Maps_ShownCount(void); // menu.c: Play Custom Map's levels listed, the selected one's name
     const char* M_Maps_CursorName(void);

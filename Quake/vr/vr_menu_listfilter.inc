@@ -2,7 +2,8 @@
 // (vr/iw/menu_autosaves.c) and Play Custom Map's (menu.c's Levels), the settings pages' panel (vr_menu_filter.inc)
 // right of their scrollbar, drawn by the same code and worked the same way: its box (typed into from a keyboard, the
 // floating keyboard in the headset, the flat gamepad's keyboard: X shows it), its x and Escape to clear it, Backspace,
-// how many match, the best matches (Search's match: a row's name and the line under it) best first, one picked selected
+// how many match, the best matches (the settings pages' fuzzy match, filterTextScore: a row's name and the line under
+// it; near misses kept below the exact name, menufix1205) best first, one picked selected
 // in the list. The menu keeps only the rows that match (VR_ListFilterAdd), the best selected as you type. No Expand or
 // Collapse All, no Grey or Hide (no sections nor the other mode's rows there). Each list keeps its text while the game
 // runs. menu_listfilter (tests) sets it; vr_menu_listfilter_test checks it. Included by vr_menu_help.inc after
@@ -122,19 +123,10 @@ extern "C" int VR_ListFilterAdd(int list, int id, const char* name, const char* 
     splitQuery(phrase, words, tokens);
     if (!words.empty())
     {
-        // Each word typed found in its name or the line under it (no near misses: "e1m1" is not e1m2); the best first
-        // by Search's score (the exact name first).
-        SearchEntry e;
-        e.lowLabel = lowered(r.name.cStr());
-        e.lowHelp  = lowered(r.detail.cStr());
-        r.shown    = true;
-        for (const za::String& w : words)
-        {
-            r.shown = r.shown && (za::StringView{e.lowLabel}.find(za::StringView{w}) != za::StringView::nPos ||
-                                  za::StringView{e.lowHelp}.find(za::StringView{w}) != za::StringView::nPos);
-        }
-        bool byCvar = false;
-        r.score     = r.shown ? searchScore(e, words, tokens, phrase, byCvar, false) : 0.f;
+        // The settings pages' match (filterTextScore: fuzzy, near misses kept, his "Keep showing near misses" of
+        // 2026-12-05, menufix1205): the best first, the exact name before the near misses.
+        r.score = filterTextScore(r.name.cStr(), r.detail.cStr(), nullptr, 0, false, words, tokens, phrase);
+        r.shown = r.score > filterMatch;
         if (r.shown)
         {
             lf->matches.pushBack(static_cast<int>(lf->rows.size()));
@@ -260,6 +252,11 @@ extern "C" int VR_ListFilterChar(int list, int key)
         listFilterSet(*lf, text);
     }
     return 1;
+}
+
+extern "C" int VR_ListFilterPadKeyboard(void)
+{
+    return listFilterShownList() >= 0 && qvr::menu::filterKeyboardWanted() ? 1 : 0;
 }
 
 extern "C" int VR_ListFilterKey(int list, int key)
