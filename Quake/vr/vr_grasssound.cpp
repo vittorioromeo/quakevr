@@ -581,6 +581,37 @@ void testDecisions()
     check(d > 0.2f, va("grass under the grassy floor's middle (%.2f at %.0f %.0f %.0f)", d, g.x, g.y, g.z));
     check(grass::densityAt(b, feetReach) == 0.f, va("none on the start's bare floor (%.0f %.0f %.0f)", b.x, b.y, b.z));
     check(grass::densityAt(g + glm::vec3{0.f, 0.f, 60.f}, feetReach) == 0.f, "none 60 units over the grass");
+    // (grassshade2: a floor laid over turf, vrfiringrange's walkways, is not grass; the hand's reach too)
+    for (const float reach : {feetReach, feetReach + 8.f})
+    {
+        const grass::BareFloorSweep sw = grass::sweepBareFloors(reach);
+        char                        first[96]{};
+        if (sw.grassy)
+        {
+            q_snprintf(first,
+                       sizeof(first),
+                       " (first: %s at %.0f %.0f %.0f)",
+                       sw.firstTex,
+                       sw.firstAt.x,
+                       sw.firstAt.y,
+                       sw.firstAt.z);
+        }
+        check(sw.checked > 0 && sw.grassy == 0,
+              va("bare floors silent (reach %.0f): %d spots checked, %d over turf in reach silenced, %d with grass%s",
+                 reach,
+                 sw.checked,
+                 sw.overTurf,
+                 sw.grassy,
+                 first));
+        // (the turf itself still rustles: only where a brush lies over it is it silenced)
+        check(sw.turfChecked > 0 && sw.turfGrownSilenced * 20 <= sw.turfChecked,
+              va("the turf's own spots still grassy (reach %.0f): %d of %d silenced by the cover check, %d of those with "
+                 "blades grown",
+                 reach,
+                 sw.turfSilenced,
+                 sw.turfChecked,
+                 sw.turfGrownSilenced));
+    }
 
     st.noCap       = true;
     float     walk = 0.f, run = 0.f, hand = 0.f;
@@ -599,8 +630,17 @@ void testDecisions()
     const int   swept = simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 120.f, 36, top, 1.f, &hand);
     check(swept >= 1,
           va("a hand sweeping through the blades (8 over the floor, 120 u/s): %d rustles, vol %.3f", swept, hand));
-    check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, top + 20.f}, 120.f, 36, top, 1.f, nullptr) == 0,
-          "a hand sweeping over the blades' tops: silent");
+    const glm::vec3 over = g + glm::vec3{0.f, 0.f, top + 20.f};
+    if (grass::densityAt(over, top) > 0.f)
+    {
+        // (vrfiringrange: its widest flat turf face lies by a grassy slope that rises within the hand's reach there)
+        Con_Printf("vr_grass_sound_test: (skipped) a hand over the tops: another turf face within reach of it here\n");
+    }
+    else
+    {
+        const int above = simulate(Source::Hand, over, 120.f, 36, top, 1.f, nullptr);
+        check(above == 0, va("a hand sweeping over the blades' tops (%.0f over): silent (%d)", top + 20.f, above));
+    }
     check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 10.f, 72, top, 1.f, nullptr) == 0,
           "a hand resting in the blades: silent");
 
@@ -695,7 +735,14 @@ void testFrame()
             const entity_t& pe = cl_entities[cl.viewentity];
             const glm::vec3 feet{pe.origin[0], pe.origin[1], pe.origin[2] - playerFeet};
             const int       n = st.counts.n[0][0] - test.before.n[0][0];
-            check(n == 0, va("you standing still (on grass %.2f): %d rustles", grass::densityAt(feet, feetReach), n));
+            check(n == 0,
+                  va("you standing still (on grass %.2f, %.2f without the cover check, at %.0f %.0f %.0f): %d rustles",
+                     grass::densityAt(feet, feetReach),
+                     grass::densityAt(feet, feetReach, false),
+                     feet.x,
+                     feet.y,
+                     feet.z,
+                     n));
             // (then a grunt and a crate by you, for vr_grass_sound_debug's lines: what they do is theirs, not checked)
             Cbuf_AddText("god\nvr_physics_spawn monster_army 160\nvr_physics_spawn vr_crate 48 40\n");
             test.before = st.counts;

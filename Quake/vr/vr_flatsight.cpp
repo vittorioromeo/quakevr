@@ -835,10 +835,14 @@ bool adsApplies()
     // sight taken before the wall is kept.)
     const bool tilted = vr_flat_wall_block_ads.value != 0.f && st().holding >= 0 &&
                         st().upAngle[st().holding] > tiltBlocksFire;
-    // (Nor while the gun goes to the hip to reload, vr_flatreload.cpp: the key's ask is kept, and the sight comes back after.)
-    // (Nor with the other hand busy, from the console too: a prop in it, or a blade it holds stuck in a body, flatplay::holdsThing;
-    // his words 2026-11-21: "ADS also becomes possible in that state". The sight comes back once it is free.)
-    return flatplay::active() && st().ads && st().holding >= 0 && sightalign::alignable(st().holding) && !tilted &&
+    // (Nor while the gun goes to the hip to reload, vr_flatreload.cpp: the key's ask is kept, and the sight comes back
+    // after.) (Nor with the other hand busy, from the console too: a prop in it, or a blade it holds stuck in a body,
+    // flatplay::holdsThing; his words 2026-11-21: "ADS also becomes possible in that state". The sight comes back once
+    // it is free.) (A zoom-only gun (fsight_mode 1) needs no sight line: the view narrows and the gun stays in its
+    // pose. flamezoom, his note 2026-12-05: the flamethrower's right button did nothing, its line not learnt;
+    // sightalign::learnLine.)
+    return flatplay::active() && st().ads && st().holding >= 0 &&
+           (zoomOnly(st().holding) || sightalign::alignable(st().holding)) && !tilted &&
            !flatreload::busy(st().holding) && !flatgrenade::throwsWith(st().holding) && emptyHand(st().helping) &&
            !flatplay::poleParries(st().holding); // (polepose: the Lance's right button is its parry)
 }
@@ -1667,7 +1671,7 @@ void setAds(bool on, const char* by)
         Con_Printf("flatsight: ironsight %s (%s)%s\n",
                    on ? "on" : "off",
                    by,
-                   st().ads && st().holding >= 0 && !sightalign::alignable(st().holding)
+                   st().ads && st().holding >= 0 && !zoomOnly(st().holding) && !sightalign::alignable(st().holding)
                        ? " -- the weapon held has no sights to align"
                        : "");
     }

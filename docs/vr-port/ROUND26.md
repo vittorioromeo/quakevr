@@ -23234,6 +23234,34 @@ Now (Quake/game/vr_melee.cpp, vr_decap.cpp):
   drawn, no shader errors (no shader change). Checklist scene grout_start.
 - Open: the marking page, grass_textures.txt shipping and the id1 seed marks (brief grassgrout items 2 and 3).
 
+## fallstick: a fall's stab sticks in a grunt it doesn't kill; you land beside him (branch agent/fallstick, 2026-12-05; PARTIAL)
+
+His decision (2026-12-05): "Yes, make it stick."
+- **Why "the embed is not tried" (momentummelee (3)) was wrong**: test 95 read `VR_EH_Blade(m)`, which reads a
+  *player's* main hand (VR_Hand_Kind / VR_Hand_BusyEnt of its argument): given the grunt it is always world, so
+  "stuck in him" was always 0. A momentum stab already goes through the hand stab's decision (VR_Melee_Deal ->
+  VR_Embed_Blow -> VR_Embed_StabWhy at vr_embed_stab_speed -> VR_Embed_BlowsDone -> VR_Embed_Try): on a 1000-health
+  grunt from 314 units, "blow of hand 1 at monster_army, kind 1, 20.1 m/s ... may stay in", "Knight's Sword held by
+  hand 1", "staggers monster_army, 20.1 m/s: 2.50 s" (the stagger topples him: knocked down, solid 5). No engine
+  change was needed for item 1. The test now finds a blade by its vr_stick_ent (bladeIn) and the held one by your hand.
+- **You landed inside him**: after the stick you kept falling into his box (the holder isn't blocked by his host; he
+  is knocked down under you). Now (vr_embedhold.cpp fallClear, from VR_Embed_HoldThink while a hand holds a blade
+  stuck in a live monster): the frame your falling feet would go into his box you are put out of it level, by the
+  shorter way out on the side your middle is on (else the other axis, else the far sides; the world's room traced);
+  no room either way: you stop on his top. Your fall continues beside him. Test: put out by 23.7 units, landed 36
+  units from him, not in his box (the landing frame's check, any solid; at the end only a blocking box counts, as for
+  a corpse: a knocked-down ragdoll's box grows about you as he lies down).
+- **Not done: pulling it out.** Held on (the test keeps the mock hand on the hilt as he goes down), then the hand
+  yanked up (it reaches overhead: 8 units more) and stepping back (VR_EM_Walk): the sword stays in, 16 -> 11 units
+  deep, and his body comes along, hanging off it ("his middle" 32-44 units over the floor). The rule: a live,
+  knocked-down, skewered host yields (VR_Embed_HostYields -> VR_Embed_Light) and its corpse-tug share is
+  vr_embed_hold_corpse_tug_sword x (vr_embed_hold_strength - 1) = 0 at strength 1, so a pull carries the body
+  instead of sliding the blade. Freeing it needs a design call (a yank past a speed frees it from a knocked-down
+  body as from a corpse; or it comes out when he gets up; or a foot on him), not a test tweak.
+- vr_systems_test 95 (`momentumlive`): after the lethal fall (unchanged: 30 -> -20, PASS x3) the sword is freed from
+  the corpse, given back, aimed and lowered again (FallAim), then FallTough (a 1000-health grunt; the spawn sets 800:
+  769 after) and PullOut. 13/1: the one FAIL is "pullout: pulling the hand back frees the blade into it" (above).
+  94 8/0, 96 4/0.
 ## grassmarks: Debug > Grass > Texture Marks, quakevr/grass_textures.txt shipped and seeded (branch agent/grassmarks, 2026-12-05)
 
 - **Debug > Grass** (new page): the grass tools moved there from Logging (Info, Go to Grass/Kelp/Grout Weeds, Grout
@@ -23277,6 +23305,40 @@ Now (Quake/game/vr_melee.cpp, vr_decap.cpp):
   status/add lists gain it (the coordinator's scripts; see the report).
 - Open: vr_grass_mask_show (a cvar from grassgrout's WIP) is unused; the page's lines are cut on a narrow flat menu if a
   texture's why is long.
+- **fallstick, continued (coordinator's pointer)**: PullOut now draws the hand back along the blade's way in
+  (handpos - vr_stick_dir * 50 over 1.6 s, as vr_embed_edge_test's "pulled out of a knocked down body"). It comes 16 ->
+  3.1 units in and stops: the stick goes in nearly straight down, so the pull goes up, and the hand stops at the arm's
+  reach overhead (z 91) with the body lifted on the blade. 95: 13/1 (pullout). One later run also lost the hand's hold
+  on landing (12/1, "your hand keeps hold of it, landed"): the hold on landing varies between runs.
+- fallClear acts only when you're falling at least 200 u/s (fallClearSpeed).
+- **vr_embed_test 23**: case 36 ("staggering, sword, lifted: it follows", 57-70% settled of 75%) failed in 6 of 6
+  branch runs (also with the 200 u/s gate, where fallClear returns at its first check); it passed in 2 of 2 clean
+  origin/next runs (b339c3910) and in 1 run with the fallClear call disabled. Not explained: the call makes no
+  changes on that path. Case 41 fails every run, both builds; 45 sometimes, both builds.
+- **fallstick (2), 2026-12-05: case 36 is a flake on origin/next too, not fallClear's.** Seeded runs (sv_random_seed N
+  before the map) are the same every run; vr_embed_test 23 case 36 ("staggering, sword, lifted: it follows") settles by
+  the seed: branch seeds 2-6 98/65/77/80/78% (seed 3 FAILs under 75%), origin/next (af92f31d5) seeds 2/3 98/65%, the same
+  numbers. Unseeded: branch 1 FAIL in 6 runs (37 and 39 once each too), next's vr_embed_test 11 59% FAIL; the earlier 6 of
+  6 was chance. Seeding at each of cases 35-45's start (srvrandom::seedNow) was tried: 36 still varied (FAIL 2 of 3:
+  the earlier cases' bodies differ), dropped. Repeatable: run it with sv_random_seed 2 before the map (36 at 98%).
+- **Pull-out after a downward stab (vr_embedhold.cpp weightHolds)**: a live, knocked-down host (lying or staggering) holds
+  against a pull back out along a sword stabbed down into him by his weight: in VR_Embed_HoldThink's slide the share
+  -vr_stick_dir.z (the way out's upward share: 0.95 for this stab, 0 for a level one) of his own drift out with the hand
+  isn't taken off the blade's slide. Before, the hand drawn up 25 units along the blade dragged him (the hold's spring at
+  2600-3300 N of its 5700: "this frame the hand -0.6, it -0.4 along it") and the blade came 16.4 -> 3.1 units out. A pull
+  across the blade lifts and drags him as before; a level pull along it is unchanged.
+- **Not proven**: test 95 never reaches the pull-out now (below). The rule is untested in play.
+- **"Your hand keeps hold of it, landed" varied** because the test's hand followed the blade's origin: a blade sliding out
+  drew the hand after it and the hand the blade (seed 3: "pulled out: slid" as he staggered away). The hand now follows
+  the blade less its slide, and vr_systems_test 95's live part seeds the server's random numbers (liveSeed 1; a set
+  sv_random_seed instead): the same run each time. It now FAILs every run (seeds 1-6): "out of the arm's reach (1-15 cm)"
+  ~35 frames after landing. Measured (the test's new f-lines): standing 32 -> 1 units level from the hilt (a test step-in
+  tried, then dropped) the arm was still 0-25 cm past its 1.3x stretch: the hilt in his body going down is low, not far;
+  the mock headset can't crouch. The old passes were the slide feedback's artefact (the hilt drawn up). Open: a design call
+  (a bigger reach for a blade held in a body going down, vr_embed_hold_reach_down's arm stretch; or the hold kept while he
+  falls; or a mock crouch for the test), then the pull-out checked.
+- Tests: vr_embed_test 23 unseeded x3: 41 every run, 45 once, 36 FAILs 2 of 3 (with the dropped seeding); vr_systems_test 95 12/1 x2, the same run (FAIL keeps hold, landed; the pull-out skipped);
+  94 8/0, 96 4/0. vr_embed_test 11 not rerun on the branch (next: 118/17, 36 among them).
 
 ## grassv2 A: a bend map instead of the 64 emitter slots (branch agent/grassv2, 2026-12-05)
 
@@ -23333,6 +23395,32 @@ His approved design (brief grassv2, 2026-12-05): A) a bend map, B) streamed gene
   (draw's per-chunk attribute pointers: per-chunk buffers or a pool fit as is). Those need a "grow these chunks now"
   path for the tests and goto (or samples from pass 1). The bend map (A) already covers the whole draw distance.
 
+## fallstick (3): the test crouches and steps like a player; the pull-out still unproven (branch agent/fallstick, 2026-12-05; NOT DONE)
+
+- **The premise was off: the hilt isn't low after the landing, it is overhead.** New f-lines (heights over the floor):
+  after a fall-stab the tough grunt is knocked down but staggers upright for 1-2 s (his middle 26-30 units, his top
+  51-66), the sword standing out of his top: the blade's origin 56-76, the hand on the hilt 77-91 (your standing eyes
+  are 46 by origin + view_ofs, which doesn't follow the mock's head). Crouching at once (the mock's head to 0.62 m)
+  made it worse: the arm 25 -> 120 cm past its reach. The old "-10 over it" was read as "the hilt low": the hilt was
+  over your head.
+- **Test 95 now (vr_momentum_test.cpp)**: the mock's head is driven (`vr_mock_hand head 0 <m> 0`, at a crouch's pace,
+  36 frames standing to crouched): crouchTo keeps your eyes 0.45 m over a held hilt, between 0.62 and 1.7 m. Landed and
+  holding, the hand lets him down (goes down at 60 u/s, never more than 2 units under where it holds the hilt, never up
+  after it: a hand drawn up after a hilt the hold lifted held him up on the blade) and you step in after the hilt
+  (vr_mock_walk_to when 10+ units away level). The hold now lasts 70 frames after landing (before: ~35), then is lost at
+  the arm's reach overhead (1.6 cm) while he still staggers upright. The test waits until he lies (middle under 14
+  units: 157 frames, seed 1), then Regrab (step in, crouch, hand to the hilt, +grabmain), then PullOut; and a third
+  fall (FallStand: you stand and let go as you land, +grabmain/-grabmain) -> Regrab -> PullAcross -> PullOut.
+- **Blocker: once he lies, the blade is under him.** Its vr_stick_dir turns from (0 0 -1) to about (0.2 0.55 0.81):
+  the way in points up, the hilt (its origin back along it by the hold's offset) 26 units under the floor: he fell
+  forward onto the hilt. "Pull back up along the blade" (-vr_stick_dir) then points into the floor; the hand can't
+  reach the hilt (25 units off, crouched, 3-8 units level from it). Seed 1: 14/1 (FAIL regrab); FallStand, PullAcross
+  and the second PullOut never reached.
+- Needs a call: hold on all the way down (a longer reach overhead for a hilt in a staggering body, or the stagger
+  shorter after a fall-stab), or which way he falls when skewered from above (back, away from the hilt), or test the
+  pull-out on the staggering (upright) grunt with the hilt overhead (that drops at once: the hand already at the arm's
+  reach). The test's new pieces (crouchTo, the let-down hand, the step-in, Regrab, PullAcross, FallStand, the lift
+  measure) are in and build; checks for 94/96/vr_embed_test 23/11 not rerun (only the test file changed).
 ## grasssound: rustles moving through grass, a soft crush landing or lying on it (branch agent/grasssound, 2026-12-05)
 
 His words: "Can you add subtle sounds when crushing grass and moving through it?" `Quake/vr/vr_grasssound.cpp` (called
@@ -23439,6 +23527,43 @@ Phase B of the grassv2 design (streamed generation). Three steps plus a bend-map
   grey levels), before -> after: VR middle 30.3 -> 26.2, sides 10.7 -> 2.4; flat middle 31.7 -> 22.6, bottom corners
   10.3 -> 2.4; a test point light (vr_test_dlights 1 250 40) unchanged (45.9 / 45.6). Checklist scene grass_torch_e1m3.
 
+## fallstick (4): a fall's stab knocks him down at once; a stuck blade meets the floor (branch agent/fallstick, 2026-12-05; NOT DONE)
+
+His decision (2026-12-05): "Collapse at once".
+- **Collapse** (vr_embedhold.cpp collapseUnder, from VR_Embed_Stagger): VR_Embed_Blow keeps the blow's momentum
+  (VR_Melee_MomentumOf, fallBlow); a stick tried within 0.5 s by that hand on that host with momentum at least
+  `vr_embed_fall_collapse_speed` (8 m/s) skips the stagger: VR_Knockdown_MakeRoom + _Start + ragdollshovetopple, not
+  carried, along "away from the hilt" (his middle minus the blade's origin, plus its lean x 16 u; blended with the
+  blow's way by `vr_embed_fall_collapse_away`, 1), push `vr_embed_fall_collapse_push` (0.6) x momentum/threshold (at
+  most 2x). For `vr_embed_fall_collapse_time` (1.5 s) the hold yields to his weight (collapseYield): VR_Embed_Spring's
+  force capped at `vr_embed_fall_collapse_hold` (0.25) x his weight, and an off-axis yank doesn't free the blade. Off
+  (`vr_embed_fall_collapse 0`): the stagger as before. A hand stab (no momentum) staggers as before.
+- **Stuck Blade Meets Floor** (`vr_embed_blade_collide`, new vr_box3d_bladebody.cpp): a pointed blade stuck in a
+  ragdoll's model (knocked down, staggering, dead) is a capsule (2 u) on the part it is in, from where it went in to its
+  handle's end, catCorpse with a mask of the level only (not its own parts, bodies, props, players), no mass, no hit
+  events. Made/refitted from vr_axestick.cpp serverFrame (box3d::ragdollBlade, the drawn line put in the world by the
+  entity's origin and axes: pointLine is in its own axes), taken off in writeRagdoll when the blade is out, gone or its
+  part cut (updateRagdollBlades). Debug: vr_knockdown_debug 2 (made/off), 3 (refits). Before it, a 0.5 u refit
+  tolerance; now 3 u (a shape remade in the floor goes out its far side).
+- **Test 95** (vr_momentum_test.cpp): checks "knocks him straight down (no stagger upright)" (knocked down within 6
+  frames of the contact, vr_kd_stagger 0) and "the hilt stays above the floor" (the blade's origin and its capsule's
+  lowest, via box3d::ragdollBladeShapes) for falltough and fallstand, and "the hilt never went into the floor" at each
+  pull-out. Test fixes: the third fall's sword (pulled out into the hand, held by the hold's grip) emptied and given
+  afresh, the mock hand reset (`vr_mock_hand main`); PullOut releases the grip only if Regrab pressed it; Regrab puts
+  the palm on the handle as it lies (`vr_mock_hand_to main weaponpalmfwd 0.12`: the hand's point was 4-7 cm off the
+  blade near the floor, "the fist doesn't touch") and presses again every 24 frames; PullAcross 12 u (24 took a crouched
+  arm past its reach). An aim line every 24 frames of FallAim.
+- **Results** (seeded by the test, liveSeed 1; `sv_random_seed` 2/3 before the map): unseeded 26/1: lethal fall
+  unchanged; falltough: down 1 frame after the contact, over at once, hold kept all the way down, the pull straight back
+  along the blade frees it in 26 frames, his middle rose 1.1 u, the hilt's lowest 12.5 u over the floor (capsule 6.3);
+  fallstand: down at once, let go, blade stays, regrab takes it (54 frames). FAIL pullacross: drags him 42-46 u but the
+  hold is lost at the arm's reach (1-4 cm). Seed 2: 23/3: fallstand's capsule 20 u under the floor (the hilt -9.9) and
+  you land in his box, regrab fails. Seed 3: 12/4: falltough's blade "yanked off its axis" 11 u in as he goes down
+  (the yank gate is in; still freed: another path or after the 1.5 s), so nothing held after.
+- **Left**: the capsule tunnelling through the floor on seed 2 (a fast fall onto a thin capsule; try continuous
+  collision for the part, a bigger radius, or not making it while the part is inside the level); seed 3's yank; the
+  pull across (the body slides 40+ u under a 12 u pull: the hold's full force on a lying body once the 1.5 s pass).
+  vr_embed_test 23/11, 94, 96 not rerun on this commit.
 ## Flat-screen: a free hand presses wall buttons; one free-hand pick for panels and buttons (branch agent/flathandpress, 2026-12-05)
 
 His words 2026-12-05: in flat-screen, a free hand (or a two-handed weapon's off hand) looking at a button nearby points at
@@ -23534,7 +23659,108 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   The CPU replica of a blade's bend (interactiveBendAt / bladeSpine) does not know burns (no test needs it). e4m5 shows
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
+## fallstick (5): the blade's capsule kept out of the level; a stab into a grunt already down yields the hold (branch agent/fallstick, 2026-12-05; NOT DONE)
 
+The coordinator's calls on (4)'s leftovers.
+- **Capsule through the floor** (seed 2, fallstand; vr_box3d_bladebody.cpp): it was never tunnelling. Box3D's continuous
+  collision against the static world is on for every dynamic body (and counts the 2 u capsule in the part's extents), but
+  gives up on a shape that starts in the level, and a capsule remade in the floor is pushed out its far side. The blade as
+  drawn leans/eases with the hold relative to its part, so each refit (> 3 u) remade it where the drawn blade was: in the
+  floor (capsule 20 u under). Now: never made where its line comes within 1 u of the level (an overlap query of the world
+  and movers, `inLevel`); one made stays where it is meanwhile, and the blade is drawn on it (vr_axestick.cpp serverFrame:
+  ragdollBlade returns the kept line; the blade turned about where it goes in onto it, `setPose`), so what the body lies
+  on is what is seen. One pushed in deeper (its line within 0.25 u of the level) is taken off (`in the level`).
+  vr_knockdown_debug 3 prints "in the level: kept / not made". Seed 2's fallstand now: hilt lowest +1.5 (was -9.9), the
+  capsule -1.6 (was -20.3; its contact under the chest's load, the test wants > -1).
+- **Seed 3's yank**: the same path (VR_Embed_HoldThink's "yanked off its axis"), not another: the blow's own damage
+  knocked the grunt down (a random knockdown) the frame before the stick, so VR_Embed_Stagger returned early (not
+  "alive": vr_knockdown set) and collapseUnder never registered the 1.5 s yield. `collapseAlreadyDown` (vr_embedhold.cpp)
+  registers it for a fall's stab (momentum >= vr_embed_fall_collapse_speed) into a living host already down
+  (noteCollapse, shared). The yank is gone; seed 3 now loses the hand 21 frames after landing to "out of the arm's
+  reach (6.3 cm)": the body falls away from the mock's crouch (not made to yield: that rule is the arm's length).
+- **Pull across** (test 95): now ends when the blade comes out, the hold breaks or the pull is over; checks he is dragged
+  >= 20 u level with his middle rising < 8 u, and that the blade is still in him then. Seeds 0/1: dragged 34.6 u, rose
+  0.6, the hold kept (so the re-grabbed pull-out runs: 3 more checks). The pull across's and pull-out's mock hand is kept
+  6 u over the floor (it went into the floor with the blade lying level by it).
+- **The capsule is no part surface** (`partClosestPoint`: b3Body_GetClosestPoint without the part's blade capsules; every
+  ragdoll-part closest-point call in vr_box3d_ragparts.cpp, so nearestPart and the grabs): a hand at the hilt is no longer
+  "on" the part through the capsule. The blade hold (ragdollTug what 12) takes the part the blade's capsule is on when
+  its way in is within 8 u of the wound (`bladePartAt`; before, the capsule made that part the nearest; without it the
+  head won over the chest and the hold was 10x weaker); the capsule keeps its part unless another is 3 u nearer.
+- **Results** (Release, fast mode): test 95 unseeded and seed 1: 30/1 each (FAIL "pullout (re-grabbed): the hilt never went
+  into the floor": the hilt's lowest -3.6 since the fall, set before the re-grabbed pull-out, in the regrab/pull across
+  near the floor; not found). Seed 2: 26/5 (fallstand: capsule -1.6; you land inside his box as it grows about you; the
+  pull across 17 u; the hilt -8.1 in the re-grabbed pull-out after the capsule was taken off as too deep). Seed 3: 13/4
+  (the arm's reach above; you land inside his box; regrab). vr_embed_test 23 sv_random_seed 2: 34/4 (36, 41, 45 and "one
+  hand lifts a grunt on a deep sword" 4%); with `vr_embed_blade_collide 0` 36/2 (41, 45: origin/next's), so 36 and the
+  deep-sword lift come with the capsule (this round's or (4)'s: not bisected). vr_embed_test 11: 117/15 (next in (2):
+  118/17; the lists differ in 7 lines, not compared on one base). 94/96, the hand-stab stagger check and the screenshot
+  strip not done.
+- **Left**: the body falling toward you (seeds 2/3: the hold's pull vs the collapse's push; he lands on his blade and his
+  box grows about you); the capsule's sink under load; the deep-sword lift with capsules on; then the seeded runs.
+
+## specthird: the spectator camera in third person; its menu preview beside the bindings reminder, with quick buttons (branch agent/specthird, 2026-12-05)
+
+His note vrtesthall_2026-12-05_02-56-57: the spectator camera (the desktop window) in third person while he plays first
+person in the headset, an option in the recording settings; the menus' preview overlapped the controller bindings
+reminder: move it right into the free space, a bit bigger, with a third-person quick button and other common recording
+toggles above it.
+
+- **Third person** (`vr_spectator_third`, archived, default 0; Graphics > Recording > Spectator Camera > Third Person;
+  `Quake/vr/vr_window.cpp` `placeThird`). The steadied head (the spectator camera's own, as before) is the pivot; the camera
+  stands `vr_spectator_third_dist` (72 u) behind along the look's yaw and `vr_spectator_third_pitch_follow` (tunable, 0.5)
+  of its pitch, `vr_spectator_third_height` (10 u) up, `vr_spectator_third_side` (16 u; negative the left shoulder) to the
+  right, looking the head's way (that share of its pitch plus `vr_spectator_third_tilt`, 8 deg down; no roll), with its own
+  field of view `vr_spectator_third_fov` (100; 0 the camera's `vr_spectator_fov`). The pivot and yaw follow the head in
+  the world with `vr_spectator_third_smooth` (0.1 s): a snap turn swings it round, a jump over 128 u (teleport) starts
+  afresh. Its arm is swept from the head as the flat third-person camera's (out to the shoulder and up, then back; five
+  lines a `vr_spectator_third_probe` (8 u, tunable) ball): pulled in at once, eased back out over
+  `vr_spectator_third_ease_out` (0.4 s, tunable); a point left in a solid or the sky is drawn in towards the head. The
+  avatar already draws its head for views away from the eyes, so the body shows whole. `vr_spectator_third_report`.
+  Its own code rather than vr_flattp.cpp's: that camera is tied to flatscreen play (the seat's flatsight, ADS, the
+  ragdoll follow) and the pose's crosshair; only its sweep was worth reusing, and it is small.
+- **Preview** (`vr_menuui.cpp` `placePreview`, now after the reminder is drawn): right of the reminder's box and the
+  corner's rows (`vr_spectator_preview_x`), its bottom at the panel's (`vr_spectator_preview_y`), as wide as
+  `vr_spectator_preview_width` (250 menu px; tunables) where the page's own text leaves room (`menu::pageLeftBelow`, new:
+  `contentLeftBelow` without the content column's empty frame), else narrower (8% steps, 48 the least), its right end at
+  most 15% of the canvas past its middle (the zoom buttons and version box). Main menu: 212 wide (was about 180, the switch's
+  width, over the reminder). A page whose rows or help come down beside the reminder (VR pages such as Recording): the
+  reminder steps aside on that page while the camera's preview shows (`reminderGivesWay`; decided once from its box on
+  that page, so it does not flicker), and the preview takes the corner above the switch, as wide as the reminder was.
+  With no reminder at all it is above the switch as before.
+- **Quick buttons** over the preview (`vr_spectator_preview_buttons`, tunable 1): 3rd Person (`vr_spectator_third`),
+  FOV (steps 70, 90, 110, 130, 150 of the one in use: third person's or the camera's), HUD (`vr_window_hud_spectator`)
+  and Clean (`vr_recording_clean`, Recording Mode); a light for the toggles, lit under the laser with a haptic tick, a
+  trigger press toggles (one row where the page leaves room, wrapping otherwise). OBS's start/stop is not repeated:
+  its row is already in the corner's column. `vr_spectator_preview_report`, `vr_mock_laser spec<n>` (0..3).
+- **Tests**: `Misc/quakevr/spectator_third_test.sh` 16/0 (off at the head; on 75.8 u out in the open, not in a wall, FOV
+  100; 300 back pulled in to 0.69 by the hall's wall, not in a wall; main menu: beside the reminder, 212 wide, four
+  buttons above it clear of the reminder; each button pressed by the laser; Recording page: the reminder steps aside,
+  the preview and its four buttons in its place). Pictures in the tree's scratch/specthird/ (window_third.png,
+  eye_main.png, eye_recording.png). tunables_test 15/0; bindpanel_test 39/0 (its stale "Quest 3: the left hand's X"
+  check, X unbound since noreloadbtn b9e8ff401, now checks Y and no callout for X; it failed 37/1 on origin/next
+  f2540d6ad too). reload 93/23 on the branch and on origin/next f2540d6ad alike (not this branch); agrunt_276 54/0 on
+  both (one 53/1 batched run on a busy machine, then 54/0 alone and batched). Scenario `spectator_third`.
+- Open: the preview's room on VR pages is the reminder's; the FOV steps are fixed; the camera has no auto shoulder swap.
+## Flamethrower right-click zoom; VR Start's lake-floor hole (branch agent/flamezoom, 2026-12-05)
+
+His flat-screen notes vrstart_2026-12-05_02-44-19 / 02-38-57.
+- **Zoom**: the right button's aim (vr_flatsight.cpp adsApplies) asked every gun for a sight line
+  (sightalign::alignable), the zoom-only ones (weapons.txt fsight_mode 1) too, which never use it. The AD flamethrower's
+  line is learnt from its mesh as it is held (sightalign::learnLine); a learn that found no mesh between the hand and the
+  muzzle gave up for the session, leaving the gun with no line, so no zoom (his session: grabbed from the toolgun's spawn;
+  not reproduced in the mock, where the learn succeeds). Now a zoom-only gun zooms without a line; and learnLine does not
+  give up while the hand and the muzzle are wholly off the gun's own length (the gun drawn elsewhere: a grab's catch).
+  Test flatzoom_test.sh part d: with vr_flat_sight_learn 0 (no line) the right button (+offhandattack) zooms the
+  flamethrower (fov 106 -> 59; before the fix it stayed 106) and the poison sprayer; parts a-c (shotgun ironsight, nailgun
+  zoom) unchanged: 12/0.
+- **Hole**: two neighbouring lake-floor triangles south-east of the pier (brushes 1004/1012 in the old .map, around
+  300 -1520 -240) were a hairline pair 0.02 units apart that terrain_mesh's hairline pass could not make coplanar (every
+  corner move made another hairline). qbsp 0.18.1 warned "New portal was clipped away" there, listed two faces in no leaf,
+  and bsp_holes.py found 22,520 missing-face hits on one plane over ~4 m of floor: the black wedge he saw. mapgeom.py
+  terrain_mesh `hair_apart` (default 0, off; vrstart 0.25): a hairline pair left is pushed that far apart instead (a
+  corner off the other's plane, never one on the water level). vrstart: 6 pairs pushed, 0 left; qbsp no warnings; the
+  focus ray test 0 holes; recompiled final with `--check 1000000`. vrtrailer (same terrain code) not rebuilt: off there.
 ## ropecut: a held cut rope hangs past the fist; a strung rope cut ahead of you falls with you (branch agent/ropecut, 2026-12-05)
 
 His VR notes 2026-12-05 03:00-03:05 (vrropes, vrropesdemo).
@@ -23711,7 +23937,66 @@ His decision ("Queue both"), three items, each its own commit.
   the shadow pass ran (6549 blades, 40 passes) and the contact pass drawn, no shader errors.
 - Open: the radius is from the lamp, not your feet; splitscreen: the first seat's torch's key only (ownsLight); no
   Quest run.
+- **After merging origin/next** (2314fec9c): test 95 unseeded 27/4 (fallstand: the hilt under the floor and you inside his box, as seed 2 before it; the re-grabbed pull-out): the outcome turns on how he falls (toward you or away), which the merge moved.
 
+## grassshade2: grass sounds only where grass grows; grass shadows from every light (experimental); Grass Shadows a menu setting (branch agent/grassshade2, 2026-12-05)
+
+His words (2026-12-05): rustles on vrfiringrange's metal ground though he disabled grass for it; "can we experimentally
+add an option to cast them from every dynamic light source and not just the flashlight?"; "Dynamic grass shadow toggle
+should go in the normal graphics settings, not in the advanced ones".
+- **Sounds on the metal floor: the cause.** vrfiringrange's only turf texture is wgrass1_1 (Auto, a grass name); its
+  walkways and floors (sfloor4_2 at z 17, tech04_1, sfloor3_2: never turf, his marks were not the issue) lie a few units
+  over the grass terrain, which runs on under them. grass::densityAt took any turf face whose plane at p was within
+  -6..`above` (12 for feet) under p: the face under the metal counted. Its blades are not grown there (their roots' leaf
+  is solid: the metal brush sits right on it), so nothing was drawn, only heard. Fix at the query (vr_grass.cpp
+  turfUncovered): the first world surface straight down from p (or just over the floor) to just under the turf must be a
+  turf texture's (physsound::surfaceOnSegment): a floor laid over turf, the 4 units of slack past a turf face's edge onto
+  another floor, a ledge between: silent. Burnt grass (burnmap::read) is 60% quieter (BURNT_SOUND_DROP; still a crunch).
+  Grout weeds, "never" marks, Grass Off, under water: silent as before.
+- **The sweep** (grass::sweepBareFloors, in vr_grass_sound_test): every up-facing world floor that is not turf, sampled
+  each 16 u (8 in from its edges), densityAt at the feet's and the others' reach: vrfiringrange 3782 spots, 3064 over turf
+  within 12 u (3361 within 20) that the old query called grassy, 0 now; e1m3 9328 spots, 0 and 0. And the turf's own
+  spots: vrfiringrange 3523 of 8062 silenced by the cover check, of those 21 with blades grown (an edge or two); e1m3 0 of
+  4810. vr_grass_sound_test vrfiringrange: 26/0 (rustles walking on its turf: 4 a second); e1m3 27/0. (On vrfiringrange
+  the widest flat turf face now picked lies by a grassy slope: the "hand over the tops" check is skipped there, noted.)
+  densityAt(p, above, cover = true): `false` is the old query (the sweep's count; the stand line prints both).
+- **Grass Shadows: Off / Flashlight / All Lights** (vr_grass_shadows, now an archived cvar, default 1 Flashlight as he
+  had it; Options > Display and Graphics, under Grass; the Tunables row is gone, Radius / Blades / Lights and Contact
+  Shading stay in Debug > Tunables > Grass). All Lights: vr_lighting.cpp pickGrassLights before the dlight loop: the
+  flashlight's spot tile always, then the shadowed dynamic lights (those with an atlas tile this frame) nearest you (the
+  light's distance less its radius), at most **vr_grass_shadow_lights** (4, a tunable, 0..32). grassShadow draws the
+  grass into each of the light's tiles: a spot light's one, a point light's cube faces (those viewVisible); drawShadow as
+  before (blades within vr_grass_shadow_radius of the light, every Nth by vr_grass_shadow_fraction) plus a per-tile
+  chunk cull (boxInView: the chunk's box cut to the radius, against the tile's frustum; a cube face draws about a
+  quarter of the chunks), the uniform block uploaded once a frame for every tile. Map lights' cached tiles: not (their
+  static world depth is cached; only dlights).
+- **Debug > Grass: Shadow Test Lights / Remove the Test Lights** (vr_grass_shadow_testlights [count 3] [radius 350]
+  [height 48] [ahead 140]): lasting warm point lights over the floor ahead, 96 u apart (vr_test_dlights' decay like an
+  explosion's: gone in half a second). vr_grass_shadow_bench [frames] [mode] times every tile's pass (a pool of 64
+  queries, summed a frame) and prints lights, tiles and blades a frame. vr_grass_info: the last frame's lights, tiles,
+  blades, chunks.
+- **Cost (PC, real clock, not low-impact; e1m3's grass room, vr_grass_shadow_bench 600 2):**
+
+  | lights (radius 350) | cap | blades | lights / tiles a frame | blades sent a frame | passes GPU | frame off -> on |
+  |---|---|---|---|---|---|---|
+  | 3 | 4 | 1 | 3 / 18 | 67.8k | 0.025 ms | 1.60 -> 1.80 ms |
+  | 6 | 4 | 1 | 4 / 24 | 93.3k | 0.031 ms | 2.62 -> 2.74 ms |
+  | 6 | 8 | 1 | 6 / 32 | 108.3k | 0.042 ms | 1.59 -> 1.90 ms |
+  | 6 | 8 | 0.5 | 6 / 32 | 54.1k | 0.033 ms | 1.63 -> 2.28 ms (noise) |
+
+  The GPU side is tiny on this PC; the frame's added time (0.1-0.3 ms, noisy) is the CPU's: a draw a chunk a tile. PC:
+  safe at the default cap 4. Quest: not measured; each light is up to 6 more passes of the heavy grass vertex shader
+  (the flashlight's estimate was 0.2-0.5 ms for one tile): Flashlight at most there, All Lights PC-only for now.
+- Screenshot: scratch/gs2_shadow_light_crop.png (e1m3, one test light just ahead: off | All Lights: blade shadows on the
+  walls, the grass darker where other blades shade it). 9.6% of pixels changed.
+- Tests: vr_grass_sound_test vrfiringrange 26/0, e1m3 27/0 (also multiview and -glescompat -glesclipcontrol, with All
+  Lights and 3 test lights: 3 lights, 18 tiles drawn, no shader errors); vr_grass_test 82/0 (All Lights + 3 test lights);
+  vr_grass_stream_test 6/0; vr_multiview_check 102/0; tunables_test 3/0 + 15/0; settings_page_test 23/0;
+  vr_menu_path_check maps/vrcalibration.map 0 missing; menu_paths.txt regenerated (it had none of the grass shadow rows).
+- Open: the checklist's "Turn on Grass Shadows (Flashlight) in Tunables" line is stale (now Options > Display and
+  Graphics > Grass Shadows: Flashlight). Brush-entity floors (a func_wall plate) over turf still rustle (the world's
+  surfaces only). Graphics presets do not set Grass Shadows. vr_test_dlights' lights decay at once (VR_TuneDlight's
+  explosion decay): not touched.
 ## grasshands: your hands, and what they hold, bend the grass (branch agent/grasshands, 2026-12-05)
 
 His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, or an empty hand, did not. Now
@@ -23776,3 +24061,40 @@ ropecut's lead: layRider lays the links above his lowest hand at dLow/sLow of th
   swing cap should stop it) and the free tail bunched on a surface (limitPieces runs before verlet::collide: collide's
   pushes can land points on one spot; a limit after collide, or collide keeping spacing); the boundary piece (the first
   free point limited against the last laid one). The test's drop-and-catch.
+## fallstick (6): while he goes down the hold puts no force on him; the blade capsule only then (branch agent/fallstick, 2026-12-05)
+
+The coordinator's round-6 calls: simplify instead of adding rules.
+- **No hold force while he goes down** (vr_embedhold.cpp VR_Embed_Spring, `collapsing`): for
+  `vr_embed_fall_collapse_time` (1.5 s) after a fall's stab takes him down, the hand's spring is taken off (ragdolltug 4)
+  and the hold counts as held (no yank, no strain): the collapse's push alone decides where he goes. The blade rides his
+  body and the hand is carried on it while the arm reaches (VR_Embed_HoldThink's reach rule, unchanged). When the window
+  ends the hold is taken afresh where hand and body are then (ragdolltug 12: no snap back; a first try that only zeroed
+  the force kept the old anchor and lifted him 8.7 u at the pull-out). `vr_embed_fall_collapse_hold` is gone (59 tunable
+  headers renumbered).
+- **Already down** (seed 3): a fall's stab into a grunt its own blow knocked down a frame earlier now gets the same push
+  away from the hilt (collapseWay / collapsePush shared with collapseUnder); before, his random knockdown's way could take
+  him onto you (you landed in his box, the hold lost).
+- **The capsule only in that window**: measured with `vr_embed_blade_collide 0` (seeds 0-2): the hilt still went under
+  (seed 2 -1.3 as he goes down; the re-grabbed pull-out -1.4 / -5.2), so it stays, but `vr_embed_blade_collide` is now
+  2 by default: a capsule only on a host in a fall-stab collapse while its window lasts (box3d::ragdollBladeWindow, set by
+  noteCollapse; dropped "off or its window over" after); 1 = any knocked-down/dead body as before, 0 = never. Its line can
+  press up to its radius into the floor under his falling chest (seen 1.8 u; the hilt 3.2 over): test 95 now allows
+  that (`capsuleSink`).
+- **Weight holds** (weightHolds, round 1's pull-out rule) only for a host a fall's stab took down (`felledByFall`): it
+  was what broke vr_embed_test 23's case 45 (the body round with the wrist, 32 deg) on any knocked-down host.
+- **Seed 1's hilt -3.6 before the re-grabbed pull-out**: gone (the hilt's lowest since the fall 5.7-14.2 on every seed).
+- **Test 95**: the regrab presses within 3 cm of the crouch's goal (`crouchNear`; the goal follows the hilt as he
+  settles: an exact match came too late). `vr_momentum_shots 1` takes screenshots at falltough's land, collapse, hold,
+  pull-out (review strip: qvr-kit/review/fallstick/strip.png; the mock's view looks ahead, so the body is mostly out of
+  frame in the last two).
+- **Results** (Release, fast mode): test 95 31/0 on unseeded and sv_random_seed 1, 2, 3, twice each before the
+  weightHolds gate and once after; the second run after it: seeds 1-3 31/0, unseeded 29/2 (the regrab took 92 frames,
+  the hand 10.9 u off the hold; the pull across dragged him 7.8 u, the hilt -0.5): the runs aren't identical (the rocket
+  case's blow differs at frame 29 between two runs of one build), so that path is flaky. vr_embed_test 23 (seed 2):
+  37/1, equal to clean origin/next a5ab6ea38 built and run the same way (both: FAIL case 41 only). vr_embed_test 11:
+  first run 120/15 on both with the same 15 FAIL lines (numbers a little apart); a second branch run 117/15 (case 36's
+  message differs: the test is not run-to-run stable). The hand stab's stagger (test 11's "a stab at 6/9 m/s staggers")
+  passes. Test 94 8/0; 96 (vrropesdemo) 4/0.
+- **Open**: test 95's regrab/pull-across path is flaky run to run (one in eight). A wider shot of the grunt would need
+  the test to turn the mock's head down.
+- **After merging origin/next** (849868ccb): test 95 seeds 1-3 31/0; unseeded 30/1 (the re-grabbed pull-out's hilt -0.3 u, after the capsule's window: the flaky path above).

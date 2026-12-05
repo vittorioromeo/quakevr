@@ -3344,6 +3344,11 @@ float qvr::menu::contentLeftBelow(float y)
     return menuui::contentColumn(x0, x1, y0, y1) && y < y1 ? za::fmin(x0, page) : page;
 }
 
+float qvr::menu::pageLeftBelow(float y)
+{
+    return pageContentLeftBelow(y);
+}
+
 namespace
 {
 

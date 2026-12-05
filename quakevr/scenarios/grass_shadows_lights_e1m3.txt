@@ -1,0 +1,9 @@
+title Grass shadows from every light: e1m3's dark grassy room, three test lights, Grass Shadows set to All Lights
+map e1m3
+god
+cmd setpos 492 -1247 -127 35 -90 0
+cvar vr_grass 1
+cvar vr_grass_shadows 2
+cmd vr_grass_shadow_testlights 3
+cmd impulse 9
+hint Three warm lights stand over the grass ahead: the blades cast shadows onto the floor, the walls and each other. Fire rockets over the grass: their light and their explosions' throw blade shadows too. Compare with Grass Shadows set to Flashlight (Options > Display and Graphics) and watch the fps.
