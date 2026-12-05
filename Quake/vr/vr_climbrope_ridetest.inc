@@ -11,6 +11,8 @@
 // apart on the part laid above his lowest hand (links into each other). Checks: the shortest piece never under
 // rideShortLeast of its rest, the laid part's links never closer than that, and the run did ride (grabs, frames on it).
 // The run sets vr_climb_stamina 0 (a minute's hanging would tire his grip off the chain) and gives it back at the end.
+// (chaincap) A swing that came near the over-the-top cap is checked to have slowed smoothly (capTrace: no step in its
+// vertical speed, the hard stop taking nothing); `captrace` prints each step there (angle, height under it, speed).
 // `off`: a rider's holds kept where they were taken along a slack rope (rideSlackKept, before the fix). The verdict line
 // `vr_chain_ride_test: N passed, M failed` ends it (-QuitOn).
 constexpr const char* rideTestName    = "vr_chain_ride_test";
@@ -27,6 +29,8 @@ constexpr int         rideDropWait    = 72 * 3; // frames a drop waits for that 
 constexpr float       rideDropBelow   = 120.f;  // units of chain under his lowest hand a drop needs
 constexpr int         rideCatchWait   = 36;     // frames a catch tries for
 constexpr int         rideDropClimbs  = 10;     // hands over before a drop, at most (rideDropBelow)
+constexpr float rideCapStepMost = 40.f; // (chaincap) units/s a step's vertical speed changes near the top cap, at most
+constexpr float rideCapStopMost = 10.f; // (chaincap) units/s the hard stop at the cap takes off, at most
 
 enum class RideStep
 {
@@ -312,8 +316,36 @@ void rideEnd(RideTest& t)
                      t.laidClosest,
                      rideShortLeast,
                      t.laidFrame));
-    rideSlackKept = false;
-    t.step        = RideStep::Off;
+    // (chaincap) the over-the-top cap: a swing that came near it slowed smoothly, never stopped at once
+    Con_Printf(
+        "%s: the top cap: %d swings into its last %.0f degrees (%d steps), the closest %.2f under it, the "
+        "largest speed step there %.1f units/s, the hard stop %d steps taking %.1f units/s at most (band %s, "
+        "soft %s)\n",
+        rideTestName,
+        capTrace.entries,
+        capTraceDeg,
+        capTrace.steps,
+        capTrace.nearest < 1e8f ? capTrace.nearest : -1.f,
+        capTrace.stepMost,
+        capTrace.stops,
+        capTrace.stopMost,
+        vr_rope_top_band.string,
+        vr_rope_top_soft.string);
+    if (!rideSlackKept && capTrace.entries > 0)
+    {
+        t.tally.check(capTrace.stopMost <= rideCapStopMost && capTrace.stepMost <= rideCapStepMost,
+                      rideTestName,
+                      va("near the top cap: the largest speed step %.1f (at most %.0f), the hard stop took %.1f "
+                         "(at most %.0f) units/s",
+                         capTrace.stepMost,
+                         rideCapStepMost,
+                         capTrace.stopMost,
+                         rideCapStopMost));
+    }
+    capTrace.on    = false;
+    capTrace.print = false;
+    rideSlackKept  = false;
+    t.step         = RideStep::Off;
     Cvar_Set("vr_climb_stamina", t.staminaWas);
     Con_Printf("%s: vr_climb_stamina given back: %s\n", rideTestName, vr_climb_stamina.string);
     t.tally.verdict(rideTestName);
@@ -528,6 +560,7 @@ void rideTestFrame()
         return;
     }
     t.total++;
+    capTrace.frame = t.total;
     t.stepFrames++;
     const bool holding = climb::ropeHands(pl) > 0;
     if (holding)
@@ -744,5 +777,12 @@ void rideTest_f()
     // and catches took no hold and the checks measured stamina, not the chain; ropecut4)
     q_strlcpy(rideTest.staminaWas, Cvar_VariableString("vr_climb_stamina"), sizeof(rideTest.staminaWas));
     Cvar_Set("vr_climb_stamina", "0");
+    // (chaincap) the over-the-top cap traced; `captrace` prints each step in its band
+    capTrace    = CapTrace{};
+    capTrace.on = true;
+    for (int i = 1; i < Cmd_Argc(); i++)
+    {
+        capTrace.print = capTrace.print || !q_strcasecmp(Cmd_Argv(i), "captrace");
+    }
     rideTest.step = RideStep::Place;
 }

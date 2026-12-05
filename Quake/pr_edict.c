@@ -2959,6 +2959,7 @@ void SaveData_Fill (savedata_t *save)
 	save->vrcoop = VR_SaveCoopLines (); // QVR: a coop game's per-player blocks (vr/vr_coopsave.cpp)
 	save->vrwet = VR_SaveWetLines (); // QVR: what is wet (vr/vr_drips.cpp)
 	save->vrpermanent = VR_SavePermanentLines (); // QVR: the map's permanent entities (vr/vr_permanent.cpp)
+	save->vrfx = VR_SaveFxLines (); // QVR: the grass's burns and cuts, the moss's, the cobwebs' damage (vr/vr_savefx.cpp)
 	// QVR END
 
 	/* determine buffer size */
@@ -3101,6 +3102,8 @@ void SaveData_WriteHeader (savedata_t *save)
 		fputs (save->vrwet, save->file); // QVR: // qvrwet lines: what is wet
 	if (save->vrpermanent)
 		fputs (save->vrpermanent, save->file); // QVR: // qvrperm and qvrperme lines: the map's permanent entities
+	if (save->vrfx)
+		fputs (save->vrfx, save->file); // QVR: // qvrfx and qvrf lines: the grass's, moss's and cobwebs' marks
 	// QVR END
 
 	ED_WriteGlobals (save);

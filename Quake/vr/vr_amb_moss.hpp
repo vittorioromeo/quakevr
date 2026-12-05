@@ -36,3 +36,25 @@ void burn(const glm::vec3& pos, float radius);
 [[nodiscard]] const char* pageLine(int line);
 
 } // namespace qvr::ambmoss
+
+#include "Zancle/Base/IntTypes.hpp"
+
+namespace qvr::savefx
+{
+struct Writer;
+struct Reader;
+} // namespace qvr::savefx
+
+namespace qvr::ambmoss
+{
+// savefx (vr_savefx.cpp): the burns kept for the map and the strands cut (kept for the map too: put back when their
+// chunk is grown again with the same strands) into a saved game, and back (the moss's draw, on the loaded map: `shift`
+// moves the saved cl.time to the loaded game's). loadFx false: the section was cut short.
+void saveFx(savefx::Writer& w);
+bool loadFx(savefx::Reader& r, float shift);
+// vr_savefx_test: a hash of the burns and cuts kept, the live strands drawn cut, and damage done round the live chunks
+// (`burns` burns at strands' roots, `cuts` strands cut through their middles; the number done).
+[[nodiscard]] za::U64 savedHash();
+[[nodiscard]] za::U32 cutStrandsLive();
+int                   testDamage(int burns, int cuts);
+} // namespace qvr::ambmoss

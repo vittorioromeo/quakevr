@@ -64,3 +64,23 @@ void                 cellUv(int cell, float u, float v, float out[2]);
 inline constexpr int CELL_SPECK = 3;
 
 } // namespace qvr::ambwebs
+
+namespace qvr::savefx
+{
+struct Writer;
+struct Reader;
+} // namespace qvr::savefx
+
+namespace qvr::ambwebs
+{
+// savefx (vr_savefx.cpp): every damaged web's damage (built or kept) into a saved game, by key; back into the kept list
+// (after the client's clear, before the loaded map's build: the build puts it back). `shift` moves the saved cl.time
+// to the loaded game's. loadFx false: the section was cut short.
+void saveFx(savefx::Writer& w);
+bool loadFx(savefx::Reader& r, float shift);
+// vr_savefx_test: a hash of the built webs' damage (keys, tears, burns, cut lines), the webs damaged, and damage done
+// to the `n` webs nearest `at` (torn, cut off its middle, cut through, burnt in turn; the number done).
+[[nodiscard]] za::U64 damageHash();
+[[nodiscard]] int     damagedCount();
+int                   testDamage(const glm::vec3& at, int n);
+} // namespace qvr::ambwebs

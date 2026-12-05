@@ -3414,6 +3414,8 @@ QVR_TUNABLE(vr_rope_braid_lay, "3.2") // ropetex: the strands' lay: a full turn 
 QVR_TUNABLE(vr_rope_braid_relief, "1.5") // ropetex: the strands' relief (0 flat, 1 round strands: the grooves between them as deep as a strand is wide)
 QVR_TUNABLE(vr_rope_braid_parallax, "1") // ropetex: 1 the strands' relief also shifts with the view (parallax: the grooves sink in), desktop GL only (the Quest: the bump alone); 0 off
 QVR_TUNABLE(vr_rope_braid_colour, "0.5") // ropetex: the strands' colour variation (each strand its own shade, fibres, dirt along it): 0 one colour, 1 strong
+QVR_TUNABLE(vr_rope_top_band, "25") // chaincap: degrees of a climber's swing under its over-the-top cap (a few units under the rope's top) over which his rise is slowed smoothly to nothing; 0: the hard stop at the cap (ropecut3)
+QVR_TUNABLE(vr_rope_top_soft, "1") // chaincap: the cap band's softness: his rise keeps speed ~ (room left)^(1/soft) (1: in proportion; lower: slowed sooner, lower in the band; over 2 the last of it is abrupt)
 
 // Combat > Other
 QVR_TUNABLE(vr_hit_player_fatten, "0") // units added to the radius of every part of a player's drawn body that shots and missiles meet (vr_hit_player_shape; single player too: a monster's shots meet his body, not the 24-wide box): 0 the exact body

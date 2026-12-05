@@ -25064,6 +25064,78 @@ gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashe
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
 
+## chaincap: the over-the-top swing cap eased, no stop at the top (branch agent/chaincap, 2026-12-05)
+
+Closes ropecut3's open item ("the cap is a hard height: a swing pumped right up to it stops rising abruptly").
+- **What** (vr_climbrope.cpp topEase, layRider): over the last `vr_rope_top_band` (tunable, 25) degrees of a rider's
+  swing under the cap (riderTopGap, 4 units under the chain's top), his upward speed is scaled each step by
+  exp(-k w v h / left) (`left` the height still under the cap, k = 1 / `vr_rope_top_soft` (tunable, 1; 0.25-4), w a
+  smoothstep across the band, so the resistance itself rises from nothing). His rise then goes as (left/band)^k: he
+  never reaches the cap, the slowing fades out at the top instead of jumping, and gravity takes him back. Falling,
+  or outside the band, nothing changes. Lower soft: slowed sooner, lower in the band; over 2 the last of it gets abrupt.
+  ropecut3's hard stop stays as the guard (the whole of it with band 0); `off` (rideSlackKept) skips both, as before.
+  Rows: Debug > Tunables, "Rope Swing Top Band" / "Rope Swing Top Softness".
+- **Trace and check** (vr_climbrope_ridetest.inc, capTrace): vr_chain_ride_test traces each rider step in the last 25
+  degrees under the cap (the same window whatever the band): the largest change of the vertical speed a step makes
+  beyond gravity's, and what the hard stop takes off; the summary line "the top cap: ..." and a check (when a swing came
+  near it): step <= 40 units/s, hard stop <= 10. `vr_chain_ride_test 1 60 captrace` prints every step (angle from
+  straight down, the cap's angle, height under the cap, vz, speed, step).
+- **Trace, seed 1** (the only seed whose swing reaches the top; frames ~991-1010, two steps a frame):
+  before (`tune vr_rope_top_band 0`): vz +475 at 64 degrees, +350 at 87.7 degrees 1.2 under the cap, then 0 in one
+  step at 88.2 degrees (the hard stop: 343.7 units/s taken off, step 344.1; the check FAILs);
+  after (25, 1): +475 at 64, +389 at 74, +311 at 78, +202 at 81.4, +103 at 83.9, +44 at 85.0, +5 at 85.4 (6.3 under
+  the cap), then falling; the steps rise 0.5 -> 16.7 (at 79.4 degrees) -> 0.1, the hard stop never used. Seed 1 7/0.
+- **Tests** (fast mode, mock VR): vr_chain_ride_test 60 s seeds 1/2/3: 7/0 (shortest 0.649, laid closest 1.711), 6/0
+  (0.900 / 2.000), 6/0 (0.902 / 1.904; seeds 2 and 3 never come near the cap, so no cap check); rope_climb_test.sh all
+  17 plays pass; mp_ropes 7/2 (the known "B sees them swing after the server's push"). vr_rope_touch_test 26/0 and
+  vr_rope_cut_test 27/0, twice each, on this branch and on clean origin/next 834c4da7a alike. (A first run gave 11/1
+  and 22/1 on both: its script had `wait99999;toggleconsole;quit` after the test command, and that wait holds the
+  command buffer the tests drive the mock through, so they stall: run them as `map vrropes;wait30;<test>` with -QuitOn.)
+- **Open**: the feel in VR (band 25, soft 1: he tops out ~85 degrees, a few units short of level); tune live in Debug > Tunables.
+## savefx: burnt and cut grass, moss burns and cuts, cobweb damage kept in saved games (branch agent/savefx, 2026-12-05)
+
+His words: "Yes please" to: burned and cut grass, moss and cobwebs aren't saved in savegames (after a load everything
+looked fresh). `Quake/vr/vr_savefx.{hpp,cpp}` (new), saveFx/loadFx in `vr_grassburn.cpp`, `vr_amb_moss.cpp`,
+`vr_amb_webs.cpp`; hooks in `pr_edict.c` (SaveData_Fill / SaveData_WriteHeader), `savedata.h`, `vr_progs.cpp`
+(VR_ReadSaveInfo, VR_OnLoadGame).
+- **How it rides**: as the permanent decals' marks do: comment lines after the save's header (COM_Parse skips them):
+  `// qvrfx 1 map <map> time <cl.time> n <bytes>`, then `// qvrf <base64>` lines (4000 characters each) of a blob of
+  sections (u8 tag, u32 length, the bytes; an unknown tag skipped): 1 grass (each burnt or cut chunk: cx, cy, which
+  layers, each layer's 1024 cells PackBits run-length coded; the lava edges' layer is the map's own, scanned again), 2
+  moss (the burns kept for the map: place, radius, time; the cut strands by chunk, the chunk's strand hash, index and share
+  left), 3 webs (each damaged web by key: the tear, the burn, gone, up to 4 cut lines with all their fields). Every save
+  goes through it: save, quicksave, autosaves (Host_Savegame). No level-change carry exists (a new map starts fresh, as
+  before). Nothing damaged: no lines.
+- **Load**: VR_ReadSaveInfo stages the blob; VR_OnLoadGame confirms it (a refused load never applies it; the load's own
+  SV_SpawnServer clear, VR_OnClearMemory's ClientState reset, comes in between and leaves it staged); the client's next
+  clear (CL_ParseServerInfo: the loaded map) arms it: a ClientState reset in the last phase (Settings, after the systems'
+  own clears) puts back the grass chunks and the webs (into the kept list: the map's build gives each web its damage by
+  key; webs already built get it at once); the moss takes its section when its draw indexes the loaded map (its own
+  new-map point). The map's name must match; the clear after that drops it. Times (cl.time) are moved by the loaded game's
+  clock less the save's (about 0: the save's time is restored), so a web torn long ago is still torn and settled.
+- **Old saves** (no lines) load as before: everything fresh. A cut-short blob: a console line, that part not kept.
+- **Moss cuts kept for the map** (new, needed to save them): a cut strand is recorded by chunk, index and the chunk's
+  strand hash, and put back when its chunk is grown again (it was lost when a chunk streamed away and back); a chunk
+  grown differently (a moss setting changed) drops its old cuts. Cleared with the burns (a new map, Moss Off).
+- **MP**: unchanged, client-local: a save holds the host's own view (a listen server's client); nothing is sent.
+- **Size and time** (e1m3, the test's heavy case: a rocket's burn plus 225 scattered blast circles over 2800 x 2800,
+  4358 grass cells cut in 41 rows of varied heights, 200 moss strands cut and 60 burns, 8 webs torn/cut/burnt (16 damaged webs
+  saved in all)): **45.8 KB** of lines (34.3 KB packed before base64) on a 677 KB save (+6.8%); written
+  in 0.3-0.6 ms (SaveData_Fill, the main thread), read 0.23-0.33 ms, put back 0.11 ms (the grass and webs; the moss's a
+  few us at its draw). Low-impact runs (his game was up): not exclusive timings. A real game's marks are far fewer.
+- **Debug > Ambient > Moss**: Saved Marks: Info (`vr_savefx_info`: the last save's bytes and ms, the last load's state and
+  ms), Saved Marks Test (`vr_savefx_test [map]`). menu_paths.txt regenerated (2 rows).
+- **Test** `vr_savefx_test [map]` (default e1m3; `-QuitOn "vr_savefx_test: [0-9]+ passed"`) 11/0: the map in and settled
+  (its signon, then 90 frames: the moss streamed, the webs built), god + notarget, burn and cut the grass, cut and burn
+  moss, tear/cut/burn webs; `save savefx_test 0` (the lines there); `save savefx_old 0` without the lines (an older
+  build's); e1m1: nothing burnt, cut or torn there; `load savefx_test`: the grass's burn/cut hash, the moss's kept
+  burns/cuts hash, the moss strands drawn cut (696 = 696), the webs' damage hash and count the same, the grass texture
+  equal to the store; `load savefx_old`: fresh (the map's own start state). The saves land in the tree's quakevr/.
+  Also: vr_grass_burn_test 13/0, vr_grass_cut_test 20/0, vr_moss_test 24/0, vr_amb_webs_test 29/0.
+  saveload_test.sh: 0/6, the same on origin/next 3241abbbc (built and run here: its QC check "the waterdrips scene not
+  placed" times out before any save: the scene's armed grunts or shotgun check), not this change's.
+- **Checklist scene** savefx_e1m3 (e1m3's grassy room, every weapon, god, notarget).
+- Open: a burn or cut made by another client in MP is not in the host's save (as before: client-local).
 ## revfingers: the hand opens while the revolver spins (branch agent/revfingers, 2026-12-05)
 
 His request (revspin's open item): during the revolver spin the fingers stayed curled round a grip that wasn't there.
