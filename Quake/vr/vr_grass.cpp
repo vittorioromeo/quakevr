@@ -10,6 +10,7 @@
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -352,7 +353,9 @@ struct GrassState
     float     walkerLeft{0.f}; // seconds it walks on (0: none)
 
     int                 uboFrame{-1};
-    int                 uboShadowPass{-1}; // lighting::shadowPasses() its dynamic lights' slots were filled at
+    int                 uboShadowPass{-1};     // lighting::shadowPasses() its dynamic lights' slots were filled at
+    int                 slotRefills{0};        // ... filled again for a later view (vr_grass_info)
+    int                 slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
     GrassUbo            ubo{};
     int                 lastSplats{0}; // the bend map's shapes splatted the last frame
     int                 lastActiveImpulses{0};
@@ -2616,6 +2619,11 @@ void groutMask_f()
 void info_f()
 {
     ensureWhole(); // (the whole map's counts: grown on the CPU once a build)
+    Con_Printf(
+        "vr_grass_info: dynamic lights' shadow slots filled again for a view after another seat's shadow pass: %d "
+        "times, %d with other slots\n",
+        state.slotRefills,
+        state.slotRefillsChanged);
     {
         const StreamStats& s = state.stream;
         Con_Printf(
@@ -6435,7 +6443,11 @@ void draw()
     }
     else if (state.uboShadowPass != lighting::shadowPasses())
     {
-        fillDlights(state.ubo); // another seat's shadow pass since (its lights, its tiles)
+        // another seat's shadow pass since (its lights, its tiles)
+        const GrassUbo before = state.ubo;
+        fillDlights(state.ubo);
+        ++state.slotRefills;
+        state.slotRefillsChanged += ZA_MEMCMP(&before, &state.ubo, sizeof(before)) != 0 ? 1 : 0;
     }
 
     GLuint  uboBuf = 0;
