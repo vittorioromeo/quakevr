@@ -908,6 +908,9 @@ int aaRowsState()
         toggle("Parallax Mapping", "vr_parallax")
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
         grassRow(),
+        // (ambient life effects, his request 2026-12-05: one row each, Off / Low / Medium / High)
+        header("Ambient"),
+        mossRow(),
         row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }
@@ -922,6 +925,17 @@ int aaRowsState()
             "3D grass blades on mossy and grassy floors (kelp under water) that bend round you, monsters, wind and "
             "blasts. Low: simple blades; Medium: curved; High: smoother curves. Off on the Quest as shipped. More: "
             "Advanced Settings > Graphics > Grass.");
+}
+
+// Hanging Moss (ambmoss, vr_amb_moss.cpp): Off / Low / Medium / High on vr_moss; its details on Debug > Tunables >
+// Graphics > Ambient > Moss.
+[[nodiscard]] Item mossRow()
+{
+    return cycle("Hanging Moss", vr_moss, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+        .help(
+            "Strands of moss and roots hanging under ledges, ceilings, arches and beams of rock, brick, wood and "
+            "dirt. They sway in the wind, part round you and monsters, a blade cuts them and fire burns them. Low, "
+            "Medium, High: more of them, longer, farther. Off on the Quest as shipped.");
 }
 
 [[nodiscard]] za::Vector<Item> grassDetailRows()

@@ -4,6 +4,7 @@
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grassburn.hpp"
+#include "vr_grasssurf.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -5999,6 +6000,31 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
     ++shadowPass.passes;
     return blades;
 }
+
+// ambmoss: the face helpers above, read-only, for the effects grown on other faces (vr_grasssurf.hpp).
+namespace surf
+{
+const texture_t* texture(const qmodel_t* model, const msurface_t* s)
+{
+    return surfaceTexture(model, s);
+}
+glm::vec3 outwardNormal(const msurface_t* s)
+{
+    return surfaceOutwardNormal(s);
+}
+void polygon(const qmodel_t* model, const msurface_t* s, za::Vector<glm::vec3>& out)
+{
+    extractSurfacePoly(model, s, out);
+}
+bool texel(const qmodel_t* model, const msurface_t* s, const glm::vec3& pos, glm::vec3& rgb)
+{
+    return sampleSurfaceTexel(model, s, pos, rgb);
+}
+glm::vec3 light(const msurface_t* s, const glm::vec3& pos, za::U16 styles[4])
+{
+    return sampleSurfaceLightmap(s, pos, styles);
+}
+} // namespace surf
 
 } // namespace qvr::grass
 

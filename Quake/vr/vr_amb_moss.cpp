@@ -1,0 +1,2304 @@
+// vr_amb_moss.cpp -- hanging moss and roots (ambmoss): see vr_amb_moss.hpp.
+
+#include "vr_amb_moss.hpp"
+#include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Pow.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/String/String.hpp"
+#include <glm/geometric.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include "q_stdinc.h"
+#include "q_ctype.h"
+#include "client.h"
+#include "cmd.h"
+#include "common.h"
+#include "console.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "host.h"
+#include "keys.h"
+#include "zone.h"
+#include "render.h"
+#include "sys.h"
+#include "cvars/vr_cvars_grass.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
+#include "tunables/vr_tunables_grass.hpp"
+#include "tunables/vr_tunables_moss.hpp"
+#include "vr_api_render.h"
+#include "vr_box3d.hpp"
+#include "vr_debris.hpp"
+#include "vr_files.hpp"
+#include "vr_geom_closest.hpp"
+#include "vr_grasshands.hpp"
+#include "vr_grasssurf.hpp"
+#include "vr_hand.hpp"
+#include "vr_hands.hpp"
+#include "vr_main.hpp"
+#include "vr_physsound.hpp"
+#include "vr_profile.hpp"
+#include "vr_testkit.hpp"
+#include "vr_weapons.hpp"
+
+namespace qvr::ambmoss
+{
+namespace
+{
+
+constexpr float CHUNK         = 256.f;  // units a chunk across (the grass's)
+constexpr float MIN_DOWN      = -0.35f; // a face looking down at least this much (its outward normal's z at most)
+constexpr float STREAM_MARGIN = 128.f;  // chunks grown this far past the draw distance (freed a chunk farther)
+constexpr float STREAM_NOW    = 384.f;  // chunks this near the view grown at once, whatever the budget (a teleport)
+constexpr int   MOSS_PUSHERS  = 24;     // gl_shaders.h MOSS_MAX_PUSHERS
+constexpr int   MOSS_DLIGHTS  = 8;      // gl_shaders.h MOSS_MAX_DLIGHTS
+constexpr int   MAX_BURNS     = 512;    // burns kept for the map (the oldest dropped)
+constexpr int   MAX_PIECES    = 48;     // cut pieces falling at once
+constexpr int   HAND_POINTS   = 10;
+constexpr float FLAME_TICK    = 0.1f; // seconds between the flames' burns
+constexpr float PIECE_LIE     = 5.f;  // seconds a fallen piece lies before it shrinks away
+
+// The levels (vr_moss 1..3): density, length, draw distance, ribbon segments.
+constexpr float LEVEL_DENSITY[3]  = {0.5f, 1.f, 1.6f};
+constexpr float LEVEL_LENGTH[3]   = {0.75f, 1.f, 1.25f};
+constexpr float LEVEL_DISTANCE[3] = {500.f, 800.f, 1200.f};
+constexpr int   LEVEL_SEGMENTS[3] = {3, 4, 5};
+
+// Quake's dark moss green and a root's brown (before the face's light).
+constexpr glm::vec3 MOSS_GREEN{0.15f, 0.19f, 0.07f};
+constexpr glm::vec3 ROOT_BROWN{0.19f, 0.13f, 0.075f};
+
+// A strand: 72 bytes, moss_vertex_shader's 5 instanced attributes.
+struct MossInstance
+{
+    glm::vec4 rootLen{0.f};              // xyz root, w length
+    glm::vec4 lightWidth{0.f};           // rgb baked light, w half width
+    glm::vec4 colorSeed{0.f};            // rgb colour, a kind + seed
+    glm::vec4 state{1.f, 0.f, 0.f, 0.f}; // x share left (cut), y burn, z when burnt, w a piece's tilt
+    za::U16   styles[4]{};
+};
+constexpr GLuint ATTRIBS = 5;
+
+enum class Kind : za::U8
+{
+    Auto,
+    Moss,
+    Roots,
+    Both,
+    Never,
+};
+constexpr const char* KIND_NAMES[5] = {"auto", "moss", "roots", "both", "never"};
+
+// A line of quakevr/ambient_moss.txt: a texture name or pattern ('*' any run, '?' one character), its kind and scales.
+struct Mark
+{
+    char  pattern[32]{};
+    Kind  kind{Kind::Auto};
+    float density{1.f};
+    float length{1.f};
+};
+
+// A texture's kind as this map resolved it.
+struct TextureKind
+{
+    const texture_t* tex{nullptr};
+    bool             grows{false};
+    float            rootShare{0.f};
+    float            density{1.f};
+    float            length{1.f};
+    const char*      why{""};
+    za::U32          faces{0};
+};
+
+struct Face
+{
+    int                   surf{0};
+    int                   kind{-1}; // state.kinds
+    glm::vec3             n{0.f};
+    float                 dist{0.f};
+    float                 wind{1.f}; // (the polygon's winding about n: +1 or -1)
+    za::U32               seed{0};
+    float                 area{0.f};
+    glm::vec2             lo{0.f}, hi{0.f};
+    za::Vector<glm::vec3> poly;
+    za::Vector<float>     lip; // per edge: 0 not a lip, else its weight (1 open air past it, 0.5 a wall)
+};
+
+struct ChunkKey
+{
+    za::I32 cx{0};
+    za::I32 cy{0};
+    bool    operator==(const ChunkKey&) const = default;
+};
+struct ChunkKeyHash
+{
+    [[nodiscard]] za::U64 operator()(const ChunkKey& k) const
+    {
+        const za::U64 a = static_cast<za::U64>(static_cast<za::U32>(k.cx));
+        const za::U64 b = static_cast<za::U64>(static_cast<za::U32>(k.cy));
+        return (a * 0x9E3779B97F4A7C15ull) ^ (b * 0xBF58476D1CE4E5B9ull);
+    }
+};
+
+struct Chunk
+{
+    ChunkKey                 key;
+    GLuint                   vbo{0};
+    glm::vec3                mins{1e9f}, maxs{-1e9f};
+    za::Vector<MossInstance> strands; // (the CPU copy: cuts and burns change it)
+    za::U64                  hash{0};
+};
+
+struct Burn
+{
+    glm::vec3 pos{0.f};
+    float     radius{0.f};
+    float     time{0.f};
+};
+
+struct Piece
+{
+    MossInstance inst;
+    glm::vec3    vel{0.f};
+    float        spin{0.f};
+    float        floorZ{-1e9f};
+    float        lying{-1.f}; // seconds since it landed (< 0: falling)
+};
+
+struct alignas(16) Ubo
+{
+    glm::vec4 p0, p1, p2, p3;
+    glm::vec4 pusher[MOSS_PUSHERS];
+    glm::vec4 pusherB[MOSS_PUSHERS];
+    glm::vec4 dlPos[MOSS_DLIGHTS];
+    glm::vec4 dlColor[MOSS_DLIGHTS];
+    glm::vec4 dlSpot[MOSS_DLIGHTS];
+    glm::vec4 styles[MAX_LIGHTSTYLES / 4];
+};
+
+// What a build grows (read once a build).
+struct Shape
+{
+    int   level{-1};
+    float density{0.f}, length{0.f}, spacing{0.f}, edge{0.f}, inner{0.f}, roots{0.f}, width{0.f}, green{0.f};
+    int   chunkMax{0};
+    int   marksGen{0};
+    bool  operator==(const Shape&) const = default;
+};
+
+struct Stats
+{
+    za::U32 lips{0};
+    za::U32 grown{0}, freed{0};
+    double  streamMs{0.0}, mostStreamMs{0.0}, updateMs{0.0}, drawMs{0.0};
+    za::U32 drawnChunks{0}, drawnStrands{0};
+    za::U32 pushers{0};
+    za::U32 cuts{0}, burnt{0}, uploads{0};
+    za::U32 draws{0}; // (draw calls made, the test's Off check)
+};
+
+struct Aim
+{
+    bool valid{false};
+    char name[32]{};
+    int  frame{-1};
+};
+
+struct State
+{
+    const qmodel_t*                                                           model{nullptr};
+    int                                                                       worldGen{-1};
+    char                                                                      mapName[64]{};
+    Shape                                                                     shape;
+    za::Vector<TextureKind>                                                   kinds;
+    za::Vector<Face>                                                          faces;
+    ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash> chunkFaces;
+    ankerl::unordered_dense::map<ChunkKey, za::U32, ChunkKeyHash>             live; // state.chunks index
+    za::Vector<Chunk>                                                         chunks;
+    za::Vector<Mark>                                                          marks;
+    bool                                                                      marksLoaded{false};
+    int                                                                       marksGen{0};
+    za::Vector<Burn>                                                          burns;
+    double                                                                    nextFlame{0.0};
+    Piece                                                                     pieces[MAX_PIECES];
+    int                                                                       pieceCount{0};
+    Ubo                                                                       ubo{};
+    int                                                                       updateFrame{-1};
+    int                                                                       streamFrame{-1};
+    double                                                                    lastTime{0.0};
+    za::U32                                                                   liveStrands{0};
+    Stats                                                                     stats;
+    Aim                                                                       aim;
+    bool                                                                      streamAll{false};
+    // vr_moss_bench and the test's draw probe
+    GLuint gpuQuery{0};
+    bool   gpuPending{false};
+    double gpuMs{0.0};
+    int    gpuSamples{0};
+    GLuint anyQuery{0};
+    int    probeFrames{0};
+    bool   probeSeen{false};
+    // grow scratch
+    za::Vector<MossInstance> grow;
+    za::Vector<int>          growFace; // (the test: each strand's face)
+    bool                     keepFaces{false};
+};
+
+// seat-shared: the moss is the world's (one per client, as the grass).
+State state;
+
+// ---- small helpers ----------------------------------------------------------------------------------------------
+
+[[nodiscard]] za::U32 hashU32(za::U32 x)
+{
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+[[nodiscard]] float unit(const za::U32 h)
+{
+    return static_cast<float>(h & 0xffffffu) * (1.f / 16777216.f);
+}
+
+[[nodiscard]] int levelIndex()
+{
+    return za::clamp(static_cast<int>(vr_moss.value), 1, 3) - 1;
+}
+
+[[nodiscard]] float drawDistance()
+{
+    return LEVEL_DISTANCE[levelIndex()] * za::clamp(vr_moss_distance.value, 0.2f, 4.f);
+}
+
+[[nodiscard]] ChunkKey chunkOf(const float x, const float y)
+{
+    return ChunkKey{static_cast<za::I32>(za::floor(x / CHUNK)), static_cast<za::I32>(za::floor(y / CHUNK))};
+}
+
+[[nodiscard]] int contentsAt(const glm::vec3& p)
+{
+    vec3_t         v{p.x, p.y, p.z};
+    const mleaf_t* leaf = Mod_PointInLeaf(v, const_cast<qmodel_t*>(state.model));
+    return leaf ? leaf->contents : CONTENTS_SOLID;
+}
+
+[[nodiscard]] bool openAir(const glm::vec3& p)
+{
+    return contentsAt(p) == CONTENTS_EMPTY;
+}
+
+[[nodiscard]] bool patternMatch(const char* pat, const char* s)
+{
+    for (;; ++pat, ++s)
+    {
+        if (*pat == '*')
+        {
+            while (*pat == '*')
+            {
+                ++pat;
+            }
+            if (!*pat)
+            {
+                return true;
+            }
+            for (; *s; ++s)
+            {
+                if (patternMatch(pat, s))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        const char a = static_cast<char>(q_tolower(*pat));
+        const char b = static_cast<char>(q_tolower(*s));
+        if (!a)
+        {
+            return !b;
+        }
+        if (!b || (a != '?' && a != b))
+        {
+            return false;
+        }
+    }
+}
+
+// ---- the marks file (quakevr/ambient_moss.txt) ------------------------------------------------------------------
+
+constexpr const char* MARKS_FILE = "ambient_moss.txt";
+
+void marksLoad()
+{
+    state.marks.clear();
+    state.marksLoaded = true;
+    ++state.marksGen;
+    char* data = reinterpret_cast<char*>(COM_LoadMallocFile(MARKS_FILE, nullptr));
+    if (!data)
+    {
+        Con_DPrintf("moss: no %s (Auto for every texture)\n", MARKS_FILE);
+        return;
+    }
+    int lineNo = 0;
+    files::forLines(za::StringView{data},
+                    [&](const za::StringView line)
+    {
+        ++lineNo;
+        files::Words words{line};
+        za::String   name, kind;
+        if (!words.next(name) || name.cStr()[0] == '#' || !words.next(kind))
+        {
+            return;
+        }
+        Mark m{};
+        q_strlcpy(m.pattern, name.cStr(), sizeof(m.pattern));
+        bool known = false;
+        for (int k = 0; k < 5; ++k)
+        {
+            if (!q_strcasecmp(kind.cStr(), KIND_NAMES[k]))
+            {
+                m.kind = static_cast<Kind>(k);
+                known  = true;
+            }
+        }
+        if (!known)
+        {
+            Con_Warning("%s:%d: %s is not auto, moss, roots, both or never\n", MARKS_FILE, lineNo, kind.cStr());
+            return;
+        }
+        za::String key;
+        float      value = 0.f;
+        while (words.next(key) && words.next(value))
+        {
+            if (!q_strcasecmp(key.cStr(), "density"))
+            {
+                m.density = za::clamp(value, 0.f, 10.f);
+            }
+            else if (!q_strcasecmp(key.cStr(), "length"))
+            {
+                m.length = za::clamp(value, 0.1f, 5.f);
+            }
+        }
+        state.marks.pushBack(m);
+    });
+    free(data);
+    Con_DPrintf("moss: %d texture marks from %s\n", static_cast<int>(state.marks.size()), MARKS_FILE);
+}
+
+[[nodiscard]] const Mark* markFor(const char* tex)
+{
+    if (!state.marksLoaded)
+    {
+        marksLoad();
+    }
+    // (an exact name first, then the first pattern that matches, in the file's order)
+    for (const Mark& m : state.marks)
+    {
+        if (!q_strcasecmp(m.pattern, tex))
+        {
+            return &m;
+        }
+    }
+    for (const Mark& m : state.marks)
+    {
+        if (patternMatch(m.pattern, tex))
+        {
+            return &m;
+        }
+    }
+    return nullptr;
+}
+
+// What grows under a texture: its mark, else Auto (the debris's material of its name).
+[[nodiscard]] TextureKind resolveKind(const texture_t* tx)
+{
+    TextureKind k{};
+    k.tex      = tx;
+    Kind  kind = Kind::Auto;
+    float dens = 1.f, len = 1.f;
+    if (const Mark* m = markFor(tx->name))
+    {
+        kind  = m->kind;
+        dens  = m->density;
+        len   = m->length;
+        k.why = "its mark";
+    }
+    if (kind == Kind::Auto)
+    {
+        switch (debris::materialOf(tx->name))
+        {
+            case debris::Material::Natural:
+                kind = Kind::Roots, k.rootShare = 0.6f, k.why = "Auto: natural";
+                break;
+            case debris::Material::Fieldstone:
+                kind = Kind::Both, k.rootShare = 0.3f, k.why = "Auto: fieldstone";
+                break;
+            case debris::Material::Masonry:
+                kind = Kind::Moss, k.rootShare = 0.12f, k.why = "Auto: masonry";
+                break;
+            case debris::Material::Brick:
+                kind = Kind::Moss, k.rootShare = 0.08f, k.why = "Auto: brick";
+                break;
+            case debris::Material::Wood:
+                kind = Kind::Both, k.rootShare = 0.25f, k.why = "Auto: wood";
+                break;
+            default:
+                kind = Kind::Never, k.why = "Auto: not rock, brick, wood or dirt";
+                break;
+        }
+    }
+    else
+    {
+        k.rootShare = kind == Kind::Moss ? 0.1f : kind == Kind::Roots ? 0.85f : 0.45f;
+    }
+    k.grows   = kind != Kind::Never && dens > 0.f;
+    k.density = dens;
+    k.length  = len;
+    return k;
+}
+
+[[nodiscard]] int kindIndex(const texture_t* tx)
+{
+    for (za::SizeT i = 0; i < state.kinds.size(); ++i)
+    {
+        if (state.kinds[i].tex == tx)
+        {
+            return static_cast<int>(i);
+        }
+    }
+    state.kinds.pushBack(resolveKind(tx));
+    return static_cast<int>(state.kinds.size() - 1);
+}
+
+// ---- the index: the faces looking down and their lips -----------------------------------------------------------
+
+[[nodiscard]] bool insidePoly(const Face& f, const glm::vec3& p, const float margin)
+{
+    const za::SizeT n = f.poly.size();
+    for (za::SizeT i = 0; i < n; ++i)
+    {
+        const glm::vec3& a  = f.poly[i];
+        const glm::vec3& b  = f.poly[(i + 1) % n];
+        const glm::vec3  e  = b - a;
+        const glm::vec3  in = glm::cross(f.n, e) * f.wind; // (inward, in the plane)
+        const float      l  = glm::length(in);
+        if (l < 1e-4f)
+        {
+            continue;
+        }
+        if (glm::dot(in / l, p - a) < margin)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+[[nodiscard]] Shape currentShape()
+{
+    Shape s;
+    s.level    = levelIndex();
+    s.density  = vr_moss_density.value;
+    s.length   = vr_moss_length.value;
+    s.spacing  = vr_moss_spacing.value;
+    s.edge     = vr_moss_edge.value;
+    s.inner    = vr_moss_inner.value;
+    s.roots    = vr_moss_roots.value;
+    s.width    = vr_moss_width.value;
+    s.green    = vr_moss_green.value;
+    s.chunkMax = static_cast<int>(vr_moss_chunk_max.value);
+    s.marksGen = state.marksGen;
+    return s;
+}
+
+void releaseChunk(Chunk& c)
+{
+    if (c.vbo)
+    {
+        GL_DeleteBuffer(c.vbo);
+        c.vbo = 0;
+    }
+}
+
+void releaseAll()
+{
+    for (Chunk& c : state.chunks)
+    {
+        releaseChunk(c);
+    }
+    state.chunks.clear();
+    state.live.clear();
+    state.liveStrands = 0;
+    state.pieceCount  = 0;
+}
+
+void indexWorld(const qmodel_t* model)
+{
+    releaseAll();
+    state.faces.clear();
+    state.kinds.clear();
+    state.chunkFaces.clear();
+    state.stats    = Stats{};
+    state.model    = model;
+    state.worldGen = worldGeneration();
+    q_strlcpy(state.mapName, cl.mapname, sizeof(state.mapName));
+    state.shape     = currentShape();
+    state.streamAll = true;
+    const double t0 = Sys_DoubleTime();
+
+    const za::U32 mapSeed = static_cast<za::U32>(debris::hashString(state.mapName));
+    // Same-plane faces (a plane and its side): an edge whose far side is inside another of them is not a lip.
+    ankerl::unordered_dense::map<za::U32, za::Vector<za::U32>> byPlane;
+    const int                                                  firstSurf = za::max(model->firstmodelsurface, 0);
+    const int lastSurf = za::min(firstSurf + model->nummodelsurfaces, model->numsurfaces);
+    for (int i = firstSurf; i < lastSurf; ++i)
+    {
+        const msurface_t* s = &model->surfaces[i];
+        if (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWTILED | SURF_DRAWBACKGROUND) || !s->plane)
+        {
+            continue;
+        }
+        const texture_t* tx = grass::surf::texture(model, s);
+        if (!tx || tx->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(tx->type) || tx->type == TEXTYPE_CUTOUT)
+        {
+            continue;
+        }
+        const glm::vec3 n = grass::surf::outwardNormal(s);
+        if (n.z > MIN_DOWN)
+        {
+            continue;
+        }
+        const int ki = kindIndex(tx);
+        if (!state.kinds[static_cast<za::SizeT>(ki)].grows)
+        {
+            continue;
+        }
+        Face f;
+        f.surf = i;
+        f.kind = ki;
+        f.n    = n;
+        grass::surf::polygon(model, s, f.poly);
+        if (f.poly.size() < 3)
+        {
+            continue;
+        }
+        glm::vec3 cr{0.f};
+        for (za::SizeT v = 1; v + 1 < f.poly.size(); ++v)
+        {
+            cr += glm::cross(f.poly[v] - f.poly[0], f.poly[v + 1] - f.poly[0]);
+        }
+        f.area = 0.5f * glm::length(cr);
+        if (f.area < 8.f)
+        {
+            continue;
+        }
+        f.wind = glm::dot(cr, n) >= 0.f ? 1.f : -1.f;
+        f.dist = glm::dot(n, f.poly[0]);
+        f.lo   = glm::vec2{1e30f};
+        f.hi   = glm::vec2{-1e30f};
+        for (const glm::vec3& p : f.poly)
+        {
+            f.lo = glm::min(f.lo, glm::vec2{p});
+            f.hi = glm::max(f.hi, glm::vec2{p});
+        }
+        const za::U32 planeKey = static_cast<za::U32>(s->plane - model->planes) * 2u +
+                                 ((s->flags & SURF_PLANEBACK) ? 1u : 0u);
+        f.seed = hashU32(mapSeed ^ static_cast<za::U32>(debris::hashString(tx->name)) ^
+                         hashU32(planeKey + 0x9e3779b9u) ^ hashU32(static_cast<za::U32>(i) * 0x85ebca6bu));
+        ++state.kinds[static_cast<za::SizeT>(ki)].faces;
+        byPlane[planeKey].pushBack(static_cast<za::U32>(state.faces.size()));
+        state.faces.pushBack(static_cast<Face&&>(f));
+    }
+    // Lips: past the edge's middle (2 units out, just under the face), no other face of its plane; open air there: a
+    // ledge's lip (1), else a wall the face meets (0.5)
+    for (auto& [planeKey, list] : byPlane)
+    {
+        for (const za::U32 fi : list)
+        {
+            Face&           f = state.faces[fi];
+            const za::SizeT n = f.poly.size();
+            f.lip.resize(n);
+            for (za::SizeT e = 0; e < n; ++e)
+            {
+                const glm::vec3 a   = f.poly[e];
+                const glm::vec3 b   = f.poly[(e + 1) % n];
+                glm::vec3       out = -glm::cross(f.n, b - a) * f.wind;
+                const float     l   = glm::length(out);
+                f.lip[e]            = 0.f;
+                if (l < 1e-4f || glm::length(b - a) < 2.f)
+                {
+                    continue;
+                }
+                out /= l;
+                const glm::vec3 past    = (a + b) * 0.5f + out * 2.f;
+                bool            covered = false;
+                for (const za::U32 gi : list)
+                {
+                    if (gi != fi && insidePoly(state.faces[gi], past, -0.25f))
+                    {
+                        covered = true;
+                        break;
+                    }
+                }
+                if (covered)
+                {
+                    continue;
+                }
+                f.lip[e] = openAir(past + f.n * 1.5f) ? 1.f : 0.5f;
+                ++state.stats.lips;
+            }
+        }
+    }
+    for (za::SizeT fi = 0; fi < state.faces.size(); ++fi)
+    {
+        const Face&    f = state.faces[fi];
+        const ChunkKey a = chunkOf(f.lo.x, f.lo.y);
+        const ChunkKey b = chunkOf(f.hi.x, f.hi.y);
+        for (za::I32 cy = a.cy; cy <= b.cy; ++cy)
+        {
+            for (za::I32 cx = a.cx; cx <= b.cx; ++cx)
+            {
+                state.chunkFaces[ChunkKey{cx, cy}].pushBack(static_cast<za::U32>(fi));
+            }
+        }
+    }
+    Con_DPrintf("moss: %s: %d faces looking down, %u lips, %d chunks (%.1f ms)\n",
+                state.mapName,
+                static_cast<int>(state.faces.size()),
+                state.stats.lips,
+                static_cast<int>(state.chunkFaces.size()),
+                (Sys_DoubleTime() - t0) * 1000.0);
+}
+
+// ---- growing a chunk ---------------------------------------------------------------------------------------------
+
+// The burn a strand gets from burn `b` (0..1): full within 60% of its reach of the strand's line, none past it.
+[[nodiscard]] float burnOf(const MossInstance& s, const Burn& b)
+{
+    const glm::vec3 root{s.rootLen};
+    const float     len = s.rootLen.w * s.state.x;
+    const float     z   = za::clamp(b.pos.z, root.z - len, root.z);
+    const glm::vec3 d   = b.pos - glm::vec3{root.x, root.y, z};
+    const float     dl  = glm::length(d);
+    if (dl >= b.radius)
+    {
+        return 0.f;
+    }
+    return za::clamp((b.radius - dl) / (b.radius * 0.4f), 0.f, 1.f);
+}
+
+// The burns on a strand; true if it changed.
+bool applyBurn(MossInstance& s, const Burn& b)
+{
+    const float v = burnOf(s, b);
+    if (v <= s.state.y + 0.01f)
+    {
+        return false;
+    }
+    s.state.y = v;
+    s.state.z = b.time;
+    return true;
+}
+
+// A clump at `c` on face `f` (its own hash `h`): strands round it, each checked against what is under it.
+void growClump(const Face& f, const int fi, const glm::vec3& c, za::U32 h, const za::U32 room, za::Vector<MossInstance>& out)
+{
+    const TextureKind& tk     = state.kinds[static_cast<za::SizeT>(f.kind)];
+    const Shape&       sh     = state.shape;
+    const msurface_t*  s      = &state.model->surfaces[f.surf];
+    const float        roots  = za::clamp(tk.rootShare * za::clamp(sh.roots, 0.f, 10.f), 0.f, 1.f);
+    const bool         isRoot = unit(h = hashU32(h + 1u)) < roots;
+    const float        lenMul = LEVEL_LENGTH[sh.level] * za::clamp(sh.length, 0.1f, 4.f) * tk.length;
+    const int          count  = isRoot ? 1 + static_cast<int>(unit(h = hashU32(h + 2u)) * 2.99f)
+                                       : 3 + static_cast<int>(unit(h = hashU32(h + 3u)) * 5.99f);
+    // (the clump's spread in the face's plane)
+    const glm::vec3 u = glm::normalize(
+        glm::cross(f.n, za::fabs(f.n.x) < 0.9f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f}));
+    const glm::vec3 v = glm::cross(f.n, u);
+    glm::vec3       texRgb{0.35f, 0.3f, 0.25f};
+    (void)grass::surf::texel(state.model, s, c, texRgb);
+    for (int i = 0; i < count && out.size() < room; ++i)
+    {
+        h                  = hashU32(h + 0x632be5abu + static_cast<za::U32>(i));
+        const float spread = isRoot ? 3.f : 2.5f;
+        const float ox     = (unit(h) * 2.f - 1.f) * spread;
+        const float oy     = (unit(hashU32(h + 7u)) * 2.f - 1.f) * spread;
+        glm::vec3   root   = c + u * ox + v * oy;
+        // (on the plane, a hair under it)
+        root -= f.n * (glm::dot(f.n, root) - f.dist);
+        root += f.n * 0.3f;
+        if (!insidePoly(f, root, 0.5f) || !openAir(root + f.n * 0.7f))
+        {
+            continue;
+        }
+        const float r1  = unit(hashU32(h + 11u));
+        float       len = (isRoot ? 14.f + 40.f * r1 * za::sqrt(r1) : 5.f + 22.f * r1 * r1) * lenMul;
+        // (shortened to what is under it: a floor, a step, water)
+        int tries = 0;
+        while (tries < 3 && (!openAir(root - glm::vec3{0.f, 0.f, len}) || !openAir(root - glm::vec3{0.f, 0.f, len * 0.5f})))
+        {
+            len *= 0.5f;
+            ++tries;
+        }
+        if (tries == 3 || len < 2.f)
+        {
+            continue;
+        }
+        MossInstance inst;
+        inst.rootLen = glm::vec4{root, len};
+        za::U16         styles[4]{};
+        const glm::vec3 light = grass::surf::light(s, root, styles);
+        const float     w     = za::clamp(sh.width, 0.1f, 6.f) * (isRoot ? 0.5f : 0.8f + 0.5f * unit(hashU32(h + 13u)));
+        inst.lightWidth       = glm::vec4{light, w};
+        const float     tone  = 0.8f + 0.4f * unit(hashU32(h + 17u));
+        const glm::vec3 col   = isRoot ? glm::mix(texRgb * 0.55f, ROOT_BROWN, 0.6f) * tone
+                                       : glm::mix(texRgb * 0.7f, MOSS_GREEN, za::clamp(sh.green, 0.f, 1.f)) * tone;
+        const float     seed  = static_cast<float>(hashU32(h + 19u) & 0xffffu) * (1.f / 65536.f);
+        inst.colorSeed        = glm::vec4{col, (isRoot ? 1.f : 0.f) + seed * 0.999f};
+        for (int k = 0; k < 4; ++k)
+        {
+            inst.styles[k] = styles[k];
+        }
+        out.pushBack(inst);
+        if (state.keepFaces)
+        {
+            state.growFace.pushBack(fi);
+        }
+    }
+}
+
+// A chunk's strands from the faces over it: each clump belongs to the chunk its centre is in (the same strands
+// whichever chunks are grown, in whatever order).
+void growChunk(const ChunkKey& key, za::Vector<MossInstance>& out)
+{
+    out.clear();
+    state.growFace.clear();
+    const auto it = state.chunkFaces.find(key);
+    if (it == state.chunkFaces.end())
+    {
+        return;
+    }
+    const Shape&  sh   = state.shape;
+    const za::U32 room = static_cast<za::U32>(za::clamp(sh.chunkMax, 100, 60000));
+    const float   x0 = static_cast<float>(key.cx) * CHUNK, y0 = static_cast<float>(key.cy) * CHUNK;
+    const float   density = LEVEL_DENSITY[sh.level] * za::clamp(sh.density, 0.f, 6.f);
+    const float   band    = za::clamp(sh.edge, 0.f, 256.f);
+    auto inChunk = [&](const glm::vec3& p) { return p.x >= x0 && p.x < x0 + CHUNK && p.y >= y0 && p.y < y0 + CHUNK; };
+    if (density <= 0.f)
+    {
+        return;
+    }
+    for (const za::U32 fi : it->second)
+    {
+        const Face&        f  = state.faces[fi];
+        const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kind)];
+        const float        d  = density * tk.density;
+        const float        sp = za::clamp(sh.spacing, 2.f, 256.f) / za::max(d, 0.05f);
+        const za::SizeT    n  = f.poly.size();
+        for (za::SizeT e = 0; e < n && out.size() < room; ++e)
+        {
+            if (f.lip[e] <= 0.f)
+            {
+                continue;
+            }
+            const glm::vec3 a     = f.poly[e];
+            const glm::vec3 b     = f.poly[(e + 1) % n];
+            const float     len   = glm::length(b - a);
+            const glm::vec3 dir   = (b - a) / len;
+            const glm::vec3 in    = glm::normalize(glm::cross(f.n, b - a) * f.wind);
+            const int       steps = za::max(1, static_cast<int>(len / sp));
+            const za::U32   eSeed = hashU32(f.seed ^ static_cast<za::U32>(e * 0x27d4eb2du));
+            for (int k = 0; k < steps && out.size() < room; ++k)
+            {
+                za::U32 h = hashU32(eSeed + static_cast<za::U32>(k) * 0x165667b1u);
+                // (patchy: runs along the lip with none, a smooth chance along it)
+                const float along = (static_cast<float>(k) + unit(h)) * (len / static_cast<float>(steps));
+                const float patch = 0.5f + 0.5f * za::sin(along * 0.045f + unit(eSeed) * 6.283f) *
+                                               za::cos(along * 0.017f + unit(eSeed >> 8) * 6.283f);
+                const float keep  = f.lip[e] * za::clamp(patch * 1.6f - 0.3f, 0.f, 1.f);
+                if (unit(h = hashU32(h + 1u)) >= keep)
+                {
+                    continue;
+                }
+                const float     r    = unit(h = hashU32(h + 2u));
+                const glm::vec3 root = a + dir * along + in * (1.5f + band * r * r);
+                if (!inChunk(root))
+                {
+                    continue;
+                }
+                growClump(f, static_cast<int>(fi), root, h, room, out);
+            }
+        }
+        // A few across the face, away from its lips
+        const float inner  = za::clamp(sh.inner, 0.f, 2.f);
+        const int   across = static_cast<int>(f.area * inner * d / (sp * sp * 4.f));
+        for (int j = 0; j < across && out.size() < room; ++j)
+        {
+            za::U32 h = hashU32(f.seed + 0x5bd1e995u + static_cast<za::U32>(j) * 0x9e3779b9u);
+            // (a fan triangle by its area, a point in it)
+            float     pick = unit(h) * f.area * 2.f;
+            za::SizeT t    = 1;
+            for (; t + 2 < n; ++t)
+            {
+                const float ta = glm::length(glm::cross(f.poly[t] - f.poly[0], f.poly[t + 1] - f.poly[0]));
+                if (pick < ta)
+                {
+                    break;
+                }
+                pick -= ta;
+            }
+            float s1 = unit(hashU32(h + 1u)), s2 = unit(hashU32(h + 2u));
+            if (s1 + s2 > 1.f)
+            {
+                s1 = 1.f - s1;
+                s2 = 1.f - s2;
+            }
+            const glm::vec3 root = f.poly[0] + (f.poly[t] - f.poly[0]) * s1 + (f.poly[t + 1] - f.poly[0]) * s2;
+            if (inChunk(root))
+            {
+                growClump(f, static_cast<int>(fi), root, hashU32(h + 3u), room, out);
+            }
+        }
+    }
+    for (MossInstance& s : out)
+    {
+        for (const Burn& b : state.burns)
+        {
+            (void)applyBurn(s, b);
+        }
+        s.state.z = -100.f; // (burnt before it was grown: no glow)
+    }
+}
+
+[[nodiscard]] za::U64 hashStrands(const za::Vector<MossInstance>& list)
+{
+    za::U64 h = 1469598103934665603ull;
+    for (const MossInstance& s : list)
+    {
+        // (where it grows and how: not its cut or burn)
+        const auto* bytes = reinterpret_cast<const unsigned char*>(&s);
+        for (za::SizeT i = 0; i < offsetof(MossInstance, state); ++i)
+        {
+            h = (h ^ bytes[i]) * 1099511628211ull;
+        }
+    }
+    return h;
+}
+
+void uploadChunk(Chunk& c)
+{
+    if (c.strands.empty())
+    {
+        return;
+    }
+    if (!c.vbo)
+    {
+        GL_GenBuffersFunc(1, &c.vbo);
+        GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
+        GL_BufferDataFunc(GL_ARRAY_BUFFER,
+                          static_cast<GLsizeiptr>(c.strands.size() * sizeof(MossInstance)),
+                          c.strands.data(),
+                          GL_DYNAMIC_DRAW);
+        GL_ObjectLabelFunc(GL_BUFFER, c.vbo, -1, "vr_moss chunk");
+        return;
+    }
+    GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
+    GL_BufferSubDataFunc(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(c.strands.size() * sizeof(MossInstance)), c.strands.data());
+    ++state.stats.uploads;
+}
+
+void makeChunk(const ChunkKey& key)
+{
+    growChunk(key, state.grow);
+    Chunk c;
+    c.key     = key;
+    c.strands = state.grow;
+    c.hash    = hashStrands(c.strands);
+    for (const MossInstance& s : c.strands)
+    {
+        const glm::vec3 r{s.rootLen};
+        const float     pad = s.rootLen.w * 0.6f + 8.f;
+        c.mins              = glm::min(c.mins, r - glm::vec3{pad, pad, s.rootLen.w + 4.f});
+        c.maxs              = glm::max(c.maxs, r + glm::vec3{pad, pad, 4.f});
+    }
+    uploadChunk(c);
+    state.live[key] = static_cast<za::U32>(state.chunks.size());
+    state.liveStrands += static_cast<za::U32>(c.strands.size());
+    state.chunks.pushBack(static_cast<Chunk&&>(c));
+    ++state.stats.grown;
+}
+
+void freeChunk(const za::SizeT i)
+{
+    Chunk& c = state.chunks[i];
+    releaseChunk(c);
+    state.liveStrands -= static_cast<za::U32>(c.strands.size());
+    state.live.erase(c.key);
+    if (i + 1 != state.chunks.size())
+    {
+        state.chunks[i]                 = static_cast<Chunk&&>(state.chunks.back());
+        state.live[state.chunks[i].key] = static_cast<za::U32>(i);
+    }
+    state.chunks.popBack();
+    ++state.stats.freed;
+}
+
+[[nodiscard]] float chunkDistance(const ChunkKey& k, const glm::vec3& p)
+{
+    const float x0 = static_cast<float>(k.cx) * CHUNK, y0 = static_cast<float>(k.cy) * CHUNK;
+    const float dx = za::max(za::max(x0 - p.x, p.x - (x0 + CHUNK)), 0.f);
+    const float dy = za::max(za::max(y0 - p.y, p.y - (y0 + CHUNK)), 0.f);
+    return za::sqrt(dx * dx + dy * dy);
+}
+
+struct Wanted
+{
+    ChunkKey key;
+    float    dist{0.f};
+};
+// seat-shared: the stream's scratch, kept between frames (one moss per client)
+za::Vector<Wanted> wanted;
+
+void stream(const glm::vec3& view, const bool all)
+{
+    const double t0    = Sys_DoubleTime();
+    const float  loadR = drawDistance() + STREAM_MARGIN;
+    const float  freeR = loadR + CHUNK;
+    for (za::SizeT i = state.chunks.size(); i-- > 0;)
+    {
+        if (chunkDistance(state.chunks[i].key, view) > freeR)
+        {
+            freeChunk(i);
+        }
+    }
+    wanted.clear();
+    const ChunkKey a = chunkOf(view.x - loadR, view.y - loadR);
+    const ChunkKey b = chunkOf(view.x + loadR, view.y + loadR);
+    for (za::I32 cy = a.cy; cy <= b.cy; ++cy)
+    {
+        for (za::I32 cx = a.cx; cx <= b.cx; ++cx)
+        {
+            const ChunkKey k{cx, cy};
+            const float    d = chunkDistance(k, view);
+            if (d <= loadR && state.live.find(k) == state.live.end() && state.chunkFaces.find(k) != state.chunkFaces.end())
+            {
+                wanted.pushBack(Wanted{k, d});
+            }
+        }
+    }
+    za::quickSort(wanted.begin(), wanted.end(), [](const Wanted& p, const Wanted& q) { return p.dist < q.dist; });
+    const double budget = za::clamp(vr_moss_budget.value, 0.05f, 20.f);
+    int          grown  = 0;
+    for (const Wanted& w : wanted)
+    {
+        if (!all && w.dist > STREAM_NOW && grown > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= budget)
+        {
+            break;
+        }
+        makeChunk(w.key);
+        ++grown;
+    }
+    state.stats.streamMs     = (Sys_DoubleTime() - t0) * 1000.0;
+    state.stats.mostStreamMs = all ? state.stats.mostStreamMs : za::max(state.stats.mostStreamMs, state.stats.streamMs);
+}
+
+// ---- alive: pushers, cuts, burns, falling pieces ------------------------------------------------------------------
+
+struct PusherCand
+{
+    glm::vec4 a, b;
+    float     d2{0.f};
+};
+// seat-shared: the frame's pusher candidates, kept between frames (one moss per client)
+za::Vector<PusherCand> pusherCands;
+
+[[nodiscard]] bool nearMoss(const glm::vec3& lo, const glm::vec3& hi)
+{
+    for (const Chunk& c : state.chunks)
+    {
+        if (!c.strands.empty() && lo.x <= c.maxs.x && hi.x >= c.mins.x && lo.y <= c.maxs.y && hi.y >= c.mins.y &&
+            lo.z <= c.maxs.z && hi.z >= c.mins.z)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void addPusher(const glm::vec3& camPos, const float x, const float y, const float zlo, const float zhi, const float radius)
+{
+    if (radius < 0.5f)
+    {
+        return;
+    }
+    const glm::vec3 lo{x - radius, y - radius, zlo - radius}, hi{x + radius, y + radius, zhi + radius};
+    if (!nearMoss(lo, hi))
+    {
+        return;
+    }
+    const glm::vec3 mid{x, y, (zlo + zhi) * 0.5f};
+    const glm::vec3 d = mid - camPos;
+    pusherCands.pushBack(PusherCand{glm::vec4{x, y, zlo, radius}, glm::vec4{zhi, 1.f, 0.f, 0.f}, glm::dot(d, d)});
+}
+
+[[nodiscard]] bool bladeHeld(const int hand, const int slot)
+{
+    for (int i = 0; i < weapons::maxHotspots; ++i)
+    {
+        if (weapons::hotspot(slot, i).type == weapons::HotspotType::Blade)
+        {
+            return true;
+        }
+    }
+    const qmodel_t* m = weapons::heldModel(hand);
+    if (!m)
+    {
+        return false;
+    }
+    for (const char* w : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe"})
+    {
+        if (q_strcasestr(m->name, w))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+[[nodiscard]] float floorUnder(const glm::vec3& p)
+{
+    for (float dz = 4.f; dz < 2048.f; dz += 4.f)
+    {
+        if (!openAir(p - glm::vec3{0.f, 0.f, dz}))
+        {
+            return p.z - dz + 2.f;
+        }
+    }
+    return p.z - 2048.f;
+}
+
+void spawnPiece(const MossInstance& from, const glm::vec3& top, const float len, const glm::vec3& vel)
+{
+    if (len < 1.f)
+    {
+        return;
+    }
+    if (state.pieceCount >= MAX_PIECES)
+    {
+        // (the oldest goes)
+        for (int i = 1; i < MAX_PIECES; ++i)
+        {
+            state.pieces[i - 1] = state.pieces[i];
+        }
+        --state.pieceCount;
+    }
+    Piece& p           = state.pieces[state.pieceCount++];
+    p.inst             = from;
+    p.inst.rootLen     = glm::vec4{top, len};
+    p.inst.colorSeed.a = 2.f + (from.colorSeed.a - za::floor(from.colorSeed.a));
+    p.inst.state       = glm::vec4{1.f, from.state.y, -100.f, 0.f};
+    p.vel              = glm::vec3{vel.x * 0.15f, vel.y * 0.15f, za::max(vel.z * 0.1f, 0.f)};
+    p.spin             = 1.5f + 2.f * (from.colorSeed.a - za::floor(from.colorSeed.a));
+    p.floorZ           = floorUnder(top);
+    p.lying            = -1.f;
+}
+
+// A blade from `a` to `b` moving at `speed` through the strands: each it crosses cut there (the piece below falls).
+int cutAlong(const glm::vec3& a, const glm::vec3& b, const glm::vec3& vel)
+{
+    int             cuts = 0;
+    const glm::vec3 lo   = glm::min(a, b) - glm::vec3{3.f};
+    const glm::vec3 hi   = glm::max(a, b) + glm::vec3{3.f};
+    for (Chunk& c : state.chunks)
+    {
+        if (c.strands.empty() || lo.x > c.maxs.x || hi.x < c.mins.x || lo.y > c.maxs.y || hi.y < c.mins.y ||
+            lo.z > c.maxs.z || hi.z < c.mins.z)
+        {
+            continue;
+        }
+        bool changed = false;
+        for (MossInstance& s : c.strands)
+        {
+            const glm::vec3 root{s.rootLen};
+            if (s.state.x <= 0.f || root.x < lo.x || root.x > hi.x || root.y < lo.y || root.y > hi.y || root.z < lo.z)
+            {
+                continue;
+            }
+            const float len = s.rootLen.w * s.state.x * (1.f - 0.55f * s.state.y);
+            float       ta = 0.f, tb = 0.f;
+            if (geom::segmentsDistance(a, b, root, root - glm::vec3{0.f, 0.f, len}, ta, tb) > 2.5f)
+            {
+                continue;
+            }
+            const glm::vec3 hit  = root - glm::vec3{0.f, 0.f, len * tb};
+            const float     left = za::max((root.z - hit.z) / (s.rootLen.w * (1.f - 0.55f * s.state.y)), 0.06f);
+            if (left >= s.state.x - 0.04f)
+            {
+                continue;
+            }
+            const float pieceLen = (s.state.x - left) * s.rootLen.w * (1.f - 0.55f * s.state.y);
+            spawnPiece(s, glm::vec3{root.x, root.y, hit.z}, pieceLen, vel);
+            s.state.x = left;
+            changed   = true;
+            ++cuts;
+        }
+        if (changed)
+        {
+            uploadChunk(c);
+        }
+    }
+    state.stats.cuts += static_cast<za::U32>(cuts);
+    return cuts;
+}
+
+// A burn: the strands near it charred (kept for the map). The strands it burnt.
+int burnAt(const glm::vec3& pos, const float radius)
+{
+    if (radius < 1.f || state.model != cl.worldmodel || vr_moss.value == 0.f)
+    {
+        return 0;
+    }
+    for (const Burn& b : state.burns)
+    {
+        if (glm::length(b.pos - pos) + radius <= b.radius + 2.f)
+        {
+            return 0; // (one already there covers it: a torch's flame seen again)
+        }
+    }
+    const float now = static_cast<float>(cl.time);
+    if (state.burns.size() >= static_cast<za::SizeT>(MAX_BURNS))
+    {
+        state.burns.erase(state.burns.data());
+    }
+    const Burn b{pos, radius, now};
+    state.burns.pushBack(b);
+    int burnt = 0;
+    for (Chunk& c : state.chunks)
+    {
+        if (c.strands.empty() || pos.x + radius < c.mins.x || pos.x - radius > c.maxs.x || pos.y + radius < c.mins.y ||
+            pos.y - radius > c.maxs.y || pos.z + radius < c.mins.z || pos.z - radius > c.maxs.z)
+        {
+            continue;
+        }
+        int here = 0;
+        for (MossInstance& s : c.strands)
+        {
+            here += applyBurn(s, b) ? 1 : 0;
+        }
+        if (here > 0)
+        {
+            uploadChunk(c);
+        }
+        burnt += here;
+    }
+    state.stats.burnt += static_cast<za::U32>(burnt);
+    return burnt;
+}
+
+void burnFlames()
+{
+    const float r = za::clamp(vr_moss_burn_flame.value, 0.f, 256.f);
+    if (r <= 0.f)
+    {
+        return;
+    }
+    for (int i = 0; i < cl_numvisedicts; ++i)
+    {
+        const entity_t* e = cl_visedicts[i];
+        if (!e || !e->model || e->model->type != mod_alias)
+        {
+            continue;
+        }
+        const char* name = e->model->name;
+        if (q_strcasecmp(name, "progs/flame2.mdl") != 0 && q_strcasecmp(name, "progs/flame.mdl") != 0 &&
+            q_strcasecmp(name, "progs/lavaball.mdl") != 0)
+        {
+            continue;
+        }
+        const float scale = e->scale ? ENTSCALE_DECODE(e->scale) : 1.f;
+        const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
+        const float     rad = r * za::clamp(halfW * scale / 8.f, 0.5f, 3.f);
+        const glm::vec3 top{e->origin[0], e->origin[1], e->origin[2] + e->model->maxs[2] * scale + rad * 0.3f};
+        (void)burnAt(top, rad);
+    }
+}
+
+void piecesStep(const float dt)
+{
+    int w = 0;
+    for (int i = 0; i < state.pieceCount; ++i)
+    {
+        Piece& p = state.pieces[i];
+        if (p.lying < 0.f)
+        {
+            p.vel.z = za::max(p.vel.z - 380.f * dt, -170.f); // (light: it flutters down)
+            glm::vec3 top{p.inst.rootLen};
+            top += p.vel * dt;
+            p.inst.state.w     = za::min(p.inst.state.w + p.spin * dt, 1.5f);
+            const float bottom = top.z - p.inst.rootLen.w * za::cos(p.inst.state.w);
+            if (bottom <= p.floorZ)
+            {
+                top.z          = p.floorZ + p.inst.rootLen.w * za::cos(p.inst.state.w) + 0.3f;
+                p.inst.state.w = 1.5f; // (lying on the floor)
+                top.z          = p.floorZ + 0.6f;
+                p.lying        = 0.f;
+            }
+            p.inst.rootLen = glm::vec4{top, p.inst.rootLen.w};
+        }
+        else
+        {
+            p.lying += dt;
+            p.inst.state.x = za::clamp(1.f - (p.lying - PIECE_LIE), 0.f, 1.f);
+        }
+        if (p.inst.state.x > 0.f)
+        {
+            state.pieces[w++] = p;
+        }
+    }
+    state.pieceCount = w;
+}
+
+void handsStep()
+{
+    const bool cut = vr_moss_cut.value != 0.f;
+    for (int h = 0; h < 2; ++h)
+    {
+        float           at[HAND_POINTS * 3], rad[HAND_POINTS], vel[HAND_POINTS * 3], ha[3], hb[3];
+        int             slot    = -2;
+        const int       n       = grass::grasshands::handPoints(h, at, rad, vel, HAND_POINTS, ha, hb, slot);
+        float           fastest = 0.f;
+        glm::vec3       fastVel{0.f};
+        const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        for (int i = 0; i < n; ++i)
+        {
+            const glm::vec3 p{at[i * 3], at[i * 3 + 1], at[i * 3 + 2]};
+            const glm::vec3 v{vel[i * 3], vel[i * 3 + 1], vel[i * 3 + 2]};
+            const float     r = rad[i] * za::clamp(vr_moss_push_hand.value, 0.f, 10.f);
+            addPusher(camPos, p.x, p.y, p.z, p.z, r);
+            if (i > 0 && glm::length(v) > fastest)
+            {
+                fastest = glm::length(v);
+                fastVel = v;
+            }
+        }
+        if (cut && n > 1 && slot >= 0 && fastest >= vr_moss_cut_speed.value && bladeHeld(h, slot))
+        {
+            (void)cutAlong(glm::vec3{ha[0], ha[1], ha[2]}, glm::vec3{hb[0], hb[1], hb[2]}, fastVel);
+        }
+    }
+}
+
+void gatherPushers(const glm::vec3& camPos)
+{
+    pusherCands.clear();
+    const float you = za::clamp(vr_moss_push_you.value, 0.f, 128.f);
+    glm::vec3   feet{0.f};
+    const bool  hasPlayer = cl.viewentity > 0 && cl.viewentity < cl.num_entities;
+    if (hasPlayer)
+    {
+        const entity_t& pe = cl_entities[cl.viewentity];
+        feet               = glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f};
+        addPusher(camPos, camPos.x, camPos.y, feet.z, camPos.z + 6.f, you);
+    }
+    handsStep();
+    for (int i = 0; i < cl_numvisedicts; ++i)
+    {
+        const entity_t* e = cl_visedicts[i];
+        if (!e || !e->model || e->model->type == mod_brush || (hasPlayer && e == &cl_entities[cl.viewentity]))
+        {
+            continue;
+        }
+        const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
+        // (what you hold and wear: your hands' points)
+        const glm::vec2 fromYou{p.x - feet.x, p.y - feet.y};
+        if (hasPlayer && glm::dot(fromYou, fromYou) < 48.f * 48.f && p.z > feet.z - 8.f)
+        {
+            continue;
+        }
+        const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
+        const float r = za::clamp(halfW + 4.f, 6.f, 40.f) * (you / 16.f);
+        addPusher(camPos, p.x, p.y, p.z + e->model->mins[2], p.z + e->model->maxs[2], r);
+    }
+    box3d::forEachNearbyBody(camPos,
+                             drawDistance(),
+                             [&](const glm::vec3& pos, float radius, const glm::vec3&, float, float halfHeight)
+    { addPusher(camPos, pos.x, pos.y, pos.z - halfHeight * 0.5f, pos.z + halfHeight * 0.5f, radius + 2.f); });
+    za::quickSort(pusherCands.begin(), pusherCands.end(), [](const PusherCand& p, const PusherCand& q) {
+        return p.d2 < q.d2;
+    });
+    const int n = za::min(static_cast<int>(pusherCands.size()), MOSS_PUSHERS);
+    for (int i = 0; i < n; ++i)
+    {
+        state.ubo.pusher[i]  = pusherCands[static_cast<za::SizeT>(i)].a;
+        state.ubo.pusherB[i] = pusherCands[static_cast<za::SizeT>(i)].b;
+    }
+    state.stats.pushers = static_cast<za::U32>(n);
+}
+
+void update()
+{
+    const double t0  = Sys_DoubleTime();
+    const double now = cl.time > 0.0 ? cl.time : realtime;
+    float        dt  = static_cast<float>(now - state.lastTime);
+    if (dt < 0.f || dt > 0.25f)
+    {
+        dt = 0.f;
+    }
+    state.lastTime = now;
+    const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const float     maxDist = drawDistance();
+
+    if (vr_moss_burn.value != 0.f)
+    {
+        if (cl.time < state.nextFlame - 1.0)
+        {
+            state.nextFlame = 0.0;
+        }
+        if (cl.time >= state.nextFlame)
+        {
+            state.nextFlame = cl.time + FLAME_TICK;
+            burnFlames();
+        }
+    }
+    gatherPushers(camPos);
+    piecesStep(dt);
+
+    Ubo& u = state.ubo;
+    u.p0   = glm::vec4{static_cast<float>(now), za::clamp(vr_grass_wind.value, 0.f, 2.5f), maxDist, maxDist * 0.8f};
+    u.p1   = glm::vec4{za::clamp(vr_grass_gust.value, 0.f, 10.f),
+                       static_cast<float>(LEVEL_SEGMENTS[levelIndex()]),
+                       za::clamp(vr_moss_push.value, 0.f, 6.f),
+                       static_cast<float>(state.stats.pushers)};
+    u.p3   = glm::vec4{za::clamp(vr_moss_sway.value, 0.f, 10.f), static_cast<float>(cl.time), 0.f, 0.f};
+    int nd = 0;
+    for (int i = 0; i < MAX_DLIGHTS && nd < MOSS_DLIGHTS; ++i)
+    {
+        const dlight_t& dl = cl_dlights[i];
+        if (dl.die < cl.time || dl.radius <= 1.f)
+        {
+            continue;
+        }
+        const glm::vec3 p{dl.origin[0], dl.origin[1], dl.origin[2]};
+        const glm::vec3 d = p - camPos;
+        if (glm::dot(d, d) > (maxDist + dl.radius) * (maxDist + dl.radius))
+        {
+            continue;
+        }
+        gpulight_t gpu{};
+        VR_DlightShadow(i, &gpu);
+        u.dlPos[nd]   = glm::vec4{p, dl.radius};
+        u.dlColor[nd] = glm::vec4{dl.color[0], dl.color[1], dl.color[2], 0.f};
+        u.dlSpot[nd]  = glm::vec4{gpu.spot[0], gpu.spot[1], gpu.spot[2], gpu.spot[3]};
+        ++nd;
+    }
+    u.p2 = glm::vec4{static_cast<float>(nd),
+                     za::clamp(vr_moss_bright.value, 0.f, 6.f),
+                     za::clamp(vr_moss_texel.value, 0.f, 8.f),
+                     vr_moss_show.value != 0.f ? 1.f : 0.f};
+    for (int i = 0; i < MAX_LIGHTSTYLES; ++i)
+    {
+        u.styles[i / 4][i % 4] = r_lightbuffer.lightstyles[i];
+    }
+    state.stats.updateMs = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+void bindStrands(const GLuint vbo, const GLintptr base)
+{
+    const GLsizei stride = static_cast<GLsizei>(sizeof(MossInstance));
+    GL_BindBuffer(GL_ARRAY_BUFFER, vbo);
+    for (GLuint a = 0; a < 4; ++a)
+    {
+        GL_VertexAttribPointerFunc(a, 4, GL_FLOAT, GL_FALSE, stride, reinterpret_cast<const void*>(base + a * sizeof(glm::vec4)));
+    }
+    GL_VertexAttribPointerFunc(4,
+                               4,
+                               GL_UNSIGNED_SHORT,
+                               GL_FALSE,
+                               stride,
+                               reinterpret_cast<const void*>(base + offsetof(MossInstance, styles)));
+}
+
+#ifdef __ANDROID__
+constexpr GLenum TIMER_TARGET = 0;
+#else
+constexpr GLenum TIMER_TARGET = GL_TIME_ELAPSED;
+#endif
+
+// ---- the aim (Debug > Ambient > Moss: the texture aimed at) -----------------------------------------------------
+
+void aimFrame()
+{
+    Aim& a = state.aim;
+    if (a.frame == host_framecount || !cl.worldmodel || key_dest != key_game)
+    {
+        return;
+    }
+    a.frame = host_framecount;
+    glm::vec3 from, dir;
+    if (vrActive())
+    {
+        const hands::State& s = hands::current();
+        if (!s.valid)
+        {
+            return;
+        }
+        from = s.pos[HAND_MAIN];
+        dir  = hands::forward(s.aimRot[HAND_MAIN]);
+    }
+    else
+    {
+        vec3_t f, r, up;
+        AngleVectors(r_refdef.viewangles, f, r, up);
+        from = glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        dir  = glm::vec3{f[0], f[1], f[2]};
+    }
+    const msurface_t* s = physsound::surfaceOnSegment(cl.worldmodel, from, from + dir * 2048.f);
+    if (const texture_t* tx = s ? grass::surf::texture(cl.worldmodel, s) : nullptr)
+    {
+        q_strlcpy(a.name, tx->name, sizeof(a.name));
+        a.valid = true;
+    }
+}
+
+// Where marks are written: quakevr/ in the last base folder that has one (as the grass's).
+void marksWritePath(char* out, const za::SizeT size)
+{
+    for (int i = com_numbasedirs - 1; i >= 0; i--)
+    {
+        char dir[MAX_OSPATH];
+        q_snprintf(dir, sizeof(dir), "%s/quakevr", com_basedirs[i]);
+        if (files::isDirectory(dir) || i == 0)
+        {
+            q_snprintf(out, size, "%s/%s", dir, MARKS_FILE);
+            return;
+        }
+    }
+    q_snprintf(out, size, "quakevr/%s", MARKS_FILE);
+}
+
+// The file rewritten: its comment lines kept, the aimed texture's line replaced (or added, or removed for auto).
+bool marksWrite(const char* tex, const Kind kind)
+{
+    za::String out;
+    bool       done = false;
+    if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(MARKS_FILE, nullptr)))
+    {
+        files::forLines(za::StringView{data},
+                        [&](const za::StringView line)
+        {
+            files::Words words{line};
+            za::String   name;
+            if (words.next(name) && name.cStr()[0] != '#' && !q_strcasecmp(name.cStr(), tex))
+            {
+                if (kind != Kind::Auto && !done)
+                {
+                    out += va("%s %s\n", tex, KIND_NAMES[static_cast<int>(kind)]);
+                }
+                done = true;
+                return;
+            }
+            out += za::String{line};
+            out += "\n";
+        });
+        free(data);
+    }
+    if (!done && kind != Kind::Auto)
+    {
+        out += va("%s %s\n", tex, KIND_NAMES[static_cast<int>(kind)]);
+    }
+    char path[MAX_OSPATH];
+    marksWritePath(path, sizeof(path));
+    const bool ok = files::writeBytes(path, out.cStr(), out.size());
+    marksLoad();
+    return ok;
+}
+
+void mark_f()
+{
+    if (Cmd_Argc() < 2)
+    {
+        Con_Printf("vr_moss_mark <auto | moss | roots | both | never>: the texture aimed at marked (%s)\n", MARKS_FILE);
+        return;
+    }
+    if (!state.aim.valid)
+    {
+        Con_Printf("vr_moss_mark: aim at a ceiling or a ledge's underside first (menu closed)\n");
+        return;
+    }
+    for (int k = 0; k < 5; ++k)
+    {
+        if (!q_strcasecmp(Cmd_Argv(1), KIND_NAMES[k]))
+        {
+            const bool ok = marksWrite(state.aim.name, static_cast<Kind>(k));
+            Con_Printf("vr_moss_mark: %s %s%s\n", state.aim.name, KIND_NAMES[k], ok ? "" : " (NOT written)");
+            return;
+        }
+    }
+    Con_Printf("vr_moss_mark: %s is not auto, moss, roots, both or never\n", Cmd_Argv(1));
+}
+
+// ---- the whole map (the tests, info, goto) --------------------------------------------------------------------
+
+struct Whole
+{
+    za::U32  strands{0};
+    za::U32  chunks{0};
+    za::U64  hash{0};
+    ChunkKey densest;
+    za::U32  densestCount{0};
+};
+
+[[nodiscard]] Whole growWhole()
+{
+    Whole w;
+    for (const auto& [key, list] : state.chunkFaces)
+    {
+        growChunk(key, state.grow);
+        if (state.grow.empty())
+        {
+            continue;
+        }
+        ++w.chunks;
+        w.strands += static_cast<za::U32>(state.grow.size());
+        // (order-free: each chunk's hash mixed with its key, summed)
+        w.hash += hashStrands(state.grow) ^ ChunkKeyHash {}(key);
+        if (state.grow.size() > w.densestCount)
+        {
+            w.densestCount = static_cast<za::U32>(state.grow.size());
+            w.densest      = key;
+        }
+    }
+    return w;
+}
+
+void info_f()
+{
+    if (!state.model || state.model != cl.worldmodel)
+    {
+        Con_Printf("vr_moss_info: no moss built (Hanging Moss off, or no map)\n");
+        return;
+    }
+    const Whole w     = growWhole();
+    za::U32     bytes = 0;
+    for (const Chunk& c : state.chunks)
+    {
+        bytes += static_cast<za::U32>(c.strands.size() * sizeof(MossInstance) * 2u); // (CPU copy + GPU)
+    }
+    Con_Printf("vr_moss_info: %s level %d: %d faces looking down, %u lips; whole map %u strands in %u chunks (hash %016llx)\n",
+               state.mapName,
+               levelIndex() + 1,
+               static_cast<int>(state.faces.size()),
+               state.stats.lips,
+               w.strands,
+               w.chunks,
+               static_cast<unsigned long long>(w.hash));
+    Con_Printf("  round you: %d chunks, %u strands, %.2f MB; stream %.2f ms (most %.2f), update %.3f ms, draw %.3f ms\n",
+               static_cast<int>(state.chunks.size()),
+               state.liveStrands,
+               static_cast<double>(bytes) / (1024.0 * 1024.0),
+               state.stats.streamMs,
+               state.stats.mostStreamMs,
+               state.stats.updateMs,
+               state.stats.drawMs);
+    Con_Printf("  last frame: %u chunks, %u strands drawn, %u pushers; %u cut, %u burnt (%d burns), %d pieces falling, %u uploads\n",
+               state.stats.drawnChunks,
+               state.stats.drawnStrands,
+               state.stats.pushers,
+               state.stats.cuts,
+               state.stats.burnt,
+               static_cast<int>(state.burns.size()),
+               state.pieceCount,
+               state.stats.uploads);
+    for (const TextureKind& k : state.kinds)
+    {
+        if (k.tex && k.faces > 0)
+        {
+            Con_Printf("  %-16s %3u faces, %s (roots %.2f)\n", k.tex->name, k.faces, k.why, k.rootShare);
+        }
+    }
+}
+
+// You stand 72 units from a strand of the n-th densest chunk, looking at it (noclip off).
+bool gotoStrand(const int nth, glm::vec3* strandOut)
+{
+    if (!state.model || state.model != cl.worldmodel)
+    {
+        return false;
+    }
+    struct Pick
+    {
+        ChunkKey key;
+        za::U32  count;
+    };
+    za::Vector<Pick> picks;
+    for (const auto& [key, list] : state.chunkFaces)
+    {
+        growChunk(key, state.grow);
+        if (!state.grow.empty())
+        {
+            picks.pushBack(Pick{key, static_cast<za::U32>(state.grow.size())});
+        }
+    }
+    za::quickSort(picks.begin(),
+                  picks.end(),
+                  [](const Pick& p, const Pick& q)
+    {
+        return p.count != q.count ? p.count > q.count : (p.key.cy != q.key.cy ? p.key.cy < q.key.cy : p.key.cx < q.key.cx);
+    });
+    for (za::SizeT pi = static_cast<za::SizeT>(za::max(nth, 0)); pi < picks.size(); ++pi)
+    {
+        growChunk(picks[pi].key, state.grow);
+        // (its longest strands first)
+        for (int tries = 0; tries < 24; ++tries)
+        {
+            const MossInstance& s = state.grow[(static_cast<za::SizeT>(tries) * 7919u) % state.grow.size()];
+            const glm::vec3     target{s.rootLen.x, s.rootLen.y, s.rootLen.z - s.rootLen.w * 0.5f};
+            for (int d = 0; d < 8; ++d)
+            {
+                const float     ang = static_cast<float>(d) * 0.785398f;
+                const glm::vec3 eye = target + glm::vec3{za::cos(ang) * 72.f, za::sin(ang) * 72.f, 0.f};
+                if (!openAir(eye) || !openAir((eye + target) * 0.5f))
+                {
+                    continue;
+                }
+                const float floorZ = floorUnder(eye);
+                const float eyeZ   = floorZ + 46.f;
+                if (target.z - floorZ > 220.f || !openAir(glm::vec3{eye.x, eye.y, eyeZ + 8.f}))
+                {
+                    continue;
+                }
+                const glm::vec3 from{eye.x, eye.y, eyeZ};
+                const glm::vec3 to    = target - from;
+                const float     yaw   = za::atan2(to.y, to.x) * 57.29578f;
+                const float     pitch = -za::atan2(to.z, za::sqrt(to.x * to.x + to.y * to.y)) * 57.29578f;
+                Cbuf_AddText(va("setpos %.1f %.1f %.1f %.1f %.1f 0\n", eye.x, eye.y, floorZ + 24.5f, pitch, yaw));
+                if (strandOut)
+                {
+                    *strandOut = glm::vec3{s.rootLen};
+                }
+                Con_Printf("vr_moss_goto: chunk %d %d (%u strands), strand at %.0f %.0f %.0f\n",
+                           picks[pi].key.cx,
+                           picks[pi].key.cy,
+                           picks[pi].count,
+                           s.rootLen.x,
+                           s.rootLen.y,
+                           s.rootLen.z);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void goto_f()
+{
+    if (!gotoStrand(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0, nullptr))
+    {
+        Con_Printf("vr_moss_goto: no moss on this map to stand by (Hanging Moss on?)\n");
+    }
+}
+
+void burnHere_f()
+{
+    vec3_t f, r, u;
+    AngleVectors(r_refdef.viewangles, f, r, u);
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 at = eye + glm::vec3{f[0], f[1], f[2]} * 96.f;
+    const int n = burnAt(at, za::clamp(vr_moss_burn_blast.value, 0.f, 512.f) * (Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 1.f));
+    Con_Printf("vr_moss_burn_here: %d strands burnt\n", n);
+}
+
+// ---- vr_moss_bench: the moss's frame cost ----------------------------------------------------------------------
+
+struct Bench
+{
+    int    left{0};
+    int    frames{0};
+    int    lastFrame{-1};
+    double cpuMs{0.0};
+};
+// seat-shared: one bench a client
+Bench bench;
+
+void bench_f()
+{
+    bench            = Bench{};
+    bench.left       = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 10, 100000) : 600;
+    state.gpuMs      = 0.0;
+    state.gpuSamples = 0;
+    Con_Printf("vr_moss_bench: %d frames at level %s\n", bench.left, vr_moss.string);
+}
+
+void benchFrame(const double cpuMs)
+{
+    if (bench.left <= 0)
+    {
+        return;
+    }
+    bench.cpuMs += cpuMs;
+    if (bench.lastFrame == host_framecount)
+    {
+        return; // (the second eye's draw: the same frame)
+    }
+    bench.lastFrame = host_framecount;
+    ++bench.frames;
+    if (--bench.left == 0)
+    {
+        Con_Printf(
+            "vr_moss_bench: %d frames: CPU %.3f ms a frame, GPU %.3f ms a frame (%d timed), %u strands round you, "
+            "%u drawn\n",
+            bench.frames,
+            bench.cpuMs / za::max(bench.frames, 1),
+            state.gpuSamples > 0 ? state.gpuMs / za::max(bench.frames, 1) : 0.0,
+            state.gpuSamples,
+            state.liveStrands,
+            state.stats.drawnStrands);
+    }
+}
+
+// ---- vr_moss_test --------------------------------------------------------------------------------------------
+
+constexpr const char* TEST_NAME    = "vr_moss_test";
+constexpr int         TEST_GIVE_UP = 72 * 60;
+constexpr int         TEST_SETTLE  = 20;
+constexpr int         TEST_FALL    = 90;
+
+enum class Phase : za::U8
+{
+    None,
+    Load,
+    Placed,
+    Falling,
+    Off,
+};
+
+struct Test
+{
+    Phase                  phase{Phase::None};
+    testkit::Tally         tally;
+    za::Vector<za::String> maps;
+    za::SizeT              mapIdx{0};
+    int                    frames{0};
+    int                    settled{0};
+    float                  savedMoss{2.f};
+    za::Vector<za::U64>    firstHash; // per map, its first visit's whole hash
+    glm::vec3              strand{0.f};
+    float                  pieceTop{0.f};
+};
+// seat-shared: one test a client
+Test test;
+
+void check(const bool ok, const char* what)
+{
+    if (test.tally.check(ok, TEST_NAME, what))
+    {
+        Con_Printf("%s: PASS %s\n", TEST_NAME, what);
+    }
+}
+
+void testLoad()
+{
+    test.phase   = Phase::Load;
+    test.frames  = 0;
+    test.settled = 0;
+    Cbuf_AddText(va("map %s\n", test.maps[test.mapIdx].cStr()));
+}
+
+void testFinish()
+{
+    Cvar_SetValueQuick(&vr_moss, test.savedMoss);
+    test.tally.verdict(TEST_NAME);
+    test.phase = Phase::None;
+}
+
+// The strand nearest `p` among the chunks grown now (nullptr if none), and its chunk.
+MossInstance* liveStrandNear(const glm::vec3& p, Chunk** chunk)
+{
+    MossInstance* best = nullptr;
+    float         bd   = 1e30f;
+    for (Chunk& c : state.chunks)
+    {
+        for (MossInstance& s : c.strands)
+        {
+            const glm::vec3 d = glm::vec3{s.rootLen} - p;
+            if (glm::dot(d, d) < bd)
+            {
+                bd     = glm::dot(d, d);
+                best   = &s;
+                *chunk = &c;
+            }
+        }
+    }
+    return best;
+}
+
+void testMapReady()
+{
+    const char* map     = test.maps[test.mapIdx].cStr();
+    const bool  revisit = test.mapIdx >= 2;
+    // Every strand of the whole map: on a face looking down of a texture that grows, under it in open air, its tip too
+    state.keepFaces = true;
+    za::U32 bad = 0, total = 0;
+    for (const auto& [key, list] : state.chunkFaces)
+    {
+        growChunk(key, state.grow);
+        for (za::SizeT i = 0; i < state.grow.size(); ++i)
+        {
+            const MossInstance& s = state.grow[i];
+            const Face&         f = state.faces[static_cast<za::SizeT>(state.growFace[i])];
+            const glm::vec3     root{s.rootLen};
+            const float         off = glm::dot(f.n, root) - f.dist;
+            const bool ok = f.n.z <= MIN_DOWN && state.kinds[static_cast<za::SizeT>(f.kind)].grows && off > 0.f &&
+                            off < 1.f && openAir(root) && openAir(root - glm::vec3{0.f, 0.f, s.rootLen.w}) &&
+                            s.rootLen.w >= 2.f;
+            bad += ok ? 0u : 1u;
+            ++total;
+        }
+    }
+    state.keepFaces = false;
+    check(total > 0, va("%s: strands grown (%u)", map, total));
+    check(bad == 0, va("%s: every strand under a face looking down, in open air to its tip (%u bad)", map, bad));
+    const Whole a = growWhole();
+    const Whole b = growWhole();
+    check(a.hash == b.hash && a.strands == b.strands,
+          va("%s: grown twice, the same (%016llx)", map, static_cast<unsigned long long>(a.hash)));
+    Con_Printf("%s: %s hash %016llx, %u strands, %u chunks\n",
+               TEST_NAME,
+               map,
+               static_cast<unsigned long long>(a.hash),
+               a.strands,
+               a.chunks);
+    // The chunks streamed round you: each the same as grown alone
+    za::U32 diff = 0;
+    for (const Chunk& c : state.chunks)
+    {
+        growChunk(c.key, state.grow);
+        diff += hashStrands(state.grow) == c.hash ? 0u : 1u;
+    }
+    check(!state.chunks.empty() && diff == 0,
+          va("%s: %d chunks streamed round you, each as grown alone (%u differ)",
+             map,
+             static_cast<int>(state.chunks.size()),
+             diff));
+    if (revisit)
+    {
+        check(a.hash == test.firstHash[0], va("%s again: the same strands as its first load", map));
+    }
+    else
+    {
+        test.firstHash.pushBack(a.hash);
+    }
+    if (test.mapIdx == 0)
+    {
+        // Placed by the densest moss: drawn, pushed, cut, burnt
+        if (!gotoStrand(0, &test.strand))
+        {
+            check(false, va("%s: a place by the moss to stand", map));
+            ++test.mapIdx;
+            testLoad();
+            return;
+        }
+        test.phase   = Phase::Placed;
+        test.frames  = 0;
+        test.settled = 0;
+        return;
+    }
+    ++test.mapIdx;
+    if (test.mapIdx < test.maps.size())
+    {
+        testLoad();
+        return;
+    }
+    // Off: everything freed, nothing drawn
+    Cvar_SetValueQuick(&vr_moss, 0.f);
+    test.phase  = Phase::Off;
+    test.frames = 0;
+}
+
+void testPlaced()
+{
+    const char* map = test.maps[test.mapIdx].cStr();
+    check(state.stats.drawnStrands > 0,
+          va("%s: strands drawn by the moss (%u in %u chunks)", map, state.stats.drawnStrands, state.stats.drawnChunks));
+    if (state.anyQuery)
+    {
+        check(state.probeSeen, va("%s: the moss reached the eye image (samples passed)", map));
+    }
+    // Pushed: a body by a strand moves it (the shader's push, on the CPU)
+    Chunk*        chunk = nullptr;
+    MossInstance* s     = liveStrandNear(test.strand, &chunk);
+    check(s != nullptr, "a strand grown where you stand");
+    if (!s)
+    {
+        return;
+    }
+    // (the pushers gathered: you at least, with moss round you)
+    check(state.stats.pushers > 0, va("pushers gathered by the moss (%u)", state.stats.pushers));
+    // Cut: a blade across it at its middle
+    const glm::vec3 root{s->rootLen};
+    const float     mid     = root.z - s->rootLen.w * 0.5f;
+    const za::U32   uploads = state.stats.uploads;
+    const int       pieces  = state.pieceCount;
+    const int       cuts    = cutAlong(glm::vec3{root.x - 10.f, root.y - 3.f, mid},
+                                       glm::vec3{root.x + 10.f, root.y + 3.f, mid},
+                                       glm::vec3{0.f, 300.f, 0.f});
+    s                       = liveStrandNear(test.strand, &chunk);
+    check(cuts >= 1 && s->state.x > 0.3f && s->state.x < 0.7f,
+          va("a blade across a strand's middle cuts it there (%d cut, %.2f of it left)", cuts, s->state.x));
+    check(state.pieceCount > pieces && state.stats.uploads > uploads, "its piece falls, its chunk sent again");
+    test.pieceTop = state.pieceCount > 0 ? state.pieces[state.pieceCount - 1].inst.rootLen.z : 0.f;
+    // Burnt: a flame at its root chars it, one far away nothing; grown again, the burn stays
+    const int burnt = burnAt(root - glm::vec3{0.f, 0.f, 4.f}, 24.f);
+    s               = liveStrandNear(test.strand, &chunk);
+    check(burnt > 0 && s->state.y > 0.9f, va("a burn at its root chars it (%d burnt, %.2f)", burnt, s->state.y));
+    za::U32 farBurnt = 0;
+    for (const Chunk& c : state.chunks)
+    {
+        for (const MossInstance& o : c.strands)
+        {
+            farBurnt += (o.state.y > 0.f && glm::length(glm::vec3{o.rootLen} - root) > 80.f) ? 1u : 0u;
+        }
+    }
+    check(farBurnt == 0, va("strands 80 units away unburnt (%u)", farBurnt));
+    const ChunkKey key = chunk->key;
+    freeChunk(static_cast<za::SizeT>(chunk - state.chunks.data()));
+    makeChunk(key);
+    s = liveStrandNear(test.strand, &chunk);
+    check(s && s->state.y > 0.9f, "its chunk grown again, the burn stays");
+    test.phase  = Phase::Falling;
+    test.frames = 0;
+}
+
+void testFrame_()
+{
+    if (test.phase == Phase::None)
+    {
+        return;
+    }
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel;
+    if (++test.frames > TEST_GIVE_UP)
+    {
+        check(false, va("step %d timed out", static_cast<int>(test.phase)));
+        testFinish();
+        return;
+    }
+    switch (test.phase)
+    {
+        case Phase::Load:
+        {
+            const bool onMap = inGame && !q_strcasecmp(cl.mapname, test.maps[test.mapIdx].cStr()) &&
+                               state.model == cl.worldmodel && state.worldGen == worldGeneration();
+            test.settled     = onMap ? test.settled + 1 : 0;
+            if (test.settled >= TEST_SETTLE)
+            {
+                testMapReady();
+            }
+            break;
+        }
+        case Phase::Placed:
+        {
+            const entity_t& pe = cl_entities[cl.viewentity];
+            const glm::vec2 d{pe.origin[0] - test.strand.x, pe.origin[1] - test.strand.y};
+            test.settled = inGame && glm::dot(d, d) < 120.f * 120.f ? test.settled + 1 : 0;
+            if (test.settled == TEST_SETTLE)
+            {
+                state.probeFrames = 4;
+                state.probeSeen   = false;
+            }
+            if (test.settled > TEST_SETTLE && state.probeFrames == 0)
+            {
+                testPlaced();
+            }
+            break;
+        }
+        case Phase::Falling:
+            if (test.frames >= TEST_FALL)
+            {
+                const bool fell = state.pieceCount > 0 &&
+                                  state.pieces[state.pieceCount - 1].inst.rootLen.z < test.pieceTop - 4.f;
+                check(fell,
+                      va("the cut piece fell (%.1f below where it was cut)",
+                         state.pieceCount > 0 ? test.pieceTop - state.pieces[state.pieceCount - 1].inst.rootLen.z : 0.f));
+                ++test.mapIdx;
+                testLoad();
+            }
+            break;
+        case Phase::Off:
+            if (test.frames == 1)
+            {
+                state.stats.draws = 0;
+            }
+            if (test.frames >= 4)
+            {
+                check(state.chunks.empty() && state.liveStrands == 0 && state.stats.draws == 0,
+                      va("Hanging Moss Off: nothing kept, nothing drawn (%d chunks, %u draws)",
+                         static_cast<int>(state.chunks.size()),
+                         state.stats.draws));
+                testFinish();
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+void test_f()
+{
+    test           = Test{};
+    test.savedMoss = vr_moss.value;
+    Cvar_SetValueQuick(&vr_moss, 2.f);
+    const char* a = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m1";
+    const char* b = Cmd_Argc() > 2 ? Cmd_Argv(2) : "e2m1";
+    test.maps.pushBack(za::String{a});
+    test.maps.pushBack(za::String{b});
+    test.maps.pushBack(za::String{a});
+    test.mapIdx = 0;
+    Con_Printf("%s: %s, %s, %s again\n", TEST_NAME, a, b, a);
+    testLoad();
+}
+
+} // namespace
+
+void init()
+{
+    Cmd_AddCommand("vr_moss_info", info_f);
+    Cmd_AddCommand("vr_moss_goto", goto_f);
+    Cmd_AddCommand("vr_moss_mark", mark_f);
+    Cmd_AddCommand("vr_moss_marks_reload", [] { marksLoad(); });
+    Cmd_AddCommand("vr_moss_burn_here", burnHere_f);
+    Cmd_AddCommand("vr_moss_bench", bench_f);
+    Cmd_AddCommand("vr_moss_test", test_f);
+}
+
+void shutdown()
+{
+    releaseAll();
+    state.model = nullptr;
+    if (state.gpuQuery)
+    {
+        GL_DeleteQueriesFunc(1, &state.gpuQuery);
+        state.gpuQuery = 0;
+    }
+    if (state.anyQuery)
+    {
+        GL_DeleteQueriesFunc(1, &state.anyQuery);
+        state.anyQuery = 0;
+    }
+}
+
+void testFrame()
+{
+    testFrame_();
+}
+
+void burn(const glm::vec3& pos, const float radius)
+{
+    if (vr_moss_burn.value != 0.f)
+    {
+        (void)burnAt(pos, radius);
+    }
+}
+
+void draw()
+{
+    grass::grasshands::alsoWanted(vr_moss.value != 0.f);
+    if (vr_moss.value == 0.f || !cl.worldmodel || !glprogs.moss)
+    {
+        if (state.model)
+        {
+            releaseAll(); // (Off: nothing kept)
+            state.model = nullptr;
+            state.burns.clear();
+        }
+        return;
+    }
+    if (VR_StereoSinglePhase() == 1)
+    {
+        return; // (drawn in each eye's own view after the multiview pass, as the grass)
+    }
+    const double t0 = Sys_DoubleTime();
+    if (state.model != cl.worldmodel || state.worldGen != worldGeneration() || q_strcasecmp(state.mapName, cl.mapname) != 0)
+    {
+        state.burns.clear();
+        indexWorld(cl.worldmodel);
+    }
+    else if (!(state.shape == currentShape()))
+    {
+        indexWorld(cl.worldmodel); // (a setting changed: grown again, the burns kept)
+    }
+    const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    if (state.streamFrame != host_framecount)
+    {
+        state.streamFrame = host_framecount;
+        aimFrame();
+        stream(camPos, state.streamAll);
+        state.streamAll = false;
+        update();
+    }
+    if (state.liveStrands == 0 && state.pieceCount == 0)
+    {
+        state.stats.drawnChunks = state.stats.drawnStrands = 0;
+        benchFrame((Sys_DoubleTime() - t0) * 1000.0);
+        return;
+    }
+    QVR_GPU_PROFILE("vr moss");
+    const double t1    = Sys_DoubleTime();
+    bool         timed = false;
+    if (TIMER_TARGET && bench.left > 0)
+    {
+        if (!state.gpuQuery)
+        {
+            GL_GenQueriesFunc(1, &state.gpuQuery);
+        }
+        else if (state.gpuPending)
+        {
+            GLuint ns = 0;
+            GL_GetQueryObjectuivFunc(state.gpuQuery, GL_QUERY_RESULT, &ns);
+            state.gpuMs += static_cast<double>(ns) * 1e-6;
+            ++state.gpuSamples;
+            state.gpuPending = false;
+        }
+        GL_BeginQueryFunc(TIMER_TARGET, state.gpuQuery);
+        timed = true;
+    }
+    const bool probe = state.probeFrames > 0;
+    if (probe)
+    {
+        if (!state.anyQuery)
+        {
+            GL_GenQueriesFunc(1, &state.anyQuery);
+        }
+        GL_BeginQueryFunc(GL_ANY_SAMPLES_PASSED, state.anyQuery);
+    }
+
+    GLuint  uboBuf = 0;
+    GLbyte* uboOfs = nullptr;
+    GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &uboBuf, &uboOfs);
+    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(state.ubo));
+    GL_UseProgram(glprogs.moss);
+    GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(ATTRIBS) | GLS_INSTANCED_ATTRIBS(ATTRIBS));
+    const GLsizei verts    = static_cast<GLsizei>((LEVEL_SEGMENTS[levelIndex()] + 1) * 2);
+    const float   maxDist  = drawDistance();
+    const float   maxDist2 = maxDist * maxDist;
+    za::U32       chunks = 0, strands = 0;
+    for (const Chunk& c : state.chunks)
+    {
+        if (c.strands.empty() || !c.vbo)
+        {
+            continue;
+        }
+        const glm::vec3 diff = glm::clamp(camPos, c.mins, c.maxs) - camPos;
+        vec3_t          mins{c.mins.x, c.mins.y, c.mins.z};
+        vec3_t          maxs{c.maxs.x, c.maxs.y, c.maxs.z};
+        if (glm::dot(diff, diff) > maxDist2 || R_CullBox(mins, maxs))
+        {
+            continue;
+        }
+        bindStrands(c.vbo, 0);
+        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, verts, static_cast<GLsizei>(c.strands.size()));
+        ++chunks;
+        strands += static_cast<za::U32>(c.strands.size());
+        ++state.stats.draws;
+    }
+    if (state.pieceCount > 0)
+    {
+        MossInstance packed[MAX_PIECES];
+        for (int i = 0; i < state.pieceCount; ++i)
+        {
+            packed[i] = state.pieces[i].inst;
+        }
+        GLuint  buf = 0;
+        GLbyte* ofs = nullptr;
+        GL_Upload(GL_ARRAY_BUFFER, packed, sizeof(MossInstance) * static_cast<za::SizeT>(state.pieceCount), &buf, &ofs);
+        bindStrands(buf, reinterpret_cast<GLintptr>(ofs));
+        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, verts, static_cast<GLsizei>(state.pieceCount));
+        ++state.stats.draws;
+    }
+    if (probe)
+    {
+        GL_EndQueryFunc(GL_ANY_SAMPLES_PASSED);
+        GLuint any = 0;
+        GL_GetQueryObjectuivFunc(state.anyQuery, GL_QUERY_RESULT, &any);
+        state.probeSeen = state.probeSeen || any != 0;
+        --state.probeFrames;
+    }
+    if (timed)
+    {
+        GL_EndQueryFunc(TIMER_TARGET);
+        state.gpuPending = true;
+    }
+    state.stats.drawnChunks  = chunks;
+    state.stats.drawnStrands = strands;
+    state.stats.drawMs       = (Sys_DoubleTime() - t1) * 1000.0;
+    benchFrame((Sys_DoubleTime() - t0) * 1000.0);
+}
+
+const char* pageLine(const int line)
+{
+    if (line == 0)
+    {
+        if (vr_moss.value == 0.f)
+        {
+            return "Hanging Moss is off (Options > Display and Graphics).";
+        }
+        return va("%d faces looking down, %u lips; %u strands round you",
+                  static_cast<int>(state.faces.size()),
+                  state.stats.lips,
+                  state.liveStrands);
+    }
+    if (line == 1)
+    {
+        return va("Drawn %u in %u chunks; %.2f ms CPU; %u pushers",
+                  state.stats.drawnStrands,
+                  state.stats.drawnChunks,
+                  state.stats.streamMs + state.stats.updateMs + state.stats.drawMs,
+                  state.stats.pushers);
+    }
+    if (line == 2)
+    {
+        if (!state.aim.valid)
+        {
+            return vrActive() ? "Close the menu, point at a ceiling, reopen." : "Close the menu, aim at a ceiling, reopen.";
+        }
+        const texture_t* tx = nullptr;
+        for (const TextureKind& k : state.kinds)
+        {
+            if (k.tex && !q_strcasecmp(k.tex->name, state.aim.name))
+            {
+                tx = k.tex;
+                return va("Texture: %s: %s (%s)",
+                          state.aim.name,
+                          k.grows ? (k.rootShare > 0.5f ? "roots" : "moss") : "nothing",
+                          k.why);
+            }
+        }
+        (void)tx;
+        return va("Texture: %s (no face of it looks down here)", state.aim.name);
+    }
+    return va("File: quakevr/%s, %d marks", MARKS_FILE, static_cast<int>(state.marks.size()));
+}
+
+} // namespace qvr::ambmoss
+
+extern "C" void VR_MossBurn(const vec3_t pos, const float scale)
+{
+    if (!pos)
+    {
+        return;
+    }
+    qvr::ambmoss::burn(glm::vec3{pos[0], pos[1], pos[2]}, za::clamp(qvr::vr_moss_burn_blast.value, 0.f, 512.f) * scale);
+}
