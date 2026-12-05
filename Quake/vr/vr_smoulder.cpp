@@ -302,6 +302,19 @@ void struck(int num)
     }
 }
 
+int burningNow(int* out, int max)
+{
+    int n = 0;
+    for (const Body& b : bodies)
+    {
+        if (b.num > 0 && cl.time < b.fireOut && n < max)
+        {
+            out[n++] = b.num;
+        }
+    }
+    return n;
+}
+
 void burning(int num, float left, bool doused)
 {
     if (doused)

@@ -13,6 +13,9 @@ void struck(int num);
 // Entity `num`'s fire (KindSmoulder): its flames go out in `left` s (0: just out); it smokes while they burn, then
 // vr_smoulder_burn_time s after. `doused` (put out in a liquid): it stops smoking now, whatever lit it.
 void burning(int num, float left, bool doused);
+// (ambfx) The bodies whose flames burn now (not lightning's smoke, not the smoke after the fire): up to `max` entity
+// numbers into `out`, how many returned. vr_amb_fx.cpp's embers rise off them.
+int burningNow(int* out, int max);
 // Once a frame (the view setup): the smoke due from each smouldering body.
 void frame();
 // Forgets them all (a new map, a disconnect).

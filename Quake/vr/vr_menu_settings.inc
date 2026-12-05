@@ -917,6 +917,9 @@ int aaRowsState()
         // (ambient life effects, his request 2026-12-05: one row each, Off / Low / Medium / High)
         header("Ambient"),
         mossRow(),
+        ambfxRow(0), // embers, steam, drips (ambfx: vr_amb_fx.cpp)
+        ambfxRow(1),
+        ambfxRow(2),
         cycle("Light Shafts", vr_amb_shafts, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Visible beams of light in the air under skylights and windows. Medium: also glows round torches and "
                   "flames, cones under spot lights and a haze over lava; High: also round shots and explosions, and "
@@ -1247,6 +1250,32 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
         classic("OPT_RECOIL").flatOnly().help("Firing kicks the view up: off, at once (Quake's) or smoothed."),
         // (flatscale: Desktop Render Scale is gone: Scaling's Render Scale, with Upscaling Nearest for its pixelated look)
     };
+}
+
+// Embers, Steam, Drips (ambfx, vr_amb_fx.cpp; his words 2026-12-05: "highly customizable and toggleable"): one
+// Off/Low/Medium/High row each in the Ambient group; the fine tunables under Debug > Tunables > Graphics > Ambient, the
+// tools under Debug > Ambient > Embers, Steam and Drips.
+[[nodiscard]] Item ambfxRow(int which)
+{
+    const za::Vector<Choice> levels{{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}};
+    if (which == 0)
+    {
+        return cycle("Embers", vr_amb_embers, levels)
+            .help(
+                "Glowing embers rising off lava, torches' flames and burning bodies, drifting and cooling as they go. "
+                "Low: fewer and nearer; High: more and farther.");
+    }
+    if (which == 1)
+    {
+        return cycle("Steam", vr_amb_steam, levels)
+            .help(
+                "Soft steam puffing out of grates and vents now and then, and thin wisps off slime. Off on the Quest "
+                "as shipped (big soft puffs cost its graphics).");
+    }
+    return cycle("Drips", vr_amb_drips, levels)
+        .help(
+            "Drops falling from damp ceilings and ceilings over water, splashing (a ripple on water) with a quiet "
+            "drip heard. Its volume: Debug > Tunables > Sound > Drips.");
 }
 
 // (Quake's own renderer's choices, menumerge: Dynamic Lights is Lighting's row (grassmenu); the rest are niche,

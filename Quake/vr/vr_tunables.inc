@@ -3654,6 +3654,49 @@ QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the 
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)
+// Ambient life: embers, steam, drips (ambfx, vr_amb_fx.cpp; the rows: Options > Display and Graphics > Ambient)
+QVR_TUNABLE(vr_amb_ember_lava, "1") // embers off lava tops (1 on)
+QVR_TUNABLE(vr_amb_ember_flames, "1") // embers off the torches' and braziers' flame models (1 on)
+QVR_TUNABLE(vr_amb_ember_bodies, "1") // embers off burning bodies (vr_smoulder's fires; 1 on)
+QVR_TUNABLE(vr_amb_ember_rate, "0.6") // embers a second from each lava source at Medium
+QVR_TUNABLE(vr_amb_ember_spacing, "80") // units between lava ember sources (their grid; read at the map's load)
+QVR_TUNABLE(vr_amb_ember_flame_rate, "1.2") // embers a second off a flame at Medium
+QVR_TUNABLE(vr_amb_ember_body_rate, "5") // embers a second off a burning body at Medium
+QVR_TUNABLE(vr_amb_ember_life, "2.2") // seconds an ember glows on average (it cools: dims and shrinks)
+QVR_TUNABLE(vr_amb_ember_size, "1.2") // an ember's size (particle scale)
+QVR_TUNABLE(vr_amb_ember_rise, "22") // units/s an ember rises at (its buoyancy)
+QVR_TUNABLE(vr_amb_ember_bright, "1") // an ember's glow at its hottest (0..1)
+QVR_TUNABLE(vr_amb_ember_hue, "0.4") // 0 deep red .. 1 yellow-white
+QVR_TUNABLE(vr_amb_ember_distance, "1400") // units: embers are made within this of you at High (Low 0.6x, Medium 0.8x)
+QVR_TUNABLE(vr_amb_steam_grates, "1") // steam out of grate and vent floors (1 on)
+QVR_TUNABLE(vr_amb_steam_slime, "1") // steam wisping off slime (1 on)
+QVR_TUNABLE(vr_amb_steam_rate, "5") // puffs a second from a venting grate at Medium
+QVR_TUNABLE(vr_amb_steam_on, "2.5") // seconds a grate vents for (on average)
+QVR_TUNABLE(vr_amb_steam_off, "7") // seconds a grate is quiet between bursts (on average)
+QVR_TUNABLE(vr_amb_steam_spacing, "112") // units between grate steam sources (their grid; read at the map's load)
+QVR_TUNABLE(vr_amb_steam_keep, "0.35") // the share of grate grid points that vent (read at the map's load)
+QVR_TUNABLE(vr_amb_steam_slime_rate, "0.6") // wisps a second off each slime source at Medium
+QVR_TUNABLE(vr_amb_steam_slime_spacing, "176") // units between slime steam sources (read at the map's load)
+QVR_TUNABLE(vr_amb_steam_alpha, "0.3") // a puff's opacity at its thickest
+QVR_TUNABLE(vr_amb_steam_size, "5") // a puff's size as it leaves (particle scale)
+QVR_TUNABLE(vr_amb_steam_grow, "5") // how fast a puff spreads (scale a second)
+QVR_TUNABLE(vr_amb_steam_life, "3") // seconds a puff lasts on average
+QVR_TUNABLE(vr_amb_steam_rise, "16") // units/s a puff rises at
+QVR_TUNABLE(vr_amb_steam_distance, "1100") // units: steam is made within this of you at High (Low 0.6x, Medium 0.8x)
+QVR_TUNABLE(vr_amb_drip_damp, "1") // drips off damp ceilings (rock, swamp, cave, moss... textures; 1 on)
+QVR_TUNABLE(vr_amb_drip_water, "1") // drips off other ceilings over water or slime (1 on)
+QVR_TUNABLE(vr_amb_drip_interval, "6") // seconds between a source's drops on average at Medium
+QVR_TUNABLE(vr_amb_drip_spacing, "96") // units between drip sources (their grid; read at the map's load)
+QVR_TUNABLE(vr_amb_drip_over_water, "0.4") // the share of non-damp ceiling points over a liquid that drip (read at the map's load)
+QVR_TUNABLE(vr_amb_drip_max_fall, "768") // units: a ceiling higher than this over the floor doesn't drip (read at the map's load)
+QVR_TUNABLE(vr_amb_drip_size, "0.6") // a drop's size (particle scale)
+QVR_TUNABLE(vr_amb_drip_ripple, "0.35") // a drop into water: its ripple's strength (0 none)
+QVR_TUNABLE(vr_amb_drip_distance, "900") // units: drops fall within this of you at High (Low 0.6x, Medium 0.8x)
+QVR_TUNABLE(vr_amb_drip_volume, "0.3") // a drop's drip sound's volume (0 silent)
+QVR_TUNABLE(vr_amb_drip_sound_gap, "0.35") // seconds between two drip sounds at least
+QVR_TUNABLE(vr_amb_drip_sound_distance, "500") // units: drops landing farther than this are not heard
+QVR_TUNABLE(vr_amb_wind, "8") // units/s: the air's drift carrying embers and steam (the grass wind's direction, slow gusts)
+QVR_TUNABLE(vr_amb_budget, "64") // an effect's particles made a frame at most
 QVR_TUNABLE(vr_amb_webs_density, "1") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
 QVR_TUNABLE(vr_amb_webs_size, "1") // cobwebs: their size, times (a corner web about 20..44 units along each wall)
 QVR_TUNABLE(vr_amb_webs_alpha, "0.6") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)

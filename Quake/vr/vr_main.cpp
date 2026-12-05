@@ -264,6 +264,7 @@
 #include "vr_autopump.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_grass.hpp"
+#include "vr_amb_fx.hpp"
 #include "vr_amb_flies.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_amb_shafts.hpp"
@@ -2364,8 +2365,9 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"detail textures", detail::prepare},
     {"liquids", water::prepare},
     {"grass", grass::prepare},
-    {"cobwebs", ambwebs::prepare}, // ambient: cobwebs placed (vr_amb_webs.cpp)
-    {"flies", ambflies::prepare},  // ambient: the flies' buzz (vr_amb_flies.cpp)
+    {"ambient effects", ambfx::prepare}, // the embers, steam and drips sources (vr_amb_fx.cpp)
+    {"cobwebs", ambwebs::prepare},       // ambient: cobwebs placed (vr_amb_webs.cpp)
+    {"flies", ambflies::prepare},        // ambient: the flies' buzz (vr_amb_flies.cpp)
     {"ambient light shafts", ambshafts::prepare},
     {"view models", view::prepareModels},
     {"torch", flashlight::prepare},
@@ -2740,6 +2742,7 @@ extern "C" void VR_Init()
     particles::init();
     decals::init();
     grass::init();
+    ambfx::init();     // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
     ambwebs::init();   // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
     ambflies::init();  // vr_amb_flies_test (vr_amb_flies.cpp)
     ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
@@ -3722,6 +3725,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
     qvr::ambshafts::testFrame();    // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
     qvr::grass::testFrame();        // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
+    qvr::ambfx::testFrame();        // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
     qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
     qvr::ambflies::testFrame();     // vr_amb_flies_test's steps (vr_amb_flies.cpp)
     qvr::ambmoss::testFrame();      // vr_moss_test's steps (vr_amb_moss.cpp)

@@ -26,6 +26,7 @@
 #include "vr_amb_flies.hpp" // (Debug > Ambient: its status lines)
 #include "vr_amb_webs.hpp"
 #include "vr_amb_moss.hpp"  // (Debug > Ambient > Moss: its status lines)
+#include "vr_amb_fx.hpp"    // (Debug > Ambient > Embers, Steam and Drips: its status lines)
 #include "vr_amb_motes.hpp" // (Debug > Ambient: the stats lines)
 #include "vr_humlook.hpp"
 #include "vr_cvars.hpp"

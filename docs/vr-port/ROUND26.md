@@ -24083,6 +24083,73 @@ His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, 
 - Open: on e1m1 the test's hand places don't hold (the mock's hand stops 15 u over its commanded spot there, likely the
   hand's own wall/body push: 7/3), so the test stays on e1m3. Flat screen not run (the same code: a flat hand low enough
   bends it). Other players' hands (MP) don't bend your grass (only the local player's hands are known as drawn).
+## ambfx: ambient embers, steam and drips (branch agent/ambfx, 2026-12-05)
+
+His words (brief_ambient_common): ambient life effects, "highly customizable and toggleable", as efficient as the grass.
+`Quake/vr/vr_amb_fx.cpp` (namespace ambfx), client side and cosmetic.
+- **Sources** (prepare, a VR_NewMap prewarm step, once a map): the world's faces scanned: lava tops (n.z > 0.7) for
+  embers, grate/vent floors and slime tops for steam, ceilings (n.z < -0.7) for drips. Points on a world-aligned
+  jittered grid (spacing a tunable per kind), each cell's point hashed from the map's name, the kind, the plane's height
+  and the cell, kept if inside the face's polygon: coplanar faces share the grid, every MP client gets the same sources,
+  no network traffic. A drip source: one world trace down (decals::trace) for where its drops land, the liquid's surface
+  found by bisection (water/slime), kept if the ceiling is damp or (a share, vr_amb_drip_over_water) over a liquid.
+  Bucketed in 256-unit xy cells (a flat start index, no hash map); each frame visits only the buckets within the
+  effect's distance. Scan: e1m7 0.3 ms (74 lava), e1m1 1.3 ms (6 grate, 29 slime, 30 drip), e1m4 1.6 ms (5 slime, 135
+  drip), vrstart 3.6 ms; 3.7 KB on e1m7. No streaming needed (sparse sources, a few KB).
+- **Textures** (the id1 maps scanned with scratch/ambfx_textures.py and a contact sheet): grates/vents: `sfloor4_5`,
+  `sfloor4_7` (slotted floors), `comp1_4` (a grille) and any name with grate/grill/vent/drain; damp: rock, swamp, cave,
+  moss, wet, mud, sewer, slime, drip. id1 has no texture named "grate".
+- **Look** (Quake VR's own particles: one draw, soft against the scene, multiview and GLES safe; no new shader):
+  embers: additive soft glows (the spark cell's thin streak vanished past a few metres), red to orange-yellow, rising
+  on buoyancy plus the wind (terminal speed rise + wind), wandering on the particles' swirl, dimming and shrinking as
+  they cool; from lava sources, the torches' flame models (static and moving: Flame, Flame2) and burning bodies
+  (smoulder::burningNow, new: the bodies whose fire burns now). Steam: lit soft smoke, fading in, rising and spreading;
+  a grate vents in bursts (its own period and phase from its hash: ~2.5 s on, ~7 s off), slime wisps thin and greenish
+  all the time. Drips: a lit falling drop (the drop cell, streaked), landing as tiny specks; into a liquid a ripple
+  (water::addRipple) and a small crown. Sounds synthesised by `Misc/quakevr/make_drip_sounds.py` (plink1..4 into
+  water, tap1..3 on stone; quakevr/sound/vr/ambient, 106 KB; SOUNDS_OURS.md "Ambient drips"), attenuation 2.5, at most
+  one each vr_amb_drip_sound_gap s, none past 500 u. Wind: vr_amb_wind u/s along the grass shader's direction
+  (0.82, 0.57), in slow gusts.
+- **Settings**: Options > Display and Graphics > Ambient: Embers, Steam, Drips (vr_amb_embers/steam/drips, Off/Low/
+  Medium/High; a level keeps 0.4/0.7/1 of the sources by hash rank, so Low's are Medium's; rates 0.6/1/1.35x; distance
+  0.6/0.8/1x). PC default Medium; Quest: embers and drips Low, steam Off (big soft puffs cost fill rate; not measured on
+  the headset). Tunables: Debug > Tunables > Graphics > Ambient (> Embers, > Steam, > Drips: per-source toggles, rates,
+  sizes, colour, life, rise, spacing, distance), Sound > Drips (volume, gap, distance); budget vr_amb_budget particles a
+  frame per effect. Debug > Embers, Steam and Drips: status lines (sources, last frame's work, scan ms/KB), Print Info
+  (vr_amb_info: also the particles alive round you), goto rows (vr_amb_goto embers|flame|steam|slime|drips [n]: noclip,
+  looking at it from a spot in the open), the test.
+- **Test** `vr_amb_fx_test` (Debug page): e1m7 (lava, then its torches), e1m1 (grate, slime), e1m4 (drips): sources
+  found, a second scan's hash the same, at Medium particles made standing there, flames' embers, drops landing and a
+  drip heard, Off: none made and no source visited. 23 passed, 0 failed; the hashes the same on two runs (e1m7
+  b3b4d09e29b4553e, e1m1 1b738138eb9e7048, e1m4 4856c73cd553605b). vr_tunables_test: see the report. menu_paths.txt
+  regenerated (53 rows).
+- **Cost** (low-impact mode only: his game was running, so no real-clock numbers): the CPU work a frame 0.002-0.04 ms
+  (the most seen, test runs); with every effect Off frame() returns after the landings (none visited). GPU: a few dozen
+  more particles in the existing particle draw (e1m7 at Medium: 26 sparks within 400 u of you); not timed. Memory: the
+  sources (24 bytes each) and the bucket index, 3.7 KB on e1m7; the particle pool is shared (no allocation).
+- **Open**: the look is tuned from low-res mock screenshots only: embers read at size 2 as small glows (at 6 they are
+  blobs); steam and drips not judged by eye yet (the goto viewpoints in e1m1 landed in dark corners): his VR check
+  (checklist lines) should set the sizes, opacities and rates. Real-clock GPU/CPU timing (`--exclusive`, LTO) not done.
+  The common brief's "Debug > Ambient > <Effect>" is one page here (Debug > Embers, Steam and Drips); the ship may
+  nest it under an Ambient page if the other ambient workers add one. Water-edge steam on tech maps not done (slime and
+  grates only). Embers don't flicker individually (the particle system has no per-particle flicker; their random
+  brightness and the swirl stand in).
+- **ambfx2** (after the coordinator's review): merged with ambmoss and ambshafts. The three rows are in the one Ambient
+  group (pageVrsGraphics, ambfxRow), and the page is Debug > Ambient > Embers, Steam and Drips. vr_amb_goto without n
+  now picks the best-lit source that Medium keeps (ambient::lightPoint; a drip over water preferred). Defaults: ember
+  size 1.2 (small glows; at 6 they were blobs), steam opacity 0.3 and size 5 (at 0.14 / 1.4 the steam did not show in
+  a lit room). Shots (Off vs High, VR mock and -flatscreenmode) in C:/OHWorkspace/qvr-kit/review/amb_fx/: steam shows
+  as a visible puff, a drop as a streak, embers as small specks over the lava. Checks: vr_amb_fx_test 23/0 plain,
+  under vr_stereo_single 1 and under -glescompat -glesclipcontrol, with the same hashes; Misc/quakevr/tunables_test.sh
+  39/20/3/15 passed; menu_paths.txt regenerated.
+- **Cost, real clock** (LTO, --exclusive, uncapped, 300 frames a window with vr_bench; the effect Off / Medium / High
+  at the goto spot): e1m7 embers: GPU vr particles 0.031 / 0.032 / 0.033 ms, CPU vr particles 0.032 / 0.035 / 0.042,
+  frame() 0.001 ms (at most 0.06). e1m1 steam: GPU vr particles 0.001 / 0.004 / 0.005, CPU 0.028 / 0.042 / 0.064; the
+  eyes' GPU time 0.56 / 0.58 / 0.77 (at High the puffs fill the view by the vent; Medium adds 0.016). e1m4 drips: no
+  change past the noise (vr particles GPU 0.004-0.005, CPU 0.056-0.064). Medium is under the 0.3 ms GPU / 0.2 ms CPU
+  target. Quest not measured.
+- Ember flicker: not done. The particle system keeps no flicker per particle; adding one means a new field in the
+  shared Particle struct and its update, which is better left to whoever owns the particles.
 ## ropecut2: chain bunching while ridden, a stress test and two of its causes (branch agent/ropecut2, 2026-12-05) - PARTIAL
 
 His VR note vrropesdemo_2026-12-05_03-03-09 (links "very bunched up together" playing with the chain back and forth);

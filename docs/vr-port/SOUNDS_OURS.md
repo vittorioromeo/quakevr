@@ -84,6 +84,13 @@ sound played by a constructed name may list only its table.
 | `vr/grass/crush1.wav` ... `vr/grass/crush4.wav` (4) | 0.27-0.33 s | synthesised: `make_grass_sounds.py` (a short dense crunch, a few stalk snaps, a soft low pat; -17 dBFS) | something landing on grass, you lying down on it | vr_grasssound.cpp:landed | vr_grass_sound, vr_grass_sound_crush |
 | `vr/amb/flies.wav` | 1.6 s | synthesised: `Misc/quakevr/make_amb_sounds.py` (five buzzing wing-beat tones 170-235 Hz wandering in pitch and swelling, a faint wing hiss; -24 dBFS; re-triggered end to end) | the flies round a corpse or gib, the two nearest swarms | vr_amb_flies.cpp:update | vr_amb_flies, vr_amb_flies_volume |
 
+## Ambient drips
+
+| Files | Length | How made | For | Used (file:function) | Cvar |
+|---|---|---|---|---|---|
+| `vr/ambient/plink1.wav` ... `vr/ambient/plink4.wav` (4) | 0.37-0.42 s | synthesised: `Misc/quakevr/make_drip_sounds.py` (a tiny click, then a damped sine rising 0.9-1.9 kHz: the trapped bubble's ring; a short damp room tail; -18 dBFS) | an ambient drop falling into water or slime | vr_amb_fx.cpp:land | vr_amb_drips, vr_amb_drip_volume |
+| `vr/ambient/tap1.wav` ... `vr/ambient/tap3.wav` (3) | 0.24-0.25 s | synthesised: `make_drip_sounds.py` (a band-passed noise tick over a low soft thump, a short damp tail; -22 dBFS) | an ambient drop hitting stone | vr_amb_fx.cpp:land | vr_amb_drips, vr_amb_drip_volume |
+
 ## Gore
 
 | Files | Length | How made | For | Used (file:function) | Cvar |
