@@ -26511,3 +26511,33 @@ so that the user can report. Still write up the proper patch notes, etc".
   warnings; installer self-tests, shipped cache, zip allowlist, smoke launch of the package: passed.
 - **ssbo16 low-limit start-up:** `-gllimits 16 9 4` (the floor) and `-gllimits 16 16` (Intel's): e1m1 starts, every
   program compiles and links, `vr_gl_limits_audit: 170 programs, 0 over` both.
+
+## shiprel: the ship compiles the release flavour; make_release.ps1's paths are the repository's (branch agent/shiprel, 2026-12-05)
+
+His OK (2026-12-05, "Yes, do both") to beta9's two follow-ups.
+- **Release check in the ship:** beta9 found the Quest's release APK broken (tests calling the development-only tunables
+  API; five game files leaning on their unity group's includes), since no ship ever compiled a release. Now the kit's
+  `scratch/ship_any.sh` runs `scratch/ship_relcheck.sh <tree>` after the main build: the new preset **release-check**
+  (CMakePresets.json: release + QVR_RELEASE + QVR_NO_TESTS as release-dist and the release APK, no ThinLTO,
+  QVR_GAME_UNITY=0: every game file compiled on its own as Android does; engine unity as usual), Ninja + ccache in
+  build/win-release-check, target ironwail (compile and link). A failure prints the first errors and
+  "BUILD FAILED (release check ...)": not shipped (ship_task.sh's promote-revert retry sees it as a build failure).
+  A tree without the preset skips it ("relcheck: skipped"); QVR_RELCHECK=0 skips it (emergencies only).
+  `ship_any.sh --check-only <tree>`: the build and the release check of the tree as it is (no fetch, merge, stamp or
+  ship) for testing the ship's checks. Kit commit 1a06cf9 (local; .bak_shiprel copies of ship_any.sh and README.md).
+- **Cost:** a no-change ship +0-2 s (Ninja no-op); a one-file change +2-4 s; a commit touching a common header
+  recompiles its includers one at a time (at most the whole folder: 759 compiles took 24 s here, ccache warm); the
+  first run in a tree configures and builds the folder (shared ccache: mostly hits after the first tree).
+- **Proof** (scratch branches, local): vr_crates.cpp without `decls/vr_ad.h` -> `error: no member named
+  'AD_BreakKind'`, BUILD FAILED (release check), ship_any exit 1 (the dev build passed: unity); 05f5a295c reverted
+  (no release stubs) -> `vr_revspin2_test.inc: use of undeclared identifier 'tunableSet'`, exit 1; agent/shiprel
+  (origin/next + this) passes.
+- **Found on the way:** the one-file release compile failed on 14 game files with -Wunused-const-variable under /WX
+  (named constants only a file's tests use, unused with QVR_NO_TESTS; clang warns only for the main file's constants,
+  so the unity groups hid it; Android has no /WX). vr.cmake: QVR_NO_TESTS game files add -Wno-unused-const-variable.
+- **make_release.ps1 paths:** -Notes, -Apk (a file), -Textures, -EricwSource, -Assets, -TunablesCfg, -ReleaseDir and
+  an explicit -QuakeDir: a relative path is the repository's (..\.. from the script), not the shell's folder; each
+  given is printed resolved at start ("path: -Notes C:\...") and a missing one stops at once ("STOPPED (checks): -Notes:
+  no file ..."). QVR_QUAKE_DIR as before (missing: the smoke launch skipped). Tested `-Local -DryRun` from the kit's
+  folder: `-Notes docs\vr-port\PATCH_NOTES_1.2.md -Assets VERSION` resolved into the tree, the plan printed (exit 0);
+  a missing relative -Notes and -Apk stop with the resolved path.
