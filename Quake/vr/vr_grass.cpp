@@ -497,7 +497,7 @@ GrassState state;
 }
 
 // The build's shape tunables now (clamped as the build uses them): a change rebuilds the grass (draw).
-// Grout Weeds' levels (vr_grass_grout 0..3: off, sparse, normal, dense): the weeds' density, times.
+// Grout Weeds' levels (vr_grass_grout 0..3: Off, Low, Medium, High): the weeds' density, times.
 constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
 
 [[nodiscard]] float groutLevel()
