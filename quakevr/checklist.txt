@@ -28,6 +28,7 @@ On the tutorial's LESSON 1 board, the thumbstick icons in the lines are as sharp
 Flat-screen: with the shotgun in both hands, look at a rock and press the grab key: the left hand slides off the grip, turns its palm out and pulls, then takes the grip again without a jump; with fists the right hand grabs instead. {tags:flatscreen,weapons} {test:flat_free_hands}
 Flat-screen: with fists, G, fire to arm and hold fire: the other hand comes forward to guide the throw; with a weapon in that hand it does not. {tags:flatscreen,weapons} {test:flat_free_hands}
 Flat-screen: walk into vrtesthall's pool with the shotgun in both hands: the left hand lets go and swims, the right keeps the gun, and on land the left takes the grip again smoothly. {tags:flatscreen,weapons} {test:flat_free_hands}
+VR: crouch on grass and sweep an empty hand through the blades: they part round the hand and lean along its move, leaving a short wake that springs back; press the hand down to the floor: the blades under it flatten a little; hold it above the blade tops: nothing bends. Then drag your held gun (or a carried crate or torch) through the grass: the blades bend along its whole length, not just at the hand. {tags:vr} {test:grass_e1m1}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
