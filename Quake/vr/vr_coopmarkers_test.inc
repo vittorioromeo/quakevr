@@ -301,6 +301,93 @@ void shot()
     Cbuf_AddText("screenshot\n");
 }
 
+// clothhue: the current seat draws player `slot`'s body with its clothes dyed (in `want`'s colour, when given: else
+// in the colour it has for him).
+[[nodiscard]] bool clothesIn(const int slot, const playercolour::Colour* want)
+{
+    const entity_t*      body = mpavatar::drawnBody(slot);
+    float                rows[4][4]{};
+    playercolour::Colour c;
+    if (!body || !playercolour::clothesRows(body, rows) || !(want ? (c = *want, true) : playercolour::slotColour(slot, c)))
+    {
+        return false;
+    }
+    const glm::vec3 rgb = hue::shade(c.hue, 1.f, 1.f, za::clamp(c.saturation, 0.f, 2.f), c.lightness);
+    return glm::length(rgb - glm::vec3{rows[0][0], rows[0][1], rows[0][2]}) < 1e-3f;
+}
+
+// clothhue: the server's team (trousers' row) of `slot`, as its "color" command sets it (Host_Color_f's server half).
+void setTeamRow(const int slot, const int row)
+{
+    if (slot < 0 || slot >= svs.maxclients || !svs.clients[slot].edict)
+    {
+        return;
+    }
+    client_t& c     = svs.clients[slot];
+    c.colors        = row * 16 + row;
+    c.edict->v.team = static_cast<float>(row + 1);
+    MSG_WriteByte(&sv.reliable_datagram, svc_updatecolors);
+    MSG_WriteByte(&sv.reliable_datagram, slot);
+    MSG_WriteByte(&sv.reliable_datagram, c.colors);
+}
+
+[[nodiscard]] bool sameColour(const playercolour::Colour& a, const playercolour::Colour& b)
+{
+    return za::abs(a.hue - b.hue) < 0.5f && za::abs(a.saturation - b.saturation) < 0.01f &&
+           za::abs(a.lightness - b.lightness) < 0.01f;
+}
+
+// clothhue: the 2v2 team game as every seat has it: players `slots` on teams `rows`; each seat's own effects in its
+// team's colour, every player's colour (his marker's, the scoreboards') his team's, seat 1's drawing of the three's
+// clothes in their teams' colours. `report`: the checks made (else only whether all are right).
+[[nodiscard]] bool teamRight(const int slots[4], const int rows[4], const bool report)
+{
+    int own = 0, others = 0, othersAll = 0, dyed = 0;
+    for (int s = 0; s < MAX_SPLITSEATS; s++)
+    {
+        CL_SeatSet(s);
+        const int me = cl.viewentity - 1;
+        for (int i = 0; i < 4; i++)
+        {
+            const playercolour::Colour team = playercolour::teamColourOfRow(rows[i]);
+            playercolour::Colour       c;
+            if (slots[i] == me)
+            {
+                own += playercolour::teamGame() && sameColour(playercolour::ownDrawn(), team) &&
+                               za::abs(hue::playerHue() - team.hue) < 0.5f
+                           ? 1
+                           : 0;
+                continue;
+            }
+            othersAll++;
+            others += playercolour::slotColour(slots[i], c) && sameColour(c, team) ? 1 : 0;
+            if (s == 0)
+            {
+                dyed += clothesIn(slots[i], &team) ? 1 : 0;
+            }
+        }
+    }
+    CL_SeatSet(0);
+    const bool all = own == 4 && others == othersAll && dyed == 3;
+    if (report)
+    {
+        tcheck(own == 4,
+               va("clothhue 2v2 (rows %d %d %d %d): every seat's own effects (HUD, crosshair...) its team's colour (%d of 4)",
+                  rows[0],
+                  rows[1],
+                  rows[2],
+                  rows[3],
+                  own));
+        tcheck(others == othersAll,
+               va("clothhue 2v2: every seat has every other player in his team's colour (markers' and clothes' colour: %d "
+                  "of %d)",
+                  others,
+                  othersAll));
+        tcheck(dyed == 3, va("clothhue 2v2: seat 1 draws the three's clothes in their teams' colours (%d of 3)", dyed));
+    }
+    return all;
+}
+
 void testStep();
 
 // The step with the server's VM current (its traces and links run outside the server's frame).
@@ -581,6 +668,86 @@ void testStep()
                 }
                 tcheck(apart, "the grid: the three in colours of their own");
                 gridHues();
+                shot();
+                tnext(3);
+            }
+            break;
+        }
+        case 16: // clothhue: seat 1 draws the three's clothes in their colours; then a 2v2 team game
+        {
+            int dyed = 0;
+            for (const int k : {t.other, t.extra[0], t.extra[1]})
+            {
+                dyed += clothesIn(k, nullptr) ? 1 : 0;
+            }
+            if (dyed == 3 || t.frames > testGiveUp)
+            {
+                tcheck(dyed == 3, va("clothhue: seat 1 draws the three's clothes dyed their own colours (%d of 3)", dyed));
+                // (the server's team game: seats 1 and 2 red, 3 and 4 blue, set as its "color" command sets them)
+                Cvar_SetQuick(&deathmatch, "1");
+                Cvar_SetQuick(&teamplay, "1");
+                setTeamRow(0, 4);
+                setTeamRow(t.other, 4);
+                setTeamRow(t.extra[0], 13);
+                setTeamRow(t.extra[1], 13);
+                tnext();
+            }
+            break;
+        }
+        case 17:
+        {
+            const int rows[4]{4, 4, 13, 13};
+            const int slots[4]{0, t.other, t.extra[0], t.extra[1]};
+            if (teamRight(slots, rows, false) || t.frames > testGiveUp)
+            {
+                (void)teamRight(slots, rows, true);
+                shot();
+                setTeamRow(t.other, 13); // (seat 2 changes team)
+                tnext();
+            }
+            break;
+        }
+        case 18:
+        {
+            const int rows[4]{4, 13, 13, 13};
+            const int slots[4]{0, t.other, t.extra[0], t.extra[1]};
+            if (teamRight(slots, rows, false) || t.frames > testGiveUp)
+            {
+                (void)teamRight(slots, rows, true);
+                Cvar_SetQuick(&teamplay, "0");
+                Cvar_SetQuick(&deathmatch, "0");
+                tnext();
+            }
+            break;
+        }
+        case 19:
+        {
+            int own = 0;
+            for (int s = 0; s < MAX_SPLITSEATS; s++)
+            {
+                CL_SeatSet(s);
+                const playercolour::Colour d = playercolour::ownDrawn(), o = playercolour::own();
+                own += !playercolour::teamGame() && d.hue == o.hue && d.saturation == o.saturation ? 1 : 0;
+            }
+            CL_SeatSet(0);
+            if (own == MAX_SPLITSEATS || t.frames > testGiveUp)
+            {
+                tcheck(own == MAX_SPLITSEATS,
+                       va("clothhue: the team game over: every seat's own colour again, its settings kept (%d of 4)", own));
+                Cbuf_AddText(va("vr_hurt 110 %d\n", t.other)); // (seat 2 killed whole: his dead body)
+                tnext(3);
+            }
+            break;
+        }
+        case 20: // clothhue: seat 2's dead body keeps his colour (seat 1 draws it so)
+        {
+            const edict_t* dead = slotEdict(t.other);
+            const bool     down = dead && dead->v.health <= 0.f;
+            if ((down && t.frames > 36 && clothesIn(t.other, nullptr)) || t.frames > testGiveUp)
+            {
+                tcheck(down && clothesIn(t.other, nullptr),
+                       va("clothhue: seat 2 dead (health %.0f): seat 1 draws his body's clothes in his colour still",
+                          dead ? static_cast<double>(dead->v.health) : 0.0));
                 shot();
                 tnext(3);
             }

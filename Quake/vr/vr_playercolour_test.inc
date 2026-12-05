@@ -199,5 +199,96 @@ void test_f()
     t.verdict(testName);
 }
 
+// "vr_clothhue_mask_test" (clothhue): the player key's masks dye the clothes and nothing else. Quake VR's body skins
+// (0 bare, 3 its worst wounds, 4/8/12 the green, yellow, red armour): the vest's and trousers' blocks mostly dyed, the
+// arms' skin, the head (hair, face), the boots (laces) and the bracers not; the flesh's and the worn armour's own
+// texels (full size) almost never under a dyed mask texel (only a 2 x 2 at a seam); the armour covering the vest leaves
+// fewer dyed, the wounds' blood no more. id's player.mdl has its mask (its rows 1 and 6); a weapon model none. Verdict
+// "clothhue_mask_test: N passed, M failed". Run with a map (its models).
+constexpr const char* maskTestName = "clothhue_mask_test";
+
+void maskTest_f()
+{
+    testkit::Tally t;
+    const auto     check = [&t](const bool ok, const char* what)
+    {
+        if (t.check(ok, maskTestName, what))
+        {
+            Con_Printf("%s: PASS %s\n", maskTestName, what);
+        }
+    };
+    constexpr const char* blockNames[humlook::playerMaskBlocks] = {"arms", "head", "torso", "legs", "boots", "bracers"};
+    int                   bareTorso = 0, bareLegs = 0;
+    for (const int skin : {0, 3, 4, 8, 12})
+    {
+        int        clothes[humlook::playerMaskBlocks], all[humlook::playerMaskBlocks], armour[2], flesh[2];
+        const bool got = humlook::playerMaskStats(skin, clothes, all, armour, flesh);
+        check(got, va("body skin %d: its mask made", skin));
+        if (!got)
+        {
+            continue;
+        }
+        const auto share = [&](int b)
+        { return all[b] ? static_cast<float>(clothes[b]) / static_cast<float>(all[b]) : 0.f; };
+        for (int b = 0; b < humlook::playerMaskBlocks; b++)
+        {
+            Con_Printf("%s: skin %d %s dyed %d of %d (%.1f%%)\n",
+                       maskTestName,
+                       skin,
+                       blockNames[b],
+                       clothes[b],
+                       all[b],
+                       100.f * share(b));
+        }
+        Con_Printf("%s: skin %d armour texels dyed %d of %d, flesh %d of %d\n",
+                   maskTestName,
+                   skin,
+                   armour[0],
+                   armour[1],
+                   flesh[0],
+                   flesh[1]);
+        check(share(3) > 0.4f, va("skin %d: the trousers dyed (%.0f%% of the legs' block)", skin, 100.f * share(3)));
+        check(share(0) < 0.02f && clothes[1] == 0 && clothes[4] == 0 && share(5) < 0.05f,
+              va("skin %d: arms' skin, head (hair, face), boots (laces), bracers not dyed (%d, %d, %d, %d)",
+                 skin,
+                 clothes[0],
+                 clothes[1],
+                 clothes[4],
+                 clothes[5]));
+        check(flesh[1] > 0 && flesh[0] <= flesh[1] / 100,
+              va("skin %d: the flesh's own texels not dyed (%d of %d)", skin, flesh[0], flesh[1]));
+        if (skin == 0)
+        {
+            bareTorso = clothes[2];
+            bareLegs  = clothes[3];
+            check(share(2) > 0.4f, va("bare: the vest dyed (%.0f%% of the torso's block)", 100.f * share(2)));
+        }
+        else if (skin == 3)
+        {
+            check(clothes[2] <= bareTorso && clothes[3] <= bareLegs,
+                  va("wounded: the blood not dyed (torso %d <= %d, legs %d <= %d)", clothes[2], bareTorso, clothes[3], bareLegs));
+        }
+        else
+        {
+            check(armour[1] > 0 && armour[0] <= armour[1] / 50,
+                  va("armour %d: its plates not dyed (%d of %d texels)", skin / 4, armour[0], armour[1]));
+            check(clothes[2] < bareTorso,
+                  va("armour %d: less of the torso dyed than bare (%d < %d)", skin / 4, clothes[2], bareTorso));
+        }
+    }
+    // id's player.mdl: its mask (rows 1 and 6); a weapon: none
+    const float rgb[3]{1.f, 0.f, 0.f};
+    float       rows[4][4]{};
+    entity_t    e{};
+    e.model           = Mod_ForName("progs/player.mdl", false);
+    int        texels = 0;
+    const bool idMask = e.model && humlook::playerRows(&e, rgb, 1.f, rows, &texels);
+    check(idMask && texels > 0 && rows[0][0] == 1.f,
+          va("id's player.mdl: its shirt and trousers' mask (%d texels)", texels));
+    e.model = Mod_ForName("progs/v_shot.mdl", false);
+    check(e.model && !humlook::playerRows(&e, rgb, 1.f, rows), "a weapon model (v_shot.mdl): no player mask");
+    t.verdict(maskTestName);
+}
+
 } // namespace
 } // namespace qvr::playercolour

@@ -3399,6 +3399,17 @@ int lookOf(const entity_t* e, view::SkinLook& look)
     return kind;
 }
 
+const entity_t* drawnBody(const int slot)
+{
+    const int n = slot + 1;
+    if (n < 1 || n >= static_cast<int>(sizeof(copies().drawn.of) / sizeof(copies().drawn.of[0])))
+    {
+        return nullptr;
+    }
+    const Drawn& d = copies().drawn.of[n];
+    return d.frame >= host_framecount - 2 && d.owner == n && d.body.ent.model ? &d.body.ent : nullptr;
+}
+
 const entity_t* plateBody(const entity_t* e)
 {
     int          index = 0;

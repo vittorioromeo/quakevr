@@ -179,7 +179,8 @@ void hue_f()
     }
 }
 
-void test_f(); // vr_playercolour_test (vr_playercolour_test.inc)
+void test_f();     // vr_playercolour_test (vr_playercolour_test.inc)
+void maskTest_f(); // vr_clothhue_mask_test (vr_playercolour_test.inc)
 
 // The server's colour of a slot in play (null: none, the slot cleared for its next player).
 [[nodiscard]] const Colour* serverColour(const int slot)
@@ -591,6 +592,7 @@ void init()
 {
     Cmd_AddCommand_ClientCommand("vr_hue", hue_f);
     Cmd_AddCommand("vr_playercolour_test", test_f);
+    Cmd_AddCommand("vr_clothhue_mask_test", maskTest_f);
 }
 
 } // namespace qvr::playercolour
