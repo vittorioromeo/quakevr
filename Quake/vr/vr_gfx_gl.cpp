@@ -1031,6 +1031,9 @@ layout(location = 12) uniform float LargePixels;  // large: half across at least
 // across than this part of the view's height (vr_particle_max_screen, 0 no cap), shrunk round its centre.
 layout(location = 90) uniform vec3 NearFade;
 layout(location = 91) uniform vec2 ViewSize;      // the scene's viewport, in PixelScale's pixels
+// Flickering ones (flags.w < 0: Particle::flicker): x the flicker's clock (cycles of its slowest wave, wrapped every
+// 4096: each wave a whole number of cycles then), y its depth (vr_amb_ember_flicker_depth; 0 off).
+layout(location = 99) uniform vec2 Flicker;
 #ifdef PARTICLE_WASTE
 layout(location = 92) uniform float WasteBig;     // vr_debug_particle_waste_big: big from this part of the view
 flat out int wasteSlot;
@@ -1118,6 +1121,17 @@ void main()
     {
         float f = clamp((eyeDistance - NearFade.y) / max(NearFade.x - NearFade.y, 1e-3), 0.0, 1.0);
         tint *= f * f * (3.0 - 2.0 * f);
+    }
+    // Flickering and twinkling (embers): three waves at 1, 2.75 and 4.25 times the clock, each at its own phase from the
+    // particle's; n round 0.5, squared and scaled to a mean of 1 (dips and brief bright pops), by its depth.
+    if(p.flags.w < 0.0 && Flicker.y > 0.0)
+    {
+        float v = -p.flags.w;
+        float depth = min(floor(v) * (1.0 / 255.0) * Flicker.y, 1.0);
+        float ph = fract(v) * 64.0;
+        float t = Flicker.x * 6.2831853;
+        float n = 0.5 + 0.2 * sin(t + ph) + 0.17 * sin(2.75 * t + 1.7 * ph) + 0.13 * sin(4.25 * t + 2.9 * ph);
+        tint *= mix(1.0, 3.4 * n * n, depth);
     }
     // No larger than NearFade.z of the view's height across (its half: half of that), about its centre.
     vec4 centre = MVP * vec4(o, 1.0);
@@ -2362,6 +2376,8 @@ void drawParticlesWith(
         const auto [cull, fade] = particles::nearLimits();
         GL_Uniform3fFunc(90, fade, cull, za::clamp(vr_particle_max_screen.value, 0.f, 4.f));
         GL_Uniform2fFunc(91, split.viewWidth, split.viewHeight);
+        const particles::Flicker fl = particles::flicker();
+        GL_Uniform2fFunc(99, fl.clock, fl.depth);
     }
     bool waste = false;
     for (const GLuint p : particleProgram[1])

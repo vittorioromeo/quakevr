@@ -958,7 +958,8 @@ za::Vector<Item> pageDebugTests()
                   "field of view), slides (it widens), stands (it eases back), then strafe-jumps a bunny hop chain (it "
                   "widens) (flatspeedfov: lines, the measured speeds and fields of view, a verdict)."),
         command("Flat Third-Person Camera Test", "vr_flat_tp_test")
-            .help("vr_flat_tp_test (-flatscreenmode only, e1m1's start, a gun in hand): off leaves the view as it was; on, in "
+            .help("vr_flat_tp_test (-flatscreenmode only; where he stands, e1m1 loaded first with no map, the grunt's gun given "
+                  "with none in hand): off leaves the view as it was; on, in "
                   "the open the camera is at its offsets; backed into a wall it is pulled in over the shoulder; a walk turning "
                   "and strafing along the walls never has it in a wall or behind one; the shot lands on the crosshair's point; "
                   "the sights go into first person and back, or stay over the shoulder (flattp: lines, a verdict)."),

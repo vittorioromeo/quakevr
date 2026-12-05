@@ -77,6 +77,7 @@ struct HandState
     double    firedAt{-10.0};  // realtime of the last shot (recoil lockout)
     bool      pressed{false};  // the trigger as last seen
     bool      suppress{false}; // the trigger pressed during a spin: its fire bit held back until let go
+    float     open{0.f};       // revfingers: how open the hand is off the grip (0 holding .. 1 open), eased (handOpen)
 };
 
 struct SeatState
@@ -310,6 +311,26 @@ void step(int hand, float dt, const hands::State& s)
     }
 }
 
+// revfingers (his request 2026-12-05): the hand off the grip while it spins. Open while it spins free (eased open over
+// vr_revolver_twirl_hand_blend as it starts), closing over the blend's last stretch of its last turn or catch, closed
+// as it comes home (a catch shorter than the blend: closing faster, to be shut as it arrives). Game time, as the spin.
+void easeOpen(HandState& h, float dt)
+{
+    const Spin& sp     = h.spin;
+    const float blend  = za::max(vr_revolver_twirl_hand_blend.value, 0.001f);
+    const float left   = sp.phase == Phase::Settle ? za::max(sp.length - sp.t, 0.f) : 0.f;
+    const float target = sp.phase == Phase::Free     ? 1.f
+                         : sp.phase == Phase::Settle ? za::clamp(left / blend, 0.f, 1.f)
+                                                     : 0.f;
+    float       rate   = 1.f / blend;
+    if (sp.phase == Phase::Settle && target < h.open)
+    {
+        rate = za::max(rate, h.open / za::max(left, dt > 0.f ? dt : 0.001f));
+    }
+    const float most = rate * dt;
+    h.open           = target > h.open ? za::min(h.open + most, target) : za::max(h.open - most, target);
+}
+
 // The wrist's flicks about the gun's pitch axis (as the torch's, vr_flashlight.cpp flickFlip: its turn since the last
 // frame on the body, the play space's turn taken out; in the player's real time).
 void flicks(int hand, const hands::State& s, float dt, bool have, bool canSpin, const char* cannot)
@@ -466,6 +487,7 @@ void update(const hands::State& s)
                            : "its cylinder out");
         }
         step(hand, gameDt, s);
+        easeOpen(h, gameDt);
     }
     testFrame(s);
 }
@@ -533,6 +555,16 @@ bool spinning(int hand)
     return hand >= 0 && hand < 2 && st().hands[hand].spin.phase != Phase::Idle;
 }
 
+float handOpen(int hand)
+{
+    if (hand < 0 || hand > 1)
+    {
+        return 0.f;
+    }
+    const float x = za::clamp(st().hands[hand].open, 0.f, 1.f);
+    return za::clamp(vr_revolver_twirl_hand_open.value, 0.f, 1.f) * x * x * (3.f - 2.f * x);
+}
+
 void reset()
 {
     for (SeatState& s : seatStates)
@@ -590,7 +622,33 @@ struct Test
     char           openAngle[32]{}; // vr_revolver_open_flick_angle before the roll
     bool           shots{false};    // screenshots of the first spin (vr_revolver_twirl_test shots)
     int            shotsAt{0};
+    // revfingers: the hand's drawn curls as sent (VrDrawnHand): at rest the middle, ring and little fingers' and the
+    // index's means; the largest change of the three's a frame during the first spin; the least of them in it.
+    float restFingers{-1.f}, restIndex{0.f}, fingerStep{0.f}, lastFingers{-1.f}, leastFingers{9.f};
 };
+
+// revfingers: the mean drawn curl of the main hand's middle, ring and little fingers as sent to the other players (-1:
+// no jointed hand drawn), and the index's in `index`.
+[[nodiscard]] float sentFingers(float& index)
+{
+    VrDrawnHand sent[2];
+    view::netHands(sent);
+    const VrDrawnHand& h = sent[HAND_MAIN];
+    index                = (h.curl[1][0] + h.curl[1][1] + h.curl[1][2]) / 3.f;
+    if (!(h.flags & VrDrawnHand::handBit))
+    {
+        return -1.f;
+    }
+    float sum = 0.f;
+    for (int f = 2; f < VrDrawnHand::fingers; f++)
+    {
+        for (int j = 0; j < VrDrawnHand::joints; j++)
+        {
+            sum += h.curl[f][j];
+        }
+    }
+    return sum / static_cast<float>(3 * VrDrawnHand::joints);
+}
 Test test; // seat-shared: the self-test (one at a time)
 
 void pose()
@@ -603,6 +661,13 @@ void next(T phase)
     test.phase = phase;
     test.frame = 0;
     test.count = test.count2 = 0;
+}
+
+// The mock trigger pressed or let go, the hand kept closed round the grip (vr_mock_button sets the finger sensors from
+// the buttons: the grip's let go; revfingers).
+void press(bool on)
+{
+    Cbuf_AddText(va("vr_mock_button main trigger %d\nvr_mock_fingers main %d 1 1 1\n", on ? 1 : 0, on ? 1 : 0));
 }
 
 // A flick of the mock wrist: `deg` a frame for `frames` frames (pitch: + up; roll), from the frame `at`.
@@ -633,7 +698,7 @@ bool comeBack(int at)
 
 void finish()
 {
-    Cbuf_AddText("vr_mock_button main trigger 0\n");
+    Cbuf_AddText("vr_mock_button main trigger 0\nvr_mock_fingers main 0 0\n");
     if (test.openAngle[0])
     {
         Cbuf_AddText(va("vr_revolver_open_flick_angle \"%s\"\n", test.openAngle)); // (put back)
@@ -709,6 +774,19 @@ void testFrame(const hands::State& s)
                     vr_revolver_twirl_pivot_x.value,
                     vr_revolver_twirl_pivot_y.value,
                     vr_revolver_twirl_pivot_z.value);
+                // revfingers: the hand round the grip at rest (what the open fingers are measured from).
+                test.restFingers = sentFingers(test.restIndex);
+                test.lastFingers = test.restFingers;
+                Con_Printf("%s: at rest the fingers' curl %.2f (index %.2f), hand open %.2f\n",
+                           testName,
+                           test.restFingers,
+                           test.restIndex,
+                           handOpen(HAND_MAIN));
+                check(test.restFingers > 0.f && handOpen(HAND_MAIN) == 0.f, "at rest the hand holds the grip (not open)");
+                if (test.shots)
+                {
+                    Cbuf_AddText("screenshot\n"); // (revfingers: at rest)
+                }
                 next(T::Flick);
             }
             else if (test.frame > 600)
@@ -736,6 +814,39 @@ void testFrame(const hands::State& s)
                 }
                 test.count++;
                 test.mark = za::max(test.mark, za::abs(speedOf(sp)));
+            }
+            // revfingers: the fingers ease open as it spins (no jumps), the index staying in the guard.
+            {
+                float       index = 0.f;
+                const float now   = sentFingers(index);
+                test.fingerStep   = za::max(test.fingerStep, za::abs(now - test.lastFingers));
+                test.lastFingers  = now;
+                test.leastFingers = za::min(test.leastFingers, now);
+                if (test.frame == 16)
+                {
+                    Con_Printf(
+                        "%s: mid-spin the fingers' curl %.2f (rest %.2f), index %.2f (rest %.2f), hand open %.2f; "
+                        "the most they moved in a frame %.2f\n",
+                        testName,
+                        now,
+                        test.restFingers,
+                        index,
+                        test.restIndex,
+                        handOpen(HAND_MAIN),
+                        test.fingerStep);
+                    check(handOpen(HAND_MAIN) > 0.9f * za::clamp(vr_revolver_twirl_hand_open.value, 0.f, 1.f),
+                          "mid-spin the hand is open");
+                    check(now < test.restFingers - 0.5f, "mid-spin the other fingers are off the grip (drawn and sent)");
+                    check(za::abs(index - test.restIndex) < 0.2f, "mid-spin the index stays in the guard (the pivot)");
+                    if (test.shots)
+                    {
+                        Cbuf_AddText("screenshot\n"); // (revfingers: mid-spin, the hand open)
+                    }
+                }
+            }
+            if (test.frame == 29)
+            {
+                check(test.fingerStep < 0.5f, "the fingers open smoothly (under 0.5 curl a frame)");
             }
             if (test.frame == 16 && spinning(HAND_MAIN))
             {
@@ -824,6 +935,8 @@ void testFrame(const hands::State& s)
                 check(test.mark2 < 2.f, "it comes home pointing forward (within 2 deg the frame before)");
                 check(test.mark < 3.f, "its last turn eases in (under 3 deg a frame at the end)");
                 check(angle(HAND_MAIN) == 0.f && !holdsFire(HAND_MAIN), "home: as held, the trigger the gun's again");
+                Con_Printf("%s: home: hand open %.3f\n", testName, handOpen(HAND_MAIN));
+                check(handOpen(HAND_MAIN) < 0.05f, "home: the hand closed on the grip as it came home");
                 next(T::Catch);
             }
             if (test.frame > 72 * 15)
@@ -846,7 +959,7 @@ void testFrame(const hands::State& s)
             if (test.frame == 20)
             {
                 check(spinning(HAND_MAIN), "a flick spins it again");
-                Cbuf_AddText("vr_mock_button main trigger 1\n");
+                press(true);
                 test.count    = 0;
                 test.caughtAt = za::abs(speedOf(sp));
             }
@@ -869,10 +982,27 @@ void testFrame(const hands::State& s)
                       "the trigger catches it within the catch time");
                 check(static_cast<float>(test.count) < alone, "a catch ends it sooner than letting it spin");
                 check(holdsFire(HAND_MAIN), "the catch's press is held back until let go");
+                Con_Printf("%s: caught: hand open %.3f\n", testName, handOpen(HAND_MAIN));
+                check(handOpen(HAND_MAIN) < 0.05f, "caught: the hand closed on the grip as it came home");
+            }
+            if (test.shots && test.frame == 24)
+            {
+                Cbuf_AddText("screenshot\n"); // (revfingers: the catch, the hand closing)
+            }
+            if (test.frame == 59)
+            {
+                float       index = 0.f;
+                const float now   = sentFingers(index);
+                Con_Printf("%s: caught, settled: the fingers' curl %.2f (rest %.2f)\n", testName, now, test.restFingers);
+                check(za::abs(now - test.restFingers) < 0.2f, "caught: the fingers back on the grip as they were");
+                if (test.shots)
+                {
+                    Cbuf_AddText("screenshot\n"); // (revfingers: caught, held again)
+                }
             }
             if (test.frame == 60)
             {
-                Cbuf_AddText("vr_mock_button main trigger 0\n");
+                press(false);
             }
             if (test.frame == 90)
             {
@@ -885,11 +1015,11 @@ void testFrame(const hands::State& s)
         case T::Fire:
             if (test.frame == 2)
             {
-                Cbuf_AddText("vr_mock_button main trigger 1\n");
+                press(true);
             }
             if (test.frame == 8)
             {
-                Cbuf_AddText("vr_mock_button main trigger 0\n");
+                press(false);
             }
             if (observed.shots[HAND_MAIN] > test.shotsAt)
             {
@@ -1024,6 +1154,9 @@ void test_f()
     observed   = Observed{};
     test.phase = T::Setup;
     test.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
+    // (revfingers) The hand closed round the grip, as a player holds it: the grip's sensor squeezed, the thumb resting,
+    // the index on the trigger (no button pressed); let go at the end.
+    Cbuf_AddText("vr_mock_fingers main 0 1 1 1\n");
     Con_Printf("%s: starting (vr_revolver_twirl %g)\n", testName, vr_revolver_twirl.value);
 }
 } // namespace
