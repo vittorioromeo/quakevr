@@ -59,6 +59,7 @@
 #include "vr_climb.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_flatfgrab.hpp"
+#include "vr_flathand.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatattach.hpp"
 #include "vr_flatprocreload.hpp"
@@ -1983,6 +1984,7 @@ void stanceAndLook(const hands::State& s, const glm::vec3& aim, const glm::vec3&
     // E: a force grab takes the free hand off the gun to turn its palm out (vr_flatfgrab.cpp), and back on after.
     const bool reaching = (st().helping >= 0 &&
                            (flatfgrab::busy(st().helping) || flatattach::busy(st().helping) ||
+                            flathand::busy(st().helping) || // (flathandpress: pointing, pressing a button)
                             (flatprocreload::busy(st().helping) && !flatprocreload::freesForGrip(st().helping)))) ||
                           (st().helping == HAND_OFF && glm::length(reach) > 0.f);
     // The hands' swap (vr_flatswap.cpp; his words 2026-11-12: "The rocket launcher is the only one where it looks good.

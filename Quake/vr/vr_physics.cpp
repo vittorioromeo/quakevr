@@ -8,6 +8,7 @@
 #include "vr_hand.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
+#include "vr_flatpress.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_netmove.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -781,6 +782,21 @@ void impactField(edict_t* e1, edict_t* e2, int ofs)
     return SV_Move(s, mi, ma, e, type & ~MOVE_PORTALS, pass);
 }
 
+// flathandpress: whether `target` is a button vr_flatpress.cpp watches, pressable before a touch; afterButton: that
+// touch by `hand` (HAND_FAKE: the body's) fired it, told (flatpress::fired).
+[[nodiscard]] bool watchButton(edict_t* target)
+{
+    return flatpress::watched(NUM_FOR_EDICT(target)) && progs::buttonPressable(target);
+}
+
+void afterButton(edict_t* target, bool watched, float hand)
+{
+    if (watched && !target->free && !progs::buttonPressable(target))
+    {
+        flatpress::fired(NUM_FOR_EDICT(target), static_cast<int>(hand));
+    }
+}
+
 // Hands touching things along the player's reach: traces from the body (and from a box
 // enclosing body and hands) towards each hand, and from each hand along its direction.
 void handTouches(edict_t* ent)
@@ -809,7 +825,9 @@ void handTouches(edict_t* ent)
             if (handOn(target, ent, h == 0 ? HAND_OFF : HAND_MAIN))
             {
                 setHandtouchParams(h == 0 ? HAND_OFF : HAND_MAIN, ent, target);
+                const bool watched = watchButton(target);
                 impactField(ent, target, f().handtouch);
+                afterButton(target, watched, h == 0 ? HAND_OFF : HAND_MAIN);
             }
         }
     };
@@ -1041,6 +1059,15 @@ void     verifyPropTouch(edict_t* ent, edict_t* target)
 
 // Body touches: triggers and touchable non-solids always; other solids only with
 // vr_gameplayfix_touchsolids. Bodies also "hand"-touch things when hands aren't tracked.
+// A .handtouch call by hand `hand` (HAND_FAKE: the body's). flathandpress: on a button a flat hand reaches for (or its
+// test's), whether this touch fired it is told (vr_flatpress.cpp fired: the hand's own touch, not the body's).
+void callHandtouch(edict_t* target, edict_t* ent, func_t fn, float hand)
+{
+    const bool watched = watchButton(target);
+    callField(target, ent, fn);
+    afterButton(target, watched, hand);
+}
+
 void touch(edict_t* ent, edict_t* target)
 {
     if (VR_AD_PelletsPass(ent, target))
@@ -1091,12 +1118,13 @@ void touch(edict_t* ent, edict_t* target)
     // (Item Pickup Mode Vanilla, vr_carry 0: walking into a pickup takes it, as in Quake; QC's handtouch with the fake
     // hand. Only pickups: the rest of the body's touches stay vr_body_interactions'.)
     const bool vanillaPickup = vr_carry.value == 0.f && (static_cast<int>(target->v.flags) & FL_ITEM) != 0;
-    if (handtouch && !target->free && isClient(ent) &&
+    // (flathandpress: not a wall button a flat player's hand is reaching for: its hand's touch presses it, vr_flatpress.cpp.)
+    if (handtouch && !target->free && isClient(ent) && !flatpress::claims(NUM_FOR_EDICT(ent), NUM_FOR_EDICT(target)) &&
         (!fieldFloatOr(ent, f().ishuman, 0.f) || vr_body_interactions.value || vanillaPickup ||
          fieldFloatOr(ent, f().vr_flatscreen, 0.f) != 0.f || !handsTracked(ent))) // (flatscreen: this player's own)
     {
         setHandtouchParams(HAND_FAKE, ent, target);
-        callField(target, ent, handtouch);
+        callHandtouch(target, ent, handtouch, HAND_FAKE);
     }
 }
 
@@ -1119,12 +1147,12 @@ void handTouch(edict_t* ent, edict_t* target)
     if (offHit)
     {
         setHandtouchParams(HAND_OFF, ent, target);
-        callField(target, ent, handtouch);
+        callHandtouch(target, ent, handtouch, HAND_OFF);
     }
     if (mainHit && !target->free && fieldFunc(target, f().handtouch) && solidOf(target) != SOLID_NOT)
     {
         setHandtouchParams(HAND_MAIN, ent, target);
-        callField(target, ent, fieldFunc(target, f().handtouch));
+        callHandtouch(target, ent, fieldFunc(target, f().handtouch), HAND_MAIN);
     }
 }
 

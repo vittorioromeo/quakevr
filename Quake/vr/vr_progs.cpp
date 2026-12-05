@@ -329,6 +329,17 @@ float staminaMax()
     return za::max(1.f, askQc(bindings().Stamina_Max, nullptr));
 }
 
+bool handButton(edict_t* e)
+{
+    const func_t fn = bindings().Button_Handtouch;
+    return fn && e && !e->free && fields().handtouch >= 0 && fieldFunc(e, fields().handtouch) == fn;
+}
+
+bool buttonPressable(edict_t* e)
+{
+    return handButton(e) && askQc(bindings().Button_Pressable, e) != 0.f;
+}
+
 float staminaLeft(edict_t* p)
 {
     return za::clamp(askQc(bindings().Stamina_Left, p), 0.f, staminaMax());
@@ -608,6 +619,8 @@ extern "C" void VR_OnProgsLoaded()
         b.Stamina_Effort          = findFunction("VR_Stamina_Effort");
         b.WaterClimb_Climbed      = findFunction("VR_WaterClimb_Climbed");
         b.Grapple_Taut            = findFunction("VR_Grapple_Taut");
+        b.Button_Handtouch        = findFunction("button_handtouch");
+        b.Button_Pressable        = findFunction("VR_Button_Pressable");
         b.foegrab.HeadZone        = findFunction("VR_FoeGrab_HeadZone");
         b.foegrab.HeadLeft        = findFunction("VR_FoeGrab_HeadLeft");
         b.foegrab.Released        = findFunction("VR_FoeGrab_Released");
