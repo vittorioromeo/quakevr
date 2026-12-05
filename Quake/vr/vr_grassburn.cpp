@@ -954,14 +954,18 @@ void burnTest_f()
     Cbuf_AddText(va("map %s\n", burnTest.map.cStr()));
 }
 
-// vr_grass_burn_here [scale]: an explosion's burn 96 ahead of you (as a rocket's: Debug > Grass).
+// vr_grass_burn_here [scale]: an explosion's burn 96 ahead of you, 8 over your feet's height (a rocket's on the floor:
+// Debug > Grass).
 void burnHere_f()
 {
+    if (!cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        return;
+    }
     const float     scale = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 1.f;
     const float     yaw   = cl.viewangles[YAW] * DEG;
-    const glm::vec3 at{r_refdef.vieworg[0] + za::cos(yaw) * 96.f,
-                       r_refdef.vieworg[1] + za::sin(yaw) * 96.f,
-                       r_refdef.vieworg[2]};
+    const entity_t& pe    = cl_entities[cl.viewentity];
+    const glm::vec3 at{pe.origin[0] + za::cos(yaw) * 96.f, pe.origin[1] + za::sin(yaw) * 96.f, pe.origin[2] - 16.f};
     Con_Printf("vr_grass_burn_here: %s\n", blast(at, scale) ? "burnt" : "nothing burnt (no grass on the floor there)");
 }
 
