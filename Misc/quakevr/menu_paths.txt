@@ -6093,6 +6093,15 @@ vr_grass_shadow_radius|2|Tunables|Grass Shadows: Radius|Advanced Settings > Debu
 vr_grass_shadow_fraction|2|Tunables|Grass Shadows: Blades|Advanced Settings > Debug > Tunables > Grass Shadows: Blades
 vr_grass_shadow_lights|2|Tunables|Grass Shadows: Lights|Advanced Settings > Debug > Tunables > Grass Shadows: Lights
 vr_grass_contact|2|Tunables|Grass Contact Shading|Advanced Settings > Debug > Tunables > Grass Contact Shading
+vr_grass_cut|2|Tunables|Cut by Blades|Advanced Settings > Debug > Tunables > Cut by Blades
+vr_grass_cut_speed|2|Tunables|Blade Speed|Advanced Settings > Debug > Tunables > Blade Speed
+vr_grass_cut_min|2|Tunables|Lowest Cut|Advanced Settings > Debug > Tunables > Lowest Cut
+vr_grass_cut_clippings|2|Tunables|Clippings|Advanced Settings > Debug > Tunables > Clippings
+vr_grass_cut_clip_life|2|Tunables|Clippings Lie|Advanced Settings > Debug > Tunables > Clippings Lie
+vr_grass_cut_regrow|2|Tunables|Regrowth Time|Advanced Settings > Debug > Tunables > Regrowth Time
+vr_grass_cut_flat|2|Tunables|Flat Screen Swing|Advanced Settings > Debug > Tunables > Flat Screen Swing
+vr_grass_cut_flat_height|2|Tunables|Flat Swing Cut|Advanced Settings > Debug > Tunables > Flat Swing Cut
+vr_grass_cut_sound|2|Tunables|Cut Sound|Advanced Settings > Debug > Tunables > Cut Sound
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
 vr_grass_sound_hands|2|Tunables|Your Hands|Advanced Settings > Debug > Tunables > Your Hands
@@ -6430,6 +6439,7 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 |2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
 |2|Debug - Grass|Grass: Hands Test|Advanced Settings > Debug > Grass > Grass: Hands Test
 |2|Debug - Grass|Grass: Print Hands|Advanced Settings > Debug > Grass > Grass: Print Hands
+|2|Debug - Grass|Grass: Watch Still Bodies' Grass|Advanced Settings > Debug > Grass > Grass: Watch Still Bodies' Grass
 |2|Debug - Grass|Grass: Light Style Test|Advanced Settings > Debug > Grass > Grass: Light Style Test
 |2|Debug - Grass|Grass: Shadow Bench|Advanced Settings > Debug > Grass > Grass: Shadow Bench
 |2|Debug - Grass|Grass: Shadow Test Lights|Advanced Settings > Debug > Grass > Grass: Shadow Test Lights
@@ -6441,6 +6451,8 @@ vr_grass_map_show|2|Debug - Grass|Grass: Show the Bend Map|Advanced Settings > D
 vr_grass_burn_show|2|Debug - Grass|Grass: Show the Burn Map|Advanced Settings > Debug > Grass > Grass: Show the Burn Map
 |2|Debug - Grass|Grass: Burn Here|Advanced Settings > Debug > Grass > Grass: Burn Here
 |2|Debug - Grass|Grass: Burn Test|Advanced Settings > Debug > Grass > Grass: Burn Test
+|2|Debug - Grass|Grass: Cut Here|Advanced Settings > Debug > Grass > Grass: Cut Here
+|2|Debug - Grass|Grass: Cut Test|Advanced Settings > Debug > Grass > Grass: Cut Test
 vr_grass_grout_show|2|Debug - Grass|Grass: Grout Mask|Advanced Settings > Debug > Grass > Grass: Grout Mask
 vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings > Debug > Grass > Grass: Print Sound Events
 |2|Debug - Grass|Grass: Blast Ring|Advanced Settings > Debug > Grass > Grass: Blast Ring
