@@ -23534,3 +23534,35 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   The CPU replica of a blade's bend (interactiveBendAt / bladeSpine) does not know burns (no test needs it). e4m5 shows
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
+## flathand2: E's force grab, the throw's guiding hand and the swim strokes take their hands from flathand (branch agent/flathand2, 2026-12-05)
+
+His answer 2026-12-05 to flathandpress's survey: "Yes, route them". Flat-screen only; the headset is unchanged; the server's
+climbing (vr_climb.cpp flatArmedHand, flatMantleHands, climb::handFree) and foe-grab checks are left as they were.
+- **flathand** (`Quake/vr/vr_flathand.{hpp,cpp}`): two more users, `User::Grab` and `User::Guide` (Panel, Button, Grab,
+  Guide: two never hold one hand). New `empty(h)` (nothing in it: weapon, prop, torch, ledge: free's half about the hand's
+  contents) and `takes(user, h, rules)` (one hand's test: Free, TwoHand for a grip's hand, None; `available` now loops over
+  it). A hand a force grab's object still flies to (fgfx state 3) is in a move, so not free (it was the grab's own rule).
+- **E's force grab** (vr_flatfgrab.cpp press): `flathand::available(Grab)`: the main hand free, else the off hand, else the
+  hand on a two-handed grip (it lets go first, as before: `detached` is now Why::TwoHand or the old grip test). Held as the
+  Grab user while it turns out and pulls. Changes against the old pick (canTake main then off): never the hand pointing at
+  a panel or pressing a button (the grab goes to the other hand, or is refused); a punching or shoving hand is not taken.
+  Unchanged with the right free (main), the right busy (off) and a 2H weapon (off, letting go). vr_flat_fg_report prints
+  the last pick's why.
+- **Throw guide** (vr_flatgrenade.cpp): the thrower's other hand guides when `flathand::takes(Guide, ...)` says so (free, or
+  a grip's hand letting go), or it already guides it and holds nothing; held as the Guide user meanwhile (the panels and
+  the button press won't take it). Changes: a hand with the torch, punching or on another user does not guide (before:
+  flatsight::handEmpty, only weapons and props).
+- **Swim strokes** (vr_flatswim.cpp): a hand strokes open-palmed when `flathand::empty` (before: no weapon, no prop), and a
+  hand a user holds (the panels, the button, the guide) takes over from the stroke like a punch. Change: a torch hand now
+  moves with the stroke at the gun's share, its aim kept, instead of stroking open-palmed round the torch. The two-handed
+  grip still lets go for the whole swim (`freesHand`).
+- **Debug > Reports**: "Flatscreen Free Hands Report" (`vr_flathand_report`: each hand free / empty / on a grip / held,
+  each user's hand and what it would be given and why).
+- **Test** `Misc/quakevr/flathand_test.sh <tree> [vr]` (`vr_flathand_test`, vrtesthall, Quake/vr/vr_flathand_test.cpp):
+  flat 33/0: grab, guide and swim each with the fist (main free), the axe (main busy) and the shotgun (2H): the hand each
+  uses and why, printed with the grip's state; the panels holding the main hand gives the grab the off hand; the 2H grip let
+  go during and taken again after; the drawn off hand never moves 6 units in a frame off the head (most seen 4.9, the
+  grenade's own trip; a snap is 10+). VR mock 1/0 (nothing picked). flatpress_test flat 22/0 and VR 2/0,
+  vr_worldui_test flat 25/0 and VR 11/0, tunables_test 15/0. Checklist scene `flat_free_hands`.
+- Found: flatsight's stance look share eases out slower than the swim stroke eases in, so `flathand::onGrip` stays true for a
+  few frames after the stroke is full (the test waits for it); harmless.

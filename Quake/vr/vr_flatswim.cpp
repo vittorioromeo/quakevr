@@ -16,13 +16,13 @@
 // against vr_flat_swim_full_speed blends treading into them and sets the cycle's rate (vr_flat_swim_tread_rate ..
 // vr_flat_swim_rate) and size (vr_flat_swim_size, vr_flat_swim_tread_size).
 //
-// A free hand takes the stroke's pose (vr_flat_swim_enter_time into it); a hand holding something (a weapon, a prop)
-// only moves with the stroke's motion by vr_flat_swim_gun_share, its aim at the crosshair kept (the ironsight's pose
-// comes after and aims it). Whatever else a hand does takes over: a shot (the trigger held, then vr_flat_swim_fire_hold
-// seconds), a punch, a swing, the shove, the parry, the reload's trip, the force grab, the quick grenade, the hands'
-// swap, the ironsight; the stroke eases out over vr_flat_swim_takeover_time and back over vr_flat_swim_return_time. The
-// poses that take over come after this one anyway (flatplay::poseHands): the take-over keeps the stroke from fighting
-// them.
+// An empty hand (flathand::empty) takes the stroke's pose (vr_flat_swim_enter_time into it); a hand holding something
+// (a weapon, a prop, the torch) only moves with the stroke's motion by vr_flat_swim_gun_share, its aim at the crosshair
+// kept (the ironsight's pose comes after and aims it). Whatever else a hand does takes over: a shot (the trigger held,
+// then vr_flat_swim_fire_hold seconds), a punch, a swing, the shove, the parry, the reload's trip, the force grab, the
+// quick grenade, the hands' swap, the ironsight; the stroke eases out over vr_flat_swim_takeover_time and back over
+// vr_flat_swim_return_time. The poses that take over come after this one anyway (flatplay::poseHands): the take-over
+// keeps the stroke from fighting them.
 //
 // The headset's swimming is the tracked hands' (vr_physics_water.cpp): it reads strokes, it makes none, so there is no
 // pose to share; what is shared is flatplay's pose framework (the shoulders, the arm's reach, the hand's angles and
