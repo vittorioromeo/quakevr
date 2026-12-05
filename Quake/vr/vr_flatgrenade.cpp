@@ -12,7 +12,7 @@
 //     screen's upper corner, his words 2026-11-23), the grenade's (its fire button or J held) and the throw key's alike,
 //     in vr_flat_throw_wind_time, drawn further back as it charges (vr_flat_throw_charge_back); gone as the throw's
 //     follow-through comes; the thing leaves from the hand there (QC VR_FlatThrow_From);
-//   - guide: the other hand, if free (flatsight::handEmpty), forward with its palm away and its fingers open
+//   - guide: the other hand, if free (flathand::takes, flathand2), forward with its palm away and its fingers open
 //     (vr_flat_throw_guide_*) while the throwing hand winds up; back over vr_flat_throw_back_time;
 //   - follow: the throw's follow-through (vr_flat_throw_follow_*, along the look), in vr_flat_throw_follow_time, then
 //     back with the hold; a thing held in both hands is thrown by the one hand, the other letting go (letsGo);
@@ -43,6 +43,7 @@
 #include "vr_hands.hpp"
 #include "vr_seat.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_geom.hpp"
@@ -525,7 +526,16 @@ void frame(bool on)
                         : gs().ph[HAND_OFF] == phaseWind  ? HAND_OFF
                                                           : -1;
     const int guider  = thrower >= 0 ? 1 - thrower : -1;
-    const bool guides = guider >= 0 && vr_flat_throw_guide.value != 0.f && flatsight::handEmpty(guider) && !busy(guider);
+    // (flathand2, his answer 2026-12-05: "Yes, route them": flathand's test for that hand: free, or a two-handed grip's
+    // hand that lets go of it (a thing held in both hands, thrown by the one: letsGo), never one pointing at a panel or
+    // pressing a button; kept while it guides.)
+    const bool guides = guider >= 0 && vr_flat_throw_guide.value != 0.f && !busy(guider) &&
+                        ((flathand::heldBy(flathand::User::Guide) == guider && flathand::empty(guider)) ||
+                         flathand::takes(flathand::User::Guide, guider, flathand::Rules{}) != flathand::Why::None);
+    if (flatplay::active())
+    {
+        flathand::hold(flathand::User::Guide, guides ? guider : -1);
+    }
     const bool  holdMode    = vr_flat_grab_hold.value != 0.f;
     const bool  anyGrabHeld = gs().grabHeld[HAND_OFF] || gs().grabHeld[HAND_MAIN];
     const float grabUp      = secs(vr_flat_grab_reach_time);
