@@ -42,6 +42,7 @@
 #include "tunables/vr_tunables_amb.hpp"
 
 #include "vr_api_render.h"
+#include "vr_flatplay.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
@@ -98,6 +99,7 @@ struct Cut
     glm::vec3 dir{0.f};   // the way the cutter went (the flutter's way)
     glm::vec3 perp{0.f};  // in the plane, across the line (the two sides part along it)
     float     t{0.f};     // cl.time
+    float     lastT{0.f}; // cl.time the stroke last went on (one stroke over several frames: one line)
     float     gap{0.f};   // a hole's radius
     float     reach{0.f}; // how far from the line the threads go slack
     float     slack{0.f}; // how far they droop
@@ -1303,15 +1305,34 @@ void addCut(Web& w, const glm::vec3& a, const glm::vec3& b, const glm::vec3& dir
     // (the same blade's next frame of one stroke: the line goes on)
     for (int i = 0; i < w.cutCount; ++i)
     {
-        Cut& c = w.cuts[i];
-        if (!c.hole && now - c.t < 0.15f &&
-            (glm::length(a - c.b) < 3.f || glm::length(b - c.b) < 3.f || glm::length(a - c.a) < 3.f ||
-             glm::length(b - c.a) < 3.f))
+        Cut&        c    = w.cuts[i];
+        const float near = za::max(4.f, w.radius * 0.25f);
+        if (!c.hole && now - c.lastT < 0.1f && (distToSegment(a, c.a, c.b) < near || distToSegment(b, c.a, c.b) < near))
         {
-            const glm::vec3 far = glm::length(a - c.a) > glm::length(b - c.a) ? a : b;
-            if (glm::length(far - c.a) > glm::length(c.b - c.a))
+            // (the line: the two of its ends and the new ones farthest apart)
+            const glm::vec3 pts[4]{c.a, c.b, a, b};
+            float           best = -1.f;
+            for (int p = 0; p < 4; ++p)
             {
-                c.b = far;
+                for (int q = p + 1; q < 4; ++q)
+                {
+                    if (glm::length(pts[q] - pts[p]) > best)
+                    {
+                        best = glm::length(pts[q] - pts[p]);
+                        c.a  = pts[p];
+                        c.b  = pts[q];
+                    }
+                }
+            }
+            const glm::vec3 across = glm::cross(w.n, c.b - c.a);
+            c.perp                 = glm::length(across) > 1e-4f ? glm::normalize(across) : c.perp;
+            c.lastT                = now;
+            if (distToSegment(w.centre, c.a, c.b) < w.radius * 0.3f) // (on through its middle now: it falls open)
+            {
+                const float slack = za::clamp(vr_amb_webs_cut_slack.value, 0.f, 4.f);
+                c.reach           = w.radius * 0.9f;
+                c.slack           = w.radius * 0.45f * slack;
+                c.open            = w.radius * 0.18f * slack;
             }
             return;
         }
@@ -1330,6 +1351,7 @@ void addCut(Web& w, const glm::vec3& a, const glm::vec3& b, const glm::vec3& dir
     const glm::vec3 across = glm::cross(w.n, b - a);
     c.perp                 = glm::length(across) > 1e-4f ? glm::normalize(across) : glm::vec3{0.f, 0.f, 1.f};
     c.t                    = now;
+    c.lastT                = now;
     c.reach                = w.radius * (middle ? 0.9f : 0.45f);
     c.slack                = w.radius * (middle ? 0.45f : 0.15f) * slack;
     c.open                 = middle ? w.radius * 0.18f * slack : 1.2f;
@@ -1615,7 +1637,7 @@ void bladesFrame()
         st.stats.bladeLen   = glm::length(b - a);
         st.stats.bladeHeld  = slot >= 0 && bladeHeld(h, slot);
         if (st.bladeAt[h] == host_framecount - 1 && slot >= 0 && fastest >= vr_amb_webs_cut_speed.value &&
-            glm::length(a - st.bladeA[h]) < 64.f && bladeHeld(h, slot))
+            glm::length(a - st.bladeA[h]) < 24.f && bladeHeld(h, slot)) // (a jump: a teleport, a new pose)
         {
             (void)bladeSweep(st.bladeA[h], st.bladeB[h], a, b, fastVel);
         }
@@ -2746,7 +2768,17 @@ void testFrame()
                 const Web& w = st.webs[static_cast<za::SizeT>(test.web)];
                 glm::vec3  at, ang;
                 viewOf(w, at, ang);
-                Cbuf_AddText(va("+grabright\nvr_mock_button main grip 1\nimpulse 152\nsetpos %.0f %.0f %.0f %.0f %.0f 0\n",
+                if (flatplay::active())
+                {
+                    // (the flat screen: you close in front of it, at its height, the axe swung at it)
+                    const glm::vec3 eye = w.centre + w.n * 18.f;
+                    const glm::vec3 d   = w.centre - eye;
+                    at                  = eye - glm::vec3{0.f, 0.f, 22.f};
+                    ang                 = glm::vec3{-za::atan2(d.z, za::sqrt(d.x * d.x + d.y * d.y)) * 57.29578f,
+                                                    za::atan2(d.y, d.x) * 57.29578f,
+                                                    0.f};
+                }
+                Cbuf_AddText(va("+grabright\nvr_mock_button main grip 1\nimpulse 152\nsetpos %.1f %.1f %.1f %.1f %.1f 0\n",
                                 at.x,
                                 at.y,
                                 at.z,
@@ -2762,8 +2794,11 @@ void testFrame()
             {
                 st.lastPlayer     = false; // (the teleport is no walk through the webs)
                 st.lastHandsValid = false;
-                Cbuf_AddText(
-                    va("vr_mock_hand_to main %.1f %.1f %.1f\n", test.swingFrom.x, test.swingFrom.y, test.swingFrom.z));
+                if (!flatplay::active())
+                {
+                    Cbuf_AddText(
+                        va("vr_mock_hand_to main %.1f %.1f %.1f\n", test.swingFrom.x, test.swingFrom.y, test.swingFrom.z));
+                }
                 return;
             }
             test.swingSnaps = st.stats.snaps;
@@ -2773,6 +2808,16 @@ void testFrame()
         }
         case Step::Swing:
         {
+            if (flatplay::active())
+            {
+                // The flat screen's melee swing (attack held a moment)
+                Cbuf_AddText(test.walkStep == 0 ? "+attack\n" : test.walkStep == 6 ? "-attack\n" : "");
+                if (++test.walkStep > 60)
+                {
+                    testGo(Step::Swung);
+                }
+                return;
+            }
             const float     t = static_cast<float>(test.walkStep) / 12.f;
             const glm::vec3 p = test.swingFrom + (test.swingTo - test.swingFrom) * za::min(t, 1.f);
             Cbuf_AddText(va("vr_mock_hand_to main %.1f %.1f %.1f\n", p.x, p.y, p.z));
@@ -2786,10 +2831,19 @@ void testFrame()
         {
             if (test.web >= 0)
             {
-                const Web&      w    = st.webs[static_cast<za::SizeT>(test.web)];
-                const glm::vec3 hand = st.hands[1];
-                check(w.cutCount > 0 && !w.cuts[0].hole && st.stats.snaps == test.swingSnaps,
-                      va("the mock's hand swinging the axe across a web cuts it (%d cuts, %s; held %s; blade %s slot %d "
+                const Web&      w       = st.webs[static_cast<za::SizeT>(test.web)];
+                const glm::vec3 hand    = st.hands[1];
+                bool            anyLine = false;
+                for (int i = 0; i < w.cutCount; ++i)
+                {
+                    anyLine = anyLine || !w.cuts[i].hole;
+                }
+                // (VR: a chop, the blade first, the hand through its slit; flat: the melee swing cuts it)
+                const bool ok = flatplay::active() ? anyLine
+                                                   : w.cutCount >= 1 && w.cutCount <= 2 && !w.cuts[0].hole &&
+                                                         st.stats.snaps == test.swingSnaps;
+                check(ok,
+                      va("the hand's axe swung through a web cuts it, no hole (%d cuts, %s; held %s; blade %s slot %d "
                          "%s, %.0f u long, %.0f u/s; its ends %.1f / %.1f off the web's plane, the hand %.1f)",
                          static_cast<int>(w.cutCount),
                          w.cutCount > 0 && w.cuts[0].hole ? "a hole" : "a line",

@@ -6169,6 +6169,13 @@ vr_amb_webs_tear|2|Tunables|Tearing|Advanced Settings > Debug > Tunables > Teari
 vr_amb_webs_hole|2|Tunables|Tear: Hole Size|Advanced Settings > Debug > Tunables > Tear: Hole Size
 vr_amb_webs_flutter|2|Tunables|Tear: Flutter Time|Advanced Settings > Debug > Tunables > Tear: Flutter Time
 vr_amb_webs_burn|2|Tunables|Burn Radius|Advanced Settings > Debug > Tunables > Burn Radius
+vr_amb_webs_cut|2|Tunables|Cut by Blades|Advanced Settings > Debug > Tunables > Cut by Blades
+vr_amb_webs_cut_speed|2|Tunables|Blade Speed|Advanced Settings > Debug > Tunables > Blade Speed
+vr_amb_webs_cut_slack|2|Tunables|Slack|Advanced Settings > Debug > Tunables > Slack
+vr_amb_webs_cut_pieces|2|Tunables|Pieces|Advanced Settings > Debug > Tunables > Pieces
+vr_amb_webs_cut_life|2|Tunables|Piece Lifetime|Advanced Settings > Debug > Tunables > Piece Lifetime
+vr_amb_webs_body_tear|2|Tunables|Body and Hands Tear|Advanced Settings > Debug > Tunables > Body and Hands Tear
+vr_amb_webs_body_stretch|2|Tunables|Body Tear: Strength|Advanced Settings > Debug > Tunables > Body Tear: Strength
 vr_amb_flies_delay|2|Tunables|Delay|Advanced Settings > Debug > Tunables > Delay
 vr_amb_flies_count|2|Tunables|Flies per Swarm|Advanced Settings > Debug > Tunables > Flies per Swarm
 vr_amb_flies_swarms|2|Tunables|Most Swarms|Advanced Settings > Debug > Tunables > Most Swarms
@@ -6430,6 +6437,7 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 |2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
 |2|Debug - Grass|Grass: Hands Test|Advanced Settings > Debug > Grass > Grass: Hands Test
 |2|Debug - Grass|Grass: Print Hands|Advanced Settings > Debug > Grass > Grass: Print Hands
+|2|Debug - Grass|Grass: Watch Still Bodies' Grass|Advanced Settings > Debug > Grass > Grass: Watch Still Bodies' Grass
 |2|Debug - Grass|Grass: Light Style Test|Advanced Settings > Debug > Grass > Grass: Light Style Test
 |2|Debug - Grass|Grass: Shadow Bench|Advanced Settings > Debug > Grass > Grass: Shadow Bench
 |2|Debug - Grass|Grass: Shadow Test Lights|Advanced Settings > Debug > Grass > Grass: Shadow Test Lights
@@ -11228,8 +11236,11 @@ vr_amb_webs_show|2|Ambient - Cobwebs and Flies|Cobwebs: Show Them|Advanced Setti
 |2|Ambient - Cobwebs and Flies|Cobwebs: Go to a Door Frame's|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Go to a Door Frame's
 |2|Ambient - Cobwebs and Flies|Cobwebs: Go to a Beam Gap's|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Go to a Beam Gap's
 |2|Ambient - Cobwebs and Flies|Cobwebs: Tear the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Tear the Nearest
+|2|Ambient - Cobwebs and Flies|Cobwebs: Cut the Nearest Through Its Middle|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut the Nearest Through Its Middle
+|2|Ambient - Cobwebs and Flies|Cobwebs: Cut the Nearest Off Its Middle|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut the Nearest Off Its Middle
 |2|Ambient - Cobwebs and Flies|Cobwebs: Burn the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Burn the Nearest
 |2|Ambient - Cobwebs and Flies|Cobwebs: Info|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Info
+|2|Ambient - Cobwebs and Flies|Cobwebs: Cut Bench|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut Bench
 |2|Ambient - Cobwebs and Flies|Cobwebs Test|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs Test
 vr_amb_flies_show|2|Ambient - Cobwebs and Flies|Flies: Show Them|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Show Them
 |2|Ambient - Cobwebs and Flies|Flies: Grunt Corpse Ahead|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Grunt Corpse Ahead
