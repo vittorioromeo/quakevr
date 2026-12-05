@@ -26780,3 +26780,28 @@ saturation/lightness multiplier of the clothes".
   lineup, then Show the Masks); clothhue2_studio_paint.png (brush cursor and flat skin view after a stroke, skin 8);
   clothhue2_studio_vr.png (VR mock, the lineup and the overlay).
 - **Open:** the figures are drawn at the model's native pose and scale 1, a little smaller-looking than a player in game.
+
+## A map change during flat-screen play's reload: no crash (branch agent/reloadcrash, 2026-12-05)
+
+His report: a crash leaving the tutorial by the final portal while reloading (flat screen, build 2a0cd213; crash file
+`2026-12-05_22-12-48`, copied to qvr-kit/review/reloadcrash/). Access violation reading 0x58 in
+`flatprocreload::poseSample` (vr_flatprocreload.cpp, `cl_entities[cl.viewentity].origin`).
+- **Cause:** between a map's end and the next map's signon `Host_ClearMemory` sets `cl_entities = NULL` and
+  `cls.signon = 0`, but `flatplay::frame` kept stepping its parts; the procedural reload's trip was still on, so its pose
+  sample read the player entity through NULL. After a `map` the old trip also lived on into the next map.
+- **Fix:** `flatplay::frame` returns at its entry while the mode is on and the client isn't signed on (or cl_entities is
+  gone): its parts are held as they were (as `seatFrame` already did for the other seats). `flatprocreload` resets every
+  seat's trip, lock and drawn-gun ease on the client-state clear (`mem::Reset` ClientState) and at the top of
+  `frame(false)` (before anything samples); `poseSample` checks the signon and the player entity.
+- **What the player gets:** the reload ends with the level, as the server's own reload does (`VR_Reload_LevelEnd`: a
+  round in the hand back to the reserve, the rounds already in stay). No ending keys play; the hands are in their pose
+  on the next map and R reloads again there.
+- **Second bug on the same path:** with a round in the hand, the level end's refund buzzes the hand (`QVR_SVC_HAPTIC`,
+  svc_quakevr) into the local client's reliable message; the client read it after `Host_ClearMemory` had cleared its
+  protocol flags: `Host_Error: Illegible server message 39`, dropped to the console (hidden behind the crash on next).
+  `SV_SpawnServer` (sv_main.c) now drops the local client's unsent old-world reliable messages right after
+  `SV_SendReconnect` (a remote client reads them in its old world, unchanged). It covers any svc_quakevr written in a
+  level's last frame (VR too).
+- **Tests:** new `Misc/quakevr/reloadcrash_test.sh <tree> [cmd:N...]` (shotgun fired empty, R, a `changelevel` or `map`
+  N frames into the trip; after it: no trip, then a new R starts one): 9/0 (every changelevel offset crashed on
+  origin/next; the `map` offsets kept the old trip).
