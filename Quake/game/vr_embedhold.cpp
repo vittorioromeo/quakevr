@@ -200,6 +200,7 @@ Ent bladeProp (Ent p, float xHand)
 constexpr float flOnGround = 512.0f; // QC FL_ONGROUND
 constexpr float solidNot = 0.0f, solidBsp = 4.0f; // QC SOLID_NOT, SOLID_BSP
 constexpr float fallClearSpare = 1.0f; // units past his box's side you are put
+constexpr float fallClearSpeed = 200.0f; // u/s down at least: a fall (a step off, a hop or a lifted grunt's push is not)
 
 // fallstick (ROUND26 "fallstick"): player `p` falling with a blade stuck in a live monster `h` (a fall's stab, point down
 // onto him) lands beside him, never inside his box: his box is not one you stand on (a stab's stagger knocks him down:
@@ -209,7 +210,7 @@ constexpr float fallClearSpare = 1.0f; // units past his box's side you are put
 void fallClear (const Ent p, const Ent h)
 {
 	QCPP_VM ();
-	if (((int)E (p)->flags & (int)flOnGround) != 0 || E (p)->velocity.z >= 0.0f || E (h)->health <= 0.0f ||
+	if (((int)E (p)->flags & (int)flOnGround) != 0 || E (p)->velocity.z > -fallClearSpeed || E (h)->health <= 0.0f ||
 	    E (h)->solid == solidNot || E (h)->solid == solidBsp || !((int)E (h)->flags & (int)G->FL_MONSTER_))
 		return;
 	const glm::vec3 pmin = E (p)->absmin, pmax = E (p)->absmax, hmin = E (h)->absmin, hmax = E (h)->absmax;

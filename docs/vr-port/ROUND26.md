@@ -23305,3 +23305,13 @@ His decision (2026-12-05): "Yes, make it stick."
   status/add lists gain it (the coordinator's scripts; see the report).
 - Open: vr_grass_mask_show (a cvar from grassgrout's WIP) is unused; the page's lines are cut on a narrow flat menu if a
   texture's why is long.
+- **fallstick, continued (coordinator's pointer)**: PullOut now draws the hand back along the blade's way in
+  (handpos - vr_stick_dir * 50 over 1.6 s, as vr_embed_edge_test's "pulled out of a knocked down body"). It comes 16 ->
+  3.1 units in and stops: the stick goes in nearly straight down, so the pull goes up, and the hand stops at the arm's
+  reach overhead (z 91) with the body lifted on the blade. 95: 13/1 (pullout). One later run also lost the hand's hold
+  on landing (12/1, "your hand keeps hold of it, landed"): the hold on landing varies between runs.
+- fallClear acts only when you're falling at least 200 u/s (fallClearSpeed).
+- **vr_embed_test 23**: case 36 ("staggering, sword, lifted: it follows", 57-70% settled of 75%) failed in 6 of 6
+  branch runs (also with the 200 u/s gate, where fallClear returns at its first check); it passed in 2 of 2 clean
+  origin/next runs (b339c3910) and in 1 run with the fallClear call disabled. Not explained: the call makes no
+  changes on that path. Case 41 fails every run, both builds; 45 sometimes, both builds.
