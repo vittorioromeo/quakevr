@@ -24134,7 +24134,92 @@ His words (brief_ambient_common): ambient life effects, "highly customizable and
   nest it under an Ambient page if the other ambient workers add one. Water-edge steam on tech maps not done (slime and
   grates only). Embers don't flicker individually (the particle system has no per-particle flicker; their random
   brightness and the swirl stand in).
+## ropecut2: chain bunching while ridden, a stress test and two of its causes (branch agent/ropecut2, 2026-12-05) - PARTIAL
 
+His VR note vrropesdemo_2026-12-05_03-03-09 (links "very bunched up together" playing with the chain back and forth);
+ropecut's lead: layRider lays the links above his lowest hand at dLow/sLow of their rest, with no floor.
+- **Stress test** `vr_chain_ride_test [seed] [seconds] [off]` (VR mock, map vrropesdemo; vr_climbrope_ridetest.inc;
+  `-QuitOn "vr_chain_ride_test: [0-9]+ passed"`; Debug > Tests "Test Riding the Chains Hard"): both demo chains, seeded
+  turns of pumping back and forth, pulls up/down, the other hand taking it higher/lower, one hand off, drop and catch,
+  the tail whipped (god for Beat 2's lava). Every frame: the shortest piece (at least 0.6 of rest) and the laid part's
+  closest non-adjacent points (at least 0.6). On the worst frame it prints the rope, holds, turn, wrap; the first
+  collapse under 0.3 dumps the points.
+- **Found** (60 s runs, seeds 1-3): the lead's d/s never went under 0.984 in the mock (grabs are on a hanging chain), so it
+  is not what bunches here. What did: (1) layRider's wrap "bend" point snapped onto the pivot (the catwalk edge 24 units
+  from Beat 1's chain): up to half a piece, the piece next to it 0.57 (seed 1, piece 14, wrapped at 233.7); (2) the
+  world pushes of laid points (ropecollidefix's fallback, ropebridge) put successive points on one spot; (3) pumped over
+  the top (seed 1: the body swung above the anchor, bob z 479 over the top's 438, wrapped round the winch housing at
+  11.7) the laid part rose into the roof trusses and the free tail lay bunched on one (z 499.3, points 1.4 apart):
+  0.000, fix on or off; (4) the free point under the last laid one pushed up to it (0.58-0.60, the boundary piece).
+- **Fixes** (vr_climbrope.cpp, `off` = rideSlackKept leaves both out): ride() takes the holds taut (a hold's s becomes
+  its d when d < s: the slack goes below his hand; his hands don't move; the caller, vr_climb reportRopes, keeps the
+  new s; startRider aims at the hold as taken, Rider::sTaken); layRider ends with a spacing guard: each laid piece at
+  least riderLeastShare (0.9) of its laid length, a short one's lower point moved on toward its place on his line, if
+  the line there is clear.
+- **Numbers** (shortest piece, off -> on): seed 1 0.000 -> 0.000 (over the top, above); seed 2 0.582 -> 0.597 (the
+  boundary piece); seed 3 0.237 -> 0.900. The test's "2 holds after a drop" check also fails (the catch after a drop
+  rarely lands: 0-1 per run) - a test aid to fix.
+- **Suites** (fix on): vr_rope_wall_test vrropesdemo_swing 6/0, vrropesdemo_cutahead 5/0, vr_rope_touch_test 26/0,
+  vr_rope_cut_test 27/0, rope_climb_test.sh rope_climb 12/0, rope_pump 6/0, rope_hands 8/0, chain_hands 8/0, rope_short
+  3/0, monkey_keep 7/0. mp_ropes not run.
+- **Open**: the over-the-top swing (a bob above the anchor on a chain should go slack, not ride a rigid circle; or the
+  swing cap should stop it) and the free tail bunched on a surface (limitPieces runs before verlet::collide: collide's
+  pushes can land points on one spot; a limit after collide, or collide keeping spacing); the boundary piece (the first
+  free point limited against the last laid one). The test's drop-and-catch.
+
+## ambshafts: light shafts and dust motes in the light (branch agent/ambshafts, 2026-12-05)
+
+His request ("light shaft effects in general, because we don't have those"; ambient brief): visible beams of light and
+dust drifting in them, highly tweakable and cheap.
+- **Light shafts** (vr_amb_shafts.cpp; Options > Display and Graphics > Ambient > Light Shafts, vr_amb_shafts Off/Low/
+  Medium/High, PC Medium, Quest Off): analytic geometry placed at the map's load, no ray marching. Sky openings: the
+  world's sky faces over a room (ceilings) or beside it (windows) joined by shared edges into openings; one no larger than
+  Sky: Largest Opening (40000 su: a courtyard's open sky has none) is pushed out along the sun's way (Sky: Slant 0.3 toward
+  Sky: Sun Yaw 30; a window's into the room and down), its outline's corners each traced to the world (a corner starting in
+  solid takes the opening's length), its colour and strength toward the floor light it lands on (Sky: Floor Light Tint).
+  The map's light entities: a glow round each torch/flame (light style + a slight flicker), a cone under each spot light
+  ("target"/"mangle", 16 sides each traced), plain bright lamps (off as shipped: most are unseen); lava faces get three
+  stacked glow sheets. High adds a glow round each dynamic light (not your torch: its beam is vr_flashlight_beam's) and
+  draws farther (Low 1024 / Medium 1536 / High 2048 u, times Distance). Low: the sky's only.
+  One program (gfx::glProgram, per eye in the translucent pass after the flashlight's beam): a static vertex buffer made at
+  the load (e1m4: 708 vertices, 0.04 MB, 0.4 ms), the sources near and in view drawn as runs of it; the dynamic glows a
+  small upload. The look is the fragment shader's: facing^2 (face-on = a long way through lit air, edge-on = none: soft
+  edges), faded along the shaft, near the eye (walk through it) and far off, soft against the scene's distances (Soft
+  Edges 24 u), drifting 3D value noise for dust (Dust Noise, Dust Drift Speed), a fine dither (Dither).
+- **Dust motes and ash** (vr_amb_motes.cpp; Dust Motes row, vr_amb_motes, PC Medium, Quest Off): GPU-only. Each lit
+  volume near you (the shafts', glows', cones', lava's, your torch's beam (flashlight::beamNow), an explosion's site: a new
+  dynamic light of radius >= 250) gets motes for its size (at most 600/1600/4000 a view and 120/320/800 a volume by
+  level, nearest volumes first), one instanced draw each of camera-facing quads; the vertex shader places mote i from a
+  hash of (i, the volume's seed), drifts it with the grass's wind (Grass Wind) plus a wander, wraps it in the volume's box
+  and lights it by the volume's falloff: motes outside the light are dropped. Near fire a share (Ash: Share 0.45) are grey
+  ash flakes rising with the heat; an explosion's site is all ash, falling, fading over Ash: After Explosions (14 s). No
+  per-mote CPU work or state: a pure function of the map and cl.time (the same on every MP client, no network).
+- Tunables: Debug > Tunables > Graphics > Ambient > Light Shafts / Dust Motes (31: per-source toggles Sky Openings, Torches
+  and Spot Lights, Lava Glow, Plain Lamps, Dynamic Lights, In Your Torch's Beam, Ash; strengths, sizes, speeds, distances).
+  Debug > Ambient > Light Shafts / Dust Motes: stats lines, Go to a Sky Shaft / Torch / Spot Light / Lava
+  (vr_amb_shafts_goto kind [n]), Info (vr_amb_shafts_info [all]), Rebuild, GPU Probe, Test.
+- **Cost** (e1m4 beside sky shaft 0, `-RealTime`, vr_profile over 5 s, the mock's eyes, not --exclusive LTO; per eye):
+  Medium: shafts GPU 0.004 ms, motes GPU 0.001 ms, CPU 0.001 ms each (+ the volumes 0.003-0.004 ms a frame); High: the
+  same within noise. Off: draw returns first (no buffer, program calls or volumes; test). Under the 0.3 / 0.2 ms target
+  by far; a headset-resolution --exclusive LTO measure is still worth doing (fill rate of the shafts grows with eye size).
+- **Test** `vr_amb_shafts_test [map]` (default e1m4; verdict "vr_amb_shafts_test: N passed, M failed", run with -QuitOn):
+  placed (sky shafts, torch glows), the same hash when made again (1f255fd5dcecfe9c on e1m4, the same on two runs), build
+  under 250 ms; beside a sky shaft: drawn, GPU samples > 0, lit volumes, motes drawn; beside a torch: glow drawn, ash;
+  your torch lit: its beam's volume; both Off: no draws, no buffer, no volumes, no CPU time. 18/0 (e1m1 has no torch:
+  15/3 there, as expected). tunables_test, menu_paths regenerated (Light Shafts, Dust Motes rows, 31 tunables).
+- Scenes: ambshafts_sky_e1m4, ambshafts_torch_e1m4, ambshafts_beam_e1m3.
+- Follow-up (coordinator): the two programs are gl_shaders.c's (glprogs.amb_shafts, glprogs.amb_motes: GL_CreateProgram,
+  their multiview twins built and checked, on the frame data's ViewProj/EyePos/SceneViewport); vr_multiview_check 105/0
+  (104 twins). They still draw per eye: the translucent pass (particles, water, sky, haze) is not ported (STEREO.md
+  "Order": ported passes must come before the unported ones), and a shaft drawn in the multiview pass would be under the
+  sky and the water; they move with the translucent pass. The thin bright lines in e1m4 were slit openings (sky over a
+  wall's top, 19 units across, 300 long): a thin column whose two long sides add up face-on. Now an opening's narrower
+  way under 12 units has no shaft and under 56 fades (SKY_MIN_WIDTH, SKY_FULL_WIDTH). The test skips the torch checks on
+  a map without torches. vr_amb_shafts_test e1m4 17/0, e1m1 14/0, vr_stereo_single 1 17/0, -glescompat
+  -glesclipcontrol 17/0. Review shots: qvr-kit/review/amb_shafts/ (flat_/vr_ e1m4 sky and torch, e2m1 sky, e1m7 lava;
+  each on, then both Off).
+- Open / choices: the look is calibrated only on screenshots (sky strength 0.12 after 0.2 read strong); dynamic-light
+  glows only at High; plain lamps off.
 ## ambmoss: hanging moss and roots under ledges, ceilings, arch lips and beams (branch agent/ambmoss, 2026-12-05)
 
 His request (ambient life, idea 1). Strands and clumps of dark moss and brown roots hang from the world's faces that look
@@ -24239,3 +24324,36 @@ The coordinator's round-6 calls: simplify instead of adding rules.
 - **Open**: test 95's regrab/pull-across path is flaky run to run (one in eight). A wider shot of the grunt would need
   the test to turn the mock's head down.
 - **After merging origin/next** (849868ccb): test 95 seeds 1-3 31/0; unseeded 30/1 (the re-grabbed pull-out's hilt -0.3 u, after the capsule's window: the flaky path above).
+## ropecut3: chain bunching, the rest: the swing capped under the top, spacing after the world, the test's catches (branch agent/ropecut2, 2026-12-05)
+
+Continues "ropecut2" above (its Open list).
+- **Pumped over the top: capped, not slack-modelled** (vr_climbrope.cpp layRider): his weight's swing rises no higher
+  than riderTopGap (4 units) under the chain's top; at the cap its rise is stopped (bobPrev.z raised with it), so he
+  falls back inside the swing's circle as a swing pumped to the horizontal jerks. Chosen over a slack model (a body
+  above the anchor with the line hanging in a loop): the laid-line rider has no slack shape to draw, and a cap reads
+  natural (a pumped swing tops out level with its anchor). Seed 1's over-the-top (bob z 479 over the top's 438,
+  wrapped round the winch housing, the tail bunched on a truss, 0.000) no longer happens.
+- **Spacing after verlet::collide** (keepSpacing, chains only, not poles or loose pieces): after the world's pushes,
+  each free piece is kept at least chainAfterLeast (0.9) of its rest, from the top down: a point too near the one above
+  it moved on away from it (or along the piece above) if both lines are clear, no speed from the move. The first free
+  point is limited against the last laid one this way (the boundary piece, 0.58-0.60 before).
+- **Laid points past his weight at a wall** (layRider's spacing guard): where the way to a point's place on his line
+  runs into the world, it is put along the wall (the way projected on its face) or down it, instead of left on the
+  same spot as the one above (seen on a later seed-2 path: p18 and p19 at one spot past the bob, 0.000).
+- All three are off with `vr_chain_ride_test ... off` (rideSlackKept), as ropecut2's.
+- **The test's catches** (vr_climbrope_ridetest.inc rideCatch): the drop lets go only once his swing is under 60
+  units/s (3 s at most) and with 120 units of chain under his lowest hand (else he climbs up it hand over hand first,
+  at most 10 times); it waits out the climb's regrab delay (0.4 s: no hold could be taken before it, the main reason
+  catches missed); the hand follows the chain's point nearest over his head (at his shoulders, the shoulder holsters
+  won the grip: 5-7 presses at 7 units took nothing), the grip pressed when it is within 36 units, again every 4
+  frames, for 36 frames. The first under-limit frame now dumps the chain (was: under 0.3 only).
+- **Numbers** (60 s, Release, fast mode): fix on, seeds 1/2/3: shortest piece 0.649 / 0.900 / 0.902, laid links'
+  closest 1.74 / 2.00 / 1.90, catches 3 of 6 / 2 of 7 / 3 of 11: 6/0 each. `off`: seed 1 0.000 (frame 1019, the
+  over-the-top, 4/2), seed 3 0.505 (5/1), seed 2 0.970 6/0 (its path no longer meets a bunching). Before (276f1666d,
+  fix on): 0.000 / 0.597 / 0.900, 0-1 catches a run (3/3, 4/2, 5/1).
+- **Suites** (fix on): vr_rope_wall_test vrropesdemo_swing VR 6/0, vrropesdemo_cutahead VR 5/0, vrropesdemo_tarzan flat
+  7/0; vr_rope_touch_test 26/0; vr_rope_cut_test 27/0; rope_climb_test.sh all 17 plays pass (the monkey plays
+  monkey_drop/jump/keep/support and pole_monkey among them); mp_ropes 10/0 (7/2 known on next). All pass, so origin/next
+  was not built for a side-by-side (the rules: only when a targeted test fails); next's numbers are ropecut2's above.
+- **Open**: the catch rate is 2-3 a run (the check wants 2): most misses are the chain swung 50-130 units away by the
+  time the regrab delay ends. The cap is a hard height: a swing pumped right up to it stops rising abruptly.

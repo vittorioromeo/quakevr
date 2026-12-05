@@ -265,6 +265,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_grass.hpp"
 #include "vr_amb_fx.hpp"
+#include "vr_amb_shafts.hpp"
 #include "vr_amb_moss.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_worldtext.hpp"
@@ -2363,6 +2364,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"liquids", water::prepare},
     {"grass", grass::prepare},
     {"ambient effects", ambfx::prepare}, // the embers, steam and drips sources (vr_amb_fx.cpp)
+    {"ambient light shafts", ambshafts::prepare},
     {"view models", view::prepareModels},
     {"torch", flashlight::prepare},
     {"casings", shells::prepare},
@@ -2736,7 +2738,8 @@ extern "C" void VR_Init()
     particles::init();
     decals::init();
     grass::init();
-    ambfx::init(); // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
+    ambfx::init();     // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
+    ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
     ambmoss::init();
     client::init();
     server::init();
@@ -2928,6 +2931,7 @@ extern "C" void VR_Shutdown()
     imgprefetch::shutdown(); // (the decoding tasks finished)
     ao::shutdown();          // (the models' occlusion bakes, VR or not)
     grass::shutdown();
+    ambshafts::shutdown();
     ambmoss::shutdown();
     gpustats::stop();
     finishMemLog();         // (the last row written, the VRAM reads finished)
@@ -3712,6 +3716,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::humlook::studioFrame(); // the Texture Studio: its sliders laid into the recolours' table, its strokes (vr_humstudio.cpp)
     qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
+    qvr::ambshafts::testFrame();    // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
     qvr::grass::testFrame();        // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
     qvr::ambfx::testFrame();        // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
     qvr::ambmoss::testFrame();      // vr_moss_test's steps (vr_amb_moss.cpp)

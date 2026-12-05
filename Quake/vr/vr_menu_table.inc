@@ -55,9 +55,11 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageDebugViews();
 [[nodiscard]] za::Vector<Item> pageDebugLogging();
 [[nodiscard]] za::Vector<Item> pageDebugGrass();
-[[nodiscard]] za::Vector<Item> pageGrassMarks();
 [[nodiscard]] za::Vector<Item> pageDebugAmbientFx();
 [[nodiscard]] za::Vector<Item> pageDebugAmbient();
+[[nodiscard]] za::Vector<Item> pageDebugAmbShafts();
+[[nodiscard]] za::Vector<Item> pageDebugAmbMotes();
+[[nodiscard]] za::Vector<Item> pageGrassMarks();
 [[nodiscard]] za::Vector<Item> pageDebugMoss();
 [[nodiscard]] za::Vector<Item> pageDebugProfiling();
 [[nodiscard]] za::Vector<Item> pageDebugReports();
@@ -507,9 +509,11 @@ inline constexpr Page pages[] = {
     {"Voice Chat", pageVoiceChat, pageMain, LevelStandard}, // (vr_menu_voicechat.inc: multiplayer voice chat, MP B10v)
     {"Weapon Offsets - Attachments", pageWofsAttachments, pageWeaponOffsets, LevelDeveloper}, // (vr_menu_wofs.inc; vr_attach.cpp: the bayonet's mount)
     {"Options - Keyboard, Mouse and Controller", pageControlsDesktop, pageMain, LevelStandard}, // (menumerge: Ironwail's Options' controls; vr_menu_settings.inc)
+    {"Debug - Ambient", pageDebugAmbient, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; ambshafts)
+    {"Ambient - Light Shafts", pageDebugAmbShafts, pageDebugAmbient, LevelDeveloper}, // (vr_amb_shafts.cpp)
+    {"Ambient - Dust Motes", pageDebugAmbMotes, pageDebugAmbient, LevelDeveloper}, // (vr_amb_motes.cpp)
     {"Debug - Grass", pageDebugGrass, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp: the grass tools)
     {"Grass - Texture Marks", pageGrassMarks, pageDebugGrass, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp aimFrame, vr_grassmarks.cpp)
-    {"Debug - Ambient", pageDebugAmbient, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc: the ambient effects' tools)
     {"Ambient - Moss", pageDebugMoss, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_moss.cpp)
     {"Ambient - Embers, Steam and Drips", pageDebugAmbientFx, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_fx.cpp: ambfx's tools)
     // clang-format on

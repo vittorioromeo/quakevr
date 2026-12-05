@@ -652,6 +652,10 @@ za::Vector<Item> pageDebugGrass()
 za::Vector<Item> pageDebugAmbient()
 {
     return {
+        open("Light Shafts", pageIndex(pageDebugAmbShafts))
+            .help("Light shafts and glows (Options > Display and Graphics > Light Shafts): stats, go to one, tests."),
+        open("Dust Motes", pageIndex(pageDebugAmbMotes))
+            .help("Dust motes and ash (Options > Display and Graphics > Dust Motes): stats, go to some, tests."),
         open("Moss", pageIndex(pageDebugMoss))
             .help("Hanging moss and roots (Options > Display and Graphics > Ambient): info, go to it, the texture you "
                   "aim at marked, burn, bench and test."),
@@ -694,6 +698,49 @@ za::Vector<Item> pageDebugMoss()
             .help("vr_moss_test [map] [map]: loads e1m3, e1m4 and e1m3 again: every strand under a face looking "
                   "down in open air, the same strands every time, drawn, cut, burnt; then Off frees it all. Its "
                   "verdict in the console."),
+    };
+}
+
+// Debug > Ambient > Light Shafts (vr_amb_shafts.cpp, vr_amb_motes.cpp).
+za::Vector<Item> pageDebugAmbShafts()
+{
+    return {
+        infoLine(qvr::ambshafts::statsLine, 0),
+        infoLine(qvr::ambshafts::statsLine, 1),
+        infoLine(qvr::ambshafts::statsLine, 2),
+        command("Go to a Sky Shaft", "vr_amb_shafts_goto sky")
+            .help("vr_amb_shafts_goto sky [n]: you stand beside this map's first sky shaft (n: the next ones), looking at it."),
+        command("Go to a Torch", "vr_amb_shafts_goto torch")
+            .help("vr_amb_shafts_goto torch [n]: beside a torch or flame: its glow, dust and ash round it."),
+        command("Go to a Spot Light", "vr_amb_shafts_goto spot")
+            .help("vr_amb_shafts_goto spot [n]: beside a spot light's cone (maps with spot lights only)."),
+        command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: beside lava: its haze and ash rising."),
+        command("Info", "vr_amb_shafts_info")
+            .help("vr_amb_shafts_info [all]: what this map has (sky shafts, torches, spots, lava, lamps), the buffer's "
+                  "size, the build's time and hash; the last frame's draws, lit volumes and CPU time; the sources."),
+        command("Rebuild", "vr_amb_shafts_rebuild")
+            .help("vr_amb_shafts_rebuild: places the shafts again now (after changing Sky: Length, Slant, Sun Yaw, "
+                  "Largest Opening or Floor Light Tint in Tunables > Graphics > Ambient > Light Shafts)."),
+        command("GPU Probe", "vr_amb_shafts_probe")
+            .help("vr_amb_shafts_probe [views]: the next views' shaft draws counted on the GPU (samples kept)."),
+        command("Test", "vr_amb_shafts_test")
+            .help("vr_amb_shafts_test [map]: loads e1m4, checks the shafts are placed and the same when placed again, "
+                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust, "
+                  "and Off drawing and keeping nothing. Its verdict in the console."),
+    };
+}
+
+// Debug > Ambient > Dust Motes (vr_amb_motes.cpp): they float in the shafts' lit volumes.
+za::Vector<Item> pageDebugAmbMotes()
+{
+    return {
+        infoLine([](int) { return qvr::ambshafts::motes::statsLine(); }, 0),
+        infoLine(qvr::ambshafts::statsLine, 1),
+        command("Go to a Sky Shaft", "vr_amb_shafts_goto sky").help("vr_amb_shafts_goto sky [n]: dust drifting in a sky shaft."),
+        command("Go to a Torch", "vr_amb_shafts_goto torch")
+            .help("vr_amb_shafts_goto torch [n]: dust and grey ash rising round a torch."),
+        command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: ash rising off lava."),
+        command("Test", "vr_amb_shafts_test").help("vr_amb_shafts_test [map]: the shafts' and the motes' test (Light Shafts' page)."),
     };
 }
 

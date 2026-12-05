@@ -44,6 +44,10 @@ Flat-screen or VR: Load the scene and look at the ledge in front of you: dark gr
 Flat-screen or VR: Walk into the hanging moss (VR: also sweep a hand or a held weapon through it): the strands part round you and fall back as you leave. {tags:vr,flatscreen} {test:moss_e2m3}
 Flat-screen or VR: Swing the axe fast through the hanging moss: the strands are cut where the blade crossed them and the cut pieces fall to the floor, lie there a few seconds and shrink away; a slow sweep only pushes them aside. {tags:vr,flatscreen,weapons} {test:moss_e2m3}
 Flat-screen or VR: Fire a rocket at the wall under the hanging moss: the strands near the blast char black and shorter, glowing like embers for a moment; the burn stays when you walk away and come back. {tags:vr,flatscreen,weapons} {test:moss_e2m3}
+On the VR Ropes demo, take the first chain, swing back and forth hard against the catwalk edge, pull up and let down, let go and catch it again: the links above your hands stay evenly spaced (none bunched together), also after a hold taken while the chain curves. {tags:vr} {test:vrropesdemo}
+Flat-screen or VR: Stand under e1m4's sky opening: a soft slanted light shaft reaches the floor with dust drifting in it; walk through it and look up and around it. Judge strength and look; tweak Sky: Strength, Sky: Slant, Dust Noise in Debug > Tunables > Graphics > Ambient > Light Shafts, and Light Shafts Low/Medium/High. {tags:vr,flatscreen} {test:ambshafts_sky_e1m4}
+Flat-screen or VR: Look at e1m4's first torch: a soft warm glow in the air round the flame, dust glinting round it and a few grey ash flakes rising; fire a rocket at a wall and see ash hang and settle. Tweak Glow: Size/Strength and the Dust Motes page (Ash: Share, Size). {tags:vr,flatscreen} {test:ambshafts_torch_e1m4}
+VR: In e1m3's dark room light your torch: fine dust drifts and glints only inside the beam. Judge density and size (Dust Motes Low/Medium/High; Tunables > Graphics > Ambient > Dust Motes: Density, Size, Twinkle) and say if it should be subtler. {tags:vr} {test:ambshafts_beam_e1m3}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
