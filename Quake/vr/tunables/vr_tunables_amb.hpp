@@ -98,7 +98,7 @@ inline constexpr Tunable vr_amb_shafts_yaw{"vr_amb_shafts_yaw", "30", tunableVal
 inline constexpr Tunable vr_amb_shafts_sun_auto{"vr_amb_shafts_sun_auto", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_shafts_max_area{"vr_amb_shafts_max_area", "40000", tunableValue("40000")};
 inline constexpr Tunable vr_amb_shafts_tint{"vr_amb_shafts_tint", "0.6", tunableValue("0.6")};
-inline constexpr Tunable vr_amb_shafts_noise{"vr_amb_shafts_noise", "0.55", tunableValue("0.55")};
+inline constexpr Tunable vr_amb_shafts_noise{"vr_amb_shafts_noise", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_shafts_scroll{"vr_amb_shafts_scroll", "10", tunableValue("10")};
 inline constexpr Tunable vr_amb_shafts_soft{"vr_amb_shafts_soft", "24", tunableValue("24")};
 inline constexpr Tunable vr_amb_shafts_halo{"vr_amb_shafts_halo", "1", tunableValue("1")};
