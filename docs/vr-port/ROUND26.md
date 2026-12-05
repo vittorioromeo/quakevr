@@ -26480,3 +26480,34 @@ can report. Still write up the proper patch notes". Notes only; another worker c
   balanced in the added lines; patch notes' added lines under 122 columns.
 - **For the release worker:** the repo root now has its own RELEASE_NOTES_1.2.md (the final's draft): pass
   `-Notes docs/vr-port/RELEASE_NOTES_1.2.md` to make_release.ps1, not the root file.
+
+## beta9: 1.2.0-beta9 published (branch agent/beta9, 2026-12-05)
+
+His words (2026-12-05 night): "Once the fix for the WMR user is shipped, please cut a new beta quickly (minimal testing)
+so that the user can report. Still write up the proper patch notes, etc".
+- **Published:** https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta9, tag v1.2.0-beta9 on 3d50114da
+  (2026-12-05 19:10Z), "Quake VR: UNLEASHED 1.2.0-beta9", pre-release (Latest stays v1.1.0; master untouched, the branch
+  not pushed: -NoBranchPush). Assets: QuakeVR.zip 456 MB, QuakeVR-Setup.exe 68 MB, QuakeVR.apk 38 MB, latest.json,
+  SHA256SUMS.txt (as beta8). latest.json read back from the tag's feed and matched byte for byte; -SkipOnlineInstall.
+- **VERSION** 1.2.0-beta9. **Release APK** (release_apk.sh build on 3d50114da): 1.2.0-beta9, version code 1020009,
+  check_apk 31/0 (release signer checked against Android/release-cert.sha256). Network version 56.
+- **Notes:** beta9notes' "New in beta 9" kept; the Intel line's [PENDING ssbo16] dropped (ssbo16 confirmed: bindings
+  16/17 moved to 15/4), plus: a GPU with fewer storage buffers turns off hot barrel glow and enemy recolours instead of
+  stopping, and start-up on those chips takes a minute or two of shader compiles (his player's log: 100 s). The same in
+  PATCH_NOTES_1.2.md and the root RELEASE_NOTES_1.2.md (tag dropped). After beta9notes only ridedrop (a test fix) and
+  ssbo16 shipped. make_release.ps1 resolves a relative -Notes against the shell's folder (it named his checkout's file
+  in the dry run): pass it absolute.
+- **Release blocker fixed: the Quest release APK did not compile** (QVR_RELEASE; the PC's dev builds never see it):
+  - Tests since beta8 call the development-only tunables API (tunableIndex/tunableSet/tunableDefault: vr_amb_fx,
+    vr_amb_webs, vr_armrun, vr_flatmove, vr_flatplay, vr_revspin2_test, vr_armedgrunt_ragspring_test). A release now
+    has no-op inline stubs (vr_tunables_api.hpp: the pins do nothing; those tests are for a development build);
+    armrun's TestPin holds `const Tunable*`; vr_revspin's settle_min probe (assigns a tunable) is `#ifndef QVR_RELEASE`.
+  - Android compiles the game one file at a time (QVR_GAME_UNITY 0): five game files leaned on their unity group's
+    includes (vr_crates: decls/vr_ad.h; vr_foegrab_throw: decls/vr_wpnholster.h; vr_weaponutil: decls/vr_util.h;
+    vr_melee: glm geometric/trigonometric; vr_reload: console.h). Found with `cmake --build build-android-release -- -k 0`.
+  - Suggestion: a cheap release-flavour compile in the ship (the Android release build, or a QVR_RELEASE + one-file
+    game compile on the PC) would catch both kinds before the next beta.
+- **Tests (minimal, his words):** beta profile 12/0 (scenario_check 375 s, 0 flaky), 6.5 min; release-dist ThinLTO 0
+  warnings; installer self-tests, shipped cache, zip allowlist, smoke launch of the package: passed.
+- **ssbo16 low-limit start-up:** `-gllimits 16 9 4` (the floor) and `-gllimits 16 16` (Intel's): e1m1 starts, every
+  program compiles and links, `vr_gl_limits_audit: 170 programs, 0 over` both.
