@@ -6001,6 +6001,11 @@ vr_grass_crush|2|Tunables|Crush: Flatness|Advanced Settings > Debug > Tunables >
 vr_grass_crush_radius|2|Tunables|Crush: Radius|Advanced Settings > Debug > Tunables > Crush: Radius
 vr_grass_foot|2|Tunables|Crush: Foot|Advanced Settings > Debug > Tunables > Crush: Foot
 vr_grass_body|2|Tunables|Crush: Body Lying|Advanced Settings > Debug > Tunables > Crush: Body Lying
+vr_grass_hand_radius|2|Tunables|Hands: Radius|Advanced Settings > Debug > Tunables > Hands: Radius
+vr_grass_hand_held|2|Tunables|Hands: Held Things|Advanced Settings > Debug > Tunables > Hands: Held Things
+vr_grass_hand_push|2|Tunables|Hands: Push|Advanced Settings > Debug > Tunables > Hands: Push
+vr_grass_hand_crush|2|Tunables|Hands: Crush|Advanced Settings > Debug > Tunables > Hands: Crush
+vr_grass_hand_wake|2|Tunables|Hands: Wake Time|Advanced Settings > Debug > Tunables > Hands: Wake Time
 vr_grass_blast|2|Tunables|Blast: Strength|Advanced Settings > Debug > Tunables > Blast: Strength
 vr_grass_blast_radius|2|Tunables|Blast: Radius|Advanced Settings > Debug > Tunables > Blast: Radius
 vr_grass_blast_time|2|Tunables|Blast: Time|Advanced Settings > Debug > Tunables > Blast: Time
@@ -6034,6 +6039,10 @@ vr_grass_burn_dark|2|Tunables|Burn: Char|Advanced Settings > Debug > Tunables > 
 vr_grass_burn_lean|2|Tunables|Burn: Pressed Down|Advanced Settings > Debug > Tunables > Burn: Pressed Down
 vr_grass_burn_still|2|Tunables|Burn: Stiffness|Advanced Settings > Debug > Tunables > Burn: Stiffness
 vr_grass_burn_regrow|2|Tunables|Burn: Regrowth Time|Advanced Settings > Debug > Tunables > Burn: Regrowth Time
+vr_grass_shadows|2|Tunables|Grass Shadows (Flashlight)|Advanced Settings > Debug > Tunables > Grass Shadows (Flashlight)
+vr_grass_shadow_radius|2|Tunables|Grass Shadows: Radius|Advanced Settings > Debug > Tunables > Grass Shadows: Radius
+vr_grass_shadow_fraction|2|Tunables|Grass Shadows: Blades|Advanced Settings > Debug > Tunables > Grass Shadows: Blades
+vr_grass_contact|2|Tunables|Grass Contact Shading|Advanced Settings > Debug > Tunables > Grass Contact Shading
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
 vr_grass_sound_hands|2|Tunables|Your Hands|Advanced Settings > Debug > Tunables > Your Hands
@@ -6239,6 +6248,10 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 @page|2|Debug - Grass||Advanced Settings > Debug > Grass
 |2|Debug - Grass|Grass: Info|Advanced Settings > Debug > Grass > Grass: Info
 |2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
+|2|Debug - Grass|Grass: Hands Test|Advanced Settings > Debug > Grass > Grass: Hands Test
+|2|Debug - Grass|Grass: Print Hands|Advanced Settings > Debug > Grass > Grass: Print Hands
+|2|Debug - Grass|Grass: Light Style Test|Advanced Settings > Debug > Grass > Grass: Light Style Test
+|2|Debug - Grass|Grass: Shadow Bench|Advanced Settings > Debug > Grass > Grass: Shadow Bench
 |2|Debug - Grass|Grass: Go to Grass|Advanced Settings > Debug > Grass > Grass: Go to Grass
 |2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
 |2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds

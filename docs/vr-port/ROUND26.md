@@ -23676,3 +23676,36 @@ His decision ("Queue both"), three items, each its own commit.
   the shadow pass ran (6549 blades, 40 passes) and the contact pass drawn, no shader errors.
 - Open: the radius is from the lamp, not your feet; splitscreen: the first seat's torch's key only (ownsLight); no
   Quest run.
+
+## grasshands: your hands, and what they hold, bend the grass (branch agent/grasshands, 2026-12-05)
+
+His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, or an empty hand, did not. Now
+`Quake/vr/vr_grasshands.cpp` makes each hand a bender in the bend map (grassv2 A), as props are.
+- **Where they are**: once a frame from the view's effects (beside grasssound), `grasshands::frame(s, weapon)` takes
+  each hand as drawn (`s.pos`, VR or flat screen: the same code) and what it holds: the weapon view entity (not the fist;
+  its alias model's box through `render::anchorMatrix`, the packed vertices' scale and origin undone), else the entity
+  the hand holds (`held::heldEntity`: a prop, a torch, a gib; `held::drawnBox` and its axes; one held in both hands
+  counted once). A held thing is a row of points along its box's longest edge, each as thick as the box across it
+  (`vr_grass_hand_held` times, + 2 u), a point every 1.25 radius, at most 9; the shotgun is 6 along its 28 u. Each
+  point's speed from its place last frame (none after a jump past 64 u or a change of the thing).
+- **The splat** (`grasshands::splat`, called from vr_grass.cpp updateFrameUbo after your body's): each point over grass
+  (`grass::turfBelow`, new: the highest grass face's height under it, from the grass index) and under the tallest
+  blade's top (vr_grass_blade_max x Grass Height) is a circle: push `vr_grass_hand_radius` (5 u) round a hand, away from
+  it and turned along its move (the bend map's own rule), `vr_grass_hand_push` times 0.35..1 (the tips only brushed,
+  the lower blades fully); its bottom brought within 1.4 reach of the floor so the map's height gate keeps it (a texel
+  holds one bottom and reach). Pressed down (its bottom within 3 u of the floor, none past 3 + half the shortest blade):
+  a crush of `vr_grass_hand_crush` (0.5) over 0.7 of its radius. Its marks spring back over `vr_grass_hand_wake` (1 s,
+  the bend map's decay): a moving hand leaves a short wake; a still hand's texels are refreshed (the still-skip holds).
+- Tunables (Debug > Tunables > Graphics > Grass, "Hands: ..."): radius, held things, push, crush, wake time.
+  Debug > Grass: **Hands Test** (vr_grass_hand_test), **Print Hands** (vr_grass_hand_info: each hand's benders, what it
+  holds, shapes splatted, crush).
+- **Test** `vr_grass_hand_test [map]` (e1m3; the mock's hands by vr_mock_hand_to, the shotgun given to the gripping
+  main hand by impulse 154 and aimed level across the drag by vr_mock_hand_aim): off hand swept 48 u at 10 u over the
+  floor (108 u/s): the texels 3 u either side pushed away from its line (0.55 / -0.63), its wake 0.40 s behind still bent
+  (0.38), no crush (0.02), 14 u off untouched; pressed down (5 u over the floor: as low as the hand goes): crush 0.50, kept
+  fresh while still; over the tops (44 u): nothing splatted; the gun dragged: bent (1.22) where its far end went, 21 u from
+  the hand. 10/0. vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 103/0, tunables_test 15/0 (stages).
+  Screenshots (Show the Bend Map on, before and after): scratch/gh_shots_e1m1.png (e1m1; e1m3's spot is too dark to see).
+- Open: on e1m1 the test's hand places don't hold (the mock's hand stops 15 u over its commanded spot there, likely the
+  hand's own wall/body push: 7/3), so the test stays on e1m3. Flat screen not run (the same code: a flat hand low enough
+  bends it). Other players' hands (MP) don't bend your grass (only the local player's hands are known as drawn).
