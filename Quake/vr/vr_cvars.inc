@@ -2976,6 +2976,7 @@ QVR_CVAR(vr_grass_height, "1", CVAR_ARCHIVE)                 // grass blade heig
 QVR_CVAR(vr_grass_wind, "1", CVAR_ARCHIVE)                   // ambient wind / underwater current sway strength (0..2.5)
 QVR_CVAR(vr_grass_interact, "1", CVAR_ARCHIVE)               // real-time bending from players, enemies, props, ragdolls, shots and explosions (0 off, 1 on)
 QVR_CVAR(vr_grass_grout, "0", CVAR_ARCHIVE)                  // (off till grassgrout is finished) small weeds in tiled and brick floors' grout lines (grassgrout): 0 off, 1 sparse, 2 normal, 3 dense (with Grass on)
+QVR_CVAR(vr_grass_grout_show, "0", CVAR_NONE)            // Debug > Grass: Grout Mask: a short magenta stub on every grout-line texel within 160 u of the player (the mask the weeds grow on; rebuilt when set)
 QVR_CVAR(vr_grass_marks_file, "grass_textures.txt", CVAR_NONE) // the texture marks file in quakevr/ (Debug > Grass; tests use their own)
 QVR_CVAR(vr_grass_mark_kind, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's mark (0 auto, 1 grass, 2 grout, 3 never); set: its mark changed and saved
 QVR_CVAR(vr_grass_mark_band, "0.3", CVAR_NONE)               // Debug > Grass: the aimed texture's height band (0 deepest .. 1 the surface) counted as grout or growing grass

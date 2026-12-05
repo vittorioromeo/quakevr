@@ -53,6 +53,7 @@ struct MaskScratch
     za::Vector<za::U8> dir[2];
     za::Vector<int>    run;
     za::Vector<za::U8> longDir[2];
+    za::Vector<za::U8> kept[2];
 };
 // seat-shared: scratch for one mask at a time.
 MaskScratch scratch;
@@ -260,6 +261,70 @@ void runLengths(const za::Vector<za::U8>& m, const int w, const int h, const boo
     }
 }
 
+// The runs of `mine` (along x or y, wrapping) that touch a line of `other` (the other way: on the run, a texel past
+// either end, or one across) kept in `out`; a dash touching no line across it (a tile's bevel, a crack, a speck run)
+// dropped: a grid's lines meet. A line all the way round is kept.
+void keepJoined(const za::Vector<za::U8>& mine,
+                const za::Vector<za::U8>& other,
+                const int                 w,
+                const int                 h,
+                const bool                alongX,
+                za::Vector<za::U8>&       out)
+{
+    out              = mine;
+    const int lines  = alongX ? h : w;
+    const int length = alongX ? w : h;
+    auto      at     = [&](const int line, const int i) -> za::SizeT
+    {
+        const int l = (line % lines + lines) % lines;
+        const int k = (i % length + length) % length;
+        return static_cast<za::SizeT>(alongX ? l * w + k : k * w + l);
+    };
+    for (int l = 0; l < lines; ++l)
+    {
+        int start = -1;
+        for (int i = 0; i < length; ++i)
+        {
+            if (!mine[at(l, i)])
+            {
+                start = i;
+                break;
+            }
+        }
+        if (start < 0)
+        {
+            continue;
+        }
+        int x = 0;
+        while (x < length)
+        {
+            if (!mine[at(l, start + x)])
+            {
+                ++x;
+                continue;
+            }
+            int run = 0;
+            while (x + run < length && mine[at(l, start + x + run)])
+            {
+                ++run;
+            }
+            bool touches = false;
+            for (int k = -1; k <= run && !touches; ++k)
+            {
+                for (int across = -1; across <= 1 && !touches; ++across)
+                {
+                    touches = other[at(l + across, start + x + k)] != 0;
+                }
+            }
+            for (int k = 0; k < run && !touches; ++k)
+            {
+                out[at(l, start + x + k)] = 0;
+            }
+            x += run;
+        }
+    }
+}
+
 // The relief companion's heights at the texture's size (each texel the lowest of the companion's under it), stretched
 // over their 5th..95th percentiles to 0..255; false if the texture has none.
 bool reliefHeights(const texture_t* tx, za::Vector<za::U8>& out)
@@ -435,11 +500,11 @@ const char* groutExcludedWord(const char* texName)
         return "special";
     }
     static constexpr const char* kExclude[] = {
-        "metal",  "met",  "tech",  "comp",   "door",   "window", "grate",  "crate", "box",    "plat",
-        "button", "tele", "light", "lamp",   "slip",   "trig",   "clip",   "sky",   "water",  "lava",
-        "slime",  "key",  "exit",  "switch", "cop",    "sign",   "carpet", "rug",   "wood",   "flesh",
-        "skull",  "bone", "blood", "rune",   "sfloor", "grass",  "moss",   "swamp", "ground", "grnd",
-        "dirt",   "mud",  "rock",  "vine",   "pipe",   "wire",   "glass",  "trim",  "step",   "stair",
+        "metal", "met",    "tech",  "comp", "door",   "window", "grate", "crate", "box",   "plat",  "button",
+        "tele",  "light",  "lamp",  "slip", "trig",   "clip",   "sky",   "water", "lava",  "slime", "key",
+        "exit",  "switch", "cop",   "sign", "carpet", "rug",    "wood",  "flesh", "skull", "bone",  "blood",
+        "rune",  "sfloor", "grass", "moss", "swamp",  "ground", "grnd",  "dirt",  "mud",   "rock",  "vine",
+        "pipe",  "wire",   "glass", "trim", "step",   "stair",  "twall",
     };
     for (const char* ex : kExclude)
     {
@@ -587,6 +652,20 @@ void makeGroutMask(const texture_s* tex, const float band, GroutMask& out)
         const bool isLine = scratch.longDir[0][i] || scratch.longDir[1][i];
         dark += isDark ? 1u : 0u;
         explained += isLine ? 1u : 0u;
+    }
+    // The weeds' lines (grassgrout3): only lines meeting lines the other way, a grid's; the floating dashes (a tile's
+    // bevel, a crack, a smear past a line's end) dropped. (The score above counts them all, as calibrated on id1.)
+    keepJoined(scratch.longDir[0], scratch.longDir[1], w, h, true, scratch.kept[0]);
+    keepJoined(scratch.longDir[1], scratch.longDir[0], w, h, false, scratch.kept[1]);
+    za::U32 joined = 0;
+    for (int d = 0; d < 2; ++d)
+    {
+        scratch.longDir[d] = scratch.kept[d];
+    }
+    for (za::SizeT i = 0; i < n; ++i)
+    {
+        const bool isLine = scratch.longDir[0][i] || scratch.longDir[1][i];
+        joined += isLine ? 1u : 0u;
         out.line[i] = isLine ? 1 : 0;
     }
     // Near a crossing (a texel on lines both ways), within CROSS_REACH along its lines: 2.
@@ -613,7 +692,7 @@ void makeGroutMask(const texture_s* tex, const float band, GroutMask& out)
         }
     }
     const float total   = static_cast<float>(n);
-    out.share           = static_cast<float>(explained) / total;
+    out.share           = static_cast<float>(joined) / total;
     const float darkShr = static_cast<float>(dark) / total;
     const bool  full    = za::max(rowCover, colCover) >= 0.6f;
     const bool  both    = static_cast<float>(longH) > 0.02f * total && static_cast<float>(longV) > 0.02f * total;
@@ -622,6 +701,11 @@ void makeGroutMask(const texture_s* tex, const float band, GroutMask& out)
     if (darkShr < 0.03f || darkShr > 0.4f)
     {
         score *= 0.3f;
+    }
+    // (most of its lines floating dashes, not a grid: less of one)
+    if (explained > 0)
+    {
+        score *= za::min(1.f, 2.f * static_cast<float>(joined) / static_cast<float>(explained));
     }
     out.score = score;
     out.valid = true;
