@@ -1,0 +1,6 @@
+# e1m4_armour_platform: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title e1m4 start: the armour platform
+map e1m4
+god
+give "Shotgun" main
+hint At the start of e1m4 shoot both wall panels: the armour rides the lowered platform down, as in vanilla (the platform must not leave it behind).
