@@ -251,11 +251,6 @@ bool on()
     return vr_agpose_rigbase.value != 0.f;
 }
 
-bool carryOn()
-{
-    return vr_agpose_carry.value != 0.f;
-}
-
 int generation()
 {
     return rigbaseState.generation;
@@ -323,21 +318,11 @@ float armOf(int kind, int side, float qc)
     return side == 0 ? b.arms.arm : b.armL;
 }
 
-float carryScale(int kind, int side)
-{
-    if (!on() || kind < 0 || kind >= numKinds || !rigbaseState.have[kind])
-    {
-        return 1.f;
-    }
-    const Base& b = rigbaseState.base[kind];
-    return side == 0 ? b.rigR / b.refRigR : b.rigL / b.refRigL;
-}
 
 void registerCommands()
 {
     Cvar_SetCallback(&vr_agpose_rigbase, bump);
     Cvar_SetCallback(&vr_agpose_rigbase_clear, bump);
-    Cvar_SetCallback(&vr_agpose_carry, bump);
     Cmd_AddCommand("vr_agpose_rigbase_perturb", perturb_f);
     Cmd_AddCommand("vr_agpose_rigbase_info", info_f);
 }

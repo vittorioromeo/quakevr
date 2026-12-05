@@ -298,19 +298,7 @@ za::Vector<Item> pageDebugViews()
                   "screen only; keep the mouse and keyboard still while it runs."),
         command("Rig Studio: Test the Crossbow Knight's Elbow", "vr_rigstudio monster_vr_dcrossbow;vr_rigstudio_test_xbowelbow")
             .help("vr_rigstudio_test_xbowelbow: AD's crossbow knight held in its Aim key: its right elbow's height with "
-                  "the key as shipped, with its elbow pole cleared and with vr_agarms_arm_radius 0 (the old radius that "
-                  "held it up); the console says how many passed. Flat screen only."),
-        command("Rig Studio: Compare Arm Radius 1 and 2", "vr_rigstudio;vr_rigstudio_test_armradius")
-            .help("vr_rigstudio_test_armradius: the subject (pick it in the studio's Subject menu first) held in its Aim "
-                  "then its Carry key, each with vr_agarms_arm_radius 1 (AD's knights only) then 2 (every kind, the "
-                  "default): both elbows' places, off their poles, and how far each moved; a screenshot at each. The "
-                  "keys and the setting put back. Flat screen only."),
-        command("Rig Studio: Compare the Skin Retry Off and On", "vr_rigstudio;vr_rigstudio_test_skinretry")
-            .help("vr_rigstudio_test_skinretry: the subject held in its Aim then its Carry key, each with "
-                  "vr_agarms_skin_retry 0 (the elbow's second try ignoring its upper arm's skin, as before) then 1 "
-                  "(it counts, the default; Arms IK: Skin Retry rows on the Tunables page): both elbows and hands, how often the retry fired and took its elbow, how far each "
-                  "moved; a screenshot at each. The keys and the setting put back. vr_agarms_retry_stats counts the "
-                  "retries of every armed model in play. Flat screen only."),
+                  "the key as shipped and with its elbow pole cleared; the console says how many passed. Flat screen only."),
         command("Rig Studio: Test Keys on the Authored Rig", "vr_rigstudio;vr_rigstudio_test_rig2anim")
             .help("vr_rigstudio_test_rig2anim: the Timeline on the subject's rig (Grunt on the Authored Rig on and a map "
                   "loaded with it: the authored bones): load's chest and right upper arm keyed at frames 3 and 7, a "
@@ -1387,10 +1375,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_agpose_rigbase (rigauto3): the base pose under the pose keys takes each kind's shoulders, arms and rest "
                   "grips from its rig (the grunt's grips carried to it as a share of each arm's reach, its chest's forward "
                   "clearance); off: the numbers typed per kind, as before. His keys are tuned on the typed ones."),
-        toggle("Armed Humanoids: Every Kind Posed by the Grunt's Keys", vr_agpose_carry)
-            .help("vr_agpose_carry (rigauto3, a measure): every kind takes the grunt's pose key of the same pose, its places "
-                  "scaled by each arm's reach when the Rig-Derived Base Pose is on: how a new kind looks with no keys of "
-                  "its own. Off: each kind's own keys."),
         slider("Monsters' Thinks Spread over Frames", vr_think_spread, 0.f, 32.f, 1.f, "%.0f")
             .help("vr_think_spread: a server frame runs at most 12 monsters' thinks; the rest wait a frame (each at most "
                   "vr_think_spread_frames, 4) and run at that frame's time: a crowd woken together (a shot's noise) no "
@@ -2199,7 +2183,7 @@ za::Vector<Item> pageDebugReports()
                   "floor (flatfeet), and this seat's view, posed head and body eye height over its box's feet (deskcam)."),
         command("Flatscreen: Eye Height Test", "vr_flat_eye_test")
             .help("vr_flat_eye_test (Misc/quakevr/flat_eye_test.sh): standing still in a flat-screen game, the view and the "
-                  "posed head at the body's own eye height over the box's feet (vr_flat_eye_from_body 1), the lower foot "
+                  "posed head at the body's own eye height over the box's feet, the lower foot "
                   "on the floor. \"flat_eye_test: N passed, M failed\"."),
         command("Splitscreen: Feet Test", "vr_flat_feet_test; deathmatch 0; coop 1; maxplayers 4; map vrtesthall")
             .help("vr_flat_feet_test (Misc/quakevr/flat_feet_test.sh): a coop game on vrtesthall, flatscreen; a mock pad "

@@ -14,7 +14,6 @@
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
-#include "cvars/vr_cvars_agarms.hpp" // (rigauto1's contact sheets: vr_agarms_natural)
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "tunables/vr_tunables_misc_r.hpp" // (rigauto2: the Problems' tiers, Auto-Fix's most move: vr_rigqol_*)
 #include "strl_fn.h"
@@ -282,9 +281,9 @@ struct Qol
     bool classOnly{false}; // Auto-Fix edits the class's own key (a shared key's override, a gun category's own)
     bool scanning{false};
     bool scanDump{false}; // (rigauto1: `vr_rigstudio_qol scandump`: every key's measures printed, rigqol key:)
-    // (rigauto1's contact sheets: `shot <class> <pose> <phase> <natural>` queued, `shots` takes each settled grid's
+    // (rigauto1's contact sheets: `shot <class> <pose> <phase>` queued, `shots` takes each settled grid's
     // screenshot in turn, then says "rigqol shots: done")
-    int shotSpec[32][4]{};
+    int shotSpec[32][3]{};
     int shotN{0}, shotI{-1}, shotWait{0};
     int shotEnt{-1}, shotFrame{0}; // (rigauto1b: the grid humanoid being shot, the frame its camera was set)
     // (rigauto2's `vr_rigstudio_qol measure`: 1 the scan before, 2 Fix All Big kept, 3 the scan after; 0 none)
@@ -1166,7 +1165,7 @@ void scanTick()
                 if (q.scanDump)
                 {
                     // (old vs new solves compared offline: each hand's reach, push, wrist, elbow off its pole and why,
-                    // the IK stretch; the off hand's slide on its second grip, -1 none; vr_agarms_natural)
+                    // the IK stretch; the off hand's slide on its second grip, -1 none)
                     // (rigauto3: each hand's goal (its kind: agarms::Goal, its place in model space) and the key's
                     // places, RPos and LPos: the base pose's carry-over and migration measured offline)
                     const agarms::Placed&  P = g.note.placed;
@@ -3799,9 +3798,9 @@ void qol_f()
         st.pdPose  = za::clamp(arg(3), 0, agpose::NumPoses - 1);
         st.pdPhase = za::max(0, arg(4));
     }
-    else if (!ZA_STRCMP(a, "shot") && Cmd_Argc() > 5 && q.shotN < 32)
+    else if (!ZA_STRCMP(a, "shot") && Cmd_Argc() > 4 && q.shotN < 32)
     {
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 3; i++)
         {
             q.shotSpec[q.shotN][i] = arg(2 + i);
         }
@@ -4131,7 +4130,7 @@ void qolWindows()
     snapsWindow();
 }
 
-// rigauto1's contact sheets: each queued shot's grid held (its class, pose, phase; vr_agarms_natural as given), settled
+// rigauto1's contact sheets: each queued shot's grid held (its class, pose, phase), settled
 // (every grid humanoid's note fresh, settleFrames and as many again after its hold), its screenshot taken; then the next.
 void shotTick()
 {
@@ -4149,7 +4148,6 @@ void shotTick()
     const int* s = q.shotSpec[q.shotI];
     if (q.shotWait++ == 0)
     {
-        Cvar_SetValueQuick(&vr_agarms_natural, static_cast<float>(s[3]));
         st.tool = Tool::PoseKeys;
         q.grid  = true;
         qolPickClass(s[0]);
@@ -4206,14 +4204,13 @@ void shotTick()
     {
         return;
     }
-    Con_Printf("rigqol shot %d ent %d kind %d: class %d pose %d phase %d natural %d\n",
+    Con_Printf("rigqol shot %d ent %d kind %d: class %d pose %d phase %d\n",
                q.shotI,
                q.shotEnt,
                subj ? st.subjKind : g.kind,
                s[0],
                s[1],
-               s[2],
-               s[3]);
+               s[2]);
     Cbuf_AddText("screenshot\n");
     q.shotFrame = 0;
     if (++q.shotEnt < q.gridCount)

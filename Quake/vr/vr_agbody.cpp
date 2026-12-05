@@ -54,8 +54,8 @@ struct Upper
     bool           on{false};
     rigpose::Rigid chest; // the chest wanted (rest -> now), followed
     bool           have{false};
-    // vr_agarms_natural (rigauto1): the chest's share of a two-handed hold (upperShare: yaw, pitch degrees, eased), and
-    // its turn as laid this frame (on the left of corr for upperNow)
+    // The natural arm solve (rigauto1): the chest's share of a two-handed hold (upperShare: yaw, pitch degrees, eased),
+    // and its turn as laid this frame (on the left of corr for upperNow)
     glm::vec2      share{0.f};
     double         shareTime{-1.0};
     rigpose::Rigid shareTurn;
@@ -420,7 +420,7 @@ bool upperNow(int ent, rigpose::Rigid& corr)
     corr           = u && u->frame == host_framecount && u->on ? u->corr : rigpose::Rigid{};
     if (u && u->frame == host_framecount && u->on && u->shareFrame == host_framecount)
     {
-        corr = composeR(u->shareTurn, corr); // (vr_agarms_natural: the chest's share laid on it, upperShareSet)
+        corr = composeR(u->shareTurn, corr); // (the natural arm solve's chest share laid on it, upperShareSet)
     }
     return u && u->frame == host_framecount && u->on;
 }

@@ -233,7 +233,6 @@ Gap ceiling: 0
 | Mirror Pose | menu bar | VR | `Mirror Pose` the Bone page's (Properties) Mirror Pose |
 | Name | Snapshots; Sequence | VR | `Name: %s` the Sequence page's Name (touch: the next name; no typing in VR); a snapshot's: named by its time |
 | Names | Tools | VR | `Names: On` the Display page's (Tools) Names (the bones' names on the subject) |
-| Natural Arms | Tools | VR | `Natural Arms: On` the Display page's (Tools) Natural Arms (vr_agarms_natural: the natural arm solve on / off, rigauto1) |
 | Neutral dir | Range of Motion | VR | `Neutral X` the Motion page's values: a ball's Neutral X / Y / Z |
 | New Sequence | Sequence | VR | `New Sequence` the Sequence page's New Sequence (named in turn: taunt, wave, salute ...) |
 | New sequences | Timeline | VR | `Sequence: %s` the Timeline page's < Source > (the new sequences after the animations) |
@@ -274,7 +273,7 @@ Gap ceiling: 0
 | Remove Key | Pose Studio Data (a strike: keys, timeline, ghosts) | VR | `Remove Key` the Strike page's Remove Key (an in-between) |
 | Remove Override (use shared) | Pose Studio Data | VR | `Remove Override` the Pose page (Pickup) and the Keys page |
 | Reset | Pose Studio Data | VR | `Reset Grip` the Grips page (the Pose page's Reset Grips: both hands) |
-| Seed from Hotspot | Pose Studio Data | n/a | flat only (rigauto4): a one-off start for a new kind's grip (vr_agrunt_grip_handframe's carried grip), tuned after in either studio with the Grips page's Place and Angles; Undo takes it back |
+| Seed from Hotspot | Pose Studio Data | n/a | flat only (rigauto4): a one-off start for a new kind's grip (the carried grip a kind with no row draws), tuned after in either studio with the Grips page's Place and Angles; Undo takes it back |
 | Reset (ahead, level) | Tools | VR | `Reset (ahead)` the Aim page's Reset (ahead) |
 | Reset All | Range of Motion | VR | `Reset All` the Motion page's Reset All (the rest pose) |
 | Reset Joint | Range of Motion | VR | `Reset Joint` the Motion page's Reset Joint |

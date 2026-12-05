@@ -387,7 +387,7 @@ struct ArmPoses
 extern ArmPoses armPoses;             // (vr_hitreact_arms.cpp)
 extern ArmSeen  armSeen[maxArmPoses]; // (vr_hitreact_arms.cpp; armPoses.slots' by index)
 
-// vr_agarms_seat_share (splitscreen): per arm pose slot, its arms as the first seat to draw it this frame posed them
+// Seat-shared arm poses (splitscreen, armedarms): per arm pose slot, its arms as the first seat to draw it this frame posed them
 // (relinkSkinnedEnd): the host frame, that seat, its inputs' signature (relinkArms' poseSig), each weapon's place on its
 // hands (model space, as placeProp took it). A later seat drawing it from the same inputs places its weapons from these.
 struct ArmShared
@@ -455,7 +455,7 @@ struct SkinWork
     agarms::Placed      placed;
     int                 ticket{-1};   // (agarms::batchQueue's; -1 solved already)
     bool                rec{false};   // (the Pose Studio's Live tape recording it: poselive::recorded after End)
-    unsigned long long  sig{0};       // (vr_agarms_seat_share: relinkArms' poseSig, noted in armShared by End)
+    unsigned long long  sig{0};       // (seat-shared poses: relinkArms' poseSig, noted in armShared by End)
     bool                share{false}; // ... noted (relinkArms' main path only)
 };
 bool relinkSkinnedBegin(const ArmPose&    s,
@@ -467,7 +467,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
                         SkinWork&         w,
                         bool              batch);
 void relinkSkinnedEnd(SkinWork& w);
-// vr_agarms_seat_share: the inputs `e`'s arms are posed from in this seat (its model, place, turn, scale, drawn frames,
+// Seat-shared arm poses: the inputs `e`'s arms are posed from in this seat (its model, place, turn, scale, drawn frames,
 // the client time, its pose message's time, flags and weapons), hashed: the seats' alike when they see it alike.
 [[nodiscard]] unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int pose2, float blend);
 // ... `e`'s weapons placed in this seat from its arms as another seat posed them this frame from the same inputs
