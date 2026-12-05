@@ -26780,3 +26780,45 @@ saturation/lightness multiplier of the clothes".
   lineup, then Show the Masks); clothhue2_studio_paint.png (brush cursor and flat skin view after a stroke, skin 8);
   clothhue2_studio_vr.png (VR mock, the lineup and the overlay).
 - **Open:** the figures are drawn at the model's native pose and scale 1, a little smaller-looking than a player in game.
+
+## elitereload: map elites (and every spawn-time skill read) fixed; elites reload 1.5x quicker (branch agent/elitereload, 2026-12-05)
+
+His words: on e1m1 Nightmare he saw no elite at all ("Is elite enemy spawn rate bugged?"); elites should reload 1.5x
+faster, as a tunable (an elite super-shotgun grunt gets more shots off).
+- **Why none spawned (two causes):** (1) "Elites in Hard and Nightmare" (`vr_elite_spawn`) defaults to 0 and his
+  config doesn't set it (kept at 0: the coordinator asks him about the default). (2) The bug: even with it on, no
+  map-spawned humanoid ever rolled. The QC global `skill` is only set in StartFrame, which runs after the map's
+  entities spawn, so every spawn function read 0 (Easy). `VR_Elite_Rolls`' `skill < 2` gate always failed. Measured on
+  e1m1 with `vr_elite_spawn 1; vr_elite_spawn_chance 1`: 0 elites on every skill.
+- **The fix:** `worldspawn` (world.cpp) sets `skill = cvar_hget(cvarh_skill)` first, before any entity spawns (the
+  value StartFrame gives it a frame later). Tests that set the global themselves are unchanged.
+- **Spawn-time skill reads fixed with it** (before: all read Easy at map load; after: the map's skill). Measured on e1m1
+  (`scratch/elitereload_count.sh`, 2 seeds each, `vr_elite_spawn 1`, chance 1):
+  | read | function | before (Easy/Normal, Hard, Nightmare) | after |
+  |---|---|---|---|
+  | elite roll | `VR_Elite_Rolls` (vr_attrs.cpp) | 0, 0, 0 elites | 0, 34, 34 (every armed humanoid on e1m1: 34) |
+  | bayonet chance | `VR_AGR_MaybeBayonet` (vr_armedrepl.cpp) | 2, 1, 1 bayonets (Easy's chance every time) | 5, 8, 10 |
+  | alternative ammo | `VR_AG_AltAmmoRoll` (vr_armedgrunt_altammo.cpp) | chance 0 on every skill (0.04 x skill of 0) | 0.04 x skill (e1m1's shotguns have no alt ammo: 0 there either way) |
+  | weapon tier mix | `VR_AGR_SkillMult` (vr_armedrepl.cpp, a replacement's tier counts) | Easy's | the skill's |
+  | AD world defaults | `AD_WorldDefaults` (`ad_skill` at worldspawn) | 0 until AD_Frame resynced | the skill |
+  `VR_AgArmor_Roll` and `VR_ARENA_SkillLevel` already read the cvar (no change). The rest of the 77 `G->skill` reads
+  run in play (AI, attacks, triggers: StartFrame had set it). The mods' own spawn functions (hipnotic, rogue, MG3, AD)
+  now see the real skill at spawn too, as their authors meant.
+- **Expected elites now** (Hard or Nightmare, `vr_elite_spawn 1`, chance 0.15): e1m1 has 34 armed humanoids at
+  Hard/Nightmare: 5.1 elites on average, P(none) = 0.85^34 = 0.4%. Sampled at Nightmare, 10 seeds: 4 6 4 2 1 7 6 7 6 4
+  (mean 4.7). Easy and Normal: none (by design).
+- **Elite reload** (`vr_elite_reload` 1.5, Tunables > Armed Humanoids > Elite > Reload Speed): `VR_AG_ReloadTime`
+  divides by it for an elite (`.vr_attrs & VR_ATTR_ELITE`), every armed kind and gun. Everything paced by it follows:
+  the reload frames' thinks (`VR_AG_ReloadFrame`, so vr_ag_reload5's lock4.wav sounds sooner), the clip's refill, the
+  QC pose's reload progress, the lying reload (ragfire), and the engine's mirror `agReloadTime`
+  (vr_builtins_agpose.inc: new field `vr_attrs`, cvar `vr_elite_reload`). Non-elites unchanged.
+- **Test:** `vr_systems_test 97` (vr_elitereload_test.cpp, vrtesthall, god; 19/0): ordinary/elite reload time 1.500
+  for the grunt's shotgun, SSG, nailgun, rocket launcher and the enforcer's lightning gun (ordinary ones as before);
+  a super-shotgun pair reloading side by side: sound frame 0.472 s / 0.319 s (1.48), refill 1.167 s / 0.778 s (1.500);
+  a pair hunting you for 12 s with the elite's other stats at 1: ordinary 5 shots, elite 7.
+- **Build fix found on the way:** adding a file moved the game unity groups' bounds and put vr_agdrop_test.cpp
+  (includes quakedef.h, so client.h's `cls`/`cl` macros are hoisted) with vr_aihear_test.cpp (a member named `cls`).
+  game_unity.py now gives client.h's lowercase macros as pseudo-names (`=def` for includers, `=use` for files naming
+  them), so the two kinds never share a group.
+- **Open:** `vr_elite_spawn`'s default (his call). The bayonet counts per skill now follow the tuned chances
+  (`vr_agrunt_bayonet_chance_*`), which until now only Easy's ever applied at map load.
