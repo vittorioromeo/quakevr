@@ -44,6 +44,7 @@ struct TouchTest
     // fist (units); the most the drawn curve's first step out of the fist was off the drawn channel (degrees)
     float bendMost{0.f}, dropMost{0.f}, fistOff{0.f};
     int   fistFrames{0};
+    float sleepWas{-1.f}; // vr_rope_sleep before the carried stages (-1: untouched)
 };
 TouchTest             touchTest; // seat-shared: a test's state
 constexpr const char* touchTestName = "vr_rope_touch_test";
@@ -82,6 +83,10 @@ void touchTestEnd(TouchTest& t)
     if (t.snapWas >= 0.f)
     {
         Cbuf_AddText(va("vr_snap_turn %g\nvr_mock_stick main 0 0\nvr_mock_stick off 0 0\n", t.snapWas));
+    }
+    if (t.sleepWas >= 0.f)
+    {
+        Cvar_SetValueQuick(&vr_rope_sleep, t.sleepWas);
     }
     t.tally.verdict(touchTestName);
     t.stage    = 0;
@@ -445,6 +450,10 @@ void touchTestFrame()
             }
             if (t.frames == 1)
             {
+                // (ropecut) Every rope built from here on, in view or not: the piece lies (and now hangs) at his feet,
+                // under the mock's view, and the checks read it as built (culled: never built, nothing measured)
+                t.sleepWas = vr_rope_sleep.value;
+                Cvar_SetValueQuick(&vr_rope_sleep, 0.f);
                 // (him beside it first: his hand's reach)
                 t.axis    = lr->p[lr->p.size() / 2];
                 t.start.z = t.axis.z + 24.f; // (his origin over the floor it lies on)
@@ -763,6 +772,20 @@ void touchTestFrame()
             if (t.frames == 1)
             {
                 Cbuf_AddText(va("vr_mock_hand_to main %.2f %.2f %.2f\n", hp.x, hp.y, hp.z + 40.f));
+            }
+            if (t.shot && t.frames == 180)
+            {
+                // (ropecut) Looking at the lifted fist from his eyes, a screenshot: the piece hanging from it
+                const glm::vec3 eye = geom::vec(pl->v.origin) + geom::vec(pl->v.view_ofs);
+                const glm::vec3 d   = lr->p[static_cast<za::SizeT>(lr->carryPoint)] - eye;
+                const float     lvl = glm::length(glm::vec2{d.x, d.y});
+                Cbuf_AddText(va("vr_mock_look %.1f %.1f\n",
+                                glm::degrees(za::atan2(-d.z, lvl)) + 20.f,
+                                geom::wrap180(glm::degrees(za::atan2(d.y, d.x)) - pl->v.v_angle[YAW])));
+            }
+            if (t.shot && t.frames == 200)
+            {
+                Cbuf_AddText("screenshot\n");
             }
             // Watched once it hung a second: each first piece's bend off the fist's channel (server), the drawn curve's
             // first steps out of the fist off the drawn channel (client, fistCurve)

@@ -245,8 +245,13 @@ struct Rope
     bool cut{false};
     bool loose{false};
     int  carryClient{-1};
-    int  carryHand{0};
-    int  carryPoint{0};
+    // (ropecut) The way its run goes through the fist's channel (+1 along it, -1 against; 0 not taken yet), taken as it
+    // was gripped (at point carryWayPoint) and kept: its first pieces now bend off the channel, and a snap turn would
+    // otherwise turn the rope round in the hand.
+    float carryWay{0.f};
+    int   carryWayPoint{-1};
+    int   carryHand{0};
+    int   carryPoint{0};
     // (ropefray, his words 2026-12-03: "the cut end of a rope should look slightly frayed ... cut by a blade") Its ends
     // cut by a blade, [0] its first point's, [1] its last's: the cut face's unit normal out of the rope (world; carried
     // round with that end's direction each step, carryFaces), zero where it was not cut; `faceDir` the end's outward
@@ -338,7 +343,9 @@ struct ClientRope
     glm::vec3             fistAt{0.f}, fistDir{0.f};
     bool                  fistSet{false};
     za::Vector<glm::vec3> builtCarried;
-    za::Vector<glm::vec3> builtSmooth;     // (ropecut) its drawn curve then (fistCurve's), for vr_rope_touch_test
+    za::Vector<glm::vec3> builtSmooth;  // (ropecut) its drawn curve then (fistCurve's), for vr_rope_touch_test
+    float                 fistWay{0.f}; // (ropecut) its run's way along the drawn channel, kept (0: not taken)
+    int                   fistWayPoint{-1};
     double                builtTime{-1.0}; // the client time it was built at
 };
 
@@ -1848,11 +1855,21 @@ void step(Rope& r, float dt)
     // round in the hand). (ropecut, his VR note 2026-12-05: "The only part that should be straight is the part that
     // it's in the hand") They were pinned there at their piece's rest, a rigid rod a piece long each way; now they
     // hang free but for carryBendMost off the channel (carryBend), the drawn curve straight in the fist (fistCurve).
+    // The way through it taken as it was gripped and kept (carryWay).
     float carrySide = 1.f;
     if (carried < n && n >= 2)
     {
-        const glm::vec3 next = carried + 1 < n ? r.p[carried + 1] - r.p[carried] : r.p[carried] - r.p[carried - 1];
-        carrySide            = glm::dot(next, carryAxis) >= 0.f ? 1.f : -1.f;
+        if (r.carryWay == 0.f || r.carryWayPoint != r.carryPoint)
+        {
+            const glm::vec3 next = carried + 1 < n ? r.p[carried + 1] - r.p[carried] : r.p[carried] - r.p[carried - 1];
+            r.carryWay           = glm::dot(next, carryAxis) >= 0.f ? 1.f : -1.f;
+            r.carryWayPoint      = r.carryPoint;
+        }
+        carrySide = r.carryWay;
+    }
+    else
+    {
+        r.carryWay = 0.f;
     }
     for (int s = 0; s < steps; s++)
     {
@@ -8731,8 +8748,13 @@ void throughFist(ClientRope& c, const glm::vec3& centre, const glm::vec3& dir, b
         const float     len = glm::length(on);
         c.shown[i] += len > most ? on * (most / len) : on;
     }
-    const glm::vec3 next = j + 1 < n ? c.shown[j + 1] - c.shown[j] : c.shown[j] - c.shown[j - 1];
-    const float     sign = glm::dot(next, dir) >= 0.f ? 1.f : -1.f;
+    if (c.fistWay == 0.f || c.fistWayPoint != c.carryPoint) // (ropecut: taken once, kept: as the server's carryWay)
+    {
+        const glm::vec3 next = j + 1 < n ? c.shown[j + 1] - c.shown[j] : c.shown[j] - c.shown[j - 1];
+        c.fistWay            = glm::dot(next, dir) >= 0.f ? 1.f : -1.f;
+        c.fistWayPoint       = c.carryPoint;
+    }
+    const float     sign = c.fistWay;
     const glm::vec3 was  = c.shown[j];
     c.shown[j]           = centre;
     for (int side = -1; side <= 1; side += 2)
@@ -8830,7 +8852,8 @@ void fistCurve(const ClientRope& c, const za::Vector<glm::vec3>& p, za::Vector<g
         return;
     }
     const glm::vec3 next    = j + 1 < n ? p[j + 1] - p[j] : p[j] - p[j - 1];
-    const glm::vec3 way     = c.fistDir * (glm::dot(next, c.fistDir) >= 0.f ? 1.f : -1.f);
+    const float     sign    = c.fistWay != 0.f ? c.fistWay : (glm::dot(next, c.fistDir) >= 0.f ? 1.f : -1.f);
+    const glm::vec3 way     = c.fistDir * sign;
     const auto      tangent = [&](za::SizeT i) // (smoothInto's at point i: its ends' phantom points)
     {
         const glm::vec3 d = p[i + 1 < n ? i + 1 : i] - p[i > 0 ? i - 1 : i];
@@ -10500,6 +10523,7 @@ void parseCarry()
     }
     ClientRope& c = it->second;
     c.carrySlot   = slot > 0 && (hand == 0 || hand == 1) ? slot - 1 : -1;
+    c.fistWay     = c.carrySlot < 0 ? 0.f : c.fistWay; // (ropecut: let go: taken afresh at the next grip)
     c.carryHand   = hand;
     c.carryPoint  = point;
     c.shownTime   = -1.0;
