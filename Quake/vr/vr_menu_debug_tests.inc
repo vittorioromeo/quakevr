@@ -667,6 +667,8 @@ za::Vector<Item> pageDebugTests()
             .help("vr_agrunt_dazzle_clear: a humanoid shielding its eyes keeps its weapons' drawn surfaces out of its drawn head (its hand "
                   "turned at the wrist, the gun hand's forearm slid if that is not enough; the shielding forearm stays). Off: as the server "
                   "aims them (the sweep above prints both: \"dazzle5 clear: mesh ... uncorrected ...\")."),
+        command("Armour Studio: Every Subject Test", "vr_armourstudio_spawn_test")
+            .help("vr_armourstudio_spawn_test (in a map): every Armour Studio subject picked in turn and put ahead of you, each made with its kind's model (AD's death guard and crossbow knight too while AD's data is loaded; without it, not made and said so). Ends on \"armourspawn: N passed, M failed\"."),
         command("Armour Tweaks: Data File Test", "vr_armour_test")
             .help("vr_armour_test: armour.txt's tweaks on the grunt: a bracer override moves those plates alone (the right mirrored), a sleeve's stand-off, rows; saved and read back, edited on disk and read again by the watcher, kept over a map change (it reloads this map), then the shipped file again. Ends on \"armourtest: N passed, M failed\". It writes quakevr/data/armour_test.txt."),
         command("Armour Plates: Pop-through Check", "vr_agarmor_pop_check")

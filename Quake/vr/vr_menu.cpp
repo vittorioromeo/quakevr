@@ -1825,8 +1825,10 @@ struct WorldRows
 {
     static constexpr int most = 96;
     int                  count{0};
-    int   title{-1};      // the page name's (centred on the others: not part of their middle, menu::worldDraw)
-    float box[most][4]{}; // x0 y0 x1 y1
+    float                box[most][4]{}; // x0 y0 x1 y1
+    // The boxes centred on the others (the page name's, the sections' headers': panelstudio): not part of their middle
+    // (menu::worldDraw), but part of the panel's view (a header left out of it was cut off the panel).
+    bool centred[most]{};
 };
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's
                             // rows as last drawn (a section title centres on it)
@@ -1853,17 +1855,18 @@ int worldHeights[menu::worldInstances]{}; // seat-shared: each world panel's own
     return menu::isWorldInstance(currentMenu);
 }
 
-void noteWorldRow(float x0, float x1, float y0, float y1)
+void noteWorldRow(float x0, float x1, float y0, float y1, bool centred = false)
 {
     if (!menu::isWorldInstance(drawnInstance) || worldRows.count >= WorldRows::most)
     {
         return;
     }
-    float* b = worldRows.box[worldRows.count++];
-    b[0]     = x0;
-    b[1]     = y0;
-    b[2]     = x1;
-    b[3]     = y1;
+    worldRows.centred[worldRows.count] = centred;
+    float* b                           = worldRows.box[worldRows.count++];
+    b[0]                               = x0;
+    b[1]                               = y0;
+    b[2]                               = x1;
+    b[3]                               = y1;
 }
 
 [[nodiscard]] MenuInstance& ui()
@@ -2834,9 +2837,13 @@ struct Folds
 };
 Folds folds;
 
+// Whether page's sections fold where it is shown: not on the Checklist (its own folds), nor on a world panel
+// (panelstudio, his words 2026-12-05: "make those sections non-collapsible ... a world UI panel [is] already designed
+// to contain everything": its headers plain titles, no arrow, no fold input; vr_menu_folded's entries for it ignored
+// there, so a fold saved before hides nothing; the same page in the menu keeps them).
 [[nodiscard]] bool foldsOn(int page)
 {
-    return page != pageIndex(pageChecklist);
+    return page != pageIndex(pageChecklist) && !worldPanelShown();
 }
 
 [[nodiscard]] za::String foldKey(int page, const char* header)
@@ -3569,7 +3576,9 @@ struct HeaderFit
 [[nodiscard]] float rowOpen(const za::Vector<Item>& list, int i)
 {
     const int page = ui().page;
-    if (&list == &menuPages.built[page] && folds.openBuild[page] == builds[page] && folds.open[page].size() == list.size())
+    // (A world panel: no folds, nor the menu's animation of the same page's folds.)
+    if (!worldPanelShown() && &list == &menuPages.built[page] && folds.openBuild[page] == builds[page] &&
+        folds.open[page].size() == list.size())
     {
         return folds.open[page][static_cast<za::SizeT>(i)];
     }
@@ -5859,6 +5868,14 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
                                    static_cast<float>(dim) * 0.32f,
                                    open);
         }
+        // Part of a world panel's view (centred on the rows: not part of their middle). panelstudio, his note of
+        // 2026-12-05: a header was never noted, so a fit panel's view (vr_worldui.cpp viewOf) ended at the last row
+        // shown and a section folded below it (or every section folded: only the page's name left) was cut off.
+        noteWorldRow(fold ? arrowX - static_cast<float>(dim) * 0.5f - 4.f : static_cast<float>(x - 4),
+                     static_cast<float>(x + dim * len + 4),
+                     static_cast<float>(ty),
+                     static_cast<float>(ty + dim),
+                     true);
         if (head.cut)
         {
             char shown[512];
@@ -8795,7 +8812,10 @@ extern "C" void VR_Menu_Draw()
             (void)items(ui().page); // (the rows marked again)
         }
     }
-    stepFolds(ui().page, list);
+    if (!worldPanelShown())
+    {
+        stepFolds(ui().page, list); // (a world panel's sections never fold: the menu's animation of its page left be)
+    }
 
     if (!Key_Seat()->down[K_MOUSE1])
     {
@@ -8830,17 +8850,17 @@ extern "C" void VR_Menu_Draw()
             const int x   = static_cast<int>(za::round(worldCentreX - static_cast<float>(dim * len) * 0.5f));
             const int y   = pageTitleTop(l.top);
             M_PrintWhiteEx(x, y, dim, name);
-            WorldName& wn   = worldNames[currentMenu - menu::worldInstance];
-            wn.set          = true;
-            wn.box[0]       = static_cast<float>(x);
-            wn.box[1]       = static_cast<float>(y);
-            wn.box[2]       = static_cast<float>(dim);
-            wn.box[3]       = static_cast<float>(pageTitleBottom(l.top));
-            worldRows.title = worldRows.count;
+            WorldName& wn = worldNames[currentMenu - menu::worldInstance];
+            wn.set        = true;
+            wn.box[0]     = static_cast<float>(x);
+            wn.box[1]     = static_cast<float>(y);
+            wn.box[2]     = static_cast<float>(dim);
+            wn.box[3]     = static_cast<float>(pageTitleBottom(l.top));
             noteWorldRow(static_cast<float>(x - 4),
                          static_cast<float>(x + dim * len + 4),
                          static_cast<float>(y),
-                         static_cast<float>(y + dim));
+                         static_cast<float>(y + dim),
+                         true);
         }
         else
         {

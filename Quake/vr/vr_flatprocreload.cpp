@@ -64,6 +64,7 @@
 #include "gl_model.h"
 #include "host.h"
 #include "vr_hands.hpp"
+#include "vr_mem.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flatsight.hpp"
@@ -385,6 +386,34 @@ Lock& lk()
 {
     return seatState().lk;
 }
+
+// A seat's reload put off: no trip, no lock, the drawn gun's ease gone (the mode off, or the map gone). The items'
+// measurements stay (each gun's prop, not the world's).
+void putOff(SeatState& s)
+{
+    s.ps       = ProcState{};
+    s.lk.on    = false;
+    s.lk.shown = -100;
+    s.dg.share = 0.f;
+}
+
+// reloadcrash (2026-12-05, his words: "Got this crash when I was leaving the tutorial via the final portal, I was
+// reloading as well"): a map change (a changelevel, a portal's map, a loaded game, a disconnect) ends every seat's reload
+// at once, as the server ends its own with the level (VR_Reload_LevelEnd: a round in the hand back to the reserve, the
+// rounds already in stay): no trip, no ending keys played, carried into the next map (whose server reload bits start at 0).
+void clearSeats()
+{
+    for (int i = 0; i < seat::maxSeats; i++)
+    {
+        putOff(seat::part<SeatState>(seat::at(i), seat::Part::FlatProcReload));
+    }
+}
+
+// Forgotten when the client's state is cleared (vr_mem.hpp's resets: VR_OnClearMemory, CL_ParseServerInfo).
+mem::Reset flatprocreloadClientStateReset{"flatprocreload",
+                                          mem::ResetEvent::ClientState,
+                                          mem::ResetPhase::State,
+                                          &clearSeats}; // seat-shared: a registration
 
 constexpr int procBitBase = 16; // STAT_QVR_FLATRELOAD: 16 the off hand's gun, 32 the main's (QC VR_FlatReload_ProcBit)
 constexpr int procOnBit   = 64; // the procedural reload on: the pouch shown (QC VR_FLATRL_PROC_ON)
@@ -1573,6 +1602,13 @@ float pouchScale(float headsetScale)
 
 void frame(bool on)
 {
+    if (!on)
+    {
+        // (reloadcrash: before anything samples the trip: a trip still on from the frame before would read the drawn
+        // hands and the player, which may be gone)
+        putOff(seatState());
+        return;
+    }
     double dt     = ps().lastTime > -1e8 ? vr_gametime - ps().lastTime : 0.0;
     ps().lastTime = vr_gametime;
     dt            = za::clamp(dt, 0.0, 0.1);
@@ -1677,14 +1713,6 @@ void frame(bool on)
                        carriedEnt(tf),
                        ps().grip);
         }
-    }
-    if (!on)
-    {
-        ps()       = ProcState{};
-        lk().on    = false;
-        lk().shown = -100;
-        dg().share = 0.f;
-        return;
     }
     const float   step = static_cast<float>(dt);
     const Reload* r    = t.on ? reloadOf(t.weapon) : nullptr;
@@ -2362,7 +2390,9 @@ bool poseSample(PoseSample& out)
     const int           g    = 1 - f;
     glm::vec3           gp, gr, fp, fr;
     view::DrawnHandDiag d;
-    if ((!lock && !ps().trip.on) || !view::drawnHandPose(g, gp, gr) || !view::drawnHandPose(f, fp, fr) ||
+    // (reloadcrash: the player's entity read below, gone between a map's end and the next one's signon)
+    if (cls.signon != SIGNONS || cl_entities == nullptr || cl.viewentity <= 0 || cl.viewentity >= cl_max_edicts ||
+        (!lock && !ps().trip.on) || !view::drawnHandPose(g, gp, gr) || !view::drawnHandPose(f, fp, fr) ||
         !view::drawnHandDiag(f, d))
     {
         return false;

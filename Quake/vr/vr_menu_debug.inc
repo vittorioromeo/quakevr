@@ -696,7 +696,8 @@ za::Vector<Item> pageDebugWebs()
             .help("A grunt put ahead of you and killed: its flies come after Delay (Tunables > Graphics > Ambient > Flies)."),
         command("Flies Test", "vr_amb_flies_test")
             .help("vr_amb_flies_test [map]: loads e1m1, kills a grunt ahead: its flies come after the delay, stay round "
-                  "it, scatter as you come near, settle, go with the corpse; Flies Off frees them. Verdict in the console."),
+                  "it, scatter as you come near, settle, go with the corpse; a living monster and a corpse removed with "
+                  "the toolgun leave no flies; Flies Off frees them. Verdict in the console."),
     };
 }
 

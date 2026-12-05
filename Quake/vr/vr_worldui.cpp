@@ -3607,9 +3607,16 @@ struct RunPanelTest
     float                     want{0.f};
     float                     wasDropdown{0.f};
     float                     wasWorldui{1.f};
+    za::String                wasFolded; // vr_menu_folded before
     testkit::Tally            tally;
 };
 RunPanelTest rpt; // seat-shared
+
+// His vr_menu_folded of 2026-12-05 (panelstudio): every Next Run section folded, which cut the panel down to its name.
+// Run with it: a world panel's sections never fold (vr_menu.cpp foldsOn), so the panel is as it is with none.
+constexpr const char* runPanelHisFolds =
+    "Options - Height and Hand Calibration|Hands;Next Run|Enemies;Next Run|World;"
+    "Next Run|Rules;Next Run|Presets";
 
 constexpr const char* runPanelName   = "runpanel_test";
 constexpr int         runPanelGiveUp = 72 * 30; // frames a step may take (the start map's load included)
@@ -3679,6 +3686,7 @@ void runPanelEnd()
     st.mock[HAND_MAIN].on = false;
     Cvar_SetValueQuick(&vr_menu_dropdown, t.wasDropdown);
     Cvar_SetValueQuick(&vr_worldui, t.wasWorldui);
+    Cvar_Set("vr_menu_folded", t.wasFolded.cStr());
     Cmd_ExecuteString("-attack", src_command);
     t.step = -1;
     t.tally.verdict(runPanelName);
@@ -3720,7 +3728,9 @@ void runPanelTest_f()
     rpt             = RunPanelTest{};
     rpt.wasDropdown = vr_menu_dropdown.value;
     rpt.wasWorldui  = vr_worldui.value;
-    Cvar_SetValueQuick(&vr_menu_dropdown, 0.f); // (a click steps a choice)
+    rpt.wasFolded   = za::String{vr_menu_folded.string};
+    Cvar_SetValueQuick(&vr_menu_dropdown, 0.f);   // (a click steps a choice)
+    Cvar_Set("vr_menu_folded", runPanelHisFolds); // (panelstudio: his folds hide nothing on the panel)
     const int gc = runsetup::find("glasscannon");
     rpt.pick     = gc >= 0 ? runsetup::at(gc).pick : nullptr;
     rpt.was      = rpt.pick ? rpt.pick->value : 0.f;

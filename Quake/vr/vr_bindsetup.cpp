@@ -1977,6 +1977,51 @@ int panelButtons(Model m, PanelPictures& pictures, PanelButton* out, int max)
 
 namespace
 {
+// keycaps: the mouse's buttons ({btn:mouse1}...: a text naming one, msgtokens), each its drawn glyph
+// (make_controller_art.py's drawn_mouse_*: the mouse, that button dark).
+struct MouseGlyph
+{
+    const char* id;
+    int         key;
+    const char* file;
+};
+constexpr MouseGlyph mouseGlyphs[] = {
+    {"mouse1", K_MOUSE1, "drawn_mouse_left"},
+    {"mouse2", K_MOUSE2, "drawn_mouse_right"},
+    {"mouse3", K_MOUSE3, "drawn_mouse_middle"},
+    {"mouse4", K_MOUSE4, "drawn_mouse_m4"},
+    {"mouse5", K_MOUSE5, "drawn_mouse_m5"},
+    {"mousewheelup", K_MWHEELUP, "drawn_mouse_wheelup"},
+    {"mousewheeldown", K_MWHEELDOWN, "drawn_mouse_wheeldown"},
+};
+
+[[nodiscard]] const char* mouseGlyphFile(const char* id)
+{
+    for (const MouseGlyph& g : mouseGlyphs)
+    {
+        if (!ZA_STRCMP(g.id, id))
+        {
+            return g.file;
+        }
+    }
+    return nullptr;
+}
+} // namespace
+
+const char* mouseGlyphId(int key)
+{
+    for (const MouseGlyph& g : mouseGlyphs)
+    {
+        if (g.key == key)
+        {
+            return g.id;
+        }
+    }
+    return nullptr;
+}
+
+namespace
+{
 // ctrlicons: a text's control names ({btn:<id>}, vr_ctrlicons.hpp) and the art's buttons they are; "stick_*" (moving a
 // stick, not clicking it) is the drawn stick, as no art has a glyph of its own for it.
 struct IconId
@@ -2006,6 +2051,15 @@ constexpr IconId iconIds[] = {
 
 const void* buttonGlyph(Model m, const char* id, const char** glyphName)
 {
+    if (id && !ZA_STRNCMP(id, "mouse", 5))
+    {
+        const char* file = mouseGlyphFile(id);
+        if (glyphName)
+        {
+            *glyphName = file ? file : "";
+        }
+        return file ? imagePic(va("gfx/vr/glyphs/%s", file)) : nullptr; // (on any device: the mouse's own)
+    }
     if (static_cast<int>(m) >= static_cast<int>(Model::Count) || !info(m).vr || !id)
     {
         return nullptr;
