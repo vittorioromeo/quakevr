@@ -765,33 +765,38 @@
     SPECULAR_AA_FUNCTIONS
 
 // the alias fragment shader's Quake VR inputs
-#define QVR_ALIAS_FS_INPUTS                                                                                                                                                  \
-    "layout(location=3) in vec3 in_nor; // QVR\n"                                                                                                                            \
-    "layout(location=4) in float in_depth; // QVR\n"                                                                                                                         \
-    "#ifdef QVR_NOPERSP_W // ES without NV_shader_noperspective_interpolation: w-multiplied (vr_glsafe.cpp esHeader)\n"                                                      \
-    "layout(location=5) in vec2 in_coord_w; // QVR\n"                                                                                                                        \
-    "#define in_coord (in_coord_w * gl_FragCoord.w)\n"                                                                                                                       \
-    "#else\n"                                                                                                                                                                \
-    "layout(location=5) noperspective in vec2 in_coord; // QVR\n"                                                                                                            \
-    "#endif\n"                                                                                                                                                               \
-    "layout(location=6) flat in float in_glow; // QVR\n"                                                                                                                     \
-    "layout(location=7) flat in float in_fbboost; // QVR\n"                                                                                                                  \
-    "layout(location=8) flat in float in_pdepth; // QVR: parallax mapping's depth in units (vr_parallax_models; 0 off; negative: an authored map's, vr_parallax_authored)\n" \
-    "layout(location=9) flat in vec4 in_bumplight; // QVR: xyz towards the model's light, w how much the bumps shade it\n"                                                   \
-    "layout(location=10) flat in int in_instance; // QVR: for its Ambient\n"                                                                                                 \
-    "layout(location=11) in vec4 in_morphpos; // QVR: the pose's space: a gun's morph (vr/vr_render.cpp), an incandescent blade's mask; w a hot barrel's glow ramp\n"        \
-    "layout(location=12) flat in float in_morph; // QVR\n"                                                                                                                   \
-    "layout(location=13) in float in_vao; // QVR: the model's own occlusion (vr/vr_ao.cpp)\n"                                                                                \
-    "layout(location=14) flat in float in_woundside; // QVR: 1 on its right side (vr/vr_wounds.cpp: your body's mask, one a side)\n"                                         \
-    "layout(location=15) flat in float in_retroset; // QVR: its retro textures' set (vr/vr_retro.h)\n"                                                                       \
-    "layout(location=16) in vec3 in_restpos; // QVR: flesh dents (vr/vr_dents.cpp): where in the model's rest pose\n"                                                        \
-    "layout(location=17) in vec4 in_restnor; // QVR: ... its normal there, and its flesh (w: 0 a weapon)\n"                                                                  \
-    "layout(location=18) in vec4 in_stump; // QVR: a stump's flesh (StumpFlesh): xyz the rest pose's place, w how near a cut joint (1 its reach)\n"                          \
-    "#ifdef QVR_APLAIN_VLIGHT\n"                                                                                                                                             \
-    "layout(location=19) in vec3 in_vlight; // QVR: the own light worked out at the vertices (QVR_ALIAS_VS_VLIGHT)\n"                                                        \
-    "layout(location=20) in vec3 in_vdyn; // QVR: ... and the dynamic lights\n"                                                                                              \
-    "#endif\n"                                                                                                                                                               \
-    "layout(std430, binding=16) restrict readonly buffer BarrelMaskBuffer { uint BarrelMasks[]; }; // QVR: hot barrels' triangles, a bit each (vr/vr_barrelmask.cpp)\n"
+#define QVR_ALIAS_FS_INPUTS                                                                                                                                                             \
+    "layout(location=3) in vec3 in_nor; // QVR\n"                                                                                                                                       \
+    "layout(location=4) in float in_depth; // QVR\n"                                                                                                                                    \
+    "#ifdef QVR_NOPERSP_W // ES without NV_shader_noperspective_interpolation: w-multiplied (vr_glsafe.cpp esHeader)\n"                                                                 \
+    "layout(location=5) in vec2 in_coord_w; // QVR\n"                                                                                                                                   \
+    "#define in_coord (in_coord_w * gl_FragCoord.w)\n"                                                                                                                                  \
+    "#else\n"                                                                                                                                                                           \
+    "layout(location=5) noperspective in vec2 in_coord; // QVR\n"                                                                                                                       \
+    "#endif\n"                                                                                                                                                                          \
+    "layout(location=6) flat in float in_glow; // QVR\n"                                                                                                                                \
+    "layout(location=7) flat in float in_fbboost; // QVR\n"                                                                                                                             \
+    "layout(location=8) flat in float in_pdepth; // QVR: parallax mapping's depth in units (vr_parallax_models; 0 off; negative: an authored map's, vr_parallax_authored)\n"            \
+    "layout(location=9) flat in vec4 in_bumplight; // QVR: xyz towards the model's light, w how much the bumps shade it\n"                                                              \
+    "layout(location=10) flat in int in_instance; // QVR: for its Ambient\n"                                                                                                            \
+    "layout(location=11) in vec4 in_morphpos; // QVR: the pose's space: a gun's morph (vr/vr_render.cpp), an incandescent blade's mask; w a hot barrel's glow ramp\n"                   \
+    "layout(location=12) flat in float in_morph; // QVR\n"                                                                                                                              \
+    "layout(location=13) in float in_vao; // QVR: the model's own occlusion (vr/vr_ao.cpp)\n"                                                                                           \
+    "layout(location=14) flat in float in_woundside; // QVR: 1 on its right side (vr/vr_wounds.cpp: your body's mask, one a side)\n"                                                    \
+    "layout(location=15) flat in float in_retroset; // QVR: its retro textures' set (vr/vr_retro.h)\n"                                                                                  \
+    "layout(location=16) in vec3 in_restpos; // QVR: flesh dents (vr/vr_dents.cpp): where in the model's rest pose\n"                                                                   \
+    "layout(location=17) in vec4 in_restnor; // QVR: ... its normal there, and its flesh (w: 0 a weapon)\n"                                                                             \
+    "layout(location=18) in vec4 in_stump; // QVR: a stump's flesh (StumpFlesh): xyz the rest pose's place, w how near a cut joint (1 its reach)\n"                                     \
+    "#ifdef QVR_APLAIN_VLIGHT\n"                                                                                                                                                        \
+    "layout(location=19) in vec3 in_vlight; // QVR: the own light worked out at the vertices (QVR_ALIAS_VS_VLIGHT)\n"                                                                   \
+    "layout(location=20) in vec3 in_vdyn; // QVR: ... and the dynamic lights\n"                                                                                                         \
+    "#endif\n"                                                                                                                                                                          \
+    "#ifdef QVR_NO_SSBO_BARRELMASK // the driver's storage limits leave it out (vr/vr_gllimits.cpp): every triangle hot\n"                                                              \
+    "#define QVR_BARRELMASK(i) 0xFFFFFFFFu\n"                                                                                                                                           \
+    "#else\n"                                                                                                                                                                           \
+    "layout(std430, binding=15) restrict readonly buffer BarrelMaskBuffer { uint BarrelMasks[]; }; // QVR: hot barrels' triangles, a bit each (vr/vr_barrelmask.cpp; ssbo16: was 16)\n" \
+    "#define QVR_BARRELMASK(i) BarrelMasks[i]\n"                                                                                                                                        \
+    "#endif\n"
 
 // per-pixel lights, normal maps, ambient, wounds, morphs
 #define QVR_ALIAS_FS_FUNCTIONS \
@@ -1493,14 +1498,19 @@ QVR_DENT_FUNCTIONS \
 // (2 bits a Quake texel: 0 left, 1 clothes, 2 pack; built from the skin's palette rows and our painted texels) and the
 // dye that keeps the texel's shading: its luminance in the row's colour (pure: a red stays red, never pink), or its own
 // colour times the row's (tint), by the row's strength
-#define QVR_ALIAS_FS_RECOLOR_FUNCTIONS                                                                                                           \
-    "layout(std430, binding=17) restrict readonly buffer HumMaskBuffer { uint HumMasks[]; }; // QVR: the recolours' masks (vr/vr_humlook.cpp)\n" \
-    "vec3 HumDye(vec3 c, vec4 col, vec2 lt) // col: the colour, its strength; lt: x the lightness's factor, y the tint's share\n"                \
-    "{\n"                                                                                                                                        \
-    "	float l = dot(c, vec3(0.299, 0.587, 0.114)) * lt.x;\n"                                                                                     \
-    "	vec3 dyed = min(col.rgb * (l / max(dot(col.rgb, vec3(0.299, 0.587, 0.114)), 0.02)), vec3(1.0));\n"                                         \
-    "	vec3 tinted = min(c * lt.x * col.rgb / max(max(col.r, max(col.g, col.b)), 0.02), vec3(1.0));\n"                                            \
-    "	return mix(c, mix(dyed, tinted, lt.y), col.a);\n"                                                                                          \
+#define QVR_ALIAS_FS_RECOLOR_FUNCTIONS                                                                                                                          \
+    "#ifdef QVR_NO_SSBO_HUMMASK // the driver's storage limits leave it out (vr/vr_gllimits.cpp): no recolour\n"                                                \
+    "#define QVR_HUMMASK(i) 0u\n"                                                                                                                               \
+    "#else\n"                                                                                                                                                   \
+    "layout(std430, binding=4) restrict readonly buffer HumMaskBuffer { uint HumMasks[]; }; // QVR: the recolours' masks (vr/vr_humlook.cpp; ssbo16: was 17)\n" \
+    "#define QVR_HUMMASK(i) HumMasks[i]\n"                                                                                                                      \
+    "#endif\n"                                                                                                                                                  \
+    "vec3 HumDye(vec3 c, vec4 col, vec2 lt) // col: the colour, its strength; lt: x the lightness's factor, y the tint's share\n"                               \
+    "{\n"                                                                                                                                                       \
+    "	float l = dot(c, vec3(0.299, 0.587, 0.114)) * lt.x;\n"                                                                                                    \
+    "	vec3 dyed = min(col.rgb * (l / max(dot(col.rgb, vec3(0.299, 0.587, 0.114)), 0.02)), vec3(1.0));\n"                                                        \
+    "	vec3 tinted = min(c * lt.x * col.rgb / max(max(col.r, max(col.g, col.b)), 0.02), vec3(1.0));\n"                                                           \
+    "	return mix(c, mix(dyed, tinted, lt.y), col.a);\n"                                                                                                         \
     "}\n"
 
 // the skin's masked texels dyed (Recolor: vr/vr_humlook.cpp instanceRows; [3].x 0: none); [3].w the mask shown (the
@@ -1513,7 +1523,7 @@ QVR_DENT_FUNCTIONS \
     "			ivec2 rs = ivec2(rm.yz);\n"                                                                                                                     \
     "			ivec2 rt = clamp(ivec2(fract(uv) * rm.yz), ivec2(0), rs - 1);\n"                                                                                \
     "			uint ri = uint(rt.y * rs.x + rt.x);\n"                                                                                                          \
-    "			uint rk = (HumMasks[uint(rm.x) - 1u + (ri >> 4u)] >> ((ri & 15u) * 2u)) & 3u;\n"                                                                \
+    "			uint rk = (QVR_HUMMASK(uint(rm.x) - 1u + (ri >> 4u)) >> ((ri & 15u) * 2u)) & 3u;\n"                                                             \
     "			vec4 rl = instances[in_instance].Recolor[2];\n"                                                                                                 \
     "			if (rk == 1u)\n"                                                                                                                                \
     "				result.rgb = HumDye(result.rgb, instances[in_instance].Recolor[0], rl.xy);\n"                                                                  \
@@ -1784,7 +1794,7 @@ QVR_DENT_FUNCTIONS \
     "		{\n"                                                                                                                                                                                                                                                                                                   \
     "			hmask = hbar.w > 0.5 ? 1.0 : clamp(in_morphpos.w, 0.0, 1.0);\n"                                                                                                                                                                                                                                       \
     "			uint htri = uint(gl_PrimitiveID);\n"                                                                                                                                                                                                                                                                  \
-    "			if (hbar.x > 1.5 && ((BarrelMasks[uint(hbar.x) - 2u + (htri >> 5u)] >> (htri & 31u)) & 1u) == 0u)\n"                                                                                                                                                                                                  \
+    "			if (hbar.x > 1.5 && ((QVR_BARRELMASK(uint(hbar.x) - 2u + (htri >> 5u)) >> (htri & 31u)) & 1u) == 0u)\n"                                                                                                                                                                                               \
     "				hmask = 0.0;\n"                                                                                                                                                                                                                                                                                      \
     "		}\n"                                                                                                                                                                                                                                                                                                   \
     "		float hv = in_glow - 4.0;\n"                                                                                                                                                                                                                                                                           \

@@ -781,4 +781,181 @@ int checkGlslMain(const Ctx& ctx, const Args&, Out& out)
     return 0;
 }
 
+namespace
+{
+
+// glsl_bindings (ssbo16): the smallest limits we run on (Quake/vr/vr_gllimits.cpp: Intel's 16 storage bindings; ES
+// 3.1's 24 uniform buffer bindings and 8 image units).
+constexpr int glslStorageBindings = 16, glslUniformBindings = 24, glslImageUnits = 8;
+
+// The words after a layout(...) up to its declaration's '{' or ';' (C string literals' quotes, escapes and line
+// continuations skipped), and that end character (0: none within reach).
+char layoutWords(za::StringView text, za::SizeT at, za::Vector<za::String>& words)
+{
+    za::String      word;
+    const za::SizeT end = text.size() < at + 400 ? text.size() : at + 400;
+    for (za::SizeT i = at; i < end; i++)
+    {
+        const char c = text[i];
+        if (c == '\\' && i + 1 < end)
+        {
+            ++i; // (\n, \t, a line continuation)
+        }
+        else if (isWord(c))
+        {
+            word += c;
+            continue;
+        }
+        if (!word.empty())
+        {
+            words.pushBack(word);
+            word = za::String();
+        }
+        if (c == '{' || c == ';' || c == '(' || c == ')' || c == '=')
+        {
+            return c;
+        }
+    }
+    return 0;
+}
+
+// A number at text[d] (after spaces, '=' and line ends); -1: none (a macro's, a name).
+int bindingNumber(za::StringView text, za::SizeT d)
+{
+    while (d < text.size() && (text[d] == ' ' || text[d] == '=' || text[d] == '\n' || text[d] == '\r'))
+    {
+        ++d;
+    }
+    if (d >= text.size() || text[d] < '0' || text[d] > '9')
+    {
+        return -1;
+    }
+    int binding = 0;
+    for (; d < text.size() && text[d] >= '0' && text[d] <= '9'; d++)
+    {
+        binding = binding * 10 + (text[d] - '0');
+    }
+    return d < text.size() && isWord(text[d]) ? -1 : binding;
+}
+
+int checkBindingsText(za::StringView text, const za::String& rel, Out& out, int& found)
+{
+    int bad = 0;
+    for (za::SizeT at = text.find("layout"); at != npos; at = text.find("layout", at + 6))
+    {
+        if ((at > 0 && isWord(text[at - 1])) || at + 6 >= text.size() || isWord(text[at + 6]))
+        {
+            continue;
+        }
+        za::SizeT open = at + 6;
+        while (open < text.size() && (text[open] == ' ' || text[open] == '\t'))
+        {
+            ++open;
+        }
+        const za::SizeT close = open < text.size() && text[open] == '(' ? text.find(')', open) : npos;
+        if (close == npos || close - open > 200)
+        {
+            continue;
+        }
+        const za::StringView quals   = text.substrByPosLen(open, close - open);
+        const za::SizeT      b       = quals.find("binding");
+        const int            binding = b == npos ? -1 : bindingNumber(quals, b + 7);
+        if (binding < 0)
+        {
+            continue;
+        }
+        za::Vector<za::String> words;
+        const char             ends    = layoutWords(text, close + 1, words);
+        bool                   storage = false, uniform = false, image = false, sampler = false;
+        for (const za::String& w : words)
+        {
+            storage = storage || w == "buffer";
+            uniform = uniform || w == "uniform";
+            image   = image || w.find("image") != npos;
+            sampler = sampler || w.find("sampler") != npos;
+        }
+        const char* kind  = storage                                ? "storage buffer"
+                            : image                                ? "image unit"
+                            : (uniform && !sampler && ends == '{') ? "uniform block"
+                                                                   : nullptr;
+        const int   limit = storage ? glslStorageBindings : image ? glslImageUnits : glslUniformBindings;
+        if (!kind)
+        {
+            continue;
+        }
+        ++found;
+        if (binding >= limit)
+        {
+            out.line("glsl_bindings: {}:{}: {} binding {} (the limit we target: under {}; Quake/vr/vr_gllimits.cpp)",
+                     rel,
+                     lineAt(text, at),
+                     kind,
+                     binding,
+                     limit);
+            ++bad;
+        }
+    }
+    // The engine's own binds: GL_BindBufferRange/Base(GL_SHADER_STORAGE_BUFFER, N, ...) and bindStorage(N, ...).
+    const za::StringView calls[] = {"GL_SHADER_STORAGE_BUFFER,", "bindStorage("};
+    for (const za::StringView call : calls)
+    {
+        for (za::SizeT at = text.find(call); at != npos; at = text.find(call, at + call.size()))
+        {
+            const int binding = bindingNumber(text, at + call.size());
+            if (binding < 0)
+            {
+                continue;
+            }
+            ++found;
+            if (binding >= glslStorageBindings)
+            {
+                out.line("glsl_bindings: {}:{}: a storage buffer bound at {} (the limit we target: under {}; Quake/vr/vr_gllimits.cpp)",
+                         rel,
+                         lineAt(text, at),
+                         binding,
+                         glslStorageBindings);
+                ++bad;
+            }
+        }
+    }
+    return bad;
+}
+
+} // namespace
+
+int checkGlslBindings(const Ctx& ctx, const Args& args, Out& out)
+{
+    int                  bad = 0, found = 0, files = 0;
+    za::Vector<fs::path> all;
+    for (const za::String& a : args)
+    {
+        all.pushBack(fs::absolute(toPath(a)));
+    }
+    if (all.empty())
+    {
+        all = listFiles(ctx.tree / "Quake", {".c", ".cpp", ".h", ".hpp", ".inc", ".glsl", ".vert", ".frag", ".comp"}, true);
+    }
+    for (const fs::path& p : all)
+    {
+        const za::String rel = relPosix(p, ctx.tree);
+        if (rel.find("/external/") != npos || rel.find("/thirdparty/") != npos)
+        {
+            continue;
+        }
+        ++files;
+        bad += checkBindingsText(readText(p), rel, out, found);
+    }
+    if (bad)
+    {
+        return 1;
+    }
+    out.line("glsl_bindings: {} bindings in {} files, each under the limits we target (storage {}, uniform blocks {}, images {})",
+             found,
+             files,
+             glslStorageBindings,
+             glslUniformBindings,
+             glslImageUnits);
+    return 0;
+}
+
 } // namespace qvrc

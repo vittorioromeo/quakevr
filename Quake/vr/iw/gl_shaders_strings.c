@@ -18,6 +18,8 @@ static int GL_ShaderStrings (GLenum type, const char *source, const char *extrad
 		(gl_world_lite & (1 << 29)) ? "mediump" : ""
 	);
 	strings[numstrings++] = header;
+	if (*VR_GLLimitDefines ()) // QVR (ssbo16): the features the driver's storage limits leave out (vr/vr_gllimits.cpp)
+		strings[numstrings++] = VR_GLLimitDefines ();
 	if (gl_multiview_compile) // QVR: a multiview twin (single-pass stereo): both eyes from each draw
 		strings[numstrings++] = type == GL_VERTEX_SHADER ?
 			"#extension GL_OVR_multiview2 : require\nlayout(num_views = 2) in;\n#define QVR_MULTIVIEW 1\n#define QVR_VIEW int(gl_ViewID_OVR)\n" :

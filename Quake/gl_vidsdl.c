@@ -1615,6 +1615,7 @@ static void GL_Init (void)
 
 	VR_GLStep ("GL functions and extensions (GL_CheckExtensions)"); // QVR
 	GL_CheckExtensions ();
+	VR_GLLimitsDecide (); // QVR (ssbo16): the storage limits, the features past them off (vr/vr_gllimits.cpp)
 	GL_InstallFramebufferShadow (); // QVR
 	VR_GLESInstallForms (); // QVR: -glescompat: the ES forms of calls ES lacks (vr/vr_glsafe.cpp)
 
