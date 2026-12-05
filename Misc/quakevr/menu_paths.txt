@@ -5934,6 +5934,7 @@ vr_elite_health|2|Tunables|Health|Advanced Settings > Debug > Tunables > Health
 vr_elite_recover|2|Tunables|Stagger Recovery|Advanced Settings > Debug > Tunables > Stagger Recovery
 vr_elite_getup|2|Tunables|Get-Up Speed|Advanced Settings > Debug > Tunables > Get-Up Speed
 vr_elite_steady|2|Tunables|Knockdown Resistance|Advanced Settings > Debug > Tunables > Knockdown Resistance
+vr_elite_reload|2|Tunables|Reload Speed|Advanced Settings > Debug > Tunables > Reload Speed
 vr_elite_spawn_chance|2|Tunables|Hard and Nightmare Chance|Advanced Settings > Debug > Tunables > Hard and Nightmare Chance
 vr_elite_arena_wave|2|Tunables|Arena: From Wave|Advanced Settings > Debug > Tunables > Arena: From Wave
 vr_elite_arena_chance|2|Tunables|Arena: Chance|Advanced Settings > Debug > Tunables > Arena: Chance

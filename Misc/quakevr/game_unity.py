@@ -165,7 +165,35 @@ def local_names(path):
                 if brace >= 0 and (semi < 0 or brace < semi):
                     found.append(c)
         names.update(ns + n for n in found)
+    names.update(client_macro_names(path, open(path, encoding="utf-8", errors="replace").read()))
     return names
+
+
+CLIENT_INC = re.compile(r'^\s*#\s*include\s*"(?:\.\./)*(?:quakedef|client)\.h"', re.M)
+CLIENT_MACROS = {}  # (client.h's path: its lowercase object-like macros, read once)
+
+
+def client_macro_names(path, txt):
+    """client.h's seat macros (`cls`, `cl`, `cl_dlights`...) are hoisted with it to the top of the unity file, so a
+    member naming one of them as its own (vr_aihear_test.cpp's member `cls`) breaks in a group where another includes
+    quakedef.h or client.h (elitereload, 2026-12-05: a new file moved the groups' bounds). Each macro is a pseudo-alias:
+    `macro:<name>=def` for a file including those headers, `=use` for one naming it otherwise (comments stripped); the
+    two targets differ, so clashes() keeps such files in different groups; files of one kind still share a group."""
+    hdr = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "client.h")
+    if hdr not in CLIENT_MACROS:
+        try:
+            htxt = open(hdr, encoding="utf-8", errors="replace").read()
+        except OSError:
+            htxt = ""
+        CLIENT_MACROS[hdr] = set(re.findall(r"^#define\s+([a-z_][a-z0-9_]*)\s", htxt, re.M))
+    macros = CLIENT_MACROS[hdr]
+    if not macros:
+        return set()
+    if CLIENT_INC.search(txt):
+        return {"macro:%s=def" % m for m in macros}
+    code = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", txt, flags=re.S))
+    used = set(re.findall(r"\b([a-z_][a-z0-9_]*)\b", code)) & macros
+    return {"macro:%s=use" % m for m in used}
 
 
 def clashes(seen, names):
