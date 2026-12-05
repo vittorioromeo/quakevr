@@ -24444,3 +24444,65 @@ Continues "ropecut2" above (its Open list).
   was not built for a side-by-side (the rules: only when a targeted test fails); next's numbers are ropecut2's above.
 - **Open**: the catch rate is 2-3 a run (the check wants 2): most misses are the chain swung 50-130 units away by the
   time the regrab delay ends. The cap is a hard height: a swing pumped right up to it stops rising abruptly.
+
+## flatprof (2026-12-05): flat-screen profile of today's effects, baseline vs now; the grass bend map's uploads (branch agent/flatprof, 2026-12-05)
+
+His ask: "run a flatscreen profiling session to check if we have any regression or if any of the newly added effects is
+too costly and/or can be optimized". Baseline origin/next af92f31d5 (this morning, before grass v2 / ambient: tree
+`fpbase`), now origin/next 392d08ec5; both release-lto, `run.sh --exclusive` (his game closed), `-flatscreenmode`,
+3440x1440 window, the test baseline's settings (every new effect at its default: grass Medium, grass shadows
+Flashlight, grass sounds on, moss/embers/steam/drips/shafts/motes/webs/flies Medium), RTX 4090. Each map: one spot
+facing the effect (the effect's own goto: e1m1 steam vent, e1m3 grass room, e1m4 drips, e1m7 embers, e2m1 a corner web;
+spawn on vrstart and e4m1), god + notarget, 300-frame vr_bench windows after 90 frames of settling; the fight is
+`play_e1m1_fight_flat`. Paced at 90 Hz with fixed frames (the CPU's own work: uncapped, CPU busy also holds the GPU's
+back-pressure, ~3 ms). Medians of 3 runs. Driver and tables: `scratch/fp_drive.py` (`--paced`, `--variants`, `--loads`,
+`--effects`), `fp_table.py`, `fp_eff.py`, `fp_mem.py`, `fp_loads.py`, `fp_prof.py` (a vr_profile interval per variant),
+`fp_csv.py` (two intervals' scopes compared); results kit/benchresults/fp1205p (paced), fp1205 (uncapped), fp1205L
+(loads), fp1205fix (after the fix).
+
+**Per map, defaults** (CPU busy p50 / p99, GPU 3D p50 / p99, ms; frame p50 is the 11.11 pacing, frame p99 11.14-11.22
+everywhere, no frame over 2x the median that the baseline had not):
+
+| map | base CPU | now CPU | now + fix CPU | base GPU | now GPU |
+|---|---|---|---|---|---|
+| vrstart | 1.73 / 2.26 | 1.80 / 2.45 (+4.0%) | **1.63** / 2.15 | 1.75 / 1.81 | 1.80 / 1.84 (+2.6%) |
+| e1m1 | 2.10 / 2.96 | 2.23 / 3.02 (**+6.1%**) | **1.99** / 2.56 | 1.60 / 1.64 | 1.61 / 1.64 |
+| e1m3 | 1.32 / 2.00 | 1.36 / 2.00 (+2.6%) | **1.17** / 1.77 | 1.41 / 1.45 | 1.45 / 1.47 (+2.3%) |
+| e1m4 | 2.01 / 2.68 | 2.09 / 2.84 (+4.2%) | **1.86** / 2.61 | 1.44 / 1.47 | 1.46 / 1.49 |
+| e1m7 | 1.11 / 1.55 | 0.91 / 1.34 (-18%) | | 1.62 / 1.86 | 1.66 / 1.70 (+3.0%) |
+| e2m1 | 1.19 / 1.79 | 1.21 / 1.79 | | 1.31 / 1.33 | 1.30 / 1.32 |
+| e4m1 | 2.20 / 2.77 | 1.67 / 2.32 (-24%) | | 1.47 / 1.49 | 1.46 / 1.49 |
+| fight | 2.19 / 3.70 | 2.22 / 3.54 | | 1.72 / 2.22 | 1.72 / 2.51 (p99 +13%) |
+
+Uncapped (frame ms p50 / p99, base -> now): vrstart 3.51/4.78 -> 3.66/4.80, e1m1 3.46/4.76 -> 3.51/4.72, e1m3
+2.94/4.58 -> 3.01/4.67, e1m4 3.31/4.66 -> 3.41/4.72, e1m7 2.77/5.57 -> 2.77/4.81, e2m1 2.78/3.16 -> 2.78/3.54, e4m1
+3.47/4.34 -> 3.00/4.26, fight 3.58/4.87 -> 3.65/4.84 (no median over +5%).
+
+**Each effect** (paced, now - Off at default / at High, CPU and GPU ms, where it moved past the noise of about
++-0.1 CPU / +-0.02 GPU): grass +0.34/+0.27 CPU on e1m1, +0.21/+0.45 on e1m3 (GPU +0.09/+0.12), +0.44/+0.38 on e1m4,
++0.24/+0.13 on vrstart (GPU +0.05) -- **flagged, fixed below**; shafts on e1m7 (the lava haze) GPU +0.07/+0.08; every
+other row (grass shadows Off/Flashlight/All Lights, grass sounds, moss, embers, steam, drips, motes, webs, flies) within
+the noise on every map, none near 0.2 ms CPU or 0.3 ms GPU at default or High. Steam at High by e1m1's vent: no GPU cost
+past the noise in the flat window (the 0.2 ms lead was the VR eyes'). Flies after the fight (corpses at rest): within
+the noise.
+
+**Fixed: the grass bend map's uploads** (vr_grassbend.cpp uploadRect). vr_profile on e1m3: `grass bend map` 0.62 ms of
+CPU a frame, all of it in glTexSubImage2D: two 12 KB tile runs a frame (your flat hands' push in the grass, written
+again every frame), sent straight from the 512-texel rows with GL_UNPACK_ROW_LENGTH: the NVIDIA driver took 0.2-0.3 ms a
+call for this GL_RGBA32UI texture. Each rectangle is now copied into a tight buffer first (kept, no allocation a frame):
+0.004 ms a call, `grass bend map` 0.62 -> 0.04 ms. (A ring of three textures to dodge an in-use stall was tried first:
+no change, so the stall was the unpack path itself.) Paced CPU at the defaults (table above): e1m1 2.23 -> 1.99, e1m3
+1.36 -> 1.17, e1m4 2.09 -> 1.86, vrstart 1.80 -> 1.63: every regression gone, below the baseline. Grass now costs
++0.18 (e1m1), +0.11 (e1m3), +0.23 (e1m4), +0.01 (vrstart) ms CPU at Medium. Same picture: a walker's bend in e1m3
+(`vr_grass_walk`) screenshotted with the old and the new exe: 0 pixels differ. vr_grass_test 82/0, vr_grass_hand_test
+10/0.
+
+**Loads** (warm, medians of 3, ms base -> now): vrstart 2019 -> 2154 (cobweb placement 47 ms, new; first frame +43),
+e1m1 288 -> 298, e1m3 396 -> 345, e1m4 323 -> 332, e1m7 266 -> 242, e2m1 350 -> 280, e4m1 313 -> 310; cobwebs 10 ms on
+e1m3, grass placement 33 ms on vrstart (50 before). **Memory** (vr_memstats after the default window, base -> now):
+working set, private bytes, VRAM and hunk the same within 20 MB on every map (vrstart 1594 -> 1616 MB working set).
+
+Leads (not done): grass still +0.23 ms CPU at Medium on e1m4's spot (vr_profile it: the bend map's gather or the
+streaming); the e1m7 lava haze 0.07 ms GPU; the fight's GPU p99 2.22 -> 2.51 (one scene, fights are not the same run
+to run); vr_dlightmap.cpp uploads lightmaps with GL_UNPACK_ROW_LENGTH too (r_dynamic): worth the same vr_profile check
+in a fight with many lights; e1m7 and e4m1 are 18-24% cheaper on the CPU than this morning (not looked into).
