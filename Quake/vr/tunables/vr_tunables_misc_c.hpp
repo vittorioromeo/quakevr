@@ -80,7 +80,7 @@ inline constexpr Tunable vr_coop_markers_vr_cone{"vr_coop_markers_vr_cone", "28"
 inline constexpr Tunable vr_coop_markers_vr_dist{"vr_coop_markers_vr_dist", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_coop_markers_sendhz{"vr_coop_markers_sendhz", "10", tunableValue("10")};
 #else
-extern Tunable tunables[3390]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3394]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_compat_muzzle = tunables[0];
 inline constexpr Tunable& vr_crates_exclude = tunables[58];
 inline constexpr Tunable& vr_carry_two_hands_detach = tunables[96];
@@ -147,10 +147,10 @@ inline constexpr Tunable& vr_climb_prop_letgo_speed = tunables[1634];
 inline constexpr Tunable& vr_climb_rung_max = tunables[1635];
 inline constexpr Tunable& vr_climb_rung_round = tunables[1636];
 inline constexpr Tunable& vr_climb_rung_tilt = tunables[1637];
-inline constexpr Tunable& vr_coop_markers_size = tunables[3115];
-inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[3116];
-inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[3117];
-inline constexpr Tunable& vr_coop_markers_sendhz = tunables[3118];
+inline constexpr Tunable& vr_coop_markers_size = tunables[3119];
+inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[3120];
+inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[3121];
+inline constexpr Tunable& vr_coop_markers_sendhz = tunables[3122];
 #endif
 
 } // namespace qvr

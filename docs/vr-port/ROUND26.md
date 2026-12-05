@@ -24595,3 +24595,46 @@ gles_render_test 16/5 (the 5 known on next).
 **The rest of Quake/**: no other per-frame GL_UNPACK_ROW_LENGTH upload. ImGui's (thirdparty imgui_impl_opengl3) sends
 its font atlas only when it changes, and vr_imgui.cpp only saves and restores the state; Ironwail's lightmaps go up
 whole at load, the brush runtime's slots (vr/iw/r_brush_runtime.c) and the other VR textures are tight already.
+
+## flathand3: the button hand strafing along a row stays out and glides, never back to the chest (branch agent/flathand3, 2026-12-05)
+
+His flat note 2026-12-05: strafing along vrstart's campaign buttons "the hand will appear a bit jittery"; "when the
+crosshair is exactly between two buttons, the hand is placed very close to the player's chest".
+- **Reproduced** (`vr_flatpress_strafe_test`, per-frame `flatpress_strafe_log` lines in qconsole.log): vrstart's row is 10
+  buttons 18 wide, 44 apart, with an 88 gap in the middle (9 pressable: one is the campaign in use). Two causes:
+  (1) **the pose folded back**: the auto centre's arm limit backs the hand out along the face's normal until it is in
+  reach; with the button off to the side by nearly the arm's reach that leaves the hand sqrt(reach^2 - side^2) deep, i.e.
+  at the shoulder (5.8 units forward of the eye, the rest pose is 10), then the line misses the reach and the hand jumps
+  out to the arm's full length towards the button (18 units in a frame); (2) **target lost**: in the middle gap neither
+  button is inside the cone (the kept one past the keep cone, 42 deg, the next not yet in the 30 deg cone) for 7 frames
+  running: the share eased out (to 0.61) and in again.
+- **Fix** (`vr_flatpress.cpp`; tunables in Debug > Tunables > Button Press):
+  - **Side Depth** `vr_flat_press_depth` (0.5): backing out along the normal, once the hand's depth into the face is under
+    that share of the reach, the arm turns towards the button instead (both points on the reach's sphere, blended:
+    continuous); 0 the old way.
+  - **Wide Switch** `vr_flat_press_switch_wide` (1): while the hand is out, another button inside the keep cone takes it
+    over (the margin, 6 deg, still holds the current one); a new reach still needs the 30 deg cone. 0 the old way.
+  - **Grace Time** `vr_flat_press_grace` (0.4 s): the reached-for button not looked at (and nothing else) keeps the hand
+    out, its pose held where it was in the view's axes (not following the button off to the side); pressed (no longer
+    pressable) it lets go at once as before. 0 none.
+  - **Glide Time** `vr_flat_press_glide` (0.08 s): the hand's place off the shoulder and its turn follow the pose through a
+    critically damped spring in the view's axes (turning the view carries the hand at once; a switch, the grace's end or
+    a limit taking hold glide). The switch blend (0.15 s) stays under it. 0 none.
+  - `vr_flatpress_report` adds a line (grace frames, why the button was last lost, the side turn).
+- **Numbers** (`Misc/quakevr/flatpress_strafe_test.sh <tree> [back 36] [old]`, flat, 36 out, view square to the wall;
+  over the row from the first full reach; "jolt": the change of the hand's per-frame move against the eye, a snap):
+
+  | pass | before: frames short / least forward / most step / most jolt | after |
+  |---|---|---|
+  | walking 319 u/s | 20 / 5.8 / 18.06 / 28.46 | 0 / 16.9 / 2.62 / 1.10 |
+  | running 320 u/s | 18 / 6.9 / 13.78 / 23.14 | 0 / 17.7 / 2.42 / 0.82 |
+  | slow 120 u/s (cl_sidespeed 120) | 56 / 4.3 / 20.40 / 25.78 | 0 / 17.0 / 2.38 / 0.83 |
+
+  Walking and running strafe alike: Quake's cl_sidespeed 350 is over sv_maxspeed 320 either way, hence the slow pass
+  (the crosshair longer between two buttons). Test 11/0 (checks: never short, at least 14 forward, jolt at most 2).
+  Debug > Reports: "Flatscreen Button Press Strafe Test" (loads vrstart). Checklist scene `flat_button_strafe`.
+- Others: flatpress_test flat 22/0 and VR 2/0, flatpress_range_test 15/0 (its sweep now 1.84 units a frame at most),
+  flathand_test 33/0, tunables_test 3+15/0. menu_paths.txt regenerated (also picks up origin/next's revolver twirl rows).
+- **Open**: standing 24 out (the hand reaches the faces) the strafe presses the campaign buttons (the hand lets go after
+  each press, by design) and the campaign switch stalled the test's slow pass; not this note's case. His Button Press
+  offsets (tunables.cfg) untouched.

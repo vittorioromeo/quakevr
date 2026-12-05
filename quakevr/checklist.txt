@@ -64,6 +64,7 @@ Flat-screen: with fists, G, fire to arm and hold fire: the other hand comes forw
 Flat-screen: walk into vrtesthall's pool with the shotgun in both hands: the left hand lets go and swims, the right keeps the gun, and on land the left takes the grip again smoothly. {tags:flatscreen,weapons} {test:flat_free_hands}
 ## Loose bayonets
 Flat-screen: pick up a loose bayonet (E or H) and press V at a grunt right beside you, then at the training dummy: the hand thrusts the blade in, it hurts him, and the bayonet stays in with your hand on it; pull back to free it; the left button still swings it. {tags:flatscreen,weapons} {test:bayonet_throw}
+Flat-screen: stand facing vrstart's row of campaign buttons a step back and strafe left and right along it (walking, then running): the reaching hand stays out in front and glides from one button to the next, never dropping back to your chest between two (the wider middle gap too), no jitter; stopped between two it holds a moment, then eases back. Tune in Debug > Tunables > Button Press (Grace Time, Wide Switch, Side Depth, Glide Time). {tags:flatscreen} {test:flat_button_strafe}
 
 [4. Flat-screen: Movement, swimming and ropes]
 ## Swimming

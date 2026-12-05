@@ -1616,6 +1616,11 @@ za::Vector<Item> pageDebugReports()
                   "(free, a two-handed grip's hand that let go), its share, the button, its distance and angle off the view, "
                   "the hand's gap to its face, the reaches and presses (and the hand the server says touched), and which hand "
                   "the panels' pointing and the button press each hold."),
+        command("Flatscreen Button Press Strafe Test", "map vrstart\nvr_flatpress_strafe_test")
+            .help("vr_flatpress_strafe_test [back] [old]: flat play, vrstart's campaign row strafed along and back (walking, "
+                  "running, slow), the view square to the wall: the reaching hand stays out between two buttons (never back "
+                  "to the chest) and never snaps. 'vr_flatpress_strafe_test 36 1': the old way (no grace, wide switch, side "
+                  "depth or glide), for comparison. Each frame's line (flatpress_strafe_log) in the console."),
         command("Flatscreen Free Hands Report", "vr_flathand_report")
             .help("vr_flathand_report: each hand free, empty, on a two-handed grip, held by a user; each user (the panels' "
                   "pointing, the button press, E's force grab, the throw's guiding hand) and the hand it holds and would be "
