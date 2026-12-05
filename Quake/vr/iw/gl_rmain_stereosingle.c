@@ -18,6 +18,7 @@ void R_RenderStereoSingle (void)
 
 	VR_ProfileBeginGPU ("setup view"); // QVR: profile
 	R_SetupView ();
+	VR_DebugViewTrace (1); // vr_debug_views (vr/vr_viewtrace.cpp)
 	VR_ProfileEnd ();
 	VR_ProfileBeginGPU ("scene");
 	R_PreMergeBModelCalls (); // a scene of its own (questopt6f): else its flushes took the last scene's plans, merged from the

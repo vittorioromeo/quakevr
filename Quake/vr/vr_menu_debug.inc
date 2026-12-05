@@ -958,6 +958,10 @@ za::Vector<Item> pageDebugProfiling()
         command("List the Dynamic Lights", "vr_dlights_list")
             .help("vr_dlights_list: every live dynamic light in the console: its key (who made it), radius, distance from "
                   "your eyes and colour."),
+        command("List the Frame's Views", "vr_debug_views 1")
+            .help("vr_debug_views 1: every scene view the next frame draws, in the console: what it is for (the window, a "
+                  "splitscreen seat, an eye, the spectator camera, a view through a teleporter), where from, its size, "
+                  "and any drawn twice (vr_debug_views <frames> for more frames)."),
         command("List the Frame's Render Passes", "vr_gl_passes 1")
             .help("vr_gl_passes 1: the next frame's framebuffer binds in the console, in order, each with the draws made "
                   "into it (and the profiler's scope at the bind with vr_profile on), the calls a tiler may end its render "

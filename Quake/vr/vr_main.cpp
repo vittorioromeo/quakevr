@@ -1,6 +1,7 @@
 // vr_main.cpp -- Quake VR module lifetime, core cvars and per-frame update.
 
 #include "vr_revspin.hpp"
+#include "vr_viewtrace.hpp"
 #include <stdio.h>
 #include "vr_hand.hpp"
 #include "vr_drips.hpp"
@@ -2867,6 +2868,7 @@ extern "C" void VR_Init()
     visor::init();           // vr_flat_visor_report, vr_flat_visor_fx (vr_visor.cpp)
     stereosingle::init();    // vr_stereo_single_info
     stereo::init();          // vr_stereo_targets_test
+    viewtrace::init();       // vr_debug_views (vr_viewtrace.cpp)
     timescale::init();       // vr_slowmo
     Cvar_SetCallback(&vr_map_liquid_alpha, [](cvar_t*) { R_UpdateLiquidAlpha(); }); // gl_rmisc.c: the liquids' alphas again
     envmap::init();                                                                 // vr_envmap_dump

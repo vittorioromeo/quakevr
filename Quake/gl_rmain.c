@@ -2504,6 +2504,7 @@ void R_RenderView (void)
 	VR_ProfileEnd (); // QVR
 	// QVR END
 	R_SetupView (); //johnfitz -- this does everything that should be done once per frame
+	VR_DebugViewTrace (0); // QVR: vr_debug_views (vr/vr_viewtrace.cpp)
 	VR_ProfileEnd (); // QVR
 	VR_ProfileBeginGPU ("scene"); // QVR: profile
 	R_RenderScene ();
