@@ -1,8 +1,81 @@
-**Quake VR: UNLEASHED 1.2.0 beta 8**: the eighth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 8 is mostly about **flat-screen play**: **wall jumps**, a **stomp**, kicks you can aim, a new **mantle animation** (in first person too), **rope and pole climbing redone**, and **NVIDIA DLSS, Frame Generation and Reflex** for RTX cards. **Two-player splitscreen runs about five times faster**, and **downed gunmen fire every gun** from the floor. Beta 3 to 7 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 8** (network version 55). **Mods that bring their own progs.dat don't run** (since beta 7; Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 7 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
+**Quake VR: UNLEASHED 1.2.0 beta 9**: the ninth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 9 first of all **fixes the start-up crash on Intel integrated graphics** (Iris Plus and similar). It also brings **a new main menu**, **filters and a map picker on every list**, **a colour picker**, a redesigned **Splitscreen** screen, and **ambient life**: grass, hanging moss, cobwebs, flies, embers and **rebuilt light shafts**, which blades cut and fire burns. The **revolver spins** on a flick of the wrist, you can **kick with a headset**, and **chains and ropes no longer bunch up**. Beta 3 to 8 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 9** (network version 56). **Mods that bring their own progs.dat don't run** (since beta 7; Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 8 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
 **The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.2.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md) (a draft until the final release).
 
-# New in beta 8
+# New in beta 9
+
+## Intel integrated graphics: the start-up crash fixed
+
+- Quake VR starts again on **Intel integrated graphics** (Iris Plus and similar), which stopped at start-up with "shader storage buffer binding must be less than GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS (16)". [PENDING ssbo16]
+
+## Menus
+
+- **A new main menu**: sections (Resume Playing, First Steps, Single Player, Multiplayer, Settings & Custom Content) that fold open and shut and stay as you left them, every row in the big Quake letters; Single Player and Multiplayer open in place, and Quit is under Settings.
+- **On a flat screen the menus always use the VR layout**: the classic flat menus are gone.
+- **A filter panel on every list**, always in the same place, and it forgives typos and near misses. Select Campaign filters properly; Load Autosave and Play Custom Map have it too.
+- **A searchable map picker** for Splitscreen and Multiplayer > New Game.
+- **Colours**: each colour setting is one row with a swatch and its values ("H 40, S 0.25, L 0.45"); Enter, A or a click opens a **colour picker** (hue, saturation, lightness, the colour before and now, its RGB and hex).
+- Options tidied: **Grass** is one Off / Low / Medium / High row, the new effects sit under **Ambient**, Visor Panel Size is greyed unless the visor HUD is on, Player Markers is one choice, and desktop-only rows moved to Advanced Settings. **Frame Rate Limit and V-Sync** are flat-screen settings only (in the headset the frame rate follows the headset's refresh rate).
+- Texts that name a control show its button's icon; pausing the game also holds your body's animations.
+
+## Splitscreen and multiplayer
+
+- **The Splitscreen screen redesigned** in the settings pages' look: a Players list, a picture for each layout you can click, the map picker (a controller can type in its filter), and a joined controller's A confirms.
+- **Player Effects colour**: saturation and lightness besides the hue, the same colour everywhere, and seen by the other seats and online players.
+- Splitscreen fixes: plugging a controller in no longer freezes the game; deathmatch on the first start, controllers present at start-up and the grid's empty tile work.
+- Other players' hands show on the gun in yours and on your holsters; the toolgun works for every seat and online player.
+- **Network version 56: every player must update to beta 9.**
+
+## Ambient life (new)
+
+- **Grass** on grassy and mossy floors, in Quake's own blocky style: it sways in the wind, is crushed flat under bodies, bends round your hands and what they hold, rustles as you walk through it, and is lit and shadowed like the world. On by default on a PC, off on the Quest.
+- **Hanging moss and roots** under ledges and arches, **cobwebs** in dark corners and door frames, **flies** round corpses and gibs, **embers** that flicker as they rise off lava, torches and burning bodies, and **drips** from damp ceilings. Each has its own Off / Low / Medium / High setting under Options > Display and Graphics > Ambient. **Steam** is off by default (it puffed out of closed metal floors).
+- **Light shafts rebuilt**: one sun per map lights the air under every sky opening, soft beams that widen past the hole, with **dust motes** in the lit air and in your torch's beam. Off on the Quest.
+- **Cut and burn**: blades cut grass (the clippings fall), moss, cobwebs and ropes; any weapon or shot tears a cobweb, but blunt weapons don't cut grass. **Fire burns grass, moss and cobwebs** (flamethrowers, dropped torches, flares, lava nails) and the burn stays. Cuts and burns are kept in saved games.
+- Climbing ropes, chains and poles cast shadows; no more dark specks in your torch's light; flies hover over a body instead of in it.
+
+## Weapons and hands
+
+- **Revolver spin**: flick your wrist to twirl the revolver round your trigger finger; the hand opens while it spins, the nail pistol and the flare gun spin too, and upward flicks work as easily as downward ones.
+- **Kick in VR**: click the right stick: a front kick, a jump kick while jumping, or a stomp looking down.
+- **No reload button in VR**: Simple reloads still happen at the holsters; Immersive reloads are as before.
+- **Flat screen: a free hand presses wall buttons**: it points at a nearby button with an open palm and you walk into it; the hand glides along a row of buttons, sits on the button and goes straight back to a two-handed grip. Your hands reach over a ledge.
+- Blades: a carried blade strikes as a blade in VR; a blade carried by your momentum (a fall, a rope swing) hits as a swing of that speed; the loose bayonet works as a makeshift dagger and sticks when thrown.
+- Hot barrels are quenched in water; the flamethrower zooms on right-click on a flat screen.
+
+## Climbing and movement
+
+- **Chains and ropes no longer bunch up**: a chain's links are drawn where they really are, ropes keep their spacing, and a rope no longer snaps when it swings clear of a brace.
+- Ropes and chains bend round the world's edges while you climb them, and everything physical pushes them by its shape.
+- Jumping off a rope, ladders out of water, mantling after a wall jump; a two-handed weapon's helping hand eases onto the hold and back (**Climbing Needs A Free Hand**); the VR Tarzan swing keeps its momentum.
+- **Wall jumps** puff dust and make a sound; jumping off an enemy makes it react, and off a crate pushes it.
+- **Arm-swing sprint** counts any alternating swing.
+- Lying on your back stays lying; a sit-up rises from the hips.
+
+## Enemies
+
+- **Hearing**: gunfire at e1m1's bridge no longer wakes most of the map; enemies in the same room or round a corner still come.
+- **Deaths**: enemies hold the wound, stumble the way the last hit pushed them, flail as they fall, twitch, burn and choke; dying gunmen keep hold of their gun and fire last shots. Monsters sent flying tumble; staggered humanoids keep their balance; a hit knocks a ledge-hanging body's hands off.
+- **Armed humanoids**: more natural arms, some carry other ammo (lava nails, multi rockets and grenades, plasma), and they no longer disarm themselves with their own shots. The enforcer wears a real backpack; the flamethrower, poison sprayer, rocket and grenade launchers and AD's plasma guns and Defender's shotgun are models of their own. Quake's grunt and enforcer look at you as they fire.
+- Arcane Dimensions' knights throw AD's own heads; monsters are never left half through a see-through teleporter.
+
+## VR, calibration and the hub
+
+- **Floor Calibration**: touch the floor with a controller's tip; the calibration room's side boards are now menu panels.
+- **The Next Run panel** on the dais before the hub's portal (on a flat screen too).
+- **Spectator camera in third person** (Graphics > Recording > Spectator Camera > Third Person); its menu preview moved beside the bindings reminder, with quick buttons.
+
+## Performance
+
+- The shadow maps are drawn once a frame for each player instead of once per view (far less GPU time in VR); splitscreen poses each armed humanoid once for all seats; dynamic lights upload less.
+
+## Retired settings and other fixes
+
+- **Retired** (their defaults are now the only behaviour; an old config's value is ignored): **Eyes At Body Height** (always on), **VR Menu Layout on a Flat Screen** (always on), the Rig Studio's **Natural Arms** (always on), and five debug-only settings.
+- **e1m4's armour rides its platform**; Save Default no longer stutters; the picture keeps moving after a Direct3D 12 failure (DLSS Frame Generation); a 1.1 config no longer prints "Unknown command" lines, and an Arcane Dimensions save from 1.1 wakes its waiting monsters.
+- Beta 3's known issues below still apply.
+
+# Beta 8 (2026-12-02)
 
 ## Flat-screen play
 
