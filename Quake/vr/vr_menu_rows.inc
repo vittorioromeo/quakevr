@@ -9672,11 +9672,11 @@ QVR_TOGGLE_BYNAME(
 QVR_CYCLE_BYNAME(
     vr_relight_batch_set,
     "Maps",
-    "What Relight These Maps relights, with the settings below: the map you are in, an episode (E1M1 to E1M8...), a whole game (Quake, a mission pack, a campaign), every map installed from the Map Library, or every map there is.",
+    "What Relight These Maps relights, with the settings below: the map you are in, an episode (E1M1 to E1M8...), a whole game (Quake, a mission pack, a campaign), every map installed from Download Maps, or every map there is.",
     {0.f, "This Map"},
     {1.f, "An Episode"},
     {2.f, "A Game"},
-    {3.f, "Map Library's"},
+    {3.f, "Downloaded Maps"},
     {4.f, "Every Map"})
 QVR_CYCLE_BYNAME(
     vr_relight_batch_episode,
@@ -12896,7 +12896,8 @@ QVR_SLIDER(vr_player_hue,
            noExt,
            "One colour for all your effects: the wrist gadget's screen, your weapons' screens and sights, the force grab, the teleport arc, the crosshair, the menu laser; and your colour to the other players: your marker, your name on the scoreboard and your team (your shirt and trousers are made from it). Each splitscreen player has his own. 128 green, 40 amber, 200 blue, 0 red.")
 // clang-format off
-QVR_SLIDER(vr_player_saturation, "Player Effects Saturation", 0.f, 2.f, 0.05f, "%.2f", noExt, "How colourful they are: 1 as made, 0 white.")
+QVR_SLIDER(vr_player_saturation, "Player Effects Saturation", 0.f, 2.f, 0.05f, "%.2f", noExt, "How colourful they are: 1 as made, 0 white. The other players see it too.")
+QVR_SLIDER(vr_player_lightness, "Player Effects Lightness", 0.f, 1.f, 0.05f, "%.2f", noExt, "How light they are: 0.5 as made, 0 black, 1 white. The other players see it too (your marker, your shirt and trousers).")
 QVR_SLIDER(vr_gadget_screen_brightness, "Screen Brightness", 0.3f, 1.5f, 0.05f, "%.2f", ext(), nullptr)
 QVR_SLIDER(vr_gadget_screen_background, "Screen Background", 0.f, 4.f, 0.1f, "%.1f", ext(),
            // clang-format on
@@ -16185,7 +16186,7 @@ QVR_SLIDER(vr_ghost_hands_test_offset,
            "vr_ghost_hands_test_offset: moves each ghost hand this far sideways, to see it apart from the drawn hand without a heavy weapon or a wall.")
 QVR_TOGGLE(vr_maps_slipseer,
            "Slipseer Maps",
-           "vr_maps_slipseer: Slipseer (slipseer.com) listed in the Map Library beside Quaddicted. Its listing is read at start-up at a person's pace and kept in a cache (cache/slipseer/); a map's own page only when you pick it, its download only when you install it. Off: Slipseer is left out and nothing is fetched from it.")
+           "vr_maps_slipseer: Slipseer (slipseer.com) listed in Download Maps beside Quaddicted. Its listing is read at start-up at a person's pace and kept in a cache (cache/slipseer/); a map's own page only when you pick it, its download only when you install it. Off: Slipseer is left out and nothing is fetched from it.")
 QVR_SLIDER(vr_maps_slipseer_delay,
            "Slipseer Page Spacing",
            1.f,
@@ -16207,7 +16208,7 @@ QVR_SLIDER(vr_maps_cache_mb,
            "vr_maps_cache_mb: the downloaded packages' zips (cache/maps/) kept up to this size; past it the oldest are removed (before a download, at start-up, and when this is lowered). 0: none kept once a package is installed. Installed maps are not affected. The Slipseer page and screenshot cache (cache/slipseer/) is held under the same size at start-up, the least recently fetched first (0: not trimmed).")
 QVR_TOGGLE(vr_maps_allow_local,
            "Allow Local Map Hosts",
-           "vr_maps_allow_local: test aid. On: the Map Library may fetch screenshots and downloads from local addresses (localhost, loopback, a LAN's private addresses), as the tests' local servers need. Off (the default): such URLs are refused, and so is a public name that resolves to one.")
+           "vr_maps_allow_local: test aid. On: Download Maps may fetch screenshots and downloads from local addresses (localhost, loopback, a LAN's private addresses), as the tests' local servers need. Off (the default): such URLs are refused, and so is a public name that resolves to one.")
 QVR_SLIDER(vr_maps_max_download_mb,
            "Largest Download",
            0.f,

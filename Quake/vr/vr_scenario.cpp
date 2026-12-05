@@ -384,12 +384,12 @@ void words(za::StringView l, za::Vector<za::String>& out)
 {
     const mapindex::Entry* e     = mapindex::find(prefix);
     const char*            title = e ? mapindex::index().field(e->title) : "";
-    za::String             text  = za::String{"the Map Library package "} + (name.empty() ? prefix : name);
+    za::String             text  = za::String{"the Download Maps package "} + (name.empty() ? prefix : name);
     if (title[0] && q_strcasecmp(title, name.cStr()))
     {
         text += za::String{" (\""} + title + "\")";
     }
-    text += za::String{" is not installed: install it from the Map Library"};
+    text += za::String{" is not installed: install it from Download Maps"};
     if (e)
     {
         text += za::String{" (or maps_install "} + za::String{za::StringView{prefix}.substrByPosLen(0, 8)} +

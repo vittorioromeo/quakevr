@@ -1626,8 +1626,11 @@ extern "C" int VR_ParseServerMessage(int cmd)
             meleeshow::parseFoes();
             break; // Show Melee Arcs' armed swings (vr_meleeshow.cpp)
         case QVR_SVC_PLAYERPOS:
-            coopmarkers::parse();
-            break; // the other players' places (vr_coopmarkers.cpp)
+            coopmarkers::parse(false);
+            break; // the other players' places (vr_coopmarkers.cpp): an older one's (a demo's), no saturation, lightness
+        case QVR_SVC_PLAYERPOS2:
+            coopmarkers::parse(true);
+            break; // ... with their colours' saturation and lightness (fxhsl)
         case QVR_SVC_CLIMBROPE:
             climbrope::parse();
             break;

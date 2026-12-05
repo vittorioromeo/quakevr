@@ -1,0 +1,547 @@
+// The sky's light shafts as a baked sun volume (shafts3): see vr_amb_sunvol.hpp and docs/vr-port/ROUND26.md "shafts3".
+
+#include "vr_amb_sunvol.hpp"
+
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Tan.hpp"
+
+#include <glm/geometric.hpp>
+
+#include "glquake.h"
+#include "gl_model.h"
+#include "sys.h"
+
+#include "tunables/vr_tunables_amb.hpp"
+#include "vr_engine_render.hpp"
+#include "vr_glutil.hpp"
+#include "vr_profile.hpp"
+
+namespace qvr::ambshafts::sunvol
+{
+
+namespace
+{
+
+constexpr float PI        = 3.14159265f;
+constexpr int   MOST_U    = 256; // cells across (each way)
+constexpr int   MOST_W    = 160; // cells along the sun
+constexpr int   MOST_AGE  = 255; // slices below its opening a cell's light remembers
+constexpr float SOLID_MIN = 2.f; // units: less solid in a cell than this does not block it (a plane's rounding)
+
+// A cell's kind in its column, from the BSP's leaves crossing it (the last that is not air wins: the state at its bottom).
+enum CellKind : za::U8
+{
+    Air       = 0, // lit by what comes down from above
+    Sky       = 1, // the sun gets in here (sky last in the cell)
+    FloorCell = 2, // air then solid: shows what comes down, passes none on
+    Solid     = 3, // solid last: none
+};
+
+struct Leaf
+{
+    float t0, t1;
+    int   contents;
+    bool  skyIn; // air entered from solid through a sky face (id's sky brushes are solid leaves: the face says sky)
+};
+
+struct Baked
+{
+    Stats              stats;
+    glm::vec3          u{1.f, 0.f, 0.f}, v{0.f, 1.f, 0.f}, w{0.f, 0.f, -1.f}; // the grid's ways (w: the sun's)
+    glm::vec3          origin{0.f}; // (u, v, w) of the grid's corner, in units
+    za::Vector<za::U8> texels;      // nu x nv x nw (u fastest)
+    GLuint             tex{0};
+    bool               uploaded{false};
+};
+Baked baked; // seat-shared: the map's sun volume
+
+// The bake's working rows (kept between maps: no allocation after the first).
+struct Work
+{
+    za::Vector<Leaf>   leaves;
+    za::Vector<za::U8> kinds; // nu x nv x nw
+    za::Vector<float>  light, age, lightIn, ageIn, tmpA, tmpB, display, colSum, bestRun, bestEnd;
+    za::Vector<double> sat, satAir; // summed-area tables (nu+1) x (nv+1): the light, the open air
+    const qmodel_t*    model{nullptr};
+};
+Work work; // seat-shared: the bake's working rows (one bake at a time, at the map's load)
+
+[[nodiscard]] glm::vec3 edgeStart(const qmodel_t* m, const int se)
+{
+    const int    e = m->surfedges[se];
+    const float* p = e >= 0 ? m->vertexes[m->edges[e].v[0]].position : m->vertexes[m->edges[-e].v[1]].position;
+    return glm::vec3{p[0], p[1], p[2]};
+}
+
+// Whether p (on the node's plane) is inside one of its sky faces.
+[[nodiscard]] bool skyFaceAt(const qmodel_t* m, const mnode_t* node, const glm::vec3& p)
+{
+    const glm::vec3 n{node->plane->normal[0], node->plane->normal[1], node->plane->normal[2]};
+    for (unsigned s = 0; s < node->numsurfaces; ++s)
+    {
+        const msurface_t* f = m->surfaces + node->firstsurface + s;
+        if (!(f->flags & SURF_DRAWSKY) || f->numedges < 3)
+        {
+            continue;
+        }
+        int pos = 0, neg = 0;
+        for (int k = 0; k < f->numedges; ++k)
+        {
+            const glm::vec3 v0 = edgeStart(m, f->firstedge + k);
+            const glm::vec3 v1 = edgeStart(m, f->firstedge + (k + 1) % f->numedges);
+            const float     c  = glm::dot(glm::cross(v1 - v0, p - v0), n) / za::max(0.001f, glm::length(v1 - v0));
+            pos += c > 0.5f ? 1 : 0; // (half a unit of slack: a point on a shared edge counts for both)
+            neg += c < -0.5f ? 1 : 0;
+        }
+        if (pos == 0 || neg == 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The leaves along a + d t, t0..t1, in order; `enter` the node whose plane begins this piece.
+void walk(const mnode_t* node, const glm::vec3& a, const glm::vec3& d, const float t0, const float t1, const mnode_t* enter)
+{
+    if (node->contents < 0)
+    {
+        if (t1 > t0)
+        {
+            const bool fromSolid = !work.leaves.empty() && work.leaves.back().contents == CONTENTS_SOLID;
+            const bool sky       = node->contents != CONTENTS_SOLID && fromSolid && enter &&
+                                   skyFaceAt(work.model, enter, a + d * t0);
+            work.leaves.pushBack(Leaf{t0, t1, node->contents, sky});
+        }
+        return;
+    }
+    const mplane_t* p = node->plane;
+    const glm::vec3 n{p->normal[0], p->normal[1], p->normal[2]};
+    const float     d0 = glm::dot(n, a + d * t0) - p->dist;
+    const float     d1 = glm::dot(n, a + d * t1) - p->dist;
+    if (d0 >= 0.f && d1 >= 0.f)
+    {
+        walk(node->children[0], a, d, t0, t1, enter);
+        return;
+    }
+    if (d0 < 0.f && d1 < 0.f)
+    {
+        walk(node->children[1], a, d, t0, t1, enter);
+        return;
+    }
+    const float tm   = t0 + (t1 - t0) * (d0 / (d0 - d1));
+    const int   side = d0 < 0.f ? 1 : 0;
+    walk(node->children[side], a, d, t0, tm, enter);
+    walk(node->children[side ^ 1], a, d, tm, t1, node);
+}
+
+// A [a, 1-2a, a] pass along one way of the slice, `a` per cell (k * variance share).
+void blurPass(const float* in, float* out, const float* a, const int nu, const int nv, const bool alongU)
+{
+    for (int j = 0; j < nv; ++j)
+    {
+        for (int i = 0; i < nu; ++i)
+        {
+            const int   c  = j * nu + i;
+            const float ai = a[c];
+            float       l = 0.f, r = 0.f;
+            if (alongU)
+            {
+                l = i > 0 ? in[c - 1] : 0.f;
+                r = i + 1 < nu ? in[c + 1] : 0.f;
+            }
+            else
+            {
+                l = j > 0 ? in[c - nu] : 0.f;
+                r = j + 1 < nv ? in[c + nu] : 0.f;
+            }
+            out[c] = in[c] * (1.f - 2.f * ai) + (l + r) * ai;
+        }
+    }
+}
+
+void hashBytes(za::U64& h, const void* data, const za::SizeT n)
+{
+    const auto* b = static_cast<const za::U8*>(data);
+    for (za::SizeT i = 0; i < n; ++i)
+    {
+        h = (h ^ b[i]) * 1099511628211ull;
+    }
+}
+
+} // namespace
+
+const Stats& stats()
+{
+    return baked.stats;
+}
+
+bool ready()
+{
+    return !baked.texels.empty();
+}
+
+void release()
+{
+    if (baked.tex)
+    {
+        GL_DeleteNativeTexture(baked.tex);
+        baked.tex = 0;
+    }
+    baked.uploaded = false;
+    baked.texels.clear();
+    baked.stats = Stats{};
+}
+
+void bake(const qmodel_s* m, const glm::vec3& sun)
+{
+    release();
+    if (!m || !m->nodes)
+    {
+        return;
+    }
+    const double t0 = Sys_DoubleTime();
+    work.model      = m;
+
+    // The sun's space: w along the light, u and v across it.
+    const glm::vec3 w = glm::normalize(sun);
+    const glm::vec3 u = glm::normalize(
+        glm::cross(za::fabs(w.z) > 0.99f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 0.f, 1.f}, w));
+    const glm::vec3 v = glm::cross(w, u);
+    glm::vec3       lo{1e30f}, hi{-1e30f};
+    for (int c = 0; c < 8; ++c)
+    {
+        const glm::vec3 p{(c & 1) ? m->maxs[0] : m->mins[0],
+                          (c & 2) ? m->maxs[1] : m->mins[1],
+                          (c & 4) ? m->maxs[2] : m->mins[2]};
+        const glm::vec3 q{glm::dot(p, u), glm::dot(p, v), glm::dot(p, w)};
+        lo = glm::min(lo, q);
+        hi = glm::max(hi, q);
+    }
+    const float     detail = za::clamp(vr_amb_shafts_vol_cell.value, 4.f, 128.f);
+    const float     cellU  = za::max(detail, za::max(hi.x - lo.x, hi.y - lo.y) / static_cast<float>(MOST_U - 2));
+    const float     cellW  = za::max(detail * 1.5f, (hi.z - lo.z) / static_cast<float>(MOST_W - 2));
+    const int       nu     = za::min(MOST_U, static_cast<int>(za::ceil((hi.x - lo.x) / cellU)) + 2);
+    const int       nv     = za::min(MOST_U, static_cast<int>(za::ceil((hi.y - lo.y) / cellU)) + 2);
+    const int       nw     = za::min(MOST_W, static_cast<int>(za::ceil((hi.z - lo.z) / cellW)) + 2);
+    const glm::vec3 origin{lo.x - cellU, lo.y - cellU, lo.z - cellW};
+    const za::SizeT slice = static_cast<za::SizeT>(nu) * static_cast<za::SizeT>(nv);
+    const za::SizeT cells = slice * static_cast<za::SizeT>(nw);
+
+    // 1. Each column's cells, from the BSP's leaves along it.
+    work.kinds.resize(cells);
+    const float wLen = static_cast<float>(nw) * cellW;
+    for (int j = 0; j < nv; ++j)
+    {
+        for (int i = 0; i < nu; ++i)
+        {
+            const float     cu = origin.x + (static_cast<float>(i) + 0.5f) * cellU;
+            const float     cv = origin.y + (static_cast<float>(j) + 0.5f) * cellU;
+            const glm::vec3 a  = u * cu + v * cv + w * origin.z;
+            work.leaves.clear();
+            walk(m->nodes, a, w, 0.f, wLen, nullptr);
+            za::SizeT li = 0;
+            for (int k = 0; k < nw; ++k)
+            {
+                const float k0   = static_cast<float>(k) * cellW;
+                const float k1   = k0 + cellW;
+                CellKind    kind = Air;
+                bool        air  = false;
+                while (li < work.leaves.size() && work.leaves[li].t1 <= k0)
+                {
+                    ++li;
+                }
+                for (za::SizeT q = li; q < work.leaves.size() && work.leaves[q].t0 < k1; ++q)
+                {
+                    const Leaf& l    = work.leaves[q];
+                    const float over = za::min(l.t1, k1) - za::max(l.t0, k0);
+                    if (l.contents == CONTENTS_SKY || (l.skyIn && l.t0 >= k0))
+                    {
+                        if (over > 0.25f || l.skyIn)
+                        {
+                            kind = Sky;
+                            air  = false;
+                        }
+                    }
+                    else if (l.contents == CONTENTS_SOLID)
+                    {
+                        if (over > SOLID_MIN && kind != Solid && kind != FloorCell)
+                        {
+                            kind = air ? FloorCell : Solid; // (air lit above it in the cell: it shows, passes none on)
+                        }
+                    }
+                    else if (over > 0.25f && (kind == Air || kind == Sky))
+                    {
+                        air = true; // (air below solid in the cell stays dark: the solid's)
+                    }
+                }
+                work.kinds[static_cast<za::SizeT>(k) * slice + static_cast<za::SizeT>(j) * nu + static_cast<za::SizeT>(i)] = kind;
+            }
+        }
+    }
+
+    // 2. The light down the columns, slice by slice, spread by the sun's size: a shaft widens below its opening as a
+    // penumbra does, linearly with the depth below it (each cell remembers its light's age: slices since the sky).
+    const float tanSun = za::tan(za::clamp(vr_amb_shafts_sun_size.value, 0.f, 20.f) * (PI / 180.f));
+    const float d      = cellW * tanSun / cellU; // cells of widening a slice
+    work.light.assign(slice, 0.f);
+    work.age.assign(slice, 0.f);
+    work.lightIn.resize(slice);
+    work.ageIn.resize(slice);
+    work.tmpA.resize(slice);
+    work.tmpB.resize(slice);
+    work.display.resize(slice);
+    work.sat.resize(static_cast<za::SizeT>(nu + 1) * static_cast<za::SizeT>(nv + 1));
+    work.satAir.resize(work.sat.size());
+    baked.texels.resize(cells);
+    const int openR = za::max(1, static_cast<int>(za::clamp(vr_amb_shafts_open_radius.value, 16.f, 2048.f) / cellU + 0.5f));
+    const float        openHaze = za::clamp(vr_amb_shafts_open_fade.value, 0.f, 1.f);
+    za::Vector<float>& aCell    = work.display; // (a per-cell kernel weight first, the shown light after)
+    double             bestSum  = 0.0;
+    work.colSum.assign(slice, 0.f);
+    work.bestRun.assign(slice, 0.f);
+    work.bestEnd.assign(slice, 0.f);
+    za::Vector<float>& colSum = work.colSum;
+    for (int k = 0; k < nw; ++k)
+    {
+        const za::U8* kinds = work.kinds.data() + static_cast<za::SizeT>(k) * slice;
+        // The incoming light: the slice above's, blurred by each cell's age.
+        float mostVar = 0.f;
+        for (za::SizeT c = 0; c < slice; ++c)
+        {
+            const float var = d * d * (2.f * work.age[c] + 1.f);
+            mostVar         = za::max(mostVar, var);
+            work.tmpA[c]    = work.light[c] * work.age[c]; // (the age weighted by the light, blurred alike)
+        }
+        const int passes = za::clamp(static_cast<int>(za::ceil(mostVar / 0.5f)), 1, 8);
+        for (za::SizeT c = 0; c < slice; ++c)
+        {
+            aCell[c] = za::min(0.25f, d * d * (2.f * work.age[c] + 1.f) / (2.f * static_cast<float>(passes)));
+        }
+        work.lightIn = work.light;
+        work.ageIn   = work.tmpA;
+        if (d > 0.f)
+        {
+            for (int p = 0; p < passes; ++p)
+            {
+                blurPass(work.lightIn.data(), work.tmpB.data(), aCell.data(), nu, nv, true);
+                blurPass(work.tmpB.data(), work.lightIn.data(), aCell.data(), nu, nv, false);
+                blurPass(work.ageIn.data(), work.tmpB.data(), aCell.data(), nu, nv, true);
+                blurPass(work.tmpB.data(), work.ageIn.data(), aCell.data(), nu, nv, false);
+            }
+        }
+        // This slice's light and what it shows.
+        for (za::SizeT c = 0; c < slice; ++c)
+        {
+            const float in    = za::min(1.f, work.lightIn[c]);
+            const float inAge = in > 1e-4f ? work.ageIn[c] / work.lightIn[c] + 1.f : 0.f;
+            switch (kinds[c])
+            {
+                case Sky:
+                    work.light[c] = 1.f;
+                    work.age[c]   = 0.f;
+                    aCell[c]      = 1.f;
+                    break;
+                case Air:
+                    work.light[c] = in;
+                    work.age[c]   = za::min(static_cast<float>(MOST_AGE), inAge);
+                    aCell[c]      = in;
+                    break;
+                case FloorCell:
+                    work.light[c] = 0.f;
+                    work.age[c]   = 0.f;
+                    aCell[c]      = in;
+                    break;
+                default:
+                    work.light[c] = 0.f;
+                    work.age[c]   = 0.f;
+                    aCell[c]      = 0.f;
+                    break;
+            }
+        }
+        // The open sky's fade: a cell's share of lit cells round it (a courtyard near 1, a shaft under a hole low).
+        // Of the open air round it (not the walls): a room open to the sky all over is lit all over, a shaft is not.
+        double* sat    = work.sat.data();
+        double* satAir = work.satAir.data();
+        for (int i = 0; i <= nu; ++i)
+        {
+            sat[i]    = 0.0;
+            satAir[i] = 0.0;
+        }
+        for (int j = 0; j < nv; ++j)
+        {
+            double          row = 0.0, rowAir = 0.0;
+            const za::SizeT r0 = static_cast<za::SizeT>(j) * (nu + 1), r1 = static_cast<za::SizeT>(j + 1) * (nu + 1);
+            sat[r1]    = 0.0;
+            satAir[r1] = 0.0;
+            for (int i = 0; i < nu; ++i)
+            {
+                const za::SizeT c = static_cast<za::SizeT>(j) * nu + i;
+                row += aCell[c];
+                rowAir += kinds[c] != Solid ? 1.0 : 0.0;
+                sat[r1 + i + 1]    = sat[r0 + i + 1] + row;
+                satAir[r1 + i + 1] = satAir[r0 + i + 1] + rowAir;
+            }
+        }
+        za::U8* out = baked.texels.data() + static_cast<za::SizeT>(k) * slice;
+        for (int j = 0; j < nv; ++j)
+        {
+            const int j0 = za::max(0, j - openR), j1 = za::min(nv, j + openR + 1);
+            for (int i = 0; i < nu; ++i)
+            {
+                const za::SizeT c      = static_cast<za::SizeT>(j) * nu + i;
+                float           s      = aCell[c];
+                bool            narrow = false; // (a shaft's, not the open sky's)
+                if (s > 0.f)
+                {
+                    const int    i0 = za::max(0, i - openR), i1 = za::min(nu, i + openR + 1);
+                    const double sum  = sat[static_cast<za::SizeT>(j1) * (nu + 1) + i1] -
+                                        sat[static_cast<za::SizeT>(j0) * (nu + 1) + i1] -
+                                        sat[static_cast<za::SizeT>(j1) * (nu + 1) + i0] +
+                                        sat[static_cast<za::SizeT>(j0) * (nu + 1) + i0];
+                    const double air  = satAir[static_cast<za::SizeT>(j1) * (nu + 1) + i1] -
+                                        satAir[static_cast<za::SizeT>(j0) * (nu + 1) + i1] -
+                                        satAir[static_cast<za::SizeT>(j1) * (nu + 1) + i0] +
+                                        satAir[static_cast<za::SizeT>(j0) * (nu + 1) + i0];
+                    const float  open = static_cast<float>(sum / za::max(1.0, air));
+                    const float  t    = za::clamp((open - 0.3f) / 0.45f, 0.f, 1.f);
+                    s *= 1.f - (1.f - openHaze) * (t * t * (3.f - 2.f * t));
+                    narrow = kinds[c] != Sky && t < 0.1f && s > 0.25f;
+                }
+                // The longest run of a shaft's light down each column (Go to a Sun Shaft).
+                colSum[c] = narrow ? colSum[c] + 1.f : 0.f;
+                if (colSum[c] > work.bestRun[c])
+                {
+                    work.bestRun[c] = colSum[c];
+                    work.bestEnd[c] = static_cast<float>(k);
+                }
+                out[c] = static_cast<za::U8>(za::clamp(s * 255.f + 0.5f, 0.f, 255.f));
+            }
+        }
+    }
+    // The strongest shaft: the column with the longest run of a shaft's light (not open sky), its middle.
+    za::SizeT bestC = 0;
+    for (za::SizeT c = 0; c < slice; ++c)
+    {
+        if (work.bestRun[c] > bestSum)
+        {
+            bestSum = work.bestRun[c];
+            bestC   = c;
+        }
+    }
+    Stats& st    = baked.stats;
+    st.nu        = nu;
+    st.nv        = nv;
+    st.nw        = nw;
+    st.cellU     = cellU;
+    st.cellW     = cellW;
+    st.megabytes = static_cast<float>(cells) / (1024.f * 1024.f);
+    if (bestSum > 0.0)
+    {
+        const int i = static_cast<int>(bestC % static_cast<za::SizeT>(nu));
+        const int j = static_cast<int>(bestC / static_cast<za::SizeT>(nu));
+        // The run's middle (two thirds down it: where it is seen side-on from the floor).
+        const float kMid = work.bestEnd[bestC] + 1.f - work.bestRun[bestC] * (2.f / 3.f);
+        st.hasBest       = true;
+        st.best          = u * (origin.x + (static_cast<float>(i) + 0.5f) * cellU) +
+                           v * (origin.y + (static_cast<float>(j) + 0.5f) * cellU) + w * (origin.z + kMid * cellW);
+        st.bestLength    = static_cast<float>(bestSum) * cellW;
+    }
+    for (const za::U8 t : baked.texels)
+    {
+        st.litCells += t > 2 ? 1 : 0;
+    }
+    for (int l = 0; l < m->numleafs; ++l)
+    {
+        st.skyLeaves += m->leafs[l + 1].contents == CONTENTS_SKY ? 1 : 0;
+    }
+    for (const za::U8 kd : work.kinds)
+    {
+        st.skyCells += kd == Sky ? 1 : 0;
+        st.airCells += kd == Air ? 1 : 0;
+    }
+    st.hash = 1469598103934665603ull;
+    hashBytes(st.hash, baked.texels.data(), baked.texels.size());
+    baked.u      = u;
+    baked.v      = v;
+    baked.w      = w;
+    baked.origin = origin;
+    st.bakeMs    = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+float sample(const glm::vec3& p)
+{
+    const Stats& st = baked.stats;
+    if (baked.texels.empty())
+    {
+        return 0.f;
+    }
+    const float fu = (glm::dot(p, baked.u) - baked.origin.x) / st.cellU - 0.5f;
+    const float fv = (glm::dot(p, baked.v) - baked.origin.y) / st.cellU - 0.5f;
+    const float fw = (glm::dot(p, baked.w) - baked.origin.z) / st.cellW - 0.5f;
+    const int   i = static_cast<int>(za::floor(fu + 0.5f)), j = static_cast<int>(za::floor(fv + 0.5f)),
+                k = static_cast<int>(za::floor(fw + 0.5f));
+    if (i < 0 || j < 0 || k < 0 || i >= st.nu || j >= st.nv || k >= st.nw)
+    {
+        return 0.f;
+    }
+    const za::SizeT c = (static_cast<za::SizeT>(k) * st.nv + j) * st.nu + i;
+    return static_cast<float>(baked.texels[c]) / 255.f;
+}
+
+bool draw(const glm::vec3& color, const float far, const unsigned distances)
+{
+    if (baked.texels.empty() || !distances || !glprogs.amb_sunvol)
+    {
+        return false;
+    }
+    const Stats& st = baked.stats;
+    if (!baked.uploaded)
+    {
+        if (!baked.tex)
+        {
+            glGenTextures(1, &baked.tex);
+        }
+        GL_BindNative(GL_TEXTURE9, GL_TEXTURE_3D, baked.tex);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        GL_TexImage3DFunc(GL_TEXTURE_3D, 0, GL_R8, st.nu, st.nv, st.nw, 0, GL_RED, GL_UNSIGNED_BYTE, baked.texels.data());
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        GL_ObjectLabelFunc(GL_TEXTURE, baked.tex, -1, "vr sun volume (light shafts)"); // (vr_vram_report)
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+        baked.uploaded = true;
+    }
+    QVR_GPU_PROFILE("amb sun volume");
+    // World to the texture's 0..1: a row each (u, v, w over the grid's size).
+    const float su = 1.f / (static_cast<float>(st.nu) * st.cellU), sv = 1.f / (static_cast<float>(st.nv) * st.cellU),
+                sw = 1.f / (static_cast<float>(st.nw) * st.cellW);
+    GL_UseProgram(glprogs.amb_sunvol);
+    GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
+    GL_BindNative(GL_TEXTURE9, GL_TEXTURE_3D, baked.tex);
+    GL_Uniform4fFunc(1, color.x, color.y, color.z, far);
+    GL_Uniform4fFunc(2,
+                     static_cast<float>(za::clamp(static_cast<int>(vr_amb_shafts_steps.value), 4, 64)),
+                     za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f),
+                     0.f,
+                     0.f);
+    GL_Uniform4fFunc(3, baked.u.x * su, baked.u.y * su, baked.u.z * su, -baked.origin.x * su);
+    GL_Uniform4fFunc(4, baked.v.x * sv, baked.v.y * sv, baked.v.z * sv, -baked.origin.y * sv);
+    GL_Uniform4fFunc(5, baked.w.x * sw, baked.w.y * sw, baked.w.z * sw, -baked.origin.z * sw);
+    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // (what GLS_BLEND_ALPHA expects)
+    return true;
+}
+
+} // namespace qvr::ambshafts::sunvol

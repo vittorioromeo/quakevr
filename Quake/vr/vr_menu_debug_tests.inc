@@ -1499,7 +1499,7 @@ za::Vector<Item> pageDebugTests()
                   "loadable save of a campaign's map, an autosave or your own) and the newer ones passed over, printed."),
         command("List the Saves", "vr_save_info")
             .help("vr_save_info: every save in the game folder and autosave/, each with what it was played as (its "
-                  "campaign, its Map Library package), its map's title and its line in the Load menu, printed."),
+                  "campaign, its Download Maps package), its map's title and its line in the Load menu, printed."),
         command("List the Autosaves", "vr_autosave_list")
             .help("vr_autosave_list: the Load Autosave menu's list (the rotating autosaves kept, vr_autosave_slots per "
                   "map, newest first; this game's only unless vr_autosave_list_all), printed, and how long reading it "

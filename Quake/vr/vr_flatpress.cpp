@@ -438,8 +438,30 @@ void pose(hands::State& s, const glm::vec3& aim, float k)
     {
         rs.glideValid = false;
     }
-    pos        = shoulder + rel;
-    rs.faceGap = glm::dot(pos + palmOff - face, normal);
+    pos = shoulder + rel;
+    // btnhand5 (his note vrstart 15-52-17: "the hand button pose can end up penetrating the button if I move forward
+    // ... always get pushed back and avoid penetrating the button just by basically sitting on its model ... take into
+    // account the depth change of the button as they animate"): the palm (as the hand is turned now, the glide's turn)
+    // never past the button's face as it is this frame (its box read each frame: it moves in as it is pressed), while
+    // it is over the face. Walking in, the glide's lag, the push and the manual offsets had it up to 3.5 units in.
+    {
+        const glm::vec3 palmNow  = s.palmValid[h] ? axes[0] * s.palmLocal[h].x - axes[1] * s.palmLocal[h].y +
+                                                        axes[2] * s.palmLocal[h].z
+                                                  : glm::vec3{0.f};
+        const glm::vec3 palm     = pos + palmNow;
+        constexpr float over     = 3.f;   // units off the face's edge the palm still counts as over it
+        constexpr float sinkMost = 0.25f; // units the palm may go past the face (its skin on the button's)
+        bool            onFace   = true;
+        for (int a = 0; a < 3; a++)
+        {
+            onFace = onFace && (za::fabs(normal[a]) > 0.5f || (palm[a] >= rs.lo[a] - over && palm[a] <= rs.hi[a] + over));
+        }
+        const float gap = glm::dot(palm - face, normal);
+        rs.pushedBack   = onFace && gap < -sinkMost ? -sinkMost - gap : 0.f;
+        pos += normal * rs.pushedBack;
+        rs.pushedMost = za::max(rs.pushedMost, rs.pushedBack);
+        rs.faceGap    = glm::dot(pos + palmNow - face, normal);
+    }
     flatfgrab::blendHand(s, h, pos, axes, k);
 }
 
@@ -485,6 +507,14 @@ void report_f()
         vr_flat_press_depth.value,
         100.f * rs.sideBlend,
         vr_flat_press_glide.value);
+    Con_Printf(
+        "flatpress: the palm %.2f off the face, pushed back out of it %.2f now (%.2f the most); the aim took the "
+        "hand back %d frames (aiming now %d)\n",
+        rs.faceGap,
+        rs.pushedBack,
+        rs.pushedMost,
+        rs.aimYields,
+        flathand::aimTakesBack() ? 1 : 0);
     Con_Printf("flathand: panel %d, button %d; free main %d off %d; on a grip main %d off %d\n",
                flathand::heldBy(flathand::User::Panel),
                flathand::heldBy(flathand::User::Button),
@@ -606,6 +636,13 @@ void apply(hands::State& s, const glm::vec3& aim)
     const flathand::Rules rules{.offHand = vr_flat_press_off.value != 0.f, .twoHand = vr_flat_press_2h.value != 0.f};
     const flathand::Pick  pick = flathand::available(flathand::User::Button, rules, rs.share > 0.f ? rs.hand : -1);
     bool                  want = ent > 0 && pick.hand >= 0;
+    // btnhand5 (his note vrfiringrange 15-54-03: "when aiming down sights or zooming with a weapon, the hand ... should
+    // go back to holding the weapon, even if it's close to a button"): the aim takes the hand back.
+    if (want && flathand::aimTakesBack())
+    {
+        want = false;
+        rs.aimYields++;
+    }
     if (want && rs.share > 0.f && pick.hand != rs.hand)
     {
         want = false; // (its hand was taken from it: back first, then the other)

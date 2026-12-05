@@ -24,6 +24,7 @@
 #include "client.h"
 #include "keys.h"
 #include "host.h"
+#include "vr_api_client.h" // (VR_RuntimeMenuPause, VR_MenuRunsGame: it had them from its unity batch's neighbours)
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_hands.hpp"
 #include "vr_poselive.hpp"

@@ -79,7 +79,7 @@ inline constexpr Tunable vr_amb_webs_body_stretch{"vr_amb_webs_body_stretch", "8
 inline constexpr Tunable vr_amb_flies_delay{"vr_amb_flies_delay", "4", tunableValue("4")};
 inline constexpr Tunable vr_amb_flies_count{"vr_amb_flies_count", "2", tunableValue("2")};
 inline constexpr Tunable vr_amb_flies_swarms{"vr_amb_flies_swarms", "1", tunableValue("1")};
-inline constexpr Tunable vr_amb_flies_size{"vr_amb_flies_size", "0.45", tunableValue("0.45")};
+inline constexpr Tunable vr_amb_flies_size{"vr_amb_flies_size", "5.25", tunableValue("5.25")};
 inline constexpr Tunable vr_amb_flies_radius{"vr_amb_flies_radius", "14", tunableValue("14")};
 inline constexpr Tunable vr_amb_flies_height{"vr_amb_flies_height", "6", tunableValue("6")};
 inline constexpr Tunable vr_amb_flies_speed{"vr_amb_flies_speed", "1", tunableValue("1")};
@@ -111,6 +111,12 @@ inline constexpr Tunable vr_amb_shafts_spot_bright{"vr_amb_shafts_spot_bright", 
 inline constexpr Tunable vr_amb_shafts_lava_bright{"vr_amb_shafts_lava_bright", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_amb_shafts_distance{"vr_amb_shafts_distance", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_shafts_dither{"vr_amb_shafts_dither", "1", tunableValue("1")};
+inline constexpr Tunable vr_amb_shafts_sky_volume{"vr_amb_shafts_sky_volume", "1", tunableValue("1")};
+inline constexpr Tunable vr_amb_shafts_sun_size{"vr_amb_shafts_sun_size", "1.5", tunableValue("1.5")};
+inline constexpr Tunable vr_amb_shafts_vol_cell{"vr_amb_shafts_vol_cell", "16", tunableValue("16")};
+inline constexpr Tunable vr_amb_shafts_open_radius{"vr_amb_shafts_open_radius", "256", tunableValue("256")};
+inline constexpr Tunable vr_amb_shafts_open_fade{"vr_amb_shafts_open_fade", "0.04", tunableValue("0.04")};
+inline constexpr Tunable vr_amb_shafts_steps{"vr_amb_shafts_steps", "16", tunableValue("16")};
 inline constexpr Tunable vr_amb_motes_density{"vr_amb_motes_density", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_motes_size{"vr_amb_motes_size", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_amb_motes_pixels{"vr_amb_motes_pixels", "3", tunableValue("3")};
@@ -123,7 +129,7 @@ inline constexpr Tunable vr_amb_motes_ash_share{"vr_amb_motes_ash_share", "0.45"
 inline constexpr Tunable vr_amb_motes_ash_life{"vr_amb_motes_ash_life", "14", tunableValue("14")};
 inline constexpr Tunable vr_amb_motes_distance{"vr_amb_motes_distance", "700", tunableValue("700")};
 #else
-extern Tunable tunables[3421]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3427]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_amb_ember_lava = tunables[3278];
 inline constexpr Tunable& vr_amb_ember_flames = tunables[3279];
 inline constexpr Tunable& vr_amb_ember_bodies = tunables[3280];
@@ -226,17 +232,23 @@ inline constexpr Tunable& vr_amb_shafts_spot_bright = tunables[3376];
 inline constexpr Tunable& vr_amb_shafts_lava_bright = tunables[3377];
 inline constexpr Tunable& vr_amb_shafts_distance = tunables[3378];
 inline constexpr Tunable& vr_amb_shafts_dither = tunables[3379];
-inline constexpr Tunable& vr_amb_motes_density = tunables[3380];
-inline constexpr Tunable& vr_amb_motes_size = tunables[3381];
-inline constexpr Tunable& vr_amb_motes_pixels = tunables[3382];
-inline constexpr Tunable& vr_amb_motes_bright = tunables[3383];
-inline constexpr Tunable& vr_amb_motes_speed = tunables[3384];
-inline constexpr Tunable& vr_amb_motes_twinkle = tunables[3385];
-inline constexpr Tunable& vr_amb_motes_flashlight = tunables[3386];
-inline constexpr Tunable& vr_amb_motes_ash = tunables[3387];
-inline constexpr Tunable& vr_amb_motes_ash_share = tunables[3388];
-inline constexpr Tunable& vr_amb_motes_ash_life = tunables[3389];
-inline constexpr Tunable& vr_amb_motes_distance = tunables[3390];
+inline constexpr Tunable& vr_amb_shafts_sky_volume = tunables[3380];
+inline constexpr Tunable& vr_amb_shafts_sun_size = tunables[3381];
+inline constexpr Tunable& vr_amb_shafts_vol_cell = tunables[3382];
+inline constexpr Tunable& vr_amb_shafts_open_radius = tunables[3383];
+inline constexpr Tunable& vr_amb_shafts_open_fade = tunables[3384];
+inline constexpr Tunable& vr_amb_shafts_steps = tunables[3385];
+inline constexpr Tunable& vr_amb_motes_density = tunables[3386];
+inline constexpr Tunable& vr_amb_motes_size = tunables[3387];
+inline constexpr Tunable& vr_amb_motes_pixels = tunables[3388];
+inline constexpr Tunable& vr_amb_motes_bright = tunables[3389];
+inline constexpr Tunable& vr_amb_motes_speed = tunables[3390];
+inline constexpr Tunable& vr_amb_motes_twinkle = tunables[3391];
+inline constexpr Tunable& vr_amb_motes_flashlight = tunables[3392];
+inline constexpr Tunable& vr_amb_motes_ash = tunables[3393];
+inline constexpr Tunable& vr_amb_motes_ash_share = tunables[3394];
+inline constexpr Tunable& vr_amb_motes_ash_life = tunables[3395];
+inline constexpr Tunable& vr_amb_motes_distance = tunables[3396];
 #endif
 
 } // namespace qvr

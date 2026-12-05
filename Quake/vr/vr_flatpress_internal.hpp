@@ -53,10 +53,13 @@ struct Reach
     glm::vec3 glideRel{0.f}, glideVel{0.f}; // the hand's smoothed place off the shoulder, in the view's axes, and its speed
     glm::quat   glideRot{1.f, 0.f, 0.f, 0.f}; // its smoothed turn, in the view's axes
     float       waited{0.f};                  // seconds the last return waited for a two-handed grip (gripTakesBack)
-    int         reaches{0};                   // reaches started
-    int         presses{0};                   // buttons pressed while reached for
-    int         pressHand{-3};                // the touch that fired the last of them (0 off, 1 main, 2 the body's)
-    const char* why0{"none"};                 // why the last reach's hand was the one
+    float       pushedBack{0.f}; // btnhand5: units the palm was pushed back out of the button's face this frame
+    float       pushedMost{0.f}; // ... the most since the reach was last forgotten (vr_flatpress_report)
+    int         aimYields{0};    // btnhand5: frames the reach gave its hand back to the aim (flathand::aimTakesBack)
+    int         reaches{0};      // reaches started
+    int         presses{0};      // buttons pressed while reached for
+    int         pressHand{-3};   // the touch that fired the last of them (0 off, 1 main, 2 the body's)
+    const char* why0{"none"};    // why the last reach's hand was the one
 };
 extern Reach rs; // seat-shared: flat play's button reach is seat 1's (the keyboard and mouse)
 

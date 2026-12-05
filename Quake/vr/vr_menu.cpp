@@ -1072,6 +1072,7 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
     return {
         row(opt::vr_player_hue),
         row(opt::vr_player_saturation),
+        row(opt::vr_player_lightness),
         header("Wrist Gadget"),
         hueSlider("Screen Hue", vr_gadget_screen_hue)
             .help("The screen's colour (and your weapons' screens'). Player's: the Player Effects Hue."),
@@ -3563,8 +3564,6 @@ void stepFolds(int page, const za::Vector<Item>& list)
     {
         open.clear();
     }
-    const float time = CLAMP(0.f, vr_menu_fold_time.value, 0.5f);
-    const float step = fresh || time <= 0.f ? 1.f : CLAMP(0.f, dt / time, 1.f);
     for (za::SizeT i = 0; i < list.size(); i++)
     {
         const float target = list[i].folded ? 0.f : 1.f;
@@ -3573,7 +3572,7 @@ void stepFolds(int page, const za::Vector<Item>& list)
             open.pushBack(target);
             continue;
         }
-        open[i] = open[i] < target ? za::fmin(open[i] + step, target) : za::fmax(open[i] - step, target);
+        open[i] = VR_MenuFoldStep(open[i], target, dt);
     }
 }
 
@@ -5755,7 +5754,7 @@ void drawItem(const Item& item, int y, float open, bool selected)
                      : 1.f;
     if (item.kind != Item::Header && open < 1.f)
     {
-        fade *= CLAMP(0.f, (open - 0.35f) / 0.65f, 1.f); // (gone before its row is half folded: no overlap to see)
+        fade *= VR_MenuFoldFade(open);
     }
     if (fade <= 0.f)
     {
@@ -6344,6 +6343,21 @@ int qvr::menu::cursorRow()
 float qvr::menu::sliderX(float frac)
 {
     return static_cast<float>(midPos) + 4.f + 72.f * frac;
+}
+
+// The fold animation's step: the pages' sections (stepFolds) and the main menu's (mainmenu3, his item 4: menu_main.c)
+// alike, vr_menu_fold_time from folded to open (0: at once).
+extern "C" float VR_MenuFoldStep(float open, float target, float dt)
+{
+    const float time = CLAMP(0.f, vr_menu_fold_time.value, 0.5f);
+    const float step = time <= 0.f ? 1.f : CLAMP(0.f, dt / time, 1.f);
+    return open < target ? za::fmin(open + step, target) : za::fmax(open - step, target);
+}
+
+// A folding row's opacity: gone before its row is half folded (no overlap to see).
+extern "C" float VR_MenuFoldFade(float open)
+{
+    return CLAMP(0.f, (open - 0.35f) / 0.65f, 1.f);
 }
 
 // `togglemenu` in a menu: VR Calibration waiting on Body Calibration's page (paused, or the body's result not trusted)
@@ -9217,4 +9231,46 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
     }
+}
+
+// fxhsl: Multiplayer > Setup's colour rows (menu.c M_Setup_Draw, M_Setup_Key): the Player Effects colour's three
+// settings drawn and set as the Options pages' colour picker (vr_menu_colour.inc), on the menu's seat's cvars.
+namespace
+{
+[[nodiscard]] Item setupColourItem(const int which)
+{
+    return which <= 0   ? row(opt::vr_player_hue)
+           : which == 1 ? row(opt::vr_player_saturation)
+                        : row(opt::vr_player_lightness);
+}
+} // namespace
+
+extern "C" void VR_MenuSetupColourDraw(int which, int x, int y)
+{
+    const Item item = setupColourItem(which);
+    if (const ColourRow* c = colourRowOf(item.cvar))
+    {
+        char buf[64];
+        sliderText(item, valueOf(item), buf, sizeof(buf));
+        drawColourSlider(item, *c, x, y, valueOf(item), buf);
+    }
+}
+
+extern "C" void VR_MenuSetupColourStep(int which, int dir)
+{
+    // (the hue wraps round, as Setup's hue did; the others stop at their ends)
+    const Item item = setupColourItem(which);
+    float      v    = item.cvar->value + static_cast<float>(dir) * item.step;
+    if (which == 0)
+    {
+        v = v > item.max + item.step * 0.5f ? item.min : v < item.min - item.step * 0.5f ? item.max : v;
+    }
+    Cvar_SetValueQuick(item.cvar, CLAMP(item.min, za::round(v / item.step) * item.step, item.max));
+}
+
+extern "C" void VR_MenuSetupColourAt(int which, int x, float cx)
+{
+    const Item item = setupColourItem(which);
+    Cvar_SetValueQuick(item.cvar,
+                       CLAMP(item.min, colourStripValue(item, (cx - static_cast<float>(x) - 4.f) / 72.f), item.max));
 }

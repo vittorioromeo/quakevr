@@ -409,7 +409,7 @@ void infoCommand()
                                                : "detected");
     if (mapRules.package[0])
     {
-        Con_Printf("Map Library package made for %s\n", mapRules.package);
+        Con_Printf("Download Maps package made for %s\n", mapRules.package);
     }
     Con_Printf("Campaign %d: %s\n", c, c >= 0 && c < int(countof(campaignRulesets)) ? rulesets[campaignRulesets[c]].name : "?");
     for (const Ruleset& r : rulesets)
