@@ -1,0 +1,11 @@
+# mp_tdm_clothes: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy10 (clothhue): a team
+# deathmatch (deathmatch 1, teamplay 1, put back after) on dm3 with two passive bots ahead: every player in his team's colour.
+title Team deathmatch on dm3: two still bots ahead, everyone in his team's colour
+mp dm
+cvar teamplay 1
+map dm3
+start 632 -648 88 0
+god
+bot passive 128 40
+bot passive 128 -40
+hint Team deathmatch: every player's clothes, marker and effects (wrist screen, crosshair, sights) are his team's colour. Switch team (Multiplayer > Setup's colour, or "color 13" in the console): it changes live. teamplay 0 brings back each player's own colour.

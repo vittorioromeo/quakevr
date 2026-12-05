@@ -1,0 +1,9 @@
+# vrstart_tower_rope: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy10 (ropebunch,
+# chainbunch3): the hub, west of the lookout tower, facing the rope under it (ent 123, top 1056 -769 403, 304 long) about
+# 200 units ahead (vr_rope_slam_test's rope).
+title Hub: the rope under the wooden lookout tower, to swing into the tower
+map vrstart
+start 860 -769 80 0
+god
+notarget
+hint Run at the rope ahead, take it and swing it hard into the tower's legs and braces a few times: you are never snapped or thrown off fast; its braid stays evenly spaced while you hold it and hangs straight and even after you let go (vr_rope_info's chain_bunch line: bunched=0).

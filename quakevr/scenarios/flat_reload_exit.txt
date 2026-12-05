@@ -1,0 +1,11 @@
+# flat_reload_exit: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy10 (reloadcrash): the
+# tutorial's teleporter room, its exit portal (trigger_changelevel to vrstart, 768..896 x, -1856..-1832 y) about 90 units
+# ahead, a shotgun in hand: a reload started as you walk in must not crash the map change.
+title Flat-screen: a reload into the tutorial's exit portal
+map vrtutorial
+start 832 -1740 -120 -90
+god
+notarget
+give "Shotgun" main
+cmd give s 50
+hint Play with -flatscreenmode. Fire twice, press R and at once walk forward into the portal ahead while the hand is still going to the pouch: the hub loads with no crash or console error, the hands are back in their pose and R reloads again there.

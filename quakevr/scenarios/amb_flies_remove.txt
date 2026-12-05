@@ -1,0 +1,11 @@
+# amb_flies_remove: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy10 (ROUND26 panelstudio,
+# "flies after the toolgun's Remove"): a toolgun in hand and a grunt ahead on e1m1 (notarget: it stands); removing it with
+# the toolgun's Remove leaves no corpse, so no flies come.
+title Flies: a grunt removed with the toolgun gets none
+map e1m1
+god
+notarget
+give "Toolgun" main
+spawn "Grunt" 200 0
+cvar vr_agrunt_repl 0
+hint Pick the toolgun's Remove tool and remove the grunt ahead, then wait about 10 seconds by where it stood: no flies come (a killed grunt's corpse gets them after about 4 seconds).
