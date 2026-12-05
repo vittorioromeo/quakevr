@@ -43,6 +43,7 @@
 #include "Zancle/Base/Strspn.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "vr_backend.hpp"
+#include "vr_bodytrack.hpp"
 #include "vr_files.hpp"
 #include "vr_hands.hpp"
 #include "vr_jobs.hpp"
@@ -2180,6 +2181,7 @@ void replayStats(za::SizeT& bytes, int& rows, int& ents, double& seconds)
 void afterTracking(TrackingState& tracking, FrameState& frame)
 {
     playAfterTracking(tracking, frame);
+    bodytrack::synthesizeUnderHead(tracking); // (vr_bodytrack_synth 2, the mock: under the take's head)
     rawTracking = tracking;
 }
 

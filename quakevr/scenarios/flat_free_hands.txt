@@ -1,0 +1,13 @@
+# flat_free_hands: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# vrtesthall with the shotgun in both hands, rocks to pull and its pool ahead: E's force grab, the quick grenade's guiding
+# hand and the swim strokes take their hands from one free-hand pick (vr_flathand.cpp; ROUND26.md, "flathand2"; the test
+# is vr_flathand_test).
+title Flat-screen free hands: force grab, grenade guide and swimming with the shotgun in both hands
+hint Play with -flatscreenmode. Look at a rock and press the grab key: the left hand slides off the shotgun's grip, turns its palm out and pulls, and takes the grip again after. Press 1 for fists and do it again: the right hand grabs. With fists, G, fire to arm, hold fire: the left hand comes forward to guide the throw. Walk into the pool with the shotgun: the left hand lets go and swims, and takes the grip again on land. No hand should jump.
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+cmd give r 30
+spawn "Rock" 120 30
+spawn "Rock" 160 0
