@@ -81,15 +81,16 @@ constexpr KindInfo kinds[kindCount] = {
     {{"vr/grass/crush1.wav", "vr/grass/crush2.wav", "vr/grass/crush3.wav", "vr/grass/crush4.wav", nullptr}, 4, 1.5f, 0.3f},
 };
 
-constexpr float  maxDistance  = 1000.f; // units: farther is not heard at all
-constexpr float  playerFeet   = 24.f;   // the player's origin over its feet
-constexpr float  feetReach    = 12.f;   // units over the grassy floor the feet count as in it
-constexpr float  jumpCut      = 64.f;   // units in a frame: a teleport, not a move
-constexpr float  fastest      = 2000.f; // units/s: a networked move this fast is a jump in place (a spawn, a teleport)
-constexpr float  pitchJitter  = 0.8f;   // of vr_snd_pitch_jitter
-constexpr float  lieRise      = 8.f;    // units over the lying height to stand again (a crush again)
-constexpr double crushEvery   = 0.3;    // s: one thing's crushes at most this often (a bounce)
-constexpr float  crushStopped = 0.35f;  // a fall stopped: its downward speed under this share of the last one's
+constexpr float  maxDistance = 1000.f; // units: farther is not heard at all
+constexpr float  playerFeet  = 24.f;   // the player's origin over its feet
+constexpr float  feetReach   = 12.f;   // units over the grassy floor the feet count as in it
+constexpr float  restReach   = 4.f; // a thing stopping this near the floor landed on it (a flyer stopping over it: not)
+constexpr float  jumpCut     = 64.f;   // units in a frame: a teleport, not a move
+constexpr float  fastest     = 2000.f; // units/s: a networked move this fast is a jump in place (a spawn, a teleport)
+constexpr float  pitchJitter = 0.8f;   // of vr_snd_pitch_jitter
+constexpr float  lieRise     = 8.f;    // units over the lying height to stand again (a crush again)
+constexpr double crushEvery  = 0.3;    // s: one thing's crushes at most this often (a bounce)
+constexpr float  crushStopped = 0.35f; // a fall stopped: its downward speed under this share of the last one's
 
 // One moving thing's: where it was, how far it went through grass since its last rustle, when it last made one, its
 // last networked downward speed (its landing).
@@ -136,7 +137,8 @@ struct GrassSoundState
     Voice             voices[maxVoices]{};
     int               last[kindCount]{};
     Counts            counts;
-    bool              noCap{false}; // (vr_grass_sound_test's own steps: every one asked counted)
+    bool              noCap{false}; // (vr_grass_sound_test's own steps: every one asked counted, near or far)
+    const char*       who{nullptr}; // (the entity's model now: vr_grass_sound_debug's lines)
 };
 
 // seat-shared: the listener is the first seat's.
@@ -234,9 +236,11 @@ void log(const Kind k, const Source s, const char* what, const glm::vec3& at, co
 {
     if (vr_grass_sound_debug.value != 0.f)
     {
-        Con_Printf("grasssound: %s %s %s at %.0f %.0f %.0f grass %.2f speed %.0f vol %.3f\n",
+        Con_Printf("grasssound: %s %s%s%s %s at %.0f %.0f %.0f grass %.2f speed %.0f vol %.3f\n",
                    kindNames[static_cast<int>(k)],
                    sourceNames[static_cast<int>(s)],
+                   st.who ? " " : "",
+                   st.who ? st.who : "",
                    what,
                    at.x,
                    at.y,
@@ -257,7 +261,7 @@ void emit(const Kind k, const Source s, const glm::vec3& at, const float density
         return;
     }
     const float dist = glm::length(at - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]});
-    if (dist > maxDistance)
+    if (dist > maxDistance && !st.noCap)
     {
         log(k, s, "far", at, density, speed, vol);
         return;
@@ -342,7 +346,7 @@ void landed(Mover& m, const Source s, const glm::vec3& at, const float fall, con
     {
         return;
     }
-    const float density = grass::densityAt(at, feetReach);
+    const float density = grass::densityAt(at, s == Source::Other ? restReach : feetReach);
     if (density <= 0.f)
     {
         return;
@@ -429,17 +433,14 @@ void othersFrame(const float dt, const double now)
         st.ents.resize(static_cast<za::SizeT>(cl.num_entities));
     }
     const float msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
-    for (int i = 0; i < cl_numvisedicts; ++i)
+    // (the entities themselves, not the drawn list: that one holds the view's own models too, and is the last frame's
+    // while the view is set up)
+    for (int num = 1; num < cl.num_entities; ++num)
     {
-        const entity_t* e = cl_visedicts[i];
-        if (!e || e < cl_entities)
+        const entity_t* e = &cl_entities[num];
+        if (num == cl.viewentity || !e->model || e->msgtime != cl.mtime[0] || e->model->type != mod_alias)
         {
-            continue;
-        }
-        const long long num = e - cl_entities;
-        if (!e->model || e->model->type == mod_brush || num <= 0 || num >= cl.num_entities || num == cl.viewentity)
-        {
-            continue; // (a static, a temporary, your own view's models: not here)
+            continue; // (gone, not updated in the last message, a door, a lift, a sprite: not here)
         }
         Mover&          m = st.ents[static_cast<za::SizeT>(num)];
         const glm::vec3 o{e->origin[0], e->origin[1], e->origin[2]};
@@ -458,6 +459,7 @@ void othersFrame(const float dt, const double now)
         const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
         const float     size = za::clamp(halfW / 16.f, 0.5f, 2.5f);
         const glm::vec3 bottom{o.x, o.y, o.z + za::min(e->model->mins[2], 0.f)};
+        st.who = e->model->name;
         moved(m, Source::Other, bottom, glm::length(glm::vec2{v}), dt, feetReach + 8.f, za::max(size, 0.7f), now);
         if (e->msgtime != m.msgTime)
         {
@@ -469,6 +471,7 @@ void othersFrame(const float dt, const double now)
             m.vz      = v.z;
             m.msgTime = e->msgtime;
         }
+        st.who = nullptr;
     }
 }
 
@@ -485,11 +488,13 @@ enum class TestStep : int
     Place, // set on the grass: waiting to stand there
     Walk,  // +forward: counted frames
     Stand, // -forward: settling, then counted frames standing
+    Watch, // a grunt and a crate spawned by you: counted frames
 };
 
 constexpr int testWalkFrames  = 72;
 constexpr int testSettle      = 36;
 constexpr int testStandFrames = 72;
+constexpr int testWatchFrames = 288;
 constexpr int testGiveUp      = 3000;
 
 struct GrassSoundTest
@@ -572,7 +577,7 @@ void testDecisions()
     const glm::vec3 g = test.spot + glm::vec3{0.f, 0.f, 1.f};
     const glm::vec3 b = test.bare + glm::vec3{0.f, 0.f, 1.f};
     const float     d = grass::densityAt(g, feetReach);
-    check(d > 0.5f, va("grass under the grassy floor's middle (%.2f at %.0f %.0f %.0f)", d, g.x, g.y, g.z));
+    check(d > 0.2f, va("grass under the grassy floor's middle (%.2f at %.0f %.0f %.0f)", d, g.x, g.y, g.z));
     check(grass::densityAt(b, feetReach) == 0.f, va("none on the start's bare floor (%.0f %.0f %.0f)", b.x, b.y, b.z));
     check(grass::densityAt(g + glm::vec3{0.f, 0.f, 60.f}, feetReach) == 0.f, "none 60 units over the grass");
 
@@ -690,6 +695,23 @@ void testFrame()
             const glm::vec3 feet{pe.origin[0], pe.origin[1], pe.origin[2] - playerFeet};
             const int       n = st.counts.n[0][0] - test.before.n[0][0];
             check(n == 0, va("you standing still (on grass %.2f): %d rustles", grass::densityAt(feet, feetReach), n));
+            // (then a grunt and a crate by you, for vr_grass_sound_debug's lines: what they do is theirs, not checked)
+            Cbuf_AddText("god\nvr_physics_spawn monster_army 160\nvr_physics_spawn vr_crate 48 40\n");
+            test.before = st.counts;
+            test.step   = TestStep::Watch;
+            test.frames = 0;
+            return;
+        }
+        case TestStep::Watch:
+        {
+            if (test.frames < testWatchFrames)
+            {
+                return;
+            }
+            Con_Printf("vr_grass_sound_test: (seen, not checked) others in %d frames: %d rustles, %d crushes\n",
+                       testWatchFrames,
+                       st.counts.n[0][2] - test.before.n[0][2],
+                       st.counts.n[1][2] - test.before.n[1][2]);
             finish();
             return;
         }

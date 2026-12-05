@@ -4934,17 +4934,12 @@ float densityAt(const glm::vec3& p, const float above)
             continue;
         }
         const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
-        float              d  = 0.f;
+        // (turf only: a tiled floor's few grout weeds are not grass to walk through)
         if (f.kind == SurfaceKind::LandGrass)
         {
             const float band = kindBand(tk);
-            d                = tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f);
+            most             = za::max(most, tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f));
         }
-        else if (f.kind == SurfaceKind::Grout)
-        {
-            d = 0.15f * groutLevel() * tk.mark.density; // (a few thin weeds)
-        }
-        most = za::max(most, d);
     }
     if (most > 0.f)
     {

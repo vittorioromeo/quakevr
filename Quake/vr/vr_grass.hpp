@@ -36,7 +36,7 @@ void draw();
 [[nodiscard]] const char* marksPageLine(int line);
 
 // How much grass grows under `p` (vr_grasssound.cpp): 0 none (a bare floor, grass Off, under water, `p` more than `above`
-// units over the grassy floor or under it), 1 a plain grassy floor, more on one marked denser, a little on grout weeds.
+// units over the grassy floor or under it, grout weeds), 1 a plain grassy floor, less on a sparse or banded one.
 [[nodiscard]] float densityAt(const glm::vec3& p, float above);
 
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
