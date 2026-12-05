@@ -51,6 +51,9 @@ inline void uiSound(const UiSound kind)
 [[nodiscard]] int         worldSoundsPlayed();
 [[nodiscard]] const char* worldSoundLast();
 
+// The banner's place at the right edge at its full size (the menu's content not narrowing it), menu x and y, for the
+// filter panel (the same on every menu: listpanelpos); false: none there.
+bool bannerColumnNominal(float& x0, float& x1, float& y0, float& y1);
 // The VR menu style's banner (VR_MenuDrawBannerColumn): its rect, true at the panel's right edge (menulayout;
 // false: under the corner's buttons); whether it was drawn in the last frames.
 bool               bannerColumnRect(float& x0, float& x1, float& y0, float& y1);

@@ -156,14 +156,14 @@ extern "C"
         VR_LISTFILTER_NOTTAKEN = -1,
         VR_LISTFILTER_TAKEN    = -2
     };
-    int VR_ListFilterReserve(void); // the room (menu x) a list leaves right of its scrollbar for the panel (0: none)
-    int VR_ListFilterVersion(int list);
+    int         VR_MenuContentRight(void); // the centre area's right inside its edge (menu x): a list's rows end there
+    int         VR_ListFilterVersion(int list);
     const char* VR_ListFilterText(int list); // what is typed ("": nothing)
     void        VR_ListFilterClear(int list);
     void        VR_ListFilterBegin(int list);
     int         VR_ListFilterAdd(int list, int id, const char* name, const char* detail);
-    int         VR_ListFilterBest(int list);                             // -1: no match
-    void VR_ListFilterDraw(int list, float x0, float top, float bottom); // x0: right of the scrollbar (menu x, y)
+    int         VR_ListFilterBest(int list);           // -1: no match
+    void VR_ListFilterDraw(int list, float listRight); // listRight: the list's right edge, its scrollbar's (menu x)
     int  VR_ListFilterMouse(int list, float x, float y);
     int  VR_ListFilterKey(int list, int key);
     int  VR_ListFilterChar(int list, int key);

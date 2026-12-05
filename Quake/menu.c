@@ -1683,9 +1683,6 @@ static qboolean M_Maps_IsSelectable (int index)
 static void M_Maps_UpdateLayout (void)
 {
 	int height;
-	int reserve; // QVR
-	drawtransform_t transform; // QVR
-	float left, top, right, bottom; // QVR
 
 	M_UpdateBounds ();
 
@@ -1694,19 +1691,8 @@ static void M_Maps_UpdateLayout (void)
 	mapsmenu.cols = m_width / 8 - 2;
 	mapsmenu.cols = q_min (mapsmenu.cols, MAPLIST_MAXCOLS);
 	mapsmenu.x = m_left + (m_width - mapsmenu.cols * 8) / 2;
-	// QVR BEGIN: room right of the list (its scrollbar) for the filter panel, as the settings pages have it (menufilter3, his
-	// item 9 of 2026-12-05): the list narrower where the canvas has no room beside it, the two centred together
-	reserve = VR_ListFilterReserve ();
-	if (reserve)
-	{
-		Draw_GetCanvasTransform (CANVAS_MENU, &transform);
-		Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
-		mapsmenu.cols = q_max (MAPLIST_MINCOLS, q_min (mapsmenu.cols, ((int) right - 4 - reserve - (m_left + 8)) / 8));
-		mapsmenu.x = m_left + (m_width - mapsmenu.cols * 8 - reserve) / 2;
-		mapsmenu.x = q_min (mapsmenu.x, (int) right - 4 - reserve - mapsmenu.cols * 8);
-		mapsmenu.x = q_max (mapsmenu.x, m_left + 8);
-	}
-	// QVR END
+	// QVR (listpanelpos): no room kept beside the list for the filter panel: it stands in the right column, out of the
+	// centre area the list keeps to (VR_MenuBounds)
 	mapsmenu.y = m_top + (((m_height - height) / 2) & ~7);
 	mapsmenu.list.viewsize = (height - MAPLIST_OFS - 16) / 8;
 }
@@ -2037,10 +2023,9 @@ void M_Maps_Draw (void)
 	}
 
 	M_List_DrawSearch (&mapsmenu.list, x, y + mapsmenu.list.viewsize*8 + 4, namecols);
-	// QVR BEGIN: the filter panel right of the scrollbar (off: Ironwail's search above), from the title down to the
-	// menu's foot (the list's, if lower: a list filtered short keeps it tall; menufilter3)
-	VR_ListFilterDraw (VR_LISTFILTER_LEVELS, (float) (x + cols*8 + 4), (float) mapsmenu.y, (float) q_max (y + mapsmenu.list.viewsize*8 + 8, m_top + m_height - 8));
-	// QVR END
+	// QVR: the filter panel in the right column, as every screen's (listpanelpos: vr_menu_filter.inc, filterPanelPlace;
+	// off or no room: Ironwail's search above; menufilter3)
+	VR_ListFilterDraw (VR_LISTFILTER_LEVELS, (float) (x + cols*8));
 }
 
 void M_Maps_Char (int key)

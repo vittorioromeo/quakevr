@@ -5092,6 +5092,19 @@ void qvr::menuui::drawListHighlight(float x0, float x1, int y)
 // headset (the VR menu style): no wider than leaves the corner's column where it stands on the other menus, left of
 // them (columnRight, columnGap), and from the top, beside it (below the buttons only where a narrow panel puts them
 // over the lists; below the status box where a list reaches under it).
+extern "C" int VR_MenuContentRight(void)
+{
+    if (float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+    {
+        return static_cast<int>(cx1) - columnInset;
+    }
+    drawtransform_t t;
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    float left, top, right, bottom;
+    Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
+    return static_cast<int>(right) - 4;
+}
+
 extern "C" void VR_MenuBounds(int* left, int* top, int* width, int* height)
 {
     // Within the content column (menulayout3, his item 20: the Play Custom Map list's width its ballpark), a little

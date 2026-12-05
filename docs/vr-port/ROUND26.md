@@ -26172,3 +26172,58 @@ His decision on shafts3's A/B: "completely remove the old ones."
   ones print the menu's state. 41/0 classic flat, flat VR layout and headset (e1m1 running). Without a game, 3 flat
   checks still fail on next and here (the big letters, Continue's card, a click fold: the attract demo's state), not
   looked into. menu_layout_test 38/0 flat, 37/0 VR; menu_quick_test 23/0 flat and VR.
+
+## The VR menu layout always on a flat screen; the filter panel's one place (branch agent/flatclassic, 2026-12-05)
+
+His words: "Another thing to retire is the non-VR menu option for flatscreen, "VR Menu Layout" should always be on, even
+on flatscreen." And (listpanelpos): "The position of the filter panel and its layout should be consistent in all
+screens, please use the same code path".
+
+- **Retired:** `vr_menu_flat_vr_style` (Advanced Settings > HUD and Menus > Menu > VR Menu Layout on a Flat Screen) is in
+  vr_cvars.cpp's retiredCvars: an old config's `vr_menu_flat_vr_style 0` (his archived cfg may hold it) is ignored without
+  a message, and the flat menus are the VR layout's panel anyway. `menuui::flatPanel()` is "VR off and a menu open".
+  Flat Menu Panel Size's help now says how to move and resize the panel (the retired row's text).
+- **What the classic (Quake-style) flat path covered, and where each piece went:**
+  - the zoom buttons stepping `scr_menuscale` (ZoomLayout::Classic, classicScaleMax, `vr_menu_zoom ... classic`,
+    "MENUZOOM classic"): removed; the buttons step the flat panel (`vr_menu_zoom [in|out|reset] [vr|flat]`).
+  - the corner's buttons as a row of icons along the canvas's top (ToolbarLayout's row mode, rowHalf/rowGap/iconButton,
+    the hover label box, the row's left/right key navigation, `menuui::toolbarRow()` and its callers in the bindings
+    box, the console page, VR_MenuBounds and the VR pages' plaque): removed; the column is the only layout.
+  - a flat screen's Recording box in the bottom left corner (FlatRecording, recordingAt, its click, menu_vr pos's
+    "recording button" lines for it): removed; Recording is the column's button.
+  - Quake's vertical plaque and the flat banner in its place (M_DrawPlaque and its 11 callers, VR_MenuHidesPlaque,
+    VR_MenuDrawBanner, VR_MenuBannerExtent, bannerRect, menu_vr pos's "banner" line): removed; the banner is the right
+    edge's (VR_MenuDrawBannerColumn). gfx/qplaque.lmp is no longer drawn by the engine.
+  - the main menu's Quake-200-rows layout (M_Main_Layout's `!centred` top and bottom, Quake's place at y 4): removed; the
+    panel's whole height, centred, scrolling where short (its scroll and scrollbar stay: the headset's short panels
+    use them too).
+  - the buttons' classic arrow cursor (vr_menu.cpp, a page's button rows): removed.
+  - Blood Red Menus (vr_menu_recolor_*): kept, it recolours the VR layout too (not classic-only).
+  - kept, still needed: gl_draw.c's CANVAS_MENU fallback with `scr_menuscale` (no menu open: Ironwail's pause and loading
+    plaques draw in CANVAS_MENU); menu.c's Quake widget fallbacks (M_DrawSlider, checkbox,
+    text box, highlight cursor) and the colour rows' Quake slider ends (vr_menu_colour.inc, `styled`): they draw only
+    off the menu canvas (glcanvas.type != CANVAS_MENU) or with no menu open, which none of the menu tests reach;
+    kept as the guard for drawing outside the menus; mods' menu art (gfx/*.lmp titles), the console, Ironwail's list search where the filter
+    panel has no room (menufilter3).
+- **The filter panel's place (listpanelpos):** one function, `filterPanelPlace(buttons)` (vr_menu_filter.inc), places it
+  for every screen with one: the settings pages (filterLayout: Options, Select Campaign...) and the list menus
+  (listFilterLayout: Play Custom Map, Choose a Map, Load Autosave). In the right column: from the centre area's right
+  edge and `vr_menu_column_gap`, up to 300 wide; down the free height between the status box (top right) and the zoom
+  buttons (bottom right), 8 true pixels from each, so centred between them; beside the banner's full-size place
+  (`menuui::bannerColumnNominal`: the drawn banner narrows per menu, the panel must not), narrower while it keeps
+  its least width (104), else above it. The list menus no longer keep room beside the list (VR_ListFilterReserve
+  gone: the maps list keeps to the centre area, Load Autosave's rows end at its edge, VR_MenuContentRight).
+  VR_ListFilterDraw takes only the list's right edge (for the test). His 3440 x 1441 screenshots: the panel crossed the
+  centre area's border and covered Play Custom Map's count; now it is in the right column.
+- **Tests:** vr_menu_listfilter_test's new geom phases: at 3440 x 1441, 1920 x 1080 and 960 x 540 (flat, the window
+  resized with vr_d3dbridge_resize; VR: the headset's canvas) the panel on Play Custom Map, Load Autosave, Choose a Map,
+  Select Campaign and Options: the same rect in the canvas's pixels (within 1), in the right column, clear of the list
+  and its count and scrollbar, the corner's column, the status box, the zoom buttons and the banner: 123/0 flat, 66/0 VR.
+  The menu suites flat and VR: vr_menu_main_test 41/0 both; menu_filter 32/0 both; split_menu_test 14/0 flat, 13/0 VR;
+  menu_layout 38/0 flat, 37/0 VR; menu_quick 23/0 both; menu_flat_panel_test 30/0 (its classic step and check gone:
+  31 before); menu_wheel 5/0; menu_colourpop 19/0 both; seat_menupad 13/0; tunables_test 15/0; menu_paths.txt
+  regenerated (`current`); `vr_menu_path_check` on vrcalibration.map 0 missing. Checklist line "with ... VR Menu Layout
+  on a Flat Screen off, the main menu ... scrolls" dropped (checklist_tests_check: 4 failures, the revolver flick lines,
+  on next too).
+- **Open:** on 16:9 the right column between the centre area and the banner is narrow (the panel ~250 px wide at
+  1920 x 1080); a narrower `vr_menu_column_width` gives it more room.

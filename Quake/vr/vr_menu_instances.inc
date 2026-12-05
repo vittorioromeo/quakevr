@@ -2765,7 +2765,10 @@ void qvr::menu::listFilter_f()
 // near misses, ranked below), the best selected; nonsense
 // none; Escape all again (no autosave: made one first, on e1m1). Phases (each queues the next): start, campaigns,
 // levels, levelstyped, levelsback, levelscleared, levelsnone, levelsclick, levelsclicked, autosaves, autosavesmade,
-// autosavestyped, autosavesnone, autosavescleared. Ends with its verdict line; vr_menu_filter_panel put back.
+// autosavestyped, autosavesnone, autosavescleared; then listpanelpos's geom, geomopen, geompage, geomcheck, geomdone:
+// at each size (geomSizes; VR: the headset's canvas) the panel on every screen with one in the same place (in the
+// canvas's pixels), in the right column clear of the list, the centre area, the corners' boxes and the banner. Ends
+// with its verdict line; vr_menu_filter_panel and the window's size put back.
 namespace
 {
 struct ListFilterTest
@@ -2775,9 +2778,26 @@ struct ListFilterTest
     za::String     target; // the level or the word typed
     int            shown{0};
     int            made{0}; // frames waited for the autosave made
+    // listpanelpos: the panel's place on every screen at each window size (geom): the first screen's, the window's own
+    FilterLayout first;
+    int          windowW{0}, windowH{0};
 };
 ListFilterTest listFilterTest; // seat-shared: a console test's tally, run from one console
+
+// listpanelpos: the window sizes the panel's place is checked at on a flat screen (ultrawide as his, 16:9, small); the
+// headset's canvas alone in VR. The screens with a filter panel: Play Custom Map, Load Autosave, Choose a Map (the list
+// menus), Select Campaign and Options (settings pages).
+struct GeomSize
+{
+    int w, h;
+};
+constexpr GeomSize    geomSizes[] = {{3440, 1441}, {1920, 1080}, {960, 540}};
+constexpr int         geomScreens = 5;
+constexpr const char* geomScreenNames[geomScreens] =
+    {"Play Custom Map", "Load Autosave", "Choose a Map", "Select Campaign", "Options"};
 } // namespace
+
+extern "C" void M_Menu_MapsPick(const char* current, void (*done)(const char* name)); // menu.c: the map picker
 
 void qvr::menu::listFilterTest_f()
 {
@@ -3035,7 +3055,161 @@ void qvr::menu::listFilterTest_f()
                  as.query.cStr(),
                  M_Autosaves_ShownCount(),
                  static_cast<int>(as.rows.size())));
+        t.windowW = glwidth;
+        t.windowH = glheight;
+        Cbuf_AddText("vr_menu_listfilter_test geom 0\n");
+        return;
+    }
+    // listpanelpos: at each size (flat: the window resized, as a player's drag; VR: the headset's canvas), every
+    // screen's panel in the same place: in the right column, clear of the centre area, the list, its count and
+    // scrollbar, the side columns, below the status box and above the zoom buttons.
+    const int geomCount = vrActive() ? 1 : static_cast<int>(sizeof(geomSizes) / sizeof(geomSizes[0]));
+    if (!strcmp(phase, "geom"))
+    {
+        const int i = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
+        if (i >= geomCount)
+        {
+            if (!vrActive())
+            {
+                Cbuf_AddText(va("vr_d3dbridge_resize %d %d\nwait\nwait\n", t.windowW, t.windowH));
+            }
+            Cbuf_AddText("menu_main\nwait\nvr_menu_listfilter_test geomdone\n");
+            return;
+        }
+        if (!vrActive())
+        {
+            Cbuf_AddText(va("vr_d3dbridge_resize %d %d\nwait\nwait\nwait\n", geomSizes[i].w, geomSizes[i].h));
+        }
+        Cbuf_AddText(va("vr_menu_listfilter_test geomopen %d 0\n", i));
+        return;
+    }
+    if (!strcmp(phase, "geomdone"))
+    {
         finish();
+        return;
+    }
+    const int gi = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
+    const int gs = Cmd_Argc() > 3 ? atoi(Cmd_Argv(3)) : 0;
+    if (!strcmp(phase, "geomopen"))
+    {
+        if (gs == 0 && !vrActive())
+        {
+            check(glwidth == geomSizes[gi].w && glheight == geomSizes[gi].h,
+                  va("the window resized to %d x %d (%d x %d)", geomSizes[gi].w, geomSizes[gi].h, glwidth, glheight));
+        }
+        lv.laidOut = as.laidOut = false;
+        switch (gs)
+        {
+            case 0:
+                Cbuf_AddText("menu_maps\n");
+                break;
+            case 1:
+                Cbuf_AddText("menu_autosaves\n");
+                break;
+            case 2:
+                M_Menu_MapsPick(nullptr, [](const char*) {});
+                break;
+            default: // (a settings page: the VR menus opened first, as the campaigns phase does)
+                Cbuf_AddText(va("menu_vr\nwait\nvr_menu_listfilter_test geompage %d %d\n", gi, gs));
+                return;
+        }
+        Cbuf_AddText(va("wait\nwait\nwait\nvr_menu_listfilter_test geomcheck %d %d\n", gi, gs));
+        return;
+    }
+    if (!strcmp(phase, "geompage"))
+    {
+        openInTree(gs == 3 ? pageIndex(pageCampaigns) : PageMain);
+        Cbuf_AddText(va("wait\nwait\nwait\nvr_menu_listfilter_test geomcheck %d %d\n", gi, gs));
+        return;
+    }
+    if (!strcmp(phase, "geomcheck"))
+    {
+        const bool         list  = gs <= 2;
+        const ListFilter&  lf    = gs == 1 ? as : lv;
+        const FilterLayout f     = list ? lf.layout : filterLayout();
+        const char*        where = geomScreenNames[gs];
+        char               size[32];
+        q_snprintf(size, sizeof(size), vrActive() ? "the headset's canvas" : "%d x %d", glwidth, glheight);
+        check(!list || lf.laidOut, va("%s at %s: its panel laid out (menu %d)", where, size, static_cast<int>(m_state)));
+        // In the canvas's pixels (each menu's canvas spaces its rows its own way: menu y differs, the place on the
+        // panel must not).
+        FilterLayout px = f;
+        {
+            drawtransform_t tr;
+            Draw_GetCanvasTransform(CANVAS_MENU, &tr);
+            float l, tp, r, b;
+            Draw_GetTransformBounds(&tr, &l, &tp, &r, &b);
+            const auto gx = [&](float x) { return (x - l) / (r - l) * static_cast<float>(vid.guiwidth); };
+            const auto gy = [&](float y) { return (y - tp) / (b - tp) * static_cast<float>(vid.guiheight); };
+            px.x0         = gx(f.x0);
+            px.x1         = gx(f.x1);
+            px.top        = gy(f.top);
+            px.bottom     = gy(f.bottom);
+        }
+        if (gs == 0)
+        {
+            t.first = px;
+            Con_Printf("menu_listfilter: panel at %s: %s, pixels x %.0f..%.0f, y %.0f..%.0f of %d x %d\n",
+                       size,
+                       f.shown ? "shown" : "not shown (no room: Ironwail's search)",
+                       px.x0,
+                       px.x1,
+                       px.top,
+                       px.bottom,
+                       vid.guiwidth,
+                       vid.guiheight);
+        }
+        else
+        {
+            const FilterLayout& a = t.first;
+            check(f.shown == a.shown &&
+                      (!f.shown || (za::fabs(px.x0 - a.x0) <= 1.f && za::fabs(px.x1 - a.x1) <= 1.f &&
+                                    za::fabs(px.top - a.top) <= 1.f && za::fabs(px.bottom - a.bottom) <= 1.f)),
+                  va("%s at %s: the panel where Play Custom Map's is (pixels x %.0f..%.0f, y %.0f..%.0f)",
+                     where,
+                     size,
+                     px.x0,
+                     px.x1,
+                     px.top,
+                     px.bottom));
+        }
+        if (f.shown)
+        {
+            float cx0, cx1, cy0, cy1;
+            (void)menuui::contentColumn(cx0, cx1, cy0, cy1);
+            drawtransform_t tr;
+            Draw_GetCanvasTransform(CANVAS_MENU, &tr);
+            float canvasLeft, canvasTop, cr, canvasBottom;
+            Draw_GetTransformBounds(&tr, &canvasLeft, &canvasTop, &cr, &canvasBottom);
+            check(f.x0 >= cx1 + 0.5f && f.x1 <= cr && f.x0 > menuui::toolbarRight(),
+                  va("%s at %s: in the right column (x %.1f..%.1f; centre area to %.1f, canvas to %.1f)",
+                     where,
+                     size,
+                     f.x0,
+                     f.x1,
+                     cx1,
+                     cr));
+            check(f.top >= menuui::statusBottom(cr) && f.bottom <= menuui::zoomButtonsTop(),
+                  va("%s at %s: between the status box (%.1f) and the zoom buttons (%.1f): y %.1f..%.1f",
+                     where,
+                     size,
+                     menuui::statusBottom(cr),
+                     menuui::zoomButtonsTop(),
+                     f.top,
+                     f.bottom));
+            if (list)
+            {
+                check(lf.listRight <= f.x0 - 2.f,
+                      va("%s at %s: clear of the list, its count and scrollbar (to x %.1f)", where, size, lf.listRight));
+            }
+            float      bx0, bx1, by0, by1;
+            const bool beside = menuui::bannerColumnRect(bx0, bx1, by0, by1);
+            check(!beside || !menuui::bannerColumnShown() || bx0 >= f.x1 || bx1 <= f.x0 || by0 >= f.bottom || by1 <= f.top,
+                  va("%s at %s: clear of the banner", where, size));
+        }
+        // (Choose a Map left as it is: the next screen opened over it; Play Custom Map's own list again: M_Menu_Maps)
+        Cbuf_AddText(gs + 1 < geomScreens ? va("vr_menu_listfilter_test geomopen %d %d\n", gi, gs + 1)
+                                          : va("vr_menu_listfilter_test geom %d\n", gi + 1));
     }
 }
 

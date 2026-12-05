@@ -133,15 +133,11 @@ static int M_Autosaves_Visible (void)
 	return q_max (3, (int) (bottom - 8 - M_Autosaves_Top ()) / AUTOSAVES_ROWH);
 }
 
-// The rows' right (menu x): the scrollbar's column, the filter panel right of it where it is shown.
+// The rows' right (menu x): the scrollbar's column, inside the centre area (listpanelpos: the filter panel stands in
+// the right column, out of it).
 static int M_Autosaves_Right (void)
 {
-	drawtransform_t transform;
-	float left, top, right, bottom;
-
-	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
-	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
-	return q_max (264, q_min (AUTOSAVES_MAXRIGHT, (int) right - 4 - (autosavesmenu.death ? 0 : VR_ListFilterReserve ())));
+	return q_max (264, q_min (AUTOSAVES_MAXRIGHT, VR_MenuContentRight ()));
 }
 
 // The scrollbar's list (M_List_*: 8 units a step, a row 4 of them).
@@ -298,7 +294,7 @@ void M_Autosaves_Draw (void)
 			M_List_DrawScrollbar (&list, right - 4, rowstop);
 		}
 		if (!autosavesmenu.death)
-			VR_ListFilterDraw (VR_LISTFILTER_AUTOSAVES, (float) (right + 4), (float) titley, (float) (rowstop + visible * AUTOSAVES_ROWH));
+			VR_ListFilterDraw (VR_LISTFILTER_AUTOSAVES, (float) (right + 4)); // (as every screen's: filterPanelPlace)
 	}
 }
 

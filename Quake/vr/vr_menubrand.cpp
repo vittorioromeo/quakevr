@@ -227,6 +227,30 @@ extern "C" void VR_MenuBrandPreload()
 // version box is shorter, or narrower where the menu reaches nearer: menu::contentRightBelow), kept between them. Where
 // that leaves less than columnMinHeight: under the corner's buttons in their column (or, where they are only icons, in
 // the panel's margin left of the menus), as before.
+// The banner at the right edge at its full size, before the menu's content narrows it (the same on every menu: the
+// filter panel keeps clear of it, listpanelpos), in the menu canvas's coordinates; false: no banner image.
+bool qvr::menuui::bannerColumnNominal(float& x0, float& x1, float& y0, float& y1)
+{
+    if (!bannerPic())
+    {
+        return false;
+    }
+    drawtransform_t t;
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    float left, top, right, bottom;
+    Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
+    const float k          = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
+    const float spanTop    = za::fmax(top, qvr::menuui::statusBottom(1e9f)) + columnGap / k;
+    const float spanBottom = za::fmin(bottom, qvr::menuui::zoomButtonsTop()) - columnGap / k;
+    const float height     = za::fmin(columnHeight, (spanBottom - spanTop) * k); // (as VR_MenuDrawBannerColumn's)
+    const float mid        = (top + bottom) * 0.5f;
+    x1                     = right - columnGap;
+    x0                     = x1 - height * bannerAspect();
+    y0                     = za::fmin(za::fmax(mid - height * 0.5f / k, spanTop), spanBottom - height / k);
+    y1                     = y0 + height / k;
+    return height >= columnMinHeight;
+}
+
 extern "C" void VR_MenuDrawBannerColumn()
 {
     if (!qvr::menuui::active() || glcanvas.type != CANVAS_MENU)
