@@ -4571,7 +4571,16 @@ QVR_CVAR(vr_debug_body_collide, "0", CVAR_NONE)      // 1: print each hand's dra
 QVR_CVAR(vr_debug_grasp, "0", CVAR_NONE)               // print each grasp solve (1), and each finger's stops (2)
 QVR_CVAR(vr_debug_grasp_trace, "0", CVAR_NONE)         // write the drawn hand's joints every frame to grasp_trace.txt in the game folder: 1 the main hand, 2 the off hand, 3 both
 QVR_CVAR(vr_jobs_threads, "0", CVAR_NONE)             // the game's thread pool (vr_jobs.hpp): its workers (0: the hardware's threads less one, at most 31); changed, the pool is made again
-QVR_CVAR(vr_jobs_parallel, "1", CVAR_NONE)            // parallelFor (the grasp solve, the liquids' volume, the occlusion bakes) split between the pool's threads; 0: the calling thread runs every chunk (the single-threaded reference: the same results)
+// zancleup: how long (microseconds) a pool worker that ran out of jobs keeps polling for the next before it sleeps (at
+// most 2 at once: Zancle's ThreadPool::setWorkerSpin): a sooner start for the next parallelFor of a frame, at the cost of
+// a busy core meanwhile; 0: they sleep at once (as before Zancle #58). Off on Quest standalone (power; untested there).
+#ifdef __ANDROID__
+#define QVR_JOBS_SPIN_DEFAULT "0"
+#else
+#define QVR_JOBS_SPIN_DEFAULT "50"
+#endif
+QVR_CVAR(vr_jobs_spin, QVR_JOBS_SPIN_DEFAULT, CVAR_NONE)
+QVR_CVAR(vr_jobs_parallel, "1", CVAR_NONE)          // parallelFor (the grasp solve, the liquids' volume, the occlusion bakes) split between the pool's threads; 0: the calling thread runs every chunk (the single-threaded reference: the same results)
 // Reloading (docs/vr-port/RELOAD.md): 0 off (the guns fire from the reserve); 1 a gun held at any holster reloads, 2 at
 // the hip holsters (manual-simple); 3 manual-immersive (shipped; vr_cfg_version 97 gives it to configs with the old default
 // 2): the guns that load by hand (the shotgun so far) take rounds from the ammo pouch on the front of the belt, held in the
