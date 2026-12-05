@@ -3552,7 +3552,7 @@ QVR_TUNABLE(vr_grass_bend_projectile, "20") // units: a rocket, grenade, nail or
 QVR_TUNABLE(vr_grass_recover, "1.8") // s: the grass something walked through takes to stand up again (its wake)
 QVR_TUNABLE(vr_grass_spring, "0.1") // springiness standing up again after a wake or a blast: the overshoot's share (0: eases back, 1: wobbles past upright)
 QVR_TUNABLE(vr_grass_bend_root, "0.75") // the push's share at a blade's root: it leans over from the ground, the rest curving on up to the tip (0: only the tip droops)
-QVR_TUNABLE(vr_grass_crush, "60") // degrees from upright a blade lies under something on it (you, a monster, a crate, a body), splayed out of its tuft (0: no crush; at most 88)
+QVR_TUNABLE(vr_grass_crush, "75") // degrees from upright a blade lies under something on it (you, a monster, a crate, a body), splayed out of its tuft (0: no crush; at most 88)
 QVR_TUNABLE(vr_grass_crush_radius, "1") // what a body crushes under it, times its half width (you: 16 units), with a falloff at its edge
 QVR_TUNABLE(vr_grass_foot, "9") // units: the crush under each foot of a walker (you, monsters: two feet, a dog four; times its size over a player's, and vr_grass_crush_radius)
 QVR_TUNABLE(vr_grass_body, "10") // units: crouched or lying, your body's crush on the grass: circles this big under you, a row of them back from your head lying flat (times vr_grass_crush_radius)
