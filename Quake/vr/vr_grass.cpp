@@ -49,6 +49,7 @@
 #include "vr_grassmarks.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
+#include "vr_lighting.hpp"
 #include "vr_main.hpp"
 #include "vr_physsound.hpp"
 #include "vr_mem.hpp"
@@ -142,7 +143,9 @@ struct alignas(16) GrassUbo
     glm::vec4 map0{0.f};    // the bend map (vr_grassbend.cpp): x: texel size, y: texels across, zw: its centre cell
     glm::vec4 map1{0.f};    // x, y: its bends fade out between these distances from its centre, z: spring, w: shown
     glm::vec4 dlightPosRad[GRASS_MAX_DLIGHTS]{};
-    glm::vec4 dlightColor[GRASS_MAX_DLIGHTS]{};
+    glm::vec4 dlightColor[GRASS_MAX_DLIGHTS]{};  // w: the share its shadow lets through
+    glm::vec4 dlightSpot[GRASS_MAX_DLIGHTS]{};   // gpulight_t's spot (VR_DlightShadow; zero: a point light)
+    glm::vec4 dlightShadow[GRASS_MAX_DLIGHTS]{}; // its shadow tile: xy origin, z size (0: none), w a spot's spread
 };
 
 struct Impulse
@@ -1902,8 +1905,15 @@ void updateFrameUbo()
         {
             continue;
         }
+        // Its cone and shadow as the world gets them (a spot light, the flashlight, lights only its cone)
+        gpulight_t gpu{};
+        VR_DlightShadow(i, &gpu);
         ubo.dlightPosRad[dlCount] = glm::vec4{p, dl.radius};
-        ubo.dlightColor[dlCount]  = glm::vec4{dl.color[0], dl.color[1], dl.color[2], 0.f};
+        ubo.dlightColor[dlCount]  = glm::vec4{dl.color[0], dl.color[1], dl.color[2], gpu.shadow2[1]};
+        ubo.dlightSpot[dlCount]   = glm::vec4{gpu.spot[0], gpu.spot[1], gpu.spot[2], gpu.spot[3]};
+        ubo.dlightShadow[dlCount] = lighting::shadowAtlasTexture() != 0
+                                        ? glm::vec4{gpu.shadow[0], gpu.shadow[1], gpu.shadow[2], gpu.shadow2[0]}
+                                        : glm::vec4{0.f};
         ++dlCount;
     }
     ubo.params2.x = static_cast<float>(dlCount);
@@ -4372,6 +4382,10 @@ void draw()
     if (bendmap::texture() != 0)
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
+    }
+    if (lighting::shadowAtlasTexture() != 0)
+    {
+        GL_BindNative(GL_TEXTURE4, GL_TEXTURE_2D, lighting::shadowAtlasTexture()); // (ShadowAtlas: the lights' shadows)
     }
     // The blades as 4 instanced vertex attributes (GLES 3.0 / Quest safe: no storage buffer in a vertex shader); the
     // blade's shape from gl_VertexID. Each chunk's attributes point at its first blade.
