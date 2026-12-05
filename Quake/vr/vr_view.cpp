@@ -98,6 +98,7 @@
 #include "vr_shock.hpp"
 #include "vr_sightalign.hpp"
 #include "vr_smoulder.hpp"
+#include "vr_amb_fx.hpp"
 #include "vr_stereo.hpp"
 #include "vr_text3d.hpp"
 #include "vr_touch.hpp"
@@ -138,6 +139,7 @@
 #include "vr_goresound.hpp"
 #include "vr_grasssound.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_amb_webs.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_meleehud.hpp"
@@ -7988,7 +7990,9 @@ extern "C" void VR_SetupViewEntities()
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
         grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
+        ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
         grass::grasshands::frame(s, entities().weapon); // your hands bending the grass (vr_grasshands.cpp)
+        ambwebs::handsFrame(s.valid, s.pos[0], s.pos[1]); // your hands tearing cobwebs, scattering flies (vr_amb_webs.cpp)
     }
 
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.

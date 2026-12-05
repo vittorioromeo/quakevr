@@ -1,0 +1,8 @@
+# ambshafts_sky_e1m4: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Light shafts and dust under a sky opening: e1m4's courtyard
+map e1m4
+god
+cmd vr_amb_shafts 2
+cmd vr_amb_motes 2
+cmd vr_amb_shafts_goto sky 0
+hint A slanted beam of light comes down from the sky opening to the floor, soft at its edges, with slow drifting dust in it; walk through it: it fades round you instead of popping. Light Shafts and Dust Motes are on Options > Display and Graphics > Ambient.

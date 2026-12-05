@@ -37,6 +37,12 @@ extern cvar_t vr_ao_cache;
 extern cvar_t vr_ambient_light;
 extern cvar_t vr_anim_surface;
 extern cvar_t vr_alpha_coverage;
+extern cvar_t vr_amb_shafts;
+extern cvar_t vr_amb_motes;
+extern cvar_t vr_amb_webs;
+extern cvar_t vr_amb_flies;
+extern cvar_t vr_amb_webs_show;
+extern cvar_t vr_amb_flies_show;
 extern cvar_t vr_air_supply;
 extern cvar_t vr_ad_widowmaker_motor;
 extern cvar_t vr_ad_widowmaker_spin_at;
@@ -94,5 +100,8 @@ extern cvar_t vr_ai_prop_push;
 extern cvar_t vr_anim_smooth_tension;
 extern cvar_t vr_anim_smooth_rig;
 extern cvar_t vr_anim_smooth_rebuild;
+extern cvar_t vr_amb_embers;
+extern cvar_t vr_amb_steam;
+extern cvar_t vr_amb_drips;
 
 } // namespace qvr

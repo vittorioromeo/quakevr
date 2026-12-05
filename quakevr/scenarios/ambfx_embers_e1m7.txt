@@ -1,0 +1,7 @@
+# ambfx_embers_e1m7: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Embers rising off e1m7's lava and its torches
+map e1m7
+god
+cvar vr_amb_embers 2
+cmd vr_amb_goto embers
+hint You float (noclip) over a lava pit: glowing embers rise off it, wander, dim and shrink as they cool, drifting with the air. Then try Debug > Embers, Steam and Drips > Go to a Torch's Embers. Tune: Options > Display and Graphics > Embers (Low/Medium/High), Debug > Tunables > Graphics > Ambient > Embers.

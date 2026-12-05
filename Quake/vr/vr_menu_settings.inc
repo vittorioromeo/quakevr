@@ -914,6 +914,27 @@ int aaRowsState()
             .help("The grass near a light casts its shadow onto the floor, other blades and monsters. Flashlight: your "
                   "flashlight's only. All Lights (experimental): rockets, explosions and every other light that casts "
                   "shadows too, the few nearest you. Costs GPU: an extra pass of the grass for each light."),
+        // (ambient life effects, his request 2026-12-05: one row each, Off / Low / Medium / High)
+        header("Ambient"),
+        mossRow(),
+        ambfxRow(0), // embers, steam, drips (ambfx: vr_amb_fx.cpp)
+        ambfxRow(1),
+        ambfxRow(2),
+        cycle("Light Shafts", vr_amb_shafts, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("Visible beams of light in the air under skylights and windows. Medium: also glows round torches and "
+                  "flames, cones under spot lights and a haze over lava; High: also round shots and explosions, and "
+                  "farther off. Off on the Quest as shipped. More: Debug > Tunables > Graphics > Ambient."),
+        cycle("Dust Motes", vr_amb_motes, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("Tiny specks of dust drifting in the light (the shafts, your torch's beam, round lamps), grey ash near "
+                  "fire and lava and after explosions. Low, Medium, High: more of them. Off on the Quest as shipped."),
+        // (ambwebs: their details in Debug > Tunables > Graphics > Ambient)
+        cycle("Cobwebs", vr_amb_webs, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("Faint cobwebs in dark corners, door frames and between close beams on old stone and wood; they "
+                  "catch your torch's light, tear when you, a monster or a shot goes through and burn in fire. Low: "
+                  "fewer, simpler; High: more, smoother. Low on the Quest as shipped."),
+        cycle("Flies", vr_amb_flies, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("A small swarm of flies buzzing round corpses and gibs a few seconds after they come to rest; they "
+                  "scatter when something moves near and settle again. Low: 4 swarms at most; Medium 8; High 16."),
         row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }
@@ -928,6 +949,17 @@ int aaRowsState()
             "3D grass blades on mossy and grassy floors (kelp under water) that bend round you, monsters, wind and "
             "blasts. Low: simple blades; Medium: curved; High: smoother curves. Off on the Quest as shipped. More: "
             "Advanced Settings > Graphics > Grass.");
+}
+
+// Hanging Moss (ambmoss, vr_amb_moss.cpp): Off / Low / Medium / High on vr_moss; its details on Debug > Tunables >
+// Graphics > Ambient > Moss.
+[[nodiscard]] Item mossRow()
+{
+    return cycle("Hanging Moss", vr_moss, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+        .help(
+            "Strands of moss and roots hanging under ledges, ceilings, arches and beams of rock, brick, wood and "
+            "dirt. They sway in the wind, part round you and monsters, a blade cuts them and fire burns them. Low, "
+            "Medium, High: more of them, longer, farther. Off on the Quest as shipped.");
 }
 
 [[nodiscard]] za::Vector<Item> grassDetailRows()
@@ -1218,6 +1250,32 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
         classic("OPT_RECOIL").flatOnly().help("Firing kicks the view up: off, at once (Quake's) or smoothed."),
         // (flatscale: Desktop Render Scale is gone: Scaling's Render Scale, with Upscaling Nearest for its pixelated look)
     };
+}
+
+// Embers, Steam, Drips (ambfx, vr_amb_fx.cpp; his words 2026-12-05: "highly customizable and toggleable"): one
+// Off/Low/Medium/High row each in the Ambient group; the fine tunables under Debug > Tunables > Graphics > Ambient, the
+// tools under Debug > Ambient > Embers, Steam and Drips.
+[[nodiscard]] Item ambfxRow(int which)
+{
+    const za::Vector<Choice> levels{{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}};
+    if (which == 0)
+    {
+        return cycle("Embers", vr_amb_embers, levels)
+            .help(
+                "Glowing embers rising off lava, torches' flames and burning bodies, drifting and cooling as they go. "
+                "Low: fewer and nearer; High: more and farther.");
+    }
+    if (which == 1)
+    {
+        return cycle("Steam", vr_amb_steam, levels)
+            .help(
+                "Soft steam puffing out of grates and vents now and then, and thin wisps off slime. Off on the Quest "
+                "as shipped (big soft puffs cost its graphics).");
+    }
+    return cycle("Drips", vr_amb_drips, levels)
+        .help(
+            "Drops falling from damp ceilings and ceilings over water, splashing (a ripple on water) with a quiet "
+            "drip heard. Its volume: Debug > Tunables > Sound > Drips.");
 }
 
 // (Quake's own renderer's choices, menumerge: Dynamic Lights is Lighting's row (grassmenu); the rest are niche,

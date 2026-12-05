@@ -9,6 +9,7 @@
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_particles.hpp"
+#include "vr_amb_webs.hpp"
 #include "vr_tracy.h"
 #include "vr_units.hpp"
 #include <glm/vec2.hpp>
@@ -53,6 +54,7 @@
 #include "vr_lines.hpp"
 #include "vr_mem.hpp"
 #include "vr_text3d.hpp"
+#include "vr_amb_shafts.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_lootbeams.hpp"
@@ -2295,6 +2297,7 @@ void logFrame(const gfx::ParticleSplit& split, const int viewport[4], bool half)
 // against the scene.
 extern "C" void VR_DrawSceneTranslucent()
 {
+    qvr::ambwebs::drawTranslucent(); // the cobwebs and the flies (vr_amb_webs.cpp, vr_amb_flies.cpp)
     QVR_GPU_PROFILE("vr particles");
     using namespace qvr;
     using namespace qvr::particles;
@@ -2391,6 +2394,7 @@ extern "C" void VR_DrawSceneTranslucent()
 
     text3d::drawTranslucent();      // the floating texts, the wrist log (vr_text3d.cpp)
     flashlight::drawTranslucent();  // the flashlight's visible beam (vr_flashlight.cpp)
+    ambshafts::drawTranslucent();   // light shafts, glows and dust motes (vr_amb_shafts.cpp)
     weaponfx::drawTranslucent();    // the bullet tracers (vr_weaponfx.cpp)
     lootbeams::drawTranslucent();   // the pillars of light over loot lying about (vr_lootbeams.cpp)
     muzzlewisps::drawTranslucent(); // the smoke wisps off your guns' barrels after firing (vr_muzzlewisps.cpp)

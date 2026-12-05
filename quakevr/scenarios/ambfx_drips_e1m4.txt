@@ -1,0 +1,7 @@
+# ambfx_drips_e1m4: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Drips off e1m4's damp rock ceilings
+map e1m4
+god
+cvar vr_amb_drips 2
+cmd vr_amb_goto drips
+hint You float (noclip) by a dripping ceiling: drops fall every few seconds, splash in tiny specks where they land (a ripple on water) and are heard: a plink into water, a tap on stone. Tune: Options > Display and Graphics > Drips, Debug > Tunables > Graphics > Ambient > Drips and Sound > Drips.

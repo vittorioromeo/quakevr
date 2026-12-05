@@ -2190,6 +2190,12 @@ QVR_TUNABLE(vr_flat_press_open, "1") // how open the hand is, 0..1 (1: the finge
 QVR_TUNABLE(vr_flat_press_off, "1") // 1: the main hand busy, the off hand presses; 0: the main hand only
 QVR_TUNABLE(vr_flat_press_2h, "1") // 1: a weapon held in both hands, its grip's hand lets go of it and presses; 0 not
 QVR_TUNABLE(vr_flat_press_hand_only, "1") // 1: a button a hand reaches for is pressed by the hand alone (the body's touch waits); 0: the body's touch too
+QVR_TUNABLE(vr_flat_press_center, "1") // 1: the palm aimed at the button face's middle (an automatic correction under the offsets); 0: at the face's point nearest the shoulder
+QVR_TUNABLE(vr_flat_press_center_max, "16") // units the automatic correction moves the palm along the face (left/right/up/down) at most
+QVR_TUNABLE(vr_flat_press_cross, "4") // units the reaching hand may go past the body's middle (the arm's IK kept sane), at most
+QVR_TUNABLE(vr_flat_press_switch_margin, "6") // degrees nearer the view's middle another button must be to take the hand from the one it has (hysteresis)
+QVR_TUNABLE(vr_flat_press_switch_time, "0.15") // seconds the hand takes from one button to the next
+QVR_TUNABLE(vr_flat_regrip_wait, "0.3") // seconds at most a hand's pose (button, panel, force grab, throw guide, swim) waits on its way out while a two-handed grip takes the hand back under it (it then goes straight to the grip); 0: no wait; below 0: the old way (out to the side first, then the grip)
 // Flatscreen > Front Kick (vr_flatkick.cpp, the game's VR_FlatKick in vr_melee_bash.cpp; flatkick, his words 2026-12-01:
 // "Make every aspect of the feature customizable/tunable, including timing for the various parts of the animation and
 // the effect on the camera and other limbs"). The parts' times and curves, the leg, the trunk, the hands, the view, the
@@ -3669,6 +3675,129 @@ QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the 
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)
+// Ambient life: embers, steam, drips (ambfx, vr_amb_fx.cpp; the rows: Options > Display and Graphics > Ambient)
+QVR_TUNABLE(vr_amb_ember_lava, "1") // embers off lava tops (1 on)
+QVR_TUNABLE(vr_amb_ember_flames, "1") // embers off the torches' and braziers' flame models (1 on)
+QVR_TUNABLE(vr_amb_ember_bodies, "1") // embers off burning bodies (vr_smoulder's fires; 1 on)
+QVR_TUNABLE(vr_amb_ember_rate, "0.6") // embers a second from each lava source at Medium
+QVR_TUNABLE(vr_amb_ember_spacing, "80") // units between lava ember sources (their grid; read at the map's load)
+QVR_TUNABLE(vr_amb_ember_flame_rate, "1.2") // embers a second off a flame at Medium
+QVR_TUNABLE(vr_amb_ember_body_rate, "5") // embers a second off a burning body at Medium
+QVR_TUNABLE(vr_amb_ember_life, "2.2") // seconds an ember glows on average (it cools: dims and shrinks)
+QVR_TUNABLE(vr_amb_ember_size, "1.2") // an ember's size (particle scale)
+QVR_TUNABLE(vr_amb_ember_rise, "22") // units/s an ember rises at (its buoyancy)
+QVR_TUNABLE(vr_amb_ember_bright, "1") // an ember's glow at its hottest (0..1)
+QVR_TUNABLE(vr_amb_ember_hue, "0.4") // 0 deep red .. 1 yellow-white
+QVR_TUNABLE(vr_amb_ember_distance, "1400") // units: embers are made within this of you at High (Low 0.6x, Medium 0.8x)
+QVR_TUNABLE(vr_amb_steam_grates, "1") // steam out of grate and vent floors (1 on)
+QVR_TUNABLE(vr_amb_steam_slime, "1") // steam wisping off slime (1 on)
+QVR_TUNABLE(vr_amb_steam_rate, "5") // puffs a second from a venting grate at Medium
+QVR_TUNABLE(vr_amb_steam_on, "2.5") // seconds a grate vents for (on average)
+QVR_TUNABLE(vr_amb_steam_off, "7") // seconds a grate is quiet between bursts (on average)
+QVR_TUNABLE(vr_amb_steam_spacing, "112") // units between grate steam sources (their grid; read at the map's load)
+QVR_TUNABLE(vr_amb_steam_keep, "0.35") // the share of grate grid points that vent (read at the map's load)
+QVR_TUNABLE(vr_amb_steam_slime_rate, "0.6") // wisps a second off each slime source at Medium
+QVR_TUNABLE(vr_amb_steam_slime_spacing, "176") // units between slime steam sources (read at the map's load)
+QVR_TUNABLE(vr_amb_steam_alpha, "0.3") // a puff's opacity at its thickest
+QVR_TUNABLE(vr_amb_steam_size, "5") // a puff's size as it leaves (particle scale)
+QVR_TUNABLE(vr_amb_steam_grow, "5") // how fast a puff spreads (scale a second)
+QVR_TUNABLE(vr_amb_steam_life, "3") // seconds a puff lasts on average
+QVR_TUNABLE(vr_amb_steam_rise, "16") // units/s a puff rises at
+QVR_TUNABLE(vr_amb_steam_distance, "1100") // units: steam is made within this of you at High (Low 0.6x, Medium 0.8x)
+QVR_TUNABLE(vr_amb_drip_damp, "1") // drips off damp ceilings (rock, swamp, cave, moss... textures; 1 on)
+QVR_TUNABLE(vr_amb_drip_water, "1") // drips off other ceilings over water or slime (1 on)
+QVR_TUNABLE(vr_amb_drip_interval, "6") // seconds between a source's drops on average at Medium
+QVR_TUNABLE(vr_amb_drip_spacing, "96") // units between drip sources (their grid; read at the map's load)
+QVR_TUNABLE(vr_amb_drip_over_water, "0.4") // the share of non-damp ceiling points over a liquid that drip (read at the map's load)
+QVR_TUNABLE(vr_amb_drip_max_fall, "768") // units: a ceiling higher than this over the floor doesn't drip (read at the map's load)
+QVR_TUNABLE(vr_amb_drip_size, "0.6") // a drop's size (particle scale)
+QVR_TUNABLE(vr_amb_drip_ripple, "0.35") // a drop into water: its ripple's strength (0 none)
+QVR_TUNABLE(vr_amb_drip_distance, "900") // units: drops fall within this of you at High (Low 0.6x, Medium 0.8x)
+QVR_TUNABLE(vr_amb_drip_volume, "0.3") // a drop's drip sound's volume (0 silent)
+QVR_TUNABLE(vr_amb_drip_sound_gap, "0.35") // seconds between two drip sounds at least
+QVR_TUNABLE(vr_amb_drip_sound_distance, "500") // units: drops landing farther than this are not heard
+QVR_TUNABLE(vr_amb_wind, "8") // units/s: the air's drift carrying embers and steam (the grass wind's direction, slow gusts)
+QVR_TUNABLE(vr_amb_budget, "64") // an effect's particles made a frame at most
+QVR_TUNABLE(vr_amb_webs_density, "1") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
+QVR_TUNABLE(vr_amb_webs_size, "1") // cobwebs: their size, times (a corner web about 20..44 units along each wall)
+QVR_TUNABLE(vr_amb_webs_alpha, "0.6") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
+QVR_TUNABLE(vr_amb_webs_bright, "1.2") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
+QVR_TUNABLE(vr_amb_webs_dark, "0.55") // cobwebs: the brightest a spot's baked light may be (1: Quake's normal full light) for a web on a clean metal or tech wall; old stone, wood and brick take up to twice it
+QVR_TUNABLE(vr_amb_webs_distance, "1100") // units: webs drawn this far (faded over the last fifth)
+QVR_TUNABLE(vr_amb_webs_spacing, "72") // units: the least distance between two webs
+QVR_TUNABLE(vr_amb_webs_corners, "1") // cobwebs in corners where two walls meet a ceiling (0 off)
+QVR_TUNABLE(vr_amb_webs_doors, "1") // cobwebs in the upper corners of door frames and openings (0 off)
+QVR_TUNABLE(vr_amb_webs_beams, "1") // cobwebs hung between close beams (or a narrow gap under a ceiling) (0 off)
+QVR_TUNABLE(vr_amb_webs_sway, "1") // cobwebs: their slow drift in the air, times (0 still)
+QVR_TUNABLE(vr_amb_webs_tear, "1") // cobwebs: you, monsters and shots passing through tear them (0: nothing tears them)
+QVR_TUNABLE(vr_amb_webs_hole, "0.45") // cobwebs: the hole a pass tears, as a share of the web's size (plus the passer's size)
+QVR_TUNABLE(vr_amb_webs_flutter, "2.5") // s: torn pieces flutter this long, then hang still
+QVR_TUNABLE(vr_amb_webs_burn, "120") // units: an explosion burns the webs this near it; flames (a burning body, a torch, a fireball) burn those within a third of it
+QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
+QVR_TUNABLE(vr_amb_flies_count, "1") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
+QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
+QVR_TUNABLE(vr_amb_flies_size, "0.45") // units: a fly's size (a dark speck)
+QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
+QVR_TUNABLE(vr_amb_flies_speed, "1") // flies: how fast they buzz about, times
+QVR_TUNABLE(vr_amb_flies_scatter, "56") // units: something moving this near a swarm's body (you, your hands, a monster, a shot), or the body hit, scatters its flies
+QVR_TUNABLE(vr_amb_flies_settle, "4") // s: scattered flies come back and settle again after this
+QVR_TUNABLE(vr_amb_flies_near, "10") // units: flies never come nearer your eyes than this (they veer off)
+QVR_TUNABLE(vr_amb_flies_distance, "900") // units: swarms this far are drawn (and heard nearer)
+QVR_TUNABLE(vr_amb_flies_volume, "0.22") // flies: their buzz's volume (0 silent)
+QVR_TUNABLE(vr_amb_flies_gibs, "1") // flies come to gibs and heads too (0: corpses only)
+QVR_TUNABLE(vr_amb_shafts_bright, "1") // light shafts (vr_amb_shafts.cpp): every shaft and glow times this
+QVR_TUNABLE(vr_amb_shafts_sky, "1") // 1: shafts under the sky's openings (skylights, windows)
+QVR_TUNABLE(vr_amb_shafts_static, "1") // 1: glows round torches and flames, cones under the map's spot lights (Medium and High)
+QVR_TUNABLE(vr_amb_shafts_lava, "1") // 1: a glowing haze over lava (Medium and High)
+QVR_TUNABLE(vr_amb_shafts_lamps, "0") // 1: glows round the map's plain bright light entities too (unseen lamps: off as shipped)
+QVR_TUNABLE(vr_amb_shafts_dlights, "1") // 1: glows round dynamic lights: shots, flashes, explosions (High only)
+QVR_TUNABLE(vr_amb_shafts_length, "448") // units: a sky shaft reaches at most this far (it stops where the world does)
+QVR_TUNABLE(vr_amb_shafts_sky_bright, "0.12") // a sky shaft's strength
+QVR_TUNABLE(vr_amb_shafts_slant, "0.3") // how far the sky's shafts lean from straight down (the sun's tilt: 0 straight down)
+QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (the sun's yaw)
+QVR_TUNABLE(vr_amb_shafts_max_area, "40000") // square units: a sky opening larger than this (an open courtyard's sky) has no shaft
+QVR_TUNABLE(vr_amb_shafts_tint, "0.6") // 0..1: a sky shaft's colour and strength taken from the floor light it lands on (1 all, 0 none)
+QVR_TUNABLE(vr_amb_shafts_noise, "0.55") // 0..1: drifting dust in the shafts (0 smooth)
+QVR_TUNABLE(vr_amb_shafts_scroll, "10") // units/s: how fast the dust in the shafts drifts
+QVR_TUNABLE(vr_amb_shafts_soft, "24") // units: a shaft fades out this close in front of what it meets (no hard line)
+QVR_TUNABLE(vr_amb_shafts_halo, "1") // a glow's size times this
+QVR_TUNABLE(vr_amb_shafts_halo_bright, "0.16") // a torch's or flame's glow strength (a dynamic light's, a lamp's: this too)
+QVR_TUNABLE(vr_amb_shafts_spot_bright, "0.12") // a spot light's cone strength
+QVR_TUNABLE(vr_amb_shafts_lava_bright, "0.1") // the haze over lava's strength
+QVR_TUNABLE(vr_amb_shafts_distance, "1") // the distance shafts are drawn to (the level's) times this
+QVR_TUNABLE(vr_amb_shafts_dither, "1") // 0..1: a fine dither on the shafts against banding in dark rooms
+QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
+QVR_TUNABLE(vr_amb_motes_size, "0.3") // units: a mote's half size (ash twice this)
+QVR_TUNABLE(vr_amb_motes_bright, "1") // how brightly the motes catch the light
+QVR_TUNABLE(vr_amb_motes_speed, "1") // how fast they drift (with the grass's wind, Grass Wind)
+QVR_TUNABLE(vr_amb_motes_twinkle, "0.6") // 0..1: how much a mote glints as it turns
+QVR_TUNABLE(vr_amb_motes_flashlight, "1") // 1: dust motes in your torch's beam
+QVR_TUNABLE(vr_amb_motes_ash, "1") // 1: grey ash flakes near torches, flames, lava and after explosions
+QVR_TUNABLE(vr_amb_motes_ash_share, "0.45") // 0..1: of the motes near fire, this share is ash
+QVR_TUNABLE(vr_amb_motes_ash_life, "14") // seconds: ash hangs this long where an explosion was
+QVR_TUNABLE(vr_amb_motes_distance, "700") // units: no motes farther than this from you
+QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
+QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
+QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)
+QVR_TUNABLE(vr_moss_spacing, "14") // units between clumps along a lip at density 1 (before the clumps left out)
+QVR_TUNABLE(vr_moss_edge, "28") // units in from a lip the clumps grow (most near it)
+QVR_TUNABLE(vr_moss_inner, "0.05") // clumps across a ceiling away from its lips, a share of a lip's
+QVR_TUNABLE(vr_moss_roots, "1") // roots' share, times the texture's (dirt and rock mostly roots, brick and stone mostly moss)
+QVR_TUNABLE(vr_moss_width, "0.9") // units: a strand's half width at its root
+QVR_TUNABLE(vr_moss_green, "0.6") // 0..1: moss coloured toward a dark moss green (0: the face's own colour)
+QVR_TUNABLE(vr_moss_bright, "1") // brightness, times
+QVR_TUNABLE(vr_moss_texel, "1.5") // units: its texels' size (Quake's chunky look; 0 smooth)
+QVR_TUNABLE(vr_moss_sway, "1") // the wind's sway, times the grass's wind (Grass Wind)
+QVR_TUNABLE(vr_moss_push, "1") // how far bodies push it aside, times
+QVR_TUNABLE(vr_moss_push_you, "16") // units: your body's push round it (monsters: their size's)
+QVR_TUNABLE(vr_moss_push_hand, "1") // your hands' and what they hold: times the grass's hand radius (vr_grass_hand_radius)
+QVR_TUNABLE(vr_moss_cut, "1") // 1: a blade swung through a strand cuts it (the piece falls)
+QVR_TUNABLE(vr_moss_cut_speed, "80") // units/s: a blade moving slower than this pushes the strands, faster cuts them
+QVR_TUNABLE(vr_moss_burn, "1") // 1: explosions and flames burn the strands near them (the burn stays)
+QVR_TUNABLE(vr_moss_burn_blast, "110") // units: an explosion burns the strands this near it
+QVR_TUNABLE(vr_moss_burn_flame, "28") // units: a flame (burning bodies and crates, torches, fireballs) burns the strands this near its top
+QVR_TUNABLE(vr_moss_budget, "1") // ms a frame the strands may take to grow round you as you move (the chunks nearest you at once)
+QVR_TUNABLE(vr_moss_chunk_max, "6000") // strands a 256-unit chunk holds at most
 
 // Graphics > Recording - Spectator Camera (specthird, his note vrtesthall_2026-12-05_02-56-57)
 QVR_TUNABLE(vr_spectator_third_probe, "8") // units: third person: the spectator camera keeps this far off walls (its sweep's ball)

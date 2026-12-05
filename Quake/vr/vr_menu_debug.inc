@@ -54,6 +54,9 @@
         open("Grass", pageIndex(pageDebugGrass))
             .help("The grass's tools: Texture Marks (the texture you aim at: grass, grout weeds or nothing), go to it, "
                   "its mask, info, traces and tests."),
+        open("Ambient", pageIndex(pageDebugAmbient))
+            .help("The ambient effects' tools: hanging moss (info, go to, texture marks, tests); cobwebs and flies "
+                  "(where they are, go to one, tear or burn it, tests)."),
         open("Logging", pageIndex(pageDebugLogging))
             .help("Printed as it happens: shots and damage, throws, climbing, swimming, the hook, wounds, physics; trace files."),
         open("Profiling and Memory", pageIndex(pageDebugProfiling))
@@ -523,6 +526,33 @@ za::Vector<Item> pageDebugViews()
     };
 }
 
+// Debug > Ambient > Embers, Steam and Drips (ambfx, vr_amb_fx.cpp): the sources found on this map, the last frame's work, the goto
+// rows and the test. (An "Ambient" debug page of its own for each effect would be three near-empty pages: one here.)
+za::Vector<Item> pageDebugAmbientFx()
+{
+    return {
+        info(ambfx::embersLine),
+        info(ambfx::steamLine),
+        info(ambfx::dripsLine),
+        info(ambfx::scanLine),
+        command("Print Info", "vr_amb_info")
+            .help("vr_amb_info: this map's ember, steam and drip sources, the scan's time and memory, its hash (the same "
+                  "on every machine), the last frame's work and the particles, drops and sounds made since."),
+        command("Go to Lava Embers", "vr_amb_goto embers")
+            .help("vr_amb_goto embers: you float (noclip) looking at the nearest lava ember source."),
+        command("Go to a Torch's Embers", "vr_amb_goto flame 0")
+            .help("vr_amb_goto flame 0: you float looking at the map's first torch flame."),
+        command("Go to Grate Steam", "vr_amb_goto steam")
+            .help("vr_amb_goto steam: you float looking at the nearest venting grate (it puffs now and then)."),
+        command("Go to Slime Steam", "vr_amb_goto slime").help("vr_amb_goto slime: you float looking at the nearest slime wisps."),
+        command("Go to Drips", "vr_amb_goto drips")
+            .help("vr_amb_goto drips: you float looking at the nearest dripping ceiling and where its drops land."),
+        command("Ambient Effects Test", "vr_amb_fx_test")
+            .help("vr_amb_fx_test: loads e1m7, e1m1 and e1m4; each effect's sources found (the same hash on a second scan), "
+                  "particles made at Medium, none Off, drops landing and heard. Its verdict in the console."),
+    };
+}
+
 // Debug > Grass (grassmarks): the grass's tools, and Texture Marks: the texture you aim at marked to grow grass, weeds
 // in its grout lines or nothing (quakevr/grass_textures.txt).
 za::Vector<Item> pageDebugGrass()
@@ -616,6 +646,141 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_test [grassy map] [plain map]: loads the grassy map, the plain one and the grassy one again; "
                   "checks every blade is on a floor of a matched texture (never a wall, sky or liquid), that the blades "
                   "at your feet bend and a blast's ring does, then that Grass off frees everything."),
+    };
+}
+
+// Debug > Ambient > Cobwebs and Flies (ambwebs): their tools and numbers.
+za::Vector<Item> pageDebugWebs()
+{
+    return {
+        header("Cobwebs"),
+        infoLine(qvr::ambwebs::pageLine, 0),
+        infoLine(qvr::ambwebs::pageLine, 1),
+        infoLine(qvr::ambwebs::pageLine, 2),
+        toggle("Cobwebs: Show Them", "vr_amb_webs_show")
+            .help("vr_amb_webs_show: every web drawn bright and opaque: green whole, red torn or burnt."),
+        command("Cobwebs: Go to the Nearest", "vr_amb_webs_goto")
+            .help("vr_amb_webs_goto [0 corner, 1 door frame, 2 beam gap]: you stand in front of the nearest web, "
+                  "looking at it (noclip on: noclip 0 to walk)."),
+        command("Cobwebs: Go to a Door Frame's", "vr_amb_webs_goto 1"),
+        command("Cobwebs: Go to a Beam Gap's", "vr_amb_webs_goto 2"),
+        command("Cobwebs: Tear the Nearest", "vr_amb_webs_tear")
+            .help("vr_amb_webs_tear: the nearest whole web torn through its middle: watch the pieces flutter, then "
+                  "hang (Tunables > Graphics > Ambient > Cobwebs: Tear rows)."),
+        command("Cobwebs: Burn the Nearest", "vr_amb_webs_burn")
+            .help("vr_amb_webs_burn: the nearest web set on fire from a corner: a glow runs across it, then it is gone."),
+        command("Cobwebs: Info", "vr_amb_webs_info").help("vr_amb_webs_info: the map's webs, drawn, torn, cost."),
+        command("Cobwebs Test", "vr_amb_webs_test")
+            .help("vr_amb_webs_test [map]: loads e1m2; webs placed in the open; a shot and your body tear them; an "
+                  "explosion burns one; the same webs again on a reload; Cobwebs Off frees them. Verdict in the console."),
+        header("Flies"),
+        infoLine(qvr::ambflies::pageLine, 0),
+        infoLine(qvr::ambflies::pageLine, 1),
+        toggle("Flies: Show Them", "vr_amb_flies_show").help("vr_amb_flies_show: the flies drawn big and red."),
+        command("Flies: Grunt Corpse Ahead", "god; notarget; vr_test_spawn 0; impulse 241; wait; wait; wait; vr_test_kill 1")
+            .help("A grunt put ahead of you and killed: its flies come after Delay (Tunables > Graphics > Ambient > Flies)."),
+        command("Flies Test", "vr_amb_flies_test")
+            .help("vr_amb_flies_test [map]: loads e1m1, kills a grunt ahead: its flies come after the delay, stay round "
+                  "it, scatter as you come near, settle, go with the corpse; Flies Off frees them. Verdict in the console."),
+    };
+}
+
+// Debug > Ambient: a page each ambient effect.
+za::Vector<Item> pageDebugAmbient()
+{
+    return {
+        open("Light Shafts", pageIndex(pageDebugAmbShafts))
+            .help("Light shafts and glows (Options > Display and Graphics > Light Shafts): stats, go to one, tests."),
+        open("Dust Motes", pageIndex(pageDebugAmbMotes))
+            .help("Dust motes and ash (Options > Display and Graphics > Dust Motes): stats, go to some, tests."),
+        open("Cobwebs and Flies", pageIndex(pageDebugWebs))
+            .help("Cobwebs and flies (Options > Display and Graphics > Ambient): counts and cost, show them, go to a "
+                  "web, tear or burn one, a corpse for flies, their tests."),
+        open("Moss", pageIndex(pageDebugMoss))
+            .help("Hanging moss and roots (Options > Display and Graphics > Ambient): info, go to it, the texture you "
+                  "aim at marked, burn, bench and test."),
+        open("Embers, Steam and Drips", pageIndex(pageDebugAmbientFx))
+            .help("Embers, steam and drips (Options > Display and Graphics > Ambient): their sources on this map, the "
+                  "last frame's work, go to one, the test."),
+    };
+}
+
+// Debug > Ambient > Moss (ambmoss; vr_amb_moss.cpp): its stats, the texture aimed at and its mark, its tools.
+za::Vector<Item> pageDebugMoss()
+{
+    return {
+        infoLine(qvr::ambmoss::pageLine, 0),
+        infoLine(qvr::ambmoss::pageLine, 1),
+        infoLine(qvr::ambmoss::pageLine, 2),
+        command("Moss: Info", "vr_moss_info")
+            .help("vr_moss_info: this map's faces looking down and their lips, the whole map's strands and their "
+                  "hash, the chunks round you (strands, MB, the streaming's ms), the last frame's draws and pushers, "
+                  "cuts and burns, and the textures it grows under (and why)."),
+        command("Moss: Go to It", "vr_moss_goto 0")
+            .help("vr_moss_goto [n]: you stand by a strand of the map's densest moss (n: the n-th densest chunk), "
+                  "looking at it."),
+        command("Moss: Go to the Next", "vr_moss_goto 3").help("vr_moss_goto 3: by the fourth densest chunk's moss."),
+        toggle("Moss: Tint by Kind", "vr_moss_show").help("vr_moss_show: moss tinted green, roots orange, falling cut pieces red."),
+        command("Mark Aimed Texture: Moss", "vr_moss_mark moss")
+            .help("vr_moss_mark moss: the texture you aim at (menu closed) grows mostly moss under it (quakevr/ambient_moss.txt)."),
+        command("Mark Aimed Texture: Roots", "vr_moss_mark roots").help("vr_moss_mark roots: mostly roots under it."),
+        command("Mark Aimed Texture: Both", "vr_moss_mark both").help("vr_moss_mark both: moss and roots, half and half."),
+        command("Mark Aimed Texture: Never", "vr_moss_mark never").help("vr_moss_mark never: nothing hangs under it."),
+        command("Mark Aimed Texture: Auto", "vr_moss_mark auto")
+            .help("vr_moss_mark auto: its line removed: what its name says (rock, brick, wood, dirt: yes; metal: no)."),
+        command("Reload the Marks File", "vr_moss_marks_reload")
+            .help("vr_moss_marks_reload: quakevr/ambient_moss.txt read again (edited by hand)."),
+        infoLine(qvr::ambmoss::pageLine, 3),
+        command("Moss: Burn Here", "vr_moss_burn_here").help("vr_moss_burn_here [scale]: an explosion's burn 96 units ahead of you."),
+        command("Moss: Bench", "vr_moss_bench 600")
+            .help("vr_moss_bench [frames]: the moss's CPU and GPU time a frame over 600 frames, in the console."),
+        command("Moss Test", "vr_moss_test")
+            .help("vr_moss_test [map] [map]: loads e1m3, e1m4 and e1m3 again: every strand under a face looking "
+                  "down in open air, the same strands every time, drawn, cut, burnt; then Off frees it all. Its "
+                  "verdict in the console."),
+    };
+}
+
+// Debug > Ambient > Light Shafts (vr_amb_shafts.cpp, vr_amb_motes.cpp).
+za::Vector<Item> pageDebugAmbShafts()
+{
+    return {
+        infoLine(qvr::ambshafts::statsLine, 0),
+        infoLine(qvr::ambshafts::statsLine, 1),
+        infoLine(qvr::ambshafts::statsLine, 2),
+        command("Go to a Sky Shaft", "vr_amb_shafts_goto sky")
+            .help("vr_amb_shafts_goto sky [n]: you stand beside this map's first sky shaft (n: the next ones), looking at it."),
+        command("Go to a Torch", "vr_amb_shafts_goto torch")
+            .help("vr_amb_shafts_goto torch [n]: beside a torch or flame: its glow, dust and ash round it."),
+        command("Go to a Spot Light", "vr_amb_shafts_goto spot")
+            .help("vr_amb_shafts_goto spot [n]: beside a spot light's cone (maps with spot lights only)."),
+        command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: beside lava: its haze and ash rising."),
+        command("Info", "vr_amb_shafts_info")
+            .help("vr_amb_shafts_info [all]: what this map has (sky shafts, torches, spots, lava, lamps), the buffer's "
+                  "size, the build's time and hash; the last frame's draws, lit volumes and CPU time; the sources."),
+        command("Rebuild", "vr_amb_shafts_rebuild")
+            .help("vr_amb_shafts_rebuild: places the shafts again now (after changing Sky: Length, Slant, Sun Yaw, "
+                  "Largest Opening or Floor Light Tint in Tunables > Graphics > Ambient > Light Shafts)."),
+        command("GPU Probe", "vr_amb_shafts_probe")
+            .help("vr_amb_shafts_probe [views]: the next views' shaft draws counted on the GPU (samples kept)."),
+        command("Test", "vr_amb_shafts_test")
+            .help("vr_amb_shafts_test [map]: loads e1m4, checks the shafts are placed and the same when placed again, "
+                  "drawn beside a sky shaft with dust in it, a torch's glow with ash, your torch's beam full of dust, "
+                  "and Off drawing and keeping nothing. Its verdict in the console."),
+    };
+}
+
+// Debug > Ambient > Dust Motes (vr_amb_motes.cpp): they float in the shafts' lit volumes.
+za::Vector<Item> pageDebugAmbMotes()
+{
+    return {
+        infoLine([](int) { return qvr::ambshafts::motes::statsLine(); }, 0),
+        infoLine(qvr::ambshafts::statsLine, 1),
+        command("Go to a Sky Shaft", "vr_amb_shafts_goto sky").help("vr_amb_shafts_goto sky [n]: dust drifting in a sky shaft."),
+        command("Go to a Torch", "vr_amb_shafts_goto torch")
+            .help("vr_amb_shafts_goto torch [n]: dust and grey ash rising round a torch."),
+        command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: ash rising off lava."),
+        command("Test", "vr_amb_shafts_test").help("vr_amb_shafts_test [map]: the shafts' and the motes' test (Light Shafts' page)."),
     };
 }
 

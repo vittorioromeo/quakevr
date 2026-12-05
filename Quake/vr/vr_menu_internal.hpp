@@ -786,6 +786,9 @@ void                                  restartVr();
 // > Graphics), and its sliders and switches (Advanced Settings > Graphics' Grass section).
 [[nodiscard]] Item             grassRow();
 [[nodiscard]] za::Vector<Item> grassDetailRows();
+// Hanging Moss (ambmoss; vr_menu_settings.inc): Off / Low / Medium / High on vr_moss (Display and Graphics > Ambient).
+[[nodiscard]] Item mossRow();
+[[nodiscard]] Item ambfxRow(int which); // (0 Embers, 1 Steam, 2 Drips)
 
 // The settings' rows, each written once (vr_menu_rows.inc: label, range, step, format, extent, help, choices): a page
 // lists `row(opt::<cvar>)`, with .advanced() / .developer() where it shows them.

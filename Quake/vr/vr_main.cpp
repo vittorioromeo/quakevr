@@ -265,6 +265,11 @@
 #include "vr_autopump.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_grass.hpp"
+#include "vr_amb_fx.hpp"
+#include "vr_amb_flies.hpp"
+#include "vr_amb_webs.hpp"
+#include "vr_amb_shafts.hpp"
+#include "vr_amb_moss.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_water.hpp"
@@ -2361,6 +2366,10 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"detail textures", detail::prepare},
     {"liquids", water::prepare},
     {"grass", grass::prepare},
+    {"ambient effects", ambfx::prepare}, // the embers, steam and drips sources (vr_amb_fx.cpp)
+    {"cobwebs", ambwebs::prepare},       // ambient: cobwebs placed (vr_amb_webs.cpp)
+    {"flies", ambflies::prepare},        // ambient: the flies' buzz (vr_amb_flies.cpp)
+    {"ambient light shafts", ambshafts::prepare},
     {"view models", view::prepareModels},
     {"torch", flashlight::prepare},
     {"casings", shells::prepare},
@@ -2735,6 +2744,11 @@ extern "C" void VR_Init()
     particles::init();
     decals::init();
     grass::init();
+    ambfx::init();     // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
+    ambwebs::init();   // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
+    ambflies::init();  // vr_amb_flies_test (vr_amb_flies.cpp)
+    ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
+    ambmoss::init();
     client::init();
     server::init();
     view::registerDiagCommands(); // vr_dumpview, vr_grasp_*, vr_hotspot_fit... (vr_view_diag.cpp)
@@ -2925,6 +2939,9 @@ extern "C" void VR_Shutdown()
     imgprefetch::shutdown(); // (the decoding tasks finished)
     ao::shutdown();          // (the models' occlusion bakes, VR or not)
     grass::shutdown();
+    ambwebs::shutdown();
+    ambshafts::shutdown();
+    ambmoss::shutdown();
     gpustats::stop();
     finishMemLog();         // (the last row written, the VRAM reads finished)
     highlights::shutdown(); // a log still open: its JSON and EDL written
@@ -3708,7 +3725,12 @@ extern "C" void VR_HostFrameEnd()
     qvr::humlook::studioFrame(); // the Texture Studio: its sliders laid into the recolours' table, its strokes (vr_humstudio.cpp)
     qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
+    qvr::ambshafts::testFrame();    // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
     qvr::grass::testFrame();        // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
+    qvr::ambfx::testFrame();        // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
+    qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
+    qvr::ambflies::testFrame();     // vr_amb_flies_test's steps (vr_amb_flies.cpp)
+    qvr::ambmoss::testFrame();      // vr_moss_test's steps (vr_amb_moss.cpp)
     qvr::mapinstall::poll();        // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::configsave::poll();        // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
     qvr::proposedefaults::frame();  // vr_propose_defaults's review file, once the menu pages are built (a few frames)

@@ -1,0 +1,7 @@
+# ambfx_steam_e1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Steam out of e1m1's vents and off its slime
+map e1m1
+god
+cvar vr_amb_steam 2
+cmd vr_amb_goto steam
+hint You float (noclip) beside a vent floor: soft steam puffs out of it for a few seconds now and then, rising and spreading, fading where it meets the walls. Then Debug > Embers, Steam and Drips > Go to Slime Steam: thin greenish wisps off the slime. Tune: Options > Display and Graphics > Steam, Debug > Tunables > Graphics > Ambient > Steam.

@@ -23937,6 +23937,60 @@ His decision ("Queue both"), three items, each its own commit.
   the shadow pass ran (6549 blades, 40 passes) and the contact pass drawn, no shader errors.
 - Open: the radius is from the lamp, not your feet; splitscreen: the first seat's torch's key only (ownsLight); no
   Quest run.
+## flathandpress2: the button palm auto-centred, blended button switches, the hand straight back onto a two-handed grip (branch agent/flathandpress2, 2026-12-05)
+
+His flat notes 2026-12-05 on flathandpress: the palm "still a bit off" the button even after his offset tuning; a two-handed
+weapon's hand "first goes down to the side and then back to the 2H grip hotspot (it takes the long route)"; in vrfiringrange
+"the hand position snaps from one button to the other abruptly without transition".
+- **Auto centre** (`vr_flatpress.cpp` pose, `vr_flat_press_center` 1): the button's front is the box face turned to the eye
+  (of the faces facing it, the most squarely: frontFace; the box read off the edict each frame, so it moves in with the
+  press). From the face's point nearest the shoulder (the old aim) the palm is moved along the face towards its middle, at
+  most `vr_flat_press_center_max` (16), and the palm's middle (hands::palmPoint's palmLocal, turned as the pose turns the
+  hand) put there, `_push` past it. The arm's limits after: the middle out of `_reach`, the aim slides back towards the face's nearest point while that is in reach (pressing first), else the hand backs out along the face's normal
+  (the palm still aimed at the middle; walking in brings the face to it), else towards the shoulder; not past the body's
+  middle by more than `vr_flat_press_cross` (4); at least 4 ahead of the shoulder. His manual offsets (`_fwd/_right/_up`:
+  3, -4.75, 3) go on top, as he asked. Found: the old aim put the hand's point (the wrist), not the palm, on the face's
+  point nearest the shoulder: 4.5 units off the middle in vrfiringrange. `vr_flat_press_center 0` is the old aim.
+- **Switching buttons**: another button chosen while reaching, the pose (its place off the shoulder and its turn) blends
+  from where it was to the new one's over `vr_flat_press_switch_time` (0.15 s, smooth01); the button it has keeps the hand
+  unless another is `vr_flat_press_switch_margin` (6 deg) nearer the view's middle.
+- **Straight back to the grip** (`vr_flathand.{hpp,cpp}`): `hold(user, h, returning)`: a user easing its pose out keeps the
+  hand (no other user takes it) but it is no longer `busy`, so the two-handed grip takes the hand again under the pose at
+  once; `gripTakesBack(h, starting)`: while that grip (flatsight::regrip: the pin's gripT for a grip a pose carries the hand
+  to, else the stance look's lookT up to its target) is not all the way back, the user holds its share where it is (at
+  most `vr_flat_regrip_wait`, 0.3 s), then eases out straight onto the grip. Used by the button press, the world panels'
+  pointing hand (vr_worldui.cpp flatPose), E's force grab's way back (vr_flatfgrab.cpp Phase::Back), the throw's guiding
+  hand (vr_flatgrenade.cpp) and the swim strokes on leaving the water (vr_flatswim.cpp, its `in`). Before: the hand was
+  busy until its pose was all the way out, so it went to the let-go pose (the side) first and the grip came after.
+  `vr_flat_regrip_wait` below 0 is that old way (kept for comparison).
+- Tunables > Flatscreen > Button Press: Auto Centre, Auto Centre Most, Cross Body Most, Switch Margin, Switch Time, Regrip
+  Wait. `vr_flatpress_report` adds a line: the correction, the palm off the face's middle before and after the manual
+  offsets and the drawn palm's, the limits that held, switches, the last return's wait.
+- **Test** `Misc/quakevr/flatpress_range_test.sh <tree> [step]` (`vr_flatpress_range_test`, vrfiringrange, flat) 15/0:
+  the row (3 buttons, 64 apart). Palm off the face's middle: the old aim 4.47 (drawn 4.47); auto centre 0.00 before the
+  offsets, his offsets on top 5.39 (drawn 5.39); no manual offsets drawn 0.00. Sweep at 0.5 deg a frame: a near-snap
+  switch (0.02 s) moved the hand 14.1 units in a frame, the blend 2.7 (allowed 6). Jittered 2.5 deg either way between two
+  buttons for 2 s: 0 switches with the margin, 24 without. Regrip (off the head, the view still): the shotgun (the
+  stance look) was straight already (path 1.01x the line, both ways: its let-go pose is its support pose); the rocket
+  launcher (the pin) the old way 6.60x the line, a detour of 16.8 units, the distance rising 2.9 in a frame; handed back
+  1.13x with no wait, 1.10x with the wait, never further from the grip. Screens: scratch/flatpress_range.png (old aim,
+  auto centre with his offsets, without; the sweep's end; the shotgun and the launcher back on their grips).
+  flathand_test 33/0, flatfg2h_test 11/0, vr_worldui_test flat 26/0 and VR 12/0, tunables_test 20+3+15/0, flatpress_test VR
+  2/0, flatpress_test flat 22/0 (after the follow-up below).
+- Open / decision: his offsets (-4.75 out, 3 up, 3 forward) were compensating the old aim; under the auto centre they put
+  the palm 5.4 off the middle, further than the old 4.5. Kept as he asked ("then apply the manual tuned offsets on top");
+  he will likely want them near 0 now (checklist line says so). The guide hand's grip still waits on the throw's own
+  let-go (flatgrenade::letsGo) after the guide is out: unchanged.
+- **Only the reaching hand presses** (the follow-up to a flatpress_test regression, 20/2): aimed at the middle, the off
+  hand reaches the face later than it did aimed at the face's point nearest its shoulder (the middle is further from that
+  shoulder: on e1m1's button the body or the other hand's weapon got there a frame first, at walking speed). So while a
+  hand reaches for a button (`flatpress::claims`), nothing else of that player presses it: besides the body's .handtouch
+  (as before), the body's plain .touch (vr_physics.cpp touch), the engine's SV_Impact on walking into it (sv_phys.c,
+  `VR_FlatPressClaims`, vr_api_progs.h), the weapon line's .vr_wpntouch (vr_physics.cpp weaponTouches) and the game's
+  weapon and prop presses (Quake/game/buttons.cpp VR_Button_PressBy: the whole weapon's line, VR_Buttons_WeaponFrame,
+  was the one that pressed it in the shotgun case). flatpress_test flat 22/0 with the default centre max.
+- **His offsets**: with the auto centre on, his Button Press offsets (fwd 3, out -4.75, up 3; his tunables.cfg, left as
+  they are) were made for the old aim and now probably want to be near 0 (5.4 off the middle with them, 0.0 without).
 - **After merging origin/next** (2314fec9c): test 95 unseeded 27/4 (fallstand: the hilt under the floor and you inside his box, as seed 2 before it; the re-grabbed pull-out): the outcome turns on how he falls (toward you or away), which the merge moved.
 
 ## grassshade2: grass sounds only where grass grows; grass shadows from every light (experimental); Grass Shadows a menu setting (branch agent/grassshade2, 2026-12-05)
@@ -24065,6 +24119,226 @@ His request ("like Revolver Ocelot"), the coordinator's design he approved. `Qua
   `run.sh <tree> -Script "vr_scenario revolver_spin;vr_revolver_twirl_test" -QuitOn "revolver_twirl_test: \d+ passed"`.
 - Open: the fingers could open as the grip leaves the palm (now they stay curled); the defaults are first guesses for
   his feel (speeds, friction, pivot).
+## ambfx: ambient embers, steam and drips (branch agent/ambfx, 2026-12-05)
+
+His words (brief_ambient_common): ambient life effects, "highly customizable and toggleable", as efficient as the grass.
+`Quake/vr/vr_amb_fx.cpp` (namespace ambfx), client side and cosmetic.
+- **Sources** (prepare, a VR_NewMap prewarm step, once a map): the world's faces scanned: lava tops (n.z > 0.7) for
+  embers, grate/vent floors and slime tops for steam, ceilings (n.z < -0.7) for drips. Points on a world-aligned
+  jittered grid (spacing a tunable per kind), each cell's point hashed from the map's name, the kind, the plane's height
+  and the cell, kept if inside the face's polygon: coplanar faces share the grid, every MP client gets the same sources,
+  no network traffic. A drip source: one world trace down (decals::trace) for where its drops land, the liquid's surface
+  found by bisection (water/slime), kept if the ceiling is damp or (a share, vr_amb_drip_over_water) over a liquid.
+  Bucketed in 256-unit xy cells (a flat start index, no hash map); each frame visits only the buckets within the
+  effect's distance. Scan: e1m7 0.3 ms (74 lava), e1m1 1.3 ms (6 grate, 29 slime, 30 drip), e1m4 1.6 ms (5 slime, 135
+  drip), vrstart 3.6 ms; 3.7 KB on e1m7. No streaming needed (sparse sources, a few KB).
+- **Textures** (the id1 maps scanned with scratch/ambfx_textures.py and a contact sheet): grates/vents: `sfloor4_5`,
+  `sfloor4_7` (slotted floors), `comp1_4` (a grille) and any name with grate/grill/vent/drain; damp: rock, swamp, cave,
+  moss, wet, mud, sewer, slime, drip. id1 has no texture named "grate".
+- **Look** (Quake VR's own particles: one draw, soft against the scene, multiview and GLES safe; no new shader):
+  embers: additive soft glows (the spark cell's thin streak vanished past a few metres), red to orange-yellow, rising
+  on buoyancy plus the wind (terminal speed rise + wind), wandering on the particles' swirl, dimming and shrinking as
+  they cool; from lava sources, the torches' flame models (static and moving: Flame, Flame2) and burning bodies
+  (smoulder::burningNow, new: the bodies whose fire burns now). Steam: lit soft smoke, fading in, rising and spreading;
+  a grate vents in bursts (its own period and phase from its hash: ~2.5 s on, ~7 s off), slime wisps thin and greenish
+  all the time. Drips: a lit falling drop (the drop cell, streaked), landing as tiny specks; into a liquid a ripple
+  (water::addRipple) and a small crown. Sounds synthesised by `Misc/quakevr/make_drip_sounds.py` (plink1..4 into
+  water, tap1..3 on stone; quakevr/sound/vr/ambient, 106 KB; SOUNDS_OURS.md "Ambient drips"), attenuation 2.5, at most
+  one each vr_amb_drip_sound_gap s, none past 500 u. Wind: vr_amb_wind u/s along the grass shader's direction
+  (0.82, 0.57), in slow gusts.
+- **Settings**: Options > Display and Graphics > Ambient: Embers, Steam, Drips (vr_amb_embers/steam/drips, Off/Low/
+  Medium/High; a level keeps 0.4/0.7/1 of the sources by hash rank, so Low's are Medium's; rates 0.6/1/1.35x; distance
+  0.6/0.8/1x). PC default Medium; Quest: embers and drips Low, steam Off (big soft puffs cost fill rate; not measured on
+  the headset). Tunables: Debug > Tunables > Graphics > Ambient (> Embers, > Steam, > Drips: per-source toggles, rates,
+  sizes, colour, life, rise, spacing, distance), Sound > Drips (volume, gap, distance); budget vr_amb_budget particles a
+  frame per effect. Debug > Embers, Steam and Drips: status lines (sources, last frame's work, scan ms/KB), Print Info
+  (vr_amb_info: also the particles alive round you), goto rows (vr_amb_goto embers|flame|steam|slime|drips [n]: noclip,
+  looking at it from a spot in the open), the test.
+- **Test** `vr_amb_fx_test` (Debug page): e1m7 (lava, then its torches), e1m1 (grate, slime), e1m4 (drips): sources
+  found, a second scan's hash the same, at Medium particles made standing there, flames' embers, drops landing and a
+  drip heard, Off: none made and no source visited. 23 passed, 0 failed; the hashes the same on two runs (e1m7
+  b3b4d09e29b4553e, e1m1 1b738138eb9e7048, e1m4 4856c73cd553605b). vr_tunables_test: see the report. menu_paths.txt
+  regenerated (53 rows).
+- **Cost** (low-impact mode only: his game was running, so no real-clock numbers): the CPU work a frame 0.002-0.04 ms
+  (the most seen, test runs); with every effect Off frame() returns after the landings (none visited). GPU: a few dozen
+  more particles in the existing particle draw (e1m7 at Medium: 26 sparks within 400 u of you); not timed. Memory: the
+  sources (24 bytes each) and the bucket index, 3.7 KB on e1m7; the particle pool is shared (no allocation).
+- **Open**: the look is tuned from low-res mock screenshots only: embers read at size 2 as small glows (at 6 they are
+  blobs); steam and drips not judged by eye yet (the goto viewpoints in e1m1 landed in dark corners): his VR check
+  (checklist lines) should set the sizes, opacities and rates. Real-clock GPU/CPU timing (`--exclusive`, LTO) not done.
+  The common brief's "Debug > Ambient > <Effect>" is one page here (Debug > Embers, Steam and Drips); the ship may
+  nest it under an Ambient page if the other ambient workers add one. Water-edge steam on tech maps not done (slime and
+  grates only). Embers don't flicker individually (the particle system has no per-particle flicker; their random
+  brightness and the swirl stand in).
+- **ambfx2** (after the coordinator's review): merged with ambmoss and ambshafts. The three rows are in the one Ambient
+  group (pageVrsGraphics, ambfxRow), and the page is Debug > Ambient > Embers, Steam and Drips. vr_amb_goto without n
+  now picks the best-lit source that Medium keeps (ambient::lightPoint; a drip over water preferred). Defaults: ember
+  size 1.2 (small glows; at 6 they were blobs), steam opacity 0.3 and size 5 (at 0.14 / 1.4 the steam did not show in
+  a lit room). Shots (Off vs High, VR mock and -flatscreenmode) in C:/OHWorkspace/qvr-kit/review/amb_fx/: steam shows
+  as a visible puff, a drop as a streak, embers as small specks over the lava. Checks: vr_amb_fx_test 23/0 plain,
+  under vr_stereo_single 1 and under -glescompat -glesclipcontrol, with the same hashes; Misc/quakevr/tunables_test.sh
+  39/20/3/15 passed; menu_paths.txt regenerated.
+- **Cost, real clock** (LTO, --exclusive, uncapped, 300 frames a window with vr_bench; the effect Off / Medium / High
+  at the goto spot): e1m7 embers: GPU vr particles 0.031 / 0.032 / 0.033 ms, CPU vr particles 0.032 / 0.035 / 0.042,
+  frame() 0.001 ms (at most 0.06). e1m1 steam: GPU vr particles 0.001 / 0.004 / 0.005, CPU 0.028 / 0.042 / 0.064; the
+  eyes' GPU time 0.56 / 0.58 / 0.77 (at High the puffs fill the view by the vent; Medium adds 0.016). e1m4 drips: no
+  change past the noise (vr particles GPU 0.004-0.005, CPU 0.056-0.064). Medium is under the 0.3 ms GPU / 0.2 ms CPU
+  target. Quest not measured.
+- Ember flicker: not done. The particle system keeps no flicker per particle; adding one means a new field in the
+  shared Particle struct and its update, which is better left to whoever owns the particles.
+## ropecut2: chain bunching while ridden, a stress test and two of its causes (branch agent/ropecut2, 2026-12-05) - PARTIAL
+
+His VR note vrropesdemo_2026-12-05_03-03-09 (links "very bunched up together" playing with the chain back and forth);
+ropecut's lead: layRider lays the links above his lowest hand at dLow/sLow of their rest, with no floor.
+- **Stress test** `vr_chain_ride_test [seed] [seconds] [off]` (VR mock, map vrropesdemo; vr_climbrope_ridetest.inc;
+  `-QuitOn "vr_chain_ride_test: [0-9]+ passed"`; Debug > Tests "Test Riding the Chains Hard"): both demo chains, seeded
+  turns of pumping back and forth, pulls up/down, the other hand taking it higher/lower, one hand off, drop and catch,
+  the tail whipped (god for Beat 2's lava). Every frame: the shortest piece (at least 0.6 of rest) and the laid part's
+  closest non-adjacent points (at least 0.6). On the worst frame it prints the rope, holds, turn, wrap; the first
+  collapse under 0.3 dumps the points.
+- **Found** (60 s runs, seeds 1-3): the lead's d/s never went under 0.984 in the mock (grabs are on a hanging chain), so it
+  is not what bunches here. What did: (1) layRider's wrap "bend" point snapped onto the pivot (the catwalk edge 24 units
+  from Beat 1's chain): up to half a piece, the piece next to it 0.57 (seed 1, piece 14, wrapped at 233.7); (2) the
+  world pushes of laid points (ropecollidefix's fallback, ropebridge) put successive points on one spot; (3) pumped over
+  the top (seed 1: the body swung above the anchor, bob z 479 over the top's 438, wrapped round the winch housing at
+  11.7) the laid part rose into the roof trusses and the free tail lay bunched on one (z 499.3, points 1.4 apart):
+  0.000, fix on or off; (4) the free point under the last laid one pushed up to it (0.58-0.60, the boundary piece).
+- **Fixes** (vr_climbrope.cpp, `off` = rideSlackKept leaves both out): ride() takes the holds taut (a hold's s becomes
+  its d when d < s: the slack goes below his hand; his hands don't move; the caller, vr_climb reportRopes, keeps the
+  new s; startRider aims at the hold as taken, Rider::sTaken); layRider ends with a spacing guard: each laid piece at
+  least riderLeastShare (0.9) of its laid length, a short one's lower point moved on toward its place on his line, if
+  the line there is clear.
+- **Numbers** (shortest piece, off -> on): seed 1 0.000 -> 0.000 (over the top, above); seed 2 0.582 -> 0.597 (the
+  boundary piece); seed 3 0.237 -> 0.900. The test's "2 holds after a drop" check also fails (the catch after a drop
+  rarely lands: 0-1 per run) - a test aid to fix.
+- **Suites** (fix on): vr_rope_wall_test vrropesdemo_swing 6/0, vrropesdemo_cutahead 5/0, vr_rope_touch_test 26/0,
+  vr_rope_cut_test 27/0, rope_climb_test.sh rope_climb 12/0, rope_pump 6/0, rope_hands 8/0, chain_hands 8/0, rope_short
+  3/0, monkey_keep 7/0. mp_ropes not run.
+- **Open**: the over-the-top swing (a bob above the anchor on a chain should go slack, not ride a rigid circle; or the
+  swing cap should stop it) and the free tail bunched on a surface (limitPieces runs before verlet::collide: collide's
+  pushes can land points on one spot; a limit after collide, or collide keeping spacing); the boundary piece (the first
+  free point limited against the last laid one). The test's drop-and-catch.
+
+## ambshafts: light shafts and dust motes in the light (branch agent/ambshafts, 2026-12-05)
+
+His request ("light shaft effects in general, because we don't have those"; ambient brief): visible beams of light and
+dust drifting in them, highly tweakable and cheap.
+- **Light shafts** (vr_amb_shafts.cpp; Options > Display and Graphics > Ambient > Light Shafts, vr_amb_shafts Off/Low/
+  Medium/High, PC Medium, Quest Off): analytic geometry placed at the map's load, no ray marching. Sky openings: the
+  world's sky faces over a room (ceilings) or beside it (windows) joined by shared edges into openings; one no larger than
+  Sky: Largest Opening (40000 su: a courtyard's open sky has none) is pushed out along the sun's way (Sky: Slant 0.3 toward
+  Sky: Sun Yaw 30; a window's into the room and down), its outline's corners each traced to the world (a corner starting in
+  solid takes the opening's length), its colour and strength toward the floor light it lands on (Sky: Floor Light Tint).
+  The map's light entities: a glow round each torch/flame (light style + a slight flicker), a cone under each spot light
+  ("target"/"mangle", 16 sides each traced), plain bright lamps (off as shipped: most are unseen); lava faces get three
+  stacked glow sheets. High adds a glow round each dynamic light (not your torch: its beam is vr_flashlight_beam's) and
+  draws farther (Low 1024 / Medium 1536 / High 2048 u, times Distance). Low: the sky's only.
+  One program (gfx::glProgram, per eye in the translucent pass after the flashlight's beam): a static vertex buffer made at
+  the load (e1m4: 708 vertices, 0.04 MB, 0.4 ms), the sources near and in view drawn as runs of it; the dynamic glows a
+  small upload. The look is the fragment shader's: facing^2 (face-on = a long way through lit air, edge-on = none: soft
+  edges), faded along the shaft, near the eye (walk through it) and far off, soft against the scene's distances (Soft
+  Edges 24 u), drifting 3D value noise for dust (Dust Noise, Dust Drift Speed), a fine dither (Dither).
+- **Dust motes and ash** (vr_amb_motes.cpp; Dust Motes row, vr_amb_motes, PC Medium, Quest Off): GPU-only. Each lit
+  volume near you (the shafts', glows', cones', lava's, your torch's beam (flashlight::beamNow), an explosion's site: a new
+  dynamic light of radius >= 250) gets motes for its size (at most 600/1600/4000 a view and 120/320/800 a volume by
+  level, nearest volumes first), one instanced draw each of camera-facing quads; the vertex shader places mote i from a
+  hash of (i, the volume's seed), drifts it with the grass's wind (Grass Wind) plus a wander, wraps it in the volume's box
+  and lights it by the volume's falloff: motes outside the light are dropped. Near fire a share (Ash: Share 0.45) are grey
+  ash flakes rising with the heat; an explosion's site is all ash, falling, fading over Ash: After Explosions (14 s). No
+  per-mote CPU work or state: a pure function of the map and cl.time (the same on every MP client, no network).
+- Tunables: Debug > Tunables > Graphics > Ambient > Light Shafts / Dust Motes (31: per-source toggles Sky Openings, Torches
+  and Spot Lights, Lava Glow, Plain Lamps, Dynamic Lights, In Your Torch's Beam, Ash; strengths, sizes, speeds, distances).
+  Debug > Ambient > Light Shafts / Dust Motes: stats lines, Go to a Sky Shaft / Torch / Spot Light / Lava
+  (vr_amb_shafts_goto kind [n]), Info (vr_amb_shafts_info [all]), Rebuild, GPU Probe, Test.
+- **Cost** (e1m4 beside sky shaft 0, `-RealTime`, vr_profile over 5 s, the mock's eyes, not --exclusive LTO; per eye):
+  Medium: shafts GPU 0.004 ms, motes GPU 0.001 ms, CPU 0.001 ms each (+ the volumes 0.003-0.004 ms a frame); High: the
+  same within noise. Off: draw returns first (no buffer, program calls or volumes; test). Under the 0.3 / 0.2 ms target
+  by far; a headset-resolution --exclusive LTO measure is still worth doing (fill rate of the shafts grows with eye size).
+- **Test** `vr_amb_shafts_test [map]` (default e1m4; verdict "vr_amb_shafts_test: N passed, M failed", run with -QuitOn):
+  placed (sky shafts, torch glows), the same hash when made again (1f255fd5dcecfe9c on e1m4, the same on two runs), build
+  under 250 ms; beside a sky shaft: drawn, GPU samples > 0, lit volumes, motes drawn; beside a torch: glow drawn, ash;
+  your torch lit: its beam's volume; both Off: no draws, no buffer, no volumes, no CPU time. 18/0 (e1m1 has no torch:
+  15/3 there, as expected). tunables_test, menu_paths regenerated (Light Shafts, Dust Motes rows, 31 tunables).
+- Scenes: ambshafts_sky_e1m4, ambshafts_torch_e1m4, ambshafts_beam_e1m3.
+- Follow-up (coordinator): the two programs are gl_shaders.c's (glprogs.amb_shafts, glprogs.amb_motes: GL_CreateProgram,
+  their multiview twins built and checked, on the frame data's ViewProj/EyePos/SceneViewport); vr_multiview_check 105/0
+  (104 twins). They still draw per eye: the translucent pass (particles, water, sky, haze) is not ported (STEREO.md
+  "Order": ported passes must come before the unported ones), and a shaft drawn in the multiview pass would be under the
+  sky and the water; they move with the translucent pass. The thin bright lines in e1m4 were slit openings (sky over a
+  wall's top, 19 units across, 300 long): a thin column whose two long sides add up face-on. Now an opening's narrower
+  way under 12 units has no shaft and under 56 fades (SKY_MIN_WIDTH, SKY_FULL_WIDTH). The test skips the torch checks on
+  a map without torches. vr_amb_shafts_test e1m4 17/0, e1m1 14/0, vr_stereo_single 1 17/0, -glescompat
+  -glesclipcontrol 17/0. Review shots: qvr-kit/review/amb_shafts/ (flat_/vr_ e1m4 sky and torch, e2m1 sky, e1m7 lava;
+  each on, then both Off).
+- Open / choices: the look is calibrated only on screenshots (sky strength 0.12 after 0.2 read strong); dynamic-light
+  glows only at High; plain lamps off.
+## ambmoss: hanging moss and roots under ledges, ceilings, arch lips and beams (branch agent/ambmoss, 2026-12-05)
+
+His request (ambient life, idea 1). Strands and clumps of dark moss and brown roots hang from the world's faces that look
+down (outward normal z <= -0.35: ceilings, ledge undersides, arch lips, beams) of rock, brick, wood and dirt textures;
+sparse, clustered along the lips. `Quake/vr/vr_amb_moss.cpp/.hpp` (one file: index, growth, streaming, draw, life,
+commands, test), shaders `moss_vertex_shader` / `moss_fragment_shader` (gl_shaders.h, `glprogs.moss`).
+
+- **Which textures:** `quakevr/ambient_moss.txt` (shipped with defaults: lights, trims, sky never; rock, ground, dirt,
+  mud mostly roots; moss, swamp thick moss; wood both): `<texture or pattern> <moss|roots|both|never|auto> [density x]
+  [length x]`, an exact name first, then the first pattern ('*', '?') in file order. Auto: `debris::materialOf` (Natural
+  mostly roots, Fieldstone both, Masonry and Brick moss, Wood both, Metal/Other nothing). Debug > Ambient > Moss: Mark
+  Aimed Texture (moss, roots, both, never, auto: writes the file, rebuilt at once), Reload. A separate small page rather
+  than the grass's Texture Marks (that page is floor-only and its rows are the grass's band/height).
+- **Placement (deterministic, the grass's way):** at a map's start the faces are indexed into 256-unit chunks with their
+  lips: an edge whose far side (2 units out, just under the plane) is inside no other face of the same plane; open air
+  there: a ledge's lip (weight 1), else where the ceiling meets a wall (0.5). A chunk's clumps: along each lip every
+  `vr_moss_spacing`/density units, kept by a patchy chance along it, set in by `vr_moss_edge` (most near the lip), plus a
+  few across the face (`vr_moss_inner`); a clump is 3-8 moss strands or 1-3 roots; each strand's length halved until
+  its tip and middle are in open air (no strand into a floor, a step or water). Seeded by the map's name, the face's
+  plane and texture, the chunk: every client grows the same strands, no network traffic. Lit by the face's lightmap at
+  its root with its light styles (a face with no lightmap is black, as the world draws it), coloured from its texel
+  mixed toward a dark moss green (`vr_moss_green`) or a root brown.
+- **Streaming and drawing:** chunks within the draw distance + 128 grown nearest first within `vr_moss_budget` ms a frame
+  (those within 384 at once), freed a chunk past it. One instanced draw a chunk (72-byte strands, 5 attributes; GLES3
+  safe: no storage buffers, texelFetch-free), distance and frustum culled, a ribbon a strand facing the eye (3/4/5
+  segments Low/Medium/High), Quake-chunky texels (`vr_moss_texel`), fog, scene tone; drawn in each eye's own view after
+  the multiview pass, as the grass (vr_stereo_single 1 safe).
+- **Alive:** sways with the grass's wind and gusts (`vr_grass_wind`, `vr_grass_gust`, times `vr_moss_sway`). Parts round
+  bodies: up to 24 upright capsules in the uniform block, the nearest round the moss in reach: you (feet to head,
+  `vr_moss_push_you`), monsters and other entities (their box), Box3D props/corpses/ragdoll limbs, your hands and what
+  they hold (the grass's hand points, `grasshands::handPoints`, gathered also with the grass off: `alsoWanted`). Cut: a
+  held blade (a weapon with a Blade hotspot, or a model named axe/knife/dagger/sword/saw/...) moving faster than
+  `vr_moss_cut_speed` crossing a strand shortens it there; the piece falls (tumbling, light: it flutters), lies 5 s and
+  shrinks away (48 at most). Burnt: explosions (cl_tent.c `VR_MossBurn`, `vr_moss_burn_blast`) and flames seen (flame,
+  flame2, lavaball: burning bodies and crates, torches, fireballs; `vr_moss_burn_flame`) char the strands near them,
+  shorter and nearly still, an ember glow for 1.8 s; the burns are kept for the map (512) and re-applied when a chunk is
+  grown again. Not saved in savegames (client state, like the grass's burn map).
+- **Settings:** Options > Display and Graphics > Ambient > Hanging Moss (`vr_moss`: Off, Low, Medium, High = density
+  0.5/1/1.6, length 0.75/1/1.25, distance 500/800/1200); PC default Medium, Quest standalone Off (not measured on the
+  Quest). Tunables > Graphics > Ambient > Moss: density, length, distance, spacing, lip band, away from lips, roots,
+  width, green, brightness, texel, sway, push (strength, you, hands), cut (on, blade speed), burns (on, explosion and
+  flame reach), streaming budget, most a chunk. Debug > Ambient > Moss: stats lines, Info, Go to It/the Next, Tint by
+  Kind (`vr_moss_show`), the marks, Burn Here, Bench, Test.
+- **Cost** (`vr_moss_bench 300`, e1m3 by its densest moss, PC, mock headset, not low-impact; the bench's CPU time leaves
+  out its own wait on the timer query, which had read as 0.6 ms):
+
+  | e1m3 | strands round you | drawn | CPU ms/frame | GPU ms/frame | memory (CPU copy + GPU) |
+  |---|---|---|---|---|---|
+  | Medium | 5,929 | 3,132 | < 0.03 | 0.008 | ~0.85 MB |
+  | High | 15,123 | 10,948 | 0.028 | 0.014 | ~2.2 MB |
+  | Off | 0 | 0 | ~0 (returns at once, everything freed) | 0 | 0 |
+
+  Whole maps at Medium: e1m3 10,548 strands (505 faces looking down), e1m4 6,390, e2m3 3,896; e1m1 87, e2m1 15 and
+  e3m1 0 (tech bases: metal).
+- **Test:** `vr_moss_test [map] [map]` (Debug > Ambient > Moss > Moss Test; default e1m3, e1m4, e1m3 again): every
+  strand of the whole map under a face looking down of a growing texture, a hair under its plane, in open air to its
+  tip; grown twice the same (hash), each streamed chunk the same as grown alone, the same hash on the map's second load;
+  by the densest moss: drawn (ANY_SAMPLES_PASSED), pushers gathered, a blade across a strand's middle cuts it there
+  (0.5 left, its piece falls 57 units in 90 frames, its chunk sent again), a burn at a root chars it and nothing 80
+  units off, kept when its chunk is grown again; Off: nothing kept, nothing drawn. 24/0 (`-QuitOn "vr_moss_test: \d+
+  passed"`, ~40 s). Scene `moss_e2m3` (vr_moss_goto 0: a lit strand at eye height in front of you).
+- **Review shots:** `review/amb_moss/` (flat, before/after on e1m3, e1m4, e2m3; e1m3's dark corner against fullbright).
+- **Open:** the goto spots are uneven (e1m3's and e1m4's put you by water or in the dark: the scene uses e2m3); no VR
+  mock shot worth keeping yet (the mock looks level; vr_moss_goto picks eye-height strands for it). Not run: multiview
+  (`vr_stereo_single 1`) and `-glescompat` runs, tunables_test, the menu path regeneration. The grass's own
+  `sampleSurfaceLightmap` gives an unlit face (no lightmap) 0.85: its blades in pitch-dark corners are lit (one line,
+  not fixed here).
 ## fallstick (6): while he goes down the hold puts no force on him; the blade capsule only then (branch agent/fallstick, 2026-12-05)
 
 The coordinator's round-6 calls: simplify instead of adding rules.
@@ -24102,3 +24376,107 @@ The coordinator's round-6 calls: simplify instead of adding rules.
 - **Open**: test 95's regrab/pull-across path is flaky run to run (one in eight). A wider shot of the grunt would need
   the test to turn the mock's head down.
 - **After merging origin/next** (849868ccb): test 95 seeds 1-3 31/0; unseeded 30/1 (the re-grabbed pull-out's hilt -0.3 u, after the capsule's window: the flaky path above).
+
+## ambwebs: cobwebs in dark corners, door frames and beam gaps; flies round corpses and gibs (branch agent/ambwebs, 2026-12-05)
+
+His request (brief_ambwebs, the ambient effects' common brief): cobwebs that tear and burn, flies that scatter and settle,
+each its own Off/Low/Medium/High row, tunable, cheap like the grass.
+
+- **Settings**: Options > Display and Graphics > Ambient (a new group): Cobwebs (`vr_amb_webs`) and Flies (`vr_amb_flies`),
+  0 Off .. 3 High; Medium on PC, Low on the Quest (both cost next to nothing: below). Tunables: Debug > Tunables >
+  Graphics > Ambient > Cobwebs / Flies (`vr_amb_webs_*`, `vr_amb_flies_*`, 27 rows). Debug > Ambient: counts, cost, Show
+  Them (solid green/red webs, big red flies), go to the nearest web (of a kind), tear / burn the nearest, a grunt corpse
+  ahead, the two tests.
+- **Cobwebs** (`vr_amb_webs.cpp`): placed once a map (prewarm "cobwebs", 7-9 ms on e1m2) from the world's face corners,
+  grouped by position with the faces meeting there: a ceiling and two walls, concave (short traces from just inside hit
+  all three) get a corner web (a triangle across the corner, its hub in the middle); a ceiling, a jamb and the wall's face
+  turning away (an opening's top corner) a door-frame web (a quarter web fanning from the corner, in the opening's face);
+  a ceiling edge with a facing wall 10..64 units across, both walls still there a few units down, a hanging sheet. Kept
+  where the baked light is dark enough (`vr_amb_webs_dark` 0.55; old stone, wood, brick and dark textures (mean palette
+  brightness < 0.2) allow twice it, unnamed ones 1.5x, metal/tech 1x), then by a hash of the map name and the corner
+  against the density (Low 0.45, Medium 1, High 1.6), then spaced (`vr_amb_webs_spacing` 72) in a random but fixed
+  order; every web's middle and corners checked in the open. Same map and settings: the same webs (hash) on every
+  client. e1m2 at Medium: 268 (101 corners, 153 door frames, 14 beam gaps).
+- Drawn in the translucent pass (top of VR_DrawSceneTranslucent, each eye's own view in single-pass stereo as the grass)
+  as **one draw**: each web near enough (`vr_amb_webs_distance` 1100, faded) and in view (R_CullBox with a margin for
+  the other eye) built on the CPU once a frame as a small grid (Low 2, Medium 4, High 6 across: 12/48/108 vertices),
+  sagging, drifting (`vr_amb_webs_sway`), lit per vertex by its ceiling's lightmap at its styles' levels now plus the
+  dynamic lights (a spot's cone: the torch lights only what is in its beam), a light floor (0.22) so threads show a
+  little in the dark. Program `glprogs.ambwebs` (gl_shaders.h, its own; fog, scene tone), GLES 3.0 safe (checked with
+  -glescompat). Atlas 256 x 64 drawn at start from the palette's greys (a hub web, a quarter web, a sheet, a speck),
+  nearest magnification (pixel threads), mipmapped.
+- **Tearing**: you (body as three spheres, head), your hands (vr_view.cpp's hands, VR and flat), and every alias-model
+  entity seen moving (monsters, players, shots, gibs) are swept from their last frame's place; a sweep within its radius
+  of a web tears it there: a hole (`vr_amb_webs_hole` of its size plus the passer's) opens in 0.12 s, the pieces round it
+  flutter (`vr_amb_webs_flutter` 2.5 s) then hang lower, torn for the map. Shots' impacts (cl_tent.c TE_SPIKE,
+  SUPERSPIKE, GUNSHOT) tear one they hit. **Burning**: explosions (TE_EXPLOSION, EXPLOSION2) burn webs within
+  `vr_amb_webs_burn` 120; flames seen (flame*.mdl, lavaball) within a third of it: a glow runs across at 160 u/s, then
+  gone. Webs by a torch's flame from the start are simply never shown. Client state (MP: from what each client sees);
+  a load or a new map starts whole. Not the grass burn map: it only keeps grass chunks.
+- **Flies** (`vr_amb_flies.cpp`): a body is a monster's or player's model (gibs and heads too, `vr_amb_flies_gibs`) whose
+  place and frame have not changed for `vr_amb_flies_delay` 4 s (dead; idle monsters animate). Its swarm (Low 5, Medium
+  8, High 12 flies; a gib about half) comes a fly every 0.45 s. Each fly's place is a function of the swarm's seed and the
+  time (loops, darts, now and then a landing on the body): no simulation. Something moving within
+  `vr_amb_flies_scatter` 56 (you, your hands, a monster, a shot) or the body moved scatters them (wide and up), back
+  over `vr_amb_flies_settle` 4 s. Gone when the body becomes another model (gibbed: the head is a new body), moves 40+
+  away, or is not seen where it would be (a line of sight to it: removed, not just out of the PVS). The nearest Low 4 /
+  Medium 8 / High 16 swarms drawn as specks facing the view (at least ~1.5 px, fainter smaller), never nearer the eyes
+  than `vr_amb_flies_near` 10. The two nearest within 420 units buzz: `vr/amb/flies.wav` (synthesised,
+  `Misc/quakevr/make_amb_sounds.py`, SOUNDS_OURS.md), re-triggered end to end, `vr_amb_flies_volume` 0.22.
+- **Cost** (low-impact mode runs: his game was up, so no GPU timer numbers; `vr_amb_webs_info`): webs CPU 0.010-0.023 ms a
+  frame with 1-49 webs drawn (e1m2 hall: 29 webs, 1488 vertices; e4m1 start: 49, 2736), memory 0.13-0.21 MB (webs +
+  atlas). GPU: one blended draw of 1.5-3k vertices of small thin triangles; not measured with a timer query (todo with
+  `--exclusive` and the profiler's "vr cobwebs" / "vr flies" scopes, both QVR_GPU_PROFILE'd). Flies: a few hundred
+  vertices at most, CPU a loop over the bodies seen.
+- **Tests**: `vr_amb_webs_test [map]` (e1m2 12/0, e4m1 flat 12/0): placed, in the open, drawn in front of you, a shot's
+  sweep tears it where it went, its pieces still drawn after the flutter, the player's body (noclip setpos steps)
+  tears another, an explosion burns one and it is gone, the same hash on a reload with every web whole, Off frees
+  everything. `vr_amb_flies_test [map]` (e1m1 8/0): no swarm at start; a grunt killed (vr_test_spawn 0, impulse 241,
+  vr_test_kill 1): its swarm after the delay (5.6 s with its death), every fly drawn, settled flies within 1.6 radii,
+  you coming near scatters them, they settle, `vr_scene_clean corpses` takes the swarm, Off frees everything. Both end
+  on their verdict line (-QuitOn).
+- Scenes: `amb_webs_e1m2` (e1m2's first hall, torch lit), `amb_flies_e1m1` (a grunt killed ahead). Review shots:
+  review/amb_webs/ (flat Off/On on e1m2, e2m2, e4m1; VR mock e1m2; e1m2 crops).
+- Not done: GPU timer numbers; a multiview (vr_stereo_single 1) run (the draw follows the grass's phase rule); the
+  burn map's own burns (grass-only) do not reach webs (explosions and flames are hooked directly).
+- **Follow-up (before the ship)**: merged with ambmoss: one "Ambient" group in Options > Display and Graphics (Hanging
+  Moss, Cobwebs, Flies); the debug page is now Debug > Ambient > Cobwebs and Flies beside Moss; menu_paths.txt
+  regenerated. Door-frame webs halved: their chance 0.45 to 0.13 (0.22 gave 107, as the spacing thins fewer of them):
+  e1m2 now 186 webs (101 corners, 70 door frames, 15 beam gaps; was 153 door frames). Multiview runs
+  (`vr_stereo_single 1`): webs e1m2 12/0, flies e1m1 8/0 three times; single-pass flies 8/0. Flies' "swarm gone with
+  its body" failed once after the merge: the in-sight trace now tries two heights (a body low on the floor grazed it)
+  and the test waits on the swarm going (2 s give-up, a diagnostic line) instead of a fixed 36 frames.
+  `Misc/quakevr/tunables_test.sh`: 15/0 stages. GPU timing left to the profiling pass.
+## ropecut3: chain bunching, the rest: the swing capped under the top, spacing after the world, the test's catches (branch agent/ropecut2, 2026-12-05)
+
+Continues "ropecut2" above (its Open list).
+- **Pumped over the top: capped, not slack-modelled** (vr_climbrope.cpp layRider): his weight's swing rises no higher
+  than riderTopGap (4 units) under the chain's top; at the cap its rise is stopped (bobPrev.z raised with it), so he
+  falls back inside the swing's circle as a swing pumped to the horizontal jerks. Chosen over a slack model (a body
+  above the anchor with the line hanging in a loop): the laid-line rider has no slack shape to draw, and a cap reads
+  natural (a pumped swing tops out level with its anchor). Seed 1's over-the-top (bob z 479 over the top's 438,
+  wrapped round the winch housing, the tail bunched on a truss, 0.000) no longer happens.
+- **Spacing after verlet::collide** (keepSpacing, chains only, not poles or loose pieces): after the world's pushes,
+  each free piece is kept at least chainAfterLeast (0.9) of its rest, from the top down: a point too near the one above
+  it moved on away from it (or along the piece above) if both lines are clear, no speed from the move. The first free
+  point is limited against the last laid one this way (the boundary piece, 0.58-0.60 before).
+- **Laid points past his weight at a wall** (layRider's spacing guard): where the way to a point's place on his line
+  runs into the world, it is put along the wall (the way projected on its face) or down it, instead of left on the
+  same spot as the one above (seen on a later seed-2 path: p18 and p19 at one spot past the bob, 0.000).
+- All three are off with `vr_chain_ride_test ... off` (rideSlackKept), as ropecut2's.
+- **The test's catches** (vr_climbrope_ridetest.inc rideCatch): the drop lets go only once his swing is under 60
+  units/s (3 s at most) and with 120 units of chain under his lowest hand (else he climbs up it hand over hand first,
+  at most 10 times); it waits out the climb's regrab delay (0.4 s: no hold could be taken before it, the main reason
+  catches missed); the hand follows the chain's point nearest over his head (at his shoulders, the shoulder holsters
+  won the grip: 5-7 presses at 7 units took nothing), the grip pressed when it is within 36 units, again every 4
+  frames, for 36 frames. The first under-limit frame now dumps the chain (was: under 0.3 only).
+- **Numbers** (60 s, Release, fast mode): fix on, seeds 1/2/3: shortest piece 0.649 / 0.900 / 0.902, laid links'
+  closest 1.74 / 2.00 / 1.90, catches 3 of 6 / 2 of 7 / 3 of 11: 6/0 each. `off`: seed 1 0.000 (frame 1019, the
+  over-the-top, 4/2), seed 3 0.505 (5/1), seed 2 0.970 6/0 (its path no longer meets a bunching). Before (276f1666d,
+  fix on): 0.000 / 0.597 / 0.900, 0-1 catches a run (3/3, 4/2, 5/1).
+- **Suites** (fix on): vr_rope_wall_test vrropesdemo_swing VR 6/0, vrropesdemo_cutahead VR 5/0, vrropesdemo_tarzan flat
+  7/0; vr_rope_touch_test 26/0; vr_rope_cut_test 27/0; rope_climb_test.sh all 17 plays pass (the monkey plays
+  monkey_drop/jump/keep/support and pole_monkey among them); mp_ropes 10/0 (7/2 known on next). All pass, so origin/next
+  was not built for a side-by-side (the rules: only when a targeted test fails); next's numbers are ropecut2's above.
+- **Open**: the catch rate is 2-3 a run (the check wants 2): most misses are the chain swung 50-130 units away by the
+  time the regrab delay ends. The cap is a hard height: a swing pumped right up to it stops rising abruptly.

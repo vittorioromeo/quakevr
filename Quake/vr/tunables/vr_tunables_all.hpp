@@ -5,6 +5,7 @@
 
 #include "vr_tunables_adgun.hpp"
 #include "vr_tunables_agrunt.hpp"
+#include "vr_tunables_amb.hpp"
 #include "vr_tunables_bullettime.hpp"
 #include "vr_tunables_burn.hpp"
 #include "vr_tunables_chainsaw.hpp"
@@ -46,6 +47,7 @@
 #include "vr_tunables_misc_v.hpp"
 #include "vr_tunables_misc_w.hpp"
 #include "vr_tunables_misc_x.hpp"
+#include "vr_tunables_moss.hpp"
 #include "vr_tunables_nav.hpp"
 #include "vr_tunables_parry.hpp"
 #include "vr_tunables_ragdoll.hpp"
@@ -59,4 +61,4 @@
 #include "vr_tunables_walljump.hpp"
 #include "vr_tunables_weight.hpp"
 
-static_assert(qvr::tunableCount == 3262, "Quake/vr/tunables/ is out of date: run python Misc/quakevr/includes/gen_tunable_areas.py");
+static_assert(qvr::tunableCount == 3390, "Quake/vr/tunables/ is out of date: run python Misc/quakevr/includes/gen_tunable_areas.py");

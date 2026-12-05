@@ -1888,6 +1888,12 @@ za::Vector<Item> pageDebugTests()
                   "after 5 s each link is at least 95% of its spacing apart and the links lie still. "
                   "`vr_chain_gap_test off`: the same without the fix (both fail). Ends on a `vr_chain_gap_test: N passed, "
                   "M failed` line."),
+        command("Test Riding the Chains Hard (vrropesdemo, VR)", "vr_chain_ride_test 1 60")
+            .help("vr_chain_ride_test [seed] [seconds] [off] (VR, map vrropesdemo): 60 s of the demo's two chains taken, "
+                  "swung back and forth, pulled on, taken again lower and higher, let go of and caught as they swing, "
+                  "their tails whipped (you are made god for Beat 2's lava). Every frame no link may come under 60% of its "
+                  "spacing, the part over your hands included. `off`: the holds kept slack as before the fix (the links "
+                  "bunch). Ends on a `vr_chain_ride_test: N passed, M failed` line."),
         toggle("Chains Bend Round Edges", vr_rope_wrap)
             .help("vr_rope_wrap: a climber's rope or chain bends round the world's edge between its top and him (a hole's rim, "
                   "a ledge's lip) and he swings round it. Off: it hangs straight from its top to his hands, through the edge."),
