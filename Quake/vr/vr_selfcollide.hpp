@@ -19,8 +19,9 @@
 // two-handed grip (the helping hand, the gun it holds, both arms) as it is taken; an empty hand at or coming to the
 // other gun's grip or cup, or to the torch in the other hand; a prop carried in both hands; a hand holding a ledge or
 // carrying a gun by its foregrip; the body as a hand comes to a holster; a weapon's stock against the torso (a
-// shouldered gun) and any weapon against the head (aiming down the sights). A free hand against the other hand's weapon
-// is vr_hand_collide's (triangle exact, the fingers brushing it), not this.
+// shouldered gun) and any weapon against the head (aiming down the sights); flatscreen, a gun on its sights and the
+// hand holding it against the body, as far as the ironsight has come (adscrouch). A free hand against the other hand's
+// weapon is vr_hand_collide's (triangle exact, the fingers brushing it), not this.
 //
 // Drawn only: the game reads the tracked hands, as it does past vr_model_collide (melee, shots, aim, grabs, holsters).
 

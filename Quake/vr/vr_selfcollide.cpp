@@ -29,6 +29,7 @@
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_flatprocreload.hpp"
+#include "vr_flatsight.hpp"
 #include "vr_gadget.hpp"
 #include "vr_grasp.hpp"
 #include "vr_held.hpp"
@@ -956,6 +957,14 @@ void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
             if (part == Head && (sub == SubWeapon || !freeH[h])) // aiming down the sights; the torch to the head
             {
                 w = 0.f;
+            }
+            if (bodyPart)
+            {
+                // (adscrouch) Flatscreen, a gun on its sights is drawn where the sights put it, the hand holding it
+                // too: the body lets them be as far as the ironsight has come (flatsight::drawnShare; 0 in a headset).
+                // Crouched, the torso leans into the sighted hand: it was blocked, pushed out over a few frames, then
+                // let go, and the gun jolted across the view.
+                w *= 1.f - flatsight::drawnShare(h);
             }
             if (bodyPart && w > 0.f && boundsMeet(*ab, glm::vec3{0.f}, *bb, glm::vec3{0.f}))
             {

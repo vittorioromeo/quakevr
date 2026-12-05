@@ -26781,6 +26781,30 @@ saturation/lightness multiplier of the clothes".
   clothhue2_studio_vr.png (VR mock, the lineup and the overlay).
 - **Open:** the figures are drawn at the model's native pose and scale 1, a little smaller-looking than a player in game.
 
+## adscrouch: flatscreen, the sights stay steady through a crouch (branch agent/adscrouch, 2026-12-05)
+
+His note: aiming down a shotgun's sights, level or a little up, the end of a crouch jolted the gun across the camera
+for a split second. **Cause** (traced): the body's own collision (vr_body_collide, `vr_selfcollide.cpp`). Crouched,
+the torso leans forward into the sighted main hand: "main hand/torso" blocked it (pushed it out by up to 2.3 units
+over five frames), then let it go ("block -> pass" at 19% through) and the hand eased back. In the drawn view the
+shotgun stepped 0.86 units in one frame (e1m1, 10 degrees up; 0.26 level). The gun's model sits round the eye on its
+sights, so that small step put its body across the near plane: the frame strip shows it covering most of the screen for
+five frames. Not the wall clip, sway, the hull or the arm's hold (all traced: no change).
+**Fix:** flatscreen, the body's contacts (torso, head, legs) with a gun on its sights and the hand holding it are
+weighted by `1 - flatsight::drawnShare(h)`: the sights' solve places them, as far as the ironsight has come. In a headset
+`drawnShare` is 0 (unchanged); hipfire and zoom-only guns (nailgun, rocket launcher) keep their body collision.
+**Probe:** `vr_flat_crouch_trace N` (Debug > Tests > Flat Crouch Trace) also traces the drawn main gun in the drawn
+view's frame (`flatcrouchdrawn:` a frame: place, step, turn, body/model collision push, arm holds, stance share; sampled
+in `VR_SetupViewEntities`), and on its sights throughout, a `flatcrouchsight:` verdict before the trace's own: PASS at
+most 0.15 units and 1 degree a frame.
+**Test:** `Misc/quakevr/flatadscrouch_test.sh` (e1m1 and vrstart: shotgun and super shotgun sighted, level and 10 up,
+crouch and stand, crouch-jump; nailgun and rocket launcher printed, not judged): 16/0; on next 5/3 on e1m1 alone at
+0.3 (the 0.15 limit fails every sighted case there). flatwall 17/0; flatads 12/1, its fov section's model-fov relief
+case fails on next too (relief 14.00, wanted 14 x tan 25/tan 35). Strips: scratch/adscrouch_before.png, _after.png
+(frames 17-24 of the crouch; tile difference from the first 6.3 before, 2.3 after: the view's drop alone).
+**Open:** hipfire and the zoom-only guns: near the crouch's end (crouch share 0.81 to 1) the gun moves about 3 units
+forward and up over five frames, smoothly (no step, peak 1.15 a frame). Not the body collision, the arm's hold or the
+stance's share; its source isn't found yet. AD long guns not run (no AD base here).
 ## A map change during flat-screen play's reload: no crash (branch agent/reloadcrash, 2026-12-05)
 
 His report: a crash leaving the tutorial by the final portal while reloading (flat screen, build 2a0cd213; crash file
