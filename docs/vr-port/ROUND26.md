@@ -24742,6 +24742,61 @@ crosshair is exactly between two buttons, the hand is placed very close to the p
 - **Open**: standing 24 out (the hand reaches the faces) the strafe presses the campaign buttons (the hand lets go after
   each press, by design) and the campaign switch stalled the test's slow pass; not this note's case. His Button Press
   offsets (tunables.cfg) untouched.
+## grasscut: a blade swept through the grass cuts it; clippings fall (branch agent/grasscut, 2026-12-05)
+
+His words: "Cutting the moss is really cool ... Could we do something similar for grass and cobwebs?" (cobwebs: webcut).
+`Quake/vr/vr_grasscut.cpp/.hpp` (new), the cut layer in `vr_grassburn.cpp`, `grass_vertex_shader` (gl_shaders.h).
+- **The blade test is shared** with the hanging moss: `grasshands::bladeHeld` (a weapon with a Blade hotspot, or a model
+  named axe/knife/dagger/sword/saw/blade/machete/sickle/scythe) and `grasshands::bladeSweep` (the held thing's ends and its
+  fastest point's velocity, as last posed); vr_amb_moss.cpp's own copy is gone (its handsStep calls bladeSweep).
+- **Cutting** (`cut::frame`, from vr_view.cpp after `grasshands::frame`): a held blade faster than **vr_grass_cut_speed**
+  (80 u/s) sweeps the quad between its place last frame and now, sampled every 4 units: each sample over a grassy floor
+  (`grass::turfBelow`) under the tallest blade's top cuts its 8-unit cell down to the sample's height over the floor (at
+  least **vr_grass_cut_min**, 3). A cell keeps its lowest cut (the order does not matter). A cheap way out first: the
+  sweep's lowest end over the blades' tops or over no grass.
+- **Flat screen**: a blade's swing (axe, knife...; `flatplay::lastStrike` / `strikePath`, once a blow when its strike
+  begins) cuts along the blow's path, a 12-unit swath, only in front of you: where the path goes through the blades at its
+  height, and with **vr_grass_cut_flat** 1 (default) the grass under the path too, at **vr_grass_cut_flat_height** (5).
+  The flat hands' own sweep (as VR) cuts as well.
+- **Stored** in the burn map's chunks (a third 1 KB layer a chunk: 0 none, else 255 x (1 - the stub's height / the tallest
+  blade's height)); its texture is now RG8 (2 MB, made at the first burn or cut): red the burn, **green the cut**. The
+  shader's one bilinear read takes both: a blade is `min(its height, the stub's)`, its outline kept up to the cut (a wide
+  flat-ish stub, not a short pointed blade); uncut reads as the tallest blade, so a cut's edge slopes up over a cell.
+  GrassParams1.z carries the tallest blade's height (no UBO change). Kept for the map, so a grass chunk streamed away and
+  back is drawn cut (the map is not the chunks'); not saved (client state, like the burns). **vr_grass_cut_regrow** (s,
+  default 0: never) grows the cuts back, its own 0.5 s tick. Show the Burn Map tints the cuts blue.
+- **Clippings**: about half the newly cut cells drop a piece of the blade over the cut (at most 8 a frame; a pool of
+  **vr_grass_cut_clippings**, 48, the oldest going): it tumbles and flutters down (light: 260 u/s^2, at most 70 u/s down,
+  a sway), lies **vr_grass_cut_clip_life** (5 s) and shrinks away over 1 s. Drawn with the blades in the grass's draw (one
+  instanced draw, GL_Upload'ed, their seed + 2 marks them: no wind, lean, bend, burn or cut), lit by R_LightPoint where cut.
+- **Sound**: a soft swish (the grass's rustle2.wav pitched up 1.45-1.55x, 0.35 x **vr_grass_cut_sound** 0.6 x the grass
+  sounds' volume), at most every 0.15 s; none with vr_grass_sound 0. No new asset.
+- **MP**: client-side. Your own blades only: another client does not see your cuts (nothing is sent); noted, not done.
+- **Settings**: Debug > Tunables > Graphics > Grass > Cut (9 rows: Cut by Blades, Blade Speed, Lowest Cut, Clippings,
+  Clippings Lie, Regrowth Time, Flat Screen Swing, Flat Swing Cut, Cut Sound). Debug > Grass: Cut Here (vr_grass_cut_here:
+  where you look), Cut Test. vr_grass_cut_clear, vr_grass_cut_info, vr_grass_cut_bench [frames]. menu_paths.txt
+  regenerated (12 rows).
+- **Cost** (`vr_grass_cut_bench 1200`, ThinLTO, exclusive, flat, e1m3's grass): the cut's own CPU a frame idle (nothing
+  cut) **0.0003 ms**; a blade swept on through fresh grass 6 units a frame **0.0023 ms** on average, **0.056 ms** the worst
+  frame (138 cells, 23 burn map tiles of 2 KB sent). GPU: no new texture read (the burn map's one read now takes .rg); the
+  clippings one small instanced draw (<= 48 blades). With nothing cut and nothing burnt, nothing new runs in the shader.
+- **Test** `vr_grass_cut_test [map]` (e1m3; `-QuitOn "vr_grass_cut_test: [0-9]+ passed"`): VR mock 20/0, multiview
+  (`vr_stereo_single 1`) 20/0, `-glescompat -glesclipcontrol` 20/0, flat (`-flatscreenmode`) 16/0. Off cuts nothing; a
+  blade 6 over the floor swept across: 15 cells at 6.02, nothing outside the band; over the tallest tops nothing; along the
+  floor the lowest stub (3.01); two cuts either way round the same map (the lower kept); clippings dropped; the mock's axe
+  is a blade; held still in the grass it cuts nothing; with the blade speed 0 Off nothing and on the cells along it; the
+  clippings come down onto the floor and shrink away; the grass counted on the GPU lower after a wide cut; 4000 away the
+  grass chunk freed, back: the cut kept, the texture equal to the store, still drawn cut. Flat: the axe's swing cuts a
+  swath ahead (10 cells at 5.0), nothing elsewhere. The hash (91ff78bf22bb9d49) the same on every run.
+  Also run: vr_grass_burn_test 13/0 (the burn map now RG), vr_grass_test 84/0, vr_grass_hand_test 10/0, vr_moss_test 24/0
+  (the shared blade test), tunables_test 15/0.
+- **The mock's held axe** does not follow `vr_mock_hand_to` sweeps well: moved a unit a frame it went in bursts (100-200
+  u/s), jittered against your own box at 30 ahead (1400 u/s spikes), and once rested did not follow later moves. So the
+  test proves the hands' path with the axe resting in the grass and the blade speed set to 0, and the speed rule with it
+  held still; a real swing in the headset is for him (checklist).
+- **Shots**: review/grasscut/ (VR mock and flat: before, after Cut Here, the cuts shown blue). e1m3's grass room is dark.
+- **Open**: the CPU replica of a blade (interactiveBendAt / bladeSpine) does not know cuts (no test needs it); a cut is 2D
+  per cell like a burn (grass on a floor under a cut ledge's grass, within its 8-unit cell, would show it too).
 
 ## webcut: cobwebs cut by blades, stretched then snapped by a push, the damage kept for the map (branch agent/webcut, 2026-12-05)
 

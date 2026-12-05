@@ -34,6 +34,7 @@ struct Stats
     za::U32 fixedChunks{0}; // (with lava edges)
     za::U32 burntCells{0};  // cells burnt (at all)
     za::U32 lavaCells{0};   // cells burnt by lava edges (the fixed layer)
+    za::U32 cutCells{0};    // grasscut: cells cut
     za::U32 blasts{0};      // explosions that burnt something (since the map's start)
     za::U32 flames{0};      // flame burns
     za::U32 uploads{0};     // tiles sent the last frame
@@ -66,7 +67,21 @@ void release(); // the texture freed (grass off, video shutdown); the burns kept
 [[nodiscard]] const Stats& stats();
 [[nodiscard]] za::U32      bytes();                  // CPU + GPU
 [[nodiscard]] float        read(const glm::vec3& p); // the burn under p, 0..1, as the shader reads it (bilinear)
-[[nodiscard]] za::U64      hash();                   // the stored burns (the same events: the same hash)
+[[nodiscard]] za::U64      hash();                   // the stored burns and cuts (the same events: the same hash)
+
+// grasscut (vr_grasscut.cpp): the cut layer, kept in the same chunks and texture (its green: one read for both). A cell
+// keeps its lowest cut: the stub's height over the floor, 0 .. cutSpan() (the tallest blade's height now: a cell's
+// stored share of it; uncut reads as cutSpan(), so the shader's bilinear read gives a cut's edge a slope).
+[[nodiscard]] float cutSpan();
+// The cell under `xy` cut down to `height` units over its floor (only on grass chunks; a lower cut there stays). True:
+// lowered.
+bool cut(const glm::vec2& xy, float height);
+// The stub's height in the cell under `p` (its own, not filtered); -1: not cut.
+[[nodiscard]] float cutAt(const glm::vec3& p);
+void                clearCuts(); // every cut gone (the burns kept)
+// The texture's tiles of the stored chunks in the window against the CPU's store (desktop GL: read back): the tiles
+// that differ (-1: no texture), `compared` the stored chunks compared.
+[[nodiscard]] int textureDiffers(int& compared);
 
 void init();      // its commands (vr_grass_burn_test, vr_grass_burn_here, vr_grass_burn_clear)
 void testFrame(); // vr_grass_burn_test's steps, once a host frame

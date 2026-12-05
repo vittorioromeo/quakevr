@@ -1057,30 +1057,6 @@ void addPusher(const glm::vec3& camPos, const float x, const float y, const floa
     pusherCands.pushBack(PusherCand{glm::vec4{x, y, zlo, radius}, glm::vec4{zhi, 1.f, 0.f, 0.f}, glm::dot(d, d)});
 }
 
-[[nodiscard]] bool bladeHeld(const int hand, const int slot)
-{
-    for (int i = 0; i < weapons::maxHotspots; ++i)
-    {
-        if (weapons::hotspot(slot, i).type == weapons::HotspotType::Blade)
-        {
-            return true;
-        }
-    }
-    const qmodel_t* m = weapons::heldModel(hand);
-    if (!m)
-    {
-        return false;
-    }
-    for (const char* w : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe"})
-    {
-        if (q_strcasestr(m->name, w))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 [[nodiscard]] float floorUnder(const glm::vec3& p)
 {
     for (float dz = 4.f; dz < 2048.f; dz += 4.f)
@@ -1280,26 +1256,20 @@ void handsStep()
     for (int h = 0; h < 2; ++h)
     {
         float           at[HAND_POINTS * 3], rad[HAND_POINTS], vel[HAND_POINTS * 3], ha[3], hb[3];
-        int             slot    = -2;
-        const int       n       = grass::grasshands::handPoints(h, at, rad, vel, HAND_POINTS, ha, hb, slot);
-        float           fastest = 0.f;
-        glm::vec3       fastVel{0.f};
+        int             slot = -2;
+        const int       n    = grass::grasshands::handPoints(h, at, rad, vel, HAND_POINTS, ha, hb, slot);
         const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
         for (int i = 0; i < n; ++i)
         {
             const glm::vec3 p{at[i * 3], at[i * 3 + 1], at[i * 3 + 2]};
-            const glm::vec3 v{vel[i * 3], vel[i * 3 + 1], vel[i * 3 + 2]};
             const float     r = rad[i] * za::clamp(vr_moss_push_hand.value, 0.f, 10.f);
             addPusher(camPos, p.x, p.y, p.z, p.z, r);
-            if (i > 0 && glm::length(v) > fastest)
-            {
-                fastest = glm::length(v);
-                fastVel = v;
-            }
         }
-        if (cut && n > 1 && slot >= 0 && fastest >= vr_moss_cut_speed.value && bladeHeld(h, slot))
+        // (the blade test shared with the grass's cut: vr_grasshands.cpp bladeSweep)
+        glm::vec3 a{0.f}, b{0.f}, fastVel{0.f};
+        if (cut && grass::grasshands::bladeSweep(h, vr_moss_cut_speed.value, a, b, fastVel))
         {
-            (void)cutAlong(glm::vec3{ha[0], ha[1], ha[2]}, glm::vec3{hb[0], hb[1], hb[2]}, fastVel);
+            (void)cutAlong(a, b, fastVel);
         }
     }
 }

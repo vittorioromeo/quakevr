@@ -3660,6 +3660,15 @@ QVR_TUNABLE(vr_grass_shadow_radius, "160") // units: the grass within this of a 
 QVR_TUNABLE(vr_grass_shadow_fraction, "1") // the share of those blades that cast it (1: all; 0.5: every second one; cheaper)
 QVR_TUNABLE(vr_grass_shadow_lights, "4") // grassshade2: Grass Shadows All lights: the most lights besides the flashlight a frame whose shadows get the grass, the nearest you (0: the flashlight only)
 QVR_TUNABLE(vr_grass_contact, "0.5") // grassshade: contact shading, the floor and the blades' bases darkened where grass is dense (0: off; 1: full; a cheap fake beside vr_grass_shadows)
+QVR_TUNABLE(vr_grass_cut, "1") // grasscut (his words 2026-12-05: "Cutting the moss is really cool ... Could we do something similar for grass"; vr_grasscut.cpp): a held blade swept fast through grass cuts the blades it crosses (1 on)
+QVR_TUNABLE(vr_grass_cut_speed, "80") // units/s: a blade moving slower than this bends the grass; faster, it cuts it
+QVR_TUNABLE(vr_grass_cut_min, "3") // units: the shortest stub a cut leaves over the floor (a blade swept along the floor)
+QVR_TUNABLE(vr_grass_cut_clippings, "48") // the most cut clippings falling or lying at once (0: none fall)
+QVR_TUNABLE(vr_grass_cut_clip_life, "5") // s: a clipping lies on the floor this long, then shrinks away
+QVR_TUNABLE(vr_grass_cut_regrow, "0") // s: cut grass grows back to its height in this time (0: never)
+QVR_TUNABLE(vr_grass_cut_flat, "1") // flat screen: a blade's swing (axe, knife...) cuts the grass under its path in front of you (0: only where the blade goes through the blades)
+QVR_TUNABLE(vr_grass_cut_flat_height, "5") // units: the flat screen swing's cut, its stub's height over the floor (where the blade passes over the grass)
+QVR_TUNABLE(vr_grass_cut_sound, "0.6") // a cut's soft swish, times (0: silent; times the grass sounds' volume)
 QVR_TUNABLE(vr_grass_sound_volume, "1") // grasssound (his words 2026-12-05: "subtle sounds when crushing grass and moving through it"; vr_grasssound.cpp): every grass sound, times this (vr_grass_sound 0: none)
 QVR_TUNABLE(vr_grass_sound_player, "1") // your feet and body moving through grass rustle (0: not)
 QVR_TUNABLE(vr_grass_sound_hands, "1") // your hands brushing through the blades rustle (0: not)
@@ -3769,7 +3778,7 @@ QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (
 QVR_TUNABLE(vr_amb_shafts_sun_auto, "1") // 1: on a map that names no sun, the sun's yaw (Sky: Sun Yaw first, every 15 degrees) that shines through the most sky
 QVR_TUNABLE(vr_amb_shafts_max_area, "40000") // square units: a sky opening larger than this (an open courtyard's sky) has no shaft
 QVR_TUNABLE(vr_amb_shafts_tint, "0.6") // 0..1: a sky shaft's colour and strength taken from the floor light it lands on (1 all, 0 none)
-QVR_TUNABLE(vr_amb_shafts_noise, "0.55") // 0..1: drifting dust in the shafts (0 smooth)
+QVR_TUNABLE(vr_amb_shafts_noise, "1") // 0..1: drifting dust in the shafts (0 smooth)
 QVR_TUNABLE(vr_amb_shafts_scroll, "10") // units/s: how fast the dust in the shafts drifts
 QVR_TUNABLE(vr_amb_shafts_soft, "24") // units: a shaft fades out this close in front of what it meets (no hard line)
 QVR_TUNABLE(vr_amb_shafts_halo, "1") // a glow's size times this

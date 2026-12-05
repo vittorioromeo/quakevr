@@ -139,6 +139,7 @@
 #include "vr_goresound.hpp"
 #include "vr_grasssound.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_grasscut.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_fgfx.hpp"
@@ -7993,6 +7994,7 @@ extern "C" void VR_SetupViewEntities()
         ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
         ambwebs::handsFrame(s.valid, s.pos[0], s.pos[1]); // your hands tearing cobwebs, scattering flies (vr_amb_webs.cpp)
         grass::grasshands::frame(s, entities().weapon); // your hands bending the grass (vr_grasshands.cpp; the webs' blades)
+        grass::cut::frame(); // a blade swept through the grass cuts it, clippings fall (vr_grasscut.cpp)
     }
 
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.
