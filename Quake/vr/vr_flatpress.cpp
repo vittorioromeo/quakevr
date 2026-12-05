@@ -38,6 +38,7 @@
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
 #include "vr_main.hpp"
+#include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
@@ -107,6 +108,17 @@ struct Reach
     const char* why0{"none"};                 // why the last reach's hand was the one
 };
 Reach rs; // seat-shared: flat play's button reach is seat 1's (the keyboard and mouse)
+
+// The reach forgotten (its counts kept for vr_flatpress_report) and its hand given back.
+void forgetReach()
+{
+    rs = Reach{.reaches = rs.reaches, .presses = rs.presses, .pressHand = rs.pressHand, .why0 = rs.why0};
+    flathand::hold(flathand::User::Button, -1);
+}
+
+// gemrev 8: forgotten when the client's state is cleared (a map change, a disconnect): the button's edict number and
+// box are the old map's (on the new one that slot is another edict), and cl.time starts over.
+mem::Reset flatpressClientStateReset{"flatpress", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forgetReach}; // seat-shared: a registration
 
 // The face of the box lo..hi nearest `q`: its point and its outward normal (0 0 0 for `q` inside).
 void nearestFace(const glm::vec3& lo, const glm::vec3& hi, const glm::vec3& q, glm::vec3& point, glm::vec3& normal)
@@ -277,6 +289,14 @@ void pose(hands::State& s, const glm::vec3& aim, float k)
     if (glm::length(fingers) < 0.2f)
     {
         fingers = fwd - palm * glm::dot(fwd, palm);
+        // (gemrev: the view straight down or up at it, the forward along the palm: the yaw's way across the floor. The
+        // forward's own sideways part there is the rounding of cos 90 degrees: the wrong way, and 0 a NaN.)
+        if (glm::length(fingers) < 1e-3f)
+        {
+            const float yaw = glm::radians(aim.y);
+            fingers         = glm::vec3{za::cos(yaw), za::sin(yaw), 0.f};
+            fingers -= palm * glm::dot(fingers, palm);
+        }
     }
     fingers           = glm::normalize(fingers);
     glm::mat3 axes    = palmTurn(h, palm, fingers, side);
@@ -1779,8 +1799,7 @@ void apply(hands::State& s, const glm::vec3& aim)
     {
         if (rs.hand >= 0 || rs.share > 0.f)
         {
-            rs = Reach{.reaches = rs.reaches, .presses = rs.presses, .pressHand = rs.pressHand, .why0 = rs.why0};
-            flathand::hold(flathand::User::Button, -1);
+            forgetReach();
         }
         return;
     }
