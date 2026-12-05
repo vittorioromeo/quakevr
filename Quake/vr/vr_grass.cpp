@@ -3296,9 +3296,10 @@ constexpr int   BENDWATCH_SETTLE  = 36;    // frames every body has lain still b
 constexpr int   BENDWATCH_GIVE_UP = 2160;  // frames waiting for them to settle (a safety net: "timed out")
 constexpr float BENDWATCH_NEAR    = 24.f;  // units: a moving body stirs the blades within its reach and this (xy)
 constexpr float BENDWATCH_STEADY  = 0.05f; // degrees: the most a still pile's blade may move in a frame (vr_grass_test)
-// vr_grass_bendwatch: the most moves (BENDWATCH_MOVED) one blade may make with no body by it moving: once or twice as
-// a pile settles (its full sum written the first time a neighbour moves), never back and forth.
-constexpr int BENDWATCH_MOST_MOVES = 2;
+// vr_grass_bendwatch: the most reversals one blade may make with no body by it moving (a move over BENDWATCH_MOVED one
+// way, the next frame's the other: jitter; a blade springing back once its body has gone moves smoothly, its swings'
+// turns slow): none, or one or two as a pile settles.
+constexpr int BENDWATCH_MOST_REVERSALS = 2;
 
 struct BendWatchPoint
 {
@@ -3308,6 +3309,8 @@ struct BendWatchPoint
     float                            mostStep{0.f};    // degrees: the angle's most change in a frame
     float                            mostPush{0.f};    // radians: the push's most change in a frame
     int                              stirredFrames{0}; // frames not counted: a body by it moving
+    float                            lastStep{0.f};    // degrees, signed: its last counted change
+    int                              reversals{0};     // a move one way then the other the next frame (jitter)
     bool                             stirred{false};
     int                              mostAt{0}; // the frame of its most change, and its angle before it
     float                            mostFrom{0.f};
@@ -3321,6 +3324,7 @@ struct GrassBendWatch
     bool                                        watching{false};
     bool                                        done{false};
     bool                                        timedOut{false};
+    int                                         printLeft{0}; // moves still to print (`print`: each move's texel)
     int                                         want{288};
     int                                         frames{0};
     int                                         still{0};
@@ -3334,7 +3338,8 @@ struct GrassBendWatch
     float                                       mostStep{0.f};    // the result (vr_grass_test reads it)
     float                                       mostPush{0.f};
     int                                         moves{0};
-    int                                         mostMoves{0}; // one blade's
+    int                                         mostReversals{0}; // one blade's
+    int                                         reversals{0};
 };
 
 // seat-shared: a debug watch of the shared grass.
@@ -3358,9 +3363,10 @@ void bendWatchTrack(BendWatchPoint& p, const int frame, const bool stirred)
     p.last[static_cast<za::SizeT>(frame % BENDWATCH_RING)] = angle;
     if (stirred || p.stirred)
     {
-        p.stirred = stirred;
-        p.angle   = angle;
-        p.push    = push;
+        p.stirred  = stirred;
+        p.angle    = angle;
+        p.push     = push;
+        p.lastStep = 0.f;
         ++p.stirredFrames;
         return;
     }
@@ -3372,6 +3378,31 @@ void bendWatchTrack(BendWatchPoint& p, const int frame, const bool stirred)
     p.mostStep = za::max(p.mostStep, step);
     p.mostPush = za::max(p.mostPush, glm::length(push - p.push));
     p.moves += step > BENDWATCH_MOVED ? 1 : 0;
+    const float signedStep = angle - p.angle;
+    p.reversals += (step > BENDWATCH_MOVED && za::fabs(p.lastStep) > BENDWATCH_MOVED && signedStep * p.lastStep < 0.f) ? 1 : 0;
+    p.lastStep = signedStep;
+    if (step > BENDWATCH_MOVED && bendWatch.printLeft > 0)
+    {
+        --bendWatch.printLeft;
+        const bendmap::Texel  t = bendmap::read(p.root, state.ubo.map1.z);
+        const bendmap::Stats& b = bendmap::stats();
+        Con_Printf(
+            "vr_grass_bendwatch: frame %d, the blade at %.0f %.0f: %.1f -> %.1f deg; its texel crush %.2f bottom "
+            "%.1f push %.2f %.2f age %.3f; the frame's shapes %u (%u skipped, %u pulled in)\n",
+            frame,
+            p.root.x,
+            p.root.y,
+            p.angle,
+            angle,
+            static_cast<double>(t.crush),
+            static_cast<double>(t.bottomZ),
+            static_cast<double>(t.push.x),
+            static_cast<double>(t.push.y),
+            static_cast<double>(t.age),
+            b.shapes,
+            b.skipped,
+            b.pulled);
+    }
     p.angle = angle;
     p.push  = push;
 }
@@ -3396,6 +3427,7 @@ struct GrassPile
     float                                  mostStep{0.f};
     float                                  mostPush{0.f};
     int                                    moves{0};
+    int                                    reversals{0};
     float                                  crushed{0.f}; // degrees: the blade under the first shape as the watch began
 };
 
@@ -3466,6 +3498,7 @@ void pileStep()
         for (const BendWatchPoint& w : p.points)
         {
             p.moves += w.moves;
+            p.reversals += w.reversals;
         }
         p.active = false;
         p.done   = true;
@@ -3492,7 +3525,8 @@ void bendWatchEnd()
         w.mostStep              = za::max(w.mostStep, p.mostStep);
         w.mostPush              = za::max(w.mostPush, p.mostPush);
         w.moves += p.moves;
-        w.mostMoves = za::max(w.mostMoves, p.moves);
+        w.mostReversals = za::max(w.mostReversals, p.reversals);
+        w.reversals += p.reversals;
         if (worst < 0 || p.mostStep > w.points[static_cast<za::SizeT>(worst)].mostStep)
         {
             worst = i;
@@ -3522,10 +3556,10 @@ void bendWatchEnd()
             p.moves,
             ring);
     }
-    const bool steady = !w.timedOut && w.count > 0 && w.mostMoves <= BENDWATCH_MOST_MOVES;
+    const bool steady = !w.timedOut && w.count > 0 && w.mostReversals <= BENDWATCH_MOST_REVERSALS;
     Con_Printf(
         "vr_grass_bendwatch: %s: %d blades under %d bodies, %d frames: most %.2f deg a frame (push %.3f), %d "
-        "moves over %.1f deg (one blade's most %d); the bodies' most speed %.1f u/s (%d blade frames by a moving body not counted)\n",
+        "moves over %.1f deg, %d back and forth (one blade's most %d); the bodies' most speed %.1f u/s (%d blade frames by a moving body not counted)\n",
         w.timedOut ? "timed out" : (w.count == 0 ? "no bodies" : (steady ? "steady" : "JITTER")),
         w.count,
         w.bodies,
@@ -3534,7 +3568,8 @@ void bendWatchEnd()
         w.mostPush,
         w.moves,
         BENDWATCH_MOVED,
-        w.mostMoves,
+        w.reversals,
+        w.mostReversals,
         w.bodySpeed,
         w.stirredFrames);
 }
@@ -3649,11 +3684,12 @@ void startBendWatch(const int frames, const float radius)
     bendWatch.active = true;
 }
 
-// vr_grass_bendwatch [frames] [radius]: see startBendWatch (Debug menu).
+// vr_grass_bendwatch [frames] [radius] [print]: see startBendWatch (Debug menu); `print`: that many moves printed.
 void bendWatch_f()
 {
     startBendWatch(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 288,
                    Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 200.f);
+    bendWatch.printLeft = Cmd_Argc() > 3 ? za::clamp(Q_atoi(Cmd_Argv(3)), 0, 200) : 0;
 }
 
 // vr_grass_test / vr_grass_scan: a sequence of maps, each step run once its map is in and drawn a few frames.
@@ -4374,12 +4410,13 @@ void testPiled()
               va("a still pile of crushers (a ragdoll's limbs) presses the blade under it flat (%.1f deg)", p.crushed));
     testCheck(p.mostStep <= BENDWATCH_STEADY,
               va("the blades under a still pile hold still (most %.2f deg a frame, push %.3f; %d moves over %.1f deg in "
-                 "%d frames)",
+                 "%d frames, %d back and forth)",
                  p.mostStep,
                  p.mostPush,
                  p.moves,
                  BENDWATCH_MOVED,
-                 PILE_WATCH));
+                 PILE_WATCH,
+                 p.reversals));
     // Last: turned off, nothing kept; on again, the same grass.
     grassTest.savedGrass = vr_grass.value;
     Cvar_SetValueQuick(&vr_grass, 0.f);
