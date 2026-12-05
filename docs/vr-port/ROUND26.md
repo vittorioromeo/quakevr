@@ -24981,3 +24981,18 @@ them". The review: kit `scratch/fb1127n/gemini_review_cecf037.md`; this worker's
   the same re-grabbed pull-out FAIL as this branch (30/1 three times): next's, not these changes. vr_chain_ride_test seed 1
   4/2 ("13 placings took no hold", "1 after a drop") already at ropecut3's own commit dbb5308b5, its branch tip 243c333e9
   and its merge c4cf52d89: no later commit broke it; ropecut3's 6/0 does not reproduce in today's kit (caught 1 of 3 drops).
+
+## ropecut4: vr_chain_ride_test seed 1's 4/2 was stamina, not the chain (branch agent/ropecut4, 2026-12-05)
+
+gemrev_rope found `vr_chain_ride_test 1 60` at 4/2 on next ("13 placings took no hold", "1 after a drop") where ropecut3
+reported 6/0. The difference was the run command: ropecut3's scratch/ropecut3_seeds.sh ran `map vrropesdemo;wait30;
+vr_climb_stamina 0;vr_chain_ride_test ...`; a plain run keeps the shipped `vr_climb_stamina 1`, and a minute hanging over
+the shaft and the lava (feet on nothing, so none comes back) drains his grip: the hands let go and new placings and
+catches take no hold. Not the chain's grab/hold and not the test's placing/catching: on fd322b8ac the same build gives
+seed 1 4/2 (caught 1 of 2) plain and 6/0 (caught 3 of 6, ropecut3's exact numbers) with `vr_climb_stamina 0` first.
+- Fix (the test, vr_climbrope_ridetest.inc): the run sets vr_climb_stamina 0 itself and gives the old value back at its
+  end (printed: "vr_climb_stamina given back: 1"). The checks are unchanged; the Debug > Tests row needs nothing more.
+- Numbers (60 s, fast mode, no stamina command): seeds 1/2/3 6/0 each, shortest piece 0.649 / 0.900 / 0.902, laid
+  closest 1.743 / 2.000 / 1.904, caught 3 of 6 / 2 of 7 / 3 of 11 (equal to ropecut3's). vr_rope_touch_test 26/0,
+  vr_rope_cut_test 27/0, rope_climb_test.sh all 17 plays pass, mp_ropes 7/2 ("B sees them swing after the server's
+  push", the 7/2 known on next).
