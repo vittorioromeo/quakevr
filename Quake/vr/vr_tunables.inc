@@ -3646,15 +3646,15 @@ QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over y
 QVR_TUNABLE(vr_amb_ember_lava, "1") // embers off lava tops (1 on)
 QVR_TUNABLE(vr_amb_ember_flames, "1") // embers off the torches' and braziers' flame models (1 on)
 QVR_TUNABLE(vr_amb_ember_bodies, "1") // embers off burning bodies (vr_smoulder's fires; 1 on)
-QVR_TUNABLE(vr_amb_ember_rate, "0.45") // embers a second from each lava source at Medium
+QVR_TUNABLE(vr_amb_ember_rate, "0.6") // embers a second from each lava source at Medium
 QVR_TUNABLE(vr_amb_ember_spacing, "80") // units between lava ember sources (their grid; read at the map's load)
 QVR_TUNABLE(vr_amb_ember_flame_rate, "1.2") // embers a second off a flame at Medium
 QVR_TUNABLE(vr_amb_ember_body_rate, "5") // embers a second off a burning body at Medium
 QVR_TUNABLE(vr_amb_ember_life, "2.2") // seconds an ember glows on average (it cools: dims and shrinks)
-QVR_TUNABLE(vr_amb_ember_size, "0.4") // an ember's size (particle scale)
+QVR_TUNABLE(vr_amb_ember_size, "2") // an ember's size (particle scale)
 QVR_TUNABLE(vr_amb_ember_rise, "22") // units/s an ember rises at (its buoyancy)
-QVR_TUNABLE(vr_amb_ember_bright, "0.85") // an ember's glow at its hottest (0..1)
-QVR_TUNABLE(vr_amb_ember_hue, "0.35") // 0 deep red .. 1 yellow-white
+QVR_TUNABLE(vr_amb_ember_bright, "1") // an ember's glow at its hottest (0..1)
+QVR_TUNABLE(vr_amb_ember_hue, "0.4") // 0 deep red .. 1 yellow-white
 QVR_TUNABLE(vr_amb_ember_distance, "1400") // units: embers are made within this of you at High (Low 0.6x, Medium 0.8x)
 QVR_TUNABLE(vr_amb_steam_grates, "1") // steam out of grate and vent floors (1 on)
 QVR_TUNABLE(vr_amb_steam_slime, "1") // steam wisping off slime (1 on)
@@ -3666,8 +3666,8 @@ QVR_TUNABLE(vr_amb_steam_keep, "0.35") // the share of grate grid points that ve
 QVR_TUNABLE(vr_amb_steam_slime_rate, "0.6") // wisps a second off each slime source at Medium
 QVR_TUNABLE(vr_amb_steam_slime_spacing, "176") // units between slime steam sources (read at the map's load)
 QVR_TUNABLE(vr_amb_steam_alpha, "0.14") // a puff's opacity at its thickest
-QVR_TUNABLE(vr_amb_steam_size, "1.4") // a puff's size as it leaves (particle scale)
-QVR_TUNABLE(vr_amb_steam_grow, "4") // how fast a puff spreads (scale a second)
+QVR_TUNABLE(vr_amb_steam_size, "3.5") // a puff's size as it leaves (particle scale)
+QVR_TUNABLE(vr_amb_steam_grow, "5") // how fast a puff spreads (scale a second)
 QVR_TUNABLE(vr_amb_steam_life, "3") // seconds a puff lasts on average
 QVR_TUNABLE(vr_amb_steam_rise, "16") // units/s a puff rises at
 QVR_TUNABLE(vr_amb_steam_distance, "1100") // units: steam is made within this of you at High (Low 0.6x, Medium 0.8x)
@@ -3677,7 +3677,7 @@ QVR_TUNABLE(vr_amb_drip_interval, "6") // seconds between a source's drops on av
 QVR_TUNABLE(vr_amb_drip_spacing, "96") // units between drip sources (their grid; read at the map's load)
 QVR_TUNABLE(vr_amb_drip_over_water, "0.4") // the share of non-damp ceiling points over a liquid that drip (read at the map's load)
 QVR_TUNABLE(vr_amb_drip_max_fall, "768") // units: a ceiling higher than this over the floor doesn't drip (read at the map's load)
-QVR_TUNABLE(vr_amb_drip_size, "0.35") // a drop's size (particle scale)
+QVR_TUNABLE(vr_amb_drip_size, "0.6") // a drop's size (particle scale)
 QVR_TUNABLE(vr_amb_drip_ripple, "0.35") // a drop into water: its ripple's strength (0 none)
 QVR_TUNABLE(vr_amb_drip_distance, "900") // units: drops fall within this of you at High (Low 0.6x, Medium 0.8x)
 QVR_TUNABLE(vr_amb_drip_volume, "0.3") // a drop's drip sound's volume (0 silent)

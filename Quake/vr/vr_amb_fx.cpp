@@ -106,7 +106,7 @@ struct AmbState
     int    flames{0}, bodies{0};
     double frameMs{0.0}, mostMs{0.0};
     int    total[EffectCount]{};
-    int    flameEmbers{0}, landed{0}, landedLiquid{0}, sounds{0}, ripples{0};
+    int    flameEmbers{0}, landed{0}, landedLiquid{0}, sounds{0}, soundsPlayed{0}, ripples{0};
 
     sfx_t* plink[4]{};
     sfx_t* tap[3]{};
@@ -195,18 +195,19 @@ constexpr float LEVEL_DIST[4] = {0.f, 0.6f, 0.8f, 1.f};
 
 [[nodiscard]] bool insidePoly(const za::Vector<glm::vec3>& poly, const glm::vec3& n, const glm::vec3& p)
 {
-    // Convex: p on the inner side of every edge (seen along the face's normal).
-    const za::SizeT c = poly.size();
+    // Convex: p on the same side of every edge (Quake's faces wind clockwise seen from the front: the inner side is
+    // the negative one; either winding taken).
+    const za::SizeT c   = poly.size();
+    int             neg = 0, pos = 0;
     for (za::SizeT i = 0; i < c; ++i)
     {
         const glm::vec3& a = poly[i];
         const glm::vec3& b = poly[(i + 1) % c];
-        if (glm::dot(glm::cross(b - a, p - a), n) < 0.f)
-        {
-            return false;
-        }
+        const float      s = glm::dot(glm::cross(b - a, p - a), n);
+        neg += s < 0.f ? 1 : 0;
+        pos += s > 0.f ? 1 : 0;
     }
-    return true;
+    return neg == 0 || pos == 0;
 }
 
 // A drip's fall from `p` on a ceiling: where it lands and in what; false: none (a liquid or a wall at once, too far).
@@ -478,7 +479,8 @@ void ember(const glm::vec3& at, float spread, float bright, const glm::vec3& win
     make(1.f,
          [&](Particle& p, int)
     {
-        p.cell           = CellSpark;
+        // A soft round glow (the spark cell's thin streak vanishes at a few metres), pixel-small.
+        p.cell           = CellGlow;
         p.additive       = true;
         p.lighting       = Lighting::Emissive;
         p.type           = Custom;
@@ -488,7 +490,7 @@ void ember(const glm::vec3& at, float spread, float bright, const glm::vec3& win
         const float life = za::max(0.2f, vr_amb_ember_life.value) * vrand::range(rng, 0.5f, 1.3f);
         p.die            = cl.time + life;
         p.fade           = -b / life;
-        p.scale          = za::clamp(vr_amb_ember_size.value, 0.05f, 4.f) * vrand::range(rng, 0.6f, 1.25f);
+        p.scale          = za::clamp(vr_amb_ember_size.value, 0.05f, 8.f) * vrand::range(rng, 0.6f, 1.25f);
         p.grow           = -0.5f * p.scale / life; // (cooling: shrinking as it dims)
         p.drag           = 1.1f;
         p.spin           = vrand::range(rng, -7.f, 7.f);
@@ -522,7 +524,7 @@ void steamPuff(const glm::vec3& at, float spread, float alphaMul, const glm::vec
         p.ramp           = in;
         p.color.a        = 1e-3f;
         p.fade           = a / in;
-        p.scale          = za::clamp(vr_amb_steam_size.value, 0.1f, 8.f) * vrand::range(rng, 0.7f, 1.2f);
+        p.scale          = za::clamp(vr_amb_steam_size.value, 0.1f, 20.f) * vrand::range(rng, 0.7f, 1.2f);
         p.grow           = za::clamp(vr_amb_steam_grow.value, 0.f, 20.f) * vrand::range(rng, 0.8f, 1.2f);
         p.drag           = 1.f;
         p.spin           = vrand::range(rng, -0.6f, 0.6f);
@@ -618,13 +620,15 @@ void land(const Landing& l, const glm::vec3& head)
     {
         return;
     }
+    // (counted as heard when chosen: a run without sound (-nosound, the mock) has no sfx loaded to play)
+    st.lastSound = realtime;
+    st.sounds++;
     sfx_t* sfx = l.liquid != 0 ? st.plink[rng.getI(0, 3)] : st.tap[rng.getI(0, 2)];
     if (!sfx)
     {
         return;
     }
-    st.lastSound = realtime;
-    st.sounds++;
+    st.soundsPlayed++;
     vec3_t org{l.where.x, l.where.y, l.where.z};
     S_StartSoundPitch(0, 0, sfx, org, vol * vrand::range(rng, 0.6f, 1.f), 2.5f, vrand::range(rng, 0.88f, 1.12f));
 }
@@ -751,6 +755,30 @@ void flamesAndBodies(const glm::vec3& head, float dt, float dist, float rateMul,
 
 void info_f()
 {
+    {
+        // The particles alive round you (all of Quake VR's: the pool), and the ambient kinds' cells among them.
+        const glm::vec3 me{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        int             near = 0, sparks = 0, smoke = 0, drops = 0;
+        for (const Particle& p : pool)
+        {
+            if (glm::length(p.org - me) < 400.f)
+            {
+                near++;
+                sparks += p.cell == CellSpark ? 1 : 0;
+                smoke += p.cell == CellSmoke ? 1 : 0;
+                drops += p.cell == CellDrop ? 1 : 0;
+            }
+        }
+        Con_Printf("ambfx: view %.0f %.0f %.0f; particles %d alive, %d within 400 (sparks %d, smoke %d, drops %d)\n",
+                   me.x,
+                   me.y,
+                   me.z,
+                   static_cast<int>(pool.size()),
+                   near,
+                   sparks,
+                   smoke,
+                   drops);
+    }
     Con_Printf("ambfx: %s, scan %.2f ms, hash %016llx; %d buckets (%dx%d), %.1f KB\n",
                st.built ? st.mapName : "(no map)",
                st.buildMs,
@@ -864,7 +892,9 @@ void lookAt(const glm::vec3& eye, const glm::vec3& target)
     const glm::vec3 d     = target - eye;
     const float     yaw   = za::atan2(d.y, d.x) * 57.29578f;
     const float     pitch = -za::atan2(d.z, za::sqrt(d.x * d.x + d.y * d.y)) * 57.29578f;
-    Cbuf_InsertText(va("setpos %.1f %.1f %.1f %.1f %.1f 0\n", eye.x, eye.y, eye.z - 22.f, pitch, yaw));
+    // (the eyes over the origin as last drawn: the headset's height in VR, 22 flat)
+    const float eyeUp = za::clamp(r_refdef.vieworg[2] - cl_entities[cl.viewentity].origin[2], 0.f, 96.f);
+    Cbuf_InsertText(va("setpos %.1f %.1f %.1f %.1f %.1f 0\n", eye.x, eye.y, eye.z - eyeUp, pitch, yaw));
     Cbuf_InsertText("noclip 1\n");
 }
 
@@ -928,8 +958,8 @@ void resetCounts()
     {
         st.total[e] = 0;
     }
-    st.flameEmbers = st.landed = st.landedLiquid = st.sounds = st.ripples = 0;
-    st.mostMs                                                             = 0.0;
+    st.flameEmbers = st.landed = st.landedLiquid = st.sounds = st.soundsPlayed = st.ripples = 0;
+    st.mostMs                                                                               = 0.0;
 }
 
 // vr_amb_fx_test: three scenes (embers e1m7, steam e1m1, drips e1m4): each map's sources found and their hash the same
@@ -1182,7 +1212,11 @@ void testFrame()
     const Scene& sc = SCENES[test.scene];
     switch (test.phase)
     {
-        case 1: // load the scene's map (unless it is the one loaded)
+        case 1: // load the scene's map (unless it is the one loaded), once any load under way is done
+            if (cls.state == ca_connected && cls.signon != SIGNONS)
+            {
+                break;
+            }
             setLevels(2.f, 2.f, 2.f);
             if (!mapIs(sc.map))
             {
