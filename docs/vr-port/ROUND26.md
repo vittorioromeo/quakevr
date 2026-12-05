@@ -23534,6 +23534,41 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   The CPU replica of a blade's bend (interactiveBendAt / bladeSpine) does not know burns (no test needs it). e4m5 shows
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
+
+## liedown4: face up with body tracking, the trunk lies flat (no bridge off the head) (branch agent/liedown4, 2026-12-05)
+His VR note (vrtesthall_2026-12-05_02-58-38, face up, head still, hands at his sides): "my head is on the ground and then
+my torso goes up like a bridge, like an arch, and then my feet go down to the bottom".
+- **Why the earlier rounds missed it**: liedown2/3 tuned the lying pitch from his head with the mock, which has no body
+  tracking. His replay (vr_motion_play) in the mock as it was: flat (pelvis 3.5, spine 3.0, chest 2.4, neck 1.8 units
+  over the floor). He plays with Quest 3 body tracking through Virtual Desktop (vr_bodytrack 1, vr_bodytrack_torso 1).
+- **Cause** (origin/next Quake/vr/vr_avatar.cpp:611 and :821-841, solveTorso): the tracked trunk (bodytrack::trunk) was
+  applied whatever the lying share: the upright trunk swung about the neck's top until it had the tracked spine's tilt
+  from upright (lying flat: 80-90 deg), then the body's lying pitch (:856-868, ~84 deg) turned that swung trunk again on
+  top: 165 deg in all, the trunk standing up from the head, the hips in the air, the legs (whose tracking was already
+  out lying: vr_avatar_legs.cpp, `1 - lying`) down to the floor from them. The bridge. (The chest's tracked twist,
+  :812, the same.)
+- **Now**: the tracked trunk's weight times `1 - lying` (lying or sliding: the share solveTorso already takes the lean,
+  crouch and tilt out by), so lying down the pitch and roll from the head own the trunk, as without tracking. Standing,
+  crouched, leaning: unchanged.
+- **Numbers** (his replay, 3584 frames, a mock tracked body lying right under his head: `vr_bodytrack_synth 2`; units
+  over the floor): face up (his first 3.5 s) before: pelvis 21.9, spine 17.4, chest 12.1, neck 6.4, head 3.8, knees 13,
+  feet 4.5, trunk -88 deg (head end down); after: pelvis 3.5, spine 3.0, chest 2.4, neck 1.8, knees 3.7, feet 3.5,
+  trunk -6. On his sides (8-25 s of the mock's frames): before pelvis 21.5-21.9; after 3.3-4.4, chest 2.9-4.8. Without
+  tracking the run is identical before/after (600 rows). Picture (his belly-up pose, tracked, oblique from above):
+  scratch/liedown4_before_after.png in the tree (not committed): left the trunk stood up off the head, right flat.
+- **Tools**: `vr_bodytrack_synth 2` (the mock): the synthetic tracked body hung under the head as it is (a played take's
+  or vr_mock_hand's), the head left there (bodytrack::synthesizeUnderHead, after the take's poses in
+  motion::afterTracking). `vr_prone_situp_test watch [every] [frames]`: no checks, the drawn pelvis/spine/chest/neck/head
+  /knees/feet over the floor, their axes, the lying share, pitch, drawn roll and the tracked trunk every few frames while
+  a take plays, then "situp_watch: done" (his replay: `map vrtesthall; vr_motion_play <replay.csv>;
+  vr_prone_situp_test watch 6 3600`). `vr_prone_situp_test tracked`: the whole test with that tracked body.
+- **Tests**: vr_prone_situp_test 98/0 (new check: the chest under the pelvis + 2 lying flat), `tracked` 98/0 (before the
+  fix 52/46: belly up trunk -79, pelvis 23.7), vr_prone_roll_test 45/0, vr_prone_back_test 16/0 (and with
+  vr_bodytrack_synth 2: 16/0), vr_body_lie_test vr 6/0, vr_body_pitch_test 30/0.
+- **Open**: what Meta's tracker really reports lying down is not recorded (the replay has no tracked joints); any report
+  is now ignored for the lying trunk, so a wrong one cannot arch it. The arms still turn the clavicles towards the
+  tracked shoulders (at most 60 deg). Swimming's pitch (vr_body_swim_tilt) still adds to a tracked tilt: not seen yet.
+  A `vr_bodytrack_dump` while lying face up would show what Virtual Desktop sends.
 ## flathand2: E's force grab, the throw's guiding hand and the swim strokes take their hands from flathand (branch agent/flathand2, 2026-12-05)
 
 His answer 2026-12-05 to flathandpress's survey: "Yes, route them". Flat-screen only; the headset is unchanged; the server's

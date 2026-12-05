@@ -606,20 +606,27 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         const float sure = vr_lean_detect.value > 0.f ? s.leanHold : 1.f;
         tiltReach        = sure * za::min(leanLen * 0.8f, allowed, 0.7f * torsoLen);
     }
+    // Lying down (vr_prone; vr_avatar_pitch.cpp, BodyPitch::lying): the trunk straight under the neck, no lean, crouch
+    // or crouch tilt, by its share: the body's pitch below lays that straight trunk on the floor behind the head.
+    const float lying = crouchPose ? za::max(bodyPitch.lying, bodyPitch.sliding)
+                                   : 0.f; // (sliding: the same straight trunk, leant back)
     // Body tracking (vr_bodytrack.cpp; not the reference poses): the tracked spine's tilt blended in, which then also
     // tells the crouch from the lean (the drop it does not explain is a crouch) and replaces the crouch's own tilt.
-    const bodytrack::Trunk tracked = crouchPose && !posingOther() ? bodytrack::trunk() : bodytrack::Trunk{};
-    glm::vec3              leanDir = leanLen > 0.01f ? leanOff / leanLen : b.fwd;
+    // liedown4 (his VR note 2026-12-05 02:58, face up: "my head is on the ground and then my torso goes up like a bridge
+    // ... and then my feet go down"): none of it lying down or sliding, by that share. The tracked spine lying flat
+    // (tilted ~80-90 degrees from upright) swung the upright trunk that far about the neck below, then the body's pitch
+    // laid the swung trunk down by its own ~84 degrees on top: the trunk stood up off the head, the hips 0.6 m in the
+    // air, the legs down to the floor from them. The lying pitch and roll (from the head, as with no tracking) own the
+    // trunk there; the tracked legs were already out by the same share (solveLeg).
+    bodytrack::Trunk tracked = crouchPose && !posingOther() ? bodytrack::trunk() : bodytrack::Trunk{};
+    tracked.weight *= 1.f - lying;
+    glm::vec3 leanDir = leanLen > 0.01f ? leanOff / leanLen : b.fwd;
     if (tracked.weight > 0.f)
     {
         const glm::vec3 v = glm::mix(leanDir * tiltReach, tracked.dir * (torsoLen * za::sin(tracked.tilt)), tracked.weight);
         tiltReach = za::min(glm::length(v), 0.95f * torsoLen);
         leanDir   = tiltReach > 1e-4f ? glm::normalize(v) : leanDir;
     }
-    // Lying down (vr_prone; vr_avatar_pitch.cpp, BodyPitch::lying): the trunk straight under the neck, no lean, crouch
-    // or crouch tilt, by its share: the body's pitch below lays that straight trunk on the floor behind the head.
-    const float lying = crouchPose ? za::max(bodyPitch.lying, bodyPitch.sliding)
-                                   : 0.f; // (sliding: the same straight trunk, leant back)
     tiltReach *= 1.f - lying;
     const float tiltDrop = torsoLen - za::sqrt(torsoLen * torsoLen - tiltReach * tiltReach);
 
