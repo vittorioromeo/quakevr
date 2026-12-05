@@ -1,0 +1,10 @@
+# elite_reload: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". An elite reloads vr_elite_reload
+# (1.5) times quicker (ROUND26.md, "elitereload"; QC VR_AG_ReloadTime, engine agReloadTime): two grunts with super
+# shotguns, the nearer one made an elite; you god (not notarget), so both fire, reload and fire again.
+title Elite reload: an elite super-shotgun grunt beside an ordinary one
+map vrtesthall
+god
+spawn "Armed Grunt: Super Shotgun" 240 -70
+spawn "Armed Grunt: Super Shotgun" 320 70
+cmd vr_attr_set elite 1
+hint The nearer, gold-glowing grunt is an elite: after each shot it breaks open and reloads its super shotgun visibly quicker than the other (1.5x: Tunables > Armed Humanoids > Elite > Reload Speed), the click of the reload in step with its hands, so it gets more shots off.

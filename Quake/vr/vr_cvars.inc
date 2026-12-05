@@ -4033,7 +4033,7 @@ QVR_CVAR(vr_agtune_test, "0", CVAR_NONE)             // the QC tests of the arme
 QVR_CVAR(vr_agrunt_speed, "1", CVAR_ARCHIVE | QVR_RULE)          // Movement Speed: every step they take times this (running, closing in, backing off, strafing); 1 as before
 QVR_CVAR(vr_agrunt_speed_back, "1", CVAR_ARCHIVE | QVR_RULE)     // Backpedal Speed: the part of a step backwards of their facing times this too (on top of vr_agrunt_speed)
 QVR_CVAR(vr_agrunt_speed_strafe, "1", CVAR_ARCHIVE | QVR_RULE)   // Strafe Speed: the part of a step sideways of their facing times this too (on top of vr_agrunt_speed)
-QVR_CVAR(vr_elite_spawn, "0", CVAR_ARCHIVE | QVR_RULE)          // Elites in Hard and Nightmare: 1 an armed humanoid spawned by the map may be an elite (vr_elite_spawn_chance; QC vr_attrs.qc)
+QVR_CVAR(vr_elite_spawn, "1", CVAR_ARCHIVE | QVR_RULE)          // Elites in Hard and Nightmare (on since 2026-12-05, his answer): 1 an armed humanoid spawned by the map may be an elite (vr_elite_spawn_chance; QC vr_attrs.qc)
 QVR_CVAR(vr_agrunt_rearm_punch, "0", CVAR_ARCHIVE | QVR_RULE)    // units: an unarmed one with you this near fights with its fists rather than going for a weapon lying further than 64 from it; 0 off (as before)
 QVR_CVAR(vr_agrunt_strafe_lean, "5", CVAR_ARCHIVE | QVR_RULE)    // degrees: armed humanoids moving sideways tip their pelvis and legs this far toward the way they go (at 80 u/s; scaled by speed, eased), the upper body held aimed; 0 none
 QVR_CVAR(vr_agrunt_strafe_turn, "60", CVAR_ARCHIVE | QVR_RULE)   // degrees: armed humanoids moving sideways turn their pelvis and legs this far toward the way they go (at 80 u/s; scaled by sideways speed, eased; backing off: never flipped), the spine turning back so the chest and gun stay aimed; 0 none

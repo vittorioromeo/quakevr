@@ -140,6 +140,7 @@ constexpr float agc_VR_AG_CODE_PLASMAGUN        = 103.f;
 constexpr float agc_VR_AG_CODE_ADMELEE          = 110.f;
 constexpr float agc_VR_AG_LIFT_TIME             = 0.3f;
 constexpr float agc_VR_AGK_TUG_EASE             = 0.25f;
+constexpr int   agc_VR_ATTR_ELITE               = 2; // (QC vr_attrs.qc's VR_ATTR_ELITE bit of .vr_attrs)
 
 // QC's names this port reads and writes, found by name at each progs load (any missing: agpose leaves it to QuakeC).
 // clang-format off
@@ -150,7 +151,8 @@ constexpr float agc_VR_AGK_TUG_EASE             = 0.25f;
     X(vr_agk_live) X(vr_ag_aimw) X(vr_ag_aimdir) X(vr_ag_aim) X(vr_agp_twist) X(vr_ag_kick_at) X(vr_agp_rl_at) \
     X(vr_ag_readyw) X(vr_agp_rdy) X(vr_agp_runw) X(vr_agk_tugt) X(vr_agk_tugw) X(vr_ag_tug_pl) X(vr_ag_strikes_l) \
     X(weaponflags) X(weaponinst) X(vr_ag_left) X(vr_agp_geo) X(vr_agp_muz) X(vr_agp_butt) X(vr_agp_sec) X(vr_ag_hk) \
-    X(vr_ag_hk_at) X(vr_ag_pfw) X(vr_ag_pup) X(wi_adup) X(vr_knockdown) X(vr_ag_shieldw) X(vr_ag_shield_at) X(vr_ag_dazzle_hold)
+    X(vr_ag_hk_at) X(vr_ag_pfw) X(vr_ag_pup) X(wi_adup) X(vr_knockdown) X(vr_ag_shieldw) X(vr_ag_shield_at) X(vr_ag_dazzle_hold) \
+    X(vr_attrs)
 #define AGP_GLOBALS(X) \
     X(vr_agp_wr) X(vr_agp_v) X(vr_agp_fw) X(vr_agp_up) X(vr_agp_wo) X(vr_agp_flags) X(vr_agp_wl) X(vr_agp_vl) \
     X(vr_agp_f) X(vr_agp_r) X(vr_agp_quiet) X(vr_agp_events) X(vr_agk_rp) X(vr_agk_rr) X(vr_agk_lp) X(vr_agk_lr) X(vr_agk_er) \
@@ -175,7 +177,7 @@ constexpr float agc_VR_AGK_TUG_EASE             = 0.25f;
     X(vr_agrunt_debug) X(vr_agrunt_freeze) X(vr_agrunt_tug_ik_stretch) X(vr_agrunt_upper) X(vr_agrunt_aim_twist) \
     X(vr_agrunt_take_bend) X(vr_agrunt_take_bend_kneel) X(vr_aglegs) X(vr_agarms_shoulder) X(vr_agrunt_second_reach) \
     X(vr_agrunt_strike_torso) X(vr_agrunt_strike_shoulder) X(vr_agrunt_strike_demo) X(vr_agrunt_reload_time) \
-    X(vr_agrunt_reload_ssg) X(vr_heavy_recoil_time) X(vr_grunt_burst)
+    X(vr_agrunt_reload_ssg) X(vr_heavy_recoil_time) X(vr_grunt_burst) X(vr_elite_reload)
 // clang-format on
 
 struct AgpCvar // (as cvar_hget reads it: a tuning constant's stand-in, a per-player preference)
@@ -1205,18 +1207,20 @@ inline constexpr float agReloadShipped = 1.5f;
 {
     float    t    = agMax(0.02f, ACV(vr_agrunt_reload_time));
     edict_t* prop = AFE(g, vr_ag_prop);
+    // elitereload: an elite's reload vr_elite_reload times quicker (QC VR_AG_ReloadTime: VR_ATTR_ELITE)
+    const float elite = (static_cast<int>(AF(g, vr_attrs)) & agc_VR_ATTR_ELITE) ? agMax(0.1f, ACV(vr_elite_reload)) : 1.f;
     // syshands2: the weapon's own (weapons.txt ag_reload: seconds at the shipped 1.5, scaled with the tunable)
     const int   slot = agHas(prop) ? weapons::slotForName(PR_GetString(prop->v.model)) : -1;
     const float own  = slot >= 0 ? weapons::value(slot, weapons::Key::AgReload) : 0.f;
     if (own > 0.f)
     {
-        return agMax(0.02f, own * t / agReloadShipped);
+        return agMax(0.02f, own * t / agReloadShipped) / elite;
     }
     if (agHas(prop) && prop->v.weapon == WID_SUPER_SHOTGUN)
     {
         t = t * agMax(0.05f, ACV(vr_agrunt_reload_ssg));
     }
-    return t;
+    return t / elite;
 }
 
 void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun

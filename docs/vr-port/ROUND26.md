@@ -26781,6 +26781,54 @@ saturation/lightness multiplier of the clothes".
   clothhue2_studio_vr.png (VR mock, the lineup and the overlay).
 - **Open:** the figures are drawn at the model's native pose and scale 1, a little smaller-looking than a player in game.
 
+## elitereload: map elites (and every spawn-time skill read) fixed; elites reload 1.5x quicker (branch agent/elitereload, 2026-12-05)
+
+His words: on e1m1 Nightmare he saw no elite at all ("Is elite enemy spawn rate bugged?"); elites should reload 1.5x
+faster, as a tunable (an elite super-shotgun grunt gets more shots off).
+- **Why none spawned (two causes):** (1) "Elites in Hard and Nightmare" (`vr_elite_spawn`) defaults to 0 and his
+  config doesn't set it: on (1) by default since this branch (his answer, 2026-12-05). (2) The bug: even with it on, no
+  map-spawned humanoid ever rolled. The QC global `skill` is only set in StartFrame, which runs after the map's
+  entities spawn, so every spawn function read 0 (Easy). `VR_Elite_Rolls`' `skill < 2` gate always failed. Measured on
+  e1m1 with `vr_elite_spawn 1; vr_elite_spawn_chance 1`: 0 elites on every skill.
+- **The fix:** `worldspawn` (world.cpp) sets `skill = cvar_hget(cvarh_skill)` first, before any entity spawns (the
+  value StartFrame gives it a frame later). Tests that set the global themselves are unchanged.
+- **Spawn-time skill reads fixed with it** (before: all read Easy at map load; after: the map's skill). Measured on e1m1
+  (`scratch/elitereload_count.sh`, 2 seeds each, `vr_elite_spawn 1`, chance 1):
+  | read | function | before (Easy/Normal, Hard, Nightmare) | after |
+  |---|---|---|---|
+  | elite roll | `VR_Elite_Rolls` (vr_attrs.cpp) | 0, 0, 0 elites | 0, 34, 34 (every armed humanoid on e1m1: 34) |
+  | bayonet chance | `VR_AGR_MaybeBayonet` (vr_armedrepl.cpp) | 2, 1, 1 bayonets (Easy's chance every time) | 5, 8, 10 |
+  | alternative ammo | `VR_AG_AltAmmoRoll` (vr_armedgrunt_altammo.cpp) | chance 0 on every skill (0.04 x skill of 0) | 0.04 x skill (e1m1's shotguns have no alt ammo: 0 there either way) |
+  | weapon tier mix | `VR_AGR_SkillMult` (vr_armedrepl.cpp, a replacement's tier counts) | Easy's | the skill's |
+  | AD world defaults | `AD_WorldDefaults` (`ad_skill` at worldspawn) | 0 until AD_Frame resynced | the skill |
+  `VR_AgArmor_Roll` and `VR_ARENA_SkillLevel` already read the cvar (no change). The rest of the 77 `G->skill` reads
+  run in play (AI, attacks, triggers: StartFrame had set it). The mods' own spawn functions (hipnotic, rogue, MG3, AD)
+  now see the real skill at spawn too, as their authors meant.
+- **Expected elites now** (Hard or Nightmare, `vr_elite_spawn` 1 by default, chance 0.15): e1m1 has 34 armed humanoids at
+  Hard/Nightmare: 5.1 elites on average, P(none) = 0.85^34 = 0.4%. Sampled at Nightmare, 10 seeds: 4 6 4 2 1 7 6 7 6 4
+  (mean 4.7). Easy and Normal: none (by design).
+- **With the shipped defaults** (`vr_elite_spawn` 1, nothing set; e1m1, 6 seeds a skill): Easy 0 0 0 0 0 0, Normal
+  0 0 0 0 0 0, Hard 2 2 6 3 7 7, Nightmare 2 6 7 7 7 4. Tests: vr_systems_test 97 19/0, vr_agrunt_test 233 52/0,
+  `mp_test.py suite --only mp_elite` 10/0; targeted run_baseline 179 passed, 2 failed: vr_agrunt_test 238 (elite3's
+  ordinary stagger recovery, failing 7/1 since 2026-12-03, before this branch) and 276 (batched only; 54/0 alone).
+- **Elite reload** (`vr_elite_reload` 1.5, Tunables > Armed Humanoids > Elite > Reload Speed): `VR_AG_ReloadTime`
+  divides by it for an elite (`.vr_attrs & VR_ATTR_ELITE`), every armed kind and gun. Everything paced by it follows:
+  the reload frames' thinks (`VR_AG_ReloadFrame`, so vr_ag_reload5's lock4.wav sounds sooner), the clip's refill, the
+  QC pose's reload progress, the lying reload (ragfire), and the engine's mirror `agReloadTime`
+  (vr_builtins_agpose.inc: new field `vr_attrs`, cvar `vr_elite_reload`). Non-elites unchanged.
+- **Test:** `vr_systems_test 97` (vr_elitereload_test.cpp, vrtesthall, god; 19/0): ordinary/elite reload time 1.500
+  for the grunt's shotgun, SSG, nailgun, rocket launcher and the enforcer's lightning gun (ordinary ones as before);
+  a super-shotgun pair reloading side by side: sound frame 0.472 s / 0.319 s (1.48), refill 1.167 s / 0.778 s (1.500);
+  a pair hunting you for 12 s with the elite's other stats at 1: ordinary 5 shots, elite 7.
+- **Build fix found on the way:** adding a file moved the game unity groups' bounds and put vr_agdrop_test.cpp
+  (includes quakedef.h, so client.h's `cls`/`cl` macros are hoisted) with vr_aihear_test.cpp (a member named `cls`).
+  game_unity.py now gives client.h's lowercase macros as pseudo-names (`=def` for includers, `=use` for files naming
+  them), so the two kinds never share a group.
+- **Open:** test 97's held ordinary grunt sometimes (2 runs of 6, same numbers each time) had its reload chain broken
+  after the sound frame and its AI reloading anew ~3 s later; the test now holds the pair off you (notarget) and times
+  a reload begun again from its restart (`vr_agp_rl_at`), printing the restarts. The cause of the break is not known.
+  The bayonet counts per skill now follow the tuned chances
+  (`vr_agrunt_bayonet_chance_*`), which until now only Easy's ever applied at map load.
 ## adscrouch: flatscreen, the sights stay steady through a crouch (branch agent/adscrouch, 2026-12-05)
 
 His note: aiming down a shotgun's sights, level or a little up, the end of a crouch jolted the gun across the camera
@@ -26942,3 +26990,40 @@ player's shadow goes beneath the prop."
   the crate; vr_rope_shadow_test 8/0; vr_shadow_layered_check runs; scenes propshadow, propshadow_busy (SCNRUN OK).
 - Pictures (worktree scratch/): ps_his_beforeafter.png (his save: behind and above you, then your own view; models
   off left, on right).
+## hipcrouch: flatscreen, a hipfire gun stays put in the view at a crouch's end (branch agent/hipcrouch, 2026-12-05)
+
+adscrouch's open item: flatscreen, hipfire guns and the zoom-only nailgun and rocket launcher moved about 3 units forward
+and up over five frames near a crouch's end (and back when standing up). His answer: "Yes" to chasing it.
+**Cause** (traced stage by stage through `handOnBody`, the eye-relative hand at each step): the flat hands are posed off
+the body's rest shoulders (`avatar::restShoulders`, solveTorso), and the body's crouch isn't linear in the eye's drop.
+At a crouch share of about 0.81 the pelvis reaches the squat floor (`crouchedZ = max(..., squatZ)`), and the rest of the
+eye's drop folds the trunk forward. Over the crouch's last five frames that carries the shoulders 2.7 units forward and
+1.6 up off the eye, and the gun moves with them (1.15 units in one frame). Standing up does the same in reverse.
+Two smaller parts of the same mismatch:
+- The super shotgun's stock clearance (`handOnBody`, against `torsoCaps`) sees the folding chest and pushes the gun a
+  unit forward in three frames.
+- The rest pose's crouched offsets (Gun Forward/Down Crouched, crouch gun fwd/up/out), already eased by the crouch share,
+  were eased again by handEase in `fs().local`. The gun kept rising 0.4 units for 20 frames after the crouch ended and
+  lagged a unit behind standing up.
+Not the arm's hold, the body collision, sway or bob (sway is the jump's own kick, below).
+**Fix** (flatscreen only, the player's own pose; a headset never runs poseHands' flat path):
+- `crouchEnds` / `crouchEaseShoulders` / `torsoCapsEased` (vr_flatplay.cpp): while the crouch key's share is between 0
+  and 1, the body the hands are posed against is solved stood up and fully crouched, each off its own eye. Its shoulders
+  and torso capsules are blended off the eye by the share, so they follow the eye's ease. Standing, fully crouched, lying
+  down, sliding and bots: the body as it is. This costs two extra torso solves per pose, during the transition only.
+- `fs().local`: what the crouch share changed of the rest since the pose before is applied at once (`restAtRatio`,
+  targetOffset at the old share). The rest still eases toward everything else as before.
+The drawn body is unchanged; only the hands' targets moved. Result (e1m1, shotgun, level): in the view the gun now goes
+monotonically from its standing place to its crouched one on the eye's own curve: 1.6 forward, 0.75 out, 1.05 up all
+told, at most 0.17 a frame, and still once the crouch ends.
+**Crouch-jump:** hipfire, the take-off dips the gun 1.4 units in the view and back. That is the step's sway
+(`vr_flat_sway`: a change of velocity kicks the hands the other way), a designed look and already a tunable, not the
+crouch. The hipfire crouch-jump cases turn it off to judge the crouch alone.
+**Probe/test:** `vr_flat_crouch_trace`'s `flatcrouchsight:` line now judges a trace that never touched the sights:
+`hipfire, gun step at most X ... Y while the crouch is still: PASS` (at most 0.25 a frame, and 0.1 in total while the
+share stands at 0 or 1). `Misc/quakevr/flatadscrouch_test.sh` adds hipfire shotgun and super shotgun (level and 10 up),
+judges the aimed nailgun and rocket launcher as hipfire, and adds hipfire crouch-jumps: 36/0 on e1m1 and vrstart. With the
+fix disabled (same probe): 16/20, every hipfire and zoom-only case FAILs (1.12-1.16 a frame, 0.76-1.14 while still); the
+sighted ones pass either way. Strips: scratch/hipcrouch_before.png, _after.png (hipfire shotgun, frames 12-30 of the
+crouch, every other frame). In the gun's quarter, the difference between tiles is 3.4-3.9 before around the share's 0.81,
+2.3-3.4 after, falling to 0.8 at the end.

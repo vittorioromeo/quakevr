@@ -308,6 +308,7 @@ struct FlatState
     glm::vec3 levelShoulders[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     bool      levelShouldersKnown{false};
     bool      localSeen[2]{false, false};
+    float     localRatio[2]{0.f, 0.f}; // (hipcrouch) the crouch's share fs().local last stepped at (poseHands)
     double    lastTime{-1e9};
 
     // The tests' probe (probeArm): where each drawn hand's wrist sits on its own arm, learned in the hand's own frame
@@ -441,6 +442,11 @@ struct CrouchTrace
     float     gunStep{0.f};
     float     gunTurn{0.f};
     int       gunStepAt{0}; // the trace's frame the biggest step was on
+    // (hipcrouch) Hipfire (no gun sample on its sights): how far the drawn gun went in the view while the crouch's share
+    // stood still at an end (standing or fully crouched: the eye at rest, so the gun should be too), and that share.
+    bool  gunAnySighted{false};
+    float gunRatio{-1.f};
+    float gunStill{0.f};
 };
 
 CrouchTrace crouchTrace; // seat-shared: a probe's own (vr_flat_crouch_trace: one at a time)
@@ -1282,6 +1288,18 @@ constexpr float         dualProneTurnMost = 45.f;
         return support + (empty - support) * (bot != nullptr ? 0.f : flatsight::wallLetGo(1 - h));
     }
     return empty;
+}
+
+// (hipcrouch) The rest (targetOffset) at another crouch share than this frame's (the player's own pose: the keys are
+// the seat's).
+[[nodiscard]] glm::vec3 restAtRatio(int h, float reach, bool otherHolds, float pitch, float ratio)
+{
+    FlatKeys&   k         = keyState();
+    const float now       = k.ratio;
+    k.ratio               = ratio;
+    const glm::vec3 there = targetOffset(h, reach, otherHolds, pitch);
+    k.ratio               = now;
+    return there;
 }
 
 // A point on the punch's line: u of the way from `from` to `to` (both where a hand sits off its shoulder, in the view's
@@ -5721,6 +5739,80 @@ struct LeanRig
     return r;
 }
 
+// (hipcrouch) Through the crouch key's ease the body the hands are posed against follows the eye's ease: the standing
+// body and the fully crouched one, each off its own eye, blended by the crouch's share. The body's own crouch is not
+// linear in the eye's drop: near its end the pelvis comes down on the squat's floor (avatar's solveTorso, squatZ) and
+// the rest of the drop folds the trunk forward, which carried the shoulders 2.7 units forward and 1.6 up off the eye in
+// the crouch's last five frames, and a hipfire or zoom-only gun with them (on the sights the sights' solve places the
+// gun); the folding chest then pushed the super shotgun's stock (handOnBody's stock clearance) a unit forward in three
+// frames. Standing, fully crouched, lying down, sliding and a bot's pose: the body as it is (false).
+struct CrouchEnds
+{
+    float        r{0.f}; // the crouch's share
+    hands::State stand;  // `s` stood up, and fully crouched
+    hands::State low;
+};
+
+[[nodiscard]] bool crouchEnds(const hands::State& s, CrouchEnds& out)
+{
+    const float r = keyState().ratio;
+    if (bot != nullptr || r <= 0.f || r >= 1.f || keyState().proneRatio > 0.f || flatmove::slideDrop() != 0.f ||
+        avatar::slideIn())
+    {
+        return false;
+    }
+    const float span = za::max(0.f, za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) + eyeLift()); // (crouchDrop's span)
+    const float m2u  = units::metresToUnits();
+    out.r            = r;
+    out.stand        = s;
+    out.low          = s;
+    out.stand.head.z += span * r;
+    out.stand.headHeight += span * r / m2u;
+    out.low.head.z -= span * (1.f - r);
+    out.low.headHeight -= span * (1.f - r) / m2u;
+    return true;
+}
+
+// The torso's capsules (torsoCaps) as the crouch's share has them off the eye (crouchEnds).
+[[nodiscard]] TorsoCaps torsoCapsEased(const hands::State& s)
+{
+    CrouchEnds e;
+    if (!crouchEnds(s, e))
+    {
+        return torsoCaps(s);
+    }
+    const TorsoCaps up   = torsoCaps(e.stand);
+    const TorsoCaps down = torsoCaps(e.low);
+    TorsoCaps       out  = up;
+    for (int c = 0; c < 4; c++)
+    {
+        out.a[c] = s.head + glm::mix(up.a[c] - e.stand.head, down.a[c] - e.low.head, e.r);
+        out.b[c] = s.head + glm::mix(up.b[c] - e.stand.head, down.b[c] - e.low.head, e.r);
+    }
+    return out;
+}
+
+// The shoulders (avatar::restShoulders) as the crouch's share has them off the eye (crouchEnds).
+void crouchEaseShoulders(const hands::State& s, glm::vec3 (&roots)[2])
+{
+    CrouchEnds e;
+    if (!crouchEnds(s, e))
+    {
+        return;
+    }
+    const float         r     = e.r;
+    const hands::State& stand = e.stand;
+    const hands::State& low   = e.low;
+    glm::vec3           up[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3           down[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    avatar::restShoulders(stand, up);
+    avatar::restShoulders(low, down);
+    for (int h = 0; h < HAND_COUNT; h++)
+    {
+        roots[h] = s.head + glm::mix(up[h] - stand.head, down[h] - low.head, r);
+    }
+}
+
 // `roots`: the shoulders, as `s` (the upright pose while leaning: leanRig turns the result) has them.
 [[nodiscard]] glm::vec3 handOnBody(
     const hands::State& s,
@@ -5863,7 +5955,7 @@ struct LeanRig
     {
         const glm::mat3 view   = axes(aim);
         const glm::vec3 back   = view * stock;
-        const TorsoCaps caps   = torsoCaps(s);
+        const TorsoCaps caps   = torsoCapsEased(s); // (hipcrouch: the chest as the crouch's share has it off the eye)
         const float     before = torsoClearance(caps, p + carry + back, p + carry);
         const float     want   = softAbove(before, stockKeep, stockEase);
         if (want > before + 1e-4f)
@@ -6300,6 +6392,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     if (onBody)
     {
         QVR_TRACY_CALL("flat pose: rest shoulders", avatar::restShoulders(upright, roots));
+        crouchEaseShoulders(upright, roots);
         // (Lying down, the body hangs vr_flat_prone_neck_drop lower than the view, its shoulders with it: the poses are
         // made off where they were, up by as much, so the gun stays where the eye's poses put it, clear of the floor;
         // the drawn arms reach up to it from the lower shoulders.)
@@ -6377,9 +6470,25 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             fs().local[h]     = rest;
             fs().localSeen[h] = true;
         }
-        else if (dt > 0.0)
+        else
         {
-            fs().local[h] += (rest - fs().local[h]) * ease(handEase, static_cast<float>(dt));
+            // (hipcrouch) What the crouch's share changed of the rest since the pose before is carried at once (the
+            // share moves between a frame's poses, after its eased step): the share is eased already, and eased again
+            // here the crouched pose's offsets lagged the eye (the gun still rising 0.4 units 20 frames after a
+            // crouch's end, a unit behind it standing up).
+            if (bot == nullptr && fs().localRatio[h] != keyState().ratio)
+            {
+                fs().local[h] += rest -
+                                 restAtRatio(h, reach, h == HAND_OFF ? mainHolds : offHolds, aim.x, fs().localRatio[h]);
+            }
+            if (dt > 0.0)
+            {
+                fs().local[h] += (rest - fs().local[h]) * ease(handEase, static_cast<float>(dt));
+            }
+        }
+        if (bot == nullptr)
+        {
+            fs().localRatio[h] = keyState().ratio;
         }
         // The punch is not eased. Its own phases (chambered, thrown, drawn back) are its motion, and the game's melee
         // rules ask the striking hand for vr_melee_speed (3.2 m/s, a weapon's swing 1.25 times that, twice that for a
@@ -7778,6 +7887,13 @@ ModelFov modelFov()
 // it a jolt: units and degrees.
 constexpr float crouchGunStepMax = 0.15f;
 constexpr float crouchGunTurnMax = 1.f;
+// (hipcrouch) Hipfire (and the zoom-only guns, nailgun and rocket launcher, aimed in their pose) the crouched pose's
+// own offsets move the gun with the eye's ease (1.6 units forward, 1 up all told, at most ~0.17 a frame): a step at
+// most crouchHipStepMax a frame, and at most crouchHipStillMax all told while the crouch's share stands still. Before
+// the fix the shoulders the hands hang off jumped 2.7 units forward near the crouch's end (1.15 a frame) and the
+// crouched offsets, eased twice, drifted on 0.4 units after it.
+constexpr float crouchHipStepMax  = 0.25f;
+constexpr float crouchHipStillMax = 0.1f;
 
 void traceCrouch(float eyeZ)
 {
@@ -7830,7 +7946,20 @@ void traceCrouch(float eyeZ)
     // the drawn gun never moved in the drawn view's frame more than crouchGunStepMax units or crouchGunTurnMax degrees
     // a frame (the sights stay put on the screen however the eye drops). Hipfire it isn't judged: the crouched pose's
     // offsets, eased, carry it a unit a frame at the ease's steepest.
-    if (t.gunHave)
+    if (t.gunHave && !t.gunAnySighted)
+    {
+        const bool hipPass = t.gunStep <= crouchHipStepMax && t.gunTurn <= crouchGunTurnMax &&
+                             t.gunStill <= crouchHipStillMax;
+        Con_Printf(
+            "flatcrouchsight: hipfire, gun step at most %.2f units %.2f deg (frame %d), %.2f while the crouch is "
+            "still: %s\n",
+            t.gunStep,
+            t.gunTurn,
+            t.gunStepAt,
+            t.gunStill,
+            hipPass ? "PASS" : "FAIL");
+    }
+    else if (t.gunHave)
     {
         const bool gunPass = t.gunStep <= crouchGunStepMax && t.gunTurn <= crouchGunTurnMax;
         Con_Printf("flatcrouchsight: %s, gun step at most %.2f units %.2f deg (frame %d): %s\n",
@@ -7874,8 +8003,15 @@ void traceCrouchGun(const glm::vec3& at, const glm::vec3& forward)
     {
         t.gunStepAt = t.frames;
     }
-    t.gunStep    = za::max(t.gunStep, step);
-    t.gunTurn    = za::max(t.gunTurn, turn);
+    t.gunStep         = za::max(t.gunStep, step);
+    t.gunTurn         = za::max(t.gunTurn, turn);
+    const float ratio = keyState().ratio;
+    if (t.gunHave && ratio == t.gunRatio && (ratio <= 0.f || ratio >= 1.f))
+    {
+        t.gunStill += step;
+    }
+    t.gunRatio = ratio;
+    t.gunAnySighted |= flatsight::drawnShare(HAND_MAIN) > 0.f;
     t.gunSighted = (t.gunHave ? t.gunSighted : true) && flatsight::drawnShare(HAND_MAIN) >= 0.999f;
     t.gunHave    = true;
     t.gunAt      = at;
