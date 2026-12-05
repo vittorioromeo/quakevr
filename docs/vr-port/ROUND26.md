@@ -26207,3 +26207,33 @@ His decision on shafts3's A/B: "completely remove the old ones."
   ones print the menu's state. 41/0 classic flat, flat VR layout and headset (e1m1 running). Without a game, 3 flat
   checks still fail on next and here (the big letters, Continue's card, a click fold: the attract demo's state), not
   looked into. menu_layout_test 38/0 flat, 37/0 VR; menu_quick_test 23/0 flat and VR.
+
+
+## ropebunch: ropes keep their spacing too, no snap when a rope swings clear of a brace (branch agent/ropebunch, 2026-12-05)
+
+His note (checkout dd51c70b7, with chainbunch2): "Ropes now bunch up as well ... as soon as I grabbed the rope in vrstart
+and bounced off the tower" (the rope under the wooden tower, ent 123, top 1056 -769 403, 304 long).
+- **Test** `vr_rope_slam_test [seed] [off] [trace] ...` (vr_climbrope_slamtest.inc, the chain slam test's run on that
+  rope; map vrstart, VR; `-QuitOn "vr_rope_slam_test: [0-9]+ passed"`): the hand on the rope (seed 1: 86% down), the body
+  running at it towards the tower (seed 1 the nearest leg or brace round the hand's height, the others a seeded one within
+  160), held, let go; the same checks (held, the free part >= 0.85 of rest; never faster than he came in; settled
+  0.95-1.05, jostle < 20). Debug > Tests: "Test Slamming the Tower Rope Into the Tower (vrstart, VR)".
+- **Not chainbunch2's**: `off` (every chainbunch2 path that reaches a rope left out, plus this fix: as 6d0e1c3af was)
+  gives the same as origin/next: seeds 1-3 identical (held pieces 0.194 / 0.007 / 0.652). It was always there; ropes had
+  none of the chain's spacing (chainbunch and ropecut3 left ropes out on purpose), so a swing into the tower left pieces at
+  0.2 of their rest, down to 0.000, the braid squashed. (6d0e1c3af itself not built: the `off` switch covers every
+  changed path.)
+- **Fix** (vr_climbrope.cpp step, layRider): (1) a hung rope's pieces get the chain's passes (limitPieces at 3% short,
+  keepSpacing/spreadTo after the world's pushes); poles and loose pieces unchanged. (2) A bend round a brace swung clear
+  (or with no edge found for a line still through the brace, the old one no longer seeing his bob) no longer goes straight
+  at once: the bend point eased onto the straight line at `unwrapPullSpeed` (120 units/s). Before, his holds were re-laid
+  16 units away in a frame (a 1128 units/s snap, the pieces at his hands 6.7 times their rest). (3) The `chain_bunch`
+  counter (vr_rope_info) counts ropes too. The ease only runs on a mild bend (the two sides more than 60 degrees from
+  folded back, `unwrapEaseBend`): eased round a sharp in-air pivot, a laid chain folded on itself (ride seed 1's laid
+  links 0.216 apart).
+- **Numbers** (mock VR, fixed frames): vr_rope_slam_test seeds 1-10 10/10 at 72 Hz and 10/10 at 120 Hz (shortest piece
+  0.83-0.96, free part >= 0.90); `off` (as next) 9/10 fail (shortest 0.000-0.65). vr_chain_slam_test 10/10 at 72 and 120.
+  vr_chain_ride_test seeds 1-3 7/0, 7/0, 6/0 (= next or better); rope_touch 26/0; rope_cut 27/0; rope_climb 17 pass 0
+  FAIL; mp_ropes 10/0.
+- Not done: a flat-screen run (the test drives the mock hands; flat rope holds use the same step, so the fix covers
+  both, but no flat test was written).
