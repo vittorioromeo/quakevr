@@ -25990,3 +25990,38 @@ origin/next first. Shots: qvr-kit/review/ambfix3/.
 
 - checklist_tests_check was failing on 5 lines: two VR-only lines (revolver spin, VR Ropes demo chain) sat in the Flat-screen session (moved into VR sections 10 and 9); a REPLACE/NEW prefix removed; the e1m1 skylight line got a new scene ambshafts_skylight_e1m1. Now 519 passed, 0 failed.
 - ambfix3: the steam line reworded (Steam Off by default; scene is the slime wisps); new line and scene e1m4_armour_platform (the armour rides the lowered platform, as in vanilla; vr_push_float_test covers the logic).
+
+## retire1205: eight settings retired, their defaults kept (branch agent/retire1205, 2026-12-05)
+
+His decision 2026-12-05 ("retire the 5 low-risk cvars (including their code paths, related branches, and tests)", then
+"Yes, as recommended" for three more). Each setting's current default is now the only behaviour; what its other values
+switched on is gone. One commit per item (a few shared lines of vr_cvars.inc / the cvar headers / vr_menu_debug.inc landed
+in item 8's commit: the final tree is what counts). 41 files, +187 / -922 lines.
+1. `vr_agarms_skin_retry` (1 kept: skinretry2's eased retry): the 0 path (skin cost lost) and 2 (skinretry's
+   history-free retry), `vr_agarms_retry_stats` (and its "every" re-solve of the old path), `vr_rigstudio_test_skinretry`
+   and its Debug row (-342). The Arms IK: Skin Retry Weight/Pole/Ease/Time tunables stay.
+2. `vr_agarms_arm_radius` (2 kept: every kind's own upper arm skin radius): the AD-knights-only (1) and bent-arm (0)
+   radii (Side::armRBent, adKnight), `vr_rigstudio_test_armradius` and its settingTestBegin harness, the Debug row, scene
+   `rigstudio_armradius` (no checklist line named it); xbowelbow keeps its as-shipped / no-pole / as-shipped-again steps
+   (-331).
+3. `vr_agarms_natural` (1 kept): the older solve's branches in solveArmOnce/solveArm/solveArmTurnOut and the joint
+   limits, the chest share's gate (vr_hitreact_skin.cpp), the Pose Studio Display slot 8 and the Rig Studio's Natural Arms
+   checkbox; the contact sheets' `shot <class> <pose> <phase>` (a 4th argument is ignored). The agarms cvars fell under
+   the area minimum: they now live in vr_cvars_misc_a.hpp (vr_cvars_agarms.hpp gone).
+4. `vr_agarms_seat_share` (1 kept): the posed-again path in relinkShared; agarms_seat_test.sh runs once (shared checks).
+5. `r_perf_off` 134217728: the dynamic lightmap's GL_UNPACK_ROW_LENGTH upload (sendAtlasRect) and its gl_rmain.c note.
+6. `vr_agpose_carry` (0 kept): agpose::get's carry branch, agrigbase::carryOn/carryScale and the Debug row. The rig base
+   (`vr_agpose_rigbase`, _clear, _perturb, _info, rigbase_migrate.py) stays.
+7. `vr_agrunt_grip_handframe` (1 made permanent: a grip carried into the fist only where a kind has no Grip Editor row;
+   his rows always win, every shipped kind has rows): modes 0 and 2 gone; vr_agrunt_grip_handframe_test checks that no
+   kind's hand is carried over his row. Seed from Hotspot stays.
+8. `vr_flat_eye_from_body` (1 kept): bodyEyeLift no longer gated; the Locomotion row "Eyes At Body Height" gone; the flat
+   eye, feet and seat-mixed tests check the body's eye height always.
+- **Proof**: `vr_agarms_hash` over 600 frames, bit for bit the same as origin/next c94cef4b3 (flat bench_armed_mix16:
+  8460 solves 3df0b7b6c4522029, 8491 ARMPOSE messages cb50ece34fd0299a; VR ad_knights_armed: 3000 solves 0d86f5850134e808,
+  3000 messages a5ceed219e60ae25); flat e1m1 view after a walk at the same place (camera z 49). The contact sheets'
+  screenshots (36, six stances, every kind) differ from next only as two runs of one build differ (0.01-0.1% of pixels,
+  0.5% on one stance): those shots and the armed scenes are not pixel-deterministic run to run, so no strict pixel diff.
+  Scripts: scratch/retire_hash.sh, retire_shots.sh, retire_pixdiff.py; tests scratch/retire_tests.sh.
+- **His cfg**: `vr_agrunt_grip_handframe` and `vr_flat_eye_from_body` were archived: a saved line for either gives one
+  "Unknown command" line at the next launch, then is not saved again. tunables.cfg is untouched.

@@ -1619,7 +1619,6 @@ vr_flat_pitch_down|1|Locomotion|Look Down Limit|Advanced Settings > Movement > L
 vr_flat_death_vomit|1|Locomotion|Vomit Mode on Death|Advanced Settings > Movement > Locomotion > Vomit Mode on Death
 vr_flat_death_vomit_look|1|Locomotion|Vomit Mode Mouse Look|Advanced Settings > Movement > Locomotion > Vomit Mode Mouse Look
 vr_flat_body_height|1|Locomotion|Body Height|Advanced Settings > Movement > Locomotion > Body Height
-vr_flat_eye_from_body|1|Locomotion|Eyes At Body Height|Advanced Settings > Movement > Locomotion > Eyes At Body Height
 vr_flat_mantle|1|Locomotion|Mantle|Advanced Settings > Movement > Locomotion > Mantle
 vr_flat_mantle_reach|1|Locomotion|Mantle Reach|Advanced Settings > Movement > Locomotion > Mantle Reach
 vr_flat_mantle_height|1|Locomotion|Mantle Height|Advanced Settings > Movement > Locomotion > Mantle Height
@@ -6123,6 +6122,7 @@ vr_grass_cut_clip_life|2|Tunables|Clippings Lie|Advanced Settings > Debug > Tuna
 vr_grass_cut_regrow|2|Tunables|Regrowth Time|Advanced Settings > Debug > Tunables > Regrowth Time
 vr_grass_cut_flat|2|Tunables|Flat Screen Swing|Advanced Settings > Debug > Tunables > Flat Screen Swing
 vr_grass_cut_flat_height|2|Tunables|Flat Swing Cut|Advanced Settings > Debug > Tunables > Flat Swing Cut
+vr_grass_cut_shot|2|Tunables|Shots Nick|Advanced Settings > Debug > Tunables > Shots Nick
 vr_grass_cut_sound|2|Tunables|Cut Sound|Advanced Settings > Debug > Tunables > Cut Sound
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
@@ -6385,8 +6385,6 @@ vr_agrunt_shotdisarm_debug|2|Debug - Views|Show Shot Disarms|Advanced Settings >
 |2|Debug - Views|Rig Studio: Test the Off Hand per Pose|Advanced Settings > Debug > Views > Rig Studio: Test the Off Hand per Pose
 |2|Debug - Views|Rig Studio: Test Typing in the Fields|Advanced Settings > Debug > Views > Rig Studio: Test Typing in the Fields
 |2|Debug - Views|Rig Studio: Test the Crossbow Knight's Elbow|Advanced Settings > Debug > Views > Rig Studio: Test the Crossbow Knight's Elbow
-|2|Debug - Views|Rig Studio: Compare Arm Radius 1 and 2|Advanced Settings > Debug > Views > Rig Studio: Compare Arm Radius 1 and 2
-|2|Debug - Views|Rig Studio: Compare the Skin Retry Off and On|Advanced Settings > Debug > Views > Rig Studio: Compare the Skin Retry Off and On
 |2|Debug - Views|Rig Studio: Test Keys on the Authored Rig|Advanced Settings > Debug > Views > Rig Studio: Test Keys on the Authored Rig
 |2|Debug - Views|Weapon Studio (Flat Screen)|Advanced Settings > Debug > Views > Weapon Studio (Flat Screen)
 |2|Debug - Views|Check the Authored Grunt Rig|Advanced Settings > Debug > Views > Check the Authored Grunt Rig
@@ -6747,7 +6745,6 @@ vr_agarms_warm|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Warm Start|
 vr_agarms_fast|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Grip Slide Bisected|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Grip Slide Bisected
 vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow Knight Arms Retargeted|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: AD Crossbow Knight Arms Retargeted
 vr_agpose_rigbase|2|Debug - Profiling and Memory|Armed Humanoids: Rig-Derived Base Pose|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Rig-Derived Base Pose
-vr_agpose_carry|2|Debug - Profiling and Memory|Armed Humanoids: Every Kind Posed by the Grunt's Keys|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Every Kind Posed by the Grunt's Keys
 vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
@@ -7861,6 +7858,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
 |2|Debug - Tests|Test Floating Pickups Ride Lifts (e1m4)|Advanced Settings > Debug > Tests > Test Floating Pickups Ride Lifts (e1m4)
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
+|2|Debug - Tests|Test Slamming the Chain Into the Wall (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Slamming the Chain Into the Wall (vrropesdemo, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable
@@ -11299,6 +11297,7 @@ vr_amb_webs_show|2|Ambient - Cobwebs and Flies|Cobwebs: Show Them|Advanced Setti
 |2|Ambient - Cobwebs and Flies|Cobwebs: Burn the Nearest|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Burn the Nearest
 |2|Ambient - Cobwebs and Flies|Cobwebs: Info|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Info
 |2|Ambient - Cobwebs and Flies|Cobwebs: Cut Bench|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut Bench
+|2|Ambient - Cobwebs and Flies|Cobwebs: Loose Ends|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Loose Ends
 |2|Ambient - Cobwebs and Flies|Cobwebs Test|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs Test
 vr_amb_flies_show|2|Ambient - Cobwebs and Flies|Flies: Show Them|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Show Them
 |2|Ambient - Cobwebs and Flies|Flies: Grunt Corpse Ahead|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Grunt Corpse Ahead
