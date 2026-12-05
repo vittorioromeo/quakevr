@@ -23315,3 +23315,27 @@ His decision (2026-12-05): "Yes, make it stick."
   branch runs (also with the 200 u/s gate, where fallClear returns at its first check); it passed in 2 of 2 clean
   origin/next runs (b339c3910) and in 1 run with the fallClear call disabled. Not explained: the call makes no
   changes on that path. Case 41 fails every run, both builds; 45 sometimes, both builds.
+- **fallstick (2), 2026-12-05: case 36 is a flake on origin/next too, not fallClear's.** Seeded runs (sv_random_seed N
+  before the map) are the same every run; vr_embed_test 23 case 36 ("staggering, sword, lifted: it follows") settles by
+  the seed: branch seeds 2-6 98/65/77/80/78% (seed 3 FAILs under 75%), origin/next (af92f31d5) seeds 2/3 98/65%, the same
+  numbers. Unseeded: branch 1 FAIL in 6 runs (37 and 39 once each too), next's vr_embed_test 11 59% FAIL; the earlier 6 of
+  6 was chance. Seeding at each of cases 35-45's start (srvrandom::seedNow) was tried: 36 still varied (FAIL 2 of 3:
+  the earlier cases' bodies differ), dropped. Repeatable: run it with sv_random_seed 2 before the map (36 at 98%).
+- **Pull-out after a downward stab (vr_embedhold.cpp weightHolds)**: a live, knocked-down host (lying or staggering) holds
+  against a pull back out along a sword stabbed down into him by his weight: in VR_Embed_HoldThink's slide the share
+  -vr_stick_dir.z (the way out's upward share: 0.95 for this stab, 0 for a level one) of his own drift out with the hand
+  isn't taken off the blade's slide. Before, the hand drawn up 25 units along the blade dragged him (the hold's spring at
+  2600-3300 N of its 5700: "this frame the hand -0.6, it -0.4 along it") and the blade came 16.4 -> 3.1 units out. A pull
+  across the blade lifts and drags him as before; a level pull along it is unchanged.
+- **Not proven**: test 95 never reaches the pull-out now (below). The rule is untested in play.
+- **"Your hand keeps hold of it, landed" varied** because the test's hand followed the blade's origin: a blade sliding out
+  drew the hand after it and the hand the blade (seed 3: "pulled out: slid" as he staggered away). The hand now follows
+  the blade less its slide, and vr_systems_test 95's live part seeds the server's random numbers (liveSeed 1; a set
+  sv_random_seed instead): the same run each time. It now FAILs every run (seeds 1-6): "out of the arm's reach (1-15 cm)"
+  ~35 frames after landing. Measured (the test's new f-lines): standing 32 -> 1 units level from the hilt (a test step-in
+  tried, then dropped) the arm was still 0-25 cm past its 1.3x stretch: the hilt in his body going down is low, not far;
+  the mock headset can't crouch. The old passes were the slide feedback's artefact (the hilt drawn up). Open: a design call
+  (a bigger reach for a blade held in a body going down, vr_embed_hold_reach_down's arm stretch; or the hold kept while he
+  falls; or a mock crouch for the test), then the pull-out checked.
+- Tests: vr_embed_test 23 unseeded x3: 41 every run, 45 once, 36 FAILs 2 of 3 (with the dropped seeding); vr_systems_test 95 12/1 x2, the same run (FAIL keeps hold, landed; the pull-out skipped);
+  94 8/0, 96 4/0. vr_embed_test 11 not rerun on the branch (next: 118/17, 36 among them).

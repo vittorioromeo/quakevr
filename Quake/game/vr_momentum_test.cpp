@@ -29,6 +29,7 @@
 #include "cmd.h"
 #include "cvar.h"
 #include "vr/vr_climbrope.hpp" // (vr_systems_test 96: climbrope::riding)
+#include "vr/vr_srvrandom.hpp" // (vr_systems_test 95: srvrandom::seedNow)
 
 #ifdef QVR_TESTS
 
@@ -95,6 +96,7 @@ constexpr float flFly = 1.0f; // QC FL_FLY: the grunt held in the air (no gravit
 constexpr float solidBBox = 2.0f, solidSlideBox = 3.0f; // QC SOLID_BBOX, SOLID_SLIDEBOX
 constexpr int dryFrames = 40; // frames the dry rocket jump is followed
 constexpr int liveFrames = 288; // frames a real case may take (a safety net: FAIL "timed out")
+constexpr za::U64 liveSeed = 1; // the server's random numbers at the live test's start: the staggers' ragdolls the same each run
 constexpr int trailMax = 64;
 
 struct MomentumTest
@@ -750,6 +752,19 @@ void liveFrame ()
 					}
 					const glm::vec3 at = w->origin - w->vr_stick_dir * (w->vr_stick_slide - mt.holdSlide) + mt.holdOff;
 					Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", at.x, at.y, at.z));
+					if (onFloor && mt.landed > 0.0f && mt.frames % 6 == 0)
+					{
+						// (landed, holding on: the hilt in his body going down is past your arm's reach by 0-25 cm, standing
+						// 1 to 32 units level from it alike: low, not far; the mock headset can't crouch. ROUND26 "fallstick")
+						const float d = qbi::vlen (glm::vec3 (w->origin.x - p->origin.x, w->origin.y - p->origin.y, 0.0f));
+						Con_Printf (
+						    "momentum: live: falltough: f %d: you %.0f units level from the hilt, %.0f over it; the arm "
+						    "%.1f cm past its reach\n",
+						    mt.frames,
+						    d,
+						    p->origin.z + p->view_ofs.z - w->origin.z,
+						    p->vr_embed_armgap.y);
+					}
 				}
 				if (mt.hit && onFloor && mt.landed == 0.0f)
 				{
@@ -1001,6 +1016,10 @@ void VR_MomentumLiveTest_Start ()
 {
 	VR_MomentumTest_Start ();
 	mt.live = true;
+	// fallstick: the same run each time (the tough grunt's stagger, random, took him out of your arm's reach or not:
+	// "your hand keeps hold of it, landed" varied); sv_random_seed, if set, instead (to try others)
+	const float seed = Cvar_VariableValue ("sv_random_seed");
+	qvr::srvrandom::seedNow (seed > 0.0f ? static_cast<za::U64> (seed) : liveSeed);
 }
 
 void VR_MomentumRopeTest_Start ()
