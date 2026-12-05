@@ -69,6 +69,7 @@
 #include "vr_protocol.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_render.hpp"
+#include "vr_revspin.hpp"
 #include "vr_trace.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
@@ -95,6 +96,7 @@
 #include "tunables/vr_tunables_misc_f.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
+#include "tunables/vr_tunables_revolver.hpp"
 #include "tunables/vr_tunables_rope.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -2437,6 +2439,18 @@ void poseFinger(const RigFrame& rf, int f)
         else
         {
             rh.brushHeld[f] = false;
+        }
+    }
+    // revfingers (his request 2026-12-05): the heavy revolver spinning round the trigger finger, the grip out of the
+    // palm: the other fingers and the thumb ease off it to a relaxed curl (the index stays in the guard, the pivot),
+    // and close on it again as it comes home (revspin::handOpen, eased in game time). On top of his grips and poses
+    // (not edited); the curls drawn are sent (VrDrawnHand): the other players see the hand open too.
+    if (const float open = f == handrig::Index ? 0.f : revspin::handOpen(hand); open > 0.f)
+    {
+        const float relaxed = za::clamp(vr_revolver_twirl_hand_relaxed.value, 0.f, 4.f);
+        for (float& t : target)
+        {
+            t += (relaxed - t) * open;
         }
     }
     // Into a wall (vr_hand_walls): bent (curled, all its joints alike) as little as keeps it out: the lines from

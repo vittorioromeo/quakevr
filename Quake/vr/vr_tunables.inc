@@ -810,6 +810,9 @@ QVR_TUNABLE(vr_revolver_twirl_pivot_z, "-1.1") // units up
 QVR_TUNABLE(vr_revolver_twirl_tick_haptic, "0.2") // the tick in the hand each turn (0..1)
 QVR_TUNABLE(vr_revolver_twirl_catch_haptic, "0.7") // the buzz of the catch (0..1)
 QVR_TUNABLE(vr_revolver_twirl_volume, "0.6") // the whoosh a turn and the catch's click (0: silent)
+QVR_TUNABLE(vr_revolver_twirl_hand_open, "1") // revfingers: how far the fingers (all but the index, the pivot) ease open off the grip while it spins (0: they stay curled; 1: to the relaxed curl)
+QVR_TUNABLE(vr_revolver_twirl_hand_relaxed, "0.7") // the open fingers' curl, each joint (0 flat .. 4 a fist)
+QVR_TUNABLE(vr_revolver_twirl_hand_blend, "0.12") // seconds the fingers take to open as it starts spinning, and to close back on the grip as it comes home (ending as it arrives)
 
 // Weapons > Reloading - Launchers
 QVR_TUNABLE(vr_reload_front_hold_yaw, "0")
