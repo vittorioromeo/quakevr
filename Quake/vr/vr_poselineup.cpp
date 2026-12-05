@@ -20,6 +20,7 @@
 #include <glm/geometric.hpp>
 #include "vr_toolgun.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 

@@ -6005,6 +6005,14 @@ vr_grass_grout_band|2|Tunables|Grout: Band|Advanced Settings > Debug > Tunables 
 vr_grass_grout_cross|2|Tunables|Grout: At Crossings|Advanced Settings > Debug > Tunables > Grout: At Crossings
 vr_grass_grout_auto|2|Tunables|Grout: Auto Score|Advanced Settings > Debug > Tunables > Grout: Auto Score
 vr_grass_texel|2|Tunables|Texture: Pixel Size|Advanced Settings > Debug > Tunables > Texture: Pixel Size
+vr_grass_burn_blast|2|Tunables|Burn: Blast Radius|Advanced Settings > Debug > Tunables > Burn: Blast Radius
+vr_grass_burn_flame|2|Tunables|Burn: Flame Radius|Advanced Settings > Debug > Tunables > Burn: Flame Radius
+vr_grass_burn_lava|2|Tunables|Burn: Lava Edge|Advanced Settings > Debug > Tunables > Burn: Lava Edge
+vr_grass_burn_height|2|Tunables|Burn: Height|Advanced Settings > Debug > Tunables > Burn: Height
+vr_grass_burn_dark|2|Tunables|Burn: Char|Advanced Settings > Debug > Tunables > Burn: Char
+vr_grass_burn_lean|2|Tunables|Burn: Pressed Down|Advanced Settings > Debug > Tunables > Burn: Pressed Down
+vr_grass_burn_still|2|Tunables|Burn: Stiffness|Advanced Settings > Debug > Tunables > Burn: Stiffness
+vr_grass_burn_regrow|2|Tunables|Burn: Regrowth Time|Advanced Settings > Debug > Tunables > Burn: Regrowth Time
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
 vr_grass_sound_hands|2|Tunables|Your Hands|Advanced Settings > Debug > Tunables > Your Hands
@@ -6214,6 +6222,9 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 |2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
 |2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds
 vr_grass_map_show|2|Debug - Grass|Grass: Show the Bend Map|Advanced Settings > Debug > Grass > Grass: Show the Bend Map
+vr_grass_burn_show|2|Debug - Grass|Grass: Show the Burn Map|Advanced Settings > Debug > Grass > Grass: Show the Burn Map
+|2|Debug - Grass|Grass: Burn Here|Advanced Settings > Debug > Grass > Grass: Burn Here
+|2|Debug - Grass|Grass: Burn Test|Advanced Settings > Debug > Grass > Grass: Burn Test
 vr_grass_grout_show|2|Debug - Grass|Grass: Grout Mask|Advanced Settings > Debug > Grass > Grass: Grout Mask
 vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings > Debug > Grass > Grass: Print Sound Events
 |2|Debug - Grass|Grass: Blast Ring|Advanced Settings > Debug > Grass > Grass: Blast Ring

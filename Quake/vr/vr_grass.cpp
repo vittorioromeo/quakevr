@@ -36,6 +36,7 @@
 #include "render.h"
 #include "sys.h"
 
+#include "cvars/vr_cvars_grass.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "vr_api_render.h"
