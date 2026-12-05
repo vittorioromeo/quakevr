@@ -5411,7 +5411,35 @@ void clientReset()
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
-float densityAt(const glm::vec3& p, const float above)
+namespace
+{
+static constexpr float BURNT_SOUND_DROP = 0.6f; // a fully burnt cell's grass: 40% of its sound
+
+// Whether the turf under `p` (its floor at `floorZ`) is what `p` stands over (grassshade2): the first world surface
+// straight down from `p` (or from just over the floor) to just under it must be a grass texture's. A metal floor laid
+// over a turf face (vrfiringrange: its grass terrain runs on under the walkways, a few units lower), the edge of the
+// floor beside the turf (the 4 units of slack) or a ledge between are not grass: nothing grows there to hear.
+[[nodiscard]] bool turfUncovered(const glm::vec3& p, const float floorZ)
+{
+    const glm::vec3   from{p.x, p.y, za::max(p.z, floorZ) + 1.f};
+    const glm::vec3   to{p.x, p.y, floorZ - 1.f};
+    const msurface_t* hit = physsound::surfaceOnSegment(cl.worldmodel, from, to);
+    if (!hit)
+    {
+        return false; // (past the face's edge, over a drop)
+    }
+    const texture_t* tx = surfaceTexture(cl.worldmodel, hit);
+    if (!tx)
+    {
+        return false;
+    }
+    const int k = textureKindIndex(tx);
+    return k >= 0 && static_cast<za::SizeT>(k) < state.kinds.size() &&
+           state.kinds[static_cast<za::SizeT>(k)].kind == SurfaceKind::LandGrass;
+}
+
+// densityAt's body; `cover` false: without turfUncovered (the sweep's count of what it silences).
+[[nodiscard]] float densityUnder(const glm::vec3& p, const float above, const bool cover)
 {
     if (vr_grass.value == 0.f || !cl.worldmodel || grassIndex.faces.empty())
     {
@@ -5439,7 +5467,7 @@ float densityAt(const glm::vec3& p, const float above)
         }
         const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
         // (turf only: a tiled floor's few grout weeds are not grass to walk through)
-        if (f.kind == SurfaceKind::LandGrass)
+        if (f.kind == SurfaceKind::LandGrass && (!cover || turfUncovered(p, floor.z)))
         {
             const float band = kindBand(tk);
             most             = za::max(most, tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f));
@@ -5454,8 +5482,94 @@ float densityAt(const glm::vec3& p, const float above)
         {
             return 0.f;
         }
+        // (burnt grass is pressed down and short: quieter, still a crunch: grassshade2)
+        most *= 1.f - BURNT_SOUND_DROP * za::clamp(burnmap::read(p), 0.f, 1.f);
     }
     return za::clamp(most, 0.f, 4.f);
+}
+} // namespace
+
+float densityAt(const glm::vec3& p, const float above, const bool cover)
+{
+    return densityUnder(p, above, cover);
+}
+
+BareFloorSweep sweepBareFloors(const float above)
+{
+    BareFloorSweep  out{};
+    const qmodel_t* model = cl.worldmodel;
+    if (!model || grassIndex.faces.empty() || model->type != mod_brush)
+    {
+        return out;
+    }
+    constexpr float       step = 16.f;
+    za::Vector<glm::vec3> poly;
+    const int             firstSurf = za::max(model->firstmodelsurface, 0);
+    const int             lastSurf  = za::min(firstSurf + model->nummodelsurfaces, model->numsurfaces);
+    for (int i = firstSurf; i < lastSurf; ++i)
+    {
+        const msurface_t* surf = &model->surfaces[i];
+        const texture_t*  tx   = surfaceTexture(model, surf);
+        if ((surf->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || !tx || !surf->plane || tx->type == TEXTYPE_SKY ||
+            TEXTYPE_ISLIQUID(tx->type))
+        {
+            continue;
+        }
+        const glm::vec3 n = surfaceOutwardNormal(surf);
+        const int       k = textureKindIndex(tx);
+        if (n.z < MIN_FLOOR_NORMAL_Z || k < 0)
+        {
+            continue;
+        }
+        const bool turf = state.kinds[static_cast<za::SizeT>(k)].kind == SurfaceKind::LandGrass;
+        extractSurfacePoly(model, surf, poly);
+        if (poly.size() < 3)
+        {
+            continue;
+        }
+        glm::vec2 lo{1e30f}, hi{-1e30f};
+        for (const glm::vec3& v : poly)
+        {
+            lo = glm::min(lo, glm::vec2{v});
+            hi = glm::max(hi, glm::vec2{v});
+        }
+        const float d = glm::dot(n, poly[0]);
+        for (float x = za::floor(lo.x / step) * step + step * 0.5f; x < hi.x; x += step)
+        {
+            for (float y = za::floor(lo.y / step) * step + step * 0.5f; y < hi.y; y += step)
+            {
+                const glm::vec3 pt{x, y, (d - n.x * x - n.y * y) / n.z};
+                // (8 units in: the floor's own middle, not its edge by the turf)
+                if (!insidePoly(poly, n, pt, -8.f))
+                {
+                    continue;
+                }
+                const glm::vec3 feet = pt + glm::vec3{0.f, 0.f, 1.f};
+                if (turf)
+                {
+                    ++out.turfChecked;
+                    if (densityUnder(feet, above, false) > 0.f && densityUnder(feet, above, true) <= 0.f)
+                    {
+                        ++out.turfSilenced;
+                        bool water = false;
+                        out.turfGrownSilenced += rootLeaf(model, pt, n, water); // (blades grow there: shown)
+                    }
+                    continue;
+                }
+                ++out.checked;
+                if (densityUnder(feet, above, false) > 0.f)
+                {
+                    ++out.overTurf;
+                }
+                if (densityUnder(feet, above, true) > 0.f && out.grassy++ == 0)
+                {
+                    out.firstAt = pt;
+                    q_strlcpy(out.firstTex, tx->name, sizeof(out.firstTex));
+                }
+            }
+        }
+    }
+    return out;
 }
 
 bool landSpot(glm::vec3& out)

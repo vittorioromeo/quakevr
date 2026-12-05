@@ -37,7 +37,23 @@ void draw();
 
 // How much grass grows under `p` (vr_grasssound.cpp): 0 none (a bare floor, grass Off, under water, `p` more than `above`
 // units over the grassy floor or under it, grout weeds), 1 a plain grassy floor, less on a sparse or banded one.
-[[nodiscard]] float densityAt(const glm::vec3& p, float above);
+[[nodiscard]] float densityAt(const glm::vec3& p, float above, bool cover = true);
+
+// vr_grass_sound_test's bare-floor sweep (grassshade2): every up-facing world floor that is not turf, sampled each 16
+// units (8 in from its edges) at `above`: the points checked, those over a turf face within reach (silenced by the
+// cover check: vrfiringrange's walkways over its terrain) and those densityAt still finds grass at (the first's spot).
+struct BareFloorSweep
+{
+    int       checked      = 0;
+    int       overTurf     = 0;
+    int       grassy       = 0;
+    int       turfChecked  = 0; // (the turf faces' own points too: those the cover check silences, a brush over them)
+    int       turfSilenced = 0;
+    int       turfGrownSilenced = 0; // (of those, where the blades still grow: their roots' leaf is open)
+    glm::vec3 firstAt{0.f};
+    char      firstTex[16]{};
+};
+[[nodiscard]] BareFloorSweep sweepBareFloors(float above);
 
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
 bool landSpot(glm::vec3& out);
