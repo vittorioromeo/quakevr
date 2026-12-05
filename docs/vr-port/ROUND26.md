@@ -24913,6 +24913,31 @@ vr_climbrope.cpp built in this tree, so not these changes (ropecut3 had 6/0 befo
 only before it on an already empty state and the added time check can't differ within a map); vr_embed_test 23 (seed 2) 37/1
 (case 41, known); vr_embed_test 11 123/12 (next's notes: 117-120/15, unstable). rope_climb_test.sh all 17 plays pass; mp_ropes 7/2 ("B sees them swing after the server's push": the 7/2 known on next, ropecut3). Not run:
 vr_rope_shadow_test, gles (vr_ropeshadow.cpp unchanged).
+## gemrev_amb: Gemini review of the ambient effects, each finding checked (branch agent/gemrev_amb, 2026-12-05)
+His ask: verify each finding of gemini_review_cecf037.md independently and address it. Files: Quake/vr/vr_amb_*.cpp/.hpp.
+
+| id | verdict | what | commit |
+| --- | --- | --- | --- |
+| 1.3 webs culled once a host frame | CONFIRMED | `frame()` built the vertex list once per `host_framecount`, culled (`R_CullBox`) with the first view's frustum; the other eye (its outer edge: the asymmetric FOV, ~10 deg wider than the 16 u pad covers past ~100 u) and splitscreen seat 2 drew that list. Now `frame()` is the once-a-frame part (build, tears, burns, pieces) and `viewVertices()` builds each view's own culled list in `drawTranslucent()` (as the flies do). A view drawn again in the same frame (same origin and frustum) reuses its list. Test: `vr_amb_webs_test` checks every eye culls its own (2 views a frame VR and `vr_stereo_single 1`, 1 flat); `vr_amb_webs_info` prints the count: a 2-seat flat splitscreen game on e1m2 has 5 distinct views a frame (each built its own now; before, all drew the first's), webs CPU 0.10 ms a frame there with 50 webs drawn. Cost elsewhere: the vertex build runs per eye (webs CPU was 0.010-0.023 ms a frame in all) | 14c518be1, d08a0a401, 3f56f010f |
+| 5 webs nextFlames across maps | CONFIRMED | not reset by `clientReset()`/`build()`: after T s on a map the next map checked no flames for T s, so torch-side webs (gone if a flame is near in the first 3 s) appeared, then burnt. Reset in `clientReset()`, and the check also runs when cl.time went back (a load) | 14c518be1 |
+| 6 torch motes vanish aimed diagonally | CONFIRMED | the beam's tile box padded the radius at both ends of the cone: aimed 35 deg up / 45 across, 10-11 tiles each way (1000-1331 > MAX_MOVING_TILES 1024: the whole draw skipped). A cone's box is now its tip's and its end disc's (`tilesOf`): 252 tiles there (most ~730 with the 22 deg cone); the same world motes (a mote is a function of its tile and slot), fewer outside the cone. `vr_amb_shafts_test` checks the diagonal beam fits | f53e30474 |
+| 7 AshSite across maps | CONFIRMED | `build()` kept `state.ash` (born at the old map's cl.time): the ash came back at the old spot once the new clock got there. Cleared in `build()` with `dlightDie`, and a site born in the future (a load) dropped | f53e30474 |
+| low: drips on a backwards cl.time | CONFIRMED | a landing more than 10 s ahead (cl.time went back: a load) was landed (splash and sound); now dropped. (A map change already cleared them in `scan()`.) | a09e97694 |
+| perf 5 webs O(movers x webs) | DEFERRED | real but small: 0.22 us a sweep against e1m2's 186 webs (webcut's bench), so ~50 movers ~0.011 ms; webs CPU 0.010-0.023 ms a frame in all. Bucketing adds state for no measurable gain; worth it only for maps with thousands of webs | - |
+| perf 6 per-eye cobweb VBO upload | REJECTED | after 1.3 each view has its own culled list, so each eye's upload is its own data (1.5-3k vertices x 24 B, ~70 KB through the frame's stream buffer); flat uploads once | - |
+| cleanup moss | CONFIRMED | dead `top.z` store (overwritten two lines on) and the unused `tx` removed | 55c19e815 |
+| cleanup shafts | CONFIRMED | `_color`'s ternary's identical branches folded (same result); the glows' `extra.y = 0.5f` loop removed (`addGlow()`, their only writer, sets it) | f53e30474 |
+| cleanup fx info_f | CONFIRMED | counted `CellSpark` while embers are `CellGlow`: counts glow cells now ("glows/embers") | a09e97694 |
+| cleanup flies | CONFIRMED | unused `c` removed | 55c19e815 |
+
+Not mine (later cleanup worker): webs' `bladeHeld` dedup, `hashU32` and the GLSL helper dedups.
+Tests (VR mock unless noted, fixed frames): vr_amb_webs_test e1m2 29/0 (VR, `vr_stereo_single 1`, -glescompat, flat),
+e4m1 29/0; vr_amb_flies_test e1m1 8/0 (one run of three 7/1 "the swarm gone with its body", in a batch on a busy
+machine; rechecked: 6 runs on this branch 0 failed, 6 on origin/next e5ea4fa0c 0 failed: a rare flake, not from this
+branch: the flies' code here only lost an unused local, and the webs' frame/view split doesn't reach their update);
+vr_amb_shafts_test e1m4 24/0 (VR, `vr_stereo_single 1`, -glescompat), e1m5 24/0; vr_moss_test 24/0; vr_amb_fx_test 23/0.
+No GLSL changed (vr_multiview_check not rerun). Perf: no LTO/exclusive timing taken (the changes add no GPU work; the
+motes' beam draws fewer instances).
 ## gemrev_grass: Gemini review findings in the grass files, verified and fixed (branch agent/gemrev_grass, 2026-12-05)
 
 His words: "Code review by Gemini of the latest commits. Please review and verify each finding independently, and address

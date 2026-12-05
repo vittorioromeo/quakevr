@@ -757,26 +757,27 @@ void flamesAndBodies(const glm::vec3& head, float dt, float dist, float rateMul,
 void info_f()
 {
     {
-        // The particles alive round you (all of Quake VR's: the pool), and the ambient kinds' cells among them.
+        // The particles alive round you (all of Quake VR's: the pool), and the ambient kinds' cells among them (an
+        // ember is a glow cell, not a spark).
         const glm::vec3 me{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-        int             near = 0, sparks = 0, smoke = 0, drops = 0;
+        int             near = 0, glows = 0, smoke = 0, drops = 0;
         for (const Particle& p : pool)
         {
             if (glm::length(p.org - me) < 400.f)
             {
                 near++;
-                sparks += p.cell == CellSpark ? 1 : 0;
+                glows += p.cell == CellGlow ? 1 : 0;
                 smoke += p.cell == CellSmoke ? 1 : 0;
                 drops += p.cell == CellDrop ? 1 : 0;
             }
         }
-        Con_Printf("ambfx: view %.0f %.0f %.0f; particles %d alive, %d within 400 (sparks %d, smoke %d, drops %d)\n",
+        Con_Printf("ambfx: view %.0f %.0f %.0f; particles %d alive, %d within 400 (glows/embers %d, smoke %d, drops %d)\n",
                    me.x,
                    me.y,
                    me.z,
                    static_cast<int>(pool.size()),
                    near,
-                   sparks,
+                   glows,
                    smoke,
                    drops);
     }
@@ -1100,9 +1101,13 @@ void frame(const glm::vec3& head)
     // Drops already falling land, whatever the setting now.
     for (int i = 0; i < st.numLandings;)
     {
-        if (now >= st.landings[i].at || now < st.landings[i].at - 10.0)
+        const bool stale = now < st.landings[i].at - 10.0; // (cl.time gone back: a load; that drop is another time's)
+        if (now >= st.landings[i].at || stale)
         {
-            land(st.landings[i], head);
+            if (!stale)
+            {
+                land(st.landings[i], head); // (gemrev low: a stale one landed too, a splash and a sound from nowhere)
+            }
             st.landings[i] = st.landings[--st.numLandings];
         }
         else
