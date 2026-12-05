@@ -354,7 +354,7 @@ inline constexpr Page pages[] = {
     {"Explosion Debris", pageExplosionDebris, pageParticleSettings},
     {"Fire Particles", pageFireParticles, pageParticleSettings},
     {"Spawn Pickup Weapons", pageSpawnWeapons, pageDebugTests, LevelDeveloper},
-    {"Map Library", pageMaps, nullptr, LevelStandard}, // (a root: the main menu's child, menunav4; the corner's Maps, and Single Player > Map Library; vr_menu_maps.inc)
+    {"Download Maps", pageMaps, nullptr, LevelStandard}, // (a root: the main menu's child, menunav4; the corner's Maps, and the main menu's Download Maps; vr_menu_maps.inc; mainmenu3: was "Map Library")
     {"Official Campaigns", pageCampaigns, pagePlay, LevelStandard},
     {"Machine Horde Tests", pageMachineHordeTests, pageDebugAutomation, LevelDeveloper},
     {"Graphics - Relighting", pageGraphicsRelighting, pageGraphics},

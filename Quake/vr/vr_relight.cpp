@@ -2033,7 +2033,7 @@ bool firstStart()
     Con_Printf(
         "Relight: a first start after the installer: the stock game's and the official packs' maps relit, except "
         "those relit with these settings already and Quake VR's own, lit as they ship (vr_relight_batch official; "
-        "the Map Library's and Arcane Dimensions' maps: Graphics > Relighting)\n");
+        "Download Maps' and Arcane Dimensions' maps: Graphics > Relighting)\n");
     Cbuf_InsertText("vr_relight_batch official\n");
     return true;
 }

@@ -3093,12 +3093,12 @@ void layoutTest_f()
         layoutCheck(m_state == m_vr && trailIs({"Main Menu", "Options"}),
                     va("a press on Player Appearance's breadcrumb \"Options\" opens Options (menu %d)", m_state));
         // menunav4 (his item 7): the Map Library and Advanced Settings the main menu's children.
-        Cbuf_AddText("menu_vr title Map Library\nwait\nwait\nwait\nvr_menu_layout_test library\n");
+        Cbuf_AddText("menu_vr title Download Maps\nwait\nwait\nwait\nvr_menu_layout_test library\n");
         return;
     }
     if (!q_strcasecmp(stage, "library"))
     {
-        layoutCheck(trailIs({"Main Menu", "Map Library"}), "the Map Library: the trail Main Menu > Map Library");
+        layoutCheck(trailIs({"Main Menu", "Download Maps"}), "Download Maps: the trail Main Menu > Download Maps");
         Cbuf_AddText("menu_vr title Advanced Settings\nwait\nwait\nwait\nvr_menu_layout_test advanced\n");
         return;
     }
