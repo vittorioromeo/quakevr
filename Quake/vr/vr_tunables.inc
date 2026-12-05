@@ -821,6 +821,8 @@ QVR_TUNABLE(vr_revolver_twirl_stop_speed, "720") // degrees a second under which
 QVR_TUNABLE(vr_revolver_twirl_return_speed, "1080") // degrees a second, on average, of that early return home
 QVR_TUNABLE(vr_revolver_twirl_flick_lateral, "25") // degrees: the wrist's turn must be within this of the gun's pitch axis sideways (its yaw and roll together): a lateral flick, the cylinder's close, never spins it
 QVR_TUNABLE(vr_revolver_twirl_close_lockout, "0.5") // real seconds after the cylinder shuts before a flick counts (the close flick's own wrist coming back)
+QVR_TUNABLE(vr_revolver_twirl_flick_speed_up, "1000") // revflick: degrees a second an up flick (barrel up) must turn at: the wrist bends up about half as far as down, so up flicks are slower
+QVR_TUNABLE(vr_revolver_twirl_flick_lateral_up, "35") // revflick: an up flick's sideways part at most (degrees): the wrist's up flick rolls the forearm too (his recorded flicks: 15-40)
 QVR_TUNABLE(vr_revolver_twirl_pistols, "1") // 1: the nail pistol and the flare gun spin as well (their own pivots); 0: the heavy revolver only
 QVR_TUNABLE(vr_revolver_twirl_npistol_pivot_x, "0.9") // the nail pistol's pivot in its frame (its trigger guard): units forward of the model's origin
 QVR_TUNABLE(vr_revolver_twirl_npistol_pivot_y, "0") // units left

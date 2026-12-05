@@ -3532,6 +3532,8 @@ vr_revolver_twirl_stop_speed|2|Tunables|Early Stop Below|Advanced Settings > Deb
 vr_revolver_twirl_return_speed|2|Tunables|Early Stop Return Speed|Advanced Settings > Debug > Tunables > Early Stop Return Speed
 vr_revolver_twirl_flick_lateral|2|Tunables|Flick Sideways at Most|Advanced Settings > Debug > Tunables > Flick Sideways at Most
 vr_revolver_twirl_close_lockout|2|Tunables|After Closing Lockout|Advanced Settings > Debug > Tunables > After Closing Lockout
+vr_revolver_twirl_flick_speed_up|2|Tunables|Up Flick Speed|Advanced Settings > Debug > Tunables > Up Flick Speed
+vr_revolver_twirl_flick_lateral_up|2|Tunables|Up Flick Sideways at Most|Advanced Settings > Debug > Tunables > Up Flick Sideways at Most
 vr_revolver_twirl_pistols|2|Tunables|Pistols Spin Too|Advanced Settings > Debug > Tunables > Pistols Spin Too
 vr_revolver_twirl_npistol_pivot_x|2|Tunables|Nail Pistol Pivot Forward|Advanced Settings > Debug > Tunables > Nail Pistol Pivot Forward
 vr_revolver_twirl_npistol_pivot_y|2|Tunables|Nail Pistol Pivot Left|Advanced Settings > Debug > Tunables > Nail Pistol Pivot Left
@@ -7845,6 +7847,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Hand Reaching onto a Ledge (e1m1, VR)|Advanced Settings > Debug > Tests > Test a Hand Reaching onto a Ledge (e1m1, VR)
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
 |2|Debug - Tests|Test Slamming the Chain Into the Wall (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Slamming the Chain Into the Wall (vrropesdemo, VR)
+|2|Debug - Tests|Test Slamming the Tower Rope Into the Tower (vrstart, VR)|Advanced Settings > Debug > Tests > Test Slamming the Tower Rope Into the Tower (vrstart, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable
