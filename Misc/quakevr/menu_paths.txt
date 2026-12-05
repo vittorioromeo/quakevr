@@ -284,6 +284,7 @@ vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Displ
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
 vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
+vr_grass_shadows|0|Options - Display and Graphics|Grass Shadows|Options > Display and Graphics > Grass Shadows
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
@@ -6034,6 +6035,10 @@ vr_grass_burn_dark|2|Tunables|Burn: Char|Advanced Settings > Debug > Tunables > 
 vr_grass_burn_lean|2|Tunables|Burn: Pressed Down|Advanced Settings > Debug > Tunables > Burn: Pressed Down
 vr_grass_burn_still|2|Tunables|Burn: Stiffness|Advanced Settings > Debug > Tunables > Burn: Stiffness
 vr_grass_burn_regrow|2|Tunables|Burn: Regrowth Time|Advanced Settings > Debug > Tunables > Burn: Regrowth Time
+vr_grass_shadow_radius|2|Tunables|Grass Shadows: Radius|Advanced Settings > Debug > Tunables > Grass Shadows: Radius
+vr_grass_shadow_fraction|2|Tunables|Grass Shadows: Blades|Advanced Settings > Debug > Tunables > Grass Shadows: Blades
+vr_grass_shadow_lights|2|Tunables|Grass Shadows: Lights|Advanced Settings > Debug > Tunables > Grass Shadows: Lights
+vr_grass_contact|2|Tunables|Grass Contact Shading|Advanced Settings > Debug > Tunables > Grass Contact Shading
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
 vr_grass_sound_hands|2|Tunables|Your Hands|Advanced Settings > Debug > Tunables > Your Hands
@@ -6239,6 +6244,10 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 @page|2|Debug - Grass||Advanced Settings > Debug > Grass
 |2|Debug - Grass|Grass: Info|Advanced Settings > Debug > Grass > Grass: Info
 |2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
+|2|Debug - Grass|Grass: Light Style Test|Advanced Settings > Debug > Grass > Grass: Light Style Test
+|2|Debug - Grass|Grass: Shadow Bench|Advanced Settings > Debug > Grass > Grass: Shadow Bench
+|2|Debug - Grass|Grass: Shadow Test Lights|Advanced Settings > Debug > Grass > Grass: Shadow Test Lights
+|2|Debug - Grass|Grass: Remove the Test Lights|Advanced Settings > Debug > Grass > Grass: Remove the Test Lights
 |2|Debug - Grass|Grass: Go to Grass|Advanced Settings > Debug > Grass > Grass: Go to Grass
 |2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
 |2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds
