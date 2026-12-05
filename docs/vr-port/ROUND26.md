@@ -26754,3 +26754,29 @@ saturation/lightness multiplier of the clothes".
   the rows). mp_cosmetics 32/0. tunables_test 15/0 (stages; 3443 constants reached).
 - **Pictures (scratch/):** clothhue2_vr_pairs.png (VR, mock head looking down at the vest, today left, new right: red,
   blue, green, yellow, S0 L0.85, S0 L0.15, off); clothhue2_vr_before.png, clothhue2_vr_after.png; coopmarkers_flat.png.
+
+## clothhue2 (item 2): the Texture Studio's Player Body Type (branch agent/clothhue2, 2026-12-05)
+
+- **What:** Debug > Tools > Texture Studio's Type row gets "Player Body" (past the QC kinds: `humlook::kindPlayer`, key
+  `keyPlayer`). Line Up puts five Quake VR bodies (your body build, `view::bodyModel`) 96 units ahead on the floor, facing
+  you: the first in your Player Effects Colour, live (the page has the colour row), then red, blue, green, yellow (S 1,
+  L 0.5). They are client-side entities added in VR_AddMpAvatars (`humlook::studioAddEntities`); clothesRows dyes them
+  through `humlook::studioBodyColour`, so it is the real hue shift, GPU path. "Player Body Skin" (`vr_humstudio_bodyskin`,
+  0-15) picks the progs/vrbody skin edited and shown. The lineup ends on a map change or when the Type moves away.
+- **Painting:** the body is an MD5 (PV_IQM, several surfaces): `drawnOf` skins every surface on the CPU with the model's
+  pose (3x4 bone matrices, the figure's origin and yaw) and gives each triangle its corner `st` scaled to the half-size
+  palette mask (256x1024 from the 512x2048 TGA), so the brush, erase, undo, Show the Masks (the overlay row) and the flat
+  skin view (Draw2D: the mask's own rgb, `Skin::colour`; tall skins fitted to 170 high) work as on the QC types. The
+  editable mask starts from today's generated one (no paint lines: the rows decide).
+- **Save:** saveMasks writes the body's paint as `paint progs/vrbody <skin> player 256 1024 <class> <ranges>`; the
+  player key's rows are written only if they differ from the built-in ones, so his files are byte-identical when nothing
+  was painted. Fixes on the way: Save wrote CRLF through `files::writeText` (every line changed on Windows); now LF via
+  `files::writeBytes`. readBodyTexels cleared paint read from the masks file; it keeps it when the size matches.
+- **Tests:** `vr_humstudio_picktest 6` 25/0 (chest with a stroke, belly, thigh, back from behind, on each figure);
+  `vr_humstudio_picktest 0 3` 120/0. New Misc/quakevr/humstudio_roundtrip.py 9/0 (shipped table and masks saved
+  byte-identical with the body lined up; masks plus two body paint lines read, applied (clothes 93142 -> 93138) and saved
+  byte-identical). humrepl 83/0, vr_clothhue_mask_test 43/0, tunables_test 15/0. menu_paths.txt +2 (the studio rows).
+- **Pictures (scratch/):** clothhue2_flat_pairs.png (flat, today left, hue shift right); clothhue2_studio_flat.png (the
+  lineup, then Show the Masks); clothhue2_studio_paint.png (brush cursor and flat skin view after a stroke, skin 8);
+  clothhue2_studio_vr.png (VR mock, the lineup and the overlay).
+- **Open:** the figures are drawn at the model's native pose and scale 1, a little smaller-looking than a player in game.

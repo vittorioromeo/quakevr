@@ -372,6 +372,13 @@ bool clothesRows(const entity_t* e, float rows[4][4])
     {
         return false;
     }
+    // (clothhue2: the Texture Studio's lineup of player bodies: each in its colour, the first yours, live)
+    if (float fig[3]; humlook::studioBodyColour(e, fig))
+    {
+        const glm::vec3 rgb = hue::shade(fig[0], 1.f, 1.f, za::clamp(fig[1], 0.f, 2.f), fig[2]);
+        const float     col[3]{rgb.r, rgb.g, rgb.b};
+        return humlook::playerRows(e, col, fig, rows);
+    }
     // (whose body: his own (and its mirror copy, the calibration figure), another player's or a dead one's (his look's
     // slot), id's player.mdl in a player's colours)
     view::SkinLook look;
