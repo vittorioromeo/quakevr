@@ -2428,6 +2428,7 @@ static const char debug3d_fragment_shader[] =
 "	vec4 GrassDlightColor[16];  // rgb: its colour, w: the share its shadow lets through (fading; 0 a full shadow)\n" \
 "	vec4 GrassDlightSpot[16];   // a spot light's cone as the world's (gpulight_t spot: SpotCone); zero: a point light\n" \
 "	vec4 GrassDlightShadow[16]; // its shadow map's tile in ShadowAtlas: xy origin, z size (0: none), w a spot's spread (0: six faces)\n" \
+"	vec4 GrassLightStyles[" QS_STRINGIFY (MAX_LIGHTSTYLES) " / 4]; // grassshade: the light styles' levels now (1: 'm'), 4 a vec4\n" \
 "};\n"
 
 static const char grass_vertex_shader[] =
@@ -2440,6 +2441,22 @@ GRASS_UBO
 "layout(location=1) in vec4 in_normYaw;    // xyz: floor normal, w: yaw (radians; forward splays out of the tuft)\n"
 "layout(location=2) in vec4 in_lightWidth; // rgb: the floor's lightmap, a: +half width (land) or -half width (underwater)\n"
 "layout(location=3) in vec4 in_floorSeed;  // rgb: the floor's colour under the tuft, a: the blade's seed [0, 1)\n"
+"layout(location=4) in vec4 in_lightStyles; // grassshade: up to 4 light styles, each style * 256 + its share of the light (0-255)\n"
+"\n"
+"// grassshade: the floor's light under the tuft at its light styles' levels now (as the world's lightmap); no styles:\n"
+"// the light as it is (a marker's), a style left out (past the table) at its level 1\n"
+"vec3 GrassStyledLight(vec3 base)\n"
+"{\n"
+"	vec4 idx = floor(in_lightStyles * (1.0 / 256.0));\n"
+"	vec4 w = (in_lightStyles - idx * 256.0) * (1.0 / 255.0);\n"
+"	float total = w.x + w.y + w.z + w.w;\n"
+"	if (total <= 0.0)\n"
+"		return base;\n"
+"	ivec4 i = ivec4(idx);\n"
+"	vec4 lv = vec4(GrassLightStyles[i.x >> 2][i.x & 3], GrassLightStyles[i.y >> 2][i.y & 3],\n"
+"	               GrassLightStyles[i.z >> 2][i.z & 3], GrassLightStyles[i.w >> 2][i.w & 3]);\n"
+"	return clamp(base * (dot(w, lv) + max(1.0 - total, 0.0)), 0.06, 2.2);\n"
+"}\n"
 "\n"
 "layout(location=0) out vec3 out_color;\n"
 "layout(location=1) out vec3 out_viewVec;\n"
@@ -2682,7 +2699,7 @@ GRASS_UBO
 "	// Facet contrast across the blade's width + baked lightmap + live dynamic lights, each within its spot cone (the\n"
 "	// flashlight's: the world's SpotCone; 1 for a point light) and its shadow map, as the world and models are lit\n"
 "	float sideShade = 0.92 + 0.10 * side;\n"
-"	vec3 light = in_lightWidth.rgb;\n"
+"	vec3 light = GrassStyledLight(in_lightWidth.rgb);\n"
 "	for (int i = 0; i < numDlights; i++)\n"
 "	{\n"
 "		vec4 dl = GrassDlightPosRad[i];\n"

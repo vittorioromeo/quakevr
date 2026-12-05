@@ -118,16 +118,19 @@ constexpr GLenum PROBE_TARGETS[4] = {0, 0, 0, GL_ANY_SAMPLES_PASSED};
 constexpr GLenum PROBE_TARGETS[4] = {0x82F0, 0x82F6, 0x82F4, GL_SAMPLES_PASSED};
 #endif
 
-// A blade: 64 bytes, grass_vertex_shader's 4 instanced attributes (in_posHeight, in_normYaw, in_lightWidth,
-// in_floorSeed).
+// A blade: 72 bytes, grass_vertex_shader's 5 instanced attributes (in_posHeight, in_normYaw, in_lightWidth,
+// in_floorSeed, in_lightStyles).
 struct GrassInstance
 {
     glm::vec4 posHeight{0.f};  // xyz: root world pos, w: base blade height
     glm::vec4 normYaw{0.f};    // xyz: outward floor normal, w: yaw (radians; its forward splays out of the tuft)
-    glm::vec4 lightWidth{0.f}; // rgb: the floor's baked lightmap, a: +half width (land) or -half width (underwater)
+    glm::vec4 lightWidth{0.f}; // rgb: the floor's lightmap, its styles at 1, a: +half width (land) or -half width (underwater)
     glm::vec4 floorSeed{0.f};  // rgb: the floor texel's colour under its tuft, a: the blade's random seed [0, 1)
+    // grassshade: the floor sample's light styles, each style * 256 + its share of the light (0-255; all 0: no
+    // styles, the light as it is). The shader scales lightWidth.rgb by the styles' current values (GrassLightStyles).
+    za::U16 lightStyles[4]{};
 };
-static_assert(sizeof(GrassInstance) == 64, "GrassInstance must be 64 bytes");
+static_assert(sizeof(GrassInstance) == 72, "GrassInstance must be 72 bytes (no padding: its bytes are hashed)");
 
 // A chunk grown and kept while the view is near it (grassstream): its blades in their own buffer.
 struct GrassChunk
@@ -172,7 +175,9 @@ struct alignas(16) GrassUbo
     glm::vec4 dlightColor[GRASS_MAX_DLIGHTS]{};  // w: the share its shadow lets through
     glm::vec4 dlightSpot[GRASS_MAX_DLIGHTS]{};   // gpulight_t's spot (VR_DlightShadow; zero: a point light)
     glm::vec4 dlightShadow[GRASS_MAX_DLIGHTS]{}; // its shadow tile: xy origin, z size (0: none), w a spot's spread
+    glm::vec4 lightStyles[MAX_LIGHTSTYLES / 4]{}; // grassshade: the light styles' values now (r_lightbuffer's), 4 a vec4
 };
+static_assert(MAX_LIGHTSTYLES % 4 == 0, "GrassUbo packs the light styles 4 a vec4");
 
 struct Impulse
 {
@@ -749,10 +754,37 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
     return true;
 }
 
-// Fast direct bilinear sample of the surface's baked lightmap (including .lit RGB and lightstyles).
-// Matches Quake's world shader brightness (1.0 = full standard light, ~0.08 minimum ambient floor).
-[[nodiscard]] glm::vec3 sampleSurfaceLightmap(const msurface_t* surf, const glm::vec3& pos)
+// grassshade: a tuft's light styles for GrassInstance::lightStyles: each style * 256 + its share of the light (0-255,
+// the shares summing to 255). A style past MAX_LIGHTSTYLES (the world reads 1 for it) is left out: the shader gives
+// the share no slot takes the level 1. No light at all: the first style takes it all (dark at any level).
+void packLightStyles(const msurface_t* surf, int maps, const float* share, float total, za::U16* outStyles)
 {
+    int q[MAXLIGHTMAPS]{};
+    int sum     = 0;
+    int biggest = 0;
+    for (int i = 0; i < maps; ++i)
+    {
+        q[i] = total > 0.f ? static_cast<int>(share[i] / total * 255.f + 0.5f) : (i == 0 ? 255 : 0);
+        sum += q[i];
+        biggest = q[i] > q[biggest] ? i : biggest;
+    }
+    if (maps > 0)
+    {
+        q[biggest] = za::clamp(q[biggest] + 255 - sum, 0, 255); // (the rounding's remainder)
+    }
+    for (int i = 0; i < 4; ++i)
+    {
+        const int style = i < maps ? surf->styles[i] : 0;
+        outStyles[i]    = (i < maps && style < MAX_LIGHTSTYLES) ? static_cast<za::U16>(style * 256 + q[i]) : 0;
+    }
+}
+
+// Fast direct bilinear sample of the surface's baked lightmap (including .lit RGB), every light style at its full
+// level (1): the shader scales each style's share by its level now (outStyles, packLightStyles). The shader's light
+// matches Quake's world shader brightness (1.0 = full standard light, ~0.08 minimum ambient floor).
+[[nodiscard]] glm::vec3 sampleSurfaceLightmap(const msurface_t* surf, const glm::vec3& pos, za::U16* outStyles)
+{
+    outStyles[0] = outStyles[1] = outStyles[2] = outStyles[3] = 0;
     if (!surf || !surf->samples || !surf->texinfo)
     {
         return glm::vec3{0.85f};
@@ -775,33 +807,29 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
 
     const int   mapStride = smax * tmax * 3;
     const byte* base      = surf->samples;
-    glm::vec3   c00{0.f}, c01{0.f}, c10{0.f}, c11{0.f};
+    glm::vec3   rgb{0.f};
+    float       share[MAXLIGHTMAPS]{}; // each style's light (r + g + b)
+    float       total = 0.f;
 
-    for (int maps = 0; maps < MAXLIGHTMAPS && surf->styles[maps] != 255; ++maps)
+    // grassshade: each style's map at its full level (1); the shader scales each by its style's level now, as the
+    // world's lightmap does (the styles' shares of the light in outStyles)
+    int maps = 0;
+    for (; maps < MAXLIGHTMAPS && surf->styles[maps] != 255; ++maps)
     {
-        const int   styleIdx = surf->styles[maps];
-        const float scale    = (styleIdx >= 0 && styleIdx < MAX_LIGHTSTYLES && d_lightstylevalue[styleIdx] > 0)
-                                   ? static_cast<float>(d_lightstylevalue[styleIdx]) * (1.f / 256.f)
-                                   : 1.f;
-        const byte* p00      = base + (ty0 * smax + sx0) * 3;
-        const byte* p01      = base + (ty0 * smax + sx1) * 3;
-        const byte* p10      = base + (ty1 * smax + sx0) * 3;
-        const byte* p11      = base + (ty1 * smax + sx1) * 3;
-        c00 += glm::vec3{p00[0], p00[1], p00[2]} * scale;
-        c01 += glm::vec3{p01[0], p01[1], p01[2]} * scale;
-        c10 += glm::vec3{p10[0], p10[1], p10[2]} * scale;
-        c11 += glm::vec3{p11[0], p11[1], p11[2]} * scale;
+        const byte*     p00 = base + (ty0 * smax + sx0) * 3;
+        const byte*     p01 = base + (ty0 * smax + sx1) * 3;
+        const byte*     p10 = base + (ty1 * smax + sx0) * 3;
+        const byte*     p11 = base + (ty1 * smax + sx1) * 3;
+        const glm::vec3 top = glm::vec3{p00[0], p00[1], p00[2]} * (1.f - fx) + glm::vec3{p01[0], p01[1], p01[2]} * fx;
+        const glm::vec3 bot = glm::vec3{p10[0], p10[1], p10[2]} * (1.f - fx) + glm::vec3{p11[0], p11[1], p11[2]} * fx;
+        const glm::vec3 c   = (top * (1.f - fy) + bot * fy) * (1.f / 128.f);
+        rgb += c;
+        share[maps] = c.r + c.g + c.b;
+        total += share[maps];
         base += mapStride;
     }
-
-    const glm::vec3 top = c00 * (1.f - fx) + c01 * fx;
-    const glm::vec3 bot = c10 * (1.f - fx) + c11 * fx;
-    const glm::vec3 rgb = (top * (1.f - fy) + bot * fy) * (1.f / 128.f);
-    return glm::vec3{
-        za::clamp(rgb.r, 0.06f, 2.2f),
-        za::clamp(rgb.g, 0.06f, 2.2f),
-        za::clamp(rgb.b, 0.06f, 2.2f),
-    };
+    packLightStyles(surf, maps, share, total, outStyles);
+    return glm::clamp(rgb, glm::vec3{0.06f}, glm::vec3{2.2f}); // (the shader clamps again after the styles)
 }
 
 [[nodiscard]] glm::vec3 surfaceOutwardNormal(const msurface_t* surf)
@@ -1123,7 +1151,8 @@ void growGrout(const qmodel_t* m, const GrassFace& f, const ChunkRect& r, const 
             {
                 floorRgb = sum / got;
             }
-            const glm::vec3 lm     = sampleSurfaceLightmap(surf, mid);
+            za::U16         lmStyles[4]{};
+            const glm::vec3 lm     = sampleSurfaceLightmap(surf, mid, lmStyles);
             const int       blades = 1 + (hashFloat(seed + 1u) < 0.45f ? 1 : 0) + (hashFloat(seed + 2u) < 0.2f ? 1 : 0);
             const float     weedH  = hMax * (0.45f + 0.55f * hashFloat(seed + 3u));
             for (int k = 0; k < blades && made < room; ++k)
@@ -1144,6 +1173,10 @@ void growGrout(const qmodel_t* m, const GrassFace& f, const ChunkRect& r, const 
                 inst.normYaw    = glm::vec4{n, hashFloat(sk + 4u) * 6.2831853f};
                 inst.lightWidth = glm::vec4{lm, halfW * (0.75f + 0.5f * hashFloat(sk + 5u))};
                 inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 6u)};
+                for (int i = 0; i < 4; ++i)
+                {
+                    inst.lightStyles[i] = lmStyles[i];
+                }
                 out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, true, false});
                 ++made;
             }
@@ -1317,7 +1350,8 @@ void growTufts(const qmodel_t* model, const GrassFace& f, const ChunkRect& r, co
                     greenBias *= 0.72f;
                 }
             }
-            const glm::vec3 lm = sampleSurfaceLightmap(surf, pos);
+            za::U16         lmStyles[4]{};
+            const glm::vec3 lm = sampleSurfaceLightmap(surf, pos, lmStyles);
 
             // The tuft: its height (most short), its blades (5-9 at clump 7) fanning out of the middle.
             const float tuftH      = tk.mark.height *
@@ -1353,6 +1387,10 @@ void growTufts(const qmodel_t* model, const GrassFace& f, const ChunkRect& r, co
                 inst.normYaw    = glm::vec4{n, yaw};
                 inst.lightWidth = glm::vec4{lm, isWater ? -w : w};
                 inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 5u)};
+                for (int i = 0; i < 4; ++i)
+                {
+                    inst.lightStyles[i] = lmStyles[i];
+                }
                 out.pushBack(BuiltBlade{inst, f.surfIdx, f.texSlot, false, first});
                 first = false;
                 ++made;
@@ -1971,6 +2009,16 @@ constexpr float BODY_EYE_HEIGHT = 36.f;
 // Lying flat: your body's length on the grass behind your head (units).
 constexpr float BODY_LYING_LENGTH = 56.f;
 
+// grassshade: the light styles' levels now (the world's, r_lightbuffer: 1 for 'm'; r_fullbright's style 0 at 1),
+// 4 a vec4, for GrassInstance::lightStyles.
+void fillLightStyles(GrassUbo& ubo)
+{
+    for (int i = 0; i < MAX_LIGHTSTYLES; ++i)
+    {
+        ubo.lightStyles[i / 4][i % 4] = r_lightbuffer.lightstyles[i];
+    }
+}
+
 void updateFrameUbo()
 {
     const double now = cl.time > 0.0 ? cl.time : realtime;
@@ -2210,6 +2258,7 @@ void updateFrameUbo()
         ++dlCount;
     }
     ubo.params2.x = static_cast<float>(dlCount);
+    fillLightStyles(ubo);
 }
 
 // ---- Debug > Grass > Texture Marks (grassmarks): the texture under your aim and its mark's rows --------------------
@@ -5076,7 +5125,9 @@ void draw()
     }
     // The blades as 4 instanced vertex attributes (GLES 3.0 / Quest safe: no storage buffer in a vertex shader); the
     // blade's shape from gl_VertexID. Each chunk's attributes point at its first blade.
-    constexpr GLuint ATTRIBS = sizeof(GrassInstance) / sizeof(glm::vec4);
+    constexpr GLuint VEC4_ATTRIBS = 4; // (the vec4s; then the light styles, 4 unsigned shorts)
+    constexpr GLuint ATTRIBS      = VEC4_ATTRIBS + 1;
+    static_assert(offsetof(GrassInstance, lightStyles) == VEC4_ATTRIBS * sizeof(glm::vec4), "GrassInstance's layout");
     GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(ATTRIBS) | GLS_INSTANCED_ATTRIBS(ATTRIBS));
 
     const int       quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
@@ -5130,7 +5181,7 @@ void draw()
         }
 
         GL_BindBuffer(GL_ARRAY_BUFFER, chunk.vbo);
-        for (GLuint a = 0; a < ATTRIBS; ++a)
+        for (GLuint a = 0; a < VEC4_ATTRIBS; ++a)
         {
             GL_VertexAttribPointerFunc(a,
                                        4,
@@ -5139,6 +5190,12 @@ void draw()
                                        sizeof(GrassInstance),
                                        reinterpret_cast<const void*>(a * sizeof(glm::vec4)));
         }
+        GL_VertexAttribPointerFunc(VEC4_ATTRIBS,
+                                   4,
+                                   GL_UNSIGNED_SHORT,
+                                   GL_FALSE,
+                                   sizeof(GrassInstance),
+                                   reinterpret_cast<const void*>(offsetof(GrassInstance, lightStyles)));
         GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(chunk.count));
         ++drawnChunks;
         drawnInstances += chunk.count;
