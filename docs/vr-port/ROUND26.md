@@ -24071,10 +24071,18 @@ dust drifting in them, highly tweakable and cheap.
   your torch lit: its beam's volume; both Off: no draws, no buffer, no volumes, no CPU time. 18/0 (e1m1 has no torch:
   15/3 there, as expected). tunables_test, menu_paths regenerated (Light Shafts, Dust Motes rows, 31 tunables).
 - Scenes: ambshafts_sky_e1m4, ambshafts_torch_e1m4, ambshafts_beam_e1m3.
-- Open / choices: the look is calibrated only on screenshots (sky strength 0.12 after 0.2 read strong; e1m4's courtyard
-  opening shows thin bright lines where two short sides line up face-on: worth his look); multiview: the two programs are
-  per-eye (allowlisted as the VR particles, STEREO.md stage 4) and the translucent pass runs per eye; -glescompat not run
-  (budget); dynamic-light glows only at High; plain lamps off.
+- Follow-up (coordinator): the two programs are gl_shaders.c's (glprogs.amb_shafts, glprogs.amb_motes: GL_CreateProgram,
+  their multiview twins built and checked, on the frame data's ViewProj/EyePos/SceneViewport); vr_multiview_check 105/0
+  (104 twins). They still draw per eye: the translucent pass (particles, water, sky, haze) is not ported (STEREO.md
+  "Order": ported passes must come before the unported ones), and a shaft drawn in the multiview pass would be under the
+  sky and the water; they move with the translucent pass. The thin bright lines in e1m4 were slit openings (sky over a
+  wall's top, 19 units across, 300 long): a thin column whose two long sides add up face-on. Now an opening's narrower
+  way under 12 units has no shaft and under 56 fades (SKY_MIN_WIDTH, SKY_FULL_WIDTH). The test skips the torch checks on
+  a map without torches. vr_amb_shafts_test e1m4 17/0, e1m1 14/0, vr_stereo_single 1 17/0, -glescompat
+  -glesclipcontrol 17/0. Review shots: qvr-kit/review/amb_shafts/ (flat_/vr_ e1m4 sky and torch, e2m1 sky, e1m7 lava;
+  each on, then both Off).
+- Open / choices: the look is calibrated only on screenshots (sky strength 0.12 after 0.2 read strong); dynamic-light
+  glows only at High; plain lamps off.
 ## fallstick (6): while he goes down the hold puts no force on him; the blade capsule only then (branch agent/fallstick, 2026-12-05)
 
 The coordinator's round-6 calls: simplify instead of adding rules.
