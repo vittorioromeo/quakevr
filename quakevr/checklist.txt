@@ -87,7 +87,6 @@ Flat-screen or VR: in Quoth's metmon, each stage's switches unlock the next, and
 
 [6. Flat-screen: Rig Studio and the other studios]
 ## AD's death guard and crossbow knight
-Flat-screen: open the Rig Studio on the AD Crossbow Knight (Subject menu) with the rest pose shown: his head looks straight ahead and his hips, chest and feet face forward like the AD Death Guard's, his arms where they were; his poses and taunt still hold their weapons as before. {tags:flatscreen,enemies,mods} {test:rigstudio_xbow}
 
 [7. Flat-screen: Multiplayer and splitscreen]
 ## Hosting, joining and campaigns
