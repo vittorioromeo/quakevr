@@ -342,7 +342,10 @@ in a frame, twice: the crouch "instant" in his note). `hull::localEyeCap` answer
 (`crouchFlatHeld`). The held weapon's pose has crouched values blended in by the same share, as Gun Out Crouched does:
 **Gun Down Crouched** (`vr_flat_gun_down_crouch`, 0) and **Gun Forward Crouched** (`vr_flat_gun_ahead_crouch`, 16.5).
 `vr_flat_crouch_trace N` (Debug > Tests > Flat Crouch Trace) prints the drawn eye's and the main hand's height for N frames
-and the biggest step each took against what the ease allows; `flatcrouch_test`.
+and the biggest step each took against what the ease allows; `flatcrouch_test`. It also traces the drawn main gun in the
+view (`flatcrouchdrawn:`), and on its sights throughout judges it (`flatcrouchsight:`, at most 0.15 units and 1 degree a
+frame; `flatadscrouch_test.sh`). Flatscreen, a gun on its sights and its hand are not pushed by the body's own collision
+(adscrouch: the crouched torso blocked the sighted hand and jolted the gun across the view).
 
 **The keys the mode reads, and an old config's binds.** The mode reads its keys itself (above), so a bind on the
 same key ran as well: an old config's `bind e +moveup` swam up as E leant, `bind 3 "impulse 3"` picked the third

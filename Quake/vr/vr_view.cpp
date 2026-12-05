@@ -7992,6 +7992,20 @@ extern "C" void VR_SetupViewEntities()
         grass::cut::frame(); // a blade swept through the grass cuts it, clippings fall (vr_grasscut.cpp)
     }
 
+    // vr_flat_crouch_trace's gun sample (adscrouch): the main hand's weapon as drawn, in the drawn view's frame.
+    if (flatplay::active() && vr_flat_crouch_trace.value > 0.f)
+    {
+        view::WeaponFrame wf;
+        if (view::weaponFrame(s, HAND_MAIN, wf))
+        {
+            glm::vec3 f, r, u;
+            hands::angleVectors(geom::vec(r_refdef.viewangles), f, r, u);
+            const glm::mat3 toView = glm::transpose(glm::mat3{f, r, u});
+            flatplay::traceCrouchGun(toView * (glm::vec3{wf.modelToWorld[3]} - geom::vec(r_refdef.vieworg)),
+                                     toView * glm::vec3{wf.modelToWorld[0]});
+        }
+    }
+
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.
     QVR_PROFILE("view wounds");
     wounds::frame();

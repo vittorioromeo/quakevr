@@ -134,6 +134,8 @@
 #include "vr_ragtool.hpp"
 #include "vr_slide.hpp"
 #include "vr_slidesound.hpp"
+#include "vr_selfcollide.hpp"
+#include "vr_modelcollide.hpp"
 #include "vr_units.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
@@ -429,6 +431,16 @@ struct CrouchTrace
     float eyeStep{0.f}; // the biggest step each took
     float handStep{0.f};
     float allowed{0.f}; // the most the ease allows the eye a frame, at the frames' own times
+    // (adscrouch) The main hand's gun as drawn, in the drawn view's frame: its biggest frame-to-frame step there, in
+    // units and in degrees (a steady sight stays put on the screen however the eye drops).
+    bool      gunHave{false};
+    bool      gunSighted{false}; // every gun sample on its sights (flatsight::drawnShare 1): the only kind judged
+    int       gunFrame{-1};
+    glm::vec3 gunAt{0.f};
+    glm::vec3 gunFwd{1.f, 0.f, 0.f};
+    float     gunStep{0.f};
+    float     gunTurn{0.f};
+    int       gunStepAt{0}; // the trace's frame the biggest step was on
 };
 
 CrouchTrace crouchTrace; // seat-shared: a probe's own (vr_flat_crouch_trace: one at a time)
@@ -7752,6 +7764,11 @@ ModelFov modelFov()
     return f;
 }
 
+// (adscrouch) The most the drawn gun may move a frame in the drawn view's frame through a crouch before the trace calls
+// it a jolt: units and degrees.
+constexpr float crouchGunStepMax = 0.15f;
+constexpr float crouchGunTurnMax = 1.f;
+
 void traceCrouch(float eyeZ)
 {
     CrouchTrace& t = crouchTrace;
@@ -7799,8 +7816,25 @@ void traceCrouch(float eyeZ)
     {
         return;
     }
-    // The verdict: the eye never stepped more than the ease allows (a hundredth over, for rounding), the hand never more
-    // than twice it (the hand also takes the shoulders' and the weapon's crouch offsets, eased with the same share).
+    // (adscrouch) The sighted gun's verdict, first (the line below ends a test's run): on its sights the whole trace,
+    // the drawn gun never moved in the drawn view's frame more than crouchGunStepMax units or crouchGunTurnMax degrees
+    // a frame (the sights stay put on the screen however the eye drops). Hipfire it isn't judged: the crouched pose's
+    // offsets, eased, carry it a unit a frame at the ease's steepest.
+    if (t.gunHave)
+    {
+        const bool gunPass = t.gunStep <= crouchGunStepMax && t.gunTurn <= crouchGunTurnMax;
+        Con_Printf("flatcrouchsight: %s, gun step at most %.2f units %.2f deg (frame %d): %s\n",
+                   t.gunSighted ? "sighted throughout" : "not sighted throughout",
+                   t.gunStep,
+                   t.gunTurn,
+                   t.gunStepAt,
+                   !t.gunSighted ? "not judged"
+                   : gunPass     ? "PASS"
+                                 : "FAIL");
+    }
+    // The verdict: the eye never stepped more than the ease allows (a hundredth over, for rounding), the hand never
+    // more than twice it (the hand also takes the shoulders' and the weapon's crouch offsets, eased with the same
+    // share).
     const bool pass = t.eyeStep <= t.allowed + 0.01f && t.handStep <= 2.f * t.allowed + 0.01f;
     Con_Printf(
         "flatcrouch: trace done: %d frames, eye step at most %.2f, hand step at most %.2f, the ease allows %.2f a "
@@ -7812,6 +7846,47 @@ void traceCrouch(float eyeZ)
         pass ? "PASS" : "FAIL");
     Cvar_SetValueQuick(&vr_flat_crouch_trace, 0.f);
     t = CrouchTrace{};
+}
+
+void traceCrouchGun(const glm::vec3& at, const glm::vec3& forward)
+{
+    CrouchTrace& t = crouchTrace;
+    if (vr_flat_crouch_trace.value <= 0.f || t.left <= 0 || t.gunFrame == host_framecount)
+    {
+        return;
+    }
+    t.gunFrame       = host_framecount;
+    const float step = t.gunHave ? glm::distance(at, t.gunAt) : 0.f;
+    const float turn = t.gunHave
+                           ? glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(forward), t.gunFwd), -1.f, 1.f)))
+                           : 0.f;
+    if (t.gunHave && (step > t.gunStep || turn > t.gunTurn))
+    {
+        t.gunStepAt = t.frames;
+    }
+    t.gunStep    = za::max(t.gunStep, step);
+    t.gunTurn    = za::max(t.gunTurn, turn);
+    t.gunSighted = (t.gunHave ? t.gunSighted : true) && flatsight::drawnShare(HAND_MAIN) >= 0.999f;
+    t.gunHave    = true;
+    t.gunAt      = at;
+    t.gunFwd     = glm::normalize(forward);
+    // (Short: the console wraps a longer line.) The gun's place and way in the view, its step and turn, and how far the
+    // body's own collision (vr_body_collide) and the world's models' (vr_model_collide) drew it off the posed hand.
+    const glm::vec3 self  = selfcollide::drawnOffset(HAND_MAIN);
+    const glm::vec3 model = modelcollide::drawnOffset(HAND_MAIN);
+    // (Then the arm's hold's count so far, how often it pulled the drawn hand in to the arm's reach, and the stance's share.)
+    Con_Printf("flatcrouchdrawn: %d %.3f at %.2f %.2f %.2f step %.2f turn %.2f self %.2f model %.2f holds %d stance %.2f\n",
+               t.frames,
+               keyState().ratio,
+               at.x,
+               at.y,
+               at.z,
+               step,
+               turn,
+               glm::length(self),
+               glm::length(model),
+               traceArmHolds,
+               flatsight::stanceShare(HAND_MAIN));
 }
 
 // (botliearms) Where a lying body's shoulders are drawn, from the drawn eyes (units at the default player's size, in
