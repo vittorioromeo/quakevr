@@ -23402,3 +23402,45 @@ Phase B of the grassv2 design (streamed generation). Three steps plus a bend-map
   -1247, looking 35 down; scratch/grasslight_shots.sh + grasslight_compose.py), the light the torch adds (on minus off,
   grey levels), before -> after: VR middle 30.3 -> 26.2, sides 10.7 -> 2.4; flat middle 31.7 -> 22.6, bottom corners
   10.3 -> 2.4; a test point light (vr_test_dlights 1 250 40) unchanged (45.9 / 45.6). Checklist scene grass_torch_e1m3.
+
+## Flat-screen: a free hand presses wall buttons; one free-hand pick for panels and buttons (branch agent/flathandpress, 2026-12-05)
+
+His words 2026-12-05: in flat-screen, a free hand (or a two-handed weapon's off hand) looking at a button nearby points at
+it with an open palm and goes forward so walking in presses it physically, everything tunable; the world panels' pointing
+hand by the same rule (right first, left if the right is busy, a 2H off hand detaching smoothly).
+
+- **The pick** (`Quake/vr/vr_flathand.cpp`, `flathand::available`): the main (right) hand when free (nothing in it, on no
+  grip, in no flat move: punch, shove, force grab, carry, grenade, attach, proc reload, swap), else the off hand when free,
+  else the hand on the other hand's weapon's two-handed grip (`onGrip`: twohand helping/drawn, flatsight ADS/pin/look, a
+  pole). A user (`User::Panel`, `User::Button`) keeps the hand it took while its pose is on (`Why::Kept`), two users never
+  share one. `flathand::busy(h)` is in `flatplay::freeHandBusy` (flatsight's grip and twohand's `flatLetsGo`), flatsight's
+  `reaching` (the stance look) and twohand's hotspot aim: a grip's hand lets go over the grip's own ease and takes it
+  again when the user lets go; the weapon is one-handed meanwhile, as for E's force grab.
+- **Button press** (`Quake/vr/vr_flatpress.cpp`, after the panels' pose in flatplay's chain; seat 1, single player and the
+  host: the server's buttons are read): a func_button with QC's `button_handtouch` (not a shot one) that
+  `VR_Button_Pressable` says is at rest, nearest point within `vr_flat_press_dist` (72) of the eye, middle within
+  `vr_flat_press_cone` (30 deg) of the view's middle, seen (a trace); kept `_keep_dist` 16 / `_keep_cone` 12 further. The
+  hand eases out over `_in_time` 0.15 s (back `_out_time` 0.25 s) from its shoulder towards the face's point nearest it,
+  as far as `_reach` 0.95 of the arm (or `_push` 2 units past the face), palm into the face, fingers up (`_pitch`, `_yaw`,
+  `_roll` 15, `_fwd/_right/_up` offsets), fingers open by `_open` (vr_view.cpp finger curls; flatplay::fistShare). Walking
+  in, the hand's own touch (vr_physics.cpp handTouch/handTouches) presses it; `_hand_only` 1: the body's fake-hand touch
+  of that button is held back while the hand reaches (`flatpress::claims`). `_off`, `_2h`: the pick's rules. Tunables:
+  Debug > Tunables > Flatscreen > Button Press. Debug > Reports: "Flatscreen Button Press Report" (`vr_flatpress_report`:
+  the reach, the pick, presses with the touch that fired each, the map's hand/shot buttons). `vr_flatplay_debug 1` prints
+  each press's touch.
+- **World panels**: the pointing hand is the pick (`vr_flat_wuipoint_off` 1, `vr_flat_wuipoint_2h` 1); the other hand rests
+  at his side only when free. Unchanged with the right hand free.
+- **Tests**: `Misc/quakevr/flatpress_test.sh <tree> [vr]` (`vr_flatpress_test`, e1m1 then e1m2): flat 22/0: fist (right
+  reaches, fired by hand 1's touch), axe in the right (left reaches, fired by hand 0), shotgun 2H (left lets go, fired by
+  hand 0, back on the grip), never pressed before the touch; e1m2's shot button gets no hand even with the reach widened;
+  VR mock 2/0 (nothing reaches, nothing held back). `vr_worldui_test` (vrtutorial) flat 25/0 (new: axe -> the left hand
+  points 1.4 deg off; shotgun -> the left lets go and points 1.3 deg off, back on the grip after), VR 11/0;
+  tunables_test 15/0. Checklist scene `flat_button_press`.
+- **Survey** (hands picked ad hoc elsewhere; not changed): vr_flatfgrab.cpp:736 (E's grab: canTake main then off, its own
+  onGrip at :157) -> a third user of flathand, so a grab never takes the hand pressing/pointing; vr_flatswim.cpp
+  (`freesHand`: the stroke's free hand) -> flathand::free; vr_flatgrenade.cpp guide hand (`guideShare`, the throw's
+  free hand) -> flathand::available for the guide; vr_climb.cpp:3289 `flatArmedHand` and :4031 `flatMantleHands`
+  (server side, by the weapon fields / handEmpty per hand: both hands, MP clients too) -> leave; vr_climbrope.cpp:978 and
+  vr_foegrab.cpp:3073 (`climb::handFree`, server) -> leave.
+- **Open**: MP clients (not hosting) get no button reach (the buttons are the server's); a button whose face is out of the
+  arm's reach from where the body stops (deep in an alcove) is still pressed by the body's touch once the reach lets go.
