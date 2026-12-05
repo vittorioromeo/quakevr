@@ -1,0 +1,8 @@
+# elite_spawn_e1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Map elites on Nightmare
+# (ROUND26.md, "elitereload": the skill global set at worldspawn, so VR_Elite_Rolls sees the map's skill): e1m1 on
+# Nightmare with Elites in Hard and Nightmare on; each of its 34 armed humanoids an elite by vr_elite_spawn_chance 0.15.
+title Map elites: e1m1 on Nightmare with Elites in Hard and Nightmare on
+cvar skill 3
+cvar vr_elite_spawn 1
+map e1m1
+hint Play into the level: a few grunts (about 5 on average, rarely none) glow gold, the elites. With the setting off, or on Easy or Normal, there are none.

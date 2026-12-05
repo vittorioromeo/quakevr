@@ -503,6 +503,10 @@ void worldspawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::worldspawn);
 	float t0, t1;
+	// elitereload (2026-12-05): the skill global as StartFrame sets it, now before the map's entities spawn. StartFrame
+	// runs only after them, so every spawn function read 0 (Easy): no Hard/Nightmare elite roll, no skill alternative ammo,
+	// Easy's bayonet chance, whatever the skill (ROUND26 "elitereload").
+	G->skill = qbi::cvar_hget (G->cvarh_skill);
 	// VR_Pack_Refresh(); // (what the files on disk make available: the precaches below and every spawn function read it)
 	qc::VR_Pack_Refresh ();
 	// vr_save_campaign = cvar_hget(cvarh_vr_campaign);

@@ -254,9 +254,10 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   hits, cracks and falls off on its own, fits the body as drawn (also leaping and shoved), with leather between plates;
   the toolgun's Monsters page dresses them. Their time to kill was tuned.
 - **Elites**: an enemy attribute with its own look: gold dye pulsing, a gold rim glow and gold-trimmed plates; they fire
-  faster, react quicker, aim sharper, are more aggressive, run 1.25x, swing quicker, have 1.5x health and flinch less;
+  faster, reload 1.5x quicker, react quicker, aim sharper, are more aggressive, run 1.25x, swing quicker, have 1.5x health and flinch less;
   shoves floor them less and they get up sooner. Set from the toolgun's Armed Humanoid page, the **All Elites** mutator,
-  the Survival Arena (from wave 4), or Elites in Hard and Nightmare (off).
+  the Survival Arena (from wave 4), or Elites in Hard and Nightmare (on by default: about 15% of the armed humanoids a map
+  spawns on Hard and Nightmare).
 - **Dazzle**: shine the flashlight straight at an armed humanoid's eyes: it puts a forearm across them (every kind, dual
   wielders too) and shoots worse; in multiplayer it follows.
 - **Fire While Down** (on): a humanoid knocked on its back lifts its torso, looks at you and aims its one-handed gun;
