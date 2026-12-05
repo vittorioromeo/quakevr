@@ -31,6 +31,8 @@ Flat-screen: walk into vrtesthall's pool with the shotgun in both hands: the lef
 VR: crouch on grass and sweep an empty hand through the blades: they part round the hand and lean along its move, leaving a short wake that springs back; press the hand down to the floor: the blades under it flatten a little; hold it above the blade tops: nothing bends. Then drag your held gun (or a carried crate or torch) through the grass: the blades bend along its whole length, not just at the hand. {tags:vr} {test:grass_e1m1}
 VR: cut the CUT ME rope with the axe, grab the loose piece near one end and lift it: only the bit in your fist is straight; the rope past the fist bends and hangs down, and swings and folds as you wave the hand, never a stiff stick; snap-turn: it doesn't flip round in the hand. {tags:vr} {test:ropecut}
 VR: on vrropes hang one-handed under the TARZAN rope near its low (west) end and cut it on the far side of your hand: the part you hold falls from its anchor and carries you down with it (no rope frozen straight in the air); cutting behind you still gives the Tarzan swing. {tags:vr} {test:ropecut}
+Flat-screen: pick up the AD flamethrower (toolgun spawn or a pyro's drop) and hold the right mouse button: the view zooms in like the poison sprayer's, and letting go zooms back out; the other guns' right-click aim is unchanged. {tags:flatscreen,weapons} {test:flatzoom}
+Flat-screen or VR: in VR Start, swim under the pier's end to the lake floor south-east of it (around 217 -1526 -206) and look down and ahead: the sandy floor is whole, no black wedge or hole in it. {tags:vr,flatscreen} {test:hub_start}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
