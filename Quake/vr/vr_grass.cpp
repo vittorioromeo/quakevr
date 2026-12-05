@@ -1,6 +1,7 @@
 // vr_grass.cpp -- procedural 3D Quake-style instanced grass & underwater kelp with real-time bending.
 
 #include "vr_grass.hpp"
+#include "vr_portals.hpp"
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_grassburn.hpp"
@@ -2143,7 +2144,7 @@ void updateFrameUbo()
     }
     state.impulseCount = writeIdx;
 
-    const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 camPos   = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
     const float     maxDist  = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
     const int       quality  = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       segments = quality + MIN_SEGMENTS; // 2 (Low), 3 (Medium), 4 (High)
@@ -6393,9 +6394,9 @@ void draw()
     ++state.drawCalls;
     if (state.streamFrame != host_framecount)
     {
-        // (once a frame, round the first eye's view)
+        // (once a frame, round the first eye's view: a gate's view drawn first, round its camera's, seatviews)
         state.streamFrame = host_framecount;
-        streamChunks(cl.worldmodel, glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]}, state.streamAll);
+        streamChunks(cl.worldmodel, portals::cameraOrigin(), state.streamAll);
         state.streamAll = false;
     }
 

@@ -80,7 +80,8 @@ extern "C"
     void VR_LrzProbe(int point); // R_RenderScene: vr_debug_lrz_probe's quads at this point of an eye's scene (Debug > Profiling)
     void VR_DrawHiddenArea(void); // R_RenderScene, after R_Clear: the lenses' hidden area at the near plane (vr_visibility_mask)
     // Single-pass stereo (vr_stereo_single.cpp, docs/vr-port/STEREO.md).
-    int VR_StereoSinglePhase(void); // 1 the multiview pass (both eyes), 2 an eye's own view after it, 0 neither
+    int  VR_StereoSinglePhase(void);       // 1 the multiview pass (both eyes), 2 an eye's own view after it, 0 neither
+    void VR_DebugViewTrace(int multiview); // R_RenderView, R_RenderStereoSingle: vr_debug_views (vr_viewtrace.cpp)
     struct mplane_s;
     void VR_StereoSingleFrustum(struct mplane_s* frustum); // R_SetFrustum, the multiview pass: frustum[4] made to hold both eyes'
     void VR_StereoSingleEyeOrigin(int eye, float out[3]);                     // the multiview pass: an eye's position

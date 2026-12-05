@@ -25064,6 +25064,97 @@ gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashe
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
 
+## Every scene view a frame draws, and the once-a-frame work's camera (branch agent/seatviews, 2026-12-05)
+
+His ask: "check it, ensure we are not doing any redundant or useless work" (gemrev_amb's "5 views a frame" in a 2-seat
+flat game on e1m2).
+
+**vr_debug_views [frames]** (Debug > Profiling and Memory > List the Frame's Views; vr/vr_viewtrace.cpp): every
+R_RenderView and single-pass stereo's multiview pass of the next frames on the console, as drawn: its purpose (flat
+window, seat N tile, eye L/R, eye's own view after multiview, spectator camera, desk seat, "teleporter view (depth d) for
+<camera>"), origin, angles, size, scale; a view the frame already drew from the same origin, angles and size is marked
+"SAME AS #n"; then `vr_debug_views: frame F: K views (D the same as an earlier one)` and `vr_debug_views: done`.
+Hooks: R_RenderView after R_SetupView, R_RenderStereoSingle (VR_DebugViewTrace). Every full scene goes through one of
+the two (R_RenderScene has no other caller; VR_DrawSceneTranslucent, where the webs counted their views, runs only there).
+
+The views, measured (e1m2's start: no gate in view; start's: its 3 skill gates in view):
+
+| mode | e1m2 | start | views | purpose | needed? |
+| --- | --- | --- | --- | --- | --- |
+| flat, 1 seat | 1 | 1 + 3 gates | flat window; a teleporter view per gate on screen | the window; each gate's picture | yes |
+| flat, 2 seats | 2 | 2 + 5 gates | seat 1 tile, seat 2 tile; each seat's own gate views (its camera, its frustum) | the tiles | yes |
+| VR mock | 2 | 2 + 6 gates | eye L, eye R; each eye's gate views (2 u apart, own frustum, drawn into the shared eye portal array) | the eyes | yes |
+| VR, vr_stereo_single 1 | 3 (multiview + 2) | 2 + 6 gates | multiview pass (both eyes' opaque entities), then each eye's own view goes on in its layer (no clear); with gates in view no multiview pass | the eyes | yes (one scene in two parts, by design) |
+| VR + spectator (vr_window_view 2) | 3 | 3 + 9 gates | eyes, spectator camera (steadied head, its FOV, window size), the spectator's own gate views | the window | yes; already skipped when the window is hidden (vr_spectator_skip_hidden) and paced (vr_spectator_rate) |
+
+No view was drawn twice and none for nothing: each gate view is gated by the gate's PVS, range, facing and its box on
+that camera's screen (portals::update, wantedForView), drawn only inside the gate's box (VR_DrawPortalMask), and none is
+drawn for a camera not drawn after it. The menu's spectator preview, mirror (vr_window_view 1, 3-5), DLSS FG's HUD-less
+copy and the 2D are copies of drawn images, not scenes. The "5 views" of gemrev_amb: 2 seat tiles and 3 gate views.
+
+**Fixed: the once-a-frame effect work ran round a teleporter's destination** whenever a gate was on screen: a camera's
+gate views are drawn before its own view (V_RenderView -> VR_RenderPortalForView), so the first R_RenderScene of the
+frame was a gate's, and the work "once a frame, round the first view" took r_refdef there: grass streaming and its frame
+uniforms (dlights in range, the burn map's window), moss streaming, the shafts' and motes' volumes and dynamic-light
+glows (distance-culled from it), the webs' tears and burns, the flies' nearest swarms and scatter. Your own room's
+grass, moss, motes and flies could stream out or be culled while you looked at a teleporter. Now
+`portals::cameraOrigin()` (the camera looking through the gate, else r_refdef's) is their origin (one line in each of
+vr_grass.cpp x2, vr_amb_moss/shafts/webs/flies.cpp). Visible change: on start, the lava room seen through the right
+gate no longer shows the glow/flame light it got from that work being placed there (before vs after: 9,800 pixels in
+the gate's box; run-to-run noise 1,000); elsewhere the same as run-to-run noise (e1m2 2 seats, start 2 seats, VR, VR +
+spectator).
+
+Per-view effect passes (audited; every once-a-frame guard is on host_framecount, none on r_framecount): simulation and
+uploads already once a frame for the grass (stream, frame UBO update, bend/burn maps), moss, webs (frame(); the vertex
+list per view, culled by its frustum), shafts (frameUpdate, static VBO), VR particles (sim, instances), grapple rope.
+Left per view, small and noted (not changed: they are a few KB, and other workers edit these files): the grass and moss
+UBO re-uploaded each view (identical data; the grass's dlight shadow slots are set once a frame from the first view's
+shadow pass, while a seat or gate view re-renders the shadow maps: a seat 2 / gate view's grass may read the first
+view's slots: open), moss cut pieces, shafts' glow list, flies' positions (flyAt) before their per-view billboards, the
+haze's ellipsoid gather, Ironwail's classic particles (empty while Quake VR's particles are on). The shadow maps are
+rebuilt for each gate view and again for the camera's own view after it (one shared atlas; gate cameras select other
+lights): start in VR, ~1 ms CPU / ~1.6 ms GPU a frame in 4 passes where a frame with no gate has 1. Keeping a gate
+view's own atlas, or letting gate views reuse the camera's selection, would save that: a design choice (open).
+
+Timings (his game was running: the kit's low-impact mode, no --exclusive; 3 repeats, vr_profile's frame line, 400
+frames): medians CPU/GPU ms before -> after: flat 1 seat start 4.7/1.8 -> 10.1/6.8, flat 2 seats start 6.6/3.6 ->
+11.1/5.3, flat 2 seats e1m2 5.5/3.2 -> 7.2/4.6, VR start 8.2/6.7 -> 7.9/5.3: noise (e1m2's path is unchanged but for a
+return per view); no view was removed, so no change is expected. Remeasure exclusive if wanted:
+scratch/seatviews_time.sh in the tree.
+
+Tests: `bash Misc/quakevr/seatviews_test.sh <agent>` (vr_debug_views_test <own views>: 3 frames, own views counted,
+none twice, no gate view orphaned, cameraOrigin inside a gate view = its camera's): 177/0 over flat 1/2 seats, VR,
+single-pass, spectator, on e1m2 and start. vr_amb_webs_test 29/0, vr_amb_flies_test 8/0, vr_amb_shafts_test 24/0,
+vr_moss_test 24/0, vr_grass_test 84/0, vr_grass_stream_test 6/0, selfchecks (vr_multiview_check) PASS, seat_view_test
+28/0, spectator_third 16/0, split_hotplug_test.sh 53/0 (passes here). menu_paths.txt regenerated (1 line).
+## chaincap: the over-the-top swing cap eased, no stop at the top (branch agent/chaincap, 2026-12-05)
+
+Closes ropecut3's open item ("the cap is a hard height: a swing pumped right up to it stops rising abruptly").
+- **What** (vr_climbrope.cpp topEase, layRider): over the last `vr_rope_top_band` (tunable, 25) degrees of a rider's
+  swing under the cap (riderTopGap, 4 units under the chain's top), his upward speed is scaled each step by
+  exp(-k w v h / left) (`left` the height still under the cap, k = 1 / `vr_rope_top_soft` (tunable, 1; 0.25-4), w a
+  smoothstep across the band, so the resistance itself rises from nothing). His rise then goes as (left/band)^k: he
+  never reaches the cap, the slowing fades out at the top instead of jumping, and gravity takes him back. Falling,
+  or outside the band, nothing changes. Lower soft: slowed sooner, lower in the band; over 2 the last of it gets abrupt.
+  ropecut3's hard stop stays as the guard (the whole of it with band 0); `off` (rideSlackKept) skips both, as before.
+  Rows: Debug > Tunables, "Rope Swing Top Band" / "Rope Swing Top Softness".
+- **Trace and check** (vr_climbrope_ridetest.inc, capTrace): vr_chain_ride_test traces each rider step in the last 25
+  degrees under the cap (the same window whatever the band): the largest change of the vertical speed a step makes
+  beyond gravity's, and what the hard stop takes off; the summary line "the top cap: ..." and a check (when a swing came
+  near it): step <= 40 units/s, hard stop <= 10. `vr_chain_ride_test 1 60 captrace` prints every step (angle from
+  straight down, the cap's angle, height under the cap, vz, speed, step).
+- **Trace, seed 1** (the only seed whose swing reaches the top; frames ~991-1010, two steps a frame):
+  before (`tune vr_rope_top_band 0`): vz +475 at 64 degrees, +350 at 87.7 degrees 1.2 under the cap, then 0 in one
+  step at 88.2 degrees (the hard stop: 343.7 units/s taken off, step 344.1; the check FAILs);
+  after (25, 1): +475 at 64, +389 at 74, +311 at 78, +202 at 81.4, +103 at 83.9, +44 at 85.0, +5 at 85.4 (6.3 under
+  the cap), then falling; the steps rise 0.5 -> 16.7 (at 79.4 degrees) -> 0.1, the hard stop never used. Seed 1 7/0.
+- **Tests** (fast mode, mock VR): vr_chain_ride_test 60 s seeds 1/2/3: 7/0 (shortest 0.649, laid closest 1.711), 6/0
+  (0.900 / 2.000), 6/0 (0.902 / 1.904; seeds 2 and 3 never come near the cap, so no cap check); rope_climb_test.sh all
+  17 plays pass; mp_ropes 7/2 (the known "B sees them swing after the server's push"). vr_rope_touch_test 26/0 and
+  vr_rope_cut_test 27/0, twice each, on this branch and on clean origin/next 834c4da7a alike. (A first run gave 11/1
+  and 22/1 on both: its script had `wait99999;toggleconsole;quit` after the test command, and that wait holds the
+  command buffer the tests drive the mock through, so they stall: run them as `map vrropes;wait30;<test>` with -QuitOn.)
+- **Open**: the feel in VR (band 25, soft 1: he tops out ~85 degrees, a few units short of level); tune live in Debug > Tunables.
 ## savefx: burnt and cut grass, moss burns and cuts, cobweb damage kept in saved games (branch agent/savefx, 2026-12-05)
 
 His words: "Yes please" to: burned and cut grass, moss and cobwebs aren't saved in savegames (after a load everything
@@ -25185,3 +25276,22 @@ and the motes (blended, no depth write) sit in `VR_DrawSceneTranslucent` (vr_par
   already build (vr_multiview_check), so the programs are ready if a late multiview stage ever comes.
 Worth revisiting only with a late multiview stage for the whole translucent pass (particles, sky, water first: STEREO.md
 "Order"); the shafts would join it as one more ported draw.
+## revspinflat: the flat revolver spin no longer swings the free hand through the view (branch agent/revspinflat, 2026-12-05)
+
+revfingers' find: in flat-screen play the revolver's spin (`vr_revolver_twirl_now`) brought a large skin-coloured shape
+across the view (with `vr_revolver_twirl_hand_open 0` too).
+- **What it was:** the free (off) hand. Flat play's pistol stance puts the free hand on the gun's hotspot (vr_flatsight.cpp
+  stanceAndLook, the "look"; vr_view_hands.cpp places it on the hotspot as drawn). The spin turns the drawn gun about the
+  trigger guard, its hotspots with it, so the free hand and its forearm were carried round the circle, up past the camera.
+  The holding hand never moved (hands::State printed through a spin: the same place and turn every frame). A headset's free
+  hand holds the gun only while he grips it, so VR never showed it.
+- **Fix (flat only):** while `revspin::spinning(holding hand)` the free hand lets go at once (stanceAndLook's `lookFast`,
+  as a punch or a reach does) and takes the gun again as it comes home. And flatsight's measures of the gun in the hand
+  (notePlaced: muzzle, 2H grip; noteDrawn: sights, stock, hotspot) are kept as last measured at rest while it spins: the
+  spun gun is not where the hand holds it (the aim's muzzle, the pistol-or-long-gun length, the free hand's grip). No grip,
+  pose or offset data touched; the gun still spins round the trigger finger in the holding hand, which opens as before.
+- **Proof:** flat strip through a spin (scratch/rsf_flat.sh, every 3 frames, then +153 and +353 frames), before | after in
+  C:/OHWorkspace/qvr-kit/review/revspinflat/flat_before_after.png: the shape through most of the first turn before (frames 6-21), none after; the
+  gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
+  the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
+  vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.

@@ -3343,6 +3343,8 @@ QVR_TUNABLE_SLIDER(vr_rope_braid_lay, "Rope Braid Lay", 1.0f, 8.0f, 0.1f, "%.1f"
 QVR_TUNABLE_SLIDER(vr_rope_braid_relief, "Rope Braid Relief", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.5f, "The strands' relief: 0 flat, 1 round strands with deep grooves between them (vr_rope_braid_relief).")
 QVR_TUNABLE_SLIDER(vr_rope_braid_parallax, "Rope Braid Parallax", 0.0f, 1.0f, 1.0f, "%.0f", 0.0f, 1.0f, "1: the strands' grooves also shift with the view (parallax); desktop GL only, the Quest draws the bump alone (vr_rope_braid_parallax).")
 QVR_TUNABLE_SLIDER(vr_rope_braid_colour, "Rope Braid Colour Variation", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "Each strand its own shade, fibres and dirt along the rope: 0 one colour, 1 strong (vr_rope_braid_colour).")
+QVR_TUNABLE_SLIDER(vr_rope_top_band, "Rope Swing Top Band", 0.0f, 60.0f, 1.0f, "%.0f deg", 0.0f, 85.0f, "Degrees of a climber's swing under the over-the-top cap (just under the rope's top) over which his rise slows smoothly to a stop. 0: a hard stop at the cap (vr_rope_top_band).")
+QVR_TUNABLE_SLIDER(vr_rope_top_soft, "Rope Swing Top Softness", 0.25f, 2.0f, 0.05f, "%.2f", 0.25f, 4.0f, "How the band slows his rise: his upward speed goes as (room left)^(1/softness): 1 in proportion, lower slows him sooner (lower in the band), over 2 the last of it gets abrupt (vr_rope_top_soft).")
 
 QVR_TUNABLE_GROUP("Combat > Other")
 QVR_TUNABLE_SLIDER(vr_hit_player_fatten, "Body Hit Fattening", 0.0f, 12.0f, 0.5f, "%.1f u", 0.0f, 32.0f, "Units added to the radius of every part of your drawn body (head, torso, arms, legs) that shots and missiles meet, in single player and multiplayer. 0 is the exact body; more is more forgiving (vr_hit_player_fatten).")

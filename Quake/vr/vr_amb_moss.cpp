@@ -1,6 +1,7 @@
 // vr_amb_moss.cpp -- hanging moss and roots (ambmoss): see vr_amb_moss.hpp.
 
 #include "vr_amb_moss.hpp"
+#include "vr_portals.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -2356,7 +2357,7 @@ void draw()
     {
         state.streamFrame = host_framecount;
         aimFrame();
-        stream(camPos, state.streamAll);
+        stream(portals::cameraOrigin(), state.streamAll); // (a gate's view drawn first: its camera's, seatviews)
         state.streamAll = false;
         update();
     }

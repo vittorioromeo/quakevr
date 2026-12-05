@@ -99,6 +99,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_seat.hpp"
+#include "vr_revspin.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flycam.hpp"
 #include "vr_geom.hpp"
@@ -2000,8 +2001,12 @@ void stanceAndLook(const hands::State& s, const glm::vec3& aim, const glm::vec3&
     // it goes as the grip does (vr_flat_swap_look 1).
     st().lookSwap         = vr_flat_swap_look.value != 0.f && flatswap::busy();
     const bool swapLetsGo = st().lookSwap && flatswap::gripBlocked();
-    st().lookFast   = longGun &&
-                      (reaching || flatplay::punching(st().helping) || flatplay::shoving(st().helping) || swapLetsGo);
+    // (revspinflat: the revolver spun round the trigger finger, vr_revolver_twirl_now: the free hand lets go of it at
+    // once and takes it again as it comes home. On the hotspot it was carried round the spin with it, the arm swinging
+    // through the view; a headset's free hand only holds it while he grips it.)
+    const bool spinLetsGo = revspin::spinning(st().holding);
+    st().lookFast   = longGun && (reaching || flatplay::punching(st().helping) || flatplay::shoving(st().helping) ||
+                                  swapLetsGo || spinLetsGo);
     st().lookWanted = st().stanceWanted && !carry && !st().lookFar && !st().lookFast;
     if (st().lookWanted)
     {
@@ -2420,6 +2425,14 @@ void notePlaced(const hands::State& s)
     }
     for (int h = 0; h < HAND_COUNT; h++)
     {
+        // revspinflat: the revolver spinning round the trigger finger (vr_revspin.cpp) is drawn turned in the hand, its
+        // muzzle and grip circling it: not where the hand holds the gun (the aim's muzzle, the stance's
+        // pistol-or-long-gun length, the free hand's grip). Kept as last measured on the gun at rest (the same in the
+        // hand's frame) until it is home.
+        if (revspin::spinning(h))
+        {
+            continue;
+        }
         st().muzzleKnown[h] = s.muzzleValid[h];
         if (s.muzzleValid[h])
         {
@@ -2479,6 +2492,11 @@ void noteDrawn(const hands::State& s)
     }
     for (int h = 0; h < HAND_COUNT; h++)
     {
+        // (The revolver spinning: its sights, stock and hotspot kept as measured at rest, as notePlaced's.)
+        if (revspin::spinning(h))
+        {
+            continue;
+        }
         // (The muzzle and the angles as drawn, the looks and the wall's turn in them: the view takes them off after this.)
         st().drawnMuzzle[h] = s.muzzle[h];
         st().drawnRot[h]    = s.visualRot[h];
