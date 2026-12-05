@@ -3778,7 +3778,7 @@ QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (
 QVR_TUNABLE(vr_amb_shafts_sun_auto, "1") // 1: on a map that names no sun, the sun's yaw (Sky: Sun Yaw first, every 15 degrees) that shines through the most sky
 QVR_TUNABLE(vr_amb_shafts_max_area, "40000") // square units: a sky opening larger than this (an open courtyard's sky) has no shaft
 QVR_TUNABLE(vr_amb_shafts_tint, "0.6") // 0..1: a sky shaft's colour and strength taken from the floor light it lands on (1 all, 0 none)
-QVR_TUNABLE(vr_amb_shafts_noise, "0.55") // 0..1: drifting dust in the shafts (0 smooth)
+QVR_TUNABLE(vr_amb_shafts_noise, "1") // 0..1: drifting dust in the shafts (0 smooth)
 QVR_TUNABLE(vr_amb_shafts_scroll, "10") // units/s: how fast the dust in the shafts drifts
 QVR_TUNABLE(vr_amb_shafts_soft, "24") // units: a shaft fades out this close in front of what it meets (no hard line)
 QVR_TUNABLE(vr_amb_shafts_halo, "1") // a glow's size times this
