@@ -6,8 +6,7 @@
 # lines (the texels in the band: its relief's lowest, else its thin dark lines); never: nothing; auto: the name rules,
 # then the grout grid's score (vr_grass_grout_auto). band: 0 the deepest .. 1 the surface (default: the grout's
 # vr_grass_grout_band, grass 1).
-sfloor4_2 grout
-city4_7 grout
+sfloor4_2 never
 city4_5 grout
 city4_2 grout
 wbrick1_5 grout
@@ -25,10 +24,12 @@ city2_3 grout
 city2_5 grout
 city8_2 grout
 city4_1 grout
-city4_6 grout
+city4_6 grout band 0.20
 wbrick1_4 grout
 wall3_4 grout
 afloor3_1 grout
 city2_1 grout
 uwall1_2 grass
 arrow_m never
+city4_7 grout band 0.26
+rock4_1 grout band 0.25
