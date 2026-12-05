@@ -108,6 +108,7 @@
 #include "vr_axestick.hpp"
 #include "vr_blade.hpp"
 #include "vr_modelmetadata.hpp"
+#include "vr_srvrandom.hpp"
 #include "vr_weapons.hpp"
 #include <box3d/collision.h>
 

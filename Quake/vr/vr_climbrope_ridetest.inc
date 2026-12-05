@@ -11,6 +11,8 @@
 // apart on the part laid above his lowest hand (links into each other). Checks: the shortest piece never under
 // rideShortLeast of its rest, the laid part's links never closer than that, and the run did ride (grabs, frames on it).
 // The run sets vr_climb_stamina 0 (a minute's hanging would tire his grip off the chain) and gives it back at the end.
+// (ridedrop) It loads vrropesdemo itself (the server's stream seeded, rideMapSeed) and starts a fixed count of frames
+// into it, so a seed's run is the same whatever ran before (a `wait10` or `wait30` first, the Debug menu after play).
 // (chaincap) A swing that came near the over-the-top cap is checked to have slowed smoothly (capTrace: no step in its
 // vertical speed, the hard stop taking nothing); `captrace` prints each step there (angle, height under it, speed).
 // `off`: a rider's holds kept where they were taken along a slack rope (rideSlackKept, before the fix). The verdict line
@@ -18,6 +20,8 @@
 constexpr const char* rideTestName    = "vr_chain_ride_test";
 constexpr float       rideShortLeast  = 0.6f;    // a piece's length over its rest, at least, ever
 constexpr int         rideReport      = 72 * 10; // frames between progress lines
+constexpr int         rideLoadGiveUp  = 72 * 10; // (ridedrop) frames the fresh vrropesdemo may take to come up
+constexpr za::U64     rideMapSeed     = 1u;      // (ridedrop) the server's random stream on that load (srvrandom)
 constexpr int         rideGrabWait    = 24;      // frames a hand put on the chain waits for the hold
 constexpr int         ridePlaceGiveUp = 72;      // frames a placing waits for the first hold
 constexpr int         rideMissedMost  = 12;      // placings that took no hold, at most
@@ -35,6 +39,7 @@ constexpr float rideCapStopMost = 10.f; // (chaincap) units/s the hard stop at t
 enum class RideStep
 {
     Off,
+    Load,  // (ridedrop) vrropesdemo loaded afresh, waiting for its new world and the player in it
     Place, // put under a chain, a hand on it, the grip pressed
     Ride,  // on it: the turns
     Grab,  // the other hand (or after a drop, the first) put on it, waiting for the hold
@@ -58,6 +63,7 @@ struct RideTest
     za::U32   rng{1u};
     za::U32   seed{1u};
     int       settle{0}, length{0}, total{0}, stepFrames{0}; // (length: the run's frames)
+    int       worldAt{0}, loadWait{0}; // (ridedrop) hopTest.worlds when the map was asked for; frames since
     int       chains[2]{0, 0};
     int       chain{0};     // the chain this turn
     int       hand{0};      // the hand being put on it (0 off, 1 main)
@@ -513,8 +519,30 @@ void rideCatch(RideTest& t, edict_t* pl)
 
 void rideTestFrame()
 {
-    RideTest& t  = rideTest;
-    edict_t*  pl = firstPlayer();
+    RideTest& t = rideTest;
+    if (t.step == RideStep::Load)
+    {
+        // (ridedrop) the new world, the client signed on and in it, before the settle's frames are counted
+        const bool signedOn = sv.active && cls.state == ca_connected && cls.signon == SIGNONS;
+        if (hopTest.worlds == t.worldAt || !signedOn || !firstPlayer())
+        {
+            if (++t.loadWait > rideLoadGiveUp)
+            {
+                t.tally.check(false, rideTestName, "vrropesdemo loaded afresh (timed out)");
+                rideEnd(t);
+            }
+            return;
+        }
+        if (!t.tally.check(progs::bindings().isVrProgs && !hull::isFlat(firstPlayer()),
+                           rideTestName,
+                           "in VR (the mock headset) on vrropesdemo"))
+        {
+            rideEnd(t);
+            return;
+        }
+        t.step = RideStep::Place;
+    }
+    edict_t* pl = firstPlayer();
     if (!pl)
     {
         return;
@@ -750,19 +778,13 @@ void rideTestFrame()
             return;
         }
         case RideStep::Off:
+        case RideStep::Load: // (handled above)
             break;
     }
 }
 
 void rideTest_f()
 {
-    if (!sv.active || !progs::bindings().isVrProgs || !firstPlayer() || hull::isFlat(firstPlayer()))
-    {
-        Con_Printf("%s: FAIL usage: vr_chain_ride_test [seed] [seconds] [off] in VR (the mock headset), map vrropesdemo\n",
-                   rideTestName);
-        testkit::verdict(rideTestName, 0, 1);
-        return;
-    }
     rideTest        = RideTest{};
     rideTest.seed   = Cmd_Argc() >= 2 ? static_cast<za::U32>(za::max(1, Q_atoi(Cmd_Argv(1)))) : 1u;
     rideTest.rng    = rideTest.seed * 2654435761u + 1u;
@@ -784,5 +806,11 @@ void rideTest_f()
     {
         capTrace.print = capTrace.print || !q_strcasecmp(Cmd_Argv(i), "captrace");
     }
-    rideTest.step = RideStep::Place;
+    // (ridedrop) every run starts from vrropesdemo loaded afresh (its server stream seeded): the chains' swing grows
+    // apart chaotically, so seed 1 started after `wait10` failed a catch (6/1) where after `wait30` it passed (7/0),
+    // and from the Debug menu it depended on how long he had played there.
+    rideTest.worldAt = hopTest.worlds;
+    srvrandom::seedNextMap(rideMapSeed);
+    Cbuf_InsertText("map vrropesdemo\n");
+    rideTest.step = RideStep::Load;
 }
