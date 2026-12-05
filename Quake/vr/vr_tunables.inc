@@ -3178,6 +3178,12 @@ QVR_TUNABLE(vr_embed_stagger_twohand, "1.5") // times its time and its amount wi
 QVR_TUNABLE(vr_embed_stagger_topple, "0.55") // the amount from which it may fall (under it, it stands on sure footed)
 QVR_TUNABLE(vr_embed_stagger_shallow, "0.5") // times that barely in
 QVR_TUNABLE(vr_embed_stagger_push, "0.3") // the stagger's push along the blow (a shove of two hands: 1)
+QVR_TUNABLE(vr_embed_fall_collapse, "1") // fallstick (4): a fall's stab (by momentum) that sticks without killing knocks him straight down under your weight, falling away from the hilt (0: he staggers as from a hand stab)
+QVR_TUNABLE(vr_embed_fall_collapse_speed, "8") // m/s of the blow's momentum from which it does
+QVR_TUNABLE(vr_embed_fall_collapse_push, "0.6") // the fall's push at that speed (a shove of two hands: 1); more with the momentum, at most twice
+QVR_TUNABLE(vr_embed_fall_collapse_away, "1") // 1: he falls away from the hilt (it stays above him); 0: along the blow
+QVR_TUNABLE(vr_embed_fall_collapse_time, "1.5") // s he goes down for, a hand's hold on the blade putting no force on him (his fall is the push's)
+QVR_TUNABLE(vr_embed_blade_collide, "2") // a blade stuck in a ragdoll meets the level with the part it is in (the body lies on it, never pushes it through the floor): 2 only while he goes down under a fall's stab (vr_embed_fall_collapse_time), 1 always (any knocked-down or dead body), 0 never
 QVR_TUNABLE(vr_embed_light_hold, "0.5") // the least Skewer (groups.txt) of a standing body for walking away to drag it
 QVR_TUNABLE(vr_embed_move_twohand, "2.5") // times that force with both hands on the blade
 QVR_TUNABLE(vr_melee_body_speed, "1") // of your body's speed towards what you hit, how much a melee blow's or a punch's speed gets for hitting and sticking
