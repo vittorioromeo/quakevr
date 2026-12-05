@@ -38,7 +38,10 @@ constexpr float SWINGS     = 1.5f;   // the decay's swings past upright (vr_gras
 // still is written again only every REFRESH (not each frame: nothing to send), and its grass never starts to rise.
 constexpr float HOLD    = 0.15f;
 constexpr float REFRESH = 0.075f;
-constexpr int RECENT = 1024; // circles splatted lately (a still one is skipped till its REFRESH): a hash table's slots
+// Circles splatted lately (a still one is skipped till its REFRESH): a hash table's slots, two ways a key (grassjit:
+// 1024 slots of one way, a ragdoll pile's ~100 circles nearly always had two on one slot, each splatted every frame,
+// pulling the whole pile in with it: 0.2 ms more a frame).
+constexpr int RECENT = 4096;
 // The frame's shapes' footprints, in cells this many texels across (resolve: a still circle overlapping one splatted
 // this frame is splatted too).
 constexpr int CELL = 8;
@@ -550,6 +553,33 @@ void drawRing(const glm::vec3& centre,
 // texel's sum is always every shape over it. (Skipped alone, a ragdoll's still limbs, each refreshed at its own frame,
 // wrote their texels with only some of the limbs: the crush, its bottom and the push changed each frame, the blades
 // under a ragdoll jittering for good.) Its refresh then falls in step with the others'.
+// The recent table's slot holding the shape's key (its two ways), RECENT if neither.
+[[nodiscard]] za::SizeT findRecent(const Shape& s)
+{
+    const za::SizeT other = s.slot ^ 1u;
+    return map.recentKey[s.slot] == s.key ? s.slot : (map.recentKey[other] == s.key ? other : RECENT);
+}
+
+// Whether the shape's key was splatted already this frame.
+[[nodiscard]] bool splatNow(const Shape& s)
+{
+    const za::SizeT at = findRecent(s);
+    return at < RECENT && map.recentTime[at] == map.now;
+}
+
+// The shape splatted now: its key's slot (or the way splatted longer ago) given the time.
+void markRecent(const Shape& s)
+{
+    za::SizeT at = findRecent(s);
+    if (at == RECENT)
+    {
+        const za::SizeT other = s.slot ^ 1u;
+        at                    = (map.now - map.recentTime[s.slot] >= map.now - map.recentTime[other]) ? s.slot : other;
+    }
+    map.recentKey[at]  = s.key;
+    map.recentTime[at] = map.now;
+}
+
 void resolve()
 {
     za::SizeT live = 0;
@@ -559,18 +589,17 @@ void resolve()
         {
             s.live = true;
         }
-        else if (map.recentKey[s.slot] == s.key && map.recentTime[s.slot] == map.now)
+        else if (splatNow(s))
         {
             s.twin = true; // (the same again this frame: once is enough)
         }
         else
         {
-            s.live = !(map.recentKey[s.slot] == s.key && map.now - map.recentTime[s.slot] >= 0.f &&
-                       map.now - map.recentTime[s.slot] < REFRESH);
+            const za::SizeT at = findRecent(s);
+            s.live = !(at < RECENT && map.now - map.recentTime[at] >= 0.f && map.now - map.recentTime[at] < REFRESH);
             if (s.live)
             {
-                map.recentKey[s.slot]  = s.key;
-                map.recentTime[s.slot] = map.now;
+                markRecent(s);
             }
         }
         live += s.live ? 1 : 0;
@@ -597,14 +626,13 @@ void resolve()
             {
                 if (!s.live && !s.twin && cellsOf(s.box, false))
                 {
-                    if (map.recentKey[s.slot] == s.key && map.recentTime[s.slot] == map.now)
+                    if (splatNow(s))
                     {
                         s.twin = true; // (a still one's twin pulled in already)
                         continue;
                     }
-                    s.live                 = true;
-                    map.recentKey[s.slot]  = s.key;
-                    map.recentTime[s.slot] = map.now;
+                    s.live = true;
+                    markRecent(s);
                     cellsOf(s.box, true);
                     ++map.stats.pulled;
                     more = true;

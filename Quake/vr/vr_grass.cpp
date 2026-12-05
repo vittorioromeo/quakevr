@@ -3335,7 +3335,10 @@ struct GrassBendWatch
     za::Array<BendWatchPoint, BENDWATCH_POINTS> points{};
     float                                       bodySpeed{0.f};   // the bodies' most speed while watched
     int                                         stirredFrames{0}; // blade frames not counted (a body by it moving)
-    float                                       mostStep{0.f};    // the result (vr_grass_test reads it)
+    double                                      splatMs{0.0};     // the bend map's cost over the watch (its sums)
+    double                                      written{0.0};
+    double                                      uploaded{0.0};
+    float                                       mostStep{0.f}; // the result (vr_grass_test reads it)
     float                                       mostPush{0.f};
     int                                         moves{0};
     int                                         mostReversals{0}; // one blade's
@@ -3559,7 +3562,7 @@ void bendWatchEnd()
     const bool steady = !w.timedOut && w.count > 0 && w.mostReversals <= BENDWATCH_MOST_REVERSALS;
     Con_Printf(
         "vr_grass_bendwatch: %s: %d blades under %d bodies, %d frames: most %.2f deg a frame (push %.3f), %d "
-        "moves over %.1f deg, %d back and forth (one blade's most %d); the bodies' most speed %.1f u/s (%d blade frames by a moving body not counted)\n",
+        "moves over %.1f deg, %d back and forth (one blade's most %d); the bodies' most speed %.1f u/s (%d blade frames by a moving body not counted); the bend map a frame: %.3f ms, %.0f texels written, %.1f KB sent\n",
         w.timedOut ? "timed out" : (w.count == 0 ? "no bodies" : (steady ? "steady" : "JITTER")),
         w.count,
         w.bodies,
@@ -3571,7 +3574,10 @@ void bendWatchEnd()
         w.reversals,
         w.mostReversals,
         w.bodySpeed,
-        w.stirredFrames);
+        w.stirredFrames,
+        w.frames > 0 ? w.splatMs / w.frames : 0.0,
+        w.frames > 0 ? w.written / w.frames : 0.0,
+        w.frames > 0 ? w.uploaded / w.frames / 1024.0 : 0.0);
 }
 
 // Each frame's uniform block: wait for the bodies to lie still, pick the blades at their bottoms, then watch them.
@@ -3643,6 +3649,12 @@ void bendWatchStep()
         return;
     }
     w.bodySpeed = za::max(w.bodySpeed, speed);
+    {
+        const bendmap::Stats& b = bendmap::stats();
+        w.splatMs += b.splatMs;
+        w.written += b.writtenTexels;
+        w.uploaded += b.uploadBytes;
+    }
     // (a blade a moving body is near: not counted this frame and the next)
     za::Array<bool, BENDWATCH_POINTS> stirred{};
     box3d::forEachNearbyBody(feet,
