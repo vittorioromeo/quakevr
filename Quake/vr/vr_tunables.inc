@@ -804,9 +804,9 @@ QVR_TUNABLE(vr_revolver_twirl_friction, "720") // degrees a second, each second,
 QVR_TUNABLE(vr_revolver_twirl_settle_speed, "540") // degrees a second under which its last turn eases it home, pointing forward
 QVR_TUNABLE(vr_revolver_twirl_settle_min, "120") // degrees: that last turn at least this long (else one more turn)
 QVR_TUNABLE(vr_revolver_twirl_catch_time, "0.12") // seconds the trigger's catch takes to bring it home, at most
-QVR_TUNABLE(vr_revolver_twirl_pivot_x, "2.2") // the pivot (the trigger guard) in the gun's frame: units forward of the model's origin
+QVR_TUNABLE(vr_revolver_twirl_pivot_x, "1.5") // the pivot (the trigger guard) in the gun's frame: units forward of the model's origin (the drawn index fingertip: 1.55 -0.59 -1.15, vr_revolver_twirl_test)
 QVR_TUNABLE(vr_revolver_twirl_pivot_y, "0") // units left
-QVR_TUNABLE(vr_revolver_twirl_pivot_z, "-0.6") // units up
+QVR_TUNABLE(vr_revolver_twirl_pivot_z, "-1.1") // units up
 QVR_TUNABLE(vr_revolver_twirl_tick_haptic, "0.2") // the tick in the hand each turn (0..1)
 QVR_TUNABLE(vr_revolver_twirl_catch_haptic, "0.7") // the buzz of the catch (0..1)
 QVR_TUNABLE(vr_revolver_twirl_volume, "0.6") // the whoosh a turn and the catch's click (0: silent)

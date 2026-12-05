@@ -40,9 +40,9 @@ inline constexpr Tunable vr_revolver_twirl_friction{"vr_revolver_twirl_friction"
 inline constexpr Tunable vr_revolver_twirl_settle_speed{"vr_revolver_twirl_settle_speed", "540", tunableValue("540")};
 inline constexpr Tunable vr_revolver_twirl_settle_min{"vr_revolver_twirl_settle_min", "120", tunableValue("120")};
 inline constexpr Tunable vr_revolver_twirl_catch_time{"vr_revolver_twirl_catch_time", "0.12", tunableValue("0.12")};
-inline constexpr Tunable vr_revolver_twirl_pivot_x{"vr_revolver_twirl_pivot_x", "2.2", tunableValue("2.2")};
+inline constexpr Tunable vr_revolver_twirl_pivot_x{"vr_revolver_twirl_pivot_x", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_revolver_twirl_pivot_y{"vr_revolver_twirl_pivot_y", "0", tunableValue("0")};
-inline constexpr Tunable vr_revolver_twirl_pivot_z{"vr_revolver_twirl_pivot_z", "-0.6", tunableValue("-0.6")};
+inline constexpr Tunable vr_revolver_twirl_pivot_z{"vr_revolver_twirl_pivot_z", "-1.1", tunableValue("-1.1")};
 inline constexpr Tunable vr_revolver_twirl_tick_haptic{"vr_revolver_twirl_tick_haptic", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_revolver_twirl_catch_haptic{"vr_revolver_twirl_catch_haptic", "0.7", tunableValue("0.7")};
 inline constexpr Tunable vr_revolver_twirl_volume{"vr_revolver_twirl_volume", "0.6", tunableValue("0.6")};

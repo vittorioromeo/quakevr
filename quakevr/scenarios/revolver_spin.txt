@@ -1,0 +1,9 @@
+# revolver_spin: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". VR: the heavy revolver spun round
+# the trigger finger by a sharp wrist flick (revspin, vr_revspin.cpp; vr_revolver_twirl_test is its self-test).
+title Revolver spin: flick the heavy revolver round your trigger finger
+map vrtesthall
+god
+notarget
+give "Heavy Revolver" main
+spawn "Grunt" 360 0
+hint Hold the heavy revolver still and flick your wrist sharply down (or up): it spins round your trigger finger and comes home pointing forward. Flick again the same way to keep it going, the other way to slow it; pull the trigger mid-spin to catch it (no shot). A roll of the wrist still swings the cylinder out. Debug > Tunables > Weapons > Revolver Spin.
