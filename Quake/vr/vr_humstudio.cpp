@@ -31,10 +31,13 @@
 #include "gl_texmgr.h"
 #include "keys.h"
 #include "glquake.h"
+#include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "vr_avatar.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hands.hpp"
 #include "vr_hitmodel_internal.hpp"
+#include "vr_hue.hpp"
 #include "vr_main.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_posing.hpp"
@@ -45,6 +48,7 @@
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
+#include "vr_view.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -87,6 +91,7 @@ struct Drawn
     const aliashdr_t*     hdr{nullptr};
     const qmodel_t*       model{nullptr}; // the entity's model as drawn (its rig: the triangles' body parts)
     za::Vector<glm::vec3> tris;
+    za::Vector<glm::vec2> st; // its corners' skin coordinates in its mask's texels (empty: the .mdl's, stAt): a player body's
 };
 
 // What the ray met: the skin, the entity, the triangle (its index), the skin coordinates and texel there, the point.
@@ -141,9 +146,28 @@ char rowText[96];
 cvar_t* const valueCvars[6] =
     {&vr_humstudio_r, &vr_humstudio_g, &vr_humstudio_b, &vr_humstudio_strength, &vr_humstudio_light, &vr_humstudio_tint};
 
+// clothhue2: the lineup of player bodies (Type: Player Body): Quake VR's body in its own (only) pose, its clothes in a
+// colour each (the first the Player Effects Colour, live: the studio's preview; then red, blue, green, yellow), drawn
+// as the frame's extra entities (studioAddEntities), fixed where they were lined up, facing you.
+constexpr int   bodyFigures           = 5;
+constexpr float bodyHues[bodyFigures] = {-1.f, 0.f, 240.f, 120.f, 60.f}; // (-1: yours)
+constexpr float bodySpacing           = 40.f;                            // units between them
+constexpr float bodyAhead             = 96.f;                            // ... and ahead of you
+struct BodyLineup
+{
+    bool      on{false};
+    entity_t  ent[bodyFigures]{};
+    qmodel_t* world{nullptr}; // (the map they were lined up in)
+    int       drawnFrame{-10};
+    glm::vec3 centre{0.f};
+    float     yaw{0.f}; // (facing: towards where you stood)
+};
+// seat-shared: the studio's one lineup of player bodies (with st)
+BodyLineup bodies;
+
 [[nodiscard]] int selKind()
 {
-    return za::clamp(static_cast<int>(vr_humstudio_kind.value), 0, numKinds - 1);
+    return za::clamp(static_cast<int>(vr_humstudio_kind.value), 0, kindPlayer);
 }
 [[nodiscard]] int selCat()
 {
@@ -151,16 +175,27 @@ cvar_t* const valueCvars[6] =
 }
 [[nodiscard]] int selPart()
 {
-    return vr_humstudio_part.value > 0.5f ? 1 : 0;
+    return selKind() != kindPlayer && vr_humstudio_part.value > 0.5f ? 1 : 0; // (a player body: its clothes alone)
 }
 [[nodiscard]] int selKey()
 {
-    return selPart() ? keyPack : selKind();
+    return selKind() == kindPlayer ? keyPlayer : selPart() ? keyPack : selKind();
+}
+[[nodiscard]] int bodySkin()
+{
+    return za::clamp(static_cast<int>(vr_humstudio_bodyskin.value), 0, 15);
 }
 
-// The skin edited: the last painted if it is of the key picked, else the first read of that key (nullptr: none drawn yet).
+// The skin edited: the last painted if it is of the key picked, else the first read of that key (nullptr: none drawn
+// yet). The player body's: the skin picked (Body Skin), seeded from its generated mask (its rows; nothing painted yet).
 [[nodiscard]] Skin* editedSkin()
 {
+    if (selKey() == keyPlayer)
+    {
+        Skin* s = playerSkin(bodySkin());
+        st.skin = s ? static_cast<int>(s - allSkins().data()) : -1;
+        return s;
+    }
     za::Vector<Skin>& skins = allSkins();
     if (st.skin >= 0 && st.skin < static_cast<int>(skins.size()) &&
         skins[static_cast<za::SizeT>(st.skin)].key == selKey() && !skins[static_cast<za::SizeT>(st.skin)].texels.empty())
@@ -239,7 +274,11 @@ void undo_f()
 void syncSliders()
 {
     const int sel[3] = {selKind(), selCat(), selPart()};
-    Spec*     s      = spec(sel[0], sel[1], sel[2]);
+    if (sel[0] == kindPlayer)
+    {
+        return; // (a player body has no table row: its colour is the player's)
+    }
+    Spec* s = spec(sel[0], sel[1], sel[2]);
     if (!s)
     {
         return;
@@ -310,8 +349,68 @@ void syncSliders()
 // targetMode's): its triangles in the world (modelcollide::drawnTriangles: a live one's on its authored rig as its arms
 // are solved, a ragdoll's as its parts carry it, else its frames' lerp), its .mdl's (their skin coordinates, in the
 // same order) and its mask. False: none such.
+// clothhue2: a negative `num` is the lineup's player body -1 - num: its triangles skinned as the renderer does with the
+// model's own pose (no bones given: VR_AliasBonePoses has none for it), turned by its yaw; its corners' skin coordinates
+// (the MD5's, 0..1 of its 512 x 2048 image) in its mask's texels (256 x 1024: a texel's middle at whole numbers).
+bool bodyDrawnOf(int i, Drawn& d)
+{
+    const entity_t& e    = bodies.ent[za::clamp(i, 0, bodyFigures - 1)];
+    Skin*           sk   = i >= 0 && i < bodyFigures && bodies.on && e.model && host_framecount - bodies.drawnFrame <= 1
+                               ? playerSkin(e.skinnum)
+                               : nullptr;
+    const auto*     main = sk ? static_cast<const aliashdr_t*>(Mod_Extradata(e.model)) : nullptr;
+    if (!main || main->poseverttype != aliashdr_t::PV_IQM || main->numposes <= 0 || main->numframes <= 0)
+    {
+        return false;
+    }
+    const int       pose = main->frames[za::clamp(e.frame, 0, main->numframes - 1)].firstpose;
+    const float*    skin = reinterpret_cast<const float*>(reinterpret_cast<const byte*>(main) + main->boneposedata) +
+                           static_cast<za::SizeT>(pose) * static_cast<za::SizeT>(main->numbones) * 12;
+    const float     yaw  = glm::radians(e.angles[1]);
+    const float     c = glm::cos(yaw), s = glm::sin(yaw);
+    const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
+    d.tris.clear();
+    d.st.clear();
+    for (const aliashdr_t* hdr = main; hdr; hdr = Mod_NextSurface(const_cast<aliashdr_t*>(hdr)))
+    {
+        if (hdr->poseverttype != aliashdr_t::PV_IQM)
+        {
+            continue;
+        }
+        const auto* v   = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
+        const auto* idx = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
+        for (int k = 0; k + 2 < hdr->numindexes; k++)
+        {
+            const iqmvert_t& q = v[idx[k]];
+            glm::vec3        p{0.f};
+            for (int w = 0; w < 4; w++)
+            {
+                const float* m     = skin + q.idx[w] * 12;
+                const float  share = static_cast<float>(q.weight[w]) / 255.f;
+                for (int row = 0; q.weight[w] && row < 3; row++)
+                {
+                    p[row] += share * (m[row * 4] * q.xyz[0] + m[row * 4 + 1] * q.xyz[1] + m[row * 4 + 2] * q.xyz[2] +
+                                       m[row * 4 + 3]);
+                }
+            }
+            d.tris.pushBack(origin + glm::vec3{p.x * c - p.y * s, p.x * s + p.y * c, p.z});
+            d.st.pushBack(glm::vec2{q.st[0] * static_cast<float>(sk->w) - 0.5f, q.st[1] * static_cast<float>(sk->h) - 0.5f});
+        }
+    }
+    d.num   = -1 - i;
+    d.skin  = sk;
+    d.hdr   = main;
+    d.model = e.model;
+    return !d.tris.empty();
+}
+
 bool drawnOf(int num, int mode, Drawn& d)
 {
+    if (num < 0)
+    {
+        return mode != 2 && bodyDrawnOf(-1 - num, d);
+    }
+    d.st.clear();
     entity_t* e   = &cl_entities[num];
     const int key = keyOf(lookOf(num));
     if (key < 0 || !e->model || e->model->type != mod_alias || e->msgtime != cl.mtime[0] ||
@@ -383,6 +482,12 @@ bool drawnOf(int num, int mode, Drawn& d)
     return glm::vec2{static_cast<float>(mesh[indexes[idx]].st[0]), static_cast<float>(mesh[indexes[idx]].st[1])};
 }
 
+// A triangle corner's skin coordinates (a texel's middle at whole numbers): the player body's own, else the .mdl's.
+[[nodiscard]] glm::vec2 cornerSt(const Drawn& d, int idx)
+{
+    return !d.st.empty() ? d.st[static_cast<za::SizeT>(idx)] : stAt(d.hdr, idx);
+}
+
 // The texel at skin coordinates `uv` (y * w + x).
 [[nodiscard]] int texelAt(const Skin& s, glm::vec2 uv)
 {
@@ -427,7 +532,7 @@ bool drawnOf(int num, int mode, Drawn& d)
         return best;
     }
     float bestT = 1e30f, bestU = 0.f, bestV = 0.f;
-    for (int i = 1; i < cl.num_entities && i < cl_max_edicts; i++)
+    for (int i = -bodyFigures; i < cl.num_entities && i < cl_max_edicts; i++) // (negative: the player bodies lined up)
     {
         if (!drawnOf(i, mode, st.cand))
         {
@@ -457,8 +562,8 @@ bool drawnOf(int num, int mode, Drawn& d)
         return best;
     }
     const int       k  = best.tri * 3;
-    const glm::vec2 uv = stAt(st.hit.hdr, k) * (1.f - bestU - bestV) + stAt(st.hit.hdr, k + 1) * bestU +
-                         stAt(st.hit.hdr, k + 2) * bestV;
+    const glm::vec2 uv = cornerSt(st.hit, k) * (1.f - bestU - bestV) + cornerSt(st.hit, k + 1) * bestU +
+                         cornerSt(st.hit, k + 2) * bestV;
     best.skin          = st.hit.skin;
     best.s             = uv.x;
     best.t             = uv.y;
@@ -497,7 +602,7 @@ void footprint(const Hit& h, za::Vector<int>& out)
             continue;
         }
         const int       idx = static_cast<int>(k);
-        const glm::vec2 ta = stAt(st.hit.hdr, idx), tb = stAt(st.hit.hdr, idx + 1), tc = stAt(st.hit.hdr, idx + 2);
+        const glm::vec2 ta = cornerSt(st.hit, idx), tb = cornerSt(st.hit, idx + 1), tc = cornerSt(st.hit, idx + 2);
         const glm::vec2 v0 = tb - ta, v1 = tc - ta;
         const float     den = v0.x * v1.y - v1.x * v0.y;
         if (den > -1e-6f && den < 1e-6f)
@@ -651,9 +756,54 @@ bool callLineup(const char* name, int kind)
     return true;
 }
 
+// clothhue2: the player bodies lined up bodyAhead ahead of you, bodySpacing apart, on the floor under you, facing you
+// (turned by the Turntable), in the Body Skin picked. False: no map.
+bool placeBodies()
+{
+    qmodel_t* model = view::bodyModel(avatar::bodyBuild(), false);
+    if (cls.state != ca_connected || !cl.worldmodel || !model || cl.viewentity <= 0)
+    {
+        Con_Printf("humstudio: a map with you in it is needed\n");
+        return false;
+    }
+    const entity_t& you = cl_entities[cl.viewentity];
+    const float     yaw = glm::radians(cl.viewangles[1]);
+    const glm::vec3 fwd{glm::cos(yaw), glm::sin(yaw), 0.f}, right{glm::sin(yaw), -glm::cos(yaw), 0.f};
+    bodies.centre = glm::vec3{you.origin[0], you.origin[1], you.origin[2] - 24.f} + fwd * bodyAhead; // (the floor: mins -24)
+    bodies.yaw   = cl.viewangles[1] + 180.f;
+    bodies.world = cl.worldmodel;
+    bodies.on    = true;
+    st.turn      = vr_humstudio_turn.value;
+    for (int i = 0; i < bodyFigures; i++)
+    {
+        entity_t& e = bodies.ent[i];
+        e           = entity_t{};
+        e.model     = model;
+        e.lerpflags |= LERP_RESETANIM;
+        e.colormap         = vid.colormap;
+        e.scale            = ENTSCALE_DEFAULT;
+        e.alpha            = ENTALPHA_DEFAULT;
+        e.skinnum          = bodySkin();
+        const glm::vec3 at = bodies.centre + right * (static_cast<float>(i - bodyFigures / 2) * bodySpacing);
+        for (int k = 0; k < 3; k++)
+        {
+            e.origin[k] = at[k];
+        }
+        e.angles[1] = bodies.yaw + st.turn;
+    }
+    Con_Printf("humstudio: %d player bodies lined up (skin %d)\n", bodyFigures, bodySkin());
+    return true;
+}
+
+// The kind's lineup: QC's (the armed humanoids) or the player bodies.
+bool lineUp(int kind)
+{
+    return kind == kindPlayer ? placeBodies() : callLineup("VR_HUM_LineupKind", kind);
+}
+
 void lineup_f()
 {
-    (void)callLineup("VR_HUM_LineupKind", Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : selKind());
+    (void)lineUp(Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 0, kindPlayer) : selKind());
 }
 
 // ---- vr_humstudio_picktest: the pick against known texels ----
@@ -738,7 +888,7 @@ bool pickCase(const char* what, int num, int tri, const glm::vec3& from, const g
         Con_Printf("humstudio_picktest: FAIL entity %d %s: not drawn\n", num, what);
         return false;
     }
-    const glm::vec2 uv = (stAt(st.cand.hdr, tri * 3) + stAt(st.cand.hdr, tri * 3 + 1) + stAt(st.cand.hdr, tri * 3 + 2)) / 3.f;
+    const glm::vec2 uv = (cornerSt(st.cand, tri * 3) + cornerSt(st.cand, tri * 3 + 1) + cornerSt(st.cand, tri * 3 + 2)) / 3.f;
     Skin*      want      = st.cand.skin;
     const int  wantTexel = texelAt(*want, uv);
     const Hit  any       = hitTest(from, dir, 3); // (what is first on the ray, a pack too: whether one is in the way)
@@ -852,6 +1002,61 @@ void pickEntity(int num)
     run("back behind the pack", 1.f, true, false, true);
 }
 
+// clothhue2: the cases on a lined-up player body (figure `i`): its chest, belly and thigh from in front (rays level,
+// towards it), its back from behind; each the triangle most to that side in a band of height whose own ray meets it
+// first. The chest's also takes a stroke (one undo step back).
+void pickBody(int i)
+{
+    if (!drawnOf(-1 - i, 1, st.hit))
+    {
+        return;
+    }
+    const Drawn       d   = st.hit; // (hitTest replaces st.hit)
+    const entity_t&   e   = bodies.ent[i];
+    const float       yaw = glm::radians(e.angles[1]);
+    const glm::vec3   fwd{glm::cos(yaw), glm::sin(yaw), 0.f}, origin{e.origin[0], e.origin[1], e.origin[2]};
+    za::Vector<int>   list;
+    za::Vector<float> score;
+    const auto        run = [&](const char* what, float height, bool behind, bool stroke)
+    {
+        list.clear();
+        score.clear();
+        const glm::vec3 side = behind ? -fwd : fwd;
+        for (za::SizeT k = 0; k + 2 < d.tris.size(); k += 3)
+        {
+            const glm::vec3 p = (d.tris[k] + d.tris[k + 1] + d.tris[k + 2]) / 3.f;
+            if (za::abs(p.z - origin.z - height) <= 3.f)
+            {
+                list.pushBack(static_cast<int>(k / 3));
+                score.pushBack(glm::dot(p - origin, side));
+            }
+        }
+        for (int tries = 0; tries < 40 && !list.empty(); tries++)
+        {
+            za::SizeT best = 0;
+            for (za::SizeT k = 1; k < score.size(); k++)
+            {
+                best = score[k] > score[best] ? k : best;
+            }
+            const int tri        = list[best];
+            score[best]          = -1e30f;
+            const auto      sz   = static_cast<za::SizeT>(tri * 3);
+            const glm::vec3 p    = (d.tris[sz] + d.tris[sz + 1] + d.tris[sz + 2]) / 3.f;
+            const glm::vec3 from = p + side * 40.f, dir = -side;
+            if (firstOwn(d, from, dir) == tri)
+            {
+                (void)pickCase(what, -1 - i, tri, from, dir, stroke);
+                return;
+            }
+        }
+        (void)pickCase(what, -1 - i, -1, origin, fwd, false);
+    };
+    run("chest", 44.f, false, true);
+    run("belly", 32.f, false, false);
+    run("thigh", 14.f, false, false);
+    run("back", 42.f, true, false);
+}
+
 // studioFrame: the test under way.
 void pickFrame()
 {
@@ -862,9 +1067,11 @@ void pickFrame()
     }
     const int       key = t.kind;
     za::Vector<int> row;
-    for (int i = 1; i < cl.num_entities && i < cl_max_edicts; i++)
+    for (int i = t.kind == kindPlayer ? -bodyFigures : 1;
+         i < (t.kind == kindPlayer ? 0 : cl.num_entities) && i < cl_max_edicts;
+         i++)
     {
-        if (keyOf(lookOf(i)) == key && drawnOf(i, 1, st.cand))
+        if ((i < 0 || keyOf(lookOf(i)) == key) && drawnOf(i, 1, st.cand))
         {
             row.pushBack(i);
         }
@@ -904,12 +1111,19 @@ void pickFrame()
         t.settled = 0;
         for (const int num : row)
         {
-            pickEntity(num);
+            if (num < 0)
+            {
+                pickBody(-1 - num);
+            }
+            else
+            {
+                pickEntity(num);
+            }
         }
         t.frames = 0;
         t.kind++;
     }
-    if (t.kind > t.lastKind || !callLineup("VR_HUM_LineupKind", t.kind))
+    if (t.kind > t.lastKind || !lineUp(t.kind))
     {
         t.on = false;
         Con_Printf("humstudio_picktest: %d cases skipped (no such part on the rig)\n", t.skipped);
@@ -922,9 +1136,9 @@ void pickFrame()
 void pickTest_f()
 {
     st.pick      = PickTest{};
-    st.pick.kind = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 0, numKinds - 1) : 0;
-    st.pick.lastKind = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), st.pick.kind, numKinds - 1) : za::max(st.pick.kind, 3);
-    st.pick.on = callLineup("VR_HUM_LineupKind", st.pick.kind);
+    st.pick.kind = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 0, kindPlayer) : 0;
+    st.pick.lastKind = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), st.pick.kind, kindPlayer) : za::max(st.pick.kind, 3);
+    st.pick.on = lineUp(st.pick.kind);
     if (!st.pick.on)
     {
         st.pick.tally.check(false, "humstudio_picktest", "no lineup");
@@ -1055,12 +1269,52 @@ void studioFrame()
         return;
     }
     syncSliders();
-    if (vr_humstudio_turn.value != st.turn && sv.active)
+    if (vr_humstudio_turn.value != st.turn && sv.active && selKind() != kindPlayer) // (the player bodies turn live)
     {
         (void)callLineup("VR_HUM_LineupTurn", selKind()); // (the turntable: the lineup turned in place)
     }
     pickFrame();
     strokeFrame();
+}
+
+void studioAddEntities()
+{
+    // (gone with the map, or once another Type is picked: none outside the studio's Player Body)
+    if (bodies.on && (cls.state != ca_connected || cl.worldmodel != bodies.world ||
+                      (selKind() != kindPlayer && !(st.pick.on && st.pick.kind == kindPlayer))))
+    {
+        bodies.on = false;
+    }
+    if (!bodies.on)
+    {
+        return;
+    }
+    for (entity_t& e : bodies.ent)
+    {
+        e.skinnum   = bodySkin(); // (Body Skin, live)
+        e.angles[1] = bodies.yaw + vr_humstudio_turn.value;
+        if (cl_numvisedicts < MAX_VISEDICTS)
+        {
+            cl_visedicts[cl_numvisedicts++] = &e;
+        }
+    }
+    bodies.drawnFrame = host_framecount;
+}
+
+bool studioBodyColour(const entity_t* e, float hsl[3])
+{
+    for (int i = 0; bodies.on && i < bodyFigures; i++)
+    {
+        if (e == &bodies.ent[i])
+        {
+            const bool yours = bodyHues[i] < 0.f; // (the Player Effects Colour: the studio's live preview)
+            hsl[0]           = yours ? hue::playerHue() : bodyHues[i];
+            hsl[1]           = yours ? hue::playerSaturation() : 1.f;
+            hsl[2]           = yours ? hue::playerLightness() : hue::lightnessAsMade;
+            return true;
+        }
+    }
+    return false;
 }
 
 bool studioOverlay()
@@ -1117,12 +1371,19 @@ void studioDraw2D()
     {
         for (int x = 0; x < pic.width; x++)
         {
-            const int      t          = (y * s->h / pic.height) * s->w +
-                                        x * s->w / pic.width; // (another skin of its key's size: stretched)
-            const unsigned c          = d_8to24table[s->texels[static_cast<za::SizeT>(t)]];
-            float          rgb[3]     = {static_cast<float>(c & 255u),
-                                         static_cast<float>((c >> 8) & 255u),
-                                         static_cast<float>((c >> 16) & 255u)};
+            const int      t      = (y * s->h / pic.height) * s->w +
+                                    x * s->w / pic.width; // (another skin of its key's size: stretched)
+            const unsigned c      = d_8to24table[s->texels[static_cast<za::SizeT>(t)]];
+            float          rgb[3] = {static_cast<float>(c & 255u),
+                                     static_cast<float>((c >> 8) & 255u),
+                                     static_cast<float>((c >> 16) & 255u)};
+            if (!s->colour.empty()) // (Quake VR's body: its image's colours, clothhue2)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    rgb[k] = static_cast<float>(s->colour[static_cast<za::SizeT>(t * 3 + k)]);
+                }
+            }
             const unsigned klass      = classAt(*s, t);
             const float    tint[3][3] = {{0.f, 0.f, 0.f}, {30.f, 230.f, 60.f}, {50.f, 100.f, 255.f}};
             const float    k          = st.mark[static_cast<za::SizeT>(t)] ? 0.8f : klass != 0 ? 0.4f : 0.f;
@@ -1144,7 +1405,9 @@ void studioDraw2D()
     }
     gfx::updatePicture(pic, st.rgba.data());
     GL_SetCanvas(CANVAS_TOPRIGHT);
-    const float w = 150.f, h = w * static_cast<float>(s->h) / static_cast<float>(s->w), x = 320.f - 4.f - w, y = 16.f;
+    // (a tall skin, Quake VR's body's 256 x 1024, fitted to 170 high)
+    const float w = za::min(150.f, 170.f * static_cast<float>(s->w) / static_cast<float>(s->h)),
+                h = w * static_cast<float>(s->h) / static_cast<float>(s->w), x = 320.f - 4.f - w, y = 16.f;
     const float frame[3] = {0.f, 0.f, 0.f};
     Draw_FillEx(x - 1.f, y - 1.f, w + 2.f, h + 2.f, frame, 0.8f);
     Draw_TextureRect(x, y, w, h, static_cast<gltexture_t*>(pic.texture), 1.f);
@@ -1156,8 +1419,9 @@ const char* studioStatus()
     const Skin* s = editedSkin();
     q_snprintf(statusText,
                sizeof(statusText),
-               "%s%s; undo %d%s",
+               "%s%s%s; undo %d%s",
                s ? s->model.cStr() : "no skin of this kind drawn yet",
+               s && s->key == keyPlayer ? va(" skin %d", s->skin) : "",
                s ? (s->ownRows ? " (its own rows)" : " (its kind's rows)") : "",
                static_cast<int>(st.undo.size()),
                st.unsaved ? "; not saved" : "");

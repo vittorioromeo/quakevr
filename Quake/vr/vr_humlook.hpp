@@ -46,6 +46,9 @@ inline constexpr int numKeys   = 8;
 inline constexpr int keyPack   = 6;
 inline constexpr int keyPlayer = 7;
 inline constexpr int numKinds  = keyPack; // the kinds with a body key (the Texture Studio's Type row)
+// clothhue2: the Texture Studio's Type row past the kinds: Quake VR's player body (its key keyPlayer, clothes only;
+// no table row: its colour is the player's).
+inline constexpr int kindPlayer = numKinds;
 
 // A texel's class: painted (ClassNone: its palette row decides), or a row's (none, clothes, pack).
 inline constexpr unsigned char ClassNone = 0, ClassClothes = 1, ClassPack = 2, ClassNever = 3;
@@ -76,6 +79,7 @@ struct Skin
     int             first{-1};   // its words' first in the buffer (-1: not there)
     bool            dirty{true}; // to be written again
     za::Vector<int> cursor;      // the Texture Studio's brush: the texels it would change now (shown, never saved)
+    za::Vector<unsigned char> colour; // Quake VR's body (clothhue2): its image's colour per mask texel (rgb; the studio's flat view)
 };
 
 // VR_ServerFrameEnd: each entity's look sent to the clients where it changed.
@@ -149,9 +153,11 @@ void testFrame();
 [[nodiscard]] int               keyOf(int look);
 [[nodiscard]] int               lookOf(int num);
 [[nodiscard]] za::Vector<Skin>& allSkins();
-void                            reload();
-[[nodiscard]] bool              saveTable();
-[[nodiscard]] bool              saveMasks();
+// clothhue2: Quake VR's body skin `skin`'s player mask (progs/vrbody, keyPlayer; read at first use; nullptr: none).
+[[nodiscard]] Skin* playerSkin(int skin);
+void                reload();
+[[nodiscard]] bool  saveTable();
+[[nodiscard]] bool  saveMasks();
 
 // The Texture Studio (vr_humstudio.cpp).
 void                      studioInit();     // its commands
@@ -165,5 +171,9 @@ void                      studioRowPick(int row); // ... cycled: none, clothes, 
 // Its strokes' buttons: VR (a hand's trigger paints, its grip erases, B/Y undoes; true: eaten) and flat (+attack).
 [[nodiscard]] bool studioButton(int hand, int button, bool down);
 [[nodiscard]] bool studioAttack(bool down);
+// clothhue2: the studio's lineup of player bodies (Type: Player Body): added to the frame's entities (VR_AddMpAvatars),
+// and a figure's colour (hue degrees, saturation, lightness: the first yours, the others red, blue, green, yellow).
+void               studioAddEntities();
+[[nodiscard]] bool studioBodyColour(const struct entity_s* e, float hsl[3]);
 
 } // namespace qvr::humlook

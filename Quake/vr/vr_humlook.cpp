@@ -577,9 +577,26 @@ constexpr const char* bodySkins = "progs/vrbody";
             s.texels[static_cast<za::SizeT>(y * hw + x)] = static_cast<unsigned char>(clothes >= 2 ? first : other);
         }
     }
+    // (clothhue2: its colours at the mask's size, the Texture Studio's flat view: each 2 x 2's first texel)
+    s.colour.clear();
+    s.colour.resize(static_cast<za::SizeT>(hw * hh * 3), 0);
+    for (int t = 0; t < hw * hh; t++)
+    {
+        const byte* p = data + (static_cast<za::SizeT>((t / hw) * 2) * static_cast<za::SizeT>(w) +
+                                static_cast<za::SizeT>((t % hw) * 2)) *
+                                   4;
+        for (int k = 0; k < 3; k++)
+        {
+            s.colour[static_cast<za::SizeT>(t * 3 + k)] = p[k];
+        }
+    }
     Hunk_FreeToLowMark(mark);
-    s.paint.clear();
-    s.paint.resize(static_cast<za::SizeT>(hw * hh), 0);
+    // (clothhue2: its texels painted in the masks' file kept, if of this size: the Texture Studio's Player Body)
+    if (s.paint.size() != static_cast<za::SizeT>(hw * hh))
+    {
+        s.paint.clear();
+        s.paint.resize(static_cast<za::SizeT>(hw * hh), 0);
+    }
     markNearFlesh(s, maskSet);
     return true;
 }
@@ -1484,6 +1501,17 @@ za::Vector<Skin>& allSkins()
     return skins;
 }
 
+Skin* playerSkin(int skin)
+{
+    ensureLoaded();
+    Skin& s = addSkin(bodySkins, za::clamp(skin, 0, 15), keyPlayer);
+    if (!s.read)
+    {
+        (void)readTexels(s);
+    }
+    return s.texels.empty() ? nullptr : &s;
+}
+
 void reload()
 {
     loadTable();
@@ -1541,7 +1569,24 @@ bool saveMasks()
     out += va("\nfleshnear %g %d\n", maskSet.nearShare, maskSet.nearRadius);
     for (int key = 0; key < numKeys; key++)
     {
-        for (int klass = ClassClothes; klass <= ClassPack; klass++)
+        // (clothhue2: the player key's rows only when they differ from the built-in ones, rows 1 and 6: a file saved
+        // without them reads the same, and his file stays as it was)
+        if (key == keyPlayer && []
+        {
+            for (int r = 0; r < 16; r++)
+            {
+                if (maskSet.rows[keyPlayer][r] != ((r == 1 || r == 6) ? ClassClothes : ClassNone))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }())
+        {
+            continue;
+        }
+        for (int klass = key == keyPlayer ? ClassNone : ClassClothes; klass <= ClassPack;
+             klass++) // (the player's none too: rows 1, 6 default clothes)
         {
             q_snprintf(line, sizeof(line), "rows %-8s %-7s", keyNames[key], classNames[klass]);
             bool any = false;
@@ -1868,6 +1913,7 @@ bool playerRows(const entity_t* e, const float rgb[3], const float hsl[3], float
     rows[3][0] = static_cast<float>(1 + first);
     rows[3][1] = static_cast<float>(s->w);
     rows[3][2] = static_cast<float>(s->h);
+    rows[3][3] = studioOverlay() ? 1.f : 0.f; // (the Texture Studio's Show the Masks: clothhue2)
     return true;
 }
 

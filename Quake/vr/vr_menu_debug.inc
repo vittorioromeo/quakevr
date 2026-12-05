@@ -2727,10 +2727,18 @@ za::Vector<Item> pageTextureStudio()
                {2.f, "Knight"},
                {3.f, "Death Knight"},
                {4.f, "Death Guard (AD)"},
-               {5.f, "Crossbow Knight (AD)"}})
+               {5.f, "Crossbow Knight (AD)"},
+               {6.f, "Player Body"}})
             .help("vr_humstudio_kind: the row of the table edited, and whose mask the palette rows below edit. AD's death "
                   "guard and crossbow knight need AD's data (without it they line up as knights); as shipped they keep "
-                  "AD's skins (no rows of theirs): give a row a strength and pick their palette rows to dye them."),
+                  "AD's skins (no rows of theirs): give a row a strength and pick their palette rows to dye them. Player "
+                  "Body: Quake VR's body, its clothes' mask (the shirt and trousers dyed in each player's colour): Line Up "
+                  "shows five, the first in your Player Effects Colour below, then red, blue, green, yellow; paint and "
+                  "save its mask as the others'. Its colours have no table row (the Colour sliders do nothing)."),
+        slider("Player Body Skin", vr_humstudio_bodyskin, 0.f, 15.f, 1.f, "%.0f")
+            .help("vr_humstudio_bodyskin: the player body's skin lined up and painted (0 bare, 1-3 wounded, 4-7 green "
+                  "armour, 8-11 yellow, 12-15 red: Quake VR's body skins). Each skin has its own painted texels."),
+        playerColourRow(), // (clothhue2: the Player Body lineup's first figure wears it, live)
         cycle("Weapon Category",
               vr_humstudio_cat,
               {{1.f, "Explosive"},

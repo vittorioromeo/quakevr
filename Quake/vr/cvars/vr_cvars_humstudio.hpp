@@ -9,6 +9,7 @@ namespace qvr
 {
 
 extern cvar_t vr_humstudio_kind;
+extern cvar_t vr_humstudio_bodyskin;
 extern cvar_t vr_humstudio_cat;
 extern cvar_t vr_humstudio_part;
 extern cvar_t vr_humstudio_r;

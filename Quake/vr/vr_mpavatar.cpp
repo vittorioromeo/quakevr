@@ -45,6 +45,7 @@
 #include "vr_agarmor.hpp"
 #include "vr_avatar.hpp"
 #include "vr_caldemo.hpp"
+#include "vr_humlook.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -3590,5 +3591,6 @@ bool ownCalibrationIs(const Calibration& c)
 extern "C" void VR_AddMpAvatars(void)
 {
     qvr::mpavatar::addEntities();
-    qvr::caldemo::addEntities(); // (the calibration's demonstration figure: vr_caldemo.cpp)
+    qvr::caldemo::addEntities();       // (the calibration's demonstration figure: vr_caldemo.cpp)
+    qvr::humlook::studioAddEntities(); // (the Texture Studio's lineup of player bodies: vr_humstudio.cpp)
 }
