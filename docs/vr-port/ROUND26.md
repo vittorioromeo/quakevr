@@ -25046,3 +25046,34 @@ Every change is behaviour-identical: the same functions moved to one place, the 
 ## visorsize (agent/visorsize)
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
+
+## emberflick: embers flicker and twinkle like hot sparks as they rise (branch agent/emberflick, 2026-12-05)
+
+Follows ambfx's open item (the particle system had no per-particle flicker).
+- **How** (no per-frame CPU work beyond one branch a particle): `Particle::flicker`, a byte in the struct's padding after
+  `turb` (the struct's size unchanged): the particle's share of the flicker's depth in 255ths, 0 steady. Embers (vr_amb_fx
+  ember(): lava, torches' flames, burning bodies) get 150..255 from their death time (the random stream untouched: the
+  same embers as before). fillInstances writes it into the instance's spare `pad` (flags.w) as -(depth + a phase 0..1
+  from `die`); every other particle keeps 0 there as before (flags.w > 0.5, PARTICLE_PLAIN's retro-texture skip, is
+  unused and never negative). The particles' vertex shader, for flags.w < 0 only: three waves at 1, 2.75 and 4.25x a
+  clock, each at the particle's own phase, n round 0.5, brightness x mix(1, 3.4 n^2, depth) (mean ~1: dips and brief pops
+  to ~2.4x at the default). The clock (uniform 99, vec2: cycles, depth; particles::flicker()): cl.time x the rate,
+  wrapped every 4096 cycles where every wave is whole (seamless); still while paused; the same in both eyes and under
+  multiview. Plain GLSL (floor, fract, sin): GLES-safe.
+- **Tunables** (Debug > Tunables > Graphics > Ambient > Embers): Flicker (vr_amb_ember_flicker, On), Flicker: Rate
+  (vr_amb_ember_flicker_rate 3 /s), Flicker: Depth (vr_amb_ember_flicker_depth 0.6). Toggle, rate and depth act at once
+  on the embers already alive (a uniform). Look choice: fast, irregular, never fully dark at 0.6 (0.4x..2.4x), so an
+  ember reads as a hot spark rather than a blinking light.
+- **Proof**: vr_amb_fx_test now also checks the flicker in every scene (only embers flicker, the scene's other particles
+  steady, the depth follows the toggle): 32 passed, 0 failed plain, under vr_stereo_single 1 and under -glescompat
+  -glesclipcontrol; the scenes' hashes as before (e1m7 b3b4d09e29b4553e, e1m1 1b738138eb9e7048, e1m4 4856c73cd553605b).
+  Shots (one run, the game paused so every particle is still: flicker off, on, off again; scratch/emberflick_shots3.sh)
+  in C:/OHWorkspace/qvr-kit/review/emberflick/ (off | on | difference x4): e1m7 VR off vs off 0 px differ, off vs on
+  0.84% of the pixels (only the embers, max 36/255); e1m1 steam and drips with embers Off: flicker on vs off 0 px differ
+  (the other particles unchanged). Flat-screen: pause does not hold the view still there (13% differs off vs off), so its
+  pair is for the eye only. tunables_test 3/0 and 15/0 (stages); menu_paths.txt regenerated (3 rows).
+- **Cost**: not timed on the real clock (his game was running: low-impact mode; --exclusive waits for it to close). By
+  construction: CPU one branch a particle in fillInstances (a floor for embers); GPU three sin()s a vertex for flickering
+  particles only (6 vertices an ember; ~250 embers alive on e1m7 at High) and one branch for the rest: far under the
+  timer's resolution next to the vr particles pass it is in (0.03 ms on e1m7, ambfx).
+- **Open**: the rate and depth were chosen from still shots: his VR check (checklist line) should set them.
