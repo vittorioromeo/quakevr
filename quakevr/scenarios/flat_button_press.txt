@@ -1,0 +1,9 @@
+# flat_button_press: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# e1m1's first wall button ahead (the one vr_flatpress_test presses first), a free hand reaching for it as you look at it
+# from near and walk in (vr_flatpress.cpp, vr_flathand.cpp; ROUND26.md, "flathandpress").
+title Flat-screen button press: e1m1's first wall button ahead
+map e1m1
+start 20 576 24 180
+god
+give "Shotgun" main
+hint Play with -flatscreenmode. Look at the red button from a step or two away: your free hand reaches out to it, palm open, and walking in presses it with that hand. With the shotgun in both hands the left hand lets go of it, presses, and takes the grip again after.

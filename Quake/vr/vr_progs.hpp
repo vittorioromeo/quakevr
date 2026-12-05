@@ -118,7 +118,9 @@ struct Bindings
     func_t Stamina_On{0}; // (staminaOn, staminaEffort: VR_Stamina_On, VR_Stamina_Effort)
     func_t Stamina_Effort{0};
     func_t WaterClimb_Climbed{0}; // a player climbed out of the water by hand (QC VR_WaterClimb_Climbed: the feel, the print)
-    func_t Grapple_Taut{0}; // a grapple's rope went taut holding a player (QC VR_Grapple_Taut: the twang, the jolt)
+    func_t Grapple_Taut{0};     // a grapple's rope went taut holding a player (QC VR_Grapple_Taut: the twang, the jolt)
+    func_t Button_Handtouch{0}; // a wall button a hand presses (QC button_handtouch: func_button without health)
+    func_t Button_Pressable{0}; // whether a button may be pressed now (QC VR_Button_Pressable: at rest, enabled)
     // The monster grab's QC (vr_foegrab.cpp's callQc and head zone), resolved here, not by name per call.
     struct FoeGrab
     {
@@ -524,6 +526,10 @@ void waterClimbed(edict_t* p, int hand, float top, float rise);
 // `p` held by hook `h`'s rope, gone taut as he went away from it at `speed` (pmove::grappleStep): QC
 // VR_Grapple_Taut(h, hand, speed), self `p`.
 void grappleTaut(edict_t* p, edict_t* h, int hand, float speed);
+// Whether `e` is a wall button a hand presses (its .handtouch QC's button_handtouch: a func_button that is not shot)
+// and may be pressed now (VR_Button_Pressable: at rest, enabled), on the server's VM (flathandpress: vr_flatpress.cpp).
+[[nodiscard]] bool handButton(edict_t* e);
+[[nodiscard]] bool buttonPressable(edict_t* e);
 
 // A QC global vector's value, by its name, from the loaded progs (the current VM's): false, `out` untouched, when there
 // is none. For the engine's reads of QC constants it must not copy (design review 10: vr_agpose.cpp's qcConstants[]).

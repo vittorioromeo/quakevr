@@ -70,6 +70,7 @@
 #include "tunables/vr_tunables_misc_v.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatfgrab.hpp"
+#include "vr_flathand.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatattach.hpp"
 #include "vr_flatprocreload.hpp"
@@ -1650,7 +1651,8 @@ bool aiming()
         // (Nor a free hand that holds something, a prop, an item: the gun is one-handed, flatplay::holdsThing;
         // canGrab's held::handEmpty already says so for the hold itself.)
         return th().aimTransition[holding] >= 0.5f && !flatplay::punching(other) && !flatplay::shoving(other) &&
-               !flatfgrab::busy(other) && !(flatplay::active() && flatplay::holdsThing(other));
+               !flatfgrab::busy(other) && !flathand::busy(other) && // (flathandpress: pointing, pressing)
+               !(flatplay::active() && flatplay::holdsThing(other));
     };
     return hotspotAims(HAND_OFF) || hotspotAims(HAND_MAIN) || freeAims(HAND_OFF) || freeAims(HAND_MAIN);
 }

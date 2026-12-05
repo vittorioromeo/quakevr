@@ -136,6 +136,7 @@
 #include "vr_holstersetup.hpp"
 #include "vr_hotblade.hpp"
 #include "vr_goresound.hpp"
+#include "vr_grasssound.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_meleehud.hpp"
@@ -151,6 +152,7 @@
 #include "vr_ragtool.hpp"
 #include "vr_deathstudio.hpp"
 #include "vr_flatattach.hpp"
+#include "vr_flatpress.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
@@ -370,12 +372,22 @@ namespace
         pointed.gripValue      = za::fmax(pointed.gripValue, pointShare);
         pointed.triggerValue *= 1.f - pointShare;
         pointed.triggerTouch = pointed.triggerTouch && pointShare <= 0.f;
-        const HandInput& in  = pointShare > 0.f ? pointed : chosen;
+        // (flathandpress: the hand reaching for a wall button, its palm open to it: vr_flatpress.cpp.)
+        const float pressOpen = flatplay::active() && !holder && !(flatSlot >= 0 && flatSlot != weapons::fistSlot())
+                                    ? flatpress::openShare(hand)
+                                    : 0.f;
+        HandInput   opened    = pointShare > 0.f ? pointed : chosen;
+        opened.gripValue *= 1.f - pressOpen;
+        opened.triggerValue *= 1.f - pressOpen;
+        opened.thumbTouch   = opened.thumbTouch && pressOpen < 0.5f;
+        opened.triggerTouch = opened.triggerTouch && pressOpen < 0.5f;
+        const HandInput& in = pressOpen > 0.f ? opened : pointShare > 0.f ? pointed : chosen;
         // Holding something (the index finger closes with the grip, the trigger or not): the other hand's weapon, a
         // prop, the torch, a body (an enemy, a limb, a tug's weapon: holdsBody).
-        const bool holdsOther = posingHotspot ? !holder
-                                              : twohand::drawnHelping(hand) || held::heldEntity(hand) != 0 ||
-                                                    flashlight::holds(hand) || holdsBody(hand) || roundShare > 0.f;
+        const bool holdsOther = posingHotspot
+                                    ? !holder
+                                    : (twohand::drawnHelping(hand) && pressOpen < 0.5f) || held::heldEntity(hand) != 0 ||
+                                          flashlight::holds(hand) || holdsBody(hand) || roundShare > 0.f;
         // (Flatscreen swimming, an empty hand: open for the stroke, its fingers together and the palm cupped, the thumb
         // along the index: vr_flat_swim_cup's curl, its share of the stroke; vr_flatswim.cpp.)
         const float swimOpen = flatplay::active() && !holder && !flatGrips ? flatswim::openShare(hand) : 0.f;
@@ -7974,6 +7986,7 @@ extern "C" void VR_SetupViewEntities()
         flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
+        grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
     }
 
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.

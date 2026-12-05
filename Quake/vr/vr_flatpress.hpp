@@ -1,0 +1,48 @@
+// vr_flatpress.hpp -- flatscreen play: a free hand reaches for a wall button (flathandpress; his words 2026-12-05: "when
+// the player has one free hand or is holding a single weapon with two hands and they're looking at a button and near it,
+// the free hand or off hand will automatically (smoothly and quickly) point towards the button with an open palm and goes
+// forward a bit so that as the player moves towards the button the hand will physically press it").
+//
+// A button a hand presses (a func_button that is not shot: QC's button_handtouch, VR_Button_Pressable at rest) whose
+// nearest point is within vr_flat_press_dist of the eye and whose middle is within vr_flat_press_cone of the view's middle
+// (kept vr_flat_press_keep_* further once it has it), seen from the eye, takes the hand vr_flathand.cpp gives
+// (flathand::User::Button: the main hand free, else the off hand, else a two-handed grip's hand, which lets go of it).
+// That hand eases out (vr_flat_press_in_time) towards the button's face nearest its shoulder, as far as
+// vr_flat_press_reach of the arm, its palm open and turned to the face, the fingers up; walking in brings the face to it
+// and the hand's own touch presses the button (the same .handtouch a headset's hand presses through). While the hand is
+// on its way the body's touch does not press it (vr_flat_press_hand_only: vr_physics.cpp touch, claims). Looking away, the
+// button pressed or out of reach: the hand eases back (vr_flat_press_out_time) and a grip's hand takes the grip again.
+//
+// Single player and the host of a game (the server's buttons are read); seat 1's (the keyboard and mouse). Never in a
+// headset. vr_flatpress_report (Debug > Reports) prints it; vr_flatpress_test is its test (e1m1).
+#pragma once
+
+#include "vr_hands.hpp"
+#include <glm/vec3.hpp>
+
+namespace qvr::flatpress
+{
+
+// vr_flatpress_report, vr_flatpress_test.
+void init();
+
+// Once a frame from flatplay::frame: the test's step.
+void frame();
+
+// After the other flat poses (flatplay's pose chain, after the world panels' pointing hand): the button looked at
+// found, the hand taken or given back, and its pose blended in by its share. `aim`: the view's angles.
+void apply(hands::State& s, const glm::vec3& aim);
+
+// How open hand `h` is held by the reach, 0..1 (vr_view.cpp's finger curls; flatplay::fistShare opens the guard's fist).
+[[nodiscard]] float openShare(int h);
+
+// Whether the body of player edict `playerNum` touching button edict `buttonNum` must not press it: a hand reaches for
+// it (vr_flat_press_hand_only). The server's touch (vr_physics.cpp).
+[[nodiscard]] bool claims(int playerNum, int buttonNum);
+
+// The server's touch (vr_physics.cpp): whether button edict `buttonNum` is watched (reached for, or the test's), and
+// that a touch by hand `hand` (2: the body's) fired it.
+[[nodiscard]] bool watched(int buttonNum);
+void               fired(int buttonNum, int hand);
+
+} // namespace qvr::flatpress

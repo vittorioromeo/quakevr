@@ -48,4 +48,9 @@ void apply(hands::State& s, const glm::vec3& aim);
 // columns), the turn slerped: the flat poses' blend (the grab's, the carry's, the world menu panels' pointing hand).
 void blendHand(hands::State& s, int h, const glm::vec3& pos, const glm::mat3& axes, float share);
 
+// Hand axes (world: forward, left, up as columns) with hand `h`'s palm normal along `palm` and its fingers along
+// `fingers` (both unit, at right angles), as its jointed model is drawn (grip::handFrame). The grab's palm pose's, the
+// button press's (vr_flatpress.cpp).
+[[nodiscard]] glm::mat3 palmAxes(int h, const glm::vec3& palm, const glm::vec3& fingers);
+
 } // namespace qvr::flatfgrab

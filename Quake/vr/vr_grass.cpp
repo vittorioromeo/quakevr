@@ -2,6 +2,7 @@
 
 #include "vr_grass.hpp"
 #include "vr_grassbend.hpp"
+#include "vr_grassburn.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -35,6 +36,7 @@
 #include "render.h"
 #include "sys.h"
 
+#include "cvars/vr_cvars_grass.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "vr_api_render.h"
@@ -168,6 +170,8 @@ struct alignas(16) GrassUbo
     glm::vec4 params4{0.f}; // x: crushed blade's angle (radians, 0 off), y: the bend's share at the root, zw: 0
     glm::vec4 map0{0.f};    // the bend map (vr_grassbend.cpp): x: texel size, y: texels across, zw: its centre cell
     glm::vec4 map1{0.f};    // x, y: its bends fade out between these distances from its centre, z: spring, w: shown
+    glm::vec4 burn0{0.f};   // the burn map (vr_grassburn.cpp uniform0): x: units across, y: live (2 shown), zw: window
+    glm::vec4 burn1{0.f};   // x: a burnt blade's height share, y: darkness, z: lean (radians), w: stillness
     glm::vec4 dlightPosRad[GRASS_MAX_DLIGHTS]{};
     glm::vec4 dlightColor[GRASS_MAX_DLIGHTS]{};  // w: the share its shadow lets through
     glm::vec4 dlightSpot[GRASS_MAX_DLIGHTS]{};   // gpulight_t's spot (VR_DlightShadow; zero: a point light)
@@ -896,6 +900,12 @@ struct GrassIndex
 
 // seat-shared: the world's grass faces, as the grass geometry.
 GrassIndex grassIndex;
+
+// A chunk with grass faces this build (the burn map keeps burns only there: vr_grassburn.cpp).
+[[nodiscard]] bool hasGrassChunk(const int cx, const int cy)
+{
+    return grassIndex.chunkFaces.find(ChunkKey{cx, cy}) != grassIndex.chunkFaces.end();
+}
 
 
 // A blade as grown, with its face's surface and texture (the build's counts, vr_grass_test's checks).
@@ -2182,6 +2192,10 @@ void updateFrameUbo()
     const glm::vec2 fade     = bendmap::fadeSpan();
     ubo.map0                 = bendmap::uniform0();
     ubo.map1                 = glm::vec4{fade.x, fade.y, spring, vr_grass_map_show.value != 0.f ? 1.f : 0.f};
+    // The burn map (grassburn): the flames seen, lava edges, regrowth, its window round you sent
+    burnmap::frame(camPos, now);
+    ubo.burn0 = burnmap::uniform0();
+    ubo.burn1 = burnmap::uniform1();
 
     // Collect up to GRASS_MAX_DLIGHTS nearest active dynamic lights for live grass illumination
     int dlCount = 0;
@@ -2506,6 +2520,22 @@ void info_f()
             b.uploadBytes,
             b.clearedTexels,
             b.splatMs);
+    }
+    {
+        const burnmap::Stats& u = burnmap::stats();
+        Con_Printf(
+            "vr_grass_info: burn map %u chunks (%u with lava edges), %u cells burnt (%u by lava, scanned in "
+            "%.2f ms), %.2f MB; %u blasts and %u flame burns this map; %u tiles sent last frame (%u in all)\n",
+            u.chunks,
+            u.fixedChunks,
+            u.burntCells,
+            u.lavaCells,
+            u.lavaMs,
+            static_cast<double>(burnmap::bytes()) / (1024.0 * 1024.0),
+            u.blasts,
+            u.flames,
+            u.uploads,
+            u.uploadsTotal);
     }
     for (const MatchedTexture& m : state.matchedTextures)
     {
@@ -4546,6 +4576,7 @@ void testFrame()
 {
     marksTestFrame();
     streamTestFrame();
+    burnmap::testFrame();
     if (grassTest.kind == TestKind::None)
     {
         return;
@@ -4846,6 +4877,8 @@ void init()
     Cmd_AddCommand("vr_grass_marks_reload", marksReload_f); // quakevr/grass_textures.txt read again
     Cmd_AddCommand("vr_grass_marks_test", marksTest_f);     // vr_grass_marks_test [verify]
     Cmd_AddCommand("vr_grass_stream_test", streamTest_f);   // vr_grass_stream_test [map] [speed]
+    burnmap::init();
+    burnmap::setChunkTest(&hasGrassChunk); // (burns kept only where grass grows)
 }
 
 void prepare()
@@ -4878,6 +4911,7 @@ void shutdown()
     state.builtDensity  = -1.f;
     state.impulseCount  = 0;
     bendmap::release();
+    burnmap::release();
 }
 
 namespace
@@ -4894,6 +4928,78 @@ void clientReset()
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
+
+float densityAt(const glm::vec3& p, const float above)
+{
+    if (vr_grass.value == 0.f || !cl.worldmodel || grassIndex.faces.empty())
+    {
+        return 0.f;
+    }
+    const auto it = grassIndex.chunkFaces.find(chunkOf(p.x, p.y));
+    if (it == grassIndex.chunkFaces.end())
+    {
+        return 0.f;
+    }
+    float most = 0.f;
+    for (const za::U32 fi : it->second)
+    {
+        const GrassFace& f = grassIndex.faces[fi];
+        if (f.n.z <= 0.f || p.x < f.lo.x - 4.f || p.x > f.hi.x + 4.f || p.y < f.lo.y - 4.f || p.y > f.hi.y + 4.f ||
+            f.kindIdx < 0 || static_cast<za::SizeT>(f.kindIdx) >= state.kinds.size())
+        {
+            continue;
+        }
+        const glm::vec3 floor{p.x, p.y, (glm::dot(f.n, f.poly[0]) - f.n.x * p.x - f.n.y * p.y) / f.n.z};
+        const float     up = p.z - floor.z;
+        if (up < -6.f || up > above || !insidePoly(f.poly, f.n, floor, 4.f))
+        {
+            continue;
+        }
+        const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+        // (turf only: a tiled floor's few grout weeds are not grass to walk through)
+        if (f.kind == SurfaceKind::LandGrass)
+        {
+            const float band = kindBand(tk);
+            most             = za::max(most, tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f));
+        }
+    }
+    if (most > 0.f)
+    {
+        // (under water: kelp, not grass; the water's own sounds)
+        vec3_t    at{p.x, p.y, p.z + 2.f};
+        const int contents = Mod_PointInLeaf(at, cl.worldmodel)->contents;
+        if (contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA)
+        {
+            return 0.f;
+        }
+    }
+    return za::clamp(most, 0.f, 4.f);
+}
+
+bool landSpot(glm::vec3& out)
+{
+    float best = 0.f;
+    for (const GrassFace& f : grassIndex.faces)
+    {
+        const float area = (f.hi.x - f.lo.x) * (f.hi.y - f.lo.y);
+        if (f.kind != SurfaceKind::LandGrass || f.n.z < 0.95f || area <= best || f.poly.empty())
+        {
+            continue;
+        }
+        glm::vec3 c{0.f};
+        for (const glm::vec3& v : f.poly)
+        {
+            c += v;
+        }
+        c /= static_cast<float>(f.poly.size());
+        if (densityAt(c + glm::vec3{0.f, 0.f, 1.f}, 8.f) > 0.f)
+        {
+            best = area;
+            out  = c;
+        }
+    }
+    return best > 0.f;
+}
 
 void addImpulse(const glm::vec3& pos, float radius, float strength)
 {
@@ -4943,6 +5049,7 @@ void draw()
         {
             bendmap::release();
         }
+        burnmap::release(); // (its burns kept)
         return;
     }
     // Single-pass stereo: the multiview pass draws only the ported passes (STEREO.md); the grass is drawn in each
@@ -4997,6 +5104,10 @@ void draw()
     if (bendmap::texture() != 0)
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, bendmap::texture()); // (GrassBendMap)
+    }
+    if (burnmap::texture() != 0)
+    {
+        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, burnmap::texture()); // (GrassBurnMap)
     }
     if (lighting::shadowAtlasTexture() != 0)
     {
@@ -5184,6 +5295,32 @@ const char* marksPageLine(const int line)
                   k->mask.share * 100.f);
     }
     return va("File: %s, %d marks%s", marksName(), markCount(), a.saved ? "" : " (NOT written)");
+}
+
+bool ready()
+{
+    return vr_grass.value != 0.f && cl.worldmodel && state.builtModel == cl.worldmodel && state.liveBlades > 0;
+}
+
+bool landSample(glm::vec3& out)
+{
+    ensureWhole(); // (the samples: the whole map grown on the CPU once a build)
+    out = state.sampleLandPos;
+    return state.hasLandSample;
+}
+
+void probeStart(const int draws)
+{
+    state.probeFrames  = za::max(1, draws);
+    state.probePrint   = false;
+    state.probeSamples = 0;
+    state.probeDraws   = 0;
+}
+
+bool probeResult(unsigned long long& samples)
+{
+    samples = state.probeSamples;
+    return state.probeFrames == 0 && state.probeDraws > 0;
 }
 
 } // namespace qvr::grass

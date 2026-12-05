@@ -258,9 +258,12 @@ void CL_ParseTEnt (void)
 		dl->radius = 350;
 		dl->die = cl.time + 0.5;
 		dl->decay = 300;
-		VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl); // QVR
-		CL_SeatHazeTE (pos, 1.f); // QVR: heat haze (vr/vr_haze.cpp)
-		VR_GrassImpulse (pos, 180.f, 1.8f); // QVR: grass blast shockwave (vr/vr_grass.cpp)
+		// QVR BEGIN: the explosion's light tuned, its heat haze, the grass's blast ring and burn
+		VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl);
+		CL_SeatHazeTE (pos, 1.f); // heat haze (vr/vr_haze.cpp)
+		VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
+		VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
+		// QVR END
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
 
@@ -320,9 +323,12 @@ void CL_ParseTEnt (void)
 		dl->radius = 350;
 		dl->die = cl.time + 0.5;
 		dl->decay = 300;
-		VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl); // QVR
-		CL_SeatHazeTE (pos, 1.f); // QVR: heat haze (vr/vr_haze.cpp)
-		VR_GrassImpulse (pos, 180.f, 1.8f); // QVR: grass blast shockwave (vr/vr_grass.cpp)
+		// QVR BEGIN: the explosion's light tuned, its heat haze, the grass's blast ring and burn
+		VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl);
+		CL_SeatHazeTE (pos, 1.f); // heat haze (vr/vr_haze.cpp)
+		VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
+		VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
+		// QVR END
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
 

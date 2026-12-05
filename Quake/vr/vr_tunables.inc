@@ -2144,6 +2144,31 @@ QVR_TUNABLE(vr_flat_wuipoint_rest_down, "0.85") // ... below its shoulder, a sha
 QVR_TUNABLE(vr_flat_wuipoint_rest_pitch, "70") // degrees its fingers point down from level
 QVR_TUNABLE(vr_flat_wuipoint_rest_yaw, "0") // degrees it turns in towards the middle (mirrored for the right hand)
 QVR_TUNABLE(vr_flat_wuipoint_rest_roll, "0") // degrees it rolls its palm in towards the body (mirrored for the right hand)
+QVR_TUNABLE(vr_flat_wuipoint_off, "1") // 1: the main hand busy, the off hand points at a world menu panel (flathandpress); 0: the main hand only
+QVR_TUNABLE(vr_flat_wuipoint_2h, "1") // 1: a weapon held in both hands, its grip's hand lets go of it and points (flathandpress); 0 not
+// Flatscreen > Button Press (vr_flatpress.cpp; flathandpress, his words 2026-12-05: "when the player has one free hand or is
+// holding a single weapon with two hands and they're looking at a button and near it, the free hand or off hand will
+// automatically (smoothly and quickly) point towards the button with an open palm and goes forward a bit so that as the
+// player moves towards the button the hand will physically press it"). The hand: vr_flathand.cpp's pick.
+QVR_TUNABLE(vr_flat_press, "1") // 1: a free hand reaches for a wall button looked at nearby, open palm to it, and presses it as you walk in; 0 off
+QVR_TUNABLE(vr_flat_press_dist, "72") // units: from the eye to the button's nearest point, at most
+QVR_TUNABLE(vr_flat_press_cone, "30") // degrees off the view's middle the button's middle may be
+QVR_TUNABLE(vr_flat_press_keep_dist, "16") // units more the reach keeps a button it has (hysteresis)
+QVR_TUNABLE(vr_flat_press_keep_cone, "12") // degrees more the reach keeps a button it has (hysteresis)
+QVR_TUNABLE(vr_flat_press_in_time, "0.15") // seconds the hand takes out to the button
+QVR_TUNABLE(vr_flat_press_out_time, "0.25") // seconds it takes back
+QVR_TUNABLE(vr_flat_press_reach, "0.95") // the hand out from its shoulder towards the button at most, a share of the arm's reach
+QVR_TUNABLE(vr_flat_press_push, "2") // units the hand may go past the button's face (so that it touches it)
+QVR_TUNABLE(vr_flat_press_fwd, "0") // units the hand's place moves forward (along the view) off the pose
+QVR_TUNABLE(vr_flat_press_right, "0") // units it moves to its own side
+QVR_TUNABLE(vr_flat_press_up, "0") // units it moves up
+QVR_TUNABLE(vr_flat_press_pitch, "0") // degrees the fingers tip forward towards the button from straight up
+QVR_TUNABLE(vr_flat_press_yaw, "0") // degrees the palm turns out off facing the button (mirrored for the left hand)
+QVR_TUNABLE(vr_flat_press_roll, "15") // degrees the fingers lean out about the palm's normal (mirrored for the left hand)
+QVR_TUNABLE(vr_flat_press_open, "1") // how open the hand is, 0..1 (1: the fingers straight)
+QVR_TUNABLE(vr_flat_press_off, "1") // 1: the main hand busy, the off hand presses; 0: the main hand only
+QVR_TUNABLE(vr_flat_press_2h, "1") // 1: a weapon held in both hands, its grip's hand lets go of it and presses; 0 not
+QVR_TUNABLE(vr_flat_press_hand_only, "1") // 1: a button a hand reaches for is pressed by the hand alone (the body's touch waits); 0: the body's touch too
 // Flatscreen > Front Kick (vr_flatkick.cpp, the game's VR_FlatKick in vr_melee_bash.cpp; flatkick, his words 2026-12-01:
 // "Make every aspect of the feature customizable/tunable, including timing for the various parts of the animation and
 // the effect on the camera and other limbs"). The parts' times and curves, the leg, the trunk, the hands, the view, the
@@ -3588,3 +3613,30 @@ QVR_TUNABLE(vr_grass_grout_band, "0.275") // the height band counted as grout: 0
 QVR_TUNABLE(vr_grass_grout_cross, "3") // weeds near where grout lines cross, times (more at the corners of tiles)
 QVR_TUNABLE(vr_grass_grout_auto, "0.55") // a texture's grout grid score (0..1: long straight lines both ways) from which it grows grout weeds unmarked (above 1: only marked ones)
 QVR_TUNABLE(vr_grass_texel, "0.4") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)
+QVR_TUNABLE(vr_grass_burn_blast, "72") // units: the circle of grass a rocket's or grenade's explosion burns (smaller the higher over the floor it was; 0 none)
+QVR_TUNABLE(vr_grass_burn_flame, "14") // units: the circle a flame on the floor burns (a burning body's, a fireball's; times its size; 0 none)
+QVR_TUNABLE(vr_grass_burn_lava, "24") // units: grass this near a lava pool's edge is burnt (0 none)
+QVR_TUNABLE(vr_grass_burn_height, "0.4") // a fully burnt blade's height, times its own
+QVR_TUNABLE(vr_grass_burn_dark, "1") // how scorched and charred burnt grass looks (0: its own colour)
+QVR_TUNABLE(vr_grass_burn_lean, "50") // degrees: burnt grass pressed down this much more
+QVR_TUNABLE(vr_grass_burn_still, "0.85") // the share of the wind and bending burnt grass loses (1: none moves it)
+QVR_TUNABLE(vr_grass_burn_regrow, "0") // s: burnt grass grows back fully in this time (0: never; lava edges never)
+QVR_TUNABLE(vr_grass_sound_volume, "1") // grasssound (his words 2026-12-05: "subtle sounds when crushing grass and moving through it"; vr_grasssound.cpp): every grass sound, times this (vr_grass_sound 0: none)
+QVR_TUNABLE(vr_grass_sound_player, "1") // your feet and body moving through grass rustle (0: not)
+QVR_TUNABLE(vr_grass_sound_hands, "1") // your hands brushing through the blades rustle (0: not)
+QVR_TUNABLE(vr_grass_sound_others, "1") // monsters, other players, props and bodies moving through grass rustle (0: not)
+QVR_TUNABLE(vr_grass_sound_crush, "1") // something landing on grass, or you lying down on it: a soft crush (0: none)
+QVR_TUNABLE(vr_grass_sound_walk_vol, "0.05") // a rustle's volume at the walking speed or slower (times how much grass is there)
+QVR_TUNABLE(vr_grass_sound_run_vol, "0.18") // ... at the running speed or faster (your steps at a run: about 0.3)
+QVR_TUNABLE(vr_grass_sound_walk_speed, "60") // units/s: this slow or slower, the walking volume
+QVR_TUNABLE(vr_grass_sound_run_speed, "320") // units/s: this fast or faster, the running volume
+QVR_TUNABLE(vr_grass_sound_min_speed, "30") // units/s: anything slower through the grass is silent (standing, shifting your weight)
+QVR_TUNABLE(vr_grass_sound_stride, "44") // units moved through grass for one rustle (a step's length; a big monster's, times its size)
+QVR_TUNABLE(vr_grass_sound_gap, "0.15") // s: one thing rustles at most this often
+QVR_TUNABLE(vr_grass_sound_max, "4") // at most this many grass sounds at once (the nearest kept)
+QVR_TUNABLE(vr_grass_sound_hand_vol, "0.1") // a hand's rustle at its full speed (times how much grass is there)
+QVR_TUNABLE(vr_grass_sound_hand_speed, "40") // units/s: a hand slower than this through the blades is silent; at four times this, full
+QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the blades for one rustle
+QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
+QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
+QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)

@@ -23421,6 +23421,42 @@ His approved design (brief grassv2, 2026-12-05): A) a bend map, B) streamed gene
   pull-out on the staggering (upright) grunt with the hilt overhead (that drops at once: the hand already at the arm's
   reach). The test's new pieces (crouchTo, the let-down hand, the step-in, Regrab, PullAcross, FallStand, the lift
   measure) are in and build; checks for 94/96/vr_embed_test 23/11 not rerun (only the test file changed).
+## grasssound: rustles moving through grass, a soft crush landing or lying on it (branch agent/grasssound, 2026-12-05)
+
+His words: "Can you add subtle sounds when crushing grass and moving through it?" `Quake/vr/vr_grasssound.cpp` (called
+from the view's effects once a frame, beside goresound), all client side: each client hears what it sees, no network
+traffic (the grass is the client's own and the same for everyone; things are the client's entities and their networked
+moves, you and your hands the client's own).
+- How much grass: `grass::densityAt(p, above)` (vr_grass.cpp, a read-only query on the grass index: the faces over p's
+  chunk, p inside one's polygon and between 6 under and `above` over its plane): its mark's density x its keep x its
+  band's share (e1m3's turf: 0.45); 0 on a bare floor, grout weeds (a tiled floor does not rustle), under water, with
+  grass Off. `grass::landSpot` (the widest flat turf face's middle) is the test's spot.
+- Rustles: you (your feet's move along the floor in the frame, the stick's and the room's, on the ground), each hand
+  (low enough: under vr_grass_blade_max x Grass Height over the turf) and every alias entity (monsters, players, props,
+  gibs, bodies; speed from its last two networked origins): one each `vr_grass_sound_stride` units moved through grass
+  (hands `_hand_stride`; a big thing's stride x its size), at most one per thing each `_gap` s, nothing under
+  `_min_speed` (hands `_hand_speed`). Volume: `_walk_vol` at `_walk_speed` to `_run_vol` at `_run_speed` (hands
+  `_hand_vol`), times the grass's density: e1m3 walking 0.054 at 200 u/s, running 0.08 (your steps there: 0.2 / 0.3).
+- Crushes: you landing (onground again after falling faster than `_crush_speed`), your eyes under `_lie_height` over
+  your feet on grass (once; again after rising 8 over it), an entity's networked fall stopping (its downward speed under
+  0.35 of the last) with its bottom within 4 units of the turf (a scrag swooping low: not), weight by its size (a gib 0.3,
+  a crate 1). Debris from explosions and gibs crunch too (quietly, 0.02-0.05).
+- Playback: `S_StartSoundPitch` on entity 0 (any free channel), attenuation 2 (rustle) / 1.5 (crush), pitch within 0.8 x
+  vr_snd_pitch_jitter, never the same take twice running, at most `_max` (4) at once (a nearer one takes the farthest's
+  place), none past 1000 units.
+- Sounds: synthesised by `Misc/quakevr/make_grass_sounds.py` (rustle1..5: band-passed hiss swelling and dying with tiny
+  high ticks, 0.30-0.40 s, loudest 50 ms -20 dBFS; crush1..4: a crunch, stalk snaps, a low pat, 0.27-0.33 s, -17 dBFS;
+  the monsters' boots are -15), 152 KB in `quakevr/sound/vr/grass/`. Nothing downloaded (SOUNDS_OURS.md, "Grass").
+- Settings: Grass Sounds (vr_grass_sound, Advanced Settings > Graphics > Grass, on); Debug > Tunables > Sound > Grass
+  (volume, per source on/off, the speeds, strides, gap, at once, crush); Debug > Grass > Grass: Print Sound Events
+  (vr_grass_sound_debug: each one with its source, model, place, grass, speed, volume, and the dropped ones).
+- Test: `vr_grass_sound_test [map]` (e1m3): the decisions on their own (walk 3 / run 5 rustles a second, louder running,
+  under your steps, standing and shifting silent, bare floor silent, a hand low 120 u/s rustles, over the tops or
+  resting silent, a grunt walking, a ragdoll, crate and gib falling (the gib softer), a slow settle and a fall on the bare
+  floor silent, Grass Sounds off and grass Off silent), then you walking a second on the grass (+forward: 4 rustles) and
+  standing (0), then a grunt and a crate spawned by you, their events printed (not checked). 23 passed, 0 failed.
+- A first version walked `cl_visedicts` from the view's effects: it crashed reading a -1 pointer (the list at that point
+  holds the view's own models and is last frame's); the entities themselves (`msgtime == cl.mtime[0]`) are read instead.
 ## grassstream: grass grown in chunks round you as you move, no whole-map cap; a bend-map push pile-up fixed (branch agent/grassstream, 2026-12-05)
 
 Phase B of the grassv2 design (streamed generation). Three steps plus a bend-map fix, each its own commit.
@@ -23528,3 +23564,98 @@ His decision (2026-12-05): "Collapse at once".
   collision for the part, a bigger radius, or not making it while the part is inside the level); seed 3's yank; the
   pull across (the body slides 40+ u under a 12 u pull: the hold's full force on a lying body once the 1.5 s pass).
   vr_embed_test 23/11, 94, 96 not rerun on this commit.
+## Flat-screen: a free hand presses wall buttons; one free-hand pick for panels and buttons (branch agent/flathandpress, 2026-12-05)
+
+His words 2026-12-05: in flat-screen, a free hand (or a two-handed weapon's off hand) looking at a button nearby points at
+it with an open palm and goes forward so walking in presses it physically, everything tunable; the world panels' pointing
+hand by the same rule (right first, left if the right is busy, a 2H off hand detaching smoothly).
+
+- **The pick** (`Quake/vr/vr_flathand.cpp`, `flathand::available`): the main (right) hand when free (nothing in it, on no
+  grip, in no flat move: punch, shove, force grab, carry, grenade, attach, proc reload, swap), else the off hand when free,
+  else the hand on the other hand's weapon's two-handed grip (`onGrip`: twohand helping/drawn, flatsight ADS/pin/look, a
+  pole). A user (`User::Panel`, `User::Button`) keeps the hand it took while its pose is on (`Why::Kept`), two users never
+  share one. `flathand::busy(h)` is in `flatplay::freeHandBusy` (flatsight's grip and twohand's `flatLetsGo`), flatsight's
+  `reaching` (the stance look) and twohand's hotspot aim: a grip's hand lets go over the grip's own ease and takes it
+  again when the user lets go; the weapon is one-handed meanwhile, as for E's force grab.
+- **Button press** (`Quake/vr/vr_flatpress.cpp`, after the panels' pose in flatplay's chain; seat 1, single player and the
+  host: the server's buttons are read): a func_button with QC's `button_handtouch` (not a shot one) that
+  `VR_Button_Pressable` says is at rest, nearest point within `vr_flat_press_dist` (72) of the eye, middle within
+  `vr_flat_press_cone` (30 deg) of the view's middle, seen (a trace); kept `_keep_dist` 16 / `_keep_cone` 12 further. The
+  hand eases out over `_in_time` 0.15 s (back `_out_time` 0.25 s) from its shoulder towards the face's point nearest it,
+  as far as `_reach` 0.95 of the arm (or `_push` 2 units past the face), palm into the face, fingers up (`_pitch`, `_yaw`,
+  `_roll` 15, `_fwd/_right/_up` offsets), fingers open by `_open` (vr_view.cpp finger curls; flatplay::fistShare). Walking
+  in, the hand's own touch (vr_physics.cpp handTouch/handTouches) presses it; `_hand_only` 1: the body's fake-hand touch
+  of that button is held back while the hand reaches (`flatpress::claims`). `_off`, `_2h`: the pick's rules. Tunables:
+  Debug > Tunables > Flatscreen > Button Press. Debug > Reports: "Flatscreen Button Press Report" (`vr_flatpress_report`:
+  the reach, the pick, presses with the touch that fired each, the map's hand/shot buttons). `vr_flatplay_debug 1` prints
+  each press's touch.
+- **World panels**: the pointing hand is the pick (`vr_flat_wuipoint_off` 1, `vr_flat_wuipoint_2h` 1); the other hand rests
+  at his side only when free. Unchanged with the right hand free.
+- **Tests**: `Misc/quakevr/flatpress_test.sh <tree> [vr]` (`vr_flatpress_test`, e1m1 then e1m2): flat 22/0: fist (right
+  reaches, fired by hand 1's touch), axe in the right (left reaches, fired by hand 0), shotgun 2H (left lets go, fired by
+  hand 0, back on the grip), never pressed before the touch; e1m2's shot button gets no hand even with the reach widened;
+  VR mock 2/0 (nothing reaches, nothing held back). `vr_worldui_test` (vrtutorial) flat 25/0 (new: axe -> the left hand
+  points 1.4 deg off; shotgun -> the left lets go and points 1.3 deg off, back on the grip after), VR 11/0;
+  tunables_test 15/0. Checklist scene `flat_button_press`.
+- **Survey** (hands picked ad hoc elsewhere; not changed): vr_flatfgrab.cpp:736 (E's grab: canTake main then off, its own
+  onGrip at :157) -> a third user of flathand, so a grab never takes the hand pressing/pointing; vr_flatswim.cpp
+  (`freesHand`: the stroke's free hand) -> flathand::free; vr_flatgrenade.cpp guide hand (`guideShare`, the throw's
+  free hand) -> flathand::available for the guide; vr_climb.cpp:3289 `flatArmedHand` and :4031 `flatMantleHands`
+  (server side, by the weapon fields / handEmpty per hand: both hands, MP clients too) -> leave; vr_climbrope.cpp:978 and
+  vr_foegrab.cpp:3073 (`climb::handFree`, server) -> leave.
+- **Open**: MP clients (not hosting) get no button reach (the buttons are the server's: their body's touch presses as
+  before). A body against a button is within the arm's reach of its face, so holding the body's touch back never leaves
+  a button unpressable; with no free hand (a weapon in each) nothing reaches and the body presses as before.
+## grassburn: fire burns the grass, and the burn stays (branch agent/grassburn, 2026-12-05)
+
+Phase C of the grassv2 design (the burn map). First, on clean origin/next (grassstream and grasslight merged together):
+vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing to fix.
+- **What burns** (vr_grassburn.{hpp,cpp}): an explosion (TE_EXPLOSION, TE_EXPLOSION2: cl_tent.c's VR_GrassBurn next to
+  the blast ring) burns a circle of **vr_grass_burn_blast** (72 u) on the floor under it, the sphere's cut: smaller the
+  higher it went off, nothing with no floor within the radius, under water or from inside solid. A flame on the floor
+  (progs/flame2.mdl: burning bodies' and crates' flames, vr_burning.cpp; flame.mdl; lavaball.mdl), checked every 0.1 s
+  of cl.time over the visible entities, burns **vr_grass_burn_flame** (14 u, times its size) when its bottom is within
+  16 u of the floor (wall torches, braziers' flames and fireballs in the air: nothing). Lava pools' edges (the up-facing
+  SURF_DRAWLAVA faces' edges, a point each 8 u) burn **vr_grass_burn_lava** (24 u) into a fixed layer, scanned once a
+  map (e4m5: 8 chunks, 1385 cells, 0.17 ms). Each circle full over most of it with a ragged edge (each cell's own
+  hashed noise). Fire never spreads.
+- **Stored** sparsely: a 256 u chunk (vr_grass.cpp's) only once something burnt grass in it (and only chunks with grass
+  faces: hasGrassChunk), 32 x 32 cells of 8 u, a byte each, twice (the events' and the lava's): 2 KB a chunk. A cell
+  keeps the most any burn gave it (max: the order of events does not matter).
+- **Shader** (grass_vertex_shader): one bilinear read of a 1024 x 1024 R8 texture (1 MB, made at the first burn) on unit
+  1: a window of 32 x 32 chunks round the view (beyond Grass Distance's 2400 most), each chunk in a fixed 32 x 32 tile
+  (its key mod 32, GL_REPEAT), so moving sends only the tiles of burnt chunks entering (or zeros over a tile that held
+  some): 1 KB each. A burnt blade: **vr_grass_burn_height** (0.4) of its height, leaning over **vr_grass_burn_lean**
+  (50 deg) more, **vr_grass_burn_still** (0.85) of the wind, push and crush taken away, scorched brown then charred black
+  (**vr_grass_burn_dark** 1). Kelp is never burnt. GrassUBO gained GrassBurn0/1.
+- **Regrowth** (**vr_grass_burn_regrow**, s from burnt to grown, default 0: never): a step every 0.5 s of cl.time;
+  emptied chunks freed; lava edges never regrow.
+- **Determinism / MP**: client-side like the bend map; nothing new is sent. Clients agree because every input is the
+  same on each: the explosions' temp entities (broadcast to all), the floor traced in the same world model, the lava
+  from the map, flames from the same entity origins, regrowth ticks on the server's clock, the ragged edge hashed from
+  world cells, and max makes the order irrelevant (vr_grass_burn_test: two blasts either way round, the same hash).
+  Exceptions: a client that misses an unreliable broadcast (packet loss) or joins later lacks those burns; a flame only
+  burns for a client that sees it (in its PVS: anyone near enough to see the grass).
+- **Savegames**: not saved. The burn map is client state and the .sav is the server's; saving it would mean a sidecar
+  file per save (cheap in bytes: 2 KB a burnt chunk) but new save/load plumbing: not done (a BACKLOG candidate). A
+  loaded game has no burns but its lava edges.
+- **Debug > Grass**: Show the Burn Map (vr_grass_burn_show: blades dimmed, orange the burn), Burn Here
+  (vr_grass_burn_here [scale]: a rocket's burn 96 ahead at your feet's height), Burn Test. vr_grass_burn_clear.
+  vr_grass_info prints the map (chunks, lava chunks and cells, MB, blasts and flame burns, tiles sent). Tunables >
+  Graphics > Grass: the 8 Burn rows. menu_paths.txt regenerated.
+- **Test** vr_grass_burn_test [map] (default e1m3; `-QuitOn "vr_grass_burn_test: [0-9]+ passed"`): 13/0 plain, under
+  vr_stereo_single 1 (multiview) and -glescompat -glesclipcontrol. Lava scan; an explosion 60 over the grass (half a
+  rocket's radius) burns nothing; two blasts either way round give the same burns; a flame on the floor burns under it
+  (1.00) and not 40 away, one 100 up nothing; the 4x blast at your feet (VR_GrassBurn's path) 1.00 at its middle, 0 past
+  its radius; burns only on grass chunks (7); a smaller blast inside changes nothing; the grass counted on the GPU
+  (samples kept) 3.08M -> 1.20M once burnt (the shader reads it); the texture read back equals the store (0 of 7 tiles
+  differ), and again after the window moved away and back (14 tiles sent); memory 1.02 MB; regrowth 1 s: all grown back.
+  vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0 after.
+- **Screenshots** (scratch/gb_shots_vr.png, e1m3 looking 30 down): before; after Burn Here 1.5 (the grass ahead
+  charred and flat, a ragged edge); the burn map shown.
+- Open: a real grenade fired in a script run (flat-screen) did not fire, so the cl_tent.c hook was proven through
+  VR_GrassBurn itself, not a live TE_EXPLOSION; check it in the game (checklist grass_burn_e1m3). A burn is 2D: grass on
+  a floor right under a burnt ledge's grass (within a chunk) shows the burn too; lava edges are not checked for height.
+  The CPU replica of a blade's bend (interactiveBendAt / bladeSpine) does not know burns (no test needs it). e4m5 shows
+  82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
+  one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
