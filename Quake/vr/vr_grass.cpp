@@ -2,6 +2,7 @@
 
 #include "vr_grass.hpp"
 #include "vr_grassbend.hpp"
+#include "vr_grasshands.hpp"
 #include "vr_grassburn.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -1929,6 +1930,7 @@ struct SplatCount
     int walkers{0};
     int bodies{0};
     int rings{0};
+    int hands{0};
 };
 
 // A walker's bend: its legs' push round it (pushRadius, no crush) and a crush circle under each foot (vr_grass_foot,
@@ -2097,6 +2099,9 @@ void updateFrameUbo()
                 }
             }
         }
+
+        // Your hands and what they hold (vr_grasshands.cpp): a push round each, a little crush pressed down
+        n.hands = grasshands::splat();
 
         // vr_grass_walk's walker: a player's two feet and push crossing the view
         if (state.walkerLeft > 0.f)
@@ -4974,6 +4979,37 @@ float densityAt(const glm::vec3& p, const float above)
         }
     }
     return za::clamp(most, 0.f, 4.f);
+}
+
+bool turfBelow(const glm::vec3& p, const float above, float& floorZ)
+{
+    if (vr_grass.value == 0.f || !cl.worldmodel || grassIndex.faces.empty())
+    {
+        return false;
+    }
+    const auto it = grassIndex.chunkFaces.find(chunkOf(p.x, p.y));
+    if (it == grassIndex.chunkFaces.end())
+    {
+        return false;
+    }
+    bool found = false;
+    for (const za::U32 fi : it->second)
+    {
+        const GrassFace& f = grassIndex.faces[fi];
+        if (f.n.z <= 0.f || p.x < f.lo.x - 4.f || p.x > f.hi.x + 4.f || p.y < f.lo.y - 4.f || p.y > f.hi.y + 4.f)
+        {
+            continue;
+        }
+        const glm::vec3 floor{p.x, p.y, (glm::dot(f.n, f.poly[0]) - f.n.x * p.x - f.n.y * p.y) / f.n.z};
+        const float     up = p.z - floor.z;
+        if (up < -6.f || up > above || (found && floor.z <= floorZ) || !insidePoly(f.poly, f.n, floor, 4.f))
+        {
+            continue;
+        }
+        floorZ = floor.z;
+        found  = true;
+    }
+    return found;
 }
 
 bool landSpot(glm::vec3& out)

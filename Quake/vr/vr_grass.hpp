@@ -39,6 +39,10 @@ void draw();
 // units over the grassy floor or under it, grout weeds), 1 a plain grassy floor, less on a sparse or banded one.
 [[nodiscard]] float densityAt(const glm::vec3& p, float above);
 
+// The height of the grassy floor under `p` (vr_grasshands.cpp: a hand in the blades), the highest within `above` units
+// under it (or 6 over it); false: no grass face there (grass Off, a bare floor).
+[[nodiscard]] bool turfBelow(const glm::vec3& p, float above, float& floorZ);
+
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
 bool landSpot(glm::vec3& out);
 

@@ -108,6 +108,7 @@
 #include "vr_bloodstream.hpp"
 #include "vr_goresound.hpp"
 #include "vr_grasssound.hpp"
+#include "vr_grasshands.hpp"
 #include "vr_bloodprints.hpp"
 #include "vr_envmap.hpp"
 #include "vr_lighting.hpp"
@@ -2821,6 +2822,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_gore_stream_test", bloodstream::test_f);
     goresound::registerCommands();   // vr_gore_sound_stats, vr_gore_sound_test
     grasssound::registerCommands();  // vr_grass_sound_test
+    grass::grasshands::registerCommands(); // vr_grass_hand_test, vr_grass_hand_info
     drips::registerCommands();       // vr_drips_info, vr_drips_soak, vr_drips_test, vr_drips_bleed_test
     playergore::registerCommands();  // vr_player_gore_info, vr_player_gore_test
     bloodprints::registerCommands(); // vr_bloodprints_test, vr_bloodprints_info
