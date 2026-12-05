@@ -24116,6 +24116,59 @@ ropecut's lead: layRider lays the links above his lowest hand at dLow/sLow of th
   pushes can land points on one spot; a limit after collide, or collide keeping spacing); the boundary piece (the first
   free point limited against the last laid one). The test's drop-and-catch.
 
+## ambshafts: light shafts and dust motes in the light (branch agent/ambshafts, 2026-12-05)
+
+His request ("light shaft effects in general, because we don't have those"; ambient brief): visible beams of light and
+dust drifting in them, highly tweakable and cheap.
+- **Light shafts** (vr_amb_shafts.cpp; Options > Display and Graphics > Ambient > Light Shafts, vr_amb_shafts Off/Low/
+  Medium/High, PC Medium, Quest Off): analytic geometry placed at the map's load, no ray marching. Sky openings: the
+  world's sky faces over a room (ceilings) or beside it (windows) joined by shared edges into openings; one no larger than
+  Sky: Largest Opening (40000 su: a courtyard's open sky has none) is pushed out along the sun's way (Sky: Slant 0.3 toward
+  Sky: Sun Yaw 30; a window's into the room and down), its outline's corners each traced to the world (a corner starting in
+  solid takes the opening's length), its colour and strength toward the floor light it lands on (Sky: Floor Light Tint).
+  The map's light entities: a glow round each torch/flame (light style + a slight flicker), a cone under each spot light
+  ("target"/"mangle", 16 sides each traced), plain bright lamps (off as shipped: most are unseen); lava faces get three
+  stacked glow sheets. High adds a glow round each dynamic light (not your torch: its beam is vr_flashlight_beam's) and
+  draws farther (Low 1024 / Medium 1536 / High 2048 u, times Distance). Low: the sky's only.
+  One program (gfx::glProgram, per eye in the translucent pass after the flashlight's beam): a static vertex buffer made at
+  the load (e1m4: 708 vertices, 0.04 MB, 0.4 ms), the sources near and in view drawn as runs of it; the dynamic glows a
+  small upload. The look is the fragment shader's: facing^2 (face-on = a long way through lit air, edge-on = none: soft
+  edges), faded along the shaft, near the eye (walk through it) and far off, soft against the scene's distances (Soft
+  Edges 24 u), drifting 3D value noise for dust (Dust Noise, Dust Drift Speed), a fine dither (Dither).
+- **Dust motes and ash** (vr_amb_motes.cpp; Dust Motes row, vr_amb_motes, PC Medium, Quest Off): GPU-only. Each lit
+  volume near you (the shafts', glows', cones', lava's, your torch's beam (flashlight::beamNow), an explosion's site: a new
+  dynamic light of radius >= 250) gets motes for its size (at most 600/1600/4000 a view and 120/320/800 a volume by
+  level, nearest volumes first), one instanced draw each of camera-facing quads; the vertex shader places mote i from a
+  hash of (i, the volume's seed), drifts it with the grass's wind (Grass Wind) plus a wander, wraps it in the volume's box
+  and lights it by the volume's falloff: motes outside the light are dropped. Near fire a share (Ash: Share 0.45) are grey
+  ash flakes rising with the heat; an explosion's site is all ash, falling, fading over Ash: After Explosions (14 s). No
+  per-mote CPU work or state: a pure function of the map and cl.time (the same on every MP client, no network).
+- Tunables: Debug > Tunables > Graphics > Ambient > Light Shafts / Dust Motes (31: per-source toggles Sky Openings, Torches
+  and Spot Lights, Lava Glow, Plain Lamps, Dynamic Lights, In Your Torch's Beam, Ash; strengths, sizes, speeds, distances).
+  Debug > Ambient > Light Shafts / Dust Motes: stats lines, Go to a Sky Shaft / Torch / Spot Light / Lava
+  (vr_amb_shafts_goto kind [n]), Info (vr_amb_shafts_info [all]), Rebuild, GPU Probe, Test.
+- **Cost** (e1m4 beside sky shaft 0, `-RealTime`, vr_profile over 5 s, the mock's eyes, not --exclusive LTO; per eye):
+  Medium: shafts GPU 0.004 ms, motes GPU 0.001 ms, CPU 0.001 ms each (+ the volumes 0.003-0.004 ms a frame); High: the
+  same within noise. Off: draw returns first (no buffer, program calls or volumes; test). Under the 0.3 / 0.2 ms target
+  by far; a headset-resolution --exclusive LTO measure is still worth doing (fill rate of the shafts grows with eye size).
+- **Test** `vr_amb_shafts_test [map]` (default e1m4; verdict "vr_amb_shafts_test: N passed, M failed", run with -QuitOn):
+  placed (sky shafts, torch glows), the same hash when made again (1f255fd5dcecfe9c on e1m4, the same on two runs), build
+  under 250 ms; beside a sky shaft: drawn, GPU samples > 0, lit volumes, motes drawn; beside a torch: glow drawn, ash;
+  your torch lit: its beam's volume; both Off: no draws, no buffer, no volumes, no CPU time. 18/0 (e1m1 has no torch:
+  15/3 there, as expected). tunables_test, menu_paths regenerated (Light Shafts, Dust Motes rows, 31 tunables).
+- Scenes: ambshafts_sky_e1m4, ambshafts_torch_e1m4, ambshafts_beam_e1m3.
+- Follow-up (coordinator): the two programs are gl_shaders.c's (glprogs.amb_shafts, glprogs.amb_motes: GL_CreateProgram,
+  their multiview twins built and checked, on the frame data's ViewProj/EyePos/SceneViewport); vr_multiview_check 105/0
+  (104 twins). They still draw per eye: the translucent pass (particles, water, sky, haze) is not ported (STEREO.md
+  "Order": ported passes must come before the unported ones), and a shaft drawn in the multiview pass would be under the
+  sky and the water; they move with the translucent pass. The thin bright lines in e1m4 were slit openings (sky over a
+  wall's top, 19 units across, 300 long): a thin column whose two long sides add up face-on. Now an opening's narrower
+  way under 12 units has no shaft and under 56 fades (SKY_MIN_WIDTH, SKY_FULL_WIDTH). The test skips the torch checks on
+  a map without torches. vr_amb_shafts_test e1m4 17/0, e1m1 14/0, vr_stereo_single 1 17/0, -glescompat
+  -glesclipcontrol 17/0. Review shots: qvr-kit/review/amb_shafts/ (flat_/vr_ e1m4 sky and torch, e2m1 sky, e1m7 lava;
+  each on, then both Off).
+- Open / choices: the look is calibrated only on screenshots (sky strength 0.12 after 0.2 read strong); dynamic-light
+  glows only at High; plain lamps off.
 ## ambmoss: hanging moss and roots under ledges, ceilings, arch lips and beams (branch agent/ambmoss, 2026-12-05)
 
 His request (ambient life, idea 1). Strands and clumps of dark moss and brown roots hang from the world's faces that look

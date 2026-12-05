@@ -266,6 +266,7 @@
 #include "vr_grass.hpp"
 #include "vr_amb_flies.hpp"
 #include "vr_amb_webs.hpp"
+#include "vr_amb_shafts.hpp"
 #include "vr_amb_moss.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_worldtext.hpp"
@@ -2365,6 +2366,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"grass", grass::prepare},
     {"cobwebs", ambwebs::prepare}, // ambient: cobwebs placed (vr_amb_webs.cpp)
     {"flies", ambflies::prepare},  // ambient: the flies' buzz (vr_amb_flies.cpp)
+    {"ambient light shafts", ambshafts::prepare},
     {"view models", view::prepareModels},
     {"torch", flashlight::prepare},
     {"casings", shells::prepare},
@@ -2738,8 +2740,9 @@ extern "C" void VR_Init()
     particles::init();
     decals::init();
     grass::init();
-    ambwebs::init();  // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
-    ambflies::init(); // vr_amb_flies_test (vr_amb_flies.cpp)
+    ambwebs::init();   // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
+    ambflies::init();  // vr_amb_flies_test (vr_amb_flies.cpp)
+    ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
     ambmoss::init();
     client::init();
     server::init();
@@ -2932,6 +2935,7 @@ extern "C" void VR_Shutdown()
     ao::shutdown();          // (the models' occlusion bakes, VR or not)
     grass::shutdown();
     ambwebs::shutdown();
+    ambshafts::shutdown();
     ambmoss::shutdown();
     gpustats::stop();
     finishMemLog();         // (the last row written, the VRAM reads finished)
@@ -3716,6 +3720,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::humlook::studioFrame(); // the Texture Studio: its sliders laid into the recolours' table, its strokes (vr_humstudio.cpp)
     qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
+    qvr::ambshafts::testFrame();    // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
     qvr::grass::testFrame();        // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
     qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
     qvr::ambflies::testFrame();     // vr_amb_flies_test's steps (vr_amb_flies.cpp)

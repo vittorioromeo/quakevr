@@ -1,0 +1,9 @@
+# ambshafts_beam_e1m3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Dust in your torch's beam: e1m3's dark room, your torch lit
+map e1m3
+god
+cmd vr_flashlight 1
+cmd vr_amb_motes 2
+cmd setpos 492 -1247 -127 35 -90 0
+cmd vr_flashlight_toggle
+hint Your torch is lit (flat-screen: on your head; VR: take it from the belt). Fine specks of dust drift and glint inside the beam only, more near the lens, none in the dark beside it.

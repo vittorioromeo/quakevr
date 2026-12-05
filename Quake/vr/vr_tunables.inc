@@ -3681,6 +3681,37 @@ QVR_TUNABLE(vr_amb_flies_near, "10") // units: flies never come nearer your eyes
 QVR_TUNABLE(vr_amb_flies_distance, "900") // units: swarms this far are drawn (and heard nearer)
 QVR_TUNABLE(vr_amb_flies_volume, "0.22") // flies: their buzz's volume (0 silent)
 QVR_TUNABLE(vr_amb_flies_gibs, "1") // flies come to gibs and heads too (0: corpses only)
+QVR_TUNABLE(vr_amb_shafts_bright, "1") // light shafts (vr_amb_shafts.cpp): every shaft and glow times this
+QVR_TUNABLE(vr_amb_shafts_sky, "1") // 1: shafts under the sky's openings (skylights, windows)
+QVR_TUNABLE(vr_amb_shafts_static, "1") // 1: glows round torches and flames, cones under the map's spot lights (Medium and High)
+QVR_TUNABLE(vr_amb_shafts_lava, "1") // 1: a glowing haze over lava (Medium and High)
+QVR_TUNABLE(vr_amb_shafts_lamps, "0") // 1: glows round the map's plain bright light entities too (unseen lamps: off as shipped)
+QVR_TUNABLE(vr_amb_shafts_dlights, "1") // 1: glows round dynamic lights: shots, flashes, explosions (High only)
+QVR_TUNABLE(vr_amb_shafts_length, "448") // units: a sky shaft reaches at most this far (it stops where the world does)
+QVR_TUNABLE(vr_amb_shafts_sky_bright, "0.12") // a sky shaft's strength
+QVR_TUNABLE(vr_amb_shafts_slant, "0.3") // how far the sky's shafts lean from straight down (the sun's tilt: 0 straight down)
+QVR_TUNABLE(vr_amb_shafts_yaw, "30") // degrees: the way the sky's shafts lean (the sun's yaw)
+QVR_TUNABLE(vr_amb_shafts_max_area, "40000") // square units: a sky opening larger than this (an open courtyard's sky) has no shaft
+QVR_TUNABLE(vr_amb_shafts_tint, "0.6") // 0..1: a sky shaft's colour and strength taken from the floor light it lands on (1 all, 0 none)
+QVR_TUNABLE(vr_amb_shafts_noise, "0.55") // 0..1: drifting dust in the shafts (0 smooth)
+QVR_TUNABLE(vr_amb_shafts_scroll, "10") // units/s: how fast the dust in the shafts drifts
+QVR_TUNABLE(vr_amb_shafts_soft, "24") // units: a shaft fades out this close in front of what it meets (no hard line)
+QVR_TUNABLE(vr_amb_shafts_halo, "1") // a glow's size times this
+QVR_TUNABLE(vr_amb_shafts_halo_bright, "0.16") // a torch's or flame's glow strength (a dynamic light's, a lamp's: this too)
+QVR_TUNABLE(vr_amb_shafts_spot_bright, "0.12") // a spot light's cone strength
+QVR_TUNABLE(vr_amb_shafts_lava_bright, "0.1") // the haze over lava's strength
+QVR_TUNABLE(vr_amb_shafts_distance, "1") // the distance shafts are drawn to (the level's) times this
+QVR_TUNABLE(vr_amb_shafts_dither, "1") // 0..1: a fine dither on the shafts against banding in dark rooms
+QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
+QVR_TUNABLE(vr_amb_motes_size, "0.3") // units: a mote's half size (ash twice this)
+QVR_TUNABLE(vr_amb_motes_bright, "1") // how brightly the motes catch the light
+QVR_TUNABLE(vr_amb_motes_speed, "1") // how fast they drift (with the grass's wind, Grass Wind)
+QVR_TUNABLE(vr_amb_motes_twinkle, "0.6") // 0..1: how much a mote glints as it turns
+QVR_TUNABLE(vr_amb_motes_flashlight, "1") // 1: dust motes in your torch's beam
+QVR_TUNABLE(vr_amb_motes_ash, "1") // 1: grey ash flakes near torches, flames, lava and after explosions
+QVR_TUNABLE(vr_amb_motes_ash_share, "0.45") // 0..1: of the motes near fire, this share is ash
+QVR_TUNABLE(vr_amb_motes_ash_life, "14") // seconds: ash hangs this long where an explosion was
+QVR_TUNABLE(vr_amb_motes_distance, "700") // units: no motes farther than this from you
 QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
 QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
 QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)
