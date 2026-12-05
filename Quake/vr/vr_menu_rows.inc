@@ -12900,6 +12900,7 @@ QVR_SLIDER(vr_player_hue,
 // clang-format off
 QVR_SLIDER(vr_player_saturation, "Player Effects Saturation", 0.f, 2.f, 0.05f, "%.2f", noExt, "How colourful they are: 1 as made, 0 white. The other players see it too.")
 QVR_SLIDER(vr_player_lightness, "Player Effects Lightness", 0.f, 1.f, 0.05f, "%.2f", noExt, "How light they are: 0.5 as made, 0 black, 1 white. The other players see it too (your marker, your shirt and trousers).")
+QVR_TOGGLE(vr_player_clothes_colour, "Clothes in Your Colour", "Your body's shirt and trousers in your Player Effects Colour, as every player sees you (their own shading kept): in multiplayer and splitscreen it tells the players apart at a glance. Off: the ranger's own clothes. In a team game (deathmatch with teamplay) every player's clothes, effects and marker are his team's colour whatever this says.")
 QVR_SLIDER(vr_gadget_screen_brightness, "Screen Brightness", 0.3f, 1.5f, 0.05f, "%.2f", ext(), nullptr)
 QVR_SLIDER(vr_gadget_screen_background, "Screen Background", 0.f, 4.f, 0.1f, "%.1f", ext(),
            // clang-format on

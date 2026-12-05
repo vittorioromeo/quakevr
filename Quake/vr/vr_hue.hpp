@@ -41,15 +41,35 @@ inline constexpr float lightnessAsMade = 0.5f;
     return hsv(h, za::clamp(s * k, 0.f, 1.f) * (lc > 0.5f ? 2.f - 2.f * lc : 1.f), v * (lc < 0.5f ? 2.f * lc : 1.f));
 }
 
-// The player's saturation (0..2, 1 as made) and lightness (0..1, 0.5 as made): the current seat's.
+} // namespace qvr::hue
+
+namespace qvr::playercolour
+{
+// clothhue: in a team game the current seat's team's colour (vr_playercolour.cpp), else false (his own).
+[[nodiscard]] bool ownTeamHsl(float& h, float& s, float& l);
+} // namespace qvr::playercolour
+
+namespace qvr::hue
+{
+
+// The player's hue (degrees), saturation (0..2, 1 as made) and lightness (0..1, 0.5 as made): the current seat's, his
+// team's in a team game (clothhue: vr_playercolour.hpp; his own settings kept).
+[[nodiscard]] inline float playerHue()
+{
+    float h = 0.f, s = 1.f, l = lightnessAsMade;
+    return playercolour::ownTeamHsl(h, s, l) ? h : vr_player_hue.value;
+}
+
 [[nodiscard]] inline float playerSaturation()
 {
-    return za::clamp(vr_player_saturation.value, 0.f, 2.f);
+    float h = 0.f, s = 1.f, l = lightnessAsMade;
+    return za::clamp(playercolour::ownTeamHsl(h, s, l) ? s : vr_player_saturation.value, 0.f, 2.f);
 }
 
 [[nodiscard]] inline float playerLightness()
 {
-    return za::clamp(vr_player_lightness.value, 0.f, 1.f);
+    float h = 0.f, s = 1.f, l = lightnessAsMade;
+    return za::clamp(playercolour::ownTeamHsl(h, s, l) ? l : vr_player_lightness.value, 0.f, 1.f);
 }
 
 // Whether an effect's hue setting follows the player's.
@@ -61,7 +81,7 @@ inline constexpr float lightnessAsMade = 0.5f;
 // The hue (degrees) an effect takes from its own setting.
 [[nodiscard]] inline float of(const cvar_t& own)
 {
-    return follows(own) ? vr_player_hue.value : own.value;
+    return follows(own) ? playerHue() : own.value;
 }
 
 // The lightness an effect takes: the player's while its hue follows his, else as made.
@@ -81,7 +101,7 @@ inline constexpr float lightnessAsMade = 0.5f;
 // saturation and lightness while it follows his hue).
 [[nodiscard]] inline glm::vec3 color(const cvar_t& own, float s, float v)
 {
-    return follows(own) ? shade(vr_player_hue.value, s, v, playerSaturation(), playerLightness()) : hsv(own.value, s, v);
+    return follows(own) ? shade(playerHue(), s, v, playerSaturation(), playerLightness()) : hsv(own.value, s, v);
 }
 
 // As color(), with an alpha.

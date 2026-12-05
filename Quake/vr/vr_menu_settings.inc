@@ -778,6 +778,7 @@ int visorRowsBuilt[2] = {-1, -1}; // seat-shared: the built pages are; vr_flat_v
                   "as for a player out of view. Off: none."),
         row(opt::vr_coop_markers_icons),
         playerColourRow(), // (splitmenu2, his item 4: also here, by the markers it colours; the Colours page's; colorrow)
+        row(opt::vr_player_clothes_colour), // (clothhue: by the colour it dyes them)
         open("Doom on the Wrist Gadget", pageIndex(pageDoom))
             .help("Play Doom on the gadget's screen while you play Quake: touch it with your fingertip."),
     };

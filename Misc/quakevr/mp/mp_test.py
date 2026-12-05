@@ -2241,6 +2241,7 @@ def cosmetics(s):
     cosmetics_b6b(s, srv, a, b, ea, eb)
     cosmetics_b6c(s, srv, a, b, ea, eb)
     cosmetics_colour(s, a, b, ea, eb)
+    cosmetics_clothes(s, srv, a, b, ea, eb)
 
 
 def pcolours_of(lines, prefix):
@@ -2274,6 +2275,65 @@ def cosmetics_colour(s, a, b, ea, eb):
         "light") == 60, "A has B's lightness changed live (0.3)")
     s.check("fxhsl: B's lightness changed: A has the new one live", True, "after %d reports" % n)
     b.cmd("vr_player_hue 100; vr_player_saturation 1; vr_player_lightness 0.5")
+
+
+def clothes_of(lines, prefix, ent):
+    """The "clothes=" field (r g b on) of `ent`'s body (part 2) in "mp_look:" / "mp_look_own:" lines, or None."""
+    look = looks_of(lines, prefix).get((ent, 2))
+    return look.get("clothes") if look else None
+
+
+def cosmetics_clothes(s, srv, a, b, ea, eb):
+    """clothhue: B's clothes in his colour as A draws B's body (his flag, sent with his colour: QVR_SVC_PLAYERCOLOURS),
+    off when B turns it off; a team game (deathmatch with teamplay): B's colour on A and on B is his team's (his trousers'
+    row), his clothes dyed whatever his flag, a team switch changing it live; teamplay off: his own colour again."""
+    slot_b = eb - 1
+    b.cmd("vr_player_hue 200; vr_player_clothes_colour 1")
+
+    def dyed(want):
+        def done(ls):
+            la, lb = ls
+            at_a, own = clothes_of(la, "mp_look", eb), clothes_of(lb, "mp_look_own", eb)
+            if not at_a or not own or at_a[3] != want:
+                return False
+            return want == 0 or max(abs(p - q) for p, q in zip(at_a[:3], own[:3])) < 0.01
+        return done
+
+    (la, lb), n = reports_until(s, [a, b], dyed(1), "A draws B's clothes in B's colour")
+    s.check("clothhue: A draws B's body's clothes dyed B's colour (as B draws his own)", True,
+            "A's %r, B's own %r, after %d reports" % (clothes_of(la, "mp_look", eb), clothes_of(lb, "mp_look_own", eb), n))
+    rgb = clothes_of(la, "mp_look", eb)
+    s.check("clothhue: hue 200 is a blue (b > r)", rgb is not None and rgb[2] > rgb[0], "%r" % (rgb,))
+    b.cmd("vr_player_clothes_colour 0")
+    (la, lb), n = reports_until(s, [a, b], dyed(0), "A draws B's clothes as before (B's flag off)")
+    s.check("clothhue: B's flag off: A draws B's clothes as before", True, "after %d reports" % n)
+    # The team game: B's colour his team's (his trousers' row), whatever his hue and flag.
+    srv.cmd("deathmatch 1; teamplay 1")
+    b.cmd("color 13 13")
+
+    def team_hue(want_byte, want_game):
+        def done(ls):
+            la, lb = ls
+            at_a, own = pcolours_of(la, "mp_pcolour").get(slot_b), pcolours_of(lb, "mp_pcolour_own").get(slot_b)
+            return at_a is not None and own is not None and at_a.get("drawnhue") == want_byte and \
+                own.get("drawnhue") == want_byte and own.get("teamgame") == want_game
+        return done
+
+    (la, lb), n = reports_until(s, [a, b], team_hue(118, 1), "a team game: B blue (his team, row 13) on A and on B")
+    s.check("clothhue: a team game: B's colour his team's (blue, row 13) as A draws him and on B's own effects", True,
+            "A's %r, B's own %r, after %d reports" % (pcolours_of(la, "mp_pcolour").get(slot_b),
+                                                     pcolours_of(lb, "mp_pcolour_own").get(slot_b), n))
+    (la, lb), n = reports_until(s, [a, b], dyed(1), "a team game: B's clothes dyed though his flag is off")
+    s.check("clothhue: a team game: B's clothes dyed his team's colour whatever his flag", True, "after %d reports" % n)
+    b.cmd("color 4 4")
+    (la, lb), n = reports_until(s, [a, b], team_hue(0, 1), "B switches to the red team: red on A and on B")
+    s.check("clothhue: B switches team (row 4): red on A and on B, live", True, "after %d reports" % n)
+    srv.cmd("teamplay 0")
+    (la, lb), n = reports_until(s, [a, b], team_hue(100, 0), "teamplay off: B's own hue (200) again")
+    s.check("clothhue: out of the team game: B's own colour again (hue 200), his settings kept", True,
+            "after %d reports" % n)
+    srv.cmd("deathmatch 0")
+    b.cmd("vr_player_hue 100; vr_player_clothes_colour 1")
 
 
 def plates_of(lines, prefix):

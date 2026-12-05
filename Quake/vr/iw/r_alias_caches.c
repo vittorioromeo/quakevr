@@ -306,6 +306,7 @@ static unsigned R_AliasFrameLightKey (void)
 			for (k = 0; k < 8; k++) // (pos, radius, color, minlight)
 				h = (h ^ l[k]) * 16777619u;
 		}
+		h = (h ^ VR_PlayerColourKey ()) * 16777619u; // clothhue: and the players' colours (their bodies' clothes dyed in them)
 		aliasframelightkey = h;
 		aliasframelightframe = host_framecount;
 	}

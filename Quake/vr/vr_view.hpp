@@ -157,6 +157,7 @@ struct SkinLook
     glm::vec3 nail{0.f};      // vr_nail_hue, _saturation, _lightness
     float     nailGloss{0.f}; // vr_nail_gloss
     bool      bare{false};    // bare forearms (no bracers): a glove's cuff over the body's forearm
+    int       slot{-1};       // clothhue: whose (his scoreboard slot; -1 yours: ownLook)
 };
 [[nodiscard]] SkinLook ownLook();
 // `e`'s look and kind: 1 a jointed hand, 2 a body (yours, and another player's), zero other entities.

@@ -36,6 +36,7 @@
 #include "vr_color.hpp"
 #include "vr_playercolour.hpp"
 #include "vr_hue.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_playerscheme.hpp"
 #include "vr_progs.hpp"
 #include "vr_seat.hpp"

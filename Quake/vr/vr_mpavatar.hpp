@@ -118,6 +118,8 @@ void addEntities();
 // Another player's hand or body (an avatar's: 1 a hand, 2 the body; else 0): his look, from his calibration (B6: his
 // skin tone, gloves and nails as he set them; none received yet: 0, drawn bare).
 [[nodiscard]] int lookOf(const entity_t* e, view::SkinLook& look);
+// clothhue's tests: player `slot`'s living body as this seat drew it within the last frames (null: not drawn).
+[[nodiscard]] const entity_t* drawnBody(int slot);
 
 // Player entity `ent`'s copy as drawn last (addEntities: his entity's drawn place and his hands' drawn places, B7's
 // interpolated ones), and the host frame it was set up in; false: not drawn yet. (vr_mp_trace: mp_loss.)

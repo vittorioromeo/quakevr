@@ -26480,6 +26480,74 @@ can report. Still write up the proper patch notes". Notes only; another worker c
   balanced in the added lines; patch notes' added lines under 122 columns.
 - **For the release worker:** the repo root now has its own RELEASE_NOTES_1.2.md (the final's draft): pass
   `-Notes docs/vr-port/RELEASE_NOTES_1.2.md` to make_release.ps1, not the root file.
+## clothhue: each player's clothes in his colour; team games colour every player by his team (branch agent/clothhue, 2026-12-05)
+
+His words: "an option (after beta 9), on by default, that changes the hue of the player model's clothes to match the
+player color ... especially important in multiplayer to easily recognize players"; and "in team-based modes (e.g. team
+deathmatch) the player colors (including hud and clothes) are forced to the respective team's colors".
+- **Before:** each player's shirt and trousers rows (the colour map) were made from his hue (rowOf, fxhsl), but only id's
+  progs/player.mdl uses the colour map: Quake VR's body (progs/vrbody*, md5 with TGA skins, what every player is drawn
+  as: his own body and mirror copy, the other players and seats, the dead bodies) always wore the ranger's olive vest and
+  red-brown trousers. And in deathmatch the colours were never sent (QVR_SVC_PLAYERPOS2 is co-op's only).
+- **Setting:** `vr_player_clothes_colour` (archived, per player: each seat its own; default 1). On: the body's clothes,
+  the texels of the colour map's shirt and trousers rows (1: the vest, 6: the trousers; on vrbody the skins' exact
+  palette colours, its head block (hair) and boots (laces) left out; flesh rows and texels amid flesh never), are dyed
+  the player's colour (hue::shade at its fullest, the texel's own lightness kept: the humanoids' HumDye; lightness < 0.5
+  darkens, > 0.5 lightens a little). Armour plates, skin, belt, boots: untouched. Off: exactly as before.
+  Rows: Options > Colours and Options > HUD, Haptics and Sound "Clothes in Your Colour" after Player Effects Colour;
+  Multiplayer > Setup "Clothes in colour" (a checkbox; left/right, Enter, A or a click) under Colour, Accept below it.
+- **How:** vr_humlook gains the key `player` (keyPlayer 7; masks file default rows 1 and 6; the Texture Studio names it);
+  its mask for vrbody is read from progs/vrbody_NN_00's image as palette indices at half size (256x1024: 16384 words of
+  the 512 KB mask buffer, made once per skin used), for player.mdl from its 8-bit skin. `playercolour::clothesRows(e)`
+  (vr_render.cpp, after the humanoids' rows) finds whose body (view::lookOf's new SkinLook.slot: yours -1, the avatar
+  copies' and dead bodies' owner; player.mdl by its colormap) and fills the Recolor rows. No shader change.
+- **Sync:** the client sends `vr_hue <h> <s> <l> <clothes>`; the server sends **QVR_SVC_PLAYERCOLOURS (67)**, reliable,
+  in every game (deathmatch too): [team game flag][count][slot, hue/2, sat*100, light*200, flags] when any changes and
+  in the spawn message; cl.qvr_playerflags, cl.qvr_teammode. **QVR_NET_VERSION 57.** A demo without it: clothes as before.
+- **Team games** (deathmatch with teamplay, the server's cvars): a player's colour is his team's: his trousers' row as
+  the server has it (Quake's team: the pants colour; the rogue CTF modes force it with "color"), from a 16-row table
+  (rowHues' vivid hues; brown, light blue, peach, tan, white as near as H/S/L make them). One source of truth (the
+  scoreboard colours), the same on every client and seat. Forced: hue::playerHue/Saturation/Lightness (every effect
+  following the player's hue: wrist screen, ammo screens, sights (made again on a team change), force grab, teleport arc,
+  crosshair, menu laser), slotColour (markers, mp_pcolour), clothes (dyed whatever the flag). Not forced: effects given
+  their own hue (my call: those are not the player's colour), menu swatches (they show the setting). The player's own
+  settings are kept and come back outside a team game; the team is still picked by his colour's row (Setup's colour or
+  "color"). Setup shows the team's colours in the preview and "Team game: you wear your team's colour".
+- **Tests:** mp_cosmetics 32/0 (+7: A draws B's clothes in B's colour as B draws his own, off with B's flag; deathmatch 1
+  teamplay 1: B blue (row 13) on A and on B's own effects, dyed with his flag off, switched to red live, teamplay 0: his
+  own hue back). mp_look lines gain `clothes=r g b on`; mp_pcolour gains clothes, drawnhue; mp_pcolour_own clothes,
+  teamgame, drawn*. vr_playercolour_test 14/0, tunables_test 15/0, menu_paths regenerated (+3 rows).
+  - **`vr_clothhue_mask_test`** (new, 30/0): the vrbody mask counted by skin block on skins 0, 3, 4, 8, 12: trousers
+    >40% dyed, torso >40% bare, arms <2%, head (hair), boots and bracers 0, flesh texels dyed <=1% (0 of 91930 on
+    skin 0), armour-ramp texels dyed <=2% (0 of 5651; armour skins <=5 of ~166k), the armoured torso less dyed than the
+    bare one, player.mdl has a mask, v_shot.mdl none. It found the bracers' leather painted in the shirt row (29.5%
+    dyed): every block right of u .5 under v .5 (bracers, boots, shafts) is now left out.
+  - **coopmarkers_test flat 47/0** (+10): 4 splitscreen seats: seat 1 draws the three's clothes in their colours; a
+    2v2 team game (deathmatch 1, teamplay 1, rows 4 4 13 13): every seat's own effects its team's colour, every seat has
+    every other player (markers, scoreboards) and seat 1 draws the three's clothes in their teams' colours; seat 2
+    switches team (4 13 13 13): the same; teamplay 0: every seat's own colour back, its settings kept; two players hue 0
+    and 120 20 m from seat 1 in the map's darkest such place (light 47) drawn in their colours; seat 2 killed: his dead
+    body's clothes still in his colour. (mpavatar::drawnBody(slot): the body drawn for a player this frame.)
+    coopmarkers VR 21/0 (two seats; the grid stages are flat-only).
+  - Equal to next: seat_opts 45/0, seat_menupad 14/0, seat_menu 52/0, seat_look 19/0, seat_mixed 110/0; humlook's
+    elitefade 17/0, humrepl 83/0, adrepl 5/0, vr_sight_front_test 10/0, agrunt 233/234/276 PASS; mp_elite 10/0,
+    mp_netsafe 14/0, mp_deathbody 40/0.
+  - The calibration boards' path check: "0 found, 0 missing" is the true result: vrcalibration.map has no {menu:} rows
+    since calibpanels (make_vrcalibration_map.py: the side boards' panels are the pages); no calibration page changed.
+- **Found on the way:** with `vr_alias_frame_cache 1` (off as shipped) a still body kept its clothes' old colour (the
+  kept instance data keyed by frame, skin, place and light): the players' colours are now in its key
+  (VR_PlayerColourKey). And a screenshot queued in fast mode shows a frame a few frames old: the team shots wait 36
+  frames with the state held (they showed the colours before the change).
+- **Proof (scratch/):** clothhue_own_offon.png (flat, looking down: off the olive vest, on hue 240 blue);
+  clothhue_vr_own_offon.png (VR, the mock head looking down, the left eye: the same); clothhue_A_sees_B.png (MP: A in
+  VR sees B in green clothes in a dark corridor); clothhue_seat1_grid_team_switch_dead.png (seat 1's view: four players
+  in four colours; the 2v2 red/blue; after the switch all three blue; out of the team game, seat 2 dead);
+  clothhue_dead_body.png; clothhue_20m_red_green.png and clothhue_20m_zoom.png (hue 0 and 120 at 20 m, light 47:
+  red and green told apart even in the low-impact mock's 480x270 seat tile); clothhue_setup_row.png (Setup's row).
+- **Open:** no picture of four MP clients (the seats go through the same server messages; mp_test's dm bots are
+  player.mdl); the Options row checked by menu_paths and the menu tests, not pictured (vr_menu_press presses buttons
+  only). Quest drivers without the mask buffer (QVR_NO_SSBO_HUMMASK) draw clothes as before. AD's own player bodies
+  and mods' player models other than player.mdl/vrbody: as before.
 
 ## zancleup: Zancle upgraded to upstream master b794edb27, with a risk review (branch agent/zancleup, 2026-12-05)
 

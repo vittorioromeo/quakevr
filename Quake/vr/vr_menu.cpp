@@ -1099,6 +1099,7 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
 {
     return {
         playerColourRow(),
+        row(opt::vr_player_clothes_colour), // (clothhue)
         header("Wrist Gadget"),
         hueSlider("Screen Colour", vr_gadget_screen_hue)
             .help("The screen's colour (and your weapons' screens'): its hue. Player's: the Player Effects Colour."),

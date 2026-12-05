@@ -554,6 +554,11 @@ extern "C" void VR_SightsApply()
     applySightColor(true);
 }
 
+void qvr::sights::colourChanged()
+{
+    onSightColorChanged(nullptr);
+}
+
 // (sightmixed: vr_seat_mixed_test) the probe of the sighted skins' images each seat's views bind
 extern "C"
 {

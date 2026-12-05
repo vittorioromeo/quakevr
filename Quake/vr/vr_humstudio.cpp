@@ -1098,7 +1098,8 @@ void studioDraw2D()
          "humstudio_dknight",
          "humstudio_dguard",
          "humstudio_dcrossbow",
-         "humstudio_pack"};
+         "humstudio_pack",
+         "humstudio_player"};
     static_assert(sizeof(names) / sizeof(names[0]) == numKeys);
     gfx::Picture& pic = st.pictures[s->key];
     gfx::ensurePicture(pic, s->w, s->h, names[s->key]);

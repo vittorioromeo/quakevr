@@ -69,6 +69,7 @@
 #include "vr_dirparryviz.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_humlook.hpp"
+#include "vr_playercolour.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_brainjiggle.hpp"
 #include "vr_toolgun.hpp"
@@ -1045,6 +1046,10 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     if (standard) // an armed humanoid's recolour by the weapon it spawned with (vr_humlook.cpp)
     {
         humlook::instanceRows(e, out->recolor);
+        if (out->recolor[3][0] <= 0.f) // (none: a player's body's clothes in his colour, clothhue)
+        {
+            (void)playercolour::clothesRows(e, out->recolor);
+        }
     }
     else
     {

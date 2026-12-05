@@ -106,6 +106,7 @@
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
+#include "vr_playercolour.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_weapons.hpp"
@@ -5935,6 +5936,11 @@ int viewLookOf(const entity_t* e, SkinLook& look)
     return mpavatar::lookOf(e, look); // (another player's hands and body: his own look)
 }
 
+int lookOf(const entity_t* e, SkinLook& look)
+{
+    return viewLookOf(e, look);
+}
+
 int skinTone(const entity_t* e, float tone[4])
 {
     SkinLook        look;
@@ -6008,23 +6014,32 @@ void printLook(const char* what, int ent, int part, const entity_t* e)
     const int kind = skinTone(e, tone);
     (void)gloveLook(e, glove, cuff);
     (void)nailLook(e, nails);
-    Con_Printf("%s: ent=%d part=%d kind=%d tone=%.4f %.4f %.4f %.4f glove=%.4f %.4f %.4f %.4f nails=%.4f %.4f %.4f %.4f\n",
-               what,
-               ent,
-               part,
-               kind,
-               tone[0],
-               tone[1],
-               tone[2],
-               tone[3],
-               glove[0],
-               glove[1],
-               glove[2],
-               glove[3],
-               nails[0],
-               nails[1],
-               nails[2],
-               nails[3]);
+    // (clothhue: his body's clothes as drawn: their colour and 1 dyed, 0 as before)
+    float      rows[4][4]{};
+    const bool clothes = playercolour::clothesRows(e, rows);
+    Con_Printf(
+        "%s: ent=%d part=%d kind=%d tone=%.4f %.4f %.4f %.4f glove=%.4f %.4f %.4f %.4f nails=%.4f %.4f %.4f %.4f "
+        "clothes=%.4f %.4f %.4f %d\n",
+        what,
+        ent,
+        part,
+        kind,
+        tone[0],
+        tone[1],
+        tone[2],
+        tone[3],
+        glove[0],
+        glove[1],
+        glove[2],
+        glove[3],
+        nails[0],
+        nails[1],
+        nails[2],
+        nails[3],
+        rows[0][0],
+        rows[0][1],
+        rows[0][2],
+        clothes ? 1 : 0);
 }
 
 void printOwnLooks(int ent)
