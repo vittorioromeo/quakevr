@@ -1602,6 +1602,7 @@ void M_Save_Mousemove (float cx, float cy)
 
 #define MAPLIST_OFS			32
 #define MAPLIST_MAXCOLS		64
+#define MAPLIST_MINCOLS		30	// QVR: the list no narrower for the filter panel right of it
 
 typedef struct
 {
@@ -1620,6 +1621,7 @@ static struct
 	qboolean		scrollbar_grab;
 	int				prev_cursor;
 	int				generation;			// QVR: the extralevels_generation the items come from
+	int				filterversion;		// QVR: and the filter panel's text (VR_ListFilterVersion; menufilter3)
 	mapitem_t		*items;
 } mapsmenu;
 
@@ -1695,6 +1697,9 @@ static qboolean M_Maps_IsSelectable (int index)
 static void M_Maps_UpdateLayout (void)
 {
 	int height;
+	int reserve; // QVR
+	drawtransform_t transform; // QVR
+	float left, top, right, bottom; // QVR
 
 	M_UpdateBounds ();
 
@@ -1703,6 +1708,19 @@ static void M_Maps_UpdateLayout (void)
 	mapsmenu.cols = m_width / 8 - 2;
 	mapsmenu.cols = q_min (mapsmenu.cols, MAPLIST_MAXCOLS);
 	mapsmenu.x = m_left + (m_width - mapsmenu.cols * 8) / 2;
+	// QVR BEGIN: room right of the list (its scrollbar) for the filter panel, as the settings pages have it (menufilter3, his
+	// item 9 of 2026-12-05): the list narrower where the canvas has no room beside it, the two centred together
+	reserve = VR_ListFilterReserve ();
+	if (reserve)
+	{
+		Draw_GetCanvasTransform (CANVAS_MENU, &transform);
+		Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
+		mapsmenu.cols = q_max (MAPLIST_MINCOLS, q_min (mapsmenu.cols, ((int) right - 4 - reserve - (m_left + 8)) / 8));
+		mapsmenu.x = m_left + (m_width - mapsmenu.cols * 8 - reserve) / 2;
+		mapsmenu.x = q_min (mapsmenu.x, (int) right - 4 - reserve - mapsmenu.cols * 8);
+		mapsmenu.x = q_max (mapsmenu.x, m_left + 8);
+	}
+	// QVR END
 	mapsmenu.y = m_top + (((m_height - height) / 2) & ~7);
 	mapsmenu.list.viewsize = (height - MAPLIST_OFS - 16) / 8;
 }
@@ -1723,6 +1741,8 @@ static void M_Maps_Init (void)
 	mapsmenu.mapcount = 0;
 	VEC_CLEAR (mapsmenu.items);
 	mapsmenu.generation = extralevels_generation; // QVR: the level list it points into (rebuilt after a switch)
+	mapsmenu.filterversion = VR_ListFilterVersion (VR_LISTFILTER_LEVELS); // QVR: and the filter's text it shows
+	VR_ListFilterBegin (VR_LISTFILTER_LEVELS); // QVR
 
 	M_Ticker_Init (&mapsmenu.ticker);
 
@@ -1733,6 +1753,9 @@ static void M_Maps_Init (void)
 
 		type = ExtraMaps_GetType (item);
 		if (type >= MAPTYPE_BMODEL)
+			continue;
+		// QVR: only the maps the filter panel's text matches (their name, their title), their sections' bars between them
+		if (!VR_ListFilterAdd (VR_LISTFILTER_LEVELS, i, item->name, VR_ListFilterText (VR_LISTFILTER_LEVELS)[0] ? ExtraMaps_GetMessage (item) : ""))
 			continue;
 		if (prev_type != -1 && prev_type != type)
 			M_Maps_AddSeparator (prev_type, type);
@@ -1763,8 +1786,30 @@ static void M_Maps_Init (void)
 // current list first (the cursor on the new start map).
 static void M_Maps_Sync (void)
 {
-	if (mapsmenu.generation == extralevels_generation)
+	char name[MAX_QPATH];
+	int i, best;
+
+	if (mapsmenu.generation == extralevels_generation && mapsmenu.filterversion == VR_ListFilterVersion (VR_LISTFILTER_LEVELS))
 		return;
+	if (mapsmenu.generation == extralevels_generation)
+	{
+		// The filter's text changed (menufilter3): the maps it matches, the best selected (none typed: the map the cursor
+		// was on)
+		q_strlcpy (name, mapsmenu.list.cursor >= 0 && mapsmenu.list.cursor < mapsmenu.list.numitems ? mapsmenu.items[mapsmenu.list.cursor].name : "", sizeof (name));
+		M_Maps_Init ();
+		best = VR_ListFilterBest (VR_LISTFILTER_LEVELS);
+		for (i = 0; i < mapsmenu.list.numitems; i++)
+		{
+			if (mapsmenu.items[i].source && (best >= 0 ? mapsmenu.items[i].source == extralevels_sorted[best] : !strcmp (mapsmenu.items[i].name, name)))
+			{
+				mapsmenu.list.cursor = i;
+				M_List_CenterCursor (&mapsmenu.list);
+				break;
+			}
+		}
+		mapsmenu.prev_cursor = -1;
+		return;
+	}
 	M_Maps_Init ();
 	Con_DPrintf ("Levels rebuilt: %d levels, cursor on \"%s\"\n", mapsmenu.mapcount,
 		mapsmenu.list.cursor >= 0 && mapsmenu.list.cursor < mapsmenu.list.numitems ? mapsmenu.items[mapsmenu.list.cursor].name : "");
@@ -1786,6 +1831,8 @@ void M_Menu_Maps_f (void)
 	key_dest = key_menu;
 	m_state = m_maps;
 	m_entersound = true;
+	if (Cmd_Argc () >= 2) // QVR: a map named: the whole list (the filter panel's text cleared), as it is found there
+		VR_ListFilterClear (VR_LISTFILTER_LEVELS);
 	M_Maps_Init ();
 
 	// Handle optional map argument
@@ -1868,6 +1915,8 @@ void M_Maps_Draw (void)
 			char buf[256];
 			if (mapsmenu.list.search.len > 0)
 				COM_TintSubstring (item->name, mapsmenu.list.search.text, buf, sizeof (buf));
+			else if (VR_ListFilterText (VR_LISTFILTER_LEVELS)[0]) // QVR: the filter panel's text (menufilter3)
+				COM_TintSubstring (item->name, VR_ListFilterText (VR_LISTFILTER_LEVELS), buf, sizeof (buf));
 			else
 				q_strlcpy (buf, item->name, sizeof (buf));
 
@@ -1887,6 +1936,8 @@ void M_Maps_Draw (void)
 				}
 				else if (mapsmenu.list.search.len > 0)
 					COM_TintSubstring (message, mapsmenu.list.search.text, buf, sizeof (buf));
+				else if (VR_ListFilterText (VR_LISTFILTER_LEVELS)[0]) // QVR
+					COM_TintSubstring (message, VR_ListFilterText (VR_LISTFILTER_LEVELS), buf, sizeof (buf));
 				else
 					q_strlcpy (buf, message, sizeof (buf));
 
@@ -1925,12 +1976,17 @@ void M_Maps_Draw (void)
 	}
 
 	M_List_DrawSearch (&mapsmenu.list, x, y + mapsmenu.list.viewsize*8 + 4, namecols);
+	// QVR BEGIN: the filter panel right of the scrollbar (off: Ironwail's search above), from the title down to the
+	// menu's foot (the list's, if lower: a list filtered short keeps it tall; menufilter3)
+	VR_ListFilterDraw (VR_LISTFILTER_LEVELS, (float) (x + cols*8 + 4), (float) mapsmenu.y, (float) q_max (y + mapsmenu.list.viewsize*8 + 8, m_top + m_height - 8));
+	// QVR END
 }
 
 void M_Maps_Char (int key)
 {
 	M_Maps_Sync (); // QVR
-	M_List_Char (&mapsmenu.list, key);
+	if (!VR_ListFilterChar (VR_LISTFILTER_LEVELS, key)) // QVR: typed into the filter panel's box (menufilter3), the panel off: Ironwail's search
+		M_List_Char (&mapsmenu.list, key);
 }
 
 textmode_t M_Maps_TextEntry (void)
@@ -1956,6 +2012,25 @@ void M_Maps_Key (int key)
 		}
 		return;
 	}
+
+	// QVR BEGIN: the filter panel's keys first (menufilter3): a click on it, X, its text's Backspace and Escape; a match
+	// picked there selected
+	x = VR_ListFilterKey (VR_LISTFILTER_LEVELS, key);
+	if (x != VR_LISTFILTER_NOTTAKEN)
+	{
+		M_Maps_Sync ();
+		for (y = 0; x >= 0 && y < mapsmenu.list.numitems; y++)
+		{
+			if (mapsmenu.items[y].source && mapsmenu.items[y].source == extralevels_sorted[x])
+			{
+				mapsmenu.list.cursor = y;
+				M_List_CenterCursor (&mapsmenu.list);
+				break;
+			}
+		}
+		return;
+	}
+	// QVR END
 
 	if (M_List_Key (&mapsmenu.list, key))
 		return;
@@ -2007,9 +2082,25 @@ void M_Maps_Key (int key)
 }
 
 
+// QVR BEGIN: the levels listed (those the filter panel's text matches) and the one selected (vr_menu_listfilter_test)
+int M_Maps_ShownCount (void)
+{
+	M_Maps_Sync ();
+	return mapsmenu.mapcount;
+}
+
+const char *M_Maps_CursorName (void)
+{
+	M_Maps_Sync ();
+	return mapsmenu.list.cursor >= 0 && mapsmenu.list.cursor < mapsmenu.list.numitems ? mapsmenu.items[mapsmenu.list.cursor].name : "";
+}
+// QVR END
+
 void M_Maps_Mousemove (float cx, float cy)
 {
 	M_Maps_Sync (); // QVR
+	if (!mapsmenu.scrollbar_grab && VR_ListFilterMouse (VR_LISTFILTER_LEVELS, cx, cy)) // QVR: over the filter panel: the list's cursor left
+		return;
 	cy -= mapsmenu.y + MAPLIST_OFS;
 
 	if (mapsmenu.scrollbar_grab)
@@ -7260,6 +7351,9 @@ void M_Charinput (int key)
 	case m_maps:
 		M_Maps_Char (key);
 		return;
+	case m_autosaves: // QVR: Load Autosave's filter panel (menufilter3)
+		M_Autosaves_Char (key);
+		return;
 	// QVR: was case m_mods (the Mods menu is cut)
 	case m_options:
 		M_Options_Char (key);
@@ -7296,6 +7390,8 @@ textmode_t M_TextEntry (void)
 		return M_LanConfig_TextEntry ();
 	case m_maps:
 		return M_Maps_TextEntry ();
+	case m_autosaves: // QVR: Load Autosave: typing filters it (menufilter3)
+		return M_Autosaves_TextEntry ();
 	// QVR: was case m_mods (the Mods menu is cut)
 	case m_options:
 		return M_Options_TextEntry ();

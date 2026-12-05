@@ -736,7 +736,9 @@ qvr::menu::TextField qvr::menu::textField()
 {
     if (m_state != m_vr)
     {
-        return TextField::None;
+        // (a list menu's filter panel: Load Autosave's, Play Custom Map's; vr_menu_listfilter.inc)
+        const int list = listFilterShownList();
+        return list >= 0 && listFilterOn(listFilters[list]) ? TextField::Filter : TextField::None;
     }
     const int page = ui().page;
     if (filterActive())
@@ -763,6 +765,10 @@ za::String qvr::menu::fieldText(TextField field)
         case TextField::Maps:
             return mapPage.query;
         case TextField::Filter:
+            if (const int list = listFilterShownList(); m_state != m_vr)
+            {
+                return list >= 0 ? listFilters[list].query : za::String{};
+            }
             return filterPanel.query[ui().page];
         case TextField::Console:
             return za::String{key_lines[edit_line] + 1};
@@ -786,7 +792,17 @@ void qvr::menu::setFieldText(TextField field, const char* text)
             mapsShown();
             break;
         case TextField::Filter:
-            if (filterPageKind(ui().page))
+            if (const int list = listFilterShownList(); m_state != m_vr && list >= 0)
+            {
+                za::String t{text};
+                if (static_cast<int>(t.size()) > filterMaxQuery)
+                {
+                    t = za::String{za::StringView{t}.substrByPosLen(0, filterMaxQuery)};
+                }
+                listFilters[list].edit = textedit::StringField{};
+                listFilterSet(listFilters[list], t);
+            }
+            else if (m_state == m_vr && filterPageKind(ui().page))
             {
                 za::String t{text};
                 if (static_cast<int>(t.size()) > filterMaxQuery)
@@ -2731,6 +2747,270 @@ void qvr::menu::filterTest_f()
     }
 }
 
+// menu_listfilter <autosaves|levels> [text] (tests): a list menu's filter text (vr_menu_listfilter.inc).
+void qvr::menu::listFilter_f()
+{
+    listFilterCommand();
+}
+
+// vr_menu_listfilter_test (Debug > Tests; ROUND26.md, "menufilter3"): every list menu's filter panel returns the rows
+// expected. Select Campaign (a settings page's panel, its rows row()'s: his item 7): each campaign's title typed leaves
+// its row shown and makes it the best suggestion; nonsense shows nothing; cleared, every row back. Play Custom Map (his
+// item 9): a level's name typed as a keyboard types (Char_Event) lists exactly the levels whose name or title holds it
+// (the panel's count and the menu's list agree), that level selected; Backspace widens it, Escape clears it (the menu
+// stays), nonsense lists none; a suggestion clicked (the mouse, where the panel is drawn) selects its level. Load
+// Autosave (his item 6): an autosave's map typed lists exactly the autosaves that hold it, the best selected; nonsense
+// none; Escape all again (no autosave: made one first, on e1m1). Phases (each queues the next): start, campaigns,
+// levels, levelstyped, levelsback, levelscleared, levelsnone, levelsclick, levelsclicked, autosaves, autosavesmade,
+// autosavestyped, autosavesnone, autosavescleared. Ends with its verdict line; vr_menu_filter_panel put back.
+namespace
+{
+struct ListFilterTest
+{
+    testkit::Tally tally;
+    float          panel{1.f};
+    za::String     target; // the level or the word typed
+    int            shown{0};
+    int            made{0}; // frames waited for the autosave made
+};
+ListFilterTest listFilterTest; // seat-shared: a console test's tally, run from one console
+} // namespace
+
+void qvr::menu::listFilterTest_f()
+{
+    constexpr const char* name   = "menu_listfilter";
+    ListFilterTest&       t      = listFilterTest;
+    auto                  check  = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
+    const char*           phase  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    ListFilter&           lv     = listFilters[VR_LISTFILTER_LEVELS];
+    ListFilter&           as     = listFilters[VR_LISTFILTER_AUTOSAVES];
+    const auto            finish = [&]
+    {
+        VR_ListFilterClear(VR_LISTFILTER_LEVELS);
+        VR_ListFilterClear(VR_LISTFILTER_AUTOSAVES);
+        Cvar_SetValue("vr_menu_filter_panel", t.panel);
+        t.tally.verdict(name);
+    };
+    // The rows whose name or line under it holds `text` (lower case), as the list last listed them.
+    const auto holding = [](const ListFilter& lf, const char* text)
+    {
+        const za::String low   = lowered(text);
+        int              count = 0;
+        for (const ListFilterRow& r : lf.rows)
+        {
+            count += za::StringView{lowered(r.name.cStr())}.find(za::StringView{low}) != za::StringView::nPos ||
+                             za::StringView{lowered(r.detail.cStr())}.find(za::StringView{low}) != za::StringView::nPos
+                         ? 1
+                         : 0;
+        }
+        return count;
+    };
+    const auto shownHold = [](const ListFilter& lf, const char* text)
+    {
+        const za::String low = lowered(text);
+        for (const ListFilterRow& r : lf.rows)
+        {
+            if (r.shown && za::StringView{lowered(r.name.cStr())}.find(za::StringView{low}) == za::StringView::nPos &&
+                za::StringView{lowered(r.detail.cStr())}.find(za::StringView{low}) == za::StringView::nPos)
+            {
+                return false;
+            }
+        }
+        return true;
+    };
+    if (!strcmp(phase, "start"))
+    {
+        t       = ListFilterTest{};
+        t.panel = vr_menu_filter_panel.value;
+        Cvar_SetValue("vr_menu_filter_panel", 1.f);
+        VR_ListFilterClear(VR_LISTFILTER_LEVELS);
+        VR_ListFilterClear(VR_LISTFILTER_AUTOSAVES);
+        Cbuf_AddText("menu_vr\nwait\nvr_menu_listfilter_test campaigns\n");
+        return;
+    }
+    if (!strcmp(phase, "campaigns"))
+    {
+        const int page = pageIndex(pageCampaigns);
+        openInTree(page);
+        check(ui().page == page && filterPageKind(page), "Select Campaign shown, with its filter panel");
+        const auto shownRows = [&]
+        {
+            int n = 0;
+            for (const Item& item : items(page))
+            {
+                n += !item.hidden && item.kind != Item::Header ? 1 : 0;
+            }
+            return n;
+        };
+        const int all = shownRows();
+        for (int c = 0; c < VR_CampaignCount(); c++)
+        {
+            const char* title = VR_CampaignTitle(c);
+            filterSetQuery(page, za::String{title});
+            filterRefresh();
+            bool rowShown = false;
+            for (const Item& item : items(page))
+            {
+                rowShown = rowShown || (!item.hidden && item.actionArg == selectCampaignRow && item.arg == c);
+            }
+            const char* best = !filterPanel.suggestions.empty() && filterPanel.suggestions[0].row >= 0
+                                   ? filterRowText(menuPages.built[page][filterPanel.suggestions[0].row])
+                                   : "";
+            check(rowShown, va("\"%s\" typed: its row shown", title));
+            check(!strcmp(best, title), va("\"%s\" typed: the best suggestion (\"%s\")", title, best));
+        }
+        filterSetQuery(page, za::String{"zzqxj"});
+        check(shownRows() == 0, "nonsense typed: no row shown");
+        filterSetQuery(page, za::String{});
+        check(shownRows() == all, va("cleared: every row back (%d)", all));
+        Cbuf_AddText("menu_maps\nwait\nwait\nvr_menu_listfilter_test levels\n");
+        return;
+    }
+    if (!strcmp(phase, "levels"))
+    {
+        const int total = M_Maps_ShownCount();
+        check(m_state == m_maps && total > 0 && total == static_cast<int>(lv.rows.size()) && lv.shown == total,
+              va("Play Custom Map lists every level (%d) with nothing typed", total));
+        t.target = za::String{lv.rows.empty() ? "e1m1" : lv.rows[0].name.cStr()};
+        for (const ListFilterRow& r : lv.rows)
+        {
+            if (!q_strcasecmp(r.name.cStr(), "e1m1"))
+            {
+                t.target = za::String{"e1m1"};
+            }
+        }
+        Cbuf_AddText(va("vr_mock_key text %s\nwait\nwait\nvr_menu_listfilter_test levelstyped\n", t.target.cStr()));
+        return;
+    }
+    if (!strcmp(phase, "levelstyped"))
+    {
+        const int listed = M_Maps_ShownCount();
+        const int expect = holding(lv, t.target.cStr());
+        Con_Printf("menu_listfilter: \"%s\": %d levels listed, %d expected, of %d\n",
+                   t.target.cStr(),
+                   listed,
+                   expect,
+                   static_cast<int>(lv.rows.size()));
+        check(lv.query == t.target, va("typed into the panel's box (\"%s\")", lv.query.cStr()));
+        check(listed == expect && lv.shown == expect && expect > 0, "the levels holding it listed, no other");
+        check(shownHold(lv, t.target.cStr()), "each level listed holds it");
+        check(!q_strcasecmp(M_Maps_CursorName(), t.target.cStr()), va("it selected (%s)", M_Maps_CursorName()));
+        t.shown = listed;
+        Cbuf_AddText("vr_mock_key backspace\nwait\nwait\nvr_menu_listfilter_test levelsback\n");
+        return;
+    }
+    if (!strcmp(phase, "levelsback"))
+    {
+        const za::String less{za::StringView{t.target}.substrByPosLen(0, t.target.size() - 1)};
+        check(lv.query == less && M_Maps_ShownCount() == holding(lv, less.cStr()) && M_Maps_ShownCount() >= t.shown,
+              va("Backspace: a letter off, more levels (%d)", M_Maps_ShownCount()));
+        Cbuf_AddText("vr_mock_key escape\nwait\nwait\nvr_menu_listfilter_test levelscleared\n");
+        return;
+    }
+    if (!strcmp(phase, "levelscleared"))
+    {
+        check(m_state == m_maps && lv.query.empty() && M_Maps_ShownCount() == static_cast<int>(lv.rows.size()),
+              "Escape: the text cleared, every level back, the menu still shown");
+        Cbuf_AddText("vr_mock_key text zzqxj\nwait\nwait\nvr_menu_listfilter_test levelsnone\n");
+        return;
+    }
+    if (!strcmp(phase, "levelsnone"))
+    {
+        check(M_Maps_ShownCount() == 0 && lv.matches.empty(), "nonsense typed: no level listed");
+        Cbuf_AddText(va("vr_mock_key escape\nwait\nvr_mock_key text %s\nwait\nwait\nvr_menu_listfilter_test levelsclick\n",
+                        za::String{za::StringView{t.target}.substrByPosLen(0, t.target.size() - 1)}.cStr()));
+        return;
+    }
+    if (!strcmp(phase, "levelsclick"))
+    {
+        listFilterSort(lv);
+        if (!lv.laidOut || !lv.layout.shown || lv.matches.size() < 2 || lv.layout.rows < 2)
+        {
+            Con_Printf("menu_listfilter: the panel not drawn here: the click left out\n");
+            Cbuf_AddText("vr_mock_key escape\nwait\nmenu_autosaves\nwait\nwait\nvr_menu_listfilter_test autosaves\n");
+            return;
+        }
+        const FilterLayout& f = lv.layout;
+        t.target              = lv.rows[static_cast<za::SizeT>(lv.matches[1])].name;
+        Cbuf_AddText(va("vr_mock_mouse %.1f %.1f click\nwait\nwait\nvr_menu_listfilter_test levelsclicked\n",
+                        (f.x0 + f.x1) * 0.5f,
+                        f.listTop + filterSuggestHeight + 7.f));
+        return;
+    }
+    if (!strcmp(phase, "levelsclicked"))
+    {
+        check(!q_strcasecmp(M_Maps_CursorName(), t.target.cStr()),
+              va("the second suggestion clicked: %s selected (%s)", t.target.cStr(), M_Maps_CursorName()));
+        Cbuf_AddText("vr_mock_key escape\nwait\nmenu_autosaves\nwait\nwait\nvr_menu_listfilter_test autosaves\n");
+        return;
+    }
+    if (!strcmp(phase, "autosaves") || !strcmp(phase, "autosavesmade"))
+    {
+        const int count = M_Autosaves_ShownCount();
+        if (count == 0 && !strcmp(phase, "autosaves"))
+        {
+            // (none yet: one made on e1m1, waited for as the menu lists it, 600 frames at most)
+            Cbuf_AddText(
+                "map e1m1\nwait\nwait\nvr_autosave_now\nwait\nwait\nmenu_autosaves\nwait\nvr_menu_listfilter_test autosavesmade\n");
+            return;
+        }
+        if (count == 0 && t.made++ < 600)
+        {
+            Cbuf_AddText("menu_autosaves\nwait\nvr_menu_listfilter_test autosavesmade\n");
+            return;
+        }
+        check(m_state == m_autosaves && count > 0 && count == static_cast<int>(as.rows.size()),
+              va("Load Autosave lists every autosave (%d) with nothing typed", count));
+        if (count == 0)
+        {
+            finish();
+            return;
+        }
+        // (the first word of the newest's first line: its map)
+        const char* line = as.rows[0].name.cStr();
+        int         n    = 0;
+        while (line[n] && line[n] != ' ' && line[n] != ':' && n < 32)
+        {
+            n++;
+        }
+        t.target = za::String{za::StringView{line}.substrByPosLen(0, static_cast<za::SizeT>(n))};
+        Cbuf_AddText(va("vr_mock_key text %s\nwait\nwait\nvr_menu_listfilter_test autosavestyped\n", t.target.cStr()));
+        return;
+    }
+    if (!strcmp(phase, "autosavestyped"))
+    {
+        const int listed = M_Autosaves_ShownCount();
+        const int expect = holding(as, t.target.cStr());
+        Con_Printf("menu_listfilter: \"%s\": %d autosaves listed, %d expected, of %d\n",
+                   t.target.cStr(),
+                   listed,
+                   expect,
+                   static_cast<int>(as.rows.size()));
+        check(as.query == t.target, va("typed into the panel's box (\"%s\")", as.query.cStr()));
+        check(listed == expect && expect > 0, "the autosaves holding it listed, no other");
+        check(shownHold(as, t.target.cStr()), "each autosave listed holds it");
+        check(M_Autosaves_CursorIndex() == VR_ListFilterBest(VR_LISTFILTER_AUTOSAVES), "the best selected");
+        Cbuf_AddText("vr_mock_key text zzqxj\nwait\nwait\nvr_menu_listfilter_test autosavesnone\n");
+        return;
+    }
+    if (!strcmp(phase, "autosavesnone"))
+    {
+        check(M_Autosaves_ShownCount() == 0, "nonsense added: no autosave listed");
+        Cbuf_AddText("vr_mock_key escape\nwait\nwait\nvr_menu_listfilter_test autosavescleared\n");
+        return;
+    }
+    if (!strcmp(phase, "autosavescleared"))
+    {
+        check(m_state == m_autosaves && as.query.empty() && M_Autosaves_ShownCount() == static_cast<int>(as.rows.size()),
+              va("Escape: the text cleared, every autosave back, the menu still shown (menu %d, \"%s\", %d of %d)",
+                 static_cast<int>(m_state),
+                 as.query.cStr(),
+                 M_Autosaves_ShownCount(),
+                 static_cast<int>(as.rows.size())));
+        finish();
+    }
+}
+
 // vr_menu_ironwail_test (Debug > Tests; ROUND26.md, "ironwailrows"): Ironwail's own options on our pages (Item::Classic)
 // as our rows. For Mouse Speed, Field Of View, Always Run (three settings), View Bob (two) and Animations (two): the row
 // found on its page, its settings at their defaults unmarked; one step right (M_Options_Adjust, as its row's) marks it
@@ -3638,7 +3918,11 @@ void qvr::menu::reopen(int target)
 
 bool qvr::menu::escapeLocal()
 {
-    // (the filter panel's text too: Escape clears it first, vr_menu_filter.inc)
+    // (the filter panel's text too: Escape clears it first, vr_menu_filter.inc; a list menu's too, vr_menu_listfilter.inc)
+    if (const int list = listFilterShownList(); m_state != m_vr && list >= 0)
+    {
+        return !listFilters[list].query.empty() && listFilterOn(listFilters[list]);
+    }
     return m_state == m_vr && (ui().sliderGrab || ui().scrollGrab || dropDownItem() != nullptr ||
                                (filterPageKind(ui().page) && !filterPanel.query[ui().page].empty() && filterActive()));
 }

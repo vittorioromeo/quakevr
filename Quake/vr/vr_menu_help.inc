@@ -285,6 +285,7 @@ za::Vector<Item> pageMaps()
 #include "vr_menu_console.inc"
 #include "vr_menu_maps.inc"
 #include "vr_menu_filter.inc"
+#include "vr_menu_listfilter.inc"
 
 void dumpPages()
 {

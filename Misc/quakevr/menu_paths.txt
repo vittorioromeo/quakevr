@@ -7186,6 +7186,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Ironwail Rows Test|Advanced Settings > Debug > Tools > Ironwail Rows Test
 |2|Debug - Tools|Colour Picker Test|Advanced Settings > Debug > Tools > Colour Picker Test
 |2|Debug - Tools|Filter Panel Test|Advanced Settings > Debug > Tools > Filter Panel Test
+|2|Debug - Tools|List Filter Test|Advanced Settings > Debug > Tools > List Filter Test
 |2|Debug - Tools|Search Filter Test|Advanced Settings > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Settings > Debug > Tools > Main Menu, Corner and Scrollbar Test
 |2|Debug - Tools|Console Zone Test|Advanced Settings > Debug > Tools > Console Zone Test
