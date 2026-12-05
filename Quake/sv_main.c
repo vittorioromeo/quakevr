@@ -2225,6 +2225,15 @@ static void SV_SpawnServerRun (const char *server)
 	if (sv.active)
 	{
 		SV_SendReconnect ();
+		// QVR BEGIN (reloadcrash 2026-12-05: the tutorial's portal taken while reloading): the old world's reliable
+		// messages not sent yet to this machine's own player dropped (a changelevel's SetChangeParms, e.g. the reload's
+		// level end refunding a round with a buzz, QVR_SVC_HAPTIC): Host_ClearMemory below clears this client's state
+		// before it reads them, and a Quake VR command read before the next svc_serverinfo is illegible then
+		// ("Illegible server message 39", the player dropped to the console). A remote client reads them in its old world.
+		for (i = 0, host_client = svs.clients; i < svs.maxclients; i++, host_client++)
+			if (host_client->active && SV_IsLocalClient (host_client))
+				SZ_Clear (&host_client->message);
+		// QVR END
 	}
 
 //
