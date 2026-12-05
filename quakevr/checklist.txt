@@ -12,6 +12,7 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+Flat-screen: Options > HUD > Visor Panel Size: drag it from 0.5 to 2; the visor panels grow and shrink, each staying in its own corner/edge. {tags:flatscreen} {test:flat_visor_boot}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
