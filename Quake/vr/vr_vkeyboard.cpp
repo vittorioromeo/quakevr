@@ -1067,7 +1067,9 @@ void drawImage()
 {
     const int mode = static_cast<int>(vr_keyboard_flat.value);
     return vr_keyboard.value != 0.f && !VR_IsActive() && key_dest == key_menu && m_state != m_none &&
-           menu::textField() != menu::TextField::None && (mode >= 2 || (mode == 1 && IN_GamepadLastUsed())) &&
+           menu::textField() != menu::TextField::None &&
+           // (menufix1205: Splitscreen's map list reads every pad itself: a pad there is the device in use)
+           (mode >= 2 || (mode == 1 && (IN_GamepadLastUsed() || M_Splitscreen_OwnsPads()))) &&
            (menu::textField() != menu::TextField::Filter || menu::filterKeyboardWanted()); // (a filter panel: X shows it)
 }
 
@@ -1837,6 +1839,27 @@ bool pressNamed(const char* name)
 bool shiftLatched()
 {
     return kb.shift;
+}
+
+bool flatKeyRect(char lower, float& x0, float& y0, float& x1, float& y1)
+{
+    const int k = kb.flatShown ? keyFor(Act::Char, lower) : -1;
+    if (k < 0)
+    {
+        return false;
+    }
+    const glm::vec2 a = flatWindow({kb.keys[k].x0, kb.keys[k].y0});
+    const glm::vec2 b = flatWindow({kb.keys[k].x1, kb.keys[k].y1});
+    x0                = a.x;
+    y0                = a.y;
+    x1                = b.x;
+    y1                = b.y;
+    return true;
+}
+
+bool flatShown()
+{
+    return kb.flatShown;
 }
 
 namespace

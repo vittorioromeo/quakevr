@@ -254,6 +254,11 @@ extern "C" int VR_ListFilterChar(int list, int key)
     return 1;
 }
 
+extern "C" int VR_ListFilterPadKeyboard(void)
+{
+    return listFilterShownList() >= 0 && qvr::menu::filterKeyboardWanted() ? 1 : 0;
+}
+
 extern "C" int VR_ListFilterKey(int list, int key)
 {
     ListFilter* lf = listFilter(list);
