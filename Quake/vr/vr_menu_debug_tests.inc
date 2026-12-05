@@ -1859,6 +1859,10 @@ za::Vector<Item> pageDebugTests()
                   "it, climbed up, swung each way, down under the bridge, swung there and up again; every frame no piece "
                   "of it inside the world (round the bridge's lower edge, off the shaft's wall). Ends on a "
                   "`vr_rope_wall_test: N passed, M failed` line."),
+        command("Test a Strung Rope Cut Ahead (vrropesdemo)", "vr_climb_stamina 0; vr_rope_wall_test vrropesdemo_cutahead")
+            .help("vr_rope_wall_test vrropesdemo_cutahead (VR, map vrropesdemo): Beat 4's strung rope taken with one "
+                  "hand and cut 40 units ahead of it: he and the part he holds fall from its top (not held straight in "
+                  "the air). Ends on a `vr_rope_wall_test: N passed, M failed` line."),
         command("Test the Tarzan Swing (vrropesdemo)", "vr_climb_stamina 0; vr_rope_wall_test vrropesdemo_swing")
             .help("vr_rope_wall_test vrropesdemo_swing (VR or flat-screen play, map vrropesdemo): Beat 4's high rope taken "
                   "with one hand, cut behind you, the swing down measured (the body's speed, the rope's at the hand), let "

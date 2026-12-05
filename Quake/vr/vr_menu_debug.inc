@@ -541,6 +541,13 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_stream_test [map] [speed]: loads vrstart and runs you straight across its grass at 640 u/s: "
                   "the grass round you must be there every frame, the streaming's time small, the chunks kept few, each "
                   "the same as the whole map's. Its verdict in the console."),
+        command("Grass: Hands Test", "vr_grass_hand_test")
+            .help("vr_grass_hand_test [map]: loads e1m3 and moves the mock's hands over its grass: a hand swept through "
+                  "the blades must push them aside and leave a wake, one pressed down a little crush, one over the tops "
+                  "nothing, a shotgun dragged through them must bend them along its length. Its verdict in the console."),
+        command("Grass: Print Hands", "vr_grass_hand_info")
+            .help("vr_grass_hand_info: each hand's benders in the grass (the hand and what it holds), the shapes it "
+                  "splatted last frame and its crush."),
         command("Grass: Light Style Test", "vr_grass_style_test")
             .help("vr_grass_style_test [map]: loads e1m3; every blade must carry its floor's light styles; the style "
                   "most of its grass sits under is set dark, then bright: the grass must follow the floor's light under "

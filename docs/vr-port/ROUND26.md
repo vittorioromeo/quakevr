@@ -23534,6 +23534,138 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   The CPU replica of a blade's bend (interactiveBendAt / bladeSpine) does not know burns (no test needs it). e4m5 shows
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
+
+## specthird: the spectator camera in third person; its menu preview beside the bindings reminder, with quick buttons (branch agent/specthird, 2026-12-05)
+
+His note vrtesthall_2026-12-05_02-56-57: the spectator camera (the desktop window) in third person while he plays first
+person in the headset, an option in the recording settings; the menus' preview overlapped the controller bindings
+reminder: move it right into the free space, a bit bigger, with a third-person quick button and other common recording
+toggles above it.
+
+- **Third person** (`vr_spectator_third`, archived, default 0; Graphics > Recording > Spectator Camera > Third Person;
+  `Quake/vr/vr_window.cpp` `placeThird`). The steadied head (the spectator camera's own, as before) is the pivot; the camera
+  stands `vr_spectator_third_dist` (72 u) behind along the look's yaw and `vr_spectator_third_pitch_follow` (tunable, 0.5)
+  of its pitch, `vr_spectator_third_height` (10 u) up, `vr_spectator_third_side` (16 u; negative the left shoulder) to the
+  right, looking the head's way (that share of its pitch plus `vr_spectator_third_tilt`, 8 deg down; no roll), with its own
+  field of view `vr_spectator_third_fov` (100; 0 the camera's `vr_spectator_fov`). The pivot and yaw follow the head in
+  the world with `vr_spectator_third_smooth` (0.1 s): a snap turn swings it round, a jump over 128 u (teleport) starts
+  afresh. Its arm is swept from the head as the flat third-person camera's (out to the shoulder and up, then back; five
+  lines a `vr_spectator_third_probe` (8 u, tunable) ball): pulled in at once, eased back out over
+  `vr_spectator_third_ease_out` (0.4 s, tunable); a point left in a solid or the sky is drawn in towards the head. The
+  avatar already draws its head for views away from the eyes, so the body shows whole. `vr_spectator_third_report`.
+  Its own code rather than vr_flattp.cpp's: that camera is tied to flatscreen play (the seat's flatsight, ADS, the
+  ragdoll follow) and the pose's crosshair; only its sweep was worth reusing, and it is small.
+- **Preview** (`vr_menuui.cpp` `placePreview`, now after the reminder is drawn): right of the reminder's box and the
+  corner's rows (`vr_spectator_preview_x`), its bottom at the panel's (`vr_spectator_preview_y`), as wide as
+  `vr_spectator_preview_width` (250 menu px; tunables) where the page's own text leaves room (`menu::pageLeftBelow`, new:
+  `contentLeftBelow` without the content column's empty frame), else narrower (8% steps, 48 the least), its right end at
+  most 15% of the canvas past its middle (the zoom buttons and version box). Main menu: 212 wide (was about 180, the switch's
+  width, over the reminder). A page whose rows or help come down beside the reminder (VR pages such as Recording): the
+  reminder steps aside on that page while the camera's preview shows (`reminderGivesWay`; decided once from its box on
+  that page, so it does not flicker), and the preview takes the corner above the switch, as wide as the reminder was.
+  With no reminder at all it is above the switch as before.
+- **Quick buttons** over the preview (`vr_spectator_preview_buttons`, tunable 1): 3rd Person (`vr_spectator_third`),
+  FOV (steps 70, 90, 110, 130, 150 of the one in use: third person's or the camera's), HUD (`vr_window_hud_spectator`)
+  and Clean (`vr_recording_clean`, Recording Mode); a light for the toggles, lit under the laser with a haptic tick, a
+  trigger press toggles (one row where the page leaves room, wrapping otherwise). OBS's start/stop is not repeated:
+  its row is already in the corner's column. `vr_spectator_preview_report`, `vr_mock_laser spec<n>` (0..3).
+- **Tests**: `Misc/quakevr/spectator_third_test.sh` 16/0 (off at the head; on 75.8 u out in the open, not in a wall, FOV
+  100; 300 back pulled in to 0.69 by the hall's wall, not in a wall; main menu: beside the reminder, 212 wide, four
+  buttons above it clear of the reminder; each button pressed by the laser; Recording page: the reminder steps aside,
+  the preview and its four buttons in its place). Pictures in the tree's scratch/specthird/ (window_third.png,
+  eye_main.png, eye_recording.png). tunables_test 15/0; bindpanel_test 39/0 (its stale "Quest 3: the left hand's X"
+  check, X unbound since noreloadbtn b9e8ff401, now checks Y and no callout for X; it failed 37/1 on origin/next
+  f2540d6ad too). reload 93/23 on the branch and on origin/next f2540d6ad alike (not this branch); agrunt_276 54/0 on
+  both (one 53/1 batched run on a busy machine, then 54/0 alone and batched). Scenario `spectator_third`.
+- Open: the preview's room on VR pages is the reminder's; the FOV steps are fixed; the camera has no auto shoulder swap.
+## Flamethrower right-click zoom; VR Start's lake-floor hole (branch agent/flamezoom, 2026-12-05)
+
+His flat-screen notes vrstart_2026-12-05_02-44-19 / 02-38-57.
+- **Zoom**: the right button's aim (vr_flatsight.cpp adsApplies) asked every gun for a sight line
+  (sightalign::alignable), the zoom-only ones (weapons.txt fsight_mode 1) too, which never use it. The AD flamethrower's
+  line is learnt from its mesh as it is held (sightalign::learnLine); a learn that found no mesh between the hand and the
+  muzzle gave up for the session, leaving the gun with no line, so no zoom (his session: grabbed from the toolgun's spawn;
+  not reproduced in the mock, where the learn succeeds). Now a zoom-only gun zooms without a line; and learnLine does not
+  give up while the hand and the muzzle are wholly off the gun's own length (the gun drawn elsewhere: a grab's catch).
+  Test flatzoom_test.sh part d: with vr_flat_sight_learn 0 (no line) the right button (+offhandattack) zooms the
+  flamethrower (fov 106 -> 59; before the fix it stayed 106) and the poison sprayer; parts a-c (shotgun ironsight, nailgun
+  zoom) unchanged: 12/0.
+- **Hole**: two neighbouring lake-floor triangles south-east of the pier (brushes 1004/1012 in the old .map, around
+  300 -1520 -240) were a hairline pair 0.02 units apart that terrain_mesh's hairline pass could not make coplanar (every
+  corner move made another hairline). qbsp 0.18.1 warned "New portal was clipped away" there, listed two faces in no leaf,
+  and bsp_holes.py found 22,520 missing-face hits on one plane over ~4 m of floor: the black wedge he saw. mapgeom.py
+  terrain_mesh `hair_apart` (default 0, off; vrstart 0.25): a hairline pair left is pushed that far apart instead (a
+  corner off the other's plane, never one on the water level). vrstart: 6 pairs pushed, 0 left; qbsp no warnings; the
+  focus ray test 0 holes; recompiled final with `--check 1000000`. vrtrailer (same terrain code) not rebuilt: off there.
+## ropecut: a held cut rope hangs past the fist; a strung rope cut ahead of you falls with you (branch agent/ropecut, 2026-12-05)
+
+His VR notes 2026-12-05 03:00-03:05 (vrropes, vrropesdemo).
+
+- **Held loose piece, a stick** ("the only part that should be straight is the part that it's in the hand"). Cause: the
+  carried point's two neighbours were pinned each step on the fist's grip channel at a full piece's rest (ropephys2):
+  a rigid rod one piece (15 units, ~48 cm) long each way through the fist; only the points past them hung. Fix
+  (vr_climbrope.cpp step): only the carried point is pinned; the neighbours fall with the rest, held within
+  `carryBendMost` (60 degrees) of the channel (`carryBend`/`coneLimit`, after the steps and again after the world's
+  pushes; no speed from the move). The way the run goes through the fist is taken at the grip and kept
+  (`Rope::carryWay`, client `ClientRope::fistWay`): free neighbours would otherwise turn the rope round in the hand at
+  a snap turn. Drawn (client): throughFist moves the neighbours with the fist and bends them the same way; `fistCurve`
+  draws the quarter piece next to the fist straight along the channel, then a Hermite curve to the neighbour (the
+  spline's own turn at the fist was its neighbours').
+- **A strung (two-point) rope cut on the far side of his hand** (Tarzan rope in vrropes, held near its low end): he
+  stayed up and the rope straight. Cause: his rider stayed a monkey rider (`Rider::monkey`, "kept while he rides it"),
+  whose bob is held within reach of the rope's top and its *bottom*, and the bottom stayed where the cut left it: an
+  anchor in the air (monkeyHold, layMonkey). Fix (vr_climbrope_cut.inc cutRope): a monkey rider left on the first part
+  becomes a hung rope's rider (holds kept, his swing starting from the bob's speed): he and the rope fall and swing
+  from its top. The cut behind him (the Tarzan swing: the part hung from the far anchor) is unchanged.
+- **Chain bunching (his 03:03 note)**: NOT fixed. His replay (`vr_motion_play ... map vrropesdemo`, no monster in the
+  take) ran past 400 s without the chains being touched (5 debug lines, all at rest 1.000): the take did not put him
+  at the chain, so the case is not reproduced. Lead for the next pass: layRider lays a ridden rope's points above his
+  lowest hand on the straight line at `scale = dLow / sLow` of their rest, with no floor: hands nearer the top than
+  the arc (slack while swinging back and forth) lay those links bunched (the chainbunch limit runs after, but those
+  points are pinned for the step). `vr_rope_debug 2`'s `chainjostle` line now adds the shortest piece's share, where,
+  and the rider's holds (s, d) to catch it in a session.
+- **Tests**: vr_rope_touch_test 26/0 (new stage 10: the piece lifted 40 units and held 2 s: its first pieces bend
+  60.0 degrees off the channel (at least 15), the drawn curve leaves the fist 0.0 degrees off it (at most 12); `off`
+  (the rigid neighbours, before) 25/1: bend 0.0. Stage 8's "through the fist along its channel" now reads the drawn
+  curve; stages 8 on set vr_rope_sleep 0 (the piece at his feet is under the mock's view: culled, never built, nothing
+  measured). `vr_rope_touch_test shot` adds a shot of the lifted fist: scratch/ropecut_hold_pair.png, before | after).
+  New `vr_rope_wall_test vrropesdemo_cutahead [off]` (VR; Beat 4's rope taken one-handed, cut 40 units ahead of him,
+  144 frames watched; `-QuitOn "vr_rope_wall_test: [0-9]+ passed"`): 5/0, his body fell 28.6 units, the rope's cut
+  end 86.1; `off` (the monkey rider kept) 3/2: 0.0 and 8.8.
+## liedown4: face up with body tracking, the trunk lies flat (no bridge off the head) (branch agent/liedown4, 2026-12-05)
+His VR note (vrtesthall_2026-12-05_02-58-38, face up, head still, hands at his sides): "my head is on the ground and then
+my torso goes up like a bridge, like an arch, and then my feet go down to the bottom".
+- **Why the earlier rounds missed it**: liedown2/3 tuned the lying pitch from his head with the mock, which has no body
+  tracking. His replay (vr_motion_play) in the mock as it was: flat (pelvis 3.5, spine 3.0, chest 2.4, neck 1.8 units
+  over the floor). He plays with Quest 3 body tracking through Virtual Desktop (vr_bodytrack 1, vr_bodytrack_torso 1).
+- **Cause** (origin/next Quake/vr/vr_avatar.cpp:611 and :821-841, solveTorso): the tracked trunk (bodytrack::trunk) was
+  applied whatever the lying share: the upright trunk swung about the neck's top until it had the tracked spine's tilt
+  from upright (lying flat: 80-90 deg), then the body's lying pitch (:856-868, ~84 deg) turned that swung trunk again on
+  top: 165 deg in all, the trunk standing up from the head, the hips in the air, the legs (whose tracking was already
+  out lying: vr_avatar_legs.cpp, `1 - lying`) down to the floor from them. The bridge. (The chest's tracked twist,
+  :812, the same.)
+- **Now**: the tracked trunk's weight times `1 - lying` (lying or sliding: the share solveTorso already takes the lean,
+  crouch and tilt out by), so lying down the pitch and roll from the head own the trunk, as without tracking. Standing,
+  crouched, leaning: unchanged.
+- **Numbers** (his replay, 3584 frames, a mock tracked body lying right under his head: `vr_bodytrack_synth 2`; units
+  over the floor): face up (his first 3.5 s) before: pelvis 21.9, spine 17.4, chest 12.1, neck 6.4, head 3.8, knees 13,
+  feet 4.5, trunk -88 deg (head end down); after: pelvis 3.5, spine 3.0, chest 2.4, neck 1.8, knees 3.7, feet 3.5,
+  trunk -6. On his sides (8-25 s of the mock's frames): before pelvis 21.5-21.9; after 3.3-4.4, chest 2.9-4.8. Without
+  tracking the run is identical before/after (600 rows). Picture (his belly-up pose, tracked, oblique from above):
+  scratch/liedown4_before_after.png in the tree (not committed): left the trunk stood up off the head, right flat.
+- **Tools**: `vr_bodytrack_synth 2` (the mock): the synthetic tracked body hung under the head as it is (a played take's
+  or vr_mock_hand's), the head left there (bodytrack::synthesizeUnderHead, after the take's poses in
+  motion::afterTracking). `vr_prone_situp_test watch [every] [frames]`: no checks, the drawn pelvis/spine/chest/neck/head
+  /knees/feet over the floor, their axes, the lying share, pitch, drawn roll and the tracked trunk every few frames while
+  a take plays, then "situp_watch: done" (his replay: `map vrtesthall; vr_motion_play <replay.csv>;
+  vr_prone_situp_test watch 6 3600`). `vr_prone_situp_test tracked`: the whole test with that tracked body.
+- **Tests**: vr_prone_situp_test 98/0 (new check: the chest under the pelvis + 2 lying flat), `tracked` 98/0 (before the
+  fix 52/46: belly up trunk -79, pelvis 23.7), vr_prone_roll_test 45/0, vr_prone_back_test 16/0 (and with
+  vr_bodytrack_synth 2: 16/0), vr_body_lie_test vr 6/0, vr_body_pitch_test 30/0.
+- **Open**: what Meta's tracker really reports lying down is not recorded (the replay has no tracked joints); any report
+  is now ignored for the lying trunk, so a wrong one cannot arch it. The arms still turn the clavicles towards the
+  tracked shoulders (at most 60 deg). Swimming's pitch (vr_body_swim_tilt) still adds to a tracked tilt: not seen yet.
+  A `vr_bodytrack_dump` while lying face up would show what Virtual Desktop sends.
 ## flathand2: E's force grab, the throw's guiding hand and the swim strokes take their hands from flathand (branch agent/flathand2, 2026-12-05)
 
 His answer 2026-12-05 to flathandpress's survey: "Yes, route them". Flat-screen only; the headset is unchanged; the server's
@@ -23700,3 +23832,35 @@ should go in the normal graphics settings, not in the advanced ones".
   Graphics > Grass Shadows: Flashlight). Brush-entity floors (a func_wall plate) over turf still rustle (the world's
   surfaces only). Graphics presets do not set Grass Shadows. vr_test_dlights' lights decay at once (VR_TuneDlight's
   explosion decay): not touched.
+## grasshands: your hands, and what they hold, bend the grass (branch agent/grasshands, 2026-12-05)
+
+His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, or an empty hand, did not. Now
+`Quake/vr/vr_grasshands.cpp` makes each hand a bender in the bend map (grassv2 A), as props are.
+- **Where they are**: once a frame from the view's effects (beside grasssound), `grasshands::frame(s, weapon)` takes
+  each hand as drawn (`s.pos`, VR or flat screen: the same code) and what it holds: the weapon view entity (not the fist;
+  its alias model's box through `render::anchorMatrix`, the packed vertices' scale and origin undone), else the entity
+  the hand holds (`held::heldEntity`: a prop, a torch, a gib; `held::drawnBox` and its axes; one held in both hands
+  counted once). A held thing is a row of points along its box's longest edge, each as thick as the box across it
+  (`vr_grass_hand_held` times, + 2 u), a point every 1.25 radius, at most 9; the shotgun is 6 along its 28 u. Each
+  point's speed from its place last frame (none after a jump past 64 u or a change of the thing).
+- **The splat** (`grasshands::splat`, called from vr_grass.cpp updateFrameUbo after your body's): each point over grass
+  (`grass::turfBelow`, new: the highest grass face's height under it, from the grass index) and under the tallest
+  blade's top (vr_grass_blade_max x Grass Height) is a circle: push `vr_grass_hand_radius` (5 u) round a hand, away from
+  it and turned along its move (the bend map's own rule), `vr_grass_hand_push` times 0.35..1 (the tips only brushed,
+  the lower blades fully); its bottom brought within 1.4 reach of the floor so the map's height gate keeps it (a texel
+  holds one bottom and reach). Pressed down (its bottom within 3 u of the floor, none past 3 + half the shortest blade):
+  a crush of `vr_grass_hand_crush` (0.5) over 0.7 of its radius. Its marks spring back over `vr_grass_hand_wake` (1 s,
+  the bend map's decay): a moving hand leaves a short wake; a still hand's texels are refreshed (the still-skip holds).
+- Tunables (Debug > Tunables > Graphics > Grass, "Hands: ..."): radius, held things, push, crush, wake time.
+  Debug > Grass: **Hands Test** (vr_grass_hand_test), **Print Hands** (vr_grass_hand_info: each hand's benders, what it
+  holds, shapes splatted, crush).
+- **Test** `vr_grass_hand_test [map]` (e1m3; the mock's hands by vr_mock_hand_to, the shotgun given to the gripping
+  main hand by impulse 154 and aimed level across the drag by vr_mock_hand_aim): off hand swept 48 u at 10 u over the
+  floor (108 u/s): the texels 3 u either side pushed away from its line (0.55 / -0.63), its wake 0.40 s behind still bent
+  (0.38), no crush (0.02), 14 u off untouched; pressed down (5 u over the floor: as low as the hand goes): crush 0.50, kept
+  fresh while still; over the tops (44 u): nothing splatted; the gun dragged: bent (1.22) where its far end went, 21 u from
+  the hand. 10/0. vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 103/0, tunables_test 15/0 (stages).
+  Screenshots (Show the Bend Map on, before and after): scratch/gh_shots_e1m1.png (e1m1; e1m3's spot is too dark to see).
+- Open: on e1m1 the test's hand places don't hold (the mock's hand stops 15 u over its commanded spot there, likely the
+  hand's own wall/body push: 7/3), so the test stays on e1m3. Flat screen not run (the same code: a flat hand low enough
+  bends it). Other players' hands (MP) don't bend your grass (only the local player's hands are known as drawn).

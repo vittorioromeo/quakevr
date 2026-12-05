@@ -28,6 +28,11 @@ On the tutorial's LESSON 1 board, the thumbstick icons in the lines are as sharp
 Flat-screen: with the shotgun in both hands, look at a rock and press the grab key: the left hand slides off the grip, turns its palm out and pulls, then takes the grip again without a jump; with fists the right hand grabs instead. {tags:flatscreen,weapons} {test:flat_free_hands}
 Flat-screen: with fists, G, fire to arm and hold fire: the other hand comes forward to guide the throw; with a weapon in that hand it does not. {tags:flatscreen,weapons} {test:flat_free_hands}
 Flat-screen: walk into vrtesthall's pool with the shotgun in both hands: the left hand lets go and swims, the right keeps the gun, and on land the left takes the grip again smoothly. {tags:flatscreen,weapons} {test:flat_free_hands}
+VR: crouch on grass and sweep an empty hand through the blades: they part round the hand and lean along its move, leaving a short wake that springs back; press the hand down to the floor: the blades under it flatten a little; hold it above the blade tops: nothing bends. Then drag your held gun (or a carried crate or torch) through the grass: the blades bend along its whole length, not just at the hand. {tags:vr} {test:grass_e1m1}
+VR: cut the CUT ME rope with the axe, grab the loose piece near one end and lift it: only the bit in your fist is straight; the rope past the fist bends and hangs down, and swings and folds as you wave the hand, never a stiff stick; snap-turn: it doesn't flip round in the hand. {tags:vr} {test:ropecut}
+VR: on vrropes hang one-handed under the TARZAN rope near its low (west) end and cut it on the far side of your hand: the part you hold falls from its anchor and carries you down with it (no rope frozen straight in the air); cutting behind you still gives the Tarzan swing. {tags:vr} {test:ropecut}
+Flat-screen: pick up the AD flamethrower (toolgun spawn or a pyro's drop) and hold the right mouse button: the view zooms in like the poison sprayer's, and letting go zooms back out; the other guns' right-click aim is unchanged. {tags:flatscreen,weapons} {test:flatzoom}
+Flat-screen or VR: in VR Start, swim under the pier's end to the lake floor south-east of it (around 217 -1526 -206) and look down and ahead: the sandy floor is whole, no black wedge or hole in it. {tags:vr,flatscreen} {test:hub_start}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
@@ -132,6 +137,8 @@ In the VR Calibration room, turn right: the Calibrations panel. Point a laser at
 In the tutorial's first room, the LESSON 1 board shows your controller's stick icon before "left thumbstick" and "right thumbstick" (and the stick-click icon before "To run"), the same icons as the bindings reminder in the menu; the tips that name a trigger, grip or button show its icon too. {tags:vr} {test:tutorial_lesson1}
 ## The headset
 On a Steam Frame (or streaming to one), the controllers get their own buttons: A and B on the right, the left d-pad's down and up as X and Y, the left view button or the right menu button opens the menu. {tags:vr,menus} {test:hub_start}
+VR: with the Spectator Camera on and Third Person on (Graphics > Recording), the desktop window shows you from behind and over the shoulder while the headset stays first person; walk, snap turn and back into a wall: it follows smoothly, swings round on the turn and never shows the inside of a wall. {tags:vr,recording} {test:spectator_third}
+VR: open the menu with the Spectator Camera on: its preview sits right of the bindings reminder (not over it) and a bit larger, with 3rd Person, FOV, HUD and Clean buttons above it that each work with the laser; on Graphics > Recording the reminder steps aside and the preview takes its corner. {tags:vr,recording} {test:spectator_third}
 
 [9. VR: Body, locomotion and climbing]
 ## Arm-Swing Sprint
@@ -149,6 +156,7 @@ Flat-screen or VR: play through the Volcanic Foundry ropes showcase (vertical ch
 VR: In vrropesdemo's Beat 4, hang from the high rope with one hand, cut it behind you with the other, and let the swing carry you: the rope should swing down and up the far side as smoothly and as fast as on the flat screen (nothing stopping it in mid-air), and a jump off past the bottom should land you across the chasm where the flat screen does. {tags:vr} {test:vrropesdemo}
 Metal poles and chains look like weathered Quake iron: metal poles render as dark rusty blue-steel with welded pipe collars, pitting, and strong bump/parallax relief, and chains render with rugged rusty forged-iron surface detail and strong bump/parallax relief locked to each link without swimming. {tags:vr} {test:vrropesdemo}
 VR: in the VR Ropes demo, grab the first chain and throw it hard up onto the ledge and walls above: once it lands and settles, its links lie apart at their normal spacing (a zig-zag heap where it piles up), never bunched into each other along the chain, and they lie still without jitter. {tags:vr} {test:vrropesdemo}
+VR, with Virtual Desktop's body tracking on (Body > Body Tracking: Available): lie down flat on your back, hands at your sides, head still, and look at yourself in the spectator view or tilt your head to look along your body: the drawn torso, hips and legs lie flat on the floor like the head, no arch or bridge with the torso standing up off the head; lie on either side and get up again as before. {tags:vr} {test:vr_prone_roll}
 
 [10. VR: Weapons and reloading]
 ## Guns on the floor

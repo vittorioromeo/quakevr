@@ -573,7 +573,7 @@ def simplify_points(P, H, tol, keep):
 
 
 def terrain_mesh(P, tris, H, key, pinned=(), near_dev=1.0, near_angle=1.5, max_drift=3.0, rounds=60, levels=(),
-                 clear=2.0, near_flat=0.6, tiny=0.1):
+                 clear=2.0, near_flat=0.6, tiny=0.1, hair_apart=0.0):
     """P: the points (x, y) (integers), tris: their triangles (counter-clockwise), H: their heights, key(ti): what a
     triangle must share to be merged with a neighbour (its texture). A neighbouring pair is nearly coplanar when its
     planes are apart by under `near_dev` units at the far corners or `near_angle` degrees (and not EXACTly coplanar):
@@ -585,6 +585,7 @@ def terrain_mesh(P, tris, H, key, pinned=(), near_dev=1.0, near_angle=1.5, max_d
     pair on the other's plane and lists only the other in its leaves, so the first is never drawn (vrstart
     2026-10-09: two terrain triangles 0.004 units off their neighbours' planes, both hairline pairs on the map;
     bsp_holes.py's "unlisted faces"). Pairs further apart are left: qbsp 0.18.1 keeps their planes apart.
+    `hair_apart` (0: off): a hairline pair no such move makes coplanar is pushed that many units apart instead.
     `levels`: heights (the water's surface) no corner may be near: one within `clear` of a level is put on it (and
     pinned), and no move ends within `clear` of one (a corner a fraction of a unit through the water's surface is a
     sliver too). key is called with (triangle, heights) once they are final.
@@ -743,6 +744,46 @@ def terrain_mesh(P, tris, H, key, pinned=(), near_dev=1.0, near_angle=1.5, max_d
                 for t in vtris[v]:
                     pl[t] = _plane3(P, H, tris[t])
                 hair_moves += 1
+    # (hair_apart > 0) a hairline pair no move above made coplanar is pushed apart instead: a corner moved off the other's
+    # plane until the pair is `hair_apart` units apart across it (never one on a level; pinned corners too, the move a
+    # fraction of a unit). flamezoom, vrstart 2026-12-05: a pair 0.02 units apart was left (its corners' moves each made
+    # another hairline); qbsp 0.18.1 clipped portals away there and lost the lake floor's face over 4 m: a black hole.
+    hair_pushed = 0
+    for _ in range(8 if hair_apart > 0 else 0):
+        todo = [pi for pi in range(len(pairs)) if hairline(pi)]
+        if not todo:
+            break
+        for pi in todo:
+            if not hairline(pi):
+                continue
+            ti, tj, c, d = pairs[pi]
+            best = None
+            for v, other in ((d, ti), (c, tj)):
+                if v in on_level:
+                    continue
+                a, b, _ = pl[other]
+                for sign in (1.0, -1.0):
+                    z = zat(pl[other], v) + sign * hair_apart * 1.01 * math.sqrt(1 + a * a + b * b)
+                    if any(abs(z - lv) < vclear[v] for lv in levels):
+                        continue
+                    old = H[v]
+                    around = local(v)
+                    before = (sum(1 for q in around if hairline(q)), sum(1 for t in vtris[v] if tilted(t)))
+                    H[v] = z
+                    for t in vtris[v]:
+                        pl[t] = _plane3(P, H, tris[t])
+                    after = (sum(1 for q in around if hairline(q)), sum(1 for t in vtris[v] if tilted(t)))
+                    H[v] = old
+                    for t in vtris[v]:
+                        pl[t] = _plane3(P, H, tris[t])
+                    if after[0] < before[0] and after[1] <= before[1] and (best is None or (after, abs(z - old)) < best[0]):
+                        best = ((after, abs(z - old)), v, z)
+            if best:
+                _, v, z = best
+                H[v] = z
+                for t in vtris[v]:
+                    pl[t] = _plane3(P, H, tris[t])
+                hair_pushed += 1
     hair_left = sum(1 for pi in range(len(pairs)) if hairline(pi))
     left = sum(1 for pi in range(len(pairs)) if near(pi))
     left_tilted = sum(1 for t in range(nt) if tilted(t))
@@ -768,7 +809,7 @@ def terrain_mesh(P, tris, H, key, pinned=(), near_dev=1.0, near_angle=1.5, max_d
     for members in groups.values():
         polys += _merge_convex(P, tris, members, edge)
     stats = dict(moves=moves, moved=moved, drift=drift, left=left, tilted=left_tilted, tris=nt, polys=len(polys),
-                 hair_moves=hair_moves, hair_left=hair_left)
+                 hair_moves=hair_moves, hair_left=hair_left, hair_pushed=hair_pushed)
     return H, polys, stats
 
 

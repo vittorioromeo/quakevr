@@ -834,6 +834,12 @@ vr_spectator_scale|1|Recording|Resolution Scale|Advanced Settings > Body and Dis
 vr_spectator_skip_hidden|1|Recording|Skip While the Window Is Minimized|Advanced Settings > Body and Display > Recording (Window View) > Skip While the Window Is Minimized
 vr_spectator_aa|1|Recording|Anti-Aliasing|Advanced Settings > Body and Display > Recording (Window View) > Anti-Aliasing
 vr_spectator_pos_smooth|1|Recording|Position Smoothing|Advanced Settings > Body and Display > Recording (Window View) > Position Smoothing
+vr_spectator_third|1|Recording|Third Person|Advanced Settings > Body and Display > Recording (Window View) > Third Person
+vr_spectator_third_dist|1|Recording|Third Person: Distance|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Distance
+vr_spectator_third_height|1|Recording|Third Person: Height|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Height
+vr_spectator_third_side|1|Recording|Third Person: Shoulder|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Shoulder
+vr_spectator_third_smooth|1|Recording|Third Person: Smoothing|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Smoothing
+vr_spectator_third_fov|1|Recording|Third Person: Field of View|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Field of View
 vr_timescale|1|Recording|Time Scale|Advanced Settings > Body and Display > Recording (Window View) > Time Scale
 vr_slowmo_scale|1|Recording|Toggle's Time Scale|Advanced Settings > Body and Display > Recording (Window View) > Toggle's Time Scale
 vr_timescale_ramp|1|Recording|Ease In and Out|Advanced Settings > Body and Display > Recording (Window View) > Ease In and Out
@@ -6002,6 +6008,11 @@ vr_grass_crush|2|Tunables|Crush: Flatness|Advanced Settings > Debug > Tunables >
 vr_grass_crush_radius|2|Tunables|Crush: Radius|Advanced Settings > Debug > Tunables > Crush: Radius
 vr_grass_foot|2|Tunables|Crush: Foot|Advanced Settings > Debug > Tunables > Crush: Foot
 vr_grass_body|2|Tunables|Crush: Body Lying|Advanced Settings > Debug > Tunables > Crush: Body Lying
+vr_grass_hand_radius|2|Tunables|Hands: Radius|Advanced Settings > Debug > Tunables > Hands: Radius
+vr_grass_hand_held|2|Tunables|Hands: Held Things|Advanced Settings > Debug > Tunables > Hands: Held Things
+vr_grass_hand_push|2|Tunables|Hands: Push|Advanced Settings > Debug > Tunables > Hands: Push
+vr_grass_hand_crush|2|Tunables|Hands: Crush|Advanced Settings > Debug > Tunables > Hands: Crush
+vr_grass_hand_wake|2|Tunables|Hands: Wake Time|Advanced Settings > Debug > Tunables > Hands: Wake Time
 vr_grass_blast|2|Tunables|Blast: Strength|Advanced Settings > Debug > Tunables > Blast: Strength
 vr_grass_blast_radius|2|Tunables|Blast: Radius|Advanced Settings > Debug > Tunables > Blast: Radius
 vr_grass_blast_time|2|Tunables|Blast: Time|Advanced Settings > Debug > Tunables > Blast: Time
@@ -6058,6 +6069,14 @@ vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > 
 vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
 vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
 vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
+vr_spectator_third_probe|2|Tunables|Third Person: Wall Clearance|Advanced Settings > Debug > Tunables > Third Person: Wall Clearance
+vr_spectator_third_ease_out|2|Tunables|Third Person: Ease Out|Advanced Settings > Debug > Tunables > Third Person: Ease Out
+vr_spectator_third_pitch_follow|2|Tunables|Third Person: Pitch Follow|Advanced Settings > Debug > Tunables > Third Person: Pitch Follow
+vr_spectator_third_tilt|2|Tunables|Third Person: Tilt Down|Advanced Settings > Debug > Tunables > Third Person: Tilt Down
+vr_spectator_preview_width|2|Tunables|Preview: Widest|Advanced Settings > Debug > Tunables > Preview: Widest
+vr_spectator_preview_x|2|Tunables|Preview: Right|Advanced Settings > Debug > Tunables > Preview: Right
+vr_spectator_preview_y|2|Tunables|Preview: Up|Advanced Settings > Debug > Tunables > Preview: Up
+vr_spectator_preview_buttons|2|Tunables|Preview: Quick Buttons|Advanced Settings > Debug > Tunables > Preview: Quick Buttons
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6244,6 +6263,8 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 @page|2|Debug - Grass||Advanced Settings > Debug > Grass
 |2|Debug - Grass|Grass: Info|Advanced Settings > Debug > Grass > Grass: Info
 |2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
+|2|Debug - Grass|Grass: Hands Test|Advanced Settings > Debug > Grass > Grass: Hands Test
+|2|Debug - Grass|Grass: Print Hands|Advanced Settings > Debug > Grass > Grass: Print Hands
 |2|Debug - Grass|Grass: Light Style Test|Advanced Settings > Debug > Grass > Grass: Light Style Test
 |2|Debug - Grass|Grass: Shadow Bench|Advanced Settings > Debug > Grass > Grass: Shadow Bench
 |2|Debug - Grass|Grass: Shadow Test Lights|Advanced Settings > Debug > Grass > Grass: Shadow Test Lights
@@ -7599,6 +7620,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test the Rope Climb Across Maps|Advanced Settings > Debug > Tests > Test the Rope Climb Across Maps
 |2|Debug - Tests|Test a Chain Down a Hole (e4m1)|Advanced Settings > Debug > Tests > Test a Chain Down a Hole (e4m1)
 |2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
+|2|Debug - Tests|Test a Strung Rope Cut Ahead (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Strung Rope Cut Ahead (vrropesdemo)
 |2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
