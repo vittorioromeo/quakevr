@@ -26399,3 +26399,23 @@ up flicks in the 18:49 take (about a third of 36 over all his takes that day), h
 - **Open:** the 18:49 take labels are inferred (no cylinder state recorded); his VR check should try up flicks at a
   straight wrist, and close the cylinder by flick a few times. If up flicks now come too easily (raising the gun
   sharply), raise Up Flick Speed.
+
+## beta9notes: the 1.2.0-beta9 notes written, cut pending the Intel fix (branch agent/beta9notes, 2026-12-05)
+
+His words: "Once the fix for the WMR user is shipped, please cut a new beta quickly (minimal testing) so that the user
+can report. Still write up the proper patch notes". Notes only; another worker cuts v1.2.0-beta9 after ssbo16 ships.
+- **docs/vr-port/RELEASE_NOTES_1.2.md**: the intro paragraph for beta 9, a "New in beta 9" section (Intel start-up crash
+  first, then Menus, Splitscreen and multiplayer, Ambient life, Weapons and hands, Climbing and movement, Enemies, VR /
+  calibration / hub, Performance, Retired settings and other fixes); beta 8's section is now "Beta 8 (2026-12-02)".
+  The Intel line carries **[PENDING ssbo16]**: the release worker confirms the fix shipped and drops the tag.
+- **docs/vr-port/PATCH_NOTES_1.2.md**: the same items appended by area (two highlights, "nine betas"), network version
+  55 -> 56 (fxhsl's `vr_hue <h> <s> <l>`): **everyone updates**.
+- **RELEASE_NOTES_1.2.md** (repo root, the 1.2.0 final DRAFT; it did not exist at beta 8): network line 56, "nine
+  betas", the beta 9 highlights by area, the Intel line [PENDING ssbo16]; its "pack vanishing near co-op starts"
+  [CHECK] dropped (upgrade11 found it is the coop player picking the pack up, not a bug).
+- Sources: ROUND26 sections after "beta8" (309), QUEUE lines after "PUBLISHED v1.2.0-beta8", defaults read on
+  origin/next (grass, moss, webs, flies, embers, drips, shafts: on for PC, off/low on the Quest; steam Off).
+- Checks (scratch/b9n_check.py): beta 9 section all list items/headings, 0 [CHECK], 1 [PENDING ssbo16]; links and bold
+  balanced in the added lines; patch notes' added lines under 122 columns.
+- **For the release worker:** the repo root now has its own RELEASE_NOTES_1.2.md (the final's draft): pass
+  `-Notes docs/vr-port/RELEASE_NOTES_1.2.md` to make_release.ps1, not the root file.
