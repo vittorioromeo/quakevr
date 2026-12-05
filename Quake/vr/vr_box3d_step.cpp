@@ -70,6 +70,7 @@
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "tunables/vr_tunables_kdtrig.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
+#include "tunables/vr_tunables_misc_i.hpp"
 #include "tunables/vr_tunables_misc_l.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "tunables/vr_tunables_misc_r.hpp"
@@ -1900,6 +1901,12 @@ extern "C" int VR_PushSkips(edict_t* ent)
     return num < static_cast<int>(world->slots.size()) &&
            (world->slots[num].kind == Kind::Prop ||
             (world->slots[num].kind == Kind::Corpse && world->slots[num].corpseDynamic));
+}
+
+extern "C" float VR_PushFloatReach(void)
+{
+    // (Item Float Height is its box's middle over the floor: half a big pickup's box above it, a margin)
+    return za::clamp(vr_item_float_height.value, 0.f, 260.f) + 40.f;
 }
 
 extern "C" void VR_PhysicsFrameEnd(void)

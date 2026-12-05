@@ -11,11 +11,13 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -32,7 +34,9 @@
 #include "q_sound.h"
 #include "render.h"
 #include "sys.h"
+#include "mathlib.h"
 #include "world.h"
+#include "zone.h"
 
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_amb.hpp"
@@ -42,6 +46,7 @@
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hash.hpp"
+#include "vr_ragdoll.hpp"
 
 namespace qvr::ambflies
 {
@@ -75,8 +80,11 @@ struct Swarm
 {
     int             ent{0};
     const qmodel_t* model{nullptr};
-    glm::vec3       centre{0.f};
-    glm::vec3       half{0.f}; // the body's half size (where flies land)
+    glm::vec3       centre{0.f}; // above the body's top by vr_amb_flies_height (ambfix3)
+    glm::vec3       origin{0.f}; // its entity's origin when they came (moved far from it: carried off)
+    glm::vec3       half{0.f};   // the body's half size (where flies land)
+    float           top{0.f};    // the body's top (world z): where they land
+    int             boxFrom{0};  // (the test) 0 a guess from its model, 1 its frame's box, 2 a ragdoll's bones
     float           radius{0.f};
     int             count{0};
     double          born{0.0};
@@ -204,6 +212,97 @@ mem::Reset clientStateReset{"ambflies", mem::ResetEvent::ClientState, mem::Reset
     return false;
 }
 
+// ambfix3 (his flat notes e1m1 15-45-12, 16-24-21: the flies buzzed low, inside the ragdolls and gibs): the body as
+// drawn, a world box: a ragdoll's bones as they lie (ragdoll::drawnBox; its entity's frame box is the corpse's last
+// frame, not where it lies), else its frame's box turned with it (a gib's tumble, a corpse's death frame). Returns
+// what it came from: 2 the bones, 1 the frame's box, 0 none.
+[[nodiscard]] int bodyBox(const entity_t* e, glm::vec3& lo, glm::vec3& hi)
+{
+    glm::vec3 c, axes[3], h;
+    if (ragdoll::drawnBox(e, c, axes, h))
+    {
+        const glm::vec3 ext = glm::abs(axes[0]) * h.x + glm::abs(axes[1]) * h.y + glm::abs(axes[2]) * h.z;
+        lo                  = c - ext;
+        hi                  = c + ext;
+        return 2;
+    }
+    const void* data = e->model ? Cache_Peek(&e->model->cache) : nullptr;
+    if (!data || e->model->type != mod_alias)
+    {
+        return 0;
+    }
+    const auto* hdr = static_cast<const aliashdr_t*>(data);
+    if (hdr->numframes <= 0)
+    {
+        return 0;
+    }
+    const int                frame = e->frame >= 0 && e->frame < hdr->numframes ? e->frame : 0;
+    const maliasframedesc_t& f     = hdr->frames[frame];
+    float                    m[16];
+    vec3_t                   origin{e->origin[0], e->origin[1], e->origin[2]};
+    vec3_t                   angles{e->angles[0], e->angles[1], e->angles[2]};
+    R_EntityMatrix(m, origin, angles, e->scale);
+    VR_AliasPreTransform(e, m);
+    ApplyTranslation(m, hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]);
+    ApplyScale(m, hdr->scale[0], hdr->scale[1], hdr->scale[2]);
+    VR_AliasPostTransform(e, m);
+    lo = glm::vec3{1e30f};
+    hi = glm::vec3{-1e30f};
+    for (int k = 0; k < 8; ++k)
+    {
+        const glm::vec3 p{(k & 1) ? f.bboxmax.v[0] : f.bboxmin.v[0],
+                          (k & 2) ? f.bboxmax.v[1] : f.bboxmin.v[1],
+                          (k & 4) ? f.bboxmax.v[2] : f.bboxmin.v[2]};
+        const glm::vec3 w{m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12],
+                          m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13],
+                          m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14]};
+        lo = glm::min(lo, w);
+        hi = glm::max(hi, w);
+    }
+    return 1;
+}
+
+[[nodiscard]] float flyHeight()
+{
+    return za::clamp(vr_amb_flies_height.value, 0.f, 128.f);
+}
+
+// Where a swarm buzzes: over the body's box (its middle, its top), its landing area; the old guess without one.
+void placeSwarm(Swarm& s, const entity_t* e, const bool gib)
+{
+    glm::vec3 lo, hi;
+    const int from = bodyBox(e, lo, hi);
+    if (from > 0 && hi.z >= lo.z && hi.z - lo.z < 256.f)
+    {
+        s.boxFrom            = from;
+        const glm::vec3 half = (hi - lo) * 0.5f;
+        s.half   = gib ? glm::vec3{za::clamp(half.x, 2.f, 8.f), za::clamp(half.y, 2.f, 8.f), za::max(half.z, 1.f)}
+                       : glm::vec3{za::clamp(half.x * 0.8f, 4.f, 32.f),
+                                   za::clamp(half.y * 0.8f, 4.f, 32.f),
+                                   za::max(half.z, 1.f)};
+        s.top    = hi.z;
+        s.centre = glm::vec3{(lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f, hi.z + flyHeight() * (gib ? 0.6f : 1.f)};
+        return;
+    }
+    s.boxFrom = 0;
+    const glm::vec3 mins{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
+    const glm::vec3 maxs{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
+    s.half   = gib ? glm::vec3{4.f, 4.f, 2.f}
+                   : glm::vec3{za::clamp((maxs.x - mins.x) * 0.3f, 8.f, 32.f),
+                               za::clamp((maxs.y - mins.y) * 0.3f, 8.f, 32.f),
+                               6.f};
+    s.top    = e->origin[2] + (gib ? 2.f : za::clamp(mins.z, -40.f, 0.f) + 12.f);
+    s.centre = glm::vec3{e->origin[0], e->origin[1], s.top + flyHeight() * (gib ? 0.6f : 1.f)};
+}
+
+// Where its body would be seen from (inSight's two heights over it): by its entity's origin, low (as before
+// ambfix3 lifted the swarm over the body's top: a body lying by a wall or under a ledge hid the raised swarm, so its
+// swarm stayed after the body went).
+[[nodiscard]] glm::vec3 bodySpot(const Swarm& s)
+{
+    return s.origin - glm::vec3{0.f, 0.f, 16.f};
+}
+
 [[nodiscard]] float settleTime()
 {
     return za::clamp(vr_amb_flies_settle.value, 0.1f, 60.f);
@@ -255,10 +354,12 @@ void scatter(Swarm& s, const double now)
     const float phase  = cyc - za::floor(cyc);
     if (phase < 0.35f && scat < 0.1f)
     {
-        const za::U32 land = k ^ static_cast<za::U32>(za::floor(cyc)) * 0x85ebca6bu;
-        const glm::vec3 spot{(hash01(land ^ 9u) - 0.5f) * 1.2f * s.half.x, (hash01(land ^ 10u) - 0.5f) * 1.2f * s.half.y, 0.5f};
-        const float in = smooth(0.f, 0.05f, phase) * (1.f - smooth(0.3f, 0.35f, phase));
-        p              = p + (spot - p) * in;
+        const za::U32   land = k ^ static_cast<za::U32>(za::floor(cyc)) * 0x85ebca6bu;
+        const glm::vec3 spot{(hash01(land ^ 9u) - 0.5f) * 1.2f * s.half.x,
+                             (hash01(land ^ 10u) - 0.5f) * 1.2f * s.half.y,
+                             s.top - s.centre.z + 0.5f};
+        const float     in = smooth(0.f, 0.05f, phase) * (1.f - smooth(0.3f, 0.35f, phase));
+        p                  = p + (spot - p) * in;
     }
     return s.centre + p;
 }
@@ -335,16 +436,21 @@ void update()
         const Track& t = st.tracks[static_cast<za::SizeT>(s.ent)];
         // (gone: another model, unseen a minute, or unseen where you would see it: removed, not out of sight)
         bool gone = t.model != s.model || now - t.seen > 60.0 ||
-                    (now - t.seen > 0.3 && s.dist < 1000.f && inSight(view, s.centre));
+                    (now - t.seen > 0.3 && s.dist < 1000.f && inSight(view, bodySpot(s)));
         if (!gone && t.seen == now)
         {
-            if (glm::length(glm::vec3{t.pos.x, t.pos.y, 0.f} - glm::vec3{s.centre.x, s.centre.y, 0.f}) > 40.f)
+            if (glm::length(glm::vec3{t.pos.x, t.pos.y, 0.f} - glm::vec3{s.origin.x, s.origin.y, 0.f}) > 40.f)
             {
                 gone = true; // (moved far: carried off)
             }
-            else if (t.stillSince == now)
+            else
             {
-                scatter(s, now); // (the body hit, kicked or moved)
+                if (t.stillSince == now)
+                {
+                    scatter(s, now); // (the body hit, kicked or moved)
+                }
+                // (over the body as it lies now: a ragdoll settling, his height slider)
+                placeSwarm(s, &cl_entities[s.ent], kindOf(s.model) == BodyKind::Gib);
             }
         }
         if (gone)
@@ -406,20 +512,15 @@ void update()
             continue;
         }
         Swarm s;
-        s.ent   = num;
-        s.model = e->model;
-        s.born  = now;
-        s.seen  = now;
-        s.seed  = hashU32(static_cast<za::U32>(num) * 0x27d4eb2du ^ static_cast<za::U32>(t.stillSince * 1000.0));
-        const glm::vec3 mins{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
-        const glm::vec3 maxs{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
-        const bool      gib = kind == BodyKind::Gib;
-        s.half              = gib ? glm::vec3{4.f, 4.f, 2.f}
-                                  : glm::vec3{za::clamp((maxs.x - mins.x) * 0.3f, 8.f, 32.f),
-                                              za::clamp((maxs.y - mins.y) * 0.3f, 8.f, 32.f),
-                                              6.f};
-        s.centre            = glm::vec3{t.pos.x, t.pos.y, t.pos.z + (gib ? 1.f : za::clamp(mins.z, -40.f, 0.f) + 4.f)};
-        s.radius            = gib ? rad * 0.6f : rad;
+        s.ent          = num;
+        s.model        = e->model;
+        s.born         = now;
+        s.seen         = now;
+        s.seed         = hashU32(static_cast<za::U32>(num) * 0x27d4eb2du ^ static_cast<za::U32>(t.stillSince * 1000.0));
+        const bool gib = kind == BodyKind::Gib;
+        s.origin       = t.pos;
+        placeSwarm(s, e, gib);
+        s.radius = gib ? rad * 0.6f : rad;
         s.count = za::clamp(static_cast<int>(static_cast<float>(gib ? perLv / 2 + 1 : perLv) * cnt + 0.5f), 1, MAX_FLIES);
         if (st.swarms.size() >= MAX_SWARMS)
         {
@@ -702,10 +803,20 @@ void testFrame()
                 testFinish();
                 return;
             }
-            if (test.frames < 72 * 5)
+            // (until every fly has come: one each APPEAR_STEP, faded in over 0.5 s; 16 at his Flies per Swarm 2 took
+            // 7.2 s, past the old fixed 5 s: "all its flies drawn" failed most runs, ambfix3)
+            if (test.frames < 72 * 5 ||
+                now - s->born < static_cast<double>(APPEAR_STEP * static_cast<float>(s->count) + 0.6f))
             {
                 return;
             }
+            Con_Printf("%s: drawn %d, %u flies built of %d, the body seen %.3f s ago, %.0f units away\n",
+                       TEST,
+                       s->drawn ? 1 : 0,
+                       st.stats.flies,
+                       s->count,
+                       now - s->seen,
+                       static_cast<double>(s->dist));
             check(s->drawn && st.stats.flies >= static_cast<za::U32>(s->count), "all its flies drawn after they came");
             float most = 0.f;
             for (int j = 0; j < s->count; ++j)
@@ -717,8 +828,45 @@ void testFrame()
             }
             check(most < s->radius * 1.6f + 4.f, "settled flies stay round the body");
             Con_Printf("%s: %d flies, the farthest %.1f units from the body (radius %.0f)\n", TEST, s->count, most, s->radius);
+            // ambfix3: they buzz above the body's top (its ragdoll's bones as they lie), landing on it, never inside
+            {
+                const Track& t     = st.tracks[static_cast<za::SizeT>(test.ent)];
+                int          below = 0, landed = 0, samples = 0;
+                float        sumZ = 0.f;
+                for (int j = 0; j < s->count; ++j)
+                {
+                    for (int k = 0; k < 80; ++k)
+                    {
+                        const glm::vec3 p = flyAt(*s, j, now + k * 0.1, 0.f);
+                        landed += za::fabs(p.z - (s->top + 0.5f)) < 0.05f;
+                        below += p.z < s->top - 0.5f;
+                        sumZ += p.z - s->top;
+                        ++samples;
+                    }
+                }
+                const float mean = sumZ / static_cast<float>(za::max(samples, 1));
+                Con_Printf(
+                    "%s: the body's top %.1f (%s; its origin z %.1f), the swarm %.1f above it; flies a mean %.1f "
+                    "above it, %d of %d samples below it, %d landed\n",
+                    TEST,
+                    static_cast<double>(s->top),
+                    s->boxFrom == 2   ? "its ragdoll's bones"
+                    : s->boxFrom == 1 ? "its frame's box"
+                                      : "a guess",
+                    static_cast<double>(t.pos.z),
+                    static_cast<double>(s->centre.z - s->top),
+                    static_cast<double>(mean),
+                    below,
+                    samples,
+                    landed);
+                check(s->boxFrom > 0, "the swarm placed over the body as drawn (its bones or its frame's box)");
+                check(below == 0, "no fly below the body's top (inside the body)");
+                check(mean >= flyHeight() * 0.8f, "the flies buzz above the body's top by Height Above Body");
+                check(landed > 0, "flies land on the body's top now and then");
+            }
             // You walk up to it: they scatter
-            Cbuf_AddText(va("noclip; setpos %.0f %.0f %.0f\n", s->centre.x + 40.f, s->centre.y, s->centre.z + 30.f));
+            // (beside its origin, as before ambfix3 put the swarm over the body's top: in the open, not the ceiling)
+            Cbuf_AddText(va("noclip; setpos %.0f %.0f %.0f\n", s->origin.x + 40.f, s->origin.y, s->origin.z + 10.f));
             testGo(Step::Disturbed);
             return;
         }
@@ -766,7 +914,7 @@ void testFrame()
                 Con_Printf("vr_amb_flies_test: the body last seen %.2f s ago, %.0f units away, in sight %d\n",
                            now - t.seen,
                            s->dist,
-                           inSight(view, s->centre) ? 1 : 0);
+                           inSight(view, bodySpot(*s)) ? 1 : 0);
             }
             check(gone, "the swarm gone with its body");
             Cvar_SetValueQuick(&vr_amb_flies, 0.f);

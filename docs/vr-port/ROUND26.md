@@ -25540,6 +25540,133 @@ His "Yes, fix both" on mainmenusect's two open items (Quake/vr/iw/menu_main.c, Q
   classic flat (the full "The Slipgate Complex (e1m1)") | headset; under them the mockup's caret and ours, zoomed.
 - **Open:** in the classic look the scrollbar now stands right of the save, past the rules' right end (the mockup runs
   the rules to the card's end; not done: his call).
+## cutburn: what cuts what, everything hot burns, cobwebs hung from their surfaces, gunfire nicks the grass (branch agent/cutburn, 2026-12-05)
+
+His flat notes e1m1 15:30-16:20 and his VR note 16:31 (kit scratch/fb1127n/notes_1205e_raw.txt, notes_1205f_raw.txt).
+Verdicts: 15-30-06 / 15-30-15 (blunt cuts no grass; moss bladed; webs any weapon or shot): still so on origin/next
+(bladeHeld took every Blade hotspot: the crowbar and Mjolnir have one), FIXED. 16-19-29 (the flamethrower burns no grass):
+still so (the burn read only flame.mdl, flame2.mdl, lavaball.mdl, alias models: AD's flames are sprites), FIXED; webs
+already burnt (their word match took "flame" sprites). 16-20-05 (a dropped torch, flares, lava nails): still so, FIXED.
+16-17-20 / 16-17-34 (webs not on the sloped ceiling): still so (a corner's top ends were laid level from the corner),
+FIXED. VR 16:31 (moss ignores gunfire; gunfire should nick grass): FIXED.
+- **Cutting by weapon kind** (`grasshands::bladeHeld`, shared by grass and moss): never a blunt model (`bluntModel`:
+  crowbar, hammer (Mjolnir v_/g_hammer), mjol, mace, club, the fist's hand.mdl) whatever its hotspots; a gun with a bayonet
+  or a dagger on it (`attach::strikes`); a model named axe, knife, dagger, sword, saw (the chainsaw), blade, machete,
+  sickle, scythe, bayonet; else a Blade hotspot. Bladed: axe, super axe, swords, daggers, the chainsaw, a bayonet gun.
+  Cobwebs (`ambwebs::bladesFrame`): any held weapon (slot >= 0) swept past vr_amb_webs_cut_speed (`Edge::Any`), plus
+  `ambwebs::shotLine` (a hitscan pellet's tracer line, vr_weaponfx.cpp parseTracer; a beam, cl_tent.c CL_ParseBeam:
+  the thunderbolt, the grapple): every web the line crosses torn there. Projectiles (nails, rockets, grenades, flares)
+  were already swept as fast movers (now counted: stats.moverTears).
+- **One hot query** (`Quake/vr/vr_hotsources.{hpp,cpp}`, `hot::sources()`, gathered once a host frame): the seen
+  entities by model file (one table: flame/flame2/flame3/vrtorch_fire/misc_flame_big, AD's s_flame*.spr, fireball,
+  lavaball, proj_balllava; the flamethrower's s_burst_flame(dp).spr; a taken torch's stick vrtorch.mdl at frames 1..16,
+  its fire's place from walltorch::fire; vr_flare.mdl; lspike.mdl). Each source: middle, foot, tip, size, moving
+  (> 120 u/s), grow (a torch or a flare lying still: 1 to 2.5x over 8 s). Grass (`burnHot`), moss (`burnHot`) and webs
+  (tearsAndBurns) read it: still sources on their old tick, moving ones every frame (a lava nail is on the floor one
+  frame). The three copies of the flame-model list are gone. Grass: the foot, else the middle (a sprite half in the
+  floor, a flare lying on it). Moss: over a still source's tip (the heat rises), through a moving one.
+- **Webs hung at both ends** (vr_amb_webs.cpp): a corner's top ends follow each wall's crease with the ceiling
+  (`crease`: cross of the wall and ceiling normals), a door frame's along the lintel's crease, a beam gap's across along
+  the ceiling: sloped ceilings followed, flat ones as before. A corner's bottom end no lower than both walls go on down
+  the corner's edge. At the source: `finishWeb` places a web only if `anchorGaps` finds its top ends within LOOSE_GAP
+  (2.5 u) under the ceiling and every end within 2.5 u of a surface (14 directions); else the next kind or corner. The
+  web's normal is now its own triangle's (cuts, shots and pushes go through its real plane). With the creases alone
+  e1m1 still had 20 of 106 loose (bottom ends off a short edge, door frames off their lintel); now 0 loose on e1m1 (103),
+  e1m2 (120), e1m3 (68), e1m4 (63), e2m1 (143), e2m3 (138), e3m1 (121), e4m1 (82). Build ~21 ms (e1m1, 680 candidates).
+  Debug > Ambient > Cobwebs: Loose Ends (`vr_amb_webs_anchors [n]`). His two spots: scratch shots
+  `cutburn_webs_after.png` (flat, his positions): the 16:17:34 web runs up the sloped beam from the wall's edge.
+- **Gunfire on grass and moss** (VR note): `grass::cut::shotLine` (a tracer's line; each fast alias entity's move this
+  frame, grasscut frame()) cuts **vr_grass_cut_shot** (0.3; Tunables > Graphics > Grass > Cut, "Shots Nick") of the 8 u
+  cells it crosses low in the blades to its height (hashed from the cell and the shot's start: the same on every
+  client); clippings as a blade's. `ambmoss::shotLine`: up to 8 short-lived pushers (0.35 s, 9 u shrinking) where a
+  tracer's line passes the moss (projectiles already pushed it as entities). Moss is still cut only by blades.
+- **Tests** (VR mock unless noted, fast mode): vr_grass_cut_test 23/0 (VR), 18/0 (flat): the crowbar resting in the
+  grass (speed 0) cuts nothing, its flat swing nothing; the model lists; a shot 5 over the grass nicks 8 of 16 cells at
+  5.0, 60 over nothing, Shots Nick 0 nothing. vr_grass_burn_test 20/0: the flamethrower's flame, a torch alight (frame
+  10), a flare, a lava nail each burn under them (0.75-1.00); spike.mdl and a torch gone out nothing; a torch lying 9.6 s
+  burns 16 u off (x2.5). vr_moss_test 30/0: the same four char a strand, spike.mdl nothing; a shot's line flicks it (8
+  pushers), one far off nothing. vr_amb_webs_test e1m2 32/0 (VR, flat, vr_stereo_single 1), 31/0 -glescompat
+  -glesclipcontrol (before the last checks were added): every web attached; a shot's line tears a web, one beside it
+  nothing; the mock's crowbar chopping a web cuts it (no hole; up to 4 lines, it jitters). vr_amb_flies_test 8/0.
+  tunables_test 15/0.
+- **Open**: lava nails and flares in flight are taken from the frame they were seen (a nail landing in grass is on the
+  floor its last frame only if it came down steeply: a shallow one may land burning nothing); the hot list is client
+  state (MP: each client burns what it sees, as before). Webs' own fast-mover loop and grasscut's are two loops over
+  the entities (not shared). NOT FIXED: vr_amb_webs_test on e1m1 and e4m1 (not its map; e4m1 was 29/0 on next) 27/3: the
+  web the Cut step picks has a hole torn in it before the stroke (not the teleport, the hands or the held weapon: those
+  are held off; notarget did not help), so the cut-kept checks after it fail too. e1m2 (its map) 32/0.
+## shafts3: sky light shafts reworked as a baked sun volume, ray-marched per pixel (branch agent/shafts3, 2026-12-05)
+
+His notes (flat): e1m1 15-37-22 "too narrow ... from some directions ... stripes of colour", wants them softer, widening
+after the hole, a sun with a position and size, rays cast through every opening at load; e1m4 15-31-53 "no light shafts
+in this position" (the checklist's scene). Both still so on origin/next (reproduced at his spots).
+
+**Research (step 1).** How shafts are done, and what fits us (per-eye translucent pass, both eyes alike, GLES3, Quest):
+- *Screen-space radial blur* (GPU Gems 3 ch. 13, Mitchell; CryEngine 2 "sun shafts", Sousa 2008; Unreal's Light Shaft
+  Bloom): blur the bright sky/sun outward from the sun's screen point. Needs the sun on or near the screen, fades as you
+  turn, differs between the eyes (each has its own sun point and occluders): view-dependent by design. Indoors under a
+  hole the sun is never on screen. Rejected.
+- *Shadow-map ray march* (Toth & Umenhoffer 2009, "Real-time volumetric lighting in participating media"; Q2RTX's god
+  rays: the sun's shadow map, a half-res march and a bilateral filter; most engines' directional "light shafts"): per
+  pixel, step along the view ray to the scene's depth, add in-scatter where the sun's shadow map says lit; interleaved
+  (dithered) start offsets, 8-32 steps. View-independent (a real volume), soft edges, both eyes agree. Needs a sun
+  shadow map: our world is static and the sun fixed per map, so it can be made once at load.
+- *Froxel volumetric fog* (Wronski 2014, AC4; Hillaire 2015, Frostbite; Unity HDRP, Godot 4): a view-frustum 3D grid
+  filled by compute each frame, integrated front to back. Best quality, every light at once; needs compute shaders and a
+  per-eye grid each frame: too heavy for Quest/GLES3 here.
+- *Shaft geometry* (what we draw today; also the cone/billboard shafts of many games, and "volume thickness" tricks,
+  James 2003; NVIDIA's shadow-volume scattering, Hoobler 2016): cheap, but the look depends on how each face is shaded.
+- *Baked lighting volumes* (Unreal's volumetric lightmaps; ericw-tools' sunlight test "the first face toward the sun is
+  sky"): what his idea is: decide at load where the sun reaches, store it.
+- **What we do wrong:** each opening's outline is extruded along the sun into a prism of flat faces, and each face is
+  shaded by facing^2 (face-on bright, edge-on none). A prism's brightness then depends on which faces you happen to see,
+  not on how much lit air the view crosses: from one side a wide panel, from another two thin bright edges ("stripes",
+  e1m1's slanted line and the thin vertical one), hard where the faces meet. The opening's shape is kept exactly to the
+  floor (no widening), a grate's bars cast nothing into it, and a vertical window's prism is cut off by its sill (e1m4).
+- **Verdict:** his idea, done as a volume: at the map's load, walk the BSP from the sun through a light-space grid
+  (columns along the sun, ~16 u across; ericw's rule: lit below sky, dark below solid), giving where sunlight is in the
+  air; spread it slice by slice downward with a blur growing with the sun's angular size (soft widening after every
+  opening, a grate's bars as soft dark bands); keep it in a small 3D texture (R8, ~1-4 MB; 1 MB on Quest). Drawn per
+  eye in the translucent pass as one full-screen ray march of that texture (12-16 dithered steps, clipped to the
+  volume's box and the scene's distances), so it is the same from every direction and in both eyes. Open courtyards
+  fade by an openness term (the lit share round a point), so only openings make shafts. Torch glows, spot cones and
+  lava stay as they are (not the complaint). Quest default Off until profiled overnight.
+- **e1m4 (step 3):** the feature, not his position: since ambshafts2's one sun, e1m4 has one sky shaft, the lantern's
+  -y window (a vertical sky face), and under a sun 0.96 down it is cut at its sill after 68 u; `vr_amb_shafts_goto sky
+  0` frames that stub from below: nothing to see. The other three windows face away. The rework lights whatever the
+  sun reaches through the lantern; the scene will go to the brightest baked shaft.
+- **Built (steps 2-4)** (`Quake/vr/vr_amb_sunvol.cpp/.hpp`, program `glprogs.amb_sunvol`, drawn from vr_amb_shafts.cpp's
+  translucent pass with the other shafts): at the map's load the BSP is walked along columns from the sun (16 u across,
+  24 u along, at most 256x256x160; larger cells on big maps). id's sky brushes are solid leaves (e1m1 has no sky leaf),
+  so ericw's rule is applied at the faces: air entered from solid through a sky face (point in the node's sky polygon)
+  starts the light; solid stops it; a cell with air then a floor shows the light but passes none. The light goes down
+  slice by slice, blurred by the sun's size with a per-cell age (slices since its sky), so the shaft widens linearly
+  below its opening (Sky: Sun Size 1.5 deg). Open sky fades: the lit share of the open air within Sky: Open Sky Radius
+  (256 u) in the slice; 0.3..0.75 fades to Sky: Open Sky Haze (0.04): a room open all over is lit all over, so it reads
+  as faint haze, a hole in a ceiling as a shaft. R8 3D texture (e1m1 2.35 MB, e1m3 7.2 MB). Per eye one full-screen
+  triangle: the view ray to the opaque scene (water's half-size scene distances), clipped to the volume's box, 16
+  dithered samples (interleaved gradient noise), faded over the last quarter of the level's distance, 1-exp(-x) of the
+  light crossed times warm white x Sky: Strength x 0.008. Both eyes see the same lit air (no view-dependent shading).
+- Tunables (Graphics > Ambient > Light Shafts): Sky: Shaft Look (`vr_amb_shafts_sky_volume`, 1 Baked Sun Volume, 0 Old
+  Prisms: the A/B for one round), Sky: Sun Size, Sky: Volume Detail, Sky: Open Sky Radius, Sky: Open Sky Haze, Sky:
+  Volume Samples. The sun's way is unchanged (worldspawn/_sun light, else Sky: Slant at the auto/Sun Yaw way); the
+  prisms are still built (they place the motes; Old Prisms draws them). Quest: vr_amb_shafts stays Off there.
+- **Go to a Sun Shaft**: `vr_amb_shafts_goto sun`: the column with the longest run of a shaft's (not open sky's) light,
+  2/3 down it; the eye on a dry floor 96-384 u away with the target in sight. The e1m4 scene uses it
+  (ambshafts_sky_e1m4: e1m4's strongest shaft, setpos 929.9 372.1 897).
+- Bake (vr_amb_shafts_info, a busy machine): e1m1 33 ms (135x228x80), e1m4 ~40, e1m5 40-48 (181x193x79), e2m1 43,
+  e1m3 87-90 (239x256x123). Not measured: e1m2/e1m6/e1m7 and a big map (out of budget).
+- Tests: vr_amb_shafts_test + sun volume checks (lit, the same hash twice, bake < 200 ms, strongest shaft lit, Off frees
+  it): e1m5 29/0, e1m4 29/0, e1m1 26/0, vr_stereo_single 1 29/0, -glescompat -glesclipcontrol 29/0;
+  vr_multiview_check 107/0 (the new twin builds); tunables_test 15/0; menu paths regenerated (+6 rows).
+- Shots (scratch of the menuvis tree): shafts3_e1m1_before.png / shafts3_e1m1_v2.png (his spot, 4 ways),
+  shafts3_e1m1_v3.png (sun size and openness variants, old prisms last), shafts3_maps_v3.png (e1m4, e1m5 dome, e2m1
+  skylight, e1m3); VR eyeshots e1m1_000/001 _L/_R (volume, then old prisms) in the kit's menuvis base eyeshots folder.
+- Open: GPU cost not measured (his game ran: low-impact runs only, and vr_profile_dump printed no "amb sun volume"
+  row in the run); a full-res 16-sample march per eye, likely well under 0.3 ms on PC, too much for Quest unless
+  half-res: Quest stays Off. Dust noise (Dust Noise) does not modulate the volume yet; the motes still sit in the
+  old prisms' volumes. The look was tuned on screenshots only (e2m1's skylight reads best; e1m1's big grated skylight
+  is a broad soft wash with faint bar shadows).
 
 ## Button hand: the aim takes it back, sits on the button, regrip numbers (branch agent/btnhand5, 2026-12-05)
 
@@ -25772,3 +25899,95 @@ y -48 at ~800-1000 units/s. (The replay itself can't re-grab in the mock: his ru
   the fix targets the paths that can leave it (a point whose traces start solid never moved); the counter will show it if
   it comes back in his play. Seed 1's catch still re-lays his holds once when the lower edge takes over (a 23-unit
   positional settle of the bob eased over ~0.15 s, no speed).
+## revspin2: the spin's finger pose, an early stop, the pistols spin, a stricter flick (branch agent/revspin2, 2026-12-05)
+
+His notes vrtesthall 16-35-09 .. 16-49-09 (the pivot he set himself: vr_revolver_twirl_pivot_* kept as named).
+- **Fingers:** while it spins the index takes a fixed bend, `vr_revolver_twirl_index_bend` (1.1 a joint: in the guard),
+  eased in and out with the hand's open ease (revfingers' `_hand_blend`). The other fingers and the thumb dodge the gun
+  (`vr_revolver_twirl_finger_ik` On): vr_view_hands.cpp dodgeSpinningGun finds the curl nearest the open pose
+  (`_hand_relaxed`) whose finger lines (knuckle, joints, tip: grasp::fingerPoints) meet none of the spun gun's triangles
+  as drawn (grasp::rayHit on its shape): half-curl steps opening or closing, then four halvings; drawn over the open pose
+  at `_finger_ik_strength` (0.6) times the ease; the joints' usual follow easing smooths it. Only while spinning.
+- **Early stop:** a slowing spin under `vr_revolver_twirl_stop_speed` (720 deg/s; 0 never) goes straight home to the next
+  forward at `_return_speed` (1080 deg/s on average; at least 0.12 s when its speed allows), the same monotone ease (no
+  overshoot) instead of the settle speed's slow last turn (still there with the stop speed at or under the settle speed).
+- **Pistols:** `vr_revolver_twirl_pistols` (On): the nail pistol (and its lava look) and the flare gun spin as the revolver
+  does (setupWeapon notes the drawn gun, revspin::kindOf / noteDrawn), each about its own pivot,
+  `vr_revolver_twirl_npistol_pivot_*` (0.9 0 -1.2) and `_flaregun_pivot_*` (0.4 0 -1.3): the drawn index fingertips
+  measured by the test, centred. The flat keybind (vr_revolver_twirl_now) spins whichever is in hand.
+- **Flick:** a spin flick must be nearly vertical for the gun: its sideways part (yaw and roll together, gun frame)
+  within `vr_revolver_twirl_flick_lateral` (25 deg) of the pitch axis ("not vertical enough" refusal); and none within
+  `_close_lockout` (0.5 s real time) of the cylinder last seen out ("the cylinder just shut": the close flick's rebound).
+  The debug line now prints the yaw and roll parts.
+- **MP:** no new message: the drawn weapon's place and turn (VrDrawnHand, every report) already carry the spun gun and
+  the fingers as drawn, so the other players see the spin (and the dodge, index bend) of all three guns; mp wpnsync now
+  also spins B's nail pistol (22/0). A compact angle/speed message (net version bump) was not needed for that; left out.
+- **Tests:** `vr_revolver_twirl2_test` (vr_revspin2_test.inc; Debug > Tests > Revolver Spin Test 2; scene revolver_spin):
+  17/0. 400 synthetic flicks (200 spins within 18 deg sideways, 200 lateral closes 35-90 deg): 200/200 spins, 0/200
+  closes taken (the old 45-degree cone alone took 55 of the closes); mid-spin index 1.89 at bend 2 (rest 0.95), back to
+  0.95 home; dodge 24 frames, at most 2.44 a joint, drawn 0.60 of it at strength 0.6; early stop from 720: home 56
+  frames after a flick vs 90 without; a pitch flick with a yaw part refused (not vertical); the cylinder rolled out and
+  flicked shut with a sloppy pitch part: shut, no spin, the next flick refused (just shut); the nail pistol and the flare
+  gun spin about their pivots; with pistols Off the flare gun doesn't. `vr_revolver_twirl_test` 32/0: it now flicks
+  at 20 deg a frame (12 no longer reached his promoted flick speed 1300: it had been failing) and runs with the stop
+  speed 0 (its slow last turn's checks). tunables_test 15/0; menu_paths.txt regenerated (15 rows).
+- **Open:** the look is unjudged in VR (the mock's view shows little of the hand): his check should set the index bend,
+  the dodge strength, the stop and return speeds and the pistols' pivots.
+
+## cutburn2: the webs test's e1m1/e4m1 failure named and fixed (branch agent/cutburn, 2026-12-05)
+
+Follows "cutburn" above (its NOT FIXED item). A print in `tear()` naming the tearer: the web the Cut step picks (e1m1
+web 91) was torn by **your body's sweep** (radius 14) on the frame after CutGo's `setpos`: the teleport from the Walk
+step's end to the picked web's view went through that very web (under 200 u, so it counted as a walk). The Cut step
+held the body off (`st.lastPlayer = false`) only from its own first frame, one frame late. Not the hot sources, not a
+shot's line, no game bug: what changed is where the webs lie (each on its own triangle's plane, the anchored corners),
+so the path now crosses the picked web on e1m1 and e4m1. Fix (test only, no check weakened): CutGo holds the body off
+the frame it queues the teleport. vr_amb_webs_test e1m1, e1m2, e4m1 32/0 each, VR and flat (-flatscreenmode);
+vr_grass_cut_test 23/0, vr_grass_burn_test 20/0, vr_moss_test 30/0, vr_amb_flies_test 8/0, tunables_test 15/0.
+New checklist scene `amb_webs_slope_e1m1` (his 16:17:34 spot under the sloped beam).
+## ambfix3: no steam from closed metal, no dark specks in your torch, flies over the body, e1m4's armour rides its lift (branch agent/ambfix3, 2026-12-05)
+
+His flat notes of 2026-12-05 (e1m1 15-34-59, 15-44-23, 15-45-12, 16-24-21; e1m4 15-32-40), each reproduced on
+origin/next first. Shots: qvr-kit/review/ambfix3/.
+- **e1m1 15-34-59 (steam on the metal steps): still on next; fixed, Steam Off by default.** The steam scan called
+  sfloor4_5, sfloor4_7 (slotted floors: his e1m1 steps) and comp1_4 (a grille) vents; all three are closed metal with
+  the slots painted on. id1 has no texture that is surely an open vent (scratch/ambfix3_vents.py over the id1 paks; its
+  contact sheet in review). Up-facing faces the old rule called vents / now: e1m1 32 (sfloor4_5 28, comp1_4 4) / 0;
+  e1m2-e1m8 0 / 0; e2m1 33 / 0; e3m1 35 / 0; e4m1 307 / 0; start 7 / 0; dm3 50 / 0; e2m2-e2m6, e3m2-e3m6, e4m3, e4m5
+  0 / 0. Now only a texture named grate, grill, vent or drain vents (a mod's; never sfloor*, comp1*, *step*). As vents
+  can't be found reliably in id1, Steam (vr_amb_steam) is Off by default on PC too (his rule); slime keeps its wisps
+  when he turns it on. Scene ambfx_steam_e1m1 now goes to the slime. vr_amb_fx_test: e1m1 has no grate source and the
+  names rule is checked (27 passed, 0 failed).
+- **e1m1 15-44-23, 16-24-21 (fast-flickering dark dots in the torch's beam, flat): still on next; fixed.** Not the
+  motes and not the flies: explosions' ash. An ash site (8 at most, dark flakes in a 120-unit ball) was made for a new
+  large dynamic light, and new meant its die time had changed. Your torch's light is renewed every frame (die = now +
+  0.1, radius its reach): every frame a fresh site at the lens, reseeded, so the flakes round the beam jumped every
+  frame. At his spot (531 -224 72) with the torch lit, next lit 9 volumes (the beam and 8 ash sites), now 1. A light
+  now counts as an explosion only when new in its slot (dead the frame before), living at least 0.25 s (Quake's is
+  0.5 s), and not your torch's (rockets, muzzle flashes and powerup glows were renewed lights too).
+  vr_amb_shafts_test: no ash site while the torch is lit, one for a blast's light (26 passed, 0 failed; also under
+  -glescompat -glesclipcontrol).
+- **e1m1 15-45-12, 16-24-21 (flies low, inside the corpse): fixed; new tunable.** The swarm's centre was the entity's
+  origin plus the model's mins + 4 (about 20 under a ragdoll's origin): at or under the body's top. Now the body's box
+  as drawn: a ragdoll's bones as they lie (ragdoll::drawnBox), else the frame's box turned with the entity (a gib, a
+  corpse's death frame). The swarm buzzes over the box's middle at **Height Above Body** (vr_amb_flies_height, 6 u;
+  Debug > Tunables > Graphics > Ambient - Flies; a gib's 0.6 of it) and lands on its top; re-placed every frame the
+  body is seen (a ragdoll settling, his slider). The test: the top from its bones, the swarm 6 above it, the flies a
+  mean 6.2-6.6 above it, none of 1280 samples under it, about 300 landed. Two test fixes: it waited 5 s for all 16
+  flies (at his Flies per Swarm 2 they take 7.2 s: "all drawn" failed most runs); a body gone is judged in sight at its
+  own spot, not the raised swarm's. vr_amb_flies_test 12/0 (three runs, one GLES).
+- **e1m4 15-32-40 (the armour stays up when its train comes down): ours, fixed in the engine (no QC).** Quake's
+  PlaceItem drops it onto the train (MOVETYPE_TOSS, groundentity the train) and SV_PushMove carries it down. Ours:
+  VR_PickupObj_Place floats map pickups at Item Float Height with MOVETYPE_NONE, and SV_PushMove skips every
+  MOVETYPE_NONE entity. Now a map pickup (FL_ITEM, touchable, MOVETYPE_NONE) whose groundentity is the pusher rides it
+  (sv_phys.c SV_FloatingRider; the push grid's query reaches VR_PushFloatReach higher for them; sv_fastpushmove 2's
+  check knows them). vr_push_float_test (Debug > Tests > Test Floating Pickups Ride Lifts): e1m4, both panel triggers
+  touched, the train down 436, the armour 436 with it, 14.7 over the train before and after: 5 passed, 0 failed (also
+  with sv_fastpushmove 2: no missed candidate). Before: the armour stayed at z 1361.7.
+- **Not run:** the full suites (his rule). A pickup on a sideways mover in deathmatch: the item return pulls it home
+  after 4 s, as for any moved pickup.
+
+## cltidy9: checklist tidy (branch agent/cltidy9, 2026-12-05)
+
+- checklist_tests_check was failing on 5 lines: two VR-only lines (revolver spin, VR Ropes demo chain) sat in the Flat-screen session (moved into VR sections 10 and 9); a REPLACE/NEW prefix removed; the e1m1 skylight line got a new scene ambshafts_skylight_e1m1. Now 519 passed, 0 failed.
+- ambfix3: the steam line reworded (Steam Off by default; scene is the slime wisps); new line and scene e1m4_armour_platform (the armour rides the lowered platform, as in vanilla; vr_push_float_test covers the logic).

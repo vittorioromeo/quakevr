@@ -54,6 +54,7 @@
 #include "vr_tunables_api.hpp"
 #include "vr_weapons.hpp"
 #include "vr_hash.hpp"
+#include "vr_hotsources.hpp"
 #include "vr_grasshands.hpp"
 
 #include <stddef.h>
@@ -195,15 +196,17 @@ struct Stats
     za::U32 trisCutWebs{0}; // and the cut webs' triangles in all
     double  cutMs{0.0};     // the blades' sweeps against the webs (CPU, a frame, averaged)
     // the last blade seen (vr_amb_webs_test's diagnostics)
-    int    bladeSlot{-2};
-    float  bladeSpeed{0.f}; // the fastest since cleared
-    float  bladeLen{0.f};
-    bool   bladeHeld{false};
-    double buildMs{0.0};
-    double frameMs{0.0}; // the last frame's CPU (tears, burns, the vertices)
-    double frameMsAvg{0.0};
-    int    views{0};     // the views (eyes, seats) given their own culled vertices this frame
-    int    viewsLast{0}; // and the last frame
+    int     bladeSlot{-2};
+    float   bladeSpeed{0.f}; // the fastest since cleared
+    float   bladeLen{0.f};
+    bool    bladeHeld{false};
+    za::U32 shotTears{0};  // webs torn by a hitscan shot's line (shotLine), since the map
+    za::U32 moverTears{0}; // webs torn at once by a fast mover (a nail, a rocket, a flying gib), since the map
+    double  buildMs{0.0};
+    double  frameMs{0.0}; // the last frame's CPU (tears, burns, the vertices)
+    double  frameMsAvg{0.0};
+    int     views{0};     // the views (eyes, seats) given their own culled vertices this frame
+    int     viewsLast{0}; // and the last frame
 };
 
 struct State
@@ -472,6 +475,22 @@ struct Face
     return l > 1e-4f ? h / l : glm::vec3{0.f};
 }
 
+// The line where a wall (normal `wall`) meets a ceiling (normal `ceiling`), the way of `along` (cutburn: a web's top
+// edge laid along it stays on both, the ceiling sloped or not); `along` itself if they are near parallel.
+[[nodiscard]] glm::vec3 crease(const glm::vec3& wall, const glm::vec3& ceiling, const glm::vec3& along)
+{
+    const glm::vec3 e = glm::cross(wall, ceiling);
+    const float     l = glm::length(e);
+    if (l < 0.2f)
+    {
+        return along;
+    }
+    return glm::dot(e, along) < 0.f ? -e / l : e / l;
+}
+
+constexpr float LOOSE_GAP = 2.5f; // units: a web's end farther than this from its surface hangs loose
+void            anchorGaps(const Web& w, float& top, float& any);
+
 bool finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za::U32 seed)
 {
     const int corners = w.kind == Kind::Beam ? 4 : 3;
@@ -486,6 +505,14 @@ bool finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za:
     {
         w.radius = za::max(w.radius, glm::length(w.p[i] - w.centre));
     }
+    // (cutburn: its normal its own plane's, facing the way its kind's was: a corner's ends along sloped creases, or
+    // reaching unequally along its walls, make a plane tilted off the corner's mean normal; the cuts, the shots' lines
+    // and the pushes go through this plane)
+    const glm::vec3 tn = glm::cross(w.p[1] - w.p[0], w.p[2] - w.p[0]);
+    if (glm::length(tn) > 1e-3f)
+    {
+        w.n = glm::dot(tn, w.n) < 0.f ? -glm::normalize(tn) : glm::normalize(tn);
+    }
     sampleLightmap(ceiling, at, w.light, w.styles);
     w.phase = hash01(seed ^ 0x51ed27u) * 6.2831853f;
     // (all of it in the open air: its middle, and each corner a little in from where it is anchored)
@@ -494,7 +521,51 @@ bool finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za:
     {
         open = emptyAt(w.p[i] + (w.centre - w.p[i]) * 0.15f);
     }
-    return open;
+    // (cutburn: and hung from its surfaces at every end: its top ends under the ceiling, each end on a surface; a web
+    // that would hang loose is not placed: the next kind or corner is tried)
+    float top = 0.f, any = 0.f;
+    if (open)
+    {
+        anchorGaps(w, top, any);
+    }
+    return open && top <= LOOSE_GAP && any <= LOOSE_GAP;
+}
+
+// How well web `w` hangs from what it is strung between (cutburn, his notes 2026-12-05 16:17: "attached to the left
+// side of the wall, but it's not attached to the ceiling, which is sloped"): its top ends' (a corner's two, a door
+// frame's two on the lintel, a gap's two) gap to the ceiling straight over them (`top`, the most), and each anchor's
+// gap to the nearest surface (`any`, the most; a corner's bottom end on the walls' edge). 16: none within 16 units.
+void anchorGaps(const Web& w, float& top, float& any)
+{
+    const int corners = w.kind == Kind::Beam ? 4 : 3;
+    top               = 0.f;
+    any               = 0.f;
+    for (int i = 0; i < corners; ++i)
+    {
+        const glm::vec3 p = w.p[i];
+        if (i < 2)
+        {
+            top = za::max(top, reach(p, glm::vec3{0.f, 0.f, 1.f}, 16.f));
+        }
+        float nearest = 16.f;
+        for (int dx = -1; dx <= 1; ++dx)
+        {
+            for (int dy = -1; dy <= 1; ++dy)
+            {
+                for (int dz = -1; dz <= 1; ++dz)
+                {
+                    const int axes = (dx != 0 ? 1 : 0) + (dy != 0 ? 1 : 0) + (dz != 0 ? 1 : 0);
+                    if (axes == 1 || axes == 3) // (the 6 axes and 8 diagonals: no surface farther than 1.7x off)
+                    {
+                        const glm::vec3 d = glm::normalize(
+                            glm::vec3{static_cast<float>(dx), static_cast<float>(dy), static_cast<float>(dz)});
+                        nearest = za::min(nearest, reach(p, d, 16.f));
+                    }
+                }
+            }
+        }
+        any = za::max(any, nearest);
+    }
 }
 
 // The corner at `v` with the faces meeting there: a web of each kind it can take (the first that fits), or none.
@@ -536,12 +607,25 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 {
                     continue;
                 }
-                const glm::vec3 da = horizontal(nb - na * glm::dot(na, nb)); // along wall a, out of the corner
-                const glm::vec3 db = horizontal(na - nb * glm::dot(na, nb));
+                // Along wall a's crease with the ceiling, out of the corner (cutburn: a sloped ceiling's rise or fall
+                // followed, so the web's top ends stay on both the wall and the ceiling; level along a flat one)
+                const glm::vec3 da = crease(na, nc, horizontal(nb - na * glm::dot(na, nb)));
+                const glm::vec3 db = crease(nb, nc, horizontal(na - nb * glm::dot(na, nb)));
                 const float     r  = (26.f + 30.f * u1) * size;
                 const float     ra = za::min(r * (0.8f + 0.4f * u2), reach(p, da, r * 1.2f + 4.f) * 0.85f);
                 const float     rb = za::min(r * (0.8f + 0.4f * u3), reach(p, db, r * 1.2f + 4.f) * 0.85f);
-                const float     rd = za::min(r * (0.5f + 0.4f * u2 * u3), reach(p, -up, r + 4.f) * 0.8f);
+                float           rd = za::min(r * (0.5f + 0.4f * u2 * u3), reach(p, -up, r + 4.f) * 0.8f);
+                // (cutburn: its bottom end no lower than both walls go on down the corner's edge: a corner over an
+                // opening or a beam's end leaves none to hang from)
+                for (float k = 4.f; k <= rd + 3.f; k += 4.f)
+                {
+                    const glm::vec3 q = p - up * k;
+                    if (!hitWithin(q, -na, 6.f) || !hitWithin(q, -nb, 6.f))
+                    {
+                        rd = za::min(rd, k - 4.f);
+                        break;
+                    }
+                }
                 if (ra < 8.f || rb < 8.f || rd < 6.f)
                 {
                     continue;
@@ -606,7 +690,7 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 out.kind          = Kind::Door;
                 out.cell          = CELL_FAN;
                 out.p[0]          = c;
-                out.p[1]          = c + nj * r;
+                out.p[1]          = c + crease(nf, nc, nj) * r; // (along the lintel, sloped or not: cutburn)
                 out.p[2]          = c - up * r * (0.8f + 0.3f * u2);
                 out.n             = nf;
                 out.uv[0]         = glm::vec2{0.02f, 0.02f};
@@ -657,14 +741,17 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
             out.kind          = Kind::Beam;
             out.cell          = CELL_SHEET;
             out.p[0]          = c;
-            out.p[1]          = c + na * (g + 1.2f);
-            out.p[2]          = out.p[1] - up * h;
-            out.p[3]          = c - up * h;
-            out.n             = horizontal(glm::vec3{-na.y, na.x, 0.f});
-            out.uv[0]         = glm::vec2{0.02f, 0.02f};
-            out.uv[1]         = glm::vec2{0.98f, 0.02f};
-            out.uv[2]         = glm::vec2{0.98f, 0.98f};
-            out.uv[3]         = glm::vec2{0.02f, 0.98f};
+            // (across the gap along the ceiling, sloped or not: cutburn; level under a flat one)
+            const glm::vec3 acrossRaw = na - nc * glm::dot(na, nc);
+            const glm::vec3 across    = glm::length(acrossRaw) > 0.3f ? glm::normalize(acrossRaw) : na;
+            out.p[1]                  = c + across * ((g + 1.2f) / za::max(glm::dot(across, na), 0.5f));
+            out.p[2]                  = out.p[1] - up * h;
+            out.p[3]                  = c - up * h;
+            out.n                     = horizontal(glm::vec3{-na.y, na.x, 0.f});
+            out.uv[0]                 = glm::vec2{0.02f, 0.02f};
+            out.uv[1]                 = glm::vec2{0.98f, 0.02f};
+            out.uv[2]                 = glm::vec2{0.98f, 0.98f};
+            out.uv[3]                 = glm::vec2{0.02f, 0.98f};
             if (finishWeb(out, ceiling->surf, v, seed))
             {
                 return true;
@@ -1447,6 +1534,7 @@ void sweep(const Mover& mv, const bool gentle = false)
             if (glm::length(q - p) <= mv.radius)
             {
                 tear(w, q, dir, mv.radius);
+                ++st.stats.moverTears;
                 break;
             }
         }
@@ -1600,9 +1688,9 @@ void bladesFrame()
         st.stats.bladeSpeed = za::max(st.stats.bladeSpeed, fastest);
         st.stats.bladeLen   = glm::length(b - a);
         st.stats.bladeHeld  = grass::grasshands::bladeHeld(h, slot); // (false for slot < 0)
+        // (cutburn, his words 2026-12-05: cobwebs are light, "any melee weapon" cuts them: the crowbar, a gun's barrel)
         if (st.bladeAt[h] == host_framecount - 1 && slot >= 0 && fastest >= vr_amb_webs_cut_speed.value &&
-            glm::length(a - st.bladeA[h]) < 24.f &&
-            grass::grasshands::bladeHeld(h, slot)) // (a jump: a teleport, a new pose)
+            glm::length(a - st.bladeA[h]) < 24.f) // (a jump: a teleport, a new pose)
         {
             (void)bladeSweep(st.bladeA[h], st.bladeB[h], a, b, fastVel);
         }
@@ -1846,22 +1934,26 @@ void tearsAndBurns(const glm::vec3& view)
             }
         }
     }
-    // Flames (a burning body's, a torch's, a fireball): the webs within a third of the burn radius burnt
-    if (cl.time >= st.nextFlames || st.nextFlames - cl.time > 0.2) // (cl.time gone back: a load)
+    // The hot things (vr_hotsources.cpp: a burning body's, a torch's, a fireball, the flamethrower's, a flare, a lava
+    // nail): the webs within a third of the burn radius burnt; those still every 0.2 s, those in flight every frame
+    // (within their own size: the thing goes through)
+    const bool tick = cl.time >= st.nextFlames || st.nextFlames - cl.time > 0.2; // (cl.time gone back: a load)
+    st.nextFlames   = tick ? cl.time + 0.2 : st.nextFlames;
     {
-        st.nextFlames = cl.time + 0.2;
-        const float r = za::clamp(vr_amb_webs_burn.value, 0.f, 2000.f) / 3.f;
-        for (int i = 0; i < cl_numvisedicts && r > 0.f; ++i)
+        const float                       r    = za::clamp(vr_amb_webs_burn.value, 0.f, 2000.f) / 3.f;
+        const za::Span<const hot::Source> hots = hot::sources();
+        for (za::SizeT i = 0; i < hots.size() && r > 0.f; ++i)
         {
-            const entity_t* e = cl_visedicts[i];
-            if (!e || !e->model || !(hasWord(e->model->name, "flame") || hasWord(e->model->name, "lavaball")))
+            const hot::Source& s = hots[i];
+            if (!tick && !s.moving)
             {
                 continue;
             }
-            const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2] + 8.f};
+            const glm::vec3 p     = s.moving ? s.at : glm::vec3{s.at.x, s.at.y, s.bottom + 8.f};
+            const float     reach = s.moving ? s.size + 4.f : r * s.grow;
             for (Web& w : st.webs)
             {
-                if (w.burnT < 0.f && glm::length(w.centre - p) < r + w.radius * 0.5f)
+                if (w.burnT < 0.f && glm::length(w.centre - p) < reach + w.radius * 0.5f)
                 {
                     burn(w, p);
                     if (cl.time - st.builtTime < 3.0)
@@ -2424,6 +2516,48 @@ void burnHere_f()
     }
 }
 
+
+// The webs hanging loose (anchorGaps: a top end off its ceiling, or any end off every surface, by more than
+// LOOSE_GAP); the first `print` of them printed. The count.
+int looseWebs(const int print)
+{
+    int loose = 0;
+    for (const Web& w : st.webs)
+    {
+        float top = 0.f, any = 0.f;
+        anchorGaps(w, top, any);
+        if (top <= LOOSE_GAP && any <= LOOSE_GAP)
+        {
+            continue;
+        }
+        if (loose < print)
+        {
+            Con_Printf(
+                "  loose %s web at %.0f %.0f %.0f: its top ends %.1f under the ceiling, an end %.1f off the nearest "
+                "surface\n",
+                KIND_NAMES[static_cast<int>(w.kind)],
+                w.centre.x,
+                w.centre.y,
+                w.centre.z,
+                top,
+                any);
+        }
+        ++loose;
+    }
+    return loose;
+}
+
+// vr_amb_webs_anchors [n]: how many of the map's webs hang loose at an end, the first n (8) of them (Debug > Ambient)
+void anchors_f()
+{
+    const int n = looseWebs(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 8);
+    Con_Printf("vr_amb_webs_anchors: %s: %d of %u webs loose (an end over %.1f units off its surface)\n",
+               cl.worldmodel ? cl.worldmodel->name : "no map",
+               n,
+               static_cast<unsigned>(st.webs.size()),
+               LOOSE_GAP);
+}
+
 // ---- vr_amb_webs_test -----------------------------------------------------------------------------------------------
 
 constexpr const char* TEST         = "vr_amb_webs_test";
@@ -2592,6 +2726,39 @@ void testFrame()
                 }
                 check(bad == 0, "every web in the open air, a sensible size");
             }
+            {
+                // cutburn: each web hangs from its surfaces at every end (a sloped ceiling's too)
+                const int loose = looseWebs(5);
+                check(loose == 0,
+                      va("every web attached at its ends: %d of %u loose (over %.1f units off)",
+                         loose,
+                         static_cast<unsigned>(st.webs.size()),
+                         LOOSE_GAP));
+            }
+            {
+                // cutburn: a hitscan shot's line through a web (a pellet's tracer line, a beam) tears it; one passing
+                // beside it nothing
+                // (the map's last whole web: not the nearest whole ones the later steps take; not one a torch burnt)
+                const int nearest = nearestWeb(view, -1, true);
+                int       sw      = static_cast<int>(st.webs.size()) - 1;
+                while (sw >= 0 &&
+                       (sw == nearest || st.webs[static_cast<za::SizeT>(sw)].burnT >= 0.f ||
+                        st.webs[static_cast<za::SizeT>(sw)].gone || damaged(st.webs[static_cast<za::SizeT>(sw)])))
+                {
+                    --sw;
+                }
+                check(sw >= 0, "a whole web for the shot's line");
+                if (sw >= 0)
+                {
+                    Web&            w      = st.webs[static_cast<za::SizeT>(sw)];
+                    const glm::vec3 side   = glm::normalize(w.p[0] - w.centre);
+                    const glm::vec3 beside = w.centre + side * (w.radius + 12.f);
+                    const int       miss   = shotLine(beside + w.n * 200.f, beside - w.n * 200.f);
+                    const int       hit    = shotLine(w.centre + w.n * 300.f + side * 2.f, w.centre - w.n * 40.f);
+                    check(miss == 0 && hit >= 1 && w.tearT >= 0.f,
+                          va("a shot's line through a web tears it (%d torn), one beside it nothing (%d)", hit, miss));
+                }
+            }
             test.hash  = st.hash;
             test.count = st.webs.size();
             test.web   = nearestWeb(view, -1, true);
@@ -2599,7 +2766,9 @@ void testFrame()
             {
                 glm::vec3 at, ang;
                 viewOf(st.webs[static_cast<za::SizeT>(test.web)], at, ang);
-                Cbuf_AddText(va("god; noclip; setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
+                // (notarget: the monsters' shots tear the webs they go through now: cutburn)
+                Cbuf_AddText(
+                    va("god; noclip; notarget; setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
             }
             testGo(Step::Look);
             return;
@@ -2685,6 +2854,10 @@ void testFrame()
                 glm::vec3 at, ang;
                 viewOf(st.webs[static_cast<za::SizeT>(test.web)], at, ang);
                 Cbuf_AddText(va("setpos %.0f %.0f %.0f %.0f %.0f 0\n", at.x, at.y, at.z, ang.x, ang.y));
+                // (cutburn2: the teleport is no walk through the webs from this frame on, not only from Cut's first:
+                // the body's sweep from the walk's end to here went through this very web on e1m1 and e4m1, now that
+                // each web lies on its own triangle's plane)
+                st.lastPlayer = false;
             }
             testGo(test.web >= 0 ? Step::Cut : Step::BurnGo);
             return;
@@ -2693,12 +2866,21 @@ void testFrame()
         {
             if (test.frames < 10)
             {
+                st.lastPlayer     = false; // (the teleport is no walk through the webs: as SwingGo's)
+                st.lastHandsValid = false;
+                st.bladeAt[0]     = -10; // (nor the held gun's settling after it a swing: any weapon cuts a web)
+                st.bladeAt[1]     = -10;
                 return;
             }
             Web&          w      = st.webs[static_cast<za::SizeT>(test.web)];
             const za::U32 pieces = st.stats.pieces;
             const int     made   = strokeThrough(w, 0.5f);
-            check(made >= 1 && w.cutCount == 1 && !w.cuts[0].hole, va("a blade's stroke cuts a web (%d cut)", made));
+            check(made >= 1 && w.cutCount == 1 && !w.cuts[0].hole,
+                  va("a blade's stroke cuts a web (%d cut; the web has %d cuts, %s, torn %s)",
+                     made,
+                     static_cast<int>(w.cutCount),
+                     w.cutCount > 0 && w.cuts[0].hole ? "the first a hole" : "the first a line",
+                     w.tearT >= 0.f ? "yes" : "no"));
             if (w.cutCount == 1)
             {
                 // (on the stroke's line: half its size out from the middle along the plane's first axis)
@@ -2783,7 +2965,8 @@ void testFrame()
                                                     za::atan2(d.y, d.x) * 57.29578f,
                                                     0.f};
                 }
-                Cbuf_AddText(va("+grabright\nvr_mock_button main grip 1\nimpulse 152\nsetpos %.1f %.1f %.1f %.1f %.1f 0\n",
+                // (cutburn: the crowbar, blunt: any weapon cuts a web)
+                Cbuf_AddText(va("+grabright\nvr_mock_button main grip 1\nimpulse 167\nsetpos %.1f %.1f %.1f %.1f %.1f 0\n",
                                 at.x,
                                 at.y,
                                 at.z,
@@ -2844,11 +3027,11 @@ void testFrame()
                     anyLine = anyLine || !w.cuts[i].hole;
                 }
                 // (VR: a chop, the blade first, the hand through its slit; flat: the melee swing cuts it)
-                const bool ok = flatplay::active() ? anyLine
-                                                   : w.cutCount >= 1 && w.cutCount <= 2 && !w.cuts[0].hole &&
-                                                         st.stats.snaps == test.swingSnaps;
+                const bool ok = flatplay::active()
+                                    ? anyLine
+                                    : w.cutCount >= 1 && !w.cuts[0].hole && st.stats.snaps == test.swingSnaps;
                 check(ok,
-                      va("the hand's axe swung through a web cuts it, no hole (%d cuts, %s; held %s; blade %s slot %d "
+                      va("the hand's crowbar (blunt: any weapon cuts a web) swung through a web cuts it, no hole (%d cuts, %s; held %s; blade %s slot %d "
                          "%s, %.0f u long, %.0f u/s; its ends %.1f / %.1f off the web's plane, the hand %.1f)",
                          static_cast<int>(w.cutCount),
                          w.cutCount > 0 && w.cuts[0].hole ? "a hole" : "a line",
@@ -2945,6 +3128,7 @@ void init()
     Cmd_AddCommand("vr_amb_webs_cut_nearest", cutHere_f); // vr_amb_webs_cut_nearest [off]: a blade's stroke through it
     Cmd_AddCommand("vr_amb_webs_cut_bench", cutBench_f);  // vr_amb_webs_cut_bench [n]: a swing's sweep's cost
     Cmd_AddCommand("vr_amb_webs_test", test_f);           // vr_amb_webs_test [map]
+    Cmd_AddCommand("vr_amb_webs_anchors", anchors_f);     // vr_amb_webs_anchors [n]: the webs hanging loose at an end
 }
 
 void prepare()
@@ -2963,6 +3147,53 @@ void shutdown()
         GL_DeleteNativeTexture(st.atlas);
         st.atlas = 0;
     }
+}
+
+int shotLine(const glm::vec3& from, const glm::vec3& to)
+{
+    // (cutburn, his words 2026-12-05: "any projectile or gunfire" cuts a cobweb: a hitscan shot's whole line, not only
+    // where it hit; the projectiles are swept as the moving entities are, tearsAndBurns)
+    constexpr float SHOT_RADIUS = 3.f;
+    const glm::vec3 d           = to - from;
+    const float     len         = glm::length(d);
+    if (level() == 0 || st.webs.empty() || vr_amb_webs_tear.value == 0.f || len < 1e-3f)
+    {
+        return 0;
+    }
+    const glm::vec3 dir = d / len;
+    int             n   = 0;
+    for (Web& w : st.webs)
+    {
+        if (w.burnT >= 0.f || w.cutCount >= MAX_CUTS)
+        {
+            continue;
+        }
+        const float t = za::clamp(glm::dot(w.centre - from, dir), 0.f, len);
+        if (glm::length(from + dir * t - w.centre) > w.radius + SHOT_RADIUS)
+        {
+            continue;
+        }
+        const float across = glm::dot(dir, w.n);
+        if (za::fabs(across) < 1e-3f)
+        {
+            continue; // (along its plane: it grazes nothing)
+        }
+        const float s = glm::dot(w.p[0] - from, w.n) / across;
+        if (s < 0.f || s > len)
+        {
+            continue;
+        }
+        const glm::vec3 p = from + dir * s;
+        const glm::vec3 q = nearestOnWeb(w, p);
+        if (glm::length(q - p) > SHOT_RADIUS)
+        {
+            continue;
+        }
+        tear(w, q, dir, SHOT_RADIUS);
+        ++n;
+    }
+    st.stats.shotTears += static_cast<za::U32>(n);
+    return n;
 }
 
 void hit(const glm::vec3& pos, const float radius, const bool burnIt)
@@ -3353,4 +3584,9 @@ int testDamage(const glm::vec3& at, const int n)
 extern "C" void VR_AmbWebsHit(const vec3_t pos, const float radius, const qboolean burn)
 {
     qvr::ambwebs::hit(glm::vec3{pos[0], pos[1], pos[2]}, radius, burn != 0);
+}
+
+extern "C" void VR_AmbWebsShot(const vec3_t from, const vec3_t to)
+{
+    (void)qvr::ambwebs::shotLine(glm::vec3{from[0], from[1], from[2]}, glm::vec3{to[0], to[1], to[2]});
 }

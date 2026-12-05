@@ -534,6 +534,16 @@ trace_t SV_PushEntity (edict_t *ent, vec3_t push)
 }
 
 
+// QVR BEGIN (ambfix3, his flat note e1m4 15-32-40): a map pickup floating at Item Float Height (VR_PickupObj_Place:
+// MOVETYPE_NONE, touchable, until a hand takes or knocks it) over the pusher PlaceItem dropped it onto rides it, as
+// Quake's item (MOVETYPE_TOSS, on the ground on it) does: e1m4's armour comes down on its train.
+static qboolean SV_FloatingRider (edict_t *check, edict_t *pusher)
+{
+	return check->v.movetype == MOVETYPE_NONE && ((int)check->v.flags & FL_ITEM) &&
+		check->v.solid == SOLID_NOT_BUT_TOUCHABLE && PROG_TO_EDICT (check->v.groundentity) == pusher;
+}
+// QVR END
+
 #include "vr/iw/sv_phys_pushgrid.c" // QVR: the pushers' candidate grid (sv_fastpushmove) (moved out as it was)
 /*
 ============
@@ -571,6 +581,7 @@ void SV_PushMove (edict_t *pusher, float movetime)
 		querymins[i] = q_min (pusher->v.absmin[i], mins[i]); // QVR: riders sit on the old box
 		querymaxs[i] = q_max (pusher->v.absmax[i], maxs[i]);
 	}
+	querymaxs[2] += VR_PushFloatReach (); // QVR (ambfix3): the map's pickups floating over it ride it too (below)
 
 	VectorCopy (pusher->v.origin, pushorig);
 
@@ -610,7 +621,7 @@ void SV_PushMove (edict_t *pusher, float movetime)
 	e = 0;
 	for (;;)
 	{
-		qboolean riding;
+		qboolean riding, floating;
 		int movemask;
 		if (fast)
 		{
@@ -638,14 +649,15 @@ void SV_PushMove (edict_t *pusher, float movetime)
 		if (check->free)
 			continue;
 		movemask = 1 << (int)check->v.movetype;
-		if (movemask & ((1<<MOVETYPE_PUSH) | (1<<MOVETYPE_NONE) | (1<<MOVETYPE_NOCLIP)))
+		floating = SV_FloatingRider (check, pusher); // QVR (ambfix3): a map pickup floating over it rides it
+		if (!floating && (movemask & ((1<<MOVETYPE_PUSH) | (1<<MOVETYPE_NONE) | (1<<MOVETYPE_NOCLIP))))
 			continue;
 	// if the entity is standing on the pusher, it will definately be moved
 		// QVR: or a player hanging from it (vr_climb: only a client hangs; VR_ClimbHangsFrom is 0 for the rest). Its
 		// box tested before Box3D's skip (both only read): most of a big map's entities are nowhere near the pusher
 		// (MG3.md M3-28: secret2's movers walk 1800 entities each), the same ones moved or skipped as before.
 		hanging = e <= svs.maxclients ? VR_ClimbHangsFrom (check, pusher) : 0;
-		riding = (((int)check->v.flags & FL_ONGROUND) && PROG_TO_EDICT(check->v.groundentity) == pusher) || hanging;
+		riding = (((int)check->v.flags & FL_ONGROUND) && PROG_TO_EDICT(check->v.groundentity) == pusher) || hanging || floating;
 		if (!riding)
 		{
 #ifdef USE_SSE2

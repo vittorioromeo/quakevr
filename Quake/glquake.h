@@ -703,6 +703,7 @@ typedef struct glprogs_s {
 	// QVR BEGIN: ambshafts
 	GLuint		amb_shafts; // QVR: the ambient light shafts (vr/vr_amb_shafts.cpp)
 	GLuint		amb_motes; // QVR: the ambient dust motes (vr/vr_amb_motes.cpp)
+	GLuint		amb_sunvol; // QVR: the sky's shafts as a baked sun volume (vr/vr_amb_sunvol.cpp, shafts3)
 	GLuint		moss; // hanging moss and roots (vr/vr_amb_moss.cpp, ambmoss)
 	GLuint		ambwebs; // the cobwebs and the flies (vr/vr_amb_webs.cpp, vr/vr_amb_flies.cpp)
 	// QVR END

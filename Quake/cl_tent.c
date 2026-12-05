@@ -98,6 +98,7 @@ void CL_ParseBeam (qmodel_t *m)
 	end[1] = MSG_ReadCoord (cl.protocolflags);
 	end[2] = MSG_ReadCoord (cl.protocolflags);
 	VR_ImpactBeam (m, ent, start, end); // QVR: the thunderbolt's ozone haze where it plays
+	VR_AmbWebsShot (start, end); // QVR: the cobwebs it goes through torn (vr/vr_amb_webs.cpp)
 
 // override any beam with the same entity
 	for (i=0, b=cl_beams ; i< MAX_BEAMS ; i++, b++)
