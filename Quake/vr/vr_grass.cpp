@@ -4715,14 +4715,14 @@ const char* marksPageLine(const int line)
     {
         if (vr_grass.value == 0.f)
         {
-            return "Grass is off (Display and Graphics > Grass): turn it on to mark textures.";
+            return "Grass is off: turn it on to mark textures.";
         }
         if (!a.valid)
         {
-            return vrActive() ? "Close the menu and point your main hand at a floor; open the menu again."
-                              : "Close the menu and put the crosshair on a floor; open the menu again.";
+            return vrActive() ? "Close the menu, point your hand at a floor, reopen."
+                              : "Close the menu, aim the crosshair at a floor, reopen.";
         }
-        return va("Texture: %s%s", a.name, a.up < 0.7f ? " (aimed at a wall or slope: grass grows on floors only)" : "");
+        return va("Texture: %s%s", a.name, a.up < 0.7f ? " (a wall: floors only)" : "");
     }
     if (!a.valid)
     {
@@ -4739,24 +4739,38 @@ const char* marksPageLine(const int line)
                            : k->kind == SurfaceKind::UnderwaterOnly ? "Kelp under water"
                            : k->kind == SurfaceKind::Grout          ? "Grout"
                                                                     : "Nothing";
-        return va("Now: %s (%s)", kind, k->why);
+        if (k->marked)
+        {
+            return va("Now: %s (its mark)", kind);
+        }
+        // (the page's line is narrow: the why without its "Auto: " and the kind after its last colon)
+        char why[sizeof(k->why)];
+        q_strlcpy(why, !q_strncasecmp(k->why, "Auto: ", 6) ? k->why + 6 : k->why, sizeof(why));
+        int colons = 0, last = -1;
+        for (int i = 0; why[i]; ++i)
+        {
+            colons += why[i] == ':' ? 1 : 0;
+            last = why[i] == ':' ? i : last;
+        }
+        if (colons > 1)
+        {
+            why[last] = '\0';
+        }
+        return va("Now: %s (Auto, %s)", kind, why);
     }
     if (line == 2)
     {
         if (!k || !k->mask.valid)
         {
-            return va("%u blades on it. No mask (only Grout, or a Grass band, needs one).", bladesNamed(a.name));
+            return va("%u blades. No mask.", bladesNamed(a.name));
         }
-        return va("%u blades on it. Mask from its %s: %dx%d, grid score %.2f, %.1f%% lines at band %.2f.",
+        return va("%u blades. Mask (%s): grid %.2f, %.1f%% lines",
                   bladesNamed(a.name),
                   k->mask.relief ? "relief" : "pixels",
-                  k->mask.w,
-                  k->mask.h,
                   k->mask.score,
-                  k->mask.share * 100.f,
-                  k->mask.band);
+                  k->mask.share * 100.f);
     }
-    return va("Marks: quakevr/%s, %d textures%s.", marksName(), markCount(), a.saved ? "" : " (the last change was NOT written)");
+    return va("File: %s, %d marks%s", marksName(), markCount(), a.saved ? "" : " (NOT written)");
 }
 
 } // namespace qvr::grass
