@@ -2756,10 +2756,12 @@ void qvr::menu::listFilter_f()
 // vr_menu_listfilter_test (Debug > Tests; ROUND26.md, "menufilter3"): every list menu's filter panel returns the rows
 // expected. Select Campaign (a settings page's panel, its rows row()'s: his item 7): each campaign's title typed leaves
 // its row shown and makes it the best suggestion; nonsense shows nothing; cleared, every row back. Play Custom Map (his
-// item 9): a level's name typed as a keyboard types (Char_Event) lists exactly the levels whose name or title holds it
-// (the panel's count and the menu's list agree), that level selected; Backspace widens it, Escape clears it (the menu
-// stays), nonsense lists none; a suggestion clicked (the mouse, where the panel is drawn) selects its level. Load
-// Autosave (his item 6): an autosave's map typed lists exactly the autosaves that hold it, the best selected; nonsense
+// item 9): a level's name typed as a keyboard types (Char_Event) lists every level whose name or title holds it and the
+// near misses (menufix1205: fuzzy, the settings pages' match; the panel's count and the menu's list agree), those named
+// so ranked above the near misses, the exact name the best and selected; Backspace keeps every level holding the
+// shorter text, Escape clears it (the menu stays), nonsense lists none; a suggestion clicked (the mouse, where the panel
+// is drawn) selects its level. Load Autosave (his item 6): an autosave's map typed lists every autosave holding it (and
+// near misses, ranked below), the best selected; nonsense
 // none; Escape all again (no autosave: made one first, on e1m1). Phases (each queues the next): start, campaigns,
 // levels, levelstyped, levelsback, levelscleared, levelsnone, levelsclick, levelsclicked, autosaves, autosavesmade,
 // autosavestyped, autosavesnone, autosavescleared. Ends with its verdict line; vr_menu_filter_panel put back.
@@ -2805,18 +2807,30 @@ void qvr::menu::listFilterTest_f()
         }
         return count;
     };
-    const auto shownHold = [](const ListFilter& lf, const char* text)
+    // menufix1205 (fuzzy, his "Keep showing near misses"): every row holding `text` listed; the listed rows that hold it
+    // nowhere (near misses) counted in `near`; and ranked: no row whose name holds it after a near miss (best first).
+    const auto ranked = [](ListFilter& lf, const char* text, int& near)
     {
         const za::String low = lowered(text);
+        const auto       has = [&](const za::String& s)
+        { return za::StringView{lowered(s.cStr())}.find(za::StringView{low}) != za::StringView::nPos; };
+        bool ok   = true;
+        bool miss = false;
+        near      = 0;
         for (const ListFilterRow& r : lf.rows)
         {
-            if (r.shown && za::StringView{lowered(r.name.cStr())}.find(za::StringView{low}) == za::StringView::nPos &&
-                za::StringView{lowered(r.detail.cStr())}.find(za::StringView{low}) == za::StringView::nPos)
-            {
-                return false;
-            }
+            ok = ok && (r.shown || (!has(r.name) && !has(r.detail)));
         }
-        return true;
+        listFilterSort(lf);
+        for (const int m : lf.matches)
+        {
+            const ListFilterRow& r = lf.rows[static_cast<za::SizeT>(m)];
+            const bool           n = !has(r.name) && !has(r.detail);
+            near += n ? 1 : 0;
+            ok   = ok && !(miss && has(r.name));
+            miss = miss || n;
+        }
+        return ok;
     };
     if (!strcmp(phase, "start"))
     {
@@ -2884,16 +2898,24 @@ void qvr::menu::listFilterTest_f()
     }
     if (!strcmp(phase, "levelstyped"))
     {
-        const int listed = M_Maps_ShownCount();
-        const int expect = holding(lv, t.target.cStr());
-        Con_Printf("menu_listfilter: \"%s\": %d levels listed, %d expected, of %d\n",
+        const int  listed = M_Maps_ShownCount();
+        const int  expect = holding(lv, t.target.cStr());
+        int        near   = 0;
+        const bool order  = ranked(lv, t.target.cStr(), near);
+        Con_Printf("menu_listfilter: \"%s\": %d levels listed, %d holding it, %d near misses, of %d\n",
                    t.target.cStr(),
                    listed,
                    expect,
+                   near,
                    static_cast<int>(lv.rows.size()));
         check(lv.query == t.target, va("typed into the panel's box (\"%s\")", lv.query.cStr()));
-        check(listed == expect && lv.shown == expect && expect > 0, "the levels holding it listed, no other");
-        check(shownHold(lv, t.target.cStr()), "each level listed holds it");
+        check(listed == lv.shown && listed == expect + near && expect > 0,
+              "the levels holding it listed, and the near misses");
+        check(order, "every level holding it listed, those named so ranked above the near misses");
+        check(near > 0 || lv.rows.size() < 2, va("near misses kept (%d: fuzzy, his ask)", near));
+        check(!lv.matches.empty() &&
+                  !q_strcasecmp(lv.rows[static_cast<za::SizeT>(lv.matches[0])].name.cStr(), t.target.cStr()),
+              "the exact name the best");
         check(!q_strcasecmp(M_Maps_CursorName(), t.target.cStr()), va("it selected (%s)", M_Maps_CursorName()));
         t.shown = listed;
         Cbuf_AddText("vr_mock_key backspace\nwait\nwait\nvr_menu_listfilter_test levelsback\n");
@@ -2902,8 +2924,10 @@ void qvr::menu::listFilterTest_f()
     if (!strcmp(phase, "levelsback"))
     {
         const za::String less{za::StringView{t.target}.substrByPosLen(0, t.target.size() - 1)};
-        check(lv.query == less && M_Maps_ShownCount() == holding(lv, less.cStr()) && M_Maps_ShownCount() >= t.shown,
-              va("Backspace: a letter off, more levels (%d)", M_Maps_ShownCount()));
+        int              near = 0;
+        check(lv.query == less && ranked(lv, less.cStr(), near) && M_Maps_ShownCount() >= holding(lv, less.cStr()) &&
+                  holding(lv, less.cStr()) >= holding(lv, t.target.cStr()),
+              va("Backspace: a letter off, every level holding it listed (%d)", M_Maps_ShownCount()));
         Cbuf_AddText("vr_mock_key escape\nwait\nwait\nvr_menu_listfilter_test levelscleared\n");
         return;
     }
@@ -2979,16 +3003,19 @@ void qvr::menu::listFilterTest_f()
     }
     if (!strcmp(phase, "autosavestyped"))
     {
-        const int listed = M_Autosaves_ShownCount();
-        const int expect = holding(as, t.target.cStr());
-        Con_Printf("menu_listfilter: \"%s\": %d autosaves listed, %d expected, of %d\n",
+        const int  listed = M_Autosaves_ShownCount();
+        const int  expect = holding(as, t.target.cStr());
+        int        near   = 0;
+        const bool order  = ranked(as, t.target.cStr(), near);
+        Con_Printf("menu_listfilter: \"%s\": %d autosaves listed, %d holding it, %d near misses, of %d\n",
                    t.target.cStr(),
                    listed,
                    expect,
+                   near,
                    static_cast<int>(as.rows.size()));
         check(as.query == t.target, va("typed into the panel's box (\"%s\")", as.query.cStr()));
-        check(listed == expect && expect > 0, "the autosaves holding it listed, no other");
-        check(shownHold(as, t.target.cStr()), "each autosave listed holds it");
+        check(listed == expect + near && expect > 0, "the autosaves holding it listed, and the near misses");
+        check(order, "every autosave holding it listed, those named so ranked above the near misses");
         check(M_Autosaves_CursorIndex() == VR_ListFilterBest(VR_LISTFILTER_AUTOSAVES), "the best selected");
         Cbuf_AddText("vr_mock_key text zzqxj\nwait\nwait\nvr_menu_listfilter_test autosavesnone\n");
         return;
