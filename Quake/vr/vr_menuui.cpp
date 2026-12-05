@@ -46,6 +46,7 @@
 #include "vr_cvars.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -1699,6 +1700,7 @@ struct BindPanelMenu
 BindPanelMenu bindPanelMenu; // seat-shared: the main menu's bindings panel (seat 1's full menu)
 
 [[nodiscard]] bool recordingAt(float x, float y); // (below: the Recording button)
+[[nodiscard]] bool reminderGivesWay();            // (below: the spectator camera's preview)
 
 [[nodiscard]] bool bindPanelButtonAt(float x, float y)
 {
@@ -1738,6 +1740,11 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
     if (m_state == m_none || m_state == m_bindsetup || !(headset ? bindpanel::inHeadsetMenus() : bindpanel::inMainMenu()))
     {
         return; // (the Controller Bindings screen is the bindings themselves)
+    }
+    if (headset && reminderGivesWay())
+    {
+        b.leftOut = "the spectator preview's place"; // (specthird: no room for the preview beside it on this page)
+        return;
     }
     gadget::BindPanelRow rows[bindpanel::maxRows];
     const int n = headset ? bindpanel::headsetRows(rows, bindpanel::maxRows) : bindpanel::rows(rows, bindpanel::maxRows);
@@ -2033,48 +2040,306 @@ void placeFlatRecording(const ToolbarLayout& l)
 // none where too small to make out. Placed by the 2D pass in the canvas (u0, v0, u1, v1), drawn by the eyes over the
 // panel (drawPreview): not into the canvas, which the camera sees in the world (it would show itself, a frame late,
 // over and over).
+// specthird (his note vrtesthall_2026-12-05_02-56-57: the preview "overlaps the controller binding reminder panel ... it
+// should be moved to the right a bit ... make a little bit bigger ... the third person could be a quick button there
+// above the preview ... a few other things ... commonly used for recording"): it stands right of the bindings reminder's
+// box and the corner's rows, its bottom at the panel's (vr_spectator_preview_y higher), as wide as
+// vr_spectator_preview_width where the menu leaves the room (narrower where its rows or help come down beside it;
+// vr_spectator_preview_x further right), with a row of quick buttons over it (vr_spectator_preview_buttons): Third
+// Person (vr_spectator_third), the field of view in steps (the one in use: third person's or the camera's), the flat
+// HUD over it (vr_window_hud_spectator) and Recording Mode (vr_recording_clean). Where nothing fits there (a page whose
+// rows come down to the bottom beside the reminder) it is left out while the reminder shows; with no reminder it goes
+// above the switch as before (no buttons).
+enum SpecButton
+{
+    SpecThird,
+    SpecFov,
+    SpecHud,
+    SpecClean,
+    SpecButtonCount
+};
+constexpr const char* specButtonNames[SpecButtonCount]{"third", "fov", "hud", "clean"};
+constexpr float       specFovSteps[]{70.f, 90.f, 110.f, 130.f, 150.f};
+
 struct PreviewPlace
 {
-    glm::vec4 image{0.f};
-    glm::vec4 frame{0.f};
-    int       placed{-10}; // host_framecount when placed
+    glm::vec4   image{0.f};
+    glm::vec4   frame{0.f};
+    int         placed{-10};                // host_framecount when placed
+    glm::vec4   box{0.f};                   // the frame (menu x0, y0, x1, y1; the report's)
+    glm::vec4   buttons[SpecButtonCount]{}; // each quick button (menu x0, y0, x1, y1); x1 < x0: not shown
+    int         buttonsMenu{m_none};        // the page they were drawn on
+    int         hovered{-1};                // the quick button under the laser
+    const char* where{"not placed"};        // beside the reminder, above the switch (the report's)
+    bool        giveWay{false};             // the reminder steps aside for it on this page (no room beside it)
+    int         giveWayMenu{m_none};
+    int         giveWayPage{-1};
+    float tried[6]{}; // the widest try: its left, right limit, the menu's text left of it, its top, the column's right, the canvas's top
 };
 PreviewPlace previewPlace;
 
-void placePreview(const ToolbarLayout& l, const BannerLayout& b)
+// Whether the bindings reminder steps aside for the preview on the page shown (no room beside it there: placePreview).
+[[nodiscard]] bool reminderGivesWay()
+{
+    const PreviewPlace& pp = previewPlace;
+    return pp.giveWay && pp.giveWayMenu == m_state && pp.giveWayPage == (m_state == m_vr ? menu::currentPage() : -1) &&
+           vr_spectator_preview.value && spectatorOn() && qvr::menuui::inHeadset() && menu::currentInstance() == 0;
+}
+
+[[nodiscard]] cvar_t& specFovCvar()
+{
+    return vr_spectator_third.value != 0.f && vr_spectator_third_fov.value > 0.f ? vr_spectator_third_fov : vr_spectator_fov;
+}
+
+// A quick button's text now (its state in it), and whether it is on (its light).
+[[nodiscard]] const char* specButtonText(int i, bool& on)
+{
+    on = false;
+    switch (i)
+    {
+        case SpecThird:
+            on = vr_spectator_third.value != 0.f;
+            return "3rd Person";
+        case SpecFov:
+            return va("FOV %d", static_cast<int>(specFovCvar().value + 0.5f));
+        case SpecHud:
+            on = vr_window_hud_spectator.value != 0.f;
+            return "HUD";
+        default:
+            on = vr_recording_clean.value != 0.f;
+            return "Clean";
+    }
+}
+
+void pressSpecButton(int i, int hand)
+{
+    switch (i)
+    {
+        case SpecThird:
+            Cvar_SetValueQuick(&vr_spectator_third, vr_spectator_third.value != 0.f ? 0.f : 1.f);
+            break;
+        case SpecFov:
+        {
+            cvar_t& c    = specFovCvar();
+            float   next = specFovSteps[0];
+            for (const float f : specFovSteps)
+            {
+                if (f > c.value + 0.5f)
+                {
+                    next = f;
+                    break;
+                }
+            }
+            Cvar_SetValueQuick(&c, next);
+            break;
+        }
+        case SpecHud:
+            Cvar_SetValueQuick(&vr_window_hud_spectator, vr_window_hud_spectator.value != 0.f ? 0.f : 1.f);
+            break;
+        default:
+            Cvar_SetValueQuick(&vr_recording_clean, vr_recording_clean.value != 0.f ? 0.f : 1.f);
+            break;
+    }
+    bool        on   = false;
+    const char* text = specButtonText(i, on);
+    Con_DPrintf("spectator quick button %s pressed: %s%s\n",
+                specButtonNames[i],
+                text,
+                i == SpecFov ? ""
+                : on         ? " on"
+                             : " off");
+    qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
+    haptics::pulse(hand, 0.02f, 0.3f, 200.f);
+}
+
+[[nodiscard]] int specButtonAt(float x, float y)
+{
+    const PreviewPlace& pp = previewPlace;
+    if (host_framecount - pp.placed > 2 || pp.buttonsMenu != m_state || key_dest != key_menu ||
+        menu::currentInstance() != 0 || !qvr::menuui::inHeadset())
+    {
+        return -1;
+    }
+    for (int i = 0; i < SpecButtonCount; i++)
+    {
+        const glm::vec4& r = pp.buttons[i];
+        if (r.z > r.x && x >= r.x && x <= r.z && y >= r.y && y <= r.w)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// The quick buttons' sizes: their letters (menu units), half their height (true pixels), their light, the gaps.
+constexpr float specLetter = 7.f;
+constexpr float specHalf   = 8.f;
+constexpr float specPad    = 4.f;
+constexpr float specLight  = 8.f; // the light's room at a button's left
+constexpr float specGap    = 3.f;
+
+[[nodiscard]] float specButtonWidth(int i)
+{
+    bool        on   = false;
+    const char* text = specButtonText(i, on);
+    return specPad + (i == SpecFov ? 0.f : specLight) + specLetter * static_cast<float>(ZA_STRLEN(text)) + specPad;
+}
+
+// The quick buttons laid out left to right from `x0` in rows `w` wide (from the bottom row up): how many rows; each
+// button's x0, x1 and row (0 the bottom one).
+[[nodiscard]] int specButtonRows(float x0, float w, float (&bx)[SpecButtonCount][2], int (&row)[SpecButtonCount])
+{
+    int   rows = 1;
+    float x    = x0;
+    for (int i = 0; i < SpecButtonCount; i++)
+    {
+        const float bw = specButtonWidth(i);
+        if (x > x0 && x + bw > x0 + w)
+        {
+            rows++;
+            x = x0;
+        }
+        bx[i][0] = x;
+        bx[i][1] = x + bw;
+        row[i]   = rows - 1;
+        x += bw + specGap;
+    }
+    return rows;
+}
+
+void placePreview(const Painter& p, const ToolbarLayout& l, const BannerLayout& b)
 {
     constexpr float border   = 1.5f; // the frame round it (true pixels)
     constexpr float smallest = 48.f;
+    constexpr float gap      = 8.f; // from the reminder and the corner's rows (menu x), and from the menu's text
+    PreviewPlace&   pp       = previewPlace;
+    for (glm::vec4& r : pp.buttons)
+    {
+        r = glm::vec4{0.f, 0.f, -1.f, 0.f};
+    }
+    pp.buttonsMenu = m_state;
     if (!vr_spectator_preview.value || !spectatorOn() || vid.width <= 0 || vid.height <= 0)
     {
+        pp.where = "off";
         return;
     }
     const float aspect = static_cast<float>(vid.height) / static_cast<float>(vid.width); // the camera's: the window's
-    const float x0     = za::fmax(b.x0, l.left + ToolbarLayout::corner);
-    float       x1     = za::fmin(b.x1, l.limit);
-    const float bottom = b.yc - (ToolbarLayout::half + 2.f * ToolbarLayout::gap) / l.k;
-    const float room   = (bottom - (l.buttonsBottom() + 2.f * ToolbarLayout::gap / l.k)) * l.k; // true pixels
-    float       height = (x1 - x0 - 2.f * border) * aspect + 2.f * border;
-    if (height > room)
+    const BindPanelMenu& bp       = bindPanelMenu;
+    const bool           reminder = !bp.leftOut && bp.frame == host_framecount && bp.menu == m_state;
+    const bool hidden  = !reminder &&
+                         reminderGivesWay(); // (this page's reminder stepped aside for it: its box as last drawn here)
+    float      canvasL = 0.f, canvasT = 0.f, canvasR = 0.f, canvasB = 0.f;
+    Draw_GetTransformBounds(&glcanvas.transform, &canvasL, &canvasT, &canvasR, &canvasB);
+
+    // Beside the reminder: right of its box and of the corner's rows; the right limit a little past the canvas's middle
+    // (the zoom buttons and the version box keep the bottom right).
+    float x0 = za::fmax(bannerLayout(l).x1, renderdocShown() ? renderdocBannerLayout(l).x1 : -1e9f);
+    if (reminder || hidden)
     {
-        height = room;
-        x1     = x0 + (room - 2.f * border) / aspect + 2.f * border;
+        x0 = za::fmax(x0, bp.box.z);
     }
-    if (x1 - x0 < smallest)
+    x0 += gap + CLAMP(-400.f, vr_spectator_preview_x.value, 400.f);
+    const float bottom  = l.bottom - (ToolbarLayout::corner + CLAMP(0.f, vr_spectator_preview_y.value, 400.f)) / l.k;
+    const float xr      = (canvasL + canvasR) * 0.5f + 0.15f * (canvasR - canvasL);
+    const bool  buttons = vr_spectator_preview_buttons.value != 0.f;
+    const float rowH    = 2.f * specHalf + specGap; // (true pixels)
+    float       x1 = -1.f, top = 0.f;
+    int         nRows = 0;
+    float       bx[SpecButtonCount][2]{};
+    int         row[SpecButtonCount]{};
+    for (float w = CLAMP(smallest, vr_spectator_preview_width.value, 800.f); w >= smallest; w *= 0.92f)
     {
+        nRows               = buttons ? specButtonRows(x0, w, bx, row) : 0;
+        const float h       = (w - 2.f * border) * aspect + 2.f * border; // (true pixels)
+        const float t       = bottom - (h + static_cast<float>(nRows) * rowH) / l.k;
+        const float colLeft = t < l.buttonsBottom() + gap / l.k ? qvr::menuui::toolbarRight() + gap : -1e9f;
+        if (w >= vr_spectator_preview_width.value - 0.01f)
+        {
+            pp.tried[0] = x0, pp.tried[1] = xr, pp.tried[2] = menu::pageLeftBelow(t), pp.tried[3] = t;
+            pp.tried[4] = colLeft, pp.tried[5] = canvasT;
+        }
+        if (x0 >= colLeft && x0 + w + gap <= za::fmin(xr, menu::pageLeftBelow(t)) && t > canvasT + 4.f * gap / l.k)
+        {
+            x1  = x0 + w;
+            top = bottom - h / l.k;
+            break;
+        }
+    }
+    float px0 = x0, frameBottom = bottom;
+    if (x1 >= 0.f)
+    {
+        pp.where   = "beside the reminder";
+        pp.giveWay = false; // (the reminder back from the next frame, should it have stepped aside)
+    }
+    else if (reminder)
+    {
+        // No room beside it on this page (its rows or help come down beside the reminder): the reminder steps aside
+        // for the preview on this page from the next frame (the preview was here first; vrmenu3's reminder came
+        // over it), nothing this frame.
+        pp.giveWay     = true;
+        pp.giveWayMenu = m_state;
+        pp.giveWayPage = m_state == m_vr ? menu::currentPage() : -1;
+        pp.where       = "no room beside the reminder";
         return;
     }
-    const float            top = bottom - height / l.k;
-    const drawtransform_t& t   = glcanvas.transform;
-    const auto             uv  = [&](float ax, float ay, float bx, float by)
+    else
+    {
+        // In the corner above the switch (and RenderDoc's button), as wide as the reminder's box was (or the switch),
+        // its quick buttons over it, as tall as the column leaves.
+        px0                 = za::fmax(b.x0, l.left + ToolbarLayout::corner);
+        x1                  = za::fmin(za::fmax(b.x1, hidden ? bp.box.z : b.x1), l.limit);
+        const float bottom2 = b.yc - (ToolbarLayout::half + 2.f * ToolbarLayout::gap) / l.k;
+        const float room    = (bottom2 - (l.buttonsBottom() + 2.f * ToolbarLayout::gap / l.k)) * l.k; // true pixels
+        nRows               = buttons ? specButtonRows(px0, x1 - px0, bx, row) : 0;
+        const float above   = static_cast<float>(nRows) * rowH;
+        float       height  = (x1 - px0 - 2.f * border) * aspect + 2.f * border;
+        if (height + above > room)
+        {
+            height = room - above;
+            x1     = px0 + (height - 2.f * border) / aspect + 2.f * border;
+        }
+        if (x1 - px0 < smallest)
+        {
+            pp.where = "no room";
+            return;
+        }
+        top         = bottom2 - height / l.k;
+        frameBottom = bottom2;
+        pp.where    = hidden ? "in the reminder's place" : "above the switch";
+    }
+    pp.box = {px0, top, x1, frameBottom};
+
+    // The quick buttons over it, from the bottom row up (drawn into the canvas: they are the menu's).
+    for (int i = 0; i < SpecButtonCount && nRows > 0; i++)
+    {
+        const float yc  = top - (specGap + specHalf + static_cast<float>(row[i]) * (2.f * specHalf + specGap)) / l.k;
+        bool        on  = false;
+        const char* txt = specButtonText(i, on);
+        const bool  hot = pp.hovered == i;
+        p.rounded(bx[i][0], bx[i][1], yc, specHalf, 3.f, hot ? colors::highlightEdge : colors::boxBorder);
+        p.rounded(bx[i][0] + 1.f, bx[i][1] - 1.f, yc, specHalf - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
+        float x = bx[i][0] + specPad;
+        if (i != SpecFov)
+        {
+            p.disc(x + 2.5f, yc, 2.5f, on ? colors::recording : colors::boxBorder);
+            x += specLight;
+        }
+        for (const char* c = txt; *c; c++, x += specLetter)
+        {
+            Draw_CharacterEx(x, yc - specLetter * 0.5f, specLetter, specLetter, hot || on ? *c : (*c | 128));
+        }
+        pp.buttons[i] = {bx[i][0], yc - specHalf / l.k, bx[i][1], yc + specHalf / l.k};
+    }
+    const drawtransform_t& t  = glcanvas.transform;
+    const auto             uv = [&](float ax, float ay, float bx, float by)
     {
         const float u0 = (ax * t.scale[0] + t.offset[0] + 1.f) * 0.5f, u1 = (bx * t.scale[0] + t.offset[0] + 1.f) * 0.5f;
         const float v0 = (ay * t.scale[1] + t.offset[1] + 1.f) * 0.5f, v1 = (by * t.scale[1] + t.offset[1] + 1.f) * 0.5f;
         return glm::vec4{za::fmin(u0, u1), za::fmin(v0, v1), za::fmax(u0, u1), za::fmax(v0, v1)};
     };
-    previewPlace.frame  = uv(x0, top, x1, bottom);
-    previewPlace.image  = uv(x0 + border, top + border / l.k, x1 - border, bottom - border / l.k);
-    previewPlace.placed = host_framecount;
+    pp.frame  = uv(pp.box.x, pp.box.y, pp.box.z, pp.box.w);
+    pp.image  = uv(pp.box.x + border, pp.box.y + border / l.k, pp.box.z - border, pp.box.w - border / l.k);
+    pp.placed = host_framecount;
 }
 
 [[nodiscard]] bool previewPlaced()
@@ -3027,6 +3292,14 @@ bool pointTo(int hand)
     light(bannerAt(m_mousex, m_mousey), tb().bannerHovered);
     light(renderdocAt(m_mousex, m_mousey), tb().renderdocHovered);
     light(versionLinkAt(m_mousex, m_mousey), tb().linkHovered);
+    if (const int sb = specButtonAt(m_mousex, m_mousey); sb != previewPlace.hovered && menu::currentInstance() == 0)
+    {
+        if (sb >= 0)
+        {
+            haptics::pulse(hand, 0.01f, 0.15f, 200.f);
+        }
+        previewPlace.hovered = sb;
+    }
     return true;
 }
 
@@ -3073,6 +3346,10 @@ void update(const hands::State& s)
             Toolbar& t = toolbars[i];
             t.hovered = t.zoomHovered = -1;
             t.bannerHovered = t.renderdocHovered = t.recordingHovered = t.linkHovered = false;
+            if (i == 0)
+            {
+                previewPlace.hovered = -1;
+            }
         }
     }
 
@@ -3107,6 +3384,51 @@ LaserFingerTest laserFingerTest; // seat-shared: a console test's state (the hea
     hands::angleVectors(s.rot[h], fwd, right, up);
     const glm::vec3 d = p - s.pos[h];
     return {glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up)};
+}
+
+void spectatorPreviewReport_f()
+{
+    const PreviewPlace&  pp    = previewPlace;
+    const BindPanelMenu& bp    = bindPanelMenu;
+    const bool           shown = previewPlaced();
+    Con_Printf("spectator preview: %s, %s, frame %.1f %.1f .. %.1f %.1f (%.0f wide)\n",
+               shown ? "shown" : "not shown",
+               pp.where,
+               pp.box.x,
+               pp.box.y,
+               pp.box.z,
+               pp.box.w,
+               pp.box.z - pp.box.x);
+    Con_Printf(
+        "spectator preview: widest try: left %.1f, right limit %.1f, the menu's text from %.1f, top %.1f, the column "
+        "to %.1f, the canvas's top %.1f\n",
+        pp.tried[0],
+        pp.tried[1],
+        pp.tried[2],
+        pp.tried[3],
+        pp.tried[4],
+        pp.tried[5]);
+    Con_Printf("spectator preview: reminder %s, box %.1f %.1f .. %.1f %.1f\n",
+               bp.leftOut ? bp.leftOut : "shown",
+               bp.box.x,
+               bp.box.y,
+               bp.box.z,
+               bp.box.w);
+    for (int i = 0; i < SpecButtonCount; i++)
+    {
+        const glm::vec4& r    = pp.buttons[i];
+        bool             on   = false;
+        const char*      text = specButtonText(i, on);
+        Con_Printf("spectator preview: button %s \"%s\" %s, %s %.1f %.1f .. %.1f %.1f\n",
+                   specButtonNames[i],
+                   text,
+                   on ? "on" : "off",
+                   shown && r.z > r.x ? "shown" : "not shown",
+                   r.x,
+                   r.y,
+                   r.z,
+                   r.w);
+    }
 }
 
 void laserFingerTest_f()
@@ -3371,6 +3693,20 @@ void mockLaser_f()
             const ToolbarLayout l = toolbarLayout();
             const int z  = !q_strcasecmp(Cmd_Argv(1), "zoomreset") ? 2 : q_strcasecmp(Cmd_Argv(1), "zoomin") ? 0 : 1;
             m            = {true, {l.zoomX0(z) + l.zoomWidth(z) * 0.5f, l.zoomYc()}};
+            m.menu       = target;
+            pointingHand = hand;
+            return;
+        }
+        if (argc == 2 && !q_strncasecmp(Cmd_Argv(1), "spec", 4) && Cmd_Argv(1)[4] >= '0' && Cmd_Argv(1)[4] <= '9')
+        {
+            const int        i = Q_atoi(Cmd_Argv(1) + 4);
+            const glm::vec4& r = i < SpecButtonCount ? previewPlace.buttons[i] : glm::vec4{0.f, 0.f, -1.f, 0.f};
+            if (r.z <= r.x)
+            {
+                Con_Printf("vr_mock_laser %s: no such quick button shown\n", Cmd_Argv(1));
+                return;
+            }
+            m            = {true, {(r.x + r.z) * 0.5f, (r.y + r.w) * 0.5f}};
             m.menu       = target;
             pointingHand = hand;
             return;
@@ -5238,6 +5574,7 @@ extern "C" void VR_MenuDrawOverlay()
     const Painter p;
     drawCrumbs(p); // (the breadcrumb trail, over the content column's top: menulayout3)
     const ToolbarLayout l = toolbarLayout();
+    BannerLayout        previewTop{}; // (the corner's top row: the preview's place with no reminder)
     if (!menuui::inHeadset())
     {
         const FlatMouse& fm = flatMouse;
@@ -5411,10 +5748,7 @@ extern "C" void VR_MenuDrawOverlay()
             }
             top.yc = db.yc;
         }
-        if (menu::currentInstance() == 0 && menuui::inHeadset())
-        {
-            placePreview(l, top); // (on the first panel only)
-        }
+        previewTop = top;
     }
     else
     {
@@ -5443,6 +5777,11 @@ extern "C" void VR_MenuDrawOverlay()
     }
 
     drawBindPanel(p, l);
+    // The spectator camera's preview and its quick buttons: beside the reminder just drawn (on the first panel only).
+    if (menuui::active() && menuui::inHeadset() && menu::currentInstance() == 0)
+    {
+        placePreview(p, l, previewTop);
+    }
 
     // On the runtime's panel (no world to draw the laser in), where the laser points: a dot in its hue.
     if (const Hit& hit = hits[pointingHand]; hit.valid && hit.onRuntimePanel)
@@ -5546,6 +5885,12 @@ extern "C" int VR_MenuKey(int key, int repeat)
         {
             haptics::pulse(pointingHand, 0.02f, 0.3f, 200.f);
         }
+        return 1;
+    }
+    if (const int sb = specButtonAt(m_mousex, m_mousey); key == K_MOUSE1 && !repeat && sb >= 0)
+    {
+        tb().focused = -1;
+        pressSpecButton(sb, pointingHand);
         return 1;
     }
     if (key == K_MOUSE1 && bannerAt(m_mousex, m_mousey))

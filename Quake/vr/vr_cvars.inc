@@ -511,6 +511,14 @@ QVR_CVAR(vr_spectator_bullettime_fx, "1", CVAR_ARCHIVE) // 1: bullet time's colo
 QVR_CVAR(vr_spectator_preview, "1", CVAR_ARCHIVE)      // spectator camera: a small preview of its image in the headset's menus while it is on (bottom left, above its switch; vr_menuui.cpp)
 QVR_CVAR(vr_spectator_aa, "1", CVAR_ARCHIVE)           // spectator camera: 1 the window's MSAA (vid_fsaa), as the eyes; 0 none
 QVR_CVAR(vr_spectator_pos_smooth, "0.05", CVAR_ARCHIVE) // spectator camera: seconds, the steadied position's lag (0 none .. 0.3)
+// Third person (specthird, his note vrtesthall_2026-12-05_02-56-57): the spectator camera behind and over the shoulder
+// of your body while the headset stays first person (vr_window.cpp, placeThird). Off: from your head, as before.
+QVR_CVAR(vr_spectator_third, "0", CVAR_ARCHIVE)          // 1: the spectator camera in third person; 0: from your head
+QVR_CVAR(vr_spectator_third_dist, "72", CVAR_ARCHIVE)    // third person: units behind your head (16 .. 300)
+QVR_CVAR(vr_spectator_third_height, "10", CVAR_ARCHIVE)  // third person: units above your head (-48 .. 128)
+QVR_CVAR(vr_spectator_third_side, "16", CVAR_ARCHIVE)    // third person: units to your right (negative: the left shoulder; -64 .. 64)
+QVR_CVAR(vr_spectator_third_smooth, "0.1", CVAR_ARCHIVE) // third person: seconds, how far it lags your moves and turns in the world (0 none .. 1); a teleport jumps
+QVR_CVAR(vr_spectator_third_fov, "100", CVAR_ARCHIVE)    // third person: horizontal field of view, degrees (40 .. 160; 0: the spectator camera's)
 // RenderDoc capture (vr_renderdoc.cpp): the corner's Capture Frame button (Menu Detail: Developer, RenderDoc attached) and vr_renderdoc_capture.
 QVR_CVAR(vr_renderdoc_delay, "0", CVAR_NONE)        // seconds from the button's press to the capture (0, 1, 3): time to close the menu or get into position
 QVR_CVAR(vr_renderdoc_frames, "1", CVAR_NONE)       // frames a capture holds (the button's; vr_renderdoc_capture takes its own)

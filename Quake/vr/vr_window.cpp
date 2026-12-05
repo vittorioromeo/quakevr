@@ -33,11 +33,17 @@
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
+#include "bspfile.h"
+#include "console.h"
+#include "vr_trace.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Atan.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -360,6 +366,140 @@ const Camera& spectatorCamera()
     return camera;
 }
 
+namespace
+{
+
+// Third person (vr_spectator_third; specthird, his note vrtesthall_2026-12-05_02-56-57: "the player would play VR in
+// the normal VR view in first person, but the spectator camera on the computer would be in third person"). The
+// steadied head (above) is the pivot; the camera stands off it behind (vr_spectator_third_dist, along the look's yaw
+// and a share of its pitch), up (vr_spectator_third_height, the world's up) and to a shoulder
+// (vr_spectator_third_side), looking the way the head looks (a share of its pitch, a tilt down, no roll). The pivot
+// and the yaw follow the head in the world with vr_spectator_third_smooth's lag (a snap turn swings the camera round,
+// a teleport jumps it). Its arm is swept from the head as the flat third-person camera's (vr_flattp.cpp): out to the
+// shoulder and up, then back, a ball of vr_spectator_third_probe; pulled in to the first wall at once, eased back out
+// (vr_spectator_third_ease_out), so the camera never shows the inside of a wall nor has one between it and you.
+struct Third
+{
+    bool      valid = false;
+    double    time  = 0.0;
+    glm::vec3 pivot{0.f};    // the followed head (world), lagged
+    float     yaw     = 0.f; // the followed look's yaw, lagged
+    float     share   = 1.f; // how far out along the arm (0..1)
+    float     allowed = 1.f; // the last sweep's
+    glm::vec3 cam{0.f};
+};
+Third third; // seat-shared: the desktop window has one spectator camera (the headset player's)
+
+constexpr float thirdJump = 128.f; // the head this far from the pivot in a step: a teleport (start afresh)
+
+[[nodiscard]] bool solidAt(const glm::vec3& p)
+{
+    const int c = worldtrace::clientContents(p);
+    return c == CONTENTS_SOLID || c == CONTENTS_SKY;
+}
+
+// How far from `from` towards `to` a ball of radius `r` gets (its middle line and four r off it), less r.
+[[nodiscard]] float clearAlong(const glm::vec3& from, const glm::vec3& to, float r)
+{
+    const glm::vec3 d   = to - from;
+    const float     len = glm::length(d);
+    if (len < 0.01f)
+    {
+        return len;
+    }
+    const glm::vec3 dir        = d / len;
+    const glm::vec3 across     = glm::cross(dir, glm::vec3{0.f, 0.f, 1.f});
+    const glm::vec3 a          = glm::length(across) > 1e-3f ? glm::normalize(across) : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 b          = glm::cross(a, dir);
+    const glm::vec3 offsets[5] = {glm::vec3{0.f}, a * r, -a * r, b * r, -b * r};
+    const float     reach      = len + r;
+    float           best       = len;
+    for (int i = 0; i < (r > 0.f ? 5 : 1); i++)
+    {
+        const trace_t tr = worldtrace::world(from + offsets[i], from + dir * reach + offsets[i]);
+        if (tr.startsolid || tr.allsolid)
+        {
+            if (i == 0)
+            {
+                return 0.f;
+            }
+            continue; // (a side line starting in a wall: the head is that near it; the middle line decides)
+        }
+        if (tr.fraction < 1.f)
+        {
+            best = za::min(best, tr.fraction * reach - r);
+        }
+    }
+    return za::max(0.f, best);
+}
+
+void placeThird(float aspect)
+{
+    const glm::vec3 head = camera.origin;
+    const glm::vec3 look = camera.angles;
+    const float     dt   = third.valid ? static_cast<float>(realtime - third.time) : 0.f;
+    if (!third.valid || dt <= 0.f || dt > 0.25f || glm::distance(head, third.pivot) > thirdJump)
+    {
+        third.valid = true;
+        third.pivot = head;
+        third.yaw   = look.y;
+        third.share = -1.f; // (out as far as the sweep allows)
+    }
+    else
+    {
+        const float k = factor(dt, za::clamp(vr_spectator_third_smooth.value, 0.f, 1.f));
+        third.pivot += (head - third.pivot) * k;
+        third.yaw += za::remainder(look.y - third.yaw, 360.f) * k;
+    }
+    third.time = realtime;
+
+    const float pitch = za::clamp(look.x * za::clamp(vr_spectator_third_pitch_follow.value, 0.f, 1.f) +
+                                      za::clamp(vr_spectator_third_tilt.value, -60.f, 60.f),
+                                  -80.f,
+                                  80.f);
+    glm::vec3   fwd{}, right{}, up{};
+    hands::angleVectors({pitch, third.yaw, 0.f}, fwd, right, up);
+    // The arm from the head: out to the shoulder and up (to the lagged pivot's spot), then back.
+    const glm::vec3 shoulder = third.pivot - head + right * za::clamp(vr_spectator_third_side.value, -64.f, 64.f) +
+                               glm::vec3{0.f, 0.f, za::clamp(vr_spectator_third_height.value, -48.f, 128.f)};
+    const glm::vec3 back     = -fwd * za::clamp(vr_spectator_third_dist.value, 16.f, 300.f);
+    const float     a        = glm::length(shoulder);
+    const float     b        = glm::length(back);
+    const float     probe    = za::clamp(vr_spectator_third_probe.value, 0.f, 32.f);
+    const float     first    = a < 0.01f ? a : clearAlong(head, head + shoulder, probe);
+    const float     total    = a + b;
+    float           allowed  = total > 0.01f ? first / total : 1.f;
+    if (first >= a - 0.01f && total > 0.01f)
+    {
+        allowed = (a + (b < 0.01f ? b : clearAlong(head + shoulder, head + shoulder + back, probe))) / total;
+    }
+    third.allowed   = allowed;
+    const float tau = za::clamp(vr_spectator_third_ease_out.value, 0.f, 5.f);
+    if (third.share < 0.f || allowed <= third.share || tau <= 0.f)
+    {
+        third.share = allowed; // (in at once)
+    }
+    else
+    {
+        third.share += (allowed - third.share) * factor(dt, tau);
+    }
+    const float d   = third.share * total;
+    glm::vec3   cam = head + (d <= a ? (a > 0.f ? shoulder * (d / a) : glm::vec3{0.f})
+                                     : shoulder + (b > 0.f ? back * ((d - a) / b) : glm::vec3{0.f}));
+    for (int i = 0; i < 6 && solidAt(cam); i++)
+    {
+        cam = head + (cam - head) * 0.5f; // (a sliver the lines missed, or the sky's volume)
+    }
+    third.cam       = solidAt(cam) ? head : cam;
+    camera.origin   = third.cam;
+    camera.angles   = {pitch, third.yaw, 0.f};
+    const float fov = vr_spectator_third_fov.value > 0.f ? vr_spectator_third_fov.value : vr_spectator_fov.value;
+    camera.tanX     = za::tan(glm::radians(0.5f * za::clamp(fov, 40.f, 160.f)));
+    camera.tanY     = camera.tanX / za::max(aspect, 0.1f);
+}
+
+} // namespace
+
 const Camera& spectator(float aspect)
 {
     const glm::mat3 turn = filter.worldTurn * glm::mat3_cast(leveled(filter.q2));
@@ -368,7 +508,35 @@ const Camera& spectator(float aspect)
                            filter.worldTurn * quakeFromTracking(filter.p2 - filter.position) * units::metresToUnits();
     camera.tanX          = za::tan(glm::radians(0.5f * za::clamp(vr_spectator_fov.value, 40.f, 160.f)));
     camera.tanY          = camera.tanX / za::max(aspect, 0.1f);
+    if (vr_spectator_third.value != 0.f)
+    {
+        placeThird(aspect);
+    }
+    else
+    {
+        third.valid = false;
+    }
     return camera;
+}
+
+void thirdReport()
+{
+    const glm::vec3 off = third.cam - filter.worldHead;
+    Con_Printf(
+        "spectator third: %s, camera %.1f %.1f %.1f, angles %.1f %.1f %.1f, off the head %.1f (out %.2f of the arm, "
+        "the sweep allows %.2f), in a wall %d, fov %.1f\n",
+        vr_spectator_third.value != 0.f && third.valid ? "on" : "off",
+        camera.origin.x,
+        camera.origin.y,
+        camera.origin.z,
+        camera.angles.x,
+        camera.angles.y,
+        camera.angles.z,
+        glm::length(off),
+        third.share,
+        third.allowed,
+        solidAt(camera.origin) ? 1 : 0,
+        glm::degrees(2.f * za::atan(camera.tanX)));
 }
 
 } // namespace qvr::window

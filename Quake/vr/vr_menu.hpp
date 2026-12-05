@@ -210,6 +210,9 @@ void init();
 [[nodiscard]] float contentRightBelow(float y);
 // And the leftmost (1e9: nothing there): a flat screen's Recording button keeps left of it (vr_menuui.cpp).
 [[nodiscard]] float contentLeftBelow(float y);
+// As contentLeftBelow, only what the page itself draws (its rows, help, lists), not the content column's empty frame
+// round it: the spectator camera's preview may stand in the column's empty bottom left (specthird).
+[[nodiscard]] float pageLeftBelow(float y);
 
 // The breadcrumb trail (menulayout3, his item 18): where the menu shown is in the menus' tree, from the main menu; a
 // crumb a VR page (`page`, its title) or another menu (`state`: the main menu, Single Player, Multiplayer...). The
