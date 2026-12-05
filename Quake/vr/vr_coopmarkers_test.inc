@@ -698,29 +698,36 @@ void testStep()
         {
             const int rows[4]{4, 4, 13, 13};
             const int slots[4]{0, t.other, t.extra[0], t.extra[1]};
-            if (teamRight(slots, rows, false) || t.frames > testGiveUp)
+            if ((teamRight(slots, rows, false) && t.frames > 36) || t.frames > testGiveUp)
             {
                 (void)teamRight(slots, rows, true);
                 shot();
-                setTeamRow(t.other, 13); // (seat 2 changes team)
-                tnext();
+                tnext(3); // (the screenshot taken before anything changes)
             }
             break;
         }
         case 18:
+            setTeamRow(t.other, 13); // (seat 2 changes team)
+            tnext();
+            break;
+        case 19:
         {
             const int rows[4]{4, 13, 13, 13};
             const int slots[4]{0, t.other, t.extra[0], t.extra[1]};
-            if (teamRight(slots, rows, false) || t.frames > testGiveUp)
+            if ((teamRight(slots, rows, false) && t.frames > 36) || t.frames > testGiveUp)
             {
                 (void)teamRight(slots, rows, true);
-                Cvar_SetQuick(&teamplay, "0");
-                Cvar_SetQuick(&deathmatch, "0");
-                tnext();
+                shot();
+                tnext(3);
             }
             break;
         }
-        case 19:
+        case 20: // (the team game over)
+            Cvar_SetQuick(&teamplay, "0");
+            Cvar_SetQuick(&deathmatch, "0");
+            tnext();
+            break;
+        case 21:
         {
             int own = 0;
             for (int s = 0; s < MAX_SPLITSEATS; s++)
@@ -739,7 +746,7 @@ void testStep()
             }
             break;
         }
-        case 20: // clothhue: seat 2's dead body keeps his colour (seat 1 draws it so)
+        case 22: // clothhue: seat 2's dead body keeps his colour (seat 1 draws it so)
         {
             const edict_t* dead = slotEdict(t.other);
             const bool     down = dead && dead->v.health <= 0.f;
