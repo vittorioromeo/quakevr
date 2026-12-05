@@ -806,6 +806,9 @@ QVR_TUNABLE_SLIDER(vr_revolver_twirl_pivot_z, "Pivot Up", -6.0f, 6.0f, 0.1f, "%.
 QVR_TUNABLE_SLIDER(vr_revolver_twirl_tick_haptic, "Tick Haptic", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The light tick in your hand each turn.")
 QVR_TUNABLE_SLIDER(vr_revolver_twirl_catch_haptic, "Catch Haptic", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The firmer buzz as the trigger catches it.")
 QVR_TUNABLE_SLIDER(vr_revolver_twirl_volume, "Sound Volume", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The whoosh each turn and the catch's click (0: silent).")
+QVR_TUNABLE_SLIDER(vr_revolver_twirl_hand_open, "Hand Opens", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "While it spins, how far your other fingers ease open off the grip (the index stays in the guard as the pivot). 0: they stay curled.")
+QVR_TUNABLE_SLIDER(vr_revolver_twirl_hand_relaxed, "Open Finger Curl", 0.0f, 3.0f, 0.05f, "%.2f", 0.0f, 4.0f, "How curled the open fingers stay, each joint (0: flat, 4: a fist).")
+QVR_TUNABLE_SLIDER(vr_revolver_twirl_hand_blend, "Hand Blend Time", 0.02f, 0.5f, 0.01f, "%.2f s", 0.0f, 2.0f, "How long the fingers take to open as it starts spinning, and to close back on the grip as it comes home (closing as it arrives).")
 
 QVR_TUNABLE_GROUP("Weapons > Reloading - Launchers")
 QVR_TUNABLE_SLIDER(vr_reload_front_hold_yaw, "Round In Hand Yaw", -180.0f, 180.0f, 5.0f, "%.0f deg", -180.0f, 180.0f, "A round taken from the ammo pouch: its nose turned left in your hand (negative: right), mirrored for the left hand.")

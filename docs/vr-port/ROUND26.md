@@ -25064,6 +25064,29 @@ gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashe
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
 
+## revfingers: the hand opens while the revolver spins (branch agent/revfingers, 2026-12-05)
+
+His request (revspin's open item): during the revolver spin the fingers stayed curled round a grip that wasn't there.
+- **Now:** as the spin starts, the middle, ring and little fingers and the thumb ease off the grip to a relaxed curl over
+  `vr_revolver_twirl_hand_blend` (0.12 s); the index stays as it was (in the guard: the pivot). They close on the grip
+  again as it comes home: over the blend's last stretch of the last turn (a ramp ending as it arrives), or within a catch
+  shorter than the blend (closing faster then, shut as it arrives). Game time, as the spin (bullet time slows it).
+- **How:** procedural at runtime, no grip or pose data touched: `revspin::handOpen(hand)` (vr_revspin.cpp easeOpen: a
+  rate-limited 0..1, smoothstepped, times `vr_revolver_twirl_hand_open`) blends each non-index finger's target curl
+  towards `vr_revolver_twirl_hand_relaxed` (0.7 a joint) in vr_view_hands.cpp poseFinger (before the walls' bend and the
+  usual follow easing). Zero at rest: every other hand pose is unchanged.
+- **MP:** the drawn curls are what VrDrawnHand sends, so the other players see the hand open too (the test reads the
+  sent curls). **Flat-screen:** the same (vr_revolver_twirl_now): checked in a flat strip (the hand opens round the
+  spinning gun and wraps it again after the catch).
+- Tunables (Debug > Tunables > Weapons > Revolver Spin): Hand Opens (`_hand_open`, 1; 0 = the old curled hand), Open
+  Finger Curl (`_hand_relaxed`), Hand Blend Time (`_hand_blend`). menu_paths.txt regenerated (3 rows).
+- **Test** `vr_revolver_twirl_test`: 22 -> 32 checks. New: the mock hand now holds the grip as a player does
+  (`vr_mock_fingers main 0 1 1 1`; vr_mock_button resets the finger sensors, so the test's trigger presses keep the
+  grip: press()); at rest curl 2.66 (index 0.95), mid-spin 0.80 (index 0.95, unchanged), hand open 1.00, at most 0.26
+  a frame; home after the free settle and after the catch: hand open 0.000; 0.7 s after the catch back to 2.66.
+  `vr_revolver_twirl_test shots` adds rest / mid-spin / catch / caught screenshots to the spin strip.
+- Seen (pre-existing, not this branch): in flat-screen play the spinning gun brings a large skin-coloured shape across
+  the view (the same with `vr_revolver_twirl_hand_open 0`).
 ## emberflick: embers flicker and twinkle like hot sparks as they rise (branch agent/emberflick, 2026-12-05)
 
 Follows ambfx's open item (the particle system had no per-particle flicker).
