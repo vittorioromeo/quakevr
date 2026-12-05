@@ -44,6 +44,7 @@ Flat-screen or VR: Load the scene and look at the ledge in front of you: dark gr
 Flat-screen or VR: Walk into the hanging moss (VR: also sweep a hand or a held weapon through it): the strands part round you and fall back as you leave. {tags:vr,flatscreen} {test:moss_e2m3}
 Flat-screen or VR: Swing the axe fast through the hanging moss: the strands are cut where the blade crossed them and the cut pieces fall to the floor, lie there a few seconds and shrink away; a slow sweep only pushes them aside. {tags:vr,flatscreen,weapons} {test:moss_e2m3}
 Flat-screen or VR: Fire a rocket at the wall under the hanging moss: the strands near the blast char black and shorter, glowing like embers for a moment; the burn stays when you walk away and come back. {tags:vr,flatscreen,weapons} {test:moss_e2m3}
+On the VR Ropes demo, take the first chain, swing back and forth hard against the catwalk edge, pull up and let down, let go and catch it again: the links above your hands stay evenly spaced (none bunched together), also after a hold taken while the chain curves. {tags:vr} {test:vrropesdemo}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
