@@ -806,6 +806,9 @@ QVR_TUNABLE_SLIDER(vr_revolver_twirl_pivot_z, "Pivot Up", -6.0f, 6.0f, 0.1f, "%.
 QVR_TUNABLE_SLIDER(vr_revolver_twirl_tick_haptic, "Tick Haptic", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The light tick in your hand each turn.")
 QVR_TUNABLE_SLIDER(vr_revolver_twirl_catch_haptic, "Catch Haptic", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The firmer buzz as the trigger catches it.")
 QVR_TUNABLE_SLIDER(vr_revolver_twirl_volume, "Sound Volume", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The whoosh each turn and the catch's click (0: silent).")
+QVR_TUNABLE_SLIDER(vr_revolver_twirl_hand_open, "Hand Opens", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "While it spins, how far your other fingers ease open off the grip (the index stays in the guard as the pivot). 0: they stay curled.")
+QVR_TUNABLE_SLIDER(vr_revolver_twirl_hand_relaxed, "Open Finger Curl", 0.0f, 3.0f, 0.05f, "%.2f", 0.0f, 4.0f, "How curled the open fingers stay, each joint (0: flat, 4: a fist).")
+QVR_TUNABLE_SLIDER(vr_revolver_twirl_hand_blend, "Hand Blend Time", 0.02f, 0.5f, 0.01f, "%.2f s", 0.0f, 2.0f, "How long the fingers take to open as it starts spinning, and to close back on the grip as it comes home (closing as it arrives).")
 
 QVR_TUNABLE_GROUP("Weapons > Reloading - Launchers")
 QVR_TUNABLE_SLIDER(vr_reload_front_hold_yaw, "Round In Hand Yaw", -180.0f, 180.0f, 5.0f, "%.0f deg", -180.0f, 180.0f, "A round taken from the ammo pouch: its nose turned left in your hand (negative: right), mirrored for the left hand.")
@@ -3340,6 +3343,8 @@ QVR_TUNABLE_SLIDER(vr_rope_braid_lay, "Rope Braid Lay", 1.0f, 8.0f, 0.1f, "%.1f"
 QVR_TUNABLE_SLIDER(vr_rope_braid_relief, "Rope Braid Relief", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.5f, "The strands' relief: 0 flat, 1 round strands with deep grooves between them (vr_rope_braid_relief).")
 QVR_TUNABLE_SLIDER(vr_rope_braid_parallax, "Rope Braid Parallax", 0.0f, 1.0f, 1.0f, "%.0f", 0.0f, 1.0f, "1: the strands' grooves also shift with the view (parallax); desktop GL only, the Quest draws the bump alone (vr_rope_braid_parallax).")
 QVR_TUNABLE_SLIDER(vr_rope_braid_colour, "Rope Braid Colour Variation", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "Each strand its own shade, fibres and dirt along the rope: 0 one colour, 1 strong (vr_rope_braid_colour).")
+QVR_TUNABLE_SLIDER(vr_rope_top_band, "Rope Swing Top Band", 0.0f, 60.0f, 1.0f, "%.0f deg", 0.0f, 85.0f, "Degrees of a climber's swing under the over-the-top cap (just under the rope's top) over which his rise slows smoothly to a stop. 0: a hard stop at the cap (vr_rope_top_band).")
+QVR_TUNABLE_SLIDER(vr_rope_top_soft, "Rope Swing Top Softness", 0.25f, 2.0f, 0.05f, "%.2f", 0.25f, 4.0f, "How the band slows his rise: his upward speed goes as (room left)^(1/softness): 1 in proportion, lower slows him sooner (lower in the band), over 2 the last of it gets abrupt (vr_rope_top_soft).")
 
 QVR_TUNABLE_GROUP("Combat > Other")
 QVR_TUNABLE_SLIDER(vr_hit_player_fatten, "Body Hit Fattening", 0.0f, 12.0f, 0.5f, "%.1f u", 0.0f, 32.0f, "Units added to the radius of every part of your drawn body (head, torso, arms, legs) that shots and missiles meet, in single player and multiplayer. 0 is the exact body; more is more forgiving (vr_hit_player_fatten).")
@@ -3628,6 +3633,9 @@ QVR_TUNABLE_SLIDER(vr_amb_ember_size, "Size", 0.3f, 4.0f, 0.05f, "%.2f", 0.05f, 
 QVR_TUNABLE_SLIDER(vr_amb_ember_rise, "Rise", 0.0f, 80.0f, 1.0f, "%.0f u/s", 0.0f, 400.0f, "How fast embers rise (vr_amb_ember_rise).")
 QVR_TUNABLE_SLIDER(vr_amb_ember_bright, "Brightness", 0.1f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "An ember's glow at its hottest (vr_amb_ember_bright).")
 QVR_TUNABLE_SLIDER(vr_amb_ember_hue, "Colour", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "0: deep red, 1: yellow-white (vr_amb_ember_hue).")
+QVR_TUNABLE_CYCLE(vr_amb_ember_flicker, "Flicker", "Embers flicker and twinkle like hot sparks as they rise (vr_amb_ember_flicker).", {0.0f, "Off"}, {1.0f, "On"})
+QVR_TUNABLE_SLIDER(vr_amb_ember_flicker_rate, "Flicker: Rate", 0.2f, 10.0f, 0.1f, "%.1f /s", 0.0f, 40.0f, "How fast embers flicker: their slowest wave's cycles a second (vr_amb_ember_flicker_rate).")
+QVR_TUNABLE_SLIDER(vr_amb_ember_flicker_depth, "Flicker: Depth", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How far an ember's glow swings as it flickers: 0 steady, 1 from dark to about 3x as bright (vr_amb_ember_flicker_depth).")
 QVR_TUNABLE_SLIDER(vr_amb_ember_distance, "Distance", 200.0f, 4000.0f, 50.0f, "%.0f u", 0.0f, 8192.0f, "Embers are made within this of you at High (Low 0.6x, Medium 0.8x) (vr_amb_ember_distance).")
 QVR_TUNABLE_GROUP("Graphics > Ambient > Steam")
 QVR_TUNABLE_CYCLE(vr_amb_steam_grates, "From Grates and Vents", "Steam puffing out of grate and vent floors now and then (vr_amb_steam_grates). The amount: Options > Display and Graphics > Steam.", {0.0f, "Off"}, {1.0f, "On"})

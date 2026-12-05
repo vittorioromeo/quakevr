@@ -49,6 +49,7 @@
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
+#include "vr_savefx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables_api.hpp"
 #include "vr_weapons.hpp"
@@ -3104,6 +3105,247 @@ const char* pageLine(const int line)
                       st.pieceCount,
                       st.stats.buildMs);
     }
+}
+
+// ---- savefx: the damage in a saved game -----------------------------------------------------------------------------
+//
+// u32 webs, each: u64 key, u8 what (1 torn, 2 burnt, 4 gone), the tear (t, at, radius, dir), the burn (t, at), u8 cuts,
+// each: a, b, dir, perp, t, lastT, gap, reach, slack, open, u8 hole. Times are cl.time (moved to the loaded game's).
+
+namespace
+{
+
+void putVec(savefx::Writer& w, const glm::vec3& v)
+{
+    w.f32(v.x);
+    w.f32(v.y);
+    w.f32(v.z);
+}
+
+[[nodiscard]] glm::vec3 getVec(savefx::Reader& r)
+{
+    const float x = r.f32();
+    const float y = r.f32();
+    const float z = r.f32();
+    return glm::vec3{x, y, z};
+}
+
+void putDamage(savefx::Writer& w, const Web& web)
+{
+    w.u64(web.key);
+    const za::U8 what = static_cast<za::U8>(
+        (web.tearT >= 0.f ? 1u : 0u) | (web.burnT >= 0.f ? 2u : 0u) | (web.gone ? 4u : 0u));
+    w.u8(what);
+    if (what & 1u)
+    {
+        w.f32(web.tearT);
+        putVec(w, web.tearAt);
+        w.f32(web.tearR);
+        putVec(w, web.tearDir);
+    }
+    if (what & 2u)
+    {
+        w.f32(web.burnT);
+        putVec(w, web.burnAt);
+    }
+    const int n = za::clamp(static_cast<int>(web.cutCount), 0, MAX_CUTS);
+    w.u8(static_cast<za::U8>(n));
+    for (int i = 0; i < n; ++i)
+    {
+        const Cut& c = web.cuts[i];
+        putVec(w, c.a);
+        putVec(w, c.b);
+        putVec(w, c.dir);
+        putVec(w, c.perp);
+        w.f32(c.t);
+        w.f32(c.lastT);
+        w.f32(c.gap);
+        w.f32(c.reach);
+        w.f32(c.slack);
+        w.f32(c.open);
+        w.u8(c.hole ? 1u : 0u);
+    }
+}
+
+// A saved time on the loaded game's clock (a set time stays set: >= 0).
+[[nodiscard]] float shifted(const float t, const float shift)
+{
+    return t < 0.f ? t : za::max(t + shift, 0.f);
+}
+
+} // namespace
+
+void saveFx(savefx::Writer& w)
+{
+    za::U32 count = 0;
+    for (const Web& web : st.webs)
+    {
+        count += damaged(web) ? 1u : 0u;
+    }
+    // (the kept list's webs not built now: Cobwebs Off, or a build at another level that placed them elsewhere)
+    auto built = [](const za::U64 key)
+    {
+        for (const Web& web : st.webs)
+        {
+            if (web.key == key && damaged(web))
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    for (const Web& k : st.kept)
+    {
+        count += damaged(k) && !built(k.key) ? 1u : 0u;
+    }
+    w.u32(count);
+    for (const Web& web : st.webs)
+    {
+        if (damaged(web))
+        {
+            putDamage(w, web);
+        }
+    }
+    for (const Web& k : st.kept)
+    {
+        if (damaged(k) && !built(k.key))
+        {
+            putDamage(w, k);
+        }
+    }
+}
+
+bool loadFx(savefx::Reader& r, const float shift)
+{
+    const za::U32 count = r.u32();
+    if (!r.ok || count > 100000u)
+    {
+        return false;
+    }
+    for (za::U32 i = 0; i < count; ++i)
+    {
+        Web web;
+        web.key           = r.u64();
+        const za::U8 what = r.u8();
+        if (what & 1u)
+        {
+            web.tearT   = shifted(r.f32(), shift);
+            web.tearAt  = getVec(r);
+            web.tearR   = r.f32();
+            web.tearDir = getVec(r);
+        }
+        if (what & 2u)
+        {
+            web.burnT  = shifted(r.f32(), shift);
+            web.burnAt = getVec(r);
+        }
+        web.gone    = (what & 4u) != 0;
+        const int n = r.u8();
+        if (!r.ok || n > MAX_CUTS)
+        {
+            return false;
+        }
+        web.cutCount = static_cast<za::U8>(n);
+        for (int c = 0; c < n; ++c)
+        {
+            Cut& cut  = web.cuts[c];
+            cut.a     = getVec(r);
+            cut.b     = getVec(r);
+            cut.dir   = getVec(r);
+            cut.perp  = getVec(r);
+            cut.t     = shifted(r.f32(), shift);
+            cut.lastT = shifted(r.f32(), shift);
+            cut.gap   = r.f32();
+            cut.reach = r.f32();
+            cut.slack = r.f32();
+            cut.open  = r.f32();
+            cut.hole  = r.u8() != 0;
+        }
+        if (!r.ok)
+        {
+            return false;
+        }
+        st.kept.pushBack(web);
+    }
+    // (webs already built on this map: theirs given back now; else the build does)
+    restoreDamage();
+    return true;
+}
+
+za::U64 damageHash()
+{
+    za::Vector<za::U64> parts;
+    auto q = [](const float v) { return static_cast<za::U64>(static_cast<za::I32>(za::floor(v * 16.f + 0.5f))); };
+    for (const Web& web : st.webs)
+    {
+        if (!damaged(web))
+        {
+            continue;
+        }
+        za::U64 h = web.key * 1099511628211ull ^ (web.tearT >= 0.f ? 1u : 0u) ^ (web.burnT >= 0.f ? 2u : 0u) ^
+                    (web.gone ? 4u : 0u) ^ (static_cast<za::U64>(web.cutCount) << 3);
+        for (int i = 0; i < web.cutCount && i < MAX_CUTS; ++i)
+        {
+            const Cut& c = web.cuts[i];
+            h            = (h ^ q(c.a.x) ^ (q(c.a.y) << 16) ^ (q(c.a.z) << 32) ^ (q(c.b.x) << 8) ^ (q(c.b.y) << 24) ^
+                            (q(c.b.z) << 40) ^ (c.hole ? 1ull << 63 : 0ull)) *
+                           1099511628211ull;
+        }
+        parts.pushBack(h);
+    }
+    za::quickSort(parts.begin(), parts.end(), [](const za::U64 a, const za::U64 b) { return a < b; });
+    za::U64 h = 1469598103934665603ull;
+    for (const za::U64 v : parts)
+    {
+        h = (h ^ v) * 1099511628211ull;
+    }
+    return h;
+}
+
+int damagedCount()
+{
+    int n = 0;
+    for (const Web& web : st.webs)
+    {
+        n += damaged(web) ? 1 : 0;
+    }
+    return n;
+}
+
+int testDamage(const glm::vec3& at, const int n)
+{
+    int done = 0;
+    for (int k = 0; k < n; ++k)
+    {
+        const int i = nearestWeb(at, -1, true);
+        if (i < 0)
+        {
+            break;
+        }
+        Web& w = st.webs[static_cast<za::SizeT>(i)];
+        switch (k % 4)
+        {
+            case 0:
+                tear(w, w.centre, w.n, 4.f);
+                break;
+            case 1:
+                (void)strokeThrough(w, 0.5f);
+                break;
+            case 2:
+                (void)strokeThrough(w, 0.f);
+                break;
+            default:
+                hit(w.centre, 2.f, true);
+                break;
+        }
+        done += damaged(w) ? 1 : 0;
+        if (!damaged(w))
+        {
+            tear(w, w.centre, w.n, 4.f); // (a stroke that missed its threads: torn instead, so the next is another web)
+            done += damaged(w) ? 1 : 0;
+        }
+    }
+    return done;
 }
 
 } // namespace qvr::ambwebs

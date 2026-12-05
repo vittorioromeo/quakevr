@@ -66,6 +66,7 @@
 #include "vr_srvrandom.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_permanent.hpp"
+#include "vr_savefx.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_props.hpp"
 #include "vr_rigstudio.hpp"
@@ -1128,6 +1129,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     qvr::permdecals::readSaveLines(text); // (the permanent decals: baked again once its map has loaded)
     qvr::drips::readSaveLines(text);      // (what is wet: given back as the load's map shows it, VR_OnLoadGame)
     qvr::permanent::readSaveLines(text);  // (which edicts are the map's permanent entities: VR_OnLoadGame)
+    qvr::savefx::readSaveLines(text);     // (the grass's, moss's and cobwebs' marks: put back on the loaded map)
     qvr::runsetup::readSaveLines(text);   // (the run's choices: set when the load goes ahead, VR_OnBeginLoadGame)
     if (!VR_ReadCoopLines(text, relname)) // (a coop save's players: vr_coopsave.cpp)
     {
@@ -1595,7 +1597,8 @@ extern "C" void VR_OnLoadGame()
 
     callEntryPoint(sv_bindings.OnLoadGame);
     qvr::flashlight::restoreState();
-    qvr::drips::onLoadGame(); // (the save's wet things, read with it: given back once its map is in)
+    qvr::drips::onLoadGame();  // (the save's wet things, read with it: given back once its map is in)
+    qvr::savefx::onLoadGame(); // (the save's grass, moss and cobweb marks: put back as the client takes the map)
 }
 
 extern "C" void VR_StoreSpawnParms(int client)

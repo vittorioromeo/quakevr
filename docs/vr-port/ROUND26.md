@@ -25043,6 +25043,23 @@ Every change is behaviour-identical: the same functions moved to one place, the 
   crosshair's hit never steady: 4/1) on this branch, on an exe built before the sweep change and on an older exe in the
   tree alike; with no map loaded it crashes (access violation) on both too.
 
+## flattpfix: vr_flat_tp_test arms itself and loads its own map (branch agent/flattpfix, 2026-12-05)
+
+gemrev_dedup's open note: `vr_flat_tp_test` timed out at step 5 (4/1) and crashed with no map loaded.
+- The step-5 timeout was the test, not the camera: its steps need a gun's crosshair (step 5 waits for the visor
+  crosshair's hit to hold still), but a new game starts empty-handed (parm8 WID_FIST, the shotgun holstered) and the
+  test never armed him: the run script that did (`flattp_test.sh`: god, notarget, `impulse 154`) went with cleanup2
+  (7808f1573). With a fist `flatxhair::lastHit` is never known, so step 5 could only time out. Already so at msbuildout
+  (12-01) and on every exe since; the third-person sweep (worldtrace::clientSolid / ballClearAlong / pullOutOfSolid) is
+  fine.
+- The crash: the command read `cl_entities[cl.viewentity]` with no map (cl_entities null).
+- Fix (vr_flattp.cpp): the command no longer touches the world. With no game and none coming (no map, no scene
+  loading) it loads e1m1; then a getting-ready phase (50; a 30 s give-up counted in frames) waits for the map and a
+  scene's load (`scenario::current` / `active`), sets god and notarget, waits for him alive, on the floor and still for
+  10 frames, gives the grunt's two-handed gun (`impulse 154`, once) if the main hand has none, and starts step 1 where
+  he stands. The checks are unchanged. Debug menu help updated.
+- Tests: vr_flat_tp_test 13/0 three times each from the bare console (loads e1m1), after `map e1m1`, and from
+  `vr_scenario flat_tp_camera`; spectator_third_test 16/0; the flat_tp_body scene loads.
 ## visorsize (agent/visorsize)
 Visor Panel Size (vr_flat_visor_scale) is now also on Options > HUD (pageVrsHud, flat-only); kept on Visor HUD Look too, as other rows (e.g. Player Effects Hue) appear on two pages.
 menu_paths.txt regenerated (7 lines); vr_menu_path_check: 0 missing.
@@ -25110,3 +25127,171 @@ none twice, no gate view orphaned, cameraOrigin inside a gate view = its camera'
 single-pass, spectator, on e1m2 and start. vr_amb_webs_test 29/0, vr_amb_flies_test 8/0, vr_amb_shafts_test 24/0,
 vr_moss_test 24/0, vr_grass_test 84/0, vr_grass_stream_test 6/0, selfchecks (vr_multiview_check) PASS, seat_view_test
 28/0, spectator_third 16/0, split_hotplug_test.sh 53/0 (passes here). menu_paths.txt regenerated (1 line).
+## chaincap: the over-the-top swing cap eased, no stop at the top (branch agent/chaincap, 2026-12-05)
+
+Closes ropecut3's open item ("the cap is a hard height: a swing pumped right up to it stops rising abruptly").
+- **What** (vr_climbrope.cpp topEase, layRider): over the last `vr_rope_top_band` (tunable, 25) degrees of a rider's
+  swing under the cap (riderTopGap, 4 units under the chain's top), his upward speed is scaled each step by
+  exp(-k w v h / left) (`left` the height still under the cap, k = 1 / `vr_rope_top_soft` (tunable, 1; 0.25-4), w a
+  smoothstep across the band, so the resistance itself rises from nothing). His rise then goes as (left/band)^k: he
+  never reaches the cap, the slowing fades out at the top instead of jumping, and gravity takes him back. Falling,
+  or outside the band, nothing changes. Lower soft: slowed sooner, lower in the band; over 2 the last of it gets abrupt.
+  ropecut3's hard stop stays as the guard (the whole of it with band 0); `off` (rideSlackKept) skips both, as before.
+  Rows: Debug > Tunables, "Rope Swing Top Band" / "Rope Swing Top Softness".
+- **Trace and check** (vr_climbrope_ridetest.inc, capTrace): vr_chain_ride_test traces each rider step in the last 25
+  degrees under the cap (the same window whatever the band): the largest change of the vertical speed a step makes
+  beyond gravity's, and what the hard stop takes off; the summary line "the top cap: ..." and a check (when a swing came
+  near it): step <= 40 units/s, hard stop <= 10. `vr_chain_ride_test 1 60 captrace` prints every step (angle from
+  straight down, the cap's angle, height under the cap, vz, speed, step).
+- **Trace, seed 1** (the only seed whose swing reaches the top; frames ~991-1010, two steps a frame):
+  before (`tune vr_rope_top_band 0`): vz +475 at 64 degrees, +350 at 87.7 degrees 1.2 under the cap, then 0 in one
+  step at 88.2 degrees (the hard stop: 343.7 units/s taken off, step 344.1; the check FAILs);
+  after (25, 1): +475 at 64, +389 at 74, +311 at 78, +202 at 81.4, +103 at 83.9, +44 at 85.0, +5 at 85.4 (6.3 under
+  the cap), then falling; the steps rise 0.5 -> 16.7 (at 79.4 degrees) -> 0.1, the hard stop never used. Seed 1 7/0.
+- **Tests** (fast mode, mock VR): vr_chain_ride_test 60 s seeds 1/2/3: 7/0 (shortest 0.649, laid closest 1.711), 6/0
+  (0.900 / 2.000), 6/0 (0.902 / 1.904; seeds 2 and 3 never come near the cap, so no cap check); rope_climb_test.sh all
+  17 plays pass; mp_ropes 7/2 (the known "B sees them swing after the server's push"). vr_rope_touch_test 26/0 and
+  vr_rope_cut_test 27/0, twice each, on this branch and on clean origin/next 834c4da7a alike. (A first run gave 11/1
+  and 22/1 on both: its script had `wait99999;toggleconsole;quit` after the test command, and that wait holds the
+  command buffer the tests drive the mock through, so they stall: run them as `map vrropes;wait30;<test>` with -QuitOn.)
+- **Open**: the feel in VR (band 25, soft 1: he tops out ~85 degrees, a few units short of level); tune live in Debug > Tunables.
+## savefx: burnt and cut grass, moss burns and cuts, cobweb damage kept in saved games (branch agent/savefx, 2026-12-05)
+
+His words: "Yes please" to: burned and cut grass, moss and cobwebs aren't saved in savegames (after a load everything
+looked fresh). `Quake/vr/vr_savefx.{hpp,cpp}` (new), saveFx/loadFx in `vr_grassburn.cpp`, `vr_amb_moss.cpp`,
+`vr_amb_webs.cpp`; hooks in `pr_edict.c` (SaveData_Fill / SaveData_WriteHeader), `savedata.h`, `vr_progs.cpp`
+(VR_ReadSaveInfo, VR_OnLoadGame).
+- **How it rides**: as the permanent decals' marks do: comment lines after the save's header (COM_Parse skips them):
+  `// qvrfx 1 map <map> time <cl.time> n <bytes>`, then `// qvrf <base64>` lines (4000 characters each) of a blob of
+  sections (u8 tag, u32 length, the bytes; an unknown tag skipped): 1 grass (each burnt or cut chunk: cx, cy, which
+  layers, each layer's 1024 cells PackBits run-length coded; the lava edges' layer is the map's own, scanned again), 2
+  moss (the burns kept for the map: place, radius, time; the cut strands by chunk, the chunk's strand hash, index and share
+  left), 3 webs (each damaged web by key: the tear, the burn, gone, up to 4 cut lines with all their fields). Every save
+  goes through it: save, quicksave, autosaves (Host_Savegame). No level-change carry exists (a new map starts fresh, as
+  before). Nothing damaged: no lines.
+- **Load**: VR_ReadSaveInfo stages the blob; VR_OnLoadGame confirms it (a refused load never applies it; the load's own
+  SV_SpawnServer clear, VR_OnClearMemory's ClientState reset, comes in between and leaves it staged); the client's next
+  clear (CL_ParseServerInfo: the loaded map) arms it: a ClientState reset in the last phase (Settings, after the systems'
+  own clears) puts back the grass chunks and the webs (into the kept list: the map's build gives each web its damage by
+  key; webs already built get it at once); the moss takes its section when its draw indexes the loaded map (its own
+  new-map point). The map's name must match; the clear after that drops it. Times (cl.time) are moved by the loaded game's
+  clock less the save's (about 0: the save's time is restored), so a web torn long ago is still torn and settled.
+- **Old saves** (no lines) load as before: everything fresh. A cut-short blob: a console line, that part not kept.
+- **Moss cuts kept for the map** (new, needed to save them): a cut strand is recorded by chunk, index and the chunk's
+  strand hash, and put back when its chunk is grown again (it was lost when a chunk streamed away and back); a chunk
+  grown differently (a moss setting changed) drops its old cuts. Cleared with the burns (a new map, Moss Off).
+- **MP**: unchanged, client-local: a save holds the host's own view (a listen server's client); nothing is sent.
+- **Size and time** (e1m3, the test's heavy case: a rocket's burn plus 225 scattered blast circles over 2800 x 2800,
+  4358 grass cells cut in 41 rows of varied heights, 200 moss strands cut and 60 burns, 8 webs torn/cut/burnt (16 damaged webs
+  saved in all)): **45.8 KB** of lines (34.3 KB packed before base64) on a 677 KB save (+6.8%); written
+  in 0.3-0.6 ms (SaveData_Fill, the main thread), read 0.23-0.33 ms, put back 0.11 ms (the grass and webs; the moss's a
+  few us at its draw). Low-impact runs (his game was up): not exclusive timings. A real game's marks are far fewer.
+- **Debug > Ambient > Moss**: Saved Marks: Info (`vr_savefx_info`: the last save's bytes and ms, the last load's state and
+  ms), Saved Marks Test (`vr_savefx_test [map]`). menu_paths.txt regenerated (2 rows).
+- **Test** `vr_savefx_test [map]` (default e1m3; `-QuitOn "vr_savefx_test: [0-9]+ passed"`) 11/0: the map in and settled
+  (its signon, then 90 frames: the moss streamed, the webs built), god + notarget, burn and cut the grass, cut and burn
+  moss, tear/cut/burn webs; `save savefx_test 0` (the lines there); `save savefx_old 0` without the lines (an older
+  build's); e1m1: nothing burnt, cut or torn there; `load savefx_test`: the grass's burn/cut hash, the moss's kept
+  burns/cuts hash, the moss strands drawn cut (696 = 696), the webs' damage hash and count the same, the grass texture
+  equal to the store; `load savefx_old`: fresh (the map's own start state). The saves land in the tree's quakevr/.
+  Also: vr_grass_burn_test 13/0, vr_grass_cut_test 20/0, vr_moss_test 24/0, vr_amb_webs_test 29/0.
+  saveload_test.sh: 0/6, the same on origin/next 3241abbbc (built and run here: its QC check "the waterdrips scene not
+  placed" times out before any save: the scene's armed grunts or shotgun check), not this change's.
+- **Checklist scene** savefx_e1m3 (e1m3's grassy room, every weapon, god, notarget).
+- Open: a burn or cut made by another client in MP is not in the host's save (as before: client-local).
+## revfingers: the hand opens while the revolver spins (branch agent/revfingers, 2026-12-05)
+
+His request (revspin's open item): during the revolver spin the fingers stayed curled round a grip that wasn't there.
+- **Now:** as the spin starts, the middle, ring and little fingers and the thumb ease off the grip to a relaxed curl over
+  `vr_revolver_twirl_hand_blend` (0.12 s); the index stays as it was (in the guard: the pivot). They close on the grip
+  again as it comes home: over the blend's last stretch of the last turn (a ramp ending as it arrives), or within a catch
+  shorter than the blend (closing faster then, shut as it arrives). Game time, as the spin (bullet time slows it).
+- **How:** procedural at runtime, no grip or pose data touched: `revspin::handOpen(hand)` (vr_revspin.cpp easeOpen: a
+  rate-limited 0..1, smoothstepped, times `vr_revolver_twirl_hand_open`) blends each non-index finger's target curl
+  towards `vr_revolver_twirl_hand_relaxed` (0.7 a joint) in vr_view_hands.cpp poseFinger (before the walls' bend and the
+  usual follow easing). Zero at rest: every other hand pose is unchanged.
+- **MP:** the drawn curls are what VrDrawnHand sends, so the other players see the hand open too (the test reads the
+  sent curls). **Flat-screen:** the same (vr_revolver_twirl_now): checked in a flat strip (the hand opens round the
+  spinning gun and wraps it again after the catch).
+- Tunables (Debug > Tunables > Weapons > Revolver Spin): Hand Opens (`_hand_open`, 1; 0 = the old curled hand), Open
+  Finger Curl (`_hand_relaxed`), Hand Blend Time (`_hand_blend`). menu_paths.txt regenerated (3 rows).
+- **Test** `vr_revolver_twirl_test`: 22 -> 32 checks. New: the mock hand now holds the grip as a player does
+  (`vr_mock_fingers main 0 1 1 1`; vr_mock_button resets the finger sensors, so the test's trigger presses keep the
+  grip: press()); at rest curl 2.66 (index 0.95), mid-spin 0.80 (index 0.95, unchanged), hand open 1.00, at most 0.26
+  a frame; home after the free settle and after the catch: hand open 0.000; 0.7 s after the catch back to 2.66.
+  `vr_revolver_twirl_test shots` adds rest / mid-spin / catch / caught screenshots to the spin strip.
+- Seen (pre-existing, not this branch): in flat-screen play the spinning gun brings a large skin-coloured shape across
+  the view (the same with `vr_revolver_twirl_hand_open 0`).
+## emberflick: embers flicker and twinkle like hot sparks as they rise (branch agent/emberflick, 2026-12-05)
+
+Follows ambfx's open item (the particle system had no per-particle flicker).
+- **How** (no per-frame CPU work beyond one branch a particle): `Particle::flicker`, a byte in the struct's padding after
+  `turb` (the struct's size unchanged): the particle's share of the flicker's depth in 255ths, 0 steady. Embers (vr_amb_fx
+  ember(): lava, torches' flames, burning bodies) get 150..255 from their death time (the random stream untouched: the
+  same embers as before). fillInstances writes it into the instance's spare `pad` (flags.w) as -(depth + a phase 0..1
+  from `die`); every other particle keeps 0 there as before (flags.w > 0.5, PARTICLE_PLAIN's retro-texture skip, is
+  unused and never negative). The particles' vertex shader, for flags.w < 0 only: three waves at 1, 2.75 and 4.25x a
+  clock, each at the particle's own phase, n round 0.5, brightness x mix(1, 3.4 n^2, depth) (mean ~1: dips and brief pops
+  to ~2.4x at the default). The clock (uniform 99, vec2: cycles, depth; particles::flicker()): cl.time x the rate,
+  wrapped every 4096 cycles where every wave is whole (seamless); still while paused; the same in both eyes and under
+  multiview. Plain GLSL (floor, fract, sin): GLES-safe.
+- **Tunables** (Debug > Tunables > Graphics > Ambient > Embers): Flicker (vr_amb_ember_flicker, On), Flicker: Rate
+  (vr_amb_ember_flicker_rate 3 /s), Flicker: Depth (vr_amb_ember_flicker_depth 0.6). Toggle, rate and depth act at once
+  on the embers already alive (a uniform). Look choice: fast, irregular, never fully dark at 0.6 (0.4x..2.4x), so an
+  ember reads as a hot spark rather than a blinking light.
+- **Proof**: vr_amb_fx_test now also checks the flicker in every scene (only embers flicker, the scene's other particles
+  steady, the depth follows the toggle): 32 passed, 0 failed plain, under vr_stereo_single 1 and under -glescompat
+  -glesclipcontrol; the scenes' hashes as before (e1m7 b3b4d09e29b4553e, e1m1 1b738138eb9e7048, e1m4 4856c73cd553605b).
+  Shots (one run, the game paused so every particle is still: flicker off, on, off again; scratch/emberflick_shots3.sh)
+  in C:/OHWorkspace/qvr-kit/review/emberflick/ (off | on | difference x4): e1m7 VR off vs off 0 px differ, off vs on
+  0.84% of the pixels (only the embers, max 36/255); e1m1 steam and drips with embers Off: flicker on vs off 0 px differ
+  (the other particles unchanged). Flat-screen: pause does not hold the view still there (13% differs off vs off), so its
+  pair is for the eye only. tunables_test 3/0 and 15/0 (stages); menu_paths.txt regenerated (3 rows).
+- **Cost**: not timed on the real clock (his game was running: low-impact mode; --exclusive waits for it to close). By
+  construction: CPU one branch a particle in fillInstances (a floor for embers); GPU three sin()s a vertex for flickering
+  particles only (6 vertices an ember; ~250 embers alive on e1m7 at High) and one branch for the rest: far under the
+  timer's resolution next to the vr particles pass it is in (0.03 ms on e1m7, ambfx).
+- **Open**: the rate and depth were chosen from still shots: his VR check (checklist line) should set them.
+## shaftsmv: light shafts and motes stay per eye; why multiview can't draw them with the same look (agent/shaftsmv, 2026-12-05)
+Asked: draw the light shafts (and their motes) once for both eyes with multiview, identical look, per eye as the fallback.
+Not done: no code change. The frame has one multiview pass, at its start (STEREO.md "Targets", "Order"): it draws only the
+opaque world, brush and alias models; then each eye runs its whole `V_RenderView` (grass, moss, opaque particles, sky,
+water, alpha entities, OIT, heat haze, `VR_DrawSceneTranslucent`, the view model) and its post-process (`R_WarpScaleView`,
+bloom, the eye's image) before the other eye starts (vr_stereo.cpp eye loop). The shafts (premultiplied, no depth write)
+and the motes (blended, no depth write) sit in `VR_DrawSceneTranslucent` (vr_particles.cpp, after the flashlight's beam):
+- Moved into the multiview pass, everything the eye draws later lands over them: the sky (opaque) wipes a shaft in front
+  of it, grass and opaque particles in front of nothing but behind the shaft wipe it (no depth written to stop them),
+  water and OIT blend over instead of under, the haze distorts them. Not the same look, and the sky shafts would vanish
+  exactly where they show most.
+- The shafts' soft edges read `water::opaqueSceneDistances()`: each eye's own copy of its scene, made in the eye's pass
+  (STEREO.md: "the liquids' scene distances ... liquids not ported"); it does not exist yet at the multiview pass.
+- A late multiview draw (both eyes' scenes up to that point, then the shafts once, then each eye's rest) means splitting
+  `V_RenderView` / `R_RenderScene` in two and keeping every eye's state between the halves (temporal jitter, foveation,
+  the direct image's acquire, the alias eye cache, clusters, fog, OIT, targets): the per-view loop the seatviews job
+  audits, and far past "keep the translucent pass minimal".
+- What it would save: ambshafts' cost (e1m4 sky shaft, `-RealTime`, per eye): shafts GPU 0.004 ms, motes GPU 0.001 ms,
+  CPU 0.001 ms each, the volumes 0.003-0.004 ms once a frame (frameUpdate keys on host_framecount: already once). The GPU
+  work is fill (blended fragments), the same with multiview; the saving is one eye's submission, ~0.002 ms CPU a frame.
+  No new measurement: his game ran (low-impact runs give no timings); the multiview twins of `amb_shafts` / `amb_motes`
+  already build (vr_multiview_check), so the programs are ready if a late multiview stage ever comes.
+Worth revisiting only with a late multiview stage for the whole translucent pass (particles, sky, water first: STEREO.md
+"Order"); the shafts would join it as one more ported draw.
+## revspinflat: the flat revolver spin no longer swings the free hand through the view (branch agent/revspinflat, 2026-12-05)
+
+revfingers' find: in flat-screen play the revolver's spin (`vr_revolver_twirl_now`) brought a large skin-coloured shape
+across the view (with `vr_revolver_twirl_hand_open 0` too).
+- **What it was:** the free (off) hand. Flat play's pistol stance puts the free hand on the gun's hotspot (vr_flatsight.cpp
+  stanceAndLook, the "look"; vr_view_hands.cpp places it on the hotspot as drawn). The spin turns the drawn gun about the
+  trigger guard, its hotspots with it, so the free hand and its forearm were carried round the circle, up past the camera.
+  The holding hand never moved (hands::State printed through a spin: the same place and turn every frame). A headset's free
+  hand holds the gun only while he grips it, so VR never showed it.
+- **Fix (flat only):** while `revspin::spinning(holding hand)` the free hand lets go at once (stanceAndLook's `lookFast`,
+  as a punch or a reach does) and takes the gun again as it comes home. And flatsight's measures of the gun in the hand
+  (notePlaced: muzzle, 2H grip; noteDrawn: sights, stock, hotspot) are kept as last measured at rest while it spins: the
+  spun gun is not where the hand holds it (the aim's muzzle, the pistol-or-long-gun length, the free hand's grip). No grip,
+  pose or offset data touched; the gun still spins round the trigger finger in the holding hand, which opens as before.
+- **Proof:** flat strip through a spin (scratch/rsf_flat.sh, every 3 frames, then +153 and +353 frames), before | after in
+  C:/OHWorkspace/qvr-kit/review/revspinflat/flat_before_after.png: the shape through most of the first turn before (frames 6-21), none after; the
+  gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
+  the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
+  vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.

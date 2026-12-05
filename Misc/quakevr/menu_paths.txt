@@ -3534,6 +3534,9 @@ vr_revolver_twirl_pivot_z|2|Tunables|Pivot Up|Advanced Settings > Debug > Tunabl
 vr_revolver_twirl_tick_haptic|2|Tunables|Tick Haptic|Advanced Settings > Debug > Tunables > Tick Haptic
 vr_revolver_twirl_catch_haptic|2|Tunables|Catch Haptic|Advanced Settings > Debug > Tunables > Catch Haptic
 vr_revolver_twirl_volume|2|Tunables|Sound Volume|Advanced Settings > Debug > Tunables > Sound Volume
+vr_revolver_twirl_hand_open|2|Tunables|Hand Opens|Advanced Settings > Debug > Tunables > Hand Opens
+vr_revolver_twirl_hand_relaxed|2|Tunables|Open Finger Curl|Advanced Settings > Debug > Tunables > Open Finger Curl
+vr_revolver_twirl_hand_blend|2|Tunables|Hand Blend Time|Advanced Settings > Debug > Tunables > Hand Blend Time
 vr_reload_front_hold_yaw|2|Tunables|Round In Hand Yaw|Advanced Settings > Debug > Tunables > Round In Hand Yaw
 vr_reload_front_hold_roll|2|Tunables|Round In Hand Roll|Advanced Settings > Debug > Tunables > Round In Hand Roll
 vr_grenade_scale|2|Tunables|Grenade Size|Advanced Settings > Debug > Tunables > Grenade Size
@@ -6135,6 +6138,9 @@ vr_amb_ember_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_ember_rise|2|Tunables|Rise|Advanced Settings > Debug > Tunables > Rise
 vr_amb_ember_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
 vr_amb_ember_hue|2|Tunables|Colour|Advanced Settings > Debug > Tunables > Colour
+vr_amb_ember_flicker|2|Tunables|Flicker|Advanced Settings > Debug > Tunables > Flicker
+vr_amb_ember_flicker_rate|2|Tunables|Flicker: Rate|Advanced Settings > Debug > Tunables > Flicker: Rate
+vr_amb_ember_flicker_depth|2|Tunables|Flicker: Depth|Advanced Settings > Debug > Tunables > Flicker: Depth
 vr_amb_ember_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_amb_steam_grates|2|Tunables|From Grates and Vents|Advanced Settings > Debug > Tunables > From Grates and Vents
 vr_amb_steam_slime|2|Tunables|From Slime|Advanced Settings > Debug > Tunables > From Slime
@@ -11281,6 +11287,8 @@ vr_moss_show|2|Ambient - Moss|Moss: Tint by Kind|Advanced Settings > Debug > Amb
 |2|Ambient - Moss|Moss: Burn Here|Advanced Settings > Debug > Ambient > Moss > Moss: Burn Here
 |2|Ambient - Moss|Moss: Bench|Advanced Settings > Debug > Ambient > Moss > Moss: Bench
 |2|Ambient - Moss|Moss Test|Advanced Settings > Debug > Ambient > Moss > Moss Test
+|2|Ambient - Moss|Saved Marks: Info|Advanced Settings > Debug > Ambient > Moss > Saved Marks: Info
+|2|Ambient - Moss|Saved Marks Test|Advanced Settings > Debug > Ambient > Moss > Saved Marks Test
 |2|Ambient - Moss|Reset This Page|Advanced Settings > Debug > Ambient > Moss > Reset This Page
 @page|2|Ambient - Embers, Steam and Drips||Advanced Settings > Debug > Ambient > Embers, Steam and Drips
 |2|Ambient - Embers, Steam and Drips|Print Info|Advanced Settings > Debug > Ambient > Embers, Steam and Drips > Print Info

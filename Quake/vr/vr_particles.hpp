@@ -28,6 +28,15 @@ struct NearLimits
 };
 [[nodiscard]] NearLimits nearLimits();
 
+// The flickering particles' (Particle::flicker, embers) uniform: the flicker's clock (cycles of its slowest wave at
+// vr_amb_ember_flicker_rate, wrapped every 4096) and its depth (vr_amb_ember_flicker_depth; 0 when vr_amb_ember_flicker
+// is off).
+struct Flicker
+{
+    float clock, depth;
+};
+[[nodiscard]] Flicker flicker();
+
 // The QC's particle2 presets (QC/vr_defs.qc QVR_PARTICLE_PRESET_*), and the engine's own.
 enum class Preset : int
 {

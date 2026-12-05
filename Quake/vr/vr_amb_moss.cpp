@@ -50,6 +50,7 @@
 #include "vr_main.hpp"
 #include "vr_physsound.hpp"
 #include "vr_profile.hpp"
+#include "vr_savefx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapons.hpp"
 #include "vr_hash.hpp"
@@ -169,6 +170,19 @@ struct Burn
     float     time{0.f};
 };
 
+// savefx: a chunk's cut strands kept for the map (by their index in the chunk as grown: put back when it is grown again
+// with the same strands, its hash), as its burns are.
+struct StrandCut
+{
+    za::U32 index{0};
+    float   left{1.f}; // the share left (MossInstance::state.x)
+};
+struct KeptCuts
+{
+    za::U64               hash{0};
+    za::Vector<StrandCut> cuts;
+};
+
 struct Piece
 {
     MossInstance inst;
@@ -232,6 +246,7 @@ struct State
     bool                                                                      marksLoaded{false};
     int                                                                       marksGen{0};
     za::Vector<Burn>                                                          burns;
+    ankerl::unordered_dense::map<ChunkKey, KeptCuts, ChunkKeyHash>            cutsKept; // savefx
     double                                                                    nextFlame{0.0};
     Piece                                                                     pieces[MAX_PIECES];
     int                                                                       pieceCount{0};
@@ -915,6 +930,26 @@ void uploadChunk(Chunk& c)
     ++state.stats.uploads;
 }
 
+// savefx: strand `index` of chunk c cut to `left` (kept for the map: put back when it is grown again).
+void keepCut(const Chunk& c, const za::U32 index, const float left)
+{
+    KeptCuts& k = state.cutsKept[c.key];
+    if (k.hash != c.hash)
+    {
+        k.hash = c.hash; // (grown otherwise since: its old cuts name other strands)
+        k.cuts.clear();
+    }
+    for (StrandCut& s : k.cuts)
+    {
+        if (s.index == index)
+        {
+            s.left = left;
+            return;
+        }
+    }
+    k.cuts.pushBack(StrandCut{index, left});
+}
+
 void makeChunk(const ChunkKey& key)
 {
     growChunk(key, state.grow);
@@ -922,6 +957,16 @@ void makeChunk(const ChunkKey& key)
     c.key     = key;
     c.strands = state.grow;
     c.hash    = hashStrands(c.strands);
+    if (const auto kept = state.cutsKept.find(key); kept != state.cutsKept.end() && kept->second.hash == c.hash)
+    {
+        for (const StrandCut& s : kept->second.cuts)
+        {
+            if (s.index < c.strands.size())
+            {
+                c.strands[s.index].state.x = za::min(c.strands[s.index].state.x, s.left);
+            }
+        }
+    }
     for (const MossInstance& s : c.strands)
     {
         const glm::vec3 r{s.rootLen};
@@ -1125,6 +1170,7 @@ int cutAlong(const glm::vec3& a, const glm::vec3& b, const glm::vec3& vel)
             s.state.x = left;
             changed   = true;
             ++cuts;
+            keepCut(c, static_cast<za::U32>(&s - c.strands.data()), left);
         }
         if (changed)
         {
@@ -2118,6 +2164,153 @@ void burn(const glm::vec3& pos, const float radius)
     }
 }
 
+// ---- savefx: the burns and cuts in a saved game ---------------------------------------------------------------------
+//
+// u32 burns, each: pos (3 f32), radius, time (cl.time); u32 chunks with cuts, each: i32 cx, i32 cy, u64 the strands'
+// hash, u32 cuts, each: u32 the strand's index, f32 the share left.
+
+void saveFx(savefx::Writer& w)
+{
+    w.u32(static_cast<za::U32>(state.burns.size()));
+    for (const Burn& b : state.burns)
+    {
+        w.f32(b.pos.x);
+        w.f32(b.pos.y);
+        w.f32(b.pos.z);
+        w.f32(b.radius);
+        w.f32(b.time);
+    }
+    za::U32 chunks = 0;
+    for (const auto& [key, kept] : state.cutsKept)
+    {
+        chunks += kept.cuts.empty() ? 0u : 1u;
+    }
+    w.u32(chunks);
+    for (const auto& [key, kept] : state.cutsKept)
+    {
+        if (kept.cuts.empty())
+        {
+            continue;
+        }
+        w.i32(key.cx);
+        w.i32(key.cy);
+        w.u64(kept.hash);
+        w.u32(static_cast<za::U32>(kept.cuts.size()));
+        for (const StrandCut& s : kept.cuts)
+        {
+            w.u32(s.index);
+            w.f32(s.left);
+        }
+    }
+}
+
+bool loadFx(savefx::Reader& r, const float shift)
+{
+    const za::U32 burns = r.u32();
+    if (!r.ok || burns > static_cast<za::U32>(MAX_BURNS))
+    {
+        return false;
+    }
+    for (za::U32 i = 0; i < burns; ++i)
+    {
+        Burn b;
+        b.pos.x  = r.f32();
+        b.pos.y  = r.f32();
+        b.pos.z  = r.f32();
+        b.radius = r.f32();
+        b.time   = r.f32() + shift;
+        state.burns.pushBack(b);
+    }
+    const za::U32 chunks = r.u32();
+    if (!r.ok || chunks > 65536u)
+    {
+        return false;
+    }
+    for (za::U32 i = 0; i < chunks; ++i)
+    {
+        const ChunkKey key{r.i32(), r.i32()};
+        KeptCuts&      k = state.cutsKept[key];
+        k.hash           = r.u64();
+        const za::U32 n  = r.u32();
+        if (!r.ok || n > 1000000u)
+        {
+            return false;
+        }
+        k.cuts.clear();
+        for (za::U32 j = 0; j < n; ++j)
+        {
+            const za::U32 index = r.u32();
+            const float   left  = r.f32();
+            k.cuts.pushBack(StrandCut{index, za::clamp(left, 0.f, 1.f)});
+        }
+    }
+    return r.ok;
+}
+
+za::U64 savedHash()
+{
+    za::Vector<za::U64> parts;
+    for (const Burn& b : state.burns)
+    {
+        parts.pushBack(hashU32(static_cast<za::U32>(za::floor(b.pos.x * 8.f + 0.5f)) * 3u ^
+                               static_cast<za::U32>(za::floor(b.pos.y * 8.f + 0.5f)) * 5u ^
+                               static_cast<za::U32>(za::floor(b.pos.z * 8.f + 0.5f)) * 7u ^
+                               static_cast<za::U32>(za::floor(b.radius * 8.f + 0.5f))));
+    }
+    for (const auto& [key, kept] : state.cutsKept)
+    {
+        for (const StrandCut& s : kept.cuts)
+        {
+            parts.pushBack((ChunkKeyHash{}(key) ^ kept.hash) * 31u +
+                           hashU32(s.index * 2654435761u ^ static_cast<za::U32>(s.left * 4096.f + 0.5f)));
+        }
+    }
+    za::quickSort(parts.begin(), parts.end(), [](const za::U64 a, const za::U64 b) { return a < b; });
+    za::U64 h = 1469598103934665603ull;
+    for (const za::U64 v : parts)
+    {
+        h = (h ^ v) * 1099511628211ull;
+    }
+    return h;
+}
+
+za::U32 cutStrandsLive()
+{
+    za::U32 n = 0;
+    for (const Chunk& c : state.chunks)
+    {
+        for (const MossInstance& s : c.strands)
+        {
+            n += s.state.x < 0.999f ? 1u : 0u;
+        }
+    }
+    return n;
+}
+
+int testDamage(const int burns, const int cuts)
+{
+    int burnt = 0, cut = 0;
+    for (Chunk& c : state.chunks)
+    {
+        for (za::SizeT i = 0; i < c.strands.size() && (cut < cuts || burnt < burns); i += 7)
+        {
+            const MossInstance& s = c.strands[i];
+            const glm::vec3     root{s.rootLen};
+            if (cut < cuts && s.state.x >= 1.f)
+            {
+                // (a blade across the strand's middle)
+                const glm::vec3 mid = root - glm::vec3{0.f, 0.f, s.rootLen.w * 0.5f * (1.f - 0.55f * s.state.y)};
+                cut += cutAlong(mid - glm::vec3{4.f, 0.f, 0.f}, mid + glm::vec3{4.f, 0.f, 0.f}, glm::vec3{0.f}) > 0 ? 1 : 0;
+            }
+            else if (burnt < burns)
+            {
+                burnt += burnAt(root, 20.f) > 0 ? 1 : 0;
+            }
+        }
+    }
+    return burnt + cut;
+}
+
 void draw()
 {
     grass::grasshands::alsoWanted(vr_moss.value != 0.f);
@@ -2128,6 +2321,7 @@ void draw()
             releaseAll(); // (Off: nothing kept)
             state.model = nullptr;
             state.burns.clear();
+            state.cutsKept.clear();
         }
         return;
     }
@@ -2143,6 +2337,15 @@ void draw()
     if (state.model != cl.worldmodel || state.worldGen != worldGeneration() || q_strcasecmp(state.mapName, cl.mapname) != 0)
     {
         state.burns.clear();
+        state.cutsKept.clear();
+        float          shift = 0.f;
+        savefx::Reader saved = savefx::take(savefx::Section::Moss, cl.mapname, shift); // (a loaded game's: savefx)
+        if (saved.ok && !loadFx(saved, shift))
+        {
+            Con_Printf("vr_moss: the saved game's burns and cuts are cut short: not kept\n");
+            state.burns.clear();
+            state.cutsKept.clear();
+        }
         indexWorld(cl.worldmodel);
     }
     else if (!(state.shape == currentShape()))

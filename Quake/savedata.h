@@ -41,6 +41,7 @@ extern "C"
         const char* vrcoop;    // QVR: a coop game's per-player blocks (VR_SaveCoopLines; valid until the next fill)
         const char* vrwet;     // QVR: the wet things' lines (VR_SaveWetLines; valid until the next fill)
         const char* vrpermanent; // QVR: the map's permanent entities' lines (VR_SavePermanentLines; valid until the next fill)
+        const char* vrfx; // QVR: the grass's, moss's and cobwebs' marks' lines (VR_SaveFxLines; valid until the next fill)
         byte* buffer;
         int   buffersize;
     };

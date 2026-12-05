@@ -155,6 +155,8 @@ extern "C"
     const char* VR_SaveBrushLines(
         void); // SaveData_Fill: the runtime brushes as the save's "// qvrb" lines (vr_brushes.cpp; "" none)
     const char* VR_SaveWetLines(void); // SaveData_Fill: what is wet as the save's "// qvrwet" lines (vr_drips.cpp; "" none)
+    const char* VR_SaveFxLines(
+        void); // SaveData_Fill: the grass's, moss's and cobwebs' marks as "// qvrfx" lines (vr_savefx.cpp; "" none)
     const char* VR_SavePermanentLines(
         void); // SaveData_Fill: the map's permanent entities as the save's "// qvrperm" lines (vr_permanent.cpp; "" none)
     const char* VR_SaveDecalLines(

@@ -272,6 +272,7 @@
 #include "vr_amb_webs.hpp"
 #include "vr_amb_shafts.hpp"
 #include "vr_amb_moss.hpp"
+#include "vr_savefx.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_worldtext.hpp"
 #include "vr_water.hpp"
@@ -2753,6 +2754,7 @@ extern "C" void VR_Init()
     ambflies::init();  // vr_amb_flies_test (vr_amb_flies.cpp)
     ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
     ambmoss::init();
+    savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();
     server::init();
     view::registerDiagCommands(); // vr_dumpview, vr_grasp_*, vr_hotspot_fit... (vr_view_diag.cpp)
@@ -3736,6 +3738,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
     qvr::ambflies::testFrame();     // vr_amb_flies_test's steps (vr_amb_flies.cpp)
     qvr::ambmoss::testFrame();      // vr_moss_test's steps (vr_amb_moss.cpp)
+    qvr::savefx::testFrame();       // vr_savefx_test's steps (vr_savefx.cpp)
     qvr::mapinstall::poll();        // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::configsave::poll();        // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
     qvr::proposedefaults::frame();  // vr_propose_defaults's review file, once the menu pages are built (a few frames)

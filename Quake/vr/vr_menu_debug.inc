@@ -762,6 +762,12 @@ za::Vector<Item> pageDebugMoss()
             .help("vr_moss_test [map] [map]: loads e1m3, e1m4 and e1m3 again: every strand under a face looking "
                   "down in open air, the same strands every time, drawn, cut, burnt; then Off frees it all. Its "
                   "verdict in the console."),
+        command("Saved Marks: Info", "vr_savefx_info")
+            .help("vr_savefx_info: the last save's grass, moss and cobweb marks (bytes, ms) and the last load's."),
+        command("Saved Marks Test", "vr_savefx_test")
+            .help("vr_savefx_test [map]: on e1m3 burns and cuts the grass, cuts and burns moss, tears and cuts webs, "
+                  "saves, goes to e1m1 and loads: the same marks; an older build's save (no marks) loads fresh. Its "
+                  "verdict in the console (it writes savefx_test.sav and savefx_old.sav)."),
     };
 }
 
