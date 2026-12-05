@@ -38,6 +38,8 @@ void draw(za::Span<const Volume> volumes);
 [[nodiscard]] int lastAsh();
 // The last view's motes in a moving light (your torch's beam).
 [[nodiscard]] int lastMoving();
+// A moving light's world tiles (0: over the most a moving light may cover, so not drawn).
+[[nodiscard]] int movingTiles(const Volume& v);
 // The speed probe (once a host frame, only while asked: these calls, its command, for 0.5 s): how fast lit motes moved
 // in the world since the last frame, units/s: [0,1] your torch's beam's (mean, most), [2,3] the beam's the old way
 // (riding in its box), [4,5] the nearest still light's; lit[] how many were measured of each.

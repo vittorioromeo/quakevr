@@ -44,6 +44,7 @@
 #include "vr_api_render.h"
 #include "vr_flatplay.hpp"
 #include "vr_grasshands.hpp"
+#include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
@@ -67,6 +68,7 @@ constexpr int   CELL_SHEET  = 2;     // threads strung across (between beams)
 constexpr float BURN_FRONT  = 160.f; // units/s a burn runs across a web
 constexpr float BURN_GLOW   = 0.3f;  // s a strand glows before it is gone
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
+constexpr int   VIEW_KEY    = 15;    // a view: its origin, its frustum's 4 normals
 constexpr float TEAR_FADE   = 0.12f; // s the hole takes to open
 constexpr float LIGHT_FLOOR = 0.22f; // the least light on a web (1: full)
 // webcut (his words 2026-12-05: "Cutting the moss is really cool ... Could we do something similar for ... cobwebs?")
@@ -196,6 +198,8 @@ struct Stats
     double buildMs{0.0};
     double frameMs{0.0}; // the last frame's CPU (tears, burns, the vertices)
     double frameMsAvg{0.0};
+    int    views{0};     // the views (eyes, seats) given their own culled vertices this frame
+    int    viewsLast{0}; // and the last frame
 };
 
 struct State
@@ -208,7 +212,9 @@ struct State
     Stats                 stats;
     GLuint                atlas{0};
     int                   frame{-1};
-    za::Vector<Vertex>    verts;   // this frame's
+    za::Vector<Vertex>    verts;               // this view's
+    float                 viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
+    int                   viewKeyFrame{-1};
     za::Vector<glm::vec3> lastPos; // each entity's origin the last frame it was seen
     za::Vector<int>       lastFrame;
     glm::vec3             hands[2]{};
@@ -274,6 +280,7 @@ void clientReset()
     st.lastPos.clear();
     st.lastFrame.clear();
     st.lastPlayer = false;
+    st.nextFlames = 0.0; // (gemrev 5: the last map's cl.time kept the flames off this one's webs that long)
 }
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"ambwebs", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
@@ -1882,7 +1889,7 @@ void tearsAndBurns(const glm::vec3& view)
         }
     }
     // Flames (a burning body's, a torch's, a fireball): the webs within a third of the burn radius burnt
-    if (cl.time >= st.nextFlames)
+    if (cl.time >= st.nextFlames || st.nextFlames - cl.time > 0.2) // (cl.time gone back: a load)
     {
         st.nextFlames = cl.time + 0.2;
         const float r = za::clamp(vr_amb_webs_burn.value, 0.f, 2000.f) / 3.f;
@@ -2198,15 +2205,18 @@ void buildVertices(const glm::vec3& view)
     st.stats.verts = static_cast<za::U32>(st.verts.size());
 }
 
-// Once a host frame: built for the map, the tears and burns, this frame's vertices.
+// Once a host frame: built for the map, the tears and burns. (The vertices: per view, viewVertices.)
 void frame()
 {
     if (st.frame == host_framecount)
     {
         return;
     }
-    st.frame        = host_framecount;
-    const double t0 = Sys_DoubleTime();
+    st.frame            = host_framecount;
+    st.stats.frameMsAvg = st.stats.frameMsAvg * 0.95 + st.stats.frameMs * 0.05; // (the last frame's, its views too)
+    st.stats.viewsLast  = st.stats.views;
+    st.stats.views      = 0;
+    const double t0     = Sys_DoubleTime();
     if (st.builtModel != cl.worldmodel || st.builtLevel != level() || st.builtKey != placementKey())
     {
         build(cl.worldmodel);
@@ -2214,9 +2224,38 @@ void frame()
     const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     tearsAndBurns(view);
     piecesStep();
-    buildVertices(view);
-    st.stats.frameMs    = (Sys_DoubleTime() - t0) * 1000.0;
-    st.stats.frameMsAvg = st.stats.frameMsAvg * 0.95 + st.stats.frameMs * 0.05;
+    st.stats.frameMs = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// The vertices for the view being drawn: each eye and each splitscreen seat culls with its own frustum (gemrev 1.3:
+// one list built in the first view popped webs at the other eye's outer edge and hid seat 2's).
+void viewVertices()
+{
+    // (the same view drawn again this frame, its origin and frustum unchanged: the list it has)
+    float key[VIEW_KEY];
+    for (int i = 0; i < 3; ++i)
+    {
+        key[i] = r_refdef.vieworg[i];
+        for (int p = 0; p < 4; ++p)
+        {
+            key[3 + p * 3 + i] = frustum[p].normal[i];
+        }
+    }
+    bool same = st.viewKeyFrame == host_framecount;
+    for (int i = 0; i < VIEW_KEY; ++i)
+    {
+        same          = same && key[i] == st.viewKey[i];
+        st.viewKey[i] = key[i];
+    }
+    if (same)
+    {
+        return;
+    }
+    st.viewKeyFrame = host_framecount;
+    const double t0 = Sys_DoubleTime();
+    buildVertices(glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]});
+    st.stats.frameMs += (Sys_DoubleTime() - t0) * 1000.0;
+    ++st.stats.views;
 }
 
 // The webs freed (the atlas kept while the flies draw with it: drawTranslucent frees it once both are off).
@@ -2259,13 +2298,16 @@ void info_f()
         st.stats.candidates,
         static_cast<unsigned long long>(st.hash),
         st.stats.buildMs);
-    Con_Printf("vr_amb_webs: %u drawn (%u vertices), %u torn, %u burnt, CPU %.3f ms a frame, %.2f MB\n",
-               st.stats.drawn,
-               st.stats.verts,
-               st.stats.torn,
-               st.stats.burnt,
-               st.stats.frameMsAvg,
-               static_cast<double>(bytes()) / (1024.0 * 1024.0));
+    Con_Printf(
+        "vr_amb_webs: %u drawn (%u vertices; %d views culled their own last frame), %u torn, %u burnt, CPU %.3f "
+        "ms a frame, %.2f MB\n",
+        st.stats.drawn,
+        st.stats.verts,
+        st.stats.viewsLast,
+        st.stats.torn,
+        st.stats.burnt,
+        st.stats.frameMsAvg,
+        static_cast<double>(bytes()) / (1024.0 * 1024.0));
     Con_Printf(
         "vr_amb_webs: %u blade cuts, %u snapped by a push, %u pieces shed (%d falling), blades' sweep %.4f ms a "
         "frame, %u webs' damage kept\n",
@@ -2609,6 +2651,9 @@ void testFrame()
                 return;
             }
             check(st.stats.drawn > 0 && st.stats.verts > 0, "webs drawn in front of you");
+            // gemrev 1.3: each eye culls the webs with its own frustum (the first eye's list popped at the other's edge)
+            Con_Printf("%s: %d views culled their own webs last frame\n", TEST, st.stats.viewsLast);
+            check(st.stats.viewsLast >= (vrActive() ? 2 : 1), "each eye given its own culled webs");
             if (test.web >= 0)
             {
                 // A shot through it: the path a nail takes, swept as the moving entities are
@@ -3062,6 +3107,7 @@ void drawTranslucent()
     else
     {
         frame();
+        viewVertices();
         if (!st.verts.empty())
         {
             QVR_GPU_PROFILE("vr cobwebs");

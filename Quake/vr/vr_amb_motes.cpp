@@ -181,14 +181,25 @@ void basis(const Volume& v, glm::vec3& side, glm::vec3& up2)
     return Mote{p, glm::smoothstep(0.f, 4.f, za::min(e.x, za::min(e.y, e.z))) * volumeLight(v, q) * v.fade};
 }
 
-// A moving light's world tiles: the first and how many each way (its box's).
+// A moving light's world tiles: the first and how many each way (its box's). A cone's box is its tip's and its end
+// disc's (gemrev 6: the loose box, radius padded at both ends, passed MAX_MOVING_TILES aimed diagonally: no motes).
 void tilesOf(const Volume& v, glm::ivec3& first, glm::ivec3& dims)
 {
     const glm::vec3 end = v.base + v.axis * v.length;
-    const glm::vec3 lo  = glm::min(v.base, end) - glm::vec3{v.radius};
-    const glm::vec3 hi  = glm::max(v.base, end) + glm::vec3{v.radius};
-    first               = glm::ivec3{glm::floor(lo / TILE)};
-    dims                = glm::ivec3{glm::floor(hi / TILE)} - first + glm::ivec3{1};
+    glm::vec3       lo, hi;
+    if (v.kind == VolumeKind::Cone)
+    {
+        const glm::vec3 disc = v.radius * glm::sqrt(glm::max(glm::vec3{0.f}, glm::vec3{1.f} - v.axis * v.axis));
+        lo                   = glm::min(v.base, end - disc);
+        hi                   = glm::max(v.base, end + disc);
+    }
+    else
+    {
+        lo = glm::min(v.base, end) - glm::vec3{v.radius};
+        hi = glm::max(v.base, end) + glm::vec3{v.radius};
+    }
+    first = glm::ivec3{glm::floor(lo / TILE)};
+    dims  = glm::ivec3{glm::floor(hi / TILE)} - first + glm::ivec3{1};
 }
 
 void addSpeed(Speed& s, const float v)
@@ -408,8 +419,8 @@ void draw(const za::Span<const Volume> volumes)
         }
         glm::ivec3 first, dims;
         tilesOf(v, first, dims);
-        const int tiles = dims.x * dims.y * dims.z;
-        if (tiles <= 0 || tiles > MAX_MOVING_TILES)
+        const int tiles = movingTiles(v);
+        if (tiles <= 0)
         {
             continue;
         }
@@ -447,6 +458,14 @@ int lastAsh()
 int lastMoving()
 {
     return motesState.moving;
+}
+
+int movingTiles(const Volume& v)
+{
+    glm::ivec3 first, dims;
+    tilesOf(v, first, dims);
+    const int tiles = dims.x * dims.y * dims.z;
+    return tiles > 0 && tiles <= MAX_MOVING_TILES ? tiles : 0;
 }
 
 void lastSpeeds(float out[6], int lit[3])

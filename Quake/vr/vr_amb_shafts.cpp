@@ -666,7 +666,7 @@ void parseEntities(const qmodel_t* m, za::Vector<Ent>& out)
             {
                 sscanf(v, "%f %f %f", &e.color.x, &e.color.y, &e.color.z);
                 const float peak = za::max(e.color.x, za::max(e.color.y, e.color.z));
-                e.color          = peak > 1.f ? e.color / peak : peak > 0.f ? e.color / peak : glm::vec3{1.f};
+                e.color          = peak > 0.f ? e.color / peak : glm::vec3{1.f};
             }
             else if (!ZA_STRCMP(key, "style"))
             {
@@ -976,7 +976,15 @@ void build(const qmodel_t* m)
     releaseGpu();
     state.sources.clear();
     state.vertices.clear();
-    state.stats      = Stats{};
+    state.stats = Stats{};
+    for (AshSite& a : state.ash)
+    {
+        a = AshSite{}; // (gemrev 7: the last map's ash, born at its cl.time, came back here once the clock got there)
+    }
+    for (float& die : state.dlightDie)
+    {
+        die = 0.f;
+    }
     state.builtModel = m;
     state.builtGen   = worldGeneration();
     shape(state.builtShape);
@@ -1172,9 +1180,13 @@ void frameUpdate()
     }
     if (vr_amb_motes_ash.value != 0.f)
     {
-        for (const AshSite& a : state.ash)
+        for (AshSite& a : state.ash)
         {
             const double age = now - a.born;
+            if (age < 0.0)
+            {
+                a = AshSite{}; // (cl.time gone back: a load; that ash is another time's)
+            }
             if (a.born < 0.0 || age < 0.0 || age > life)
             {
                 continue;
@@ -1355,11 +1367,7 @@ void drawShafts()
     }
     if (!state.glows.empty())
     {
-        const float k = za::max(0.f, vr_amb_shafts_halo_bright.value);
-        for (Vertex& v : state.glows)
-        {
-            v.extra.y = 0.5f;
-        }
+        const float         k  = za::max(0.f, vr_amb_shafts_halo_bright.value);
         za::Vector<Vertex>& up = state.glowUpload;
         up                     = state.glows;
         for (Vertex& v : up)
@@ -1769,6 +1777,15 @@ void testFrame()
             }
             testCheck(lit, "your torch did not light");
             testCheck(beamVolume, "no lit volume in your torch's beam");
+            // gemrev 6: the beam at its longest aimed diagonally (35 degrees up, 45 across) still gets its motes
+            {
+                const float     tanA = za::sqrt(za::max(0.f, 1.f - cosOuter * cosOuter)) / za::max(0.1f, cosOuter);
+                const glm::vec3 diag = glm::normalize(glm::vec3{0.5792f, 0.5792f, 0.5736f});
+                Volume cone{lens, 420.f, diag, 420.f * tanA, glm::vec3{1.f}, VolumeKind::Cone, 0.f, 0.f, 0x5eedu, 1.f, true};
+                const int tiles = motes::movingTiles(cone);
+                Con_Printf("%s: your torch's beam aimed diagonally: %d world tiles\n", TEST_NAME, tiles);
+                testCheck(lit && tiles > 0, "your torch's beam aimed diagonally covers too many tiles: no motes");
+            }
             // ambshafts2: turn round with the torch lit: its motes stay put in the world (the old way raced them).
             state.sweepBeam = state.sweepBeamOld = state.sweepStill = 0.f;
             state.sweepLit = state.sweepOldLit = state.sweepStillLit = 0;

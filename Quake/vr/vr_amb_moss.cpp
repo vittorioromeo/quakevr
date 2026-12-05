@@ -1230,7 +1230,6 @@ void piecesStep(const float dt)
             const float bottom = top.z - p.inst.rootLen.w * za::cos(p.inst.state.w);
             if (bottom <= p.floorZ)
             {
-                top.z          = p.floorZ + p.inst.rootLen.w * za::cos(p.inst.state.w) + 0.3f;
                 p.inst.state.w = 1.5f; // (lying on the floor)
                 top.z          = p.floorZ + 0.6f;
                 p.lying        = 0.f;
@@ -2295,19 +2294,16 @@ const char* pageLine(const int line)
         {
             return vrActive() ? "Close the menu, point at a ceiling, reopen." : "Close the menu, aim at a ceiling, reopen.";
         }
-        const texture_t* tx = nullptr;
         for (const TextureKind& k : state.kinds)
         {
             if (k.tex && !q_strcasecmp(k.tex->name, state.aim.name))
             {
-                tx = k.tex;
                 return va("Texture: %s: %s (%s)",
                           state.aim.name,
                           k.grows ? (k.rootShare > 0.5f ? "roots" : "moss") : "nothing",
                           k.why);
             }
         }
-        (void)tx;
         return va("Texture: %s (no face of it looks down here)", state.aim.name);
     }
     return va("File: quakevr/%s, %d marks", MARKS_FILE, static_cast<int>(state.marks.size()));
