@@ -11,7 +11,7 @@ back**, rebuilt for VR (co-op and deathmatch, room codes, voice chat, bots with 
 four players to one PC, and Quake VR now runs **standalone on a Meta Quest**. Enemies grow too: the beasts wear
 armour, **elites** hunt harder, armed humanoids shield their eyes from your flashlight and keep shooting from the floor.
 On the flat screen, reloads, melee, throwing, grabbing and gamepads are all rebuilt. Dwell and Quoth join Arcane
-Dimensions as playable campaigns. Everything from the eight 1.2 betas is included.
+Dimensions as playable campaigns. Everything from the nine 1.2 betas is included.
 
 Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an
 old default move to the new one and values you changed stay yours.
@@ -43,6 +43,10 @@ old default move to the new one and values you changed stay yours.
   (the two-handed Crystal Lance, the gauntlet Rotary Shotgun); the installer offers both.
 - **Faster everywhere.** Relighting about twice as fast, loading much quicker (the hub's first load 17 s on a Quest,
   about 6 s on a PC), a body that draws 62% cheaper, lighter crowds, and a shipped cache of the start maps' collision.
+- **Ambient life.** Grass, hanging moss and roots, cobwebs, flies, embers, drips and rebuilt light shafts with dust
+  motes; blades cut them and fire burns them, and the damage is kept in saved games.
+- **New menus.** A main menu in folding sections, the VR layout on every flat screen, a filter panel on every list,
+  a searchable map picker and an HSL colour picker.
 
 ## Splitscreen and local play
 
@@ -63,6 +67,10 @@ old default move to the new one and values you changed stay yours.
   an icon of each player's controls (headset, keyboard and mouse, gamepad) beside his floating name.
 - **VR + desk seat**: the headset's controllers drive the VR player only, tools act for the player who used them, the
   VR player's iron sights keep his colour, a player joining a single-start map appears beside the start.
+- **The Splitscreen screen redesigned** in the settings pages' look: a Players list, a clickable picture for each
+  layout, the searchable map picker (a controller types in its filter), a joined controller's A confirms.
+- Plugging a controller in no longer freezes the game; deathmatch on the first start, controllers present at start-up
+  and the grid's empty tile work. The toolgun works for every seat through one sync path (online too).
 
 ## Multiplayer and bots (beta)
 
@@ -71,7 +79,7 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs this version (network
-  version 55).
+  version 56).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -95,7 +103,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Proximity voice chat** (Opus, RNNoise noise suppression): push-to-talk or voice activation, heard at the talker's
   head; per-player mute and volume (Options > Voice Chat).
 - **Server Browser** with favourites, recent and LAN servers (maps, players, pings); a server whose version differs shows
-  "v55" instead of a ping and refuses cleanly, naming the release to install. Map Library maps you lack install on
+  "v56" instead of a ping and refuses cleanly, naming the release to install. Map Library maps you lack install on
   joining; a joining player switches to the server's campaign (or is told why not), and his map file (with its
   permanent entities) is checked against the server's.
 - **Coming and going**: friends join a coop game in progress; a player who leaves or crashes and comes back by the same
@@ -111,6 +119,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Quest clients are not dropped** on slow map loads or overflow; every overflow names its buffer.
 - **Single player only**: time scale and bullet time, saving at will, Quake VR's crates, Dimension of the Past and of
   the Machine.
+- **Player Effects colour**: saturation and lightness besides the hue (Multiplayer > Setup), one colour everywhere,
+  synced to the other seats and online players (network version 56).
+- Other players' hands show on the gun in yours and on your holsters.
 
 ## VR
 
@@ -146,6 +157,13 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Taking the headset off pauses** a single player game.
 - **Equipment Anchor: Headset** (Holster Calibration): holsters and pouches keep their place from your head; **Pouch
   Grab Button** (Grip, Trigger or Either) for taking ammo; lying-down crawling moves the legs as on a flat screen.
+- **Kick in VR**: the right stick's click kicks: a front kick, a jump kick while jumping, a stomp looking down.
+- **No reload button in VR**: Simple reloads happen at the holsters, Immersive reloads as before.
+- **Floor Calibration**: touch the floor with a controller's tip; the calibration room's side boards are menu panels.
+- **Spectator camera in third person** (Graphics > Recording > Spectator Camera > Third Person); the menus' preview
+  sits beside the bindings reminder, with quick buttons.
+- The arm-swing sprint counts any alternating swing; lying on your back stays lying and a sit-up rises from the hips.
+- Frame Rate Limit and V-Sync are neither shown nor applied in VR: the frame rate follows the headset's refresh rate.
 
 ## Flat-screen play
 
@@ -191,6 +209,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   climbing redone** (hand over hand, relaxed wrists, arms in front on monkey bars); a slower crawl that slides, with a
   one-handed weapon joining it; the camera at the body's eye height; the third-person camera follows your ragdoll, has
   angle offsets and F10 toggles it; the underwater view as in VR, without warping the menu; a calmer flashlight bob.
+- **A free hand presses wall buttons**: it points at a nearby button with an open palm and walking in presses it; it
+  glides along a row of buttons and goes straight back to a two-handed grip. Hands reach over a ledge.
+- The flamethrower zooms on right-click.
+- **Retired**: Eyes At Body Height (the camera is always at the body's eye height) and the classic flat menus (VR Menu
+  Layout on a Flat Screen is always on).
 
 ## Weapons and reloads
 
@@ -218,6 +241,10 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   the first warns you.
 - **Reload Studio** (Debug): keyframes per gun, locks draw the gun open, an orbit camera, gun gizmo and pose paste
   (see Mod and tool support).
+- **Revolver spin**: a wrist flick twirls the revolver round the trigger finger, the hand open while it spins; the
+  nail pistol and the flare gun spin too; up flicks as easy as down flicks.
+- **Blades**: a carried blade strikes as a blade in VR; a blade carried by momentum (a fall, a rope swing) hits as a
+  swing of that speed; the loose bayonet is a makeshift dagger and sticks when thrown. Hot barrels quench in water.
 
 ## Enemies, armed humanoids and ragdolls
 
@@ -252,6 +279,14 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Downed gunmen fire every gun**, sooner, reload lying, roll and swivel to aim, aim the gun (not the forearm); **Gun
   Collides With Owner** (on); the expansions' explosive boxes are loose props; lifts wait for a monster under them; the
   dazzle pose only while upright.
+- **Hearing**: gunfire at e1m1's bridge no longer wakes most of the map (the same room and round a corner still do).
+- **Procedural deaths**: holding the wound, stumbling the last hit's way, flailing falls, twitches, burning and poison
+  deaths; dying gunmen hold their gun and fire last shots at its own rate. Monsters sent flying tumble; staggered
+  humanoids keep their balance; a hit knocks a ledge-hanging body's hands off.
+- **Armed humanoids**: a more natural arm solve, alternative ammo (lava nails, multi rockets and grenades, plasma), no
+  more disarming themselves with their own shots; Quake's grunt and enforcer look at you as they fire. The enforcer's
+  backpack and fuel tank are worn for real; the flamethrower, poison sprayer, rocket and grenade launchers, AD's plasma
+  guns and Defender's shotgun are models of their own. AD's knights throw AD's heads.
 
 ## Movement and physics
 
@@ -266,6 +301,12 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Noclip flies where you look.** **Box3D** physics updated: ledge climbs finish on the top, fast grabs hold.
 - **A dragged prop or body passes your hull** (pushed for real); a heavy prop lets go when too heavy for your pace.
 - **Quoth's and AD's ladders** have rungs for your hands.
+- **Chains and ropes no longer bunch up**: a chain's links are drawn where its physics has them, ropes keep their
+  spacing, no snap when a rope swings clear of a brace. Ropes and chains bend round the world's edges while climbed;
+  everything physical pushes them; blades cut them (experimental, on); cut ends look cut.
+- Jumping off a rope, ladders out of water, mantling after a wall jump, a two-handed weapon's helping hand onto the
+  hold and back (**Climbing Needs A Free Hand**, on); the VR Tarzan swing keeps its momentum.
+- **Wall jumps** puff dust and sound; off an enemy it reacts, off a crate it is pushed.
 
 ## Gore, effects and sound
 
@@ -274,6 +315,14 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Bloom** no longer spreads black or coloured blocks from one bright pixel.
 - **Gun sounds**: your own shots crisp over reverb; super nailgun motor whirr; a weapon wheel makes no menu sound.
 - **Discord status** shows the campaign, map, mode and wave (Menu Settings > Discord Status; on).
+- **Ambient life** (Options > Display and Graphics > Ambient, each Off / Low / Medium / High): **grass** on grassy and
+  mossy floors in Quake's blocky style (wind, crushed under bodies, bent by your hands, rustles, lit and shadowed; on
+  on a PC, off on the Quest), **hanging moss and roots**, **cobwebs**, **flies** round corpses, flickering **embers**,
+  **drips**; **steam** off by default.
+- **Light shafts rebuilt** as a baked sun volume: one sun per map lights the air under every sky opening, soft beams
+  widening past the hole, dust motes in the lit air and your torch's beam (off on the Quest).
+- **Cut and burn**: blades cut grass (clippings fall), moss and cobwebs; any weapon or shot tears a web; fire burns
+  grass, moss and webs and the burn stays; kept in saved games. Climbing ropes, chains and poles cast shadows.
 
 ## Performance
 
@@ -296,6 +345,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   Arcane Dimensions fights run about twice as fast as in beta 6 (the server updates only what moves or thinks, cheaper
   decals, shared model buffers, at most 2 catch-up ticks a frame); close-up gore no longer stutters on a sound start.
   **SpaceWarp** (Options > Scaling, off by default, Quest) lets the runtime halve the rate and fill in frames.
+- Shadow maps drawn once a frame for each player instead of once per view; splitscreen poses each armed humanoid
+  once for every seat; dynamic light uploads packed tight.
 
 ## Quest standalone (experimental)
 
@@ -346,6 +397,14 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **One Options menu** (VR settings and Ironwail's options merged, the other mode's rows hidden), a filter box on every
   settings page, one floating keyboard for every text field, a drop-down console with buttons. The tutorial always
   plays on Easy with the basic run setup.
+- **Main menu** in folding sections (Resume Playing, First Steps, Single Player, Multiplayer, Settings & Custom
+  Content), every row in the big Quake letters, Quit under Settings.
+- **The VR menu layout on every flat screen**: the classic flat menus are gone.
+- **A filter panel on every list**, in one place, matching near misses; a **searchable map picker** for Splitscreen and
+  Multiplayer > New Game.
+- **Colours**: one row each, with a swatch and "H 40, S 0.25, L 0.45"; Enter, A or a click opens an HSL colour picker.
+- Options: Grass one Off / Low / Medium / High row, an Ambient group, Visor Panel Size greyed unless the visor HUD is on,
+  one Player Markers choice, desktop rows to Advanced Settings. Texts naming a control show its button's icon.
 
 ## Mod and tool support
 
@@ -373,6 +432,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - Fixed: Dwell's Crystal Lance and map pickups, its Sculptor trapping you, runes, the Kamikaze and music; Telefrags only
   strike the living; a dead player's dagger dropping as a sword; coop-only campaigns started in deathmatch.
 - Fixed: a thrown axe left floating; the flat Crystal Lance lost after a thrust; a lift bouncing a monster underneath.
+- **Intel integrated graphics** (Iris Plus and similar): no more start-up crash "shader storage buffer binding must
+  be less than GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS (16)". [PENDING ssbo16]
+- e1m4's armour rides its platform; Save Default no longer stutters; the picture keeps moving after a Direct3D 12
+  present fails; monsters are never left half through a see-through teleporter; a 1.1 config prints no "Unknown
+  command" lines and a 1.1 Arcane Dimensions save wakes its waiting monsters.
 
 ## Known issues
 
