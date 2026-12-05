@@ -24892,6 +24892,27 @@ All in `Quake/vr/vr_amb_webs.cpp` (the moss untouched; its blade rule copied as 
 - The 12 lines (grassjit, webcut, grasscut, ambshafts2, ropeshadow) sat unsorted under "# Session: Flat-screen": now the grass, ambient and rope lines are in the flat session's sections; the cobweb hand push and the VR axe swing are in the VR session's Ambient and Grass.
 - The ragdoll grass line's unknown tags grass,ragdoll became vr,flatscreen,physics,graphics (no new tags). Wording untouched; checklist_tests_check 0 failed, fold_check clean, checklist_fails unchanged.
 
+## gemrev_rope: Gemini review of 2c317c8..cecf03701, ropes, melee and weapons verified (branch agent/gemrev_rope, 2026-12-05)
+
+Each finding checked against the code in this tree before any change (the review: qvr-kit/scratch/fb1127n/gemini_review_cecf037.md).
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| 2.10 | CONFIRMED | vr_embedhold's fallBlow/collapses, vr_melee's momentumBlows/momentumLatest and vr_box3d_bladebody's bladeWindows name edicts and server-clock times and were never cleared: after a map change or a load (the clock starts over) a monster in a reused slot could be "collapsing" until the old map's time, "felled by a fall" (felledByFall), or take the old blow's momentum (fallMomentum had no `time >= f.time`); bladeWindows' 10 s guard only narrowed it. Each now has a `mem::Reset` on ServerWorld (a map, a changelevel, a loaded game) and fallMomentum needs the blow at or before now | 7d74e596c |
+| 2.11 | CONFIRMED | layRider's fallback slide was `down - n*n.z`; down projected onto the surface is `down + n*n.z` (dot(down, n) = -n.z; coneLimit has it right). Numbers (scratch/gemrev_rope_slide.py): a 30 deg ramp, old dot(slide, n) -0.96 (into the solid: the clear-line check failed, the point stayed bunched), new 0.00 along the slope; a 45 deg overhang old +0.89 (off it); a vertical wall the same either way, a level floor gives no slide either way | 5e7328931 |
+| 2.12 | CONFIRMED | revspin::step recomputed the settle length unclamped: with vr_revolver_twirl_settle_min 0 and the angle exactly on a forward pose the length was 0 and settleSpeed NaN. step now passes the clamped speed into settle() (the review's cleanup: the same v0 and length, settle's 0.001 floor kept). Test check: a probe at 720 deg with settle_min 0 | dad59f4cc |
+| 3 ropeshadow GL | REJECTED | the GL context lives across vid_restart (gl_vidsdl.c: created only `if (!gl_context)`) and is deleted only in VID_Shutdown at Host_Shutdown, so program.id and the queries stay valid and die with the process; 14 of the 15 other gfx::glProgram users keep theirs the same way | - |
+| 3 revspin tick | CONFIRMED | ticks counted floor(angle/360): a backward spin ticked at -5 deg leaving home, then just past each turn instead of on it. Now forwardReached(from, to): a multiple of 360 reached in the way it turns (arriving counts, leaving doesn't); a forward spin ticks as before. Test check: both ways, crossing 0 | dad59f4cc |
+| 4.8 | CONFIRMED (free) | layRider's arc to point i summed 0..i-1 for every bunched point: now a running sum, the same additions in the same order (bit-identical) | 5e7328931 |
+| 5 revspin settle | CONFIRMED | the duplicate v0/length math in step: removed (with 2.12) | dad59f4cc |
+
+Tests (Release, fast mode): vr_revolver_twirl_test 24/0 (22 + the two new checks); vr_rope_touch_test 26/0; vr_rope_cut_test 27/0;
+vr_chain_ride_test seeds 2/3 6/0, seed 1 4/2 ("13 placings took no hold", "1 after a drop"): the same with origin/next's
+vr_climbrope.cpp built in this tree, so not these changes (ropecut3 had 6/0 before later merges); vr_systems_test 95 seeds 2/3
+31/0, seed 1 30/1 twice (the re-grabbed pull-out, fallstick (6)'s flaky path: no map change inside the test, so the resets run
+only before it on an already empty state and the added time check can't differ within a map); vr_embed_test 23 (seed 2) 37/1
+(case 41, known); vr_embed_test 11 123/12 (next's notes: 117-120/15, unstable). rope_climb_test.sh all 17 plays pass; mp_ropes 7/2 ("B sees them swing after the server's push": the 7/2 known on next, ropecut3). Not run:
+vr_rope_shadow_test, gles (vr_ropeshadow.cpp unchanged).
 ## gemrev_amb: Gemini review of the ambient effects, each finding checked (branch agent/gemrev_amb, 2026-12-05)
 His ask: verify each finding of gemini_review_cecf037.md independently and address it. Files: Quake/vr/vr_amb_*.cpp/.hpp.
 
@@ -24956,3 +24977,7 @@ them". The review: kit `scratch/fb1127n/gemini_review_cecf037.md`; this worker's
 | low: flatpress pose NaN | PARTLY | No NaN in practice: AngleVectors' cos(90 deg) in float is -4.4e-8, never 0, so `fwd` minus its palm part normalizes; but its sign is the wrong way (the fingers flip towards the player at exactly +-90 pitch), and a 0 there would be a NaN. Under 1e-3 the fingers now take the yaw's way across the floor. | 2290f3b12 |
 | cleanup: split + dedupe | DONE | `vr_flatpress.cpp`'s three test harnesses (1,270 lines) moved verbatim to `vr_flatpress_test.cpp` (only `testFrame` renamed `pressFrame`); `vr_flatpress_internal.hpp` shares `Reach rs`, `running`, `hostPlayer` (namespace `flatpress::detail`) and the tests' hooks. `palmOff` computed once (both branches had the same expression on the same axes); `apply` uses `hostPlayer`. CMake globs the new file. | c69b5f2b8 |
 - Tests (before and after the split, equal to origin/next): flatpress_test flat 22/0 and VR 2/0, flatpress_range_test 15/0, flatpress_strafe_test 11/0, flathand_test 33/0, flatfg2h_test 11/0.
+- Comparison on clean origin/next 6efec2c4f (its own build, tree gemrev_rope_next): vr_systems_test 95 seed 1 30/1 three times,
+  the same re-grabbed pull-out FAIL as this branch (30/1 three times): next's, not these changes. vr_chain_ride_test seed 1
+  4/2 ("13 placings took no hold", "1 after a drop") already at ropecut3's own commit dbb5308b5, its branch tip 243c333e9
+  and its merge c4cf52d89: no later commit broke it; ropecut3's 6/0 does not reproduce in today's kit (caught 1 of 3 drops).
