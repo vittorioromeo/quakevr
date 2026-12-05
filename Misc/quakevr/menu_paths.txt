@@ -4745,6 +4745,10 @@ vr_flat_press_center_max|2|Tunables|Button Press: Auto Centre Most|Advanced Sett
 vr_flat_press_cross|2|Tunables|Button Press: Cross Body Most|Advanced Settings > Debug > Tunables > Button Press: Cross Body Most
 vr_flat_press_switch_margin|2|Tunables|Button Press: Switch Margin|Advanced Settings > Debug > Tunables > Button Press: Switch Margin
 vr_flat_press_switch_time|2|Tunables|Button Press: Switch Time|Advanced Settings > Debug > Tunables > Button Press: Switch Time
+vr_flat_press_switch_wide|2|Tunables|Button Press: Wide Switch|Advanced Settings > Debug > Tunables > Button Press: Wide Switch
+vr_flat_press_grace|2|Tunables|Button Press: Grace Time|Advanced Settings > Debug > Tunables > Button Press: Grace Time
+vr_flat_press_depth|2|Tunables|Button Press: Side Depth|Advanced Settings > Debug > Tunables > Button Press: Side Depth
+vr_flat_press_glide|2|Tunables|Button Press: Glide Time|Advanced Settings > Debug > Tunables > Button Press: Glide Time
 vr_flat_regrip_wait|2|Tunables|Button Press: Regrip Wait|Advanced Settings > Debug > Tunables > Button Press: Regrip Wait
 vr_flat_kick_chamber_time|2|Tunables|Front Kick: Chamber Time|Advanced Settings > Debug > Tunables > Front Kick: Chamber Time
 vr_flat_kick_extend_time|2|Tunables|Front Kick: Extend Time|Advanced Settings > Debug > Tunables > Front Kick: Extend Time
@@ -6777,6 +6781,7 @@ vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > De
 |2|Debug - Reports|Flatscreen Swim Probe|Advanced Settings > Debug > Reports > Flatscreen Swim Probe
 |2|Debug - Reports|Flatscreen Force Grab Report|Advanced Settings > Debug > Reports > Flatscreen Force Grab Report
 |2|Debug - Reports|Flatscreen Button Press Report|Advanced Settings > Debug > Reports > Flatscreen Button Press Report
+|2|Debug - Reports|Flatscreen Button Press Strafe Test|Advanced Settings > Debug > Reports > Flatscreen Button Press Strafe Test
 |2|Debug - Reports|Flatscreen Free Hands Report|Advanced Settings > Debug > Reports > Flatscreen Free Hands Report
 |2|Debug - Reports|Flatscreen Force Grab: Press E|Advanced Settings > Debug > Reports > Flatscreen Force Grab: Press E
 vr_flat_reload_debug|2|Debug - Reports|Flatscreen Reload Print|Advanced Settings > Debug > Reports > Flatscreen Reload Print
