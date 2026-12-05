@@ -56,4 +56,11 @@ void addImpulse(const glm::vec3& pos, float radius, float strength);
 void               probeStart(int draws);
 [[nodiscard]] bool probeResult(unsigned long long& samples);
 
+// grassshade (vr_grass_shadows, a trial): the blades within vr_grass_shadow_radius of `reach` (you) drawn depth only
+// with `viewProj` (a light's shadow tile's: its framebuffer and viewport bound, vr_lighting.cpp) round the sphere
+// `center`, `radius` (the light's reach). Returns the blades drawn (0: off, no grass there).
+unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::vec3& center, float radius);
+// Whether drawShadow would draw now (the trial on, grass built).
+[[nodiscard]] bool shadowsOn();
+
 } // namespace qvr::grass

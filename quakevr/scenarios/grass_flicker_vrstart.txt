@@ -1,0 +1,7 @@
+# grass_flicker_vrstart: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Grass under a flickering light: vrstart's grass field, the map's own light set flickering
+map vrstart
+god
+cmd vr_grass_goto land
+cmd vr_grass_lightstyle 0 mmamammmmammamamaaamammma
+hint The whole map's light flickers (a test light style on the map's own light). The grass blades brighten and dim together with the floor under them, never staying lit while the floor goes dark. "vr_grass_lightstyle 0 m" puts it back.
