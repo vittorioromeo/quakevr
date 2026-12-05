@@ -45,9 +45,9 @@ void alsoWanted(bool on);
 // count; 0 when stale (no pose this tenth of a second) or none.
 int handPoints(int hand, float* at, float* radius, float* vel, int room, float* heldA, float* heldB, int& weaponSlot);
 
-// The blade test the cuts share (ambmoss's hanging moss, grasscut's grass): whether hand `hand` holds a blade in weapon
-// slot `slot` (a weapon with a Blade hotspot, or a model named axe, knife, dagger, sword, saw, blade, machete, sickle,
-// scythe).
+// The blade test the cuts share (ambmoss's hanging moss, ambwebs's cobwebs, grasscut's grass): whether hand `hand`
+// holds a blade in weapon slot `slot` (false for slot < 0; a weapon with a Blade hotspot, or a model named axe, knife,
+// dagger, sword, saw, blade, machete, sickle, scythe).
 [[nodiscard]] bool bladeHeld(int hand, int slot);
 // Hand `hand`'s held blade swept faster than `minSpeed` (units/s, its fastest point) as last posed: its length's ends
 // and that point's velocity. False: no blade held, too slow, or no fresh pose.

@@ -52,6 +52,7 @@
 #include "vr_tunables_api.hpp"
 #include "vr_weapons.hpp"
 #include "vr_hash.hpp"
+#include "vr_grasshands.hpp"
 
 #include <stddef.h>
 
@@ -1457,31 +1458,6 @@ void sweep(const Mover& mv, const bool gentle = false)
 
 // ---- blades (webcut) ------------------------------------------------------------------------------------------------
 
-// A held blade: a weapon with a Blade hotspot, or a model named like one (the same rule as vr_amb_moss.cpp's).
-[[nodiscard]] bool bladeHeld(const int hand, const int slot)
-{
-    for (int i = 0; i < weapons::maxHotspots; ++i)
-    {
-        if (weapons::hotspot(slot, i).type == weapons::HotspotType::Blade)
-        {
-            return true;
-        }
-    }
-    const qmodel_t* m = weapons::heldModel(hand);
-    if (!m)
-    {
-        return false;
-    }
-    for (const char* word : {"axe", "knife", "dagger", "sword", "saw", "blade", "machete", "sickle", "scythe"})
-    {
-        if (hasWord(m->name, word))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 // Segment [a, b] clipped to web w's outline (its plane's triangle or quad); false if none of it is inside.
 [[nodiscard]] bool clipToWeb(const Web& w, glm::vec3& a, glm::vec3& b)
 {
@@ -1621,9 +1597,10 @@ void bladesFrame()
         st.stats.bladeSlot  = slot;
         st.stats.bladeSpeed = za::max(st.stats.bladeSpeed, fastest);
         st.stats.bladeLen   = glm::length(b - a);
-        st.stats.bladeHeld  = slot >= 0 && bladeHeld(h, slot);
+        st.stats.bladeHeld  = grass::grasshands::bladeHeld(h, slot); // (false for slot < 0)
         if (st.bladeAt[h] == host_framecount - 1 && slot >= 0 && fastest >= vr_amb_webs_cut_speed.value &&
-            glm::length(a - st.bladeA[h]) < 24.f && bladeHeld(h, slot)) // (a jump: a teleport, a new pose)
+            glm::length(a - st.bladeA[h]) < 24.f &&
+            grass::grasshands::bladeHeld(h, slot)) // (a jump: a teleport, a new pose)
         {
             (void)bladeSweep(st.bladeA[h], st.bladeB[h], a, b, fastVel);
         }
