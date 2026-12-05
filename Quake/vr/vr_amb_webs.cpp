@@ -665,7 +665,7 @@ void build(const qmodel_t* m)
     const float     density  = za::clamp(vr_amb_webs_density.value, 0.f, 10.f) * lv;
     const float     size     = za::clamp(vr_amb_webs_size.value, 0.1f, 5.f);
     const float     dark     = za::clamp(vr_amb_webs_dark.value, 0.f, 4.f);
-    constexpr float CHANCE[] = {0.6f, 0.45f, 0.35f};
+    constexpr float CHANCE[] = {0.6f, 0.22f, 0.35f}; // door frames halved (his note 2026-12-05: 153 on e1m2 was a lot)
     scratch.cands.clear();
     for (za::SizeT i = 0; i < scratch.recs.size();)
     {

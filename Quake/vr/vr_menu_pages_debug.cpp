@@ -25,6 +25,7 @@
 #include "vr_grass.hpp"     // (Debug > Grass > Texture Marks: its status lines)
 #include "vr_amb_flies.hpp" // (Debug > Ambient: its status lines)
 #include "vr_amb_webs.hpp"
+#include "vr_amb_moss.hpp" // (Debug > Ambient > Moss: its status lines)
 #include "vr_humlook.hpp"
 #include "vr_cvars.hpp"
 #include "vr_takes.hpp"

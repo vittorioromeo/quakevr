@@ -267,6 +267,7 @@ void CL_ParseTEnt (void)
 		VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
 		VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
 		VR_AmbWebsHit (pos, 120.f, true); // QVR: the cobwebs near it burnt (vr/vr_amb_webs.cpp)
+		VR_MossBurn (pos, 1.f); // the hanging moss near it burnt (vr/vr_amb_moss.cpp)
 		// QVR END
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;
@@ -333,6 +334,7 @@ void CL_ParseTEnt (void)
 		VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
 		VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
 		VR_AmbWebsHit (pos, 120.f, true); // QVR: the cobwebs near it burnt (vr/vr_amb_webs.cpp)
+		VR_MossBurn (pos, 1.f); // the hanging moss near it burnt (vr/vr_amb_moss.cpp)
 		// QVR END
 		S_StartSound (-1, 0, cl_sfx_r_exp3, pos, 1, 1);
 		break;

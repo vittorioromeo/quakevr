@@ -1,0 +1,7 @@
+# moss_e2m3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Hanging moss and roots: e2m3's lit stone underside, the moss at eye height in front of you
+map e2m3
+god
+cmd vr_moss 2
+cmd vr_moss_goto 0
+hint Strands of dark green moss and a few brown roots hang under the ledge in front of you, thickest along its lip. They sway a little in the wind; walk into them (VR: sweep a hand through them) and they part round you and fall back. Swing the axe through them fast: the strand is cut there and the piece falls to the floor. Fire a rocket near them: they char black and shrink, glowing like embers for a moment. Options > Display and Graphics > Ambient > Hanging Moss: Off removes them, Low/Medium/High thins or thickens them.

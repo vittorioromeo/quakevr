@@ -36,4 +36,11 @@ int splat();
 // vr_grass_hand_test, vr_grass_hand_info (once at client init).
 void registerCommands();
 
+// ambmoss (vr_amb_moss.cpp): the hanging moss wants the hands' points too, with the grass off; set each frame.
+void alsoWanted(bool on);
+// Hand `hand`'s points as last posed (the hand, then what it holds along its length): their middles, radii and
+// speeds (`at`, `radius`, `vel`: room for `room`), the held thing's ends and its weapon slot (-2: none drawn). The
+// count; 0 when stale (no pose this tenth of a second) or none.
+int handPoints(int hand, float* at, float* radius, float* vel, int room, float* heldA, float* heldB, int& weaponSlot);
+
 } // namespace qvr::grass::grasshands

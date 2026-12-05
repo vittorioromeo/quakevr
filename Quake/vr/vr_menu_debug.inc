@@ -55,7 +55,8 @@
             .help("The grass's tools: Texture Marks (the texture you aim at: grass, grout weeds or nothing), go to it, "
                   "its mask, info, traces and tests."),
         open("Ambient", pageIndex(pageDebugAmbient))
-            .help("The ambient effects' tools: cobwebs and flies: where they are, go to one, tear or burn it, tests."),
+            .help("The ambient effects' tools: hanging moss (info, go to, texture marks, tests); cobwebs and flies "
+                  "(where they are, go to one, tear or burn it, tests)."),
         open("Logging", pageIndex(pageDebugLogging))
             .help("Printed as it happens: shots and damage, throws, climbing, swimming, the hook, wounds, physics; trace files."),
         open("Profiling and Memory", pageIndex(pageDebugProfiling))
@@ -621,8 +622,8 @@ za::Vector<Item> pageDebugGrass()
     };
 }
 
-// Debug > Ambient (ambwebs): the cobwebs' and the flies' tools and numbers.
-za::Vector<Item> pageDebugAmbient()
+// Debug > Ambient > Cobwebs and Flies (ambwebs): their tools and numbers.
+za::Vector<Item> pageDebugWebs()
 {
     return {
         header("Cobwebs"),
@@ -654,6 +655,55 @@ za::Vector<Item> pageDebugAmbient()
         command("Flies Test", "vr_amb_flies_test")
             .help("vr_amb_flies_test [map]: loads e1m1, kills a grunt ahead: its flies come after the delay, stay round "
                   "it, scatter as you come near, settle, go with the corpse; Flies Off frees them. Verdict in the console."),
+    };
+}
+
+// Debug > Ambient: a page each ambient effect.
+za::Vector<Item> pageDebugAmbient()
+{
+    return {
+        open("Cobwebs and Flies", pageIndex(pageDebugWebs))
+            .help("Cobwebs and flies (Options > Display and Graphics > Ambient): counts and cost, show them, go to a "
+                  "web, tear or burn one, a corpse for flies, their tests."),
+        open("Moss", pageIndex(pageDebugMoss))
+            .help("Hanging moss and roots (Options > Display and Graphics > Ambient): info, go to it, the texture you "
+                  "aim at marked, burn, bench and test."),
+    };
+}
+
+// Debug > Ambient > Moss (ambmoss; vr_amb_moss.cpp): its stats, the texture aimed at and its mark, its tools.
+za::Vector<Item> pageDebugMoss()
+{
+    return {
+        infoLine(qvr::ambmoss::pageLine, 0),
+        infoLine(qvr::ambmoss::pageLine, 1),
+        infoLine(qvr::ambmoss::pageLine, 2),
+        command("Moss: Info", "vr_moss_info")
+            .help("vr_moss_info: this map's faces looking down and their lips, the whole map's strands and their "
+                  "hash, the chunks round you (strands, MB, the streaming's ms), the last frame's draws and pushers, "
+                  "cuts and burns, and the textures it grows under (and why)."),
+        command("Moss: Go to It", "vr_moss_goto 0")
+            .help("vr_moss_goto [n]: you stand by a strand of the map's densest moss (n: the n-th densest chunk), "
+                  "looking at it."),
+        command("Moss: Go to the Next", "vr_moss_goto 3").help("vr_moss_goto 3: by the fourth densest chunk's moss."),
+        toggle("Moss: Tint by Kind", "vr_moss_show").help("vr_moss_show: moss tinted green, roots orange, falling cut pieces red."),
+        command("Mark Aimed Texture: Moss", "vr_moss_mark moss")
+            .help("vr_moss_mark moss: the texture you aim at (menu closed) grows mostly moss under it (quakevr/ambient_moss.txt)."),
+        command("Mark Aimed Texture: Roots", "vr_moss_mark roots").help("vr_moss_mark roots: mostly roots under it."),
+        command("Mark Aimed Texture: Both", "vr_moss_mark both").help("vr_moss_mark both: moss and roots, half and half."),
+        command("Mark Aimed Texture: Never", "vr_moss_mark never").help("vr_moss_mark never: nothing hangs under it."),
+        command("Mark Aimed Texture: Auto", "vr_moss_mark auto")
+            .help("vr_moss_mark auto: its line removed: what its name says (rock, brick, wood, dirt: yes; metal: no)."),
+        command("Reload the Marks File", "vr_moss_marks_reload")
+            .help("vr_moss_marks_reload: quakevr/ambient_moss.txt read again (edited by hand)."),
+        infoLine(qvr::ambmoss::pageLine, 3),
+        command("Moss: Burn Here", "vr_moss_burn_here").help("vr_moss_burn_here [scale]: an explosion's burn 96 units ahead of you."),
+        command("Moss: Bench", "vr_moss_bench 600")
+            .help("vr_moss_bench [frames]: the moss's CPU and GPU time a frame over 600 frames, in the console."),
+        command("Moss Test", "vr_moss_test")
+            .help("vr_moss_test [map] [map]: loads e1m3, e1m4 and e1m3 again: every strand under a face looking "
+                  "down in open air, the same strands every time, drawn, cut, burnt; then Off frees it all. Its "
+                  "verdict in the console."),
     };
 }
 

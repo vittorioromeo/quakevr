@@ -914,10 +914,10 @@ int aaRowsState()
             .help("The grass near a light casts its shadow onto the floor, other blades and monsters. Flashlight: your "
                   "flashlight's only. All Lights (experimental): rockets, explosions and every other light that casts "
                   "shadows too, the few nearest you. Costs GPU: an extra pass of the grass for each light."),
-        row(opt::vr_flat_model_fov).flatOnly().advanced(),
-        // Ambient life (ambwebs, his words 2026-12-05: "highly customizable and toggleable"): a row each; their
-        // details in Debug > Tunables > Graphics > Ambient
+        // (ambient life effects, his request 2026-12-05: one row each, Off / Low / Medium / High)
         header("Ambient"),
+        mossRow(),
+        // (ambwebs: their details in Debug > Tunables > Graphics > Ambient)
         cycle("Cobwebs", vr_amb_webs, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Faint cobwebs in dark corners, door frames and between close beams on old stone and wood; they "
                   "catch your torch's light, tear when you, a monster or a shot goes through and burn in fire. Low: "
@@ -925,6 +925,7 @@ int aaRowsState()
         cycle("Flies", vr_amb_flies, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("A small swarm of flies buzzing round corpses and gibs a few seconds after they come to rest; they "
                   "scatter when something moves near and settle again. Low: 4 swarms at most; Medium 8; High 16."),
+        row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }
 
@@ -938,6 +939,17 @@ int aaRowsState()
             "3D grass blades on mossy and grassy floors (kelp under water) that bend round you, monsters, wind and "
             "blasts. Low: simple blades; Medium: curved; High: smoother curves. Off on the Quest as shipped. More: "
             "Advanced Settings > Graphics > Grass.");
+}
+
+// Hanging Moss (ambmoss, vr_amb_moss.cpp): Off / Low / Medium / High on vr_moss; its details on Debug > Tunables >
+// Graphics > Ambient > Moss.
+[[nodiscard]] Item mossRow()
+{
+    return cycle("Hanging Moss", vr_moss, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+        .help(
+            "Strands of moss and roots hanging under ledges, ceilings, arches and beams of rock, brick, wood and "
+            "dirt. They sway in the wind, part round you and monsters, a blade cuts them and fire burns them. Low, "
+            "Medium, High: more of them, longer, farther. Off on the Quest as shipped.");
 }
 
 [[nodiscard]] za::Vector<Item> grassDetailRows()

@@ -3018,6 +3018,17 @@ QVR_CVAR(vr_amb_flies, QVR_AMB_FLIES_DEFAULT, CVAR_ARCHIVE) // flies buzzing rou
 #undef QVR_AMB_FLIES_DEFAULT
 QVR_CVAR(vr_amb_webs_show, "0", CVAR_NONE)  // Debug > Ambient > Cobwebs: every web drawn bright and opaque (where they are; torn ones red)
 QVR_CVAR(vr_amb_flies_show, "0", CVAR_NONE) // Debug > Ambient > Flies: the flies drawn big and red (where the swarms are)
+// Hanging moss and roots (ambmoss, vr_amb_moss.cpp): strands under ledges, ceilings, arch lips and beams of rock, brick,
+// wood and dirt textures. Options > Display and Graphics > Ambient > Hanging Moss: 0 Off, 1 Low, 2 Medium, 3 High
+// (density, length, distance). Off on Quest standalone (#ifdef __ANDROID__).
+#ifdef __ANDROID__
+#define QVR_MOSS_DEFAULT "0"
+#else
+#define QVR_MOSS_DEFAULT "2"
+#endif
+QVR_CVAR(vr_moss, QVR_MOSS_DEFAULT, CVAR_ARCHIVE)            // hanging moss and roots: 0 Off, 1 Low, 2 Medium, 3 High
+#undef QVR_MOSS_DEFAULT
+QVR_CVAR(vr_moss_show, "0", CVAR_NONE)                       // Debug > Ambient > Moss: strands tinted by kind (moss green, roots orange, falling pieces red)
 QVR_CVAR(vr_positional_damage, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_hit_head_priority, "1", CVAR_ARCHIVE | QVR_RULE)      // where the contacted point lies in more than one body zone, the head's zone decides it (0: the limb/leg zones claim it first)
 QVR_CVAR(vr_headshot_sound, "1", CVAR_ARCHIVE | QVR_OWN)      // volume of the tick on a headshot (0 off)

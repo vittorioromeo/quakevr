@@ -3681,6 +3681,28 @@ QVR_TUNABLE(vr_amb_flies_near, "10") // units: flies never come nearer your eyes
 QVR_TUNABLE(vr_amb_flies_distance, "900") // units: swarms this far are drawn (and heard nearer)
 QVR_TUNABLE(vr_amb_flies_volume, "0.22") // flies: their buzz's volume (0 silent)
 QVR_TUNABLE(vr_amb_flies_gibs, "1") // flies come to gibs and heads too (0: corpses only)
+QVR_TUNABLE(vr_moss_density, "1") // hanging moss (vr_amb_moss.cpp): strands, times the level's (Low 0.5, Medium 1, High 1.6)
+QVR_TUNABLE(vr_moss_length, "1") // its strands' length, times the level's (Low 0.75, Medium 1, High 1.25)
+QVR_TUNABLE(vr_moss_distance, "1") // its draw distance, times the level's (Low 500, Medium 800, High 1200 units)
+QVR_TUNABLE(vr_moss_spacing, "14") // units between clumps along a lip at density 1 (before the clumps left out)
+QVR_TUNABLE(vr_moss_edge, "28") // units in from a lip the clumps grow (most near it)
+QVR_TUNABLE(vr_moss_inner, "0.05") // clumps across a ceiling away from its lips, a share of a lip's
+QVR_TUNABLE(vr_moss_roots, "1") // roots' share, times the texture's (dirt and rock mostly roots, brick and stone mostly moss)
+QVR_TUNABLE(vr_moss_width, "0.9") // units: a strand's half width at its root
+QVR_TUNABLE(vr_moss_green, "0.6") // 0..1: moss coloured toward a dark moss green (0: the face's own colour)
+QVR_TUNABLE(vr_moss_bright, "1") // brightness, times
+QVR_TUNABLE(vr_moss_texel, "1.5") // units: its texels' size (Quake's chunky look; 0 smooth)
+QVR_TUNABLE(vr_moss_sway, "1") // the wind's sway, times the grass's wind (Grass Wind)
+QVR_TUNABLE(vr_moss_push, "1") // how far bodies push it aside, times
+QVR_TUNABLE(vr_moss_push_you, "16") // units: your body's push round it (monsters: their size's)
+QVR_TUNABLE(vr_moss_push_hand, "1") // your hands' and what they hold: times the grass's hand radius (vr_grass_hand_radius)
+QVR_TUNABLE(vr_moss_cut, "1") // 1: a blade swung through a strand cuts it (the piece falls)
+QVR_TUNABLE(vr_moss_cut_speed, "80") // units/s: a blade moving slower than this pushes the strands, faster cuts them
+QVR_TUNABLE(vr_moss_burn, "1") // 1: explosions and flames burn the strands near them (the burn stays)
+QVR_TUNABLE(vr_moss_burn_blast, "110") // units: an explosion burns the strands this near it
+QVR_TUNABLE(vr_moss_burn_flame, "28") // units: a flame (burning bodies and crates, torches, fireballs) burns the strands this near its top
+QVR_TUNABLE(vr_moss_budget, "1") // ms a frame the strands may take to grow round you as you move (the chunks nearest you at once)
+QVR_TUNABLE(vr_moss_chunk_max, "6000") // strands a 256-unit chunk holds at most
 
 // Graphics > Recording - Spectator Camera (specthird, his note vrtesthall_2026-12-05_02-56-57)
 QVR_TUNABLE(vr_spectator_third_probe, "8") // units: third person: the spectator camera keeps this far off walls (its sweep's ball)

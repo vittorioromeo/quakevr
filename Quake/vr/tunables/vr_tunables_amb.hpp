@@ -37,7 +37,7 @@ inline constexpr Tunable vr_amb_flies_distance{"vr_amb_flies_distance", "900", t
 inline constexpr Tunable vr_amb_flies_volume{"vr_amb_flies_volume", "0.22", tunableValue("0.22")};
 inline constexpr Tunable vr_amb_flies_gibs{"vr_amb_flies_gibs", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3276]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3298]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_amb_webs_density = tunables[3241];
 inline constexpr Tunable& vr_amb_webs_size = tunables[3242];
 inline constexpr Tunable& vr_amb_webs_alpha = tunables[3243];
