@@ -3683,13 +3683,13 @@ QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over y
 QVR_TUNABLE(vr_amb_ember_lava, "1") // embers off lava tops (1 on)
 QVR_TUNABLE(vr_amb_ember_flames, "1") // embers off the torches' and braziers' flame models (1 on)
 QVR_TUNABLE(vr_amb_ember_bodies, "1") // embers off burning bodies (vr_smoulder's fires; 1 on)
-QVR_TUNABLE(vr_amb_ember_rate, "0.6") // embers a second from each lava source at Medium
+QVR_TUNABLE(vr_amb_ember_rate, "2.5") // embers a second from each lava source at Medium
 QVR_TUNABLE(vr_amb_ember_spacing, "80") // units between lava ember sources (their grid; read at the map's load)
-QVR_TUNABLE(vr_amb_ember_flame_rate, "1.2") // embers a second off a flame at Medium
+QVR_TUNABLE(vr_amb_ember_flame_rate, "1.5") // embers a second off a flame at Medium
 QVR_TUNABLE(vr_amb_ember_body_rate, "5") // embers a second off a burning body at Medium
 QVR_TUNABLE(vr_amb_ember_life, "2.2") // seconds an ember glows on average (it cools: dims and shrinks)
-QVR_TUNABLE(vr_amb_ember_size, "1.2") // an ember's size (particle scale)
-QVR_TUNABLE(vr_amb_ember_rise, "22") // units/s an ember rises at (its buoyancy)
+QVR_TUNABLE(vr_amb_ember_size, "1.4") // an ember's size (particle scale)
+QVR_TUNABLE(vr_amb_ember_rise, "36") // units/s an ember rises at (its buoyancy)
 QVR_TUNABLE(vr_amb_ember_bright, "1") // an ember's glow at its hottest (0..1)
 QVR_TUNABLE(vr_amb_ember_hue, "0.4") // 0 deep red .. 1 yellow-white
 QVR_TUNABLE(vr_amb_ember_distance, "1400") // units: embers are made within this of you at High (Low 0.6x, Medium 0.8x)
