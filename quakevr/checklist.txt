@@ -18,6 +18,7 @@ VR: Walk and run into a grunt with a sword held still at neck height: it may hit
 Flat-screen or VR: in start, aim at a tile floor (VR: your main hand's laser; flat: the crosshair), open Debug > Grass > Texture Marks: it names the texture, what grows on it and why; set Kind to Grass and the floor fills with turf at once, Never clears it, Back to Auto restores it {tags:vr,flatscreen} {test:grout_start}
 Flat-screen or VR: mark a texture on Debug > Grass > Texture Marks (e.g. Grout with Density 2), quit and restart the game: the floor keeps its mark (quakevr/grass_textures.txt has its line) {tags:vr,flatscreen} {test:grout_start}
 Flat-screen or VR: on Debug > Grass > Texture Marks with a floor marked Grass, set Relief Band 0.3, then Relief Band 1 with Relief Band Floor 0.5, and turn Grout Mask on: the green stubs show the texels the turf may grow on, and the turf follows them {tags:vr,flatscreen} {test:grout_start}
+Flat-screen or VR: With your torch lit in a dark grassy spot, only the grass blades inside the beam's cone light up (as the floor's lit spot), not the blades all round you; a rocket's or nailgun's flash still lights the grass all round it. {tags:vr,flatscreen} {test:grass_torch_e1m3}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
