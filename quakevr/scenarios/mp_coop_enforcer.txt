@@ -6,4 +6,6 @@ start 0 -288 25 90
 god
 give "Shotgun" main
 bot passive 96 60 "Nailgun"
+# (the plain enforcer, as the scene was made: its drop by the killer's arsenal, not an armed one's own gun)
+cvar vr_agrunt_repl 0
 spawn "Enforcer" 320 0

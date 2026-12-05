@@ -25295,6 +25295,30 @@ across the view (with `vr_revolver_twirl_hand_open 0` too).
   gun home and held again at +353. VR-mock strip (`vr_revolver_twirl_test shots`) before | after in vr_before_after.png:
   the same (the only differences, ~0.03% of a tile, are run-to-run: two runs of the same build differ in the same places).
   vr_revolver_twirl_test 32/0; mp_test.py wpnsync 21/0, wpnsync_flat 21/0.
+## saveloadfix: a scene's `spawn "Grunt"` is armed as on a map again (branch agent/saveloadfix, 2026-12-05)
+
+saveload_test.sh failed 0/6 on origin/next (the QC's "waterdrips scene not placed": its two grunts were not armed).
+Bisected (first-parent, the waterdrips run): last good d764e94a7, first bad 1ee02cec3 (Merge agent/toolsync). toolsync
+sent `toolgun::spawnEntryAt` (a scene's `spawn` of a toolgun entry) through the spawn tool's served action, whose
+`spawnChoice` holds `progs::ToolSpawn` (the tool's Grunt is the plain one): every scene's Grunt, Enforcer and Knight
+became plain. Before, a scene's Grunt was made as a map makes it (armed by vr_agrunt_repl and the rest).
+
+- **Fix (engine, not the test):** `spawnEntryAt(..., permanent, asMap)`; vr_scenario.cpp's `spawn` passes asMap, which
+  sets `toolact::spawnAsMap` (1 << 10, honoured only when the actor is the host); the served spawn then makes it under
+  `progs::ToolSpawn(false)` (no hold; a caller's own ToolSpawn, as Death Studio's and the ragdoll tool's, still holds it
+  plain). The spawn tool, permanent spawns and the other callers are unchanged (plain). A scene that wants a plain grunt
+  sets `cvar vr_agrunt_repl 0` (one already does); TESTING.md's scene-syntax line says so.
+- **Tests:** saveload_test.sh 30/0 twice after merging origin/next (per mode: QC 13/0, wet kept, shine kept),
+  vr_savefx_test 11/0, vr_amb_fx_test 32/0; the waterdrips scene places 2 of 2.
+- **Scenes:** 13 spawning a Grunt/Enforcer/Knight were added while the bug stood (2026-12-03 to 05). Two relied on a
+  plain one and now set `cvar vr_agrunt_repl 0`: ledge_hand_hit (the enforcer hangs by both hands: ledgebreak_test.sh
+  proves the plain one) and mp_coop_enforcer (its drop by the killer's arsenal). The rest (barrel_kill, bayonet_throw,
+  env_damage, fall_stab, flat_melee_set, grass_ragdolls_e1m1, ragflail_ledge, ragflail_rise, revolver_spin,
+  throw_props, vr_kick) take what a map gives. headaim_grunt already set it.
+- **Suites:** mp_toolsync 22/0, mp_mapcheck 11/0, mp_ropes 7/2 (the same 7/2 on a clean origin/next 44facee61:
+  the known "B sees them swing"); toolsync_split_test 30/0, toolgun_spawnall PASS, toolgun_panel PASS, tworope PASS,
+  vr_toolgun_permanent_test 73/0, vr_toolgun_ropeghost_test 46/0; scenario_check every scene run, 0 failed (the
+  whole run hit its 900 s limit at "ropes" on a busy machine, 341 OK; shards 7/8 and 8/8 55/0 each).
 
 ## menufilter3: one filter panel on every list menu: Select Campaign fixed, Load Autosave and Play Custom Map get it (branch agent/menufilter3, 2026-12-05)
 

@@ -57,6 +57,9 @@ inline constexpr int spawnPlaced    = 1 << 6; // a rope hung as the tool hangs o
 inline constexpr int spawnQuiet     = 1 << 7; // no console line
 inline constexpr int spawnSettings  = 1 << 8; // `settings` are the creator's (a ladder's, a rope's): else the server's
 inline constexpr int spawnAltAmmo   = 1 << 9; // an armed monster's weapons loaded with their alternative ammo (altammo)
+inline constexpr int spawnAsMap     = 1 << 10; // made as a map makes it: a grunt's or knight's armed replacement by the
+                                               // settings (vr_agrunt_repl...), not the tool's plain one (a scene's
+                                               // `spawn`: toolgun::spawnEntryAt's asMap; honoured from the host only)
 
 inline constexpr int blobSize      = 1536; // a box's text (brushes::toText), newlines as spaces
 inline constexpr int settingsCount = 12;   // a ladder's (ladders::toNumbers) or a rope's (climbrope::SpawnSettings)
