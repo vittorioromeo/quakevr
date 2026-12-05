@@ -3688,6 +3688,7 @@ QVR_TUNABLE(vr_grass_cut_clip_life, "5") // s: a clipping lies on the floor this
 QVR_TUNABLE(vr_grass_cut_regrow, "0") // s: cut grass grows back to its height in this time (0: never)
 QVR_TUNABLE(vr_grass_cut_flat, "1") // flat screen: a blade's swing (axe, knife...) cuts the grass under its path in front of you (0: only where the blade goes through the blades)
 QVR_TUNABLE(vr_grass_cut_flat_height, "5") // units: the flat screen swing's cut, its stub's height over the floor (where the blade passes over the grass)
+QVR_TUNABLE(vr_grass_cut_shot, "0.3") // cutburn: the share of the grass cells a shot's path goes through low enough that it nicks (cut to the path's height; 0: shots cut no grass)
 QVR_TUNABLE(vr_grass_cut_sound, "0.6") // a cut's soft swish, times (0: silent; times the grass sounds' volume)
 QVR_TUNABLE(vr_grass_sound_volume, "1") // grasssound (his words 2026-12-05: "subtle sounds when crushing grass and moving through it"; vr_grasssound.cpp): every grass sound, times this (vr_grass_sound 0: none)
 QVR_TUNABLE(vr_grass_sound_player, "1") // your feet and body moving through grass rustle (0: not)

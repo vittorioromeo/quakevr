@@ -20,6 +20,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include "Zancle/Base/IntTypes.hpp"
 
 namespace qvr::ambmoss
 {
@@ -31,6 +32,10 @@ void testFrame(); // vr_moss_test's steps, once a host frame
 
 // An explosion at `pos` (cl_tent.c, VR_MossBurn): the strands within vr_moss_burn_blast times `scale` burnt.
 void burn(const glm::vec3& pos, float radius);
+// A hitscan shot's line (vr_weaponfx.cpp parseTracer; cutburn): short-lived pushers where it goes through the moss, the
+// strands flicked aside and swinging back (the moss is cut only by blades). The pushers made; all made since the map.
+int                   shotLine(const glm::vec3& from, const glm::vec3& to);
+[[nodiscard]] za::U32 gustsMade();
 
 // Debug > Ambient > Moss: its status lines (0 the map's strands, 1 the frame's, 2 the texture aimed at, 3 the file).
 [[nodiscard]] const char* pageLine(int line);

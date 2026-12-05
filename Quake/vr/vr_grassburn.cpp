@@ -39,6 +39,7 @@
 #include "vr_savefx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hash.hpp"
+#include "vr_hotsources.hpp"
 
 namespace qvr::grass::burnmap
 {
@@ -310,35 +311,30 @@ void refreshSlot(const int sx, const int sy, const bool force)
     return vr_grass.value != 0.f && cl.worldmodel && burns.chunkTest;
 }
 
-// The flames seen (every FLAME_TICK of cl.time): a burning body's or a burning crate's flames (progs/flame2.mdl),
-// torches' and braziers' (progs/flame.mdl, flame2), fireballs (progs/lavaball.mdl): each burns the floor under it when
-// it is on it (a torch on a wall, a brazier's flame or a fireball in the air: nothing).
-void burnFlames()
+// The hot things seen (vr_hotsources.cpp, the one query: flames, the flamethrower's, a taken torch alight, flares, lava
+// nails): each burns the floor under it when it is on it (a torch on a wall, a brazier's flame or a fireball in the
+// air: nothing). Those still every FLAME_TICK of cl.time (`tick`); those in flight every frame (a lava nail is on the
+// floor one frame, a flamethrower's flame a few). A torch or a flare lying still burns wider the longer it lies.
+int burnHot(const za::Span<const hot::Source> hots, const bool tick)
 {
     const float r = za::clamp(vr_grass_burn_flame.value, 0.f, 128.f);
-    if (r <= 0.f)
+    int         n = 0;
+    for (za::SizeT i = 0; i < hots.size() && r > 0.f; ++i)
     {
-        return;
-    }
-    for (int i = 0; i < cl_numvisedicts; ++i)
-    {
-        const entity_t* e = cl_visedicts[i];
-        if (!e || !e->model || e->model->type != mod_alias)
+        const hot::Source& s = hots[i];
+        if (!tick && !s.moving)
         {
             continue;
         }
-        const char* name = e->model->name;
-        if (q_strcasecmp(name, "progs/flame2.mdl") != 0 && q_strcasecmp(name, "progs/flame.mdl") != 0 &&
-            q_strcasecmp(name, "progs/lavaball.mdl") != 0)
+        const float rad = r * za::clamp(s.size / 8.f, 0.5f, 3.f) * s.grow;
+        // (from its foot; a foot in the floor (a sprite's half under it, a flare lying there): from its middle)
+        if (flame(glm::vec3{s.at.x, s.at.y, s.bottom}, rad) || (s.at.z > s.bottom + 1.f && flame(s.at, rad)))
         {
-            continue;
+            ++burns.stats.flames;
+            ++n;
         }
-        const float scale = e->scale ? ENTSCALE_DECODE(e->scale) : 1.f;
-        const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
-        const float     rad = r * za::clamp(halfW * scale / 8.f, 0.5f, 3.f);
-        const glm::vec3 bottom{e->origin[0], e->origin[1], e->origin[2] + e->model->mins[2] * scale};
-        burns.stats.flames += flame(bottom, rad) ? 1u : 0u;
     }
+    return n;
 }
 
 // Lava's edges: points along every edge of the map's lava faces that look up (a pool's top), each a fixed circle of
@@ -589,11 +585,9 @@ void frame(const glm::vec3& view, const double now)
     {
         burns.nextFlame = 0.0; // (the clock went back: a new map)
     }
-    if (now >= burns.nextFlame)
-    {
-        burns.nextFlame = now + FLAME_TICK;
-        burnFlames();
-    }
+    const bool tick = now >= burns.nextFlame;
+    burns.nextFlame = tick ? now + FLAME_TICK : burns.nextFlame;
+    (void)burnHot(hot::sources(), tick);
     const float regrowSeconds = za::clamp(vr_grass_burn_regrow.value, 0.f, 36000.f);
     if (regrowSeconds <= 0.f || burns.nextRegrow < 0.0 || now < burns.nextRegrow - 1.0)
     {
@@ -1085,6 +1079,64 @@ void testPlaced()
           va("a flame on the floor burns under it (%.2f) and not 40 away (%.2f)", under, away));
     const za::U64 hf = hash();
     check(!flame(f + glm::vec3{0.f, 0.f, 100.f}, 24.f) && hash() == hf, "a flame 100 over the floor burns nothing");
+    clear();
+
+    // cutburn: the one hot query (vr_hotsources.cpp) on the grass: the flamethrower's flame, a taken torch lying
+    // alight, a flare, a lava nail each burn under it; a plain nail and a torch gone out nothing.
+    struct HotCase
+    {
+        const char* model;
+        int         frame;
+        hot::Kind   kind;
+        bool        burns;
+    };
+    const HotCase hotCases[] = {
+        {"progs/s_burst_flame.spr", 0, hot::Kind::Spray, true},
+        {"progs/vrtorch.mdl", 10, hot::Kind::Torch, true},
+        {"progs/vr_flare.mdl", 0, hot::Kind::Flare, true},
+        {"progs/lspike.mdl", 0, hot::Kind::Nail, true},
+        {"progs/spike.mdl", 0, hot::Kind::None, false},
+        {"progs/vrtorch.mdl", 0, hot::Kind::Torch, false},
+    };
+    for (const HotCase& c : hotCases)
+    {
+        clear();
+        hot::testClear();
+        hot::testAdd(c.model, f + glm::vec3{0.f, 0.f, 2.f}, c.frame);
+        (void)burnHot(hot::gatherAt(cl.time), true);
+        const float burnt = read(f);
+        check(hot::kindOf(c.model) == c.kind && (c.burns ? burnt > 0.5f : burnt == 0.f),
+              va("%s (%s%s) on the grass: %s (%.2f under it)",
+                 c.model,
+                 hot::kindName(hot::kindOf(c.model)),
+                 c.frame ? va(", frame %d", c.frame) : "",
+                 c.burns ? "burns under it" : "burns nothing",
+                 burnt));
+    }
+    // A torch lying alight: the longer it lies still, the wider it burns
+    clear();
+    hot::testClear();
+    hot::testAdd("progs/vrtorch.mdl", f + glm::vec3{0.f, 0.f, 2.f}, 16);
+    (void)burnHot(hot::gatherAt(cl.time), true);
+    const glm::vec3 side   = f + glm::vec3{16.f, 0.f, 0.f};
+    const float     first  = read(side);
+    float           growth = 1.f;
+    for (int k = 1; k <= 24; ++k)
+    {
+        const za::Span<const hot::Source> hs = hot::gatherAt(cl.time + 0.4 * k);
+        for (za::SizeT i = 0; i < hs.size(); ++i)
+        {
+            growth = hs[i].kind == hot::Kind::Torch ? hs[i].grow : growth;
+        }
+        (void)burnHot(hs, true);
+    }
+    const float later = read(side);
+    check(first < 0.2f && later > 0.5f && growth > hot::GROW_MOST - 0.01f,
+          va("a torch lying alight burns wider as it lies (16 away: %.2f at first, %.2f after 9.6 s; x%.2f)",
+             first,
+             later,
+             growth));
+    hot::testClear();
     clear();
 
     // The big blast at your feet, 8 over the floor as a rocket's (cl_tent.c's path: VR_GrassBurn).

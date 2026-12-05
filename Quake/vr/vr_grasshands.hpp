@@ -45,12 +45,24 @@ void alsoWanted(bool on);
 // count; 0 when stale (no pose this tenth of a second) or none.
 int handPoints(int hand, float* at, float* radius, float* vel, int room, float* heldA, float* heldB, int& weaponSlot);
 
-// The blade test the cuts share (ambmoss's hanging moss, ambwebs's cobwebs, grasscut's grass): whether hand `hand`
-// holds a blade in weapon slot `slot` (false for slot < 0; a weapon with a Blade hotspot, or a model named axe, knife,
-// dagger, sword, saw, blade, machete, sickle, scythe).
+// The blade test the cuts share (ambmoss's hanging moss, grasscut's grass; cutburn): whether hand `hand` holds a
+// bladed weapon in weapon slot `slot` (false for slot < 0). Never a blunt one (bluntModel: the crowbar, Mjolnir, AD's
+// hammers and maces, a club, the fist), whatever its hotspots; a gun with a bayonet or a dagger on it
+// (attach::strikes); a model named axe, knife, dagger, sword, saw, blade, machete, sickle, scythe, bayonet; or a
+// weapon with a Blade hotspot.
 [[nodiscard]] bool bladeHeld(int hand, int slot);
-// Hand `hand`'s held blade swept faster than `minSpeed` (units/s, its fastest point) as last posed: its length's ends
-// and that point's velocity. False: no blade held, too slow, or no fresh pose.
-[[nodiscard]] bool bladeSweep(int hand, float minSpeed, glm::vec3& a, glm::vec3& b, glm::vec3& vel);
+// The model names the blade test reads (vr_grass_cut_test checks them).
+[[nodiscard]] bool bluntModel(const char* name);
+[[nodiscard]] bool sharpModel(const char* name);
+// What a sweep needs to cut: a bladed weapon (grass, moss), or any weapon held (cobwebs: light enough for a crowbar,
+// a gun's barrel).
+enum class Edge
+{
+    Sharp,
+    Any,
+};
+// Hand `hand`'s held weapon swept faster than `minSpeed` (units/s, its fastest point) as last posed: its length's ends
+// and that point's velocity. False: nothing held (or, Sharp, no blade), too slow, or no fresh pose.
+[[nodiscard]] bool bladeSweep(int hand, float minSpeed, glm::vec3& a, glm::vec3& b, glm::vec3& vel, Edge edge = Edge::Sharp);
 
 } // namespace qvr::grass::grasshands

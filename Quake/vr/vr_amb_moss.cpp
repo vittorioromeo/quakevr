@@ -54,6 +54,7 @@
 #include "vr_testkit.hpp"
 #include "vr_weapons.hpp"
 #include "vr_hash.hpp"
+#include "vr_hotsources.hpp"
 
 namespace qvr::ambmoss
 {
@@ -1078,6 +1079,21 @@ za::Vector<PusherCand> pusherCands;
     return false;
 }
 
+// cutburn (his VR note 2026-12-05 16:31: "grass seems to react to gunfire, but moss doesn't"): a hitscan shot's line
+// through the moss leaves short-lived pushers along it (each GUST_LIFE s, shrinking), the strands it passes flicked
+// aside and swinging back. (Projectiles are pushers already: every entity seen is.)
+constexpr int   GUST_MOST   = 16;
+constexpr float GUST_LIFE   = 0.35f; // s
+constexpr float GUST_RADIUS = 9.f;   // units, at its start
+struct Gusts
+{
+    glm::vec4 at[GUST_MOST]{}; // xyz, w cl.time made
+    int       next{0};
+    za::U32   made{0}; // since the map (vr_moss_test)
+};
+// seat-shared: one moss per client.
+Gusts gusts;
+
 void addPusher(const glm::vec3& camPos, const float x, const float y, const float zlo, const float zhi, const float radius)
 {
     if (radius < 0.5f)
@@ -1225,32 +1241,24 @@ int burnAt(const glm::vec3& pos, const float radius)
     return burnt;
 }
 
-void burnFlames()
+// The hot things seen (vr_hotsources.cpp, the one query: flames, the flamethrower's, a taken torch alight, flares, lava
+// nails): a still one burns the strands over its tip (the heat rises), every FLAME_TICK (`tick`); one in flight burns
+// those it goes through, every frame. The strands burnt.
+int burnHot(const za::Span<const hot::Source> hots, const bool tick)
 {
     const float r = za::clamp(vr_moss_burn_flame.value, 0.f, 256.f);
-    if (r <= 0.f)
+    int         n = 0;
+    for (za::SizeT i = 0; i < hots.size() && r > 0.f; ++i)
     {
-        return;
-    }
-    for (int i = 0; i < cl_numvisedicts; ++i)
-    {
-        const entity_t* e = cl_visedicts[i];
-        if (!e || !e->model || e->model->type != mod_alias)
+        const hot::Source& s = hots[i];
+        if (!tick && !s.moving)
         {
             continue;
         }
-        const char* name = e->model->name;
-        if (q_strcasecmp(name, "progs/flame2.mdl") != 0 && q_strcasecmp(name, "progs/flame.mdl") != 0 &&
-            q_strcasecmp(name, "progs/lavaball.mdl") != 0)
-        {
-            continue;
-        }
-        const float scale = e->scale ? ENTSCALE_DECODE(e->scale) : 1.f;
-        const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
-        const float     rad = r * za::clamp(halfW * scale / 8.f, 0.5f, 3.f);
-        const glm::vec3 top{e->origin[0], e->origin[1], e->origin[2] + e->model->maxs[2] * scale + rad * 0.3f};
-        (void)burnAt(top, rad);
+        const float rad = r * za::clamp(s.size / 8.f, 0.5f, 3.f) * s.grow;
+        n += s.moving ? burnAt(s.at, rad) : burnAt(glm::vec3{s.at.x, s.at.y, s.top + rad * 0.3f}, rad);
     }
+    return n;
 }
 
 void piecesStep(const float dt)
@@ -1342,6 +1350,15 @@ void gatherPushers(const glm::vec3& camPos)
         const float r = za::clamp(halfW + 4.f, 6.f, 40.f) * (you / 16.f);
         addPusher(camPos, p.x, p.y, p.z + e->model->mins[2], p.z + e->model->maxs[2], r);
     }
+    for (const glm::vec4& g : gusts.at)
+    {
+        const float age = static_cast<float>(cl.time) - g.w;
+        if (g.w > 0.f && age >= 0.f && age < GUST_LIFE)
+        {
+            const float r = GUST_RADIUS * (1.f - age / GUST_LIFE) * (you / 16.f);
+            addPusher(camPos, g.x, g.y, g.z, g.z, r);
+        }
+    }
     box3d::forEachNearbyBody(camPos,
                              drawDistance(),
                              [&](const glm::vec3& pos, float radius, const glm::vec3&, float, float halfHeight)
@@ -1377,11 +1394,9 @@ void update()
         {
             state.nextFlame = 0.0;
         }
-        if (cl.time >= state.nextFlame)
-        {
-            state.nextFlame = cl.time + FLAME_TICK;
-            burnFlames();
-        }
+        const bool tick = cl.time >= state.nextFlame;
+        state.nextFlame = tick ? cl.time + FLAME_TICK : state.nextFlame;
+        (void)burnHot(hot::sources(), tick);
     }
     gatherPushers(camPos);
     piecesStep(dt);
@@ -2025,6 +2040,74 @@ void testPlaced()
     const za::U32 farAfter = farBurnt();
     check(farAfter == farBefore,
           va("strands 80 units away unburnt by it (%u burnt before, %u after)", farBefore, farAfter));
+    // cutburn: the one hot query (vr_hotsources.cpp) under a strand: the flamethrower's flame, a taken torch alight, a
+    // flare, a lava nail each char it (a strand 60 units from the others tried, unburnt; a plain nail nothing)
+    {
+        struct HotCase
+        {
+            const char* model;
+            int         frame;
+            bool        burns;
+        };
+        const HotCase         cases[] = {{"progs/s_burst_flame.spr", 0, true},
+                                         {"progs/vrtorch.mdl", 12, true},
+                                         {"progs/vr_flare.mdl", 0, true},
+                                         {"progs/lspike.mdl", 0, true},
+                                         {"progs/spike.mdl", 0, false}};
+        za::Vector<glm::vec3> used;
+        used.pushBack(root);
+        for (const HotCase& c : cases)
+        {
+            const MossInstance* pick = nullptr;
+            for (const Chunk& ch : state.chunks)
+            {
+                for (const MossInstance& o : ch.strands)
+                {
+                    bool apart = o.state.y == 0.f && o.state.x > 0.9f && o.rootLen.w > 8.f;
+                    for (za::SizeT i = 0; i < used.size() && apart; ++i)
+                    {
+                        apart = glm::length(glm::vec3{o.rootLen} - used[i]) > 60.f;
+                    }
+                    pick = !pick && apart ? &o : pick;
+                }
+            }
+            if (!pick)
+            {
+                check(false, va("a strand to try %s under", c.model));
+                continue;
+            }
+            const glm::vec3 r0 = glm::vec3{pick->rootLen};
+            used.pushBack(r0);
+            hot::testClear();
+            hot::testAdd(c.model, r0 - glm::vec3{0.f, 0.f, pick->rootLen.w + 4.f}, c.frame);
+            (void)burnHot(hot::gatherAt(cl.time), true);
+            float burnt = 0.f;
+            for (const Chunk& ch : state.chunks)
+            {
+                for (const MossInstance& o : ch.strands)
+                {
+                    burnt = glm::length(glm::vec3{o.rootLen} - r0) < 0.01f ? za::max(burnt, o.state.y) : burnt;
+                }
+            }
+            check(c.burns ? burnt > 0.5f : burnt == 0.f,
+                  va("%s (%s) under a strand: %s (%.2f)",
+                     c.model,
+                     hot::kindName(hot::kindOf(c.model)),
+                     c.burns ? "chars it" : "nothing",
+                     burnt));
+        }
+        hot::testClear();
+    }
+    {
+        // cutburn: a shot's line through the moss flicks it (short-lived pushers along it); one far off nothing
+        const glm::vec3 mid0  = root - glm::vec3{0.f, 0.f, 6.f};
+        const za::U32   made0 = gusts.made;
+        const int       near  = shotLine(mid0 - glm::vec3{60.f, 0.f, 0.f}, mid0 + glm::vec3{60.f, 0.f, 0.f});
+        const int       far   = shotLine(mid0 + glm::vec3{-60.f, 0.f, 3000.f}, mid0 + glm::vec3{60.f, 0.f, 3000.f});
+        check(near > 0 && far == 0 && gusts.made == made0 + static_cast<za::U32>(near),
+              va("a shot's line through the moss flicks it (%d pushers along it), one far off nothing (%d)", near, far));
+    }
+    s                  = liveStrandNear(test.strand, &chunk);
     const ChunkKey key = chunk->key;
     freeChunk(static_cast<za::SizeT>(chunk - state.chunks.data()));
     makeChunk(key);
@@ -2162,6 +2245,36 @@ void burn(const glm::vec3& pos, const float radius)
     {
         (void)burnAt(pos, radius);
     }
+}
+
+int shotLine(const glm::vec3& from, const glm::vec3& to)
+{
+    const float len = glm::length(to - from);
+    if (state.chunks.empty() || len < 1.f)
+    {
+        return 0;
+    }
+    const glm::vec3 dir   = (to - from) / len;
+    const int       steps = za::min(static_cast<int>(len / 12.f), 512);
+    int             made  = 0;
+    for (int i = 0; i <= steps && made < GUST_MOST / 2; ++i)
+    {
+        const glm::vec3 p = from + dir * (static_cast<float>(i) * 12.f);
+        if (!nearMoss(p - glm::vec3{GUST_RADIUS}, p + glm::vec3{GUST_RADIUS}))
+        {
+            continue;
+        }
+        gusts.at[gusts.next] = glm::vec4{p, static_cast<float>(cl.time)};
+        gusts.next           = (gusts.next + 1) % GUST_MOST;
+        ++gusts.made;
+        ++made;
+    }
+    return made;
+}
+
+za::U32 gustsMade()
+{
+    return gusts.made;
 }
 
 // ---- savefx: the burns and cuts in a saved game ---------------------------------------------------------------------

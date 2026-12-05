@@ -1,0 +1,9 @@
+# amb_webs_slope_e1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title Cobwebs under a sloped ceiling: e1m1, looking up at a web on the sloped beam
+map e1m1
+god
+notarget
+cmd noclip
+cvar vr_amb_webs 2
+cmd setpos 466 -250 72 -19 128 0
+hint A cobweb up where the sloped beam meets the wall: both its top ends follow the slope and touch it (no gap, no end in the air). His second spot: setpos 465 -84 43 -20 116. Debug > Ambient > Cobwebs: Loose Ends marks any end off its surface.
