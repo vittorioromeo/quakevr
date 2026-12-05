@@ -209,11 +209,13 @@ constexpr float fallClearSpeed = 200.0f; // u/s down at least: a fall (a step of
 // fallstick: how much a live, knocked-down host (lying, or staggering on its feet: its ragdoll on the ground) holds by its
 // weight against a pull back out along a sword's point `e` in it, 0..1: the blade's way out's upward share (a stab in
 // steeply down, pulled back up: nearly all; in level: none, a pull along it drags him as before). VR_Embed_HoldThink's
-// slide: that share of his drift out with the hand isn't taken off the blade's slide out.
+// slide: that share of his drift out with the hand isn't taken off the blade's slide out. fallstick (6): only a host a
+// fall's stab took down (felledByFall): the other embeds (vr_embed_test 23's case 45) as before.
+bool felledByFall (const Ent h);
 float weightHolds (const Ent e, const Ent h)
 {
 	QCPP_VM ();
-	if (E (h)->health <= 0.0f || E (h)->vr_knockdown == 0.0f || E (e)->vr_stick_embed != G->TRUE_)
+	if (!felledByFall (h) || E (h)->health <= 0.0f || E (h)->vr_knockdown == 0.0f || E (e)->vr_stick_embed != G->TRUE_)
 		return 0.0f;
 	return qbi::max_ (0.0f, qbi::min_ (1.0f, -E (e)->vr_stick_dir.z));
 }
@@ -302,6 +304,20 @@ bool collapsing (const Ent h)
 	for (const Collapse& c : collapses)
 	{
 		if (c.host == h.ofs () && G->time < c.until)
+			return true;
+	}
+	return false;
+}
+
+// fallstick (6): `h` was taken down by a fall's stab (this map: its collapse began by now), its window over or not:
+// his weight holds against the pull back out (weightHolds). Forgotten once 8 later collapses took its slot.
+bool felledByFall (const Ent h)
+{
+	QCPP_VM ();
+	const float window = qbi::max_ (0.0f, qvr::vr_embed_fall_collapse_time.value);
+	for (const Collapse& c : collapses)
+	{
+		if (c.host == h.ofs () && c.until - window <= G->time)
 			return true;
 	}
 	return false;
