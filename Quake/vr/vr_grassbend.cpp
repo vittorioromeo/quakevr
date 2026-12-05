@@ -75,7 +75,8 @@ struct FrameTexel
 
 struct MapState
 {
-    za::Vector<Packed>               texels; // SIZE * SIZE, row-major (y rows), allocated on first use
+    za::Vector<Packed> texels; // SIZE * SIZE, row-major (y rows), allocated on first use
+    za::Vector<Packed> upload; // an upload's rectangle packed tight (uploadRect; kept: no allocation a frame)
     za::Array<za::U8, TILES * TILES> dirty{};
     GLuint                           tex{0};
     glm::ivec2                       centre{0};
@@ -172,17 +173,21 @@ void uploadRect(const int x0, const int y0, const int w, const int h)
     // so the upload never lands on another unit's texture, e.g. the shadow atlas the grass binds on unit 4)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, map.tex);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, SIZE);
-    glTexSubImage2D(GL_TEXTURE_2D,
-                    0,
-                    x0,
-                    y0,
-                    w,
-                    h,
-                    GL_RGBA_INTEGER,
-                    GL_UNSIGNED_INT,
-                    &map.texels[static_cast<za::SizeT>(y0) * SIZE + static_cast<za::SizeT>(x0)]);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    // The rectangle packed tight first (flatprof 2026-12-05): sent straight from the map's rows with
+    // GL_UNPACK_ROW_LENGTH, the driver took 0.2-0.3 ms a call (NVIDIA, this integer format; two calls a frame with
+    // your hands in e1m3's grass: 0.2-0.6 ms of CPU a frame); packed, 0.004 ms.
+    const za::SizeT rowLen = static_cast<za::SizeT>(w);
+    map.upload.resize(rowLen * static_cast<za::SizeT>(h));
+    for (int y = 0; y < h; ++y)
+    {
+        const Packed* from = &map.texels[static_cast<za::SizeT>(y0 + y) * SIZE + static_cast<za::SizeT>(x0)];
+        Packed*       to   = &map.upload[static_cast<za::SizeT>(y) * rowLen];
+        for (za::SizeT x = 0; x < rowLen; ++x)
+        {
+            to[x] = from[x];
+        }
+    }
+    glTexSubImage2D(GL_TEXTURE_2D, 0, x0, y0, w, h, GL_RGBA_INTEGER, GL_UNSIGNED_INT, map.upload.data());
     ++map.stats.uploadCalls;
     map.stats.uploadBytes += static_cast<za::U32>(w * h) * static_cast<za::U32>(sizeof(Packed));
 }
@@ -540,6 +545,7 @@ void release()
         map.tex = 0;
     }
     map.texels  = za::Vector<Packed>{};
+    map.upload  = za::Vector<Packed>{};
     map.frame   = {};
     map.centred = false;
     for (za::U8& d : map.dirty)
