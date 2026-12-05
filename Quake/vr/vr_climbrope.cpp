@@ -292,7 +292,9 @@ int             chainStuck        = 0;    // seat-shared: the server's ropes'
 int             chainBunched      = 0;    // seat-shared: the server's ropes'
 constexpr float chainBunchedShare = 0.8f; // of its rest a chain's piece is bunched under, at a frame's end
 constexpr float pivotSnapMost     = 6.f;  // (chainbunch2) units a new edge may move his lowest hand's place, at most
-constexpr float wrapPullSpeed = 240.f;    // (chainbunch2) units/s his bob is pulled onto a nearer edge's swing, at most
+constexpr float wrapPullSpeed   = 240.f;  // (chainbunch2) units/s his bob is pulled onto a nearer edge's swing, at most
+constexpr float unwrapPullSpeed = 120.f; // (ropebunch) units/s a bend swung clear moves onto the straight line, at most
+constexpr float unwrapEaseBend  = 60.f;  // (ropebunch) degrees off straight a bend swung clear is eased within, at most
 
 // The players' hands as last seen (their speed: the move since), [client][0 off, 1 main].
 struct HandSeen
@@ -1819,6 +1821,27 @@ void layRider(Rope& r, float h)
                 pivot = wasAt;
             }
         }
+        if (!blocked && !bunch2Off && was)
+        {
+            // (ropebunch, his note 2026-12-05: vrstart's tower rope "bounced off the tower") Swung clear of the brace
+            // it bent round, the line went straight at once: his holds re-laid 16 units away in a frame (a 1100 units/s
+            // snap), the pieces at his hands stretched 6.7 times their rest (also when no edge was found for a line
+            // still through the brace and the old one no longer saw his bob). The bend eased onto the straight line
+            // (unwrapPullSpeed), the rope straightening over a few frames, then let go. Only a mild bend (under
+            // unwrapEaseBend degrees off straight): a line folded back on itself round a point in the air laid the links
+            // either side of it onto each other (vr_chain_ride_test seed 1: 0.22 of a rest apart); that one goes at once.
+            const glm::vec3 seg = aim - r.top;
+            const float     k = za::clamp(glm::dot(wasAt - r.top, seg) / za::max(glm::dot(seg, seg), 1e-3f), 0.f, 1.f);
+            const glm::vec3 off = r.top + seg * k - wasAt;
+            const glm::vec3 up = r.top - wasAt, down = aim - wasAt;
+            const bool mild = glm::length(up) > 1e-3f && glm::length(down) > 1e-3f &&
+                              glm::dot(glm::normalize(up), glm::normalize(down)) < -za::cos(glm::radians(unwrapEaseBend));
+            if (const float dist = glm::length(off); mild && dist > 1.f)
+            {
+                pivot   = wasAt + off * za::min(1.f, unwrapPullSpeed * h / dist);
+                blocked = true;
+            }
+        }
     }
     if (blocked)
     {
@@ -2229,8 +2252,11 @@ void step(Rope& r, float dt)
         // held within looseLengthShare of its rest, longer or shorter (no speed from it).
         verlet::limitPieces(r.p.data(), r.prev.data(), r.pinned.data(), n, r.rest.data(), looseLengthShare, looseLengthRounds);
     }
-    else if (pr.chain && !pr.pole && !chainGapOff)
+    else if ((pr.chain || !bunch2Off) && !pr.pole && !chainGapOff)
     {
+        // (ropebunch, his note 2026-12-05: "Ropes now bunch up as well", vrstart's tower rope bounced off the tower)
+        // A rope's pieces the same as a chain's (and keepSpacing below): it had none of this, so a swing into the
+        // tower left pieces at 0.2 of their rest (down to 0.01), its braid squashed; `vr_rope_slam_test off`: not.
         // (chainbunch, his VR note 2026-12-04: the demo's chain thrown onto the ledge above "some of the chain links get
         // closer to each other and get stuck in that position") A hung chain's links don't go into each other: dropped
         // in a heap on a floor its pieces stayed bunched (holdLengths only pulls, friction held them). Each piece kept
@@ -2247,11 +2273,11 @@ void step(Rope& r, float dt)
     {
         r.p[0] = r.top;
     }
-    if (pr.chain && !pr.pole && !r.loose && !chainGapOff && !rideSlackKept)
+    if ((pr.chain || !bunch2Off) && !pr.pole && !r.loose && !chainGapOff && !rideSlackKept)
     {
         keepSpacing(r);
     }
-    if (pr.chain && !pr.pole && !r.loose)
+    if (!pr.pole && !r.loose) // (ropebunch: ropes counted too)
     {
         // (chainbunch2) The check that would catch it again: a piece still bunched at the frame's end, counted
         // (vr_rope_info's rope_gap line; the slam test's verdict reads it).
@@ -9663,9 +9689,10 @@ void init()
     Cmd_AddCommand("vr_rope_wall_test", wallTest_f);
     Cmd_AddCommand("vr_chain_gap_test", chainGapTest_f);
     Cmd_AddCommand("vr_rope_cut_test", cutTest_f);
-    Cmd_AddCommand("vr_rope_touch_test", touchTest_f); // (ropephys)
-    Cmd_AddCommand("vr_chain_ride_test", rideTest_f);  // (ropecut2)
-    Cmd_AddCommand("vr_chain_slam_test", slamTest_f);  // (chainbunch2)
+    Cmd_AddCommand("vr_rope_touch_test", touchTest_f);   // (ropephys)
+    Cmd_AddCommand("vr_chain_ride_test", rideTest_f);    // (ropecut2)
+    Cmd_AddCommand("vr_chain_slam_test", slamTest_f);    // (chainbunch2)
+    Cmd_AddCommand("vr_rope_slam_test", ropeSlamTest_f); // (ropebunch)
 }
 
 void clientFrame()

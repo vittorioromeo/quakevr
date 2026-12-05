@@ -1925,6 +1925,11 @@ za::Vector<Item> pageDebugTests()
                   "came; let go, its links settle evenly spaced (95-105%). Seed 1 is the take of his note, others vary "
                   "the grab and pump the swing. `off`: as before the fix. `vr_rope_info` prints the bunched-link "
                   "counter. Ends on a `vr_chain_slam_test: N passed, M failed` line."),
+        command("Test Slamming the Tower Rope Into the Tower (vrstart, VR)", "vr_rope_slam_test 1")
+            .help("vr_rope_slam_test [seed] [off] [trace] (VR, map vrstart): the same run, hold and let go on the "
+                  "wooden tower's rope, run at the tower's legs and braces. Held, the rope's pieces stay at least 85% "
+                  "of their spacing and you're never snapped faster than you came; let go, they settle evenly spaced. "
+                  "`off`: as before the fix. Ends on a `vr_rope_slam_test: N passed, M failed` line."),
         toggle("Chains Bend Round Edges", vr_rope_wrap)
             .help("vr_rope_wrap: a climber's rope or chain bends round the world's edge between its top and him (a hole's rim, "
                   "a ledge's lip) and he swings round it. Off: it hangs straight from its top to his hands, through the edge."),
