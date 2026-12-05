@@ -1151,7 +1151,7 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
 }
 
 // vr_agarms_lod: the views the armed humanoids are seen from this frame (the current seat's: r_refdef, the last drawn;
-// in splitscreen each other seat's as it left it: its arms are posed once for every seat, vr_agarms_seat_share, so the
+// in splitscreen each other seat's as it left it: its arms are posed once for every seat (seat-shared), so the
 // nearest seat's view decides how often, and any seat's view whether it is in view), made once a frame.
 struct LodView
 {

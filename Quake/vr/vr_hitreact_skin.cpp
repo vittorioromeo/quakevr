@@ -43,7 +43,7 @@
 #include "vr_weaponstudio.hpp" // (its hold preview: the arms solve's notes, read-only)
 #include "vr_held.hpp"         // (the dazzle shield's head clearance: a weapon model's triangles)
 #include "vr_tracy.h"
-#include "vr_seat.hpp" // (vr_agarms_seat_share: the seat that posed it)
+#include "vr_seat.hpp" // (the seat that posed a shared arm pose)
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
@@ -1008,7 +1008,7 @@ void relinkSkinnedEnd(SkinWork& w)
     }
     if (w.share)
     {
-        // (vr_agarms_seat_share: the other seats drawing it from the same inputs this frame place its weapons so)
+        // (seat-shared arm poses: the other seats drawing it from the same inputs this frame place its weapons so)
         ArmShared& sh = armShared[&s - armPoses.slots];
         sh.frame      = host_framecount;
         sh.seat       = seat::current().index;
@@ -1088,9 +1088,8 @@ unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int p
 bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig)
 {
     ArmShared& sh = armShared[&s - armPoses.slots];
-    if (vr_agarms_seat_share.value == 0.f || sh.frame != host_framecount || sh.seat == seat::current().index ||
-        posestudio::active() || rigstudio::wantsNotes() || weaponstudio::wantsNotes() || poselive::recording(s.ent) ||
-        vr_agrunt_ik_debug.value >= 2.f)
+    if (sh.frame != host_framecount || sh.seat == seat::current().index || posestudio::active() || rigstudio::wantsNotes() ||
+        weaponstudio::wantsNotes() || poselive::recording(s.ent) || vr_agrunt_ik_debug.value >= 2.f)
     {
         return false;
     }
