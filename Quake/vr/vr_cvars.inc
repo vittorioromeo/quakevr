@@ -2986,7 +2986,8 @@ QVR_CVAR(vr_grass_grout_show, "0", CVAR_NONE)            // Debug > Grass: Grout
 QVR_CVAR(vr_grass_marks_file, "grass_textures.txt", CVAR_NONE) // the texture marks file in quakevr/ (Debug > Grass; tests use their own)
 QVR_CVAR(vr_grass_mark_kind, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's mark (0 auto, 1 grass, 2 grout, 3 never); set: its mark changed and saved
 QVR_CVAR(vr_grass_mark_band, "0.3", CVAR_NONE)               // Debug > Grass: the aimed texture's height band (0 deepest .. 1 the surface) counted as grout or growing grass
-QVR_CVAR(vr_grass_mark_density, "1", CVAR_NONE)              // Debug > Grass: the aimed texture's density, times
+QVR_CVAR(vr_grass_mark_low, "0", CVAR_NONE)                 // Debug > Grass > Texture Marks: a Grass mark's band floor (turf only on texels between this and the band)
+QVR_CVAR(vr_grass_mark_density, "1", CVAR_NONE)             // Debug > Grass: the aimed texture's density, times
 QVR_CVAR(vr_grass_mark_height, "1", CVAR_NONE)               // Debug > Grass: the aimed texture's blade height, times
 QVR_CVAR(vr_grass_mask_show, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's grout mask shown in the world (dots on its line texels round where you aim)
 QVR_CVAR(vr_positional_damage, "1", CVAR_ARCHIVE | QVR_RULE)

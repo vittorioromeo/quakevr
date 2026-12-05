@@ -654,6 +654,7 @@ vr_relit_maps|1|Graphics|Relit Maps|Advanced Settings > Graphics > Relit Maps
 vr_gamma|1|Graphics|Headset Gamma|Advanced Settings > Graphics > Headset Gamma
 vr_contrast|1|Graphics|Headset Contrast|Advanced Settings > Graphics > Headset Contrast
 vr_menu_grass|1|Graphics|Grass|Advanced Settings > Graphics > Grass
+vr_grass_grout|1|Graphics|Grout Weeds|Advanced Settings > Graphics > Grout Weeds
 vr_grass_density|1|Graphics|Grass Density|Advanced Settings > Graphics > Grass Density
 vr_grass_distance|1|Graphics|Grass Distance|Advanced Settings > Graphics > Grass Distance
 vr_grass_height|1|Graphics|Grass Height|Advanced Settings > Graphics > Grass Height
@@ -5605,6 +5606,7 @@ vr_embed_move_twohand|2|Tunables|Moving: Two Hands|Advanced Settings > Debug > T
 vr_melee_body_speed|2|Tunables|Melee: Body Speed, To Hit|Advanced Settings > Debug > Tunables > Melee: Body Speed, To Hit
 vr_melee_body_damage|2|Tunables|Melee: Body Speed, Damage|Advanced Settings > Debug > Tunables > Melee: Body Speed, Damage
 vr_melee_body_min_part|2|Tunables|Melee: Body Speed, Blade Part|Advanced Settings > Debug > Tunables > Melee: Body Speed, Blade Part
+vr_melee_momentum_floor|2|Tunables|Melee: Momentum Strikes From|Advanced Settings > Debug > Tunables > Melee: Momentum Strikes From
 vr_embed_move_sword_force|2|Tunables|Moving: Sword's Force|Advanced Settings > Debug > Tunables > Moving: Sword's Force
 vr_embed_move_sword_force_deep|2|Tunables|Moving: Sword's Force, Deep|Advanced Settings > Debug > Tunables > Moving: Sword's Force, Deep
 vr_embed_move_give|2|Tunables|Moving: Stance Gives Way|Advanced Settings > Debug > Tunables > Moving: Stance Gives Way
@@ -5972,6 +5974,11 @@ vr_grass_bend_prop|2|Tunables|Bend: Props/Ragdolls|Advanced Settings > Debug > T
 vr_grass_bend_projectile|2|Tunables|Bend: Projectiles|Advanced Settings > Debug > Tunables > Bend: Projectiles
 vr_grass_recover|2|Tunables|Bend: Recovery Time|Advanced Settings > Debug > Tunables > Bend: Recovery Time
 vr_grass_spring|2|Tunables|Bend: Springiness|Advanced Settings > Debug > Tunables > Bend: Springiness
+vr_grass_bend_root|2|Tunables|Bend: From the Root|Advanced Settings > Debug > Tunables > Bend: From the Root
+vr_grass_crush|2|Tunables|Crush: Flatness|Advanced Settings > Debug > Tunables > Crush: Flatness
+vr_grass_crush_radius|2|Tunables|Crush: Radius|Advanced Settings > Debug > Tunables > Crush: Radius
+vr_grass_crush_distance|2|Tunables|Crush: Distance|Advanced Settings > Debug > Tunables > Crush: Distance
+vr_grass_crush_slots|2|Tunables|Crush: Slots|Advanced Settings > Debug > Tunables > Crush: Slots
 vr_grass_blast|2|Tunables|Blast: Strength|Advanced Settings > Debug > Tunables > Blast: Strength
 vr_grass_blast_radius|2|Tunables|Blast: Radius|Advanced Settings > Debug > Tunables > Blast: Radius
 vr_grass_blast_time|2|Tunables|Blast: Time|Advanced Settings > Debug > Tunables > Blast: Time
@@ -5990,6 +5997,12 @@ vr_grass_root|2|Tunables|Colour: Root Brightness|Advanced Settings > Debug > Tun
 vr_grass_floor_mix|2|Tunables|Colour: Floor's Own Colour|Advanced Settings > Debug > Tunables > Colour: Floor's Own Colour
 vr_grass_mottle|2|Tunables|Texture: Mottling|Advanced Settings > Debug > Tunables > Texture: Mottling
 vr_grass_speckle|2|Tunables|Texture: Dark Specks|Advanced Settings > Debug > Tunables > Texture: Dark Specks
+vr_grass_grout_density|2|Tunables|Grout: Density|Advanced Settings > Debug > Tunables > Grout: Density
+vr_grass_grout_height|2|Tunables|Grout: Height|Advanced Settings > Debug > Tunables > Grout: Height
+vr_grass_grout_width|2|Tunables|Grout: Width|Advanced Settings > Debug > Tunables > Grout: Width
+vr_grass_grout_band|2|Tunables|Grout: Band|Advanced Settings > Debug > Tunables > Grout: Band
+vr_grass_grout_cross|2|Tunables|Grout: At Crossings|Advanced Settings > Debug > Tunables > Grout: At Crossings
+vr_grass_grout_auto|2|Tunables|Grout: Auto Score|Advanced Settings > Debug > Tunables > Grout: Auto Score
 vr_grass_texel|2|Tunables|Texture: Pixel Size|Advanced Settings > Debug > Tunables > Texture: Pixel Size
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
@@ -6174,6 +6187,21 @@ vr_temporal_debug|2|Debug - Views|Show Motion Vectors|Advanced Settings > Debug 
 vr_parallax_debug|2|Debug - Views|Show Parallax Depth|Advanced Settings > Debug > Views > Show Parallax Depth
 r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views > Show Entity Boxes
 |2|Debug - Views|Reset This Page|Advanced Settings > Debug > Views > Reset This Page
+@page|2|Debug - Grass||Advanced Settings > Debug > Grass
+|2|Debug - Grass|Grass: Info|Advanced Settings > Debug > Grass > Grass: Info
+|2|Debug - Grass|Grass: Go to Grass|Advanced Settings > Debug > Grass > Grass: Go to Grass
+|2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
+|2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds
+vr_grass_grout_show|2|Debug - Grass|Grass: Grout Mask|Advanced Settings > Debug > Grass > Grass: Grout Mask
+|2|Debug - Grass|Grass: Blast Ring|Advanced Settings > Debug > Grass > Grass: Blast Ring
+|2|Debug - Grass|Grass: Walker Crossing|Advanced Settings > Debug > Grass > Grass: Walker Crossing
+|2|Debug - Grass|Grass: Bend Trace|Advanced Settings > Debug > Grass > Grass: Bend Trace
+|2|Debug - Grass|Grass: Lift Trace (Jump)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Jump)
+|2|Debug - Grass|Grass: Lift Trace (Crate)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Crate)
+|2|Debug - Grass|Grass: Walk-Away Trace|Advanced Settings > Debug > Grass > Grass: Walk-Away Trace
+|2|Debug - Grass|Grass: GPU Probe|Advanced Settings > Debug > Grass > Grass: GPU Probe
+|2|Debug - Grass|Grass Test|Advanced Settings > Debug > Grass > Grass Test
+|2|Debug - Grass|Reset This Page|Advanced Settings > Debug > Grass > Reset This Page
 @page|2|Debug - Logging||Advanced Settings > Debug > Logging
 developer|2|Debug - Logging|Developer Messages|Advanced Settings > Debug > Logging > Developer Messages
 vr_gore_sound_debug|2|Debug - Logging|Gore Sounds|Advanced Settings > Debug > Logging > Gore Sounds
@@ -6204,13 +6232,6 @@ vr_foreign_configs|2|Debug - Logging|Other Ports' Startup Configs|Advanced Setti
 vr_wounds_debug|2|Debug - Logging|Wounds|Advanced Settings > Debug > Logging > Wounds
 vr_drips_debug|2|Debug - Logging|Water Drips|Advanced Settings > Debug > Logging > Water Drips
 |2|Debug - Logging|Water Drips: Soak Everything Near|Advanced Settings > Debug > Logging > Water Drips: Soak Everything Near
-|2|Debug - Logging|Grass: Info|Advanced Settings > Debug > Logging > Grass: Info
-|2|Debug - Logging|Grass: Go to Grass|Advanced Settings > Debug > Logging > Grass: Go to Grass
-|2|Debug - Logging|Grass: Go to Kelp|Advanced Settings > Debug > Logging > Grass: Go to Kelp
-|2|Debug - Logging|Grass: Blast Ring|Advanced Settings > Debug > Logging > Grass: Blast Ring
-|2|Debug - Logging|Grass: Walker Crossing|Advanced Settings > Debug > Logging > Grass: Walker Crossing
-|2|Debug - Logging|Grass: GPU Probe|Advanced Settings > Debug > Logging > Grass: GPU Probe
-|2|Debug - Logging|Grass Test|Advanced Settings > Debug > Logging > Grass Test
 vr_debug_grasp|2|Debug - Logging|Grasp|Advanced Settings > Debug > Logging > Grasp
 vr_debug_collect_fx|2|Debug - Logging|Put-Away Transition|Advanced Settings > Debug > Logging > Put-Away Transition
 |2|Debug - Logging|Check Last Pose|Advanced Settings > Debug > Logging > Check Last Pose
@@ -7513,6 +7534,8 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Chain Down a Hole (e4m1)|Advanced Settings > Debug > Tests > Test a Chain Down a Hole (e4m1)
 |2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
 |2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
+|2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
+|2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
@@ -7546,6 +7569,8 @@ vr_hull_async|2|Debug - Tests|New Monster Sizes in Play|Advanced Settings > Debu
 vr_hull_defer|2|Debug - Tests|Monster Hitbox Builds|Advanced Settings > Debug > Tests > Monster Hitbox Builds
 vr_load_panel_shot|2|Debug - Tests|Save the Loading Panel|Advanced Settings > Debug > Tests > Save the Loading Panel
 |2|Debug - Tests|The Gates In This Map|Advanced Settings > Debug > Tests > The Gates In This Map
+|2|Debug - Tests|Check The Monsters|Advanced Settings > Debug > Tests > Check The Monsters
+|2|Debug - Tests|Monster Step Test (this map)|Advanced Settings > Debug > Tests > Monster Step Test (this map)
 |2|Debug - Tests|Teleporter Test Map|Advanced Settings > Debug > Tests > Teleporter Test Map
 |2|Debug - Tests|To the Flush Gates|Advanced Settings > Debug > Tests > To the Flush Gates
 |2|Debug - Tests|To the Framed Gates|Advanced Settings > Debug > Tests > To the Framed Gates
@@ -10914,6 +10939,17 @@ vr_explosion_debris_light_radius|1|Explosion Debris|Glow Light Radius|Advanced S
 |2|Spawn Pickup Weapons|AD Death Guard's Sword|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Death Guard's Sword
 |2|Spawn Pickup Weapons|AD Hunter Ogre's Hammer|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Hunter Ogre's Hammer
 |2|Spawn Pickup Weapons|AD Hunter Ogre's Mace|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Hunter Ogre's Mace
+@page|2|Grass - Texture Marks||Advanced Settings > Debug > Grass > Texture Marks
+vr_grass_mark_kind|2|Grass - Texture Marks|Kind|Advanced Settings > Debug > Grass > Texture Marks > Kind
+vr_grass_mark_band|2|Grass - Texture Marks|Relief Band|Advanced Settings > Debug > Grass > Texture Marks > Relief Band
+vr_grass_mark_low|2|Grass - Texture Marks|Relief Band Floor (Grass)|Advanced Settings > Debug > Grass > Texture Marks > Relief Band Floor (Grass)
+vr_grass_mark_density|2|Grass - Texture Marks|Density|Advanced Settings > Debug > Grass > Texture Marks > Density
+vr_grass_mark_height|2|Grass - Texture Marks|Height|Advanced Settings > Debug > Grass > Texture Marks > Height
+vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug > Grass > Texture Marks > Grout Mask
+|2|Grass - Texture Marks|Back to Auto|Advanced Settings > Debug > Grass > Texture Marks > Back to Auto
+|2|Grass - Texture Marks|Reload the Marks File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Marks File
+|2|Grass - Texture Marks|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Texture Marks > Test Texture Marks (start)
+|2|Grass - Texture Marks|Reset This Page|Advanced Settings > Debug > Grass > Texture Marks > Reset This Page
 @page|2|Armour Studio||Advanced Settings > Debug > Tools > Armour Studio
 |2|Armour Studio|Open the ImGui Window (Flat Screen)|Advanced Settings > Debug > Tools > Armour Studio > Open the ImGui Window (Flat Screen)
 |2|Armour Studio|Start: the Kind Ahead|Advanced Settings > Debug > Tools > Armour Studio > Start: the Kind Ahead

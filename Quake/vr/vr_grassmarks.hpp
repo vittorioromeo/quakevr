@@ -24,6 +24,7 @@ struct TextureMark
 {
     Mark kind{Mark::Auto};
     float band{-1.f}; // the height band (0 deepest .. 1 the surface) counted as grout or growing grass (< 0: the default)
+    float low{0.f};   // Grass: the band's floor (turf only on texels between low and band; grassmarks)
     float density{1.f}; // times
     float height{1.f};  // times
 };
@@ -40,6 +41,7 @@ void reloadMarks();
 [[nodiscard]] const char* marksName();
 [[nodiscard]] const char* marksWritePath();
 [[nodiscard]] int         markCount();
+[[nodiscard]] const char* markNameAt(int i); // (the i-th marked texture's name, in the file's order; "" past the end)
 [[nodiscard]] const char* markKindName(Mark kind);
 
 // A texture's grout lines at its own resolution: each texel's height (0 deepest .. 255 the surface: the relief
