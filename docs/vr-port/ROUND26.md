@@ -25864,15 +25864,14 @@ y -48 at ~800-1000 units/s. (The replay itself can't re-grab in the mock: his ru
   bob ran through the world and the fresh edge search each step found a second edge 80 units lower, by his hands (pivot
   233 -> 314). (1) The bob was put onto the much shorter swing at once (36 units in a 1/144 s step) and Verlet took the
   move as speed (the 800 units/s cap): the throw back. (2) The search flipped between the two edges step to step, each
-  flip re-laying his holds 23 units away: him snapped back and forth (his 226/205/226/200). (3) riderBlocked's lever
-  ((radius - a) / (dLow - a)) grows without end for an edge by his hands. (4) The laid links' spacing pass (ropecut2) and
+  flip re-laying his holds 23 units away: him snapped back and forth (his 226/205/226/200). (3) The laid links' spacing pass (ropecut2) and
   the free part's (keepSpacing, ropecut3) only moved a point if the way was clear *from the bunched point too* and only
   along the line or the piece above: a point pushed onto a face (its traces start solid) or into a corner was never moved
   (laid pieces down to 0.04 of their rest while held; a free one stays so and the rope then sleeps).
 - **Fix** (vr_climbrope.cpp): (1) the pull onto a nearer edge's swing moves the bob without speed (its swing kept but for
   the outward part) and at most `wrapPullSpeed` (240 units/s); (2) an edge it lies over is kept while it still sees the top
   and where it aims, and a new edge that would move his lowest hand's place more than `pivotSnapMost` (6) keeps the old
-  edge that step; (3) the wall's lever capped at `riderLeverMost` (3); (4) `spreadTo`: a point too near the one above goes
+  edge that step; (3) `spreadTo`: a point too near the one above goes
   `want` from it the first clear way of: on along the line, along the piece above (the old two, from the point too), then
   down, level each way, up, needing only the way from the point above clear; the extra ways only for a piece under
   `chainBunchedShare` (0.8: a piece a little short against the world is left as before, not moved to and fro). Used by
@@ -25888,13 +25887,13 @@ y -48 at ~800-1000 units/s. (The replay itself can't re-grab in the mock: his ru
 - **Numbers**: off (= next) seeds 1-10: 7/10 pass, seeds 1, 4, 10 fail: push-back 1686 / 1284 / 1701 units/s (from
   380 / 354 / ~380 in), held pieces 0.042 / - / 0.040; long (`4 hold 8 pump 0.6`) 0.041 and 2121 units/s.
   Fix: seeds 1-10 10/10 at 72 Hz and 10/10 at `vr_fixed_frames_rate 120`, the long run 4/0; held pieces >= 0.900, push
-  back <= ~310 units/s (seed 1: 1679 -> 252). Spacing over time (0.5 s windows, min/max piece, min body vy):
+  back: his fastest held at most 304 units/s (seed 1: 1679 -> ~250). Spacing over time (0.5 s windows, min/max piece, min body vy):
   scratch/cb2_spacing_table.txt (off: 0.04 / 2.73 / -2120 at 5.0-5.5 s; fix: >= 0.90, >= -306). No graph image:
   matplotlib isn't installed.
-- **Other tests**: vr_chain_ride_test 60 s seeds 2 and 3 6/0 (shortest 0.900 / 0.902, laid closest 2.000), seed 1 5/1
-  (shortest 0.900, laid closest 1.687, but "8 holds taken (at least 10), 1 after a drop (at least 2)": its random ride
-  goes differently now that the edge is kept; next has 7/0); vr_rope_touch_test 26/0, vr_rope_cut_test 27/0,
-  rope_climb_test.sh all 17 plays pass, mp_ropes 7/2 (the known 7/2).
+- **Other tests**: vr_chain_ride_test 60 s seeds 1/2/3 7/0, 6/0, 6/0 (as next; shortest 0.877 / 0.900 / 0.902, laid
+  closest 1.618 / 2.000 / 2.000); vr_rope_touch_test 26/0, vr_rope_cut_test 27/0, rope_climb_test.sh all 17 plays pass,
+  mp_ropes 7/2 (the known 7/2). (A cap of riderBlocked's lever at 3, tried first, cost ride seed 1 its holds, 5/1:
+  bisected and dropped; the slam fix doesn't need it.)
 - **Open**: the post-release "bunched for good" wasn't reproduced in the mock (the settle always passed, on next too):
   the fix targets the paths that can leave it (a point whose traces start solid never moved); the counter will show it if
   it comes back in his play. Seed 1's catch still re-lays his holds once when the lower edge takes over (a 23-unit
