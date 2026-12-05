@@ -14,6 +14,7 @@
 # Session: Flat-screen
 Flat-screen: Options > HUD > Visor Panel Size: drag it from 0.5 to 2; the visor panels grow and shrink, each staying in its own corner/edge. {tags:flatscreen} {test:flat_visor_boot}
 Flat-screen or VR: Load the scene and look over the lava pit: each rising ember now flickers and twinkles on its own (dips and brief bright pops, like hot sparks), not a steady glow. Try Debug > Tunables > Graphics > Ambient > Embers > Flicker Off/On, Flicker: Rate (how fast) and Flicker: Depth (how far it swings) and say which values you like; smoke, blood and steam must look as before. {tags:vr,flatscreen} {test:ambfx_embers_e1m7}
+VR: Flick-spin the heavy revolver: the fingers ease open around it (index stays on the trigger) and close back on the grip as it comes home or is caught (tweak Debug > Tunables > Weapons > Revolver Spin > Hand Opens / Open Finger Curl / Hand Blend Time) {tags:vr,weapons} {test:revolver_spin}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
