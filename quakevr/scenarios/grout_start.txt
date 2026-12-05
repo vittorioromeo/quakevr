@@ -1,0 +1,7 @@
+title Grout weeds in start's tiled and brick floors: look closely at the grout lines
+map start
+start 577 591 -8 90
+god
+cvar vr_grass 1
+cvar vr_grass_grout 1
+hint Look down and around the floor: now and then a few thin, short weeds in the dark lines between the bricks and tiles, never on a tile's face. Debug > Grass: Grout Mask shows the lines they grow on (magenta).

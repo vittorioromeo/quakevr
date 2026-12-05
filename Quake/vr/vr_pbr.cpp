@@ -762,6 +762,11 @@ void noteHash(za::U64 key, const char (&hex)[65])
 {
     ZA_MEMCPY(session.sourceHashes[key].hex, hex, sizeof(hex));
 }
+
+void contentHash(const unsigned char* data, const bool indexed, const int w, const int h, char (&hex)[65])
+{
+    sourceHash(data, indexed ? SRC_INDEXED : SRC_RGBA, w, h, hex);
+}
 } // namespace qvr::pbr
 
 extern "C" void VR_PBRExternal(gltexture_t* base, const char* normal, char* path, za::SizeT size)

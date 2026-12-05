@@ -927,6 +927,11 @@ int aaRowsState()
 [[nodiscard]] za::Vector<Item> grassDetailRows()
 {
     return {
+        // (grassgrout3: next to Grass, his "smaller, thinner, and less frequent grass blades popping out from grout
+        // lines" in tiled and brick floors; Low as shipped on PC, Off on the Quest)
+        cycle("Grout Weeds", vr_grass_grout, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("Now and then a few thin weeds in the grout lines of tiled and brick floors (with Grass on). Low as "
+                  "shipped; Off on the Quest."),
         slider("Grass Density", vr_grass_density, 0.2f, 2.5f, 0.1f, "%.1f")
             .help("How densely grass blades cover grassy and mossy ground."),
         slider("Grass Distance", vr_grass_distance, 250.f, 2400.f, 50.f, "%.0f")

@@ -569,6 +569,12 @@ za::Vector<Item> pageDebugLogging()
             .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
         command("Grass: Go to Kelp", "vr_grass_goto water")
             .help("vr_grass_goto water: you stand on this map's first kelp under water, when it has some."),
+        command("Grass: Go to Grout Weeds", "vr_grass_goto grout")
+            .help("vr_grass_goto grout: you stand amid this map's most grout weeds (Advanced Settings > Graphics > Grass: "
+                  "Grout Weeds on), when it has tiled floors."),
+        toggle("Grass: Grout Mask", "vr_grass_grout_show")
+            .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you (built where "
+                  "you stand as you turn it on): the lines the grout weeds grow on. vr_grass_grout_mask prints them."),
         command("Grass: Blast Ring", "vr_grass_blast")
             .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
                   "reaches flattens outward and springs back (Advanced Settings > Graphics > Interactive Grass on)."),

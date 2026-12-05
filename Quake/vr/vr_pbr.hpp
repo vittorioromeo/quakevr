@@ -12,4 +12,7 @@ void init();
 [[nodiscard]] bool hashesWanted();
 void               hashRgba(const unsigned char* rgba, int w, int h, za::U64& key, char (&hex)[65]);
 void               noteHash(za::U64 key, const char (&hex)[65]);
+// A texture's content hash, as its relief companion is named by (textures/pbr/<first 32 digits>_norm): an 8-bit
+// texture's (`indexed`, the palette's colours) or an RGBA image's. Main thread (the palette; kept for the session).
+void contentHash(const unsigned char* data, bool indexed, int w, int h, char (&hex)[65]);
 } // namespace qvr::pbr

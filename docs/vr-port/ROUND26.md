@@ -23081,3 +23081,59 @@ the quicksave brought it back the same way.
   vr_grass_test 53/6 on origin/next, not from this work: the promoted grass tunables (0ec2f6284: vr_grass_crush 84->60,
   bend, spring, root) make its "nearly flat" and smoothness checks fail; with the old values it is 59/0.
 - Open: teleporters_test.sh chase still uses the setpos (with 3 to 8 seeded tries); it could walk through the same way.
+
+## grassgrout2: vr_grass_test on its own values, the walk-away trace (A's slot bug found and fixed), grout weeds WIP (branch agent/grassgrout, 2026-12-05)
+
+- **vr_grass_test with his tunables moving** (his words: "adjust or ignore the grass tests, I am still actively
+  tweaking all values"): the test sets the bend and crush values its limits were measured at (crush 84, bend 1.75,
+  bend_max 120, bend_player 36, spring 0.25, root 0.45) for its run and puts his back at its end (tunableSet /
+  tunableReset, as the clump step does). Its "lies flat" limits also follow vr_grass_crush (0.9 of it). 61/0.
+  The traces also print a "most spike" (a frame's move standing out from both neighbours': a stair step). It is
+  printed only; the test still checks the jolt. A crate landing back on a blade gives a 4 deg spike without any
+  stair step.
+- **vr_grass_walkaway [speed] [old]** (Debug > Grass: Walk-Away Trace; also a vr_grass_test step): a crate dropped
+  64 ahead; once its crush holds, you walk straight away from it (a setpos each frame, with the walker at your feet
+  leaving your wake). The blade's angle is traced against your distance. It found a real bug in grasscrush: on
+  e1m3 at 320 u/s the crush dropped from 57 deg to 0 in one frame at 744 u, with 64 emitters. Items and monsters on
+  bare floor near you are crushers too, and they took the 40 crusher slots. Fixes (vr_grass.cpp updateFrameUbo):
+  an emitter touching no grass chunk (nearGrass) is dropped; the crush fade ends by Grass Distance
+  (crushFadeSpan: no body is gathered past it); a body's own bend fades out with its crush (it stood up in a frame at
+  the gather edge). His crush 60: before (`old`): held to 950 u, then rose 52 deg in one frame. After: 60 deg to
+  640 u, 50 at 750, 19 at 830, 3 at 875, standing at 884 u; most rise in a frame 2.0 deg (fade 650 to 900 u with
+  Grass Distance 900, Crush: Distance 1000).
+- **Grout weeds**: the WIP is applied and builds (vr_grassmarks.{hpp,cpp}; the conflict with grassdense's dry-face
+  cap merged; the tunable rows' order fixed; insidePoly now tries both windings: with one, no grout weed passed). On
+  start: city1_4 (grid score 0.66), city4_7 (0.57) and wall9_8 (0.70) are Auto grout. 29.5k weeds (10.3k, 15.1k,
+  4.1k): likely too many, not yet looked at. vr_grass_info prints each texture's kind, why, score and mask. **Off by
+  default (vr_grass_grout 0) until finished.** Still to do: look at the weeds (density and placement close-ups, the
+  rotated/scaled case, the half-texel accuracy check), the Debug > Grass marking page, the shipped marks file and
+  the id1 seed marks, the marks' route into next, perf and per-map counts.
+
+## grassgrout3: grout weeds finished: on the grid's lines, thin and occasional, on at Low (branch agent/grassgrout, 2026-12-05)
+
+- **Placement**: a weed's texel comes from its face's texinfo (texel -> world by pointAtTexel, the inverse of
+  s = dot(p, vecs[0]) + vecs[0][3]; the mask at the texture's own size, wrapping). vr_grass_test checks it: every grout
+  blade's root, mapped back to texels, is within half a texel of a grout-line texel (start: 2927 blades, 0 off,
+  farthest 0.00 texels); 5 made-up faces rotated 0..90 deg, scaled 0.25..3 and offset map back to their texel (worst
+  0.0000). start's grout faces are all plain (0 rotated or scaled), so the rotated case is the made-up one.
+- **The mask** (vr_grassmarks.cpp makeGroutMask): it was mostly right, but with floating dashes (a tile's bevel, short
+  cracks, ticks inside bricks: wall9_8's tiles each had 4 bevel dashes). Now only lines meeting a line the other way
+  are kept (keepJoined: a run touching a perpendicular line, on it, past an end or one across). The grid score is
+  still counted with all of them (as calibrated on id1), times the joined share x2 (capped at 1). "twall" (id's tech
+  walls) is an excluded name (e1m1's twall2_5 scored 0.64).
+- **Look**: thinner and sparser: vr_grass_grout_width 2.4 -> 1.2 u, height 7 -> 6 u, density 0.07 -> 0.02, half the floor
+  bare (GROUT_BARE_CUT 0.38 -> 0.5). Counts at Low (vr_grass_grout 1): start 2927 blades on 222 faces (Medium 5.9k,
+  High ~10k; before: 29.5k at Medium); e1m1, e1m3, e2m1: 0 (no floor there qualifies unmarked: seed marks are the
+  next task). Build time on start the same (12.7 ms with or without). Perf: +2.9k instances on start (0 before:
+  start had 18 kelp), standing in them about 670 drawn, 3.4k triangles, ~9k samples an eye (e1m3's turf: 38k): not
+  timed exclusively.
+- **Default**: Grout Weeds Low on PC, Off on Quest (QVR_GRASS_GROUT_DEFAULT, as vr_grass's). Menu: Advanced Settings >
+  Graphics > Grass: "Grout Weeds" Off / Low / Medium / High, the row after Grass (density x 0.5 / 1 / 1.75).
+- **Debug** (Debug > Grass): Go to Grout Weeds (`vr_grass_goto grout`: amid the chunk with the most), Grout Mask
+  (`vr_grass_grout_show 1`: a magenta stub on every line texel within 160 u, built where you stand; the weeds stay),
+  `vr_grass_grout_mask [texture]` prints the masks as text rows (scratch/gg3_maskview.py lays them over id1's
+  textures). vr_grass_info prints the grout weeds' count.
+- **Tests**: vr_grass_test 80/0 (now e1m3, start, e1m7, e1m3: start's grout checks; the test runs at Grout Weeds Low,
+  density 0.02, auto 0.55, his put back after); vr_multiview_check 100/0; -glescompat -glesclipcontrol: start's weeds
+  drawn, no shader errors (no shader change). Checklist scene grout_start.
+- Open: the marking page, grass_textures.txt shipping and the id1 seed marks (brief grassgrout items 2 and 3).

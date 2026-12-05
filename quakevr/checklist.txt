@@ -20,6 +20,8 @@ Flat-screen or VR: Options > Display and Graphics: Grass is one row (Off, Low, M
 Flat-screen or VR: Advanced Settings > Graphics has a Grass section (Grass, Grass Density, Distance, Height, Wind, Interactive Grass); each changes the grass at once on a grassy floor. {tags:vr,flatscreen} {test:grass_e1m1}
 Flat-screen or VR: Stand still on grass until it lies flat under you, then jump on the spot: the grass you stood on springs back up over a second or two like the trail you leave walking, not all at once; the same when you pick a crate up off the grass or a gib on it is removed (Debug > Grass: Lift Trace (Crate) shows it). {tags:vr,flatscreen} {test:grass_e1m1}
 Flat-screen or VR: load your E3M2 quicksave from 2026-12-05 (the ogre half through the vault's teleporter), or use this scene. The ogre comes out whole on the exit pad in front of you, never half drawn on it, and every shot that hits it hurts it until it dies. Debug > Tests, "Check The Monsters" prints 0 flagged. {tags:vr,flatscreen,enemies} {test:ogre_gate_e3m2}
+VR: in e1m1's grass, kill a monster so its ragdoll lies on the grass, then walk away from it: the grass under it stays flattened until it fades out far away, never standing up all at once a few steps off {tags:vr} {test:grass_e1m1}
+VR: in start, look down at the brick and tile floors: now and then a few thin, short weeds stand in the dark grout lines (never on a tile's face), with long bare stretches; Advanced Settings > Graphics > Grass: Grout Weeds Off removes them, High shows more {tags:vr} {test:grout_start}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
