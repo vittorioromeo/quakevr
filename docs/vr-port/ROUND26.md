@@ -26985,8 +26985,9 @@ player's shadow goes beneath the prop."
   off/on runs differed only by noise.
 - **Tests:** propshadow_test.sh (new: the propshadow scene seen from behind, 4 eyeshots: your shadow darkens the crate,
   nothing brightens, without your shadow the setting changes nothing, as dark on the crate as on the floor) 5/0;
-  vr_multiview_check 108/0 (selfchecks PASS); gles_render 14/7 (the known "both drew" 4 + its 5th; and "textures 1 of
-  1260 differ" twice: the 2D scrap atlas's hash, not a shader); -glescompat: his save, 0 shader errors, the shadow on
+  vr_multiview_check 108/0 (selfchecks PASS); gles_render 15/6 after the merge (the known 5: "both drew" x4,
+  arrays' bound path; plus "textures: 1 of 1260 differ": the 2D scrap atlas's hash, PC vs ES, no shader in it; it
+  failed twice in the run before the merge, 14/7, so it comes and goes with the start-up's order); -glescompat: his save, 0 shader errors, the shadow on
   the crate; vr_rope_shadow_test 8/0; vr_shadow_layered_check runs; scenes propshadow, propshadow_busy (SCNRUN OK).
 - Pictures (worktree scratch/): ps_his_beforeafter.png (his save: behind and above you, then your own view; models
   off left, on right).
