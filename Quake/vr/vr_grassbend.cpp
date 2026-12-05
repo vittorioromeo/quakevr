@@ -128,6 +128,7 @@ void ensureTexture()
         return;
     }
     glGenTextures(1, &map.tex);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0); // (as uploadRect: unit 0 selected)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, map.tex);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32UI, SIZE, SIZE, 0, GL_RGBA_INTEGER, GL_UNSIGNED_INT, map.texels.data());
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -144,6 +145,9 @@ void uploadRect(const int x0, const int y0, const int w, const int h)
     {
         return;
     }
+    // (GL_BindNative skips a texture already bound there, unit and all: the null texture first makes it select unit 0,
+    // so the upload never lands on another unit's texture, e.g. the shadow atlas the grass binds on unit 4)
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, map.tex);
     glPixelStorei(GL_UNPACK_ROW_LENGTH, SIZE);
     glTexSubImage2D(GL_TEXTURE_2D,
