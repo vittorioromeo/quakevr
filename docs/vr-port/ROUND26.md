@@ -23421,3 +23421,72 @@ His approved design (brief grassv2, 2026-12-05): A) a bend map, B) streamed gene
   pull-out on the staggering (upright) grunt with the hilt overhead (that drops at once: the hand already at the arm's
   reach). The test's new pieces (crouchTo, the let-down hand, the step-in, Regrab, PullAcross, FallStand, the lift
   measure) are in and build; checks for 94/96/vr_embed_test 23/11 not rerun (only the test file changed).
+## grassstream: grass grown in chunks round you as you move, no whole-map cap; a bend-map push pile-up fixed (branch agent/grassstream, 2026-12-05)
+
+Phase B of the grassv2 design (streamed generation). Three steps plus a bend-map fix, each its own commit.
+- **Jittered grid** (vr_grass.cpp, indexFaces / growTufts / growChunk): each build indexes the eligible floor faces once:
+  their xy bounds, the chunks (256 u) they touch, a grid seed from the map's name, the texture's name and the face's
+  plane (coplanar faces share one grid, so a seam has no double row). A face's tufts sit on a world-aligned jittered grid
+  over xy, one cell per tuft (cell 1/sqrt(density / n.z): a slope keeps its tufts per unit of floor), each cell's point
+  hashed from the seed and the cell, kept if it is on the face and in the chunk. Everything after the point (water,
+  kelp patches, bare patches, colours, the tuft's blades) is as before. Grout weeds: the chunk's texels only (their range
+  from the chunk's corners through the texinfo). So a chunk grows alone exactly as in the whole map, on every machine.
+- **Streaming** (streamChunks): each frame (once, round the first eye) the chunks within Grass Distance + 128 u are grown
+  nearest first in all directions, a frame's growing kept to 1 ms (STREAM_BUDGET_MS; at least one chunk). Only the chunk
+  under the view grows at once (a teleport grows the rest over the next frames: at full density growing every chunk
+  within 256 u at once cost 12 ms). Chunks past the reach plus one more chunk (hysteresis) are freed. Each chunk has its own
+  GL buffer; the draw binds it per chunk (frustum and distance culled as before). A build's first frame grows every
+  chunk in reach.
+- **The whole map on the CPU** (growWhole, through growChunk): only for vr_grass_test (every blade checked),
+  vr_grass_goto's samples, vr_grass_info's counts and the Texture Marks page's blade count (once a build, on demand).
+  vrstart: 197 ms for 293k blades (debug only).
+- **No cap**: the 180k whole-map cap is gone (MAX_INSTANCES, capScale and the dry-seabed area count). Every map grows its
+  turf grid at Density / Spacing^2: vrstart and e1m1 both 0.00694 cells a sq u (the whole-map line, developer 1). Blades a
+  sq u of turf faces: e1m1 0.0137, vrstart 0.0058 (its turf faces are partly under water, kelp there, and greyer: fewer
+  tufts kept per cell, the content, not a cap). vrstart: 33k -> 293k blades in the whole map (land 21k -> 189k).
+- **Memory** (vrstart, running across it): at most 80 chunks, 159k blades, 9.7 MB of buffers kept (the whole map would
+  be 18 MB); the face index 2.1 MB. e1m1: at most 14 chunks, 0.6 MB; its index 0.03 MB.
+- **vr_grass_info** prints the streaming: chunks kept of those indexed, blades, MB, the most so far, grown / freed,
+  the last frame's grown / freed / waiting and ms, the most ms a frame and the slowest chunk.
+- **bendfix** (vr_grassbend.cpp combine): a frame's later shape was added onto a texel's value carried over from earlier
+  frames, so two still shapes over one texel refreshed together (a crate's footprint and push) added one of them again at
+  each 0.075 s refresh: the push grew a radian at a time to its most (8 rad). The crushed blade then lay flat on that
+  push as the crush faded and rose 10 deg a frame at the fade's end (vr_grass_test's walk-away failed on next: 79/3).
+  Now each texel's old value is set aside at the frame's first touch (a map of the touched texels) and the frame's
+  shapes summed apart. A crate's push now holds at 2.0. The test's "blade at the feet bends" read only the push of the
+  blade right under your middle, where the two feet's pushes cancel (the map held crush 1.0 there): it now reads the
+  blade's whole lean.
+- **Tests**: new **vr_grass_stream_test [map] [speed]** (Debug > Grass: Stream Test; default vrstart, 640 u/s, a step a
+  frame): it waits for the start's chunks, then runs end to end across the land grass. Grass within Grass Distance - 64
+  is there every frame (0 frames short); 280 chunks grown and 247 freed; at most 80 chunks (bound 144), 159k blades,
+  9.73 MB; the most a frame spent streaming 2.8 ms (limit 6: the 1 ms budget plus the slowest chunk, 2.8 ms, in
+  low-impact mode); every kept chunk's hash equal to the whole map's (65/65); a buffer per kept chunk with blades. 6/0;
+  the whole map's hash 929957d3903bb140 on both runs. vr_grass_test 82/0 (buffers checked per kept chunk; the whole map's
+  hash the same on the map's second load), vr_grass_marks_test 15/0, vr_multiview_check 100/0, tunables_test
+  39+20+3+15/0; -glescompat -glesclipcontrol: vrstart's grass drawn (13 chunks, 11k blades in view, 425k samples).
+- Open: frame times were not measured on a real clock (every run was in low-impact mode: his game was running; the
+  wall-clock gap between frames there was 37-125 ms of noise). A chunk is grown in one piece: the slowest, about 2.5-4 ms
+  in low-impact mode on vrstart, is the worst frame; splitting a chunk's growth over frames (by face) would cap it at the
+  budget if a real-clock run shows a hitch. Quest: 1 ms a frame at its CPU speed is about 1-2 chunks a second slower;
+  not run on the headset. Splitscreen: the chunks stream round the first seat's view only.
+## grasslight: the grass lit by a spot light only in its cone, and shadowed as the world (branch agent/grasslight, 2026-12-05)
+
+- **Cause:** grass_vertex_shader added every dynamic light as a point light (`(1 - d/r)^2`): the flashlight's spot (radius
+  about its range, at your lens) lit every blade round you, a halo, while the world and models lit only its cone.
+- **Fix:** each of the grass's 16 lights carries what the world gets from `VR_DlightShadow`: its spot cone
+  (`GrassDlightSpot`, gpulight_t `spot`, read with the world's SpotCone formula: 1 for a point light, so rockets, muzzle
+  flashes and explosions keep their round shape) and its shadow tile (`GrassDlightShadow`: xy origin, z size, w a spot's
+  spread; `GrassDlightColor.w` the share the shadow lets through while it fades). `GrassShadow` reads the dynamic lights'
+  `ShadowAtlas` (unit 4, bound by the grass draw: `lighting::shadowAtlasTexture()`) as vr_glsl_lighting.h does (a spot's
+  one tile as SpotShadowAt, six faces as ShadowOffset + ShadowFace), a 2x2 filter, the floor's normal for the offset.
+  Per vertex (5-9 a blade). The grass's own radial falloff is kept (its light units are its own).
+- **Found on the way:** vr_grassbend.cpp's upload bound its texture with GL_BindNative, which skips a cached bind and
+  the unit select with it: with unit 4 left active by the grass draw its glTexSubImage2D went to the atlas. It now binds
+  0 first (as vr_dlightmap.cpp's bindLightmap).
+- **Static light (brief item 2):** each tuft's lightmap is sampled at its own root on its own face (bilinear, as the floor
+  under it: sampleSurfaceLightmap), so no other floor's light reaches it; nothing changed. Open: the lightstyles are
+  frozen at build time (a switched or flickering light leaves the grass at the level it had then; a BACKLOG candidate).
+- **Tests:** vr_grass_test 82/0 plain, under vr_stereo_single 1 (multiview) and -glescompat. e1m3's dark grass (492
+  -1247, looking 35 down; scratch/grasslight_shots.sh + grasslight_compose.py), the light the torch adds (on minus off,
+  grey levels), before -> after: VR middle 30.3 -> 26.2, sides 10.7 -> 2.4; flat middle 31.7 -> 22.6, bottom corners
+  10.3 -> 2.4; a test point light (vr_test_dlights 1 250 40) unchanged (45.9 / 45.6). Checklist scene grass_torch_e1m3.

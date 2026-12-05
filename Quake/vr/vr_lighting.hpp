@@ -41,6 +41,10 @@ void dlightRig(const dlight_t* dl);
 // its key and death time, every frame it is kept.
 void dlightSpot(const dlight_t* dl, const glm::vec3& dir, float innerDegrees, float outerDegrees);
 
+// The dynamic lights' shadow atlas this frame (VR_DlightShadow's tiles; the world's ShadowAtlas, unit 4): the GL
+// texture, its 1x1 placeholder when none is made, 0 before the first frame (vr_grass.cpp: the blades' shadows).
+unsigned int shadowAtlasTexture();
+
 void init();
 
 // The baked light's own settings, one place for the world shader (r_framedata.lighttweak, .ambient),
