@@ -33,6 +33,8 @@ VR: cut the CUT ME rope with the axe, grab the loose piece near one end and lift
 VR: on vrropes hang one-handed under the TARZAN rope near its low (west) end and cut it on the far side of your hand: the part you hold falls from its anchor and carries you down with it (no rope frozen straight in the air); cutting behind you still gives the Tarzan swing. {tags:vr} {test:ropecut}
 Flat-screen: pick up the AD flamethrower (toolgun spawn or a pyro's drop) and hold the right mouse button: the view zooms in like the poison sprayer's, and letting go zooms back out; the other guns' right-click aim is unchanged. {tags:flatscreen,weapons} {test:flatzoom}
 Flat-screen or VR: in VR Start, swim under the pier's end to the lake floor south-east of it (around 217 -1526 -206) and look down and ahead: the sandy floor is whole, no black wedge or hole in it. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: Walk on vrfiringrange's metal floors (they lie over its grass terrain): no grass rustle there; step onto the grass outside and the rustles come back. {tags:vr,flatscreen} {test:grass_sound_firingrange}
+Flat-screen or VR: Set Grass Shadows to All Lights (Options > Display and Graphics, under Grass): the test lights, rockets and explosions over grass make the blades cast shadows onto the floor, walls and other blades, not only your flashlight. Judge the look and the fps against Flashlight; the radius, blades and lights cap are in Tunables (Grass Shadows: Radius, Blades, Lights). {tags:vr,flatscreen} {test:grass_shadows_lights_e1m3}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates

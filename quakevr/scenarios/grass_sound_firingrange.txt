@@ -1,0 +1,6 @@
+title Grass sounds only on grass: vrfiringrange's metal walkways and its turf
+map vrfiringrange
+god
+cvar vr_grass 1
+cvar vr_grass_sound 1
+hint Walk about the metal floors of the range (laid over the grass terrain): no rustle. Step off onto the grass outside: rustles as you walk through it, a soft crush if you jump and land on it.
