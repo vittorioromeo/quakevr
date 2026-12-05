@@ -13,6 +13,7 @@
 #include "gview/vr_reload.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
 #include "vr_mpwpnhands.h"
 #include "../vr/cvars/vr_cvars_mp.hpp"
 

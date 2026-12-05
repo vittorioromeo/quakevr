@@ -26546,3 +26546,63 @@ Risk review, by module (none: no effect on us; low: a change we reach but can't 
     vr_amb_fx, vr_flatplay, vr_flatmove, vr_armrun, vr_revspin2_test.inc).
 - **Files:** Quake/vr/external/zancle/ (README: commit, date, 205 files), vr_jobs.cpp (comment), vr_jobs_engine.cpp,
   vr_cvars.inc and cvars/vr_cvars_misc_j.hpp, vr_tracy.cpp.
+## beta9: 1.2.0-beta9 published (branch agent/beta9, 2026-12-05)
+
+His words (2026-12-05 night): "Once the fix for the WMR user is shipped, please cut a new beta quickly (minimal testing)
+so that the user can report. Still write up the proper patch notes, etc".
+- **Published:** https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta9, tag v1.2.0-beta9 on 3d50114da
+  (2026-12-05 19:10Z), "Quake VR: UNLEASHED 1.2.0-beta9", pre-release (Latest stays v1.1.0; master untouched, the branch
+  not pushed: -NoBranchPush). Assets: QuakeVR.zip 456 MB, QuakeVR-Setup.exe 68 MB, QuakeVR.apk 38 MB, latest.json,
+  SHA256SUMS.txt (as beta8). latest.json read back from the tag's feed and matched byte for byte; -SkipOnlineInstall.
+- **VERSION** 1.2.0-beta9. **Release APK** (release_apk.sh build on 3d50114da): 1.2.0-beta9, version code 1020009,
+  check_apk 31/0 (release signer checked against Android/release-cert.sha256). Network version 56.
+- **Notes:** beta9notes' "New in beta 9" kept; the Intel line's [PENDING ssbo16] dropped (ssbo16 confirmed: bindings
+  16/17 moved to 15/4), plus: a GPU with fewer storage buffers turns off hot barrel glow and enemy recolours instead of
+  stopping, and start-up on those chips takes a minute or two of shader compiles (his player's log: 100 s). The same in
+  PATCH_NOTES_1.2.md and the root RELEASE_NOTES_1.2.md (tag dropped). After beta9notes only ridedrop (a test fix) and
+  ssbo16 shipped. make_release.ps1 resolves a relative -Notes against the shell's folder (it named his checkout's file
+  in the dry run): pass it absolute.
+- **Release blocker fixed: the Quest release APK did not compile** (QVR_RELEASE; the PC's dev builds never see it):
+  - Tests since beta8 call the development-only tunables API (tunableIndex/tunableSet/tunableDefault: vr_amb_fx,
+    vr_amb_webs, vr_armrun, vr_flatmove, vr_flatplay, vr_revspin2_test, vr_armedgrunt_ragspring_test). A release now
+    has no-op inline stubs (vr_tunables_api.hpp: the pins do nothing; those tests are for a development build);
+    armrun's TestPin holds `const Tunable*`; vr_revspin's settle_min probe (assigns a tunable) is `#ifndef QVR_RELEASE`.
+  - Android compiles the game one file at a time (QVR_GAME_UNITY 0): five game files leaned on their unity group's
+    includes (vr_crates: decls/vr_ad.h; vr_foegrab_throw: decls/vr_wpnholster.h; vr_weaponutil: decls/vr_util.h;
+    vr_melee: glm geometric/trigonometric; vr_reload: console.h). Found with `cmake --build build-android-release -- -k 0`.
+  - Suggestion: a cheap release-flavour compile in the ship (the Android release build, or a QVR_RELEASE + one-file
+    game compile on the PC) would catch both kinds before the next beta.
+- **Tests (minimal, his words):** beta profile 12/0 (scenario_check 375 s, 0 flaky), 6.5 min; release-dist ThinLTO 0
+  warnings; installer self-tests, shipped cache, zip allowlist, smoke launch of the package: passed.
+- **ssbo16 low-limit start-up:** `-gllimits 16 9 4` (the floor) and `-gllimits 16 16` (Intel's): e1m1 starts, every
+  program compiles and links, `vr_gl_limits_audit: 170 programs, 0 over` both.
+
+## shiprel: the ship compiles the release flavour; make_release.ps1's paths are the repository's (branch agent/shiprel, 2026-12-05)
+
+His OK (2026-12-05, "Yes, do both") to beta9's two follow-ups.
+- **Release check in the ship:** beta9 found the Quest's release APK broken (tests calling the development-only tunables
+  API; five game files leaning on their unity group's includes), since no ship ever compiled a release. Now the kit's
+  `scratch/ship_any.sh` runs `scratch/ship_relcheck.sh <tree>` after the main build: the new preset **release-check**
+  (CMakePresets.json: release + QVR_RELEASE + QVR_NO_TESTS as release-dist and the release APK, no ThinLTO,
+  QVR_GAME_UNITY=0: every game file compiled on its own as Android does; engine unity as usual), Ninja + ccache in
+  build/win-release-check, target ironwail (compile and link). A failure prints the first errors and
+  "BUILD FAILED (release check ...)": not shipped (ship_task.sh's promote-revert retry sees it as a build failure).
+  A tree without the preset skips it ("relcheck: skipped"); QVR_RELCHECK=0 skips it (emergencies only).
+  `ship_any.sh --check-only <tree>`: the build and the release check of the tree as it is (no fetch, merge, stamp or
+  ship) for testing the ship's checks. Kit commit 1a06cf9 (local; .bak_shiprel copies of ship_any.sh and README.md).
+- **Cost:** a no-change ship +0-2 s (Ninja no-op); a one-file change +2-4 s; a commit touching a common header
+  recompiles its includers one at a time (at most the whole folder: 759 compiles took 24 s here, ccache warm); the
+  first run in a tree configures and builds the folder (shared ccache: mostly hits after the first tree).
+- **Proof** (scratch branches, local): vr_crates.cpp without `decls/vr_ad.h` -> `error: no member named
+  'AD_BreakKind'`, BUILD FAILED (release check), ship_any exit 1 (the dev build passed: unity); 05f5a295c reverted
+  (no release stubs) -> `vr_revspin2_test.inc: use of undeclared identifier 'tunableSet'`, exit 1; agent/shiprel
+  (origin/next + this) passes.
+- **Found on the way:** the one-file release compile failed on 14 game files with -Wunused-const-variable under /WX
+  (named constants only a file's tests use, unused with QVR_NO_TESTS; clang warns only for the main file's constants,
+  so the unity groups hid it; Android has no /WX). vr.cmake: QVR_NO_TESTS game files add -Wno-unused-const-variable.
+- **make_release.ps1 paths:** -Notes, -Apk (a file), -Textures, -EricwSource, -Assets, -TunablesCfg, -ReleaseDir and
+  an explicit -QuakeDir: a relative path is the repository's (..\.. from the script), not the shell's folder; each
+  given is printed resolved at start ("path: -Notes C:\...") and a missing one stops at once ("STOPPED (checks): -Notes:
+  no file ..."). QVR_QUAKE_DIR as before (missing: the smoke launch skipped). Tested `-Local -DryRun` from the kit's
+  folder: `-Notes docs\vr-port\PATCH_NOTES_1.2.md -Assets VERSION` resolved into the tree, the plan printed (exit 0);
+  a missing relative -Notes and -Apk stop with the resolved path.

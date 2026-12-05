@@ -86,6 +86,20 @@ void                            tunableSet(int id, const char* value); // (its d
 void                            tunableReset(int id);
 void                            tunablesResetAll();
 [[nodiscard]] cvar_t&           tunablesShowChangedCvar(); // vr_tunables_show_changed: only the ones off their defaults
+#else
+// A release build has no live tuning (its constants are folded in): the tests that pin a constant still compile, and
+// their pins do nothing (those tests are for a development build).
+[[nodiscard]] inline int tunableIndex(const char*)
+{
+    return -1;
+}
+[[nodiscard]] inline const char* tunableDefault(int)
+{
+    return "";
+}
+inline void tunableSet(int, const char*)
+{
+}
 #endif
 
 } // namespace qvr

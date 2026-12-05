@@ -558,9 +558,9 @@ struct TestCase
 // tired.
 struct TestPin
 {
-    cvar_t*     var;  // a setting's
-    Tunable*    tune; // or a tunable's (a shipped case takes its default instead)
-    const char* value;
+    cvar_t*        var;  // a setting's
+    const Tunable* tune; // or a tunable's (a shipped case takes its default instead)
+    const char*    value;
 };
 const TestPin testPins[] = {
     {nullptr, &vr_armrun_base, "0.5"},

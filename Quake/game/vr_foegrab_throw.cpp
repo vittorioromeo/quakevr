@@ -7,6 +7,7 @@
 #include "decls/vr_ad.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_grapple.h"
+#include "decls/vr_wpnholster.h"
 #include "gview/vr_foegrab_throw.h"
 #include "game_fields.h"
 #include "game_ent.h"

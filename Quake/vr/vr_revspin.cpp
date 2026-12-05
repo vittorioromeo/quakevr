@@ -988,6 +988,7 @@ void testFrame(const hands::State& s)
                           forwardReached(-355.f, -360.f) && !forwardReached(360.f, 365.f) &&
                           !forwardReached(-360.f, -365.f) && forwardReached(5.f, -5.f) && forwardReached(-5.f, 5.f),
                       "a tick as it comes round forward either way, none leaving home");
+#ifndef QVR_RELEASE // (a release's tunables are constants)
                 {
                     // (gemrev 2.12) Slowed to its last turn exactly forward with vr_revolver_twirl_settle_min 0: its
                     // target is where it is, a length of nothing had made its speed NaN.
@@ -1010,6 +1011,7 @@ void testFrame(const hands::State& s)
                     check(got.phase == Phase::Settle && got.length > 0.f && v == v && settleAngle(got, 0.f) == 720.f,
                           "a last turn already home (settle_min 0) is no NaN");
                 }
+#endif
                 Con_Printf(
                     "%s: the revolver in the main hand; its index fingertip at %.2f %.2f %.2f in the gun's frame "
                     "(the pivot: %g %g %g); flicking\n",
