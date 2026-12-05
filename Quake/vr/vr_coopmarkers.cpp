@@ -35,6 +35,7 @@
 #include "vr_hands.hpp"
 #include "vr_color.hpp"
 #include "vr_playercolour.hpp"
+#include "vr_hue.hpp"
 #include "vr_playerscheme.hpp"
 #include "vr_progs.hpp"
 #include "vr_seat.hpp"
@@ -149,13 +150,14 @@ const glm::vec3 slotColours[8]{{1.f, 0.45f, 0.4f},
                                {1.f, 0.7f, 0.35f},
                                {0.85f, 0.85f, 0.85f}};
 
-// splitmenu2: his Player Effects Hue (sent with his place), bright and a little pale to read on any wall; without it
-// his shirt's colour, as bright as it goes (a dark one readable); a grey one his slot's (slotColours).
+// splitmenu2, fxhsl: his Player Effects colour (hue, saturation and lightness, sent with his place), bright and a
+// little pale to read on any wall (playercolour::markerRgb); without it his shirt's colour, as bright as it goes (a
+// dark one readable); a grey one his slot's (slotColours).
 [[nodiscard]] glm::vec3 rgbOf(const int slot)
 {
-    if (const float h = playercolour::hueOfByte(cl.qvr_playerhue[slot] - 1); h >= 0.f)
+    if (playercolour::Colour c; playercolour::slotColour(slot, c))
     {
-        return glm::mix(qvr::hsv(h, 1.f, 1.f), glm::vec3{1.f}, 0.15f);
+        return playercolour::markerRgb(c);
     }
     const int   index = (cl.scores[slot].colors & 0xf0) + 8; // (sbar.c's Sbar_ColorForMap)
     const byte* p     = reinterpret_cast<const byte*>(&d_8to24table[index]);
@@ -614,7 +616,7 @@ void qvr::coopmarkers::frame()
     testFrame();
 }
 
-void qvr::coopmarkers::parse()
+void qvr::coopmarkers::parse(const bool withColour)
 {
     const int count = MSG_ReadByte();
     for (int i = 0; i < count; i++)
@@ -627,11 +629,17 @@ void qvr::coopmarkers::parse()
         }
         const int hue    = MSG_ReadByte(); // (splitmenu2: his hue, QVR_NET_VERSION 52)
         const int scheme = MSG_ReadByte(); // (nameicons: his control scheme, QVR_NET_VERSION 55)
+        // (fxhsl: his saturation and lightness, QVR_SVC_PLAYERPOS2, QVR_NET_VERSION 56; the older message without them:
+        // none, his defaults)
+        const int sat   = withColour ? MSG_ReadByte() : 255;
+        const int light = withColour ? MSG_ReadByte() : 255;
         if (slot >= 0 && slot < MAX_SCOREBOARD)
         {
             VectorCopy(o, cl.qvr_playerpos[slot]);
             cl.qvr_playerpos_time[slot] = cl.mtime[0];
             cl.qvr_playerhue[slot]      = hue + 1;
+            cl.qvr_playersat[slot]      = sat == 255 ? 0 : sat + 1;
+            cl.qvr_playerlight[slot]    = light == 255 ? 0 : light + 1;
             cl.qvr_playerscheme[slot]   = scheme < playerscheme::schemeCount ? scheme : 0;
         }
     }
@@ -659,14 +667,15 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
     {
         others += (i != slot && inGame(svs.clients[i])) ? 1 : 0;
     }
-    constexpr int recBytes = 1 + 3 * 4 + 2; // a slot, its coordinates (of 4 bytes at most), its hue, its scheme
+    // (a slot, its coordinates (of 4 bytes at most), its hue, its scheme, its saturation and lightness)
+    constexpr int recBytes = 1 + 3 * 4 + 4;
     if (others == 0 || msg->maxsize - msg->cursize < 3 + others * recBytes)
     {
         return;
     }
     sentAt[slot] = now;
     MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_PLAYERPOS);
+    MSG_WriteByte(msg, protocol::QVR_SVC_PLAYERPOS2); // (fxhsl; QVR_SVC_PLAYERPOS, without the colour, only read)
     MSG_WriteByte(msg, others);
     for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
@@ -682,5 +691,7 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
         }
         MSG_WriteByte(msg, playercolour::hueByte(i));    // (his Player Effects Hue: his marker's colour; 255 none)
         MSG_WriteByte(msg, playerscheme::schemeByte(i)); // (nameicons: his control scheme, his marker's icon; 0 none)
+        MSG_WriteByte(msg, playercolour::satByte(i));    // (fxhsl: his saturation and lightness; 255 none)
+        MSG_WriteByte(msg, playercolour::lightByte(i));
     }
 }

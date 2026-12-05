@@ -1,19 +1,24 @@
-// vr_playercolour.cpp -- a player's colour is his Player Effects Hue (vr_playercolour.hpp; splitmenu2).
+// vr_playercolour.cpp -- a player's colour is his Player Effects Hue, Saturation and Lightness (vr_playercolour.hpp;
+// splitmenu2, fxhsl).
 
 #include "vr_playercolour.hpp"
 #include "cvar_type.h"
 #include "client_seat.h"
 
 #include "vr_client.hpp"
+#include "vr_hue.hpp"
 #include "cvars/vr_cvars_player.hpp"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
+#include "console.h"
 #include "server.h"
 #include "client.h"
 #include "vr_mem.hpp"
+
+#include <glm/common.hpp>
 
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -38,22 +43,32 @@ struct RowHue
 constexpr RowHue rowHues[] =
     {{0.f, 4}, {17.f, 6}, {34.f, 5}, {50.f, 12}, {68.f, 3}, {140.f, 11}, {235.f, 13}, {295.f, 8}, {335.f, 9}};
 
+// A colour this grey (its saturation as shade makes it, of a full one) or this dark (its value) takes the grey row.
+constexpr float greyBelowSaturation = 0.25f;
+constexpr float greyBelowValue      = 0.2f;
+
 constexpr float noHue = -1000.f;
 
-// Each seat's client's: the hue its colours were last made from, and the hue last sent its server.
-struct SeatHue
+[[nodiscard]] bool same(const Colour& a, const Colour& b)
 {
-    float coloured{noHue};
-    float sent{noHue};
+    return a.hue == b.hue && a.saturation == b.saturation && a.lightness == b.lightness;
+}
+
+// Each seat's client's: the colour its shirt and trousers were last made from, and the colour last sent its server.
+struct SeatColour
+{
+    Colour coloured{noHue, 1.f, 0.5f};
+    Colour sent{noHue, 1.f, 0.5f};
 };
-SeatHue seatHues[MAX_SPLITSEATS]; // seat-shared: by seat (each seat's client writes its own entry)
+SeatColour seatColours[MAX_SPLITSEATS]; // seat-shared: by seat (each seat's client writes its own entry)
 
-float serverHues[MAX_SCOREBOARD]; // seat-shared: the server's, by slot (-1: none sent)
-bool  serverHuesSet = false;      // seat-shared: (the array cleared to "none" once)
+// The server's, by slot (hue -1: none sent).
+Colour serverColours[MAX_SCOREBOARD]; // seat-shared: the server's
+bool   serverColoursSet = false;      // seat-shared: (the array cleared to "none" once)
 
-[[nodiscard]] SeatHue& seatHue()
+[[nodiscard]] SeatColour& seatColour()
 {
-    return seatHues[CLAMP(0, CL_SeatIndex(), MAX_SPLITSEATS - 1)];
+    return seatColours[CLAMP(0, CL_SeatIndex(), MAX_SPLITSEATS - 1)];
 }
 
 [[nodiscard]] float wrapHue(float h)
@@ -64,40 +79,85 @@ bool  serverHuesSet = false;      // seat-shared: (the array cleared to "none" o
 
 void clientClear()
 {
-    seatHue().sent = noHue; // (a new server: the hue goes up again)
+    seatColour().sent = Colour{noHue, 1.f, 0.5f}; // (a new server: the colour goes up again)
 }
 // seat-shared: the reset hook (it clears the current seat's)
 mem::Reset playercolourClientStateReset{"playercolour", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientClear};
 
-void clearServerHues()
+void clearServerColours()
 {
-    for (float& h : serverHues)
+    for (Colour& c : serverColours)
     {
-        h = -1.f;
+        c = Colour{-1.f, 1.f, 0.5f};
     }
-    serverHuesSet = true;
+    serverColoursSet = true;
 }
 
-// "vr_hue <degrees>": a client's hue, kept for his slot (sent on with the places: QVR_SVC_PLAYERPOS)
+// A number from a client's command: its value, or `fallback` when missing or not finite.
+[[nodiscard]] float argOr(const int i, const float fallback)
+{
+    if (Cmd_Argc() <= i)
+    {
+        return fallback;
+    }
+    const float v = Q_atof(Cmd_Argv(i));
+    return ZA_ISFINITE(v) ? v : fallback;
+}
+
+// The colour a "vr_hue <degrees> [<saturation> <lightness>]" command names (the hue alone, a client before fxhsl:
+// his saturation and lightness the defaults).
+[[nodiscard]] Colour colourFromArgs()
+{
+    const float h = Q_atof(Cmd_Argv(1));
+    return Colour{ZA_ISFINITE(h) ? wrapHue(h) : -1.f,
+                  CLAMP(0.f, argOr(2, 1.f), 2.f),
+                  CLAMP(0.f, argOr(3, hue::lightnessAsMade), 1.f)};
+}
+
+// "vr_hue ...": a client's colour, kept for his slot (sent on with the places: QVR_SVC_PLAYERPOS2).
 void hue_f()
 {
     if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() < 2)
     {
         return;
     }
-    if (!serverHuesSet)
+    if (!serverColoursSet)
     {
-        clearServerHues();
+        clearServerColours();
     }
-    const int   slot = static_cast<int>(host_client - svs.clients);
-    const float h    = Q_atof(Cmd_Argv(1));
+    const int slot = static_cast<int>(host_client - svs.clients);
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
-        serverHues[slot] = ZA_ISFINITE(h) ? wrapHue(h) : -1.f;
+        serverColours[slot] = colourFromArgs();
     }
 }
 
+void test_f(); // vr_playercolour_test (vr_playercolour_test.inc)
+
+// The server's colour of a slot in play (null: none, the slot cleared for its next player).
+[[nodiscard]] const Colour* serverColour(const int slot)
+{
+    if (!serverColoursSet)
+    {
+        clearServerColours();
+    }
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !svs.clients || slot >= svs.maxclients || !svs.clients[slot].active)
+    {
+        if (slot >= 0 && slot < MAX_SCOREBOARD)
+        {
+            serverColours[slot] = Colour{-1.f, 1.f, 0.5f}; // (a slot left: its next player's colour is his own)
+        }
+        return nullptr;
+    }
+    return serverColours[slot].hue < 0.f ? nullptr : &serverColours[slot];
+}
+
 } // namespace
+
+Colour own()
+{
+    return Colour{vr_player_hue.value, hue::playerSaturation(), hue::playerLightness()};
+}
 
 int rowOfHue(const float hue)
 {
@@ -117,57 +177,76 @@ int rowOfHue(const float hue)
     return best;
 }
 
-int coloursOfHue(const float hue)
+int rowOf(const Colour& c)
 {
-    const int r = rowOfHue(hue);
+    // (a full colour as shade turns it: its saturation and value, by the player's saturation and lightness)
+    const float l = CLAMP(0.f, c.lightness, 1.f);
+    const float s = CLAMP(0.f, c.saturation, 1.f) * (l > 0.5f ? 2.f - 2.f * l : 1.f);
+    const float v = l < 0.5f ? 2.f * l : 1.f;
+    return s < greyBelowSaturation || v < greyBelowValue ? 0 : rowOfHue(c.hue);
+}
+
+int coloursOf(const Colour& c)
+{
+    const int r = rowOf(c);
     return r * 16 + r;
+}
+
+glm::vec3 markerRgb(const Colour& c)
+{
+    // (splitmenu2's: his colour bright and a little pale to read on any wall; at the defaults mix(hsv(h, 1, 1), 1, 0.15))
+    return glm::mix(hue::shade(c.hue, 1.f, 1.f, CLAMP(0.f, c.saturation, 2.f), c.lightness), glm::vec3{1.f}, 0.15f);
 }
 
 void send()
 {
-    SeatHue&    s = seatHue();
-    const float h = vr_player_hue.value;
+    SeatColour&  s = seatColour();
+    const Colour c = own();
     if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback)
     {
         return;
     }
-    if (h != s.coloured)
+    if (!same(c, s.coloured))
     {
-        // (its colours made from its hue, sent as the "color" command sends them: the scoreboards, the body's colour
-        // map, teamplay's team)
-        s.coloured  = h;
-        const int c = coloursOfHue(h);
-        if (static_cast<int>(cl_color.value) != c && qvr::client::roomForCommand(16))
+        // (its colours made from its colour, sent as the "color" command sends them: the scoreboards, the body's
+        // colour map, teamplay's team)
+        s.coloured    = c;
+        const int col = coloursOf(c);
+        if (static_cast<int>(cl_color.value) != col && qvr::client::roomForCommand(16))
         {
-            Cvar_SetValueQuick(&cl_color, static_cast<float>(c));
+            Cvar_SetValueQuick(&cl_color, static_cast<float>(col));
             MSG_WriteByte(&cls.message, clc_stringcmd);
-            MSG_WriteString(&cls.message, va("color %d %d\n", c >> 4, c & 15));
+            MSG_WriteString(&cls.message, va("color %d %d\n", col >> 4, col & 15));
         }
     }
-    if (h != s.sent && qvr::client::roomForCommand(24))
+    if (!same(c, s.sent) && qvr::client::roomForCommand(40))
     {
-        s.sent = h;
+        s.sent = c;
         MSG_WriteByte(&cls.message, clc_stringcmd);
-        MSG_WriteString(&cls.message, va("vr_hue %g\n", static_cast<double>(h)));
+        MSG_WriteString(&cls.message,
+                        va("vr_hue %g %g %g\n",
+                           static_cast<double>(c.hue),
+                           static_cast<double>(c.saturation),
+                           static_cast<double>(c.lightness)));
     }
 }
 
 int hueByte(const int slot)
 {
-    if (!serverHuesSet)
-    {
-        clearServerHues();
-    }
-    if (slot < 0 || slot >= MAX_SCOREBOARD || !svs.clients || slot >= svs.maxclients || !svs.clients[slot].active)
-    {
-        if (slot >= 0 && slot < MAX_SCOREBOARD)
-        {
-            serverHues[slot] = -1.f; // (a slot left: its next player's hue is his own)
-        }
-        return 255;
-    }
-    const float h = serverHues[slot];
-    return h < 0.f ? 255 : static_cast<int>(za::lround(h * 0.5f)) % 180;
+    const Colour* c = serverColour(slot);
+    return c ? static_cast<int>(za::lround(c->hue * 0.5f)) % 180 : 255;
+}
+
+int satByte(const int slot)
+{
+    const Colour* c = serverColour(slot);
+    return c ? satByteOf(c->saturation) : 255;
+}
+
+int lightByte(const int slot)
+{
+    const Colour* c = serverColour(slot);
+    return c ? lightByteOf(c->lightness) : 255;
 }
 
 float hueOfByte(const int b)
@@ -175,24 +254,90 @@ float hueOfByte(const int b)
     return b >= 0 && b < 180 ? static_cast<float>(b) * 2.f : -1.f;
 }
 
+int satByteOf(const float s)
+{
+    return static_cast<int>(za::lround(CLAMP(0.f, s, 2.f) * 100.f));
+}
+
+int lightByteOf(const float l)
+{
+    return static_cast<int>(za::lround(CLAMP(0.f, l, 1.f) * 200.f));
+}
+
+float satOfByte(const int b)
+{
+    return b >= 0 && b <= 200 ? static_cast<float>(b) / 100.f : 1.f;
+}
+
+float lightOfByte(const int b)
+{
+    return b >= 0 && b <= 200 ? static_cast<float>(b) / 200.f : hue::lightnessAsMade;
+}
+
+bool slotColour(const int slot, Colour& out)
+{
+    if (slot < 0 || slot >= MAX_SCOREBOARD)
+    {
+        return false;
+    }
+    const float h = hueOfByte(cl.qvr_playerhue[slot] - 1);
+    if (h < 0.f)
+    {
+        return false;
+    }
+    out = Colour{h, satOfByte(cl.qvr_playersat[slot] - 1), lightOfByte(cl.qvr_playerlight[slot] - 1)};
+    return true;
+}
+
+void report()
+{
+    const Colour c = own();
+    Con_Printf("mp_pcolour_own: slot=%d hue=%d sat=%d light=%d colors=%d\n",
+               cl.viewentity - 1,
+               static_cast<int>(za::lround(wrapHue(c.hue) * 0.5f)) % 180,
+               satByteOf(c.saturation),
+               lightByteOf(c.lightness),
+               coloursOf(c));
+    for (int slot = 0; slot < cl.maxclients && slot < MAX_SCOREBOARD; slot++)
+    {
+        Colour s;
+        if (slotColour(slot, s))
+        {
+            const glm::vec3 m = markerRgb(s);
+            Con_Printf("mp_pcolour: slot=%d hue=%d sat=%d light=%d colors=%d marker=%.3f %.3f %.3f\n",
+                       slot,
+                       cl.qvr_playerhue[slot] - 1,
+                       satByteOf(s.saturation),
+                       lightByteOf(s.lightness),
+                       cl.scores[slot].colors,
+                       m.r,
+                       m.g,
+                       m.b);
+        }
+    }
+}
+
 void init()
 {
     Cmd_AddCommand_ClientCommand("vr_hue", hue_f);
+    Cmd_AddCommand("vr_playercolour_test", test_f);
 }
 
 } // namespace qvr::playercolour
 
-// cl_main.c's CL_SignonReply, before its "color": the seat's colours made from its hue (and noted, so a mod's own
-// colours stay until the hue changes)
+#include "vr_playercolour_test.inc"
+
+// cl_main.c's CL_SignonReply, before its "color": the seat's colours made from its colour (and noted, so a mod's own
+// colours stay until the colour changes)
 extern "C" void VR_PlayerColourSignon(void)
 {
     using namespace qvr::playercolour;
-    const float h = qvr::vr_player_hue.value;
-    Cvar_SetValueQuick(&cl_color, static_cast<float>(coloursOfHue(h)));
-    seatHue().coloured = h;
+    const Colour c = own();
+    Cvar_SetValueQuick(&cl_color, static_cast<float>(coloursOf(c)));
+    seatColour().coloured = c;
 }
 
-extern "C" int VR_PlayerColourOfHue(float hue)
+extern "C" int VR_PlayerColourOf(float hue, float saturation, float lightness)
 {
-    return qvr::playercolour::coloursOfHue(hue);
+    return qvr::playercolour::coloursOf(qvr::playercolour::Colour{hue, saturation, lightness});
 }

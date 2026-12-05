@@ -12896,7 +12896,8 @@ QVR_SLIDER(vr_player_hue,
            noExt,
            "One colour for all your effects: the wrist gadget's screen, your weapons' screens and sights, the force grab, the teleport arc, the crosshair, the menu laser; and your colour to the other players: your marker, your name on the scoreboard and your team (your shirt and trousers are made from it). Each splitscreen player has his own. 128 green, 40 amber, 200 blue, 0 red.")
 // clang-format off
-QVR_SLIDER(vr_player_saturation, "Player Effects Saturation", 0.f, 2.f, 0.05f, "%.2f", noExt, "How colourful they are: 1 as made, 0 white.")
+QVR_SLIDER(vr_player_saturation, "Player Effects Saturation", 0.f, 2.f, 0.05f, "%.2f", noExt, "How colourful they are: 1 as made, 0 white. The other players see it too.")
+QVR_SLIDER(vr_player_lightness, "Player Effects Lightness", 0.f, 1.f, 0.05f, "%.2f", noExt, "How light they are: 0.5 as made, 0 black, 1 white. The other players see it too (your marker, your shirt and trousers).")
 QVR_SLIDER(vr_gadget_screen_brightness, "Screen Brightness", 0.3f, 1.5f, 0.05f, "%.2f", ext(), nullptr)
 QVR_SLIDER(vr_gadget_screen_background, "Screen Background", 0.f, 4.f, 0.1f, "%.1f", ext(),
            // clang-format on

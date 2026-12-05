@@ -196,6 +196,17 @@ void colourTableChecks()
     set(vr_player_saturation, "0.6");
     colourCheck(colourNear(teleportColour(ColourProbe{}), hue::color(vr_teleport_hue, 0.8f, 1.f)),
                 "Teleport Arc following the player's: the game's colour (hue::color)");
+    // (fxhsl: the player's lightness: the swatch, the strips and the game's colours alike, hue::shade)
+    set(vr_player_lightness, "0.25");
+    colourCheck(colourNear(teleportColour(ColourProbe{}), hue::color(vr_teleport_hue, 0.8f, 1.f)) &&
+                    colourNear(playerColour(ColourProbe{}), hsv(200.f, 0.55f * 0.6f, 0.5f)),
+                "Player Effects Lightness 0.25: the teleport arc the game's, the swatch at half its value");
+    set(vr_player_lightness, "1");
+    colourCheck(colourNear(playerColour(ColourProbe{}), {1.f, 1.f, 1.f}) &&
+                    colourNear(playerColour(ColourProbe{&vr_player_lightness, 0.f}), {0.f, 0.f, 0.f}) &&
+                    colourNear(playerColour(ColourProbe{&vr_player_lightness, 0.5f}), hsv(200.f, 0.33f, 1.f)),
+                "Player Effects Lightness 1: white; its strip black at 0, the colour as made at 0.5");
+    set(vr_player_lightness, "0.5");
     set(vr_forcegrab_hue, "30");
     set(vr_forcegrab_saturation, "1.5");
     colourCheck(colourNear(forceGrabColour(ColourProbe{}), hue::color(vr_forcegrab_hue, vr_forcegrab_saturation, 0.75f, 1.f)),

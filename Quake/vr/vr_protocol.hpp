@@ -187,6 +187,9 @@ enum SvcQuakeVr : int
                              // QVR_SVC_CLIMBROPE of a loose rope (its flags byte is full; a demo without it: none
                              // carried): the carrier's fingers wrap it, the piece drawn through the fist
                              // (vr_climbrope.cpp, ropephys2), as QVR_SVC_CLIMBROPE's
+    QVR_SVC_PLAYERPOS2 = 65, // as QVR_SVC_PLAYERPOS, each record then [byte saturation * 100, 255 none][byte lightness
+                             // * 200, 255 none]: the player's colour whole (vr_playercolour.hpp, fxhsl; the server
+                             // writes this one; QVR_SVC_PLAYERPOS still read, a demo's: the defaults), unreliable
     QVR_SVC_RIGSEQ = 37, // [short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
                          // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
 };
