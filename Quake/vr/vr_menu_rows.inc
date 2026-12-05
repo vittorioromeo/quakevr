@@ -14076,10 +14076,12 @@ QVR_CYCLE(vr_debug_crates,
 QVR_CYCLE(vr_debug_arm,
           "Arm IK",
           "Each drawn arm's joints once (shoulder, elbow, wrist in the body's axes, the elbow's swing, the wrist's bend "
-          "and twist, and the swing's cost every 15 degrees: armcost); or arm_trace.txt every frame.",
+          "and twist, and the swing's cost every 15 degrees: armcost); or arm_trace.txt every frame; Elbow Steps: each frame the elbow's step and its parts (armstep); Most: each new largest (elbowmax).",
           {0.f, "Off"},
           {1.f, "Print Once"},
-          {2.f, "Trace File"})
+          {2.f, "Trace File"},
+          {5.f, "Elbow Steps"},
+          {6.f, "Elbow Steps Most"})
 QVR_CYCLE(vr_debug_2h_grip,
           "Two-Handed Grip",
           "Each grip the helping hand takes (a sword's or the crowbar's: below the hand or along the blade) and why "

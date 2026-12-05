@@ -3676,6 +3676,7 @@ struct ViewHands
     SkewerPin  skewerPins[2];
     LookLast   lookLast[2];
     BladeBlend bladeBlend[2];  // split15
+    BladeBlend gripTurn[2];    // (btnhand6) a helping hand's turn onto the grip (steadyOther): the sides kept
     entity_t   ropeGraspEnt{}; // split15: (ropes8a) what a hand on a rope holds: the grasp's key (the world model)
     // split17: next's (2026-11-27 merge)
     bool shaftGripped[2]{false, false}; // each hand put wholly on its other hand's pole's shaft as drawn this frame
@@ -5491,6 +5492,24 @@ struct HandPose
 };
 
 // Steadying the other hand's weapon: the hand on its blade, its magazine or its grip, then the hotspot's offset.
+// A turn blended from `from` to `to` by `t` (0 .. 1) along the way it went last frame (`last`, `known`: blended then;
+// it keeps this frame's ends): each end's quaternion kept on last frame's side and blended without the shortest-way
+// choice, so that the way goes on as it began. Where the two are nearly a half turn apart the shortest way flips from
+// one side to the other as either turns a little (his note e1m1 15-50-44, btnhand6: a free hand's turn onto the
+// shotgun's grip after a button press, 178 degrees apart, flipped the drawn hand ~110 degrees in a frame at a third of
+// the blend, and its elbow 3.8 units). First (or the long way round grown to a whole turn): the short way.
+[[nodiscard]] glm::quat keptBlend(BladeBlend& last, bool lastKnown, glm::quat from, glm::quat to, float t)
+{
+    if (lastKnown)
+    {
+        from = glm::dot(from, last.from) < 0.f ? -from : from;
+        to   = glm::dot(to, last.to) < 0.f ? -to : to;
+    }
+    to   = !lastKnown || glm::dot(from, to) < -0.999f ? (glm::dot(from, to) < 0.f ? -to : to) : to;
+    last = {from, to, true};
+    return glm::normalize(glm::mix(from, to, za::clamp(t, 0.f, 1.f)));
+}
+
 void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& hide, glm::mat4& motion)
 {
     const hands::State&       s         = hp.s;
@@ -5504,6 +5523,11 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
     glm::vec3                 bladePos = pos, bladeRot = handRot;
     const BladeBlend          lastBlend = vh().bladeBlend[hand];
     vh().bladeBlend[hand].known         = false;
+    const BladeBlend lastGrip           = vh().gripTurn[hand];
+    if (!otherSubject)
+    {
+        vh().gripTurn[hand].known = false;
+    }
     if (gripBlend > 0.f && twohand::bladeGrip(other) && otherSlot >= 0 &&
         twohand::bladeGripHand(s,
                                hand,
@@ -5535,16 +5559,12 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
         // last frame's side and blended without the shortest-way choice, the way goes on as it began.)
         if (flatplay::active())
         {
-            glm::quat from = glm::quat_cast(anglesBasis(handRot)), to = glm::quat_cast(anglesBasis(bladeRot));
-            if (lastBlend.known)
-            {
-                from = glm::dot(from, lastBlend.from) < 0.f ? -from : from;
-                to   = glm::dot(to, lastBlend.to) < 0.f ? -to : to;
-            }
-            // (First, or the long way round grown to a whole turn: the short way.)
-            to = !lastBlend.known || glm::dot(from, to) < -0.999f ? (glm::dot(from, to) < 0.f ? -to : to) : to;
-            vh().bladeBlend[hand] = {from, to, true};
-            handRot = basisAngles(glm::mat3_cast(glm::normalize(glm::mix(from, to, za::clamp(gripBlend, 0.f, 1.f)))));
+            handRot = basisAngles(glm::mat3_cast(
+                keptBlend(vh().bladeBlend[hand],
+                          lastBlend.known,
+                          glm::quat_cast(anglesBasis(handRot)),
+                          glm::quat_cast(anglesBasis(bladeRot)),
+                          gripBlend)));
         }
         else
         {
@@ -5591,8 +5611,14 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
                 const glm::vec3 at = hp.gripPoint - palmAt(hand, glm::vec3{0.f}, attached, mirrored);
                 pos                = glm::mix(s.pos[hand], at, gripBlend);
             }
+            // (Your own hands in flat play: along the way it went last frame, keptBlend; a headset's (its tracked hand
+            // turned by the player, the grip fit reads the drawn turn: btnhand7, crate_grip_test's close_fit took
+            // another grip with it) and another player's: the short way, as before.)
             const glm::quat from = glm::quat_cast(anglesBasis(handRot)), to = glm::quat_cast(anglesBasis(attached));
-            handRot = basisAngles(glm::mat3_cast(glm::slerp(from, to, gripBlend)));
+            handRot = basisAngles(glm::mat3_cast(
+                otherSubject || !flatplay::active()
+                    ? glm::slerp(from, to, gripBlend)
+                    : keptBlend(vh().gripTurn[hand], lastGrip.known, from, to, gripBlend)));
             // Flatscreen play, a pole weapon held as a spear (lancespear): the hand's grip channel closed round the
             // pole (the line from the holding hand to the tip) where it holds it. (Its own turn there,
             // vr_flat_pole_off_pitch / _yaw / _roll, is the last word on the drawn pose, before drawHand: flatsight's

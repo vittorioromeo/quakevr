@@ -25853,6 +25853,83 @@ His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_
 - **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenu3/mockup_vs_flat_classic_vr_midfold.png (the mockup | flat VR layout |
   classic flat | headset; under them each 4 frames into folding Singleplayer; the outlined big letters zoomed below),
   outlined_bigfont_zoom.png.
+## btnhand6: the arm stays continuous on the regrip; an elbow-step metric (branch agent/btnhand6, 2026-12-05)
+
+His notes of 2026-12-05 (the follow-ups btnhand5 left):
+- **e1m1 15-50-44** (the regrip after a button press: the elbow jumped 3.8 units in a frame): FIXED. The cause was not the
+  avatar's elbow pole: the drawn off hand itself turned ~110 degrees in that frame. Flat play's look share
+  (flatsight::lookShare) slerps the free hand's turn onto the shotgun's grip (steadyOther, vr_view_hands.cpp); the two
+  were 178 degrees apart, and as the free hand turned the shortest way flipped sides at a third of the blend (dot of the
+  quaternions -0.02 -> +0.01). The arm followed the drawn wrist (it moved 5.5 units off the shoulder while the hand's
+  state moved 2.1). Now `keptBlend` (vr_view_hands.cpp): each end's quaternion kept on last frame's side, blended without
+  the shortest-way choice (the way goes on as it began; first frame or a whole turn: the short way), per hand in
+  ViewHands::gripTurn; the flat blade grip's own copy of that (bladeBlend) uses it too. Another player's hands: as before.
+  With the flip gone the next jump was the wrist's ease (easeWrist's best swing jumps sides; eased 0.05 s, its first
+  frame took 15 degrees, 2.2 units): the swivel now turns at most 480 degrees a second (`swivelRateMost`, vr_avatar.cpp).
+  The way back's elbow: largest step 3.74 -> 1.41 units in a frame (the wrist's then 0.77), mean 0.84.
+- **Climbing (vrtesthall's ladder, the launcher's hand), found by the metric:** the elbow went 8.8 units in a frame with the
+  wrist still: flatsight::elbowPole's wall share (the gun pushed back by the ladder, backIn: at once) went 0 -> 1. Now
+  eased once a frame (`wallElbow`, at most 1 per 0.15 s, `wallElbowTime`, vr_flatsight.cpp).
+- **e1m1 16-21-51** (VR: the hand pushed out of the secret alcove): NOT DONE (out of budget). Not reproduced yet; the
+  mock-VR test still to write: open the func_door_secret (its QC use with self the door), setpos 206 2374 40 yaw 359,
+  vr_mock_hand_to into the alcove towards the nails (272 2352 64), compare hands::current().pos with the target and
+  print stopAtWall's hit (vr_handpose.cpp:673, the chest-to-hand line). btnhand5's option stays the likely fix.
+- **Metric:** `avatar::elbowSteps(hand)` / `elbowStepsReset()` (vr_avatar.hpp): the drawn elbow's step frame to frame
+  off its shoulder in the player's yaw axes (walking and turning left out), the largest, the wrist's step then, the most
+  the elbow stepped past the wrist's (`excess`: an IK flip, not a moved hand), the sum and frames. vr_debug_arm 5 (Debug
+  > Arm IK: Elbow Steps): every frame's step and its parts (armstep: the pole's elbow, wrist, tuck, spread, flat shares,
+  swivel, out, the pole); 6 (Elbow Steps Most): each new largest (elbowmax). flatpress_test checks the way back's
+  largest step <= 2 units (new check). scratch/bh6_scen.sh runs scenarios with vr_debug_arm 6.
+- **Before -> after (largest step, units; elbowmax):** regrip 3.74 -> 1.41; vrtesthall ladder main hand 8.80 (excess
+  8.57) -> 8.71 at another frame (the wrist moving 4.45 then: excess 4.26; the off hand an excess of 3.41 -> 4.03 as it goes onto the rung): the wall-share jump is gone, these two are left (the drawn hand moving onto and off the rung; not traced: budget); flat e1m1 press reach main 2.85 -> 2.85; VR flatpress 0.01 both; VR two-hand regrip props (mock
+  hands set by jumps: legit steps) 5.13/5.20 -> 5.13/5.20 (unchanged).
+- **Tests:** flatpress_test 31/0 flat (new: the elbow check), 2/0 VR; flathand_test 33/0; climbhands_test all pass (9/0, 6/0, 6/0, 18/0 via the scenarios); bodytrack_elbow 7/0; flattwohand 16/0. Not run: flatpress_range/strafe, the full headset body suites, ragdoll/rig tests (the rigs do not use solveArm's swivel ease or steadyOther), hand collision tests (item 4 not touched).
+- Files: vr_view_hands.cpp, vr_avatar.{hpp,cpp}, vr_flatsight.cpp, vr_flatpress_test.cpp, vr_cvars.inc, vr_menu_rows.inc.
+
+## chainbunch2: no throw back off the wall on a chain, its links never left bunched (branch agent/chainbunch2, 2026-12-05)
+
+His VR note vrropesdemo_2026-12-05_16-47-48: the first chain taken running, swung into the wall ahead, "the rope will push
+me back with a very high speed"; let go, "the chain links will all be bunched up again". His take: hand ~90 over the floor
+(86% down the chain), ~330-380 units/s; at the wall his body went 226 -> 205 -> 226 -> 200 in 1/30 s steps, then back to
+y -48 at ~800-1000 units/s. (The replay itself can't re-grab in the mock: his run comes out slower and misses the chain.)
+- **Cause** (traced, vr_climbrope.cpp layRider/riderBlocked): pressed into the wall, his line from the ledge's lip to his
+  bob ran through the world and the fresh edge search each step found a second edge 80 units lower, by his hands (pivot
+  233 -> 314). (1) The bob was put onto the much shorter swing at once (36 units in a 1/144 s step) and Verlet took the
+  move as speed (the 800 units/s cap): the throw back. (2) The search flipped between the two edges step to step, each
+  flip re-laying his holds 23 units away: him snapped back and forth (his 226/205/226/200). (3) The laid links' spacing pass (ropecut2) and
+  the free part's (keepSpacing, ropecut3) only moved a point if the way was clear *from the bunched point too* and only
+  along the line or the piece above: a point pushed onto a face (its traces start solid) or into a corner was never moved
+  (laid pieces down to 0.04 of their rest while held; a free one stays so and the rope then sleeps).
+- **Fix** (vr_climbrope.cpp): (1) the pull onto a nearer edge's swing moves the bob without speed (its swing kept but for
+  the outward part) and at most `wrapPullSpeed` (240 units/s); (2) an edge it lies over is kept while it still sees the top
+  and where it aims, and a new edge that would move his lowest hand's place more than `pivotSnapMost` (6) keeps the old
+  edge that step; (3) `spreadTo`: a point too near the one above goes
+  `want` from it the first clear way of: on along the line, along the piece above (the old two, from the point too), then
+  down, level each way, up, needing only the way from the point above clear; the extra ways only for a piece under
+  `chainBunchedShare` (0.8: a piece a little short against the world is left as before, not moved to and fro). Used by
+  keepSpacing and the laid pass. Ropes, poles, loose pieces unchanged.
+- **Debug counter**: `vr_rope_info` prints `chain_bunch: bunched=N frames ... stuck=M points` (since the map's start): a
+  frame a chain ended with a piece under 0.8 of its rest, and a point no way could spread. Debug > Tests: "Test Slamming
+  the Chain Into the Wall (vrropesdemo, VR)".
+- **Test** `vr_chain_slam_test [seed] [off] [trace] [speed s] [share f] [hold s] [pump s]` (vr_climbrope_slamtest.inc;
+  map vrropesdemo, VR; `-QuitOn "vr_chain_slam_test: [0-9]+ passed"`): the mock hand on Beat 1's chain, the body running
+  at it, the grip pressed: he swings into the wall ahead, holds (seeded 1.5-4 s; half the seeds pump back and forth with
+  the stick), lets go; watched once at rest (5-12 s). Checks: held, the free part's pieces >= 0.85 of rest; his body never
+  faster than he came in; settled, pieces 0.95-1.05 and jostle < 20. Seed 1 is his take's grab. `off` (bunch2Off) = next.
+- **Numbers**: off (= next) seeds 1-10: 7/10 pass, seeds 1, 4, 10 fail: push-back 1686 / 1284 / 1701 units/s (from
+  380 / 354 / ~380 in), held pieces 0.042 / - / 0.040; long (`4 hold 8 pump 0.6`) 0.041 and 2121 units/s.
+  Fix: seeds 1-10 10/10 at 72 Hz and 10/10 at `vr_fixed_frames_rate 120`, the long run 4/0; held pieces >= 0.900, push
+  back: his fastest held at most 304 units/s (seed 1: 1679 -> ~250). Spacing over time (0.5 s windows, min/max piece, min body vy):
+  scratch/cb2_spacing_table.txt (off: 0.04 / 2.73 / -2120 at 5.0-5.5 s; fix: >= 0.90, >= -306). No graph image:
+  matplotlib isn't installed.
+- **Other tests**: vr_chain_ride_test 60 s seeds 1/2/3 7/0, 6/0, 6/0 (as next; shortest 0.877 / 0.900 / 0.902, laid
+  closest 1.618 / 2.000 / 2.000); vr_rope_touch_test 26/0, vr_rope_cut_test 27/0, rope_climb_test.sh all 17 plays pass,
+  mp_ropes 7/2 (the known 7/2). (A cap of riderBlocked's lever at 3, tried first, cost ride seed 1 its holds, 5/1:
+  bisected and dropped; the slam fix doesn't need it.)
+- **Open**: the post-release "bunched for good" wasn't reproduced in the mock (the settle always passed, on next too):
+  the fix targets the paths that can leave it (a point whose traces start solid never moved); the counter will show it if
+  it comes back in his play. Seed 1's catch still re-lays his holds once when the lower edge takes over (a 23-unit
+  positional settle of the bob eased over ~0.15 s, no speed).
 ## revspin2: the spin's finger pose, an early stop, the pistols spin, a stricter flick (branch agent/revspin2, 2026-12-05)
 
 His notes vrtesthall 16-35-09 .. 16-49-09 (the pivot he set himself: vr_revolver_twirl_pivot_* kept as named).
@@ -25994,3 +26071,38 @@ His decision: "yes to a pop-up HSL colour picker, in addition to the strips".
   colorpop_flat_crop.png (flat VR-style panel: Glove Colour; classic Quake style: Crosshair Colour, Setup).
 - **Open:** Search's result rows don't open it (Search has its own keys); a Hue ring / SL square could be added later
   for the three HSL groups if he wants one.
+
+## shaftsold: the old sky prisms removed; motes in the sun volume's lit air; Dust Noise on the volume (branch agent/shaftsold, 2026-12-05)
+
+His decision on shafts3's A/B: "completely remove the old ones."
+- **Removed:** the sky prisms (each opening's outline pushed along the sun into flat faces, shaded by facing: `buildSky`'s
+  geometry, `addSide`, `floorLight`, `SourceKind::Sky` and its sources/volumes) and the A/B switch. Tunables removed:
+  `vr_amb_shafts_sky_volume` (Sky: Shaft Look), `vr_amb_shafts_length` (Sky: Length), `vr_amb_shafts_max_area` (Sky:
+  Largest Opening), `vr_amb_shafts_tint` (Sky: Floor Light Tint); no cvar of the Options was involved. The program
+  `amb_shafts` stays: its side-face shading (KIND_SIDE) is the spot cones' too, and it draws the glows and lava; torch
+  glows, spot cones and lava unchanged. The sun's way is unchanged: `pickSun` still weighs the sky openings for a map
+  that names no sun (Sky: Sun Way Per Map), with the removed tunables' shipped values as constants (448 u reach, 40000
+  su largest opening), so every map keeps its sun; it now also counts the openings the sun shines through (info, test).
+- **Motes in the lit air:** at the bake the volume lists the world's 128-unit cubes holding a cell of at least 0.1 light
+  (a shaft's; the open sky's 0.04 haze has none): e1m1 174, e1m4 177, e1m5 381. Each frame the nearest 64 within the
+  motes' distance (their own list: the torches' and lamps' volumes keep their 64) become `VolumeKind::Sun` volumes,
+  drawn like your torch's beam (world tiles of 64 u, motes fixed in the world, drifting), twice the beam's motes a tile,
+  at most twice the level's total; the motes' vertex shader samples the sun volume's 3D texture where each mote is and
+  fades it in over 0.1..0.45 light, so only motes inside the light show. The speed probe's "still light" is the nearest
+  sun cube when it comes first (its motes do not race either).
+- **Dust Noise** now modulates the volume: the shafts' 3D value noise (two octaves, 36 u, drifting at Dust Drift Speed)
+  on each lit sample of the march (skipped on dark samples: the cost stays on the lit pixels). The setting stays (cones,
+  glows and lava use it too); its help text says so.
+- Debug > Ambient > Light Shafts and Dust Motes: "Go to a Sky Shaft" is "Go to a Sun Shaft" (`vr_amb_shafts_goto sun`;
+  `sky` is kept as its alias); the stats line shows the openings the sun comes through and the lit cubes; the motes'
+  line counts the sun's motes.
+- Tests: vr_amb_shafts_test (the motes' checks are in it; no separate motes test): new checks: the lit cubes exist and
+  hold light (fewer than a tenth with none on a 4x4x4 lattice), the sun cubes near the strongest shaft, sun motes drawn,
+  sun motes lit (CPU mirror of the shader's placement), every lit one in at least 0.05 light; the old "every sky shaft
+  along the sun" and "a sky shaft placed" checks went with the prisms. e1m5 33/0, e1m4 33/0, e1m1 30/0 (no torch),
+  e1m5 -glescompat -glesclipcontrol 33/0; vr_multiview_check 107/0; tunables_test 15/0; menu_paths.txt regenerated
+  (-4 tunable rows, the two renamed buttons; it also picked up two rows of other jobs already on next).
+- Shot: scratch of the menuvis tree, shaftsold_motes.png (e1m4 strongest shaft and e1m1, motes on / off; low-impact,
+  960x540) and shaftsold_e1m1_crop.png (e1m1's shaft, motes on / off: specks only in the lit air).
+- Open: the look of the dust in the volume and the motes' density were judged on two low-res shots only; GPU cost of
+  the noise not measured (his game ran: low-impact runs only).

@@ -6,4 +6,4 @@ notarget
 cmd noclip
 cmd vr_amb_shafts 2
 cmd setpos -180 2905 -40 0 0 0
-hint Under the grated skylight: look round all four ways. The sunlight is soft lit air with the grate bars as faint bands, no thin stripes from any side. Compare with Sky: Shaft Look Old Prisms; tweak Sky: Sun Size and Sky: Strength (Debug > Tunables > Graphics > Ambient > Light Shafts).
+hint Under the grated skylight: look round all four ways. The sunlight is soft lit air with the grate bars as faint bands, no thin stripes from any side, dust motes drifting only in the lit air, and the light itself grainy with drifting dust (Dust Noise). Tweak Sky: Sun Size, Sky: Strength and Dust Noise (Debug > Tunables > Graphics > Ambient > Light Shafts).

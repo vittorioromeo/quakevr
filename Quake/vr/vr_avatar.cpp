@@ -1444,6 +1444,20 @@ struct ArmEase
     float foreLen[2]{0.f, 0.f};  // your own body last solved
 };
 ArmEase armEase;
+// (btnhand6) The elbow's swing to ease the wrist (solveArm) turns at most this fast (radians a second): 480 degrees.
+constexpr float swivelRateMost = 8.37758f;
+
+// (btnhand6) elbowSteps: each side's elbow and wrist from the shoulder (player-yaw-local) when last posed, that frame,
+// and the steps since elbowStepsReset; vr_debug_arm 5 prints each frame's parts.
+struct ElbowWatch
+{
+    glm::vec3  elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3  wrist[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3  poleElbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    int        frame[2]{-10, -10};
+    ElbowSteps steps[2];
+};
+ElbowWatch elbowWatch; // seat-shared: a test and debug metric of the local body's drawn arms (as armEase)
 
 // The stretch the arm of `side` may take now (vr_body_arm_stretch, or towards vr_embed_arm_stretch while its hand is on
 // a blade in a body: his note 2026-11-05, "a little bit of IK stretch like we did for the enemies"), eased in and back
@@ -1765,6 +1779,7 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // side (flatsight::elbowPole), as a person's support elbow goes, not up in front of the eye the arm's own pole
     // turns it to there; the wrist's ease below swings it back by as little of that share.
     float flatElbow = 0.f;
+    float mantleW   = 0.f; // (vr_debug_arm 5: the mantle's share below)
     if (glm::vec3 way;
         easeWrists && !posingOther() && (flatElbow = flatsight::elbowPole(side == 0 ? HAND_OFF : HAND_MAIN, way)) > 0.f)
     {
@@ -1861,6 +1876,7 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     {
         if (const float w = climb::mantleElbow(side == 0 ? HAND_OFF : HAND_MAIN, onLedge); w > 0.f)
         {
+            mantleW             = w;
             const glm::vec3 way = safeNormalize(onLedge - (u.pos + ikWrist) * 0.5f, -UP);
             pole                = glm::mix(pole, way * glm::length(pole), w);
             flatElbow           = za::max(flatElbow, w);
@@ -1913,6 +1929,14 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         const double    now   = vr_gametime;
         const double    since = lastSwivelTime[side] >= 0.0 ? CLAMP(0.0, now - lastSwivelTime[side], 0.1) : -1.0;
         swivel = since < 0.0 ? best : glm::mix(lastSwivel[side], best, 1.f - za::exp(-static_cast<float>(since) / 0.05f));
+        // (btnhand6: at most swivelRateMost a second: where easeWrist's best swing jumps from one side to the other,
+        // the ease's first frame took a quarter of it, 15 degrees and the elbow 2.2 units in a frame on the way back
+        // onto the shotgun's grip after a button press.)
+        if (since >= 0.0)
+        {
+            const float most = swivelRateMost * static_cast<float>(since);
+            swivel           = lastSwivel[side] + za::clamp(swivel - lastSwivel[side], -most, most);
+        }
         const glm::vec3 centre = u.pos + axis * glm::dot(elbow - u.pos, axis);
         const glm::quat q      = glm::angleAxis(swivel * (1.f - flatElbow), axis);
         elbow                  = centre + q * (elbow - centre);
@@ -2057,7 +2081,78 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         bodytrack::armFitted(side, fitReport);
     }
 
-    if (easeWrists && !posingOther() && vr_debug_arm.value != 0.f)
+    if (easeWrists && !posingOther() && elbowWatch.frame[side] != host_framecount)
+    {
+        const glm::mat3 toYaw = glm::transpose(playerYawAxes());
+        const glm::vec3 e     = toYaw * (elbow - u.pos);
+        const glm::vec3 w     = toYaw * (wrist - u.pos);
+        const glm::vec3 e0    = toYaw * (poleElbow - u.pos);
+        const bool      next  = elbowWatch.frame[side] == host_framecount - 1;
+        const float     step  = next ? glm::distance(e, elbowWatch.elbow[side]) : 0.f;
+        const float     wStep = next ? glm::distance(w, elbowWatch.wrist[side]) : 0.f;
+        ElbowSteps&     s     = elbowWatch.steps[side];
+        if (next)
+        {
+            const bool most   = step > s.most;
+            const bool excess = step - wStep > s.excess;
+            if (most)
+            {
+                s.most      = step;
+                s.wristThen = wStep;
+            }
+            s.excess = za::max(s.excess, step - wStep);
+            s.sum += step;
+            s.frames++;
+            if (vr_debug_arm.value == 6.f && (most || excess))
+            {
+                Con_Printf("elbowmax %d: step %.2f (wrist %.2f) most %.2f excess %.2f, frame %d\n",
+                           side,
+                           step,
+                           wStep,
+                           s.most,
+                           s.excess,
+                           s.frames);
+            }
+        }
+        s.now = step;
+        if (vr_debug_arm.value == 5.f)
+        {
+            glm::vec3       debugWay;
+            const glm::vec3 line = safeNormalize(ikWrist - u.pos, cFwd);
+            const float across   = glm::length(pole - line * glm::dot(pole, line)) / za::max(1e-4f, glm::length(pole));
+            Con_Printf(
+                "armstep %d: elbow %.2f pole's %.2f wrist %.2f | tuck %.2f spread %.2f flat %.2f swivel %.1f out %.1f "
+                "across %.2f span %.1f of %.1f | sh %.1f %.1f %.1f pole %.2f %.2f %.2f ads %.2f rope %.2f mantle %.2f sight "
+                "%.2f\n",
+                side,
+                step,
+                next ? glm::distance(e0, elbowWatch.poleElbow[side]) : 0.f,
+                wStep,
+                tuck,
+                spreadBy,
+                flatElbow,
+                glm::degrees(swivel),
+                glm::degrees(lastOut[side]),
+                across,
+                glm::length(w),
+                a + l,
+                (toYaw * (u.pos - armEase.reachHead)).x,
+                (toYaw * (u.pos - armEase.reachHead)).y,
+                (toYaw * (u.pos - armEase.reachHead)).z,
+                (toYaw * safeNormalize(pole)).x,
+                (toYaw * safeNormalize(pole)).y,
+                (toYaw * safeNormalize(pole)).z,
+                b.seenAds,
+                ropeShare,
+                mantleW,
+                flatsight::elbowPole(side == 0 ? HAND_OFF : HAND_MAIN, debugWay));
+        }
+        elbowWatch.elbow[side]     = e;
+        elbowWatch.wrist[side]     = w;
+        elbowWatch.poleElbow[side] = e0;
+        elbowWatch.frame[side]     = host_framecount;
+    }
+    if (easeWrists && !posingOther() && vr_debug_arm.value != 0.f && vr_debug_arm.value < 5.f)
     {
         traceArm(b, side, u.pos, poleElbow, poleBend, elbow, bend, wrist, handRot, swivel, tuck, lastOut[side]);
     }
@@ -3281,6 +3376,19 @@ void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye)
 float armWristGap(int hand)
 {
     return hand == 0 || hand == 1 ? armEase.wristGap[hand] : 0.f;
+}
+
+void elbowStepsReset()
+{
+    for (int side = 0; side < 2; side++)
+    {
+        elbowWatch.steps[side] = ElbowSteps{};
+    }
+}
+
+ElbowSteps elbowSteps(int hand)
+{
+    return hand == 0 || hand == 1 ? elbowWatch.steps[hand] : ElbowSteps{};
 }
 
 float armStretched(int hand)

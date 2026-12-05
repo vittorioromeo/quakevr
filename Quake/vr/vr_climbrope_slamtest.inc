@@ -1,0 +1,393 @@
+// vr_climbrope_slamtest.inc -- included by vr_climbrope.cpp, in its anonymous namespace (after vr_climbrope_ridetest.inc).
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_chain_slam_test [seed] [off] [trace] (chainbunch2, his VR note vrropesdemo_2026-12-05_16-47-48: "if I grab the chain
+// and then I go forward very quickly, then I will hit basically the wall in front of me. The rope will push me back with a
+// very high speed ... once I get off the chain, the chain links will all be bunched up again and there is no way that I
+// can fix them"; map vrropesdemo, VR: the mock headset). His take: running at ~330 units/s he jumped at the first chain,
+// took it ~120 over the floor, swung ahead into the shaft's far wall and was thrown back at ~800 units/s.
+// Seeded: the mock hand put on Beat 1's chain (a share of its length down, seeded), his body a step behind it running at
+// it (a seeded speed, a little sideways), the grip pressed: he takes it with that speed, swings into the wall ahead and
+// holds on for a seeded time, then lets go. Measured all along: each piece against its rest (the shortest,
+// and the free part's shortest while held), his body's speed away from the wall after he hit it (the push-back) against
+// the speed he came in with. Then slamSettle seconds let go and slamWatch watched: its pieces slamShort .. slamLong of
+// their rest, not knocking (jostle under slamJostle). `off`: the chain's spacing fixes left out (bunch2Off: as origin/next was, the before
+// run). `trace`: a `slam_trace:` line a frame (time, phase, his body's y and speed, the bob's speed, the shortest piece:
+// scratch graphs). Times are game seconds (any vr_fixed_frames_rate). Ends on `vr_chain_slam_test: N passed, M failed`.
+constexpr const char* slamName   = "vr_chain_slam_test";
+constexpr float       slamShort  = 0.95f; // a settled piece's length over its rest, at least
+constexpr float       slamLong   = 1.05f; // ... at most
+constexpr float       slamJostle = 20.f;
+constexpr float slamHeldShort    = 0.85f; // the free part's pieces while he holds it, at least (after the first 0.1 s)
+constexpr float slamPushMost     = 1.0f;  // his speed back off the wall over the speed he came in with, at most
+constexpr float slamSettleTime   = 5.f;   // seconds let go before the watch
+constexpr float slamSettleMost   = 12.f;  // ... at most (still swinging)
+constexpr float slamStill        = 20.f;  // units/s its fastest point under, at rest
+constexpr float slamWatchTime    = 1.f;
+constexpr float slamPlaceMost    = 1.f;  // seconds the placing waits for the hold
+constexpr float slamFindAfter    = 0.3f; // seconds after the map's start the chain is looked for
+
+enum class SlamStep
+{
+    Off,
+    Find,
+    Place, // the body running at it, the hand on it, the grip pressed
+    Hold,  // swung into the wall, held
+    Settle,
+};
+
+struct SlamTest
+{
+    SlamStep       step{SlamStep::Off};
+    za::U32        rng{1u};
+    za::U32        seed{1u};
+    bool           trace{false};
+    int            chain{0};
+    int            placeFrames{0}; // (the placing's frames: the hand put on it every 4th, the grip pressed at the 8th)
+    float          time{0.f}, stepTime{0.f};
+    float          share{0.75f};                                 // where along it the hand goes
+    float          speed{330.f};                                 // his run at it
+    float          side{0.f};                                    // ... sideways
+    float          holdFor{2.5f};                                // seconds held
+    float          pumpEvery{0.f}, pumpNext{0.f}, pumpWay{-1.f}; // (a pumped seed: the stick turned every pumpEvery s)
+    float          watchFrom{-1.f};                              // (settling: when the watch began)
+    float          fastest{0.f};                                 // his body's fastest while held
+    glm::vec3      target{0.f};
+    glm::vec3      lastOrigin{0.f};
+    float          ySeen{-1e9f};               // the farthest ahead he got
+    float          pushBack{0.f}, pushAt{0.f}; // his fastest back off the wall (after the farthest), and when
+    float          shortest{1e9f}, heldShortest{1e9f}, settleShortest{1e9f}, settleLongest{0.f}, jostle{0.f};
+    float          shortestAt{0.f};
+    int            shortestPiece{-1};
+    char           staminaWas[32]{};
+    testkit::Tally tally;
+};
+SlamTest slamTest; // seat-shared: a test's state
+
+[[nodiscard]] float slamRand(SlamTest& t, float lo, float hi)
+{
+    return lo + (hi - lo) * vrand::xorshift01(t.rng);
+}
+
+void slamEnd(SlamTest& t, const char* timedOut)
+{
+    rideSetGrip(0, false);
+    rideSetGrip(1, false);
+    if (timedOut)
+    {
+        t.tally.check(false, slamName, va("timed out: %s", timedOut));
+    }
+    Cvar_Set("vr_climb_stamina", t.staminaWas);
+    bunch2Off = false;
+    t.step    = SlamStep::Off;
+    t.tally.verdict(slamName);
+}
+
+// The chain's pieces this frame: the shortest of all (and while held, of the free part under his lowest hand).
+void slamMeasure(SlamTest& t, const Rope& r, bool held)
+{
+    float arc = 0.f;
+    for (za::SizeT j = 0; j + 1 < r.p.size(); j++)
+    {
+        const float share = glm::distance(r.p[j], r.p[j + 1]) / za::max(r.rest[j], 1e-3f);
+        arc += r.rest[j];
+        if (share < t.shortest)
+        {
+            t.shortest      = share;
+            t.shortestAt    = t.time;
+            t.shortestPiece = static_cast<int>(j);
+        }
+        if (held && t.stepTime > 0.1f && r.rider.started && arc > r.rider.sLow + 1e-3f)
+        {
+            t.heldShortest = za::min(t.heldShortest, share);
+        }
+        if (t.step == SlamStep::Settle && t.watchFrom >= 0.f)
+        {
+            t.settleShortest = za::min(t.settleShortest, share);
+            t.settleLongest  = za::max(t.settleLongest, share);
+        }
+    }
+}
+
+void slamFrame()
+{
+    SlamTest& t  = slamTest;
+    edict_t*  pl = firstPlayer();
+    if (!pl)
+    {
+        slamEnd(t, "no player");
+        return;
+    }
+    const float dt = za::max(static_cast<float>(host_frametime), 1e-4f);
+    t.time += dt;
+    t.stepTime += dt;
+    pl->v.flags  = static_cast<float>(static_cast<int>(pl->v.flags) | FL_GODMODE);
+    pl->v.health = za::max(pl->v.health, 100.f);
+    if (t.step == SlamStep::Find)
+    {
+        if (t.time < slamFindAfter)
+        {
+            return;
+        }
+        for (const auto& kv : ropes)
+        {
+            const Rope& r = kv.second;
+            if (r.params.chain && !r.loose && !r.params.pole && glm::distance(r.top, glm::vec3{0.f, 136.f, 438.f}) < 16.f)
+            {
+                t.chain = kv.first;
+            }
+        }
+        if (!t.tally.check(t.chain > 0, slamName, "vrropesdemo's Beat 1 chain found (top 0 136 438)"))
+        {
+            slamEnd(t, nullptr);
+            return;
+        }
+        const Rope* r = ropeOf(t.chain);
+        t.target      = pointAtArc(*r, t.share * rideLength(*r));
+        Con_Printf(
+            "%s: seed %u: chain %d, the hand %.0f%% down it (%.0f %.0f %.0f), running at it %.0f units/s (%.0f "
+            "sideways), held %.1f s, pumped every %.2f s (0: not)%s\n",
+            slamName,
+            t.seed,
+            t.chain,
+            t.share * 100.f,
+            t.target.x,
+            t.target.y,
+            t.target.z,
+            t.speed,
+            t.side,
+            t.holdFor,
+            t.pumpEvery,
+            bunch2Off ? " (fix off)" : "");
+        t.step     = SlamStep::Place;
+        t.stepTime = 0.f;
+        return;
+    }
+    const Rope* r = ropeOf(t.chain);
+    if (!r)
+    {
+        slamEnd(t, "the chain gone");
+        return;
+    }
+    const bool      held   = climb::ropeHands(pl) > 0;
+    const glm::vec3 origin = vecOf(pl->v.origin);
+    const glm::vec3 vel    = (origin - t.lastOrigin) / dt;
+    t.lastOrigin           = origin;
+    slamMeasure(t, *r, held);
+    if (t.trace)
+    {
+        const float h    = r->lastStep > 0.f ? r->lastStep : dt;
+        const float bobV = r->rider.started ? glm::length(r->rider.bob - r->rider.bobPrev) / h : 0.f;
+        float       lo = 1e9f, hi = 0.f;
+        int         loAt = -1;
+        for (za::SizeT j = 0; j + 1 < r->p.size(); j++)
+        {
+            const float share = glm::distance(r->p[j], r->p[j + 1]) / za::max(r->rest[j], 1e-3f);
+            loAt              = share < lo ? static_cast<int>(j) : loAt;
+            lo                = za::min(lo, share);
+            hi                = za::max(hi, share);
+        }
+        Con_Printf("slam_trace: %.4f %d %d %.1f %.1f %.1f %.1f %.4f %.4f lo@%d sLow %.1f p %.1f %.1f %.1f\n",
+                   t.time,
+                   static_cast<int>(t.step),
+                   held ? 1 : 0,
+                   origin.y,
+                   origin.z,
+                   vel.y,
+                   bobV,
+                   lo,
+                   hi,
+                   loAt,
+                   r->rider.sLow,
+                   loAt >= 0 ? r->p[static_cast<za::SizeT>(loAt)].x : 0.f,
+                   loAt >= 0 ? r->p[static_cast<za::SizeT>(loAt)].y : 0.f,
+                   loAt >= 0 ? r->p[static_cast<za::SizeT>(loAt)].z : 0.f);
+    }
+    switch (t.step)
+    {
+        case SlamStep::Place:
+        {
+            if (held)
+            {
+                // (held: no longer put back, his run carried into the swing; on once it rides)
+                if (r->rider.started)
+                {
+                    t.step     = SlamStep::Hold;
+                    t.stepTime = 0.f;
+                }
+                return;
+            }
+            if (t.stepTime > slamPlaceMost)
+            {
+                t.tally.check(false, slamName, "the running grab took hold");
+                slamEnd(t, nullptr);
+                return;
+            }
+            // (as vr_chain_ride_test: under the hand, a step behind it, 2 m under; running at it)
+            pl->v.origin[0]   = t.target.x - t.side * 0.04f;
+            pl->v.origin[1]   = t.target.y - 12.f;
+            pl->v.origin[2]   = t.target.z - 2.f * units::metresToUnits() - pl->v.mins[2];
+            pl->v.velocity[0] = t.side;
+            pl->v.velocity[1] = t.speed;
+            pl->v.velocity[2] = 0.f;
+            pl->v.flags       = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+            cl.viewangles[0]  = -20.f;
+            cl.viewangles[1]  = 90.f;
+            SV_LinkEdict(pl, false);
+            t.lastOrigin = vecOf(pl->v.origin);
+            if (++t.placeFrames % 4 == 2)
+            {
+                // (a frame's run short of it: the body, and the hand with it, run on that far before the grab looks)
+                sendNow(va("vr_mock_hand_to main %.1f %.1f %.1f\n",
+                           t.target.x - t.side * dt,
+                           t.target.y - t.speed * dt,
+                           t.target.z));
+            }
+            if (t.placeFrames == 8)
+            {
+                rideSetGrip(1, true);
+            }
+            return;
+        }
+        case SlamStep::Hold:
+        {
+            // (the push-back: once past the farthest ahead he got, his speed back)
+            if (origin.y > t.ySeen)
+            {
+                t.ySeen = origin.y;
+            }
+            else if (-vel.y > t.pushBack && t.stepTime > 0.05f)
+            {
+                t.pushBack = -vel.y;
+                t.pushAt   = t.time;
+            }
+            if (t.stepTime > 0.05f)
+            {
+                t.fastest = za::max(t.fastest, glm::length(vel));
+            }
+            if (t.pumpEvery > 0.f && t.stepTime >= t.pumpNext)
+            {
+                // (swung back and forth hard against the wall: the stick ahead, then back)
+                t.pumpWay = -t.pumpWay;
+                t.pumpNext += t.pumpEvery;
+                sendNow(va("vr_mock_stick off 0 %.0f\n", t.pumpWay));
+            }
+            if (t.stepTime >= t.holdFor || !held)
+            {
+                sendNow("vr_mock_stick off 0 0\n");
+                Con_Printf("%s: let go after %.2f s (%s): the farthest ahead y %.1f\n",
+                           slamName,
+                           t.stepTime,
+                           held ? "on time" : "his hands off already",
+                           t.ySeen);
+                rideSetGrip(0, false);
+                rideSetGrip(1, false);
+                t.step     = SlamStep::Settle;
+                t.stepTime = 0.f;
+            }
+            return;
+        }
+        case SlamStep::Settle:
+        {
+            // (watched once it has come to rest: slamSettleTime let go and swinging slower than slamStill, or
+            // slamSettleMost at most; a swing still knocking off the wall is not a bunch)
+            if (t.watchFrom < 0.f && t.stepTime >= slamSettleTime && (r->speed < slamStill || t.stepTime >= slamSettleMost))
+            {
+                t.watchFrom = t.stepTime;
+            }
+            t.jostle = t.watchFrom >= 0.f ? za::max(t.jostle, r->jostle) : t.jostle;
+            if (t.watchFrom < 0.f || t.stepTime < t.watchFrom + slamWatchTime)
+            {
+                return;
+            }
+            Con_Printf(
+                "%s: shortest piece %.3f of its rest (piece %d at %.2f s); held, the free part's %.3f; the "
+                "push-back %.0f units/s (at %.2f s), his fastest held %.0f, from %.0f coming in\n",
+                slamName,
+                t.shortest,
+                t.shortestPiece,
+                t.shortestAt,
+                t.heldShortest < 1e8f ? t.heldShortest : -1.f,
+                t.pushBack,
+                t.pushAt,
+                t.fastest,
+                t.speed);
+            t.tally.check(t.settleShortest >= slamShort && t.settleLongest <= slamLong && t.jostle < slamJostle,
+                          slamName,
+                          va("let go and settled: its pieces %.3f .. %.3f of their rest (%.2f .. %.2f), jostle %.2f "
+                             "(under %.0f)",
+                             t.settleShortest,
+                             t.settleLongest,
+                             slamShort,
+                             slamLong,
+                             t.jostle,
+                             slamJostle));
+            t.tally.check(t.heldShortest >= slamHeldShort,
+                          slamName,
+                          va("held: the free part's pieces at least %.3f of their rest (%.2f)",
+                             t.heldShortest < 1e8f ? t.heldShortest : -1.f,
+                             slamHeldShort));
+            t.tally.check(t.fastest <= slamPushMost * t.speed,
+                          slamName,
+                          va("held, his body no faster than he came in: the push-back off the wall %.0f units/s, "
+                             "his fastest %.0f (%.0f at most)",
+                             t.pushBack,
+                             t.fastest,
+                             slamPushMost * t.speed));
+            slamEnd(t, nullptr);
+            return;
+        }
+        case SlamStep::Find:
+        case SlamStep::Off:
+            break;
+    }
+}
+
+void slamTest_f()
+{
+    if (!sv.active || !progs::bindings().isVrProgs || !firstPlayer() || hull::isFlat(firstPlayer()))
+    {
+        Con_Printf("%s: FAIL usage: vr_chain_slam_test [seed] [off] [trace] in VR (the mock headset), map vrropesdemo\n",
+                   slamName);
+        testkit::verdict(slamName, 0, 1);
+        return;
+    }
+    slamTest      = SlamTest{};
+    slamTest.seed = Cmd_Argc() >= 2 ? static_cast<za::U32>(za::max(1, Q_atoi(Cmd_Argv(1)))) : 1u;
+    slamTest.rng  = slamTest.seed * 2654435761u + 7u;
+    bunch2Off     = false;
+    for (int i = 1; i < Cmd_Argc(); i++)
+    {
+        bunch2Off      = bunch2Off || !q_strcasecmp(Cmd_Argv(i), "off");
+        slamTest.trace = slamTest.trace || !q_strcasecmp(Cmd_Argv(i), "trace");
+    }
+    // (seed 1: his take's grab: the hand ~90 over the floor (86% down it), ~380 units/s straight at it, no pumping;
+    // the others: lower or higher, slower or faster, a little sideways, half of them pumped back and forth)
+    const bool his     = slamTest.seed == 1u;
+    slamTest.share     = his ? 0.86f : slamRand(slamTest, 0.75f, 0.9f);
+    slamTest.speed     = his ? 380.f : slamRand(slamTest, 300.f, 400.f);
+    slamTest.side      = his ? 0.f : slamRand(slamTest, -30.f, 30.f);
+    slamTest.holdFor   = his ? 2.5f : slamRand(slamTest, 1.5f, 4.f);
+    slamTest.pumpEvery = his || slamRand(slamTest, 0.f, 1.f) < 0.5f ? 0.f : slamRand(slamTest, 0.4f, 0.8f);
+    for (int i = 1; i + 1 < Cmd_Argc(); i++)
+    {
+        if (!q_strcasecmp(Cmd_Argv(i), "speed")) // (`speed <units/s>`: the run at it, the seed's replaced)
+        {
+            slamTest.speed = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(i + 1))), 0.f, 600.f);
+        }
+        if (!q_strcasecmp(Cmd_Argv(i), "hold")) // (`hold <s>`: held that long; `pump <s>`: pumped every that often)
+        {
+            slamTest.holdFor = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(i + 1))), 0.5f, 60.f);
+        }
+        if (!q_strcasecmp(Cmd_Argv(i), "pump"))
+        {
+            slamTest.pumpEvery = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(i + 1))), 0.f, 5.f);
+        }
+        if (!q_strcasecmp(Cmd_Argv(i), "share")) // (`share <0..1>`: how far down it the hand goes)
+        {
+            slamTest.share = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(i + 1))), 0.3f, 0.95f);
+        }
+    }
+    q_strlcpy(slamTest.staminaWas, Cvar_VariableString("vr_climb_stamina"), sizeof(slamTest.staminaWas));
+    Cvar_Set("vr_climb_stamina", "0");
+    slamTest.step = SlamStep::Find;
+}
