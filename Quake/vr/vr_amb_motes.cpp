@@ -59,6 +59,7 @@ struct MotesState
     // (the speed probe: once a host frame)
     int    probeFrame{-1};
     double probeTime{-1.0};
+    double probeUntil{-1.0}; // realtime: the probe runs only while asked (its line shown, its command, the test)
     Volume prevBeam;
     bool   prevBeamOk{false};
     Speed  beam, beamOld, still;
@@ -210,6 +211,13 @@ void probeSpeeds(const za::Span<const Volume> volumes, const Consts& k, const fl
     {
         return;
     }
+    // (thousands of motes mirrored on the CPU: 0.3-0.5 ms a frame, so only while someone reads it)
+    if (realtime > motesState.probeUntil)
+    {
+        motesState.prevBeamOk = false;
+        motesState.probeTime  = -1.0;
+        return;
+    }
     motesState.probeFrame = host_framecount;
     const double now      = cl.time;
     const float  dt       = static_cast<float>(now - motesState.probeTime);
@@ -283,8 +291,16 @@ void probeSpeeds(const za::Span<const Volume> volumes, const Consts& k, const fl
     }
 }
 
+// Keeps the speed probe running for PROBE_ASKED seconds more.
+constexpr double PROBE_ASKED = 0.5;
+void             askSpeeds()
+{
+    motesState.probeUntil = realtime + PROBE_ASKED;
+}
+
 void speedInfo_f()
 {
+    askSpeeds(); // (the first call starts it: its numbers from the next frames on)
     Con_Printf("%s\n", speedLine());
 }
 
@@ -435,6 +451,7 @@ int lastMoving()
 
 void lastSpeeds(float out[6], int lit[3])
 {
+    askSpeeds();
     const Speed* s[3] = {&motesState.beam, &motesState.beamOld, &motesState.still};
     for (int i = 0; i < 3; ++i)
     {
@@ -459,6 +476,7 @@ const char* statsLine()
 
 const char* speedLine()
 {
+    askSpeeds(); // (the Dust Motes page shows it every frame: measured while it is open)
     q_snprintf(motesState.line[1],
                sizeof(motesState.line[1]),
                "Mote speed u/s (mean/most): beam %.1f/%.1f (%d; old way %.1f/%.1f), still lights %.1f/%.1f (%d)",
