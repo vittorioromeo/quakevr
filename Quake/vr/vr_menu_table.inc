@@ -54,6 +54,8 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageHeadset();
 [[nodiscard]] za::Vector<Item> pageDebugViews();
 [[nodiscard]] za::Vector<Item> pageDebugLogging();
+[[nodiscard]] za::Vector<Item> pageDebugGrass();
+[[nodiscard]] za::Vector<Item> pageGrassMarks();
 [[nodiscard]] za::Vector<Item> pageDebugProfiling();
 [[nodiscard]] za::Vector<Item> pageDebugReports();
 [[nodiscard]] za::Vector<Item> pageDebugTools();
@@ -502,6 +504,8 @@ inline constexpr Page pages[] = {
     {"Voice Chat", pageVoiceChat, pageMain, LevelStandard}, // (vr_menu_voicechat.inc: multiplayer voice chat, MP B10v)
     {"Weapon Offsets - Attachments", pageWofsAttachments, pageWeaponOffsets, LevelDeveloper}, // (vr_menu_wofs.inc; vr_attach.cpp: the bayonet's mount)
     {"Options - Keyboard, Mouse and Controller", pageControlsDesktop, pageMain, LevelStandard}, // (menumerge: Ironwail's Options' controls; vr_menu_settings.inc)
+    {"Debug - Grass", pageDebugGrass, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp: the grass tools)
+    {"Grass - Texture Marks", pageGrassMarks, pageDebugGrass, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp aimFrame, vr_grassmarks.cpp)
     // clang-format on
     // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
     {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},

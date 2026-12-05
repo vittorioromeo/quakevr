@@ -23233,3 +23233,47 @@ Now (Quake/game/vr_melee.cpp, vr_decap.cpp):
   density 0.02, auto 0.55, his put back after); vr_multiview_check 100/0; -glescompat -glesclipcontrol: start's weeds
   drawn, no shader errors (no shader change). Checklist scene grout_start.
 - Open: the marking page, grass_textures.txt shipping and the id1 seed marks (brief grassgrout items 2 and 3).
+
+## grassmarks: Debug > Grass > Texture Marks, quakevr/grass_textures.txt shipped and seeded (branch agent/grassmarks, 2026-12-05)
+
+- **Debug > Grass** (new page): the grass tools moved there from Logging (Info, Go to Grass/Kelp/Grout Weeds, Grout
+  Mask, Blast Ring, Walker, traces, GPU Probe, Grass Test), and **Texture Marks**: the texture under your aim (VR: the
+  main hand's laser; flat: the crosshair), picked each frame with the menu closed and kept while it is open (only once
+  the page was shown: no trace a frame before). Lines: its name (a wall noted), its kind now and why (its mark, or
+  Auto's reason: a grass name, an excluded word, the grid score), its blades and mask (relief or pixels, grid score,
+  share of lines), the file and its mark count. Rows: Kind (Auto / Grass / Grout / Never), Relief Band (grout: the
+  band counted as lines; Grass: the band's top), Relief Band Floor (Grass only: turf on texels between floor and band),
+  Density x, Height x, Grout Mask (magenta grout lines; now also green stubs on a Grass band's texels), Back to Auto,
+  Reload the Marks File, Test Texture Marks. A row changed is written to the file at once and the grass rebuilds that
+  frame (the marks' generation is in the build's shape key: the whole map rebuilds, ~13 ms on start).
+- Code: vr_grass.cpp aimFrame (once a host frame from draw: pick through physsound::surfaceOnSegment, rows loaded on a
+  new texture, a row differing from what it showed applied with setMark), marksPageLine (the page's lines),
+  vr_grass_mark / vr_grass_mark_reset / vr_grass_marks_reload; vr_grassmarks.cpp TextureMark.low (`low` in the file),
+  written LF only (files::writeBytes: his edits from play diff line by line). A kind changed without a band of its own
+  keeps none (the band row shows the new kind's default: Grass 1, Grout vr_grass_grout_band). Cvar vr_grass_mark_low
+  (vr_grass_mark_kind/band/density/height were there). Marks are read again at each map's start (grass::prepare).
+- **quakevr/grass_textures.txt** (tracked, written by the game; the header explains the line format). Seeded from id1's
+  floors (scratch/gm_floors.py: every id1 map's up-facing faces per texture, a contact sheet judged by eye):
+  Grout: sfloor4_2 (start, e1m1's slipgate floors), city4_7, city4_5, city4_2, wbrick1_5, city2_7, wwall1_1, city1_4,
+  wall9_8, city4_8, city6_8, afloor1_8, wiz1_4, city2_6, wall14_5, city2_3, city2_5, city8_2 (mossy blocks), city4_1,
+  city4_6, wbrick1_4, wall3_4, afloor3_1, city2_1; Grass: uwall1_2 (moss on dark stone: hip1m5, r1m1); Never: arrow_m
+  (e2m3's floor arrow, Auto grout at 0.67). Left Auto: azfloor1_1 and bricka2_* (irregular flagstones: no grid), the
+  copper and metal plates. Scores (vr_grass_scan): city4_7 0.57, city4_5 0.51, city4_2 0.59, city1_4 0.66, wall9_8 0.70,
+  wall14_5 0.70, wwall1_1 0.66, wall3_4 0.82, sfloor4_2 0.49, wbrick1_5 0.49, wiz1_4 0.46, city2_5 0.44, city2_6 0.46,
+  city4_6 0.51, city6_8 0.28 (5.9% lines), wbrick1_4 0.08 (1.1% lines: few weeds). Still Auto grout: stone1_5 0.64,
+  city5_4 0.73, wall9_3 0.56. Instances at Grout Weeds Low: start 3.7k, e1m2 8.4k, e1m4 31.8k, e2m3 20.0k, e2m4 30.9k,
+  e2m6 15.2k, e4m3 34.9k, e4m5 3.1k, e4m6 13.8k, e4m7 11.7k (turf, kelp and weeds).
+- **vr_grass_marks_test [verify]** (Debug > Grass > Texture Marks: Test): its own marks file (grass_textures_test.txt,
+  git-ignored, emptied first) and its own ray, straight down amid start's most grout weeds (the hand's and crosshair's
+  rays are the only part not run: the screenshots cover them). Through the page's rows: picks city4_7 (Auto grout 0.57,
+  1525 weeds); Never 0; Grout density x2 3025 (x1.98); height x2 the same 1525, tallest 11.9 (6.0); Grass 31.6k blades;
+  band 0..0.30 7.9k, 0.31..1 22.9k (sum 30.8k of 31.6k); aimed at the sky: its rows, no mark written; back: its mark's
+  rows; Back to Auto then Grout density 1.5 read back from the file (x1.47). 15/0. `verify` in a fresh game: the mark
+  read at the map's start, its weeds grow, Auto removes its line. 3/0.
+- Tests: vr_grass_marks_test 15/0 + verify 3/0; vr_grass_test 80/0 (with the seeded file); tunables_test 15/0;
+  vr_menu_path_check maps/vrcalibration.map 0 missing (it names no menu paths); menu_paths.txt regenerated.
+  Screenshots: scratch/gm_flat.png (flat: before, page, after Grass, page), gm_flat_page.png, gm_vr.png, gm_vr_page.png.
+- His marks into next: perm_sync.py PATCHED gains "quakevr/grass_textures.txt" and ship_task.sh's permanent step's
+  status/add lists gain it (the coordinator's scripts; see the report).
+- Open: vr_grass_mask_show (a cvar from grassgrout's WIP) is unused; the page's lines are cut on a narrow flat menu if a
+  texture's why is long.

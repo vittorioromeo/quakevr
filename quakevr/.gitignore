@@ -112,3 +112,5 @@
 
 # The Blender add-on's Show in Game request (vr_blender.cpp): written by Blender, read by the game
 /blender_request.txt
+# vr_grass_marks_test's own marks file (grassmarks)
+/grass_textures_test.txt
