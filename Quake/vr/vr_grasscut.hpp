@@ -42,6 +42,7 @@ struct Stats
 {
     za::U32 cells{0};       // cells cut (since the map's start)
     za::U32 sweeps{0};      // sweeps that cut something
+    za::U32 shotCells{0};   // cells nicked by shots' and projectiles' paths (shotLine; cutburn)
     za::U32 flatSwings{0};  // flat screen swings that cut something
     za::U32 clippings{0};   // clippings now
     za::U32 falling{0};     // of those, still falling
@@ -57,6 +58,10 @@ void frame();
 // The blade from `a0`..`b0` (last frame) to `a1`..`b1` (now) moving at `vel`: the grass cells it crossed cut (the
 // cells newly cut). Off (vr_grass, vr_grass_cut): nothing.
 int sweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm::vec3& b1, const glm::vec3& vel);
+// A shot's path from `from` to `to` (a hitscan pellet's tracer line, vr_weaponfx.cpp; a projectile's move this frame,
+// frame()): a few of the grass cells it goes through low in the blades nicked (vr_grass_cut_shot of them, cut to its
+// height; cutburn). The cells cut.
+int shotLine(const glm::vec3& from, const glm::vec3& to);
 
 // The clippings to draw (vr_grass.cpp draw): `count` of them; null with none.
 [[nodiscard]] const Blade* clippings(int& count);

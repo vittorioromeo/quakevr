@@ -94,6 +94,9 @@ struct CutState
     glm::vec3 soundAt{0.f};
     bool      soundWanted{false};
     Stats     stats;
+    // (cutburn: the projectiles seen last frame, per client entity: their path through the grass this frame)
+    za::Vector<glm::vec3> moverPos;
+    za::Vector<int>       moverFrame;
 };
 
 // seat-shared: the local player's blades cut the one grass (one per client).
@@ -474,6 +477,48 @@ int sweep(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const g
     return cells;
 }
 
+int shotLine(const glm::vec3& from, const glm::vec3& to)
+{
+    // (cutburn, his VR note 2026-12-05 16:31: "gunfire would also cut blades of grass a little bit, so maybe not as
+    // intense as a bladed weapon": a share (vr_grass_cut_shot) of the 8-unit cells the path goes through low in the
+    // blades cut to its height; which ones hashed from the cell and the shot's start: the same on every client)
+    const float share = za::clamp(vr_grass_cut_shot.value, 0.f, 1.f);
+    const float len   = glm::length(to - from);
+    if (!on() || share <= 0.f || len < 1.f)
+    {
+        return 0;
+    }
+    const float     span  = burnmap::cutSpan();
+    const float     minH  = za::clamp(vr_grass_cut_min.value, 0.f, 64.f);
+    const glm::vec3 dir   = (to - from) / len;
+    const za::U32   seed  = hashU32(static_cast<za::U32>(static_cast<za::I32>(from.x * 8.f)) * 73856093u ^
+                                    static_cast<za::U32>(static_cast<za::I32>(from.y * 8.f)) * 19349663u ^
+                                    static_cast<za::U32>(static_cast<za::I32>(from.z * 8.f)) * 83492791u);
+    const int       steps = za::min(static_cast<int>(len / SAMPLE), 1024);
+    const float     cell  = 8.f;
+    int             cells = 0;
+    za::U64         last  = ~0ull;
+    for (int i = 0; i <= steps; ++i)
+    {
+        const glm::vec3 p = from + dir * (static_cast<float>(i) * SAMPLE);
+        const za::I32 gx = static_cast<za::I32>(za::floor(p.x / cell)), gy = static_cast<za::I32>(za::floor(p.y / cell));
+        const za::U64 key = (static_cast<za::U64>(static_cast<za::U32>(gx)) << 32) | static_cast<za::U32>(gy);
+        if (key == last)
+        {
+            continue; // (one draw a cell)
+        }
+        last = key;
+        if (hashF(seed ^ (static_cast<za::U32>(gx) * 2654435761u) ^ (static_cast<za::U32>(gy) * 40503u)) >= share)
+        {
+            continue;
+        }
+        cells += cutPoint(p, span, minH, -1.f, dir * 300.f, span + 2.f) ? 1 : 0;
+    }
+    st.stats.cells += static_cast<za::U32>(cells);
+    st.stats.shotCells += static_cast<za::U32>(cells);
+    return cells;
+}
+
 void frame()
 {
     const double now   = cl.time;
@@ -512,6 +557,36 @@ void frame()
         {
             const int cells = flatSwing(h);
             st.stats.cells += static_cast<za::U32>(cells);
+        }
+    }
+    // Projectiles low through the grass (nails, rockets, grenades, flares; the cobwebs' fast movers, vr_amb_webs.cpp):
+    // their move this frame nicks it as a shot's line does
+    if (vr_grass_cut_shot.value > 0.f)
+    {
+        if (st.moverPos.size() < static_cast<za::SizeT>(cl_max_edicts))
+        {
+            st.moverPos.resize(static_cast<za::SizeT>(cl_max_edicts), glm::vec3{0.f});
+            st.moverFrame.resize(static_cast<za::SizeT>(cl_max_edicts), -10);
+        }
+        const float frameDt = static_cast<float>(za::max(cl.time - cl.oldtime, 1e-3));
+        for (int i = 0; i < cl_numvisedicts; ++i)
+        {
+            const entity_t* e = cl_visedicts[i];
+            if (!e || !e->model || e->model->type != mod_alias || e < cl_entities || e >= cl_entities + cl_max_edicts)
+            {
+                continue;
+            }
+            const za::SizeT k = static_cast<za::SizeT>(e - cl_entities);
+            const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
+            const bool      known = st.moverFrame[k] == host_framecount - 1;
+            const glm::vec3 from  = st.moverPos[k];
+            st.moverPos[k]        = p;
+            st.moverFrame[k]      = host_framecount;
+            const float moved     = glm::length(p - from);
+            if (known && static_cast<int>(k) != cl.viewentity && moved / frameDt > 400.f && moved < 300.f)
+            {
+                (void)shotLine(from, p);
+            }
         }
     }
     benchStep();
@@ -812,6 +887,34 @@ void testDirect()
     burnmap::clearCuts();
     clearClips();
     st.stats.spawned = 0;
+
+    // cutburn: a shot's path low through the grass nicks a few of the cells it goes through (vr_grass_cut_shot of
+    // them), to its height; one high over the blades nothing; with the share 0 nothing
+    {
+        const glm::vec3 a = f + glm::vec3{-60.f, -50.f, 5.f}, b = f + glm::vec3{60.f, -50.f, 5.f};
+        const int       along = static_cast<int>(120.f / 8.f) + 1;
+        const int       low   = shotLine(a, b);
+        float           lo = 0.f, hi = 0.f;
+        (void)cutCells(-70.f, 70.f, -58.f, -42.f, false, 96.f, lo, hi); // (its band's heights)
+        burnmap::clearCuts();
+        const int        high = shotLine(a + glm::vec3{0.f, 0.f, 60.f}, b + glm::vec3{0.f, 0.f, 60.f});
+        const za::String was{vr_grass_cut_shot.string};
+        setTunable(vr_grass_cut_shot, "0");
+        const int none = shotLine(a, b);
+        setTunable(vr_grass_cut_shot, was.cStr());
+        check(low > 0 && low < along && high == 0 && none == 0 && lo > 4.f && hi < 6.f,
+              va("a shot's path 5 over the grass nicks a few cells (%d of the %d it crosses, %.1f .. %.1f units); 60 "
+                 "over nothing (%d); Shots Nick 0 nothing (%d)",
+                 low,
+                 along,
+                 lo,
+                 hi,
+                 high,
+                 none));
+        burnmap::clearCuts();
+        clearClips();
+        st.stats.spawned = 0;
+    }
 }
 
 void startHands()

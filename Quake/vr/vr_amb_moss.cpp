@@ -1079,6 +1079,21 @@ za::Vector<PusherCand> pusherCands;
     return false;
 }
 
+// cutburn (his VR note 2026-12-05 16:31: "grass seems to react to gunfire, but moss doesn't"): a hitscan shot's line
+// through the moss leaves short-lived pushers along it (each GUST_LIFE s, shrinking), the strands it passes flicked
+// aside and swinging back. (Projectiles are pushers already: every entity seen is.)
+constexpr int   GUST_MOST   = 16;
+constexpr float GUST_LIFE   = 0.35f; // s
+constexpr float GUST_RADIUS = 9.f;   // units, at its start
+struct Gusts
+{
+    glm::vec4 at[GUST_MOST]{}; // xyz, w cl.time made
+    int       next{0};
+    za::U32   made{0}; // since the map (vr_moss_test)
+};
+// seat-shared: one moss per client.
+Gusts gusts;
+
 void addPusher(const glm::vec3& camPos, const float x, const float y, const float zlo, const float zhi, const float radius)
 {
     if (radius < 0.5f)
@@ -1334,6 +1349,15 @@ void gatherPushers(const glm::vec3& camPos)
         const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
         const float r = za::clamp(halfW + 4.f, 6.f, 40.f) * (you / 16.f);
         addPusher(camPos, p.x, p.y, p.z + e->model->mins[2], p.z + e->model->maxs[2], r);
+    }
+    for (const glm::vec4& g : gusts.at)
+    {
+        const float age = static_cast<float>(cl.time) - g.w;
+        if (g.w > 0.f && age >= 0.f && age < GUST_LIFE)
+        {
+            const float r = GUST_RADIUS * (1.f - age / GUST_LIFE) * (you / 16.f);
+            addPusher(camPos, g.x, g.y, g.z, g.z, r);
+        }
     }
     box3d::forEachNearbyBody(camPos,
                              drawDistance(),
@@ -2074,6 +2098,15 @@ void testPlaced()
         }
         hot::testClear();
     }
+    {
+        // cutburn: a shot's line through the moss flicks it (short-lived pushers along it); one far off nothing
+        const glm::vec3 mid0  = root - glm::vec3{0.f, 0.f, 6.f};
+        const za::U32   made0 = gusts.made;
+        const int       near  = shotLine(mid0 - glm::vec3{60.f, 0.f, 0.f}, mid0 + glm::vec3{60.f, 0.f, 0.f});
+        const int       far   = shotLine(mid0 + glm::vec3{-60.f, 0.f, 3000.f}, mid0 + glm::vec3{60.f, 0.f, 3000.f});
+        check(near > 0 && far == 0 && gusts.made == made0 + static_cast<za::U32>(near),
+              va("a shot's line through the moss flicks it (%d pushers along it), one far off nothing (%d)", near, far));
+    }
     s                  = liveStrandNear(test.strand, &chunk);
     const ChunkKey key = chunk->key;
     freeChunk(static_cast<za::SizeT>(chunk - state.chunks.data()));
@@ -2212,6 +2245,36 @@ void burn(const glm::vec3& pos, const float radius)
     {
         (void)burnAt(pos, radius);
     }
+}
+
+int shotLine(const glm::vec3& from, const glm::vec3& to)
+{
+    const float len = glm::length(to - from);
+    if (state.chunks.empty() || len < 1.f)
+    {
+        return 0;
+    }
+    const glm::vec3 dir   = (to - from) / len;
+    const int       steps = za::min(static_cast<int>(len / 12.f), 512);
+    int             made  = 0;
+    for (int i = 0; i <= steps && made < GUST_MOST / 2; ++i)
+    {
+        const glm::vec3 p = from + dir * (static_cast<float>(i) * 12.f);
+        if (!nearMoss(p - glm::vec3{GUST_RADIUS}, p + glm::vec3{GUST_RADIUS}))
+        {
+            continue;
+        }
+        gusts.at[gusts.next] = glm::vec4{p, static_cast<float>(cl.time)};
+        gusts.next           = (gusts.next + 1) % GUST_MOST;
+        ++gusts.made;
+        ++made;
+    }
+    return made;
+}
+
+za::U32 gustsMade()
+{
+    return gusts.made;
 }
 
 // ---- savefx: the burns and cuts in a saved game ---------------------------------------------------------------------
