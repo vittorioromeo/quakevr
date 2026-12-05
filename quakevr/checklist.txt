@@ -40,6 +40,10 @@ VR: Fall point down onto a tough grunt (Debug > Tests or vrtesthall): he collaps
 Flat-screen: In vrfiringrange look at one of the red wall buttons from a step away: the open palm goes to the middle of the button (Tunables > Flatscreen > Button Press: Auto Centre; your Hand Out/Up/Forward offsets now move it off that middle, so set them back near 0 if it looks off). {tags:flatscreen} {test:flat_button_row}
 Flat-screen: In vrfiringrange turn slowly along the row of wall buttons: the hand glides from one button to the next (no snap), and looking between two buttons the hand does not flicker between them. {tags:flatscreen} {test:flat_button_row}
 Flat-screen: Holding the rocket launcher (or the shotgun) in both hands, let the left hand reach for a wall button, then look away: it goes straight back onto the weapon's grip, never down to your side first; the same after pointing at a world menu panel, E's force grab and the throw's guiding hand. {tags:flatscreen,weapons} {test:flat_button_row}
+Flat-screen or VR: Load the scene and look at the ledge in front of you: dark green moss and a few brown roots hang under it, thickest along its lip, sparse, swaying a little in the wind; nothing bright or cartoony. Options > Display and Graphics > Ambient > Hanging Moss Off removes them, High makes them thicker and longer. {tags:vr,flatscreen} {test:moss_e2m3}
+Flat-screen or VR: Walk into the hanging moss (VR: also sweep a hand or a held weapon through it): the strands part round you and fall back as you leave. {tags:vr,flatscreen} {test:moss_e2m3}
+Flat-screen or VR: Swing the axe fast through the hanging moss: the strands are cut where the blade crossed them and the cut pieces fall to the floor, lie there a few seconds and shrink away; a slow sweep only pushes them aside. {tags:vr,flatscreen,weapons} {test:moss_e2m3}
+Flat-screen or VR: Fire a rocket at the wall under the hanging moss: the strands near the blast char black and shorter, glowing like embers for a moment; the burn stays when you walk away and come back. {tags:vr,flatscreen,weapons} {test:moss_e2m3}
 
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
