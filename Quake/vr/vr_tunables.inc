@@ -2144,6 +2144,31 @@ QVR_TUNABLE(vr_flat_wuipoint_rest_down, "0.85") // ... below its shoulder, a sha
 QVR_TUNABLE(vr_flat_wuipoint_rest_pitch, "70") // degrees its fingers point down from level
 QVR_TUNABLE(vr_flat_wuipoint_rest_yaw, "0") // degrees it turns in towards the middle (mirrored for the right hand)
 QVR_TUNABLE(vr_flat_wuipoint_rest_roll, "0") // degrees it rolls its palm in towards the body (mirrored for the right hand)
+QVR_TUNABLE(vr_flat_wuipoint_off, "1") // 1: the main hand busy, the off hand points at a world menu panel (flathandpress); 0: the main hand only
+QVR_TUNABLE(vr_flat_wuipoint_2h, "1") // 1: a weapon held in both hands, its grip's hand lets go of it and points (flathandpress); 0 not
+// Flatscreen > Button Press (vr_flatpress.cpp; flathandpress, his words 2026-12-05: "when the player has one free hand or is
+// holding a single weapon with two hands and they're looking at a button and near it, the free hand or off hand will
+// automatically (smoothly and quickly) point towards the button with an open palm and goes forward a bit so that as the
+// player moves towards the button the hand will physically press it"). The hand: vr_flathand.cpp's pick.
+QVR_TUNABLE(vr_flat_press, "1") // 1: a free hand reaches for a wall button looked at nearby, open palm to it, and presses it as you walk in; 0 off
+QVR_TUNABLE(vr_flat_press_dist, "72") // units: from the eye to the button's nearest point, at most
+QVR_TUNABLE(vr_flat_press_cone, "30") // degrees off the view's middle the button's middle may be
+QVR_TUNABLE(vr_flat_press_keep_dist, "16") // units more the reach keeps a button it has (hysteresis)
+QVR_TUNABLE(vr_flat_press_keep_cone, "12") // degrees more the reach keeps a button it has (hysteresis)
+QVR_TUNABLE(vr_flat_press_in_time, "0.15") // seconds the hand takes out to the button
+QVR_TUNABLE(vr_flat_press_out_time, "0.25") // seconds it takes back
+QVR_TUNABLE(vr_flat_press_reach, "0.95") // the hand out from its shoulder towards the button at most, a share of the arm's reach
+QVR_TUNABLE(vr_flat_press_push, "2") // units the hand may go past the button's face (so that it touches it)
+QVR_TUNABLE(vr_flat_press_fwd, "0") // units the hand's place moves forward (along the view) off the pose
+QVR_TUNABLE(vr_flat_press_right, "0") // units it moves to its own side
+QVR_TUNABLE(vr_flat_press_up, "0") // units it moves up
+QVR_TUNABLE(vr_flat_press_pitch, "0") // degrees the fingers tip forward towards the button from straight up
+QVR_TUNABLE(vr_flat_press_yaw, "0") // degrees the palm turns out off facing the button (mirrored for the left hand)
+QVR_TUNABLE(vr_flat_press_roll, "15") // degrees the fingers lean out about the palm's normal (mirrored for the left hand)
+QVR_TUNABLE(vr_flat_press_open, "1") // how open the hand is, 0..1 (1: the fingers straight)
+QVR_TUNABLE(vr_flat_press_off, "1") // 1: the main hand busy, the off hand presses; 0: the main hand only
+QVR_TUNABLE(vr_flat_press_2h, "1") // 1: a weapon held in both hands, its grip's hand lets go of it and presses; 0 not
+QVR_TUNABLE(vr_flat_press_hand_only, "1") // 1: a button a hand reaches for is pressed by the hand alone (the body's touch waits); 0: the body's touch too
 // Flatscreen > Front Kick (vr_flatkick.cpp, the game's VR_FlatKick in vr_melee_bash.cpp; flatkick, his words 2026-12-01:
 // "Make every aspect of the feature customizable/tunable, including timing for the various parts of the animation and
 // the effect on the camera and other limbs"). The parts' times and curves, the leg, the trunk, the hands, the view, the

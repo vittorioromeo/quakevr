@@ -96,6 +96,8 @@
 #include "vr_flatleanpose.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatfgrab.hpp"
+#include "vr_flathand.hpp"
+#include "vr_flatpress.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_held.hpp"
 #include "vr_flatattach.hpp"
@@ -4816,7 +4818,8 @@ bool freeHandBusy(int holding, int helping)
            flatgrenade::letsGo(holding, helping) || flatswap::gripBlocked() || flatfgrab::busy(helping) ||
            flatattach::busy(helping) || (flatprocreload::busy(helping) && !flatprocreload::freesForGrip(helping)) ||
            flatswim::freesHand() || // (swimming: the free hand swims, vr_flatswim.cpp)
-           flatreload::dualPlan(); // (rsdual: a dual reload's plan, its first trip to its last draw: each gun one-handed)
+           flatreload::dualPlan() || // (rsdual: a dual reload's plan, its first trip to its last draw: each gun one-handed)
+           flathand::busy(helping); // (flathandpress: the free hand pointing at a panel or pressing a button, vr_flathand.cpp)
 }
 
 bool flippedGrip(int h)
@@ -5050,7 +5053,10 @@ float fistShare(int h)
         return 0.f;
     }
     // (Opened by E's grab as its palm turns out, by a prop held up in it, and during H's reach-out.)
-    const float open = za::max(za::max(flatfgrab::openShare(h), flatfgrab::carryShare(h)), flatgrenade::grabOpenShare(h));
+    // (flathandpress: and by the button press's open palm, vr_flatpress.cpp.)
+    const float open = za::max(za::max(za::max(flatfgrab::openShare(h), flatfgrab::carryShare(h)),
+                                       flatgrenade::grabOpenShare(h)),
+                               flatpress::openShare(h));
     return (punching(h) ? 1.f : za::clamp(fs().guard[h] * fs().hang[h], 0.f, 1.f)) * (1.f - open);
 }
 
@@ -5260,6 +5266,7 @@ void init()
     flatholster::init();    // +flatholsters, vr_flat_holster_menu_dump, vr_flatholster_test (vr_flatholster.cpp)
     bindpanel::init();      // vr_bindpanel_report, vr_bindpanel_setup (vr_bindpanel.cpp: wheelui)
     flatfgrab::init();      // vr_flat_fg_report, vr_flat_fg_press (vr_flatfgrab.cpp)
+    flatpress::init();      // vr_flatpress_report, vr_flatpress_test (vr_flatpress.cpp)
     flatgrenade::init();    // vr_flatgrenade_report (vr_flatgrenade.cpp)
     flatswap::init();       // vr_flatswap_report (vr_flatswap.cpp)
     flatkick::init();       // vr_flat_kick_now, _report, _test (vr_flatkick.cpp)
@@ -5371,6 +5378,7 @@ void frame()
     flatleanpose::frame();     // vr_flatleanpose_test's next step, when one runs
     slidesound::frame(true);   // its scrape (vr_slidesound.cpp)
     flatxhair::frame();        // vr_flat_xhair_turntest's mouse (vr_flatxhair.cpp)
+    flatpress::frame();        // vr_flatpress_test's next step, when one runs
 }
 
 void seatFrame()
@@ -6666,6 +6674,8 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     QVR_TRACY_CALL("flat pose: swap", flatswap::apply(s));
     // At a world menu panel with both hands empty: the main hand points at its cursor, the other rests (vr_worldui.cpp).
     QVR_TRACY_CALL("flat pose: world panel pointing", worldui::flatPose(s, aim));
+    // A wall button looked at nearby: a free hand reaches for it, its palm open to it (vr_flatpress.cpp).
+    QVR_TRACY_CALL("flat pose: button press", flatpress::apply(s, aim));
     // The front kick (vr_flatkick.cpp): both hands down and back with the lean.
     flatkick::apply(s);
     flatlegsweep::apply(s); // (sweepkick: the crouched sweep's: down, forward, counter-swung)

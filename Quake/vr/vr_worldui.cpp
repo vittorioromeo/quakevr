@@ -35,6 +35,7 @@
 #include "vr_holstersetup.hpp"
 #include "vr_setup.hpp"
 #include "vr_flatfgrab.hpp"
+#include "vr_flathand.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flashlight.hpp"
@@ -705,21 +706,27 @@ bool scrollPanel(const Pointer& ptr, int rows)
 // with the index towards the cursor"). The main hand points (index out, the other fingers and the thumb closed: the
 // finger curls as a headset's grip held with the trigger untouched, vr_view.cpp updateFingerFrames), the other rests at
 // his side; both eased in and out together over vr_flat_wuipoint_time.
+// (flathandpress, his words 2026-12-05: "any free hand should take onto that role (right hand should be the priority,
+// but if the right hand is busy, then we can use the left as well), and if the player is holding a single weapons with
+// 2H the off-hand should cleanly smoothy detach and become the pointing hand": the pointing hand is vr_flathand.cpp's
+// pick, kept while the pose is on; the other hand rests at his side only when it is free too.)
 struct FlatPoint
 {
-    float     share{0.f};  // the pose's share, before its ease
-    double    last{-1.0};  // cl.time of its last step
-    glm::vec3 cursor{0.f}; // the cursor's point (kept while the pose eases out)
-    glm::vec3 indexDir[2]{{1.f, 0.f, 0.f},
-                          {1.f, 0.f, 0.f}}; // the drawn index finger's way in its hand's frame (fwd, left, up)
-    glm::vec3 indexBase[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // its knuckle there (units off the hand's place)
-    bool      measured[2]{false, false};
-    float     off{-1.f}; // degrees the drawn index finger is off the way from its knuckle to the cursor (-1: not known)
-    float     restDrop{0.f};  // the resting hand's place below its shoulder (units)
-    double    clickAt{-1e9};  // cl.time of the last press of attack on a panel (the poke's start)
-    double    clickEnd{-1e9}; // cl.time of its release (1e9 while attack is held: the hand stays out)
-    float     clickPush{0.f}; // the poke's reach towards the cursor this frame (units)
-    float     clickMost{0.f}; // its most since the test last cleared it
+    float         share{0.f}; // the pose's share, before its ease
+    int           hand{-1};   // the pointing hand (flathand's pick; -1: none)
+    flathand::Why why{flathand::Why::None};
+    double        last{-1.0};  // cl.time of its last step
+    glm::vec3     cursor{0.f}; // the cursor's point (kept while the pose eases out)
+    glm::vec3     indexDir[2]{{1.f, 0.f, 0.f},
+                              {1.f, 0.f, 0.f}}; // the drawn index finger's way in its hand's frame (fwd, left, up)
+    glm::vec3     indexBase[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // its knuckle there (units off the hand's place)
+    bool          measured[2]{false, false};
+    float  off{-1.f}; // degrees the drawn index finger is off the way from its knuckle to the cursor (-1: not known)
+    float  restDrop{0.f};  // the resting hand's place below its shoulder (units)
+    double clickAt{-1e9};  // cl.time of the last press of attack on a panel (the poke's start)
+    double clickEnd{-1e9}; // cl.time of its release (1e9 while attack is held: the hand stays out)
+    float  clickPush{0.f}; // the poke's reach towards the cursor this frame (units)
+    float  clickMost{0.f}; // its most since the test last cleared it
 };
 FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mouse), as st's pointer
 
@@ -742,11 +749,6 @@ FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mous
     return glm::mat3{a, side, glm::cross(a, side)};
 }
 
-[[nodiscard]] bool handFree(int h)
-{
-    return held::handEmpty(h) && !flashlight::holds(h) && !flatfgrab::busy(h);
-}
-
 [[nodiscard]] bool flatPointWanted()
 {
     if (vrActive() || !flatplay::active() || vr_flat_wuipoint.value == 0.f || !pm().hit.valid ||
@@ -754,8 +756,8 @@ FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mous
     {
         return false;
     }
-    // Only the pointing (main) hand has to be empty: the off hand may hold a weapon or a torch (it keeps it).
-    return handFree(HAND_MAIN);
+    // A hand to point with: flathand's pick (flatPose), the other keeping what it holds.
+    return true;
 }
 
 // The pointing hand's index finger as last drawn, in its hand's frame (the model's own: measured, not assumed), and how
@@ -1119,23 +1121,44 @@ bool stick(int hand, float y)
 
 float flatPointShare(int hand)
 {
-    return hand == HAND_MAIN && !vrActive() && flatplay::active() ? geom::smooth01(fp.share) : 0.f;
+    return hand >= 0 && hand == fp.hand && !vrActive() && flatplay::active() ? geom::smooth01(fp.share) : 0.f;
 }
 
 void flatPose(hands::State& s, const glm::vec3& aim)
 {
     const double dt = fp.last >= 0.0 ? za::clamp(cl.time - fp.last, 0.0, 0.1) : 0.0;
     fp.last         = cl.time;
-    const bool want = flatPointWanted();
+    bool want       = flatPointWanted();
+    // The pointing hand: the main one free, else the off one, else a two-handed grip's (it lets go); kept while the
+    // pose is on (a hand taken from it eases out first, then the other eases in).
+    const flathand::Rules rules{.offHand = vr_flat_wuipoint_off.value != 0.f, .twoHand = vr_flat_wuipoint_2h.value != 0.f};
+    const flathand::Pick pick = flathand::available(flathand::User::Panel, rules, fp.share > 0.f ? fp.hand : -1);
+    want                      = want && pick.hand >= 0 && (fp.share <= 0.f || fp.hand < 0 || pick.hand == fp.hand);
+    if (want && (fp.share <= 0.f || fp.hand < 0))
+    {
+        fp.hand = pick.hand;
+        fp.why  = pick.why;
+    }
     if (want)
     {
         fp.cursor = pm().hit.point;
     }
     const float time = za::clamp(vr_flat_wuipoint_time.value, 0.02f, 2.f);
     fp.share         = za::clamp(fp.share + (want ? 1.f : -1.f) * static_cast<float>(dt) / time, 0.f, 1.f);
-    fp.off           = -1.f;
-    const float k    = geom::smooth01(fp.share);
-    if (k <= 0.f || vrActive() || !flatplay::active())
+    if (fp.share <= 0.f && !want)
+    {
+        fp.hand = -1;
+        fp.why  = flathand::Why::None;
+    }
+    if (vrActive() || !flatplay::active())
+    {
+        fp.share = 0.f;
+        fp.hand  = -1;
+    }
+    flathand::hold(flathand::User::Panel, fp.hand);
+    fp.off        = -1.f;
+    const float k = geom::smooth01(fp.share);
+    if (k <= 0.f || fp.hand < 0)
     {
         return;
     }
@@ -1150,10 +1173,10 @@ void flatPose(hands::State& s, const glm::vec3& aim)
     // The other hand at his side (only when it is empty too: otherwise it keeps what it holds and its normal pose):
     // placed off its shoulder, turned from level (its fingers down, turned and rolled in).
     fp.restDrop = 0.f;
-    if (handFree(HAND_OFF))
+    if (const int rest = 1 - fp.hand; flathand::free(rest) && !flathand::busy(rest))
     {
-        const int       h        = HAND_OFF;
-        const float     side     = -1.f;
+        const int       h        = rest;
+        const float     side     = h == HAND_OFF ? -1.f : 1.f;
         const glm::vec3 shoulder = flatplay::shoulderOf(s, h) + nudge;
         const glm::vec3 pos      = shoulder + (fwd * flatplay::poseNum(vr_flat_wuipoint_rest_fwd) +
                                                right * (side * flatplay::poseNum(vr_flat_wuipoint_rest_out)) -
@@ -1166,9 +1189,9 @@ void flatPose(hands::State& s, const glm::vec3& aim)
         fp.restDrop = glm::dot(shoulder - s.pos[h], worldUp);
     }
 
-    // The main hand: off its shoulder, turned so its index finger (as its model has it: measureIndex) lies on the line
-    // from its knuckle to the cursor, the palm down, rolled in by vr_flat_wuipoint_roll.
-    const int             h    = HAND_MAIN;
+    // The pointing hand: off its shoulder, turned so its index finger (as its model has it: measureIndex) lies on the
+    // line from its knuckle to the cursor, the palm down, rolled in by vr_flat_wuipoint_roll (mirrored for the left).
+    const int             h    = fp.hand;
     const float           side = h == HAND_OFF ? -1.f : 1.f;
     const glm::vec3       pos  = flatplay::shoulderOf(s, h) + nudge +
                                  (fwd * flatplay::poseNum(vr_flat_wuipoint_fwd) +
