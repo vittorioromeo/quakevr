@@ -150,8 +150,10 @@ constexpr float poleThickness = 3.f;  // units across: a pole's (vr_pole) unless
 constexpr float poleThickest  = 12.f; // units across at most (a rope's: 8)
 constexpr float polePiece     = 32.f; // units: a pole's points this far apart (it never bends)
 constexpr float strungHeight = 80.f; // units over the ghost the toolgun strings a rope from (overhead: a monkey traverse)
-constexpr float monkeyEase = 60.f; // units/s a monkey rider's weight moves along the rope to his hands' middle at most
-constexpr float riderBelow = 24.f; // units: a climber's weight this far below his highest hand (the swing's radius)
+constexpr float monkeyEase  = 60.f; // units/s a monkey rider's weight moves along the rope to his hands' middle at most
+constexpr float riderBelow  = 24.f; // units: a climber's weight this far below his highest hand (the swing's radius)
+constexpr float riderTopGap = 4.f;  // (ropecut3) units under its top a rider's weight swings at most (layRider)
+constexpr float chainAfterLeast = 0.9f; // (ropecut3) of its rest a chain's free piece is at least after the world (keepSpacing)
 constexpr float maxRiderSpeed = 800.f; // units/s a rider's bob moves at most
 constexpr float topClear      = 4.f;   // units: no hold this close to the rope's top (its anchor)
 constexpr float pickGrow      = 2.f;   // units round a rope's surface the toolgun's aim meets it (as a box's grown 1)
@@ -1638,6 +1640,16 @@ void layRider(Rope& r, float h)
         {
             rd.bob = r.top + d * (rd.radius / len);
         }
+        // (ropecut3, his VR note 2026-12-05 03:03) Pumped over the top: his weight swung above the top rode a rigid
+        // circle on, the line from the top rising through the winch housing (wrapped round it) and the tail laid up on
+        // the roof's trusses, bunched. A chain only pulls: his swing rises no higher than riderTopGap under the top,
+        // its rise there stopped (the chain slack an instant: he falls back inside its circle, as a swing pumped to
+        // the horizontal jerks).
+        if (const float most = r.top.z - riderTopGap; !rideSlackKept && rd.bob.z > most)
+        {
+            rd.bob.z     = most;
+            rd.bobPrev.z = za::max(rd.bobPrev.z, most);
+        }
         // (chaincollide) His weight doesn't swing into the world (a hole's side, the floor round it): stopped at it,
         // its speed into it gone (the line to it is bent round the edge below; the body's own blocks move it back too).
         bobStopped(rd, from);
@@ -1778,11 +1790,33 @@ void layRider(Rope& r, float h)
             {
                 continue;
             }
-            const glm::vec3 to = r.p[i - 1] + glm::normalize(way) * want;
-            if (clearLine(r.p[i - 1], to))
+            way                = glm::normalize(way);
+            const glm::vec3 to = r.p[i - 1] + way * want;
+            if (const trace_t tr = worldtrace::serverLine(r.p[i - 1], to, nullptr); !tr.startsolid && !tr.allsolid)
             {
-                r.prev[i] += to - r.p[i];
-                r.p[i] = to;
+                glm::vec3 at = to;
+                if (tr.fraction < 1.f)
+                {
+                    // (ropecut3: the points laid past his weight, stopped at a wall it swung against, all on one spot:
+                    // the way along the wall instead, or down it)
+                    const glm::vec3 nrm   = worldtrace::normal(tr);
+                    glm::vec3       slide = way - nrm * glm::dot(way, nrm);
+                    if (glm::length(slide) < 0.3f)
+                    {
+                        slide = glm::vec3{0.f, 0.f, -1.f} - nrm * nrm.z;
+                    }
+                    if (glm::length(slide) < 1e-3f)
+                    {
+                        continue;
+                    }
+                    at = r.p[i - 1] + glm::normalize(slide) * want;
+                    if (!clearLine(r.p[i - 1], at))
+                    {
+                        continue;
+                    }
+                }
+                r.prev[i] += at - r.p[i];
+                r.p[i] = at;
             }
         }
     }
@@ -1836,6 +1870,47 @@ void carryBend(Rope& r, za::SizeT k, const glm::vec3& way)
                                 r.p[j];
         r.p[j] += shift;
         r.prev[j] += shift;
+    }
+}
+
+// (ropecut3) A hung chain's free pieces kept at least chainAfterLeast of their rest after the world's pushes
+// (verlet::collide): the limit before it (chainbunch) was undone where a push put a point on the one above it (the
+// first free point pressed up to his last laid one, the tail's points pushed onto one spot of a ledge). From the top
+// down, a point too near the one above it moved on away from it (or on along the piece above), if the way is clear; no
+// speed from the move.
+void keepSpacing(Rope& r)
+{
+    const za::SizeT n = r.p.size();
+    for (za::SizeT j = 0; j + 1 < n; j++)
+    {
+        if (r.pinned[j + 1])
+        {
+            continue;
+        }
+        const float     want = r.rest[j] * chainAfterLeast;
+        const glm::vec3 d    = r.p[j + 1] - r.p[j];
+        const float     len  = glm::length(d);
+        if (len >= want)
+        {
+            continue;
+        }
+        const glm::vec3 above = j >= 1 ? r.p[j] - r.p[j - 1] : glm::vec3{0.f, 0.f, -1.f};
+        const glm::vec3 ways[2]{len > 1e-3f ? d / len : glm::vec3{0.f},
+                                glm::length(above) > 1e-3f ? glm::normalize(above) : glm::vec3{0.f}};
+        for (const glm::vec3& way : ways)
+        {
+            if (glm::length(way) < 0.5f)
+            {
+                continue;
+            }
+            const glm::vec3 to = r.p[j] + way * want;
+            if (clearLine(r.p[j + 1], to) && clearLine(j == 0 ? r.anchor : r.p[j], to))
+            {
+                r.prev[j + 1] += to - r.p[j + 1];
+                r.p[j + 1] = to;
+                break;
+            }
+        }
     }
 }
 
@@ -1973,6 +2048,10 @@ void step(Rope& r, float dt)
     if (useAnchor)
     {
         r.p[0] = r.top;
+    }
+    if (pr.chain && !pr.pole && !r.loose && !chainGapOff && !rideSlackKept)
+    {
+        keepSpacing(r);
     }
     if (carried < n)
     {

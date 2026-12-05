@@ -18,6 +18,14 @@ constexpr int         rideReport      = 72 * 10; // frames between progress line
 constexpr int         rideGrabWait    = 24;      // frames a hand put on the chain waits for the hold
 constexpr int         ridePlaceGiveUp = 72;      // frames a placing waits for the first hold
 constexpr int         rideMissedMost  = 12;      // placings that took no hold, at most
+constexpr float       rideCatchReach  = 36.f;    // (after a drop) units from his head the chain is caught within
+constexpr float       rideCatchOver   = 44.f;    // units over his middle the catching hand reaches for the chain
+constexpr int         rideCatchHold   = 4;    // frames a catch's pressed grip waits for the hold before it tries again
+constexpr float       rideDropSlow    = 60.f; // units/s his swing is under before a drop lets go
+constexpr int         rideDropWait    = 72 * 3; // frames a drop waits for that at most
+constexpr float       rideDropBelow   = 120.f;  // units of chain under his lowest hand a drop needs
+constexpr int         rideCatchWait   = 36;     // frames a catch tries for
+constexpr int         rideDropClimbs  = 10;     // hands over before a drop, at most (rideDropBelow)
 
 enum class RideStep
 {
@@ -57,6 +65,12 @@ struct RideTest
     float     pullSpeed{0.f}; // units/s the holding hands move down (up: negative)
     int       dropFor{0};
     bool      afterDrop{false};
+    int       catchGrip{-1}; // (after a drop) the frame the catching hand's grip was pressed, -1 not yet
+    int       catchTries{0};
+    int       dropClimbs{0};   // a drop's climb up the chain so far (rideNextTurn)
+    float     catchNear{1e9f}; // this catch's nearest the chain came to his head
+    int       catchPresses{0}; // this catch's grip presses
+    float     catchFar{0.f};   // the farthest a caught point was from his head
     // tallies
     int   riding{0}, grabs{0}, regrabs{0}, missed{0}, whips{0}, places{0}, turns[static_cast<int>(RideTurn::Count)]{};
     float shortest{1e9f}, laidClosest{1e9f}, scaleLeast{1e9f};
@@ -135,16 +149,17 @@ void rideMeasure(RideTest& t, int client)
                 t.shortestFrame  = t.total;
                 t.shortestPiece  = static_cast<int>(j);
                 t.shortestRidden = ridden;
-                if (share < 0.3f && !t.dumped)
+                if (share < rideShortLeast && !t.dumped)
                 {
-                    // (the first collapse: the chain's points and his line, once)
+                    // (the first piece under the limit: the chain's points and his line, once)
                     t.dumped = true;
-                    Con_Printf("%s: f %d collapse: top (%.1f %.1f %.1f) bob (%.1f %.1f %.1f) radius %.1f pivot (%.1f %.1f %.1f)\n",
+                    Con_Printf("%s: f %d collapse: top (%.1f %.1f %.1f) anchor z %.1f bob (%.1f %.1f %.1f) radius %.1f pivot (%.1f %.1f %.1f)\n",
                                rideTestName,
                                t.total,
                                r->top.x,
                                r->top.y,
                                r->top.z,
+                               r->anchor.z,
                                rd.bob.x,
                                rd.bob.y,
                                rd.bob.z,
@@ -262,11 +277,16 @@ void rideEnd(RideTest& t)
         t.laidClosest < 1e8f ? t.laidClosest : -1.f,
         t.laidFrame,
         t.scaleLeast < 1e8f ? t.scaleLeast : -1.f);
-    Con_Printf("%s: the shortest: %s; the other hand took it %d of %d tries\n",
-               rideTestName,
-               t.shortestWhy,
-               t.otherTaken,
-               t.otherTries);
+    Con_Printf(
+        "%s: the shortest: %s; the other hand took it %d of %d tries; caught %d of %d drops (the farthest %.1f "
+        "from his head)\n",
+        rideTestName,
+        t.shortestWhy,
+        t.otherTaken,
+        t.otherTries,
+        t.regrabs,
+        t.catchTries,
+        t.catchFar);
     t.tally.check(t.riding >= t.total / 4,
                   rideTestName,
                   va("on a chain %d of %d frames (at least a quarter)", t.riding, t.total));
@@ -311,6 +331,15 @@ void rideNextTurn(RideTest& t, edict_t* pl)
 {
     t.step = RideStep::Ride;
     t.turn = static_cast<RideTurn>(rideRandInt(t, 0, static_cast<int>(RideTurn::Count) - 1));
+    // (a drop only with rideDropBelow of chain under his hands, to be caught on as he falls: else he climbs up it
+    // first, a hand over the other at most rideDropClimbs times, then drops)
+    if (t.turn == RideTurn::Drop || t.dropClimbs > 0)
+    {
+        const Rope* r   = ropeOf(t.chain);
+        const bool  low = r && rideLength(*r) - r->rider.sLow < rideDropBelow;
+        t.turn          = low && t.dropClimbs < rideDropClimbs ? RideTurn::Other : RideTurn::Drop;
+        t.dropClimbs    = t.turn == RideTurn::Other ? t.dropClimbs + 1 : 0;
+    }
     t.turns[static_cast<int>(t.turn)]++;
     switch (t.turn)
     {
@@ -343,7 +372,8 @@ void rideNextTurn(RideTest& t, edict_t* pl)
                 break;
             }
             const float len = rideLength(*r);
-            t.targetS       = za::clamp(r->rider.sLow + rideRand(t, -24.f, 20.f), 24.f, len - 8.f);
+            t.targetS       = t.dropClimbs > 0 ? za::clamp(r->rider.sHigh - rideRand(t, 10.f, 20.f), 24.f, len - 8.f)
+                                               : za::clamp(r->rider.sLow + rideRand(t, -24.f, 20.f), 24.f, len - 8.f);
             t.target        = pointAtArc(*r, t.targetS);
             t.step          = RideStep::Grab;
             t.stepFrames    = 0;
@@ -359,11 +389,11 @@ void rideNextTurn(RideTest& t, edict_t* pl)
             t.turnLeft = rideRandInt(t, 12, 48);
             break;
         case RideTurn::Drop:
-            rideSetGrip(0, false);
-            rideSetGrip(1, false);
+            // (let go once his swing is slow, rideDropSlow: let go at speed he flies off and the chain swings away
+            // before the regrab delay is over; dropFor -1 until then)
             sendNow("vr_mock_stick off 0 0\n");
             t.step       = RideStep::Drop;
-            t.dropFor    = rideRandInt(t, 3, 24);
+            t.dropFor    = -1;
             t.stepFrames = 0;
             break;
         case RideTurn::Whip:
@@ -392,6 +422,56 @@ void rideNextTurn(RideTest& t, edict_t* pl)
         }
         case RideTurn::Count:
             break;
+    }
+}
+
+// (ropecut3) After a drop: the hand kept on the chain's point nearest over his head as he falls and it swings, the
+// grip pressed once that point is in reach (rideCatchReach) and the hand has had a frame to get there, let go and
+// pressed again if no hold came (rideCatchHold frames); given up after rideGrabWait frames (placed again). (The aid
+// before pressed the grip at a set frame wherever the chain was: it was out of reach then, 0-1 catches a run.)
+void rideCatch(RideTest& t, edict_t* pl)
+{
+    const glm::vec3 overhead = vecOf(pl->v.origin) +
+                               glm::vec3{0.f, 0.f, rideCatchOver}; // (over his head, not at his shoulders: their holsters win the grip)
+    if (rideHolds(pl, t.hand))
+    {
+        t.grabs++;
+        t.regrabs++;
+        t.catchFar = za::max(t.catchFar, glm::distance(t.target, overhead));
+        rideNextTurn(t, pl);
+        return;
+    }
+    glm::vec3 at{0.f};
+    float     s = 0.f;
+    if (!rideNearest(t.chain, overhead, at, s) || t.stepFrames > rideCatchWait)
+    {
+        Con_Printf(
+            "%s: f %d the %s hand missed the chain after a drop (%.1f from his head, the nearest %.1f; %d "
+            "presses)\n",
+            rideTestName,
+            t.total,
+            rideHandName(t.hand),
+            glm::distance(at, overhead),
+            t.catchNear,
+            t.catchPresses);
+        rideSetGrip(t.hand, false);
+        rideStartPlace(t);
+        return;
+    }
+    t.catchNear = za::min(t.catchNear, glm::distance(at, overhead));
+    t.targetS   = s;
+    t.target    = at;
+    sendNow(va("vr_mock_hand_to %s %.1f %.1f %.1f\n", rideHandName(t.hand), at.x, at.y, at.z));
+    if (t.catchGrip >= 0 && t.stepFrames - t.catchGrip >= rideCatchHold)
+    {
+        rideSetGrip(t.hand, false);
+        t.catchGrip = -1;
+    }
+    else if (t.catchGrip < 0 && t.stepFrames >= 2 && glm::distance(at, overhead) <= rideCatchReach)
+    {
+        rideSetGrip(t.hand, true);
+        t.catchGrip = t.stepFrames;
+        t.catchPresses++;
     }
 }
 
@@ -514,16 +594,14 @@ void rideTestFrame()
         }
         case RideStep::Grab:
         {
+            if (t.afterDrop)
+            {
+                rideCatch(t, pl);
+                return;
+            }
             if (!rideHolds(pl, t.hand))
             {
-                // (followed while it moves: the hand put on its point as it is now; after a drop, the nearest to his
-                // hands as he falls)
-                glm::vec3 at{0.f};
-                float     s = 0.f;
-                if (t.afterDrop && rideNearest(t.chain, vecOf(pl->v.origin) + glm::vec3{0.f, 0.f, 24.f}, at, s))
-                {
-                    t.targetS = s;
-                }
+                // (followed while it moves: the hand put on its point as it is now)
                 if (const Rope* r = ropeOf(t.chain))
                 {
                     t.target = pointAtArc(*r, t.targetS);
@@ -537,8 +615,7 @@ void rideTestFrame()
             if (t.stepFrames > 6 && rideHolds(pl, t.hand))
             {
                 t.grabs++;
-                t.regrabs += t.afterDrop ? 1 : 0;
-                t.otherTaken += t.afterDrop ? 0 : 1;
+                t.otherTaken++;
                 rideNextTurn(t, pl);
                 return;
             }
@@ -547,15 +624,14 @@ void rideTestFrame()
                 const Rope* r = ropeOf(t.chain);
                 Con_Printf(
                     "%s: f %d the %s hand missed the chain at s %.1f (the lowest hold %.1f), %.1f from the body's "
-                    "middle, %.1f over its feet%s\n",
+                    "middle, %.1f over its feet\n",
                     rideTestName,
                     t.total,
                     rideHandName(t.hand),
                     t.targetS,
                     r ? r->rider.sLow : -1.f,
                     glm::distance(t.target, vecOf(pl->v.origin)),
-                    t.target.z - pl->v.origin[2] - pl->v.mins[2],
-                    t.afterDrop ? " (after a drop)" : "");
+                    t.target.z - pl->v.origin[2] - pl->v.mins[2]);
                 rideSetGrip(t.hand, false);
                 if (holding)
                 {
@@ -563,7 +639,7 @@ void rideTestFrame()
                 }
                 else
                 {
-                    t.missed += t.afterDrop ? 0 : 1;
+                    t.missed++;
                     rideStartPlace(t);
                 }
             }
@@ -571,27 +647,35 @@ void rideTestFrame()
         }
         case RideStep::Drop:
         {
+            if (t.dropFor < 0)
+            {
+                const Rope* r    = ropeOf(t.chain);
+                const float h    = r && r->lastStep > 0.f ? r->lastStep : 1.f / 72.f;
+                const float fast = r ? glm::length(r->rider.bob - r->rider.bobPrev) / h : 0.f;
+                if (fast > rideDropSlow && t.stepFrames < rideDropWait)
+                {
+                    return;
+                }
+                rideSetGrip(0, false);
+                rideSetGrip(1, false);
+                // (past the climb's regrab delay: no hold is taken before it)
+                t.dropFor    = static_cast<int>(za::ceil(climb::regrabDelay * 72.f)) + rideRandInt(t, 1, 8);
+                t.stepFrames = 0;
+                return;
+            }
             if (t.stepFrames < t.dropFor)
             {
                 return;
             }
-            // taken again as it swings: the nearest point of the chain to his hands' height, if within reach
-            const glm::vec3 hands = vecOf(pl->v.origin) + glm::vec3{0.f, 0.f, 24.f};
-            glm::vec3       at{0.f};
-            float           s = 0.f;
-            if (rideNearest(t.chain, hands, at, s) && glm::distance(at, hands) < 40.f)
-            {
-                t.hand       = rideRandInt(t, 0, 1);
-                t.targetS    = s;
-                t.target     = at;
-                t.step       = RideStep::Grab;
-                t.stepFrames = 0;
-                t.afterDrop  = true;
-            }
-            else
-            {
-                rideStartPlace(t);
-            }
+            // taken again as it swings (rideCatch: the hand on the chain's nearest point, the grip pressed in reach)
+            t.hand       = rideRandInt(t, 0, 1);
+            t.step       = RideStep::Grab;
+            t.stepFrames = 0;
+            t.afterDrop  = true;
+            t.catchGrip  = -1;
+            t.catchTries++;
+            t.catchNear    = 1e9f;
+            t.catchPresses = 0;
             return;
         }
         case RideStep::Ride:
