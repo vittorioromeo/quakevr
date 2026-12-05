@@ -274,6 +274,7 @@ void clientReset()
     st.lastPos.clear();
     st.lastFrame.clear();
     st.lastPlayer = false;
+    st.nextFlames = 0.0; // (gemrev 5: the last map's cl.time kept the flames off this one's webs that long)
 }
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"ambwebs", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
@@ -1882,7 +1883,7 @@ void tearsAndBurns(const glm::vec3& view)
         }
     }
     // Flames (a burning body's, a torch's, a fireball): the webs within a third of the burn radius burnt
-    if (cl.time >= st.nextFlames)
+    if (cl.time >= st.nextFlames || st.nextFlames - cl.time > 0.2) // (cl.time gone back: a load)
     {
         st.nextFlames = cl.time + 0.2;
         const float r = za::clamp(vr_amb_webs_burn.value, 0.f, 2000.f) / 3.f;
@@ -2198,15 +2199,16 @@ void buildVertices(const glm::vec3& view)
     st.stats.verts = static_cast<za::U32>(st.verts.size());
 }
 
-// Once a host frame: built for the map, the tears and burns, this frame's vertices.
+// Once a host frame: built for the map, the tears and burns. (The vertices: per view, viewVertices.)
 void frame()
 {
     if (st.frame == host_framecount)
     {
         return;
     }
-    st.frame        = host_framecount;
-    const double t0 = Sys_DoubleTime();
+    st.frame            = host_framecount;
+    st.stats.frameMsAvg = st.stats.frameMsAvg * 0.95 + st.stats.frameMs * 0.05; // (the last frame's, its views too)
+    const double t0     = Sys_DoubleTime();
     if (st.builtModel != cl.worldmodel || st.builtLevel != level() || st.builtKey != placementKey())
     {
         build(cl.worldmodel);
@@ -2214,9 +2216,16 @@ void frame()
     const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     tearsAndBurns(view);
     piecesStep();
-    buildVertices(view);
-    st.stats.frameMs    = (Sys_DoubleTime() - t0) * 1000.0;
-    st.stats.frameMsAvg = st.stats.frameMsAvg * 0.95 + st.stats.frameMs * 0.05;
+    st.stats.frameMs = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// The vertices for the view being drawn: each eye and each splitscreen seat culls with its own frustum (gemrev 1.3:
+// one list built in the first view popped webs at the other eye's outer edge and hid seat 2's).
+void viewVertices()
+{
+    const double t0 = Sys_DoubleTime();
+    buildVertices(glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]});
+    st.stats.frameMs += (Sys_DoubleTime() - t0) * 1000.0;
 }
 
 // The webs freed (the atlas kept while the flies draw with it: drawTranslucent frees it once both are off).
@@ -3062,6 +3071,7 @@ void drawTranslucent()
     else
     {
         frame();
+        viewVertices();
         if (!st.verts.empty())
         {
             QVR_GPU_PROFILE("vr cobwebs");
