@@ -22,8 +22,10 @@
 #include "vr_warmup.hpp"       // (its .inc files)
 #include "vr_weight.hpp"       // (its .inc files)
 #include "vr_armourstudio.hpp"
-#include "vr_grass.hpp"    // (Debug > Grass > Texture Marks: its status lines)
-#include "vr_amb_moss.hpp" // (Debug > Ambient > Moss: its status lines)
+#include "vr_amb_motes.hpp" // (Debug > Ambient: the stats lines)
+#include "vr_grass.hpp"     // (Debug > Grass > Texture Marks: its status lines)
+#include "vr_grass.hpp"     // (Debug > Grass > Texture Marks: its status lines)
+#include "vr_amb_moss.hpp"  // (Debug > Ambient > Moss: its status lines)
 #include "vr_humlook.hpp"
 #include "vr_cvars.hpp"
 #include "vr_takes.hpp"

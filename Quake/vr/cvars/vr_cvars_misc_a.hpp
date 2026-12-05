@@ -37,6 +37,8 @@ extern cvar_t vr_ao_cache;
 extern cvar_t vr_ambient_light;
 extern cvar_t vr_anim_surface;
 extern cvar_t vr_alpha_coverage;
+extern cvar_t vr_amb_shafts;
+extern cvar_t vr_amb_motes;
 extern cvar_t vr_air_supply;
 extern cvar_t vr_ad_widowmaker_motor;
 extern cvar_t vr_ad_widowmaker_spin_at;

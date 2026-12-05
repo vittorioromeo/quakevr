@@ -2985,6 +2985,16 @@ QVR_CVAR(vr_grass_wind, "1", CVAR_ARCHIVE)                   // ambient wind / u
 QVR_CVAR(vr_grass_interact, "1", CVAR_ARCHIVE)               // real-time bending from players, enemies, props, ragdolls, shots and explosions (0 off, 1 on)
 QVR_CVAR(vr_grass_sound, "1", CVAR_ARCHIVE)                  // grasssound: quiet rustles moving through grass and a soft crush landing or lying on it (0 off; tuning: Debug > Tunables > Sound > Grass)
 QVR_CVAR(vr_grass_sound_debug, "0", CVAR_NONE)               // 1: each grass sound (and each one dropped) printed: its source, place, grass, speed, volume
+// Ambient (ambshafts, his request 2026-12-05): light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp), Options >
+// Display and Graphics > Ambient. 0 Off, 1 Low, 2 Medium, 3 High; Off on Quest standalone (mobile GPU headroom).
+#ifdef __ANDROID__
+#define QVR_AMB_SHAFTS_DEFAULT "0"
+#else
+#define QVR_AMB_SHAFTS_DEFAULT "2"
+#endif
+QVR_CVAR(vr_amb_shafts, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE) // light shafts: beams under sky openings, spot lights' cones, glows round torches and over lava (Low: the sky's only; High: also the dynamic lights')
+QVR_CVAR(vr_amb_motes, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE)  // dust motes drifting in the light (shafts, your torch's beam, round lamps), ash near fire, lava and after explosions
+#undef QVR_AMB_SHAFTS_DEFAULT
 QVR_CVAR(vr_grass_shadows, "1", CVAR_ARCHIVE)                // grassshade2: the grass casts shadows: 0 Off, 1 your flashlight's, 2 every shadowed dynamic light's (experimental; Debug > Tunables > Grass: radius, blades, lights)
 #ifdef __ANDROID__
 #define QVR_GRASS_GROUT_DEFAULT "0"
