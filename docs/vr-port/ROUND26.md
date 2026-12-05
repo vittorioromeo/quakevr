@@ -23143,3 +23143,38 @@ Now (Quake/game/vr_melee.cpp, vr_decap.cpp):
   printing the point's offset at his top, then holding the hand lower/further out); a live rope swing (riding needs the
   VR climb's off-hand grab of a rope: vr_rope_climb_test's machinery; the fix above is covered only by reading
   climbrope::riding, not by a run). vr_systems_test 94 8/0 after the merge.
+
+## momentummelee (3): the fall lands on the grunt, a live rope swing, embed case 45 (branch agent/momentummelee, 2026-12-05)
+
+- **vr_embed_test 23 case 45 is a flake on both** ("the body goes round with the wrist", the wound's angle off its way
+  in the hand, at most 20): branch 4 of 5 runs failed (23, 35, 33, 34 degrees), origin/next 76bc805e6 8 of 11 (22, 25;
+  then 35, 36, 39, 34, 21, 21), merged branch 1 of 3 (26). Case 41 fails every run on both. Not touched.
+  vr_embed_test 11: next 116/16, merged branch 121/14 (the same steady set: cases 8, 37, 41, x0.35, dragging, fist).
+- **Test 95's fall never fell**: the drop put you at 330 over the floor, your head (VR hull 50 tall) in vrtesthall's
+  ceiling (383): "Unstuck." put you back where you stood, 54 units from the grunt, every run (the old "landed 54 units
+  beside him" and the old "landing passes"). Now the start is under the ceiling (traced), and 16 units lower again if
+  put back: a 314-unit drop (266 onto his top), 633 u/s at contact.
+- **The arm hangs down**: the hand at your side (6 units out), the grip 20 units over your feet (0.76 m; asked once
+  more by what the grip missed: the hand's tracked point isn't the grip), the blade steered to 0.96 down: its point 1
+  below your feet, 13 units level from your middle (a check). The drop puts that point over his middle.
+- **Result** (real grunt health, 30): contact by momentum at 20-23 m/s ("melee momentum: hand 1 at monster_army:
+  relative 633 u/s, 20.1 towards": a stab, above vr_embed_stab_speed); he dies (30 -> -20), the corpse flung 23-52
+  units; you land standing on the floor beside it. **The 200 damage** of earlier runs was not a stomp: every dummy
+  grunt the test makes (health 1000) already has 800 before the fall starts (and in the snap case), set by its spawn,
+  not by you; no `ragimpact stomp` line prints (developer 1). A dummy (1000 health) is not killed: the stab doesn't
+  stick (no NOT STUCK line either: the embed is not tried), he is knocked down (ragdoll, solid 5) and you fall into his
+  box; with vr_knockdown 0 you still end inside his box on the floor (solid 3, 13 units from his middle). Open: a
+  non-lethal stab from a fall neither sticks nor stops you (see "Open" below); the test uses a real grunt.
+- **The landing check** counts a live blocking body only (health > 0, solid 2/3): a corpse's ragdoll (solid 5) is
+  walked through.
+- **vr_systems_test 96** (`momentumrope`, vrropesdemo; VR mock, the off hand's grab, not flat): the Tarzan swing test
+  (vr_rope_wall_test vrropesdemo_swing) takes Beat 4's rope with the mock off hand, cuts it behind you and swings you
+  down; on the rope the still sword is turned out level across the swing (aim 8000 units off: it keeps its way); at
+  550 u/s going down a fresh grunt (30) is held in the air (FL_FLY) 8 frames ahead of the blade's outer part (61 units,
+  27 aside from your body's line). Contact on the rope at 602 u/s (19.1 m/s), the hand's own 0.00 m/s; the blow by
+  momentum (monster_army relative 595 u/s), he dies (30 -> -12). The swing's fastest 675 u/s. 4/0, 3 runs.
+- Debug > Tests: "Test Momentum Strikes (vrtesthall)" (95), "Test a Rope Swing's Strike (vrropesdemo)" (96).
+- Tests: vr_systems_test 95 7/0 x3, 96 4/0 x3, 94 8/0. Decap/limb suites not rerun: no game code changed since
+  momentummelee (2)'s comparison (tests and the merge of origin/next only).
+- Open: a dummy's knockdown under a fall's stab lets you into its box (a VR landing on a knocked-down body); whether a
+  fall's stab on a monster that survives should stick (the embed isn't tried for that blow) is his call.
