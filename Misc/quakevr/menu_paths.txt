@@ -5871,6 +5871,8 @@ vr_rope_braid_lay|2|Tunables|Rope Braid Lay|Advanced Settings > Debug > Tunables
 vr_rope_braid_relief|2|Tunables|Rope Braid Relief|Advanced Settings > Debug > Tunables > Rope Braid Relief
 vr_rope_braid_parallax|2|Tunables|Rope Braid Parallax|Advanced Settings > Debug > Tunables > Rope Braid Parallax
 vr_rope_braid_colour|2|Tunables|Rope Braid Colour Variation|Advanced Settings > Debug > Tunables > Rope Braid Colour Variation
+vr_rope_top_band|2|Tunables|Rope Swing Top Band|Advanced Settings > Debug > Tunables > Rope Swing Top Band
+vr_rope_top_soft|2|Tunables|Rope Swing Top Softness|Advanced Settings > Debug > Tunables > Rope Swing Top Softness
 vr_hit_player_fatten|2|Tunables|Body Hit Fattening|Advanced Settings > Debug > Tunables > Body Hit Fattening
 vr_monster_lean|2|Tunables|Monsters See Leaning|Advanced Settings > Debug > Tunables > Monsters See Leaning
 vr_monster_lean_spread|2|Tunables|Lean Spread|Advanced Settings > Debug > Tunables > Lean Spread
@@ -6653,6 +6655,7 @@ vr_debug_hands_front|2|Debug - Profiling and Memory|Hands in Front (Unworn Tests
 |2|Debug - Profiling and Memory|Model Cull Stats|Advanced Settings > Debug > Profiling and Memory > Model Cull Stats
 vr_shadow_setup_share|2|Debug - Profiling and Memory|Shadow Caster Set-up Shared|Advanced Settings > Debug > Profiling and Memory > Shadow Caster Set-up Shared
 vr_shadow_caster_cache|2|Debug - Profiling and Memory|Keep Light Casters|Advanced Settings > Debug > Profiling and Memory > Keep Light Casters
+vr_shadow_once|2|Debug - Profiling and Memory|Shadow Maps Once a Seat|Advanced Settings > Debug > Profiling and Memory > Shadow Maps Once a Seat
 |2|Debug - Profiling and Memory|Check Kept Light Casters|Advanced Settings > Debug > Profiling and Memory > Check Kept Light Casters
 vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanced Settings > Debug > Profiling and Memory > Show Light Probes
 |2|Debug - Profiling and Memory|Model Light Grid Info|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Info
