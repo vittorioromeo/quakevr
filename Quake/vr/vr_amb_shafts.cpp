@@ -3,6 +3,7 @@
 #include "vr_amb_shafts.hpp"
 #include "vr_portals.hpp"
 #include "vr_amb_motes.hpp"
+#include "vr_amb_sunvol.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -92,6 +93,8 @@ struct Vertex
 };
 static_assert(sizeof(Vertex) == 64);
 
+constexpr int SHAPE_N = 10;            // the tunables a build depends on (shape())
+constexpr float SUNVOL_SCALE = 0.008f; // the sun volume's light a unit of lit air crossed, per Sky: Strength (calibrated on shots)
 constexpr float KIND_SIDE  = 0.f;
 constexpr float KIND_SHEET = 1.f;
 constexpr float KIND_GLOW  = 2.f;
@@ -145,7 +148,7 @@ struct State
 {
     const qmodel_t*    builtModel{nullptr};
     int                builtGen{-1};
-    float              builtShape[6]{};
+    float              builtShape[SHAPE_N]{};
     za::Vector<Source> sources;
     za::Vector<Vertex> vertices; // the static ones (kept for the hash and a buffer made again)
     GLuint             vbo{0};
@@ -199,7 +202,7 @@ void hashBytes(za::U64& h, const void* data, const za::SizeT n)
     }
 }
 
-void shape(float out[6])
+void shape(float out[SHAPE_N])
 {
     out[0] = vr_amb_shafts_length.value;
     out[1] = vr_amb_shafts_slant.value;
@@ -207,6 +210,10 @@ void shape(float out[6])
     out[3] = vr_amb_shafts_max_area.value;
     out[4] = vr_amb_shafts_tint.value;
     out[5] = vr_amb_shafts_sun_auto.value;
+    out[6] = vr_amb_shafts_sun_size.value; // (the sun volume's: shafts3)
+    out[7] = vr_amb_shafts_vol_cell.value;
+    out[8] = vr_amb_shafts_open_radius.value;
+    out[9] = vr_amb_shafts_open_fade.value;
 }
 
 void releaseGpu()
@@ -996,6 +1003,7 @@ void build(const qmodel_t* m)
     za::Vector<Ent> ents;
     parseEntities(m, ents);
     buildSky(m, sunDirection(ents, state.stats.sunFrom));
+    sunvol::bake(m, state.stats.sun); // (the sky's shafts as lit air: shafts3; the prisms above stay for the motes and A/B)
     buildLights(ents);
     buildLava(m);
     state.stats.vertices = state.vertices.size();
@@ -1006,9 +1014,9 @@ void build(const qmodel_t* m)
 
 [[nodiscard]] bool shapeChanged()
 {
-    float now[6];
+    float now[SHAPE_N];
     shape(now);
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < SHAPE_N; ++i)
     {
         if (now[i] != state.builtShape[i])
         {
@@ -1250,10 +1258,13 @@ void drawShafts()
     // The static shafts near and in view: their ranges (one draw for each run of them in the buffer).
     za::Vector<Range>& ranges = state.ranges;
     ranges.clear();
-    int drawn = 0;
+    int        drawn     = 0;
+    const bool skyVolume = vr_amb_shafts_sky_volume.value != 0.f;
+    const bool volume = skyVolume && sunvol::ready() && sourceOn(SourceKind::Sky, lvl) && kindStrength(SourceKind::Sky) > 0.f;
     for (const Source& s : state.sources)
     {
-        if (s.count == 0 || !sourceOn(s.kind, lvl) || kindStrength(s.kind) <= 0.f || boxDistance(eye, s.mins, s.maxs) > far)
+        if (s.count == 0 || (skyVolume && s.kind == SourceKind::Sky) || !sourceOn(s.kind, lvl) ||
+            kindStrength(s.kind) <= 0.f || boxDistance(eye, s.mins, s.maxs) > far)
         {
             continue;
         }
@@ -1275,7 +1286,7 @@ void drawShafts()
     }
     state.stats.drawnSources = drawn;
     state.stats.drawnGlows   = static_cast<int>(state.glows.size() / 6);
-    if (ranges.empty() && state.glows.empty())
+    if (ranges.empty() && state.glows.empty() && !volume)
     {
         state.stats.cpuMsFrame += (Sys_DoubleTime() - t0) * 1000.0;
         return;
@@ -1319,9 +1330,31 @@ void drawShafts()
     const bool  probe     = state.probeViews > 0;
     GLuint      distances = 0;
     const float soft      = za::max(0.f, vr_amb_shafts_soft.value);
-    if (soft > 0.f)
+    if (soft > 0.f || volume)
     {
         distances = water::opaqueSceneDistances();
+    }
+    if (probe)
+    {
+        if (!state.query)
+        {
+            GL_GenQueriesFunc(1, &state.query);
+        }
+#ifdef __ANDROID__
+        GL_BeginQueryFunc(GL_ANY_SAMPLES_PASSED, state.query);
+#else
+        GL_BeginQueryFunc(GL_SAMPLES_PASSED, state.query);
+#endif
+    }
+    int calls = 0;
+    if (volume)
+    {
+        // The sun's light: warm white, the sky's strength (Sky: Strength 0.12 about as bright as the prisms were).
+        const float k = za::max(0.f, vr_amb_shafts_bright.value) * za::max(0.f, kindStrength(SourceKind::Sky)) * SUNVOL_SCALE;
+        if (sunvol::draw(glm::vec3{1.f, 0.93f, 0.8f} * k, far, distances))
+        {
+            ++calls;
+        }
     }
     GL_UseProgram(glprogs.amb_shafts);
     if (distances)
@@ -1344,19 +1377,6 @@ void drawShafts()
     GL_Uniform4fvFunc(8, 16, styles);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(4));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    if (probe)
-    {
-        if (!state.query)
-        {
-            GL_GenQueriesFunc(1, &state.query);
-        }
-#ifdef __ANDROID__
-        GL_BeginQueryFunc(GL_ANY_SAMPLES_PASSED, state.query);
-#else
-        GL_BeginQueryFunc(GL_SAMPLES_PASSED, state.query);
-#endif
-    }
-    int calls = 0;
     if (!ranges.empty())
     {
         bindVertices(state.vbo, nullptr);
@@ -1454,6 +1474,26 @@ void info_f()
                static_cast<double>(s.sun.y),
                static_cast<double>(s.sun.z),
                s.unlitWindows);
+    const sunvol::Stats& v = sunvol::stats();
+    Con_Printf(
+        "  sun volume: %dx%dx%d cells of %.0f/%.0f u, %.2f MB, %d lit (%d sky, %d air; %d sky leaves), baked in %.1f ms, hash %016llx; strongest shaft (%.0f %.0f "
+        "%.0f), %.0f u of light\n",
+        v.nu,
+        v.nv,
+        v.nw,
+        static_cast<double>(v.cellU),
+        static_cast<double>(v.cellW),
+        static_cast<double>(v.megabytes),
+        v.litCells,
+        v.skyCells,
+        v.airCells,
+        v.skyLeaves,
+        v.bakeMs,
+        static_cast<unsigned long long>(v.hash),
+        static_cast<double>(v.best.x),
+        static_cast<double>(v.best.y),
+        static_cast<double>(v.best.z),
+        static_cast<double>(v.bestLength));
     Con_Printf("  last frame: %d sources drawn, %d dynamic glows, %d draw calls, %d volumes lit, CPU %.3f ms\n",
                s.drawnSources,
                s.drawnGlows,
@@ -1496,9 +1536,21 @@ void info_f()
 }
 
 // Stands you beside a source, looking at its middle. False: none of that kind.
+void gotoTarget(const glm::vec3& target, bool sideOn);
+
 bool gotoSource(const char* kind, const int index)
 {
     ensureBuilt();
+    if (!ZA_STRCMP(kind, "sun"))
+    {
+        // The sun volume's strongest shaft (shafts3): its middle.
+        if (!sunvol::stats().hasBest)
+        {
+            return false;
+        }
+        gotoTarget(sunvol::stats().best, true);
+        return true;
+    }
     const Source* s = findSource(kind, index);
     if (!s)
     {
@@ -1506,9 +1558,65 @@ bool gotoSource(const char* kind, const int index)
     }
     const Volume& v = s->volume;
     // (a glow's middle; a shaft's or cone's lower part, where it is seen side-on from the floor)
-    const float     along  = s->kind == SourceKind::Torch || s->kind == SourceKind::Lamp ? 0.5f : 0.65f;
-    const glm::vec3 target = v.base + v.axis * (v.length * along);
-    // The floor under the target, then the way round it with the most room.
+    const float along = s->kind == SourceKind::Torch || s->kind == SourceKind::Lamp ? 0.5f : 0.65f;
+    gotoTarget(v.base + v.axis * (v.length * along), false);
+    return true;
+}
+
+// Standing on a floor in open air with the target in plain sight, side-on and not too near (Go to a Sun Shaft).
+[[nodiscard]] bool viewpointFor(const glm::vec3& target, glm::vec3& origin)
+{
+    float bestScore = -1e30f;
+    for (int k = 0; k < 16; ++k)
+    {
+        const float     a = 2.f * PI * static_cast<float>(k) / 16.f;
+        const glm::vec3 d{za::cos(a), za::sin(a), 0.f};
+        const float     out = za::min(reach(target, d, 384.f), 384.f) - 24.f;
+        for (float dist = 96.f; dist <= out; dist += 48.f)
+        {
+            const glm::vec3 at   = target + d * dist;
+            const float     drop = reach(at, glm::vec3{0.f, 0.f, -1.f}, 512.f);
+            const glm::vec3 org  = at + glm::vec3{0.f, 0.f, 24.f - drop};
+            const glm::vec3 eye  = org + glm::vec3{0.f, 0.f, 22.f};
+            const glm::vec3 look = target - eye;
+            const float     len  = glm::length(look);
+            vec3_t          ep{eye.x, eye.y, eye.z};
+            const mleaf_t*  leaf  = Mod_PointInLeaf(ep, cl.worldmodel);
+            const bool      dry   = leaf && leaf->contents == CONTENTS_EMPTY;
+            const bool      floor = drop < 500.f;
+            if (!dry || !floor || len < 64.f || reach(eye, look / len, len) < len - 8.f)
+            {
+                continue;
+            }
+            const float score = za::min(dist, 256.f) - za::fabs(look.z) * 0.5f;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                origin    = org;
+            }
+        }
+    }
+    return bestScore > -1e29f;
+}
+
+void gotoTarget(const glm::vec3& target, const bool sideOn)
+{
+    glm::vec3 seen;
+    if (sideOn && viewpointFor(target, seen))
+    {
+        const glm::vec3 look = target - (seen + glm::vec3{0.f, 0.f, 22.f});
+        const char*     go   = va("setpos %.1f %.1f %.1f %.1f %.1f 0\n",
+                                  static_cast<double>(seen.x),
+                                  static_cast<double>(seen.y),
+                                  static_cast<double>(seen.z),
+                                  static_cast<double>(
+                                      -za::atan2(look.z, za::sqrt(look.x * look.x + look.y * look.y)) * (180.f / PI)),
+                                  static_cast<double>(za::atan2(look.y, look.x) * (180.f / PI)));
+        Con_Printf("vr_amb_shafts_goto: %s", go); // (the spot, for a scene or a shot)
+        Cbuf_InsertText(go);
+        return;
+    }
+    // (none found: the floor under the target, then the way round it with the most room)
     const glm::vec3 below = target + glm::vec3{0.f, 0.f, -1.f} * reach(target, glm::vec3{0.f, 0.f, -1.f}, 1024.f);
     glm::vec3       best  = below;
     float           room  = -1.f;
@@ -1536,7 +1644,6 @@ bool gotoSource(const char* kind, const int index)
                               static_cast<double>(yaw));
     Con_Printf("vr_amb_shafts_goto: %s", go); // (the spot, for a scene or a shot)
     Cbuf_InsertText(go);
-    return true;
 }
 
 void goto_f()
@@ -1885,6 +1992,7 @@ void prepare()
 void shutdown()
 {
     releaseGpu();
+    sunvol::release();
     if (state.query)
     {
         GL_DeleteQueriesFunc(1, &state.query);
@@ -1901,6 +2009,7 @@ void drawTranslucent()
         {
             // Off: nothing kept.
             releaseGpu();
+            sunvol::release();
             state.sources.clear();
             state.vertices.clear();
             state.builtModel = nullptr;

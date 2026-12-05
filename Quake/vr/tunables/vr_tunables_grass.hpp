@@ -93,7 +93,7 @@ inline constexpr Tunable vr_grass_sound_crush_vol{"vr_grass_sound_crush_vol", "0
 inline constexpr Tunable vr_grass_sound_crush_speed{"vr_grass_sound_crush_speed", "120", tunableValue("120")};
 inline constexpr Tunable vr_grass_sound_lie_height{"vr_grass_sound_lie_height", "22", tunableValue("22")};
 #else
-extern Tunable tunables[3420]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3426]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_grass_bend = tunables[3195];
 inline constexpr Tunable& vr_grass_bend_max = tunables[3196];
 inline constexpr Tunable& vr_grass_bend_player = tunables[3197];
