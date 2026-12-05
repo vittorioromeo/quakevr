@@ -25540,6 +25540,50 @@ His "Yes, fix both" on mainmenusect's two open items (Quake/vr/iw/menu_main.c, Q
   classic flat (the full "The Slipgate Complex (e1m1)") | headset; under them the mockup's caret and ours, zoomed.
 - **Open:** in the classic look the scrollbar now stands right of the save, past the rules' right end (the mockup runs
   the rules to the card's end; not done: his call).
+
+## Button hand: the aim takes it back, sits on the button, regrip numbers (branch agent/btnhand5, 2026-12-05)
+
+His voice notes of 2026-12-05 (verdicts, each seen on origin/next a252a6f49 first):
+- **vrfiringrange 15-54-03** (aiming overrides the hand's interactions): reproduced (the reach ignored the ironsight).
+  FIXED: `flathand::aimTakesBack()` (vr_flathand.cpp: the ironsight or a zoom asked for, `flatsight::adsWanted`, or
+  still easing out, `adsShare` > 0) turns the wall button's reach (vr_flatpress.cpp apply) and a world panel's pointing
+  hand (vr_worldui.cpp flatPose) off while it holds; the hand eases back onto the weapon's grip by the same way back as
+  before (gripTakesBack) and reaches again when the aim is let go. E's force grab and the throw's guide keep theirs.
+- **vrstart 15-52-17** (the hand sinks into the button walking in): reproduced in e1m1 (flatpress_test): the palm 2.47
+  (axe, off hand) and 3.48 (shotgun) units past the face (the glide's lag in the view's frame as the body walks in, the
+  push and the manual offsets). FIXED: after the glide the palm (as the hand is turned now) is pushed back out to the
+  button's face as it is this frame (its box read every frame, so it follows the button in as it animates when
+  pressed), 0.25 units in at most, while it is over the face (3 units round its edge). Now -0.01 / -0.34 / 0.25; the
+  hand's own touch still presses (the hand's point is outside the palm by its depth, inside the 2.5-unit touch box).
+- **e1m1 15-50-44** (regrip after a press not smooth): measured, NOT changed. The way back after the press (e1m1,
+  shotgun, walking in): the palm 30.4 units in 25 frames, 1.07 times the straight line, never further from the grip;
+  the wrist's turn 134.5 deg along a 134.7-deg way (the slerp is the shortest turn), no frame-to-frame jolt (0.42 units
+  against a mean of 1.36). What is not smooth is the arm: the elbow (as the body poses it) jumps 3.8 units in one frame
+  about a third of the way back (other frames 0.3 to 1.5), and goes 3.0 times its straight line. Not flatsight's elbow
+  pole (0 throughout) nor vr_body_elbow_spread (the same with it 0); the cause is elsewhere in the avatar's arm pole
+  (vr_avatar.cpp, around the elbow's pole and swivel): shared with the headset's body, left for a follow-up. Also the
+  first 0.1 s after the press the hand waits at the button (vr_flat_regrip_wait) while the grip takes it under.
+- **e1m1 16-21-51** (VR: the hand pushed out of an alcove): NOT DONE, cause not confirmed. The alcove is the secret
+  one behind e1m1's func_door_secret at x 193..207, y 2305..2431 (the nails, item_spikes, at 272 2352 64, on a ledge
+  about 48 units over the floor). Likely: the server sweeps each hand's point from the chest (vr_handpose.cpp, about
+  line 673, `stopAtWall(pos, torso, ...)`); reaching down and in over the alcove's lip, that straight line crosses the
+  wall above the opening and stops the hand there, while an arm bends round it. Option (small): when the straight
+  line is blocked, accept the hand if an elbow-like two-part way is clear (the chest straight down or up to the
+  hand's height inside the player's column, then level to the hand). Also check that the opened secret door
+  (SOLID_BSP, which the MOVE_NORMAL sweep meets) does not sit in the opening. Needs a mock-VR test with
+  `vr_mock_hand_to` at his position (206 2374 40, yaw 359).
+
+Tests (flat unless said): flatpress_test 30/0 (new: the palm on the face walking in for each case; the ironsight by
+the button takes the off hand back onto the shotgun's grip and the reach comes back after; the way back's numbers with
+the elbow; stands 48 units out now: at 56, his promoted vr_flat_press_dist 56, a new reach was 0.1 out of range), VR 2/0;
+flatpress_range_test 19/0 (was failing 6/1 on origin/next: his promoted vr_flat_press_dist 56 put the sweep's first
+button, 73 units off, out of reach; the test now sets 80 while it runs; new: the wrist's shortest turn and no jolt on the
+way back); worldui_test 28/0 (new: aiming at a panel takes the pointing off hand back onto the shotgun's grip, 47
+frames, and it points again after); flathand_test 33/0, flatpress_strafe_test 11/0. Each way back also prints a
+"way frames (palm/turn/elbow/pole/span)" line, frame by frame, for the elbow follow-up.
+
+Files: Quake/vr/vr_flathand.{hpp,cpp}, vr_flatpress.cpp, vr_flatpress_internal.hpp, vr_flatpress_test.cpp, vr_worldui.cpp.
+vr_flatpress_report prints the palm's face gap, the push back and the aim's yields.
 ## splitmenu3: Splitscreen reworked in the settings pages' look; a searchable map picker for it and Multiplayer > New Game (branch agent/splitmenu3, 2026-12-05)
 
 His item 9 of 2026-12-05 evening ("the splitscreen screen ... looks too plain and text-based, and the split preview
