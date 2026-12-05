@@ -24798,6 +24798,54 @@ His words: "Cutting the moss is really cool ... Could we do something similar fo
 - **Open**: the CPU replica of a blade (interactiveBendAt / bladeSpine) does not know cuts (no test needs it); a cut is 2D
   per cell like a burn (grass on a floor under a cut ledge's grass, within its 8-unit cell, would show it too).
 
+## ropeshadow: climbing ropes, chains and poles cast shadows (branch agent/ropeshadow, 2026-12-05)
+
+His words (2026-12-05): "Can you also make ropes and chains cast shadows?"
+- **How** (`Quake/vr/vr_ropeshadow.{hpp,cpp}`, hooked in vr_lighting.cpp VR_RenderShadowMaps after grassshade's grass):
+  once a shadow pass `pickRopeLights` lists the shadowed dynamic lights and which get the ropes; `ropeshadow::beginPass`
+  makes each climbable rope, chain and pole (climbrope::shadowRopes: the client's ropes as shown this frame, not a
+  modelled one) that some such light reaches into a plain tube round its drawn curve (climbrope::smoothCurve, the
+  screen's Catmull-Rom; 6 sides; a rope's or pole's drawn radius, a chain 0.3 x its thickness: its links let light
+  through), its axes carried along it, a ring of no radius at each end (caps; the join between two ropes draws no
+  pixel), all uploaded once. Each tile of such a light (`ropeShadow`: a spot's one, a point light's cube faces that
+  can reach the view) then draws the ropes reaching the light's sphere and inside the tile (box against the tile's
+  frustum), a glDrawArrays per run of consecutive ropes (gl_VertexID with `first`: the ring), depth only, after the
+  light's world, doors, models and grass. Program "vr rope shadow" (a vertex shader reading the rings, no fragment
+  shader), made in the map's load when on (VR_NewMap prewarm "rope shadows"); canonical_allowlist: no multiview twin
+  (per light, not an eye's view). The pass stays per light, once a frame for both eyes (multiview or not).
+- The ropes draw no shadow onto themselves (their tube's light is the CPU's per ring, as before). Your own carried piece
+  is shown through the fist as last placed (the hands are placed after the shadow pass): its shadow a frame behind.
+- **Setting**: Graphics > Shadows > **Rope Shadows** (`vr_rope_shadows`, archived): Off / Flashlight (your torch's spot
+  tile) / All Lights (every shadowed dynamic light: rockets, explosions, muzzle flashes with Muzzle Flash Shadows, taken
+  torches). Default All Lights on PC, **Off on Quest standalone** (not measured on the headset; each rope near a light
+  is ~36 vertices a ring per tile, no fragment work beyond depth).
+- **Map lights**: not touched. Their world depth is cached; only moving casters (monsters, you) are drawn into their
+  tiles over it, and only while one is near (hasCasters). Ropes could go there the same way (no baking): a rope near a
+  map light would then keep that light's six tiles drawn every frame (the vr_shadow_maplights budget, 4), so a lit
+  room with a rope would always pay the map light pass. Left out; a mode 3 if he wants it. A faint contact strip
+  under a rope lying on the floor was not made.
+- **Debug > Ropes**: Test Rope Shadows (`vr_rope_shadow_test [map]`), Rope Shadow Test Light (`vr_rope_shadow_light
+  [side 24] [radius 300] [up 0]`: a lasting light beside the rope you look at, 32 units nearer you, so its shadow falls
+  back onto what is behind; `0` removes it), Print Rope Shadows (`vr_rope_shadow_info`), Rope Shadows Cost
+  (`vr_rope_shadow_bench [frames] [mode]`: the frame off then on, real clock).
+- **Test** `vr_rope_shadow_test` (vrropesdemo) 8/0: a test light beside the nearest chain: Off and Flashlight (torch off)
+  draw no rope; All Lights draws the chain into the light's tiles and its texels land in front of the world there
+  (GL_ANY_SAMPLES_PASSED on the rope draw after the world: a shadow); the same by the nearest rope; a light reaching no
+  rope (radius 48, 136 from the nearest) draws none; the torch on (clipped to the head) in Flashlight: the chain in its
+  spot tile, texels in front of the world. Also 8/0 under -glescompat -glesclipcontrol with Single-Pass Stereo on
+  (vr_stereo_single 1). (A depth readback while debugging: 260-1180 texels of a 128-256 tile changed by the chain.)
+- **Screens**: scratch/ropeshadow_vr_keep.png (VR mock, vrropesdemo's first chain, the test light: Off / All Lights: the
+  chain's shadow streaks across the floor; 0.8% of the pixels darker); flat (-flatscreenmode) the same streak. The torch
+  in the mock's hand did not point at the chain in a shot (its tile drew no rope); the test proves the flashlight path.
+- **Cost** (PC, ThinLTO, --exclusive, -RealTime, vrropesdemo's start, 3 test lights + its torches: 8 shadowed lights, 2
+  ropes made (174 rings), 12 tiles, 16 rope draws a frame; prepare 0.004 ms CPU): vr_rope_shadow_bench 600 2 three
+  times: +2.71, +0.25, -0.04 ms a frame (the frame 6.3-10.7 ms: other work on the machine; the passes themselves are
+  lost in the noise). Not measured on Quest.
+- Other tests: vr_rope_touch_test 26/0, vr_rope_cut_test 27/0 (vrropes), rope_climb_test.sh rope_climb 12/0,
+  chain_hands 8/0, mp_test ropes 7/2 (its known 7/2: "B sees them swing" after the push), gles_render_test 16/5 (known),
+  vr_multiview_check 107/0 (vrropesdemo, Single-Pass Stereo on).
+- Open: the grappling hook's rope (vr_rope.cpp, drawn as entities after the shadow pass) and the cords on you (torch,
+  chainsaw, cells, holsters) cast none; Quest default Off until measured.
 ## webcut: cobwebs cut by blades, stretched then snapped by a push, the damage kept for the map (branch agent/webcut, 2026-12-05)
 
 His words: "Cutting the moss is really cool ... Could we do something similar for grass and cobwebs?" (the grass: grasscut).

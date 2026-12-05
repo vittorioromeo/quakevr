@@ -100,6 +100,7 @@
 #include "vr_chainsaw.hpp"
 #include "vr_magholster.hpp"
 #include "vr_climbrope.hpp"
+#include "vr_ropeshadow.hpp"
 #include "vr_decals.hpp"
 #include "vr_permdecals.hpp"
 #include "vr_gfxpresets.hpp"
@@ -2386,6 +2387,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"explosion debris", explosiondebris::prepare},
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
+    {"rope shadows", ropeshadow::warm},         // (their depth program, when Rope Shadows is on)
     {"cords", gfx::prepareTube},                // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
     {"smooth rigs", animsmooth::prepare},       // 6-27 ms a monster kind's first smooth draw
     {"env cube world", envmap::prepare},        // 2-12 ms the first frame
@@ -2731,6 +2733,7 @@ extern "C" void VR_Init()
     pouchitems::init();
     magholster::init();
     climbrope::init();
+    ropeshadow::init(); // vr_rope_shadow_info, _test, _bench (vr_ropeshadow.cpp)
     detail::init();
     worldarrays::init();
     extmaps::init();
@@ -3734,8 +3737,9 @@ extern "C" void VR_HostFrameEnd()
     qvr::mapinstall::poll();        // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::configsave::poll();        // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
     qvr::proposedefaults::frame();  // vr_propose_defaults's review file, once the menu pages are built (a few frames)
-    qvr::mpdownload::poll(); // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
-    qvr::relight::poll();    // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
+    qvr::mpdownload::poll();  // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
+    qvr::relight::poll();     // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
+    qvr::ropeshadow::frame(); // vr_rope_shadow_test, _bench: their steps (vr_ropeshadow.cpp)
     qvr::climbrope::clientFrame(); // the climbable ropes' client-side tests, once the frame is drawn (vr_climbrope.cpp)
     qvr::prepare::frame();         // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
     // The derived-data cache: a miss from now on is "in play" (vr_diskcache.cpp); the warm-up started, paused, resumed.

@@ -8681,6 +8681,14 @@ QVR_CYCLE_BYNAME(vr_shadow_dlight_size,
                  {512.f, "512"},
                  {1024.f, "1024"})
 QVR_TOGGLE_BYNAME(vr_shadow_muzzleflash, "Muzzle Flash Shadows", "Your own muzzle flashes cast shadows too (brief; costs more).")
+QVR_CYCLE_BYNAME(vr_rope_shadows,
+                 "Rope Shadows",
+                 "Climbing ropes, chains and poles cast shadows onto walls, floors, grass and monsters. Flashlight: your "
+                 "flashlight's only. All Lights: also rockets, explosions, muzzle flashes and taken torches (the lights "
+                 "that cast shadows). Map lights do not.",
+                 {0.f, "Off"},
+                 {1.f, "Flashlight"},
+                 {2.f, "All Lights"})
 QVR_SLIDER_BYNAME(vr_shadow_maplights,
                   "Map Light Shadows",
                   0.f,

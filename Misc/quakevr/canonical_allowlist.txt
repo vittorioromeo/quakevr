@@ -245,3 +245,4 @@ gl-program-no-twin Quake/vr/vr_permdecals.cpp 2  # permanent decals' atlas bake:
 gl-program-no-twin Quake/vr/vr_stereo.cpp 2  # the desktop mirror window: per eye for good; precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_foveated.cpp 2  # foveation's debug overlay (debug only); precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_dynres.cpp 2  # dynamic resolution's load test (a test aid); precompilePrograms makes it at start-up too
+gl-program-no-twin Quake/vr/vr_ropeshadow.cpp 1  # ropeshadow: the ropes' shadow tubes, depth only into the shadow atlas: drawn per light, not an eye's view (no twin needed); made in the map's load (VR_NewMap prewarm)
