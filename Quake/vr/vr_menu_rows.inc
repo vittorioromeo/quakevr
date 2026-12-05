@@ -8700,6 +8700,10 @@ QVR_CYCLE_BYNAME(vr_shadow_maplight_size,
                  {512.f, "512"},
                  {1024.f, "1024"})
 QVR_SLIDER_BYNAME(vr_shadow_maplight_strength, "Map Shadow Strength", 0.f, 1.f, 0.05f, "%.2f", noExt, "How much of a map light those shadows take away.")
+QVR_TOGGLE_BYNAME(vr_shadow_maplight_models,
+                  "Map Shadows on Models",
+                  "Map lights' shadows of you and monsters also fall on crates, monsters, items and weapons, not only "
+                  "on the walls and floors.")
 QVR_CYCLE_BYNAME(vr_shadow_self,
                  "Your Shadow",
                  "What of you casts map lights' shadows.",

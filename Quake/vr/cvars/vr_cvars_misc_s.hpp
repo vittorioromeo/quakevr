@@ -95,6 +95,7 @@ extern cvar_t vr_shadow_muzzleflash;
 extern cvar_t vr_shadow_maplights;
 extern cvar_t vr_shadow_maplight_size;
 extern cvar_t vr_shadow_maplight_strength;
+extern cvar_t vr_shadow_maplight_models;
 extern cvar_t vr_shadow_self;
 extern cvar_t vr_shadow_filter;
 extern cvar_t vr_shadow_bias;

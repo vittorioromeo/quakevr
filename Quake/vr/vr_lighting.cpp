@@ -3040,6 +3040,10 @@ extern "C" void VR_PushMapLights(void)
     {
         flags |= 128u; // the baked light's real directions (the map's .lux, r_brush.c: LuxTex, unit 9) for its bumps
     }
+    if (vr_shadow_maplight_models.value)
+    {
+        flags |= 256u; // the map lights' shadows of moving things on the models' own light too (vr_glsl_alias.h, propshadow)
+    }
     r_framedata.shadowflags = static_cast<int>(flags);
     // Lightmap contrast about Quake's full light (a lightmap value of a half, before the doubling):
     // shade darker, well lit walls as they were, the brightest a little brighter.

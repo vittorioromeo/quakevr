@@ -803,9 +803,11 @@
     "// QVR: dynamic lights per pixel (vr/vr_lighting.cpp), shaded by the angle (the normal bent by the normal map) and\n" \
 "// shadowed, as a multiplier of the texture (Quake adds radius - distance to the model's light, which is divided by\n" \
 "// 200, doubled for overbright models; by 128 on a par with the world); `spec` gets their sheen. n: the smooth normal.\n" \
-"vec3 ModelDynamicLights(vec3 n, vec3 bumped, out vec3 spec)\n" \
+"// `ownShade`: what the map lights' shadows of moving things leave of the model's own light `baked` (its vertex light).\n" \
+"vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out vec3 spec)\n" \
 "{\n" \
 "	spec = vec3(0.);\n" \
+"	ownShade = 1.0;\n" \
 "	if ((ShadowFlags & 8u) == 0u || NumLights == 0u || BatchDlightsFlat > 0.5) /* C5h: or added flat on the CPU (r_alias.c) */\n" \
 "		return vec3(0.);\n" \
 "	ivec3 cluster_coord;\n" \
@@ -865,7 +867,15 @@
 "#else\n" \
 "			Light l = Lights[ofs + uint(j)];\n" \
 "			if (l.shadow.w != 0.)\n" \
+"			{\n" /* a map light's shadow of moving things (propshadow; ShadowFlags 256: vr_shadow_maplight_models), on the */ \
+"				if ((ShadowFlags & 256u) != 0u)\n" /* model's own light as on the world's baked light: in its units (Quake's light */ \
+"				{\n" /* times `unit`), faded out towards where the light grazes it (no acne along a curved mesh's terminator) */ \
+"					float mndl = dot(n, normalize(l.origin - spos));\n" \
+"					if (mndl > 0.)\n" \
+"						ownShade *= mix(1.0, MapLightShadow(l, spos, n, baked / (255.0 * unit)), smoothstep(0.0, 0.25, mndl));\n" \
+"				}\n" \
 "				continue;\n" \
+"			}\n" \
 "			vec3 tl = l.origin - pos;\n" \
 "			float d2 = dot(tl, tl);\n" \
 "			if (d2 >= l.radius * l.radius)\n" \
@@ -1462,36 +1472,36 @@ QVR_DENT_FUNCTIONS \
 // power-up and force grab glows; NOWOUNDS painted wounds and the wet coat; NODENTS flesh dents; NOSTUMP stumps; NOBUMP
 // the normal map; NOMORPH morphs; NORIM rim light and reflections. Probes only (vr_gl_alias_plain_mask): NOAO the
 // dynamic occlusion, NODLIGHTS the dynamic lights.
-#define QVR_ALIAS_FS_PLAIN                                               \
-    "#ifdef QVR_APLAIN_NOSKIN\n"                                         \
-    "#define GloveSheen(b, c) vec3(0.0)\n"                               \
-    "#define NailGloss(b, c, g) vec3(0.0)\n"                             \
-    "#endif\n"                                                           \
-    "#ifdef QVR_APLAIN_NOWOUNDS\n"                                       \
-    "#define WoundSheen(w, b) vec3(0.0)\n"                               \
-    "#endif\n"                                                           \
-    "#ifdef QVR_APLAIN_NORIM\n"                                          \
-    "#define ModelRimReflect(n, b, s, l) vec3(0.0)\n"                    \
-    "#endif\n"                                                           \
-    "#ifdef QVR_ALIAS_LEAN\n" /* questspikes3: the lean form (gl_shaders.c GL_AliasLeanDefines): no sheen; of the rim, the elite marker alone */                                               \
-    "#define WoundSheen(w, b) vec3(0.0)\n"                               \
-    "#define ModelRimReflect(n, b, s, l) LeanElite(n)\n"                 \
-    "vec3 LeanElite(vec3 n)\n"                                           \
-    "{\n"                                                                \
-    "	vec4 el = instances[in_instance].Elite;\n"                         \
-    "	if (el.w <= 0.)\n"                                                 \
-    "		return vec3(0.);\n"                                               \
-    "	float ef = max(1.0 - abs(dot(n, normalize(-in_pos))), 1e-4);\n"    \
-    "	float halves = floor(el.w);\n"                                     \
-    "	float fill = (el.w - halves) * 2.0;\n"                             \
-    "	return el.rgb * (fill + pow(ef, halves * 0.5) * (1.0 - fill));\n"  \
-    "}\n"                                                                \
-    "#endif\n"                                                           \
-    "#if defined(QVR_APLAIN_NOAO) || defined(QVR_ALITE_NOAO)\n" /* (C4x: the lite form's when the settings leave no occluder) */                                                                      \
-    "#define DynamicAO(p, n, s, c, d) 1.0\n"                             \
-    "#endif\n"                                                           \
-    "#ifdef QVR_APLAIN_NODLIGHTS\n"                                      \
-    "#define ModelDynamicLights(n, b, s) ((s) = vec3(0.0), vec3(0.0))\n" \
+#define QVR_ALIAS_FS_PLAIN                                                                \
+    "#ifdef QVR_APLAIN_NOSKIN\n"                                                          \
+    "#define GloveSheen(b, c) vec3(0.0)\n"                                                \
+    "#define NailGloss(b, c, g) vec3(0.0)\n"                                              \
+    "#endif\n"                                                                            \
+    "#ifdef QVR_APLAIN_NOWOUNDS\n"                                                        \
+    "#define WoundSheen(w, b) vec3(0.0)\n"                                                \
+    "#endif\n"                                                                            \
+    "#ifdef QVR_APLAIN_NORIM\n"                                                           \
+    "#define ModelRimReflect(n, b, s, l) vec3(0.0)\n"                                     \
+    "#endif\n"                                                                            \
+    "#ifdef QVR_ALIAS_LEAN\n" /* questspikes3: the lean form (gl_shaders.c GL_AliasLeanDefines): no sheen; of the rim, the elite marker alone */                                                                \
+    "#define WoundSheen(w, b) vec3(0.0)\n"                                                \
+    "#define ModelRimReflect(n, b, s, l) LeanElite(n)\n"                                  \
+    "vec3 LeanElite(vec3 n)\n"                                                            \
+    "{\n"                                                                                 \
+    "	vec4 el = instances[in_instance].Elite;\n"                                          \
+    "	if (el.w <= 0.)\n"                                                                  \
+    "		return vec3(0.);\n"                                                                \
+    "	float ef = max(1.0 - abs(dot(n, normalize(-in_pos))), 1e-4);\n"                     \
+    "	float halves = floor(el.w);\n"                                                      \
+    "	float fill = (el.w - halves) * 2.0;\n"                                              \
+    "	return el.rgb * (fill + pow(ef, halves * 0.5) * (1.0 - fill));\n"                   \
+    "}\n"                                                                                 \
+    "#endif\n"                                                                            \
+    "#if defined(QVR_APLAIN_NOAO) || defined(QVR_ALITE_NOAO)\n" /* (C4x: the lite form's when the settings leave no occluder) */                                                                                       \
+    "#define DynamicAO(p, n, s, c, d) 1.0\n"                                              \
+    "#endif\n"                                                                            \
+    "#ifdef QVR_APLAIN_NODLIGHTS\n"                                                       \
+    "#define ModelDynamicLights(n, b, o, h, s) ((h) = 1.0, (s) = vec3(0.0), vec3(0.0))\n" \
     "#endif\n"
 
 // an armed humanoid's recolour by the weapon it spawned with (vr/vr_humlook.cpp, quakevr/humlook.txt): its skin's mask
@@ -1777,7 +1787,9 @@ QVR_DENT_FUNCTIONS \
     "	QVR_MP vec3 dyn_light = in_vdyn; // (C4y: no sheen from them)\n"                                                                                                                                                                      \
     "	spec = vec3(0.0);\n"                                                                                                                                                                                                                  \
     "#else\n"                                                                                                                                                                                                                               \
-    "	QVR_MP vec3 dyn_light = ModelDynamicLights(n, bumped, spec) * sqrt(vao); // QVR\n"                                                                                                                                                    \
+    "	float own_shade; // QVR: the map lights' shadows of moving things on its own light (propshadow)\n"                                                                                                                                    \
+    "	QVR_MP vec3 dyn_light = ModelDynamicLights(n, bumped, in_color.rgb, own_shade, spec) * sqrt(vao); // QVR\n"                                                                                                                           \
+    "	own_light *= own_shade;\n"                                                                                                                                                                                                            \
     "#endif\n"                                                                                                                                                                                                                              \
     "	if (RetroLight[5].z > 0.) // QVR: retro lighting's levels (vr_retrolight.h; no derivatives after the discard)\n"                                                                                                                      \
     "	{\n"                                                                                                                                                                                                                                  \

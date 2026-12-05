@@ -1661,6 +1661,7 @@ void resetHandMoves()
         row(opt::vr_shadow_maplights),
         row(opt::vr_shadow_maplight_size),
         row(opt::vr_shadow_maplight_strength),
+        row(opt::vr_shadow_maplight_models),
         row(opt::vr_shadow_self),
         row(opt::vr_shadow_filter),
         row(opt::vr_shadow_distance),
