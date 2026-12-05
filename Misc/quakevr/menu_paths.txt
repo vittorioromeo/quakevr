@@ -3538,6 +3538,20 @@ vr_revolver_twirl_volume|2|Tunables|Sound Volume|Advanced Settings > Debug > Tun
 vr_revolver_twirl_hand_open|2|Tunables|Hand Opens|Advanced Settings > Debug > Tunables > Hand Opens
 vr_revolver_twirl_hand_relaxed|2|Tunables|Open Finger Curl|Advanced Settings > Debug > Tunables > Open Finger Curl
 vr_revolver_twirl_hand_blend|2|Tunables|Hand Blend Time|Advanced Settings > Debug > Tunables > Hand Blend Time
+vr_revolver_twirl_index_bend|2|Tunables|Spin Index Bend|Advanced Settings > Debug > Tunables > Spin Index Bend
+vr_revolver_twirl_finger_ik|2|Tunables|Fingers Dodge the Spin|Advanced Settings > Debug > Tunables > Fingers Dodge the Spin
+vr_revolver_twirl_finger_ik_strength|2|Tunables|Finger Dodge Strength|Advanced Settings > Debug > Tunables > Finger Dodge Strength
+vr_revolver_twirl_stop_speed|2|Tunables|Early Stop Below|Advanced Settings > Debug > Tunables > Early Stop Below
+vr_revolver_twirl_return_speed|2|Tunables|Early Stop Return Speed|Advanced Settings > Debug > Tunables > Early Stop Return Speed
+vr_revolver_twirl_flick_lateral|2|Tunables|Flick Sideways at Most|Advanced Settings > Debug > Tunables > Flick Sideways at Most
+vr_revolver_twirl_close_lockout|2|Tunables|After Closing Lockout|Advanced Settings > Debug > Tunables > After Closing Lockout
+vr_revolver_twirl_pistols|2|Tunables|Pistols Spin Too|Advanced Settings > Debug > Tunables > Pistols Spin Too
+vr_revolver_twirl_npistol_pivot_x|2|Tunables|Nail Pistol Pivot Forward|Advanced Settings > Debug > Tunables > Nail Pistol Pivot Forward
+vr_revolver_twirl_npistol_pivot_y|2|Tunables|Nail Pistol Pivot Left|Advanced Settings > Debug > Tunables > Nail Pistol Pivot Left
+vr_revolver_twirl_npistol_pivot_z|2|Tunables|Nail Pistol Pivot Up|Advanced Settings > Debug > Tunables > Nail Pistol Pivot Up
+vr_revolver_twirl_flaregun_pivot_x|2|Tunables|Flare Gun Pivot Forward|Advanced Settings > Debug > Tunables > Flare Gun Pivot Forward
+vr_revolver_twirl_flaregun_pivot_y|2|Tunables|Flare Gun Pivot Left|Advanced Settings > Debug > Tunables > Flare Gun Pivot Left
+vr_revolver_twirl_flaregun_pivot_z|2|Tunables|Flare Gun Pivot Up|Advanced Settings > Debug > Tunables > Flare Gun Pivot Up
 vr_reload_front_hold_yaw|2|Tunables|Round In Hand Yaw|Advanced Settings > Debug > Tunables > Round In Hand Yaw
 vr_reload_front_hold_roll|2|Tunables|Round In Hand Roll|Advanced Settings > Debug > Tunables > Round In Hand Roll
 vr_grenade_scale|2|Tunables|Grenade Size|Advanced Settings > Debug > Tunables > Grenade Size
@@ -6201,6 +6215,7 @@ vr_amb_flies_count|2|Tunables|Flies per Swarm|Advanced Settings > Debug > Tunabl
 vr_amb_flies_swarms|2|Tunables|Most Swarms|Advanced Settings > Debug > Tunables > Most Swarms
 vr_amb_flies_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_flies_radius|2|Tunables|Swarm Radius|Advanced Settings > Debug > Tunables > Swarm Radius
+vr_amb_flies_height|2|Tunables|Height Above Body|Advanced Settings > Debug > Tunables > Height Above Body
 vr_amb_flies_speed|2|Tunables|Speed|Advanced Settings > Debug > Tunables > Speed
 vr_amb_flies_scatter|2|Tunables|Scatter Distance|Advanced Settings > Debug > Tunables > Scatter Distance
 vr_amb_flies_settle|2|Tunables|Settle Time|Advanced Settings > Debug > Tunables > Settle Time
@@ -6230,6 +6245,12 @@ vr_amb_shafts_spot_bright|2|Tunables|Spot: Strength|Advanced Settings > Debug > 
 vr_amb_shafts_lava_bright|2|Tunables|Lava: Strength|Advanced Settings > Debug > Tunables > Lava: Strength
 vr_amb_shafts_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
 vr_amb_shafts_dither|2|Tunables|Dither|Advanced Settings > Debug > Tunables > Dither
+vr_amb_shafts_sky_volume|2|Tunables|Sky: Shaft Look|Advanced Settings > Debug > Tunables > Sky: Shaft Look
+vr_amb_shafts_sun_size|2|Tunables|Sky: Sun Size|Advanced Settings > Debug > Tunables > Sky: Sun Size
+vr_amb_shafts_vol_cell|2|Tunables|Sky: Volume Detail|Advanced Settings > Debug > Tunables > Sky: Volume Detail
+vr_amb_shafts_open_radius|2|Tunables|Sky: Open Sky Radius|Advanced Settings > Debug > Tunables > Sky: Open Sky Radius
+vr_amb_shafts_open_fade|2|Tunables|Sky: Open Sky Haze|Advanced Settings > Debug > Tunables > Sky: Open Sky Haze
+vr_amb_shafts_steps|2|Tunables|Sky: Volume Samples|Advanced Settings > Debug > Tunables > Sky: Volume Samples
 vr_amb_motes_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_amb_motes_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_motes_pixels|2|Tunables|Most Pixels|Advanced Settings > Debug > Tunables > Most Pixels
@@ -7738,6 +7759,7 @@ vr_debug_impacts|2|Debug - Tests|Print Impact Effects|Advanced Settings > Debug 
 |2|Debug - Tests|Every Hit Ladder on Every Material|Advanced Settings > Debug > Tests > Every Hit Ladder on Every Material
 vr_debug_gunfx|2|Debug - Tests|Print Gunfire Particles|Advanced Settings > Debug > Tests > Print Gunfire Particles
 |2|Debug - Tests|Revolver Spin Test|Advanced Settings > Debug > Tests > Revolver Spin Test
+|2|Debug - Tests|Revolver Spin Test 2|Advanced Settings > Debug > Tests > Revolver Spin Test 2
 |2|Debug - Tests|Per-Weapon Recoil Test|Advanced Settings > Debug > Tests > Per-Weapon Recoil Test
 |2|Debug - Tests|Print Two-Handed Recoil|Advanced Settings > Debug > Tests > Print Two-Handed Recoil
 |2|Debug - Tests|Gunfire Sound and Punch Test|Advanced Settings > Debug > Tests > Gunfire Sound and Punch Test
@@ -7837,6 +7859,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
+|2|Debug - Tests|Test Floating Pickups Ride Lifts (e1m4)|Advanced Settings > Debug > Tests > Test Floating Pickups Ride Lifts (e1m4)
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity

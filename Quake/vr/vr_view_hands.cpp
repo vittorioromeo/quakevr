@@ -1127,6 +1127,80 @@ void bendOutOfWalls(const RigHand& rh, int finger, const glm::mat4& rigToWorld, 
     }
 }
 
+// revspin2: whether a finger at `curls` is clear of the gun spinning in its hand, drawn at `toWorld`: the lines from
+// its knuckle through its joints to its tip meet none of the gun's triangles.
+[[nodiscard]] bool fingerClearOfGun(
+    const RigHand&      rh,
+    int                 finger,
+    const glm::mat4&    rigToWorld,
+    const grasp::Shape& gun,
+    const glm::mat4&    toWorld,
+    const float         curls[handrig::jointsPerFinger])
+{
+    glm::vec3 p[4];
+    grasp::fingerPoints(rh.pose, finger, curls, p);
+    for (int i = 0; i < 3; i++)
+    {
+        const glm::vec3 a{rigToWorld * glm::vec4{drawnInRig(rh, p[i]), 1.f}};
+        const glm::vec3 b{rigToWorld * glm::vec4{drawnInRig(rh, p[i + 1]), 1.f}};
+        glm::vec3       at, normal;
+        bool            entering = false;
+        if (grasp::rayHit(gun, toWorld, a, b, at, normal, entering))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// revspin2 (his note vrtesthall 16-35-09, "the finger IK to react to the spinning ... get the fingers out of the way"):
+// the curl nearest `target` (its joints moved alike) at which the finger clears the spinning gun: opened or closed by
+// half-curl steps until clear (opening first at each step), then halved four times back towards `target`. `target`
+// itself when it is clear, or when no curl is (the knuckle in the gun).
+void dodgeSpinningGun(const RigHand&      rh,
+                      int                 finger,
+                      const glm::mat4&    rigToWorld,
+                      const grasp::Shape& gun,
+                      const glm::mat4&    toWorld,
+                      float               target[handrig::jointsPerFinger])
+{
+    QVR_PROFILE("spin dodge");
+    if (fingerClearOfGun(rh, finger, rigToWorld, gun, toWorld, target))
+    {
+        return;
+    }
+    float      trial[handrig::jointsPerFinger];
+    const auto moved = [&](float by)
+    {
+        for (int j = 0; j < handrig::jointsPerFinger; j++)
+        {
+            trial[j] = za::clamp(target[j] + by, 0.f, 4.f);
+        }
+    };
+    for (int k = 1; k <= 8; k++)
+    {
+        for (const float way : {-1.f, 1.f})
+        {
+            const float by = way * 0.5f * static_cast<float>(k);
+            moved(by);
+            if (!fingerClearOfGun(rh, finger, rigToWorld, gun, toWorld, trial))
+            {
+                continue;
+            }
+            float lo = by - way * 0.5f, hi = by; // (lo not clear, hi clear)
+            for (int h = 0; h < 4; h++)
+            {
+                const float mid = 0.5f * (lo + hi);
+                moved(mid);
+                (fingerClearOfGun(rh, finger, rigToWorld, gun, toWorld, trial) ? hi : lo) = mid;
+            }
+            moved(hi);
+            za::copy(trial, trial + handrig::jointsPerFinger, target);
+            return;
+        }
+    }
+}
+
 // Hand units from the palm's middle within which the other hand's weapon makes the fingers react (a finger's reach).
 constexpr float brushReach = 24.f;
 
@@ -2451,6 +2525,39 @@ void poseFinger(const RigFrame& rf, int f)
         for (float& t : target)
         {
             t += (relaxed - t) * open;
+        }
+    }
+    // revspin2 (his note vrtesthall 16-35-09): the index bent a little in the guard while it spins (its own slider),
+    // eased in and out with the hand's opening; the other fingers and the thumb moving out of the spinning gun's way
+    // (the curl nearest the open pose that clears the gun as drawn), blended over the open pose by the strength.
+    if (f == handrig::Index)
+    {
+        float bend = 0.f;
+        if (const float w = revspin::indexBend(hand, bend); w > 0.f)
+        {
+            for (float& t : target)
+            {
+                t += (bend - t) * w;
+            }
+        }
+    }
+    else if (const float w = revspin::dodgeWeight(hand); w > 0.f && held.weapon && held.ent && revspin::spinning(hand))
+    {
+        if (const grasp::Shape* gun = heldShape(held, held.frame))
+        {
+            float dodge[handrig::jointsPerFinger];
+            za::copy(target, target + handrig::jointsPerFinger, dodge);
+            dodgeSpinningGun(rh, f, rigToWorld, *gun, heldToWorld(held), dodge);
+            float pose = 0.f, found = 0.f, drawn = 0.f;
+            for (int j = 0; j < handrig::jointsPerFinger; j++)
+            {
+                pose += target[j];
+                found += dodge[j];
+                target[j] += (dodge[j] - target[j]) * w;
+                drawn += target[j];
+            }
+            constexpr float n = handrig::jointsPerFinger;
+            revspin::noteDodge(hand, f, pose / n, found / n, drawn / n);
         }
     }
     // Into a wall (vr_hand_walls): bent (curled, all its joints alike) as little as keeps it out: the lines from
