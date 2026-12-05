@@ -25540,6 +25540,55 @@ His "Yes, fix both" on mainmenusect's two open items (Quake/vr/iw/menu_main.c, Q
   classic flat (the full "The Slipgate Complex (e1m1)") | headset; under them the mockup's caret and ours, zoomed.
 - **Open:** in the classic look the scrollbar now stands right of the save, past the rules' right end (the mockup runs
   the rules to the card's end; not done: his call).
+## splitmenu3: Splitscreen reworked in the settings pages' look; a searchable map picker for it and Multiplayer > New Game (branch agent/splitmenu3, 2026-12-05)
+
+His item 9 of 2026-12-05 evening ("the splitscreen screen ... looks too plain and text-based, and the split preview
+overlaps the text ... maps searched and entered in a more functional and flexible way").
+- **Before (scratch/sm3_before_flat.png):** Splitscreen was Quake's text table: a "Splitscreen: who plays" line, four
+  numbered seat lines, label/value rows (Game, Map, Skill, Layout cycled with the arrows, the map stepped through the
+  game's own level table only), "Start Game" as text, three hint lines. The layout's picture sat at a fixed x 236..312
+  over y 40..100, on top of the seat lines' text ("A on a controller joins" runs to x 264), at every size. Multiplayer >
+  New Game: Quake's table, Episode and Level stepped with the arrows (only the episodes' levels). In the headset the same
+  C drawing on the panel (Splitscreen is not offered there).
+- **Splitscreen now** (vr/vr_splitjoin.cpp, laid out per frame by `splitLayOut`): a "Players" section header and a
+  "Game" one (the settings pages' look: their header size, `vr_menu_header_scale`, the open fold arrow;
+  `VR_MenuDrawSectionHeader` in vr_menuui.cpp), the seats as cards (the seat's colour and number, "Keyboard and mouse",
+  the pad's name with "B: out", or "Free: press A to join"), the picture of the tiles in a column of its own right of the
+  cards (x 220..304, as the window is shaped, never taller than the cards; "N seats" under it). Game and Skill are
+  choices side by side (the chosen one lit), Map a field (name, title, an arrow) that opens the map list, Layout five
+  pictures of the tiles (two seats at least; `SCR_LayoutTileAs`), the chosen lit and named under them; Start Game (and
+  Back to the Game in a local game) as buttons. Hints at the foot (as many as fit). Roomy in the VR menu style's column,
+  compact in Quake's 200 rows (the classic look: no plaque there, it would sit under the cards). Every old option kept:
+  the arrows still cycle Game, Skill, Layout and step Map through the game's levels; Enter, A or a click on Map opens the
+  list; a click on a choice or picture takes it. A joined pad's A is now Enter (was nothing); an unjoined pad's A still
+  joins, B leaves, Start starts.
+- **The map picker** (menu.c, `M_Menu_MapsPick`): Play Custom Map's list itself (menufilter3's filter panel, names and
+  titles, suggestions, Backspace/Escape, the pad keyboard on X, mouse, the VR keyboard in the headset) titled "Choose a
+  Map" (its crumb too), the cursor on the map chosen now, the filter's text cleared. Enter, A or a click on a map takes
+  it and reopens the screen it came from; Back reopens it unchanged. Any map can be chosen (custom ones too).
+  `M_MapTitle` gives a map's title. From Splitscreen the screen keeps every pad while the list is open (seat 2's pad
+  drives it: up/down a map, left/right a page, A takes, B clears the text or goes back); typing is the keyboard's (the
+  flat pad keyboard needs the pad cursor, which the join screen's pads don't feed).
+- **Multiplayer > New Game:** Level's Enter, A or click opens the same picker ("Enter: list" beside the map's name while
+  on Level); a map an episode lists selects that episode and level; another is shown as "From the map list" with its
+  title and name, and Begin Game starts it (`M_GameOptions_MapName`). Episode's or Level's arrows go back to the
+  episodes. Not brought over: the section headers, cards and buttons (its rows are Quake's 8-apart table with a cursor
+  table, the room code and port check lines under it: no room in 200 rows without re-laying all of it), the preview and
+  seats (not on that page).
+- **Test:** `vr_split_menu_test [layout]` (Debug > Tools > Splitscreen Menu Test): the layout's parts (headers, cards,
+  picture with its label, rows, buttons, hints) none over another and all inside the canvas; then a pad joins, Map's
+  Enter opens the picker, "e1m3" typed lists only it, seat 2's pad's A takes it, Down to Start, a 2-seat coop game on
+  e1m3; New Game's Level opens the picker, "grisly" (a title) lists e1m4 alone, Enter, New Game on Level with e1m4,
+  Begin Game: a listen game on e1m4. 11/0 flat and VR (-noudp). Layout-only on four canvases (run.ps1 fixes the window
+  at 960x540: the canvas varied instead): default (rows -47..256), vr_menu_height 2 (-87..296), vr_menu_height 1.5 with
+  vr_menu_flat_scale 0.7 (-39..248), classic look (4..198, compact): 1/0 each (scratch/sm3_canvas.sh). Existing:
+  split_join_test.sh 115/0 (equal to next's 115/0), seat_menupad_test 13/0, vr_menu_listfilter_test 37/0 flat and VR.
+  menu_paths.txt regenerated (the Debug row).
+- **Also:** vr_timescale.cpp includes vr_api_client.h (it used VR_RuntimeMenuPause and VR_MenuRunsGame through its
+  unity batch's neighbours; the batches moved and it stopped compiling).
+- Screenshots: scratch/sm3_before_flat.png (before: Splitscreen | New Game), scratch/sm3_after_flat.png and
+  scratch/sm3_after_vr.png (Splitscreen with 2 seats | the picker filtered "e1m3" | New Game's picker "grisly" | New Game
+  on e1m4), scratch/sm3_after_<canvas>.png.
 ## fxhsl: the player's effects colour has a saturation and a lightness too, one colour everywhere, synced to seats and MP (branch agent/fxhsl, 2026-12-05)
 
 His words: "Can you also add customizable saturation and lightness to the player effect (currently we can only change hue)

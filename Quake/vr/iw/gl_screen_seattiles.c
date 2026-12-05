@@ -95,6 +95,25 @@ static void SCR_LayoutTile (int layout, int n, int i, int w, int h, vrect_t *out
 	out->height = (row + 1) * h / rows - out->y;
 }
 
+// QVR (splitmenu3): tile i of n seats as `layout` would lay them out (0: Auto's for this window), whatever
+// scr_splitlayout is (the join screen's pictures of each layout)
+void SCR_LayoutTileAs (int layout, int n, int i, int w, int h, vrect_t *out)
+{
+	vrect_t win;
+	out->x = 0;
+	out->y = 0;
+	out->width = w;
+	out->height = h;
+	if (n <= 1)
+		return;
+	if (layout < 1 || layout > 4)
+	{
+		SCR_SeatWindow (&win);
+		layout = win.width >= 2 * win.height ? 1 : n <= 2 ? 2 : n == 3 ? 3 : 4; // (SCR_SplitLayoutFor's Auto)
+	}
+	SCR_LayoutTile (layout, n, i, w, h, out);
+}
+
 void SCR_LayoutTileOf (int n, int i, int w, int h, vrect_t *out)
 {
 	out->x = 0;

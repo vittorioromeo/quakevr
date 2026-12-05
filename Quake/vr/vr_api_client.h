@@ -220,8 +220,10 @@ extern "C"
     float VR_MenuFoldStep(float open, float target, float dt); // a fold's animation (vr_menu_fold_time): `open` (0 folded
                                                                // .. 1) after dt seconds towards target; the settings
                                                                // pages' sections and the main menu's (mainmenu3)
-    float VR_MenuFoldFade(float open); // a folding row's opacity at `open` (gone before it is half folded)
-    float VR_MenuMainGap(void);        // Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
+    float VR_MenuFoldFade(float open);    // a folding row's opacity at `open` (gone before it is half folded)
+    float VR_MenuMainGap(void);           // Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
+    int   VR_MenuSectionHeaderSize(void); // splitmenu3: a settings page's section header's letters (pixels)
+    void  VR_MenuDrawSectionHeader(int xc, int y, const char* title); // and one drawn, centred on xc, row y's bottom
     int   VR_MenuDrawButton(int x0, int x1, int y, int selected); // M_Confirm's buttons (x0..x1 across, the label's row
                                                                   // y): the VR menu style's; nonzero if drawn
     // The corner's buttons (vr_menuui.cpp): "Back to game" closing the menu from any page, which reopens
