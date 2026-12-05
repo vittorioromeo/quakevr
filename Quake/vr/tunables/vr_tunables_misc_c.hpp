@@ -79,8 +79,8 @@ inline constexpr Tunable vr_coop_markers_size{"vr_coop_markers_size", "1", tunab
 inline constexpr Tunable vr_coop_markers_vr_cone{"vr_coop_markers_vr_cone", "28", tunableValue("28")};
 inline constexpr Tunable vr_coop_markers_vr_dist{"vr_coop_markers_vr_dist", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_coop_markers_sendhz{"vr_coop_markers_sendhz", "10", tunableValue("10")};
-inline constexpr Tunable vr_clothes_saturation{"vr_clothes_saturation", "1", tunableValue("1")};
-inline constexpr Tunable vr_clothes_lightness{"vr_clothes_lightness", "1", tunableValue("1")};
+inline constexpr Tunable vr_clothes_saturation{"vr_clothes_saturation", "0.4", tunableValue("0.4")};
+inline constexpr Tunable vr_clothes_lightness{"vr_clothes_lightness", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_clothes_sat_floor{"vr_clothes_sat_floor", "0.4", tunableValue("0.4")};
 #else
 extern Tunable tunables[3443]; // (vr_tunables.cpp) the values now: the defaults, or what tune set

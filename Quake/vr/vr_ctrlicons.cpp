@@ -5,7 +5,10 @@
 
 #include "cmd.h"
 #include "console.h"
+#include "draw.h"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_bindpanel.hpp"
 #include "vr_bindsetup.hpp"
@@ -17,6 +20,7 @@ namespace
 {
 
 constexpr za::StringView tokenStart{"{btn:"};
+constexpr za::StringView capStartToken{"{cap:"};
 constexpr za::SizeT      maxIdSize = 24;
 
 Stats drawnStats; // seat-shared: icons drawn so far (a count for the test's report)
@@ -25,7 +29,33 @@ Stats drawnStats; // seat-shared: icons drawn so far (a count for the test's rep
 
 bool has(za::StringView text)
 {
-    return text.find(tokenStart) != za::StringView::nPos;
+    return text.find(tokenStart) != za::StringView::nPos || text.find(capStartToken) != za::StringView::nPos;
+}
+
+za::SizeT capAt(za::StringView text, za::SizeT at, char (&label)[maxCapLabel + 1])
+{
+    if (at >= text.size() || text[at] != '{' || !text.substrByPosLen(at).startsWith(capStartToken))
+    {
+        return 0;
+    }
+    // The label runs to the first '}' after its first character (the key '}' is "{cap:}}"), on one line.
+    const za::SizeT from = at + capStartToken.size();
+    za::SizeT       end  = from + 1;
+    while (end < text.size() && end - from <= static_cast<za::SizeT>(maxCapLabel) && text[end] != '}' && text[end] != '\n')
+    {
+        end++;
+    }
+    if (from >= text.size() || text[from] == '\n' || end >= text.size() || text[end] != '}' ||
+        end - from > static_cast<za::SizeT>(maxCapLabel))
+    {
+        return 0; // (not a token: shown as written)
+    }
+    for (za::SizeT i = from; i < end; i++)
+    {
+        label[i - from] = text[i];
+    }
+    label[end - from] = '\0';
+    return end + 1 - at;
 }
 
 za::SizeT tokenAt(za::StringView text, za::SizeT at, char* id, za::SizeT idSize)
@@ -36,7 +66,8 @@ za::SizeT tokenAt(za::StringView text, za::SizeT at, char* id, za::SizeT idSize)
     }
     const za::SizeT from = at + tokenStart.size();
     za::SizeT       end  = from;
-    while (end < text.size() && end - from < maxIdSize && ((text[end] >= 'a' && text[end] <= 'z') || text[end] == '_'))
+    while (end < text.size() && end - from < maxIdSize &&
+           ((text[end] >= 'a' && text[end] <= 'z') || (text[end] >= '0' && text[end] <= '9') || text[end] == '_'))
     {
         end++;
     }
@@ -68,11 +99,27 @@ const void* icon(const char* id)
 void layout(za::StringView text, Shown& out, bool icons)
 {
     out.text.clear();
-    out.count  = 0;
-    int line   = 0;
-    int column = 0;
+    out.count    = 0;
+    out.capCount = 0;
+    int line     = 0;
+    int column   = 0;
     for (za::SizeT i = 0; i < text.size();)
     {
+        char label[maxCapLabel + 1];
+        if (const za::SizeT c = capAt(text, i, label))
+        {
+            i += c;
+            const int len = static_cast<int>(ZA_STRLEN(label));
+            if (out.capCount < maxCaps)
+            {
+                out.caps[out.capCount++] = {.line = line, .column = column, .columns = len + 2};
+            }
+            out.text += ' ';
+            out.text += label;
+            out.text += ' ';
+            column += len + 2;
+            continue;
+        }
         char            id[maxIdSize + 1];
         const za::SizeT n = tokenAt(text, i, id, sizeof(id));
         if (n == 0)
@@ -89,7 +136,7 @@ void layout(za::StringView text, Shown& out, bool icons)
         {
             continue; // (the text alone)
         }
-        out.icons[out.count++] = {.line = line, .column = column, .pic = pic};
+        out.icons[out.count++] = {.line = line, .column = column, .pic = pic, .tall = !ZA_STRNCMP(id, "mouse", 5)};
         for (int k = 0; k < iconColumns; k++)
         {
             out.text += ' ';
@@ -103,6 +150,13 @@ void plain(za::StringView text, za::String& out)
     out.clear();
     for (za::SizeT i = 0; i < text.size();)
     {
+        char label[maxCapLabel + 1];
+        if (const za::SizeT c = capAt(text, i, label))
+        {
+            out += label; // (the label alone)
+            i += c;
+            continue;
+        }
         const za::SizeT n = tokenAt(text, i);
         if (n == 0)
         {
@@ -112,11 +166,73 @@ void plain(za::StringView text, za::String& out)
     }
 }
 
+void marked(za::StringView text, za::String& out)
+{
+    out.clear();
+    for (za::SizeT i = 0; i < text.size();)
+    {
+        char label[maxCapLabel + 1];
+        if (const za::SizeT c = capAt(text, i, label))
+        {
+            out += capStart;
+            out += label;
+            out += capEnd;
+            i += c;
+            continue;
+        }
+        const za::SizeT n = tokenAt(text, i);
+        if (n == 0)
+        {
+            out += text[i++];
+        }
+        i += n;
+    }
+}
+
+void unmarked(const char* text, za::String& out)
+{
+    out.clear();
+    for (; text && *text; text++)
+    {
+        if (*text != capStart && *text != capEnd)
+        {
+            out += *text;
+        }
+    }
+}
+
+void capRects(float x, float y, int columns, CapRect (&out)[capRectCount])
+{
+    // The border 3 units in from the room's ends, 2.75 over and under the line (the letters clear of it by about 1.75:
+    // the boards give such a line that room), its corners cut (rounded), its lower edge deeper with a dim line over it
+    // (raised).
+    constexpr float t = 1.f, r = 1.f;
+    const float     left = x + 3.f, right = x + 8.f * static_cast<float>(columns) - 3.f;
+    const float     top = y - 2.75f, bottom = y + 10.75f;
+    const float     w = right - left, h = bottom - top;
+    out[0] = {left + r, top, w - 2.f * r, t, 0.5f};                       // top
+    out[1] = {left + r, bottom - 1.5f * t, w - 2.f * r, 1.5f * t, 0.65f}; // the deep lower edge
+    out[2] = {left, top + r, t, h - 2.f * r - t, 0.5f};                   // left
+    out[3] = {right - t, top + r, t, h - 2.f * r - t, 0.5f};              // right
+    out[4] = {left + t, bottom - 2.5f * t, w - 2.f * t, t, 0.25f};        // its shade over the edge
+    out[5] = {left + t * 0.5f, top + t * 0.5f, t, t, 0.3f};               // the corners, softened
+    out[6] = {right - t * 1.5f, top + t * 0.5f, t, t, 0.3f};
+    out[7] = {left + t * 0.5f, bottom - t * 2.f, t, t, 0.4f};
+    out[8] = {right - t * 1.5f, bottom - t * 2.f, t, t, 0.4f};
+}
+
 za::SizeT width(za::StringView text)
 {
     za::SizeT w = 0;
     for (za::SizeT i = 0; i < text.size();)
     {
+        char label[maxCapLabel + 1];
+        if (const za::SizeT c = capAt(text, i, label))
+        {
+            w += ZA_STRLEN(label) + 2;
+            i += c;
+            continue;
+        }
         char            id[maxIdSize + 1];
         const za::SizeT n = tokenAt(text, i, id, sizeof(id));
         if (n == 0)
@@ -227,6 +343,29 @@ void test_f()
     check(t, p == za::String{"Hold the trigger"}, "plain: the tokens dropped");
     check(t, has("a {btn:a}A") && !has("a {key:+jump}"), "has: a {btn:} token, not a {key:}");
 
+    // keycaps: a key's label in its cap's room (as wide as the quoted key was), the mouse's glyphs on any device.
+    layout("Press {cap:G} or {cap:SPACE}.\n{cap:}}!", s);
+    check(t,
+          s.text == za::String{"Press  G  or  SPACE .\n } !"} && s.capCount == 3 && s.caps[0].column == 6 &&
+              s.caps[0].columns == 3 && s.caps[1].column == 13 && s.caps[1].columns == 7 && s.caps[2].line == 1 &&
+              s.caps[2].column == 0,
+          va("keycaps laid out: \"%s\" (%d)", s.text.cStr(), s.capCount));
+    check(t, width("Press {cap:SPACE}.") == 14, "keycaps: the line's width counts a cap's room");
+    plain("Press {cap:G} to {btn:mouse4}Mouse 4", p);
+    check(t, p == za::String{"Press G to Mouse 4"}, va("keycaps plain: the label alone \"%s\"", p.cStr()));
+    marked("Hold {cap:SHIFT}{btn:trigger}", p);
+    check(t, p == za::String{"Hold \x01SHIFT\x02"}, "keycaps marked: the centre print's marks, the icon dropped");
+    za::String u;
+    unmarked(p.cStr(), u);
+    check(t, u == za::String{"Hold SHIFT"}, "keycaps unmarked: the hologram's text");
+    layout("{cap:} {cap:TOOLONGKEYNAME_XXXXX} {cap:A", s);
+    check(t, s.capCount == 0, va("keycaps: broken tokens kept as written \"%s\"", s.text.cStr()));
+    checkGlyph(t, Model::Keyboard, "mouse1", "drawn_mouse_left");
+    checkGlyph(t, Model::Quest3, "mouse4", "drawn_mouse_m4");
+    checkGlyph(t, Model::XboxOne, "mousewheeldown", "drawn_mouse_wheeldown");
+    checkGlyph(t, Model::Keyboard, "mouse9", nullptr);
+    check(t, !ZA_STRCMP(bindsetup::mouseGlyphId(K_MOUSE5), "mouse5") && !bindsetup::mouseGlyphId('g'), "mouse ids by key");
+
     if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "drawn"))
     {
         Con_Printf("ctrlicons: drawn so far: overlay %d, images %d\n", drawnStats.overlay, drawnStats.image);
@@ -244,3 +383,16 @@ void init()
 }
 
 } // namespace qvr::ctrlicons
+
+// keycaps: a centre print's keycap (SCR_DrawCenterString: its marked room, `columns` characters from x on the line at
+// y, the canvas's 8 units a character), in the Quake font's light grey, `alpha` as the text.
+extern "C" void VR_DrawKeyCap2D(float x, float y, int columns, float alpha)
+{
+    qvr::ctrlicons::CapRect r[qvr::ctrlicons::capRectCount];
+    qvr::ctrlicons::capRects(x, y, columns, r);
+    for (const qvr::ctrlicons::CapRect& c : r)
+    {
+        constexpr float rgb[3] = {0.78f, 0.76f, 0.7f};
+        Draw_FillEx(c.x, c.y, c.w, c.h, rgb, alpha * za::min(1.f, c.shade * 1.6f));
+    }
+}

@@ -3,8 +3,9 @@
 // A message (a centre print, a map tip, a world text board, a view message: the tutorial's, ROUND25 "tutflat") may hold
 //   - "{flat}": what comes before it is the headset's wording, what comes after it the flat screen's (no headset:
 //     !vrActive()); without it the one text is both;
-//   - "{key:<cvar>}": the key a key cvar names (vr_flat_key_grenade: 'G'); "{key:<command>}": the first key bound to a
-//     command (+jump: 'SPACE'; in flat play not one of the keys flat play reads itself, VR_FlatKeyOwned); none bound:
+//   - "{key:<cvar>}": the key a key cvar names (vr_flat_key_grenade: G in a keycap, "{cap:G}"; a mouse button its icon
+//     and words, "{btn:mouse4}Mouse 4": vr_ctrlicons.hpp); "{key:<command>}": the first key bound to a
+//     command (+jump: SPACE; in flat play not one of the keys flat play reads itself, VR_FlatKeyOwned); none bound:
 //     "[<what>: not bound]" (a flat key's Controls label, else the command).
 // Resolved on the client from its own binds (a client in a multiplayer game sees his), again whenever they change
 // (signature()), so a rebind shows at once on what is up.

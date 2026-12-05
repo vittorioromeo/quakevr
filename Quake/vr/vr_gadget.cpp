@@ -106,6 +106,8 @@
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "vr_ctrlicons.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/String/ToString.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
@@ -2262,6 +2264,11 @@ void panelBoardDump_f()
 
 } // namespace qvr::gadget
 
+namespace
+{
+za::String centrePrintText; // seat-shared: scratch, used at once: a centre print without its keycaps' marks
+} // namespace
+
 // A centre print (SCR_CenterPrint): the game's, for the hologram; not the options menu's preview, nor
 // the intermission's text (the gadget is put away). Each a message of its own (they stack); the same
 // one again while it shows keeps it on (a locked door touched again); an empty one clears the latest
@@ -2272,6 +2279,11 @@ extern "C" void VR_GameCenterPrint(const char* str)
     if (key_dest == key_menu || cl.intermission)
     {
         return;
+    }
+    if (str && (ZA_STRCHR(str, qvr::ctrlicons::capStart) || ZA_STRCHR(str, qvr::ctrlicons::capEnd)))
+    {
+        qvr::ctrlicons::unmarked(str, centrePrintText); // (keycaps' marks: the hologram shows the label alone)
+        str = centrePrintText.cStr();
     }
     centrePrint(str ? str : "");
 }

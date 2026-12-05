@@ -541,8 +541,8 @@ TIP_REACH = 1.15
 
 # The flat screen's wording (no headset: the author, 2026-11-23, "detect flat-screen mode and use flat wording; show the
 # player's actual binds"). A tip's or a board's text is its headset wording, "{flat}", then this; "{key:<cvar or
-# command>}" is the player's key for it as the message shows (Quake/vr/vr_msgtokens.hpp: 'G', or "[...: not bound]",
-# following a rebind). A tip or board not here reads the same in both. FLAT_TIPS by tipname, FLAT_BANNERS by the
+# command>}" is the player's key for it as the message shows (Quake/vr/vr_msgtokens.hpp: G in a keycap, a mouse
+# button's icon and words, or "[...: not bound]", following a rebind). A tip or board not here reads the same in both. FLAT_TIPS by tipname, FLAT_BANNERS by the
 # board's first line.
 def K(what):
     return "{key:%s}" % what
@@ -2161,8 +2161,8 @@ def banner_bounds(k):
     """A func_worldtext_banner's board as a flat box (vr_text3d.cpp's boards: 8 units a character at scale 1, 1.2
     characters of margin and bezel round the text; its longest page)."""
     sc = float(k.get("worldtext_scale", "1"))
-    # (both wordings as pages, a key as long as most: 'Left Click')
-    text = re.sub(r"\{key:[^}]*\}", "'Left Click'", k["worldtext"].replace("{flat}", "$"))
+    # (both wordings as pages, a key as long as most: a mouse button's icon (2 columns) and its words, 'Left Click')
+    text = re.sub(r"\{key:[^}]*\}", "  Left Click", k["worldtext"].replace("{flat}", "$"))
     pages = [pg.split(N) for pg in text.split("$")]
     cols = max(len(line) for pg in pages for line in pg)
     rows = max(len(pg) for pg in pages)
