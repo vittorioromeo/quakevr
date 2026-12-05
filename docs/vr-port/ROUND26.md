@@ -23535,6 +23535,41 @@ vr_grass_test 82/0, vr_grass_stream_test 6/0, vr_multiview_check 101/0: nothing 
   82 flame-burnt cells at load (a flame model standing on its floor). Perf not timed (low-impact mode): the shader adds
   one texture read a vertex while any burn exists; a frame's CPU work is the tiles it sends (none most frames).
 
+## ropecut: a held cut rope hangs past the fist; a strung rope cut ahead of you falls with you (branch agent/ropecut, 2026-12-05)
+
+His VR notes 2026-12-05 03:00-03:05 (vrropes, vrropesdemo).
+
+- **Held loose piece, a stick** ("the only part that should be straight is the part that it's in the hand"). Cause: the
+  carried point's two neighbours were pinned each step on the fist's grip channel at a full piece's rest (ropephys2):
+  a rigid rod one piece (15 units, ~48 cm) long each way through the fist; only the points past them hung. Fix
+  (vr_climbrope.cpp step): only the carried point is pinned; the neighbours fall with the rest, held within
+  `carryBendMost` (60 degrees) of the channel (`carryBend`/`coneLimit`, after the steps and again after the world's
+  pushes; no speed from the move). The way the run goes through the fist is taken at the grip and kept
+  (`Rope::carryWay`, client `ClientRope::fistWay`): free neighbours would otherwise turn the rope round in the hand at
+  a snap turn. Drawn (client): throughFist moves the neighbours with the fist and bends them the same way; `fistCurve`
+  draws the quarter piece next to the fist straight along the channel, then a Hermite curve to the neighbour (the
+  spline's own turn at the fist was its neighbours').
+- **A strung (two-point) rope cut on the far side of his hand** (Tarzan rope in vrropes, held near its low end): he
+  stayed up and the rope straight. Cause: his rider stayed a monkey rider (`Rider::monkey`, "kept while he rides it"),
+  whose bob is held within reach of the rope's top and its *bottom*, and the bottom stayed where the cut left it: an
+  anchor in the air (monkeyHold, layMonkey). Fix (vr_climbrope_cut.inc cutRope): a monkey rider left on the first part
+  becomes a hung rope's rider (holds kept, his swing starting from the bob's speed): he and the rope fall and swing
+  from its top. The cut behind him (the Tarzan swing: the part hung from the far anchor) is unchanged.
+- **Chain bunching (his 03:03 note)**: NOT fixed. His replay (`vr_motion_play ... map vrropesdemo`, no monster in the
+  take) ran past 400 s without the chains being touched (5 debug lines, all at rest 1.000): the take did not put him
+  at the chain, so the case is not reproduced. Lead for the next pass: layRider lays a ridden rope's points above his
+  lowest hand on the straight line at `scale = dLow / sLow` of their rest, with no floor: hands nearer the top than
+  the arc (slack while swinging back and forth) lay those links bunched (the chainbunch limit runs after, but those
+  points are pinned for the step). `vr_rope_debug 2`'s `chainjostle` line now adds the shortest piece's share, where,
+  and the rider's holds (s, d) to catch it in a session.
+- **Tests**: vr_rope_touch_test 26/0 (new stage 10: the piece lifted 40 units and held 2 s: its first pieces bend
+  60.0 degrees off the channel (at least 15), the drawn curve leaves the fist 0.0 degrees off it (at most 12); `off`
+  (the rigid neighbours, before) 25/1: bend 0.0. Stage 8's "through the fist along its channel" now reads the drawn
+  curve; stages 8 on set vr_rope_sleep 0 (the piece at his feet is under the mock's view: culled, never built, nothing
+  measured). `vr_rope_touch_test shot` adds a shot of the lifted fist: scratch/ropecut_hold_pair.png, before | after).
+  New `vr_rope_wall_test vrropesdemo_cutahead [off]` (VR; Beat 4's rope taken one-handed, cut 40 units ahead of him,
+  144 frames watched; `-QuitOn "vr_rope_wall_test: [0-9]+ passed"`): 5/0, his body fell 28.6 units, the rope's cut
+  end 86.1; `off` (the monkey rider kept) 3/2: 0.0 and 8.8.
 ## liedown4: face up with body tracking, the trunk lies flat (no bridge off the head) (branch agent/liedown4, 2026-12-05)
 His VR note (vrtesthall_2026-12-05_02-58-38, face up, head still, hands at his sides): "my head is on the ground and then
 my torso goes up like a bridge, like an arch, and then my feet go down to the bottom".
