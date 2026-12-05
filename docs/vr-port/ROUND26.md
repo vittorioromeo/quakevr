@@ -25589,3 +25589,38 @@ overlaps the text ... maps searched and entered in a more functional and flexibl
 - Screenshots: scratch/sm3_before_flat.png (before: Splitscreen | New Game), scratch/sm3_after_flat.png and
   scratch/sm3_after_vr.png (Splitscreen with 2 seats | the picker filtered "e1m3" | New Game's picker "grisly" | New Game
   on e1m4), scratch/sm3_after_<canvas>.png.
+## mainmenu3: every main menu row in the big Quake font, Quit in Settings, redder headers, folds animated (branch agent/mainmenu3, 2026-12-05)
+
+His main-menu feedback of 2026-12-05 evening, items 1-6 and 8 (Quake/vr/iw/menu_main.c, vr_bigfont, vr_menu.cpp).
+- **Font (1):** the big letters (vr_bigfont.cpp, cut from id's menu pictures) had no N and no J, so New Game and Join a
+  Game could not be written and M_Main_Draw dropped every row to the fallback (the pictures for some rows, the
+  console's letters at 16 for Continue, Load Autosave, Splitscreen...). make_bigfont.py now cuts N (sp_menu.lmp's New
+  Game) and J (mp_menu.lmp's Join a Game) as they are; vr_bigfont_glyphs.inc regenerated from Quake 1.06's pak. Every
+  row is text in the big letters again (the fallback stays for a mod whose pictures differ).
+- **Outline and shadow (6):** the big letters are drawn restyled by Menu > Fonts (qvr::fontstyle::restyleStrip, the
+  same outline and drop shadow baked as the small letters'), so the outline now shows on every row (zoom in the proof);
+  the drop shadow follows vr_font_shadow_opacity (0 by default for all menu text). Every place the big lettering is
+  drawn in menus, all through that one path: the main menu's rows; the autosaves page's title (menu_autosaves.c); the
+  restyled row pictures (M_DrawRowsPic: skillmenu.lmp, Quake 64's New Game; sp_menu/sp_maps/mp_menu on the old Single
+  Player and Multiplayer pages, no longer opened). Not restyled: the main menu's fallback pictures for a mod's own art.
+- **Quit (2):** last in Settings & Custom Content, half a gap below Play Custom Map (as Download Maps'); folds with it.
+- **Header red (3):** letters 0.96, 0.16, 0.08 (were 1, 0.32, 0.40: pinkish), rule and caret 0.78, 0.06, 0.03.
+- **Fold animation (4):** the settings pages' fold step is shared (`VR_MenuFoldStep`, vr_menu_fold_time, default 0.15 s;
+  `VR_MenuFoldFade`, the rows' fade): the main menu moves each section's fold (`m_main_fold`) once a frame drawn; a
+  folding section's rows keep their spacing and slide up under its header (clipped there and at the section's room,
+  which closes eased), fading as the pages' rows do; the sections below follow and so does the scroll area.
+  vr_menu_main_collapsed unchanged: the menu opens as it was left, at once.
+- **Highlight (5):** `M_Main_HighlightSpan`: the selected row's bar from the cursor's column to the letters' right end as
+  drawn (M_Main_Width now gives the pictures' width for the fallback picture rows: Setup's was 16 a letter, short).
+- **Download Maps (8):** the page's title and breadcrumb ("Map Library" in vr_menu_table.inc), its drawn title, its empty
+  list ("No maps downloaded yet"), the help of Relight These Maps (its choice "Downloaded Maps"), Slipseer and local
+  fetches, the Debug pages' helps, the console's messages (Continue's, joining a server's package, the relight, the
+  rules' and the scenarios'; quoth_scenes.sh follows). Left: code comments, the installer's own texts (Installer/:
+  "the Map Library's installed maps") and the checklist's two lines (the coordinator's).
+- **Test:** `vr_menu_main_test` 37/0 flat VR layout, classic flat and headset: also every row in the big letters, Quit
+  in Settings (and folded with it), each drawn row's highlight covering its letters, a fold from the console seen
+  mid-fold (rows drawn) and ended in 0.167 s (11 frames at 72), the menu reopened folded at once and drawn so.
+  menu_layout_test 2/0 (38/0 flat, 37/0 VR: its library stage now "Main Menu > Download Maps"), menu_quick_test 2/0.
+- **Proof:** C:/OHWorkspace/qvr-kit/review/mainmenu3/mockup_vs_flat_classic_vr_midfold.png (the mockup | flat VR layout |
+  classic flat | headset; under them each 4 frames into folding Singleplayer; the outlined big letters zoomed below),
+  outlined_bigfont_zoom.png.

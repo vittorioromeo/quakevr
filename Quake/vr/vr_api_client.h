@@ -217,6 +217,10 @@ extern "C"
                                  float yc,
                                  float half); // Menu Look: a big-letter menu's selected row's soft bar (vr_menu_big_hl)
     int VR_MenuWheelRows(int visible); // the rows a wheel notch scrolls a list with a scroll bar (vr_menu_wheel_scroll; 0: off)
+    float VR_MenuFoldStep(float open, float target, float dt); // a fold's animation (vr_menu_fold_time): `open` (0 folded
+                                                               // .. 1) after dt seconds towards target; the settings
+                                                               // pages' sections and the main menu's (mainmenu3)
+    float VR_MenuFoldFade(float open);    // a folding row's opacity at `open` (gone before it is half folded)
     float VR_MenuMainGap(void);           // Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
     int   VR_MenuSectionHeaderSize(void); // splitmenu3: a settings page's section header's letters (pixels)
     void  VR_MenuDrawSectionHeader(int xc, int y, const char* title); // and one drawn, centred on xc, row y's bottom

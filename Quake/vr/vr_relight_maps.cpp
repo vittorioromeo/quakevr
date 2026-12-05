@@ -522,7 +522,7 @@ bool collect(Set set, const char* arg, const char* current, za::Vector<Source>& 
     }
     if (out.empty())
     {
-        why = set == Set::Library ? za::String{"no maps installed from the Map Library"}
+        why = set == Set::Library ? za::String{"no maps installed from Download Maps"}
               : !game.empty()     ? za::String{va("no maps of %s found", game.cStr())}
                                   : za::String{"no maps found"};
         return false;
