@@ -3,6 +3,7 @@
 #include "vr_flathand.hpp"
 #include "vr_hand.hpp"
 
+#include "vr_fgfx.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_flatattach.hpp"
 #include "vr_flatfgrab.hpp"
@@ -19,9 +20,10 @@ namespace
 {
 
 // Each user's hand (-1: none), as its pose last said (hold).
+static_assert(static_cast<int>(qvr::flathand::User::Count) == 4, "a user's hand starts at -1: one entry each below");
 struct FlatHandState
 {
-    int hand[static_cast<int>(qvr::flathand::User::Count)]{-1, -1};
+    int hand[static_cast<int>(qvr::flathand::User::Count)]{-1, -1, -1, -1};
 };
 FlatHandState fh; // seat-shared: flat play is seat 1's alone (the keyboard and mouse)
 
@@ -40,7 +42,11 @@ FlatHandState fh; // seat-shared: flat play is seat 1's alone (the keyboard and 
 // A move of the flat mode's own that has hand `h` (it is not free, nor a grip's hand to take).
 [[nodiscard]] bool inMove(int h)
 {
-    return qvr::flatfgrab::busy(h) || qvr::flatfgrab::carryShare(h) > 0.f || qvr::flatplay::punching(h) ||
+    int       ent = 0, state = 0;
+    glm::vec3 at{0.f};
+    // (A force grab's object still flying to it: flathand2, as vr_flatfgrab.cpp's own pick had it.)
+    const bool incoming = qvr::fgfx::handTarget(h, ent, state, at) && state == 3;
+    return incoming || qvr::flatfgrab::busy(h) || qvr::flatfgrab::carryShare(h) > 0.f || qvr::flatplay::punching(h) ||
            qvr::flatplay::shoving(h) || qvr::flatgrenade::busy(h) || qvr::flatattach::busy(h) ||
            qvr::flatprocreload::busy(h) || qvr::flatswap::busy();
 }
@@ -68,8 +74,29 @@ bool free(int h)
     {
         return false;
     }
-    return held::handEmpty(h) && flatplay::heldIn(h) < 0 && !flashlight::holds(h) && !flatplay::holdsThing(h) &&
-           !inMove(h) && !onGrip(h);
+    return empty(h) && !inMove(h) && !onGrip(h);
+}
+
+bool empty(int h)
+{
+    return (h == HAND_OFF || h == HAND_MAIN) && held::handEmpty(h) && flatplay::heldIn(h) < 0 &&
+           !flashlight::holds(h) && !flatplay::holdsThing(h);
+}
+
+Why takes(User user, int h, const Rules& rules)
+{
+    if (!flatplay::active() || takenByOther(user, h))
+    {
+        return Why::None;
+    }
+    if (free(h))
+    {
+        return Why::Free;
+    }
+    // The hand on the grip (the off hand when the main one holds the weapon, as a two-handed hold has it).
+    return rules.twoHand && onGrip(h) && held::handEmpty(h) && !flatplay::holdsThing(h) && !inMove(h)
+               ? Why::TwoHand
+               : Why::None;
 }
 
 Pick available(User user, const Rules& rules, int keep)
@@ -80,27 +107,23 @@ Pick available(User user, const Rules& rules, int keep)
     }
     // The hand it has stays its own while nothing else took it and it holds nothing (a hand that let go of a grip is
     // free by now: its reach goes on with it).
-    if ((keep == HAND_OFF || keep == HAND_MAIN) && !takenByOther(user, keep) && held::handEmpty(keep) &&
-        flatplay::heldIn(keep) < 0 && !flashlight::holds(keep) && !flatplay::holdsThing(keep) && !inMove(keep))
+    if ((keep == HAND_OFF || keep == HAND_MAIN) && !takenByOther(user, keep) && empty(keep) && !inMove(keep))
     {
         return {keep, Why::Kept};
     }
     for (const int h : {HAND_MAIN, HAND_OFF})
     {
-        if ((h == HAND_MAIN || rules.offHand) && !takenByOther(user, h) && free(h))
+        if ((h == HAND_MAIN || rules.offHand) && takes(user, h, rules) == Why::Free)
         {
             return {h, Why::Free};
         }
     }
-    if (rules.twoHand)
+    // (A grip's hand only after both hands' free test: the off hand on the grip when the main one holds the weapon.)
+    for (const int h : {HAND_OFF, HAND_MAIN})
     {
-        // The hand on the grip (the off hand when the main one holds the weapon, as a two-handed hold has it).
-        for (const int h : {HAND_OFF, HAND_MAIN})
+        if (takes(user, h, rules) == Why::TwoHand)
         {
-            if (!takenByOther(user, h) && onGrip(h) && held::handEmpty(h) && !flatplay::holdsThing(h) && !inMove(h))
-            {
-                return {h, Why::TwoHand};
-            }
+            return {h, Why::TwoHand};
         }
     }
     return {};
@@ -143,6 +166,24 @@ const char* whyName(Why why)
         case Why::Kept:
             return "kept";
         case Why::None:
+            break;
+    }
+    return "none";
+}
+
+const char* userName(User user)
+{
+    switch (user)
+    {
+        case User::Panel:
+            return "panel";
+        case User::Button:
+            return "button";
+        case User::Grab:
+            return "force grab";
+        case User::Guide:
+            return "throw guide";
+        case User::Count:
             break;
     }
     return "none";

@@ -2159,9 +2159,9 @@ QVR_TUNABLE(vr_flat_press_in_time, "0.15") // seconds the hand takes out to the 
 QVR_TUNABLE(vr_flat_press_out_time, "0.25") // seconds it takes back
 QVR_TUNABLE(vr_flat_press_reach, "0.95") // the hand out from its shoulder towards the button at most, a share of the arm's reach
 QVR_TUNABLE(vr_flat_press_push, "2") // units the hand may go past the button's face (so that it touches it)
-QVR_TUNABLE(vr_flat_press_fwd, "0") // units the hand's place moves forward (along the view) off the pose
-QVR_TUNABLE(vr_flat_press_right, "0") // units it moves to its own side
-QVR_TUNABLE(vr_flat_press_up, "0") // units it moves up
+QVR_TUNABLE(vr_flat_press_fwd, "3") // units the hand's place moves forward (along the view) off the pose
+QVR_TUNABLE(vr_flat_press_right, "-4.75") // units it moves to its own side
+QVR_TUNABLE(vr_flat_press_up, "3") // units it moves up
 QVR_TUNABLE(vr_flat_press_pitch, "0") // degrees the fingers tip forward towards the button from straight up
 QVR_TUNABLE(vr_flat_press_yaw, "0") // degrees the palm turns out off facing the button (mirrored for the left hand)
 QVR_TUNABLE(vr_flat_press_roll, "15") // degrees the fingers lean out about the palm's normal (mirrored for the left hand)
@@ -3614,6 +3614,10 @@ QVR_TUNABLE(vr_grass_burn_dark, "1") // how scorched and charred burnt grass loo
 QVR_TUNABLE(vr_grass_burn_lean, "50") // degrees: burnt grass pressed down this much more
 QVR_TUNABLE(vr_grass_burn_still, "0.85") // the share of the wind and bending burnt grass loses (1: none moves it)
 QVR_TUNABLE(vr_grass_burn_regrow, "0") // s: burnt grass grows back fully in this time (0: never; lava edges never)
+QVR_TUNABLE(vr_grass_shadows, "1") // grassshade trial (his "Queue both", 2026-12-05): the grass near you casts the flashlight's shadow (1; its own depth pass into the flashlight's tile; default off till he decides)
+QVR_TUNABLE(vr_grass_shadow_radius, "160") // units: the grass within this of you casts the flashlight's shadow (vr_grass_shadows)
+QVR_TUNABLE(vr_grass_shadow_fraction, "1") // the share of those blades that cast it (1: all; 0.5: every second one; cheaper)
+QVR_TUNABLE(vr_grass_contact, "0.5") // grassshade: contact shading, the floor and the blades' bases darkened where grass is dense (0: off; 1: full; a cheap fake beside vr_grass_shadows)
 QVR_TUNABLE(vr_grass_sound_volume, "1") // grasssound (his words 2026-12-05: "subtle sounds when crushing grass and moving through it"; vr_grasssound.cpp): every grass sound, times this (vr_grass_sound 0: none)
 QVR_TUNABLE(vr_grass_sound_player, "1") // your feet and body moving through grass rustle (0: not)
 QVR_TUNABLE(vr_grass_sound_hands, "1") // your hands brushing through the blades rustle (0: not)
