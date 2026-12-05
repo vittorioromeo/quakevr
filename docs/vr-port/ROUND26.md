@@ -25310,3 +25310,12 @@ became plain. Before, a scene's Grunt was made as a map makes it (armed by vr_ag
   sets `cvar vr_agrunt_repl 0` (one already does); TESTING.md's scene-syntax line says so.
 - **Tests:** saveload_test.sh 30/0 twice after merging origin/next (per mode: QC 13/0, wet kept, shine kept),
   vr_savefx_test 11/0, vr_amb_fx_test 32/0; the waterdrips scene places 2 of 2.
+- **Scenes:** 13 spawning a Grunt/Enforcer/Knight were added while the bug stood (2026-12-03 to 05). Two relied on a
+  plain one and now set `cvar vr_agrunt_repl 0`: ledge_hand_hit (the enforcer hangs by both hands: ledgebreak_test.sh
+  proves the plain one) and mp_coop_enforcer (its drop by the killer's arsenal). The rest (barrel_kill, bayonet_throw,
+  env_damage, fall_stab, flat_melee_set, grass_ragdolls_e1m1, ragflail_ledge, ragflail_rise, revolver_spin,
+  throw_props, vr_kick) take what a map gives. headaim_grunt already set it.
+- **Suites:** mp_toolsync 22/0, mp_mapcheck 11/0, mp_ropes 7/2 (the same 7/2 on a clean origin/next 44facee61:
+  the known "B sees them swing"); toolsync_split_test 30/0, toolgun_spawnall PASS, toolgun_panel PASS, tworope PASS,
+  vr_toolgun_permanent_test 73/0, vr_toolgun_ropeghost_test 46/0; scenario_check every scene run, 0 failed (the
+  whole run hit its 900 s limit at "ropes" on a busy machine, 341 OK; shards 7/8 and 8/8 55/0 each).

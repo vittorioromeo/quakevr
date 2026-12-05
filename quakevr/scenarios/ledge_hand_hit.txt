@@ -4,6 +4,8 @@ map vrtesthall
 start 430 430 216 180
 god
 notarget
+# (the plain enforcer, as ledgebreak_test.sh proves it and as the scene was made: no gun in a hand to hang by)
+cvar vr_agrunt_repl 0
 spawn monster_enforcer 140 0
 cvar vr_ragdoll_active_pullup 0.01
 cvar vr_knockdown_push 0.15
