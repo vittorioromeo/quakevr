@@ -1374,10 +1374,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_agpose_rigbase (rigauto3): the base pose under the pose keys takes each kind's shoulders, arms and rest "
                   "grips from its rig (the grunt's grips carried to it as a share of each arm's reach, its chest's forward "
                   "clearance); off: the numbers typed per kind, as before. His keys are tuned on the typed ones."),
-        toggle("Armed Humanoids: Every Kind Posed by the Grunt's Keys", vr_agpose_carry)
-            .help("vr_agpose_carry (rigauto3, a measure): every kind takes the grunt's pose key of the same pose, its places "
-                  "scaled by each arm's reach when the Rig-Derived Base Pose is on: how a new kind looks with no keys of "
-                  "its own. Off: each kind's own keys."),
         slider("Monsters' Thinks Spread over Frames", vr_think_spread, 0.f, 32.f, 1.f, "%.0f")
             .help("vr_think_spread: a server frame runs at most 12 monsters' thinks; the rest wait a frame (each at most "
                   "vr_think_spread_frames, 4) and run at that frame's time: a crowd woken together (a shot's noise) no "
@@ -2186,7 +2182,7 @@ za::Vector<Item> pageDebugReports()
                   "floor (flatfeet), and this seat's view, posed head and body eye height over its box's feet (deskcam)."),
         command("Flatscreen: Eye Height Test", "vr_flat_eye_test")
             .help("vr_flat_eye_test (Misc/quakevr/flat_eye_test.sh): standing still in a flat-screen game, the view and the "
-                  "posed head at the body's own eye height over the box's feet (vr_flat_eye_from_body 1), the lower foot "
+                  "posed head at the body's own eye height over the box's feet, the lower foot "
                   "on the floor. \"flat_eye_test: N passed, M failed\"."),
         command("Splitscreen: Feet Test", "vr_flat_feet_test; deathmatch 0; coop 1; maxplayers 4; map vrtesthall")
             .help("vr_flat_feet_test (Misc/quakevr/flat_feet_test.sh): a coop game on vrtesthall, flatscreen; a mock pad "
