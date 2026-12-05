@@ -26905,3 +26905,40 @@ button keeps its words ("Mouse 4") and gets the icon of that button.
   drops it (unmarked). Tests: vr_ctrlicons_test flat 35/0, VR 39/0 (+3: the mark kept, its picture, unmarked);
   ctrlicons_test.sh 6/0; vr_msgtokens_test flat 14/0; bindpanel_test 39/0. Pictures (worktree scratch/):
   keycaps2_before.png, keycaps2_after.png (1:1 board, visor centre print, reminder; the board 3x).
+
+## propshadow: map lights' shadows on models: your shadow on a crate (branch agent/propshadow, 2026-12-05)
+
+His words: "dynamic shadows are not projected on props... I am standing between a light source and a crate prop, and the
+player's shadow goes beneath the prop."
+
+- **Cause:** his light was a shadowed map light (vr_shadow_maplights: a map light's shadows of you and monsters). The
+  world shader takes such a light's share out of the lightmap where something moving blocks it (vr_glsl_lighting.h
+  MapLightShadow), but the alias shader's light loop (vr_glsl_alias.h ModelDynamicLights) skipped every map light
+  (`if (l.shadow.w != 0.) continue;`): models (crates, monsters, items, your body) never looked at the map lights'
+  moving-caster maps, so the shadow showed on the floor round the crate and not on it. Dynamic lights (the flashlight,
+  rockets) already shadowed models; brush models (doors, lifts) use the world shader and already had it. Casters
+  unchanged (crates were already casters for map lights).
+- **Fix:** in the same loop, a map light's MapLightShadow applies to the model's own light (`ownShade`, multiplying
+  own_light), with the model's light as given (instances[].LightColor, doubled for overbright models, not the vertex's
+  dimmer shade) in the world's lightmap units (Quake's light times `unit`: `baked / (255 * unit)`). Faded out where the
+  light grazes the surface (smoothstep of n.l, 0 to 0.25: no acne along a curved mesh's terminator; faces turned away
+  never darken, so no model shadows itself where its baked light already shades it), and never darker than a full
+  shadow on the floor (`1 - 0.9 * strength`: one light value per model can't tell this light's share from the fill and
+  the other lights the lightmap keeps; without the floor the crate went near black, 0.08 of its light, the floor 0.19;
+  now 0.17). The same filter and normal offset as the world (ShadowFace, ShadowOffset, ShadowFilter).
+- **Setting:** Advanced Settings > Graphics > Shadows > **Map Shadows on Models** (vr_shadow_maplight_models, default 1;
+  ShadowFlags 256). No new shader variant (a uniform bit); the ES lite forms leave it out (QVR_LITE_PLAINLIGHT skips map
+  lights, QVR_LITE_NOMAPSHADOW compiles MapLightShadow to 1), and the Quest presets have vr_shadow_maplights 0 anyway.
+- **Cost (PC, RTX 4090, ThinLTO, exclusive, real clock at 90 Hz, 2048 eyes; off/on alternated 3 times in one run, 360
+  frames each; scratch/ps_ab.py):** the alias pass's GPU time: his save VR +0.06 ms (0.15 -> 0.21), multiview +0.01,
+  flat +0.01; propshadow_busy (10 crates, 6 monsters) VR +0.05 (0.39 -> 0.45), multiview +0.12 (0.58 -> 0.70), flat
+  +0.01. The whole 3D frame within its run-to-run noise (+-0.4 ms). Not gated further. bench.sh's combat_48 and
+  play_props_fire (vrfiringrange) have no shadowed map light (shadow_maplights 0): the new code isn't reached there; their
+  off/on runs differed only by noise.
+- **Tests:** propshadow_test.sh (new: the propshadow scene seen from behind, 4 eyeshots: your shadow darkens the crate,
+  nothing brightens, without your shadow the setting changes nothing, as dark on the crate as on the floor) 5/0;
+  vr_multiview_check 108/0 (selfchecks PASS); gles_render 14/7 (the known "both drew" 4 + its 5th; and "textures 1 of
+  1260 differ" twice: the 2D scrap atlas's hash, not a shader); -glescompat: his save, 0 shader errors, the shadow on
+  the crate; vr_rope_shadow_test 8/0; vr_shadow_layered_check runs; scenes propshadow, propshadow_busy (SCNRUN OK).
+- Pictures (worktree scratch/): ps_his_beforeafter.png (his save: behind and above you, then your own view; models
+  off left, on right).
