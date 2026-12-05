@@ -223,27 +223,41 @@ void uploadRect(const int x0, const int y0, const int w, const int h)
     map.stats.uploadBytes += static_cast<za::U32>(w * h) * static_cast<za::U32>(sizeof(Packed));
 }
 
-// The world cells cx (a column, all rows) emptied and sent at once (recentring).
-void clearColumn(const int cx)
+// The world columns cx0..cx0+n-1 (all rows; n < SIZE) emptied and sent (recentring): at most two rectangles, the run
+// wrapping round the texture's edge split in two (gemrev perf 1: a jump of n texels was n uploads, one a column).
+void clearColumns(const int cx0, const int n)
 {
-    const int x = cx & MASK;
-    for (int y = 0; y < SIZE; ++y)
+    for (int i = 0; i < n; ++i)
     {
-        map.texels[static_cast<za::SizeT>(y) * SIZE + static_cast<za::SizeT>(x)] = Packed{};
+        const int x = (cx0 + i) & MASK;
+        for (int y = 0; y < SIZE; ++y)
+        {
+            map.texels[static_cast<za::SizeT>(y) * SIZE + static_cast<za::SizeT>(x)] = Packed{};
+        }
     }
-    uploadRect(x, 0, 1, SIZE);
-    map.stats.clearedTexels += SIZE;
+    const int x0    = cx0 & MASK;
+    const int first = za::min(n, SIZE - x0);
+    uploadRect(x0, 0, first, SIZE);
+    uploadRect(0, 0, n - first, SIZE); // (none if it did not wrap)
+    map.stats.clearedTexels += static_cast<za::U32>(n * SIZE);
 }
 
-void clearRow(const int cy)
+// The world rows cy0..cy0+n-1 (all columns; n < SIZE), the same.
+void clearRows(const int cy0, const int n)
 {
-    const int y = cy & MASK;
-    for (int x = 0; x < SIZE; ++x)
+    for (int i = 0; i < n; ++i)
     {
-        map.texels[static_cast<za::SizeT>(y) * SIZE + static_cast<za::SizeT>(x)] = Packed{};
+        const int y = (cy0 + i) & MASK;
+        for (int x = 0; x < SIZE; ++x)
+        {
+            map.texels[static_cast<za::SizeT>(y) * SIZE + static_cast<za::SizeT>(x)] = Packed{};
+        }
     }
-    uploadRect(0, y, SIZE, 1);
-    map.stats.clearedTexels += SIZE;
+    const int y0    = cy0 & MASK;
+    const int first = za::min(n, SIZE - y0);
+    uploadRect(0, y0, SIZE, first);
+    uploadRect(0, 0, SIZE, n - first);
+    map.stats.clearedTexels += static_cast<za::U32>(n * SIZE);
 }
 
 void clearAll()
@@ -409,26 +423,25 @@ void frameBegin(const glm::vec3& view, const float now, const float spring)
         return;
     }
     // Cells entering the window take the texels of those leaving it: emptied (a column or row a texel moved).
-    while (map.centre.x < c.x)
+    const int dx = c.x - map.centre.x;
+    const int dy = c.y - map.centre.y;
+    if (dx > 0)
     {
-        clearColumn(map.centre.x + HALF);
-        ++map.centre.x;
+        clearColumns(map.centre.x + HALF, dx);
     }
-    while (map.centre.x > c.x)
+    else if (dx < 0)
     {
-        clearColumn(map.centre.x - HALF - 1);
-        --map.centre.x;
+        clearColumns(map.centre.x - HALF + dx, -dx);
     }
-    while (map.centre.y < c.y)
+    if (dy > 0)
     {
-        clearRow(map.centre.y + HALF);
-        ++map.centre.y;
+        clearRows(map.centre.y + HALF, dy);
     }
-    while (map.centre.y > c.y)
+    else if (dy < 0)
     {
-        clearRow(map.centre.y - HALF - 1);
-        --map.centre.y;
+        clearRows(map.centre.y - HALF + dy, -dy);
     }
+    map.centre = c;
 }
 
 namespace

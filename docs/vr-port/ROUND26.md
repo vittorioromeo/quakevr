@@ -24892,6 +24892,36 @@ All in `Quake/vr/vr_amb_webs.cpp` (the moss untouched; its blade rule copied as 
 - The 12 lines (grassjit, webcut, grasscut, ambshafts2, ropeshadow) sat unsorted under "# Session: Flat-screen": now the grass, ambient and rope lines are in the flat session's sections; the cobweb hand push and the VR axe swing are in the VR session's Ambient and Grass.
 - The ragdoll grass line's unknown tags grass,ragdoll became vr,flatscreen,physics,graphics (no new tags). Wording untouched; checklist_tests_check 0 failed, fold_check clean, checklist_fails unchanged.
 
+## gemrev_grass: Gemini review findings in the grass files, verified and fixed (branch agent/gemrev_grass, 2026-12-05)
+
+His words: "Code review by Gemini of the latest commits. Please review and verify each finding independently, and address
+them". The review: kit `scratch/fb1127n/gemini_review_cecf037.md`; this worker's share: the grass files
+(`Quake/vr/vr_grass*.cpp/.hpp`). Looks and feel unchanged except where a finding was a real behaviour bug (medium 3, 4).
+
+| id | verdict | what | commit |
+| --- | --- | --- | --- |
+| 1.1 | CONFIRMED | `densityUnder` held `state.kinds[f.kindIdx]` by reference across `turfUncovered`, whose `textureKindIndex` could `pushBack` (a texture first met under the step sounds: a steep or tiled face the build never indexed) and reallocate; that path could also make a grout mask (an image read and filtered) on the main thread. Now `isTurfTexture` reads the kind without adding one (turf never needs the grout grid: a Grass mark, or Auto and a grass name), and the reference is taken after the call. | e9fa95072 |
+| 1.2 | CONFIRMED | With `vr_grass 0` at a map's start (and at shutdown, and switched off in play) `state.kinds` kept `texture_t*` into the old map's freed hunk (`vr_grass_info`, `vr_grass_grout_mask`, the marks page read `k.tex->name`) and `grassIndex` its faces. `releaseWorldIndex` drops both there. | e9fa95072 |
+| med 1 | PARTLY | The bench's 64 timer queries were never deleted at `shutdown` (as `probeQueries` are): fixed. The "stale handle after vid_restart" part does not hold: `grass::shutdown` runs only at quit (vr_main.cpp), and vid_restart keeps the GL context (gl_vidsdl.c creates one only `if (!gl_context)`). | e9fa95072 |
+| med 2 | CONFIRMED | `spawnClip` adds to `st.count` without filling `st.drawn`; at dt 0 `clipsStep` was skipped, so a new clipping drew as a zeroed or stale blade that frame. `clipsStep` now runs at dt 0 too (it only rebuilds `drawn`). | a6b540cae |
+| med 3 | CONFIRMED | The sweep's early-out tested only the lowest corner: a swing whose tip was over stone (or over a lower step) while the blade crossed turf cut nothing. Now any corner or the quad's middle within reach of turf goes on (each sample still checks its own turf). On flat ground the same answer as before. | a6b540cae |
+| med 4 | CONFIRMED | `step = max(1, round(127.5 / s))` a 0.5 s tick: any regrow time over 127.5 s took 127.5 s, and times between 85 and 255 s were rounded (100 s took 127.5 s). The step's fraction is now carried to the next tick: 255 in `s` seconds for any `s` up to 36000 (the test's 1 s: still 2 ticks). Both defaults are 0 (off). | 0b685de4f |
+| low blast/flame | CONFIRMED | Their return compared the dirty list's size: an event on a chunk already dirty this frame read as "nothing burnt" (`stats.blasts` too). `disc` now returns whether a cell burnt more. | 0b685de4f |
+| low weaponName | PARTLY | No freed memory: `model->name` lives in gl_model.c's static `mod_known` array. It did keep the last weapon's name when the hands were off: cleared there. | e0f88fcea |
+| low viewentity | PARTLY | Test-only. grassburn, grasscut and grass read `pe.origin` before their `inGame` check (`inGame` in grass and grassburn did not bound `cl.viewentity`); grasshands and grasssound only formed the reference early. All now read the entity only once checked. | e9fa95072, a6b540cae, 0b685de4f, e0f88fcea |
+| perf 1 | CONFIRMED | A recentre of n texels was n `glTexSubImage2D` calls (a 400 u teleport: up to ~200). Now one or two packed rectangles an axis (the wrapped run split), flatprof's tight packing kept; the same bytes. | e36a38e31 |
+| perf 2 | PARTLY | `drawContact` re-ran each chunk's distance and frustum cull: it now draws `draw()`'s own list of chunks drawn. The second draw per chunk and its blended overdraw are the contact shading itself (`vr_grass_contact`, 0.5 by default), not a waste: kept. | 6ecd306b0 |
+| perf 3 | CONFIRMED | `drawShadow` bound its UBO, program, uniforms and textures for every tile, even with no chunk in view: now at its first chunk drawn. | 6ecd306b0 |
+| perf 4 | DEFERRED | `nearGrass` scans the live chunks (only those streamed round you, tens) a bender: a few microseconds a frame. An exact keyed lookup needs the chunks' largest overhang past their cell (blade pads) tracked as well; not worth the state. | - |
+| cleanup | DONE | `regrow`/`regrowCuts` merged (with medium 4); `floorLightNow` and `sampleSurfaceLightmap` share `styleLights` (same maths, bit-equal: the scalings are powers of two); unused `withImpulses` dropped; `GrassWalkaway::old` (always false) dropped, the walkaway's print unchanged ("done (fade)"). | 0b685de4f, 6ecd306b0 |
+
+- Not mine (other workers / the later dedup worker): hashU32, bladeTop/cutSpan, smoothstep01, the case-insensitive helpers,
+  bladeHeld, the GLSL helpers.
+- Tests (VR mock, fast mode): vr_grass_test 84/0 (plain, `vr_stereo_single 1` multiview, and `-glescompat
+  -glesclipcontrol`), vr_grass_hand_test 10/0, vr_grass_burn_test 13/0, vr_grass_cut_test 20/0 (plain and multiview),
+  vr_grass_sound_test 27/0, vr_grass_stream_test 6/0, vr_grass_marks_test 15/0, vr_moss_test 24/0,
+  vr_multiview_check 107/0. Not measured: perf 1-3's timings (no exclusive ThinLTO run: a teleport's one-time
+  uploads and a few microseconds of CPU a frame; GPU work unchanged). No tunables changed.
 ## gemrev_flat: Gemini review of 2c317c8..cecf03701, the flat hands' findings (branch agent/gemrev_flat, 2026-12-05)
 | id | verdict | what | commit |
 |---|---|---|---|
