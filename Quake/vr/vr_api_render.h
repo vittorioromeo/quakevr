@@ -101,7 +101,8 @@ extern "C"
     void VR_DrawSceneOpaque(void);      // R_RenderScene, after the opaque entities
     void VR_GrassImpulse(const vec3_t pos,
                          float        radius,
-                         float        strength);     // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
+                         float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
+    void VR_GrassBurn(const vec3_t pos, float scale); // cl_tent.c: an explosion burns the grass under it (vr_grassburn.cpp)
     void VR_WaterView(int contents, int* waterwarp); // R_SetupView, after r_waterwarp: the liquids' look this view (the
                                                      // eye in `contents`); may turn the warp off
     void VR_DetailView(void); // R_SetupView: the detail textures' settings this view (frame data), their array on unit 12 (vr_detail.cpp)

@@ -1,0 +1,1103 @@
+// vr_grassburn.cpp -- the grass's burn map (grassv2 phase C; vr_grassburn.hpp).
+
+#include "vr_grassburn.hpp"
+#include "vr_grass.hpp"
+
+#include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Array.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/String/String.hpp"
+
+#include <glm/geometric.hpp>
+
+#include "client.h"
+#include "cmd.h"
+#include "console.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "render.h"
+#include "sys.h"
+#include "world.h"
+
+#include "cvars/vr_cvars_grass.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "tunables/vr_tunables_grass.hpp"
+#ifndef QVR_RELEASE
+    #include "vr_tunables_api.hpp"
+#endif
+#include "vr_api_render.h"
+#include "vr_mem.hpp"
+#include "vr_testkit.hpp"
+
+namespace qvr::grass::burnmap
+{
+namespace
+{
+
+constexpr int     TEX         = SLOTS * CELLS; // texels across the texture
+constexpr za::U32 CHUNK_CELLS = static_cast<za::U32>(CELLS * CELLS);
+constexpr float   FLAME_TICK  = 0.1f; // seconds between the flames' burns (cl.time)
+constexpr float   FLAME_REACH = 16.f; // a flame's bottom at most this over the floor burns it
+constexpr float   REGROW_TICK = 0.5f; // seconds between regrowth's steps (cl.time)
+constexpr float   LAVA_STEP   = 8.f;  // units between the points burnt along a lava edge
+constexpr float   DEG         = 3.14159265f / 180.f;
+
+static_assert((SLOTS & (SLOTS - 1)) == 0, "the burn map's window must be a power of two chunks across");
+
+// A chunk's burns: the events' (dyn, regrown) and the lava edges' (fixed); the texture shows the most of the two.
+struct BurnChunk
+{
+    za::I32                        cx{0};
+    za::I32                        cy{0};
+    za::Array<za::U8, CHUNK_CELLS> dyn{};
+    za::Array<za::U8, CHUNK_CELLS> fixed{};
+    bool                           hasFixed{false};
+};
+
+// A window tile: the chunk it shows now (and whether it holds anything but zeros on the GPU).
+struct Slot
+{
+    za::U64 key{0};
+    bool    shown{false};
+    bool    nonZero{false};
+};
+
+struct BurnState
+{
+    za::Vector<BurnChunk>                                 chunks;
+    ankerl::unordered_dense::map<za::U64, za::U32>        index; // key -> chunks
+    za::Vector<za::U64>                                   dirty; // chunks changed since the last frame
+    ChunkTest                                             chunkTest{nullptr};
+    GLuint                                                tex{0};
+    za::Array<Slot, static_cast<za::SizeT>(SLOTS* SLOTS)> slots{};
+    glm::ivec2                                            windowMin{0};
+    bool                                                  centred{false};
+    const qmodel_t*                                       lavaModel{nullptr}; // the lava edges were scanned on
+    float                                                 lavaRadius{-1.f};
+    double                                                nextFlame{0.0};
+    double                                                nextRegrow{-1.0};
+    Stats                                                 stats;
+    za::Array<za::U8, CHUNK_CELLS>                        upload{}; // a tile being sent
+};
+
+// seat-shared: one burn map, the world's (splitscreen seats see the same burnt grass).
+BurnState burns;
+
+[[nodiscard]] za::U64 keyOf(const int cx, const int cy)
+{
+    return (static_cast<za::U64>(static_cast<za::U32>(cx)) << 32) | static_cast<za::U64>(static_cast<za::U32>(cy));
+}
+
+[[nodiscard]] za::U32 hashU32(za::U32 x)
+{
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+// A cell's own noise, -0.5..0.5 (the ragged edge of a burn: the same on every machine).
+[[nodiscard]] float cellNoise(const int gx, const int gy)
+{
+    const za::U32 h = hashU32(static_cast<za::U32>(gx) * 73856093u ^ static_cast<za::U32>(gy) * 19349663u ^ 0x6275726eu);
+    return static_cast<float>(h & 0xffffu) * (1.f / 65535.f) - 0.5f;
+}
+
+[[nodiscard]] BurnChunk* find(const za::U64 key)
+{
+    const auto it = burns.index.find(key);
+    return it == burns.index.end() ? nullptr : &burns.chunks[it->second];
+}
+
+[[nodiscard]] BurnChunk& obtain(const int cx, const int cy)
+{
+    const za::U64 key = keyOf(cx, cy);
+    if (BurnChunk* c = find(key))
+    {
+        return *c;
+    }
+    burns.index[key] = static_cast<za::U32>(burns.chunks.size());
+    burns.chunks.pushBack(BurnChunk{});
+    BurnChunk& c = burns.chunks.back();
+    c.cx         = cx;
+    c.cy         = cy;
+    return c;
+}
+
+void markDirty(const za::U64 key)
+{
+    for (const za::U64 k : burns.dirty)
+    {
+        if (k == key)
+        {
+            return;
+        }
+    }
+    burns.dirty.pushBack(key);
+}
+
+// The chunk at `i` dropped (its burns all grown back): the last moved into its place.
+void dropChunk(const za::U32 i)
+{
+    const za::U64 key = keyOf(burns.chunks[i].cx, burns.chunks[i].cy);
+    markDirty(key);
+    burns.index.erase(key);
+    const za::U32 last = static_cast<za::U32>(burns.chunks.size() - 1);
+    if (i != last)
+    {
+        burns.chunks[i]                                            = burns.chunks[last];
+        burns.index[keyOf(burns.chunks[i].cx, burns.chunks[i].cy)] = i;
+    }
+    burns.chunks.popBack();
+}
+
+[[nodiscard]] za::U8 cellValue(const BurnChunk& c, const za::SizeT i)
+{
+    return za::max(c.dyn[i], c.fixed[i]);
+}
+
+[[nodiscard]] float rawAt(const int gx, const int gy)
+{
+    const int        cx = static_cast<int>(za::floor(static_cast<float>(gx) / CELLS));
+    const int        cy = static_cast<int>(za::floor(static_cast<float>(gy) / CELLS));
+    const BurnChunk* c  = find(keyOf(cx, cy));
+    if (!c)
+    {
+        return 0.f;
+    }
+    const za::SizeT i = static_cast<za::SizeT>((gy - cy * CELLS) * CELLS + (gx - cx * CELLS));
+    return static_cast<float>(cellValue(*c, i)) * (1.f / 255.f);
+}
+
+// ---- the texture ----------------------------------------------------------------------------------------------------
+
+void ensureTexture()
+{
+    if (burns.tex != 0)
+    {
+        return;
+    }
+    za::Vector<za::U8> zeros;
+    zeros.resize(static_cast<za::SizeT>(TEX) * TEX, za::U8{0});
+    glGenTextures(1, &burns.tex);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0); // (as sendTile: unit 0 selected)
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, TEX, TEX, 0, GL_RED, GL_UNSIGNED_BYTE, zeros.data());
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    GL_ObjectLabelFunc(GL_TEXTURE, burns.tex, -1, "grass burn map"); // (vr_vram_report)
+    for (Slot& s : burns.slots)
+    {
+        s = Slot{};
+    }
+    burns.centred = false;
+}
+
+// Slot (sx, sy) sent the chunk `c` (nullptr: zeros).
+void sendTile(const int sx, const int sy, const BurnChunk* c)
+{
+    for (za::SizeT i = 0; i < CHUNK_CELLS; ++i)
+    {
+        burns.upload[i] = c ? cellValue(*c, i) : za::U8{0};
+    }
+    // (GL_BindNative skips a texture already bound there, unit and all: the null texture first selects unit 0, so the
+    // upload never lands on another unit's texture: vr_grassbend.cpp's uploadRect)
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, sx * CELLS, sy * CELLS, CELLS, CELLS, GL_RED, GL_UNSIGNED_BYTE, burns.upload.data());
+    ++burns.stats.uploads;
+    ++burns.stats.uploadsTotal;
+}
+
+// The chunk the window shows in slot (sx, sy) now.
+[[nodiscard]] glm::ivec2 slotChunk(const int sx, const int sy)
+{
+    return glm::ivec2{burns.windowMin.x + ((sx - burns.windowMin.x) & (SLOTS - 1)),
+                      burns.windowMin.y + ((sy - burns.windowMin.y) & (SLOTS - 1))};
+}
+
+// Slot (sx, sy) brought up to date: its chunk's burns sent if it shows another one now (or zeros over old burns), or
+// `force`d (its chunk changed).
+void refreshSlot(const int sx, const int sy, const bool force)
+{
+    Slot&            s   = burns.slots[static_cast<za::SizeT>(sy * SLOTS + sx)];
+    const glm::ivec2 ch  = slotChunk(sx, sy);
+    const za::U64    key = keyOf(ch.x, ch.y);
+    if (s.shown && s.key == key && !force)
+    {
+        return;
+    }
+    const BurnChunk* c = find(key);
+    if (c || s.nonZero)
+    {
+        sendTile(sx, sy, c);
+    }
+    s.key     = key;
+    s.shown   = true;
+    s.nonZero = c != nullptr;
+}
+
+// ---- the sources ----------------------------------------------------------------------------------------------------
+
+[[nodiscard]] bool underLiquid(const glm::vec3& p)
+{
+    vec3_t         v{p.x, p.y, p.z};
+    const mleaf_t* leaf = Mod_PointInLeaf(v, cl.worldmodel);
+    return leaf && (leaf->contents == CONTENTS_WATER || leaf->contents == CONTENTS_SLIME ||
+                    leaf->contents == CONTENTS_LAVA || leaf->contents == CONTENTS_SOLID); // (solid: no trace from it)
+}
+
+// The floor under p within `reach` (the world's): its height, or false.
+[[nodiscard]] bool floorUnder(const glm::vec3& p, const float reach, float& floorZ)
+{
+    // (chase.c's TraceLine, with a miss told apart: its end left where it was)
+    vec3_t  start{p.x, p.y, p.z + 2.f};
+    vec3_t  end{p.x, p.y, p.z - reach};
+    trace_t tr{};
+    tr.fraction = 1.f;
+    tr.allsolid = true;
+    VectorCopy(end, tr.endpos);
+    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, start, end, &tr);
+    if (tr.fraction >= 1.f || tr.startsolid)
+    {
+        return false;
+    }
+    floorZ = tr.endpos[2];
+    return true;
+}
+
+[[nodiscard]] bool wanted()
+{
+    return vr_grass.value != 0.f && cl.worldmodel && burns.chunkTest;
+}
+
+// The flames seen (every FLAME_TICK of cl.time): a burning body's or a burning crate's flames (progs/flame2.mdl),
+// torches' and braziers' (progs/flame.mdl, flame2), fireballs (progs/lavaball.mdl): each burns the floor under it when
+// it is on it (a torch on a wall, a brazier's flame or a fireball in the air: nothing).
+void burnFlames()
+{
+    const float r = za::clamp(vr_grass_burn_flame.value, 0.f, 128.f);
+    if (r <= 0.f)
+    {
+        return;
+    }
+    for (int i = 0; i < cl_numvisedicts; ++i)
+    {
+        const entity_t* e = cl_visedicts[i];
+        if (!e || !e->model || e->model->type != mod_alias)
+        {
+            continue;
+        }
+        const char* name = e->model->name;
+        if (q_strcasecmp(name, "progs/flame2.mdl") != 0 && q_strcasecmp(name, "progs/flame.mdl") != 0 &&
+            q_strcasecmp(name, "progs/lavaball.mdl") != 0)
+        {
+            continue;
+        }
+        const float scale = e->scale ? ENTSCALE_DECODE(e->scale) : 1.f;
+        const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
+        const float     rad = r * za::clamp(halfW * scale / 8.f, 0.5f, 3.f);
+        const glm::vec3 bottom{e->origin[0], e->origin[1], e->origin[2] + e->model->mins[2] * scale};
+        burns.stats.flames += flame(bottom, rad) ? 1u : 0u;
+    }
+}
+
+// Lava's edges: points along every edge of the map's lava faces that look up (a pool's top), each a fixed circle of
+// vr_grass_burn_lava units (the grass at a lava pool's rim scorched; none grows on the lava itself).
+void scanLava(const qmodel_t* m, const float radius)
+{
+    const double t0 = Sys_DoubleTime();
+    for (BurnChunk& c : burns.chunks)
+    {
+        if (c.hasFixed)
+        {
+            c.fixed    = {};
+            c.hasFixed = false;
+            markDirty(keyOf(c.cx, c.cy));
+        }
+    }
+    burns.stats.lavaCells = 0;
+    if (radius > 0.f)
+    {
+        for (int s = 0; s < m->nummodelsurfaces; ++s)
+        {
+            const msurface_t* surf = &m->surfaces[m->firstmodelsurface + s];
+            if (!(surf->flags & SURF_DRAWLAVA) || surf->numedges < 3)
+            {
+                continue;
+            }
+            const float nz = (surf->flags & SURF_PLANEBACK) ? -surf->plane->normal[2] : surf->plane->normal[2];
+            if (nz < 0.7f)
+            {
+                continue;
+            }
+            for (int i = 0; i < surf->numedges; ++i)
+            {
+                const int e0 = m->surfedges[surf->firstedge + i];
+                const int e1 = m->surfedges[surf->firstedge + (i + 1) % surf->numedges];
+                const float* a = e0 > 0 ? m->vertexes[m->edges[e0].v[0]].position : m->vertexes[m->edges[-e0].v[1]].position;
+                const float* b = e1 > 0 ? m->vertexes[m->edges[e1].v[0]].position : m->vertexes[m->edges[-e1].v[1]].position;
+                const glm::vec2 pa{a[0], a[1]};
+                const glm::vec2 pb{b[0], b[1]};
+                const float     len   = glm::length(pb - pa);
+                const int       steps = 1 + static_cast<int>(len / LAVA_STEP);
+                for (int k = 0; k <= steps; ++k)
+                {
+                    disc(pa + (pb - pa) * (static_cast<float>(k) / static_cast<float>(steps)), radius, 1.f, true);
+                }
+            }
+        }
+    }
+    for (const BurnChunk& c : burns.chunks)
+    {
+        for (za::SizeT i = 0; c.hasFixed && i < CHUNK_CELLS; ++i)
+        {
+            burns.stats.lavaCells += c.fixed[i] ? 1u : 0u;
+        }
+    }
+    burns.lavaModel    = m;
+    burns.lavaRadius   = radius;
+    burns.stats.lavaMs = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// One step of regrowth (vr_grass_burn_regrow seconds from fully burnt to grown): every event's burn less a step,
+// chunks left with nothing dropped.
+void regrow(const float seconds)
+{
+    const int step = za::max(1, static_cast<int>(255.f * REGROW_TICK / seconds + 0.5f));
+    for (za::U32 i = 0; i < burns.chunks.size();)
+    {
+        BurnChunk& c   = burns.chunks[i];
+        bool       any = false, changed = false;
+        for (za::SizeT k = 0; k < CHUNK_CELLS; ++k)
+        {
+            if (c.dyn[k])
+            {
+                c.dyn[k] = static_cast<za::U8>(za::max(0, static_cast<int>(c.dyn[k]) - step));
+                changed  = true;
+                any      = any || c.dyn[k] != 0;
+            }
+        }
+        if (!any && !c.hasFixed)
+        {
+            dropChunk(i);
+            continue;
+        }
+        if (changed)
+        {
+            markDirty(keyOf(c.cx, c.cy));
+        }
+        ++i;
+    }
+}
+
+void countCells()
+{
+    burns.stats.chunks      = static_cast<za::U32>(burns.chunks.size());
+    burns.stats.fixedChunks = 0;
+    burns.stats.burntCells  = 0;
+    for (const BurnChunk& c : burns.chunks)
+    {
+        burns.stats.fixedChunks += c.hasFixed ? 1u : 0u;
+        for (za::SizeT i = 0; i < CHUNK_CELLS; ++i)
+        {
+            burns.stats.burntCells += cellValue(c, i) ? 1u : 0u;
+        }
+    }
+}
+
+void clientReset()
+{
+    clear();
+}
+// seat-shared: a registration, not state.
+mem::Reset burnClientStateReset{"grassburn", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+
+} // namespace
+
+void setChunkTest(const ChunkTest test)
+{
+    burns.chunkTest = test;
+}
+
+void disc(const glm::vec2& centre, const float radius, const float strength, const bool fixed)
+{
+    if (!burns.chunkTest || radius <= 0.f || strength <= 0.f)
+    {
+        return;
+    }
+    const int c0x = static_cast<int>(za::floor((centre.x - radius) / CHUNK));
+    const int c1x = static_cast<int>(za::floor((centre.x + radius) / CHUNK));
+    const int c0y = static_cast<int>(za::floor((centre.y - radius) / CHUNK));
+    const int c1y = static_cast<int>(za::floor((centre.y + radius) / CHUNK));
+    for (int cy = c0y; cy <= c1y; ++cy)
+    {
+        for (int cx = c0x; cx <= c1x; ++cx)
+        {
+            if (!burns.chunkTest(cx, cy))
+            {
+                continue;
+            }
+            // (the cells of this chunk inside the circle's bounds)
+            const int  gx0   = za::max(cx * CELLS, static_cast<int>(za::floor((centre.x - radius) / CELL)));
+            const int  gx1   = za::min(cx * CELLS + CELLS - 1, static_cast<int>(za::floor((centre.x + radius) / CELL)));
+            const int  gy0   = za::max(cy * CELLS, static_cast<int>(za::floor((centre.y - radius) / CELL)));
+            const int  gy1   = za::min(cy * CELLS + CELLS - 1, static_cast<int>(za::floor((centre.y + radius) / CELL)));
+            BurnChunk* chunk = nullptr;
+            for (int gy = gy0; gy <= gy1; ++gy)
+            {
+                for (int gx = gx0; gx <= gx1; ++gx)
+                {
+                    const glm::vec2 mid{(static_cast<float>(gx) + 0.5f) * CELL, (static_cast<float>(gy) + 0.5f) * CELL};
+                    const float     d = glm::length(mid - centre);
+                    if (d >= radius)
+                    {
+                        continue;
+                    }
+                    // full over most of it, a ragged edge (each cell's own noise)
+                    const float v = za::clamp(((1.f - d / radius) * 3.f - 0.15f + cellNoise(gx, gy) * 0.7f) * strength,
+                                              0.f,
+                                              1.f);
+                    const auto  b = static_cast<za::U8>(v * 255.f + 0.5f);
+                    if (b == 0)
+                    {
+                        continue;
+                    }
+                    if (!chunk)
+                    {
+                        chunk = &obtain(cx, cy);
+                    }
+                    const za::SizeT i    = static_cast<za::SizeT>((gy - cy * CELLS) * CELLS + (gx - cx * CELLS));
+                    za::U8&         cell = fixed ? chunk->fixed[i] : chunk->dyn[i];
+                    if (b > cell)
+                    {
+                        cell            = b;
+                        chunk->hasFixed = chunk->hasFixed || fixed;
+                        markDirty(keyOf(cx, cy));
+                    }
+                }
+            }
+        }
+    }
+}
+
+bool blast(const glm::vec3& pos, const float scale)
+{
+    const float r = za::clamp(vr_grass_burn_blast.value, 0.f, 512.f) * za::clamp(scale, 0.f, 8.f);
+    if (!wanted() || r < CELL || underLiquid(pos))
+    {
+        return false;
+    }
+    float floorZ = 0.f;
+    if (!floorUnder(pos, r, floorZ))
+    {
+        return false;
+    }
+    // (a sphere's cut through the floor: the higher it went off, the smaller its burnt circle)
+    const float h  = za::max(pos.z - floorZ, 0.f);
+    const float rr = za::sqrt(za::max(r * r - h * h, 0.f));
+    if (rr < CELL)
+    {
+        return false;
+    }
+    const za::SizeT before = burns.dirty.size();
+    disc(glm::vec2{pos.x, pos.y}, rr, 1.f, false);
+    const bool burnt = burns.dirty.size() > before;
+    burns.stats.blasts += burnt ? 1u : 0u;
+    return burnt;
+}
+
+bool flame(const glm::vec3& bottom, const float radius)
+{
+    if (!wanted() || radius < 1.f || underLiquid(bottom))
+    {
+        return false;
+    }
+    float floorZ = 0.f;
+    if (!floorUnder(bottom, FLAME_REACH, floorZ))
+    {
+        return false;
+    }
+    const za::SizeT before = burns.dirty.size();
+    disc(glm::vec2{bottom.x, bottom.y}, radius, 1.f, false);
+    return burns.dirty.size() > before;
+}
+
+void frame(const glm::vec3& view, const double now)
+{
+    burns.stats.uploads = 0;
+    if (!wanted())
+    {
+        return;
+    }
+    const float lavaRadius = za::clamp(vr_grass_burn_lava.value, 0.f, 128.f);
+    if (burns.lavaModel != cl.worldmodel || burns.lavaRadius != lavaRadius)
+    {
+        scanLava(cl.worldmodel, lavaRadius);
+    }
+    if (now < burns.nextFlame - 1.0)
+    {
+        burns.nextFlame = 0.0; // (the clock went back: a new map)
+    }
+    if (now >= burns.nextFlame)
+    {
+        burns.nextFlame = now + FLAME_TICK;
+        burnFlames();
+    }
+    const float regrowSeconds = za::clamp(vr_grass_burn_regrow.value, 0.f, 36000.f);
+    if (regrowSeconds <= 0.f || burns.nextRegrow < 0.0 || now < burns.nextRegrow - 1.0)
+    {
+        burns.nextRegrow = now + REGROW_TICK; // (off, or a new clock: the next step a tick from now)
+    }
+    else if (now >= burns.nextRegrow)
+    {
+        burns.nextRegrow = now + REGROW_TICK;
+        regrow(regrowSeconds);
+    }
+    if (!burns.dirty.empty())
+    {
+        countCells();
+    }
+
+    if (burns.chunks.empty() && burns.tex == 0)
+    {
+        burns.dirty.clear();
+        return; // (nothing burnt yet: no texture)
+    }
+    ensureTexture();
+    const glm::ivec2 want{static_cast<int>(za::floor(view.x / CHUNK)) - SLOTS / 2,
+                          static_cast<int>(za::floor(view.y / CHUNK)) - SLOTS / 2};
+    if (!burns.centred || want != burns.windowMin)
+    {
+        burns.windowMin = want;
+        burns.centred   = true;
+        for (int sy = 0; sy < SLOTS; ++sy)
+        {
+            for (int sx = 0; sx < SLOTS; ++sx)
+            {
+                refreshSlot(sx, sy, false);
+            }
+        }
+    }
+    for (const za::U64 key : burns.dirty)
+    {
+        const int cx = static_cast<int>(static_cast<za::I32>(static_cast<za::U32>(key >> 32)));
+        const int cy = static_cast<int>(static_cast<za::I32>(static_cast<za::U32>(key & 0xffffffffu)));
+        if (cx >= burns.windowMin.x && cx < burns.windowMin.x + SLOTS && cy >= burns.windowMin.y &&
+            cy < burns.windowMin.y + SLOTS)
+        {
+            refreshSlot(cx & (SLOTS - 1), cy & (SLOTS - 1), true);
+        }
+    }
+    burns.dirty.clear();
+}
+
+void clear()
+{
+    burns.chunks.clear();
+    burns.index.clear();
+    burns.dirty.clear();
+    burns.lavaModel  = nullptr; // (scanned again)
+    burns.lavaRadius = -1.f;
+    burns.nextFlame  = 0.0;
+    burns.nextRegrow = -1.0;
+    for (Slot& s : burns.slots)
+    {
+        s.shown = false; // (a slot with old burns sent zeros at the next frame)
+    }
+    burns.centred            = false;
+    const za::U32 total      = burns.stats.uploadsTotal;
+    burns.stats              = Stats{};
+    burns.stats.uploadsTotal = total;
+}
+
+void release()
+{
+    if (burns.tex != 0)
+    {
+        GL_DeleteNativeTexture(burns.tex);
+        burns.tex = 0;
+    }
+    for (Slot& s : burns.slots)
+    {
+        s = Slot{};
+    }
+    burns.centred = false;
+}
+
+unsigned texture()
+{
+    return burns.tex;
+}
+
+glm::vec4 uniform0()
+{
+    const bool live = burns.tex != 0 && !burns.chunks.empty();
+    return glm::vec4{CELL * static_cast<float>(TEX),
+                     live ? (vr_grass_burn_show.value != 0.f ? 2.f : 1.f) : 0.f,
+                     static_cast<float>(burns.windowMin.x),
+                     static_cast<float>(burns.windowMin.y)};
+}
+
+glm::vec4 uniform1()
+{
+    return glm::vec4{za::clamp(vr_grass_burn_height.value, 0.05f, 1.f),
+                     za::clamp(vr_grass_burn_dark.value, 0.f, 1.f),
+                     za::clamp(vr_grass_burn_lean.value, 0.f, 88.f) * DEG,
+                     za::clamp(vr_grass_burn_still.value, 0.f, 1.f)};
+}
+
+const Stats& stats()
+{
+    return burns.stats;
+}
+
+za::U32 bytes()
+{
+    const za::U32 cpu = static_cast<za::U32>(burns.chunks.capacity() * sizeof(BurnChunk) + burns.index.size() * 16u);
+    return cpu + (burns.tex != 0 ? static_cast<za::U32>(TEX * TEX) : 0u);
+}
+
+float read(const glm::vec3& p)
+{
+    // (as the shader's bilinear read: texel centres at the cells' middles)
+    const float fx = p.x / CELL - 0.5f;
+    const float fy = p.y / CELL - 0.5f;
+    const float x0 = za::floor(fx);
+    const float y0 = za::floor(fy);
+    const float tx = fx - x0;
+    const float ty = fy - y0;
+    const int   gx = static_cast<int>(x0);
+    const int   gy = static_cast<int>(y0);
+    const float a  = rawAt(gx, gy) + (rawAt(gx + 1, gy) - rawAt(gx, gy)) * tx;
+    const float b  = rawAt(gx, gy + 1) + (rawAt(gx + 1, gy + 1) - rawAt(gx, gy + 1)) * tx;
+    return a + (b - a) * ty;
+}
+
+za::U64 hash()
+{
+    za::Vector<za::U32> order;
+    for (za::U32 i = 0; i < burns.chunks.size(); ++i)
+    {
+        order.pushBack(i);
+    }
+    za::quickSort(order.begin(), order.end(), [](const za::U32 p, const za::U32 q) {
+        return keyOf(burns.chunks[p].cx, burns.chunks[p].cy) < keyOf(burns.chunks[q].cx, burns.chunks[q].cy);
+    });
+    za::U64 h   = 1469598103934665603ull;
+    auto    mix = [&h](const za::U64 v)
+    {
+        h ^= v;
+        h *= 1099511628211ull;
+    };
+    for (const za::U32 i : order)
+    {
+        const BurnChunk& c = burns.chunks[i];
+        mix(keyOf(c.cx, c.cy));
+        for (za::SizeT k = 0; k < CHUNK_CELLS; ++k)
+        {
+            mix(cellValue(c, k));
+        }
+    }
+    return h;
+}
+
+// ---- commands and vr_grass_burn_test ---------------------------------------------------------------------------------
+
+namespace
+{
+
+constexpr const char* BURN_TEST    = "vr_grass_burn_test";
+constexpr int         TEST_GIVE_UP = 3000; // frames any one step may wait (a safety net: "timed out")
+constexpr int         TEST_SETTLE  = 4;    // frames in place before the GPU is asked
+constexpr float       TEST_SCALE   = 4.f;  // the test's blast: 4 rockets' burns wide (round you: the view's grass)
+constexpr float       TEST_REGROW  = 1.f;  // seconds: the regrowth checked
+
+enum class TestStep : za::U8
+{
+    Off,
+    Load,   // the map loading, the grass built
+    Placed, // on a land blade: the grass counted on the GPU before the burn
+    Burnt,  // a blast burnt round you: counted again once sent
+    Regrow, // regrowth on: waiting for the burns to grow back
+};
+
+struct TestTunable
+{
+    const Tunable* tunable;
+    const char*    value;
+};
+const TestTunable TEST_TUNABLES[6] = {
+    {&vr_grass_burn_blast, "72"},
+    {&vr_grass_burn_flame, "14"},
+    {&vr_grass_burn_height, "0.4"},
+    {&vr_grass_burn_lean, "50"},
+    {&vr_grass_burn_still, "0.85"},
+    {&vr_grass_burn_regrow, "0"},
+};
+constexpr za::SizeT TEST_TUNABLE_COUNT = 6;
+
+struct BurnTest
+{
+    TestStep                                  step{TestStep::Off};
+    testkit::Tally                            tally;
+    za::String                                map;
+    int                                       frames{0};
+    int                                       settled{0};
+    glm::vec3                                 feet{0.f};
+    za::U64                                   before{0}; // the grass's GPU samples before the burn
+    bool                                      probing{false};
+    double                                    regrowFrom{0.0};
+    za::String                                savedGrass;
+    za::Array<za::String, TEST_TUNABLE_COUNT> saved; // "" where at its default
+};
+
+// seat-shared: one test at a time, the local game's (it loads maps).
+BurnTest burnTest;
+
+void check(const bool ok, const char* what)
+{
+    burnTest.tally.check(ok, BURN_TEST, what);
+    if (ok)
+    {
+        Con_Printf("%s: PASS %s\n", BURN_TEST, what);
+    }
+}
+
+void testTunables(const bool set)
+{
+#ifndef QVR_RELEASE
+    for (za::SizeT i = 0; i < TEST_TUNABLE_COUNT; ++i)
+    {
+        const int id = tunableIndex(TEST_TUNABLES[i].tunable->name);
+        if (set)
+        {
+            burnTest.saved[i] = tunableChanged(id) ? za::String{TEST_TUNABLES[i].tunable->string} : za::String{};
+            tunableSet(id, TEST_TUNABLES[i].value);
+        }
+        else if (burnTest.saved[i].empty())
+        {
+            tunableReset(id);
+        }
+        else
+        {
+            tunableSet(id, burnTest.saved[i].cStr());
+        }
+    }
+#else
+    (void)set;
+#endif
+}
+
+void finish()
+{
+    testTunables(false);
+    Cvar_SetQuick(&vr_grass, burnTest.savedGrass.cStr());
+    burnTest.tally.verdict(BURN_TEST);
+    burnTest.step = TestStep::Off;
+}
+
+// The texture's tiles of the stored chunks in the window against the CPU's (desktop GL: read back).
+[[nodiscard]] int tilesDiffering(int& compared)
+{
+    compared = 0;
+#ifdef __ANDROID__
+    return 0;
+#else
+    if (burns.tex == 0)
+    {
+        return -1;
+    }
+    za::Vector<za::U8> gpu;
+    gpu.resize(static_cast<za::SizeT>(TEX) * TEX, za::U8{0});
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glGetTexImage(GL_TEXTURE_2D, 0, GL_RED, GL_UNSIGNED_BYTE, gpu.data());
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    int differing = 0;
+    for (int sy = 0; sy < SLOTS; ++sy)
+    {
+        for (int sx = 0; sx < SLOTS; ++sx)
+        {
+            const glm::ivec2 ch = slotChunk(sx, sy);
+            const BurnChunk* c  = find(keyOf(ch.x, ch.y));
+            bool             ok = true;
+            for (int y = 0; y < CELLS && ok; ++y)
+            {
+                for (int x = 0; x < CELLS && ok; ++x)
+                {
+                    const za::U8 want = c ? cellValue(*c, static_cast<za::SizeT>(y * CELLS + x)) : za::U8{0};
+                    ok                = gpu[static_cast<za::SizeT>((sy * CELLS + y) * TEX + sx * CELLS + x)] == want;
+                }
+            }
+            compared += c ? 1 : 0;
+            differing += ok ? 0 : 1;
+        }
+    }
+    return differing;
+#endif
+}
+
+void testPlaced()
+{
+    const glm::vec3 f   = burnTest.feet;
+    const float     r   = vr_grass_burn_blast.value * TEST_SCALE;
+    const glm::vec3 far = f + glm::vec3{r * 1.3f, 0.f, 0.f};
+
+    // An explosion in the air, higher over the grass than its radius (half a rocket's: 36): nothing burnt.
+    const za::U64 h0  = hash();
+    const bool    air = blast(f + glm::vec3{0.f, 0.f, 60.f}, 0.5f);
+    check(!air && hash() == h0, va("an explosion 60 over the grass burns nothing (%u chunks)", burns.stats.chunks));
+
+    // Order: two blasts burnt either way round leave the same map (max: the events' order does not matter).
+    const glm::vec3 a = f + glm::vec3{40.f, 0.f, 8.f};
+    const glm::vec3 b = f + glm::vec3{-30.f, 50.f, 8.f};
+    clear();
+    (void)blast(a, 1.f);
+    (void)blast(b, 1.f);
+    const za::U64 ab = hash();
+    clear();
+    (void)blast(b, 1.f);
+    (void)blast(a, 1.f);
+    const za::U64 ba = hash();
+    check(ab == ba && burns.chunks.size() > 0,
+          va("two blasts either way round: the same burns (%016llx)", static_cast<unsigned long long>(ab)));
+    clear();
+
+    // A flame on the floor burns a small circle; one 100 over it nothing.
+    const bool  lit   = flame(f + glm::vec3{0.f, 0.f, 4.f}, 24.f);
+    const float under = read(f), away = read(f + glm::vec3{40.f, 0.f, 0.f});
+    check(lit && under > 0.8f && away == 0.f,
+          va("a flame on the floor burns under it (%.2f) and not 40 away (%.2f)", under, away));
+    const za::U64 hf = hash();
+    check(!flame(f + glm::vec3{0.f, 0.f, 100.f}, 24.f) && hash() == hf, "a flame 100 over the floor burns nothing");
+    clear();
+
+    // The big blast at your feet, 8 over the floor as a rocket's (cl_tent.c's path: VR_GrassBurn).
+    const glm::vec3 boom = f + glm::vec3{0.f, 0.f, 8.f};
+    VR_GrassBurn(&boom[0], TEST_SCALE);
+    const float mid = read(f), edge = read(far);
+    check(mid > 0.95f && edge == 0.f,
+          va("a blast burns round it (%.2f at its middle) and not past its radius (%.2f)", mid, edge));
+    bool allGrass = true;
+    for (const BurnChunk& c : burns.chunks)
+    {
+        allGrass = allGrass && burns.chunkTest(c.cx, c.cy);
+    }
+    check(allGrass && !burns.chunks.empty(),
+          va("burns kept only on grass chunks (%u chunks)", static_cast<unsigned>(burns.chunks.size())));
+    const za::U64 hb = hash();
+    check(!blast(f, 1.f) && hash() == hb, "a smaller blast inside the burn again changes nothing (its cells at their most)");
+
+    burnTest.step    = TestStep::Burnt;
+    burnTest.frames  = 0;
+    burnTest.settled = 0;
+}
+
+void testBurnt()
+{
+    // The window moved off far and back: the burnt tiles sent again, the texture the same as the store.
+    int       compared = 0;
+    const int before   = tilesDiffering(compared);
+    check(before == 0 && compared > 0, va("the texture holds the burns (%d of %d tiles differ)", before, compared));
+    const za::U32 sent = burns.stats.uploadsTotal;
+    frame(burnTest.feet + glm::vec3{CHUNK * SLOTS, 0.f, 0.f}, cl.time);
+    frame(burnTest.feet, cl.time);
+    const int after = tilesDiffering(compared);
+    check(after == 0 && burns.stats.uploadsTotal > sent,
+          va("the window away and back: the tiles sent again (%u) and the same (%d differ)",
+             burns.stats.uploadsTotal - sent,
+             after));
+    check(bytes() < 4u * 1024u * 1024u,
+          va("the burn map's memory %.2f MB (%u chunks)", bytes() / 1048576.0, burns.stats.chunks));
+
+    // Regrowth on: the burns grow back (the lava edges' stay). (A release build's tunables are fixed: not checked.)
+#ifdef QVR_RELEASE
+    finish();
+    return;
+#else
+    tunableSet(tunableIndex(vr_grass_burn_regrow.name), va("%g", TEST_REGROW));
+#endif
+    burnTest.regrowFrom = cl.time;
+    burnTest.step       = TestStep::Regrow;
+    burnTest.frames     = 0;
+}
+
+void burnTest_f()
+{
+    if (burnTest.step != TestStep::Off)
+    {
+        Con_Printf("%s: already running\n", BURN_TEST);
+        return;
+    }
+    burnTest            = BurnTest{};
+    burnTest.map        = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3"};
+    burnTest.savedGrass = za::String{vr_grass.string};
+    Cvar_SetQuick(&vr_grass, "1");
+    testTunables(true);
+    burnTest.step = TestStep::Load;
+    Cbuf_AddText(va("map %s\n", burnTest.map.cStr()));
+}
+
+// vr_grass_burn_here [scale]: an explosion's burn 96 ahead of you, 8 over your feet's height (a rocket's on the floor:
+// Debug > Grass).
+void burnHere_f()
+{
+    if (!cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        return;
+    }
+    const float     scale = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 1.f;
+    const float     yaw   = cl.viewangles[YAW] * DEG;
+    const entity_t& pe    = cl_entities[cl.viewentity];
+    const glm::vec3 at{pe.origin[0] + za::cos(yaw) * 96.f, pe.origin[1] + za::sin(yaw) * 96.f, pe.origin[2] - 16.f};
+    Con_Printf("vr_grass_burn_here: %s\n", blast(at, scale) ? "burnt" : "nothing burnt (no grass on the floor there)");
+}
+
+void burnClear_f()
+{
+    clear();
+}
+
+} // namespace
+
+void init()
+{
+    Cmd_AddCommand("vr_grass_burn_test", burnTest_f);   // vr_grass_burn_test [map]
+    Cmd_AddCommand("vr_grass_burn_here", burnHere_f);   // vr_grass_burn_here [scale]
+    Cmd_AddCommand("vr_grass_burn_clear", burnClear_f); // every burn gone
+}
+
+void testFrame()
+{
+    BurnTest& t = burnTest;
+    if (t.step == TestStep::Off)
+    {
+        return;
+    }
+    if (++t.frames > TEST_GIVE_UP)
+    {
+        check(false, va("step %d timed out", static_cast<int>(t.step)));
+        finish();
+        return;
+    }
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel;
+    switch (t.step)
+    {
+        case TestStep::Load:
+        {
+            t.settled = (inGame && grass::ready()) ? t.settled + 1 : 0;
+            if (t.settled < TEST_SETTLE)
+            {
+                return;
+            }
+            glm::vec3 land{0.f};
+            if (!grass::landSample(land))
+            {
+                check(false, va("%s: a land blade to stand on", t.map.cStr()));
+                finish();
+                return;
+            }
+            check(stats().lavaMs < 50.0,
+                  va("%s: lava edges scanned (%u cells burnt, %.2f ms)", t.map.cStr(), stats().lavaCells, stats().lavaMs));
+            t.feet = land;
+            Cbuf_AddText(va("setpos %.1f %.1f %.1f\n", land.x, land.y, land.z + 25.f));
+            t.step    = TestStep::Placed;
+            t.frames  = 0;
+            t.settled = 0;
+            return;
+        }
+        case TestStep::Placed:
+        {
+            const entity_t& pe = cl_entities[cl.viewentity];
+            const glm::vec2 d{pe.origin[0] - t.feet.x, pe.origin[1] - t.feet.y};
+            t.settled = (inGame && glm::dot(d, d) < 48.f * 48.f) ? t.settled + 1 : 0;
+            if (t.settled == TEST_SETTLE)
+            {
+                grass::probeStart(2);
+                t.probing = true;
+            }
+            unsigned long long samples = 0;
+            if (t.probing && grass::probeResult(samples))
+            {
+                t.probing = false;
+                t.before  = samples;
+                testPlaced();
+            }
+            return;
+        }
+        case TestStep::Burnt:
+        {
+            // (the burns sent at the next drawn frame; then the grass counted again)
+            ++t.settled;
+            if (t.settled == 2)
+            {
+                grass::probeStart(2);
+                t.probing = true;
+                return;
+            }
+            unsigned long long samples = 0;
+            if (t.probing && grass::probeResult(samples))
+            {
+                t.probing = false;
+                check(t.before > 0 && samples < t.before * 85 / 100,
+                      va("the burnt grass is lower on the screen: %llu samples, %llu before",
+                         static_cast<unsigned long long>(samples),
+                         static_cast<unsigned long long>(t.before)));
+                testBurnt();
+            }
+            return;
+        }
+        case TestStep::Regrow:
+        {
+            if (cl.time < t.regrowFrom + TEST_REGROW + REGROW_TICK * 3.f)
+            {
+                return;
+            }
+            za::U32 dynCells = 0;
+            for (const BurnChunk& c : burns.chunks)
+            {
+                for (za::SizeT i = 0; i < CHUNK_CELLS; ++i)
+                {
+                    dynCells += c.dyn[i] ? 1u : 0u;
+                }
+            }
+            check(dynCells == 0,
+                  va("regrowth on (%.0f s): the burns grown back (%u cells left, %u chunks kept for lava)",
+                     TEST_REGROW,
+                     dynCells,
+                     static_cast<unsigned>(burns.chunks.size())));
+            finish();
+            return;
+        }
+        case TestStep::Off:
+            return;
+    }
+}
+
+} // namespace qvr::grass::burnmap
+
+extern "C" void VR_GrassBurn(const vec3_t pos, float scale)
+{
+    if (!pos)
+    {
+        return;
+    }
+    (void)qvr::grass::burnmap::blast(glm::vec3{pos[0], pos[1], pos[2]}, scale);
+}

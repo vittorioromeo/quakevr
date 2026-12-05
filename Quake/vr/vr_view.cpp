@@ -136,6 +136,7 @@
 #include "vr_holstersetup.hpp"
 #include "vr_hotblade.hpp"
 #include "vr_goresound.hpp"
+#include "vr_grasssound.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_meleehud.hpp"
@@ -7985,6 +7986,7 @@ extern "C" void VR_SetupViewEntities()
         flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
+        grasssound::frame(s); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
     }
 
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.

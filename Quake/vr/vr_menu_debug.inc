@@ -553,9 +553,22 @@ za::Vector<Item> pageDebugGrass()
                   "something crushes them, green where it pushes them, blue springing back past upright. Bodies, feet, props, "
                   "ragdoll limbs, shots and blasts are splatted into it each frame; what they leave springs back over "
                   "Bend: Recovery Time (Tunables > Graphics > Grass)."),
+        toggle("Grass: Show the Burn Map", "vr_grass_burn_show")
+            .help("vr_grass_burn_show: the blades dimmed, orange where fire burnt them: explosions, flames on the floor "
+                  "(burning bodies, fireballs) and lava pools' edges. vr_grass_info prints the map (chunks, cells, MB)."),
+        command("Grass: Burn Here", "vr_grass_burn_here")
+            .help("vr_grass_burn_here [scale]: a rocket's burn on the floor 96 units ahead of you (Tunables > Graphics > "
+                  "Grass: Burn rows). vr_grass_burn_clear: every burn gone."),
+        command("Grass: Burn Test", "vr_grass_burn_test")
+            .help("vr_grass_burn_test [map]: loads e1m3, stands you on grass and burns round you: the burns where they "
+                  "should be, the same whatever the order, sent to the GPU, the grass drawn lower; then regrowth. Its "
+                  "verdict in the console."),
         toggle("Grass: Grout Mask", "vr_grass_grout_show")
             .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you (built where "
                   "you stand as you turn it on): the lines the grout weeds grow on. vr_grass_grout_mask prints them."),
+        toggle("Grass: Print Sound Events", "vr_grass_sound_debug")
+            .help("vr_grass_sound_debug: each grass rustle and crush printed to the console (and each one dropped: too "
+                  "quiet, too far, too many at once): who made it, where, how much grass, its speed and volume."),
         command("Grass: Blast Ring", "vr_grass_blast")
             .help("vr_grass_blast [radius]: a rocket's blast ring on the floor 96 units ahead of you: the grass it "
                   "reaches flattens outward and springs back (Advanced Settings > Graphics > Interactive Grass on)."),
