@@ -566,7 +566,9 @@ constexpr int   bindMaxColumns = 4;
 [[nodiscard]] float bindKeyWOf(const BindPanelRow& r, int s)
 {
     const float c = bindCharOf(r);
-    return r.glyphs[s] ? c + 3.f : static_cast<float>(strlen(r.keys[s][0] ? r.keys[s] : "???")) * c + 4.f;
+    return r.glyphs[s]
+               ? c + 3.f
+               : static_cast<float>(strlen(r.keys[s][0] ? r.keys[s] : "???")) * c + 4.f + (r.icons[s] ? c + 4.f : 0.f);
 }
 
 // The rows' places: with minor rows the main ones in the first column and the minor ones in the second, each group's
@@ -730,9 +732,16 @@ VisorImage bindPanelRender(const BindPanelView& v)
                 continue;
             }
             const char* shown = k[0] ? k : "???";
-            fill(kx, y - 1.f, kw, c + 3.f, pal.dim * 0.15f);
-            holsterOutline({kx, y - 1.f, kw, c + 3.f}, k[0] ? pal.line : pal.dim * 0.5f);
-            drawText(kx + 2.f, y + 1.f, c, shown, k[0] ? pal.value : pal.dim, pal);
+            float       capX = kx, capW = kw;
+            if (r.icons[s]) // keycaps: a mouse button's icon before its cap
+            {
+                padGlyph(r.icons[s], kx, y - 1.f, c + 3.f, c + 3.f);
+                capX += c + 4.f;
+                capW -= c + 4.f;
+            }
+            fill(capX, y - 1.f, capW, c + 3.f, pal.dim * 0.15f);
+            holsterOutline({capX, y - 1.f, capW, c + 3.f}, k[0] ? pal.line : pal.dim * 0.5f);
+            drawText(capX + 2.f, y + 1.f, c, shown, k[0] ? pal.value : pal.dim, pal);
             kx += kw + 2.f;
         }
     }

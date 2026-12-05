@@ -14,7 +14,7 @@ No attribution is required; we credit Kenney anyway. The pack's own license text
 
 Our own glyphs
 --------------
-The files named drawn_* (PlayStation, the generic gamepad, Vive and WMR buttons) are Quake VR's own drawings, made in
+The files named drawn_* (PlayStation, the generic gamepad, Vive and WMR buttons, the mouse's buttons: drawn_mouse_*) are Quake VR's own drawings, made in
 the same style by Misc/quakevr/make_controller_art.py. They are not part of Kenney's pack.
 
 Used by

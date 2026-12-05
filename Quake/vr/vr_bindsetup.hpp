@@ -94,8 +94,12 @@ struct PanelPictures
 // ctrlicons (vr_ctrlicons.hpp): the glyph (a qpic_t, as PanelButton's) of a text's control name `id` ("trigger_l",
 // "grip", "a", "click_r", "stick_l", "menu": vr_ctrlicons.hpp lists them) on VR controller `m`, the same file the
 // panels and this screen show for that button; nullptr for a gamepad, the keyboard, an unknown name or a button the
-// controller lacks. `glyphName` (optional): its file's name ("" none).
+// controller lacks. `glyphName` (optional): its file's name ("" none). The mouse's ids (mouseGlyphId's) are its
+// drawn glyphs whatever `m` is (keycaps).
 [[nodiscard]] const void* buttonGlyph(Model m, const char* id, const char** glyphName = nullptr);
+
+// keycaps: mouse button `key`'s icon id ("mouse1".."mouse5", "mousewheelup", "mousewheeldown"), else nullptr.
+[[nodiscard]] const char* mouseGlyphId(int key);
 
 void registerCommands();
 

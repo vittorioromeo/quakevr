@@ -64,9 +64,10 @@ struct VisorScratch
     za::Vector<za::Pair<za::SizeT, float>> picked; // wrapped's line, its alpha
     NotifyLine                             line;
     Lines                                  center;
+    za::String                             capLine; // keycaps: a centre print's line, its caps' marks as spaces
     auto                                   members()
     {
-        return qvr::mem::list(wrapped, picked, line, center);
+        return qvr::mem::list(wrapped, picked, line, center, capLine);
     }
 };
 mem::Scratch<VisorScratch> visorScratch{"visor"};
@@ -591,7 +592,36 @@ void visorCenter(const Palette& pal, float w)
     for (za::SizeT i = 0; i < za::min(lines.size(), static_cast<za::SizeT>(visorCenterRows)); i++)
     {
         const float x = za::floor((w - static_cast<float>(lines[i].size()) * visorCenterChar) * 0.5f);
-        drawText(x, visorCenterMarginY + static_cast<float>(i) * visorCenterRow, visorCenterChar, lines[i].cStr(), pal.value, pal);
+        const float y = visorCenterMarginY + static_cast<float>(i) * visorCenterRow;
+        // keycaps: a key's cap round its label (VR_ExpandMessageTokens' marks, vr_ctrlicons.hpp), the marks its sides.
+        za::String& line = s.capLine;
+        line             = lines[i];
+        int capFrom      = -1;
+        for (za::SizeT c = 0; c < line.size(); c++)
+        {
+            if (line[c] != ctrlicons::capStart && line[c] != ctrlicons::capEnd)
+            {
+                continue;
+            }
+            if (line[c] == ctrlicons::capStart)
+            {
+                capFrom = static_cast<int>(c);
+            }
+            else if (capFrom >= 0)
+            {
+                ctrlicons::CapRect r[ctrlicons::capRectCount];
+                ctrlicons::capRects(0.f, 0.f, static_cast<int>(c) + 1 - capFrom, r);
+                const float k  = visorCenterChar / 8.f;
+                const float cx = x + static_cast<float>(capFrom) * visorCenterChar;
+                for (const ctrlicons::CapRect& q : r)
+                {
+                    fill(cx + q.x * k, y + q.y * k, q.w * k, q.h * k, pal.value * q.shade);
+                }
+                capFrom = -1;
+            }
+            line[c] = ' ';
+        }
+        drawText(x, y, visorCenterChar, line.cStr(), pal.value, pal);
     }
 }
 
