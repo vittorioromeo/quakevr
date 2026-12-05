@@ -21,7 +21,8 @@ void init();
 // Once a frame (vr_main.cpp, after text3d::clear): in a headset, the markers queued for this frame's eyes; the test's step.
 void frame();
 
-// QVR_SVC_PLAYERPOS (vr_client.cpp).
-void parse();
+// QVR_SVC_PLAYERPOS2 (`withColour`: its records' saturation and lightness) and the older QVR_SVC_PLAYERPOS (a demo's:
+// none, the players' defaults) (vr_client.cpp).
+void parse(bool withColour);
 
 } // namespace qvr::coopmarkers
