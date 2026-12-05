@@ -24007,3 +24007,4 @@ The coordinator's round-6 calls: simplify instead of adding rules.
   passes. Test 94 8/0; 96 (vrropesdemo) 4/0.
 - **Open**: test 95's regrab/pull-across path is flaky run to run (one in eight). A wider shot of the grunt would need
   the test to turn the mock's head down.
+- **After merging origin/next** (849868ccb): test 95 seeds 1-3 31/0; unseeded 30/1 (the re-grabbed pull-out's hilt -0.3 u, after the capsule's window: the flaky path above).
