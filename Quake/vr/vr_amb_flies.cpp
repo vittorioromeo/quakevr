@@ -295,6 +295,14 @@ void placeSwarm(Swarm& s, const entity_t* e, const bool gib)
     s.centre = glm::vec3{e->origin[0], e->origin[1], s.top + flyHeight() * (gib ? 0.6f : 1.f)};
 }
 
+// Where its body would be seen from (inSight's two heights over it): by its entity's origin, low (as before
+// ambfix3 lifted the swarm over the body's top: a body lying by a wall or under a ledge hid the raised swarm, so its
+// swarm stayed after the body went).
+[[nodiscard]] glm::vec3 bodySpot(const Swarm& s)
+{
+    return s.origin - glm::vec3{0.f, 0.f, 16.f};
+}
+
 [[nodiscard]] float settleTime()
 {
     return za::clamp(vr_amb_flies_settle.value, 0.1f, 60.f);
@@ -428,7 +436,7 @@ void update()
         const Track& t = st.tracks[static_cast<za::SizeT>(s.ent)];
         // (gone: another model, unseen a minute, or unseen where you would see it: removed, not out of sight)
         bool gone = t.model != s.model || now - t.seen > 60.0 ||
-                    (now - t.seen > 0.3 && s.dist < 1000.f && inSight(view, s.centre));
+                    (now - t.seen > 0.3 && s.dist < 1000.f && inSight(view, bodySpot(s)));
         if (!gone && t.seen == now)
         {
             if (glm::length(glm::vec3{t.pos.x, t.pos.y, 0.f} - glm::vec3{s.origin.x, s.origin.y, 0.f}) > 40.f)
@@ -906,7 +914,7 @@ void testFrame()
                 Con_Printf("vr_amb_flies_test: the body last seen %.2f s ago, %.0f units away, in sight %d\n",
                            now - t.seen,
                            s->dist,
-                           inSight(view, s->centre) ? 1 : 0);
+                           inSight(view, bodySpot(*s)) ? 1 : 0);
             }
             check(gone, "the swarm gone with its body");
             Cvar_SetValueQuick(&vr_amb_flies, 0.f);
