@@ -1,6 +1,7 @@
 // vr_amb_shafts.cpp -- light shafts: sky openings, torches' glows, spot lights' cones, lava haze (vr_amb_shafts.hpp).
 
 #include "vr_amb_shafts.hpp"
+#include "vr_portals.hpp"
 #include "vr_amb_motes.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -1119,7 +1120,7 @@ void frameUpdate()
         return;
     }
     const double    t0       = Sys_DoubleTime();
-    const glm::vec3 eye      = vec(r_refdef.vieworg);
+    const glm::vec3 eye      = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
     const int       lvl      = level();
     const float     motesFar = za::clamp(vr_amb_motes_distance.value, 32.f, 8192.f);
     const int       motesLvl = za::clamp(static_cast<int>(vr_amb_motes.value), 0, 3);

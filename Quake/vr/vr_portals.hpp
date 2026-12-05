@@ -147,6 +147,11 @@ void endView(unsigned texture, int depth);
 // Whether the view being drawn is one through a gate, and how many gates deep (0: none).
 [[nodiscard]] bool viewing();
 [[nodiscard]] int  viewDepth();
+// The camera the view is drawn for: r_refdef's origin, or within a view through a gate the camera looking through it
+// (the eye, seat or spectator camera whose gates are drawn first). For the "once a frame, round the first view" work
+// (grass and moss streaming, shafts, webs, flies), which a gate's view, drawn before its camera's own, must not move to
+// the gate's destination (ROUND26 "seatviews").
+[[nodiscard]] glm::vec3 cameraOrigin();
 
 // vr_portals_shot (Debug > Teleporters): read the next view through a gate back from its own targets and report what it
 // shows - its whole image and the gate's box on the eye's screen, in colour and in depth (depth over 0 in the box:

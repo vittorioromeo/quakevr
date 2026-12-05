@@ -1,6 +1,7 @@
 // vr_amb_webs.cpp -- cobwebs in dark corners, door frames and between close beams (ambwebs): vr_amb_webs.hpp says how.
 
 #include "vr_amb_webs.hpp"
+#include "vr_portals.hpp"
 #include "vr_amb_flies.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -2178,7 +2179,7 @@ void frame()
     {
         build(cl.worldmodel);
     }
-    const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 view = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
     tearsAndBurns(view);
     piecesStep();
     st.stats.frameMs = (Sys_DoubleTime() - t0) * 1000.0;

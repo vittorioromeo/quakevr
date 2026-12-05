@@ -1,6 +1,7 @@
 // vr_amb_flies.cpp -- flies round corpses and gibs (ambwebs): vr_amb_flies.hpp says how.
 
 #include "vr_amb_flies.hpp"
+#include "vr_portals.hpp"
 #include "vr_amb_webs.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -270,7 +271,7 @@ void update()
     {
         st.tracks.resize(static_cast<za::SizeT>(cl_max_edicts));
     }
-    const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 view     = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
     const float     scatterR = za::clamp(vr_amb_flies_scatter.value, 0.f, 1000.f);
     // What moves this frame (scatters the flies near it): you, your hands, what you see moving
     za::Vector<glm::vec3>& movers = st.movers;

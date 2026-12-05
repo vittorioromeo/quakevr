@@ -856,6 +856,11 @@ int viewDepth()
     return drawDepth;
 }
 
+glm::vec3 cameraOrigin()
+{
+    return drawDepth > 0 ? chosenOrigin : vec(r_refdef.vieworg);
+}
+
 namespace
 {
 constexpr int kLightViews = 16; // the eye's own and the views through gates whose torches light (prepareLightViews)
