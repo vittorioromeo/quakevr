@@ -1847,6 +1847,10 @@ za::Vector<Item> pageDebugTests()
             .help("vr_rope_shadow_test (map vrropesdemo): a test light beside the nearest chain, then rope: Off and Flashlight "
                   "draw no rope into its shadow tiles, All Lights does (texels in front of the world: a shadow); a light "
                   "reaching no rope draws none; your flashlight on: the chain in its tile. Prints PASS/FAIL lines."),
+        command("Rope Shadow Test Light", "vr_rope_shadow_light")
+            .help("vr_rope_shadow_light [side] [radius] [up]: a lasting light 24 units right of the rope you look at, its shadow "
+                  "falling magnified on what is behind it (Graphics > Shadows > Rope Shadows: All Lights)."),
+        command("Remove the Rope Shadow Light", "vr_rope_shadow_light 0"),
         command("Print Rope Shadows", "vr_rope_shadow_info")
             .help("vr_rope_shadow_info: the last frame's shadowed lights, the ropes made into shadow tubes, the tiles and draws."),
         command("Rope Shadows Cost", "vr_rope_shadow_bench")

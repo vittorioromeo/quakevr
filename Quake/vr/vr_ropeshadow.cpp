@@ -9,6 +9,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
@@ -779,6 +780,63 @@ void testFrame()
     }
 }
 
+// vr_rope_shadow_light [side 24] [radius 300] (Debug > Ropes: a test aid): a lasting light `side` units to the right of
+// the rope point nearest the middle of your view (within 1000 units) and `up` [0] over it, so the rope's shadow falls
+// magnified on what is behind it; 0 removes it (the test light's key: vr_rope_shadow_test removes it too).
+void light_f()
+{
+    const float side = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 24.f;
+    if (Cmd_Argc() > 1 && side == 0.f)
+    {
+        removeLight();
+        Con_Printf("vr_rope_shadow_light: removed\n");
+        return;
+    }
+    const float radius = Cmd_Argc() > 2 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 32.f, 1000.f) : 300.f;
+    vec3_t      fwd, right, up;
+    AngleVectors(r_refdef.viewangles, fwd, right, up); // (the drawn view: the head in VR)
+    const glm::vec3                   eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3                   f{fwd[0], fwd[1], fwd[2]};
+    za::Vector<climbrope::ShadowRope> ropes;
+    climbrope::shadowRopes(ropes);
+    float     best = 1e9f;
+    glm::vec3 at{0.f};
+    for (const climbrope::ShadowRope& r : ropes)
+    {
+        const za::Vector<glm::vec3>& pts = *r.points;
+        for (za::SizeT k = 0; k + 1 < pts.size() * 8; ++k) // (8 points a piece: its points may be far apart)
+        {
+            const za::SizeT i = k / 8;
+            const glm::vec3 p = i + 1 < pts.size() ? glm::mix(pts[i], pts[i + 1], static_cast<float>(k % 8) / 8.f) : pts[i];
+            const float t = glm::dot(p - eye, f);
+            const float d = glm::distance(p, eye + f * t);
+            if (t > 16.f && t < 1000.f && d / t < best)
+            {
+                best = d / t;
+                at   = p;
+            }
+        }
+    }
+    if (best > 1e8f)
+    {
+        Con_Printf("vr_rope_shadow_light: no rope ahead\n");
+        return;
+    }
+    const float rise = Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 0.f;
+    // (and 32 units nearer you: the shadow falls back onto what is behind the rope, not along it sideways)
+    const glm::vec3 light = at + glm::vec3{right[0], right[1], right[2]} * side + glm::vec3{0.f, 0.f, rise} - f * 32.f;
+    placeLight(light, radius);
+    Con_Printf("vr_rope_shadow_light: radius %.0f at %.0f %.0f %.0f, %.0f units right of the rope at %.0f %.0f %.0f\n",
+               static_cast<double>(radius),
+               static_cast<double>(light.x),
+               static_cast<double>(light.y),
+               static_cast<double>(light.z),
+               static_cast<double>(side),
+               static_cast<double>(at.x),
+               static_cast<double>(at.y),
+               static_cast<double>(at.z));
+}
+
 void test_f()
 {
     if (test.step != Step::Off)
@@ -863,6 +921,7 @@ void init()
     Cmd_AddCommand("vr_rope_shadow_info", info_f);
     Cmd_AddCommand("vr_rope_shadow_test", test_f);   // vr_rope_shadow_test [map] (ropeshadow)
     Cmd_AddCommand("vr_rope_shadow_bench", bench_f); // vr_rope_shadow_bench [frames] [mode] (ropeshadow)
+    Cmd_AddCommand("vr_rope_shadow_light", light_f); // vr_rope_shadow_light [side] [radius] | 0 (ropeshadow)
 }
 
 void frame()
