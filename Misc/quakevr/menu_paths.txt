@@ -6595,6 +6595,7 @@ vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > De
 |2|Debug - Reports|Flatscreen Swim Probe|Advanced Settings > Debug > Reports > Flatscreen Swim Probe
 |2|Debug - Reports|Flatscreen Force Grab Report|Advanced Settings > Debug > Reports > Flatscreen Force Grab Report
 |2|Debug - Reports|Flatscreen Button Press Report|Advanced Settings > Debug > Reports > Flatscreen Button Press Report
+|2|Debug - Reports|Flatscreen Free Hands Report|Advanced Settings > Debug > Reports > Flatscreen Free Hands Report
 |2|Debug - Reports|Flatscreen Force Grab: Press E|Advanced Settings > Debug > Reports > Flatscreen Force Grab: Press E
 vr_flat_reload_debug|2|Debug - Reports|Flatscreen Reload Print|Advanced Settings > Debug > Reports > Flatscreen Reload Print
 vr_flat_attach_debug|2|Debug - Reports|Flatscreen Attach Print|Advanced Settings > Debug > Reports > Flatscreen Attach Print

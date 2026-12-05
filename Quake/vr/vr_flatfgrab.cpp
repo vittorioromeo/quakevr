@@ -35,6 +35,7 @@
 #include "vr_seat.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatprocreload.hpp"
@@ -97,8 +98,9 @@ struct GrabState
     float torchOff[2]{-1.f, -1.f}; // that torch's stick off upright as drawn, degrees, after the turn (-1: no torch; vr_flat_fg_report)
     float torchNail[2]{0.f, 0.f}; // a lit torch's turn to the other hand's nail weapon's muzzle, its share before its ease (vr_flat_torchnail)
     float torchNailMiss[2]{-1.f, -1.f}; // the flame's point (the game's) off the shot's line after it, units (-1: not posed)
-    double lastTime{-1e9};
-    int    presses{0}, sent{0}, refused{0}, doubled{0};
+    double        lastTime{-1e9};
+    int           presses{0}, sent{0}, refused{0}, doubled{0};
+    flathand::Why pickWhy{flathand::Why::None}; // why the last grab's hand was the one (flathand2)
     // The off hand as drawn, off the main hand as drawn (view::drawnHandPose), last frame, and its most in a frame
     // since the last vr_flat_fg_report: a hand that jumps off a two-handed grip shows here (vr_flatitems_test 9).
     glm::vec3 drawnRel{0.f};
@@ -224,6 +226,9 @@ void flatfgrabReport_f()
                gs().sent,
                gs().refused,
                gs().doubled);
+    Con_Printf("flatfgrab: the last grab's hand: %s (flathand: held %d)\n",
+               flathand::whyName(gs().pickWhy),
+               flathand::heldBy(flathand::User::Grab));
     Con_Printf("flatfgrab: drawn off hand: most %.2f units a frame off the main hand since the last report\n",
                gs().drawnStep);
     Con_Printf("flatfgrab: game off hand: most %.2f units a frame off the head since the last report\n", gs().gameStep);
@@ -733,17 +738,11 @@ void press()
         Cbuf_InsertText("impulse 46\n");
         return;
     }
-    // The main hand when it is free (his note 2026-11-08), else the off hand: the game's own choice (QC
-    // VR_Forcegrab_FlatGrab), told it so it is the hand turned out.
-    int h = -1;
-    for (int c : {HAND_MAIN, HAND_OFF})
-    {
-        if (canTake(c))
-        {
-            h = c;
-            break;
-        }
-    }
+    // The main hand when it is free (his note 2026-11-08), else the off hand, else a two-handed grip's hand (it lets go
+    // first): flathand's pick (flathand2, his answer 2026-12-05: "Yes, route them"), never a hand pointing at a panel
+    // or pressing a button. The game is told it (QC VR_Forcegrab_FlatGrab) so it is the hand turned out.
+    const flathand::Pick pick = flathand::available(flathand::User::Grab, flathand::Rules{});
+    const int            h    = pick.hand >= 0 && canTake(pick.hand) ? pick.hand : -1;
     if (gs().grab[HAND_MAIN].phase == Phase::Turn || gs().grab[HAND_MAIN].phase == Phase::Pull || flying(HAND_MAIN))
     {
         gs().doubled++; // (a press while the main hand is still on its grab: it goes to the off hand, or nowhere)
@@ -757,8 +756,9 @@ void press()
         }
         return;
     }
-    Grab& g    = gs().grab[h];
-    g.detached = onGrip(h);
+    Grab& g      = gs().grab[h];
+    g.detached   = pick.why == flathand::Why::TwoHand || onGrip(h);
+    gs().pickWhy = pick.why;
     g.turnTime = za::max(0.f, vr_flat_fg_turn_time.value) + (g.detached ? za::max(0.f, vr_flat_fg_detach_time.value) : 0.f);
     g.phase     = Phase::Turn;
     g.at        = vr_gametime;
@@ -897,6 +897,11 @@ void frame(bool on)
         gs().torchNail[h]     = za::clamp(gs().torchNail[h] + (torchNail ? nailEase : -nailEase), 0.f, 1.f);
     }
     tnStep();
+    // (flathand2: the grab's hand is flathand's Grab user's while it turns out and pulls; flat play is seat 1's alone.)
+    if (flatplay::active())
+    {
+        flathand::hold(flathand::User::Grab, busy(HAND_MAIN) ? HAND_MAIN : busy(HAND_OFF) ? HAND_OFF : -1);
+    }
 }
 
 void apply(hands::State& s, const glm::vec3& aim)

@@ -5,7 +5,9 @@
 // interactions").
 //
 // One answer for every flat pose that reaches out with an empty hand: the world menu panels' pointing hand
-// (vr_worldui.cpp flatPose) and the hand that presses a wall button (vr_flatpress.cpp). The main (right) hand when it is
+// (vr_worldui.cpp flatPose), the hand that presses a wall button (vr_flatpress.cpp), E's force grab (vr_flatfgrab.cpp)
+// and the throw's guiding hand (vr_flatgrenade.cpp); the swim strokes' open hands are the empty ones (flathand2, his
+// answer 2026-12-05: "Yes, route them"). The main (right) hand when it is
 // free, else the off (left) hand when it is, else the hand steadying the other hand's weapon on its two-handed grip: that
 // hand lets go of the grip (flatplay::freeHandBusy, vr_flatsight.cpp, vr_twohand.cpp: as for E's force grab, smoothly over
 // the grip's own ease), the weapon is held one-handed meanwhile, and it takes the grip again when its user lets it go.
@@ -24,6 +26,8 @@ enum class User : za::U8
 {
     Panel,  // a world menu panel's pointing hand (vr_worldui.cpp)
     Button, // the hand that presses a wall button (vr_flatpress.cpp)
+    Grab,   // E's force grab: the hand turned out (vr_flatfgrab.cpp press; flathand2)
+    Guide,  // the hand guiding a throw's wind-up (vr_flatgrenade.cpp; flathand2)
     Count
 };
 
@@ -53,8 +57,17 @@ struct Rules
 // a shove, a force grab, a reload trip, the quick grenade, the attach trip, the hands' swap). Outside flat play: false.
 [[nodiscard]] bool free(int h);
 
+// Whether hand `h` holds nothing (no weapon, prop, torch, ledge): free's half about what is in it, whatever it does
+// (flathand2: the swim strokes' open hands, vr_flatswim.cpp). Also outside flat play.
+[[nodiscard]] bool empty(int h);
+
 // Whether hand `h` is steadying the other hand's weapon on its two-handed grip (or going to it, or drawn on it).
 [[nodiscard]] bool onGrip(int h);
+
+// Whether hand `h` is available to `user` by `rules`: free, or (rules.twoHand) a two-handed grip's hand holding nothing
+// and in no move (Why::TwoHand), never one another user holds. `available`'s test for one hand (flathand2: the throw's
+// guiding hand, always the thrower's other one).
+[[nodiscard]] Why takes(User user, int h, const Rules& rules);
 
 // The hand available to `user` by `rules` (see the top), never one another user holds. `keep`: the hand `user` has now:
 // it stays the answer (Why::Kept) while it is neither holding anything nor taken by another user.
@@ -70,5 +83,10 @@ void hold(User user, int h);
 [[nodiscard]] bool busy(int h);
 
 [[nodiscard]] const char* whyName(Why why);
+[[nodiscard]] const char* userName(User user);
+
+// vr_flathand_test, vr_flathand_report (vr_flathand_test.cpp): the commands, and the test's next step each frame.
+void init();
+void testFrame();
 
 } // namespace qvr::flathand

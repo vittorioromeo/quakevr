@@ -60,10 +60,10 @@ inline constexpr Tunable vr_grass_burn_dark{"vr_grass_burn_dark", "1", tunableVa
 inline constexpr Tunable vr_grass_burn_lean{"vr_grass_burn_lean", "50", tunableValue("50")};
 inline constexpr Tunable vr_grass_burn_still{"vr_grass_burn_still", "0.85", tunableValue("0.85")};
 inline constexpr Tunable vr_grass_burn_regrow{"vr_grass_burn_regrow", "0", tunableValue("0")};
-inline constexpr Tunable vr_grass_shadows{"vr_grass_shadows", "0", tunableValue("0")};
+inline constexpr Tunable vr_grass_shadows{"vr_grass_shadows", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_shadow_radius{"vr_grass_shadow_radius", "160", tunableValue("160")};
 inline constexpr Tunable vr_grass_shadow_fraction{"vr_grass_shadow_fraction", "1", tunableValue("1")};
-inline constexpr Tunable vr_grass_contact{"vr_grass_contact", "0", tunableValue("0")};
+inline constexpr Tunable vr_grass_contact{"vr_grass_contact", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_grass_sound_volume{"vr_grass_sound_volume", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_sound_player{"vr_grass_sound_player", "1", tunableValue("1")};
 inline constexpr Tunable vr_grass_sound_hands{"vr_grass_sound_hands", "1", tunableValue("1")};

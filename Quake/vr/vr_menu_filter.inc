@@ -62,6 +62,7 @@ struct FilterState
     int appliedBuild[pageCount]{};
     int appliedMode[pageCount]{};
     int appliedFolds[pageCount]{};
+    int appliedWorld[pageCount]{}; // and for a world panel (1) or a menu (2): the footer left out on a world panel
     int keep[pageCount]{}; // a row put under the cursor from elsewhere (a path, Search) kept shown: its index + 1
     // The suggestions as last worked out: for that page, version, build and mode.
     int                          suggestPage{-1};
@@ -175,11 +176,14 @@ void filterIndexMatches(const za::Vector<za::String>& words,
 void applyFilter(int page, za::Vector<Item>& list)
 {
     const int mode = filterModeKey();
+    const int world = worldPanelShown() ? 1 : 2; // (a page shown on a world panel and in a menu: marked for each in turn)
     if (filterPanel.applied[page] == filterPanel.version && filterPanel.appliedBuild[page] == builds[page] &&
-        filterPanel.appliedMode[page] == mode && filterPanel.appliedFolds[page] == folds.version)
+        filterPanel.appliedMode[page] == mode && filterPanel.appliedFolds[page] == folds.version &&
+        filterPanel.appliedWorld[page] == world)
     {
         return;
     }
+    filterPanel.appliedWorld[page] = world;
     // The mode changed since (Hide or Grey set from the console or a config, a headset session started or ended): no
     // row kept shown for the cursor, which goes to the first row shown if its own is left out (menuvis3: the other
     // mode's rows never shown greyed under Hide).
@@ -280,7 +284,23 @@ void applyFilter(int page, za::Vector<Item>& list)
             item.folded = item.kind == Item::Header ? item.folded : item.folded && item.hidden;
         }
     }
-    if (int& cursor = ui().cursors[page]; modeChanged && cursor >= 0 && cursor < n && list[cursor].hidden)
+    // A world panel (the calibration room's, the tutorial's...) never shows the menu's "Advanced" footer section (Reset
+    // This Page, Menu Detail; a page's own rows under it too): his note 2026-12-05, wuicrisp. The menus keep it.
+    bool footerLeftOut = false;
+    for (int h = 0; world == 1 && h < n; h++)
+    {
+        const Item& head = list[h];
+        if (head.kind != Item::Header || head.look != Item::Minor || !head.label || ZA_STRCMP(head.label, "Advanced"))
+        {
+            continue;
+        }
+        for (int i = h; i < n && (i == h || list[i].kind != Item::Header); i++)
+        {
+            list[i].hidden = true;
+        }
+        footerLeftOut = true;
+    }
+    if (int& cursor = ui().cursors[page]; (modeChanged || footerLeftOut) && cursor >= 0 && cursor < n && list[cursor].hidden)
     {
         cursor = firstSetting(list);
     }
