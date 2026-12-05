@@ -1554,6 +1554,7 @@ bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     createRagdollWeld(w, num);
     createRagdollPack(r, ent, num, s); // (its worn backpack on its chest: vr_box3d_wornpack.cpp)
     createRagdollGuns(r, ent, num, s); // (its held weapons on its hands: vr_box3d_gunbody.cpp)
+    createRagdollBlades(r);            // (blades stuck in it: added by the server's frame, vr_box3d_bladebody.cpp)
     createRagdollOverlaps(w, num, s);
     createRagdollStart(w, ent, num, s, now);
     // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once).
@@ -3336,6 +3337,8 @@ void writeRagdoll(edict_t* ent, Slot& s)
     }
     // Its held weapons' shapes off when they leave its hands, it dies or gets up (vr_box3d_gunbody.cpp).
     updateRagdollGuns(r, ent);
+    // Its stuck blades' capsules off when they come out or their part is cut off (vr_box3d_bladebody.cpp).
+    updateRagdollBlades(r, ent);
     // Knocked down, then killed where it lay ("Knockdowns"): its loose pieces (its weapon, welded) go, as a dead one's
     // death frames hide them (the QC drops the weapon itself: vr_enemyguns.qc and the like).
     if (r.knocked && ent->v.health <= 0.f)
