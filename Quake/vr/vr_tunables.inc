@@ -2161,7 +2161,7 @@ QVR_TUNABLE(vr_flat_press_reach, "0.95") // the hand out from its shoulder towar
 QVR_TUNABLE(vr_flat_press_push, "2") // units the hand may go past the button's face (so that it touches it)
 QVR_TUNABLE(vr_flat_press_fwd, "0") // units the hand's place moves forward (along the view) off the pose
 QVR_TUNABLE(vr_flat_press_right, "0") // units it moves to its own side
-QVR_TUNABLE(vr_flat_press_up, "0") // units it moves up
+QVR_TUNABLE(vr_flat_press_up, "3") // units it moves up
 QVR_TUNABLE(vr_flat_press_pitch, "0") // degrees the fingers tip forward towards the button from straight up
 QVR_TUNABLE(vr_flat_press_yaw, "0") // degrees the palm turns out off facing the button (mirrored for the left hand)
 QVR_TUNABLE(vr_flat_press_roll, "15") // degrees the fingers lean out about the palm's normal (mirrored for the left hand)
