@@ -26824,7 +26824,10 @@ faster, as a tunable (an elite super-shotgun grunt gets more shots off).
   (includes quakedef.h, so client.h's `cls`/`cl` macros are hoisted) with vr_aihear_test.cpp (a member named `cls`).
   game_unity.py now gives client.h's lowercase macros as pseudo-names (`=def` for includers, `=use` for files naming
   them), so the two kinds never share a group.
-- **Open:** the bayonet counts per skill now follow the tuned chances
+- **Open:** test 97's held ordinary grunt sometimes (2 runs of 6, same numbers each time) had its reload chain broken
+  after the sound frame and its AI reloading anew ~3 s later; the test now holds the pair off you (notarget) and times
+  a reload begun again from its restart (`vr_agp_rl_at`), printing the restarts. The cause of the break is not known.
+  The bayonet counts per skill now follow the tuned chances
   (`vr_agrunt_bayonet_chance_*`), which until now only Easy's ever applied at map load.
 ## adscrouch: flatscreen, the sights stay steady through a crouch (branch agent/adscrouch, 2026-12-05)
 
