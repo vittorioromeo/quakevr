@@ -30,6 +30,7 @@ extern cvar_t vr_revolver_spent_first;
 extern cvar_t vr_revolver_shell_pairs;
 extern cvar_t vr_revolver_spin;
 extern cvar_t vr_revolver_spin_speed;
+extern cvar_t vr_revolver_twirl_debug;
 extern cvar_t vr_revolver_spin_hold;
 
 } // namespace qvr

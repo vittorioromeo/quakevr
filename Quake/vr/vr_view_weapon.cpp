@@ -2,6 +2,7 @@
 // weapon's text, hotspot frames, the drawn weapon's record, animation motion.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
+#include "vr_revspin.hpp"
 #include <stdio.h>
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -2006,6 +2007,25 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
     if (flip > 0.f)
     {
         drawnAs()[hand].rot = uprightTurnOf(drawnAs()[hand].rot, slot, mirrored, flip);
+    }
+
+    // revspin: the heavy revolver spun round the trigger finger by a wrist flick (vr_revspin.cpp): turned about its
+    // trigger guard as drawn (its muzzle, parts and grips with it; the other players see it as drawn: VrDrawnHand).
+    if (!floating && own && !carried && model && modelmeta::is(model, modelmeta::Id::VRevolver))
+    {
+        glm::mat3 basis = anglesBasis(wt);
+        // (Where the index fingertip is drawn in the gun's frame, last frame: the pivot's measure, vr_revolver_twirl_test.)
+        if (const IndexTip& tip = indexTips()[hand]; tip.frame >= 0)
+        {
+            glm::vec3 f, r, u;
+            hands::angleVectors(s.rot[hand], f, r, u);
+            const glm::vec3 at = s.pos[hand] + f * tip.local.x + r * tip.local.y + u * tip.local.z;
+            revspin::noteIndexTip(hand, glm::transpose(basis) * (at - held.pos));
+        }
+        if (revspin::turnDrawn(hand, held.rot, basis, held.pos))
+        {
+            wt = basisAngles(basis);
+        }
     }
 
     // A spent enemy rifle crackling in the hand shakes (vr_shock.cpp gunShake; vr_enemygun_spent_shake): a small jitter

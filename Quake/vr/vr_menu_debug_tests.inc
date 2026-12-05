@@ -1635,6 +1635,10 @@ za::Vector<Item> pageDebugTests()
                   "on the world, wood, metal, flesh, armour, a torch and a grenade, in a row ahead of you, each printed "
                   "(vr_impacts_test.qc)."),
         row(opt::vr_debug_gunfx),
+        command("Revolver Spin Test", "vr_revolver_twirl_test")
+            .help("vr_revolver_twirl_test (the VR mock; the heavy revolver given): a pitch flick spins it, a second adds "
+                  "speed, one the other way brakes, it comes home pointing forward, the trigger catches it sooner and "
+                  "fires nothing, a moving hand, a fresh shot or a roll (which swings the cylinder out) spin nothing."),
         command("Per-Weapon Recoil Test", "vr_recoil_test")
             .help("vr_recoil_test: the main hand's weapon's own Recoil Kick Back and Muzzle Rise move its recoil only "
                   "(no other weapon's), Recoil Amount scales it, its Return Time 2x / 0.5x takes twice / half as long "

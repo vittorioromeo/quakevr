@@ -1,5 +1,6 @@
 // vr_weaponfx.cpp -- see vr_weaponfx.hpp.
 
+#include "vr_revspin.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include <stdlib.h>
@@ -400,6 +401,7 @@ void playerFired(int hand)
     {
         return;
     }
+    revspin::fired(hand);             // (no revolver spin's flick for a moment: its recoil lockout)
     animrec::event("fire", hand, ""); // (recorded while the animation recorder runs: the detail its model)
     if (slot == weapons::slotForName("progs/v_shot.mdl"))
     {

@@ -834,6 +834,7 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_bloodprints_debug),
         row(opt::vr_debug_bullettime),
         row(opt::vr_flashlight_flick_debug),
+        row(opt::vr_revolver_twirl_debug),
         row(opt::vr_debug_chainsaw),
         row(opt::vr_debug_flame_wobble),
         row(opt::vr_debug_wallbuttons),

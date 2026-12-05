@@ -3185,6 +3185,7 @@ QVR_CVAR(vr_revolver_spent_first, "1", CVAR_ARCHIVE) // out, an eject (B/Y, the 
 QVR_CVAR(vr_revolver_shell_pairs, "1", CVAR_ARCHIVE | QVR_PREF) // the pouch gives it two slugs taped together, both into two empty chambers at once (one, the other kept in the hand, if only one is empty); a single slug when only one is left or it has one place left (0: one at a time)
 QVR_CVAR(vr_revolver_spin, "1", CVAR_ARCHIVE) // out, the other hand swiping across the cylinder spins it (the chamber that comes next changes)
 QVR_CVAR(vr_revolver_spin_speed, "0.7", CVAR_ARCHIVE) // m/s a swipe must reach across it (configVersion 209: was 0.5, spun by accident while loading)
+QVR_CVAR(vr_revolver_twirl_debug, "0", CVAR_NONE) // revspin: 1 prints each wrist flick that spins the heavy revolver, taken or refused (and why), its catch and its stop; 2: also the wrist's pitch speed as it turns
 QVR_CVAR(vr_revolver_spin_hold, "0.35", CVAR_ARCHIVE) // seconds after the other hand held anything (a shell; one just gone in) before its swipe spins the cylinder
 QVR_CVAR(vr_dmg_grenade, "120", CVAR_ARCHIVE | QVR_RULE)        // a grenade's blast (the launcher's, a hand grenade's, a returned ogre grenade's)
 QVR_CVAR(vr_dmg_rocket, "100", CVAR_ARCHIVE | QVR_RULE)         // a rocket's direct hit (and up to a fifth more at random); its blast 1.2 times it

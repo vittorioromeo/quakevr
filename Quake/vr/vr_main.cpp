@@ -1,5 +1,6 @@
 // vr_main.cpp -- Quake VR module lifetime, core cvars and per-frame update.
 
+#include "vr_revspin.hpp"
 #include <stdio.h>
 #include "vr_hand.hpp"
 #include "vr_drips.hpp"
@@ -2723,6 +2724,7 @@ extern "C" void VR_Init()
     motion::init();
     animrec::init(); // the animation recorder's commands (vr_animrec.cpp)
     flashlight::init();
+    revspin::init(); // vr_revolver_twirl_now, vr_revolver_twirl_test (vr_revspin.cpp)
     gearlights::init();
     chainsaw::init();
     cellcord::init();

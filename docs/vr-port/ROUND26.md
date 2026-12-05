@@ -24083,6 +24083,42 @@ His note (VR, 2026-12-05): a thrown gun bent the blades, but a gun in the hand, 
 - Open: on e1m1 the test's hand places don't hold (the mock's hand stops 15 u over its commanded spot there, likely the
   hand's own wall/body push: 7/3), so the test stays on e1m3. Flat screen not run (the same code: a flat hand low enough
   bends it). Other players' hands (MP) don't bend your grass (only the local player's hands are known as drawn).
+
+## Revolver spin: the heavy revolver twirled round the trigger finger by a wrist flick (branch agent/revspin, 2026-12-05)
+
+His request ("like Revolver Ocelot"), the coordinator's design he approved. `Quake/vr/vr_revspin.cpp` (engine, client side):
+- **Flick:** the torch flick's measure (vr_flashlight.cpp flickFlip: the hand's turn frame to frame on the body, real time)
+  taken about the revolver's own pitch axis (the gun's left as drawn in the hand, so any hand orientation works). Taken at
+  `vr_revolver_twirl_flick_speed` (650 deg/s) with the turn within `_flick_cone` (45 deg) of that axis (a roll, the
+  cylinder's open/close flick, never spins it; re-armed under half the speed). Refused (printed with
+  `vr_revolver_twirl_debug 1`): the hand moving over `_still_speed` (1 m/s, the wrist's own turn at the controller,
+  `_wrist_lever` 0.1 m, taken out), within `_recoil_lockout` (0.4 s) of a shot, the cylinder out (STAT_QVR_REVOLVER's
+  bits), and a flick the other way within `_return_time` (0.35 s) of the last (the wrist coming back).
+- **Spin:** game time (bullet time slows it). The first flick starts it at `_flick_add` (1080 deg/s), each one the same way
+  adds as much (cap `_max_speed` 2160), one the other way takes as much off; `_friction` 720 deg/s2. Under
+  `_settle_speed` (540) its last turn (at least `_settle_min` 120 deg) eases it home pointing forward: a Hermite ease from
+  its speed to rest at the next whole turn (monotone: no overshoot). The drawn gun only (vr_view_weapon.cpp setupWeapon:
+  turned about the pivot, `_pivot_x/_y/_z` 1.5 0 -1.1 units in the gun's frame, the measured index fingertip); its muzzle,
+  parts and grips follow; the hand, aim and server stay put. The fingers keep their grip pose (the grasp is solved on the
+  gun's canonical place in the hand), the gun turning through them.
+- **Trigger:** a press mid-spin catches it: home at the next forward within `_catch_time` (0.12 s, sooner if near). Its
+  fire bit (main: VR_MoveMainFire, off: setButtons) is held back while spinning and until that press is let go: no shot;
+  the next press fires. Haptics: `_tick_haptic` 0.2 a turn, `_catch_haptic` 0.7. Sounds `vr/revspin_whoosh.wav` (a turn) and
+  `vr/revspin_catch.wav`, synthesised by `Misc/quakevr/make_revspin_sounds.py`, `_volume` 0.6.
+- **MP:** nothing new on the wire: the drawn weapon's place and turn are already sent (view::netHands, VrDrawnHand), so the
+  other players see the spin as drawn (the test checks what is sent is the spun gun). **Flat-screen:** `vr_revolver_twirl_now
+  [-1]` (bind it) spins the revolver in hand; the mouse's trigger catches it the same way.
+- Tunables: Debug > Tunables > Weapons > Revolver Spin (`vr_revolver_twirl` on/off and the rest); Debug > Logging >
+  Revolver Spin Flicks; Debug > Tests > Revolver Spin Test. Scene `revolver_spin` (vrtesthall, the revolver in hand).
+- **Test** `vr_revolver_twirl_test [shots]` (in the scene; 22 checks): a pitch flick spins it (angle a frame printed), the
+  move sends it spun, a second flick adds (790 -> 1810), the other way brakes (1470 -> 354), home forward (0.00 deg off the
+  frame before, 0.01 deg last step), the trigger catch home in 9 frames vs over 37 alone and fires nothing, the next press
+  fires, a flick right after is refused (recoil), a swing is refused (3.1 m/s), a roll opens the cylinder and spins
+  nothing (the test lowers vr_revolver_open_flick_angle to 60 for it: the server sees under half the mock's roll), a flick
+  with it open is refused. `shots`: a strip of the first spin.
+  `run.sh <tree> -Script "vr_scenario revolver_spin;vr_revolver_twirl_test" -QuitOn "revolver_twirl_test: \d+ passed"`.
+- Open: the fingers could open as the grip leaves the palm (now they stay curled); the defaults are first guesses for
+  his feel (speeds, friction, pivot).
 ## ambfx: ambient embers, steam and drips (branch agent/ambfx, 2026-12-05)
 
 His words (brief_ambient_common): ambient life effects, "highly customizable and toggleable", as efficient as the grass.
