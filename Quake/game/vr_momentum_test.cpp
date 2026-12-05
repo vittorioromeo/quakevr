@@ -67,6 +67,8 @@ enum class Live
 	Snap, // again, a fresh grunt standing where it lands
 	FallAim, // the hand aimed straight down, held
 	Fall, // dropped from 330 units above a fresh grunt, the point over his middle
+	FallTough, // fallstick: again onto a grunt the stab doesn't kill: the blade sticks in him, you land clear
+	PullOut, // the hand pulled back up: the blade comes out into it
 	RopeWait, // vr_systems_test 96: the Tarzan swing test (vr_rope_wall_test vrropesdemo_swing) puts you on Beat 4's rope
 	Rope, // the swing: a grunt put ahead of the blade on its way
 	Done,
@@ -78,6 +80,10 @@ constexpr float rocketDamage = 120.0f; // a rocket's (T_RadiusDamage, W_Rocket_T
 constexpr float roomLook = 600.0f; // units looked along either side for the rocket jump's room
 constexpr float runSpeed = 320.0f; // a run (sv_maxspeed)
 constexpr float gruntHealth = 30.0f; // a grunt's (monster_army)
+constexpr float toughHealth = 1000.0f; // fallstick: a grunt the fall's stab doesn't kill
+constexpr float pullUp = 30.0f; // units the hand is pulled back up for the blade to come out
+constexpr int pullFrames = 72 * 3; // frames the pull-out may take (a safety net: FAIL "timed out")
+constexpr int pullWalkFrom = 24; // frames into the pull-out you step back if the arm's pull hasn't drawn it out
 constexpr float fallHeight = 330.0f; // units the fall starts above the grunt (a 300+ unit fall)
 constexpr float handLow = 20.0f; // units above your feet the grip hangs, the arm straight down (0.76 m)
 constexpr float handOut = 6.0f; // units from your middle it hangs (level: at your side)
@@ -103,10 +109,14 @@ struct MomentumTest
 	bool live = false;
 	Live at = Live::RocketDry;
 	glm::vec3 gruntHome {0.0f}, across {0.0f}, fwLevel {0.0f}, aimDir {0.0f}, start {0.0f}, place {0.0f}, tip0 {0.0f};
+	glm::vec3 askRel {0.0f}; // fallstick: the hand's place asked (corrected), from your origin
 	glm::vec3 trail[trailMax] {};
 	int trailN = 0, lowered = 0;
 	float yaw0 = 0.0f, contact = 0.0f, contactBody = 0.0f, health0 = 0.0f, landed = 0.0f;
 	bool hit = false, stuck = false, turned = false, corrected = false;
+	bool tough = false; // fallstick: the second fall (FallTough), onto a grunt the stab doesn't kill
+	bool holding = false, landInside = false; // fallstick: the hand kept on the stuck blade; landed in his box
+	glm::vec3 holdOff {0.0f}; // fallstick: the hand from the stuck blade's origin when it went in
 	// vr_systems_test 96
 	bool rope = false, rode = false, placed = false;
 	int ropeFrames = 0; // frames since you left the rope
@@ -355,6 +365,7 @@ void nextCase (const Live to)
 	mt.contact = 0.0f;
 	mt.contactBody = 0.0f;
 	mt.landed = 0.0f;
+	mt.landInside = false;
 	mt.caseStart = G->time;
 }
 
@@ -380,6 +391,38 @@ void watchContact ()
 		            mt.contact,
 		            mt.contactBody);
 	}
+}
+
+// a blade stuck in `m` (held or not), else world (VR_EH_Blade reads a player's hand: the one you hold)
+Ent bladeIn (const Ent m)
+{
+	QCPP_VM ();
+	if (m == G->world)
+		return G->world;
+	for (int i = 1; i < qcvm->num_edicts; i++)
+	{
+		edict_t* ed = EDICT_NUM (i);
+		if (!ed->free && Ent (EDICT_TO_PROG (ed))->vr_stick_ent == m)
+			return Ent (EDICT_TO_PROG (ed));
+	}
+	return G->world;
+}
+
+// the blade your main hand holds stuck in `m`
+bool heldIn (const Ent m)
+{
+	QCPP_VM ();
+	const Ent w = qc::VR_EH_Blade (Ent (mt.player));
+	return w != G->world && w->vr_stick_ent == m;
+}
+
+// your box in `m`'s (by more than a unit each way)
+bool overlaps (const Ent p, const Ent m)
+{
+	QCPP_VM ();
+	const glm::vec3 pmin = p->absmin, pmax = p->absmax, gmin = m->absmin, gmax = m->absmax;
+	return pmin.x < gmax.x - 1.0f && pmax.x > gmin.x + 1.0f && pmin.y < gmax.y - 1.0f && pmax.y > gmin.y + 1.0f &&
+	       pmin.z < gmax.z - 1.0f && pmax.z > gmin.z + 1.0f;
 }
 
 bool cutOrKilled (const Ent m)
@@ -548,6 +591,21 @@ void liveFrame ()
 			if (mt.frames == 1)
 			{
 				Cbuf_AddText ("vr_mock_stick main 0 0\n");
+				if (mt.tough && m != G->world)
+				{
+					// fallstick: the first fall's sword out of his corpse and back in the hand; aimed and lowered again
+					const Ent w = bladeIn (m);
+					if (w != G->world)
+					{
+						qc::VR_Embed_Free (w, Str::engine ("momentum test: the next case"));
+						if (p->weapon != widSword && !PROG_TO_EDICT (w.ofs ())->free)
+							bi::remove (w); // (out in the world, not taken back by the hand)
+					}
+					if (p->weapon != widSword)
+						qc::VR_EH_Give (p, widSword, 0.0f);
+					mt.lowered = 0;
+					mt.corrected = false;
+				}
 				gruntAway ();
 				youAt (mt.home);
 			}
@@ -583,6 +641,7 @@ void liveFrame ()
 				{
 					// (the hand's tracked point isn't the grip: asked again off by what the grip missed by)
 					const glm::vec3 ask = mt.place + (mt.place - b->mh_grip);
+					mt.askRel = ask - p->origin;
 					Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", ask.x, ask.y, ask.z));
 					mt.corrected = true;
 					break;
@@ -614,13 +673,16 @@ void liveFrame ()
 				    G->trace_endpos.z - (mt.gruntHome.z - 24.0f),
 				    G->trace_fraction,
 				    p->maxs.z - p->mins.z);
-				nextCase (Live::Fall);
+				nextCase (mt.tough ? Live::FallTough : Live::Fall);
 			}
 			break;
 		case Live::Fall:
+		case Live::FallTough:
+		{
+			const bool tough = mt.at == Live::FallTough;
 			if (mt.frames == 1)
 			{
-				if (!gruntAt (mt.gruntHome, gruntHealth))
+				if (!gruntAt (mt.gruntHome, tough ? toughHealth : gruntHealth))
 				{
 					check (false, "fall: no grunt made");
 					nextCase (Live::Done);
@@ -628,7 +690,8 @@ void liveFrame ()
 				}
 				youAt (mt.start);
 				mt.caseStart = G->time;
-				Con_Printf ("momentum: live: fall: put at %.0f %.0f %.0f (asked %.0f %.0f %.0f), his at %.0f %.0f %.0f\n",
+				Con_Printf ("momentum: live: %s: put at %.0f %.0f %.0f (asked %.0f %.0f %.0f), his at %.0f %.0f %.0f; you hold weapon %g\n",
+				            tough ? "falltough" : "fall",
 				            p->origin.x,
 				            p->origin.y,
 				            p->origin.z,
@@ -637,7 +700,8 @@ void liveFrame ()
 				            mt.start.z,
 				            G->vr_et_m->origin.x,
 				            G->vr_et_m->origin.y,
-				            G->vr_et_m->origin.z);
+				            G->vr_et_m->origin.z,
+				            p->weapon);
 			}
 			else
 			{
@@ -653,7 +717,7 @@ void liveFrame ()
 					break;
 				}
 				watchContact ();
-				if (m != G->world && qc::VR_EH_Blade (m) != G->world)
+				if (bladeIn (m) != G->world)
 					mt.stuck = true;
 				const bool onFloor = ((int)p->flags & (int)floorFlags) != 0;
 				if (mt.frames % 12 == 0 || mt.hit || mt.frames <= 3)
@@ -671,20 +735,42 @@ void liveFrame ()
 						    m->health,
 						    onFloor ? ", on the ground" : "");
 				}
+				if (tough && heldIn (m))
+				{
+					// you hold on to it as he goes down (a player's hand stays on the hilt): the hand kept where it held
+					// it, by the blade's place
+					const Ent w = qc::VR_EH_Blade (p);
+					if (!mt.holding)
+					{
+						mt.holdOff = p->handpos - w->origin;
+						mt.holding = true;
+					}
+					const glm::vec3 at = w->origin + mt.holdOff;
+					Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", at.x, at.y, at.z));
+				}
 				if (mt.hit && onFloor && mt.landed == 0.0f)
+				{
 					mt.landed = (float)mt.frames;
+					// fallstick: the landing's frame: not in his box, whatever his solid (knocked down: a corpse-like
+					// box, the ragdoll's, that grows about you as he lies down: walked through, as a corpse's)
+					mt.landInside = m->health > 0.0f && m->solid != 0.0f && overlaps (p, m);
+					if (tough)
+						Con_Printf ("momentum: live: falltough: landed %.0f units level from him (inside his box %d, solid %g)\n",
+						            qbi::vlen (glm::vec3 (p->origin.x - m->origin.x, p->origin.y - m->origin.y, 0.0f)),
+						            (int)mt.landInside,
+						            m->solid);
+				}
 				if ((mt.landed > 0.0f && mt.frames >= (int)mt.landed + 72) || mt.frames > liveFrames)
 				{
-					const glm::vec3 pmin = p->absmin, pmax = p->absmax, gmin = m->absmin, gmax = m->absmax;
+					const glm::vec3 pmin = p->absmin, gmax = m->absmax;
 					// (inside a live, blocking body; a corpse or its ragdoll, solid 0 or 5, is walked over and through)
 					const bool blocks = m->health > 0.0f && (m->solid == solidBBox || m->solid == solidSlideBox);
-					const bool inside = blocks && pmin.x < gmax.x - 1.0f && pmax.x > gmin.x + 1.0f &&
-					                    pmin.y < gmax.y - 1.0f && pmax.y > gmin.y + 1.0f && pmin.z < gmax.z - 1.0f &&
-					                    pmax.z > gmin.z + 1.0f;
+					const bool inside = (blocks && overlaps (p, m)) || mt.landInside;
 					const glm::vec3 off = p->origin - m->origin;
 					Con_Printf (
-					    "momentum: live: fall: from %.0f over the floor: grunt health %.0f -> %.0f; stuck in him %d; you landed %s: %.0f units "
-					    "level from him, your feet %.0f above his top (solid %g), at %.0f u/s\n",
+					    "momentum: live: %s: from %.0f over the floor: grunt health %.0f -> %.0f; stuck in him %d; you landed %s: %.0f units "
+					    "level from him, your feet %.0f above his top (solid %g, knocked down %g), at %.0f u/s\n",
+					    tough ? "falltough" : "fall",
 					    mt.start.z - mt.gruntHome.z,
 					    mt.health0,
 					    m->health,
@@ -693,16 +779,86 @@ void liveFrame ()
 					    qbi::vlen (glm::vec3 (off.x, off.y, 0.0f)),
 					    pmin.z - gmax.z,
 					    m->solid,
+					    m->vr_knockdown,
 					    qbi::vlen (p->velocity));
+					if (!tough)
+					{
+						check (mt.hit && mt.contact >= Cvar_VariableValue ("vr_embed_stab_speed"),
+						       "fall: falling 300+ units point down onto a grunt: a stab by momentum, fast enough to stick");
+						check (mt.stuck || cutOrKilled (m), "fall: the point embeds in him (or kills him outright)");
+						check (onFloor && !inside && mt.frames <= liveFrames,
+						       "fall: you land sanely: standing, not inside him (alive)");
+						mt.tough = true; // (aimed again: the sword may be left in his corpse)
+						nextCase (Live::FallAim);
+						break;
+					}
 					check (mt.hit && mt.contact >= Cvar_VariableValue ("vr_embed_stab_speed"),
-					       "fall: falling 300+ units point down onto a grunt: a stab by momentum, fast enough to stick");
-					check (mt.stuck || cutOrKilled (m), "fall: the point embeds in him (or kills him outright)");
+					       "falltough: falling point down onto a grunt the stab doesn't kill: a stab by momentum");
+					check (m->health > 0.0f, "falltough: he survives the stab (a tough grunt)");
+					Con_Printf ("momentum: live: falltough: the blade in him %d, your hand on it %d\n",
+					            (int)(bladeIn (m) != G->world),
+					            (int)heldIn (m));
+					check (mt.stuck && bladeIn (m) != G->world,
+					       "falltough: the blade sticks in him and stays in (the embed tried as a hand stab's)");
+					check (heldIn (m), "falltough: your hand keeps hold of it, landed");
 					check (onFloor && !inside && mt.frames <= liveFrames,
-					       "fall: you land sanely: standing, not inside him (alive)");
-					nextCase (Live::Done);
+					       "falltough: you land sanely: standing on or beside him, never inside his box");
+					nextCase (heldIn (m) ? Live::PullOut : Live::Done);
 				}
 			}
 			break;
+		}
+		case Live::PullOut:
+		{
+			// the hand pulled back up off him (from where it holds the hilt): the blade comes out into it
+			const Ent w = bladeIn (m);
+			if (mt.frames == 1)
+			{
+				Cbuf_AddText ("vr_mock_hand_glide 0.05\n"); // (a yank: a knocked-down body on the blade comes along with a slow pull)
+				const glm::vec3 ask = (w != G->world ? w->origin + mt.holdOff : p->handpos) + glm::vec3 (0.0f, 0.0f, pullUp);
+				Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", ask.x, ask.y, ask.z));
+				break;
+			}
+			const bool inHand = p->weapon == widSword;
+			if (w != G->world && mt.frames == pullWalkFrom)
+			{
+				// the arm up as far as it goes (overhead): stepping back off him draws it the rest of the way, as a
+				// player does (vr_embed_test 1's "walking off, it comes out into the hand")
+				glm::vec3 away = p->origin - m->origin;
+				away.z = 0.0f;
+				qc::VR_EM_Walk (p, qbi::vlen (away) > 1.0f ? qbi::normalize (away) : -mt.fwLevel);
+				Con_Printf ("momentum: live: pullout: the arm at its reach, still in: stepping back\n");
+			}
+			if (w != G->world && mt.frames % 12 == 2)
+				Con_Printf (
+				    "momentum: live: pullout: f %d: the hand %.0f %.0f %.0f, the blade %.0f %.0f %.0f, %.1f in (goal %.1f), "
+				    "his middle %.0f over the floor, hands %g\n",
+				    mt.frames,
+				    p->handpos.x,
+				    p->handpos.y,
+				    p->handpos.z,
+				    w->origin.x,
+				    w->origin.y,
+				    w->origin.z,
+				    w->vr_stick_depth + w->vr_stick_slide,
+				    w->vr_stick_goal,
+				    (m->absmin.z + m->absmax.z) * 0.5f - mt.gruntHome.z - p->mins.z,
+				    w->vr_hold_hands);
+			if ((w == G->world && inHand) || mt.frames > pullFrames)
+			{
+				Con_Printf ("momentum: live: pullout: after %d frames: blade %s, the hand holds weapon %g; his health %.0f\n",
+				            mt.frames,
+				            w == G->world ? "out" : "STILL IN",
+				            p->weapon,
+				            m != G->world ? m->health : 0.0f);
+				check (w == G->world && inHand && mt.frames <= pullFrames,
+				       "pullout: pulling the hand back frees the blade into it");
+				Cbuf_AddText ("vr_mock_hand_glide 0\n");
+				qc::VR_EM_Walk (p, glm::vec3 (0.0f));
+				nextCase (Live::Done);
+			}
+			break;
+		}
 		case Live::RopeWait:
 		{
 			glm::vec3 ropeVel (0.0f);

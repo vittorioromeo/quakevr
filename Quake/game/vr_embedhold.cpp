@@ -196,6 +196,62 @@ Ent bladeProp (Ent p, float xHand)
 		return G->world;
 	return qvr::axestick::bladeHow (c.ed ()) > 0 ? c : G->world;
 }
+
+constexpr float flOnGround = 512.0f; // QC FL_ONGROUND
+constexpr float solidNot = 0.0f, solidBsp = 4.0f; // QC SOLID_NOT, SOLID_BSP
+constexpr float fallClearSpare = 1.0f; // units past his box's side you are put
+
+// fallstick (ROUND26 "fallstick"): player `p` falling with a blade stuck in a live monster `h` (a fall's stab, point down
+// onto him) lands beside him, never inside his box: his box is not one you stand on (a stab's stagger knocks him down:
+// a corpse-like ragdoll's box; the holder of a blade in him isn't blocked by him). The frame your feet would go into his
+// box, you are put out of it level, by the shorter way out from his middle (the other way if the world is there); with
+// no room either way you stop on his top. Your velocity down is kept (you land on the floor beside him).
+void fallClear (const Ent p, const Ent h)
+{
+	QCPP_VM ();
+	if (((int)E (p)->flags & (int)flOnGround) != 0 || E (p)->velocity.z >= 0.0f || E (h)->health <= 0.0f ||
+	    E (h)->solid == solidNot || E (h)->solid == solidBsp || !((int)E (h)->flags & (int)G->FL_MONSTER_))
+		return;
+	const glm::vec3 pmin = E (p)->absmin, pmax = E (p)->absmax, hmin = E (h)->absmin, hmax = E (h)->absmax;
+	if (pmin.z + E (p)->velocity.z * G->frametime >= hmax.z || pmax.z <= hmin.z || pmin.x >= hmax.x ||
+	    pmax.x <= hmin.x || pmin.y >= hmax.y || pmax.y <= hmin.y)
+		return;
+	const glm::vec3 o = E (p)->origin, mid = (hmin + hmax) * 0.5f;
+	// the pushes out of his box: either way along x and y, the side your middle is on first, the shorter axis first
+	const float xUp = hmax.x - pmin.x + fallClearSpare, xDown = -(pmax.x - hmin.x + fallClearSpare);
+	const float yUp = hmax.y - pmin.y + fallClearSpare, yDown = -(pmax.y - hmin.y + fallClearSpare);
+	const float px = o.x >= mid.x ? xUp : xDown, qx = o.x >= mid.x ? xDown : xUp;
+	const float py = o.y >= mid.y ? yUp : yDown, qy = o.y >= mid.y ? yDown : yUp;
+	const bool xFirst = qbi::fabs (px) <= qbi::fabs (py);
+	const glm::vec3 ways[4] = {
+	    xFirst ? glm::vec3 (px, 0.0f, 0.0f) : glm::vec3 (0.0f, py, 0.0f),
+	    xFirst ? glm::vec3 (0.0f, py, 0.0f) : glm::vec3 (px, 0.0f, 0.0f),
+	    xFirst ? glm::vec3 (qx, 0.0f, 0.0f) : glm::vec3 (0.0f, qy, 0.0f),
+	    xFirst ? glm::vec3 (0.0f, qy, 0.0f) : glm::vec3 (qx, 0.0f, 0.0f),
+	};
+	for (int i = 0; i < 4; i++)
+	{
+		bi::tracebox (o, E (p)->mins, E (p)->maxs, o + ways[i], 1.0f, p); // (the world's: you start in his box)
+		if (G->trace_fraction >= 1.0f && G->trace_startsolid == 0.0f && G->trace_allsolid == 0.0f)
+		{
+			bi::setorigin (p, o + ways[i]);
+			if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+				bi::dprint (bi::sprintf (Str::engine ("embedhold: falling onto %s with a blade in him: put out of his box "
+				                                      "by %v\n"),
+				                         E (h)->classname.bits (),
+				                         ways[i]));
+			return;
+		}
+	}
+	// no room level: you stop on his top
+	const glm::vec3 top (o.x, o.y, hmax.z - E (p)->mins.z + fallClearSpare);
+	bi::tracebox (top, E (p)->mins, E (p)->maxs, top, 1.0f, p);
+	if (G->trace_startsolid == 0.0f && G->trace_allsolid == 0.0f)
+	{
+		bi::setorigin (p, top);
+		p.set (&qfields::velocity, glm::vec3 (E (p)->velocity.x, E (p)->velocity.y, 0.0f));
+	}
+}
 } // namespace
 
 namespace qc
@@ -2782,11 +2838,12 @@ float VR_Embed_HoldThink ()
 		// return FALSE;
 		return 0.0f;
 	}
+	fallClear (Ent (p), Ent (h)); // fallstick: falling onto him with it, you land beside him
 	// VR_Embed_HandFrame(e, p, cVR_OffHand);
 	qc::VR_Embed_HandFrame (Ent (e), Ent (p), G->cVR_OffHand);
 	// VR_Embed_HandFrame(e, p, cVR_MainHand);
 	qc::VR_Embed_HandFrame (Ent (e), Ent (p), G->TRUE_);
-	// float letgo = max(0, cvar_hget(cvarh_vr_embed_arm_letgo)) + VR_Embed_FireMargin(e);
+	// float letgo =max(0, cvar_hget(cvarh_vr_embed_arm_letgo)) + VR_Embed_FireMargin(e);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_arm_letgo);
 	t0 = qbi::max_ (0.0f, F (OFS_RETURN));
 	letgo = t0 + qc::VR_Embed_FireMargin (Ent (e));
