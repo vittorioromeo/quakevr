@@ -13,17 +13,34 @@
 namespace za::priv
 {
 ////////////////////////////////////////////////////////////
+// Under `-ffinite-math-only`, Clang turns the exponent test below into a floating-point class test and folds it
+// to `true`. An empty asm statement hides where the bits come from, which keeps the test.
+template <typename T>
+[[nodiscard, gnu::always_inline]] inline constexpr T opaqueBits(T bits) noexcept
+{
+#if __FINITE_MATH_ONLY__ && (defined(__GNUC__) || defined(__clang__))
+    if !consteval
+    {
+        __asm__("" : "+r"(bits));
+    }
+#endif
+
+    return bits;
+}
+
+
+////////////////////////////////////////////////////////////
 [[nodiscard, gnu::always_inline, gnu::const]] inline constexpr bool isFiniteBits(const float x) noexcept
 {
     // Finite unless every exponent bit is set (an infinity or a NaN)
-    return (ZA_BIT_CAST(U32, x) & 0x7F80'0000u) != 0x7F80'0000u;
+    return (opaqueBits(ZA_BIT_CAST(U32, x)) & 0x7F'80'00'00u) != 0x7F'80'00'00u;
 }
 
 
 ////////////////////////////////////////////////////////////
 [[nodiscard, gnu::always_inline, gnu::const]] inline constexpr bool isFiniteBits(const double x) noexcept
 {
-    return (ZA_BIT_CAST(U64, x) & 0x7FF0'0000'0000'0000ull) != 0x7FF0'0000'0000'0000ull;
+    return (opaqueBits(ZA_BIT_CAST(U64, x)) & 0x7F'F0'00'00'00'00'00'00ull) != 0x7F'F0'00'00'00'00'00'00ull;
 }
 
 } // namespace za::priv

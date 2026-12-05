@@ -65,6 +65,32 @@ public:
     static void setIdleHook(void (*hook)(), int idleMilliseconds) noexcept;
 
     ////////////////////////////////////////////////////////////
+    /// \brief How long a worker that runs out of tasks keeps polling for
+    ///        one before it sleeps, and how many workers of a pool may poll
+    ///        at once (default: `defaultWorkerSpinMicroseconds`,
+    ///        `defaultMaxSpinningWorkers`)
+    ///
+    /// Waking a sleeping worker takes tens to hundreds of microseconds, so
+    /// polling workers take tasks posted shortly after they ran out (e.g.
+    /// the next `za::parallelFor` of a frame, or a task posted every few
+    /// tens of microseconds) far sooner, at the cost of a busy core each
+    /// meanwhile. The window starts after the queue's own brief spin (a few
+    /// microseconds), which every worker does. Either value `<= 0`: no worker
+    /// polls longer than that. Applies to every pool, from each worker's next
+    /// wait on.
+    ///
+    /// Where the OS semaphore hands a signal straight to a blocked thread
+    /// (Windows, macOS), a poller only wins the race for a task while no
+    /// other worker of its pool is asleep; otherwise it just polls until
+    /// its window ends.
+    ///
+    ////////////////////////////////////////////////////////////
+    static void setWorkerSpin(int microseconds, int maxSpinningWorkers) noexcept;
+
+    static constexpr int defaultWorkerSpinMicroseconds = 50; //!< See `setWorkerSpin`
+    static constexpr int defaultMaxSpinningWorkers     = 2;  //!< See `setWorkerSpin`
+
+    ////////////////////////////////////////////////////////////
     /// \brief Run all pending tasks, then stop and join all workers
     ///
     /// Tasks still running may keep posting tasks (e.g. through

@@ -40,7 +40,7 @@ template <typename T, decltype(sizeof(int)) BufferSize, decltype(sizeof(int)) Al
 class InPlacePImpl
 {
 private:
-    alignas(Alignment) char m_buffer[BufferSize]; //!< Raw aligned storage for the implementation type
+    alignas(Alignment) unsigned char m_buffer[BufferSize]; //!< Raw aligned storage for the implementation type
 
 public:
     ////////////////////////////////////////////////////////////
@@ -89,12 +89,14 @@ public:
     /// Statically asserts that the buffer is large enough and aligned
     /// suitably for `T`. Disabled for a single `InPlacePImpl` argument, so
     /// that it does not hijack copy construction from a non-const lvalue.
+    /// Implicit without arguments, so that classes with an `InPlacePImpl`
+    /// member can be value-initialized with `{}`.
     ///
     ////////////////////////////////////////////////////////////
     template <typename... Args>
         requires(!(sizeof...(Args) == 1 && (... && isSame<RemoveCVRefIndirect<Args>, InPlacePImpl>)))
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
-    [[nodiscard, gnu::always_inline]] explicit InPlacePImpl(Args&&... args)
+    [[nodiscard, gnu::always_inline]] explicit(sizeof...(Args) > 0) InPlacePImpl(Args&&... args)
     {
         static_assert(sizeof(T) <= BufferSize);
         static_assert(alignof(T) <= Alignment);

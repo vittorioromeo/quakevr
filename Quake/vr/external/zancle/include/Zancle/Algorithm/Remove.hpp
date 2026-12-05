@@ -24,7 +24,7 @@ namespace za
 template <typename ForwardIt, typename Predicate>
 [[nodiscard, gnu::always_inline]] inline constexpr ForwardIt removeIf(ForwardIt first, const ForwardIt last, Predicate&& predicate)
 {
-    first = findIf(first, last, predicate);
+    first = ::za::findIf(first, last, predicate);
 
     if (first != last)
         for (ForwardIt i = first; ++i != last;)

@@ -28,7 +28,7 @@ template <typename Vector, typename Predicate>
     requires requires(Vector& vector) { vector.data(); }
 [[gnu::always_inline]] inline constexpr SizeT vectorEraseIf(Vector& vector, Predicate&& predicate)
 {
-    const auto it       = removeIf(vector.begin(), vector.end(), predicate);
+    const auto it       = ::za::removeIf(vector.begin(), vector.end(), predicate);
     const auto nRemoved = static_cast<SizeT>(vector.end() - it);
 
     vector.erase(it, vector.end());

@@ -11,6 +11,7 @@
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/InitializerList.hpp"
 #include "Zancle/Base/LifetimeAttributes.hpp"
+#include "Zancle/Base/Memmove.hpp"
 #include "Zancle/Base/PlacementNew.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -18,6 +19,7 @@
 
 #include "Zancle/Trait/EnableTrivialRelocation.hpp"
 #include "Zancle/Trait/IsTriviallyDestructible.hpp"
+#include "Zancle/Trait/IsTriviallyRelocatable.hpp"
 
 
 namespace za
@@ -39,7 +41,9 @@ namespace za
 ///   Constructors and assignments allocate exactly.
 /// - Growing operations construct the new elements before releasing the
 ///   old storage, so their arguments may reference existing elements
-///   (e.g. `v.pushBack(v[0])`, `v.emplaceBackRange(v.data(), v.size())`).
+///   (e.g. `v.pushBack(v[0])`, `v.resize(n, v[0])`,
+///   `v.emplaceBackRange(v.data(), v.size())`).
+/// - Element counts too large to store abort the program in all builds.
 /// - `Vector` is itself trivially relocatable.
 /// - Trivially relocatable element types are moved with `memcpy` rather
 ///   than per-element move constructors.
@@ -285,26 +289,22 @@ public:
     /// When growing, new elements are constructed from `args...` (intentionally
     /// not perfect-forwarded, so the same args can be reused for every new
     /// element). When shrinking, trailing elements are destroyed; capacity is
-    /// unchanged.
-    ///
-    /// \warning When growing, `args...` must not reference an element of
-    ///          `*this`: the growth reallocates and frees the current
-    ///          buffer before constructing the new elements, so such a
-    ///          reference would dangle (e.g. `v.resize(v.size() * 2, v[0])`
-    ///          is undefined). Debug-asserted.
+    /// unchanged. `args...` may reference elements of `*this` (e.g.
+    /// `v.resize(v.size() * 2, v[0])`).
     ///
     ////////////////////////////////////////////////////////////
     [[gnu::always_inline]] void resize(const SizeT newSize, auto&&... args)
     {
+        if (newSize > capacity()) [[unlikely]]
+        {
+            growAndResize(newSize, args...);
+            return;
+        }
+
         const auto oldSize = size();
 
         if (newSize > oldSize)
         {
-            // See \warning above: fill args must not alias existing elements.
-            ZA_ASSERT((priv::VectorUtils::isOutsideStorage(m_data, m_endSize, &args) && ...));
-
-            reserve(newSize);
-
             for (auto* p = m_data + oldSize; p != m_data + newSize; ++p)
                 ZA_PLACEMENT_NEW(p) TItem(args...); // intentionally not forwarding
         }
@@ -369,8 +369,10 @@ public:
     ////////////////////////////////////////////////////////////
     /// \brief Insert copies of `[first, last)` before `pos`; invalidates iterators on growth
     ///
-    /// `[first, last)` may be a subrange of `*this`. Costs `O(size() - index + count)`
-    /// element swaps: the copies are appended, then rotated into place.
+    /// `[first, last)` may be a subrange of `*this`. On growth, and for trivially
+    /// relocatable elements copied from outside `*this`, the tail is moved once and
+    /// the copies are constructed in place. Otherwise the copies are appended, then
+    /// rotated into place with `O(size() - index + count)` element swaps.
     ///
     /// \return Iterator to the first inserted element (`pos` if the range is empty)
     ///
@@ -380,17 +382,44 @@ public:
         ZA_ASSERT(pos >= begin() && pos <= end());
         ZA_ASSERT(first <= last);
 
-        const auto index   = static_cast<SizeT>(pos - m_data);
+        const auto index = static_cast<SizeT>(pos - m_data);
+        const auto count = static_cast<SizeT>(last - first);
+
+        if (count > capacity() - size()) [[unlikely]] // cannot wrap around, unlike `size() + count > capacity()`
+        {
+            growAndInsert(index, first, count);
+            return m_data + index;
+        }
+
+        TItem* const hole = m_data + index;
+
+        if (count == 0u)
+            return hole;
+
+        if constexpr (ZA_IS_TRIVIALLY_RELOCATABLE(TItem))
+        {
+            if (priv::VectorUtils::isOutsideStorage(m_data, m_endSize, first)) [[likely]]
+            {
+                TItem* const newEndSize = m_endSize + count;
+                ZA_MEMMOVE(static_cast<void*>(hole + count), hole, static_cast<SizeT>(m_endSize - hole) * sizeof(TItem));
+
+                m_endSize = hole; // the hole is not destroyed if a copy constructor throws
+                priv::VectorUtils::copyRange(hole, first, last);
+                m_endSize = newEndSize;
+
+                return hole;
+            }
+        }
+
+        // Source inside `*this`, or not trivially relocatable: append, then rotate into place by three reversals
         const auto oldSize = size();
+        unsafeEmplaceBackRange(first, count);
 
-        emplaceBackRange(first, static_cast<SizeT>(last - first)); // handles `[first, last)` inside `*this`
-
-        // Rotate `[index, oldSize)` and the appended elements, by three reversals
-        reverseRange(m_data + index, m_data + oldSize);
+        reverseRange(hole, m_data + oldSize);
         reverseRange(m_data + oldSize, m_endSize);
-        reverseRange(m_data + index, m_endSize);
+        reverseRange(hole, m_endSize);
 
-        return m_data + index;
+        return hole;
     }
 
 
@@ -544,7 +573,10 @@ public:
     ////////////////////////////////////////////////////////////
     [[gnu::always_inline, gnu::flatten]] TItem*& reserveMore(const SizeT n)
     {
-        return reserve(size() + n);
+        if (n > capacity() - size()) [[unlikely]] // cannot wrap around, unlike `size() + n > capacity()`
+            reserveImpl(priv::VectorUtils::checkedSizeSum(size(), n));
+
+        return m_endSize;
     }
 
 

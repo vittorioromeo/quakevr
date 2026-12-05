@@ -151,10 +151,10 @@
 
 ////////////////////////////////////////////////////////////
 // Portable import / export macro for the aggregate `zancle-system` library
-// (i.e. all utility modules: Base, Trait, Math, Diagnostic, Vocabulary,
+// (i.e. all utility modules: Base, Trait, Math, Vocabulary, Random,
 // Container, Algorithm, String, Geometry, Chrono, Concurrency, Fmt, IO,
-// Scn, Err, Lifetime, Mixin). Defined here in Config.hpp so callers don't
-// need to pull in a per-module Export.hpp.
+// Reflection, Scn, Err, Lifetime, Mixin). Defined here in Config.hpp so
+// callers don't need to pull in a per-module Export.hpp.
 ////////////////////////////////////////////////////////////
 #if defined(ZA_SYSTEM_EXPORTS)
     #define ZA_SYSTEM_API ZA_API_EXPORT

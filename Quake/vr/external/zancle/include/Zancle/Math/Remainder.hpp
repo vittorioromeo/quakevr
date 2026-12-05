@@ -55,7 +55,10 @@ namespace za
 {
     ZA_ASSERT_AND_ASSUME(b > 0.f);
 
-    return a - static_cast<float>(static_cast<int>(a / b)) * b;
+    const float quotient = a / b;
+    ZA_ASSERT(quotient >= -0x1p31f && quotient < 0x1p31f); // also fails for NaN
+
+    return a - static_cast<float>(static_cast<int>(quotient)) * b;
 }
 
 
@@ -73,7 +76,10 @@ namespace za
 {
     ZA_ASSERT_AND_ASSUME(b > 0.f);
 
-    const auto val = a - static_cast<float>(static_cast<int>(a / b)) * b;
+    const float quotient = a / b;
+    ZA_ASSERT(quotient >= -0x1p31f && quotient < 0x1p31f); // also fails for NaN
+
+    const auto val = a - static_cast<float>(static_cast<int>(quotient)) * b;
 
     // Arithmetic rather than a ternary, so that it compiles to branchless code (the sign of `val`
     // is unpredictable, and a mispredicted branch costs far more than the multiplication)

@@ -10,7 +10,8 @@ namespace za
 ///
 ////////////////////////////////////////////////////////////
 template <typename T, typename U = T>
-[[nodiscard, gnu::always_inline]] inline constexpr T exchange(T& obj, U&& newVal)
+[[nodiscard, gnu::always_inline]] inline constexpr T exchange(T& obj, U&& newVal) noexcept(
+    noexcept(T(static_cast<T&&>(obj))) && noexcept(obj = static_cast<U&&>(newVal)))
 {
     T oldVal = static_cast<T&&>(obj);    // (move)
     obj      = static_cast<U&&>(newVal); // (forward)

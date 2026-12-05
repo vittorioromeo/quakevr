@@ -436,6 +436,20 @@ public:
 		return true;
 	}
 
+	// Zancle: like `wait_dequeue_timed`, but polls for an element while `keepPolling()` returns
+	// true before blocking (see `LightweightSemaphore::wait(timeout_usecs, keepPolling)`).
+	template<typename U, typename KeepPolling>
+	inline bool wait_dequeue_polling(consumer_token_t& token, U& item, std::int64_t timeout_usecs, KeepPolling&& keepPolling)
+	{
+		if (!sema->wait(timeout_usecs, keepPolling)) {
+			return false;
+		}
+		while (!inner.try_dequeue(token, item)) {
+			continue;
+		}
+		return true;
+	}
+
     // Blocks the current thread until either there's something to dequeue
 	// or the timeout expires. Returns false without setting `item` if the
     // timeout expires, otherwise assigns to `item` and returns true.

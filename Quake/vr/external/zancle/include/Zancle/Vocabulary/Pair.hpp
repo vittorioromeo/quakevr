@@ -39,14 +39,14 @@ struct [[nodiscard]] Pair
     /// \brief Member-wise equality comparison
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] constexpr bool operator==(const Pair& rhs) const = default;
+    [[nodiscard, gnu::always_inline]] constexpr bool operator==(const Pair& rhs) const = default;
 
 
     ////////////////////////////////////////////////////////////
     /// \brief Lexicographic ordering: by `first`, then by `second`
     ///
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] constexpr bool operator<(const Pair& rhs) const
+    [[nodiscard, gnu::always_inline]] constexpr bool operator<(const Pair& rhs) const
     {
         return first < rhs.first || (!(rhs.first < first) && second < rhs.second);
     }
@@ -89,7 +89,6 @@ Pair(A, B) -> Pair<A, B>;
 template <typename A, typename B>
 [[nodiscard, gnu::always_inline]] constexpr auto makePair(A&& a, B&& b)
 {
-    // `Decay` in the body: GCC rejects built-in traits in function signatures
     return Pair<Decay<A>, Decay<B>>{ZA_FORWARD(a), ZA_FORWARD(b)};
 }
 

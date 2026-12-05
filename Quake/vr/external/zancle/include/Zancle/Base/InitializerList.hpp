@@ -43,34 +43,37 @@ public:
 
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline]] constexpr initializer_list(const T* b, const size_type s) noexcept :
-        m_begin(b),
-        m_size(s)
+        _M_array(b),
+        _M_len(s)
     {
     }
 
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline, gnu::pure]] constexpr const T* begin() const noexcept
     {
-        return m_begin;
+        return _M_array;
     }
 
 
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline, gnu::pure]] constexpr const T* end() const noexcept
     {
-        return m_begin + m_size;
+        return _M_array + _M_len;
     }
 
 
     ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline, gnu::pure]] constexpr size_type size() const noexcept
     {
-        return m_size;
+        return _M_len;
     }
 
 private:
-    const T*  m_begin = nullptr;
-    size_type m_size  = 0u;
+    // Named as in libstdc++: GCC's LTO ODR check compares field names with its definition
+    // NOLINTBEGIN(readability-identifier-naming, bugprone-reserved-identifier)
+    const T*  _M_array = nullptr;
+    size_type _M_len   = 0u;
+    // NOLINTEND(readability-identifier-naming, bugprone-reserved-identifier)
 };
 
 

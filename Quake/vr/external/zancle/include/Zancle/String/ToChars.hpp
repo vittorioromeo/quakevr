@@ -6,14 +6,13 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include "Zancle/String/Priv/PowersOf10.hpp"
+
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Base/Clzll.hpp"
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Base/IsInf.hpp"
-#include "Zancle/Base/IsNan.hpp"
 #include "Zancle/Base/MulWide.hpp"
-#include "Zancle/Base/Signbit.hpp"
 
 #include "Zancle/Trait/IsFloatingPoint.hpp"
 #include "Zancle/Trait/IsIntegral.hpp"
@@ -24,25 +23,6 @@
 
 namespace za::priv
 {
-////////////////////////////////////////////////////////////
-/// \brief Precomputed powers of 10 (supports up to 10 decimal places)
-///
-////////////////////////////////////////////////////////////
-inline constexpr const long long powersOf10[] = {
-    1ll,
-    10ll,
-    100ll,
-    1000ll,
-    10'000ll,
-    100'000ll,
-    1'000'000ll,
-    10'000'000ll,
-    100'000'000ll,
-    1'000'000'000ll,
-    10'000'000'000ll,
-};
-
-
 ////////////////////////////////////////////////////////////
 /// \brief 200-byte ASCII table: bytes `[2*N .. 2*N+1]` hold the two-digit
 /// representation of `N` for `0 <= N < 100` (e.g. index 7 -> `"07"`)
@@ -72,38 +52,6 @@ inline constexpr unsigned char decimalDigitsFromTopBit[64] =
 
 
 ////////////////////////////////////////////////////////////
-/// \brief Smallest values requiring a given decimal digit count
-///
-/// `decimalThreshold[t] == 10^(t-1)` is the smallest `t`-digit number, used to
-/// correct the over-estimate from `decimalDigitsFromTopBit`. Indices `0` and `1`
-/// are `0` so the correction is a no-op for the single-digit / zero case.
-///
-////////////////////////////////////////////////////////////
-inline constexpr unsigned long long decimalThreshold[21] =
-    {0ull,
-     0ull,
-     10ull,
-     100ull,
-     1000ull,
-     10'000ull,
-     100'000ull,
-     1'000'000ull,
-     10'000'000ull,
-     100'000'000ull,
-     1'000'000'000ull,
-     10'000'000'000ull,
-     100'000'000'000ull,
-     1'000'000'000'000ull,
-     10'000'000'000'000ull,
-     100'000'000'000'000ull,
-     1'000'000'000'000'000ull,
-     10'000'000'000'000'000ull,
-     100'000'000'000'000'000ull,
-     1'000'000'000'000'000'000ull,
-     10'000'000'000'000'000'000ull};
-
-
-////////////////////////////////////////////////////////////
 /// \brief Number of decimal digits needed to represent `value`
 ///
 /// Branchless: one count-leading-zeros to find the top set bit, a table lookup
@@ -118,15 +66,15 @@ template <typename T>
     static_assert(sizeof(T) <= sizeof(unsigned long long), "128-bit integers are not supported");
 
     // Widen to 64-bit so a single `clzll`-based path covers every unsigned width.
-    const unsigned long long n = x;
+    // `| 1ull` keeps `clzll` defined (`__builtin_clzll(0)` is UB) and never changes
+    // the digit count, as every power of ten above `1` is even.
+    const unsigned long long n = static_cast<unsigned long long>(x) | 1ull;
 
-    // `n | 1ull` keeps the operand nonzero: `__builtin_clzll(0)` is UB and the
-    // `0` and `1` cases share digit count `1`, so the `| 1` is load-bearing.
-    const int t = decimalDigitsFromTopBit[63 - ZA_CLZLL(n | 1ull)];
+    const int t = decimalDigitsFromTopBit[63 - ZA_CLZLL(n)];
 
     // Subtract one when the estimate over-counts (i.e. `n` is below the smallest
-    // `t`-digit value); `decimalThreshold[1] == 0` makes this a no-op for `t == 1`.
-    return t - (n < decimalThreshold[t]);
+    // `t`-digit value, `10^(t-1)`); never for `t == 1`, as `n >= 1 == 10^0`.
+    return t - (n < powersOf10[t - 1]);
 }
 
 
@@ -378,11 +326,11 @@ template <typename T>
 ///
 /// `long double` values are formatted through `double`.
 ///
+/// The sign, NaN and infinities are read from the bit pattern, so they are
+/// also handled under `-ffast-math` (which implies `-ffinite-math-only` and
+/// `-fno-signed-zeros`).
+///
 /// \pre `precision >= 0 && precision <= 10` (otherwise `nullptr` is returned).
-/// \pre `value` is finite when compiled with `-ffinite-math-only` (or
-///      `-ffast-math`, which implies it). Under that flag the compiler may
-///      legally fold `__builtin_isnan` / `__builtin_isinf` to `false`, so
-///      NaN/inf inputs would silently produce garbage output.
 ///
 /// \return Pointer one past the last written character, or `nullptr` if the
 ///         buffer is too small or `precision` is out of range.
@@ -393,7 +341,7 @@ template <typename T>
 {
     ZA_ASSERT(precision >= 0 && precision <= 10);
 
-    if (precision < 0 || precision > 10) [[unlikely]] // `powersOf10` bounds, also in release builds
+    if (precision < 0 || precision > 10) [[unlikely]] // the documented range, also in release builds
         return nullptr;
 
     // Format narrow floats as `double`: `float`'s 24-bit mantissa fits losslessly into `double`'s
@@ -406,10 +354,25 @@ template <typename T>
     {
         char* p = first;
 
-#if !__FINITE_MATH_ONLY__
-        // NaN: emit "nan" with no sign. Under `-ffinite-math-only`, this branch folds
-        // to dead code: passing NaN under that flag is out of contract (see above).
-        if (ZA_ISNAN(value)) [[unlikely]]
+        // Not `ZA_ISNAN` / `ZA_ISINF`: `-ffinite-math-only` lets the compiler fold those to `false`.
+        constexpr U64 exponentMask = 0x7F'F0'00'00'00'00'00'00ull;
+        constexpr U64 mantissaMask = 0x00'0F'FF'FF'FF'FF'FF'FFull;
+
+        U64 bits = ZA_BIT_CAST(U64, value);
+
+#if __FINITE_MATH_ONLY__
+        // Clang still recognizes the bit checks below as a NaN test and folds it: hide the bits.
+        if !consteval
+        {
+            const volatile U64 opaqueBits = bits;
+            bits                          = opaqueBits;
+        }
+#endif
+
+        const bool isNanOrInf = (bits & exponentMask) == exponentMask;
+
+        // NaN: emit "nan" with no sign.
+        if (isNanOrInf && (bits & mantissaMask) != 0u) [[unlikely]]
         {
             if (last - p < 3)
                 return nullptr;
@@ -419,10 +382,10 @@ template <typename T>
             *p++ = 'n';
             return p;
         }
-#endif
 
-        // Sign via signbit so `-0.0` keeps its sign (matches `std::to_chars`).
-        if (ZA_SIGNBIT(value))
+        // Sign from the bits so `-0.0` keeps its sign (matches `std::to_chars`), also under
+        // `-fno-signed-zeros`, where GCC folds `ZA_SIGNBIT(value)` to `value < 0`.
+        if ((bits >> 63) != 0u)
         {
             if (p >= last)
                 return nullptr;
@@ -431,9 +394,8 @@ template <typename T>
             value = -value;
         }
 
-#if !__FINITE_MATH_ONLY__
         // Infinity: emit "inf" after any sign already written.
-        if (ZA_ISINF(value)) [[unlikely]]
+        if (isNanOrInf) [[unlikely]]
         {
             if (last - p < 3)
                 return nullptr;
@@ -443,7 +405,6 @@ template <typename T>
             *p++ = 'f';
             return p;
         }
-#endif
 
         // From `2^53` onwards, doubles are integers (possibly beyond 64 bits): no fractional digits
         constexpr double twoTo53 = 9'007'199'254'740'992.0;
@@ -461,7 +422,7 @@ template <typename T>
             auto         intPart  = static_cast<unsigned long long>(value); // truncates: `value < 2^53`
             const double fraction = value - static_cast<double>(intPart);   // exact
 
-            const auto multiplier = static_cast<unsigned long long>(priv::powersOf10[precision]);
+            const auto multiplier = priv::powersOf10[precision];
             fracDigits            = priv::roundScaledFraction(fraction, multiplier, (intPart & 1u) != 0u);
 
             // Rounding up to the next integer (e.g. 0.9999999 at precision 6, or 2.5 -> 3 at precision 0)

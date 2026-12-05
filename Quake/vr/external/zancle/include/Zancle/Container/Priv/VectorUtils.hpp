@@ -10,6 +10,7 @@
 
 #include "Zancle/Math/MinMaxMacros.hpp"
 
+#include "Zancle/Base/Abort.hpp"
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/AssertAndAssume.hpp"
 #include "Zancle/Base/FwdStdAlignedNewDelete.hpp"
@@ -99,6 +100,35 @@ template <typename T>
 
 
 ////////////////////////////////////////////////////////////
+/// \brief Called when a requested element count cannot be stored (e.g. its size in bytes wraps around)
+///
+/// Reports an assertion failure in debug builds, and aborts in all builds.
+///
+////////////////////////////////////////////////////////////
+[[noreturn, gnu::cold, gnu::noinline]] inline void sizeOverflow() noexcept
+{
+#ifdef ZA_DEBUG
+    priv::assertFailure("container size overflow", __FILE__, __LINE__);
+#else
+    za::abort();
+#endif
+}
+
+
+////////////////////////////////////////////////////////////
+/// \brief `size + count`, aborting (see `sizeOverflow`) if the sum wraps around
+///
+////////////////////////////////////////////////////////////
+[[nodiscard, gnu::always_inline]] inline constexpr SizeT checkedSizeSum(const SizeT size, const SizeT count) noexcept
+{
+    if (count > SizeT(-1) - size) [[unlikely]]
+        sizeOverflow();
+
+    return size + count;
+}
+
+
+////////////////////////////////////////////////////////////
 /// \brief Capacity to grow to when adding elements requires at least `minCapacity` slots
 ///
 /// Geometric (x1.5) growth, floored at 4 so that growing from a tiny
@@ -121,11 +151,14 @@ template <typename T>
 /// common case avoids the aligned allocation path (and allocation hooks
 /// that only replace the plain `operator new` see the allocation).
 ///
+/// Aborts (see `sizeOverflow`) if the size in bytes wraps around.
+///
 ////////////////////////////////////////////////////////////
 template <typename T>
 [[nodiscard, gnu::always_inline]] inline T* allocate(const SizeT capacity)
 {
-    ZA_ASSERT(capacity <= SizeT(-1) / sizeof(T) && "allocation size overflow");
+    if (capacity > SizeT(-1) / sizeof(T)) [[unlikely]]
+        sizeOverflow();
 
     if (capacity == 0u)
         return nullptr;
@@ -286,8 +319,8 @@ template <typename T>
 /// \brief `true` iff `p` lies outside the storage range `[begin, end)`
 ///
 /// Used to detect arguments that alias an element of the container
-/// being modified (e.g. debug assertions in `resize`, or to pick a
-/// safe path in `assignRange` and the copy/move assignments).
+/// being modified (e.g. the `reEmplace*` debug assertion, or to pick a
+/// safe path in `assignRange`, `insert` and the copy/move assignments).
 ///
 ////////////////////////////////////////////////////////////
 template <typename T, typename U>
@@ -439,7 +472,7 @@ template <typename T, typename U>
     /* Append copies of the `count` elements starting at `ptr`, which may point into `*this` (handled on growth) */                 \
     [[gnu::always_inline]] constexpr void emplaceBackRange(const TItem* const ptr, const SizeT count)                               \
     {                                                                                                                               \
-        if (size() + count > capacity()) [[unlikely]]                                                                               \
+        if (count > capacity() - size()) [[unlikely]] /* cannot wrap around, unlike `size() + count > capacity()` */                \
             return growAndEmplaceBackRange(ptr, count);                                                                             \
                                                                                                                                     \
         unsafeEmplaceBackRange(ptr, count);                                                                                         \
@@ -559,16 +592,39 @@ private:                                                                        
         adoptGrownStorage(newData, newCapacity, oldSize, sizeof...(items));                                       \
     }                                                                                                             \
                                                                                                                   \
-    [[gnu::cold, gnu::noinline]] void growAndEmplaceBackRange(const TItem* const ptr, const SizeT count)          \
+    /* Same capacity as `reserve(newSize)`; constructs the new elements before the old storage is freed */        \
+    template <typename... Ts>                                                                                     \
+    [[gnu::cold, gnu::noinline]] void growAndResize(const SizeT newSize, Ts&&... args)                            \
     {                                                                                                             \
-        ZA_ASSERT(count > 0u && ptr != nullptr); /* only called when growing, i.e. when appending something */    \
+        const SizeT  oldSize         = size();                                                                    \
+        const SizeT  currentCapacity = capacity();                                                                \
+        const SizeT  newCapacity     = ZA_MAX(newSize, currentCapacity + (currentCapacity / 2u));                 \
+        TItem* const newData         = priv::VectorUtils::allocate<TItem>(newCapacity);                           \
+        ZA_ASSERT_AND_ASSUME(newData != nullptr);                                                                 \
                                                                                                                   \
-        const SizeT  oldSize     = size();                                                                        \
-        const SizeT  newCapacity = priv::VectorUtils::grownCapacity(capacity(), oldSize + count);                 \
+        for (TItem* p = newData + oldSize; p != newData + newSize; ++p)                                           \
+            ZA_PLACEMENT_NEW(p) TItem(args...); /* intentionally not forwarding */                                \
+                                                                                                                  \
+        adoptGrownStorage(newData, newCapacity, oldSize, newSize - oldSize);                                      \
+    }                                                                                                             \
+                                                                                                                  \
+    /* Grow, copying the `count` elements at `ptr` (which may point into `*this`) into a gap at `index` */        \
+    [[gnu::cold, gnu::noinline]] void growAndInsert(const SizeT index, const TItem* const ptr, const SizeT count) \
+    {                                                                                                             \
+        ZA_ASSERT(index <= size());                                                                               \
+        ZA_ASSERT(count > 0u && ptr != nullptr); /* only called when growing, i.e. when inserting something */    \
+                                                                                                                  \
+        const SizeT  minCapacity = priv::VectorUtils::checkedSizeSum(size(), count);                              \
+        const SizeT  newCapacity = priv::VectorUtils::grownCapacity(capacity(), minCapacity);                     \
         TItem* const newData     = priv::VectorUtils::allocate<TItem>(newCapacity);                               \
                                                                                                                   \
-        priv::VectorUtils::copyRange(newData + oldSize, ptr, ptr + count);                                        \
-        adoptGrownStorage(newData, newCapacity, oldSize, count);                                                  \
+        priv::VectorUtils::copyRange(newData + index, ptr, ptr + count); /* the old storage is still alive */     \
+        adoptGrownStorage(newData, newCapacity, index, count);                                                    \
+    }                                                                                                             \
+                                                                                                                  \
+    [[gnu::always_inline]] void growAndEmplaceBackRange(const TItem* const ptr, const SizeT count)                \
+    {                                                                                                             \
+        growAndInsert(size(), ptr, count);                                                                        \
     }                                                                                                             \
                                                                                                                   \
     static_assert(true)

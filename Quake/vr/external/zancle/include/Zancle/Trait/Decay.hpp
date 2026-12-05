@@ -14,6 +14,17 @@
     ////////////////////////////////////////////////////////////
     #define ZA_DECAY(...) __decay(__VA_ARGS__)
 
+namespace za::priv
+{
+////////////////////////////////////////////////////////////
+template <typename T>
+struct DecayImpl
+{
+    using type = ZA_DECAY(T);
+};
+
+} // namespace za::priv
+
 #else
 
 ////////////////////////////////////////////////////////////
@@ -86,6 +97,10 @@ namespace za
 {
 ////////////////////////////////////////////////////////////
 template <typename T>
+#if defined(__GNUC__) && !defined(__clang__) // GCC rejects builtin traits in function signatures
+using Decay = typename priv::DecayImpl<T>::type;
+#else
 using Decay = ZA_DECAY(T);
+#endif
 
 } // namespace za
