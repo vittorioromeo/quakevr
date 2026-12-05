@@ -1281,6 +1281,13 @@ bool learnLine(const qmodel_t* model, float handX, float muzzleX)
         // second hand, no ironsight; his 2026-11-11 note on the centurion's plasma gun.)
         return false;
     }
+    if (x1 < model->mins[0] || x0 > model->maxs[0])
+    {
+        // (Nor with the hand and the muzzle wholly off the gun's own length: the gun drawn elsewhere than they are, a
+        // grab's catch flying it to the hand. flamezoom, his note 2026-12-05: a line given up on there left the
+        // flamethrower without one for the session.)
+        return false;
+    }
     learnTried[name] = true;
     for (const char* m : melee)
     {

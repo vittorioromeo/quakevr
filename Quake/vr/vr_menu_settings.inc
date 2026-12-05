@@ -908,6 +908,12 @@ int aaRowsState()
         toggle("Parallax Mapping", "vr_parallax")
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
         grassRow(),
+        // (grassshade2, his words 2026-12-05: "Dynamic grass shadow toggle should go in the normal graphics settings";
+        // its radius, blades and lights cap: Debug > Tunables > Grass)
+        cycle("Grass Shadows", vr_grass_shadows, {{0.f, "Off"}, {1.f, "Flashlight"}, {2.f, "All Lights"}})
+            .help("The grass near a light casts its shadow onto the floor, other blades and monsters. Flashlight: your "
+                  "flashlight's only. All Lights (experimental): rockets, explosions and every other light that casts "
+                  "shadows too, the few nearest you. Costs GPU: an extra pass of the grass for each light."),
         row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }

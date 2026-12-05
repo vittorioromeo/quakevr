@@ -23,6 +23,7 @@
 #include "Zancle/String/String.hpp"
 
 #include <glm/geometric.hpp>
+#include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -184,33 +185,45 @@ struct alignas(16) GrassUbo
 };
 static_assert(MAX_LIGHTSTYLES % 4 == 0, "GrassUbo packs the light styles 4 a vec4");
 
-// grassshade: the flashlight's grass shadow pass's last frame (vr_grass_info)
+// grassshade: the grass shadow passes' last frame (vr_grass_info; grassshade2: every light's tiles summed)
 struct ShadowPass
 {
     int      frame{-1};
-    unsigned blades{0}; // sent (those past the reach dropped in the shader)
+    unsigned blades{0}; // sent (those past the reach dropped in the shader), the frame's tiles summed
     int      chunks{0};
+    int      lights{0}; // lights with grass in their tiles that frame
+    int      tiles{0};  // tiles drawn (a spot light's one, a point light's cube faces)
     unsigned passes{0}; // since the start
+    // (the grass's uniform block, uploaded once a frame for every tile)
+    int     uboFrame{-1};
+    GLuint  uboBuf{0};
+    GLbyte* uboOfs{nullptr};
 };
-ShadowPass shadowPass; // seat-shared: the one flashlight shadow (yours)
+ShadowPass shadowPass; // seat-shared: the one shadow atlas of the one GL context
 
-// vr_grass_shadow_bench [frames] (grassshade): the frame's wall time with vr_grass_shadows off, then on, and the pass's
-// GPU time (ShadowTimer). A real-time measure: run it with the real clock (run.sh -RealTime), the torch lit on grass.
+// vr_grass_shadow_bench [frames] [mode] (grassshade): the frame's wall time with vr_grass_shadows off, then on (the
+// setting's mode, or `mode`: 1 Flashlight, 2 All lights), and the passes' GPU time a frame (ShadowTimer: each tile's
+// pass timed, the frame's summed). A real-time measure: run it with the real clock (run.sh -RealTime), lights on grass.
+constexpr int SHADOW_QUERIES = 64; // tiles timed a frame (more: untimed)
 struct ShadowBench
 {
-    int      step{0}; // 0 off, 1 warm (off), 2 measure (off), 3 warm (on), 4 measure (on)
-    int      frames{0};
-    int      want{600};
-    double   last{0.0};
-    double   offMs{0.0};
-    double   onMs{0.0};
-    double   gpuMs{0.0};
-    int      gpuSamples{0};
-    bool     measuring{false};
-    bool     pending{false};
-    GLuint   query{0};
-    unsigned blades{0};
-    int      force{-1}; // Grass Shadows forced off (0) or on (1) while it runs; -1 the setting
+    int    step{0}; // 0 off, 1 warm (off), 2 measure (off), 3 warm (on), 4 measure (on)
+    int    frames{0};
+    int    want{600};
+    int    mode{1};
+    double last{0.0};
+    double offMs{0.0};
+    double onMs{0.0};
+    double gpuMs{0.0};
+    int    gpuSamples{0}; // frames timed
+    bool   measuring{false};
+    GLuint queries[SHADOW_QUERIES]{};
+    int    used{0}; // queries begun in usedFrame
+    int    usedFrame{-1};
+    double blades{0.0}; // sent, summed over the measured frames
+    double lights{0.0};
+    double tiles{0.0};
+    int    force{-1}; // Grass Shadows forced off (0) or to a mode (1, 2) while it runs; -1 the setting
 };
 ShadowBench shadowBench; // seat-shared: one bench of the one GL context
 
@@ -2622,11 +2635,13 @@ void info_f()
             u.uploadsTotal);
     }
     Con_Printf(
-        "vr_grass_info: grass shadows (flashlight) %s: last pass frame %d (now %d), %u blades sent in %d chunks, "
-        "%u passes\n",
-        vr_grass_shadows.value != 0.f ? "on" : "off",
+        "vr_grass_info: grass shadows %s: last frame %d (now %d): %d lights, %d tiles, %u blades sent in %d chunks; "
+        "%u tiles in all\n",
+        shadowMode() >= 2 ? "all lights" : (shadowMode() == 1 ? "flashlight" : "off"),
         shadowPass.frame,
         host_framecount,
+        shadowPass.lights,
+        shadowPass.tiles,
         shadowPass.blades,
         shadowPass.chunks,
         shadowPass.passes);
@@ -4722,7 +4737,7 @@ void shadowBenchFrame()
     ++b.step;
     if (b.step == 3)
     {
-        b.force = 1;
+        b.force = b.mode;
     }
     b.measuring = b.step == 4;
     if (b.step == 5)
@@ -4730,16 +4745,21 @@ void shadowBenchFrame()
         const double off = b.offMs / b.want, on = b.onMs / b.want;
         const double gpu = b.gpuSamples > 0 ? b.gpuMs / b.gpuSamples : -1.0;
         Con_Printf(
-            "vr_grass_shadow_bench: done: a frame %.3f ms with Grass Shadows off, %.3f ms on (%+.3f); the pass "
-            "%.3f ms GPU (%d samples; -1: none timed), %u blades sent (radius %.0f, share %.2f)\n",
+            "vr_grass_shadow_bench: done: a frame %.3f ms with Grass Shadows off, %.3f ms %s (%+.3f); the passes "
+            "%.3f ms GPU a frame (%d frames timed; -1: none), a frame %.1f lights, %.1f tiles, %.0f blades sent (radius "
+            "%.0f, share %.2f, lights cap %.0f)\n",
             off,
             on,
+            b.mode >= 2 ? "All lights" : "Flashlight",
             on - off,
             gpu,
             b.gpuSamples,
-            shadowPass.blades,
+            b.lights / b.want,
+            b.tiles / b.want,
+            b.blades / b.want,
             static_cast<double>(vr_grass_shadow_radius.value),
-            static_cast<double>(vr_grass_shadow_fraction.value));
+            static_cast<double>(vr_grass_shadow_fraction.value),
+            static_cast<double>(vr_grass_shadow_lights.value));
         b.force = -1;
         b.step  = 0;
     }
@@ -4753,15 +4773,77 @@ void shadowBench_f()
         Con_Printf("vr_grass_shadow_bench: already running\n");
         return;
     }
-    const GLuint query = b.query;
-    b                  = ShadowBench{};
-    b.query            = query;
-    b.want             = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 30, 20000) : 600;
+    GLuint queries[SHADOW_QUERIES];
+    ZA_MEMCPY(queries, b.queries, sizeof(queries));
+    b = ShadowBench{};
+    ZA_MEMCPY(b.queries, queries, sizeof(queries));
+    b.want = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 30, 20000) : 600;
+    b.mode = Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), 1, 2)
+                            : za::clamp(static_cast<int>(vr_grass_shadows.value), 1, 2);
 
     b.step  = 1;
     b.last  = Sys_DoubleTime();
     b.force = 0;
     Con_Printf("vr_grass_shadow_bench: %d frames off, then %d on (a real clock run: -RealTime)\n", b.want, b.want);
+}
+
+// vr_grass_shadow_testlights [count] [radius] [height] [ahead] (grassshade2, Debug > Grass): `count` (3) lasting point
+// lights of `radius` (350, an explosion's) `height` (48) units over the floor ahead of you, 96 units apart across your
+// view, for Grass Shadows' All Lights and its bench (vr_test_dlights' lights decay as an explosion's); 0 removes them.
+constexpr int TEST_LIGHT_KEY = -31000; // (their keys: this and down; the VR code's negative keys, none of its kinds')
+constexpr int TEST_LIGHT_MAX = 8;
+
+void shadowTestLights_f()
+{
+    const int   count  = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, TEST_LIGHT_MAX) : 3;
+    const float radius = Cmd_Argc() > 2 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 32.f, 1000.f) : 350.f;
+    const float height = Cmd_Argc() > 3 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(3))), 4.f, 400.f) : 48.f;
+    const float ahead  = Cmd_Argc() > 4 ? za::clamp(static_cast<float>(Q_atof(Cmd_Argv(4))), -400.f, 1000.f) : 140.f;
+    for (dlight_t& d : cl_dlights)
+    {
+        if (d.key <= TEST_LIGHT_KEY && d.key > TEST_LIGHT_KEY - TEST_LIGHT_MAX)
+        {
+            d.die    = 0.f;
+            d.radius = 0.f;
+        }
+    }
+    if (count == 0 || !cl.worldmodel)
+    {
+        Con_Printf("vr_grass_shadow_testlights: removed\n");
+        return;
+    }
+    vec3_t fwd, right, up;
+    AngleVectors(vec3_t{0.f, cl.viewangles[YAW], 0.f}, fwd, right, up);
+    for (int i = 0; i < count; ++i)
+    {
+        const float     across = (static_cast<float>(i) - static_cast<float>(count - 1) * 0.5f) * 96.f;
+        const glm::vec3 at{r_refdef.vieworg[0] + fwd[0] * ahead + right[0] * across,
+                           r_refdef.vieworg[1] + fwd[1] * ahead + right[1] * across,
+                           r_refdef.vieworg[2]};
+        // (the floor under it: the first surface down from the eyes' height)
+        float             floorZ = at.z - 56.f;
+        const msurface_t* s      = physsound::surfaceOnSegment(cl.worldmodel, at, at - glm::vec3{0.f, 0.f, 512.f});
+        if (s && s->plane && za::fabs(s->plane->normal[2]) > 0.1f)
+        {
+            const mplane_t& pl = *s->plane;
+            floorZ             = (pl.dist - pl.normal[0] * at.x - pl.normal[1] * at.y) / pl.normal[2];
+        }
+        dlight_t* dl  = CL_AllocDlight(TEST_LIGHT_KEY - i);
+        dl->origin[0] = at.x;
+        dl->origin[1] = at.y;
+        dl->origin[2] = floorZ + height;
+        dl->radius    = radius;
+        dl->die       = static_cast<float>(cl.time + 100000.0);
+        dl->decay     = 0.f;
+        dl->minlight  = 0.f;
+        dl->color[0]  = 3.f; // (an explosion's warm colour, a little softer)
+        dl->color[1]  = 1.6f;
+        dl->color[2]  = 0.5f;
+    }
+    Con_Printf("vr_grass_shadow_testlights: %d of radius %.0f, %.0f over the floor\n",
+               count,
+               static_cast<double>(radius),
+               static_cast<double>(height));
 }
 
 // vr_grass_lightstyle <style> [pattern] (grassshade, Debug): prints a light style's pattern, or sets it on the client
@@ -5363,7 +5445,8 @@ void init()
     Cmd_AddCommand("vr_grass_stream_test", streamTest_f);   // vr_grass_stream_test [map] [speed]
     Cmd_AddCommand("vr_grass_style_test", styleTest_f);     // vr_grass_style_test [map] (grassshade)
     Cmd_AddCommand("vr_grass_lightstyle", lightstyle_f);    // vr_grass_lightstyle <style> [pattern] (grassshade)
-    Cmd_AddCommand("vr_grass_shadow_bench", shadowBench_f); // vr_grass_shadow_bench [frames] (grassshade)
+    Cmd_AddCommand("vr_grass_shadow_bench", shadowBench_f); // vr_grass_shadow_bench [frames] [mode] (grassshade)
+    Cmd_AddCommand("vr_grass_shadow_testlights", shadowTestLights_f); // [count] [radius] [height] [ahead] (grassshade2)
     burnmap::init();
     burnmap::setChunkTest(&hasGrassChunk); // (burns kept only where grass grows)
 }
@@ -5416,7 +5499,35 @@ void clientReset()
 mem::Reset clientStateReset{"grass", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
-float densityAt(const glm::vec3& p, const float above)
+namespace
+{
+static constexpr float BURNT_SOUND_DROP = 0.6f; // a fully burnt cell's grass: 40% of its sound
+
+// Whether the turf under `p` (its floor at `floorZ`) is what `p` stands over (grassshade2): the first world surface
+// straight down from `p` (or from just over the floor) to just under it must be a grass texture's. A metal floor laid
+// over a turf face (vrfiringrange: its grass terrain runs on under the walkways, a few units lower), the edge of the
+// floor beside the turf (the 4 units of slack) or a ledge between are not grass: nothing grows there to hear.
+[[nodiscard]] bool turfUncovered(const glm::vec3& p, const float floorZ)
+{
+    const glm::vec3   from{p.x, p.y, za::max(p.z, floorZ) + 1.f};
+    const glm::vec3   to{p.x, p.y, floorZ - 1.f};
+    const msurface_t* hit = physsound::surfaceOnSegment(cl.worldmodel, from, to);
+    if (!hit)
+    {
+        return false; // (past the face's edge, over a drop)
+    }
+    const texture_t* tx = surfaceTexture(cl.worldmodel, hit);
+    if (!tx)
+    {
+        return false;
+    }
+    const int k = textureKindIndex(tx);
+    return k >= 0 && static_cast<za::SizeT>(k) < state.kinds.size() &&
+           state.kinds[static_cast<za::SizeT>(k)].kind == SurfaceKind::LandGrass;
+}
+
+// densityAt's body; `cover` false: without turfUncovered (the sweep's count of what it silences).
+[[nodiscard]] float densityUnder(const glm::vec3& p, const float above, const bool cover)
 {
     if (vr_grass.value == 0.f || !cl.worldmodel || grassIndex.faces.empty())
     {
@@ -5444,7 +5555,7 @@ float densityAt(const glm::vec3& p, const float above)
         }
         const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
         // (turf only: a tiled floor's few grout weeds are not grass to walk through)
-        if (f.kind == SurfaceKind::LandGrass)
+        if (f.kind == SurfaceKind::LandGrass && (!cover || turfUncovered(p, floor.z)))
         {
             const float band = kindBand(tk);
             most             = za::max(most, tk.mark.density * f.keep * za::clamp(band - tk.mark.low, 0.15f, 1.f));
@@ -5459,8 +5570,94 @@ float densityAt(const glm::vec3& p, const float above)
         {
             return 0.f;
         }
+        // (burnt grass is pressed down and short: quieter, still a crunch: grassshade2)
+        most *= 1.f - BURNT_SOUND_DROP * za::clamp(burnmap::read(p), 0.f, 1.f);
     }
     return za::clamp(most, 0.f, 4.f);
+}
+} // namespace
+
+float densityAt(const glm::vec3& p, const float above, const bool cover)
+{
+    return densityUnder(p, above, cover);
+}
+
+BareFloorSweep sweepBareFloors(const float above)
+{
+    BareFloorSweep  out{};
+    const qmodel_t* model = cl.worldmodel;
+    if (!model || grassIndex.faces.empty() || model->type != mod_brush)
+    {
+        return out;
+    }
+    constexpr float       step = 16.f;
+    za::Vector<glm::vec3> poly;
+    const int             firstSurf = za::max(model->firstmodelsurface, 0);
+    const int             lastSurf  = za::min(firstSurf + model->nummodelsurfaces, model->numsurfaces);
+    for (int i = firstSurf; i < lastSurf; ++i)
+    {
+        const msurface_t* surf = &model->surfaces[i];
+        const texture_t*  tx   = surfaceTexture(model, surf);
+        if ((surf->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || !tx || !surf->plane || tx->type == TEXTYPE_SKY ||
+            TEXTYPE_ISLIQUID(tx->type))
+        {
+            continue;
+        }
+        const glm::vec3 n = surfaceOutwardNormal(surf);
+        const int       k = textureKindIndex(tx);
+        if (n.z < MIN_FLOOR_NORMAL_Z || k < 0)
+        {
+            continue;
+        }
+        const bool turf = state.kinds[static_cast<za::SizeT>(k)].kind == SurfaceKind::LandGrass;
+        extractSurfacePoly(model, surf, poly);
+        if (poly.size() < 3)
+        {
+            continue;
+        }
+        glm::vec2 lo{1e30f}, hi{-1e30f};
+        for (const glm::vec3& v : poly)
+        {
+            lo = glm::min(lo, glm::vec2{v});
+            hi = glm::max(hi, glm::vec2{v});
+        }
+        const float d = glm::dot(n, poly[0]);
+        for (float x = za::floor(lo.x / step) * step + step * 0.5f; x < hi.x; x += step)
+        {
+            for (float y = za::floor(lo.y / step) * step + step * 0.5f; y < hi.y; y += step)
+            {
+                const glm::vec3 pt{x, y, (d - n.x * x - n.y * y) / n.z};
+                // (8 units in: the floor's own middle, not its edge by the turf)
+                if (!insidePoly(poly, n, pt, -8.f))
+                {
+                    continue;
+                }
+                const glm::vec3 feet = pt + glm::vec3{0.f, 0.f, 1.f};
+                if (turf)
+                {
+                    ++out.turfChecked;
+                    if (densityUnder(feet, above, false) > 0.f && densityUnder(feet, above, true) <= 0.f)
+                    {
+                        ++out.turfSilenced;
+                        bool water = false;
+                        out.turfGrownSilenced += rootLeaf(model, pt, n, water); // (blades grow there: shown)
+                    }
+                    continue;
+                }
+                ++out.checked;
+                if (densityUnder(feet, above, false) > 0.f)
+                {
+                    ++out.overTurf;
+                }
+                if (densityUnder(feet, above, true) > 0.f && out.grassy++ == 0)
+                {
+                    out.firstAt = pt;
+                    q_strlcpy(out.firstTex, tx->name, sizeof(out.firstTex));
+                }
+            }
+        }
+    }
+    return out;
 }
 
 bool turfBelow(const glm::vec3& p, const float above, float& floorZ)
@@ -5590,22 +5787,38 @@ struct ShadowTimer
 {
     ShadowTimer()
     {
-        if (!SHADOW_TIMER_TARGET || !shadowBench.measuring)
+        ShadowBench& b = shadowBench;
+        if (!SHADOW_TIMER_TARGET || !b.measuring)
         {
             return;
         }
-        if (!shadowBench.query)
+        if (!b.queries[0])
         {
-            GL_GenQueriesFunc(1, &shadowBench.query);
+            GL_GenQueriesFunc(SHADOW_QUERIES, b.queries);
         }
-        else if (shadowBench.pending)
+        if (b.usedFrame != host_framecount)
         {
-            GLuint ns = 0;
-            GL_GetQueryObjectuivFunc(shadowBench.query, GL_QUERY_RESULT, &ns);
-            shadowBench.gpuMs += static_cast<double>(ns) * 1e-6;
-            ++shadowBench.gpuSamples;
+            // (the last frame's tiles: done on the GPU by now, or nearly)
+            if (b.used > 0)
+            {
+                double ms = 0.0;
+                for (int q = 0; q < b.used; ++q)
+                {
+                    GLuint ns = 0;
+                    GL_GetQueryObjectuivFunc(b.queries[q], GL_QUERY_RESULT, &ns);
+                    ms += static_cast<double>(ns) * 1e-6;
+                }
+                b.gpuMs += ms;
+                ++b.gpuSamples;
+            }
+            b.used      = 0;
+            b.usedFrame = host_framecount;
         }
-        GL_BeginQueryFunc(SHADOW_TIMER_TARGET, shadowBench.query);
+        if (b.used >= SHADOW_QUERIES)
+        {
+            return;
+        }
+        GL_BeginQueryFunc(SHADOW_TIMER_TARGET, b.queries[b.used++]);
         started = true;
     }
     ~ShadowTimer()
@@ -5613,7 +5826,6 @@ struct ShadowTimer
         if (started)
         {
             GL_EndQueryFunc(SHADOW_TIMER_TARGET);
-            shadowBench.pending = true;
         }
     }
     ShadowTimer(const ShadowTimer&)            = delete;
@@ -5930,12 +6142,63 @@ bool probeResult(unsigned long long& samples)
     return state.probeFrames == 0 && state.probeDraws > 0;
 }
 
+int shadowMode()
+{
+    const int mode = shadowBench.force >= 0 ? shadowBench.force : za::clamp(static_cast<int>(vr_grass_shadows.value), 0, 2);
+    const bool ready = vr_grass.value != 0.f && glprogs.grass_shadow != 0 && state.liveBlades > 0 &&
+                       state.builtModel == cl.worldmodel && cl.worldmodel;
+    return ready ? mode : 0;
+}
+
 bool shadowsOn()
 {
-    const bool on = shadowBench.force >= 0 ? shadowBench.force == 1 : vr_grass_shadows.value != 0.f;
-    return on && vr_grass.value != 0.f && glprogs.grass_shadow != 0 && state.liveBlades > 0 &&
-           state.builtModel == cl.worldmodel && cl.worldmodel;
+    return shadowMode() > 0;
 }
+
+int shadowLightCap()
+{
+    return za::clamp(static_cast<int>(vr_grass_shadow_lights.value), 0, 32);
+}
+
+void shadowLightBegin()
+{
+    if (shadowPass.frame != host_framecount)
+    {
+        shadowPass.frame  = host_framecount;
+        shadowPass.blades = 0;
+        shadowPass.chunks = 0;
+        shadowPass.lights = 0;
+        shadowPass.tiles  = 0;
+    }
+    ++shadowPass.lights;
+    shadowBench.lights += shadowBench.measuring ? 1.0 : 0.0;
+}
+
+namespace
+{
+// Whether the box lo..hi may be in a shadow tile's view (its view-projection `vp`: w the distance along the axis, the
+// tile -w..w across): false when its 8 corners are all past one side, or all behind the light.
+[[nodiscard]] bool boxInView(const glm::mat4& vp, const glm::vec3& lo, const glm::vec3& hi)
+{
+    if (lo.x > hi.x || lo.y > hi.y || lo.z > hi.z)
+    {
+        return false;
+    }
+    unsigned all = 0x1fu; // (each bit: every corner so far past that side: x < -w, x > w, y < -w, y > w, w <= 0)
+    for (int c = 0; c < 8; ++c)
+    {
+        const glm::vec4 p   = vp * glm::vec4{(c & 1) ? hi.x : lo.x, (c & 2) ? hi.y : lo.y, (c & 4) ? hi.z : lo.z, 1.f};
+        const unsigned  out = (p.x < -p.w ? 1u : 0u) | (p.x > p.w ? 2u : 0u) | (p.y < -p.w ? 4u : 0u) |
+                              (p.y > p.w ? 8u : 0u) | (p.w <= 0.f ? 16u : 0u);
+        all &= out;
+        if (all == 0u)
+        {
+            return true;
+        }
+    }
+    return all == 0u;
+}
+} // namespace
 
 unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::vec3& center, const float radius)
 {
@@ -5945,14 +6208,23 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
     }
     QVR_GPU_PROFILE("vr grass shadow");
     ShadowTimer timer;
+    glm::mat4   vp;
+    ZA_MEMCPY(&vp[0][0], viewProj, sizeof(vp));
     const float reachR = za::clamp(vr_grass_shadow_radius.value, 0.f, 2048.f);
     const int   step   = static_cast<int>(1.f / za::clamp(vr_grass_shadow_fraction.value, 0.05f, 1.f) + 0.5f);
 
-    // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's grass)
-    GLuint  uboBuf = 0;
-    GLbyte* uboOfs = nullptr;
-    GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &uboBuf, &uboOfs);
-    GL_BindBufferRange(GL_UNIFORM_BUFFER, 2, uboBuf, reinterpret_cast<GLintptr>(uboOfs), sizeof(state.ubo));
+    // (the grass's uniform block as the last frame's draw left it: the shadow maps are drawn before this frame's grass;
+    // uploaded once for the frame's tiles)
+    if (shadowPass.uboFrame != host_framecount || !shadowPass.uboBuf)
+    {
+        GL_Upload(GL_UNIFORM_BUFFER, &state.ubo, sizeof(state.ubo), &shadowPass.uboBuf, &shadowPass.uboOfs);
+        shadowPass.uboFrame = host_framecount;
+    }
+    GL_BindBufferRange(GL_UNIFORM_BUFFER,
+                       2,
+                       shadowPass.uboBuf,
+                       reinterpret_cast<GLintptr>(shadowPass.uboOfs),
+                       sizeof(state.ubo));
     GL_UseProgram(glprogs.grass_shadow);
     GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, viewProj);
     GL_Uniform4fFunc(4, reach.x, reach.y, reach.z, reachR);
@@ -5983,6 +6255,12 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
         {
             continue;
         }
+        // (grassshade2) and in the tile's view: its box (cut to the reach's) not wholly past one side of the frustum
+        // (a point light's cube face sees a quarter of the chunks round it)
+        if (!boxInView(vp, glm::max(chunk.mins, reach - glm::vec3{reachR}), glm::min(chunk.maxs, reach + glm::vec3{reachR})))
+        {
+            continue;
+        }
         const za::U32 count = chunk.count / static_cast<za::U32>(step);
         if (count == 0)
         {
@@ -5993,10 +6271,23 @@ unsigned drawShadow(const float* viewProj, const glm::vec3& reach, const glm::ve
         blades += count;
         ++chunks;
     }
-    shadowPass.frame  = host_framecount;
-    shadowPass.blades = blades;
-    shadowPass.chunks = chunks;
+    if (shadowPass.frame != host_framecount) // (a caller without shadowLightBegin)
+    {
+        shadowPass.frame  = host_framecount;
+        shadowPass.blades = 0;
+        shadowPass.chunks = 0;
+        shadowPass.lights = 0;
+        shadowPass.tiles  = 0;
+    }
+    shadowPass.blades += blades;
+    shadowPass.chunks += chunks;
+    ++shadowPass.tiles;
     ++shadowPass.passes;
+    if (shadowBench.measuring)
+    {
+        shadowBench.blades += blades;
+        shadowBench.tiles += 1.0;
+    }
     return blades;
 }
 

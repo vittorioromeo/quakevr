@@ -284,10 +284,8 @@ vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Displ
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
 vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
+vr_grass_shadows|0|Options - Display and Graphics|Grass Shadows|Options > Display and Graphics > Grass Shadows
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
-vr_amb_embers|0|Options - Display and Graphics|Embers|Options > Display and Graphics > Embers
-vr_amb_steam|0|Options - Display and Graphics|Steam|Options > Display and Graphics > Steam
-vr_amb_drips|0|Options - Display and Graphics|Drips|Options > Display and Graphics > Drips
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
 |0|Graphics Presets|Off (Quake)|Options > Graphics Presets > Off (Quake)
@@ -836,6 +834,12 @@ vr_spectator_scale|1|Recording|Resolution Scale|Advanced Settings > Body and Dis
 vr_spectator_skip_hidden|1|Recording|Skip While the Window Is Minimized|Advanced Settings > Body and Display > Recording (Window View) > Skip While the Window Is Minimized
 vr_spectator_aa|1|Recording|Anti-Aliasing|Advanced Settings > Body and Display > Recording (Window View) > Anti-Aliasing
 vr_spectator_pos_smooth|1|Recording|Position Smoothing|Advanced Settings > Body and Display > Recording (Window View) > Position Smoothing
+vr_spectator_third|1|Recording|Third Person|Advanced Settings > Body and Display > Recording (Window View) > Third Person
+vr_spectator_third_dist|1|Recording|Third Person: Distance|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Distance
+vr_spectator_third_height|1|Recording|Third Person: Height|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Height
+vr_spectator_third_side|1|Recording|Third Person: Shoulder|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Shoulder
+vr_spectator_third_smooth|1|Recording|Third Person: Smoothing|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Smoothing
+vr_spectator_third_fov|1|Recording|Third Person: Field of View|Advanced Settings > Body and Display > Recording (Window View) > Third Person: Field of View
 vr_timescale|1|Recording|Time Scale|Advanced Settings > Body and Display > Recording (Window View) > Time Scale
 vr_slowmo_scale|1|Recording|Toggle's Time Scale|Advanced Settings > Body and Display > Recording (Window View) > Toggle's Time Scale
 vr_timescale_ramp|1|Recording|Ease In and Out|Advanced Settings > Body and Display > Recording (Window View) > Ease In and Out
@@ -6042,9 +6046,9 @@ vr_grass_burn_dark|2|Tunables|Burn: Char|Advanced Settings > Debug > Tunables > 
 vr_grass_burn_lean|2|Tunables|Burn: Pressed Down|Advanced Settings > Debug > Tunables > Burn: Pressed Down
 vr_grass_burn_still|2|Tunables|Burn: Stiffness|Advanced Settings > Debug > Tunables > Burn: Stiffness
 vr_grass_burn_regrow|2|Tunables|Burn: Regrowth Time|Advanced Settings > Debug > Tunables > Burn: Regrowth Time
-vr_grass_shadows|2|Tunables|Grass Shadows (Flashlight)|Advanced Settings > Debug > Tunables > Grass Shadows (Flashlight)
 vr_grass_shadow_radius|2|Tunables|Grass Shadows: Radius|Advanced Settings > Debug > Tunables > Grass Shadows: Radius
 vr_grass_shadow_fraction|2|Tunables|Grass Shadows: Blades|Advanced Settings > Debug > Tunables > Grass Shadows: Blades
+vr_grass_shadow_lights|2|Tunables|Grass Shadows: Lights|Advanced Settings > Debug > Tunables > Grass Shadows: Lights
 vr_grass_contact|2|Tunables|Grass Contact Shading|Advanced Settings > Debug > Tunables > Grass Contact Shading
 vr_grass_sound_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_grass_sound_player|2|Tunables|Your Feet and Body|Advanced Settings > Debug > Tunables > Your Feet and Body
@@ -6065,48 +6069,14 @@ vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > 
 vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
 vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
 vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
-vr_amb_ember_lava|2|Tunables|From Lava|Advanced Settings > Debug > Tunables > From Lava
-vr_amb_ember_flames|2|Tunables|From Flames|Advanced Settings > Debug > Tunables > From Flames
-vr_amb_ember_bodies|2|Tunables|From Burning Bodies|Advanced Settings > Debug > Tunables > From Burning Bodies
-vr_amb_ember_rate|2|Tunables|Lava: Rate|Advanced Settings > Debug > Tunables > Lava: Rate
-vr_amb_ember_spacing|2|Tunables|Lava: Spacing|Advanced Settings > Debug > Tunables > Lava: Spacing
-vr_amb_ember_flame_rate|2|Tunables|Flame: Rate|Advanced Settings > Debug > Tunables > Flame: Rate
-vr_amb_ember_body_rate|2|Tunables|Burning Body: Rate|Advanced Settings > Debug > Tunables > Burning Body: Rate
-vr_amb_ember_life|2|Tunables|Life|Advanced Settings > Debug > Tunables > Life
-vr_amb_ember_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
-vr_amb_ember_rise|2|Tunables|Rise|Advanced Settings > Debug > Tunables > Rise
-vr_amb_ember_bright|2|Tunables|Brightness|Advanced Settings > Debug > Tunables > Brightness
-vr_amb_ember_hue|2|Tunables|Colour|Advanced Settings > Debug > Tunables > Colour
-vr_amb_ember_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
-vr_amb_steam_grates|2|Tunables|From Grates and Vents|Advanced Settings > Debug > Tunables > From Grates and Vents
-vr_amb_steam_slime|2|Tunables|From Slime|Advanced Settings > Debug > Tunables > From Slime
-vr_amb_steam_rate|2|Tunables|Grate: Puffs|Advanced Settings > Debug > Tunables > Grate: Puffs
-vr_amb_steam_on|2|Tunables|Grate: Burst|Advanced Settings > Debug > Tunables > Grate: Burst
-vr_amb_steam_off|2|Tunables|Grate: Pause|Advanced Settings > Debug > Tunables > Grate: Pause
-vr_amb_steam_spacing|2|Tunables|Grate: Spacing|Advanced Settings > Debug > Tunables > Grate: Spacing
-vr_amb_steam_keep|2|Tunables|Grate: Share Venting|Advanced Settings > Debug > Tunables > Grate: Share Venting
-vr_amb_steam_slime_rate|2|Tunables|Slime: Wisps|Advanced Settings > Debug > Tunables > Slime: Wisps
-vr_amb_steam_slime_spacing|2|Tunables|Slime: Spacing|Advanced Settings > Debug > Tunables > Slime: Spacing
-vr_amb_steam_alpha|2|Tunables|Opacity|Advanced Settings > Debug > Tunables > Opacity
-vr_amb_steam_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
-vr_amb_steam_grow|2|Tunables|Spread|Advanced Settings > Debug > Tunables > Spread
-vr_amb_steam_life|2|Tunables|Life|Advanced Settings > Debug > Tunables > Life
-vr_amb_steam_rise|2|Tunables|Rise|Advanced Settings > Debug > Tunables > Rise
-vr_amb_steam_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
-vr_amb_drip_damp|2|Tunables|From Damp Ceilings|Advanced Settings > Debug > Tunables > From Damp Ceilings
-vr_amb_drip_water|2|Tunables|From Ceilings over Water|Advanced Settings > Debug > Tunables > From Ceilings over Water
-vr_amb_drip_interval|2|Tunables|Interval|Advanced Settings > Debug > Tunables > Interval
-vr_amb_drip_spacing|2|Tunables|Spacing|Advanced Settings > Debug > Tunables > Spacing
-vr_amb_drip_over_water|2|Tunables|Over Water: Share|Advanced Settings > Debug > Tunables > Over Water: Share
-vr_amb_drip_max_fall|2|Tunables|Highest Ceiling|Advanced Settings > Debug > Tunables > Highest Ceiling
-vr_amb_drip_size|2|Tunables|Drop Size|Advanced Settings > Debug > Tunables > Drop Size
-vr_amb_drip_ripple|2|Tunables|Ripple|Advanced Settings > Debug > Tunables > Ripple
-vr_amb_drip_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
-vr_amb_drip_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
-vr_amb_drip_sound_gap|2|Tunables|Gap|Advanced Settings > Debug > Tunables > Gap
-vr_amb_drip_sound_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
-vr_amb_wind|2|Tunables|Wind|Advanced Settings > Debug > Tunables > Wind
-vr_amb_budget|2|Tunables|Particles a Frame|Advanced Settings > Debug > Tunables > Particles a Frame
+vr_spectator_third_probe|2|Tunables|Third Person: Wall Clearance|Advanced Settings > Debug > Tunables > Third Person: Wall Clearance
+vr_spectator_third_ease_out|2|Tunables|Third Person: Ease Out|Advanced Settings > Debug > Tunables > Third Person: Ease Out
+vr_spectator_third_pitch_follow|2|Tunables|Third Person: Pitch Follow|Advanced Settings > Debug > Tunables > Third Person: Pitch Follow
+vr_spectator_third_tilt|2|Tunables|Third Person: Tilt Down|Advanced Settings > Debug > Tunables > Third Person: Tilt Down
+vr_spectator_preview_width|2|Tunables|Preview: Widest|Advanced Settings > Debug > Tunables > Preview: Widest
+vr_spectator_preview_x|2|Tunables|Preview: Right|Advanced Settings > Debug > Tunables > Preview: Right
+vr_spectator_preview_y|2|Tunables|Preview: Up|Advanced Settings > Debug > Tunables > Preview: Up
+vr_spectator_preview_buttons|2|Tunables|Preview: Quick Buttons|Advanced Settings > Debug > Tunables > Preview: Quick Buttons
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6297,6 +6267,8 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 |2|Debug - Grass|Grass: Print Hands|Advanced Settings > Debug > Grass > Grass: Print Hands
 |2|Debug - Grass|Grass: Light Style Test|Advanced Settings > Debug > Grass > Grass: Light Style Test
 |2|Debug - Grass|Grass: Shadow Bench|Advanced Settings > Debug > Grass > Grass: Shadow Bench
+|2|Debug - Grass|Grass: Shadow Test Lights|Advanced Settings > Debug > Grass > Grass: Shadow Test Lights
+|2|Debug - Grass|Grass: Remove the Test Lights|Advanced Settings > Debug > Grass > Grass: Remove the Test Lights
 |2|Debug - Grass|Grass: Go to Grass|Advanced Settings > Debug > Grass > Grass: Go to Grass
 |2|Debug - Grass|Grass: Go to Kelp|Advanced Settings > Debug > Grass > Grass: Go to Kelp
 |2|Debug - Grass|Grass: Go to Grout Weeds|Advanced Settings > Debug > Grass > Grass: Go to Grout Weeds
@@ -6315,14 +6287,6 @@ vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings
 |2|Debug - Grass|Grass: GPU Probe|Advanced Settings > Debug > Grass > Grass: GPU Probe
 |2|Debug - Grass|Grass Test|Advanced Settings > Debug > Grass > Grass Test
 |2|Debug - Grass|Reset This Page|Advanced Settings > Debug > Grass > Reset This Page
-@page|2|Debug - Embers, Steam and Drips||Advanced Settings > Debug > Embers, Steam and Drips
-|2|Debug - Embers, Steam and Drips|Print Info|Advanced Settings > Debug > Embers, Steam and Drips > Print Info
-|2|Debug - Embers, Steam and Drips|Go to Lava Embers|Advanced Settings > Debug > Embers, Steam and Drips > Go to Lava Embers
-|2|Debug - Embers, Steam and Drips|Go to a Torch's Embers|Advanced Settings > Debug > Embers, Steam and Drips > Go to a Torch's Embers
-|2|Debug - Embers, Steam and Drips|Go to Grate Steam|Advanced Settings > Debug > Embers, Steam and Drips > Go to Grate Steam
-|2|Debug - Embers, Steam and Drips|Go to Slime Steam|Advanced Settings > Debug > Embers, Steam and Drips > Go to Slime Steam
-|2|Debug - Embers, Steam and Drips|Go to Drips|Advanced Settings > Debug > Embers, Steam and Drips > Go to Drips
-|2|Debug - Embers, Steam and Drips|Ambient Effects Test|Advanced Settings > Debug > Embers, Steam and Drips > Ambient Effects Test
 @page|2|Debug - Logging||Advanced Settings > Debug > Logging
 developer|2|Debug - Logging|Developer Messages|Advanced Settings > Debug > Logging > Developer Messages
 vr_gore_sound_debug|2|Debug - Logging|Gore Sounds|Advanced Settings > Debug > Logging > Gore Sounds
@@ -7656,6 +7620,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test the Rope Climb Across Maps|Advanced Settings > Debug > Tests > Test the Rope Climb Across Maps
 |2|Debug - Tests|Test a Chain Down a Hole (e4m1)|Advanced Settings > Debug > Tests > Test a Chain Down a Hole (e4m1)
 |2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
+|2|Debug - Tests|Test a Strung Rope Cut Ahead (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Strung Rope Cut Ahead (vrropesdemo)
 |2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
