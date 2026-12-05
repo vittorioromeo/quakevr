@@ -108,9 +108,10 @@ struct FrameScratch
     za::Vector<unsigned>   texels; // a block to upload
     za::Vector<glm::ivec2> reach;  // a surface's pairs whose light reaches its texels' box (vr_gl_world_dlmap_reach)
     za::Vector<Block>      dirty;  // the blocks written into the atlas this frame (uploadMerged; surf unused)
+    za::Vector<unsigned>   packed; // a rectangle of the atlas packed tight for its upload (sendAtlasRect)
     auto                   members()
     {
-        return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty);
+        return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty, packed);
     }
 };
 mem::Scratch<FrameScratch> dlightmapScratch{"dlightmap"};
@@ -153,6 +154,16 @@ int  writtenTexels  = 0;  // seat-shared: the renderer's stats; ... of which wri
 int unchangedTexels = 0;  // seat-shared: the renderer's stats; ... of which the texture held already (not sent)
 bool atlasFresh = false; // seat-shared: the atlas made anew this frame (beginUploads): its blocks sent whatever they hold
 
+// dlightprof: the uploads' CPU time (the driver's, inside glTexSubImage2D), the last frame's and over the frames since
+// vr_gl_world_dlmap_info last printed them (a window: run it once to start one, again to read it).
+struct UploadTimes
+{
+    double    lastMs = 0.0; // the last frame's
+    double    sumMs = 0.0, maxMs = 0.0;
+    long long frames = 0, calls = 0, texels = 0;
+};
+UploadTimes uploadTimes; // seat-shared: the renderer's stats
+
 // C5g: the light texture (dlTexture, as big as the lightmap, laid out as it): RGB10_A2, the light over lightScale in
 // each 10-bit channel (a step of 1/256 of Quake's full light: finer than the lightmap's own; up to twice its brightest).
 constexpr float lightScale = 4.f;
@@ -193,6 +204,47 @@ void makeTexture()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+}
+
+// One glTexSubImage2D of w x h texels, the light texture bound; timed (vr_gl_world_dlmap_info).
+void sendRect(int x, int y, int w, int h, const unsigned* texels)
+{
+    const double t0 = Sys_DoubleTime();
+    glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, texels);
+    uploadTimes.lastMs += (Sys_DoubleTime() - t0) * 1000.0;
+    uploadsLast++;
+    uploadedTexels += w * h;
+}
+
+// A rectangle of the atlas sent, packed tight first (dlightprof 2026-12-05; as the grass bend map's, flatprof): sent
+// straight from the atlas's rows with GL_UNPACK_ROW_LENGTH the NVIDIA driver took far longer a call for this packed
+// format (ROUND26 "dlightprof" has the numbers). A rectangle as wide as the atlas is tight already. No ROW_LENGTH also
+// keeps it to what GLES 2 has. r_perf_off 134217728: the old way (the A/B).
+void sendAtlasRect(int x, int y, int w, int h)
+{
+    const unsigned* from = written.atlas.data() + static_cast<za::SizeT>(y) * lightmap_width + x;
+    if (static_cast<int>(r_perf_off.value) & 134217728)
+    {
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, lightmap_width);
+        sendRect(x, y, w, h, from);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        return;
+    }
+    if (w == lightmap_width)
+    {
+        sendRect(x, y, w, h, from);
+        return;
+    }
+    za::Vector<unsigned>& packed = dlightmapScratch.packed;
+    const za::SizeT       rowLen = static_cast<za::SizeT>(w);
+    packed.resize(rowLen * static_cast<za::SizeT>(h));
+    for (int r = 0; r < h; r++)
+    {
+        ZA_MEMCPY(packed.data() + static_cast<za::SizeT>(r) * rowLen,
+                  from + static_cast<za::SizeT>(r) * lightmap_width,
+                  rowLen * sizeof(unsigned));
+    }
+    sendRect(x, y, w, h, packed.data());
 }
 
 void upload(int x, int y, int w, int h, const unsigned* texels)
@@ -242,9 +294,7 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
         return;
     }
     bindLightmap();
-    glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, texels);
-    uploadsLast++;
-    uploadedTexels += w * h;
+    sendRect(x, y, w, h, texels);
 }
 
 // A frame's uploads begin: batched (vr_gl_world_dlmap_batch, the atlas fits the bands) into the atlas, its copy of the
@@ -253,6 +303,7 @@ void beginUploads()
 {
     uploadsLast = uploadedTexels = writtenTexels = unchangedTexels = 0;
     atlasFresh                                                     = false;
+    uploadTimes.lastMs                                             = 0.0;
     const za::SizeT size = static_cast<za::SizeT>(lightmap_width) * static_cast<za::SizeT>(lightmap_height);
     batching             = vr_gl_world_dlmap_batch.value != 0.f && lightmap_height <= bandRows * maxBands;
     if (!batching)
@@ -296,22 +347,8 @@ void          uploadMerged()
         return ba != bb ? ba < bb : a.x != b.x ? a.x < b.x : a.y < b.y;
     });
     bindLightmap();
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, lightmap_width);
-    const auto send = [](const Block& r)
-    {
-        glTexSubImage2D(GL_TEXTURE_2D,
-                        0,
-                        r.x,
-                        r.y,
-                        r.w,
-                        r.h,
-                        GL_RGBA,
-                        GL_UNSIGNED_INT_2_10_10_10_REV,
-                        written.atlas.data() + static_cast<za::SizeT>(r.y) * lightmap_width + r.x);
-        uploadsLast++;
-        uploadedTexels += r.w * r.h;
-    };
-    Block cur = dirty[0];
+    const auto send = [](const Block& r) { sendAtlasRect(r.x, r.y, r.w, r.h); };
+    Block      cur  = dirty[0];
     for (za::SizeT i = 1; i < dirty.size(); i++)
     {
         const Block& b  = dirty[i];
@@ -327,7 +364,6 @@ void          uploadMerged()
         cur = b;
     }
     send(cur);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 }
 
 // The frame's bands uploaded, each its dirty rectangle in one call.
@@ -353,24 +389,9 @@ void endUploads()
         if (!bound)
         {
             bindLightmap();
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, lightmap_width);
             bound = true;
         }
-        glTexSubImage2D(GL_TEXTURE_2D,
-                        0,
-                        b.x0,
-                        b.y0,
-                        b.x1 - b.x0,
-                        b.y1 - b.y0,
-                        GL_RGBA,
-                        GL_UNSIGNED_INT_2_10_10_10_REV,
-                        written.atlas.data() + static_cast<za::SizeT>(b.y0) * lightmap_width + b.x0);
-        uploadsLast++;
-        uploadedTexels += (b.x1 - b.x0) * (b.y1 - b.y0);
-    }
-    if (bound)
-    {
-        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        sendAtlasRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
     }
 }
 
@@ -793,8 +814,13 @@ bool frame()
     VR_ProfileBegin("dlightmap build");
     build();
     VR_ProfileEnd();
-    frameActive = true;
-    lastMs      = (Sys_DoubleTime() - t0) * 1000.0;
+    uploadTimes.frames++;
+    uploadTimes.calls += uploadsLast;
+    uploadTimes.texels += uploadedTexels;
+    uploadTimes.sumMs += uploadTimes.lastMs;
+    uploadTimes.maxMs = za::max(uploadTimes.maxMs, uploadTimes.lastMs);
+    frameActive       = true;
+    lastMs            = (Sys_DoubleTime() - t0) * 1000.0;
     if (vr_perf_recording)
     {
         VR_PerfEvent(VR_PERF_LIGHTMAP, lastMs, "dynamic lights");
@@ -820,6 +846,23 @@ void info_f()
                writtenTexels,
                vr_gl_world_dlmap_batch.value);
     Con_Printf("vr_gl_world_dlmap: %d written texels the texture held already (not sent)\n", unchangedTexels);
+    {
+        const UploadTimes& u = uploadTimes;
+        const double       f = u.frames > 0 ? static_cast<double>(u.frames) : 1.0;
+        Con_Printf("vr_gl_world_dlmap uploads: last frame %.4f ms (CPU); %lld frames since the last info\n",
+                   u.lastMs,
+                   u.frames);
+        Con_Printf("vr_gl_world_dlmap uploads: %.2f calls, %.0f texels a frame\n",
+                   static_cast<double>(u.calls) / f,
+                   static_cast<double>(u.texels) / f);
+        Con_Printf("vr_gl_world_dlmap uploads: %.4f ms a frame (max %.4f), %.4f ms a call\n",
+                   u.sumMs / f,
+                   u.maxMs,
+                   u.calls > 0 ? u.sumMs / static_cast<double>(u.calls) : 0.0);
+        const double last  = u.lastMs;
+        uploadTimes        = UploadTimes{};
+        uploadTimes.lastMs = last;
+    }
     Con_Printf(
         "vr_gl_world_dlmap_reach %g: %lld of %lld surface-light pairs reach the texels; check: %lld skipped surfaces "
         "summed, %lld took light\n",

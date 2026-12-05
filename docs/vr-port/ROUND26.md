@@ -24556,3 +24556,42 @@ original line's fate in the questi tree's scratch/cltidy7_table.txt.
   the VR mock and under -flatscreenmode; rigstudio_xbow opens only flat, as the Rig Studio does).
 - vr_grass_shadows: Off by default on Quest standalone (`#ifdef __ANDROID__`, vr_cvars.inc), Flashlight elsewhere.
 - Checks: checklist_tests_check 567/0 (was 553/20), checklist_fold_check 45/0, vr_menu_path_check 0 missing.
+
+## dlightprof: the dynamic lightmap's uploads packed tight (branch agent/dlightprof, 2026-12-05)
+
+Follows flatprof's grass bend map fix: the same GL_UNPACK_ROW_LENGTH pattern in vr_dlightmap.cpp (Dynamic Lights in
+the Lightmap, vr_gl_world_dlmap: the Standalone preset's, the PC's only with vr_gl_pc_forms' unlit world form). The
+frame's changed rectangles (uploadMerged's merged blocks, or endUploads' bands with r_perf_off 2) were sent straight
+from the atlas copy's rows with GL_UNPACK_ROW_LENGTH. Now `sendAtlasRect` copies each into a kept scratch buffer
+(`FrameScratch::packed`, no allocation a frame) and sends it tight; a rectangle as wide as the atlas goes as it is.
+No ROW_LENGTH at all also keeps the path inside GLES 2. `r_perf_off 134217728`: the old way (the A/B; use it alone,
+the float cvar loses low bits beside it). `vr_gl_world_dlmap_info` now prints the uploads' CPU time (inside
+glTexSubImage2D): the last frame's, and over the frames since the last info (calls and texels a frame, ms a frame and
+its max, ms a call): run it once to start a window, again to read it.
+
+**Measured** (release-lto, `--exclusive`, flat 3440x1440, paced 90 Hz with fixed frames, e1m1, `vr_gl_pc_forms 15`,
+`vr_gl_world_dlmap 1`; new and old A/B in each run, order alternated; 6 runs; driver `scratch/dl_drive.py`, table
+`dl_table.py`, results kit/benchresults/dl1205 and dl1205b). Scenes: 8 explosion-sized lights before the eyes moved every
+frame (vr_test_dlights 8 350, distance cycled; 47 calls, 26k texels a frame) and play_e1m1_fight_flat's fight (10.4
+calls, 8.9k texels a frame).
+
+| window | ms a call new / old | ms a frame new / old | worst frame new / old |
+|---|---|---|---|
+| 8 moving lights | 0.0002 (all 6) / 0.003-0.018 | 0.008-0.010 / 0.14-0.85 | 0.25 / 0.98-40.7 (4 of 6 over 12 ms) |
+| fight | 0.0002-0.0003 / 0.004-0.011 | 0.002-0.003 / 0.04-0.12 | 0.20 / 1.1-21.3 (3 of 6 over 11 ms) |
+
+The old path is 15-90x slower a call on the NVIDIA driver (RGB10_A2) and now and then stalls a whole frame (11-40 ms);
+the packed path never went past 0.25 ms. Frame CPU busy medians were swamped by another agent's game on the GPU in
+most runs (GPU 3D 4-8 ms instead of 1.7); the clean runs (GPU 1.7-2.2): lights 2.17/2.71 -> new vs old 2.28/2.87 and
+2.34/19.4 vs 2.29/3.32 (p50/p99), fight 2.36/3.55 vs 2.39/21.8 (old: 6 frames over 2x the median) and 2.34/3.94 vs
+2.37/3.78. On the Quest (Adreno, where this path is on by default) not measured: the packing only takes work off the
+driver.
+
+**Same look**: e1m1's start with the 8 lights moved twice (blocks restored and written), screenshots new vs old: 0
+pixels differ on the PC, 0 under the ES profile (QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1), 0 for the bands (r_perf_off
+2) vs merged; the lights change 17,028 pixels against no lights (`scratch/dl_shot.sh`). darkflash_test dlmap_probe 2/0;
+gles_render_test 16/5 (the 5 known on next).
+
+**The rest of Quake/**: no other per-frame GL_UNPACK_ROW_LENGTH upload. ImGui's (thirdparty imgui_impl_opengl3) sends
+its font atlas only when it changes, and vr_imgui.cpp only saves and restores the state; Ironwail's lightmaps go up
+whole at load, the brush runtime's slots (vr/iw/r_brush_runtime.c) and the other VR textures are tight already.
