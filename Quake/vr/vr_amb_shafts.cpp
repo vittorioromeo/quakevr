@@ -59,7 +59,8 @@ constexpr float PI = 3.14159265f;
 
 // The levels (vr_amb_shafts 1..3): how far off shafts are drawn (times vr_amb_shafts_distance).
 constexpr float LEVEL_DISTANCE[4] = {0.f, 1024.f, 1536.f, 2048.f};
-constexpr int   MAX_VOLUMES       = 96; // lit volumes handed to the motes a frame, nearest first (the sun's cubes too)
+constexpr int   MAX_VOLUMES       = 64; // lit volumes handed to the motes a frame, nearest first
+constexpr int   MAX_SUN_CUBES     = 64; // and the sun volume's lit cubes after them, nearest first (their own budget)
 constexpr int   MAX_DLIGHT_GLOWS  = 24; // dynamic lights' glows a frame (High)
 constexpr int   MAX_ASH_SITES     = 8;  // explosions' ash hanging at once
 constexpr float ASH_SITE_RADIUS   = 120.f;
@@ -161,6 +162,8 @@ struct State
     bool               uploaded{false};
     za::Vector<Volume> frameVolumes;
     za::Vector<float>  volumeDist;
+    za::Vector<Volume> sunCubes; // (this frame's, before they join frameVolumes)
+    za::Vector<float>  sunCubeDist;
     za::Vector<Vertex> glows; // the dynamic lights' this frame
     za::Vector<Vertex> glowUpload;
     za::Vector<Range>  ranges;
@@ -962,7 +965,13 @@ void ensureBuilt()
     return glm::length(glm::clamp(p, mins, maxs) - p);
 }
 
-void addVolume(const Volume& v, const glm::vec3& eye, const float most)
+// Into `list` (its distances `dist`), nearest first (insertion; at most `cap` kept).
+void addVolumeTo(const Volume&       v,
+                 const glm::vec3&    eye,
+                 const float         most,
+                 za::Vector<Volume>& list,
+                 za::Vector<float>&  dist,
+                 const int           cap)
 {
     const glm::vec3 mid = v.base + v.axis * (v.length * 0.5f);
     const float     d   = za::max(0.f, glm::length(mid - eye) - 0.5f * v.length - v.radius);
@@ -970,28 +979,32 @@ void addVolume(const Volume& v, const glm::vec3& eye, const float most)
     {
         return;
     }
-    // Nearest first (insertion; at most MAX_VOLUMES kept).
-    za::SizeT at = state.frameVolumes.size();
-    while (at > 0 && state.volumeDist[at - 1] > d)
+    za::SizeT at = list.size();
+    while (at > 0 && dist[at - 1] > d)
     {
         --at;
     }
-    if (at >= static_cast<za::SizeT>(MAX_VOLUMES))
+    if (at >= static_cast<za::SizeT>(cap))
     {
         return;
     }
-    if (state.frameVolumes.size() < static_cast<za::SizeT>(MAX_VOLUMES))
+    if (list.size() < static_cast<za::SizeT>(cap))
     {
-        state.frameVolumes.pushBack(v);
-        state.volumeDist.pushBack(d);
+        list.pushBack(v);
+        dist.pushBack(d);
     }
-    for (za::SizeT i = state.frameVolumes.size() - 1; i > at; --i)
+    for (za::SizeT i = list.size() - 1; i > at; --i)
     {
-        state.frameVolumes[i] = state.frameVolumes[i - 1];
-        state.volumeDist[i]   = state.volumeDist[i - 1];
+        list[i] = list[i - 1];
+        dist[i] = dist[i - 1];
     }
-    state.frameVolumes[at] = v;
-    state.volumeDist[at]   = d;
+    list[at] = v;
+    dist[at] = d;
+}
+
+void addVolume(const Volume& v, const glm::vec3& eye, const float most)
+{
+    addVolumeTo(v, eye, most, state.frameVolumes, state.volumeDist, MAX_VOLUMES);
 }
 
 [[nodiscard]] float styleLevel(const int style)
@@ -1037,7 +1050,10 @@ void frameUpdate()
         v.color *= styleLevel(s.style);
         addVolume(v, eye, motesFar);
     }
-    // The sky's light: the sun volume's lit cubes near you (shaftsold: the motes sit in its lit air, each lit by it).
+    // The sky's light: the sun volume's lit cubes near you (shaftsold: the motes sit in its lit air, each lit by it),
+    // their own list (the other lights keep theirs), after the others in frameVolumes (below).
+    state.sunCubes.clear();
+    state.sunCubeDist.clear();
     if (skyOn() && motesLvl > 0 && sunvol::ready())
     {
         constexpr float   B = sunvol::MOTE_BRICK;
@@ -1051,9 +1067,12 @@ void frameUpdate()
             {
                 continue;
             }
-            addVolume(Volume{lo, B * 1.7320508f, diagonal, 1.f, SUN_MOTE_COLOR, VolumeKind::Sun, 0.f, 0.f, 0x50a1u, 1.f, true},
-                      eye,
-                      motesFar);
+            addVolumeTo(Volume{lo, B * 1.7320508f, diagonal, 1.f, SUN_MOTE_COLOR, VolumeKind::Sun, 0.f, 0.f, 0x50a1u, 1.f, true},
+                        eye,
+                        motesFar,
+                        state.sunCubes,
+                        state.sunCubeDist,
+                        MAX_SUN_CUBES);
         }
     }
 
@@ -1139,6 +1158,11 @@ void frameUpdate()
         addVolume(Volume{lens, len, dir, len * tanA, glm::vec3{1.f, 0.95f, 0.85f}, VolumeKind::Cone, 0.f, 0.f, 0x5eedu, 1.f, true},
                   eye,
                   motesFar);
+    }
+    for (za::SizeT i = 0; i < state.sunCubes.size(); ++i)
+    {
+        state.frameVolumes.pushBack(state.sunCubes[i]);
+        state.volumeDist.pushBack(state.sunCubeDist[i]);
     }
     state.stats.cpuMsFrame += (Sys_DoubleTime() - t0) * 1000.0;
 }

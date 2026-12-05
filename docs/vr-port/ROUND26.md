@@ -25945,3 +25945,38 @@ origin/next first. Shots: qvr-kit/review/ambfix3/.
 
 - checklist_tests_check was failing on 5 lines: two VR-only lines (revolver spin, VR Ropes demo chain) sat in the Flat-screen session (moved into VR sections 10 and 9); a REPLACE/NEW prefix removed; the e1m1 skylight line got a new scene ambshafts_skylight_e1m1. Now 519 passed, 0 failed.
 - ambfix3: the steam line reworded (Steam Off by default; scene is the slime wisps); new line and scene e1m4_armour_platform (the armour rides the lowered platform, as in vanilla; vr_push_float_test covers the logic).
+
+## shaftsold: the old sky prisms removed; motes in the sun volume's lit air; Dust Noise on the volume (branch agent/shaftsold, 2026-12-05)
+
+His decision on shafts3's A/B: "completely remove the old ones."
+- **Removed:** the sky prisms (each opening's outline pushed along the sun into flat faces, shaded by facing: `buildSky`'s
+  geometry, `addSide`, `floorLight`, `SourceKind::Sky` and its sources/volumes) and the A/B switch. Tunables removed:
+  `vr_amb_shafts_sky_volume` (Sky: Shaft Look), `vr_amb_shafts_length` (Sky: Length), `vr_amb_shafts_max_area` (Sky:
+  Largest Opening), `vr_amb_shafts_tint` (Sky: Floor Light Tint); no cvar of the Options was involved. The program
+  `amb_shafts` stays: its side-face shading (KIND_SIDE) is the spot cones' too, and it draws the glows and lava; torch
+  glows, spot cones and lava unchanged. The sun's way is unchanged: `pickSun` still weighs the sky openings for a map
+  that names no sun (Sky: Sun Way Per Map), with the removed tunables' shipped values as constants (448 u reach, 40000
+  su largest opening), so every map keeps its sun; it now also counts the openings the sun shines through (info, test).
+- **Motes in the lit air:** at the bake the volume lists the world's 128-unit cubes holding a cell of at least 0.1 light
+  (a shaft's; the open sky's 0.04 haze has none): e1m1 174, e1m4 177, e1m5 381. Each frame the nearest 64 within the
+  motes' distance (their own list: the torches' and lamps' volumes keep their 64) become `VolumeKind::Sun` volumes,
+  drawn like your torch's beam (world tiles of 64 u, motes fixed in the world, drifting), twice the beam's motes a tile,
+  at most twice the level's total; the motes' vertex shader samples the sun volume's 3D texture where each mote is and
+  fades it in over 0.1..0.45 light, so only motes inside the light show. The speed probe's "still light" is the nearest
+  sun cube when it comes first (its motes do not race either).
+- **Dust Noise** now modulates the volume: the shafts' 3D value noise (two octaves, 36 u, drifting at Dust Drift Speed)
+  on each lit sample of the march (skipped on dark samples: the cost stays on the lit pixels). The setting stays (cones,
+  glows and lava use it too); its help text says so.
+- Debug > Ambient > Light Shafts and Dust Motes: "Go to a Sky Shaft" is "Go to a Sun Shaft" (`vr_amb_shafts_goto sun`;
+  `sky` is kept as its alias); the stats line shows the openings the sun comes through and the lit cubes; the motes'
+  line counts the sun's motes.
+- Tests: vr_amb_shafts_test (the motes' checks are in it; no separate motes test): new checks: the lit cubes exist and
+  hold light (fewer than a tenth with none on a 4x4x4 lattice), the sun cubes near the strongest shaft, sun motes drawn,
+  sun motes lit (CPU mirror of the shader's placement), every lit one in at least 0.05 light; the old "every sky shaft
+  along the sun" and "a sky shaft placed" checks went with the prisms. e1m5 33/0, e1m4 33/0, e1m1 30/0 (no torch),
+  e1m5 -glescompat -glesclipcontrol 33/0; vr_multiview_check 107/0; tunables_test 15/0; menu_paths.txt regenerated
+  (-4 tunable rows, the two renamed buttons; it also picked up two rows of other jobs already on next).
+- Shot: scratch of the menuvis tree, shaftsold_motes.png (e1m4 strongest shaft and e1m1, motes on / off; low-impact,
+  960x540) and shaftsold_e1m1_crop.png (e1m1's shaft, motes on / off: specks only in the lit air).
+- Open: the look of the dust in the volume and the motes' density were judged on two low-res shots only; GPU cost of
+  the noise not measured (his game ran: low-impact runs only).
