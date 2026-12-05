@@ -124,10 +124,10 @@ constexpr GLenum PROBE_TARGETS[4] = {0x82F0, 0x82F6, 0x82F4, GL_SAMPLES_PASSED};
 // in_floorSeed, in_lightStyles).
 struct GrassInstance
 {
-    glm::vec4 posHeight{0.f};  // xyz: root world pos, w: base blade height
-    glm::vec4 normYaw{0.f};    // xyz: outward floor normal, w: yaw (radians; its forward splays out of the tuft)
+    glm::vec4 posHeight{0.f}; // xyz: root world pos, w: base blade height
+    glm::vec4 normYaw{0.f};   // xyz: outward floor normal, w: yaw (radians; its forward splays out of the tuft)
     glm::vec4 lightWidth{0.f}; // rgb: the floor's lightmap, its styles at 1, a: +half width (land) or -half width (underwater)
-    glm::vec4 floorSeed{0.f};  // rgb: the floor texel's colour under its tuft, a: the blade's random seed [0, 1)
+    glm::vec4 floorSeed{0.f}; // rgb: the floor texel's colour under its tuft, a: the blade's random seed [0, 1)
     // grassshade: the floor sample's light styles, each style * 256 + its share of the light (0-255; all 0: no
     // styles, the light as it is). The shader scales lightWidth.rgb by the styles' current values (GrassLightStyles).
     za::U16 lightStyles[4]{};
@@ -176,9 +176,9 @@ struct alignas(16) GrassUbo
     glm::vec4 burn0{0.f};   // the burn map (vr_grassburn.cpp uniform0): x: units across, y: live (2 shown), zw: window
     glm::vec4 burn1{0.f};   // x: a burnt blade's height share, y: darkness, z: lean (radians), w: stillness
     glm::vec4 dlightPosRad[GRASS_MAX_DLIGHTS]{};
-    glm::vec4 dlightColor[GRASS_MAX_DLIGHTS]{};  // w: the share its shadow lets through
-    glm::vec4 dlightSpot[GRASS_MAX_DLIGHTS]{};   // gpulight_t's spot (VR_DlightShadow; zero: a point light)
-    glm::vec4 dlightShadow[GRASS_MAX_DLIGHTS]{}; // its shadow tile: xy origin, z size (0: none), w a spot's spread
+    glm::vec4 dlightColor[GRASS_MAX_DLIGHTS]{};   // w: the share its shadow lets through
+    glm::vec4 dlightSpot[GRASS_MAX_DLIGHTS]{};    // gpulight_t's spot (VR_DlightShadow; zero: a point light)
+    glm::vec4 dlightShadow[GRASS_MAX_DLIGHTS]{};  // its shadow tile: xy origin, z size (0: none), w a spot's spread
     glm::vec4 lightStyles[MAX_LIGHTSTYLES / 4]{}; // grassshade: the light styles' values now (r_lightbuffer's), 4 a vec4
 };
 static_assert(MAX_LIGHTSTYLES % 4 == 0, "GrassUbo packs the light styles 4 a vec4");
@@ -4357,6 +4357,327 @@ void marksTest_f()
     Cbuf_AddText("map start\n");
 }
 
+// ---- grassshade: the grass follows the light styles, as the floor's lightmap -----------------------------------------
+
+// A blade's light now, as grass_vertex_shader's GrassStyledLight: its base light scaled by its styles' levels.
+[[nodiscard]] glm::vec3 styledLight(const GrassInstance& inst)
+{
+    const glm::vec3 base{inst.lightWidth};
+    float           total = 0.f, level = 0.f;
+    for (const za::U16 packed : inst.lightStyles)
+    {
+        const int   style = packed >> 8;
+        const float w     = static_cast<float>(packed & 0xffu) * (1.f / 255.f);
+        total += w;
+        level += w * r_lightbuffer.lightstyles[style];
+    }
+    if (total <= 0.f)
+    {
+        return base;
+    }
+    return glm::clamp(base * (level + za::max(1.f - total, 0.f)), glm::vec3{0.06f}, glm::vec3{2.2f});
+}
+
+// The floor's lightmap at `pos` now (each style's map at its level, as the world's): the old build-time sample's maths.
+[[nodiscard]] glm::vec3 floorLightNow(const msurface_t* surf, const glm::vec3& pos)
+{
+    if (!surf || !surf->samples || !surf->texinfo)
+    {
+        return glm::vec3{0.85f}; // (sampleSurfaceLightmap's, no styles)
+    }
+    const float s    = pos.x * surf->texinfo->vecs[0][0] + pos.y * surf->texinfo->vecs[0][1] +
+                       pos.z * surf->texinfo->vecs[0][2] + surf->texinfo->vecs[0][3];
+    const float t    = pos.x * surf->texinfo->vecs[1][0] + pos.y * surf->texinfo->vecs[1][1] +
+                       pos.z * surf->texinfo->vecs[1][2] + surf->texinfo->vecs[1][3];
+    const int   ds   = za::clamp(static_cast<int>(s) - surf->texturemins[0], 0, static_cast<int>(surf->extents[0]));
+    const int   dt   = za::clamp(static_cast<int>(t) - surf->texturemins[1], 0, static_cast<int>(surf->extents[1]));
+    const int   smax = (surf->extents[0] >> 4) + 1;
+    const int   tmax = (surf->extents[1] >> 4) + 1;
+    const int   sx0  = za::clamp(ds >> 4, 0, smax - 1);
+    const int   ty0  = za::clamp(dt >> 4, 0, tmax - 1);
+    const int   sx1  = za::min(sx0 + 1, smax - 1);
+    const int   ty1  = za::min(ty0 + 1, tmax - 1);
+    const float fx   = static_cast<float>(ds & 15) * (1.f / 16.f);
+    const float fy   = static_cast<float>(dt & 15) * (1.f / 16.f);
+    const byte* base = surf->samples;
+    glm::vec3   rgb{0.f};
+    for (int maps = 0; maps < MAXLIGHTMAPS && surf->styles[maps] != 255; ++maps)
+    {
+        const int       style = surf->styles[maps];
+        const float     level = style < MAX_LIGHTSTYLES ? r_lightbuffer.lightstyles[style] : 1.f;
+        const byte*     p00   = base + (ty0 * smax + sx0) * 3;
+        const byte*     p01   = base + (ty0 * smax + sx1) * 3;
+        const byte*     p10   = base + (ty1 * smax + sx0) * 3;
+        const byte*     p11   = base + (ty1 * smax + sx1) * 3;
+        const glm::vec3 top   = glm::vec3{p00[0], p00[1], p00[2]} * (1.f - fx) + glm::vec3{p01[0], p01[1], p01[2]} * fx;
+        const glm::vec3 bot   = glm::vec3{p10[0], p10[1], p10[2]} * (1.f - fx) + glm::vec3{p11[0], p11[1], p11[2]} * fx;
+        rgb += (top * (1.f - fy) + bot * fy) * (level / 128.f);
+        base += smax * tmax * 3;
+    }
+    return glm::clamp(rgb, glm::vec3{0.06f}, glm::vec3{2.2f});
+}
+
+// vr_grass_style_test [map] (grassshade; default e1m3): every blade carries its floor's light styles (their shares
+// summing to the whole); the light style most of the map's grass sits under (past style 0, the map's own light) is
+// set dark ('a') then bright ('z') on the client: the blade under the most of it follows the floor's lightmap under
+// it both times (its light as the shader's, from the levels the shader gets), darker at 'a' than at 'z'.
+constexpr const char* STYLE_TEST = "vr_grass_style_test";
+
+enum class StyleStep : za::U8
+{
+    Off,
+    Load,
+    Dark,
+    Bright,
+};
+
+struct StyleTest
+{
+    StyleStep      step{StyleStep::Off};
+    testkit::Tally tally;
+    za::String     map;
+    za::String     savedGrass;
+    za::String     savedStyle; // (the style's pattern before the test: restored at its end)
+    int            frames{0};
+    int            settled{0};
+    int            style{0};
+    za::SizeT      blade{0};
+    glm::vec3      dark{0.f};
+};
+
+// seat-shared: a test run of the shared grass.
+StyleTest styleTest;
+
+void styleCheck(const bool ok, const char* what)
+{
+    styleTest.tally.check(ok, STYLE_TEST, what);
+    if (ok)
+    {
+        Con_Printf("%s: PASS %s\n", STYLE_TEST, what);
+    }
+}
+
+void styleFinish()
+{
+    StyleTest& t = styleTest;
+    if (t.step == StyleStep::Dark || t.step == StyleStep::Bright)
+    {
+        CL_SetLightstyle(t.style, t.savedStyle.cStr());
+    }
+    Cvar_SetQuick(&vr_grass, t.savedGrass.cStr());
+    state.keepCpuCopy = false;
+    t.tally.verdict(STYLE_TEST);
+    t.step = StyleStep::Off;
+}
+
+// Every blade's styles its floor's (in order, the shares summing to 255); the style under the most grass picked.
+void styleSurvey()
+{
+    StyleTest& t = styleTest;
+    ensureWhole();
+    const qmodel_t* m = state.builtModel;
+    int             perStyle[MAX_LIGHTSTYLES]{};
+    za::SizeT       wrong = 0, styled = 0;
+    for (za::SizeT i = 0; i < state.cpuInstances.size(); ++i)
+    {
+        const GrassInstance& inst = state.cpuInstances[i];
+        const msurface_t*    surf = m->surfaces + state.cpuSurfaces[i];
+        int                  sum  = 0;
+        bool                 ok   = true;
+        for (int k = 0; k < 4; ++k)
+        {
+            const int style = inst.lightStyles[k] >> 8;
+            sum += inst.lightStyles[k] & 0xff;
+            const bool has = k < MAXLIGHTMAPS && surf->styles[k] != 255 && surf->styles[k] < MAX_LIGHTSTYLES;
+            ok             = ok && (has ? style == surf->styles[k] : inst.lightStyles[k] == 0);
+            if (has && style != 0 && (inst.lightStyles[k] & 0xff) > 0)
+            {
+                ++perStyle[style];
+            }
+        }
+        ok = ok && (!surf->samples || sum == 255);
+        wrong += ok ? 0 : 1;
+        styled += (inst.lightStyles[1] & 0xff) > 0 || (inst.lightStyles[0] >> 8) != 0 ? 1 : 0;
+    }
+    styleCheck(!state.cpuInstances.empty() && wrong == 0,
+               va("every blade carries its floor's light styles, their shares summing to the whole (%zu blades, %zu "
+                  "under a switched or flickering light, %zu wrong)",
+                  static_cast<size_t>(state.cpuInstances.size()),
+                  static_cast<size_t>(styled),
+                  static_cast<size_t>(wrong)));
+    for (int s = 1; s < MAX_LIGHTSTYLES; ++s)
+    {
+        if (perStyle[s] > 0)
+        {
+            Con_Printf("%s: style %d under %d blades (\"%s\")\n", STYLE_TEST, s, perStyle[s], cl_lightstyle[s].map);
+        }
+        t.style = perStyle[s] > perStyle[t.style] ? s : t.style;
+    }
+    // (none past style 0: the map's own light, which every floor has)
+    float best = -1.f;
+    for (za::SizeT i = 0; i < state.cpuInstances.size(); ++i)
+    {
+        if (state.cpuInstances[i].lightWidth.a <= 0.f)
+        {
+            continue; // (land grass only: as the floor seen above water)
+        }
+        for (const za::U16 packed : state.cpuInstances[i].lightStyles)
+        {
+            const float share = (packed >> 8) == t.style
+                                    ? static_cast<float>(packed & 0xff) *
+                                          glm::dot(glm::vec3{state.cpuInstances[i].lightWidth}, glm::vec3{1.f})
+                                    : -1.f;
+            if (share > best)
+            {
+                best    = share;
+                t.blade = i;
+            }
+        }
+    }
+    if (state.cpuInstances.empty())
+    {
+        styleFinish();
+        return;
+    }
+    const glm::vec3 root{state.cpuInstances[t.blade].posHeight};
+    Con_Printf("%s: style %d (\"%s\"), the blade at %.0f %.0f %.0f\n",
+               STYLE_TEST,
+               t.style,
+               cl_lightstyle[t.style].map,
+               root.x,
+               root.y,
+               root.z);
+    t.savedStyle = za::String{cl_lightstyle[t.style].map};
+    CL_SetLightstyle(t.style, "a");
+    t.step    = StyleStep::Dark;
+    t.settled = 0;
+}
+
+// At the style's level `level` (held two frames): the blade's light as the floor's under it.
+[[nodiscard]] bool styleAt(const float level, const char* name, glm::vec3& out)
+{
+    StyleTest& t = styleTest;
+    t.settled    = za::fabs(r_lightbuffer.lightstyles[t.style] - level) < 0.005f ? t.settled + 1 : 0;
+    if (t.settled < 2)
+    {
+        return false;
+    }
+    const GrassInstance& inst  = state.cpuInstances[t.blade];
+    const msurface_t*    surf  = state.builtModel->surfaces + state.cpuSurfaces[t.blade];
+    const glm::vec3      grass = styledLight(inst);
+    // (the blade's light was sampled at its tuft, the floor here at its root: up to a few % apart; the shares' colour
+    // a share of the whole light, not by channel)
+    const glm::vec3 floor = floorLightNow(surf, glm::vec3{inst.posHeight});
+    const float     diff  = glm::length(grass - floor);
+    styleCheck(diff <= 0.06f + 0.08f * glm::length(floor),
+               va("at '%s' (level %.2f) the blade's light %.3f %.3f %.3f, the floor's %.3f %.3f %.3f",
+                  name,
+                  static_cast<double>(level),
+                  grass.r,
+                  grass.g,
+                  grass.b,
+                  floor.r,
+                  floor.g,
+                  floor.b));
+    out = grass;
+    return true;
+}
+
+void styleTestFrame()
+{
+    StyleTest& t = styleTest;
+    if (t.step == StyleStep::Off)
+    {
+        return;
+    }
+    if (++t.frames > 3000)
+    {
+        styleCheck(false, va("step %d timed out", static_cast<int>(t.step)));
+        styleFinish();
+        return;
+    }
+    const bool inGame = cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel;
+    switch (t.step)
+    {
+        case StyleStep::Load:
+        {
+            const bool built = inGame && !q_strcasecmp(cl.mapname, t.map.cStr()) && state.builtModel == cl.worldmodel &&
+                               state.builtWorldGen == worldGeneration();
+            t.settled        = built ? t.settled + 1 : 0;
+            if (t.settled >= TEST_SETTLE_FRAMES)
+            {
+                styleSurvey();
+            }
+            break;
+        }
+        case StyleStep::Dark:
+            if (styleAt(0.f, "a", t.dark))
+            {
+                CL_SetLightstyle(t.style, "z");
+                t.step    = StyleStep::Bright;
+                t.settled = 0;
+            }
+            break;
+        case StyleStep::Bright:
+        {
+            glm::vec3 bright{0.f};
+            if (styleAt(25.f * 22.f / 256.f, "z", bright))
+            {
+                styleCheck(glm::dot(bright, glm::vec3{1.f}) > glm::dot(t.dark, glm::vec3{1.f}) * 1.5f + 0.05f,
+                           va("the blade brighter at 'z' than at 'a' (%.3f against %.3f, r+g+b)",
+                              glm::dot(bright, glm::vec3{1.f}),
+                              glm::dot(t.dark, glm::vec3{1.f})));
+                styleFinish();
+            }
+            break;
+        }
+        case StyleStep::Off:
+            break;
+    }
+}
+
+void styleTest_f()
+{
+    if (styleTest.step != StyleStep::Off)
+    {
+        Con_Printf("%s: already running\n", STYLE_TEST);
+        return;
+    }
+    styleTest            = StyleTest{};
+    styleTest.map        = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3"};
+    styleTest.savedGrass = za::String{vr_grass.string};
+    Cvar_SetQuick(&vr_grass, "1");
+    state.keepCpuCopy = true;
+    styleTest.step    = StyleStep::Load;
+    Cbuf_AddText(va("map %s\n", styleTest.map.cStr()));
+}
+
+// vr_grass_lightstyle <style> [pattern] (grassshade, Debug): prints a light style's pattern, or sets it on the client
+// till the server sends it again (a map's switch, a load): "a" dark, "m" normal, "z" double,
+// "mmamammmmammamamaaamammma" a flicker. To see the grass and the floor under it follow it.
+void lightstyle_f()
+{
+    if (Cmd_Argc() < 2)
+    {
+        Con_Printf("vr_grass_lightstyle <style 0-%d> [pattern a-z]\n", MAX_LIGHTSTYLES - 1);
+        return;
+    }
+    const int style = Q_atoi(Cmd_Argv(1));
+    if (style < 0 || style >= MAX_LIGHTSTYLES)
+    {
+        Con_Printf("vr_grass_lightstyle: style %d out of 0-%d\n", style, MAX_LIGHTSTYLES - 1);
+        return;
+    }
+    if (Cmd_Argc() > 2)
+    {
+        CL_SetLightstyle(style, Cmd_Argv(2));
+    }
+    Con_Printf("vr_grass_lightstyle %d \"%s\" (level now %.2f)\n",
+               style,
+               cl_lightstyle[style].map,
+               static_cast<double>(r_lightbuffer.lightstyles[style]));
+}
+
 // vr_grass_stream_test [map] [speed] (grassstream): you run straight across the map's grass (default vrstart, 640 u/s,
 // a step a frame); each frame the grass within Grass Distance must be there, the streaming's time kept small, the
 // chunks kept bounded; at the end every kept chunk the same as grown in the whole map, the buffers the kept chunks'.
@@ -4625,6 +4946,7 @@ void testFrame()
 {
     marksTestFrame();
     streamTestFrame();
+    styleTestFrame();
     burnmap::testFrame();
     if (grassTest.kind == TestKind::None)
     {
@@ -4926,6 +5248,8 @@ void init()
     Cmd_AddCommand("vr_grass_marks_reload", marksReload_f); // quakevr/grass_textures.txt read again
     Cmd_AddCommand("vr_grass_marks_test", marksTest_f);     // vr_grass_marks_test [verify]
     Cmd_AddCommand("vr_grass_stream_test", streamTest_f);   // vr_grass_stream_test [map] [speed]
+    Cmd_AddCommand("vr_grass_style_test", styleTest_f);     // vr_grass_style_test [map] (grassshade)
+    Cmd_AddCommand("vr_grass_lightstyle", lightstyle_f);    // vr_grass_lightstyle <style> [pattern] (grassshade)
     burnmap::init();
     burnmap::setChunkTest(&hasGrassChunk); // (burns kept only where grass grows)
 }

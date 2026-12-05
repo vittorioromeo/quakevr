@@ -541,6 +541,10 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_stream_test [map] [speed]: loads vrstart and runs you straight across its grass at 640 u/s: "
                   "the grass round you must be there every frame, the streaming's time small, the chunks kept few, each "
                   "the same as the whole map's. Its verdict in the console."),
+        command("Grass: Light Style Test", "vr_grass_style_test")
+            .help("vr_grass_style_test [map]: loads e1m3; every blade must carry its floor's light styles; the style "
+                  "most of its grass sits under is set dark, then bright: the grass must follow the floor's light under "
+                  "it. Its verdict in the console. (vr_grass_lightstyle <style> <pattern> sets one by hand.)"),
         command("Grass: Go to Grass", "vr_grass_goto land")
             .help("vr_grass_goto land: you stand on this map's first grass blade (noclip on: noclip 0 to walk through it)."),
         command("Grass: Go to Kelp", "vr_grass_goto water")
