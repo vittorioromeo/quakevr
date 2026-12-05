@@ -1314,9 +1314,9 @@ static void M_Main_TestOpen (void)
 	M_Main_Place (MAIN_MP_SETUP);
 	M_Keydown (K_ENTER, false);
 	M_Main_Check (m_state == m_setup, "Setup's row opens Multiplayer's Setup");
-	M_Keydown (K_ESCAPE, false);
-	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_SETUP, va ("Back from it to the main menu's Setup row (on \"%s\")",
-		m_main_labels[m_main_cursor]));
+	M_Keydown (K_BBUTTON, false); // (Back: a flat screen's Escape with a game running is Back to game, by design: vr_menu_flat_esc_game)
+	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_SETUP, va ("Back from it to the main menu's Setup row (on \"%s\"; menu %d, key_dest %d)",
+		m_main_labels[m_main_cursor], (int) m_state, (int) key_dest));
 
 	// Single Player's Load from its row (menu_load, queued), Back next phase
 	M_Main_Place (MAIN_SP_LOAD);
@@ -1343,8 +1343,8 @@ static void M_Main_Test_f (void)
 	}
 	if (!strcmp (phase, "loaded"))
 	{
-		M_Main_Check (m_state == m_load, "Load's row opens Single Player's Load");
-		M_Keydown (K_ESCAPE, false);
+		M_Main_Check (m_state == m_load, va ("Load's row opens Single Player's Load (menu %d, key_dest %d)", (int) m_state, (int) key_dest));
+		M_Keydown (K_BBUTTON, false); // (Back: see Setup's)
 		M_Main_Check (m_state == m_main && m_main_cursor == MAIN_SP_LOAD, va ("Back from it to the main menu's Load row (on \"%s\")",
 			m_main_labels[m_main_cursor]));
 		Cvar_SetValue ("vr_menu_main_collapsed", 4.f + 8.f); // (Singleplayer and Multiplayer folded, animated as drawn)
