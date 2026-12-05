@@ -159,14 +159,17 @@ const char* itemHelp(const Item& item)
     }
     if (item.kind == Item::Slider && !lockedItem(item))
     {
-        // The fine steps' modifier, last.
+        // The fine steps' modifier, last (a colour's row: how its picker opens, colorrow).
         za::String& text = readouts.fineHelp;
         text             = help && help[0] ? help : "";
         text += text.empty() ? "" : " ";
-        text += vrActive() ? "Hold a grip for fine steps." : "Hold Shift for fine steps.";
         if (colourRowOf(item.cvar))
         {
-            text += vrActive() ? " The swatch or A: the colour picker." : " Enter or the swatch: the colour picker.";
+            text += vrActive() ? "The trigger or A: the colour picker." : "Enter or a click: the colour picker.";
+        }
+        else
+        {
+            text += vrActive() ? "Hold a grip for fine steps." : "Hold Shift for fine steps.";
         }
         help = text.cStr();
     }

@@ -2760,9 +2760,8 @@ za::Vector<Item> pageTextureStudio()
         cycle("Part", vr_humstudio_part, {{0.f, "Clothes"}, {1.f, "Pack"}})
             .help("vr_humstudio_part: its body's clothes, or its pack (its worn backpack, and the pack in an enforcer's skin)."),
         header("Colour"),
-        slider("Red", vr_humstudio_r, 0.f, 1.f, 0.05f, "%.2f").help("vr_humstudio_r: the colour the texels are dyed."),
-        slider("Green", vr_humstudio_g, 0.f, 1.f, 0.05f, "%.2f").help("vr_humstudio_g: ..."),
-        slider("Blue", vr_humstudio_b, 0.f, 1.f, 0.05f, "%.2f").help("vr_humstudio_b: ..."),
+        slider("Dye Colour", vr_humstudio_r, 0.f, 1.f, 0.05f, "%.2f")
+            .help("vr_humstudio_r, _g, _b: the colour the texels are dyed (red, green, blue 0..1)."),
         slider("Strength", vr_humstudio_strength, 0.f, 1.f, 0.05f, "%.2f")
             .help("vr_humstudio_strength: how much of the dye (0: none, the row off). Each texel keeps its own lightness, so "
                   "its shading stays. With a grey colour (Red = Green = Blue, Tint 0: the Nails rows) it is the "

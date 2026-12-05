@@ -1,14 +1,19 @@
 // vr_menu_colourpop_test.inc -- vr_menu_colourpop_test (Debug > Tools; included by vr_menu.cpp after
-// vr_menu_colour_test.inc; ROUND26.md, "colorpop"): the colour pop-up (vr_menu_colourpop.inc) opened from three rows,
-// each by another input, its colour changed by each:
-//   1. Glove Hue, by the keyboard: Enter opens it on the gloves' Hue, Saturation and Lightness (Hue selected, the
-//      "before" swatch the gloves' colour); right steps the hue, down then right the saturation; Enter is OK: kept.
-//   2. Player Effects Lightness, by the pointer (the mouse on a flat screen, the laser and its trigger in the headset): a
-//      click on its swatch opens it on the player's Hue, Saturation and Lightness (Lightness selected); the hue strip
-//      pressed half way and dragged to a quarter sets the hue there; Cancel clicked: all three back as they were.
-//   3. Crosshair Hue, by the gamepad: A opens it (the hue alone); the d-pad right twice steps it; B cancels (back);
-//      A again, d-pad left, down to OK, A: kept.
-// Every setting put back. Ends on "menu_colourpop: N passed, M failed". "show <cvar>" / "show setup": a pop-up open.
+// vr_menu_colour_test.inc; ROUND26.md, "colorpop", "colorrow"): the colour pop-up (vr_menu_colourpop.inc) opened from
+// three colour rows (one row a colour, its swatch and "H 100, S 0.50, L 0.50"), each by another input, its colour
+// changed by each, and from Search:
+//   1. Glove Colour, by the keyboard: one row for the gloves (no Glove Saturation or Lightness row), its text the cvars';
+//      left and right on it change nothing; Enter opens the pop-up on the gloves' Hue, Saturation and Lightness (Hue
+//      selected, the "before" swatch the gloves' colour); right steps the hue, down then right the saturation; Enter is
+//      OK: kept, the row's text the new values.
+//   2. Player Effects Colour, by the pointer (the mouse on a flat screen, the laser and its trigger in the headset): a
+//      click on the row's text opens it on the player's Hue, Saturation and Lightness; the hue strip pressed half way
+//      and dragged to a quarter sets the hue there; Cancel clicked: all three back as they were.
+//   3. Crosshair Colour, by the gamepad: A opens it (the hue alone); the d-pad right twice steps it; B cancels (back);
+//      A again, d-pad left, down to OK, A: kept, the row's text "H 175".
+//   4. Search: "glove colour" typed, its result picked: the Glove Colour row's page, the pop-up open on the gloves.
+// Every setting put back (Search's text and recent list too). Ends on "menu_colourpop: N passed, M failed".
+// "show <cvar>" / "show setup": a pop-up open.
 
 namespace
 {
@@ -22,6 +27,8 @@ struct ColourPopTest
     float                  step{0.f};
     float                  before{0.f};
     int                    tries{0};
+    za::String             query;  // Search's text before the test
+    za::Vector<za::String> recent; // ... and its recent list
 };
 ColourPopTest colourPopTest; // seat-shared: a console test's state, run from one console
 
@@ -87,6 +94,39 @@ void restoreColourPopTest()
     return i < pop.count && pop.channels[i].cvar == &var;
 }
 
+// The colour row of `var`: its text as drawn, checked against `want` (made from the cvars by the test).
+void popRowText(const cvar_t& var, const char* want, const char* what)
+{
+    char             text[96] = "";
+    const ColourRow* c        = colourRowOf(&var);
+    if (c)
+    {
+        colourRowText(*c, text, sizeof(text));
+    }
+    popCheck(!strcmp(text, want), va("%s: the row's text \"%s\" (want \"%s\")", what, text, want));
+}
+
+// The selected row of the page shown: its label (empty: none).
+[[nodiscard]] const char* popSelectedLabel()
+{
+    const za::Vector<Item>& list = items(ui().page);
+    const int               row  = qvr::menu::cursorRow();
+    return row >= 0 && row < static_cast<int>(list.size()) && list[row].label ? list[row].label : "";
+}
+
+// No row of `page` shows `var` but the colour's row (its first setting's).
+[[nodiscard]] bool onlyColourRow(int page, const cvar_t& other)
+{
+    for (const Item& it : items(page))
+    {
+        if (it.cvar == &other)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 } // namespace
 
 void qvr::menu::colourPopTest_f()
@@ -123,19 +163,33 @@ void qvr::menu::colourPopTest_f()
         return;
     }
     const ColourPop& pop = colourPopState();
-    // 1. The keyboard, from Glove Hue.
+    // 1. The keyboard, from Glove Colour.
     if (!strcmp(phase, "kb"))
     {
-        popCheck(openColourRow(&vr_glove_hue), "Glove Hue's row opened");
-        next("wait\nvr_mock_key enter\nwait\n", "kbopen");
+        popCheck(openColourRow(&vr_glove_hue), "Glove Colour's row opened");
+        popCheck(!strcmp(popSelectedLabel(), "Glove Colour") && onlyColourRow(ui().page, vr_glove_saturation) &&
+                     onlyColourRow(ui().page, vr_glove_lightness),
+                 va("one row for the gloves' colour, \"%s\" (no Saturation or Lightness row)", popSelectedLabel()));
+        popRowText(vr_glove_hue, "H 100, S 0.50, L 0.50", "Glove Colour");
+        next("wait\nvr_mock_key leftarrow\nwait\nvr_mock_key rightarrow\nwait\nvr_mock_key rightarrow\nwait\n", "kbleft");
+        return;
+    }
+    if (!strcmp(phase, "kbleft"))
+    {
+        popCheck(!pop.open && !strcmp(vr_glove_hue.string, "100") && !strcmp(vr_glove_saturation.string, "0.5"),
+                 va("left and right on the row: nothing changed, no pop-up (%s %s)",
+                    vr_glove_hue.string,
+                    vr_glove_saturation.string));
+        next("vr_mock_key enter\nwait\n", "kbopen");
         return;
     }
     if (!strcmp(phase, "kbopen"))
     {
         popCheck(pop.open && pop.count == 3 && popHas(pop, 0, vr_glove_hue) && popHas(pop, 1, vr_glove_saturation) &&
                      popHas(pop, 2, vr_glove_lightness),
-                 va("Enter on Glove Hue: the pop-up open on the gloves' Hue, Saturation, Lightness (%d strips)", pop.count));
-        popCheck(pop.focus == 0, "Hue selected (the row it opened from)");
+                 va("Enter on Glove Colour: the pop-up open on the gloves' Hue, Saturation, Lightness (%d strips)",
+                    pop.count));
+        popCheck(pop.focus == 0 && pop.title && !strcmp(pop.title, "Glove Colour"), "Hue selected, titled Glove Colour");
         popCheck(colourNear(pop.beforeColour, gloveColour(ColourProbe{})), "its Before swatch the gloves' colour");
         t.before = vr_glove_saturation.value;
         t.step   = pop.count > 1 ? sliderStep(pop.channels[1]) : 0.f;
@@ -156,40 +210,41 @@ void qvr::menu::colourPopTest_f()
         popCheck(!pop.open && vr_glove_hue.value == 105.f &&
                      za::fabs(vr_glove_saturation.value - (t.before + t.step)) < 0.001f,
                  "Enter (OK): closed, the gloves' new hue and saturation kept");
-        // 2. The pointer, from Player Effects Lightness's swatch (its row shown first).
-        popCheck(openColourRow(&vr_player_lightness), "Player Effects Lightness's row opened");
+        popRowText(vr_glove_hue, va("H 105, S %.2f, L 0.50", t.before + t.step), "after OK");
+        // 2. The pointer, from Player Effects Colour (its row shown first).
+        popCheck(openColourRow(&vr_player_hue), "Player Effects Colour's row opened");
+        popRowText(vr_player_hue, "H 60, S 1.00, L 0.50", "Player Effects Colour");
         t.tries = 0;
         next("wait\n", "maim");
         return;
     }
     if (!strcmp(phase, "maim"))
     {
-        int        row = -1;
-        float      cy  = 0.f;
-        const bool on  = rowPlace(&vr_player_lightness, nullptr, row, cy) && row == cursorRow() &&
-                         !items(ui().page)[row].folded;
+        int   row = -1;
+        float cy  = 0.f;
+        const bool on = rowPlace(&vr_player_hue, nullptr, row, cy) && row == cursorRow() && !items(ui().page)[row].folded;
         if (!on)
         {
             if (++t.tries > 60)
             {
-                popCheck(false, "Player Effects Lightness's row shown (timed out)");
+                popCheck(false, "Player Effects Colour's row shown (timed out)");
                 next("", "pad");
                 return;
             }
             next("wait\n", "maim");
             return;
         }
-        next(popPointer(static_cast<float>(midPos) + 94.f, cy, "click"), "mopen");
+        next(popPointer(static_cast<float>(midPos + colourRowTextX) + 24.f, cy, "click"), "mopen");
         return;
     }
     if (!strcmp(phase, "mopen"))
     {
         popCheck(pop.open && pop.count == 3 && popHas(pop, 0, vr_player_hue) && popHas(pop, 1, vr_player_saturation) &&
                      popHas(pop, 2, vr_player_lightness),
-                 va("%s on the swatch: the pop-up open on the player's Hue, Saturation, Lightness (%d strips)",
+                 va("%s on the row: the pop-up open on the player's Hue, Saturation, Lightness (%d strips)",
                     vrActive() ? "the laser's trigger" : "a click",
                     pop.count));
-        popCheck(pop.focus == 2, "Lightness selected (the row it opened from)");
+        popCheck(pop.focus == 0, "Hue selected (the row's first setting)");
         if (!pop.open || pop.count < 1)
         {
             next("", "pad");
@@ -226,17 +281,18 @@ void qvr::menu::colourPopTest_f()
         next(vrActive() ? "vr_mock_laser off\nwait\n" : "", "pad");
         return;
     }
-    // 3. The gamepad, from Crosshair Hue.
+    // 3. The gamepad, from Crosshair Colour.
     if (!strcmp(phase, "pad"))
     {
-        popCheck(openColourRow(&vr_crosshair_hue), "Crosshair Hue's row opened");
+        popCheck(openColourRow(&vr_crosshair_hue), "Crosshair Colour's row opened");
+        popRowText(vr_crosshair_hue, "H 180", "Crosshair Colour");
         next("wait\nvr_mock_key abutton\nwait\n", "popen");
         return;
     }
     if (!strcmp(phase, "popen"))
     {
         popCheck(pop.open && pop.count == 1 && popHas(pop, 0, vr_crosshair_hue),
-                 va("A on Crosshair Hue: the pop-up open on its hue alone (%d strips)", pop.count));
+                 va("A on Crosshair Colour: the pop-up open on its hue alone (%d strips)", pop.count));
         t.step = pop.count > 0 ? sliderStep(pop.channels[0]) : 0.f;
         next("vr_mock_key dpad_right\nwait\nvr_mock_key dpad_right\nwait\n", "pright");
         return;
@@ -265,6 +321,39 @@ void qvr::menu::colourPopTest_f()
     {
         popCheck(!pop.open && za::fabs(vr_crosshair_hue.value - (180.f - t.step)) < 0.001f,
                  va("A on OK: closed, Crosshair Hue %g kept (%s)", 180.f - t.step, vr_crosshair_hue.string));
+        popRowText(vr_crosshair_hue, va("H %d", static_cast<int>(180.f - t.step)), "after OK");
+        // 4. Search: the row found by its label, picked: its page, the pop-up open on it.
+        t.query      = search.query;
+        t.recent     = search.recent;
+        search.query = za::String{"glove colour"};
+        buildSearchIndex();
+        runSearch();
+        int found = -1;
+        for (int r = 0; r < static_cast<int>(search.results.size()) && found < 0; r++)
+        {
+            const SearchEntry& e = search.index[search.results[r].entry];
+            found                = !e.isPage && e.label == za::String{"Glove Colour"} ? r : -1;
+        }
+        popCheck(found == 0, va("Search \"glove colour\": Glove Colour its first result (result %d)", found));
+        openResult(found);
+        next("wait\n", "search");
+        return;
+    }
+    if (!strcmp(phase, "search"))
+    {
+        popCheck(pop.open && pop.count == 3 && popHas(pop, 0, vr_glove_hue) && ui().page == pop.page &&
+                     !strcmp(popSelectedLabel(), "Glove Colour"),
+                 va("the result picked: its page on Glove Colour, the pop-up open on the gloves (%d strips)", pop.count));
+        next("vr_mock_key escape\nwait\n", "sclose");
+        return;
+    }
+    if (!strcmp(phase, "sclose"))
+    {
+        popCheck(!pop.open && !strcmp(vr_glove_hue.string, "105"), "Escape: closed, the gloves' colour as it was");
+        search.query  = t.query;
+        search.recent = t.recent;
+        searchResolveRecent();
+        searchSaveRecent();
         restoreColourPopTest();
         t.tally.verdict(colourPopTestName);
         return;
@@ -274,7 +363,7 @@ void qvr::menu::colourPopTest_f()
         // (screenshots: `show <cvar>`: that row's pop-up open; `show setup`: Multiplayer > Setup's, its menu open)
         if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "setup"))
         {
-            VR_MenuSetupColourPop(0);
+            VR_MenuSetupColourPop();
             return;
         }
         cvar_t* var = Cmd_Argc() > 2 ? Cvar_FindVar(Cmd_Argv(2)) : &vr_glove_hue;

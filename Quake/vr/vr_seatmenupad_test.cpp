@@ -7,8 +7,8 @@
 //   - its left stick steers the menu's cursor (the real input path: the pad's axes, VR_MenuPadStick, M_Mousemove) onto a
 //     row: the row is selected, the cursor is drawn in seat 2's tile, and the menu's mouse is where the cursor is drawn
 //     (the spot mapped through the canvas as the tile drew it); A clicks there: a switch flips, a choice steps (or opens
-//     its list: B shuts it), the Player Effects Hue slider is set where it points (seat 2's own; seat 1's kept), a link
-//     opens its page (B back);
+//     its list: B shuts it), the Player Effects Colour row opens its colour pop-up (colorrow), whose hue the d-pad steps
+//     and A keeps (seat 2's own; seat 1's kept), a link opens its page (B back);
 //   - the d-pad steps the rows (the cursor hidden) and A flips the row selected;
 //   - the stick steers onto the corner's Options shortcut button: lit under it; A opens Options.
 // Pictures (run.sh -Out composes them): the cursor on a row of seat 2's menu, then on the shortcut button.
@@ -348,21 +348,42 @@ void stageStep()
                    "the choice's list shut (B), the page still open");
             pnext();
             return;
-        case 9: // the hue slider, a quarter of its track
+        case 9: // the Player Effects Colour row (colorrow: one row, its pop-up)
             if (!steerToRow(&vr_player_hue, nullptr, 0.25f))
             {
                 return;
             }
-            cursorChecks("the stick onto the Player Effects Hue slider");
-            t.seat1 = valueOf(0, vr_player_hue);
+            cursorChecks("the stick onto the Player Effects Colour row");
+            t.seat1   = valueOf(0, vr_player_hue);
+            t.presses = 0;
             ppress(SDL_CONTROLLER_BUTTON_A);
             pnext();
             return;
-        case 10:
+        case 10: // its pop-up: the d-pad steps the hue, A is OK
         {
+            const cvar_t* opener;
+            {
+                const MenuWindow w;
+                opener = menu::colourPopOpener();
+            }
+            if (t.presses == 0)
+            {
+                pcheck(opener == &vr_player_hue, "A on the row opens the colour pop-up in seat 2's menu");
+                t.before = valueOf(1, vr_player_hue);
+                ppress(t.before >= 350.f ? SDL_CONTROLLER_BUTTON_DPAD_LEFT : SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+                t.presses = 1;
+                return;
+            }
+            if (t.presses == 1)
+            {
+                ppress(SDL_CONTROLLER_BUTTON_A);
+                t.presses = 2;
+                return;
+            }
             const float h = valueOf(1, vr_player_hue);
-            pcheck(za::fabs(h - 90.f) <= 15.f && valueOf(0, vr_player_hue) == t.seat1,
-                   va("A on the slider sets seat 2's hue where it points (%.0f, a quarter: 90, within a pixel's 15), seat 1's kept (%.0f)",
+            pcheck(!opener && h != t.before && za::fabs(h - t.before) <= 5.01f && valueOf(0, vr_player_hue) == t.seat1,
+                   va("the d-pad steps seat 2's hue (%.0f -> %.0f), A keeps it and closes the pop-up, seat 1's kept (%.0f)",
+                      t.before,
                       h,
                       valueOf(0, vr_player_hue)));
             pnext(4);

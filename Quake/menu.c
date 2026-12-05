@@ -2469,19 +2469,20 @@ void M_MultiPlayer_Mousemove (float cx, float cy)
 // QVR BEGIN: splitmenu2 (his words 2026-11-30: the old shirt and pants colours "should be completely removed"): a player's
 // colour is his Player Effects Hue (vr_player_hue), set here in their place; his shirt and pants are made from it
 // (vr/vr_playercolour.cpp: the scoreboards, the body's colours, teamplay's team), the preview shows them.
-// fxhsl (his words 2026-12-05: "customizable saturation and lightness to the player effect"): the colour's three rows,
-// Hue, Saturation and Lightness, are the Options pages' colour picker (vr_menu_colour.inc: the strips, the swatch),
-// set at once as there (the cvars of the menu's seat); the names still with Accept Changes.
-int		setup_cursor = 5;
-int		setup_cursor_table[] = {40, 56, 144, 156, 168, 186};
+// fxhsl (his words 2026-12-05: "customizable saturation and lightness to the player effect"); colorrow (his words
+// 2026-12-05: "a single item instead of three items per customizable colors"): one Colour row, the Options pages' colour
+// row (vr_menu_colour.inc: a swatch and "H 60, S 1.00, L 0.50"); Enter, A or a click opens the colour pop-up on its
+// Hue, Saturation and Lightness, set at once (the cvars of the menu's seat); the names still with Accept Changes.
+int		setup_cursor = 3;
+int		setup_cursor_table[] = {40, 56, 144, 164};
 
 char	setup_hostname[16];
 char	setup_myname[16];
 
-#define	NUM_SETUP_CMDS	6
-#define	SETUP_COLOUR_ROW	2	// the first colour row (Hue; Saturation, Lightness after it)
-#define	SETUP_ACCEPT_ROW	5
-#define	SETUP_STRIP_X	152	// the strips' left (vr_menu.cpp VR_MenuSetupColourDraw)
+#define	NUM_SETUP_CMDS	4
+#define	SETUP_COLOUR_ROW	2	// the Colour row
+#define	SETUP_ACCEPT_ROW	3
+#define	SETUP_SWATCH_X	116	// its swatch's left, its values right of it (vr_menu.cpp VR_MenuSetupColourDraw)
 // QVR END
 
 void M_Menu_Setup_f (void)
@@ -2511,12 +2512,9 @@ void M_Setup_Draw (void)
 	M_DrawTextBox (160, 48, 16, 1);
 	M_DrawField (168, 56, setup_myname, sizeof (setup_myname), setup_cursor == 1); // QVR: (textedit) the caret
 
-	// QVR BEGIN: fxhsl: the colour's rows, the Options pages' picker (vr_menu_colour.inc)
-	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW], "Hue");
-	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW + 1], "Saturation");
-	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW + 2], "Lightness");
-	for (int i = 0; i < 3; i++)
-		VR_MenuSetupColourDraw (i, SETUP_STRIP_X, setup_cursor_table[SETUP_COLOUR_ROW + i]);
+	// QVR BEGIN: colorrow: the colour's row, as the Options pages' (vr_menu_colour.inc)
+	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW], "Colour");
+	VR_MenuSetupColourDraw (SETUP_SWATCH_X, setup_cursor_table[SETUP_COLOUR_ROW]);
 
 	M_DrawTextBox (64, setup_cursor_table[SETUP_ACCEPT_ROW]-8, 14, 1);
 	M_Print (72, setup_cursor_table[SETUP_ACCEPT_ROW], "Accept Changes");
@@ -2573,20 +2571,7 @@ void M_Setup_Key (int k)
 			setup_cursor = 0;
 		break;
 
-	case K_LEFTARROW:
-	//case K_MOUSE2:
-		if (setup_cursor < SETUP_COLOUR_ROW || setup_cursor >= SETUP_ACCEPT_ROW) // QVR: fxhsl: the colour's rows
-			return;
-		M_ThrottledSound ("misc/menu3.wav");
-		VR_MenuSetupColourStep (setup_cursor - SETUP_COLOUR_ROW, -1); // QVR: fxhsl: the colour's row a step
-		break;
-	case K_RIGHTARROW:
-		if (setup_cursor < SETUP_COLOUR_ROW || setup_cursor >= SETUP_ACCEPT_ROW) // QVR: fxhsl: the colour's rows
-			return;
-forward:
-		M_ThrottledSound ("misc/menu3.wav");
-		VR_MenuSetupColourStep (setup_cursor - SETUP_COLOUR_ROW, 1); // QVR: fxhsl: the colour's row a step
-		break;
+	// QVR: colorrow: (was left and right stepping the colour's rows: its settings are the pop-up's)
 
 	case K_ENTER:
 	case K_KP_ENTER:
@@ -2595,23 +2580,11 @@ forward:
 		if (setup_cursor == 0 || setup_cursor == 1)
 			return;
 
-		// QVR BEGIN: fxhsl: the colour's rows
-		if (setup_cursor >= SETUP_COLOUR_ROW && setup_cursor < SETUP_ACCEPT_ROW)
+		// QVR BEGIN: colorrow: the Colour row: Enter, A or a click on it opens the colour pop-up
+		if (setup_cursor == SETUP_COLOUR_ROW)
 		{
-			// (a click on the strip: the value there, as the Options pages' sliders; on the swatch, Enter or A: the
-			// colour pop-up, colorpop; else a step)
-			if (k == K_MOUSE1 && m_mousex >= SETUP_STRIP_X - 2 && m_mousex < SETUP_STRIP_X + 82)
-			{
-				M_ThrottledSound ("misc/menu3.wav");
-				VR_MenuSetupColourAt (setup_cursor - SETUP_COLOUR_ROW, SETUP_STRIP_X, m_mousex);
-				return;
-			}
-			if (k != K_MOUSE1 || (m_mousex >= SETUP_STRIP_X + 85 && m_mousex <= SETUP_STRIP_X + 104))
-			{
-				VR_MenuSetupColourPop (setup_cursor - SETUP_COLOUR_ROW);
-				return;
-			}
-			goto forward;
+			VR_MenuSetupColourPop ();
+			return;
 		}
 		// QVR END
 

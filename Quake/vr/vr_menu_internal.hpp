@@ -393,6 +393,17 @@ struct Item
         return ZA_MOVE(*this);
     }
 
+    // Its label another (a colour's row, colorrow: its first setting's slider named for the colour, "Glove Colour").
+    [[nodiscard]] Item named(const char* text) const&
+    {
+        return Item{*this}.named(text);
+    }
+    [[nodiscard]] Item named(const char* text) &&
+    {
+        label = text;
+        return ZA_MOVE(*this);
+    }
+
     // A button that sets server rules (vr_serverrules.cpp): locked, its help saying why, while a remote server's govern.
     [[nodiscard]] Item settingRules() const
     {
@@ -633,6 +644,7 @@ void                             calibrateHeight();
 [[nodiscard]] Item                    header(const char* label);
 void                                  holsterSetupStart();
 [[nodiscard]] Item                    hueSlider(const char* label, cvar_t& cvar);
+[[nodiscard]] Item                    playerColourRow(); // colorrow: the Player Effects Colour's row
 [[nodiscard]] Item                    info(const char* (*text)());
 [[nodiscard]] Item                    infoLine(const char* (*text)(int), int arg);
 [[nodiscard]] const za::Vector<Item>& items(int page);

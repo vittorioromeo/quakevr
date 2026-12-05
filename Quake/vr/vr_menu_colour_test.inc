@@ -1,14 +1,15 @@
 // vr_menu_colour_test.inc -- vr_menu_colour_test (Debug > Tests; included by vr_menu.cpp after vr_menu_instances.inc;
 // ROUND26.md, "colorpick"): the colour picker rows (vr_menu_colour.inc).
 //
-// Every page built at the developer level: each colour setting's row found and listed (its page, label, cvar and what
-// it stores), each picker's setting on a page, and no slider named for a hue or a colour left without its picker. The
-// swatches' colours against known values and the game's own (vr_hue.hpp's hue::color for an effect following the
-// player's hue; the gloves' and nails' HSL; a low-ammo colour typed as "r g b", kept as typed). Then in the menu: Glove
-// Hue stepped right and left with the keys (its cvar by its step), set with the mouse half way along (180) and at 270
-// (the round trip: the value's place on the bar gives the value back), Glove Lightness at 0.35 the same; Crosshair
-// Hue's leftmost step with the mouse: the player's hue followed, the swatch the crosshair's colour. Every setting put
-// back. Ends on "menu_colour: N passed, M failed". `show <cvar>`: that setting's page opened on its row (screenshots).
+// Every page built at the developer level: each colour's row found and listed (its page, label, every setting of it
+// and what each stores, its text), every table setting on a page (its colour's row), one row a colour on a page
+// (colorrow), and no slider named for a hue or a colour left without its picker. The swatches' colours against known
+// values and the game's own (vr_hue.hpp's hue::color for an effect following the player's hue; the gloves' and nails'
+// HSL; a low-ammo colour typed as "r g b", kept as typed). Then in Glove Colour's pop-up: its Hue stepped right and
+// left with the keys (its cvar by its step), set with the mouse half way along the strip (180) and at 270 (the round
+// trip: the value's place on the strip gives the value back), Lightness at 0.35 the same; Crosshair Colour's leftmost
+// step with the mouse: the player's hue followed, the swatch the crosshair's colour, the row "Player's". Every setting
+// put back. Ends on "menu_colour: N passed, M failed". `show <cvar>`: that setting's page opened on its row.
 
 namespace
 {
@@ -69,7 +70,8 @@ void restoreColourTest()
     Cvar_SetValueQuick(&vr_menu_level, colourTest.level);
 }
 
-// The page and row showing `var` (every page but Changed Settings and Search, built at the level set now).
+/// The page and row showing `var` (every page but Changed Settings and Search, built at the level set now): its own row,
+// or its colour's (colorrow: Glove Saturation's is Glove Colour's).
 [[nodiscard]] bool findColourRow(const cvar_t* var, int& page, int& row)
 {
     for (int p = 0; p < pageCount; p++)
@@ -81,7 +83,13 @@ void restoreColourTest()
         const za::Vector<Item>& list = items(p);
         for (int i = 0; i < static_cast<int>(list.size()); i++)
         {
-            if (list[i].kind == Item::Slider && list[i].cvar == var && list[i].partOf == 0)
+            if (list[i].kind != Item::Slider || !list[i].cvar || list[i].partOf != 0)
+            {
+                continue;
+            }
+            cvar_t*   vars[rowCvarsMax];
+            const int n = colourRowOf(list[i].cvar) ? rowCvars(list[i], vars) : 0;
+            if (list[i].cvar == var || za::anyOf(vars, vars + n, [var](const cvar_t* v) { return v == var; }))
             {
                 page = p;
                 row  = i;
@@ -132,13 +140,15 @@ constexpr const char* notColourRows[] = {"vr_bloom_color", "vr_flat_grade", "vr_
 // The rows: listed, each picker's setting on a page, no hue or colour slider without one; the colours made.
 void colourTableChecks()
 {
-    int converted = 0;
+    int converted = 0, twice = 0;
     for (int p = 0; p < pageCount; p++)
     {
         if (p == pageIndex(pageChanged) || p == pageIndex(pageSearch))
         {
             continue;
         }
+        ColourOf seen[16];
+        int      seenCount = 0;
         for (const Item& it : items(p))
         {
             if (it.kind != Item::Slider || !it.cvar || it.partOf != 0)
@@ -148,8 +158,31 @@ void colourTableChecks()
             const ColourRow* c = colourRowOf(it.cvar);
             if (c)
             {
-                ++converted;
-                Con_Printf("%s: row %s > %s (%s): %s\n", colourTestName, pages[p].title, it.label, it.cvar->name, c->stores);
+                // (colorrow: one row a colour, its every setting; the row's text)
+                cvar_t*   vars[rowCvarsMax];
+                const int n = rowCvars(it, vars);
+                char      text[96];
+                colourRowText(*c, text, sizeof(text));
+                converted += n;
+                for (int k = 0; k < n; k++)
+                {
+                    Con_Printf("%s: row %s > %s (%s): %s\n",
+                               colourTestName,
+                               pages[p].title,
+                               it.label,
+                               vars[k]->name,
+                               colourRowOf(vars[k]) ? colourRowOf(vars[k])->stores : "?");
+                }
+                Con_Printf("%s: row %s > %s shows \"%s\"\n", colourTestName, pages[p].title, it.label, text);
+                if (za::anyOf(seen, seen + seenCount, [c](ColourOf f) { return f == c->colour; }))
+                {
+                    ++twice;
+                    Con_Printf("%s: %s > %s: a second row of one colour\n", colourTestName, pages[p].title, it.label);
+                }
+                else if (seenCount < 16)
+                {
+                    seen[seenCount++] = c->colour;
+                }
             }
             else if (!notColourRow(it.cvar) &&
                      (hasWord(it.label, "Hue") || hasWord(it.label, "Colour") || hasWord(it.label, "Color")))
@@ -160,11 +193,12 @@ void colourTableChecks()
         }
     }
     colourCheck(converted >= static_cast<int>(sizeof(colourRows) / sizeof(colourRows[0])),
-                va("%d colour rows drawn as pickers", converted));
+                va("%d colour settings on colour rows", converted));
+    colourCheck(twice == 0, va("one row a colour on each page (%d second rows)", twice));
     for (const ColourRow& c : colourRows)
     {
         int page = -1, row = -1;
-        colourCheck(findColourRow(c.cvar, page, row), va("%s: on a page", c.cvar->name));
+        colourCheck(findColourRow(c.cvar, page, row), va("%s: on a page (its colour's row)", c.cvar->name));
     }
 
     // Known colours, and the game's own.
@@ -229,20 +263,21 @@ void colourTableChecks()
                 "Skin Tone's strip at -1: the darkest");
 }
 
-// The mouse at `frac` along `var`'s bar (its row shown: tried again each frame until it is), pressed and let go; then
-// `next` checks the value.
+/// The mouse at `frac` along `var`'s strip in its colour's pop-up (colorrow: the row opened and Enter pressed; the
+// pop-up's strips are the colour's sliders now), pressed and let go; then `next` checks the value.
 void colourMouseAt(cvar_t& var, float frac, float expect, const char* next)
 {
     colourTest.var    = &var;
     colourTest.expect = expect;
     colourTest.next   = next;
     colourTest.tries  = 0;
-    colourTest.cy     = frac; // (the fraction until the row is placed)
+    colourTest.cy     = frac; // (the fraction until the strip is placed)
+    closeColourPop();
     if (!openColourRow(&var))
     {
         colourCheck(false, va("%s: its row found", var.name));
     }
-    Cbuf_AddText("wait\nvr_menu_colour_test aim\n");
+    Cbuf_AddText("wait\nvr_mock_key enter\nwait\nvr_menu_colour_test aim\n");
 }
 
 } // namespace
@@ -270,18 +305,19 @@ void qvr::menu::colourTest_f()
         Cbuf_AddText("menu_vr\nwait\nvr_menu_colour_test run\n");
         return;
     }
+    const ColourPop& pop = colourPopState();
     if (!strcmp(phase, "run"))
     {
         colourTableChecks();
-        // The keys: Glove Hue at 100, one step right, two left.
+        // The keys: Glove Colour's pop-up, its Hue at 100, one step right, two left.
         Cvar_SetQuick(&vr_glove_hue, "100");
-        colourCheck(openColourRow(&vr_glove_hue), "Glove Hue's row opened");
-        Cbuf_AddText("wait\nvr_mock_key rightarrow\nwait\nvr_menu_colour_test right\n");
+        colourCheck(openColourRow(&vr_glove_hue), "Glove Colour's row opened");
+        Cbuf_AddText("wait\nvr_mock_key enter\nwait\nvr_mock_key rightarrow\nwait\nvr_menu_colour_test right\n");
         return;
     }
     if (!strcmp(phase, "right"))
     {
-        colourCheck(vr_glove_hue.value == 105.f, va("Glove Hue 100, right: 105 (%s)", vr_glove_hue.string));
+        colourCheck(pop.open && vr_glove_hue.value == 105.f, va("Glove Hue 100, right: 105 (%s)", vr_glove_hue.string));
         Cbuf_AddText("vr_mock_key leftarrow\nwait\nvr_mock_key leftarrow\nwait\nvr_menu_colour_test left\n");
         return;
     }
@@ -293,27 +329,29 @@ void qvr::menu::colourTest_f()
     }
     if (!strcmp(phase, "aim"))
     {
-        int        row = -1;
-        float      cy  = 0.f;
-        const bool on  = rowPlace(t.var, nullptr, row, cy) && row == cursorRow() && !items(ui().page)[row].folded;
-        if (!on)
+        int strip = -1;
+        for (int i = 0; i < pop.count && pop.open; i++)
+        {
+            strip = pop.channels[i].cvar == t.var ? i : strip;
+        }
+        if (strip < 0)
         {
             if (++t.tries > 60)
             {
-                colourCheck(false, va("%s's row shown (timed out)", t.var->name));
+                colourCheck(false, va("%s's strip shown (timed out)", t.var->name));
                 Cbuf_AddText(va("vr_menu_colour_test %s\n", t.next));
                 return;
             }
             Cbuf_AddText("wait\nvr_menu_colour_test aim\n");
             return;
         }
-        const float frac = t.cy;
-        t.cy             = cy;
+        const float x = colourPopStripLeft(pop) + popThumbIn + (popStripW - 2 * popThumbIn) * t.cy;
+        const float y = static_cast<float>(colourPopRowY(pop, strip)) + 4.f;
         Cbuf_AddText(
             va("vr_mock_mouse %.2f %.2f\nwait\nvr_mock_mouse press\nwait\nvr_mock_mouse release\nwait\n"
                "vr_menu_colour_test %s\n",
-               sliderX(frac),
-               cy,
+               x,
+               y,
                t.next));
         return;
     }
@@ -350,11 +388,17 @@ void qvr::menu::colourTest_f()
         colourCheck(colourNear(crosshairColour(ColourProbe{}), hue::color(vr_crosshair_hue, 1.f, 1.f)) &&
                         colourNear(crosshairColour(ColourProbe{}), {1.f, 1.f, 0.f}),
                     "Crosshair Hue Player's: the swatch the player's yellow, as the crosshair's");
+        char text[96] = "";
+        colourRowText(*colourRowOf(&vr_crosshair_hue), text, sizeof(text));
+        colourCheck(!strcmp(text, "Player's"), va("Crosshair Colour's row: \"%s\" (want \"Player's\")", text));
         colourCheck(!strcmp(vr_ammo_color_low.string, "1 0.5 0"), "Low Ammo's \"r g b\" kept as typed while shown");
+        colourRowText(*colourRowOf(&vr_ammo_color_low), text, sizeof(text));
+        colourCheck(!strcmp(text, "R 1.00, G 0.50, B 0.00"), va("Low Ammo Colour's row: \"%s\" (its \"r g b\")", text));
+        closeColourPop();
         restoreColourTest();
         Cbuf_AddText("vr_mock_mouse release\n");
         t.tally.verdict(colourTestName);
         return;
     }
-    Con_Printf("vr_menu_colour_test [show <cvar>]: the colour picker rows (vr_menu_colour.inc)\n");
+    Con_Printf("vr_menu_colour_test [show <cvar>]: the colour rows (vr_menu_colour.inc)\n");
 }

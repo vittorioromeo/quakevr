@@ -155,7 +155,9 @@ void press_f();
 [[nodiscard]] bool  rowPlace(const struct cvar_s* var, const char* label, int& row, float& cy);
 [[nodiscard]] int   cursorRow();
 [[nodiscard]] float sliderX(float frac);
-[[nodiscard]] int   retroOverridePage(); // Graphics > Retro Textures > Override (vr_retro.cpp's picks)
+// The colour pop-up shown in this menu (vr_menu_colourpop.inc): the setting of the row it opened from; null: none.
+[[nodiscard]] const struct cvar_s* colourPopOpener();
+[[nodiscard]] int                  retroOverridePage(); // Graphics > Retro Textures > Override (vr_retro.cpp's picks)
 
 // menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Settings); menu_vr list: the
 // pages; menu_vr pos: the menu shown, and on a VR page its selected row and scroll (tests).

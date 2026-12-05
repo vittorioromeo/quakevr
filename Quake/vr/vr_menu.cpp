@@ -172,6 +172,12 @@ extern "C" int         Key_StringToKeynum(const char* str); // keys.c: a key's n
 extern "C" const char* Key_KeynumToString(int keynum);      // keys.c: and its name
 extern "C" void        M_VRKeyCapture(qboolean on);         // menu.c: a key row waits for a key
 
+namespace
+{
+// vr_menu_colourpop.inc: the colour pop-up opened on a colour's row (Search's result picked: colorrow).
+void openColourPop(const Item& opener, const za::Vector<Item>* list, int page, bool setup);
+} // namespace
+
 namespace menu_detail
 {
 
@@ -305,6 +311,20 @@ void restartVr()
     Item i          = slider(label, cvar, -5.f, 355.f, 5.f, "%.0f");
     i.negativeLabel = "Player's";
     return i;
+}
+
+// The player's colour's row (colorrow; Colours, HUD, Haptics and Sound by the markers, Multiplayer > Setup): his
+// Player Effects Hue, Saturation and Lightness in the colour pop-up.
+[[nodiscard]] Item playerColourRow()
+{
+    return row(opt::vr_player_hue)
+        .named("Player Effects Colour")
+        .help(
+            "One colour for all your effects: the wrist gadget's screen, your weapons' screens and sights, the force "
+            "grab, the teleport arc, the crosshair, the menu laser; and your colour to the other players: your marker, "
+            "your name on the scoreboard and your team (your shirt and trousers are made from it). Its hue (128 green, "
+            "40 amber, 200 blue, 0 red), saturation (1 as made, 0 white) and lightness (0.5 as made). Each splitscreen "
+            "player has his own.");
 }
 
 [[nodiscard]] Item cycle(const char* label, cvar_t* cvar, za::Vector<Choice> choices)
@@ -1050,8 +1070,13 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
         row(opt::vr_ammo_total_scale),
         row(opt::vr_ammo_total_bright),
         row(opt::vr_ammo_color_warn),
-        row(opt::vr_ammo_color_low).developer(),
-        row(opt::vr_ammo_color_empty),
+        row(opt::vr_ammo_color_low)
+            .named("Low Ammo Colour")
+            .help("The numbers' colour when ammo is low: its hue, 30 orange, 55 yellow, 0 red, 200 blue (console: \"r g b\" too).")
+            .developer(),
+        row(opt::vr_ammo_color_empty)
+            .named("Empty Ammo Colour")
+            .help("The numbers' colour when the gun is empty: its hue, 0 red, 30 orange, 280 purple (console: \"r g b\" too)."),
         row(opt::vr_ammo_low_frac).developer(),
         row(opt::vr_weapon_screen_idle),
         row(opt::vr_weapon_world_attach_range),
@@ -1060,7 +1085,10 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
             .help("The ammo screens' numbers and text (upscaling, outline, shadow)."),
         header("Map Boards"),
         row(opt::vr_worldtext_crt),
-        row(opt::vr_worldtext_hue).developer(),
+        row(opt::vr_worldtext_hue)
+            .named("Map Board Colour")
+            .help("Their colour's hue: 40 amber, 128 green, 200 blue, 0 red.")
+            .developer(),
         open("World Text Font", pageIndex(pageFontSurface<3>))
             .help("The world's texts: map boards, floating texts, tips and the tools' hints (upscaling, outline, shadow)."),
     };
@@ -1070,29 +1098,27 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
 [[nodiscard]] za::Vector<Item> pageColours()
 {
     return {
-        row(opt::vr_player_hue),
-        row(opt::vr_player_saturation),
-        row(opt::vr_player_lightness),
+        playerColourRow(),
         header("Wrist Gadget"),
-        hueSlider("Screen Hue", vr_gadget_screen_hue)
-            .help("The screen's colour (and your weapons' screens'). Player's: the Player Effects Hue."),
+        hueSlider("Screen Colour", vr_gadget_screen_hue)
+            .help("The screen's colour (and your weapons' screens'): its hue. Player's: the Player Effects Colour."),
         row(opt::vr_gadget_screen_brightness),
         row(opt::vr_gadget_screen_background),
         row(opt::vr_gadget_screen_text_white),
-        row(opt::vr_gadget_tint),
-        row(opt::vr_gadget_tint_hue),
+        row(opt::vr_gadget_tint)
+            .named("Casing Colour")
+            .help("The casing's tint over its own olive drab (Tint 0: none) and the tint's hue."),
         header("Effects"),
-        hueSlider("Weapon Sight Hue", vr_sight_hue)
-            .help("The glowing iron sights of the shotgun and double shotgun: 30 their own orange, 0 red, 120 green, 240 blue. Player's: the Player Effects Hue."),
-        row(opt::vr_sight_saturation),
-        row(opt::vr_sight_front_hue_shift),
-        hueSlider("Force Grab Hue", vr_forcegrab_hue)
-            .help("The force grab's beam, energy tendril, glow and sparkles: 215 its old blue. Player's: the Player Effects Hue."),
-        row(opt::vr_forcegrab_saturation),
-        hueSlider("Teleport Arc Hue", vr_teleport_hue)
-            .help("Where the teleport arc can land (red where it can't): 220 its old blue. Player's: the Player Effects Hue."),
-        hueSlider("Crosshair Hue", vr_crosshair_hue).help("The laser crosshair: 0 its old red. Player's: the Player Effects Hue."),
-        hueSlider("Menu Laser Hue", vr_menu_laser_hue).help("The menu's pointer: 35 its old amber. Player's: the Player Effects Hue."),
+        hueSlider("Weapon Sight Colour", vr_sight_hue)
+            .help("The glowing iron sights of the shotgun and double shotgun: their hue (30 their own orange, 0 red, 120 green, 240 blue; Player's: the Player Effects Colour), saturation (1 their own, 0 white) and the front post's hue shift from the rear notches'."),
+        hueSlider("Force Grab Colour", vr_forcegrab_hue)
+            .help("The force grab's beam, energy tendril, glow and sparkles: their hue (215 its old blue; Player's: the Player Effects Colour) and saturation."),
+        hueSlider("Teleport Arc Colour", vr_teleport_hue)
+            .help("Where the teleport arc can land (red where it can't): its hue, 220 its old blue. Player's: the Player Effects Colour."),
+        hueSlider("Crosshair Colour", vr_crosshair_hue)
+            .help("The laser crosshair's hue: 0 its old red. Player's: the Player Effects Colour."),
+        hueSlider("Menu Laser Colour", vr_menu_laser_hue)
+            .help("The menu's pointer's hue: 35 its old amber. Player's: the Player Effects Colour."),
     };
 }
 
@@ -1700,6 +1726,7 @@ struct ColourPop
     bool                 setup{false}; // opened from Multiplayer > Setup (menu.c), not a VR page
     int                  page{-1};
     const cvar_t*        opener{nullptr}; // the row's setting it opened from
+    const char*          title{nullptr};  // the colour's row's label (its title: "Glove Colour")
     int                  count{0};
     Item                 channels[most]; // the colour's settings, a strip each (the row's and the others of its colour)
     za::String           before[most];   // their values as it opened (Cancel puts them back)
@@ -2628,7 +2655,12 @@ bool changedSetting(const cvar_t& var)
 
 // The settings a row changes (ironwailrows): its cvar; one of Ironwail's options (Item::Classic) every cvar its row
 // sets (menu.c M_Options_Cvars: Always Run's three, Menu and HUD Scale's four...), its own first (its item.cvar); none
-// for an action, a screen's link or a key's row.
+// for an action, a screen's link or a key's row; a colour's row (colorrow) every setting of the colour, its own first.
+namespace
+{
+[[nodiscard]] int colourSettings(const cvar_t* cvar, cvar_t** out, int most); // (vr_menu_colour.inc; 0: not a colour's)
+} // namespace
+
 [[nodiscard]] int rowCvars(const Item& item, cvar_t* (&out)[rowCvarsMax])
 {
     if (item.kind == Item::Classic)
@@ -2638,6 +2670,13 @@ bool changedSetting(const cvar_t& var)
     if (!item.cvar || item.kind == Item::Action)
     {
         return 0;
+    }
+    if (item.kind == Item::Slider)
+    {
+        if (const int n = colourSettings(item.cvar, out, rowCvarsMax); n > 0)
+        {
+            return n;
+        }
     }
     if (item.cvar == &vr_menu_grass) // (Grass: the two settings it stands for, their changed mark and reset)
     {
@@ -5992,6 +6031,15 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         case Item::Slider:
         {
+            if (const ColourRow* colour = colourRowOf(item.cvar)) // (a colour's row: its swatch and values, vr_menu_colour.inc)
+            {
+                char text[96];
+                colourRowText(*colour, text, sizeof(text));
+                drawColourRow(*colour, midPos, y8, text);
+                right  = midPos + colourRowTextX + 8 * static_cast<int>(ZA_STRLEN(text));
+                widest = midPos + colourRowTextX + 8 * colourRowTextWidest(*colour);
+                break;
+            }
             const float value = valueOf(item);
             if (item.negativeLabel && value < 0.f)
             {
@@ -6006,13 +6054,6 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
             const int   past  = item.negativeLabel && value < 0.f ? 0 : pastEnd(item, value);
             char        tinted[64];
             const char* text = past ? COM_TintString(buf, tinted, sizeof(tinted)) : buf;
-            if (const ColourRow* colour = colourRowOf(item.cvar)) // (a colour setting: its picker, vr_menu_colour.inc)
-            {
-                drawColourSlider(item, *colour, midPos, y8, value, text);
-                right  = midPos + colourTextOffset + 8 * static_cast<int>(ZA_STRLEN(buf));
-                widest = midPos + colourTextOffset + 8 * widestSliderText(item);
-                break;
-            }
             if (!menuui::drawSlider(midPos, y8, range, past, text))
             {
                 M_DrawSlider(midPos, y8, CLAMP(0.f, range, 1.f), text);
@@ -6269,13 +6310,9 @@ static_assert(sizeof(rowSpecs) / sizeof(rowSpecs[0]) == opt::Count, "rowSpecs: o
 // (the player effects hue and every effect it tints), the flat Visor -- each a splitscreen player's own: their settings
 // flagged CVAR_SEATPREF (vr_seatlook.cpp swaps them per seat). Not the voice (its sounds are made once, the window's:
 // vr_voice.cpp), the ghost hands (the headset's) nor the menu's own aids (the mirror's place).
-[[nodiscard]] bool seatPrefRow(const Item& item)
+[[nodiscard]] bool seatPrefSetting(const cvar_t& var)
 {
-    if (!item.cvar)
-    {
-        return false;
-    }
-    const char* n = item.cvar->name;
+    const char* n = var.name;
     return ZA_STRNCMP(n, "vr_voice", 8) != 0 && ZA_STRNCMP(n, "vr_ghost_hands", 14) != 0 &&
            (ZA_STRNCMP(n, "vr_menu_", 8) != 0 || ZA_STRSTR(n, "_hue") != nullptr);
 }
@@ -6289,9 +6326,24 @@ void qvr::menu::markSeatPrefPages()
     {
         for (const Item& item : page())
         {
-            if (seatPrefRow(item))
+            if (!item.cvar)
             {
-                item.cvar->flags = static_cast<cvarflags_t>(item.cvar->flags | CVAR_SEATPREF);
+                continue;
+            }
+            // (a colour's row: every setting of the colour, colorrow; else the row's own)
+            cvar_t* vars[rowCvarsMax];
+            int     n = item.kind == Item::Slider ? colourSettings(item.cvar, vars, rowCvarsMax) : 0;
+            if (n == 0)
+            {
+                vars[0] = item.cvar;
+                n       = 1;
+            }
+            for (int k = 0; k < n; k++)
+            {
+                if (seatPrefSetting(*vars[k]))
+                {
+                    vars[k]->flags = static_cast<cvarflags_t>(vars[k]->flags | CVAR_SEATPREF);
+                }
             }
         }
     }
@@ -6357,6 +6409,12 @@ bool qvr::menu::rowPlace(const cvar_t* var, const char* label, int& row, float& 
 int qvr::menu::cursorRow()
 {
     return ui().cursors[ui().page];
+}
+
+const cvar_t* qvr::menu::colourPopOpener()
+{
+    const ColourPop* pop = colourPopShown();
+    return pop ? pop->opener : nullptr;
 }
 
 float qvr::menu::sliderX(float frac)
@@ -9062,6 +9120,10 @@ extern "C" void VR_Menu_Key(int key, int repeat)
                 }
                 break;
             }
+            if (list[cursor].kind == Item::Slider && colourRowOf(list[cursor].cvar))
+            {
+                break; // (a colour's row: its settings are the pop-up's, Enter / A or a click)
+            }
             change(list[cursor], key == K_RIGHTARROW ? 1 : -1, repeat);
             break;
 
@@ -9078,10 +9140,12 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             {
                 break;
             }
-            if (list[cursor].kind == Item::Slider && colourRowOf(list[cursor].cvar) && m_mousex >= midPos + 85 &&
-                m_mousex <= midPos + 104)
+            if (list[cursor].kind == Item::Slider && colourRowOf(list[cursor].cvar))
             {
-                openColourPop(list[cursor], &list, ui().page, false); // (its swatch: the colour pop-up)
+                if (!lockedItem(list[cursor]))
+                {
+                    openColourPop(list[cursor], &list, ui().page, false); // (a colour's row, anywhere on it: its pop-up)
+                }
                 break;
             }
             if (list[cursor].kind == Item::Slider)
@@ -9268,54 +9332,32 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
     }
 }
 
-// fxhsl: Multiplayer > Setup's colour rows (menu.c M_Setup_Draw, M_Setup_Key): the Player Effects colour's three
-// settings drawn and set as the Options pages' colour picker (vr_menu_colour.inc), on the menu's seat's cvars.
+// fxhsl, colorrow: Multiplayer > Setup's Colour row (menu.c M_Setup_Draw, M_Setup_Key): the Player Effects colour as
+// the Options pages' colour rows (vr_menu_colour.inc: its swatch, "H 60, S 1.00, L 0.50"), on the menu's seat's cvars;
+// Enter / A or a click opens the colour pop-up (vr_menu_colourpop.inc) on its Hue, Saturation and Lightness; while it
+// is open it takes the menu's keys and mouse and is drawn over the menu.
 namespace
 {
-[[nodiscard]] Item setupColourItem(const int which)
+[[nodiscard]] Item setupColourItem()
 {
-    return which <= 0   ? row(opt::vr_player_hue)
-           : which == 1 ? row(opt::vr_player_saturation)
-                        : row(opt::vr_player_lightness);
+    return playerColourRow();
 }
 } // namespace
 
-extern "C" void VR_MenuSetupColourDraw(int which, int x, int y)
+extern "C" void VR_MenuSetupColourDraw(int x, int y)
 {
-    const Item item = setupColourItem(which);
+    const Item item = setupColourItem();
     if (const ColourRow* c = colourRowOf(item.cvar))
     {
-        char buf[64];
-        sliderText(item, valueOf(item), buf, sizeof(buf));
-        drawColourSlider(item, *c, x, y, valueOf(item), buf);
+        char text[96];
+        colourRowText(*c, text, sizeof(text));
+        drawColourRow(*c, x, y, text);
     }
 }
 
-extern "C" void VR_MenuSetupColourStep(int which, int dir)
+extern "C" void VR_MenuSetupColourPop(void)
 {
-    // (the hue wraps round, as Setup's hue did; the others stop at their ends)
-    const Item item = setupColourItem(which);
-    float      v    = item.cvar->value + static_cast<float>(dir) * item.step;
-    if (which == 0)
-    {
-        v = v > item.max + item.step * 0.5f ? item.min : v < item.min - item.step * 0.5f ? item.max : v;
-    }
-    Cvar_SetValueQuick(item.cvar, CLAMP(item.min, za::round(v / item.step) * item.step, item.max));
-}
-
-extern "C" void VR_MenuSetupColourAt(int which, int x, float cx)
-{
-    const Item item = setupColourItem(which);
-    Cvar_SetValueQuick(item.cvar,
-                       CLAMP(item.min, colourStripValue(item, (cx - static_cast<float>(x) - 4.f) / 72.f), item.max));
-}
-
-// colorpop: Setup's colour rows open the colour pop-up (vr_menu_colourpop.inc) on Enter / A or a click on a swatch;
-// while it is open it takes the menu's keys and mouse and is drawn over the menu.
-extern "C" void VR_MenuSetupColourPop(int which)
-{
-    const Item item = setupColourItem(which);
-    openColourPop(item, nullptr, -1, true);
+    openColourPop(setupColourItem(), nullptr, -1, true);
 }
 
 extern "C" int VR_MenuColourPopKey(int key)
