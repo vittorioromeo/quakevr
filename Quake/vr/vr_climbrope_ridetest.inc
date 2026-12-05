@@ -10,6 +10,7 @@
 // Every frame each chain's pieces are measured: the shortest against its rest, and the closest two points two or more
 // apart on the part laid above his lowest hand (links into each other). Checks: the shortest piece never under
 // rideShortLeast of its rest, the laid part's links never closer than that, and the run did ride (grabs, frames on it).
+// The run sets vr_climb_stamina 0 (a minute's hanging would tire his grip off the chain) and gives it back at the end.
 // `off`: a rider's holds kept where they were taken along a slack rope (rideSlackKept, before the fix). The verdict line
 // `vr_chain_ride_test: N passed, M failed` ends it (-QuitOn).
 constexpr const char* rideTestName    = "vr_chain_ride_test";
@@ -80,6 +81,7 @@ struct RideTest
     char  shortestWhy[256]{};   // the shortest's rope, rider and turn
     int   otherTries{0}, otherTaken{0};
     bool  dumped{false};
+    char  staminaWas[32]{}; // vr_climb_stamina before the run (it runs with 0), given back at its end
     testkit::Tally tally;
 };
 RideTest rideTest; // seat-shared: a test's state
@@ -312,6 +314,7 @@ void rideEnd(RideTest& t)
                      t.laidFrame));
     rideSlackKept = false;
     t.step        = RideStep::Off;
+    Cvar_Set("vr_climb_stamina", t.staminaWas);
     t.tally.verdict(rideTestName);
 }
 
@@ -736,5 +739,9 @@ void rideTest_f()
     {
         rideSlackKept = rideSlackKept || !q_strcasecmp(Cmd_Argv(i), "off");
     }
+    // (stamina off for the run: 60 s hanging over the shaft and the lava drains it and his hands let go, so placings
+    // and catches took no hold and the checks measured stamina, not the chain; ropecut4)
+    q_strlcpy(rideTest.staminaWas, Cvar_VariableString("vr_climb_stamina"), sizeof(rideTest.staminaWas));
+    Cvar_Set("vr_climb_stamina", "0");
     rideTest.step = RideStep::Place;
 }
