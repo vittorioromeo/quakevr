@@ -26416,7 +26416,7 @@ and df85d54fa, where ropebunch's ship (784f46f9c) had 7/0.
   server's random stream seeded once with srvrandom::seedNextMap(1)), waits for the new world (hopTest.worlds) and the
   client signed on, checks VR there (a new check: "in VR (the mock headset) on vrropesdemo"; a 10 s give-up if the map
   never comes up), then starts its 20 settle frames as before. Checks unchanged. The Debug > Tests row's help says so.
-- **Numbers** (mock VR, fixed frames): seed 1 8/0 after wait10, wait30, wait60, after `map start;wait55`, and with no
+- **Numbers** (mock VR, fixed frames): seed 1 8/0 after wait10, wait30, wait60, after `map start;wait50` then `map vrropesdemo;wait5`, and with no
   map loaded first: all five outputs identical (caught 2 of 7, 13 holds, shortest 0.859, laid closest 1.592). Seeds
   2 / 3 8/0 / 7/0 x3 each, identical (shortest 0.900 / 0.900, caught 3 of 8 / 6 of 9). (The counts are one higher than
   before: the VR check.) vr_chain_slam_test and vr_rope_slam_test seeds 1-10 10/10 each; rope_touch 26/0, rope_cut
