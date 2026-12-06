@@ -622,7 +622,7 @@ constexpr float footGapHalf = 0.05f;
 constexpr float crouchLift  = 0.08f;
 // (legs4) The hip-to-ankle line out to its side at most this far from straight down (degrees; a person's hip abducts
 // about 45 from the trunk's line, and the trunk leans into a strafe).
-constexpr float spreadMostDeg = 30.f;
+constexpr float spreadMostDeg = 27.f;
 
 // Degrees from `from` to `to`, -180 .. 180.
 using geom::yawDelta;
@@ -724,7 +724,10 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
     {
         return 0.f;
     }
-    return za::clamp(z - u.z, -48.f, 48.f);
+    // (legs4) No higher or lower than 0.8 of a leg (Quake's 18-unit step is about 0.7 of one): a ledge or a crate's top beside the
+    // way is not a step -- running a circle by one, a foot landed on it 1.6 m up, the hip folded past 160 deg.
+    const float rise = za::clamp(z - u.z, -48.f, 48.f);
+    return za::abs(rise) > 0.8f * legMetres(b) * b.m2w ? 0.f : rise;
 }
 
 // The walk and run cycle's ankle of `side` (world), its yaw; its lock or swing moved on (vr_avatar_legs.cpp, "The walk

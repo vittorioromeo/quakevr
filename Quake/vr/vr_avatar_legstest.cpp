@@ -419,9 +419,10 @@ void sample(const Body& b, float dt)
         const WalkState w       = walkState();
         a.flight += !w.planted[0] && !w.planted[1] ? 1 : 0;
     }
-    if (lt.strip && (lt.phase == Walk || lt.phase == Run || lt.phase == Dirs) && a.n % 2 == 0)
+    if (lt.strip && (lt.phase == Walk || lt.phase == Run || lt.phase == Dirs || lt.phase == Circle) && a.n % 2 == 0)
     {
-        // The joints from where the sample began, metres of the body: hips, knees, ankles, toes (left then right).
+        // The joints from where the sample began, metres of the body: hips, knees, ankles, toes (left then right); the
+        // floor; (legs4) the body's yaw and the trunk's up (pelvis to chest).
         char line[512];
         int  len = q_snprintf(line, sizeof(line), "legstrip %s %d", phaseName(lt.phase), a.n);
         for (int side = 0; side < 2; side++)
@@ -435,7 +436,14 @@ void sample(const Body& b, float dt)
                 len += q_snprintf(line + len, sizeof(line) - len, " %.3f %.3f %.3f", r.x, r.y, r.z);
             }
         }
-        Con_Printf("%s %.3f\n", line, (b.footFloorZ - lt.start.z) / k);
+        const glm::vec3 trunkUp = glm::normalize(b.bones[Chest].pos - b.bones[Pelvis].pos + UP * 1e-4f);
+        Con_Printf("%s %.3f %.1f %.3f %.3f %.3f\n",
+                   line,
+                   (b.footFloorZ - lt.start.z) / k,
+                   glm::degrees(za::atan2(b.fwd.y, b.fwd.x)),
+                   trunkUp.x,
+                   trunkUp.y,
+                   trunkUp.z);
     }
 }
 
