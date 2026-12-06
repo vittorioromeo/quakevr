@@ -64,6 +64,9 @@ private:
 // message or the first look at the screen mid-game (perf2: 17-22 ms then, ragdolls_pile20 and mp_bots8). Kept while its
 // style holds.
 void prepareGadget();
+// The world's text atlases (boards and signs; the guns' ammo screens, brightened and not) made now too (VR_NewMap's
+// prewarm), not in the first frame drawn after the load (deeppc: part of its 30-100 ms "vr opaque (text3d)", Tracy).
+void prepareWorld();
 
 // The cvars' callbacks and the test command (VR_Init).
 void init();
