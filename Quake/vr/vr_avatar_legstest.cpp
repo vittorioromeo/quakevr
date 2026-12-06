@@ -388,9 +388,11 @@ void sample(const Body& b, float dt)
             const glm::vec3 trunkUp  = glm::normalize(b.bones[Chest].pos - b.bones[Pelvis].pos + UP * 1e-4f);
             const glm::vec3 trunkFwd = glm::normalize(b.fwd - trunkUp * glm::dot(b.fwd, trunkUp) + b.fwd * 1e-4f);
             const float     flex     = glm::degrees(za::atan2(glm::dot(thighV, trunkFwd), -glm::dot(thighV, trunkUp)));
-            // (off the body's upright front-to-back plane: a thigh drawn up past level in a squat is still in it)
-            const float abduct = glm::degrees(
-                za::asin(za::clamp(glm::dot(thighV, outward) / za::max(glm::length(thighV), 1e-5f), -1.f, 1.f)));
+            // (off the trunk's front-to-back plane: a thigh drawn up past level in a squat is still in it, and leaning
+            // into a curve or a strafe the trunk leans with the legs)
+            const glm::vec3 outT   = glm::normalize(outward - trunkUp * glm::dot(outward, trunkUp) + outward * 1e-4f);
+            const float     abduct = glm::degrees(
+                za::asin(za::clamp(glm::dot(thighV, outT) / za::max(glm::length(thighV), 1e-5f), -1.f, 1.f)));
             a.hipFlexLo  = za::min(a.hipFlexLo, flex);
             a.hipFlexHi  = za::max(a.hipFlexHi, flex);
             a.abductLo   = za::min(a.abductLo, abduct);

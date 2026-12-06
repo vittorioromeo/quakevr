@@ -332,17 +332,25 @@ using geom::smooth01;
     const float from     = za::clamp(vr_body_gait_run_speed.value, 0.5f, 6.f);
     const bool  starting = gait.legs <= 0.f;
     const float ease     = starting ? 1.f : 1.f - za::exp(-6.f * dt);
-    // (legs3) The way in the legs' frame: turned towards a diagonal, the rest of it sideways or back.
-    gait.hipTurn += (hipTurnFor(b, gait.dir) - gait.hipTurn) * ease;
+    // (legs3) The way in the legs' frame: turned towards a diagonal, the rest of it sideways or back (quickly: a run
+    // turned into a strafe reaches across as a strafe within a few steps).
+    const float turnEase = starting ? 1.f : 1.f - za::exp(-14.f * dt);
+    gait.hipTurn += (hipTurnFor(b, gait.dir) - gait.hipTurn) * turnEase;
     {
         const float rel = za::atan2(glm::dot(gait.dir, b.left), glm::dot(gait.dir, b.fwd)) - glm::radians(gait.hipTurn);
-        gait.sideways += (za::abs(za::sin(rel)) - gait.sideways) * ease;
-        gait.backwards += (za::max(0.f, -za::cos(rel)) - gait.backwards) * ease;
+        gait.sideways += (za::abs(za::sin(rel)) - gait.sideways) * turnEase;
+        gait.backwards += (za::max(0.f, -za::cos(rel)) - gait.backwards) * turnEase;
     }
     const float sideways  = gait.sideways;
     const float backwards = gait.backwards;
     const float crouch    = b.crouchPose;
-    gait.runShare         = smooth01((speed - from * 0.7f) / (from * 0.6f)) * (1.f - crouch);
+    // (legs3) Up or down a slope (a ramp, stairs) the stance reaches less: the leg ahead meets the floor higher, behind
+    // lower; at his 1.6 a ramp's planted foot was drawn in along the floor, sliding a third of the ground.
+    {
+        const glm::vec3 v = velocity();
+        gait.slope += (za::min(1.f, za::abs(v.z) / za::max(glm::length(glm::vec2{v.x, v.y}), 1.f)) - gait.slope) * ease;
+    }
+    gait.runShare = smooth01((speed - from * 0.7f) / (from * 0.6f)) * (1.f - crouch);
     // Running, the stance shortens further with the speed (a sprint's is about two thirds of a jog's).
     const float dutyRun = za::clamp(vr_body_gait_duty_run.value, 0.15f, 0.5f) *
                           za::clamp(1.f - 0.04f * (speed - from * 1.3f), 0.65f, 1.f);
@@ -353,7 +361,7 @@ using geom::smooth01;
     // of its part of the way (a diagonal: whichever runs out first); crouched much less (a crouch walk's short steps).
     const float reach   = za::clamp(vr_body_gait_reach.value, 0.4f, 2.f) * leg *
                           za::min(1.f, za::min(0.3f / za::max(sideways, 0.01f), 0.4f / za::max(backwards, 0.01f))) *
-                          (1.f - 0.6f * crouch);
+                          (1.f - 0.6f * crouch) / (1.f + 1.5f * gait.slope);
     float       cadence = gaitCadence(speed, gait.runShare) * za::clamp(vr_body_gait_cadence.value, 0.4f, 2.f) *
                           za::max(0.5f, 1.f - 0.3f * wade);
     // (never slower than a slow walk's: a foot hanging in the air through a slowing down looks stuck)
@@ -811,7 +819,7 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         g.lock             = {at.x, at.y, footZ + floorRise(b, at, {stand.x, stand.y})};
         // (legs3: as the swing, no closer to the hip than the knee folds -- crouched, going backwards, it landed under
         // the hip with the knee past its fold and the drawn ankle slid)
-        if (const glm::vec3 off = g.lock - hip; glm::length(off) < closeMost)
+        if (const glm::vec3 off = g.lock - hip; crouch > 0.05f && glm::length(off) < closeMost)
         {
             const glm::vec3 legFwd3 = yawForward(legYaw);
             const float     flat2   = closeMost * closeMost - off.z * off.z - za::pow(glm::dot(off, legLeft), 2.f);
@@ -898,7 +906,7 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
                               0.1f * water.wade * b.m2w * arch;
         ankle               = {at.x, at.y, ground + rise};
         // (no closer to the hip than the knee folds: out along the legs' forward, under the knee)
-        if (const glm::vec3 off = ankle - hip; glm::length(off) < closeMost)
+        if (const glm::vec3 off = ankle - hip; crouch > 0.05f && glm::length(off) < closeMost)
         {
             const glm::vec3 legFwd3 = yawForward(legYaw);
             const float     flat2   = closeMost * closeMost - off.z * off.z - za::pow(glm::dot(off, legLeft), 2.f);

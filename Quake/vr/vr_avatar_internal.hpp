@@ -187,6 +187,7 @@ struct Gait
     float hipTurn{0.f};    // (legs3) degrees the legs' frame turns (to the left) towards a diagonal's way (eased)
     float sideways{0.f};   // (legs3) the way across the legs' frame (0 along it .. 1 straight sideways), eased
     float backwards{0.f};  // (legs3) ... and back along it (0 forward or sideways .. 1 straight back), eased
+    float slope{0.f};      // (legs3) the way's climb or drop over its run (0 level .. 1), eased
     float prevPhase{0.f};  // the phase the frame before (a foot's landing: its cycle wrapping)
     float slid{0.f};       // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
     float pulled{0.f};     // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
