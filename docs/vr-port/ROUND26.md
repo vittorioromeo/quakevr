@@ -28812,3 +28812,49 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   numbered first, gun 78 > corpse 75 in the debug run, is not settled: no limb was taken that frame). Next step, if the
   loose case is wanted: make gunUnderHand ask QC's take conditions too (a C++ mirror of wpnthrow_handtouch_ent_hand's
   checks) and count a gun on Box3D limbs as lying (lyingWeapon: a ragdoll part under it), then repeat 5/6 over 5 runs.
+
+## hitbox9: a shot that misses a monster's sure box makes none of its drawn shape (branch agent/hitbox9, 2026-12-07)
+
+P9 of qvr-kit/review/perf_1207/deepquest.md, his approval 2026-12-07. A shot's or a blow's model test (hitmodel
+`segment`) against a monster drawn with the spline or the rebuild (`vr_hitmodel_drawn 1`) used to make its drawn shape
+(animsmooth::serverPoints: every vertex) before deepquest2's box skip could answer "missed". Now the test first gets a
+**sure box** (animsmooth::serverBox) made from the bones' rows and the poses' boxes alone, no vertices: a segment that
+misses it is answered as a miss with no shape made; one that meets it makes the shape (serverPoints reuses the rows
+serverBox left) and goes on as before. Same answers, same look, no setting changes.
+
+- **The bound and its proof** (vr_animsmooth.cpp, serverBox; drawnVertex is the vertex's whole formula):
+  p = sum_k w_k P_k (the four poses' places at the spline's weights), p += f * S_b(q) (the swing: bone b's 3x4 rows over
+  its rest place q, f the vertex's swing share), then p = mix(p, B_b(c), k) (the rebuild: bone b's rows over its rebuild
+  place c, or for a joint's vertex mix(B_b(c), B_b2(c), t)). (1) P_k lies in pose k's box (each pose's vertex box,
+  made once and again when the dequant arrives), so each axis of sum_k w_k P_k lies in sum_k w_k [lo_k, hi_k] with a
+  negative weight taking the other side: this is the tension spline's overshoot, bounded by its weights exactly. (2)
+  S_b(q) for q in bone b's range of rest places is bounded by interval arithmetic on the rows (each row's move plus
+  sum_c of min/max of row_c * [qlo_c, qhi_c]); f in [0, F] (F the most share of any vertex) puts f * S in
+  [min(0, F * Slo), max(0, F * Shi)]; the union over bones covers every vertex's own bone: this is the swings' extra
+  rotation (the rows are the bone's motion less its keys' blend, so the slerp's chord error r(1 - cos(theta/2)) is in
+  them; no separate angle bound is needed). (3) k = rest w * share (* the second bone's share) with each in [0, 1]
+  (checked per vertex once per rest making, and the shares per bone each time: else no box), so the vertex lies in the
+  hull of p's box and the rebuild places' box; a joint's B mixes two bones' places by t in [0, 1], both inside the
+  union over bones (each bone's range of c includes the vertices it is the second bone of). (4) Grown by 0.01 + 1e-4 of
+  its largest coordinate (bytes) for the float sums' rounding; to the world its centre through A, b and its half sizes
+  through |A|. (5) shapeBoxMissed's growth only grows with the box, so a segment missing the grown sure box misses the
+  grown shape box too: deepquest2's proof (no crossing, a shaped body has no start inside) gives the same answer. Any
+  doubt (a bone past the rig, a share past 0..1, a NaN) and there is no box: the shape is made as before.
+- **The check**: `vr_hitmodel_boxcheck 1` (Debug > Hit Detection: Check the Box Skips; or `QVR_HITMODEL_BOXCHECK=1` in a
+  test run's environment) makes every skipped shape anyway and counts its vertices outside the sure box and any test
+  whose whole run met the model (`hitbox9 sure box error` lines; a `hitbox9 check:` tally every 64). PC fight48: 4258
+  skips checked, **0 vertices outside, 0 differed** (and deepquest2's check 4471, 0 differed); vr_embed_test 47
+  (thrown blades at grunts, knights and ogres, gibs) 256 checked, 0/0; 41 and 83 (kills and gibs by thrown blades,
+  axes): no error lines (under 64 checks: no tally line). `vr_hitmodel_boxcheck 3`:
+  the shape's own box only (the timing before).
+- **Same answers**: vr_bench_statehash of PC fight48 3fd24cf1078792f7 in modes 0, 1 and 3 (and deepquest3's run of
+  next): equal.
+- **Measured** (PC fight48, release build, busy machine, interleaved A/B x3 under pcprof.lock, medians; A = mode 3, B =
+  mode 0): shapes made 4559 -> 495 of 4559 tested (89% never made); sure boxes 4559 x 4.8-5.2 us; the shapes and boxes
+  0.189 -> 0.069 ms a frame; vr_profile's top-CPU "hit model" 0.33 -> 0.21 ms a frame. Quest (not run: ~29 us a shape,
+  25 a frame): expected ~-0.4..-0.5 ms in fight48.
+- Files: vr_animsmooth.cpp (serverChoices, serverRowsMade, serverVertices, serverBox, poseBoxOf, boneRanges),
+  vr_animsmooth_internal.hpp (SmoothModel's box data, restMade), vr_hitmodel.cpp (shapeOf's lazy path, shapeMade,
+  segment), vr_hitmodel_internal.hpp, vr_hitmodel_diag.cpp (stats line "sure boxes", mode 3, the env).
+- Seen, not this task's: vr_embed_test 41 (throwgib) 14/9 and 83 (floataxe) 14/1 on vrtesthall with attach_test's start
+  (setpos 0 300 25), the same in mode 3 (the code before): the start, or next; not looked into.
