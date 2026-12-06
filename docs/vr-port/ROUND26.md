@@ -29188,6 +29188,49 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
   knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
 
+## hangfix: test runners own their games; no game outlives its runner (branch agent/hangfix, 2026-12-07)
+
+**What happened** (corpsegun6, 2026-12-06, tree menuvis; from the kit's slots.log, the batch folder and the copies'
+cfg times): `timeout 780 python run_baseline.py menuvis --groups agrunt,...` started the agrunt batch at 16:52:30 with
+one free run slot, so its 240 cases went to one game, ~40 min of work. At 17:05:27 `timeout` ended the python;
+run_batch.sh's bash went too (its EXIT trap gave back the slot and the agent lock: "held 777s"), but testbatch.py
+(a native python under it) and its run.ps1 and games did not: the batch played on, unowned, until 17:34 (stats.json:
+5 rounds, 2,506 s), each round's game in qbase.1. At 17:13 the next run_baseline started a second batch in the same
+folders (scratch/testbatch/baseline_agrunt, qbase.1-8): two games in one folder, each watchdog reading the other's
+@@TB markers (the same case numbers) and its kill (every game naming the folder) ending the other's game. The
+orphan's round 4 began at 17:14:18: pid 44472, under a run.ps1 whose -Timeout was the batch's total (120 + 300 s a
+case: ~13 h); it outlived its watcher and held build/win-release/ironwail.exe until he killed it.
+- Case 11 itself doesn't hang: alone it ends on its line in 32-65 s (the longest agrunt case); batched with cases 1-13
+  in one copy (TB_JOBS=1, as that run) on origin/next all 13 pass in one 46 s game; the 240-case batches of 17:13 and
+  17:28 passed it. The "TIMEOUT 300 s" the worker saw was the batch's wall-clock watchdog on that one-copy,
+  below-normal-priority game while the machine was loaded (and the cg6_a11.txt log in the brief is that alone run,
+  which did quit: "exit=quit-on").
+**The fix:**
+- `Misc/quakevr/qvrtest.py`: `own_children()` puts the runner in a Job Object with
+  JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; it runs at import, so every script importing qvrtest (run_test_suite.py,
+  testbatch.py, the Python tests) takes everything it starts with it when it ends, however it ends. `run()` gives each
+  child its own job too: its timeout ends that job (then taskkill /T as before), and closing it after a normal end
+  stops anything the child left behind. `QVR_NO_JOB=1`: neither (a script that must leave something running).
+- `Misc/quakevr/mp/mp_harness.py`: the same before each game it starts (mp_test, mp_load).
+- `Misc/quakevr/testbatch/testbatch.py`: the watchdog kills only its own game (the ironwail.exe whose parent is its
+  run.ps1), reads the log from where the folder's last game's ended, and a game stuck before its first case times
+  out as that case (+120 s) instead of running to the batch's total.
+- `Misc/quakevr/testbatch/run_batch.sh`: its agent lock gets slots.sh's owner record (as run.sh's): a job's kill ends
+  the bash with no EXIT trap, and the lock then went only after 30 min; now sweep_stale frees it once its holder is gone.
+- Kit (not in git; backups `*.bak_hangfix`): `run.ps1` puts itself and so its game in a kill-on-close job (a small
+  C# helper compiled once to `work/qvrjob_v1.dll`), and its waits stop the game within 0.5 s once its caller (run.sh's
+  bash, testbatch.py) has ended ("run.ps1: its caller (pid N) ended: the game was stopped"); the no--QuitOn wait is
+  now a loop too. `scratch/refactor/run_baseline.py` calls own_children (the tree's, or a kit copy for an older tree)
+  and registers the tree's qvrtest for testbatch's import. `scratch/brief_rules.md`: a rule on outer `timeout`s.
+**Tests:** the demo (`scratch/hangfix_demo.sh`): `timeout 60 python run_baseline.py dagger --groups agrunt` with the
+fix: 1 game, 3 runners while it ran, none 1 s after the kill; the same with QVR_NO_JOB=1 (as before): testbatch.py
+and its games played on and started another game after the kill (the corpsegun6 orphan). The runner python killed
+alone (taskkill /F, no /T): 2 games and 4 runners, none 1 s later; the next run freed its agent lock at once ("holder
+gone"). `timeout 25 bash run.sh` on a game waiting ~4 h of frames: gone 1 s after. Job helpers alone
+(scratch/hangfix_jobcheck_drv.py): a runner's child gone 1 s after the runner ends, both the qvrtest and the kit copy.
+Case 11 alone PASS (quit-on); batched with 1-13 in one copy 13/13; testbatch selftest 5/0; the full agrunt group (245
+cases) as origin/next's run except 203 (passes here; known to vary batched) and 280 (3/1 batched, 4/0 alone: the
+batch-only corpsegrip fail corpsegun6 saw too; game side, not this).
 ## texupload: a texture's levels into one immutable storage, then filled in (branch agent/texupload, 2026-12-07)
 
 His approval U1 (perf_1207/diskcache.md, after skinmips: e1m1's uploads ~22.5 ms of the mips' line). Same texels, same
