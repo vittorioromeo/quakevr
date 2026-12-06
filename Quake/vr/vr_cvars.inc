@@ -458,7 +458,17 @@ QVR_CVAR(vr_snd_hrtf, "1", CVAR_ARCHIVE)              // binaural (HRTF) from th
 QVR_CVAR(vr_snd_hrtf_interp, "1", CVAR_ARCHIVE)       // the HRTF between its measured directions: 1 bilinear (smooth), 0 nearest (cheaper)
 QVR_CVAR(vr_snd_hrtf_gain, "2", CVAR_ARCHIVE)       // the binaural voices' volume against Quake's panned channels (1.25: as loud as its panning, all round; 1.5 the author's)
 QVR_CVAR(vr_snd_fullband, "1", CVAR_ARCHIVE)        // Quake's 11 kHz lowpass (sndspeed 11025) kept off: 1 the binaural voices (their HRTF's highs: ahead/behind, up/down), 2 every sound; each read from a band-limited copy of its sound (not Quake's held samples, whose images would be hiss); 0 on everything, as Quake
-QVR_CVAR(vr_snd_voices, "32", CVAR_ARCHIVE)           // how many of the loudest channels are rendered so (1-64); the rest are panned as ever
+// how many of the loudest channels are rendered so (1-64); the rest are panned as ever. questvox (his approval
+// 2026-12-07, deepquest P11): 24 on the Quest standalone (and its Standalone preset), 32 on a PC: the mix's cost is the
+// voices playing (~155 us of a core per voice per 1000 samples there; 32 voices at its 2048-sample paints ~10 ms).
+// The quietest go first (selectVoices: Quake's loudness, the volume by distance), panned as ever.
+#ifdef __ANDROID__
+#define QVR_SND_VOICES_DEFAULT "24"
+#else
+#define QVR_SND_VOICES_DEFAULT "32"
+#endif
+QVR_CVAR(vr_snd_voices, QVR_SND_VOICES_DEFAULT, CVAR_ARCHIVE)
+#undef QVR_SND_VOICES_DEFAULT
 QVR_CVAR(vr_snd_voice_starts, "0", CVAR_NONE)  // (deepquest3/4) new spatial voices started a paint (a frame's mix); a burst over it (a crowd waking) is started over the next paints in order, none held more than two (0: all at once, as before); not saved (a cvar, not a tunable, so a release build can still change it)
 QVR_CVAR(vr_snd_limiter, "1", CVAR_ARCHIVE)          // the mix's look-ahead peak limiter (loud sounds piling up, such as boxes blowing up together, brought down smoothly, not clipped: no crackle), and the effects allowed the 6 dB Quake kept for the music; 0: Quake's hard clip of the effects
 QVR_CVAR(vr_snd_limiter_ceiling, "-1", CVAR_ARCHIVE) // dB of the output's full scale, the limiter's ceiling (-12-0; Quake clipped the effects at -6)

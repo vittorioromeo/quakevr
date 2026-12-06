@@ -3394,7 +3394,8 @@ QVR_SLIDER(vr_snd_voices,
            4.f,
            "%.0f",
            noExt,
-           "How many of the loudest sounds are rendered this way at once; the rest are panned as ever.")
+           "How many of the loudest sounds are rendered this way at once (32; 24 on the Quest); the quietest and "
+           "farthest are panned as ever.")
 QVR_SLIDER(vr_snd_occlusion,
            "Occlusion",
            0.f,
