@@ -58,6 +58,8 @@
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "client.h"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -495,6 +497,43 @@ void applyEsKeep()
     Con_Printf("GLES compat: PC forms kept (-glesdebug keep:): %s\n", esDebug.kept);
 }
 
+// Programs made since the first map spawned (its own load's counted apart): a first use's compile and link in play is a hitch
+// (ROUND26 "allyx": the AMD 890M's "vr flat look" and visor ones, ~100 ms in its first frames). vr_gl_play_compiles
+// lists them; a map load's own (its bakes; cls.signon short of SIGNONS) are counted apart, as expected there.
+constexpr int playCompileSlots = 32;
+struct PlayCompiles
+{
+    int  inPlay  = 0;
+    int  inLoads = 0;
+    int  kept    = 0;
+    char names[playCompileSlots][72]{};
+    bool loading[playCompileSlots]{};
+} playCompiles; // seat-shared: the GL context's programs (one per process)
+
+void notePlayCompile(const char* name)
+{
+    const bool loading = cls.state == ca_connected && cls.signon != SIGNONS;
+    (loading ? playCompiles.inLoads : playCompiles.inPlay)++;
+    if (playCompiles.kept < playCompileSlots)
+    {
+        q_strlcpy(playCompiles.names[playCompiles.kept], name, sizeof(playCompiles.names[0]));
+        playCompiles.loading[playCompiles.kept] = loading;
+        playCompiles.kept++;
+    }
+    Con_DPrintf("GL: program \"%s\" made %s\n", name, loading ? "in a map load" : "in play (a first use: a hitch)");
+}
+
+void playCompiles_f()
+{
+    Con_Printf("vr_gl_play_compiles: %d in play, %d in map loads (programs made since the first map spawned)\n",
+               playCompiles.inPlay,
+               playCompiles.inLoads);
+    for (int i = 0; i < playCompiles.kept; i++)
+    {
+        Con_Printf("  %s%s\n", playCompiles.names[i], playCompiles.loading[i] ? " (map load)" : "");
+    }
+}
+
 } // namespace
 
 extern "C" void VR_GLStep(const char* fmt, ...)
@@ -507,6 +546,10 @@ extern "C" void VR_GLStep(const char* fmt, ...)
     va_end(args);
     glsafe.total++;
     qvr::startlog::glStep(s.text); // the start-up trace's heartbeat: the last GL step (vr_startlog.cpp)
+    if ((glsafe.ended || glsafe.mapSpawned) && ZA_STRNCMP(s.text, "link ", 5) == 0)
+    {
+        notePlayCompile(s.text + 5); // (a program from its binary is no compile: not counted)
+    }
     if (glsafe.log)
     {
         char line[stepLength + 32];
@@ -1826,4 +1869,5 @@ extern "C" void VR_GLSafeInit(void)
     Cmd_AddCommand("vr_gles_readback_test", readbackTest_f);
     Cmd_AddCommand("vr_glsafe_judge_test", judgeTest_f);
     Cmd_AddCommand("vr_gl_sync_report", syncReport_f);
+    Cmd_AddCommand("vr_gl_play_compiles", playCompiles_f);
 }

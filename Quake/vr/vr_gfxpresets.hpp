@@ -40,6 +40,11 @@ inline constexpr int levelStandalone = 6; // vr_graphics_preset's Standalone
 
 void init();
 
+// A first start (vr_migrate_config new) on an integrated or handheld GPU (GL_RENDERER: AMD's APUs 610M-890M, Vega,
+// the Steam Deck's Van Gogh; Intel's UHD, Iris, Xe and integrated Arc): the Low preset and lighter flat-screen
+// settings, each only where still at its default. Nothing on Android (its Standalone preset) nor on other GPUs.
+void firstStartForGpu();
+
 // The level's name: "Off (Quake)", "Low", "Medium", "High", "Ultra".
 [[nodiscard]] const char* levelName(int level);
 

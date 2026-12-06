@@ -57,9 +57,10 @@ inline constexpr Tunable vr_body_motion_spring{"vr_body_motion_spring", "9", tun
 inline constexpr Tunable vr_body_motion_hip_sway{"vr_body_motion_hip_sway", "0.025", tunableValue("0.025")};
 inline constexpr Tunable vr_body_motion_hip_roll{"vr_body_motion_hip_roll", "5", tunableValue("5")};
 inline constexpr Tunable vr_body_motion_bob{"vr_body_motion_bob", "0.015", tunableValue("0.015")};
+inline constexpr Tunable vr_body_motion_look_down{"vr_body_motion_look_down", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_body_motion_knee{"vr_body_motion_knee", "0.04", tunableValue("0.04")};
 #else
-extern Tunable tunables[3461]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3463]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];
 inline constexpr Tunable& vr_box3d_player_push = tunables[25];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[26];
@@ -90,25 +91,26 @@ inline constexpr Tunable& vr_bash_deflect_radius = tunables[1003];
 inline constexpr Tunable& vr_bash_damage = tunables[1298];
 inline constexpr Tunable& vr_bash_push = tunables[1299];
 inline constexpr Tunable& vr_body_crouch_lean_most = tunables[2698];
-inline constexpr Tunable& vr_bot_navmesh_range = tunables[2914];
-inline constexpr Tunable& vr_bot_navmesh_memory = tunables[2915];
-inline constexpr Tunable& vr_bot_navmesh_detour = tunables[2916];
-inline constexpr Tunable& vr_body_shoulderjoin_size = tunables[3444];
-inline constexpr Tunable& vr_body_shoulderjoin_soft = tunables[3445];
-inline constexpr Tunable& vr_body_shoulderjoin_reach = tunables[3446];
-inline constexpr Tunable& vr_body_shoulderjoin_rise = tunables[3447];
-inline constexpr Tunable& vr_body_shoulderjoin_inset = tunables[3448];
-inline constexpr Tunable& vr_body_shoulderjoin_follow = tunables[3449];
-inline constexpr Tunable& vr_body_shoulderjoin_standoff = tunables[3450];
-inline constexpr Tunable& vr_body_motion_lean = tunables[3451];
-inline constexpr Tunable& vr_body_motion_curve = tunables[3452];
-inline constexpr Tunable& vr_body_motion_accel = tunables[3453];
-inline constexpr Tunable& vr_body_motion_most = tunables[3454];
-inline constexpr Tunable& vr_body_motion_spring = tunables[3455];
-inline constexpr Tunable& vr_body_motion_hip_sway = tunables[3456];
-inline constexpr Tunable& vr_body_motion_hip_roll = tunables[3457];
-inline constexpr Tunable& vr_body_motion_bob = tunables[3458];
-inline constexpr Tunable& vr_body_motion_knee = tunables[3459];
+inline constexpr Tunable& vr_bot_navmesh_range = tunables[2915];
+inline constexpr Tunable& vr_bot_navmesh_memory = tunables[2916];
+inline constexpr Tunable& vr_bot_navmesh_detour = tunables[2917];
+inline constexpr Tunable& vr_body_shoulderjoin_size = tunables[3445];
+inline constexpr Tunable& vr_body_shoulderjoin_soft = tunables[3446];
+inline constexpr Tunable& vr_body_shoulderjoin_reach = tunables[3447];
+inline constexpr Tunable& vr_body_shoulderjoin_rise = tunables[3448];
+inline constexpr Tunable& vr_body_shoulderjoin_inset = tunables[3449];
+inline constexpr Tunable& vr_body_shoulderjoin_follow = tunables[3450];
+inline constexpr Tunable& vr_body_shoulderjoin_standoff = tunables[3451];
+inline constexpr Tunable& vr_body_motion_lean = tunables[3452];
+inline constexpr Tunable& vr_body_motion_curve = tunables[3453];
+inline constexpr Tunable& vr_body_motion_accel = tunables[3454];
+inline constexpr Tunable& vr_body_motion_most = tunables[3455];
+inline constexpr Tunable& vr_body_motion_spring = tunables[3456];
+inline constexpr Tunable& vr_body_motion_hip_sway = tunables[3457];
+inline constexpr Tunable& vr_body_motion_hip_roll = tunables[3458];
+inline constexpr Tunable& vr_body_motion_bob = tunables[3459];
+inline constexpr Tunable& vr_body_motion_look_down = tunables[3460];
+inline constexpr Tunable& vr_body_motion_knee = tunables[3461];
 #endif
 
 } // namespace qvr
