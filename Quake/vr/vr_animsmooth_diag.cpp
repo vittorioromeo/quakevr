@@ -3,6 +3,8 @@
 
 #include "q_types.h"
 #include "vr_animsmooth_internal.hpp"
+#include "vr_animsmooth.hpp"
+#include "vr_engine_render.hpp"
 #include "q_limits.h"
 #include "sys.h"
 #include "cmd.h"
@@ -749,6 +751,64 @@ void warpCheck_f()
     tally.verdict("anim warp check");
 }
 
+// (gemrev4) vr_anim_smooth_server_test [model]: serverBox's kept rows (hitbox9: the next serverPoints of its lerp makes
+// only the vertices) give a fresh build's points, and a model reload (mem::ModelReload: vr_model_reload, the Rig
+// Studio's rig switch, the models' smooth data made again) lets them go. On `model` (default progs/soldier.mdl) at
+// poses 0 -> 1, half way. Ends on "vr_anim_smooth_server_test: N passed, M failed".
+void serverTest_f()
+{
+    constexpr const char* N = "vr_anim_smooth_server_test";
+    testkit::Tally        tally;
+    const auto            check = [&](bool ok, const char* what)
+    {
+        tally.check(ok);
+        Con_Printf("%s: %s %s\n", N, ok ? "PASS" : "FAIL", what);
+    };
+    qmodel_t* model = Mod_ForName(Cmd_Argc() > 1 ? Cmd_Argv(1) : "progs/soldier.mdl", false);
+    const aliashdr_t* hdr = model && model->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(model)) : nullptr;
+    if (!hdr || hdr->numposes < 2)
+    {
+        check(false, "a Quake .mdl with two poses or more");
+        tally.verdict(N);
+        return;
+    }
+    const int             n     = hdr->numverts;
+    const za::SizeT       bytes = static_cast<za::SizeT>(n) * sizeof(glm::vec3);
+    za::Vector<glm::vec3> kept(static_cast<za::SizeT>(n), glm::vec3{0.f}), fresh = kept, again = kept;
+    za::Vector<int>       all(static_cast<za::SizeT>(n), 0);
+    for (int i = 0; i < n; i++)
+    {
+        all[static_cast<za::SizeT>(i)] = i;
+    }
+    animsmooth::ServerLerp l;
+    l.pose1 = 0;
+    l.pose2 = 1;
+    l.blend = 0.5f;
+    l.span1 = 0.1f;
+    glm::vec3  lo{0.f}, hi{0.f};
+    const bool boxed = animsmooth::serverBox(model, l, lo, hi);
+    check(boxed && serverRowsHeld(),
+          va("serverBox keeps its rows (r_lerpmodels %g, vr_anim_smooth_rebuild %g)",
+             static_cast<double>(r_lerpmodels.value),
+             static_cast<double>(vr_anim_smooth_rebuild.value)));
+    if (!boxed)
+    {
+        tally.verdict(N);
+        return;
+    }
+    const bool keptMade  = animsmooth::serverPoints(model, l, kept.data(), n);              // (the kept rows)
+    const bool freshMade = animsmooth::serverPoints(model, l, fresh.data(), n, all.data()); // (the rows made again)
+    check(keptMade && freshMade && !ZA_MEMCMP(kept.data(), fresh.data(), bytes),
+          "the kept rows' points are a fresh build's, bit for bit");
+    (void)animsmooth::serverBox(model, l, lo, hi);
+    mem::on(mem::ModelReload);
+    check(!serverRowsHeld(), "a model reload lets the kept rows go");
+    const bool againMade = animsmooth::serverPoints(model, l, again.data(), n);
+    check(againMade && !ZA_MEMCMP(again.data(), fresh.data(), bytes),
+          "... and the points after it are made again from the new smooth data: the same model, the same points");
+    tally.verdict(N);
+}
+
 } // namespace
 
 namespace qvr::animsmooth
@@ -762,6 +822,7 @@ void registerDiagCommands()
     Cmd_AddCommand("vr_anim_smooth_info", info_f);
     Cmd_AddCommand("vr_anim_smooth_check", check_f);
     Cmd_AddCommand("vr_anim_smooth_trace", trace_f);
+    Cmd_AddCommand("vr_anim_smooth_server_test", serverTest_f);
 }
 
 } // namespace qvr::animsmooth
