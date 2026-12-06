@@ -3796,7 +3796,8 @@ extern "C" void VR_HostFrameEnd()
     qvr::climbrope::clientFrame(); // the climbable ropes' client-side tests, once the frame is drawn (vr_climbrope.cpp)
     qvr::prepare::frame();         // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
     // The derived-data cache: a miss from now on is "in play" (vr_diskcache.cpp); the warm-up started, paused, resumed.
-    qvr::diskcache::setInPlay(cls.state == ca_connected && cls.signon == SIGNONS && !scr_disabled_for_loading);
+    qvr::diskcache::setInPlay(cls.state == ca_connected && cls.signon == SIGNONS && !scr_disabled_for_loading,
+                              sv.active ? sv.name : cl.mapname);
     qvr::warmup::frame();
     qvr::motion::hostFrameEnd();
     qvr::animrec::hostFrameEnd(); // the animation recorder's frame, its countdown, its preview's clock

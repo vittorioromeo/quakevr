@@ -4404,6 +4404,10 @@ bool diskRead(Tree& t, const DiskJob& d, int& rebounded)
         diskcache::noteShippedHit(diskcache::Product::Hulls);
         return true;
     }
+    if (d.shipped.empty())
+    {
+        diskcache::noteShippedMiss(diskcache::Product::Hulls, diskBuild.cStr());
+    }
     diskcache::noteMiss(diskcache::Product::Hulls, own == 2 ? "(the world's tree, rejected)" : "(the world's tree)");
     return false;
 }
@@ -4687,6 +4691,10 @@ void brushesFromDiskOrBuild(Brushes& b, qmodel_t* world, za::U64 key, const Disk
         za::SizeT    bytes   = 0;
         const int    own     = brushesReadAt(b, d.path, world, key, bytes);
         const bool   shipped = own != 1 && brushesReadAt(b, d.shipped, world, key, bytes) == 1;
+        if (own != 1 && d.shipped.empty())
+        {
+            diskcache::noteShippedMiss(diskcache::Product::Hulls, diskBuild.cStr());
+        }
         if (own == 1 || shipped)
         {
             latchHoleSettings(); // (the holes' settings, as addHoles leaves them: the census reads them)
