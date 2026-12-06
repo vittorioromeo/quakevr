@@ -14609,8 +14609,9 @@ QVR_TOGGLE(vr_texture_prefetch,
 QVR_CYCLE(vr_tex_mips_jobs,
           "Texture Mips on Job Threads",
           "On: a texture's smaller copies (its mip levels: the skins', made as they load) are made by bands of rows on the "
-          "job threads, then uploaded in order: the same bytes. Off: made in place on the main thread, as before. Compare: "
-          "both, each level checked (Texture Mips Info counts any difference) (vr_tex_mips_jobs).",
+          "job threads, then uploaded in order: the same bytes (on a PC no faster: their uploads slow down as much). Off: "
+          "made in place on the main thread, as before. Compare: both, each level checked (Texture Mips Info counts any "
+          "difference) (vr_tex_mips_jobs).",
           {0.f, "Off"},
           {1.f, "On"},
           {2.f, "Compare"})
