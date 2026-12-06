@@ -28928,3 +28928,19 @@ His approval (G1): "every time", without leniency ("I don't want it to look like
   single-pass identical with and without the pre-pass, the left eye identical to two-pass, the right eye within
   10,000 pixels (its ~7,400 differing are older: your hands at the eye's bottom edge on the desktop; open). 16/0.
 - Files: Quake/gl_shaders.c, Quake/r_alias.c, Misc/quakevr/stereo_single_es_test.sh; review/perf_1207/singlepass.md s7.
+## loosegun2: test 280 made to measure the take, not the reach; the same-way cases on origin/next (branch agent/loosegun, 2026-12-07)
+
+- **Test 280:** case 5 judged as the grip closes: the limb, or the gun only if it slid under the hand (the hand's
+  nearest to its drawn shape over the grip's frames under 15 cm: its fist test passed); a gun taken with the hand 15+
+  cm off it all the while fails. The loose cases' aims are found again from where the gun is just before the reach
+  (and as the hand comes down, if it moved more than a unit), and a reach that ends more than 5 cm off its aim is made
+  again (logged "reaching again", 3 at most). A removed worn pack's state is cleared first (a removed edict keeps its
+  fields: the corpse's VR_WP_HandOnPack still read it as worn and refused the limb under it). Case 4: a yield with no
+  limb under the hand at the grip's first frame is no failure (one came under it as the grip closed; the gun taken).
+- **Results, as the suite runs it** (`sv_random_seed N; map vrtesthall; wait30; vr_agrunt_test 280`, the shipped pose
+  keys; scratch/loosegun_h_1, h_4, i_2, i_3, i_5): seeds 1-5 4 passed 0 failed each: cases 3-6 5/5 each (seeds 1
+  and 4 on the build before case 4's relaxation, which passed there anyway).
+- **Same-way on origin/next c985defa3** (the questi tree detached there, built, put back on agent/questvox): agrunt 51
+  10/0 next, 10/0 branch; 279 3/0 next, 3/0 branch (their batch failures in the 257-case set don't repeat alone);
+  264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
+  knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
