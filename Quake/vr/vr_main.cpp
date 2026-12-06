@@ -2819,6 +2819,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_prop_touch_stats", physics::propTouchStats_f);
     Cmd_AddCommand("vr_test_handcontact", physics::testHandContact_f);
     Cmd_AddCommand("vr_agrunt_grab_bench", physics::grabBench_f);
+    Cmd_AddCommand("vr_fistcontact_test", held::fistContactTest_f); // the fist's gap and inside test (vr_fistcontact_test.cpp)
     Cmd_AddCommand("vr_model_collide_bench", modelcollide::bench_f);
     Cmd_AddCommand("vr_gun_wall_depth", handpose::gunWallDepth_f);
     playerhit::init();                // vr_hitzones_aim (vr_playerhit.cpp)
