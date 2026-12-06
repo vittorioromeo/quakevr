@@ -28882,3 +28882,17 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   single-pass identical with and without the pre-pass, the left eye identical to two-pass, the right eye within
   10,000 pixels (its ~7,400 differing are older: your hands at the eye's bottom edge on the desktop; open). 16/0.
 - Files: Quake/gl_shaders.c, Quake/r_alias.c, Misc/quakevr/stereo_single_es_test.sh; review/perf_1207/singlepass.md s7.
+
+## fovcheck: the eye images' foveation read at every use; the first image's bits 0 are its first frame only (branch agent/fovcheck, 2026-12-06)
+
+- **What:** `vr_xr_foveation_bits_log` (Debug > Profiling and Memory > Foveation Bits Log; default 0): each eye image's
+  GL_QCOM_texture_foveated bits read every time it is about to be drawn (vr_stereo.cpp probeFoveation, called from
+  directImage): a console line when an image's bits change, and once a second every image's frames drawn and how many
+  unfoveated (bits 0). Off: nothing read. (`vr_xr_foveation_probe` is C4q's older crash probe, unrelated.)
+- **Quest 3 result (sfovdepth's side observation, perf_1207/singlepass.md s8):** harmless. At his settings (two-pass,
+  foveation 4), posed in the hub, the first image of each colour swapchain reads 0 only on its first frame and 3 from
+  its second on; after 25 s each image had 671 frames drawn, unfoveated 1 / 0 / 0. Single-pass and a second two-pass
+  set the same (one frame each). The runtime's foveation update lands at the end of the first frame: one unfoveated
+  frame per new set of eye swapchains, no cost in play. Nothing fixed.
+- **Files:** Quake/vr/vr_stereo.cpp, vr_cvars.inc, cvars/vr_cvars_xr.hpp, vr_menu_debug.inc, vr_menu_rows.inc,
+  Misc/quakevr/menu_paths.txt. Tests: stereo_single_es_test 16/0 (the PC path unchanged: no QCOM extension there).
