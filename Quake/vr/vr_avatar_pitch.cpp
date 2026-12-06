@@ -408,6 +408,7 @@ void init()
     initSitup();
     initGaitTest();
     initLeanTest();
+    initFeelTest();
     proneroll::init();
 }
 

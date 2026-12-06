@@ -35,6 +35,7 @@
 #include "vr_physsound.hpp"
 #include "vr_progs.hpp"
 #include "vr_random.hpp"
+#include "vr_slide.hpp"
 #include "vr_testkit.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -115,6 +116,8 @@ struct PlayerstepsState
     bool     coming[2]{false, false}; // ... and it is swinging forward
     int crawlHalf{-1}; // crawl2: the crawl's half (its push) last frame, past vr_footstep_crawl_phase; -1 not crawling
     float          crawlPhase{0.f}; // ... and its cycle
+    unsigned       played{0u};      // flatfeel: every step heard (a foot's and the old trigger's), for the tests
+    int            slidSilent{0};   // ... touchdowns kept silent mid-slide
     Report         report;
     testkit::Tally tally;
 };
@@ -141,6 +144,25 @@ PlayerstepsState state;
     }
     avatar::Skeleton k;
     return avatar::skeleton(k) && k.legs && avatar::walkState().onFeet;
+}
+
+// flatfeel (his note 2026-12-07: "footstep sounds seem to continue playing while sliding"): the slide (vr_slide.hpp:
+// flat and headset alike) moves him along the floor fast, and the drawn gait kept stepping under it (its touchdowns are
+// counted by speed). Sliding, no step is heard: his slide on the server, or his drawn body in the slide's pose (a
+// client of another server, and the pose's ease out of it). The slide's own scrape (vr_slidesound.cpp) and a landing's
+// sounds are not steps: unchanged.
+[[nodiscard]] bool slidingNow()
+{
+    if (const edict_t* local = progs::localPlayer())
+    {
+        progs::ServerVm vm; // (the client's frame: the edict's number is the server's)
+        if (slide::onServer(local))
+        {
+            return true;
+        }
+    }
+    float angle = 0.f, lying = 0.f, sliding = 0.f;
+    return avatar::ownPitch(angle, lying, sliding) && sliding > 0.5f;
 }
 
 // A walking step's volume at a speed (units a second).
@@ -361,6 +383,7 @@ void frame(const avatar::Skeleton& k)
         state.lastPace = now;
     }
     const bool adjust = adjusting(walk);
+    const bool slid   = slidingNow();
     for (int side = 0; side < 2; side++)
     {
         if (state.heard[side] == k.steps[side])
@@ -373,6 +396,11 @@ void frame(const avatar::Skeleton& k)
         r.standing += adjust ? 1 : 0;
         if (!feet)
         {
+            continue;
+        }
+        if (slid)
+        {
+            state.slidSilent++;
             continue;
         }
         if (state.lastOld >= 0.0 && now - state.lastOld < mergeGap)
@@ -394,6 +422,7 @@ void frame(const avatar::Skeleton& k)
         r.volumeMost        = za::max(r.volumeMost, volume);
         state.lastFoot      = now;
         state.soundAt[side] = now;
+        state.played++;
         r.sounds++;
     }
     crawlSlides(k);
@@ -423,6 +452,15 @@ bool oldStepSilent(int ent)
         }
         return true;
     }
+    // flatfeel: sliding, never a step (anyone's, as lying down: slidingNow).
+    if (qcvm && ent > 0 && ent < qcvm->num_edicts && slide::onServer(EDICT_NUM(ent)))
+    {
+        if (ent == cl.viewentity && cls.state == ca_connected)
+        {
+            state.report.oldSilent++;
+        }
+        return true;
+    }
     if (ent != cl.viewentity || cls.state != ca_connected)
     {
         return false; // (another player's, a bot's)
@@ -434,8 +472,19 @@ bool oldStepSilent(int ent)
         return true;
     }
     state.lastOld = now;
+    state.played++;
     state.report.oldPlayed++;
     return false;
+}
+
+unsigned heard()
+{
+    return state.played;
+}
+
+int slidSilent()
+{
+    return state.slidSilent;
 }
 
 void registerCommands()

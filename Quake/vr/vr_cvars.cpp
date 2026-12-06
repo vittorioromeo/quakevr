@@ -956,6 +956,7 @@ void migrateConfig()
         Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
         Cvar_SetValueQuick(&vr_setup_pending, 1.f); // a first start: VR Calibration once the headset is on (vr_setup.cpp)
         weapons::markCurrent();                     // and the weapons' settings are this version's
+        gfxpresets::firstStartForGpu();             // an integrated / handheld GPU: lighter settings (ROUND26 "allyx")
         return;
     }
     const int from = static_cast<int>(vr_cfg_version.value);

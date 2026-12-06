@@ -25,4 +25,7 @@ namespace qvr::flatlook
 
 void init();
 
+// Its program made now (gfx::precompilePrograms, at start-up): not at the first flat frame.
+void precompilePrograms();
+
 } // namespace qvr::flatlook
