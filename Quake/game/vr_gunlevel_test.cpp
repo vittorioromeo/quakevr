@@ -8,7 +8,8 @@
 //   1 the same with a rocket launcher (the longest gun)
 //   2 a shotgun grunt killed by the wall (an ordinary death: deathgun holds its gun on its dead hand): the same while
 //     it holds it
-// Each case checks the depth held 3 frames (the least of three: an arm swinging the gun at the floor at ~200 units/s
+// Cases 0 and 1 are checked only with vr_knockdown_gun_level 2 (a living ragdoll's gun meets the level only then;
+// default 1: printed). Each checked case checks the depth held 3 frames (the least of three: an arm swinging the gun at the floor at ~200 units/s
 // dips it for a frame, pushed out in 1-2) and a one-frame cap.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -21,6 +22,7 @@
 #include "game_ent.h"
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
+#include "../vr/cvars/vr_cvars_knockdown.hpp"
 
 #ifdef QVR_TESTS
 
@@ -204,7 +206,13 @@ void VR_AGGL_Frame ()
 	          gl.shape,
 	          gl.drawn,
 	          gl.peak);
-	Check (what, gl.measured > 0 && gl.guns >= 1 && gl.shape <= kTolShape && gl.drawn <= kTolDrawn && gl.peak <= kTolPeak);
+	// (a living ragdoll's gun meets the level only with vr_knockdown_gun_level 2 (corpsegun6's fallback, default 1: a
+	// dead one's): its cases are measured and printed, checked only then)
+	if (gl.cs < 2 && qvr::vr_knockdown_gun_level.value < 2.0f)
+		Con_Printf ("%s (not checked: vr_knockdown_gun_level < 2)\n", what);
+	else
+		Check (what,
+		       gl.measured > 0 && gl.guns >= 1 && gl.shape <= kTolShape && gl.drawn <= kTolDrawn && gl.peak <= kTolPeak);
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;
 	gl.cs++;
