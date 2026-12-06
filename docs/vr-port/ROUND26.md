@@ -27729,6 +27729,66 @@ Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder
     0.04 units at B.)
 - Files: Quake/game/vr_embed_test.cpp, Misc/quakevr/embedsave_test.sh.
 
+## startupcache: the GL program binary cache on for the PC (branch agent/startupcache, 2026-12-06)
+
+The 1.2.0 to-do's start-up item (Intel: ~100 s of shader compiles at every start). The program cache (`vr_program_cache`,
+vr_diskcache.cpp; QUEST_OPTIMISATIONS.md C4d) was Android-only by default; it is now on for the PC too.
+- **Behaviour**: `vr_program_cache 1` (the default, archived as before, so every config gets it): on everywhere, except on
+  the PC under `-glescompat` (the Quest's shaders tried on the PC: gles_render and the async tests as before) and in GL
+  safe mode (the most careful start: a binary that crashed the driver is never given back again; a crashed start leads
+  to safe mode, so the cache can't keep a player from starting). `2`: on there too (shaders_async_test uses it). `0`:
+  off. Never where the driver offers no binary format (`GL_NUM_PROGRAM_BINARY_FORMATS` 0, read once per run:
+  `VR_ProgCacheFormats`; a start-up note says so).
+- **Key and file**: as before, one pack per driver identity (vendor, renderer, version string: a driver update or another
+  GPU reads another pack), each program keyed by the very text the driver compiles. Under `<basedir>/cache/programs/`
+  (the writable base dir, where the config and the other caches live; `vr_cache_dir` moves it). **Not keyed by the
+  build** (a decision, against the brief's letter): the programs carry no engine state but their text (no
+  glBindAttribLocation, transform feedback or separable programs; checked by grep), so an update recompiles only the
+  shaders it changed, not all of them (on Intel: the ~100 s again at every update otherwise). New: when a driver has no
+  pack yet (a driver update), the other drivers' packs past the newest 3 are removed (`progKeepPacks`).
+- **Validation**: unchanged and proven: every binary goes through `glProgramBinary` + `GL_LINK_STATUS`; a refused one is
+  compiled from its sources and its new binary replaces it; a pack cut short keeps the programs before the cut; a file
+  that isn't a pack (or empty) is ignored and rewritten. A refused binary now counts as compiled (the set's line and
+  start-up note say "N binaries the driver refused").
+- **Commands** (Debug > Startup, beside Cache Info): `vr_program_cache_clear` removes every pack (the next start compiles
+  everything); `vr_program_cache_test` makes the engine's set again from a pack damaged four ways (cut in half, every
+  binary XOR-garbled, a stray text file, empty) and checks each: every program made (the damaged ones from source, the
+  garbled ones refused by the driver: 114 of 114), the pack written whole again, the next set all from binaries. Verdict
+  `program_cache_test: N passed, M failed`; run: `run.sh <tree> -Script "wait5;vr_program_cache_test;toggleconsole;quit"
+  -QuitOn "program_cache_test: [0-9]+ passed"` (~35 s, three of the sets are compiled).
+- **Measured on this PC (NVIDIA)**, start-up to the first frame drawn (`vr_startup_times` summary), 114 programs:
+  `vr_program_cache 0` 0.85-1.03 s; the cache warm 0.84-0.94 s (GL_CreateShaders ~330 ms, 114 from binaries in ~300 ms);
+  the cache cold (just cleared) 3.3-10.4 s. NVIDIA's own driver shader cache already serves a repeat start (that's why
+  off and warm are the same here, and why harness4 saw nothing on the PC). The set's true compile (new text, both caches
+  missed): 12.9-13.3 s. The retrievable hint costs NVIDIA nothing: after a cold set with the cache on, the same set again
+  took 391 ms (its own cache served it). `__GL_SHADER_DISK_CACHE=0` does not turn NVIDIA's Windows cache off (tried), so
+  an Intel-like start can't be shown here; the cold 3-10 s figures are a cleared pack with NVIDIA's cache partly warm,
+  a one-time cost after `vr_program_cache_clear` or the first start with this build.
+  Some runs were on a busy machine (another tree's batch; pcprof's lock was up for the first measuring batch, which I let
+  finish before seeing it: its numbers match the later ones).
+- **Expected elsewhere**: Intel's Windows GL driver keeps nothing between starts (the reported ~100 s every start): the
+  first start stays ~100 s, every later start should take the warm path, roughly a second or two of program loads (the
+  Quest's own: 51 s cold to 0.13 s warm); after an update, only changed shaders compile. AMD: an earlier note
+  (QUEST_OPTIMISATIONS.md, the async set's "PC tests") says AMD compiles retrievable programs more slowly, so an AMD
+  player may pay a few seconds once per new shader set, then the warm path (not measured: no AMD here). This PC: RTX
+  4090, driver 621.01.
+- **Option 2 (world shaders compiled when first needed): written up, not done.** The mechanism exists: `gl_shaders_lazy`
+  (gl_shaders.c, `GL_ShadersLazyStart` and the lazy getters in gl_shaders_programs.c) makes only the defaults' world,
+  alias, water and particle variants at the start under the ES profile; `R_PrewarmSelectedPrograms` makes the current
+  settings' at each map load. On the PC it is one condition (`gl_shaders_lazy = VR_GLESForm(...) || <pc switch>`), and
+  could save about half of a cold start's programs (the ES note: the Quest preset uses ~half). Not done tonight because
+  it isn't safe without a sweep: every PC-only draw path that reads `glprogs.world[...]`/`alias[...]` directly instead of
+  through the getters would draw with program 0, and the multiview twins (made from `gl_progsources` at
+  GL_MultiviewPrepare) and the PC's own forms (`vr_gl_pc_forms`) were only exercised lazily on the ES profile. With the
+  program cache on, it only shortens the first start (and the first after an update), so it's a smaller win than the
+  cache. Next step, if wanted: a `vr_shaders_lazy` cvar (default 0 on the PC), a grep sweep for direct `glprogs.` reads
+  of the lazy groups, then gles_render-style image diffs of the PC with it on and off.
+- **Tests**: program_cache_test 14/0; gles_render 16/5 (the known 5); vr_multiview_check 108/0; `-glescompat` and `-glsafe`
+  starts read no pack (cache off there, as designed). Android/Quest: same code path and defaults; the only changes that
+  reach it are the no-format check (the Quest has formats), the refused-binary counting and the pruning of other
+  drivers' packs (the Quest has one driver).
+- Files: Quake/vr/vr_diskcache.cpp, Quake/vr/iw/gl_shaders_{cache,deferred,reload}.c, Quake/vr/vr_api_runtime.h,
+  Quake/vr/vr_cvars.inc, Quake/vr/vr_main.cpp, Quake/vr/vr_menu_debug.inc, Quake/q_glapi.h (regenerated).
 ## pcprof: PC profiling of the new features (branch agent/pcprof, 2026-12-06)
 
 What each newer feature costs on PC, where the top costs and hitches come from, and two safe optimisations. RTX 4090,
