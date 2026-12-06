@@ -1000,6 +1000,14 @@ za::Vector<Item> pageDebugTests()
                   "running, stopping, strafing right and running a left circle: the body leans forward running, back "
                   "braking, right strafing right, into the curve, steadily, never standing still; the knees bend through "
                   "the stride; the view the same as with the motion off (vr_body_motion, Body > Motion). Verdict bodylean."),
+        command("Legs Walk and Run Test", "vr_legs_test")
+            .help("vr_legs_test [slopes] [stops] [strip] (map vrarena; slopes: vrtesthall): walking, running, strafing, "
+                  "backwards, a circle, turning on the spot and stopping: the planted feet hold, the knees bend, the feet "
+                  "roll heel to toe, stopping takes one step (stops: stopping only, at a few points of the cycle and with "
+                  "vr_body_gait_duty_walk 0.5); slopes: up the stairs and the ramp. Verdict legs."),
+        command("Legs Stopping Test", "vr_legs_test stops")
+            .help("vr_legs_test stops (map vrarena): stopping from a run at a few points of the cycle, then with "
+                  "vr_body_gait_duty_walk 0.5 (restored after): once stopped no foot lifts off again, one step. Verdict legs."),
         command("Flat Walk Feel Test", "vr_flatfeel_test")
             .help("vr_flatfeel_test (-flatscreenmode, map vrarena): walking and running forward looking level, then straight "
                   "down: the view's bob towards the feet small looking down, as Quake's looking level (vr_flat_bob_look_down); "
