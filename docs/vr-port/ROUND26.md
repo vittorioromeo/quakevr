@@ -28581,6 +28581,44 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
   sometimes lit without its shadows for its first moments in A and B alike (timing).
 - **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.
 
+## Quest defaults: torch flicker and lightmap at 36 Hz, per-map scale, no shafts on Quest, sun-volume clip (branch agent/questdefaults, 2026-12-07)
+
+His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2. flickering at 36hz is acceptable",
+"5. Yes", "6. Disable light shaft on quest", "7. Please do it".
+- **Torch flicker and dynamic lightmap at 36 Hz** (Quest): `vr_torch_flicker_rate` (Quest 36, PC 0 = every frame) steps
+  the torches' flicker clock (brightness, reach, sway) at 1/rate s; `vr_gl_world_dlmap_rate` (Quest 36, PC 0) builds the
+  lightmap's dynamic light at most at each new step of the same clock, held between while the same number of lights
+  shine (a light coming on or going out builds at once). `vr_gl_world_dlmap_reuse 1`: a frame with exactly the same
+  lights, lit doors and settings is never built again (exact). `vr_gl_world_dlmap_info` now prints built / reused /
+  held frames, the builds' ms and why each build happened (the hub: light 0, a small hand/sign light, changes every
+  frame, so exact reuse alone never fires there). Hub on PC (`vr_gl_pc_forms 15; vr_standalone_preset 0`, 600 frames,
+  2 interleaved passes): 0.181/0.187 ms a frame at rate 0 -> 0.114/0.100 at 36 (300 built, 300 held). Torches still
+  flicker: frames 38 apart at rate 36 differ on 25.7% of pixels (mean 1.39).
+- **Per-map Quest values**: `vr_dynres_min_hub` (Quest 0.55, PC 0): the hub's floor when below vr_dynres_min;
+  `vr_render_scale_ad_max` (Quest 0.9, PC 0): Render Scale cap in Arcane Dimensions' campaign. Worked out each frame
+  from the map (vr_dynres.cpp MapRule), never written into the player's cvars; the next map has its own. Rows in Scaling
+  (advanced, standalone only); `vr_dynres_rules [rule floor ceiling]` (Debug > Profiling) prints them. The player's own
+  value wins: the rules apply only while vr_dynres_min / vr_render_scale hold what a preset last wrote (every preset
+  write goes through `presetcore::setByPreset`, which records it in `vr_dynres_min_preset` / `vr_render_scale_preset`)
+  or, never written, their default. Full release suite on the branch (a56055132): 47 passed, 0 failed. Restore My
+  Settings (`vr_standalone_preset mine`, My Settings) writes through `presetcore::setAsPlayers`: the record becomes
+  "mine", so the restored values count as the player's (a saved floor 0.7 stays 0.7 in the hub); `vr_standalone_preset
+  save` (Debug menu) keeps the Standalone rows' current values as what "mine" sets back. questdefaults_test 12/0.
+- **No light shafts on the Quest**: `ambshafts::allowed()` false on Android and `-fakeandroid`: level 0 whatever
+  vr_amb_shafts holds (no preset sets it); its row greyed "Not on the Quest". Motes untouched (their own row).
+- **Sun volume march clipped** (`vr_amb_shafts_clip`, default 1; 0 the old march): the march spans only the box of the
+  lit cells (plus the filter's half cell) at the old sample spacing (fewer samples on a shorter span). Measured (RTX
+  4090 mock, shafts High, GPU timers every frame, A B A B 300-frame windows, "amb sun volume" both eyes): e1m5 0.16 /
+  0.08, e1m6 0.18, ad_tears 0.06 / 0.20, vrfiringrange 0.24 / 0.04: the same with 0 and 1 (within 0.01). The lit box is
+  58% / 10% / 49% / 99.7% of the volume, and the view's rays cross it end to end: the open-sky haze counts as light. The
+  cost is the lit samples (march 32 -> 4 steps takes it to ~0). Look: ad_tears pairs differ by mean 0.35-1.4 / 255
+  (dither and sample offsets), no visible change. Real gains need empty-space skipping inside the box (bricks) or a
+  half-resolution march (proposals in review/perf_1207/questdefaults.md).
+- **Files**: vr_emissive.cpp, vr_dlightmap.cpp, vr_dynres.cpp/.hpp, vr_amb_shafts.cpp/.hpp, vr_amb_sunvol.cpp/.hpp,
+  gl_shaders.h (amb_sunvol), vr_cvars.inc, vr_tunables.inc, menus.
+- **Tests**: `Misc/quakevr/questdefaults_test.sh <agent>` ("questdefaults_test: N passed, M failed"): AD/hub/e1m1/hub
+  rules applied and reverted, PC defaults, shafts level 0 under -fakeandroid: 7/0. vr_amb_shafts_test e1m4 34/0,
+  darkflash_test 2/0. questdefaults_test is 10/0 since the player-value fix (a player floor 0.7 kept in the hub, Render Scale 1.0 in AD).
 ## deepquest3: spatial audio's new voices spread over a few paints; the hit model's shapes already once a frame (branch agent/deepquest3, 2026-12-07)
 
 - **New voices spread (his P5 approval, 2026-12-07):** a burst of new sounds (a crowd waking) starts at most
@@ -28627,6 +28665,29 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
 - **Tests:** `vr_disk_pack_test` 16/0 (Debug > Startup, "Disk Pack Test"); mode 2 on a warm root: 336 + 320 checked
   same, 0 differed; vr_program_cache_test 14/0; vr_model_slot_test 12/0. `vr_model_cache_clear` ("Clear Model Cache").
 - **Open:** md5 skins (102 ms warm) not cached yet (D1); the alias VBO itself not cached (its occlusion arrives async).
+
+## diskcache2: the packs' proof runs (release profile, fresh install, migration, read-only); D1 and D3 measured, not done (branch agent/diskcache, 2026-12-07)
+
+- **Release profile** on 197f1a190 (`run_test_suite.py round25 --profile full`, no --allow-flaky, clean; = origin/next
+  9b249ff3a + diskcache): 47 passed, 0 failed, 16.4 min, 4 lanes (next 3b40034dc: 47/0 the same way).
+- **Fresh install** (the agent base's whole `cache` folder moved aside): e1m1 plays; the packs made (one dequant, one
+  skinedges segment). The next run: 336 + 320 records read; with `vr_mdl_dequant_cache 2; vr_model_cache 2` 336 + 320
+  checked same, 0 differed.
+- **Migration** (a root with 316 loose `.dqt` files of next's, the kit's qbase cache): 334 read from them, checked same
+  (0 differed); 313 moved into one segment, 3 (not e1m1's) left loose. The next run: 336 from the pack, same.
+- **Read-only root** (each folder denied add-file/add-folder/delete-child, each file read-only): empty, e1m1 plays with
+  every record a miss, nothing written, no error; warm, 336 + 320 read and checked same, nothing written or rejected.
+  (A deny ACE on a file stops reading it too: icacls adds SYNCHRONIZE; the first try's "0 files" was that, not the game.)
+- **D1, md5 skins: measured, not done.** New vr_startup_times lines under "md5: skins and normal maps": e1m1, Quest
+  preset, Release, medians of 3: images read and decoded 35.9 ms (94 lookups, 28 found), prepared and uploaded 45.6
+  ms (28); the body's 33 textures inside that (a temporary split): alpha scan + picmip 4.4, level 0 upload 4.5, CPU mips
+  made and uploaded 15.1. A cached prepared chain is 5.6 MB a 1024^2 skin (157 MB for the 28): the packs read
+  dequant's 9 MB in 5.5-6 ms (~1.6 GB/s with the hash), so the read alone (~60-100 ms warm, more from a cold disk), the
+  TGA's content hash (84 MB) and the uploads it still needs cost as much as or more than the ~80 ms it would replace.
+  Not a clear gain: left out. Cheaper same-result leads: the CPU mip chain on the pool (row bands, same bytes).
+- **D3** ("their skins", 320 .mdl skins): the same trade at 4x the source's size (8-bit in memory -> RGBA mips read
+  back); not same-result-small; not done.
+- Android `build_native.sh` built (libquakevr.so).
 ## deepquest4: the voice-start cap measured on the Quest and set off; the mix's stats; the Tracy build fixed (branch agent/deepquest3, 2026-12-07)
 
 - **vr_snd_voice_starts default 0 (off)**, now a cvar (not saved; it was a tunable, a constant in release builds, so

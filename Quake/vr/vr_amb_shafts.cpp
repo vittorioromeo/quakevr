@@ -38,6 +38,7 @@
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_amb.hpp"
 #include "vr_api_render.h"
+#include "vr_api_fs.h"
 #include "vr_engine_render.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_geom.hpp"
@@ -192,9 +193,19 @@ struct State
 };
 State state; // seat-shared: the map's shafts, one GPU buffer and program; the lit volumes round the first view
 
+} // namespace
+
+bool allowed()
+{
+    return VR_Android() == 0;
+}
+
+namespace
+{
+
 [[nodiscard]] int level()
 {
-    return za::clamp(static_cast<int>(vr_amb_shafts.value), 0, 3);
+    return allowed() ? za::clamp(static_cast<int>(vr_amb_shafts.value), 0, 3) : 0;
 }
 
 [[nodiscard]] bool anyOn()
@@ -1448,6 +1459,9 @@ void info_f()
         static_cast<double>(v.bestLength),
         v.moteBricks,
         static_cast<double>(sunvol::MOTE_BRICK));
+    Con_Printf("  sun volume march: vr_amb_shafts_clip %g, the lit cells' box %.1f%% of the volume\n",
+               static_cast<double>(vr_amb_shafts_clip.value),
+               static_cast<double>(v.litBoxShare) * 100.0);
     Con_Printf("  last frame: %d sources drawn, %d dynamic glows, %d draw calls, %d volumes lit, CPU %.3f ms\n",
                s.drawnSources,
                s.drawnGlows,

@@ -70,6 +70,7 @@ extern cvar_t vr_teeth_blunt;
 extern cvar_t vr_teeth_size;
 extern cvar_t vr_torch_lights;
 extern cvar_t vr_torch_light_scale;
+extern cvar_t vr_torch_flicker_rate;
 extern cvar_t vr_torch_light_shadows;
 extern cvar_t vr_texture_smooth;
 extern cvar_t vr_tonemap;

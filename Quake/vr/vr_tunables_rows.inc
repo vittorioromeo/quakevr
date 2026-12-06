@@ -3756,6 +3756,7 @@ QVR_TUNABLE_SLIDER(vr_amb_shafts_vol_cell, "Sky: Volume Detail", 8.0f, 64.0f, 4.
 QVR_TUNABLE_SLIDER(vr_amb_shafts_open_radius, "Sky: Open Sky Radius", 32.0f, 1024.0f, 16.0f, "%.0f u", 16.0f, 2048.0f, "How far round a lit point the open-sky test looks: where most of that is lit (a courtyard) the light fades to Open Sky Haze. From the next map (or Rebuild).")
 QVR_TUNABLE_SLIDER(vr_amb_shafts_open_fade, "Sky: Open Sky Haze", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "What is left of the sun's light where the sky is wide open (0 none, 1 as bright as a shaft). From the next map (or Rebuild).")
 QVR_TUNABLE_SLIDER(vr_amb_shafts_steps, "Sky: Volume Samples", 4.0f, 48.0f, 1.0f, "%.0f", 4.0f, 64.0f, "The sun volume's samples a pixel: fewer cost less, more are smoother.")
+QVR_TUNABLE_CYCLE(vr_amb_shafts_clip, "Sky: Clip the March", "On: each pixel's samples only where the sun volume has light, as far apart as before (cheaper); Off: across the whole volume, as before (to compare).", {0.0f, "Off"}, {1.0f, "On"})
 QVR_TUNABLE_GROUP("Graphics > Ambient - Dust Motes")
 QVR_TUNABLE_SLIDER(vr_amb_motes_density, "Density", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 8.0f, "How many motes in each lit volume, times this (Options > Display and Graphics > Dust Motes sets the most).")
 QVR_TUNABLE_SLIDER(vr_amb_motes_size, "Size", 0.05f, 1.5f, 0.05f, "%.2f u", 0.01f, 4.0f, "A mote's half size in units (ash twice this). On screen a square of whole pixels, at most Most Pixels.")
