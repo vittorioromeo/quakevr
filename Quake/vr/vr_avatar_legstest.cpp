@@ -76,33 +76,34 @@ enum Phase : int
     Done = 99
 };
 
-// (legs3) The ways and speeds `vr_legs_test dirs` walks, each from the run's place travelling east (`yaw` faces the
-// body so that its keys take it east), crouched with the flat-screen crouch (a headset game skips those).
+// (legs3) The ways and speeds `vr_legs_test dirs` walks, each from the run's place travelling east (the body faced so
+// that its keys take it east), crouched with the flat-screen crouch (a headset game skips those).
 struct DirCase
 {
     const char* name;
     const char* keys;
     int         run; // cl_alwaysrun
     bool        crouch;
-    int         yaw;
     bool        straight; // the feet must never cross
+    int         along;    // the keys' way: 1 forward, -1 back
+    int         side;     // ... 1 left, -1 right
 };
 // clang-format off
 constexpr DirCase dirCases[]{
-    {"walk forward",            "+forward\n",             0, false, 0,   true},
-    {"run forward",             "+forward\n",             1, false, 0,   true},
-    {"walk backwards",          "+back\n",                0, false, 180, true},
-    {"run backwards",           "+back\n",                1, false, 180, true},
-    {"walk strafe right",       "+moveright\n",           0, false, 90,  true},
-    {"run strafe right",        "+moveright\n",           1, false, 90,  true},
-    {"run strafe left",         "+moveleft\n",            1, false, 270, true},
-    {"walk diagonal fwd right", "+forward\n+moveright\n", 0, false, 45,  true},
-    {"run diagonal fwd left",   "+forward\n+moveleft\n",  1, false, 315, true},
-    {"run diagonal back left",  "+back\n+moveleft\n",     1, false, 225, true},
-    {"walk diagonal back right","+back\n+moveright\n",    0, false, 135, true},
-    {"crouch walk forward",     "+forward\n",             0, true,  0,   true},
-    {"crouch strafe right",     "+moveright\n",           0, true,  90,  true},
-    {"crouch walk backwards",   "+back\n",                0, true,  180, true},
+    {"walk forward",            "+forward\n",             0, false, true,  1,  0},
+    {"run forward",             "+forward\n",             1, false, true,  1,  0},
+    {"walk backwards",          "+back\n",                0, false, true, -1,  0},
+    {"run backwards",           "+back\n",                1, false, true, -1,  0},
+    {"walk strafe right",       "+moveright\n",           0, false, true,  0, -1},
+    {"run strafe right",        "+moveright\n",           1, false, true,  0, -1},
+    {"run strafe left",         "+moveleft\n",            1, false, true,  0,  1},
+    {"walk diagonal fwd right", "+forward\n+moveright\n", 0, false, true,  1, -1},
+    {"run diagonal fwd left",   "+forward\n+moveleft\n",  1, false, true,  1,  1},
+    {"run diagonal back left",  "+back\n+moveleft\n",     1, false, true, -1,  1},
+    {"walk diagonal back right","+back\n+moveright\n",    0, false, true, -1, -1},
+    {"crouch walk forward",     "+forward\n",             0, true,  true,  1,  0},
+    {"crouch strafe right",     "+moveright\n",           0, true,  true,  0, -1},
+    {"crouch walk backwards",   "+back\n",                0, true,  true, -1,  0},
 };
 // clang-format on
 constexpr int dirCaseCount = sizeof(dirCases) / sizeof(dirCases[0]);
@@ -615,15 +616,22 @@ void next(int p)
         case Dirs:
         {
             const DirCase& c = dirCases[lt.dirCase];
+            // Facing so that the keys' move goes east: Quake's side speed is not its forward one (a diagonal's way
+            // is not 45 degrees off).
+            const float along = c.along > 0   ? Cvar_VariableValue("cl_forwardspeed")
+                                : c.along < 0 ? -Cvar_VariableValue("cl_backspeed")
+                                              : 0.f;
+            const float side  = static_cast<float>(c.side) * Cvar_VariableValue("cl_sidespeed");
+            const float yaw   = -glm::degrees(za::atan2(side, along));
             Cbuf_InsertText(
-                va("-forward\n-back\n-moveright\n-moveleft\n%scl_alwaysrun %d\nsetpos %.0f %.0f %.0f 0 %d 0\n"
+                va("-forward\n-back\n-moveright\n-moveleft\n%scl_alwaysrun %d\nsetpos %.0f %.0f %.0f 0 %.1f 0\n"
                    "noclip\n%s%s",
                    c.crouch ? "" : "-flatcrouch\n",
                    c.run,
                    dirsAt[0],
                    dirsAt[1],
                    dirsAt[2],
-                   c.yaw,
+                   yaw,
                    c.crouch ? "+flatcrouch\n" : "",
                    c.keys));
             break;

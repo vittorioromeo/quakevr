@@ -19,15 +19,19 @@ def main():
         w = line.split()
         if len(w) >= 5 and w[0] == 'legshot':
             lines.append((int(w[1]), w[2], int(w[3]), ' '.join(w[4:])))
-    files = sorted(f for f in os.listdir(shots) if f.lower().endswith('.png'))
-    files = files[-len(lines):] if lines else []
+    # (the shots folder, or a run's game folders' parent: every <game>/quakevr/screenshots under it, newest last)
+    found = []
+    for root, _dirs, names in os.walk(shots):
+        found += [os.path.join(root, f) for f in names if f.lower().endswith('.png') and 'screenshots' in root]
+    found.sort(key=os.path.getmtime)
+    files = found[-len(lines):] if lines else []
     if len(files) != len(lines):
         print('legs_shots: %d shots for %d lines' % (len(files), len(lines)))
         return 1
     os.makedirs(out, exist_ok=True)
     strips = {}
     for (case, view, k, name), f in zip(lines, files):
-        strips.setdefault((case, view, name), []).append(os.path.join(shots, f))
+        strips.setdefault((case, view, name), []).append(f)
     for (case, view, name), paths in sorted(strips.items()):
         frames = []
         for p in paths:
