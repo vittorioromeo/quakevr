@@ -45,6 +45,7 @@
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_agarmor.hpp"
+#include "vr_shoulderjoin.hpp"
 #include "vr_agarms.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_box3d.hpp"
@@ -4747,6 +4748,10 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
     if (rig2::makeSkinnedModel(mod))
     {
         return true; // "<model>#rig2": the authored rig's skinned body (vr_rig2.cpp)
+    }
+    if (shoulderjoin::makeModel(mod))
+    {
+        return true; // "<body>#shoulder": the player body's shoulder joins (vr_shoulderjoin.cpp)
     }
     if (agarmor::makeModel(mod))
     {

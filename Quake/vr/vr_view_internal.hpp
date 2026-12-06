@@ -364,6 +364,7 @@ struct Entities
                                                // each morph (drawBody), then the joints' leather
     view::ViewEntity pauldron[2];              // per side of the body (0 left): the cap,
     view::ViewEntity pauldronArm[2];           // and the lames round the upper arm
+    view::ViewEntity shoulder;                 // the shoulder joins (vr_shoulderjoin.cpp: view::drawBody)
     view::ViewEntity gadget;
     view::ViewEntity gadgetStrap[2]; // round the forearm under its lugs (the elbow's side, the wrist's)
     view::ViewEntity flashlight;     // vr_flashlight.cpp
@@ -467,6 +468,7 @@ decltype(auto) Entities::members(F&& f)
              body,
              plate,
              zip(pauldron, pauldronArm),
+             shoulder,
              gadget,
              gadgetStrap,
              flashlight,
