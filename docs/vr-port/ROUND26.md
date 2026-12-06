@@ -27417,6 +27417,115 @@ His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebin
 - docs/vr-port/SOUNDS_OURS.md: rows added for nailpistol_rack, widowmaker_motor, revspin_whoosh/catch, lance_charge, wallkick1..4, step_boot/bare/metal1..5, slide_start/loop, worldui_select/move/adjust/deny, disarm_clang/sting (in Melee) and bladeflesh (his own source of blade_flesh_in/out). Usage now points at the C++ game sources (vr_*.cpp): the QC was converted, so there is no QC/ folder.
 - Misc/quakevr/sounds_ours_check.py: fails if a quakevr/sound/**.wav is not named in the doc (expands name1..n and `a ... b (N)`; flags rows naming missing files). 313 wavs, 0 problems. Limit: an `a ... b (N)` range counts every file alphabetically between its ends, so a file inside an old range is not caught as missing. Not wired into any ship step in the repo (checklist_tests_check.py is not either): it could go into the kit build.sh checks.
 - CREDITS.md already covers disarm (Player disarm sounds: StarNinjas, Kenney); nothing else recorded was missing.
+## questprof: the Quest 3 standalone profiled by scene and effect, its tests run on the headset (branch agent/questprof, 2026-12-06)
+
+His words: "we should really also profile and run the test suite on the Quest for the standalone release".
+- **Method**: Quest 3, the measurement APK of origin/next aaf1966ba (`QVR_ANDROID_TESTS=1 release_apk.sh build`: release key,
+  ThinLTO, tests in; md5 6a7a0d99), `install -r` over his beta7; the headset's `quakevr/` data brought to the tree's
+  (276 files: 75 changed, 201 missing, each changed one backed up first; it was beta7's: 166 "Couldn't load" sounds before),
+  his ironwail.cfg read (`-noconfigwrite`), unworn, `-unattended`, 72 Hz, KEYCODE_WAKEUP every 8 s, no prox_close; blocks
+  of 432 frames between perf marks; thermal, battery and the app's PSS sampled every 16 s. CSVs, logcats and samples:
+  F:/QVR-Work/questprof/ (export_*, run_*.logcat, sys_*.txt, *_parse.txt). Scripts: worktree scratch/qp/ (not committed:
+  qp_q.sh launch/export, qp_wake.sh, qp_saves.py, qp_sync.py data plan/push/restore, qp_mktests.py, qp_mkprof.py,
+  qp_mkleave*.py, qp_parse.py).
+- **Scenes** (his settings, dynres on; ms; GPU at the dynres scale it settled on):
+
+| scene | CPU busy med / p90 | GPU med / p90 @ scale | period med / p90 | late | holds 72 Hz? |
+|---|---|---|---|---|---|
+| hub (vrstart) | 8.72 / 9.51 | 15.79 / 16.43 @ 0.55 | 16.65 / 17.80 | 0.1% | **no: 60 fps, GPU-bound at the dynres floor** |
+| e1m1 start | 6.02 / 6.54 | 10.18 / 10.44 @ 0.70 | 13.90 / 14.78 | 0.3% | yes |
+| fight48 (vrfiringrange, 48 mixed spawned, god) | 13.55 / 15.27 | 19.85 / 22.44 @ 0.55 | 22.19 / 25.75 | 70.6% | **no: ~45 fps, GPU and CPU** |
+| vrtutorial | 6.65 / 7.15 | 10.67 / 11.17 @ 0.75 | 13.90 / 14.72 | 0.2% | yes |
+| vrropesdemo | 7.70 / 8.08 | 11.27 / 11.72 @ 0.65 | 13.88 / 14.60 | 0% | yes |
+| ad_sepulcher start | 14.20 / 20.13 | 14.84 / 15.64 @ 0.55 | 16.36 / 21.96 | 10.4% | **no: CPU (server) and GPU** |
+| co-op with a bot (scene mp_coop_bot) | 6.70 / 7.30 | 10.46 / 11.00 @ 0.85 | 13.86 / 14.76 | 0.1% | yes |
+
+  Memory: the app's PSS 1.5-2.5 GB in play, 3.1 GB in ad_sepulcher, 3.45 GB at most (the checklist scenes). Thermal status 0
+  in all 123 samples; battery temperature up to 43 C; the battery fell 99% -> ~77% in 45 min on USB power (the cable
+  does not keep up with the GPU at its floor).
+- **Where the GPU goes** (leave-outs at a pinned 0.7, dynres off, 2 launches): hub base 12.9 ms: entities 6.6-7.0 (beta7's
+  survey: 1.9 of 10.05), **the hand models alone 4.9** (8 draws; the whole rig 5.0), the world 4.3 (beta7: 7.4), dynamic
+  lights 1.9, fx 0.2, the ambient rows 0; e1m1 base 9.6-9.9: entities 6.0, **hands 4.6**, the world 3.5, dynamic lights
+  1.7. The body, guns, holsters/straps/mags under 0.8 together. Unworn, the controllers are untracked: where the hands
+  are drawn then (likely right at the eyes, filling the view) is not checked; a worn run decides whether this is real
+  play's cost or an unworn-only one. Every scene's GPU above carries it.
+- **Effects** (A B B A blocks of 432, dynres off, scale 0.9 = Standalone 72 Hz, every effect at its Quest default but the
+  one measured; B - A, ms; the budget 13.89 at 72 Hz, 11.11 at 90 Hz; the 90 Hz launch was not run: the costs are per
+  frame and the same, the base GPU already over 11.1 at 0.9 everywhere):
+
+| effect (scene) | CPU busy med | GPU med / p90 | period p90 | draws | recommendation for the Quest |
+|---|---|---|---|---|---|
+| hanging moss Off -> Low (e1m3) | +0.06 | +0.10 / +0.12 | -0.06 | 134 -> 146 | **Low (set: vr_cvars.inc)** |
+| hanging moss Off -> Medium (e1m3) | +0.57 | +0.36 / +0.39 | +0.04 | 134 -> 157 | Off/Low (Medium ~0.9 ms of frame) |
+| light shafts Off -> High / Low (e1m5) | +0.05 / -0.04 | +0.03 / -0.04 | ~0 | +16 / 0 | Off: **the sun's volume never draws on the Quest** (below) |
+| dust motes Off -> High (e1m5) | +0.07 (p90 +0.28) | +0.65 / +0.71 | +1.13 | 157 -> 265 | Off |
+| cobwebs Low -> Medium, Off -> Low (e1m2) | ~0 | +0.04, +0.02 | ~0 | same | not in view at the start: inconclusive; keep Low |
+| embers Low -> Medium (e1m7) | +0.06 | ~0 | ~0 | same | not in view: inconclusive; keep Low |
+| steam Off -> Medium (e1m1) | +0.07 | ~0 | ~0 | same | not in view: inconclusive; Off (as the PC: his review) |
+| drips Low -> Medium (e1m4) | +0.04 | ~0 | ~0 | same | not in view: inconclusive; keep Low |
+| flies Low -> Medium (fight48 after the fight) | noise | noise | noise | +3 | inconclusive (the fight's own variance); keep Low |
+| grass Off -> On (e1m3), grass shadows, grass cut | +0.18 / ~0 / ~0 | ~0 | ~0 | same | not exercised (no grass in view, no flashlight light unworn): keep Off |
+| rope shadows Off -> Flashlight / All (vrropesdemo) | ~0 | ~0 | ~0 | same | not exercised (no shadowed light reached a rope unworn): keep Off |
+| shoulder sleeves Off -> On (co-op with a bot) | +0.15 | +0.07 / +0.01 | ~0 | 207 -> 211 | On (as shipped) |
+| clothes colour Off -> On (co-op with a bot) | +0.04 | +0.13 / +0.31 | -0.13 | same | On (as shipped) |
+| prop shadows (vr_shadow_maplight_models) 0 -> 1, map lights 2 (e1m1) | +0.16 | +1.48 / +1.40 | +1.55 | same | moot: the map lights' shadows themselves put the GPU at 29 ms (Standalone keeps them 0) |
+| body motion (vr_body_motion) | | | | | not on next: not measured |
+
+- **Light shafts on the Quest**: `vr_amb_shafts_test` on the headset: "volume drawn 0, 0 samples". sunvol::draw needs the
+  opaque scene's distances (water::opaqueSceneDistances), and the Quest draws each eye straight into its swapchain with a
+  depth renderbuffer (stereo::directEye 2: no depth texture), so the sun's volume and its soft edges are never drawn: the
+  row at High gives the glows and motes only. Not fixed (a depth copy would cost bandwidth): the row stays Off there.
+- **Tests on the headset** (one launch through the chain, testbatch's vr_test_reset / vr_test_quiton / vr_waitquiton;
+  the same cfg on the PC through run.sh; quakevr/qp_tests.cfg made by scratch/qp/qp_mktests.py):
+
+| test | Quest (first run / with this branch's fixes) | PC next (same chain) | Quest-only? |
+|---|---|---|---|
+| vr_multiview_check (e1m1) | 95/6 / **108/0** | 107/0 (branch 108/0) | was: the check's own twin build (fixed) |
+| vr_mp_holster_check, vr_hull_cachetest, vr_physics_mtbench, vr_motion_header_check | holster FAIL "no hands yet", the rest ran | the same | no |
+| vr_android_test | 16/0 | 0/1 (needs -fakeandroid) | - |
+| vr_gles_readback_test | 789/16 / **789/0** | 1072-1288/0 | was: empty levels (fixed) |
+| vr_quest_check, vr_model_check (0 wrong), vr_shadow_layered_check | ran; layered: "no viewport layer array" | ran | no |
+| vr_amb_shafts_test | 29/2 | 31/0 | **yes: the sun's volume never draws** (below) |
+| vr_amb_fx_test | 26/1 (the flicker's depth follows vr_amb_ember_flicker) | 27/0 | yes, likely the release build's constant tunables (not traced) |
+| vr_rope_shadow_test | 0/1 (timed out, no flashlight light) | 8/0 | unworn only: no tracked hand, no flashlight |
+| vr_rope_touch_test | 10/2 (body push, loose grip) | 26/0 | unworn only: the hands are untracked, no mock |
+| vr_rope_cut_test | 27/0 | 27/0 | no |
+| vr_moss_test, vr_amb_webs_test, vr_grass_cut_test | 0/1 (step 1 timed out) | 0/1 (moss alone too) | no: broken on next on both |
+| vr_amb_flies_test | 8/5, 0/3 | 8/5, 0/3 | no |
+| level change + save + load (e1m1 -> e1m2, god) | OK (once the cfg's waitN, which a cfg doesn't have, became vr_waituntil) | OK | no |
+| checklist scenes: `vr_scenario validate` | 511 files (next's 462 + 49 stale beta7 files the sync leaves), 2 with errors: dazzlestudio (stale), ledge_hand_hit (`tune`: no such command in a release build) | 462, 0 errors | ledge_hand_hit: release builds only |
+| checklist scenes: `vr_scenario runall` (3 launches: 435, 39, 37) | **a crash on the 436th** (sword_multi, vrtesthall): SIGSEGV in R_TextureAnimation (r_brush.c:94, a garbage texture pointer) from R_AddBModelPassCalls < R_DrawSolidSplit < R_DrawBrushModels; sword_multi alone after: no crash. 305 FAIL lines are his config: vr_runpick_startgun/startmelee 1 applied at each map start (244) and vr_comfort_preset 0 -> 3 in the tutorial scenes (74), not bugs; dwell_vrmodels as on the PC; 3 skipped | 462 run, 2 failed (dwell_vrmodels, mp_dm_hostile) | the crash (once in ~37 min of map loads) |
+
+  Crash report on the headset: quakevr/crash/2026-12-06_04-52-14.txt (build aaf1966; offsets symbolized with
+  llvm-addr2line on the rebuilt library: the same layout).
+
+- **Fixed (test code only, Quest-only failures)**: `vr_multiview_check` built a vertex-only program's twin without the
+  empty fragment shader the real twin gets under ES (GL_MultiviewMake): it never linked on the Quest, 6 failures (sky
+  stencil, world/alias depth, grass shadow); now the check adds it (gl_shaders_multiview.c). `vr_gles_readback_test`
+  read back the body glow textures' empty levels (0x0x1): the Adreno gives them a type where the PC's driver says
+  GL_NONE, so 16 "not read"; a level without pixels is skipped now (vr_glutil.cpp readTexImageSame).
+- **Default changed**: `vr_moss` 1 (Low) on the Quest (was 0, unmeasured). Everything else stays: the numbers above are
+  clear only for moss, motes and the shafts.
+- **Headset afterwards**: his beta7 could not go back (`install -r -d`: INSTALL_FAILED_VERSION_DOWNGRADE, 1020007 < 1020009;
+  uninstalling is not allowed), so the plain release APK of origin/next aaf1966ba (no tests, md5 4c7d22cd; smoke launch
+  to the hub fine) is installed, and the game data stays next's (the 276 synced files; beta7's 75 replaced ones kept in
+  F:/QVR-Work/questprof/data_backup/, `qp_sync.py restore` puts them back). data_version.txt still says beta6 (untracked, not
+  synced): the game warns "Run Setup's Quest step again". His 461 saves/configs md5-equal; the runs' 12 new files (11
+  autosaves/saves and qp.cfg) moved to /data/local/tmp/qp_parked/. Left: the perf CSVs in files/export, the crash report,
+  the caches the loads made. His APK: F:/QVR-Work/questprof/installed_before.apk (4e82b178). No setting changed; no
+  prox_close. The battery went 99% -> 44% on USB power over ~1 h 40 of runs. The PC profiler's lock (pcprof) was held
+  the whole night: a PC rebuild and the first APK build (stopped after ~5 min) ran inside it before I saw it; the later
+  APK builds ran after the brief's 45 minutes of waiting.
+- **Top Quest problems, by size**: (1) the hub, fight48 and ad_sepulcher miss 72 Hz: GPU-bound at the dynres floor
+  (hub 15.8 ms GPU at 0.55, beta7's survey 11.0 at 0.80), entities 6-7 ms of it at 0.7 and the hand models 4.6-4.9 ms
+  alone (unworn: check worn); (2) a crash in R_TextureAnimation after ~435 scene loads (not reproduced alone); (3) light
+  shafts never draw their volume on the Quest (no scene depth texture), so the row costs and shows little; (4) the
+  battery drains on USB power under load (the cable can't keep up); (5) a release build has no `tune`: scenes and
+  scripts that use it (ledge_hand_hit) can't run there. Also: memory 3.1-3.45 GB PSS in AD and the checklist run.
+- Open (for him): a worn run of the hub to tell whether the hands' 4.6-4.9 ms is real (if so: the hand shader or
+  overdraw near the eyes); the crash (long-session memory corruption? a texture chain of a freed brush model); the 90 Hz
+  launch and the inconclusive rows (webs, embers, drips, steam, flies, grass and its shadows/cut, rope shadows) need a
+  scene that shows them (or a worn run with the flashlight); motes Off (+0.65 ms GPU); moss Medium stays a PC level.
 
 ## testclean: the 1.2.0 release profile's failures (branch agent/testclean, 2026-12-06, NOT DONE: one of the four runs)
 

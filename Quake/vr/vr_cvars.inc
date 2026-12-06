@@ -3053,9 +3053,10 @@ QVR_CVAR(vr_amb_webs_show, "0", CVAR_NONE)  // Debug > Ambient > Cobwebs: every 
 QVR_CVAR(vr_amb_flies_show, "0", CVAR_NONE) // Debug > Ambient > Flies: the flies drawn big and red (where the swarms are)
 // Hanging moss and roots (ambmoss, vr_amb_moss.cpp): strands under ledges, ceilings, arch lips and beams of rock, brick,
 // wood and dirt textures. Options > Display and Graphics > Ambient > Hanging Moss: 0 Off, 1 Low, 2 Medium, 3 High
-// (density, length, distance). Off on Quest standalone (#ifdef __ANDROID__).
+// (density, length, distance). Low on Quest standalone (#ifdef __ANDROID__; questprof measured e1m3 on the Quest 3 at 0.9: Low
+// +0.10 ms GPU, +0.06 CPU; Medium +0.36 GPU, +0.57 CPU).
 #ifdef __ANDROID__
-#define QVR_MOSS_DEFAULT "0"
+#define QVR_MOSS_DEFAULT "1"
 #else
 #define QVR_MOSS_DEFAULT "2"
 #endif
