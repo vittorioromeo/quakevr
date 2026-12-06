@@ -49,6 +49,7 @@ enum class Step
     WaitJoined,
     Placed,
     Measure,
+    Shot,
     WaitLeft,
 };
 
@@ -206,9 +207,16 @@ void testFrame()
                          st[s].full,
                          st[s].wanted));
             }
-            finish();
+            Cbuf_AddText("screenshot\n"); // both seats' views, for the eye (run.sh -Out)
+            go(Step::Shot);
             return;
         }
+        case Step::Shot:
+            if (drawn(2))
+            {
+                finish();
+            }
+            return;
         case Step::WaitLeft:
             if (seat::plays(1) && t.frames <= stepFrames)
             {

@@ -8,7 +8,9 @@ WT=C:/OHWorkspace/qvr-agents/$AGENT
 S=$WT/scratch
 mkdir -p "$S"
 LOG=$S/split_shadow_test.log
+OUT=${2:-$S/split_shadow_test.png} # both seats' views at the end
 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "split_shadow_test: [0-9]+ passed" -Timeout 300 \
+    -Clean -Out "$OUT" \
     -Filter "^split_shadow_test|Host_Error|SV_Error|Sys_Error|ENGINE CRASH|ssertion" \
     -Script "volume 0; bgmvolume 0; deathmatch 0; coop 1; maxplayers 2; vr_split_shadow_test; map e1m1" > "$LOG" 2>&1
 grep -a -E "split_shadow_test|Host_Error|SV_Error|Sys_Error|ENGINE CRASH|ssertion" "$LOG"
