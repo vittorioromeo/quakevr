@@ -1050,40 +1050,60 @@ float wpnthrow_midair_catch (Ent ent, Ent entPlayer, float xHand)
 	return G->TRUE_;
 }
 
+// loosegun (his approval 2026-12-07: a loose gun on a corpse is taken every time, "I don't want it to look like the gun
+// teleports in your hand from far away"): whether hand `xHand` of `entPlayer`, its fist on loose weapon `ent` (the
+// engine's touch test, vr_physics.cpp onWeapon, decided that), takes it now. One test for the gun's own take
+// (wpnthrow_handtouch_ent_hand) and the engine's choice between it and a corpse's limb under the same hand (gunUnderHand,
+// which calls it by name): the run does not refuse it, the hand is free, its grip has just closed, in this frame too (VR_HandGrabUtil_PressedNow: the press frame's touches; or a force grab's or
+// a mid-air catch's), and the hand is not on the magazine of this gun the other hand holds by its handle (holdpoint (c):
+// that hand grips the magazine, VR_Reload_MagFrame through VR_PropFire's bracket, not a second hand on the gun).
+float wpnthrow_hand_takes (Ent ent, Ent entPlayer, float xHand)
+{
+	QCPP_VM ();
+	if (qc::VR_Run_RefusesEnt (ent) != 0.0f || qc::VR_Hand_Free (entPlayer, xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) == 0.0f)
+	{
+		return 0.0f;
+	}
+	if (qc::VR_HandGrabUtil_StartedHandGrabbing (entPlayer, xHand) == 0.0f &&
+	    qc::VR_HandGrabUtil_PressedNow (entPlayer, xHand) == 0.0f && G->forcegrabCatching == 0.0f &&
+	    qc::wpnthrow_midair_catch (ent, entPlayer, xHand) == 0.0f)
+	{
+		return 0.0f;
+	}
+	const bool onMag = ((int)E (entPlayer)->flags & (int)G->FL_CLIENT_) != 0 &&
+	                   (xHand == G->cVR_OffHand ? E (entPlayer)->offhand_hotspot : E (entPlayer)->mainhand_hotspot) ==
+	                       G->IID_HORN_OF_CONJURING_;
+	const float otherHand = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
+	if (onMag && qc::VR_PropFire_Held (entPlayer, otherHand) == ent)
+	{
+		return 0.0f;
+	}
+	return G->TRUE_;
+}
+
 // vr_wpnholster.qc:396
 float wpnthrow_handtouch_ent_hand (Ent ent, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wpnthrow_handtouch_ent_hand);
-	float pStartedGrabbing, performWeaponSwitch, t0, t4, t12;
+	float performWeaponSwitch, t4, t12;
 	int entPlayer, pWeaponPtr, pWeaponFlagsPtr, ternary;
 	// entity entPlayer = ent.handtouch_ent;
 	entPlayer = E (ent)->handtouch_ent.ofs ();
-	// if(VR_Run_RefusesEnt(ent))
-	t0 = qc::VR_Run_RefusesEnt (ent) != 0.0f;
-	if (QI (t0))
+	// loosegun: the run's refusal, the free hand, the grip's start (or a force grab's or mid-air catch) and the hand on
+	// the magazine are wpnthrow_hand_takes, the engine's too (vr_physics.cpp gunUnderHand)
+	if (qc::VR_Run_RefusesEnt (ent) != 0.0f ||
+	    qc::VR_Hand_Free (Ent (entPlayer), xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) == 0.0f)
 	{
-		// return FALSE; // Melee Only: a gun is never taken in hand (a grab, a catch, a grunt's yank: it falls), vr_run_meleeonly.qc
-		return 0.0f;
+		return 0.0f; // (Melee Only: a gun is never taken in hand; a busy hand catches no weapon)
 	}
-	// if(!VR_Hand_Free(entPlayer, xHand, VR_HANDFREE_LOCKED)) // (a busy hand catches no weapon)
-	t0 = qc::VR_Hand_Free (Ent (entPlayer), xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	if (!QI (t0))
-	{
-		// return FALSE;
-		return 0.0f;
-	}
-	// float pStartedGrabbing = VR_HandGrabUtil_StartedHandGrabbing(entPlayer, xHand);
-	pStartedGrabbing = qc::VR_HandGrabUtil_StartedHandGrabbing (Ent (entPlayer), xHand);
 	// float* pWeaponPtr = VRGetEntWeaponPtr(entPlayer, xHand);
 	pWeaponPtr = QI (QF (qc::VRGetEntWeaponPtr (entPlayer, xHand)));
 	// float* pWeaponFlagsPtr = VRGetEntWeaponFlagsPtr(entPlayer, xHand);
 	pWeaponFlagsPtr = QI (QF (qc::VRGetEntWeaponFlagsPtr (entPlayer, xHand)));
 	// float performWeaponSwitch = FALSE;
 	performWeaponSwitch = 0.0f;
-	// if(VRGetHandtouchHand(ent) == xHand && (pStartedGrabbing || forcegrabCatching || wpnthrow_midair_catch(ent, entPlayer, xHand)))
-	if (qc::VRGetHandtouchHand (ent) == xHand &&
-	    ((pStartedGrabbing || G->forcegrabCatching) || qc::wpnthrow_midair_catch (ent, Ent (entPlayer), xHand)))
+	if (qc::VRGetHandtouchHand (ent) == xHand && qc::wpnthrow_hand_takes (ent, Ent (entPlayer), xHand) != 0.0f)
 	{
 		// performWeaponSwitch = TRUE;
 		performWeaponSwitch = G->TRUE_;
@@ -1118,16 +1138,6 @@ float wpnthrow_handtouch_ent_hand (Ent ent, float xHand)
 			                                    (E (entPlayer)->offhand_lastreleasetime * (xHand == G->cVR_OffHand)))));
 		}
 		// if(performWeaponSwitch)
-	}
-	// holdpoint (c): a hand on the magazine of the gun stuck in a body the other hand holds by its handle grips the
-	// magazine (VR_Reload_MagFrame through VR_PropFire's bracket), not the gun (a second hand on it)
-	const bool onMag = ((int)E (entPlayer)->flags & (int)G->FL_CLIENT_) != 0 &&
-	                   (xHand == G->cVR_OffHand ? E (entPlayer)->offhand_hotspot : E (entPlayer)->mainhand_hotspot) ==
-	                       G->IID_HORN_OF_CONJURING_;
-	const float otherHand = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
-	if (performWeaponSwitch != 0.0f && onMag && qc::VR_PropFire_Held (Ent (entPlayer), otherHand) == ent)
-	{
-		return 0.0f;
 	}
 	if (performWeaponSwitch != 0.0f)
 	{
@@ -4189,6 +4199,11 @@ void wpnthrow_midair_catch ()
 {
 	float* const qg = qcvm->globals;
 	F (OFS_RETURN) = qc::wpnthrow_midair_catch (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
+}
+void wpnthrow_hand_takes ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::wpnthrow_hand_takes (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
 }
 void wpnthrow_handtouch_ent_hand ()
 {
