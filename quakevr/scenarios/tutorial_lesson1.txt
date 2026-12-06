@@ -1,9 +1,9 @@
 # tutorial_lesson1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". bannercolon (ROUND26.md):
-# vrtutorial's first room, facing the "LESSON 1: MOVING" board (634 416 100) whose flat-screen page names the keys
+# vrtutorial's first room, facing the "LESSON 1: MOVING" board (634 256 182, over the way out) whose flat-screen page names the keys
 # (cltidy10: drawn as keycaps since keycaps/keycaps2; a headset's page shows the controller's icons).
 title Tutorial lesson 1 board: its keys (flat-screen keycaps, VR controller icons)
 map vrtutorial
-start 560 416 24 0
+start 400 256 24 0
 god
 notarget
 hint Read the LESSON 1 board ahead. Flat-screen: each key named (W A S D, SHIFT) is its letters inside a small keycap, a quiet dark frame with no glow of its own, no apostrophes. VR: your controller's stick icon before "left thumbstick" and "right thumbstick".
