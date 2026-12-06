@@ -1442,6 +1442,11 @@ unsigned classAt(const Skin& s, int t)
     {
         return p == ClassNever ? 0u : p;
     }
+    return madeClassAt(s, t);
+}
+
+unsigned madeClassAt(const Skin& s, int t)
+{
     if (t < 0 || t >= static_cast<int>(s.texels.size()))
     {
         return 0u;
@@ -1913,7 +1918,12 @@ bool playerRows(const entity_t* e, const float rgb[3], const float hsl[3], float
     return true;
 }
 
-bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[playerMaskBlocks], int armour[2], int flesh[2])
+bool playerMaskStats(const int  skin,
+                     int        clothes[playerMaskBlocks],
+                     int        all[playerMaskBlocks],
+                     int        armour[2],
+                     int        flesh[2],
+                     const bool made)
 {
     Skin* const sp = playerSkin(skin);
     if (!sp)
@@ -1936,7 +1946,7 @@ bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[play
             const int b = blockOf((static_cast<float>(x) + 0.5f) / static_cast<float>(s.w),
                                   (static_cast<float>(y) + 0.5f) / static_cast<float>(s.h));
             all[b]++;
-            clothes[b] += classAt(s, y * s.w + x) == ClassClothes ? 1 : 0;
+            clothes[b] += (made ? madeClassAt(s, y * s.w + x) : classAt(s, y * s.w + x)) == ClassClothes ? 1 : 0;
         }
     }
     // (the skin's own texels: its armour's and its flesh's colours, under a dyed mask texel or not)
@@ -1970,7 +1980,8 @@ bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[play
             const byte* p = data + (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x)) * 4;
             const za::U32 c    = static_cast<za::U32>(p[0]) | (static_cast<za::U32>(p[1]) << 8) |
                                  (static_cast<za::U32>(p[2]) << 16);
-            const bool    dyed = classAt(s, (y / 2) * s.w + x / 2) == ClassClothes;
+            const int     t    = (y / 2) * s.w + x / 2;
+            const bool    dyed = (made ? madeClassAt(s, t) : classAt(s, t)) == ClassClothes;
             for (const za::U32 a : armourRgb)
             {
                 if (a == c)
