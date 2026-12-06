@@ -56,6 +56,7 @@
 #include "vr_weapons.hpp"
 #include "vr_hash.hpp"
 #include "vr_hotsources.hpp"
+#include "vr_jobs.hpp"
 
 namespace qvr::ambmoss
 {
@@ -272,7 +273,8 @@ struct State
     // grow scratch
     za::Vector<MossInstance> grow;
     za::Vector<int>          growFace; // (the test: each strand's face)
-    bool                     keepFaces{false};
+    // the chunks grown at once on the job pool (stream's growAtOnce): each one's strands
+    za::Vector<za::Vector<MossInstance>> ahead;
 };
 
 // seat-shared: the moss is the world's (one per client, as the grass).
@@ -725,7 +727,13 @@ bool applyBurn(MossInstance& s, const Burn& b)
 }
 
 // A clump at `c` on face `f` (its own hash `h`): strands round it, each checked against what is under it.
-void growClump(const Face& f, const int fi, const glm::vec3& c, za::U32 h, const za::U32 room, za::Vector<MossInstance>& out)
+void growClump(const Face&               f,
+               const int                 fi,
+               const glm::vec3&          c,
+               za::U32                   h,
+               const za::U32             room,
+               za::Vector<MossInstance>& out,
+               za::Vector<int>*          faces)
 {
     const TextureKind& tk     = state.kinds[static_cast<za::SizeT>(f.kind)];
     const Shape&       sh     = state.shape;
@@ -785,19 +793,23 @@ void growClump(const Face& f, const int fi, const glm::vec3& c, za::U32 h, const
             inst.styles[k] = styles[k];
         }
         out.pushBack(inst);
-        if (state.keepFaces)
+        if (faces)
         {
-            state.growFace.pushBack(fi);
+            faces->pushBack(fi);
         }
     }
 }
 
 // A chunk's strands from the faces over it: each clump belongs to the chunk its centre is in (the same strands
-// whichever chunks are grown, in whatever order).
-void growChunk(const ChunkKey& key, za::Vector<MossInstance>& out)
+// whichever chunks are grown, in whatever order). `faces` (the test's): each strand's face. Reads only the faces, the
+// kinds, the burns and the world: chunks are grown on the job pool at once (stream), each into its own list.
+void growChunk(const ChunkKey& key, za::Vector<MossInstance>& out, za::Vector<int>* faces = nullptr)
 {
     out.clear();
-    state.growFace.clear();
+    if (faces)
+    {
+        faces->clear();
+    }
     const auto it = state.chunkFaces.find(key);
     if (it == state.chunkFaces.end())
     {
@@ -851,7 +863,7 @@ void growChunk(const ChunkKey& key, za::Vector<MossInstance>& out)
                 {
                     continue;
                 }
-                growClump(f, static_cast<int>(fi), root, h, room, out);
+                growClump(f, static_cast<int>(fi), root, h, room, out, faces);
             }
         }
         // A few across the face, away from its lips
@@ -881,7 +893,7 @@ void growChunk(const ChunkKey& key, za::Vector<MossInstance>& out)
             const glm::vec3 root = f.poly[0] + (f.poly[t] - f.poly[0]) * s1 + (f.poly[t + 1] - f.poly[0]) * s2;
             if (inChunk(root))
             {
-                growClump(f, static_cast<int>(fi), root, hashU32(h + 3u), room, out);
+                growClump(f, static_cast<int>(fi), root, hashU32(h + 3u), room, out, faces);
             }
         }
     }
@@ -952,12 +964,12 @@ void keepCut(const Chunk& c, const za::U32 index, const float left)
     k.cuts.pushBack(StrandCut{index, left});
 }
 
-void makeChunk(const ChunkKey& key)
+// A chunk grown (`strands`) kept: its cuts put back, its bounds, its buffer.
+void keepChunk(const ChunkKey& key, const za::Vector<MossInstance>& strands)
 {
-    growChunk(key, state.grow);
     Chunk c;
     c.key     = key;
-    c.strands = state.grow;
+    c.strands = strands; // (a copy: sized to fit)
     c.hash    = hashStrands(c.strands);
     if (const auto kept = state.cutsKept.find(key); kept != state.cutsKept.end() && kept->second.hash == c.hash)
     {
@@ -981,6 +993,12 @@ void makeChunk(const ChunkKey& key)
     state.liveStrands += static_cast<za::U32>(c.strands.size());
     state.chunks.pushBack(static_cast<Chunk&&>(c));
     ++state.stats.grown;
+}
+
+void makeChunk(const ChunkKey& key)
+{
+    growChunk(key, state.grow);
+    keepChunk(key, state.grow);
 }
 
 void freeChunk(const za::SizeT i)
@@ -1014,6 +1032,35 @@ struct Wanted
 // seat-shared: the stream's scratch, kept between frames (one moss per client)
 za::Vector<Wanted> wanted;
 
+// jobpool: the chunks a frame grows at once (stream's first `count` wanted: those within STREAM_NOW at a teleport, or
+// all of them) grown on the job pool, each into its own list, then kept in order on this thread (the buffers: GL). The
+// same strands, chunks and order as one at a time (perf2 item 4: 7.7-8.2 ms at fight_ad_tears' jumps on one thread);
+// the lists freed after (a teleport's: not every frame).
+jobs::Site aheadSite{"moss chunks at once"}; // seat-shared: the call site's counters (vr_jobs_sites)
+za::U32    atOnceGrown = 0;                  // seat-shared: chunks grown so since start-up (vr_moss_test)
+
+void growAtOnce(const za::SizeT count)
+{
+    za::Vector<za::Vector<MossInstance>>& lists = state.ahead;
+    lists.resize(count);
+    jobs::parallelFor(aheadSite,
+                      count,
+                      1,
+                      [&](const za::SizeT begin, const za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; ++i)
+        {
+            growChunk(wanted[i].key, lists[i]);
+        }
+    });
+    for (za::SizeT i = 0; i < count; ++i)
+    {
+        keepChunk(wanted[i].key, lists[i]);
+    }
+    atOnceGrown += static_cast<za::U32>(count);
+    lists.clear();
+}
+
 void stream(const glm::vec3& view, const bool all)
 {
     const double t0    = Sys_DoubleTime();
@@ -1043,9 +1090,21 @@ void stream(const glm::vec3& view, const bool all)
     }
     za::quickSort(wanted.begin(), wanted.end(), [](const Wanted& p, const Wanted& q) { return p.dist < q.dist; });
     const double budget = za::clamp(vr_moss_budget.value, 0.05f, 20.f);
-    int          grown  = 0;
-    for (const Wanted& w : wanted)
+    // (the chunks grown whatever the budget, nearest first: two or more on the job pool at once)
+    za::SizeT atOnce = 0;
+    while (atOnce < wanted.size() && (all || wanted[atOnce].dist <= STREAM_NOW))
     {
+        ++atOnce;
+    }
+    int grown = 0;
+    if (atOnce > 1)
+    {
+        growAtOnce(atOnce);
+        grown = static_cast<int>(atOnce);
+    }
+    for (za::SizeT i = static_cast<za::SizeT>(grown); i < wanted.size(); ++i)
+    {
+        const Wanted& w = wanted[i];
         if (!all && w.dist > STREAM_NOW && grown > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= budget)
         {
             break;
@@ -1858,6 +1917,7 @@ struct Test
     za::Vector<za::U64>    firstHash; // per map, its first visit's whole hash
     glm::vec3              strand{0.f};
     float                  pieceTop{0.f};
+    za::U32                atOnceBefore{0}; // atOnceGrown when the map was ready (the jump's chunks: after it)
 };
 // seat-shared: one test a client
 Test test;
@@ -1906,16 +1966,27 @@ MossInstance* liveStrandNear(const glm::vec3& p, Chunk** chunk)
     return best;
 }
 
+// The chunks streamed now that differ from the same chunk grown alone here (jobpool: those grown at once on the pool).
+[[nodiscard]] za::U32 streamedDiffer()
+{
+    za::U32 diff = 0;
+    for (const Chunk& c : state.chunks)
+    {
+        growChunk(c.key, state.grow);
+        diff += hashStrands(state.grow) == c.hash ? 0u : 1u;
+    }
+    return diff;
+}
+
 void testMapReady()
 {
     const char* map     = test.maps[test.mapIdx].cStr();
     const bool  revisit = test.mapIdx >= 2;
     // Every strand of the whole map: on a face looking down of a texture that grows, under it in open air, its tip too
-    state.keepFaces = true;
     za::U32 bad = 0, total = 0;
     for (const auto& [key, list] : state.chunkFaces)
     {
-        growChunk(key, state.grow);
+        growChunk(key, state.grow, &state.growFace);
         for (za::SizeT i = 0; i < state.grow.size(); ++i)
         {
             const MossInstance& s = state.grow[i];
@@ -1929,7 +2000,6 @@ void testMapReady()
             ++total;
         }
     }
-    state.keepFaces = false;
     if (test.mapIdx > 0)
     {
         // gemrev2 2.7: the last map's shot pushers (its test's shotLine) gone, not pushing here once the clock got there
@@ -1949,12 +2019,7 @@ void testMapReady()
                a.strands,
                a.chunks);
     // The chunks streamed round you: each the same as grown alone
-    za::U32 diff = 0;
-    for (const Chunk& c : state.chunks)
-    {
-        growChunk(c.key, state.grow);
-        diff += hashStrands(state.grow) == c.hash ? 0u : 1u;
-    }
+    const za::U32 diff = streamedDiffer();
     check(!state.chunks.empty() && diff == 0,
           va("%s: %d chunks streamed round you, each as grown alone (%u differ)",
              map,
@@ -1970,6 +2035,13 @@ void testMapReady()
     }
     if (test.mapIdx == 0)
     {
+        // (as after a teleport: every chunk dropped, so those within STREAM_NOW of where you are put are grown at once,
+        // on the job pool: testPlaced checks them)
+        for (za::SizeT i = state.chunks.size(); i-- > 0;)
+        {
+            freeChunk(i);
+        }
+        test.atOnceBefore = atOnceGrown;
         // Placed by the densest moss: drawn, pushed, cut, burnt
         if (!gotoStrand(0, &test.strand))
         {
@@ -1998,6 +2070,15 @@ void testMapReady()
 void testPlaced()
 {
     const char* map = test.maps[test.mapIdx].cStr();
+    // jobpool: the chunks round the place you were put (a teleport: those within STREAM_NOW grown at once on the job
+    // pool), each the same as grown alone
+    const za::U32 diff = streamedDiffer();
+    check(atOnceGrown > test.atOnceBefore && diff == 0,
+          va("%s: after the jump %d chunks round you (%u grown at once on the job pool), each as grown alone (%u differ)",
+             map,
+             static_cast<int>(state.chunks.size()),
+             atOnceGrown - test.atOnceBefore,
+             diff));
     check(state.stats.drawnStrands > 0,
           va("%s: strands drawn by the moss (%u in %u chunks)", map, state.stats.drawnStrands, state.stats.drawnChunks));
     if (state.anyQuery)

@@ -4900,6 +4900,7 @@ void bindKeyRow(cvar_t* var, const char* command, int key)
 
 void resetKeyRows(const za::Vector<Item>& rows)
 {
+    za::Vector<const char*> commands; // (the bound rows': default.cfg read once for them all, gemrev3 4)
     for (const Item& item : rows)
     {
         if (item.kind != Item::Key)
@@ -4908,13 +4909,14 @@ void resetKeyRows(const za::Vector<Item>& rows)
         }
         if (!item.cvar)
         {
-            bindsetup::resetKeyboardBind(item.command);
+            commands.pushBack(item.command);
             continue;
         }
         const int pad = flatplay::keyNumPad(*item.cvar);
         Cvar_SetQuick(item.cvar, item.cvar->default_string);
         flatplay::setPadKey(*item.cvar, pad);
     }
+    bindsetup::resetKeyboardBinds(commands.data(), static_cast<int>(commands.size()));
     keyCapture = KeyCapture{};
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
 }

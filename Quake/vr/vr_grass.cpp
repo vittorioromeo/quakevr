@@ -65,8 +65,7 @@
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hash.hpp"
-
-extern "C" vec3_t lightcolor; // (gl_rlight.c: R_LightPoint's result)
+#include "vr_jobs.hpp"
 
 namespace qvr::grass
 {
@@ -841,10 +840,9 @@ void packLightStyles(const msurface_t* surf, int maps, const float* share, float
     }
     vec3_t       p{pos.x, pos.y, pos.z + 2.f};
     lightcache_t cache{};
-    (void)R_LightPoint(p, 0.f, &cache);
-    return glm::clamp(glm::vec3{lightcolor[0], lightcolor[1], lightcolor[2]} * (1.f / 128.f),
-                      glm::vec3{0.06f},
-                      glm::vec3{2.2f});
+    vec3_t       color{};
+    (void)R_LightPointColor(p, 0.f, &cache, color); // (not the global lightcolor: grown on the job pool too)
+    return glm::clamp(glm::vec3{color[0], color[1], color[2]} * (1.f / 128.f), glm::vec3{0.06f}, glm::vec3{2.2f});
 }
 
 // Fast direct bilinear sample of the surface's baked lightmap (including .lit RGB), every light style at its full
@@ -1040,6 +1038,9 @@ struct GrowScratch
     za::Vector<GrassInstance> packed;
     za::Vector<WantedChunk>   wanted;
     za::U32                   landCells{0}; // grid cells on turf faces grown (growWhole's: the density's proof)
+    // the chunks grown at once on the job pool (makeChunksAtOnce): each one's blades and its time
+    za::Vector<za::Vector<BuiltBlade>> ahead;
+    za::Vector<double>                 aheadMs;
 };
 
 // seat-shared: scratch.
@@ -1340,7 +1341,12 @@ void bandStubs(const qmodel_t*         m,
 // at the face's density (its cells the smaller on a slope: the same tufts per unit of floor), each cell's point hashed
 // from the face's grid seed and the cell; kept where it is on the face and in the chunk. So a chunk grows alone
 // exactly as in the whole map, and the same on every machine.
-void growTufts(const qmodel_t* model, const GrassFace& f, const ChunkRect& r, const za::U32 room, za::Vector<BuiltBlade>& out)
+void growTufts(const qmodel_t*         model,
+               const GrassFace&        f,
+               const ChunkRect&        r,
+               const za::U32           room,
+               za::Vector<BuiltBlade>& out,
+               za::U32&                landCells)
 {
     const GrowParams&  P    = grassIndex.grow;
     const msurface_t*  surf = &model->surfaces[f.surfIdx];
@@ -1389,7 +1395,7 @@ void growTufts(const qmodel_t* model, const GrassFace& f, const ChunkRect& r, co
             {
                 continue;
             }
-            growScratch.landCells += f.kind == SurfaceKind::LandGrass ? 1u : 0u;
+            landCells += f.kind == SurfaceKind::LandGrass ? 1u : 0u;
             if (banded)
             {
                 const float h = maskHeightAt(tk.mask, texelCoords(surf, pos));
@@ -1501,8 +1507,10 @@ void growTufts(const qmodel_t* model, const GrassFace& f, const ChunkRect& r, co
     }
 }
 
-// One chunk's blades, from the faces over it (its tufts centred in it; a few blades of an edge tuft stray a unit out).
-void growChunk(const qmodel_t* model, const ChunkKey& key, const za::U32 room, za::Vector<BuiltBlade>& out)
+// One chunk's blades, from the faces over it (its tufts centred in it; a few blades of an edge tuft stray a unit out);
+// the turf grid cells it went through added to `landCells`. Reads only the index, the kinds and the world: chunks are
+// grown on the job pool at once (streamChunks), each into its own list.
+void growChunk(const qmodel_t* model, const ChunkKey& key, const za::U32 room, za::Vector<BuiltBlade>& out, za::U32& landCells)
 {
     out.clear();
     const auto it = grassIndex.chunkFaces.find(key);
@@ -1525,7 +1533,7 @@ void growChunk(const qmodel_t* model, const ChunkKey& key, const za::U32 room, z
         }
         else
         {
-            growTufts(model, f, r, room - have, out);
+            growTufts(model, f, r, room - have, out, landCells);
         }
     }
 }
@@ -1715,17 +1723,17 @@ void freeChunk(const za::SizeT i)
     ++state.stream.freed;
 }
 
-// A chunk grown and kept: its blades in a buffer of their own (none if nothing grew: kept, not grown again).
-void makeChunk(const qmodel_t* model, const ChunkKey& key)
+// A chunk grown (`blades`, in `growMs`) kept: its blades in a buffer of their own (none if nothing grew: kept, not
+// grown again).
+void keepChunk(const ChunkKey& key, const za::Vector<BuiltBlade>& blades, const double growMs)
 {
     const double t0 = Sys_DoubleTime();
-    growChunk(model, key, MAX_CHUNK_BLADES, growScratch.blades);
-    GrassChunk c = chunkFromBlades(key, growScratch.blades);
+    GrassChunk   c  = chunkFromBlades(key, blades);
     if (c.count > 0)
     {
         growScratch.packed.clear();
         growScratch.packed.reserve(c.count);
-        for (const BuiltBlade& b : growScratch.blades)
+        for (const BuiltBlade& b : blades)
         {
             growScratch.packed.pushBack(b.inst);
         }
@@ -1742,7 +1750,46 @@ void makeChunk(const qmodel_t* model, const ChunkKey& key)
     state.chunks.pushBack(c);
     state.liveBlades += c.count;
     ++state.stream.grown;
-    state.stream.mostChunkMs = za::max(state.stream.mostChunkMs, (Sys_DoubleTime() - t0) * 1000.0);
+    state.stream.mostChunkMs = za::max(state.stream.mostChunkMs, growMs + (Sys_DoubleTime() - t0) * 1000.0);
+}
+
+// A chunk grown here and kept.
+void makeChunk(const qmodel_t* model, const ChunkKey& key)
+{
+    const double t0    = Sys_DoubleTime();
+    za::U32      cells = 0; // (growWhole's count: not the stream's)
+    growChunk(model, key, MAX_CHUNK_BLADES, growScratch.blades, cells);
+    keepChunk(key, growScratch.blades, (Sys_DoubleTime() - t0) * 1000.0);
+}
+
+// jobpool: the chunks a frame grows at once (streamChunks' first `count` wanted: the one under the view, or all of
+// them) grown on the job pool, each into its own list, then kept in order on this thread (the buffers: GL). The same
+// blades, chunks and order as one at a time; the lists freed after (a teleport's or a build's: not every frame).
+jobs::Site aheadSite{"grass chunks at once"}; // seat-shared: the call site's counters (vr_jobs_sites)
+
+void makeChunksAtOnce(const qmodel_t* model, const za::SizeT count)
+{
+    za::Vector<za::Vector<BuiltBlade>>& lists = growScratch.ahead;
+    lists.resize(count);
+    growScratch.aheadMs.resize(count);
+    jobs::parallelFor(aheadSite,
+                      count,
+                      1,
+                      [&](const za::SizeT begin, const za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; ++i)
+        {
+            const double t0    = Sys_DoubleTime();
+            za::U32      cells = 0;
+            growChunk(model, growScratch.wanted[i].key, MAX_CHUNK_BLADES, lists[i], cells);
+            growScratch.aheadMs[i] = (Sys_DoubleTime() - t0) * 1000.0;
+        }
+    });
+    for (za::SizeT i = 0; i < count; ++i)
+    {
+        keepChunk(growScratch.wanted[i].key, lists[i], growScratch.aheadMs[i]);
+    }
+    lists.clear();
 }
 
 // Grass streamed round the view (grassstream): the chunks within Grass Distance (and a margin) grown, nearest first,
@@ -1783,9 +1830,21 @@ void streamChunks(const qmodel_t* model, const glm::vec3& view, const bool all)
     za::quickSort(growScratch.wanted.begin(), growScratch.wanted.end(), [](const WantedChunk& p, const WantedChunk& q) {
         return p.dist < q.dist;
     });
-    int grown = 0;
-    for (const WantedChunk& w : growScratch.wanted)
+    // (the chunks grown whatever the budget, nearest first: two or more on the job pool at once)
+    za::SizeT atOnce = 0;
+    while (atOnce < growScratch.wanted.size() && (all || growScratch.wanted[atOnce].dist <= STREAM_NOW))
     {
+        ++atOnce;
+    }
+    int grown = 0;
+    if (atOnce > 1)
+    {
+        makeChunksAtOnce(model, atOnce);
+        grown = static_cast<int>(atOnce);
+    }
+    for (za::SizeT i = static_cast<za::SizeT>(grown); i < growScratch.wanted.size(); ++i)
+    {
+        const WantedChunk& w = growScratch.wanted[i];
         if (!all && w.dist > STREAM_NOW && grown > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= STREAM_BUDGET_MS)
         {
             break;
@@ -1831,7 +1890,7 @@ void growWhole(const qmodel_t* model)
     for (const ChunkKey& key : grassIndex.keys)
     {
         za::Vector<BuiltBlade>& list = growScratch.blades;
-        growChunk(model, key, MAX_CHUNK_BLADES, list);
+        growChunk(model, key, MAX_CHUNK_BLADES, list, growScratch.landCells);
         if (list.empty())
         {
             continue;
@@ -5958,7 +6017,12 @@ void init()
     Cmd_AddCommand("vr_grass_trace", trace_f);       // vr_grass_trace [speed] [offset]: a blade's bend each frame
     Cmd_AddCommand("vr_grass_walkaway", walkaway_f); // vr_grass_walkaway [speed]: a crate's crush walked away from
     Cmd_AddCommand("vr_grass_lift", lift_f);         // vr_grass_lift <jump | crate | remove> [off]: a crush lifted
-    Cmd_AddCommand("vr_grass_bendwatch", bendWatch_f);  // vr_grass_bendwatch [frames] [radius]: still bodies' blades
+    Cmd_AddCommand("vr_grass_bendwatch", bendWatch_f); // vr_grass_bendwatch [frames] [radius]: still bodies' blades
+    Cmd_AddCommand("vr_grass_bend_verify", [] {         // vr_grass_bend_verify [frames]: the bands against one pass
+        const int frames = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 300;
+        Con_Printf("vr_grass_bend_verify: the next %d frames' bend map splats checked\n", za::max(frames, 1));
+        bendmap::verify(frames);
+    });
     Cmd_AddCommand("vr_grass_mark", mark_f);            // vr_grass_mark <texture> <auto|grass|grout|never> [band b] ...
     Cmd_AddCommand("vr_grass_mark_reset", markReset_f); // the aimed texture back to Auto
     Cmd_AddCommand("vr_grass_marks_reload", marksReload_f); // quakevr/grass_textures.txt read again

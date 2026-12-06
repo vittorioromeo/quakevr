@@ -645,6 +645,7 @@ void GLMesh_PoolInit (void); // QVR (questopt5-12): the alias mesh pools' cvar a
 GLsizeiptr GLMesh_PoolBindSize (const qmodel_t *m); // QVR (questopt5-12): its pool's size to bind whole (0: not)
 
 int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache);
+int R_LightPointColor (vec3_t p, float ofs, lightcache_t *cache, vec3_t color); // QVR (jobpool): into `color`, thread-safe
 qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p); // QVR: light sampled only on a face that holds the point (gl_rlight.c)
 
 #define WORLDSHADER_SOLID		0
