@@ -28050,3 +28050,38 @@ Tests (merged tree): stereo_targets 12/0, vr_portals_selfview 11/0, teleporter_e
 ragdoll_test pile as expected (pelvis rows), vr_fontstyle_test 98/0. vr_message_test is not in a release build.
 Files: Quake/vr/vr_stereo.cpp/.hpp, vr_portals.cpp/.hpp, vr_main.cpp (prewarm steps), vr_box3d_ragdoll.cpp,
 vr_fontstyle.cpp/.hpp, vr_gadget.cpp, vr_gadget_holo.inc, vr_amb_moss.cpp, vr_text3d.cpp.
+
+## corpsegun: the grip prefers a gun on a corpse; armed ragdolls' guns against the level (branch agent/corpsegun, 2026-12-07, NOT DONE)
+
+His answer (2026-12-07): prefer the gun when both are under the hand (not lenient), and guns held by active ragdolls
+or dead enemies collide with the body (not the holding hand and forearm) and the level.
+
+- **Grip (vr_physics.cpp onRagdoll, gunUnderHand):** the hands' touches go in edict order, so a corpse (lower number)
+  took the grip before the gun lying on it was asked. Now, while the grip closes, a ragdoll answers No when a gun under
+  that hand would be taken by its own touch this frame: a thrown_weapon, or a vr_ag_weapon its dead owner still holds
+  (deathgun), found round the hand, in the hand's touch reach (handsReach) and taken by exactly the gun's own test
+  (touchQuery: the fist on its drawn shape with its usual slack, or resting on the hand). No wider reach: a gun out of
+  its own reach leaves the limb to the grip as before. `vr_debug_ragdoll 1` prints "on a gun (n, d units from its
+  handle): the gun's grab, not a limb". Not yet proven by the test (below: its grip cases need the gun out of the
+  floor first).
+- **Gun against the level (vr_box3d_gunbody.cpp, _contacts.cpp, vr_box3d.cpp, _props.cpp):** the cause of his "gun
+  penetrating the nearby ground/wall": the gun shape (catGun) met only its own body: `shouldCollide` refused anything
+  else and the level's and movers' masks lacked catGun. Now it meets the level, doors and lifts too (gunLevelMask),
+  and a dead armed humanoid's held gun keeps (or gets) its shape while deathgun's hold lasts (decision: the same parts
+  as alive: torso, head, legs, upper arms; never the holding hand and forearm, which carry it). The refit to the drawn
+  hand is skipped when it would go deeper into the level, or while the shape rests on it.
+- **Still open (why NOT DONE):** with the contact present (Box3D reports one level contact on the gun shape), a
+  downed shotgun grunt's gun still sinks into the floor over ~1 s to 16 units (the test's depth cap) while the hand's
+  part stays out; the rocket launcher 16 units into the wall for ~0.5 s mid-fall; the dead shotgun grunt's 10-12 in
+  its fall, ~2-3 lying. Refits are not the cause (no refit on the level: the same). Suspects, in order: the arm's drive
+  (active ragdoll motors) overpowering a soft contact on a 24-unit lever (density-0 gun shape: contactHertz vs the
+  joints'), as gunYields lets the body give way to aims and tugs; or Box3D's mesh contact dropping once the box's middle
+  passes a floor triangle. Next: try the arm's drive yielding while the gun touches the level, a stiffer contact for
+  the gun shape, and a bullet/CCD flag on the hand's part while it carries a gun.
+- **Test `vr_agrunt_test 280`** (`Quake/game/vr_corpsegun_test.cpp`, ends on `agtest: test 280 over`): a shotgun and a
+  rocket launcher grunt knocked down against a wall, a shotgun grunt killed there (its gun's shape and the weapon's
+  deepest in the level's BSP: test aids `box3d::ragdollGunLevelDepth`, `box3d::weaponGap`), then on that corpse the
+  grip beyond the gun's reach (a limb), on its dead hand's gun (the gun), the gun let go of onto it (a limb beyond, the
+  gun on it). Now 0 passed 6 failed: the depths above; the grip cases put the hand at the gun's handle, which is in the
+  floor while the gun sinks. `vr_knockdown_debug 3` prints a line a frame per gun shape (depth, its hand part's, speed,
+  level contacts). Digest: scratch/corpsegun_digest.py.

@@ -5210,6 +5210,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGB_Frame ();
 		return;
 	}
+	// else if(t == 280) { VR_AGCG_Frame(); } // (corpsegun: a downed or dead grunt's gun out of the wall and floor; the grip on a gun on a corpse takes the gun: vr_corpsegun_test.cpp)
+	if (t == 280.0f)
+	{
+		qc::VR_AGCG_Frame ();
+		return;
+	}
 	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)
 	if (t == 271.0f)
 	{

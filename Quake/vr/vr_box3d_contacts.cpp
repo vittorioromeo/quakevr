@@ -121,13 +121,13 @@ constexpr float gunCore = 0.35f;
     {
         return false;
     }
-    // An armed humanoid's held weapon (its gun shape on its hand: vr_box3d_gunbody.cpp) meets its torso, head, legs and
-    // upper arms (gunMeets), as a loose piece below, never deep in them already.
+    // An armed humanoid's held weapon (its gun shape on its hand: vr_box3d_gunbody.cpp, knocked down or dead and still
+    // holding it) meets its torso, head, legs and upper arms (gunMeets), as a loose piece below, never deep in them already.
     const bool gunA = (b3Shape_GetFilter(a).categoryBits & catGun) != 0,
                gunB = (b3Shape_GetFilter(b).categoryBits & catGun) != 0;
     if (gunA || gunB)
     {
-        return r.knocked && !(gunA && gunB) && gunMeets(r, gunA ? pb : pa) && shapeGap(a, b, gunCore) > selfApart;
+        return !(gunA && gunB) && gunMeets(r, gunA ? pb : pa) && shapeGap(a, b, gunCore) > selfApart;
     }
     const bool looseA = r.rig->bones[pa].joint == ragdoll::Joint::Loose,
                looseB = r.rig->bones[pb].joint == ragdoll::Joint::Loose;
@@ -352,9 +352,11 @@ bool shouldCollide(b3ShapeId a, b3ShapeId b, void*)
     {
         return selfMeets(a, b, na);
     }
-    if ((b3Shape_GetFilter(a).categoryBits | b3Shape_GetFilter(b).categoryBits) & catGun)
+    if (const bool gunA = (b3Shape_GetFilter(a).categoryBits & catGun) != 0;
+        gunA || (b3Shape_GetFilter(b).categoryBits & catGun) != 0)
     {
-        return false; // (a held weapon's shape: its own body's parts only, selfMeets)
+        // (a held weapon's shape: its own body's parts (selfMeets) and the level, doors and lifts only: gunLevelMask)
+        return (b3Shape_GetFilter(gunA ? b : a).categoryBits & gunLevelMask) != 0;
     }
     if (na <= 0 || nb <= 0 || na >= qcvm->num_edicts || nb >= qcvm->num_edicts)
     {

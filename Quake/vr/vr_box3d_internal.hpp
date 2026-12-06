@@ -139,10 +139,13 @@ constexpr za::U64 propMask  = catWorld | catMover | catActor | catPlayer | catPr
 // with one makes no sound, touch or impact (chunkPair).
 constexpr za::U64 catChunk  = 4096;
 constexpr za::U64 chunkMask = catWorld | catMover | catActor | catPlayer | catProp | catFixture | catCorpse;
-// A living ragdoll's held weapon (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a shape on its hand's part that
-// meets only its own body's other parts (gunMeets; catCorpse its mask, catGun in its parts'), never the level, props or
-// queries. (8192 is vr_box3d_flail.cpp's catFlail.)
-constexpr za::U64 catGun = 16384;
+// A ragdoll's held weapon (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp: a knocked-down one's, or a dead one's while
+// its dead hand holds it): a shape on its hand's part that meets its own body's other parts (gunMeets; catCorpse its
+// mask, catGun in its parts') and the level, its doors and lifts (gunLevelMask; corpsegun, his note 2026-12-07: "I
+// sometimes see an active ragdoll's gun penetrating the nearby ground/Wall"), never props, other bodies or queries.
+// (8192 is vr_box3d_flail.cpp's catFlail.)
+constexpr za::U64 catGun       = 16384;
+constexpr za::U64 gunLevelMask = catWorld | catMover;
 
 enum class Kind : za::U8
 {
