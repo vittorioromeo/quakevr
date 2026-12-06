@@ -193,9 +193,6 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 	size_t		i;
 #endif
 
-	if (VR_CullReuseFirstEye ()) // QVR: audit T2.6, a probe (vr_gpu_cull_once): the first eye's cull kept
-		return;
-
 	GL_BeginGroup ("Mark surfaces");
 	// QVR END
 

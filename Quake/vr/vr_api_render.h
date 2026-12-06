@@ -100,9 +100,7 @@ extern "C"
     int VR_StereoSingleTakesAlias(const struct entity_s* e); // drawn in the multiview pass, not per eye
     int VR_StereoSingleTakesBrush(void); // the opaque world and brush models: drawn in the multiview pass
     int VR_StereoSingleViewReady(void); // V_RenderView: this eye's V_SetupView already done (before the pass): not again
-    int VR_GLWaitPrevFrame(void); // GL_AcquireFrameResources: the GPU waits for the last frame's fence (vr_gpu_wait_prev)
-    int VR_CullReuseFirstEye(void); // R_DispatchMarkSurfaces: the second eye's world cull skipped (vr_gpu_cull_once: a probe)
-    void VR_DrawSceneOpaque(void); // R_RenderScene, after the opaque entities
+    void VR_DrawSceneOpaque(void);      // R_RenderScene, after the opaque entities
     void VR_GrassImpulse(const vec3_t pos,
                          float        radius,
                          float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
