@@ -27729,6 +27729,54 @@ Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder
     0.04 units at B.)
 - Files: Quake/game/vr_embed_test.cpp, Misc/quakevr/embedsave_test.sh.
 
+## questcrash: the Quest's crash after ~435 scene loads fixed at its source; the sun volume drawn on the Quest (branch agent/questcrash, 2026-12-06)
+
+- **The crash** (questprof: SIGSEGV in R_TextureAnimation from R_AddBModelPassCalls, the 436th scene of one launch,
+  sword_multi on vrtesthall): the shoulder joins' cache (vr_shoulderjoin.cpp `infos`/`made`: body model -> its
+  "<body>#shoulder" model) was never forgotten. A campaign switch (the AD scenes, campaign_music: COM_ReloadVRGame ->
+  Mod_ResetAll) keeps the body (the same file: vr_modelkeep.cpp) but empties the joins' slot (a made model: not kept;
+  memset, needload, no name). The cache still answered with that slot, so the shoulder's view entity drew whatever the
+  slot held next: nothing while empty (an empty slot reads as a brush model with no textures), then the next new model
+  loaded into it. On the Quest (his settings load other models) a brush model took it; its map's change freed its
+  textures, and the next frame that drew the shoulder read them: the crash. On the PC the slot stayed empty (no crash, no
+  shoulder joins after the first switch: `QVRDIAG` lines in the PC's 463-scene runall, the shoulder between
+  pauldronArm and gadget in the view's entities). Found by a temporary check in R_SortEntities over that runall
+  (an entity whose brush model needs a load), then the neighbours in the entity list.
+- **Fixed**: the joins' cache is a `mem::Cache` forgotten at a game folder change and a model reload
+  (vr_shoulderjoin.cpp `joins`). **Safety net**: R_SortEntities never draws an entity whose model slot is empty (no
+  name) or whose brush model needs a load (VR_EntityModelStale, vr_modelkeep.cpp; a developer line names the first,
+  `vr_model_keep_info` counts them). Other caches that hold made models' pointers (vr_agarmor.cpp's armour/bridge
+  keys, vr_beastarmour.cpp's, vr_rig2.cpp's) have no GameDirChange reset either: not traced tonight; the net keeps an
+  emptied slot from drawing, not a slot already reused by another model (BACKLOG candidate).
+- **Test** `vr_model_slot_test` (vr_modelkeep.cpp, a console command, no number): sword_multi, campaign_music (the
+  switch to Scourge of Armagon), sword_multi again, 72 frames each once placed; every entity the views draw checked
+  (an empty or freed slot; a brush model's used textures and its animation/alternate chains inside the model's own;
+  the shoulder joins drawn with their own model when vr_body_shoulders is on). Without the fix 9/3 (scene 2: 144 draws
+  of the empty slot; scenes 2-3: no shoulder joins: the slot drew something else); with it 12/0.
+- **Light shafts on the Quest**: the sun volume's march ends at the opaque scene, which the PC reads from the scene's
+  distances (half size, from the scene's depth texture). The Quest's eyes draw straight into their swapchain with a
+  depth renderbuffer (stereo::directEye 2): no texture, so the volume never drew. Now a variant of the same program
+  (`ambient sun volume fetch|SUNVOL_FETCH`, gl_shaders.h) reads the depth where the pixel is, in the tile
+  (GL_ARM_shader_framebuffer_fetch_depth_stencil: gl_LastFragDepthARM, no copy, no pass break), and turns it into the
+  distance along the ray with the view's own projection; made only where the driver has the extension
+  (VR_SunVolumeFetchAble), used only when there are no distances. The PC's program and look are unchanged (its text
+  gains #ifdefs only).
+- **questcrash, measured on the headset** (Quest 3, release measurement APK of 64dc2aa with tests, unworn, -unattended, no
+  prox_close; e1m5 beside its strongest sun shaft (vr_amb_shafts_goto sun), dynres off, scale 0.9, motes off; A B B A A
+  B B A blocks of 432 frames, shafts Off / High): `vr_amb_shafts_test` now "volume drawn 16" (was 0) and 31/3: the two
+  sun-volume failures gone; left: the motes' cubes check (the same on next and the PC) and two Quest-only CPU timings
+  (the build 294 ms over 250, the bake 292 ms over 200: a 242x256x156 volume of 12-unit cells, 9.2 MB). GPU med 5.82 ->
+  11.97 ms (**+6.15**, p90 +4.18), CPU busy ~0, draws 123 -> 128. The depth read itself is free (in the tile); the cost
+  is the march: 32 samples a pixel (vr_amb_shafts_steps) of a 9.2 MB 3D texture over both full eyes. So the row stays
+  Off on the Quest (as shipped; his Quest cfg has no vr_amb_shafts line). Cheaper next steps (not done: each needs an
+  APK and a run): a Quest default for vr_amb_shafts_vol_cell of 16-24 (8-27x fewer cells: the texture's cache misses
+  and the 292 ms bake), 8-12 steps on the fetch path (the cost about linear in them), or the march at half resolution.
+  `vr_model_slot_test` on the headset: 12/0. Files: F:/QVR-Work/questcrash/ (run_shafts1.logcat, shafts1_parse.txt,
+  the crash report); scripts in the worktree's scratch/qc/ (not committed).
+- **questcrash, the headset afterwards**: origin/next aaf1966's plain release APK back (as questprof left it, md5
+  4c7d22cd); his 461 saves/configs md5-equal, the run's qp.cfg parked in /data/local/tmp/qp_parked/; no setting changed,
+  no prox_close; battery 53% -> 56% on USB over the run. The lock held by hand (quest_lock.sh refuses while
+  VirtualDesktop is the asleep headset's last app: questprof's way), released afterwards.
 ## startupcache: the GL program binary cache on for the PC (branch agent/startupcache, 2026-12-06)
 
 The 1.2.0 to-do's start-up item (Intel: ~100 s of shader compiles at every start). The program cache (`vr_program_cache`,

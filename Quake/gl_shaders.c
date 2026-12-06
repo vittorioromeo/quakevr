@@ -587,6 +587,7 @@ static void GL_CreateShadersAll (void)
 	// QVR BEGIN: ambshafts: the ambient light shafts and dust motes
 	glprogs.amb_shafts = GL_CreateProgram (amb_shafts_vertex_shader, amb_shafts_fragment_shader, "ambient light shafts"); // QVR: vr/vr_amb_shafts.cpp
 	glprogs.amb_sunvol = GL_CreateProgram (amb_sunvol_vertex_shader, amb_sunvol_fragment_shader, "ambient sun volume"); // QVR: vr/vr_amb_sunvol.cpp (shafts3)
+	glprogs.amb_sunvol_fetch = VR_SunVolumeFetchAble () ? GL_CreateProgram (amb_sunvol_vertex_shader, amb_sunvol_fragment_shader, "ambient sun volume fetch|SUNVOL_FETCH") : 0; // QVR: its scene depth read in the tile (questcrash)
 	glprogs.amb_motes = GL_CreateProgram (amb_motes_vertex_shader, amb_motes_fragment_shader, "ambient dust motes"); // QVR: vr/vr_amb_motes.cpp
 	glprogs.moss = GL_CreateProgram (moss_vertex_shader, moss_fragment_shader, "moss"); // vr/vr_amb_moss.cpp (ambmoss)
 	glprogs.ambwebs = GL_CreateProgram (ambwebs_vertex_shader, ambwebs_fragment_shader, "ambwebs"); // vr/vr_amb_webs.cpp, vr/vr_amb_flies.cpp
