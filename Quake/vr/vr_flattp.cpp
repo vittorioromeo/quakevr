@@ -41,6 +41,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_seat.hpp"
+#include "vr_climb.hpp"
 #include "vr_deathview.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
@@ -48,6 +49,7 @@
 #include "vr_flycam.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
+#include "vr_progs.hpp"
 #include "vr_scenario.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
@@ -81,7 +83,8 @@ constexpr float swapBack   = 0.9f;  // and back once the near shoulder's arm is 
 
 struct FlattpState
 {
-    float     share{1.f};     // how far out along the arm (0..1)
+    float     share{1.f};     // how far out along the arm (0..1), its shoulder's leg drawn in by `reach`
+    float     reach{1.f};     // how far out the shoulder's leg goes (0..1; drawnIn): a wall at the shoulder draws it in
     float     side{1.f};      // -1 the left shoulder .. 1 the right, eased through a swap
     bool      swapped{false}; // on the other shoulder for now (vr_flat_tp_auto_swap)
     double    lastTime{-1e9};
@@ -92,7 +95,9 @@ struct FlattpState
     glm::vec3 outOrg{0.f};
     float     offLen{0.f};       // the camera's distance off the eye, last drawn
     float     allowed{1.f};      // the share of the arm its sweep allowed, last drawn
+    float     reachTo{1.f};      // and of the shoulder's leg (reach eases out to it)
     float     lastFovScale{1.f}; // what the field of view was last recalculated for
+    glm::vec3 aim{0.f};          // the look the last drawn frame's arm was put out from (pitch, yaw, 0)
     glm::vec3 inAngles{0.f}; // the view's angles as they came in (Quake's dead roll left out) and went out (the turn)
     glm::vec3 outAngles{0.f};
     bool      followSet{false};  // following the ragdoll: the pivot eased onto its head (followAt), there (followTo)
@@ -105,7 +110,7 @@ struct FlattpState
 struct Memo
 {
     glm::vec3 eye{0.f}, aim{0.f}, cam{0.f};
-    float     share{-1.f}, side{0.f};
+    float     share{-1.f}, side{0.f}, reach{-1.f};
     int       frame{-1};
 };
 // A seat's third-person camera (SPLITSCREEN.md, phase 4a): the seat owns it (seat::Part::FlatTp).
@@ -222,10 +227,51 @@ struct Arm
     return (a + (b < 0.01f ? b : worldtrace::ballClearAlong(eye + arm.side, eye + arm.whole(), probe()))) / total;
 }
 
-[[nodiscard]] glm::vec3 flattpPlace(const glm::vec3& eye, const glm::vec3& aim, float share, float side)
+// The share of the shoulder's leg of `arm` its sweep allows from `eye` (0..1).
+[[nodiscard]] float shoulderShare(const glm::vec3& eye, const Arm& arm)
 {
-    const Arm arm = armFor(aim, side);
-    return worldtrace::pullOutOfSolid(eye, eye + arm.at(za::min(share, allowedShare(eye, arm))));
+    const float a = glm::length(arm.side);
+    return a < 0.01f ? 1.f : za::min(1.f, worldtrace::ballClearAlong(eye, eye + arm.side, probe()) / a);
+}
+
+// From the share of the whole arm allowedShare gave (`whole`): its shoulder's leg's (a shoulder leg blocked at `first`
+// gave first / length; a clear one, more than its own length's share).
+[[nodiscard]] float shoulderShareOf(const Arm& arm, float whole)
+{
+    const float a = glm::length(arm.side);
+    return a < 0.01f ? 1.f : za::min(1.f, whole * arm.length() / a);
+}
+
+// The camera's share of `arm` its sweep allows from `eye`, its shoulder's leg taken as clear (drawn in to what its own
+// sweep allowed): the back's leg's sweep from the shoulder.
+[[nodiscard]] float backShare(const glm::vec3& eye, const Arm& arm)
+{
+    const float total = arm.length();
+    if (total < 0.01f)
+    {
+        return 1.f;
+    }
+    const float b = glm::length(arm.back);
+    return (glm::length(arm.side) +
+            (b < 0.01f ? b : worldtrace::ballClearAlong(eye + arm.side, eye + arm.whole(), probe()))) /
+           total;
+}
+
+// His note (2026-12-07): flush against a wall, a turn put the shoulder's leg into it and the camera came in to the
+// shoulder, the back's leg dropped, "even if there's nothing behind the player". A wall at the shoulder draws in the
+// shoulder's offset only (`reach`, 0..1 of that leg): the back's leg still goes back from where the shoulder stops.
+[[nodiscard]] Arm drawnIn(Arm arm, float reach)
+{
+    arm.side *= reach;
+    return arm;
+}
+
+[[nodiscard]] glm::vec3 flattpPlace(const glm::vec3& eye, const glm::vec3& aim, float share, float side, float reach)
+{
+    Arm full = armFor(aim, side);
+    Arm arm  = drawnIn(full, za::min(reach, shoulderShare(eye, full)));
+    return worldtrace::pullOutOfSolid(eye,
+                                      worldtrace::keepOff(eye, eye + arm.at(za::min(share, backShare(eye, arm))), probe()));
 }
 
 // Following the ragdoll (followingBody): the pivot, eased onto its head's eyes vr_flat_tp_death_lift above them (no
@@ -292,6 +338,8 @@ float stepSide(const glm::vec3& eye, const glm::vec3& aim, float dt)
 void reset()
 {
     st().share     = 1.f;
+    st().reach     = 1.f;
+    st().reachTo   = 1.f;
     st().side      = preferredSide();
     st().swapped   = false;
     st().drawn     = false;
@@ -300,6 +348,12 @@ void reset()
     st().followSet = false;
     st().outAngles = st().inAngles;
     memo()         = Memo{};
+}
+
+// The camera out as far as its sweep allows, its shoulder's offset too (nothing still easing out).
+[[nodiscard]] bool outAsFar()
+{
+    return st().share >= st().allowed - 1e-3f && st().reach >= st().reachTo - 1e-3f;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -724,7 +778,7 @@ void testFrame()
                                        ? t.steady + 1
                                        : 0;
                 t.lastHit        = hit;
-                if (t.steady >= settleFrames * 2 && st().share >= st().allowed - 1e-3f)
+                if (t.steady >= settleFrames * 2 && outAsFar())
                 {
                     checkAim("aim, third person");
                     Cbuf_InsertText("vr_flat_tp_aim 0\nvr_flat_aim 1\n");
@@ -749,7 +803,7 @@ void testFrame()
             }
             break;
         case 7: // and back out
-            t.steady = flatsight::adsShare() <= 0.f && st().share >= st().allowed - 1e-3f ? t.steady + 1 : 0;
+            t.steady = flatsight::adsShare() <= 0.f && outAsFar() ? t.steady + 1 : 0;
             if (t.steady >= settleFrames)
             {
                 q_snprintf(line, sizeof(line), "sights off: back out, %.1f off the eye", st().offLen);
@@ -779,9 +833,16 @@ void testFrame()
             }
             break;
         case 9: // out of the sights again: the aim's point as it is, then the camera turned (vr_flat_tp_pitch / _yaw / _roll)
-            t.steady = flatsight::adsShare() <= 0.f && st().share >= st().allowed - 1e-3f ? t.steady + 1 : 0;
+            t.steady = flatsight::adsShare() <= 0.f && outAsFar() ? t.steady + 1 : 0;
             if (t.steady >= settleFrames)
             {
+                Con_Printf("flattp: unturned: share %.4f allowed %.4f reach %.4f cam %.3f %.3f %.3f\n",
+                           st().share,
+                           st().allowed,
+                           st().reach,
+                           st().cam.x,
+                           st().cam.y,
+                           st().cam.z);
                 t.point0 = flatsight::crosshairHit(hands::current(),
                                                    glm::vec3{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]});
                 Cbuf_InsertText(
@@ -802,6 +863,13 @@ void testFrame()
                                                                 glm::vec3{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]});
                 const glm::vec3 drawn = geom::vec(r_refdef.viewangles) - st().inAngles;
                 const glm::vec2 moved = aimShift();
+                Con_Printf("flattp: turned: share %.4f allowed %.4f reach %.4f cam %.3f %.3f %.3f\n",
+                           st().share,
+                           st().allowed,
+                           st().reach,
+                           st().cam.x,
+                           st().cam.y,
+                           st().cam.z);
                 q_snprintf(line,
                            sizeof(line),
                            "turned: the aim's point %.3f units from where it was unturned; the view turned %.1f %.1f %.1f "
@@ -848,7 +916,7 @@ void testFrame()
             }
             break;
         case 12: // out again; then dead (not gibbed: impulse 195), vr_flat_tp_death 1
-            t.steady = flatsight::adsShare() <= 0.f && st().share >= st().allowed - 1e-3f ? t.steady + 1 : 0;
+            t.steady = flatsight::adsShare() <= 0.f && outAsFar() ? t.steady + 1 : 0;
             if (t.steady >= settleFrames)
             {
                 Cbuf_InsertText("vr_flat_tp_death 1\nvr_death_view 2\nimpulse 195\n");
@@ -919,6 +987,374 @@ void flattpTest_f()
     test.phase = readyPhase; // (not nextPhase: it prints his place, and with no map there is none)
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------
+// vr_flat_tp_wall_test (vrtesthall, loaded if it is not in; god, notarget): his note 2026-12-07, "standing flush
+// against a wall or climbing a ladder, sometimes rotating the camera causes the camera to jump forward all the way to
+// the wall before going back to the correct distance, even if there's nothing behind the player". In each place (walked
+// flush against the platform's plain south face; up its rungs and hanging there; backed into the hall's south-west
+// corner) the look turns a full circle (2 degrees a frame) and every drawn frame is judged: with the space straight
+// behind the eye open for the whole distance the camera stays at least wallKeep of it off the eye; with a wall within
+// half the distance behind it is pulled in (no further back than wallPulled of it); never in a wall or one between it
+// and the eye; never out by more than wallStep units in a frame (eased, no snap). (Walled: within half the distance
+// straight behind both the eye and the full arm's shoulder.) Verdict "flattpwall: N passed, M failed".
+
+constexpr const char* wallMap = "vrtesthall";
+constexpr float wallKeep      = 0.85f; // the camera this share of vr_flat_tp_back off the eye at the least, open behind
+constexpr float wallPulled    = 0.6f;  // and no further back than this share of it with a wall within half of it behind
+constexpr float wallStep      = 3.f;   // units out a frame at the most (eased)
+constexpr float wallTurn      = 2.f;   // degrees a frame
+constexpr int   wallFrameMost = 72 * 20; // a step's give-up, in frames (a safety net: the steps wait on what they test)
+
+enum class WallKind
+{
+    Flush,  // walked into the wall ahead
+    Ladder, // walked into the rungs ahead, climbed until the feet are `high` up, then let go of the key
+    Corner, // walked backwards into the corner behind
+};
+
+struct WallCase
+{
+    const char* name;
+    WallKind    kind;
+    glm::vec3   at; // setpos
+    float       yaw;
+    float       high; // (Ladder) the origin's height to stop climbing at
+};
+
+// vrtesthall (make_vrtesthall_map.py): the platform's south face y 320 (x 288..640), its rungs x 400..528 on it; the
+// hall's south-west corner -640 -512.
+const WallCase wallCases[] = {
+    {"flush against the platform's south face", WallKind::Flush, {340.f, 260.f, 24.f}, 90.f, 0.f},
+    {"on the platform's rungs", WallKind::Ladder, {464.f, 270.f, 24.f}, 90.f, 100.f},
+    {"backed into the hall's south-west corner", WallKind::Corner, {-590.f, -462.f, 24.f}, 45.f, 0.f},
+};
+constexpr int wallCaseCount = static_cast<int>(sizeof(wallCases) / sizeof(wallCases[0]));
+
+enum class WallStep
+{
+    Off,
+    Ready,  // the map in, alive
+    Placed, // setpos given: walking into the wall (or up the rungs)
+    Settle, // still (and on the rungs), the camera out as far as it goes
+    Circle, // the look turning a full circle
+};
+
+struct WallTest
+{
+    WallStep       step{WallStep::Off};
+    int            index{0};
+    int            frames{0};
+    int            steady{0};
+    float          tpWas{0.f};
+    bool           mapAsked{false};
+    glm::vec3      last{0.f};
+    float          yaw{0.f};
+    testkit::Tally tally;
+    // the circle's frames
+    int       judged{0}, openFrames{0}, blockedFrames{0}, badOpen{0}, badBlocked{0}, badClear{0}, badStep{0};
+    float     minOpen{1e9f}, maxBlocked{0.f}, maxStep{0.f}, lastLen{-1.f};
+    char      firstBad[200]{};
+    bool      ladderLost{false};
+    glm::vec3 settledAt{0.f}; // where he stood as the circle began, and how far off it he got during it
+    float     drift{0.f};
+};
+WallTest wallTest; // seat-shared: a test's own (one at a time)
+
+void wallNote(const char* fmt, float a, float b)
+{
+    if (wallTest.firstBad[0] == '\0')
+    {
+        q_snprintf(wallTest.firstBad, sizeof(wallTest.firstBad), fmt, a, b, wallTest.yaw, wallTest.frames);
+    }
+}
+
+[[nodiscard]] bool onRungs()
+{
+    progs::ServerVm vm; // (the climber is found by its edict's number: the server's VM)
+    bool            climbing = false;
+    (void)climb::flatLadders(sv_player, climbing);
+    return climbing;
+}
+
+void wallStart(int index)
+{
+    WallTest& t = wallTest;
+    t.index     = index;
+    t.frames    = 0;
+    t.steady    = 0;
+    t.judged = t.openFrames = t.blockedFrames = t.badOpen = t.badBlocked = t.badClear = t.badStep = 0;
+    t.minOpen                                                                                     = 1e9f;
+    t.maxBlocked = t.maxStep = 0.f;
+    t.lastLen                = -1.f;
+    t.firstBad[0]            = '\0';
+    t.ladderLost             = false;
+    t.drift                  = 0.f;
+    const WallCase& c        = wallCases[index];
+    Con_Printf("flattpwall: %s\n", c.name);
+    Cbuf_InsertText(
+        va("-forward\n-back\nsetpos %g %g %g\n%s\n", c.at.x, c.at.y, c.at.z, c.kind == WallKind::Corner ? "+back" : "+forward"));
+    face(0.f, c.yaw);
+    t.yaw  = c.yaw;
+    t.step = WallStep::Placed;
+}
+
+void wallFinish()
+{
+    WallTest& t = wallTest;
+    Cbuf_InsertText(va("-forward\n-back\nvr_flat_tp %g\n", t.tpWas));
+    t.tally.verdict("flattpwall");
+    t.step = WallStep::Off;
+}
+
+// One drawn frame of the circle judged (st(): the frame the view last drew).
+void wallJudge()
+{
+    WallTest& t = wallTest;
+    if (!st().drawn)
+    {
+        return;
+    }
+    t.judged++;
+    const float     back = za::clamp(vr_flat_tp_back.value, 0.f, backMost);
+    const glm::vec3 eye  = st().pivot;
+    const glm::vec3 fwd  = hands::forward({0.f, st().aim.y, 0.f});
+    // (what is behind: a plain line straight back, the distance and the margin, from the eye and from the shoulder)
+    const auto lineBack = [&](const glm::vec3& from)
+    { return worldtrace::world(from, from - fwd * (back + probe())).fraction * (back + probe()); };
+    const float behind = lineBack(eye);
+    const float len    = st().offLen;
+    const float deep   = glm::dot(st().cam - eye, -fwd); // how far behind the eye the camera stands
+    // the sweep's own distance (the eased camera may still be on its way out after a wall)
+    const float swept   = glm::length(drawnIn(armFor(st().aim, st().side), st().reach).at(st().allowed));
+    const bool  settled = outAsFar();
+    if (behind >= back + probe() - 0.01f)
+    {
+        t.openFrames++;
+        t.minOpen = za::min(t.minOpen, za::min(swept, settled ? len : swept));
+        if (swept < back * wallKeep || (settled && len < back * wallKeep))
+        {
+            t.badOpen++;
+            wallNote("open behind, the camera only %.1f off the eye (swept %.1f), yaw %.0f frame %d", len, swept);
+        }
+    }
+    else if (const glm::vec3 shoulder = eye + armFor(st().aim, st().side).side;
+             behind < back * 0.5f && lineBack(shoulder) < back * 0.5f)
+    {
+        // (walled behind the eye and behind the shoulder too: a shoulder turned away from the wall sees past it)
+        t.blockedFrames++;
+        t.maxBlocked = za::max(t.maxBlocked, deep);
+        if (deep > back * wallPulled)
+        {
+            t.badBlocked++;
+            wallNote("a wall %.1f behind, the camera still %.1f behind the eye, yaw %.0f frame %d", behind, deep);
+        }
+    }
+    const trace_t tr = worldtrace::world(st().cam, eye);
+    if (worldtrace::clientSolid(st().cam) || tr.startsolid || tr.allsolid || tr.fraction < 0.999f)
+    {
+        t.badClear++;
+        wallNote("the camera in a wall or behind one (%.1f off the eye, trace %.3f), yaw %.0f frame %d", len, tr.fraction);
+    }
+    if (t.lastLen >= 0.f)
+    {
+        const float out = len - t.lastLen;
+        t.maxStep       = za::max(t.maxStep, out);
+        if (out > wallStep)
+        {
+            t.badStep++;
+            wallNote("out %.1f units in a frame (to %.1f), yaw %.0f frame %d", out, len);
+        }
+    }
+    t.lastLen = len;
+    Con_DPrintf("flattpwall: yaw %.0f len %.1f behind %.1f deep %.1f swept %.1f share %.3f reach %.2f side %.2f\n",
+                st().aim.y,
+                len,
+                behind,
+                deep,
+                swept,
+                st().share,
+                st().reach,
+                st().side);
+}
+
+void wallTestFrame()
+{
+    WallTest& t = wallTest;
+    if (t.step == WallStep::Off)
+    {
+        return;
+    }
+    t.frames++;
+    char line[400];
+    if (t.frames > wallFrameMost)
+    {
+        q_snprintf(line,
+                   sizeof(line),
+                   "timed out (%s, step %d)",
+                   t.step == WallStep::Ready ? "getting ready" : wallCases[t.index].name,
+                   static_cast<int>(t.step));
+        t.tally.check(false, "flattpwall", line);
+        if (t.step == WallStep::Ready || t.index + 1 >= wallCaseCount)
+        {
+            wallFinish();
+        }
+        else
+        {
+            wallStart(t.index + 1);
+        }
+        return;
+    }
+    if (t.step == WallStep::Ready)
+    {
+        if (!inGame() || cl.stats[STAT_HEALTH] <= 0)
+        {
+            return;
+        }
+        if (q_strcasecmp(cl.worldmodel->name, va("maps/%s.bsp", wallMap)) != 0)
+        {
+            if (!t.mapAsked)
+            {
+                t.mapAsked = true;
+                Cbuf_InsertText(va("map %s\n", wallMap));
+            }
+            return;
+        }
+        sv_player->v.flags = static_cast<float>(static_cast<int>(sv_player->v.flags) | FL_GODMODE | FL_NOTARGET);
+        Cbuf_InsertText("vr_flat_tp 1\n");
+        wallStart(0);
+        return;
+    }
+    const WallCase& c      = wallCases[t.index];
+    const glm::vec3 origin = geom::vec(sv_player->v.origin);
+    switch (t.step)
+    {
+        case WallStep::Placed: // walking into it (setpos leaves noclip: walked for real)
+        {
+            walkMode();
+            face(0.f, c.yaw);
+            const bool moved = glm::distance(origin, t.last) > 0.05f;
+            t.last           = origin;
+            if (c.kind == WallKind::Ladder)
+            {
+                if (onRungs() && origin.z >= c.high)
+                {
+                    Cbuf_InsertText("-forward\n");
+                    t.steady = 0;
+                    t.step   = WallStep::Settle;
+                }
+                break;
+            }
+            t.steady = !moved && t.frames > 4 && (static_cast<int>(sv_player->v.flags) & FL_ONGROUND) != 0 ? t.steady + 1 : 0;
+            if (t.steady >= settleFrames)
+            {
+                Cbuf_InsertText("-forward\n-back\n"); // (standing there: the look turns, he doesn't walk off)
+                t.steady = 0;
+                t.step   = WallStep::Settle;
+            }
+            break;
+        }
+        case WallStep::Settle: // the camera out as far as the sweep allows, still (and on the rungs)
+        {
+            face(0.f, c.yaw);
+            const bool moved = glm::distance(origin, t.last) > 0.05f;
+            t.last           = origin;
+            const bool rungs = c.kind != WallKind::Ladder || onRungs();
+            t.steady         = !moved && rungs && st().drawn && outAsFar() ? t.steady + 1 : 0;
+            if (t.steady >= settleFrames)
+            {
+                const float* o = cl_entities[cl.viewentity].origin;
+                Con_Printf("flattpwall: settled at %.1f %.1f %.1f, the eye %.1f %.1f %.1f, the camera %.1f off it; turning a full circle\n",
+                           o[0],
+                           o[1],
+                           o[2],
+                           st().pivot.x,
+                           st().pivot.y,
+                           st().pivot.z,
+                           st().offLen);
+                t.frames    = 0;
+                t.settledAt = origin;
+                t.step      = WallStep::Circle;
+            }
+            break;
+        }
+        case WallStep::Circle:
+        {
+            if (t.frames > 1)
+            {
+                wallJudge(); // (the frame drawn with the last frame's look)
+            }
+            t.drift = za::max(t.drift, glm::distance(origin, t.settledAt));
+            if (c.kind == WallKind::Ladder && !onRungs())
+            {
+                t.ladderLost = true;
+            }
+            if (t.frames * wallTurn > 360.f + wallTurn)
+            {
+                q_snprintf(line,
+                           sizeof(line),
+                           "%s: %d frames, %d open behind (nearest %.1f, %d short of %.0f%%), %d walled (deepest %.1f, "
+                           "%d not pulled in), %d in or behind a wall, the most out in a frame %.2f (%d over %.0f), %.1f off his spot%s%s%s",
+                           c.name,
+                           t.judged,
+                           t.openFrames,
+                           t.minOpen,
+                           t.badOpen,
+                           wallKeep * 100.f,
+                           t.blockedFrames,
+                           t.maxBlocked,
+                           t.badBlocked,
+                           t.badClear,
+                           t.maxStep,
+                           t.badStep,
+                           wallStep,
+                           t.drift,
+                           t.ladderLost ? ", came off the rungs" : "",
+                           t.firstBad[0] ? "; first: " : "",
+                           t.firstBad);
+                const bool ok = t.badOpen == 0 && t.badBlocked == 0 && t.badClear == 0 && t.badStep == 0 &&
+                                !t.ladderLost && t.drift < 4.f && t.openFrames >= 20 &&
+                                (c.kind == WallKind::Ladder || t.blockedFrames >= 10);
+                if (ok)
+                {
+                    Con_Printf("flattpwall: PASS %s\n", line);
+                }
+                t.tally.check(ok, "flattpwall", line);
+                if (t.index + 1 >= wallCaseCount)
+                {
+                    wallFinish();
+                }
+                else
+                {
+                    wallStart(t.index + 1);
+                }
+                break;
+            }
+            t.yaw += wallTurn;
+            face(0.f, t.yaw);
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+void flattpWallTest_f()
+{
+    if (!flatplay::active())
+    {
+        Con_Printf("flattpwall: flatscreen play only (start the game with -flatscreenmode)\n");
+        return;
+    }
+    wallTest       = WallTest{};
+    wallTest.tpWas = vr_flat_tp.value;
+    if (!sv.active && cls.state != ca_connected && !sceneLoading())
+    {
+        Cbuf_InsertText(va("map %s\n", wallMap));
+        wallTest.mapAsked = true;
+    }
+    wallTest.step = WallStep::Ready;
+}
+
 void toggle_f()
 {
     if (!flatplay::active())
@@ -947,14 +1383,17 @@ void flattpStatus_f()
                st().side,
                st().swapped ? ", swapped" : "",
                vr_flat_tp_auto_swap.value);
-    Con_Printf("  out %.3f of the arm, %.1f off the eye; ease out %g s, shoulder %g s; sights: %s (scale %g); body %.2f opaque\n",
-               st().share,
-               st().offLen,
-               vr_flat_tp_ease_out.value,
-               vr_flat_tp_ease_side.value,
-               vr_flat_tp_aim.value != 0.f ? "stay in third person" : "first person",
-               vr_flat_tp_aim_scale.value,
-               bodyAlpha());
+    Con_Printf(
+        "  out %.3f of the arm (its shoulder's leg %.3f out), %.1f off the eye; ease out %g s, shoulder %g s; sights: "
+        "%s (scale %g); body %.2f opaque\n",
+        st().share,
+        st().reach,
+        st().offLen,
+        vr_flat_tp_ease_out.value,
+        vr_flat_tp_ease_side.value,
+        vr_flat_tp_aim.value != 0.f ? "stay in third person" : "first person",
+        vr_flat_tp_aim_scale.value,
+        bodyAlpha());
     // The sweep as it stands: how much of each leg is clear (the shoulder's, then the back's from the shoulder).
     if (st().drawn)
     {
@@ -1018,16 +1457,18 @@ glm::vec3 camera(const glm::vec3& eye, const glm::vec3& aim)
         return eye;
     }
     Memo& m = memo();
-    if (m.frame == host_framecount && m.share == st().share && m.side == st().side && m.eye == eye && m.aim == aim)
+    if (m.frame == host_framecount && m.share == st().share && m.side == st().side && m.reach == st().reach &&
+        m.eye == eye && m.aim == aim)
     {
         return m.cam;
     }
     m.frame = host_framecount;
     m.share = st().share;
     m.side  = st().side;
+    m.reach = st().reach;
     m.eye   = eye;
     m.aim   = aim;
-    m.cam   = flattpPlace(eye, aim, st().share, st().side);
+    m.cam   = flattpPlace(eye, aim, st().share, st().side, st().reach);
     return m.cam;
 }
 
@@ -1102,21 +1543,34 @@ void view(float* vieworg, float* viewangles, float bob)
     {
         st().side  = preferredSide();
         st().share = 0.f; // (out from his eyes, eased: no pop as it comes on)
+        st().reach = 1.f;
     }
     const float preferredShare = stepSide(eye, aim, dt);
-    const Arm   arm            = armFor(aim, st().side);
-    // (on the preferred side, its sweep already made: the same arm; mid-swap or swapped, its own)
-    const float allowed = preferredShare >= 0.f && st().side == preferredSide() ? preferredShare : allowedShare(eye, arm);
-    st().allowed    = allowed;
-    const float tau = za::clamp(vr_flat_tp_ease_out.value, 0.f, 2.f);
-    // In at once (never further out than the sweep allows: no frame shows the inside of a wall), out eased.
+    const Arm   full           = armFor(aim, st().side);
+    const float tau            = za::clamp(vr_flat_tp_ease_out.value, 0.f, 2.f);
+    // In at once (never further out than the sweep allows: no frame shows the inside of a wall), out eased: the
+    // shoulder's offset (a wall at the shoulder draws in that alone), then the camera along the arm.
+    // (On the preferred side its sweep was already made: the same arm; mid-swap or swapped, its own.)
+    const bool  reuse    = preferredShare >= 0.f && st().side == preferredSide();
+    const float shoulder = reuse ? shoulderShareOf(full, preferredShare) : shoulderShare(eye, full);
+    st().reach = shoulder <= st().reach || tau <= 0.f ? shoulder : geom::approachExp(st().reach, shoulder, dt, tau);
+    if (shoulder - st().reach < 1e-3f)
+    {
+        st().reach = shoulder;
+    }
+    const Arm arm = drawnIn(full, st().reach);
+    // (the shoulder's leg all out and clear: allowedShare's sweep of the back's from there is this one)
+    const float allowed = reuse && st().reach >= 1.f ? preferredShare : backShare(eye, arm);
+    st().allowed        = allowed;
+    st().reachTo        = shoulder;
     st().share = allowed <= st().share || tau <= 0.f ? allowed : geom::approachExp(st().share, allowed, dt, tau);
     if (allowed - st().share < 1e-3f)
     {
         st().share = allowed;
     }
-    const glm::vec3 cam = worldtrace::pullOutOfSolid(eye, eye + arm.at(st().share));
+    const glm::vec3 cam = worldtrace::pullOutOfSolid(eye, worldtrace::keepOff(eye, eye + arm.at(st().share), probe()));
     st().pivot          = eye;
+    st().aim            = aim;
     st().cam            = cam;
     st().offLen         = glm::distance(cam, eye);
     st().drawn          = true;
@@ -1146,6 +1600,7 @@ void frame(bool modeOn)
         reset();
     }
     testFrame();
+    wallTestFrame();
 }
 
 void init()
@@ -1153,6 +1608,7 @@ void init()
     Cmd_AddCommand("vr_flat_tp_toggle", toggle_f);
     Cmd_AddCommand("vr_flat_tp_status", flattpStatus_f);
     Cmd_AddCommand("vr_flat_tp_test", flattpTest_f);
+    Cmd_AddCommand("vr_flat_tp_wall_test", flattpWallTest_f);
 }
 
 } // namespace qvr::flattp
