@@ -11649,6 +11649,9 @@ QVR_SLIDER(vr_player_plates_morph_time,
            noExt,
            "A new plate dissolves in over this long, as a gun's other ammo does. 0: at once.")
 QVR_TOGGLE(vr_body_pauldrons, "Pauldrons", "Leather pads over the shoulders and the tops of the arms, as the Quake ranger wears.")
+QVR_TOGGLE(vr_body_shoulders,
+           "Shoulders",
+           "The vest's fabric over each shoulder, bending with the arm, so the arms join the torso instead of standing beside it. On every body you see.")
 QVR_CYCLE(vr_body_pauldron_style,
           "Pauldron Style",
           "Armour colour: green, yellow or red as the armour you wear (leather without).",
@@ -13661,6 +13664,15 @@ QVR_SLIDER(vr_agarmor_fold_depth,
            noExt,
            "vr_agarmor_fold_depth: how far the leather's folds stand on the inside of a bend, in units (they flatten on "
            "its outside; armour.txt's `fold_depth` over it for one kind).")
+QVR_CYCLE(vr_agarmor_clean,
+          "Clean Armour Generation",
+          "vr_agarmor_clean (debug): the armour made clean: each limb's plates round its own skin nearest its bone, its "
+          "rings' middles on one line, the plates' heights smoothed round and along each piece (no spikes or steps). "
+          "Marked Kinds: AD's crossbow knight alone (his rest pose has his hands on his hips); Off: every kind as before; "
+          "Every Kind: a trial on all the armed humanoids (the death guard's tweaks were made without it).",
+          {0.f, "Off"},
+          {1.f, "Marked Kinds"},
+          {2.f, "Every Kind"})
 QVR_SLIDER(vr_agarmor_bend,
            "Bend Armoured Elbows and Knees",
            0.f,

@@ -22,6 +22,7 @@
 #include "vr_audio.hpp"
 #include "vr_admelee.hpp"
 #include "vr_agarmor.hpp"
+#include "vr_shoulderjoin.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_armourstudio.hpp"
 #include "vr_reloadstudio.hpp"
@@ -2582,6 +2583,7 @@ extern "C" void VR_Init()
     weaponstudio::init(); // vr_weaponstudio, vr_weaponstudio_open/_close/_slot/_align/_preview/_test
                           // (vr_weaponstudio.cpp): the keys' window (vr_weaponstudio_ui.cpp); its own pages over the
                           // menus' stand-ins; its camera's fly speed is a tunable
+    shoulderjoin::init(); // the player body's shoulder joins (vr_shoulderjoin.cpp): vr_body_shoulders_info
     agarmor::init(); // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
     armourdata::init(); // the armour's hand tweaks, quakevr/data/armour.txt (vr_armourdata.cpp): read; vr_armour_reload, _print
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
