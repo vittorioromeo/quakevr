@@ -131,6 +131,14 @@ Open on 2026-11-28 (notes in ROUND26.md; the named archive/ROUND25.md sections f
   on by default in PvE. Multiplayer: two settings, PvE and PvP; PvP on by default (the MP branch does it), PvE off
   until this is done. 2026-11-22 (disarmfix, ROUND25): PvE now by jolts (no dice, a warning before the drop, fists and
   heavy blows count); left: his try in VR, then his OK to turn `vr_player_disarm` on.
+- **A downed grunt's gun against the level and its own body** (his ask 2026-12-07: a living knocked-down grunt's gun
+  collides with the level and its own body, except the holding hand and forearm; "I sometimes see an active ragdoll's
+  gun penetrating the nearby ground/Wall"). Parked behind `vr_knockdown_gun_level 2` (default 0, as before; 1 a
+  corpse's gun only). With it on the gun still sinks ~3.25 units held, 6 at worst (vr_agrunt_test 281), and the arm's
+  swing and aim (ragspring), the tugs on its gun, an elite's get-up and a parry were tuned for a massless gun that never
+  met the level: its weight (`vr_knockdown_gun_weight`, needed to hold it out) breaks them. Corpses too: that weight
+  on a dead hand's gun made test 280's corpse grips fail. Needs the arm drive retuned against a gun with weight on the
+  floor; his call on the feel. ROUND26 "corpsegun" through "corpsegun6".
 
 ### Enemy behaviour ideas (his words 2026-11-29, agbayonet; fb1127n/words_1129a.md items 2 and 5)
 
