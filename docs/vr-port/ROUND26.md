@@ -29238,3 +29238,41 @@ back to corpses only." Fallen back: a living ragdoll's gun behaves exactly as on
   next's at 0: not this branch's), the 51/55-59 family's usual swap, ragdoll_stagger 79/1 (passed on a rerun earlier).
   Strips (test 281 by the wall, modes 0/1/2 stacked): scratch/cg6_strips_m0_m1_m2.png; too far to judge the gun, the
   numbers above are the proof. No slope scene. BACKLOG section 6 has the goal-A entry.
+
+## corpsegun7: why `vr_knockdown_gun_level 1` breaks test 280's corpse grips; default kept 0 (branch agent/corpsegun7, 2026-12-07, NOT DONE: 1 not made compatible)
+
+His decision: corpses only, on by default if it can be made to keep test 280. It could not within this budget: the
+default stays 0 (next's), 1 is opt-in as corpsegun6 left it.
+- **Cause (traced, scratch/cg7_traced_corpsegun_test.cpp: the corpse, the hand, the loose gun every 4 frames, the drop
+  tops, the aims):** not the take. The loose-gun take (gunUnderHand / wpnthrow_hand_takes / restsOnRagdoll) reads the
+  gun right every time; the gun's entity origin follows its shape. What changes is where things lie. With 1 the dead
+  gun meets the floor (the asked behaviour), so the dead hand and forearm lie flat on the floor on it (the gun's origin
+  z 9-12 against 2-3 with 0, where the gun is half in the floor and the forearm above it). Test 280 then:
+  - case 4's let go "where it lay" (kDropIn 0) is 3 units over that forearm (its top 6-10 units up; with 0, 5-20):
+    the gun slides off it onto the floor 10-22 units away (z 1) in every seed 1-5, not on the corpse;
+  - case 6 (the gun on/against the corpse) then aims at the point on the gun and on a limb nearest its handle: on the
+    floor under the dead forearm (z 1.4-2.4); the fist stops on the forearm at z 4.7-4.9 (3 reaches), the grip closes
+    4.6-11.7 cm off the gun's surface: a limb taken or nothing (the take rightly refuses that far: loosegun);
+  - case 3/5's limb aims are low too (z 4-5): the hand coming down shoves the flat limb aside (2.6-5 units), not on a
+    limb at the grip;
+  - seeds 3 and 5: the hand coming down fast on a limb tears out a small gib (vr_smallgib, a hit's: no vr_sgib flag),
+    which the limb grip takes and the test read as the gun (case 3 "the gun taken"), cascading into case 4/5.
+- **Tried:** the highest point of the loose gun's surface on a limb as case 6's aim (fist 3.1-4.8 cm off: still a
+  limb; and it broke 0's seeds 3-4: taken back); the player's head at 0.6 m (the hand still stops at 4.9: the forearm,
+  not the reach); removing small gibs again at the grip (changes the let go gun's edict number, broke 0's seeds 3-4:
+  taken back). Mode 1 seeds 1-5 after the kept fix: 3/1, 3/1, 2/2, 2/2, 0/3.
+- **Kept:** RemoveSmallGibs also by classname vr_smallgib (vr_corpsegun_test.cpp).
+- **What 1 needs (for whoever goes on):** test 280's drop and aims made for a corpse lying flat with its gun arm on
+  the floor (let go over the torso where it holds, e.g. the highest top along the way in, checking it comes to rest on
+  a limb and retrying; aims reachable from above, not under a limb), and its hands brought down at a hand's speed
+  (vr_mock_hand_glide) so they don't punch gibs out. Then rerun 280 seeds 1-5 in modes 0 and 1.
+- **Default runs (0):** 280 seeds 1-5 4/0 (seeds 3-4 after taking back the two changes above), 281 1/0, 279 3/0.
+
+### gemrev4_grip (Gemini review ec905bae8, the grip items)
+| id | finding | verdict | refs |
+|---|---|---|---|
+| low | gunUnderHand's fixed 64-edict area list | CONFIRMED (fixed) | vr_physics.cpp gunUnderHand: Temp_Alloc for num_edicts, as armedWeaponOver; Temp_FreeToMark |
+| 4.6 | onRagdoll asks gunUnderHand every frame of a held grip | PARTLY, DEFERRED | true (gripStarted is the grab bit while held), but a short-circuit on a full hand (ragdollHeld / .mainhand_held) wasn't verified within budget (it was in the runs where 280 failed for other reasons): taken back; the per-frame ask is also how a gun beats a limb taken a frame earlier, so a fix needs test 280 seeds 1-5 |
+| cleanup | wpnthrow_handtouch_ent_hand repeats wpnthrow_hand_takes's refusal/free-hand check | CONFIRMED (fixed) | vr_wpnholster.cpp: asked once (only vr_debug_carry 2's "not taken" print now also shows a busy or refused hand) |
+| cleanup | stale corpseYields comment | CONFIRMED (fixed) | vr_physics.hpp |
+| cleanup | restsOnRagdoll duplicates restsOnHand's contact loop | CONFIRMED (fixed) | vr_box3d_api.cpp restsOn(num, minUp, on) |
