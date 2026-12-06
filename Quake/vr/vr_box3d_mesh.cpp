@@ -671,28 +671,12 @@ void solidLeaves(const hull_t& hull, int num, za::Vector<HalfSpace>& path, float
 }
 } // namespace
 
-[[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model)
+namespace
 {
-    auto          it  = world->moverHulls.find(model);
-    const za::U32 rev = brushes::revision(model);
-    if (it != world->moverHulls.end())
-    {
-        const auto    r      = world->moverHullRevs.find(model);
-        const za::U32 oldRev = r == world->moverHullRevs.end() ? 0u : r->second;
-        if (oldRev == rev)
-        {
-            return it->second;
-        }
-        for (b3HullData* hull : it->second)
-        {
-            world->retiredHulls.pushBack({model, oldRev, hull});
-        }
-        world->moverHulls.erase(it);
-    }
-    if (rev)
-    {
-        world->moverHullRevs[model] = rev;
-    }
+// A brush model's convex pieces (its hull 0's solid leaves, else its bounds): reads only the model and the world's
+// scale, so the pool can make several models' at once (prebuildMoverHulls), the same pieces as on the main thread.
+[[nodiscard]] za::Vector<b3HullData*> buildMoverHulls(const qmodel_t* model)
+{
     za::Vector<b3HullData*> hulls;
     const hull_t&           hull = model->hulls[0];
     if (hull.clipnodes && hull.planes)
@@ -720,11 +704,100 @@ void solidLeaves(const hull_t& hull, int num, za::Vector<HalfSpace>& path, float
             hulls.pushBack(h);
         }
     }
+    return hulls;
+}
+
+// The model's pieces are made and current (its revision's).
+[[nodiscard]] bool moverHullsCurrent(const qmodel_t* model)
+{
+    if (!world->moverHulls.contains(model))
+    {
+        return false;
+    }
+    const auto r = world->moverHullRevs.find(model);
+    return (r == world->moverHullRevs.end() ? 0u : r->second) == brushes::revision(model);
+}
+
+// moverHulls' lookup, with the pieces already made (prebuildMoverHulls) or made here.
+const za::Vector<b3HullData*>& storeMoverHulls(qmodel_t* model, za::Vector<b3HullData*>* made)
+{
+    auto          it  = world->moverHulls.find(model);
+    const za::U32 rev = brushes::revision(model);
+    if (it != world->moverHulls.end())
+    {
+        const auto    r      = world->moverHullRevs.find(model);
+        const za::U32 oldRev = r == world->moverHullRevs.end() ? 0u : r->second;
+        if (oldRev == rev)
+        {
+            return it->second;
+        }
+        for (b3HullData* hull : it->second)
+        {
+            world->retiredHulls.pushBack({model, oldRev, hull});
+        }
+        world->moverHulls.erase(it);
+    }
+    if (rev)
+    {
+        world->moverHullRevs[model] = rev;
+    }
+    za::Vector<b3HullData*> hulls = made ? ZA_MOVE(*made) : buildMoverHulls(model);
     if (vr_debug_box3d.value)
     {
-        Con_Printf("box3d: %s: %d convex pieces\n", model->name, static_cast<int>(hulls.size()));
+        // (the pieces' own content hashes combined: the same made on the pool or not)
+        za::U64 hash = 1469598103934665603ull;
+        for (const b3HullData* h : hulls)
+        {
+            hash = (hash ^ h->hash) * 1099511628211ull;
+        }
+        Con_Printf("box3d: %s: %d convex pieces, hash %016llx\n",
+                   model->name,
+                   static_cast<int>(hulls.size()),
+                   static_cast<unsigned long long>(hash));
     }
     return world->moverHulls.emplace(model, ZA_MOVE(hulls)).first->second;
+}
+
+jobs::Site moverHullSite{"box3d mover hulls"}; // seat-shared: the call site's counters (vr_jobs_sites)
+} // namespace
+
+[[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model)
+{
+    return storeMoverHulls(model, nullptr);
+}
+
+void prebuildMoverHulls(const za::Vector<qmodel_t*>& models)
+{
+    za::Vector<qmodel_t*> todo;
+    for (qmodel_t* m : models)
+    {
+        if (m && !moverHullsCurrent(m) && za::find(todo.begin(), todo.end(), m) == todo.end())
+        {
+            todo.pushBack(m);
+        }
+    }
+    if (todo.empty())
+    {
+        return;
+    }
+    const double                        t0 = Sys_DoubleTime();
+    za::Vector<za::Vector<b3HullData*>> made;
+    made.resize(todo.size());
+    jobs::parallelFor(moverHullSite,
+                      todo.size(),
+                      1,
+                      [&](za::SizeT i0, za::SizeT i1)
+    {
+        for (za::SizeT i = i0; i < i1; i++)
+        {
+            made[i] = buildMoverHulls(todo[i]);
+        }
+    });
+    for (za::SizeT i = 0; i < todo.size(); i++)
+    {
+        (void)storeMoverHulls(todo[i], &made[i]); // (in the order the bodies will ask: the same as made one by one)
+    }
+    VR_TimeAdd("box3d: the brush movers' pieces (made on the pool)", Sys_DoubleTime() - t0); // load timing (vr_startup_times)
 }
 
 namespace

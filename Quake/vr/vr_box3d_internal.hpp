@@ -1018,6 +1018,7 @@ struct World
     bool gunsPrepared{false};   // the map's held guns' pieces made (prepareHeldGuns, at its first frame)
     int  gunsLoadout{-1};       // the first player's hands and holsters when they were (made again when they change)
     bool ragdollsWarmed{false}; // the map's ragdoll models rigged (syncEntities: at its first frame with vr_ragdoll on)
+    bool moverHullsPrebuilt{false}; // the map's brush movers' pieces made on the pool (syncEntities' first visit)
     int  steps{0};
 
     [[nodiscard]] b3Vec3 toM(const glm::vec3& u) const
@@ -1156,7 +1157,9 @@ struct HalfSpace
 };
 [[nodiscard]] za::Vector<b3Vec3>             corners(const za::Vector<HalfSpace>& planes, float m2u);
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model);
-[[nodiscard]] b3HullData*                    fittedHull(const za::Vector<b3Vec3>& points, int budget, float m2u);
+// The models' pieces not made yet, made on the pool at once (the map's first sync: AD's ~100 ms of them one by one).
+void                      prebuildMoverHulls(const za::Vector<qmodel_t*>& models);
+[[nodiscard]] b3HullData* fittedHull(const za::Vector<b3Vec3>& points, int budget, float m2u);
 
 struct GunPiecesDisk
 {

@@ -59,6 +59,10 @@ void screenRect(glm::vec3& corner, glm::vec2& size);
 // The game directory changed (VR_OnGameDirChanged): the screen's grey pictures are made again from its gfx.wad.
 void onGameDirChanged();
 
+// The map load's prewarm (VR_NewMap, "gadget pictures"): the screen's grey pictures made now if not yet (57 small
+// textures, 1.3 ms of the first frame drawn otherwise: deeppc3); nothing when they are made already.
+void preparePictures();
+
 // Draws the screen's contents into its texture, at the end of the 2D pass (and the weapons' ammo
 // screens' into theirs: text3d::renderScreens).
 void renderScreen();
