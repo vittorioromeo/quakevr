@@ -29670,5 +29670,39 @@ drawn"; once, in another stage). With the headset worn there is no pause.
 - The hub's cold load here (an empty vr_cache_dir; the headset's shipped cache is his older install's, 0 read) took
   123 s: "baseline, serverinfo, VR after load" 51.7 s and the model light grid 62 s (47.7 MB written).
 - Files: Quake/in_sdl.c, Quake/vr/vr_startup.cpp, vr_api_runtime.h, vr_menu_debug.inc.
-- Side note (not fixed): the map-load panel's summary printed "the longest gap 77235.97 s (ending in "VR backend
+- Side note (fixed by hubcold, below): the map-load panel's summary printed "the longest gap 77235.97 s (ending in "VR backend
   start")": its gap's start time is 0 before the first panel frame.
+
+## hubcold: a release's shipped cache does match on the Quest; a stale one says why it missed (branch agent/hubcold, 2026-12-07)
+
+warmload's cold hub load on the Quest 3 took 123 s because the headset's `quakevr/cache_shipped` read nothing. Cause:
+that cache is his last Setup run's (index of 2026-12-01 01:15, data_version beta6), while the headset's game data was
+later brought to next's by the workers' syncs (questprof's `qp_sync.py` pushes the tracked `quakevr/` files; the shipped
+cache is made at release time, untracked, so it never goes along). vrstart.bsp was recompiled five times since (12-03 to
+12-05: runpanel2/3, lookout, lookout2, flamezoom), so every key differed: hulls `01fb92cf...` shipped against
+`433bbf19...` asked, the light grid `83bef192...` against `7842027f...`, the navmesh too; the builds (formats) were the
+same. A correct miss: a cache from another release's data.
+- A fresh release install is fine: make_release.ps1's "Shipped cache" step makes it from the package's own files every
+  release (make_shipped_cache.py), the zip ships it, and Setup's Quest step copies it with the data (same index names
+  replaced in place). The keys are the same on both platforms: the PC-made cache of this tree (36 files, 165.4 MB) names
+  exactly the files the Quest's own cold load wrote (hulls `1a7c152bbb5a57c6/433bbf19c997cd37*`, lightgrid
+  `ed202287f403d086/7842027fbb36090d`). Only Quake VR's maps ship (vrcalibration, vrtutorial, vrstart, vrropesdemo): e1m1,
+  start and AD maps never do (id's and AD's data: CACHES.md), so those cold loads stay as they are (e1m1 6.5 s).
+- Quest 3 (release APK of this branch, install -r; his data; a new empty vr_cache_dir each launch), cold hub load
+  ("load 1", pause left out): his stale cache 122.3 / 122.2 s (0 shipped reads); this tree's shipped cache pushed in
+  its place 9.8 / 8.1 s (9 hull + 1 light grid + 1 navmesh shipped reads, 0 builds). PC (run.sh): 3.5 s with it.
+- New (vr_diskcache.cpp `noteShippedMiss`, `shippedTell`; vr_hull.cpp's two shipped lookups): at a load's end, for a map
+  the index ships files of, `VR: the shipped cache's <product> for <map> missed (N looked up, M shipped): made from
+  other data (the map, or a setting or file they are made from, changed)` or `... made by another version of the game
+  (their format changed)` (no index line with the build asked for), "(a cache from another release); made now and
+  kept in the player's cache". Silent for maps it ships nothing for, with vr_cache_shipped 0, and with no shipped cache.
+  On the Quest's stale runs it named hulls, lightgrid and navmesh, "made from other data".
+- The loading panel's summary (vr_shaderload.cpp): its first frame starts the VR session early, which opens the "VR
+  backend start" stage, whose pump ran inside that frame before `lastDraw` was set: a gap from 0. pump() now returns
+  while its own frame draws. And the collision wait's own panel frames count as frames for the gap: the Quest's cold hub
+  said "the longest gap 50.94 s" (the 50 s hull wait, drawn the whole time by its own panel); now 1.39 s.
+- Tests (PC): a cold vrstart with this tree's cache in `quakevr/cache_shipped` (9 + 1 + 1 shipped, no line); the same
+  with its index made stale (scratch/hubcold_stale.py: the hulls' build and the grid's key changed): "made by another
+  version" for hulls, "made from other data" for the light grid; e1m1 cold: no line. vr_startup_times_check 4/0 on each.
+- Not done: the workers' Quest data syncs could push a matching shipped cache (make_shipped_cache.py --git-root) along
+  with the data, so his headset's hub isn't cold after every sync (kit side).
