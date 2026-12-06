@@ -27831,3 +27831,29 @@ and 5), origin/next 99d0412f4 against the branch merged on it, same run (scratch
   scratch/le_strip_next_keep1.png, le_strip_m1_keep1.png, le_strip_m1_keep0.png (alike; the step is a frame or two).
 - Armed monsters' arms (vr_agarms.cpp) have their own solver, seeded from last frame's elbow: not touched.
 - Files: Quake/vr/vr_avatar.cpp, vr_flatsight.cpp, vr_cvars.inc (+ cvars/vr_cvars_body.hpp), vr_menu_rows.inc, vr_menu_debug.inc.
+## relruns: the 1.2.0 release profile three times; the shoulder joins' stale model (a crash), flash_grab with the lean (branch agent/relruns, 2026-12-06)
+
+- **Runs** (`run_test_suite.py dagger --profile full`, make_release.ps1 -RunTests's call without --allow-flaky; next 85237ea03;
+  a clean state each time, no game of the tree left after any run): 43 passed, 4 failed in all three (17.6, 16.9, 12.6 min,
+  4 lanes). The same four each time: reload, reload_magcollide (the 250 Hz regression: reloadhz's), flash_grab,
+  scenario_check. Every other test passed 3/3. Logs: the tree's scratch/relruns/run1..3.
+- **scenario_check: an engine crash, 3 of 3 (fixed, game).** An access violation in R_AddBModelPassCalls (r_world.c 1205/1217)
+  at the first frame of `start_shotgun` (e1m1) after `stagger_xbow` (vrfiringrange). The entity drawn was the shoulder joins'
+  view entity (Entities::shoulder, vr_view_body.cpp drawBody): vr_shoulderjoin.cpp modelFor cached its procedural model
+  (`made`: body pointer and name -> the joins' qmodel_t*) for good. A campaign switch (validate and the AD scenes switch games
+  many times) runs Mod_ResetAll: the joins' slot is emptied (no name, type 0) and handed to the next new model, while the body
+  model, kept in its slot, still matched the cache. The joins' entity drew the empty slot (nothing) from then on, until
+  vrfiringrange's func_wall model took the slot (maps/vr_propwall.bsp); at the next map its data was freed with the hunk and
+  the next draw read garbage. Players: a campaign or mod switch, a map with a separate bsp model, then a map change could
+  crash the same way (and the shoulder joins weren't drawn after a switch). Fix: `made` is a mem::Cache emptied on
+  GameDirChange and ModelReload. Found with a temporary print in R_SortEntities (an entity in no cl_entities, its model in
+  no precache) and a view-entity lookup (offset 0xC4F0 in Entities: `shoulder`). scenario_check after: PASS, 463 run, 0
+  failed.
+- **flash_grab: 7 "moving" trials wrong, 3 of 3 (test only).** run and runturn `*_0.8_-6` (and strafe_3): the grip pressed 6
+  frames before the hand arrives at 0.8 m/s, 6.7 cm out of the lamp's standing place (centres()). Since bodylean the running
+  body leans and its hips, the belt torch on them, sit 3-4 cm back and down: at the press the hand was 4.4 units (11 cm) from
+  the lamp as drawn, outside the zone: a closed arrival, rightly not taken (the probe: not lit at the press). With
+  `vr_body_motion 0` all 108 moving trials pass. The moving section now runs with vr_body_motion 0 (it tests the grab on the
+  move; its reaches aim at the standing places): flash_grab_test.py moving().
+- **Not fixed here:** reload, reload_magcollide (reloadhz). No test of its own for the shoulder cache: scenario_check crashed
+  on it every time and is in both release profiles (full and beta).

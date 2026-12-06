@@ -24,6 +24,7 @@
 #include "strl_fn.h"
 #include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
+#include "vr_mem.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -143,7 +144,21 @@ struct Made
     char            bodyName[MAX_QPATH]{};
     qmodel_t*       model{nullptr};
 };
-za::Vector<Made> made; // seat-shared: modelFor's answers (the models are every seat's)
+// modelFor's answers (the models are every seat's). Emptied when the models are reset: a game or campaign switch's
+// Mod_ResetAll empties the joins' slot (no name) and gives it to the next new model while the body model, kept in its
+// slot, still matched here; the shoulders' view entity then drew that slot: empty (drew nothing) until a map's model
+// took it (scenario_check: vrfiringrange's vr_propwall.bsp), its data freed at the next map: a crash in
+// R_AddBModelPassCalls (ROUND26 "relruns").
+struct MadeCache
+{
+    za::Vector<Made> made;
+    auto             members()
+    {
+        return mem::list(made);
+    }
+};
+mem::Cache<MadeCache> madeCache{"shoulder joins",
+                                mem::GameDirChange | mem::ModelReload}; // seat-shared: the models are every seat's
 
 [[nodiscard]] glm::vec3 xyz(const iqmvert_t& v)
 {
@@ -707,7 +722,7 @@ QVR_DEBUG_CMD void info_f()
         }
     }
     // The cost: one body's joins posed (both sides' rings from its bones), timed over many (the body at rest).
-    for (const Made& m : made)
+    for (const Made& m : madeCache.made)
     {
         if (!m.model)
         {
@@ -759,7 +774,7 @@ qmodel_t* modelFor(const qmodel_t* body)
     {
         return nullptr;
     }
-    for (const Made& m : made)
+    for (const Made& m : madeCache.made)
     {
         if (m.body == body && !ZA_STRCMP(m.bodyName, body->name))
         {
@@ -771,7 +786,7 @@ qmodel_t* modelFor(const qmodel_t* body)
     q_strlcpy(m.bodyName, body->name, sizeof(m.bodyName));
     m.model = infoFor(body) ? Mod_ForName(va("%s%s", body->name, suffix), false) : nullptr;
     m.model = m.model && m.model->type == mod_alias ? m.model : nullptr;
-    made.pushBack(m);
+    madeCache.made.pushBack(m);
     return m.model;
 }
 

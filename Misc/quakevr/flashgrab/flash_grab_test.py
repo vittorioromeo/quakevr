@@ -339,7 +339,11 @@ def moving(agent):
     1.5 m/s is 12.5 cm out: a closed arrival, must not). Control: a punch out of the lamp and back, the grip pressed 5
     frames in (past the zone), must not."""
     cen = centres(agent)
-    cmds = setup("vrfiringrange") + ["vr_snap_turn 0", "vr_movement_mode 1"]  # (the stick moves relative to the head)
+    # (the stick moves relative to the head.) vr_body_motion 0: the reaches aim at the lamp's places measured standing
+    # (centres()); since bodylean (ROUND26) a running body leans and its hips, the belt torch with them, go 3-4 cm
+    # back and down, so that a press 6 frames early at 0.8 m/s (6.7 cm out of the standing place) was 10-11 cm from the
+    # lamp as drawn: a closed arrival, rightly not taken (ROUND26 "relruns"). Here the grab on the move is what's tested.
+    cmds = setup("vrfiringrange") + ["vr_snap_turn 0", "vr_movement_mode 1", "vr_body_motion 0"]
     samples = []  # (tag, move, should take)
     flip = False
     for i in (0, 3, 4):
