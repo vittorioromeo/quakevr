@@ -30027,3 +30027,116 @@ into the page-table SSBO the frames in flight still read (3.6 ms a frame avg, 19
 - Headset: his APK (4c7d22cd) put back, the 34 synced data files restored (33 put back, 1 new one parked), his 461 saves/configs md5-equal,
   the runs' new files parked in /data/local/tmp/decalring_parked; no proximity broadcast, no setting changed.
 - Tests: permdecal_test PASS (6 new), magcollide 11/0, gunshape 24/0 (tests_for.py), vr_menu_path_check 0 missing.
+
+## aliaspool: the models' light direction and light grid reading run ahead on the job pool (S1 of qeyeprof's E3; off) (branch agent/aliaspool, 2026-12-07)
+
+qeyeprof's E3 (his OK 2026-12-06) asked for every model's set-up (cull, light, transform, smoothing, packing) on the job
+pool, the batches' binds and draws left on the main thread. Mapping it first showed that is several tasks, not one
+(coordinator's call: build stage S1 and the check, write the plan for the rest).
+
+**What the set-up writes** (R_DrawAliasModel_Real, VR_AliasInstance and their hooks; each a reason it can't simply move):
+- the entity's own state: R_SetupAliasFrame / R_SetupEntityTransform's lerp fields, `e->lightcache` (fine per entity);
+- shared hash caches, an insert and `evictStale` inside the call: modellight's directions, the light grid's readings
+  (vr_ambient.cpp gridLight) and the ray-traced ambient cubes (entityCube, only with the grid off), the eye cache, the frame
+  cache (vr_alias_frame_cache), the shadow casters' cache, temporal's slots (`temporal::slotFor`);
+- order-dependent state: temporal motion slots (`posUsed`, one vertex budget given out in draw order), the smooth rows
+  (batch-relative indices into one swing vector; VR_AnimSmoothKeep/Replay), the ambient rays' per-frame trace budget,
+  the globals `lightcolor`, `entalpha`, `aliasbodyflat`, `aliasneeds`, `aliasnear`, `ibuf`, batch breaks that flush (GL)
+  mid-list, R_AliasCullCount and the stats counters;
+- hooks that write as they go or touch GL (threadpool2's audit): humlook's rows (GL uploads), the hot barrel mask (GL),
+  wound masks (Mod_Extradata, draw stamps), retro sets, bareShade (the body writes what the hands read), eliteGlow (reads
+  the global `lightcolor`), VR_AliasPreTransform's hooks (hit-react kicks, brain springs, flame wobble, armour).
+
+**The pattern (S1, `vr_aliasprep.cpp`)**: run ahead, take on use. `R_DrawAliasModels` calls `VR_AliasPrepBegin(list)`:
+on the main thread the once-a-frame lazies are made (mapLights, gridReady, the grid cache's world check, gridReadKey),
+then `jobs::parallelFor` (site "alias set-up ahead", 8 models a chunk, lists of 8+) runs, for each model, its step from a
+**copy** of its cached entry into its own slot (`modellight::prepEntity`, `ambient::gridPrepEntity`). The main thread
+then sets the models up in order exactly as before, naming the model under way (`VR_AliasPrepSelect`); when
+`modellight::direction` / `gridLight` reach their step for that model, they take the slot (`takeAhead`, `gridTakeAhead`)
+if its entry is still as it was copied (same `frame`: no call since, no eviction and re-creation) and the model reads from
+the same place (its mid-height point; the grid's light origin and the view); else they work it out as before. A model
+never reached that far (culled, see-through, from the frame cache, the second eye's eye-cached ones) leaves its slot
+untaken: nothing it did ahead lands anywhere. The steps were split out of the two functions unchanged
+(`advance`, `gridAdvance`: read only the entity, the map's lights, the world, the grid, the frame's styles and view; write
+only the entry they are given and a stats struct the take adds in). Off in the second eye (`aliaseyemode >= 2`: its models
+take the first eye's set-up), with r_perf_off's counting checks (131072, 4096), and inside a nested list.
+- **Thread safety, per shared structure**: modellight `cache` and ambient `gridCache` (ankerl maps): only `find` on the
+  workers while the main thread waits at the join; inserts, evictions and clears stay on the main thread (the take path).
+  `lights`, `grid` (cells, entries), the world BSP (worldtrace::line, Mod_PointInLeaf), `d_lightstylevalue`, the cvars,
+  `realtime`/`host_frametime`/`host_framecount`, `r_refdef.vieworg`, `view::find`: read only during the render. The slots
+  (mem::Scratch vectors resized by Begin on the main thread): one writer each. `dirStats`, `gridAgainChecked`: never
+  touched on a worker (stats ride in the slot; the counting checks switch S1 off). `prep` and the tally: main thread.
+- **Identity**: a take equals the serial step from the same entry with the same inputs (both are the same function), so
+  the caches, and from them the rows, equal the serial path's by induction. `vr_alias_jobs 2` runs the serial step too at
+  every take, compares every field of the entry and the result, and keeps the serial one: **0 differ** in every scene
+  (fight48 VR 61,515 light directions / 60,615 grid readings; ad_sepulcher 22,782 / 20,358; e1m1 1,818 / 1,818; fight48
+  single-pass `vr_stereo_single 1` 42,155 / 41,549; fight48 flat third person `-flatscreenmode`, `chase_active 1`
+  53,145 / 52,539). A cross-run hash or pixel A/B is not possible: these scenes are not deterministic run to run (two
+  `vr_alias_jobs 0` runs of fight48 hash 5de4ac96... and c22ea296...; hub the same).
+- **`vr_alias_rows_hash`** (new; Debug > Profiling and Memory "Models' Rows Hash"): the first call starts hashing every
+  alias batch's instance rows (FNV-1a over `ibuf.inst`, the count, the near flags and needs; no cost until called); each
+  next call prints the hash since the last, the lists run ahead and each part's taken / checked / differ. For later
+  stages: compare 0/1 in one deterministic scene, or rely on the per-part check.
+- **`vr_alias_jobs`** (default **0**; Debug > Profiling and Memory "Models: Light Set-up on Job Threads": Off / On /
+  On, Checked).
+- **PC timing** (fight48, Release non-LTO, a busy machine, `vr_profile_detail 3`, 0/1 interleaved): eye L "alias model"
+  0.95 -> 0.87 ms (the light steps taken) but "alias" 0.96 -> 1.01 (the run-ahead's join on the main thread, ~0.14 ms);
+  frame within noise. With the second eye skipped (second commit) the one pair left is load-dominated (6.7 vs 5.8 ms
+  frames). **Not faster on the PC**: the two steps are ~0.1 ms of serial work there (light grid 0.13, direction 0.03 at
+  detail 4), less than a parallelFor's wake, copies and join. So off; no Quest run this round (coordinator).
+- Files: vr_aliasprep.cpp/.hpp (new), vr_modellight.cpp/.hpp, vr_ambient.cpp/.hpp, r_alias.c (R_DrawAliasModels,
+  R_FlushAliasInstances), vr_api_render.h, vr_cvars.inc, vr_menu_debug.inc, vr_lighting.cpp (init).
+- Tests: vr_model_light_grid_test 25/0 (with vr_alias_jobs 2), animsmooth_test 9/0, the five check runs above
+  (scratch/aliaspool/checks.sh, run.py).
+
+**The staged plan for the rest of E3** (gains: qeyeprof's Quest per-eye numbers, first eye + second, instrumented; the
+pattern above for each per-entity cache):
+- S1 (this): light direction + grid reading. Quest AD light 0.18 + part of the instance's 0.53; fight48 0.45 + ~0.2.
+  Expected ~0.1-0.3 ms there; the PC says the pool's overhead eats it unless more work rides the same parallelFor.
+- S2: transform and cull for both eyes' frusta in the same run-ahead: R_AliasTransform on a copy of the lerp state (the
+  entity's own fields: written back on take), the posed box (R_AliasPosedBox: pure given the bones; the eye cache
+  already shares it), R_CullModelForEntity/R_CullBox against each eye's planes (the second eye's frustum must be known at
+  the first eye's list: from the stereo set-up). VR_AliasPreTransform's writing hooks (hitreact, brainjiggle, flamewobble,
+  armour) stay serial (threadpool2's `Got::Serial` routing). Gain: Quest cull 0.25+0.24 (AD), 0.69+0.37 (fight48);
+  transform 0.32 / 0.48. ~0.4-0.8 ms on fights.
+- S3: VR_AliasInstance's hooks split into compute (worker) and commit (main): the read-only ones (stumpLook, glow,
+  bumps, parallax, surface, AO, dents, skinTone, gloveLook, nails, hotblade plane, retro light scale) run ahead as they
+  are; humlook rows (defer the GL upload to the commit), wounds (Cache_Peek instead of Mod_Extradata; draw stamps at
+  commit), retro sets, eliteGlow (pass the model's own light, not the global `lightcolor`: needs the light finish ahead
+  too), bareShade (body before hands: keep serial or order them). Gain: Quest instance 0.53+0.14 (AD), 1.04+0.24 (fight48).
+- S4: packing: the instance row built in the slot (lightcolor, alpha, poses, matrices, zero blend, the smooth rows into a
+  per-model list); the main thread only appends (smooth rows offset by the batch's start: VR_AnimSmoothReplay's shift),
+  gives temporal slots in order and batches. Gain: smooth 0.10 / 0.29 and most of the rest of "alias model".
+- Each stage keeps `vr_alias_jobs 2`'s per-part compare; once S2-S4 ride one parallelFor the main thread's share is the
+  flushes (Quest 0.6-1.2 ms an eye) plus the takes, and the qeyeprof estimate (1.2-1.8 AD, 2.5-3.5 fight48) becomes
+  testable. Measure on the Quest after S2 (the first stage with enough work per model to beat the pool's overhead).
+## audit1a: the server tick on a worker vs a GL render thread, a read-only audit (branch agent/audit1a, 2026-12-07)
+
+- No code changed. Full report: kit `review/perf_1207/audit1a.md` (inventory tables, latency, staged plan); static scans in
+  round25 `scratch/audit1a_scan.py` / `audit1a_funcs.py`. Builds on SERVER_THREAD.md (the shelved design, its runtime
+  audit in git at bdd2d27d2).
+- Inventory: the drawing reads server or Box3D state in ~25 places (portal gates most of the calls; the hands' holds and
+  press-back through box3d::ragdollHold/propDragHold/pressOffset; modelcollide; the ragdoll store the Box3D step
+  publishes; bloodstream's SV_Move traces; the flashlight's player fields; toolgun drawLook; debug draws). The tick reads
+  the drawing's state through the move (safe) and through vr_builtins_held.inc's view probes (not safe threaded); it
+  writes console (~375 prints), cvars (181 QC cvar_set/localcmd), Cbuf, profiler scopes, zone memory.
+- Gains (Quest, from qeyeprof/audit_questcpu): A takes 3.6-4.6 ms off the main thread in AD/gore/fights; the frame
+  gains only down to the GPU line (AD: 1.2-2.9 ms to the GPU's 11.2; e1m1, hub, fight48 GPU-bound: 0). A GL command
+  thread takes at most the GL share (1.7-3.7) less recording and ~200 glGets a frame, over ~4,170 GL call sites.
+- Recommendation: A, after qeyeprof's E1 (decal table ring) and E3 (parallel alias prep); A's stages S0 (choke-point
+  audit back) and S1 (`vr_server_thread 2`, the threaded order on one thread: the +1 frame world latency to try first).
+
+## blfix1206: three baseline failures on next 920260fd76 fixed (branch agent/blfix1206, 2026-12-07)
+
+- **scenario_check** (0/6): 463 scenes in 6 fixed shards made 78 ids (~1270 characters) a run, past its one-line limit
+  (1000 characters, 75 ids). Misc/quakevr/scenario_check.sh now cuts the scenes into K runs, K the smallest count >= the
+  shards whose even cut fits the limits; shard i plays runs i, i+n, ... one game each in a row (run_baseline's 6 lanes
+  unchanged; each run must end on its own SCNRUNSUM 0 failed; shard 1's first run validates).
+- **recoil** (125/1): slots 58 and 59 (rocketmodel, grenademodel) never had old recoil values: vr_weaponfx.cpp
+  conversionTest's slotsOffOldDefaults 31 -> 33 (no default changed).
+- **rv_1** (48/1, deterministic, not flaky): a body slug rolled 29.68 and killed the grunt: T_DamageDeal takes
+  ceil(damage), so the check (vr_revolver_test.cpp, s 16) reads ceil(last) >= 30, the exact kill condition.
+- Tests: vr_recoil_test 126/0; rv_1 49/0 x3; scenario_check 6 shards (see the report).
+- Unmasked by the cut (not fixed here): validate's SCNSUM "10 missing": checklist {test:} tags with no scenario file
+  (fight48, split_shadow, vrtesthall, "vr_legs_test stops/dirs": checklist lines of 2026-12-06, the coordinator's file);
+  mp_dm_axe's main weapon once LOST in a batch (its active dm bot; alone it passes: flaky).

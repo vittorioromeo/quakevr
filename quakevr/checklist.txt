@@ -13,30 +13,19 @@
 
 # Session: Flat-screen
 Multiplayer: another player's body (and splitscreen seats) shows the same shoulder fabric in his clothes' colour. {tags:multiplayer} {test:mp_dm_clothes}
-Flat-screen or VR: watch your body from outside (third-person camera, spectator view or a mirror) while you run, strafe and run a circle: it leans a little forward running, the way you strafe and into the curve, briefly into a start and back on a sharp stop, the hips sway and bob and the knees bend through the stride; standing or turning on the spot it stays upright, and your own view never moves with it. {tags:vr,flatscreen} {test:bodylean}
 Multiplayer: another player (or a bot) running circles and strafing in front of you leans into his curves and strafes the same way your own body does, smoothly, without jitter. {tags:multiplayer,vr,flatscreen} {test:mp_coop_bot}
 Play an AD scene then an id1 scene: the shoulder joins still drawn (vr_model_slot_test) {tags:vr}
 VR: e1m5/e1m6 teleporters with heat haze in view: no stutter {tags:vr}
 VR + flat 3rd person: walk and run (Shift) and look down at your feet: each foot stays put on the floor while it carries you (no skating), lifts and swings forward with the knee bending, lands heel first walking and pushes off the toes; Debug > Tunables > Body > Motion > Legs: Planted-Foot Cycle 0 shows the old sliding cycle to compare (vr_body_gait) {tags:vr}
 Run up vrtesthall's stairs and ramp and stop suddenly from a run: the feet land on the treads, the swinging foot finishes its step, then both stand (vr_legs_test, vr_legs_test slopes) {tags:vr}
 VR: in a big fight on the Quest, every monster's sight sound is heard when a crowd wakes, none late by more than a frame or two {tags:quest,vr,enemies} {test:fight48}
-Flat-screen or VR: Debug > Startup > Disk Pack Test ends with 'disk_pack_test: N passed, 0 failed' (N any); load e1m1 twice: the second load's Load Times 'alias models' line is shorter {tags:flatscreen,vr}
 Quest: in a fight with monsters spawning mid-fight (fight48), no 4-8 ms hitch when they spawn; Debug > Threads > Sound Mix Stats shows no precache joins {tags:quest,vr,enemies} {test:fight48}
 VR: kill an armed grunt and grip the gun still in its dead hand: you get the gun, not its arm; grip its torso or leg a hand-length away: you get the body {tags:vr,enemies} {test:agrunt_deathgun}
 VR (PC): single-pass stereo (vr_stereo_single 1) in a fight looks the same as two-pass and is no slower on the GPU {tags:vr} {test:stereo_single_es}
 Quest: in a big fight (fight48) the nearby monsters are all heard; Settings shows 24 voices on the Quest preset {tags:quest,vr} {test:fight48}
 VR: kill an armed grunt so its gun falls on its body, then grip the gun: you get the gun every time, not the arm under it; a hand 15 cm away doesn't take it {tags:vr,enemies} {test:agrunt_deathgun}
 VR: with vr_knockdown_gun_level 1, kill an armed grunt next to a wall with body shots (not the head, no explosion): while its dead hand holds its gun, the gun stays out of the wall and floor and doesn't jump as it lands {tags:vr,enemies} {test:agrunt_deathgun}
-Flat-screen or VR: sprint and let go, also with vr_body_gait_duty_walk 0.5: one last step, then both feet stand, no marching in place {tags:vr,flatscreen} {test:vr_legs_test stops}
-Flat-screen or VR: Load E1M1 and look at the walls, the monsters' skins and your guns: they look exactly as before, mipmapped and sharp at a distance; Debug > Profiling and Memory, Texture Upload Way: Each Level then a map load shows the same {tags:vr,flatscreen,quest} {test:e1m1_fresh}
-Flat-screen: in third person stand flush against a wall and on a ladder, turn the camera all the way round: it stays at its distance unless something is really behind you {tags:flatscreen} {test:flat_tp_camera}
-Flat-screen: the binds reminder panel's mouse icons have no black box behind them {tags:flatscreen} {test:hub_start}
-Flat-screen: in 3-player splitscreen with layout 3 and FSR upscaling, the picture looks as before {tags:flatscreen,splitscreen} {test:split_dlss}
-Flat-screen: 2-player splitscreen with the players in different rooms: both see their rooms' lights cast shadows, steady, no flicker {tags:flatscreen,splitscreen} {test:split_shadow}
 VR: Grip a hand about 5 cm beside a loose or dead grunt's gun (its barrel, its edge): nothing is taken; close the fist on the gun: it is taken {tags:vr,weapons,enemies} {test:vrtesthall}
-Flat-screen: Flat third person: walk, run, strafe, diagonal, backwards and crouch walk: the legs move like a person's (no skipping, no crossing, knees never behind the body) {tags:flatscreen} {test:vr_legs_test dirs}
-Flat-screen: Flat third person, crouched (standing still and crouch walking): the hips sit higher and the trunk tips forward over them, the thighs stay off the belly, the feet just ahead of the hips {tags:flatscreen} {test:vr_legs_test dirs}
-Flat-screen: Flat third person, running backwards: steps no quicker than a sideways run's (no skipping), the free arm swinging relaxed {tags:flatscreen} {test:vr_flattpbody_test}
 VR: on the Quest, after Setup's Quest step, the first hub load takes about 10 s, not 2 minutes, and the console shows no 'the shipped cache's ... missed' line {tags:quest,vr,installer} {test:hubcold}
 VR (Quest): Graphics preset 'Quest 3 (90 Hz)': the headset switches to 90 Hz (Debug > Performance shows 90); then 'Quest 3 (72 Hz)' takes it back to 72. {tags:quest,vr,settings} {test:hub_start}
 Quest: start E1M1: the level loads slightly faster (texture uploads) and looks as before (sky, skins, HUD numbers) {tags:quest,vr} {test:e1m1_fresh}
