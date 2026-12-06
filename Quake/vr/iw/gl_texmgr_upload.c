@@ -21,6 +21,7 @@ typedef struct
 	struct { int level, w, h; size_t offset; } levels[TEXUPLOAD_MAXLEVELS];
 	double	gl;			// seconds in the GL's calls for this texture (vr_startup_times)
 	int		storage, buffered, plain; // the session's textures each way (vr_tex_upload_check)
+	int		renamed;	// ... of them met immutable already: given a new name (vr_tex_upload_check)
 } texupload_t;
 
 static texupload_t texmgr_upload; // seat-shared: the texture manager's (one GL context, the main thread)
@@ -79,6 +80,7 @@ static void TexMgr_UploadBegin (gltexture_t *glt, GLint internalformat)
 	{
 		GL_DeleteTexture (glt);
 		glGenTextures (1, &glt->texnum);
+		u->renamed++;
 		GL_Bind (GL_TEXTURE0, glt);
 	}
 	GL_TexStorage2DFunc (GL_TEXTURE_2D, levels, sized, glt->width, glt->height);
@@ -241,6 +243,6 @@ void TexMgr_UploadCheck_f (void)
 	}
 	Hunk_FreeToLowMark (mark);
 	Con_Printf ("vr_tex_upload_check (vr_tex_upload %d): %d textures, %d levels, texels %016llx, sampling %016llx; "
-		"%d immutable; uploaded %d plain, %d storage, %d buffered\n", VR_TexUploadMode (), textures, levels, sum, statesum,
-		immutables, texmgr_upload.plain, texmgr_upload.storage, texmgr_upload.buffered);
+		"%d immutable; uploaded %d plain, %d storage, %d buffered (%d renamed)\n", VR_TexUploadMode (), textures, levels, sum,
+		statesum, immutables, texmgr_upload.plain, texmgr_upload.storage, texmgr_upload.buffered, texmgr_upload.renamed);
 }
