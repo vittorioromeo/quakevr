@@ -28643,3 +28643,25 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
   native command's stderr); the native call now runs under Continue and its exit code decides.
 - Tests: vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_wrap_test 5/0 with the cap 16 and 0 (PC, -Sound).
 - Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 4" (Tracy's fight zones, P9 written up, P10, P11).
+
+## sndwait (2026-12-07): a precache of a loaded sound no longer waits for the mix
+
+- **What changed**: S_PrecacheSoundPinned joined the pool's mix on every call; on the Quest a monster spawned
+  mid-fight (its precaches) or a VR effect's own S_PrecacheSound of a known sound waited 4-8 ms for the mix.
+  `S_PrecacheLoaded` (snd_dma.c) now finds a sound already in the table and loaded without the join (only its pin
+  set); a new name, a sound not loaded or a reused slot joins and loads as before. `snd_precachenowait` (default 1;
+  Debug > Threads "Loaded Sounds' Precaches Don't Wait"; 0 = as before); snd_mixstats counts the skipped precaches.
+- **Why it is safe**: the mixer reads the table only through its channels (`sfx_t`, the samples via Cache_Peek) and
+  writes none of it; the main thread writes it only joined. A loaded sound's lookup reads names and a cache pointer
+  nothing changes during a mix (the cache never moves a block) and writes `sfx_pinned` (the main thread's only).
+  S_FindName's new-slot write now asserts it is joined (S_MixCheckAt). CODE_STYLE.md "Threads" notes the exception:
+  S_PrecacheSound is no longer a join.
+- **Measured**: Quest fight48 (32 voices): precache joins 2 x 4.44 ms -> 0, the worst main-thread sound wait 4.77 ->
+  1.18 ms (S_Update's own join), the joins' total 9.2 -> 3.3 ms. PC: 3 precache joins a fight (<= 0.08 ms) -> 0.
+  Tables: qvr-kit/review/perf_1207/deepquest.md "P10 done".
+- **Tests**: `vr_snd_precache_test [frames]` (new; vr_audio_cmds.cpp): run with fight48 (scratch script: map
+  vrfiringrange, 48 vr_physics_spawn and notarget 0 after starting it, `-Sound`, `SDL_AUDIODRIVER=dummy`): every
+  mix kick for 600 frames it precaches every map sound and the new ones again with the mix on the pool (expects no
+  join, the same sfx_t and samples) and every 8th frame a sound not loaded (expects a join), the channel-read checks
+  counting (expects 0). 6/0; with `snd_precachenowait 0` it fails (the control). vr_snd_test all 46/0,
+  vr_snd_mixcheck_test 4/0.
