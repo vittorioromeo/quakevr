@@ -15,6 +15,9 @@ static void S_MixStats_f (void)
 		snd_mixstats.kicks ? snd_mixstats.waitms / snd_mixstats.kicks : 0.0, snd_mixstats.waits, snd_mixstats.paints,
 		snd_mixstats.underruns, snd_mixstats.minlead >= 0 ? snd_mixstats.minlead / rate : -1.0, _snd_mixahead.value,
 		snd_mixstats.lefttopool, snd_mixasync_lead.value);
+	Con_Printf ("  the worst: a mix %.3f ms, a join's wait %.3f ms; a mix's wait in the pool's queue %.3f ms each, at "
+		"most %.3f\n", snd_mixstats.jobmax, snd_mixstats.waitmax,
+		snd_mixstats.kicks ? snd_mixstats.queuems / snd_mixstats.kicks : 0.0, snd_mixstats.queuemax); // (deepquest4)
 	Con_Printf ("  %d sound calls queued while the mix ran (snd_deferstarts %g), at most %d at a join\n", snd_deferredtotal,
 		snd_deferstarts.value, snd_deferredmax);
 	for (i = 0; i < SND_JOINSITES && snd_joinsites[i].file; i++)
@@ -25,7 +28,7 @@ static void S_MixStats_f (void)
 	}
 	if (Cmd_Argc () > 1 && !q_strcasecmp (Cmd_Argv (1), "reset"))
 	{
-		sndmixstats_t fresh = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0};
+		sndmixstats_t fresh = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0};
 		snd_mixstats = fresh;
 		memset (snd_joinsites, 0, sizeof (snd_joinsites));
 		snd_deferredtotal = snd_deferredmax = 0;
