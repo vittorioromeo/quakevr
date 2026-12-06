@@ -27069,3 +27069,20 @@ over it.
 - **visorboot_check follows the glitch tunable:** visorboot_test.sh prints `tune flat_visor_boot_glitch` and the check
   derives the peak from it (min(1, g) at the fade's start, from 0.9 g; g 0: no glitch at all), else from the
   vr_tunables.inc default. origin/next df45630f0 (tree vgnext): 37/5, the same five glitch-peak checks; here 42/0.
+
+## gemrev2_amb: Gemini review (ad9a401) of the ambient code (branch agent/gemrev2_amb, 2026-12-06)
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| 2.7 moss Gusts stale | CONFIRMED | `gusts` (a shot's short-lived pushers) outlived the map: stamped with the old cl.time, they pushed at the old spots once the new map's clock got there. Cleared with the burns/cuts on a new map or load, and on Off. vr_moss_test checks the next map has none | e1a0dd529 |
+| low: moss loadFx truncated | PARTLY | not unbounded (n <= 1e6, chunks <= 65536, the Reader reads zeros past the end and the section is dropped), but up to 1e6 junk cuts pushed first: every loop now `&& r.ok` | e1a0dd529 |
+| low: grasscut moverPos/moverFrame | CONFIRMED (narrow) | a projectile sweep needs the slot seen last host frame; clientReset now clears both (they regrow on use) | ca9ca860b |
+| perf 1: sun-volume bake scratch | CONFIRMED | `work` (kinds, 10 slice rows, 2 SATs) kept for the process: e1m5 12.5 MB, e1m4 7.5 MB (most ~14). Freed after each bake (`work = Work{}`); Stats::workMegabytes, sunvol::workKeptBytes; vr_amb_shafts_test checks 0 kept. Process RSS too noisy to show it (two identical runs: private 3769 vs 3551 MB), so the bytes are counted. Bake 129 -> 127 ms, the same hash 9cd286f622e3a861 | 0f6812a84 |
+| perf 2: drawShafts with nothing to draw | CONFIRMED | the sun volume alone still bound amb_shafts, built styles[64], 5 uniforms, state: now `useShaftsProgram` only when ranges or glows draw (clearly free; not timed) | 8668fd882 |
+| cleanup: SunHash/SunValueNoise | CONFIRMED | AMB_NOISE_GLSL (gl_shaders.h) shared by amb_shafts and amb_sunvol. Proof: the expanded GLSL of amb_shafts is byte-identical, amb_sunvol identical but the two names (scratch/gemrev2amb_glslsame.py); e1m5 shots differ before/after (1472 px) no more than two identical runs do (958 px) | fe32195e7 |
+| cleanup: duplicate includes | CONFIRMED | vr_amb_moss.hpp IntTypes.hpp, vr_amb_webs.cpp vr_grasshands.hpp | fe32195e7 |
+
+Tests (mock, low-impact): vr_amb_shafts_test e1m5 33/1, e1m4 34/0; vr_moss_test 32/0; vr_grass_cut_test 22/1;
+vr_grass_burn_test 20/0; vr_savefx_test 11/0; vr_amb_webs_test e1m2 32/0; vr_amb_flies_test e1m1 14/0; vr_multiview_check
+108/0. The two failures are on origin/next ad9a4012d too (same counts): e1m5 "over a tenth of the motes' cubes hold no shaft
+light" (66 of 397) and grass_cut "a shot's path 5 over the grass nicks a few cells (16 of 16)": not this branch's.
