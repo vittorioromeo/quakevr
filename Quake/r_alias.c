@@ -1739,7 +1739,7 @@ void R_DrawAliasModels (entity_t **ents, int count)
 	int i;
 	aliasclipkeep = true; // QVR (questopt5-8)
 	// QVR BEGIN (aliaspool): parts of their set-up run ahead on the job pool (vr_alias_jobs), the model being set up named
-	VR_AliasPrepBegin (ents, count);
+	VR_AliasPrepBegin (ents, aliaseyemode >= 2 ? 0 : count); // (none in the second eye: its models take the first's, vr_alias_eye_cache)
 	for (i = 0; i < count; i++)
 		if (!VR_AliasDebugHidden (ents[i])) // (vr_debug_hide_models)
 		{
