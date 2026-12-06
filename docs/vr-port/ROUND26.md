@@ -27199,8 +27199,8 @@ seen on entering a room. All in `Misc/quakevr/maps/vrtutorial_gen.py` (the .map,
 preset, hole test 0 holes in 1,000,064 rays; 436 entities as before, in the same order).
 
 - **Every board half as big again** (its `worldtext_scale` x1.5), some more where the wall has room: LESSON 4 0.28 ->
-  0.8, LESSON 6 0.3 -> 0.8, ONLY WAY ON IS DOWN 0.3 -> 0.75, LESSON 1 0.32 -> 0.65, LESSON 5 0.28 -> 0.55, LESSON 10
-  0.3 -> 0.55, GRENADES 0.26 -> 0.55. Not changed: MOVING AND TURNING (room 2b, tutbinds' wall) and LESSON 8 (already
+  0.8, LESSON 6 0.3 -> 0.8, ONLY WAY ON IS DOWN 0.3 -> 0.75, LESSON 1 0.32 -> 0.72 (as tall as the wall over the
+  door allows), LESSON 3 0.32 -> 0.7, LESSON 5 0.28 -> 0.55, LESSON 10 0.3 -> 0.55, GRENADES 0.26 -> 0.7. Not changed: MOVING AND TURNING (room 2b, tutbinds' wall) and LESSON 8 (already
   1; moved 30 lower, off the vent). Long lines rewrapped (CLIMB, GRAB/FORCE GRAB, BULLET TIME, LESSON 10, the flat
   LESSON 6 line) so the bigger boards fit; CLIMB's flat wording key follows its new first line.
 - **`check_banners()`** (run by every write): each board inside one room's air, and its board (deepened to the wall
@@ -27222,9 +27222,18 @@ preset, hole test 0 holes in 1,000,064 rays; 436 entities as before, in the same
   block first (3312 -200). Scenarios: tutorial_lesson1, tutorial_lesson6, tutorial_keycrate starts follow the moved
   board and crate; new tutorial_jumpyard, tutorial_healboard, tutorial_grenadeyard.
 
-Tests: the full playthrough equals next's (16 of 52 both; low-impact mode): on next too the swim gate fails (the
-Swimming Style panel's mock click leaves vr_swim 1; a direct `vr_worldui_point 2 0.3 0.4` + attack does nothing on next's
-map either: not this branch's, worth a look), so the rest is stuck. From `--from fall`: fall, heal, key, fight_h,
+**The swim gate** (failing on next too, every run stopped there): the playtest clicked the Swimming Style panel's row
+at 0.4 down, and since the world panels' page name grew (bigger, with space above and below) the Swimming row sits at
+0.5-0.6: a sweep of `vr_worldui_point 2 <0.3|0.7> <0.2..0.8>` + attack changed vr_swim only at 0.5 and 0.6. The
+playtest clicks 0.55 now (one line); with it the playthrough gets through rooms 4 to 12 (37 of 52; next's map with
+next's script and the same one-line fix: 41). The rest differs by the health the fist fight leaves (random: 63 here, 78
+there): the armed grunt in room 13 then killed the player here (-3) and nearly there (5). Each side twice from the
+gate itself: `--from bash` 5/5 gates both runs here, next one `bash` FAIL; `--from ropes` rope_hold, ropes, armour pass
+in all four; `--from heal`/`--from fall` stop in rooms 7-8 on both sides alike (16 to 34 of 52 on next, 16 to 27 here:
+the fist fight and room 8, BACKLOG). vr_worldui_keys_test (scenario tutorial_keys) 30/1 flat and 7/0 VR, the same on
+next eb247e5cf's map (its flat fail "the label's click: its action list"). After merging next eb247e5cf (tutbinds' 3
+new panels, 11 in all): the map rebuilt from the merged generator, check_banners and the panel count pass.
+Earlier runs, before the fix: From `--from fall`: fall, heal, key, fight_h,
 grunt_dead, rifle pass as on next; then room 8 (BACKLOG); the same table as next's but armour (next PASS, here the kit
 had gone before the mock reached it, the player stuck in room 8 and set down at the ropes: it passes from `--from
 throw`). `--from throw`: throw (through the L yard), fire, blades, bash, ropes, armour, arena_save pass; the arena's
