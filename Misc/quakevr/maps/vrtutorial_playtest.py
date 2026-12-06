@@ -308,12 +308,13 @@ def g3_jump_climb():
 def g4_swim():
     mark("swim", "start")
     # the Swimming Style panel on room 4a's north wall (tutpanels: a world menu panel, the map's third; it was a
-    # SWIMMING button): its Swimming row clicked on its left half (the row at 0.4 down): Vanilla (the stick moves you
-    # where you look). (vr_worldui_point: the mock's pointer, as vr_worldui_panels_test's.)
+    # SWIMMING button): its Swimming row clicked on its left half: Vanilla (the stick moves you where you look).
+    # (vr_worldui_point: the mock's pointer, as vr_worldui_panels_test's; its row form finds the row where the page
+    # lays it out: the old fixed spot, 0.4 down, landed on the page's name once the panel's layout changed: swimpanel.)
     walk(3680, 936, 4, 200)
     c("vr_mock_turn_to 90")
     w(40)
-    c("vr_worldui_point 2 0.3 0.4")
+    c("vr_worldui_point 2 0.3 row Swimming")
     w(20)
     c("+attack", "wait", "wait", "wait", "-attack")
     w(20)
