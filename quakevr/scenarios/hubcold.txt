@@ -1,0 +1,8 @@
+# hubcold: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The hub (vrstart) loaded with its
+# shipped settings (the collision cache read as shipped, unlike load_collision_cold): the console says whether the
+# shipped cache was used or missed. The real check is the first load after Setup's Quest step; this reloads it.
+title The hub loaded with the shipped collision cache
+map vrstart
+god
+notarget
+hint Open the console: no "the shipped cache's ... missed" line for this load; on the Quest the first hub load after Setup takes about 10 s, not minutes.
