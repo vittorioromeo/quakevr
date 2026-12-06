@@ -27991,6 +27991,8 @@ and 5), origin/next 99d0412f4 against the branch merged on it, same run (scratch
   on it every time and is in both release profiles (full and beta).
 - **After merging next 3e1e7c7da** (questcrash, reloadhz in): the four `--only` in the suite: reload, reload_magcollide,
   flash_grab, scenario_check all PASS (6.3 min). The whole profile not rerun.
+- **Run 4, on next 3b40034dc** (relruns, reloadhz, questcrash, perf2 in; reload and reload_magcollide off test_flaky.txt; the
+  same call, clean, no --allow-flaky): 47 passed, 0 failed in 10.0 min (4 lanes). Log: scratch/relruns/run4.
 
 ## perf2: PC hitches named and two fixed: teleporter views and the gadget font made at the load; a ragdoll's overlap checks in one pass (branch agent/perf2, 2026-12-06)
 
