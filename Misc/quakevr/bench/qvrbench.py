@@ -785,6 +785,51 @@ def scenarios():
         "20 grunts packed close (vr_ragdoll_max 20) all killed in one frame (vr_test_monsters 3): the pile falling "
         "and settling over the window.", setup=["vr_ragdoll_max 20"] + spawn_grid(20, GRUNTS, x0=120, dx=28, per_row=5,
         dy=28) + waits(30), warm=0, body=lambda frames: ["vr_test_monsters 3"])
+    # ---- fly-throughs (group `fly`, flat `flyflat`; deep profiling 2026-12-07, ROUND26.md "deeppc"): noclip along a
+    # fixed route through the map's open air (fly_routes.json, made by fly_routes.py), FLY_SPEED units a frame, the view
+    # turned towards a point FLY_AHEAD units further on; the monsters asleep (notarget), god. A mark every FLY_MARK
+    # frames (the JSON's marks: each part's worst frame, so a hitch's place along the route).
+    routes_path = Path(__file__).with_name("fly_routes.json")
+    fly_routes = json.loads(routes_path.read_text()) if routes_path.is_file() else {}
+    FLY_SPEED, FLY_AHEAD, FLY_TURN, FLY_MARK, FLY_MAX_FRAMES = 7.0, 96.0, 3.0, 240, 2400
+
+    def fly_body(points):
+        def body(frames):
+            # the route resampled at FLY_SPEED units, then each frame's place and the look ahead
+            path = [points[0][:3]]
+            for a, b in zip(points, points[1:]):
+                if len(b) > 3:  # a jump: teleported there
+                    path.append(b[:3])
+                    continue
+                d = math.dist(a[:3], b)
+                k = max(1, int(d / FLY_SPEED))
+                path += [[a[c] + (b[c] - a[c]) * t / k for c in range(3)] for t in range(1, k + 1)]
+            path = path[:FLY_MAX_FRAMES]
+            ahead = max(1, int(FLY_AHEAD / FLY_SPEED))
+            out, yaw = [], None
+            for i, p in enumerate(path):
+                q = path[min(len(path) - 1, i + ahead)]
+                dx, dy = q[0] - p[0], q[1] - p[1]
+                want = math.degrees(math.atan2(dy, dx)) if abs(dx) + abs(dy) > 1 else (yaw or 0)
+                if yaw is None:
+                    yaw = want
+                else:  # at most FLY_TURN degrees a frame
+                    yaw += max(-FLY_TURN, min(FLY_TURN, (want - yaw + 180) % 360 - 180))
+                if i % FLY_MARK == 0:
+                    out.append(f"vr_bench_mark f{i}")
+                out += [f"setpos {p[0]:.1f} {p[1]:.1f} {p[2]:.1f} 0 {yaw % 360:.1f} 0", "wait"]
+            return out
+        return body
+    fly_games = {"ad_sepulcher": AD, "ad_tears": AD}
+    for m, pts in fly_routes.items():
+        if len(pts) < 2:
+            continue
+        for flat in (False, True):
+            add(f"fly_{m}" + ("_flat" if flat else ""), ["flyflat" if flat else "fly"],
+                f"{m}: a noclip flight along a fixed route" + (", flat" if flat else ""), m,
+                f"{m}'s fly-through (fly_routes.json, {len(pts)} waypoints from its spawn): every frame a setpos "
+                "along the route, the monsters asleep: the map's drawing and streaming as a player moves through it.",
+                header=fly_games.get(m, []), flat=flat, warm=60, load_wait=180, frames=0, body=fly_body(pts))
     for n in ("idle_e1m1", "fight_ad_tears", "fight_ad_sepulcher", "play_ad_tfuma_fight", "armed_16", "crowd_ad_40",
               "combined", "particles_dense", "explosions_storm", "gore_blast_crowd_32", "lights_32", "flashlight_e1m1",
               "tanks_fields", "water_range_surface", "lava_e1m7"):
