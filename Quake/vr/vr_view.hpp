@@ -999,9 +999,15 @@ struct BodyEntities
     ViewEntity* bridge{nullptr};      // the joints' leather
     ViewEntity* cap{nullptr};         // the pauldrons, [0] left, [1] right
     ViewEntity* arm{nullptr};
+    ViewEntity* shoulder{nullptr}; // the shoulder joins (vr_body_shoulders: vr_shoulderjoin.cpp), or nullptr: none
 };
 // The body model drawn (nullptr: none; everything in `out` hidden then).
 qmodel_t* drawBody(const BodyDraw& b, const BodyEntities& out);
+// The body whose shoulder joins `e` is (yours, its mirror image's, another player's copy's), or nullptr.
+[[nodiscard]] const entity_t* shoulderBody(const entity_t* e);
+// The shoulder joins' bones (VR_AliasBonePoses' count, the matrices with `matrices`) when `e` is a body's shoulder
+// joins: from that body's bones as drawn (0 otherwise).
+[[nodiscard]] int shoulderBonePoses(const entity_t* e, const float** matrices);
 // Another player's plates' bones (VR_AliasBonePoses' count; with `matrices`, made into `out`:
 // agarmor::playerPlatesMostBones, or for the leather (`bridge`) playerBridgeMostBones, times 12 floats).
 [[nodiscard]] int otherPlateBonePoses(const entity_t& body, bool bridge, int pieces, float* out, const float** matrices);

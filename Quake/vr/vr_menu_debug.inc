@@ -331,6 +331,7 @@ za::Vector<Item> pageDebugViews()
         row(opt::vr_agarmor_emblem),
         row(opt::vr_agarmor_folds),
         row(opt::vr_agarmor_fold_depth),
+        row(opt::vr_agarmor_clean),
         row(opt::vr_agarmor_bend),
         row(opt::vr_agarmor_pose_frame),
         row(opt::vr_agarmor_bridge_trace),

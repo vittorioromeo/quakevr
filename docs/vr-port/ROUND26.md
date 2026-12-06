@@ -27070,6 +27070,45 @@ over it.
   derives the peak from it (min(1, g) at the fade's start, from 0.9 g; g 0: no glitch at all), else from the
   vr_tunables.inc default. origin/next df45630f0 (tree vgnext): 37/5, the same five glitch-peak checks; here 42/0.
 
+## shoulderjoin: the vest's fabric over each shoulder joins the arms to the torso (branch agent/shoulderjoin, 2026-12-06)
+
+His words: the player model "lacks a connection between the torso and the arms -- there is no "shoulder" part that
+naturally and smoothly deforms to connect them, so they look detached (like stumps), especially when pauldrons are
+disabled ... The material should be similar to the player's clothes. Ensure that it works with all body types".
+- **What:** each shoulder gets a soft sleeve of the vest's quilted fabric: a half-ball dome over the top of the shoulder
+  (over the arm's own capped top), down round the shoulder's ball to a hem tucked into the upper arm's skin
+  `vr_body_shoulderjoin_reach` (0.1 m) down it. It bends with the arm like the leather junctions: per side 10 rings (2
+  dome, 7 on a Hermite curve, the hem); the torso end is carried by the chest and turns `_follow` (0.4) of the arm's turn
+  round the shoulder (as the pauldron's cap does: less bend between the ends, no antipodal flip overhead), the arm end
+  by the upper arm; each ring's frame slerped between the ends (the arm's roll shared out: no candy-wrapper), its girth
+  eased from the ball's to the arm's with a bulge between (kept round the ball when raised).
+- **Every build from its own model:** measured from each body model's vertices (progs/vrbody*, bracers or bare): the
+  shoulder joint and arm direction from the bind bones, the ball's girth (forward and across) and the arm's own top from
+  the upper arm's vertices, the arm's girth down it by its rows (interpolated at the reach). `vr_body_shoulders_info`
+  prints them (athletic ball 0.084 x 0.079 m, lean 0.063 x 0.059, brawny 0.105 x 0.099, feminine 0.052 x 0.050).
+- **Look:** painted from the torso block of the body's own skins (bu 0.30-0.70, bv 0.42-0.62: the vest's back quilting),
+  so clothhue's mask dyes it like the vest (the player's colour), its light, skin number and see-through the body's. On
+  the armour skins it shows the torso block's paint there (decision: the same as the torso).
+- **How it is drawn:** `vr_shoulderjoin.cpp` makes `"<body>#shoulder"` (VR_SyntheticModel; 342 vertices, 608
+  triangles, 20 bones, a bone a ring, as `#bridge` does) and poses it from the body's own skinning matrices each draw
+  (`shoulderjoin::bones`: 0.8 us a body on this machine, low-impact mode). `view::drawBody` places it (new
+  `BodyEntities::shoulder`): your body (Entities::shoulder: body draw group, hidden with the body, mirrored by the clone),
+  every other player's copy and dead body (mpavatar Drawn::shoulder), seats. `view::shoulderBody` / `shoulderBonePoses`
+  route its bones (VR_AliasBonePosesSerial, shadows too), scale (avatar::modelScale) and look (viewLookOf: the clothes'
+  colour) to its body. The body mesh, skeleton, IK and armour are untouched. GPU: one extra small skinned draw a body.
+- **Settings:** `vr_body_shoulders` (archived, 1): Options > Player Appearance > Shoulders (under Pauldrons); viewer-side
+  (decision: how you see every body, as vr_player_plates). Tunables "Body > Shoulder Joins": `vr_body_shoulderjoin_size`
+  (1.1), `_soft` (1, the curve's tangents), `_reach` (0.1 m), `_rise` (0.015 m; the dome is raised further if the arm's
+  top would show), `_inset` (0), `_follow` (0.4), `_standoff` (0.008 m off the arm's skin at the end).
+- **Tests:** tunables_test 39/0, 20/0, 3/0, 15/0; menu_paths.txt regenerated (+8: the row and the tunables);
+  checklist_tests_check 547/0 (new scene `shoulderjoin`). Pictures (scratch, low-impact, r_fullbright for legibility):
+  `sj_off_b<0-3>.png` (joins off = next) and `sj_on_b<0-3>.png` (on), 7 poses each from behind and a front three-quarter;
+  `sj_paul_b<0-3>.png` pauldrons on; `sj_eyes_b1/b3.png` from the eyes. `vr_clothhue_mask_test` 39/4 here: its failures
+  are skin-image counts and the rows' default tunables (vr_clothes_saturation 0.4), nothing this touches; not compared
+  with next.
+- **Open:** the feminine build still shows a sliver of skin at the top of a hanging arm and near the hem behind the back
+  (its slim arm's blended top moves more than the margins); overhead the armpit folds through itself (the inside of the
+  bend). Not judged in a headset; Quest cost not measured (the same path: on there too).
 ## gemrev2_rope: Gemini review of cecf03701..ad9a4012d4, ropes and the revolver spin verified (branch agent/gemrev2_rope, 2026-12-06)
 
 His words: "New code review from Gemini. As always, for each finding, verify it, understand it, and address it if valid."
@@ -27193,3 +27232,62 @@ His notes of 2026-12-06 (vrtutorial 01-11-03, 01-14-06; e1m1 00-59-56; vrstart 0
    characters, as Starting melee weapon. Kept: Armed Humanoids, Smarter AI, Enemy Count, the Randomized rows. The
    scenes' titles and hints follow; the Tunables' "Run Mutators: Ranged Knights / Armored Foes" pages keep their names
    (menu paths). Tests: runsetup_screen 54/0, runsetup 91/0, runpanel_test 18/0; flat and VR screenshots: the rows fit.
+## xbowarmour: AD's crossbow knight's armour made clean (branch agent/xbowarmour, 2026-12-06)
+
+His note (vrtesthall_2026-12-06_01-23-54): the crossbow knight's armour "completely messed up": jagged edges, sharp turns, gaps
+and holes; not salvageable by tweaking.
+- **Why** (`vr_agarmor_dump`, pictures by `Misc/quakevr/agarmor_dump_view.py`): the armour is made on the model's rest pose,
+  and his rest pose has his hands on his hips, his left forearm across his belly, his left hand in front of his thighs (the
+  death guard's arms hang down). And his low-poly arms weigh on two or three bones each: at weight 0.5 his right forearm's
+  region was a sliver at his hip (19 vertices, at weight 0.34 also his shoulder's top, 8 units off the bone), his upper
+  arms' nearly nothing, his shins' only his feet. So a forearm's rings found what the whole skin had round them (his torso:
+  radii 7 to 12 round a forearm 3 wide, the pink ball), his thighs' top rings his left hand (shards), and the low-poly
+  elbow and hip put rings' middles a unit or two aside and single corners far out (9 units on a ring of 4).
+- **Clean generation** (`Wearer::clean`, on for `progs/vrdcrossbow.mdl` alone; `vr_agarmor_clean`: 1 the marked kinds,
+  default; 0 none, as before; 2 every armed humanoid, a trial; Debug > Clean Armour Generation, beside the armour's fit
+  rows; a change makes the shells again): `limbSkin` gives each limb its own skin (an arm's triangles weighing half on that
+  arm, clavicle to hand; a leg's every triangle not weighing half on an arm) for the whole-skin rays, and its region: that
+  skin's vertices nearest the limb's bone of all the rig's bones (`PieceFrame::own`, used by fieldOf; no fringe by weight);
+  planGrid puts a clean limb's rings' middles on their least-squares line; `smoothGrid` (after the fit and the mirroring,
+  before armour.txt's tweaks) keeps each ring's corners within 0.75-1.3 of its median (the cuirass 0.6-1.4), eases them
+  round the ring (two passes; the cuirass one) and along the piece, then lets none sink more than 0.3 under where it fitted
+  (`cleanSink`). Nothing else changes: same rows, columns, plates, textures, leather.
+- **Unchanged**: every other kind's shell byte for byte (vr_agarmor_info hashes before and after: the grunt, the death
+  guard, soldier, enforcers, knight, death knight, the eight player bodies; the beasts' code untouched); with
+  `vr_agarmor_clean 0` the crossbow knight's own hash is next's (986e6ad4). armour.txt untouched (his death guard tweaks
+  are his). The crossbow knight has no tweaks: the clean shell is what he tunes from.
+- **Fit** (`vr_agarmor_check progs/vrdcrossbow.mdl`, 6/0 both ways): body in a plate at most 0.44 deep (as before; 0.25
+  without the sink guard), 294 of 2566 plate vertices hidden in the body (282 before).
+- **Debug**: `vr_agarmor_dump <model>` prints "agd" lines (the body and its weights, each piece's region, its grid's corners
+  with the bone under them, the shell) for `agarmor_dump_view.py <dump> <png> [label]`: four views, the regions above,
+  the plates below.
+- **Renders** (low-res, his game was up): `scratch/xbowarmour_before_after.png` (the Armour Studio, Kind Crossbow Knight,
+  yellow: front, side, back, animation frames 20 and 45; before | after), `scratch/xbowarmour_source_before.png` and
+  `_after.png` (regions and plates in the rest pose).
+- **Tests**: vr_agarmor_check crossbow 6/0 (clean 0 and 1), death guard 6/0; armourspawn 11/0; armourclone 8/0;
+  vr_agarmor_test 15 71/0; agarmor bridge check (crossbow) 0/0 (it has no cases for him).
+- **Open**: his raised arms in animation (frame 20) still pull a flap off the shoulder: a pauldron's top ring rides his chest
+  (its corners take the skin's weights under them, as every humanoid's do), so lifting the arm overhead stretches it.
+  The death guard could take `vr_agarmor_clean 2` (try it; his tweaks were made on the old shell, so not on by default).
+## shoulderjoin (2): the coordinator's checks; the dome's frame fixed, the sleeves fitted (branch agent/shoulderjoin, 2026-12-06)
+
+- **Bug fixed:** `shoulderjoin::bones` read the arm's posed frame (for `_follow`) before it set it, so the dome turned by
+  the chest's own frame, not the arm's. The skin slivers on the feminine build (the top of a hanging arm, the hem behind
+  the back) and the dome riding over the pauldrons in the aim pose came mostly from that.
+- **Never inside the arm:** each ring between the ends is at least the arm's own girth where it lies along the arm
+  (its rows, `girthAt`) plus the standoff, so a wide deltoid can't push the arm's skin out.
+- **Armpit pinch off** (`pinchMost` 0): squashing the armpit's rings across the bend let the arm's skin show inside the
+  sleeve overhead at 0.45 and at 0.2, and once the frame was right, no pinch was needed overhead
+  (`sj_np.png`). The code stays for a later look.
+- **Under the pauldrons:** `view::drawBody` notes which sides' pauldron caps it drew (`noteUnder`), and
+  `shoulderjoin::bones(..., under)` keeps those sides' dome down on the shoulder's ball (no ballOff, no raise for the
+  arm's top, which the cap covers), so nothing pokes through the cap (`sj_pu.png`: aim, down, side, athletic and feminine).
+- **Size 0.95** (was 1.1): `sj_size_11_vs_095.png` (feminine from behind, 1.1 left, 0.95 right) shows a fitted sleeve
+  with no skin. At 1.1 the overhead pose now shows skin inside the sleeve (`sj_c11_b3.png`).
+- **Tests** (low-impact): `vr_clothhue_mask_test` on origin/next 1c6baf7d1 and on the branch, twice each: 60/0 every
+  time. Equal to next: bodytrack_solve 240/0, bodytrack_elbow 7/0, armorgear 2/0, ppmodel 6/0, plates_model_test 9/0,
+  mp_netsafe 14/0, mp_body 13/0, mp_cosmetics 32/0 (the clothes in MP), mp_deathbody 40/0. tunables_test 39/0, 20/0,
+  3/0, 15/0; checklist_tests_check 485/0. The cost is 0.78-0.80 us to pose a body's joins.
+- **Pictures:** `scratch/sj_fin_b<0-3>.png` (defaults), `sj_fpaul_b1/b3.png` (pauldrons), `sj_feye_b1/b3.png` (from the
+  eyes, down and to the side: aim, side, up). Open: no headset look yet, no Quest cost. The first shot in a run sometimes
+  comes out before the map shows (the mock's wait60 in low-impact mode); the pictures have it, but no test does.
