@@ -62,6 +62,7 @@ extern cvar_t vr_model_ambient_contrast;
 extern cvar_t vr_models_lean;
 extern cvar_t vr_models_lean_flat;
 extern cvar_t vr_mdl_dequant_cache;
+extern cvar_t vr_model_cache;
 extern cvar_t vr_model_light_parity;
 extern cvar_t vr_map_liquid_alpha;
 extern cvar_t vr_moss;

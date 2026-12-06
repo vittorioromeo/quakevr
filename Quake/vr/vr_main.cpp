@@ -2642,6 +2642,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_cache_info", diskcache::info_f);            // the derived-data cache (vr_diskcache.cpp)
     Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f); // the GL programs' packs removed (vr_diskcache.cpp)
     Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);   // tests: damaged packs rebuilt (vr_diskcache.cpp)
+    Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f);  // the packed products removed (vr_diskpack.cpp)
+    Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);        // tests: the packs' layer (vr_diskpack.cpp)
     warmup::registerCommands();
     hitreact::registerCommands();
     headaim::registerCommands();
