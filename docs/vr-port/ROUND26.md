@@ -28764,3 +28764,5 @@ Continues the four "corpsegun" sections above. The coordinator's call: the gun w
   (vr_main.cpp prewarmSteps, gadget::preparePictures), not at the screen's first draw (1.3 ms of the first frame).
 - **Open:** the gate view's missing shadows in its first moments not found (notes in the report); md5 skins and draw
   lists on disk and shipped light grids (his approval 2026-12-07) are the next round's.
+- **After merging origin/next 9b249ff3a (3aa8cb3da):** 280 alone 6/1 (case 6, as above); 264 alone 5/4 (9/0 before the
+  merge, same code): ragspring is sensitive to this merge's Box3D changes as well, so 264's verdict alone is not settled.
