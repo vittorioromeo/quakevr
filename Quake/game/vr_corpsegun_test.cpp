@@ -27,6 +27,7 @@
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_physics.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 
 #ifdef QVR_TESTS
 
@@ -73,6 +74,7 @@ constexpr float kDropOver = 3.0f; // units over the corpse's top (its limbs' rea
 constexpr float kDropIn[3] = {0.0f, 6.0f, 12.0f};
 constexpr float kDropTol = 1.5f; // units: the hand on the drop point
 constexpr int kDropWait = 60; // frames the hand is given to get there
+constexpr int kPlaceFrames = 3; // frames for the console's setpos to run before the grunt is spawned
 
 struct CorpseGun
 {
@@ -94,6 +96,7 @@ struct CorpseGun
 	int letGo; // frame it was let go of (-1: not yet)
 	int hold[kHolds]; // edicts held (HoldFreeEdicts)
 	int holds;
+	int placed; // frames since the player was put on the open floor (kPlaceFrames: done)
 	float keep[8]; // the cvars as they were
 	char msgs[kMsgs][300];
 	int msg;
@@ -148,12 +151,23 @@ Ent ThrownNear (Ent world, const glm::vec3& at)
 	return best;
 }
 
-// The small gibs the killing shots threw (one lying on the corpse was taken by a grip on a limb: seed 3, loosegun).
-void RemoveSmallGibs (Ent world)
+// The gibs lying about (one on the corpse was taken by a grip on a limb and read as the gun: seed 3, loosegun): a gib
+// or a head (vr_gib, vr_sgib, or its model a gib's, whatever its classname).
+void RemoveSmallGibs ()
 {
-	const Str cls (PR_SetEngineString ("vr_smallgib"));
-	for (Ent e = bi::find (world, kClassname, cls); e; e = bi::find (world, kClassname, cls))
-		bi::remove (e);
+	int removed = 0;
+	for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+	{
+		edict_t* const ed = EDICT_NUM (i);
+		const Ent e (EDICT_TO_PROG (ed));
+		const char* const model = ed->free ? "" : PR_GetString (ed->v.model);
+		if (!ed->free && (E (e)->vr_gib != 0.0f || E (e)->vr_sgib != 0.0f || ZA_STRNCMP (model, "progs/gib", 9) == 0))
+		{
+			bi::remove (e);
+			removed++;
+		}
+	}
+	Con_Printf ("corpsegrip: %d gibs removed\n", removed);
 }
 
 void RemoveThrown (Ent world)
@@ -333,7 +347,7 @@ void VR_AGCG_Frame ()
 	E (p)->flags = (float)((int)E (p)->flags | 128 | 64); // (FL_GODMODE, FL_NOTARGET)
 	if (G->vr_agt_step == 0.0f)
 	{
-		if (cg.cs == 0)
+		if (cg.cs == 0 && cg.placed == 0) // (once: the cvars kept as they were, not as set)
 		{
 			for (int i = 0; i < 8; i++)
 				cg.keep[i] = bi::cvar (Str (PR_SetEngineString (kCvars[i])));
@@ -355,9 +369,19 @@ void VR_AGCG_Frame ()
 			for (int i = 0; i < cg.holds; i++)
 				bi::remove (Ent (EDICT_TO_PROG (EDICT_NUM (cg.hold[i]))));
 			cg.holds = 0;
+			cg.placed = 0;
 			SetCvar ("vr_agrunt_test", 0.0f);
 			E (p)->flags = (float)((int)E (p)->flags & ~(64 | 128));
 			cg.cs = 0;
+			return;
+		}
+		// (the player put on vrtesthall's open floor first, facing +x, as corpsegrip's runs did by hand: from the suite's
+		// start the corpse fell where the kneeling hand stopped 85 cm short of its aim; the console's setpos, then
+		// kPlaceFrames frames for it to run)
+		if (cg.placed < kPlaceFrames)
+		{
+			if (cg.placed++ == 0)
+				Cmd ("setpos 0 300 25 0 0 0\n");
 			return;
 		}
 		RemoveThrown (G->world);
@@ -399,7 +423,7 @@ void VR_AGCG_Frame ()
 			return; // (the fall: the corpse lying still)
 		cg.gun = E (g_)->vr_ag_prop && E (E (g_)->vr_ag_prop)->owner == g_ ? NUM_FOR_EDICT (E (g_)->vr_ag_prop.ed ()) : 0;
 		cg.frames = 0;
-		RemoveSmallGibs (G->world);
+		RemoveSmallGibs ();
 		// (the player kneeling, as a player reaching for a thing on the floor does: a standing player's hand stopped 8-15
 		// units short of a gun on the floor; each grip step puts him by the gun: StandBeside)
 		Cmd ("vr_mock_hand head 0 0.9 0\nvr_mock_hand_to_absolute 1\n");
