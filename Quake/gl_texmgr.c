@@ -1621,12 +1621,14 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 			}
 
 			VR_TRACY_SCOPE ("texture mips made and uploaded"); // QVR: Tracy builds only (self time: the CPU's mips)
+			double tmips = Sys_DoubleTime (), tmade = 0.0; // QVR: load timing (vr_startup_times: the mips' share)
 			if (VR_TexMipsMode () && glt->depth == 1) // QVR: made by row bands on the job pool, the same bytes (vr_tex_mips_jobs)
-				TexMgr_UploadMipsBands (glt, (byte *) data, internalformat.id, coveragemip, coverage, VR_TexMipsMode () == 2);
+				tmade = TexMgr_UploadMipsBands (glt, (byte *) data, internalformat.id, coveragemip, coverage, VR_TexMipsMode () == 2);
 			else
 			// QVR END
 			for (miplevel=1; mipwidth > 1 || mipheight > 1; miplevel++)
 			{
+				double tlevel = Sys_DoubleTime (); // QVR: load timing
 				if (mipheight > 1)
 				{
 					TexMgr_MipMapH (data, mipwidth, mipheight, glt->depth);
@@ -1637,6 +1639,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 					TexMgr_MipMapW (data, mipwidth, mipheight, glt->depth);
 					mipwidth >>= 1;
 				}
+				tmade += Sys_DoubleTime () - tlevel; // QVR: load timing
 				// QVR BEGIN: mips: the next level made from this one as it was
 				if (coveragemip) // QVR: the next level is made from this one as it was
 				{
@@ -1651,8 +1654,12 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 				}
 				// QVR END
 			}
+			// QVR BEGIN: load timing (vr_startup_times: the mips' share)
 			if (coveragemip) // QVR
 				Hunk_FreeToLowMark (mark);
+			VR_TimeAdd ("textures' mips made and uploaded", Sys_DoubleTime () - tmips); // QVR: load timing (vr_startup_times)
+			VR_TimeAdd ("textures' mips made (the CPU's levels)", tmade); // QVR: ... of which the levels made (vr_tex_mips_jobs)
+			// QVR END
 		}
 	}
 

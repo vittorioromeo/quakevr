@@ -82,14 +82,17 @@ static byte *TexMgr_MipNext (const byte *in, int w, int h, byte *out)
 TexMgr_UploadMipsBands -- QVR: TexMgr_Upload32's mip levels 1 on of a 2D texture (its size final, level 0 uploaded),
 each made from the last by TexMgr_MipNext, out of place (the odd levels in a scratch buffer, the even ones back in
 `data`, whose level 0 is not needed again) and uploaded as it is made, in the in-place loop's order; an alpha-tested
-texture's with its coverage kept (`coveragemip`). `check` (vr_tex_mips_jobs 2): the in-place loop's levels made beside
-them from a copy and compared (vr_tex_mips_info).
+texture's with its coverage kept (`coveragemip`). Returns the seconds spent making the levels (vr_startup_times).
+`check` (vr_tex_mips_jobs 2): the in-place loop's levels made beside them from a copy and compared (vr_tex_mips_info).
+(Tried, 2026-12-07: the next level made on a job while the main thread uploads this one: no faster during a map load,
+whose job threads are busy with its own work: ROUND26 "skinmips".)
 ================
 */
-static void TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format, byte *coveragemip, float coverage, qboolean check)
+static double TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format, byte *coveragemip, float coverage, qboolean check)
 {
 	int		miplevel, mipwidth = glt->width, mipheight = glt->height;
 	byte	*bufs[2], *level = data, *ref = NULL;
+	double	made = 0.0, t;
 
 	bufs[0] = data;
 	bufs[1] = VR_TexMipsBuffer (0, (size_t) q_max (mipwidth >> 1, 1) * q_max (mipheight >> 1, 1) * 4);
@@ -103,7 +106,9 @@ static void TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format, 
 		const int	w2 = mipwidth > 1 ? mipwidth >> 1 : mipwidth;
 		const int	h2 = mipheight > 1 ? mipheight >> 1 : mipheight;
 
+		t = Sys_DoubleTime ();
 		level = TexMgr_MipNext (level, mipwidth, mipheight, bufs[miplevel & 1]);
+		made += Sys_DoubleTime () - t;
 		if (ref) // the reference: TexMgr_Upload32's in-place loop
 		{
 			if (mipheight > 1)
@@ -124,4 +129,5 @@ static void TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format, 
 		VR_TexMipsHashLevel (miplevel, mipwidth, mipheight, coveragemip ? coveragemip : level); // `vr_tex_mips_info hash`
 	}
 	VR_TexMipsNoteMade ();
+	return made;
 }
