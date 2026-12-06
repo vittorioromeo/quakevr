@@ -58,9 +58,9 @@ enum class Model : unsigned char
 [[nodiscard]] bool open(Model model = Model::Count);
 // vrkick2 (vr_kick_test): whether `key`'s shipped binding (vr_bindings.cfg's) is `command`.
 [[nodiscard]] bool shippedBindingIs(int key, const char* command);
-// tutbinds (the tutorial's keys panels' Reset): `command`'s keyboard and mouse keys back to default.cfg's (its other
-// keyboard and mouse keys unbound; a gamepad's buttons kept).
-void resetKeyboardBind(const char* command);
+// tutbinds (the tutorial's keys panels' Reset): the `count` `commands`' keyboard and mouse keys back to default.cfg's
+// (their other keyboard and mouse keys unbound; a gamepad's buttons kept). default.cfg read once (gemrev3 4).
+void resetKeyboardBinds(const char* const* commands, int count);
 
 // tutbinds: this screen on a map's panel (vrtutorial's keys wall with a controller in use; vr_worldui.cpp's "Controller
 // Bindings" panel): its own state (the menu's untouched), the controller in use's picture (detect()), Reset and no
@@ -71,6 +71,7 @@ void resetKeyboardBind(const char* command);
 void                   worldDraw(float x, float y, bool pointing, bool held, float (&transform)[4], float (&box)[4]);
 void                   worldClick(float x, float y, bool down);
 bool                   worldScroll(int rows); // (0: whether its list is open to scroll)
+void                   worldReset(); // a new map's panels: the screen built afresh (no list left open, nothing forced)
 [[nodiscard]] unsigned worldLook();
 // (vr_worldui_keys_test) The world screen as last drawn: label `i`'s box (menu coordinates) and its button's key (-1:
 // fixed), false past the last; what `key` does there (the screen's binding: a bind's command or a flat key's cvar); the

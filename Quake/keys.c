@@ -1251,7 +1251,7 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 			if (dest == key_game && !forcedup) // QVR: splitscreen: the seat's destination
 				return; // ignore autorepeats in game mode
 		}
-		else if (key >= 200 && !Key_Seat ()->bindings[key] && dest == key_game && !cls.demoplayback && !VR_FlatKeyOwned (key)) // QVR: a flat key's button is not unbound (padflat)
+		else if (key >= 200 && !Key_Seat ()->bindings[key] && dest == key_game && !cls.demoplayback && !VR_FlatKeyOwned (key) && !VR_WorldUiWaiting ()) // QVR: a flat key's button is not unbound (padflat); nor a key a world keys panel's row takes (gemrev3 2)
 		{
 			int optkey;
 			if (Key_GetKeysForCommand ("menu_options", &optkey, 1, KDM_ANY))

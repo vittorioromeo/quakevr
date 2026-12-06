@@ -353,6 +353,11 @@ void readMap()
     st.readFor  = cl.worldmodel;
     st.readEnts = ents;
     q_strlcpy(st.readName, name, sizeof(st.readName));
+    if (menu::worldCapture() >= 0) // gemrev3 1.2: the last map's row waiting for a key stops waiting
+    {
+        menu::worldCaptureCancel();
+    }
+    bindsetup::worldReset(); // (gemrev3 2: its Controller Bindings screen afresh too)
     st.panels.clear();
     for (int i = 0; i < menu::worldInstances; i++)
     {
@@ -445,7 +450,8 @@ void readMap()
                         p.pageName.cStr());
             ours = false;
         }
-        if (ours && static_cast<int>(st.panels.size()) < maxPanels)
+        static_assert(menu::worldInstances <= maxPanels); // (gemrev3 4: the cap above keeps the map's within maxPanels)
+        if (ours)
         {
             worlduiPlace(p, yaw);
             resolve(p);
@@ -924,7 +930,12 @@ void frame(const hands::State& s)
             ptr.hit  = {};
             ptr.held = false;
         }
+        if (menu::worldCapture() >= 0) // gemrev3 1.2: no panels now (vr_worldui 0, the intermission, no map): a row
+        {                              // waiting for a key stops waiting (else the next game key went to it)
+            menu::worldCaptureCancel();
+        }
         runPanelTestFrame(); // (its vr_worldui 0 step: the panels off)
+        keysTestFrame();     // (likewise: its step 8)
         return;
     }
     readMap();
@@ -936,7 +947,9 @@ void frame(const hands::State& s)
         glm::vec3 eye, fwd;
         viewRay(eye, fwd);
         const bool gone = waiting >= static_cast<int>(st.panels.size()) || !shown(st.panels[waiting]) ||
-                          glm::distance(eye, st.panels[waiting].origin) > za::max(vr_worldui_reach.value, 64.f) * 3.f;
+                          glm::distance(eye, st.panels[waiting].origin) >
+                              za::max(za::max(vr_worldui_reach.value, st.panels[waiting].reach), 64.f) * 3.f;
+        // (gemrev3 2: the panel's own reach counted, as point() does: was vr_worldui_reach alone)
         if (!inGame || gone)
         {
             menu::worldCaptureCancel();
@@ -1424,6 +1437,11 @@ extern "C" int VR_WorldUiCapture(int key)
     }
     menu::worldCaptureKey(key);
     return 1;
+}
+
+extern "C" int VR_WorldUiWaiting()
+{
+    return menu::worldCapture() >= 0 ? 1 : 0;
 }
 
 extern "C" int VR_WorldUiAttack(int down)
@@ -4640,14 +4658,14 @@ void calRoomTestFrame()
 // ---------------------------------------------------------------------------------------------------------------------
 // vr_worldui_keys_test (tutbinds): vrtutorial's keys wall (load the scene tutorial_keys first). A flat screen: the keys
 // panels' rows rebound through the real Key_Event (Escape cancels and opens no menu; a key bound works in the game; a
-// movement key and Enter pressed while a row waits reach nothing but the row; the binds follow the Keys menu's rule), a
-// flat key's row, Reset; then, the session forced to a controller's, the Controller Bindings screen on the wall (a
-// label's action picked from its list, Reset to Defaults). A headset (the mock): that screen alone. The map's panels
-// within menu::worldInstances. Ends on "worldui_keys_test: N passed, M failed".
+// movement key and Enter pressed while a row waits reach nothing but the row; the binds follow the Keys menu's rule,
+// a gamepad key kept), a flat key's row, Reset, vr_worldui 0 while a row waits (it stops waiting); then, the session forced
+// to a controller's, the Controller Bindings screen on the wall (a label's action picked from its list, Reset to Defaults).
+// A headset (the mock): that screen alone. The map's panels within menu::worldInstances. Ends on "worldui_keys_test: N passed, M failed".
 
 constexpr const char* keysTestName = "worldui_keys_test";
 constexpr int         keysGiveUp   = 72 * 20; // frames a step may take (a panel's first drawing, a sweep)
-constexpr int         keysSavedKeys[]{'w', 'i', 's', 'k', K_UPARROW, K_ENTER, K_SPACE, 'c'};
+constexpr int         keysSavedKeys[]{'w', 'i', 's', 'k', K_UPARROW, K_ENTER, K_SPACE, 'c', K_DPAD_UP};
 
 struct KeysTest
 {
@@ -4786,7 +4804,7 @@ void keysRelease(int key)
 
 void keysTestFrame()
 {
-    if (kt.step < 0)
+    if (kt.step < 0 || (!usable() && kt.step != 8)) // (no panels: only step 8 goes on, its vr_worldui 0)
     {
         return;
     }
@@ -4932,6 +4950,7 @@ void keysTestFrame()
             if (kt.sub == 4)
             {
                 t.check(menu::worldCapture() >= 0, keysTestName, "Forward waits again");
+                Key_SetBinding(K_DPAD_UP, "+forward"); // (gemrev3 1.1: a gamepad key the keyboard clear must keep)
                 keysPress('s');
                 kt.sub++;
                 return;
@@ -4947,6 +4966,9 @@ void keysTestFrame()
             t.check(keysBound('s', "+forward") && keysCount("+forward", keys) == 1,
                     keysTestName,
                     "S: Forward's one key (its three cleared first, as the Keys menu does)");
+            t.check(keysBound(K_DPAD_UP, "+forward"),
+                    keysTestName,
+                    "S: Forward's gamepad key kept (only the keyboard's cleared)");
             keysRelease('s');
             keysNext(5);
             return;
@@ -5003,6 +5025,30 @@ void keysTestFrame()
             t.check(!ZA_STRCMP(vr_flat_key_crouch.string, vr_flat_key_crouch.default_string),
                     keysTestName,
                     "Reset: Crouch's keys its default's");
+            t.check(keysBound(K_DPAD_UP, "+forward"), keysTestName, "Reset: Forward's gamepad key kept");
+            keysNext(8);
+            return;
+        }
+        case 8: // gemrev3 1.2: Forward waiting, the panels gone (vr_worldui 0): it stops waiting
+        {
+            if (kt.sub < 4 && !keysClickRow(0))
+            {
+                return;
+            }
+            if (kt.sub == 4)
+            {
+                t.check(menu::worldCapture() >= 0, keysTestName, "Forward waits (before vr_worldui 0)");
+                Cvar_SetValueQuick(&vr_worldui, 0.f);
+                kt.sub++;
+                return;
+            }
+            if (kt.sub < 6) // (one frame of worldui::frame with no panels)
+            {
+                kt.sub++;
+                return;
+            }
+            t.check(menu::worldCapture() < 0, keysTestName, "vr_worldui 0: Forward no longer waits");
+            Cvar_SetValueQuick(&vr_worldui, 1.f);
             sessionForced = 2; // (the gamepad's wall)
             keysNext(20);
             return;

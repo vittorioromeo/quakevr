@@ -2149,26 +2149,36 @@ bool shippedBindingIs(int key, const char* command)
     return command && !q_strcasecmp(defaultBinding(key).cStr(), command);
 }
 
-void resetKeyboardBind(const char* command)
+void resetKeyboardBinds(const char* const* commands, int count)
 {
-    if (!command || !command[0])
+    // (the listed command `c` is, -1: none; an empty one never)
+    const auto listed = [commands, count](const char* c, bool exact) -> int
     {
-        return;
-    }
+        for (int i = 0; c && i < count; i++)
+        {
+            if (commands[i] && commands[i][0] && !(exact ? ZA_STRCMP(c, commands[i]) : q_strcasecmp(c, commands[i])))
+            {
+                return i;
+            }
+        }
+        return -1;
+    };
     for (int k = 0; k < MAX_KEYS; k++)
     {
-        const char* b = Key_Seat()->bindings[k];
-        if (b && !ZA_STRCMP(b, command) && (Key_GetDeviceMaskForKeynum(k) & KDM_KEYBOARD_AND_MOUSE))
+        if ((Key_GetDeviceMaskForKeynum(k) & KDM_KEYBOARD_AND_MOUSE) && listed(Key_Seat()->bindings[k], true) >= 0)
         {
             Key_SetBinding(k, nullptr);
         }
     }
     (void)eachBind("default.cfg",
-                   [command](int k, const char* c)
+                   [&](int k, const char* c)
     {
-        if (k > 0 && k < MAX_KEYS && !q_strcasecmp(c, command) && (Key_GetDeviceMaskForKeynum(k) & KDM_KEYBOARD_AND_MOUSE))
+        const int i = k > 0 && k < MAX_KEYS && (Key_GetDeviceMaskForKeynum(k) & KDM_KEYBOARD_AND_MOUSE)
+                          ? listed(c, false)
+                          : -1;
+        if (i >= 0)
         {
-            Key_SetBinding(k, command);
+            Key_SetBinding(k, commands[i]);
         }
     });
 }
@@ -2619,6 +2629,11 @@ void worldClick(float x, float y, bool down)
         }
         release(labelAt(x, y));
     }
+}
+
+void worldReset()
+{
+    worldScreen.built = false; // gemrev3 2: was kept across maps (its list open, its model forced)
 }
 
 bool worldScroll(int rows)
