@@ -27761,6 +27761,22 @@ Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder
   distance along the ray with the view's own projection; made only where the driver has the extension
   (VR_SunVolumeFetchAble), used only when there are no distances. The PC's program and look are unchanged (its text
   gains #ifdefs only).
+- **questcrash, measured on the headset** (Quest 3, release measurement APK of 64dc2aa with tests, unworn, -unattended, no
+  prox_close; e1m5 beside its strongest sun shaft (vr_amb_shafts_goto sun), dynres off, scale 0.9, motes off; A B B A A
+  B B A blocks of 432 frames, shafts Off / High): `vr_amb_shafts_test` now "volume drawn 16" (was 0) and 31/3: the two
+  sun-volume failures gone; left: the motes' cubes check (the same on next and the PC) and two Quest-only CPU timings
+  (the build 294 ms over 250, the bake 292 ms over 200: a 242x256x156 volume of 12-unit cells, 9.2 MB). GPU med 5.82 ->
+  11.97 ms (**+6.15**, p90 +4.18), CPU busy ~0, draws 123 -> 128. The depth read itself is free (in the tile); the cost
+  is the march: 32 samples a pixel (vr_amb_shafts_steps) of a 9.2 MB 3D texture over both full eyes. So the row stays
+  Off on the Quest (as shipped; his Quest cfg has no vr_amb_shafts line). Cheaper next steps (not done: each needs an
+  APK and a run): a Quest default for vr_amb_shafts_vol_cell of 16-24 (8-27x fewer cells: the texture's cache misses
+  and the 292 ms bake), 8-12 steps on the fetch path (the cost about linear in them), or the march at half resolution.
+  `vr_model_slot_test` on the headset: 12/0. Files: F:/QVR-Work/questcrash/ (run_shafts1.logcat, shafts1_parse.txt,
+  the crash report); scripts in the worktree's scratch/qc/ (not committed).
+- **questcrash, the headset afterwards**: origin/next aaf1966's plain release APK back (as questprof left it, md5
+  4c7d22cd); his 461 saves/configs md5-equal, the run's qp.cfg parked in /data/local/tmp/qp_parked/; no setting changed,
+  no prox_close; battery 53% -> 56% on USB over the run. The lock held by hand (quest_lock.sh refuses while
+  VirtualDesktop is the asleep headset's last app: questprof's way), released afterwards.
 ## startupcache: the GL program binary cache on for the PC (branch agent/startupcache, 2026-12-06)
 
 The 1.2.0 to-do's start-up item (Intel: ~100 s of shader compiles at every start). The program cache (`vr_program_cache`,
