@@ -28570,3 +28570,30 @@ one chain over a handful of entities: hands, guns, parts, holsters, body. Each s
 Box3D queries, and spawns shells and debris. No step is big enough to pay for a helper (~20-40 us to start), and
 running two steps at once needs an audit of every shared write. The VR particles were not touched (their seeded
 order).
+
+## corpsegun (fourth worker): the gun-first grip on a corpse proven (branch agent/corpsegun, 2026-12-07)
+
+Continues the three "corpsegun" sections above. No engine change: test 280's grip cases were the test's placement.
+- **Why the mock hand stopped short (cases 3-6):** a hand stays within 50 units of the torso (vr_handpose.cpp
+  maxReach). The test's player stood 40 units from the corpse, so a hand sent to a gun on the floor stopped 8-15 units
+  short of it (not the dead forearm's collider: the hand's point isn't stopped by monsters or ragdolls; their Box3D
+  parts only get pushed by the hand's body). A player reaching for a thing on the floor kneels. Now the test's player
+  kneels (mock head 0.9 m), stands beside the gun on the corpse's narrow side, clear of its box (put inside it, his body
+  shoved the limbs and the gun on them), and the hand is put at its aim from the play space (vr_mock_hand_to_absolute 1),
+  over it first, then onto it.
+- **The aims are found at run time:** on the gun, its handle (the weapon entity's origin, which follows the gun's shape
+  on the dead hand); beyond its reach, the first point on a limb at least 22 cm from the gun's box (OutOfReach). The
+  grip closes as the hand arrives on a limb or a loose gun (before the hand's body shoves it), and with the hand at rest
+  on a dead hand's gun (a hand faster than vr_agrunt_grab_speed goes through an armed monster's weapon untaken; the
+  mock's hand jumps there). The gun let go of is carried over the corpse's middle (glided, let go of at rest): it lies
+  on the torso, not off the arm on the floor.
+- **The preference is exercised:** the hands' touches go in edict order, and the test's gun had a lower number than
+  its grunt, so the gun was asked first and case 4 passed without `gunUnderHand`. The test now holds the free edicts
+  below the last one before spawning the dead grunt (HoldFreeEdicts, freed at the end), so the grunt, its gun and the
+  thrown gun are numbered in that order, as with an older corpse in play. With `gunUnderHand` disabled (a local control
+  build, not committed) case 4 takes the dead forearm (FAIL); with it, `vr_debug_ragdoll 1` prints "on a gun (n, 0.3
+  units from its handle): the gun's grab, not a limb" in cases 4 and 6 and the gun is taken.
+- **vr_agrunt_test 280: 7/0** (the three depth cases, then a limb 22 cm beyond the dead hand's gun: the limb; the dead
+  hand's gun: the gun; a limb beyond the gun lying on the torso: the limb; that gun: the gun).
+- **Frame strips** (scratch/cg4_strip_branch.png, cg4_strip_next.png; test 280's three grunts by the wall, 2 frames each):
+  see the report below.
