@@ -34,6 +34,8 @@
 #include "vr_foveated.hpp"
 #include "vr_stereo.hpp"
 #include "vr_temporal.hpp"
+#include "vr_flatlook.hpp"
+#include "vr_visor.hpp"
 #include "vr_particles.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -1665,6 +1667,17 @@ constexpr const char* ownMotionFs      = "#version 430\n" QVR_OWN_MOTION_BLOCK
 GLuint                ownMotionProgram = 0;     // seat-shared: a GL program
 bool                  ownMotionFailed  = false; // seat-shared: a GL program's build result
 
+// (also at start-up, precompilePrograms: made at its first draw it was a link in play, ROUND26 "allyx")
+void ensureOwnMotionProgram()
+{
+    if (!ownMotionProgram && !ownMotionFailed)
+    {
+        ownMotionProgram = glProgram(ownMotionVs, ownMotionFs, "vr triangles' own motion");
+        ownMotionFailed  = !ownMotionProgram;
+        gfx::ownDeferred(ownMotionProgram, &ownMotionFailed);
+    }
+}
+
 // After a draw with State::prevFromNow: its vertices again, writing their own motion where they were drawn (the same
 // depth: the engine's test, pulled a little towards the eye so the second program's rounding never loses a pixel).
 void drawOwnMotion(za::SizeT count, const glm::mat4& mvp, const State& state)
@@ -1673,12 +1686,7 @@ void drawOwnMotion(za::SizeT count, const glm::mat4& mvp, const State& state)
     {
         return;
     }
-    if (!ownMotionProgram && !ownMotionFailed)
-    {
-        ownMotionProgram = glProgram(ownMotionVs, ownMotionFs, "vr triangles' own motion");
-        ownMotionFailed  = !ownMotionProgram;
-        gfx::ownDeferred(ownMotionProgram, &ownMotionFailed);
-    }
+    ensureOwnMotionProgram();
     if (!ownMotionProgram || !temporal::beginOwnMotion())
     {
         return;
@@ -3273,6 +3281,9 @@ static void submitPrograms() // (precompilePrograms; VR_PrecompileProgramsBegin)
         (void)particleProgramFor(variant); // (vr_debug_particle_waste's twins: when that debug view is first drawn)
     }
     (void)ensureTubeProgram();
+    ensureOwnMotionProgram();
+    flatlook::precompilePrograms();
+    visor::precompilePrograms();
     if (!underMarkProgram && !underFailed)
     {
         underMarkProgram = glProgram(halfCompositeVs, underMarkFs, "vr particles (reverse order, opaque marked)");

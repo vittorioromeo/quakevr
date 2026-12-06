@@ -3098,6 +3098,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     if (!posingOther())
     {
         playersteps::frame(posedSkeleton); // the player's steps on the feet just posed
+        feelTestFrame(s);                  // (flatfeel's test: the body just posed, against this frame's view)
     }
     posed.scale    = k;
     const Bind& bd = bind();

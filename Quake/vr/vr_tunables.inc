@@ -3092,6 +3092,7 @@ QVR_TUNABLE(vr_flat_ads_sway_up, "0.3") // and their up and down sway and the tu
 QVR_TUNABLE(vr_flat_ads_bob, "0.15") // and this share of the walk's bob (0..1); no breathing sighted, so at rest the sights stay exact
 QVR_TUNABLE(vr_flat_bob_fwd, "1") // the drawn body, arms and gun bob forward and back on a walk, in step with it, along the view's forward, pitch included (0..3; 1: 0.6 units each way at a run); 0 none. Separate from vr_flat_bob
 QVR_TUNABLE(vr_flat_ads_bob_fwd, "0.15") // sighted, this share of it (0..1)
+QVR_TUNABLE(vr_flat_bob_look_down, "0.25") // flatfeel: looking straight down, this share of Quake's view bob (cl_bob) stays, less of it the further down (sin^2 of the pitch: the share that moves the eye towards the feet); level unchanged (0..1; 1: as Quake)
 QVR_TUNABLE(vr_flat_holster_bob_h, "0.75") // the hip holsters and the ammo pouch keep this share of the legs' move across (walking: their sway with the thighs, vr_holster_leg_follow / vr_ammo_pouch_leg_follow) and of their stillness in the world as the view bobs (0: they ride the drawn body on the bob, body::drawnGearRide) (0..1; 1: all, as before; 0: none, still on the screen)
 QVR_TUNABLE(vr_flat_holster_bob_v, "0.15") // and this share of it up and down (0..1)
 QVR_TUNABLE(vr_flat_chest_bob_h, "0.75") // the chest holsters keep this share of their stillness in the world across as the view bobs (0: they ride the drawn body on the bob, body::drawnGearRide, still on the screen) (0..1; 1: all, as before)
@@ -3881,5 +3882,6 @@ QVR_TUNABLE(vr_body_motion_spring, "9") // the lean's spring: its stiffness (rad
 QVR_TUNABLE(vr_body_motion_hip_sway, "0.025") // metres the hips shift over the standing foot
 QVR_TUNABLE(vr_body_motion_hip_roll, "5") // degrees the hips roll with the stride (the swinging leg's side drops)
 QVR_TUNABLE(vr_body_motion_bob, "0.015") // metres the hips drop as a foot lands, rising back as the legs pass
+QVR_TUNABLE(vr_body_motion_look_down, "0.25") // flatfeel: the flat-screen body seen from its own eyes looking straight down: this share of the trunk's sideways sway with the stride stays (the hips' shift, the trunk's sway; sin^2 of the pitch, level all of it; third person all of it) (0..1)
 QVR_TUNABLE(vr_body_motion_knee, "0.04") // the legs' bend through the stride: how much longer than straight they reach at a full run (a share)
 QVR_TUNABLE(vr_flat_body_quake_bob, "0") // flatbob: the drawn body rides Quake's walk bob of the view and the forward bob too (0..1; 0: posed off the eye without them, the feet planted and the hips with the gait, the camera and the hands keeping them; 1: the old ride, the hips 6.4 units up and down a step at a run)
