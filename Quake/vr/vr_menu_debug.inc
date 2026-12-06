@@ -571,6 +571,10 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_bendwatch [frames] [radius]: once every physics body within 200 u of you (crates, corpses, "
                   "ragdolls' limbs) lies still, the blade under each is watched for 288 frames: it must hold still (no "
                   "flicker or jitter). Its verdict in the console: steady or JITTER, the most a blade moved in a frame."),
+        command("Grass: Verify Bend Map Bands", "vr_grass_bend_verify")
+            .help("vr_grass_bend_verify [frames]: the next 300 frames' grass bends (the job pool's bands) are also "
+                  "splatted the old way on one thread first and compared texel by texel. Walk or fight in grass; its "
+                  "verdict in the console: PASS, or FAIL and how many texels differed."),
         command("Grass: Light Style Test", "vr_grass_style_test")
             .help("vr_grass_style_test [map]: loads e1m3; every blade must carry its floor's light styles; the style "
                   "most of its grass sits under is set dark, then bright: the grass must follow the floor's light under "
@@ -1244,6 +1248,13 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_startup_times: where the start-up and the last map load spent their time (from the map command to its "
                   "first frame drawn: the stages, then the kinds of work across them), every load's total, and the last "
                   "session's quit (its stages)."),
+        command("Programs Made in Play", "vr_gl_play_compiles")
+            .help("vr_gl_play_compiles: the GL programs compiled since the first map spawned, in the "
+                  "console: each one made in play was a hitch at its first use (none expected); a map load's own are "
+                  "marked."),
+        command("Integrated GPU Check", "vr_igpu_test")
+            .help("vr_igpu_test: the integrated/handheld GPU detection (the lighter first-start settings) tried on known "
+                  "GL_RENDERER names, and its first-start pick on this game's settings (put back after), in the console."),
         infoLine(warmup::statusLine, 0),
         row(opt::vr_cache_warmup),
         row(opt::vr_cache_shipped),

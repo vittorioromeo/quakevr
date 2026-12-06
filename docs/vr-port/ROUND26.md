@@ -28050,3 +28050,200 @@ Tests (merged tree): stereo_targets 12/0, vr_portals_selfview 11/0, teleporter_e
 ragdoll_test pile as expected (pelvis rows), vr_fontstyle_test 98/0. vr_message_test is not in a release build.
 Files: Quake/vr/vr_stereo.cpp/.hpp, vr_portals.cpp/.hpp, vr_main.cpp (prewarm steps), vr_box3d_ragdoll.cpp,
 vr_fontstyle.cpp/.hpp, vr_gadget.cpp, vr_gadget_holo.inc, vr_amb_moss.cpp, vr_text3d.cpp.
+
+## gemrev3: Gemini's review of ad9a4012d4..b730c8cb6, verified and addressed (branch agent/gemrev3, 2026-12-07)
+
+| id | verdict | what | commit |
+| --- | --- | --- | --- |
+| 1.1 | CONFIRMED | `M_UnbindCommand` (menu.c) cleared every device's keys: a 4th keyboard key (Keys menu, tutorial keys wall) wiped the command's gamepad/VR keys. Now takes a device mask; the Keys menu's Delete passes its page's mask too (same bug: Delete on the keyboard page cleared the pad's) | 599082727 |
+| 1.2 | CONFIRMED | a keys-wall row waiting for a key stayed armed when `worldui::frame` returned early (`!usable()`: vr_worldui 0, intermission, no map) and across `readMap` (a new map): Key_Event then gave the next game key to it. Both cancel now | 82405ef3e |
+| 1.3 | CONFIRMED (other fix) | `shoulderjoin::bones` returned 20 with `out` untouched when the body had no/too few bones (stale matrices of another entity). Now `out` is zeroed (the joins collapse, as a plate not worn) and the count stays 20, the same as the matrix-less count query (r_alias.c compares them); the suggested `return 0` would disagree with that query | f788dfda3 |
+| 2 texels | CONFIRMED (latent) | `build()` wrote texel offsets from a stack copy to the hunk header (and the header moves to the cache). Left zero (Hunk_Alloc's); only R_TranslateNewPlayerSkin reads texels, for cl_entities' models. The same pattern is in vr_agarmor.cpp, vr_agarmor_bridge.cpp, vr_ragdoll.cpp, vr_rig2.cpp, vr_beastarmour.cpp: not touched (not this review's files) | f788dfda3 |
+| 2 reach | CONFIRMED | the walk-away cancel used `max(vr_worldui_reach, 64) * 3`, ignoring the panel's `reach` that `point()` honours; now `max(vr_worldui_reach, panel.reach, 64) * 3` | 82405ef3e |
+| 2 worldScreen | CONFIRMED | the world Controller Bindings screen (open list, forced model) survived map changes; `bindsetup::worldReset()` from `readMap` rebuilds it | 82405ef3e |
+| 2 unbound | CONFIRMED | an unbound key >= 200 printed "is unbound" before the waiting row took it; Key_Event skips the message while a row waits (`VR_WorldUiWaiting`) | 82405ef3e |
+| 3.1 | PARTLY | the two slot scans (noteUnder, shoulderBonePoses) are one now (same slot chosen). The per-pass memo of the 20 ring matrices DEFERRED: ~0.8 us a body a call, not measurable, and a correct key needs the body's input matrices compared (a slot's e + frame alone could serve stale bones across seats or a re-pose) | f788dfda3 |
+| 4 pinch | CONFIRMED | dead armpit pinch (pinchMost 0: `Ring::w/k`, the acos block, the squash, `(void)u`) removed; the matrices are bit-identical (the squash was the identity) | f788dfda3 |
+| 4 hurt | CONFIRMED | `SV_TouchHurtLinks` shares `SV_TouchLinks`' loop (`SV_TouchTriggers(ent, hurt_only)`); behaviour exact: hurt_only keeps the classname filter and skips the lying box's top, its free/SOLID_NOT early-out and SV_TouchLinks' VR_TouchLinks stay in the wrappers | 6a27a9a6b |
+| 4 reset | CONFIRMED | "Reset These Keys" loaded default.cfg once per row (8); `bindsetup::resetKeyboardBinds(commands, n)` reads it once (file order wins if two rows' defaults share a key, as exec would) | 82405ef3e |
+| 4 maxPanels | CONFIRMED | readMap's `< maxPanels` was implied by the `worldInstances` cap: a static_assert instead | 82405ef3e |
+
+- Tests: vr_worldui_keys_test 38/0 flat (was 35 checks; +3: Forward's gamepad key kept by the keyboard clear and by
+  Reset, a waiting row cancelled by vr_worldui 0: new step 8), 7/0 VR mock; vr_systems_test 98 pitkill 8/0;
+  vr_model_slot_test 12/0; shoulder joins (scene shoulderjoin, flat third person): old vs new differ in 8 pixels of the
+  body region, two runs of the new build in 13 (run-to-run noise), the arithmetic identical. Release profile
+  (run_test_suite.py --profile full, on f788dfda3 = origin/next 9ee3bcea2 + this): 47 passed, 0 failed (22.5 min, 4 lanes).
+- Files: Quake/menu.c, keys.c, world.c, vr/vr_worldui.cpp, vr_bindsetup.cpp/.hpp, vr_menu.cpp, vr_api_client.h,
+  vr_shoulderjoin.cpp, vr_view_body.cpp.
+## jobpool: moss and grass chunks grown at once on the job pool; the grass bend map splatted in bands (branch agent/jobpool, 2026-12-07)
+
+Follows perf2 (items 3 and 4). His rule: the job pool for anything that gains from parallelism with no complicated
+locking and no indeterminism in gameplay. All three changes are render-only and give the same output as before.
+
+**1. Moss and grass streaming.** The chunks a frame grows whatever the budget (moss: within STREAM_NOW, 384 u, of the
+view after a teleport; grass: the one under the view; both: every chunk in reach at a map's first frame or in the
+tests) are grown on the pool, one chunk per job, each into its own list (`growAtOnce` / `makeChunksAtOnce`, sites "moss
+chunks at once" and "grass chunks at once" in vr_jobs_sites). They are then kept in order on the main thread (cuts put
+back, bounds, the GL buffer), so the strands, the chunks and their order are the same. The rest still grows under the
+budget, one at a time. What made growth unsafe on threads is gone: the unlit-face light used R_LightPoint's global
+`lightcolor` (now `R_LightPointColor` in gl_rlight.c, the same body writing into a given colour, with R_LightPoint as
+its wrapper). The moss test's face list and grass's land-cell count are now parameters.
+fight_ad_tears (LTO, idle machine, A/B with `vr_jobs_parallel 0` in one build): the moss's at-once calls take 1.9 ms
+on average and 3.6 ms at worst, against 12.3 / 41.1 ms on one thread. The window's worst moss stream frame drops from
+9.3 to 4.1 ms. Grass's two at-once calls (the build's first frame, 65 chunks) take 13.0 / 23.7 ms against 22.7 / 26.6:
+one big chunk (~20 ms, also vr_grass_stream_test's slowest) sets the floor (see 3).
+Bench, 3 reps each, base origin/next 9ee3bcea2 against this branch: fight_ad_tears cpu avg 4.01 -> 4.05 (noise), p99
+7.76 -> 7.70, frame max per rep 81.3/23.1/21.8 -> 30.3/17.0/16.9 ms (median 23.1 -> 17.0).
+
+**2. Grass bend map splat (perf2's item 3 design).** The texture's 512 rows are split into 16 bands of 32 rows (two
+tile rows each). Each band's job runs every live shape, in order, over its own rows only, collecting its own list of
+touched texels. `frameSlot` holds the index in the band's list; a texel's row belongs to one band, so there are no
+races. The band then finalizes its texels (writeTexel writes only its rows' texels and dirty bytes; the written count is
+summed per band). resolve's still-circle skipping and the uploads stay serial. A frame whose live shapes' boxes cover
+under 4096 texels runs the same bands on the caller. One band of every row is exactly the old single pass.
+`vr_grass_bend_verify [frames]` (Debug menu, "Grass: Verify Bend Map Bands") runs that reference first on each of the
+next frames, restores the map, then compares the bands' map with it texel by texel: combat_48's fight, 400 frames,
+760,266 texels written, 0 differ: PASS. combat_48 bench: cpu avg 6.76 -> 6.42 ms (-5%), cpu p99 8.32 -> 7.92, frame p99
+8.56 -> 8.00. Frame max per rep 9.5/17.8/10.2 -> 9.2/19.8/9.8: one spike per run, in both builds. mp_bots8 (no grass or
+moss) 2.40 -> 2.49 cpu avg is run noise.
+
+**3. Survey under his rule** (perf2's Tracy captures tears_a and bots8_a, the window after the load, main thread, ms a
+frame; scratch/jobpool_zones.py). Not done here; each would be its own task:
+- A grass chunk grown in parts: one chunk is up to ~20 ms (vr_grass_stream_test's slowest chunk; the floor of the
+  at-once frame above, and the budgeted single chunk the stream test flags as a hitch). Grow its faces on the pool into
+  per-face lists, then concatenate them in face order: the same blades. The room cap (MAX_CHUNK_BLADES) needs a cut-off
+  after the concatenation instead of during the loop. No locking. Expected: the worst grass stream frame / cores.
+  Moss's growChunk is the same (perf2: 1.6-8 ms a chunk).
+- view entities, 0.59 (tears) / 0.28 (bots8): each entity's CPU set-up (lerps, culling) before the draws. This is
+  render-only, but it writes entity_t lerp state and reads shared light caches, so it needs an audit of what each
+  entity writes. Probably 0.3-0.4 ms on tears.
+- vr particles, 0.40 / 0.06: the CPU side of the VR particles. If it is simulation plus vertex building per particle,
+  it can be split into chunks. It must keep the seeded order (particle seeds) so that it stays deterministic, and its
+  dlight and decal spawns must stay in order (collect, then apply serially).
+- setup view, 0.90 (tears, both eyes): view set-up and marking. It shares the renderer's visframe counters; not simple.
+- Not candidates: SV edicts and the QC VM (1.2 + 0.7 on tears: gameplay, order-dependent); the shadow maps, alias draws
+  and text3d shadows (GL, main thread); box3d and particle light (already on the pool).
+- Seen: tears_a's warm-up "SV physics frame end", 1.1 s in one job-pool loop (perf2 noted it), and 114 ms a frame of
+  "Job parallel chunk" on the workers during the window: a background bake still running then (not the frame's).
+
+Tests (this tree, release): vr_moss_test 33/0 (new: after the jump, every chunk dropped, the chunks grown at once each
+as grown alone), vr_grass_style_test 4/0, vr_grass_test 78/6 and vr_grass_stream_test 5/1, the same failures on
+origin/next's exe (the e1m3 bend reads at 0.00 and a 20 ms chunk against the 6 ms limit). vr_grass_bend_verify PASS
+(above). Android native build (libquakevr.so) built. Files: Quake/gl_rlight.c, glquake.h, Quake/vr/vr_amb_moss.cpp,
+vr_grass.cpp, vr_grassbend.cpp/.hpp, vr_menu_debug.inc.
+## AMD handheld (ROG Xbox Ally X, Radeon 890M): start-up log, first-use compiles, iGPU first-start settings (branch agent/allyx, 2026-12-07)
+
+A player on an Ally X (Ryzen AI Z2 Extreme, Radeon 890M iGPU, 1080p 120 Hz, 24 GB shared LPDDR5X) ran beta 9 3d50114d:
+"most graphical glitches were fixed, but the game still runs quite poorly and hitches in a few scenarios". His
+gl_startup.log (AMD driver 26.11.2, GL 4.3 core, windowed 1920x1009, vsync on, bindless off by our AMD workaround, the
+program cache off in beta 9, flat screen) read against this PC's (RTX 4090, next, the cache on; flat and mock VR):
+
+| stretch | Ally X (beta 9) | this PC (next) | what it is |
+|---|---|---|---|
+| window, GL context | 0.26-0.57 s (305 ms) | 136 ms | SDL window, AMD's context creation |
+| shader set 1, 114 programs | 1354 ms, compiled (world/alias links ~17-22 ms each) | 329 ms, all from the program cache | beta 9 had the cache off; next's is on |
+| VR module programs (55) | 156 ms | 28 ms (driver threads) | gfx::glProgram's; compiled at every start, not cached |
+| "monsters' limbs and hulls (VR spawned)" | 1.67 s | 1.40 s | CPU: the limb models, the hull build ("hull: the wait ended, after the brushes" ~1.4 s here): the same work on both |
+| R_NewMap / VR_NewMap | 4.65-6.45 s (1.8 s) | 1.1 s | lightmaps, brush buffers, shafts 280 ms, view models; "world (pdo) decal retro" linked here, 41 ms each (the cache gives them back on next) |
+| signon prewarm -> first flat frame done | 6.84 -> 14.45 s (7.6 s) | 154 ms | nothing logged: no frame ended (the 5 s "alive" line comes from the frame hook and is missing until 14.6 s): the first game frame took ~7.6 s; "vr flat look" is linked at its end |
+| -> 30 frames after the spawn ("first map drawn") | 14.45 -> 27.8 s | 0.25 s | ~25 frames in 13 s, with no frame ending between ~19.6 and 26.25 s: a second multi-second frame |
+
+None of the 7.6 s or the later stall is a compile of ours (every one is logged, and there are none there). The likely
+cause, which needs his numbers to confirm: AMD's GL driver finishing each program for its real pipeline state at its
+first draw (vertex layout, blending, target formats), plus first-use texture uploads and residency with bindless off
+(every world texture bound draw by draw), all landing in the first frames; the same at the first sight of new effects
+would be his "hitches in a few scenarios". A frame-time log / Memory Log of those frames would say CPU or GPU.
+
+**First-use compiles (fixed).** Programs linked after the first map spawned, before: in play "vr flat look", "vr visor
+glass blur", "vr visor layer" (the first flat frame; ~4-6 ms each on his driver) and "vr triangles' own motion" (VR, the
+first TAA/motion draw); in map loads, once a session: "vr permanent decals bake", "vr rope shadow", "vr envmap", and the
+engine's "world (pdo) decal retro" (cached on next). Now the four in-play ones are made at start-up with the other VR
+programs (gfx::precompilePrograms -> flatlook::precompilePrograms, visor::precompilePrograms, ensureOwnMotionProgram).
+After: vrstart, a shot, then e1m1, flat and VR: `vr_gl_play_compiles: 0 in play, 3 in map loads`.
+New: `vr_gl_play_compiles` (Debug > Profiling > Programs Made in Play): every program linked since the first map spawned,
+map loads' marked (cls.signon short of SIGNONS); developer 1 prints each as it happens.
+The program cache on AMD, as far as the code goes: it keys the pack by GL_VENDOR/RENDERER/VERSION (a driver update makes
+a new pack), stores the driver's own binary format enum, checks GL_LINK_STATUS after glProgramBinary and recompiles and
+drops a refused binary, and turns itself off where GL_NUM_PROGRAM_BINARY_FORMATS is 0; AMD's Windows driver offers a
+format, so his second start should take set 1 from binaries (~1.3 s saved). Not covered: the 55 VR module programs
+(156 ms on his machine): small, left.
+
+**What costs on an 890M-class iGPU.** A first start on PC took High (the defaults) on any GPU: 8 shadowed dynamic lights
+and 4 shadowed map lights, AO (dynamic, brush, models), normal maps and parallax, soft particles, water refraction,
+caustics and geometry waves, grass, heat haze, bloom, OIT (its own target and resolve), and the flat visor drawn at twice
+the screen's resolution (vr_flat_visor_ss 2: a ~3840x2018 target at 1080p) with its glass blur. On a GPU that shares
+LPDDR5X with the CPU, every full-screen pass and target is bandwidth: those are the levers. MSAA and TAA are off by
+default. Windowed (his 1920x1009): on Windows a windowed GL swap is composed by DWM (no independent flip): one more
+full-screen copy a frame and DWM's pacing (uneven frames, more latency); fullscreen is better on a handheld.
+
+**Integrated/handheld GPU first start (new).** gfxpresets::firstStartForGpu, from `vr_migrate_config new` (no saved
+config): when GL_RENDERER names an integrated GPU (AMD APUs' Radeon 610M-890M with no digit before the model, "Vega"
+without "RX", the plain "AMD Radeon(TM) Graphics" of the Z1 and Ryzen 7000, the Steam Deck's "Custom GPU 0405/0932" or
+"vangogh"; any Intel but the discrete Arc A/B series and Arc Pro: UHD, HD Graphics, Iris, Xe, Meteor Lake's "Arc(TM)
+Graphics", Lunar Lake's 130V/140V), the Low graphics preset's rows plus vr_flat_render_scale 0.75 (FSR 1 brings it up,
+vr_flat_upscale's default), vr_flat_visor_ss 1 and r_oit 0 are set, each only where the setting is still at its default
+(a value from an autoexec or the command line is kept); a console line says so and that Options > Graphics Presets > High
+gives the defaults. Not on Android (its Standalone preset) and not later starts. Decisions: Strix Halo's 8040S-8060S
+are not counted (integrated, but a desktop card's memory bus); RX laptop GPUs ("RX 7600M") are discrete.
+Test: `vr_igpu_test` (Debug > Profiling > Integrated GPU Check): 23 GL_RENDERER names, then the pick on the game's settings
+from their defaults with one set as a player would (kept), put back after: 31 passed, 0 failed (the 890M's pick: 33
+settings; a 4090's: none).
+
+**To ask the player** (a message to send):
+"Thanks for testing beta 9 on the Ally X! To find what's slow, could you send: (1) whether you played flat-screen or in
+VR, and which graphics preset (Options > Graphics Presets: the line at the top says which); (2) the scenes that hitch:
+the map and what was happening (a new enemy, an explosion, opening a menu, the first seconds of a map); (3) a bug
+report made right after a hitch (Options > Create Bug Report: it gathers the logs into a folder to zip and send; with the
+Memory Log setting on beforehand if you can); (4) the file quakevr/crash/gl_startup.log from a later start; (5) one run
+with GL Safe Mode on (the GL Safe Mode setting, or start the game with -glsafe) and one with Options > Graphics Presets >
+Low, to tell us whether either plays better; and (6) whether it runs better in fullscreen (Alt+Enter) than in a
+window. The next beta also picks lighter settings by itself on a first start on handhelds like yours."
+
+Files: Quake/vr/vr_glsafe.cpp (vr_gl_play_compiles), vr_gfx_gl.cpp, vr_flatlook.cpp/.hpp, vr_visor.cpp/.hpp
+(precompile), vr_gfxpresets.cpp/.hpp, vr_cvars.cpp (first start), vr_menu_debug.inc (two Debug > Profiling rows).
+Tests: vr_igpu_test 31/0; vr_gl_play_compiles 0 in play (flat and VR); vr_multiview_check 108/0; gles_render_test 16/5, the same as on next (its known dark-eye "both drew" and arrays fails, QUEUE 2026-12-04).
+Open: the first frames' seconds on AMD need his frame-time numbers; if it is draw-time compiling, a prewarm draw of each
+program at map load (offscreen, degenerate triangles) is the next step, risky without an AMD GPU to test on.
+## flatfeel: no footsteps in a slide; looking down while walking, less bob towards the feet and less hip wobble (branch agent/flatfeel, 2026-12-07)
+
+His flat-screen notes (2026-12-07): footsteps go on while sliding; looking straight down while walking the camera bobs
+towards the feet and back, and the torso wobbles too much to the sides.
+- **Footsteps in a slide (flat and headset):** the slide (vr_slide.hpp, one for both) moves him fast along the floor and
+  the drawn gait kept stepping under it (its touchdowns are counted by speed, vr_avatar_legs.cpp; the legs not walking is
+  only their pose's share): 4-5 foot sounds a slide, flat and headset alike. Now `playersteps::frame` keeps a touchdown
+  silent while his slide is on (slide::onServer, read under the server's VM) or his drawn body is in the slide's pose
+  (over half: a client of another server, the pose's ease out); QC's old trigger is silent for any sliding player
+  (oldStepSilent, as lying down). The slide's scrape and a landing's sounds unchanged.
+- **The view's bob looking down:** Quake's view bob (V_CalcBob, cl_bob) is straight up and down in the world; looking
+  down that is along the view, the eye coming at the feet and back (6.5 units peak to peak at a run). Keeping it vertical
+  can't help, so it is scaled with the pitch: the floor's picture changes with the eye's move along the view (sin p of
+  it) over its distance (the eye's height over sin p), so the zoom goes as sin^2 p, and the bob is cut by that much:
+  `1 - (1 - vr_flat_bob_look_down) sin^2 p` (default 0.25 straight down; level all of it, looking up as before; a chase
+  view as before). VR_FlatBobScale (vr_flatplay.cpp lookDownBobScale); the body still poses off the unbobbed eye
+  (seatview_t.bob is the scaled bob). Tunables "View Bob Looking Down".
+- **The torso's wobble looking down:** measured from the eye: the pelvis, ~18 units under the eye looking down, moved
+  2.7 units sideways a stride (the chest 0.5): bodylean's hip shift over the standing foot (vr_body_motion_hip_sway
+  0.025 m, ~1.7 units) plus gaitTrunk's sway about the neck (vr_flat_gait_sway 1.5 deg, ~1 unit): 9.9 deg of the view
+  at a run. The lean is ~0 running straight and the counter-turn (hip/chest yaw) moves the hips fore and aft, not
+  sideways. His own flat body seen from his own eyes keeps `1 - (1 - vr_body_motion_look_down) sin^2 p` of those two
+  sideways terms (default 0.25; vr_avatar_motion.cpp lookDownSway, used in leanTrunk and gaitTrunk); third person
+  (vr_flat_tp, chase), other players and the headset body unchanged. Tunables "Motion: Sway Looking Down".
+- **Test:** `vr_flatfeel_test` (new, vr_avatar_feeltest.cpp; Debug > Tests "Flat Walk Feel Test"): flat, vrarena's south
+  run (bodylean's), walk and run looking level, then 85 down; per phase the camera's bob along/across the view off the
+  entity, the drawn torso's sideways span seen from the camera. Run: `run.sh <tree> -ExtraArgs -flatscreenmode -QuitOn
+  "^flatfeel: [0-9]+ passed" -Script "map vrarena; wait30; god; notarget; vr_flatfeel_test; wait30000; toggleconsole;
+  quit"`. Old (both shares 1) 3/3: down run bob along the view 6.53, walk 5.35; pelvis 9.93 / 9.35 deg. New 6/0: level
+  unchanged (across 6.55 run, 5.37 walk; along 0.00; level pelvis 2.70 units), down run bob along 1.67, walk 1.37;
+  pelvis 2.61 / 2.47 deg. Slides: `vr_flatslide_test` gained "no footstep while sliding" (old: 4 heard; new 0, 4
+  touchdowns kept silent) 11/0; `vr_slide_test` the same per full slide (old 4-5 heard in 4 cases; new 0) 44/0.
+  vr_bodylean_test flat 15/0, headset 15/0; flattpbody 33/0; bodytrack_solve 240/0; mp_body 13/0.
+- **Strips:** scratch/flatfeel_pair_down_run.png and _down_walk.png (old over new, 8 frames 4/72 s apart, looking 85
+  down); third person at 60 down old and new pixel-identical (flatfeel_strip_tp_run_*.png). Made by
+  scratch/flatfeel_strips.sh.
+- **Release notes:** docs/vr-port/RELEASE_NOTES_1.2.md (beta 9's Intel section): the start-up line now says only the
+  first start (and the first after an update or a driver change) compiles the shaders; later starts take a second or two.
+- **Files touched that others work in:** vr_avatar_legs.cpp (legs' file): one factor on gaitTrunk's sway line;
+  vr_avatar.cpp: one test hook line after playersteps::frame.
+- **Open:** the drawn gait still counts touchdowns in a slide (the footprints may take them: legs' area); the headset
+  body's sway looking down untouched (not in his note); the drawn hands' forward bob (vr_flat_bob_fwd) still follows the
+  view's pitch (hands only, not the camera).
