@@ -28580,3 +28580,36 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
 - **Look:** start's teleporter views A vs B alike with portals or shadows off; with both on, the gate's view is
   sometimes lit without its shadows for its first moments in A and B alike (timing).
 - **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.
+
+## Quest defaults: torch flicker and lightmap at 36 Hz, per-map scale, no shafts on Quest, sun-volume clip (branch agent/questdefaults, 2026-12-07)
+
+His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2. flickering at 36hz is acceptable",
+"5. Yes", "6. Disable light shaft on quest", "7. Please do it".
+- **Torch flicker and dynamic lightmap at 36 Hz** (Quest): `vr_torch_flicker_rate` (Quest 36, PC 0 = every frame) steps
+  the torches' flicker clock (brightness, reach, sway) at 1/rate s; `vr_gl_world_dlmap_rate` (Quest 36, PC 0) builds the
+  lightmap's dynamic light at most at each new step of the same clock, held between while the same number of lights
+  shine (a light coming on or going out builds at once). `vr_gl_world_dlmap_reuse 1`: a frame with exactly the same
+  lights, lit doors and settings is never built again (exact). `vr_gl_world_dlmap_info` now prints built / reused /
+  held frames, the builds' ms and why each build happened (the hub: light 0, a small hand/sign light, changes every
+  frame, so exact reuse alone never fires there). Hub on PC (`vr_gl_pc_forms 15; vr_standalone_preset 0`, 600 frames,
+  2 interleaved passes): 0.181/0.187 ms a frame at rate 0 -> 0.114/0.100 at 36 (300 built, 300 held). Torches still
+  flicker: frames 38 apart at rate 36 differ on 25.7% of pixels (mean 1.39).
+- **Per-map Quest values**: `vr_dynres_min_hub` (Quest 0.55, PC 0): the hub's floor when below vr_dynres_min;
+  `vr_render_scale_ad_max` (Quest 0.9, PC 0): Render Scale cap in Arcane Dimensions' campaign. Worked out each frame
+  from the map (vr_dynres.cpp MapRule), never written into the player's cvars; the next map has its own. Rows in Scaling
+  (advanced, standalone only); `vr_dynres_rules [rule floor ceiling]` (Debug > Profiling) prints them.
+- **No light shafts on the Quest**: `ambshafts::allowed()` false on Android and `-fakeandroid`: level 0 whatever
+  vr_amb_shafts holds (no preset sets it); its row greyed "Not on the Quest". Motes untouched (their own row).
+- **Sun volume march clipped** (`vr_amb_shafts_clip`, default 1; 0 the old march): the march spans only the box of the
+  lit cells (plus the filter's half cell) at the old sample spacing (fewer samples on a shorter span). Measured (RTX
+  4090 mock, shafts High, GPU timers every frame, A B A B 300-frame windows, "amb sun volume" both eyes): e1m5 0.16 /
+  0.08, e1m6 0.18, ad_tears 0.06 / 0.20, vrfiringrange 0.24 / 0.04: the same with 0 and 1 (within 0.01). The lit box is
+  58% / 10% / 49% / 99.7% of the volume, and the view's rays cross it end to end: the open-sky haze counts as light. The
+  cost is the lit samples (march 32 -> 4 steps takes it to ~0). Look: ad_tears pairs differ by mean 0.35-1.4 / 255
+  (dither and sample offsets), no visible change. Real gains need empty-space skipping inside the box (bricks) or a
+  half-resolution march (proposals in review/perf_1207/questdefaults.md).
+- **Files**: vr_emissive.cpp, vr_dlightmap.cpp, vr_dynres.cpp/.hpp, vr_amb_shafts.cpp/.hpp, vr_amb_sunvol.cpp/.hpp,
+  gl_shaders.h (amb_sunvol), vr_cvars.inc, vr_tunables.inc, menus.
+- **Tests**: `Misc/quakevr/questdefaults_test.sh <agent>` ("questdefaults_test: N passed, M failed"): AD/hub/e1m1/hub
+  rules applied and reverted, PC defaults, shafts level 0 under -fakeandroid: 7/0. vr_amb_shafts_test e1m4 34/0,
+  darkflash_test 2/0.

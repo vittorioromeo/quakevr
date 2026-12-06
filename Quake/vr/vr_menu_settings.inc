@@ -872,6 +872,8 @@ int aaRowsState()
         row(opt::vr_dynres_target).advanced(),
         row(opt::vr_dynres_min),
         row(opt::vr_dynres_min_fight).advanced(),
+        row(opt::vr_dynres_min_hub).advanced().standaloneOnly(), // (questdefaults: the Quest's per-map values)
+        row(opt::vr_render_scale_ad_max).advanced().standaloneOnly(),
         dynresMaxSlider().advanced(),
         byMode(row(opt::vr_upscale), row(opt::vr_flat_upscale)),
         byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness)), // (dlsssharpen: on DLSS's output too)
@@ -946,7 +948,9 @@ int aaRowsState()
         cycle("Light Shafts", vr_amb_shafts, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Visible beams of light in the air under skylights and windows. Medium: also glows round torches and "
                   "flames, cones under spot lights and a haze over lava; High: also round shots and explosions, and "
-                  "farther off. Off on the Quest as shipped. More: Debug > Tunables > Graphics > Ambient."),
+                  "farther off. More: Debug > Tunables > Graphics > Ambient.")
+            // (questdefaults, his call 2026-12-07: "Disable light shaft on quest"; ambshafts::allowed)
+            .unavailableBecause(ambshafts::allowed() ? nullptr : "Not on the Quest: they cost its graphics too much."),
         cycle("Dust Motes", vr_amb_motes, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
             .help("Tiny specks of dust drifting in the light (the shafts, your torch's beam, round lamps), grey ash near "
                   "fire and lava and after explosions. Low, Medium, High: more of them. Off on the Quest as shipped."),

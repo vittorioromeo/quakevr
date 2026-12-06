@@ -8,6 +8,7 @@
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "common.h"
 #include "cvar.h"
+#include "cmd.h"
 #include "console.h"
 #include "keys.h"
 #include "glquake.h"
@@ -19,6 +20,9 @@
 #include "vr_tracy.h"
 #include "tunables/vr_tunables_misc_m.hpp"
 #include "vr_api_fs.h"
+#include "vr_api_content.h"
+#include "client.h"
+#include "vr_ad.hpp"
 #include "q_gltypes.h"
 
 #include "Zancle/Base/Strcmp.hpp"
@@ -114,15 +118,45 @@ void main()
     return be && (vr_dynres.value >= 2.f || ZA_STRCMP(be->name(), "mock") != 0);
 }
 
-[[nodiscard]] float ceilingScale()
+// The per-map rules (questdefaults, his call 2026-12-07 on deepquest P8): the map being played now, as the rules see it.
+[[nodiscard]] dynres::MapRule currentRule()
 {
-    return za::clamp(vr_dynres_max.value < 0.f ? vr_render_scale.value : vr_dynres_max.value, 0.25f, 2.f);
+    if (cls.state != ca_connected || !cl.worldmodel)
+    {
+        return dynres::MapRule::None;
+    }
+    return dynres::ruleFor(cl.mapname, VR_ActiveCampaign() == qvr::ad::campaignIndex);
 }
 
-// The floor outside fights (vr_dynres_min).
+// AD's maps (CPU-bound on the Quest): Render Scale at most vr_render_scale_ad_max (0: no cap). Never written into
+// vr_render_scale: the player's own value, back as it was on the next map.
+[[nodiscard]] float mapCap()
+{
+    const float cap = vr_render_scale_ad_max.value;
+    return cap > 0.f && currentRule() == dynres::MapRule::ArcaneDimensions ? za::max(cap, 0.25f) : 2.f;
+}
+
+[[nodiscard]] float renderScaleSetting()
+{
+    return za::min(za::clamp(vr_render_scale.value, 0.25f, 2.f), mapCap());
+}
+
+[[nodiscard]] float ceilingScale()
+{
+    return za::clamp(za::min(vr_dynres_max.value < 0.f ? vr_render_scale.value : vr_dynres_max.value, mapCap()), 0.25f, 2.f);
+}
+
+// The floor outside fights (vr_dynres_min; in the hub vr_dynres_min_hub when lower: the hub's vista is the Quest's
+// heaviest GPU view, deepquest).
 [[nodiscard]] float normalFloorScale()
 {
-    return za::clamp(vr_dynres_min.value, 0.25f, ceilingScale());
+    float       floor = vr_dynres_min.value;
+    const float hub   = vr_dynres_min_hub.value;
+    if (hub > 0.f && currentRule() == dynres::MapRule::Hub)
+    {
+        floor = za::min(floor, hub);
+    }
+    return za::clamp(floor, 0.25f, ceilingScale());
 }
 
 // The fight floor (vr_dynres_min_fight), when below the normal one; else the normal one.
@@ -213,6 +247,63 @@ int changes()
     return changeCount;
 }
 
+MapRule ruleFor(const char* map, bool adCampaign)
+{
+    if (!map || !map[0])
+    {
+        return MapRule::None;
+    }
+    if (!ZA_STRCMP(map, VR_HubMap()))
+    {
+        return MapRule::Hub;
+    }
+    // (AD's own maps, and the id1 maps played under AD's rules from its start map: its progs, its CPU cost)
+    return adCampaign ? MapRule::ArcaneDimensions : MapRule::None;
+}
+
+RuleState ruleState()
+{
+    return {currentRule(), normalFloorScale(), ceilingScale()};
+}
+
+namespace
+{
+constexpr const char* ruleNames[] = {"none", "hub", "ad"};
+
+// vr_dynres_rules [rule floor ceiling]: the map's rule now; given the expected ones, "vr_dynres_rules: PASS|FAIL ...".
+void rules_f()
+{
+    const RuleState r    = ruleState();
+    const char*     name = ruleNames[static_cast<int>(r.rule)];
+    Con_Printf(
+        "vr_dynres_rules: map %s, rule %s, floor %.2f, ceiling %.2f (vr_dynres_min %g, vr_dynres_min_hub %g, "
+        "vr_render_scale %g, vr_render_scale_ad_max %g)\n",
+        cls.state == ca_connected ? cl.mapname : "(none)",
+        name,
+        static_cast<double>(r.floor),
+        static_cast<double>(r.ceiling),
+        static_cast<double>(vr_dynres_min.value),
+        static_cast<double>(vr_dynres_min_hub.value),
+        static_cast<double>(vr_render_scale.value),
+        static_cast<double>(vr_render_scale_ad_max.value));
+    if (Cmd_Argc() >= 4)
+    {
+        const bool ok = !ZA_STRCMP(name, Cmd_Argv(1)) && za::abs(r.floor - Q_atof(Cmd_Argv(2))) < 1e-3f &&
+                        za::abs(r.ceiling - Q_atof(Cmd_Argv(3))) < 1e-3f;
+        Con_Printf("vr_dynres_rules: %s (expected rule %s, floor %s, ceiling %s)\n",
+                   ok ? "PASS" : "FAIL",
+                   Cmd_Argv(1),
+                   Cmd_Argv(2),
+                   Cmd_Argv(3));
+    }
+}
+} // namespace
+
+void init()
+{
+    Cmd_AddCommand("vr_dynres_rules", rules_f);
+}
+
 int eyeSize(int image, int max, float scale)
 {
     int size = static_cast<int>(za::lround(static_cast<double>(image) * scale));
@@ -225,14 +316,14 @@ int eyeSize(int image, int max, float scale)
 
 float allocationScale()
 {
-    return dynresEnabled() ? ceilingScale() : za::clamp(vr_render_scale.value, 0.25f, 2.f);
+    return dynresEnabled() ? ceilingScale() : renderScaleSetting();
 }
 
 float scale()
 {
     if (!dynresEnabled())
     {
-        return za::max(za::clamp(vr_render_scale.value, 0.25f, 2.f), menuFloor());
+        return za::max(renderScaleSetting(), menuFloor());
     }
     return za::max(bucketScale(za::min(st.bucket, lowestBucket())), menuFloor());
 }

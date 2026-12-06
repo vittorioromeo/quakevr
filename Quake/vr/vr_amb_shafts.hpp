@@ -74,4 +74,9 @@ void drawTranslucent();
 // Debug > Ambient > Light Shafts: its stats lines (0 placed, 1 drawn last frame, 2 memory and cost).
 [[nodiscard]] const char* statsLine(int line);
 
+// Whether light shafts may be drawn here (questdefaults, his call 2026-12-07: "Disable light shaft on quest"): false on
+// Android (and the PC's fake-Android mode, -fakeandroid), whatever vr_amb_shafts holds (a config from a PC, a preset):
+// the level is 0 there, the sun volume never baked; its menu row greyed.
+[[nodiscard]] bool allowed();
+
 } // namespace qvr::ambshafts

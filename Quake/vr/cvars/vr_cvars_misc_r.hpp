@@ -14,6 +14,7 @@ extern cvar_t vr_renderdoc_hide_menu;
 extern cvar_t vr_recording_clean;
 extern cvar_t vr_recording_clean_map;
 extern cvar_t vr_render_scale;
+extern cvar_t vr_render_scale_ad_max;
 extern cvar_t vr_runsetup_big;
 extern cvar_t vr_roomscale_jump;
 extern cvar_t vr_roomscale_jump_threshold;

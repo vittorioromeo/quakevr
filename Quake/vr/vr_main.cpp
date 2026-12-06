@@ -2789,6 +2789,7 @@ extern "C" void VR_Init()
     pushfloat::init(); // vr_push_float_test (vr_pushfloat_test.cpp)
     handreach::init(); // vr_hand_reach_test (vr_handreach_test.cpp)
     ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
+    dynres::init();    // vr_dynres_rules (the per-map rules: questdefaults)
     ambmoss::init();
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();

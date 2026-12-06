@@ -964,6 +964,19 @@ QVR_CVAR(vr_dynres, "1", CVAR_ARCHIVE)            // 0 off, 1 on with a headset,
 QVR_CVAR(vr_dynres_target, "0.85", CVAR_ARCHIVE)  // ... the budget: this share of the headset's display period (0.3-1) for the eyes' GPU time
 QVR_CVAR(vr_dynres_min, "0.6", CVAR_ARCHIVE)      // ... the lowest scale it goes to
 QVR_CVAR(vr_dynres_min_fight, "0", CVAR_ARCHIVE)  // ... below vr_dynres_min, the lowest in a fight: only once the eyes stayed over the budget at vr_dynres_min for vr_dynres_fight_frames; shut again once risen back to vr_dynres_min (0: none; Standalone 72 Hz: 0.55)
+// questdefaults (his call 2026-12-07 on deepquest P8): per-map values on the Quest standalone (0: none, a PC's), worked
+// out each frame from the map played, never written into vr_dynres_min / vr_render_scale (vr_dynres.cpp MapRule).
+#ifdef __ANDROID__
+#define QVR_DYNRES_MIN_HUB_DEFAULT "0.55"
+#define QVR_RENDER_SCALE_AD_MAX_DEFAULT "0.9"
+#else
+#define QVR_DYNRES_MIN_HUB_DEFAULT "0"
+#define QVR_RENDER_SCALE_AD_MAX_DEFAULT "0"
+#endif
+QVR_CVAR(vr_dynres_min_hub, QVR_DYNRES_MIN_HUB_DEFAULT, CVAR_ARCHIVE)           // ... in the hub (vrstart): the lowest scale, when below vr_dynres_min (its vista is the Quest's heaviest view; 0: vr_dynres_min there too)
+QVR_CVAR(vr_render_scale_ad_max, QVR_RENDER_SCALE_AD_MAX_DEFAULT, CVAR_ARCHIVE) // in Arcane Dimensions' maps: Render Scale at most this (they are CPU-bound on the Quest; 0: no cap)
+#undef QVR_DYNRES_MIN_HUB_DEFAULT
+#undef QVR_RENDER_SCALE_AD_MAX_DEFAULT
 QVR_CVAR(vr_dynres_fight_frames, "36", CVAR_ARCHIVE) // ... frames over the budget at vr_dynres_min before vr_dynres_min_fight opens (each frame under takes 4 back)
 QVR_CVAR(vr_dynres_max, "-1", CVAR_ARCHIVE)       // ... the highest (its ceiling); below 0: vr_render_scale
 QVR_CVAR(vr_dynres_log, "0", CVAR_NONE)           // ... 1: a console line at each change (Debug > Profiling); 2: also the scale and the eyes' GPU time twice a second
@@ -2544,6 +2557,18 @@ QVR_CVAR(vr_gl_quake_dlights, "0", CVAR_ARCHIVE)
 // restored texel blocks gathered into a copy of the lightmap and uploaded once per band of 16 rows; 0 one upload per
 // surface, as C5b (the A/B). The same picture.
 QVR_CVAR(vr_gl_world_dlmap_batch, "1", CVAR_NONE)
+QVR_CVAR(vr_gl_world_dlmap_reuse, "1", CVAR_NONE) // (questdefaults) a frame whose lights and lit doors are the same as the last build's is not built again (the texture holds them: exact); 0 built every frame, as before
+// questdefaults (his call 2026-12-07: "flickering at 36hz is acceptable"): with Dynamic Lights in the Lightmap, built
+// at most this many times a second (the steps of vr_torch_flicker_rate's clock), the light held between while the same
+// number of lights shine (one lit or gone: built at once). 0: every frame. 36 on the Quest standalone (the hub's torches
+// and the hands' small lights made it build every frame: 0.65-0.8 ms), none on a PC (no lightmap lights there).
+#ifdef __ANDROID__
+#define QVR_GL_WORLD_DLMAP_RATE_DEFAULT "36"
+#else
+#define QVR_GL_WORLD_DLMAP_RATE_DEFAULT "0"
+#endif
+QVR_CVAR(vr_gl_world_dlmap_rate, QVR_GL_WORLD_DLMAP_RATE_DEFAULT, CVAR_ARCHIVE)
+#undef QVR_GL_WORLD_DLMAP_RATE_DEFAULT
 QVR_CVAR(vr_gl_world_dlmap_reach, "1", CVAR_NONE) // (questopt) a surface's lights whose sphere misses its texels' box are left out of its sums (they add nothing: exact); 0 every light collectWorld paired with it summed, as before
 QVR_CVAR(vr_explosion_debris_light_radius, "48", CVAR_ARCHIVE) // units at world scale 1
 
@@ -2825,6 +2850,17 @@ QVR_CVAR(vr_shock_self_arcs, "1", CVAR_ARCHIVE)      // how many arcs, x
 QVR_CVAR(vr_shock_self_light, "0.6", CVAR_ARCHIVE)   // the flicker of blue light round you while they crackle (0 none .. 1)
 QVR_CVAR(vr_torch_lights, "8", CVAR_ARCHIVE)         // torches and flames flicker a small warm light onto the room: how many at once, the nearest in view (0 off)
 QVR_CVAR(vr_torch_light_scale, "10", CVAR_ARCHIVE)    // their brightness (on top of the baked light)
+// questdefaults (his call 2026-12-07, deepquest P3: "flickering at 36hz is acceptable"): the torches' flicker (their
+// lights' brightness, reach and sway) changes at most this many times a second, held between (0: every frame); the
+// Quest's dynamic lightmap (vr_gl_world_dlmap) built at the same steps (vr_gl_world_dlmap_rate). 36 on the Quest
+// standalone; every frame on a PC (its lights are per pixel: no gain).
+#ifdef __ANDROID__
+#define QVR_TORCH_FLICKER_RATE_DEFAULT "36"
+#else
+#define QVR_TORCH_FLICKER_RATE_DEFAULT "0"
+#endif
+QVR_CVAR(vr_torch_flicker_rate, QVR_TORCH_FLICKER_RATE_DEFAULT, CVAR_ARCHIVE)
+#undef QVR_TORCH_FLICKER_RATE_DEFAULT
 QVR_CVAR(vr_torch_light_shadows, "8", CVAR_ARCHIVE)  // how many of them (the most important: reach over distance, held a while) may cast shadows, taking vr_shadow_dlights' slots (0 none)
 QVR_CVAR(vr_weapon_screen_light, "0.3", CVAR_ARCHIVE)    // the weapons' ammo screens cast a small light in their colour the way they face: strength (0 off)
 QVR_CVAR(vr_screen_glow, "2", CVAR_ARCHIVE)            // the wrist gadget's and the weapons' screens glow softly round their edges: strength (0 off)

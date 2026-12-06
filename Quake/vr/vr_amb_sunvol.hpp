@@ -36,6 +36,7 @@ struct Stats
     glm::vec3 best{0.f};       // the middle of the strongest shaft (its column's most light: Go to a Sun Shaft)
     float     bestLength{0.f}; // units of full light along that column
     int       moteBricks{0};   // the world's MOTE_BRICK cubes with a shaft's light (the motes' places)
+    float litBoxShare{0.f}; // the box round the lit cells (the march's clip, vr_amb_shafts_clip) as a share of the grid
 };
 
 // The dust motes' places (shaftsold): the world's MOTE_BRICK-unit cubes holding a cell of at least MOTE_LIGHT_MIN
