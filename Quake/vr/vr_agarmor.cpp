@@ -136,6 +136,9 @@ struct Wearer
     float hipFrom{plateHipFrom};
     // (its upper arms' plates closed over the top by a dome this high, of their top ring's radius: -1 open; platesOf)
     float shoulderCap{-1.f};
+    // (made clean, vr_agarmor_clean 1: a mesh whose rest pose has its arms on its body (AD's crossbow knight: hands on
+    // its hips, its left forearm across its belly) or whose low-poly skin is jagged; cleanSkins, smoothGrid)
+    bool clean{false};
 };
 // The armed knight and death knight (vr_agknight, vr_agdknight: their swordless models on their authored rigs) wear it
 // too: every piece found on their own rigs' bones and skin weights as the grunt's are; nothing on their backs to cut
@@ -156,7 +159,8 @@ constexpr Wearer wearers[] =
     {{"progs/vrgrunt.mdl", -1e9f},
      // (AD's death guard and crossbow knight as armed knights: their authored rigs, as the knight's; vr_monstermods.cpp)
      {"progs/vrdguard.mdl", -1e9f},
-     {"progs/vrdcrossbow.mdl", -1e9f},
+     // (the crossbow knight's armour made clean: his rest pose's arms on his body; his note, 2026-12-06; ROUND26.md, "xbowarmour")
+     {.model = "progs/vrdcrossbow.mdl", .backCut = -1e9f, .clean = true},
      {"progs/soldier.mdl", -1e9f},
      {.model = "progs/vrenforcer.mdl", .backCut = -10.5f, .hipFrom = -0.5f},
      {.model = "progs/enforcer.mdl", .backCut = -10.5f, .hipFrom = -0.5f},
@@ -524,6 +528,7 @@ struct PieceFrame
     float                     topMost{-1e9f}; // (and no higher than this: Wearer::shoulderTop)
     float                     cut{0.5f}; // (its region: the vertices weighing more than this on its bones; regionCut)
     const za::Vector<za::U8>* over{nullptr}; // (a pauldron: the body's vertices in its region besides; girdleShells)
+    const za::Vector<za::U8>* own{nullptr};  // (a clean limb: its region, the body's vertices of it; limbSkin)
     bool                      ok{false};
     bool ends{false}; // (a humanoid's limb, not the player's: a forearm's and a shin's plates stop short of the wrist and the ankle)
     float ridge{-1.f}; // (fillRadii: -1 plateRidge; plateRidgeLimb on a humanoid's forearms and legs)
@@ -561,6 +566,15 @@ struct PieceFrame
         }
     }
     return Wearer{model, -1e9f};
+}
+
+// Its armour made clean (vr_agarmor_clean; Wearer::clean): a humanoid's limbs on their own skin, its grids smoothed.
+constexpr float cleanLimbLo = 0.75f, cleanLimbHi = 1.3f; // (smoothGrid: a limb's ring's corners within these of its median)
+constexpr float cleanTorsoLo = 0.6f, cleanTorsoHi = 1.4f; // (the cuirass's: a torso is deeper than wide or wider than deep)
+[[nodiscard]] bool cleanOf(const char* model)
+{
+    return !isPlayerBody(model) &&
+           (vr_agarmor_clean.value >= 2.f || (vr_agarmor_clean.value >= 1.f && wearerOf(model).clean));
 }
 
 [[nodiscard]] PieceFrame frameOf(const rig2::Rig& rig, int piece)
@@ -633,6 +647,8 @@ struct PieceFrame
     {
         region += ((f.bones >> static_cast<unsigned>(i)) & 1u) ? w.w[i] : 0.f;
     }
+    // (a clean limb's: its own skin nearest its bone, limbSkin; then the shoulder's shells besides)
+    region = f.own ? (at(*f.own, v) ? 1.f : 0.f) : region;
     region = f.over && at(*f.over, v) ? 1.f : region;
     // (behind the back's cut: out, linear in x so the crossing lands on the cut)
     const float field = za::min(region - f.cut, (at(b.p, v).x - f.backCut) * 0.25f);
@@ -714,6 +730,89 @@ struct PieceFrame
         at(over, v) = at(size, r) > 0 && at(rigid, r) == at(size, r) && glm::distance(m, shoulder) < glm::distance(m, inner)
                           ? 1
                           : 0;
+    }
+}
+
+// A limb's own skin for its rings past its region (fillRadii's and planGrid's whole-skin rays; Wearer::clean): an
+// arm's, the body's triangles every corner of which weighs at least half on that arm (clavicle to hand); a leg's, every
+// triangle but those with a corner weighing half on an arm (the skirt and the hip kept: its top rings meet them). AD's
+// crossbow knight rests with his hands on his hips, his left forearm across his belly: his right forearm's region is a
+// sliver, so its rings took the whole skin and found his torso (radii 7 to 8 round a forearm 3 wide), and his thighs'
+// top rings found his left hand in front of them (shards); his note, 2026-12-06.
+//
+// And its region (`bones`' plates' skin, `region` per body vertex): that skin's vertices nearest the limb's bones of
+// all the rig's. His forearms weigh on two or three bones each: at half, his right forearm's region was a sliver at his
+// hip and, at a third, it took his shoulder's top (8 units off the bone).
+void limbSkin(const Body& b, const rig2::Rig& rig, int piece, za::U32 bones, Body& out, za::Vector<za::U8>& region)
+{
+    out.p = b.p;
+    out.n = b.n;
+    out.w = b.w;
+    out.tris.clear();
+    const bool leg  = piece >= ThighL;
+    const bool left = (piece - PauldronL) % 2 == 0;
+    za::U32    own = 0u, arms = 0u;
+    const auto bitOf = [&](const char* name)
+    {
+        const int i = rig2::boneByName(rig, name);
+        return i >= 0 && i < rig2::maxBones ? 1u << static_cast<unsigned>(i) : 0u;
+    };
+    for (const char* name : {"clavicle_l", "upperarm_l", "forearm_l", "foretwist1_l", "hand_l"})
+    {
+        arms |= bitOf(name);
+        own |= !leg && left ? bitOf(name) : 0u;
+    }
+    for (const char* name : {"clavicle_r", "upperarm_r", "forearm_r", "foretwist1_r", "hand_r", "weapon"})
+    {
+        arms |= bitOf(name);
+        own |= !leg && !left ? bitOf(name) : 0u;
+    }
+    const auto on = [&](int v, za::U32 bones)
+    {
+        float sum = 0.f;
+        for (int i = 0; i < rig2::maxBones; i++)
+        {
+            sum += ((bones >> static_cast<unsigned>(i)) & 1u) ? at(b.w, v).w[i] : 0.f;
+        }
+        return sum;
+    };
+    const int nv = count(b.p);
+    region.clear();
+    region.resize(static_cast<za::SizeT>(nv), za::U8{0});
+    for (int v = 0; v < nv; v++)
+    {
+        const bool mine = leg ? on(v, arms) < 0.5f : on(v, own) >= 0.5f;
+        // (its region: its own skin nearest the limb's bones of all the rig's; the weapon's left out)
+        int   nearest = -1;
+        float best    = 1e9f;
+        for (int i = 0; i < rig.numBones && i < rig2::maxBones && mine; i++)
+        {
+            const rig2::Bone& bone = rig.bones[i];
+            if (!ZA_STRCMP(bone.name, "weapon"))
+            {
+                continue;
+            }
+            const glm::vec3 d = geom::closestOnSegment(at(b.p, v), bone.pivot, bone.end) - at(b.p, v);
+            if (glm::dot(d, d) < best)
+            {
+                best    = glm::dot(d, d);
+                nearest = i;
+            }
+        }
+        at(region, v) = nearest >= 0 && ((bones >> static_cast<unsigned>(nearest)) & 1u) ? 1 : 0;
+    }
+    for (int t = 0; t + 2 < count(b.tris); t += 3)
+    {
+        bool keep = true;
+        for (int k = 0; k < 3; k++)
+        {
+            const int v = at(b.tris, t + k);
+            keep        = keep && (leg ? on(v, arms) < 0.5f : on(v, own) >= 0.5f);
+        }
+        for (int k = 0; k < 3 && keep; k++)
+        {
+            out.tris.pushBack(at(b.tris, t + k));
+        }
     }
 }
 
@@ -1333,8 +1432,86 @@ void planGrid(const Local& L, const PieceFrame& f, int piece, PlateGrid& g)
     {
         smoothAxis(g, reachOf);
     }
+    // (a clean limb, Wearer::clean: its rings' middles on one straight line, the least-squares line through them: a
+    // low-poly elbow's or knee's few vertices put a ring's middle a unit or two aside, the plates round it lopsided)
+    if (f.own && g.rows >= 1)
+    {
+        const int n  = g.rows + 1;
+        float     mi = 0.f, mi2 = 0.f;
+        glm::vec2 mc{0.f}, mic{0.f};
+        for (int i = 0; i < n; i++)
+        {
+            const float x = static_cast<float>(i);
+            mi += x;
+            mi2 += x * x;
+            mc += at(g.axis, i);
+            mic += at(g.axis, i) * x;
+        }
+        const float     k     = 1.f / static_cast<float>(n);
+        const float     var   = mi2 * k - (mi * k) * (mi * k);
+        const glm::vec2 slope = var > 1e-6f ? (mic * k - mc * k * (mi * k)) / var : glm::vec2{0.f};
+        for (int i = 0; i < n; i++)
+        {
+            at(g.axis, i) = mc * k + slope * (static_cast<float>(i) - mi * k);
+        }
+    }
     g.radius.clear();
     g.radius.resize(static_cast<za::SizeT>((g.rows + 1) * g.cols), 0.f);
+}
+
+// A clean wearer's grid smoothed (Wearer::clean; after its radii are fitted and mirrored, before armour.txt's tweaks):
+// each ring's corners kept within a share of its median (a low-poly elbow's or hip's corner 9 units out on a ring of
+// 4), then each corner eased towards its neighbours round the ring and along the piece, so each plate meets the next at
+// about its height (no sharp turns or steps between plates, the gaps between rows closed).
+void smoothGrid(PlateGrid& g, bool torso)
+{
+    if (g.rows < 1 || g.cols < 3)
+    {
+        return;
+    }
+    const int   first = g.yoke > 0.f ? 1 : 0; // (the cuirass's collar ring: closeYoke's, round the neck)
+    const float lo = torso ? cleanTorsoLo : cleanLimbLo, hi = torso ? cleanTorsoHi : cleanLimbHi;
+    for (int ring = first; ring <= g.rows; ring++)
+    {
+        float     sorted[16];
+        const int n = za::min(g.cols, 16);
+        for (int c = 0; c < n; c++)
+        {
+            sorted[c] = g.at2(ring, c);
+            for (int k = c; k > 0 && sorted[k - 1] > sorted[k]; k--)
+            {
+                za::genericSwap(sorted[k - 1], sorted[k]);
+            }
+        }
+        const float median = n % 2 ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) * 0.5f;
+        for (int c = 0; c < g.cols; c++)
+        {
+            g.at2(ring, c) = za::clamp(g.at2(ring, c), median * lo, median * hi);
+        }
+    }
+    za::Vector<float> was;
+    for (int pass = 0; pass < (torso ? 1 : 2); pass++)
+    {
+        was = g.radius;
+        for (int ring = first; ring <= g.rows; ring++)
+        {
+            for (int c = 0; c < g.cols; c++)
+            {
+                const auto r = [&](int rr, int cc) { return at(was, rr * g.cols + ((cc % g.cols) + g.cols) % g.cols); };
+                g.at2(ring, c) = r(ring, c - 1) * 0.25f + r(ring, c) * 0.5f + r(ring, c + 1) * 0.25f;
+            }
+        }
+    }
+    was = g.radius;
+    for (int ring = first; ring <= g.rows; ring++)
+    {
+        const int up = za::max(ring - 1, first), down = za::min(ring + 1, g.rows);
+        for (int c = 0; c < g.cols; c++)
+        {
+            g.at2(ring, c) = at(was, up * g.cols + c) * 0.25f + at(was, ring * g.cols + c) * 0.5f +
+                             at(was, down * g.cols + c) * 0.25f;
+        }
+    }
 }
 
 // How far out the piece's skin is along o + t d: the outermost crossing of its region. False: none.
@@ -3068,8 +3245,12 @@ bool buildShell(qmodel_t* src, Shell& s)
     }
     const auto tweaked = [](const armourdata::Override& o, int field)
     { return (o.has >> static_cast<unsigned>(field)) & 1u; };
-    Local                 locals[NumPieces];
-    PieceFrame            frames[NumPieces];
+    Local      locals[NumPieces];
+    PieceFrame frames[NumPieces];
+    // (made clean, Wearer::clean: each limb's own skin for its rings, limbSkin; the grids smoothed, smoothGrid)
+    const bool            clean = !skeletal && cleanOf(src->name);
+    Body                  limbSkins[NumPieces];
+    za::Vector<za::U8>    owns[NumPieces];
     za::Vector<za::U8>    overs[NumPieces];
     za::Vector<glm::vec3> fringes[NumPieces];
     PlateGrid             grids[NumPieces];
@@ -3111,6 +3292,12 @@ bool buildShell(qmodel_t* src, Shell& s)
         f.cap     = f.ends && (piece == PauldronL || piece == PauldronR) ? wearerOf(src->name).shoulderCap : -1.f;
         f.upper   = piece == PauldronL || piece == PauldronR || piece == ThighL || piece == ThighR;
         f.body    = &s.body;
+        if (clean && f.ok && limbBone[piece])
+        {
+            limbSkin(s.body, *rig, piece, f.bones, limbSkins[piece], owns[piece]);
+            f.body = &limbSkins[piece];
+            f.own  = &owns[piece];
+        }
         if (f.ok && (piece == PauldronL || piece == PauldronR))
         {
             girdleShells(s.body, *rig, rig2::boneByName(*rig, limbBone[piece]), overs[piece]);
@@ -3130,8 +3317,9 @@ bool buildShell(qmodel_t* src, Shell& s)
             {
                 planGrid(L, f, piece, grids[piece]);
             }
-            // (the body's vertices between its region and the next: plateFringe)
-            for (int v = 0; v < count(s.body.p); v++)
+            // (the body's vertices between its region and the next: plateFringe; a clean limb's region its own skin
+            // nearest it, no fringe by weight: his shoulder's top weighs a third on his right forearm)
+            for (int v = 0; v < count(s.body.p) && !f.own; v++)
             {
                 float region = 0.f;
                 for (int i = 0; i < rig2::maxBones; i++)
@@ -3215,6 +3403,10 @@ bool buildShell(qmodel_t* src, Shell& s)
                         : piece == BracerL || piece == ShinL ? 0
                                                              : -1);
         }
+    }
+    for (int piece = 0; piece < NumPieces && clean; piece++)
+    {
+        smoothGrid(grids[piece], piece == Cuirass);
     }
     // (armour.txt's stand-off: every corner further off the skin)
     for (int piece = 0; piece < NumPieces; piece++)
@@ -3502,7 +3694,7 @@ za::Vector<Kind> kinds;
 // (the player's body's: vr_view_body.cpp's entity, made once a frame)
 float playerBridgeBones[bridgeMostVerts * 12]{};
 int   playerBridgeFrame = -1, playerBridgePieces = -1;
-float bridgeKey[5]{};      // (vr_agarmor_folds, _fold_depth, _details, _emblem, _hero as the shells were made with)
+float bridgeKey[6]{}; // (vr_agarmor_folds, _fold_depth, _details, _emblem, _hero, _clean as the shells were made with)
 bool  bridgeKeyed = false; // (bridgeKey set: the first shells made)
 
 // Whether a kind's armour is still the model it found: a campaign switch (Mod_ResetAll) empties the slots of the models
@@ -3823,6 +4015,126 @@ void fitInfo(qmodel_t* src, const Shell& s)
                    static_cast<double>(mirror / static_cast<float>(za::max(n, 1))),
                    rings);
     }
+}
+
+// vr_agarmor_dump <model>: (xbowarmour) the plates' source and what was made, as console lines for a script's pictures
+// (Misc/quakevr/agarmor_dump_view.py): "agd b x y z" the body's welded vertices (its rest pose), "agd t a b c" its
+// triangles, "agd r piece v" a vertex in a piece's region (the skin its plates follow), "agd v piece layer x y z" and
+// "agd f a b c" the shell's vertices and triangles (rest pose), "agd g piece ring col x y z bone weight" each grid
+// corner (where its plates' corners stand) with the bone it weighs most on.
+void dump_f()
+{
+    if (Cmd_Argc() < 2)
+    {
+        Con_Printf("vr_agarmor_dump <model>: the body, its pieces' regions, the grid and the shell as \"agd\" lines\n");
+        return;
+    }
+    qmodel_t*        src = Mod_ForName(Cmd_Argv(1), false);
+    const Shell*     s   = src ? shellFor(src) : nullptr;
+    const rig2::Rig* rig = src ? rigOf(src) : nullptr;
+    if (!s || !rig)
+    {
+        Con_Printf("vr_agarmor_dump: %s: no shell\n", Cmd_Argv(1));
+        return;
+    }
+    const Body& b = s->body;
+    for (int v = 0; v < count(b.p); v++)
+    {
+        const glm::vec3& p = at(b.p, v);
+        Con_Printf("agd b %.3f %.3f %.3f\n", static_cast<double>(p.x), static_cast<double>(p.y), static_cast<double>(p.z));
+        char line[256] = "";
+        for (int i = 0; i < rig2::maxBones; i++) // ("agd w v bone weight ...": its skin weights)
+        {
+            if (at(b.w, v).w[i] > 0.f)
+            {
+                q_strlcat(line, va(" %d %.2f", i, static_cast<double>(at(b.w, v).w[i])), sizeof(line));
+            }
+        }
+        Con_Printf("agd w %d%s\n", v, line);
+    }
+    for (int t = 0; t + 2 < count(b.tris); t += 3)
+    {
+        Con_Printf("agd t %d %d %d\n", at(b.tris, t), at(b.tris, t + 1), at(b.tris, t + 2));
+    }
+    for (int piece = 0; piece < NumPieces; piece++)
+    {
+        PieceFrame f = frameOf(*rig, piece);
+        if (!f.ok)
+        {
+            continue;
+        }
+        f.cut     = regionCut(b.w, f.bones);
+        f.backCut = backCutOf(src->name, piece);
+        za::Vector<za::U8> over, own;
+        Body               skin;
+        if (cleanOf(src->name) && limbBone[piece])
+        {
+            limbSkin(b, *rig, piece, f.bones, skin, own);
+            f.own = &own;
+        }
+        if (piece == PauldronL || piece == PauldronR)
+        {
+            girdleShells(b, *rig, rig2::boneByName(*rig, limbBone[piece]), over);
+            f.over = &over;
+        }
+        for (int v = 0; v < count(b.p); v++)
+        {
+            if (fieldOf(b, v, f) >= 0.f)
+            {
+                Con_Printf("agd r %d %d\n", piece, v);
+            }
+        }
+        const PlateTube& tube = s->tubes[piece];
+        const PlateGrid& g    = tube.grid;
+        for (int ring = 0; ring <= g.rows && g.cols > 0; ring++)
+        {
+            for (int col = 0; col < g.cols; col++)
+            {
+                const glm::vec2 c  = at(g.axis, ring);
+                const float     az = g.azOf(col);
+                const glm::vec3 p  = tube.origin + tube.up * g.hAt(ring) + tube.fwd * c.x + tube.left * c.y +
+                                     (tube.fwd * za::cos(az) + tube.left * za::sin(az)) * (g.at2(ring, col) + plateFit);
+                int             most = 0;
+                float           mw   = 0.f;
+                for (int v = 0; v < count(b.p); v++) // (the nearest body vertex's heaviest bone: a hint)
+                {
+                    if (v == 0 || glm::distance(at(b.p, v), p) < glm::distance(at(b.p, most), p))
+                    {
+                        most = v;
+                    }
+                }
+                int bone = 0;
+                for (int i = 0; i < rig2::maxBones; i++)
+                {
+                    bone = at(b.w, most).w[i] > mw ? i : bone;
+                    mw   = za::max(mw, at(b.w, most).w[i]);
+                }
+                Con_Printf("agd g %d %d %d %.3f %.3f %.3f %d %.2f\n",
+                           piece,
+                           ring,
+                           col,
+                           static_cast<double>(p.x),
+                           static_cast<double>(p.y),
+                           static_cast<double>(p.z),
+                           bone,
+                           static_cast<double>(mw));
+            }
+        }
+    }
+    for (const Vert& v : s->verts)
+    {
+        Con_Printf("agd v %d %d %.3f %.3f %.3f\n",
+                   v.piece,
+                   v.layer,
+                   static_cast<double>(v.p.x),
+                   static_cast<double>(v.p.y),
+                   static_cast<double>(v.p.z));
+    }
+    for (int t = 0; t + 2 < count(s->tris); t += 3)
+    {
+        Con_Printf("agd f %d %d %d\n", at(s->tris, t), at(s->tris, t + 1), at(s->tris, t + 2));
+    }
+    Con_Printf("agd end %s\n", src->name);
 }
 
 void info_f()
@@ -4348,11 +4660,12 @@ void relink()
         sd.count      = 0;
     }
     // (the joints' leather's settings changed: every shell made again, as vr_agarmor_rebuild)
-    const float key[5] = {vr_agarmor_folds.value,
+    const float key[6] = {vr_agarmor_folds.value,
                           vr_agarmor_fold_depth.value,
                           vr_agarmor_details.value,
                           vr_agarmor_emblem.value,
-                          vr_agarmor_hero.value};
+                          vr_agarmor_hero.value,
+                          vr_agarmor_clean.value};
     if (!bridgeKeyed || ZA_MEMCMP(key, bridgeKey, sizeof(key)) != 0)
     {
         const bool first = !bridgeKeyed;
@@ -6913,6 +7226,7 @@ void init()
     beastarmour::init(); // (the beasts' armour: vr_beastarmour_info)
     Cmd_AddCommand("vr_agarmor_split_check", splitCheck_f);
     Cmd_AddCommand("vr_agarmor_info", info_f);
+    Cmd_AddCommand("vr_agarmor_dump", dump_f);
     Cmd_AddCommand("vr_player_plates_info", view::platesInfo_f);
     Cmd_AddCommand("vr_player_plates_model_check", view::platesModelCheck_f);
     Cmd_AddCommand("vr_body_light_check", view::bodyLightCheck_f);

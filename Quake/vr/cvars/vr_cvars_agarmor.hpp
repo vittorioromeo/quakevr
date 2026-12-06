@@ -20,6 +20,7 @@ extern cvar_t vr_agarmor_helmet_thick;
 extern cvar_t vr_agarmor_smooth;
 extern cvar_t vr_agarmor_seed;
 extern cvar_t vr_agarmor_subdiv;
+extern cvar_t vr_agarmor_clean;
 extern cvar_t vr_agarmor_details;
 extern cvar_t vr_agarmor_hero;
 extern cvar_t vr_agarmor_emblem;
