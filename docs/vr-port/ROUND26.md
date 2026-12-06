@@ -29855,3 +29855,32 @@ same. A correct miss: a cache from another release's data.
   version" for hulls, "made from other data" for the light grid; e1m1 cold: no line. vr_startup_times_check 4/0 on each.
 - Not done: the workers' Quest data syncs could push a matching shipped cache (make_shipped_cache.py --git-root) along
   with the data, so his headset's hub isn't cold after every sync (kit side).
+
+## corpsegun9: test 280's grips as a player's, mode 0 kept 4/0; `vr_knockdown_gun_level 1` still not passing, default 0 (branch agent/corpsegun8, 2026-12-06, NOT DONE for 1)
+
+His "one more try" at mode 1. corpsegun8's rework (e2d5d243ac) finished on next's fistcontact fix; the default stays 0.
+- **Test 280 now** (vr_corpsegun_test.cpp): the corpsegun8 aims from above (limb tops, the gun's highest exposed
+  point, the fist's lowest sphere on it), plus: the grip closes on the way down as soon as the hand meets what it reaches
+  for (a limb in the hand's ragdollReach; the fist on the gun, held::fistContact gap <= 0; or the loose gun against
+  the hand, restsOnHand: the take's own against-hand path); glides at the hand's speed whatever their length (a press's
+  half unit glided over 0.4 s moved under the "stopped" threshold and was read as the hand stopping 0.9 cm off the
+  gun); a gun aim puts the fist kPressIn (0.5 u) into it, and PressFist presses when the fist rests off it at all
+  (fistcontact's 0.25 u tolerance left a fist 0.1 cm off, untaken: a loose gun away from its handle has no slack),
+  for the dead hand's gun too; limb aims searched from the corpse's middle out (the torso first: a forearm the fist
+  pushed away before the hand's point got there gave mode 0 seed 1 "nothing taken"); a dead hand's gun with its
+  handle covered aims at its exposed part up to 20 u along it. The take is unchanged; the 15 cm check (case 5) kept.
+- **Mode 0:** seeds 1-5 4/0 each, twice (as next's own version). 281 1/0, 279 3/0.
+- **Mode 1:** never all 5 seeds. Before the press-in (commit e74872383d) s1, s3-s5 4/0 and s2 failing, but mode 0 then
+  3/5; with the final code (mode 0 5/5) only s3 4/0 in one run. Causes left:
+  - the corpse lies on its gun (seed 2, often 5: the corpse's origin 10 u higher than the other seeds', on the gun):
+    1 column of 81 within 20 u of the handle reaches the gun's surface from above, the rest under a limb; the hand
+    stops 5 cm off it on the dead forearm and takes the limb or nothing. With 0 the gun sinks into the floor under
+    the corpse and its box stays reachable. Not a take problem: such a gun isn't grippable from above in play either
+    (a player would have to pull the corpse off it first);
+  - now and then (seed 4 one run in four) the loose gun on the corpse starts sliding as case 6 begins and keeps going
+    (about 1.5 u a frame for 60 frames) while the hand chases it out of the kneeling player's reach.
+  - case 4's drop still slides off the flat corpse onto the floor in some seeds (s1); a gun lying flat on the floor
+    (z 1) is thinner than the fist gets over the floor: the hand stops 6 cm off its surface, and away from the handle
+    a loose gun has no slack (vr_weapon_grab_slack 0), so nothing is taken. In play only its handle takes it then.
+  Respawning the grunt until its gun is uncovered would pass the test but only hide the first cause, so not done.
+- Not run: the same-way agrunt/ragdoll batch and the in-play kills (step 2/4: only with default 1).
