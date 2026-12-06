@@ -28071,6 +28071,7 @@ vr_fontstyle.cpp/.hpp, vr_gadget.cpp, vr_gadget_holo.inc, vr_amb_moss.cpp, vr_te
 - Tests: vr_worldui_keys_test 38/0 flat (was 35 checks; +3: Forward's gamepad key kept by the keyboard clear and by
   Reset, a waiting row cancelled by vr_worldui 0: new step 8), 7/0 VR mock; vr_systems_test 98 pitkill 8/0;
   vr_model_slot_test 12/0; shoulder joins (scene shoulderjoin, flat third person): old vs new differ in 8 pixels of the
-  body region, two runs of the new build in 13 (run-to-run noise), the arithmetic identical. Release profile: see below.
+  body region, two runs of the new build in 13 (run-to-run noise), the arithmetic identical. Release profile
+  (run_test_suite.py --profile full, on f788dfda3 = origin/next 9ee3bcea2 + this): 47 passed, 0 failed (22.5 min, 4 lanes).
 - Files: Quake/menu.c, keys.c, world.c, vr/vr_worldui.cpp, vr_bindsetup.cpp/.hpp, vr_menu.cpp, vr_api_client.h,
   vr_shoulderjoin.cpp, vr_view_body.cpp.
