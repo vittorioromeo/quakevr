@@ -29191,9 +29191,9 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
 ## texupload: a texture's levels into one immutable storage, then filled in (branch agent/texupload, 2026-12-07)
 
 His approval U1 (perf_1207/diskcache.md, after skinmips: e1m1's uploads ~22.5 ms of the mips' line). Same texels, same
-sampling; on by default.
+sampling; on by default on PC, 0 on the Quest (`#ifdef __ANDROID__`) until measured there (the headset A/B waits for his OK).
 
-- **What it does**: `vr_tex_upload` (default 1; Debug > Profiling and Memory "Texture Upload Way": Each Level / Storage
+- **What it does**: `vr_tex_upload` (default 1 on PC, 0 on the Quest; Debug > Profiling and Memory "Texture Upload Way": Each Level / Storage
   / Storage + Buffer). TexMgr_Upload32's 2D textures (uncompressed: GL_RGB/GL_RGBA as GL_RGB8/GL_RGBA8, GL_RG8, the
   Quest's GL_RGBA8) get one `glTexStorage2D` (the whole chain, or 1 level unmipmapped) and a `glTexSubImage2D` a level,
   instead of a `glTexImage2D` a level (each could make the driver reallocate the texture). 2 also copies the levels

@@ -14623,10 +14623,11 @@ QVR_CYCLE(vr_tex_mips_jobs,
 QVR_CYCLE(vr_tex_upload,
           "Texture Upload Way",
           "How a texture's levels reach the graphics driver as it loads: Each Level (the old way: one call a level, the "
-          "driver may resize the texture each time); Storage (the default: the whole chain made at once, then each "
-          "level filled in; a PC's E1M1 loads its skins about 20 ms faster); "
+          "driver may resize the texture each time); Storage (the whole chain made at once, then each level filled in; "
+          "a PC's E1M1 loads its skins about 20 ms faster); "
           "Storage + Buffer (as Storage, the levels copied into one buffer and sent together). The same pixels and "
-          "filtering either way (Texture Upload Check); the next map load shows the difference (vr_tex_upload).",
+          "filtering either way (Texture Upload Check); the next map load shows the difference. Storage on PC, Each "
+          "Level on the Quest until measured there (vr_tex_upload: 1 on PC, 0 on the Quest).",
           {0.f, "Each Level"},
           {1.f, "Storage"},
           {2.f, "Storage + Buffer"})
