@@ -35,6 +35,7 @@
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_slidesound.hpp"
+#include "vr_playersteps.hpp"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_units.hpp"
@@ -323,6 +324,8 @@ struct VrTest
     bool           posed{false};
     int            startsWas{0};
     int            soundsWas{0}; // the slide sound's starts before
+    unsigned       stepsWas{0u}; // flatfeel: the footsteps heard as the slide started (none while it lasts)
+    int            slidSilentWas{0};
     float          startSpeed{0.f};
     float          peak{0.f};
     double         slideAt{-1.0};
@@ -520,7 +523,9 @@ void testFrame()
             t.peak    = za::max(t.peak, speed);
             if (s.on && t.slideAt < 0.0)
             {
-                t.slideAt = now;
+                t.slideAt       = now;
+                t.stepsWas      = playersteps::heard();
+                t.slidSilentWas = playersteps::slidSilent();
                 if (c.look != 0.f)
                 {
                     char cmd[96];
@@ -654,6 +659,14 @@ void testFrame()
                 check(t.crouchedAll, line);
                 q_snprintf(line, sizeof(line), "%s: its scrape started once (%d)", c.name, slidesound::starts() - t.soundsWas);
                 check(slidesound::starts() == t.soundsWas + 1, line);
+                // flatfeel: no footstep through the slide (his note 2026-12-07); the drawn gait's touchdowns kept silent.
+                q_snprintf(line,
+                           sizeof(line),
+                           "%s: no footstep while sliding: %u heard (%d touchdowns kept silent)",
+                           c.name,
+                           playersteps::heard() - t.stepsWas,
+                           playersteps::slidSilent() - t.slidSilentWas);
+                check(playersteps::heard() == t.stepsWas, line);
                 stick("main", 0.f, 0.f);
                 t.slideEndAt = now;
                 next(3);

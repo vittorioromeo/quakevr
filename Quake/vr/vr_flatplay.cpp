@@ -572,6 +572,19 @@ constexpr float breathSide = 0.1f;
 {
     return 1.f - (1.f - za::clamp(vr_flat_slide_bob.value, 0.f, 1.f)) * flatmove::slideShare();
 }
+
+// flatfeel (his note 2026-12-07: "While moving forward and looking straight down ... the camera seems to bob a bit too
+// much (it bobs towards the feet and back)"): Quake's view bob is straight up and down in the world; looking down, that
+// is along the view, the eye coming at the feet and back (the floor's picture growing and shrinking). Its share along
+// the view is the pitch's sine, and the floor's picture changes with the eye's move over its distance (the eye's height
+// over the sine): the zoom goes as sin^2 of the pitch. So looking down the bob is cut by that much, to
+// vr_flat_bob_look_down of it straight down; level, all of it (Quake's); looking up, as before.
+[[nodiscard]] float lookDownBobScale()
+{
+    const float pitch = za::clamp(cl.viewangles[PITCH], 0.f, 90.f);
+    const float s     = za::sin(glm::radians(pitch));
+    return 1.f - (1.f - za::clamp(vr_flat_bob_look_down.value, 0.f, 1.f)) * s * s;
+}
 constexpr float breathPitch = 0.15f;
 
 // The camera the hands are kept on: the drawn view, unless it is somewhere else (the chase camera, the ragdoll tool's
@@ -8142,10 +8155,15 @@ void poseBot(const BotPoseIn& in, BotPoseOut& out)
 // set here and drawnOffset keeps the drawn hands on it, so the crosshair moves with the eye and the gun stays on the
 // crosshair. His own origin, his collision box and the crouch's box are not touched (vr_hull.cpp, vr_server.cpp measure
 // them from where he stands). Outside the mode, and in a chase view, the view is left exactly as it was.
-// V_CalcRefdef: Quake's view bob (cl_bob) times this: sliding, vr_flat_slide_bob of it (slideBobScale); 1 outside the mode.
+// V_CalcRefdef: Quake's view bob (cl_bob) times this: sliding, vr_flat_slide_bob of it (slideBobScale); looking down in
+// his own eyes, less (lookDownBobScale; a chase view as before); 1 outside the mode.
 extern "C" float VR_FlatBobScale()
 {
-    return qvr::flatplay::active() ? qvr::flatplay::slideBobScale() : 1.f;
+    if (!qvr::flatplay::active())
+    {
+        return 1.f;
+    }
+    return qvr::flatplay::slideBobScale() * (chase_active.value ? 1.f : qvr::flatplay::lookDownBobScale());
 }
 
 extern "C" void VR_FlatViewDrop(float* vieworg, const float* viewangles)

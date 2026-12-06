@@ -344,7 +344,7 @@ void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
     const float hipYaw   = -glm::radians(za::clamp(vr_flat_gait_hip_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
     const float chestYaw = glm::radians(za::clamp(vr_flat_gait_chest_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
     // Over the standing foot (the left on the ground for the phase's first half): to its side, about the neck's top.
-    const float sway = glm::radians(za::clamp(vr_flat_gait_sway.value, 0.f, 15.f)) * s1 * k;
+    const float sway = glm::radians(za::clamp(vr_flat_gait_sway.value, 0.f, 15.f)) * s1 * k * lookDownSway(); // (flatfeel)
     // Lowest as a foot lands (both feet down: the phase's 0 and pi), highest as they pass. (flatbob: with vr_body_motion,
     // down from where it stands, never up, as its hips' own stride: risen as the legs passed, the standing leg went
     // straight under it -- the flat knees locked at a run, 0.3 deg -- the same span, all of it below.)
