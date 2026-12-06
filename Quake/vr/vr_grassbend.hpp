@@ -71,6 +71,9 @@ void frameEnd();
 
 void clear();   // everything springs up at once (a new map, interaction turned off)
 void release(); // the texture and the CPU copy freed (grass off)
+// vr_grass_bend_verify [frames] (jobpool): the next frames' splats also done as the single pass on one thread first and
+// the bands' map compared with it, texel by texel; "vr_grass_bend_verify: ... PASS|FAIL" after the last.
+void verify(int frames);
 
 [[nodiscard]] unsigned texture(); // GLuint, 0 if none
 [[nodiscard]] bool     live();

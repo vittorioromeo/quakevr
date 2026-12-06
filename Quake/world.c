@@ -402,7 +402,9 @@ which could potentially corrupt the list while it's being iterated.
 Based on code from Spike.
 ====================
 */
-void SV_TouchLinks (edict_t *ent)
+// QVR (gemrev3 4): SV_TouchLinks' loop, shared with SV_TouchHurtLinks: hurt_only, only the trigger_hurt brushes and no
+// lying box's top (was its own copy of the loop)
+static void SV_TouchTriggers (edict_t *ent, qboolean hurt_only)
 {
 	edict_t		**list;
 	edict_t		*touch;
@@ -410,10 +412,7 @@ void SV_TouchLinks (edict_t *ent)
 	int		i, listcount;
 	int		mark;
 
-	// QVR BEGIN: hands and touchable non-triggers
-	if (VR_TouchLinks (ent)) // QVR: hands and touchable non-triggers
-		return;
-
+	// QVR BEGIN
 	mark = Temp_Mark (); // QVR: the temporary stack, not the hunk (zone.h)
 	list = (edict_t **) Temp_Alloc (qcvm->num_edicts*sizeof(edict_t *));
 	// QVR END
@@ -432,6 +431,8 @@ void SV_TouchLinks (edict_t *ent)
 			continue;
 		if (!touch->v.touch || touch->v.solid != SOLID_TRIGGER)
 			continue;
+		if (hurt_only && strcmp (PR_GetString (touch->v.classname), "trigger_hurt")) // QVR (fixes1206)
+			continue;
 		if (ent->v.absmin[0] > touch->v.absmax[0]
 		|| ent->v.absmin[1] > touch->v.absmax[1]
 		|| ent->v.absmin[2] > touch->v.absmax[2]
@@ -439,7 +440,7 @@ void SV_TouchLinks (edict_t *ent)
 		|| ent->v.absmax[1] < touch->v.absmin[1]
 		|| ent->v.absmax[2] < touch->v.absmin[2] )
 			continue;
-		if (VR_HullTouchTop (ent) < touch->v.absmin[2]) // QVR: lying down, the lying box's top (vr_prone)
+		if (!hurt_only && VR_HullTouchTop (ent) < touch->v.absmin[2]) // QVR: lying down, the lying box's top (vr_prone)
 			continue;
 		old_self = pr_global_struct->self;
 		old_other = pr_global_struct->other;
@@ -457,6 +458,13 @@ void SV_TouchLinks (edict_t *ent)
 	Temp_FreeToMark (mark);
 }
 
+void SV_TouchLinks (edict_t *ent)
+{
+	if (VR_TouchLinks (ent)) // QVR: hands and touchable non-triggers
+		return;
+	SV_TouchTriggers (ent, false); // QVR (gemrev3 4): the loop shared with SV_TouchHurtLinks
+}
+
 // QVR BEGIN: SV_TouchHurtLinks (fixes1206)
 /*
 ====================
@@ -469,44 +477,9 @@ a push would move it out from under its ragdoll), but a deadly pit's still kills
 */
 void SV_TouchHurtLinks (edict_t *ent)
 {
-	edict_t		**list;
-	edict_t		*touch;
-	int		old_self, old_other;
-	int		i, listcount;
-	int		mark;
-
 	if (ent->free || ent->v.solid == SOLID_NOT)
 		return;
-	mark = Temp_Mark ();
-	list = (edict_t **) Temp_Alloc (qcvm->num_edicts*sizeof(edict_t *));
-	listcount = 0;
-	SV_AreaTriggerEdicts (ent, sv_areanodes, list, &listcount, qcvm->num_edicts);
-	for (i = 0; i < listcount; i++)
-	{
-		touch = list[i];
-		if (ent->free)
-			break;
-		if (touch == ent || touch->free || !touch->v.touch || touch->v.solid != SOLID_TRIGGER)
-			continue;
-		if (strcmp (PR_GetString (touch->v.classname), "trigger_hurt"))
-			continue;
-		if (ent->v.absmin[0] > touch->v.absmax[0]
-		|| ent->v.absmin[1] > touch->v.absmax[1]
-		|| ent->v.absmin[2] > touch->v.absmax[2]
-		|| ent->v.absmax[0] < touch->v.absmin[0]
-		|| ent->v.absmax[1] < touch->v.absmin[1]
-		|| ent->v.absmax[2] < touch->v.absmin[2] )
-			continue;
-		old_self = pr_global_struct->self;
-		old_other = pr_global_struct->other;
-		pr_global_struct->self = EDICT_TO_PROG(touch);
-		pr_global_struct->other = EDICT_TO_PROG(ent);
-		pr_global_struct->time = qcvm->time;
-		PR_ExecuteProgram (touch->v.touch);
-		pr_global_struct->self = old_self;
-		pr_global_struct->other = old_other;
-	}
-	Temp_FreeToMark (mark);
+	SV_TouchTriggers (ent, true); // (gemrev3 4: was its own copy of SV_TouchLinks' loop)
 }
 // QVR END
 
