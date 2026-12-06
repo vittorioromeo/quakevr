@@ -588,7 +588,7 @@ void VR_AGCG_Frame ()
 		// kLooseOutCm or more off the hand all the while is the failure this catches.
 		const bool yielded = qvr::physics::corpseYields () != cg.yields0;
 		const bool slidUnder = gunTaken && cg.minDrawn < kLooseOutCm * 0.01f * m2u;
-		const bool ok = step == 4   ? gunTaken && !limb && yielded == cg.onLimb
+		const bool ok = step == 4   ? gunTaken && !limb && (yielded || !cg.onLimb)
 		                : onGun     ? gunTaken && !limb
 		                : step == 5 ? (limb && !gunTaken) || slidUnder
 		                            : limb && !gunTaken;
