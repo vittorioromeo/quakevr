@@ -30125,6 +30125,65 @@ pattern above for each per-entity cache):
   thread takes at most the GL share (1.7-3.7) less recording and ~200 glGets a frame, over ~4,170 GL call sites.
 - Recommendation: A, after qeyeprof's E1 (decal table ring) and E3 (parallel alias prep); A's stages S0 (choke-point
   audit back) and S1 (`vr_server_thread 2`, the threaded order on one thread: the +1 frame world latency to try first).
+## aliaspool2: the models' transform runs ahead on the job pool too (S2 of qeyeprof's E3; measured on the Quest: slower, off) (branch agent/aliaspool2, 2026-12-07)
+
+Stage S2 of "aliaspool" above: what of each model's transform and cull can run ahead on the job pool, in the same
+run-ahead as S1 (`VR_AliasPrepBegin`'s parallelFor), taken on use on the main thread.
+- **What runs ahead** (`R_AliasTransformAhead`, r_alias.c, on a job thread): Quake's part of the transform, the part
+  that reads and writes only the entity: `R_SetupAliasFrameCore` (R_SetupAliasFrame without its VR pose hooks),
+  `R_SetupEntityTransformOn` (R_SetupEntityTransform on a state `e` with the entity's address `id` for its two address
+  checks) and `R_EntityMatrix`, on a **copy** of the entity made at Begin (`before`; the copy written: `after`), with
+  the lerp and the matrix into the model's slot (vr_aliasprep.cpp `TransformAhead`). Not for the view model, a frame it
+  would warn of, a model not loaded (`Cache_Peek`), nor while the drawn moves or the lift are logged
+  (`R_AliasTransformAheadOn`, main thread).
+- **The take** (`VR_AliasTransformTake`, called at R_AliasTransform's start): only when the model is the one set up now
+  (aliasprep's slot) and the entity is still **byte for byte** `before`; then `*e = after`, the lerp and the matrix are
+  the slot's, and the main thread runs the rest as before: the pose hooks (`R_SetupAliasFrameHooks`: VR_AnimSmoothPinned,
+  VR_AliasPoseOverride, VR_NailSlidePose: they find the entity by its address and write only the poses; the move part
+  writes only origin/angles), the blend fix, VR_DrawnLerpSample, VR_AliasPreTransform/PostTransform's hooks (hit-react,
+  flame wobble, brain jiggle, ragdolls, armour: they write, so serial). Identity: the same functions on the same bytes
+  (cl.time, the cvars and the model fixed during the list); a model never reaching its transform (eye cache, frame
+  cache, the shadow pass's shared set-up, culled earlier) leaves its slot untaken. `lerpdata_t` moved to vr_api_render.h.
+- **Cull: not moved.** PC fight48 `vr_profile_detail 4`: "cull test" (the plain box test) is under the 0.02 ms print
+  floor; the cost is the posed models' "cull box" (0.09) and "cull poses" (0.04): both need `VR_AliasBonePoses`'s
+  chain of hooks (armour, shoulder joins, plates, hands, remote avatars, ragdolls, rig2) and the matrix after
+  VR_AliasPreTransform's writing hooks, neither safe on a worker without its own audit (S3-like). The second eye takes
+  its transforms and posed boxes from the first (vr_alias_eye_cache): what is left there is the same hook chain.
+- **A finding**: in the first eye most casters' transforms are not done there at all but taken from the shadow pass
+  (vr_shadow_setup_share): e1m1 all of them (25,354 / 300 frames, 0 in the eye), AD 76%, fight48 37%. The real first
+  transform of a caster is in R_DrawAliasModelsDepth's per-light lists, which no run-ahead covers.
+- **Check**: `vr_alias_jobs 2` now also compares the transform (state, lerp after the hooks, matrix):
+  **0 differ** in fight48 VR (58,558 transforms; light dir 64,559, grid 63,659), ad_sepulcher (42,659), e1m1 (0: all
+  from the shadow pass), fight48 single-pass (81,587), fight48 flat third person `-flatscreenmode`, `chase_active 1`
+  (67,134). Scripts: tree gemrev_rope_next `scratch/ap2/` (checks.py, pcrun.py, parse_pc.py, parse_q.py), `scratch/ap2q/`.
+- **PC** (ThinLTO, exclusive, fight48, `vr_profile_detail 1`, 0/1 interleaved x3, medians): eye L alias 0.70 -> 0.72 ms,
+  eye R 0.23 -> 0.23, CPU busy 15.48 -> 16.81 (GPU-bound full-res mock eyes: noise). Neutral at best.
+- **Quest** (Quest 3, release APK of 0ee67b11a, his cfg, `-noconfigwrite -unattended`, posed as qeyeprof, detail 1, three
+  launches with the scenes rotated, per scene 4 blocks 0/1/1/0 or 1/0/0/1; medians of 6 blocks, then on-off per launch):
+  | scene | eye L alias off -> on | on-off per launch | CPU busy off -> on | on-off per launch |
+  |---|---|---|---|---|
+  | hub | 1.15 -> 1.39 | +0.38 / +0.22 / +0.24 | 8.28 -> 8.56 | +0.35 / +0.21 / +0.34 |
+  | ad_sepulcher | 1.75 -> 2.16 | +0.44 / +0.42 / +0.43 | 14.27 -> 14.65 | +0.39 / +0.40 / +0.45 |
+  | fight48 | 3.50 -> 3.79 | +0.23 / +0.20 / +0.33 | 22.18 -> 30.90 * | +6.01 / +0.38 / +7.07 * |
+  \* fight48 drifts within a launch (monsters fight and die); its alias numbers are the steadier ones. The second eye
+  (nothing run ahead) is unchanged (+0.00 hub/AD). On the Quest the run-ahead (S1 + S2 on one parallelFor) **costs the
+  main thread 0.2-0.45 ms a frame** in the first eye: waking the pool, the join (the main thread waits for the slowest
+  chunk) and two ~300-byte entity copies a model are more than the ~0.1-0.2 ms of serial work it takes away.
+  Headset afterwards: his APK reinstalled (md5 4c7d22cd... before and after), the 34 synced data files restored,
+  461 saves/configs verified equal, the runs' new autosaves and qp.cfg parked in /data/local/tmp/aliaspool2_parked.
+- **Default stays 0** (Debug > Profiling and Memory "Models: Set-up on Job Threads", renamed from "...Light Set-up...").
+- **What S3/S4 would need to pay off**: the run-ahead must take more off the main thread than its fixed ~0.3 ms (Quest)
+  join, i.e. ~1 ms+ a frame of serial work per list: S3 (VR_AliasInstance's hooks split compute/commit: Quest 0.53 AD,
+  1.04 fight48) plus S4 (the instance row packed in the slot: most of the rest of "alias model") are the only parts of
+  that size; plus (a) the posed boxes and VR_AliasBonePoses audited for workers, (b) the shadow pass's lists run ahead
+  (where the casters' transforms really happen), (c) no wait at the join: start the run-ahead before the frame's
+  shadow pass / world draw so the workers finish while the main thread draws something else (the take path already
+  tolerates any order). Without (c), S3/S4 gain only what exceeds the join; measure S3 alone on the Quest before S4.
+- Files: r_alias.c (R_SetupAliasFrame/R_SetupEntityTransform split, R_AliasTransformAhead/On, R_AliasTransformCheck,
+  the take in R_AliasTransform), vr_aliasprep.cpp/.hpp (Part::Transform, the slots, VR_AliasTransformTake/Checked),
+  vr_api_render.h (lerpdata_t, the calls), vr_cvars.inc, vr_menu_debug.inc.
+- Tests: the five check runs above; vr_model_light_grid_test 25/0 (e1m1, vr_alias_jobs 2), animsmooth_test 9/0,
+  stereo_single_es 16/0.
 
 ## blfix1206: three baseline failures on next 920260fd76 fixed (branch agent/blfix1206, 2026-12-07)
 

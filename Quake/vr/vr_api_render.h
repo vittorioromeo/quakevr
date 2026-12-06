@@ -38,6 +38,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr_retro.h"    // QVR_RETRO_LUT_UNIT_* (VR_RetroBind)
 #include "vr_gllimits.h" // VR_GLLimitsDecide, VR_GLLimitDefines, VR_GLFeatureOn (ssbo16)
 
+// johnfitz's struct for passing lerp information to drawing functions (was r_alias.c's; aliaspool2: vr_aliasprep.cpp
+// keeps the ones run ahead)
+typedef struct
+{
+    short  pose1;
+    short  pose2;
+    float  blend;
+    vec3_t origin;
+    vec3_t angles;
+} lerpdata_t;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -378,9 +389,18 @@ extern "C"
     void VR_AliasPrepBegin(entity_t** ents, int count);
     void VR_AliasPrepSelect(int index);
     void VR_AliasPrepEnd(void);
-    void VR_AliasRowsHash(const void* rows, int bytes, int count, int extra);
-    int  VR_AnimSmoothRowsEqual(int channel, int first, int kept, int count);
-    int  VR_AnimSmoothPinned(
+    // aliaspool2: the model being set up now's transform run ahead (r_alias.c R_AliasTransform): 0 none, 1 taken (its
+    // state after, its lerp before the pose hooks, its matrix), 2 the same but to compare (vr_alias_jobs 2:
+    // VR_AliasTransformChecked) with the one worked out on the main thread
+    int VR_AliasTransformTake(const entity_t* e, const entity_t** after, const lerpdata_t** lerpdata, const float** matrix);
+    void VR_AliasTransformChecked(int same);
+    // (r_alias.c) the run-ahead's transform step, on a job thread (st: a copy of id's state; false: not for this one);
+    // whether it may run this list (main thread)
+    qboolean R_AliasTransformAhead(entity_t* st, const entity_t* id, lerpdata_t* lerpdata, float entity_matrix[16]);
+    qboolean R_AliasTransformAheadOn(void);
+    void     VR_AliasRowsHash(const void* rows, int bytes, int count, int extra);
+    int      VR_AnimSmoothRowsEqual(int channel, int first, int kept, int count);
+    int      VR_AnimSmoothPinned(
         const struct entity_s* e,
         const void*            aliashdr,
         short*                 pose1,

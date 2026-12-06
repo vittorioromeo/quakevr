@@ -7,12 +7,15 @@
 #include "vr_ambient.hpp"
 #include "vr_api_render.h"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "vr_modellight.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Vector.hpp"
 
 using namespace qvr;
 
@@ -60,7 +63,41 @@ void hashBytes(const void* data, za::SizeT bytes)
     tally.hash = h;
 }
 
-const char* const PART_NAMES[PARTS] = {"light dir", "light grid"};
+const char* const PART_NAMES[PARTS] = {"light dir", "light grid", "transform"};
+
+// aliaspool2: a model's transform run ahead (R_AliasTransformAhead) on a copy of it (`before`, as the list began),
+// taken when the model reaches its transform still byte for byte as it was (VR_AliasTransformTake)
+struct TransformAhead
+{
+    bool       ok{false};
+    entity_t   before{};
+    entity_t   after{};
+    lerpdata_t lerp{};
+    float      matrix[16]{};
+};
+struct TransformScratch
+{
+    za::Vector<TransformAhead> ahead; // by the R_DrawAliasModels list's order (the slots)
+    auto                       members()
+    {
+        return qvr::mem::list(ahead);
+    }
+};
+mem::Scratch<TransformScratch> transformScratch{
+    "alias transform ahead"}; // seat-shared: one R_DrawAliasModels list at a time (main thread)
+
+void transformPrepEntity(za::SizeT slot, const entity_t* e)
+{
+    TransformAhead& a = transformScratch.ahead[slot];
+    a.ok              = false;
+    if (!e)
+    {
+        return;
+    }
+    a.before = *e;
+    a.after  = *e;
+    a.ok     = R_AliasTransformAhead(&a.after, e, &a.lerp, a.matrix) != 0;
+}
 
 // vr_alias_rows_hash: the alias batches' instance rows hashed since the last call (compare vr_alias_jobs 0 and 1 over
 // the same seeded run), the lists run ahead and the parts taken (vr_alias_jobs 2: compared, and how many differed)
@@ -136,7 +173,13 @@ extern "C" void VR_AliasPrepBegin(entity_t** ents, int count)
     const auto n    = static_cast<za::SizeT>(count);
     const bool dir  = modellight::prepBegin(n);
     const bool grid = ambient::gridPrepBegin(n);
-    if (!dir && !grid)
+    const bool form = R_AliasTransformAheadOn() != 0;
+    transformScratch.ahead.clear();
+    if (form)
+    {
+        transformScratch.ahead.resize(n);
+    }
+    if (!dir && !grid && !form)
     {
         return;
     }
@@ -156,6 +199,10 @@ extern "C" void VR_AliasPrepBegin(entity_t** ents, int count)
             if (grid)
             {
                 ambient::gridPrepEntity(i, ents[i]);
+            }
+            if (form)
+            {
+                transformPrepEntity(i, ents[i]);
             }
         }
     });
@@ -187,6 +234,35 @@ extern "C" void VR_AliasPrepEnd(void)
     prep.count    = 0;
     prep.selected = nullptr;
     prep.slot     = -1;
+}
+
+extern "C" int VR_AliasTransformTake(const entity_t* e, const entity_t** after, const lerpdata_t** lerpdata, const float** matrix)
+{
+    const int slot = aliasprep::slotOf(e);
+    if (slot < 0 || static_cast<za::SizeT>(slot) >= transformScratch.ahead.size())
+    {
+        return 0;
+    }
+    TransformAhead& a = transformScratch.ahead[static_cast<za::SizeT>(slot)];
+    if (!a.ok || ZA_MEMCMP(e, &a.before, sizeof(*e)) != 0)
+    {
+        return 0; // (none, or changed since the list began: worked out here as before)
+    }
+    a.ok      = false; // (taken once)
+    *after    = &a.after;
+    *lerpdata = &a.lerp;
+    *matrix   = a.matrix;
+    if (aliasprep::checking())
+    {
+        return 2;
+    }
+    aliasprep::taken(aliasprep::Part::Transform);
+    return 1;
+}
+
+extern "C" void VR_AliasTransformChecked(int same)
+{
+    aliasprep::checked(aliasprep::Part::Transform, same != 0);
 }
 
 extern "C" void VR_AliasRowsHash(const void* rows, int bytes, int count, int extra)
