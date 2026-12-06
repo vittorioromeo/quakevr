@@ -616,6 +616,7 @@ struct LoadBar
     int      frames = 0, panelFrames = 0; // frames drawn; those in the headset
     unsigned shots        = 0;            // vr_load_panel_shot's images saved this load (a bit per stageWords entry)
     bool     earlyStarted = false;        // the VR session started for it
+    bool     drawing      = false; // in its frame: the VR start a first frame makes opens a stage, whose pump waits
 };
 LoadBar bar;                          // seat-shared: the loading panel's (one window)
 int     expectedMarks = defaultMarks; // seat-shared: the loading panel's (one window); the last load's stages
@@ -656,7 +657,9 @@ int     expectedMarks = defaultMarks; // seat-shared: the loading panel's (one w
 // its share, its image saved).
 void pump()
 {
-    if (!bar.active || !host_initialized || !VR_OnMainThread())
+    // (Not inside its own frame: the first frame's early VR start opens "VR backend start", whose pump came here before
+    // lastDraw was set and measured a gap from 0, "the longest gap 77235.97 s"; the start's time is the next gap.)
+    if (!bar.active || bar.drawing || !host_initialized || !VR_OnMainThread())
     {
         return;
     }
@@ -718,7 +721,9 @@ void pump()
         armWindowShot(shotOf->shot);
     }
     bar.frames++; // (first: VR_LoadPanelOwnsWindow from its first frame)
+    bar.drawing = true;
     bar.panelFrames += mapPanelFrame(heading, detail, share, footer, bar.earlyStarted);
+    bar.drawing = false;
     if (shotOf)
     {
         bar.shots |= 1u << static_cast<unsigned>(shotOf - stageWords);
