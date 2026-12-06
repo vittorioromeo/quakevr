@@ -76,6 +76,8 @@ loading Quake VR's own first maps, read where the player's cache has no file (or
   summary lists the brushes apart; no default map builds a navmesh (`navmesh` is in the product list: one made
   would ship, ~240 KB). Only products of our maps' geometry, lightmaps and entities: nothing keyed by a model, skin or
   texture (occlusion, normal maps, poses, rigs, gun pieces), which may be id Software's, and no id map's.
+  vrropesdemo (the ropes demo, Debug menu) joined the default maps on 2026-12-07 (diskcache): 7 files, 4.3 MB (its
+  brushes 1.5 MB, 5 hull trees 1.1 MB, light grid 1.8 MB).
 - **Platforms:** the files are the same bytes on the PC (x64) and the Quest (arm64): little-endian both; the layouts
   are plain ints, floats and shorts (`mclipnode_t`, `mplane_t`: their sizes are in the hulls' build; `GridEntry`);
   the keys are wyhash/FNV over the same loaded bytes; both builds compile without FP contraction
