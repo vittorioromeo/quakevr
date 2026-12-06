@@ -270,6 +270,27 @@ void record(Site* site, za::SizeT items, bool split, za::SizeT caller, za::SizeT
     }
 }
 
+// jobpool3: a split call's join wait and its first helper's start (vr_jobs_sites' "wait" and "wake" columns).
+void recordJoin(Site* site, za::I64 since, za::I64 callerDone, za::I64 firstHelper, za::SizeT mine)
+{
+    if (!site)
+    {
+        return;
+    }
+    site->callerNone.fetchAddRelaxed(mine == 0 ? 1u : 0u);
+    const za::U64 wait = static_cast<za::U64>(za::max<za::I64>(za::Clock::nowNanoseconds() - callerDone, 0));
+    site->waitNanoseconds.fetchAddRelaxed(wait);
+    for (za::U64 worst = site->worstWaitNanoseconds.loadRelaxed();
+         wait > worst && !site->worstWaitNanoseconds.compareExchangeWeak<MO::Relaxed, MO::Relaxed>(worst, wait);)
+    {
+    }
+    if (firstHelper != 0)
+    {
+        site->woken.fetchAddRelaxed(1u);
+        site->wakeNanoseconds.fetchAddRelaxed(static_cast<za::U64>(za::max<za::I64>(firstHelper - since, 0)));
+    }
+}
+
 Site* siteList = nullptr; // (constant-initialised: every Site's constructor, at static initialisation, finds it)
 
 constexpr za::I64 stallNanoseconds = 1'000'000'000; // a split call's caller alone this long: stallReport
@@ -364,13 +385,15 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
     // same (count - 1) / chunk + 1 for the explicit chunk passed; with every gate taken the caller runs all of them).
     // Only the caller writes `mine` (no atomic per chunk: most calls have chunk 1); a helper only reads the id.
     counters.loops.fetchAddRelaxed(1u);
-    const za::ThreadId caller = za::ThisThread::getId();
-    const char* const  name   = site ? site->name : "parallelFor";
-    const za::I64      start  = site ? since : za::Clock::nowNanoseconds();
-    za::SizeT          mine   = 0;
-    za::Atomic<bool>   helped{false};        // (a helper ran a chunk)
-    bool               stalled      = false; // (the caller said it ran alone over a second: stallReport)
-    const za::SizeT    gatesAtStart = impl->loops.getSlotsInUse();
+    const za::ThreadId  caller = za::ThisThread::getId();
+    const char* const   name   = site ? site->name : "parallelFor";
+    const za::I64       start  = site ? since : za::Clock::nowNanoseconds();
+    za::SizeT           mine   = 0;
+    za::Atomic<bool>    helped{false};        // (a helper ran a chunk)
+    bool                stalled      = false; // (the caller said it ran alone over a second: stallReport)
+    const za::SizeT     gatesAtStart = impl->loops.getSlotsInUse();
+    za::I64             callerDone   = start; // (the caller's last chunk's end: recordJoin)
+    za::Atomic<za::I64> firstHelper{0};       // (the first helper chunk's start, sites only: recordJoin)
     za::parallelFor(*impl->threads,
                     impl->loops,
                     count,
@@ -383,7 +406,8 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
         {
             body(begin, end);
             mine++;
-            if (!stalled && !helped.loadRelaxed() && za::Clock::nowNanoseconds() - start > stallNanoseconds)
+            callerDone = za::Clock::nowNanoseconds();
+            if (!stalled && !helped.loadRelaxed() && callerDone - start > stallNanoseconds)
             {
                 stalled = true;
                 reportStall(name, mine, chunks, start, gatesAtStart, true);
@@ -393,6 +417,11 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
         {
             {
                 const BusyScope busyNow{name, 0};
+                if (site && !helped.loadRelaxed())
+                {
+                    za::I64 none = 0;
+                    firstHelper.compareExchangeStrong<MO::Relaxed, MO::Relaxed>(none, za::Clock::nowNanoseconds());
+                }
                 helped.storeRelaxed(true);
                 body(begin, end);
             }
@@ -408,6 +437,7 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
     counters.chunksCaller.fetchAddRelaxed(mine);
     counters.chunksHelpers.fetchAddRelaxed(chunks - mine);
     record(site, count, true, mine, chunks - mine, since);
+    recordJoin(site, since, callerDone, firstHelper.loadRelaxed(), mine);
 }
 
 // ----------------------------------------------------------------------------
