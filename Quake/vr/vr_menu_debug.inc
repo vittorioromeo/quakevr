@@ -1265,6 +1265,14 @@ za::Vector<Item> pageDebugProfiling()
         command("Program Cache Test", "vr_program_cache_test")
             .help("vr_program_cache_test: makes the shaders again from a pack damaged four ways (cut short, garbled, "
                   "another file, empty): each is rebuilt; the verdict in the console (a few seconds)."),
+        command("Clear Model Cache", "vr_model_cache_clear")
+            .help("vr_model_cache_clear: removes the models' packed load products (cache/dequant, cache/skinedges): the "
+                  "next loads make them again, as a first start does. vr_model_cache 0 / vr_mdl_dequant_cache 0 turn "
+                  "them off; 2 makes them anyway and compares (vr_cache_info counts the differences)."),
+        command("Disk Pack Test", "vr_disk_pack_test")
+            .help("vr_disk_pack_test: the packs' layer on a test folder: records read back the same, a damaged record, "
+                  "index, short and other-version pack each made again, a stale build not read, many packs merged; the "
+                  "verdict in the console (under a second)."),
         command("Cache Info", "vr_cache_info")
             .help("vr_cache_info: each cached product (normal maps, gun pieces, hulls, occlusion, dequantised poses, rigs): its "
                   "setting, files and size on disk, and this session's reads, misses (in play: the gaps the loads didn't "

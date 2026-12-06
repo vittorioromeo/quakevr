@@ -28610,6 +28610,23 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
   (vr_main.cpp prewarmSteps, gadget::preparePictures), not at the screen's first draw (1.3 ms of the first frame).
 - **Open:** the gate view's missing shadows in its first moments not found (notes in the report); md5 skins and draw
   lists on disk and shipped light grids (his approval 2026-12-07) are the next round's.
+
+## diskcache: packed disk-cache products; the dequant and skin edges packed; vrropesdemo shipped (branch agent/diskcache, 2026-12-07)
+
+- **Report:** `qvr-kit/review/perf_1207/diskcache.md` (tables, proposals D1-D3); a line in `deeppc.md`.
+- **Packs** (`vr_diskpack.cpp`; CACHES.md "Packs"): `diskcache::readPacked` / `writePacked`: a product's records in
+  immutable segment files (`seg-<time>-<n>.qpk`, index hash and each record's data hash checked), opened once a session;
+  a load's new records written as one segment on the pool when it ends (`setInPlay`), past 32 MB and at shutdown
+  (`closePacks`); past 8 segments merged at a first read. A damaged segment is removed and its records made again; a
+  damaged record is a miss. The dequant moved there (its loose `.dqt` files read once and moved in); the skins' edge
+  texels (`VR_SkinEdgesModel`) cached as product `skinedges` (`vr_model_cache` 0/1/2, `edgeVersion`).
+- **Numbers** (e1m1, Quest preset, LTO, exclusive, medians of 3, warm): alias models 391.6 -> 297.0 ms, map load
+  1371.5 -> 1162.0 ms; skin edges 66 -> 2.3 ms (new vr_startup_times line "their skin edges"); draw lists 50 -> 27.6.
+- **S1** (small skins' edge passes on the caller): measured slower or equal; not kept (the helpers' chunks are real work).
+- **S4:** `make_shipped_cache.py` makes vrropesdemo's too (7 files, 4.3 MB).
+- **Tests:** `vr_disk_pack_test` 16/0 (Debug > Startup, "Disk Pack Test"); mode 2 on a warm root: 336 + 320 checked
+  same, 0 differed; vr_program_cache_test 14/0; vr_model_slot_test 12/0. `vr_model_cache_clear` ("Clear Model Cache").
+- **Open:** md5 skins (102 ms warm) not cached yet (D1); the alias VBO itself not cached (its occlusion arrives async).
 ## deepquest4: the voice-start cap measured on the Quest and set off; the mix's stats; the Tracy build fixed (branch agent/deepquest3, 2026-12-07)
 
 - **vr_snd_voice_starts default 0 (off)**, now a cvar (not saved; it was a tunable, a constant in release builds, so

@@ -27,7 +27,8 @@ own maps ("The shipped cache" below).
 | compiled hull trees, and the map's brushes they are compiled from (`<world>.hbr`: the walk, clip brushes and holes; loadprof) | `hulls` | `vr_hull.cpp` | world's nodes and planes, the box (the brushes: `keyOf`, entities and the holes' settings too) | `treeVersion` (+ layout, brushes' `buildVersion`; the brushes' file `brushesVersion`) | `vr_hull_cache` | 1 GB |
 | big maps' model light grids | `lightgrid` | `vr_ambient.cpp` | lightmaps, styles and planes, the grid's size, `vr_model_light_grid_near`, the lit liquids' colours | `GRID_CACHE_VERSION` | always (no setting) | 256 MB |
 | occlusion bakes | `ao` | `vr_ao.cpp` | SHA-256 of poses, triangles, scale, origin, the bake's numbers | `BAKE_VERSION` | `vr_ao_cache` | 64 MB |
-| dequantised poses | `dequant` | `vr_mdldequant.cpp` | poses, frames (poses, names), the progs' loops it takes | `dequantVersion` | `vr_mdl_dequant_cache` | 256 MB |
+| skins' edge texels (packed) | `skinedges` | `vr_skinedge.cpp` VR_SkinEdgesModel | skin size, texture coordinates, triangles | `edgeVersion` | `vr_model_cache` | 64 MB |
+| dequantised poses (packed since 2026-12-07) | `dequant` | `vr_mdldequant.cpp` | poses, frames (poses, names), the progs' loops it takes | `dequantVersion` | `vr_mdl_dequant_cache` | 256 MB |
 | monsters' navmeshes | `navmesh` | `vr_nav.cpp` | the map's solids as triangles (world, clip brushes, still brush entities), the build's settings, the size class | `navVersion` (+ Detour's `DT_NAVMESH_VERSION`) | `vr_nav_cache` | 256 MB |
 | ragdoll rigs | `rigs` | `vr_ragdoll.cpp` derive | the seed table, poses, scale and origin, triangles' vertices | `rigVersion` | `vr_ragdoll_rig_cache` | - |
 
@@ -44,6 +45,20 @@ built ahead on the pool, `vr_box3d_hulls_ahead`).
 Gun pieces are prepared at a map's load for every weapon the map can give (lying, its monsters' drops, backpacks, the
 player's hands and holsters; `prepareHeldGuns`, QC `vr_gunprep.qc`), read from the file or cut on
 the pool on a miss, so a first pickup in play is a hit (archive/ROUND22.md, "Held guns' convex pieces at map load").
+
+## Packs
+
+A product with hundreds of small records a load (the dequantised poses: 285 file opens on e1m1, 0.15 ms each on
+Windows; the skins' edge texels) keeps them packed (`vr_diskpack.cpp`, `diskcache::readPacked` / `writePacked`;
+ROUND26 "diskcache"): a few `seg-<time>-<n>.qpk` files in its build's folder, each written once and never changed
+(header, an index with its hash, each record's key, magic, two numbers and its data's hash, then the data). A session
+opens them at its first read and keeps them open; a read is a seek and a hash check. A damaged segment (its index's hash,
+cut short, another layout version) is removed and its records made again; a damaged record is a miss, made again and
+written to a newer segment (read first). New records wait in memory and go into one new segment on the pool when a map's
+load ends, past 32 MB, and at shutdown; past 8 segments at a first read they are merged into one (the product's budget
+kept). The older loose `.dqt` files are read once and moved into the next segment. `vr_model_cache_clear` (Debug >
+Startup) removes the packed products; `vr_disk_pack_test` checks the layer (16 checks); `vr_cache_info` prints each open
+product's segments and records.
 
 ## The shipped cache
 
@@ -76,6 +91,8 @@ loading Quake VR's own first maps, read where the player's cache has no file (or
   summary lists the brushes apart; no default map builds a navmesh (`navmesh` is in the product list: one made
   would ship, ~240 KB). Only products of our maps' geometry, lightmaps and entities: nothing keyed by a model, skin or
   texture (occlusion, normal maps, poses, rigs, gun pieces), which may be id Software's, and no id map's.
+  vrropesdemo (the ropes demo, Debug menu) joined the default maps on 2026-12-07 (diskcache): 7 files, 4.3 MB (its
+  brushes 1.5 MB, 5 hull trees 1.1 MB, light grid 1.8 MB).
 - **Platforms:** the files are the same bytes on the PC (x64) and the Quest (arm64): little-endian both; the layouts
   are plain ints, floats and shorts (`mclipnode_t`, `mplane_t`: their sizes are in the hulls' build; `GridEntry`);
   the keys are wyhash/FNV over the same loaded bytes; both builds compile without FP contraction
