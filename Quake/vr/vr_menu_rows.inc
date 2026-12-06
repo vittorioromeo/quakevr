@@ -14503,6 +14503,11 @@ QVR_TOGGLE(vr_gl_world_dlmap,
            "vr_gl_world_dlmap: under the ES profile (the Quest), the dynamic lights added into the lightmap once a frame "
            "(Quake's own way, its 16-unit grid) and the world drawn without the lights' loop (On), or lit per pixel "
            "(Off, the default). Models and particles are lit per pixel either way.")
+QVR_TOGGLE(vr_permdecal_table_ring,
+           "Decal Table Buffer Ring (Quest)",
+           "vr_permdecal_table_ring: the permanent decals' page table written to a ring of 3 buffers, a frame's changes "
+           "as one range into the buffer the GPU no longer reads (On, the default), or changed in place in the one it "
+           "is reading (Off, as before: the Quest's driver waited on it in big fights). The same picture.")
 QVR_TOGGLE(vr_gl_world_dlmap_batch,
            "Batch Lightmap Uploads (Quest)",
            "vr_gl_world_dlmap_batch: with Dynamic Lights in the Lightmap, the frame's changed lightmap texels sent in "

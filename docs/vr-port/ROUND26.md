@@ -29989,6 +29989,44 @@ mode 0 805 textures / 4725 levels, modes 1 and 2 3017 levels, other texels, 233 
   (copies of scratch/tq, 3 launches), logcats F:/QVR-Work/tqcheck; his APK (4c7d22cd), data files and 461 saves back
   as found; no proximity broadcast.
 - Tests: vr_model_slot_test 12/0; the PC 0/1/2 and reload read-backs above (scratch/tqc_ab.sh, tqc_reload.sh).
+## decalring: the permanent decals' page table in a ring of buffers; the Quest's big-fight hitches gone (branch agent/decalring, 2026-12-06)
+
+His OK 2026-12-06 (qeyeprof E1, kit review/perf_1207/qeyeprof.md): fight48's uploadTable() wrote glBufferSubData runs
+into the page-table SSBO the frames in flight still read (3.6 ms a frame avg, 19 ms spikes in one block).
+- **What** (vr_permdecals.cpp `uploadTableRing`): `vr_permdecal_table_ring` (default **1**; Debug > Profiling "Decal Table
+  Buffer Ring (Quest)"; 0 = the old in-place runs, kept for an A/B). A flush that changes the table takes the frame's
+  changed entries as one range (lowest to highest), adds it to each of 3 buffers' dirty range, moves to the next buffer
+  (written 3 changing frames ago: the GPU is done with it) and brings it up to date with one glBufferSubData of its
+  range; the whole table (orphaned) when that range is over half the table, the table was cleared/remade or the buffer's
+  size differs. bind() binds the buffer last written, in the mode last written (switching the cvar marks the other
+  mode's buffers all-dirty). Same data: `vr_permdecal_info` now reads the bound table back (gfx::readBuffer, ES too)
+  and prints "table buffer (ring k | in place) same as the table" or how many entries differ.
+- Cost: more bytes (one range per frame, written to 3 buffers): PC fight 4.0 MB vs 0.33 MB over ~260 flushes, the
+  Quest 4-10 MB a fight block vs 0.33-0.40; the calls are 1 a changing frame. No time seen for it (below).
+- **PC look**: permdecal_test 6 (new): bursts baked with the ring off and on (switched off and on mid-bake): the same
+  frame (peak 0), the bound table read back equal in every run. A 48-monster fight on vrfiringrange (fixed seeds;
+  scratch/decalring_look.sh): the table read back equal at the end of ring 1 / ring 0 / ring 1 runs and after each of
+  a mid-fight 1 -> 0 -> 1 switch; the screenshots can't be compared there (the A/A pair differs: the fight is not
+  deterministic).
+- **Quest 3** (release measurement APK 5f4f55db, tests in; his config, -noconfigwrite -unattended; qeyeprof's own launch
+  that stalled: e1m1, ad_sepulcher, hub, then fight48 blocks g (detail 4 + vr_profile_glcalls 1) and b (detail 1); the
+  ring set per launch, launches o n n o n o n o; scripts scratch/qdr/). fight48's monsters fought in 4 of the 8 launches
+  only (the others baked no mark: 0 quads); those:
+
+| launch | ring | marks baked (quads) | table scope cpu avg / max (g) | (b) | GLT bufup ms a frame (g) | bake scope avg / max (g / b) |
+|---|---|---|---|---|---|---|
+| q2o | 0 | 12,240 | 1.08 / 11.23 | 3.38 / 16.02 | 1.08 | 1.12 / 13.4 ; 3.47 / 16.15 |
+| q2o3 | 0 | 872 | 0.05 / 2.79 | 0.32 / 5.31 | 0.05 | - |
+| q2n3 | 1 | 38,041 | under the tree's print floor | same | 0.01 | 0.07 / 0.68 ; 0.12 / 0.61 |
+| q2n4 | 1 | 50,603 | under the tree's print floor | same | 0.01 | 0.07-0.12 / 0.45-0.54 |
+
+  With the ring, 3-4x the blood costs the whole bake (its quads, clears and the table) under 0.7 ms at worst; in place,
+  the table alone spiked 2.8-16 ms. Not stalling in other set-ups: fight48 alone in a launch (GPU 11-62 ms with
+  vr_dynres_test_load 2 and vr_decal_stress bursts; 3 launches o/n interleaved) gave bufup 0.01-0.02 ms both ways, the
+  old path's worst 0.28 ms: the stall needs the session qeyeprof had (after AD's maps), as there.
+- Headset: his APK (4c7d22cd) put back, the 34 synced data files restored (33 put back, 1 new one parked), his 461 saves/configs md5-equal,
+  the runs' new files parked in /data/local/tmp/decalring_parked; no proximity broadcast, no setting changed.
+- Tests: permdecal_test PASS (6 new), magcollide 11/0, gunshape 24/0 (tests_for.py), vr_menu_path_check 0 missing.
 
 ## aliaspool: the models' light direction and light grid reading run ahead on the job pool (S1 of qeyeprof's E3; off) (branch agent/aliaspool, 2026-12-07)
 
@@ -30120,3 +30158,91 @@ archived, default 0 = today's order; 2 "Threaded Order": experimental, world one
   audit (mp_test.py has no hook for it), a headset run.
 - Open: S2 (snapshots: portals first) and S3 (the tick's `cl` reads and hands::current() calls to the move or a copy at
   the kick) wait for his verdict on mode 2's extra frame (PC and Quest).
+## aliaspool2: the models' transform runs ahead on the job pool too (S2 of qeyeprof's E3; measured on the Quest: slower, off) (branch agent/aliaspool2, 2026-12-07)
+
+Stage S2 of "aliaspool" above: what of each model's transform and cull can run ahead on the job pool, in the same
+run-ahead as S1 (`VR_AliasPrepBegin`'s parallelFor), taken on use on the main thread.
+- **What runs ahead** (`R_AliasTransformAhead`, r_alias.c, on a job thread): Quake's part of the transform, the part
+  that reads and writes only the entity: `R_SetupAliasFrameCore` (R_SetupAliasFrame without its VR pose hooks),
+  `R_SetupEntityTransformOn` (R_SetupEntityTransform on a state `e` with the entity's address `id` for its two address
+  checks) and `R_EntityMatrix`, on a **copy** of the entity made at Begin (`before`; the copy written: `after`), with
+  the lerp and the matrix into the model's slot (vr_aliasprep.cpp `TransformAhead`). Not for the view model, a frame it
+  would warn of, a model not loaded (`Cache_Peek`), nor while the drawn moves or the lift are logged
+  (`R_AliasTransformAheadOn`, main thread).
+- **The take** (`VR_AliasTransformTake`, called at R_AliasTransform's start): only when the model is the one set up now
+  (aliasprep's slot) and the entity is still **byte for byte** `before`; then `*e = after`, the lerp and the matrix are
+  the slot's, and the main thread runs the rest as before: the pose hooks (`R_SetupAliasFrameHooks`: VR_AnimSmoothPinned,
+  VR_AliasPoseOverride, VR_NailSlidePose: they find the entity by its address and write only the poses; the move part
+  writes only origin/angles), the blend fix, VR_DrawnLerpSample, VR_AliasPreTransform/PostTransform's hooks (hit-react,
+  flame wobble, brain jiggle, ragdolls, armour: they write, so serial). Identity: the same functions on the same bytes
+  (cl.time, the cvars and the model fixed during the list); a model never reaching its transform (eye cache, frame
+  cache, the shadow pass's shared set-up, culled earlier) leaves its slot untaken. `lerpdata_t` moved to vr_api_render.h.
+- **Cull: not moved.** PC fight48 `vr_profile_detail 4`: "cull test" (the plain box test) is under the 0.02 ms print
+  floor; the cost is the posed models' "cull box" (0.09) and "cull poses" (0.04): both need `VR_AliasBonePoses`'s
+  chain of hooks (armour, shoulder joins, plates, hands, remote avatars, ragdolls, rig2) and the matrix after
+  VR_AliasPreTransform's writing hooks, neither safe on a worker without its own audit (S3-like). The second eye takes
+  its transforms and posed boxes from the first (vr_alias_eye_cache): what is left there is the same hook chain.
+- **A finding**: in the first eye most casters' transforms are not done there at all but taken from the shadow pass
+  (vr_shadow_setup_share): e1m1 all of them (25,354 / 300 frames, 0 in the eye), AD 76%, fight48 37%. The real first
+  transform of a caster is in R_DrawAliasModelsDepth's per-light lists, which no run-ahead covers.
+- **Check**: `vr_alias_jobs 2` now also compares the transform (state, lerp after the hooks, matrix):
+  **0 differ** in fight48 VR (58,558 transforms; light dir 64,559, grid 63,659), ad_sepulcher (42,659), e1m1 (0: all
+  from the shadow pass), fight48 single-pass (81,587), fight48 flat third person `-flatscreenmode`, `chase_active 1`
+  (67,134). Scripts: tree gemrev_rope_next `scratch/ap2/` (checks.py, pcrun.py, parse_pc.py, parse_q.py), `scratch/ap2q/`.
+- **PC** (ThinLTO, exclusive, fight48, `vr_profile_detail 1`, 0/1 interleaved x3, medians): eye L alias 0.70 -> 0.72 ms,
+  eye R 0.23 -> 0.23, CPU busy 15.48 -> 16.81 (GPU-bound full-res mock eyes: noise). Neutral at best.
+- **Quest** (Quest 3, release APK of 0ee67b11a, his cfg, `-noconfigwrite -unattended`, posed as qeyeprof, detail 1, three
+  launches with the scenes rotated, per scene 4 blocks 0/1/1/0 or 1/0/0/1; medians of 6 blocks, then on-off per launch):
+  | scene | eye L alias off -> on | on-off per launch | CPU busy off -> on | on-off per launch |
+  |---|---|---|---|---|
+  | hub | 1.15 -> 1.39 | +0.38 / +0.22 / +0.24 | 8.28 -> 8.56 | +0.35 / +0.21 / +0.34 |
+  | ad_sepulcher | 1.75 -> 2.16 | +0.44 / +0.42 / +0.43 | 14.27 -> 14.65 | +0.39 / +0.40 / +0.45 |
+  | fight48 | 3.50 -> 3.79 | +0.23 / +0.20 / +0.33 | 22.18 -> 30.90 * | +6.01 / +0.38 / +7.07 * |
+  \* fight48 drifts within a launch (monsters fight and die); its alias numbers are the steadier ones. The second eye
+  (nothing run ahead) is unchanged (+0.00 hub/AD). On the Quest the run-ahead (S1 + S2 on one parallelFor) **costs the
+  main thread 0.2-0.45 ms a frame** in the first eye: waking the pool, the join (the main thread waits for the slowest
+  chunk) and two ~300-byte entity copies a model are more than the ~0.1-0.2 ms of serial work it takes away.
+  Headset afterwards: his APK reinstalled (md5 4c7d22cd... before and after), the 34 synced data files restored,
+  461 saves/configs verified equal, the runs' new autosaves and qp.cfg parked in /data/local/tmp/aliaspool2_parked.
+- **Default stays 0** (Debug > Profiling and Memory "Models: Set-up on Job Threads", renamed from "...Light Set-up...").
+- **What S3/S4 would need to pay off**: the run-ahead must take more off the main thread than its fixed ~0.3 ms (Quest)
+  join, i.e. ~1 ms+ a frame of serial work per list: S3 (VR_AliasInstance's hooks split compute/commit: Quest 0.53 AD,
+  1.04 fight48) plus S4 (the instance row packed in the slot: most of the rest of "alias model") are the only parts of
+  that size; plus (a) the posed boxes and VR_AliasBonePoses audited for workers, (b) the shadow pass's lists run ahead
+  (where the casters' transforms really happen), (c) no wait at the join: start the run-ahead before the frame's
+  shadow pass / world draw so the workers finish while the main thread draws something else (the take path already
+  tolerates any order). Without (c), S3/S4 gain only what exceeds the join; measure S3 alone on the Quest before S4.
+- Files: r_alias.c (R_SetupAliasFrame/R_SetupEntityTransform split, R_AliasTransformAhead/On, R_AliasTransformCheck,
+  the take in R_AliasTransform), vr_aliasprep.cpp/.hpp (Part::Transform, the slots, VR_AliasTransformTake/Checked),
+  vr_api_render.h (lerpdata_t, the calls), vr_cvars.inc, vr_menu_debug.inc.
+- Tests: the five check runs above; vr_model_light_grid_test 25/0 (e1m1, vr_alias_jobs 2), animsmooth_test 9/0,
+  stereo_single_es 16/0.
+
+## blfix1206: three baseline failures on next 920260fd76 fixed (branch agent/blfix1206, 2026-12-07)
+
+- **scenario_check** (0/6): 463 scenes in 6 fixed shards made 78 ids (~1270 characters) a run, past its one-line limit
+  (1000 characters, 75 ids). Misc/quakevr/scenario_check.sh now cuts the scenes into K runs, K the smallest count >= the
+  shards whose even cut fits the limits; shard i plays runs i, i+n, ... one game each in a row (run_baseline's 6 lanes
+  unchanged; each run must end on its own SCNRUNSUM 0 failed; shard 1's first run validates).
+- **recoil** (125/1): slots 58 and 59 (rocketmodel, grenademodel) never had old recoil values: vr_weaponfx.cpp
+  conversionTest's slotsOffOldDefaults 31 -> 33 (no default changed).
+- **rv_1** (48/1, deterministic, not flaky): a body slug rolled 29.68 and killed the grunt: T_DamageDeal takes
+  ceil(damage), so the check (vr_revolver_test.cpp, s 16) reads ceil(last) >= 30, the exact kill condition.
+- Tests: vr_recoil_test 126/0; rv_1 49/0 x3; scenario_check 6 shards (see the report).
+- Unmasked by the cut (not fixed here): validate's SCNSUM "10 missing": checklist {test:} tags with no scenario file
+  (fight48, split_shadow, vrtesthall, "vr_legs_test stops/dirs": checklist lines of 2026-12-06, the coordinator's file);
+  mp_dm_axe's main weapon once LOST in a batch (its active dm bot; alone it passes: flaky).
+
+## cltags1206: every checklist {test:} tag has its scene again (branch agent/cltags1206, 2026-12-07)
+
+- After the 11 retired lines (ab32aabedd) 5 tags of blfix1206's "10 missing" were left: fight48 (3 lines), vrtesthall,
+  hubcold. New scenes (quakevr/scenarios): `fight48` (the Quest survey's fight: vrfiringrange, 48 grunts, ogres, knights
+  and scrags in six rows of eight, awake, god), `hubcold` (vrstart with its shipped collision cache: the console's
+  "shipped cache's ... missed" line), `gun_grip_near` (loose guns and two armed grunts on vrtesthall, a shotgun in the
+  off hand: grip beside a gun or on it); the gun-grip line's tag vrtesthall -> gun_grip_near. Text unchanged.
+- Tests: scenario_check 6/6 shards PASS (466 files, 147 tags, 0 missing; every run 0 failed).
+- agrunt_39 ("tughand index: curled at least ..."; now it prints 0.75, trigger released): FAIL 3/3 here (origin/next
+  2669c94b79) and 3/3 in mp on origin/next 721c5982fd (4 passed, 1 failed each): deterministic on next, not chased.
+- checklist_tests_check.py still fails 22 lines, none a missing scene: the [New] lines above "# Session: Flat-screen"
+  count as that session's ("not a Flat-screen line"), one unknown tag `settings` (the coordinator's file).
+- BACKLOG section 1: mp_dm_axe flaky (loses its weapon once in a full batch, passes alone).

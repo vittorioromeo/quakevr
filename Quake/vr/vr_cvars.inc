@@ -2666,7 +2666,7 @@ QVR_CVAR(vr_entity_shadows, "1", CVAR_ARCHIVE)        // blob shadows under mons
 // Dynamic ambient occlusion (vr_ao.cpp): what moves darkens the baked light round it.
 QVR_CVAR(vr_ao_dynamic, "1.5", CVAR_ARCHIVE)            // ellipsoids round monsters, items, gibs and your body: strength (0 off .. 2)
 QVR_CVAR(vr_ao_jobs, "1", CVAR_NONE)                    // the frame's occluder candidates gathered on the job threads (each visible model's shape; the hooks that write as they go, your body, armour, reacting, brains, flames, on the main thread after; the same occluders, vr_ao_hash); 0 all on the main thread (before)
-QVR_CVAR(vr_alias_jobs, "0", CVAR_NONE)                 // aliaspool: parts of the alias models' set-up (light direction, light grid reading) run ahead on the job threads, taken where the same (vr_alias_rows_hash equal); 2 also worked out on the main thread and compared; 0 all on the main thread (before)
+QVR_CVAR(vr_alias_jobs, "0", CVAR_NONE)                 // aliaspool: parts of the alias models' set-up (light direction, light grid reading; aliaspool2: the transform, its frame and move lerps and matrix) run ahead on the job threads, taken where the same (vr_alias_rows_hash equal); 2 also worked out on the main thread and compared; 0 all on the main thread (before)
 QVR_CVAR(vr_ao_dynamic_range, "4", CVAR_ARCHIVE)    // how far their darkening reaches, in their radii (1.25 .. 5)
 QVR_CVAR(vr_ao_brush, "1", CVAR_ARCHIVE)              // boxes round doors, lifts, platforms and the item boxes: strength (0 off .. 2)
 QVR_CVAR(vr_ao_models, "1.5", CVAR_ARCHIVE)             // models' own occlusion, baked per vertex as they load (armpits, under guns): strength (0 off .. 2)
@@ -2761,6 +2761,7 @@ QVR_CVAR(vr_permdecal_density, "0.5", CVAR_ARCHIVE)  // the baked layer's units 
 QVR_CVAR(vr_permdecal_show, "0", CVAR_NONE)           // debug: the baked layer's pages drawn unlit and green, the marks on them (vr_permdecals.cpp)
 QVR_CVAR(vr_permdecal_atlas, "4096", CVAR_ARCHIVE)   // the baked layer's atlas, texels a side of each of its layers (1024-8192; 4096: 16384 pages of 30 x 30 texels a layer, 85 MB with its mips; made again, what was baked baked again, when changed)
 QVR_CVAR(vr_permdecal_atlas_max, "512", CVAR_ARCHIVE) // the baked layer's atlas grows a layer at a time when full, up to this many MB (at 4096: 85 a layer, 6 layers, 98304 pages: 70% of all of e1m1's faces' at 0.5 units a texel); full at that, the page baked least recently gives its slot up (its marks lost)
+QVR_CVAR(vr_permdecal_table_ring, "1", CVAR_NONE)  // the baked layer's page table written to a ring of 3 buffers, the frame's changes as one range into the one the GPU no longer reads (1), or changed in place in the one it reads (0, as before: the Quest's driver waited on it in big fights); the same look
 QVR_CVAR(vr_permdecal_bake_max, "1024", CVAR_NONE)   // pages (30 x 30 texels each) the settled marks bake into a frame at most; the rest stay live for the next frames (marks pushed out of the live ring and those on doors bake at once)
 QVR_CVAR(vr_gib_blood, "1", CVAR_ARCHIVE)              // gibs and heads bleed: Quake VR's blood trail, drops on the floor, splats where they hit (0: Quake's trail)
 QVR_CVAR(vr_gib_blood_trail, "1.5", CVAR_ARCHIVE)        // how dense their trail of blood and drops is (0 none)
