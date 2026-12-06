@@ -55,6 +55,7 @@
 #include "vr_ragtool.hpp"               // (its .inc files)
 #include "vr_slipseer.hpp"              // (its .inc files)
 #include "vr_textedit.h"                // (its .inc files)
+#include "vr_vkeyboard.hpp"             // (vr_menu_filter.inc: B hides the box's keyboard)
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
