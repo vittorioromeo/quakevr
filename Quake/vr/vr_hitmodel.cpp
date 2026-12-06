@@ -510,7 +510,9 @@ struct Shape
     ShapeKey              key;
     bool                  drawn{false}; // false: Quake's blend now (no spline, no rebuild): the bytes' lerp
     za::U32               build{0};
-    za::Vector<glm::vec3> pos, nor; // world: the vertices and their normals (the posed triangles', area-weighted)
+    za::Vector<glm::vec3> pos, nor;      // world: the vertices and their normals (the posed triangles', area-weighted)
+    bool                  hasNor{false}; // `nor` made for this key (Drawn::deferNormals: only once needed)
+    glm::vec3             lo{0.f}, hi{0.f}; // `pos`'s box
 };
 [[nodiscard]] za::SizeT heldBytes(const Shape& x) // (vr_mem.hpp)
 {
@@ -536,6 +538,25 @@ struct PointsCheck
 };
 PointsCheck pointsCheck; // seat-shared: a debug comparison's counts
 
+// Shape s's vertex normals (the posed triangles', area-weighted), from its world vertices.
+void shapeNormalsMade(Shape& s, const Mesh& m)
+{
+    s.nor.assign(s.pos.size(), glm::vec3{0.f});
+    for (const auto& t : m.tris)
+    {
+        const glm::vec3 n = glm::cross(s.pos[t[1]] - s.pos[t[0]], s.pos[t[2]] - s.pos[t[0]]) * m.winding;
+        s.nor[t[0]] += n;
+        s.nor[t[1]] += n;
+        s.nor[t[2]] += n;
+    }
+    for (glm::vec3& n : s.nor)
+    {
+        const float len = glm::length(n);
+        n               = len > 1e-9f ? n / len : glm::vec3{0.f, 0.f, 1.f};
+    }
+    s.hasNor = true;
+}
+
 // d (drawnOf's lerp of the bytes) as the renderer draws it: its vertices from animsmooth::serverPoints, carried as a
 // skinned body (`shaped`) so the hierarchy is refit to them once a making (skinBoundsOf). Quake's blend now: d unchanged.
 void shapeOf(edict_t* ent, Drawn& d)
@@ -560,31 +581,27 @@ void shapeOf(edict_t* ent, Drawn& d)
         const za::SizeT nv = static_cast<za::SizeT>(d.mesh->numverts);
         s.pos.resize(nv);
         animsmooth::ServerLerp l;
-        l.pose0 = d.pose0;
-        l.pose1 = d.pose1;
-        l.pose2 = d.pose2;
-        l.blend = d.blend;
-        l.span0 = d.span0;
-        l.span1 = d.span1;
-        s.drawn = animsmooth::serverPoints(const_cast<qmodel_t*>(modelOf(ent)), l, s.pos.data(), d.mesh->numverts);
+        l.pose0  = d.pose0;
+        l.pose1  = d.pose1;
+        l.pose2  = d.pose2;
+        l.blend  = d.blend;
+        l.span0  = d.span0;
+        l.span1  = d.span1;
+        s.drawn  = animsmooth::serverPoints(const_cast<qmodel_t*>(modelOf(ent)), l, s.pos.data(), d.mesh->numverts);
+        s.hasNor = false;
         if (s.drawn)
         {
+            s.lo = glm::vec3{1e30f};
+            s.hi = glm::vec3{-1e30f};
             for (glm::vec3& p : s.pos)
             {
-                p = d.A * p + d.b;
+                p    = d.A * p + d.b;
+                s.lo = glm::min(s.lo, p);
+                s.hi = glm::max(s.hi, p);
             }
-            s.nor.assign(nv, glm::vec3{0.f});
-            for (const auto& t : d.mesh->tris)
+            if (!d.deferNormals)
             {
-                const glm::vec3 n = glm::cross(s.pos[t[1]] - s.pos[t[0]], s.pos[t[2]] - s.pos[t[0]]) * d.mesh->winding;
-                s.nor[t[0]] += n;
-                s.nor[t[1]] += n;
-                s.nor[t[2]] += n;
-            }
-            for (glm::vec3& n : s.nor)
-            {
-                const float len = glm::length(n);
-                n               = len > 1e-9f ? n / len : glm::vec3{0.f, 0.f, 1.f};
+                shapeNormalsMade(s, *d.mesh);
             }
             shapes.builds = (shapes.builds + 1u) & 0x7fffffffu;
             s.build = 0x80000000u | shapes.builds; // (never an armed body's making: skinBoundsOf keeps one an entity)
@@ -597,10 +614,66 @@ void shapeOf(edict_t* ent, Drawn& d)
     {
         return;
     }
+    if (!s.hasNor && !d.deferNormals)
+    {
+        shapeNormalsMade(s, *d.mesh); // (kept from a test that deferred them: made now, the same)
+    }
     d.skinned  = s.pos.data();
-    d.skinnedN = s.nor.data();
+    d.skinnedN = s.hasNor ? s.nor.data() : nullptr;
+    d.shapeLo  = s.lo;
+    d.shapeHi  = s.hi;
     d.build    = vr_hitmodel_skin_keep.value != 0.f ? s.build : 0u;
     d.shaped   = true;
+}
+
+// (deepquest2) A drawn shape's deferred normals (Drawn::deferNormals) made now, for a test that meets its box.
+void shapeNormals(Drawn& d)
+{
+    if (!d.shaped || d.skinnedN)
+    {
+        return;
+    }
+    Shape& s = shapes.byNum[static_cast<za::SizeT>(d.num)];
+    if (!s.hasNor)
+    {
+        shapeNormalsMade(s, *d.mesh);
+    }
+    d.skinnedN = s.nor.data();
+}
+
+// (deepquest2) Whether segment a + dir t (t in 0..maxT) misses a drawn shape's vertices' box grown by more than
+// firstCrossing's root ever is (a normal's part at most 1, its margins, 0.1 more): then it crosses none of its
+// triangles, and a shaped body has no start inside (inside()): the same answer without its normals or refit.
+[[nodiscard]] bool shapeBoxMissed(const Drawn& d, const glm::vec3& a, const glm::vec3& dir, float grow, float maxT)
+{
+    const float g  = za::fabs(grow) * 1.001f + 0.1f;
+    float       t0 = 0.f, t1 = maxT;
+    for (int k = 0; k < 3; k++)
+    {
+        const float pad = g + (d.shapeHi[k] - d.shapeLo[k]) * 1e-3f + 0.05f;
+        const float lo = d.shapeLo[k] - pad, hi = d.shapeHi[k] + pad;
+        if (za::fabs(dir[k]) < 1e-9f)
+        {
+            if (a[k] < lo || a[k] > hi)
+            {
+                return true;
+            }
+            continue;
+        }
+        const float inv = 1.f / dir[k];
+        float       ta = (lo - a[k]) * inv, tb = (hi - a[k]) * inv;
+        if (ta > tb)
+        {
+            za::genericSwap(ta, tb);
+        }
+        t0 = za::max(t0, ta);
+        t1 = za::min(t1, tb);
+        if (t0 > t1)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace
@@ -1198,6 +1271,7 @@ float tolerance(Class c)
 bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius, float maxT, Class c, Hit& out)
 {
     Drawn d;
+    d.deferNormals = vr_debug_hits.value == 0.f; // (deepquest2: the debug view draws what it tested)
     if (!drawnOf(ent, d))
     {
         return false;
@@ -1206,7 +1280,25 @@ bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius,
     stats.narrow++;
     const glm::vec3 dir = b - a;
     Found           f;
-    const bool      crossed = firstCrossing(d, a, dir, radius, za::min(maxT, 1.f), f);
+    bool            crossed = false;
+    // (deepquest2) A drawn shape's box missed: no normals, no refit, no crossing (vr_hitmodel_boxcheck: 1 also tests it
+    // the whole way and counts a differing answer, 2 never skips)
+    const bool skip = boxCheckMode != 2 && d.shaped && !d.skinnedN && shapeBoxMissed(d, a, dir, radius, za::min(maxT, 1.f));
+    if (!skip || boxCheckMode == 1)
+    {
+        shapeNormals(d);
+        crossed = firstCrossing(d, a, dir, radius, za::min(maxT, 1.f), f);
+    }
+    if (skip)
+    {
+        stats.boxSkips++;
+        if (boxCheckMode == 1)
+        {
+            stats.boxChecked++;
+            stats.boxDiffered += crossed || inside(d, a, dir, radius) ? 1 : 0;
+            crossed = false;
+        }
+    }
     // Started inside: its first crossing is on the way out, or it has none and a ray onwards leaves the model. A first
     // crossing on the way out from a start outside the model's bounds is not that: the line came in through a seam or
     // the grown mesh's folds (a knight's head from 70-300 units, 2026-11-09: a shot's or the flat crosshair's line read

@@ -363,9 +363,10 @@ const char* OpenXrBackend::presenceIgnored() const
     // (An unmanned run on a headset lying on a desk, which the runtime may well report unworn, must never pause: the
     // player's setting stays as it is, these runs are told apart by what only they do. Only asked while the headset
     // is off: the command line's scan costs nothing then.)
+    // (-unattended before vr_debug_head_pose: such a run poses the head too, VR_Init, deepquest2)
     return vr_xr_user_presence.value == 0.f  ? "vr_xr_user_presence 0"
-           : vr_debug_head_pose.value != 0.f ? "vr_debug_head_pose 1"
            : VR_Unattended() != 0            ? "-unattended, an unmanned run"
+           : vr_debug_head_pose.value != 0.f ? "vr_debug_head_pose 1"
            : cls.timedemo                    ? "a timedemo"
            : vr_fixed_frames.value != 0.f    ? "a scripted run, vr_fixed_frames 1"
                                              : nullptr;
