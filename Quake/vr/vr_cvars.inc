@@ -1608,7 +1608,15 @@ QVR_CVAR(vr_memstats_log, "0", CVAR_NONE)      // seconds between rows of quakev
 QVR_CVAR(vr_memstats_glscan, "1", CVAR_NONE)       // the memory log's GL object count at each map load (vr_main.cpp countGlForLog): 1 the names glGen* hands out (no object, by the GL spec) not asked about (the same count, 5 ms), 0 every name asked up to 4096 past the last object (13 ms), 2 both, compared (printed)
 QVR_CVAR(vr_load_jobs, "1", CVAR_NONE)            // a map load's work on the job threads, joined where first needed (loadjobs 2026-11-07: the skins' normal maps made or read from the cache, uploaded before the first frame drawn; the held guns' convex pieces cut behind the first frames, vr_box3d_ragdoll.cpp prepareHeldGuns); 0: every step on the main thread as before, for comparing (the same textures: imagehash)
 QVR_CVAR(vr_texture_prefetch, "1", CVAR_ARCHIVE)   // a map load decodes its textures' replacement images (their glows, the external pack's maps) on worker threads ahead of Mod_LoadTextures' uploads, which take them in order (vr_imgprefetch.cpp; the same pixels; vr_image_prefetch_info); 0: decoded on the main thread at each upload, as before
-QVR_CVAR(vr_tex_mips_jobs, "0", CVAR_NONE)      // 1: a texture's CPU mip levels (the skins') made by bands of rows on the job threads, the uploads in order on the main thread (vr_texmips.cpp; the same bytes; off by default: on the PC the levels' 0.6 ms saved cost 1.3 ms more in their uploads, ROUND26 "skinmips"; for a Quest measurement); 0: in place on the main thread, as before (the reference); 2: both, each level compared (vr_tex_mips_info)
+// 1 on the Quest (e1m1's first load, ROUND26 "questcheck": the CPU's levels 120 -> 32-46 ms, mips made and uploaded
+// 229-232 -> 147-159 ms), 0 on a PC (the levels' 0.6 ms saved cost 1.3 ms more in their uploads, ROUND26 "skinmips").
+#ifdef __ANDROID__
+#define QVR_TEX_MIPS_JOBS_DEFAULT "1"
+#else
+#define QVR_TEX_MIPS_JOBS_DEFAULT "0"
+#endif
+QVR_CVAR(vr_tex_mips_jobs, QVR_TEX_MIPS_JOBS_DEFAULT, CVAR_NONE)      // 1: a texture's CPU mip levels (the skins') made by bands of rows on the job threads, the uploads in order on the main thread (vr_texmips.cpp; the same bytes); 0: in place on the main thread, as before (the reference); 2: both, each level compared (vr_tex_mips_info)
+#undef QVR_TEX_MIPS_JOBS_DEFAULT
 // vr_tex_upload: 1 on a PC (texupload: e1m1 Quest preset, PC LTO, medians of 5: their skins 157 -> 134 ms, md5 skins
 // 41 -> 22); 0 on the Quest until measured there (its A/B waits for the headset).
 #ifdef __ANDROID__

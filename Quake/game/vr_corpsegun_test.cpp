@@ -168,8 +168,11 @@ void RemoveSmallGibs ()
 		edict_t* const ed = EDICT_NUM (i);
 		const Ent e (EDICT_TO_PROG (ed));
 		const char* const model = ed->free ? "" : PR_GetString (ed->v.model);
+		const char* const cls = ed->free ? "" : PR_GetString (ed->v.classname);
+		// (a small gib torn out by a hit (vr_smallgibs: its classname, vr_sgib not always set) lying by the aim was taken
+		// by the grip on a limb and read as the gun: seeds 3 and 5 with vr_knockdown_gun_level 1, corpsegun7)
 		if (!ed->free && (E (e)->vr_gib != 0.0f || E (e)->vr_sgib != 0.0f || ZA_STRNCMP (model, "progs/gib", 9) == 0 ||
-		                  E (e)->vr_wp_state != 0.0f))
+		                  ZA_STRNCMP (cls, "vr_smallgib", 12) == 0 || E (e)->vr_wp_state != 0.0f))
 		{
 			// (a pack's state cleared first: a removed edict keeps its fields, and the corpse's VR_WP_HandOnPack still
 			// read it as worn there and refused the limb under it: seed 1, case 3 nothing taken)

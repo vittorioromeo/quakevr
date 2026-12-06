@@ -29231,6 +29231,23 @@ sampling; on by default on PC, 0 on the Quest (`#ifdef __ANDROID__`) until measu
   above). Android build_native.sh built.
 - **Tests**: vr_model_slot_test 12/0, vr_sight_front_test 10/0, fontstyle test 98/0, disk_pack_test 16/0,
   classicroundtrip 5/0 (the reload paths' texture hashes), all with the new default.
+## questcheck: the hub holds 72 Hz on the Quest (Q-P2 dropped); texture mips on the job threads on by default on the Quest (branch agent/questcheck, 2026-12-07)
+
+- **Hub on the headset** (release APK of next ec905bae8, his config, posed as worn; his config already had the Quest
+  defaults: hub dynres floor 0.55, 36 Hz lightmap and torch flicker, shafts off, 24 voices): vrstart's spawn holds
+  72 Hz at dynres 0.55 (every frame at the floor): period median 13.92 ms, 0% of frames over 20 ms, 0-0.3% missed;
+  GPU 11.35 ms median (the budget 11.8), CPU busy 7.05. Hence Q-P2 (hub LOD / far-prop culling) is dropped: it would
+  only buy resolution there. A higher dynres floor needs ~0.6 ms of eye GPU per +0.05 of scale.
+- **`vr_tex_mips_jobs` default 1 on Android, 0 on the PC** (vr_cvars.inc `QVR_TEX_MIPS_JOBS_DEFAULT`; the Debug row's
+  help says so). Headset, e1m1 as a launch's first map, cold (an empty `vr_cache_dir` a launch) and warm, interleaved,
+  medians of 3: the CPU's levels 120 -> 46 (cold) / 32 (warm) ms, mips made and uploaded 232 / 229 -> 159 / 147 ms,
+  every j1 run below every j0 run; the map load's total spreads +-600 ms launch to launch, more than this. The PC kept
+  0 (skinmips: a net loss there). Same bytes (skinmips' compare; again here: PC e1m1 with 2, 0 differed).
+- Seen on the way, not fixed: a warm Quest load of e1m1 spends 4.2 s in "first frame drawn" against 0.7 s cold, so
+  warm loads total ~0.8 s more than cold (proposal Q4 in review perf_1207/deepquest.md section 12).
+- BACKLOG section 11: single-pass as one render pass on the Quest (S2).
+- Tests: vr_disk_pack_test 16/0, vr_model_slot_test 12/0, e1m1 with `vr_tex_mips_jobs 2` 0 differed (PC). Headset runs:
+  deepquest.md section 12; his APK, data files and 461 saves back as found.
 ## corpsegun6: a dead grunt's gun out of the level; a living ragdoll's gun as on next (branch agent/corpsegun, 2026-12-07, fallen back to corpses only)
 
 Sixth worker on "corpsegun". His decision (2026-12-07): "Keep going and see if you can make it work well, otherwise fall
@@ -29281,7 +29298,71 @@ back to corpses only." Fallen back: a living ragdoll's gun behaves exactly as on
   next's at 0: not this branch's), the 51/55-59 family's usual swap, ragdoll_stagger 79/1 (passed on a rerun earlier).
   Strips (test 281 by the wall, modes 0/1/2 stacked): scratch/cg6_strips_m0_m1_m2.png; too far to judge the gun, the
   numbers above are the proof. No slope scene. BACKLOG section 6 has the goal-A entry.
+## gemrev4_sound: Gemini review 4, spatial audio and the server's smooth rows (branch agent/gemrev4_sound, 2026-12-07)
 
+| id | verdict | one line | commit |
+|---|---|---|---|
+| medium 1 | CONFIRMED | `vr_snd_voice_starts_stats` read and zeroed Live's paint counters while the pool's mix (VR_SndPaint, S_MixKick) wrote them: S_MixJoin first | 9e68879c2d |
+| medium 2 | CONFIRMED | releaseAll (spatial audio off, made again, the channels cleared) left `live->deferred` set: VR_SndOwns kept a held channel silent in Quake's mixer; VR_SndStarted left the old sound's wait on a reused slot. Both cleared (ensure's re-make goes through releaseAll) | 9e68879c2d |
+| medium 5 | CONFIRMED | `serverRows` was a Scratch (map change only): after mem::ModelReload (vr_model_reload, the Rig Studio's rig switch, rig2 resetGame) the same qmodel_t gets new smooth data, restMade can repeat, and serverRowsKept could give the old rig's rows to the next serverPoints of that lerp. Now a Cache on MapChange and ModelReload | 0a1613820a |
+| low (packing) | CONFIRMED | serverSettings packed `rebuild + rig * 2` from the raw values (rebuild 2 rig 0 = rebuild 0 rig 1); now each on/off, as serverChoices and serverRowsMade read them | 0a1613820a |
+| low (m.next) | REJECTED | m.next is written only in modelData (a SmoothModel's making), never learnt later (the learnt successor is m.seen, which serverRowsMade does not read), so it cannot change under the same key; a new SmoothModel only comes with ModelReload / GameDirChange, which now release the rows | - |
+
+- **The cap at 0**: with `vr_snd_voice_starts 0` (the default now) the deferred path never runs: every hold is under
+  `budget > 0` (vr_audio.cpp, the paint's start loop), deferNow stays false and each paint zeroes deferred. Medium 2
+  was reachable only with the cap on.
+- **Tests (new)**: `vr_snd_hold_test` (vr_audio_cmds.cpp; -Sound, SDL_AUDIODRIVER=dummy): on a free dynamic channel, a
+  hold silences it in Quake's mixer, every voice let go (VR_SndStopAll: releaseAll) gives it back, a new sound in the
+  slot drops the old wait; the channel's state put back. 3/0. `vr_anim_smooth_server_test [model]`
+  (vr_animsmooth_diag.cpp; default progs/soldier.mdl, poses 0 -> 1 half way): serverBox keeps its rows, the kept
+  rows' points equal a fresh build bit for bit, mem::ModelReload lets them go, the points after it equal. 4/0.
+- Tests: vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_wrap_test 5/0 (`vr_snd_wrap_test 1;vr_waitprint 1200
+  sample counter wrapped;vr_snd_wrap_test 2`); run_baseline --targeted (animsmooth 9/0, the agrunt batch's 123
+  targeted cases all pass, reload_magcollide 11/0, xr_runtime 106/0, teleporter_edges); shot_shape, melee_phase 7/0,
+  throw_spin 1/0, flathit 11/0; vr_embed_test with hitbox9b's start 41 23/0, 47 12/0, 83 14/1 (next's known 14/1:
+  the axe at a grunt's head, hitbox9b). vr_snd_precache_test not run (needs the fight48 scene; the precache path is
+  untouched).
+- Files: vr_audio.cpp (releaseAll, VR_SndStarted, the command), vr_audio_cmds.cpp (voiceStarts_f, holdTest_f),
+  vr_audio_internal.hpp, vr_animsmooth.cpp (serverRows, serverSettings, serverRowsHeld), vr_animsmooth_internal.hpp,
+  vr_animsmooth_diag.cpp (serverTest_f).
+
+## corpsegun7: why `vr_knockdown_gun_level 1` breaks test 280's corpse grips; default kept 0 (branch agent/corpsegun7, 2026-12-07, NOT DONE: 1 not made compatible)
+
+His decision: corpses only, on by default if it can be made to keep test 280. It could not within this budget: the
+default stays 0 (next's), 1 is opt-in as corpsegun6 left it.
+- **Cause (traced, scratch/cg7_traced_corpsegun_test.cpp: the corpse, the hand, the loose gun every 4 frames, the drop
+  tops, the aims):** not the take. The loose-gun take (gunUnderHand / wpnthrow_hand_takes / restsOnRagdoll) reads the
+  gun right every time; the gun's entity origin follows its shape. What changes is where things lie. With 1 the dead
+  gun meets the floor (the asked behaviour), so the dead hand and forearm lie flat on the floor on it (the gun's origin
+  z 9-12 against 2-3 with 0, where the gun is half in the floor and the forearm above it). Test 280 then:
+  - case 4's let go "where it lay" (kDropIn 0) is 3 units over that forearm (its top 6-10 units up; with 0, 5-20):
+    the gun slides off it onto the floor 10-22 units away (z 1) in every seed 1-5, not on the corpse;
+  - case 6 (the gun on/against the corpse) then aims at the point on the gun and on a limb nearest its handle: on the
+    floor under the dead forearm (z 1.4-2.4); the fist stops on the forearm at z 4.7-4.9 (3 reaches), the grip closes
+    4.6-11.7 cm off the gun's surface: a limb taken or nothing (the take rightly refuses that far: loosegun);
+  - case 3/5's limb aims are low too (z 4-5): the hand coming down shoves the flat limb aside (2.6-5 units), not on a
+    limb at the grip;
+  - seeds 3 and 5: the hand coming down fast on a limb tears out a small gib (vr_smallgib, a hit's: no vr_sgib flag),
+    which the limb grip takes and the test read as the gun (case 3 "the gun taken"), cascading into case 4/5.
+- **Tried:** the highest point of the loose gun's surface on a limb as case 6's aim (fist 3.1-4.8 cm off: still a
+  limb; and it broke 0's seeds 3-4: taken back); the player's head at 0.6 m (the hand still stops at 4.9: the forearm,
+  not the reach); removing small gibs again at the grip (changes the let go gun's edict number, broke 0's seeds 3-4:
+  taken back). Mode 1 seeds 1-5 after the kept fix: 3/1, 3/1, 2/2, 2/2, 0/3.
+- **Kept:** RemoveSmallGibs also by classname vr_smallgib (vr_corpsegun_test.cpp).
+- **What 1 needs (for whoever goes on):** test 280's drop and aims made for a corpse lying flat with its gun arm on
+  the floor (let go over the torso where it holds, e.g. the highest top along the way in, checking it comes to rest on
+  a limb and retrying; aims reachable from above, not under a limb), and its hands brought down at a hand's speed
+  (vr_mock_hand_glide) so they don't punch gibs out. Then rerun 280 seeds 1-5 in modes 0 and 1.
+- **Default runs (0):** 280 seeds 1-5 4/0 (seeds 3-4 after taking back the two changes above), 281 1/0, 279 3/0.
+
+### gemrev4_grip (Gemini review ec905bae8, the grip items)
+| id | finding | verdict | refs |
+|---|---|---|---|
+| low | gunUnderHand's fixed 64-edict area list | CONFIRMED (fixed) | vr_physics.cpp gunUnderHand: Temp_Alloc for num_edicts, as armedWeaponOver; Temp_FreeToMark |
+| 4.6 | onRagdoll asks gunUnderHand every frame of a held grip | PARTLY, DEFERRED | true (gripStarted is the grab bit while held), but a short-circuit on a full hand (ragdollHeld / .mainhand_held) wasn't verified within budget (it was in the runs where 280 failed for other reasons): taken back; the per-frame ask is also how a gun beats a limb taken a frame earlier, so a fix needs test 280 seeds 1-5 |
+| cleanup | wpnthrow_handtouch_ent_hand repeats wpnthrow_hand_takes's refusal/free-hand check | CONFIRMED (fixed) | vr_wpnholster.cpp: asked once (only vr_debug_carry 2's "not taken" print now also shows a busy or refused hand) |
+| cleanup | stale corpseYields comment | CONFIRMED (fixed) | vr_physics.hpp |
+| cleanup | restsOnRagdoll duplicates restsOnHand's contact loop | CONFIRMED (fixed) | vr_box3d_api.cpp restsOn(num, minUp, on) |
 ## gemrev4_render: Gemini review (ec905bae8) of the direct eye images, presets, sun volume, binds verified (branch agent/gemrev4_render, 2026-12-07)
 
 | id | verdict | what | commit |
