@@ -2424,6 +2424,10 @@ QVR_CVAR(vr_body_elbow_tuck, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_elbow_tuck_back, "0.8", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_elbow_tuck_near, "0.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_elbow_tuck_far, "0.9", CVAR_ARCHIVE)
+// (ladderelbow) A test switch: 1 (as shipped) a drawn arm whose shoulder-to-wrist line comes near its elbow's pole (a hand
+// going up onto a ladder's rung over the shoulder) keeps its bend's way, turning it at most so fast, instead of swinging
+// the elbow round (vr_avatar.cpp, keepBend); 0: as before. Not saved (Debug menu: Elbow Keeps Its Bend).
+QVR_CVAR(vr_body_elbow_keep, "1", CVAR_NONE)
 QVR_CVAR(vr_holster_haptics, "2", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_model_lighting, "1", CVAR_ARCHIVE)        // models shaded from the map's lights (0: Quake's fixed direction; 0..1 blends)
 QVR_CVAR(vr_model_light_grid_show, "0", CVAR_NONE)     // debug: Show Light Probes: the probes round you as crosses coloured by their light, and the eight the model looked at reads (vr_ambient.cpp, gridShow)
