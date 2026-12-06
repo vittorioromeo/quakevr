@@ -28592,3 +28592,30 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
   (vr_main.cpp prewarmSteps, gadget::preparePictures), not at the screen's first draw (1.3 ms of the first frame).
 - **Open:** the gate view's missing shadows in its first moments not found (notes in the report); md5 skins and draw
   lists on disk and shipped light grids (his approval 2026-12-07) are the next round's.
+
+## corpsegrip: the grip prefers a gun on a corpse, without the gun-collision half (branch agent/corpsegrip, 2026-12-07, NOT DONE: the loose gun's case)
+
+Ships the grip half of "corpsegun" (branch agent/corpsegun, menuvis, whose gun-collision half still breaks tests) on its own,
+off origin/next. His answer (2026-12-07): "Prefer the gun when both are under the hand, but don't make it too lenient".
+- **Grip (vr_physics.cpp onRagdoll, gunUnderHand, as on agent/corpsegun):** while the grip closes, a ragdoll whose limb is
+  under the hand answers No when a gun's own touch (touchQuery: its fist test with its usual slack, so no wider reach)
+  takes it this frame: a loose weapon (thrown_weapon) or one a dead monster still holds (deathgun). The hands' touches go
+  in edict order, so a corpse numbered below the gun filled the hand with a limb first. `vr_debug_ragdoll 1` prints
+  "on a gun (n, d units from its handle): the gun's grab, not a limb". No gun weight, weld, level mask or depth changes.
+- **Test `vr_agrunt_test 280`** (`Quake/game/vr_corpsegun_test.cpp`, rewritten from the fourth corpsegun worker's: grip
+  cases only; ends on `agtest: test 280 over`): a shotgun grunt killed on the open floor (by the wall, it slumped against
+  it and a gun let go of on it slid off); the player kneels beside each aim, his box clear of the limbs (8 ways out, the
+  nearest); the grip closes once the hand's point is on the aim. Aims found at run time: beyond the gun, a limb point
+  30 cm off its box (22 cm was inside a loose gun's own reach: taken at 24 cm); on the gun, the point on its box and on a
+  limb nearest the handle (within 5 units). The grunt numbered below its guns (HoldFreeEdicts). New test aid:
+  `box3d::weaponGap` (vr_box3d_gunbody.cpp).
+- **Results (5 runs, scratch/cg_rep_on.txt):** the limb beyond the dead hand's gun: the limb 5/5; the dead hand's gun:
+  the gun 5/5 ("on a gun" printed each time, the corpse numbered below it); the limb beyond the loose gun: the limb 4/5
+  (once the gun at 34 cm); the loose gun on or against the corpse: the gun 1/5. **Open:** in that case gunUnderHand
+  fires ("on a gun ... the gun's grab") yet the gun's own touch then does not take it (twice "a limb taken" a frame
+  later, once nothing taken): its prediction (touchQuery) and the thrown weapon's QC take differ there. Next: find what
+  the thrown weapon's handtouch refuses (its re-grab after this player let it go? the closing grip's frame?) and make
+  gunUnderHand ask the same, so a corpse never yields to a gun that will not come. The game's draws differ run to run
+  (the corpse's pose, where the let go gun rests), so each case needs several runs.
+- Not run (budget): the same-way runs against origin/next (agrunt tests, ragdoll_test, vr_kdtrig_test, vr_agarmor_test,
+  grab tests, mp_body) and the gunUnderHand-off control (the fourth worker's control build: case 4 took the dead forearm).

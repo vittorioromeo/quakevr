@@ -444,6 +444,22 @@ namespace
 }
 } // namespace
 
+float weaponGap(int num, const glm::vec3& at)
+{
+    const edict_t*  p  = num > 0 && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
+    const qmodel_t* wm = p && !p->free ? aliasOf(p) : nullptr;
+    if (!wm)
+    {
+        return -1.f;
+    }
+    glm::vec3 origin;
+    glm::quat turn;
+    weaponFrame(p, origin, turn);
+    const glm::vec3 lo{wm->mins[0], wm->mins[1], wm->mins[2]}, hi{wm->maxs[0], wm->maxs[1], wm->maxs[2]};
+    const glm::vec3 local = glm::inverse(turn) * (at - origin) - (lo + hi) * 0.5f;
+    return glm::length(glm::max(glm::abs(local) - (hi - lo) * 0.5f, glm::vec3{0.f}));
+}
+
 float ragdollGunDepth(int num, int& guns, float& drawn, float& drift)
 {
     guns                   = 0;
