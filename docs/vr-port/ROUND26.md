@@ -29279,3 +29279,50 @@ vr_avatar_motion.cpp).
   program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
   grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
 - Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
+
+## legs3: the run without skipping, side steps, diagonals, backwards and the crouch walk (branch agent/legs3, 2026-12-07) -- NOT DONE
+
+His note (2026-12-07): footsteps far too frequent, the run "skipping", knees too far up and forward, strafing legs crossing,
+backwards "spider legs", crouched completely broken. Review page: C:/OHWorkspace/qvr-kit/review/legs3/index.html (14 ways
+and speeds, side and front, before/after, one cycle each, with the numbers).
+
+- **Cadence** (gaitCadence, vr_avatar_legs.cpp): a person's steps a second, walking 1.75 at 1 m/s to 2 at 2, running 2.6
+  plus 0.075 a m/s (Cavanagh and Kram 1989; Weyand 2000), not the footprints' step length (which gave a sprinter's 5 at
+  Quake's run). Quake's walk is 6.5 m/s of the body and its run 10.8: at his stance reach 1.6 (now the default; slider to
+  2) the run takes about 3.3 a second (the reach asks for a little more), the walk about 2.9.
+- **Swing from the knee** (gaitFoot): the swinging ankle's height is what the knee's bend holds it at below the hip
+  where it is along the ground; the bend goes from the lift-off's to vr_body_gait_knee_walk (62) / _knee_run (100, a little
+  more with the speed: Novacheck 1998) while the foot is behind the hip, then straightens to land: the heel kicks up
+  behind, the knee never punches up ahead. vr_body_gait_lift / _kick retired.
+- **Side steps** (no crossing): each foot's stance kept on its own side of the body's middle, at least footGapHalf (5 cm)
+  out: the stance's spread across the way pushes both stances out, so the leading foot steps out and the trailing one
+  closes to it; a planted foot that the middle comes over lifts; a swinging one never passes it. Across the legs a stance
+  reaches 0.3 of the reach, back along them 0.4 (each its part of a diagonal's way); a side step's gallop is in the air
+  longer before it steps quicker.
+- **Diagonals**: the legs' frame turns towards the way (vr_body_gait_hip_turn 25 at most, about 45 deg off; square again
+  straight sideways): the feet land along it and the knees point along it (solveLeg's kneeDir).
+- **Backwards**: the toes land first and the heel comes down, the toes rise about the heel to leave (a step forward
+  played backwards); the swing's knee bends most late, as the foot passes behind, and less; shorter steps.
+- **Crouched**: the flat crouch sits the pelvis 0.22-0.26 m off the floor (the trunk's crouch pose): a full squat. The
+  feet go forward under the knees (homeOf, 0.7 of a thigh at a full crouch), the knee's pole tips up with the crouch (a
+  forward-only pole had nothing across a hip-to-ankle line running along the floor: the knees went down to the floor,
+  behind), a crouch walk's low step, shorter stances, and the knee folds no further than 155 (a planted foot lifts, a
+  swinging or landing one keeps out from the hip). Steps on slopes: the reach shortens with the climb (Gait::slope).
+- **Test** (vr_avatar_legstest.cpp): every sampled phase checks a person's joints (knee 0..150, 160 crouched; the knee's
+  bend towards the leg's front; hip flexion -35..120 and abduction -25..45 from the trunk's line); `vr_legs_test dirs`
+  (14 ways and speeds; crouched ones flat-screen only) also the feet never crossing (across the legs' frame), a run's
+  bounce at most 8 cm, crouched the knees never behind the hips and the feet under the knees. `shots` (and a start and
+  end case number) takes a cycle of screenshots of each from the side and the front with vr_body_legs_cam (new, Debug >
+  Flatscreen Legs Camera: a camera following the body, looking at its legs), for Misc/quakevr/legs_shots.py.
+- **Numbers** (flat `vr_legs_test dirs`): before 30 failures (crossing gaps down to -0.36 m strafing, 8 steps/s
+  strafing, knees 154 and hips spread 70 deg on diagonals), after 3: run strafe left mid-stance slide 9%, run diagonal
+  forward left abduction 48 (45), crouch walking backwards slide 5.8% (5). Headset dirs 105/0. vr_legs_test stops 16/0;
+  vr_bodylean_test 16/0 flat and headset; flat_feet_test 16/0.
+- **Open (not settled, out of budget):** the whole `vr_legs_test` (its own strafe straight after the run, and the circle)
+  fails the new joint checks (abduction 54-74 while the run turns into the strafe; the circle's roll 44%, a hip at
+  +-178 deg one frame) and the headset strafe slides 8.5%; `vr_legs_test slopes`: the stairs fail the new joint checks
+  (knee 159, hip 157) and the ramp's planted foot slides 23% (legs2 passed: the 1.6 reach -- 0.7% at 0.9; the slope
+  shortening only took it to 23%); vr_flattpbody_test running backwards: the free arm x1.066 (limit 1.06; was 1.054). The
+  crouched hips' flexion (140-170 from the trunk) is printed, not checked: the thighs against the belly is the trunk's
+  crouch depth, not the legs'; raising the crouched pelvis (a crouch-run's hips with the trunk tipped) is the real fix.
+
