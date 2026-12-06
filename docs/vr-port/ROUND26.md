@@ -27390,7 +27390,11 @@ His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebin
 - **Fix:** `vr_worldui_point <panel> <across> row <label>`: the mock points at the middle of the row so labelled, worked out
   each frame from the page's layout (menu::worldRowSpan: the row's top and bottom, menu y; vr_worldui.cpp mockRowFace:
   that as a fraction down the panel's view); it prints where (`vr_worldui_point: panel 2 row "Swimming" at 0.30 0.55`) or
-  that the panel shows no such row. The playtest clicks `vr_worldui_point 2 0.3 row Swimming`.
+  that the panel shows no such row. The playtest clicks `vr_worldui_point 2 0.3 row Swimming` (merged over tutlayout's
+  fixed 0.55, which found the page name had grown: the row form resolves to 0.55 on next 7a11459e0, and follows a
+  rename or a resize from now on).
+- **Players: not affected.** A laser's or a flat aim's click takes the same press path (worldui press -> menu::worldClick
+  -> K_MOUSE1 on the row under the pointer); the miss was a spot on the page's name, where there is no row.
 - **Playtest (`--god --seed 1`, VR mock): 14 of 52 before (the old spot, vr_swim 1), 35 of 52 after (vr_swim 0).** The 17
   failing gates are room 8's `weapons` and every gate after it (BACKLOG: the mock's hand stops short of the bench's
   shotgun and stays in room 8): the known state.
