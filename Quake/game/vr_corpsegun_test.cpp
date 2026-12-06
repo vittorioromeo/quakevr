@@ -152,7 +152,7 @@ Ent ThrownNear (Ent world, const glm::vec3& at)
 }
 
 // The gibs lying about (one on the corpse was taken by a grip on a limb and read as the gun: seed 3, loosegun): a gib
-// or a head (vr_gib, vr_sgib, or its model a gib's, whatever its classname).
+// or a head (vr_gib, vr_sgib, or its model a gib's, whatever its classname), and a worn backpack (vr_wp_state: the corpse's, in the suite's set-up its pack was taken: seed 1).
 void RemoveSmallGibs ()
 {
 	int removed = 0;
@@ -161,13 +161,14 @@ void RemoveSmallGibs ()
 		edict_t* const ed = EDICT_NUM (i);
 		const Ent e (EDICT_TO_PROG (ed));
 		const char* const model = ed->free ? "" : PR_GetString (ed->v.model);
-		if (!ed->free && (E (e)->vr_gib != 0.0f || E (e)->vr_sgib != 0.0f || ZA_STRNCMP (model, "progs/gib", 9) == 0))
+		if (!ed->free && (E (e)->vr_gib != 0.0f || E (e)->vr_sgib != 0.0f || ZA_STRNCMP (model, "progs/gib", 9) == 0 ||
+		                  E (e)->vr_wp_state != 0.0f))
 		{
 			bi::remove (e);
 			removed++;
 		}
 	}
-	Con_Printf ("corpsegrip: %d gibs removed\n", removed);
+	Con_Printf ("corpsegrip: %d gibs and packs removed\n", removed);
 }
 
 void RemoveThrown (Ent world)

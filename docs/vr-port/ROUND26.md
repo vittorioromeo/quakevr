@@ -28812,3 +28812,49 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   numbered first, gun 78 > corpse 75 in the debug run, is not settled: no limb was taken that frame). Next step, if the
   loose case is wanted: make gunUnderHand ask QC's take conditions too (a C++ mirror of wpnthrow_handtouch_ent_hand's
   checks) and count a gun on Box3D limbs as lying (lyingWeapon: a ragdoll part under it), then repeat 5/6 over 5 runs.
+## loosegun: a loose gun on or against a corpse is taken every time, by the same test as its own take (branch agent/loosegun, 2026-12-07)
+
+His approval (G1): "every time", without leniency ("I don't want it to look like the gun teleports in your hand from far away").
+- **One test** (Quake/game/vr_wpnholster.cpp `wpnthrow_hand_takes`, in the function table): after the engine's fist test
+  (touchQuery -> onWeapon), the run's refusal, a free hand, the grip just closed (or a force grab's, a mid-air catch's),
+  not the hand on the magazine of a gun the other hand holds. `wpnthrow_handtouch_ent_hand` now asks it, and so does the
+  engine's `gunUnderHand` (vr_physics.cpp `looseGunTakes`, bound as `bindings().LooseGunTakes`; the VM's self, other,
+  parameters and return kept): a corpse's limb under the closing hand yields to a loose gun (thrown_weapon) only when
+  the gun's own take takes it this frame; the reach is the gun's own (touchQuery), never wider. gunUnderHand also skips
+  a gun over heldReachTop, as the touches do.
+- **The press frame:** the real cause of the loose-gun misses. The grip's rising edge is noted in PlayerPostThink, after
+  the move's touches, so `VR_HandGrabUtil_StartedHandGrabbing` says no to the press frame's touch; the next frame the
+  closing fist's body had kicked the gun away (150 u/s, 7 cm off) and it was lost, while a corpse's limb (VR_Ragdoll_Handtouch
+  -> VR_Carry_GripPressed, which counts the rising edge) was taken in that very frame. New
+  `VR_HandGrabUtil_PressedNow` (vr_handgrabutil.cpp: grabbing bit up, previous bit down, not a quick re-grip) is part
+  of the gun's take, as the carry's rule already was. This also helps a gun on the bare floor (seed 1 before: the fist
+  on it, -2.2 cm, nothing taken).
+- **Lying on limbs:** `lyingWeapon` counts a gun resting on a ragdoll's limb (new `box3d::restsOnRagdoll`: a contact
+  with a ragdoll body holding it up, normal >= restOnHandUp) as lying, before the speed check: its slack no longer flips
+  between the lying one, the in-air catch's and none as the limbs jostle it.
+- **Case 5 explained (not a too-far take):** the old aim, a limb 30 cm off the gun's *model box*, is 54-118 cm off its
+  drawn surface (printed each run: 54.2, 61.2, 62.2, 71.3, 117.6 cm): no fist test takes from there. The model box is
+  bigger than the drawn gun (box gap <= drawn gap). Its "gun taken" was the test's proxy (the hand full, not with a
+  limb): a small gib lying on the corpse (seed 3) or the corpse's worn backpack (suite set-up, seed 1) taken by the grip.
+- **Test 280** (vr_corpsegun_test.cpp): 5 now aims at a limb deep in it (2 units of limb round the aim every way)
+  at least 15 cm off the loose gun's *drawn* surface (`box3d::weaponSurfaceGap`, new test aid: held::surfaceDistance):
+  the limb, not the gun; 6 at a point on the gun's drawn surface (within 1 unit) and on a limb nearest its handle
+  (10 units searched; else its handle): the gun, not a limb. Each verdict prints the hand's gap to the box and to the
+  drawn gun. The test puts the player on the open floor itself (setpos 0 300 25, as corpsegrip's runs did by hand: from
+  the suite's start the corpse fell where the kneeling hand stopped 85 cm short) and removes the gibs and worn packs
+  before its grips; the cvars are kept once (they were re-kept on each retried frame of step 0).
+- **Results:** corpsegrip's set-up (vr_agrunt_poses "", god; seeds 1-6, scratch/loosegun_b_*, c_6): every case
+  passed in 6 of 6 runs once the gibs were removed (seed 3 had taken a gib: 0/3 before); 5 the limb, 6 the gun 6/6,
+  the loose gun on a limb under the hand in 3 of them, on the floor beside the corpse in the others. As the suite runs
+  it (the shipped pose keys; scratch/loosegun_e_*, f_*): seeds 2, 3, 4 4/0; seed 5 3/1 (case 4, the dead hand's gun:
+  taken, the yield not matching "on a limb": corpsegrip2's case, untouched); seed 1 1/3 (case 3: the corpse's worn
+  pack under its aim, removed since, then nothing taken; 5: the gun lying against the corpse came under the hand aimed
+  15 cm off it and was taken; 6: a limb). **Open:** seed 1 in the suite's set-up (the shipped poses' corpse).
+- **Same-way runs** (run_baseline agrunt,console,scripts,suite --only
+  "ragdoll|kdtrig|agarmor|agrunt|grab|pickup|throw|wpn|mp_body|corpse", 257 cases, branch ef132fb5b): failing:
+  agarmor_5, agrunt 51, 71, 203 (79/2), 258, 264, 276, 279, 280 (its old set-up, fixed since), ragdoll_ragtest.
+  corpsegrip2's next list fails the same here (agarmor_5, 71, 258, 276, ragdoll_ragtest; 203 failed on next only there;
+  55, 57-59 pass now). 51 (agshot: a forearm's hand-only volume), 264 (ragspring: the crossbow knight's step) and 279
+  (agdrop: a grunt took its dry pistol again) were not run on origin/next (no second tree, the standing rule): none
+  goes through a player's hand take; 279 is a grunt's own pickup. Worth one look on next by the ship.
+- Not run: mp_body (no case matched the filter's names in these groups), the full suites (standing rule).
