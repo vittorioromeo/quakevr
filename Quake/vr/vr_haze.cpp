@@ -208,29 +208,42 @@ Copy copies[2][2];
     return stereo::isWindowView() ? 1 : 0; // (the spectator camera, or mixedseats' desk seat's view)
 }
 
-// The scene colour texture's format (asked of GL only for another texture or another size of vid), for each slot.
+// The scene colour texture's format, asked of GL only for a texture not seen yet (or another size of vid, or the
+// framebuffers made again: GL reuses a deleted texture's name).
 struct SizedScene
 {
     GLuint color   = 0;
-    int    samples = 0, w = 0, h = 0;
+    int    samples = 0, w = 0, h = 0, serial = 0;
     GLint  format = 0;
 };
-// (sceneFormat, the main thread's drawing): each eye's (single-pass stereo: each its own texture), the spectator's
-SizedScene sizedFor[3];
+// (sceneFormat, the main thread's drawing): the textures last asked about: each eye's (single-pass stereo: each its own
+// texture), the teleporter views' at each depth, the spectator's. (One per eye before deeppc: a teleporter view with
+// hot air in it took turns with its eye's own view, so every view asked GL again: a glGet, the driver's thread caught
+// up, 0.5-1600 ms a frame in fly_e1m5 and fly_e1m6 at their gates.)
+constexpr int sizedCount = 12;
+SizedScene    sizedFor[sizedCount];
+int           sizedNext = 0; // seat-shared: a GL query cache (GL objects are shared by the seats)
 
 GLint sceneFormat(GLuint color, int samples)
 {
-    SizedScene& z = sizedFor[stereo::isWindowView() ? 2 : stereo::eye() & 1];
-    if (color != z.color || samples != z.samples || vid.width != z.w || vid.height != z.h)
+    for (const SizedScene& z : sizedFor)
     {
-        const GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
-        GL_BindNative(GL_TEXTURE0, target, color);
-        glGetTexLevelParameteriv(target, 0, GL_TEXTURE_INTERNAL_FORMAT, &z.format);
-        z.color   = color;
-        z.samples = samples;
-        z.w       = vid.width;
-        z.h       = vid.height;
+        if (z.color == color && z.samples == samples && z.w == vid.width && z.h == vid.height &&
+            z.serial == gl_framebufs_serial)
+        {
+            return z.format;
+        }
     }
+    SizedScene& z       = sizedFor[sizedNext];
+    sizedNext           = (sizedNext + 1) % sizedCount;
+    const GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
+    GL_BindNative(GL_TEXTURE0, target, color);
+    glGetTexLevelParameteriv(target, 0, GL_TEXTURE_INTERNAL_FORMAT, &z.format);
+    z.color   = color;
+    z.samples = samples;
+    z.w       = vid.width;
+    z.h       = vid.height;
+    z.serial  = gl_framebufs_serial;
     return z.format;
 }
 
