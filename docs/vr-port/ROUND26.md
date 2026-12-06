@@ -28432,6 +28432,27 @@ in), his config, unworn, `-unattended`, no prox_close; data in F:/QVR-Work/deepq
 - Headset afterwards: his aaf1966 APK back (md5 4c7d22cd), the synced data restored, 461 saves/configs md5-equal, the
   runs' 86 new files in /data/local/tmp/dq_parked/; battery 92%.
 
+## deepquest2: Quest runs posed as worn by default; the fight's and AD's CPU, hit model, torch lightmap (branch agent/deepquest2, 2026-12-07)
+
+- **Quest method: every `-unattended` run is posed as worn.** VR_Init sets `vr_debug_head_pose 1`,
+  `vr_debug_head_pitch 10` and `vr_debug_hands_front 1` when the game starts with `-unattended` (the Quest's perf and
+  test scripts, xr_runtime_test's unmanned case), so headset numbers are a worn view's (the unworn desk pose costs ~3x
+  the GPU, "deepquest" above). A run's cfg can still set `vr_debug_head_pose 0` for the raw view. Numbers from before
+  this (questprof's GPU columns) are the unworn view: compare only posed with posed. PC runs (run.sh: no `-unattended`,
+  the mock headset) are unchanged; presenceIgnored() names `-unattended` before the head pose, as before.
+- **Hit model: a drawn shape's box missed skips its normals, refit and test** (vr_hitmodel.cpp segment/shapeBoxMissed):
+  the same answers, proven by `vr_hitmodel_boxcheck 1` (Debug > Hit Detection: Check the Box Skips; 0 differed of
+  5746 skips in a 48-monster fight). PC: a drawn shape and its tests 20.3 -> 17.4 us, refits per 432 frames 10531 ->
+  2904. Quest fight48: 39568 of 62299 model tests skipped; what is left is the drawn vertices (serverPoints, 29 us).
+- **Looked at, no same-result fix**: the torch lightmap (the flicker is continuous noise: every frame changes); the
+  first spawn (e1m1 first of a launch, Quest: worldspawn 1.3-1.4 s is model loading: alias models 1053 ms, skins 416,
+  3 md5 models 187, draw lists 203; not QuakeC); P5 left. Proposals in the review's section 7.
+- **deeppc's questions on the Quest**: heat haze in a teleporter view is off at his settings (`vr_heat_haze 0`,
+  `vr_portals 0`); turned on, no driver stall before or after (worst 46 ms before, 25 after). The first frame after
+  e1m1's load 174 -> 85 ms, the `world fonts` prewarm 90 ms in the load. No `nav: job ... waited` on ad_sepulcher or
+  ad_tears. `dispatch and join` is Tracy-only: no Quest number.
+- Full report: qvr-kit/review/perf_1207/deepquest.md section 7. Headset afterwards: his APK (4c7d22cd), data and 461
+  saves/configs as found, lock released.
 ## wallpull: a weapon (or an empty hand) pulled back from a wall curves round its shoulder instead of through it (branch agent/wallpull, 2026-12-07)
 
 Follows ladderpose (above): its catch-up can't lower the one elbow jump that is geometric, a wrist passing by the

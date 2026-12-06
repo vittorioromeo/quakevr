@@ -48,6 +48,9 @@ struct Stats
     long long shapes{0}; // drawn shapes made (vr_hitmodel_drawn: shapeOf), drawn ones, and their time
     long long shapesDrawn{0};
     double    shapeNs{0.};
+    long long boxSkips{0};    // (deepquest2) model tests a drawn shape's box answered (segment: shapeBoxMissed)
+    long long boxChecked{0};  // ... tested the whole way too (vr_hitmodel_boxcheck 1)
+    long long boxDiffered{0}; // ... whose whole test met the model (never, if the box is sound)
 };
 inline Stats stats;
 
@@ -157,9 +160,16 @@ struct Drawn
     // `skinned` is its lerp as the renderer draws it (vr_hitmodel_drawn: animsmooth::serverPoints, the spline and the
     // skeleton rebuild), not a ragdoll or an armed body: relerp lays another lerp on in its place.
     bool shaped{false};
+    // (deepquest2) Set by the caller before drawnOf: a shape's normals (and so its hierarchy's refit) made only once
+    // the segment meets its vertices' box (segment: shapeNormals); `skinnedN` null until then. The box: `shapeLo/Hi`.
+    bool      deferNormals{false};
+    glm::vec3 shapeLo{0.f}, shapeHi{0.f};
 };
 
 inline bool checkNoLerp = false; // (vr_hitmodel_check: the model at its frame and origin, for comparison)
+// (deepquest2) vr_hitmodel_boxcheck: 0 a drawn shape's box missed skips its test, 1 tests it too and counts a
+// differing answer, 2 never skips (the timing before)
+inline int boxCheckMode = 0; // seat-shared: a debug switch for the server's hit tests
 
 struct Verts
 {

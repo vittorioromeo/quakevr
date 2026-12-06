@@ -1,5 +1,6 @@
 // vr_main.cpp -- Quake VR module lifetime, core cvars and per-frame update.
 
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_revspin.hpp"
 #include "vr_viewtrace.hpp"
 #include "vr_crtheap.h"
@@ -2590,6 +2591,16 @@ extern "C" void VR_Init()
     jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     registerCvars();
+    if (VR_Unattended())
+    {
+        // (deepquest2) An unmanned run (the Quest's perf and test scripts: nobody wears the headset) draws a worn
+        // view's work: the head level at 1.65 m, pitched 10 degrees down, the hands in front at the waist
+        // (vr_debug_head_pose, C5d). The runtime's own pose of a headset lying on a desk cost ~3x the GPU of a worn
+        // view (ROUND26 "deepquest"). A run's cfg can still set vr_debug_head_pose 0 for the raw view.
+        Cvar_SetQuick(&vr_debug_head_pose, "1");
+        Cvar_SetQuick(&vr_debug_head_pitch, "10");
+        Cvar_SetQuick(&vr_debug_hands_front, "1");
+    }
     ragtool::init();    // -ragtool, vr_ragtool (vr_ragtool.cpp): before flatplay, whose mode the flag implies
     flatplay::init();   // -flatscreenmode (vr_flatplay.cpp): the flag the whole mode hangs on, read once here
     waveeditor::init(); // vr_waveeditor, vr_arena_play (vr_waveeditor.cpp, vr_arenawaves.cpp)
