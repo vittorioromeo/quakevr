@@ -74,14 +74,16 @@ void noteWrite(Product p, za::SizeT bytes);
 void noteRejected(Product p); // a file there but amiss (made again and written over)
 void noteChecked(Product p, bool same, const char* what);
 void noteShippedHit(Product p); // (with noteHit) the hit's file was the shipped cache's
+// (with a miss) the shipped cache had no file for it, asked for with `build`: said, with why, at the load's end
+void noteShippedMiss(Product p, const char* build);
 
 // The shipped cache's file named `<kind>/<build><name>` (name `/<key>.<ext>`, the player's cache's), or "" (none, or
 // vr_cache_shipped 0). The main thread (its first call reads the index). read() looks there by itself.
 [[nodiscard]] za::String shippedFileOf(Product p, const char* build, const char* name);
 
 // The main thread, each frame (VR_HostFrameEnd): whether a map is in play (signed on, not loading): misses from now on
-// are "in play".
-void               setInPlay(bool inPlay);
+// are "in play". `map`: the map in play (at a load's end the shipped cache's misses for it are said, and why).
+void               setInPlay(bool inPlay, const char* map = "");
 [[nodiscard]] bool inPlay();
 
 // The file of `key` (`<folder>/<key 16 hex>.<ext>`): 4 bytes of magic, the layout's version, two numbers of the

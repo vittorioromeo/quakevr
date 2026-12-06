@@ -45,6 +45,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 
 namespace
 {
@@ -84,6 +85,8 @@ struct Counts
 {
     za::Atomic<long long> hits{0}, misses{0}, written{0}, rejected{0}, same{0}, differed{0}, missesInPlay{0};
     za::Atomic<long long> shippedHits{0}; // (of hits: read from the shipped cache)
+    za::Atomic<long long> shippedMissed{0},
+        shippedTold{0}; // misses the shipped cache had no file for; said at a load's end
     za::Atomic<long long> bytesRead{0}, bytesWritten{0}, readUs{0};
 };
 Counts counts[static_cast<int>(Product::Count)];
@@ -242,9 +245,10 @@ struct Shipped
 {
     za::AtomicMutex        lock;
     bool                   loaded{false};
-    za::String             dir;   // the folder ("": no index)
-    za::Vector<za::String> names; // the cache names (`<kind>/<build>/<key>.<ext>`)
-    za::Vector<za::String> paths; // their files (the folder's)
+    za::String             dir;                             // the folder ("": no index)
+    za::Vector<za::String> names;                           // the cache names (`<kind>/<build>/<key>.<ext>`)
+    za::Vector<za::String> paths;                           // their files (the folder's)
+    char missBuild[static_cast<int>(Product::Count)][32]{}; // the build a product's last shipped miss asked for
 };
 Shipped shipped; // seat-shared: one disk cache, the shipped files
 
@@ -301,6 +305,56 @@ za::String shippedFile(Product p, const char* build, const za::String& name)
         }
     }
     return {};
+}
+
+// A load's end (the main thread): the shipped cache's misses for `map`, when it ships files of that product for it
+// (a map it doesn't ship, an id map, says nothing), and why: its files' build (the product's format) or their keys (the
+// data they were made from: the map, or a setting or file the product reads) differ from this game's. Either way a
+// cache from another release (make_release.ps1 makes it again for each one, from the release's own files).
+void shippedTell(const char* map)
+{
+    if (!map || !map[0])
+    {
+        return;
+    }
+    za::LockGuard guard(shipped.lock);
+    for (int i = 0; i < static_cast<int>(Product::Count); i++)
+    {
+        Counts&         c      = counts[i];
+        const long long missed = c.shippedMissed.loadSeqCst() - c.shippedTold.loadSeqCst();
+        if (missed <= 0)
+        {
+            continue;
+        }
+        c.shippedTold.fetchAddSeqCst(missed);
+        const char*      kind   = products[i].kind;
+        const za::String ofMap  = za::String{shipped.dir} + "/" + kind + "/" + map; // (`hulls/vrstart_8_8_28.hul`)
+        const za::String sameAs = za::String{kind} + "/" + shipped.missBuild[i] + "/";
+        int              files = 0, sameBuild = 0;
+        for (za::SizeT j = 0; j < shipped.names.size(); j++)
+        {
+            const char* rest = shipped.paths[j].cStr() + ofMap.size();
+            if (shipped.paths[j].size() > ofMap.size() &&
+                !ZA_STRNCMP(shipped.paths[j].cStr(), ofMap.cStr(), ofMap.size()) && (rest[0] == '.' || rest[0] == '_'))
+            {
+                files++;
+                sameBuild += !ZA_STRNCMP(shipped.names[j].cStr(), sameAs.cStr(), sameAs.size());
+            }
+        }
+        if (files == 0)
+        {
+            continue;
+        }
+        Con_SafePrintf(
+            "VR: the shipped cache's %s for %s missed (%lld looked up, %d shipped): %s (a cache from another release); "
+            "made now and kept in the player's cache\n",
+            kind,
+            map,
+            missed,
+            files,
+            sameBuild > 0 ? "made from other data (the map, or a setting or file they are made from, changed)"
+                          : "made by another version of the game (their format changed)");
+    }
 }
 
 } // namespace
@@ -440,11 +494,12 @@ unsigned long long budgetOf(Product p)
     return infoOf(p).budget;
 }
 
-void setInPlay(bool inPlay)
+void setInPlay(bool inPlay, const char* map)
 {
     if (!playing.exchangeRelaxed(inPlay) && inPlay)
     {
         flushPacks(false); // (a load's new packed records written on the pool)
+        shippedTell(map);  // (the shipped cache's misses of the load, and why)
     }
 }
 
@@ -474,6 +529,10 @@ bool read(Product            p,
         // (the player's cache has none, or one amiss: the shipped cache's, when it has this very name)
         const za::String ship      = shippedFile(p, build, nameOf(key, ext));
         bool             shipThere = false;
+        if (ship.empty())
+        {
+            noteShippedMiss(p, build);
+        }
         if (ship.empty() || !readFile(ship, magic, a, b, data, shipThere))
         {
             if (shipThere)
@@ -492,6 +551,23 @@ bool read(Product            p,
 za::String shippedFileOf(Product p, const char* build, const char* name)
 {
     return shippedFile(p, build, za::String{name});
+}
+
+void noteShippedMiss(Product p, const char* build)
+{
+    if (qvr::vr_cache_shipped.value == 0.f)
+    {
+        return;
+    }
+    {
+        za::LockGuard guard(shipped.lock);
+        if (shipped.names.empty())
+        {
+            return; // (no shipped cache: nothing to say)
+        }
+        q_strlcpy(shipped.missBuild[static_cast<int>(p)], build, sizeof(shipped.missBuild[0]));
+    }
+    counts[static_cast<int>(p)].shippedMissed.fetchAddSeqCst(1);
 }
 
 void noteShippedHit(Product p)
