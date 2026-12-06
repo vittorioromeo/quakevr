@@ -507,6 +507,26 @@ const char* qvr::menu::worldRow(int panel, cvar_t*& setting)
     return rowLabel(list[cursor]);
 }
 
+bool qvr::menu::worldRowSpan(int panel, int page, const char* label, float& y0, float& y1)
+{
+    const WorldScope scope{worldSlot(panel), page, false};
+    const auto&      list  = items(ui().page);
+    const int        first = ui().scrolls[ui().page];
+    const int        last  = q_min(first + visibleRows(list), static_cast<int>(list.size()));
+    for (int i = first; i < last; i++)
+    {
+        const char* name = rowLabel(list[i]);
+        if (list[i].hidden || list[i].partOf != 0 || !name || q_strcasecmp(name, label) != 0)
+        {
+            continue;
+        }
+        y0 = static_cast<float>(layout().listTop + rowTopFrom(list, first, i));
+        y1 = y0 + static_cast<float>(rowHeight(list, i));
+        return true;
+    }
+    return false;
+}
+
 bool qvr::menu::worldContent(float top, float bottom, float (&box)[4])
 {
     bool any = false;

@@ -88,6 +88,9 @@ bool worldScroll(int panel, int page, int rows);
 [[nodiscard]] const char* pageTitle(int page);
 // The world instance's selected row on its page: its label ("" none) and its setting (nullptr: none), for tests.
 [[nodiscard]] const char* worldRow(int panel, cvar_t*& setting);
+// Where the row labelled `label` (case ignored) of world panel `panel`'s `page` is laid out now: its top and bottom
+// (menu y), false when the page has no such row in view (vr_worldui_point's row form, for tests: swimpanel).
+[[nodiscard]] bool worldRowSpan(int panel, int page, const char* label, float& y0, float& y1);
 // Whether that row is a slider (a held click drags it), for tests.
 [[nodiscard]] bool worldRowSlider(int panel);
 [[nodiscard]] int  currentInstance();

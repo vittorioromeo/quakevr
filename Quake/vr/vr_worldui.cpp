@@ -158,9 +158,10 @@ struct Hit
 
 struct MockPointer
 {
-    bool      on{false};
-    int       panel{0};
-    glm::vec2 face{0.5f};
+    bool       on{false};
+    int        panel{0};
+    glm::vec2  face{0.5f};
+    za::String row; // (vr_worldui_point's row form: face.y on that row's middle, as laid out each frame)
 };
 
 // The world UI test (vr_worldui_test): its steps, a frame at a time.
@@ -603,6 +604,20 @@ void viewRay(glm::vec3& o, glm::vec3& d)
     d = glm::vec3{f[0], f[1], f[2]};
 }
 
+// A mock's spot on its row (vr_worldui_point's row form): the row's middle as the panel's page lays it out now, as a
+// fraction down the panel's face (its view). False: no such row shown (the spot points at nothing).
+[[nodiscard]] bool mockRowFace(const MockPointer& mock, float& down)
+{
+    const Panel& p = st.panels[mock.panel];
+    float        y0, y1;
+    if (p.page < 0 || p.view.w <= p.view.y || !menu::worldRowSpan(mock.panel, p.page, mock.row.cStr(), y0, y1))
+    {
+        return false;
+    }
+    down = ((y0 + y1) * 0.5f - p.view.y) / (p.view.w - p.view.y);
+    return true;
+}
+
 // This frame's pointer of hand `hand`: its mock's, else its laser (headset), else (the main one) the view's middle
 // (flat screen).
 [[nodiscard]] Hit point(const hands::State& s, int hand)
@@ -611,7 +626,8 @@ void viewRay(glm::vec3& o, glm::vec3& d)
     if (mock.on)
     {
         Hit h;
-        if (mock.panel >= 0 && mock.panel < static_cast<int>(st.panels.size()))
+        if (mock.panel >= 0 && mock.panel < static_cast<int>(st.panels.size()) &&
+            (!mock.row.cStr()[0] || mockRowFace(mock, st.mock[hand].face.y)))
         {
             const Panel&    p    = st.panels[mock.panel];
             const glm::vec3 spot = p.origin + p.right * ((mock.face.x - 0.5f) * 2.f * p.halfW) +
@@ -1470,8 +1486,10 @@ void dump_f()
     }
 }
 
-// vr_worldui_point <panel> <across> <down> | off: a mock pointer on panel n (from 0) at that spot of its face (0..1
-// each), whatever the view or the hands (tests; the attack button and either trigger click there).
+// vr_worldui_point <panel> <across> <down> | <panel> <across> row <label> | off: a mock pointer on panel n (from 0) at
+// that spot of its face (0..1 each), whatever the view or the hands (tests; the attack button and either trigger click
+// there). The row form: down on the middle of the row so labelled, wherever the page lays it out (swimpanel: a fixed
+// spot went stale when the panel's layout changed, and landed on its page name).
 void point_f()
 {
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "off"))
@@ -1479,14 +1497,36 @@ void point_f()
         st.mock[HAND_MAIN].on = false;
         return;
     }
-    if (Cmd_Argc() < 4)
+    if (Cmd_Argc() < 4 || (!q_strcasecmp(Cmd_Argv(3), "row") && Cmd_Argc() < 5))
     {
-        Con_Printf("vr_worldui_point <panel> <across 0..1> <down 0..1> | off\n");
+        Con_Printf("vr_worldui_point <panel> <across 0..1> <down 0..1> | <panel> <across> row <label> | off\n");
         return;
     }
+    const bool byRow = !q_strcasecmp(Cmd_Argv(3), "row");
     st.mock[HAND_MAIN] = {true,
                           atoi(Cmd_Argv(1)),
-                          {static_cast<float>(atof(Cmd_Argv(2))), static_cast<float>(atof(Cmd_Argv(3)))}};
+                          {static_cast<float>(atof(Cmd_Argv(2))), byRow ? 0.5f : static_cast<float>(atof(Cmd_Argv(3)))}};
+    if (!byRow)
+    {
+        return;
+    }
+    char label[128] = "";
+    for (int i = 4; i < Cmd_Argc(); i++)
+    {
+        if (i > 4)
+        {
+            q_strlcat(label, " ", sizeof(label));
+        }
+        q_strlcat(label, Cmd_Argv(i), sizeof(label));
+    }
+    MockPointer& mock = st.mock[HAND_MAIN];
+    mock.row          = za::String{label};
+    if (mock.panel < 0 || mock.panel >= static_cast<int>(st.panels.size()) || !mockRowFace(mock, mock.face.y))
+    {
+        Con_Printf("vr_worldui_point: panel %d shows no row \"%s\" now\n", mock.panel, label);
+        return;
+    }
+    Con_Printf("vr_worldui_point: panel %d row \"%s\" at %.2f %.2f\n", mock.panel, label, mock.face.x, mock.face.y);
 }
 
 // vr_worldui_add [page] [width] [x0 y0 x1 y1]: a menu panel (Locomotion by default; the clip as the entity's) in front
