@@ -29338,3 +29338,24 @@ vr_avatar_motion.cpp).
   program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
   grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
 - Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
+
+## audit_pc: the Gemini perf audit's PC, flat and shared claims (2026-12-07)
+
+Branch agent/audit_pc. Full verdict table and numbers: `qvr-kit/review/perf_1207/audit_pc.md`.
+- Verdicts: single-pass's per-eye R_SetupView (0.054 / 0.070 ms CPU an eye in combat_48: not worth reusing; the eye's own
+  cull keeps its per-eye passes to its frustum); mirror before xrEndFrame (true; 0.03 ms CPU / 0.015 GPU; the default
+  left-eye mirror cannot move after endFrame with shared eye targets); MSAA forcing two-pass (rejected on NVIDIA: the
+  desktop driver lists GL_EXT_multiview_texture_multisample, single-pass ran with vid_fsaa 4); FBO attach/detach (no
+  measurable cost); DLSS's GL queries (the first one waits ~0.42 ms for NVIDIA's driver thread, but removing it moves the
+  wait to the inputs' semaphore lock: dlss 0.92 vs 0.92 ms CPU, reverted); splitscreen map-light slots shared by seats
+  (confirmed by reading: the later seats' passes get dt 0; proposal); 5.4 (the dynamic lights' path, 0.005 ms).
+- Mirror skipped while the window is minimized or hidden (`vr_mirror_skip_hidden`, debug, default 1): the mirror and its
+  copy of the UI are not drawn; drawn again the frame the window shows. The headset's images are equal (eyeshots within
+  the run-to-run floor).
+- Flat DLSS's evaluation profiled by part (`dlss inputs` / `dlss d3d` / `dlss output`, each with the bridge's unlock).
+- Splitscreen with upscaling: each seat's upscaled view has its own target (`windowUp` per seat). One shared target was
+  made again twice a frame with tiles of two sizes (3 seats, scr_splitlayout 3: 120 times in 60 frames, now 0).
+  FlatResolveStats.targetsMade counts it; split_upscale_test checks it and its script runs that layout.
+- Tests: split_upscale_test.sh 128/0 (2 and 4 seats DLSS and FSR, 3 seats layout 3 FSR).
+- Files: Quake/vr/vr_stereo.cpp, vr_dlss.cpp, vr_upscale.cpp/.hpp, vr_splitupscale_test.cpp, vr_cvars.inc;
+  Misc/quakevr/split_upscale_test.sh.
