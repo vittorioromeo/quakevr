@@ -14564,6 +14564,10 @@ QVR_CYCLE(vr_xr_eye_array_depth_fov,
           {0.f, "Off"},
           {1.f, "Focused"},
           {2.f, "Bits Only"})
+QVR_TOGGLE(vr_xr_foveation_bits_log,
+           "Foveation Bits Log",
+           "vr_xr_foveation_bits_log: on the Quest, each headset image's foveation read every time it is about to be drawn: "
+           "a console line when it changes, and once a second each image's frames drawn and how many of them unfoveated.")
 QVR_TOGGLE(vr_cache_shipped,
            "Read the Shipped Cache",
            "On: the derived data shipped for Quake VR's own maps (the hub's collision trees and light grid, made at "
