@@ -2318,7 +2318,8 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     if (easeWrists)
     {
         const glm::vec3 facing = safeNormalize(b.fwd - UP * glm::dot(b.fwd, UP), cFwd);
-        catchUpElbow(side, u.pos, ikWrist, a, l, facing, UP, exact || vr_body_elbow_catchup.value == 0.f, elbow, bend);
+        // (not with body tracking's fit below: the tracked elbow is where the real one is)
+        catchUpElbow(side, u.pos, ikWrist, a, l, facing, UP, exact || trackedFit > 0.f || vr_body_elbow_catchup.value == 0.f, elbow, bend);
     }
 
     // Body tracking (vr_bodytrack_arm_fit): the elbow onto the tracked elbow itself (the swivel above took it only to
