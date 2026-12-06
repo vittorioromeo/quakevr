@@ -844,6 +844,8 @@ extern "C"
     const char* VR_InTileFragmentGLSL(
         void); // gl_shaders.c: vr/vr_tonemap.cpp's in-tile pass (the post-process's grade and dither, read in the tile)
     void VR_PostProcessTone(void); // GL_PostProcess, the non-palettized program in use: the tone curve, grade (unit 3) and dither
+    int VR_SunVolumeFetchAble(void); // gl_shaders.c: the sun volume's depth-fetch variant can be made (vr_amb_sunvol.cpp)
+    int VR_EntityModelStale(const struct entity_s* e); // R_SortEntities: nonzero: its model slot empty, not drawn (questcrash)
 
     // Split alias models at an active teleporter, using the same animation pose in both rooms.
     int VR_PortalAlias(const struct entity_s* e,

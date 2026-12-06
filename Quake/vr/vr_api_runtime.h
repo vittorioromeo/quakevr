@@ -220,8 +220,13 @@ extern "C"
     void VR_TexCacheFinishWrites(void); // the cache files still being written finished (VR_Shutdown)
     // The GL programs' binaries (gl_shaders.c; vr_diskcache.cpp; QUEST_OPTIMISATIONS.md, C4d): one pack file per GL driver under the
     // cache root (<root>/programs/<driver hash>.bin), read once, written when a program was made: the Quest's ~51 s of
-    // shader compiles at every start. vr_program_cache (default 1: on on Android; 2 also on the PC; 0 off).
-    int VR_ProgCacheOn(void);
+    // shader compiles at every start; Intel's ~100 s on the PC. vr_program_cache (default 1: on, but on the PC not under
+    // -glescompat nor GL safe mode; 2 there too; 0 off). Never where the driver has no binary format (VR_ProgCacheFormats).
+    int  VR_ProgCacheOn(void);
+    void VR_ProgCacheFormats(int formats);     // GL_NUM_PROGRAM_BINARY_FORMATS (0: the cache off this run)
+    void VR_ProgCacheClear_f(void);            // vr_program_cache_clear: every pack removed
+    void VR_ProgCacheTest_f(void);             // vr_program_cache_test: damaged packs rebuilt (ROUND26 "startupcache")
+    void GL_ReloadShadersFor(const char* why); // (gl_shaders.c) the engine's set made again (vr_program_cache_test)
     unsigned long long VR_ProgCacheKey(unsigned long long h, const char* text); // a program's key, part by part (h 0: the first)
     void VR_ProgCacheBegin(const char* vendor, const char* renderer, const char* version); // GL_CreateShaders' start
     const void* VR_ProgCacheFind(unsigned long long key, unsigned* format, int* length);   // a binary, or NULL

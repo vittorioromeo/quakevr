@@ -27729,6 +27729,114 @@ Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder
     0.04 units at B.)
 - Files: Quake/game/vr_embed_test.cpp, Misc/quakevr/embedsave_test.sh.
 
+## questcrash: the Quest's crash after ~435 scene loads fixed at its source; the sun volume drawn on the Quest (branch agent/questcrash, 2026-12-06)
+
+- **The crash** (questprof: SIGSEGV in R_TextureAnimation from R_AddBModelPassCalls, the 436th scene of one launch,
+  sword_multi on vrtesthall): the shoulder joins' cache (vr_shoulderjoin.cpp `infos`/`made`: body model -> its
+  "<body>#shoulder" model) was never forgotten. A campaign switch (the AD scenes, campaign_music: COM_ReloadVRGame ->
+  Mod_ResetAll) keeps the body (the same file: vr_modelkeep.cpp) but empties the joins' slot (a made model: not kept;
+  memset, needload, no name). The cache still answered with that slot, so the shoulder's view entity drew whatever the
+  slot held next: nothing while empty (an empty slot reads as a brush model with no textures), then the next new model
+  loaded into it. On the Quest (his settings load other models) a brush model took it; its map's change freed its
+  textures, and the next frame that drew the shoulder read them: the crash. On the PC the slot stayed empty (no crash, no
+  shoulder joins after the first switch: `QVRDIAG` lines in the PC's 463-scene runall, the shoulder between
+  pauldronArm and gadget in the view's entities). Found by a temporary check in R_SortEntities over that runall
+  (an entity whose brush model needs a load), then the neighbours in the entity list.
+- **Fixed**: the joins' cache is a `mem::Cache` forgotten at a game folder change and a model reload
+  (vr_shoulderjoin.cpp `joins`). **Safety net**: R_SortEntities never draws an entity whose model slot is empty (no
+  name) or whose brush model needs a load (VR_EntityModelStale, vr_modelkeep.cpp; a developer line names the first,
+  `vr_model_keep_info` counts them). Other caches that hold made models' pointers (vr_agarmor.cpp's armour/bridge
+  keys, vr_beastarmour.cpp's, vr_rig2.cpp's) have no GameDirChange reset either: not traced tonight; the net keeps an
+  emptied slot from drawing, not a slot already reused by another model (BACKLOG candidate).
+- **Test** `vr_model_slot_test` (vr_modelkeep.cpp, a console command, no number): sword_multi, campaign_music (the
+  switch to Scourge of Armagon), sword_multi again, 72 frames each once placed; every entity the views draw checked
+  (an empty or freed slot; a brush model's used textures and its animation/alternate chains inside the model's own;
+  the shoulder joins drawn with their own model when vr_body_shoulders is on). Without the fix 9/3 (scene 2: 144 draws
+  of the empty slot; scenes 2-3: no shoulder joins: the slot drew something else); with it 12/0.
+- **Light shafts on the Quest**: the sun volume's march ends at the opaque scene, which the PC reads from the scene's
+  distances (half size, from the scene's depth texture). The Quest's eyes draw straight into their swapchain with a
+  depth renderbuffer (stereo::directEye 2): no texture, so the volume never drew. Now a variant of the same program
+  (`ambient sun volume fetch|SUNVOL_FETCH`, gl_shaders.h) reads the depth where the pixel is, in the tile
+  (GL_ARM_shader_framebuffer_fetch_depth_stencil: gl_LastFragDepthARM, no copy, no pass break), and turns it into the
+  distance along the ray with the view's own projection; made only where the driver has the extension
+  (VR_SunVolumeFetchAble), used only when there are no distances. The PC's program and look are unchanged (its text
+  gains #ifdefs only).
+- **questcrash, measured on the headset** (Quest 3, release measurement APK of 64dc2aa with tests, unworn, -unattended, no
+  prox_close; e1m5 beside its strongest sun shaft (vr_amb_shafts_goto sun), dynres off, scale 0.9, motes off; A B B A A
+  B B A blocks of 432 frames, shafts Off / High): `vr_amb_shafts_test` now "volume drawn 16" (was 0) and 31/3: the two
+  sun-volume failures gone; left: the motes' cubes check (the same on next and the PC) and two Quest-only CPU timings
+  (the build 294 ms over 250, the bake 292 ms over 200: a 242x256x156 volume of 12-unit cells, 9.2 MB). GPU med 5.82 ->
+  11.97 ms (**+6.15**, p90 +4.18), CPU busy ~0, draws 123 -> 128. The depth read itself is free (in the tile); the cost
+  is the march: 32 samples a pixel (vr_amb_shafts_steps) of a 9.2 MB 3D texture over both full eyes. So the row stays
+  Off on the Quest (as shipped; his Quest cfg has no vr_amb_shafts line). Cheaper next steps (not done: each needs an
+  APK and a run): a Quest default for vr_amb_shafts_vol_cell of 16-24 (8-27x fewer cells: the texture's cache misses
+  and the 292 ms bake), 8-12 steps on the fetch path (the cost about linear in them), or the march at half resolution.
+  `vr_model_slot_test` on the headset: 12/0. Files: F:/QVR-Work/questcrash/ (run_shafts1.logcat, shafts1_parse.txt,
+  the crash report); scripts in the worktree's scratch/qc/ (not committed).
+- **questcrash, the headset afterwards**: origin/next aaf1966's plain release APK back (as questprof left it, md5
+  4c7d22cd); his 461 saves/configs md5-equal, the run's qp.cfg parked in /data/local/tmp/qp_parked/; no setting changed,
+  no prox_close; battery 53% -> 56% on USB over the run. The lock held by hand (quest_lock.sh refuses while
+  VirtualDesktop is the asleep headset's last app: questprof's way), released afterwards.
+## startupcache: the GL program binary cache on for the PC (branch agent/startupcache, 2026-12-06)
+
+The 1.2.0 to-do's start-up item (Intel: ~100 s of shader compiles at every start). The program cache (`vr_program_cache`,
+vr_diskcache.cpp; QUEST_OPTIMISATIONS.md C4d) was Android-only by default; it is now on for the PC too.
+- **Behaviour**: `vr_program_cache 1` (the default, archived as before, so every config gets it): on everywhere, except on
+  the PC under `-glescompat` (the Quest's shaders tried on the PC: gles_render and the async tests as before) and in GL
+  safe mode (the most careful start: a binary that crashed the driver is never given back again; a crashed start leads
+  to safe mode, so the cache can't keep a player from starting). `2`: on there too (shaders_async_test uses it). `0`:
+  off. Never where the driver offers no binary format (`GL_NUM_PROGRAM_BINARY_FORMATS` 0, read once per run:
+  `VR_ProgCacheFormats`; a start-up note says so).
+- **Key and file**: as before, one pack per driver identity (vendor, renderer, version string: a driver update or another
+  GPU reads another pack), each program keyed by the very text the driver compiles. Under `<basedir>/cache/programs/`
+  (the writable base dir, where the config and the other caches live; `vr_cache_dir` moves it). **Not keyed by the
+  build** (a decision, against the brief's letter): the programs carry no engine state but their text (no
+  glBindAttribLocation, transform feedback or separable programs; checked by grep), so an update recompiles only the
+  shaders it changed, not all of them (on Intel: the ~100 s again at every update otherwise). New: when a driver has no
+  pack yet (a driver update), the other drivers' packs past the newest 3 are removed (`progKeepPacks`).
+- **Validation**: unchanged and proven: every binary goes through `glProgramBinary` + `GL_LINK_STATUS`; a refused one is
+  compiled from its sources and its new binary replaces it; a pack cut short keeps the programs before the cut; a file
+  that isn't a pack (or empty) is ignored and rewritten. A refused binary now counts as compiled (the set's line and
+  start-up note say "N binaries the driver refused").
+- **Commands** (Debug > Startup, beside Cache Info): `vr_program_cache_clear` removes every pack (the next start compiles
+  everything); `vr_program_cache_test` makes the engine's set again from a pack damaged four ways (cut in half, every
+  binary XOR-garbled, a stray text file, empty) and checks each: every program made (the damaged ones from source, the
+  garbled ones refused by the driver: 114 of 114), the pack written whole again, the next set all from binaries. Verdict
+  `program_cache_test: N passed, M failed`; run: `run.sh <tree> -Script "wait5;vr_program_cache_test;toggleconsole;quit"
+  -QuitOn "program_cache_test: [0-9]+ passed"` (~35 s, three of the sets are compiled).
+- **Measured on this PC (NVIDIA)**, start-up to the first frame drawn (`vr_startup_times` summary), 114 programs:
+  `vr_program_cache 0` 0.85-1.03 s; the cache warm 0.84-0.94 s (GL_CreateShaders ~330 ms, 114 from binaries in ~300 ms);
+  the cache cold (just cleared) 3.3-10.4 s. NVIDIA's own driver shader cache already serves a repeat start (that's why
+  off and warm are the same here, and why harness4 saw nothing on the PC). The set's true compile (new text, both caches
+  missed): 12.9-13.3 s. The retrievable hint costs NVIDIA nothing: after a cold set with the cache on, the same set again
+  took 391 ms (its own cache served it). `__GL_SHADER_DISK_CACHE=0` does not turn NVIDIA's Windows cache off (tried), so
+  an Intel-like start can't be shown here; the cold 3-10 s figures are a cleared pack with NVIDIA's cache partly warm,
+  a one-time cost after `vr_program_cache_clear` or the first start with this build.
+  Some runs were on a busy machine (another tree's batch; pcprof's lock was up for the first measuring batch, which I let
+  finish before seeing it: its numbers match the later ones).
+- **Expected elsewhere**: Intel's Windows GL driver keeps nothing between starts (the reported ~100 s every start): the
+  first start stays ~100 s, every later start should take the warm path, roughly a second or two of program loads (the
+  Quest's own: 51 s cold to 0.13 s warm); after an update, only changed shaders compile. AMD: an earlier note
+  (QUEST_OPTIMISATIONS.md, the async set's "PC tests") says AMD compiles retrievable programs more slowly, so an AMD
+  player may pay a few seconds once per new shader set, then the warm path (not measured: no AMD here). This PC: RTX
+  4090, driver 621.01.
+- **Option 2 (world shaders compiled when first needed): written up, not done.** The mechanism exists: `gl_shaders_lazy`
+  (gl_shaders.c, `GL_ShadersLazyStart` and the lazy getters in gl_shaders_programs.c) makes only the defaults' world,
+  alias, water and particle variants at the start under the ES profile; `R_PrewarmSelectedPrograms` makes the current
+  settings' at each map load. On the PC it is one condition (`gl_shaders_lazy = VR_GLESForm(...) || <pc switch>`), and
+  could save about half of a cold start's programs (the ES note: the Quest preset uses ~half). Not done tonight because
+  it isn't safe without a sweep: every PC-only draw path that reads `glprogs.world[...]`/`alias[...]` directly instead of
+  through the getters would draw with program 0, and the multiview twins (made from `gl_progsources` at
+  GL_MultiviewPrepare) and the PC's own forms (`vr_gl_pc_forms`) were only exercised lazily on the ES profile. With the
+  program cache on, it only shortens the first start (and the first after an update), so it's a smaller win than the
+  cache. Next step, if wanted: a `vr_shaders_lazy` cvar (default 0 on the PC), a grep sweep for direct `glprogs.` reads
+  of the lazy groups, then gles_render-style image diffs of the PC with it on and off.
+- **Tests**: program_cache_test 14/0; gles_render 16/5 (the known 5); vr_multiview_check 108/0; `-glescompat` and `-glsafe`
+  starts read no pack (cache off there, as designed). Android/Quest: same code path and defaults; the only changes that
+  reach it are the no-format check (the Quest has formats), the refused-binary counting and the pruning of other
+  drivers' packs (the Quest has one driver).
+- Files: Quake/vr/vr_diskcache.cpp, Quake/vr/iw/gl_shaders_{cache,deferred,reload}.c, Quake/vr/vr_api_runtime.h,
+  Quake/vr/vr_cvars.inc, Quake/vr/vr_main.cpp, Quake/vr/vr_menu_debug.inc, Quake/q_glapi.h (regenerated).
 ## pcprof: PC profiling of the new features (branch agent/pcprof, 2026-12-06)
 
 What each newer feature costs on PC, where the top costs and hitches come from, and two safe optimisations. RTX 4090,

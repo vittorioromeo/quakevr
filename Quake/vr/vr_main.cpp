@@ -2615,7 +2615,9 @@ extern "C" void VR_Init()
     jobs::registerCommands();
     animsmooth::registerCommands();
     mdldequant::registerCommands();
-    Cmd_AddCommand("vr_cache_info", diskcache::info_f); // the derived-data cache (vr_diskcache.cpp)
+    Cmd_AddCommand("vr_cache_info", diskcache::info_f);            // the derived-data cache (vr_diskcache.cpp)
+    Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f); // the GL programs' packs removed (vr_diskcache.cpp)
+    Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);   // tests: damaged packs rebuilt (vr_diskcache.cpp)
     warmup::registerCommands();
     hitreact::registerCommands();
     headaim::registerCommands();
@@ -3745,6 +3747,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
     qvr::ambshafts::testFrame();    // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
+    qvr::modelkeep::testFrame();    // vr_model_slot_test's steps (vr_modelkeep.cpp)
     qvr::grass::testFrame();        // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
     qvr::ambfx::testFrame();        // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
     qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)

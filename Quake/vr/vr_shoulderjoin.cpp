@@ -24,6 +24,7 @@
 #include "strl_fn.h"
 #include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
+#include "vr_mem.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -135,7 +136,6 @@ struct Info
     Side  side[2];
 };
 
-za::Vector<Info> infos; // seat-shared: per body model, as first asked for (the models are every seat's)
 
 struct Made
 {
@@ -143,7 +143,21 @@ struct Made
     char            bodyName[MAX_QPATH]{};
     qmodel_t*       model{nullptr};
 };
-za::Vector<Made> made; // seat-shared: modelFor's answers (the models are every seat's)
+// Per body model, as first asked for (infos), and modelFor's answers (made); seat-shared (the models are every seat's).
+// Forgotten when the models' slots are reused (questcrash): a campaign switch (Mod_ResetAll) keeps a body whose file
+// is the same but empties its joins' slot (a made model: not kept), which the next new model then took, so the
+// shoulder's view entity drew whatever that was: a brush model whose textures were freed with its map crashed in
+// R_TextureAnimation (the Quest, ~435 scene loads). A model reload makes both again too.
+struct Joins
+{
+    za::Vector<Info> infos;
+    za::Vector<Made> made;
+    auto             members()
+    {
+        return mem::list(infos, made);
+    }
+};
+mem::Cache<Joins> joins{"shoulder joins", mem::GameDirChange | mem::ModelReload}; // seat-shared: the models are every seat's
 
 [[nodiscard]] glm::vec3 xyz(const iqmvert_t& v)
 {
@@ -485,7 +499,7 @@ Info* infoFor(const qmodel_t* body)
     {
         return nullptr;
     }
-    for (Info& i : infos)
+    for (Info& i : joins.infos)
     {
         if (!ZA_STRCMP(i.name, body->name))
         {
@@ -495,8 +509,8 @@ Info* infoFor(const qmodel_t* body)
     Info i;
     q_strlcpy(i.name, body->name, sizeof(i.name));
     i.ok = measure(body, i);
-    infos.pushBack(i);
-    return i.ok ? &infos[infos.size() - 1] : nullptr;
+    joins.infos.pushBack(i);
+    return i.ok ? &joins.infos[joins.infos.size() - 1] : nullptr;
 }
 
 [[nodiscard]] za::I8 normalByte(float v)
@@ -682,7 +696,7 @@ void ringMatrix(const Ring& from, const Ring& to, float* m)
 
 QVR_DEBUG_CMD void info_f()
 {
-    for (const Info& i : infos)
+    for (const Info& i : joins.infos)
     {
         Con_Printf("%s: %s\n", i.name, i.ok ? "measured" : "not a body we know");
         for (int side = 0; i.ok && side < 2; side++)
@@ -707,7 +721,7 @@ QVR_DEBUG_CMD void info_f()
         }
     }
     // The cost: one body's joins posed (both sides' rings from its bones), timed over many (the body at rest).
-    for (const Made& m : made)
+    for (const Made& m : joins.made)
     {
         if (!m.model)
         {
@@ -759,7 +773,7 @@ qmodel_t* modelFor(const qmodel_t* body)
     {
         return nullptr;
     }
-    for (const Made& m : made)
+    for (const Made& m : joins.made)
     {
         if (m.body == body && !ZA_STRCMP(m.bodyName, body->name))
         {
@@ -771,7 +785,7 @@ qmodel_t* modelFor(const qmodel_t* body)
     q_strlcpy(m.bodyName, body->name, sizeof(m.bodyName));
     m.model = infoFor(body) ? Mod_ForName(va("%s%s", body->name, suffix), false) : nullptr;
     m.model = m.model && m.model->type == mod_alias ? m.model : nullptr;
-    made.pushBack(m);
+    joins.made.pushBack(m);
     return m.model;
 }
 
