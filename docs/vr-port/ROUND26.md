@@ -27728,6 +27728,29 @@ Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder
     by the bayonet and A and C draw it stuck there; then the deathmatch changelevel. (ragsync2 measured a thrown sword
     0.04 units at B.)
 - Files: Quake/game/vr_embed_test.cpp, Misc/quakevr/embedsave_test.sh.
+## reloadhz: the grip on a seated magazine takes it at any frame rate (branch agent/reloadhz, 2026-12-06)
+
+testclean's regression (this file, "testclean"): at 120 Hz and up a grip closed on a gun's seated magazine got the gun's
+two-handed front hold instead of the magazine; reload 93/23 and reload_magcollide 8/3 at the batch's 250 Hz.
+- **Bisect** (`git bisect --first-parent` 1911aa5d8 (12-02 04:47) .. next, the 250 Hz repro, scratch/reloadhz_repro.sh: a
+  pass prints "hand 1 holds the magazine"): 6ba28e422 bad, 1f1478996 good, 4c10eac3e bad, 8a7de53d4 bad, d1aa1221d bad,
+  7053a18a9 (syshands) good, 3dc43cf61 (sysprefs) good, **746e1e369 (agent/sysweap, 12-03 10:36) the first bad**.
+- **Cause:** sysweap (B Dual 3) made VR_Hand_Free (vr_wpnforcegrab.cpp) call a hand steadying its own gun busy (the client's
+  `weaponanygrip`), unless the caller allows VR_HANDFREE_GUNGRIP. The magazine take (vr_reload.cpp, the pull frame:
+  grip started on the magazine hotspot `&& VR_Hand_Free(self, xHand, 0)`) became a race between the grip's start reaching
+  the server and the client's two-handed hold on that magazine (the magazine is one of the gun's two-handed grips, so the
+  hand steadies it there as it closes). At 72 and 90 Hz the server saw the grip first; at 120 Hz and up the hold was
+  already reported, the hand was busy, the magazine stayed and only the front hold remained. The same family as the flat
+  ProcWanted fix (this file, the flatprocreload row: VR_HANDFREE_GUNGRIP there too).
+- **Fix** (game, vr_reload.cpp): that grip on the magazine passes VR_HANDFREE_GUNGRIP: a hand steadying this gun still takes
+  its magazine when its grip starts on the magazine (the HS_MAGAZINE hotspot, which the engine gives only an empty hand on
+  the magazine nearer it than the gun's other grips; without a magazine box, within Pull Reach: the 72 Hz behaviour). A
+  rehold keeps the plain check. sysweap's point stands: a steadying hand still isn't free for PvP pulls, pickups, the rest.
+- **Rates** (the repro, mag taken?): before 72 yes, 90 yes, 120 NO, 144 NO, 250 NO; after: yes at all five. Flat 300 fps
+  (flatreload_test.sh with vr_fixed_frames_rate 300; flat never holds magazines): 52/2 before and after (the two "switch:
+  the sums" checks, frame-count sums at 300 Hz; the suite plays at 72), so unchanged.
+- **Tests:** reload_test.sh 116/0 twice (next: 93/23), magcollide_test.sh 11/0 twice (next: 8/3), both at the batch's 250 Hz; sysweap's own test (vr_systems_test 58, the busy steadying hand) 11/0; the release profile's hand/grab suites pickup_mag_test.sh and twohand/grip_state_test.py PASS (as on next in testclean's run). A third reload run, 51/65, was my own doing (a second copy of the suite started by mistake and stopped: its cases' outputs lost), rerun clean: 116/0.
+- Misc/quakevr/test_flaky.txt: reload and reload_magcollide taken off.
 
 ## questcrash: the Quest's crash after ~435 scene loads fixed at its source; the sun volume drawn on the Quest (branch agent/questcrash, 2026-12-06)
 

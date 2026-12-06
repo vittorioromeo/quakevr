@@ -5534,7 +5534,12 @@ pull:
 		on = QF (ternary_77513);
 		// if(((VR_HandGrabUtil_StartedHandGrabbing(self, xHand) && on) || rehold) && VR_Hand_Free(self, xHand, 0))
 		t11 = qc::VR_HandGrabUtil_StartedHandGrabbing (G->self, xHand);
-		if (((t11 && on) || rehold) && qc::VR_Hand_Free (G->self, xHand, 0.0f))
+		// reloadhz: a grip closed on the magazine takes it even when the client already reports that hand steadying
+		// this gun there (its magazine is a two-handed grip: weaponanygrip). sysweap's busy check (VR_Hand_Free, B Dual
+		// 3) made it a race: at 72 Hz the grip's start reached the server before the steadying, at 250 Hz (the test
+		// batch, a flat screen's fps, fast headsets) after it, and the hand got the gun's front hold. VR_HANDFREE_GUNGRIP
+		// (8) only for that grip on the magazine; a rehold keeps the plain check.
+		if (((t11 && on) || rehold) && qc::VR_Hand_Free (G->self, xHand, (t11 && on) ? G->FL_CLIENT_ : 0.0f))
 		{
 			// self.vr_mag_pull = self.vr_mag_pull | bit;
 			self.set (&qfields::vr_mag_pull, (float)((int)self->vr_mag_pull | (int)bit));
