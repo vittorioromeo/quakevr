@@ -24,6 +24,7 @@ extern cvar_t vr_body_head_size;
 extern cvar_t vr_body_head_sink;
 extern cvar_t vr_body_bracers;
 extern cvar_t vr_body_walk;
+extern cvar_t vr_body_legs_cam;
 extern cvar_t vr_body_step_rate;
 extern cvar_t vr_body_stride;
 extern cvar_t vr_body_step_width;
