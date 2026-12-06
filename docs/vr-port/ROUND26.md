@@ -27441,3 +27441,33 @@ His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebin
   19/0, VR 13/0 -> 16/0; without the fix (the test alone) flat 6/4 ("B hides it" fails, the list closed). Unchanged:
   vr_menu_listfilter_test 124/0 flat, 67/0 VR; vr_menu_filter_test 32/0 flat and VR; prone_test 32/0;
   toolgun_panel_test PASS; menu_colourpop 31/0 both.
+## soundpass: his synthesised-sounds review done: edits a semitone down, recorded CC0 foley (branch agent/soundpass, 2026-12-06)
+
+His verdicts from review/synth_sounds (every "keep" untouched). Before/after pairs with an A/B page and export:
+C:/OHWorkspace/qvr-kit/review/soundpass/index.html.
+- Edits, in the generators (a rerun keeps them): `make_sounds.py lowered()` plays a finished sound slower through the
+  existing band-limited `pitched()` (everything in it a semitone lower and ~6% longer, back at its own peak). A semitone
+  down: blade_hot (make_hotblade_sounds.py), flashlight_on/off (make_flashlight.py, at the write: `click()` stays as it is
+  for make_gadget_sounds.py), parry, squish_s1..4 (the big squish untouched), step_bare1..5 and step_metal1..5
+  (make_footstep_sounds.py; the boots untouched). flashlight_flip: `regrip(seed, seat=False)`, the palm's swoosh alone at
+  the level it had (no seating knock/tick). reload_pouch: rebuilt softer (a low grainy leather rustle with irregular
+  creases, two muted low-passed tocks, no brass tick), two semitones down. grenade_tick: 2.5 semitones down (his later
+  ask "the grenade bouncing sounds"): it is only the lit grenade's fuse tick (vr_grenade.cpp, quickening to the blast);
+  a grenade's bounce is id's `weapons/bounce.wav`, not ours, so unchanged.
+- Replacements, recorded (all CC0, pages checked), cut by the new `Misc/quakevr/make_foley_sounds.py` (sources, cut times,
+  decode step in its header; CREDITS.md "Recorded foley ..."): shell_tink1..3 from Freesound 147261 (spent shells on a hard
+  floor: three single first impacts, as vr_shells.cpp plays one per bounce), reload_mag_in from Freesound 171209 *Magazine
+  Insert* (its click kept at 0.054 s: make_nailpistol_sounds.py times its rack slam from it), reload_empty (Kenney RPG
+  Audio dropLeather), reload_full (bookPlace2 low-passed: a dull weight under the last insert's click; also the revolver's
+  full cue), flashlight_attach/detach (Kenney metalLatch / metalClick). 44100 Hz for the bright clicks (tinks, magazine,
+  latches), 22050 for the dull ones. Loudness: the old file's A-weighted level, but a click is driven at most 2 dB into the
+  -1 dBFS knee (MAX_OVER), so reload_mag_in is 1.2 dB and reload_full 1.4 dB under the old (squashing them is the gamey
+  sound being replaced). The old synth functions (shell_tink, reload_full/_mag_in/_empty, flashlight latch) are gone; the
+  clamp's two entries left generated.json (genguard).
+- Proof: all touched generators plus make_flashlight.py's importers (gadget, revspin, worldui) rerun before the change
+  (tree clean: reproducible) and after: exactly the 29 chosen files changed, every other output byte-identical.
+  Levels old/new (length, peak, RMS, A-weighted, centroid) in the review page; the lowered ones lose ~1 dB A-weighted
+  (lower partials weigh less), centroids down ~10%. In game (-Sound at volume 0, e1m1, `play` each): 0 load errors, the
+  bogus control name reported. SOUNDS_OURS.md rows updated; sounds_ours_check 313 wavs, 0 problems.
+- Open: picked by measurement, not by ear (onsets, centroids, levels): he A/Bs them on the page; any "redo" is a cut-time
+  or source change in make_foley_sounds.py's CUTS.

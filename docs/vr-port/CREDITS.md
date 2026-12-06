@@ -232,6 +232,25 @@ of the synthesised insert, peaks rounded off under -1 dBFS. One of the three is 
 | `reload_shell_in.wav` | `First Shell.mp3` | 0.720-0.900 |
 | `reload_shell_in_2.wav` | `Subsequent Shells.mp3` | 1.069-1.299 |
 | `reload_shell_in_3.wav` | `5 Shell Reload.mp3`: the fourth shell | 4.515-4.745 |
+
+### Recorded foley replacing synthesised sounds (shell tinks, magazine insert, pouch empty, tube full, flashlight clamp)
+
+Chosen 2026-12-06 (docs/vr-port/ROUND26.md, "soundpass") for the synthesised ones he found too artificial. All released
+under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain: no attribution needed, credited here
+anyway), each page checked to say so. `Misc/quakevr/make_foley_sounds.py` cuts them (its header has the links and the
+decoding step; Freesound's HQ MP3 previews, as the originals need a login): high-passed at 30 Hz, faded in over 3 ms and out
+over 30 ms, brought to the A-weighted loudness of the file each replaced (a click driven at most 2 dB into the -1 dBFS soft
+knee, so a short one stays a little under it). Bright clicks at 44100 Hz, the dull ones at 22050 Hz.
+
+| Files | Source | Cut (s) |
+|---|---|---|
+| `shell_tink1.wav`, `shell_tink2.wav`, `shell_tink3.wav` | Freesound [147261](https://freesound.org/people/JohnDelayniKIng/sounds/147261/) *Shotgun shell ejection.aif*, JohnDelayniKIng (spent shells falling on a hard floor): three first impacts, each cut before its next bounce | 2.716-2.956, 4.494-4.714, 8.145-8.385 |
+| `reload_mag_in.wav` | Freesound [171209](https://freesound.org/people/brianhanson2nd/sounds/171209/) *Magazine Insert*, brianhanson2nd (its catch's click at 0.054 s, as the old file's) | 1.185-1.485 |
+| `reload_empty.wav` | **Kenney**, *RPG Audio* ([kenney.nl](https://kenney.nl/assets/rpg-audio); also [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects)), `dropLeather.ogg` | 0.112-0.362 |
+| `reload_full.wav` | Kenney, *RPG Audio*, `bookPlace2.ogg`, low-passed at 1.5 kHz (two poles): the weight under the last insert's click | 0.024-0.284 |
+| `flashlight_attach.wav` | Kenney, *RPG Audio*, `metalLatch.ogg` | 0.032-0.212 |
+| `flashlight_detach.wav` | Kenney, *RPG Audio*, `metalClick.ogg` | 0.030-0.400 |
+
 ### Shotgun auto pump sounds (`quakevr/sound/vr/autopump_back.wav`, `autopump_home.wav`)
 
 The shotgun's auto pump's two clacks (archive/ROUND21.md, "Shotgun auto pump"), from **zer0_sol**'s *Shotgun Reload Sound

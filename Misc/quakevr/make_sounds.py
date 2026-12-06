@@ -2,8 +2,7 @@
 # make_sounds.py -- generates Quake VR's own synthesised sounds (quakevr/sound/vr/):
 #   headshot.wav  a headshot's confirmation (vr_headshot_sound): meaty -- a crack, a helmet dink, a low
 #                 punch and a wet crunch of bone; short, so that it cuts through gunfire
-#   shell_tink1..3.wav  a spent shotgun shell landing (vr_shells.cpp): a brass ring, a plastic tock and
-#                 a softer second bounce
+#   (shell_tink1..3.wav, a spent shotgun shell landing (vr_shells.cpp): recorded, cut by make_foley_sounds.py)
 #   shell_plip1..3.wav  a spent shell dropping into water (vr_shells.cpp): the recorded plips (plip1, plip3,
 #                 plip4, below) pitched up, for a smaller thing going in, their tails shortened
 #   shove.wav, bash.wav, bash_parry.wav, parry.wav  melee contacts other than blows (vr_bash_sound): a
@@ -18,15 +17,15 @@
 #                 crackling fizz), and its ticks, faster and faster until it goes off
 #   grenade_pouch.wav, grenade_pin.wav  hand grenades (QC vr_grenade.qc): one taken from the pouch or put back (the
 #                 leather's rustle and flap, iron knocking on iron), and its pin pulled (a rasp, then the ring's ping)
-#   reload_pouch.wav, reload_empty.wav  immersive reloading (QC vr_reload.qc): a shell taken from the front ammo pouch
-#                 or put back (a dry rustle, shells knocking), and the pouch found empty (soft pats on flat leather); (the
-#                 shell pushed into the shotgun's port, reload_shell_in*.wav: recorded, cut by make_reload_shell_sounds.py)
-#   reload_blocked.wav, reload_full.wav  a shell held to a full shotgun (the gate's dry click: it won't open), and the
-#                 last shell in (the tube full: a heavier double knock)
+#   reload_pouch.wav  immersive reloading (QC vr_reload.qc): a shell taken from the front ammo pouch or put back (soft
+#                 leather's grainy rustle, shells nudging, muted); (the shell pushed into the shotgun's port,
+#                 reload_shell_in*.wav: recorded, cut by make_reload_shell_sounds.py; the pouch found empty and the tube
+#                 full, reload_empty.wav and reload_full.wav: recorded, cut by make_foley_sounds.py)
+#   reload_blocked.wav  a shell held to a full shotgun (the gate's dry click: it won't open)
 #   pack_full.wav  a box put away while full up of it (QC vr_carry.qc VR_Carry_FullCue): a dull falling double pat on a
 #                 stuffed pack
-#   reload_mag_in.wav, reload_mag_out.wav  a magazine seated in its gun (a slide, the catch's click, a metal clack) and
-#                 let go of (the catch's click, a falling scrape)
+#   reload_mag_out.wav  a magazine let go of (the catch's click, a falling scrape); (seated, reload_mag_in.wav:
+#                 recorded, cut by make_foley_sounds.py)
 #   torch_pull.wav, torch_out.wav, torch_light.wav, torch_hit.wav  wall torches (QC vr_walltorch.qc): pulled out of
 #                 its holder (a wooden scrape and a knock), its fire going out (a puff and a hiss), fire catching (a
 #                 whoosh and crackles), a burning torch's blow (a burst of flame)
@@ -145,36 +144,6 @@ def headshot():
     peak = max(abs(s) for s in out)
     fade = int(RATE * 0.02)
     return [s * 0.97 / peak * (min(1.0, (n - i) / fade)) for i, s in enumerate(out)]
-
-
-def shell_tink(pitch, seed):
-    """A spent shotgun shell dropping on stone: the brass head's bright ring (inharmonic partials,
-    the high ones dying first), a hollow plastic tock of the hull and a tiny click, with a second,
-    softer bounce 60-90 ms later. Quiet and short: vr_shells.cpp plays it at the shell."""
-    rng = random.Random(seed)
-    n = int(RATE * 0.26)
-    out = [0.0] * n
-    second = rng.uniform(0.06, 0.09)
-    for at, level in ((0.0, 1.0), (second, rng.uniform(0.3, 0.45))):
-        click_hp = OnePole(3000)
-        tock_lp, tock_hp = OnePole(1600), OnePole(500)
-        for i in range(int(RATE * 0.16)):
-            j = int(at * RATE) + i
-            if j >= n:
-                break
-            t = i / RATE
-            noise = rng.uniform(-1, 1)
-            click = (noise - click_hp(noise)) * math.exp(-t / 0.0007)
-            ring = 0.0
-            for f, amp, decay in ((3350, 0.5, 0.045), (5230, 0.35, 0.03), (7480, 0.22, 0.018), (9910, 0.12, 0.01)):
-                ring += amp * math.sin(2 * math.pi * f * pitch * t + f) * math.exp(-t / decay)
-            ring *= min(1.0, t / 0.0004)
-            tock = tock_hp(tock_lp(noise)) * math.exp(-t / 0.008) + \
-                math.sin(2 * math.pi * 1150 * pitch * t) * math.exp(-t / 0.012) * 0.5
-            out[j] += level * (click * 0.5 + ring * 0.55 + tock * 0.9)
-    peak = max(abs(s) for s in out)
-    fade = int(RATE * 0.02)
-    return [s * 0.9 / peak * min(1.0, (n - i) / fade) for i, s in enumerate(out)]
 
 
 # ---- Shared ---------------------------------------------------------------------------------
@@ -296,7 +265,7 @@ def parry():
         sc -= scrape_hp(sc)
         sc *= math.exp(-t / 0.05) * (0.6 + 0.4 * math.sin(2 * math.pi * 55 * t))
         out.append(click * 0.9 + ring * 0.75 + sc * 1.2)
-    return finish([math.tanh(s * 1.2) for s in out], 0.9)
+    return lowered(finish([math.tanh(s * 1.2) for s in out], 0.9))  # (a semitone down: too high, his ear 2026-12-06)
 
 
 def bash_parry():
@@ -688,7 +657,8 @@ def squish(pitch, seed, small):
         slop = slop_lp(noise) * (0.35 + grain) * math.exp(-t / (0.06 if small else 0.11))
         s = slap * (1.4 if small else 1.6) + body * (0.35 if small else 0.8) + pops * 0.32 + slop * 1.3
         out.append(math.tanh(s * 1.3))
-    return finish(out, 0.8 if small else 0.9, 0.03)
+    out = finish(out, 0.8 if small else 0.9, 0.03)
+    return lowered(out) if small else out  # (the small ones a semitone down: too high, his ear 2026-12-06)
 
 
 # ---- Caught grenades (QC vr_grenade.qc; docs/vr-port/archive/ROUND21.md, "Deflection by blows and bashes; catching grenades;
@@ -742,7 +712,7 @@ def grenade_tick():
         ring = partials(t, 1.0, table) * min(1.0, t / 0.0002)
         fizz = (noise - fizz_hp(noise)) * math.exp(-t / 0.03) * 0.25
         out.append(math.tanh((click * 0.7 + ring * 1.4 + fizz) * 1.4))
-    return finish(out, 0.8, 0.01)
+    return lowered(finish(out, 0.8, 0.01), GRENADE_TICK_DOWN)  # (lower: his ask 2026-12-06)
 
 
 # ---- Hand grenades (QC vr_grenade.qc; docs/vr-port/archive/ROUND21.md, "Hand grenades from the back pouch"): one taken from
@@ -810,29 +780,33 @@ def grenade_pin():
 
 
 def reload_pouch():
-    """A shell taken out of the front ammo pouch (or put back): fingers in the leather (a short dry rustle, lighter than
-    the grenade pouch's), the shells in it knocking together (two small plastic tocks with a brass tick on them)."""
+    """A shell taken out of the front ammo pouch (or put back): fingers in soft leather (a low, grainy rustle: band-passed
+    noise in two swells, crackling irregularly as the leather creases) and the shells in it nudging together (two muted
+    tocks, low-passed: no ring, no brass tick), the whole two semitones down. (His ear, 2026-12-06: the old one, a bright
+    dry rustle with ringing ticks, too artificial and high.)"""
     rng = random.Random(611)
     n = int(RATE * 0.24)
-    lp1, hp1 = OnePole(3000), OnePole(600)
-    tock_lp = OnePole(2400)
-    table = ((2950, 0.5, 0.012), (4630, 0.35, 0.008), (6210, 0.2, 0.005))
+    lp1, hp1 = OnePole(1800), OnePole(250)
+    tock_lp, tock_lp2 = OnePole(1400), OnePole(1400)
+    grain = 0.0
     out = []
     for i in range(n):
         t = i / RATE
         noise = rng.uniform(-1, 1)
         band = lp1(noise)
         band -= hp1(band)
-        swell = sum(a * math.exp(-((t - c) / w) ** 2) for c, a, w in ((0.015, 0.7, 0.01), (0.05, 1.0, 0.016)))
-        clicks = 0.0
-        for at, a, p in ((0.045, 1.0, 1.0), (0.085, 0.6, 1.13)):
+        swell = sum(a * math.exp(-((t - c) / w) ** 2) for c, a, w in ((0.02, 0.7, 0.014), (0.06, 1.0, 0.022)))
+        if rng.random() < 900.0 / RATE:  # the leather creasing: an irregular crackle in the rustle
+            grain = rng.uniform(0.5, 1.5)
+        grain *= 0.85
+        tocks = 0.0
+        for at, a, f in ((0.05, 1.0, 620.0), (0.092, 0.6, 700.0)):
             tc = t - at
             if tc >= 0:
-                # A plastic tock (filtered noise burst, very short) and the brass heads' tick.
-                tock = rng.uniform(-1, 1) * math.exp(-tc / 0.004)
-                clicks += a * (tock * 0.8 + partials(tc, p, table) * min(1.0, tc / 0.0003))
-        out.append(math.tanh(band * swell * 1.3 + tock_lp(clicks) * 0.6 + clicks * 0.5))
-    return finish(out, 0.75)
+                tocks += a * (rng.uniform(-1, 1) * math.exp(-tc / 0.003) * 0.6 +
+                              math.sin(2 * math.pi * f * tc) * math.exp(-tc / 0.008)) * min(1.0, tc / 0.0008)
+        out.append(math.tanh(band * swell * (0.6 + grain) * 1.4 + tock_lp2(tock_lp(tocks)) * 0.9))
+    return lowered(finish(out, 0.75), 2.0 ** (-2.0 / 12.0))
 
 
 def reload_blocked():
@@ -848,30 +822,6 @@ def reload_blocked():
         grit = rng.uniform(-1, 1) * math.exp(-t / 0.002)
         out.append(math.tanh(lp(partials(t, 1.0, tick) * min(1.0, t / 0.0003) + grit * 0.4) * 2.0))
     return finish(out, 0.6)
-
-
-def reload_full():
-    """The last shell in, the tube full: the shell's "chk", then the follower bottoming against a full tube (a deeper,
-    heavier double knock: the spring compressed solid)."""
-    rng = random.Random(641)
-    n = int(RATE * 0.26)
-    lp = OnePole(2000)
-    knock = ((620, 0.9, 0.009), (980, 0.6, 0.006), (1450, 0.3, 0.004), (330, 0.6, 0.02))
-    phase = [0.0]
-    out = []
-    for i in range(n):
-        t = i / RATE
-        x = 0.0
-        for at, a, pitch in ((0.0, 1.0, 1.0), (0.085, 0.8, 0.86)):
-            tc = t - at
-            if tc >= 0:
-                x += a * (partials(tc, pitch, knock) * min(1.0, tc / 0.0004) +
-                          rng.uniform(-1, 1) * math.exp(-tc / 0.003) * 0.4)
-        tt = t - 0.085
-        if tt >= 0:
-            x += thud(tt, phase, 55.0, 90.0, 0.06) * 0.9
-        out.append(math.tanh(lp(x) * 2.0))
-    return finish(out, 0.85)
 
 
 def pack_full():
@@ -894,31 +844,6 @@ def pack_full():
                 x += a * thud(tc, phase, 40.0 * pitch, 70.0 * pitch, 0.07) * 0.8
         out.append(math.tanh(lp(x) * 1.6))
     return finish(out, 0.8)
-
-
-def reload_mag_in():
-    """A magazine seated in its gun: a short slide of steel on steel, then the catch snapping over it (a hard click) and
-    the magazine's own weight knocking home (a dull metal clack, a short ring)."""
-    rng = random.Random(619)
-    n = int(RATE * 0.3)
-    slide_lp, slide_hp = OnePole(4200), OnePole(900)
-    click = ((2870, 0.9, 0.012), (4410, 0.6, 0.008), (6230, 0.35, 0.005))
-    clack = ((940, 0.8, 0.05), (1530, 0.55, 0.035), (2270, 0.35, 0.025), (610, 0.4, 0.06))
-    phase = [0.0]
-    out = []
-    for i in range(n):
-        t = i / RATE
-        noise = rng.uniform(-1, 1)
-        slide = slide_lp(noise)
-        slide -= slide_hp(slide)
-        env = min(1.0, t / 0.01) * (1.0 if t < 0.045 else math.exp(-(t - 0.045) / 0.005))
-        hit = 0.0
-        tc = t - 0.05
-        if tc >= 0:
-            hit = partials(tc, 1.0, click) * min(1.0, tc / 0.0002) * 0.9
-            hit += partials(tc, 1.0, clack) * min(1.0, tc / 0.0004) + thud(tc, phase, 80.0, 140.0, 0.05) * 0.8
-        out.append(math.tanh(slide * env * 0.6 + hit * 1.2))
-    return finish(out, 0.9)
 
 
 def reload_mag_out():
@@ -968,25 +893,6 @@ def reload_ssg_eject():
             x += air_lp(noise) * min(1.0, ta / 0.01) * math.exp(-ta / 0.04) * 0.25
         out.append(math.tanh(x * 1.2))
     return finish(out, 0.7)
-
-
-def reload_empty():
-    """A hand finding the ammo pouch empty: fingers patting flat leather (two soft dull pats, no shell to knock)."""
-    rng = random.Random(617)
-    n = int(RATE * 0.2)
-    lp = OnePole(900)
-    phase = [0.0]
-    out = []
-    for i in range(n):
-        t = i / RATE
-        noise = lp(rng.uniform(-1, 1))
-        s = 0.0
-        for at, a in ((0.0, 1.0), (0.07, 0.6)):
-            tp = t - at
-            if tp >= 0:
-                s += a * (noise * 2.2 * math.exp(-tp / 0.018) + thud(tp, phase, 70.0, 90.0, 0.03) * 0.35)
-        out.append(math.tanh(s))
-    return finish(out, 0.6)
 
 
 # ---- Wall torches (QC vr_walltorch.qc; docs/vr-port/archive/ROUND21.md, "Wall torches you can take") ----------------------------
@@ -1252,6 +1158,19 @@ def pitched(samples, factor, taps=16):
     return out
 
 
+SEMITONE_DOWN = 2.0 ** (-1.0 / 12.0)  # "a tiny bit" lower (his ear, 2026-12-06): about 6% lower and 6% longer
+GRENADE_TICK_DOWN = 2.0 ** (-2.5 / 12.0)  # "lower pitched" (his ask, 2026-12-06): two and a half semitones
+
+
+def lowered(samples, factor=SEMITONE_DOWN):
+    """A finished sound played `factor` times as fast (under 1: lower and a little longer, everything in it at once, as a
+    slower tape), back at its own peak. Also make_hotblade_sounds.py's, make_footstep_sounds.py's, make_flashlight.py's."""
+    out = pitched(samples, factor)
+    peak_in = max(abs(s) for s in samples) or 1.0
+    peak_out = max(abs(s) for s in out) or 1.0
+    return [s * peak_in / peak_out for s in out]
+
+
 def shell_plip(source, factor, length):
     """A recorded plip pitched up by `factor` (a spent shell is smaller than a stone or a shot), cut to `length`
     seconds with a 40 ms fade."""
@@ -1368,11 +1287,8 @@ def main():
         "grenade_pouch.wav": grenade_pouch,
         "grenade_pin.wav": grenade_pin,
         "reload_pouch.wav": reload_pouch,
-        "reload_empty.wav": reload_empty,
         "reload_blocked.wav": reload_blocked,
-        "reload_full.wav": reload_full,
         "pack_full.wav": pack_full,
-        "reload_mag_in.wav": reload_mag_in,
         "reload_mag_out.wav": reload_mag_out,
         "reload_ssg_eject.wav": reload_ssg_eject,
         "torch_pull.wav": torch_pull,
@@ -1392,11 +1308,7 @@ def main():
         if not only or name in only:
             write_wav(os.path.join(out, name), make())
             print(name + " -> " + os.path.normpath(out))
-    # Spent shells landing (vr_shells.cpp): three, a little apart in pitch.
-    for k, pitch in enumerate((1.0, 0.92, 1.09)):
-        name = "shell_tink%d.wav" % (k + 1)
-        write_wav(os.path.join(out, name), shell_tink(pitch, 31 + k))
-        print(name + " -> " + os.path.normpath(out))
+    # (Spent shells landing, shell_tink1..3.wav: recorded, cut by make_foley_sounds.py.)
     # Nails catching fire (QC vr_burning.qc): two, a little apart in pitch, picked at random.
     for k, pitch in enumerate((1.0, 0.85)):
         name = "nail_sizzle%d.wav" % (k + 1)
