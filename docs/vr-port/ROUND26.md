@@ -28597,7 +28597,10 @@ His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2
 - **Per-map Quest values**: `vr_dynres_min_hub` (Quest 0.55, PC 0): the hub's floor when below vr_dynres_min;
   `vr_render_scale_ad_max` (Quest 0.9, PC 0): Render Scale cap in Arcane Dimensions' campaign. Worked out each frame
   from the map (vr_dynres.cpp MapRule), never written into the player's cvars; the next map has its own. Rows in Scaling
-  (advanced, standalone only); `vr_dynres_rules [rule floor ceiling]` (Debug > Profiling) prints them.
+  (advanced, standalone only); `vr_dynres_rules [rule floor ceiling]` (Debug > Profiling) prints them. The player's own
+  value wins: the rules apply only while vr_dynres_min / vr_render_scale hold what a preset last wrote (every preset
+  write goes through `presetcore::setByPreset`, which records it in `vr_dynres_min_preset` / `vr_render_scale_preset`)
+  or, never written, their default. Full release suite on the branch (a56055132): 47 passed, 0 failed.
 - **No light shafts on the Quest**: `ambshafts::allowed()` false on Android and `-fakeandroid`: level 0 whatever
   vr_amb_shafts holds (no preset sets it); its row greyed "Not on the Quest". Motes untouched (their own row).
 - **Sun volume march clipped** (`vr_amb_shafts_clip`, default 1; 0 the old march): the march spans only the box of the
@@ -28612,7 +28615,7 @@ His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2
   gl_shaders.h (amb_sunvol), vr_cvars.inc, vr_tunables.inc, menus.
 - **Tests**: `Misc/quakevr/questdefaults_test.sh <agent>` ("questdefaults_test: N passed, M failed"): AD/hub/e1m1/hub
   rules applied and reverted, PC defaults, shafts level 0 under -fakeandroid: 7/0. vr_amb_shafts_test e1m4 34/0,
-  darkflash_test 2/0.
+  darkflash_test 2/0. questdefaults_test is 10/0 since the player-value fix (a player floor 0.7 kept in the hub, Render Scale 1.0 in AD).
 ## deepquest3: spatial audio's new voices spread over a few paints; the hit model's shapes already once a frame (branch agent/deepquest3, 2026-12-07)
 
 - **New voices spread (his P5 approval, 2026-12-07):** a burst of new sounds (a crowd waking) starts at most
