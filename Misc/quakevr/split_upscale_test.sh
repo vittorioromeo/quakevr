@@ -32,5 +32,7 @@ for N in 2 4; do
     one $N dlss "vr_flat_upscale 4; vr_flat_dlss_mode 1; vr_flat_taa 0; vr_flat_render_scale 1"
     one $N fsr "vr_flat_upscale 1; vr_flat_render_scale 0.75; vr_flat_taa 1"
 done
+# audit_pc: three seats, one wide tile on top (tiles of two sizes): each tile's upscaled view in a target of its own
+one 3 fsr "vr_flat_upscale 1; vr_flat_render_scale 0.75; vr_flat_taa 1; scr_splitlayout 3"
 echo "split_upscale_test.sh: $P passed, $F failed"
 [ $F -eq 0 ]
