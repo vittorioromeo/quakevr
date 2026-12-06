@@ -18,6 +18,7 @@
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
+#include "decls/vr_wpnholster.h"
 #include "decls/vr.h"
 #include "gview/vr_corpsegun_test.h"
 #include "game_fields.h"
