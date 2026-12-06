@@ -830,6 +830,7 @@ static void V_CalcRefdef (seatview_t *sv) // QVR: splitscreen: the seat's view
 	ent->angles[PITCH] = -cl.viewangles[PITCH];	// the model should face the view dir
 
 	bob = V_CalcBob () * VR_FlatBobScale (); // QVR: flatscreen play's slide has no walk bob (vr_flat_slide_bob; vr/vr_flatplay.cpp)
+	sv->bob = bob; // QVR: flatbob: the flat body is posed off the eye without it (flatplay::bodyRide)
 
 // refresh position
 	VectorCopy (ent->origin, r_refdef.vieworg);

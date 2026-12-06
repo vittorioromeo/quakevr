@@ -344,7 +344,8 @@ void poseHands(hands::State& s, const glm::vec3& aim);
 [[nodiscard]] float stockBackMost(const hands::State& s, int h, const glm::vec3& way, float most, float keep = -1.f);
 // The drawn body's move with the drawn view (world units): the view's own move off the pose's eye -- the walk's bob, a
 // step's easing -- by vr_flat_body_bob (all of it sighted), which the drawn hands ride too (drawnOffset), so body, arms
-// and hands move as one. 0 outside the mode, off the body pose, and when the drawn view isn't his own eyes.
+// and hands move as one. 0 outside the mode, off the body pose, and when the drawn view isn't his own eyes. (flatbob:
+// less the walk's bob, view.c's and the forward one, which the hands and the camera keep: vr_flat_body_quake_bob 0.)
 [[nodiscard]] glm::vec3 bodyRide(const hands::State& s);
 // The drawn view's own move off the pose's eye (`move`: s.head with the mode's nudge, camShiftWorld -- the walk's bob,
 // a step's easing) and its turn off the aim (`turn`, degrees: cl.viewangles to the drawn view's, the bob's roll, a

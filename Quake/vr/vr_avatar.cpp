@@ -853,11 +853,18 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     if (crouchPose)
     {
         // (Gone within the first fifth of a slide's ease: its pelvis on the floor bobbed 1.8 units with it, vr_body_lie_test.)
-        const float unslid = za::max(0.f, 1.f - 5.f * bodyPitch.sliding);
-        gaitTrunk(b,
-                  top,
-                  (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) * leanKeep * (1.f - ads.w),
-                  flatBody);
+        const float unslid    = za::max(0.f, 1.f - 5.f * bodyPitch.sliding);
+        const float walkShare = (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) * leanKeep *
+                                (1.f - ads.w);
+        gaitTrunk(b, top, walkShare, flatBody);
+        // bodylean (vr_avatar_motion.cpp): the trunk leant into the movement about the neck's top (the head stays at the
+        // eyes, the hips and the feet go out) and the hips' stride; none climbing, seated or on a body tracker's trunk.
+        leanTrunk(b, top, walkShare * (1.f - detail::climbing.weight) * (1.f - tracked.weight) * (posedSeated() ? 0.f : 1.f));
+    }
+    else
+    {
+        b.leanTilt    = glm::vec3{0.f};
+        b.motionShare = 0.f;
     }
 
     // The body's pitch (vr_avatar_pitch.cpp; swimming under water: vr_body_swim_tilt): the trunk turned forward about
@@ -2478,6 +2485,7 @@ void resetMotion()
     climbing  = Climbing{};
     climbHang = 0.f;
     bodyPitch = BodyPitch{};
+    bodyLean  = BodyLean{};
     armEase   = ArmEase{};
     for (ForearmTwist& f : forearms)
     {
@@ -2820,6 +2828,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         // (Another player's from how the server has him: lying down, swimming, climbing: MP_PLAN.md, B5b, B5c.)
         updateBodyPitch(s, dt); // (next frame's solveTorso: the trunk's turn)
         updateGait(b, dt);
+        updateLean(b, dt); // (bodylean: next frame's solveTorso: the trunk's lean)
         const glm::vec3 stand = s.head - glm::vec3{s.lean.x, s.lean.y, 0.f}; // where the body stands (the box's middle)
         updateStance(b, stand, dt);
         {
@@ -2838,6 +2847,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             traceLean(b, s);
             captureLieProbe(b, s);
             gaitTestFrame(b, s);
+            leanTestFrame(b, s);
         }
     }
 
