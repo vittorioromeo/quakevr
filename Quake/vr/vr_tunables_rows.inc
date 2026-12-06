@@ -45,6 +45,7 @@ QVR_TUNABLE_SLIDER(vr_box3d_player_push_speed, "Box3d Player Push Speed", 0.0f, 
 
 QVR_TUNABLE_GROUP("Sound > Other")
 QVR_TUNABLE_TEXT(vr_snd_hrtf_sofa, "Snd Hrtf Sofa", "an HRTF of your own: a .sofa file in the game folder (empty: Steam Audio's)")
+QVR_TUNABLE_SLIDER(vr_snd_voice_starts, "Snd Voice Starts", 0.0f, 64.0f, 1.0f, "%.0f", 0.0f, 64.0f, "new spatial voices started per paint (a frame's mix); a burst over it (a crowd waking) is started over the next paints in order, none held more than two (0: all at once, as before)")
 QVR_TUNABLE_SLIDER(vr_snd_limiter_release, "Snd Limiter Release", 0.0f, 0.3f, 0.02f, "%.2f", 0.0f, 1.5f, "s, the limiter's gain back up after a peak (0.02-1)")
 
 QVR_TUNABLE_GROUP("Motion Recorder > Other")

@@ -15,12 +15,12 @@ inline constexpr Tunable vr_ogre_friendly_giveup{"vr_ogre_friendly_giveup", "2.5
 inline constexpr Tunable vr_ogre_friendly_step{"vr_ogre_friendly_step", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_ogre_friendly_spread{"vr_ogre_friendly_spread", "4", tunableValue("4")};
 #else
-extern Tunable tunables[3478]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_obs_host = tunables[30];
-inline constexpr Tunable& vr_ogre_friendly_care = tunables[924];
-inline constexpr Tunable& vr_ogre_friendly_giveup = tunables[925];
-inline constexpr Tunable& vr_ogre_friendly_step = tunables[926];
-inline constexpr Tunable& vr_ogre_friendly_spread = tunables[927];
+extern Tunable tunables[3479]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_obs_host = tunables[31];
+inline constexpr Tunable& vr_ogre_friendly_care = tunables[925];
+inline constexpr Tunable& vr_ogre_friendly_giveup = tunables[926];
+inline constexpr Tunable& vr_ogre_friendly_step = tunables[927];
+inline constexpr Tunable& vr_ogre_friendly_spread = tunables[928];
 #endif
 
 } // namespace qvr

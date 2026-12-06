@@ -57,6 +57,7 @@
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
+#include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Concurrency/Atomic.hpp"
@@ -1635,6 +1636,9 @@ glm::vec3 outOfSolid(const glm::vec3& at, const glm::vec3& head)
 namespace
 {
 
+// (deepquest3) a new voice held back at most this many paints (vr_snd_voice_starts): a frame or two
+constexpr za::U8 voiceStartWaitMax = 2;
+
 bool eligible(const channel_t* ch)
 {
     if (!ch->sfx || ch->entchannel < 0)
@@ -1695,11 +1699,47 @@ void selectVoices(int time)
             releaseVoice(v);
         }
     }
+    // (deepquest3, vr_snd_voice_starts) A burst of new sounds (a crowd waking) has its new voices started over a few
+    // paints, in order: those held back longest first, each held at most voiceStartWaitMax paints (silent meanwhile,
+    // then started from its start); a sound already voiced, or Quake's before, is never held.
+    const int  budget      = static_cast<int>(vr_snd_voice_starts.value);
+    int        newCount    = 0;
+    int        startedHere = 0, heldHere = 0;
+    const auto newVoice = [&](int c) { return L.voiceOf[c] < 0 && L.fresh[c]; };
+    for (int j = 0; j < k; j++)
+    {
+        const int c = L.candidates[j].channel;
+        if (budget > 0 && newVoice(c))
+        {
+            L.starts[newCount++] = c;
+        }
+    }
+    if (budget > 0 && newCount > budget)
+    {
+        // (the longest held first; else the channels' order, their start's: a stable sort of the waits)
+        za::stableSort(L.starts.begin(), L.starts.begin() + newCount, [&](int a, int b) {
+            return L.deferred[a] > L.deferred[b];
+        });
+        for (int j = 0; j < newCount; j++)
+        {
+            const int c = L.starts[j];
+            if (j >= budget && L.deferred[c] < voiceStartWaitMax)
+            {
+                L.deferNow[c] = true;
+                L.deferred[c]++;
+                heldHere++;
+            }
+        }
+    }
     int freeVoice = 0;
     for (int j = 0; j < k; j++)
     {
-        const int c    = L.candidates[j].channel;
-        L.keep[c]      = false;
+        const int c = L.candidates[j].channel;
+        L.keep[c]   = false;
+        if (L.deferNow[c])
+        {
+            continue; // (held back this paint: started at a later one)
+        }
         channel_t*  ch = &snd_channels[c];
         sfxcache_t* sc = S_LoadSound(ch->sfx);
         if (!sc)
@@ -1727,6 +1767,7 @@ void selectVoices(int time)
                 continue;
             }
             v = freeVoice;
+            startedHere += L.fresh[c] ? 1 : 0;
         }
         // A new sound starts where Quake would start it; one Quake was painting goes on from where it is now.
         double pos = ch->pos;
@@ -1748,8 +1789,19 @@ void selectVoices(int time)
     }
     for (int i = 0; i < total_channels; i++)
     {
-        L.fresh[i] = false;
+        // (a held one stays new for its later start; one no longer held, or gone, is let go)
+        L.fresh[i] = L.deferNow[i];
+        if (!L.deferNow[i])
+        {
+            L.deferred[i] = 0;
+        }
+        L.deferNow[i] = false;
     }
+    L.startsPaints++;
+    L.startsMade += startedHere;
+    L.startsHeld += heldHere;
+    L.startsMost     = za::max(L.startsMost, startedHere);
+    L.startsMostHeld = za::max(L.startsMostHeld, heldHere);
 }
 
 // A voiced channel's input: its place, volume and velocity, and the live voice `v`'s simulation result (the world's
@@ -1987,6 +2039,7 @@ void init()
     za::fill(live->voiceOf, -1);
     za::fill(live->channelOf, -1);
     Cmd_AddCommand("vr_snd_info", info_f);
+    Cmd_AddCommand("vr_snd_voice_starts_stats", voiceStarts_f);
     Cmd_AddCommand("vr_snd_test", test_f);
     Cmd_AddCommand("vr_snd_outtest", outTest_f);
     Cmd_AddCommand("vr_snd_capture", capture_f);
@@ -2426,7 +2479,8 @@ extern "C" int VR_SndMixEnd(int painted, int endtime)
 
 extern "C" int VR_SndOwns(const channel_t* ch)
 {
-    return live && live->voiceOf[ch - snd_channels] >= 0 ? 1 : 0;
+    // (a new sound's voice held back a paint or two, vr_snd_voice_starts: silent until its voice starts it)
+    return live && (live->voiceOf[ch - snd_channels] >= 0 || live->deferred[ch - snd_channels] > 0) ? 1 : 0;
 }
 
 extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)

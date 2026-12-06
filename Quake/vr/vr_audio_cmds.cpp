@@ -164,6 +164,31 @@ void capture_f()
     startCapture(false);
 }
 
+// (deepquest3) vr_snd_voice_starts_stats [reset]: the new spatial voices started per paint and those held back to a
+// later paint (vr_snd_voice_starts)
+void voiceStarts_f()
+{
+    if (!live)
+    {
+        return;
+    }
+    Live& L = *live;
+    Con_Printf(
+        "vr_snd_voice_starts %g: %lld paints, %lld new voices started (at most %d in one), %lld held back a paint "
+        "(at most %d in one)\n",
+        static_cast<double>(vr_snd_voice_starts.value),
+        L.startsPaints,
+        L.startsMade,
+        L.startsMost,
+        L.startsHeld,
+        L.startsMostHeld);
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
+    {
+        L.startsPaints = L.startsMade = L.startsHeld = 0;
+        L.startsMost = L.startsMostHeld = 0;
+    }
+}
+
 void captureGame_f()
 {
     startCapture(true);

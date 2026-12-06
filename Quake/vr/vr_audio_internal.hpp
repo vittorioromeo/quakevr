@@ -183,13 +183,20 @@ struct Live
     int        reverbDiv{1}; // the reverb's rate divisor its simulation and mixer were made with (reverbDivWanted)
     float      simUpm{0.f};
 
-    za::Array<int, MAX_CHANNELS>                          voiceOf{};
-    za::Array<int, Mixer::maxVoices>                      channelOf{};
-    za::Array<unsigned, Mixer::maxVoices>                 serial{};
-    za::Array<unsigned, Mixer::maxVoices>                 guessSerial{}; // (the voice's sound its first guess is for)
-    za::Array<DirectResult, Mixer::maxVoices>             guess{}; // occlusion before the simulation's first result
-    za::Array<bool, MAX_CHANNELS>                         fresh{};
-    za::Array<bool, MAX_CHANNELS>                         keep{};
+    za::Array<int, MAX_CHANNELS>              voiceOf{};
+    za::Array<int, Mixer::maxVoices>          channelOf{};
+    za::Array<unsigned, Mixer::maxVoices>     serial{};
+    za::Array<unsigned, Mixer::maxVoices>     guessSerial{}; // (the voice's sound its first guess is for)
+    za::Array<DirectResult, Mixer::maxVoices> guess{};       // occlusion before the simulation's first result
+    za::Array<bool, MAX_CHANNELS>             fresh{};
+    za::Array<bool, MAX_CHANNELS>             keep{};
+    // (deepquest3, vr_snd_voice_starts) a new sound's voice held back: the paints it waited (silent meanwhile:
+    // VR_SndOwns), this paint's, the paint's new voices in their order, and the counts (vr_snd_voice_starts_stats)
+    za::Array<za::U8, MAX_CHANNELS>                       deferred{};
+    za::Array<bool, MAX_CHANNELS>                         deferNow{};
+    za::Array<int, MAX_CHANNELS>                          starts{};
+    long long                                             startsMade{0}, startsHeld{0}, startsPaints{0};
+    int                                                   startsMost{0}, startsMostHeld{0};
     za::Array<Follow, dynamicChannels>                    follow{};
     za::Array<Candidate, MAX_CHANNELS>                    candidates{};
     za::Array<Simulation::Source, Simulation::maxSources> sources{};
@@ -236,6 +243,7 @@ bool         writeWav16(const char* path, const za::Vector<float>& l, const za::
 
 // vr_audio_cmds.cpp.
 void info_f();
+void voiceStarts_f(); // (deepquest3) vr_snd_voice_starts_stats [reset]
 void startCapture(bool game);
 void capture_f();
 void captureGame_f();

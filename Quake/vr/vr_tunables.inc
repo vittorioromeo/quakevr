@@ -42,6 +42,7 @@ QVR_TUNABLE(vr_box3d_player_push_speed, "2.5") // m/s, the most a player's body 
 
 // Sound > Other
 QVR_TUNABLE(vr_snd_hrtf_sofa, "") // an HRTF of your own: a .sofa file in the game folder (empty: Steam Audio's)
+QVR_TUNABLE(vr_snd_voice_starts, "16") // (deepquest3) new spatial voices started per paint (a frame's mix); a burst over it (a crowd waking) is started over the next paints in order, none held more than two (0: all at once, as before)
 QVR_TUNABLE(vr_snd_limiter_release, "0.15") // s, the limiter's gain back up after a peak (0.02-1)
 
 // Motion Recorder > Other
