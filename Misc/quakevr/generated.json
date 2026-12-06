@@ -1987,16 +1987,8 @@
   "sha256": "c9986ed3cc2d4177a2d8a3b98fb85fbc3e7da03e2ccaa29c04e8722a10890ca6",
   "by": "make_vrdoll.py"
  },
- "quakevr/sound/vr/flashlight_attach.wav": {
-  "sha256": "ff0394963076f0d854dea8fff555eeae421f93017b1588ac528fb51064037b24",
-  "by": "make_flashlight.py"
- },
- "quakevr/sound/vr/flashlight_detach.wav": {
-  "sha256": "0e3b4f64e897c5808184012775b9cc5bbfd0f6216a5a7d422661159b7e3ab691",
-  "by": "make_flashlight.py"
- },
  "quakevr/sound/vr/flashlight_flip.wav": {
-  "sha256": "777c8a1b80c303e1565ff161158d424d8c82777e35b716cc9d559dcd51614c8a",
+  "sha256": "402b6a7ba5209f2900dd3b8eb14f907cacb5439e1997b914cf349b31ebed7f29",
   "by": "make_flashlight.py"
  },
  "quakevr/sound/vr/flashlight_grab.wav": {
@@ -2004,11 +1996,11 @@
   "by": "make_flashlight.py"
  },
  "quakevr/sound/vr/flashlight_off.wav": {
-  "sha256": "07129350309809ec144612c0c2a0bee8d4a191e3d2959942347d0199acfb61d9",
+  "sha256": "c645a6f9c4d31075cb63a0cbdc537ed55c140052ab0cd1480e057a749cbf56bb",
   "by": "make_flashlight.py"
  },
  "quakevr/sound/vr/flashlight_on.wav": {
-  "sha256": "1c49beeeb721a916e51f367126e3a771a1efe68a137aec51bafe0fdd0b83819a",
+  "sha256": "a781f9055b1c15a1fc538639e43b8331afa7a70cba7d773e47823f39afbade3f",
   "by": "make_flashlight.py"
  },
  "quakevr/sound/vr/gadget_click_off.wav": {
