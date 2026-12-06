@@ -30087,3 +30087,36 @@ pattern above for each per-entity cache):
   thread takes at most the GL share (1.7-3.7) less recording and ~200 glGets a frame, over ~4,170 GL call sites.
 - Recommendation: A, after qeyeprof's E1 (decal table ring) and E3 (parallel alias prep); A's stages S0 (choke-point
   audit back) and S1 (`vr_server_thread 2`, the threaded order on one thread: the +1 frame world latency to try first).
+
+## svthread1: the server-tick audit back and `vr_server_thread 2`, the threaded order on one thread (branch agent/svthread1, 2026-12-07)
+
+Stages S0 and S1 of audit1a (his OK 2026-12-06). Debug > Profiling and Memory > Server Tick: **Server Thread** (`vr_server_thread`,
+archived, default 0 = today's order; 2 "Threaded Order": experimental, world one frame later), **Server Thread Audit**
+(`vr_server_thread_check`, not archived, default 0) and **Server Thread Report** (`vr_server_thread_report [races] [reset]`).
+
+- `vr_server_thread 2` (host.c Host_ServerTick / Host_ClientRead, VR_ServerTickDefer in vr_servertick.cpp): in a game the
+  local server hosts (signed on, no demo), the frame's last tick runs after the screen and the particles, then every
+  seat's client read; its moves are still sent before the screen, a catch-up frame's earlier ticks run before it as now.
+  The world (monsters, props, doors, ragdolls, the player's own origin) is drawn one frame later; the head, the hands and
+  the weapons in them are this frame's. The ammo pouch's rounds box sent with the move is moved by the origin change since
+  it was drawn (view::netDrawnShift, mode 2 only). Mode 0 runs the same code as before (the tick and the read moved into
+  the two helpers, unchanged).
+- `vr_server_thread_check 1` notes, by the frame's phase and the caller's stack: the server's state touched outside the
+  tick (PR_SwitchQCVM(&sv.qcvm): every ServerVm / PR_PushQCVM; SV_Move, SV_PointContents, SV_Link/UnlinkEdict; ~30 box3d::
+  queries; the ragdoll store's readers where they read it), from the main thread or a pool job; and inside the tick
+  hands::current(), CL_SeatSet, Con_Printf, Cvar_SetQuick, Cbuf_AddText/InsertText, Z_Malloc/Z_Free, S_StartSound,
+  R_AllocParticle, the VR particles' and decals' spawns. 2 also notes every read or write of the client's `cl` inside the
+  tick (Windows: its pages made inaccessible during the tick, a vectored handler notes and single-steps each fault). Off,
+  each check point tests one int. The report goes to the console and, whole, to `<game dir>/svtick_report.txt`.
+  vr_crash.cpp gains VR_DescribeAddresses (VR_DescribeCallers' line for addresses captured earlier).
+- Results (kit review/perf_1207/audit1a.md, sections "S0" and "S1"): 68 RACE rows, 57 functions (29 drawing-side, 28
+  tick-side) over AD, fight48, the gore crowd, the hub, hip1m1, a two-seat splitscreen and dm3 with bots, against
+  audit1a's ~25 estimate: the drawing side as estimated (portals 87-94% of its calls), the tick side new (22 functions
+  read `cl` inside the tick behind shared helpers; hands::current() from the drawn-pose publishing every tick). Mode 2:
+  deterministic (combat_48 x3 the same hash), the physics hash unchanged; what differs from mode 0 is drawn data the move
+  carries (the pouch box, the muzzles, the stealth light at the player, AD's melee pose clock, the embed probe).
+- Tests: no QC test (nothing to claim); the runs are scratch/svthread1/svaudit.py (each ends on its own verdict line,
+  SVTICK_DONE); the targeted baseline (run_baseline --targeted) for mode 0. Not done: a remote-client MP run under the
+  audit (mp_test.py has no hook for it), a headset run.
+- Open: S2 (snapshots: portals first) and S3 (the tick's `cl` reads and hands::current() calls to the move or a copy at
+  the kick) wait for his verdict on mode 2's extra frame (PC and Quest).
