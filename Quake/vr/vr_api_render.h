@@ -581,15 +581,32 @@ extern "C"
         unsigned char*      data,
         int                 kind,
         int worldwidth); // its RGBA texels made from the shading, or an authored one's heights; returns the kind (NORMALMAP_FLAT)
-    float                VR_AlphaCoverage(const unsigned char* data,
-                                          int                  count); // an alpha-tested texture's share of texels that pass the test
-    void                 VR_AlphaCoverageMip(const unsigned char* in,
-                                             unsigned char*       out,
-                                             int                  count,
-                                             float                coverage); // a mip level with that coverage kept (vr_alpha_coverage)
-    void                 VR_SetHeightMask(const unsigned char* mask,
-                                          int                  width,
-                                          int                  height); // a skin's islands for the heights made next (NULL: none)
+    float VR_AlphaCoverage(const unsigned char* data,
+                           int                  count); // an alpha-tested texture's share of texels that pass the test
+    void  VR_AlphaCoverageMip(const unsigned char* in,
+                              unsigned char*       out,
+                              int                  count,
+                              float                coverage); // a mip level with that coverage kept (vr_alpha_coverage)
+    // A texture's CPU mip levels made by row bands on the job pool (vr_texmips.cpp; vr/iw/gl_texmgr_mipjobs.c).
+    int VR_TexMipsMode(void); // vr_tex_mips_jobs: 0 in place on the main thread (the reference), 1 by bands, 2 both, compared
+    unsigned char* VR_TexMipsBuffer(
+        int    which,
+        size_t bytes); // the chain's buffers (0 odd levels, 1 band rows, 2 the check's), at least `bytes`
+    void VR_TexMipsBands(int bands,
+                         void (*band)(void* ctx, int band),
+                         void* ctx); // band(ctx, 0..bands-1) on the pool; returns when all ran
+    void VR_TexMipsNoteMade(void);   // a texture's chain made by bands (vr_tex_mips_info)
+    void VR_TexMipsNoteChecked(const char* name,
+                               int         level,
+                               int         same); // vr_tex_mips_jobs 2: a level compared (a warning if not the same)
+    void VR_TexMipsHashLevel(int                  level,
+                             int                  width,
+                             int                  height,
+                             const unsigned char* texels); // `vr_tex_mips_info hash`: an uploaded level hashed
+    void VR_TexMipsInfo_f(void);                           // vr_tex_mips_info
+    void VR_SetHeightMask(const unsigned char* mask,
+                          int                  width,
+                          int                  height); // a skin's islands for the heights made next (NULL: none)
     const unsigned char* VR_SkinIslands(int* width, int* height); // ... those islands (made now if lazy), or NULL
     // The relief of the weapons made from other models' files (vr_skinrelief.cpp; vr_weapon_relief).
     int VR_SkinReliefWanted(const char* model); // VR_LoadSkinNormalMaps: nonzero if its skins get one (NORMALMAP_RELIEF)

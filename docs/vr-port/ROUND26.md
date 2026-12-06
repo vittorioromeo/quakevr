@@ -28813,6 +28813,33 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   loose case is wanted: make gunUnderHand ask QC's take conditions too (a C++ mirror of wpnthrow_handtouch_ent_hand's
   checks) and count a gun on Box3D limbs as lying (lyingWeapon: a ragdoll part under it), then repeat 5/6 over 5 runs.
 
+## skinmips (2026-12-07): textures' CPU mip levels by row bands on the job pool, measured: off by default
+
+- **What it is**: `vr_tex_mips_jobs` (default 0; Debug > Profiling and Memory "Texture Mips on Job Threads": Off / On
+  / Compare). 1: TexMgr_Upload32's 2D mip chain made level by level out of place (`vr/iw/gl_texmgr_mipjobs.c`: the odd
+  levels in a scratch buffer, the even ones back in the texture's buffer), each level by bands of rows on the pool
+  (`vr/vr_texmips.cpp`, site "texture mip bands", ~4096 new texels a band, at most 64); the uploads stay on the main
+  thread in the same order. A band halves each row down as TexMgr_MipMapH does (TexMgr_MipMapOdd became
+  TexMgr_MipMapOddTo, source and destination apart, a range of new texels: the in-place call is it on the whole line,
+  the same loop), then calls TexMgr_MipMapW itself on that row: the same bytes on any thread.
+- **Checks**: 2 makes the in-place chain beside it and compares every level (warning per difference;
+  `vr_tex_mips_info` counts): e1m1 5405 levels same, 0 differed. `vr_tex_mips_info hash` hashes every uploaded level
+  (FNV-1a, order-free sum) in either mode: e1m1 qbase 5405 levels ff3a9a595cbb4bb8 with 0 and with 1; qrp 6828 levels
+  c2b4864eb3f8e31f both.
+- **New vr_startup_times lines** (kept): "textures' mips made and uploaded" and "textures' mips made (the CPU's
+  levels)". They show the premise was off: diskcache2's "CPU mips made and uploaded 15.1 ms" for the md5 body
+  included the uploads; e1m1's whole load (318 textures, Quest preset, LTO) spends 7.2 ms making levels and ~22.5 ms
+  uploading them.
+- **Measured** (ThinLTO, `--exclusive` under pcprof.lock, warm, interleaved 0/1, medians of 5): CPU levels 7.2 ->
+  6.6 ms, but mips made and uploaded 29.7 -> 31.0, md5 skins prepared and uploaded 35.5 -> 37.3, their skins 141.7 ->
+  139.0, map load 1041 -> 1028 (noise). The levels made on other cores are in their caches when the main thread's
+  upload reads them: the uploads lose more than the bands save. Cold (3+3, the first build): md5 37.9 / 36.6, their
+  skins 146 / 157: nothing either way. Also tried: the next level made on a job while the main thread uploads this
+  one: no faster (the load's job threads are busy with its own work; the job was mostly claimed back by the waiter).
+  Hence off by default; kept for a Quest measurement (one cvar; the Quest's 3 big cores and shared L2 may differ).
+- **Where the time is**: the mips' uploads (~22 ms of e1m1's load on the PC). Same-bytes ways to cut them would be
+  GL-side (one upload per texture with glTexStorage2D + glTexSubImage2D, a PBO), not measured here; glGenerateMipmap
+  changes the bytes (the driver's filter).
 ## questvox: 24 spatial voices on the Quest (P11); the 36 Hz lightmap measured on the headset (Q3) (branch agent/questvox, 2026-12-07)
 
 - **What changed** (his approval 2026-12-07, deepquest P11): `vr_snd_voices` defaults to 24 on the Quest standalone

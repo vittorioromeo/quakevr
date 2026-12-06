@@ -14,7 +14,10 @@ written `outpitch` apart; `lanes` byte lanes side by side per line (4: one texel
 columns at once). Every line reads only texels at or past the ones it writes, so nothing is overwritten unread.
 ================
 */
-static void TexMgr_MipMapOdd (byte *data, int n, int count, int step, int pitch, int outpitch, int lanes)
+// (skinmips: TexMgr_MipMapOddTo is the same loop with the source and the destination apart, and only the new texels
+// [j0, j1), written from `dst`'s start `outstep` apart: a band of rows made out of place, vr/iw/gl_texmgr_mipjobs.c.
+// The in-place call below is it on the whole line, so both are the same arithmetic, byte for byte.)
+static void TexMgr_MipMapOddTo (const byte *src, byte *dst, int n, int j0, int j1, int count, int step, int outstep, int pitch, int outpitch, int lanes)
 {
 	const int	m = n >> 1;
 	const float	scale = (float) m / (float) n; // one old texel's share of a new one
@@ -22,10 +25,10 @@ static void TexMgr_MipMapOdd (byte *data, int n, int count, int step, int pitch,
 
 	for (line = 0; line < count; line++)
 	{
-		const byte	*in = data + (size_t) line * pitch;
-		byte		*out = data + (size_t) line * outpitch;
+		const byte	*in = src + (size_t) line * pitch;
+		byte		*out = dst + (size_t) line * outpitch;
 
-		for (j = 0; j < m; j++)
+		for (j = j0; j < j1; j++)
 		{
 			// new texel j covers old texels [j n / m, (j + 1) n / m): whole ones, and a part at either end
 			const float	a = (float) j * n / m;
@@ -42,9 +45,14 @@ static void TexMgr_MipMapOdd (byte *data, int n, int count, int step, int pitch,
 					sum += w * in[(size_t) i * step + lane];
 				}
 				sum = sum * scale + 0.5f;
-				out[(size_t) j * step + lane] = (byte) q_min (sum, 255.f);
+				out[(size_t) (j - j0) * outstep + lane] = (byte) q_min (sum, 255.f);
 			}
 		}
 	}
+}
+
+static void TexMgr_MipMapOdd (byte *data, int n, int count, int step, int pitch, int outpitch, int lanes)
+{
+	TexMgr_MipMapOddTo (data, data, n, 0, n >> 1, count, step, step, pitch, outpitch, lanes);
 }
 
