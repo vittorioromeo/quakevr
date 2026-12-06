@@ -28432,6 +28432,49 @@ in), his config, unworn, `-unattended`, no prox_close; data in F:/QVR-Work/deepq
 - Headset afterwards: his aaf1966 APK back (md5 4c7d22cd), the synced data restored, 461 saves/configs md5-equal, the
   runs' 86 new files in /data/local/tmp/dq_parked/; battery 92%.
 
+## wallpull: a weapon (or an empty hand) pulled back from a wall curves round its shoulder instead of through it (branch agent/wallpull, 2026-12-07)
+
+Follows ladderpose (above): its catch-up can't lower the one elbow jump that is geometric, a wrist passing by the
+shoulder. His rule (2026-12-07): smooth any jump over a short time rather than move several units in one frame.
+- **What it does.** The wall pull's way back runs straight at the hand's shoulder (flatsight's pushBack: hipfire, towards
+  the shoulder, in the wall state up to 3 units past it; flatplay's handOffWall: an empty hand, onto it). Now the hand's
+  path bends round the shoulder, out to the arm's side and down (1:1), so it never comes nearer than
+  `vr_flat_wall_shoulder_keep` (tunable, 0.5 of the arm's reach; 0: straight, as before; Flat tunables "Wall: Keep Off
+  Shoulder") to it. The least distance out of the straight way is a cosine bell over the way (the keep at the shoulder,
+  none 1.25 keeps ahead of it), so the hand eases out from the pull's start (about 1.3 units out per unit back at most);
+  a hand starting nearer than 1.25 keeps takes as much less a keep (unpulled, nothing moves). A free hand pinned on the
+  gun keeps off its own shoulder too (the gun moves whole, by the more of the two). Sighted, none (the way is the sight's
+  ray): it fades with the sight's share. A way passing the shoulder on its far side (along a wall, the slide's way is the
+  wall's normal) bends less as it passes further off, none a keep off (taken as below it, a first version jumped 0 ->
+  14.6 units in a frame turning along a wall: flatwall's "no step" check caught it).
+- **Numbers** (scratch wp_measure.sh / wp_over.py over `vr_debug_arm 5` armstep logs; "over": frames whose elbow step
+  is over both 3 units and the wrist's own step; "nearest": the drawn wrist's least distance to its shoulder, of the
+  drawn arm's 16.3):
+
+| | before: most (wrist) / over / nearest | after |
+|---|---|---|
+| climbhands vrtesthall, gun hand | 7.96 (4.35) / 3 / 4.0 (0.25) | 3.31 (3.60) / 0 / 7.6 (0.47) |
+| climbhands vrtesthall, off hand | 6.76 (9.90) / 1 / 4.4 (0.27) | 5.80 (15.27) / 0 / 6.9 (0.42) |
+| vrtutorial ladder (flatladder), off | 7.08 (8.89) / 5 / 3.8 (0.23) | 7.08 (8.90) / 4 / 8.9 (0.55) |
+| vrtutorial ladder, main | 6.85 (8.74) / 1 / 4.1 (0.25) | 6.85 (8.74) / 0 / 8.2 (0.50) |
+
+  The tutorial's near pass was both empty hands pushed back off the wall at the ladder's top (handOffWall: 3.2 units off
+  the shoulders, the elbows 5 units in a frame); gone. Its 4 frames left are rung-to-rung reaches at 11-16 units from
+  the shoulder (ladder share 1, excess over the wrist 0.1-0.8), as before: not this cause (ladderpose judged that path fine).
+- `vr_debug_arm 5` also prints `wallpull <hand>: back raise bend tilt wall` while a weapon is pulled back.
+- Frame strips (climbhands' take, frames ~235-242, chase camera): scratch/wp_strip_off.png (keep 0) and wp_strip_on.png
+  (the launcher comes back at the right of the body instead of in front of the face).
+- **Tests** (branch; "keep 0" is the same build with the tunable's default 0, which is origin/next's path exactly):
+  climbhands vrtesthall 9/0; climbhands_test.sh 5/1 (the known vrropes spear case 3); flatladder_test.sh 6/1 (the known
+  vrtutorial case 4 timeout; a first run also had the VR lookout rope's known flake, 5/2); flatwall 16/1 (known: tilted
+  shots) on both; flatads 12/1 (known: fov) on both, every number the same; bodytrack_elbow 7/0; vr_rope_flat_test slide
+  9/0. flatwall's numbers against keep 0: the gun's depth in the wall at the sweep's worst places 13.2 -> 2.2 cm and
+  10.5 -> 5.2 cm; turning along the wall the biggest drawn step 0.33 -> 0.48 units (limit 1); the sighted walk-in's
+  worst shot read 0.1058 -> 0.1143 deg (one read of 170, the same frame; the mean 0.0021 -> 0.0022; the check's 0.1
+  fails on both).
+- Files: Quake/vr/vr_flatsight.cpp (pushBack, shoulderKeep / bendWay / shoulderBend), vr_flatsight.hpp, vr_flatplay.cpp
+  (handOffWall: a few lines), vr_tunables.inc, vr_tunables_rows.inc (+ the generated tunables headers: one constant
+  renumbers the rest).
 ## jobpool2: one grass or moss chunk grown in parts on the job pool; the view entities audited (branch agent/jobpool2, 2026-12-07)
 
 Follows jobpool (round 1 grew whole chunks on the pool, one per job; one big grass chunk, ~20 ms, set the floor).
