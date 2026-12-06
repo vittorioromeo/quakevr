@@ -892,16 +892,46 @@ extern "C" unsigned VR_FlatUpscaleSource(int allocw, int alloch)
     return upscale::flatSource.fbo;
 }
 
-// ... and resampled into (x, y, w, h) of `target` (the composite or the window), the HUD and menus drawn over it after.
-extern "C" void VR_FlatUpscaleResolve(int srcw, int srch, int allocw, int alloch, unsigned target, int x, int y, int w, int h)
+// ... or (splitshadow: the perf audit's P-B; vr_flat_upscale_direct) when nothing warps the view (no water warp, blood,
+// blend or flat TAA: R_WarpScaleView's test), the scene's own image handed to the upscaler, with no copy into
+// flatSource (the warp's copy was exact: nearest taps at the texels' centres).
+extern "C" int VR_FlatUpscaleDirect(void)
+{
+    return vr_flat_upscale_direct.value != 0.f;
+}
+
+// ... and resampled into (x, y, w, h) of `target` (the composite or the window), the HUD and menus drawn over it after:
+// from `srctex` (of `srcfbo`), or the warp's copy (flatSource) when 0.
+extern "C" void VR_FlatUpscaleResolve(
+    unsigned srctex,
+    unsigned srcfbo,
+    int      srcw,
+    int      srch,
+    int      allocw,
+    int      alloch,
+    unsigned target,
+    int      x,
+    int      y,
+    int      w,
+    int      h)
 {
     const upscale::Lens     l{{0.5f * w, 0.5f * h}, {0.5f * w, 0.5f * h}};
-    const upscale::Settings s = upscale::windowSettings();
-    upscale::resampleWith(s, l, 0.f, upscale::flatSource.tex, upscale::flatSource.fbo, srcw, srch, allocw, alloch, target, x, y, w, h);
+    const upscale::Settings s   = upscale::windowSettings();
+    const GLuint            tex = srctex ? srctex : upscale::flatSource.tex;
+    const GLuint            fbo = srctex ? srcfbo : upscale::flatSource.fbo;
+    upscale::resampleWith(s, l, 0.f, tex, fbo, srcw, srch, allocw, alloch, target, x, y, w, h);
     const int seat = CL_SeatIndex();
     if (seat >= 0 && seat < MAX_SPLITSEATS)
     {
         upscale::FlatResolveStats& r = upscale::flatResolves[seat];
-        r = {r.count + 1, s.mode, srcw, srch, w, h, r.sharpens + (s.sharpenAtNative && srcw == w && srch == h ? 1u : 0u)};
+        r                            = {r.count + 1,
+                                        s.mode,
+                                        srcw,
+                                        srch,
+                                        w,
+                                        h,
+                                        r.sharpens + (s.sharpenAtNative && srcw == w && srch == h ? 1u : 0u),
+                                        0u,
+                                        r.direct + (srctex ? 1u : 0u)};
     }
 }

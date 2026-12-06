@@ -887,6 +887,11 @@ QVR_CVAR(vr_debug_hands_front, "0", CVAR_NONE)
 // collectWorldCached; vr_shadow_caster_stats); 0 collected again for each light each frame; 2 (a check) the wider set
 // collected for every light every frame. The same images either way.
 QVR_CVAR(vr_shadow_caster_cache, "1", CVAR_NONE)
+// Debug > Profiling and Memory > Upscale the Scene Directly: 1 the window's view, when nothing warps it (no water warp,
+// blood, colour blend or flat TAA), handed to vr_flat_upscale's FSR/NIS/bilinear as drawn (gl_rmain.c R_WarpScaleView,
+// VR_FlatUpscaleDirect; the perf audit's P-B, ROUND26 "splitshadow"); 0 (a check) copied by the warp pass first, as
+// before. The same images either way.
+QVR_CVAR(vr_flat_upscale_direct, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Shadow Maps Once a Seat: 1 the shadow maps drawn once a frame for each splitscreen seat,
 // at its first view, and sampled by all its views (both eyes, the spectator camera, the views through teleporters: the
 // camera's lights, every face drawn when a teleporter is looked through; vr_lighting.cpp VR_RenderShadowMaps,

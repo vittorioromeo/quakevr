@@ -900,6 +900,7 @@ extern "C" void CL_SeatFrame()
     viewTestFrame();              // splitview
     ::qvr::ao::seatTestFrame();   // aoseat
     bloodTestFrame();             // sysseat
+    splitShadowTestFrame();       // splitshadow
     ::qvr::flatfeet::testFrame(); // flatfeet
     VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
     menuTestFrame();
