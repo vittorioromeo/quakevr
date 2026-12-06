@@ -176,16 +176,17 @@ struct Gait
     float crawl{0.f};      // 0 still .. 1 crawling, eased
     // legs (vr_body_gait 1, vr_avatar_legs.cpp "The walk and run cycle"): each foot planted in the world through its
     // stance (locked where it landed), swung along an arc to where the body will be over it next, rolled heel to toe.
-    float duty{0.5f};     // the share of a foot's cycle it stands on the ground (old cycle: always half)
-    float stepLen{0.f};   // metres of the body between one foot's landing and the other's
-    float contact{0.f};   // metres of the body the body travels over a planted foot
-    float rate{0.f};      // cycles a second
-    float runShare{0.f};  // 0 a walk's cycle .. 1 a run's (by vr_body_gait_run_speed)
-    float drop{0.f};      // metres of the body the hips sink running, for the planted leg's reach (eased)
-    float legs{0.f};      // 1: the cycle drives the legs (walking, or finishing a step after stopping); 0 standing
-    float prevPhase{0.f}; // the phase the frame before (a foot's landing: its cycle wrapping)
-    float slid{0.f};      // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
-    float pulled{0.f};    // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
+    float duty{0.5f};      // the share of a foot's cycle it stands on the ground (old cycle: always half)
+    float stepLen{0.f};    // metres of the body between one foot's landing and the other's
+    float contact{0.f};    // metres of the body the body travels over a planted foot
+    float rate{0.f};       // cycles a second
+    float runShare{0.f};   // 0 a walk's cycle .. 1 a run's (by vr_body_gait_run_speed)
+    float drop{0.f};       // metres of the body the hips sink running, for the planted leg's reach (eased)
+    float legs{0.f};       // 1: the cycle drives the legs (walking, or finishing a step after stopping); 0 standing
+    bool  stopping{false}; // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
+    float prevPhase{0.f};  // the phase the frame before (a foot's landing: its cycle wrapping)
+    float slid{0.f};       // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
+    float pulled{0.f};     // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
     struct Foot
     {
         glm::vec3 lock{0.f};    // planted: the ankle's place with the foot flat (world)

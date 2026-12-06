@@ -17,6 +17,7 @@
 #include "common.h"
 #include "bspfile.h"
 #include "client.h"
+#include "host.h"
 #include "gl_model.h"
 #include "vr_hands.hpp"
 #include "vr_bodytrack.hpp"
@@ -360,6 +361,20 @@ using geom::smooth01;
     return za::fmod(phase + gait.rate * dt * glm::two_pi<float>(), glm::two_pi<float>());
 }
 
+// The old cycle's (vr_body_gait 0) steps a second at `speed` (metres a second of the body), wading `wade`: vr_body_step_rate
+// at a full run, whatever the world's or the body's scale. Below it a share of that: even (70% at the slowest) or a
+// person's cadence (the footprints' steps) over a person's at a full run, as far as vr_body_step_run says. Never more than
+// it takes to cover the ground. (gemrev4: only for the old cycle, no longer worked out every frame for the new one's)
+[[nodiscard]] float oldStepRate(const Body& b, float speed, float wade)
+{
+    const float fullRun = RUN_UNITS / b.m2w;
+    const float even    = 0.7f + 0.3f * za::min(1.f, speed / fullRun);
+    const float person  = (speed / personStep(speed)) / (fullRun / personStep(fullRun));
+    const float share = glm::mix(even, za::max(person, SLOWEST_STEPS * even), CLAMP(0.f, vr_body_step_run.value, 1.f));
+    return za::min(speed / gait.stride,
+                   CLAMP(0.5f, vr_body_step_rate.value, 10.f) * share * za::max(0.3f, 1.f - 0.3f * wade));
+}
+
 } // namespace
 
 namespace detail
@@ -375,6 +390,7 @@ void updateGait(const Body& b, float dt)
     // (legs: the walk and run cycle rides out a moment off the ground -- running up a ramp or stairs Quake lifts him off
     // them for a frame or two -- its feet kept where they are: only once he is really in the air, Gait::air, do they tuck.)
     const bool flicker = newGait() && gait.legs > 0.f && !ground && gait.air < 0.5f && speed > 0.3f && vr_body_walk.value;
+    gait.stopping = false; // (set below while finishing the step)
 
     const float ease = 1.f - za::exp(-8.f * dt);
     gait.amount += ((walking ? 1.f : 0.f) - gait.amount) * ease;
@@ -401,19 +417,10 @@ void updateGait(const Body& b, float dt)
         gait.stride = CLAMP(0.45f, 0.45f + speed * 0.06f, 0.8f) * (1.f - 0.45f * sideways) * (1.f - 0.2f * backwards) *
                       za::max(0.3f, 1.f - 0.2f * wade) * CLAMP(0.3f, vr_body_stride.value, 2.f);
         gait.lift   = 0.07f + 0.07f * run + 0.1f * wade;
-
-        // Steps per second: vr_body_step_rate at a full run, whatever the world's or the body's scale. Below it a share
-        // of that: even (70% at the slowest) or a person's cadence (the footprints' steps) over a person's at a full
-        // run, as far as vr_body_step_run says. Never more than it takes to cover the ground.
-        const float fullRun = RUN_UNITS / b.m2w;
-        const float even    = 0.7f + 0.3f * za::min(1.f, speed / fullRun);
-        const float person  = (speed / personStep(speed)) / (fullRun / personStep(fullRun));
-        const float share = glm::mix(even, za::max(person, SLOWEST_STEPS * even), CLAMP(0.f, vr_body_step_run.value, 1.f));
-        const float rate = za::min(speed / gait.stride,
-                                   CLAMP(0.5f, vr_body_step_rate.value, 10.f) * share * za::max(0.3f, 1.f - 0.3f * wade));
-        gait.prevPhase     = gait.phase;
-        gait.phase         = newGait() ? gaitCycle(b, speed, sideways, backwards, wade, dt)
-                                       : za::fmod(gait.phase + rate * dt * glm::pi<float>(), glm::two_pi<float>());
+        gait.prevPhase = gait.phase;
+        gait.phase = newGait()
+                         ? gaitCycle(b, speed, sideways, backwards, wade, dt)
+                         : za::fmod(gait.phase + oldStepRate(b, speed, wade) * dt * glm::pi<float>(), glm::two_pi<float>());
         const float before = gait.prevPhase; // (gaitCycle: where a new cycle starts)
         // A foot's swing ends (its cycle wraps: the left's at the phase's wrap, the right's at half of it): a touchdown.
         // (crawl2: none lying down: the feet are on the floor behind, no steps; the crawl slides instead, vr_playersteps.cpp.)
@@ -443,13 +450,16 @@ void updateGait(const Body& b, float dt)
     else if (!walking && !flicker && gait.legs > 0.f)
     {
         // Stopped: the swinging foot finishes its step (to under the body: the stance's ground shrinks with the speed),
-        // then both stand where they are (updateStance).
+        // then both stand where they are (updateStance). (gemrev4: a planted foot stays down -- gaitFoot, Gait::stopping
+        // -- or with the walk's duty at its 0.5 the stances never overlapped, marching in place for ever, and stopping
+        // from a sprint, its duty short of the walk's for a moment, took an extra step in place.)
         if (gait.feet[0].planted && gait.feet[1].planted)
         {
             gait.legs = 0.f;
         }
         else
         {
+            gait.stopping      = true;
             const float settle = 1.f - za::exp(-8.f * dt);
             gait.duty += (za::clamp(vr_body_gait_duty_walk.value, 0.5f, 0.8f) - gait.duty) * settle;
             gait.contact -= gait.contact * settle;
@@ -607,26 +617,55 @@ using geom::yawDelta;
     return footFwd * along + UP * up;
 }
 
+// The floor's height at `p` within 48 units of the body's floor (world and brush models), false where none is (a drop,
+// a wall).
+[[nodiscard]] bool floorNear(const Body& b, const glm::vec2& p, float& z)
+{
+    const trace_t tr = worldtrace::world({p.x, p.y, b.footFloorZ + 48.f}, {p.x, p.y, b.footFloorZ - 48.f}, true);
+    if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
+    {
+        return false;
+    }
+    z = tr.endpos[2];
+    return true;
+}
+
+// (gemrev4) The floor under the body's stand point as floorRise last traced it, this frame: both feet ask for it, a
+// swinging foot every frame (in a run's flight both: four traces a body a frame, now three).
+struct UnderFloor
+{
+    const qmodel_s* world{nullptr};
+    int             frame{-1};
+    glm::vec2       at{0.f};
+    float           floorZ{0.f};
+    bool            found{false};
+    float           z{0.f};
+};
+UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand point and the floor (any body, any seat)
+
 // How much higher the floor is at `at` than under the body (`under`): a stair's step up or down, as far as Quake's step
 // (18 units) two or three times over (a staircase climbed at a run); 0 where either is not found (a drop, a wall).
 [[nodiscard]] float floorRise(const Body& b, const glm::vec2& at, const glm::vec2& under)
 {
-    if (!cl.worldmodel)
+    float z = 0.f;
+    if (!cl.worldmodel || !floorNear(b, at, z))
     {
         return 0.f;
     }
-    float z[2]{0.f, 0.f};
-    for (int i = 0; i < 2; i++)
+    UnderFloor& u = underFloor;
+    if (u.world != cl.worldmodel || u.frame != host_framecount || u.at != under || u.floorZ != b.footFloorZ)
     {
-        const glm::vec2 p  = i == 0 ? at : under;
-        const trace_t   tr = worldtrace::world({p.x, p.y, b.footFloorZ + 48.f}, {p.x, p.y, b.footFloorZ - 48.f}, true);
-        if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
-        {
-            return 0.f;
-        }
-        z[i] = tr.endpos[2];
+        u.world  = cl.worldmodel;
+        u.frame  = host_framecount;
+        u.at     = under;
+        u.floorZ = b.footFloorZ;
+        u.found  = floorNear(b, under, u.z);
     }
-    return za::clamp(z[0] - z[1], -48.f, 48.f);
+    if (!u.found)
+    {
+        return 0.f;
+    }
+    return za::clamp(z - u.z, -48.f, 48.f);
 }
 
 // The walk and run cycle's ankle of `side` (world), its yaw; its lock or swing moved on (vr_avatar_legs.cpp, "The walk
@@ -663,10 +702,12 @@ using geom::yawDelta;
         g.fromPitch = 0.f;
         g.swingAt   = g.planted ? d : u;
     }
-    else if (g.planted && (u >= d || (gait.amount > 0.9f && u > 0.2f * d &&
-                                      (glm::distance(hip, g.lock) > 0.985f * leg * (1.f + walkKnee()) ||
-                                       glm::length(glm::vec2{g.lock.x, g.lock.y} - home) > 0.85f * leg))))
+    else if (g.planted && !gait.stopping &&
+             (u >= d || (gait.amount > 0.9f && u > 0.2f * d &&
+                         (glm::distance(hip, g.lock) > 0.985f * leg * (1.f + walkKnee()) ||
+                          glm::length(glm::vec2{g.lock.x, g.lock.y} - home) > 0.85f * leg))))
     {
+        // (gemrev4: never once stopped -- Gait::stopping: the planted foot waits for the swinging one to land)
         // (or past half its stance with the hip gone out of the leg's reach -- a tight curve, the lean: it lifts early
         // rather than sliding)
         // Toe-off: the swing starts where the ankle is, relative to where the foot stands under the body.
@@ -703,10 +744,14 @@ using geom::yawDelta;
         }
         // Heel strike to foot flat (the first 15% of the stance), flat, then the heel rising from half way to the toe-off.
         // (an early lift-off above, a run's usual one, leaves before the heel is all the way up: the swing finishes it)
-        const float q = u / d;
-        pitch = q < 0.15f ? heel * (1.f - smooth01(q / 0.15f)) : q > 0.5f ? -toe * smooth01((q - 0.5f) / 0.5f) : 0.f;
-        yaw   = g.lockYaw;
-        ankle = g.lock + footRoll(b, side, yawForward(yaw), pitch);
+        // (gemrev4: stopped, held down past its stance's end -- Gait::stopping -- the heel comes down again)
+        const float q     = u / d;
+        const float lower = 1.f - smooth01((q - 1.f) / 0.5f);
+        pitch             = q < 0.15f  ? heel * (1.f - smooth01(q / 0.15f))
+                            : q > 0.5f ? -toe * smooth01((q - 0.5f) / 0.5f) * lower
+                                       : 0.f;
+        yaw               = g.lockYaw;
+        ankle             = g.lock + footRoll(b, side, yawForward(yaw), pitch);
     }
     else
     {

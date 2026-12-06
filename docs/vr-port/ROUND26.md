@@ -29276,3 +29276,58 @@ default stays 0 (next's), 1 is opt-in as corpsegun6 left it.
 | cleanup | wpnthrow_handtouch_ent_hand repeats wpnthrow_hand_takes's refusal/free-hand check | CONFIRMED (fixed) | vr_wpnholster.cpp: asked once (only vr_debug_carry 2's "not taken" print now also shows a busy or refused hand) |
 | cleanup | stale corpseYields comment | CONFIRMED (fixed) | vr_physics.hpp |
 | cleanup | restsOnRagdoll duplicates restsOnHand's contact loop | CONFIRMED (fixed) | vr_box3d_api.cpp restsOn(num, minUp, on) |
+## gemrev4_render: Gemini review (ec905bae8) of the direct eye images, presets, sun volume, binds verified (branch agent/gemrev4_render, 2026-12-07)
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| high 1.2 direct images aliased on a refused foveated depth | CONFIRMED | Only with the experimental vr_xr_eye_array_depth_fov on (the Quest driver refuses it): eye 0's `directImage` set the refusal bit, eye 1's call then got a new answer (0), deleted every target and remade slot 0 for eye 1: left == right, the single pass's per-eye passes drew eye 0 into eye 1's layer that frame. `directDepthFoveation` now answers once a frame and image (DirectDepthFovFrame): the refusal takes effect next frame, as its console line says; VR_RenderView also runs single-pass only when `left->eye == 0` | fbc3fd280 |
+| medium 3 preset revert loses the player's ownership | CONFIRMED | `revertPick` restored the values through setByPreset, so vr_render_scale_preset / vr_dynres_min_preset then held the player's own values and the per-map rules overrode them (the hub lowered a player's 0.7 floor to 0.55). PickUndo now snapshots both records and puts them back after the values. questdefaults_test run 2c (17 checks, was 15) | ed0a19d1a |
+| perf 4.1 directDepthFoveation per-frame scans | CONFIRMED | the extension string was scanned up to 4 times a frame (single pass's two eyes and the per-eye loop's) with a bind + glGetTexParameteriv each: `hasQcomFoveated()` looks it up once (also for the bits probe and the per-image log), the bits read once a frame (the 1.2 cache). Clearly free; not timed (Quest only) | fbc3fd280 |
+| perf 4.3 sunvol::draw late early-out | CONFIRMED | the empty lit box returned after bindTexture, the program, the distances bind and 6 uniforms: the check is now with the first early-out (the caller only counts a true return; nothing relied on the binds) | 784860954 |
+| cleanup vr_humlook TMP include | CONFIRMED | `#include "vr_tracy.h" // TMP` unused (no tracy macro in the file): gone | 1398986c9 |
+| cleanup resetKeyboardBinds empty list | CONFIRMED | an empty list cleared nothing but still read default.cfg: returns first | 1398986c9 |
+
+Tests: questdefaults_test 17/0 (run 2c: the revert line, then the hub keeps 0.7), questcrash_preset_test, vr_amb_shafts_test,
+flatpad_test 4/0 (vr_bindsetup_test), flatkeybind_test 31/0, stereo_single_es_test 16/0 (vr_multiview_check 108/0). questcrash_preset 23/0;
+vr_amb_shafts_test e1m4 34/0, e1m5 33/1 (the known motes-cubes check, on next too: ROUND26 gemrev2_amb). The direct-image path itself
+runs only on the Quest (no PC test reaches `directImage` with layered images): 1.2 is by reading.
+## gemrev4_legs: Gemini review 4, the legs' items (branch agent/gemrev4_legs, 2026-12-07)
+
+Review C:/OHWorkspace/qvr-kit/scratch/fb1127n/gemini_review_ec905bae8.md, the gait and floorRise items (vr_avatar_legs.cpp,
+vr_avatar_motion.cpp).
+
+| id | verdict | one line | commit |
+| --- | --- | --- | --- |
+| medium 4 | CONFIRMED (fixed) | Stopped, the cycle kept lifting planted feet (`u >= d`): with vr_body_gait_duty_walk 0.5 the stances never overlapped, marching in place for ever (reproduced, every case). Now no lift-off once stopped (Gait::stopping); the held foot lowers its heel. The default 0.6 sprint stop: the duty is 0.41..0.46 when the stop begins (gaitCycle eases it while slowing), so an extra step was possible but not seen at the 4 points tried; the fix covers it anyway. | 85d3e7acbf |
+| low gait_drop | CONFIRMED (fixed) | Gait::drop was applied only in leanTrunk, which returns early with vr_body_motion 0. Now the sink alone is applied then; motion-on unchanged. | 78f3796f12 |
+| perf 4.5 | PARTLY (fixed) | The stand point was traced by each foot every frame (2 of a run flight's 4 traces): a per-frame memo keyed on the frame, the point and the floor, 4 -> 3, exact. The review's "already resolved in b.footFloorZ" is not quite so (footFloorZ is the hull's floor; the trace at the stand point can differ on an edge), so the trace stays. | 85d3e7acbf |
+| cleanup (old rate) | CONFIRMED (fixed) | The old cycle's step-rate maths moved to oldStepRate(), called only with vr_body_gait 0. | 85d3e7acbf |
+
+- **Test:** `vr_legs_test stops` (new mode, map vrarena; Debug menu "Legs Stopping Test", and "Legs Walk and Run Test"):
+  stopping from a run let go at 0/10/20/30 frames into the steady run, then with vr_body_gait_duty_walk 0.5 (restored after)
+  from a walk and a run at two points each; per stop it counts the lift-offs and landings from the frame the cycle starts
+  finishing its step. Check: no lift-off, at most 2 landings, standing within 72 frames. Before: 9/7 (duty 0.5: 4-5
+  lift-offs until the 3 s cap; one case ended after 62 frames with a lift-off). After: 16/0 (26..57 frames, 0 lift-offs).
+  The whole `vr_legs_test` also checks its one stop this way (26/0).
+- **Same look:** `vr_legs_test strip` joints before/after bit-identical (96 rows; scratch/gemrev4_legs_cmp.py), the
+  walk/run/strafe/back/circle report lines identical.
+- **Numbers:** vr_legs_test 26/0 (and 26/0 with vr_body_motion 0), slopes 6/0, stops 16/0; vr_bodylean_test 16/0, off 9/0
+  (the view lines identical); vr_flattpbody_test 33/0; flat_feet_test 16/0; mp_body 13/0.
+## gemrev4_disk: Gemini's review of b730c8cb6..ec905bae8, the disk packs, grass pieces and jobs items (branch agent/gemrev4_disk, 2026-12-07)
+
+| id | verdict | what | commit |
+| --- | --- | --- | --- |
+| 1.1 | CONFIRMED | segment names were stamped with `Sys_DoubleTime()` (uptime: restarts at boot), so a segment written after a reboot sorted before older ones and lost to their stale records; `rand()` named them from pool workers. Now the wall clock's microseconds (`za::Clock::nowUnixNanoseconds`), kept above the folder's newest stamp (`Store::lastStamp`, read at openStore: a clock set back or two in one microsecond) and above 2001; the suffix hashes the batch's address and the uptime (no rand()). An older build's names (stamp below 2001) sort first, among themselves by file write time (their true age across boots): no migration needed | 105d7a185 |
+| low ftell | CONFIRMED | `Sys_ftell` -1 was cast to U64 (bounds passed, a corrupt count resized the index huge); `indexFits(end, count)` refuses end < 0 | 105d7a185 |
+| low order | CONFIRMED | readStore scanned pending and the batches oldest first, reap appended out-of-order completions; now newest first in both, reap takes batches only in order (up to the first unfinished one), and a segment's records sort a key's later record first (`Record::order`: a key written twice in one batch) | 105d7a185 |
+| 4.2 | PARTLY | merge's O(N^2) `seen` scan is a hash set now (below). Merge under the lock stays: it runs once at a session's first read past 8 segments, and every reader of that product needs its result. Hashing a record under the lock stays: the read itself (shared FILE*) must be under it, the hash costs about as much as the read, and moving it out means re-locking to mark it bad | 105d7a185 |
+| cleanup seen | CONFIRMED | merge's dedup: `ankerl::unordered_dense::set` on the exact (key, magic), no 64-bit hash collisions | 105d7a185 |
+| 4.4 | CONFIRMED | growChunksInPieces counted only the split faces' work, so a batch of many small faces ran on the caller; every growing face's work counts now (the pieces and their order unchanged: same bytes) | b96fc7f70 |
+| 4.7 | PARTLY | the caller's per-chunk clock read also feeds the stall report for unsited loops (the review missed that); it is skipped only when neither a site nor an open stall check needs it (a helper has run, or the stall was reported) | c57b38bc1 |
+
+- vr_files: `setLastWriteTime(path, stamp)` (the test's older-build segments).
+- Tests: vr_disk_pack_test 25/0 (was 16; +9: Sys_ftell's -1, a key twice in pending, in two batches, written, in one
+  segment; an older build's after-a-boot segment read first by write time; ours after it; a clock set back);
+  program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
+  grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
+- Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.

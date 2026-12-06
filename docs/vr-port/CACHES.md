@@ -50,14 +50,16 @@ the pool on a miss, so a first pickup in play is a hit (archive/ROUND22.md, "Hel
 
 A product with hundreds of small records a load (the dequantised poses: 285 file opens on e1m1, 0.15 ms each on
 Windows; the skins' edge texels) keeps them packed (`vr_diskpack.cpp`, `diskcache::readPacked` / `writePacked`;
-ROUND26 "diskcache"): a few `seg-<time>-<n>.qpk` files in its build's folder, each written once and never changed
+ROUND26 "diskcache"): a few `seg-<time>-<n>.qpk` files in its build's folder (`<time>`: the wall clock's microseconds,
+past the folder's newest; an older build's uptime names come first, by write time: ROUND26 "gemrev4_disk"), each
+written once and never changed
 (header, an index with its hash, each record's key, magic, two numbers and its data's hash, then the data). A session
 opens them at its first read and keeps them open; a read is a seek and a hash check. A damaged segment (its index's hash,
 cut short, another layout version) is removed and its records made again; a damaged record is a miss, made again and
 written to a newer segment (read first). New records wait in memory and go into one new segment on the pool when a map's
 load ends, past 32 MB, and at shutdown; past 8 segments at a first read they are merged into one (the product's budget
 kept). The older loose `.dqt` files are read once and moved into the next segment. `vr_model_cache_clear` (Debug >
-Startup) removes the packed products; `vr_disk_pack_test` checks the layer (16 checks); `vr_cache_info` prints each open
+Startup) removes the packed products; `vr_disk_pack_test` checks the layer (25 checks); `vr_cache_info` prints each open
 product's segments and records.
 
 ## The shipped cache

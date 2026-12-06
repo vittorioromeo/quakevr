@@ -406,8 +406,13 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
         {
             body(begin, end);
             mine++;
-            callerDone = za::Clock::nowNanoseconds();
-            if (!stalled && !helped.loadRelaxed() && callerDone - start > stallNanoseconds)
+            // (the clock read only for a site's join time or a stall still to report: gemrev4 4.7)
+            const bool stallOpen = !stalled && !helped.loadRelaxed();
+            if (site || stallOpen)
+            {
+                callerDone = za::Clock::nowNanoseconds();
+            }
+            if (stallOpen && callerDone - start > stallNanoseconds)
             {
                 stalled = true;
                 reportStall(name, mine, chunks, start, gatesAtStart, true);

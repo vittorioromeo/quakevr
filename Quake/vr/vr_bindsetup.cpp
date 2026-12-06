@@ -2151,6 +2151,10 @@ bool shippedBindingIs(int key, const char* command)
 
 void resetKeyboardBinds(const char* const* commands, int count)
 {
+    if (!commands || count <= 0)
+    {
+        return; // (nothing listed: no key to clear or set; default.cfg not read)
+    }
     // (the listed command `c` is, -1: none; an empty one never)
     const auto listed = [commands, count](const char* c, bool exact) -> int
     {

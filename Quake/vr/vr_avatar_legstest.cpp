@@ -8,7 +8,8 @@
 // running, strafing, running backwards, a running circle, turning on the spot, stopping. `vr_legs_test slopes` on
 // vrtesthall: walking up its stairs and running up its ramp. `strip` after either prints `legstrip` lines (the legs'
 // joints, every second frame, walking and running) for Misc/quakevr/legs_strip.py. With vr_body_gait 0 (the old cycle)
-// the numbers only, no checks. Verdict legs.
+// the numbers only, no checks. `vr_legs_test stops` (gemrev4) on vrarena: stopping only, from a run at a few points of
+// the cycle and with vr_body_gait_duty_walk 0.5 (restored after): once stopped no foot lifts off, one step. Verdict legs.
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "common.h"
@@ -93,6 +94,27 @@ constexpr int    stopFrames   = 216; // 3 s after letting go at most (a headset 
 constexpr int    stoodFrames  = 36;  // ... and half a second standing once stood
 constexpr double phaseTimeout = 12.0;
 
+// (gemrev4) The stops: from a run at his walk's duty (the run's, a sprint's two thirds of a jog's, short of the walk's
+// for a moment as it settles), then with vr_body_gait_duty_walk at its lowest, 0.5 (the two stances never overlapping),
+// from a walk and from a run; each let go at a few points of the cycle (`later` frames on). `vr_legs_test stops`: these
+// only; the whole test: the first.
+struct StopCase
+{
+    const char* name;
+    int         run;      // cl_alwaysrun
+    const char* dutyWalk; // nullptr: his
+    int         later;    // frames running steadily before letting go, past settleFrames
+};
+// clang-format off
+constexpr StopCase stopCases[]{
+    {"run",                 1, nullptr, 0},  {"run, 10 frames on",   1, nullptr, 10},
+    {"run, 20 frames on",   1, nullptr, 20}, {"run, 30 frames on",   1, nullptr, 30},
+    {"walk, duty 0.5",      0, "0.5",   0},  {"walk, duty 0.5, 20 on", 0, "0.5", 20},
+    {"run, duty 0.5",       1, "0.5",   0},  {"run, duty 0.5, 20 on",  1, "0.5", 20},
+};
+// clang-format on
+constexpr int stopCaseCount = sizeof(stopCases) / sizeof(stopCases[0]);
+
 // One phase's numbers (metres of the body, degrees).
 struct Acc
 {
@@ -115,6 +137,11 @@ struct Acc
     bool      wasPlanted[2]{true, true};
     bool      havePrev[2]{false, false};
     glm::vec2 prev[2]{};
+    // (gemrev4) stopping: from the frame the cycle finishes its step (Gait::stopping), the feet lifting off and landing
+    int   stopAt{-1};
+    int   stopToeOffs{0}, stopLandings{0};
+    bool  stopPlanted[2]{true, true};
+    float stopDuty{0.f}, stoppedDuty{0.f};
 };
 
 struct LegsTest
@@ -125,7 +152,10 @@ struct LegsTest
     int            frames{0};
     bool           slopes{false};
     bool           strip{false};
-    bool           old{false};                 // vr_body_gait 0: numbers only
+    bool           old{false};   // vr_body_gait 0: numbers only
+    bool           stops{false}; // (gemrev4) `stops`: only the stops, each case of stopCases
+    int            stopCase{0};
+    char           dutyWalk[16]{};             // vr_body_gait_duty_walk as it was
     unsigned       stepsAt{0u};                // turning: the steps before
     float          slidAt{0.f}, pulledAt{0.f}; // Gait::slid, Gait::pulled as the phase began
     float          restPitch[2]{0.f, 0.f};
@@ -378,6 +408,16 @@ void next(int p)
             Cbuf_InsertText(va("-forward\n"));
             break; // (still turning: once stood, on the spot)
         case StopRun:
+            if (lt.stops)
+            {
+                const StopCase& c = stopCases[lt.stopCase];
+                Cbuf_InsertText(va("cl_alwaysrun %d\nvr_body_gait_duty_walk %s\n%ssetpos %s\nnoclip\n+forward\n",
+                                   c.run,
+                                   c.dutyWalk ? c.dutyWalk : lt.dutyWalk,
+                                   turnOff(),
+                                   runAt));
+                break;
+            }
             Cbuf_InsertText(va("%ssetpos %s\nnoclip\n+forward\n", turnOff(), runAt));
             break;
         case Stop:
@@ -391,6 +431,10 @@ void next(int p)
             break;
         case Done:
             Cbuf_InsertText(va("-forward\n-back\n-moveright\n%s", turnOff()));
+            if (lt.stops)
+            {
+                Cbuf_InsertText(va("vr_body_gait_duty_walk %s\n", lt.dutyWalk));
+            }
             break;
         default:
             break;
@@ -428,7 +472,7 @@ void frame(const Body& b)
             {
                 lt.restPitch[0] = footPitch(b, 0);
                 lt.restPitch[1] = footPitch(b, 1);
-                next(lt.slopes ? Stairs : Walk);
+                next(lt.slopes ? Stairs : lt.stops ? StopRun : Walk);
             }
             break;
         case Walk:
@@ -502,13 +546,35 @@ void frame(const Body& b)
             }
             break;
         case StopRun:
-            if (steady())
+            // (stops: a frame count on to let go at another point of the cycle)
+            if (steady() && lt.frames++ >= (lt.stops ? stopCases[lt.stopCase].later : 0))
             {
                 next(Stop);
             }
             break;
         case Stop:
+        {
             sample(b, dt);
+            Acc& a = lt.a;
+            if (a.n == 1)
+            {
+                a.stopDuty = gait.duty; // (running still: the run's)
+            }
+            // (gemrev4) Once the cycle is finishing its step: the feet lifting off (none should) and landing.
+            if (gait.stopping && a.stopAt < 0)
+            {
+                a.stopAt      = a.n;
+                a.stoppedDuty = gait.duty;
+            }
+            for (int side = 0; side < 2; side++)
+            {
+                const bool p = gait.feet[side].planted;
+                if (gait.stopping && a.stopPlanted[side] != p)
+                {
+                    (p ? a.stopLandings : a.stopToeOffs)++;
+                }
+                a.stopPlanted[side] = p;
+            }
             if (lt.strip && lt.a.n % 6 == 0 && lt.frames == 0)
             {
                 Con_Printf("legs: stopping: frame %d phase %.2f was %.2f rate %.2f planted %d %d legs %.0f walk %.2f\n",
@@ -540,9 +606,34 @@ void frame(const Body& b)
                 ltCheck(lt.old || (lt.frames > 0 && lt.frames < 150),
                         "stop: the swinging foot finishes its step, then both stand (%d frames)",
                         lt.frames);
-                next(Done);
+                const char* name  = stopCases[lt.stopCase].name;
+                const int   steps = a.stopAt >= 0 && lt.frames > 0 ? lt.frames - a.stopAt : -1;
+                Con_Printf("legs: stop (%s): duty %.2f running, %.2f stopped; finishing the step %d frames, %d lift-offs, %d landings\n",
+                           name,
+                           a.stopDuty,
+                           a.stoppedDuty,
+                           steps,
+                           a.stopToeOffs,
+                           a.stopLandings);
+                ltCheck(lt.old || (lt.frames > 0 && a.stopToeOffs == 0 && a.stopLandings <= 2 && steps < 72),
+                        "stop (%s): one step: no foot lifts off once stopped (%d lift-offs, %d landings, %d frames, "
+                        "under 72)",
+                        name,
+                        a.stopToeOffs,
+                        a.stopLandings,
+                        steps);
+                if (lt.stops && lt.stopCase + 1 < stopCaseCount)
+                {
+                    lt.stopCase++;
+                    next(StopRun);
+                }
+                else
+                {
+                    next(Done);
+                }
             }
             break;
+        }
         case Stairs:
         case Ramp:
         {
@@ -582,7 +673,9 @@ void test_f()
     {
         lt.slopes = lt.slopes || !q_strcasecmp(Cmd_Argv(i), "slopes");
         lt.strip  = lt.strip || !q_strcasecmp(Cmd_Argv(i), "strip");
+        lt.stops  = lt.stops || !q_strcasecmp(Cmd_Argv(i), "stops");
     }
+    q_snprintf(lt.dutyWalk, sizeof(lt.dutyWalk), "%s", Cvar_VariableString("vr_body_gait_duty_walk"));
     lt.old = vr_body_gait.value == 0.f;
     q_snprintf(lt.snapTurn, sizeof(lt.snapTurn), "%s", Cvar_VariableString("vr_snap_turn"));
     Cbuf_InsertText("-forward\n-back\n-moveright\n-left\n");
