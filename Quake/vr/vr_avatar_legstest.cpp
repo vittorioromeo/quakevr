@@ -217,9 +217,9 @@ struct LegsTest
     bool           shots{false}; // ... and a cycle of screenshots from each side
     int            dirCase{0};
     int            dirFirst{0}, dirLast{0}; // dirs' first and last case, plus one (0: all)
-    int            shotView{0};    // Shots: 1 the side's, 2 the front's
-    int            shotFrame{-1};  // ... frames since the left foot landed (-1: waiting for it)
-    float          shotCycle{0.f}; // ... frames a cycle
+    int            shotView{0};             // Shots: 1 the side's, 2 the front's
+    int            shotFrame{-1};           // ... frames since the left foot landed (-1: waiting for it)
+    float          shotCycle{0.f};          // ... frames a cycle
     int            shotsTaken{0};
     char           legsCam[16]{};              // vr_body_legs_cam as it was
     char           dutyWalk[16]{};             // vr_body_gait_duty_walk as it was
