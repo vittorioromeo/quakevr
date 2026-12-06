@@ -73,13 +73,10 @@ struct DomeRing
     float size;
 };
 constexpr DomeRing dome[domeRings]{{0.65f, 0.76f}, {0.35f, 0.94f}}; // (round: a half ball)
-constexpr float    capBack   = 1.f;
-constexpr float    topOver   = 0.015f; // metres the dome's top is above the arm's own top (its cap) at the least
-constexpr float    pinchFrom = 1.2f;   // radians the ends are bent apart before the armpit's rings are squashed...
-constexpr float    pinchOver = 1.0f;   // ... in full this much further
-constexpr float    pinchMost = 0.f;    // ... to this much less of their girth (0: off; any pinch showed the arm's skin)
-constexpr float    ballOff   = 0.008f; // metres more round the ball besides (the arm's blended top moves under it)
-constexpr float ballBulge = 0.06f; // the rings round the ball pushed out by this (of its girth) at the curve's middle
+constexpr float    capBack = 1.f;
+constexpr float    topOver = 0.015f; // metres the dome's top is above the arm's own top (its cap) at the least
+constexpr float    ballOff = 0.008f; // metres more round the ball besides (the arm's blended top moves under it)
+constexpr float ballBulge  = 0.06f;  // the rings round the ball pushed out by this (of its girth) at the curve's middle
 
 // The vest's fabric in the torso block (make_vrbody.py vest_texel): round the sleeve the back's quilting either side of
 // the spine (bu, 0 the front's lacing), along it the vest's middle (bv, 0 the trousers' top .. 1 the collar).
@@ -97,8 +94,6 @@ struct Ring
     glm::vec3 n{0.f, 0.f, 1.f};
     float     ra{1.f};
     float     rb{1.f};
-    glm::vec3 w{0.f}; // (the inside of the bend, square to n: the ring squashed along it to k of its girth)
-    float     k{1.f};
 };
 
 // A row of the upper arm's vertices: how far down the arm from the shoulder, its half girth forward and the other way.
@@ -327,36 +322,20 @@ void ringsOf(const Ends& e, const Side& s, float m2u, Ring out[ringsPerSide])
         r.a               = f[0];
         r.b               = f[1];
         r.n               = f[2];
-        const float u     = 1.f - t;
         const float k     = t2 * (3.f - 2.f * t); // (the torso end's girth eased into the arm's, pushed out between)
         const float hump  = za::sin(pi * t);
-        (void)u;
-        r.ra             = A.ra + (B.ra - A.ra) * k + bulgeA * hump;
-        r.rb             = A.rb + (B.rb - A.rb) * k + bulgeB * hump;
-        const float at   = -e.rise + (e.reach + e.rise) * t; // (about where down the arm the ring is)
-        float       skin = 0.f;                              // (the arm's own girth there, off its skin)
-        if (at >= s.row[0].along)
+        r.ra              = A.ra + (B.ra - A.ra) * k + bulgeA * hump;
+        r.rb              = A.rb + (B.rb - A.rb) * k + bulgeB * hump;
+        const float at    = -e.rise + (e.reach + e.rise) * t; // (about where down the arm the ring is)
+        if (at >= s.row[0].along)                             // (never inside the arm's own girth there, off its skin)
         {
             float ga = 0.f, gb = 0.f;
             girthAt(s, at, ga, gb);
             r.ra = za::max(r.ra, (ga + e.off) * m2u);
             r.rb = za::max(r.rb, (gb + e.off) * m2u);
-            skin = (za::min(ga, gb) + e.off) * m2u;
         }
-
-        // (bent past pinchFrom between the ends: the inside of the bend drawn in, the ring's middle moved out so
-        // its outer side stays; no rings folding through each other in the armpit, none drawn inside the arm)
-        const float     bend = za::acos(za::clamp(glm::dot(A.n, B.n), -1.f, 1.f));
-        float           amt  = za::clamp((bend - pinchFrom) / pinchOver, 0.f, 1.f) * pinchMost * hump;
-        const glm::vec3 in   = (B.n - A.n) - r.n * glm::dot(B.n - A.n, r.n);
-        if (amt > 0.f && glm::length(in) > 1e-4f)
-        {
-            r.w               = glm::normalize(in);
-            const float along = glm::length(glm::vec2{glm::dot(r.w, r.a) * r.ra, glm::dot(r.w, r.b) * r.rb});
-            amt               = za::min(amt, za::max(0.f, (1.f - skin / za::max(along, 1e-4f)) * 0.5f));
-            r.k               = 1.f - amt;
-            r.c -= r.w * (along * amt);
-        }
+        // (gemrev3 4: the armpit's pinch, the inside of a sharp bend drawn in, is gone: it was off, pinchMost 0, as
+        // any pinch showed the arm's skin)
     }
     out[ringsPerSide - 1] = e.hem;
 }
@@ -557,10 +536,8 @@ bool build(qmodel_t* mod, const Info& info, const aliashdr_t* kh)
     q_strlcpy(hdr->frames[0].name, "shoulder", sizeof(hdr->frames[0].name));
     ZA_MEMCPY(hdr->gltextures, kh->gltextures, sizeof(hdr->gltextures));
     ZA_MEMCPY(hdr->fbtextures, kh->fbtextures, sizeof(hdr->fbtextures));
-    for (int i = 0; i < MAX_SKINS; i++) // the body's texels, as offsets from this header (they are other blocks)
-        hdr->texels[i] = kh->texels[i]
-                             ? reinterpret_cast<const byte*>(kh) + kh->texels[i] - reinterpret_cast<const byte*>(hdr)
-                             : 0;
+    // gemrev3 2: no texels (Hunk_Alloc zeroed them; was offsets from the stack copy `kh` to this header, wild, and this
+    // header moves to the cache below anyway). Only R_TranslateNewPlayerSkin reads them, for cl_entities' models.
     for (int b = 0; b < numBones; b++)
     {
         q_snprintf(bones[b].name, sizeof(bones[b].name), "shoulder:%d", b);
@@ -677,12 +654,7 @@ bool build(qmodel_t* mod, const Info& info, const aliashdr_t* kh)
 void ringMatrix(const Ring& from, const Ring& to, float* m)
 {
     const glm::mat3 lf{from.a * from.ra, from.b * from.rb, from.n};
-    glm::mat3       lt{to.a * to.ra, to.b * to.rb, to.n};
-    if (to.k < 1.f) // (squashed along w: the armpit's rings)
-    {
-        const glm::mat3 squash = glm::mat3{1.f} - glm::outerProduct(to.w, to.w) * (1.f - to.k);
-        lt                     = squash * lt;
-    }
+    const glm::mat3 lt{to.a * to.ra, to.b * to.rb, to.n};
     const glm::mat3 l = lt * glm::inverse(lf);
     const glm::vec3 t = to.c - l * from.c;
     for (int row = 0; row < 3; row++)
@@ -792,12 +764,22 @@ qmodel_t* modelFor(const qmodel_t* body)
 int bones(const qmodel_t* body, const float* src, int have, float* out, unsigned under)
 {
     const Info* info = infoFor(body);
-    if (!info || !src || have <= za::max(info->chest, za::max(info->arm[0], info->arm[1])))
+    if (!info)
     {
-        return info ? mostBones : 0;
+        return 0;
     }
     if (!out)
     {
+        return mostBones;
+    }
+    if (!src || have <= za::max(info->chest, za::max(info->arm[0], info->arm[1])))
+    {
+        // gemrev3 1.3: the body's bones not there: the joins collapsed (their triangles gone, as a plate not worn), the
+        // count the same as asked without matrices (was: `out` left as it was, another entity's or zero)
+        for (int i = 0; i < mostBones * 12; i++)
+        {
+            out[i] = 0.f;
+        }
         return mostBones;
     }
     for (int side = 0; side < 2; side++)
