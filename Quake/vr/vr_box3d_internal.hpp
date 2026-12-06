@@ -321,12 +321,18 @@ struct RagdollBodies
     glm::vec3   packHalf{0.f};
     // An armed humanoid's held weapons, knocked down or staggering (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a
     // box shape each on the hand that holds it (side 0 its main weapon, 1 its left one), its place in that part's body
-    // and its half sizes (metres), until it is dropped, taken, or the body dies.
+    // and its half sizes (metres), its density (vr_knockdown_gun_weight: its mass over its box's volume), until it is
+    // dropped, taken, or its dead hand lets go of it.
     za::Array<b3ShapeId, 2>   gun{b3_nullShapeId, b3_nullShapeId};
     za::Array<int, 2>         gunPart{-1, -1};
     za::Array<b3Transform, 2> gunLocal{};
     za::Array<glm::vec3, 2>   gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
-    za::Array<int, 2>         gunProp{0, 0}; // (the weapon's edict)
+    za::Array<float, 2>       gunDensity{0.f, 0.f};
+    // ... and where its weapon is drawn: from its hand as drawn onto its box, in the weapon's own frame (units;
+    // corpsegun: fitRagdollGuns, ragdollGunFix)
+    za::Array<glm::quat, 2> gunFixRot{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
+    za::Array<glm::vec3, 2> gunFixPos{glm::vec3{0.f}, glm::vec3{0.f}};
+    za::Array<int, 2>       gunProp{0, 0}; // (the weapon's edict)
     // Blades stuck in it (vr_embed_blade_collide; vr_box3d_bladebody.cpp): a capsule each on the part it is in, from
     // where it went in to its hilt (metres, in that part's body), meeting the level only, until it comes out.
     static constexpr int                    maxBlades = 4;

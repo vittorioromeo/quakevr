@@ -301,9 +301,33 @@ void VR_AGCG_Frame ()
 		}
 		if (onGun)
 		{
-			// (the hand's point at its handle: the gun's origin, a little over it)
+			// (the hand's point on the gun where a limb of it is under the hand too, along its length a little over it:
+			// its handle is in the dead hand's grip, which keeps a hand off it; else its origin)
 			const float* const o = gunEd->v.origin;
-			snprintf (line, sizeof line, "vr_mock_hand_to main %g %g %g\n", o[0], o[1], o[2] + 1.0f);
+			glm::vec3 at (o[0], o[1], o[2] + 1.0f);
+			if (cg.frames == 0)
+			{
+				vec3_t a = {-gunEd->v.angles[0], gunEd->v.angles[1], gunEd->v.angles[2]}, fw, rt, up;
+				AngleVectors (a, fw, rt, up);
+				bool found = false;
+				for (float t = 0.0f; t <= 32.0f && !found; t += 1.0f)
+				{
+					for (const float s : {1.0f, -1.0f})
+					{
+						const glm::vec3 p = glm::vec3 (o[0], o[1], o[2]) + glm::vec3 (fw[0], fw[1], fw[2]) * (t * s) +
+						                    glm::vec3 (0.0f, 0.0f, 2.0f);
+						if (!found && qvr::box3d::weaponGap (cg.gun, p) <= 1.0f && qvr::box3d::ragdollReach (num, p))
+						{
+							cg.out = p;
+							found = true;
+						}
+					}
+				}
+				if (!found)
+					cg.out = at;
+			}
+			at = cg.out;
+			snprintf (line, sizeof line, "vr_mock_hand_to main %g %g %g\n", at.x, at.y, at.z);
 			Cmd (line);
 		}
 		else

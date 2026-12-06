@@ -7,6 +7,7 @@
 #include "vr_testkit.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_headaim.hpp"
+#include "vr_box3d.hpp"
 #include "vr_hitreact_internal.hpp"
 #include "glm/fwd.hpp"
 #include "vr_client.hpp"
@@ -929,8 +930,17 @@ void ragdollProps(const ArmPose& s, const entity_t* e)
         {
             w = composeRigid(wrist, w);
         }
-        const glm::vec3 at = rot * (scale * w.pos) + pos;
-        const glm::quat wr = rot * w.rot;
+        glm::vec3 at = rot * (scale * w.pos) + pos;
+        glm::quat wr = rot * w.rot;
+        // corpsegun: moved onto its gun shape (box3d, this machine's server: the shape the floor or a wall stopped; on
+        // the hand as drawn while that keeps up)
+        glm::quat fr;
+        glm::vec3 fp;
+        if (box3d::ragdollGunFix(client::entityNumber(e), side, fr, fp))
+        {
+            at += wr * fp;
+            wr = glm::normalize(wr * fr);
+        }
         if (!placeable(rigpose::Rigid{wr, at - drawnOrigin(e, nullptr)}))
         {
             continue; // (no place for it on the ragdoll's hand now: the server's)

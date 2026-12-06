@@ -38,6 +38,14 @@ constexpr float gunThin  = 0.75f; // units: its box's least half size
 constexpr float gunNear  = 40.f;  // units: a weapon farther than this from the hand's part is not held by it (yet)
 constexpr int   heldFx   = 128;   // QC VR_AG_EF_HELD: a weapon in a monster's hand
 constexpr float gunRefit = 0.25f; // units: its box remade on the drawn hand when a corner is this far off it
+// corpsegun: units: a refit makes its box no deeper in the level than this (or than it is), nor than half its least
+// half size (its middle near the triangles' planes, past which Box3D's mesh contacts leave it in, culled as back
+// faces); the contacts push it out from there within a frame or two
+constexpr float gunRefitDeep = 1.f;
+constexpr float gunRefitStep = 8.f; // units: a refit moves its box's corners at most this far (a step's)
+// corpsegun: its hand's part's continuous collision safety factor while it carries a gun shape (Box3D's default 0.5:
+// a long gun swung into the floor at 140 units/s went 4 units in before its first contact; 0.1: swept against the level)
+constexpr float gunSafety = 0.1f;
 
 [[nodiscard]] bool gunOn(const RagdollBodies& r, int side)
 {
@@ -124,15 +132,19 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
            region == VR_REGION_LEG || (region == VR_REGION_ARM && !ZA_STRNCMP(b.name, "upperarm", 8));
 }
 
-// A gun shape: the box (half sizes `h`, metres) at `xf` in hand part body `body` of ragdoll `num`.
-[[nodiscard]] b3ShapeId makeGunShape(b3BodyId body, int num, float friction, const b3Transform& xf, const glm::vec3& h)
+// A gun shape: the box (half sizes `h`, metres) at `xf` in hand part body `body` of ragdoll `num`, `density` (kg/m^3).
+// corpsegun: it weighs (vr_knockdown_gun_weight). Weightless (before), its contacts with the level held only the hand's
+// own tiny mass and turn at the end of a 24-unit lever: Box3D's soft contacts scale with the mass they move, so the
+// arm's drive and the body's weight pressed its far end into the floor (12-17 units deep with all four contact points
+// alive) while the hand stayed out. Its weight and turn on the hand stiffen those contacts in proportion.
+[[nodiscard]] b3ShapeId makeGunShape(b3BodyId body, int num, float friction, const b3Transform& xf, const glm::vec3& h, float density)
 {
     const b3BoxHull box      = b3MakeTransformedBoxHull(h.x, h.y, h.z, xf);
     b3ShapeDef      sd       = shapeDef(num, catGun, catCorpse | gunLevelMask);
     sd.enableCustomFiltering = true; // (shouldCollide: gunMeets)
     sd.enablePreSolveEvents  = true; // (selfTouches: a stagger's, a get-up's, a reach's, a deep overlap's)
     sd.baseMaterial.friction = friction;
-    sd.density               = 0.f; // (the hand weighs and turns as before)
+    sd.density               = density;
     return b3CreateHullShape(body, &sd, &box.base);
 }
 
@@ -152,7 +164,7 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
 
 // Ragdoll `r`'s weapon on `side` placed as its hand is drawn on the latest step (hitreact::ragdollWeaponStep): `xf` its
 // box's place in its hand part's body (metres). False: not known (the shape stays where it is).
-[[nodiscard]] bool fittedBox(const RagdollBodies& r, edict_t* ent, int side, b3Transform& xf)
+[[nodiscard]] bool fittedBox(const RagdollBodies& r, edict_t* ent, int side, b3Transform& xf, glm::vec3* midOut = nullptr)
 {
     const za::SizeT i  = static_cast<za::SizeT>(side);
     const edict_t*  p  = r.gunProp[i] > 0 && r.gunProp[i] < sv.qcvm.num_edicts ? EDICT_NUM(r.gunProp[i]) : nullptr;
@@ -167,6 +179,10 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
     const b3BodyId body = r.body[static_cast<za::SizeT>(r.gunPart[i])];
     xf                  = b3Transform{b3Body_GetLocalPoint(body, world->toM(w.pos + w.rot * mid)),
                                       toB3(glm::normalize(glm::inverse(fromB3(b3Body_GetRotation(body))) * w.rot))};
+    if (midOut)
+    {
+        *midOut = mid;
+    }
     return true;
 }
 
@@ -356,11 +372,17 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
         }
         const glm::vec3 half = h * world->m2u;
         const za::SizeT i    = static_cast<za::SizeT>(side);
-        r.gun[i]             = makeGunShape(body, num, s.corpseFriction, xf, h);
-        r.gunPart[i]         = hand;
-        r.gunLocal[i]        = xf;
-        r.gunHalf[i]         = h;
-        r.gunProp[i]         = NUM_FOR_EDICT(p);
+        // (Its mass: vr_knockdown_gun_weight times its hand's part's, as that part is without it.)
+        r.gunDensity[i] = za::max(vr_knockdown_gun_weight.value, 0.f) * b3Body_GetMass(body) /
+                          za::max(8.f * h.x * h.y * h.z, 1e-6f);
+        r.gun[i]        = makeGunShape(body, num, s.corpseFriction, xf, h, r.gunDensity[i]);
+        b3Body_SetSafetyFactor(body, gunSafety);
+        r.gunPart[i]   = hand;
+        r.gunLocal[i]  = xf;
+        r.gunHalf[i]   = h;
+        r.gunProp[i]   = NUM_FOR_EDICT(p);
+        r.gunFixRot[i] = glm::quat{1.f, 0.f, 0.f, 0.f};
+        r.gunFixPos[i] = glm::vec3{0.f};
         if (vr_knockdown_debug.value >= 2.f)
         {
             Con_Printf("gunbody: %d's weapon %d (side %d) a %.0f x %.0f x %.0f box on its %s\n",
@@ -398,7 +420,9 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
         }
         if (valid)
         {
+            const b3BodyId hand = b3Shape_GetBody(r.gun[i]);
             b3DestroyShape(r.gun[i], true);
+            b3Body_SetSafetyFactor(hand, b3DefaultBodyDef().safetyFactor);
         }
         if (vr_knockdown_debug.value >= 2.f)
         {
@@ -415,59 +439,93 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
     }
 }
 
+namespace
+{
+void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s);
+} // namespace
+
 void fitRagdollGuns(RagdollBodies& r, edict_t* ent, const Slot& s)
 {
     for (int side = 0; side < 2; side++)
     {
         const za::SizeT i = static_cast<za::SizeT>(side);
-        b3Transform     xf;
-        if (!gunOn(r, side) || !fittedBox(r, ent, side, xf))
+        b3Transform     drawn;
+        glm::vec3       mid;
+        if (!gunOn(r, side) || !fittedBox(r, ent, side, drawn, &mid))
         {
             continue;
         }
-        // (Remade only past the tolerance: a new shape's contacts begin again, without their last step's push.)
-        const float drift = boxDrift(xf, r.gunLocal[i], r.gunHalf[i]);
-        if (drift <= gunRefit)
-        {
-            continue;
-        }
-        const b3BodyId body = r.body[static_cast<za::SizeT>(r.gunPart[i])];
-        // corpsegun: never refitted deeper into the level than it is (a wall, the floor): the shape there kept its
-        // contacts and held the hand out; remade in the wall (the drawn hand up to 40 units off in a fall), it had none
-        // and stayed in (a rocket launcher 16 units into the wall for half a second).
-        const glm::vec3 half  = r.gunHalf[i] * world->m2u;
-        const glm::quat rot   = fromB3(b3Body_GetRotation(body));
-        const float     now   = boxLevelDepth(world->toU(b3Body_GetWorldPoint(body, r.gunLocal[i].p)),
-                                              glm::normalize(rot * fromB3(r.gunLocal[i].q)),
-                                              half,
-                                              1);
-        const float     there = boxLevelDepth(world->toU(b3Body_GetWorldPoint(body, xf.p)),
-                                              glm::normalize(rot * fromB3(xf.q)),
-                                              half,
-                                              1);
-        // (Nor while it rests on the level: remade, its contacts begin again without their warm start.)
-        za::Array<b3ContactData, 4> touching{};
-        const int                   n       = b3Shape_GetContactData(r.gun[i], touching.data(), 4);
-        bool                        onLevel = false;
-        for (int k = 0; k < n; k++)
-        {
-            const b3ContactData& c = touching[static_cast<za::SizeT>(k)];
-            const b3ShapeId      o = B3_ID_EQUALS(c.shapeIdA, r.gun[i]) ? c.shapeIdB : c.shapeIdA;
-            onLevel                = onLevel || (b3Shape_GetFilter(o).categoryBits & gunLevelMask) != 0;
-        }
-        if (there > now || onLevel)
-        {
-            continue;
-        }
-        b3DestroyShape(r.gun[i], false);
-        r.gun[i]      = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i]);
-        r.gunLocal[i] = xf;
-        if (vr_knockdown_debug.value >= 2.f)
-        {
-            Con_Printf("gunbody: %d's weapon %d box refitted to its drawn hand (%.2f units off)\n", r.num, r.gunProp[i], drift);
-        }
+        refitGun(r, side, drawn, s);
+        // corpsegun: where the weapon is drawn: on its hand as drawn, turned and moved onto its shape (ragdollGunFix),
+        // the same when the refit keeps up, else (resting on the floor, against a wall) the shape the level stopped:
+        // the gun drawn resting on it, not in it. In the weapon's own frame (its box's, moved by its middle).
+        const glm::quat dq = glm::inverse(fromB3(drawn.q));
+        const glm::quat q  = glm::normalize(dq * fromB3(r.gunLocal[i].q));
+        r.gunFixRot[i]     = q;
+        r.gunFixPos[i]     = mid - q * mid + dq * (glmv(r.gunLocal[i].p) - glmv(drawn.p)) * world->m2u;
     }
 }
+
+namespace
+{
+void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
+{
+    const za::SizeT i = static_cast<za::SizeT>(side);
+    // (Remade only past the tolerance: a new shape's contacts begin again, without their last step's push.)
+    const float drift = boxDrift(xf, r.gunLocal[i], r.gunHalf[i]);
+    if (drift <= gunRefit)
+    {
+        return;
+    }
+    // corpsegun: nor while it touches the level (resting on the floor, against a wall): the shape there is where the
+    // gun is (drawn so: ragdollGunFix), and a shape remade each step into the floor after its drawn hand (its wrist's
+    // skin turning less than its hand's part) bounced in and out of it, no nearer.
+    za::Array<b3ContactData, 4> touching{};
+    const int                   n = b3Shape_GetContactData(r.gun[i], touching.data(), 4);
+    for (int k = 0; k < n; k++)
+    {
+        const b3ContactData& c = touching[static_cast<za::SizeT>(k)];
+        const b3ShapeId      o = B3_ID_EQUALS(c.shapeIdA, r.gun[i]) ? c.shapeIdB : c.shapeIdA;
+        if ((b3Shape_GetFilter(o).categoryBits & gunLevelMask) != 0)
+        {
+            return;
+        }
+    }
+    const b3BodyId body = r.body[static_cast<za::SizeT>(r.gunPart[i])];
+    // Nor remade deep in the level: past its middle there Box3D culls its contacts as back faces and it stays in (the
+    // drawn hand up to 40 units off in a fall: a rocket launcher 16 units into the wall for half a second). A part of
+    // the way at a time (gunRefitStep: the gun drawn on it glides back into the hand), the most that is not too deep.
+    const glm::vec3 half  = r.gunHalf[i] * world->m2u;
+    const glm::quat rot   = fromB3(b3Body_GetRotation(body));
+    const auto      depth = [&](const b3Transform& at)
+    { return boxLevelDepth(world->toU(b3Body_GetWorldPoint(body, at.p)), glm::normalize(rot * fromB3(at.q)), half, 1); };
+    const float allowed = za::max(depth(r.gunLocal[i]),
+                                  za::min(gunRefitDeep, 0.5f * za::min(half.x, za::min(half.y, half.z))));
+    const float most    = za::min(1.f, gunRefitStep / drift);
+    bool        fits    = false;
+    for (const float t : {most, 0.5f * most, 0.25f * most})
+    {
+        const b3Transform part{b3Lerp(r.gunLocal[i].p, xf.p, t), b3NLerp(r.gunLocal[i].q, xf.q, t)};
+        if (depth(part) <= allowed)
+        {
+            xf   = part;
+            fits = true;
+            break;
+        }
+    }
+    if (!fits)
+    {
+        return;
+    }
+    b3DestroyShape(r.gun[i], false);
+    r.gun[i]      = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], r.gunDensity[i]);
+    r.gunLocal[i] = xf;
+    if (vr_knockdown_debug.value >= 2.f)
+    {
+        Con_Printf("gunbody: %d's weapon %d box refitted to its drawn hand (%.2f units off)\n", r.num, r.gunProp[i], drift);
+    }
+}
+} // namespace
 
 } // namespace box3d::detail
 
@@ -566,15 +624,28 @@ float ragdollGunLevelDepth(int num, int& guns, float& drawn)
         {
             za::Array<b3ContactData, 8> touching{};
             const int                   n     = b3Shape_GetContactData(r->gun[i], touching.data(), 8);
-            int                         level = 0;
+            int                         level = 0, points = 0;
+            float                       sep = 0.f;
             for (int k = 0; k < n; k++)
             {
-                const b3ShapeId o = B3_ID_EQUALS(touching[static_cast<za::SizeT>(k)].shapeIdA, r->gun[i])
-                                        ? touching[static_cast<za::SizeT>(k)].shapeIdB
-                                        : touching[static_cast<za::SizeT>(k)].shapeIdA;
-                level += (b3Shape_GetFilter(o).categoryBits & gunLevelMask) ? 1 : 0;
+                const b3ContactData& c = touching[static_cast<za::SizeT>(k)];
+                const b3ShapeId      o = B3_ID_EQUALS(c.shapeIdA, r->gun[i]) ? c.shapeIdB : c.shapeIdA;
+                if ((b3Shape_GetFilter(o).categoryBits & gunLevelMask) == 0)
+                {
+                    continue;
+                }
+                level++;
+                for (int m = 0; m < c.manifoldCount; m++)
+                {
+                    for (int q = 0; q < c.manifolds[m].pointCount; q++)
+                    {
+                        points++;
+                        sep = za::min(sep, c.manifolds[m].points[q].separation * world->m2u);
+                    }
+                }
             }
-            Con_Printf("gunbody: %d gun %d lvl %.2f hand %.2f v %.0f c %d/%d w %.2f\n",
+            const glm::vec3 h = r->gunHalf[i] * world->m2u;
+            Con_Printf("gunbody: %d gun %d lvl %.2f hand %.2f v %.0f c %d/%d w %.2f mid %.2f pts %d sep %.2f h %.1f %.1f %.1f\n",
                        num,
                        side,
                        d,
@@ -582,10 +653,28 @@ float ragdollGunLevelDepth(int num, int& guns, float& drawn)
                        glm::length(glmv(b3Body_GetLinearVelocity(body))) * world->m2u,
                        level,
                        n,
-                       drawn);
+                       drawn,
+                       levelPointDepth(mid),
+                       points,
+                       sep,
+                       h.x,
+                       h.y,
+                       h.z);
         }
     }
     return deepest;
+}
+
+bool ragdollGunFix(int num, int side, glm::quat& rot, glm::vec3& pos)
+{
+    const RagdollBodies* r = world && sv.active ? ragdollOf(num) : nullptr;
+    if (!r || r->count < 1 || side < 0 || side > 1 || !gunOn(*r, side))
+    {
+        return false;
+    }
+    rot = r->gunFixRot[static_cast<za::SizeT>(side)];
+    pos = r->gunFixPos[static_cast<za::SizeT>(side)];
+    return true;
 }
 
 float weaponGap(int num, const glm::vec3& at)
