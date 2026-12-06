@@ -913,5 +913,155 @@ void mixCheckTest_f()
 #endif
 }
 
+namespace
+{
+
+// vr_snd_precache_test's state between its frames (the main thread's; vr_snd_precache_test's comment).
+struct PrecacheTest
+{
+    bool   running{false};
+    int    framesLeft{0};
+    int    mixedFrames{0};   // frames whose precaches ran with the mix on the pool
+    int    known{0};         // precaches of a loaded sound made with the mix on the pool
+    int    knownJoined{0};   // ... that joined it (FAIL: the wait snd_precachenowait spares)
+    int    knownChanged{0};  // ... that gave another sfx_t or moved its samples (FAIL)
+    int    fresh{0};         // precaches of a sound not loaded yet, made with the mix on the pool
+    int    freshUnjoined{0}; // ... that left the mix on the pool (FAIL: a new slot and a load need the join)
+    int    mostPlaying{0};   // the most channels playing at a kick
+    int    caughtBefore{0};  // S_MixCheckAt's count at the start
+    sfx_t* freshSfx[16]{};   // the new sounds loaded so far: precached again every frame (loaded now: no join)
+    int    freshCount{0};
+    int    nextFresh{0}; // the next of precacheTestFresh to try (those loaded already skipped)
+};
+// seat-shared: one test of the one mix (the sound's table and the pool's mix are the process's)
+PrecacheTest precacheTest;
+
+// Sounds a vrfiringrange fight may not load (Quake's): every 8th frame the next not loaded yet (S_SoundLoaded) is
+// precached new, at most 16 (a missing file is still a new slot and a load tried: it joins).
+constexpr const char* precacheTestFresh[] =
+    {"shambler/sattck1.wav",  "zombie/z_miss.wav",  "fish/bite.wav",        "dog/dsight.wav",
+     "demon/djump.wav",       "blob/sight1.wav",    "enforcer/enfstop.wav", "shalrath/sight.wav",
+     "boss1/out1.wav",        "zombie/z_shot1.wav", "dog/dattack1.wav",     "demon/dhit2.wav",
+     "boss1/throw.wav",       "boss1/sight1.wav",   "boss2/sight.wav",      "oldone/idletp.wav",
+     "ambience/thunder1.wav", "ambience/buzz1.wav", "ambience/drone6.wav",  "ambience/swamp1.wav",
+     "ambience/windfly.wav",  "ambience/comp1.wav", "ambience/suck1.wav",   "doors/ddoor1.wav",
+     "doors/basesec1.wav",    "plats/train1.wav",   "buttons/switch21.wav", "items/inv1.wav",
+     "misc/power.wav"};
+
+void precacheTestVerdict()
+{
+    constexpr const char* N = "vr_snd_precache_test";
+    PrecacheTest&         t = precacheTest;
+    t.running               = false;
+    S_MixJoin();
+    const int caught = mixCheckCount.caught - t.caughtBefore;
+    mixCheckCount    = MixCheckCount{};
+    Con_Printf(
+        "%s: %d frames with the mix on the pool, %d channels playing at most; %d loaded sounds precached (%d "
+        "joined), %d new (%d not joined)\n",
+        N,
+        t.mixedFrames,
+        t.mostPlaying,
+        t.known,
+        t.knownJoined,
+        t.fresh,
+        t.freshUnjoined);
+    testkit::Tally tally;
+    const auto     check = [&](bool ok, const char* what)
+    {
+        tally.check(ok);
+        Con_Printf("%s: %s %s\n", N, ok ? "PASS" : "FAIL", what);
+    };
+    check(t.mixedFrames > 0 && t.known > 0, "precaches of loaded sounds made while the mix ran on the pool");
+    check(t.mostPlaying >= 32, va("a fight's voices playing meanwhile (%d channels at most, 32 wanted)", t.mostPlaying));
+    check(t.knownJoined == 0, "a loaded sound's precache never waits for the mix (snd_precachenowait)");
+    check(t.knownChanged == 0, "... and gives the same sfx_t, its samples where they were");
+    check(t.fresh > 0 && t.freshUnjoined == 0, "a new sound's precache joins the mix first (a slot named, a load)");
+    check(caught == 0,
+          va("no read or write of the mixer's state caught on the main thread meanwhile (S_MixCheckAt: %d)", caught));
+    tally.verdict(N);
+}
+
+} // namespace
+
+// vr_snd_precache_test [frames]: the precaches that skip the mix's join (snd_dma.c S_PrecacheLoaded) under a fight. For
+// `frames` kicks of the pool's mix (default 600), right after each (snd_dma.c S_MixKick: VR_SndPrecacheStress), with
+// the mix painting on a worker: every sound of the map's list and the new ones loaded so far precached again (no join
+// expected: the mix still on the pool, the same sfx_t and samples), then every 8th frame a sound not loaded yet (a
+// join expected). The channels' checked reads count instead of ending the game meanwhile (S_MixCheckAt, development
+// builds; also S_FindName's new slot): none expected. Run it with a fight (monsters spawned and woken meanwhile: their
+// own precaches mid-game), sound on and snd_mixasync 1. Ends on "vr_snd_precache_test: N passed, M failed".
+void precacheTest_f()
+{
+    if (!shm || !shm->buffer)
+    {
+        Con_Printf("vr_snd_precache_test: FAIL no sound (run with sound)\n");
+        testkit::verdict("vr_snd_precache_test", 0, 1);
+        return;
+    }
+    S_MixJoin();
+    PrecacheTest& t = precacheTest;
+    t               = PrecacheTest{};
+    t.running       = true;
+    t.framesLeft    = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 1, 100000) : 600;
+    mixCheckCount   = MixCheckCount{};
+#ifndef QVR_RELEASE
+    mixCheckCount.counting = true;
+#endif
+    Con_Printf("vr_snd_precache_test: %d frames\n", t.framesLeft);
+}
+
 } // namespace detail
 } // namespace qvr::audio
+
+// S_MixKick: a mix just posted to the pool, `playing` channels playing in it (vr_snd_precache_test's frame; else nothing).
+extern "C" void VR_SndPrecacheStress(int playing)
+{
+    using namespace qvr::audio::detail;
+    PrecacheTest& t = precacheTest;
+    if (!t.running)
+    {
+        return;
+    }
+    t.mostPlaying = playing > t.mostPlaying ? playing : t.mostPlaying;
+    if (mixOnPool())
+    {
+        ++t.mixedFrames;
+        const auto again = [&](sfx_t* s)
+        {
+            const void* const samples = s ? Cache_Peek(&s->cache) : nullptr;
+            if (!samples || !mixOnPool())
+            {
+                return; // (not loaded: it would join, rightly; or a join already ended this frame's test)
+            }
+            ++t.known;
+            const sfx_t* const r = S_PrecacheGameSound(s->name);
+            t.knownJoined += !mixOnPool();
+            t.knownChanged += r != s || Cache_Peek(&s->cache) != samples;
+        };
+        for (int i = 1; i < MAX_SOUNDS; ++i)
+        {
+            again(cl.sound_precache[i]);
+        }
+        for (int i = 0; i < t.freshCount; ++i)
+        {
+            again(t.freshSfx[i]);
+        }
+        constexpr int freshTotal = static_cast<int>(sizeof(precacheTestFresh) / sizeof(precacheTestFresh[0]));
+        while (t.nextFresh < freshTotal && S_SoundLoaded(precacheTestFresh[t.nextFresh]))
+        {
+            ++t.nextFresh; // (loaded already: the map's, the VR code's)
+        }
+        if (t.mixedFrames % 8 == 0 && t.nextFresh < freshTotal && t.freshCount < 16 && mixOnPool())
+        {
+            sfx_t* const s = S_PrecacheGameSound(precacheTestFresh[t.nextFresh++]);
+            ++t.fresh;
+            t.freshUnjoined += mixOnPool();
+            t.freshSfx[t.freshCount++] = s;
+        }
+    }
+    if (--t.framesLeft <= 0)
+    {
+        precacheTestVerdict();
+    }
+}

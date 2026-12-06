@@ -213,6 +213,7 @@ void S_Init (void)
 	Cvar_RegisterVariable(&snd_mixasync); // QVR
 	Cvar_RegisterVariable(&snd_mixasync_lead); // QVR
 	Cvar_RegisterVariable(&snd_deferstarts); // QVR
+	Cvar_RegisterVariable(&snd_precachenowait); // QVR
 	Cmd_AddCommand("snd_mixstats", S_MixStats_f); // QVR
 	Cmd_AddCommand("snd_cutoffs", S_Cutoffs_f); // QVR: the sounds cut off by others
 	// QVR END
@@ -341,6 +342,7 @@ static sfx_t *S_FindName (const char *name, qboolean pin) // QVR: pinned: never 
 	else // QVR: a forgotten sound slot first
 		num_sfx++;
 
+	S_MixCheckAt (__FILE__, __LINE__); // QVR: a slot named only joined (S_PrecacheLoaded; a development build ends here)
 	sfx = &known_sfx[i];
 	q_strlcpy (sfx->name, name, sizeof(sfx->name));
 	sfx_pinned[i] = pin; // QVR: pinned: never forgotten
@@ -375,10 +377,59 @@ S_PrecacheSound
 
 ==================
 */
+// QVR BEGIN: a precache of a sound already loaded: its name looked up, without the mix's join (snd_precachenowait)
+/* The pool's mix (S_MixKick .. S_MixJoin) reads the table only through the channels: a channel's sfx_t and its
+ * samples (Cache_Peek of sfx->cache, S_LoadSound off the main thread); it writes neither. The main thread alone writes
+ * the table, and only joined: S_FindName names a slot (num_sfx, a name), S_LoadSound allocates the samples (the
+ * cache pointer), S_ForgetGameSounds and Cache_Free clear them. A sound in the table and loaded needs none of that:
+ * this reads the names (which nothing changes while the mix runs) and the cache pointer (set once, never moved: the
+ * cache is plain heap blocks, zone.c), and writes only sfx_pinned (the main thread's own: the mixer never reads it).
+ * Anything else (a new name, a sound not loaded, a slot reused) returns NULL: S_PrecacheSoundPinned joins and loads, as
+ * before. The same table and samples either way, so the same mix (vr_snd_precache_test checks it under a fight). */
+static sfx_t *S_PrecacheLoaded (const char *name, qboolean pin)
+{
+	int	i;
+
+	if (!snd_precachenowait.value || !name || strlen (name) >= MAX_QPATH || !VR_OnMainThread ())
+		return NULL; // (S_FindName's errors as before)
+	for (i = 0; i < num_sfx; i++)
+	{
+		if (!known_sfx[i].name[0] || strcmp (known_sfx[i].name, name))
+			continue;
+		if (precache.value && !Cache_Check (&known_sfx[i].cache))
+			return NULL; // (not loaded: the join and the load)
+		sfx_pinned[i] |= pin;
+		snd_precachenowaits++;
+		snd_precachenowaitsposted += snd_mixstats.posted;
+		return &known_sfx[i];
+	}
+	return NULL;
+}
+
+// QVR: the sound named is in the table and loaded (a look, the main thread's: vr_snd_precache_test's new sounds)
+qboolean S_SoundLoaded (const char *name)
+{
+	int	i;
+
+	for (i = 0; i < num_sfx; i++)
+	{
+		if (known_sfx[i].name[0] && !strcmp (known_sfx[i].name, name))
+			return Cache_Check (&known_sfx[i].cache) != NULL;
+	}
+	return false;
+}
+// QVR END
+
 static sfx_t *S_PrecacheSoundPinned (const char *name, qboolean pin) // QVR: S_PrecacheSound pins (below)
 {
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
 	sfx_t	*sfx;
+
+	// QVR BEGIN: a sound already loaded: no wait for the pool's mix (S_PrecacheLoaded); else joined, as before
+	sfx = sound_started && !nosound.value ? S_PrecacheLoaded (name, pin) : NULL;
+	if (sfx)
+		return sfx;
+	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
+	// QVR END
 
 	if (!sound_started || nosound.value)
 		return NULL;

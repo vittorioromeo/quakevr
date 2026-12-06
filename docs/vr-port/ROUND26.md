@@ -28581,6 +28581,30 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
   sometimes lit without its shadows for its first moments in A and B alike (timing).
 - **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.
 
+## singlepass: single-pass stereo measured posed on the Quest 3 and the PC; the two-layer depth's foveation tried (branch agent/singlepass, 2026-12-07)
+
+His decision: make single-pass work and the default if it is a gain. Full write-up: `qvr-kit/review/perf_1207/singlepass.md`.
+- **Measured** (Quest 3, his config with Quest Foveation High (Top), posed as worn, scale 0.7, 3 launches, two-pass and
+  single-pass blocks interleaved): single-pass costs **+2.8..3.0 ms GPU in the hub** (misses 72 Hz there at 0.7) and
+  **+1.4..1.6 in e1m1** with no CPU saving; it gains in **ad_sepulcher** (-0.5 GPU, -0.4..-0.9 CPU); fight48 is noise
+  (its CPU lower in all 3). PC (bench, ThinLTO, exclusive): combat_48 +1.6 ms CPU and +1.6 GPU (the pass's alias models
+  2.79 ms GPU vs 0.99 two-pass: a regression since STEREO.md's October run), idle maps level. **No default changed.**
+- **Why**: the two-layer image is not foveated (its depth is a texture: multiview takes no renderbuffer) and the passes
+  not ported (sky, water, particles, text, translucency, view entities, the in-tile grade) run per eye in two more render
+  passes that load the layer back on the tiler.
+- **The foveated depth (new `vr_xr_eye_array_depth_fov`, Debug > Profiling and Memory > Single-Pass Depth Foveated,
+  default 0)**: the two-layer depth texture made foveated, its and the image's focal points matched: the driver makes
+  every such framebuffer incomplete (GL_FRAMEBUFFER_INCOMPLETE_FOVEATION_QCOM 0x8BFF), as C4o found for our own targets:
+  the Quest 3's driver foveates no depth texture. A refused mode falls back plain after one frame, said on the console;
+  it waits for the image's own foveation (new swapchains' first images come unfoveated). Files: `vr_stereo.cpp`
+  (directDepthFoveation, focusDirect, DirectDepth fov/points), `vr_cvars.inc`, `cvars/vr_cvars_xr.hpp`, menu rows.
+- **Crashes**: none in ~100 two/single switches and the scenes' loads over 3 launches (no tombstone); qfov's xrEndFrame
+  crash not reproduced. No soak: single-pass is not made the default.
+- **Proposals** (singlepass.md section 5): a runtime-made foveated depth swapchain for the pass (S1), the remaining passes
+  ported into the pass so a frame is one render pass on the tiler (S2), the PC's multiview alias regression (S3), screen
+  blood without the post-process fallback (S4).
+- Tests: stereo_single_es_test 9/0 (with vr_multiview_check 108/0); the headset A/B is the Quest check (no gles_render run:
+  the ES path's default is unchanged).
 ## Quest defaults: torch flicker and lightmap at 36 Hz, per-map scale, no shafts on Quest, sun-volume clip (branch agent/questdefaults, 2026-12-07)
 
 His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2. flickering at 36hz is acceptable",
@@ -28730,3 +28754,25 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   native command's stderr); the native call now runs under Continue and its exit code decides.
 - Tests: vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_wrap_test 5/0 with the cap 16 and 0 (PC, -Sound).
 - Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 4" (Tracy's fight zones, P9 written up, P10, P11).
+
+## sndwait (2026-12-07): a precache of a loaded sound no longer waits for the mix
+
+- **What changed**: S_PrecacheSoundPinned joined the pool's mix on every call; on the Quest a monster spawned
+  mid-fight (its precaches) or a VR effect's own S_PrecacheSound of a known sound waited 4-8 ms for the mix.
+  `S_PrecacheLoaded` (snd_dma.c) now finds a sound already in the table and loaded without the join (only its pin
+  set); a new name, a sound not loaded or a reused slot joins and loads as before. `snd_precachenowait` (default 1;
+  Debug > Threads "Loaded Sounds' Precaches Don't Wait"; 0 = as before); snd_mixstats counts the skipped precaches.
+- **Why it is safe**: the mixer reads the table only through its channels (`sfx_t`, the samples via Cache_Peek) and
+  writes none of it; the main thread writes it only joined. A loaded sound's lookup reads names and a cache pointer
+  nothing changes during a mix (the cache never moves a block) and writes `sfx_pinned` (the main thread's only).
+  S_FindName's new-slot write now asserts it is joined (S_MixCheckAt). CODE_STYLE.md "Threads" notes the exception:
+  S_PrecacheSound is no longer a join.
+- **Measured**: Quest fight48 (32 voices): precache joins 2 x 4.44 ms -> 0, the worst main-thread sound wait 4.77 ->
+  1.18 ms (S_Update's own join), the joins' total 9.2 -> 3.3 ms. PC: 3 precache joins a fight (<= 0.08 ms) -> 0.
+  Tables: qvr-kit/review/perf_1207/deepquest.md "P10 done".
+- **Tests**: `vr_snd_precache_test [frames]` (new; vr_audio_cmds.cpp): run with fight48 (scratch script: map
+  vrfiringrange, 48 vr_physics_spawn and notarget 0 after starting it, `-Sound`, `SDL_AUDIODRIVER=dummy`): every
+  mix kick for 600 frames it precaches every map sound and the new ones again with the mix on the pool (expects no
+  join, the same sfx_t and samples) and every 8th frame a sound not loaded (expects a join), the channel-read checks
+  counting (expects 0). 6/0; with `snd_precachenowait 0` it fails (the control). vr_snd_test all 46/0,
+  vr_snd_mixcheck_test 4/0.

@@ -20,6 +20,8 @@ static void S_MixStats_f (void)
 		snd_mixstats.kicks ? snd_mixstats.queuems / snd_mixstats.kicks : 0.0, snd_mixstats.queuemax); // (deepquest4)
 	Con_Printf ("  %d sound calls queued while the mix ran (snd_deferstarts %g), at most %d at a join\n", snd_deferredtotal,
 		snd_deferstarts.value, snd_deferredmax);
+	Con_Printf ("  %d precaches of a loaded sound did not join (snd_precachenowait %g), %d of them with a mix on the "
+		"pool\n", snd_precachenowaits, snd_precachenowait.value, snd_precachenowaitsposted); // (sndwait)
 	for (i = 0; i < SND_JOINSITES && snd_joinsites[i].file; i++)
 	{
 		const sndjoinsite_t *s = &snd_joinsites[i];
@@ -32,5 +34,6 @@ static void S_MixStats_f (void)
 		snd_mixstats = fresh;
 		memset (snd_joinsites, 0, sizeof (snd_joinsites));
 		snd_deferredtotal = snd_deferredmax = 0;
+		snd_precachenowaits = snd_precachenowaitsposted = 0;
 	}
 }
