@@ -59,7 +59,7 @@ inline constexpr Tunable vr_body_motion_hip_roll{"vr_body_motion_hip_roll", "5",
 inline constexpr Tunable vr_body_motion_bob{"vr_body_motion_bob", "0.015", tunableValue("0.015")};
 inline constexpr Tunable vr_body_motion_knee{"vr_body_motion_knee", "0.04", tunableValue("0.04")};
 #else
-extern Tunable tunables[3460]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3461]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];
 inline constexpr Tunable& vr_box3d_player_push = tunables[25];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[26];

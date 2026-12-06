@@ -23,6 +23,11 @@
 
 namespace
 {
+// (roughedges) vr_embed_test 3 / 4 (a save and its load): a blade stuck before the test began is noted with this, not
+// counted among the test's three; one in a body is still on it after the load: within this many units of its origin.
+const glm::vec3 embedPreexisting {0.0f, 0.0f, -99999.0f};
+constexpr float embedOnBodyMost = 48.0f;
+constexpr const char* embedOnBodyCheck = "still on its body (%.1f units from its origin, at most %g)";
 namespace g
 {
 constexpr int vr_ets_g = 16882;
@@ -2733,9 +2738,17 @@ void VR_ET_Scene ()
 				// continue; // (a map's weapon lying about)
 				// e.vr_et_noted = e.origin;
 			}
+			else if (qveq (E (e)->vr_et_noted, embedPreexisting))
+			{
+				// (roughedges) stuck before the test began: the map's, not one of the test's three
+			}
 			else
 			{
-				Ent (e).set (&qfields::vr_et_noted, E (e)->origin);
+				// (roughedges) in a body, where it is on the body (from its origin): the body moves after the load (a
+				// living one's stagger, a corpse's ragdoll settling again) and the blade with it; in the level, where it is.
+				Ent (e).set (&qfields::vr_et_noted,
+				             E (e)->vr_stick_ent == G->world ? E (e)->origin
+				                                             : E (e)->origin - E (E (e)->vr_stick_ent)->origin);
 				// bprint(sprintf("embedload: before: kind %g in %s, at %v, sag %.1f\n", e.vr_stick_kind, e.vr_stick_ent == world ? "the level" : e.vr_stick_ent.classname, e.origi
 				if (E (e)->vr_stick_ent == G->world)
 				{
@@ -2767,7 +2780,7 @@ void VR_ET_AfterLoad ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ET_AfterLoad);
-	float n, inBody, ternary_77503, t0, t1;
+	float n, inBody, t0, t1;
 	int e, ternary;
 	// VR_Test_BeginFlags("embedload", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::embedload, G->TRUE_);
@@ -2781,7 +2794,7 @@ void VR_ET_AfterLoad ()
 		if (!e)
 			break;
 		// if(e.vr_et_noted == '0 0 0')
-		if (qveq (E (e)->vr_et_noted, glm::vec3 (0.0f, 0.0f, 0.0f)))
+		if (qveq (E (e)->vr_et_noted, glm::vec3 (0.0f, 0.0f, 0.0f)) || qveq (E (e)->vr_et_noted, embedPreexisting))
 		{
 			// continue; // (a map's weapon lying about)
 			// n = n + 1;
@@ -2800,7 +2813,10 @@ void VR_ET_AfterLoad ()
 			{
 				ternary = E (E (e)->vr_stick_ent)->classname.id ();
 			}
-			F (OFS_RETURN) = qbi::vlen (E (e)->origin - E (e)->vr_et_noted);
+			// (roughedges) in a body: how far it moved on the body (its place from the body's origin, as noted)
+			const glm::vec3 hostAt = E (e)->vr_stick_ent == G->world ? glm::vec3 (0.0f) : E (E (e)->vr_stick_ent)->origin;
+			const float moved = qbi::vlen (E (e)->origin - hostAt - E (e)->vr_et_noted);
+			F (OFS_RETURN) = moved;
 			bi::bprint (bi::sprintf (qstr::embedload_after_kind_g_in_s,
 			                         E (e)->vr_stick_kind,
 			                         ternary,
@@ -2818,19 +2834,21 @@ void VR_ET_AfterLoad ()
 			// VR_Test_Check(e.movetype == MOVETYPE_NONE, "held there, not a body");
 			qc::VR_Test_Check (float (E (e)->movetype == G->cVR_OffHand), qstr::held_there_not_a_body);
 			// VR_Test_Check(vlen(e.origin - e.vr_et_noted) < (inBody ? 48 : 1), sprintf("where it was (%.1f units)", vlen(e.origin - e.vr_et_noted)));
-			t1 = qbi::vlen (E (e)->origin - E (e)->vr_et_noted);
+			// (roughedges) In a body: still on it, within embedOnBodyMost of its origin (the body moves after the load, a
+			// living one staggering and turning, a corpse's ragdoll laid out again, and its place on it with it: "moved"
+			// above). In the level: where it was, within 1 unit.
 			if (inBody != 0.0f)
 			{
-				ternary_77503 = 48.0f;
+				const float fromBody = qbi::vlen (E (e)->origin - hostAt);
+				bi::sprintf (Str::engine (embedOnBodyCheck), fromBody, embedOnBodyMost);
+				qc::VR_Test_Check (float (fromBody <= embedOnBodyMost), Str (QI (F (OFS_RETURN))));
 			}
 			else
 			{
-				ternary_77503 = 1.0f;
+				F (OFS_RETURN) = moved;
+				bi::sprintf (qstr::where_it_was_1f_units, F (OFS_RETURN));
+				qc::VR_Test_Check (float (moved < 1.0f), Str (QI (F (OFS_RETURN))));
 			}
-			t0 = t1 < ternary_77503;
-			F (OFS_RETURN) = qbi::vlen (E (e)->origin - E (e)->vr_et_noted);
-			bi::sprintf (qstr::where_it_was_1f_units, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// }
 		}
 		e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
@@ -12343,6 +12361,13 @@ void VR_Embed_TestFrame ()
 		// if(ask == 3)
 		if (ask == 3.0f)
 		{
+			// (roughedges) the blades stuck in the level already (the map's) are not the test's
+			for (int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs (); e;
+			     e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ())
+			{
+				Ent (e).set (&qfields::vr_et_noted,
+				             qc::VR_AxeStick_IsStuck (Ent (e)) != 0.0f ? embedPreexisting : glm::vec3 (0.0f));
+			}
 			// vr_et_on = 3;
 			G->vr_et_on = 3.0f;
 			// VR_ET_To(0);

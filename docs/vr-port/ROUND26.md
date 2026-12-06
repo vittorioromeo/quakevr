@@ -27451,6 +27451,29 @@ is the kit's run_baseline groups, none of them in this profile; the tutorial pla
   the hand took 40 units aside, lets go, and takes the gun again. The one left: `rope` (documented: the mock can't jump
   off yet). Player-side question for him: a gun lying on a corpse: the grip takes the corpse's limb first (the ragdoll's
   touch wins), not the gun at the hand.
+## bugs1207: the 1.2.0 to-do's "bugs players will hit" rechecked; B hides a filter box's keyboard first (branch agent/bugs1207, 2026-12-07)
+
+- **prone_test 26/6 (flat prone doesn't move):** stale. On next (aaf1966ba) `prone_test.py` is 32/0, flat half included (the
+  crawl, no jump lying down, the tunnel and the vent): the 6 were the flat script standing up on the jump key
+  (vr_flat_prone_jump_stands), fixed in the script earlier (this file, "prone_test.py 26/6 -> 32/0"). No change.
+- **toolgun_panel_test "X/A + stick press: not back to Brush":** stale. On next it PASSes, that check included (the stick
+  presses were inside `vr_stick_click_debounce`; the restored test spaces them: this file, "toolgun_panel_test restored").
+  No change.
+- **The colour-pop test:** rerun on next, `menu_colourpop_test.sh` 31/0 in the headset and 31/0 flat. No rebaseline needed.
+- **B on the map picker with the keyboard shown (fixed):** on a flat screen X (or a click on the box) shows the on-screen
+  keyboard for a filter box; B went straight back (the picker closed, the keyboard with it). Now B, while that keyboard
+  shows, only hides it (a second B goes back). The same on every filter box sharing it: Choose a Map (the picker from
+  Splitscreen and Multiplayer > New Game), Play Custom Map, Load Autosave, the settings pages' filter. Splitscreen's picker
+  reads the pads itself: its B sends the menu's B while the keyboard is on (its sticks steer the keyboard's cursor there,
+  in the headset too), else Escape as before. In the headset elsewhere the floating keyboard is always there: B goes back as
+  before. Code: `filterKeyboardBack` (vr_menu_filter.inc), called by `filterKey` and `VR_ListFilterKey`; vr_splitjoin.cpp
+  `pickerPress`.
+- **Tests:** `vr_split_menu_test` now hides the pad-typed keyboard with seat 2's B (the list still open, then A takes the
+  map), and on New Game's list (flat: vr_keyboard_flat 2 for the test, put back) X shows the keyboard, B hides it with
+  the list open, a second B goes back to New Game, Level's Enter reopens it; the headset: one B goes back. Flat 14/0 ->
+  19/0, VR 13/0 -> 16/0; without the fix (the test alone) flat 6/4 ("B hides it" fails, the list closed). Unchanged:
+  vr_menu_listfilter_test 124/0 flat, 67/0 VR; vr_menu_filter_test 32/0 flat and VR; prone_test 32/0;
+  toolgun_panel_test PASS; menu_colourpop 31/0 both.
 ## bodylean: the body leans into its movement, its hips and knees move with the stride (branch agent/bodylean, 2026-12-06)
 
 His words: "make the player body realistically tilt a bit when strafing or moving in a curved motion, without affecting the
@@ -27524,3 +27547,75 @@ C:/OHWorkspace/qvr-kit/review/soundpass/index.html.
   bogus control name reported. SOUNDS_OURS.md rows updated; sounds_ours_check 313 wavs, 0 problems.
 - Open: picked by measurement, not by ear (onsets, centroids, levels): he A/Bs them on the page; any "redo" is a cut-time
   or source change in make_foley_sounds.py's CUTS.
+## flatbob: the flat-screen body's feet stay on the floor at a run, its hips move with its own stride (branch agent/flatbob, 2026-12-06)
+
+bodylean's open item: a flat-screen body rode Quake's view bob (V_CalcBob, 6.4 units at a run), its hips 7.1 units up and
+down a step out of step with the gait, the standing leg straight and its foot up to 3.9 units off the floor at the top.
+- **Fix:** `flatplay::bodyRide` (what the drawn body, its holsters, the arms' reach and the drawn skeleton are carried by
+  off the pose's eye) leaves out the view's walk bob (view.c stores it per seat: `seatview_t.bob`) and the walk's forward
+  bob (fwdBob, 0.6 units). The camera keeps all of it, and the drawn hands and gun still ride the bob (the gun on the
+  screen as before): the arms take the difference (the elbows bend a little more and less).
+- **The view's other offsets, checked:** the roll (V_CalcViewRoll), a hit's kick, the punch (v_gunkick) and the idle
+  sway turn the view's angles only: the body never had them (it turns with the aim, cl.viewangles). A step's and a
+  lift's easing (stepz, VR_ViewLiftRise) are still ridden: the eye lags up to 12 units under the box going up stairs,
+  so a body posed off the box would put the camera in the chest. The 1/32 offset and scr_ofs* are ridden as before.
+  Third person, the orbit aid and a chase view never rode the view (viewIsHisOwn), and neither did other players'
+  copies (posed from the head they send, which has no bob): unchanged. A mirror shows the body as posed: now unbobbed.
+- **Still straight at mid-stride:** with the bob gone, the flat knee still locked (0.3 deg) as the standing leg passed under
+  the hips: gaitTrunk's bob (vr_flat_gait_bob) went up as well as down. With vr_body_motion on it now goes down only
+  (the same span), as bodylean's hip stride does. Knees at a run: least 19.0 deg flat (was 0.3), 19.6 headset (was 5.5).
+- **Setting:** `vr_flat_body_quake_bob` 0 (Tunables, "Body Rides Walk Bob"; 0..1): 1 brings back the old ride.
+- **Test:** `vr_bodylean_test` (vr_avatar_leantest.cpp) checks the knees flat too and two new run checks: the lower ankle
+  over the floor (< 0.5 apart: flat 2.37..2.37, headset 2.52..2.52, the old ride 2.37..5.99) and the pelvis over the floor
+  (< 2.5 apart: flat 27.21..28.44, headset 30.59..31.88, the old ride 25.35..32.41). Flat 15/0, headset 15/0, off 9/0,
+  flat with `vr_flat_body_quake_bob 1` 12/3 (the three). The 9 view lines identical flat new, old and off (the camera
+  unchanged). flattpbody 33/0, bodytrack_solve 240/0, mp_body 13/0, mp_flatbody 7/0, flatslidelean 33/0, flathands 85/0.
+- **Strips:** scratch/flatbob_strip_q1_run1.png (old) and _q0_run1.png (new), walk: _run0; side view from the fly camera
+  (vr_flat_flycam_place 0 60 -30 12 a shot: posed for his own eye), made by scratch/flatbob_strips.sh.
+- **Open:** in first person the legs and hips now move on the screen by the bob (the head bobs over planted feet); if he
+  prefers the old lock, `vr_flat_body_quake_bob 1` or between.
+
+## roughedges: the 1.2.0 to-do's known rough edges measured on next; embedded blades across saves proven (branch agent/roughedges, 2026-12-06)
+
+Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder's elbow step) reproduced on next (b700757f1) with numbers.
+- **Thrown spears stick 1 in 3: already fixed** (spearfix, 2026-11-24; the BACKLOG line predates it). `spear_test.sh` 4/0
+  (VR 25/0, flat): case 8's ten straight throws at a grunt in its run and stand poses: **10 of 10** stuck by the point
+  (depth 5.9-8.9); a spear thrown at a wall point first sticks. Nothing to change.
+- **The Lance at a wall: fixed by polewall.** `flatlance_test.sh` pwall (vrtesthall, head-on, `vr_flat_wall_slide 0`): the
+  off hand 2.60 units off the pole tilted, **2.60 standing** (polewall left 4.4 vs 2.3); along 8.71 both. The tilt itself is
+  every flat gun's at a wall (vr_flat_wall_tilt, his choice 2026-11-07). The same run: `flatlance: FAIL many thrusts: 0
+  landed` (29/1) on a tree that is next plus a test file: next's own, not looked into.
+- **Rope-slide elbow snap: the ~10-frames-in snap is gone** (polewall's soft reach, climbfix's hands in). `vr_rope_flat_test
+  slide` 9/0 with `vr_climb_debug 1`: frames 1-109 every elbow step under 0.25 units; the largest **1.61 units at frame
+  110 of 111**, the slide's last (palms 0.09: the landing, not the IK); shake 2.12 there (bound 3). Left as is.
+- **Ladder elbow step (vrtesthall's 8.71): reproduced, not fixed.** `vr_climbhands_test` flat with `vr_debug_arm 6`:
+  main hand 8.71 units (wrist 4.45, excess 4.26) at frame 296; off hand most 6.76, excess 4.03 at 247. vr_debug_arm 5
+  (armstep) at 296: `across` (the pole's share off the shoulder-wrist line) 0.99 -> **0.20** in the frame, tuck 1 -> 0:
+  the hand going onto the rung lays the shoulder-wrist line along the elbow pole (down, back), and a two-bone IK's bend
+  plane is ill-defined there, so the elbow swings round. Off hand at 247: flatsight::elbowPole's share 0.91 -> 0 in a frame
+  (`h != lookHand` gate) with tuck 0 -> 0.41. **Tried** easing the tuck and the flat share (at most 1 per 0.15 s): off hand
+  excess 4.03 -> 2.75, but the main hand 8.71 -> 9.37 (excess 7.20) a frame later: reverted. **Fix idea:** in
+  solveArm, as `across` falls under ~0.4, blend the pole towards a fallback square to the arm line (lateral, out and down)
+  so the bend plane stays defined, or keep last frame's bend plane and turn it at most swivelRateMost; then ease
+  elbowPole's lookHand gate. Measure with the same run (scratch: roughedges' re_after.sh).
+- **A dog wedged against a wall: not reproduced.** `vr_ragsmash_test 3` (vrfiringrange, the dogs' trials 12-23) printed
+  nothing in 700 s twice (no wallglue line after `notarget ON`): the test does not start or hangs on next; not chased. From
+  wallglue's numbers it happens only with `vr_knockdown_wiggle 0` (not the default: 1.5 falls in 0.44 s). Fix idea: a
+  living knockdown propped above lying height against the level (levelPushOn's wall contact) with no drive for ~0.5 s
+  gets a small topple torque away from the wall, or simply starts its get-up.
+- **Embedded blades across saves, level changes and MP:**
+  - **Saves: proven.** New `Misc/quakevr/embedsave_test.sh` (2/0): vr_embed_test 3 sticks a sword in a wall, a grunt's
+    corpse and a living grunt (vrtesthall), the game is saved and loaded at once, and again from e1m1; vr_embed_test 4:
+    every blade stuck by its point, MOVETYPE_NONE, the wall's 0.0 units from where it was, each body's on its body (10.9
+    and 32.7 units from its origin). Test fix (vr_embed_test.cpp): before, "where it was" compared a body's blade with its
+    old world place (failed: 35.7 / 50.9 units: the living grunt staggers and turns, the corpse's ragdoll is laid out
+    again, the blade on its part with it) and counted a blade the map had stuck before the test (4 for 3); now the map's
+    are marked at its start and a body's blade is checked on its body (within 48 of its origin). The setup's throw at the
+    corpse misses now and then (2 of 3 stuck before the save): the script notes it and judges the blades that were there.
+  - **Level change:** a blade stuck in a wall or a body stays with its level (Quake keeps no entity of the old level;
+    by design). Held and attached blades across a level change and a save: `attach_test.sh` (vr_embed_test 81/82), not
+    rerun here.
+  - **Multiplayer: proven for a stuck blade.** `mp_test.py attach` 26/0: B's bayonet thrust sticks his shotgun in a grunt
+    by the bayonet and A and C draw it stuck there; then the deathmatch changelevel. (ragsync2 measured a thrown sword
+    0.04 units at B.)
+- Files: Quake/game/vr_embed_test.cpp, Misc/quakevr/embedsave_test.sh.

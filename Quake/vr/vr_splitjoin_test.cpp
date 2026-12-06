@@ -12,6 +12,7 @@
 #include "vr_vkeyboard.hpp"
 #include "vr_api_phys.h"
 #include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_k.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_menuui.hpp"
 #include "vr_menupaint.hpp"
@@ -478,17 +479,18 @@ void joinTest_f()
 // M failed". Run with no game (-flatscreenmode -noudp).
 struct SplitMenuTest
 {
-    bool on         = false;
-    bool layoutOnly = false;
-    int  stage      = 0;
-    int  frames     = 0; // in this stage (its give-up: stageFrames)
-    int  wait       = 0;
-    int  passed     = 0;
-    int  failed     = 0;
-    int  releasePad = -1;
-    bool shot       = false; // (a stage's screenshot asked for: the stage again once it is taken)
-    int  padStep    = 0;     // menufix1205: the pad typing the filter on the keyboard: its step, the letters typed
-    int  typed      = 0;
+    bool  on              = false;
+    bool  layoutOnly      = false;
+    int   stage           = 0;
+    int   frames          = 0; // in this stage (its give-up: stageFrames)
+    int   wait            = 0;
+    int   passed          = 0;
+    int   failed          = 0;
+    int   releasePad      = -1;
+    bool  shot            = false; // (a stage's screenshot asked for: the stage again once it is taken)
+    int   padStep         = 0; // menufix1205: the pad typing the filter on the keyboard: its step, the letters typed
+    int   typed           = 0;
+    float keyboardFlatWas = 0.f; // bugs1207: vr_keyboard_flat before New Game's list's B steps (put back after)
 };
 SplitMenuTest splitMenuTest; // seat-shared: the one test running
 
@@ -584,7 +586,7 @@ bool splitMenuPadTypes(const char* text)
                                va("the pad typed \"%s\" on it (the box: \"%s\")",
                                   text,
                                   VR_ListFilterText(VR_LISTFILTER_LEVELS)));
-                IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_X, true);
+                IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_B, true); // (bugs1207: B hides it, the list stays)
                 t.padStep = 5;
                 t.wait    = 2;
                 return false;
@@ -619,15 +621,66 @@ bool splitMenuPadTypes(const char* text)
             return false;
         case 5:
             IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_X, false);
+            IN_MockPadButton(0, SDL_CONTROLLER_BUTTON_B, false);
             t.padStep = 6;
             t.wait    = 2;
             return false;
         default:
-            splitMenuCheck(!VR_ListFilterPadKeyboard() && !qvr::vkeyboard::flatShown(), "X again hides it");
+            splitMenuCheck(!VR_ListFilterPadKeyboard() && !qvr::vkeyboard::flatShown() && M_Maps_Picking() &&
+                               M_Splitscreen_OwnsPads() && !M_Splitscreen_Open(),
+                           t.typed ? "B hides it (bugs1207), the map list still open" : "X again hides it");
             if (!VR_ListFilterText(VR_LISTFILTER_LEVELS)[0])
             {
                 splitMenuType(text); // (the keyboard failed: the rest of the test goes on typed)
             }
+            t.padStep = 0;
+            return true;
+    }
+}
+
+// bugs1207: B on New Game's map list (the menu's own keys, no Splitscreen) while the box's keyboard shows (flat:
+// vr_keyboard_flat 2 for the test, X shows it): the keyboard hidden, the list still open; a second B goes back to New
+// Game, whose Level's Enter opens the list again. In the headset (its floating keyboard always there) one B goes back.
+// One step a frame; true once done (its checks made).
+bool splitMenuListBack()
+{
+    SplitMenuTest& t    = splitMenuTest;
+    const bool     flat = !VR_IsActive();
+    switch (t.padStep)
+    {
+        case 0:
+            t.keyboardFlatWas = vr_keyboard_flat.value;
+            if (flat)
+            {
+                Cvar_SetValueQuick(&vr_keyboard_flat, 2.f);
+                M_Keydown(K_XBUTTON, false);
+            }
+            t.padStep = 1;
+            t.wait    = 2; // (the keyboard drawn: flatShown)
+            return false;
+        case 1:
+            if (flat)
+            {
+                splitMenuCheck(qvr::vkeyboard::flatShown(), "New Game's map list: X shows the keyboard");
+                M_Keydown(K_BBUTTON, false);
+                splitMenuCheck(M_Maps_Picking() && !VR_ListFilterPadKeyboard(),
+                               "B hides the keyboard, the map list still open (bugs1207)");
+            }
+            t.padStep = 2;
+            t.wait    = 2;
+            return false;
+        case 2:
+            splitMenuCheck(!qvr::vkeyboard::flatShown(), "no keyboard shown");
+            M_Keydown(K_BBUTTON, false);
+            splitMenuCheck(!M_Maps_Picking() && key_dest == key_menu && m_state == m_gameoptions,
+                           flat ? "a second B goes back to New Game" : "B goes back to New Game (the headset's keyboard)");
+            Cvar_SetValueQuick(&vr_keyboard_flat, t.keyboardFlatWas);
+            gameoptions_cursor = 8; // (Level)
+            M_Keydown(K_ENTER, false);
+            t.padStep = 3;
+            t.wait    = 2;
+            return false;
+        default:
             t.padStep = 0;
             return true;
     }
@@ -753,8 +806,16 @@ void splitMenuTestStage()
             splitMenuNext(2);
             return;
         case 7:
-            splitMenuCheck(M_Maps_Picking() && !M_Splitscreen_OwnsPads(),
-                           "Multiplayer > New Game's Level: Enter opens the map list");
+            if (t.padStep == 0)
+            {
+                splitMenuCheck(M_Maps_Picking() && !M_Splitscreen_OwnsPads(),
+                               "Multiplayer > New Game's Level: Enter opens the map list");
+            }
+            if (!splitMenuListBack())
+            {
+                return; // (each frame until done)
+            }
+            splitMenuCheck(M_Maps_Picking(), "Level's Enter opens it again");
             splitMenuType("grisly");
             splitMenuNext(2);
             return;

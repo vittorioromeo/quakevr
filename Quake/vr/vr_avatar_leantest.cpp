@@ -4,7 +4,8 @@
 // on: no lean standing or turning on the spot; forward starting and running, back braking, to the right strafing right,
 // to the left (the centre) on a left circle; steady while steady (no jitter); none once settled. `vr_bodylean_test off`
 // (vr_body_motion 0): no lean at all. Every phase prints its numbers and a `view` line (the camera's origin and angles
-// summed over the phase): the same with the motion on and off (the view never moves with the body). Verdict bodylean.
+// summed over the phase): the same with the motion on and off (the view never moves with the body). Running, flat-screen
+// too (flatbob): the knees bent, the standing foot on the floor, the hips over it with the stride. Verdict bodylean.
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "common.h"
@@ -64,6 +65,8 @@ struct Stats
     float  fwdMax{-1e9f}, fwdMin{1e9f}, sideMax{-1e9f}, sideMin{1e9f}, absMax{0.f};
     double fwdSum{0.0}, fwdSq{0.0}, sideSum{0.0}, sideSq{0.0}, kneeSum{0.0};
     float  kneeMin{1e9f}, hipLo{1e9f}, hipHi{-1e9f}, pelvisLo{1e9f}, pelvisHi{-1e9f};
+    float  floorLo{1e9f}, floorHi{-1e9f}, footLo{1e9f},
+        footHi{-1e9f}; // (flatbob) the pelvis, the lower ankle over the floor
     float  last{0.f};
     double view[6]{};
 };
@@ -178,7 +181,8 @@ void finish()
     const float  sdSd  = stdOf(s.sideSum, s.sideSq, s.steadyN);
     Con_Printf(
         "bodylean: %s lean along %.2f (%.2f..%.2f, sd %.2f) side %.2f (%.2f..%.2f, sd %.2f) deg, last %.2f; knee mean "
-        "%.1f min %.1f deg; hips side %.2f..%.2f, pelvis-head z %.2f..%.2f units\n",
+        "%.1f min %.1f deg; hips side %.2f..%.2f, pelvis-head z %.2f..%.2f, pelvis-floor %.2f..%.2f, lower ankle-floor "
+        "%.2f..%.2f units\n",
         name,
         fwd,
         s.fwdMin,
@@ -194,7 +198,11 @@ void finish()
         s.hipLo,
         s.hipHi,
         s.pelvisLo,
-        s.pelvisHi);
+        s.pelvisHi,
+        s.floorLo,
+        s.floorHi,
+        s.footLo,
+        s.footHi);
     Con_Printf("bodylean: view %s %.3f %.3f %.3f %.3f %.3f %.3f\n",
                name,
                s.view[0],
@@ -223,11 +231,17 @@ void finish()
             ltCheck(fwd > 3.f && fwd < 16.f, "run: leans forward running (%.2f deg, 3..16)", fwd);
             ltCheck(za::abs(side) < 1.f, "run: not to a side running straight (%.2f deg)", side);
             ltCheck(fwdSd < 0.5f && sdSd < 0.5f, "run: steady (sd %.2f, %.2f deg < 0.5)", fwdSd, sdSd);
-            // (not a flat-screen body: it rides Quake's view bob, 6 units a step at a run, past the legs' reach)
-            if (!flatplay::active())
-            {
-                ltCheck(s.kneeMin > 5.f, "run: the knees never lock straight (least %.1f deg > 5)", s.kneeMin);
-            }
+            // (a flat-screen body too since flatbob: posed off the eye without Quake's view bob, vr_flat_body_quake_bob 0)
+            ltCheck(s.kneeMin > 5.f, "run: the knees never lock straight (least %.1f deg > 5)", s.kneeMin);
+            // (flatbob: the flat body's hips rode the view's 6.4-unit bob, 7.1 units up and down, the foot 3.9 off the floor)
+            ltCheck(s.footHi - s.footLo < 0.5f,
+                    "run: the standing foot stays on the floor (the lower ankle %.2f..%.2f over it, < 0.5 apart)",
+                    s.footLo,
+                    s.footHi);
+            ltCheck(s.floorHi - s.floorLo < 2.5f,
+                    "run: the hips go up and down with the stride alone (over the floor %.2f..%.2f, < 2.5 apart)",
+                    s.floorLo,
+                    s.floorHi);
             break;
         case Stop:
             ltCheck(s.fwdMin < -1.f, "stop: leans back braking (most %.2f deg back > 1)", -s.fwdMin);
@@ -304,6 +318,14 @@ void ltFrame(const Body& b, const hands::State& st)
         const float pz  = b.bones[Pelvis].pos.z - st.head.z;
         s.pelvisLo      = za::min(s.pelvisLo, pz);
         s.pelvisHi      = za::max(s.pelvisHi, pz);
+        // (flatbob) The pelvis over the box's floor (it follows the stride, not the view's bob) and the lower ankle
+        // over it (the standing foot on the floor: its ankle at the same height through the stride).
+        const float pf = b.bones[Pelvis].pos.z - b.footFloorZ;
+        s.floorLo      = za::min(s.floorLo, pf);
+        s.floorHi      = za::max(s.floorHi, pf);
+        const float lf = za::min(b.bones[FootL].pos.z, b.bones[FootR].pos.z) - b.footFloorZ;
+        s.footLo       = za::min(s.footLo, lf);
+        s.footHi       = za::max(s.footHi, lf);
     }
     for (int k = 0; k < 3; k++)
     {
