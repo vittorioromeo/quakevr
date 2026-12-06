@@ -28599,3 +28599,14 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
   left is one shape per traced monster a frame; cheaper would need a conservative box without the vertices (P4).
 - Relink armed arms, alias per-eye work, game code builtins (items 3-4): not reached; see the report.
 - Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 3".
+## deeppc3: brush movers' hulls on the job pool; the gadget's pictures in the load (branch agent/deeppc3, 2026-12-07)
+
+- **Report:** `qvr-kit/review/perf_1207/deeppc.md`, "Round 3" (the first spawn's model loading measured with Tracy, proposals).
+- **Mover hulls:** the map's first syncEntities collects its brush movers and makes their models' convex pieces on the
+  pool at once (vr_box3d_mesh.cpp prebuildMoverHulls, job site "box3d mover hulls"; vr_startup_times line "box3d: the
+  brush movers' pieces (made on the pool)"). Same pieces: `vr_debug_box3d 1` prints each model's pieces' hash;
+  ad_sepulcher with vr_jobs_parallel 1 and 0 identical. ad_sepulcher (shared machine): 30.6 -> 10.7 ms.
+- **Gadget pictures:** the wrist screen's 57 grey status-bar pictures made by the prewarm step "gadget pictures"
+  (vr_main.cpp prewarmSteps, gadget::preparePictures), not at the screen's first draw (1.3 ms of the first frame).
+- **Open:** the gate view's missing shadows in its first moments not found (notes in the report); md5 skins and draw
+  lists on disk and shipped light grids (his approval 2026-12-07) are the next round's.

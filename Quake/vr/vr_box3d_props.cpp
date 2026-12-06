@@ -1176,6 +1176,27 @@ void syncEntities(float dt)
                     static_cast<int>(rigged.size()),
                     (Sys_DoubleTime() - w0) * 1000.0);
     }
+    if (!world->moverHullsPrebuilt)
+    {
+        // The map's brush movers' convex pieces (doors, lifts, func_walls: 12-23 ms each on AD's big ones) made on the
+        // pool at once, the same pieces the loop's bodies then take, in the order they ask for them.
+        world->moverHullsPrebuilt = true;
+        za::Vector<qmodel_t*> movers;
+        for (int num = nextSynced(0); num < qcvm->num_edicts; num = nextSynced(num))
+        {
+            edict_t* ent = EDICT_NUM(num);
+            if (ent->free || static_cast<int>(ent->v.solid) != SOLID_BSP)
+            {
+                continue;
+            }
+            qmodel_t* model = modelOf(ent);
+            if (model && model->type == mod_brush && kindOf(ent, num, carried) == Kind::Mover)
+            {
+                movers.pushBack(model);
+            }
+        }
+        prebuildMoverHulls(movers);
+    }
     // The corpses refused a ragdoll once (a full pool) are forgotten once they are something else.
     za::vectorEraseIf(world->roomRefused, [](int n) {
         return n >= qcvm->num_edicts || EDICT_NUM(n)->free || slotOf(n).kind != Kind::Corpse;
