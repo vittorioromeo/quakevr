@@ -71,6 +71,7 @@ const ProductInfo products[] = {
     {"reliefmaps", "weapons' relief maps", 0, &qvr::vr_normalmap_cache},
     {"lightgrid", "big maps' model light grids", 256ull << 20, nullptr},
     {"navmesh", "monsters' navmeshes", 256ull << 20, &qvr::vr_nav_cache},
+    {"skinedges", "skins' edge texels (packed)", 64ull << 20, &qvr::vr_model_cache},
 };
 static_assert(sizeof(products) / sizeof(products[0]) == static_cast<za::SizeT>(Product::Count));
 
@@ -434,9 +435,17 @@ void noteChecked(Product p, bool same, const char* what)
     }
 }
 
+unsigned long long budgetOf(Product p)
+{
+    return infoOf(p).budget;
+}
+
 void setInPlay(bool inPlay)
 {
-    playing.storeRelaxed(inPlay);
+    if (!playing.exchangeRelaxed(inPlay) && inPlay)
+    {
+        flushPacks(false); // (a load's new packed records written on the pool)
+    }
 }
 
 bool inPlay()
@@ -636,6 +645,7 @@ void info_f()
             c.differed.loadSeqCst());
     }
     Con_Printf("  all: %lld files, %.1f MB\n", allFiles, static_cast<double>(allBytes) / 1048576.0);
+    packsInfo();
     {
         za::LockGuard guard(shipped.lock);
         if (!shipped.loaded)
@@ -748,8 +758,9 @@ extern "C" void VR_NoteModelLoad(const char* name, double seconds)
 // The files still being written finished (VR_Shutdown, before the pool goes).
 extern "C" void VR_TexCacheFinishWrites(void)
 {
-    writes.clear();     // (each Future waits for its write)
-    progWriting.wait(); // (the program pack's)
+    writes.clear();               // (each Future waits for its write)
+    progWriting.wait();           // (the program pack's)
+    qvr::diskcache::closePacks(); // (the packed products' new records)
 }
 
 extern "C" void VR_NormalCacheChecked(int same, const char* name)

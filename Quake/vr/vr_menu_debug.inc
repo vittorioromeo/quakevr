@@ -1270,6 +1270,14 @@ za::Vector<Item> pageDebugProfiling()
         command("Program Cache Test", "vr_program_cache_test")
             .help("vr_program_cache_test: makes the shaders again from a pack damaged four ways (cut short, garbled, "
                   "another file, empty): each is rebuilt; the verdict in the console (a few seconds)."),
+        command("Clear Model Cache", "vr_model_cache_clear")
+            .help("vr_model_cache_clear: removes the models' packed load products (cache/dequant, cache/skinedges): the "
+                  "next loads make them again, as a first start does. vr_model_cache 0 / vr_mdl_dequant_cache 0 turn "
+                  "them off; 2 makes them anyway and compares (vr_cache_info counts the differences)."),
+        command("Disk Pack Test", "vr_disk_pack_test")
+            .help("vr_disk_pack_test: the packs' layer on a test folder: records read back the same, a damaged record, "
+                  "index, short and other-version pack each made again, a stale build not read, many packs merged; the "
+                  "verdict in the console (under a second)."),
         command("Cache Info", "vr_cache_info")
             .help("vr_cache_info: each cached product (normal maps, gun pieces, hulls, occlusion, dequantised poses, rigs): its "
                   "setting, files and size on disk, and this session's reads, misses (in play: the gaps the loads didn't "
@@ -1327,6 +1335,12 @@ za::Vector<Item> pageDebugProfiling()
                   "mix: the same samples) instead of making the frame wait for the mix (4-11 ms on the Quest in a gore "
                   "burst: the gore's sounds and the gadget's chime came just after the mix began). Off: every start "
                   "waits, as before. Sound Mix Stats counts those queued."),
+        slider("New Spatial Voices a Paint", vr_snd_voice_starts, 0.f, 64.f, 1.f, "%.0f")
+            .help("vr_snd_voice_starts: at most this many new spatial voices start in one paint (a frame's mix); a burst "
+                  "over it (a crowd waking) starts over the next paints, none held more than two. 0: all at once."),
+        command("Spatial Voice Start Stats", "vr_snd_voice_starts_stats reset")
+            .help("vr_snd_voice_starts_stats: since the last press, the new voices started and held back, the longest "
+                  "held, and the spatial mix's paints: their time, the worst one's voices, a voice's cost."),
         command("Sound Mix Stats", "snd_mixstats reset")
             .help("snd_mixstats: the pool's mixes since the last press (their time, the main thread's waits for them and "
                   "where), the underruns (the device past what was painted: a glitch) and the least mix-ahead left."),

@@ -226,6 +226,8 @@ extern "C"
     void VR_ProgCacheFormats(int formats);     // GL_NUM_PROGRAM_BINARY_FORMATS (0: the cache off this run)
     void VR_ProgCacheClear_f(void);            // vr_program_cache_clear: every pack removed
     void VR_ProgCacheTest_f(void);             // vr_program_cache_test: damaged packs rebuilt (ROUND26 "startupcache")
+    void VR_ModelCacheClear_f(void);           // vr_model_cache_clear: the packed products removed (vr_diskpack.cpp)
+    void VR_DiskPackTest_f(void);              // vr_disk_pack_test: the packs' layer (ROUND26 "diskcache")
     void GL_ReloadShadersFor(const char* why); // (gl_shaders.c) the engine's set made again (vr_program_cache_test)
     unsigned long long VR_ProgCacheKey(unsigned long long h, const char* text); // a program's key, part by part (h 0: the first)
     void VR_ProgCacheBegin(const char* vendor, const char* renderer, const char* version); // GL_CreateShaders' start

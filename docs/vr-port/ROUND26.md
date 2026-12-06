@@ -28613,6 +28613,24 @@ His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2
 - **Tests**: `Misc/quakevr/questdefaults_test.sh <agent>` ("questdefaults_test: N passed, M failed"): AD/hub/e1m1/hub
   rules applied and reverted, PC defaults, shafts level 0 under -fakeandroid: 7/0. vr_amb_shafts_test e1m4 34/0,
   darkflash_test 2/0.
+## deepquest3: spatial audio's new voices spread over a few paints; the hit model's shapes already once a frame (branch agent/deepquest3, 2026-12-07)
+
+- **New voices spread (his P5 approval, 2026-12-07):** a burst of new sounds (a crowd waking) starts at most
+  `vr_snd_voice_starts` (16) new spatial voices a paint (a frame's mix, on the pool: selectVoices in vr_audio.cpp);
+  the rest are held, silent (VR_SndOwns), and started from their start at the next paints, the longest held first, none
+  held more than two paints. A sound already voiced, one Quake painted before, a static, or a restart on a voiced
+  channel is never held. 0: all at once, as before. `vr_snd_voice_starts_stats [reset]` counts paints, starts, holds.
+  PC fight48 with sound (-Sound, fast mode): at most 15-17 new voices in one paint, so 16 holds none there; budget 4:
+  31 held, at most 9 started in one paint (4 + those held two), all started; game state hash equal (sound only).
+  Not yet measured on the headset (budget): whether it removes the Quest's 15.4 ms x5 `sound` frames is open. Those
+  frames (round 1 fly4) are S_MixJoin waiting for the pool's mix in 50 ms frames, with no sound loads; a voice's start
+  itself is cheap (Mixer::start: two effect resets, nothing allocated), so the cost is the voices' mix, not first use.
+- **Hit model (brief item 1): no change.** The drawn shape (animsmooth::serverPoints) is already made once per entity a
+  frame (ShapeKey holds host_framecount): a split key (lerp vs place, re-placing a shape moved within the frame) counted
+  0 re-placements in the PC fight (4559 shapes, 432 frames), so it was dropped (kept as a stash in the tree). What is
+  left is one shape per traced monster a frame; cheaper would need a conservative box without the vertices (P4).
+- Relink armed arms, alias per-eye work, game code builtins (items 3-4): not reached; see the report.
+- Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 3".
 ## deeppc3: brush movers' hulls on the job pool; the gadget's pictures in the load (branch agent/deeppc3, 2026-12-07)
 
 - **Report:** `qvr-kit/review/perf_1207/deeppc.md`, "Round 3" (the first spawn's model loading measured with Tracy, proposals).
@@ -28624,3 +28642,36 @@ His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2
   (vr_main.cpp prewarmSteps, gadget::preparePictures), not at the screen's first draw (1.3 ms of the first frame).
 - **Open:** the gate view's missing shadows in its first moments not found (notes in the report); md5 skins and draw
   lists on disk and shipped light grids (his approval 2026-12-07) are the next round's.
+
+## diskcache: packed disk-cache products; the dequant and skin edges packed; vrropesdemo shipped (branch agent/diskcache, 2026-12-07)
+
+- **Report:** `qvr-kit/review/perf_1207/diskcache.md` (tables, proposals D1-D3); a line in `deeppc.md`.
+- **Packs** (`vr_diskpack.cpp`; CACHES.md "Packs"): `diskcache::readPacked` / `writePacked`: a product's records in
+  immutable segment files (`seg-<time>-<n>.qpk`, index hash and each record's data hash checked), opened once a session;
+  a load's new records written as one segment on the pool when it ends (`setInPlay`), past 32 MB and at shutdown
+  (`closePacks`); past 8 segments merged at a first read. A damaged segment is removed and its records made again; a
+  damaged record is a miss. The dequant moved there (its loose `.dqt` files read once and moved in); the skins' edge
+  texels (`VR_SkinEdgesModel`) cached as product `skinedges` (`vr_model_cache` 0/1/2, `edgeVersion`).
+- **Numbers** (e1m1, Quest preset, LTO, exclusive, medians of 3, warm): alias models 391.6 -> 297.0 ms, map load
+  1371.5 -> 1162.0 ms; skin edges 66 -> 2.3 ms (new vr_startup_times line "their skin edges"); draw lists 50 -> 27.6.
+- **S1** (small skins' edge passes on the caller): measured slower or equal; not kept (the helpers' chunks are real work).
+- **S4:** `make_shipped_cache.py` makes vrropesdemo's too (7 files, 4.3 MB).
+- **Tests:** `vr_disk_pack_test` 16/0 (Debug > Startup, "Disk Pack Test"); mode 2 on a warm root: 336 + 320 checked
+  same, 0 differed; vr_program_cache_test 14/0; vr_model_slot_test 12/0. `vr_model_cache_clear` ("Clear Model Cache").
+- **Open:** md5 skins (102 ms warm) not cached yet (D1); the alias VBO itself not cached (its occlusion arrives async).
+## deepquest4: the voice-start cap measured on the Quest and set off; the mix's stats; the Tracy build fixed (branch agent/deepquest3, 2026-12-07)
+
+- **vr_snd_voice_starts default 0 (off)**, now a cvar (not saved; it was a tunable, a constant in release builds, so
+  the APK could not A/B it): Debug > Threads, "New Spatial Voices a Paint" and "Spatial Voice Start Stats". Quest
+  fight48, six wakes in one launch (0/16/8 twice): the paints cost 4.9-5.8 ms on the pool whatever the cap (~155 us
+  of pool wall time per voice per 1000 samples; 32 voices x 2048 samples ~10 ms); at 16 nothing was ever held, at 8
+  4-5 voices waited 23 ms and the worst paint was no cheaper. The cost is the voices playing, not their starts.
+- **Stats**: `vr_snd_voice_starts_stats` also prints the longest held, the paints' time, the worst paint's voices and
+  samples, a voice's cost and the paints made on the main thread; `snd_mixstats` the worst mix, the worst join's wait
+  and the mix's time in the pool's queue (vr/iw/snd_dma_mixjob.c, mixstate.c, mixstats.c).
+- **Finding**: no fight paint ran on the main thread; the frame's `sound` joins waited 0.03-0.05 ms on average; the
+  4-8 ms waits were S_PrecacheSoundPinned joining the mix as monsters spawned mid-game (proposal P10 in the report).
+- **Tracy build**: Misc/quakevr/build_tracy.ps1 threw on CMake's deprecation warning (PowerShell 5.1 'Stop' on a
+  native command's stderr); the native call now runs under Continue and its exit code decides.
+- Tests: vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_wrap_test 5/0 with the cap 16 and 0 (PC, -Sound).
+- Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 4" (Tracy's fight zones, P9 written up, P10, P11).
