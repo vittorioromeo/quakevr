@@ -63,9 +63,24 @@ static void TexMgr_UploadBegin (gltexture_t *glt, GLint internalformat)
 	u->gl = 0.0;
 	u->count = 0;
 	u->used = 0;
+	// A name met again (TEXPREF_OVERWRITE's reuse: the scrap, a changed CRC) made immutable earlier: a new one, in every
+	// way (vr_tex_upload 0's glTexImage2D on it failed: the scrap kept its old texels after a switch from 1 to 0;
+	// ROUND26 "tqcheck"). Callers make its bindless handle after. Asked only once a texture was made immutable.
+	if (glt->target == GL_TEXTURE_2D && (u->storage || u->buffered))
+	{
+		glGetTexParameteriv (GL_TEXTURE_2D, GL_TEXTURE_IMMUTABLE_FORMAT, &immutable);
+		if (immutable)
+		{
+			GL_DeleteTexture (glt);
+			glGenTextures (1, &glt->texnum);
+			u->renamed++;
+			GL_Bind (GL_TEXTURE0, glt);
+		}
+	}
 	if (!u->mode)
 	{
 		u->plain++;
+		u->gl += Sys_DoubleTime () - t;
 		return;
 	}
 	if (glt->flags & TEXPREF_MIPMAP)
@@ -75,14 +90,6 @@ static void TexMgr_UploadBegin (gltexture_t *glt, GLint internalformat)
 			h = q_max (h >> 1, 1);
 			levels++;
 		}
-	glGetTexParameteriv (GL_TEXTURE_2D, GL_TEXTURE_IMMUTABLE_FORMAT, &immutable);
-	if (immutable) // a name met again (TEXPREF_OVERWRITE's reuse): a new one (callers make its bindless handle after)
-	{
-		GL_DeleteTexture (glt);
-		glGenTextures (1, &glt->texnum);
-		u->renamed++;
-		GL_Bind (GL_TEXTURE0, glt);
-	}
 	GL_TexStorage2DFunc (GL_TEXTURE_2D, levels, sized, glt->width, glt->height);
 	if (u->mode == 2)
 	{
@@ -171,22 +178,35 @@ static void TexMgr_UploadEnd (void)
 TexMgr_UploadCheck_f -- QVR: vr_tex_upload_check [list]: every 2D texture's levels read back from the GL and hashed
 (FNV-1a 64 over its name, each level's size, internal format and texels; an order-free sum), with its sampling state
 (its levels' count, base and max level): two runs' sums equal = the same textures. `list`: a line each.
+The levels sampling can reach: a texture without TEXPREF_MIPMAP is drawn with a filter without mips (its own or its
+bindless sampler's: TexMgr_SetFilterModes), its base level only. The levels a driver reports past it are counted
+("unsampled") but not hashed: the Quest's Adreno reports a whole chain of sizes for some mutable textures given only
+their level 0 (vr_tex_upload 0: 1708 more levels in e1m1, never specified, never sampled; ROUND26 "tqcheck").
 ================
 */
+extern qboolean scrap_dirty; // (gl_draw.c: the 2D pics' atlas, uploaded at its next draw when changed)
+void Scrap_Upload (void);
+
 void TexMgr_UploadCheck_f (void)
 {
 	gltexture_t *glt;
 	qboolean list = Cmd_Argc () > 1 && !q_strcasecmp (Cmd_Argv (1), "list");
 	unsigned long long sum = 0, statesum = 0;
-	int textures = 0, levels = 0, immutables = 0;
+	int textures = 0, levels = 0, immutables = 0, unsampled = 0;
 	byte *buffer = NULL;
 	size_t buffersize = 0;
-	int mark = Hunk_LowMark ();
+	int mark;
 
+	// What will be drawn: the skins' normal maps made on jobs uploaded, the scrap's new pics sent (its next 2D draw
+	// would: a load's wall-clock plaque draws it in one run and not in another; ROUND26 "tqcheck")
+	VR_LoadJobsJoin ();
+	if (scrap_dirty)
+		Scrap_Upload ();
+	mark = Hunk_LowMark ();
 	for (glt = active_gltextures; glt; glt = glt->next)
 	{
 		unsigned long long h = 14695981039346656037ull, s = 14695981039346656037ull;
-		GLint immutable = 0, base = 0, maxlevel = 0, level, n = 0, format0 = 0;
+		GLint immutable = 0, base = 0, maxlevel = 0, level, n = 0, format0 = 0, past = 0;
 		const char *c;
 		if (glt->target != GL_TEXTURE_2D || !glt->texnum)
 			continue;
@@ -203,6 +223,11 @@ void TexMgr_UploadCheck_f (void)
 			glGetTexLevelParameteriv (GL_TEXTURE_2D, level, GL_TEXTURE_INTERNAL_FORMAT, &format);
 			if (head[0] <= 0 || head[1] <= 0)
 				break;
+			if (level && !(glt->flags & TEXPREF_MIPMAP)) // past the base level of a texture drawn without mips
+			{
+				past++;
+				continue;
+			}
 			sized = TexMgr_StorageFormat (format); // (the format sampled: an unsized one's sized form, as the storage's)
 			if (sized)
 				format = (GLint) sized;
@@ -234,15 +259,17 @@ void TexMgr_UploadCheck_f (void)
 				s = (s ^ ((const byte *) state)[i]) * 1099511628211ull;
 		}
 		if (list)
-			Con_Printf ("  %s: %d levels %016llx format %04x state %016llx%s\n", glt->name, n, h, format0, s, immutable ? " (immutable)" : "");
+			Con_Printf ("  %s: %d levels %016llx format %04x state %016llx%s%s\n", glt->name, n, h, format0, s,
+				immutable ? " (immutable)" : "", past ? va (" (+%d unsampled)", past) : "");
 		sum += h;
 		statesum += s;
 		textures++;
 		levels += n;
+		unsampled += past;
 		immutables += immutable != 0;
 	}
 	Hunk_FreeToLowMark (mark);
 	Con_Printf ("vr_tex_upload_check (vr_tex_upload %d): %d textures, %d levels, texels %016llx, sampling %016llx; "
-		"%d immutable; uploaded %d plain, %d storage, %d buffered (%d renamed)\n", VR_TexUploadMode (), textures, levels, sum,
-		statesum, immutables, texmgr_upload.plain, texmgr_upload.storage, texmgr_upload.buffered, texmgr_upload.renamed);
+		"%d immutable; %d unsampled levels not read; uploaded %d plain, %d storage, %d buffered (%d renamed)\n", VR_TexUploadMode (),
+		textures, levels, sum, statesum, immutables, unsampled, texmgr_upload.plain, texmgr_upload.storage, texmgr_upload.buffered, texmgr_upload.renamed);
 }
