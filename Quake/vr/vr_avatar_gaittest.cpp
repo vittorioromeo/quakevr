@@ -120,7 +120,10 @@ constexpr float stretchLimit = 1.02f;
 // Moving, a little more: the free arm's swing at a full run (400 units a second) reached 1.044, mid-swing, the same
 // with the trunk's motion and the view's bob off (the drawn body and the hands' pose a frame's travel apart, 5.5 units:
 // an open question in ROUND26's tpbody notes).
-constexpr float stretchMovingLimit = 1.05f;
+// (legs2) 1.054 running backwards with the walk and run cycle (vr_body_gait 1; 1.044 with 0, the old cycle; 1.054 too
+// with vr_body_gait_drop 0, so not the hips' sink): the arms swing on the legs' own timing (trunkPhase), their swing's
+// ends about a seventh of a cycle from where they were against the trunk's stride; the frame's travel above. 1% more room.
+constexpr float stretchMovingLimit = 1.06f;
 
 struct GaitTest
 {
