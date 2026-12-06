@@ -29960,3 +29960,32 @@ His "one more try" at mode 1. corpsegun8's rework (e2d5d243ac) finished on next'
 - Files: Quake/vr/vr_gfxpresets.cpp; Misc/quakevr/questdefaults_test.sh run 5 (the rate after each level, and each level
   still read as itself by vr_graphics_preset_status): questdefaults_test 23/0 (was 17), questcrash_preset_test 23/0.
   Not checked on the headset (optional, quest lock).
+## tqcheck: vr_tex_upload 1 on the Quest too; the read-back check counts only the levels sampling reaches (branch agent/tqcheck, 2026-12-07)
+
+Follow-up to "texupload". The Quest A/B (his OK 2026-12-06; F:/QVR-Work/texupload, `tq_parse.py`): mode 1 saves ~30 ms
+a load (e1m1 medians n=3: GL calls 348 -> 319 ms, textures processed and uploaded 509 -> 481, skins 466 -> 445; hub 443
+-> 410, 620 -> 584, 729 -> 700); mode 2 is worse in the hub (548 / 726 / 823). But its `-gldebug` read-back differed:
+mode 0 805 textures / 4725 levels, modes 1 and 2 3017 levels, other texels, 233 textures differing.
+- **Why** (2 causes, neither a look difference):
+  - 232 textures (sky4_back/front, alias skins and sprite frames: textures without TEXPREF_MIPMAP, drawn with a filter
+    without mips): the Quest's Adreno driver reports a whole chain of level sizes for a mutable texture given only its
+    level 0 (mode 0's glTexImage2D), never specified, never sampled; the check read and hashed them (1708 levels).
+    The PC driver reports 1 level (PC mode 0 = 1: 807 textures, 3025 levels). Immutable storage has 1 level.
+  - The scrap (the 2D pics' atlas): its new pics are sent at its next 2D draw (Draw_Flush); a load's wall-clock plaque
+    draws it in one run and not the other, so the check read the old (empty) atlas in mode 0 (PC and Quest alike).
+- **Fixes**: `vr_tex_upload_check` now reads the base level only of a texture without TEXPREF_MIPMAP (it counts the
+  other levels a driver reports as "unsampled levels not read"), and joins the load jobs and sends a changed scrap
+  first (what the next draw would). And a real one found on the way: a name made immutable then reloaded the plain
+  way (TEXPREF_OVERWRITE's reuse after the mode switched 1 -> 0, e.g. the menu row, or the Quest A/B's cfg: the scrap
+  made at start-up in the new default 1) got glTexImage2D on an immutable texture (an error: the old texels kept);
+  TexMgr_UploadBegin now gives it a new name in every mode (asked only once a texture was made immutable).
+- **Default**: `vr_tex_upload` 1 on the Quest too (the `#ifdef __ANDROID__` 0 gone; menu row help updated). 2 stays
+  off (worse in the hub). Code: Quake/vr/iw/gl_texmgr_upload.c, vr_cvars.inc, vr_menu_rows.inc.
+- **Proof**: PC e1m1 (Quest preset) 0/1/2: 807 textures, 3025 levels, texels 180ba7fe7f4a0987, sampling 029da12cf5afc4ce,
+  per-texture lists equal; after colour/fullbrights/texture mode/compression on and off + e1m2: 992 textures, 2901
+  levels, 0 differ (0 vs 1). Quest (release APK of this branch, cfg sets the mode, -gldebug): 0/1/2 all 805 textures,
+  3017 levels, texels d579358cd1691432, sampling 360b90df94770985; mode 0 "1708 unsampled levels not read", "1 renamed"
+  (the scrap: the rename fix taken). Headset block under the quest lock (tqcheck), scripts round25 scratch/tqc
+  (copies of scratch/tq, 3 launches), logcats F:/QVR-Work/tqcheck; his APK (4c7d22cd), data files and 461 saves back
+  as found; no proximity broadcast.
+- Tests: vr_model_slot_test 12/0; the PC 0/1/2 and reload read-backs above (scratch/tqc_ab.sh, tqc_reload.sh).
