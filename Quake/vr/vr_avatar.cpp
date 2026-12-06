@@ -484,6 +484,7 @@ constexpr float seenGunElbowBack    = 0.f;
 // turn about the spine's base, the pelvis moves and tips on top; the shoulders and the elbows in solveArm.
 // flatfeet: a player's box's feet under its origin (Quake's player box, crouched too: the crouch lowers its top), and the
 // most a flat-screen body's floor is moved to it (units: a body height at the ends of vr_flat_body_height's range).
+constexpr float crouchSeat   = 0.55f; // (legs5) the crouched pelvis's least height, a share of the leg (solveTorso)
 constexpr float flatBoxFeet  = 24.f;
 constexpr float flatLiftMost = 24.f;
 
@@ -673,8 +674,14 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     const glm::vec3 top0   = top + UP * tiltDrop; // the neck as it would be without the tilt
     const float     crouch = depthUnder(top);
     const float     tilt = glm::radians(CLAMP(0.f, vr_body_crouch_tilt.value, 80.f)) * crouch * (1.f - tracked.weight);
-    float           crouchedZ = za::max(top0.z - torsoLen * za::cos(tilt), squatZ);
-    crouchedZ = za::min(crouchedZ, top0.z - 0.3f * torsoLen); // lying down: keep the back from folding over
+    // (legs5, his note: crouched "the thighs press into the belly") The crouched pelvis no lower than crouchSeat of the
+    // leg off the floor, the trunk tipped forward over it as far as that takes, the neck (and the eyes) where they are:
+    // at the squat's 0.3 the flat crouch's thighs came up along the trunk, the hips flexed 140-180 deg (a person's
+    // deep squat about 120, the trunk tipped 40-60 deg).
+    // (by the crouched pose's share: not lying, sliding, swimming or on a rope)
+    const float seatZ     = squatZ + za::max(0.f, b.floorZ + crouchSeat * b.legM2w - squatZ) * w;
+    float       crouchedZ = za::max(top0.z - torsoLen * za::cos(tilt), seatZ);
+    crouchedZ             = za::min(crouchedZ, top0.z - 0.3f * torsoLen); // lying down: keep the back from folding over
     // Lying down or sliding: the straight trunk, its full length, by its share -- the crouched trunk's lean forward
     // taken off by it, not its pelvis's height. (Mixing the heights, a trunk nearly straight met the squat's floor
     // where the slide took the crouch to it: the lean, the square root of what the height leaves of the trunk, grew
@@ -687,8 +694,18 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
 
     // The torso sits vr_body_torso_back behind the neck (looking down shows the chest rather than
     // the top of the shoulders), the pelvis under it; the back leans forward from there.
-    const glm::vec3 back    = b.fwd * (vr_body_torso_back.value * b.m2w);
-    const glm::vec3 pelvis0 = glm::vec3{top0.x, top0.y, pelvisZ} - back;
+    const glm::vec3 back = b.fwd * (vr_body_torso_back.value * b.m2w);
+    // (legs5) The pelvis back by the lean the seat adds (over what the squat's floor left), so the tipped trunk still
+    // reaches the neck: under it, the chest's top went 4.5 units past the neck's and the drawn head sank into the upper
+    // back (crouched, seen from outside only the neck's hole showed).
+    const float seatLean = [&]
+    {
+        const float z  = za::min(za::max(top0.z - torsoLen * za::cos(tilt), squatZ), top0.z - 0.3f * torsoLen);
+        const float d  = top0.z - z;
+        const float at = d < torsoLen ? za::sqrt(torsoLen * torsoLen - d * d) * (1.f - lying) : 0.f;
+        return za::max(0.f, lean - at);
+    }();
+    const glm::vec3 pelvis0 = glm::vec3{top0.x, top0.y, pelvisZ} - back - b.fwd * seatLean;
     const glm::vec3 axis    = safeNormalize(b.fwd * lean + UP * za::min(dz, torsoLen));
 
     // Tilted about the hips towards the lean, so that the neck comes to where it is: the hips end up over the feet

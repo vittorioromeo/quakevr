@@ -38,6 +38,7 @@
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Copysign.hpp"
@@ -50,6 +51,7 @@
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Math/Tan.hpp"
 
 
 #include "vr_geom.hpp"
@@ -299,31 +301,85 @@ using geom::smooth01;
     return (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w / za::max(b.m2w, 1e-3f);
 }
 
+// (legs5) A step back's stance reaches this share of a step forward's at most (gaitCycle; crouched 0.4).
+constexpr float backReach = 0.6f;
+
 // The duty, cadence and stance's ground at `speed` (metres a second of the body) going `sideways` / `backwards` (0..1),
 // wading `wade`; the hips' sink; starts the cycle from where the feet stand. The phase after `dt`.
-[[nodiscard]] float gaitCycle(const Body& b, float speed, float sideways, float backwards, float wade, float dt)
+// (legs3, his note 2026-12-07: "the default settings were causing footsteps to be way more frequent ... it looks like
+// the player is skipping rather than naturally running") Steps a second at `speed` (metres a second of the body): a
+// person's, walking 1.75 at 1 m/s to 2 at 2 (Grieve and Gear 1966; Dean 1965), running from 2.6 at a jog, slowly more
+// with the speed (Cavanagh and Kram 1989: runners lengthen the step far more than they quicken it; Weyand 2000: about
+// 3.2 at 9 m/s), so that Quake's walk (6.5) takes about 2.9 a second and its run (10.8) 3.2 -- the 5 the footprints'
+// step length gave was a sprinter's. (vr_body_gait_cadence scales it; the reach can ask for more below.)
+[[nodiscard]] float gaitCadence(float speed, float runShare)
 {
-    const float leg  = legMetres(b);
-    const float from = za::clamp(vr_body_gait_run_speed.value, 0.5f, 6.f);
-    gait.runShare    = smooth01((speed - from * 0.7f) / (from * 0.6f));
+    const float walking = 1.5f + 0.25f * za::clamp(speed, 0.f, 2.f);
+    const float running = 2.6f + 0.075f * za::clamp(speed - 2.5f, 0.f, 12.f);
+    return glm::mix(walking, running, runShare);
+}
+
+// (legs3) The legs' frame on a diagonal: turned towards the way, a share of the way's angle off the body's forward or
+// back (vr_body_gait_hip_turn at most, about 45 degrees off), back to square going straight sideways (side steps) or
+// straight along. Degrees, to the left.
+[[nodiscard]] float hipTurnFor(const Body& b, const glm::vec3& dir)
+{
+    const float theta = glm::degrees(za::atan2(glm::dot(dir, b.left), glm::dot(dir, b.fwd)));
+    const float off   = theta > 90.f ? theta - 180.f : theta < -90.f ? theta + 180.f : theta; // (off the nearer)
+    const float most  = za::clamp(vr_body_gait_hip_turn.value, 0.f, 45.f);
+    return za::clamp(0.6f * off, -most, most) * (1.f - smooth01((za::abs(off) - 45.f) / 40.f));
+}
+
+[[nodiscard]] float gaitCycle(const Body& b, float speed, float wade, float dt)
+{
+    const float leg      = legMetres(b);
+    const float from     = za::clamp(vr_body_gait_run_speed.value, 0.5f, 6.f);
+    const bool  starting = gait.legs <= 0.f;
+    const float ease     = starting ? 1.f : 1.f - za::exp(-6.f * dt);
+    // (legs3) The way in the legs' frame: turned towards a diagonal, the rest of it sideways or back (quickly: a run
+    // turned into a strafe reaches across as a strafe within a few steps).
+    const float turnEase = starting ? 1.f : 1.f - za::exp(-14.f * dt);
+    gait.hipTurn += (hipTurnFor(b, gait.dir) - gait.hipTurn) * turnEase;
+    {
+        const float rel = za::atan2(glm::dot(gait.dir, b.left), glm::dot(gait.dir, b.fwd)) - glm::radians(gait.hipTurn);
+        gait.sideways += (za::abs(za::sin(rel)) - gait.sideways) * turnEase;
+        gait.backwards += (za::max(0.f, -za::cos(rel)) - gait.backwards) * turnEase;
+    }
+    const float sideways  = gait.sideways;
+    const float backwards = gait.backwards;
+    const float crouch    = b.crouchPose;
+    // (legs3) Up or down a slope (a ramp, stairs) the stance reaches less: the leg ahead meets the floor higher, behind
+    // lower; at his 1.6 a ramp's planted foot was drawn in along the floor, sliding a third of the ground.
+    {
+        const glm::vec3 v = velocity();
+        gait.slope += (za::min(1.f, za::abs(v.z) / za::max(glm::length(glm::vec2{v.x, v.y}), 1.f)) - gait.slope) * ease;
+    }
+    gait.runShare = smooth01((speed - from * 0.7f) / (from * 0.6f)) * (1.f - crouch);
     // Running, the stance shortens further with the speed (a sprint's is about two thirds of a jog's).
     const float dutyRun = za::clamp(vr_body_gait_duty_run.value, 0.15f, 0.5f) *
                           za::clamp(1.f - 0.04f * (speed - from * 1.3f), 0.65f, 1.f);
     float       duty    = glm::mix(za::clamp(vr_body_gait_duty_walk.value, 0.5f, 0.8f), dutyRun, gait.runShare);
     duty                = za::min(0.8f, duty + 0.1f * wade);
-    const float reach   = za::clamp(vr_body_gait_reach.value, 0.4f, 2.f) * leg * (1.f - 0.4f * sideways) *
-                          (1.f - 0.25f * backwards);
-    float       cadence = speed / personStep(speed) * za::clamp(vr_body_gait_cadence.value, 0.4f, 2.f) *
+    // (legs3) Sideways and backwards a person reaches less: the stance's ground across the legs at most 0.3 of the
+    // reach (a side step's spread, the hip's abduction), back along them 0.4 (a step back's, the hip's extension), each
+    // of its part of the way (a diagonal: whichever runs out first); crouched much less (a crouch walk's short steps).
+    // (legs5: back 0.4 -> 0.6: at 0.4 a run backwards took 6.75 steps a second, twice a run's -- skipping, and the free
+    // arm swinging on them stretched x1.066 in flat play, vr_flattpbody_test; the hip extends to -12 deg of -35 there)
+    const float reach   = za::clamp(vr_body_gait_reach.value, 0.4f, 2.f) * leg *
+                          za::min(1.f,
+                                  za::min(0.3f / za::max(sideways, 0.01f),
+                                          glm::mix(backReach, 0.4f, crouch) / za::max(backwards, 0.01f))) *
+                          (1.f - 0.6f * crouch) / (1.f + 1.5f * gait.slope);
+    float       cadence = gaitCadence(speed, gait.runShare) * za::clamp(vr_body_gait_cadence.value, 0.4f, 2.f) *
                           za::max(0.5f, 1.f - 0.3f * wade);
     // (never slower than a slow walk's: a foot hanging in the air through a slowing down looks stuck)
     cadence = za::max(cadence, 1.2f);
     if (2.f * speed * duty / cadence > reach)
     {
-        duty    = za::min(duty, za::max(0.18f, cadence * reach / (2.f * speed)));
+        // (a side step's gallop is in the air longer before it steps quicker)
+        duty    = za::min(duty, za::max(glm::mix(0.16f, 0.1f, sideways), cadence * reach / (2.f * speed)));
         cadence = za::max(cadence, 2.f * speed * duty / reach);
     }
-    const bool  starting = gait.legs <= 0.f;
-    const float ease     = starting ? 1.f : 1.f - za::exp(-6.f * dt);
     gait.duty += (duty - gait.duty) * ease;
     gait.rate    = 0.5f * cadence;
     gait.contact = 2.f * speed * gait.duty / cadence;
@@ -419,7 +475,7 @@ void updateGait(const Body& b, float dt)
         gait.lift   = 0.07f + 0.07f * run + 0.1f * wade;
         gait.prevPhase = gait.phase;
         gait.phase = newGait()
-                         ? gaitCycle(b, speed, sideways, backwards, wade, dt)
+                         ? gaitCycle(b, speed, wade, dt)
                          : za::fmod(gait.phase + oldStepRate(b, speed, wade) * dt * glm::pi<float>(), glm::two_pi<float>());
         const float before = gait.prevPhase; // (gaitCycle: where a new cycle starts)
         // A foot's swing ends (its cycle wraps: the left's at the phase's wrap, the right's at half of it): a touchdown.
@@ -567,6 +623,15 @@ namespace
 constexpr float STEP_TIME     = 0.3f;  // seconds a step takes
 constexpr float STEP_LIFT     = 0.06f; // metres
 constexpr float STEP_DISTANCE = 0.25f; // metres the body may move from the feet before they step
+// (legs3) The walk and run cycle: a foot at least this far out to its own side of the body's middle (metres: the feet
+// never cross), and a crouch walk's swing this high (a share of the leg).
+constexpr float footGapHalf = 0.05f;
+constexpr float crouchLift  = 0.08f;
+// (legs5) Crouched, the feet stand this far ahead of the hips (a share of the leg: homeOf).
+constexpr float crouchFeetAhead = 0.1f;
+// (legs4) The hip-to-ankle line out to its side at most this far from straight down (degrees; a person's hip abducts
+// about 45 from the trunk's line, and the trunk leans into a strafe).
+constexpr float spreadMostDeg = 27.f;
 
 // Degrees from `from` to `to`, -180 .. 180.
 using geom::yawDelta;
@@ -579,11 +644,19 @@ using geom::yawDelta;
 
 // Where the foot of `side` stands under the body: under where it stands, the head less its lean (the
 // balance point: crouching pushes the hips back and the knees forward; vr_body_legs_back further back,
-// to match a posture), as far apart as the hips.
+// to match a posture), as far apart as the hips. (legs3) Crouched, further forward, most of a thigh at a full crouch:
+// a squatter's feet are under the knees, ahead of the hips (sat back behind the heels) -- under the hips, the hips a
+// quarter metre off the floor, the knees folded past 160 deg and went down to the floor, behind the body.
+// (legs5, his note: crouched "the thighs press into the belly") Crouched, from the hips instead: the feet a little ahead
+// of them (crouchFeetAhead of the leg), the shins tipped forward and the knees out ahead over the toes, the thighs about
+// level -- a squat's (the pelvis higher, the trunk tipped over it: solveTorso's crouchSeat). From the head, with the
+// trunk tipped further, the feet were 0.2-0.5 m ahead of the hips, the shins upright, the knees above the hips.
 [[nodiscard]] glm::vec2 homeOf(const Body& b, const glm::vec3& stand, int side)
 {
-    const glm::vec3 centre = stand - b.fwd * (vr_body_legs_back.value * b.m2w);
-    const glm::vec3 h      = centre + b.left * (bind().pos[side == 0 ? ThighL : ThighR].y * b.m2w);
+    const float     standing = -vr_body_legs_back.value * b.m2w;
+    const float     squat    = glm::dot(b.bones[Pelvis].pos - stand, b.fwd) + crouchFeetAhead * legMetres(b) * b.m2w;
+    const glm::vec3 centre   = stand + b.fwd * glm::mix(standing, squat, b.crouchPose);
+    const glm::vec3 h        = centre + b.left * (bind().pos[side == 0 ? ThighL : ThighR].y * b.m2w);
     return {h.x, h.y};
 }
 
@@ -665,7 +738,10 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
     {
         return 0.f;
     }
-    return za::clamp(z - u.z, -48.f, 48.f);
+    // (legs4) No higher or lower than 0.8 of a leg (Quake's 18-unit step is about 0.7 of one): a ledge or a crate's top beside the
+    // way is not a step -- running a circle by one, a foot landed on it 1.6 m up, the hip folded past 160 deg.
+    const float rise = za::clamp(z - u.z, -48.f, 48.f);
+    return za::abs(rise) > 0.8f * legMetres(b) * b.m2w ? 0.f : rise;
 }
 
 // The walk and run cycle's ankle of `side` (world), its yaw; its lock or swing moved on (vr_avatar_legs.cpp, "The walk
@@ -682,14 +758,87 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
     const int       thigh   = side == 0 ? ThighL : ThighR;
     const float     leg     = (boneLength(thigh, thigh + 1) + boneLength(thigh + 1, thigh + 2)) * b.legM2w;
     const float     run     = gait.runShare;
-    const float     heel    = za::clamp(vr_body_gait_heel.value, 0.f, 40.f) * (1.f - 0.67f * run);
-    const float     toe     = za::clamp(vr_body_gait_toe.value, 0.f, 60.f);
-    const float     apart   = (side == 0 ? 1.f : -1.f) * CLAMP(-0.08f, vr_body_step_width.value, 0.25f);
-    const glm::vec3 lean    = leanFeet(b);
+    // (legs3) The legs' frame, turned towards a diagonal's way (Gait::hipTurn); the way across it and back along it.
+    const float     legYaw  = bodyYaw + gait.hipTurn;
+    const glm::vec3 legLeft = yawForward(legYaw + 90.f);
+    const float     back    = gait.backwards;
+    const float     across  = gait.sideways;
+    const float     crouch  = b.crouchPose;
+    const float     sigma   = side == 0 ? 1.f : -1.f;
+    // The roll heel to toe forwards; (legs3) backwards the reverse, the toes landing first and the heel coming down,
+    // the toes rising about the heel as it leaves (a step back is a step forward played backwards); smaller sideways.
+    const float     heel      = za::clamp(vr_body_gait_heel.value, 0.f, 40.f) * (1.f - 0.67f * run) * (1.f - back) *
+                                (1.f - 0.6f * across);
+    const float     toe       = za::clamp(vr_body_gait_toe.value, 0.f, 60.f) * (1.f - back) * (1.f - 0.5f * across) *
+                                (1.f - 0.4f * crouch);
+    const float     backToe   = 0.5f * za::clamp(vr_body_gait_toe.value, 0.f, 60.f) * back;
+    const float     backHeel  = 0.5f * za::clamp(vr_body_gait_heel.value, 0.f, 40.f) * back;
+    const float     landPitch = heel - backToe; // (toes up: a heel's landing; down: a step back's toes)
+    const float     apart     = sigma * CLAMP(-0.08f, vr_body_step_width.value, 0.25f);
+    const glm::vec3 lean      = leanFeet(b);
+    // (legs3, his note: strafing "it looks like the legs cross each other") Side steps: each foot's stance kept on its
+    // own side of the body, out from the middle by footGapHalf at the least -- the leading foot steps out, the trailing
+    // one closes towards it, never past it: the stance's spread across the way pushes both stances out.
+    const float acrossGround = gait.contact * za::abs(glm::dot(gait.dir, legLeft));
+    const float spreadOut = za::max(0.f, 0.5f * acrossGround + footGapHalf - (za::abs(bind().pos[ThighL].y) + sigma * apart));
     // Where it lands, from where it stands under the body: half the stance's ground ahead along the way, out by the
     // step width and with the lean.
-    const glm::vec3 landRel3 = gait.dir * (0.5f * gait.contact * b.m2w) + b.left * (apart * b.m2w) + lean;
+    const glm::vec3 landRel3 = gait.dir * (0.5f * gait.contact * b.m2w) + b.left * (apart * b.m2w) +
+                               legLeft * (sigma * spreadOut * b.m2w) + lean;
     const glm::vec2 landRel{landRel3.x, landRel3.y};
+    // (legs3) How far out to its own side of the body's middle a foot is (metres of the body; under 0: crossed): the
+    // middle under the body moved by the lean, which carries both feet alike.
+    const glm::vec2 standXY{stand.x + lean.x, stand.y + lean.y};
+    const glm::vec2 legLeft2{legLeft.x, legLeft.y};
+    const auto      outFromMiddle = [&](const glm::vec2& p) { return sigma * glm::dot(p - standXY, legLeft2) / b.m2w; };
+    // (legs3) The knee's bend for a hip-to-ankle distance (degrees; 0 straight).
+    const float a          = boneLength(thigh, thigh + 1) * b.legM2w;
+    const float l          = boneLength(thigh + 1, thigh + 2) * b.legM2w;
+    const auto  kneeBendAt = [&](float dist)
+    { return glm::degrees(za::acos(za::clamp((dist * dist - a * a - l * l) / za::max(2.f * a * l, 1e-4f), -1.f, 1.f))); };
+    // (legs3) A person's knee folds 150 deg at most (a full squat's 155): a planted foot further under the hip lifts,
+    // a swinging one keeps at least this far from the hip.
+    const float kneeMost  = glm::mix(150.f, 155.f, crouch);
+    const float closeMost = za::sqrt(za::max(0.f, a * a + l * l + 2.f * a * l * za::cos(glm::radians(kneeMost))));
+    // (legs4) A person's hip spreads about 45 deg at most (abduction, from the trunk's line, which leans into a strafe
+    // or a curve): the hip-to-ankle line no more than spreadMostDeg out to its side of the trunk (the swing's bent knee
+    // carries the thigh a little further). A planted foot further out lifts (a side step's trailing foot, left out as
+    // the body goes on), a landing or swinging one keeps in.
+    const glm::vec3 trunkUp   = glm::normalize(b.bones[Chest].pos - b.bones[Pelvis].pos + UP * 1e-4f);
+    const glm::vec3 outward   = b.left * sigma;
+    const glm::vec3 outT      = glm::normalize(outward - trunkUp * glm::dot(outward, trunkUp) + outward * 1e-4f);
+    const float     spreadTan = za::tan(glm::radians(spreadMostDeg));
+    const auto      outOfHip  = [&](const glm::vec3& p)
+    { return glm::dot(p - hip, outT) - spreadTan * za::max(glm::dot(hip - p, trunkUp), 0.2f * leg); };
+    // (legs4) ... and no further from the hip than the leg reaches, drawn in along the floor: a diagonal's landing
+    // ahead and across, the hips sunk, was out of reach, and solveLeg drew the planted ankle in (a slide of 7%).
+    const float reachMost = 0.97f * leg * (1.f + walkKnee());
+    // (legs5) Drawn in along the floor, never down: the trunk leaning into a curve tips its out line up on the outer
+    // side, and moving the foot back along it took the outer foot's toes 0.8-1.8 units into the floor (the circle).
+    const glm::vec3 outFlat = glm::normalize(glm::vec3{outT.x, outT.y, 0.f} + outward * 1e-4f);
+    const auto      keepIn  = [&](glm::vec3& p)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            const float over = outOfHip(p);
+            if (over <= 0.f)
+            {
+                break;
+            }
+            // (how fast outOfHip falls as the foot moves in: along the out line, and up the trunk's line where the
+            // spread's allowance grows with the depth below the hip)
+            const float deep = glm::dot(hip - p, trunkUp) > 0.2f * leg ? spreadTan * glm::dot(outFlat, trunkUp) : 0.f;
+            p -= outFlat * (over / za::max(0.3f, glm::dot(outFlat, outT) + deep));
+        }
+        const glm::vec3 off  = p - hip;
+        const float     flat = glm::length(glm::vec2{off.x, off.y});
+        const float     most = za::sqrt(za::max(0.f, reachMost * reachMost - off.z * off.z));
+        if (flat > most && flat > 1e-4f)
+        {
+            p.x = hip.x + off.x * (most / flat);
+            p.y = hip.y + off.y * (most / flat);
+        }
+    };
 
     if (g.fresh)
     {
@@ -700,22 +849,26 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         g.fromZ     = g.drawn.z;
         g.fromYaw   = g.drawnYaw;
         g.fromPitch = 0.f;
+        g.fromKnee  = kneeBendAt(glm::distance(hip, g.drawn));
         g.swingAt   = g.planted ? d : u;
     }
     else if (g.planted && !gait.stopping &&
              (u >= d || (gait.amount > 0.9f && u > 0.2f * d &&
                          (glm::distance(hip, g.lock) > 0.985f * leg * (1.f + walkKnee()) ||
-                          glm::length(glm::vec2{g.lock.x, g.lock.y} - home) > 0.85f * leg))))
+                          glm::length(glm::vec2{g.lock.x, g.lock.y} - home) > 0.85f * leg ||
+                          outFromMiddle({g.lock.x, g.lock.y}) < 0.5f * footGapHalf ||
+                          kneeBendAt(glm::distance(hip, g.lock)) > kneeMost || outOfHip(g.lock) > 0.f))))
     {
         // (gemrev4: never once stopped -- Gait::stopping: the planted foot waits for the swinging one to land)
-        // (or past half its stance with the hip gone out of the leg's reach -- a tight curve, the lean: it lifts early
-        // rather than sliding)
+        // (or past half its stance with the hip gone out of the leg's reach -- a tight curve, the lean -- or, legs3, the
+        // body's middle come over it: it lifts early rather than sliding or the feet crossing)
         // Toe-off: the swing starts where the ankle is, relative to where the foot stands under the body.
         g.planted   = false;
         g.fromRel   = glm::vec2{g.drawn.x, g.drawn.y} - home;
         g.fromZ     = g.drawn.z;
         g.fromYaw   = g.drawnYaw;
         g.fromPitch = g.pitch;
+        g.fromKnee  = kneeBendAt(glm::distance(hip, g.drawn));
         g.swingAt   = u;
     }
     else if (!g.planted && u < was)
@@ -724,7 +877,16 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         g.planted          = true;
         const glm::vec2 at = home + landRel;
         g.lock             = {at.x, at.y, footZ + floorRise(b, at, {stand.x, stand.y})};
-        g.lockYaw          = bodyYaw;
+        keepIn(g.lock); // (legs4: no wider than the hip spreads)
+        // (legs3: as the swing, no closer to the hip than the knee folds -- crouched, going backwards, it landed under
+        // the hip with the knee past its fold and the drawn ankle slid)
+        if (const glm::vec3 off = g.lock - hip; crouch > 0.05f && glm::length(off) < closeMost)
+        {
+            const glm::vec3 legFwd3 = yawForward(legYaw);
+            const float     flat2   = closeMost * closeMost - off.z * off.z - za::pow(glm::dot(off, legLeft), 2.f);
+            g.lock += legFwd3 * za::max(0.f, za::sqrt(za::max(0.f, flat2)) - glm::dot(off, legFwd3));
+        }
+        g.lockYaw = legYaw; // (legs3: along the legs' frame, turned towards a diagonal)
     }
 
     float     pitch = 0.f;
@@ -747,11 +909,12 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         // (gemrev4: stopped, held down past its stance's end -- Gait::stopping -- the heel comes down again)
         const float q     = u / d;
         const float lower = 1.f - smooth01((q - 1.f) / 0.5f);
-        pitch             = q < 0.15f  ? heel * (1.f - smooth01(q / 0.15f))
-                            : q > 0.5f ? -toe * smooth01((q - 0.5f) / 0.5f) * lower
-                                       : 0.f;
-        yaw               = g.lockYaw;
-        ankle             = g.lock + footRoll(b, side, yawForward(yaw), pitch);
+        // (legs3: backwards the toes first, the heel coming down; the toes rising about the heel to leave)
+        pitch = q < 0.15f  ? (heel - backToe) * (1.f - smooth01(q / 0.15f))
+                : q > 0.5f ? (backHeel - toe) * smooth01((q - 0.5f) / 0.5f) * lower
+                           : 0.f;
+        yaw   = g.lockYaw;
+        ankle = g.lock + footRoll(b, side, yawForward(yaw), pitch);
     }
     else
     {
@@ -762,7 +925,7 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         const glm::vec3 v      = velocity();
         const glm::vec2 landAt = home + glm::vec2{v.x, v.y} * ((1.f - u) / rate) + landRel;
         const float     landZ  = footZ + floorRise(b, landAt, {stand.x, stand.y});
-        const glm::vec3 landed = glm::vec3{home + landRel, landZ} + footRoll(b, side, yawForward(bodyYaw), heel);
+        const glm::vec3 landed = glm::vec3{home + landRel, landZ} + footRoll(b, side, yawForward(legYaw), landPitch);
         // Along the ground, from the toe-off to the landing under the body, leaving and arriving about still in the world
         // (moving back under the body at its speed: a Hermite curve's ends), the ends' pace held to the stance's ground.
         const glm::vec2 to = glm::vec2{landed.x, landed.y} - home;
@@ -770,28 +933,58 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         const float     pace    = za::min(glm::length(glm::vec2{v.x, v.y}) * swing, gait.contact * b.m2w);
         const glm::vec2 tangent = -dir2 * pace;
         const float     s2 = s * s, s3 = s2 * s;
-        const glm::vec2 rel = g.fromRel * (2.f * s3 - 3.f * s2 + 1.f) + tangent * (s3 - 2.f * s2 + s) +
-                              to * (-2.f * s3 + 3.f * s2) + tangent * (s3 - s2);
-        // Up: walking an arc lifting the ankle vr_body_gait_lift of the leg, highest a little before half way; running
-        // the heel kicking up behind (vr_body_gait_kick, more with the speed), highest early.
-        const float speed = glm::length(glm::vec2{v.x, v.y}) / b.m2w;
-        const float from  = za::clamp(vr_body_gait_run_speed.value, 0.5f, 6.f);
-        const float kick  = za::clamp(vr_body_gait_kick.value, 0.f, 0.8f) *
-                            za::clamp(0.5f + 0.1f * (speed - from), 0.5f, 1.3f);
-        const float rise  = leg * glm::mix(za::clamp(vr_body_gait_lift.value, 0.f, 0.5f), kick, run) +
-                            0.1f * water.wade * b.m2w;
-        const float peak  = glm::mix(0.45f, 0.32f, run);
-        const float arc   = za::sin(glm::pi<float>() * za::pow(s, za::log(0.5f) / za::log(peak)));
-        ankle             = {home.x + rel.x, home.y + rel.y, glm::mix(g.fromZ, landed.z, smooth01(s)) + rise * arc};
+        glm::vec2       at = home + g.fromRel * (2.f * s3 - 3.f * s2 + 1.f) + tangent * (s3 - 2.f * s2 + s) +
+                             to * (-2.f * s3 + 3.f * s2) + tangent * (s3 - s2);
+        // (legs3) Never across the body's middle (the curve's ends, moving with the ground, can swing it in a little).
+        if (const float out = outFromMiddle(at); out < footGapHalf)
+        {
+            at += legLeft2 * (sigma * (footGapHalf - out) * b.m2w);
+        }
+        // Up (legs3, his note: "the knees go a little bit too upwards and forwards ... when going backwards the knees
+        // are far too forward -- it looks more like spider legs"): from the knee's bend, as a person's swing is, not an
+        // arc of the ankle. The knee bends from what it had at the lift-off to its most (vr_body_gait_knee_walk, a
+        // person's 60-65 deg; running vr_body_gait_knee_run, 90-110 jogging, more sprinting: Novacheck 1998) while the
+        // foot is behind the hip -- the shin folding back under the thigh, the heel kicking up behind, never the knee
+        // punching up ahead -- then straightens to land; the ankle as high as that bend holds it below the hip where it
+        // is along the ground. Backwards (time-reversed) the most comes late, as the foot passes behind, and less;
+        // sideways less. Crouched, a crouch walk's low step instead (the knees already bent most of the way).
+        const float speed   = glm::length(glm::vec2{v.x, v.y}) / b.m2w;
+        const float from    = za::clamp(vr_body_gait_run_speed.value, 0.5f, 6.f);
+        const float kneeRun = za::clamp(vr_body_gait_knee_run.value, 40.f, 140.f) *
+                              za::clamp(0.9f + 0.025f * (speed - from), 0.9f, 1.1f);
+        const float most    = glm::mix(za::clamp(vr_body_gait_knee_walk.value, 20.f, 100.f), kneeRun, run) *
+                              (1.f - 0.3f * back) * (1.f - 0.35f * across);
+        const float peakAt  = glm::mix(glm::mix(0.42f, 0.36f, run), 0.64f, back);
+        const float bend    = s < peakAt ? glm::mix(g.fromKnee, most, smooth01(s / peakAt))
+                                         : glm::mix(most, 5.f, smooth01((s - peakAt) / (1.f - peakAt)));
+        const float k       = glm::radians(bend);
+        const float reachD  = za::sqrt(za::max(0.f, a * a + l * l + 2.f * a * l * za::cos(k)));
+        const float along   = glm::length(at - glm::vec2{hip.x, hip.y});
+        const float ground  = glm::mix(g.fromZ, landed.z, smooth01(s));
+        const float bent    = along < reachD ? hip.z - za::sqrt(reachD * reachD - along * along) - ground : 0.f;
+        const float arch    = za::sin(glm::pi<float>() * s);
+        const float rise    = glm::mix(za::max(bent, 0.04f * leg * arch), crouchLift * leg * arch, crouch) +
+                              0.1f * water.wade * b.m2w * arch;
+        ankle               = {at.x, at.y, ground + rise};
+        keepIn(ankle); // (legs4: no wider than the hip spreads)
+        // (no closer to the hip than the knee folds: out along the legs' forward, under the knee)
+        if (const glm::vec3 off = ankle - hip; crouch > 0.05f && glm::length(off) < closeMost)
+        {
+            const glm::vec3 legFwd3 = yawForward(legYaw);
+            const float     flat2   = closeMost * closeMost - off.z * off.z - za::pow(glm::dot(off, legLeft), 2.f);
+            const float     ahead   = za::sqrt(za::max(0.f, flat2));
+            ankle += legFwd3 * za::max(0.f, ahead - glm::dot(off, legFwd3));
+        }
         // The toes pushed off, coming up to clear the floor by 60% of the swing, then to the heel's landing.
         // (legs2: from the roll it lifted off with, not the full toe-off's -- an early lift-off, a run's usual one,
         // leaves with the heel not yet up, and jumping to it put the toes 2.2 units into the floor; the rest of the
         // push-off follows in the air, the ankle rising faster than the toes go down)
         const float shortOf = za::max(0.f, toe + g.fromPitch);
-        pitch               = s < 0.6f ? glm::mix(g.fromPitch, 5.f, smooth01(s / 0.6f)) -
+        const float clear   = 5.f * (1.f - back);
+        pitch               = s < 0.6f ? glm::mix(g.fromPitch, clear, smooth01(s / 0.6f)) -
                                              shortOf * za::sin(glm::pi<float>() * za::min(1.f, s / 0.4f))
-                                       : glm::mix(5.f, heel, smooth01((s - 0.6f) / 0.4f));
-        yaw                 = g.fromYaw + yawDelta(bodyYaw, g.fromYaw) * smooth01(s);
+                                       : glm::mix(clear, landPitch, smooth01((s - 0.6f) / 0.4f));
+        yaw                 = g.fromYaw + yawDelta(legYaw, g.fromYaw) * smooth01(s);
     }
     g.pitch = pitch;
     return ankle;
@@ -834,6 +1027,9 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
         stance.follow = -1;
         stance.moving = false;
         stance.valid  = true;
+        // (legs4) The walk and run cycle starts again from there too: a teleport while walking (vr_legs_test's setpos
+        // from one way to the next) swung a foot from 17 m back across to under the body, kicking it up behind.
+        gait.legs = 0.f;
         return;
     }
 
@@ -985,6 +1181,71 @@ namespace
     return hip + dir * (reach * bent);
 }
 
+// (legs5) A person's hip spreads about 45 deg (abduction) and draws in about 25 (adduction), from the trunk's line. The
+// walk's ankle is kept within spreadMostDeg of it (gaitFoot), but the knee's bend towards the legs' front, the foot's
+// yaw lagging the body's in a curve and the trunk leaning into it, carried the thigh further: the circle's outer swing
+// 46-51 deg, its inner one -36. Turns the knee of `side` about the hip-to-ankle line (the ankle and both bones' lengths
+// unchanged) as little as keeps the thigh within these, `weight` of the way; `bend` turns with it.
+constexpr float thighSpreadMost = 42.f;
+constexpr float thighDrawMost   = 22.f;
+
+void keepThighSpread(const Body&      b,
+                     int              side,
+                     const glm::vec3& hip,
+                     const glm::vec3& ankle,
+                     float            weight,
+                     glm::vec3&       knee,
+                     glm::vec3&       bend)
+{
+    const glm::vec3 line = ankle - hip;
+    const float     len  = glm::length(line);
+    const float     a    = glm::length(knee - hip);
+    if (weight <= 1e-3f || len < 1e-3f || a < 1e-3f)
+    {
+        return;
+    }
+    const glm::vec3 axis    = line / len;
+    const glm::vec3 trunkUp = glm::normalize(b.bones[Chest].pos - b.bones[Pelvis].pos + UP * 1e-4f);
+    const glm::vec3 outward = side == 0 ? b.left : -b.left;
+    const glm::vec3 outT    = glm::normalize(outward - trunkUp * glm::dot(outward, trunkUp) + outward * 1e-4f);
+    // The knee on its circle about the line: centre c, radius r, at angle t from e1 (where it is) towards e2.
+    const glm::vec3 rel = knee - hip;
+    const glm::vec3 c   = axis * glm::dot(rel, axis);
+    const glm::vec3 off = rel - c;
+    const float     r   = glm::length(off);
+    if (r < 1e-4f)
+    {
+        return;
+    }
+    const glm::vec3 e1 = off / r;
+    const glm::vec3 e2 = glm::cross(axis, e1);
+    // The thigh's reach out: base + amp * cos(t - t0).
+    const float base = glm::dot(c, outT);
+    const float p = r * glm::dot(e1, outT), q = r * glm::dot(e2, outT);
+    const float amp = za::sqrt(p * p + q * q);
+    const float now = base + p;
+    const float hi  = a * za::sin(glm::radians(thighSpreadMost));
+    const float lo  = -a * za::sin(glm::radians(thighDrawMost));
+    if ((now <= hi && now >= lo) || amp < 1e-5f)
+    {
+        return;
+    }
+    const float want = now > hi ? hi : lo;
+    const float t0   = za::atan2(q, p);
+    const float s    = za::acos(za::clamp((want - base) / amp, -1.f, 1.f));
+    // The nearer of t0 + s and t0 - s to 0 (where the knee is).
+    const auto  wrap = [](float x) { return za::atan2(za::sin(x), za::cos(x)); };
+    const float t1 = wrap(t0 + s), t2 = wrap(t0 - s);
+    const float t = weight * (za::abs(t1) < za::abs(t2) ? t1 : t2);
+    if (za::abs(t) < 1e-5f)
+    {
+        return;
+    }
+    const glm::quat turn = glm::angleAxis(t, axis);
+    knee                 = hip + turn * rel;
+    bend                 = turn * bend;
+}
+
 } // namespace
 
 namespace detail
@@ -1066,8 +1327,13 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         still = basis(knee - t.pos, bend);
     }
 
-    // The knee points between the body's forward and the foot's (swimming, the body's).
-    glm::vec3   kneeDir = safeNormalize(b.fwd + footFwd, b.fwd);
+    // The knee points between the body's forward and the foot's (swimming, the body's). (legs3: walking, the legs'
+    // forward: turned towards a diagonal's way, Gait::hipTurn.)
+    const glm::vec3 legFwd = gaitLegs ? yawForward(glm::degrees(za::atan2(b.fwd.y, b.fwd.x)) + gait.hipTurn) : b.fwd;
+    // (legs3, his note: crouched "knees and feet can go behind the player model completely") Crouched, up as well: the
+    // hips as low as the knees, the hip-to-ankle line runs forward along the floor, and a forward-only pole has nothing
+    // across it to bend towards -- the knee went down or behind. A squatter's knees are up and ahead, over the toes.
+    glm::vec3   kneeDir = safeNormalize(legFwd + footFwd + UP * (0.8f * b.crouchPose), b.fwd);
     const float swim    = water.swim;
     // bodylean (vr_body_motion): walking, the legs reach a little longer than straight (the knees bend through the
     // stride instead of locking), and a foot further out than the leg reaches (a stride's ends) comes in along the
@@ -1219,9 +1485,13 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     const float thighNow = a * kickStretch * legLong;
     const float shinNow  = l * kickStretch * legLong;
 
-    glm::vec3       bend;
-    const glm::vec3 knee = twoBone(t.pos, target, thighNow, shinNow, kneeDir + outward * 0.1f, kneeDir, bend);
-    t.rot                = basis(knee - t.pos, bend);
+    glm::vec3 bend;
+    glm::vec3 knee = twoBone(t.pos, target, thighNow, shinNow, kneeDir + outward * 0.1f, kneeDir, bend);
+    if (gaitLegs && !kicking)
+    {
+        keepThighSpread(b, side, t.pos, target, walkLegs * gait.amount, knee, bend); // (legs5)
+    }
+    t.rot = basis(knee - t.pos, bend);
 
     c.pos                   = knee;
     const glm::vec3 shinDir = safeNormalize(target - knee, -UP);

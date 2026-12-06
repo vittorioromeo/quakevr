@@ -965,6 +965,7 @@ static void V_CalcRefdef (seatview_t *sv) // QVR: splitscreen: the seat's view
 	VR_FlatFlycamView (r_refdef.vieworg, r_refdef.viewangles); // QVR: the flatscreen fly camera (vr_flat_flycam; vr/vr_flycam.cpp): his own eye remembered, then the view flown free while it is on
 	VR_ReloadStudioView (r_refdef.vieworg, r_refdef.viewangles); // QVR: the Reload Studio's orbit camera round him while its window and its camera are on (vr/vr_reloadstudio.cpp); else the view is left as it is
 	VR_DeathStudioView (r_refdef.vieworg, r_refdef.viewangles); // QVR: the Death Studio's orbit camera round its subject while its window is open (vr/vr_deathstudio.cpp)
+	VR_LegsCamView (r_refdef.vieworg, r_refdef.viewangles); // QVR: vr_body_legs_cam's camera following the body, looking at its legs (vr/vr_avatar_legstest.cpp); else the view is left
 	// QVR END
 }
 

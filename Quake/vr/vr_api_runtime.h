@@ -180,6 +180,9 @@ extern "C"
                              float* viewangles); // V_CalcRefdef, after the fly camera: the Reload Studio's orbit camera
                                                  // round him while its window is open and its camera is on (vr/vr_reloadstudio.cpp;
                                                  // reloadstudio2); else the view is left as it is
+    void VR_LegsCamView(float* vieworg,
+                        float* viewangles); // V_CalcRefdef, last: vr_body_legs_cam's camera following the body, looking
+                                            // at its legs (vr/vr_avatar_legstest.cpp; legs3); else the view is left
     void VR_FlatFlycamLook(const float* before, float* angles); // CL_AccumulateCmd: (on) the frame's look turns the
                                                                 // camera, and his angles go back to `before`
     int VR_MoveJump(int jumpstate);   // CL_SendMove's jump bit: in_jump.state in, the bit out (flatscreen play, lying
