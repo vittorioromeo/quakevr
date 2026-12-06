@@ -51,6 +51,7 @@
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Math/Tan.hpp"
 
 
 #include "vr_geom.hpp"
@@ -619,6 +620,9 @@ constexpr float STEP_DISTANCE = 0.25f; // metres the body may move from the feet
 // never cross), and a crouch walk's swing this high (a share of the leg).
 constexpr float footGapHalf = 0.05f;
 constexpr float crouchLift  = 0.08f;
+// (legs4) The hip-to-ankle line out to its side at most this far from straight down (degrees; a person's hip abducts
+// about 45 from the trunk's line, and the trunk leans into a strafe).
+constexpr float spreadMostDeg = 30.f;
 
 // Degrees from `from` to `to`, -180 .. 180.
 using geom::yawDelta;
@@ -779,6 +783,34 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
     // a swinging one keeps at least this far from the hip.
     const float kneeMost  = glm::mix(150.f, 155.f, crouch);
     const float closeMost = za::sqrt(za::max(0.f, a * a + l * l + 2.f * a * l * za::cos(glm::radians(kneeMost))));
+    // (legs4) A person's hip spreads about 45 deg at most (abduction, from the trunk's line, which leans into a strafe
+    // or a curve): the hip-to-ankle line no more than spreadMostDeg out to its side of the trunk (the swing's bent knee
+    // carries the thigh a little further). A planted foot further out lifts (a side step's trailing foot, left out as
+    // the body goes on), a landing or swinging one keeps in.
+    const glm::vec3 trunkUp   = glm::normalize(b.bones[Chest].pos - b.bones[Pelvis].pos + UP * 1e-4f);
+    const glm::vec3 outward   = b.left * sigma;
+    const glm::vec3 outT      = glm::normalize(outward - trunkUp * glm::dot(outward, trunkUp) + outward * 1e-4f);
+    const float     spreadTan = za::tan(glm::radians(spreadMostDeg));
+    const auto      outOfHip  = [&](const glm::vec3& p)
+    { return glm::dot(p - hip, outT) - spreadTan * za::max(glm::dot(hip - p, trunkUp), 0.2f * leg); };
+    // (legs4) ... and no further from the hip than the leg reaches, drawn in along the floor: a diagonal's landing
+    // ahead and across, the hips sunk, was out of reach, and solveLeg drew the planted ankle in (a slide of 7%).
+    const float reachMost = 0.97f * leg * (1.f + walkKnee());
+    const auto  keepIn    = [&](glm::vec3& p)
+    {
+        if (const float over = outOfHip(p); over > 0.f)
+        {
+            p -= outT * over;
+        }
+        const glm::vec3 off  = p - hip;
+        const float     flat = glm::length(glm::vec2{off.x, off.y});
+        const float     most = za::sqrt(za::max(0.f, reachMost * reachMost - off.z * off.z));
+        if (flat > most && flat > 1e-4f)
+        {
+            p.x = hip.x + off.x * (most / flat);
+            p.y = hip.y + off.y * (most / flat);
+        }
+    };
 
     if (g.fresh)
     {
@@ -797,7 +829,7 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
                          (glm::distance(hip, g.lock) > 0.985f * leg * (1.f + walkKnee()) ||
                           glm::length(glm::vec2{g.lock.x, g.lock.y} - home) > 0.85f * leg ||
                           outFromMiddle({g.lock.x, g.lock.y}) < 0.5f * footGapHalf ||
-                          kneeBendAt(glm::distance(hip, g.lock)) > kneeMost))))
+                          kneeBendAt(glm::distance(hip, g.lock)) > kneeMost || outOfHip(g.lock) > 0.f))))
     {
         // (gemrev4: never once stopped -- Gait::stopping: the planted foot waits for the swinging one to land)
         // (or past half its stance with the hip gone out of the leg's reach -- a tight curve, the lean -- or, legs3, the
@@ -817,6 +849,7 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         g.planted          = true;
         const glm::vec2 at = home + landRel;
         g.lock             = {at.x, at.y, footZ + floorRise(b, at, {stand.x, stand.y})};
+        keepIn(g.lock); // (legs4: no wider than the hip spreads)
         // (legs3: as the swing, no closer to the hip than the knee folds -- crouched, going backwards, it landed under
         // the hip with the knee past its fold and the drawn ankle slid)
         if (const glm::vec3 off = g.lock - hip; crouch > 0.05f && glm::length(off) < closeMost)
@@ -905,6 +938,7 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         const float rise    = glm::mix(za::max(bent, 0.04f * leg * arch), crouchLift * leg * arch, crouch) +
                               0.1f * water.wade * b.m2w * arch;
         ankle               = {at.x, at.y, ground + rise};
+        keepIn(ankle); // (legs4: no wider than the hip spreads)
         // (no closer to the hip than the knee folds: out along the legs' forward, under the knee)
         if (const glm::vec3 off = ankle - hip; crouch > 0.05f && glm::length(off) < closeMost)
         {
@@ -965,6 +999,9 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
         stance.follow = -1;
         stance.moving = false;
         stance.valid  = true;
+        // (legs4) The walk and run cycle starts again from there too: a teleport while walking (vr_legs_test's setpos
+        // from one way to the next) swung a foot from 17 m back across to under the body, kicking it up behind.
+        gait.legs = 0.f;
         return;
     }
 
