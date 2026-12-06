@@ -3547,6 +3547,10 @@ float modelScale(const entity_t* e)
     {
         e = source; // (the body's mirror image: vr_bodyclone.cpp)
     }
+    if (const entity_t* body = qvr::view::shoulderBody(e))
+    {
+        e = body; // (a body's shoulder joins: its scale)
+    }
     if (const entity_t* body = mpavatar::plateBody(e))
     {
         e = body; // (another player's plates: his body's)
@@ -3650,6 +3654,10 @@ extern "C" int VR_AliasBonePosesSerial(const entity_t* e, const float** matrices
     if (const int armour = qvr::agarmor::bonePoses(e, matrices, serial))
     {
         return armour; // an armed humanoid's armour: its body's bones as drawn (vr_agarmor.cpp)
+    }
+    if (const int joins = qvr::view::shoulderBonePoses(e, matrices))
+    {
+        return joins; // a body's shoulder joins: its bones as drawn (vr_view_body.cpp, vr_shoulderjoin.cpp)
     }
     if (const int plates = qvr::view::plateBonePoses(e, matrices, qvr::view::PlatePass::View))
     {

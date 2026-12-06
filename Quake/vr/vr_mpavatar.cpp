@@ -170,6 +170,7 @@ struct Drawn
     int               pouchItems{0};
     view::ViewEntity  pauldron[2];
     view::ViewEntity  pauldronArm[2];
+    view::ViewEntity  shoulder; // his shoulder joins (vr_shoulderjoin.cpp: view::drawBody)
     // His armour's plates and their joints' leather on his body (B6c: the server's word on him), their pieces, their
     // bones (made as they are drawn: view::otherPlateBonePoses; sized when first shown); their morphs as yours (B11c
     // part 2: view::morphPlates, his state; the settled pieces, then each morph's).
@@ -1680,6 +1681,7 @@ void forEachDrawn(Drawn& d, F&& f)
         f(ve);
     }
     f(d.plateBridge);
+    f(d.shoulder);
 }
 
 // His power-ups on his copy as yours on you (syncfix; view::powerupLookOf, vr_body_powerups): the glow on his hands and
@@ -2039,6 +2041,7 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
     out.bridge      = &d.plateBridge;
     out.cap         = d.pauldron;
     out.arm         = d.pauldronArm;
+    out.shoulder    = &d.shoulder;
     d.plateReport   = -1;
     if (!view::drawBody(b, out) || !avatar::otherSkeleton(slot, d.skeleton))
     {
@@ -3030,6 +3033,7 @@ void addDrawn(int e, const entity_t* replace)
         add(ve);
     }
     add(d.plateBridge);
+    add(d.shoulder);
     if (d.body.visible && d.body.ent.model)
     {
         bool replaced = false;
@@ -3418,6 +3422,18 @@ const entity_t* plateBody(const entity_t* e)
     return p ? &p->body.ent : nullptr;
 }
 
+const entity_t* shoulderBody(const entity_t* e)
+{
+    const auto* first = reinterpret_cast<const unsigned char*>(&copies().drawn.of[0]);
+    const auto* p     = reinterpret_cast<const unsigned char*>(e);
+    if (p < first || p >= first + sizeof(copies().drawn.of))
+    {
+        return nullptr;
+    }
+    const Drawn& d = copies().drawn.of[(p - first) / sizeof(Drawn)];
+    return e == &d.shoulder.ent ? &d.body.ent : nullptr;
+}
+
 int bonePoses(const entity_t* e, const float** matrices)
 {
     int index = 0;
@@ -3501,6 +3517,7 @@ const view::ViewEntity* find(const entity_t* e)
     found = found ? found : in(d.pauldronArm, 2);
     found = found ? found : in(d.plate, Drawn::plateCount);
     found = found ? found : in(&d.plateBridge, 1);
+    found = found ? found : in(&d.shoulder, 1);
     return found ? found : in(&d.body, 1);
 }
 

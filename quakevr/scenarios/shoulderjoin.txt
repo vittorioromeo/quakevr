@@ -1,0 +1,11 @@
+# shoulderjoin: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The shoulder joins (vr_body_shoulders,
+# vr_shoulderjoin.cpp): the vest's fabric over each shoulder joining the arms to the torso, pauldrons off so they show.
+# Open floor in vrtesthall, a shotgun in the right hand; flat-screen's third-person camera on (VR: look in a mirror or
+# use the spectator view).
+title Shoulder joins: the vest's fabric over the shoulders, pauldrons off
+map vrtesthall
+notarget
+give "Shotgun" main
+cvar vr_body_pauldrons 0
+cvar vr_flat_tp 1
+hint Pauldrons are off. Look at your shoulders from behind and the side (flat-screen: the third-person camera; VR: a mirror or the spectator view) with the arms down, the gun raised to aim, both arms forward, crossed, out to the sides, behind the back and overhead: the vest's fabric covers the top of each shoulder and runs down to a hem on the upper arm, bending with the arm, no gap between arm and vest, no skin poking through it, no twist. Change Player Appearance > Body Shape: the same on every build. Player Appearance > Shoulders off: the old bare shoulders. Tunables: Debug > Tunables > Body > Shoulder Joins.

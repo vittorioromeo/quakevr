@@ -11649,6 +11649,9 @@ QVR_SLIDER(vr_player_plates_morph_time,
            noExt,
            "A new plate dissolves in over this long, as a gun's other ammo does. 0: at once.")
 QVR_TOGGLE(vr_body_pauldrons, "Pauldrons", "Leather pads over the shoulders and the tops of the arms, as the Quake ranger wears.")
+QVR_TOGGLE(vr_body_shoulders,
+           "Shoulders",
+           "The vest's fabric over each shoulder, bending with the arm, so the arms join the torso instead of standing beside it. On every body you see.")
 QVR_CYCLE(vr_body_pauldron_style,
           "Pauldron Style",
           "Armour colour: green, yellow or red as the armour you wear (leather without).",

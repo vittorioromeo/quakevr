@@ -12,6 +12,8 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+Flat-screen or VR: with Pauldrons off (Player Appearance), look at your shoulders from behind and the side (third person or a mirror) with the arms down, aiming, forward, crossed, out, behind and overhead, on every Body Shape: the vest's fabric covers each shoulder and bends with the arm down to a hem on the upper arm, in your clothes' colour, no gap to the vest, no skin poking through, no twist; Shoulders off brings back the bare shoulders. {tags:vr,flatscreen} {test:shoulderjoin}
+Multiplayer: another player's body (and splitscreen seats) shows the same shoulder fabric in his clothes' colour. {tags:multiplayer} {test:mp_dm_clothes}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
