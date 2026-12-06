@@ -1,0 +1,55 @@
+# fight48: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Quest profiling's big fight
+# (ROUND26.md, Quest survey "fight48"): vrfiringrange, 48 grunts, ogres, knights and scrags in six rows of eight ahead,
+# awake (no notarget), you in god mode: crowd wakes (sight sounds), voices, spawning mid-fight (the toolgun).
+title A big fight: 48 grunts, ogres, knights and scrags wake at once (god)
+map vrfiringrange
+god
+spawn "Grunt" 180 -168
+spawn "Ogre" 180 -120
+spawn "Knight" 180 -72
+spawn "Scrag" 180 -24
+spawn "Grunt" 180 24
+spawn "Ogre" 180 72
+spawn "Knight" 180 120
+spawn "Scrag" 180 168
+spawn "Grunt" 228 -168
+spawn "Ogre" 228 -120
+spawn "Knight" 228 -72
+spawn "Scrag" 228 -24
+spawn "Grunt" 228 24
+spawn "Ogre" 228 72
+spawn "Knight" 228 120
+spawn "Scrag" 228 168
+spawn "Grunt" 276 -168
+spawn "Ogre" 276 -120
+spawn "Knight" 276 -72
+spawn "Scrag" 276 -24
+spawn "Grunt" 276 24
+spawn "Ogre" 276 72
+spawn "Knight" 276 120
+spawn "Scrag" 276 168
+spawn "Grunt" 324 -168
+spawn "Ogre" 324 -120
+spawn "Knight" 324 -72
+spawn "Scrag" 324 -24
+spawn "Grunt" 324 24
+spawn "Ogre" 324 72
+spawn "Knight" 324 120
+spawn "Scrag" 324 168
+spawn "Grunt" 372 -168
+spawn "Ogre" 372 -120
+spawn "Knight" 372 -72
+spawn "Scrag" 372 -24
+spawn "Grunt" 372 24
+spawn "Ogre" 372 72
+spawn "Knight" 372 120
+spawn "Scrag" 372 168
+spawn "Grunt" 420 -168
+spawn "Ogre" 420 -120
+spawn "Knight" 420 -72
+spawn "Scrag" 420 -24
+spawn "Grunt" 420 24
+spawn "Ogre" 420 72
+spawn "Knight" 420 120
+spawn "Scrag" 420 168
+hint The crowd wakes and comes at you: every sight sound heard as they wake, the nearby ones all heard through the fight. Spawn more with the toolgun mid-fight: no hitch as they appear.
