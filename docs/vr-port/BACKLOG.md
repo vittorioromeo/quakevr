@@ -133,7 +133,7 @@ Open on 2026-11-28 (notes in ROUND26.md; the named archive/ROUND25.md sections f
   heavy blows count); left: his try in VR, then his OK to turn `vr_player_disarm` on.
 - **A downed grunt's gun against the level and its own body** (his ask 2026-12-07: a living knocked-down grunt's gun
   collides with the level and its own body, except the holding hand and forearm; "I sometimes see an active ragdoll's
-  gun penetrating the nearby ground/Wall"). Parked behind `vr_knockdown_gun_level 2` (default 0, as before; 1 a
+  gun penetrating the nearby ground/Wall"). Parked behind `vr_knockdown_gun_level 2` (default 1 since corpsegun8: a
   corpse's gun only). With it on the gun still sinks ~3.25 units held, 6 at worst (vr_agrunt_test 281), and the arm's
   swing and aim (ragspring), the tugs on its gun, an elite's get-up and a parry were tuned for a massless gun that never
   met the level: its weight (`vr_knockdown_gun_weight`, needed to hold it out) breaks them. Corpses too: that weight

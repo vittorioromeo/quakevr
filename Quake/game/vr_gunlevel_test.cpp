@@ -8,7 +8,7 @@
 //   1 the same with a rocket launcher (the longest gun)
 //   2 a shotgun grunt killed by the wall (an ordinary death: deathgun holds its gun on its dead hand): the same while
 //     it holds it
-// The run sets vr_knockdown_gun_level to 1 at least (a dead one's gun meets the level; default 0). Cases 0 and 1
+// The run sets vr_knockdown_gun_level to 1 at least (a dead one's gun meets the level; default 1 since corpsegun8). Cases 0 and 1
 // are checked only when it was 2 (a living ragdoll's gun meets the level only then;
 // default 1: printed). Each checked case checks the depth held 3 frames (the least of three: an arm swinging the gun at the floor at ~200 units/s
 // dips it for a frame, pushed out in 1-2) and a one-frame cap.
@@ -121,7 +121,7 @@ void VR_AGGL_Frame ()
 			SetCvar (kCvars[7], 1.0f); // (deathgun: the vr_agrunt tests run with it off)
 			gl.levelWas = qvr::vr_knockdown_gun_level.value;
 			if (gl.levelWas < 1.0f)
-				SetCvar ("vr_knockdown_gun_level", 1.0f); // (its corpse case: default 0, the corpses' option on)
+				SetCvar ("vr_knockdown_gun_level", 1.0f); // (its corpse case: the corpses' option on, default 1)
 		}
 		if (gl.cs >= kCases)
 		{
