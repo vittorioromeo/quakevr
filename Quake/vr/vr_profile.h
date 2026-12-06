@@ -90,6 +90,59 @@ extern "C"
     } vr_profcounts_t;
     extern vr_profcounts_t vr_profcounts;
 
+    // qeyeprof: the time spent inside GL calls, by kind (vr_profile_glcalls; glquake.h's VR_GLCT wraps each call). With
+    // it off a call tests vr_glct_on alone (a load and a branch). The main thread only (the GL context's). Ticks: the
+    // ARM generic timer on arm64 (19.2 MHz on the Quest), za::Clock's nanoseconds elsewhere (VR_GLCTHz).
+    enum
+    {
+        VR_GLCT_DRAW,    // glDraw* (instanced, indirect)
+        VR_GLCT_TEXBIND, // texture and sampler binds, the active unit, texture parameters
+        VR_GLCT_TEXUP,   // texture uploads (TexImage, TexSubImage, PixelStore, GenerateMipmap)
+        VR_GLCT_BUFBIND, // buffer binds (BindBuffer, BindBufferRange, BindBuffersRange)
+        VR_GLCT_BUFUP, // buffer uploads (BufferData, BufferSubData, MapBufferRange, UnmapBuffer, FlushMappedBufferRange)
+        VR_GLCT_PROGRAM, // UseProgram
+        VR_GLCT_UNIFORM, // Uniform*
+        VR_GLCT_VERTEX,  // vertex arrays, attribute pointers and divisors
+        VR_GLCT_STATE,   // fixed state: Enable/Disable, depth, blend, cull, masks, viewport, scissor, stencil
+        VR_GLCT_FB,      // framebuffers: binds, clears, invalidates, blits, draw buffers
+        VR_GLCT_SYNC,    // fences, queries, glGet*, glFlush
+        VR_GLCT_KINDS
+    };
+    typedef struct
+    {
+        long long ticks[VR_GLCT_KINDS]; // since the start (never cleared: the profiler takes differences)
+        long long calls[VR_GLCT_KINDS];
+    } vr_glct_t;
+    extern int       vr_glct_on; // vr_profile_glcalls with the profiler collecting, latched at each frame's start
+    extern long long vr_glct_t0; // the wrapped call's start
+    extern vr_glct_t vr_glct;
+    double           VR_GLCTHz(void); // ticks a second
+#if defined(__aarch64__)
+    static inline long long VR_GLCTNow(void)
+    {
+        long long v;
+        __asm__ volatile("mrs %0, cntvct_el0" : "=r"(v));
+        return v;
+    }
+#else
+long long VR_GLCTNow(void);
+#endif
+    static inline void VR_GLCTAdd(int kind)
+    {
+        vr_glct.ticks[kind] += VR_GLCTNow() - vr_glct_t0;
+        ++vr_glct.calls[kind];
+    }
+    static inline void* VR_GLCTAddPtr(int kind, void* v)
+    {
+        VR_GLCTAdd(kind);
+        return v;
+    }
+    static inline unsigned VR_GLCTAddU(int kind, unsigned v)
+    {
+        VR_GLCTAdd(kind);
+        return v;
+    }
+
     // The perf recorder (vr/vr_perfrec.hpp, vr_perf_record): the events of a frame that may make it a hitch, each with
     // its time (ms) and a name (copied; may be NULL). vr_perf_recording: latched at each frame's end; the call sites
     // test it before timing anything, so with the recorder off an event costs a load and a branch.
