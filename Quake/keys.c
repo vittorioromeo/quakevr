@@ -1263,6 +1263,12 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 	else if (!Key_Seat ()->down[key]) // QVR: splitscreen: the seat's keys
 		return; // ignore stray key up events
 
+	// QVR BEGIN (tutbinds): a map's keys panel's row waits for a key (vr_worldui.cpp): a key going down is its alone,
+	// never the game's, nor down for flat play (its release then a stray up, above)
+	if (down && dest == key_game && !seatmenu && CL_SeatIndex () == 0 && VR_WorldUiCapture (key))
+		return;
+	// QVR END
+
 	// QVR BEGIN: splitscreen: the seat's keys; the last key pressed
 	wasdown = Key_Seat ()->down[key];
 	Key_Seat ()->down[key] = down;

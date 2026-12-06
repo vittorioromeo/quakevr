@@ -130,6 +130,7 @@ void M_RefreshBounds (void);	// QVR: the current menu's bounds laid out again (a
 enum textmode_t M_TextEntry (void);
 qboolean M_WaitingForKeyBinding (void);
 void M_VRKeyCapture (qboolean on);	// QVR: a VR page's key row waits for a key (Voice Chat's Push-to-Talk): VR_Menu_Key takes it
+qboolean M_BindCommandKey (const char *command, int key, int devicemask); // QVR (tutbinds): the Keys menu's bind (shared)
 qboolean M_WantsConsole (float *alpha);
 qboolean M_ForcedCenterPrint (float *alpha);
 qboolean M_ForcedUnderwater (void);

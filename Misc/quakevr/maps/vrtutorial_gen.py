@@ -672,6 +672,19 @@ def with_flat(text, flat):
     return out
 
 
+# The world menu panels the tutorial may have: the engine draws each in a menu instance of its own and has 12
+# (Quake/vr/vr_menu.hpp menu::worldInstances; more are left out); the world UI tests add one here (vr_worldui.cpp
+# testPanel). tutbinds: it has 8 (Turning, Moving, the two keys panels, Controller Bindings, the pool's, the range's, the
+# darkness lesson's): at most 11, so the tests' panel still fits; raise worldInstances before going past that.
+WORLDUI_MAX_PANELS = 11
+
+
+def check_worldui_panels():
+    n = sum(1 for k, _ in ENTS + LATE if k.get("classname") == "func_vr_worldui")
+    assert n <= WORLDUI_MAX_PANELS, ("%d func_vr_worldui panels: the engine has %d world menu instances "
+                                     "(vr_menu.hpp menu::worldInstances, one kept for the tests' panel); raise it first" % (n, WORLDUI_MAX_PANELS + 1))
+
+
 def check_flat_wording():
     """Every flat wording used (a renamed tip or a retitled board would leave its wording behind)."""
     unused = (set(FLAT_TIPS) | set(FLAT_BANNERS)) - _flat_used
@@ -1219,6 +1232,19 @@ WORLDUI_MOVING = "Moving"
 WORLDUI_PAIR_WIDTH = 104
 WORLDUI_PAIR_GAP = 16
 WORLDUI_PAIR_Z = 64
+WORLDUI_PAIR_X = 1600   # (tutbinds: the pair's middle, left of the wall's; the keys on the rest of it)
+# The keys' wall (tutbinds): a flat screen's two keys panels (vr_menu_pages.inc pageTutorialKeysMoving / _Hands, the
+# keyboard and mouse's session) or, a controller in use, the Controller Bindings screen (vr_bindsetup.cpp worldDraw) in
+# their place; their middle across, each keys panel's width, the screen's, their middles' height (their own titles and hints
+# say what to do: no board over them).
+WORLDUI_KEYS_MOVING = "Keys: Moving and Fighting"
+WORLDUI_KEYS_HANDS = "Keys: Hands and More"
+WORLDUI_BINDINGS = "Controller Bindings"
+WORLDUI_KEYS_X = 1904
+WORLDUI_KEYS_WIDTH = 140
+WORLDUI_BINDINGS_WIDTH = 320
+WORLDUI_KEYS_Z = 112
+WORLDUI_KEYS_MENUHEIGHT = 360  # (its page laid out taller: every row shown, none scrolled out)
 # The pool's, the firing range's and the darkness lesson's panels (tutpanels; his VR notes 2026-11-30 16:46, 16:51, 16:51):
 # bespoke pages (vr_menu_pages.inc pageTutorialSwimming / _Weapons / _Flashlight), each mode's own rows, fitted.
 WORLDUI_SWIM = "Swimming Style"
@@ -1252,11 +1278,23 @@ def build_room2():
     # The south wall's clipped Locomotion panel (the first world panel) is gone (the author, 2026-11-30: "get rid of
     # the temporary panel ... Let's keep the right side of the room empty"): the world UI tests put a copy of it back
     # there for themselves (vr_worldui.cpp testPanel: WORLDUI_PAGE, _CLIP, _WIDTH, _Z at 1776 385, facing north).
+    # (tutbinds, his note vrtutorial_2026-12-06_01-03-35: "the turning and looking and the moving panels get moved
+    # towards the left ... in the remaining space of the wall ... two taller panels with all the flat screen bindings";
+    # "selectively replace the screen depending on the session type ... only one wall": the keys' two panels on a flat
+    # screen with the keyboard and mouse, the Controller Bindings screen in their place with a headset or a gamepad.)
     banner(N.join(["MOVING AND TURNING", "Point at a setting and press to change it.", "More: {menu:Locomotion}"]),
-           1776, 1020, 116, 270, "0.3")
-    for page, x in ((WORLDUI_TURNING, 1776 - WORLDUI_PAIR_GAP / 2 - WORLDUI_PAIR_WIDTH / 2),
-                    (WORLDUI_MOVING, 1776 + WORLDUI_PAIR_GAP / 2 + WORLDUI_PAIR_WIDTH / 2)):
+           WORLDUI_PAIR_X, 1020, 116, 270, "0.3")
+    for page, x in ((WORLDUI_TURNING, WORLDUI_PAIR_X - WORLDUI_PAIR_GAP / 2 - WORLDUI_PAIR_WIDTH / 2),
+                    (WORLDUI_MOVING, WORLDUI_PAIR_X + WORLDUI_PAIR_GAP / 2 + WORLDUI_PAIR_WIDTH / 2)):
         ent("func_vr_worldui", int(x), 1023, WORLDUI_PAIR_Z, angle=270, page=page, clip="fit", width=WORLDUI_PAIR_WIDTH)
+    # (late: the map's other panels keep their numbers, vrtutorial_playtest.py's vr_worldui_point 2 is the swim panel)
+    with late():
+        for page, x in ((WORLDUI_KEYS_MOVING, WORLDUI_KEYS_X - WORLDUI_PAIR_GAP / 2 - WORLDUI_KEYS_WIDTH / 2),
+                        (WORLDUI_KEYS_HANDS, WORLDUI_KEYS_X + WORLDUI_PAIR_GAP / 2 + WORLDUI_KEYS_WIDTH / 2)):
+            ent("func_vr_worldui", int(x), 1023, WORLDUI_KEYS_Z, angle=270, page=page, clip="fit",
+                width=WORLDUI_KEYS_WIDTH, menuheight=WORLDUI_KEYS_MENUHEIGHT, session="keyboard")
+        ent("func_vr_worldui", WORLDUI_KEYS_X, 1023, WORLDUI_KEYS_Z, angle=270, page=WORLDUI_BINDINGS, clip="fit",
+            width=WORLDUI_BINDINGS_WIDTH, session="controller")
     arrows([(1520, 704), (1648, 704), (1776, 704), (1904, 704), (2032, 704), (2104, 704)], 0)
 
 
@@ -2217,6 +2255,7 @@ def write_map():
     check_layout()
     check_fixtures()
     check_flat_wording()
+    check_worldui_panels()
     mw = MapWriter()
     for lo, hi in carve():
         mw.world.append(mapgeom.box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], piece_tex(lo, hi)))

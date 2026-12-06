@@ -23,11 +23,12 @@ namespace qvr::menu
 // the focused panel (the last pointed at), which the keys and the sticks drive.
 inline constexpr int instanceCount = 3;
 // More instances after those, the world's menu panels' (vr_worldui.cpp: a VR page on a quad in the map, used in the
-// game), one a panel (worldSlot: its own page, cursor, scroll and grab; a map with more panels than worldInstances
-// shares them round): never a headset panel, never open (instanceOpen, openInstances and the panels' loops leave them
-// out). The arrays indexed by the current instance hold instanceSlots.
+// game), one a panel (worldSlot: its own page, cursor, scroll and grab): never a headset panel, never open
+// (instanceOpen, openInstances and the panels' loops leave them out). The arrays indexed by the current instance hold
+// instanceSlots. tutbinds: 12 (vrtutorial has 8, and the world UI tests add one there: vr_worldui.cpp testPanel); a map
+// with more panels has the rest left out, said (vr_worldui.cpp readMap; vrtutorial_gen.py check_worldui_panels).
 inline constexpr int         worldInstance  = instanceCount; // the first of them
-inline constexpr int         worldInstances = 8;
+inline constexpr int         worldInstances = 12;
 inline constexpr int         instanceSlots  = instanceCount + worldInstances;
 [[nodiscard]] constexpr bool isWorldInstance(int instance)
 {
@@ -56,6 +57,13 @@ void worldDraw(int panel, int page, float (&transform)[4], bool held = false);
 void worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vector<za::String>& values);
 void worldMouse(int panel, int page, float x, float y, bool held);
 void worldClick(int panel, int page, bool down);
+// tutbinds: a world panel's key row (the tutorial's keys panels, a flat key's row) clicked waits for a key in the game:
+// the panel waiting (-1: none). Its key (Key_Event's, none of them the game's while it waits: VR_WorldUiCapture):
+// Escape or the console's key cancel, another keyboard or mouse key becomes the row's one key (taken off every other
+// action), a gamepad's button is ignored (still waiting). worldCaptureCancel: it stops waiting (the menu opened...).
+[[nodiscard]] int worldCapture();
+void              worldCaptureKey(int key);
+void              worldCaptureCancel();
 // The part of its page panel `panel` shows (menu coordinates x0 y0 x1 y1): a drop-down opened on it stays inside.
 void worldView(int panel, const float (&box)[4]);
 // Panel `panel`'s own menu height (its map's `menuheight`: a tall panel's page laid out with more rows; 0: the menu's),

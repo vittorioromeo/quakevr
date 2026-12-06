@@ -45,6 +45,7 @@
 extern "C"
 {
     extern float m_mousex, m_mousey; // menu.c: the mouse (the laser) in menu coordinates
+    extern int   key_bindgeneration; // keys.c: Key_SetBinding's count (tutbinds: the world screen redrawn)
     int          Key_StringToKeynum(const char* str);
     void         M_Menu_Keys_f(void);
 }
@@ -444,26 +445,26 @@ bool token(const char*& s, char* out, int size)
     return true;
 }
 
-// A key's shipped binding (vr_bindings.cfg's "bind KEY command" lines: the controllers' defaults); "" unbound.
-[[nodiscard]] za::String defaultBinding(int key)
+// A config's "bind KEY command" lines (vr_bindings.cfg: the controllers' defaults; default.cfg: the keyboard's), each
+// as fn(key, command) in the file's order. False: no such file.
+template <typename Fn>
+bool eachBind(const char* fileName, Fn&& fn)
 {
-    za::String out;
-    char*      file = reinterpret_cast<char*>(COM_LoadMallocFile("vr_bindings.cfg", nullptr));
+    char* file = reinterpret_cast<char*>(COM_LoadMallocFile(fileName, nullptr));
     if (!file)
     {
-        return out;
+        return false;
     }
     const char* s = file;
     while (*s)
     {
         char        word[32], name[32], command[256];
         const char* line = s;
-        if (token(line, word, sizeof(word)) && !q_strcasecmp(word, "bind") && token(line, name, sizeof(name)) &&
-            Key_StringToKeynum(name) == key)
+        if (token(line, word, sizeof(word)) && !q_strcasecmp(word, "bind") && token(line, name, sizeof(name)))
         {
             command[0] = 0;
             (void)token(line, command, sizeof(command));
-            out = command;
+            fn(Key_StringToKeynum(name), static_cast<const char*>(command));
         }
         while (*s && *s != '\n')
         {
@@ -475,6 +476,21 @@ bool token(const char*& s, char* out, int size)
         }
     }
     VR_HeapFree(file);
+    return true;
+}
+
+// A key's shipped binding (vr_bindings.cfg's "bind KEY command" lines: the controllers' defaults); "" unbound.
+[[nodiscard]] za::String defaultBinding(int key)
+{
+    za::String out;
+    (void)eachBind("vr_bindings.cfg",
+                   [&](int k, const char* command)
+    {
+        if (k == key)
+        {
+            out = command;
+        }
+    });
     return out;
 }
 
@@ -528,18 +544,39 @@ struct Screen
     Rect resetButton, backButton, prevModel, nextModel;
     // split20, splitopts: opened by a seat 2-4 (its menu, in its tile): its pad's picture and keys, no defaults button
     bool inSeat{false};
+    // tutbinds: a map's panel's (vrtutorial's keys wall): no Back, laid out in the canvas; what it drew (menu x0 y0 x1 y1)
+    bool  inWorld{false};
+    float box[4]{0.f, 0.f, 320.f, 200.f};
 };
+
+// tutbinds: the map's panel's screen (its own: the menu's untouched), current while a WorldScreenScope is (scr()).
+struct WorldScreen
+{
+    Screen screen;
+    bool   built{false};
+    bool   current{false};
+    bool   pointing{false}; // the panel pointed at (its hover)
+};
+WorldScreen worldScreen; // seat-shared: seat 1's panel (the keyboard and mouse's, the headset's)
 
 // split20: each seat's (seat::Part::BindSetup): the seat that opens the screen edits its own bindings (Key_Seat), its
 // own pad's picture; seat 1's is the full menu's (m_bindsetup), a seat 2-4's its seat menu's page.
 [[nodiscard]] Screen& scr()
 {
+    if (worldScreen.current)
+    {
+        return worldScreen.screen;
+    }
     return seat::part<Screen>(seat::current(), seat::Part::BindSetup);
 }
 
 // The mouse (the laser) points only on seat 1's screen: seats 2-4 have a pad alone.
 [[nodiscard]] bool pointerOn()
 {
+    if (worldScreen.current)
+    {
+        return worldScreen.pointing;
+    }
     return seat::current().index == 0 && menuui::pointerOn(true); // (menuui's: unqualified, this one called itself forever)
 }
 
@@ -2112,6 +2149,30 @@ bool shippedBindingIs(int key, const char* command)
     return command && !q_strcasecmp(defaultBinding(key).cStr(), command);
 }
 
+void resetKeyboardBind(const char* command)
+{
+    if (!command || !command[0])
+    {
+        return;
+    }
+    for (int k = 0; k < MAX_KEYS; k++)
+    {
+        const char* b = Key_Seat()->bindings[k];
+        if (b && !ZA_STRCMP(b, command) && (Key_GetDeviceMaskForKeynum(k) & KDM_KEYBOARD_AND_MOUSE))
+        {
+            Key_SetBinding(k, nullptr);
+        }
+    }
+    (void)eachBind("default.cfg",
+                   [command](int k, const char* c)
+    {
+        if (k > 0 && k < MAX_KEYS && !q_strcasecmp(c, command) && (Key_GetDeviceMaskForKeynum(k) & KDM_KEYBOARD_AND_MOUSE))
+        {
+            Key_SetBinding(k, command);
+        }
+    });
+}
+
 } // namespace qvr::bindsetup
 
 using namespace qvr;
@@ -2141,7 +2202,7 @@ void drawScreen()
     float       t = canvT + 4.f, b = canvB - 4.f;
     float       colL = 0.f, colR = -1.f, colT = 0.f, colB = -1.f;
     bool        hasColumn = false;
-    if (!scr().inSeat)
+    if (!scr().inSeat && !scr().inWorld) // (a map's panel: the canvas its own, laid out as a seat's tile, no backdrop)
     {
         int left, top, width, height;
         M_GetBounds(&left, &top, &width, &height);
@@ -2173,9 +2234,21 @@ void drawScreen()
             r                  = mid + half;
         }
     }
-    else
+    else if (scr().inSeat)
     {
         fill(canvL, canvT, canvR - canvL, canvB - canvT, 0.f, 0.f, 0.f, 0.7f); // (over the seat's game, as the full menu's backdrop)
+    }
+    if (scr().inWorld)
+    {
+        // (a map's panel: the menu's size, not the canvas's whole (a headset's is twice as wide and tall), so its
+        // labels come out as large on the panel as a menu page's rows: readable from a step or two away)
+        constexpr float worldHigh = 220.f, worldWide = 460.f;
+        const float     my = (t + b) * 0.5f, mx = (l + r) * 0.5f;
+        const float     hh = za::min(b - t, worldHigh) * 0.5f, hw = za::min(r - l, worldWide) * 0.5f;
+        t = my - hh;
+        b = my + hh;
+        l = mx - hw;
+        r = mx + hw;
     }
     const float widest = (b - t) * 2.6f; // (no wider than that: on a wide screen the labels stay near their pictures)
     if (r - l > widest)
@@ -2183,10 +2256,10 @@ void drawScreen()
         l += (r - l - widest) * 0.5f;
         r = l + widest;
     }
-    const float w           = r - l;
-    const float picturesTop = scr().inSeat ? t + 30.f : za::max(t + 30.f, menuui::statusBottom(r) + 4.f);
-    const float cx          = l + w * 0.5f;
-    const bool  pointer     = pointerOn();
+    const float w = r - l;
+    const float picturesTop = scr().inSeat || scr().inWorld ? t + 30.f : za::max(t + 30.f, menuui::statusBottom(r) + 4.f);
+    const float cx      = l + w * 0.5f;
+    const bool  pointer = pointerOn();
 
     char buf[128];
     // split20: whose bindings, while more than one plays (each seat's are its own)
@@ -2225,11 +2298,17 @@ void drawScreen()
 
     const char* hint = scr().picked >= 0 ? "Pick the button to swap with (X / Space), or Back"
                        : scr().inSeat    ? "A: pick its action. X: swap with another. Shoulders: picture. B: back"
+                       : scr().inWorld
+                           ? "Press a label: pick its action. Drag to another: swap" // (fits the panel's 460 wide)
                        : info(scr().shown).vr
                            ? "Drag a label onto another to swap. Click (or A): pick its action. X: swap by stick"
                            : "Drag a label onto another to swap. Click (or Enter): pick its action";
     printCentred(cx, b - 34.f, hint, false, 6);
-    if (!scr().inSeat) // (a seat's pad: B is Back; the defaults are seat 1's controllers')
+    if (scr().inWorld) // (a map's panel: its Reset alone, no menu to go back to)
+    {
+        drawButton(scr().resetButton, cx, b - 22.f, "Reset to Defaults", pointer && scr().resetButton.has(m_mousex, m_mousey));
+    }
+    else if (!scr().inSeat) // (a seat's pad: B is Back; the defaults are seat 1's controllers')
     {
         drawButton(scr().resetButton,
                    cx - 70.f,
@@ -2240,6 +2319,23 @@ void drawScreen()
     }
 
     drawList(l, t, w, b);
+    if (scr().inWorld) // (what it drew: the panel's part shown)
+    {
+        float minX = za::min(cx - 19.f * 4.f, scr().prevModel.x0), maxX = za::max(cx + 19.f * 4.f, scr().nextModel.x1);
+        const float hintHalf = static_cast<float>(ZA_STRLEN(hint)) * 3.f;
+        minX                 = za::min(za::min(minX, cx - hintHalf), scr().resetButton.x0);
+        maxX                 = za::max(za::max(maxX, cx + hintHalf), scr().resetButton.x1);
+        for (const Label& lb : scr().labels)
+        {
+            minX = za::min(minX, lb.x0);
+            maxX = za::max(maxX, lb.x1);
+        }
+        scr().box[0] = minX - 4.f;
+        scr().box[1] = t;
+        scr().box[2] = maxX + 4.f;
+        scr().box[3] = za::max(scr().resetButton.y1, b - 8.f) + 2.f;
+        return;
+    }
     menuPadStep();             // (vr_menu_pad_test, a stage a frame)
     if (layoutTest.model >= 0) // (vr_bindsetup_layout_test: what was drawn, its extents)
     {
@@ -2429,3 +2525,175 @@ extern "C" int VR_BindSetup_TextEntry()
 {
     return scr().listOpen ? 1 : 0;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// tutbinds: the screen on a map's panel (vr_worldui.cpp)
+
+namespace
+{
+
+// The world screen current for a moment (worldDraw, worldClick, worldScroll): its state scr()'s, the pointer the
+// mouse (m_mousex, m_mousey; pointerOn) and its left button held as asked; the menu's put back at its end. Built afresh
+// for the controller in use (bindsetup::detect) when it changed.
+class WorldScreenScope
+{
+public:
+    WorldScreenScope(float x, float y, bool pointing, bool held) :
+        keys{key_dest},
+        mouse1{Key_SeatOf(0)->down[K_MOUSE1]},
+        mx{m_mousex},
+        my{m_mousey}
+    {
+        worldScreen.current           = true;
+        worldScreen.pointing          = pointing;
+        key_dest                      = key_menu;
+        Key_SeatOf(0)->down[K_MOUSE1] = held ? true : false;
+        m_mousex                      = x;
+        m_mousey                      = y;
+        const Model now               = detect();
+        if (!worldScreen.built || (!scr().forced && scr().shown != now))
+        {
+            worldScreen.screen         = Screen{};
+            worldScreen.screen.inWorld = true;
+            worldScreen.screen.shown   = now == Model::Keyboard ? Model::GenericPad : now;
+            worldScreen.built          = true;
+            buildActions();
+            buildSlots();
+        }
+    }
+    ~WorldScreenScope()
+    {
+        worldScreen.current           = false;
+        key_dest                      = keys;
+        Key_SeatOf(0)->down[K_MOUSE1] = mouse1;
+        m_mousex                      = mx;
+        m_mousey                      = my;
+    }
+    WorldScreenScope(const WorldScreenScope&)            = delete;
+    WorldScreenScope& operator=(const WorldScreenScope&) = delete;
+
+private:
+    keydest_t keys;
+    qboolean  mouse1;
+    float     mx, my;
+};
+
+} // namespace
+
+namespace qvr::bindsetup
+{
+
+void worldDraw(float x, float y, bool pointing, bool held, float (&transform)[4], float (&box)[4])
+{
+    const WorldScreenScope scope{x, y, pointing, held};
+    GL_SetCanvas(CANVAS_MENU);
+    drawScreen();
+    drawtransform_t t{};
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    transform[0] = t.scale[0];
+    transform[1] = t.scale[1];
+    transform[2] = t.offset[0];
+    transform[3] = t.offset[1];
+    for (int i = 0; i < 4; i++)
+    {
+        box[i] = scr().box[i];
+    }
+}
+
+void worldClick(float x, float y, bool down)
+{
+    const WorldScreenScope scope{x, y, true, down};
+    if (down)
+    {
+        VR_BindSetup_Key(K_MOUSE1);
+        return;
+    }
+    if (scr().pressed >= 0)
+    {
+        if (za::fabs(x - scr().pressX) + za::fabs(y - scr().pressY) > 4.f)
+        {
+            scr().dragging = true;
+        }
+        release(labelAt(x, y));
+    }
+}
+
+bool worldScroll(int rows)
+{
+    if (!worldScreen.built || !worldScreen.screen.listOpen)
+    {
+        return false;
+    }
+    if (rows != 0)
+    {
+        const WorldScreenScope scope{m_mousex, m_mousey, true, false};
+        VR_BindSetup_Key(rows > 0 ? K_MWHEELDOWN : K_MWHEELUP);
+    }
+    return true;
+}
+
+unsigned worldLook()
+{
+    const Screen& s       = worldScreen.screen;
+    const int     parts[] = {static_cast<int>(s.shown),
+                             s.cursor,
+                             s.picked,
+                             s.pressed,
+                             s.dragging ? 1 : 0,
+                             s.listOpen ? 1 : 0,
+                             s.listCursor,
+                             s.listScroll,
+                             static_cast<int>(detect()),
+                             key_bindgeneration};
+    unsigned      h       = 2166136261u;
+    for (const int p : parts)
+    {
+        h = (h ^ static_cast<unsigned>(p)) * 16777619u;
+    }
+    return h;
+}
+
+bool worldLabel(int i, float (&box)[4], int& key)
+{
+    const Screen& s = worldScreen.screen;
+    if (!worldScreen.built || i < 0 || i >= static_cast<int>(s.labels.size()))
+    {
+        return false;
+    }
+    const Label& l = s.labels[i];
+    box[0]         = l.x0;
+    box[1]         = l.y0;
+    box[2]         = l.x1;
+    box[3]         = l.y1;
+    key            = l.slot >= 0 && l.slot < static_cast<int>(s.slots.size()) ? s.slots[l.slot].key : -1;
+    return true;
+}
+
+const char* worldBinding(int key)
+{
+    return worldScreen.built ? bindingOf(key, worldScreen.screen.shown) : "";
+}
+
+bool worldListRow(int row, float& x, float& y, const char*& command)
+{
+    const Screen& s = worldScreen.screen;
+    if (!worldScreen.built || !s.listOpen || row < 0 || row >= s.listRows ||
+        s.listScroll + row >= static_cast<int>(s.filtered.size()))
+    {
+        return false;
+    }
+    x       = (s.listBox.x0 + s.listBox.x1) * 0.5f;
+    y       = s.listRowsTop + (static_cast<float>(row) + 0.5f) * rowHeight;
+    command = s.actions[s.filtered[s.listScroll + row]].command.cStr();
+    return true;
+}
+
+bool worldResetButton(float& x, float& y)
+{
+    const Screen& s = worldScreen.screen;
+    x               = (s.resetButton.x0 + s.resetButton.x1) * 0.5f;
+    y               = (s.resetButton.y0 + s.resetButton.y1) * 0.5f;
+    return worldScreen.built && s.resetButton.x1 > s.resetButton.x0;
+}
+
+} // namespace qvr::bindsetup

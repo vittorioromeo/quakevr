@@ -630,8 +630,19 @@ template <int Group>
 void                             calibrateHeight();
 [[nodiscard]] Item classSlider(const char* label, cvar_t& cvar, float from, float max, float step, const char* format);
 [[nodiscard]] Item command(const char* label, const char* text);
-[[nodiscard]] Item classic(const char* id, const char* label = nullptr);    // Ironwail's option "OPT_..." (menumerge)
-[[nodiscard]] Item keyRow(const char* label, cvar_t& cvar);                 // a key's bind name in a string cvar
+[[nodiscard]] Item classic(const char* id, const char* label = nullptr); // Ironwail's option "OPT_..." (menumerge)
+[[nodiscard]] Item keyRow(const char* label, cvar_t& cvar);              // a key's bind name in a string cvar
+[[nodiscard]] Item bindRow(const char* label, const char* command);      // a Quake bind's keys (tutbinds)
+// tutbinds: a keys panel's rows' height (menu pixels): its keycaps 11 high round a key's 8-pixel letters (drawKeyRow).
+inline constexpr int      keyRowTall = 14;
+[[nodiscard]] inline Item tallRow(Item item)
+{
+    item.minHeight = keyRowTall;
+    return item;
+}
+// tutbinds: the key rows of `rows` back to their defaults' keyboard and mouse keys (a bind's: default.cfg's; a flat
+// key's: its cvar's default, its gamepad button kept).
+void resetKeyRows(const za::Vector<Item>& rows);
 [[nodiscard]] Item byMode(Item vr, Item flat, const char* label = nullptr); // one row, the active mode's setting (optfix)
 [[nodiscard]] Item                    cycle(const char* label, cvar_t* cvar, za::Vector<Choice> choices);
 [[nodiscard]] Item                    cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices);
@@ -956,6 +967,8 @@ za::Vector<Item>               pageLightningWater();
 [[nodiscard]] za::Vector<Item> pageLocomotionSettings();
 [[nodiscard]] za::Vector<Item> pageTutorialTurning();
 [[nodiscard]] za::Vector<Item> pageTutorialMoving();
+[[nodiscard]] za::Vector<Item> pageTutorialKeysMoving();
+[[nodiscard]] za::Vector<Item> pageTutorialKeysHands();
 [[nodiscard]] za::Vector<Item> pageTutorialSwimming();
 [[nodiscard]] za::Vector<Item> pageTutorialWeapons();
 [[nodiscard]] za::Vector<Item> pageTutorialFlashlight();

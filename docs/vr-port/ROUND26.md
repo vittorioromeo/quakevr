@@ -27291,3 +27291,43 @@ and holes; not salvageable by tweaking.
 - **Pictures:** `scratch/sj_fin_b<0-3>.png` (defaults), `sj_fpaul_b1/b3.png` (pauldrons), `sj_feye_b1/b3.png` (from the
   eyes, down and to the side: aim, side, up). Open: no headset look yet, no Quest cost. The first shot in a run sometimes
   comes out before the map shows (the mock's wait60 in low-impact mode); the pictures have it, but no test does.
+
+## tutbinds: the tutorial's keys wall, rebinding by session on world panels (branch agent/tutbinds, 2026-12-06)
+
+His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebinding wall that swaps by session.
+
+- **Layout (vrtutorial_gen.py, room2b only):** the Turning/Moving pair and its banner moved left (`WORLDUI_PAIR_X` 1600). The
+  right of the wall (`WORLDUI_KEYS_X` 1904, z 112) holds two `session "keyboard"` panels, "Keys: Moving and Fighting" and
+  "Keys: Hands and More" (140 wide, `menuheight 360`: every row shown), and one `session "controller"` panel, the
+  Controller Bindings screen (`page "Controller Bindings"`, 320 wide) in the same place. Nothing overlaps (pair ends at x 1712,
+  the screen starts at 1744). The FGDs have the new `session` key (any / keyboard / controller).
+- **Session:** `controllerSession()` (vr_worldui.cpp) = a headset is in use or seat 1 uses a gamepad (`IN_SeatUsesGamepad`);
+  `vr_worldui_session keyboard|controller|auto` forces it (Debug > World Panels: Controller Session / Session As Detected).
+- **Flat keys panels (vr_menu_pages.inc):** rows are `bindRow` (a Quake bind command: +forward, +jump...) or the flat
+  `keyRow`s (vr_flat_key_crouch, prone, reload...). Their keys show as keycaps. A click starts a capture on the world
+  instance (`KeyCapture.world`); the next key goes through `VR_WorldUiCapture` (keys.c, before the key is marked down, so
+  the game never sees it, nor its release). Escape or the console key cancels; a gamepad key keeps it waiting. The bind is the
+  Keys menu's own: `M_BindCommandKey` (menu.c, now shared with M_Keys_Key; 3 keys full: all cleared first, then the key added).
+  A flat key replaces its first key as the Keys menu does. The pressed key is taken off the panel's other flat keys. Moving away
+  (3x reach), the panel hidden or leaving the game cancels. "Reset These Keys" restores the page's rows from default.cfg
+  (`bindsetup::resetKeyboardBind`) and the flat keys' defaults (a pad button kept).
+- **Controller screen in the world (vr_bindsetup.cpp `worldDraw`/`worldClick`/`worldScroll`):** the same Screen code as the
+  menu, drawn into the panel (`WorldScreen`), with no backdrop, no Back, a one-line hint and Reset to Defaults. Its layout is
+  capped at 460x220 menu units so the labels are readable from a step or two back in VR (before/after:
+  scratch/tutbinds_vr_before_after.png).
+- **World instances:** `menu::worldInstances` is 12 (was 8; the tutorial has 11 panels now). readMap leaves out panels past
+  it with a warning. vrtutorial_gen.py `check_worldui_panels` fails the build of the map past `WORLDUI_MAX_PANELS` 11, and
+  vr_worldui_keys_test checks the map's count <= worldInstances. **Other rooms must not add panels without raising both.**
+- **Test:** `vr_worldui_keys_test` (scenario tutorial_keys; Debug > Test Tutorial Keys Wall), ends "worldui_keys_test: N passed,
+  M failed". Flat: a sweep finds the rows, then a click on Forward with Escape (no menu, keys unchanged), I (bound, not down for
+  the game, then held it walks forward), S and Enter while waiting (never step back or jump), K on Crouch, then Reset (W and
+  UPARROW, SPACE, defaults). Then the controller session: screen shown, keys panels hidden, a label's action list, a pick, Reset.
+  Headset: keys panels hidden, the screen shown. Saved binds and flat cvars restored at the end.
+- Tests: worldui_keys_test 34/0 flat, 7/0 VR mock; worldui_test 12/0 VR + 28/0 flat, worldui_panels_test 30/0, bindsetup_detect_test 57/0,
+  msgtokens 14/0 flat, flatkeybind 31/0, flatpad 4/0 (vr_menu_pad_test, vr_bindsetup_test), menu_flat_panel 30/0.
+- **Playtest (`--god --seed 1`): 14 of 52, the same gate table as origin/next 4931c3325 run in this tree.** On next the
+  swim panel's click (`vr_worldui_point 2 0.3 0.4`) no longer sets vr_swim 0, so the mock never swims and every gate
+  after it fails: not this branch's (the late() write keeps the swim panel at 2), to be looked at separately.
+- Open: the tutorial_keys scenario's hint floats over the wall for vr_scenario_hint_time; vrcalibration's
+  `vr_menu_path_check` reports 0 paths in this kit's base (no page was renamed or moved, only two added).
+

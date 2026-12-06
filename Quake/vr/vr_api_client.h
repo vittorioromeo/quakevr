@@ -262,6 +262,8 @@ extern "C"
     int VR_WorldUiAttack(int pressed); // IN_AttackDown/Up: a map's menu panel at the view's middle takes the press as its click (vr_worldui.cpp; 1: eaten)
     int VR_WorldUiKey(int key, int down); // Key_Event in the game: the mouse wheel scrolls a map's menu panel at the
                                           // view's middle (vr_worldui.cpp; 1: eaten)
+    int VR_WorldUiCapture(int key); // Key_Event in the game, a key going down: a map's keys panel's row waiting for a
+                                    // key takes it (vr_worldui.cpp, tutbinds; 1: eaten, the game never sees it)
     int VR_ClientOnlyClass(const char* classname); // ED_LoadFromFile: a map entity only the client reads
                                                    // (func_vr_worldui): freed quietly, no spawn function
     int VR_HumStudioAttack(
