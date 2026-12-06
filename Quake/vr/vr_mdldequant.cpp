@@ -1435,7 +1435,8 @@ void computeCached(const aliashdr_t* hdr, const char* model, unsigned* out)
     const unsigned long long key = dequantKey(hdr, model);
     unsigned                 a = 0, b = 0;
     za::Vector<char>         data;
-    const bool read = qvr::diskcache::read(Product::Dequant, dequantBuild.cStr(), key, "dqt", dequantMagic, a, b, data, model) &&
+    // (packed since 2026-12-07, diskcache S2: e1m1 opened 285 files; an older loose .dqt file is moved into the packs)
+    const bool read = qvr::diskcache::readPacked(Product::Dequant, dequantBuild.cStr(), key, dequantMagic, a, b, data, "dqt", model) &&
                       a == static_cast<unsigned>(hdr->numposes) && b == static_cast<unsigned>(hdr->numverts) &&
                       data.size() == bytes;
     if (read && mode == 1)
@@ -1449,15 +1450,14 @@ void computeCached(const aliashdr_t* hdr, const char* model, unsigned* out)
         qvr::diskcache::noteChecked(Product::Dequant, ZA_MEMCMP(out, data.data(), bytes) == 0, model);
         return;
     }
-    qvr::diskcache::write(Product::Dequant,
-                          dequantBuild.cStr(),
-                          key,
-                          "dqt",
-                          dequantMagic,
-                          static_cast<unsigned>(hdr->numposes),
-                          static_cast<unsigned>(hdr->numverts),
-                          out,
-                          bytes);
+    qvr::diskcache::writePacked(Product::Dequant,
+                                dequantBuild.cStr(),
+                                key,
+                                dequantMagic,
+                                static_cast<unsigned>(hdr->numposes),
+                                static_cast<unsigned>(hdr->numverts),
+                                out,
+                                bytes);
 }
 
 } // namespace
