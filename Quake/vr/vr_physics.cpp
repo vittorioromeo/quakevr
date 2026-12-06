@@ -543,11 +543,8 @@ int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all i
     }
     const bool on = box3d::ragdollReach(NUM_FOR_EDICT(target), fieldVec(player, handPosField(which)));
     // corpsegrip: the gun in its dead hand under the hand too is the gun's: the touches go in edict order, the corpse's
-    // first, and its limb filled the hand before the gun's own touch was asked. (gemrev4 4.6: asked only while the hand
-    // is empty: the grip's own frames until it takes something, not every frame a corpse is held or dragged.)
-    const int  heldOfs = progs::handFields(h).held;
-    const bool full    = box3d::ragdollHeld(player, h) != 0 || (heldOfs >= 0 && fieldInt(player, heldOfs) > 0);
-    if (on && !full && gripStarted(player, h) && gunUnderHand(target, player, which))
+    // first, and its limb filled the hand before the gun's own touch was asked.
+    if (on && gripStarted(player, h) && gunUnderHand(target, player, which))
     {
         corpseYieldCount++;
         return TouchAnswer::No;
