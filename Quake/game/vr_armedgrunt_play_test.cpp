@@ -4200,9 +4200,12 @@ void VR_AGPT_TugHand ()
 				bi::sprintf (qstr::tughand_snug_the_grip_channel_at_2, G->vr_agpt_thchan, G->vr_agpt_thpalm);
 				qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_agpt_thchan <= 1.5f));
 			}
-			// VR_AGT_Check(sprintf("tughand index: curled at least %.2f (trigger released):", vr_agpt_thidx), vr_agpt_thidx >= 1.35);
+			// (a39bisect, 2026-12-07: closed onto the weapon, not left open by the released trigger (0, the bug this
+			// guards). Where the weapon stops the index depends on how the grunt's yank turns the weapon in the hand: alone
+			// it settles at 0.75 from 0.55 s on (3.00 before), batched 1.13 or 3.00 by what ran before it; 1.35, tuned
+			// to one such pose on 2026-11-12, failed every run alone. 0.5 keeps an open index failing.)
 			bi::sprintf (qstr::tughand_index_curled_at_least_2f, G->vr_agpt_thidx);
-			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_agpt_thidx >= 1.35000002f));
+			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_agpt_thidx >= 0.5f));
 		}
 		// on ? "still on" : (g.vr_ag_tug_wins ? "won" : "lost"), t, on ? "-" : vr_ag_tug_why, VR_AGT_Name(p.weapon),
 		if (on != 0.0f)

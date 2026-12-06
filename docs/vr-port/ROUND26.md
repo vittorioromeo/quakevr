@@ -30246,3 +30246,15 @@ run-ahead as S1 (`VR_AliasPrepBegin`'s parallelFor), taken on use on the main th
 - checklist_tests_check.py still fails 22 lines, none a missing scene: the [New] lines above "# Session: Flat-screen"
   count as that session's ("not a Flat-screen line"), one unknown tag `settings` (the coordinator's file).
 - BACKLOG section 1: mp_dm_axe flaky (loses its weapon once in a full batch, passes alone).
+
+## a39bisect: agrunt_39's index limit and the checklist check's [New] lines (branch agent/a39bisect, 2026-12-07)
+
+- agrunt_39 (tughand) was never broken by a commit: alone it fails 3/3 on 920260fd76 too (the baseline's pass was batched).
+  The drawn index closes to 3.00 for 0.55 s, then the grunt's yank turns the weapon in the hand and the index settles where
+  the weapon stops it: 0.75 alone, 1.13 or 3.00 batched by what ran before (the kit's batched baseline runs: 36 pass, 15 fail).
+  The 1.35 limit (tuned to one pose on 2026-11-12) is now 0.5: an index left open by the released trigger (0) still fails.
+  Quake/game/vr_armedgrunt_play_test.cpp. 3/3 pass alone.
+- checklist_tests_check.py: a line's section is the last [header] above it, so the [New...]/[Failed...] lines (a ship puts
+  them after the "# Session: Flat-screen" line, cl_ship_insert.py inserting before the next [header]) carry no session
+  prefix check. The 4 [New] lines without a scene got existing ones (shoulderjoin, ambshafts2_sky_e1m5, flat_tp_body),
+  preset90's tag `settings` is `graphics`. 427 passed, 0 failed.
