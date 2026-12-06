@@ -15,6 +15,7 @@
 #include "vr_xr_runtime.hpp"
 #include "vr_backend_openxr_internal.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "vr_jobs.hpp"
 
 #ifdef QVR_HAVE_OPENXR
 
@@ -92,6 +93,11 @@ void QuestExtensions::want(const char* offered, za::Vector<const char*>& enabled
         enabled.pushBack(XR_FB_SPACE_WARP_EXTENSION_NAME);
         spaceWarp = true;
     }
+    else if (!ZA_STRCMP(offered, "XR_KHR_android_thread_settings"))
+    {
+        enabled.pushBack("XR_KHR_android_thread_settings");
+        threadSettings = true;
+    }
     foveation = foveationParts == foveationAll;
 }
 
@@ -121,12 +127,64 @@ void QuestExtensions::spaceWarpProperties(XrInstance instance, XrSystemId system
 
 void QuestExtensions::bind(XrInstance instance)
 {
-    refreshRate  = refreshRate && lookUp(instance, "xrEnumerateDisplayRefreshRatesFB", enumerateRefreshRates) &&
-                   lookUp(instance, "xrRequestDisplayRefreshRateFB", requestRefreshRate);
-    perfSettings = perfSettings && lookUp(instance, "xrPerfSettingsSetPerformanceLevelEXT", setPerformanceLevel);
-    foveation    = foveation && lookUp(instance, "xrCreateFoveationProfileFB", createFoveationProfile) &&
-                   lookUp(instance, "xrDestroyFoveationProfileFB", destroyFoveationProfile) &&
-                   lookUp(instance, "xrUpdateSwapchainFB", updateSwapchain);
+    refreshRate    = refreshRate && lookUp(instance, "xrEnumerateDisplayRefreshRatesFB", enumerateRefreshRates) &&
+                     lookUp(instance, "xrRequestDisplayRefreshRateFB", requestRefreshRate);
+    perfSettings   = perfSettings && lookUp(instance, "xrPerfSettingsSetPerformanceLevelEXT", setPerformanceLevel);
+    foveation      = foveation && lookUp(instance, "xrCreateFoveationProfileFB", createFoveationProfile) &&
+                     lookUp(instance, "xrDestroyFoveationProfileFB", destroyFoveationProfile) &&
+                     lookUp(instance, "xrUpdateSwapchainFB", updateSwapchain);
+    threadSettings = threadSettings && lookUp(instance, "xrSetAndroidApplicationThreadKHR", setThread);
+}
+
+// vr_xr_thread_hints: 1 the main thread (the game and its GL) as the renderer's main thread and every pool worker as an
+// application worker; 2 the main thread as the application's main thread instead; 3 the main thread alone (renderer).
+// 0: none given (a role given before stays until the game restarts).
+void QuestExtensions::applyThreadHints(XrSession session)
+{
+    const float   want = vr_xr_thread_hints.value;
+    const za::U32 pool = jobs::poolGeneration();
+    if (!threadSettings || (want == hintsApplied && session == hintsSession && pool == hintsPool))
+    {
+        return;
+    }
+    const bool off = want < 1.f || want > 3.f;
+    if (off)
+    {
+        if (hintsApplied >= 1.f)
+        {
+            xrruntime::note("OpenXR: thread roles: those given stay until the game restarts (vr_xr_thread_hints %g)\n",
+                            static_cast<double>(want));
+        }
+        hintsApplied = want;
+        return;
+    }
+    hintsApplied = want;
+    hintsSession = session;
+    hintsPool    = pool;
+    #ifdef __ANDROID__
+    const auto set = reinterpret_cast<PFN_xrSetAndroidApplicationThreadKHR>(setThread);
+    const auto mainType = want == 2.f ? XR_ANDROID_THREAD_TYPE_APPLICATION_MAIN_KHR : XR_ANDROID_THREAD_TYPE_RENDERER_MAIN_KHR;
+    const XrResult mainResult = set(session, mainType, static_cast<za::U32>(gettid()));
+    za::U32        ids[64];
+    const int      n             = want == 3.f ? 0 : jobs::workerThreadIds(ids, 64);
+    int            ok            = 0;
+    XrResult       workerFailure = XR_SUCCESS; // (the first refusal: audit_questcpu saw every worker refused)
+    for (int i = 0; i < n; i++)
+    {
+        const XrResult r = set(session, XR_ANDROID_THREAD_TYPE_APPLICATION_WORKER_KHR, ids[i]);
+        ok += XR_SUCCEEDED(r) ? 1 : 0;
+        workerFailure = XR_FAILED(r) && workerFailure == XR_SUCCESS ? r : workerFailure;
+    }
+    xrruntime::note(
+        "OpenXR: thread roles (vr_xr_thread_hints %g): the main thread the %s: %s; %d of %d pool workers "
+        "application workers (first refusal %d)\n",
+        static_cast<double>(want),
+        want == 2.f ? "application's main" : "renderer's main",
+        XR_SUCCEEDED(mainResult) ? "set" : va("failed (%d)", static_cast<int>(mainResult)),
+        ok,
+        n,
+        static_cast<int>(workerFailure));
+    #endif
 }
 
 const void* QuestExtensions::swapchainNext(XrSwapchainCreateInfoFoveationFB& storage)
@@ -164,17 +222,19 @@ void QuestExtensions::log(XrSession session) const
         }
     }
     xrruntime::logLine(
-        va("OpenXR (Quest): refresh rate %s (%s Hz), performance levels %s, fixed foveation %s\n",
+        va("OpenXR (Quest): refresh rate %s (%s Hz), performance levels %s, fixed foveation %s, thread roles %s\n",
            refreshRate ? "on" : "not offered",
            rates.empty() ? "none listed" : rates.cStr(),
            perfSettings ? "on" : "not offered",
            foveation        ? "on"
            : foveationParts ? "partly offered (off)"
-                            : "not offered"));
+                            : "not offered",
+           threadSettings ? "offered (vr_xr_thread_hints)" : "not offered"));
 }
 
 void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
 {
+    applyThreadHints(session);
     if (!refreshRate && !perfSettings && !foveation)
     {
         return; // (the PC: always)

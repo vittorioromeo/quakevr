@@ -26,6 +26,10 @@ za::Atomic<unsigned> tracyQueued{0};
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 #include <stdio.h> // (snprintf: describeNow, the stall line)
+#if defined(__linux__)
+    #include <sys/prctl.h> // (noteWorkers: the workers' names)
+    #include <unistd.h>    // (gettid)
+#endif
 
 namespace qvr::jobs
 {
@@ -452,6 +456,84 @@ int hardwareThreads() noexcept
     return static_cast<int>(za::ThreadPool::getOptimalThreadCount());
 }
 
+namespace
+{
+// audit_questcpu: the workers' kernel thread ids (noteWorkers), read on the main thread once their tasks are joined.
+struct WorkerIds
+{
+    za::Atomic<int>     arrived{0};
+    za::Atomic<za::U32> generation{0};
+    int                 count{0};
+    za::U32             tids[64]{};
+};
+WorkerIds workerIds; // seat-shared: the process's one thread pool
+
+#if defined(__linux__)
+// One task a worker, each held until every worker has taken one (at most 200 ms), so no worker takes two: each names
+// its thread and notes its id. The caller waits for all of them to start before joining (a join would run a task
+// not yet started on this thread).
+void noteWorkers(Pool& p, int n)
+{
+    n = za::min(n, 64);
+    workerIds.arrived.storeSeqCst(0);
+    workerIds.count                       = 0;
+    const auto                    mainTid = static_cast<za::U32>(gettid());
+    za::Optional<Future<za::U32>> started[64];
+    for (int k = 0; k < n; k++)
+    {
+        started[k].emplace(p.async([n]
+        {
+            const auto tid = static_cast<za::U32>(gettid());
+            const int  k   = workerIds.arrived.fetchAddSeqCst(1);
+            char       name[16];
+            snprintf(name, sizeof(name), "qvr job %d", k);
+            prctl(PR_SET_NAME, name, 0, 0, 0);
+            const za::I64 until = za::Clock::nowNanoseconds() + 200'000'000;
+            while (workerIds.arrived.loadSeqCst() < n && za::Clock::nowNanoseconds() < until)
+            {
+                za::ThisThread::yield();
+            }
+            return tid;
+        }));
+    }
+    const za::I64 until = za::Clock::nowNanoseconds() + 400'000'000;
+    while (workerIds.arrived.loadSeqCst() < n && za::Clock::nowNanoseconds() < until)
+    {
+        za::ThisThread::yield();
+    }
+    for (int k = 0; k < n; k++)
+    {
+        const za::U32 tid  = started[k]->get();
+        bool          seen = tid == mainTid;
+        for (int i = 0; i < workerIds.count && !seen; i++)
+        {
+            seen = workerIds.tids[i] == tid;
+        }
+        if (!seen)
+        {
+            workerIds.tids[workerIds.count++] = tid;
+        }
+    }
+    workerIds.generation.fetchAddSeqCst(1);
+}
+#endif
+} // namespace
+
+int workerThreadIds(za::U32* out, int max) noexcept
+{
+    const int n = za::min(workerIds.count, max);
+    for (int i = 0; i < n; i++)
+    {
+        out[i] = workerIds.tids[i];
+    }
+    return n;
+}
+
+za::U32 poolGeneration() noexcept
+{
+    return workerIds.generation.loadSeqCst();
+}
+
 void init(int workers)
 {
     if (game.loadSeqCst())
@@ -461,6 +543,9 @@ void init(int workers)
     const int n = workers > 0 ? workers : za::min(static_cast<int>(za::ThreadPool::getOptimalWorkerCount()), 31);
     setHeapTidy(VR_CrtHeapThreadTidyPeriod()); // (before the workers start: they take the idle hook from the first wait)
     game.storeSeqCst(new Pool{n});
+#if defined(__linux__)
+    noteWorkers(*game.loadSeqCst(), n);
+#endif
 }
 
 void shutdown()

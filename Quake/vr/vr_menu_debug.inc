@@ -1366,6 +1366,10 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_zone_threadcheck),
         row(opt::vr_hitmodel_cachestress),
         row(opt::vr_jobs_threads),
+        row(opt::vr_xr_thread_hints),
+        command("Thread CPU Times", "vr_threads_info; vr_threads_info reset")
+            .help("vr_threads_info (Linux, the Quest): every game thread's CPU time since the last press, the core it "
+                  "last ran on and its scheduling (console). Nothing on Windows."),
         row(opt::vr_box3d_threads),
         command("Prop Hull Stats", "vr_physics_hull_stats")
             .help("vr_physics_hull_stats: the props' and actors' hulls made this session, their main thread time, the "

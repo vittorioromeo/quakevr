@@ -29462,6 +29462,32 @@ vr_avatar_motion.cpp).
   grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
 - Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
 
+## audit_questcpu: Gemini audit T1.3 / T1.4 / T2.8 (the Quest's CPU, threads, frame loop) verified (branch agent/audit_questcpu, 2026-12-06)
+
+Full table and numbers: qvr-kit `review/perf_1207/audit_questcpu.md`. Four headset launches (thread roles off/on x2),
+the variants interleaved in each: fight48 x4, a gore crowd x2, the hub x2, ad_sepulcher's start x4; posed, his config.
+
+- The Quest 3 has no little cores: six Cortex-A78C (cpu0-1 2.05 GHz, cpu2-5 2.36 GHz). The game runs in the
+  `immersive` cpuset, CPUs 3-5 (compositor, tracking, timewarp on 0-2): the pool already has 2 workers (3 allowed
+  CPUs less one), every game thread seen only on 3-5. The callers' join waits are 0.07-0.29 ms a frame in total.
+  `vr_jobs_spin 20`: no change; 3 workers: joins worse (a 10 ms worst), CPU the same or worse. Kept as they were.
+- `vr_xr_thread_hints` (new, default 0; Debug > Threads): XR_KHR_android_thread_settings is offered; the runtime takes
+  the main thread's role, refuses every worker's, and nothing in the scheduling changes (SCHED_OTHER, nice -16 either
+  way); the frame CPU no lower (AD 12.26 off / 12.50 on, hub 7.48 / 7.65, medians). Left off.
+- `vr_threads_info [reset]` (new, Linux/Android; Debug > Threads "Thread CPU Times"): every game thread's CPU time since
+  the reset (ms, % of wall), last core, policy, priority, nice; the pool's workers are named "qvr job N" as the pool is
+  made (vr_jobs.cpp noteWorkers: one held task a worker; their kernel ids for the roles). Nothing on Windows.
+- Box3D: NEON on ARM64 already (core.h); its step on the Quest 0.1-0.3 ms in these scenes (8-52 awake), so
+  `vr_box3d_threads_bodies` 40 buys nothing (fight48 0.283 vs 0.224 ms); results identical whatever its threads (PC
+  gore crowd: one state hash for 300 / 0 / 9999 / vr_box3d_threads 0). Substeps 2: -20..-32% of the step on the PC,
+  other results (proposal). vr_xr_refresh_rate is not a Standalone row (proposal).
+- T2.8: animsmooth 0.06-0.10 ms a frame in fight48 (0.25 at most, the hub); the mix's main-thread joins 0.001-0.03 ms;
+  cobwebs 0.015-0.08 ms (per eye on purpose, gemrev 1.3); VR_Reload_PropsFrame returns at once without loose rounds.
+  None worth a change.
+- The CPU wall is the main thread (54-97% busy in fights and AD, workers 3-22%): the eyes' draw (3D 8-9 ms, eye L 5-7)
+  and the server (4-5 ms in fight48).
+- Files: Quake/vr/vr_jobs.cpp/.hpp, vr_jobs_diag.cpp, vr_backend_openxr_quest.cpp, vr_backend_openxr_internal.hpp,
+  vr_cvars.inc (+ cvars/vr_cvars_xr.hpp), vr_menu_rows.inc, vr_menu_debug.inc. Tests: vr_jobs_test 15/0 (PC).
 ## audit_pc: the Gemini perf audit's PC, flat and shared claims (2026-12-07)
 
 Branch agent/audit_pc. Full verdict table and numbers: `qvr-kit/review/perf_1207/audit_pc.md`.
