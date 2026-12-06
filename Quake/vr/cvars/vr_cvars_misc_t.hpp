@@ -58,6 +58,7 @@ extern cvar_t vr_trailer_log;
 extern cvar_t vr_tutorial_goto;
 extern cvar_t vr_texture_prefetch;
 extern cvar_t vr_tex_mips_jobs;
+extern cvar_t vr_tex_upload;
 extern cvar_t vr_teleport_enabled;
 extern cvar_t vr_teleport_range;
 extern cvar_t vr_teleport_hue;

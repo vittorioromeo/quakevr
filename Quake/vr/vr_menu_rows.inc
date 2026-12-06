@@ -14620,6 +14620,15 @@ QVR_CYCLE(vr_tex_mips_jobs,
           {0.f, "Off"},
           {1.f, "On"},
           {2.f, "Compare"})
+QVR_CYCLE(vr_tex_upload,
+          "Texture Upload Way",
+          "How a texture's levels reach the graphics driver as it loads: Each Level (as before: one call a level, the "
+          "driver may resize the texture each time); Storage (the whole chain made at once, then each level filled in); "
+          "Storage + Buffer (as Storage, the levels copied into one buffer and sent together). The same pixels and "
+          "filtering either way (Texture Upload Check); the next map load shows the difference (vr_tex_upload).",
+          {0.f, "Each Level"},
+          {1.f, "Storage"},
+          {2.f, "Storage + Buffer"})
 QVR_SLIDER(vr_particle_saturate_cover,
            "Skip From Coverage",
            0.f,
