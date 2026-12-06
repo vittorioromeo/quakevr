@@ -27448,3 +27448,48 @@ C:/OHWorkspace/qvr-kit/review/soundpass/index.html.
   bogus control name reported. SOUNDS_OURS.md rows updated; sounds_ours_check 313 wavs, 0 problems.
 - Open: picked by measurement, not by ear (onsets, centroids, levels): he A/Bs them on the page; any "redo" is a cut-time
   or source change in make_foley_sounds.py's CUTS.
+
+## roughedges: the 1.2.0 to-do's known rough edges measured on next; embedded blades across saves proven (branch agent/roughedges, 2026-12-06)
+
+Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder's elbow step) reproduced on next (edac09524) with numbers.
+- **Thrown spears stick 1 in 3: already fixed** (spearfix, 2026-11-24; the BACKLOG line predates it). `spear_test.sh` 4/0
+  (VR 25/0, flat): case 8's ten straight throws at a grunt in its run and stand poses: **10 of 10** stuck by the point
+  (depth 5.9-8.9); a spear thrown at a wall point first sticks. Nothing to change.
+- **The Lance at a wall: fixed by polewall.** `flatlance_test.sh` pwall (vrtesthall, head-on, `vr_flat_wall_slide 0`): the
+  off hand 2.60 units off the pole tilted, **2.60 standing** (polewall left 4.4 vs 2.3); along 8.71 both. The tilt itself is
+  every flat gun's at a wall (vr_flat_wall_tilt, his choice 2026-11-07). The same run: `flatlance: FAIL many thrusts: 0
+  landed` (29/1) on a tree that is next plus a test file: next's own, not looked into.
+- **Rope-slide elbow snap: the ~10-frames-in snap is gone** (polewall's soft reach, climbfix's hands in). `vr_rope_flat_test
+  slide` 9/0 with `vr_climb_debug 1`: frames 1-109 every elbow step under 0.25 units; the largest **1.61 units at frame
+  110 of 111**, the slide's last (palms 0.09: the landing, not the IK); shake 2.12 there (bound 3). Left as is.
+- **Ladder elbow step (vrtesthall's 8.71): reproduced, not fixed.** `vr_climbhands_test` flat with `vr_debug_arm 6`:
+  main hand 8.71 units (wrist 4.45, excess 4.26) at frame 296; off hand most 6.76, excess 4.03 at 247. vr_debug_arm 5
+  (armstep) at 296: `across` (the pole's share off the shoulder-wrist line) 0.99 -> **0.20** in the frame, tuck 1 -> 0:
+  the hand going onto the rung lays the shoulder-wrist line along the elbow pole (down, back), and a two-bone IK's bend
+  plane is ill-defined there, so the elbow swings round. Off hand at 247: flatsight::elbowPole's share 0.91 -> 0 in a frame
+  (`h != lookHand` gate) with tuck 0 -> 0.41. **Tried** easing the tuck and the flat share (at most 1 per 0.15 s): off hand
+  excess 4.03 -> 2.75, but the main hand 8.71 -> 9.37 (excess 7.20) a frame later: reverted. **Fix idea:** in
+  solveArm, as `across` falls under ~0.4, blend the pole towards a fallback square to the arm line (lateral, out and down)
+  so the bend plane stays defined, or keep last frame's bend plane and turn it at most swivelRateMost; then ease
+  elbowPole's lookHand gate. Measure with the same run (scratch: roughedges' re_after.sh).
+- **A dog wedged against a wall: not reproduced.** `vr_ragsmash_test 3` (vrfiringrange, the dogs' trials 12-23) printed
+  nothing in 700 s twice (no wallglue line after `notarget ON`): the test does not start or hangs on next; not chased. From
+  wallglue's numbers it happens only with `vr_knockdown_wiggle 0` (not the default: 1.5 falls in 0.44 s). Fix idea: a
+  living knockdown propped above lying height against the level (levelPushOn's wall contact) with no drive for ~0.5 s
+  gets a small topple torque away from the wall, or simply starts its get-up.
+- **Embedded blades across saves, level changes and MP:**
+  - **Saves: proven.** New `Misc/quakevr/embedsave_test.sh` (2/0): vr_embed_test 3 sticks a sword in a wall, a grunt's
+    corpse and a living grunt (vrtesthall), the game is saved and loaded at once, and again from e1m1; vr_embed_test 4:
+    every blade stuck by its point, MOVETYPE_NONE, the wall's 0.0 units from where it was, each body's on its body (10.9
+    and 32.7 units from its origin). Test fix (vr_embed_test.cpp): before, "where it was" compared a body's blade with its
+    old world place (failed: 35.7 / 50.9 units: the living grunt staggers and turns, the corpse's ragdoll is laid out
+    again, the blade on its part with it) and counted a blade the map had stuck before the test (4 for 3); now the map's
+    are marked at its start and a body's blade is checked on its body (within 48 of its origin). The setup's throw at the
+    corpse misses now and then (2 of 3 stuck before the save): the script notes it and judges the blades that were there.
+  - **Level change:** a blade stuck in a wall or a body stays with its level (Quake keeps no entity of the old level;
+    by design). Held and attached blades across a level change and a save: `attach_test.sh` (vr_embed_test 81/82), not
+    rerun here.
+  - **Multiplayer: proven for a stuck blade.** `mp_test.py attach` 26/0: B's bayonet thrust sticks his shotgun in a grunt
+    by the bayonet and A and C draw it stuck there; then the deathmatch changelevel. (ragsync2 measured a thrown sword
+    0.04 units at B.)
+- Files: Quake/game/vr_embed_test.cpp, Misc/quakevr/embedsave_test.sh.
