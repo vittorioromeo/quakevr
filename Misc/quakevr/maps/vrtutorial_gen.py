@@ -1287,12 +1287,14 @@ def build_room2():
     for page, x in ((WORLDUI_TURNING, WORLDUI_PAIR_X - WORLDUI_PAIR_GAP / 2 - WORLDUI_PAIR_WIDTH / 2),
                     (WORLDUI_MOVING, WORLDUI_PAIR_X + WORLDUI_PAIR_GAP / 2 + WORLDUI_PAIR_WIDTH / 2)):
         ent("func_vr_worldui", int(x), 1023, WORLDUI_PAIR_Z, angle=270, page=page, clip="fit", width=WORLDUI_PAIR_WIDTH)
-    for page, x in ((WORLDUI_KEYS_MOVING, WORLDUI_KEYS_X - WORLDUI_PAIR_GAP / 2 - WORLDUI_KEYS_WIDTH / 2),
-                    (WORLDUI_KEYS_HANDS, WORLDUI_KEYS_X + WORLDUI_PAIR_GAP / 2 + WORLDUI_KEYS_WIDTH / 2)):
-        ent("func_vr_worldui", int(x), 1023, WORLDUI_KEYS_Z, angle=270, page=page, clip="fit",
-            width=WORLDUI_KEYS_WIDTH, menuheight=WORLDUI_KEYS_MENUHEIGHT, session="keyboard")
-    ent("func_vr_worldui", WORLDUI_KEYS_X, 1023, WORLDUI_KEYS_Z, angle=270, page=WORLDUI_BINDINGS, clip="fit",
-        width=WORLDUI_BINDINGS_WIDTH, session="controller")
+    # (late: the map's other panels keep their numbers, vrtutorial_playtest.py's vr_worldui_point 2 is the swim panel)
+    with late():
+        for page, x in ((WORLDUI_KEYS_MOVING, WORLDUI_KEYS_X - WORLDUI_PAIR_GAP / 2 - WORLDUI_KEYS_WIDTH / 2),
+                        (WORLDUI_KEYS_HANDS, WORLDUI_KEYS_X + WORLDUI_PAIR_GAP / 2 + WORLDUI_KEYS_WIDTH / 2)):
+            ent("func_vr_worldui", int(x), 1023, WORLDUI_KEYS_Z, angle=270, page=page, clip="fit",
+                width=WORLDUI_KEYS_WIDTH, menuheight=WORLDUI_KEYS_MENUHEIGHT, session="keyboard")
+        ent("func_vr_worldui", WORLDUI_KEYS_X, 1023, WORLDUI_KEYS_Z, angle=270, page=WORLDUI_BINDINGS, clip="fit",
+            width=WORLDUI_BINDINGS_WIDTH, session="controller")
     arrows([(1520, 704), (1648, 704), (1776, 704), (1904, 704), (2032, 704), (2104, 704)], 0)
 
 
