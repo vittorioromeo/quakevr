@@ -799,11 +799,22 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
     // (legs4) ... and no further from the hip than the leg reaches, drawn in along the floor: a diagonal's landing
     // ahead and across, the hips sunk, was out of reach, and solveLeg drew the planted ankle in (a slide of 7%).
     const float reachMost = 0.97f * leg * (1.f + walkKnee());
-    const auto  keepIn    = [&](glm::vec3& p)
+    // (legs5) Drawn in along the floor, never down: the trunk leaning into a curve tips its out line up on the outer
+    // side, and moving the foot back along it took the outer foot's toes 0.8-1.8 units into the floor (the circle).
+    const glm::vec3 outFlat = glm::normalize(glm::vec3{outT.x, outT.y, 0.f} + outward * 1e-4f);
+    const auto      keepIn  = [&](glm::vec3& p)
     {
-        if (const float over = outOfHip(p); over > 0.f)
+        for (int i = 0; i < 2; i++)
         {
-            p -= outT * over;
+            const float over = outOfHip(p);
+            if (over <= 0.f)
+            {
+                break;
+            }
+            // (how fast outOfHip falls as the foot moves in: along the out line, and up the trunk's line where the
+            // spread's allowance grows with the depth below the hip)
+            const float deep = glm::dot(hip - p, trunkUp) > 0.2f * leg ? spreadTan * glm::dot(outFlat, trunkUp) : 0.f;
+            p -= outFlat * (over / za::max(0.3f, glm::dot(outFlat, outT) + deep));
         }
         const glm::vec3 off  = p - hip;
         const float     flat = glm::length(glm::vec2{off.x, off.y});
@@ -1156,6 +1167,71 @@ namespace
     return hip + dir * (reach * bent);
 }
 
+// (legs5) A person's hip spreads about 45 deg (abduction) and draws in about 25 (adduction), from the trunk's line. The
+// walk's ankle is kept within spreadMostDeg of it (gaitFoot), but the knee's bend towards the legs' front, the foot's
+// yaw lagging the body's in a curve and the trunk leaning into it, carried the thigh further: the circle's outer swing
+// 46-51 deg, its inner one -36. Turns the knee of `side` about the hip-to-ankle line (the ankle and both bones' lengths
+// unchanged) as little as keeps the thigh within these, `weight` of the way; `bend` turns with it.
+constexpr float thighSpreadMost = 42.f;
+constexpr float thighDrawMost   = 22.f;
+
+void keepThighSpread(const Body&      b,
+                     int              side,
+                     const glm::vec3& hip,
+                     const glm::vec3& ankle,
+                     float            weight,
+                     glm::vec3&       knee,
+                     glm::vec3&       bend)
+{
+    const glm::vec3 line = ankle - hip;
+    const float     len  = glm::length(line);
+    const float     a    = glm::length(knee - hip);
+    if (weight <= 1e-3f || len < 1e-3f || a < 1e-3f)
+    {
+        return;
+    }
+    const glm::vec3 axis    = line / len;
+    const glm::vec3 trunkUp = glm::normalize(b.bones[Chest].pos - b.bones[Pelvis].pos + UP * 1e-4f);
+    const glm::vec3 outward = side == 0 ? b.left : -b.left;
+    const glm::vec3 outT    = glm::normalize(outward - trunkUp * glm::dot(outward, trunkUp) + outward * 1e-4f);
+    // The knee on its circle about the line: centre c, radius r, at angle t from e1 (where it is) towards e2.
+    const glm::vec3 rel = knee - hip;
+    const glm::vec3 c   = axis * glm::dot(rel, axis);
+    const glm::vec3 off = rel - c;
+    const float     r   = glm::length(off);
+    if (r < 1e-4f)
+    {
+        return;
+    }
+    const glm::vec3 e1 = off / r;
+    const glm::vec3 e2 = glm::cross(axis, e1);
+    // The thigh's reach out: base + amp * cos(t - t0).
+    const float base = glm::dot(c, outT);
+    const float p = r * glm::dot(e1, outT), q = r * glm::dot(e2, outT);
+    const float amp = za::sqrt(p * p + q * q);
+    const float now = base + p;
+    const float hi  = a * za::sin(glm::radians(thighSpreadMost));
+    const float lo  = -a * za::sin(glm::radians(thighDrawMost));
+    if ((now <= hi && now >= lo) || amp < 1e-5f)
+    {
+        return;
+    }
+    const float want = now > hi ? hi : lo;
+    const float t0   = za::atan2(q, p);
+    const float s    = za::acos(za::clamp((want - base) / amp, -1.f, 1.f));
+    // The nearer of t0 + s and t0 - s to 0 (where the knee is).
+    const auto  wrap = [](float x) { return za::atan2(za::sin(x), za::cos(x)); };
+    const float t1 = wrap(t0 + s), t2 = wrap(t0 - s);
+    const float t = weight * (za::abs(t1) < za::abs(t2) ? t1 : t2);
+    if (za::abs(t) < 1e-5f)
+    {
+        return;
+    }
+    const glm::quat turn = glm::angleAxis(t, axis);
+    knee                 = hip + turn * rel;
+    bend                 = turn * bend;
+}
+
 } // namespace
 
 namespace detail
@@ -1395,9 +1471,13 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     const float thighNow = a * kickStretch * legLong;
     const float shinNow  = l * kickStretch * legLong;
 
-    glm::vec3       bend;
-    const glm::vec3 knee = twoBone(t.pos, target, thighNow, shinNow, kneeDir + outward * 0.1f, kneeDir, bend);
-    t.rot                = basis(knee - t.pos, bend);
+    glm::vec3 bend;
+    glm::vec3 knee = twoBone(t.pos, target, thighNow, shinNow, kneeDir + outward * 0.1f, kneeDir, bend);
+    if (gaitLegs && !kicking)
+    {
+        keepThighSpread(b, side, t.pos, target, walkLegs * gait.amount, knee, bend); // (legs5)
+    }
+    t.rot = basis(knee - t.pos, bend);
 
     c.pos                   = knee;
     const glm::vec3 shinDir = safeNormalize(target - knee, -UP);
