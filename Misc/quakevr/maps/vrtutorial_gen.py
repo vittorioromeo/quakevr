@@ -1173,7 +1173,7 @@ def build_room1():
     # (the welcome is the view's text now: target_vr_message, WELCOME; the author's wording, 2026-10-10)
     banner(N.join(["LESSON 1: MOVING", "", "MOVE: {btn:stick_l}left thumbstick.", "TURN: {btn:stick_r}right thumbstick.",
                    "Or simply turn your head and body.", "", "Follow the yellow arrows.", "",
-                   "To run, hold the {btn:click_l}left thumbstick down."]), 634, 256, 182, 180, "0.65")
+                   "To run, hold the {btn:click_l}left thumbstick down."]), 634, 256, 180, 180, "0.72")
     # (over the way out, straight ahead of the start; at 0.32 beside the door it was too small to read on a flat
     # screen: the author, 2026-12-06)
     arrows([(176, 256), (272, 256), (368, 256), (464, 256), (560, 256), (650, 256)], 0)
@@ -1317,7 +1317,7 @@ def build_room3():
     wall_arrow("-x", R3_PLAT, 768, 96, "up", 40)
     banner(N.join(["LESSON 3: JUMPING AND CLIMBING", "", "JUMP: press {btn:a}A (the right controller).",
                    "Or jump for real: you jump in the game.", "Jump the low barriers."]),
-           2560, r["y1"] - 4, 120, 270, "0.55")   # (jumping in the room: vr_roomscale_jump, on as shipped)
+           2560, r["y1"] - 4, 120, 270, "0.7")   # (jumping in the room: vr_roomscale_jump, on as shipped)
     # (in view from the doorway, 30 degrees left; the boards 1.5 to 1.7 times as big as they were: the author,
     # 2026-12-06, "very unreadable in flat screen")
     banner(N.join(["CLIMB: {btn:grip}grip a rung or a", "ledge with an empty hand and",
@@ -1746,7 +1746,7 @@ def build_room10():
     banner(N.join(["GRENADES", "With rockets in your pack, reach behind you:", "the pouch on your lower back gives a grenade.",
                    "{btn:trigger}Trigger pulls the pin; throw it.", "Or drop one, pin in, where they will come:",
                    "a trap you can shoot to set off. No launcher needed."]),
-           3264, r["y0"] + 4, LOW + 120, 90, "0.55")
+           3264, r["y0"] + 4, LOW + 120, 90, "0.7")
     tip("t2_grenade", "Take the rockets (hold the box to a holster)." + N + "Then reach for the pouch on your lower" + N + "back: a grenade.",
         3264, -296, LOW + 64, 180)
     d = doorway("room10_exit", r["x0"] - 16, -256, r["x0"], -128, LOW, out)
