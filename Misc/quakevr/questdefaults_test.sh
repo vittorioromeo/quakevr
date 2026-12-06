@@ -34,6 +34,15 @@ S2B="$S2B; vr_standalone_preset mine; wait3; vr_dynres_rules hub 0.7 1; echo qd_
 bash $KIT/run.sh $AGENT -Script "$S2B" -QuitOn "qd_run_end" -Filter "vr_dynres_rules|qd_run_end" -Timeout 200 >> $LOG 2>&1
 S3="vr_amb_shafts 3; map e1m5; wait30; vr_amb_shafts_info; echo qd_run_end; toggleconsole; quit"
 bash $KIT/run.sh $AGENT -ExtraArgs "-fakeandroid" -Script "$S3" -QuitOn "qd_run_end" -Filter "vr_amb_shafts_info|qd_run_end" -Timeout 200 >> $LOG 2>&1
+# Run 4 (questvox, his approval 2026-12-07: P11): the spatial voices. The PC's default 32; the player's own 28 kept as
+# "mine"; the Standalone preset sets 24 (the Quest's default too: a compile-time default there, not seen here); "mine"
+# sets 28 back.
+S4="echo qv_check pc_default 32; vr_snd_voices; vr_snd_voices 28; vr_standalone_preset save"
+S4="$S4; vr_standalone_preset 0; wait3; echo qv_check standalone 24; vr_snd_voices"
+S4="$S4; vr_standalone_preset mine; wait3; echo qv_check mine 28; vr_snd_voices; echo qd_run_end; toggleconsole; quit"
+LOG4=$W/scratch/questdefaults_test_voices.log
+bash $KIT/run.sh $AGENT -Script "$S4" -QuitOn "qd_run_end" -Filter "qv_check|\"vr_snd_voices\" is|qd_run_end" -Timeout 200 > $LOG4 2>&1
+cat $LOG4 >> $LOG
 pass=$(grep -c "vr_dynres_rules: PASS" $LOG)
 fail=$(grep -c "vr_dynres_rules: FAIL" $LOG)
 grep -E "vr_dynres_rules: (map|FAIL)" $LOG | cut -c1-160
@@ -44,9 +53,32 @@ else
   fail=$((fail + 1))
   echo "FAIL: shafts on -fakeandroid: $(grep -m1 'vr_amb_shafts_info: level' $LOG | cut -c1-80)"
 fi
-# Eleven rule checks and the shafts' one: fewer lines than that is a run that ended early.
-if [ $((pass + fail)) -lt 12 ]; then
-  fail=$((fail + 12 - pass - fail))
-  echo "FAIL: $((pass + fail)) checks expected 12 (a run ended early: $LOG)"
+# The voices: each "qv_check <what> <want>" line followed by the cvar's print ("vr_snd_voices" is "<value>" ...).
+want=""
+what=""
+while IFS= read -r line; do
+  case "$line" in
+    *qv_check*)
+      what=$(echo "$line" | sed 's/.*qv_check \([a-z_]*\) \([0-9]*\).*/\1/')
+      want=$(echo "$line" | sed 's/.*qv_check \([a-z_]*\) \([0-9]*\).*/\2/')
+      ;;
+    *'"vr_snd_voices" is'*)
+      [ -n "$want" ] || continue
+      got=$(echo "$line" | sed 's/.*"vr_snd_voices" is "\([^"]*\)".*/\1/')
+      if [ "$got" = "$want" ]; then
+        pass=$((pass + 1))
+        echo "vr_snd_voices $what: $got (PASS)"
+      else
+        fail=$((fail + 1))
+        echo "FAIL: vr_snd_voices $what: $got, expected $want"
+      fi
+      want=""
+      ;;
+  esac
+done < $LOG4
+# Eleven rule checks, the shafts' one and the voices' three: fewer lines than that is a run that ended early.
+if [ $((pass + fail)) -lt 15 ]; then
+  fail=$((fail + 15 - pass - fail))
+  echo "FAIL: $((pass + fail)) checks expected 15 (a run ended early: $LOG)"
 fi
 echo "questdefaults_test: $pass passed, $fail failed"
