@@ -27989,6 +27989,8 @@ and 5), origin/next 99d0412f4 against the branch merged on it, same run (scratch
   move; its reaches aim at the standing places): flash_grab_test.py moving().
 - **Not fixed here:** reload, reload_magcollide (reloadhz). No test of its own for the shoulder cache: scenario_check crashed
   on it every time and is in both release profiles (full and beta).
+- **After merging next 3e1e7c7da** (questcrash, reloadhz in): the four `--only` in the suite: reload, reload_magcollide,
+  flash_grab, scenario_check all PASS (6.3 min). The whole profile not rerun.
 
 ## perf2: PC hitches named and two fixed: teleporter views and the gadget font made at the load; a ragdoll's overlap checks in one pass (branch agent/perf2, 2026-12-06)
 
