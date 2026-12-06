@@ -14517,7 +14517,8 @@ QVR_TOGGLE(vr_xr_eye_array,
 QVR_CYCLE(vr_xr_eye_array_depth_fov,
           "Single-Pass Depth Foveated",
           "vr_xr_eye_array_depth_fov: on the Quest, single-pass stereo's depth made foveated like the headset's image, so "
-          "the runtime's foveation reaches the single pass (the driver foveates only when every target is foveated).",
+          "the runtime's foveation reaches the single pass. An experiment: the Quest 3's driver refuses it (one frame, "
+          "then plain, said on the console).",
           {0.f, "Off"},
           {1.f, "Focused"},
           {2.f, "Bits Only"})

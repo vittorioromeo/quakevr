@@ -896,9 +896,11 @@ QVR_CVAR(vr_eye_direct, "1", CVAR_NONE)
 QVR_CVAR(vr_xr_eye_array, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Single-Pass Depth Foveated (singlepass): the two-layer image's depth texture made
 // foveated (GL_QCOM_texture_foveated) while the runtime foveates the images: the Adreno foveates a render pass only when
-// every texture attached is (vr_stereo.cpp directDepthFoveation). 0 plain (questopt6e's: the image unfoveated), 1 the bits
-// and both layers' focal points on the eyes' projection centres, 2 the bits alone (the driver's default points)
-QVR_CVAR(vr_xr_eye_array_depth_fov, "1", CVAR_NONE)
+// every texture attached is (vr_stereo.cpp directDepthFoveation). 0 (default) plain (questopt6e's: the image unfoveated),
+// 1 the bits and the image's and depth's focal points matched, 2 the bits alone. An experiment: the Quest 3's driver
+// refuses every foveated depth texture (GL_FRAMEBUFFER_INCOMPLETE_FOVEATION_QCOM, as C4o found for our own targets), so
+// a refused mode falls back plain after one frame, said on the console (perf_1207/singlepass.md)
+QVR_CVAR(vr_xr_eye_array_depth_fov, "0", CVAR_NONE)
 QVR_CVAR(vr_stereo_single_ran, "0", CVAR_ROM) // (read-only: 1 when the last frame's eyes were single-pass; tests wait on it: stereo_single_es_test.sh)
 // 1: a line a second in qvr_openxr.txt while VR runs: the frames (rendered, the last one shown again, without layers),
 // the display periods missed, and each OpenXR call's time (average and worst), the session's state; 0 none.

@@ -28580,3 +28580,28 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
 - **Look:** start's teleporter views A vs B alike with portals or shadows off; with both on, the gate's view is
   sometimes lit without its shadows for its first moments in A and B alike (timing).
 - **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.
+
+## singlepass: single-pass stereo measured posed on the Quest 3 and the PC; the two-layer depth's foveation tried (branch agent/singlepass, 2026-12-07)
+
+His decision: make single-pass work and the default if it is a gain. Full write-up: `qvr-kit/review/perf_1207/singlepass.md`.
+- **Measured** (Quest 3, his config with Quest Foveation High (Top), posed as worn, scale 0.7, 3 launches, two-pass and
+  single-pass blocks interleaved): single-pass costs **+2.8..3.0 ms GPU in the hub** (misses 72 Hz there at 0.7) and
+  **+1.4..1.6 in e1m1** with no CPU saving; it gains in **ad_sepulcher** (-0.5 GPU, -0.4..-0.9 CPU); fight48 is noise
+  (its CPU lower in all 3). PC (bench, ThinLTO, exclusive): combat_48 +1.6 ms CPU and +1.6 GPU (the pass's alias models
+  2.79 ms GPU vs 0.99 two-pass: a regression since STEREO.md's October run), idle maps level. **No default changed.**
+- **Why**: the two-layer image is not foveated (its depth is a texture: multiview takes no renderbuffer) and the passes
+  not ported (sky, water, particles, text, translucency, view entities, the in-tile grade) run per eye in two more render
+  passes that load the layer back on the tiler.
+- **The foveated depth (new `vr_xr_eye_array_depth_fov`, Debug > Profiling and Memory > Single-Pass Depth Foveated,
+  default 0)**: the two-layer depth texture made foveated, its and the image's focal points matched: the driver makes
+  every such framebuffer incomplete (GL_FRAMEBUFFER_INCOMPLETE_FOVEATION_QCOM 0x8BFF), as C4o found for our own targets:
+  the Quest 3's driver foveates no depth texture. A refused mode falls back plain after one frame, said on the console;
+  it waits for the image's own foveation (new swapchains' first images come unfoveated). Files: `vr_stereo.cpp`
+  (directDepthFoveation, focusDirect, DirectDepth fov/points), `vr_cvars.inc`, `cvars/vr_cvars_xr.hpp`, menu rows.
+- **Crashes**: none in ~100 two/single switches and the scenes' loads over 3 launches (no tombstone); qfov's xrEndFrame
+  crash not reproduced. No soak: single-pass is not made the default.
+- **Proposals** (singlepass.md section 5): a runtime-made foveated depth swapchain for the pass (S1), the remaining passes
+  ported into the pass so a frame is one render pass on the tiler (S2), the PC's multiview alias regression (S3), screen
+  blood without the post-process fallback (S4).
+- Tests: stereo_single_es_test 9/0 (with vr_multiview_check 108/0); the headset A/B is the Quest check (no gles_render run:
+  the ES path's default is unchanged).
