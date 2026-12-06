@@ -221,10 +221,16 @@ void maskTest_f()
     };
     constexpr const char* blockNames[humlook::playerMaskBlocks] = {"arms", "head", "torso", "legs", "boots", "bracers"};
     int                   bareTorso = 0, bareLegs = 0;
+    // gemrev2_colour2: two masks a skin. As made (make_vrbody.py's palette rows, the studio's paint left out): the
+    // counted checks below, the generator's own (his paint changes the counts at will). In use (his paint from
+    // humlook_masks.txt on top): what no paint of his may change: the trousers and the vest dyed, the face and hair,
+    // the arms' skin and the bracers not, the worn armour's plates not.
     for (const int skin : {0, 3, 4, 8, 12})
     {
         int        clothes[humlook::playerMaskBlocks], all[humlook::playerMaskBlocks], armour[2], flesh[2];
-        const bool got = humlook::playerMaskStats(skin, clothes, all, armour, flesh);
+        int        useClothes[humlook::playerMaskBlocks], useAll[humlook::playerMaskBlocks], useArmour[2], useFlesh[2];
+        const bool got = humlook::playerMaskStats(skin, clothes, all, armour, flesh, true) &&
+                         humlook::playerMaskStats(skin, useClothes, useAll, useArmour, useFlesh, false);
         check(got, va("body skin %d: its mask made", skin));
         if (!got)
         {
@@ -232,50 +238,76 @@ void maskTest_f()
         }
         const auto share = [&](int b)
         { return all[b] ? static_cast<float>(clothes[b]) / static_cast<float>(all[b]) : 0.f; };
+        const auto useShare = [&](int b)
+        { return useAll[b] ? static_cast<float>(useClothes[b]) / static_cast<float>(useAll[b]) : 0.f; };
         for (int b = 0; b < humlook::playerMaskBlocks; b++)
         {
-            Con_Printf("%s: skin %d %s dyed %d of %d (%.1f%%)\n",
+            Con_Printf("%s: skin %d %s dyed %d of %d (%.1f%%; in use %d)\n",
                        maskTestName,
                        skin,
                        blockNames[b],
                        clothes[b],
                        all[b],
-                       100.f * share(b));
+                       100.f * share(b),
+                       useClothes[b]);
         }
-        Con_Printf("%s: skin %d armour texels dyed %d of %d, flesh %d of %d\n",
+        Con_Printf("%s: skin %d armour texels dyed %d of %d, flesh %d of %d (in use: armour %d, flesh %d)\n",
                    maskTestName,
                    skin,
                    armour[0],
                    armour[1],
                    flesh[0],
-                   flesh[1]);
-        check(share(3) > 0.4f, va("skin %d: the trousers dyed (%.0f%% of the legs' block)", skin, 100.f * share(3)));
+                   flesh[1],
+                   useArmour[0],
+                   useFlesh[0]);
+        check(useShare(3) > 0.4f && (skin != 0 || useShare(2) > 0.4f),
+              va("skin %d in use: the trousers (%.0f%%) and a bare body's vest (%.0f%%) dyed",
+                 skin,
+                 100.f * useShare(3),
+                 100.f * useShare(2)));
+        check(useClothes[1] == 0 && useShare(0) < 0.02f && useShare(5) < 0.05f,
+              va("skin %d in use: head (face, hair), arms' skin, bracers not dyed (%d, %d, %d)",
+                 skin,
+                 useClothes[1],
+                 useClothes[0],
+                 useClothes[5]));
+        if (skin >= 4)
+        {
+            check(useArmour[1] > 0 && useArmour[0] <= useArmour[1] / 50,
+                  va("armour %d in use: its plates not dyed (%d of %d texels)", skin / 4, useArmour[0], useArmour[1]));
+        }
+        check(share(3) > 0.4f,
+              va("skin %d as made: the trousers dyed (%.0f%% of the legs' block)", skin, 100.f * share(3)));
         check(share(0) < 0.02f && clothes[1] == 0 && clothes[4] == 0 && share(5) < 0.05f,
-              va("skin %d: arms' skin, head (hair, face), boots (laces), bracers not dyed (%d, %d, %d, %d)",
+              va("skin %d as made: arms' skin, head (hair, face), boots (laces), bracers not dyed (%d, %d, %d, %d)",
                  skin,
                  clothes[0],
                  clothes[1],
                  clothes[4],
                  clothes[5]));
         check(flesh[1] > 0 && flesh[0] <= flesh[1] / 100,
-              va("skin %d: the flesh's own texels not dyed (%d of %d)", skin, flesh[0], flesh[1]));
+              va("skin %d as made: the flesh's own texels not dyed (%d of %d)", skin, flesh[0], flesh[1]));
         if (skin == 0)
         {
             bareTorso = clothes[2];
             bareLegs  = clothes[3];
-            check(share(2) > 0.4f, va("bare: the vest dyed (%.0f%% of the torso's block)", 100.f * share(2)));
+            check(share(2) > 0.4f, va("bare as made: the vest dyed (%.0f%% of the torso's block)", 100.f * share(2)));
         }
         else if (skin == 3)
         {
             check(clothes[2] <= bareTorso && clothes[3] <= bareLegs,
-                  va("wounded: the blood not dyed (torso %d <= %d, legs %d <= %d)", clothes[2], bareTorso, clothes[3], bareLegs));
+                  va("wounded as made: the blood not dyed (torso %d <= %d, legs %d <= %d)",
+                     clothes[2],
+                     bareTorso,
+                     clothes[3],
+                     bareLegs));
         }
         else
         {
             check(armour[1] > 0 && armour[0] <= armour[1] / 50,
-                  va("armour %d: its plates not dyed (%d of %d texels)", skin / 4, armour[0], armour[1]));
+                  va("armour %d as made: its plates not dyed (%d of %d texels)", skin / 4, armour[0], armour[1]));
             check(clothes[2] < bareTorso,
-                  va("armour %d: less of the torso dyed than bare (%d < %d)", skin / 4, clothes[2], bareTorso));
+                  va("armour %d as made: less of the torso dyed than bare (%d < %d)", skin / 4, clothes[2], bareTorso));
         }
     }
     // id's player.mdl: its mask (rows 1 and 6); a weapon: none
@@ -288,9 +320,45 @@ void maskTest_f()
     const bool  idMask = e.model && humlook::playerRows(&e, rgb, hslRed, rows, &texels);
     check(idMask && texels > 0 && rows[0][0] == 1.f,
           va("id's player.mdl: its shirt and trousers' mask (%d texels)", texels));
-    check(idMask && rows[2][1] < 0.f && rows[1][0] == 0.f && rows[1][1] == 1.f && rows[1][2] == 0.5f &&
+    check(idMask && rows[2][1] < 0.f && rows[1][0] == 0.f &&
+              rows[1][1] == za::clamp(vr_clothes_saturation.value, 0.f, 4.f) && rows[1][2] == 0.5f &&
               rows[1][3] == vr_clothes_sat_floor.value,
-          "clothhue2: the rows ask for the hue shift (hue 0, saturation 1, lightness 0.5, the floor)");
+          "clothhue2: the rows ask for the hue shift (hue 0, saturation 1 times vr_clothes_saturation, lightness 0.5, "
+          "the floor)");
+#ifndef QVR_RELEASE
+    // gemrev2 2.5: the frame cache's key (VR_PlayerColourKey) moves with each of the rest playerRows dyes from, and
+    // comes back with it (a still body's clothes made again: vr_alias_frame_cache)
+    for (const char* name :
+         {"vr_clothes_saturation", "vr_clothes_lightness", "vr_clothes_sat_floor", "vr_humstudio_overlay"})
+    {
+        const int      id  = tunableIndex(name); // (a tuning constant; else a cvar: vr_humstudio_overlay)
+        cvar_t*        cv  = id < 0 ? Cvar_FindVar(name) : nullptr;
+        const cvar_t*  now = id >= 0 ? tunableFind(name) : cv;
+        const unsigned key = VR_PlayerColourKey();
+        char           was[32];
+        q_strlcpy(was, now ? now->string : "0", sizeof(was));
+        const char* other = atof(was) == 0.f ? "0.25" : "0";
+        if (id >= 0)
+        {
+            tunableSet(id, other);
+        }
+        else if (cv)
+        {
+            Cvar_SetQuick(cv, other);
+        }
+        const unsigned moved = VR_PlayerColourKey();
+        if (id >= 0)
+        {
+            tunableSet(id, was);
+        }
+        else if (cv)
+        {
+            Cvar_SetQuick(cv, was);
+        }
+        check((id >= 0 || cv) && moved != key && VR_PlayerColourKey() == key,
+              va("the players' colour key follows %s (frame cache)", name));
+    }
+#endif
     e.model = Mod_ForName("progs/v_shot.mdl", false);
     check(e.model && !humlook::playerRows(&e, rgb, hslRed, rows), "a weapon model (v_shot.mdl): no player mask");
     // clothhue2: the hue shift (humlook::humHue, the shader's HumHue) on the clothes' own colours (Quake's rows 1 and

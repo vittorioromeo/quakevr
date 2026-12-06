@@ -2028,7 +2028,7 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
             const glm::vec3 at = s.pos[hand] + f * tip.local.x + r * tip.local.y + u * tip.local.z;
             revspin::noteIndexTip(hand, glm::transpose(basis) * (at - held.pos));
         }
-        if (revspin::turnDrawn(hand, held.rot, basis, held.pos))
+        if (revspin::turnDrawn(hand, spinKind, held.rot, basis, held.pos))
         {
             wt = basisAngles(basis);
         }

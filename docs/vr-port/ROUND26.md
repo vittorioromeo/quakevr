@@ -27109,3 +27109,85 @@ disabled ... The material should be similar to the player's clothes. Ensure that
 - **Open:** the feminine build still shows a sliver of skin at the top of a hanging arm and near the hem behind the back
   (its slim arm's blended top moves more than the margins); overhead the armpit folds through itself (the inside of the
   bend). Not judged in a headset; Quest cost not measured (the same path: on there too).
+## gemrev2_rope: Gemini review of cecf03701..ad9a4012d4, ropes and the revolver spin verified (branch agent/gemrev2_rope, 2026-12-06)
+
+His words: "New code review from Gemini. As always, for each finding, verify it, understand it, and address it if valid."
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| med 2.1 rest message | CONFIRMED (latent) | `writeRest` with no rest lengths wrote count 0 and no float; `parseRest` reads count 0 as "one shared" and read a float never written: the message out of step. No rope reaches it today (`make` gives every rope 2 pieces or more), so it was a trap, not a live desync. Now `restFloats` decides once: none, no ROPEREST message at all. `vr_rope_wire_test` proves it: as before the fix 8/2 (the empty case ate the next byte: read 9 of 6 bytes), now 10/0 | 6b0810ff2 |
+| med 2.2 flick cone | CONFIRMED | `|rate| < cos(cone) * total` and `verticalFlick` tested the same angle (total is the length of rate, yaw, roll), the cone first: Flick Sideways at Most (and the Up one) above 45 was never reached. One check now (`offPitch`): the lateral limits decide; the cone only names the refusal (further off: "a roll or a wave", nearer: "a lateral flick"). At the defaults (25 / 35 / cone 45; his cfg sets none of them) the same flicks spin and the same reasons print. The cone's help texts say so. Test: 35 deg off a lateral flick, 50 deg a roll, 50 deg with Sideways 60 taken | 9409157a3 |
+| low Spin::early | CONFIRMED | set by `returnHome`, never cleared: a re-flick out of an early return (or its catch) kept it, the debug line and vr_revolver_twirl2_test's early-stop watch then saw a stop that wasn't. Cleared in `settle` and in `start`'s spin-again branch. Test check | 9409157a3 |
+| low switch frame | CONFIRMED | `heldKind` reads the pistols from last frame's drawn gun (the revolver from server bits), so the frame of a switch (nail pistol to flare gun; a revolver bit a frame late) `update` kept the old spin and `turnDrawn` turned the new gun about the old pivot for a frame. `turnDrawn(hand, kind, ...)`: only the kind spinning is turned (vr_view_weapon.cpp passes its spinKind); update stops it the next frame as before. Code-path argument, no test | 9409157a3 |
+| perf 4 writeSize | CONFIRMED | reserved 5 + 4 a piece with the rest even for a uniform rope (writes 1 float): a 40-piece uniform rope reserved 443 bytes for 262 written. Now what writeRest writes (287 for 262: the fixed part's slack). vr_rope_wire_test checks reserved - written <= 32 for none, shared, each | 6b0810ff2 |
+| perf 5 spreadTo traces | REJECTED (measured) | `vr_rope_info` now prints `traces=` (spreadTo's traces since the map's start). 4 chains + 4 ropes, 400-600 long, spawned in one heap on e1m1's floor: 204 traces in the first 72 frames, 600 by frame 360, none after (asleep; stuck=0); vr_chain_slam_test 1 (the chain rammed into the wall): 4 traces in the whole run. The deep search runs only for a piece under 0.8 of its rest after limitPieces; a stuck point (12 traces a frame) never occurred (stuck=0). No cap or cache | (counter) 6b0810ff2 |
+| cleanup handOpen | DONE | `handOpen` is `hand_open * spinEase(hand)` (spinEase moved up into the first anonymous namespace) | 9409157a3 |
+
+Tests (mock VR, fixed frames, low-impact mode): vr_rope_wire_test 10/0 (new; Debug > Tests "Test Rope Messages Stay in
+Step"); vr_revolver_twirl2_test 26/0 (22 + 4 new); vr_revolver_twirl_test 32/0; vr_rope_touch_test 26/0;
+vr_rope_cut_test 27/0; vr_rope_test 0 failed; vr_chain_gap_test 2/0; vr_chain_ride_test 60 s seeds 1/2/3 8/0, 8/0, 7/0
+(next's notes 7/0, 7/0, 6/0); vr_chain_slam_test seeds 1-10 10/10; vr_rope_slam_test seeds 1-10 10/10; rope_climb_test.sh 17 plays 0 failed; mp_ropes 10/0 (next 10/0). Not run: multiview/gles (no render code changed:
+turnDrawn only skips a turn), eval.sh (no melee code).
+## gemrev2_amb: Gemini review (ad9a401) of the ambient code (branch agent/gemrev2_amb, 2026-12-06)
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| 2.7 moss Gusts stale | CONFIRMED | `gusts` (a shot's short-lived pushers) outlived the map: stamped with the old cl.time, they pushed at the old spots once the new map's clock got there. Cleared with the burns/cuts on a new map or load, and on Off. vr_moss_test checks the next map has none | e1a0dd529 |
+| low: moss loadFx truncated | PARTLY | not unbounded (n <= 1e6, chunks <= 65536, the Reader reads zeros past the end and the section is dropped), but up to 1e6 junk cuts pushed first: every loop now `&& r.ok` | e1a0dd529 |
+| low: grasscut moverPos/moverFrame | CONFIRMED (narrow) | a projectile sweep needs the slot seen last host frame; clientReset now clears both (they regrow on use) | ca9ca860b |
+| perf 1: sun-volume bake scratch | CONFIRMED | `work` (kinds, 10 slice rows, 2 SATs) kept for the process: e1m5 12.5 MB, e1m4 7.5 MB (most ~14). Freed after each bake (`work = Work{}`); Stats::workMegabytes, sunvol::workKeptBytes; vr_amb_shafts_test checks 0 kept. Process RSS too noisy to show it (two identical runs: private 3769 vs 3551 MB), so the bytes are counted. Bake 129 -> 127 ms, the same hash 9cd286f622e3a861 | 0f6812a84 |
+| perf 2: drawShafts with nothing to draw | CONFIRMED | the sun volume alone still bound amb_shafts, built styles[64], 5 uniforms, state: now `useShaftsProgram` only when ranges or glows draw (clearly free; not timed) | 8668fd882 |
+| cleanup: SunHash/SunValueNoise | CONFIRMED | AMB_NOISE_GLSL (gl_shaders.h) shared by amb_shafts and amb_sunvol. Proof: the expanded GLSL of amb_shafts is byte-identical, amb_sunvol identical but the two names (scratch/gemrev2amb_glslsame.py); e1m5 shots differ before/after (1472 px) no more than two identical runs do (958 px) | fe32195e7 |
+| cleanup: duplicate includes | CONFIRMED | vr_amb_moss.hpp IntTypes.hpp, vr_amb_webs.cpp vr_grasshands.hpp | fe32195e7 |
+
+Tests (mock, low-impact): vr_amb_shafts_test e1m5 33/1, e1m4 34/0; vr_moss_test 32/0; vr_grass_cut_test 22/1;
+vr_grass_burn_test 20/0; vr_savefx_test 11/0; vr_amb_webs_test e1m2 32/0; vr_amb_flies_test e1m1 14/0; vr_multiview_check
+108/0; gles_render 16/5 (the brief's known 5). The two failures are on origin/next ad9a4012d too (same counts): e1m5 "over a tenth of the motes' cubes hold no shaft
+light" (66 of 397) and grass_cut "a shot's path 5 over the grass nicks a few cells (16 of 16)": not this branch's.
+## gemrev2_colour: Gemini review (ad9a401) of player colour, humlook and the Texture Studio verified and fixed (branch agent/gemrev2_colour, 2026-12-06)
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| 1.1 | CONFIRMED | humstudio `bodyDrawnOf` (the lineup's player body, an MD5 loaded as PV_IQM) took `numindexes - 2` corners per surface: its last triangle unpickable and, on a model of more than one surface, every later surface's triangles a corner off. The player bodies are one surface today (vrbody*.md5mesh: one mesh; the glove shells are the hands' only), so the visible effect was the lost last triangle. Now every whole triangle's corners; picktest 6 checks the count against the surfaces' (6741 of 6741; the old loop 6739: FAIL) | 77737aa21 |
+| 2.5 | CONFIRMED | `VR_PlayerColourKey` (the alias frame cache's hash, r_alias_caches.c) missed `vr_clothes_saturation`, `_lightness`, `_sat_floor` (tunables: live in a development build) and `vr_humstudio_overlay`, all read by `humlook::playerRows`: a still body kept its old clothes. Mixed in; clothhue_mask_test checks the key moves with each and comes back | e0ddd8420 |
+| 2.6 | CONFIRMED | `coopmarkers::parse` stored "no hue" (255) as 256, `parseColours` as 0 (both read back as none by `hueOfByte`), so the two messages flipped the key and remade the cache. Now 0 everywhere (client.h's documented form) | e0ddd8420 |
+| low | PARTLY | `playercolour::report` and `cl.scores`: `cl` is wiped whole (CL_FreeState), so `maxclients` is 0 whenever `scores` is null and the loop never ran; guarded anyway like its siblings | e0ddd8420 |
+| low | PARTLY | `playerMaskStats` odd sizes: no OOB (`classAt` bounds-checks, vr_humlook.cpp ~1440), but an odd-width skin read the next row's texel for its last column; now the skin must be exactly twice the mask | b21e37990 |
+| cleanup | CONFIRMED | `playerRows` / `playerMaskStats` use `playerSkin` instead of repeating it | b21e37990 |
+
+- clothhue_mask_test's rows check expected saturation 1 while `vr_clothes_saturation` ships 0.4: now it expects his
+  saturation times the tunable (a stale check, not a bug).
+- Tests: `vr_humstudio_picktest 6` 30/0 (25 + the 5 corner counts), `vr_humstudio_picktest 0 3` 120/0,
+  vr_playercolour_test 14/0, vr_clothhue_mask_test 44/3 (origin/next 39/4: the same 3 left, `skin 0` flesh/arms and
+  `wounded` blood counts, from the shipped masks), coopmarkers_test.sh both 68/0, mp_test cosmetics 32/0.
+  humstudio_roundtrip.py 8/1 here and on origin/next: its "painted" pass appends vrbody skin 0 paint lines, and since
+  b0e63ad29a the shipped humlook_masks.txt holds his own vrbody skin 0 lines, so the saver merges them (not byte-identical);
+  the test needs a skin his file leaves unpainted. Frame-cache check by the key test (r_alias_caches.c hashes the key);
+  no render code changed, so no multiview/gles runs.
+- **gemrev2_colour2: the two tests hold with his painted masks** (humlook_masks.txt untouched). humstudio_roundtrip.py
+  paints, lines up and reads the first vrbody skin his file paints nothing on (skin 1 today), so its lines are no longer
+  merged into his skin 0 ones: 9/0. vr_clothhue_mask_test reads two masks per skin through
+  `playerMaskStats(..., made)` (`humlook::madeClassAt`: classAt without the studio's paint). The counted checks (the
+  flesh, the boots, the wounds' blood, armour against bare) run on the mask as made, because his paint may change those
+  counts. The mask in use (his paint on top) must keep the trousers and a bare body's vest dyed, and the face/hair, arms'
+  skin, bracers and worn armour's plates undyed: 60/0. It still catches breaks. A copy of his file plus a paint patch on
+  the head fails "skin 0 in use: head ... not dyed (1620, 0, 0)". A copy with every palette row a player clothes row
+  fails 25 checks, the as-made and in-use ones alike.
+
+## gemrev2_menu: Gemini review ad9a401, the menus' findings (branch agent/gemrev2_menu, 2026-12-06)
+
+The review's menu and misc findings, each checked against the code first (C:/OHWorkspace/qvr-kit/scratch/fb1127n/
+gemini_review_ad9a401.md).
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| 2.3 | PARTLY | `openColourPop` took its sides from `glcanvas`, the canvas the last frame's 2D pass ended on (flat: CANVAS_DEFAULT, window pixels 0..960; VR: CANVAS_MENU; the test prints it). Fixed: the menu canvas's bounds (`Draw_GetCanvasTransform(CANVAS_MENU)`), as the filter panel does. The overflow claimed for 4:3/narrow windows can't happen: the menu canvas is at least 420 units wide (`s = min(w/420, h/320)`, gl_draw.c) and the pop-up, 296 wide round midPos 204, spans 56..352, inside it; the window canvas is wider still. | 0313598b0 |
+| 2.4 | CONFIRMED | Load Autosave's cursor stayed past the list when the filter's text matched fewer (none): Enter did nothing, the arrow gone. Reproduced: menu_listfilter's new check failed "row 1 of 1" with the clamp off. Fixed in `M_Autosaves_Filter` (clamped to the rows listed). The Scope toggle can't cause it (its row is the cursor's, always listed). | 57cd27e0c |
+| perf 3 | CONFIRMED | `VR_ListFilterAdd` lowered and split the query for every row on every keystroke. Now once in `VR_ListFilterBegin` (ListFilter's phrase/words/tokens). Clearly free; not timed. | 23c2fcef9 |
+| low splitjoin | CONFIRMED | With the controller layout shown (Tab/Y) the Game rows are hidden, yet the mouse hovered and clicked them (`splitHitAt`). Now no row is hit while it is shown. | e58632355 |
+| low viewtrace | CONFIRMED | `vr_debug_views_test` set `testing` before `arm(3)` ended a running trace's frame, checking that frame against the new test. Now the old trace's frame ends as it was, then the test is set up. | 3420f3e74 |
+| cleanup flashlightColour | REJECTED | `vr_flashlight_saturation` is a Tunable, not a cvar: `ColourProbe::of` takes a `cvar_t` (doesn't compile), and it is no pop-up channel (the colour table's flashlight row is the hue alone), so `.value` is right. | - |
+| cleanup elbowPole | CONFIRMED | The `|| (h == stanceHand && h != lookHand)` clause only led to `return 0` when `wall <= 0`, which the `h != lookHand` test after it returns anyway. Removed. | 006485411 |
+| cleanup splitjoin tests | DONE | vr_split_join_test and vr_split_menu_test (and the commands' registration, joinTestFrame) moved as they were to `vr_splitjoin_test.cpp`; what they share in `vr_splitjoin_internal.hpp` (namespace `qvr::seat::splitjoin`: the screen's state, layout, rows and helpers; the .cpp's anonymous namespace became it). vr_splitjoin.cpp 1892 -> ~1010 lines. | d298ac705 |
+
+Tests: menu_colourpop 31/0 (vr, flat, flat after vid_restart 480x360: the restart left the window at 960x540, so the narrow case rests on the canvas argument above), menu_listfilter 124/0 flat + 67/0 vr (with the clamp off: 1 failed, the new check), menu_filter 32/0 + 32/0, menu_quick and menu_layout all passed (flat and vr), split_join_test.sh 115/0, split_menu_test 14/0, seatviews_test 207/0, flatwall 17/0, the release check (ship_relcheck.sh) passed. split_hotplug_test.sh 4/2: times out at step 4 (WaitSeat) in both runs, as noted on 12-04 ("the virtual controller A does not join"); its file is untouched. vr_menu_main_test: no such command in this tree (not run). Files: vr_menu_colourpop.inc (+ _test.inc), iw/menu_autosaves.c (M_Autosaves_CursorRow / RowCount for the test, vr_api_client.h), vr_menu_listfilter.inc, vr_splitjoin.cpp, vr_splitjoin_test.cpp, vr_splitjoin_internal.hpp, vr_viewtrace.cpp, vr_flatsight.cpp.

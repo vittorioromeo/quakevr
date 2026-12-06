@@ -174,6 +174,8 @@ extern "C"
     int  M_Autosaves_Filterable(void);   // menu_autosaves.c: Load Autosave (not the death menu) has the panel
     int  M_Autosaves_ShownCount(void);   // its autosaves listed (the filter's), the selected one's index (-1: none)
     int  M_Autosaves_CursorIndex(void);
+    int  M_Autosaves_CursorRow(void); // the selected row (its actions first), the rows in all (gemrev2 2.4)
+    int  M_Autosaves_RowCount(void);
     int  M_Maps_ShownCount(void); // menu.c: Play Custom Map's levels listed, the selected one's name
     const char* M_Maps_CursorName(void);
     int         VR_Menu_TextEntry(void); // M_TextEntry, m_vr: a textmode_t (the Search page takes typing)

@@ -175,10 +175,12 @@ void debugViewsTest_f()
         Con_Printf("vr_debug_views_test <own views a frame>\n");
         return;
     }
-    state.testing  = true;
-    state.expected = Q_atoi(Cmd_Argv(1));
-    state.tally.reset();
+    // (A trace still running ends its frame as it was, then this test's: not checked against this test, gemrev2.)
+    const int expected = Q_atoi(Cmd_Argv(1));
     arm(3);
+    state.testing  = true;
+    state.expected = expected;
+    state.tally.reset();
 }
 
 } // namespace

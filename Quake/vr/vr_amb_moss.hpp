@@ -42,8 +42,6 @@ int                   shotLine(const glm::vec3& from, const glm::vec3& to);
 
 } // namespace qvr::ambmoss
 
-#include "Zancle/Base/IntTypes.hpp"
-
 namespace qvr::savefx
 {
 struct Writer;
