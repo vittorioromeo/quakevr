@@ -15,10 +15,10 @@ S=$WT/scratch
 SHOTS=${2:-$S}
 mkdir -p "$S"
 P=0; F=0
-one() { # <seats> <dlss|fsr> <settings>
-    LOG=$S/split_upscale_$2_$1.log
+one() { # <seats> <dlss|fsr> <settings> [tag]
+    LOG=$S/split_upscale_$2_$1$4.log
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "split_upscale_test: [0-9]+ passed" -Timeout 240 \
-        -Clean -Out "$SHOTS/split_upscale_$2_$1seats.png" -Filter "^split_upscale_test|^dlss|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
+        -Clean -Out "$SHOTS/split_upscale_$2_$1seats$4.png" -Filter "^split_upscale_test|^dlss|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
         -Script "volume 0; bgmvolume 0; vid_fsaa 0; $3; deathmatch 0; coop 1; maxplayers 4; vr_split_upscale_test $1 $2; map e1m1" \
         > "$LOG" 2>&1
     echo "== $1 seats, $2"
@@ -32,5 +32,9 @@ for N in 2 4; do
     one $N dlss "vr_flat_upscale 4; vr_flat_dlss_mode 1; vr_flat_taa 0; vr_flat_render_scale 1"
     one $N fsr "vr_flat_upscale 1; vr_flat_render_scale 0.75; vr_flat_taa 1"
 done
+# audit_pc: three seats, one wide tile on top (tiles of two sizes): each tile's upscaled view in a target of its own
+one 3 fsr "vr_flat_upscale 1; vr_flat_render_scale 0.75; vr_flat_taa 1; scr_splitlayout 3"
+# splitshadow (P-B): FSR without TAA: nothing warps the views, each upscaled from the scene's own image
+one 2 fsr "vr_flat_upscale 1; vr_flat_render_scale 0.75; vr_flat_taa 0" _notaa
 echo "split_upscale_test.sh: $P passed, $F failed"
 [ $F -eq 0 ]

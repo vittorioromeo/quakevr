@@ -56,7 +56,9 @@ struct FlatResolveStats
     unsigned count    = 0;
     int      mode     = 0; // upscaling's (0 Bilinear, 1 FSR, 2 NIS)
     int      srcWidth = 0, srcHeight = 0, dstWidth = 0, dstHeight = 0;
-    unsigned sharpens = 0; // of `count`: DLSS's output sharpened at its own size (dlsssharpen; vr_dlss_test)
+    unsigned sharpens    = 0; // of `count`: DLSS's output sharpened at its own size (dlsssharpen; vr_dlss_test)
+    unsigned targetsMade = 0; // its upscaled view's target made (again) so far (audit_pc; split_upscale_test)
+    unsigned direct = 0; // of `count`: from the scene's own image, no warp copy (vr_flat_upscale_direct; splitshadow)
 };
 [[nodiscard]] FlatResolveStats flatResolveStats(int seat);
 

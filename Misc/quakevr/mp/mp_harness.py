@@ -186,6 +186,15 @@ def default_base(repo):
     return path if os.path.isdir(os.path.join(path, "id1")) else None
 
 
+def _own_children():
+    """(hangfix, 2026-12-07) This script in qvrtest's kill-on-close Job Object: its games end with it, even when a
+    `timeout` or Ctrl+C ends it before it could stop them."""
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import qvrtest  # (its import already does it; called again, own_children does nothing)
+    qvrtest.own_children()
+
+
 def default_base_port(repo):
     """(mpopen) Each checkout its own block of ports (27600 on; never the shared 27500): two workers' suites at once
     no longer took each other's server port ("server exited waiting for the server on e1m1")."""
@@ -288,6 +297,7 @@ class Instance:
         below = os.environ.get("QVR_MP_PRIORITY") == "below"
         flags = (IDLE if self.s.low_impact else BELOW_NORMAL if below else NORMAL) | NO_WINDOW
         # (Linux too: Windows' priority and no-window flags are Windows' only; Popen refuses them elsewhere)
+        _own_children()  # (hangfix: the games end with this script, however it ends)
         self.proc = subprocess.Popen(args, cwd=self.s.base, env=env, creationflags=flags if os.name == "nt" else 0,
                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.s.note("%s: started (pid %d, port %d%s)" % (

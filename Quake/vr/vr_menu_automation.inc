@@ -498,6 +498,10 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_agrunt_grab_bench [calls] (an armed grunt near): your main fist against the nearest armed monster's "
                   "weapon, timed a call: the old way (its model re-posed for each of the fist's spheres), posed once a "
                   "call, the cached mesh's box tree, and stopping at the grab's allowance; each with its gap (units)."),
+        command("Fist Contact Test", "vr_fistcontact_test")
+            .help("vr_fistcontact_test [1]: the fist's gap to a gun's drawn surface and whether it is sunk in, against a "
+                  "brute-force reference on every gun model loaded (by its corners, edges and faces, and your main fist "
+                  "posed about it): no fist off a gun read as touching. The verdict in the console (a few seconds)."),
         command("Armed Grunts: Reach for a Lying One's Weapon", "vr_agrunt_test 66")
             .help("vr_agrunt_test 66: a shotgun grunt shoved to the floor keeps its gun in its hand; you walk up to it "
                   "and reach for the gun with an open hand at 0.8 m/s for 3 s: it keeps it. Then the old rules (printed: "

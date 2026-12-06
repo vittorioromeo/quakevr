@@ -23,6 +23,14 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 
+#if defined(__linux__)
+    #include <dirent.h> // (vr_threads_info: /proc/self/task)
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include <unistd.h>
+#endif
+
 namespace qvr::jobs
 {
 namespace
@@ -71,6 +79,179 @@ void info_f()
     char now[1024];
     Con_Printf("  %s\n", describeNow(now, sizeof(now)));
 }
+
+#if defined(__linux__)
+// vr_threads_info [reset] (audit_questcpu; Linux/Android): every thread of the game's process from /proc/self/task: its
+// name, the CPU it last ran on, its scheduling policy (0 normal, 1 FIFO, 2 RR), real-time priority and nice, and the
+// CPU time it used since the last reset (ms, and % of the wall time since): where the frame's work runs on the Quest.
+namespace
+{
+struct ThreadTimes
+{
+    za::U32 tid{0};
+    za::U64 ticks{0};
+};
+struct ThreadsInfo
+{
+    za::Vector<ThreadTimes> base;
+    double                  since{0.0};
+};
+ThreadsInfo threadsInfo; // seat-shared: the process's threads (a console command)
+
+struct ThreadStat
+{
+    za::U32 tid{0};
+    char    name[20]{};
+    int     cpu{-1}, policy{0}, rtprio{0}, nice{0};
+    za::U64 ticks{0};
+};
+
+// /proc/self/task/<tid>/stat's fields: (2) the name in parentheses, then (14) utime, (15) stime, (19) nice,
+// (39) processor, (40) rt_priority, (41) policy.
+[[nodiscard]] bool readThreadStat(za::U32 tid, ThreadStat& out)
+{
+    char path[64];
+    snprintf(path, sizeof(path), "/proc/self/task/%u/stat", static_cast<unsigned>(tid));
+    FILE* f = fopen(path, "r");
+    if (!f)
+    {
+        return false;
+    }
+    char       line[1024];
+    const bool got = fgets(line, sizeof(line), f) != nullptr;
+    fclose(f);
+    const char* open  = got ? strchr(line, '(') : nullptr;
+    const char* close = got ? strrchr(line, ')') : nullptr;
+    if (!open || !close || close < open)
+    {
+        return false;
+    }
+    out.tid = tid;
+    q_strlcpy(out.name, open + 1, za::min(sizeof(out.name), static_cast<size_t>(close - open)));
+    // fields from (3) on, after ") "
+    long long v[40]{};
+    int       n = 0;
+    for (const char* p = close + 2; *p && n < 40;)
+    {
+        char* end = nullptr;
+        if (n == 0)
+        {
+            ++n; // (3) the state, a letter
+            p = strchr(p, ' ');
+            p = p ? p + 1 : "";
+            continue;
+        }
+        v[n++] = strtoll(p, &end, 10);
+        if (end == p)
+        {
+            break;
+        }
+        p = *end ? end + 1 : end;
+    }
+    // v[k] is field k + 3
+    out.ticks  = static_cast<za::U64>(v[14 - 3] + v[15 - 3]);
+    out.nice   = static_cast<int>(v[19 - 3]);
+    out.cpu    = static_cast<int>(v[39 - 3]);
+    out.rtprio = static_cast<int>(v[40 - 3]);
+    out.policy = static_cast<int>(v[41 - 3]);
+    return true;
+}
+
+[[nodiscard]] za::Vector<ThreadStat> readThreads()
+{
+    za::Vector<ThreadStat> all;
+    if (DIR* d = opendir("/proc/self/task"))
+    {
+        while (const dirent* e = readdir(d))
+        {
+            ThreadStat s;
+            const long tid = strtol(e->d_name, nullptr, 10);
+            if (tid > 0 && readThreadStat(static_cast<za::U32>(tid), s))
+            {
+                all.pushBack(s);
+            }
+        }
+        closedir(d);
+    }
+    return all;
+}
+
+void threads_f()
+{
+    const za::Vector<ThreadStat> all  = readThreads();
+    const double                 now  = static_cast<double>(za::Clock::nowNanoseconds()) * 1e-9;
+    const double                 tick = 1000.0 / static_cast<double>(sysconf(_SC_CLK_TCK)); // ms
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "reset"))
+    {
+        threadsInfo.base.clear();
+        for (const ThreadStat& s : all)
+        {
+            threadsInfo.base.pushBack(ThreadTimes{s.tid, s.ticks});
+        }
+        threadsInfo.since = now;
+        Con_Printf("vr_threads_info: reset (%d threads)\n", static_cast<int>(all.size()));
+        return;
+    }
+    char allowed[128] = "?";
+    if (FILE* f = fopen("/proc/self/status", "r"))
+    {
+        char line[256];
+        while (fgets(line, sizeof(line), f))
+        {
+            if (!strncmp(line, "Cpus_allowed_list:", 18))
+            {
+                q_strlcpy(allowed, line + 18 + strspn(line + 18, " \t"), sizeof(allowed));
+                allowed[strcspn(allowed, "\r\n")] = 0;
+            }
+        }
+        fclose(f);
+    }
+    za::U32      ids[64];
+    const int    nIds = workerThreadIds(ids, 64);
+    const double wall = threadsInfo.since > 0.0 ? now - threadsInfo.since : 0.0;
+    Con_Printf("vr_threads_info: %d threads, CPUs allowed %s, main tid %d, %d pool workers, %.2f s since the reset\n",
+               static_cast<int>(all.size()),
+               allowed,
+               static_cast<int>(gettid()),
+               nIds,
+               wall);
+    struct Row
+    {
+        const ThreadStat* s;
+        double            ms;
+    };
+    za::Vector<Row> rows;
+    for (const ThreadStat& s : all)
+    {
+        za::U64 base = 0;
+        for (const ThreadTimes& b : threadsInfo.base)
+        {
+            base = b.tid == s.tid ? b.ticks : base;
+        }
+        rows.pushBack(Row{&s, static_cast<double>(s.ticks - za::min(base, s.ticks)) * tick});
+    }
+    za::quickSort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.ms > b.ms; });
+    Con_Printf("  %7s %-16s %3s %3s %5s %4s %9s %6s\n", "tid", "name", "cpu", "pol", "rtpri", "nice", "cpu ms", "% wall");
+    for (za::SizeT i = 0; i < rows.size() && i < 24; i++)
+    {
+        const ThreadStat& s = *rows[i].s;
+        if (rows[i].ms <= 0.0 && i >= 8)
+        {
+            break;
+        }
+        Con_Printf("  %7u %-16s %3d %3d %5d %4d %9.0f %6.1f\n",
+                   static_cast<unsigned>(s.tid),
+                   s.name,
+                   s.cpu,
+                   s.policy,
+                   s.rtprio,
+                   s.nice,
+                   rows[i].ms,
+                   wall > 0.0 ? rows[i].ms / (wall * 10.0) : 0.0);
+    }
+}
+} // namespace
+#endif
 
 // vr_jobs_sites [reset]: each parallelFor site's counters (vr_jobs.hpp, Site), or every one zeroed.
 void sites_f()
@@ -611,6 +792,9 @@ void registerDiagCommands()
     Cmd_AddCommand("vr_jobs_test", test_f);
     Cmd_AddCommand("vr_jobs_sites", sites_f);
     Cmd_AddCommand("vr_jobs_bench", bench_f);
+#if defined(__linux__)
+    Cmd_AddCommand("vr_threads_info", threads_f); // (audit_questcpu)
+#endif
 }
 
 } // namespace qvr::jobs

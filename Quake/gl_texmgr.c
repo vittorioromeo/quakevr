@@ -1416,6 +1416,7 @@ static byte *TexMgr_PadImageH (byte *in, int width, int height, byte padbyte)
 	return data;
 }
 
+#include "vr/iw/gl_texmgr_upload.c" // QVR: a 2D texture's levels: one immutable storage, a pixel buffer (vr_tex_upload)
 /*
 ================
 GL_TexImage -- calls glTexImage2D/3D based on texture type
@@ -1441,7 +1442,14 @@ static void GL_TexImage (gltexture_t *glt, GLint level, GLint internalformat, GL
 		break;
 
 	case GL_TEXTURE_2D:
-		glTexImage2D (glt->target, level, internalformat, width, height, 0, format, type, pixels);
+		// QVR BEGIN: into the storage made at once (vr_tex_upload); the GL's time counted (vr_startup_times)
+		{
+			double t = Sys_DoubleTime ();
+			if (!TexMgr_UploadLevel (level, width, height, format, type, pixels))
+				glTexImage2D (glt->target, level, internalformat, width, height, 0, format, type, pixels);
+			texmgr_upload.gl += Sys_DoubleTime () - t;
+		}
+		// QVR END
 		break;
 
 	default:
@@ -1598,6 +1606,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 	// QVR END
 	glt->compression = internalformat.ratio;
 	GL_Bind (GL_TEXTURE0, glt);
+	TexMgr_UploadBegin (glt, internalformat.id); // QVR: its storage at once (vr_tex_upload)
 	GL_TexImage (glt, 0, internalformat.id, glt->width, glt->height, GL_RGBA, GL_UNSIGNED_BYTE, data);
 
 	// upload mipmaps
@@ -1662,6 +1671,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 			// QVR END
 		}
 	}
+	TexMgr_UploadEnd (); // QVR: the buffered levels sent (vr_tex_upload 2)
 
 	// set filter modes
 	TexMgr_SetFilterModes (glt);

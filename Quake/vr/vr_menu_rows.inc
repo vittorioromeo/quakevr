@@ -14536,6 +14536,11 @@ QVR_TOGGLE(vr_shadow_caster_cache,
            "vr_shadow_caster_cache: each dynamic light's world shadow casters kept between frames while it stays "
            "where they were collected for (a moving light's collected a little wider); off: collected again every "
            "frame. The same images either way.")
+QVR_TOGGLE(vr_flat_upscale_direct,
+           "Upscale the Scene Directly",
+           "vr_flat_upscale_direct: the flat window's view handed to its upscaler (FSR, NIS, bilinear) as drawn when "
+           "nothing warps it (no water warp, blood, colour blend or flat TAA); off (a check): copied by the warp "
+           "pass first, as before. The same images either way.")
 QVR_TOGGLE(vr_shadow_once,
            "Shadow Maps Once a Seat",
            "vr_shadow_once: the shadow maps drawn once a frame for each splitscreen seat and shared by all its views "
@@ -14621,6 +14626,17 @@ QVR_CYCLE(vr_tex_mips_jobs,
           {0.f, "Off"},
           {1.f, "On"},
           {2.f, "Compare"})
+QVR_CYCLE(vr_tex_upload,
+          "Texture Upload Way",
+          "How a texture's levels reach the graphics driver as it loads: Each Level (the old way: one call a level, the "
+          "driver may resize the texture each time); Storage (the whole chain made at once, then each level filled in; "
+          "a PC's E1M1 loads its skins about 20 ms faster); "
+          "Storage + Buffer (as Storage, the levels copied into one buffer and sent together). The same pixels and "
+          "filtering either way (Texture Upload Check); the next map load shows the difference. Storage on PC, Each "
+          "Level on the Quest until measured there (vr_tex_upload: 1 on PC, 0 on the Quest).",
+          {0.f, "Each Level"},
+          {1.f, "Storage"},
+          {2.f, "Storage + Buffer"})
 QVR_SLIDER(vr_particle_saturate_cover,
            "Skip From Coverage",
            0.f,
@@ -14704,6 +14720,15 @@ QVR_CYCLE(vr_jobs_threads,
           {4.f, "4"},
           {8.f, "8"},
           {16.f, "16"})
+QVR_CYCLE(vr_xr_thread_hints,
+          "Quest Thread Roles",
+          "The Quest's runtime told which threads are the game's (XR_KHR_android_thread_settings): the main thread as "
+          "the renderer's or the application's main thread, with or without the pool's workers as application workers. "
+          "A role given stays until the game restarts. Nothing on the PC.",
+          {0.f, "Off"},
+          {1.f, "Renderer + Workers"},
+          {2.f, "Application + Workers"},
+          {3.f, "Renderer Only"})
 QVR_TOGGLE(vr_box3d_threads,
            "Physics on Threads",
            "Box3D's step (the props' physics) shared between the thread pool and the main thread. Off: the main "

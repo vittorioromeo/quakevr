@@ -29188,6 +29188,92 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
   knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
 
+## hangfix: test runners own their games; no game outlives its runner (branch agent/hangfix, 2026-12-07)
+
+**What happened** (corpsegun6, 2026-12-06, tree menuvis; from the kit's slots.log, the batch folder and the copies'
+cfg times): `timeout 780 python run_baseline.py menuvis --groups agrunt,...` started the agrunt batch at 16:52:30 with
+one free run slot, so its 240 cases went to one game, ~40 min of work. At 17:05:27 `timeout` ended the python;
+run_batch.sh's bash went too (its EXIT trap gave back the slot and the agent lock: "held 777s"), but testbatch.py
+(a native python under it) and its run.ps1 and games did not: the batch played on, unowned, until 17:34 (stats.json:
+5 rounds, 2,506 s), each round's game in qbase.1. At 17:13 the next run_baseline started a second batch in the same
+folders (scratch/testbatch/baseline_agrunt, qbase.1-8): two games in one folder, each watchdog reading the other's
+@@TB markers (the same case numbers) and its kill (every game naming the folder) ending the other's game. The
+orphan's round 4 began at 17:14:18: pid 44472, under a run.ps1 whose -Timeout was the batch's total (120 + 300 s a
+case: ~13 h); it outlived its watcher and held build/win-release/ironwail.exe until he killed it.
+- Case 11 itself doesn't hang: alone it ends on its line in 32-65 s (the longest agrunt case); batched with cases 1-13
+  in one copy (TB_JOBS=1, as that run) on origin/next all 13 pass in one 46 s game; the 240-case batches of 17:13 and
+  17:28 passed it. The "TIMEOUT 300 s" the worker saw was the batch's wall-clock watchdog on that one-copy,
+  below-normal-priority game while the machine was loaded (and the cg6_a11.txt log in the brief is that alone run,
+  which did quit: "exit=quit-on").
+**The fix:**
+- `Misc/quakevr/qvrtest.py`: `own_children()` puts the runner in a Job Object with
+  JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; it runs at import, so every script importing qvrtest (run_test_suite.py,
+  testbatch.py, the Python tests) takes everything it starts with it when it ends, however it ends. `run()` gives each
+  child its own job too: its timeout ends that job (then taskkill /T as before), and closing it after a normal end
+  stops anything the child left behind. `QVR_NO_JOB=1`: neither (a script that must leave something running).
+- `Misc/quakevr/mp/mp_harness.py`: the same before each game it starts (mp_test, mp_load).
+- `Misc/quakevr/testbatch/testbatch.py`: the watchdog kills only its own game (the ironwail.exe whose parent is its
+  run.ps1), reads the log from where the folder's last game's ended, and a game stuck before its first case times
+  out as that case (+120 s) instead of running to the batch's total.
+- `Misc/quakevr/testbatch/run_batch.sh`: its agent lock gets slots.sh's owner record (as run.sh's): a job's kill ends
+  the bash with no EXIT trap, and the lock then went only after 30 min; now sweep_stale frees it once its holder is gone.
+- Kit (not in git; backups `*.bak_hangfix`): `run.ps1` puts itself and so its game in a kill-on-close job (a small
+  C# helper compiled once to `work/qvrjob_v1.dll`), and its waits stop the game within 0.5 s once its caller (run.sh's
+  bash, testbatch.py) has ended ("run.ps1: its caller (pid N) ended: the game was stopped"); the no--QuitOn wait is
+  now a loop too. `scratch/refactor/run_baseline.py` calls own_children (the tree's, or a kit copy for an older tree)
+  and registers the tree's qvrtest for testbatch's import. `scratch/brief_rules.md`: a rule on outer `timeout`s.
+**Tests:** the demo (`scratch/hangfix_demo.sh`): `timeout 60 python run_baseline.py dagger --groups agrunt` with the
+fix: 1 game, 3 runners while it ran, none 1 s after the kill; the same with QVR_NO_JOB=1 (as before): testbatch.py
+and its games played on and started another game after the kill (the corpsegun6 orphan). The runner python killed
+alone (taskkill /F, no /T): 2 games and 4 runners, none 1 s later; the next run freed its agent lock at once ("holder
+gone"). `timeout 25 bash run.sh` on a game waiting ~4 h of frames: gone 1 s after. Job helpers alone
+(scratch/hangfix_jobcheck_drv.py): a runner's child gone 1 s after the runner ends, both the qvrtest and the kit copy.
+Case 11 alone PASS (quit-on); batched with 1-13 in one copy 13/13; testbatch selftest 5/0; the full agrunt group (245
+cases) as origin/next's run except 203 (passes here; known to vary batched) and 280 (3/1 batched, 4/0 alone: the
+batch-only corpsegrip fail corpsegun6 saw too; game side, not this).
+## texupload: a texture's levels into one immutable storage, then filled in (branch agent/texupload, 2026-12-07)
+
+His approval U1 (perf_1207/diskcache.md, after skinmips: e1m1's uploads ~22.5 ms of the mips' line). Same texels, same
+sampling; on by default on PC, 0 on the Quest (`#ifdef __ANDROID__`) until measured there (the headset A/B waits for his OK).
+
+- **What it does**: `vr_tex_upload` (default 1 on PC, 0 on the Quest; Debug > Profiling and Memory "Texture Upload Way": Each Level / Storage
+  / Storage + Buffer). TexMgr_Upload32's 2D textures (uncompressed: GL_RGB/GL_RGBA as GL_RGB8/GL_RGBA8, GL_RG8, the
+  Quest's GL_RGBA8) get one `glTexStorage2D` (the whole chain, or 1 level unmipmapped) and a `glTexSubImage2D` a level,
+  instead of a `glTexImage2D` a level (each could make the driver reallocate the texture). 2 also copies the levels
+  into a pixel buffer object (orphaned per texture) as they are made and sends them from it at the texture's end.
+  Compressed (gl_compress_textures), cube and array textures and lightmaps stay as before. Code:
+  `Quake/vr/iw/gl_texmgr_upload.c` (included by gl_texmgr.c before GL_TexImage; GL_TexImage's 2D case asks it first;
+  TexMgr_UploadBegin/End around Upload32's levels).
+- **Immutable textures can't be specified again**: every reload path (TexMgr_ReloadImage: gamma/fullbrights, colours,
+  sights, clean skins, alpha coverage; vid_restart; gl_compress_textures) already deletes the name and makes a new one.
+  The one reuse (TexMgr_LoadImage's TEXPREF_OVERWRITE with a changed CRC) is caught: a texture already immutable gets
+  a new name first (GL_DeleteTexture: bindless handle non-resident; callers make the new handle after).
+- **Same result** (`vr_tex_upload_check [list]`: every 2D texture's levels read back with VR_GLGetTexImage and hashed
+  with the name and sizes; sampling hash: levels' count, their sized format, base/max level; renamed count):
+  e1m1 (Quest preset) 807 textures 0/1/2 equal but the animated lightmap/luxmap (they differ run to run in mode 0 too);
+  after fullbrights, alpha coverage, sight hue, clean skins, `color 3 4`, gl_texturemode: 0 differ; gl_compress_textures
+  1: 0 differ; then 0 + vid_restart: 0 differ; e1m1 -> start -> e1m2 -> e1m1: 1061 names, 0 differ (1 renamed: the
+  reuse path taken). Scripts: round25 scratch/texupload_{list,reload,maps}.sh.
+- **Measured** (e1m1 first load, `vr_standalone_preset 1`, ThinLTO, `--exclusive` under pcprof.lock, interleaved,
+  medians of 5; new vr_startup_times line "textures' uploads (the GL's calls)": every GL call of Upload32):
+
+| line (ms) | warm 0 | warm 1 | warm 2 | cold 0 | cold 1 |
+|---|---|---|---|---|---|
+| map load | 1110.7 | 1070.5 | 1078.4 | 1431.2 | 1423.0 |
+| textures' uploads (the GL's calls) | 40.4 | 32.6 | 45.0 | 39.9 | 33.0 |
+| textures' mips made and uploaded | 32.8 | 12.3 | 8.3 | 31.8 | 13.2 |
+| textures processed and uploaded (all) | 60.6 | 54.0 | 64.4 | 61.8 | 55.2 |
+| their skins (textures, normal maps) | 156.7 | 133.6 | 136.3 | 168.9 | 146.3 |
+| md5: skins prepared and uploaded | 41.3 | 21.9 | 19.3 | 39.3 | 20.5 |
+
+  1 wins: the mips' uploads -20 ms, "their skins" -23 ms (more than the GL calls' -8: the driver's per-level
+  reallocations also cost later, at the texture's first use/handle), map load -40 ms warm (noisy). 2 moves the copy
+  into the buffer (its unmap + sends cost more than 1's): not better on the PC, kept for the Quest A/B.
+- **Quest** (not measured, off the headset): GLES drivers (Adreno) document immutable storage as the fast path; the
+  A/B for the next headset turn: `vr_tex_upload 0` / `1` / `2` before a map load, then `vr_startup_times` (the lines
+  above). Android build_native.sh built.
+- **Tests**: vr_model_slot_test 12/0, vr_sight_front_test 10/0, fontstyle test 98/0, disk_pack_test 16/0,
+  classicroundtrip 5/0 (the reload paths' texture hashes), all with the new default.
 ## questcheck: the hub holds 72 Hz on the Quest (Q-P2 dropped); texture mips on the job threads on by default on the Quest (branch agent/questcheck, 2026-12-07)
 
 - **Hub on the headset** (release APK of next ec905bae8, his config, posed as worn; his config already had the Quest
@@ -29375,3 +29461,173 @@ vr_avatar_motion.cpp).
   program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
   grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
 - Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
+
+## audit_questcpu: Gemini audit T1.3 / T1.4 / T2.8 (the Quest's CPU, threads, frame loop) verified (branch agent/audit_questcpu, 2026-12-06)
+
+Full table and numbers: qvr-kit `review/perf_1207/audit_questcpu.md`. Four headset launches (thread roles off/on x2),
+the variants interleaved in each: fight48 x4, a gore crowd x2, the hub x2, ad_sepulcher's start x4; posed, his config.
+
+- The Quest 3 has no little cores: six Cortex-A78C (cpu0-1 2.05 GHz, cpu2-5 2.36 GHz). The game runs in the
+  `immersive` cpuset, CPUs 3-5 (compositor, tracking, timewarp on 0-2): the pool already has 2 workers (3 allowed
+  CPUs less one), every game thread seen only on 3-5. The callers' join waits are 0.07-0.29 ms a frame in total.
+  `vr_jobs_spin 20`: no change; 3 workers: joins worse (a 10 ms worst), CPU the same or worse. Kept as they were.
+- `vr_xr_thread_hints` (new, default 0; Debug > Threads): XR_KHR_android_thread_settings is offered; the runtime takes
+  the main thread's role, refuses every worker's, and nothing in the scheduling changes (SCHED_OTHER, nice -16 either
+  way); the frame CPU no lower (AD 12.26 off / 12.50 on, hub 7.48 / 7.65, medians). Left off.
+- `vr_threads_info [reset]` (new, Linux/Android; Debug > Threads "Thread CPU Times"): every game thread's CPU time since
+  the reset (ms, % of wall), last core, policy, priority, nice; the pool's workers are named "qvr job N" as the pool is
+  made (vr_jobs.cpp noteWorkers: one held task a worker; their kernel ids for the roles). Nothing on Windows.
+- Box3D: NEON on ARM64 already (core.h); its step on the Quest 0.1-0.3 ms in these scenes (8-52 awake), so
+  `vr_box3d_threads_bodies` 40 buys nothing (fight48 0.283 vs 0.224 ms); results identical whatever its threads (PC
+  gore crowd: one state hash for 300 / 0 / 9999 / vr_box3d_threads 0). Substeps 2: -20..-32% of the step on the PC,
+  other results (proposal). vr_xr_refresh_rate is not a Standalone row (proposal).
+- T2.8: animsmooth 0.06-0.10 ms a frame in fight48 (0.25 at most, the hub); the mix's main-thread joins 0.001-0.03 ms;
+  cobwebs 0.015-0.08 ms (per eye on purpose, gemrev 1.3); VR_Reload_PropsFrame returns at once without loose rounds.
+  None worth a change.
+- The CPU wall is the main thread (54-97% busy in fights and AD, workers 3-22%): the eyes' draw (3D 8-9 ms, eye L 5-7)
+  and the server (4-5 ms in fight48).
+- Files: Quake/vr/vr_jobs.cpp/.hpp, vr_jobs_diag.cpp, vr_backend_openxr_quest.cpp, vr_backend_openxr_internal.hpp,
+  vr_cvars.inc (+ cvars/vr_cvars_xr.hpp), vr_menu_rows.inc, vr_menu_debug.inc. Tests: vr_jobs_test 15/0 (PC).
+## audit_pc: the Gemini perf audit's PC, flat and shared claims (2026-12-07)
+
+Branch agent/audit_pc. Full verdict table and numbers: `qvr-kit/review/perf_1207/audit_pc.md`.
+- Verdicts: single-pass's per-eye R_SetupView (0.054 / 0.070 ms CPU an eye in combat_48: not worth reusing; the eye's own
+  cull keeps its per-eye passes to its frustum); mirror before xrEndFrame (true; 0.03 ms CPU / 0.015 GPU; the default
+  left-eye mirror cannot move after endFrame with shared eye targets); MSAA forcing two-pass (rejected on NVIDIA: the
+  desktop driver lists GL_EXT_multiview_texture_multisample, single-pass ran with vid_fsaa 4); FBO attach/detach (no
+  measurable cost); DLSS's GL queries (the first one waits ~0.42 ms for NVIDIA's driver thread, but removing it moves the
+  wait to the inputs' semaphore lock: dlss 0.92 vs 0.92 ms CPU, reverted); splitscreen map-light slots shared by seats
+  (confirmed by reading: the later seats' passes get dt 0; proposal); 5.4 (the dynamic lights' path, 0.005 ms).
+- Mirror skipped while the window is minimized or hidden (`vr_mirror_skip_hidden`, debug, default 1): the mirror and its
+  copy of the UI are not drawn; drawn again the frame the window shows. The headset's images are equal (eyeshots within
+  the run-to-run floor).
+- Flat DLSS's evaluation profiled by part (`dlss inputs` / `dlss d3d` / `dlss output`, each with the bridge's unlock).
+- Splitscreen with upscaling: each seat's upscaled view has its own target (`windowUp` per seat). One shared target was
+  made again twice a frame with tiles of two sizes (3 seats, scr_splitlayout 3: 120 times in 60 frames, now 0).
+  FlatResolveStats.targetsMade counts it; split_upscale_test checks it and its script runs that layout.
+- Tests: split_upscale_test.sh 128/0 (2 and 4 seats DLSS and FSR, 3 seats layout 3 FSR).
+- Files: Quake/vr/vr_stereo.cpp, vr_dlss.cpp, vr_upscale.cpp/.hpp, vr_splitupscale_test.cpp, vr_cvars.inc;
+  Misc/quakevr/split_upscale_test.sh.
+## flatnotes2: the flat third-person camera stays out flush against a wall or on a ladder; the binds panel's mouse icons without a black box (branch agent/flatnotes2, 2026-12-07)
+
+His flat-screen notes (2026-12-07): "In thirdperson mode, if I am standing flush against a wall or climbing a ladder,
+sometimes rotating the camera causes the camera to jump forward all the way to the wall before going back to the correct
+distance, even if there's nothing behind the player blocking the camera." and "The mouse button icons in the bindings
+reminder panel have a black background, I would prefer the bg to be transparent."
+- Camera, the causes (reproduced by the new test before the fix: flush against vrtesthall's platform, turning, the camera
+  0.0 off the eye at yaw 96 with the space behind open, 64 of 162 open frames under 85% of the distance):
+  1. The sweep's two legs: a shoulder leg that met anything stopped the whole camera there (allowedShare returned the
+     shoulder's share and dropped the back's leg), so turning his shoulder towards the wall brought the camera in to his
+     head, then the shoulder swap and the 0.35 s ease brought it back out.
+  2. The fat ray's side lines (vr_flat_tp_probe 8 off the middle one) started on the wall's face: the narrow hull's eye
+     stands 8 off a wall, so the side line towards it met it at once (0 clear) even for a leg running along or away
+     from the wall.
+  3. A side line meeting a wall at a shallow angle (a leg turned a few degrees into the wall it starts by) stopped the
+     ball within a few units, though the wall is beside the camera, not between it and the eye.
+- Fix (vr_flattp.cpp, vr_trace.cpp): a blocked shoulder leg draws in the shoulder's offset only (`reach`, 0..1 of that
+  leg; in at once, out over Ease Back Out as the distance), the back's leg sweeping on from where the shoulder stops
+  (`backShare`, `drawnIn`; the crosshair's `camera()` the same); `ballClearAlong` draws each side line in to the room
+  across from the start (0.25 short of it) and ignores a side line's hit on a surface it meets at under 30 degrees; the
+  new `worldtrace::keepOff` eases the placed camera off walls within the margin across its line (pushed out along their
+  normals, at most the margin, kept only if not in a wall and still seen from the eye). The spectator window's third
+  person (vr_window.cpp) shares ballClearAlong and now keepOff too. The test steps that wait for the camera to settle
+  also wait for the shoulder's ease (`outAsFar`: the turned step measured 0.032 off with the shoulder still easing).
+- Test: `vr_flat_tp_wall_test` (Debug > Tests: Flat Third-Person Camera Wall Test; -flatscreenmode, loads vrtesthall;
+  ends `flattpwall: N passed, M failed`): flush against the platform's plain south face, up its rungs and hanging there,
+  backed into the hall's south-west corner; the look turns a full circle (2 degrees a frame) each; every frame: open
+  straight behind (a plain line, the distance and the margin) the sweep and the settled camera at least 85% of
+  vr_flat_tp_back off the eye; walled within half the distance behind the eye and the shoulder, no more than 60% behind;
+  never in a wall or behind one; never out more than 3 units a frame; he stays on his spot (and on the rungs). 3/0
+  (before: the flush case FAIL, nearest 0.0).
+- Binds panel: the dark plate (0.85 black) flatmenu3 drew under every glyph and mouse icon in the menus' reminder panel
+  (vr_menuui.cpp BindPanelMenu) is gone: the art's own transparency shows the panel through (the glyph PNGs are RGBA,
+  transparent round the drawing). The pad glyphs (coloured discs) lose the plate too and read the same; the VR visor's
+  holster screen keeps its own dimmed plate (another draw). Size and place unchanged. Screenshots:
+  scratch/flatnotes2_icons_pair.png (before | after, the mouse icons), scratch/flatnotes2_pad_glyphs.png (a pad's).
+- Tests: flattpwall 3/0; vr_flat_tp_test 13/0; vr_flattpbody_test 33/0; bindpanel_test 39/0; flatkeybind 31/0;
+  flatpad_test 4/0; spectator_third_test 13/3 (its 3 fails: the main menu's preview beside the reminder box, "box )"
+  empty: menu layout, not the camera; its camera checks pass).
+## fistcontact: a fist off a gun no longer reads as sunk into it (branch agent/fistcontact, 2026-12-06)
+
+corpsegun8 saw `held::fistContact` read a fist 20 cm off a gun as sunk 30 cm in. Confirmed and fixed.
+- **The bug:** a sphere's middle counted as inside when the first nearest triangle faced away from it. Off an edge or a
+  corner every triangle meeting there is as near, and on a thin part (a blade, a barrel, a stock's edge) one of them
+  faces away, so a point several cm out read as sunk that deep in: its gap came out negative and grabTouch (a loose or
+  dead hand's gun, an armed monster's weapon, props, carried things) took the thing from there: the gun jumping into a
+  hand that wasn't on it. Repro (vr_fistcontact_test on the old code, vrtesthall's 37 gun models): 0/37; of 41,440
+  points by corners, edges and faces 549 five cm or more outside read inside; of 4,440 main-fist poses about the guns
+  987 off by over 2 cm, 397 of them 5 cm or more off read touching. Test 280 seed 2 case 6 (the grip on the loose gun
+  lying on the corpse): the fist 5.7 cm off the gun read -18.0 cm, and the gun was taken from there (on next it passed
+  by this).
+- **The fix (vr_held.cpp fistContact):** inside when behind the nearest point's pseudo-normal (Baerentzen and Aanaes:
+  the unit normals of every triangle sharing that point, a corner's weighted by their angles there; same point within
+  1e-3 units) and the mesh's winding number round it is over 1/2 (`windingNumber`: only asked when the pseudo-normal says
+  inside; it guards open models and overlapping parts). Distances unchanged (the same nearest point). After: 37/0, 0 far
+  points read inside, 0 far fists touching, 4 of 4,440 fists off by over 2 cm. Left: 89 points (2 cm or more in) inside
+  one part's overlap with another read as outside (the nearest face is the inner part's; the old code missed them too):
+  only a sphere already sunk reads less sunk, never a far one touching.
+- **Test 280:** with the honest gap seed 2 case 6 failed (3/1: the hand's point on the gun left the fist 4.3 cm off).
+  The test now presses the fist onto the loose gun lying on the corpse as a player closes his hand on what he sees
+  (`PressFist`: the fist's nearest sphere moved 0.5 units into the gun's drawn shape when over 0.25 units off, at most
+  twice, logged "pressed onto it"). Seeds 1-5 (mode 0): 4/0 each.
+- **New test:** `vr_fistcontact_test [1]` (Debug menu: "Fist Contact Test", beside "Armed Grunts: Grab Test's Cost"; any map; ends `fistcontact: N
+  passed, M failed`, ~18 s on vrtesthall): every gun model loaded (v_, w_, g_), points 0.5-30 cm off its corners, edge
+  middles and face middles in random directions, and the main fist posed about it, against a brute-force reference
+  (every triangle's distance; the winding number in doubles); a model fails on a distance off, a point 5 cm+ out read
+  inside, or a fist 5 cm+ off read touching.
+- **Tests:** vr_fistcontact_test 37/0 (before 0/37); vr_agrunt_test 280 seeds 1-5 4/0 each, 279 3/0, 281 1/0; the grab
+  set 19, 65-69, 74, 75, 91, 209 all PASS (run_baseline); mp_grab 14/0; prop_2h_test (carry in both hands) both 1.
+- Files: Quake/vr/vr_held.cpp/.hpp, vr_fistcontact_test.cpp (new), vr_main.cpp, vr_menu_automation.inc;
+  Quake/game/vr_corpsegun_test.cpp.
+## splitshadow: splitscreen seats' map-light shadows each their own; flat upscaling without the warp copy (branch agent/splitshadow, 2026-12-07)
+
+The perf audit's 4.P1a and proposal P-B (`qvr-kit/review/perf_1207/audit_pc.md`).
+- **The bug** (vr_lighting.cpp): the map lights' shadow slots (`mapSlots`, their world depth cached in `staticAtlas`)
+  were one set for all seats, with one want/hold/fade each, and the passes' time step one `lastTime`: the first seat's
+  pass each frame got the frame's step, the others 0. A light only seat 2 wanted faded out (and was freed) in seat 1's
+  pass, then was taken again (its world depth drawn again) in seat 2's at fade 0: seat 2's map shadows never showed.
+  The dynamic lights' slots (`dlightSlots`) were shared the same way (seat 1's pass fading out what seat 2's faded in).
+- **Counters** (`lighting::mapSlotStats(seat)`, `resetMapSlotStats`: passes, slots freed, world depths drawn, the
+  last pass's wanted lights and how many at full strength), the new test's numbers, e1m1, seat 1 by the grunt room
+  (568 64), seat 2 far north (-272 2928), 144 draws each after 144 to settle:
+  before: seat 1 432 slots freed (3 a frame), 1 light wanted (the slots full of seat 2's); seat 2 432 world depths
+  drawn again, 3 lights wanted, 0 at full strength. After: both 0 freed, 0 drawn again, 4 lights wanted, 4 full.
+- **Fix**: `MapSlot::shade[seat]` (`MapShade`: wanted, held, fade, distFade): each seat chooses, holds and fades its
+  own lights with its own passes' time step (`lastTime[seat]`); a slot (and its cached world depth) is shared by the
+  seats that want its light and freed only when no seat in play wants it or still shows it (a seat out of play keeps
+  none). Budget: `vr_shadow_maplights` lights a seat, the slots that many times the seats in play (8192 cap; with
+  vr_shadow_atlas_grow at most the map's lights); when the cap cannot hold every light the seats could choose (4 seats
+  at the default 1024 faces: 8 slots) each seat chooses an even share. A pass draws the moving casters only of its own
+  seat's lights; the world shader's light entries read the current seat's fades. Dynamic lights: their slots one set a
+  seat (`seatDlightSlots`, `dlightSlotsNow()`). One seat: the same slots, choices and fades as before.
+- Memory: the static atlas grows with the seats in play (2 seats at the defaults: 8 slots, 6144 x 8192, 192 MB, was
+  96 MB; made again when a seat joins or leaves: the slots' world depth drawn again once).
+- **P-B** (gl_rmain.c R_WarpScaleView, vr_upscale.cpp): with vr_flat_upscale's FSR, NIS or bilinear and nothing
+  warping the view (no water warp, blood, colour blend, flat TAA) the upscaler reads the scene's own image (its MSAA
+  resolve with MSAA) instead of the warp pass's copy into `flatSource`. `vr_flat_upscale_direct` (Debug > Profiling and
+  Memory > Upscale the Scene Directly, default 1; 0 the copy, a check). `FlatResolveStats::direct` counts them.
+- Same images: one seat, before vs after the fix (flat at the grunt room, VR mock at the start): 0 pixels off, mean 0.
+  P-B, vr_flat_upscale_direct 0 vs 1 (two runs of the same fixed-frame script): FSR, NIS, bilinear, FSR with MSAA 4:
+  0 pixels off; FSR with TAA (the copy either way) 103 pixels, the TAA's run-to-run floor.
+- Tests: `vr_split_shadow_test` (Misc/quakevr/split_shadow_test.sh: 2 seats in e1m1's two rooms; each seat's passes
+  free no slot and draw no world depth again, its chosen lights all at full strength, the seats' lights differ; ends
+  `split_shadow_test: N passed, M failed`; before the fix 10/3, after 13/0). split_upscale_test.sh gains 2 seats FSR
+  without TAA (every upscale direct; with TAA none).
+
+## audit_questgpu: the Gemini audit's Quest GPU claims checked on the headset (branch agent/audit_questgpu, 2026-12-06)
+
+No engine change: every toggle was measured on the Quest (posed, his config, one launch a scene, variants interleaved),
+then reverted (a65ce2228 + 58ae0b691 hold the probes: vr_ui_in_scene, vr_gpu_wait_prev, vr_gpu_cull_once,
+vr_xr_tile_msaa, vr_gpu_mediump, all cvars; a tunable is a constant in a release build, so a Quest A/B needs a cvar).
+Full report: qvr-kit review/perf_1207/audit_questgpu.md. Noise between equal blocks (GPU median): hub 0.05, e1m1 0.17,
+AD 0.43 ms.
+- T1.1 (UI second pass): real in play (a colour-only pass touching 4 of 8 bins; loads/stores 0.002-0.006 ms), but
+  drawing the UI in the scene's pass moves its time there: hub -0.05, e1m1 +0.02, AD +0.42 ms (noise). With the menu
+  open the eyes are resampled, not direct.
+- T1.2 (glWaitSync on the last frame): redundant for correctness, free on Adreno (+0.01..+0.14 ms without it).
+- T1.5: mediump no gain (+0.01..+0.27); vr_grade 1 costs +0.2..+0.5 ms (a look: proposal); particle saturate never runs
+  in direct form 2 (VR_SceneTarget's depth 0); the light texture's uploads are call-bound (7-14 us a call), not a
+  ghost copy, so a ring would not help.
+- T2.6 probe (eye 2 reuses eye 1's world cull): hub -1.0 ms GPU (13.0 -> 12.0), e1m1/AD noise: proposal G1 (cull once
+  with the union frustum).
+- T2.7 (on-chip 2x MSAA): the multiview MS attachment with the depth array was incomplete (0x8D56): not measured.

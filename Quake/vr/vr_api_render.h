@@ -604,9 +604,11 @@ extern "C"
                              int                  height,
                              const unsigned char* texels); // `vr_tex_mips_info hash`: an uploaded level hashed
     void VR_TexMipsInfo_f(void);                           // vr_tex_mips_info
-    void VR_SetHeightMask(const unsigned char* mask,
-                          int                  width,
-                          int                  height); // a skin's islands for the heights made next (NULL: none)
+    int  VR_TexUploadMode(void); // vr_tex_upload: 0 glTexImage2D a level, 1 immutable storage, 2 storage + pixel buffer
+    void TexMgr_UploadCheck_f(void); // vr_tex_upload_check (vr/iw/gl_texmgr_upload.c): the 2D textures read back, hashed
+    void                 VR_SetHeightMask(const unsigned char* mask,
+                                          int                  width,
+                                          int                  height); // a skin's islands for the heights made next (NULL: none)
     const unsigned char* VR_SkinIslands(int* width, int* height); // ... those islands (made now if lazy), or NULL
     // The relief of the weapons made from other models' files (vr_skinrelief.cpp; vr_weapon_relief).
     int VR_SkinReliefWanted(const char* model); // VR_LoadSkinNormalMaps: nonzero if its skins get one (NORMALMAP_RELIEF)
@@ -832,7 +834,19 @@ extern "C"
                          int w,
                          int h); // R_WarpScaleView: 1 when the window's view is resampled by vr_flat_upscale (Bilinear, FSR, NIS)
     unsigned VR_FlatUpscaleSource(int allocw, int alloch); // ... the framebuffer the warp draws it into at its own size
-    void VR_FlatUpscaleResolve(int srcw, int srch, int allocw, int alloch, unsigned target, int x, int y, int w, int h); // ... resampled into (x, y, w, h) of target
+    int VR_FlatUpscaleDirect(void); // ... 1: handed the scene's own image when nothing warps it (vr_flat_upscale_direct)
+    void VR_FlatUpscaleResolve(
+        unsigned srctex,
+        unsigned srcfbo,
+        int      srcw,
+        int      srch,
+        int      allocw,
+        int      alloch,
+        unsigned target,
+        int      x,
+        int      y,
+        int      w,
+        int      h); // ... resampled into (x, y, w, h) of target from srctex (of srcfbo; 0: the warp's)
     int VR_FlatBulletTimeLook(
         void); // flatscreen play, bullet time's look on the window: the post-process pass is needed (vr_tonemap.cpp)
     int VR_FlatLook(void); // flatscreen play's look (glow, grade, vignette) on: the post-process's target is needed (vr_flatlook.cpp)
