@@ -2124,8 +2124,16 @@ void IN_SendKeyEvents (void)
 		S_UnblockSound ();
 	// QVR END
 
-	while (SDL_PollEvent(&event))
+	// QVR BEGIN: each poll timed: Android's pause (the headset asleep or taken off) waits inside one (VR_AppPoll)
+	VR_AppPollBegin ();
+	for (;;)
 	{
+		const double pollstart = Sys_DoubleTime ();
+		const int polled = SDL_PollEvent (&event);
+		VR_AppPoll (Sys_DoubleTime () - pollstart, !polled ? 0 : event.type == SDL_APP_DIDENTERBACKGROUND ? 1 : event.type == SDL_APP_DIDENTERFOREGROUND ? 2 : 0);
+		if (!polled)
+			break;
+	// QVR END
 		if (VR_ImGuiEvent (&event, (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) ? IN_SDL2_ScancodeToQuakeKey (event.key.keysym.scancode) : -1)) // QVR: a flat-screen tool's ImGui took it (the Rig Studio: vr/vr_imgui.cpp); the key, so a key bound to a tool's toggle still reaches its binding
 			continue;
 		switch (event.type)

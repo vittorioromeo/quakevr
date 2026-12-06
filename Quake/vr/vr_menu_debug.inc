@@ -1256,6 +1256,10 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_startup_times: where the start-up and the last map load spent their time (from the map command to its "
                   "first frame drawn: the stages, then the kinds of work across them), every load's total, and the last "
                   "session's quit (its stages)."),
+        command("Simulate App Pause", "vr_debug_app_pause 2000")
+            .help("vr_debug_app_pause: the game stops 2 s at once, as when the Quest puts it to sleep (the headset taken "
+                  "off): Load Times then shows the wait on a line of its own, left out of the stages and the totals "
+                  "(vr_startup_times_check tests it on a map load)."),
         command("Programs Made in Play", "vr_gl_play_compiles")
             .help("vr_gl_play_compiles: the GL programs compiled since the first map spawned, in the "
                   "console: each one made in play was a hitch at its first use (none expected); a map load's own are "

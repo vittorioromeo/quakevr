@@ -100,6 +100,12 @@ extern "C"
     } while (0) // the statement's time, as VR_TimeAdd
     void VR_TimeFrameEnd(int signedon, int idle); // end of _Host_Frame: the first frame ends the start-up, the first signed
                                                   // on a load; idle (no server, not connected) ends a load that failed
+    // IN_SendKeyEvents' event polls (vr_startup.cpp, warmload): Android stops a paused app's main thread inside SDL's
+    // poll (the headset asleep or taken off) until it resumes; that wait is kept out of the start-up's and the loads'
+    // stages (a line of its own). VR_AppPollBegin before the polls (vr_debug_app_pause's armed pause, as if paused);
+    // VR_AppPoll after each: its time, what it returned (1 SDL_APP_DIDENTERBACKGROUND, 2 SDL_APP_DIDENTERFOREGROUND, 0 else).
+    void VR_AppPollBegin(void);
+    void VR_AppPoll(double seconds, int what);
     // The start-up trace (vr_startlog.cpp, vr_startup_log; quakevr/startup.log): steps of the start-up and the first
     // map's load, each logged as it begins and ends with the time since the process started; a watchdog's "still in"
     // line every 2 s while one runs past 2 s. Main thread only (calls elsewhere, or after the trace's end, do nothing).
