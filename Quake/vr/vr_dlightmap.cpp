@@ -350,8 +350,9 @@ constexpr int mergeTexels     = 1024;
 constexpr int mergeTexelsWide = 4096; // questopt5-9: r_perf_off 2048 (the A/B)
 
 // dlcoalesce (2026-12-08): the sorted merge above joins a block only to the rectangle just before it in band order, so
-// rectangles in neighbouring bands, or far apart in one band, stay separate calls (AD: 55-64 a frame, each ~8-14 us of
-// driver time on the Quest whatever its size). Here any two rectangles join while the joined one sends at most
+// rectangles in neighbouring bands, or far apart in one band, stay separate calls (AD: 55-64 a frame). Here (off by
+// default: on the Quest the time grows with the texels as much as with the calls, ROUND26 "dlcoalesce") any two
+// rectangles join while the joined one sends at most
 // maxExtra texels more than the two did (overlaps count once: a joined pair of overlapping rectangles sends fewer);
 // repeated until no pair joins. The ~60 rectangles make it a few thousand compares. A page's lit surfaces end as its
 // bounding rectangle where few texels lie between them, or a few strips where many would.

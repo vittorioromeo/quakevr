@@ -29822,3 +29822,51 @@ same. A correct miss: a cache from another release's data.
   version" for hulls, "made from other data" for the light grid; e1m1 cold: no line. vr_startup_times_check 4/0 on each.
 - Not done: the workers' Quest data syncs could push a matching shipped cache (make_shipped_cache.py --git-root) along
   with the data, so his headset's hub isn't cold after every sync (kit side).
+
+## dlcoalesce: the dynamic lightmap's uploads joined into fewer calls: no gain on the Quest, off (branch agent/dlcoalesce, 2026-12-06)
+
+Gemini's "coalesce dynamic-lightmap uploads" (his OK 2026-12-06), from audit_questgpu T1.5's reading that the Quest's
+glTexSubImage2D cost is flat per call (hub 30 calls, AD 55-64 a frame).
+- **What**: `vr_gl_world_dlmap_coalesce N` (default **0**, Debug > Profiling and Memory "Coalesce Lightmap Uploads
+  (Quest)"): after questopt5-7's sorted merge, any two of the frame's upload rectangles join (not only neighbours in band
+  order) while the joined one sends at most N texels more than the two did; repeated until no pair joins (vr_dlightmap.cpp
+  `coalesce`). A page's lit faces end as its bounding rectangle when few texels lie between them, a few strips when many
+  do. The texels come from the atlas copy, so the texture ends the same; the 36 Hz hold and exact reuse are untouched
+  (they decide whether a frame builds, before any upload).
+- **`vr_gl_world_dlmap_verify`** (new, same Debug page): reads the light texture back (VR_GLGetTexImage; its ES form
+  under -glescompat) and compares it texel by texel with the atlas copy: "same" or how many differ. `vr_gl_world_dlmap_info`
+  also prints the flush's whole time (joining, packing and calls) a built frame.
+- **Look (PC, unlit world form, `scratch/dlc_look.sh`)**: hub with 8 moving lights, e1m1 with 8 monsters firing and 8
+  moving lights, ad_sepulcher with 8 moving lights; coalesce 0 / 4096 / 0: the texture equals its copy in every run
+  (verify "same"; hub 126 -> 53 calls, e1m1 46 -> 13, AD 164 -> 86); screenshots differ as the A/A pair does (hub 8 vs 8
+  pixels, e1m1 123 vs 171, AD 2835 vs 3229: particles and AI noise).
+- **Quest 3** (release measurement APK aa0b6234, one launch a scene, his config, posed; 0 / 1024 / 4096 / 16384 in
+  order, reversed, in order: 3 blocks of 432 frames each; per built frame from vr_gl_world_dlmap_info, frames from the
+  perf CSV; scripts `scratch/qd/`):
+
+| scene | N | calls | texels | upload ms | flush ms | GPU med | CPU busy |
+|---|---|---|---|---|---|---|---|
+| hub | 0 | 29.6 | 12,276 | 0.233 | 0.267 | 11.67 | 6.89 |
+| hub | 1024 | 27.7 | 13,533 | 0.228 | 0.267 | 11.43 | 6.90 |
+| hub | 4096 | 19.9 | 32,210 | 0.236 | 0.290 | 11.47 | 6.94 |
+| hub | 16384 | 9.9 | 152,750 | 0.294 | 0.412 | 11.70 | 7.06 |
+| ad_sepulcher | 0 | 55.5 | 12,355 | 0.339 | 0.377 | 10.80 | 12.31 |
+| ad_sepulcher | 1024 | 53.7 | 13,561 | 0.338 | 0.391 | 10.94 | 12.41 |
+| ad_sepulcher | 4096 | 38.8 | 51,634 | 0.359 | 0.451 | 11.04 | 12.42 |
+| ad_sepulcher | 16384 | 25.8 | 243,934 | 0.571 | 0.809 | 10.72 | 12.47 |
+| fight48 | 0 | 22.7 | 14,846 | 0.216 | 0.245 | 11.40 | 11.39 |
+| fight48 | 1024 | 18.9 | 16,945 | 0.195 | 0.228 | 10.89 | 11.42 |
+| fight48 | 4096 | 9.3 | 48,622 | 0.194 | 0.243 | 11.39 | 11.47 |
+| fight48 | 16384 | 1.8 | 99,286 | 0.125 | 0.199 | 10.82 | 11.48 |
+
+  Fewer calls did not make the uploads cheaper: the hub's 30 -> 10 calls cost more (the extra texels), AD's got worse
+  at every N, only fight48's few clustered lights gained (-0.05 ms at 16384). The frame's CPU busy is no lighter in any
+  scene (0 is the lowest everywhere); GPU within the audit's noise (hub ±0.05, AD ±0.43). So the "flat per call" model
+  does not hold: the time grows with the texels too. **Default 0**, kept for an A/B.
+- PC (same cfgs, `vr_gl_pc_forms 15`, `vr_gl_world_dlmap 1`, rate 0; a path the PC uses only so): flush 0.116 / 0.121 /
+  0.156 / 0.321 ms (hub), 0.079 / 0.111 / 0.152 / 0.380 (AD), 0.029 / 0.033 / 0.040 / 0.059 (fight48): worse with N;
+  frame busy within noise. Default 0 on both.
+- Headset: beta9 (4c7d22cd) put back, his 461 saves/configs md5-equal; the runs' 2 autosaves and qp.cfg parked in
+  /data/local/tmp/qd_parked/, 30 new export files in qd_parked/export. The tree's data was not synced (the copied sync
+  script's plan path was wrong): the APK ran on beta9's data, the same for every variant. No headset setting changed.
+- Tests: darkflash_test dlmap_probe 2/0; vr_menu_path_check 0 missing; look runs above.

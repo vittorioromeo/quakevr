@@ -14511,7 +14511,8 @@ QVR_SLIDER(vr_gl_world_dlmap_coalesce,
            "%.0f texels",
            ext(0.f, 65536.f),
            "vr_gl_world_dlmap_coalesce: with Batch Lightmap Uploads, the frame's upload rectangles joined into fewer, "
-           "larger ones while a join adds at most this many unchanged texels (fewer driver calls). 0: Off, as before. "
+           "larger ones while a join adds at most this many unchanged texels (fewer driver calls). 0: Off (the default: "
+           "no faster on the Quest). "
            "The same picture.")
 QVR_TOGGLE(vr_gl_world_dlmap_reuse,
            "Lightmap Lights Kept While Unchanged (Quest)",
