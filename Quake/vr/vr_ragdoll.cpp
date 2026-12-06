@@ -4324,14 +4324,12 @@ void restoreModels()
 
 const qmodel_t* sourceModel(const entity_t* e)
 {
-    VR_SERVER_ACCESS("ragdoll::sourceModel"); // vr_server_thread_check (vr_servertick.cpp)
     const Swapped* s = swappedOf(e);
     return s && e->model == s->skinned ? s->original : nullptr;
 }
 
 int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 {
-    VR_SERVER_ACCESS("ragdoll::bonePoses"); // vr_server_thread_check (vr_servertick.cpp)
     const Swapped* s = swappedOf(e);
     if (!s || e->model != s->skinned)
     {
@@ -4350,13 +4348,13 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 
 void stumpLook(const entity_t* e, float out[4])
 {
-    VR_SERVER_ACCESS("ragdoll::stumpLook"); // vr_server_thread_check (vr_servertick.cpp)
     out[0] = out[1] = out[2] = out[3] = 0.f;
     const Swapped* s                  = swappedOf(e);
     if (!s || e->model != s->skinned || s->num < 0 || s->num >= static_cast<int>(draw.byNum.size()))
     {
         return;
     }
+    VR_SERVER_ACCESS("ragdoll::stumpLook"); // vr_server_thread_check (vr_servertick.cpp): the store the step publishes
     const Published& p = draw.byNum[static_cast<za::SizeT>(s->num)];
     if (!p.rig || !p.cut)
     {
@@ -4401,12 +4399,12 @@ void stumpLook(const entity_t* e, float out[4])
 
 bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3& half)
 {
-    VR_SERVER_ACCESS("ragdoll::drawnBox"); // vr_server_thread_check (vr_servertick.cpp)
     const Swapped* s = swappedOf(e);
     if (!s || e->model != s->skinned || s->look == 1 || s->num >= static_cast<int>(draw.byNum.size()))
     {
         return false; // (vr_debug_ragdoll_look 1: drawn at rest where the entity stands, its .mdl's frame box)
     }
+    VR_SERVER_ACCESS("ragdoll::drawnBox"); // vr_server_thread_check (vr_servertick.cpp): the store the step publishes
     const Published& p = draw.byNum[static_cast<za::SizeT>(s->num)];
     if (!p.rig || p.bodies <= 0)
     {
@@ -4476,7 +4474,6 @@ bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3
 
 bool drawMatrix(const entity_t* e, float matrix[16])
 {
-    VR_SERVER_ACCESS("ragdoll::drawMatrix"); // vr_server_thread_check (vr_servertick.cpp)
     const Swapped* s = swappedOf(e);
     if (!s || e->model != s->skinned || s->look == 1)
     {

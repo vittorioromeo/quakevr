@@ -35,6 +35,9 @@
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Concurrency/AtomicMutex.hpp"
+#include "Zancle/Concurrency/LockGuard.hpp"
+#include <stdio.h>
 #include "Zancle/Container/Array.hpp"
 
 #include <stdint.h>
@@ -55,6 +58,7 @@ namespace
 enum class Kind : unsigned char
 {
     ServerOutside, // the server's state from the main thread, outside the tick
+    ServerWorker,  // the server's state from a pool worker, outside the tick (a job of the main thread's phase)
     MainInTick,    // a main-thread service or state from inside the tick
     ClientInTick,  // the client's `cl` inside the tick (check 2's page guard)
 };
@@ -86,7 +90,8 @@ struct State
     int                       ticks{0};
     int                       frames{0};
     int                       deferredFrames{0};
-    za::Atomic<int>           offMain{0}; // the server's state from another thread outside the tick (not by site)
+    za::Atomic<int>           offMain{0}; // the server's state from another thread outside the tick
+    za::AtomicMutex           lock;       // (the sites: pool workers note too)
     za::Array<int, maxSites>  order{};    // (the report's)
 };
 
@@ -99,7 +104,7 @@ State st; // seat-shared: the audit of the one server tick and the frame (not a 
 
 [[nodiscard]] bool isRace(const Site& s)
 {
-    return s.kind != Kind::ServerOutside || racePhase(s.phase);
+    return (s.kind != Kind::ServerOutside && s.kind != Kind::ServerWorker) || racePhase(s.phase);
 }
 
 [[nodiscard]] unsigned keyOf(Kind kind, const char* what, const char* phase, void* const* pcs, int n)
@@ -119,6 +124,7 @@ State st; // seat-shared: the audit of the one server tick and the frame (not a 
 // fault handler notes too).
 void noteStack(Kind kind, const char* what, void* const* pcs, int n, bool describeHere)
 {
+    za::LockGuard  lock{st.lock}; // (pool workers note too)
     const unsigned key = keyOf(kind, what, st.phase, pcs, n);
     for (unsigned probe = 0; probe < static_cast<unsigned>(tableSize); probe++)
     {
@@ -320,7 +326,10 @@ void reset()
 
 [[nodiscard]] const char* kindName(Kind k)
 {
-    return k == Kind::ServerOutside ? "server state" : k == Kind::MainInTick ? "main thread" : "client cl";
+    return k == Kind::ServerOutside  ? "server state"
+           : k == Kind::ServerWorker ? "server worker"
+           : k == Kind::MainInTick   ? "main thread"
+                                     : "client cl";
 }
 
 void report_f()
@@ -336,7 +345,11 @@ void report_f()
         }
         racesOnly = racesOnly || !q_strcasecmp(Cmd_Argv(i), "races");
     }
-    const int n = st.siteCount;
+    za::LockGuard lock{st.lock};
+    char          path[MAX_OSPATH];
+    q_snprintf(path, sizeof(path), "%s/svtick_report.txt", com_gamedir); // (the whole lines: the console wraps them)
+    FILE*     file = fopen(path, "w");
+    const int n    = st.siteCount;
     for (int i = 0; i < n; i++)
     {
         st.order[static_cast<za::SizeT>(i)] = i;
@@ -357,18 +370,17 @@ void report_f()
         raceSites += isRace(s) ? 1 : 0;
         raceCalls += isRace(s) ? s.count : 0;
     }
-    Con_Printf(
-        "vr_server_thread_report: %d frames (%d in the threaded order), %d ticks; %d sites (%d dropped), %d calls; "
-        "RACE %d sites, %d calls; %d server accesses from other threads outside the tick\n",
-        st.frames,
-        st.deferredFrames,
-        st.ticks,
-        n,
-        st.dropped,
-        calls,
-        raceSites,
-        raceCalls,
-        st.offMain.loadRelaxed());
+    Con_Printf("vr_server_thread_report: %d frames (%d in the threaded order), %d ticks; %d sites (%d dropped), %d calls\n",
+               st.frames,
+               st.deferredFrames,
+               st.ticks,
+               n,
+               st.dropped,
+               calls);
+    Con_Printf("vr_server_thread_report: RACE %d sites, %d calls; %d server accesses from other threads outside the tick\n",
+               raceSites,
+               raceCalls,
+               st.offMain.loadRelaxed());
     for (int i = 0; i < n; i++)
     {
         Site& s = st.sites[static_cast<za::SizeT>(st.order[static_cast<za::SizeT>(i)])];
@@ -389,6 +401,15 @@ void report_f()
                    s.phase,
                    s.what,
                    s.callers);
+        if (file)
+        {
+            fprintf(file, "%s\t%d\t%s\t%s\t%s\t%s\n", isRace(s) ? "RACE" : "ok", s.count, kindName(s.kind), s.phase, s.what, s.callers);
+        }
+    }
+    if (file)
+    {
+        fclose(file);
+        Con_Printf("vr_server_thread_report: written to %s\n", path);
     }
     Con_Printf("vr_server_thread_report: end\n");
 }
@@ -439,6 +460,7 @@ extern "C" void VR_ServerAccess(const char* what)
     if (!VR_OnMainThread())
     {
         st.offMain.fetchAddRelaxed(1);
+        note(Kind::ServerWorker, what);
         return;
     }
     note(Kind::ServerOutside, what);
