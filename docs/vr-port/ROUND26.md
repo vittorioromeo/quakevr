@@ -28659,8 +28659,19 @@ Continues the three "corpsegun" sections above. No engine change: test 280's gri
   units from its handle): the gun's grab, not a limb" in cases 4 and 6 and the gun is taken.
 - **vr_agrunt_test 280: 7/0** (the three depth cases, then a limb 22 cm beyond the dead hand's gun: the limb; the dead
   hand's gun: the gun; a limb beyond the gun lying on the torso: the limb; that gun: the gun).
-- **Frame strips** (scratch/cg4_strip_branch.png, cg4_strip_next.png; test 280's three grunts by the wall, 2 frames each):
-  see the report below.
+- **Same-way runs, branch against origin/next (NOT DONE: regressions).** 254 cases (ragdoll, kdtrig, agarmor, every
+  vr_agrunt_test, grab tests, mp_body): 239 the same; on the branch only, and again on a rerun, agrunt 21 (two-hand
+  tug), 35, 92, 238, 248, 264 (tugsway), and the ragdoll stagger (an enforcer's off hand back on its grip, 14.2 units
+  off) and climb scripts fail (ragspring, ragaim, the tug's pulls on a downed grunt's weapon, an elite's recovery, a
+  parry). Cause, for most: the gun's mass (vr_knockdown_gun_weight 3, the second worker's fix for the sink): with
+  `vr_knockdown_gun_weight 0` 21, 35 and 264 pass (7/0, 6/0, 9/0); `vr_knockdown_gun_weld 0` changes nothing; 238 fails
+  either way. A living armed ragdoll's arm drive and tug were tuned with a massless gun. Next: the mass only while the
+  gun's shape touches the level (or on a corpse), or retune the drive; the author's call.
+- **Test 280 batched** (run_baseline's agrunt batch, many cases a game) fails 4-5/2-3: the rocket launcher's shape
+  3.75-4.25 units in the level in that fall, and the let-go gun slides off the torso (cases 5-6 not on a limb). Alone it
+  is 7/0. The sink isn't fully gone for every fall.
+- **Frame strip:** scratch/cg4_strip_branch.png (test 280's three grunts by the wall, 2 frames each: the guns in the
+  hands, on the floor). No origin/next strip: test 280 is the branch's.
 ## jobpool3: where the main thread waits at the job pool's joins; the grass bend map in 4-row bands (branch agent/jobpool3, 2026-12-07)
 
 Follows deeppc's P2: in combat_48 the main thread spent ~0.8 ms a frame waiting in "dispatch and join".
