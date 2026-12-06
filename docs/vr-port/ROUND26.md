@@ -30265,3 +30265,21 @@ His call: not worth the complexity now (gain only in CPU-bound AD/gore scenes, 1
 The S0 audit (vr_server_thread_check) and vr_server_thread 2 are removed from next; the work is kept on origin branch
 `parked/svthread1` (b18563f499). The audit's results stay in the kit's review/perf_1207/audit1a.md "S0". Next step instead:
 make the server tick itself cheaper (svtickopt).
+
+## svtickopt: the server tick profiled by part; a lying blade's fire test made cheap (branch agent/svtickopt, 2026-12-07)
+
+- **`vr_svtickprof start | print [rows] [caller rows] | stop | reset`** (vr_svtickprof.cpp; Debug > Profiling and
+  Memory, "Server Tick Profile: Start / Print / Stop"): where Host_ServerFrame's time goes, by part: the engine phases
+  (run clients, the SV_Physics loop, each movetype's own time, VR_PhysicsEntityBegin/End, Monster Health, footsteps,
+  VR_PhysicsFrameEnd, VR_ServerFrameEnd, send), SV_Move, SV_LinkEdict, SV_TouchLinks, every game entry function
+  (VR_QCCpp_Run) and builtin (qcpp_builtin, game_bicore.h's core builtins) by name: calls, own time (nested parts taken
+  off: the own times add up to the tick), inclusive time, and the costliest parts' callers. `SvProfNamedScope("name")`
+  times any other piece while hunting a cost. Off: a load and a branch per site; on the Quest too.
+- **VR_WallTorch_FireAt** (vr_walltorch.cpp): the fire spots read straight from vr_fire_spot / vr_fire_spot_large, and
+  a spot over 50 units away passed over before its segment test (each reaches at most 44): the same answer. A blade
+  lying in AD's crypts (VR_HotBlade_Lying, every tick) tested ~200 flames at each of its metal points through the
+  arrays' generated getters: 48 us a blade. PC ad_sepulcher tick 1.248 -> 1.129 ms (median of 3 interleaved windows);
+  state hashes equal with and without it in ad_sepulcher, fight48, the gore crowd and hip1m1. `sv_perf_off 65536`:
+  the walk, as before (A/B).
+- Tables, the other hot spots and the proposals (rigid bodies' buried test each tick, the hit model's long traces,
+  limbpiece, agpose): qvr-kit review/perf_1207/svtickopt.md. Not reached: the Quest A/B.
