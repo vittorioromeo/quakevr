@@ -181,6 +181,21 @@ float VR_HandGrabUtil_StartedHandGrabbing (game::Ent xEntPlayer, float xHand)
 	return (G->time < (lastGrabTime + 0.125f)) && (G->time > lastReleaseTime);
 }
 
+// loosegun: whether hand `xHand`'s grip closes in this very frame (its grabbing bit risen, the previous one not: the
+// touches of the move that brings the press run before PlayerPostThink notes its time, so StartedHandGrabbing says no
+// to them), not a quick re-grip (let go of 0.125 s before at least, as StartedHandGrabbing asks). (A loose gun under the
+// closing fist: the fist's body kicked it away before the next frame's touch, its take lost: wpnthrow_hand_takes.)
+float VR_HandGrabUtil_PressedNow (game::Ent xEntPlayer, float xHand)
+{
+	QCPP_VM ();
+	const bool off = xHand == G->cVR_OffHand;
+	const int bits = (int)E (xEntPlayer)->vrbits0;
+	const bool now = (bits & (int)(off ? G->VR_ATT_DAGGER_ : G->FL_CLIENT_)) != 0;
+	const bool before = (bits & (int)(off ? G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ : G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)) != 0;
+	const float letGo = off ? E (xEntPlayer)->offhand_lastreleasetime : E (xEntPlayer)->mainhand_lastreleasetime;
+	return (now && !before && G->time >= letGo + 0.125f) ? 1.0f : 0.0f;
+}
+
 // pouchtrigger (GitHub #85 item 2): vr_pouch_grab_button, the player's own (a per-player preference): the button an
 // empty hand takes from the ammo and grenade pouches with, 0 the grip, 1 the trigger, 2 either. Flat-screen play: the grip
 // (its pouches have their own keys).

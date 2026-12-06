@@ -28812,7 +28812,108 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   numbered first, gun 78 > corpse 75 in the debug run, is not settled: no limb was taken that frame). Next step, if the
   loose case is wanted: make gunUnderHand ask QC's take conditions too (a C++ mirror of wpnthrow_handtouch_ent_hand's
   checks) and count a gun on Box3D limbs as lying (lyingWeapon: a ragdoll part under it), then repeat 5/6 over 5 runs.
+## loosegun: a loose gun on or against a corpse is taken every time, by the same test as its own take (branch agent/loosegun, 2026-12-07)
 
+His approval (G1): "every time", without leniency ("I don't want it to look like the gun teleports in your hand from far away").
+- **One test** (Quake/game/vr_wpnholster.cpp `wpnthrow_hand_takes`, in the function table): after the engine's fist test
+  (touchQuery -> onWeapon), the run's refusal, a free hand, the grip just closed (or a force grab's, a mid-air catch's),
+  not the hand on the magazine of a gun the other hand holds. `wpnthrow_handtouch_ent_hand` now asks it, and so does the
+  engine's `gunUnderHand` (vr_physics.cpp `looseGunTakes`, bound as `bindings().LooseGunTakes`; the VM's self, other,
+  parameters and return kept): a corpse's limb under the closing hand yields to a loose gun (thrown_weapon) only when
+  the gun's own take takes it this frame; the reach is the gun's own (touchQuery), never wider. gunUnderHand also skips
+  a gun over heldReachTop, as the touches do.
+- **The press frame:** the real cause of the loose-gun misses. The grip's rising edge is noted in PlayerPostThink, after
+  the move's touches, so `VR_HandGrabUtil_StartedHandGrabbing` says no to the press frame's touch; the next frame the
+  closing fist's body had kicked the gun away (150 u/s, 7 cm off) and it was lost, while a corpse's limb (VR_Ragdoll_Handtouch
+  -> VR_Carry_GripPressed, which counts the rising edge) was taken in that very frame. New
+  `VR_HandGrabUtil_PressedNow` (vr_handgrabutil.cpp: grabbing bit up, previous bit down, not a quick re-grip) is part
+  of the gun's take, as the carry's rule already was. This also helps a gun on the bare floor (seed 1 before: the fist
+  on it, -2.2 cm, nothing taken).
+- **Lying on limbs:** `lyingWeapon` counts a gun resting on a ragdoll's limb (new `box3d::restsOnRagdoll`: a contact
+  with a ragdoll body holding it up, normal >= restOnHandUp) as lying, before the speed check: its slack no longer flips
+  between the lying one, the in-air catch's and none as the limbs jostle it.
+- **Case 5 explained (not a too-far take):** the old aim, a limb 30 cm off the gun's *model box*, is 54-118 cm off its
+  drawn surface (printed each run: 54.2, 61.2, 62.2, 71.3, 117.6 cm): no fist test takes from there. The model box is
+  bigger than the drawn gun (box gap <= drawn gap). Its "gun taken" was the test's proxy (the hand full, not with a
+  limb): a small gib lying on the corpse (seed 3) or the corpse's worn backpack (suite set-up, seed 1) taken by the grip.
+- **Test 280** (vr_corpsegun_test.cpp): 5 now aims at a limb deep in it (2 units of limb round the aim every way)
+  at least 15 cm off the loose gun's *drawn* surface (`box3d::weaponSurfaceGap`, new test aid: held::surfaceDistance):
+  the limb, not the gun; 6 at a point on the gun's drawn surface (within 1 unit) and on a limb nearest its handle
+  (10 units searched; else its handle): the gun, not a limb. Each verdict prints the hand's gap to the box and to the
+  drawn gun. The test puts the player on the open floor itself (setpos 0 300 25, as corpsegrip's runs did by hand: from
+  the suite's start the corpse fell where the kneeling hand stopped 85 cm short) and removes the gibs and worn packs
+  before its grips; the cvars are kept once (they were re-kept on each retried frame of step 0).
+- **Results:** corpsegrip's set-up (vr_agrunt_poses "", god; seeds 1-6, scratch/loosegun_b_*, c_6): every case
+  passed in 6 of 6 runs once the gibs were removed (seed 3 had taken a gib: 0/3 before); 5 the limb, 6 the gun 6/6,
+  the loose gun on a limb under the hand in 3 of them, on the floor beside the corpse in the others. As the suite runs
+  it (the shipped pose keys; scratch/loosegun_e_*, f_*): seeds 2, 3, 4 4/0; seed 5 3/1 (case 4, the dead hand's gun:
+  taken, the yield not matching "on a limb": corpsegrip2's case, untouched); seed 1 1/3 (case 3: the corpse's worn
+  pack under its aim, removed since, then nothing taken; 5: the gun lying against the corpse came under the hand aimed
+  15 cm off it and was taken; 6: a limb). **Open:** seed 1 in the suite's set-up (the shipped poses' corpse).
+- **Same-way runs** (run_baseline agrunt,console,scripts,suite --only
+  "ragdoll|kdtrig|agarmor|agrunt|grab|pickup|throw|wpn|mp_body|corpse", 257 cases, branch ef132fb5b): failing:
+  agarmor_5, agrunt 51, 71, 203 (79/2), 258, 264, 276, 279, 280 (its old set-up, fixed since), ragdoll_ragtest.
+  corpsegrip2's next list fails the same here (agarmor_5, 71, 258, 276, ragdoll_ragtest; 203 failed on next only there;
+  55, 57-59 pass now). 51 (agshot: a forearm's hand-only volume), 264 (ragspring: the crossbow knight's step) and 279
+  (agdrop: a grunt took its dry pistol again) were not run on origin/next (no second tree, the standing rule): none
+  goes through a player's hand take; 279 is a grunt's own pickup. Worth one look on next by the ship.
+- Not run: mp_body (no case matched the filter's names in these groups), the full suites (standing rule).
+
+## hitbox9: a shot that misses a monster's sure box makes none of its drawn shape (branch agent/hitbox9, 2026-12-07)
+
+P9 of qvr-kit/review/perf_1207/deepquest.md, his approval 2026-12-07. A shot's or a blow's model test (hitmodel
+`segment`) against a monster drawn with the spline or the rebuild (`vr_hitmodel_drawn 1`) used to make its drawn shape
+(animsmooth::serverPoints: every vertex) before deepquest2's box skip could answer "missed". Now the test first gets a
+**sure box** (animsmooth::serverBox) made from the bones' rows and the poses' boxes alone, no vertices: a segment that
+misses it is answered as a miss with no shape made; one that meets it makes the shape (serverPoints reuses the rows
+serverBox left) and goes on as before. Same answers, same look, no setting changes.
+
+- **The bound and its proof** (vr_animsmooth.cpp, serverBox; drawnVertex is the vertex's whole formula):
+  p = sum_k w_k P_k (the four poses' places at the spline's weights), p += f * S_b(q) (the swing: bone b's 3x4 rows over
+  its rest place q, f the vertex's swing share), then p = mix(p, B_b(c), k) (the rebuild: bone b's rows over its rebuild
+  place c, or for a joint's vertex mix(B_b(c), B_b2(c), t)). (1) P_k lies in pose k's box (each pose's vertex box,
+  made once and again when the dequant arrives), so each axis of sum_k w_k P_k lies in sum_k w_k [lo_k, hi_k] with a
+  negative weight taking the other side: this is the tension spline's overshoot, bounded by its weights exactly. (2)
+  S_b(q) for q in bone b's range of rest places is bounded by interval arithmetic on the rows (each row's move plus
+  sum_c of min/max of row_c * [qlo_c, qhi_c]); f in [0, F] (F the most share of any vertex) puts f * S in
+  [min(0, F * Slo), max(0, F * Shi)]; the union over bones covers every vertex's own bone: this is the swings' extra
+  rotation (the rows are the bone's motion less its keys' blend, so the slerp's chord error r(1 - cos(theta/2)) is in
+  them; no separate angle bound is needed). (3) k = rest w * share (* the second bone's share) with each in [0, 1]
+  (checked per vertex once per rest making, and the shares per bone each time: else no box), so the vertex lies in the
+  hull of p's box and the rebuild places' box; a joint's B mixes two bones' places by t in [0, 1], both inside the
+  union over bones (each bone's range of c includes the vertices it is the second bone of). (4) Grown by 0.01 + 1e-4 of
+  its largest coordinate (bytes) for the float sums' rounding; to the world its centre through A, b and its half sizes
+  through |A|. (5) shapeBoxMissed's growth only grows with the box, so a segment missing the grown sure box misses the
+  grown shape box too: deepquest2's proof (no crossing, a shaped body has no start inside) gives the same answer. Any
+  doubt (a bone past the rig, a share past 0..1, a NaN) and there is no box: the shape is made as before.
+- **The check**: `vr_hitmodel_boxcheck 1` (Debug > Hit Detection: Check the Box Skips; or `QVR_HITMODEL_BOXCHECK=1` in a
+  test run's environment) makes every skipped shape anyway and counts its vertices outside the sure box and any test
+  whose whole run met the model (`hitbox9 sure box error` lines; a `hitbox9 check:` tally every 64). PC fight48: 4258
+  skips checked, **0 vertices outside, 0 differed** (and deepquest2's check 4471, 0 differed); vr_embed_test 47
+  (thrown blades at grunts, knights and ogres, gibs) 256 checked, 0/0; 41 and 83 (kills and gibs by thrown blades,
+  axes): no error lines (under 64 checks: no tally line). `vr_hitmodel_boxcheck 3`:
+  the shape's own box only (the timing before).
+- **Same answers**: vr_bench_statehash of PC fight48 3fd24cf1078792f7 in modes 0, 1 and 3 (and deepquest3's run of
+  next): equal.
+- **Measured** (PC fight48, release build, busy machine, interleaved A/B x3 under pcprof.lock, medians; A = mode 3, B =
+  mode 0): shapes made 4559 -> 495 of 4559 tested (89% never made); sure boxes 4559 x 4.8-5.2 us; the shapes and boxes
+  0.189 -> 0.069 ms a frame; vr_profile's top-CPU "hit model" 0.33 -> 0.21 ms a frame. Quest (not run: ~29 us a shape,
+  25 a frame): expected ~-0.4..-0.5 ms in fight48.
+- Files: vr_animsmooth.cpp (serverChoices, serverRowsMade, serverVertices, serverBox, poseBoxOf, boneRanges),
+  vr_animsmooth_internal.hpp (SmoothModel's box data, restMade), vr_hitmodel.cpp (shapeOf's lazy path, shapeMade,
+  segment), vr_hitmodel_internal.hpp, vr_hitmodel_diag.cpp (stats line "sure boxes", mode 3, the env).
+- Seen, not this task's: vr_embed_test 41 (throwgib) 14/9 and 83 (floataxe) 14/1 on vrtesthall with attach_test's start
+  (setpos 0 300 25), the same in mode 3 (the code before): the start, or next; not looked into.
+- **hitbox9b (2026-12-06): next vs the branch, run the same way** (next 8b509be30, the branch's base, built in the same
+  tree; release exes; run_baseline's own starts, --no-cache): vr_agarmor_test 5 FAIL 23/1 on both, the same line (the
+  corpse's right thigh and shin, plate 7 joint -1: next's, as corpsegrip2 saw on 0ad07632d); vr_embed_test with their
+  own start (`vr_bench_seed 1;map vrtesthall;wait30;god;notarget;vr_embed_test N`) 41 throwgib 23/0, 47 gibthrow 12/0,
+  83 floataxe 14/1 (the axe at a grunt's head: head not off) on both: attach_test's start was the earlier 14/9;
+  animsmooth 9/0, shot_shape, melee_phase 7/0, throw_spin 1/0, flathit 11/0 on both. The agrunt batch (244 cases):
+  next fails 21 58 71 203 238 258 264 276, the branch 55 59 71 74 258 264 276; the branch-only 55 and 59 are the
+  "hand only, the forearm: over 0.2" shot check, which failed in next's batch too (58); 74 is test_flaky.txt's;
+  55 58 59 74 alone: 10/0 10/0 10/0 1/0 on both. Nothing fails on the branch that passes on next: no fix needed.
+  (The forearm check flips with the batch's load on both builds: a flaky line for BACKLOG.)
 ## skinmips (2026-12-07): textures' CPU mip levels by row bands on the job pool, measured: off by default
 
 - **What it is**: `vr_tex_mips_jobs` (default 0; Debug > Profiling and Memory "Texture Mips on Job Threads": Off / On
@@ -28896,3 +28997,19 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   frame per new set of eye swapchains, no cost in play. Nothing fixed.
 - **Files:** Quake/vr/vr_stereo.cpp, vr_cvars.inc, cvars/vr_cvars_xr.hpp, vr_menu_debug.inc, vr_menu_rows.inc,
   Misc/quakevr/menu_paths.txt. Tests: stereo_single_es_test 16/0 (the PC path unchanged: no QCOM extension there).
+## loosegun2: test 280 made to measure the take, not the reach; the same-way cases on origin/next (branch agent/loosegun, 2026-12-07)
+
+- **Test 280:** case 5 judged as the grip closes: the limb, or the gun only if it slid under the hand (the hand's
+  nearest to its drawn shape over the grip's frames under 15 cm: its fist test passed); a gun taken with the hand 15+
+  cm off it all the while fails. The loose cases' aims are found again from where the gun is just before the reach
+  (and as the hand comes down, if it moved more than a unit), and a reach that ends more than 5 cm off its aim is made
+  again (logged "reaching again", 3 at most). A removed worn pack's state is cleared first (a removed edict keeps its
+  fields: the corpse's VR_WP_HandOnPack still read it as worn and refused the limb under it). Case 4: a yield with no
+  limb under the hand at the grip's first frame is no failure (one came under it as the grip closed; the gun taken).
+- **Results, as the suite runs it** (`sv_random_seed N; map vrtesthall; wait30; vr_agrunt_test 280`, the shipped pose
+  keys; scratch/loosegun_h_1, h_4, i_2, i_3, i_5): seeds 1-5 4 passed 0 failed each: cases 3-6 5/5 each (seeds 1
+  and 4 on the build before case 4's relaxation, which passed there anyway).
+- **Same-way on origin/next c985defa3** (the questi tree detached there, built, put back on agent/questvox): agrunt 51
+  10/0 next, 10/0 branch; 279 3/0 next, 3/0 branch (their batch failures in the 257-case set don't repeat alone);
+  264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
+  knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).

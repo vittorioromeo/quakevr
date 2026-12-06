@@ -378,6 +378,12 @@ constexpr float wornPackPalm    = 3.5f;  // cm: the palm's sphere where no fist 
     {
         return true;
     }
+    // loosegun: on a corpse's limbs, as on the floor (the trace below doesn't see the Box3D limbs, and they jostle it
+    // past lyingSpeed: its slack flipped frame to frame between the lying one, the in-air catch's and none).
+    if (box3d::restsOnRagdoll(NUM_FOR_EDICT(target)))
+    {
+        return true;
+    }
     if (!hasFlag(target, FL_ONGROUND) && glm::length(vec(target->v.velocity)) > lyingSpeed)
     {
         return false;
@@ -428,15 +434,50 @@ struct TouchProvider
 [[nodiscard]] grab::Candidate touchQuery(edict_t* target, edict_t* player, int which);
 [[nodiscard]] bool            handsReach(edict_t* ent, edict_t* target);
 
-// How many times a corpse's limb under a hand yielded to the gun in its dead hand (corpseYields: the tests' reading).
+// How many times a corpse's limb under a hand yielded to a gun (corpseYields: the tests' reading).
 int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all its players
 
+// loosegun: whether hand `which` of `player`, its touch on the loose weapon (thrown_weapon) `gun` (touchQuery: the fist
+// on its drawn shape with its usual slack, or it resting on the hand), takes it now: QC wpnthrow_hand_takes, the test
+// its own take (wpnthrow_handtouch_ent_hand) makes after that touch (the run, a free hand, the grip just closed). The
+// VM's self, other, parameters and return are kept (a builtin may be asking the touch).
+[[nodiscard]] bool looseGunTakes(edict_t* gun, edict_t* player, int which)
+{
+    const func_t fn = progs::bindings().LooseGunTakes;
+    if (!fn)
+    {
+        return false;
+    }
+    constexpr int kept = 4 * 3; // OFS_RETURN and OFS_PARM0..2: four vectors
+    float         keep[kept];
+    float* const  vm = &G_FLOAT(OFS_RETURN);
+    for (int i = 0; i < kept; i++)
+    {
+        keep[i] = vm[i];
+    }
+    const int oldSelf      = pr_global_struct->self;
+    const int oldOther     = pr_global_struct->other;
+    pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
+    pr_global_struct->time = qcvm->time;
+    G_INT(OFS_PARM0)       = EDICT_TO_PROG(gun);
+    G_INT(OFS_PARM1)       = EDICT_TO_PROG(player);
+    G_FLOAT(OFS_PARM2)     = static_cast<float>(which);
+    PR_ExecuteProgram(fn);
+    const bool takes        = G_FLOAT(OFS_RETURN) != 0.f;
+    pr_global_struct->self  = oldSelf;
+    pr_global_struct->other = oldOther;
+    for (int i = 0; i < kept; i++)
+    {
+        vm[i] = keep[i];
+    }
+    return takes;
+}
+
 // corpsegrip (his answer 2026-12-07: "Prefer the gun when both are under the hand, but don't make it too lenient"): a
-// gun a dead monster still holds (QC VR_AG_DeathGunGrab) under hand `which` that its own touch takes this frame,
-// nullptr none. Exactly the gun's own test (touchQuery: the fist on its drawn shape with its usual slack, or resting on
-// the hand), so no gun is taken from farther than without a corpse under it. Only a dead hand's gun: a loose one
-// (thrown_weapon) lying on or against a corpse keeps the edict order (its own touch may refuse what touchQuery
-// accepts: ROUND26 corpsegrip2). (A living armed ragdoll's weapon is ragdollgrab's own arbitration: armedWeaponOver.)
+// gun under hand `which` whose own take takes it this frame, nullptr none: one a dead monster still holds (QC
+// VR_AG_DeathGunGrab: its touch test, touchQuery) or a loose one (thrown_weapon) let go of on or against the corpse
+// (loosegun: looseGunTakes, the very test its touch makes). Exactly the gun's own test, so no gun is taken from farther
+// than without a corpse under it. (A living armed ragdoll's weapon is ragdollgrab's own arbitration: armedWeaponOver.)
 
 [[nodiscard]] edict_t* gunUnderHand(edict_t* corpse, edict_t* player, int which)
 {
@@ -458,16 +499,17 @@ int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all i
             continue;
         }
         const bool deadOwners = armedWeapon(w) && w->v.owner && PROG_TO_EDICT(w->v.owner)->v.health <= 0.f;
-        if (!deadOwners)
+        const bool loose      = thrownWeapon(w);
+        if (!deadOwners && !loose)
         {
             continue;
         }
-        if (!handsReach(player, w))
+        if (!handsReach(player, w) || w->v.absmin[2] > hull::heldReachTop(player))
         {
             continue; // (not in the hand's touches this frame: its touch would not run)
         }
         const grab::Candidate c = touchQuery(w, player, which);
-        if (c && (!best || c.distance < bestDist))
+        if (c && (!loose || looseGunTakes(w, player, which)) && (!best || c.distance < bestDist))
         {
             best     = w;
             bestDist = c.distance;

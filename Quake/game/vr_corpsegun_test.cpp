@@ -4,11 +4,13 @@
 //   3 the grip on a limb of it kOutCm beyond the gun's box: the limb (as before)
 //   4 the grip on the gun in its dead hand, at a point on it and on a limb by its handle: the gun, not a limb (before:
 //     the hand or forearm)
-//   5 that gun let go of where it lay (on or against the corpse): the grip on a limb beyond its box
-//   6 the grip on it there, at a point on it and on a limb by its handle
-//   5 and 6 check next's behaviour (corpsegrip2): the corpse never yields to a loose gun (qvr::physics::corpseYields);
-//   what the edict order and the gun's own touch take there is printed, not checked (ROUND26 corpsegrip2)
-// Each grip case prints the hand's distance to the gun's box (units, cm) and whether it is on a limb (ragdollReach).
+//   5 that gun let go of where it lay (on or against the corpse): the grip on a limb kLooseOutCm off its drawn surface
+//     (a hand's length): the limb, or the gun only if it slid under the hand as the grip closed (the hand nearer it
+//     than kLooseOutCm then; loosegun: no gun taken from 15 cm off it)
+//   6 the grip on it there, at a point on its drawn surface and on a limb nearest its handle: the gun, not a limb
+//     (loosegun, his approval 2026-12-07: "every time"; before: a limb 4 times in 5)
+// Each grip case prints the hand's distance to the gun's box and to its drawn surface (units, cm) and whether it is on
+// a limb (ragdollReach).
 // The grips: the player kneeling beside the aim, his box clear of the limbs (a standing one's hand stops 50 units from
 // his torso, short of the floor), the grip closed once the hand's point is on the aim; the corpse's grunt numbered
 // below its guns (HoldFreeEdicts: its touch is asked first, as with an older corpse in play). The game's draws differ
@@ -26,6 +28,7 @@
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_physics.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 
 #ifdef QVR_TESTS
 
@@ -45,6 +48,10 @@ constexpr float kOutCm = 30.0f; // cm: "beyond its reach": the hand's point this
 // loose gun's own touch takes it from 24 cm off its box)
 constexpr float kOnGunSearch = 5.0f; // units round the handle searched for a point on the gun and a limb (its
 // touch takes it by the handle from there: vr_weapon_grab_handle_leniency)
+constexpr float kLooseOutCm = 15.0f; // cm: a loose gun's "out of reach": the hand's point this far off its drawn
+// surface at least (its box is a cube round its handle; its barrel reaches past it: ROUND26 loosegun, case 5)
+constexpr float kLooseSearch = 10.0f; // units round a loose gun's handle searched for a point on its surface and a limb
+constexpr float kOnSurface = 1.0f; // units: a point this near the gun's drawn surface is on it
 constexpr int kHandOver = 3; // frame the mock hand goes over its aim (the player's move has reached the client)
 constexpr int kHandOn = 6; // ... and onto it
 constexpr float kOver = 12.0f; // units over the aim
@@ -68,6 +75,10 @@ constexpr float kDropOver = 3.0f; // units over the corpse's top (its limbs' rea
 constexpr float kDropIn[3] = {0.0f, 6.0f, 12.0f};
 constexpr float kDropTol = 1.5f; // units: the hand on the drop point
 constexpr int kDropWait = 60; // frames the hand is given to get there
+constexpr int kPlaceFrames = 3; // frames for the console's setpos to run before the grunt is spawned
+constexpr float kGunMoved = 1.0f; // units: the loose gun moved this far since its aim was found: found again
+constexpr float kRetryCm = 5.0f; // cm: the hand this far off its aim when it should grip: the reach made again
+constexpr int kRetries = 3;
 
 struct CorpseGun
 {
@@ -80,6 +91,7 @@ struct CorpseGun
 	int grabbed0; // deathgunStats.grabbed before a grip
 	int yields0; // qvr::physics::corpseYields () before a grip
 	float gap; // the hand's point's distance to the gun's box as the grip began (units)
+	float drawn; // ... and to its drawn surface (units; -1 none)
 	bool onLimb; // ... and on a limb then
 	glm::vec3 out; // the hand's aim (the out-of-reach point, the gun's handle)
 	glm::vec3 drop; // where the dead hand's gun is let go of, over the torso
@@ -88,6 +100,10 @@ struct CorpseGun
 	int letGo; // frame it was let go of (-1: not yet)
 	int hold[kHolds]; // edicts held (HoldFreeEdicts)
 	int holds;
+	int placed; // frames since the player was put on the open floor (kPlaceFrames: done)
+	glm::vec3 gunAt; // the loose gun's place when its aim was last found
+	int retries; // reaches made again this grip (kRetries at most)
+	float minDrawn; // the hand's nearest to the loose gun's drawn surface while the grip closed (units)
 	float keep[8]; // the cvars as they were
 	char msgs[kMsgs][300];
 	int msg;
@@ -142,6 +158,29 @@ Ent ThrownNear (Ent world, const glm::vec3& at)
 	return best;
 }
 
+// The gibs lying about (one on the corpse was taken by a grip on a limb and read as the gun: seed 3, loosegun): a gib
+// or a head (vr_gib, vr_sgib, or its model a gib's, whatever its classname), and a worn backpack (vr_wp_state: the corpse's, in the suite's set-up its pack was taken: seed 1).
+void RemoveSmallGibs ()
+{
+	int removed = 0;
+	for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+	{
+		edict_t* const ed = EDICT_NUM (i);
+		const Ent e (EDICT_TO_PROG (ed));
+		const char* const model = ed->free ? "" : PR_GetString (ed->v.model);
+		if (!ed->free && (E (e)->vr_gib != 0.0f || E (e)->vr_sgib != 0.0f || ZA_STRNCMP (model, "progs/gib", 9) == 0 ||
+		                  E (e)->vr_wp_state != 0.0f))
+		{
+			// (a pack's state cleared first: a removed edict keeps its fields, and the corpse's VR_WP_HandOnPack still
+			// read it as worn there and refused the limb under it: seed 1, case 3 nothing taken)
+			E (e)->vr_wp_state = 0.0f;
+			bi::remove (e);
+			removed++;
+		}
+	}
+	Con_Printf ("corpsegrip: %d gibs and packs removed\n", removed);
+}
+
 void RemoveThrown (Ent world)
 {
 	const Str cls (PR_SetEngineString ("thrown_weapon"));
@@ -180,10 +219,32 @@ bool HoldFreeEdicts ()
 
 // A point on a limb of corpse `g` at least kOutCm from gun `gun`'s box: along the way from the gun to each of a few
 // points round the corpse's middle, the first point on a limb that far off. False: none found.
-bool OutOfReach (Ent g, int gun, glm::vec3& at)
+// Whether point `p` is on a limb of corpse `num` with kDeep units of it round it every way (the hand coming down there
+// nudges a limb: an aim on its edge was off it by the grip, nothing taken).
+constexpr float kDeep = 2.0f;
+bool DeepInLimb (int num, const glm::vec3& p)
+{
+	for (int a = 0; a < 3; a++)
+		for (const float s : {-kDeep, kDeep})
+		{
+			glm::vec3 q = p;
+			q[a] += s;
+			if (!qvr::box3d::ragdollReach (num, q))
+				return false;
+		}
+	return true;
+}
+
+// (`loose`: a loose gun, kLooseOutCm off its drawn surface)
+float GunGap (int gun, const glm::vec3& p, bool loose)
+{
+	return loose ? qvr::box3d::weaponSurfaceGap (gun, p) : qvr::box3d::weaponGap (gun, p);
+}
+
+bool OutOfReach (Ent g, int gun, bool loose, glm::vec3& at)
 {
 	const int num = NUM_FOR_EDICT (g.ed ());
-	const float need = kOutCm * 0.01f * qc::VRMetersToUnits ();
+	const float need = (loose ? kLooseOutCm : kOutCm) * 0.01f * qc::VRMetersToUnits ();
 	const float* const o = EDICT_NUM (gun)->v.origin;
 	const glm::vec3 from (o[0], o[1], o[2]);
 	const glm::vec3 mid = (glm::vec3 (E (g)->absmin) + glm::vec3 (E (g)->absmax)) * 0.5f;
@@ -196,7 +257,7 @@ bool OutOfReach (Ent g, int gun, glm::vec3& at)
 		for (float t = 0.0f; t <= len + 24.0f; t += 0.5f)
 		{
 			const glm::vec3 p = from + (to - from) * (t / (len > 0.0f ? len : 1.0f));
-			if (qvr::box3d::weaponGap (gun, p) >= need && qvr::box3d::ragdollReach (num, p))
+			if (GunGap (gun, p, loose) >= need && qvr::box3d::ragdollReach (num, p) && (!loose || DeepInLimb (num, p)))
 			{
 				at = p;
 				return true;
@@ -207,20 +268,25 @@ bool OutOfReach (Ent g, int gun, glm::vec3& at)
 }
 // The point on gun `gun` (in its model's box) that is on a limb of corpse `g` too (ragdollReach) nearest its handle (the
 // weapon entity's origin), within kOnGunSearch of it: the hand put there is under both, the choice the grip makes.
-// False: none (the gun not on the corpse).
-bool OnGunAndLimb (Ent g, int gun, glm::vec3& at)
+// False: none (the gun not on the corpse). `loose`: a loose gun, a point on its drawn surface (within kOnSurface)
+// within kLooseSearch of its handle (its box is a cube round the handle: a point in it was 6.5 cm off the gun itself).
+bool OnGunAndLimb (Ent g, int gun, bool loose, glm::vec3& at)
 {
 	const int num = NUM_FOR_EDICT (g.ed ());
 	const float* const o = EDICT_NUM (gun)->v.origin;
 	const glm::vec3 handle (o[0], o[1], o[2]);
+	const float search = loose ? kLooseSearch : kOnGunSearch;
 	float best = 1e30f;
-	for (float x = -kOnGunSearch; x <= kOnGunSearch; x += 1.0f)
-		for (float y = -kOnGunSearch; y <= kOnGunSearch; y += 1.0f)
-			for (float z = -kOnGunSearch; z <= kOnGunSearch; z += 1.0f)
+	for (float x = -search; x <= search; x += 1.0f)
+		for (float y = -search; y <= search; y += 1.0f)
+			for (float z = -search; z <= search; z += 1.0f)
 			{
 				const glm::vec3 p = handle + glm::vec3 (x, y, z);
 				const float d = x * x + y * y + z * z;
-				if (d < best && qvr::box3d::weaponGap (gun, p) == 0.0f && qvr::box3d::ragdollReach (num, p))
+				if (d >= best || !qvr::box3d::ragdollReach (num, p))
+					continue;
+				const float gap = GunGap (gun, p, loose);
+				if (loose ? gap >= 0.0f && gap <= kOnSurface : gap == 0.0f)
 				{
 					best = d;
 					at = p;
@@ -292,7 +358,7 @@ void VR_AGCG_Frame ()
 	E (p)->flags = (float)((int)E (p)->flags | 128 | 64); // (FL_GODMODE, FL_NOTARGET)
 	if (G->vr_agt_step == 0.0f)
 	{
-		if (cg.cs == 0)
+		if (cg.cs == 0 && cg.placed == 0) // (once: the cvars kept as they were, not as set)
 		{
 			for (int i = 0; i < 8; i++)
 				cg.keep[i] = bi::cvar (Str (PR_SetEngineString (kCvars[i])));
@@ -314,9 +380,19 @@ void VR_AGCG_Frame ()
 			for (int i = 0; i < cg.holds; i++)
 				bi::remove (Ent (EDICT_TO_PROG (EDICT_NUM (cg.hold[i]))));
 			cg.holds = 0;
+			cg.placed = 0;
 			SetCvar ("vr_agrunt_test", 0.0f);
 			E (p)->flags = (float)((int)E (p)->flags & ~(64 | 128));
 			cg.cs = 0;
+			return;
+		}
+		// (the player put on vrtesthall's open floor first, facing +x, as corpsegrip's runs did by hand: from the suite's
+		// start the corpse fell where the kneeling hand stopped 85 cm short of its aim; the console's setpos, then
+		// kPlaceFrames frames for it to run)
+		if (cg.placed < kPlaceFrames)
+		{
+			if (cg.placed++ == 0)
+				Cmd ("setpos 0 300 25 0 0 0\n");
 			return;
 		}
 		RemoveThrown (G->world);
@@ -358,6 +434,7 @@ void VR_AGCG_Frame ()
 			return; // (the fall: the corpse lying still)
 		cg.gun = E (g_)->vr_ag_prop && E (E (g_)->vr_ag_prop)->owner == g_ ? NUM_FOR_EDICT (E (g_)->vr_ag_prop.ed ()) : 0;
 		cg.frames = 0;
+		RemoveSmallGibs ();
 		// (the player kneeling, as a player reaching for a thing on the floor does: a standing player's hand stopped 8-15
 		// units short of a gun on the floor; each grip step puts him by the gun: StandBeside)
 		Cmd ("vr_mock_hand head 0 0.9 0\nvr_mock_hand_to_absolute 1\n");
@@ -384,6 +461,7 @@ void VR_AGCG_Frame ()
 			            E (g_)->origin.y,
 			            E (g_)->origin.z);
 		cg.gripAt = -1;
+		cg.retries = 0;
 		cg.still = 0;
 		cg.letGo = -1;
 		cg.readAt = 1 << 30;
@@ -400,9 +478,18 @@ void VR_AGCG_Frame ()
 		// the gun's shape on the dead hand), else its handle; beyond its reach, a point on a limb that far off it
 		bool found = false;
 		if (onGun)
-			found = OnGunAndLimb (g_, cg.gun, cg.out);
+			found = OnGunAndLimb (g_, cg.gun, step >= 5, cg.out);
 		else
-			found = OutOfReach (g_, cg.gun, cg.out);
+			found = OutOfReach (g_, cg.gun, step >= 5, cg.out);
+		if (step == 5)
+		{
+			// (case 5 before loosegun: a limb kOutCm off the gun's box; how far that is off its drawn surface)
+			glm::vec3 boxAim;
+			if (OutOfReach (g_, cg.gun, false, boxAim))
+				Con_Printf ("corpsegrip: grip 5: a limb %g cm off its box is %.1f cm off its drawn surface\n",
+				            kOutCm,
+				            qvr::box3d::weaponSurfaceGap (cg.gun, boxAim) / m2u * 100.0f);
+		}
 		if (!found)
 			cg.out = onGun ? glm::vec3 (o[0], o[1], o[2]) : glm::vec3 (E (g_)->origin);
 		// (the kneeling player beside the aim: within the arm's reach)
@@ -410,6 +497,21 @@ void VR_AGCG_Frame ()
 	}
 	// (the hand put there from the play space (vr_mock_hand_to_absolute 1) once the player's move reached it: over the
 	// aim first, then down onto it, not swept sideways through the gun)
+	// (the loose gun's cases: the aim found again from where the gun is just before the reach, and again as the hand comes
+	// down if the gun moved since: the take measured, not where the gun was a moment before)
+	if (step >= 5 && (cg.frames == kHandOver || cg.frames == kHandOn))
+	{
+		const glm::vec3 now (gunEd->v.origin[0], gunEd->v.origin[1], gunEd->v.origin[2]);
+		if (cg.frames == kHandOver || glm::length (now - cg.gunAt) > kGunMoved)
+		{
+			glm::vec3 aim;
+			if (onGun ? OnGunAndLimb (g_, cg.gun, true, aim) : OutOfReach (g_, cg.gun, true, aim))
+				cg.out = aim;
+			else if (onGun)
+				cg.out = now;
+		}
+		cg.gunAt = now;
+	}
 	if (cg.frames == kHandOver || cg.frames == kHandOn)
 	{
 		const glm::vec3 at = cg.out + glm::vec3 (0.0f, 0.0f, cg.frames == kHandOver ? kOver : 0.0f);
@@ -419,10 +521,29 @@ void VR_AGCG_Frame ()
 	const int from = step == 4 ? kMoveFrames : kHandOn;
 	const bool atRest = cg.gripAt < 0 && cg.frames >= from &&
 	                    (glm::length (E (p)->handpos - cg.out) < kRestTol || cg.frames >= from + kRestWait);
-	if (atRest)
+	const float offAim = glm::length (E (p)->handpos - cg.out);
+	if (atRest && step >= 5 && offAim > kRetryCm * 0.01f * m2u && cg.retries < kRetries)
+	{
+		// (the hand short of its aim: the reach again, from over the aim found anew; logged)
+		Con_Printf ("corpsegrip: grip %d: the hand %.1f cm off its aim at frame %d: reaching again\n",
+		            step,
+		            offAim / m2u * 100.0f,
+		            cg.frames);
+		cg.retries++;
+		cg.frames = kHandOver - 1;
+	}
+	else if (atRest)
 	{
 		cg.gripAt = cg.frames;
 		cg.readAt = cg.frames + kGripFrames;
+		cg.minDrawn = 1e30f;
+	}
+	// (the loose gun: the hand's nearest to its drawn surface while the grip closes, the gun not yet taken)
+	if (step >= 5 && cg.gripAt >= 0 && cg.frames >= cg.gripAt && cg.frames <= cg.readAt && !gunEd->free)
+	{
+		const float d = qvr::box3d::weaponSurfaceGap (cg.gun, E (p)->handpos);
+		if (d >= 0.0f && d < cg.minDrawn)
+			cg.minDrawn = d;
 	}
 	if (cg.frames == cg.gripAt)
 	{
@@ -433,6 +554,7 @@ void VR_AGCG_Frame ()
 	if (cg.frames == cg.gripAt)
 	{
 		cg.gap = qvr::box3d::weaponGap (cg.gun, E (p)->handpos);
+		cg.drawn = qvr::box3d::weaponSurfaceGap (cg.gun, E (p)->handpos);
 		cg.onLimb = qvr::box3d::ragdollReach (num, E (p)->handpos);
 		{
 			// (short: the console wraps a line at its width, and a test filter sees the first part only)
@@ -456,12 +578,20 @@ void VR_AGCG_Frame ()
 		const bool gunTaken = step == 4 ? deathgunStats.grabbed > cg.grabbed0
 		                                : !gunEd || gunEd->free || (!limb && qc::VR_Hand_Free (p, 1.0f, 0.0f) == 0.0f);
 		// (on the gun: a limb under the hand too, the choice this tests; beyond its reach, the limb taken shows the hand
-		// was on one: the hand coming down on a limb may push it a little out of ragdollReach before the grip. The loose
-		// gun (5, 6): next's behaviour, the corpse never yields to it (the touches' edict order and the gun's own touch
-		// decide, whatever they take: printed); the dead hand's gun (4): the gun taken, the corpse yielding when a limb
-		// was under the hand too (now and then the corpse settles off the aim before the grip: the gun's alone, "not on")
+		// was on one: the hand coming down on a limb may push it a little out of ragdollReach before the grip. The dead
+		// hand's gun (4): the gun taken, the corpse yielding when a limb was under the hand too (now and then the corpse
+		// settles off the aim before the grip: the gun's alone, "not on"). The loose gun (6): the gun taken, whatever the
+		// edict order (the let go gun is a new edict, numbered either way: below the corpse its touch takes it first, the
+		// corpse not asked to yield; above it, the corpse yields: printed)
+		// The limb beyond the loose gun (5): the limb, or the gun when it slid under the hand as the grip closed (the hand
+		// nearer its drawn shape than kLooseOutCm then: its fist test passed, a take that is right); a take of a gun
+		// kLooseOutCm or more off the hand all the while is the failure this catches.
 		const bool yielded = qvr::physics::corpseYields () != cg.yields0;
-		const bool ok = step >= 5 ? !yielded : onGun ? gunTaken && !limb && yielded == cg.onLimb : limb && !gunTaken;
+		const bool slidUnder = gunTaken && cg.minDrawn < kLooseOutCm * 0.01f * m2u;
+		const bool ok = step == 4   ? gunTaken && !limb && (yielded || !cg.onLimb)
+		                : onGun     ? gunTaken && !limb
+		                : step == 5 ? (limb && !gunTaken) || slidUnder
+		                            : limb && !gunTaken;
 		static constexpr const char* names[4] = {"a limb beyond its dead hand's gun",
 		                                         "its dead hand's gun",
 		                                         "a limb beyond the gun lying on it",
@@ -469,13 +599,14 @@ void VR_AGCG_Frame ()
 		char* const what = Msg ();
 		snprintf (what,
 		          sizeof cg.msgs[0],
-		          "corpsegrip: the grip on %s: %s (the hand %.1f u = %.1f cm from the gun's box, %s a limb%s)",
+		          "corpsegrip: the grip on %s: %s (the hand %.1f cm from the gun's box, %.1f cm from it, nearest %.1f, %s a limb%s)",
 		          names[step - 3],
 		          gunTaken ? "the gun taken"
 		          : limb   ? "a limb taken"
 		                   : "nothing taken",
-		          cg.gap,
 		          cg.gap / m2u * 100.0f,
+		          cg.drawn / m2u * 100.0f,
+		          step >= 5 && cg.minDrawn < 1e29f ? cg.minDrawn / m2u * 100.0f : -1.0f,
 		          cg.onLimb ? "on" : "not on",
 		          yielded ? "; the corpse yielded" : "");
 		Check (what, ok);

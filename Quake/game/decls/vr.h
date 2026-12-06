@@ -123,6 +123,7 @@ void VR_TestsFrame ();
 void VR_HandGrabUtil_Impl_UpdateStateForHand (float, float, int, int);
 void VR_HandGrabUtil_UpdateState (game::Ent);
 float VR_HandGrabUtil_StartedHandGrabbing (game::Ent, float);
+float VR_HandGrabUtil_PressedNow (game::Ent, float);
 float VR_PouchTrig_Mode (game::Ent);
 void VR_PouchTrig_Frame (game::Ent);
 float VR_PouchTrig_Pressed (game::Ent, float);

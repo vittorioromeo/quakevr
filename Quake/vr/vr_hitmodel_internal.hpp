@@ -51,6 +51,15 @@ struct Stats
     long long boxSkips{0};    // (deepquest2) model tests a drawn shape's box answered (segment: shapeBoxMissed)
     long long boxChecked{0};  // ... tested the whole way too (vr_hitmodel_boxcheck 1)
     long long boxDiffered{0}; // ... whose whole test met the model (never, if the box is sound)
+    // (hitbox9) drawn shapes' sure boxes (animsmooth::serverBox) made in their place, and their time; model tests they
+    // answered with no vertices made; of those made anyway to check (vr_hitmodel_boxcheck 1): the vertices outside the
+    // sure box and the tests whose whole test met the model (both never, if the box is sound)
+    long long bounds{0};
+    double    boundNs{0.};
+    long long boundSkips{0};
+    long long boundChecked{0};
+    long long boundOutside{0};
+    long long boundDiffered{0};
 };
 inline Stats stats;
 
@@ -164,11 +173,16 @@ struct Drawn
     // the segment meets its vertices' box (segment: shapeNormals); `skinnedN` null until then. The box: `shapeLo/Hi`.
     bool      deferNormals{false};
     glm::vec3 shapeLo{0.f}, shapeHi{0.f};
+    // (hitbox9) Set by the caller before drawnOf (segment): a drawn shape not made yet may be left unmade, its sure box
+    // (animsmooth::serverBox, in the world) in `shapeLo/Hi` and `shapePending` set; shapeMade makes it once needed.
+    bool lazyShape{false};
+    bool shapePending{false};
 };
 
 inline bool checkNoLerp = false; // (vr_hitmodel_check: the model at its frame and origin, for comparison)
 // (deepquest2) vr_hitmodel_boxcheck: 0 a drawn shape's box missed skips its test, 1 tests it too and counts a
-// differing answer, 2 never skips (the timing before)
+// differing answer, 2 never skips (the timing before); (hitbox9) the sure box missed skips making the shape at all (0),
+// 1 makes it anyway and counts vertices outside the sure box, 3 only the shape's own box skips (the timing before P9)
 inline int boxCheckMode = 0; // seat-shared: a debug switch for the server's hit tests
 
 struct Verts
