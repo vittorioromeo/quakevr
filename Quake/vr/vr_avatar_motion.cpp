@@ -25,11 +25,13 @@
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "vr_climb.hpp"
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
+#include "tunables/vr_tunables_body.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Ceil.hpp"
@@ -169,11 +171,14 @@ void leanTrunk(Body& b, const glm::vec3& top, float share)
     const float k = share * gait.amount;
     if (k > 1e-3f)
     {
-        const float     s1    = za::sin(gait.phase);
-        const float     c2    = za::cos(2.f * gait.phase);
+        const float s1 = za::sin(gait.phase);
+        // (legs, vr_body_gait: running, lowest with the planted foot under the body, half its stance on, not as it
+        // lands; and the hips sunk for the planted leg's reach, Gait::drop)
+        const float     c2    = za::cos(2.f * (gait.phase - glm::pi<float>() * gait.duty * gait.runShare * gait.legs));
         const glm::vec3 shift = (b.left * (za::clamp(vr_body_motion_hip_sway.value, 0.f, 0.1f) * s1) -
                                  UP * (za::clamp(vr_body_motion_bob.value, 0.f, 0.08f) * (0.5f + 0.5f * c2))) *
-                                (k * b.m2w);
+                                    (k * b.m2w) -
+                                UP * (gait.drop * share * b.m2w);
         const float     roll  = glm::radians(za::clamp(vr_body_motion_hip_roll.value, 0.f, 15.f)) * s1 * k;
         p.pos += shift;
         p.rot = glm::mat3_cast(glm::angleAxis(roll, b.fwd)) * p.rot;

@@ -61,6 +61,7 @@
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_embed.hpp"
+#include "tunables/vr_tunables_body.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
@@ -2945,6 +2946,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             traceLean(b, s);
             captureLieProbe(b, s);
             gaitTestFrame(b, s);
+            legsTestFrame(b, s);
             leanTestFrame(b, s);
         }
     }
