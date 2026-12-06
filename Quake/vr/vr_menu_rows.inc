@@ -14606,6 +14606,14 @@ QVR_TOGGLE(vr_texture_prefetch,
            "On: a map load decodes its textures' replacement images (their glows, the external pack's maps) on worker "
            "threads while it uploads them in order: the same pixels, QRP's E1M1 about 0.15 s faster the first time. "
            "Off: each decoded on the main thread as it is uploaded (vr_texture_prefetch).")
+QVR_CYCLE(vr_tex_mips_jobs,
+          "Texture Mips on Job Threads",
+          "On: a texture's smaller copies (its mip levels: the skins', made as they load) are made by bands of rows on the "
+          "job threads, then uploaded in order: the same bytes. Off: made in place on the main thread, as before. Compare: "
+          "both, each level checked (Texture Mips Info counts any difference) (vr_tex_mips_jobs).",
+          {0.f, "Off"},
+          {1.f, "On"},
+          {2.f, "Compare"})
 QVR_SLIDER(vr_particle_saturate_cover,
            "Skip From Coverage",
            0.f,

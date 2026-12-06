@@ -1466,6 +1466,7 @@ static qboolean TexMgr_AlphaTested (gltexture_t *glt)
 
 
 // QVR END
+#include "vr/iw/gl_texmgr_mipjobs.c" // QVR: a texture's mip levels made by row bands on the job pool (vr_tex_mips_jobs)
 /*
 ================
 TexMgr_LoadImage32 -- handles 32bit source data
@@ -1620,6 +1621,9 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 			}
 
 			VR_TRACY_SCOPE ("texture mips made and uploaded"); // QVR: Tracy builds only (self time: the CPU's mips)
+			if (VR_TexMipsMode () && glt->depth == 1) // QVR: made by row bands on the job pool, the same bytes (vr_tex_mips_jobs)
+				TexMgr_UploadMipsBands (glt, (byte *) data, internalformat.id, coveragemip, coverage, VR_TexMipsMode () == 2);
+			else
 			// QVR END
 			for (miplevel=1; mipwidth > 1 || mipheight > 1; miplevel++)
 			{
@@ -1638,10 +1642,12 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 				{
 					VR_AlphaCoverageMip ((const byte *) data, coveragemip, mipwidth * mipheight, coverage);
 					GL_TexImage (glt, miplevel, internalformat.id, mipwidth, mipheight, GL_RGBA, GL_UNSIGNED_BYTE, coveragemip);
+					VR_TexMipsHashLevel (miplevel, mipwidth, mipheight, coveragemip); // QVR: `vr_tex_mips_info hash`
 				}
 				else
 				{
 					GL_TexImage (glt, miplevel, internalformat.id, mipwidth, mipheight, GL_RGBA, GL_UNSIGNED_BYTE, data);
+					VR_TexMipsHashLevel (miplevel, mipwidth, mipheight, (const byte *) data); // QVR: `vr_tex_mips_info hash`
 				}
 				// QVR END
 			}
