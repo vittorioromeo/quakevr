@@ -29215,12 +29215,22 @@ case: ~13 h); it outlived its watcher and held build/win-release/ironwail.exe un
 - `Misc/quakevr/testbatch/testbatch.py`: the watchdog kills only its own game (the ironwail.exe whose parent is its
   run.ps1), reads the log from where the folder's last game's ended, and a game stuck before its first case times
   out as that case (+120 s) instead of running to the batch's total.
+- `Misc/quakevr/testbatch/run_batch.sh`: its agent lock gets slots.sh's owner record (as run.sh's): a job's kill ends
+  the bash with no EXIT trap, and the lock then went only after 30 min; now sweep_stale frees it once its holder is gone.
 - Kit (not in git; backups `*.bak_hangfix`): `run.ps1` puts itself and so its game in a kill-on-close job (a small
   C# helper compiled once to `work/qvrjob_v1.dll`), and its waits stop the game within 0.5 s once its caller (run.sh's
   bash, testbatch.py) has ended ("run.ps1: its caller (pid N) ended: the game was stopped"); the no--QuitOn wait is
   now a loop too. `scratch/refactor/run_baseline.py` calls own_children (the tree's, or a kit copy for an older tree)
   and registers the tree's qvrtest for testbatch's import. `scratch/brief_rules.md`: a rule on outer `timeout`s.
-**Tests:** see the hangfix report lines below.
+**Tests:** the demo (`scratch/hangfix_demo.sh`): `timeout 60 python run_baseline.py dagger --groups agrunt` with the
+fix: 1 game, 3 runners while it ran, none 1 s after the kill; the same with QVR_NO_JOB=1 (as before): testbatch.py
+and its games played on and started another game after the kill (the corpsegun6 orphan). The runner python killed
+alone (taskkill /F, no /T): 2 games and 4 runners, none 1 s later; the next run freed its agent lock at once ("holder
+gone"). `timeout 25 bash run.sh` on a game waiting ~4 h of frames: gone 1 s after. Job helpers alone
+(scratch/hangfix_jobcheck_drv.py): a runner's child gone 1 s after the runner ends, both the qvrtest and the kit copy.
+Case 11 alone PASS (quit-on); batched with 1-13 in one copy 13/13; testbatch selftest 5/0; the full agrunt group (245
+cases) as origin/next's run except 203 (passes here; known to vary batched) and 280 (3/1 batched, 4/0 alone: the
+batch-only corpsegrip fail corpsegun6 saw too; game side, not this).
 ## corpsegun6: a dead grunt's gun out of the level; a living ragdoll's gun as on next (branch agent/corpsegun, 2026-12-07, fallen back to corpses only)
 
 Sixth worker on "corpsegun". His decision (2026-12-07): "Keep going and see if you can make it work well, otherwise fall
