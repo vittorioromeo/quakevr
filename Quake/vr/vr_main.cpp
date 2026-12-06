@@ -2819,6 +2819,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_prop_touch_stats", physics::propTouchStats_f);
     Cmd_AddCommand("vr_test_handcontact", physics::testHandContact_f);
     Cmd_AddCommand("vr_agrunt_grab_bench", physics::grabBench_f);
+    Cmd_AddCommand("vr_fistcontact_test", held::fistContactTest_f); // the fist's gap and inside test (vr_fistcontact_test.cpp)
     Cmd_AddCommand("vr_model_collide_bench", modelcollide::bench_f);
     Cmd_AddCommand("vr_gun_wall_depth", handpose::gunWallDepth_f);
     playerhit::init();                // vr_hitzones_aim (vr_playerhit.cpp)
@@ -2866,6 +2867,7 @@ extern "C" void VR_Init()
     seat::registerViewCommands();     // vr_seat_view_test (splitview: what each seat draws of the others)
     ao::registerSeatTest();           // vr_ao_seat_test (aoseat: each seat's occluders round its own view)
     seat::registerBloodTest();        // vr_seat_blood_test (sysseat: the blood on you for every seat)
+    seat::registerSplitShadowTest();  // vr_split_shadow_test (splitshadow: the map lights' shadows of seats apart)
     flatfeet::init();                 // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
     seat::registerMenuCommands();     // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)

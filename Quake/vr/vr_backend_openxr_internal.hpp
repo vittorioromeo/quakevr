@@ -121,6 +121,15 @@ struct QuestExtensions
     PFN_xrCreateFoveationProfileFB           createFoveationProfile{nullptr};
     PFN_xrDestroyFoveationProfileFB          destroyFoveationProfile{nullptr};
     PFN_xrUpdateSwapchainFB                  updateSwapchain{nullptr};
+    // audit_questcpu: XR_KHR_android_thread_settings (vr_xr_thread_hints): the main thread's and the pool workers'
+    // roles told to the runtime (xrSetAndroidApplicationThreadKHR, as PFN_xrVoidFunction: its type is Android's alone);
+    // again for a new session or a remade pool. A role once given stays until the game restarts.
+    bool               threadSettings{false};
+    PFN_xrVoidFunction setThread{nullptr};
+    float              hintsApplied{0.f};
+    XrSession          hintsSession{XR_NULL_HANDLE};
+    za::U32            hintsPool{0};
+    void               applyThreadHints(XrSession session);
     // The values applied (apply: again when a cvar or an eye swapchain changes; -1: not yet).
     float       refreshApplied{-1.f};
     float       cpuApplied{-1.f};

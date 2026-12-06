@@ -29508,6 +29508,32 @@ and speeds, side and front, before/after, one cycle each, with the numbers).
   crouched hips' flexion (140-170 from the trunk) is printed, not checked: the thighs against the belly is the trunk's
   crouch depth, not the legs'; raising the crouched pelvis (a crouch-run's hips with the trunk tipped) is the real fix.
 
+## audit_questcpu: Gemini audit T1.3 / T1.4 / T2.8 (the Quest's CPU, threads, frame loop) verified (branch agent/audit_questcpu, 2026-12-06)
+
+Full table and numbers: qvr-kit `review/perf_1207/audit_questcpu.md`. Four headset launches (thread roles off/on x2),
+the variants interleaved in each: fight48 x4, a gore crowd x2, the hub x2, ad_sepulcher's start x4; posed, his config.
+
+- The Quest 3 has no little cores: six Cortex-A78C (cpu0-1 2.05 GHz, cpu2-5 2.36 GHz). The game runs in the
+  `immersive` cpuset, CPUs 3-5 (compositor, tracking, timewarp on 0-2): the pool already has 2 workers (3 allowed
+  CPUs less one), every game thread seen only on 3-5. The callers' join waits are 0.07-0.29 ms a frame in total.
+  `vr_jobs_spin 20`: no change; 3 workers: joins worse (a 10 ms worst), CPU the same or worse. Kept as they were.
+- `vr_xr_thread_hints` (new, default 0; Debug > Threads): XR_KHR_android_thread_settings is offered; the runtime takes
+  the main thread's role, refuses every worker's, and nothing in the scheduling changes (SCHED_OTHER, nice -16 either
+  way); the frame CPU no lower (AD 12.26 off / 12.50 on, hub 7.48 / 7.65, medians). Left off.
+- `vr_threads_info [reset]` (new, Linux/Android; Debug > Threads "Thread CPU Times"): every game thread's CPU time since
+  the reset (ms, % of wall), last core, policy, priority, nice; the pool's workers are named "qvr job N" as the pool is
+  made (vr_jobs.cpp noteWorkers: one held task a worker; their kernel ids for the roles). Nothing on Windows.
+- Box3D: NEON on ARM64 already (core.h); its step on the Quest 0.1-0.3 ms in these scenes (8-52 awake), so
+  `vr_box3d_threads_bodies` 40 buys nothing (fight48 0.283 vs 0.224 ms); results identical whatever its threads (PC
+  gore crowd: one state hash for 300 / 0 / 9999 / vr_box3d_threads 0). Substeps 2: -20..-32% of the step on the PC,
+  other results (proposal). vr_xr_refresh_rate is not a Standalone row (proposal).
+- T2.8: animsmooth 0.06-0.10 ms a frame in fight48 (0.25 at most, the hub); the mix's main-thread joins 0.001-0.03 ms;
+  cobwebs 0.015-0.08 ms (per eye on purpose, gemrev 1.3); VR_Reload_PropsFrame returns at once without loose rounds.
+  None worth a change.
+- The CPU wall is the main thread (54-97% busy in fights and AD, workers 3-22%): the eyes' draw (3D 8-9 ms, eye L 5-7)
+  and the server (4-5 ms in fight48).
+- Files: Quake/vr/vr_jobs.cpp/.hpp, vr_jobs_diag.cpp, vr_backend_openxr_quest.cpp, vr_backend_openxr_internal.hpp,
+  vr_cvars.inc (+ cvars/vr_cvars_xr.hpp), vr_menu_rows.inc, vr_menu_debug.inc. Tests: vr_jobs_test 15/0 (PC).
 ## audit_pc: the Gemini perf audit's PC, flat and shared claims (2026-12-07)
 
 Branch agent/audit_pc. Full verdict table and numbers: `qvr-kit/review/perf_1207/audit_pc.md`.
@@ -29597,3 +29623,69 @@ Continues "legs3" above. Review page regenerated: C:/OHWorkspace/qvr-kit/review/
   out of the belly: not started); vr_flattpbody's arm (arms code, not the legs'); stops/bodylean/flat_feet/mp_body not
   rerun after these changes.
 - Files: Quake/vr/vr_avatar_legs.cpp, Quake/vr/vr_avatar_legstest.cpp.
+## fistcontact: a fist off a gun no longer reads as sunk into it (branch agent/fistcontact, 2026-12-06)
+
+corpsegun8 saw `held::fistContact` read a fist 20 cm off a gun as sunk 30 cm in. Confirmed and fixed.
+- **The bug:** a sphere's middle counted as inside when the first nearest triangle faced away from it. Off an edge or a
+  corner every triangle meeting there is as near, and on a thin part (a blade, a barrel, a stock's edge) one of them
+  faces away, so a point several cm out read as sunk that deep in: its gap came out negative and grabTouch (a loose or
+  dead hand's gun, an armed monster's weapon, props, carried things) took the thing from there: the gun jumping into a
+  hand that wasn't on it. Repro (vr_fistcontact_test on the old code, vrtesthall's 37 gun models): 0/37; of 41,440
+  points by corners, edges and faces 549 five cm or more outside read inside; of 4,440 main-fist poses about the guns
+  987 off by over 2 cm, 397 of them 5 cm or more off read touching. Test 280 seed 2 case 6 (the grip on the loose gun
+  lying on the corpse): the fist 5.7 cm off the gun read -18.0 cm, and the gun was taken from there (on next it passed
+  by this).
+- **The fix (vr_held.cpp fistContact):** inside when behind the nearest point's pseudo-normal (Baerentzen and Aanaes:
+  the unit normals of every triangle sharing that point, a corner's weighted by their angles there; same point within
+  1e-3 units) and the mesh's winding number round it is over 1/2 (`windingNumber`: only asked when the pseudo-normal says
+  inside; it guards open models and overlapping parts). Distances unchanged (the same nearest point). After: 37/0, 0 far
+  points read inside, 0 far fists touching, 4 of 4,440 fists off by over 2 cm. Left: 89 points (2 cm or more in) inside
+  one part's overlap with another read as outside (the nearest face is the inner part's; the old code missed them too):
+  only a sphere already sunk reads less sunk, never a far one touching.
+- **Test 280:** with the honest gap seed 2 case 6 failed (3/1: the hand's point on the gun left the fist 4.3 cm off).
+  The test now presses the fist onto the loose gun lying on the corpse as a player closes his hand on what he sees
+  (`PressFist`: the fist's nearest sphere moved 0.5 units into the gun's drawn shape when over 0.25 units off, at most
+  twice, logged "pressed onto it"). Seeds 1-5 (mode 0): 4/0 each.
+- **New test:** `vr_fistcontact_test [1]` (Debug menu: "Fist Contact Test", beside "Armed Grunts: Grab Test's Cost"; any map; ends `fistcontact: N
+  passed, M failed`, ~18 s on vrtesthall): every gun model loaded (v_, w_, g_), points 0.5-30 cm off its corners, edge
+  middles and face middles in random directions, and the main fist posed about it, against a brute-force reference
+  (every triangle's distance; the winding number in doubles); a model fails on a distance off, a point 5 cm+ out read
+  inside, or a fist 5 cm+ off read touching.
+- **Tests:** vr_fistcontact_test 37/0 (before 0/37); vr_agrunt_test 280 seeds 1-5 4/0 each, 279 3/0, 281 1/0; the grab
+  set 19, 65-69, 74, 75, 91, 209 all PASS (run_baseline); mp_grab 14/0; prop_2h_test (carry in both hands) both 1.
+- Files: Quake/vr/vr_held.cpp/.hpp, vr_fistcontact_test.cpp (new), vr_main.cpp, vr_menu_automation.inc;
+  Quake/game/vr_corpsegun_test.cpp.
+## splitshadow: splitscreen seats' map-light shadows each their own; flat upscaling without the warp copy (branch agent/splitshadow, 2026-12-07)
+
+The perf audit's 4.P1a and proposal P-B (`qvr-kit/review/perf_1207/audit_pc.md`).
+- **The bug** (vr_lighting.cpp): the map lights' shadow slots (`mapSlots`, their world depth cached in `staticAtlas`)
+  were one set for all seats, with one want/hold/fade each, and the passes' time step one `lastTime`: the first seat's
+  pass each frame got the frame's step, the others 0. A light only seat 2 wanted faded out (and was freed) in seat 1's
+  pass, then was taken again (its world depth drawn again) in seat 2's at fade 0: seat 2's map shadows never showed.
+  The dynamic lights' slots (`dlightSlots`) were shared the same way (seat 1's pass fading out what seat 2's faded in).
+- **Counters** (`lighting::mapSlotStats(seat)`, `resetMapSlotStats`: passes, slots freed, world depths drawn, the
+  last pass's wanted lights and how many at full strength), the new test's numbers, e1m1, seat 1 by the grunt room
+  (568 64), seat 2 far north (-272 2928), 144 draws each after 144 to settle:
+  before: seat 1 432 slots freed (3 a frame), 1 light wanted (the slots full of seat 2's); seat 2 432 world depths
+  drawn again, 3 lights wanted, 0 at full strength. After: both 0 freed, 0 drawn again, 4 lights wanted, 4 full.
+- **Fix**: `MapSlot::shade[seat]` (`MapShade`: wanted, held, fade, distFade): each seat chooses, holds and fades its
+  own lights with its own passes' time step (`lastTime[seat]`); a slot (and its cached world depth) is shared by the
+  seats that want its light and freed only when no seat in play wants it or still shows it (a seat out of play keeps
+  none). Budget: `vr_shadow_maplights` lights a seat, the slots that many times the seats in play (8192 cap; with
+  vr_shadow_atlas_grow at most the map's lights); when the cap cannot hold every light the seats could choose (4 seats
+  at the default 1024 faces: 8 slots) each seat chooses an even share. A pass draws the moving casters only of its own
+  seat's lights; the world shader's light entries read the current seat's fades. Dynamic lights: their slots one set a
+  seat (`seatDlightSlots`, `dlightSlotsNow()`). One seat: the same slots, choices and fades as before.
+- Memory: the static atlas grows with the seats in play (2 seats at the defaults: 8 slots, 6144 x 8192, 192 MB, was
+  96 MB; made again when a seat joins or leaves: the slots' world depth drawn again once).
+- **P-B** (gl_rmain.c R_WarpScaleView, vr_upscale.cpp): with vr_flat_upscale's FSR, NIS or bilinear and nothing
+  warping the view (no water warp, blood, colour blend, flat TAA) the upscaler reads the scene's own image (its MSAA
+  resolve with MSAA) instead of the warp pass's copy into `flatSource`. `vr_flat_upscale_direct` (Debug > Profiling and
+  Memory > Upscale the Scene Directly, default 1; 0 the copy, a check). `FlatResolveStats::direct` counts them.
+- Same images: one seat, before vs after the fix (flat at the grunt room, VR mock at the start): 0 pixels off, mean 0.
+  P-B, vr_flat_upscale_direct 0 vs 1 (two runs of the same fixed-frame script): FSR, NIS, bilinear, FSR with MSAA 4:
+  0 pixels off; FSR with TAA (the copy either way) 103 pixels, the TAA's run-to-run floor.
+- Tests: `vr_split_shadow_test` (Misc/quakevr/split_shadow_test.sh: 2 seats in e1m1's two rooms; each seat's passes
+  free no slot and draw no world depth again, its chosen lights all at full strength, the seats' lights differ; ends
+  `split_shadow_test: N passed, M failed`; before the fix 10/3, after 13/0). split_upscale_test.sh gains 2 seats FSR
+  without TAA (every upscale direct; with TAA none).

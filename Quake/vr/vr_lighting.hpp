@@ -50,6 +50,22 @@ unsigned int shadowAtlasTexture();
 // grass refills its lights' shadow slots when it changed (another seat's pass).
 [[nodiscard]] int shadowPasses();
 
+// splitshadow: the map lights' shadow slots as one seat's passes saw them, counted since resetMapSlotStats (the
+// splitscreen shadow test's, vr_splitshadow_test.cpp). freed: slots let go (faded out) in its passes; redrawn: slots
+// whose world depth its passes drew into the static atlas; wanted/full/lights: its last pass's chosen lights, how many
+// of them at full strength for it, their indices (the first 8).
+struct MapSlotStats
+{
+    int passes  = 0;
+    int freed   = 0;
+    int redrawn = 0;
+    int wanted  = 0;
+    int full    = 0;
+    int lights[8]{};
+};
+[[nodiscard]] MapSlotStats mapSlotStats(int seat);
+void                       resetMapSlotStats();
+
 void init();
 
 // The baked light's own settings, one place for the world shader (r_framedata.lighttweak, .ambient),

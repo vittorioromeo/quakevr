@@ -84,7 +84,9 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Constants.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmax.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -575,13 +577,14 @@ struct HeldScratch
     za::Vector<glm::vec4> fistLocal;      // the fist's spheres in the thing's axes
     za::Vector<float>     nearest;        // each sphere's nearest distance
     za::Vector<glm::vec3> nearestAt;      // and point
+    za::Vector<glm::vec3> nearestNormal;  // and that point's pseudo-normal (fistContact)
     za::Vector<char>      inside;         // and whether its middle is inside
     za::Vector<glm::vec4> grabSpheres;    // grabTouch: the fist's spheres in the world
     za::Vector<Triangle>  fitTris;        // surfaceFit
     za::Vector<glm::vec4> fitCells;       // surfaceFit: the fist's cells (the hand's frame)
     auto                  members()
     {
-        return qvr::mem::list(centreVertices, gapLocal, fistLocal, nearest, nearestAt, inside, grabSpheres, fitTris, fitCells);
+        return qvr::mem::list(centreVertices, gapLocal, fistLocal, nearest, nearestAt, nearestNormal, inside, grabSpheres, fitTris, fitCells);
     }
 };
 // seat-shared: scratch, used within one call
@@ -1786,6 +1789,37 @@ void fistInWorld(int hand, const glm::vec3& pos, const glm::vec3& angles, za::Ve
     }
 }
 
+namespace
+{
+
+constexpr float samePoint = 1e-3f; // units: one point of the mesh as two triangles find it (an edge's, a corner's)
+
+// The winding number of `tris` round `p` (`outwards`: their winding's sign): the solid angles they span seen from it
+// (Van Oosterom and Strackee) over 4 pi. 1 inside a closed mesh and 0 outside; a part of 1 by an open one.
+[[nodiscard]] float windingNumber(const za::Vector<Triangle>& tris, const glm::vec3& p, float outwards)
+{
+    double sum = 0.0;
+    for (const Triangle& t : tris)
+    {
+        const glm::vec3 a = t.p[0] - p, b = t.p[1] - p, c = t.p[2] - p;
+        const float     la = glm::length(a), lb = glm::length(b), lc = glm::length(c);
+        const float     det = glm::dot(a, glm::cross(b, c));
+        const float     div = la * lb * lc + glm::dot(a, b) * lc + glm::dot(b, c) * la + glm::dot(c, a) * lb;
+        sum += static_cast<double>(za::atan2(det, div));
+    }
+    return static_cast<float>(sum / (2.0 * za::piDouble)) * outwards;
+}
+
+// Triangle t's angle at its corner k (that triangle's weight in the corner's pseudo-normal).
+[[nodiscard]] float cornerAngle(const Triangle& t, int k)
+{
+    const glm::vec3 u = t.p[(k + 1) % 3] - t.p[k], v = t.p[(k + 2) % 3] - t.p[k];
+    const float     l = glm::length(u) * glm::length(v);
+    return l > 0.f ? za::acos(za::clamp(glm::dot(u, v) / l, -1.f, 1.f)) : 0.f;
+}
+
+} // namespace
+
 bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach, FistContact& out)
 {
     out     = FistContact{};
@@ -1810,15 +1844,22 @@ bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach
     const float bound = bounds(local, centre);
 
     // Each sphere against the triangles near the fist (within twice its bounds and the reach: every triangle a sphere
-    // near the surface is nearest to, and the nearest to any sphere sunk in). A sphere's middle is inside when its
-    // nearest triangle faces away from it.
-    za::Vector<float>&     nearest   = heldScratch.nearest;
-    za::Vector<glm::vec3>& nearestAt = heldScratch.nearestAt;
-    za::Vector<char>&      inside    = heldScratch.inside;
+    // near the surface is nearest to, and the nearest to any sphere sunk in). A sphere's middle is inside when it is
+    // behind its nearest point's pseudo-normal (Baerentzen and Aanaes: the normals of every triangle meeting there, a
+    // corner's weighted by their angles at it) and the mesh winds round it (windingNumber: an open or overlapping
+    // part). Before (fistcontact), the first nearest triangle's own normal decided: at an edge or a corner every
+    // triangle meeting there is as near, and one of a thin part's (a blade, a barrel) faces away from a point off its
+    // edge, so a fist 20 cm off a gun read as sunk 30 cm in (corpsegun8; vr_fistcontact_test).
+    za::Vector<float>&     nearest       = heldScratch.nearest;
+    za::Vector<glm::vec3>& nearestAt     = heldScratch.nearestAt;
+    za::Vector<glm::vec3>& nearestNormal = heldScratch.nearestNormal;
+    za::Vector<char>&      inside        = heldScratch.inside;
     nearest.clear();
     nearest.resize(local.size(), ZA_FLOAT_MAX);
     nearestAt.clear();
     nearestAt.resize(local.size(), glm::vec3{0.f});
+    nearestNormal.clear();
+    nearestNormal.resize(local.size(), glm::vec3{0.f});
     inside.clear();
     inside.resize(local.size(), 0);
     // Which way the triangles are wound (a brush model's faces one way, an alias model's the other): the sign of the
@@ -1840,18 +1881,44 @@ bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach
         {
             continue;
         }
-        any               = true;
-        const glm::vec3 n = outwards * glm::cross(t.p[1] - t.p[0], t.p[2] - t.p[0]);
+        any                = true;
+        glm::vec3   n      = outwards * glm::cross(t.p[1] - t.p[0], t.p[2] - t.p[0]);
+        const float length = glm::length(n);
+        n                  = length > 0.f ? n / length : glm::vec3{0.f};
         for (za::SizeT i = 0; i < local.size(); i++)
         {
             const glm::vec3 c{local[i]};
             const glm::vec3 q = geom::closestOnTriangle(c, t.p[0], t.p[1], t.p[2]);
             const float     d = glm::distance(c, q);
+            if (d > nearest[i] + samePoint)
+            {
+                continue;
+            }
+            // Its weight in the point's pseudo-normal: at a corner its angle there, on an edge or a face the same.
+            float weight = za::pi;
+            for (int k = 0; k < 3; k++)
+            {
+                if (glm::distance(q, t.p[k]) <= samePoint)
+                {
+                    weight = cornerAngle(t, k);
+                    break;
+                }
+            }
+            if (d < nearest[i] - samePoint || glm::distance(q, nearestAt[i]) > samePoint)
+            {
+                if (d < nearest[i]) // (a nearer point, or another as near: the nearer kept)
+                {
+                    nearest[i]       = d;
+                    nearestAt[i]     = q;
+                    nearestNormal[i] = n * weight;
+                }
+                continue;
+            }
+            nearestNormal[i] += n * weight; // (the same point: an edge's or a corner's other triangle)
             if (d < nearest[i])
             {
                 nearest[i]   = d;
                 nearestAt[i] = q;
-                inside[i]    = glm::dot(c - q, n) < 0.f;
             }
         }
     }
@@ -1865,6 +1932,8 @@ bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach
         {
             continue;
         }
+        const glm::vec3 c{local[i]};
+        inside[i] = glm::dot(c - nearestAt[i], nearestNormal[i]) < 0.f && windingNumber(triangles, c, outwards) > 0.5f;
         const float gap = inside[i] ? -nearest[i] - local[i].w : nearest[i] - local[i].w;
         if (gap < out.gap)
         {
