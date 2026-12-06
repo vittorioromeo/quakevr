@@ -38,4 +38,9 @@ void onGameDirChanged();
 // {0, 0, 0, 0} keeps the fixed direction. Updated at most once per frame per entity.
 [[nodiscard]] glm::vec4 direction(const entity_t* e);
 
+// aliaspool (vr_alias_jobs, vr_aliasprep.hpp): the directions of R_DrawAliasModels' list run ahead on the job pool.
+// prepBegin (main thread): false when off; prepEntity (any thread, one slot each): its slot's entity's.
+[[nodiscard]] bool prepBegin(za::SizeT count);
+void               prepEntity(za::SizeT slot, const entity_t* e);
+
 } // namespace qvr::modellight

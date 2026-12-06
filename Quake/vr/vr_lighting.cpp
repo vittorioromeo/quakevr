@@ -11,6 +11,7 @@
 #include "vr_tracy.h"
 #include "vr_brushes.hpp"
 #include "vr_portals.hpp"
+#include "vr_aliasprep.hpp"
 #include "vr_ao.hpp"
 #include "vr_avatar.hpp"
 #include "vr_main.hpp"
@@ -3773,6 +3774,7 @@ void lighting::init()
     Cmd_AddCommand("vr_shadow_caster_stats", casterStats_f);
     Cvar_SetCallback(&vr_alpha_coverage, onAlphaCoverage);
     ao::init();
+    aliasprep::init();
 }
 
 // Lights given shadows this frame: dynamic ones, and map lights (vr_memstats).
