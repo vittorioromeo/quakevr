@@ -29294,3 +29294,43 @@ vr_avatar_motion.cpp).
   program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
   grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
 - Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
+
+## flatnotes2: the flat third-person camera stays out flush against a wall or on a ladder; the binds panel's mouse icons without a black box (branch agent/flatnotes2, 2026-12-07)
+
+His flat-screen notes (2026-12-07): "In thirdperson mode, if I am standing flush against a wall or climbing a ladder,
+sometimes rotating the camera causes the camera to jump forward all the way to the wall before going back to the correct
+distance, even if there's nothing behind the player blocking the camera." and "The mouse button icons in the bindings
+reminder panel have a black background, I would prefer the bg to be transparent."
+- Camera, the causes (reproduced by the new test before the fix: flush against vrtesthall's platform, turning, the camera
+  0.0 off the eye at yaw 96 with the space behind open, 64 of 162 open frames under 85% of the distance):
+  1. The sweep's two legs: a shoulder leg that met anything stopped the whole camera there (allowedShare returned the
+     shoulder's share and dropped the back's leg), so turning his shoulder towards the wall brought the camera in to his
+     head, then the shoulder swap and the 0.35 s ease brought it back out.
+  2. The fat ray's side lines (vr_flat_tp_probe 8 off the middle one) started on the wall's face: the narrow hull's eye
+     stands 8 off a wall, so the side line towards it met it at once (0 clear) even for a leg running along or away
+     from the wall.
+  3. A side line meeting a wall at a shallow angle (a leg turned a few degrees into the wall it starts by) stopped the
+     ball within a few units, though the wall is beside the camera, not between it and the eye.
+- Fix (vr_flattp.cpp, vr_trace.cpp): a blocked shoulder leg draws in the shoulder's offset only (`reach`, 0..1 of that
+  leg; in at once, out over Ease Back Out as the distance), the back's leg sweeping on from where the shoulder stops
+  (`backShare`, `drawnIn`; the crosshair's `camera()` the same); `ballClearAlong` draws each side line in to the room
+  across from the start (0.25 short of it) and ignores a side line's hit on a surface it meets at under 30 degrees; the
+  new `worldtrace::keepOff` eases the placed camera off walls within the margin across its line (pushed out along their
+  normals, at most the margin, kept only if not in a wall and still seen from the eye). The spectator window's third
+  person (vr_window.cpp) shares ballClearAlong and now keepOff too. The test steps that wait for the camera to settle
+  also wait for the shoulder's ease (`outAsFar`: the turned step measured 0.032 off with the shoulder still easing).
+- Test: `vr_flat_tp_wall_test` (Debug > Tests: Flat Third-Person Camera Wall Test; -flatscreenmode, loads vrtesthall;
+  ends `flattpwall: N passed, M failed`): flush against the platform's plain south face, up its rungs and hanging there,
+  backed into the hall's south-west corner; the look turns a full circle (2 degrees a frame) each; every frame: open
+  straight behind (a plain line, the distance and the margin) the sweep and the settled camera at least 85% of
+  vr_flat_tp_back off the eye; walled within half the distance behind the eye and the shoulder, no more than 60% behind;
+  never in a wall or behind one; never out more than 3 units a frame; he stays on his spot (and on the rungs). 3/0
+  (before: the flush case FAIL, nearest 0.0).
+- Binds panel: the dark plate (0.85 black) flatmenu3 drew under every glyph and mouse icon in the menus' reminder panel
+  (vr_menuui.cpp BindPanelMenu) is gone: the art's own transparency shows the panel through (the glyph PNGs are RGBA,
+  transparent round the drawing). The pad glyphs (coloured discs) lose the plate too and read the same; the VR visor's
+  holster screen keeps its own dimmed plate (another draw). Size and place unchanged. Screenshots:
+  scratch/flatnotes2_icons_pair.png (before | after, the mouse icons), scratch/flatnotes2_pad_glyphs.png (a pad's).
+- Tests: flattpwall 3/0; vr_flat_tp_test 13/0; vr_flattpbody_test 33/0; bindpanel_test 39/0; flatkeybind 31/0;
+  flatpad_test 4/0; spectator_third_test 13/3 (its 3 fails: the main menu's preview beside the reminder box, "box )"
+  empty: menu layout, not the camera; its camera checks pass).
