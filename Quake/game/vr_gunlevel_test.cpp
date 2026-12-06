@@ -8,7 +8,8 @@
 //   1 the same with a rocket launcher (the longest gun)
 //   2 a shotgun grunt killed by the wall (an ordinary death: deathgun holds its gun on its dead hand): the same while
 //     it holds it
-// Cases 0 and 1 are checked only with vr_knockdown_gun_level 2 (a living ragdoll's gun meets the level only then;
+// The run sets vr_knockdown_gun_level to 1 at least (a dead one's gun meets the level; default 0). Cases 0 and 1
+// are checked only when it was 2 (a living ragdoll's gun meets the level only then;
 // default 1: printed). Each checked case checks the depth held 3 frames (the least of three: an arm swinging the gun at the floor at ~200 units/s
 // dips it for a frame, pushed out in 1-2) and a one-frame cap.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
@@ -60,6 +61,7 @@ struct GunLevel
 	int noRagdoll; // frames past kSettle without its ragdoll
 	int notHeld; // ... with it, its gun not in its hand
 	float keep[8]; // the cvars as they were
+	float levelWas; // vr_knockdown_gun_level as it was (the run sets it to 1 at least: a dead one's gun)
 	char msgs[kMsgs][300];
 	int msg;
 };
@@ -117,11 +119,15 @@ void VR_AGGL_Frame ()
 			SetCvar (kCvars[5], 0.0f); // (no last shots)
 			SetCvar (kCvars[6], 0.0f); // (its killing shots never knock its gun out of its hand)
 			SetCvar (kCvars[7], 1.0f); // (deathgun: the vr_agrunt tests run with it off)
+			gl.levelWas = qvr::vr_knockdown_gun_level.value;
+			if (gl.levelWas < 1.0f)
+				SetCvar ("vr_knockdown_gun_level", 1.0f); // (its corpse case: default 0, the corpses' option on)
 		}
 		if (gl.cs >= kCases)
 		{
 			for (int i = 0; i < 8; i++)
 				SetCvar (kCvars[i], gl.keep[i]);
+			SetCvar ("vr_knockdown_gun_level", gl.levelWas);
 			SetCvar ("vr_agrunt_test", 0.0f);
 			E (p)->flags = (float)((int)E (p)->flags & ~(64 | 128));
 			gl.cs = 0;
@@ -208,7 +214,7 @@ void VR_AGGL_Frame ()
 	          gl.peak);
 	// (a living ragdoll's gun meets the level only with vr_knockdown_gun_level 2 (corpsegun6's fallback, default 1: a
 	// dead one's): its cases are measured and printed, checked only then)
-	if (gl.cs < 2 && qvr::vr_knockdown_gun_level.value < 2.0f)
+	if (gl.cs < 2 && gl.levelWas < 2.0f)
 		Con_Printf ("%s (not checked: vr_knockdown_gun_level < 2)\n", what);
 	else
 		Check (what,
