@@ -230,6 +230,12 @@ constexpr float gunCore = 0.35f;
     {
         return false;
     }
+    // (corpsegun: pressed into the level its body yields to it, not the level: the light gun pinched between a torso
+    // and the floor went 7-9 units in)
+    if (gun && (gunPressed(r, a) || gunPressed(r, b)))
+    {
+        return false;
+    }
     if (r.active.on && ((r.active.stagger.on && !gun) || r.active.rise.on || r.active.climb.on))
     {
         return false;

@@ -43,7 +43,12 @@ constexpr int kMsgs = 12;
 constexpr int kClassname = 28; // (fld::classname)
 constexpr float kWatch = 3.0f; // s: the fall and lying watched
 constexpr float kSettle = 0.25f; // s: measured from then
-constexpr float kTolShape = 1.5f; // units: the gun shape's deepest allowed in the level (the contacts' slop and speculative margin)
+constexpr float kTolShape = 1.5f; // units: the gun shape's deepest allowed in the level held 3 frames (the contacts' slop and speculative margin)
+constexpr float kTolPeak = 4.0f; // units: and in one frame (an arm's fast swing at the floor; past its box's middle it would stay in)
+constexpr float Least (float a, float b)
+{
+	return a < b ? a : b;
+}
 constexpr float kTolDrawn = 2.0f; // units: the weapon as the server has it (a frame behind the shape)
 constexpr float kOutCm = 22.0f; // cm: "beyond its reach": the hand's point this far from the gun's box at least
 constexpr int kHandOver = 3; // frame the mock hand goes over its aim (the player's move has reached the client)
@@ -68,6 +73,9 @@ struct CorpseGun
 	int frames; // frames into a grip step
 	float shape; // the gun shape's deepest in the level (units)
 	float drawn; // the weapon entity's deepest
+	float peak; // the gun shape's deepest in one frame
+	float last[2]; // its depth the last two frames (shape's held depth: the least of three)
+	float lastDrawn[2]; // the weapon's
 	int guns; // the most gun shapes seen
 	int measured; // frames measured
 	int gun; // the gun's entity on the corpse (its dead hand's, then the thrown one)
@@ -248,7 +256,8 @@ void VR_AGCG_Frame ()
 		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (cg.cs == 1 ? 10.0f : 4.0f, 2000.0f);
 		E (g_)->health = cg.cs == 2 ? 20.0f : 400.0f;
 		cg.t0 = G->time;
-		cg.shape = cg.drawn = 0.0f;
+		cg.shape = cg.drawn = cg.peak = 0.0f;
+		cg.last[0] = cg.last[1] = cg.lastDrawn[0] = cg.lastDrawn[1] = 0.0f;
 		cg.guns = cg.measured = 0;
 		G->vr_agt_step = 1.0f;
 		return;
@@ -295,8 +304,17 @@ void VR_AGCG_Frame ()
 		{
 			cg.measured++;
 			cg.guns = guns > cg.guns ? guns : cg.guns;
-			cg.shape = d > cg.shape ? d : cg.shape;
-			cg.drawn = drawn > cg.drawn ? drawn : cg.drawn;
+			// (held: the least of this frame's and the last two's; a frame's dip as an arm swings the gun at the floor at
+			// 200 units/s is pushed out in 1-2 frames)
+			const float held = Least (d, Least (cg.last[0], cg.last[1]));
+			const float heldDrawn = Least (drawn, Least (cg.lastDrawn[0], cg.lastDrawn[1]));
+			cg.last[1] = cg.last[0];
+			cg.last[0] = d;
+			cg.lastDrawn[1] = cg.lastDrawn[0];
+			cg.lastDrawn[0] = drawn;
+			cg.shape = held > cg.shape ? held : cg.shape;
+			cg.drawn = heldDrawn > cg.drawn ? heldDrawn : cg.drawn;
+			cg.peak = d > cg.peak ? d : cg.peak;
 		}
 		if (G->time < cg.t0 + kWatch)
 			return;
@@ -306,13 +324,15 @@ void VR_AGCG_Frame ()
 		char* const what = Msg ();
 		snprintf (what,
 		          sizeof cg.msgs[0],
-		          "corpsegun: %s by the wall: %d frames, %d gun shapes, deepest in the level: its shape %.2f u, the weapon %.2f u",
+		          "corpsegun: %s by the wall: %d frames, %d gun shapes, deepest in the level held 3 frames: its shape %.2f u, the weapon %.2f u (in one frame %.2f)",
 		          names[cg.cs],
 		          cg.measured,
 		          cg.guns,
 		          cg.shape,
-		          cg.drawn);
-		Check (what, cg.measured > 0 && cg.guns >= 1 && cg.shape <= kTolShape && cg.drawn <= kTolDrawn);
+		          cg.drawn,
+		          cg.peak);
+		Check (what,
+		       cg.measured > 0 && cg.guns >= 1 && cg.shape <= kTolShape && cg.drawn <= kTolDrawn && cg.peak <= kTolPeak);
 		if (cg.cs < 2)
 		{
 			qc::VR_AGT_Remove (g_);

@@ -328,6 +328,8 @@ struct RagdollBodies
     za::Array<b3Transform, 2> gunLocal{};
     za::Array<glm::vec3, 2>   gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
     za::Array<float, 2>       gunDensity{0.f, 0.f};
+    za::Array<float, 2>       gunShare{0.f, 0.f};     // (the share of that density it has now: gunbody easeGunMass)
+    za::Array<float, 2>       gunUntouched{0.f, 0.f}; // (s since its shape last touched the level)
     // ... and its hand welded (its wrist) while it carries it (corpsegun: the hand as drawn, its skin over the hand and
     // the forearm, then moves with the gun's part: the gun shape on it stays in the drawn hand): each weld, the bone
     // whose own joint it holds (-1 none) and which of that joint's limits were on (gunbody ownLimits' bits)
@@ -1701,6 +1703,9 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // Whether ragdoll `r`'s gun shape (catGun) meets its own part `part` (selfMeets): its torso, head, legs and upper arms,
 // never a hand or a forearm (the hands on it), with vr_knockdown_gun_collide on.
 [[nodiscard]] bool gunMeets(const RagdollBodies& r, int part);
+// Whether shape `shape` is one of ragdoll `r`'s gun shapes pressed into the level (gunbody easeGunMass: a contact
+// point 0.5 units deep, until it leaves the level): its own body's contacts on it yield then (selfTouches).
+[[nodiscard]] bool gunPressed(const RagdollBodies& r, b3ShapeId shape);
 // Whether ragdoll `r`'s loose piece meets its own part `part` (selfMeets): vr_knockdown_gun_collide's rule (every part
 // but the hands and forearms) for a living one holding it, unless it has gun shapes (an armed humanoid's hidden gun).
 [[nodiscard]] bool looseMeets(const RagdollBodies& r, int part);
