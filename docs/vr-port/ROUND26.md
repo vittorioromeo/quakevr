@@ -27378,3 +27378,13 @@ His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebin
 - Open: the tutorial_keys scenario's hint floats over the wall for vr_scenario_hint_time; vrcalibration's
   `vr_menu_path_check` reports 0 paths in this kit's base (no page was renamed or moved, only two added).
 
+
+## tutbinds2: the world Controller Bindings screen with no gamepad present (branch agent/tutbinds2, 2026-12-06)
+
+- **Bug:** vr_worldui_keys_test failed "the label's click: its action list" (30/1 flat, every run, any map) whenever no gamepad
+  was connected. A keyboard's detection is shown as the generic pad's picture, but `WorldScreenScope` (vr_bindsetup.cpp)
+  compared the raw detection (Keyboard) with the shown model (GenericPad), so it rebuilt the screen at every call. A label's
+  press was lost before its release, and the list never opened. That hits the wall in a controller session forced with no
+  pad (Debug > World Panels: Controller Session), or detected as one when no pad model is detected. tutbinds' 34/0 runs had a
+  pad attached. Fix: the comparison uses the shown model. The test prints the click's state when the list is missing.
+- Tests: vr_worldui_keys_test 34/0 flat x3 (origin/next 7a11459e0 plus the fix, no pad), 7/0 VR mock, flatpad_test 4/0.

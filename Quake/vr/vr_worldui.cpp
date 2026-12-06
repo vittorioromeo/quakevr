@@ -5014,6 +5014,18 @@ void keysTestFrame()
             }
             if (!t.check(bindsetup::worldListRow(r, x, y, command), keysTestName, "the label's click: its action list"))
             {
+                Con_Printf("worldui_keys_test: (no list: key %s, bound '%s', row %d, hit %d on panel %d, mock %.3f %.3f, view %.1f %.1f %.1f %.1f)\n",
+                           Key_KeynumToString(kt.padKey),
+                           kt.padBefore.cStr(),
+                           r,
+                           pm().hit.valid ? 1 : 0,
+                           pm().hit.panel,
+                           st.mock[HAND_MAIN].face.x,
+                           st.mock[HAND_MAIN].face.y,
+                           st.panels[kt.screen].view.x,
+                           st.panels[kt.screen].view.y,
+                           st.panels[kt.screen].view.z,
+                           st.panels[kt.screen].view.w);
                 keysEnd();
                 return;
             }

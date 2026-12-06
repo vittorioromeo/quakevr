@@ -2550,12 +2550,15 @@ public:
         Key_SeatOf(0)->down[K_MOUSE1] = held ? true : false;
         m_mousex                      = x;
         m_mousey                      = y;
-        const Model now               = detect();
+        // (the keyboard's: the generic pad's picture. Compared as shown: a keyboard's detection rebuilt the screen at
+        // every call, a press and its list gone before the release: tutbinds2)
+        const Model detected = detect();
+        const Model now      = detected == Model::Keyboard ? Model::GenericPad : detected;
         if (!worldScreen.built || (!scr().forced && scr().shown != now))
         {
             worldScreen.screen         = Screen{};
             worldScreen.screen.inWorld = true;
-            worldScreen.screen.shown   = now == Model::Keyboard ? Model::GenericPad : now;
+            worldScreen.screen.shown   = now;
             worldScreen.built          = true;
             buildActions();
             buildSlots();
