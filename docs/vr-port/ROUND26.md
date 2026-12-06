@@ -30099,3 +30099,6 @@ pattern above for each per-entity cache):
 - **rv_1** (48/1, deterministic, not flaky): a body slug rolled 29.68 and killed the grunt: T_DamageDeal takes
   ceil(damage), so the check (vr_revolver_test.cpp, s 16) reads ceil(last) >= 30, the exact kill condition.
 - Tests: vr_recoil_test 126/0; rv_1 49/0 x3; scenario_check 6 shards (see the report).
+- Unmasked by the cut (not fixed here): validate's SCNSUM "10 missing": checklist {test:} tags with no scenario file
+  (fight48, split_shadow, vrtesthall, "vr_legs_test stops/dirs": checklist lines of 2026-12-06, the coordinator's file);
+  mp_dm_axe's main weapon once LOST in a batch (its active dm bot; alone it passes: flaky).
