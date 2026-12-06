@@ -27752,6 +27752,54 @@ two-handed front hold instead of the magazine; reload 93/23 and reload_magcollid
 - **Tests:** reload_test.sh 116/0 twice (next: 93/23), magcollide_test.sh 11/0 twice (next: 8/3), both at the batch's 250 Hz; sysweap's own test (vr_systems_test 58, the busy steadying hand) 11/0; the release profile's hand/grab suites pickup_mag_test.sh and twohand/grip_state_test.py PASS (as on next in testclean's run). A third reload run, 51/65, was my own doing (a second copy of the suite started by mistake and stopped: its cases' outputs lost), rerun clean: 116/0.
 - Misc/quakevr/test_flaky.txt: reload and reload_magcollide taken off.
 
+## questcrash: the Quest's crash after ~435 scene loads fixed at its source; the sun volume drawn on the Quest (branch agent/questcrash, 2026-12-06)
+
+- **The crash** (questprof: SIGSEGV in R_TextureAnimation from R_AddBModelPassCalls, the 436th scene of one launch,
+  sword_multi on vrtesthall): the shoulder joins' cache (vr_shoulderjoin.cpp `infos`/`made`: body model -> its
+  "<body>#shoulder" model) was never forgotten. A campaign switch (the AD scenes, campaign_music: COM_ReloadVRGame ->
+  Mod_ResetAll) keeps the body (the same file: vr_modelkeep.cpp) but empties the joins' slot (a made model: not kept;
+  memset, needload, no name). The cache still answered with that slot, so the shoulder's view entity drew whatever the
+  slot held next: nothing while empty (an empty slot reads as a brush model with no textures), then the next new model
+  loaded into it. On the Quest (his settings load other models) a brush model took it; its map's change freed its
+  textures, and the next frame that drew the shoulder read them: the crash. On the PC the slot stayed empty (no crash, no
+  shoulder joins after the first switch: `QVRDIAG` lines in the PC's 463-scene runall, the shoulder between
+  pauldronArm and gadget in the view's entities). Found by a temporary check in R_SortEntities over that runall
+  (an entity whose brush model needs a load), then the neighbours in the entity list.
+- **Fixed**: the joins' cache is a `mem::Cache` forgotten at a game folder change and a model reload
+  (vr_shoulderjoin.cpp `joins`). **Safety net**: R_SortEntities never draws an entity whose model slot is empty (no
+  name) or whose brush model needs a load (VR_EntityModelStale, vr_modelkeep.cpp; a developer line names the first,
+  `vr_model_keep_info` counts them). Other caches that hold made models' pointers (vr_agarmor.cpp's armour/bridge
+  keys, vr_beastarmour.cpp's, vr_rig2.cpp's) have no GameDirChange reset either: not traced tonight; the net keeps an
+  emptied slot from drawing, not a slot already reused by another model (BACKLOG candidate).
+- **Test** `vr_model_slot_test` (vr_modelkeep.cpp, a console command, no number): sword_multi, campaign_music (the
+  switch to Scourge of Armagon), sword_multi again, 72 frames each once placed; every entity the views draw checked
+  (an empty or freed slot; a brush model's used textures and its animation/alternate chains inside the model's own;
+  the shoulder joins drawn with their own model when vr_body_shoulders is on). Without the fix 9/3 (scene 2: 144 draws
+  of the empty slot; scenes 2-3: no shoulder joins: the slot drew something else); with it 12/0.
+- **Light shafts on the Quest**: the sun volume's march ends at the opaque scene, which the PC reads from the scene's
+  distances (half size, from the scene's depth texture). The Quest's eyes draw straight into their swapchain with a
+  depth renderbuffer (stereo::directEye 2): no texture, so the volume never drew. Now a variant of the same program
+  (`ambient sun volume fetch|SUNVOL_FETCH`, gl_shaders.h) reads the depth where the pixel is, in the tile
+  (GL_ARM_shader_framebuffer_fetch_depth_stencil: gl_LastFragDepthARM, no copy, no pass break), and turns it into the
+  distance along the ray with the view's own projection; made only where the driver has the extension
+  (VR_SunVolumeFetchAble), used only when there are no distances. The PC's program and look are unchanged (its text
+  gains #ifdefs only).
+- **questcrash, measured on the headset** (Quest 3, release measurement APK of 64dc2aa with tests, unworn, -unattended, no
+  prox_close; e1m5 beside its strongest sun shaft (vr_amb_shafts_goto sun), dynres off, scale 0.9, motes off; A B B A A
+  B B A blocks of 432 frames, shafts Off / High): `vr_amb_shafts_test` now "volume drawn 16" (was 0) and 31/3: the two
+  sun-volume failures gone; left: the motes' cubes check (the same on next and the PC) and two Quest-only CPU timings
+  (the build 294 ms over 250, the bake 292 ms over 200: a 242x256x156 volume of 12-unit cells, 9.2 MB). GPU med 5.82 ->
+  11.97 ms (**+6.15**, p90 +4.18), CPU busy ~0, draws 123 -> 128. The depth read itself is free (in the tile); the cost
+  is the march: 32 samples a pixel (vr_amb_shafts_steps) of a 9.2 MB 3D texture over both full eyes. So the row stays
+  Off on the Quest (as shipped; his Quest cfg has no vr_amb_shafts line). Cheaper next steps (not done: each needs an
+  APK and a run): a Quest default for vr_amb_shafts_vol_cell of 16-24 (8-27x fewer cells: the texture's cache misses
+  and the 292 ms bake), 8-12 steps on the fetch path (the cost about linear in them), or the march at half resolution.
+  `vr_model_slot_test` on the headset: 12/0. Files: F:/QVR-Work/questcrash/ (run_shafts1.logcat, shafts1_parse.txt,
+  the crash report); scripts in the worktree's scratch/qc/ (not committed).
+- **questcrash, the headset afterwards**: origin/next aaf1966's plain release APK back (as questprof left it, md5
+  4c7d22cd); his 461 saves/configs md5-equal, the run's qp.cfg parked in /data/local/tmp/qp_parked/; no setting changed,
+  no prox_close; battery 53% -> 56% on USB over the run. The lock held by hand (quest_lock.sh refuses while
+  VirtualDesktop is the asleep headset's last app: questprof's way), released afterwards.
 ## startupcache: the GL program binary cache on for the PC (branch agent/startupcache, 2026-12-06)
 
 The 1.2.0 to-do's start-up item (Intel: ~100 s of shader compiles at every start). The program cache (`vr_program_cache`,
@@ -27914,3 +27962,60 @@ and 5), origin/next 99d0412f4 against the branch merged on it, same run (scratch
   scratch/le_strip_next_keep1.png, le_strip_m1_keep1.png, le_strip_m1_keep0.png (alike; the step is a frame or two).
 - Armed monsters' arms (vr_agarms.cpp) have their own solver, seeded from last frame's elbow: not touched.
 - Files: Quake/vr/vr_avatar.cpp, vr_flatsight.cpp, vr_cvars.inc (+ cvars/vr_cvars_body.hpp), vr_menu_rows.inc, vr_menu_debug.inc.
+
+## perf2: PC hitches named and two fixed: teleporter views and the gadget font made at the load; a ragdoll's overlap checks in one pass (branch agent/perf2, 2026-12-06)
+
+Follows pcprof (above). Tracy captures (release-tracy, `tracy-capture` + `tracy-csvexport -u`, fast mode, 600-frame
+window) of mp_bots8, ragdolls_pile20 and fight_ad_tears; the long frames listed with the zones inside them. All numbers
+were taken while a release test batch ran in tree dagger (9 games): CPU times are noisy and high, the hitches' sources
+are not. Raw captures and lists: `F:/QVR-Work/perf2/tracy/<label>/` (hitches.txt; bots8_a/b, rag_a..d, tears_a/b).
+Driver scripts (scratch, not committed): perf2_tracy.sh <scenario> <label> (capture + list), perf2_hitches.py <dir>
+<zone> <min ms> <min child ms> <after s> (a zone's long instances and what ran inside them; names with commas handled).
+
+**1. mp_bots8's 47-613 ms frame: the first view through a teleporter.** The frame's "portal" zone was 609 ms, all of
+it making the views' targets (the scene set and the depth arrays at the eye's 2048²) and the first copy into the array:
+the driver's allocation, so how long depends on what else holds the GPU (pcprof's 47/234/462). Now the load's prewarm
+("teleporter views", stereo::preparePortals, on a map with gates and vr_portals on) asks for them: in VR made at the next
+eye frame (the eyes' allocated size is known only there), flat-screen at once at the window's size; every depth
+vr_portals_recursion draws, each array's layers cleared once so the memory is committed then. Developer 1 prints "VR:
+teleporter views' targets (depth N) made: WxH, L layers" (2048x2048 4/2/1 layers in the mock; flat 960x540): once.
+mp_bots8 (Tracy builds) avg 3.59 -> 3.10, p99 8.32 -> 5.12, worst 613.7 -> 20.3 ms; release after: 3.51 / 6.53 / 15.6.
+VRAM: the three arrays (4+2+1 layers of the eye) are held from the load on gate maps instead of from the first gate
+seen (deeper ones were made at the first nested sighting before).
+
+**2. ragdolls_pile20's spike.** vr_ragdoll_per_frame (4) already spreads the rigs; the spike was (a) each rig 1.1-3.0 ms,
+1.7-2.7 of it in createRagdollOverlaps: ragdollIn ran every part's Box3D overlap queries again for each other ragdoll
+(19 passes for the 20th). corpsesIn runs them once and the pairs come from its list (same pairs, same order; ragdollIn
+kept for pruneRagdollsInside): a rig 0.4-0.9 ms, overlaps 0.2. (b) "gadget hologram" 17-23 ms at its first message (the
+kills): the Gadget surface's restyled font atlases (plain and brightened) built then (also mp_bots8's 16-22 ms frames).
+The prewarm makes them ("gadget font", fontstyle::prepareGadget). Pile (Tracy) avg 7.94 -> 7.08, p99 12.5 -> 13.0
+(noise), worst 46.6 -> 25.7 ms; what is left in the worst frames is the kill frame's QuakeC (11 ms here: 20 T_Damage
+deaths) and this busy machine's waits. The window's end counts (bodies 525, awake 355, contacts 761, ragdolls 16) are
+the same before and after. Not met as asked: "< 5 ms" for the rigs alone is met (4 x 0.4-0.9), the frame is not.
+
+**3. Grass bend-map splat on the job pool: not done** (budget). Design for it: split the texture's rows into bands of
+whole tiles (TILE rows); each band's job runs every live shape in order over its own rows only (combine's per-texel
+order unchanged, so the same float sums), with its own FrameTexel list (frameSlot holds the band-local index + 1: each
+texel's row belongs to one band, so no races), then finalize per band (writeTexel touches only its rows' texels and its
+tile rows' dirty bytes; writtenTexels summed per band). resolve's skipping and the uploads stay serial. Expected: the
+splat + finalize (~1.0 of 1.1 ms in combat_48) / cores, ~-0.7..-0.8 ms there; a size threshold (live shapes' texels)
+keeps small frames on the caller.
+
+**4. fight_ad_tears' 40 ms hitch: the moss streaming at the tour's teleports.** New Tracy scopes "vr moss frame",
+"moss stream", "moss update", "text3d shadows". The window's long frames are "moss stream": 7.7 and 8.2 ms at the
+tour's setpos jumps, then 1.6-1.9 ms a frame while the rest come in (44.7 ms at the first place, in the warm-up):
+stream() grows every chunk within STREAM_NOW (384 units) of the new place at once whatever vr_moss_budget (1 ms) says,
+and one chunk is 1.6-8 ms. Not fixed (it changes what is seen for a few frames after a teleport, his call): either (a)
+grow at once only the view's own chunk and its neighbours inside ~CHUNK, the rest under the budget (pop-in for a few
+frames after a teleport, under its flash), or (b) grow the at-once chunks on the job pool (growChunk is per chunk,
+reads only the faces, hashes and the BSP; its shared scratch state.growFace and the stats would go per job): same
+strands, ~-6 ms at a jump on 8+ cores. Grass's streamChunks has the same at-once rule (not measured here).
+
+**Also seen** (not fixed): fight_ad_tears' warm-up has a 1.1 s server frame at ~14 s in "SV physics frame end", inside
+a job-pool parallel loop (many chunks of 100-560 ms; set-up time, not the window: worth one look with the posting site);
+mp_bots8 "model metadata and file" 10.8 ms mid-game (a model loaded on first use).
+
+Tests (merged tree): stereo_targets 12/0, vr_portals_selfview 11/0, teleporter_edges clip/cull/recursion as expected,
+ragdoll_test pile as expected (pelvis rows), vr_fontstyle_test 98/0. vr_message_test is not in a release build.
+Files: Quake/vr/vr_stereo.cpp/.hpp, vr_portals.cpp/.hpp, vr_main.cpp (prewarm steps), vr_box3d_ragdoll.cpp,
+vr_fontstyle.cpp/.hpp, vr_gadget.cpp, vr_gadget_holo.inc, vr_amb_moss.cpp, vr_text3d.cpp.

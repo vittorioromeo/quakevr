@@ -746,6 +746,8 @@ static void R_SortEntities (void)
 		entity_t *ent = cl_visedicts[i];
 		if (!ent->model || ent->alpha == ENTALPHA_ZERO)
 			continue;
+		if (VR_EntityModelStale (ent)) // QVR: an emptied model slot (a campaign switch) or a brush model freed with its map is not drawn (questcrash)
+			continue;
 		if (ent->model->type == mod_brush && R_CullModelForEntity (ent) && !R_BModelPortalSplit (ent)) // QVR: (its half through a teleporter)
 			continue;
 		cl_visedicts[j++] = ent;

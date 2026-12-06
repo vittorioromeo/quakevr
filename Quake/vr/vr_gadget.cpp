@@ -44,6 +44,7 @@
 #include "strl_fn.h"             // (its .inc files)
 #include "vr_engine_console.hpp" // (its .inc files)
 #include "q_limits.h"
+#include "vr_tracy.h" // (vr_gadget_holo.inc: the hologram's Tracy scopes)
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"

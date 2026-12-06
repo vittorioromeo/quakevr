@@ -586,6 +586,20 @@ int maxDepth()
     return enabled() ? 1 + za::clamp(static_cast<int>(vr_portals_recursion.value), 0, kMaxDepth - 1) : 1;
 }
 
+int mapGates()
+{
+    if (!enabled() || vr_portals.value <= 0.f || !sv.active || sv.state != ss_active || !cl.worldmodel ||
+        cl.worldmodel != sv.worldmodel)
+    {
+        return 0;
+    }
+    if (!current())
+    {
+        build();
+    }
+    return static_cast<int>(sides.size());
+}
+
 void update(const float* origin, const float* angles, int depth)
 {
     depth     = za::clamp(depth, 0, kMaxDepth);

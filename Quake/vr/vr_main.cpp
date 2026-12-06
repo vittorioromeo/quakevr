@@ -2392,12 +2392,14 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"explosion debris", explosiondebris::prepare},
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
-    {"rope shadows", ropeshadow::warm},         // (their depth program, when Rope Shadows is on)
-    {"cords", gfx::prepareTube},                // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
-    {"smooth rigs", animsmooth::prepare},       // 6-27 ms a monster kind's first smooth draw
-    {"env cube world", envmap::prepare},        // 2-12 ms the first frame
-    {"gun anchors", view::prepareWorldWeapons}, // ~10 ms the first gun lying near
-    {"skin masks", VR_PrewarmSkinMasks},        // 17-75 ms the first frame (your hands' glove paint read again)
+    {"rope shadows", ropeshadow::warm},           // (their depth program, when Rope Shadows is on)
+    {"cords", gfx::prepareTube},                  // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
+    {"smooth rigs", animsmooth::prepare},         // 6-27 ms a monster kind's first smooth draw
+    {"env cube world", envmap::prepare},          // 2-12 ms the first frame
+    {"gun anchors", view::prepareWorldWeapons},   // ~10 ms the first gun lying near
+    {"skin masks", VR_PrewarmSkinMasks},          // 17-75 ms the first frame (your hands' glove paint read again)
+    {"teleporter views", stereo::preparePortals}, // 47-613 ms the first gate seen (perf2, Tracy mp_bots8)
+    {"gadget font", fontstyle::prepareGadget},    // 17-22 ms the hologram's first message (perf2)
 };
 } // namespace
 
@@ -3745,6 +3747,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
     qvr::ambshafts::testFrame();    // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
+    qvr::modelkeep::testFrame();    // vr_model_slot_test's steps (vr_modelkeep.cpp)
     qvr::grass::testFrame();        // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
     qvr::ambfx::testFrame();        // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
     qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
