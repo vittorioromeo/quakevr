@@ -49,6 +49,7 @@ extern cvar_t vr_permdecal_density;
 extern cvar_t vr_permdecal_show;
 extern cvar_t vr_permdecal_atlas;
 extern cvar_t vr_permdecal_atlas_max;
+extern cvar_t vr_permdecal_table_ring;
 extern cvar_t vr_permdecal_bake_max;
 extern cvar_t vr_projinherit_test;
 extern cvar_t vr_projectile_lights;
