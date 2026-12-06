@@ -513,6 +513,7 @@ struct Shape
     za::Vector<glm::vec3> pos, nor;      // world: the vertices and their normals (the posed triangles', area-weighted)
     bool                  hasNor{false}; // `nor` made for this key (Drawn::deferNormals: only once needed)
     glm::vec3             lo{0.f}, hi{0.f}; // `pos`'s box
+    bool                  boxOnly{false};   // (hitbox9) `pos` not made for this key: lo, hi its sure box (serverBox)
 };
 [[nodiscard]] za::SizeT heldBytes(const Shape& x) // (vr_mem.hpp)
 {
@@ -573,20 +574,58 @@ void shapeOf(edict_t* ent, Drawn& d)
     }
     Shape& s = all[static_cast<za::SizeT>(num)];
     const ShapeKey key{d.mesh, poseNow(), host_framecount, d.pose0, d.pose1, d.pose2, d.blend, d.span0, d.span1, d.A, d.b};
-    if (!(s.key == key))
+    animsmooth::ServerLerp l;
+    l.pose0          = d.pose0;
+    l.pose1          = d.pose1;
+    l.pose2          = d.pose2;
+    l.blend          = d.blend;
+    l.span0          = d.span0;
+    l.span1          = d.span1;
+    const bool fresh = !(s.key == key);
+    if (fresh)
+    {
+        s.key     = key;
+        s.boxOnly = false;
+    }
+    // (hitbox9) A segment's test (lazyShape): the shape's sure box first, in the world (its centre moved, its half
+    // sizes through |A|); the vertices only once a test meets it (shapeMade)
+    if (fresh && d.lazyShape)
+    {
+        QVR_TRACY_SCOPE(zoneSureBox, "hit model: sure box");
+        const double t0 = Sys_DoubleTime();
+        glm::vec3    lo, hi;
+        if (animsmooth::serverBox(const_cast<qmodel_t*>(modelOf(ent)), l, lo, hi))
+        {
+            const glm::vec3 c = (lo + hi) * 0.5f, e = (hi - lo) * 0.5f;
+            const glm::vec3 wc = d.A * c + d.b;
+            glm::vec3       we{0.f};
+            for (int col = 0; col < 3; col++)
+            {
+                we += glm::abs(d.A[col]) * e[col];
+            }
+            s.lo      = wc - we;
+            s.hi      = wc + we;
+            s.boxOnly = true;
+            s.drawn   = true;
+            s.hasNor  = false;
+        }
+        stats.bounds++;
+        stats.boundNs += (Sys_DoubleTime() - t0) * 1e9;
+    }
+    if (s.boxOnly && d.lazyShape)
+    {
+        d.shapePending = true;
+        d.shapeLo      = s.lo;
+        d.shapeHi      = s.hi;
+        return;
+    }
+    if (fresh || s.boxOnly)
     {
         QVR_TRACY_SCOPE(zoneShape, "hit model: drawn shape");
-        const double t0    = Sys_DoubleTime();
-        s.key              = key;
+        const double    t0 = Sys_DoubleTime();
         const za::SizeT nv = static_cast<za::SizeT>(d.mesh->numverts);
+        s.boxOnly          = false;
         s.pos.resize(nv);
-        animsmooth::ServerLerp l;
-        l.pose0  = d.pose0;
-        l.pose1  = d.pose1;
-        l.pose2  = d.pose2;
-        l.blend  = d.blend;
-        l.span0  = d.span0;
-        l.span1  = d.span1;
         s.drawn  = animsmooth::serverPoints(const_cast<qmodel_t*>(modelOf(ent)), l, s.pos.data(), d.mesh->numverts);
         s.hasNor = false;
         if (s.drawn)
@@ -639,6 +678,14 @@ void shapeNormals(Drawn& d)
         shapeNormalsMade(s, *d.mesh);
     }
     d.skinnedN = s.nor.data();
+}
+
+// (hitbox9) A pending drawn shape (Drawn::shapePending: its sure box met) made now: its vertices, as shapeOf makes them.
+void shapeMade(edict_t* ent, Drawn& d)
+{
+    d.shapePending = false;
+    d.lazyShape    = false;
+    shapeOf(ent, d);
 }
 
 // (deepquest2) Whether segment a + dir t (t in 0..maxT) misses a drawn shape's vertices' box grown by more than
@@ -1272,38 +1319,73 @@ bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius,
 {
     Drawn d;
     d.deferNormals = vr_debug_hits.value == 0.f; // (deepquest2: the debug view draws what it tested)
+    d.lazyShape    = d.deferNormals && boxCheckMode != 2 && boxCheckMode != 3; // (hitbox9)
     if (!drawnOf(ent, d))
     {
         return false;
     }
     const auto t0 = za::Clock::nowNanoseconds();
     stats.narrow++;
-    const glm::vec3 dir = b - a;
+    const glm::vec3 dir   = b - a;
+    const float     reach = za::min(maxT, 1.f);
     Found           f;
-    bool            crossed = false;
-    // (deepquest2) A drawn shape's box missed: no normals, no refit, no crossing (vr_hitmodel_boxcheck: 1 also tests it
-    // the whole way and counts a differing answer, 2 never skips)
-    const bool skip = boxCheckMode != 2 && d.shaped && !d.skinnedN && shapeBoxMissed(d, a, dir, radius, za::min(maxT, 1.f));
-    if (!skip || boxCheckMode == 1)
+    bool            crossed = false, in = false;
+    // (hitbox9) A drawn shape's sure box (animsmooth::serverBox: it holds every vertex) missed: its box below is missed
+    // too (it lies within the sure one, and shapeBoxMissed's growth only grows with the box), so the answer is that
+    // skip's, a miss, with no vertices made at all (vr_hitmodel_boxcheck 1 makes them anyway: every vertex inside the
+    // sure box, and the whole test's answer, counted)
+    const bool sureSkip = d.shapePending && shapeBoxMissed(d, a, dir, radius, reach);
+    if (d.shapePending && (!sureSkip || boxCheckMode == 1))
     {
-        shapeNormals(d);
-        crossed = firstCrossing(d, a, dir, radius, za::min(maxT, 1.f), f);
-    }
-    if (skip)
-    {
-        stats.boxSkips++;
-        if (boxCheckMode == 1)
+        const glm::vec3 lo = d.shapeLo, hi = d.shapeHi;
+        shapeMade(ent, d);
+        if (sureSkip)
         {
-            stats.boxChecked++;
-            stats.boxDiffered += crossed || inside(d, a, dir, radius) ? 1 : 0;
-            crossed = false;
+            stats.boundChecked++;
+            for (int i = 0; d.shaped && i < d.mesh->numverts; i++)
+            {
+                const glm::vec3 p = d.skinned[i];
+                stats.boundOutside += p.x < lo.x || p.y < lo.y || p.z < lo.z || p.x > hi.x || p.y > hi.y || p.z > hi.z ? 1 : 0;
+            }
+            stats.boundOutside += d.shaped ? 0 : 1; // (no shape after all: the box promised one)
         }
     }
-    // Started inside: its first crossing is on the way out, or it has none and a ray onwards leaves the model. A first
-    // crossing on the way out from a start outside the model's bounds is not that: the line came in through a seam or
-    // the grown mesh's folds (a knight's head from 70-300 units, 2026-11-09: a shot's or the flat crosshair's line read
-    // as starting inside him, its point at its own start), and it meets the model there, from behind.
-    const bool in  = crossed ? !f.front && withinBounds(d, a, radius) : inside(d, a, dir, radius);
+    stats.boundSkips += sureSkip ? 1 : 0;
+    if (!d.shapePending)
+    {
+        // (deepquest2) A drawn shape's box missed: no normals, no refit, no crossing (vr_hitmodel_boxcheck: 1 also
+        // tests it the whole way and counts a differing answer, 2 never skips)
+        const bool skip = boxCheckMode != 2 && d.shaped && !d.skinnedN && shapeBoxMissed(d, a, dir, radius, reach);
+        if (!skip || boxCheckMode == 1)
+        {
+            shapeNormals(d);
+            crossed = firstCrossing(d, a, dir, radius, reach, f);
+        }
+        if (sureSkip)
+        {
+            stats.boundDiffered += crossed || inside(d, a, dir, radius) ? 1 : 0;
+        }
+        if (skip)
+        {
+            stats.boxSkips++;
+            if (boxCheckMode == 1)
+            {
+                stats.boxChecked++;
+                stats.boxDiffered += crossed || inside(d, a, dir, radius) ? 1 : 0;
+                crossed = false;
+            }
+        }
+        // Started inside: its first crossing is on the way out, or it has none and a ray onwards leaves the model. A
+        // first crossing on the way out from a start outside the model's bounds is not that: the line came in through a
+        // seam or the grown mesh's folds (a knight's head from 70-300 units, 2026-11-09: a shot's or the flat
+        // crosshair's line read as starting inside him, its point at its own start), and it meets the model there, from
+        // behind.
+        in = crossed ? !f.front && withinBounds(d, a, radius) : inside(d, a, dir, radius);
+        if (sureSkip)
+        {
+            crossed = in = false; // (the skip's answer: checked above)
+        }
+    }
     const bool hit = crossed || in;
     out            = Hit{};
     if (in)
