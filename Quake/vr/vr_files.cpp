@@ -29,6 +29,7 @@
     #include "q_windows.h"
     #include <io.h>
 #else
+    #include <fcntl.h>
     #include <sys/statvfs.h>
     #include <unistd.h>
 #endif
@@ -247,6 +248,35 @@ za::I64 lastWriteTime(const char* path)
     #else
     return static_cast<za::I64>(st.st_mtim.tv_sec) * 1000000000 + st.st_mtim.tv_nsec;
     #endif
+#endif
+}
+
+bool setLastWriteTime(const char* path, za::I64 stamp)
+{
+#ifdef _WIN32
+    wchar_t w[MAX_PATH];
+    if (!wide(path, w))
+    {
+        return false;
+    }
+    const HANDLE h = CreateFileW(w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (h == INVALID_HANDLE_VALUE)
+    {
+        return false;
+    }
+    FILETIME t;
+    t.dwLowDateTime  = static_cast<DWORD>(static_cast<za::U64>(stamp) & 0xffffffffu);
+    t.dwHighDateTime = static_cast<DWORD>(static_cast<za::U64>(stamp) >> 32);
+    const bool ok    = SetFileTime(h, nullptr, nullptr, &t) != 0;
+    CloseHandle(h);
+    return ok;
+#else
+    struct timespec times[2];
+    times[0].tv_sec  = 0;
+    times[0].tv_nsec = UTIME_OMIT; // (the access time kept)
+    times[1].tv_sec  = static_cast<time_t>(stamp / 1000000000);
+    times[1].tv_nsec = static_cast<long>(stamp % 1000000000);
+    return utimensat(AT_FDCWD, path, times, 0) == 0;
 #endif
 }
 

@@ -664,7 +664,10 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
     // No distances (the Quest's eyes, drawn straight into their swapchain with a depth renderbuffer): the variant that
     // reads the scene's depth where the pixel is, in the tile (questcrash), if the driver has it.
     const GLuint program = distances ? glprogs.amb_sunvol : glprogs.amb_sunvol_fetch;
-    if (baked.texels.empty() || !program)
+    // The march's box in the texture's 0..1 (questdefaults, his call 2026-12-07): the lit cells' (vr_amb_shafts_clip
+    // 1), or the whole volume's (0, as before); no light anywhere in it: nothing bound or drawn (gemrev4 4.3).
+    const bool clip = vr_amb_shafts_clip.value != 0.f;
+    if (baked.texels.empty() || !program || (clip && baked.litLo.x > baked.litHi.x))
     {
         return false;
     }
@@ -688,15 +691,8 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
     }
     // Dust drifting through the light (Dust Noise, shaftsold): the shafts' 3D value noise, on the volume's samples.
     GL_Uniform4fFunc(6, za::clamp(noise, 0.f, 1.f), za::max(0.f, drift), clock, 0.f);
-    // The march's box in the texture's 0..1 (questdefaults, his call 2026-12-07): the lit cells' (vr_amb_shafts_clip
-    // 1), or the whole volume's (0, as before).
-    const bool      clip = vr_amb_shafts_clip.value != 0.f;
-    const glm::vec3 lo   = clip ? baked.litLo : glm::vec3{0.f};
-    const glm::vec3 hi   = clip ? baked.litHi : glm::vec3{1.f};
-    if (clip && baked.litLo.x > baked.litHi.x)
-    {
-        return false; // (no light anywhere in it: no pixel would get any)
-    }
+    const glm::vec3 lo = clip ? baked.litLo : glm::vec3{0.f};
+    const glm::vec3 hi = clip ? baked.litHi : glm::vec3{1.f};
     GL_Uniform4fFunc(7, lo.x, lo.y, lo.z, 0.f);
     GL_Uniform4fFunc(8, hi.x, hi.y, hi.z, 0.f);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));

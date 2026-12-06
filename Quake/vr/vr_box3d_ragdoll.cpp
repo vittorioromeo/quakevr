@@ -3453,6 +3453,7 @@ void writeRagdoll(edict_t* ent, Slot& s)
         lo               = glm::min(lo, world->toU(box.lowerBound));
         hi               = glm::max(hi, world->toU(box.upperBound));
     }
+    holdWeldPoses(r, rot.data(), pos.data()); // (corpsegun: a gun hand's welded wrist drawn as welded)
     glm::quat frameRot;
     glm::vec3 framePos;
     ragdoll::bonePose(rig, ragdoll::poseOfFrame(r.rig->model, static_cast<int>(ent->v.frame)), 0, frameRot, framePos);

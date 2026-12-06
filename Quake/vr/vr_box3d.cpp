@@ -710,7 +710,7 @@ void buildWorld()
         body.type            = b3_staticBody;
         body.userData        = userOf(0);
         const b3BodyId id    = b3CreateBody(world->id, &body);
-        b3ShapeDef     shape = shapeDef(0, catWorld, catProp | catCorpse);
+        b3ShapeDef     shape = shapeDef(0, catWorld, catProp | catCorpse | catGun); // (catGun: gunLevelMask)
         world->worldShape    = b3CreateMeshShape(id, &shape, world->mesh, b3Vec3_one);
     }
     {
