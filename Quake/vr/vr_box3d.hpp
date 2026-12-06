@@ -548,6 +548,10 @@ bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet)
 // ones, with or without shapes); `drift` the farthest a gun shape's box corner is off the weapon as drawn on its hand
 // from the latest step (hitreact::ragdollWeaponStep; -1 not known). -1: no ragdoll.
 [[nodiscard]] float ragdollGunDepth(int num, int& guns, float& drawn, float& drift);
+// Tests (corpsegun, vr_agrunt_test 281): how deep (units) the gun shapes of edict `num`'s ragdoll (`guns` how many) lie
+// in the level's solid (the world's BSP) now, the deepest of points through each box; `drawn` the same for the weapons
+// its hands hold as the server has them. -1: no ragdoll.
+[[nodiscard]] float ragdollGunLevelDepth(int num, int& guns, float& drawn);
 // Tests (corpsegrip, vr_agrunt_test 280): how far (units) world point `at` is from weapon entity `num`'s model box (its
 // bounds as placed; 0 inside). -1: no such weapon.
 [[nodiscard]] float weaponGap(int num, const glm::vec3& at);

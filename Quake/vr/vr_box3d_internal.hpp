@@ -139,10 +139,13 @@ constexpr za::U64 propMask  = catWorld | catMover | catActor | catPlayer | catPr
 // with one makes no sound, touch or impact (chunkPair).
 constexpr za::U64 catChunk  = 4096;
 constexpr za::U64 chunkMask = catWorld | catMover | catActor | catPlayer | catProp | catFixture | catCorpse;
-// A living ragdoll's held weapon (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a shape on its hand's part that
-// meets only its own body's other parts (gunMeets; catCorpse its mask, catGun in its parts'), never the level, props or
-// queries. (8192 is vr_box3d_flail.cpp's catFlail.)
-constexpr za::U64 catGun = 16384;
+// A ragdoll's held weapon (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp: a knocked-down one's, or a dead one's while
+// its dead hand holds it): a shape on its hand's part that meets its own body's other parts (gunMeets; catCorpse its
+// mask, catGun in its parts') and the level, its doors and lifts (gunLevelMask; corpsegun, his note 2026-12-07: "I
+// sometimes see an active ragdoll's gun penetrating the nearby ground/Wall"), never props, other bodies or queries.
+// (8192 is vr_box3d_flail.cpp's catFlail.)
+constexpr za::U64 catGun       = 16384;
+constexpr za::U64 gunLevelMask = catWorld | catMover;
 
 enum class Kind : za::U8
 {
@@ -318,12 +321,27 @@ struct RagdollBodies
     glm::vec3   packHalf{0.f};
     // An armed humanoid's held weapons, knocked down or staggering (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a
     // box shape each on the hand that holds it (side 0 its main weapon, 1 its left one), its place in that part's body
-    // and its half sizes (metres), until it is dropped, taken, or the body dies.
+    // and its half sizes (metres), its density (vr_knockdown_gun_weight: its mass over its box's volume), until it is
+    // dropped, taken, or its dead hand lets go of it.
     za::Array<b3ShapeId, 2>   gun{b3_nullShapeId, b3_nullShapeId};
     za::Array<int, 2>         gunPart{-1, -1};
     za::Array<b3Transform, 2> gunLocal{};
     za::Array<glm::vec3, 2>   gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
-    za::Array<int, 2>         gunProp{0, 0}; // (the weapon's edict)
+    za::Array<float, 2>       gunDensity{0.f, 0.f};
+    za::Array<float, 2>       gunShare{0.f, 0.f};     // (the share of that density it has now: gunbody easeGunMass)
+    za::Array<float, 2>       gunUntouched{0.f, 0.f}; // (s since its shape last touched the level)
+    // (corpsegun6: whether it meets the level (gunLevelMask) with its mass, wrist weld and the hand's safety factor:
+    // a corpse's, and a living ragdoll's with vr_knockdown_gun_level 2; else next's weightless shape on its own body)
+    za::Array<bool, 2> gunLevel{false, false};
+    // ... and its hand welded (its wrist) while it carries it (corpsegun: the hand as drawn, its skin over the hand and
+    // the forearm, then moves with the gun's part: the gun shape on it stays in the drawn hand): each weld, the bone
+    // whose own joint it holds (-1 none) and which of that joint's limits were on (gunbody ownLimits' bits)
+    static constexpr int                                gunWeldsPerHand = 2;
+    za::Array<za::Array<b3JointId, gunWeldsPerHand>, 2> gunWeld{
+        {{b3_nullJointId, b3_nullJointId}, {b3_nullJointId, b3_nullJointId}}};
+    za::Array<za::Array<int, gunWeldsPerHand>, 2>    gunWeldBone{{{-1, -1}, {-1, -1}}};
+    za::Array<za::Array<za::U8, gunWeldsPerHand>, 2> gunLimitsWas{};
+    za::Array<int, 2>                                gunProp{0, 0}; // (the weapon's edict)
     // Blades stuck in it (vr_embed_blade_collide; vr_box3d_bladebody.cpp): a capsule each on the part it is in, from
     // where it went in to its hilt (metres, in that part's body), meeting the level only, until it comes out.
     static constexpr int                    maxBlades = 4;
@@ -1672,6 +1690,10 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent);
 // ... and refitted to the weapons as drawn on their hands (hitreact::ragdollWeaponStep) after each step's publish, when
 // one drifts off it (the hand's vertices blend over its forearm and fingers: not rigid on its part).
 void fitRagdollGuns(RagdollBodies& r, edict_t* ent, const Slot& s);
+// A gun hand's welded parts' poses (`rot`, `pos`: its parts' as read after a step, units) put where their welds hold
+// them, as published (corpsegun): the welds are soft, and under a heavy gun's load (a rocket launcher on the floor) the
+// wrist still gave 3-7 degrees, the drawn hand 1-5 units off the shape; drawn, the hand is rigid on the gun's part.
+void holdWeldPoses(const RagdollBodies& r, glm::quat* rot, glm::vec3* pos);
 // The stuck blades' shapes (vr_box3d_bladebody.cpp): none as a ragdoll is made (the server's frame adds them,
 // box3d::ragdollBlade); each step's write takes off those whose blade came out, went or whose part was cut off.
 void createRagdollBlades(RagdollBodies& r);
@@ -1687,6 +1709,9 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // Whether ragdoll `r`'s gun shape (catGun) meets its own part `part` (selfMeets): its torso, head, legs and upper arms,
 // never a hand or a forearm (the hands on it), with vr_knockdown_gun_collide on.
 [[nodiscard]] bool gunMeets(const RagdollBodies& r, int part);
+// Whether shape `shape` is one of ragdoll `r`'s gun shapes pressed into the level (gunbody easeGunMass: a contact
+// point 0.5 units deep, until it leaves the level): its own body's contacts on it yield then (selfTouches).
+[[nodiscard]] bool gunPressed(const RagdollBodies& r, b3ShapeId shape);
 // Whether ragdoll `r`'s loose piece meets its own part `part` (selfMeets): vr_knockdown_gun_collide's rule (every part
 // but the hands and forearms) for a living one holding it, unless it has gun shapes (an armed humanoid's hidden gun).
 [[nodiscard]] bool looseMeets(const RagdollBodies& r, int part);

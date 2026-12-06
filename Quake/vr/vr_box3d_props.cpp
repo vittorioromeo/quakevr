@@ -716,7 +716,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
         }
         case Kind::Mover:
         {
-            const b3ShapeDef def2 = shapeDef(num, catMover, catProp | catCorpse);
+            const b3ShapeDef def2 = shapeDef(num, catMover, catProp | catCorpse | catGun); // (catGun: gunLevelMask)
             for (b3HullData* hull : moverHulls(model))
             {
                 b3CreateHullShape(s.body, &def2, hull);
