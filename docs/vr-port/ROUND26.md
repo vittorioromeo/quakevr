@@ -29238,6 +29238,33 @@ back to corpses only." Fallen back: a living ragdoll's gun behaves exactly as on
   next's at 0: not this branch's), the 51/55-59 family's usual swap, ragdoll_stagger 79/1 (passed on a rerun earlier).
   Strips (test 281 by the wall, modes 0/1/2 stacked): scratch/cg6_strips_m0_m1_m2.png; too far to judge the gun, the
   numbers above are the proof. No slope scene. BACKLOG section 6 has the goal-A entry.
+## gemrev4_sound: Gemini review 4, spatial audio and the server's smooth rows (branch agent/gemrev4_sound, 2026-12-07)
+
+| id | verdict | one line | commit |
+|---|---|---|---|
+| medium 1 | CONFIRMED | `vr_snd_voice_starts_stats` read and zeroed Live's paint counters while the pool's mix (VR_SndPaint, S_MixKick) wrote them: S_MixJoin first | 9e68879c2d |
+| medium 2 | CONFIRMED | releaseAll (spatial audio off, made again, the channels cleared) left `live->deferred` set: VR_SndOwns kept a held channel silent in Quake's mixer; VR_SndStarted left the old sound's wait on a reused slot. Both cleared (ensure's re-make goes through releaseAll) | 9e68879c2d |
+| medium 5 | CONFIRMED | `serverRows` was a Scratch (map change only): after mem::ModelReload (vr_model_reload, the Rig Studio's rig switch, rig2 resetGame) the same qmodel_t gets new smooth data, restMade can repeat, and serverRowsKept could give the old rig's rows to the next serverPoints of that lerp. Now a Cache on MapChange and ModelReload | 0a1613820a |
+| low (packing) | CONFIRMED | serverSettings packed `rebuild + rig * 2` from the raw values (rebuild 2 rig 0 = rebuild 0 rig 1); now each on/off, as serverChoices and serverRowsMade read them | 0a1613820a |
+| low (m.next) | REJECTED | m.next is written only in modelData (a SmoothModel's making), never learnt later (the learnt successor is m.seen, which serverRowsMade does not read), so it cannot change under the same key; a new SmoothModel only comes with ModelReload / GameDirChange, which now release the rows | - |
+
+- **The cap at 0**: with `vr_snd_voice_starts 0` (the default now) the deferred path never runs: every hold is under
+  `budget > 0` (vr_audio.cpp, the paint's start loop), deferNow stays false and each paint zeroes deferred. Medium 2
+  was reachable only with the cap on.
+- **Tests (new)**: `vr_snd_hold_test` (vr_audio_cmds.cpp; -Sound, SDL_AUDIODRIVER=dummy): on a free dynamic channel, a
+  hold silences it in Quake's mixer, every voice let go (VR_SndStopAll: releaseAll) gives it back, a new sound in the
+  slot drops the old wait; the channel's state put back. 3/0. `vr_anim_smooth_server_test [model]`
+  (vr_animsmooth_diag.cpp; default progs/soldier.mdl, poses 0 -> 1 half way): serverBox keeps its rows, the kept
+  rows' points equal a fresh build bit for bit, mem::ModelReload lets them go, the points after it equal. 4/0.
+- Tests: vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_wrap_test 5/0 (`vr_snd_wrap_test 1;vr_waitprint 1200
+  sample counter wrapped;vr_snd_wrap_test 2`); run_baseline --targeted (animsmooth 9/0, the agrunt batch's 123
+  targeted cases all pass, reload_magcollide 11/0, xr_runtime 106/0, teleporter_edges); shot_shape, melee_phase 7/0,
+  throw_spin 1/0, flathit 11/0; vr_embed_test with hitbox9b's start 41 23/0, 47 12/0, 83 14/1 (next's known 14/1:
+  the axe at a grunt's head, hitbox9b). vr_snd_precache_test not run (needs the fight48 scene; the precache path is
+  untouched).
+- Files: vr_audio.cpp (releaseAll, VR_SndStarted, the command), vr_audio_cmds.cpp (voiceStarts_f, holdTest_f),
+  vr_audio_internal.hpp, vr_animsmooth.cpp (serverRows, serverSettings, serverRowsHeld), vr_animsmooth_internal.hpp,
+  vr_animsmooth_diag.cpp (serverTest_f).
 
 ## gemrev4_render: Gemini review (ec905bae8) of the direct eye images, presets, sun volume, binds verified (branch agent/gemrev4_render, 2026-12-07)
 
