@@ -51,8 +51,15 @@ typedef struct
 	int		minlead;	// sample pairs painted ahead of the device at a paint's start, the least (-1: none yet)
 	int		lefttopool;	// S_Update paints left to the pool's mix (snd_mixasync_lead)
 	int		lastkicks;	// kicks at the last S_Update (a mix ran on the pool since: the pool works)
+	// (deepquest4) the worst of them: one mix's time, one join's wait, and a posted mix's time in the pool's queue
+	// before it started (summed and the worst; posttime: when the last one was posted)
+	double		jobmax;
+	double		waitmax;
+	double		queuems;
+	double		queuemax;
+	double		posttime;
 } sndmixstats_t;
-static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0};
+static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0};
 // QVR: snd_mixstats: the joins that found a mix posted, by where (S_MixJoin's __FILE__ and __LINE__)
 typedef struct
 {
