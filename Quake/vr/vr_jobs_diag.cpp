@@ -79,7 +79,20 @@ void sites_f()
     if (!reset)
     {
         Con_Printf("vr_jobs_sites: %d workers, parallelFor %s\n", workers(), parallel() ? "on" : "off");
-        Con_Printf("  %-22s %7s %7s %7s %9s %9s %8s %8s\n", "site", "calls", "split", "items", "chk-call", "chk-help", "avg us", "max us");
+        Con_Printf("  %-22s %7s %7s %7s %9s %9s %8s %8s %8s %8s %8s %9s %7s\n",
+                   "site",
+                   "calls",
+                   "split",
+                   "items",
+                   "chk-call",
+                   "chk-help",
+                   "avg us",
+                   "max us",
+                   "wait us",
+                   "wmax us",
+                   "wake us",
+                   "wait ms",
+                   "c-none");
     }
     for (Site* s = sites(); s; s = s->next)
     {
@@ -92,11 +105,20 @@ void sites_f()
             s->chunksHelpers.storeRelaxed(0u);
             s->nanoseconds.storeRelaxed(0u);
             s->worstNanoseconds.storeRelaxed(0u);
+            s->waitNanoseconds.storeRelaxed(0u);
+            s->worstWaitNanoseconds.storeRelaxed(0u);
+            s->wakeNanoseconds.storeRelaxed(0u);
+            s->woken.storeRelaxed(0u);
+            s->callerNone.storeRelaxed(0u);
             continue;
         }
         const za::SizeT calls = s->calls.loadRelaxed();
+        const za::SizeT split = s->split.loadRelaxed();
+        const za::SizeT woken = s->woken.loadRelaxed();
         const double    per   = calls ? 1.0 / static_cast<double>(calls) : 0.0;
-        Con_Printf("  %-22s %7zu %7zu %7.1f %9zu %9zu %8.1f %8.1f\n",
+        const double    wait  = static_cast<double>(s->waitNanoseconds.loadRelaxed());
+        // (wait: per split call; wake: per call a helper ran in; wait ms: the caller's whole wait since the reset)
+        Con_Printf("  %-22s %7zu %7zu %7.1f %9zu %9zu %8.1f %8.1f %8.1f %8.1f %8.1f %9.2f %7zu\n",
                    s->name,
                    calls,
                    s->split.loadRelaxed(),
@@ -104,7 +126,12 @@ void sites_f()
                    s->chunksCaller.loadRelaxed(),
                    s->chunksHelpers.loadRelaxed(),
                    static_cast<double>(s->nanoseconds.loadRelaxed()) * per / 1e3,
-                   static_cast<double>(s->worstNanoseconds.loadRelaxed()) / 1e3);
+                   static_cast<double>(s->worstNanoseconds.loadRelaxed()) / 1e3,
+                   split ? wait / static_cast<double>(split) / 1e3 : 0.0,
+                   static_cast<double>(s->worstWaitNanoseconds.loadRelaxed()) / 1e3,
+                   woken ? static_cast<double>(s->wakeNanoseconds.loadRelaxed()) / static_cast<double>(woken) / 1e3 : 0.0,
+                   wait / 1e6,
+                   s->callerNone.loadRelaxed());
     }
     if (reset)
     {

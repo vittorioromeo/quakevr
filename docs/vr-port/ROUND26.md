@@ -28537,6 +28537,70 @@ in), his config, unworn, `-unattended`, no prox_close; data in F:/QVR-Work/deepq
 - Headset afterwards: his aaf1966 APK back (md5 4c7d22cd), the synced data restored, 461 saves/configs md5-equal, the
   runs' 86 new files in /data/local/tmp/dq_parked/; battery 92%.
 
+## deepquest2: Quest runs posed as worn by default; the fight's and AD's CPU, hit model, torch lightmap (branch agent/deepquest2, 2026-12-07)
+
+- **Quest method: every `-unattended` run is posed as worn.** VR_Init sets `vr_debug_head_pose 1`,
+  `vr_debug_head_pitch 10` and `vr_debug_hands_front 1` when the game starts with `-unattended` (the Quest's perf and
+  test scripts, xr_runtime_test's unmanned case), so headset numbers are a worn view's (the unworn desk pose costs ~3x
+  the GPU, "deepquest" above). A run's cfg can still set `vr_debug_head_pose 0` for the raw view. Numbers from before
+  this (questprof's GPU columns) are the unworn view: compare only posed with posed. PC runs (run.sh: no `-unattended`,
+  the mock headset) are unchanged; presenceIgnored() names `-unattended` before the head pose, as before.
+- **Hit model: a drawn shape's box missed skips its normals, refit and test** (vr_hitmodel.cpp segment/shapeBoxMissed):
+  the same answers, proven by `vr_hitmodel_boxcheck 1` (Debug > Hit Detection: Check the Box Skips; 0 differed of
+  5746 skips in a 48-monster fight). PC: a drawn shape and its tests 20.3 -> 17.4 us, refits per 432 frames 10531 ->
+  2904. Quest fight48: 39568 of 62299 model tests skipped; what is left is the drawn vertices (serverPoints, 29 us).
+- **Looked at, no same-result fix**: the torch lightmap (the flicker is continuous noise: every frame changes); the
+  first spawn (e1m1 first of a launch, Quest: worldspawn 1.3-1.4 s is model loading: alias models 1053 ms, skins 416,
+  3 md5 models 187, draw lists 203; not QuakeC); P5 left. Proposals in the review's section 7.
+- **deeppc's questions on the Quest**: heat haze in a teleporter view is off at his settings (`vr_heat_haze 0`,
+  `vr_portals 0`); turned on, no driver stall before or after (worst 46 ms before, 25 after). The first frame after
+  e1m1's load 174 -> 85 ms, the `world fonts` prewarm 90 ms in the load. No `nav: job ... waited` on ad_sepulcher or
+  ad_tears. `dispatch and join` is Tracy-only: no Quest number.
+- Full report: qvr-kit/review/perf_1207/deepquest.md section 7. Headset afterwards: his APK (4c7d22cd), data and 461
+  saves/configs as found, lock released.
+## wallpull: a weapon (or an empty hand) pulled back from a wall curves round its shoulder instead of through it (branch agent/wallpull, 2026-12-07)
+
+Follows ladderpose (above): its catch-up can't lower the one elbow jump that is geometric, a wrist passing by the
+shoulder. His rule (2026-12-07): smooth any jump over a short time rather than move several units in one frame.
+- **What it does.** The wall pull's way back runs straight at the hand's shoulder (flatsight's pushBack: hipfire, towards
+  the shoulder, in the wall state up to 3 units past it; flatplay's handOffWall: an empty hand, onto it). Now the hand's
+  path bends round the shoulder, out to the arm's side and down (1:1), so it never comes nearer than
+  `vr_flat_wall_shoulder_keep` (tunable, 0.5 of the arm's reach; 0: straight, as before; Flat tunables "Wall: Keep Off
+  Shoulder") to it. The least distance out of the straight way is a cosine bell over the way (the keep at the shoulder,
+  none 1.25 keeps ahead of it), so the hand eases out from the pull's start (about 1.3 units out per unit back at most);
+  a hand starting nearer than 1.25 keeps takes as much less a keep (unpulled, nothing moves). A free hand pinned on the
+  gun keeps off its own shoulder too (the gun moves whole, by the more of the two). Sighted, none (the way is the sight's
+  ray): it fades with the sight's share. A way passing the shoulder on its far side (along a wall, the slide's way is the
+  wall's normal) bends less as it passes further off, none a keep off (taken as below it, a first version jumped 0 ->
+  14.6 units in a frame turning along a wall: flatwall's "no step" check caught it).
+- **Numbers** (scratch wp_measure.sh / wp_over.py over `vr_debug_arm 5` armstep logs; "over": frames whose elbow step
+  is over both 3 units and the wrist's own step; "nearest": the drawn wrist's least distance to its shoulder, of the
+  drawn arm's 16.3):
+
+| | before: most (wrist) / over / nearest | after |
+|---|---|---|
+| climbhands vrtesthall, gun hand | 7.96 (4.35) / 3 / 4.0 (0.25) | 3.31 (3.60) / 0 / 7.6 (0.47) |
+| climbhands vrtesthall, off hand | 6.76 (9.90) / 1 / 4.4 (0.27) | 5.80 (15.27) / 0 / 6.9 (0.42) |
+| vrtutorial ladder (flatladder), off | 7.08 (8.89) / 5 / 3.8 (0.23) | 7.08 (8.90) / 4 / 8.9 (0.55) |
+| vrtutorial ladder, main | 6.85 (8.74) / 1 / 4.1 (0.25) | 6.85 (8.74) / 0 / 8.2 (0.50) |
+
+  The tutorial's near pass was both empty hands pushed back off the wall at the ladder's top (handOffWall: 3.2 units off
+  the shoulders, the elbows 5 units in a frame); gone. Its 4 frames left are rung-to-rung reaches at 11-16 units from
+  the shoulder (ladder share 1, excess over the wrist 0.1-0.8), as before: not this cause (ladderpose judged that path fine).
+- `vr_debug_arm 5` also prints `wallpull <hand>: back raise bend tilt wall` while a weapon is pulled back.
+- Frame strips (climbhands' take, frames ~235-242, chase camera): scratch/wp_strip_off.png (keep 0) and wp_strip_on.png
+  (the launcher comes back at the right of the body instead of in front of the face).
+- **Tests** (branch; "keep 0" is the same build with the tunable's default 0, which is origin/next's path exactly):
+  climbhands vrtesthall 9/0; climbhands_test.sh 5/1 (the known vrropes spear case 3); flatladder_test.sh 6/1 (the known
+  vrtutorial case 4 timeout; a first run also had the VR lookout rope's known flake, 5/2); flatwall 16/1 (known: tilted
+  shots) on both; flatads 12/1 (known: fov) on both, every number the same; bodytrack_elbow 7/0; vr_rope_flat_test slide
+  9/0. flatwall's numbers against keep 0: the gun's depth in the wall at the sweep's worst places 13.2 -> 2.2 cm and
+  10.5 -> 5.2 cm; turning along the wall the biggest drawn step 0.33 -> 0.48 units (limit 1); the sighted walk-in's
+  worst shot read 0.1058 -> 0.1143 deg (one read of 170, the same frame; the mean 0.0021 -> 0.0022; the check's 0.1
+  fails on both).
+- Files: Quake/vr/vr_flatsight.cpp (pushBack, shoulderKeep / bendWay / shoulderBend), vr_flatsight.hpp, vr_flatplay.cpp
+  (handOffWall: a few lines), vr_tunables.inc, vr_tunables_rows.inc (+ the generated tunables headers: one constant
+  renumbers the rest).
 ## jobpool2: one grass or moss chunk grown in parts on the job pool; the view entities audited (branch agent/jobpool2, 2026-12-07)
 
 Follows jobpool (round 1 grew whole chunks on the pool, one per job; one big grass chunk, ~20 ms, set the floor).
@@ -28597,3 +28661,53 @@ Continues the three "corpsegun" sections above. No engine change: test 280's gri
   hand's gun: the gun; a limb beyond the gun lying on the torso: the limb; that gun: the gun).
 - **Frame strips** (scratch/cg4_strip_branch.png, cg4_strip_next.png; test 280's three grunts by the wall, 2 frames each):
   see the report below.
+## jobpool3: where the main thread waits at the job pool's joins; the grass bend map in 4-row bands (branch agent/jobpool3, 2026-12-07)
+
+Follows deeppc's P2: in combat_48 the main thread spent ~0.8 ms a frame waiting in "dispatch and join".
+
+**Diagnostics.** `vr_jobs_sites` gained join columns, one value per split call (Site in vr_jobs.hpp; recordJoin in
+vr_jobs.cpp):
+- wait us / wmax us / wait ms: the caller idle from its last chunk's end to the return; in all, "wait ms".
+- wake us: when the first helper chunk starts.
+- c-none: the calls in which the caller ran no chunk.
+combat_48, LTO, fast (one thread / 31 workers wall / their wait, us a call):
+- bend map bands: 999 / 391 / 356.
+- armed arms solves: 790 / ~190 / 134. Already longest first: the longest solve plus the wake.
+- AO gather: 97 / 53 / 48. Short: the wake.
+On a busy machine the caller often ran no chunk (the woken helpers took them all). Raising the main thread's priority
+fixed that (c-none 1038 -> 7 of 1150) but not the wall (204 -> 201 us), so it was not kept.
+
+**Bend map bands** (vr_grassbend.cpp; jobpool's 16 bands of 32 rows ran in a fixed order, so a fight's shapes landed
+in a few bands and one long band set the join):
+- A band is now 4 rows (128). resolve sums each band's work (its live shapes' box texels) and runs only the bands with
+  any, the most first (bandOrder). splatBand skips the shapes whose box rows miss the band (`covers`).
+- Four bands share a tile row, so writeTexel notes a band's tiles in `dirtyTiles`, and they are marked after the join.
+  The whole-map reference still marks them directly.
+- Same texels: vr_grass_bend_verify, combat_48, 400 frames, 760,266 written, 0 differ.
+- combat_48 bend call: 391 -> 173 us (caller's wait 356 -> 154) with 31 workers. With `vr_jobs_threads 3` (for the
+  Quest's 6 cores): 370 -> 303 us (wait 114 -> 5).
+- Paced bench, A/B exes interleaved, medians of 3: combat_48 cpu 6.20 -> 6.13 ms; mp_bots8 and fight_ad_tears
+  unchanged within noise.
+Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
+
+## deeppc2: the first frames after a load, Box3D's new bodies on AD (branch agent/deeppc2, 2026-12-06)
+
+- **Report:** `qvr-kit/review/perf_1207/deeppc.md`, "Round 2" (tables, Tracy breakdowns, the look check).
+- **First frames** (load_e1m1/load_e4m7, the session's first load, medians of 3): first frame 69.8 -> 49.8 ms and
+  65.9 -> 48.8; the second 25.1 -> 10.0 and 23.7 -> 9.7; load time within noise (~26 ms of work moved in).
+  - Teleporter views: the eyes' portal targets made in the prewarm at the eye frame's allocated size
+    (vr_stereo.cpp preparePortalsNow), not at the first eye frame (12-14 ms).
+  - Your body's clothes mask (clothhue): its texels classified by a small hash, not a 48-colour scan per texel (same
+    indices: clothhue_mask_test's counts identical), and made at signon 3 for the skin you will wear
+    (view::prepareBodySkin; 10 ms of the first frame).
+  - The load's heap hold let go at signon 3 (VR_SignonPrewarm), not in the first frame (8.5 ms, unzoned). Tracy
+    zones "load end", "startup end".
+  - Shadows: VR_RenderShadowMaps read r_drawworld_cheatsafe before R_SetupView set it (false before a session's first
+    world view: that frame had no shadows and freed the atlases, the next made them again); it tests r_drawworld
+    itself now, and the atlases are made and cleared in the prewarm ("shadow atlases", lighting::prepareShadows).
+- **Box3D's new bodies on AD maps:** all the big ones (12-23 ms, ~100 ms a load) are the brush movers' hulls
+  (moverHulls) in the load's first server frames, behind the loading screen; in play under 2 ms. Not changed; the job
+  pool or a disk cache for them proposed in the report.
+- **Look:** start's teleporter views A vs B alike with portals or shadows off; with both on, the gate's view is
+  sometimes lit without its shadows for its first moments in A and B alike (timing).
+- **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.

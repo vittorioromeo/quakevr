@@ -1319,7 +1319,28 @@ void preparePortalsNow()
     // a gate is first seen makes them again then, as before.
     if (VR_IsActive())
     {
-        portalWarm.eyes = true;
+        // deeppc2: made now, in the load, at the size the eye frame allocates its targets at (VR_RenderView's sum: the
+        // runtime's image size, the render scale's and dynamic resolution's ceiling); were the first eye frame's 12-14
+        // ms. Without a size yet (the runtime's images not known), at the next eye frame as before.
+        Backend* be         = backend();
+        int      imageWidth = 0, imageHeight = 0;
+        if (be)
+        {
+            be->eyeResolution(imageWidth, imageHeight);
+        }
+        if (imageWidth > 0 && imageHeight > 0)
+        {
+            const EyeSizes sizes      = be->eyeSizes();
+            const int      allocWidth = za::max(scaledEyeSize(imageWidth, sizes.maxWidth),
+                                                dynres::eyeSize(imageWidth, sizes.maxWidth, dynres::allocationScale()));
+            const int allocHeight = za::max(scaledEyeSize(imageHeight, sizes.maxHeight),
+                                            dynres::eyeSize(imageHeight, sizes.maxHeight, dynres::allocationScale()));
+            warmPortalTargets(eyePortals, allocWidth, allocHeight);
+        }
+        else
+        {
+            portalWarm.eyes = true;
+        }
     }
     else if (vid.width > 0 && vid.height > 0)
     {

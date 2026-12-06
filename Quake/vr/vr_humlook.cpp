@@ -1,6 +1,7 @@
 // vr_humlook.cpp -- see vr_humlook.hpp.
 
 #include "vr_humlook.hpp"
+#include "vr_tracy.h" // TMP
 #include "q_types.h"
 
 #include "vr_agarmor.hpp"
@@ -534,16 +535,42 @@ constexpr const char* bodySkins = "progs/vrbody";
             indices[n++] = i;
         }
     }
+    // deeppc2: the colours looked up in a small open-addressed table (the first of equal colours kept, as the list's
+    // scan found it), not by scanning the 48 for each of the image's texels: the body's mask was ~10 ms of the first
+    // frame drawn (and of the first frame in each new armour's skin); the same indices.
+    constexpr int     slotBits = 7, slotCount = 1 << slotBits;
+    constexpr za::U32 emptySlot = 0xffffffffu; // (never a colour: 24 bits)
+    za::U32           slotColour[slotCount];
+    int               slotIndex[slotCount];
+    for (int k = 0; k < slotCount; k++)
+    {
+        slotColour[k] = emptySlot;
+        slotIndex[k]  = 0;
+    }
+    const auto slotOf = [](za::U32 c) { return static_cast<int>((c * 2654435761u) >> (32 - slotBits)); };
+    for (int k = 0; k < n; k++)
+    {
+        int j = slotOf(colours[k]);
+        while (slotColour[j] != emptySlot && slotColour[j] != colours[k])
+        {
+            j = (j + 1) & (slotCount - 1);
+        }
+        if (slotColour[j] == emptySlot)
+        {
+            slotColour[j] = colours[k];
+            slotIndex[j]  = indices[k];
+        }
+    }
     const auto indexAt = [&](int x, int y)
     {
         const byte* p = data + (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x)) * 4;
         const za::U32 c = static_cast<za::U32>(p[0]) | (static_cast<za::U32>(p[1]) << 8) |
                           (static_cast<za::U32>(p[2]) << 16);
-        for (int k = 0; k < n; k++)
+        for (int j = slotOf(c); slotColour[j] != emptySlot; j = (j + 1) & (slotCount - 1))
         {
-            if (colours[k] == c)
+            if (slotColour[j] == c)
             {
-                return indices[k];
+                return slotIndex[j];
             }
         }
         return 0;
@@ -1515,6 +1542,14 @@ Skin* playerSkin(int skin)
         (void)readTexels(s);
     }
     return s.texels.empty() ? nullptr : &s;
+}
+
+void preparePlayerSkin(int skin)
+{
+    if (Skin* s = playerSkin(skin))
+    {
+        (void)upload(*s);
+    }
 }
 
 void reload()
