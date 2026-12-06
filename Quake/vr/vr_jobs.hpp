@@ -260,6 +260,11 @@ struct Site
     Site* const           next; // (every site, newest first: sites())
     za::Atomic<za::SizeT> calls{0}, split{0}, items{0}, chunksCaller{0}, chunksHelpers{0};
     za::Atomic<za::U64>   nanoseconds{0}, worstNanoseconds{0}; // the caller's wall time in the call
+    // jobpool3, split calls only: the caller idle at the join (from its last chunk's end, or from posting when it ran
+    // none, to the return: the helpers' last chunks), and the first helper chunk's start after the call's start
+    za::Atomic<za::U64>   waitNanoseconds{0}, worstWaitNanoseconds{0}, wakeNanoseconds{0};
+    za::Atomic<za::SizeT> woken{0};      // split calls a helper ran a chunk in (wakeNanoseconds' count)
+    za::Atomic<za::SizeT> callerNone{0}; // split calls the caller ran no chunk in (the helpers took them all first)
 };
 [[nodiscard]] Site* sites() noexcept;
 

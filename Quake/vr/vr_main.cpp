@@ -3,6 +3,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_revspin.hpp"
 #include "vr_viewtrace.hpp"
+#include "vr_crtheap.h"
 #include <stdio.h>
 #include "vr_hand.hpp"
 #include "vr_drips.hpp"
@@ -2399,7 +2400,9 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"env cube world", envmap::prepare},          // 2-12 ms the first frame
     {"gun anchors", view::prepareWorldWeapons},   // ~10 ms the first gun lying near
     {"skin masks", VR_PrewarmSkinMasks},          // 17-75 ms the first frame (your hands' glove paint read again)
-    {"teleporter views", stereo::preparePortals}, // 47-613 ms the first gate seen (perf2, Tracy mp_bots8)
+    {"teleporter views", stereo::preparePortals}, // 47-613 ms the first gate seen (perf2, Tracy mp_bots8); deeppc2: the
+                                                  // eyes' made now too (12-14 ms of the first frame)
+    {"shadow atlases", lighting::prepareShadows}, // ~15 ms the first frame with shadows (deeppc2)
     {"gadget font", fontstyle::prepareGadget},    // 17-22 ms the hologram's first message (perf2)
     {"world fonts", fontstyle::prepareWorld},     // the first frame's boards and ammo screens (deeppc)
 };
@@ -2442,6 +2445,13 @@ extern "C" void VR_SignonPrewarm()
     VR_TimeMark("signon prewarm: occlusion bakes taken in");
     decals::prepareTranslucent(); // (the baselines are in: the map's translucent brush models known)
     VR_TimeMark("signon prewarm: translucent decal programs");
+    view::prepareBodySkin(); // (deeppc2: 5-9 ms of the first frame drawn)
+    VR_TimeMark("signon prewarm: your body's clothes mask");
+    // deeppc2: the load's hold on freed memory let go here (mimalloc's collect: what the load freed and kept, purged),
+    // not at the load's end, the first frame drawn (8.5 ms of it, unzoned, on e1m1); the frames left (the loading
+    // screen's last, the first drawn) free little. VR_TimeFrameEnd's own call is then nothing (a failed load's too).
+    VR_CrtHeapLoadHold(0, 0);
+    VR_TimeMark("signon prewarm: the load's freed memory purged");
 }
 
 // vr_screenshot_frames <n> (Debug > Teleporters): a screenshot of each of the next n frames drawn, every one (a `wait`

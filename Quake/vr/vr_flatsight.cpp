@@ -71,6 +71,7 @@
 
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
+#include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_2.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -259,8 +260,9 @@ struct Sight
     // along the wall's normal; met head-on it goes back and tilts up as above. One share between the two (slideFor).
     float slideWanted[2]{0.f, 0.f}; // this pose's share from the angle it meets the wall at (1: along it, 0: head-on)
     float slide[2]{0.f, 0.f};       // and that share eased once a frame (pushBack reads it)
-    float wallElbow[2]{0.f, 0.f};   // (btnhand6) elbowPole's wall share, eased once a frame (wallElbowTime)
-    float upElbow[2]{0.f, 0.f}; // (ladderelbow) elbowPole's look-up share, its fall eased once a frame (upElbowWant)
+    float bend[2]{0.f, 0.f}; // (wallpull) how far out and down the way back bent round the shoulder this frame (units)
+    float wallElbow[2]{0.f, 0.f}; // (btnhand6) elbowPole's wall share, eased once a frame (wallElbowTime)
+    float upElbow[2]{0.f, 0.f};   // (ladderelbow) elbowPole's look-up share, its fall eased once a frame (upElbowWant)
     bool  slideMet[2]{false, false}; // the weapon met a wall this pose (slideWanted is measured, not held from before)
     glm::vec3 slideNormal[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the wall's level normal, out of it, last met (world)
     float flatYawNeed[2]{0.f, 0.f}; // the level turn out of the wall it needs (degrees, signed: + to the left), this pose
@@ -366,7 +368,8 @@ constexpr int swingPathHalvings = 10; // or where its own path from the frame be
 // wall, the weapon goes further back for (pushBack's room, roomFor): past the fold and the stock's place, the arm into
 // the torso, the hand up to wallPastShoulder past its shoulder.
 constexpr float wallEyeLeastCm = 15.f; // the status's `eyecap`: the weapon's nearest point nearer the eyes than this (cm)
-constexpr float wallPastShoulder = 3.f; // the hand this far past its shoulder at most, along its way back (units)
+constexpr float wallPastShoulder = 3.f;  // the hand this far past its shoulder at most, along its way back (units)
+constexpr float shoulderKeepMax  = 0.8f; // vr_flat_wall_shoulder_keep's range (shares of the arm's reach)
 constexpr float wallHandRoom = 1.f; // the hand's own point this far off a wall at least (units; vr_flat_wall_margin if less)
 constexpr float     wallRaiseMost = 12.f; // vr_flat_wall_raise lifts the weapon this far at most (units), straight up
 constexpr glm::vec3 worldUp{0.f, 0.f, 1.f};
@@ -1246,6 +1249,10 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     return za::clamp((k * m.x - m.z) / per, 0.f, wallRaiseMost) * downFade;
 }
 
+// (wallpull) The way back's bend round the shoulder (shoulderBend, at the end of the file).
+constexpr float shoulderBell = 1.25f; // the bell's half-width, in keeps (1.25: it dips to 0.95 of the keep at most)
+constexpr float shoulderOut  = 1.f;   // the bend's way: this much out to the arm's side for 1 down
+
 // The held weapons against the walls: how far each must go back (handpose::gunBack) at the place this pose made for it,
 // and the hand moved back by what has been eased so far (frame). Not a hand throwing a punch: a blow is the game's, and
 // a blade reaches what it reaches (vr_melee_world_pass_*, in a headset).
@@ -1440,7 +1447,35 @@ void pushBack(hands::State& s, const glm::vec3& aim)
                                  (st().backNeed[h] > wallStateFrom || st().tiltWanted[h] || backAhead > wallStateFrom);
             st().backNeed[h] += st().roomNeed[h];
         }
-        const glm::vec3 moved = view * way * za::min(st().back[h], roomMost) + worldUp * st().raise[h];
+        glm::vec3 moved = view * way * za::min(st().back[h], roomMost) + worldUp * st().raise[h];
+        // (wallpull) Round the shoulder, out to the arm's side and down, not through it: shoulderBend. Hipfire only (in
+        // the sight the way is the sight's ray, which the sights stay on); a free hand pinned on the gun keeps off its
+        // own shoulder the same way (the gun moves whole, by the more of the two).
+        const float bendKeep = shoulderKeep() * (1.f - sight);
+        st().bend[h]         = 0.f;
+        if (bendKeep > 0.f && st().back[h] > 0.f)
+        {
+            const glm::vec3 wayW     = view * way;
+            const glm::vec3 shoulder = flatplay::shoulderOf(s, h);
+            const glm::vec3 out      = bendWay(wayW, s.head, shoulder);
+            if (out != glm::vec3{0.f})
+            {
+                float bend = shoulderBend(s.pos[h], s.pos[h] + moved, shoulder, wayW, out, bendKeep);
+                if (st().pinned && h == st().holding && st().helping >= 0 && st().pinShare > 0.f)
+                {
+                    const glm::vec3 helper = s.pos[st().helping];
+                    bend                   = za::max(bend,
+                                                     shoulderBend(helper,
+                                                                  helper + moved * st().pinShare,
+                                                                  flatplay::shoulderOf(s, st().helping),
+                                                                  wayW,
+                                                                  out,
+                                                                  bendKeep));
+                }
+                moved += out * bend;
+                st().bend[h] = bend;
+            }
+        }
         s.pos[h] += moved;
         if (posedT() > 0.f && h == st().holding)
         {
@@ -2235,6 +2270,17 @@ void frame()
                                    : 0.f;
         const float wallStep = dt / wallElbowTime;
         st().wallElbow[h] += za::clamp(wallWant - st().wallElbow[h], -wallStep, wallStep);
+        // (wallpull) The way back's bend round the shoulder, with the armstep lines (vr_debug_arm 5), while it pulls.
+        if (vr_debug_arm.value == 5.f && (st().back[h] > 0.01f || st().bend[h] > 0.f))
+        {
+            Con_Printf("wallpull %d: back %.2f raise %.2f bend %.2f tilt %.1f wall %.2f\n",
+                       h,
+                       st().back[h],
+                       st().raise[h],
+                       st().bend[h],
+                       st().tilt[h],
+                       st().wallOn[h]);
+        }
         // (ladderelbow) The look hand's elbow under the gun (elbowPole) goes as its share does, and as the look passes
         // to the other hand it lets go over wallElbowTime, not at once (vrtesthall's ladder: 0.91 -> 0 in a frame, the
         // off hand's elbow 5.2 units).
@@ -3462,6 +3508,59 @@ bool rearSight(const hands::State& s, int h, glm::vec3& rear, const char** model
     }
     rear = glm::vec3{wf.modelToWorld * glm::vec4{line.rear, 1.f}};
     return true;
+}
+
+float shoulderKeep()
+{
+    return za::clamp(vr_flat_wall_shoulder_keep.value, 0.f, shoulderKeepMax) * flatplay::armReach();
+}
+
+glm::vec3 bendWay(const glm::vec3& way, const glm::vec3& head, const glm::vec3& shoulder)
+{
+    // Out to the shoulder's own side of the head (level) and down, square to the way back.
+    glm::vec3   side{shoulder.x - head.x, shoulder.y - head.y, 0.f};
+    const float sideLen = glm::length(side);
+    side                = sideLen > 1e-3f ? side / sideLen : glm::vec3{0.f};
+    glm::vec3 out       = side * shoulderOut - worldUp;
+    out -= way * glm::dot(out, way);
+    const float len = glm::length(out);
+    return len > 1e-3f ? out / len : glm::vec3{0.f};
+}
+
+float shoulderBend(const glm::vec3& from,
+                   const glm::vec3& at,
+                   const glm::vec3& shoulder,
+                   const glm::vec3& way,
+                   const glm::vec3& out,
+                   float            keep)
+{
+    // The way back runs straight at the shoulder (a gun's in the wall state up to wallPastShoulder past it; an empty
+    // hand's onto it): climbhands' gun hand passed 3.9 units from its shoulder at 4.35 a frame, and its elbow, on a
+    // circle round the shoulder-to-wrist line, moved 7.9 units that frame whatever the arm's solve did (ladderpose,
+    // ROUND26). So the path bends round the shoulder: the least distance out of the straight way is a cosine bell over
+    // the way, the keep's at the shoulder and none shoulderBell keeps ahead of it, so the hand eases out from the
+    // pull's start (about a unit out per unit back at most) instead of turning off at the keep's circle. A hand that
+    // starts nearer than shoulderBell keeps takes a keep as much less: unpulled, it never moves. A way that passes the
+    // shoulder on the other side of it (above it or inwards: along a wall, vr_flat_wall_slide, the way is the wall's
+    // normal) bends less as it passes further off, none from a keep off (taken as below it, that went 0 -> 14.6 units
+    // in a frame turning along a wall: flatwall's "no step").
+    const float start = -glm::dot(from - shoulder, way); // (ahead of the shoulder along the way back: positive)
+    const float k     = za::min(keep, start / shoulderBell);
+    if (k <= 0.f)
+    {
+        return 0.f;
+    }
+    const glm::vec3 q     = at - shoulder;
+    const float     ahead = -glm::dot(q, way);
+    const float     width = shoulderBell * k;
+    const float     b     = glm::dot(q, out);
+    const float     e     = glm::length(q + way * ahead - out * b); // (the third way: off both)
+    if (za::abs(ahead) >= width || e >= k)
+    {
+        return 0.f;
+    }
+    const float need = za::sqrt(k * k - e * e) * za::cos(0.5f * glm::pi<float>() * ahead / width);
+    return b >= 0.f ? za::max(0.f, need - b) : need * geom::smooth01(1.f + b / k);
 }
 
 } // namespace qvr::flatsight
