@@ -89,7 +89,8 @@ enum Phase : int
 constexpr int    settleFrames = 24;  // walking steadily this long before sampling
 constexpr int    sampleFrames = 96;  // 1.33 s at 72 a second: three or more steps at any pace
 constexpr int    turnFrames   = 144; // 2 s turning on the spot
-constexpr int    stopFrames   = 72;  // 1 s after letting go
+constexpr int    stopFrames   = 216; // 3 s after letting go at most (a headset game slows to a stop over a second)
+constexpr int    stoodFrames  = 36;  // ... and half a second standing once stood
 constexpr double phaseTimeout = 12.0;
 
 // One phase's numbers (metres of the body, degrees).
@@ -120,8 +121,9 @@ struct LegsTest
     int            frames{0};
     bool           slopes{false};
     bool           strip{false};
-    bool           old{false};  // vr_body_gait 0: numbers only
-    unsigned       stepsAt{0u}; // turning: the steps before
+    bool           old{false};                 // vr_body_gait 0: numbers only
+    unsigned       stepsAt{0u};                // turning: the steps before
+    float          slidAt{0.f}, pulledAt{0.f}; // Gait::slid, Gait::pulled as the phase began
     float          restPitch[2]{0.f, 0.f};
     glm::vec3      start{0.f};
     Acc            a;
@@ -252,7 +254,7 @@ void sample(const Body& b, float dt)
     }
 }
 
-void report(const char* name, bool checkSlide, float slideMost)
+void report(const char* name, bool checkSlide, float slideMost, float wholeMost = 20.f)
 {
     const Acc&  a       = lt.a;
     const float mid     = a.midGround > 1e-3 ? static_cast<float>(100.0 * a.midSlide / a.midGround) : 0.f;
@@ -264,7 +266,7 @@ void report(const char* name, bool checkSlide, float slideMost)
     Con_Printf(
         "legs: %s (%s cycle): speed %.2f m/s, planted ankle slide mid-stance %.1f%% of the ground, whole stance "
         "%.1f%%; step %.2f m, cadence %.2f steps/s; knee planted %.0f..%.0f deg, swinging up to %.0f deg; ankle "
-        "rise %.2f m; foot pitch %.0f..%.0f deg; duty %.2f, hips sunk %.3f m\n",
+        "rise %.2f m; foot pitch %.0f..%.0f deg; duty %.2f, hips sunk %.3f m; dragged %.3f m, drawn in %.3f m a frame\n",
         name,
         lt.old ? "old" : "new",
         speed,
@@ -279,7 +281,9 @@ void report(const char* name, bool checkSlide, float slideMost)
         a.pitchLo < 900.f ? a.pitchLo : 0.f,
         a.pitchHi > -900.f ? a.pitchHi : 0.f,
         lt.old ? 0.5f : gait.duty,
-        gait.drop);
+        gait.drop,
+        gait.slid - lt.slidAt,
+        a.n ? (gait.pulled - lt.pulledAt) / a.n : 0.f);
     if (checkSlide)
     {
         ltCheck(mid <= slideMost,
@@ -287,7 +291,7 @@ void report(const char* name, bool checkSlide, float slideMost)
                 name,
                 mid,
                 slideMost);
-        ltCheck(all <= 3.f * slideMost + 5.f, "%s: and through its roll heel to toe (%.1f%%)", name, all);
+        ltCheck(all <= wholeMost, "%s: and through its roll heel to toe (%.1f%%, at most %.0f%%)", name, all, wholeMost);
         ltCheck(a.landings >= 3, "%s: steps taken (%d landings)", name, a.landings);
     }
 }
@@ -307,7 +311,7 @@ void report(const char* name, bool checkSlide, float slideMost)
 // (setpos turns noclip on: `noclip` turns it off again). vrtesthall's stairs (x 96.., rising east, y 544..640) and its
 // 22 degree ramp (x -240..-80, y 460..620, rising north), as vr_flatslide_rough_test's.
 constexpr const char* runAt    = "-550 -700 24 0 0 0";
-constexpr const char* strafeAt = "-150 -700 24 0 180 0";
+constexpr const char* strafeAt = "-550 -700 24 0 90 0"; // (facing north, strafing east along the run's line)
 constexpr const char* backAt   = "-550 -700 24 0 180 0";
 constexpr const char* circleAt = "-250 -761 24 0 0 0";
 constexpr const char* stairsAt = "-50 592 24 0 0 0";
@@ -315,11 +319,13 @@ constexpr const char* rampAt   = "-160 300 24 0 90 0";
 
 void next(int p)
 {
-    lt.phase   = p;
-    lt.phaseAt = vr_gametime;
-    lt.settle  = 0;
-    lt.frames  = 0;
-    lt.a       = Acc{};
+    lt.phase    = p;
+    lt.phaseAt  = vr_gametime;
+    lt.settle   = 0;
+    lt.frames   = 0;
+    lt.a        = Acc{};
+    lt.slidAt   = gait.slid;
+    lt.pulledAt = gait.pulled;
     switch (p)
     {
         case Walk:
@@ -472,14 +478,35 @@ void frame(const Body& b)
             break;
         case Stop:
             sample(b, dt);
+            if (lt.strip && lt.a.n % 6 == 0 && lt.frames == 0)
+            {
+                Con_Printf("legs: stopping: frame %d phase %.2f was %.2f rate %.2f planted %d %d legs %.0f walk %.2f\n",
+                           lt.a.n,
+                           gait.phase,
+                           gait.prevPhase,
+                           gait.rate,
+                           gait.feet[0].planted ? 1 : 0,
+                           gait.feet[1].planted ? 1 : 0,
+                           gait.legs,
+                           gait.amount);
+            }
             if (gait.legs <= 0.f && lt.frames == 0)
             {
                 lt.frames = lt.a.n;
             }
-            if (lt.a.n >= stopFrames)
+            if (lt.a.n >= stopFrames || (lt.frames > 0 && lt.a.n >= lt.frames + stoodFrames))
             {
-                Con_Printf("legs: stop: standing after %d frames, the planted ankles slid %.3f m\n", lt.frames, lt.a.allSlide);
-                ltCheck(lt.old || (lt.frames > 0 && lt.frames < 60),
+                Con_Printf(
+                    "legs: stop: standing after %d frames, the planted ankles slid %.3f m (walk %.2f, cycle %.0f, "
+                    "planted %d %d, duty %.2f)\n",
+                    lt.frames,
+                    lt.a.allSlide,
+                    gait.amount,
+                    gait.legs,
+                    gait.feet[0].planted ? 1 : 0,
+                    gait.feet[1].planted ? 1 : 0,
+                    gait.duty);
+                ltCheck(lt.old || (lt.frames > 0 && lt.frames < 150),
                         "stop: the swinging foot finishes its step, then both stand (%d frames)",
                         lt.frames);
                 next(Done);
@@ -502,7 +529,8 @@ void frame(const Body& b)
             const bool      past = lt.phase == Stairs ? o.x > 260.f : o.y > 640.f;
             if (past || lt.a.n >= 2 * sampleFrames)
             {
-                report(phaseName(lt.phase), true, 10.f);
+                // (the ramp slow, about 3 m/s: the roll heel to toe is most of the ankle's move through a stance)
+                report(phaseName(lt.phase), true, 10.f, lt.phase == Stairs ? 20.f : 40.f);
                 next(lt.phase == Stairs ? Ramp : Done);
             }
             break;

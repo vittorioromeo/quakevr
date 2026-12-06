@@ -184,6 +184,8 @@ struct Gait
     float drop{0.f};      // metres of the body the hips sink running, for the planted leg's reach (eased)
     float legs{0.f};      // 1: the cycle drives the legs (walking, or finishing a step after stopping); 0 standing
     float prevPhase{0.f}; // the phase the frame before (a foot's landing: its cycle wrapping)
+    float slid{0.f};      // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
+    float pulled{0.f};    // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
     struct Foot
     {
         glm::vec3 lock{0.f};    // planted: the ankle's place with the foot flat (world)
