@@ -28367,3 +28367,37 @@ in), his config, unworn, `-unattended`, no prox_close; data in F:/QVR-Work/deepq
   the alias CPU. No engine change: each fix left is a look/behaviour choice or a larger change (the report's P1-P8).
 - Headset afterwards: his aaf1966 APK back (md5 4c7d22cd), the synced data restored, 461 saves/configs md5-equal, the
   runs' 86 new files in /data/local/tmp/dq_parked/; battery 92%.
+
+## jobpool2: one grass or moss chunk grown in parts on the job pool; the view entities audited (branch agent/jobpool2, 2026-12-07)
+
+Follows jobpool (round 1 grew whole chunks on the pool, one per job; one big grass chunk, ~20 ms, set the floor).
+Render-only, same output.
+
+**Chunks in parts.** Every chunk grown, whether at once or one at a time under the budget, now grows in parts on the
+pool:
+- grass (`growChunksInPieces`, site "grass chunk pieces"): each face's tuft rows and grout texel rows in 4-row
+  pieces (`RowSpan`; a face's band stubs only in its first piece). Split only when the chunks' work (a tuft cell 100,
+  a grout texel 1) reaches 15,000.
+- moss (`growInParts`, site "moss chunk parts"): each lip edge, and every 32 clumps across a face (`FacePart`,
+  `growFacePart`). Split from 64 steps.
+Each part writes only its own list. The lists are joined in order and cut at the chunk's room; then grass's overfull
+chunk is regrown whole, and moss is burnt. A blade or strand never depends on earlier output, so this is the chunk
+grown whole, in the same order.
+Checks, each against every chunk of the map grown whole:
+- vr_moss_test (e1m3, e1m4): "every chunk grown in parts on the job pool as grown whole", 0 differ.
+- vr_grass_stream_test's start (vrstart 563 chunks, e1m3 59, e1m4 63, e2m1 6): 0 differ.
+
+Timings (LTO, `vr_jobs_parallel` 0 = the parts on the caller = the old whole-chunk cost):
+- fight_ad_tears with its start: the worst grass call is 22.4-23.8 ms on one thread and 1.6-2.0 ms on the pool.
+  Round 1 measured 13.0 / 23.7 ms for its at-once calls. Moss: 39.6-39.8 ms against 2.7 ms.
+- vrstart's start: grass 56.4-56.8 ms against 2.9-3.7 ms (round 1: 5.4-5.7). Moss: 18.1-18.5 ms against 1.2-1.3 ms
+  (round 1: 2.3-2.6).
+- fight_ad_tears bench: equal within the machine's noise (cpu 3.91 before; 3.88-4.31 after, beside other workers'
+  links), with the same GPU. The two sites cost ~0.02 ms a frame.
+Full tables: `qvr-kit/review/perf_1207/jobpool.md`.
+
+**View entities (`VR_SetupViewEntities`, 0.3-0.6 ms): nothing moved.** The cost is ~25 steps of 0.01-0.08 ms each,
+one chain over a handful of entities: hands, guns, parts, holsters, body. Each step reads the poses set before it, runs
+Box3D queries, and spawns shells and debris. No step is big enough to pay for a helper (~20-40 us to start), and
+running two steps at once needs an audit of every shared write. The VR particles were not touched (their seeded
+order).

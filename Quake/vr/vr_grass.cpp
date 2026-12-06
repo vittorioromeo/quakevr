@@ -1038,7 +1038,8 @@ struct GrowScratch
     za::Vector<GrassInstance> packed;
     za::Vector<WantedChunk>   wanted;
     za::U32                   landCells{0}; // grid cells on turf faces grown (growWhole's: the density's proof)
-    // the chunks grown at once on the job pool (makeChunksAtOnce): each one's blades and its time
+    // the chunks grown on the job pool (growChunksInPieces): their keys, each one's blades and its time
+    za::Vector<ChunkKey>               aheadKeys;
     za::Vector<za::Vector<BuiltBlade>> ahead;
     za::Vector<double>                 aheadMs;
 };
@@ -1110,6 +1111,16 @@ struct ChunkRect
     }
 };
 
+// jobpool2: the rows of a face's grid one piece of its growth covers (tufts: its cell rows j; grout: its texel rows t),
+// [from, to); `first`: the piece that also makes the band stubs ahead of the tufts. A face grown in pieces of
+// consecutive rows, their lists joined in order, is the face grown whole (the rows are its loops' outer loop).
+struct RowSpan
+{
+    int  from{INT_MIN};
+    int  to{INT_MAX};
+    bool first{true};
+};
+
 [[nodiscard]] ChunkRect rectOf(const ChunkKey& k)
 {
     const float x0 = static_cast<float>(k.cx) * CHUNK_SIZE;
@@ -1149,7 +1160,12 @@ struct ChunkRect
 // (value noise GROUT_CLUSTER_CELL wide), with long bare runs (GROUT_BARE_CELL), more near crossings
 // (vr_grass_grout_cross); each weed's blades rooted inside its texel, thinner and shorter than turf. Land only. The
 // chunk's: the texels whose middle is in it.
-void growGrout(const qmodel_t* m, const GrassFace& f, const ChunkRect& r, const za::U32 room, za::Vector<BuiltBlade>& out)
+void growGrout(const qmodel_t*         m,
+               const GrassFace&        f,
+               const ChunkRect&        r,
+               const za::U32           room,
+               za::Vector<BuiltBlade>& out,
+               const RowSpan&          rows = RowSpan{})
 {
     const msurface_t*  surf     = &m->surfaces[f.surfIdx];
     const TextureKind& tk       = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
@@ -1190,7 +1206,9 @@ void growGrout(const qmodel_t* m, const GrassFace& f, const ChunkRect& r, const 
                                                   cl_entities[cl.viewentity].origin[1],
                                                   cl_entities[cl.viewentity].origin[2]}
                                       : glm::vec3{0.f};
-    for (int t = tMin; t < tMax && made < room; ++t)
+    const int       tFrom   = za::max(tMin, rows.from);
+    const int       tTo     = za::min(tMax, rows.to);
+    for (int t = tFrom; t < tTo && made < room; ++t)
     {
         for (int s = sMin; s < sMax && made < room; ++s)
         {
@@ -1346,7 +1364,8 @@ void growTufts(const qmodel_t*         model,
                const ChunkRect&        r,
                const za::U32           room,
                za::Vector<BuiltBlade>& out,
-               za::U32&                landCells)
+               za::U32&                landCells,
+               const RowSpan&          rows = RowSpan{})
 {
     const GrowParams&  P    = grassIndex.grow;
     const msurface_t*  surf = &model->surfaces[f.surfIdx];
@@ -1357,7 +1376,7 @@ void growTufts(const qmodel_t*         model,
     const float low    = f.kind == SurfaceKind::LandGrass ? tk.mark.low : 0.f;
     const bool  banded = band < 1.f || low > 0.f;
     za::U32     made   = 0;
-    if (banded && vr_grass_grout_show.value != 0.f)
+    if (banded && vr_grass_grout_show.value != 0.f && rows.first)
     {
         const za::SizeT before = out.size();
         bandStubs(model, f, r, band, low, room, out);
@@ -1383,7 +1402,9 @@ void growTufts(const qmodel_t*         model,
     const glm::vec3 axisU   = glm::normalize(refAxis - n * glm::dot(refAxis, n));
     const glm::vec3 axisV   = glm::cross(n, axisU);
 
-    for (int j = j0; j <= j1 && made < room; ++j)
+    const int jFrom = za::max(j0, rows.from);
+    const int jTo   = za::min(j1, rows.to == INT_MAX ? INT_MAX : rows.to - 1); // (inclusive)
+    for (int j = jFrom; j <= jTo && made < room; ++j)
     {
         for (int i = i0; i <= i1 && made < room; ++i)
         {
@@ -1753,43 +1774,205 @@ void keepChunk(const ChunkKey& key, const za::Vector<BuiltBlade>& blades, const 
     state.stream.mostChunkMs = za::max(state.stream.mostChunkMs, growMs + (Sys_DoubleTime() - t0) * 1000.0);
 }
 
-// A chunk grown here and kept.
-void makeChunk(const qmodel_t* model, const ChunkKey& key)
+// jobpool2: chunks grown in pieces on the job pool: each face of each chunk, in runs of PIECE_ROWS rows of its grid
+// (growTufts' cell rows, growGrout's texel rows: its loops' outer loop), each piece into its own list; a chunk's lists
+// joined in face and row order are the chunk grown whole (growChunk), the same blades in the same order. One big chunk
+// (vrstart's, ~20 ms: vr_grass_stream_test's slowest) is so spread over the cores, not only many chunks at once. A
+// chunk whose pieces together pass its room (MAX_CHUNK_BLADES: a piece grows with all of it) is grown again whole here:
+// the cap's cut-off is growChunk's.
+constexpr int PIECE_ROWS = 4; // rows a piece
+// A call whose pieces weigh less than this (a tuft cell 100, a grout texel 1: ~2 and ~0.02 us each on a desktop CPU,
+// vrstart and e1m4) runs them on the caller: ~0.3 ms, past which the split (20-40 us to start a helper) pays.
+constexpr za::U64 SPLIT_WORK = 15000;
+
+struct GrowPiece
 {
-    const double t0    = Sys_DoubleTime();
-    za::U32      cells = 0; // (growWhole's count: not the stream's)
-    growChunk(model, key, MAX_CHUNK_BLADES, growScratch.blades, cells);
-    keepChunk(key, growScratch.blades, (Sys_DoubleTime() - t0) * 1000.0);
+    za::U32 chunk{0}; // (the call's keys' index)
+    za::U32 face{0};  // (grassIndex.faces)
+    RowSpan rows;
+};
+
+// The pieces of a call, each one's blades and CPU time (kept between calls: no allocation a streamed chunk).
+struct PieceScratch
+{
+    za::Vector<GrowPiece>              pieces;
+    za::Vector<za::Vector<BuiltBlade>> blades;
+    za::Vector<double>                 ms;
+    za::Vector<za::SizeT>              total; // (each chunk's blades: within its room?)
+};
+// seat-shared: scratch.
+PieceScratch pieceScratch;
+
+// The rows [lo, hi) and the columns of face f's grid over the chunk (as growTufts and growGrout loop them); false if
+// none. (Planning only: the first piece starts at INT_MIN and the last ends at INT_MAX, so the pieces cover every row
+// whatever this says.)
+[[nodiscard]] bool faceRows(const qmodel_t* model, const GrassFace& f, const ChunkRect& r, int& lo, int& hi, int& cols)
+{
+    const msurface_t* surf = &model->surfaces[f.surfIdx];
+    if (f.kind == SurfaceKind::Grout)
+    {
+        int s0 = 0, s1 = 0, t0 = 0, t1 = 0;
+        if (f.poly.size() < 3 || !texelRange(f, surf, r, s0, s1, t0, t1))
+        {
+            return false;
+        }
+        lo   = t0;
+        hi   = t1;
+        cols = s1 - s0;
+        return true;
+    }
+    const TextureKind& tk           = state.kinds[static_cast<za::SizeT>(f.kindIdx)];
+    const float        surfaceTufts = grassIndex.grow.tuftsPerArea * tk.mark.density *
+                                      ((f.kind == SurfaceKind::UnderwaterOnly) ? UNDERWATER_SEABED_DENSITY_SCALE : 1.f);
+    const float        ax = za::max(r.x0, f.lo.x), bx = za::min(r.x1, f.hi.x);
+    const float        ay = za::max(r.y0, f.lo.y), by = za::min(r.y1, f.hi.y);
+    if (surfaceTufts <= 0.f || f.n.z <= 0.f || ax > bx || ay > by)
+    {
+        return false;
+    }
+    const float cell = 1.f / za::sqrt(surfaceTufts / f.n.z);
+    lo               = static_cast<int>(za::floor(ay / cell));
+    hi               = static_cast<int>(za::floor(by / cell)) + 1;
+    cols             = static_cast<int>(za::floor(bx / cell)) - static_cast<int>(za::floor(ax / cell)) + 1;
+    return true;
 }
 
-// jobpool: the chunks a frame grows at once (streamChunks' first `count` wanted: the one under the view, or all of
-// them) grown on the job pool, each into its own list, then kept in order on this thread (the buffers: GL). The same
-// blades, chunks and order as one at a time; the lists freed after (a teleport's or a build's: not every frame).
-jobs::Site aheadSite{"grass chunks at once"}; // seat-shared: the call site's counters (vr_jobs_sites)
+jobs::Site piecesSite{"grass chunk pieces"}; // seat-shared: the call site's counters (vr_jobs_sites)
 
-void makeChunksAtOnce(const qmodel_t* model, const za::SizeT count)
+// Chunks keys[0..count) grown into lists[0..count), the CPU milliseconds each took into ms[0..count).
+void growChunksInPieces(const qmodel_t*                     model,
+                        const ChunkKey*                     keys,
+                        const za::SizeT                     count,
+                        za::Vector<za::Vector<BuiltBlade>>& lists,
+                        za::Vector<double>&                 ms)
 {
-    za::Vector<za::Vector<BuiltBlade>>& lists = growScratch.ahead;
-    lists.resize(count);
-    growScratch.aheadMs.resize(count);
-    jobs::parallelFor(aheadSite,
-                      count,
+    za::Vector<GrowPiece>& pieces = pieceScratch.pieces;
+    pieces.clear();
+    za::U64 work = 0;
+    for (za::SizeT c = 0; c < count; ++c)
+    {
+        const auto it = grassIndex.chunkFaces.find(keys[c]);
+        if (it == grassIndex.chunkFaces.end())
+        {
+            continue;
+        }
+        const ChunkRect r = rectOf(keys[c]);
+        for (const za::U32 fi : it->second)
+        {
+            int lo = 0, hi = 0, cols = 0;
+            if (!faceRows(model, grassIndex.faces[fi], r, lo, hi, cols) || hi - lo <= PIECE_ROWS)
+            {
+                pieces.pushBack(GrowPiece{static_cast<za::U32>(c), fi, RowSpan{}}); // (whole: also a face growing none)
+                continue;
+            }
+            work += static_cast<za::U64>(hi - lo) * static_cast<za::U64>(za::max(cols, 1)) *
+                    (grassIndex.faces[fi].kind == SurfaceKind::Grout ? 1u : 100u);
+            for (int from = lo; from < hi; from += PIECE_ROWS)
+            {
+                const int to = from + PIECE_ROWS >= hi ? INT_MAX : from + PIECE_ROWS;
+                pieces.pushBack(
+                    GrowPiece{static_cast<za::U32>(c), fi, RowSpan{from == lo ? INT_MIN : from, to, from == lo}});
+            }
+        }
+    }
+    za::Vector<za::Vector<BuiltBlade>>& made = pieceScratch.blades;
+    if (made.size() < pieces.size())
+    {
+        made.resize(pieces.size());
+    }
+    pieceScratch.ms.resize(pieces.size());
+    jobs::parallelFor(piecesSite,
+                      pieces.size(),
                       1,
                       [&](const za::SizeT begin, const za::SizeT end)
     {
-        for (za::SizeT i = begin; i < end; ++i)
+        for (za::SizeT p = begin; p < end; ++p)
         {
-            const double t0    = Sys_DoubleTime();
-            za::U32      cells = 0;
-            growChunk(model, growScratch.wanted[i].key, MAX_CHUNK_BLADES, lists[i], cells);
-            growScratch.aheadMs[i] = (Sys_DoubleTime() - t0) * 1000.0;
+            const double            t0   = Sys_DoubleTime();
+            const GrowPiece&        g    = pieces[p];
+            const GrassFace&        f    = grassIndex.faces[g.face];
+            const ChunkRect         r    = rectOf(keys[g.chunk]);
+            za::Vector<BuiltBlade>& list = made[p];
+            list.clear();
+            za::U32 landCells = 0;
+            if (f.kind == SurfaceKind::Grout)
+            {
+                growGrout(model, f, r, MAX_CHUNK_BLADES, list, g.rows);
+            }
+            else
+            {
+                growTufts(model, f, r, MAX_CHUNK_BLADES, list, landCells, g.rows);
+            }
+            pieceScratch.ms[p] = (Sys_DoubleTime() - t0) * 1000.0;
         }
-    });
+    },
+                      pieces.size() > 1 && work >= SPLIT_WORK);
+    lists.resize(count);
+    ms.resize(count);
+    for (za::SizeT c = 0; c < count; ++c)
+    {
+        lists[c].clear();
+        ms[c] = 0.0;
+    }
+    za::Vector<za::SizeT>& total = pieceScratch.total;
+    total.clear();
+    total.resize(count, 0);
+    for (za::SizeT p = 0; p < pieces.size(); ++p)
+    {
+        total[pieces[p].chunk] += made[p].size();
+        ms[pieces[p].chunk] += pieceScratch.ms[p];
+    }
+    for (za::SizeT c = 0; c < count; ++c)
+    {
+        lists[c].reserve(za::min(total[c], static_cast<za::SizeT>(MAX_CHUNK_BLADES)));
+    }
+    for (za::SizeT p = 0; p < pieces.size(); ++p)
+    {
+        const za::U32 c = pieces[p].chunk;
+        if (total[c] <= MAX_CHUNK_BLADES)
+        {
+            for (const BuiltBlade& b : made[p])
+            {
+                lists[c].pushBack(b);
+            }
+        }
+    }
+    for (za::SizeT c = 0; c < count; ++c)
+    {
+        if (total[c] > MAX_CHUNK_BLADES)
+        {
+            za::U32 landCells = 0;
+            growChunk(model, keys[c], MAX_CHUNK_BLADES, lists[c], landCells);
+        }
+    }
+}
+
+// A chunk grown (in pieces) and kept.
+void makeChunk(const qmodel_t* model, const ChunkKey& key)
+{
+    const double t0 = Sys_DoubleTime();
+    growChunksInPieces(model, &key, 1, growScratch.ahead, growScratch.aheadMs);
+    keepChunk(key, growScratch.ahead[0], (Sys_DoubleTime() - t0) * 1000.0);
+}
+
+// jobpool: the chunks a frame grows at once (streamChunks' first `count` wanted: the one under the view, or all of
+// them) grown on the job pool (in pieces: jobpool2), then kept in order on this thread (the buffers: GL). The same
+// blades, chunks and order as one at a time; the lists freed after (a teleport's or a build's: not every frame).
+void makeChunksAtOnce(const qmodel_t* model, const za::SizeT count)
+{
+    za::Vector<ChunkKey>& keys = growScratch.aheadKeys;
+    keys.clear();
     for (za::SizeT i = 0; i < count; ++i)
     {
-        keepChunk(growScratch.wanted[i].key, lists[i], growScratch.aheadMs[i]);
+        keys.pushBack(growScratch.wanted[i].key);
     }
-    lists.clear();
+    growChunksInPieces(model, keys.data(), count, growScratch.ahead, growScratch.aheadMs);
+    for (za::SizeT i = 0; i < count; ++i)
+    {
+        keepChunk(keys[i], growScratch.ahead[i], growScratch.aheadMs[i]);
+    }
+    growScratch.ahead.clear();
+    pieceScratch.blades.clear();
 }
 
 // Grass streamed round the view (grassstream): the chunks within Grass Distance (and a margin) grown, nearest first,
@@ -5534,6 +5717,27 @@ void streamStartRun()
         streamCheck(false, va("%s: land grass to run across", t.map.cStr()));
         streamFinish();
         return;
+    }
+    {
+        // jobpool2: every chunk of the map grown in pieces on the job pool, each the same as grown whole
+        za::U32 differ = 0, pieced = 0;
+        for (const ChunkKey& key : grassIndex.keys)
+        {
+            growChunksInPieces(state.builtModel, &key, 1, growScratch.ahead, growScratch.aheadMs);
+            const za::Vector<BuiltBlade>& list = growScratch.ahead[0];
+            const auto                    it   = grassIndex.wholeHash.find(key);
+            const bool ok = list.empty() ? it == grassIndex.wholeHash.end()
+                                         : (it != grassIndex.wholeHash.end() && it->second == bladesHash(list));
+            differ += ok ? 0u : 1u;
+            pieced += list.empty() ? 0u : 1u;
+        }
+        streamCheck(differ == 0 && pieced > 0,
+                    va("%s: every chunk grown in pieces on the job pool as grown whole (%u with grass, %u differ, %u "
+                       "pieces in the last)",
+                       t.map.cStr(),
+                       pieced,
+                       differ,
+                       static_cast<unsigned>(pieceScratch.pieces.size())));
     }
     const glm::vec2 mid = (lo + hi) * 0.5f;
     const bool      inX = hi.x - lo.x >= hi.y - lo.y;
