@@ -1933,6 +1933,10 @@ za::Vector<Item> pageDebugTests()
                   "wooden tower's rope, run at the tower's legs and braces. Held, the rope's pieces stay at least 85% "
                   "of their spacing and you're never snapped faster than you came; let go, they settle evenly spaced. "
                   "`off`: as before the fix. Ends on a `vr_rope_slam_test: N passed, M failed` line."),
+        command("Test Rope Messages Stay in Step (any time)", "vr_rope_wire_test")
+            .help("vr_rope_wire_test (no map needed): a rope's rest lengths written and read back leave the network "
+                  "message in step (none, one shared, each its own, over 255), and a rope's message fits the room "
+                  "reserved for it without over-reserving. Ends on a `vr_rope_wire_test: N passed, M failed` line."),
         toggle("Chains Bend Round Edges", vr_rope_wrap)
             .help("vr_rope_wrap: a climber's rope or chain bends round the world's edge between its top and him (a hole's rim, "
                   "a ledge's lip) and he swings round it. Off: it hangs straight from its top to his hands, through the edge."),
