@@ -230,19 +230,44 @@ void deleteDirectTargets()
 // is made again (plain, then foveated) as the image's state changes.
 unsigned directDepthFovRefused = 0; // seat-shared: the driver's answer (the modes the driver refused: an incomplete
                                     // framebuffer; a bit each, for the session)
-[[nodiscard]] int directDepthFoveation(GLuint image)
+// GL_QCOM_texture_foveated, looked up once (gemrev4 4.1: the extension string was scanned several times a frame)
+int                qcomFoveated = -1; // seat-shared: the GL context's (-1 not looked up yet, else 0/1)
+[[nodiscard]] bool hasQcomFoveated()
 {
-    const int mode = za::clamp(static_cast<int>(vr_xr_eye_array_depth_fov.value), 0, 2);
-    if (mode == 0 || (directDepthFovRefused & (1u << mode)) || vr_xr_foveation.value <= 0.f || !image ||
-        !SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
+    if (qcomFoveated < 0)
     {
-        return 0;
+        qcomFoveated = SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated") ? 1 : 0;
     }
-    GLint bits = 0;
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, image);
-    glGetTexParameteriv(GL_TEXTURE_2D_ARRAY, 0x8BFB, &bits); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
-    return bits != 0 ? mode : 0;
+    return qcomFoveated == 1;
+}
+// The frame's answer, one per frame and image (gemrev4 1.2): a refusal on eye 0 takes effect from the next frame, so
+// eye 1's (and the per-eye passes') targets stay those eye 0 got; a new answer mid-frame made them again under eye 0's
+// (left == right, eye 0 drawn into eye 1's layer). Also the image's bits read once a frame, not at each eye (4.1).
+struct DirectDepthFovFrame
+{
+    int    frame{-1};
+    GLuint image{0};
+    int    fov{0};
+};
+DirectDepthFovFrame directDepthFovFrame; // seat-shared: the headset eyes' GL targets (one headset)
+[[nodiscard]] int   directDepthFoveation(GLuint image)
+{
+    if (directDepthFovFrame.frame == host_framecount && directDepthFovFrame.image == image)
+    {
+        return directDepthFovFrame.fov;
+    }
+    const int mode = za::clamp(static_cast<int>(vr_xr_eye_array_depth_fov.value), 0, 2);
+    int       fov  = 0;
+    if (mode != 0 && !(directDepthFovRefused & (1u << mode)) && vr_xr_foveation.value > 0.f && image && hasQcomFoveated())
+    {
+        GLint bits = 0;
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, image);
+        glGetTexParameteriv(GL_TEXTURE_2D_ARRAY, 0x8BFB, &bits); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
+        fov = bits != 0 ? mode : 0;
+    }
+    directDepthFovFrame = {host_framecount, image, fov};
+    return fov;
 }
 
 // The eye's image (layered: its layer of the two-layer image) on the bound framebuffer's colour attachment.
@@ -266,7 +291,7 @@ int foveationBitsSummary = -1000; // seat-shared: the headset eyes' images (one 
 // once a second every image's frames drawn and how many of them unfoveated (bits 0). Debug only: off, nothing is read.
 void probeFoveation(DirectImage& d, bool layered)
 {
-    if (vr_xr_foveation_bits_log.value == 0.f || !SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
+    if (vr_xr_foveation_bits_log.value == 0.f || !hasQcomFoveated())
     {
         return;
     }
@@ -451,7 +476,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     // What the driver has on the image (the runtime's XR_FB_foveation sets its QCOM_texture_foveated bits): once an image
     GLint   bits = -1, points = 0;
     GLfloat minDensity = -1.f;
-    if (SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
+    if (hasQcomFoveated())
     {
         const GLenum target = layered ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
         GL_BindNative(GL_TEXTURE0, target, image);
@@ -2324,7 +2349,7 @@ extern "C" int VR_RenderView()
                                                       : nullptr;
         const stereo::DirectImage* const right = left ? stereo::directImage(1, image, imageWidth, imageHeight, serial, true)
                                                       : nullptr;
-        singleRun = right && left->multiFbo;
+        singleRun = right && left->multiFbo && left->eye == 0; // (eye 0's still: right's call made nothing again)
         if (singleRun)
         {
             stereo::focusDirect(image);
