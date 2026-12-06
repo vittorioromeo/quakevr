@@ -28842,3 +28842,16 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   export_qv/perf_20261206_162939.csv, qv_parse.txt); scripts scratch/qv/ (deepquest's helpers with the paths moved).
   Headset afterwards: his APK (4c7d22cd) back, of the 36 synced files 35 restored, 1 new moved to /data/local/tmp/qv_parked_data,
   461 saves/configs equal, 2 autosaves + qp.cfg parked in /data/local/tmp/qv_parked, lock released.
+## mvalias: single-pass stereo draws the models' depth pre-pass too (branch agent/mvalias, 2026-12-07)
+
+- The multiview pass (vr_stereo_single 1) skipped the world's models' depth pre-pass (c7c9ca2710 inherited the body
+  pre-pass's `!gl_multiview_draw` guard: the `alias depth` program had no multiview twin), so it shaded each covered
+  pixel of a model about twice: combat_48's pass models 2.40 ms GPU against 0.99 two-pass (singlepass's S3).
+- `alias depth|` joins gl_shaders.c's ported programs; r_alias.c's guard dropped. Two-pass unchanged.
+- combat_48, ThinLTO, exclusive, 3 interleaved rounds, medians: single-pass GPU 3D 5.20 -> 3.90 ms (two-pass 3.79), its
+  models 2.40 -> 1.09, CPU busy 7.51 -> 6.18 (two-pass 6.03); idle_e1m1 level. No default changed.
+- The Quest's presets have vr_alias_prepass_world 0: nothing changes on the headset.
+- stereo_single_es_test: a PC (desktop GL) scene with the pre-pass on: no program without its twin, each eye
+  single-pass identical with and without the pre-pass, the left eye identical to two-pass, the right eye within
+  10,000 pixels (its ~7,400 differing are older: your hands at the eye's bottom edge on the desktop; open). 16/0.
+- Files: Quake/gl_shaders.c, Quake/r_alias.c, Misc/quakevr/stereo_single_es_test.sh; review/perf_1207/singlepass.md s7.
