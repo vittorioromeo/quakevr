@@ -29226,3 +29226,15 @@ back to corpses only." Fallen back: a living ragdoll's gun behaves exactly as on
   "vr_knockdown_gun_level 1;"` and `m0`/`m2`). The loose gun sliding off a corpse (goal B's second half) not looked at.
 - Files: vr_box3d_gunbody.cpp, vr_box3d_internal.hpp, vr_cvars.inc, cvars/vr_cvars_knockdown.hpp,
   game/vr_gunlevel_test.cpp (+ gview, decls, dispatch, test_numbers). Logs: scratch/cg6_suite_*/, scratch/cg6_281*.txt.
+- **corpsegun6, finish (default changed to 0):** rebuilt after moving the held exe aside (scratch/old_ironwail_pid44472.exe;
+  a second game, pid 5172, later held the new one: scratch/old_ironwail_pid5172.exe; neither killed). After merging
+  ec905bae8, `vr_knockdown_gun_level 1` made test 280's corpse grips fail alone: seeds 1-4, 1-2 of 4 (the loose gun on
+  the corpse, once a limb beyond the dead hand's gun); 0 passed 4/4 on each. `vr_knockdown_gun_weld 0` didn't help,
+  `vr_knockdown_gun_weight 0` did (4/0 seeds 1-4) but then the dead gun sinks 16 units (281). So the default is 0
+  (next's, every gun); 1 (corpses) and 2 (living too) are opt-in, and test 281 turns 1 on for its own run.
+  Default: 281 1/0 (the dead grunt's gun 0.5 units, held), 280 seeds 1-2 4/0, 279 3/0; with 2: 281 2/1 (the downed
+  shotgun grunt's gun 3.25 held). Batch (agrunt, ragdoll, kdtrig, agarmor; 253 cases) against the earlier origin/next
+  8b509be30 run: failing alike agarmor_5, agrunt 71, 203, 258, 276, ragdoll_ragtest; different 264, 279 (gun code is
+  next's at 0: not this branch's), the 51/55-59 family's usual swap, ragdoll_stagger 79/1 (passed on a rerun earlier).
+  Strips (test 281 by the wall, modes 0/1/2 stacked): scratch/cg6_strips_m0_m1_m2.png; too far to judge the gun, the
+  numbers above are the proof. No slope scene. BACKLOG section 6 has the goal-A entry.
