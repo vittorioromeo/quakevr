@@ -301,6 +301,9 @@ using geom::smooth01;
     return (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w / za::max(b.m2w, 1e-3f);
 }
 
+// (legs5) A step back's stance reaches this share of a step forward's at most (gaitCycle; crouched 0.4).
+constexpr float backReach = 0.6f;
+
 // The duty, cadence and stance's ground at `speed` (metres a second of the body) going `sideways` / `backwards` (0..1),
 // wading `wade`; the hips' sink; starts the cycle from where the feet stand. The phase after `dt`.
 // (legs3, his note 2026-12-07: "the default settings were causing footsteps to be way more frequent ... it looks like
@@ -360,8 +363,12 @@ using geom::smooth01;
     // (legs3) Sideways and backwards a person reaches less: the stance's ground across the legs at most 0.3 of the
     // reach (a side step's spread, the hip's abduction), back along them 0.4 (a step back's, the hip's extension), each
     // of its part of the way (a diagonal: whichever runs out first); crouched much less (a crouch walk's short steps).
+    // (legs5: back 0.4 -> 0.6: at 0.4 a run backwards took 6.75 steps a second, twice a run's -- skipping, and the free
+    // arm swinging on them stretched x1.066 in flat play, vr_flattpbody_test; the hip extends to -12 deg of -35 there)
     const float reach   = za::clamp(vr_body_gait_reach.value, 0.4f, 2.f) * leg *
-                          za::min(1.f, za::min(0.3f / za::max(sideways, 0.01f), 0.4f / za::max(backwards, 0.01f))) *
+                          za::min(1.f,
+                                  za::min(0.3f / za::max(sideways, 0.01f),
+                                          glm::mix(backReach, 0.4f, crouch) / za::max(backwards, 0.01f))) *
                           (1.f - 0.6f * crouch) / (1.f + 1.5f * gait.slope);
     float       cadence = gaitCadence(speed, gait.runShare) * za::clamp(vr_body_gait_cadence.value, 0.4f, 2.f) *
                           za::max(0.5f, 1.f - 0.3f * wade);
@@ -620,6 +627,8 @@ constexpr float STEP_DISTANCE = 0.25f; // metres the body may move from the feet
 // never cross), and a crouch walk's swing this high (a share of the leg).
 constexpr float footGapHalf = 0.05f;
 constexpr float crouchLift  = 0.08f;
+// (legs5) Crouched, the feet stand this far ahead of the hips (a share of the leg: homeOf).
+constexpr float crouchFeetAhead = 0.1f;
 // (legs4) The hip-to-ankle line out to its side at most this far from straight down (degrees; a person's hip abducts
 // about 45 from the trunk's line, and the trunk leans into a strafe).
 constexpr float spreadMostDeg = 27.f;
@@ -638,11 +647,16 @@ using geom::yawDelta;
 // to match a posture), as far apart as the hips. (legs3) Crouched, further forward, most of a thigh at a full crouch:
 // a squatter's feet are under the knees, ahead of the hips (sat back behind the heels) -- under the hips, the hips a
 // quarter metre off the floor, the knees folded past 160 deg and went down to the floor, behind the body.
+// (legs5, his note: crouched "the thighs press into the belly") Crouched, from the hips instead: the feet a little ahead
+// of them (crouchFeetAhead of the leg), the shins tipped forward and the knees out ahead over the toes, the thighs about
+// level -- a squat's (the pelvis higher, the trunk tipped over it: solveTorso's crouchSeat). From the head, with the
+// trunk tipped further, the feet were 0.2-0.5 m ahead of the hips, the shins upright, the knees above the hips.
 [[nodiscard]] glm::vec2 homeOf(const Body& b, const glm::vec3& stand, int side)
 {
-    const float     squat  = 0.7f * b.crouchPose * boneLength(ThighL, CalfL) * b.legM2w;
-    const glm::vec3 centre = stand - b.fwd * (vr_body_legs_back.value * b.m2w - squat);
-    const glm::vec3 h      = centre + b.left * (bind().pos[side == 0 ? ThighL : ThighR].y * b.m2w);
+    const float     standing = -vr_body_legs_back.value * b.m2w;
+    const float     squat    = glm::dot(b.bones[Pelvis].pos - stand, b.fwd) + crouchFeetAhead * legMetres(b) * b.m2w;
+    const glm::vec3 centre   = stand + b.fwd * glm::mix(standing, squat, b.crouchPose);
+    const glm::vec3 h        = centre + b.left * (bind().pos[side == 0 ? ThighL : ThighR].y * b.m2w);
     return {h.x, h.y};
 }
 

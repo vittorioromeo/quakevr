@@ -202,6 +202,7 @@ struct Acc
     float kneeFwdLo{999.f}, kneeFwdHi{-999.f}; // the knees along the body's forward from their hips
     float ankleFwdLo{999.f}, ankleFwdHi{-999.f};
     float pelvisLo{999.f}, pelvisHi{-999.f}; // the pelvis over the floor
+    float trunkTipHi{-999.f};                // (legs5) the trunk tipped forward, degrees at the most
     int   flight{0};                         // frames neither foot planted
 };
 
@@ -416,7 +417,10 @@ void sample(const Body& b, float dt)
         const float pelvis      = (b.bones[Pelvis].pos.z - b.footFloorZ) / k;
         a.pelvisLo              = za::min(a.pelvisLo, pelvis);
         a.pelvisHi              = za::max(a.pelvisHi, pelvis);
-        const WalkState w       = walkState();
+        // (legs5) The trunk's tip forward from upright, degrees (the pelvis to the chest).
+        const glm::vec3 trunk = b.bones[Chest].pos - b.bones[Pelvis].pos;
+        a.trunkTipHi = za::max(a.trunkTipHi, glm::degrees(za::atan2(glm::dot(trunk, b.fwd), za::max(trunk.z, 1e-4f))));
+        const WalkState w = walkState();
         a.flight += !w.planted[0] && !w.planted[1] ? 1 : 0;
     }
     if (lt.strip && (lt.phase == Walk || lt.phase == Run || lt.phase == Dirs || lt.phase == Circle) && a.n % 2 == 0)
@@ -511,7 +515,7 @@ void reportJoints(const char* name, bool straight, bool crouch, bool running)
     Con_Printf(
         "legs: %s: joints: knee up to %.0f deg, its bend with the leg's front at least %.2f; hip flexion %.0f..%.0f "
         "deg, abduction %.0f..%.0f deg; the ankles' gap across %.2f m at the least; knees %.2f..%.2f m and ankles "
-        "%.2f..%.2f m ahead of the hips; pelvis %.2f..%.2f m (bounce %.3f); in the air %.0f%% of the frames; the "
+        "%.2f..%.2f m ahead of the hips; pelvis %.2f..%.2f m (bounce %.3f), the trunk tipped %.0f deg; in the air %.0f%% of the frames; the "
         "cycle's cadence %.2f steps/s, stance ground %.2f m\n",
         name,
         a.kneeHi,
@@ -528,6 +532,7 @@ void reportJoints(const char* name, bool straight, bool crouch, bool running)
         a.pelvisLo,
         a.pelvisHi,
         bounce,
+        a.trunkTipHi,
         100.f * flight,
         2.f * gait.rate,
         gait.contact);
@@ -540,14 +545,15 @@ void reportJoints(const char* name, bool straight, bool crouch, bool running)
     const float kneeMost = crouch ? 160.f : 150.f;
     ltCheck(a.kneeHi <= kneeMost, "%s: the knees bend at most %.0f deg (%.0f)", name, kneeMost, a.kneeHi);
     ltCheck(a.hingeLo >= 0.2f, "%s: the knees hinge forward, never backwards (%.2f, at least 0.20)", name, a.hingeLo);
-    // (crouched the hips' flexion is printed, not checked: the trunk's crouch -- the pelvis a quarter metre off the
-    // floor, the trunk tipped forward -- leaves the thighs against the belly, 140-170 deg from the trunk's line,
-    // whatever the legs do; ROUND26 "legs3")
-    ltCheck(crouch || (a.hipFlexLo >= -35.f && a.hipFlexHi <= 120.f),
-            "%s: the hips flex in a person's range (%.0f..%.0f deg from the trunk, -35..120)",
+    // (legs5) Crouched, a deep squat's: to 145 (the pelvis at a quarter metre off the floor, legs3-4, folded the thighs
+    // up along the trunk, 140-180 deg and past it: the readout's -180..179; ROUND26 "legs5").
+    const float flexMost = crouch ? 145.f : 120.f;
+    ltCheck(a.hipFlexLo >= -35.f && a.hipFlexHi <= flexMost,
+            "%s: the hips flex in a person's range (%.0f..%.0f deg from the trunk, -35..%.0f)",
             name,
             a.hipFlexLo,
-            a.hipFlexHi);
+            a.hipFlexHi,
+            flexMost);
     ltCheck(a.abductLo >= -25.f && a.abductHi <= 45.f,
             "%s: the hips spread in a person's range (%.0f..%.0f deg, -25..45)",
             name,
