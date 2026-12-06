@@ -763,6 +763,28 @@ def scenarios():
         "idle_e1m1_flat with every weapon and the holster menu (the wheel's button, +flatholsters) held open: its "
         "thumbnails, the body preview, the bindings panel.", flat=True,
         setup=["impulse 9", "wait", "+flatholsters"], warm=60)
+    # ---- the PC profiling round of 2026-12-06 (group `pcprof`; ROUND26.md "pcprof"): the maps the new ambient
+    # features (shafts, motes, webs, moss, flies, embers, drips, grass) and rope shadows show on, the head turning
+    # round (a full turn in 8 steps over the window), a deathmatch with 8 bots and a pile of 20 ragdolls.
+    def turn_round(frames):
+        share = max(1, frames // 8)
+        return [x for k in range(8) for x in [f"vr_mock_look 0 {k * 45}"] + waits(share)]
+    add("turn_start", ["pcprof"], "the start hub, the head turning round", "start",
+        "The start map's spawn (its hall, the episode gates in view), looking round 8 ways.", body=turn_round)
+    add("turn_ropesdemo", ["pcprof"], "vrropesdemo, the head turning round", "vrropesdemo",
+        "The ropes demo map's spawn: ropes and chains with their shadows, looking round 8 ways.", body=turn_round)
+    add("turn_tutorial", ["pcprof"], "vrtutorial, the head turning round", "vrtutorial",
+        "The tutorial map's spawn, looking round 8 ways.", body=turn_round)
+    add("turn_e1m1", ["pcprof"], "E1M1's start, the head turning round", "e1m1",
+        "idle_e1m1 looking round 8 ways (the ambient features about the start).", body=turn_round)
+    add("mp_bots8", ["pcprof", "combat"], "deathmatch on dm3 with 8 FrikBot bots", "dm3",
+        "A listen server (deathmatch 1, maxplayers 9) on dm3 with 8 bots added (impulse 100) running, fighting each "
+        "other and the god-mode player, the head turning round.", header=["deathmatch 1", "maxplayers 9", "skill 2"],
+        hostile=True, setup=[x for _ in range(8) for x in ["impulse 100"] + waits(10)], warm=600, body=turn_round)
+    add("ragdolls_pile20", ["pcprof", "physics"], "20 grunts killed at once into a pile (ragdolls)", RANGE,
+        "20 grunts packed close (vr_ragdoll_max 20) all killed in one frame (vr_test_monsters 3): the pile falling "
+        "and settling over the window.", setup=["vr_ragdoll_max 20"] + spawn_grid(20, GRUNTS, x0=120, dx=28, per_row=5,
+        dy=28) + waits(30), warm=0, body=lambda frames: ["vr_test_monsters 3"])
     for n in ("idle_e1m1", "fight_ad_tears", "fight_ad_sepulcher", "play_ad_tfuma_fight", "armed_16", "crowd_ad_40",
               "combined", "particles_dense", "explosions_storm", "gore_blast_crowd_32", "lights_32", "flashlight_e1m1",
               "tanks_fields", "water_range_surface", "lava_e1m7"):
