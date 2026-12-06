@@ -5577,7 +5577,17 @@ glm::vec3 bodyRide(const hands::State& s)
     // (his own eye, not the fly camera's; mantle4: less a flat mantle's lean the view went in with, the body leaning by
     // itself in avatar::pose -- ridden too, it leant in twice)
     const glm::vec3 cam = flycam::eyeOrg() - climb::mantleViewShifted();
-    return (cam - (s.head + camShiftWorld(aim))) * rideShare() + fwdBob(flycam::eyeAngles());
+    // flatbob (bodylean's open item: the hips went up and down Quake's 6.4-unit view bob a step at a run, out of step
+    // with the gait, and at its top the standing leg went straight and the foot left the floor): the body is posed off
+    // the eye without the view's walk bob (V_CalcRefdef's, seatview_t bob) nor the walk's forward bob (fwdBob): the
+    // camera and the drawn hands keep both, the arms take the difference. A step's and a lift's easing are still ridden
+    // (the eye lags up to 12 units under the box's climbing a stair: posed off the box, the camera stood in the chest).
+    // The roll, a hit's kick, the punch and the idle sway turn the view only: the body never had them (it is turned by
+    // the aim, cl.viewangles). vr_flat_body_quake_bob 1: the old ride, the whole bob and the forward bob.
+    const float quake = za::clamp(vr_flat_body_quake_bob.value, 0.f, 1.f);
+    const float bob   = V_SeatView()->bob * (1.f - quake);
+    return (cam - glm::vec3{0.f, 0.f, bob} - (s.head + camShiftWorld(aim))) * rideShare() +
+           fwdBob(flycam::eyeAngles()) * quake;
 }
 
 bool viewMove(const hands::State& s, glm::vec3& move, glm::vec3& turn)

@@ -173,6 +173,7 @@ vr_body_pauldrons|0|Options - Player Appearance|Pauldrons|Options > Player Appea
 vr_body_pauldron_style|0|Options - Player Appearance|Pauldron Style|Options > Player Appearance > Pauldron Style
 vr_body_pauldron_size|0|Options - Player Appearance|Pauldron Size|Options > Player Appearance > Pauldron Size
 vr_body_shoulders|0|Options - Player Appearance|Shoulders|Options > Player Appearance > Shoulders
+vr_body_motion|0|Options - Player Appearance|Body Motion|Options > Player Appearance > Body Motion
 vr_ghost_hands|0|Options - Player Appearance|Ghost Hands|Options > Player Appearance > Ghost Hands
 vr_ghost_hands_which|0|Options - Player Appearance|Ghost Which Hands|Options > Player Appearance > Ghost Which Hands
 vr_ghost_hands_alpha|0|Options - Player Appearance|Ghost Opacity|Options > Player Appearance > Ghost Opacity
@@ -6295,6 +6296,15 @@ vr_body_shoulderjoin_rise|2|Tunables|Shoulders: Rise|Advanced Settings > Debug >
 vr_body_shoulderjoin_inset|2|Tunables|Shoulders: Inset|Advanced Settings > Debug > Tunables > Shoulders: Inset
 vr_body_shoulderjoin_follow|2|Tunables|Shoulders: Follow the Arm|Advanced Settings > Debug > Tunables > Shoulders: Follow the Arm
 vr_body_shoulderjoin_standoff|2|Tunables|Shoulders: Standoff|Advanced Settings > Debug > Tunables > Shoulders: Standoff
+vr_body_motion_lean|2|Tunables|Motion: Lean with Speed|Advanced Settings > Debug > Tunables > Motion: Lean with Speed
+vr_body_motion_curve|2|Tunables|Motion: Curve Lean|Advanced Settings > Debug > Tunables > Motion: Curve Lean
+vr_body_motion_accel|2|Tunables|Motion: Acceleration Lean|Advanced Settings > Debug > Tunables > Motion: Acceleration Lean
+vr_body_motion_most|2|Tunables|Motion: Most Lean|Advanced Settings > Debug > Tunables > Motion: Most Lean
+vr_body_motion_spring|2|Tunables|Motion: Spring Stiffness|Advanced Settings > Debug > Tunables > Motion: Spring Stiffness
+vr_body_motion_hip_sway|2|Tunables|Motion: Hip Sway|Advanced Settings > Debug > Tunables > Motion: Hip Sway
+vr_body_motion_hip_roll|2|Tunables|Motion: Hip Roll|Advanced Settings > Debug > Tunables > Motion: Hip Roll
+vr_body_motion_bob|2|Tunables|Motion: Hip Bob|Advanced Settings > Debug > Tunables > Motion: Hip Bob
+vr_body_motion_knee|2|Tunables|Motion: Knee Bend|Advanced Settings > Debug > Tunables > Motion: Knee Bend
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6398,6 +6408,7 @@ vr_agarmor_hero|2|Debug - Views|Armour Hero Plates|Advanced Settings > Debug > V
 vr_agarmor_emblem|2|Debug - Views|Armour Emblem|Advanced Settings > Debug > Views > Armour Emblem
 vr_agarmor_folds|2|Debug - Views|Leather Folds|Advanced Settings > Debug > Views > Leather Folds
 vr_agarmor_fold_depth|2|Debug - Views|Leather Fold Depth|Advanced Settings > Debug > Views > Leather Fold Depth
+vr_agarmor_clean|2|Debug - Views|Clean Armour Generation|Advanced Settings > Debug > Views > Clean Armour Generation
 vr_agarmor_bend|2|Debug - Views|Bend Armoured Elbows and Knees|Advanced Settings > Debug > Views > Bend Armoured Elbows and Knees
 vr_agarmor_pose_frame|2|Debug - Views|Hold Armoured Bodies at Frame|Advanced Settings > Debug > Views > Hold Armoured Bodies at Frame
 vr_agarmor_bridge_trace|2|Debug - Views|Trace the Joints' Leather|Advanced Settings > Debug > Views > Trace the Joints' Leather
@@ -7110,6 +7121,9 @@ vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > De
 |2|Debug - Reports|Menu Panel Back in Front|Advanced Settings > Debug > Reports > Menu Panel Back in Front
 |2|Debug - Reports|Menu Panels|Advanced Settings > Debug > Reports > Menu Panels
 |2|Debug - Reports|Menu Panel in the World Here|Advanced Settings > Debug > Reports > Menu Panel in the World Here
+|2|Debug - Reports|World Panels: Controller Session|Advanced Settings > Debug > Reports > World Panels: Controller Session
+|2|Debug - Reports|World Panels: Session As Detected|Advanced Settings > Debug > Reports > World Panels: Session As Detected
+|2|Debug - Reports|Test Tutorial Keys Wall|Advanced Settings > Debug > Reports > Test Tutorial Keys Wall
 |2|Debug - Reports|Test Idle World Panels|Advanced Settings > Debug > Reports > Test Idle World Panels
 vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Settings > Debug > Reports > World Panels Culled Out of View
 |2|Debug - Reports|World Menu Panels|Advanced Settings > Debug > Reports > World Menu Panels
@@ -7542,6 +7556,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Crouched Gun Offset Test|Advanced Settings > Debug > Tests > Crouched Gun Offset Test
 |2|Debug - Tests|Crouched Lean Test|Advanced Settings > Debug > Tests > Crouched Lean Test
 |2|Debug - Tests|Third-Person Body Walk and Crawl Test|Advanced Settings > Debug > Tests > Third-Person Body Walk and Crawl Test
+|2|Debug - Tests|Body Lean and Stride Test|Advanced Settings > Debug > Tests > Body Lean and Stride Test
 |2|Debug - Tests|Headset Crawl Legs Test|Advanced Settings > Debug > Tests > Headset Crawl Legs Test
 |2|Debug - Tests|Headset Crouch and Floor Test|Advanced Settings > Debug > Tests > Headset Crouch and Floor Test
 |2|Debug - Tests|Crouched Sights Arms Test|Advanced Settings > Debug > Tests > Crouched Sights Arms Test

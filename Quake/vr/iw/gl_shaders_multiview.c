@@ -328,6 +328,10 @@ int GL_MultiviewCheck (void (*report) (const char *name, int ported, int ok, con
 		for (j = 0; j < 2; j++)
 		{
 			shaders[i][j] = src->sources[j] ? GL_CreateShader (types[j], src->sources[j], src->macros, src->name) : 0;
+			// (a vertex-only program under ES: the empty fragment shader its real twin gets, GL_MultiviewMake; without
+			// it the twin never links on the Quest and the check failed every depth-only pass: questprof)
+			if (j == 1 && !shaders[i][j] && shaders[i][0] && GL_VertexOnlyEmptyFrag ())
+				shaders[i][j] = GL_CreateShader (GL_FRAGMENT_SHADER, "void main() {}\n", src->macros, src->name);
 			if (shaders[i][j])
 				GL_AttachShaderFunc (programs[i], shaders[i][j]);
 		}

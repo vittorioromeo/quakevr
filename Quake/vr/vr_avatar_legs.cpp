@@ -84,6 +84,7 @@ void swapMotion(Motion& m)
     za::genericSwap(climbing, m.climbing);
     za::genericSwap(climbHang, m.climbHang);
     za::genericSwap(bodyPitch, m.bodyPitch);
+    za::genericSwap(bodyLean, m.bodyLean);
 }
 
 } // namespace detail
@@ -330,7 +331,8 @@ void updateGait(const Body& b, float dt)
 void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
 {
     share *= gait.amount;
-    if (share < 1e-3f || !gaitModeOn(vr_flat_gait_trunk.value, flatBody))
+    // (bodylean: with vr_body_motion every body's trunk moves with the walk, a headset's too, unless it is off: 0)
+    if (share < 1e-3f || !gaitModeOn(vr_flat_gait_trunk.value, flatBody || motionOn()))
     {
         return;
     }
@@ -343,8 +345,10 @@ void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
     const float chestYaw = glm::radians(za::clamp(vr_flat_gait_chest_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
     // Over the standing foot (the left on the ground for the phase's first half): to its side, about the neck's top.
     const float sway = glm::radians(za::clamp(vr_flat_gait_sway.value, 0.f, 15.f)) * s1 * k;
-    // Lowest as a foot lands (both feet down: the phase's 0 and pi), highest as they pass.
-    const float bob = -za::clamp(vr_flat_gait_bob.value, 0.f, 0.1f) * c2 * k * b.m2w;
+    // Lowest as a foot lands (both feet down: the phase's 0 and pi), highest as they pass. (flatbob: with vr_body_motion,
+    // down from where it stands, never up, as its hips' own stride: risen as the legs passed, the standing leg went
+    // straight under it -- the flat knees locked at a run, 0.3 deg -- the same span, all of it below.)
+    const float bob = -za::clamp(vr_flat_gait_bob.value, 0.f, 0.1f) * (c2 + (motionOn() ? 1.f : 0.f)) * k * b.m2w;
 
     Bone&           p    = b.bones[Pelvis];
     Bone&           sp   = b.bones[Spine];
@@ -642,9 +646,27 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     }
 
     // The knee points between the body's forward and the foot's (swimming, the body's).
-    glm::vec3   target  = glm::vec3{ft.pos.x, ft.pos.y, footZ + ft.lift * b.m2w} + gaitOffset(b, side);
+    glm::vec3   target  = glm::vec3{ft.pos.x, ft.pos.y, footZ + ft.lift * b.m2w} + gaitOffset(b, side) + leanFeet(b);
     glm::vec3   kneeDir = safeNormalize(b.fwd + footFwd, b.fwd);
     const float swim    = water.swim;
+    // bodylean (vr_body_motion): walking, the legs reach a little longer than straight (the knees bend through the
+    // stride instead of locking), and a foot further out than the leg reaches (a stride's ends) comes in along the
+    // floor rather than hanging short of it in the air, straight-legged. Less what the other poses below take.
+    const float walkLegs = b.motionShare * (1.f - swim) * (1.f - bodyPitch.lying) * (1.f - bodyPitch.sliding) *
+                           (1.f - climbing.weight);
+    const float kneeLong = 1.f + walkKnee() * walkLegs;
+    if (const float pull = walkLegs * gait.amount; pull > 1e-3f)
+    {
+        const float     reach = 0.985f * (a + l) * kneeLong;
+        const glm::vec3 d     = target - t.pos;
+        const float     flat  = glm::length(glm::vec2{d.x, d.y});
+        if (glm::length(d) > reach && flat > 1e-3f)
+        {
+            const float     most = za::sqrt(za::max(0.f, reach * reach - d.z * d.z));
+            const glm::vec3 in   = t.pos + glm::vec3{d.x * (most / flat), d.y * (most / flat), d.z};
+            target               = glm::mix(target, in, pull);
+        }
+    }
     if (swim > 1e-3f)
     {
         target = glm::mix(target, swimFoot(b, side, t.pos, a + l), swim);
@@ -769,8 +791,9 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // (walljump: a wall jump's foot out to the wall and pushing off it, flat and headset alike)
     const bool wallKick  = !kicking && walljump::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
     kicking              = kicking || wallKick;
-    const float thighNow = a * kickStretch;
-    const float shinNow  = l * kickStretch;
+    const float legLong  = kicking ? 1.f : kneeLong; // (a kick's own stretch instead)
+    const float thighNow = a * kickStretch * legLong;
+    const float shinNow  = l * kickStretch * legLong;
 
     glm::vec3       bend;
     const glm::vec3 knee = twoBone(t.pos, target, thighNow, shinNow, kneeDir + outward * 0.1f, kneeDir, bend);
@@ -784,6 +807,11 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // shin, the top of the foot towards the knee's front.
     const glm::vec3 toe = bd.toe[side] - bd.pos[foot];
     f.pos               = knee + shinDir * shinNow;
+    if (legLong != 1.f)
+    {
+        t.stretch = legLong; // (the mesh's thigh and shin lengthen with the chain, as a kick's)
+        c.stretch = legLong;
+    }
     if (kicking)
     {
         t.stretch = kickStretch; // (drawn along the bone: the mesh's thigh and shin lengthen with the chain)

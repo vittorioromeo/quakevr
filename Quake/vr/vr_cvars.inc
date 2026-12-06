@@ -2136,6 +2136,7 @@ QVR_CVAR(vr_player_plates, "1", CVAR_ARCHIVE | QVR_PREF)       // the armour you
 QVR_CVAR(vr_player_plates_morph_time, "0.6", CVAR_ARCHIVE) // a plate gained comes in over this many seconds, as a gun's other ammo's model does (vr_weapon_morph_time's dissolve; 0 at once)
 QVR_CVAR(vr_pp_test, "0", CVAR_NONE)                  // the player's plates' test (QC/vr_playerplates_test.qc): 1 counts, hits, morphs, damage, helmet; 2 and 3 a save and a level change kept; 5-7 full, half and torso only, for the eyes
 QVR_CVAR(vr_body_pauldrons, "1", CVAR_ARCHIVE)        // pauldrons on the body's shoulders, after the Quake ranger's (make_pauldron.py)
+QVR_CVAR(vr_body_motion, "1", CVAR_ARCHIVE)           // bodylean: the body leans into its movement and curves and its hips move with the stride (vr_avatar_motion.cpp; every body you see; the view never moves); 0 off
 QVR_CVAR(vr_body_shoulders, "1", CVAR_ARCHIVE)        // the vest's fabric over each shoulder joining the arm to the torso (vr_shoulderjoin.cpp; every body you see); 0 off
 QVR_CVAR(vr_body_pauldron_style, "1", CVAR_ARCHIVE)   // 0 the ranger's brown leather, 1 the colour of the armour worn (leather without), 2 steel
 QVR_CVAR(vr_body_pauldron_size, "1", CVAR_ARCHIVE)    // their size (scaled with the build too)
@@ -3048,9 +3049,10 @@ QVR_CVAR(vr_amb_webs_show, "0", CVAR_NONE)  // Debug > Ambient > Cobwebs: every 
 QVR_CVAR(vr_amb_flies_show, "0", CVAR_NONE) // Debug > Ambient > Flies: the flies drawn big and red (where the swarms are)
 // Hanging moss and roots (ambmoss, vr_amb_moss.cpp): strands under ledges, ceilings, arch lips and beams of rock, brick,
 // wood and dirt textures. Options > Display and Graphics > Ambient > Hanging Moss: 0 Off, 1 Low, 2 Medium, 3 High
-// (density, length, distance). Off on Quest standalone (#ifdef __ANDROID__).
+// (density, length, distance). Low on Quest standalone (#ifdef __ANDROID__; questprof measured e1m3 on the Quest 3 at 0.9: Low
+// +0.10 ms GPU, +0.06 CPU; Medium +0.36 GPU, +0.57 CPU).
 #ifdef __ANDROID__
-#define QVR_MOSS_DEFAULT "0"
+#define QVR_MOSS_DEFAULT "1"
 #else
 #define QVR_MOSS_DEFAULT "2"
 #endif
