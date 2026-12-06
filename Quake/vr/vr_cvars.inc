@@ -912,6 +912,10 @@ QVR_CVAR(vr_xr_eye_array, "1", CVAR_NONE)
 // refuses every foveated depth texture (GL_FRAMEBUFFER_INCOMPLETE_FOVEATION_QCOM, as C4o found for our own targets), so
 // a refused mode falls back plain after one frame, said on the console (perf_1207/singlepass.md)
 QVR_CVAR(vr_xr_eye_array_depth_fov, "0", CVAR_NONE)
+// Debug > Profiling and Memory > Foveation Bits Log (fovcheck, perf_1207/singlepass.md s8): 1 reads each eye image's
+// GL_QCOM_texture_foveated bits every time it is about to be drawn (vr_stereo.cpp probeFoveation): a console line when an
+// image's bits change, and once a second every image's frames drawn and how many unfoveated (bits 0). 0 (default) off
+QVR_CVAR(vr_xr_foveation_bits_log, "0", CVAR_NONE)
 QVR_CVAR(vr_stereo_single_ran, "0", CVAR_ROM) // (read-only: 1 when the last frame's eyes were single-pass; tests wait on it: stereo_single_es_test.sh)
 // 1: a line a second in qvr_openxr.txt while VR runs: the frames (rendered, the last one shown again, without layers),
 // the display periods missed, and each OpenXR call's time (average and worst), the session's state; 0 none.
