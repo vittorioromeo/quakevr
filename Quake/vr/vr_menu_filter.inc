@@ -875,6 +875,22 @@ void filterPress(int hit)
     }
 }
 
+// bugs1207: a pad's B while the box's on-screen keyboard shows (X or a click on the box opened it): the keyboard hidden
+// and nothing else (true: taken); a second B goes back. Shown: the flat screen's (vr_vkeyboard flatWanted), or the one
+// Splitscreen's map list steers with its pads (X's: their sticks on the menu's cursor). Otherwise (the headset's
+// floating keyboard, always there) B goes back.
+bool filterKeyboardBack(int key)
+{
+    if (key != K_BBUTTON || !qvr::menu::filterKeyboardWanted() ||
+        (!qvr::vkeyboard::flatShown() && !M_Splitscreen_OwnsPads()))
+    {
+        return false;
+    }
+    filterPanel.padKeyboard = false;
+    qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
+    return true;
+}
+
 // The page's keys the panel takes first (true: taken): a click on it; X (the flat gamepad's keyboard for the box);
 // while there is text, Backspace takes a letter off, Escape clears it, Enter goes to the best suggestion when nothing
 // here matches.
@@ -898,6 +914,10 @@ bool filterKey(int key)
             textedit::mouseDown(filterPanel.query[page], filterPanel.edit[page], filterMaxQuery, m_mousex, m_mousey);
         }
         filterPress(hit);
+        return true;
+    }
+    if (filterKeyboardBack(key))
+    {
         return true;
     }
     if (!filterPanel.query[page].empty())
