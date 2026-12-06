@@ -34,11 +34,14 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
@@ -69,10 +72,13 @@ struct DomeRing
     float size;
 };
 constexpr DomeRing dome[domeRings]{{0.65f, 0.76f}, {0.35f, 0.94f}}; // (round: a half ball)
-constexpr float    capBack = 1.f;
-constexpr float    topOver = 0.015f; // metres the dome's top is above the arm's own top (its cap) at the least
-constexpr float    ballOff = 0.008f; // metres more round the ball besides (the arm's blended top moves under it)
-constexpr float ballBulge  = 0.06f;  // the rings round the ball pushed out by this (of its girth) at the curve's middle
+constexpr float    capBack   = 1.f;
+constexpr float    topOver   = 0.015f; // metres the dome's top is above the arm's own top (its cap) at the least
+constexpr float    pinchFrom = 1.2f;   // radians the ends are bent apart before the armpit's rings are squashed...
+constexpr float    pinchOver = 1.0f;   // ... in full this much further
+constexpr float    pinchMost = 0.f;    // ... to this much less of their girth (0: off; any pinch showed the arm's skin)
+constexpr float    ballOff   = 0.008f; // metres more round the ball besides (the arm's blended top moves under it)
+constexpr float ballBulge = 0.06f; // the rings round the ball pushed out by this (of its girth) at the curve's middle
 
 // The vest's fabric in the torso block (make_vrbody.py vest_texel): round the sleeve the back's quilting either side of
 // the spine (bu, 0 the front's lacing), along it the vest's middle (bv, 0 the trousers' top .. 1 the collar).
@@ -90,6 +96,8 @@ struct Ring
     glm::vec3 n{0.f, 0.f, 1.f};
     float     ra{1.f};
     float     rb{1.f};
+    glm::vec3 w{0.f}; // (the inside of the bend, square to n: the ring squashed along it to k of its girth)
+    float     k{1.f};
 };
 
 // A row of the upper arm's vertices: how far down the arm from the shoulder, its half girth forward and the other way.
@@ -112,6 +120,7 @@ struct Side
     float     ballA{0.f};     // the shoulder's ball: the arm's furthest skin from its axis round the joint, forward
     float     ballB{0.f};     // ... and the other way (out from the torso, as the arm hangs)
     float     top{0.f};       // how far up the arm's own top (its cap) is above the joint
+    float     topR{0.f};      // the girth of the arm's top ring (its cap's rim), round its axis
     float     torsoHalf{0.f}; // the torso's half width at the shoulder's height
     Ring      rest[ringsPerSide];
 };
@@ -184,10 +193,32 @@ void eachVertex(const aliashdr_t* hdr, F&& f)
 // The ends now, as the tunables make them (bind pose: the rest; else carried by the chest's and the arm's matrices).
 struct Ends
 {
-    Ring torso, arm, hem;
+    Ring  torso, arm, hem;
+    float rise{0.f};  // the torso end's middle above the joint, up the arm
+    float reach{0.f}; // the arm end below it
+    float off{0.f};   // the standoff off the arm's skin
 };
 
-[[nodiscard]] Ends endsOf(const Side& s)
+// The arm's girth round its axis at along from the joint (between its rows; its first or last beyond them).
+void girthAt(const Side& s, float along, float& a, float& b)
+{
+    a = along < s.row[0].along ? s.row[0].a : s.row[s.rows - 1].a;
+    b = along < s.row[0].along ? s.row[0].b : s.row[s.rows - 1].b;
+    for (int i = 0; i + 1 < s.rows; i++)
+    {
+        const Row& lo = s.row[i];
+        const Row& hi = s.row[i + 1];
+        if (along >= lo.along && along <= hi.along)
+        {
+            const float k = hi.along > lo.along ? (along - lo.along) / (hi.along - lo.along) : 0.f;
+            a             = lo.a + (hi.a - lo.a) * k;
+            b             = lo.b + (hi.b - lo.b) * k;
+            return;
+        }
+    }
+}
+
+[[nodiscard]] Ends endsOf(const Side& s, bool under = false)
 {
     const float size  = za::clamp(vr_body_shoulderjoin_size.value, 0.25f, 3.f);
     const float reach = za::clamp(vr_body_shoulderjoin_reach.value, 0.02f, 0.25f) * metre;
@@ -198,29 +229,29 @@ struct Ends
     t.n     = s.down;
     t.a     = across(t.n);
     t.b     = glm::cross(t.n, t.a);
-    t.ra    = (s.ballA * ballOver + ballOff * metre) * size;
-    t.rb    = (s.ballB * ballOver + ballOff * metre) * size;
+    t.ra    = (s.ballA * ballOver + (under ? 0.f : ballOff * metre)) * size;
+    t.rb    = (s.ballB * ballOver + (under ? 0.f : ballOff * metre)) * size;
     // (up the arm by the rise, and at least so far that the dome is over the arm's own top)
-    const float rise = za::max(vr_body_shoulderjoin_rise.value * metre,
-                               s.top + topOver * metre - za::max(t.ra, t.rb) * capBack);
-    t.c              = s.joint - s.down * rise - s.out * (vr_body_shoulderjoin_inset.value * metre);
+    const float most = za::min(t.ra, t.rb) - topOver * metre; // (the ball's reach less the margin)
+    const float lift = most > s.topR ? za::sqrt(most * most - s.topR * s.topR) : 0.f;
+    // (under a pauldron: its cap over the arm's top, the dome kept down on the ball)
+    const float rise = under ? vr_body_shoulderjoin_rise.value * metre
+                             : za::max(vr_body_shoulderjoin_rise.value * metre,
+                                       za::max(s.top + topOver * metre - za::max(t.ra, t.rb) * capBack, s.top - lift));
+    if (!under && most <= s.topR) // (a ball too small to hold the rim: grown to)
+    {
+        t.ra += s.topR - most;
+        t.rb += s.topR - most;
+    }
+    t.c = s.joint - s.down * rise - s.out * (vr_body_shoulderjoin_inset.value * metre);
     // The arm's end, round it a hair off its skin; the hem under its skin a little further down. (The arm's girth
     // there between its rows.)
     const float off  = za::clamp(vr_body_shoulderjoin_standoff.value, 0.f, 0.03f) * metre;
-    float       armA = s.row[s.rows - 1].a, armB = s.row[s.rows - 1].b;
-    for (int i = s.rows - 2; i >= 0; i--)
-    {
-        const Row& lo = s.row[i];
-        const Row& hi = s.row[i + 1];
-        if (reach >= lo.along && reach <= hi.along)
-        {
-            const float k = hi.along > lo.along ? (reach - lo.along) / (hi.along - lo.along) : 0.f;
-            armA          = lo.a + (hi.a - lo.a) * k;
-            armB          = lo.b + (hi.b - lo.b) * k;
-        }
-    }
-    armA     = reach < s.row[0].along ? s.row[0].a : armA;
-    armB     = reach < s.row[0].along ? s.row[0].b : armB;
+    float       armA = 0.f, armB = 0.f;
+    girthAt(s, reach, armA, armB);
+    e.rise   = rise;
+    e.reach  = reach;
+    e.off    = off;
     Ring& a  = e.arm;
     a.n      = s.down;
     a.a      = across(a.n);
@@ -251,7 +282,7 @@ struct Ends
 }
 
 // The rings between the ends: the curve, the slerped frames, the girth eased through the ball's.
-void ringsOf(const Ends& e, float ballA, float ballB, float m2u, Ring out[ringsPerSide])
+void ringsOf(const Ends& e, const Side& s, float m2u, Ring out[ringsPerSide])
 {
     const float     size = za::clamp(vr_body_shoulderjoin_size.value, 0.25f, 3.f);
     const float     soft = za::clamp(vr_body_shoulderjoin_soft.value, 0.f, 3.f);
@@ -261,8 +292,8 @@ void ringsOf(const Ends& e, float ballA, float ballB, float m2u, Ring out[ringsP
     const glm::vec3 tA = A.n * (len * soft), tB = B.n * (len * soft);
     const glm::quat qA     = glm::quat_cast(glm::mat3{A.a, A.b, A.n});
     const glm::quat qB     = glm::quat_cast(glm::mat3{B.a, B.b, B.n});
-    const float     bulgeA = ballA * m2u * size * ballBulge; // (m2u: the body's scale now)
-    const float     bulgeB = ballB * m2u * size * ballBulge;
+    const float     bulgeA = s.ballA * m2u * size * ballBulge; // (m2u: the body's scale now)
+    const float     bulgeB = s.ballB * m2u * size * ballBulge;
     // The dome over the top: rings on the torso end's frame, back up its axis and smaller.
     for (int i = 0; i < domeRings; i++)
     {
@@ -286,8 +317,32 @@ void ringsOf(const Ends& e, float ballA, float ballB, float m2u, Ring out[ringsP
         const float k     = t2 * (3.f - 2.f * t); // (the torso end's girth eased into the arm's, pushed out between)
         const float hump  = za::sin(pi * t);
         (void)u;
-        r.ra = A.ra + (B.ra - A.ra) * k + bulgeA * hump;
-        r.rb = A.rb + (B.rb - A.rb) * k + bulgeB * hump;
+        r.ra             = A.ra + (B.ra - A.ra) * k + bulgeA * hump;
+        r.rb             = A.rb + (B.rb - A.rb) * k + bulgeB * hump;
+        const float at   = -e.rise + (e.reach + e.rise) * t; // (about where down the arm the ring is)
+        float       skin = 0.f;                              // (the arm's own girth there, off its skin)
+        if (at >= s.row[0].along)
+        {
+            float ga = 0.f, gb = 0.f;
+            girthAt(s, at, ga, gb);
+            r.ra = za::max(r.ra, (ga + e.off) * m2u);
+            r.rb = za::max(r.rb, (gb + e.off) * m2u);
+            skin = (za::min(ga, gb) + e.off) * m2u;
+        }
+
+        // (bent past pinchFrom between the ends: the inside of the bend drawn in, the ring's middle moved out so
+        // its outer side stays; no rings folding through each other in the armpit, none drawn inside the arm)
+        const float     bend = za::acos(za::clamp(glm::dot(A.n, B.n), -1.f, 1.f));
+        float           amt  = za::clamp((bend - pinchFrom) / pinchOver, 0.f, 1.f) * pinchMost * hump;
+        const glm::vec3 in   = (B.n - A.n) - r.n * glm::dot(B.n - A.n, r.n);
+        if (amt > 0.f && glm::length(in) > 1e-4f)
+        {
+            r.w               = glm::normalize(in);
+            const float along = glm::length(glm::vec2{glm::dot(r.w, r.a) * r.ra, glm::dot(r.w, r.b) * r.rb});
+            amt               = za::min(amt, za::max(0.f, (1.f - skin / za::max(along, 1e-4f)) * 0.5f));
+            r.k               = 1.f - amt;
+            r.c -= r.w * (along * amt);
+        }
     }
     out[ringsPerSide - 1] = e.hem;
 }
@@ -357,6 +412,7 @@ bool measure(const qmodel_t* body, Info& info)
                 s.ballA = za::max(s.ballA, za::abs(glm::dot(r, a)));
                 s.ballB = za::max(s.ballB, za::abs(glm::dot(r, b)));
                 s.top   = za::max(s.top, -along);
+                s.topR  = along < -0.03f * metre ? za::max(s.topR, glm::length(r)) : s.topR;
             }
             if (weightOn(v, info.chest) > 0.98f && za::abs(p.z - s.joint.z) < 0.04f * metre)
             {
@@ -418,7 +474,7 @@ bool measure(const qmodel_t* body, Info& info)
     for (int side = 0; side < 2; side++)
     {
         Side& s = info.side[side];
-        ringsOf(endsOf(s), s.ballA, s.ballB, 1.f, s.rest);
+        ringsOf(endsOf(s), s, 1.f, s.rest);
     }
     return true;
 }
@@ -607,7 +663,12 @@ bool build(qmodel_t* mod, const Info& info, const aliashdr_t* kh)
 void ringMatrix(const Ring& from, const Ring& to, float* m)
 {
     const glm::mat3 lf{from.a * from.ra, from.b * from.rb, from.n};
-    const glm::mat3 lt{to.a * to.ra, to.b * to.rb, to.n};
+    glm::mat3       lt{to.a * to.ra, to.b * to.rb, to.n};
+    if (to.k < 1.f) // (squashed along w: the armpit's rings)
+    {
+        const glm::mat3 squash = glm::mat3{1.f} - glm::outerProduct(to.w, to.w) * (1.f - to.k);
+        lt                     = squash * lt;
+    }
     const glm::mat3 l = lt * glm::inverse(lf);
     const glm::vec3 t = to.c - l * from.c;
     for (int row = 0; row < 3; row++)
@@ -714,7 +775,7 @@ qmodel_t* modelFor(const qmodel_t* body)
     return m.model;
 }
 
-int bones(const qmodel_t* body, const float* src, int have, float* out)
+int bones(const qmodel_t* body, const float* src, int have, float* out, unsigned under)
 {
     const Info* info = infoFor(body);
     if (!info || !src || have <= za::max(info->chest, za::max(info->arm[0], info->arm[1])))
@@ -730,9 +791,10 @@ int bones(const qmodel_t* body, const float* src, int have, float* out)
         const Side&  s     = info->side[side];
         const float* chest = src + info->chest * 12;
         const float* arm   = src + info->arm[side] * 12;
-        const Ends   rest  = endsOf(s);
-        Ends         now;
-        now.torso = carried(rest.torso, chest);
+        const Ends   rest  = endsOf(s, ((under >> side) & 1u) != 0u);
+        Ends         now   = rest;
+        now.torso          = carried(rest.torso, chest);
+        now.arm            = carried(rest.arm, arm);
         {
             // (the torso's end turned vr_body_shoulderjoin_follow of the way the arm has turned from the chest, round
             // the shoulder as the arm carries it: the dome rides the deltoid, the bend between the ends less)
@@ -749,12 +811,11 @@ int bones(const qmodel_t* body, const float* src, int have, float* out)
             now.torso.b           = part * now.torso.b;
             now.torso.n           = part * now.torso.n;
         }
-        now.arm = carried(rest.arm, arm);
         now.hem = carried(rest.hem, arm);
         // (the ball's girth as the chest's matrix scales it: the body's own size)
         const float m2u = glm::length(glm::vec3{chest[0], chest[4], chest[8]});
         Ring        rings[ringsPerSide];
-        ringsOf(now, s.ballA, s.ballB, m2u, rings);
+        ringsOf(now, s, m2u, rings);
         for (int i = 0; i < ringsPerSide; i++)
         {
             ringMatrix(s.rest[i], rings[i], out + (side * ringsPerSide + i) * 12);

@@ -3865,7 +3865,7 @@ QVR_TUNABLE(vr_clothes_saturation, "0.4") // x: the clothes' saturation after th
 QVR_TUNABLE(vr_clothes_lightness, "1.25") // x: the clothes' lightness after the shift times this (1: as the shift makes it)
 QVR_TUNABLE(vr_clothes_sat_floor, "0.4") // the texel's saturation lifted to mix(this, 1, its own) before the shift: even the vest's darkest browns read the hue (0: as painted)
 // shoulderjoin: the vest's fabric over each shoulder, joining the arm to the torso (vr_shoulderjoin.cpp; ROUND26.md "shoulderjoin")
-QVR_TUNABLE(vr_body_shoulderjoin_size, "1.1") // x: its girth round the shoulder's ball and where it leaves the torso (1: the ball's own)
+QVR_TUNABLE(vr_body_shoulderjoin_size, "0.95") // x: its girth round the shoulder's ball and where it leaves the torso (1: the ball's own)
 QVR_TUNABLE(vr_body_shoulderjoin_soft, "1") // x: how softly it bends from the torso to the arm (its curve's tangents, of its length; 0 a straight cut)
 QVR_TUNABLE(vr_body_shoulderjoin_reach, "0.1") // metres down the upper arm it ends (its hem just past)
 QVR_TUNABLE(vr_body_shoulderjoin_rise, "0.015") // metres its dome's end is up the arm above the shoulder joint (the arm's rest direction)

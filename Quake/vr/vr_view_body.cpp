@@ -243,6 +243,44 @@ void platesNow(view::BodyPlates& out)
     view::morphPlates(p, on, type, pieces, vr_gametime, out);
 }
 
+// (the bodies whose pauldrons were drawn, a bit a side: their shoulder joins kept under them; shoulderBonePoses)
+struct ShoulderUnder
+{
+    const entity_t* body{nullptr};
+    int             frame{-1};
+    unsigned        under{0};
+};
+constexpr int shoulderUnderCount = 64;
+ShoulderUnder shoulderUnders[shoulderUnderCount]; // seat-shared: a body's own entry, the oldest taken for a new one
+
+void noteUnder(const entity_t* body, unsigned under)
+{
+    ShoulderUnder* slot = nullptr;
+    for (ShoulderUnder& u : shoulderUnders)
+    {
+        slot = u.body == body ? &u : slot;
+    }
+    for (ShoulderUnder& u : shoulderUnders)
+    {
+        slot = slot && slot->body == body ? slot : !slot || u.frame < slot->frame ? &u : slot;
+    }
+    slot->body  = body;
+    slot->frame = host_framecount;
+    slot->under = under;
+}
+
+[[nodiscard]] unsigned underOf(const entity_t* body)
+{
+    for (const ShoulderUnder& u : shoulderUnders)
+    {
+        if (u.body == body)
+        {
+            return u.under;
+        }
+    }
+    return 0u;
+}
+
 // Your skinned body (vr_body_mode 2 and 3; 1, the old floating torso, is 2), its arms reaching the drawn hands' wrists,
 // the armour's plates on it (vr_player_plates) and the pauldrons (vr_body_pauldrons; make_pauldron.py, after the Quake
 // ranger's: a cap over each shoulder, carried by the clavicle and turning partly with the upper arm, and lames round the
@@ -759,6 +797,8 @@ qmodel_t* drawBody(const BodyDraw& b, const BodyEntities& out)
     look.plates       = p.on;
     look.platePieces  = static_cast<unsigned>(p.pieces);
     placePauldrons(body, look, b.who ? b.player : 0, out.cap, out.arm);
+    noteUnder(&body.ent, out.cap ? (out.cap[0].visible ? 1u : 0u) | (out.cap[1].visible ? 2u : 0u) : 0u);
+
 
     // The shoulder joins (vr_body_shoulders): the body's skin, light and see-through; posed from its bones as drawn
     // (shoulderBonePoses).
@@ -782,6 +822,7 @@ struct ShoulderSlot
 };
 constexpr int shoulderSlotCount = 64;
 ShoulderSlot  shoulderSlots[shoulderSlotCount]; // seat-shared: each entity's own slot, the oldest taken for a new one
+
 
 const entity_t* shoulderBody(const entity_t* e)
 {
@@ -825,7 +866,7 @@ int shoulderBonePoses(const entity_t* e, const float** matrices)
     slot->e     = e;
     slot->frame = host_framecount;
     *matrices   = slot->bones;
-    return shoulderjoin::bones(body->model, src, have, slot->bones);
+    return shoulderjoin::bones(body->model, src, have, slot->bones, underOf(body));
 }
 
 int otherPlateBonePoses(const entity_t& body, bool bridge, int pieces, float* out, const float** matrices)

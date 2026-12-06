@@ -24,7 +24,9 @@ inline constexpr int mostBones = 2 * ringsPerSide; // a bone a ring, both sides
 
 // The joins' ring bones (mostBones of them, 12 floats each, as VR_AliasBonePoses gives them) posed from the body's own
 // skinning matrices `src` (`have` of them, the body model's order) into `out`. Returns the bones (0: none to draw).
-int bones(const qmodel_s* body, const float* src, int have, float* out);
+// under: a bit a side (1 the left, 2 the right) whose pauldron is drawn over it: that side's top kept down on the
+// shoulder's ball, under the pauldron's cap (it covers the arm's top itself).
+int bones(const qmodel_s* body, const float* src, int have, float* out, unsigned under = 0);
 
 void init(); // vr_body_shoulders_info
 

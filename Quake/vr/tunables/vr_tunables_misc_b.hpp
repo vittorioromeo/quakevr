@@ -42,7 +42,7 @@ inline constexpr Tunable vr_body_crouch_lean_most{"vr_body_crouch_lean_most", "3
 inline constexpr Tunable vr_bot_navmesh_range{"vr_bot_navmesh_range", "1200", tunableValue("1200")};
 inline constexpr Tunable vr_bot_navmesh_memory{"vr_bot_navmesh_memory", "5", tunableValue("5")};
 inline constexpr Tunable vr_bot_navmesh_detour{"vr_bot_navmesh_detour", "1.5", tunableValue("1.5")};
-inline constexpr Tunable vr_body_shoulderjoin_size{"vr_body_shoulderjoin_size", "1.1", tunableValue("1.1")};
+inline constexpr Tunable vr_body_shoulderjoin_size{"vr_body_shoulderjoin_size", "0.95", tunableValue("0.95")};
 inline constexpr Tunable vr_body_shoulderjoin_soft{"vr_body_shoulderjoin_soft", "1", tunableValue("1")};
 inline constexpr Tunable vr_body_shoulderjoin_reach{"vr_body_shoulderjoin_reach", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_body_shoulderjoin_rise{"vr_body_shoulderjoin_rise", "0.015", tunableValue("0.015")};
