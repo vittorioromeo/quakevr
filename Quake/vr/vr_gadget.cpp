@@ -1640,6 +1640,14 @@ void onGameDirChanged()
     brightFont.built = false; // and the font from its conchars)
 }
 
+void preparePictures()
+{
+    if (!greys.built && !isDedicated)
+    {
+        buildGreys();
+    }
+}
+
 void renderScreen()
 {
     QVR_GPU_PROFILE("gadget screen");
