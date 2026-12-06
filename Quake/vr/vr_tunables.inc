@@ -3891,7 +3891,7 @@ QVR_TUNABLE(vr_body_motion_look_down, "0.25") // flatfeel: the flat-screen body 
 QVR_TUNABLE(vr_body_motion_knee, "0.04") // the legs' bend through the stride: how much longer than straight they reach at a full run (a share)
 // legs: the walk and run cycle (vr_avatar_legs.cpp "The walk and run cycle"; ROUND26.md "legs")
 QVR_TUNABLE(vr_body_gait, "1") // 1 the walk and run cycle with the feet planted where they land, swung in an arc and rolled heel to toe; 0 the old cycle (the feet sliding back under the body)
-QVR_TUNABLE(vr_body_gait_reach, "1.6") // leg lengths the body travels over a planted foot at most (forwards; sideways, backwards and crouched less): longer, fewer and longer steps at speed (legs3: his 1.6)
+QVR_TUNABLE(vr_body_gait_reach, "1.1") // leg lengths the body travels over a planted foot at most (forwards; sideways, backwards and crouched less): kept within physical leg reach so steps stay smooth without mid-stance pops
 QVR_TUNABLE(vr_body_gait_drop, "0.07") // a share of the leg the hips sink at most running, so the planted leg reaches the stance's ends with the knee bent (as a runner's)
 QVR_TUNABLE(vr_body_gait_cadence, "1") // steps a second, times a person's at the speed (walking about 2, running 2.6 to 3.2: legs3; more are taken when the reach needs them)
 QVR_TUNABLE(vr_body_gait_duty_walk, "0.6") // the share of a foot's cycle it stands on the ground walking (a person's: 0.6)

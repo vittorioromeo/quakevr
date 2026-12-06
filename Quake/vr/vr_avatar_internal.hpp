@@ -183,6 +183,9 @@ struct Gait
     float runShare{0.f};   // 0 a walk's cycle .. 1 a run's (by vr_body_gait_run_speed)
     float drop{0.f};       // metres of the body the hips sink running, for the planted leg's reach (eased)
     float legs{0.f};       // 1: the cycle drives the legs (walking, or finishing a step after stopping); 0 standing
+    float legsBlend{0.f};  // (gaitfix) 0..1 smooth blend of gait.legs on start/stop/jump
+    float speed{0.f};      // (gaitfix) horizontal speed smoothed (metres of the body a second)
+    float dt{0.f};         // (gaitfix) this frame's dt (seconds), for smoothing inside gaitFoot/solveLeg
     bool  stopping{false}; // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
     float hipTurn{0.f};    // (legs3) degrees the legs' frame turns (to the left) towards a diagonal's way (eased)
     float sideways{0.f};   // (legs3) the way across the legs' frame (0 along it .. 1 straight sideways), eased
@@ -207,7 +210,10 @@ struct Gait
         bool      seen{false}; // drawn at least once
         glm::vec3 drawn{0.f};  // the ankle where it was last drawn (world)
         float     drawnYaw{0.f};
-        float     pitch{0.f}; // degrees, toes up: its roll heel to toe this frame
+        float     pitch{0.f};       // degrees, toes up: its roll heel to toe this frame
+        float     landZ{0.f};       // (gaitfix) smoothed swing landing height (world Z)
+        float     lockTargetZ{0.f}; // (gaitfix) exact floor height where the foot landed (world Z)
+        bool      landZValid{false};
     } feet[2];
 };
 
