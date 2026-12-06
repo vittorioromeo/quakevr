@@ -19,6 +19,9 @@
 #include "vr_mem.hpp"
 #include "vr_api_core.h"
 #include "vr_humlook.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
+#include "vr_api_render.h"
+#include "vr_tunables_api.hpp"
 #include "vr_protocol.hpp"
 #include "vr_sights.hpp"
 #include "vr_view.hpp"
@@ -570,7 +573,7 @@ void report()
         static_cast<int>(za::lround(wrapHue(d.hue) * 0.5f)) % 180,
         satByteOf(d.saturation),
         lightByteOf(d.lightness));
-    for (int slot = 0; slot < cl.maxclients && slot < MAX_SCOREBOARD; slot++)
+    for (int slot = 0; cl.scores && slot < cl.maxclients && slot < MAX_SCOREBOARD; slot++)
     {
         Colour s;
         if (slotColour(slot, s))
@@ -652,5 +655,10 @@ extern "C" unsigned VR_PlayerColourKey(void)
     mix(static_cast<int>(own.saturation * 1000.f));
     mix(static_cast<int>(own.lightness * 1000.f));
     mix(qvr::vr_player_clothes_colour.value != 0.f ? 1 : 0);
+    // (gemrev2 2.5: the rest humlook::playerRows dyes them with: the clothes' tunables, the studio's Show the Masks)
+    mix(static_cast<int>(qvr::vr_clothes_saturation.value * 10000.f));
+    mix(static_cast<int>(qvr::vr_clothes_lightness.value * 10000.f));
+    mix(static_cast<int>(qvr::vr_clothes_sat_floor.value * 10000.f));
+    mix(qvr::humlook::studioOverlay() ? 1 : 0);
     return h;
 }

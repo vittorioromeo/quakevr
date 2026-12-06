@@ -379,7 +379,8 @@ bool bodyDrawnOf(int i, Drawn& d)
         }
         const auto* v   = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
         const auto* idx = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
-        for (int k = 0; k + 2 < hdr->numindexes; k++)
+        const int   corners = hdr->numindexes / 3 * 3; // (every corner of its whole triangles: gemrev2 1.1)
+        for (int k = 0; k < corners; k++)
         {
             const iqmvert_t& q = v[idx[k]];
             glm::vec3        p{0.f};
@@ -1011,7 +1012,19 @@ void pickBody(int i)
     {
         return;
     }
-    const Drawn       d   = st.hit; // (hitTest replaces st.hit)
+    const Drawn d = st.hit; // (hitTest replaces st.hit)
+    // gemrev2 1.1: every whole triangle of each of its surfaces taken, in order (a corner short: the rest shifted).
+    za::SizeT corners = 0;
+    for (const aliashdr_t* hdr = d.hdr; hdr; hdr = Mod_NextSurface(const_cast<aliashdr_t*>(hdr)))
+    {
+        corners += hdr->poseverttype == aliashdr_t::PV_IQM ? static_cast<za::SizeT>(hdr->numindexes / 3 * 3) : 0;
+    }
+    st.pick.tally.check(d.tris.size() == corners && d.st.size() == corners);
+    Con_Printf("humstudio_picktest: %s entity %d: %d of its surfaces' %d corners taken\n",
+               d.tris.size() == corners && d.st.size() == corners ? "ok" : "FAIL",
+               -1 - i,
+               static_cast<int>(d.tris.size()),
+               static_cast<int>(corners));
     const entity_t&   e   = bodies.ent[i];
     const float       yaw = glm::radians(e.angles[1]);
     const glm::vec3   fwd{glm::cos(yaw), glm::sin(yaw), 0.f}, origin{e.origin[0], e.origin[1], e.origin[2]};
