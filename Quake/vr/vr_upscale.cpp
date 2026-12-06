@@ -349,12 +349,16 @@ Program easuProgram, composeProgram, nisProgram, nisWindowProgram; // seat-share
 // window's RGBA16F: its scene may be float, vr_flat_tonemap), or the window's view warped for it (flatSource).
 struct Target
 {
-    GLuint tex{0};
-    GLuint fbo{0};
-    int    width{0};
-    int    height{0};
+    GLuint   tex{0};
+    GLuint   fbo{0};
+    int      width{0};
+    int      height{0};
+    unsigned made{0}; // times made (again): the window's per seat in flatResolveStats (split_upscale_test)
 };
-Target eyeUp, windowUp, flatSource; // seat-shared: GL targets (the window's reused by each seat's pass)
+Target eyeUp, flatSource; // seat-shared: GL targets
+// audit_pc: the window's upscaled view, one per seat (its tile's size): one shared by the seats' passes was made again
+// twice a frame with tiles of two sizes (three seats, scr_splitlayout 3: the wide tile, then the small ones)
+Target windowUp[MAX_SPLITSEATS]; // seat-shared: a table by seat (GL targets)
 
 void ensureTarget(Target& t, int width, int height, GLenum format, const char* label)
 {
@@ -362,6 +366,7 @@ void ensureTarget(Target& t, int width, int height, GLenum format, const char* l
     {
         return;
     }
+    ++t.made;
     if (t.tex)
     {
         GL_DeleteFramebuffersFunc(1, &t.fbo);
@@ -622,7 +627,7 @@ void resampleWith(
     GLuint upscaled = source; // at render scale 1: RCAS straight on the post-processed image
     if (upscaling && x1 > x0 && y1 > y0)
     {
-        Target& up = s.window ? windowUp : eyeUp;
+        Target& up = s.window ? windowUp[za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1)] : eyeUp;
         ensureTarget(up,
                      imageWidth,
                      imageHeight,
@@ -835,7 +840,13 @@ FlatResolveStats flatResolves[MAX_SPLITSEATS]; // seat-shared: a table by seat, 
 
 FlatResolveStats flatResolveStats(int seat)
 {
-    return seat >= 0 && seat < MAX_SPLITSEATS ? flatResolves[seat] : FlatResolveStats{};
+    if (seat < 0 || seat >= MAX_SPLITSEATS)
+    {
+        return FlatResolveStats{};
+    }
+    FlatResolveStats r = flatResolves[seat];
+    r.targetsMade      = windowUp[seat].made;
+    return r;
 }
 
 float flatViewScale()
@@ -881,16 +892,46 @@ extern "C" unsigned VR_FlatUpscaleSource(int allocw, int alloch)
     return upscale::flatSource.fbo;
 }
 
-// ... and resampled into (x, y, w, h) of `target` (the composite or the window), the HUD and menus drawn over it after.
-extern "C" void VR_FlatUpscaleResolve(int srcw, int srch, int allocw, int alloch, unsigned target, int x, int y, int w, int h)
+// ... or (splitshadow: the perf audit's P-B; vr_flat_upscale_direct) when nothing warps the view (no water warp, blood,
+// blend or flat TAA: R_WarpScaleView's test), the scene's own image handed to the upscaler, with no copy into
+// flatSource (the warp's copy was exact: nearest taps at the texels' centres).
+extern "C" int VR_FlatUpscaleDirect(void)
+{
+    return vr_flat_upscale_direct.value != 0.f;
+}
+
+// ... and resampled into (x, y, w, h) of `target` (the composite or the window), the HUD and menus drawn over it after:
+// from `srctex` (of `srcfbo`), or the warp's copy (flatSource) when 0.
+extern "C" void VR_FlatUpscaleResolve(
+    unsigned srctex,
+    unsigned srcfbo,
+    int      srcw,
+    int      srch,
+    int      allocw,
+    int      alloch,
+    unsigned target,
+    int      x,
+    int      y,
+    int      w,
+    int      h)
 {
     const upscale::Lens     l{{0.5f * w, 0.5f * h}, {0.5f * w, 0.5f * h}};
-    const upscale::Settings s = upscale::windowSettings();
-    upscale::resampleWith(s, l, 0.f, upscale::flatSource.tex, upscale::flatSource.fbo, srcw, srch, allocw, alloch, target, x, y, w, h);
+    const upscale::Settings s   = upscale::windowSettings();
+    const GLuint            tex = srctex ? srctex : upscale::flatSource.tex;
+    const GLuint            fbo = srctex ? srcfbo : upscale::flatSource.fbo;
+    upscale::resampleWith(s, l, 0.f, tex, fbo, srcw, srch, allocw, alloch, target, x, y, w, h);
     const int seat = CL_SeatIndex();
     if (seat >= 0 && seat < MAX_SPLITSEATS)
     {
         upscale::FlatResolveStats& r = upscale::flatResolves[seat];
-        r = {r.count + 1, s.mode, srcw, srch, w, h, r.sharpens + (s.sharpenAtNative && srcw == w && srch == h ? 1u : 0u)};
+        r                            = {r.count + 1,
+                                        s.mode,
+                                        srcw,
+                                        srch,
+                                        w,
+                                        h,
+                                        r.sharpens + (s.sharpenAtNative && srcw == w && srch == h ? 1u : 0u),
+                                        0u,
+                                        r.direct + (srctex ? 1u : 0u)};
     }
 }

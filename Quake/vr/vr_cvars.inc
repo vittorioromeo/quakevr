@@ -518,6 +518,7 @@ QVR_CVAR(vr_spectator_fov, "130", CVAR_ARCHIVE)        // spectator camera: hori
 QVR_CVAR(vr_spectator_scale, "1", CVAR_ARCHIVE)    // spectator camera: its resolution, times the window's (0.25 .. 2)
 QVR_CVAR(vr_spectator_rate, "60", CVAR_ARCHIVE)        // spectator camera: drawn every frame (1), every 2nd or 3rd (2, 3), or at most this many times a second (more than 3); the window shows the last between
 QVR_CVAR(vr_spectator_skip_hidden, "1", CVAR_ARCHIVE)  // spectator camera: 1 not drawn while the desktop window is minimized or hidden (nothing to see; drawn again the frame it shows; the menus' preview keeps it drawn while a menu shows it); 0 always drawn
+QVR_CVAR(vr_mirror_skip_hidden, "1", 0)                 // desktop mirror: 1 not drawn (nor its copy of the UI) while the window is minimized or hidden (the headset's images unchanged); 0 always drawn (audit_pc's A/B)
 QVR_CVAR(vr_spectator_bullettime_fx, "1", CVAR_ARCHIVE) // 1: bullet time's colour, tint and darkened edges in the spectator camera; 0: its normal look (headset unchanged)
 QVR_CVAR(vr_spectator_preview, "1", CVAR_ARCHIVE)      // spectator camera: a small preview of its image in the headset's menus while it is on (bottom left, above its switch; vr_menuui.cpp)
 QVR_CVAR(vr_spectator_aa, "1", CVAR_ARCHIVE)           // spectator camera: 1 the window's MSAA (vid_fsaa), as the eyes; 0 none
@@ -776,6 +777,12 @@ QVR_CVAR(vr_quest_guard, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_preset_revert_fps, "5", CVAR_ARCHIVE)
 QVR_CVAR(vr_xr_cpu_level, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_xr_gpu_level, "0", CVAR_ARCHIVE)
+// audit_questcpu: the Quest's thread roles (XR_KHR_android_thread_settings; vr_backend_openxr_quest.cpp): 1 the main
+// thread as the renderer's main thread and the pool's workers as application workers, 2 the main thread as the
+// application's main thread instead, 3 the main thread alone (renderer); 0 none. A role given stays until a restart.
+// Off: on his Quest 3 (2026-12-06) the runtime took the main thread's role but refused every worker's, nothing in the
+// threads' scheduling changed (vr_threads_info, ps) and the frame's CPU was no lower (review/perf_1207/audit_questcpu.md).
+QVR_CVAR(vr_xr_thread_hints, "0", CVAR_NONE)
 // Application SpaceWarp (vr_spacewarp.cpp; the Quest's XR_FB_space_warp): 1 hands the runtime each eye's motion vectors
 // and depth, and it shows a made-up frame between the game's (the game at half the display's rate). The eyes go
 // through the post-process path then (the motion target needs the scene's own targets). Off by default (first beta).
@@ -880,6 +887,11 @@ QVR_CVAR(vr_debug_hands_front, "0", CVAR_NONE)
 // collectWorldCached; vr_shadow_caster_stats); 0 collected again for each light each frame; 2 (a check) the wider set
 // collected for every light every frame. The same images either way.
 QVR_CVAR(vr_shadow_caster_cache, "1", CVAR_NONE)
+// Debug > Profiling and Memory > Upscale the Scene Directly: 1 the window's view, when nothing warps it (no water warp,
+// blood, colour blend or flat TAA), handed to vr_flat_upscale's FSR/NIS/bilinear as drawn (gl_rmain.c R_WarpScaleView,
+// VR_FlatUpscaleDirect; the perf audit's P-B, ROUND26 "splitshadow"); 0 (a check) copied by the warp pass first, as
+// before. The same images either way.
+QVR_CVAR(vr_flat_upscale_direct, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Shadow Maps Once a Seat: 1 the shadow maps drawn once a frame for each splitscreen seat,
 // at its first view, and sampled by all its views (both eyes, the spectator camera, the views through teleporters: the
 // camera's lights, every face drawn when a teleporter is looked through; vr_lighting.cpp VR_RenderShadowMaps,
@@ -1608,7 +1620,24 @@ QVR_CVAR(vr_memstats_log, "0", CVAR_NONE)      // seconds between rows of quakev
 QVR_CVAR(vr_memstats_glscan, "1", CVAR_NONE)       // the memory log's GL object count at each map load (vr_main.cpp countGlForLog): 1 the names glGen* hands out (no object, by the GL spec) not asked about (the same count, 5 ms), 0 every name asked up to 4096 past the last object (13 ms), 2 both, compared (printed)
 QVR_CVAR(vr_load_jobs, "1", CVAR_NONE)            // a map load's work on the job threads, joined where first needed (loadjobs 2026-11-07: the skins' normal maps made or read from the cache, uploaded before the first frame drawn; the held guns' convex pieces cut behind the first frames, vr_box3d_ragdoll.cpp prepareHeldGuns); 0: every step on the main thread as before, for comparing (the same textures: imagehash)
 QVR_CVAR(vr_texture_prefetch, "1", CVAR_ARCHIVE)   // a map load decodes its textures' replacement images (their glows, the external pack's maps) on worker threads ahead of Mod_LoadTextures' uploads, which take them in order (vr_imgprefetch.cpp; the same pixels; vr_image_prefetch_info); 0: decoded on the main thread at each upload, as before
-QVR_CVAR(vr_tex_mips_jobs, "0", CVAR_NONE)      // 1: a texture's CPU mip levels (the skins') made by bands of rows on the job threads, the uploads in order on the main thread (vr_texmips.cpp; the same bytes; off by default: on the PC the levels' 0.6 ms saved cost 1.3 ms more in their uploads, ROUND26 "skinmips"; for a Quest measurement); 0: in place on the main thread, as before (the reference); 2: both, each level compared (vr_tex_mips_info)
+// 1 on the Quest (e1m1's first load, ROUND26 "questcheck": the CPU's levels 120 -> 32-46 ms, mips made and uploaded
+// 229-232 -> 147-159 ms), 0 on a PC (the levels' 0.6 ms saved cost 1.3 ms more in their uploads, ROUND26 "skinmips").
+#ifdef __ANDROID__
+#define QVR_TEX_MIPS_JOBS_DEFAULT "1"
+#else
+#define QVR_TEX_MIPS_JOBS_DEFAULT "0"
+#endif
+QVR_CVAR(vr_tex_mips_jobs, QVR_TEX_MIPS_JOBS_DEFAULT, CVAR_NONE)      // 1: a texture's CPU mip levels (the skins') made by bands of rows on the job threads, the uploads in order on the main thread (vr_texmips.cpp; the same bytes); 0: in place on the main thread, as before (the reference); 2: both, each level compared (vr_tex_mips_info)
+#undef QVR_TEX_MIPS_JOBS_DEFAULT
+// vr_tex_upload: 1 on a PC (texupload: e1m1 Quest preset, PC LTO, medians of 5: their skins 157 -> 134 ms, md5 skins
+// 41 -> 22); 0 on the Quest until measured there (its A/B waits for the headset).
+#ifdef __ANDROID__
+#define QVR_TEX_UPLOAD_DEFAULT "0"
+#else
+#define QVR_TEX_UPLOAD_DEFAULT "1"
+#endif
+QVR_CVAR(vr_tex_upload, QVR_TEX_UPLOAD_DEFAULT, CVAR_NONE) // how a 2D texture's levels reach the GL (vr/iw/gl_texmgr_upload.c; ROUND26 "texupload"; the same texels and sampling, vr_tex_upload_check): 0 glTexImage2D a level, as before; 1 one glTexStorage2D (its levels at once, immutable) then glTexSubImage2D a level; 2 as 1, the levels copied into a pixel buffer object first, sent at the texture's end; uncompressed textures only (a compressed one as 0)
+#undef QVR_TEX_UPLOAD_DEFAULT
 QVR_CVAR(vr_keep_item_boxes, "1", CVAR_NONE) // every map keeps the item boxes' brush models (maps/b_*.bsp, the toolgun's: QC VR_Toolgun_Precache) and their textures from the last, while each file their load looked for is found the same (vr_modelkeep.cpp; vr_model_keep_info); 0: loaded again with each map (~70 ms a load)
 QVR_CVAR(vr_campaign_keep_models, "1", CVAR_ARCHIVE) // a campaign switch (id1 to a mission pack and back) keeps the alias models whose files are the same in its game folders (vr_modelkeep.cpp: each file its load looked for found the same again; vr_model_keep_info); 0: every model loaded again
 QVR_CVAR(vr_gadget_fps, "0", CVAR_ARCHIVE)         // QVR round 21: an FPS counter floating just under the wrist gadget: 1 basic (frames a second, the CPU's and the GPU's milliseconds a frame: the memory log's busy_ms and gpu_eyes_ms, over half a second), 2 detailed (now, a quarter second's average, the last 5 s's least and most, frames that missed a refresh, 3 s graphs against the budget)

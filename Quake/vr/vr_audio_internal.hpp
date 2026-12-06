@@ -254,6 +254,7 @@ bool         writeWav16(const char* path, const za::Vector<float>& l, const za::
 // vr_audio_cmds.cpp.
 void info_f();
 void voiceStarts_f(); // (deepquest3) vr_snd_voice_starts_stats [reset]
+void holdTest_f();    // (gemrev4) vr_snd_hold_test
 void startCapture(bool game);
 void capture_f();
 void captureGame_f();

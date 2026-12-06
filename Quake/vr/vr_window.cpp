@@ -445,7 +445,7 @@ void placeThird(float aspect)
     const float d   = third.share * total;
     glm::vec3   cam = head + (d <= a ? (a > 0.f ? shoulder * (d / a) : glm::vec3{0.f})
                                      : shoulder + (b > 0.f ? back * ((d - a) / b) : glm::vec3{0.f}));
-    third.cam       = worldtrace::pullOutOfSolid(head, cam); // (a sliver the lines missed, or the sky's volume)
+    third.cam = worldtrace::pullOutOfSolid(head, worldtrace::keepOff(head, cam, probe)); // (a sliver the lines missed, or the sky's volume)
     camera.origin   = third.cam;
     camera.angles   = {pitch, third.yaw, 0.f};
     const float fov = vr_spectator_third_fov.value > 0.f ? vr_spectator_third_fov.value : vr_spectator_fov.value;

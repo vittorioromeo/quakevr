@@ -82,11 +82,113 @@ def game_dir(agent, k=None):
     return "%s/bases/%s/qbase%s" % (KIT, agent, ".lane%d" % k if k else "")
 
 
+# ---- the runner owns its games (hangfix, 2026-12-07)
+# A runner killed from outside (`timeout`, Ctrl+C, a crash) used to leave its games running: GNU timeout under Git Bash
+# ends the python it started, never the bash, powershell and ironwail.exe under it (corpsegun6's batch played on for
+# 30 min without its lock or slots, and a game of it ran for hours holding the tree's exe). On Windows every runner that
+# imports this file is put in a Job Object that kills the processes in it when its last handle closes (the runner's
+# end, however it ends); what it starts after that is in the job too. QVR_NO_JOB=1: not (a script that must leave
+# something running behind it).
+
+_JOB = {"own": None, "k32": None}
+
+
+def _job_api():
+    """kernel32's job functions (ctypes), or None off Windows."""
+    if os.name != "nt":
+        return None
+    if _JOB["k32"] is None:
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.CreateJobObjectW.argtypes = (wintypes.LPVOID, wintypes.LPCWSTR)
+        k32.SetInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD)
+        k32.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+        k32.TerminateJobObject.argtypes = (wintypes.HANDLE, wintypes.UINT)
+        k32.CloseHandle.argtypes = (wintypes.HANDLE,)
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        _JOB["k32"] = k32
+    return _JOB["k32"]
+
+
+def new_job():
+    """A Job Object that kills its processes when its last handle is closed (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE); the
+    handle is not inherited, so only this process holds it. None off Windows or when it can't be made."""
+    k32 = _job_api()
+    if k32 is None:
+        return None
+    import ctypes
+
+    class Basic(ctypes.Structure):
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", ctypes.c_uint32), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", ctypes.c_uint32),
+                    ("Affinity", ctypes.c_size_t), ("PriorityClass", ctypes.c_uint32),
+                    ("SchedulingClass", ctypes.c_uint32)]
+
+    class Extended(ctypes.Structure):
+        _fields_ = [("Basic", Basic), ("Io", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t),
+                    ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                    ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+    h = k32.CreateJobObjectW(None, None)
+    if not h:
+        return None
+    info = Extended()
+    info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    if not k32.SetInformationJobObject(h, 9, ctypes.byref(info), ctypes.sizeof(info)):  # JobObjectExtendedLimitInformation
+        return None
+    return h
+
+
+def own_children():
+    """Puts this process in a kill-on-close job (above): its children, the games among them, end with it. Once per
+    process; nothing off Windows or with QVR_NO_JOB=1. True when this process is in such a job."""
+    if _JOB["own"] is not None:
+        return bool(_JOB["own"])
+    _JOB["own"] = False
+    if os.environ.get("QVR_NO_JOB") == "1":
+        return False
+    h = new_job()
+    if h and _job_api().AssignProcessToJobObject(h, _job_api().GetCurrentProcess()):
+        _JOB["own"] = h  # (kept open for the process's life: its close is the kill)
+    return bool(_JOB["own"])
+
+
+def job_for(proc):
+    """A kill-on-close job holding the started `proc` (and what it starts from then on): kill_job() ends exactly that
+    tree, even when a process between it and the game has already ended. None off Windows."""
+    h = new_job()
+    if h and not _job_api().AssignProcessToJobObject(h, int(proc._handle)):
+        return None
+    return h
+
+
+def kill_job(h, proc=None):
+    """Ends every process of job_for's job `h` (and `proc`'s tree by taskkill when there is no job)."""
+    if h:
+        _job_api().TerminateJobObject(h, 1)
+    elif proc is not None and os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+    elif proc is not None:
+        proc.kill()
+
+
+def close_job(h):
+    """job_for's job done with: closing it ends whatever of it is still running (a game its runner left behind)."""
+    if h:
+        _job_api().CloseHandle(h)
+
+
+own_children()
+
+
 # ---- running things
 
 def run(argv, log_path=None, timeout=None, env=None):
     """argv's output (stdout and stderr) into log_path (if given): (exit code, or None on a timeout, text, seconds).
-    A timeout kills the whole process tree (the game too)."""
+    A timeout kills the whole process tree (the game too: the child's own job, then taskkill /T)."""
     start = time.time()
     log = open(log_path, "w", encoding="utf-8", errors="replace") if log_path else None
     try:
@@ -96,13 +198,16 @@ def run(argv, log_path=None, timeout=None, env=None):
         proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 env=env or dict(os.environ, KIT=KIT),
                                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+        job = job_for(proc)
         try:
             out, _ = proc.communicate(timeout=timeout)
             code = proc.returncode
         except subprocess.TimeoutExpired:
+            kill_job(job)
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
             out, _ = proc.communicate()
             code = None
+        close_job(job)
         text = out.decode("utf-8", errors="replace").replace("\r\n", "\n")
         if log:
             log.write(text)

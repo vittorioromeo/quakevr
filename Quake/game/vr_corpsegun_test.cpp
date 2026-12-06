@@ -27,8 +27,10 @@
 #include "game_ent.h"
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
+#include "../vr/vr_held.hpp"
 #include "../vr/vr_physics.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Container/Vector.hpp"
 
 #ifdef QVR_TESTS
 
@@ -79,6 +81,13 @@ constexpr int kPlaceFrames = 3; // frames for the console's setpos to run before
 constexpr float kGunMoved = 1.0f; // units: the loose gun moved this far since its aim was found: found again
 constexpr float kRetryCm = 5.0f; // cm: the hand this far off its aim when it should grip: the reach made again
 constexpr int kRetries = 3;
+// The loose gun lying on it (6): the hand's point on the gun leaves its fist a few cm off it (the point is the fist's
+// front top); the fist pressed onto it instead, as a player closes his hand on what he sees: its nearest sphere moved
+// kPressIn into the gun's drawn shape when it is over kPressTol off (fistcontact: before held::fistContact's fix the
+// fist 5.7 cm off read sunk 18 cm in, seed 2, and the gun was taken from there).
+constexpr float kPressTol = 0.25f; // units
+constexpr float kPressIn = 0.5f; // units
+constexpr int kPresses = 2;
 
 struct CorpseGun
 {
@@ -103,6 +112,7 @@ struct CorpseGun
 	int placed; // frames since the player was put on the open floor (kPlaceFrames: done)
 	glm::vec3 gunAt; // the loose gun's place when its aim was last found
 	int retries; // reaches made again this grip (kRetries at most)
+	int presses; // the fist pressed onto the loose gun this grip (kPresses at most)
 	float minDrawn; // the hand's nearest to the loose gun's drawn surface while the grip closed (units)
 	float keep[8]; // the cvars as they were
 	char msgs[kMsgs][300];
@@ -168,8 +178,11 @@ void RemoveSmallGibs ()
 		edict_t* const ed = EDICT_NUM (i);
 		const Ent e (EDICT_TO_PROG (ed));
 		const char* const model = ed->free ? "" : PR_GetString (ed->v.model);
+		const char* const cls = ed->free ? "" : PR_GetString (ed->v.classname);
+		// (a small gib torn out by a hit (vr_smallgibs: its classname, vr_sgib not always set) lying by the aim was taken
+		// by the grip on a limb and read as the gun: seeds 3 and 5 with vr_knockdown_gun_level 1, corpsegun7)
 		if (!ed->free && (E (e)->vr_gib != 0.0f || E (e)->vr_sgib != 0.0f || ZA_STRNCMP (model, "progs/gib", 9) == 0 ||
-		                  E (e)->vr_wp_state != 0.0f))
+		                  ZA_STRNCMP (cls, "vr_smallgib", 12) == 0 || E (e)->vr_wp_state != 0.0f))
 		{
 			// (a pack's state cleared first: a removed edict keeps its fields, and the corpse's VR_WP_HandOnPack still
 			// read it as worn there and refused the limb under it: seed 1, case 3 nothing taken)
@@ -316,6 +329,32 @@ bool BoxClear (Ent p, int num, int gun, const glm::vec3& at)
 // his body shoved them and the gun on them) and of loose gun `gun`: a hand stays within 50 units of the torso
 // (vr_handpose.cpp maxReach), and from the corpse's box's edge it stopped short of a gun on the floor. The nearest of
 // eight ways out.
+// The fist pressed onto the loose gun lying on the corpse (6: kPressIn): true when the hand is sent on (its aim moved,
+// the reach from kHandOn again), false when its fist is on the gun already, or kPresses were made.
+bool PressFist (Ent p, int step, bool onGun, int gun, int frame)
+{
+	edict_t* const gunEd = gun > 0 ? EDICT_NUM (gun) : nullptr;
+	if (step < 5 || !onGun || !gunEd || gunEd->free || cg.presses >= kPresses)
+		return false;
+	za::Vector<glm::vec4> fist;
+	qvr::held::fistInWorld (p.ed (), 1, E (p)->handpos, E (p)->handrot, fist);
+	qvr::held::FistContact c;
+	if (fist.empty () || !qvr::held::fistContact (gunEd, fist, 64.0f, c) || c.gap <= kPressTol)
+		return false;
+	const glm::vec3 to = c.at - c.from;
+	const float len = glm::length (to);
+	if (len <= 0.0f)
+		return false;
+	cg.out = E (p)->handpos + to / len * (c.gap + kPressIn);
+	cg.presses++;
+	Con_Printf ("corpsegrip: grip %d: the fist %.1f cm off the gun at frame %d: pressed onto it\n",
+	            step,
+	            c.gap / qc::VRMetersToUnits () * 100.0f,
+	            frame);
+	cg.frames = kHandOn - 1;
+	return true;
+}
+
 void StandBeside (Ent p, Ent g, int gun, const glm::vec3& from)
 {
 	const int num = NUM_FOR_EDICT (g.ed ());
@@ -462,6 +501,7 @@ void VR_AGCG_Frame ()
 			            E (g_)->origin.z);
 		cg.gripAt = -1;
 		cg.retries = 0;
+		cg.presses = 0;
 		cg.still = 0;
 		cg.letGo = -1;
 		cg.readAt = 1 << 30;
@@ -531,6 +571,9 @@ void VR_AGCG_Frame ()
 		            cg.frames);
 		cg.retries++;
 		cg.frames = kHandOver - 1;
+	}
+	else if (atRest && PressFist (p, step, onGun, cg.gun, cg.frames))
+	{
 	}
 	else if (atRest)
 	{
