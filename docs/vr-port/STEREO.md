@@ -231,3 +231,10 @@ Under the ES profile the layers' views come from GL_OES_texture_view (the Quest 
 The ES profile draws the world through its array twins and the alias models through their forms: both are ported
 (their own multiview twins). On the headset single-pass saves 0.7 ms of GPU and 1.2 of CPU in ad_magna but loses the
 eyes' direct, foveated path (it always goes through the post-process): off. See QUEST_OPTIMISATIONS.md.
+
+## The models' depth pre-pass in the pass (mvalias, 2026-12-07)
+
+The world's models' depth pre-pass (vr_alias_prepass_world, 2026-10-25) was kept out of the multiview pass (the
+`alias depth` program had no twin), which then shaded every model's overdraw: combat_48's pass models 2.4 ms GPU
+against 0.99 two-pass. `alias depth|` is ported now and the pass draws it: 1.09 ms (1.10x), the pass's GPU 3D 5.20
+-> 3.90 ms against two-pass 3.79. Numbers: review/perf_1207/singlepass.md section 7; ROUND26 "mvalias".

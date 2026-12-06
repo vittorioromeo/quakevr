@@ -1299,6 +1299,10 @@ za::Vector<Item> pageDebugProfiling()
         command("Textures Decoded Ahead Info", "vr_image_prefetch_info")
             .help("vr_image_prefetch_info: the images the last loads read ahead, how many the loads took (and decoded "
                   "themselves: no worker had come to them), how many they didn't ask for (console)."),
+        row(opt::vr_tex_mips_jobs),
+        command("Texture Mips Info", "vr_tex_mips_info")
+            .help("vr_tex_mips_info: the textures whose mip levels were made by bands since the start (levels, bands), and "
+                  "with Compare how many levels matched the old way and how many differed (none expected; console)."),
         header("Particles' Fill"),
         toggle("Skip Hidden Particles", vr_particle_saturate)
             .help("vr_particle_saturate: in dense effects the particles are composited in reverse order into a layer of "

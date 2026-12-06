@@ -28812,3 +28812,73 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   numbered first, gun 78 > corpse 75 in the debug run, is not settled: no limb was taken that frame). Next step, if the
   loose case is wanted: make gunUnderHand ask QC's take conditions too (a C++ mirror of wpnthrow_handtouch_ent_hand's
   checks) and count a gun on Box3D limbs as lying (lyingWeapon: a ragdoll part under it), then repeat 5/6 over 5 runs.
+
+## skinmips (2026-12-07): textures' CPU mip levels by row bands on the job pool, measured: off by default
+
+- **What it is**: `vr_tex_mips_jobs` (default 0; Debug > Profiling and Memory "Texture Mips on Job Threads": Off / On
+  / Compare). 1: TexMgr_Upload32's 2D mip chain made level by level out of place (`vr/iw/gl_texmgr_mipjobs.c`: the odd
+  levels in a scratch buffer, the even ones back in the texture's buffer), each level by bands of rows on the pool
+  (`vr/vr_texmips.cpp`, site "texture mip bands", ~4096 new texels a band, at most 64); the uploads stay on the main
+  thread in the same order. A band halves each row down as TexMgr_MipMapH does (TexMgr_MipMapOdd became
+  TexMgr_MipMapOddTo, source and destination apart, a range of new texels: the in-place call is it on the whole line,
+  the same loop), then calls TexMgr_MipMapW itself on that row: the same bytes on any thread.
+- **Checks**: 2 makes the in-place chain beside it and compares every level (warning per difference;
+  `vr_tex_mips_info` counts): e1m1 5405 levels same, 0 differed. `vr_tex_mips_info hash` hashes every uploaded level
+  (FNV-1a, order-free sum) in either mode: e1m1 qbase 5405 levels ff3a9a595cbb4bb8 with 0 and with 1; qrp 6828 levels
+  c2b4864eb3f8e31f both.
+- **New vr_startup_times lines** (kept): "textures' mips made and uploaded" and "textures' mips made (the CPU's
+  levels)". They show the premise was off: diskcache2's "CPU mips made and uploaded 15.1 ms" for the md5 body
+  included the uploads; e1m1's whole load (318 textures, Quest preset, LTO) spends 7.2 ms making levels and ~22.5 ms
+  uploading them.
+- **Measured** (ThinLTO, `--exclusive` under pcprof.lock, warm, interleaved 0/1, medians of 5): CPU levels 7.2 ->
+  6.6 ms, but mips made and uploaded 29.7 -> 31.0, md5 skins prepared and uploaded 35.5 -> 37.3, their skins 141.7 ->
+  139.0, map load 1041 -> 1028 (noise). The levels made on other cores are in their caches when the main thread's
+  upload reads them: the uploads lose more than the bands save. Cold (3+3, the first build): md5 37.9 / 36.6, their
+  skins 146 / 157: nothing either way. Also tried: the next level made on a job while the main thread uploads this
+  one: no faster (the load's job threads are busy with its own work; the job was mostly claimed back by the waiter).
+  Hence off by default; kept for a Quest measurement (one cvar; the Quest's 3 big cores and shared L2 may differ).
+- **Where the time is**: the mips' uploads (~22 ms of e1m1's load on the PC). Same-bytes ways to cut them would be
+  GL-side (one upload per texture with glTexStorage2D + glTexSubImage2D, a PBO), not measured here; glGenerateMipmap
+  changes the bytes (the driver's filter).
+## questvox: 24 spatial voices on the Quest (P11); the 36 Hz lightmap measured on the headset (Q3) (branch agent/questvox, 2026-12-07)
+
+- **What changed** (his approval 2026-12-07, deepquest P11): `vr_snd_voices` defaults to 24 on the Quest standalone
+  (`#ifdef __ANDROID__`, as questdefaults' Quest-only values: the sparse config keeps a player's own value) and the
+  Standalone preset sets 24 at its three levels (vr_gfxpresets.cpp standaloneRows; "mine" puts the player's back); the
+  PC default stays 32. Menu help: "(32; 24 on the Quest)".
+- **Which voices go**: unchanged and right as it is: each paint ranks the channels by Quake's own loudness (master
+  volume x distance falloff, selectVoices in vr_audio.cpp) and keeps the loudest; the quietest and farthest lose their
+  voice first and are panned as ever (still heard). A playing voice needs to be beaten by 1.5x to lose it.
+- **Headset** (APK of 0266aa4e0, release key, ThinLTO, tests in, md5 c1c82459; posed as worn, his config; fight48 six
+  times in one launch, 32/24 alternating; all six woke the crowd this time): the pool's paints 4.85 / 4.94 / 4.85 ms
+  each at 32, 4.30 / 4.41 / 4.24 at 24: **-11% (median 4.85 -> 4.30 ms)**, not the 25% expected (a paint holds fewer
+  than the cap part of the time, and the reverb and simulations are fixed costs; a voice ~155-168 us per 1000 samples
+  either way). The main thread's sound waits are the same (S_Update's join at bgmusic.c:507: 0.003-0.03 ms on average,
+  1-3 waited a fight, the worst 0.4-4.6 ms at 32, 4.2-6.0 at 24); two of the 24 fights had a worst mix of 17.7 / 23.8 ms
+  (bursts of 20-24 new voices in one paint; the 32 fight with 32 new in one paint had 10.4): noise of the fight, not
+  the cap. Frame CPU is not comparable between fights (their progress differs: busy 14.3-20.7 ms).
+- **Q3** (same launch, vr_gl_world_dlmap_rate and vr_torch_flicker_rate 36 vs 0 together, six 432-frame blocks each
+  interleaved, medians): the hub's dynamic lightmap 0.634 -> 0.326 ms a frame (built 432 -> ~220 frames of 432, 0.64
+  ms a build), frame CPU 8.46 -> 8.16 ms; ad_sepulcher 0.716 -> 0.400 ms, frame CPU 14.20 -> 13.87 ms, the period
+  16.12 -> 15.42 ms; GPU the same (hub 12.87 / 13.02, AD 10.69 / 10.85). The questdefaults estimate (-0.3..-0.4 ms)
+  holds: -0.31 / -0.32 ms of the lightmap, -0.30 / -0.33 ms of frame CPU.
+- **Tests**: questdefaults_test 15/0 (new: the PC default 32, the Standalone preset's 24, the player's 28 back with
+  "mine"), questcrash_preset_test 23/0; vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_precache_test 6/0 at
+  both 32 and 24 voices (PC, -Sound, dummy device). The Quest's compile-time default is not seen by a PC run.
+- Report tables: qvr-kit/review/perf_1207/deepquest.md "P11/Q3"; data F:/QVR-Work/questvox (run_qv.logcat,
+  export_qv/perf_20261206_162939.csv, qv_parse.txt); scripts scratch/qv/ (deepquest's helpers with the paths moved).
+  Headset afterwards: his APK (4c7d22cd) back, of the 36 synced files 35 restored, 1 new moved to /data/local/tmp/qv_parked_data,
+  461 saves/configs equal, 2 autosaves + qp.cfg parked in /data/local/tmp/qv_parked, lock released.
+## mvalias: single-pass stereo draws the models' depth pre-pass too (branch agent/mvalias, 2026-12-07)
+
+- The multiview pass (vr_stereo_single 1) skipped the world's models' depth pre-pass (c7c9ca2710 inherited the body
+  pre-pass's `!gl_multiview_draw` guard: the `alias depth` program had no multiview twin), so it shaded each covered
+  pixel of a model about twice: combat_48's pass models 2.40 ms GPU against 0.99 two-pass (singlepass's S3).
+- `alias depth|` joins gl_shaders.c's ported programs; r_alias.c's guard dropped. Two-pass unchanged.
+- combat_48, ThinLTO, exclusive, 3 interleaved rounds, medians: single-pass GPU 3D 5.20 -> 3.90 ms (two-pass 3.79), its
+  models 2.40 -> 1.09, CPU busy 7.51 -> 6.18 (two-pass 6.03); idle_e1m1 level. No default changed.
+- The Quest's presets have vr_alias_prepass_world 0: nothing changes on the headset.
+- stereo_single_es_test: a PC (desktop GL) scene with the pre-pass on: no program without its twin, each eye
+  single-pass identical with and without the pre-pass, the left eye identical to two-pass, the right eye within
+  10,000 pixels (its ~7,400 differing are older: your hands at the eye's bottom edge on the desktop; open). 16/0.
+- Files: Quake/gl_shaders.c, Quake/r_alias.c, Misc/quakevr/stereo_single_es_test.sh; review/perf_1207/singlepass.md s7.
