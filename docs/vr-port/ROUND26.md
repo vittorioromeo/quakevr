@@ -29989,6 +29989,44 @@ mode 0 805 textures / 4725 levels, modes 1 and 2 3017 levels, other texels, 233 
   (copies of scratch/tq, 3 launches), logcats F:/QVR-Work/tqcheck; his APK (4c7d22cd), data files and 461 saves back
   as found; no proximity broadcast.
 - Tests: vr_model_slot_test 12/0; the PC 0/1/2 and reload read-backs above (scratch/tqc_ab.sh, tqc_reload.sh).
+## decalring: the permanent decals' page table in a ring of buffers; the Quest's big-fight hitches gone (branch agent/decalring, 2026-12-06)
+
+His OK 2026-12-06 (qeyeprof E1, kit review/perf_1207/qeyeprof.md): fight48's uploadTable() wrote glBufferSubData runs
+into the page-table SSBO the frames in flight still read (3.6 ms a frame avg, 19 ms spikes in one block).
+- **What** (vr_permdecals.cpp `uploadTableRing`): `vr_permdecal_table_ring` (default **1**; Debug > Profiling "Decal Table
+  Buffer Ring (Quest)"; 0 = the old in-place runs, kept for an A/B). A flush that changes the table takes the frame's
+  changed entries as one range (lowest to highest), adds it to each of 3 buffers' dirty range, moves to the next buffer
+  (written 3 changing frames ago: the GPU is done with it) and brings it up to date with one glBufferSubData of its
+  range; the whole table (orphaned) when that range is over half the table, the table was cleared/remade or the buffer's
+  size differs. bind() binds the buffer last written, in the mode last written (switching the cvar marks the other
+  mode's buffers all-dirty). Same data: `vr_permdecal_info` now reads the bound table back (gfx::readBuffer, ES too)
+  and prints "table buffer (ring k | in place) same as the table" or how many entries differ.
+- Cost: more bytes (one range per frame, written to 3 buffers): PC fight 4.0 MB vs 0.33 MB over ~260 flushes, the
+  Quest 4-10 MB a fight block vs 0.33-0.40; the calls are 1 a changing frame. No time seen for it (below).
+- **PC look**: permdecal_test 6 (new): bursts baked with the ring off and on (switched off and on mid-bake): the same
+  frame (peak 0), the bound table read back equal in every run. A 48-monster fight on vrfiringrange (fixed seeds;
+  scratch/decalring_look.sh): the table read back equal at the end of ring 1 / ring 0 / ring 1 runs and after each of
+  a mid-fight 1 -> 0 -> 1 switch; the screenshots can't be compared there (the A/A pair differs: the fight is not
+  deterministic).
+- **Quest 3** (release measurement APK 5f4f55db, tests in; his config, -noconfigwrite -unattended; qeyeprof's own launch
+  that stalled: e1m1, ad_sepulcher, hub, then fight48 blocks g (detail 4 + vr_profile_glcalls 1) and b (detail 1); the
+  ring set per launch, launches o n n o n o n o; scripts scratch/qdr/). fight48's monsters fought in 4 of the 8 launches
+  only (the others baked no mark: 0 quads); those:
+
+| launch | ring | marks baked (quads) | table scope cpu avg / max (g) | (b) | GLT bufup ms a frame (g) | bake scope avg / max (g / b) |
+|---|---|---|---|---|---|---|
+| q2o | 0 | 12,240 | 1.08 / 11.23 | 3.38 / 16.02 | 1.08 | 1.12 / 13.4 ; 3.47 / 16.15 |
+| q2o3 | 0 | 872 | 0.05 / 2.79 | 0.32 / 5.31 | 0.05 | - |
+| q2n3 | 1 | 38,041 | under the tree's print floor | same | 0.01 | 0.07 / 0.68 ; 0.12 / 0.61 |
+| q2n4 | 1 | 50,603 | under the tree's print floor | same | 0.01 | 0.07-0.12 / 0.45-0.54 |
+
+  With the ring, 3-4x the blood costs the whole bake (its quads, clears and the table) under 0.7 ms at worst; in place,
+  the table alone spiked 2.8-16 ms. Not stalling in other set-ups: fight48 alone in a launch (GPU 11-62 ms with
+  vr_dynres_test_load 2 and vr_decal_stress bursts; 3 launches o/n interleaved) gave bufup 0.01-0.02 ms both ways, the
+  old path's worst 0.28 ms: the stall needs the session qeyeprof had (after AD's maps), as there.
+- Headset: his APK (4c7d22cd) put back, the 34 synced data files restored (33 put back, 1 new one parked), his 461 saves/configs md5-equal,
+  the runs' new files parked in /data/local/tmp/decalring_parked; no proximity broadcast, no setting changed.
+- Tests: permdecal_test PASS (6 new), magcollide 11/0, gunshape 24/0 (tests_for.py), vr_menu_path_check 0 missing.
 
 ## aliaspool: the models' light direction and light grid reading run ahead on the job pool (S1 of qeyeprof's E3; off) (branch agent/aliaspool, 2026-12-07)
 
