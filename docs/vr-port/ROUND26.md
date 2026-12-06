@@ -27070,6 +27070,41 @@ over it.
   derives the peak from it (min(1, g) at the fade's start, from 0.9 g; g 0: no glitch at all), else from the
   vr_tunables.inc default. origin/next df45630f0 (tree vgnext): 37/5, the same five glitch-peak checks; here 42/0.
 
+## gemrev2_rope: Gemini review of cecf03701..ad9a4012d4, ropes and the revolver spin verified (branch agent/gemrev2_rope, 2026-12-06)
+
+His words: "New code review from Gemini. As always, for each finding, verify it, understand it, and address it if valid."
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| med 2.1 rest message | CONFIRMED (latent) | `writeRest` with no rest lengths wrote count 0 and no float; `parseRest` reads count 0 as "one shared" and read a float never written: the message out of step. No rope reaches it today (`make` gives every rope 2 pieces or more), so it was a trap, not a live desync. Now `restFloats` decides once: none, no ROPEREST message at all. `vr_rope_wire_test` proves it: as before the fix 8/2 (the empty case ate the next byte: read 9 of 6 bytes), now 10/0 | 6b0810ff2 |
+| med 2.2 flick cone | CONFIRMED | `|rate| < cos(cone) * total` and `verticalFlick` tested the same angle (total is the length of rate, yaw, roll), the cone first: Flick Sideways at Most (and the Up one) above 45 was never reached. One check now (`offPitch`): the lateral limits decide; the cone only names the refusal (further off: "a roll or a wave", nearer: "a lateral flick"). At the defaults (25 / 35 / cone 45; his cfg sets none of them) the same flicks spin and the same reasons print. The cone's help texts say so. Test: 35 deg off a lateral flick, 50 deg a roll, 50 deg with Sideways 60 taken | 9409157a3 |
+| low Spin::early | CONFIRMED | set by `returnHome`, never cleared: a re-flick out of an early return (or its catch) kept it, the debug line and vr_revolver_twirl2_test's early-stop watch then saw a stop that wasn't. Cleared in `settle` and in `start`'s spin-again branch. Test check | 9409157a3 |
+| low switch frame | CONFIRMED | `heldKind` reads the pistols from last frame's drawn gun (the revolver from server bits), so the frame of a switch (nail pistol to flare gun; a revolver bit a frame late) `update` kept the old spin and `turnDrawn` turned the new gun about the old pivot for a frame. `turnDrawn(hand, kind, ...)`: only the kind spinning is turned (vr_view_weapon.cpp passes its spinKind); update stops it the next frame as before. Code-path argument, no test | 9409157a3 |
+| perf 4 writeSize | CONFIRMED | reserved 5 + 4 a piece with the rest even for a uniform rope (writes 1 float): a 40-piece uniform rope reserved 443 bytes for 262 written. Now what writeRest writes (287 for 262: the fixed part's slack). vr_rope_wire_test checks reserved - written <= 32 for none, shared, each | 6b0810ff2 |
+| perf 5 spreadTo traces | REJECTED (measured) | `vr_rope_info` now prints `traces=` (spreadTo's traces since the map's start). 4 chains + 4 ropes, 400-600 long, spawned in one heap on e1m1's floor: 204 traces in the first 72 frames, 600 by frame 360, none after (asleep; stuck=0); vr_chain_slam_test 1 (the chain rammed into the wall): 4 traces in the whole run. The deep search runs only for a piece under 0.8 of its rest after limitPieces; a stuck point (12 traces a frame) never occurred (stuck=0). No cap or cache | (counter) 6b0810ff2 |
+| cleanup handOpen | DONE | `handOpen` is `hand_open * spinEase(hand)` (spinEase moved up into the first anonymous namespace) | 9409157a3 |
+
+Tests (mock VR, fixed frames, low-impact mode): vr_rope_wire_test 10/0 (new; Debug > Tests "Test Rope Messages Stay in
+Step"); vr_revolver_twirl2_test 26/0 (22 + 4 new); vr_revolver_twirl_test 32/0; vr_rope_touch_test 26/0;
+vr_rope_cut_test 27/0; vr_rope_test 0 failed; vr_chain_gap_test 2/0; vr_chain_ride_test 60 s seeds 1/2/3 8/0, 8/0, 7/0
+(next's notes 7/0, 7/0, 6/0); vr_chain_slam_test seeds 1-10 10/10; vr_rope_slam_test seeds 1-10 10/10; rope_climb_test.sh 17 plays 0 failed; mp_ropes 10/0 (next 10/0). Not run: multiview/gles (no render code changed:
+turnDrawn only skips a turn), eval.sh (no melee code).
+## gemrev2_amb: Gemini review (ad9a401) of the ambient code (branch agent/gemrev2_amb, 2026-12-06)
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| 2.7 moss Gusts stale | CONFIRMED | `gusts` (a shot's short-lived pushers) outlived the map: stamped with the old cl.time, they pushed at the old spots once the new map's clock got there. Cleared with the burns/cuts on a new map or load, and on Off. vr_moss_test checks the next map has none | e1a0dd529 |
+| low: moss loadFx truncated | PARTLY | not unbounded (n <= 1e6, chunks <= 65536, the Reader reads zeros past the end and the section is dropped), but up to 1e6 junk cuts pushed first: every loop now `&& r.ok` | e1a0dd529 |
+| low: grasscut moverPos/moverFrame | CONFIRMED (narrow) | a projectile sweep needs the slot seen last host frame; clientReset now clears both (they regrow on use) | ca9ca860b |
+| perf 1: sun-volume bake scratch | CONFIRMED | `work` (kinds, 10 slice rows, 2 SATs) kept for the process: e1m5 12.5 MB, e1m4 7.5 MB (most ~14). Freed after each bake (`work = Work{}`); Stats::workMegabytes, sunvol::workKeptBytes; vr_amb_shafts_test checks 0 kept. Process RSS too noisy to show it (two identical runs: private 3769 vs 3551 MB), so the bytes are counted. Bake 129 -> 127 ms, the same hash 9cd286f622e3a861 | 0f6812a84 |
+| perf 2: drawShafts with nothing to draw | CONFIRMED | the sun volume alone still bound amb_shafts, built styles[64], 5 uniforms, state: now `useShaftsProgram` only when ranges or glows draw (clearly free; not timed) | 8668fd882 |
+| cleanup: SunHash/SunValueNoise | CONFIRMED | AMB_NOISE_GLSL (gl_shaders.h) shared by amb_shafts and amb_sunvol. Proof: the expanded GLSL of amb_shafts is byte-identical, amb_sunvol identical but the two names (scratch/gemrev2amb_glslsame.py); e1m5 shots differ before/after (1472 px) no more than two identical runs do (958 px) | fe32195e7 |
+| cleanup: duplicate includes | CONFIRMED | vr_amb_moss.hpp IntTypes.hpp, vr_amb_webs.cpp vr_grasshands.hpp | fe32195e7 |
+
+Tests (mock, low-impact): vr_amb_shafts_test e1m5 33/1, e1m4 34/0; vr_moss_test 32/0; vr_grass_cut_test 22/1;
+vr_grass_burn_test 20/0; vr_savefx_test 11/0; vr_amb_webs_test e1m2 32/0; vr_amb_flies_test e1m1 14/0; vr_multiview_check
+108/0; gles_render 16/5 (the brief's known 5). The two failures are on origin/next ad9a4012d too (same counts): e1m5 "over a tenth of the motes' cubes hold no shaft
+light" (66 of 397) and grass_cut "a shot's path 5 over the grass nicks a few cells (16 of 16)": not this branch's.
 ## gemrev2_colour: Gemini review (ad9a401) of player colour, humlook and the Texture Studio verified and fixed (branch agent/gemrev2_colour, 2026-12-06)
 
 | id | verdict | what | commit |

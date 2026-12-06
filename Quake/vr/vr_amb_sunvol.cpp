@@ -65,7 +65,7 @@ struct Baked
 };
 Baked baked; // seat-shared: the map's sun volume
 
-// The bake's working rows (kept between maps: no allocation after the first).
+// The bake's working rows (freed after each bake: a map's load allocates them, ~14 MB at most, not kept).
 struct Work
 {
     za::Vector<Leaf>   leaves;
@@ -180,11 +180,38 @@ void hashBytes(za::U64& h, const void* data, const za::SizeT n)
     }
 }
 
+[[nodiscard]] za::SizeT workBytes()
+{
+    za::SizeT n = work.leaves.capacity() * sizeof(Leaf) + work.kinds.capacity() + work.brickLit.capacity() +
+                  (work.sat.capacity() + work.satAir.capacity()) * sizeof(double);
+    const za::Vector<float>* const rows[] =
+        {&work.light,
+         &work.age,
+         &work.lightIn,
+         &work.ageIn,
+         &work.tmpA,
+         &work.tmpB,
+         &work.display,
+         &work.colSum,
+         &work.bestRun,
+         &work.bestEnd};
+    for (const za::Vector<float>* f : rows)
+    {
+        n += f->capacity() * sizeof(float);
+    }
+    return n;
+}
+
 } // namespace
 
 const Stats& stats()
 {
     return baked.stats;
+}
+
+za::SizeT workKeptBytes()
+{
+    return workBytes();
 }
 
 bool ready()
@@ -517,11 +544,13 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
     }
     st.hash = 1469598103934665603ull;
     hashBytes(st.hash, baked.texels.data(), baked.texels.size());
-    baked.u      = u;
-    baked.v      = v;
-    baked.w      = w;
-    baked.origin = origin;
-    st.bakeMs    = (Sys_DoubleTime() - t0) * 1000.0;
+    baked.u          = u;
+    baked.v          = v;
+    baked.w          = w;
+    baked.origin     = origin;
+    st.workMegabytes = static_cast<float>(workBytes()) / (1024.f * 1024.f);
+    work             = Work{}; // (gemrev2 perf 1: its rows freed, up to ~14 MB; the next map's bake allocates its own)
+    st.bakeMs        = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
 float sample(const glm::vec3& p)

@@ -1929,6 +1929,12 @@ void testMapReady()
         }
     }
     state.keepFaces = false;
+    if (test.mapIdx > 0)
+    {
+        // gemrev2 2.7: the last map's shot pushers (its test's shotLine) gone, not pushing here once the clock got there
+        check(gusts.made == 0 && gusts.at[0].w == 0.f,
+              va("%s: the last map's shot pushers gone (%u made since the map)", map, gusts.made));
+    }
     check(total > 0, va("%s: strands grown (%u)", map, total));
     check(bad == 0, va("%s: every strand under a face looking down, in open air to its tip (%u bad)", map, bad));
     const Whole a = growWhole();
@@ -2324,7 +2330,7 @@ bool loadFx(savefx::Reader& r, const float shift)
     {
         return false;
     }
-    for (za::U32 i = 0; i < burns; ++i)
+    for (za::U32 i = 0; i < burns && r.ok; ++i)
     {
         Burn b;
         b.pos.x  = r.f32();
@@ -2339,7 +2345,7 @@ bool loadFx(savefx::Reader& r, const float shift)
     {
         return false;
     }
-    for (za::U32 i = 0; i < chunks; ++i)
+    for (za::U32 i = 0; i < chunks && r.ok; ++i)
     {
         const ChunkKey key{r.i32(), r.i32()};
         KeptCuts&      k = state.cutsKept[key];
@@ -2350,7 +2356,7 @@ bool loadFx(savefx::Reader& r, const float shift)
             return false;
         }
         k.cuts.clear();
-        for (za::U32 j = 0; j < n; ++j)
+        for (za::U32 j = 0; j < n && r.ok; ++j) // (a truncated save: stopped at its end, not n junk cuts)
         {
             const za::U32 index = r.u32();
             const float   left  = r.f32();
@@ -2435,6 +2441,7 @@ void draw()
             state.model = nullptr;
             state.burns.clear();
             state.cutsKept.clear();
+            gusts = Gusts{};
         }
         return;
     }
@@ -2451,6 +2458,7 @@ void draw()
     {
         state.burns.clear();
         state.cutsKept.clear();
+        gusts = Gusts{}; // (gemrev2 2.7: the last map's, stamped with its cl.time, pushed here once the clock got there)
         float          shift = 0.f;
         savefx::Reader saved = savefx::take(savefx::Section::Moss, cl.mapname, shift); // (a loaded game's: savefx)
         if (saved.ok && !loadFx(saved, shift))

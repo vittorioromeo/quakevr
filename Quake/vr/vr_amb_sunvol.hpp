@@ -29,6 +29,7 @@ struct Stats
     int       skyCells{0}, airCells{0}; // the columns' cells where the sun gets in, and open air
     int       skyLeaves{0};             // the BSP's sky leaves
     float     megabytes{0.f};
+    float     workMegabytes{0.f}; // the bake's working rows (freed after it: workKeptBytes 0)
     bool      hasBest{false};
     glm::vec3 best{0.f};       // the middle of the strongest shaft (its column's most light: Go to a Sun Shaft)
     float     bestLength{0.f}; // units of full light along that column
@@ -50,6 +51,7 @@ void                       bake(const qmodel_s* m, const glm::vec3& sun);
 void                       release(); // the CPU and GPU copies
 [[nodiscard]] bool         ready();
 [[nodiscard]] const Stats& stats();
+[[nodiscard]] za::SizeT    workKeptBytes(); // the bake's working rows' memory held now (0 between bakes)
 
 // The baked light at a world point (0..1; 0 outside the grid): tests, the goto.
 [[nodiscard]] float sample(const glm::vec3& p);

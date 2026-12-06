@@ -38,6 +38,7 @@
 #include "world.h"
 #include "glquake.h"
 #include "host.h"
+#include "net.h"
 #include "sys.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memset.hpp"
@@ -293,8 +294,10 @@ bool rideSlackKept = false; // seat-shared: the server's ropes'
 bool bunch2Off = false; // seat-shared: the server's ropes'
 // (chainbunch2) The debug counters vr_rope_info prints: a chain's point no way could spread from the one above it
 // (spreadTo), and frames a chain ended with a piece under chainBunchedShare of its rest (step: it was bunched).
-int             chainStuck        = 0;    // seat-shared: the server's ropes'
-int             chainBunched      = 0;    // seat-shared: the server's ropes'
+int chainStuck   = 0; // seat-shared: the server's ropes'
+int chainBunched = 0; // seat-shared: the server's ropes'
+// (gemrev2 perf 5) The traces spreadTo made (its clear-way search; vr_rope_info prints them since the map's start)
+long long       spreadTraces      = 0;    // seat-shared: the server's ropes'
 constexpr float chainBunchedShare = 0.8f; // of its rest a chain's piece is bunched under, at a frame's end
 constexpr float pivotSnapMost     = 6.f;  // (chainbunch2) units a new edge may move his lowest hand's place, at most
 constexpr float wrapPullSpeed   = 240.f;  // (chainbunch2) units/s his bob is pulled onto a nearer edge's swing, at most
@@ -2098,10 +2101,20 @@ void carryBend(Rope& r, za::SizeT k, const glm::vec3& way)
             {
                 continue;
             }
-            to = a + ways[k] * want;
-            if ((pass == 1 || clearLine(q, to)) && clearLine(seen, to))
+            to         = a + ways[k] * want;
+            bool clear = pass == 1;
+            if (!clear)
             {
-                return true;
+                spreadTraces++;
+                clear = clearLine(q, to);
+            }
+            if (clear)
+            {
+                spreadTraces++;
+                if (clearLine(seen, to))
+                {
+                    return true;
+                }
             }
         }
     }
@@ -2348,19 +2361,33 @@ void step(Rope& r, float dt)
 // piece's longest length seen as its rest; a chain stretches (only its shortening is limited), so a piece once pulled
 // long (a slam into a wall, a hard swing) was drawn from then on with that many more links squeezed into it: its links
 // bunched for good while the server's spacing was right.
-void writeRest(sizebuf_t* msg, int num, const Rope& r)
+// How many rest lengths writeRest writes for `r`: 1 when its pieces all share one (count byte 0), else each (at most
+// 255), 0 for none: then no message at all (gemrev2 2.1: a count of 0 means "one shared" to parseRest, which read a
+// float never written; and gemrev2 perf 4: writeSize reserves what is written, not 4 bytes a piece for a uniform rope).
+[[nodiscard]] za::SizeT restFloats(const Rope& r, bool& same)
 {
-    const za::SizeT n    = r.rest.size();
-    bool            same = n > 0;
+    const za::SizeT n = r.rest.size();
+    same              = n > 0;
     for (za::SizeT j = 1; j < n && same; j++)
     {
         same = r.rest[j] == r.rest[0];
     }
+    return same ? 1 : za::min(n, static_cast<za::SizeT>(255));
+}
+
+void writeRest(sizebuf_t* msg, int num, const Rope& r)
+{
+    bool            same  = false;
+    const za::SizeT count = restFloats(r, same);
+    if (count == 0)
+    {
+        return;
+    }
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_ROPEREST);
     MSG_WriteShort(msg, num);
-    MSG_WriteByte(msg, same ? 0 : static_cast<int>(za::min(n, static_cast<za::SizeT>(255))));
-    for (za::SizeT j = 0; j < (same ? 1 : za::min(n, static_cast<za::SizeT>(255))); j++)
+    MSG_WriteByte(msg, same ? 0 : static_cast<int>(count));
+    for (za::SizeT j = 0; j < count; j++)
     {
         MSG_WriteFloat(msg, r.rest[j]);
     }
@@ -2427,8 +2454,96 @@ void write(sizebuf_t* msg, int num, const Rope* r, bool withRest)
 
 [[nodiscard]] int writeSize(const Rope& r, bool withRest)
 {
+    bool            same  = false;
+    const za::SizeT count = withRest ? restFloats(r, same) : 0;
     return 8 + 12 + 6 * static_cast<int>(r.p.size()) + 12 + (r.loose ? 7 : 0) +
-           (withRest ? 5 + 4 * static_cast<int>(r.rest.size()) : 0);
+           (count > 0 ? 5 + 4 * static_cast<int>(count) : 0);
+}
+
+// (gemrev2 2.1, perf 4) `vr_rope_wire_test`: ropes' rest lengths written (writeRest) and read back (parseRest) leave
+// the message in step: a byte written after them is the next one read. Empty (none), one shared, each its own, more
+// than 255; then the whole rope (write) within writeSize, a uniform one not over-reserved. Synchronous, no map.
+void wireTest_f()
+{
+    constexpr const char* name = "vr_rope_wire_test";
+    constexpr int         num  = 30000; // (a rope number no map has: parseRest reads it, keeps nothing)
+    constexpr int         mark = 0x5a;
+    testkit::Tally        tally;
+    byte                  data[4096];
+    const auto            rope = [](za::SizeT pieces, bool same)
+    {
+        Rope r;
+        r.p.resize(pieces + 1);
+        for (za::SizeT i = 0; i <= pieces; i++)
+        {
+            r.p[i] = glm::vec3{0.f, 0.f, -16.f * static_cast<float>(i)};
+        }
+        r.rest.resize(pieces);
+        for (za::SizeT j = 0; j < pieces; j++)
+        {
+            r.rest[j] = same ? 16.f : 12.f + static_cast<float>(j % 7);
+        }
+        return r;
+    };
+    struct Case
+    {
+        const char* what;
+        Rope        r;
+    };
+    Case cases[4]{{"no rest lengths", rope(2, true)},
+                  {"one shared", rope(40, true)},
+                  {"each its own", rope(40, false)},
+                  {"300 pieces", rope(300, false)}};
+    cases[0].r.rest.clear();
+    for (const Case& c : cases)
+    {
+        sizebuf_t buf{};
+        buf.data    = data;
+        buf.maxsize = sizeof(data);
+        writeRest(&buf, num, c.r);
+        MSG_WriteByte(&buf, mark);
+        const sizebuf_t saved = net_message;
+        const int       read  = msg_readcount;
+        net_message           = buf;
+        MSG_BeginReading();
+        bool parsed = true;
+        if (MSG_ReadByte() == protocol::svc_quakevr)
+        {
+            parsed = MSG_ReadByte() == protocol::QVR_SVC_ROPEREST;
+            climbrope::parseRest();
+        }
+        else
+        {
+            msg_readcount--; // (nothing written: the mark is next)
+        }
+        const int  next = MSG_ReadByte();
+        const bool ok   = parsed && next == mark && !msg_badread && msg_readcount == buf.cursize;
+        Con_Printf("%s: %s: %d bytes, the next read %d (mark %d), read %d of %d\n",
+                   name,
+                   c.what,
+                   buf.cursize,
+                   next,
+                   mark,
+                   msg_readcount,
+                   buf.cursize);
+        net_message   = saved;
+        msg_readcount = read;
+        msg_badread   = false;
+        tally.check(ok, name, va("%s: the message out of step after the rest lengths", c.what));
+    }
+    for (int k = 0; k < 3; k++)
+    {
+        sizebuf_t buf{};
+        buf.data    = data;
+        buf.maxsize = sizeof(data);
+        write(&buf, num, &cases[k].r, true);
+        const int reserved = writeSize(cases[k].r, true);
+        Con_Printf("%s: %s: written %d, reserved %d\n", name, cases[k].what, buf.cursize, reserved);
+        tally.check(buf.cursize <= reserved, name, va("%s: written past writeSize", cases[k].what));
+        // (the fixed part's slack: a float coord's first point, both cut faces; not 4 bytes a piece)
+        tally.check(reserved - buf.cursize <= 32, name, va("%s: writeSize over-reserves", cases[k].what));
+    }
+    tally.verdict(name);
 }
 
 void send(int num, Rope& r)
@@ -2903,10 +3018,11 @@ void info_f()
     // (chainbunch2: the debug counters since the map's start; any `bunched` frame in play is the bug come back)
     Con_Printf(
         "chain_bunch: bunched=%d frames (a piece under %.2f of its rest at a frame's end), stuck=%d points (no "
-        "way clear to spread)\n",
+        "way clear to spread), traces=%lld (its search for a way)\n",
         chainBunched,
         chainBunchedShare,
-        chainStuck);
+        chainStuck,
+        spreadTraces);
     for (const auto& kv : ropes)
     {
         const Rope& r = kv.second;
@@ -9075,6 +9191,7 @@ void serverReset()
     hopTest.worlds++; // (ropefix5: vr_rope_hop_test waits for a new world)
     ropes.clear();
     chainBunched = chainStuck = 0; // (chainbunch2: the debug counters, per map)
+    spreadTraces              = 0;
     solidTest                 = SolidTest{};
     soundTest                 = SoundTest{};
     climbTest                 = ClimbTest{};
@@ -9743,6 +9860,7 @@ void init()
     Cmd_AddCommand("vr_chain_ride_test", rideTest_f);    // (ropecut2)
     Cmd_AddCommand("vr_chain_slam_test", slamTest_f);    // (chainbunch2)
     Cmd_AddCommand("vr_rope_slam_test", ropeSlamTest_f); // (ropebunch)
+    Cmd_AddCommand("vr_rope_wire_test", wireTest_f);     // (gemrev2 2.1)
 }
 
 void clientFrame()

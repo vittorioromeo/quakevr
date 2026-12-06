@@ -131,7 +131,7 @@ void classify(int n)
             const float pitch = sign * speed * za::cos(off);
             const float side  = speed * za::sin(off);
             const float yaw = side * za::cos(split), roll = side * za::sin(split);
-            const bool  taken = verticalFlick(pitch, yaw, roll);
+            const bool  taken = offPitch(pitch, yaw, roll) == nullptr;
             const bool  old   = za::abs(pitch) >= za::cos(glm::radians(45.f)) * speed;
             (kind == 0 ? spinsTaken : closesTaken) += taken ? 1 : 0;
             closesOld += kind == 1 && old ? 1 : 0;
@@ -148,6 +148,48 @@ void classify(int n)
         closesOld);
     test2.tally.check(spinsTaken == n, test2Name, "every synthetic spin flick (within 18 deg sideways) is a spin");
     test2.tally.check(closesTaken == 0, test2Name, "no synthetic lateral close flick (40-90 deg sideways) is a spin");
+    // (gemrev2 2.2) One check of the axis: at the defaults a turn 35 deg sideways is a lateral flick, 50 deg a roll or
+    // a wave (the cone names it); Flick Sideways at Most raised to 60 takes the 50-degree one (the cone had refused any
+    // turn over 45 before the lateral limit was asked).
+    const auto at = [](float deg)
+    { return offPitch(1500.f * za::cos(glm::radians(deg)), 1500.f * za::sin(glm::radians(deg)), 0.f); };
+    const char* at35 = at(35.f);
+    const char* at50 = at(50.f);
+    const int   id   = tunableIndex("vr_revolver_twirl_flick_lateral");
+    char        lateral[32];
+    q_strlcpy(lateral, vr_revolver_twirl_flick_lateral.string, sizeof(lateral));
+    tunableSet(id, "60");
+    const char* wide50 = at(50.f);
+    tunableSet(id, lateral);
+    Con_Printf("%s: axis: 35 deg off: %s; 50 deg off: %s; 50 deg off, sideways at most 60: %s\n",
+               test2Name,
+               at35 ? at35 : "taken",
+               at50 ? at50 : "taken",
+               wide50 ? wide50 : "taken");
+    test2.tally.check(at35 && !ZA_STRCMP(at35, "not vertical enough (a lateral flick: the cylinder's close)"),
+                      test2Name,
+                      "35 deg sideways at the defaults: a lateral flick");
+    test2.tally.check(at50 && !ZA_STRCMP(at50, "not about the gun's pitch (a roll or a wave)"),
+                      test2Name,
+                      "50 deg sideways at the defaults: a roll or a wave");
+    test2.tally.check(!wide50, test2Name, "Flick Sideways at Most 60 takes a flick 50 deg sideways (over the cone)");
+    // (gemrev2: Spin::early) An early return flicked on again spins free with no early stop noted; its settle neither.
+    Spin&      sp    = st().hands[HAND_MAIN].spin;
+    const Spin saved = sp;
+    sp               = Spin{};
+    sp.phase         = Phase::Free;
+    sp.vel           = 200.f;
+    sp.angle         = 100.f;
+    returnHome(sp, sp.vel);
+    observed.earlyStops--; // (not one of the test's own)
+    const bool wasEarly = sp.early;
+    start(HAND_MAIN, 1.f, "the early test");
+    const bool reflicked = sp.early;
+    settle(sp, speedOf(sp), false);
+    test2.tally.check(wasEarly && !reflicked && !sp.early,
+                      test2Name,
+                      "an early return flicked on again: no early stop noted (spinning, then settling)");
+    sp = saved;
 }
 
 // revflick (his note vrtesthall 18-49-20): his own recorded flicks (Misc/quakevr/revflick_takes.py: the main hand's

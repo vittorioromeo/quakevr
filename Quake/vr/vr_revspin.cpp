@@ -184,11 +184,22 @@ Observed observed; // seat-shared: the self-test's notes (one test at a time)
 // pitch axis. The cylinder's close (a lateral flick) is not. revflick (his note vrtesthall 18-49-20, "an upward flick
 // seems almost impossible"): an up flick (pitch < 0) within vr_revolver_twirl_flick_lateral_up: the wrist bends up
 // with the forearm rolling (his recorded up flicks: 15-40 degrees sideways, his down flicks 5-16).
-[[nodiscard]] bool verticalFlick(float pitch, float yaw, float roll)
+// gemrev2 2.2: the one check of the turn's axis. vr_revolver_twirl_flick_cone tested the same angle first (the pitch
+// part against all of the turn), so a lateral limit over the cone (45) was never reached; now the lateral limits alone
+// decide, and the cone only names the refusal: further off than it, a roll or a wave rather than a sideways flick.
+// Nullptr: the turn is about the gun's pitch closely enough.
+[[nodiscard]] const char* offPitch(float pitch, float yaw, float roll)
 {
     const float side = za::sqrt(yaw * yaw + roll * roll);
     const float most = pitch < 0.f ? vr_revolver_twirl_flick_lateral_up.value : vr_revolver_twirl_flick_lateral.value;
-    return glm::degrees(za::atan2(side, za::abs(pitch))) <= za::clamp(most, 0.f, 90.f);
+    const float off  = glm::degrees(za::atan2(side, za::abs(pitch)));
+    if (off <= za::clamp(most, 0.f, 90.f))
+    {
+        return nullptr;
+    }
+    return off > za::clamp(vr_revolver_twirl_flick_cone.value, 0.f, 90.f)
+               ? "not about the gun's pitch (a roll or a wave)"
+               : "not vertical enough (a lateral flick: the cylinder's close)";
 }
 
 // revflick: the turn a flick must reach, by its way: down (rate > 0) vr_revolver_twirl_flick_speed, up
@@ -256,19 +267,18 @@ bool judgeFlick(HandState&       h,
     {
         return false;
     }
-    h.armed          = false; // (this turn judged once, whatever comes of it)
-    const float way  = t.rate > 0.f ? 1.f : -1.f;
-    const float cone = za::cos(glm::radians(za::clamp(vr_revolver_twirl_flick_cone.value, 0.f, 90.f)));
-    refused = !canSpin                                ? cannot
-              : t.turned > glm::radians(120.f)        ? "a jump (tracking)"
-              : za::abs(t.rate) < cone * t.total      ? "not about the gun's pitch (a roll or a wave)"
-              : !verticalFlick(t.rate, t.yaw, t.roll) ? "not vertical enough (a lateral flick: the cylinder's close)"
-              : now - h.openAt < vr_revolver_twirl_close_lockout.value   ? "the cylinder just shut"
-              : moving > vr_revolver_twirl_still_speed.value             ? "the hand moving"
-              : now - h.firedAt < vr_revolver_twirl_recoil_lockout.value ? "just fired (recoil)"
-              : way != h.flickDir && now - h.flickAt < vr_revolver_twirl_return_time.value
-                  ? "the wrist coming back"
-                  : nullptr;
+    h.armed         = false; // (this turn judged once, whatever comes of it)
+    const float way = t.rate > 0.f ? 1.f : -1.f;
+    const char* off = offPitch(t.rate, t.yaw, t.roll);
+    refused         = !canSpin                                                   ? cannot
+                      : t.turned > glm::radians(120.f)                           ? "a jump (tracking)"
+                      : off                                                      ? off
+                      : now - h.openAt < vr_revolver_twirl_close_lockout.value   ? "the cylinder just shut"
+                      : moving > vr_revolver_twirl_still_speed.value             ? "the hand moving"
+                      : now - h.firedAt < vr_revolver_twirl_recoil_lockout.value ? "just fired (recoil)"
+                      : way != h.flickDir && now - h.flickAt < vr_revolver_twirl_return_time.value
+                          ? "the wrist coming back"
+                          : nullptr;
     if (!refused)
     {
         h.flickAt  = now;
@@ -320,6 +330,7 @@ void settle(Spin& sp, float speed, bool catching)
     sp.length = za::max(sp.length, 0.001f);
     sp.t      = 0.f;
     sp.caught = catching;
+    sp.early  = false; // (gemrev2: a caught early return, or a settle after a re-flick, is no early stop)
     sp.phase  = Phase::Settle;
 }
 
@@ -385,6 +396,7 @@ void start(int hand, float way, const char* how)
     {
         sp.vel   = way * za::min(za::abs(now) + add, top);
         sp.phase = Phase::Free;
+        sp.early = false; // (gemrev2: spun again out of an early return: its next stop judged afresh)
     }
     else if (sp.phase == Phase::Free) // the other way: braked
     {
@@ -601,6 +613,14 @@ void test_f();
 void test2Frame(); // (revspin2: vr_revspin2_test.inc)
 void test2_f();
 
+// The hand's open ease, smoothed (0 at rest .. 1 spinning), whatever vr_revolver_twirl_hand_open says (handOpen,
+// indexBend, dodgeWeight).
+[[nodiscard]] float spinEase(int hand)
+{
+    const float x = za::clamp(st().hands[hand].open, 0.f, 1.f);
+    return x * x * (3.f - 2.f * x);
+}
+
 } // namespace
 
 void init()
@@ -668,7 +688,7 @@ void noteIndexTip(int hand, const glm::vec3& inGun)
     }
 }
 
-bool turnDrawn(int hand, const glm::vec3& handRot, glm::mat3& gunBasis, glm::vec3& gunPos)
+bool turnDrawn(int hand, Kind kind, const glm::vec3& handRot, glm::mat3& gunBasis, glm::vec3& gunPos)
 {
     if (hand < 0 || hand > 1)
     {
@@ -678,7 +698,9 @@ bool turnDrawn(int hand, const glm::vec3& handRot, glm::mat3& gunBasis, glm::vec
     h.gunInHand             = glm::transpose(handBasis(handRot)) * gunBasis;
     observed.heldFwd[hand]  = gunBasis[0];
     observed.drawnFwd[hand] = gunBasis[0];
-    if (h.spin.phase == Phase::Idle || h.spin.angle == 0.f)
+    // (gemrev2: the frame of a switch the spin is still the old gun's, update stopping it only next frame: the new
+    // gun is drawn as held, not turned about the old one's pivot)
+    if (h.spin.phase == Phase::Idle || h.spin.angle == 0.f || kind != h.spinKind)
     {
         return false;
     }
@@ -732,8 +754,7 @@ float handOpen(int hand)
     {
         return 0.f;
     }
-    const float x = za::clamp(st().hands[hand].open, 0.f, 1.f);
-    return za::clamp(vr_revolver_twirl_hand_open.value, 0.f, 1.f) * x * x * (3.f - 2.f * x);
+    return za::clamp(vr_revolver_twirl_hand_open.value, 0.f, 1.f) * spinEase(hand);
 }
 
 Kind kindOf(const qmodel_s* model)
@@ -762,16 +783,6 @@ void noteDrawn(int hand, Kind kind)
         h.drawnAt    = host_framecount;
     }
 }
-
-namespace
-{
-// The hand's open ease, smoothed (0 at rest .. 1 spinning), whatever vr_revolver_twirl_hand_open says.
-[[nodiscard]] float spinEase(int hand)
-{
-    const float x = za::clamp(st().hands[hand].open, 0.f, 1.f);
-    return x * x * (3.f - 2.f * x);
-}
-} // namespace
 
 float indexBend(int hand, float& bend)
 {
