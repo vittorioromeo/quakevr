@@ -6,7 +6,7 @@
 
 ## Intel integrated graphics: the start-up crash fixed
 
-- Quake VR starts again on **Intel integrated graphics** (Iris Plus and similar), which stopped at start-up with "shader storage buffer binding must be less than GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS (16)". On a graphics chip with even fewer storage buffers, the two optional effects that need them (hot barrel glow and enemy recolours) turn themselves off instead of stopping the game. Starting the game on these chips can take a minute or two while the shaders compile.
+- Quake VR starts again on **Intel integrated graphics** (Iris Plus and similar), which stopped at start-up with "shader storage buffer binding must be less than GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS (16)". On a graphics chip with even fewer storage buffers, the two optional effects that need them (hot barrel glow and enemy recolours) turn themselves off instead of stopping the game. On these chips the first start (and the first after an update or a graphics driver change) can take a minute or two while the shaders compile; later starts reuse them and take a second or two.
 
 ## Menus
 

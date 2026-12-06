@@ -267,6 +267,9 @@ void updateLean(const Body& b, float dt);
 // vr_body_motion: the trunk leant about the neck's top and the hips' stride (sway, rise and fall, roll), `share` of it.
 // solveTorso, next to gaitTrunk.
 void leanTrunk(Body& b, const glm::vec3& top, float share);
+// flatfeel: the share of the trunk's sideways stride (leanTrunk's hip shift, gaitTrunk's sway) his own flat-screen body
+// keeps seen from his own eyes looking down (vr_body_motion_look_down); 1 otherwise.
+[[nodiscard]] float lookDownSway();
 // The lean's shift of the feet (world units, horizontal): the whole body leans about the neck, so the feet go out with
 // the hips (while walking).
 [[nodiscard]] glm::vec3 leanFeet(const Body& b);
@@ -434,6 +437,9 @@ void initLegsTest();
 // bodylean: vr_bodylean_test's frame (vr_avatar_leantest.cpp), from pose() on the local body; its command.
 void leanTestFrame(const Body& b, const hands::State& s);
 void initLeanTest();
+// flatfeel: vr_flatfeel_test's frame (vr_avatar_feeltest.cpp), from pose() on the local body; its command.
+void feelTestFrame(const hands::State& s);
+void initFeelTest();
 
 // The legs', climbing's and the pitch's state of one body, carried from frame to frame (the globals above are the body
 // being posed): swapMotion (vr_avatar_legs.cpp) exchanges them with another body's (poseOther).

@@ -28,7 +28,9 @@
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "vr_climb.hpp"
+#include "vr_flattp.hpp"
 #include "vr_geom.hpp"
+#include "client.h"
 #include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "tunables/vr_tunables_body.hpp"
@@ -151,6 +153,21 @@ void updateLean(const Body& b, float dt)
     L.tiltRate.z = 0.f;
 }
 
+float lookDownSway()
+{
+    // flatfeel (his note 2026-12-07: "While moving forward and looking straight down, the torso seems to wobble a bit too
+    // much to the sides"): looking down, the pelvis is ~18 units under the eye, so its sideways stride (the hips' shift
+    // over the standing foot and gaitTrunk's sway about the neck, 2.7 units peak to peak at a run) swept ~10 degrees of
+    // the view. His own flat-screen body seen from his own eyes keeps vr_body_motion_look_down of it straight down (sin^2
+    // of the pitch: level all of it); seen from outside (third person, a chase view, other players), all of it.
+    if (posingOther() || !localFlat() || chase_active.value || flattp::away())
+    {
+        return 1.f;
+    }
+    const float s = za::sin(glm::radians(za::clamp(cl.viewangles[PITCH], 0.f, 90.f)));
+    return 1.f - (1.f - za::clamp(vr_body_motion_look_down.value, 0.f, 1.f)) * s * s;
+}
+
 void leanTrunk(Body& b, const glm::vec3& top, float share)
 {
     b.leanTilt    = glm::vec3{0.f};
@@ -175,7 +192,7 @@ void leanTrunk(Body& b, const glm::vec3& top, float share)
         // (legs, vr_body_gait: running, lowest with the planted foot under the body, half its stance on, not as it
         // lands; and the hips sunk for the planted leg's reach, Gait::drop)
         const float     c2    = za::cos(2.f * (gait.phase - glm::pi<float>() * gait.duty * gait.runShare * gait.legs));
-        const glm::vec3 shift = (b.left * (za::clamp(vr_body_motion_hip_sway.value, 0.f, 0.1f) * s1) -
+        const glm::vec3 shift = (b.left * (za::clamp(vr_body_motion_hip_sway.value, 0.f, 0.1f) * s1 * lookDownSway()) -
                                  UP * (za::clamp(vr_body_motion_bob.value, 0.f, 0.08f) * (0.5f + 0.5f * c2))) *
                                     (k * b.m2w) -
                                 UP * (gait.drop * share * b.m2w);

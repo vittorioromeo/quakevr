@@ -24,6 +24,10 @@
 #include "vr_flatlegsweep.hpp"
 #include "vr_walljump.hpp"
 #include "vr_climb.hpp"
+#include "progs.h"
+#include "server.h"
+#include "vr_progs.hpp"
+#include "vr_slide.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
 #include "cvars/vr_cvars_prone.hpp"
@@ -271,6 +275,23 @@ namespace
 
 using geom::smooth01;
 
+// The body posed slides: its player's slide on the server (a listen game's, anyone's), or the drawn body more than half
+// into the slide's pose (a client of another server; the pose's ease out). No touchdowns then (no footprints, no steps).
+[[nodiscard]] bool slidingNow()
+{
+    if (bodyPitch.sliding > 0.5f)
+    {
+        return true;
+    }
+    const int ent = subject ? subject->player : cl.viewentity;
+    if (!sv.active || ent <= 0)
+    {
+        return false;
+    }
+    progs::ServerVm vm; // (the client's frame: the edict's number is the server's)
+    return qcvm && ent < qcvm->num_edicts && slide::onServer(EDICT_NUM(ent));
+}
+
 // The leg from the hip to the ankle, metres of the body.
 [[nodiscard]] float legMetres(const Body& b)
 {
@@ -391,7 +412,9 @@ void updateGait(const Body& b, float dt)
         const float before = gait.prevPhase; // (gaitCycle: where a new cycle starts)
         // A foot's swing ends (its cycle wraps: the left's at the phase's wrap, the right's at half of it): a touchdown.
         // (crawl2: none lying down: the feet are on the floor behind, no steps; the crawl slides instead, vr_playersteps.cpp.)
-        if (gait.amount > 0.5f && bodyPitch.lying < 0.5f)
+        // (legs, the coordinator's note 2026-12-07 after flatfeel: none sliding either -- the footprints and the steps
+        // follow these: his slide on the server, or the drawn body more than half into the slide's pose.)
+        if (gait.amount > 0.5f && bodyPitch.lying < 0.5f && !slidingNow())
         {
             if (gait.phase < before)
             {
@@ -463,7 +486,7 @@ void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
     const float hipYaw   = -glm::radians(za::clamp(vr_flat_gait_hip_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
     const float chestYaw = glm::radians(za::clamp(vr_flat_gait_chest_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
     // Over the standing foot (the left on the ground for the phase's first half): to its side, about the neck's top.
-    const float sway = glm::radians(za::clamp(vr_flat_gait_sway.value, 0.f, 15.f)) * s1 * k;
+    const float sway = glm::radians(za::clamp(vr_flat_gait_sway.value, 0.f, 15.f)) * s1 * k * lookDownSway(); // (flatfeel)
     // Lowest as a foot lands (both feet down: the phase's 0 and pi), highest as they pass. (flatbob: with vr_body_motion,
     // down from where it stands, never up, as its hips' own stride: risen as the legs passed, the standing leg went
     // straight under it -- the flat knees locked at a run, 0.3 deg -- the same span, all of it below.)
