@@ -29,8 +29,6 @@ Flat-screen: run Setup (install, update or repair): Options shows "Prepare colli
 ## Main menu: filters, colour rows and the bindings reminder
 ## The tutorial's keycaps and mouse icons
 Flat-screen: load the scene (the tutorial's first room) and read the LESSON 1 board and its tips: each keyboard key named (W A S D, SHIFT) is its letters inside a small keycap, a quiet dark frame with no glow of its own, the letters as bright as the rest of the text, no apostrophes, readable from where you stand. {tags:flatscreen,menus} {test:tutorial_lesson1}
-Flat-screen: load the scene (the tutorial's Lesson 6 room) and read the LESSON 6 board: its "Left Click" keeps its words with a small mouse icon before it, the left button dark. {tags:flatscreen,menus} {test:tutorial_lesson6}
-Flat-screen: load the scene and walk up to the crate: the visor's popup naming the punch key "(or Left Click)" shows the mouse icon, the left button dark, before "Left Click", as the boards do. {tags:flatscreen,menus} {test:tutorial_lesson6}
 ## The hub's Next Run panel
 Flat-screen or VR: the Next Run panel by vrstart's portal shows every section open with plain titles (no fold arrows, nothing to click on a title), even with sections folded before; the settings menu's own pages still fold. {tags:vr,flatscreen} {test:vrstart_runpanel}
 ## Grass
@@ -41,8 +39,6 @@ Flat-screen or VR: burn and cut the grass (a grenade, the axe), cut or burn some
 Flat-screen or VR: Stand under e1m4's sky opening: a soft slanted light shaft reaches the floor with dust drifting in it; walk through it and look up and around it. Judge strength and look; tweak Sky: Strength, Sky: Slant, Dust Noise in Debug > Tunables > Graphics > Ambient > Light Shafts, and Light Shafts Low/Medium/High. {tags:vr,flatscreen} {test:ambshafts_sky_e1m4}
 Flat-screen or VR: Load the scene, watch and listen by the dripping rock ceiling: a drop falls every few seconds, splashes in tiny specks (a ripple on water) and a quiet drip is heard (a plink into water, a tap on stone). Judge how often, how loud (Tunables > Sound > Drips > Volume) and whether the drops read as drops. {tags:vr,flatscreen} {test:ambfx_drips_e1m4}
 Flat-screen or VR: Load the scene: a grunt dies ahead; after about 4 s expect a few tiny dark flies, one by one, buzzing faintly round the body and now and then landing on it; walk up to it or wave a hand over it: they scatter, then settle again; gib it: they go. Judge their size, number and the buzz's volume (Debug > Tunables > Graphics > Ambient > Flies). {tags:vr,flatscreen,enemies} {test:amb_flies_e1m1}
-Flat-screen or VR: load the scene (a toolgun in hand, a grunt ahead on e1m1), remove the grunt with the toolgun's Remove tool and wait about 10 s by where it stood: no flies come (a killed grunt's corpse gets them after about 4 s, the line above). {tags:vr,flatscreen,enemies,tools} {test:amb_flies_remove}
-Flat-screen: play e1m1 with the visor HUD in a dark corridor and a bright room: no light streaks across the top left of the screen and no shine or diagonal glint on the panels; the faint dark rim at the screen's edges and the underwater fog remain, and Visor HUD Look has no Visor Sheen row. {tags:flatscreen} {test:flat_visor_boot}
 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## Free hands: wall buttons
@@ -54,14 +50,11 @@ Flat-screen: load the scene (the tutorial's exit portal ahead, a shotgun in hand
 
 [4. Flat-screen: Movement, swimming and ropes]
 ## Crouching with a gun: sights and hipfire
-Flat-screen: load the scene (the shotgun in hand, the super shotgun beside you), aim down the sights level, then a little up, crouch, hold it, stand up and crouch-jump: the sights stay put on the screen the whole way, with no jolt of the gun across the view at the end of the crouch. {tags:flatscreen,weapons} {test:flat_crouch_guns}
-Flat-screen: load the scene and hipfire (not on the sights) the shotgun, then the super shotgun, nailgun and rocket launcher lying beside you; crouch, stand and crouch-jump with each: the gun glides with the camera into its crouched place, no forward lurch at the crouch's end, still once crouched. {tags:flatscreen,weapons} {test:flat_crouch_guns}
 
 [5. Flat-screen: Enemies, props, gore and mods]
 ## Deaths
 Flat-screen or VR: Kill grunts with a nailgun and a shotgun (not point-blank super shotgun): each takes a few balance steps away from the hit with his feet on the floor (no floating), arms flailing, then his legs give and he collapses; a few twitches on the ground {tags:vr,flatscreen,enemies} {test:deathstudio}
 ## Elites
-Flat-screen or VR: Two grunts with super shotguns, the nearer one an elite: the elite reloads visibly quicker (1.5x, Tunables > Armed Humanoids > Elite > Reload Speed), the reload's click in step with its hands, and gets more shots off; the other reloads as before. {tags:vr,flatscreen,enemies} {test:elite_reload}
 Flat-screen or VR: With Elites in Hard and Nightmare on (now the default), play e1m1 on Nightmare: a few grunts (about 5 on average, rarely none) glow gold as elites; on Easy or Normal, or with the setting off, none. {tags:vr,flatscreen,enemies} {test:elite_spawn_e1m1}
 ## Hurt and gore
 Flat-screen or VR: in a Copper map (Select Campaign > Copper; no scene for its maps), shoot and hit monsters: gore, wounds, small gibs, flinches and damage numbers show as in Quake's maps, and the enemy damage setting applies. {tags:vr,flatscreen,mods} {test:hub_start}
