@@ -2,6 +2,7 @@
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
+#include "vr_api_runtime.h"
 #include "progs.h"
 #include "console.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -130,6 +131,7 @@ za::SizeT heldBytes(const ClimbShape& s)
 
 bool climbBody(int num, ClimbBody& body)
 {
+    VR_SERVER_ACCESS("box3d::climbBody"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || !solidProp(num))
     {
         return false;

@@ -1564,7 +1564,7 @@ constexpr const char* retiredCvars[] = {
     "vr_parallax_conservative_depth",
     "vr_model_ambient_prefetch",
     "vr_water_pick_once",
-    "vr_server_thread_check",
+    // (vr_server_thread_check: back since svthread1, vr_servertick.cpp)
     // 2026-10-19: the flinch removed (archive/ROUND22.md, "The flinch removed; ragdoll triggers"; archive/FLINCH_RETROSPECTIVE.md):
     // hits play the pains again, active ragdolls come from the triggers (vr_kdtrig: Combat > Ragdoll Triggers).
     "vr_foegrab_lift_shove", // 2026-10-19: replaced by vr_foegrab_free_push (metres)

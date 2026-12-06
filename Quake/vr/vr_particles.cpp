@@ -4,6 +4,7 @@
 // the view direction, as the old geometry shader built them.
 
 #include "q_types.h"
+#include "vr_api_runtime.h"
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
@@ -825,6 +826,7 @@ bool ensureAtlas()
 
 bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
 {
+    VR_MAIN_ACCESS("vr particles spawn"); // vr_server_thread_check (vr_servertick.cpp)
     QVR_PROFILE("particle spawn");
     // The splash's ripples on the liquid (vr_water_ripples, vr_water.cpp), with Quake VR's particles or without.
     glm::vec3 surface{0.f};
@@ -2508,6 +2510,7 @@ extern "C" int VR_GrenadeTrail(int ent)
 // Quake's own effects, when Quake VR's particles are on (as the old engine drew them).
 extern "C" int VR_RunParticleEffect(const float* org, const float* dir, int color, int count)
 {
+    VR_MAIN_ACCESS("vr particles spawn"); // vr_server_thread_check (vr_servertick.cpp)
     QVR_PROFILE("particle spawn");
     using namespace qvr;
     using namespace qvr::particles;
@@ -2542,6 +2545,7 @@ extern "C" int VR_RunParticleEffect(const float* org, const float* dir, int colo
 
 extern "C" int VR_ParticleExplosion(const float* org)
 {
+    VR_MAIN_ACCESS("vr particles spawn"); // vr_server_thread_check (vr_servertick.cpp)
     QVR_PROFILE("particle spawn");
     using namespace qvr;
     using namespace qvr::particles;

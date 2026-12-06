@@ -16,6 +16,7 @@
 #include "vr_warmup.hpp"
 #include "vr_tracy.h"
 #include "vr_spacewarp.hpp"
+#include "vr_servertick.hpp"
 #include "vr_temporal.hpp"
 #include "vr_reflex.hpp"
 #include "vr_cheats.hpp"
@@ -2651,9 +2652,10 @@ extern "C" void VR_Init()
     headaim::registerCommands();
     dirparryviz::registerCommands();
     blowline::registerCommands();
-    temporal::registerCommands();  // vr_temporal_error (vr_temporal.cpp)
-    reflex::registerCommands();    // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
-    spacewarp::registerCommands(); // vr_spacewarp_check (vr_spacewarp.cpp)
+    temporal::registerCommands();   // vr_temporal_error (vr_temporal.cpp)
+    reflex::registerCommands();     // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
+    spacewarp::registerCommands();  // vr_spacewarp_check (vr_spacewarp.cpp)
+    servertick::registerCommands(); // vr_server_thread_check, vr_server_thread_report (vr_servertick.cpp)
     edictindex::registerCommands();
     findradius::registerCommands(); // vr_findradius_stats (vr_findradius.cpp)
     weapons::registerCvars();
