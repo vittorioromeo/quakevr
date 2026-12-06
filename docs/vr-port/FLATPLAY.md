@@ -1439,6 +1439,14 @@ off it, against the world and the brush models the client has (`worldtrace::worl
 a margin past the leg's end; the camera stops a margin short of the first hit. A wall at the shoulder's side stops it short
 of the shoulder; one behind, over the shoulder. In at once, out over **Ease Back Out** (`vr_flat_tp_ease_out`, 0.35 s).
 A camera that would still stand in a wall or the sky's volume (a sliver between the lines) is halved back towards the eye.
+Flush against a wall or on a ladder (his note 2026-12-07: turning, the camera jumped in to the wall and eased back out
+with nothing behind him): a wall at the shoulder draws in the shoulder's offset only (`reach`, in at once, out eased
+like the distance), the back's leg still going back from there; a side line starts drawn in to the room across from the
+eye (the narrow hull's eye stands 8 off a wall, the margin's 8: a line started on the wall's face met it at once) and a
+surface it only grazes (under 30 degrees) is no stop: the camera is eased off walls beside its line instead
+(`worldtrace::keepOff`: pushed out to a margin off them, if still seen from the eye). Test: `vr_flat_tp_wall_test`
+(Debug > Tests; vrtesthall: flush against the platform, on its rungs, backed into a corner, a full circle each:
+`flattpwall: N passed, M failed`).
 **Swap Shoulder At Walls** (`vr_flat_tp_auto_swap`, 1): the near shoulder's arm clear for less than half its length and
 the other's a quarter clearer, it moves over the other shoulder, back when its own is 0.9 clear again, over **Shoulder
 Swap Time** (`vr_flat_tp_ease_side`, 0.2 s). Nearer the eye than **Fade Body Nearer Than** (`vr_flat_tp_fade`, 28) the
