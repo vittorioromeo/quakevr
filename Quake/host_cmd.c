@@ -3707,6 +3707,8 @@ DEBUGGING TOOLS
 ===============================================================================
 */
 
+dfunction_t *VR_ED_FindFunction (const char *fn_name); // QVR: pr_edict.c (Host_Give_f's counters)
+
 /*
 ==================
 Host_Give_f
@@ -3914,8 +3916,21 @@ static void Host_Give_f (void)
 	// the status bar is .ammocounter, and .weapon is a weapon id, not an IT_ bit (the shotgun, 4, is IT_NAILGUN): this
 	// switch left a count where the game keeps an id, and the next shot that updates the counters (one with no magazine:
 	// all of them in flat-screen play) asked for "ammo id 40" (VR_AmmoUtil_GetAmmoCountByAmmoId's assertion).
+	// The hands' counters (the visor's reserve, the gun's ammo screen) read the new pools at once: the game updates them
+	// when a hand's weapon changes or it reloads, so a scene's `give s 50` read 0 until the first reload (fixes1206).
 	if (GetEdictFieldValueByName (sv_player, "ammocounter"))
+	{
+		dfunction_t *update = VR_ED_FindFunction ("updateAmmoCounters");
+		if (update)
+		{
+			const int oldSelf = pr_global_struct->self;
+			pr_global_struct->self = EDICT_TO_PROG (sv_player);
+			pr_global_struct->time = qcvm->time;
+			PR_ExecuteProgram (update - qcvm->functions);
+			pr_global_struct->self = oldSelf;
+		}
 		return;
+	}
 	// QVR END
 
 	//johnfitz -- update currentammo to match new ammo (so statusbar updates correctly)

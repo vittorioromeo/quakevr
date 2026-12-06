@@ -28653,7 +28653,7 @@
 // entity 82
 {
 "classname" "func_worldtext_banner"
-"origin" "1776 1020 116"
+"origin" "1600 1020 116"
 "worldtext" "MOVING AND TURNING\nPoint at a setting and press to change it.\nMore: {menu:Locomotion}"
 "worldtext_halign" "1"
 "worldtext_scale" "0.3"
@@ -28662,7 +28662,7 @@
 // entity 83
 {
 "classname" "func_vr_worldui"
-"origin" "1716 1023 64"
+"origin" "1540 1023 64"
 "angle" "270"
 "page" "Turning and Looking"
 "clip" "fit"
@@ -28671,7 +28671,7 @@
 // entity 84
 {
 "classname" "func_vr_worldui"
-"origin" "1836 1023 64"
+"origin" "1660 1023 64"
 "angle" "270"
 "page" "Moving"
 "clip" "fit"
@@ -31897,20 +31897,52 @@
 }
 // entity 422
 {
+"classname" "func_vr_worldui"
+"origin" "1826 1023 112"
+"angle" "270"
+"page" "Keys: Moving and Fighting"
+"clip" "fit"
+"width" "140"
+"menuheight" "360"
+"session" "keyboard"
+}
+// entity 423
+{
+"classname" "func_vr_worldui"
+"origin" "1982 1023 112"
+"angle" "270"
+"page" "Keys: Hands and More"
+"clip" "fit"
+"width" "140"
+"menuheight" "360"
+"session" "keyboard"
+}
+// entity 424
+{
+"classname" "func_vr_worldui"
+"origin" "1904 1023 112"
+"angle" "270"
+"page" "Controller Bindings"
+"clip" "fit"
+"width" "320"
+"session" "controller"
+}
+// entity 425
+{
 "classname" "light"
 "origin" "4896 1456 -36"
 "light" "200"
 "_color" "0.96 0.97 1"
 "wait" "0.8"
 }
-// entity 423
+// entity 426
 {
 "classname" "light"
 "origin" "4872 1400 -104"
 "light" "160"
 "_color" "0.96 0.97 1"
 }
-// entity 424
+// entity 427
 {
 "classname" "func_vr_tip"
 "origin" "4688 1112 -84"
@@ -31918,7 +31950,7 @@
 "message" "The fall hurt. Look at your wrist:\nraise your forearm as if reading a watch.\nThe gadget there shows your health.{flat}The fall hurt. Your health is\nat the top left of the screen."
 "distance" "138"
 }
-// entity 425
+// entity 428
 {
 "classname" "trigger_once"
 "target" "r9v_in"
@@ -31932,7 +31964,7 @@
 ( 4736 176 -144 ) ( 4736 176 -48 ) ( 4736 336 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 426
+// entity 429
 {
 "classname" "trigger_once"
 "target" "r9_in"
@@ -31946,7 +31978,7 @@
 ( 4480 176 -144 ) ( 4480 176 -48 ) ( 4480 336 -144 ) trigger [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 }
 }
-// entity 427
+// entity 430
 {
 "classname" "target_vr_music"
 "origin" "1300 -600 -48"
@@ -31954,14 +31986,14 @@
 "sounds" "4"
 "music_folder" "hipnotic"
 }
-// entity 428
+// entity 431
 {
 "classname" "target_vr_music"
 "origin" "830 -900 -48"
 "targetname" "r12_won"
 "sounds" "0"
 }
-// entity 429
+// entity 432
 {
 "classname" "target_vr_message"
 "origin" "96 256 64"
@@ -31969,7 +32001,7 @@
 "wait" "8"
 "delay" "0.1"
 }
-// entity 430
+// entity 433
 {
 "classname" "func_worldtext_banner"
 "origin" "1499 -532 -48"
@@ -31978,7 +32010,7 @@
 "worldtext_scale" "0.42"
 "angle" "270"
 }
-// entity 431
+// entity 434
 {
 "classname" "light"
 "origin" "1488 -800 -8"
@@ -31986,7 +32018,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 432
+// entity 435
 {
 "classname" "light"
 "origin" "1488 -608 -8"
@@ -31994,7 +32026,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 433
+// entity 436
 {
 "classname" "func_vr_tip"
 "origin" "520 256 60"
@@ -32002,7 +32034,7 @@
 "message" "The menu: the {btn:menu}menu button,\nor click both sticks ({btn:click_l}{btn:click_r}) together.{flat}The menu: press {key:togglemenu}."
 "distance" "184"
 }
-// entity 434
+// entity 437
 {
 "classname" "info_vr_checkpoint"
 "origin" "1856 -376 -120"
@@ -32010,7 +32042,7 @@
 "distance" "96"
 "targetname" "cp12"
 }
-// entity 435
+// entity 438
 {
 "classname" "light"
 "origin" "1792 -688 88"
@@ -32018,7 +32050,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 436
+// entity 439
 {
 "classname" "light"
 "origin" "1792 -432 88"
@@ -32026,7 +32058,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 437
+// entity 440
 {
 "classname" "light"
 "origin" "2048 -688 88"
@@ -32034,7 +32066,7 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 438
+// entity 441
 {
 "classname" "light"
 "origin" "2048 -432 88"
@@ -32042,13 +32074,13 @@
 "_color" "0.96 0.97 1"
 "wait" "0.55"
 }
-// entity 439
+// entity 442
 {
 "classname" "weapon_knight_sword"
 "origin" "1710 -448 -104"
 "angle" "90"
 }
-// entity 440
+// entity 443
 {
 "classname" "func_vr_restock"
 "origin" "1710 -448 -104"
@@ -32057,14 +32089,14 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 441
+// entity 444
 {
 "classname" "weapon_dagger"
 "origin" "1710 -512 -104"
 "angle" "90"
 "targetname" "r12_dagger"
 }
-// entity 442
+// entity 445
 {
 "classname" "func_vr_restock"
 "origin" "1710 -512 -104"
@@ -32073,13 +32105,13 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 443
+// entity 446
 {
 "classname" "weapon_axe"
 "origin" "1710 -576 -104"
 "angle" "90"
 }
-// entity 444
+// entity 447
 {
 "classname" "func_vr_restock"
 "origin" "1710 -576 -104"
@@ -32088,13 +32120,13 @@
 "wait" "6"
 "distance" "48"
 }
-// entity 445
+// entity 448
 {
 "classname" "vr_dummy"
 "origin" "1920 -560 -120"
 "angle" "90"
 }
-// entity 446
+// entity 449
 {
 "classname" "func_button"
 "angle" "270"
@@ -32116,7 +32148,7 @@
 ( 1952 -814 0 ) ( 1952 -814 64 ) ( 1952 -806 0 ) +0basebtn [ 0 -1 0 13 ] [ 0 0 -1 0 ] 0 2 2
 }
 }
-// entity 447
+// entity 450
 {
 "classname" "func_worldtext_banner"
 "origin" "1760 -812 -32"
@@ -32125,7 +32157,7 @@
 "worldtext_scale" "0.45"
 "angle" "90"
 }
-// entity 448
+// entity 451
 {
 "classname" "func_vr_tip"
 "origin" "1750 -512 -84"
@@ -32133,7 +32165,7 @@
 "message" "Take a blade by its handle and swing\nthe edge through the dummy.{flat}Take a blade ({key:vr_flat_key_grab} at it), then\n{key:+attack} swings it through the dummy."
 "distance" "184"
 }
-// entity 449
+// entity 452
 {
 "classname" "func_vr_tip"
 "origin" "1920 -520 -84"
@@ -32141,7 +32173,7 @@
 "message" "Thrust the point in: it sticks.\n{btn:grip}Grip the handle again to pull it out.{flat}A point that sticks in stays there:\nforce-grab it ({key:vr_flat_key_grab}) to pull it out."
 "distance" "126"
 }
-// entity 450
+// entity 453
 {
 "classname" "func_vr_tip"
 "origin" "1710 -512 -104"
@@ -32152,7 +32184,7 @@
 "spawnflags" "20"
 "tip_delay" "0"
 }
-// entity 451
+// entity 454
 {
 "classname" "func_vr_tip"
 "origin" "1920 -690 -84"
@@ -32160,7 +32192,7 @@
 "message" "Throw the axe at the target: swing and\nlet go. {btn:grip}Grip it to pull it back out.{flat}Throw the axe at the target: hold {key:vr_flat_key_throw}\nand let go. {key:vr_flat_key_grab} pulls it back out."
 "distance" "184"
 }
-// entity 452
+// entity 455
 {
 "classname" "func_door"
 "angle" "270"
@@ -32179,7 +32211,7 @@
 ( 2188 -512 -144 ) ( 2188 -512 -16 ) ( 2188 -448 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 453
+// entity 456
 {
 "classname" "func_door"
 "angle" "90"
@@ -32198,45 +32230,45 @@
 ( 2188 -448 -144 ) ( 2188 -448 -16 ) ( 2188 -384 -144 ) tech06_2 [ 0 1 0 0 ] [ 0 0 -1 112 ] 0 1 1
 }
 }
-// entity 454
+// entity 457
 {
 "classname" "weapon_shotgun"
 "origin" "2136 -600 -104"
 "angle" "90"
 "spawnflags" "8192"
 }
-// entity 455
+// entity 458
 {
 "classname" "weapon_nailgun"
 "origin" "2136 -672 -104"
 "angle" "90"
 "spawnflags" "8192"
 }
-// entity 456
+// entity 459
 {
 "classname" "vr_bayonet"
 "origin" "2130 -724 -104"
 "angle" "90"
 }
-// entity 457
+// entity 460
 {
 "classname" "vr_bayonet"
 "origin" "2146 -724 -104"
 "angle" "90"
 }
-// entity 458
+// entity 461
 {
 "classname" "weapon_dagger"
 "origin" "2130 -760 -104"
 "angle" "90"
 }
-// entity 459
+// entity 462
 {
 "classname" "weapon_dagger"
 "origin" "2146 -760 -104"
 "angle" "90"
 }
-// entity 460
+// entity 463
 {
 "classname" "func_worldtext_banner"
 "origin" "2172 -672 -28"

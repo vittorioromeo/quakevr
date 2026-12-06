@@ -22,6 +22,10 @@ namespace qvr::msgtokens
 // `text` as shown now: the mode's wording, every key token resolved.
 [[nodiscard]] za::String expand(const char* text);
 
+// Key `key` as the texts name it (tutbinds: the tutorial's keys panels): a keyboard key's "{cap:W}", a mouse button's
+// "{btn:mouse1}Left Click" (appended to `out`).
+void keyText(za::String& out, int key);
+
 // Changes whenever what expand() reads changes: the mode, a bind, a key cvar.
 [[nodiscard]] unsigned signature();
 

@@ -110,6 +110,8 @@
 #include "vr_weapons.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_menuui.hpp"
+#include "vr_msgtokens.hpp"
+#include "vr_ctrlicons.hpp"
 #include "vr_textedit.hpp"  // (textedit: the text fields' one editor)
 #include "vr_bindpanel.hpp" // (menu_vr backlooptest: Setup Bindings)
 #include "vr_bindsetup.hpp"
@@ -171,6 +173,9 @@ extern "C" cvar_t      scr_fov;                             // gl_screen.c (Aim 
 extern "C" int         Key_StringToKeynum(const char* str); // keys.c: a key's number from its bind name
 extern "C" const char* Key_KeynumToString(int keynum);      // keys.c: and its name
 extern "C" void        M_VRKeyCapture(qboolean on);         // menu.c: a key row waits for a key
+extern "C" qboolean M_BindCommandKey(const char* command, int key, int devicemask); // menu.c: the Keys menu's bind (tutbinds)
+extern "C" int  key_bindgeneration;                                                 // keys.c: Key_SetBinding's count
+extern "C" void VR_DrawMarkedIcon2D(float x, float y, char code, float alpha); // and a mouse button's icon
 
 namespace
 {
@@ -339,6 +344,16 @@ void restartVr()
 [[nodiscard]] Item keyRow(const char* label, cvar_t& cvar)
 {
     return Item{Item::Key, label, &cvar};
+}
+
+// tutbinds: a key row of a Quake bind (the tutorial's keys panels): `command`'s keyboard and mouse keys shown; a click
+// waits for a key, bound as the Keys menu binds it (M_BindCommandKey).
+[[nodiscard]] Item bindRow(const char* label, const char* command)
+{
+    Item i{Item::Key, label, nullptr};
+    i.minHeight = keyRowTall; // (its keycaps' room: ctrlicons::capRects)
+    i.command   = command;
+    return i;
 }
 
 // One of Ironwail's options in the merged Options (menumerge; menu.c M_Options_Value, M_Options_Adjust): `id` its
@@ -1832,7 +1847,7 @@ struct WorldRows
 };
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's
                             // rows as last drawn (a section title centres on it)
-float worldCentres[menu::worldInstances]{160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f}; // seat-shared: each world panel's rows' middle as last drawn
+float worldCentres[menu::worldInstances]{160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f}; // seat-shared: each world panel's rows' middle as last drawn
 struct WorldName
 {
     bool  set{false};
@@ -3169,8 +3184,8 @@ void applyFolds(int page, za::Vector<Item>& list)
         for (Item& item : pages[page].build())
         {
             if (item.kind != Item::Header && item.kind != Item::Action && item.kind != Item::Info &&
-                item.kind != Item::Classic && !item.cvar)
-            {
+                item.kind != Item::Classic && !item.cvar && !(item.kind == Item::Key && item.command))
+            { // (tutbinds: a bind row has its command, no cvar)
                 // A setting named by a cvar that doesn't exist (renamed, removed): left out, but said (once a page).
                 if (builds[page] == 1)
                 {
@@ -4692,9 +4707,25 @@ float stepSlider(const Item& item, int dir, bool repeat)
     return v;
 }
 
-// A key row (one of the keys flat play reads itself, vr_flatplay.hpp keyCvars). A key row waits for a key while
-// keyCapture is its cvar (the Keys menu's "press a key": M_VRKeyCapture holds the engine's side of it).
-cvar_t* keyCapture{nullptr};
+// A key row (one of the keys flat play reads itself, vr_flatplay.hpp keyCvars; tutbinds: or a Quake bind's, bindRow).
+// A key row waits for a key while keyCapture is its cvar or command (the Keys menu's "press a key": M_VRKeyCapture
+// holds the engine's side of it). tutbinds: a map's panel's row (a world instance's) waits in the game instead: its
+// keys come from Key_Event (VR_WorldUiCapture, vr_worldui.cpp: none of them reaches the game) to menu::worldCaptureKey.
+struct KeyCapture
+{
+    cvar_t*            cvar{nullptr};
+    const char*        command{nullptr};
+    int                world{-1}; // the world instance whose row waits (-1: the menu's)
+    [[nodiscard]] bool on() const
+    {
+        return cvar || command;
+    }
+    [[nodiscard]] bool is(const Item& item) const
+    {
+        return on() && cvar == item.cvar && (cvar || command == item.command);
+    }
+};
+KeyCapture keyCapture; // seat-shared: seat 1's menus and panels (one key row waits at a time)
 
 // A row's key where another row has it (a flat key) or a Quake binding does: its name, written to out; false: free.
 [[nodiscard]] bool keyConflict(const cvar_t& var, char* out, za::SizeT size)
@@ -4727,12 +4758,103 @@ void setKeyRow(cvar_t* var, int key)
     flatplay::setKey(*var, 0, key); // (its first key; Options > Controls sets the second)
 }
 
-void drawKeyRow(const Item& item, int y, bool selected)
+// tutbinds: a key row's keyboard and mouse keys (a bind's up to three, as the Keys menu lists them; a flat key's two): how many.
+int rowKeys(const Item& item, int (&keys)[3])
 {
-    if (selected && keyCapture == item.cvar)
+    keys[0] = keys[1] = keys[2] = -1;
+    if (!item.cvar)
     {
+        return item.command ? Key_GetKeysForCommand(item.command, keys, 3, KDM_KEYBOARD_AND_MOUSE) : 0;
+    }
+    int n = 0;
+    for (int s = 0; s < 2; s++)
+    {
+        const int k = flatplay::keyNumKeyboard(*item.cvar, s);
+        if (k > 0 && k < MAX_KEYS)
+        {
+            keys[n++] = k;
+        }
+    }
+    return n;
+}
+
+// tutbinds: a marked text (ctrlicons::marked: keycaps and mouse icons) printed from (x, y) as a centre print draws it
+// (SCR_DrawCenterString): each keycap round its label, each mouse button's icon in its 2 characters' room.
+void printMarked(int x, int y, const char* s)
+{
+    za::String plain{s};
+    for (za::SizeT i = 0; i < plain.size(); i++)
+    {
+        const char c = plain[i];
+        if (c == ctrlicons::iconMark && i + 1 < plain.size())
+        {
+            plain[i] = plain[i + 1] = ' ';
+            i++;
+        }
+        else if (c == ctrlicons::capStart || c == ctrlicons::capEnd)
+        {
+            plain[i] = ' ';
+        }
+    }
+    M_PrintWhite(x, y, plain.cStr());
+    int capx = -1;
+    for (int i = 0; s[i]; i++)
+    {
+        const float cx = static_cast<float>(x + 8 * i);
+        if (s[i] == ctrlicons::capStart)
+        {
+            capx = x + 8 * i;
+        }
+        else if (s[i] == ctrlicons::capEnd && capx >= 0)
+        {
+            // (the centre print's keycap, its height brought to 11 round the letters: the menu's rows are spaced less)
+            ctrlicons::CapRect r[ctrlicons::capRectCount];
+            ctrlicons::capRects(static_cast<float>(capx), static_cast<float>(y), (x + 8 * i + 8 - capx) / 8, r);
+            constexpr float squash = 11.f / 13.5f, rgb[3] = {0.78f, 0.76f, 0.7f};
+            const float     mid = static_cast<float>(y) + 4.f;
+            for (const ctrlicons::CapRect& c : r)
+            {
+                Draw_FillEx(c.x, mid + (c.y - mid) * squash, c.w, za::max(c.h * squash, 1.f), rgb, za::min(1.f, c.shade * 1.6f));
+            }
+            capx = -1;
+        }
+        else if (s[i] == ctrlicons::iconMark && s[i + 1])
+        {
+            VR_DrawMarkedIcon2D(cx, static_cast<float>(y), s[i + 1], 1.f);
+            i++;
+        }
+    }
+}
+
+// A key row's value: its key, or "Press a key" while it waits. tutbinds: a bind row's, and any key row on a map's
+// panel, its keys as the texts name them (keycaps, a mouse button's icon and words). Its width (menu pixels).
+int drawKeyRow(const Item& item, int y, bool selected)
+{
+    const bool inWorld = menu::isWorldInstance(currentMenu);
+    if (keyCapture.is(item) && (inWorld ? keyCapture.world == currentMenu : selected && keyCapture.world < 0))
+    {
+        if (inWorld)
+        {
+            M_PrintWhite(midPos, y, "Press a key (Esc: cancel)");
+            return 8 * 25;
+        }
         M_PrintWhite(midPos, y, (realtime * 4.f - za::floor(realtime * 4.f)) < 0.5f ? "Press a key..." : "Press a key   ");
-        return;
+        return 8 * 14;
+    }
+    if (inWorld || !item.cvar)
+    {
+        int        keys[3];
+        const int  n = rowKeys(item, keys);
+        za::String text;
+        for (int i = 0; i < n; i++)
+        {
+            text += i ? " " : "";
+            msgtokens::keyText(text, keys[i]);
+        }
+        za::String marked;
+        ctrlicons::marked(n ? text : za::String{"---"}, marked);
+        printMarked(midPos, y, marked.cStr());
+        return 8 * static_cast<int>(marked.size());
     }
     const char* name = item.cvar->string[0] ? item.cvar->string : "---";
     M_Print(midPos, y, name);
@@ -4740,7 +4862,60 @@ void drawKeyRow(const Item& item, int y, bool selected)
     if (keyConflict(*item.cvar, other, sizeof(other)))
     {
         M_PrintWhite(midPos + 8 * (static_cast<int>(ZA_STRLEN(name)) + 2), y, va("! %s", other));
+        return 8 * (static_cast<int>(ZA_STRLEN(name)) + 4 + static_cast<int>(ZA_STRLEN(other)));
     }
+    return 8 * static_cast<int>(ZA_STRLEN(name));
+}
+
+// tutbinds: a map's panel's key row's key (menu::worldCaptureKey): `key` bound as the Keys menu binds it (a flat key:
+// its first key replaced; a bind: added, its three cleared first when full), taken off every other action first (the
+// flat keys', a Quake bind's: in flat play a flat key wins, so a key two actions shared would work for one only).
+void bindKeyRow(cvar_t* var, const char* command, int key)
+{
+    for (cvar_t* c : flatplay::keyCvars())
+    {
+        if (c != var && flatplay::keyIs(*c, key))
+        {
+            for (int s = flatplay::keySlots - 1; s >= 0; s--)
+            {
+                if (flatplay::keyNum(*c, s) == key)
+                {
+                    flatplay::setKey(*c, s, -1);
+                }
+            }
+        }
+    }
+    if (var)
+    {
+        if (Key_Seat()->bindings[key] && Key_Seat()->bindings[key][0])
+        {
+            Key_SetBinding(key, nullptr); // (the key now this flat key's: flat play reads it)
+        }
+        setKeyRow(var, key); // (its first key, as Options > Controls' flat key row and this menu's key rows set it)
+        return;
+    }
+    (void)M_BindCommandKey(command, key, KDM_KEYBOARD_AND_MOUSE); // (the Keys menu's own bind: one rule for both)
+}
+
+void resetKeyRows(const za::Vector<Item>& rows)
+{
+    for (const Item& item : rows)
+    {
+        if (item.kind != Item::Key)
+        {
+            continue;
+        }
+        if (!item.cvar)
+        {
+            bindsetup::resetKeyboardBind(item.command);
+            continue;
+        }
+        const int pad = flatplay::keyNumPad(*item.cvar);
+        Cvar_SetQuick(item.cvar, item.cvar->default_string);
+        flatplay::setPadKey(*item.cvar, pad);
+    }
+    keyCapture = KeyCapture{};
+    qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
 }
 
 // (`item` lives in the page's list, which an action -- or a cvar's callback -- may build again: what is needed of it is
@@ -4793,8 +4968,15 @@ void change(const Item& item, int dir, bool repeat = false)
         case Item::Key:
             if (dir > 0)
             {
-                keyCapture = item.cvar; // (the next key is the row's: VR_Menu_Key)
-                M_VRKeyCapture(true);
+                keyCapture = KeyCapture{item.cvar, item.cvar ? nullptr : item.command, -1};
+                if (menu::isWorldInstance(currentMenu))
+                {
+                    keyCapture.world = currentMenu; // (the game's next key is the row's: menu::worldCaptureKey)
+                }
+                else
+                {
+                    M_VRKeyCapture(true); // (the next key is the row's: VR_Menu_Key)
+                }
                 qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
             }
             return;
@@ -6111,8 +6293,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
             }
             break;
         case Item::Key:
-            drawKeyRow(item, y8, selected);
-            right = midPos + 80;
+            right = midPos + za::max(80, drawKeyRow(item, y8, selected));
             break;
         case Item::Classic: // (Ironwail's option: its value as its own row draws it)
         {
@@ -8997,16 +9178,23 @@ extern "C" void VR_Menu_Key(int key, int repeat)
         mapsKey(key);
         return;
     }
-    if (keyCapture)
+    if (keyCapture.on() && keyCapture.world < 0)
     {
         // A key row waits for a key (as the Keys menu's rows do): Escape (or the console key) leaves the row as it was.
-        cvar_t* const var = keyCapture;
-        keyCapture        = nullptr;
+        const KeyCapture was = keyCapture;
+        keyCapture           = KeyCapture{};
         M_VRKeyCapture(false);
         qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
         if (key != K_ESCAPE && key != '`' && key > 0 && key < MAX_KEYS)
         {
-            setKeyRow(var, key);
+            if (was.cvar)
+            {
+                setKeyRow(was.cvar, key);
+            }
+            else
+            {
+                bindKeyRow(nullptr, was.command, key);
+            }
         }
         return;
     }
@@ -9104,7 +9292,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
         case K_BACKSPACE:
         case K_DEL:
         case K_YBUTTON:
-            if (list[cursor].kind == Item::Key && !lockedItem(list[cursor]))
+            if (list[cursor].kind == Item::Key && list[cursor].cvar && !lockedItem(list[cursor])) // (a bind row: none)
             {
                 Cvar_SetQuick(list[cursor].cvar, "");
                 qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);

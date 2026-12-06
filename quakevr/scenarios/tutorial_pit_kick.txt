@@ -1,0 +1,10 @@
+# tutorial_pit_kick: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". fixes1206: lesson 13's deadly
+# pit (trigger_hurt dmg 1000, its floor 128 down) right ahead, a grunt between you and it: shove or kick it in. A knocked
+# down enemy (an active ragdoll) dies as it lands, not when it gets up; its gibs vanish quietly (vr_systems_test 98).
+title Tutorial lesson 13: an enemy kicked into the deadly pit
+map vrtutorial
+start 2400 -776 -120 0
+god
+notarget
+spawn "Armed Grunt: Super Shotgun" 30 0
+hint The pit is right ahead, a grunt in front of it. Shove or kick it in: it dies as soon as it lands at the bottom, lying down, with one gib sound; its gibs vanish at once and no more gib sounds follow.

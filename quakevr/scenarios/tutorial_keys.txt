@@ -1,0 +1,11 @@
+# tutorial_keys: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutbinds (ROUND26.md):
+# vrtutorial's settings room (lesson 2), facing the right half of its north wall: the keys wall (func_vr_worldui,
+# vr_worldui.cpp; vrtutorial_gen.py build_room2). On a flat screen with the keyboard and mouse, two tall keys panels
+# (Keys: Moving and Fighting, Keys: Hands and More: vr_menu_pages.inc); with a headset or a gamepad in use, the
+# Controller Bindings screen in their place (vr_bindsetup.cpp worldDraw). Turning and Moving are left of it.
+title Tutorial settings room: rebinding keys and buttons on the wall
+map vrtutorial
+start 1904 900 24 90
+god
+notarget
+hint Flat screen: point at an action on a keys panel and click: it says Press a key. Press the new key (Escape cancels): nothing else happens in the game, and the key now does that. Reset These Keys puts the panel's keys back. Headset or gamepad: the wall shows your controller's picture; point at a button's label and press to pick its action, or drag it onto another to swap; Reset to Defaults puts them back.

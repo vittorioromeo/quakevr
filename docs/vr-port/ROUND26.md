@@ -27230,6 +27230,46 @@ had gone before the mock reached it, the player stuck in room 8 and set down at 
 throw`). `--from throw`: throw (through the L yard), fire, blades, bash, ropes, armour, arena_save pass; the arena's
 waves fail as in next's run. Scenes (flat, runall): 10 tutorial scenes OK. checklist_tests_check 485/0.
 Flat screenshots before/after (scratch, not committed): every changed room's board in view from its doorway.
+## fixes1206: pit kills, scene ammo counters, the prone PVS eye, plain mutator names (branch agent/fixes1206, 2026-12-06)
+
+His notes of 2026-12-06 (vrtutorial 01-11-03, 01-14-06; e1m1 00-59-56; vrstart 01-12-28). One commit per item.
+
+1. **An enemy shoved into a deadly pit** (vrtutorial lesson 13: two `trigger_hurt`, dmg 1000, at the pits' bottoms).
+   A knocked-down monster's entity follows its ragdoll with `SV_LinkEdict(ent, false)` (vr_box3d_ragdoll.cpp
+   writeRagdoll): no trigger ever touched it, so it died only when it got up. Now, after the step's ragdoll writes
+   (vr_box3d_step.cpp), each live monster knocked down (`r.knocked`, health > 0, takedamage, FL_MONSTER) meets the
+   `trigger_hurt` brushes its box overlaps (`SV_TouchHurtLinks`, world.c: SV_TouchLinks restricted to that class; no
+   teleporter or push, which would move it from under its ragdoll). Run after the writes because the QC may gib it and
+   free its ragdoll. The gibs: `hurt_touch` (triggers.cpp) hurt one entity, then switched itself off a second; each gib,
+   head and small gib in the pit burst in turn with its sound and its small gibs (14 left after 3 s, one burst sound a
+   second, for about a minute). Now a gib, head or small gib touching a trigger_hurt goes at once in a quiet burst
+   (`VR_Gib_TriggerRemove`, vr_carry.cpp: its blood mist, no sound, no small gibs; flies stopped, skewers let go as a
+   burst does) and the trigger stays armed. The monster's own death keeps its one gib sound.
+   Test: `vr_systems_test 98` (vr_pitkill_test.cpp, vrtutorial; `pitkill: 8 passed, 0 failed`): a grunt knocked down
+   over the pit dies in 0.49 s (its get-up due at 2-3 s), no gibs left in the pit and no burst sound 3 s later, the
+   trigger armed. Before: alive 3.1 s after; with only the gib half reverted, 14 gibs left and 4 burst sounds.
+   Scene: tutorial_pit_kick.
+2. **A scene's reserve read 0 until the first reload** (flat_reload_exit: `give "Shotgun" main`, then `cmd give s 50`).
+   The hands' counters (`ammocounter`, the visor's reserve and the gun's ammo screen) are set by the game when a hand's
+   weapon changes or reloads; the `give` console command (host_cmd.c Host_Give_f) changed the pools only. It now runs
+   the game's `updateAmmoCounters` for the player after a give. `vr_scenario runall` checks every scene's counters
+   against the pools after it settles (a `SCNCOUNT|<id>|OK|STALE` line; stale is a problem: the scene FAILs). Before:
+   `SCNCOUNT|flat_reload_exit|STALE|main 0 (from the pools 50)`; after: the 51 scenes with a `cmd give`/`cmd impulse`
+   all OK (`SCNRUNSUM|51 run|0 failed`).
+3. **The ladder culled lying under e1m1's overhang** (632 738 40). The ladder is brush entities (vr_ladders.cpp
+   makeBrushes), sent when in the client's PVS, taken from origin + view_ofs: view_ofs stays 22 lying down (the lying
+   eye is the hull's), so the eye (z 62) sat inside the overhang's solid (the open leaf there is z 16..48): an empty
+   PVS, nothing round him sent. Now `SV_ClientPvsEye` (sv_main.c; the entity send, the held datagram's PVS and
+   SV_VisibleToClient): an eye in a solid leaf is drawn back along the line from the origin to the last open point
+   (untouched when the eye is open or the origin itself is in solid). Test: `vr_ladder_pvs_test` (vr_ladders.cpp,
+   map e1m1; `ladderpvs: 5 passed, 0 failed`): the raw eye in the solid, the ladder's 11 pieces all in his PVS (0 of 11
+   before). Scene: e1m1_prone_ladder. Not changed: view_ofs itself while lying (QC and shots read it).
+4. **Plain mutator names** (Run Setup and the Next Run panel; ids, cvars, save lines and summary tags unchanged):
+   Melee Only (no guns), Glass Cannon (2x DMG), Ironman (no saves), Knights Use Guns (was Ranged Knights), Randomized
+   Enemy Guns (Wild Weaponry), Foes Wear More Armour (Armored Foes), Every Foe an Elite (All Elites); at most 21
+   characters, as Starting melee weapon. Kept: Armed Humanoids, Smarter AI, Enemy Count, the Randomized rows. The
+   scenes' titles and hints follow; the Tunables' "Run Mutators: Ranged Knights / Armored Foes" pages keep their names
+   (menu paths). Tests: runsetup_screen 54/0, runsetup 91/0, runpanel_test 18/0; flat and VR screenshots: the rows fit.
 ## xbowarmour: AD's crossbow knight's armour made clean (branch agent/xbowarmour, 2026-12-06)
 
 His note (vrtesthall_2026-12-06_01-23-54): the crossbow knight's armour "completely messed up": jagged edges, sharp turns, gaps
@@ -27289,3 +27329,43 @@ and holes; not salvageable by tweaking.
 - **Pictures:** `scratch/sj_fin_b<0-3>.png` (defaults), `sj_fpaul_b1/b3.png` (pauldrons), `sj_feye_b1/b3.png` (from the
   eyes, down and to the side: aim, side, up). Open: no headset look yet, no Quest cost. The first shot in a run sometimes
   comes out before the map shows (the mock's wait60 in low-impact mode); the pictures have it, but no test does.
+
+## tutbinds: the tutorial's keys wall, rebinding by session on world panels (branch agent/tutbinds, 2026-12-06)
+
+His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebinding wall that swaps by session.
+
+- **Layout (vrtutorial_gen.py, room2b only):** the Turning/Moving pair and its banner moved left (`WORLDUI_PAIR_X` 1600). The
+  right of the wall (`WORLDUI_KEYS_X` 1904, z 112) holds two `session "keyboard"` panels, "Keys: Moving and Fighting" and
+  "Keys: Hands and More" (140 wide, `menuheight 360`: every row shown), and one `session "controller"` panel, the
+  Controller Bindings screen (`page "Controller Bindings"`, 320 wide) in the same place. Nothing overlaps (pair ends at x 1712,
+  the screen starts at 1744). The FGDs have the new `session` key (any / keyboard / controller).
+- **Session:** `controllerSession()` (vr_worldui.cpp) = a headset is in use or seat 1 uses a gamepad (`IN_SeatUsesGamepad`);
+  `vr_worldui_session keyboard|controller|auto` forces it (Debug > World Panels: Controller Session / Session As Detected).
+- **Flat keys panels (vr_menu_pages.inc):** rows are `bindRow` (a Quake bind command: +forward, +jump...) or the flat
+  `keyRow`s (vr_flat_key_crouch, prone, reload...). Their keys show as keycaps. A click starts a capture on the world
+  instance (`KeyCapture.world`); the next key goes through `VR_WorldUiCapture` (keys.c, before the key is marked down, so
+  the game never sees it, nor its release). Escape or the console key cancels; a gamepad key keeps it waiting. The bind is the
+  Keys menu's own: `M_BindCommandKey` (menu.c, now shared with M_Keys_Key; 3 keys full: all cleared first, then the key added).
+  A flat key replaces its first key as the Keys menu does. The pressed key is taken off the panel's other flat keys. Moving away
+  (3x reach), the panel hidden or leaving the game cancels. "Reset These Keys" restores the page's rows from default.cfg
+  (`bindsetup::resetKeyboardBind`) and the flat keys' defaults (a pad button kept).
+- **Controller screen in the world (vr_bindsetup.cpp `worldDraw`/`worldClick`/`worldScroll`):** the same Screen code as the
+  menu, drawn into the panel (`WorldScreen`), with no backdrop, no Back, a one-line hint and Reset to Defaults. Its layout is
+  capped at 460x220 menu units so the labels are readable from a step or two back in VR (before/after:
+  scratch/tutbinds_vr_before_after.png).
+- **World instances:** `menu::worldInstances` is 12 (was 8; the tutorial has 11 panels now). readMap leaves out panels past
+  it with a warning. vrtutorial_gen.py `check_worldui_panels` fails the build of the map past `WORLDUI_MAX_PANELS` 11, and
+  vr_worldui_keys_test checks the map's count <= worldInstances. **Other rooms must not add panels without raising both.**
+- **Test:** `vr_worldui_keys_test` (scenario tutorial_keys; Debug > Test Tutorial Keys Wall), ends "worldui_keys_test: N passed,
+  M failed". Flat: a sweep finds the rows, then a click on Forward with Escape (no menu, keys unchanged), I (bound, not down for
+  the game, then held it walks forward), S and Enter while waiting (never step back or jump), K on Crouch, then Reset (W and
+  UPARROW, SPACE, defaults). Then the controller session: screen shown, keys panels hidden, a label's action list, a pick, Reset.
+  Headset: keys panels hidden, the screen shown. Saved binds and flat cvars restored at the end.
+- Tests: worldui_keys_test 34/0 flat, 7/0 VR mock; worldui_test 12/0 VR + 28/0 flat, worldui_panels_test 30/0, bindsetup_detect_test 57/0,
+  msgtokens 14/0 flat, flatkeybind 31/0, flatpad 4/0 (vr_menu_pad_test, vr_bindsetup_test), menu_flat_panel 30/0.
+- **Playtest (`--god --seed 1`): 14 of 52, the same gate table as origin/next 4931c3325 run in this tree.** On next the
+  swim panel's click (`vr_worldui_point 2 0.3 0.4`) no longer sets vr_swim 0, so the mock never swims and every gate
+  after it fails: not this branch's (the late() write keeps the swim panel at 2), to be looked at separately.
+- Open: the tutorial_keys scenario's hint floats over the wall for vr_scenario_hint_time; vrcalibration's
+  `vr_menu_path_check` reports 0 paths in this kit's base (no page was renamed or moved, only two added).
+

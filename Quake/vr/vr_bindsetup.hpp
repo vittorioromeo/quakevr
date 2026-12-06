@@ -58,6 +58,27 @@ enum class Model : unsigned char
 [[nodiscard]] bool open(Model model = Model::Count);
 // vrkick2 (vr_kick_test): whether `key`'s shipped binding (vr_bindings.cfg's) is `command`.
 [[nodiscard]] bool shippedBindingIs(int key, const char* command);
+// tutbinds (the tutorial's keys panels' Reset): `command`'s keyboard and mouse keys back to default.cfg's (its other
+// keyboard and mouse keys unbound; a gamepad's buttons kept).
+void resetKeyboardBind(const char* command);
+
+// tutbinds: this screen on a map's panel (vrtutorial's keys wall with a controller in use; vr_worldui.cpp's "Controller
+// Bindings" panel): its own state (the menu's untouched), the controller in use's picture (detect()), Reset and no
+// Back. worldDraw draws it into the canvas being drawn with the pointer at (x, y) (menu coordinates; `pointing`: on
+// the panel), the left button `held`: `transform` the menu canvas's (as menu::worldDraw's), `box` the part it drew
+// (menu x0 y0 x1 y1). worldClick: the pointer's press or release at (x, y) (a label's pick or drag, Reset, the action
+// list's pick); worldScroll: the open action list's rows; worldLook: changes when what it shows does.
+void                   worldDraw(float x, float y, bool pointing, bool held, float (&transform)[4], float (&box)[4]);
+void                   worldClick(float x, float y, bool down);
+bool                   worldScroll(int rows); // (0: whether its list is open to scroll)
+[[nodiscard]] unsigned worldLook();
+// (vr_worldui_keys_test) The world screen as last drawn: label `i`'s box (menu coordinates) and its button's key (-1:
+// fixed), false past the last; what `key` does there (the screen's binding: a bind's command or a flat key's cvar); the
+// open action list's row `row` (its middle, its action's command), false when closed; the Reset button's middle.
+[[nodiscard]] bool        worldLabel(int i, float (&box)[4], int& key);
+[[nodiscard]] const char* worldBinding(int key);
+[[nodiscard]] bool        worldListRow(int row, float& x, float& y, const char*& command);
+[[nodiscard]] bool        worldResetButton(float& x, float& y);
 
 [[nodiscard]] int cursorKey(); // the current seat's screen: the selected button's key (-1: none; vr_seat_bind_test)
 

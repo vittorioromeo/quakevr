@@ -30,6 +30,10 @@
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_backend.hpp"
+#include "vr_bindsetup.hpp"
+#include "vr_seat.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "input.h"
 #include "vr_bodycal.hpp"
 #include "vr_floorcal.hpp"
 #include "vr_holstersetup.hpp"
@@ -110,8 +114,12 @@ struct Panel
     float      width{64.f};
     float      frame{2.f}; // its bezel's measure (a board's character size)
     float reach{0.f}; // the map's `reach` (units): a big panel used from further (the larger of it and vr_worldui_reach)
-    int   menuHeight{0}; // the map's `menuheight` (menu pixels): its page laid out taller, more rows (0: the menu's)
-    float halfW{0.f}, halfH{0.f};
+    int menuHeight{0}; // the map's `menuheight` (menu pixels): its page laid out taller, more rows (0: the menu's)
+    // tutbinds: page "Controller Bindings" is that screen (bindsetup::worldDraw), not a menu page; `session` the map's
+    // (keyboard, controller; none: either): shown only in that kind of session (sessionOk).
+    bool bindScreen{false};
+    int session{0}; // 0 any, 1 keyboard and mouse (a flat screen, no gamepad in use), 2 a controller (a headset, a gamepad)
+    float             halfW{0.f}, halfH{0.f};
     gfx::RenderTarget face; // the clip's image (the board's face)
     glm::ivec2        facePixels{0};
     bool              drawn{false};
@@ -248,20 +256,53 @@ void size(Panel& p)
     p.halfH            = p.width * aspect * 0.5f;
 }
 
+constexpr const char* bindScreenPage = "Controller Bindings"; // (tutbinds: the binding screen's panel's `page`)
+
 void resolve(Panel& p)
 {
-    p.page = menu::pageByTitle(p.pageName);
-    if (p.page < 0)
+    p.bindScreen = !q_strcasecmp(p.pageName.cStr(), bindScreenPage);
+    p.page       = p.bindScreen ? -1 : menu::pageByTitle(p.pageName);
+    if (p.page < 0 && !p.bindScreen)
     {
         Con_Warning("%s: no menu page \"%s\"\n", className, p.pageName.cStr());
     }
     size(p);
 }
 
+// tutbinds: a controller in use (his words, note vrtutorial_2026-12-06_01-03-35: "selectively replace the screen
+// depending on the session type, whether it's VR or flat screen or controller directly on the same wall"): a headset,
+// or on a flat screen a gamepad the device last used (as the bindings reminder panel picks: vr_bindpanel.cpp).
+// vr_worldui_session (Debug > World Panels; the tests): the session forced, 1 keyboard and mouse, 2 a controller (a
+// flat screen with no gamepad then shows a generic gamepad's picture); 0 as detected.
+int sessionForced{0}; // seat-shared: seat 1's
+
+[[nodiscard]] bool controllerSession()
+{
+    if (sessionForced != 0)
+    {
+        return sessionForced == 2;
+    }
+    return vrActive() || IN_SeatUsesGamepad(0) != 0;
+}
+
+[[nodiscard]] bool sessionOk(const Panel& p)
+{
+    return p.session == 0 || (p.session == 2) == controllerSession();
+}
+
 // Its page found and with a row of this mode's: else not drawn nor pointed at (tutfix3: vrtutorial's Swimming Style on
-// a flat screen, where none of its rows apply).
+// a flat screen, where none of its rows apply). tutbinds: and of this session's kind; the binding screen's: with a
+// controller to show.
 [[nodiscard]] bool shown(const Panel& p)
 {
+    if (!sessionOk(p))
+    {
+        return false;
+    }
+    if (p.bindScreen)
+    {
+        return controllerSession(); // (its picture: the controller in use, else a generic gamepad's)
+    }
     return p.page >= 0 && menu::worldPageShown(p.page);
 }
 
@@ -388,6 +429,20 @@ void readMap()
             {
                 p.menuHeight = za::clamp(atoi(com_token), 0, 1600);
             }
+            else if (!q_strcasecmp(key, "session"))
+            {
+                p.session = !q_strcasecmp(com_token, "keyboard") ? 1 : !q_strcasecmp(com_token, "controller") ? 2 : 0;
+            }
+        }
+        if (ours && static_cast<int>(st.panels.size()) >= menu::worldInstances)
+        {
+            // (tutbinds: each panel has a world menu instance of its own; one past them would share the first's page,
+            // selection and key capture: left out, said. vrtutorial_gen.py check_worldui_panels stops the map earlier.)
+            Con_Warning("%s: more than %d panels in this map (menu::worldInstances): \"%s\" left out\n",
+                        className,
+                        menu::worldInstances,
+                        p.pageName.cStr());
+            ours = false;
         }
         if (ours && static_cast<int>(st.panels.size()) < maxPanels)
         {
@@ -617,12 +672,24 @@ void press(Pointer& ptr, bool down)
         ptr.heldPanel  = ptr.hit.panel;
         ptr.heldSource = ptr.hit.source;
         st.clicks++;
+        if (st.panels[ptr.heldPanel].bindScreen)
+        {
+            bindsetup::worldClick(ptr.hit.menu.x, ptr.hit.menu.y, true);
+            return;
+        }
         menu::worldClick(ptr.heldPanel, st.panels[ptr.heldPanel].page, true);
         return;
     }
     if (ptr.held && ptr.heldPanel < static_cast<int>(st.panels.size()))
     {
-        menu::worldClick(ptr.heldPanel, st.panels[ptr.heldPanel].page, false);
+        if (st.panels[ptr.heldPanel].bindScreen)
+        {
+            bindsetup::worldClick(ptr.hit.menu.x, ptr.hit.menu.y, false);
+        }
+        else
+        {
+            menu::worldClick(ptr.heldPanel, st.panels[ptr.heldPanel].page, false);
+        }
     }
     ptr.held      = false;
     ptr.heldPanel = -1;
@@ -678,6 +745,10 @@ bool scrollPanel(const Pointer& ptr, int rows)
         return false;
     }
     Panel& p = st.panels[ptr.hit.panel];
+    if (p.bindScreen)
+    {
+        return bindsetup::worldScroll(rows); // (its action list's, while open)
+    }
     if (!p.fit)
     {
         const float want = za::clamp(p.scroll + static_cast<float>(rows) * 8.f, p.scrollLeast, p.scrollMost);
@@ -699,6 +770,10 @@ bool scrollPanel(const Pointer& ptr, int rows)
         return false;
     }
     const Panel& p = st.panels[ptr.hit.panel];
+    if (p.bindScreen)
+    {
+        return bindsetup::worldScroll(0); // (its action list, while open)
+    }
     return (!p.fit && p.scrollMost > p.scrollLeast) || menu::worldScroll(ptr.hit.panel, p.page, 0);
 }
 
@@ -793,6 +868,7 @@ void idleTestFrame();
 void mapTestFrame();
 void runPanelTestFrame();
 void calRoomTestFrame();
+void keysTestFrame();
 
 } // namespace
 
@@ -837,6 +913,19 @@ void frame(const hands::State& s)
     }
     readMap();
     const bool inGame = key_dest == key_game;
+    // tutbinds: a keys panel's row waiting for a key stops waiting when the game loses the keys (the menu, the console)
+    // or its panel is gone (not shown in this session now, or far behind: walked away from)
+    if (const int waiting = menu::worldCapture(); waiting >= 0)
+    {
+        glm::vec3 eye, fwd;
+        viewRay(eye, fwd);
+        const bool gone = waiting >= static_cast<int>(st.panels.size()) || !shown(st.panels[waiting]) ||
+                          glm::distance(eye, st.panels[waiting].origin) > za::max(vr_worldui_reach.value, 64.f) * 3.f;
+        if (!inGame || gone)
+        {
+            menu::worldCaptureCancel();
+        }
+    }
     for (const int hand : {HAND_MAIN, HAND_OFF})
     {
         Pointer& ptr = st.ptrs[hand];
@@ -860,7 +949,7 @@ void frame(const hands::State& s)
         {
             press(ptr, false);
         }
-        if (ptr.hit.valid)
+        if (ptr.hit.valid && !st.panels[ptr.hit.panel].bindScreen) // (the binding screen's: its drawing reads it)
         {
             menu::worldMouse(ptr.hit.panel, st.panels[ptr.hit.panel].page, ptr.hit.menu.x, ptr.hit.menu.y, ptr.held);
         }
@@ -898,6 +987,7 @@ void frame(const hands::State& s)
     mapTestFrame();
     runPanelTestFrame();
     calRoomTestFrame();
+    keysTestFrame();
 }
 
 void render()
@@ -925,8 +1015,8 @@ void render()
         // page's values, hover, press)"), or now and then (vr_worldui_refresh: anything else its page shows), and not
         // through a wall (the first drawing aside: its size).
         bool     held = false;
-        unsigned look = (cvar_changes * 2654435761u) ^ menu::worldLook(i) ^ (static_cast<unsigned>(canvasWide) << 20) ^
-                        (vrActive() ? 0x5bd1e995u : 0u);
+        unsigned look = (cvar_changes * 2654435761u) ^ (p.bindScreen ? bindsetup::worldLook() : menu::worldLook(i)) ^
+                        (static_cast<unsigned>(canvasWide) << 20) ^ (vrActive() ? 0x5bd1e995u : 0u);
         for (const Pointer& ptr : st.ptrs)
         {
             held = held || (ptr.held && ptr.heldPanel == i);
@@ -965,12 +1055,39 @@ void render()
         idleStats.redrawn++;
         idleStats.redrawn0 += i == 0 ? 1 : 0;
         float t[4]{}; // the menu's canvas transform as drawn: scale x, y, offset x, y (to the canvas's -1..1)
-        panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(i, p.page, t, held); });
+        if (p.bindScreen)
+        {
+            // (tutbinds: the binding screen, the pointer on it its mouse; its part shown what it drew)
+            glm::vec2 at{-1000.f};
+            bool      on = false;
+            for (const Pointer& ptr : st.ptrs)
+            {
+                if (ptr.hit.valid && ptr.hit.panel == i)
+                {
+                    at = ptr.hit.menu;
+                    on = true;
+                }
+            }
+            float box[4]{};
+            panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] {
+                bindsetup::worldDraw(at.x, at.y, on, held, t, box);
+            });
+            p.view = {box[0], box[1], box[2], box[3]};
+        }
+        else
+        {
+            panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] {
+                menu::worldDraw(i, p.page, t, held);
+            });
+        }
         if (!st.canvas.tex || t[0] == 0.f || t[1] == 0.f)
         {
             continue;
         }
-        viewOf(p);
+        if (!p.bindScreen)
+        {
+            viewOf(p);
+        }
         {
             const float box[4]{p.view.x, p.view.y, p.view.z, p.view.w};
             menu::worldView(i, box);
@@ -1281,6 +1398,16 @@ void flatPose(hands::State& s, const glm::vec3& aim)
 extern "C" int VR_WorldUiKey(int key, int down)
 {
     return worldui::wheel(key, down != 0) ? 1 : 0;
+}
+
+extern "C" int VR_WorldUiCapture(int key)
+{
+    if (menu::worldCapture() < 0)
+    {
+        return 0;
+    }
+    menu::worldCaptureKey(key);
+    return 1;
 }
 
 extern "C" int VR_WorldUiAttack(int down)
@@ -4470,6 +4597,479 @@ void calRoomTestFrame()
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_worldui_keys_test (tutbinds): vrtutorial's keys wall (load the scene tutorial_keys first). A flat screen: the keys
+// panels' rows rebound through the real Key_Event (Escape cancels and opens no menu; a key bound works in the game; a
+// movement key and Enter pressed while a row waits reach nothing but the row; the binds follow the Keys menu's rule), a
+// flat key's row, Reset; then, the session forced to a controller's, the Controller Bindings screen on the wall (a
+// label's action picked from its list, Reset to Defaults). A headset (the mock): that screen alone. The map's panels
+// within menu::worldInstances. Ends on "worldui_keys_test: N passed, M failed".
+
+constexpr const char* keysTestName = "worldui_keys_test";
+constexpr int         keysGiveUp   = 72 * 20; // frames a step may take (a panel's first drawing, a sweep)
+constexpr int         keysSavedKeys[]{'w', 'i', 's', 'k', K_UPARROW, K_ENTER, K_SPACE, 'c'};
+
+struct KeysTest
+{
+    int                    step{-1};
+    int                    frames{0}; // in this step
+    int                    moving{-1}, screen{-1};
+    float                  v{0.f};
+    float                  rowV[8]{}; // the Moving panel's rows' heights (face), by keysRows
+    za::String             lastLabel; // (the sweep: the row selected the step before)
+    za::String             savedBinds[sizeof(keysSavedKeys) / sizeof(keysSavedKeys[0])];
+    za::Vector<za::String> savedFlat;
+    int                    padKey{-1};
+    za::String             padBefore;
+    const char*            padPick{nullptr};
+    int                    sub{0};
+    testkit::Tally         tally;
+};
+KeysTest              kt; // seat-shared, as st
+constexpr const char* keysRows[]{"Forward", "Jump", "Crouch / Slide", "Reset These Keys"};
+constexpr int         keysRowCount = static_cast<int>(sizeof(keysRows) / sizeof(keysRows[0]));
+
+[[nodiscard]] int panelPaged(const char* name, bool bindScreen)
+{
+    for (int i = 0; i < static_cast<int>(st.panels.size()); i++)
+    {
+        if (bindScreen ? st.panels[i].bindScreen : !q_strcasecmp(st.panels[i].pageName.cStr(), name))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// The mock pointer on panel `panel` at `face`, or (menu coordinates) at (x, y).
+void keysPoint(int panel, glm::vec2 face)
+{
+    st.mock[HAND_MAIN] = MockPointer{true, panel, face};
+}
+void keysPointMenu(int panel, float x, float y)
+{
+    const Panel& p = st.panels[panel];
+    keysPoint(panel,
+              {(x - p.view.x) / za::max(p.view.z - p.view.x, 1.f), (y - p.view.y) / za::max(p.view.w - p.view.y, 1.f)});
+}
+
+[[nodiscard]] int keysCount(const char* command, int (&keys)[3])
+{
+    return Key_GetKeysForCommand(command, keys, 3, KDM_KEYBOARD_AND_MOUSE);
+}
+[[nodiscard]] bool keysBound(int key, const char* command)
+{
+    const char* b = Key_Seat()->bindings[key];
+    return command ? b && !ZA_STRCMP(b, command) : !b || !b[0];
+}
+
+void keysEnd()
+{
+    st.mock[HAND_MAIN].on = false;
+    sessionForced         = 0;
+    menu::worldCaptureCancel();
+    for (int i = 0; i < static_cast<int>(sizeof(keysSavedKeys) / sizeof(keysSavedKeys[0])); i++)
+    {
+        Key_SetBinding(keysSavedKeys[i], kt.savedBinds[i].empty() ? nullptr : kt.savedBinds[i].cStr());
+    }
+    const auto cvars = flatplay::keyCvars();
+    for (int i = 0; i < static_cast<int>(kt.savedFlat.size()) && i < static_cast<int>(cvars.size()); i++)
+    {
+        Cvar_SetQuick(cvars[i], kt.savedFlat[i].cStr());
+    }
+    kt.tally.check(static_cast<int>(st.panels.size()) <= menu::worldInstances,
+                   keysTestName,
+                   "the map's panels within menu::worldInstances");
+    kt.step = -1;
+    kt.tally.verdict(keysTestName);
+}
+
+void keysNext(int step)
+{
+    kt.step   = step;
+    kt.frames = 0;
+    kt.sub    = 0;
+}
+
+void keysTest_f()
+{
+    kt      = KeysTest{};
+    kt.step = 0;
+    int i   = 0;
+    for (const int k : keysSavedKeys)
+    {
+        kt.savedBinds[i++] = Key_Seat()->bindings[k] ? Key_Seat()->bindings[k] : "";
+    }
+    for (const cvar_t* c : flatplay::keyCvars())
+    {
+        kt.savedFlat.pushBack(za::String{c->string});
+    }
+    Con_Printf("%s: started\n", keysTestName);
+}
+
+// A click on the mock's spot over three frames (pressed, let go, settled): true once done.
+[[nodiscard]] bool keysClick()
+{
+    switch (kt.sub++)
+    {
+        case 0:
+            return false; // (the mock's spot reached: its row selected)
+        case 1:
+            (void)worldui::attack(true);
+            return false;
+        case 2:
+            (void)worldui::attack(false);
+            return false;
+        default:
+            return true;
+    }
+}
+
+// Clicks row `row` (keysRows) of the Moving panel: true once done.
+[[nodiscard]] bool keysClickRow(int row)
+{
+    if (kt.sub == 0)
+    {
+        keysPoint(kt.moving, {0.3f, kt.rowV[row]});
+    }
+    return keysClick();
+}
+
+void keysPress(int key)
+{
+    Key_Event(key, true);
+}
+void keysRelease(int key)
+{
+    Key_Event(key, false);
+}
+
+void keysTestFrame()
+{
+    if (kt.step < 0)
+    {
+        return;
+    }
+    if (++kt.frames > keysGiveUp)
+    {
+        kt.tally.check(false, keysTestName, va("step %d: timed out", kt.step));
+        keysEnd();
+        return;
+    }
+    testkit::Tally& t = kt.tally;
+    switch (kt.step)
+    {
+        case 0: // the wall read and drawn
+        {
+            sessionForced = vrActive() ? 0 : 1;
+            kt.moving     = panelPaged("Keys: Moving and Fighting", false);
+            kt.screen     = panelPaged(nullptr, true);
+            if (vrActive())
+            {
+                if (kt.screen >= 0 && st.panels[kt.screen].drawn && kt.frames > 2)
+                {
+                    t.check(!shown(st.panels[kt.moving]), keysTestName, "headset: no keys panel");
+                    keysNext(20);
+                }
+                return;
+            }
+            if (kt.moving >= 0 && st.panels[kt.moving].drawn && kt.frames > 2)
+            {
+                t.check(kt.screen >= 0 && !shown(st.panels[kt.screen]),
+                        keysTestName,
+                        "keyboard: the Controller Bindings panel hidden");
+                keysNext(1);
+                kt.v = 0.9f; // (first low on it: the selection off its first row, so the sweep sees it arrive)
+                keysPoint(kt.moving, {0.3f, kt.v});
+            }
+            return;
+        }
+        case 1: // the rows' heights: a sweep down the panel (a row's: where the selection moved onto it)
+        {
+            cvar_t*          setting = nullptr;
+            const za::String label{menu::worldRow(kt.moving, setting)};
+            if (kt.frames < 4)
+            {
+                kt.lastLabel = label;
+                kt.v         = 0.01f;
+                keysPoint(kt.moving, {0.3f, kt.v});
+                return;
+            }
+            for (int r = 0; r < keysRowCount; r++)
+            {
+                if (pm().hit.valid && label != kt.lastLabel && label == za::String{keysRows[r]} && kt.rowV[r] == 0.f)
+                {
+                    kt.rowV[r] = kt.v + 0.005f; // (a little inside it: the mock's spot read was the step before)
+                }
+            }
+            kt.lastLabel = label;
+            kt.v += 0.01f;
+            if (kt.v < 0.99f)
+            {
+                keysPoint(kt.moving, {0.3f, kt.v});
+                return;
+            }
+            bool all = true;
+            for (int r = 0; r < keysRowCount; r++)
+            {
+                all = all && t.check(kt.rowV[r] > 0.f, keysTestName, va("row \"%s\" found on the panel", keysRows[r]));
+            }
+            if (!all)
+            {
+                keysEnd();
+                return;
+            }
+            keysNext(2);
+            return;
+        }
+        case 2: // Forward clicked: waits; Escape cancels, no menu, nothing changed
+        {
+            if (!keysClickRow(0))
+            {
+                return;
+            }
+            t.check(menu::worldCapture() >= 0, keysTestName, "a click on Forward: it waits for a key");
+            int       was[3];
+            const int n = keysCount("+forward", was);
+            keysPress(K_ESCAPE);
+            keysRelease(K_ESCAPE);
+            int now[3];
+            t.check(menu::worldCapture() < 0, keysTestName, "Escape: it stops waiting");
+            t.check(key_dest == key_game, keysTestName, "Escape while waiting: no menu");
+            t.check(keysCount("+forward", now) == n && now[0] == was[0], keysTestName, "Escape: Forward's keys as they were");
+            keysNext(3);
+            return;
+        }
+        case 3: // Forward clicked, I pressed: bound as the Keys menu binds it (added), never down for the game
+        {
+            if (kt.sub < 4 && !keysClickRow(0))
+            {
+                return;
+            }
+            if (kt.sub == 4)
+            {
+                int       was[3];
+                const int n = keysCount("+forward", was);
+                keysPress('i');
+                kt.sub++;
+                t.check(menu::worldCapture() < 0, keysTestName, "I: no longer waiting");
+                t.check(!Key_Seat()->down['i'], keysTestName, "I: not down for the game");
+                t.check(keysBound('i', "+forward"), keysTestName, "I: bound to Forward");
+                int now[3];
+                t.check(keysCount("+forward", now) == (n < 3 ? n + 1 : 1),
+                        keysTestName,
+                        "I: added to Forward's keys (the Keys menu's rule)");
+                return;
+            }
+            if (kt.sub == 5)
+            {
+                keysRelease('i');
+                kt.sub++;
+                return;
+            }
+            if (kt.sub == 6) // it works in the game
+            {
+                keysPress('i');
+                kt.sub++;
+                return;
+            }
+            if (kt.sub < 9)
+            {
+                kt.sub++;
+                return;
+            }
+            t.check((seat::current().input.forward.state & 1) != 0, keysTestName, "I held: the game moves forward");
+            keysRelease('i');
+            keysNext(4);
+            return;
+        }
+        case 4: // a movement key while waiting: S reaches only the row (Forward's keys full: all cleared, then S)
+        {
+            if (kt.sub < 4 && !keysClickRow(0))
+            {
+                return;
+            }
+            if (kt.sub == 4)
+            {
+                t.check(menu::worldCapture() >= 0, keysTestName, "Forward waits again");
+                keysPress('s');
+                kt.sub++;
+                return;
+            }
+            if (kt.sub < 7)
+            {
+                kt.sub++;
+                return;
+            }
+            int keys[3];
+            t.check((seat::current().input.back.state & 1) == 0, keysTestName, "S while waiting: the game never stepped back");
+            t.check(!Key_Seat()->down['s'], keysTestName, "S while waiting: not down for the game");
+            t.check(keysBound('s', "+forward") && keysCount("+forward", keys) == 1,
+                    keysTestName,
+                    "S: Forward's one key (its three cleared first, as the Keys menu does)");
+            keysRelease('s');
+            keysNext(5);
+            return;
+        }
+        case 5: // Enter while waiting (Jump): the row's, no menu, no jump
+        {
+            if (kt.sub < 4 && !keysClickRow(1))
+            {
+                return;
+            }
+            if (kt.sub == 4)
+            {
+                keysPress(K_ENTER);
+                kt.sub++;
+                return;
+            }
+            if (kt.sub < 7)
+            {
+                kt.sub++;
+                return;
+            }
+            t.check(key_dest == key_game, keysTestName, "Enter while waiting: no menu");
+            t.check((seat::current().input.jump.state & 1) == 0, keysTestName, "Enter while waiting: no jump");
+            t.check(keysBound(K_ENTER, "+jump"), keysTestName, "Enter: bound to Jump");
+            keysRelease(K_ENTER);
+            keysNext(6);
+            return;
+        }
+        case 6: // a flat key's row: its first key replaced, the key taken off its Quake bind
+        {
+            if (kt.sub < 4 && !keysClickRow(2))
+            {
+                return;
+            }
+            keysPress('k');
+            t.check(flatplay::keyNum(vr_flat_key_crouch, 0) == 'k', keysTestName, "K: Crouch's first key");
+            t.check(!Key_Seat()->down['k'], keysTestName, "K: not down for the game");
+            keysRelease('k');
+            keysNext(7);
+            return;
+        }
+        case 7: // Reset These Keys: the panel's keys back
+        {
+            if (!keysClickRow(3))
+            {
+                return;
+            }
+            int keys[3];
+            t.check(keysBound('w', "+forward") && keysBound(K_UPARROW, "+forward") && keysCount("+forward", keys) == 2,
+                    keysTestName,
+                    "Reset: Forward's W and UPARROW again");
+            t.check(keysBound('s', "+back"), keysTestName, "Reset: S steps back again");
+            t.check(!keysBound(K_ENTER, "+jump") && keysBound(K_SPACE, "+jump"), keysTestName, "Reset: Jump's SPACE alone");
+            t.check(!ZA_STRCMP(vr_flat_key_crouch.string, vr_flat_key_crouch.default_string),
+                    keysTestName,
+                    "Reset: Crouch's keys its default's");
+            sessionForced = 2; // (the gamepad's wall)
+            keysNext(20);
+            return;
+        }
+        case 20: // the Controller Bindings screen: a label's action picked from its list
+        {
+            if (kt.screen < 0 || !shown(st.panels[kt.screen]) || !st.panels[kt.screen].drawn)
+            {
+                if (kt.frames == 2)
+                {
+                    t.check(kt.screen >= 0 && shown(st.panels[kt.screen]), keysTestName, "a controller: its screen shown");
+                }
+                return;
+            }
+            if (kt.sub == 0)
+            {
+                if (!vrActive())
+                {
+                    t.check(!shown(st.panels[kt.moving]), keysTestName, "a controller: the keys panels hidden");
+                }
+                float box[4];
+                int   key = -1;
+                for (int i = 0; bindsetup::worldLabel(i, box, key); i++)
+                {
+                    if (key >= 0)
+                    {
+                        break;
+                    }
+                }
+                if (!t.check(key >= 0, keysTestName, "a label with a button"))
+                {
+                    keysEnd();
+                    return;
+                }
+                kt.padKey    = key;
+                kt.padBefore = bindsetup::worldBinding(key);
+                keysPointMenu(kt.screen, (box[0] + box[2]) * 0.5f, (box[1] + box[3]) * 0.5f);
+            }
+            if (!keysClick())
+            {
+                return;
+            }
+            float       x = 0.f, y = 0.f;
+            const char* command = nullptr;
+            int         r       = 0;
+            while (bindsetup::worldListRow(r, x, y, command) && !ZA_STRCMP(command, kt.padBefore.cStr()))
+            {
+                r++;
+            }
+            if (!t.check(bindsetup::worldListRow(r, x, y, command), keysTestName, "the label's click: its action list"))
+            {
+                keysEnd();
+                return;
+            }
+            kt.padPick = command;
+            keysPointMenu(kt.screen, x, y);
+            keysNext(21);
+            return;
+        }
+        case 21: // the list's row picked: the button does that now
+        {
+            if (!keysClick())
+            {
+                return;
+            }
+            t.check(!ZA_STRCMP(bindsetup::worldBinding(kt.padKey), kt.padPick),
+                    keysTestName,
+                    va("the button bound to the action picked (%s, is %s)", kt.padPick, bindsetup::worldBinding(kt.padKey)));
+            float x = 0.f, y = 0.f;
+            t.check(bindsetup::worldResetButton(x, y), keysTestName, "the screen's Reset to Defaults");
+            keysPointMenu(kt.screen, x, y);
+            keysNext(22);
+            return;
+        }
+        case 22: // Reset to Defaults: the button's binding back
+        {
+            if (!keysClick())
+            {
+                return;
+            }
+            t.check(!ZA_STRCMP(bindsetup::worldBinding(kt.padKey), kt.padBefore.cStr()),
+                    keysTestName,
+                    va("Reset to Defaults: the button's action back (%s)", kt.padBefore.cStr()));
+            keysEnd();
+            return;
+        }
+        default:
+            keysEnd();
+            return;
+    }
+}
+
+// vr_worldui_session [keyboard|controller|auto] (Debug > World Panels): the wall's session forced (sessionForced).
+void session_f()
+{
+    if (Cmd_Argc() > 1)
+    {
+        const char* a = Cmd_Argv(1);
+        sessionForced = !q_strcasecmp(a, "keyboard") ? 1 : !q_strcasecmp(a, "controller") ? 2 : 0;
+    }
+    Con_Printf("vr_worldui_session: %s (%s now)\n",
+               sessionForced == 1   ? "keyboard"
+               : sessionForced == 2 ? "controller"
+                                    : "auto",
+               controllerSession() ? "a controller" : "the keyboard and mouse");
+}
+
 } // namespace
 
 namespace qvr::worldui
@@ -4487,6 +5087,8 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_map_test", mapTest_f);
     Cmd_AddCommand("vr_runpanel_test", runPanelTest_f);
     Cmd_AddCommand("vr_calroom_test", calRoomTest_f);
+    Cmd_AddCommand("vr_worldui_keys_test", keysTest_f);
+    Cmd_AddCommand("vr_worldui_session", session_f);
 }
 
 } // namespace qvr::worldui

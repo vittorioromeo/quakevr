@@ -1320,9 +1320,78 @@ void drawOpaque()
     }
 }
 
+// vr_ladder_pvs_test (fixes1206; map e1m1): lying under the low overhang at 632 738 40 (his note's spot), the eye the
+// server takes his PVS from (origin + view_ofs, 22 up) is inside the overhang's solid: the vr_ladder 90 units ahead
+// (550 704 0) was not sent, culled. The test puts the player there (view_ofs as it is), checks the raw eye is in the
+// solid and the ladder is in his PVS (SV_VisibleToClient: sv_main.c's SV_ClientPvsEye), and puts him back.
+// Verdict "ladderpvs: N passed, M failed".
+void ladderPvsTest_f()
+{
+    constexpr const char* name = "ladderpvs";
+    testkit::Tally        t;
+    edict_t*              p = sv.active ? progs::localPlayer() : nullptr;
+    if (!t.check(p && !q_strcasecmp(sv.name, "e1m1"), name, "a game on e1m1 with a player"))
+    {
+        t.verdict(name);
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t*              ladder = nullptr;
+    for (int n = 1; n < qcvm->num_edicts && !ladder; n++)
+    {
+        edict_t* e = EDICT_NUM(n);
+        if (!e->free && !ZA_STRCMP(PR_GetString(e->v.classname), "vr_ladder") &&
+            glm::distance(glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]}, glm::vec3{550.f, 704.f, 0.f}) < 16.f)
+        {
+            ladder = e;
+        }
+    }
+    t.check(ladder != nullptr, name, "the vr_ladder at 550 704 0 (permanent/id1/e1m1.ent)");
+    const glm::vec3 was{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+    p->v.origin[0] = 632.f;
+    p->v.origin[1] = 738.f;
+    p->v.origin[2] = 40.f;
+    SV_LinkEdict(p, false);
+    vec3_t eye;
+    VectorAdd(p->v.origin, p->v.view_ofs, eye);
+    const bool inSolid = SV_PointContents(eye) == CONTENTS_SOLID;
+    // (The ladder is drawn by its brush entities, its rails and rungs, each a model sent as any entity: those in its box.)
+    int pieces = 0, seen = 0;
+    for (int n = 1; n < qcvm->num_edicts; n++)
+    {
+        edict_t* e = EDICT_NUM(n);
+        if (e->free || e == p || !e->v.modelindex || e->v.absmin[0] > 575.f || e->v.absmax[0] < 530.f ||
+            e->v.absmin[1] > 730.f || e->v.absmax[1] < 680.f || e->v.absmin[2] > 96.f || e->v.absmax[2] < 0.f ||
+            e->v.absmax[0] - e->v.absmin[0] > 80.f || e->v.absmax[1] - e->v.absmin[1] > 80.f)
+        {
+            continue;
+        }
+        pieces++;
+        seen += SV_VisibleToClient(p, e, sv.worldmodel) ? 1 : 0;
+    }
+    Con_Printf("ladderpvs: eye %.0f %.0f %.0f (view_ofs %.0f) %s; the ladder's pieces in his PVS: %d of %d\n",
+               eye[0],
+               eye[1],
+               eye[2],
+               p->v.view_ofs[2],
+               inSolid ? "in the overhang's solid" : "in the open",
+               seen,
+               pieces);
+    t.check(inSolid, name, "origin + view_ofs is inside the overhang (the case)");
+    t.check(pieces >= 3, name, "the ladder's brush pieces (rails, rungs)");
+    t.check(seen == pieces, name, "the ladder's pieces are all in his PVS (sent, drawn)");
+    for (int k = 0; k < 3; k++)
+    {
+        p->v.origin[k] = was[k];
+    }
+    SV_LinkEdict(p, false);
+    t.verdict(name);
+}
+
 void registerCommands()
 {
     Cmd_AddCommand(testName, laddersTest_f);
+    Cmd_AddCommand("vr_ladder_pvs_test", ladderPvsTest_f);
     Cmd_AddCommand("vr_ladder_spawn", spawn_f);
 }
 

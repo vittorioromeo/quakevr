@@ -324,7 +324,47 @@ void qvr::menu::worldMouse(int panel, int page, float x, float y, bool held)
     const WorldScope scope{worldSlot(panel), page, held};
     m_mousex = x;
     m_mousey = y;
+    if (keyCapture.on() && keyCapture.world == worldSlot(panel))
+    {
+        return; // (tutbinds: its row waits for a key: the selection stays on it)
+    }
     VR_Menu_Mousemove(x, y);
+}
+
+int qvr::menu::worldCapture()
+{
+    return keyCapture.on() && keyCapture.world >= 0 ? keyCapture.world - worldInstance : -1;
+}
+
+void qvr::menu::worldCaptureCancel()
+{
+    if (keyCapture.on() && keyCapture.world >= 0)
+    {
+        keyCapture = KeyCapture{};
+    }
+}
+
+void qvr::menu::worldCaptureKey(int key)
+{
+    if (!keyCapture.on() || keyCapture.world < 0 || key <= 0 || key >= MAX_KEYS)
+    {
+        return;
+    }
+    if (key == K_ESCAPE || Key_IsConsoleToggle(key))
+    {
+        keyCapture = KeyCapture{};
+        menuui::uiSound(menuui::UiSound::Move);
+        return;
+    }
+    if (!(Key_GetDeviceMaskForKeynum(key) & KDM_KEYBOARD_AND_MOUSE))
+    {
+        return; // (a gamepad's button: the keyboard's panel waits on)
+    }
+    const KeyCapture was = keyCapture;
+    keyCapture           = KeyCapture{};
+    bindKeyRow(was.cvar, was.command, key);
+    menuui::uiSound(menuui::UiSound::Adjust);
+    Con_DPrintf("worldui: key %s bound to %s\n", Key_KeynumToString(key), was.cvar ? was.cvar->name : was.command);
 }
 
 void qvr::menu::worldClick(int panel, int page, bool down)
@@ -388,19 +428,22 @@ unsigned qvr::menu::worldLook(int panel)
     {
         return 0u;
     }
-    const int parts[] = {w.page,
-                         w.cursors[w.page],
-                         w.scrolls[w.page],
-                         static_cast<int>(w.scrollLag * 4.f),
-                         w.dropDown.open ? 1 : 0,
-                         w.colourPop.open ? 1 + w.colourPop.focus * 4 + (w.colourPop.grab + 1) * 64 : 0,
-                         w.dropDown.hover,
-                         w.dropDown.scroll,
-                         w.sliderGrab ? 1 : 0,
-                         w.scrollGrab ? 1 : 0,
-                         w.button,
-                         w.resetArmedPage};
-    unsigned  h       = 2166136261u;
+    const int parts[] =
+        {w.page,
+         w.cursors[w.page],
+         w.scrolls[w.page],
+         static_cast<int>(w.scrollLag * 4.f),
+         w.dropDown.open ? 1 : 0,
+         w.colourPop.open ? 1 + w.colourPop.focus * 4 + (w.colourPop.grab + 1) * 64 : 0,
+         w.dropDown.hover,
+         w.dropDown.scroll,
+         w.sliderGrab ? 1 : 0,
+         w.scrollGrab ? 1 : 0,
+         w.button,
+         w.resetArmedPage,
+         keyCapture.on() && keyCapture.world == worldSlot(panel) ? 1 : 0, // (tutbinds: "Press a key")
+         static_cast<int>(key_bindgeneration)};                           // (a bind changed: its keys shown)
+    unsigned h = 2166136261u;
     for (const int p : parts)
     {
         h = (h ^ static_cast<unsigned>(p)) * 16777619u;
@@ -1142,8 +1185,8 @@ void qvr::menu::runSetupScreenTest_f()
          "Smarter AI",
          "Starting gun",
          "Starting melee weapon",
-         "Melee Only",
-         "Glass Cannon",
+         "Melee Only (no guns)",
+         "Glass Cannon (2x DMG)",
          "Start"};
     bool allRows = true;
     for (const char* r : rows)
@@ -1220,9 +1263,10 @@ void qvr::menu::runSetupScreenTest_f()
     {
         openRunSetupArena();
         check(shownFor(runsetup::Launch::Arena) && runSetup.arena, "Arena Mode's Continue opens its screen");
-        const char* const want[] = {"Start", "Difficulty", "Gore", "Glass Cannon", "Melee Only", "All Elites"};
-        int               n      = 0;
-        bool              same   = true;
+        const char* const want[] =
+            {"Start", "Difficulty", "Gore", "Glass Cannon (2x DMG)", "Melee Only (no guns)", "Every Foe an Elite"};
+        int  n    = 0;
+        bool same = true;
         for (const Item& it : pageRunSetup()) // (the page's own rows: not the menu's Reset This Page under them)
         {
             if (selectable(it))
