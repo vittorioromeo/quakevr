@@ -11652,6 +11652,10 @@ QVR_TOGGLE(vr_body_pauldrons, "Pauldrons", "Leather pads over the shoulders and 
 QVR_TOGGLE(vr_body_shoulders,
            "Shoulders",
            "The vest's fabric over each shoulder, bending with the arm, so the arms join the torso instead of standing beside it. On every body you see.")
+QVR_TOGGLE(vr_body_motion,
+           "Body Motion",
+           "The body leans into its movement, into curves and into speeding up and braking, and its hips sway and its knees "
+           "bend with the stride. Seen in third person, mirrors and by other players; your view never moves with it.")
 QVR_CYCLE(vr_body_pauldron_style,
           "Pauldron Style",
           "Armour colour: green, yellow or red as the armour you wear (leather without).",
