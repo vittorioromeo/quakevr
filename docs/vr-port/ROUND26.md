@@ -28320,3 +28320,22 @@ sternum, so the elbows go out to the sides more (the rope's vr_rope_elbow_wide),
 - Armed monsters' arms (vr_agarms.cpp) not touched. Files: Quake/vr/vr_avatar.cpp, vr_tunables.inc (+ the generated
   tunables headers: three constants renumber the rest), vr_tunables_rows.inc, vr_cvars.inc (+ cvars/vr_cvars_body.hpp),
   vr_menu_rows.inc, vr_menu_debug.inc.
+## deepquest: the Quest 3 flown through the campaign, posed as worn; questprof's GPU numbers were the unworn view (branch agent/deepquest, 2026-12-07)
+
+Full report: qvr-kit/review/perf_1207/deepquest.md. Measurement APK of origin/next 9ee3bcea2 (release key, ThinLTO, tests
+in), his config, unworn, `-unattended`, no prox_close; data in F:/QVR-Work/deepquest/, scripts in the tree's scratch/dq/.
+- **The unworn view triples the GPU.** e1m1, scale 0.7: the runtime's own (table) head pose 11.76 ms GPU, the worn-like
+  `vr_debug_head_pose 1` (+ `vr_debug_hands_front 1`, C5d) 4.10. questprof's figures carry it; its "hands 4.6 ms" is
+  0.12 ms posed at e1m1 and 0.53 in the hub. Every Quest measurement should pose the head.
+- **Fly-throughs** (dq_routes.py: the start plus 7 places per map from its BSP, flown at 200 u/s along line-of-sight paths,
+  a full turn at each; dynres on as he has it): start, e1m1-e1m8, e2m4, e2m6, e3m5, e3m6, e4m3, e4m7, end, the tutorial,
+  the ropes demo, timedemo demo1-3 and co-op with a bot all hold 72 Hz at render scale 1.0 (GPU ~8 ms, 0-0.3% late, no
+  hitch over 30 ms). Not: the hub (GPU 12.6 ms at the 0.55 floor at the spawn, 11.7% missed flying), ad_sepulcher (CPU
+  12.7 avg, 21 p99: server 4.0), the 48-monster fight (CPU 24, GPU 26 at 0.55).
+- **Loads**: the model light grid on a map's first visit 0.9-4.2 s (cached after, by content); the first map of a
+  launch ~1.5-1.9 s more spawn QuakeC than later maps.
+- **Costs named** (vr_profile_detail 4): the hub's flickering torches rebuild the dynamic lightmap every frame (0.65-0.8
+  ms CPU); the fight's "hit model" traces ~2 ms; a mass wake-up's spatial audio 15 ms for 5 frames; two-pass eyes double
+  the alias CPU. No engine change: each fix left is a look/behaviour choice or a larger change (the report's P1-P8).
+- Headset afterwards: his aaf1966 APK back (md5 4c7d22cd), the synced data restored, 461 saves/configs md5-equal, the
+  runs' 86 new files in /data/local/tmp/dq_parked/; battery 92%.
