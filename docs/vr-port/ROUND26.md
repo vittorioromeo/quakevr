@@ -28075,6 +28075,62 @@ vr_fontstyle.cpp/.hpp, vr_gadget.cpp, vr_gadget_holo.inc, vr_amb_moss.cpp, vr_te
   (run_test_suite.py --profile full, on f788dfda3 = origin/next 9ee3bcea2 + this): 47 passed, 0 failed (22.5 min, 4 lanes).
 - Files: Quake/menu.c, keys.c, world.c, vr/vr_worldui.cpp, vr_bindsetup.cpp/.hpp, vr_menu.cpp, vr_api_client.h,
   vr_shoulderjoin.cpp, vr_view_body.cpp.
+## jobpool: moss and grass chunks grown at once on the job pool; the grass bend map splatted in bands (branch agent/jobpool, 2026-12-07)
+
+Follows perf2 (items 3 and 4). His rule: the job pool for anything that gains from parallelism with no complicated
+locking and no indeterminism in gameplay. All three changes are render-only and give the same output as before.
+
+**1. Moss and grass streaming.** The chunks a frame grows whatever the budget (moss: within STREAM_NOW, 384 u, of the
+view after a teleport; grass: the one under the view; both: every chunk in reach at a map's first frame or in the
+tests) are grown on the pool, one chunk per job, each into its own list (`growAtOnce` / `makeChunksAtOnce`, sites "moss
+chunks at once" and "grass chunks at once" in vr_jobs_sites). They are then kept in order on the main thread (cuts put
+back, bounds, the GL buffer), so the strands, the chunks and their order are the same. The rest still grows under the
+budget, one at a time. What made growth unsafe on threads is gone: the unlit-face light used R_LightPoint's global
+`lightcolor` (now `R_LightPointColor` in gl_rlight.c, the same body writing into a given colour, with R_LightPoint as
+its wrapper). The moss test's face list and grass's land-cell count are now parameters.
+fight_ad_tears (LTO, idle machine, A/B with `vr_jobs_parallel 0` in one build): the moss's at-once calls take 1.9 ms
+on average and 3.6 ms at worst, against 12.3 / 41.1 ms on one thread. The window's worst moss stream frame drops from
+9.3 to 4.1 ms. Grass's two at-once calls (the build's first frame, 65 chunks) take 13.0 / 23.7 ms against 22.7 / 26.6:
+one big chunk (~20 ms, also vr_grass_stream_test's slowest) sets the floor (see 3).
+Bench, 3 reps each, base origin/next 9ee3bcea2 against this branch: fight_ad_tears cpu avg 4.01 -> 4.05 (noise), p99
+7.76 -> 7.70, frame max per rep 81.3/23.1/21.8 -> 30.3/17.0/16.9 ms (median 23.1 -> 17.0).
+
+**2. Grass bend map splat (perf2's item 3 design).** The texture's 512 rows are split into 16 bands of 32 rows (two
+tile rows each). Each band's job runs every live shape, in order, over its own rows only, collecting its own list of
+touched texels. `frameSlot` holds the index in the band's list; a texel's row belongs to one band, so there are no
+races. The band then finalizes its texels (writeTexel writes only its rows' texels and dirty bytes; the written count is
+summed per band). resolve's still-circle skipping and the uploads stay serial. A frame whose live shapes' boxes cover
+under 4096 texels runs the same bands on the caller. One band of every row is exactly the old single pass.
+`vr_grass_bend_verify [frames]` (Debug menu, "Grass: Verify Bend Map Bands") runs that reference first on each of the
+next frames, restores the map, then compares the bands' map with it texel by texel: combat_48's fight, 400 frames,
+760,266 texels written, 0 differ: PASS. combat_48 bench: cpu avg 6.76 -> 6.42 ms (-5%), cpu p99 8.32 -> 7.92, frame p99
+8.56 -> 8.00. Frame max per rep 9.5/17.8/10.2 -> 9.2/19.8/9.8: one spike per run, in both builds. mp_bots8 (no grass or
+moss) 2.40 -> 2.49 cpu avg is run noise.
+
+**3. Survey under his rule** (perf2's Tracy captures tears_a and bots8_a, the window after the load, main thread, ms a
+frame; scratch/jobpool_zones.py). Not done here; each would be its own task:
+- A grass chunk grown in parts: one chunk is up to ~20 ms (vr_grass_stream_test's slowest chunk; the floor of the
+  at-once frame above, and the budgeted single chunk the stream test flags as a hitch). Grow its faces on the pool into
+  per-face lists, then concatenate them in face order: the same blades. The room cap (MAX_CHUNK_BLADES) needs a cut-off
+  after the concatenation instead of during the loop. No locking. Expected: the worst grass stream frame / cores.
+  Moss's growChunk is the same (perf2: 1.6-8 ms a chunk).
+- view entities, 0.59 (tears) / 0.28 (bots8): each entity's CPU set-up (lerps, culling) before the draws. This is
+  render-only, but it writes entity_t lerp state and reads shared light caches, so it needs an audit of what each
+  entity writes. Probably 0.3-0.4 ms on tears.
+- vr particles, 0.40 / 0.06: the CPU side of the VR particles. If it is simulation plus vertex building per particle,
+  it can be split into chunks. It must keep the seeded order (particle seeds) so that it stays deterministic, and its
+  dlight and decal spawns must stay in order (collect, then apply serially).
+- setup view, 0.90 (tears, both eyes): view set-up and marking. It shares the renderer's visframe counters; not simple.
+- Not candidates: SV edicts and the QC VM (1.2 + 0.7 on tears: gameplay, order-dependent); the shadow maps, alias draws
+  and text3d shadows (GL, main thread); box3d and particle light (already on the pool).
+- Seen: tears_a's warm-up "SV physics frame end", 1.1 s in one job-pool loop (perf2 noted it), and 114 ms a frame of
+  "Job parallel chunk" on the workers during the window: a background bake still running then (not the frame's).
+
+Tests (this tree, release): vr_moss_test 33/0 (new: after the jump, every chunk dropped, the chunks grown at once each
+as grown alone), vr_grass_style_test 4/0, vr_grass_test 78/6 and vr_grass_stream_test 5/1, the same failures on
+origin/next's exe (the e1m3 bend reads at 0.00 and a 20 ms chunk against the 6 ms limit). vr_grass_bend_verify PASS
+(above). Android native build (libquakevr.so) built. Files: Quake/gl_rlight.c, glquake.h, Quake/vr/vr_amb_moss.cpp,
+vr_grass.cpp, vr_grassbend.cpp/.hpp, vr_menu_debug.inc.
 ## AMD handheld (ROG Xbox Ally X, Radeon 890M): start-up log, first-use compiles, iGPU first-start settings (branch agent/allyx, 2026-12-07)
 
 A player on an Ally X (Ryzen AI Z2 Extreme, Radeon 890M iGPU, 1080p 120 Hz, 24 GB shared LPDDR5X) ran beta 9 3d50114d:
