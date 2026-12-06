@@ -760,8 +760,9 @@ extern "C" void M_Menu_Splitscreen_f()
 
 // splitmenu3: a pad's press in the map list opened from the screen: the list's keys (up and down a map, left and right
 // a page, A takes it, B clears the filter's text or goes back). menufix1205 (his "a pad can open the on-screen keyboard
-// there to type the filter", 2026-12-05): X shows or hides the keyboard for the filter's box (the list's own X: the other
-// filter panels'); while it shows, A is the menu cursor's (a key of the keyboard under it: vr_menuui VR_MenuPadKey).
+// there to type the filter", 2026-12-05): X shows or hides the keyboard for the filter's box (the list's own X: the
+// other filter panels'); while it shows, A is the menu cursor's (a key of the keyboard under it: vr_menuui
+// VR_MenuPadKey) and B hides it (bugs1207; a second B: the list's as before).
 static void pickerPress(const int key)
 {
     constexpr int keys[PadKeys] = {K_ENTER, K_ESCAPE, K_ENTER, K_UPARROW, K_DOWNARROW, K_PGUP, K_PGDN, 0, K_XBUTTON};
@@ -772,6 +773,11 @@ static void pickerPress(const int key)
         {
             M_Keydown(k == K_ABUTTON ? K_ENTER : k, false); // (the cursor hidden: Enter takes the map, as before)
         }
+        return;
+    }
+    if (key == PadB && VR_ListFilterPadKeyboard())
+    {
+        M_Keydown(K_BBUTTON, false); // (bugs1207: B hides the keyboard first: vr_menu_filter.inc filterKeyboardBack)
         return;
     }
     if (keys[key])

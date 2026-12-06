@@ -284,6 +284,10 @@ extern "C" int VR_ListFilterKey(int list, int key)
         }
         return VR_LISTFILTER_TAKEN;
     }
+    if (filterKeyboardBack(key)) // (bugs1207: B hides the box's keyboard first; the map picker's, Play Custom Map's)
+    {
+        return VR_LISTFILTER_TAKEN;
+    }
     if (!lf->query.empty())
     {
         // The box's editing keys (textedit): Home, End, Delete, Shift's and Ctrl's (Left and Right alone: the list's).

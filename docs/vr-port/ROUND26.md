@@ -27418,6 +27418,29 @@ His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebin
 - Misc/quakevr/sounds_ours_check.py: fails if a quakevr/sound/**.wav is not named in the doc (expands name1..n and `a ... b (N)`; flags rows naming missing files). 313 wavs, 0 problems. Limit: an `a ... b (N)` range counts every file alphabetically between its ends, so a file inside an old range is not caught as missing. Not wired into any ship step in the repo (checklist_tests_check.py is not either): it could go into the kit build.sh checks.
 - CREDITS.md already covers disarm (Player disarm sounds: StarNinjas, Kenney); nothing else recorded was missing.
 
+## bugs1207: the 1.2.0 to-do's "bugs players will hit" rechecked; B hides a filter box's keyboard first (branch agent/bugs1207, 2026-12-07)
+
+- **prone_test 26/6 (flat prone doesn't move):** stale. On next (aaf1966ba) `prone_test.py` is 32/0, flat half included (the
+  crawl, no jump lying down, the tunnel and the vent): the 6 were the flat script standing up on the jump key
+  (vr_flat_prone_jump_stands), fixed in the script earlier (this file, "prone_test.py 26/6 -> 32/0"). No change.
+- **toolgun_panel_test "X/A + stick press: not back to Brush":** stale. On next it PASSes, that check included (the stick
+  presses were inside `vr_stick_click_debounce`; the restored test spaces them: this file, "toolgun_panel_test restored").
+  No change.
+- **The colour-pop test:** rerun on next, `menu_colourpop_test.sh` 31/0 in the headset and 31/0 flat. No rebaseline needed.
+- **B on the map picker with the keyboard shown (fixed):** on a flat screen X (or a click on the box) shows the on-screen
+  keyboard for a filter box; B went straight back (the picker closed, the keyboard with it). Now B, while that keyboard
+  shows, only hides it (a second B goes back). The same on every filter box sharing it: Choose a Map (the picker from
+  Splitscreen and Multiplayer > New Game), Play Custom Map, Load Autosave, the settings pages' filter. Splitscreen's picker
+  reads the pads itself: its B sends the menu's B while the keyboard is on (its sticks steer the keyboard's cursor there,
+  in the headset too), else Escape as before. In the headset elsewhere the floating keyboard is always there: B goes back as
+  before. Code: `filterKeyboardBack` (vr_menu_filter.inc), called by `filterKey` and `VR_ListFilterKey`; vr_splitjoin.cpp
+  `pickerPress`.
+- **Tests:** `vr_split_menu_test` now hides the pad-typed keyboard with seat 2's B (the list still open, then A takes the
+  map), and on New Game's list (flat: vr_keyboard_flat 2 for the test, put back) X shows the keyboard, B hides it with
+  the list open, a second B goes back to New Game, Level's Enter reopens it; the headset: one B goes back. Flat 14/0 ->
+  19/0, VR 13/0 -> 16/0; without the fix (the test alone) flat 6/4 ("B hides it" fails, the list closed). Unchanged:
+  vr_menu_listfilter_test 124/0 flat, 67/0 VR; vr_menu_filter_test 32/0 flat and VR; prone_test 32/0;
+  toolgun_panel_test PASS; menu_colourpop 31/0 both.
 ## bodylean: the body leans into its movement, its hips and knees move with the stride (branch agent/bodylean, 2026-12-06)
 
 His words: "make the player body realistically tilt a bit when strafing or moving in a curved motion, without affecting the
