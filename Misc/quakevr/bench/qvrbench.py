@@ -431,6 +431,15 @@ def scenarios():
     add("timedemo_demo1_flat", ["loading", "flat"], "id's demo1 played as fast as it goes (timedemo), flat", "start",
         "The classic `timedemo demo1` in flat mode inside the window: a replayed game's frames (its own fps line too).",
         flat=True, body=lambda frames: ["timedemo demo1"] + waits(frames), warm=30, loads=1)  # (the demo's map)
+    # (deeppc: the three demos in VR and flat, 2400 frames: each demo's whole run, its map's load in the window)
+    for d in (1, 2, 3):
+        for flat in (False, True):
+            if d == 1 and flat:
+                continue
+            add(f"timedemo_demo{d}" + ("_flat" if flat else ""), ["timedemo"],
+                f"id's demo{d} played as fast as it goes (timedemo)" + (", flat" if flat else ""), "start",
+                f"`timedemo demo{d}` inside the window: a replayed game's frames (its own fps line too).", flat=flat,
+                body=lambda frames, d=d: [f"timedemo demo{d}"] + waits(frames), warm=30, loads=1, frames=2400)
     # ---- complex custom maps
     for m, pts in TOURS.items():
         add(f"tour_{m}", ["maps"], f"complex custom map: 6 places x 4 directions ({TOUR_SOURCES[m]})", m,
