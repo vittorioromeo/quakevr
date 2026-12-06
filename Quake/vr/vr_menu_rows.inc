@@ -8643,6 +8643,15 @@ QVR_SLIDER_BYNAME(vr_torch_light_scale,
                   "%.2fx",
                   ext(),
                   "How bright the torches' flickering light is, on top of the map's own light.")
+QVR_SLIDER(vr_torch_flicker_rate,
+           "Torch Flicker Rate",
+           0.f,
+           90.f,
+           6.f,
+           "%.0f /s",
+           ext(0.f, 240.f),
+           "How many times a second the torches' flickering light changes, held between (0: every frame). 36 on the "
+           "Quest: its world's dynamic light is then worked out only on those frames.")
 QVR_SLIDER_BYNAME(vr_torch_light_shadows,
                   "Torch Light Shadows",
                   0.f,
@@ -11279,6 +11288,24 @@ QVR_SLIDER(vr_dynres_min_fight,
            "Lower still, only in a fight: once the eyes stay over the budget at Dynamic Lowest Scale for a moment, the "
            "scale may go down to this; back at Dynamic Lowest Scale it needs a fight again. 0: never below Dynamic "
            "Lowest Scale.")
+QVR_SLIDER(vr_dynres_min_hub,
+           "Dynamic Lowest in the Hub",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2f",
+           ext(0.f, 2.f),
+           "In the hub only: the lowest Dynamic Resolution goes to, when below Dynamic Lowest Scale (its view over the "
+           "island is the Quest's heaviest). 0: Dynamic Lowest Scale there too.")
+QVR_SLIDER(vr_render_scale_ad_max,
+           "Render Scale in Arcane Dimensions",
+           0.f,
+           1.5f,
+           0.05f,
+           "%.2f",
+           ext(0.f, 2.f),
+           "In Arcane Dimensions' maps only: Render Scale at most this (they are limited by the Quest's processor, not "
+           "its graphics: more pixels there cost time for no gain). 0: no limit.")
 QVR_CYCLE(vr_upscale,
           "Upscaling",
           "Below Render Scale 1: how the image is enlarged to the headset's size. FSR (AMD) and NIS (NVIDIA) "
@@ -14475,6 +14502,20 @@ QVR_TOGGLE(vr_gl_world_dlmap_batch,
            "Batch Lightmap Uploads (Quest)",
            "vr_gl_world_dlmap_batch: with Dynamic Lights in the Lightmap, the frame's changed lightmap texels sent in "
            "one upload per band of 16 rows (On), or one upload per surface (Off, as before). The same picture.")
+QVR_TOGGLE(vr_gl_world_dlmap_reuse,
+           "Lightmap Lights Kept While Unchanged (Quest)",
+           "vr_gl_world_dlmap_reuse: with Dynamic Lights in the Lightmap, a frame whose lights are the same as the last "
+           "one's keeps its light without working it out again (On; the same picture), or works it out every frame (Off, "
+           "as before).")
+QVR_SLIDER(vr_gl_world_dlmap_rate,
+           "Lightmap Lights Rate (Quest)",
+           0.f,
+           90.f,
+           6.f,
+           "%.0f /s",
+           ext(0.f, 240.f),
+           "vr_gl_world_dlmap_rate: with Dynamic Lights in the Lightmap, the walls' dynamic light worked out at most this "
+           "many times a second, held between (a light that comes on or goes out: at once). 0: every frame.")
 QVR_TOGGLE(vr_gl_world_dlmap_reach,
            "Lightmap Lights Only Where They Reach (Quest)",
            "vr_gl_world_dlmap_reach: with Dynamic Lights in the Lightmap, a surface's light summed only from the lights that "
@@ -14514,6 +14555,14 @@ QVR_TOGGLE(vr_xr_eye_array,
            "vr_xr_eye_array: on the Quest with Single-Pass Stereo, both eyes are one headset image of two layers, so the "
            "single pass is drawn straight into it with the runtime's foveation and no post-process pass. Off: an image an "
            "eye, single-pass through the post-process. Changing it (or Single-Pass Stereo) makes new eye images.")
+QVR_CYCLE(vr_xr_eye_array_depth_fov,
+          "Single-Pass Depth Foveated",
+          "vr_xr_eye_array_depth_fov: on the Quest, single-pass stereo's depth made foveated like the headset's image, so "
+          "the runtime's foveation reaches the single pass. An experiment: the Quest 3's driver refuses it (one frame, "
+          "then plain, said on the console).",
+          {0.f, "Off"},
+          {1.f, "Focused"},
+          {2.f, "Bits Only"})
 QVR_TOGGLE(vr_cache_shipped,
            "Read the Shipped Cache",
            "On: the derived data shipped for Quake VR's own maps (the hub's collision trees and light grid, made at "

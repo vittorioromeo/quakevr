@@ -39,7 +39,7 @@ import subprocess
 import sys
 import time
 
-DEFAULT_MAPS = ["vrcalibration", "vrtutorial", "vrstart"]
+DEFAULT_MAPS = ["vrcalibration", "vrtutorial", "vrstart", "vrropesdemo"]
 DEFAULT_PRODUCTS = ["hulls", "navmesh", "lightgrid"]
 DEV_ONLY = (".gitignore", "motions/")  # package-quakevr.ps1's $devOnly
 KEY = re.compile(r"^[0-9a-f]{16}")

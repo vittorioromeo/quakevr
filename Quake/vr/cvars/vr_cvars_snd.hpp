@@ -14,6 +14,7 @@ extern cvar_t vr_snd_hrtf_interp;
 extern cvar_t vr_snd_hrtf_gain;
 extern cvar_t vr_snd_fullband;
 extern cvar_t vr_snd_voices;
+extern cvar_t vr_snd_voice_starts;
 extern cvar_t vr_snd_limiter;
 extern cvar_t vr_snd_limiter_ceiling;
 extern cvar_t vr_snd_frame;

@@ -362,10 +362,11 @@ void VR_AG_AltAmmoTestsBegin (float t); // (vr_agrunt_test t begins: the chance 
 void VR_AG_AltAmmoTestsEnd (); // (... over: as it was)
 void VR_AGAA_Frame (); // (vr_armedgrunt_altammo_test.cpp: hand-written)
 void VR_HUMS_Frame (); // (vr_humscheme_test.cpp: hand-written)
+void VR_AGCG_Frame (); // (vr_corpsegun_test.cpp: hand-written)
 void VR_AGGG_Frame (); // (vr_armedgrunt_ghostgun_test.cpp: hand-written)
 void VR_AGRS_Frame (); // (vr_armedgrunt_ragspring_test.cpp: hand-written)
 void VR_AGGB_Frame (); // (vr_armedgrunt_gunbody_test.cpp: hand-written)
-void VR_AGCG_Frame (); // (vr_corpsegun_test.cpp: hand-written)
+void VR_AGGL_Frame (); // (vr_gunlevel_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);
 float VR_AGT_Kind ();

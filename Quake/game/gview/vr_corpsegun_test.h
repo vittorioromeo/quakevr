@@ -10,9 +10,7 @@ struct qgv_vr_corpsegun_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[27];
-	glm::vec3 v_forward; // 59
-	int _62[39331];
+	int _32[39361];
 	float vr_agt_step; // 39393
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398

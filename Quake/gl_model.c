@@ -3790,7 +3790,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 		for (i = 0; i < pheader->numtris * 4; i++)
 			tr[i] = LittleLong (((const int *) p)[i]);
 		{ VR_TRACY_SCOPE ("alias skin edges"); // QVR: Tracy builds only
-		VR_SkinEdgesModel (mod->name, (mod->flags & MF_HOLEY) != 0, pheader->skinwidth, pheader->skinheight, st, pheader->numverts, tr, pheader->numtris);
+		VR_TIMED ("  their skin edges", VR_SkinEdgesModel (mod->name, (mod->flags & MF_HOLEY) != 0, pheader->skinwidth, pheader->skinheight, st, pheader->numverts, tr, pheader->numtris)); // QVR: load timing
 		}
 		Hunk_FreeToLowMark (mark);
 	}
@@ -4637,11 +4637,15 @@ static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shade
 			}
 
 			// QVR END
+			double t0 = Sys_DoubleTime (); // QVR: load timing (vr_startup_times)
 			data = Image_LoadImage (texname, (int*)&fwidth, (int*)&fheight, &fmt);
+			VR_TimeAdd ("        md5: skin images read and decoded", Sys_DoubleTime () - t0); // QVR
 			//now load whatever we found
 			if (data) //load external image
 			{
+				t0 = Sys_DoubleTime (); // QVR
 				surf->gltextures[surf->numskins][f] = TexMgr_LoadImage (skinowner, texname, fwidth, fheight, fmt, data, texname, 0, TEXPREF_ALPHA|TEXPREF_NOBRIGHT|TEXPREF_MIPMAP|skinpersist ); // QVR: skinowner, skinpersist
+				VR_TimeAdd ("        md5: skins prepared and uploaded", Sys_DoubleTime () - t0); // QVR
 				surf->fbtextures[surf->numskins][f] = NULL;
 				if (fmt == SRC_INDEXED)
 				{	//8bit base texture. use it for fullbrights.

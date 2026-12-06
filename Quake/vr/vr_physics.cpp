@@ -428,11 +428,16 @@ struct TouchProvider
 [[nodiscard]] grab::Candidate touchQuery(edict_t* target, edict_t* player, int which);
 [[nodiscard]] bool            handsReach(edict_t* ent, edict_t* target);
 
-// corpsegun (his answer 2026-12-07: "Prefer the gun when both are under the hand, but don't make it too lenient"): a
-// gun under hand `which` that its own touch takes this frame (a weapon lying about, on a corpse or against it, or one a
-// dead monster still holds: QC VR_AG_DeathGunGrab), nullptr none. Exactly the gun's own test (touchQuery: the fist on
-// its drawn shape with its usual slack, or resting on the hand), so no gun is taken from farther than without a corpse
-// under it. (A living armed ragdoll's weapon is ragdollgrab's own arbitration: armedWeaponOver.)
+// How many times a corpse's limb under a hand yielded to the gun in its dead hand (corpseYields: the tests' reading).
+int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all its players
+
+// corpsegrip (his answer 2026-12-07: "Prefer the gun when both are under the hand, but don't make it too lenient"): a
+// gun a dead monster still holds (QC VR_AG_DeathGunGrab) under hand `which` that its own touch takes this frame,
+// nullptr none. Exactly the gun's own test (touchQuery: the fist on its drawn shape with its usual slack, or resting on
+// the hand), so no gun is taken from farther than without a corpse under it. Only a dead hand's gun: a loose one
+// (thrown_weapon) lying on or against a corpse keeps the edict order (its own touch may refuse what touchQuery
+// accepts: ROUND26 corpsegrip2). (A living armed ragdoll's weapon is ragdollgrab's own arbitration: armedWeaponOver.)
+
 [[nodiscard]] edict_t* gunUnderHand(edict_t* corpse, edict_t* player, int which)
 {
     constexpr int   most = 64;
@@ -453,7 +458,7 @@ struct TouchProvider
             continue;
         }
         const bool deadOwners = armedWeapon(w) && w->v.owner && PROG_TO_EDICT(w->v.owner)->v.health <= 0.f;
-        if (!thrownWeapon(w) && !deadOwners)
+        if (!deadOwners)
         {
             continue;
         }
@@ -491,10 +496,11 @@ struct TouchProvider
         return TouchAnswer::No;
     }
     const bool on = box3d::ragdollReach(NUM_FOR_EDICT(target), fieldVec(player, handPosField(which)));
-    // corpsegun: a gun under the hand too (lying on the corpse, or in its dead hand) is the gun's: the touches go in
-    // edict order, the corpse's first, and its limb filled the hand before the gun's own touch was asked.
+    // corpsegrip: the gun in its dead hand under the hand too is the gun's: the touches go in edict order, the corpse's
+    // first, and its limb filled the hand before the gun's own touch was asked.
     if (on && gripStarted(player, h) && gunUnderHand(target, player, which))
     {
+        corpseYieldCount++;
         return TouchAnswer::No;
     }
     return answer(on);
@@ -2142,5 +2148,10 @@ edict_t* armedWeaponOver(edict_t* body, edict_t* player, int hand, int part)
     }
     Temp_FreeToMark(mark);
     return onWeapon ? onWeapon : onLimb;
+}
+
+int corpseYields()
+{
+    return corpseYieldCount;
 }
 } // namespace qvr::physics

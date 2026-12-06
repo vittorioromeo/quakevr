@@ -16,6 +16,15 @@ cvar_t		snd_mixasync_lead = {"snd_mixasync_lead", "0.6", CVAR_NONE};
 // Box3D). The next join (S_Update's, before the next kick, or any other sound call's) starts them in order, so the same
 // mix paints them at the same paintedtime. 0: every start joins at once, as before.
 cvar_t		snd_deferstarts = {"snd_deferstarts", "1", CVAR_NONE};
+// QVR: a precache of a sound already in the table and loaded only looks its name up, without joining the pool's mix
+// (sndwait, 2026-12-07: a monster spawned mid-game, and the VR code's own precaches of its sounds, waited 4-8 ms on the
+// Quest for the mix at snd_dma.c S_PrecacheSoundPinned). Safe: S_PrecacheLoaded's comment. 0: every precache joins, as
+// before. snd_mixstats counts those that did not.
+cvar_t		snd_precachenowait = {"snd_precachenowait", "1", CVAR_NONE};
+// seat-shared: snd_mixstats: the precaches that skipped the join (snd_precachenowait) since the last reset
+static int		snd_precachenowaits;
+// seat-shared: (the same) ... of them those made while a mix was on the pool (a wait they spared)
+static int		snd_precachenowaitsposted;
 typedef struct
 {
 	int		kind;		// SND_DEFER_*
@@ -51,8 +60,15 @@ typedef struct
 	int		minlead;	// sample pairs painted ahead of the device at a paint's start, the least (-1: none yet)
 	int		lefttopool;	// S_Update paints left to the pool's mix (snd_mixasync_lead)
 	int		lastkicks;	// kicks at the last S_Update (a mix ran on the pool since: the pool works)
+	// (deepquest4) the worst of them: one mix's time, one join's wait, and a posted mix's time in the pool's queue
+	// before it started (summed and the worst; posttime: when the last one was posted)
+	double		jobmax;
+	double		waitmax;
+	double		queuems;
+	double		queuemax;
+	double		posttime;
 } sndmixstats_t;
-static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0};
+static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0};
 // QVR: snd_mixstats: the joins that found a mix posted, by where (S_MixJoin's __FILE__ and __LINE__)
 typedef struct
 {

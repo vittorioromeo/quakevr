@@ -130,4 +130,13 @@ private:
 // Two values the same: as numbers when both are ("1" and "1.0"), else as text.
 [[nodiscard]] bool same(const char* a, const char* b);
 
+// Every preset's write (this file's and vr_gfxpresets.cpp's): Cvar_SetQuick, and for the settings the per-map rules
+// read (questdefaults: vr_render_scale, vr_dynres_min) the value kept in its record cvar (vr_render_scale_preset,
+// vr_dynres_min_preset, saved), so a value the player set afterwards is told apart from the preset's (playerSet).
+void setByPreset(cvar_s* var, const char* value);
+// Restore My Settings' writes: the player's own values, so the record says "mine" (playerSet: true, whatever the value).
+void setAsPlayers(cvar_s* var, const char* value);
+// Whether `var` holds what the player chose: not the value a preset last wrote (none written: not its default).
+[[nodiscard]] bool playerSet(const cvar_s& var);
+
 } // namespace qvr::presetcore
