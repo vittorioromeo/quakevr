@@ -30102,3 +30102,17 @@ pattern above for each per-entity cache):
 - Unmasked by the cut (not fixed here): validate's SCNSUM "10 missing": checklist {test:} tags with no scenario file
   (fight48, split_shadow, vrtesthall, "vr_legs_test stops/dirs": checklist lines of 2026-12-06, the coordinator's file);
   mp_dm_axe's main weapon once LOST in a batch (its active dm bot; alone it passes: flaky).
+
+## cltags1206: every checklist {test:} tag has its scene again (branch agent/cltags1206, 2026-12-07)
+
+- After the 11 retired lines (ab32aabedd) 5 tags of blfix1206's "10 missing" were left: fight48 (3 lines), vrtesthall,
+  hubcold. New scenes (quakevr/scenarios): `fight48` (the Quest survey's fight: vrfiringrange, 48 grunts, ogres, knights
+  and scrags in six rows of eight, awake, god), `hubcold` (vrstart with its shipped collision cache: the console's
+  "shipped cache's ... missed" line), `gun_grip_near` (loose guns and two armed grunts on vrtesthall, a shotgun in the
+  off hand: grip beside a gun or on it); the gun-grip line's tag vrtesthall -> gun_grip_near. Text unchanged.
+- Tests: scenario_check 6/6 shards PASS (466 files, 147 tags, 0 missing; every run 0 failed).
+- agrunt_39 ("tughand index: curled at least ..."; now it prints 0.75, trigger released): FAIL 3/3 here (origin/next
+  2669c94b79) and 3/3 in mp on origin/next 721c5982fd (4 passed, 1 failed each): deterministic on next, not chased.
+- checklist_tests_check.py still fails 22 lines, none a missing scene: the [New] lines above "# Session: Flat-screen"
+  count as that session's ("not a Flat-screen line"), one unknown tag `settings` (the coordinator's file).
+- BACKLOG section 1: mp_dm_axe flaky (loses its weapon once in a full batch, passes alone).
