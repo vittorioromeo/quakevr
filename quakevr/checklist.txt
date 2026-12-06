@@ -29,6 +29,8 @@ VR: kill an armed grunt so its gun falls on its body, then grip the gun: you get
 VR: with vr_knockdown_gun_level 1, kill an armed grunt next to a wall with body shots (not the head, no explosion): while its dead hand holds its gun, the gun stays out of the wall and floor and doesn't jump as it lands {tags:vr,enemies} {test:agrunt_deathgun}
 Flat-screen or VR: sprint and let go, also with vr_body_gait_duty_walk 0.5: one last step, then both feet stand, no marching in place {tags:vr,flatscreen} {test:vr_legs_test stops}
 Flat-screen or VR: Load E1M1 and look at the walls, the monsters' skins and your guns: they look exactly as before, mipmapped and sharp at a distance; Debug > Profiling and Memory, Texture Upload Way: Each Level then a map load shows the same {tags:vr,flatscreen,quest} {test:e1m1_fresh}
+Flat-screen: in third person stand flush against a wall and on a ladder, turn the camera all the way round: it stays at its distance unless something is really behind you {tags:flatscreen} {test:flat_tp_camera}
+Flat-screen: the binds reminder panel's mouse icons have no black box behind them {tags:flatscreen} {test:hub_start}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
