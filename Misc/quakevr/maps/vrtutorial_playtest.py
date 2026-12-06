@@ -23,6 +23,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 LOW = -144
 UP = 256
 R3_PLAT_Z = 156     # room 3's ladder block (vrtutorial_gen.py)
+R6_CRATE = (5408, 1216)   # room 6's keycard crate (vrtutorial_gen.py)
 
 OUT = []
 
@@ -309,8 +310,8 @@ def g4_swim():
     mark("swim", "start")
     # the Swimming Style panel on room 4a's north wall (tutpanels: a world menu panel, the map's third; it was a
     # SWIMMING button): its Swimming row clicked on its left half: Vanilla (the stick moves you where you look).
-    # (vr_worldui_point: the mock's pointer, as vr_worldui_panels_test's; its row form finds the row where the page
-    # lays it out: the old fixed spot, 0.4 down, landed on the page's name once the panel's layout changed: swimpanel.)
+    # (vr_worldui_point: the mock's pointer, as vr_worldui_panels_test's. Its row form finds the row wherever the page
+    # lays it out: a fixed spot, 0.4 down, missed once the page name grew, tutlayout's 0.55 then; swimpanel.)
     walk(3680, 936, 4, 200)
     c("vr_mock_turn_to 90")
     w(40)
@@ -384,7 +385,7 @@ def punch_crate(n):
 
 def g7_melee_key():
     mark("melee", "start")
-    walk(5180, 1344, 4, 200)   # 0.95 m west of the crate's middle (5216, 1344)
+    walk(R6_CRATE[0] - 36, R6_CRATE[1], 4, 200)   # 1.1 m west of the crate's middle
     c("vr_mock_turn_to 0")
     w(40)
     c("+grabmain", "vr_mock_fingers main 1 1", "vr_mock_button main grip 1")
@@ -623,6 +624,7 @@ END_PLAY = None
 
 def g11_throw():
     mark("throw", "start")
+    walk(3312, -200, 12, 200)           # south past the block (the yard's an L: tutlayout), by the rockets' table
     walk(2800, -262, 3, 300)            # at the rocks' table
     c("vr_mock_turn_to 270")
     w(100)
@@ -861,7 +863,7 @@ def respawn():
 
 def sl_key_after_death():
     mark("sl_key", "start")
-    walk(5180, 1344, 4, 200)
+    walk(R6_CRATE[0] - 36, R6_CRATE[1], 4, 200)
     c("vr_mock_turn_to 0")
     w(40)
     fist(True)

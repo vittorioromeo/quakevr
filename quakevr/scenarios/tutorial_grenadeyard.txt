@@ -1,0 +1,9 @@
+# tutorial_grenadeyard: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutlayout (ROUND26.md):
+# vrtutorial's lesson 10 courtyard (throwing, grenades), just out of the dark course: a block fills the yard's north-west,
+# the "LESSON 10" board on its face straight ahead (3188 248 -24); the way on is left (south), then right (west).
+title Tutorial lesson 10 yard: the wall that leads you left, then right
+map vrtutorial
+start 3420 256 -120 180
+god
+notarget
+hint Out of the dark course into the throwing yard: a wall straight ahead with the LESSON 10 board on it. Go left: the rockets' table and the GRENADES board at the end; then right along the south wall: the rocks' table, the barred button, the way out. Nothing in front of the tables to wander into.

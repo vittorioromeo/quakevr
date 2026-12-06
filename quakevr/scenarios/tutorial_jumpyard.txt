@@ -1,0 +1,9 @@
+# tutorial_jumpyard: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutlayout (ROUND26.md):
+# vrtutorial's lesson 3 courtyard (jumping and climbing), just inside its doorway: the yard is its old north half now,
+# the "LESSON 3" board on the north wall ahead and to the left (2560 892 120).
+title Tutorial lesson 3 yard: the board in view on entering
+map vrtutorial
+start 2264 704 24 0
+god
+notarget
+hint Just inside the jumping yard: the LESSON 3 board is ahead on the left, readable from here (flat screen too). The yard is narrow now (the barriers, the ladder and the high ledge straight ahead); the CLIMB board on the ladder block and the TOO HIGH board over the ledge are bigger, clear of the rungs and the lamps.
