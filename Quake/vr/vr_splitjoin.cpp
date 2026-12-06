@@ -724,6 +724,10 @@ void splitHitAt(const float x, const float y, int& row, int& choice)
 {
     row    = -1;
     choice = -1;
+    if (screen.showButtons) // (the Game rows hidden under the controller layout: none to hover or click, gemrev2)
+    {
+        return;
+    }
     for (int r = 0; r < rows(); r++)
     {
         if (splitLay.row[r].has(x, y))
