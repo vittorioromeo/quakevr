@@ -407,6 +407,7 @@ void init()
     initLieback();
     initSitup();
     initGaitTest();
+    initLeanTest();
     proneroll::init();
 }
 

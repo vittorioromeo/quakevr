@@ -49,8 +49,17 @@ inline constexpr Tunable vr_body_shoulderjoin_rise{"vr_body_shoulderjoin_rise", 
 inline constexpr Tunable vr_body_shoulderjoin_inset{"vr_body_shoulderjoin_inset", "0", tunableValue("0")};
 inline constexpr Tunable vr_body_shoulderjoin_follow{"vr_body_shoulderjoin_follow", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_body_shoulderjoin_standoff{"vr_body_shoulderjoin_standoff", "0.008", tunableValue("0.008")};
+inline constexpr Tunable vr_body_motion_lean{"vr_body_motion_lean", "6", tunableValue("6")};
+inline constexpr Tunable vr_body_motion_curve{"vr_body_motion_curve", "13", tunableValue("13")};
+inline constexpr Tunable vr_body_motion_accel{"vr_body_motion_accel", "8", tunableValue("8")};
+inline constexpr Tunable vr_body_motion_most{"vr_body_motion_most", "16", tunableValue("16")};
+inline constexpr Tunable vr_body_motion_spring{"vr_body_motion_spring", "9", tunableValue("9")};
+inline constexpr Tunable vr_body_motion_hip_sway{"vr_body_motion_hip_sway", "0.025", tunableValue("0.025")};
+inline constexpr Tunable vr_body_motion_hip_roll{"vr_body_motion_hip_roll", "5", tunableValue("5")};
+inline constexpr Tunable vr_body_motion_bob{"vr_body_motion_bob", "0.015", tunableValue("0.015")};
+inline constexpr Tunable vr_body_motion_knee{"vr_body_motion_knee", "0.04", tunableValue("0.04")};
 #else
-extern Tunable tunables[3451]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3460]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];
 inline constexpr Tunable& vr_box3d_player_push = tunables[25];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[26];
@@ -91,6 +100,15 @@ inline constexpr Tunable& vr_body_shoulderjoin_rise = tunables[3447];
 inline constexpr Tunable& vr_body_shoulderjoin_inset = tunables[3448];
 inline constexpr Tunable& vr_body_shoulderjoin_follow = tunables[3449];
 inline constexpr Tunable& vr_body_shoulderjoin_standoff = tunables[3450];
+inline constexpr Tunable& vr_body_motion_lean = tunables[3451];
+inline constexpr Tunable& vr_body_motion_curve = tunables[3452];
+inline constexpr Tunable& vr_body_motion_accel = tunables[3453];
+inline constexpr Tunable& vr_body_motion_most = tunables[3454];
+inline constexpr Tunable& vr_body_motion_spring = tunables[3455];
+inline constexpr Tunable& vr_body_motion_hip_sway = tunables[3456];
+inline constexpr Tunable& vr_body_motion_hip_roll = tunables[3457];
+inline constexpr Tunable& vr_body_motion_bob = tunables[3458];
+inline constexpr Tunable& vr_body_motion_knee = tunables[3459];
 #endif
 
 } // namespace qvr
