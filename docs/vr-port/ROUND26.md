@@ -29547,3 +29547,37 @@ reminder panel have a black background, I would prefer the bg to be transparent.
 - Tests: flattpwall 3/0; vr_flat_tp_test 13/0; vr_flattpbody_test 33/0; bindpanel_test 39/0; flatkeybind 31/0;
   flatpad_test 4/0; spectator_third_test 13/3 (its 3 fails: the main menu's preview beside the reminder box, "box )"
   empty: menu layout, not the camera; its camera checks pass).
+## splitshadow: splitscreen seats' map-light shadows each their own; flat upscaling without the warp copy (branch agent/splitshadow, 2026-12-07)
+
+The perf audit's 4.P1a and proposal P-B (`qvr-kit/review/perf_1207/audit_pc.md`).
+- **The bug** (vr_lighting.cpp): the map lights' shadow slots (`mapSlots`, their world depth cached in `staticAtlas`)
+  were one set for all seats, with one want/hold/fade each, and the passes' time step one `lastTime`: the first seat's
+  pass each frame got the frame's step, the others 0. A light only seat 2 wanted faded out (and was freed) in seat 1's
+  pass, then was taken again (its world depth drawn again) in seat 2's at fade 0: seat 2's map shadows never showed.
+  The dynamic lights' slots (`dlightSlots`) were shared the same way (seat 1's pass fading out what seat 2's faded in).
+- **Counters** (`lighting::mapSlotStats(seat)`, `resetMapSlotStats`: passes, slots freed, world depths drawn, the
+  last pass's wanted lights and how many at full strength), the new test's numbers, e1m1, seat 1 by the grunt room
+  (568 64), seat 2 far north (-272 2928), 144 draws each after 144 to settle:
+  before: seat 1 432 slots freed (3 a frame), 1 light wanted (the slots full of seat 2's); seat 2 432 world depths
+  drawn again, 3 lights wanted, 0 at full strength. After: both 0 freed, 0 drawn again, 4 lights wanted, 4 full.
+- **Fix**: `MapSlot::shade[seat]` (`MapShade`: wanted, held, fade, distFade): each seat chooses, holds and fades its
+  own lights with its own passes' time step (`lastTime[seat]`); a slot (and its cached world depth) is shared by the
+  seats that want its light and freed only when no seat in play wants it or still shows it (a seat out of play keeps
+  none). Budget: `vr_shadow_maplights` lights a seat, the slots that many times the seats in play (8192 cap; with
+  vr_shadow_atlas_grow at most the map's lights); when the cap cannot hold every light the seats could choose (4 seats
+  at the default 1024 faces: 8 slots) each seat chooses an even share. A pass draws the moving casters only of its own
+  seat's lights; the world shader's light entries read the current seat's fades. Dynamic lights: their slots one set a
+  seat (`seatDlightSlots`, `dlightSlotsNow()`). One seat: the same slots, choices and fades as before.
+- Memory: the static atlas grows with the seats in play (2 seats at the defaults: 8 slots, 6144 x 8192, 192 MB, was
+  96 MB; made again when a seat joins or leaves: the slots' world depth drawn again once).
+- **P-B** (gl_rmain.c R_WarpScaleView, vr_upscale.cpp): with vr_flat_upscale's FSR, NIS or bilinear and nothing
+  warping the view (no water warp, blood, colour blend, flat TAA) the upscaler reads the scene's own image (its MSAA
+  resolve with MSAA) instead of the warp pass's copy into `flatSource`. `vr_flat_upscale_direct` (Debug > Profiling and
+  Memory > Upscale the Scene Directly, default 1; 0 the copy, a check). `FlatResolveStats::direct` counts them.
+- Same images: one seat, before vs after the fix (flat at the grunt room, VR mock at the start): 0 pixels off, mean 0.
+  P-B, vr_flat_upscale_direct 0 vs 1 (two runs of the same fixed-frame script): FSR, NIS, bilinear, FSR with MSAA 4:
+  0 pixels off; FSR with TAA (the copy either way) 103 pixels, the TAA's run-to-run floor.
+- Tests: `vr_split_shadow_test` (Misc/quakevr/split_shadow_test.sh: 2 seats in e1m1's two rooms; each seat's passes
+  free no slot and draw no world depth again, its chosen lights all at full strength, the seats' lights differ; ends
+  `split_shadow_test: N passed, M failed`; before the fix 10/3, after 13/0). split_upscale_test.sh gains 2 seats FSR
+  without TAA (every upscale direct; with TAA none).
