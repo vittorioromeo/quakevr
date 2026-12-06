@@ -1,7 +1,6 @@
 // vr_humlook.cpp -- see vr_humlook.hpp.
 
 #include "vr_humlook.hpp"
-#include "vr_tracy.h" // TMP
 #include "q_types.h"
 
 #include "vr_agarmor.hpp"
