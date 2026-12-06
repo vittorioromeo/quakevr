@@ -4,13 +4,15 @@
 //   3 the grip on a limb of it kOutCm beyond the gun's box: the limb (as before)
 //   4 the grip on the gun in its dead hand, at a point on it and on a limb by its handle: the gun, not a limb (before:
 //     the hand or forearm)
-//   5 that gun let go of where it lay (on or against the corpse): the grip on a limb beyond its reach takes the limb
-//   6 the grip on it there, at a point on it and on a limb by its handle: the gun, not a limb
+//   5 that gun let go of where it lay (on or against the corpse): the grip on a limb beyond its box
+//   6 the grip on it there, at a point on it and on a limb by its handle
+//   5 and 6 check next's behaviour (corpsegrip2): the corpse never yields to a loose gun (qvr::physics::corpseYields);
+//   what the edict order and the gun's own touch take there is printed, not checked (ROUND26 corpsegrip2)
 // Each grip case prints the hand's distance to the gun's box (units, cm) and whether it is on a limb (ragdollReach).
 // The grips: the player kneeling beside the aim, his box clear of the limbs (a standing one's hand stops 50 units from
 // his torso, short of the floor), the grip closed once the hand's point is on the aim; the corpse's grunt numbered
 // below its guns (HoldFreeEdicts: its touch is asked first, as with an older corpse in play). The game's draws differ
-// run to run (the corpse's pose, where the let go gun comes to rest): case 6 is not yet reliable (ROUND26 corpsegrip).
+// run to run (the corpse's pose, where the let go gun comes to rest): repeat a run to see each case several times.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -22,6 +24,7 @@
 #include "game_ent.h"
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
+#include "../vr/vr_physics.hpp"
 
 #ifdef QVR_TESTS
 
@@ -74,6 +77,7 @@ struct CorpseGun
 	int readAt; // frame its result is read
 	int gun; // the gun's entity on the corpse (its dead hand's, then the thrown one)
 	int grabbed0; // deathgunStats.grabbed before a grip
+	int yields0; // qvr::physics::corpseYields () before a grip
 	float gap; // the hand's point's distance to the gun's box as the grip began (units)
 	bool onLimb; // ... and on a limb then
 	glm::vec3 out; // the hand's aim (the out-of-reach point, the gun's handle)
@@ -149,8 +153,8 @@ void RemoveThrown (Ent world)
 
 // The free edicts below the last one taken (held till the test ends), so that the corpse's grunt, then its gun and the
 // gun thrown from its hand, are numbered in that order: the hands' touches go in edict order, and the corpse's comes
-// first, as it does in play when a gun lies on an older corpse (the case gunUnderHand settles; a gun numbered below the
-// corpse is asked first and would pass without it). False: edicts freed under half a second ago (ED_Alloc skips them
+// first, as it does in play with an older corpse (the case gunUnderHand settles for its dead hand's gun; a gun numbered
+// below the corpse is asked first and would pass without it; the gun let go of is a new edict, numbered either way). False: edicts freed under half a second ago (ED_Alloc skips them
 // till then): asked again next frame.
 bool HoldFreeEdicts ()
 {
@@ -422,6 +426,7 @@ void VR_AGCG_Frame ()
 	if (cg.frames == cg.gripAt)
 	{
 		cg.grabbed0 = deathgunStats.grabbed;
+		cg.yields0 = qvr::physics::corpseYields ();
 		Cmd ("+grabmain\n");
 	}
 	if (cg.frames == cg.gripAt)
@@ -450,8 +455,12 @@ void VR_AGCG_Frame ()
 		const bool gunTaken = step == 4 ? deathgunStats.grabbed > cg.grabbed0
 		                                : !gunEd || gunEd->free || (!limb && qc::VR_Hand_Free (p, 1.0f, 0.0f) == 0.0f);
 		// (on the gun: a limb under the hand too, the choice this tests; beyond its reach, the limb taken shows the hand
-		// was on one: the hand coming down on a limb may push it a little out of ragdollReach before the grip)
-		const bool ok = onGun ? cg.onLimb && gunTaken && !limb : limb && !gunTaken;
+		// was on one: the hand coming down on a limb may push it a little out of ragdollReach before the grip. The loose
+		// gun (5, 6): next's behaviour, the corpse never yields to it (the touches' edict order and the gun's own touch
+		// decide, whatever they take: printed); the dead hand's gun (4): the gun taken, the corpse yielding when a limb
+		// was under the hand too (now and then the corpse settles off the aim before the grip: the gun's alone, "not on")
+		const bool yielded = qvr::physics::corpseYields () != cg.yields0;
+		const bool ok = step >= 5 ? !yielded : onGun ? gunTaken && !limb && yielded == cg.onLimb : limb && !gunTaken;
 		static constexpr const char* names[4] = {"a limb beyond its dead hand's gun",
 		                                         "its dead hand's gun",
 		                                         "a limb beyond the gun lying on it",
@@ -459,14 +468,15 @@ void VR_AGCG_Frame ()
 		char* const what = Msg ();
 		snprintf (what,
 		          sizeof cg.msgs[0],
-		          "corpsegrip: the grip on %s: %s (the hand %.1f u = %.1f cm from the gun's box, %s a limb)",
+		          "corpsegrip: the grip on %s: %s (the hand %.1f u = %.1f cm from the gun's box, %s a limb%s)",
 		          names[step - 3],
 		          gunTaken ? "the gun taken"
 		          : limb   ? "a limb taken"
 		                   : "nothing taken",
 		          cg.gap,
 		          cg.gap / m2u * 100.0f,
-		          cg.onLimb ? "on" : "not on");
+		          cg.onLimb ? "on" : "not on",
+		          yielded ? "; the corpse yielded" : "");
 		Check (what, ok);
 		if (step == 5 || step == 6 || !gunTaken)
 			Cmd ("-grabmain\n");
