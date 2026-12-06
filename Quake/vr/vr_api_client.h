@@ -264,6 +264,7 @@ extern "C"
                                           // view's middle (vr_worldui.cpp; 1: eaten)
     int VR_WorldUiCapture(int key); // Key_Event in the game, a key going down: a map's keys panel's row waiting for a
                                     // key takes it (vr_worldui.cpp, tutbinds; 1: eaten, the game never sees it)
+    int VR_WorldUiWaiting(void);    // 1: such a row waits for a key (Key_Event: no "is unbound" for the key it takes)
     int VR_ClientOnlyClass(const char* classname); // ED_LoadFromFile: a map entity only the client reads
                                                    // (func_vr_worldui): freed quietly, no spawn function
     int VR_HumStudioAttack(

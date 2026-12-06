@@ -255,15 +255,18 @@ ShoulderUnder shoulderUnders[shoulderUnderCount]; // seat-shared: a body's own e
 
 void noteUnder(const entity_t* body, unsigned under)
 {
-    ShoulderUnder* slot = nullptr;
-    for (ShoulderUnder& u : shoulderUnders)
+    ShoulderUnder* slot   = nullptr;
+    ShoulderUnder* oldest = &shoulderUnders[0];
+    for (ShoulderUnder& u : shoulderUnders) // (gemrev3 3.1: one scan, was two)
     {
-        slot = u.body == body ? &u : slot;
+        if (u.body == body)
+        {
+            slot = &u;
+            break;
+        }
+        oldest = u.frame < oldest->frame ? &u : oldest;
     }
-    for (ShoulderUnder& u : shoulderUnders)
-    {
-        slot = slot && slot->body == body ? slot : !slot || u.frame < slot->frame ? &u : slot;
-    }
+    slot        = slot ? slot : oldest;
     slot->body  = body;
     slot->frame = host_framecount;
     slot->under = under;
@@ -855,15 +858,18 @@ int shoulderBonePoses(const entity_t* e, const float** matrices)
     {
         return shoulderjoin::bones(body->model, nullptr, 0, nullptr);
     }
-    ShoulderSlot* slot = nullptr;
-    for (ShoulderSlot& s : shoulderSlots)
+    ShoulderSlot* slot   = nullptr;
+    ShoulderSlot* oldest = &shoulderSlots[0];
+    for (ShoulderSlot& s : shoulderSlots) // (gemrev3 3.1: one scan, was two)
     {
-        slot = s.e == e ? &s : slot;
+        if (s.e == e)
+        {
+            slot = &s;
+            break;
+        }
+        oldest = s.frame < oldest->frame ? &s : oldest;
     }
-    for (ShoulderSlot& s : shoulderSlots)
-    {
-        slot = slot && slot->e == e ? slot : !slot || s.frame < slot->frame ? &s : slot;
-    }
+    slot        = slot ? slot : oldest;
     slot->e     = e;
     slot->frame = host_framecount;
     *matrices   = slot->bones;

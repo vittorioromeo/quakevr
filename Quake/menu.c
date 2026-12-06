@@ -5389,7 +5389,9 @@ void M_FindKeysForCommand (const char *command, int *threekeys)
 	Key_GetKeysForCommand (command, threekeys, 3, keysmenu.devicemask);
 }
 
-void M_UnbindCommand (const char *command)
+// QVR (gemrev3 1.1): only the keys of `devicemask`'s devices (was every key: a Keys menu bind or delete on the keyboard
+// page also wiped the command's gamepad/VR keys, and the reverse)
+void M_UnbindCommand (const char *command, int devicemask)
 {
 	int		j;
 	char	*b;
@@ -5398,6 +5400,8 @@ void M_UnbindCommand (const char *command)
 	{
 		b = Key_Seat ()->bindings[j]; // QVR: the seat's bindings (splitscreen)
 		if (!b)
+			continue;
+		if (!(Key_GetDeviceMaskForKeynum (j) & devicemask)) // QVR (gemrev3 1.1)
 			continue;
 		if (!strcmp (b, command) )
 			Key_SetBinding (j, NULL);
@@ -5416,7 +5420,7 @@ qboolean M_BindCommandKey (const char *command, int key, int devicemask)
 		return false;
 	Key_GetKeysForCommand (command, keys, 3, (keydevicemask_t) devicemask);
 	if (keys[2] != -1)
-		M_UnbindCommand (command);
+		M_UnbindCommand (command, devicemask); // QVR (gemrev3 1.1): was every device's keys
 	Key_SetBinding (key, command);
 	return true;
 }
@@ -5714,7 +5718,7 @@ void M_Keys_Key (int k)
 			VR_FlatKeySet (M_Keys_FlatIndex (&keysmenu.filtered_items[keysmenu.list.cursor]),
 						   M_Keys_FlatSlot (&keysmenu.filtered_items[keysmenu.list.cursor]), -1);
 		else
-			M_UnbindCommand (keysmenu.filtered_items[keysmenu.list.cursor].command);
+			M_UnbindCommand (keysmenu.filtered_items[keysmenu.list.cursor].command, keysmenu.devicemask); // QVR (gemrev3 1.1): the page's devices only
 		// QVR END
 		break;
 	}
