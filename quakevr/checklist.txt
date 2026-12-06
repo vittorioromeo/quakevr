@@ -35,6 +35,7 @@ Flat-screen or VR: third person (F10) or looking down, turn on the spot until th
 Flat-screen: in third person (or the chase camera), walk into a wall holding a long gun, then with empty hands: the gun and the hands come back round the side of the shoulder, out and down, never through it, and the elbows move smoothly with no snap. {tags:flatscreen,weapons} {test:flat_wall_settle}
 Flat-screen or VR: walk and fight through e1m1's grass with bodies falling into it; the grass bends round feet and bodies, lies crushed under them and springs back just as before, with no blocks of grass that stay bent or never bend. {tags:vr,flatscreen} {test:grass_ragdolls_e1m1}
 VR or flat: the first moment after starting a game and loading a map is smoother, with shadows from the first frame {tags:vr,flatscreen}
+Debug > Hit Detection: Check the Box Skips, fight a group, then Hit Detection: 'differed' stays 0 {tags:vr,flatscreen}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
