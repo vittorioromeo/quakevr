@@ -317,8 +317,8 @@ void applyStandaloneLevel(int level)
 
 void pickStandalone(int level); // (below: timed, pickUndo)
 
-// vr_standalone_preset [0 Quest 3 72 Hz | 1 Quest 3 90 Hz | 2 Quest 2 72 Hz | mine] (vr_quest_preset, its old name):
-// the Low preset, then the Standalone rows.
+// vr_standalone_preset [0 Quest 3 72 Hz | 1 Quest 3 90 Hz | 2 Quest 2 72 Hz | mine | save] (vr_quest_preset, its old
+// name): the Low preset, then the Standalone rows.
 void standalonePresetCmd()
 {
     const char* const cmd = Cmd_Argv(0);
@@ -331,6 +331,13 @@ void standalonePresetCmd()
         }
         migrateQuestMine();
         standaloneKind.printStatus();
+        return;
+    }
+    if (!q_strcasecmp(Cmd_Argv(1), "save")) // (questdefaults: its rows now kept as "mine", what it sets back)
+    {
+        migrateQuestMine();
+        standaloneKind.saveMine();
+        Con_Printf("%s: the Standalone rows' values kept (\"mine\" sets them back)\n", cmd);
         return;
     }
     if (!q_strcasecmp(Cmd_Argv(1), "mine"))
@@ -398,7 +405,7 @@ void holdQuestMusts(const char* who)
             continue;
         }
         Con_Printf("%s: %s %s -> %s: %s (vr_quest_guard 0 keeps it)\n", who, m.var->name, m.var->string, m.value, m.why);
-        Cvar_SetQuick(m.var, m.value);
+        presetcore::setByPreset(m.var, m.value);
     }
 }
 
@@ -448,7 +455,7 @@ void keepQuestBudget(int level)
         const char* const value = standaloneKind.target(row, level);
         if (!inPresetRows(row.var) && !presetcore::same(row.var->string, value))
         {
-            Cvar_SetQuick(row.var, value);
+            presetcore::setByPreset(row.var, value);
             set++;
         }
     }
@@ -528,11 +535,11 @@ void revertPick(float medianMs)
     int i = 0;
     for (const presetcore::Row& row : presetRows)
     {
-        Cvar_SetQuick(row.var, pickUndo.values[static_cast<za::SizeT>(i++)].cStr());
+        presetcore::setByPreset(row.var, pickUndo.values[static_cast<za::SizeT>(i++)].cStr());
     }
     for (const presetcore::Row& row : standaloneRows)
     {
-        Cvar_SetQuick(row.var, pickUndo.values[static_cast<za::SizeT>(i++)].cStr());
+        presetcore::setByPreset(row.var, pickUndo.values[static_cast<za::SizeT>(i++)].cStr());
     }
     Con_Printf("graphics preset: put back as before the pick: frames took %.0f ms (under %g fps, vr_preset_revert_fps)\n",
                static_cast<double>(medianMs),
@@ -653,7 +660,7 @@ void onPresetCvar(cvar_t* var)
     {
         apply(level);
     }
-    Cvar_SetQuick(var, "-1");
+    presetcore::setByPreset(var, "-1");
 }
 
 void saveCmd()
@@ -925,7 +932,7 @@ int lightenFor(const char* renderer)
     {
         if (var->default_string && !ZA_STRCMP(var->string, var->default_string) && ZA_STRCMP(var->string, value))
         {
-            Cvar_SetQuick(var, value);
+            presetcore::setByPreset(var, value);
             changed++;
         }
     };
@@ -1001,8 +1008,8 @@ void igpuTestCmd()
         }
     };
     each([&](cvar_s* var) { kept.pushBack(za::String{var->string}); });
-    each([](cvar_s* var) { Cvar_SetQuick(var, var->default_string ? var->default_string : "0"); });
-    Cvar_SetQuick(&vr_shadow_dlights, "5"); // (the player's: kept)
+    each([](cvar_s* var) { presetcore::setByPreset(var, var->default_string ? var->default_string : "0"); });
+    presetcore::setByPreset(&vr_shadow_dlights, "5"); // (the player's: kept)
     const int  none    = lightenFor("NVIDIA GeForce RTX 4090/PCIe/SSE2");
     const int  some    = lightenFor("AMD Radeon(TM) 890M Graphics");
     const bool check[] = {none == 0,
@@ -1025,7 +1032,7 @@ void igpuTestCmd()
         }
     }
     za::SizeT i = 0;
-    each([&](cvar_s* var) { Cvar_SetQuick(var, kept[i++].cStr()); });
+    each([&](cvar_s* var) { presetcore::setByPreset(var, kept[i++].cStr()); });
     Con_Printf("vr_igpu_test: the 890M's pick set %d settings\n", some);
     testkit::verdict("vr_igpu_test", passed, failed);
 }

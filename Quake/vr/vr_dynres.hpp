@@ -51,4 +51,27 @@ void gpuFrame(unsigned long long serial, double eyesMs);
 // spike, then 0.
 void testLoad(int eye, unsigned fbo, int width, int height);
 
+// The per-map rules (questdefaults, his call 2026-12-07 on deepquest P8; the Quest's values, none on a PC): the hub
+// (vrstart) lowers the floor to vr_dynres_min_hub, Arcane Dimensions' maps cap Render Scale at vr_render_scale_ad_max.
+// Worked out each frame from the map played (nothing written into the player's settings: the next map has its own).
+enum class MapRule
+{
+    None,
+    Hub,
+    ArcaneDimensions,
+};
+[[nodiscard]] MapRule ruleFor(const char* map, bool adCampaign);
+
+// What the rules give now (vr_dynres_test, vr_questdefaults_test): the rule, the floor outside fights, the ceiling.
+struct RuleState
+{
+    MapRule rule{MapRule::None};
+    float   floor{0.f}, ceiling{0.f};
+};
+[[nodiscard]] RuleState ruleState();
+
+// Registers vr_dynres_rules (Debug > Profiling: the map's rule, the floor and the ceiling now; with expected values, a
+// PASS/FAIL line for the tests: Misc/quakevr/questdefaults_test.sh). Client init.
+void init();
+
 } // namespace qvr::dynres

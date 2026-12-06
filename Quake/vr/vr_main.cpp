@@ -6,6 +6,7 @@
 #include "vr_crtheap.h"
 #include <stdio.h>
 #include "vr_hand.hpp"
+#include "vr_gadget.hpp"
 #include "vr_drips.hpp"
 #include "vr_playergore.hpp"
 #include "vr_playerhit.hpp"
@@ -2405,6 +2406,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"shadow atlases", lighting::prepareShadows}, // ~15 ms the first frame with shadows (deeppc2)
     {"gadget font", fontstyle::prepareGadget},    // 17-22 ms the hologram's first message (perf2)
     {"world fonts", fontstyle::prepareWorld},     // the first frame's boards and ammo screens (deeppc)
+    {"gadget pictures", gadget::preparePictures}, // the wrist screen's 57 grey pictures (deeppc3: 1.3 ms, first frame)
 };
 } // namespace
 
@@ -2640,6 +2642,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_cache_info", diskcache::info_f);            // the derived-data cache (vr_diskcache.cpp)
     Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f); // the GL programs' packs removed (vr_diskcache.cpp)
     Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);   // tests: damaged packs rebuilt (vr_diskcache.cpp)
+    Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f);  // the packed products removed (vr_diskpack.cpp)
+    Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);        // tests: the packs' layer (vr_diskpack.cpp)
     warmup::registerCommands();
     hitreact::registerCommands();
     headaim::registerCommands();
@@ -2789,6 +2793,7 @@ extern "C" void VR_Init()
     pushfloat::init(); // vr_push_float_test (vr_pushfloat_test.cpp)
     handreach::init(); // vr_hand_reach_test (vr_handreach_test.cpp)
     ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
+    dynres::init();    // vr_dynres_rules (the per-map rules: questdefaults)
     ambmoss::init();
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();

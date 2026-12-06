@@ -28605,3 +28605,126 @@ His decision: make single-pass work and the default if it is a gain. Full write-
   blood without the post-process fallback (S4).
 - Tests: stereo_single_es_test 9/0 (with vr_multiview_check 108/0); the headset A/B is the Quest check (no gles_render run:
   the ES path's default is unchanged).
+## Quest defaults: torch flicker and lightmap at 36 Hz, per-map scale, no shafts on Quest, sun-volume clip (branch agent/questdefaults, 2026-12-07)
+
+His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2. flickering at 36hz is acceptable",
+"5. Yes", "6. Disable light shaft on quest", "7. Please do it".
+- **Torch flicker and dynamic lightmap at 36 Hz** (Quest): `vr_torch_flicker_rate` (Quest 36, PC 0 = every frame) steps
+  the torches' flicker clock (brightness, reach, sway) at 1/rate s; `vr_gl_world_dlmap_rate` (Quest 36, PC 0) builds the
+  lightmap's dynamic light at most at each new step of the same clock, held between while the same number of lights
+  shine (a light coming on or going out builds at once). `vr_gl_world_dlmap_reuse 1`: a frame with exactly the same
+  lights, lit doors and settings is never built again (exact). `vr_gl_world_dlmap_info` now prints built / reused /
+  held frames, the builds' ms and why each build happened (the hub: light 0, a small hand/sign light, changes every
+  frame, so exact reuse alone never fires there). Hub on PC (`vr_gl_pc_forms 15; vr_standalone_preset 0`, 600 frames,
+  2 interleaved passes): 0.181/0.187 ms a frame at rate 0 -> 0.114/0.100 at 36 (300 built, 300 held). Torches still
+  flicker: frames 38 apart at rate 36 differ on 25.7% of pixels (mean 1.39).
+- **Per-map Quest values**: `vr_dynres_min_hub` (Quest 0.55, PC 0): the hub's floor when below vr_dynres_min;
+  `vr_render_scale_ad_max` (Quest 0.9, PC 0): Render Scale cap in Arcane Dimensions' campaign. Worked out each frame
+  from the map (vr_dynres.cpp MapRule), never written into the player's cvars; the next map has its own. Rows in Scaling
+  (advanced, standalone only); `vr_dynres_rules [rule floor ceiling]` (Debug > Profiling) prints them. The player's own
+  value wins: the rules apply only while vr_dynres_min / vr_render_scale hold what a preset last wrote (every preset
+  write goes through `presetcore::setByPreset`, which records it in `vr_dynres_min_preset` / `vr_render_scale_preset`)
+  or, never written, their default. Full release suite on the branch (a56055132): 47 passed, 0 failed. Restore My
+  Settings (`vr_standalone_preset mine`, My Settings) writes through `presetcore::setAsPlayers`: the record becomes
+  "mine", so the restored values count as the player's (a saved floor 0.7 stays 0.7 in the hub); `vr_standalone_preset
+  save` (Debug menu) keeps the Standalone rows' current values as what "mine" sets back. questdefaults_test 12/0.
+- **No light shafts on the Quest**: `ambshafts::allowed()` false on Android and `-fakeandroid`: level 0 whatever
+  vr_amb_shafts holds (no preset sets it); its row greyed "Not on the Quest". Motes untouched (their own row).
+- **Sun volume march clipped** (`vr_amb_shafts_clip`, default 1; 0 the old march): the march spans only the box of the
+  lit cells (plus the filter's half cell) at the old sample spacing (fewer samples on a shorter span). Measured (RTX
+  4090 mock, shafts High, GPU timers every frame, A B A B 300-frame windows, "amb sun volume" both eyes): e1m5 0.16 /
+  0.08, e1m6 0.18, ad_tears 0.06 / 0.20, vrfiringrange 0.24 / 0.04: the same with 0 and 1 (within 0.01). The lit box is
+  58% / 10% / 49% / 99.7% of the volume, and the view's rays cross it end to end: the open-sky haze counts as light. The
+  cost is the lit samples (march 32 -> 4 steps takes it to ~0). Look: ad_tears pairs differ by mean 0.35-1.4 / 255
+  (dither and sample offsets), no visible change. Real gains need empty-space skipping inside the box (bricks) or a
+  half-resolution march (proposals in review/perf_1207/questdefaults.md).
+- **Files**: vr_emissive.cpp, vr_dlightmap.cpp, vr_dynres.cpp/.hpp, vr_amb_shafts.cpp/.hpp, vr_amb_sunvol.cpp/.hpp,
+  gl_shaders.h (amb_sunvol), vr_cvars.inc, vr_tunables.inc, menus.
+- **Tests**: `Misc/quakevr/questdefaults_test.sh <agent>` ("questdefaults_test: N passed, M failed"): AD/hub/e1m1/hub
+  rules applied and reverted, PC defaults, shafts level 0 under -fakeandroid: 7/0. vr_amb_shafts_test e1m4 34/0,
+  darkflash_test 2/0. questdefaults_test is 10/0 since the player-value fix (a player floor 0.7 kept in the hub, Render Scale 1.0 in AD).
+## deepquest3: spatial audio's new voices spread over a few paints; the hit model's shapes already once a frame (branch agent/deepquest3, 2026-12-07)
+
+- **New voices spread (his P5 approval, 2026-12-07):** a burst of new sounds (a crowd waking) starts at most
+  `vr_snd_voice_starts` (16) new spatial voices a paint (a frame's mix, on the pool: selectVoices in vr_audio.cpp);
+  the rest are held, silent (VR_SndOwns), and started from their start at the next paints, the longest held first, none
+  held more than two paints. A sound already voiced, one Quake painted before, a static, or a restart on a voiced
+  channel is never held. 0: all at once, as before. `vr_snd_voice_starts_stats [reset]` counts paints, starts, holds.
+  PC fight48 with sound (-Sound, fast mode): at most 15-17 new voices in one paint, so 16 holds none there; budget 4:
+  31 held, at most 9 started in one paint (4 + those held two), all started; game state hash equal (sound only).
+  Not yet measured on the headset (budget): whether it removes the Quest's 15.4 ms x5 `sound` frames is open. Those
+  frames (round 1 fly4) are S_MixJoin waiting for the pool's mix in 50 ms frames, with no sound loads; a voice's start
+  itself is cheap (Mixer::start: two effect resets, nothing allocated), so the cost is the voices' mix, not first use.
+- **Hit model (brief item 1): no change.** The drawn shape (animsmooth::serverPoints) is already made once per entity a
+  frame (ShapeKey holds host_framecount): a split key (lerp vs place, re-placing a shape moved within the frame) counted
+  0 re-placements in the PC fight (4559 shapes, 432 frames), so it was dropped (kept as a stash in the tree). What is
+  left is one shape per traced monster a frame; cheaper would need a conservative box without the vertices (P4).
+- Relink armed arms, alias per-eye work, game code builtins (items 3-4): not reached; see the report.
+- Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 3".
+## deeppc3: brush movers' hulls on the job pool; the gadget's pictures in the load (branch agent/deeppc3, 2026-12-07)
+
+- **Report:** `qvr-kit/review/perf_1207/deeppc.md`, "Round 3" (the first spawn's model loading measured with Tracy, proposals).
+- **Mover hulls:** the map's first syncEntities collects its brush movers and makes their models' convex pieces on the
+  pool at once (vr_box3d_mesh.cpp prebuildMoverHulls, job site "box3d mover hulls"; vr_startup_times line "box3d: the
+  brush movers' pieces (made on the pool)"). Same pieces: `vr_debug_box3d 1` prints each model's pieces' hash;
+  ad_sepulcher with vr_jobs_parallel 1 and 0 identical. ad_sepulcher (shared machine): 30.6 -> 10.7 ms.
+- **Gadget pictures:** the wrist screen's 57 grey status-bar pictures made by the prewarm step "gadget pictures"
+  (vr_main.cpp prewarmSteps, gadget::preparePictures), not at the screen's first draw (1.3 ms of the first frame).
+- **Open:** the gate view's missing shadows in its first moments not found (notes in the report); md5 skins and draw
+  lists on disk and shipped light grids (his approval 2026-12-07) are the next round's.
+
+## diskcache: packed disk-cache products; the dequant and skin edges packed; vrropesdemo shipped (branch agent/diskcache, 2026-12-07)
+
+- **Report:** `qvr-kit/review/perf_1207/diskcache.md` (tables, proposals D1-D3); a line in `deeppc.md`.
+- **Packs** (`vr_diskpack.cpp`; CACHES.md "Packs"): `diskcache::readPacked` / `writePacked`: a product's records in
+  immutable segment files (`seg-<time>-<n>.qpk`, index hash and each record's data hash checked), opened once a session;
+  a load's new records written as one segment on the pool when it ends (`setInPlay`), past 32 MB and at shutdown
+  (`closePacks`); past 8 segments merged at a first read. A damaged segment is removed and its records made again; a
+  damaged record is a miss. The dequant moved there (its loose `.dqt` files read once and moved in); the skins' edge
+  texels (`VR_SkinEdgesModel`) cached as product `skinedges` (`vr_model_cache` 0/1/2, `edgeVersion`).
+- **Numbers** (e1m1, Quest preset, LTO, exclusive, medians of 3, warm): alias models 391.6 -> 297.0 ms, map load
+  1371.5 -> 1162.0 ms; skin edges 66 -> 2.3 ms (new vr_startup_times line "their skin edges"); draw lists 50 -> 27.6.
+- **S1** (small skins' edge passes on the caller): measured slower or equal; not kept (the helpers' chunks are real work).
+- **S4:** `make_shipped_cache.py` makes vrropesdemo's too (7 files, 4.3 MB).
+- **Tests:** `vr_disk_pack_test` 16/0 (Debug > Startup, "Disk Pack Test"); mode 2 on a warm root: 336 + 320 checked
+  same, 0 differed; vr_program_cache_test 14/0; vr_model_slot_test 12/0. `vr_model_cache_clear` ("Clear Model Cache").
+- **Open:** md5 skins (102 ms warm) not cached yet (D1); the alias VBO itself not cached (its occlusion arrives async).
+
+## diskcache2: the packs' proof runs (release profile, fresh install, migration, read-only); D1 and D3 measured, not done (branch agent/diskcache, 2026-12-07)
+
+- **Release profile** on 197f1a190 (`run_test_suite.py round25 --profile full`, no --allow-flaky, clean; = origin/next
+  9b249ff3a + diskcache): 47 passed, 0 failed, 16.4 min, 4 lanes (next 3b40034dc: 47/0 the same way).
+- **Fresh install** (the agent base's whole `cache` folder moved aside): e1m1 plays; the packs made (one dequant, one
+  skinedges segment). The next run: 336 + 320 records read; with `vr_mdl_dequant_cache 2; vr_model_cache 2` 336 + 320
+  checked same, 0 differed.
+- **Migration** (a root with 316 loose `.dqt` files of next's, the kit's qbase cache): 334 read from them, checked same
+  (0 differed); 313 moved into one segment, 3 (not e1m1's) left loose. The next run: 336 from the pack, same.
+- **Read-only root** (each folder denied add-file/add-folder/delete-child, each file read-only): empty, e1m1 plays with
+  every record a miss, nothing written, no error; warm, 336 + 320 read and checked same, nothing written or rejected.
+  (A deny ACE on a file stops reading it too: icacls adds SYNCHRONIZE; the first try's "0 files" was that, not the game.)
+- **D1, md5 skins: measured, not done.** New vr_startup_times lines under "md5: skins and normal maps": e1m1, Quest
+  preset, Release, medians of 3: images read and decoded 35.9 ms (94 lookups, 28 found), prepared and uploaded 45.6
+  ms (28); the body's 33 textures inside that (a temporary split): alpha scan + picmip 4.4, level 0 upload 4.5, CPU mips
+  made and uploaded 15.1. A cached prepared chain is 5.6 MB a 1024^2 skin (157 MB for the 28): the packs read
+  dequant's 9 MB in 5.5-6 ms (~1.6 GB/s with the hash), so the read alone (~60-100 ms warm, more from a cold disk), the
+  TGA's content hash (84 MB) and the uploads it still needs cost as much as or more than the ~80 ms it would replace.
+  Not a clear gain: left out. Cheaper same-result leads: the CPU mip chain on the pool (row bands, same bytes).
+- **D3** ("their skins", 320 .mdl skins): the same trade at 4x the source's size (8-bit in memory -> RGBA mips read
+  back); not same-result-small; not done.
+- Android `build_native.sh` built (libquakevr.so).
+## deepquest4: the voice-start cap measured on the Quest and set off; the mix's stats; the Tracy build fixed (branch agent/deepquest3, 2026-12-07)
+
+- **vr_snd_voice_starts default 0 (off)**, now a cvar (not saved; it was a tunable, a constant in release builds, so
+  the APK could not A/B it): Debug > Threads, "New Spatial Voices a Paint" and "Spatial Voice Start Stats". Quest
+  fight48, six wakes in one launch (0/16/8 twice): the paints cost 4.9-5.8 ms on the pool whatever the cap (~155 us
+  of pool wall time per voice per 1000 samples; 32 voices x 2048 samples ~10 ms); at 16 nothing was ever held, at 8
+  4-5 voices waited 23 ms and the worst paint was no cheaper. The cost is the voices playing, not their starts.
+- **Stats**: `vr_snd_voice_starts_stats` also prints the longest held, the paints' time, the worst paint's voices and
+  samples, a voice's cost and the paints made on the main thread; `snd_mixstats` the worst mix, the worst join's wait
+  and the mix's time in the pool's queue (vr/iw/snd_dma_mixjob.c, mixstate.c, mixstats.c).
+- **Finding**: no fight paint ran on the main thread; the frame's `sound` joins waited 0.03-0.05 ms on average; the
+  4-8 ms waits were S_PrecacheSoundPinned joining the mix as monsters spawned mid-game (proposal P10 in the report).
+- **Tracy build**: Misc/quakevr/build_tracy.ps1 threw on CMake's deprecation warning (PowerShell 5.1 'Stop' on a
+  native command's stderr); the native call now runs under Continue and its exit code decides.
+- Tests: vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_wrap_test 5/0 with the cap 16 and 0 (PC, -Sound).
+- Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 4" (Tracy's fight zones, P9 written up, P10, P11).

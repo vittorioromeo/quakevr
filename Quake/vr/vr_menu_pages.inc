@@ -1692,6 +1692,7 @@ void resetHandMoves()
         row(opt::vr_beam_arcs_spread),      row(opt::vr_beam_arcs_width),
         row(opt::vr_torch_lights),          row(opt::vr_torch_light_scale),
         row(opt::vr_torch_light_shadows),   row(opt::vr_weapon_screen_light),
+        row(opt::vr_torch_flicker_rate),
     };
 }
 
