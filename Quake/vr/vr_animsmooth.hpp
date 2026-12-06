@@ -56,6 +56,13 @@ struct ServerLerp
 // (no spline nor rebuild now, not a Quake .mdl, a pose out of range): `out` untouched. `verts` given: only those n
 // vertices (the .mdl's order), the same values bit for bit (hitmodel::drawnVertexPoints: 3 anchors, not the whole body).
 bool serverPoints(struct qmodel_s* model, const ServerLerp& lerp, glm::vec3* out, int n, const int* verts = nullptr);
+// (hitbox9) A box sure to hold every vertex serverPoints makes at that lerp (byte units, as its points), from the bones'
+// rows and the poses' boxes alone, not the vertices: the poses' boxes blended by the spline's weights (interval
+// arithmetic: a negative weight takes the other side), plus the swing's rows over each bone's range of rest places times
+// the most swing share (or none), its hull with the rebuild's rows over each bone's range of rebuild places (the mix's
+// share 0..1). True: serverPoints would return true too, and its rows are kept: the next serverPoints of this lerp (all
+// its vertices) makes only the vertices. False: no box (serverPoints would draw Quake's blend, or a share past 0..1).
+bool serverBox(struct qmodel_s* model, const ServerLerp& lerp, glm::vec3& lo, glm::vec3& hi);
 
 // vr_drawnlerp_watch: `e`'s shader inputs kept from each frame's first draw of it (VR_AnimSmooth: its poses, weights,
 // rows, a kick's), null none; capturedPoints replays that draw on the CPU for its vertices `verts` (byte units, as

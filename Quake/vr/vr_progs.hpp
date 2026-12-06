@@ -97,6 +97,7 @@ struct Bindings
     func_t gibTouch{
         0}; // QC VR_Gib_Touch: a loose gib's or head's (vr_physics.cpp's touch spares its calls that can do nothing, B13b)
     func_t RunRefusesEnt{0}; // QC VR_Run_RefusesEnt: a thing the run refuses (Melee Only) shows no loot beam (vr_server.cpp)
+    func_t LooseGunTakes{0}; // QC wpnthrow_hand_takes: a hand on a loose gun takes it now (vr_physics.cpp gunUnderHand)
     func_t ClipSizeOf{
         0}; // a weapon's own magazine size, by id and record (QC VR_ClipSizeOf: vr_server.cpp, the ammo screens' warnings)
     func_t AxeStick_Plate{

@@ -1205,6 +1205,47 @@ bool restsOnHand(int num, int player, int hand, float minUp)
     return false;
 }
 
+bool restsOnRagdoll(int num)
+{
+    if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()))
+    {
+        return false;
+    }
+    const Slot& s = world->slots[static_cast<za::SizeT>(num)];
+    if (s.kind != Kind::Prop || !b3Body_IsValid(s.body))
+    {
+        return false;
+    }
+    za::Array<b3ContactData, 16> contacts{};
+    const int count = b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size()));
+    for (int i = 0; i < count; i++)
+    {
+        const b3ContactData& c     = contacts[static_cast<za::SizeT>(i)];
+        const bool           isA   = B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), s.body);
+        const b3ShapeId      other = isA ? c.shapeIdB : c.shapeIdA;
+        if (!isRagdoll(numOf(other)))
+        {
+            continue;
+        }
+        for (int m = 0; m < c.manifoldCount; m++)
+        {
+            // (The manifold's normal points from A to B: here from the limb up into the prop.)
+            const float up = isA ? -c.manifolds[m].normal.z : c.manifolds[m].normal.z;
+            if (c.manifolds[m].pointCount > 0 && up > restOnHandUp)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+float weaponSurfaceGap(int num, const glm::vec3& at)
+{
+    edict_t* const e = num > 0 && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
+    return e && !e->free ? held::surfaceDistance(e, at) : -1.f;
+}
+
 namespace
 {
 // The level's solids for a held thing (the world and its brush entities), and a box's corners turned (metres, from

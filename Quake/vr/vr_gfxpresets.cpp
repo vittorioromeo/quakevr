@@ -239,6 +239,9 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_blood_near_mult,             {"0.3",    "0.3",    "0.3"}},
     // Grass off on Quest standalone to preserve mobile GPU headroom
     {&vr_grass,                       {"0",      "0",      "0"}},
+    // questvox (his approval 2026-12-07, deepquest P11): 24 spatial voices, not 32 (the Quest's default too): the mix's
+    // cost is the voices playing; the quietest and farthest of a crowd are panned as ever
+    {&vr_snd_voices,                  {"24",     "24",     "24"}},
 };
 // clang-format on
 

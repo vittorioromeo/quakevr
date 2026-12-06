@@ -300,6 +300,13 @@ bool contactPoint(int num, glm::vec3& point);
 // into it the contact's normal must point (-2: any contact, a thing leaning against the hand: vr_physics.cpp onWeapon).
 inline constexpr float restOnHandUp = 0.3f; // (restsOnHand's lying on it: the contact's normal this steep)
 [[nodiscard]] bool     restsOnHand(int num, int player, int hand, float minUp = restOnHandUp);
+// loosegun: whether the loose prop `num` lies on a ragdoll's limb (a corpse's): a contact with one holding it up (its
+// normal at least restOnHandUp up into it). (A gun let go of on a corpse: vr_physics.cpp lyingWeapon, whose floor trace
+// doesn't see the limbs.)
+[[nodiscard]] bool restsOnRagdoll(int num);
+// Tests (loosegun, vr_agrunt_test 280): how far (units) world point `at` is from edict `num`'s drawn surface (its model
+// as drawn: held::surfaceDistance, what the fist's touch measures). -1: none.
+[[nodiscard]] float weaponSurfaceGap(int num, const glm::vec3& at);
 // Units hand `hand` ([0] off, [1] main) of client `player` is held back from where it is tracked, pressed into a prop
 // with nowhere to go (vr_box3d_press_back): its bodies are there, and the view draws it there (0 without Box3D's world).
 [[nodiscard]] glm::vec3 pressOffset(int player, int hand);

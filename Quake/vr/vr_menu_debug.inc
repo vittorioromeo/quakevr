@@ -1245,6 +1245,7 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_eye_direct),
         row(opt::vr_xr_eye_array),
         row(opt::vr_xr_eye_array_depth_fov),
+        row(opt::vr_xr_foveation_bits_log),
         command("Single-Pass Stereo Info", "vr_stereo_single_info")
             .help("vr_stereo_single_info: whether the driver can, the frames drawn in a single pass since the last time "
                   "(and why not), the shaders made for it, in the console."),
@@ -1298,6 +1299,10 @@ za::Vector<Item> pageDebugProfiling()
         command("Textures Decoded Ahead Info", "vr_image_prefetch_info")
             .help("vr_image_prefetch_info: the images the last loads read ahead, how many the loads took (and decoded "
                   "themselves: no worker had come to them), how many they didn't ask for (console)."),
+        row(opt::vr_tex_mips_jobs),
+        command("Texture Mips Info", "vr_tex_mips_info")
+            .help("vr_tex_mips_info: the textures whose mip levels were made by bands since the start (levels, bands), and "
+                  "with Compare how many levels matched the old way and how many differed (none expected; console)."),
         header("Particles' Fill"),
         toggle("Skip Hidden Particles", vr_particle_saturate)
             .help("vr_particle_saturate: in dense effects the particles are composited in reverse order into a layer of "
@@ -2101,7 +2106,7 @@ za::Vector<Item> pageDebugReports()
         command("Hit Detection", "vr_hitmodel_stats")
             .help("vr_hitmodel_stats: precise hit detection's tests so far (hits, shots through a box beside the model) and their cost."),
         command("Hit Detection: Check the Box Skips", "vr_hitmodel_boxcheck 1")
-            .help("vr_hitmodel_boxcheck 1: each model test a drawn body's box skips is also run the whole way; Hit Detection then says how many answered differently (never, if sound). 0 skips (the default), 2 never skips."),
+            .help("vr_hitmodel_boxcheck 1: each model test a drawn body's box skips is also run the whole way; Hit Detection then says how many answered differently (never, if sound), and how many of a skipped body's vertices fell outside its sure box (never). 0 skips (the default), 2 never skips, 3 skips without the sure box (the timing before)."),
         command("Wounds", "vr_wounds_info").help("vr_wounds_info: the wound masks in use."),
         command("Flesh Dents", "vr_gore_dents_info")
             .help("vr_gore_dents_info: the bodies with flesh dents, their dents, the cost of placing them."),

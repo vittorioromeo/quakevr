@@ -918,7 +918,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		glDepthFunc (gl_clipcontrol_able ? GL_LESS : GL_GREATER);
 	}
 	VR_TemporalMotionWrites (!translucent && !aliasdepth && !aliasxray && !(dbglrz & 32)); // QVR: the opaque ones write their motion vectors (vr/vr_temporal.cpp)
-	if (!translucent && !aliasdepth && !aliasxray && !alphatest && !showtris && !gl_multiview_draw && !(dbglrz & 16) && VR_AliasDepthPrepass (ibuf.ent))
+	if (!translucent && !aliasdepth && !aliasxray && !alphatest && !showtris && !(dbglrz & 16) && VR_AliasDepthPrepass (ibuf.ent)) // QVR (mvalias: the multiview pass's too, its depth program's twin)
 	{ // QVR: your body's depth first (the world's models too): its opaque skins with no fragment shader, the same instances and
 	  // the same invariant gl_Position, so that the shading below runs once a pixel (it passes the depth equal, no writes)
 		VR_GPUZoneBegin ("body depth prepass");

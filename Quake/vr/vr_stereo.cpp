@@ -156,6 +156,10 @@ struct DirectImage
     // vr_xr_eye_array (questopt6e): the image is both eyes' layers (GL_TEXTURE_2D_ARRAY); fbo and uiFbo are the eye's
     // layer, and multiFbo both layers with the depth array's (multiview: single-pass stereo's pass drawn there)
     GLuint multiFbo{0};
+    // vr_xr_foveation_bits_log (fovcheck): the image's QCOM foveation bits read at each use, before it is drawn
+    int probeBits{-2};      // the bits at its last use (-2: not read yet)
+    int probeUses{0};       // the frames it was drawn in since it was made
+    int probeUnfoveated{0}; // of which with bits 0 (drawn unfoveated)
 };
 struct DirectDepth
 {
@@ -254,6 +258,60 @@ void attachEyeImage(GLuint image, int eye, bool layered)
     }
 }
 
+// vr_xr_foveation_bits_log: the host frame of its last once-a-second summary
+int foveationBitsSummary = -1000; // seat-shared: the headset eyes' images (one headset)
+
+// vr_xr_foveation_bits_log (fovcheck, perf_1207/singlepass.md s8): the image's GL_QCOM_texture_foveated bits read each
+// time it is about to be drawn (what the runtime's XR_FB_foveation has set on it then), a line when they change, and
+// once a second every image's frames drawn and how many of them unfoveated (bits 0). Debug only: off, nothing is read.
+void probeFoveation(DirectImage& d, bool layered)
+{
+    if (vr_xr_foveation_bits_log.value == 0.f || !SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
+    {
+        return;
+    }
+    const GLenum target = layered ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
+    GLint        bits   = -1;
+    GL_BindNative(GL_TEXTURE0, target, d.image);
+    glGetTexParameteriv(target, 0x8BFB, &bits); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
+    GL_BindNative(GL_TEXTURE0, target, 0);
+    d.probeUses++;
+    d.probeUnfoveated += bits == 0 ? 1 : 0;
+    if (bits != d.probeBits)
+    {
+        Con_Printf("VR: foveation bits: eye %d image %u: bits %d -> %d at its use %d (frame %d)\n",
+                   d.eye,
+                   d.image,
+                   d.probeBits,
+                   bits,
+                   d.probeUses,
+                   host_framecount);
+        d.probeBits = bits;
+    }
+    if (host_framecount - foveationBitsSummary < 72)
+    {
+        return;
+    }
+    foveationBitsSummary = host_framecount;
+    char line[512];
+    int  len = q_snprintf(line, sizeof(line), "VR: foveation bits (frame %d):", host_framecount);
+    for (const DirectImage& i : directTargets.images)
+    {
+        if (i.image && len < static_cast<int>(sizeof(line)) - 1)
+        {
+            len += q_snprintf(line + len,
+                              sizeof(line) - len,
+                              " [eye %d image %u bits %d drawn %d unfoveated %d]",
+                              i.eye,
+                              i.image,
+                              i.probeBits,
+                              i.probeUses,
+                              i.probeUnfoveated);
+        }
+    }
+    Con_Printf("%s\n", line);
+}
+
 // The eye image's own framebuffers (made the first time the image is acquired), or null when there is no free slot.
 // layered (vr_xr_eye_array): the image is both eyes' two-layer one; the depth then a two-layer texture (multiview takes
 // no renderbuffer), the eye's layers attached, and the multiview framebuffer of both (none without the multiview extension).
@@ -279,6 +337,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     {
         if (d.image == image && d.eye == eye)
         {
+            probeFoveation(d, layered);
             return &d;
         }
         free = !free && !d.image ? &d : free;
@@ -419,6 +478,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         points,
         glGetError(),
         pending);
+    probeFoveation(d, layered);
     return &d;
 }
 
