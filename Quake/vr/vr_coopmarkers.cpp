@@ -638,7 +638,7 @@ void qvr::coopmarkers::parse(const bool withColour)
         {
             VectorCopy(o, cl.qvr_playerpos[slot]);
             cl.qvr_playerpos_time[slot] = cl.mtime[0];
-            cl.qvr_playerhue[slot]      = hue + 1;
+            cl.qvr_playerhue[slot]      = hue == 255 ? 0 : hue + 1; // (none: 0, as parseColours: gemrev2 2.6)
             cl.qvr_playersat[slot]      = sat == 255 ? 0 : sat + 1;
             cl.qvr_playerlight[slot]    = light == 255 ? 0 : light + 1;
             cl.qvr_playerscheme[slot]   = scheme < playerscheme::schemeCount ? scheme : 0;

@@ -1874,13 +1874,7 @@ bool playerRows(const entity_t* e, const float rgb[3], const float hsl[3], float
     Skin*       s    = nullptr;
     if (!ZA_STRNCMP(name, bodySkins, ZA_STRLEN(bodySkins)))
     {
-        ensureLoaded();
-        s = &addSkin(bodySkins, za::clamp(e->skinnum, 0, 15), keyPlayer);
-        if (!s->read)
-        {
-            (void)readTexels(*s);
-        }
-        s = s->texels.empty() ? nullptr : s;
+        s = playerSkin(e->skinnum);
     }
     else if (!ZA_STRCMP(name, "progs/player.mdl"))
     {
@@ -1921,16 +1915,12 @@ bool playerRows(const entity_t* e, const float rgb[3], const float hsl[3], float
 
 bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[playerMaskBlocks], int armour[2], int flesh[2])
 {
-    ensureLoaded();
-    Skin& s = addSkin(bodySkins, za::clamp(skin, 0, 15), keyPlayer);
-    if (!s.read)
-    {
-        (void)readTexels(s);
-    }
-    if (s.texels.empty())
+    Skin* const sp = playerSkin(skin);
+    if (!sp)
     {
         return false;
     }
+    Skin&      s       = *sp;
     const auto blockOf = [](const float u, const float v)
     {
         return u < 0.5f ? (v < 0.4f ? 0 : v < 0.5f ? 1 : 3) : (v < 0.5f ? 2 : v < 0.65f ? 5 : 4);
@@ -1955,7 +1945,7 @@ bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[play
     int            w = 0, h = 0;
     enum srcformat fmt;
     const byte*    data = Image_LoadImage(va("%s_%02d_00", bodySkins, za::clamp(skin, 0, 15)), &w, &h, &fmt);
-    if (!data || fmt != SRC_RGBA || w / 2 != s.w || h / 2 != s.h)
+    if (!data || fmt != SRC_RGBA || w != 2 * s.w || h != 2 * s.h) // (exactly twice: gemrev2, an odd one's last column)
     {
         Hunk_FreeToLowMark(mark);
         return false;
