@@ -26,6 +26,7 @@ Flat-screen or VR: walk and fight in grass with ragdolls and blasts: the blades 
 Flat-screen: Options > Controls > Keys (keyboard page): give Forward a fourth key, then check its gamepad button still moves you forward; Delete on a row also keeps the gamepad's buttons. {tags:flatscreen} {test:hub_start}
 VR: e1m5/e1m6 teleporters with heat haze in view: no stutter {tags:vr}
 VR or flat: the first moment after any map load is smoother {tags:vr,flatscreen}
+Flat-screen or VR: stand up and climb the ladder ahead hand over hand, watching your body (third person flat, or a mirror/the body view in VR): on the rungs the elbows hang below and a little outside the hands, by the rails, never folded across the chest, the arms never stretch or shrink, and no elbow swings round in a single frame. {tags:flatscreen,vr} {test:e1m1_prone_ladder}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
