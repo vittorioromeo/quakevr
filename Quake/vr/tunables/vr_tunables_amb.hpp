@@ -125,7 +125,7 @@ inline constexpr Tunable vr_amb_motes_ash_share{"vr_amb_motes_ash_share", "0.45"
 inline constexpr Tunable vr_amb_motes_ash_life{"vr_amb_motes_ash_life", "14", tunableValue("14")};
 inline constexpr Tunable vr_amb_motes_distance{"vr_amb_motes_distance", "700", tunableValue("700")};
 #else
-extern Tunable tunables[3460]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3461]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_amb_ember_lava = tunables[3296];
 inline constexpr Tunable& vr_amb_ember_flames = tunables[3297];
 inline constexpr Tunable& vr_amb_ember_bodies = tunables[3298];
