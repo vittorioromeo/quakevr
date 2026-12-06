@@ -60,6 +60,7 @@
 #include "vr_hands.hpp"
 #include "vr_hull.hpp"
 #include "vr_playerhit.hpp"
+#include "vr_playersteps.hpp"
 #include "vr_progs.hpp"
 #include "vr_slide.hpp"
 #include "vr_testkit.hpp"
@@ -149,7 +150,9 @@ struct SlideTest
     bool           seenSlide{false};
     double         slideAt{0.0};
     bool           proneTried{false}; // the prone key pressed mid-slide (it must do nothing)
-    int            startsWas{0};      // the tired crouch: slides and refusals before it
+    unsigned       stepsWas{0u};      // flatfeel: the steps heard as the slide started (none while it lasts)
+    int            slidSilentWas{0};
+    int            startsWas{0}; // the tired crouch: slides and refusals before it
     int            refusalsWas{0};
 };
 
@@ -657,8 +660,10 @@ void slideTestFrame()
             t.peak = za::max(t.peak, speed);
             if (s.on && !t.seenSlide)
             {
-                t.seenSlide = true;
-                t.slideAt   = now;
+                t.seenSlide     = true;
+                t.slideAt       = now;
+                t.stepsWas      = playersteps::heard();
+                t.slidSilentWas = playersteps::slidSilent();
             }
             if (t.seenSlide && s.on && !t.proneTried && now - t.slideAt > 0.1)
             {
@@ -728,6 +733,13 @@ void slideTestFrame()
                            hull::isCrouched(pl) ? 1 : 0,
                            hull::flatCrouchHeld(pl) ? 1 : 0);
                 testCheck(t.tally, tag, hull::isCrouched(pl) && hull::flatCrouchHeld(pl), line);
+                // flatfeel: no footstep through the slide (his note 2026-12-07); the drawn gait's touchdowns kept silent.
+                q_snprintf(line,
+                           sizeof(line),
+                           "no footstep while sliding: %u heard (%d touchdowns kept silent)",
+                           playersteps::heard() - t.stepsWas,
+                           playersteps::slidSilent() - t.slidSilentWas);
+                testCheck(t.tally, tag, playersteps::heard() == t.stepsWas, line);
                 Cbuf_InsertText("-flatcrouch\n");
                 next(3);
             }
