@@ -235,6 +235,11 @@ void apply(int x, int y, int w, int h)
 
 } // namespace
 
+void precompilePrograms()
+{
+    (void)ensureProgram(); // (made at its first flat frame: in play on the 890M's driver; ROUND26 "allyx")
+}
+
 bool active()
 {
     float shimmer = 0.f;

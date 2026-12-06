@@ -13,6 +13,7 @@
 #include "console.h"
 #include "client.h"
 #include "render.h"
+#include "host.h"
 #include "vr_testkit.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_api_host.h"

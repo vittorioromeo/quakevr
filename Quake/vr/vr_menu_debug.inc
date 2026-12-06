@@ -1245,6 +1245,13 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_startup_times: where the start-up and the last map load spent their time (from the map command to its "
                   "first frame drawn: the stages, then the kinds of work across them), every load's total, and the last "
                   "session's quit (its stages)."),
+        command("Programs Made in Play", "vr_gl_play_compiles")
+            .help("vr_gl_play_compiles: the GL programs compiled since the first map spawned, in the "
+                  "console: each one made in play was a hitch at its first use (none expected); a map load's own are "
+                  "marked."),
+        command("Integrated GPU Check", "vr_igpu_test")
+            .help("vr_igpu_test: the integrated/handheld GPU detection (the lighter first-start settings) tried on known "
+                  "GL_RENDERER names, and its first-start pick on this game's settings (put back after), in the console."),
         infoLine(warmup::statusLine, 0),
         row(opt::vr_cache_warmup),
         row(opt::vr_cache_shipped),

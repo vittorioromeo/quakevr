@@ -16,6 +16,10 @@
 #include "vr_presets.hpp"
 #include "vr_api_fs.h"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
+#include "vr_testkit.hpp"
 #include "Zancle/String/String.hpp"
 
 namespace qvr::gfxpresets
@@ -817,8 +821,239 @@ void menuSaveMine()
     presetKind.menuSaveMine();
 }
 
+// Integrated and handheld GPUs (ROUND26 "allyx": a ROG Xbox Ally X's Radeon 890M ran beta 9 "quite poorly"): the GPU
+// shares the system's memory, whose bandwidth every full-screen pass spends, so a first start there takes lighter
+// settings: the Low preset and the rows below, each only where the setting is still at its default (never a value the
+// player set: an autoexec's or the command line's).
+namespace
+{
+
+struct LightRow
+{
+    cvar_s*     var;
+    const char* value;
+};
+// Beyond the Low preset: the flat screen's 3D view at 0.75 of the window, brought up by FSR 1 (vr_flat_upscale's
+// default); the visor drawn at the screen's resolution instead of twice it (a 4K target at 1080p); translucent things
+// sorted, not order-independent (OIT's own target and resolve: the Quest's Standalone preset's choice too).
+constexpr LightRow igpuRows[] = {
+    {&vr_flat_render_scale, "0.75"},
+    {&vr_flat_visor_ss, "1"},
+    {&r_oit, "0"},
+};
+
+// `what` (lower case) in `lower` with no digit right before it (so "680m" is not found in "rx 6680m"'s "6680m").
+[[nodiscard]] bool hasToken(const char* lower, const char* what)
+{
+    for (const char* at = ZA_STRSTR(lower, what); at; at = ZA_STRSTR(at + 1, what))
+    {
+        if (at == lower || at[-1] < '0' || at[-1] > '9')
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Why GL_RENDERER names an integrated GPU (a short phrase), or nullptr: a discrete one, or not known.
+[[nodiscard]] const char* integratedGpu(const char* renderer)
+{
+    char      lower[256];
+    za::SizeT n = 0;
+    for (; renderer && renderer[n] && n < sizeof(lower) - 1; n++)
+    {
+        const char c = renderer[n];
+        lower[n]     = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    }
+    lower[n] = '\0';
+    if (ZA_STRSTR(lower, "radeon") || ZA_STRSTR(lower, "amd "))
+    {
+        if (ZA_STRSTR(lower, "vangogh") || ZA_STRSTR(lower, "van gogh") || ZA_STRSTR(lower, "custom gpu 0405") ||
+            ZA_STRSTR(lower, "custom gpu 0932"))
+        {
+            return "Steam Deck (Van Gogh)";
+        }
+        if (ZA_STRSTR(lower, "rx ") || ZA_STRSTR(lower, "pro ") || ZA_STRSTR(lower, "firepro"))
+        {
+            return nullptr; // (Radeon RX, Radeon PRO: discrete; a laptop's RX 7600M too)
+        }
+        // The APUs' Radeon 610M .. 890M (Rembrandt, Phoenix, Hawk Point, Strix Point; the Ally's Z1 and Z2 among them).
+        // Not Strix Halo's 8040S-8060S: integrated, but with a desktop card's memory bus.
+        constexpr const char* models[] =
+            {"610m", "660m", "680m", "740m", "760m", "780m", "800m", "820m", "840m", "860m", "880m", "890m"};
+        for (const char* m : models)
+        {
+            if (hasToken(lower, m))
+            {
+                return "an AMD APU's Radeon";
+            }
+        }
+        if (ZA_STRSTR(lower, "vega") || ZA_STRSTR(lower, "radeon(tm) graphics") || ZA_STRSTR(lower, "radeon graphics"))
+        {
+            return "an AMD APU's Radeon"; // (Vega 3-11; the Z1's and Ryzen 7000's plain "AMD Radeon(TM) Graphics")
+        }
+        return nullptr;
+    }
+    if (ZA_STRSTR(lower, "intel"))
+    {
+        // Arc: the discrete A and B series (A770, B580, Arc Pro); Meteor Lake's "Arc(TM) Graphics" and Lunar Lake's
+        // 130V/140V are integrated, as UHD, HD Graphics, Iris and Xe are.
+        const char* arc = ZA_STRSTR(lower, "arc(tm) ");
+        arc             = arc ? arc + 8 : ZA_STRSTR(lower, "arc ") ? ZA_STRSTR(lower, "arc ") + 4 : nullptr;
+        if (arc && ((arc[0] == 'a' || arc[0] == 'b') && arc[1] >= '0' && arc[1] <= '9'))
+        {
+            return nullptr;
+        }
+        if (arc && ZA_STRNCMP(arc, "pro", 3) == 0)
+        {
+            return nullptr;
+        }
+        return "an Intel integrated GPU";
+    }
+    return nullptr;
+}
+
+// The lighter settings for `renderer`'s GPU, where each is still at its default; the count set (0: not integrated).
+int lightenFor(const char* renderer)
+{
+    if (!integratedGpu(renderer))
+    {
+        return 0;
+    }
+    int  changed = 0;
+    auto set     = [&](cvar_s* var, const char* value)
+    {
+        if (var->default_string && !ZA_STRCMP(var->string, var->default_string) && ZA_STRCMP(var->string, value))
+        {
+            Cvar_SetQuick(var, value);
+            changed++;
+        }
+    };
+    for (const presetcore::Row& row : presetRows)
+    {
+        set(row.var, presetKind.target(row, levelLow));
+    }
+    for (const LightRow& row : igpuRows)
+    {
+        set(row.var, row.value);
+    }
+    return changed;
+}
+
+// vr_igpu_test (Debug > Profiling): the detection on known GL_RENDERER names, then the first start's pick on this game's
+// settings (from the defaults, one set as a player would), put back after. Ends "vr_igpu_test: N passed, M failed".
+void igpuTestCmd()
+{
+    struct Case
+    {
+        const char* renderer;
+        bool        integrated;
+    };
+    constexpr Case cases[] = {
+        {"AMD Radeon(TM) 890M Graphics", true}, // (the Ally X's, gl_startup.log 2026-12-05)
+        {"AMD Radeon 780M Graphics", true},
+        {"AMD Radeon(TM) 680M", true},
+        {"AMD Radeon(TM) Graphics", true},
+        {"AMD Radeon(TM) Vega 8 Graphics", true},
+        {"AMD Custom GPU 0405", true},
+        {"AMD Custom GPU 0405 (radeonsi, vangogh, LLVM 15.0.7, DRM 3.54)", true},
+        {"Intel(R) UHD Graphics 620", true},
+        {"Intel(R) HD Graphics 630", true},
+        {"Intel(R) Iris(R) Xe Graphics", true},
+        {"Intel(R) Arc(TM) Graphics", true},
+        {"Intel(R) Arc(TM) 140V GPU (16GB)", true},
+        {"AMD Radeon RX 7900 XTX", false},
+        {"AMD Radeon RX 6800M", false},
+        {"AMD Radeon RX 7600M XT", false},
+        {"AMD Radeon RX Vega", false},
+        {"AMD Radeon PRO W7900", false},
+        {"AMD Radeon(TM) 8060S Graphics", false},
+        {"Intel(R) Arc(TM) A770 Graphics", false},
+        {"Intel(R) Arc(TM) B580 Graphics", false},
+        {"NVIDIA GeForce RTX 4090/PCIe/SSE2", false},
+        {"NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2", false},
+        {"", false},
+    };
+    int passed = 0, failed = 0;
+    for (const Case& c : cases)
+    {
+        const bool got = integratedGpu(c.renderer) != nullptr;
+        (got == c.integrated ? passed : failed)++;
+        if (got != c.integrated)
+        {
+            Con_Printf("vr_igpu_test: FAIL \"%s\": %s, expected %s\n",
+                       c.renderer,
+                       got ? "integrated" : "not",
+                       c.integrated ? "integrated" : "not");
+        }
+    }
+    // The pick: every row at its default but one the "player" set, then the 890M's pick and a 4090's.
+    za::Vector<za::String> kept;
+    auto                   each = [](auto&& f)
+    {
+        for (const presetcore::Row& row : presetRows)
+        {
+            f(row.var);
+        }
+        for (const LightRow& row : igpuRows)
+        {
+            f(row.var);
+        }
+    };
+    each([&](cvar_s* var) { kept.pushBack(za::String{var->string}); });
+    each([](cvar_s* var) { Cvar_SetQuick(var, var->default_string ? var->default_string : "0"); });
+    Cvar_SetQuick(&vr_shadow_dlights, "5"); // (the player's: kept)
+    const int  none    = lightenFor("NVIDIA GeForce RTX 4090/PCIe/SSE2");
+    const int  some    = lightenFor("AMD Radeon(TM) 890M Graphics");
+    const bool check[] = {none == 0,
+                          some > 0,
+                          !ZA_STRCMP(vr_shadow_dlights.string, "5"),
+                          !ZA_STRCMP(vr_ao_dynamic.string, "0"),
+                          !ZA_STRCMP(vr_shadow_maplights.string, "0"),
+                          !ZA_STRCMP(vr_flat_render_scale.string, "0.75"),
+                          !ZA_STRCMP(vr_flat_visor_ss.string, "1"),
+                          !ZA_STRCMP(r_oit.string, "0")};
+    for (za::SizeT i = 0; i < sizeof(check) / sizeof(check[0]); i++)
+    {
+        (check[i] ? passed : failed)++;
+        if (!check[i])
+        {
+            Con_Printf("vr_igpu_test: FAIL the first start's pick, check %d (%d set for a 4090, %d for an 890M)\n",
+                       static_cast<int>(i),
+                       none,
+                       some);
+        }
+    }
+    za::SizeT i = 0;
+    each([&](cvar_s* var) { Cvar_SetQuick(var, kept[i++].cStr()); });
+    Con_Printf("vr_igpu_test: the 890M's pick set %d settings\n", some);
+    testkit::verdict("vr_igpu_test", passed, failed);
+}
+
+} // namespace
+
+void firstStartForGpu()
+{
+    const char* renderer = gl_renderer;
+    if (VR_Android() || !renderer)
+    {
+        return; // (the Quest's own: the Standalone preset, host.c)
+    }
+    const int changed = lightenFor(renderer);
+    if (changed > 0)
+    {
+        Con_Printf(
+            "Graphics: %s is %s (memory shared with the system): this first start took the Low preset and lighter "
+            "flat-screen settings (%d settings; Options > Graphics Presets > High gives the defaults)\n",
+            renderer,
+            integratedGpu(renderer),
+            changed);
+    }
+}
+
 void init()
 {
+    Cmd_AddCommand("vr_igpu_test", igpuTestCmd);
     Cvar_SetCallback(&vr_graphics_preset, onPresetCvar);
     Cmd_AddCommand("vr_graphics_preset_save", saveCmd);
     Cmd_AddCommand("vr_graphics_preset_status", statusCmd);

@@ -1385,7 +1385,7 @@ void eachBox(int x, int y, int w, int h, float scale, float pad, F&& draw)
 }
 
 // The glass's blur program and its two half-size targets for a w x h view (the glass's, and the holster menu's blur).
-[[nodiscard]] bool glassTargets(int w, int h)
+void ensureGlassProgram()
 {
     GlassPass& gp = glassPass;
     if (!gp.blur && !gp.failed)
@@ -1393,6 +1393,12 @@ void eachBox(int x, int y, int w, int h, float scale, float pad, F&& draw)
         gp.blur   = gfx::glProgram(layerVs, blurFs, "vr visor glass blur");
         gp.failed = !gp.blur;
     }
+}
+
+[[nodiscard]] bool glassTargets(int w, int h)
+{
+    GlassPass& gp = glassPass;
+    ensureGlassProgram();
     const int                     hw = za::max(1, w / 2), hh = za::max(1, h / 2);
     const gfx::RenderTargetFormat color{.internalFormat = GL_RGB10_A2};
     return !gp.failed && gp.sceneA.ensure(hw, hh, color, "vr visor glass a") &&
@@ -1958,6 +1964,13 @@ void fx_f()
 }
 
 } // namespace
+
+void precompilePrograms()
+{
+    // (made at the first flat frame: in play on the 890M's driver; ROUND26 "allyx")
+    (void)ensureLayerProgram();
+    ensureGlassProgram();
+}
 
 void onDamage(int armor, int blood)
 {
