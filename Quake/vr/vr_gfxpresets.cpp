@@ -317,8 +317,8 @@ void applyStandaloneLevel(int level)
 
 void pickStandalone(int level); // (below: timed, pickUndo)
 
-// vr_standalone_preset [0 Quest 3 72 Hz | 1 Quest 3 90 Hz | 2 Quest 2 72 Hz | mine] (vr_quest_preset, its old name):
-// the Low preset, then the Standalone rows.
+// vr_standalone_preset [0 Quest 3 72 Hz | 1 Quest 3 90 Hz | 2 Quest 2 72 Hz | mine | save] (vr_quest_preset, its old
+// name): the Low preset, then the Standalone rows.
 void standalonePresetCmd()
 {
     const char* const cmd = Cmd_Argv(0);
@@ -331,6 +331,13 @@ void standalonePresetCmd()
         }
         migrateQuestMine();
         standaloneKind.printStatus();
+        return;
+    }
+    if (!q_strcasecmp(Cmd_Argv(1), "save")) // (questdefaults: its rows now kept as "mine", what it sets back)
+    {
+        migrateQuestMine();
+        standaloneKind.saveMine();
+        Con_Printf("%s: the Standalone rows' values kept (\"mine\" sets them back)\n", cmd);
         return;
     }
     if (!q_strcasecmp(Cmd_Argv(1), "mine"))

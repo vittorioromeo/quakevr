@@ -28600,7 +28600,10 @@ His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2
   (advanced, standalone only); `vr_dynres_rules [rule floor ceiling]` (Debug > Profiling) prints them. The player's own
   value wins: the rules apply only while vr_dynres_min / vr_render_scale hold what a preset last wrote (every preset
   write goes through `presetcore::setByPreset`, which records it in `vr_dynres_min_preset` / `vr_render_scale_preset`)
-  or, never written, their default. Full release suite on the branch (a56055132): 47 passed, 0 failed.
+  or, never written, their default. Full release suite on the branch (a56055132): 47 passed, 0 failed. Restore My
+  Settings (`vr_standalone_preset mine`, My Settings) writes through `presetcore::setAsPlayers`: the record becomes
+  "mine", so the restored values count as the player's (a saved floor 0.7 stays 0.7 in the hub); `vr_standalone_preset
+  save` (Debug menu) keeps the Standalone rows' current values as what "mine" sets back. questdefaults_test 12/0.
 - **No light shafts on the Quest**: `ambshafts::allowed()` false on Android and `-fakeandroid`: level 0 whatever
   vr_amb_shafts holds (no preset sets it); its row greyed "Not on the Quest". Motes untouched (their own row).
 - **Sun volume march clipped** (`vr_amb_shafts_clip`, default 1; 0 the old march): the march spans only the box of the

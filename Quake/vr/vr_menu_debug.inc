@@ -1520,6 +1520,9 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_standalone_preset 2 (0: Quest 3 at 72 Hz, the Graphics Presets page's Standalone; 1: Quest 3 at "
                   "90 Hz; mine: back as before; vr_quest_preset is its old name): the Low graphics preset, then the "
                   "Standalone rows (resolution, MSAA, shadows, bloom, particles, marks, bodies, blood near the eyes)."),
+        command("Standalone Preset: Keep These as Mine", "vr_standalone_preset save")
+            .help("vr_standalone_preset save: the Standalone rows' current values kept as the ones \"mine\" (and leaving "
+                  "Standalone) sets back; restored, they count as your own (the per-map rules leave them alone)."),
         command("Quest Settings Check", "vr_quest_check")
             .help("vr_quest_check (each Android start runs it after the saved config): the Standalone rows that differ "
                   "from the nearest Standalone level, and MSAA and bloom set back (vr_quest_guard 0: only said)."),

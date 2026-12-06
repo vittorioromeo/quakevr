@@ -28,6 +28,7 @@ cvar_s* recordFor(const cvar_s* var)
 {
     return var == &vr_render_scale ? &vr_render_scale_preset : var == &vr_dynres_min ? &vr_dynres_min_preset : nullptr;
 }
+constexpr const char* playerRecord = "mine"; // the record after Restore My Settings (setAsPlayers)
 } // namespace
 
 void setByPreset(cvar_s* var, const char* value)
@@ -36,6 +37,15 @@ void setByPreset(cvar_s* var, const char* value)
     if (cvar_s* rec = recordFor(var))
     {
         Cvar_SetQuick(rec, var->string);
+    }
+}
+
+void setAsPlayers(cvar_s* var, const char* value)
+{
+    Cvar_SetQuick(var, value);
+    if (cvar_s* rec = recordFor(var))
+    {
+        Cvar_SetQuick(rec, playerRecord); // (matches no value: whatever it holds is the player's)
     }
 }
 
@@ -219,7 +229,7 @@ bool Kind::restoreMine(bool missingToDefault)
     {
         if (const Row* row = findRow(e.name.cStr()))
         {
-            presetcore::setByPreset(row->var, e.value.cStr());
+            presetcore::setAsPlayers(row->var, e.value.cStr()); // (My Settings: the player's own values)
         }
     }
     for (int i = 0; missingToDefault && i < t.rowCount; i++)

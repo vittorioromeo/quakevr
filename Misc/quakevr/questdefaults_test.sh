@@ -26,6 +26,12 @@ S1B="$S1B; vr_dynres_min 0.65; vr_render_scale 0.9; wait3; vr_dynres_rules hub 0
 bash $KIT/run.sh $AGENT -ExtraArgs "-game ad" -Script "$S1B" -QuitOn "qd_run_end" -Filter "vr_dynres_rules|qd_run_end" -Timeout 300 >> $LOG 2>&1
 S2="vr_render_scale 1; vr_dynres_max -1; vr_dynres_min 0.6; map vrstart; wait30; vr_dynres_rules hub 0.6 1; map e1m1; wait30; vr_dynres_rules none 0.6 1; echo qd_run_end; toggleconsole; quit"
 bash $KIT/run.sh $AGENT -Script "$S2" -QuitOn "qd_run_end" -Filter "vr_dynres_rules|qd_run_end" -Timeout 200 >> $LOG 2>&1
+# Run 2b (Restore My Settings): the player's floor 0.7 kept as theirs, the Standalone preset (0.65: the hub lowers it),
+# then "mine" sets 0.7 back: the player's own (its record "mine"), the hub keeps 0.7.
+S2B="vr_render_scale 1; vr_dynres_max -1; vr_dynres_min 0.7; vr_dynres_min_hub 0.55; vr_standalone_preset save"
+S2B="$S2B; vr_standalone_preset 0; map vrstart; wait30; vr_dynres_rules hub 0.55 0.9"
+S2B="$S2B; vr_standalone_preset mine; wait3; vr_dynres_rules hub 0.7 1; echo qd_run_end; toggleconsole; quit"
+bash $KIT/run.sh $AGENT -Script "$S2B" -QuitOn "qd_run_end" -Filter "vr_dynres_rules|qd_run_end" -Timeout 200 >> $LOG 2>&1
 S3="vr_amb_shafts 3; map e1m5; wait30; vr_amb_shafts_info; echo qd_run_end; toggleconsole; quit"
 bash $KIT/run.sh $AGENT -ExtraArgs "-fakeandroid" -Script "$S3" -QuitOn "qd_run_end" -Filter "vr_amb_shafts_info|qd_run_end" -Timeout 200 >> $LOG 2>&1
 pass=$(grep -c "vr_dynres_rules: PASS" $LOG)
@@ -38,9 +44,9 @@ else
   fail=$((fail + 1))
   echo "FAIL: shafts on -fakeandroid: $(grep -m1 'vr_amb_shafts_info: level' $LOG | cut -c1-80)"
 fi
-# Nine rule checks and the shafts' one: fewer lines than that is a run that ended early.
-if [ $((pass + fail)) -lt 10 ]; then
-  fail=$((fail + 10 - pass - fail))
-  echo "FAIL: $((pass + fail)) checks expected 10 (a run ended early: $LOG)"
+# Eleven rule checks and the shafts' one: fewer lines than that is a run that ended early.
+if [ $((pass + fail)) -lt 12 ]; then
+  fail=$((fail + 12 - pass - fail))
+  echo "FAIL: $((pass + fail)) checks expected 12 (a run ended early: $LOG)"
 fi
 echo "questdefaults_test: $pass passed, $fail failed"
