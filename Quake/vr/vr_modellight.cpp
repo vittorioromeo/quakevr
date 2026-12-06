@@ -16,7 +16,9 @@
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
+#include "vr_aliasprep.hpp"
 #include "vr_evict.hpp"
+#include "vr_mem.hpp"
 #include "vr_trace.hpp"
 
 #include "Zancle/Algorithm/MaxElement.hpp"
@@ -60,6 +62,32 @@ struct DirStats
     int computed = 0, kept = 0, checked = 0, differ = 0;
 };
 DirStats dirStats; // seat-shared: a debug tally
+
+// aliaspool (vr_alias_jobs): an entity's direction run ahead on the job pool from its cached state then (startFrame:
+// that state's frame), taken when direction is called for it from the same point (prepBegin, prepEntity, takeAhead)
+struct Ahead
+{
+    bool      ok{false};
+    int       startFrame{-1};
+    glm::vec3 p{0.f};
+    Cached    state;
+    glm::vec4 result{0.f};
+    DirStats  stats;
+};
+struct LightDirScratch
+{
+    za::Vector<Ahead> ahead; // by the R_DrawAliasModels list's order (aliasprep's slots)
+    auto              members()
+    {
+        return qvr::mem::list(ahead);
+    }
+};
+mem::Scratch<LightDirScratch> lightDirScratch{
+    "model light ahead"}; // seat-shared: one R_DrawAliasModels list at a time (main thread)
+
+bool      takeAhead(const entity_t* e, Cached& c, float amount, glm::vec4& result);
+glm::vec3 midHeight(const entity_t* e);
+glm::vec4 advance(const entity_t* e, Cached& c, float amount, DirStats& stats);
 
 // The light entities of the map: classname light*, lit at the start (not "start off" with a
 // target name to switch them on).
@@ -222,8 +250,95 @@ glm::vec4 modellight::direction(const entity_t* e)
         return glm::vec4{glm::vec3{c.dir}, c.dir.w * amount};
     }
 
-    // The middle of the model's height.
-    const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2] + (e->model->mins[2] + e->model->maxs[2]) * 0.5f};
+    glm::vec4 result;
+    if (!takeAhead(e, c, amount, result))
+    {
+        result = advance(e, c, amount, dirStats);
+    }
+
+    // Evict entities not drawn for a while (temporary entities come and go): at most once a frame (vr_evict.hpp).
+    evictStale(cache, 2048, 100, host_framecount, eviction);
+    return result;
+}
+
+bool modellight::prepBegin(za::SizeT count)
+{
+    const float amount = CLAMP(0.f, vr_model_lighting.value, 1.f);
+    lightDirScratch.ahead.clear();
+    if (amount <= 0.f || !cl.worldmodel || mapLights().empty() || (static_cast<int>(r_perf_off.value) & 131072))
+    {
+        return false; // (off; or r_perf_off 131072's check, which counts as it goes)
+    }
+    lightDirScratch.ahead.resize(count);
+    return true;
+}
+
+void modellight::prepEntity(za::SizeT slot, const entity_t* e)
+{
+    Ahead& a = lightDirScratch.ahead[slot];
+    a.ok     = false;
+    if (!e || !e->model)
+    {
+        return;
+    }
+    const auto found = cache.find(e); // (read only: the main thread waits at the join)
+    a.state          = found != cache.end() ? found->second : Cached{};
+    a.startFrame     = a.state.frame;
+    if (a.startFrame == host_framecount)
+    {
+        return;
+    }
+    a.p      = midHeight(e);
+    a.stats  = {};
+    a.result = advance(e, a.state, CLAMP(0.f, vr_model_lighting.value, 1.f), a.stats);
+    a.ok     = true;
+}
+
+namespace
+{
+
+// e's direction run ahead (vr_alias_jobs: aliasprep): taken into `c` (as it was when run: no call since, and from the
+// same point) when there is one; under vr_alias_jobs 2 worked out here too, compared and this one kept
+bool takeAhead(const entity_t* e, Cached& c, float amount, glm::vec4& result)
+{
+    const int slot = aliasprep::slotOf(e);
+    if (slot < 0 || static_cast<za::SizeT>(slot) >= lightDirScratch.ahead.size())
+    {
+        return false;
+    }
+    Ahead& a = lightDirScratch.ahead[static_cast<za::SizeT>(slot)];
+    if (!a.ok || a.startFrame != c.frame || a.p != midHeight(e))
+    {
+        return false;
+    }
+    a.ok = false;
+    if (aliasprep::checking())
+    {
+        result = advance(e, c, amount, dirStats);
+        aliasprep::checked(aliasprep::Part::LightDir,
+                           result == a.result && c.samplePos == a.state.samplePos && c.target == a.state.target &&
+                               c.dir == a.state.dir && c.computedAt == a.state.computedAt && c.frame == a.state.frame);
+        return true;
+    }
+    c = a.state;
+    dirStats.computed += a.stats.computed;
+    dirStats.kept += a.stats.kept;
+    result = a.result;
+    aliasprep::taken(aliasprep::Part::LightDir);
+    return true;
+}
+
+// The middle of the model's height: where its direction is read.
+glm::vec3 midHeight(const entity_t* e)
+{
+    return {e->origin[0], e->origin[1], e->origin[2] + (e->model->mins[2] + e->model->maxs[2]) * 0.5f};
+}
+
+// direction's step for one entity: its cached `c` (not this frame's yet) moved on to this frame, its direction returned.
+// Reads only `e`, the map's lights and the world; writes only `c` and `stats` (run ahead on the job pool: aliasprep).
+glm::vec4 advance(const entity_t* e, Cached& c, float amount, DirStats& stats)
+{
+    const glm::vec3 p = midHeight(e);
 
     // Recomputed when it moved, or a moment passed since and it moved less, staggered between entities; eased towards
     // it so that it never pops. (questopt5-10: not when it stands where it was sampled: compute's lines are the world's
@@ -236,16 +351,16 @@ glm::vec4 modellight::direction(const entity_t* e)
         const int perf = static_cast<int>(r_perf_off.value);
         if (!fresh && p == c.samplePos && !(perf & 65536))
         {
-            dirStats.kept++;
+            stats.kept++;
             if (perf & 131072)
             {
-                dirStats.checked++;
-                dirStats.differ += compute(p) != c.target ? 1 : 0;
+                stats.checked++;
+                stats.differ += compute(p) != c.target ? 1 : 0;
             }
         }
         else
         {
-            dirStats.computed++;
+            stats.computed++;
             c.target    = compute(p);
             c.samplePos = p;
         }
@@ -258,12 +373,10 @@ glm::vec4 modellight::direction(const entity_t* e)
     const float len = glm::length(dir);
     c.dir           = len > 1e-4f ? glm::vec4{dir / len, za::min(1.f, len)} : glm::vec4{0.f};
     c.frame         = host_framecount;
-    const glm::vec4 result{glm::vec3{c.dir}, c.dir.w * amount};
-
-    // Evict entities not drawn for a while (temporary entities come and go): at most once a frame (vr_evict.hpp).
-    evictStale(cache, 2048, 100, host_framecount, eviction);
-    return result;
+    return glm::vec4{glm::vec3{c.dir}, c.dir.w * amount};
 }
+
+} // namespace
 
 extern "C" void VR_AliasLightDir(const entity_t* e, float dir[4])
 {

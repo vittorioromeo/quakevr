@@ -542,6 +542,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris);
 void R_FlushAliasInstances (qboolean showtris)
 {
 	// QVR BEGIN: the flush timed (vr_profile_detail 3), Tracy
+	if (ibuf.count) // QVR (aliaspool): the batch's rows into vr_alias_rows_hash (once called)
+		VR_AliasRowsHash (ibuf.inst, (int) (ibuf.count * sizeof (ibuf.inst[0])), ibuf.count, aliasnear | aliasneeds << 4);
 	if (vr_profile_render) // QVR: (vr_profile_detail 3)
 	{
 		VR_ProfileBegin ("alias flush");
@@ -1736,10 +1738,18 @@ void R_DrawAliasModels (entity_t **ents, int count)
 {
 	int i;
 	aliasclipkeep = true; // QVR (questopt5-8)
+	// QVR BEGIN (aliaspool): parts of their set-up run ahead on the job pool (vr_alias_jobs), the model being set up named
+	VR_AliasPrepBegin (ents, aliaseyemode >= 2 ? 0 : count); // (none in the second eye: its models take the first's, vr_alias_eye_cache)
 	for (i = 0; i < count; i++)
-		if (!VR_AliasDebugHidden (ents[i])) // QVR: (vr_debug_hide_models)
-			R_ALIAS_STEP ("alias model", R_DrawAliasModel_Real (ents[i], ALIAS_STANDARD)); // QVR: (vr_tracy_render_detail)
+		if (!VR_AliasDebugHidden (ents[i])) // (vr_debug_hide_models)
+		{
+			VR_AliasPrepSelect (i);
+			R_ALIAS_STEP ("alias model", R_DrawAliasModel_Real (ents[i], ALIAS_STANDARD)); // (vr_tracy_render_detail)
+		}
+	VR_AliasPrepSelect (-1);
 	R_FlushAliasInstances (false);
+	VR_AliasPrepEnd ();
+	// QVR END
 	aliasclipkeep = false; // QVR
 	R_AliasClipOff (); // QVR
 	VR_TemporalMotionWrites (0); // QVR: on through the models' batches (switching the draw buffers a batch cost GPU time)
