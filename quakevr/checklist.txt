@@ -17,6 +17,8 @@ Flat-screen or VR: watch your body from outside (third-person camera, spectator 
 Flat-screen or VR: Player Appearance > Body Motion off brings back the old upright body (no lean, no hip sway, straighter legs); on again, the motion returns at once. {tags:vr,flatscreen} {test:bodylean}
 Multiplayer: another player (or a bot) running circles and strafing in front of you leans into his curves and strafes the same way your own body does, smoothly, without jitter. {tags:multiplayer,vr,flatscreen} {test:mp_coop_bot}
 Play an AD scene then an id1 scene: the shoulder joins still drawn (vr_model_slot_test) {tags:vr}
+Flat-screen or VR: run and slide along the floor: no footstep sounds while sliding, only the slide's scrape; footsteps come back once you run again. {tags:flatscreen,vr} {test:flat_slide_back}
+Flat-screen: walk and run forward looking straight down at your feet: the view barely bobs towards the feet and back, and the hips no longer wobble from side to side; looking level the bob is as before. {tags:flatscreen} {test:flat_tp_body}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}

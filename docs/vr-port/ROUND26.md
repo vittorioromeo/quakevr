@@ -28124,3 +28124,46 @@ Files: Quake/vr/vr_glsafe.cpp (vr_gl_play_compiles), vr_gfx_gl.cpp, vr_flatlook.
 Tests: vr_igpu_test 31/0; vr_gl_play_compiles 0 in play (flat and VR); vr_multiview_check 108/0; gles_render_test 16/5, the same as on next (its known dark-eye "both drew" and arrays fails, QUEUE 2026-12-04).
 Open: the first frames' seconds on AMD need his frame-time numbers; if it is draw-time compiling, a prewarm draw of each
 program at map load (offscreen, degenerate triangles) is the next step, risky without an AMD GPU to test on.
+## flatfeel: no footsteps in a slide; looking down while walking, less bob towards the feet and less hip wobble (branch agent/flatfeel, 2026-12-07)
+
+His flat-screen notes (2026-12-07): footsteps go on while sliding; looking straight down while walking the camera bobs
+towards the feet and back, and the torso wobbles too much to the sides.
+- **Footsteps in a slide (flat and headset):** the slide (vr_slide.hpp, one for both) moves him fast along the floor and
+  the drawn gait kept stepping under it (its touchdowns are counted by speed, vr_avatar_legs.cpp; the legs not walking is
+  only their pose's share): 4-5 foot sounds a slide, flat and headset alike. Now `playersteps::frame` keeps a touchdown
+  silent while his slide is on (slide::onServer, read under the server's VM) or his drawn body is in the slide's pose
+  (over half: a client of another server, the pose's ease out); QC's old trigger is silent for any sliding player
+  (oldStepSilent, as lying down). The slide's scrape and a landing's sounds unchanged.
+- **The view's bob looking down:** Quake's view bob (V_CalcBob, cl_bob) is straight up and down in the world; looking
+  down that is along the view, the eye coming at the feet and back (6.5 units peak to peak at a run). Keeping it vertical
+  can't help, so it is scaled with the pitch: the floor's picture changes with the eye's move along the view (sin p of
+  it) over its distance (the eye's height over sin p), so the zoom goes as sin^2 p, and the bob is cut by that much:
+  `1 - (1 - vr_flat_bob_look_down) sin^2 p` (default 0.25 straight down; level all of it, looking up as before; a chase
+  view as before). VR_FlatBobScale (vr_flatplay.cpp lookDownBobScale); the body still poses off the unbobbed eye
+  (seatview_t.bob is the scaled bob). Tunables "View Bob Looking Down".
+- **The torso's wobble looking down:** measured from the eye: the pelvis, ~18 units under the eye looking down, moved
+  2.7 units sideways a stride (the chest 0.5): bodylean's hip shift over the standing foot (vr_body_motion_hip_sway
+  0.025 m, ~1.7 units) plus gaitTrunk's sway about the neck (vr_flat_gait_sway 1.5 deg, ~1 unit): 9.9 deg of the view
+  at a run. The lean is ~0 running straight and the counter-turn (hip/chest yaw) moves the hips fore and aft, not
+  sideways. His own flat body seen from his own eyes keeps `1 - (1 - vr_body_motion_look_down) sin^2 p` of those two
+  sideways terms (default 0.25; vr_avatar_motion.cpp lookDownSway, used in leanTrunk and gaitTrunk); third person
+  (vr_flat_tp, chase), other players and the headset body unchanged. Tunables "Motion: Sway Looking Down".
+- **Test:** `vr_flatfeel_test` (new, vr_avatar_feeltest.cpp; Debug > Tests "Flat Walk Feel Test"): flat, vrarena's south
+  run (bodylean's), walk and run looking level, then 85 down; per phase the camera's bob along/across the view off the
+  entity, the drawn torso's sideways span seen from the camera. Run: `run.sh <tree> -ExtraArgs -flatscreenmode -QuitOn
+  "^flatfeel: [0-9]+ passed" -Script "map vrarena; wait30; god; notarget; vr_flatfeel_test; wait30000; toggleconsole;
+  quit"`. Old (both shares 1) 3/3: down run bob along the view 6.53, walk 5.35; pelvis 9.93 / 9.35 deg. New 6/0: level
+  unchanged (across 6.55 run, 5.37 walk; along 0.00; level pelvis 2.70 units), down run bob along 1.67, walk 1.37;
+  pelvis 2.61 / 2.47 deg. Slides: `vr_flatslide_test` gained "no footstep while sliding" (old: 4 heard; new 0, 4
+  touchdowns kept silent) 11/0; `vr_slide_test` the same per full slide (old 4-5 heard in 4 cases; new 0) 44/0.
+  vr_bodylean_test flat 15/0, headset 15/0; flattpbody 33/0; bodytrack_solve 240/0; mp_body 13/0.
+- **Strips:** scratch/flatfeel_pair_down_run.png and _down_walk.png (old over new, 8 frames 4/72 s apart, looking 85
+  down); third person at 60 down old and new pixel-identical (flatfeel_strip_tp_run_*.png). Made by
+  scratch/flatfeel_strips.sh.
+- **Release notes:** docs/vr-port/RELEASE_NOTES_1.2.md (beta 9's Intel section): the start-up line now says only the
+  first start (and the first after an update or a driver change) compiles the shaders; later starts take a second or two.
+- **Files touched that others work in:** vr_avatar_legs.cpp (legs' file): one factor on gaitTrunk's sway line;
+  vr_avatar.cpp: one test hook line after playersteps::frame.
+- **Open:** the drawn gait still counts touchdowns in a slide (the footprints may take them: legs' area); the headset
+  body's sway looking down untouched (not in his note); the drawn hands' forward bob (vr_flat_bob_fwd) still follows the
+  view's pitch (hands only, not the camera).
