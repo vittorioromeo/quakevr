@@ -162,8 +162,6 @@ extern cvar_t vr_show_sight_line;
 extern cvar_t vr_show_controller_off_own;
 extern cvar_t vr_show_controller_off_x;
 extern cvar_t vr_show_controller_off_roll;
-extern cvar_t vr_server_thread;
-extern cvar_t vr_server_thread_check;
 extern cvar_t vr_ssg_fire_anim_speed;
 extern cvar_t vr_show_weapon_text;
 extern cvar_t vr_shot_hide;

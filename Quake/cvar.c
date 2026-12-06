@@ -491,7 +491,6 @@ unsigned int cvar_changes; // seat-shared: QVR, the cvars are the process's (cva
 
 void Cvar_SetQuick (cvar_t *var, const char *value)
 {
-	VR_MAIN_ACCESS ("Cvar_SetQuick"); // QVR: vr_server_thread_check (vr/vr_servertick.cpp)
 	if (var->flags & (CVAR_ROM|CVAR_LOCKED))
 		return;
 	if (CL_SeatIndex () > 0)

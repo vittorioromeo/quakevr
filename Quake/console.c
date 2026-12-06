@@ -1580,7 +1580,6 @@ void Con_Printf (const char *fmt, ...)
 	char		msg[MAXPRINTMSG];
 	static qboolean	inupdate;
 
-	VR_MAIN_ACCESS ("Con_Printf"); // QVR: vr_server_thread_check (vr/vr_servertick.cpp)
 	va_start (argptr, fmt);
 	q_vsnprintf (msg, sizeof(msg), fmt, argptr);
 	va_end (argptr);

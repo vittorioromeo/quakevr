@@ -695,12 +695,6 @@ void poseMove(VrMove& move)
             v = glm::vec3{0.f};
         }
     }
-    else if (vr_server_thread.value == 2.f)
-    {
-        // (svthread1) The threaded order drew last frame from the read before it, a tick behind this move's origin:
-        // moved onto it, as the multiplayer drawn hands are (only its middle: the rest are its half-axes).
-        move.ammoPouch[0] += view::netDrawnShift(move.origin);
-    }
 
     // VR bits: current state only. The server fills in the "PREV" bits once per server
     // frame, so that press edges survive several moves arriving in one frame.

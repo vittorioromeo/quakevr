@@ -35,7 +35,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "glquake.h"
 #include "q_gl.h"
 #include "vr/vr_api_client.h"
-#include "vr/vr_api_runtime.h" // QVR: vr_server_thread_check's VR_MAIN_ACCESS
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
 // QVR END
@@ -105,7 +104,6 @@ R_AllocParticle
 */
 particle_t *R_AllocParticle (void)
 {
-	VR_MAIN_ACCESS ("R_AllocParticle"); // QVR: vr_server_thread_check (vr/vr_servertick.cpp)
 	if (!CL_SeatDrawn ()) // QVR: splitscreen: a seat not drawn spawns nothing (the drawn seats feed the one pool once: CL_SeatEffectFirst)
 		return NULL;
 	if (r_numactiveparticles < r_numparticles)

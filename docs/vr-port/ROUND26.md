@@ -30258,3 +30258,10 @@ run-ahead as S1 (`VR_AliasPrepBegin`'s parallelFor), taken on use on the main th
   them after the "# Session: Flat-screen" line, cl_ship_insert.py inserting before the next [header]) carry no session
   prefix check. The 4 [New] lines without a scene got existing ones (shoulderjoin, ambshafts2_sky_e1m5, flat_tp_body),
   preset90's tag `settings` is `graphics`. 427 passed, 0 failed.
+
+### svthread1 reverted (2026-12-06)
+
+His call: not worth the complexity now (gain only in CPU-bound AD/gore scenes, 1-3.5 ms; 68 race sites; +1 frame world latency).
+The S0 audit (vr_server_thread_check) and vr_server_thread 2 are removed from next; the work is kept on origin branch
+`parked/svthread1` (b18563f499). The audit's results stay in the kit's review/perf_1207/audit1a.md "S0". Next step instead:
+make the server tick itself cheaper (svtickopt).

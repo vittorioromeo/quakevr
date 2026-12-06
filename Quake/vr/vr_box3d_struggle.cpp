@@ -8,7 +8,6 @@
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
-#include "vr_api_runtime.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
@@ -314,7 +313,6 @@ namespace qvr::box3d
 
 void struggleDraw(const glm::vec3& eye)
 {
-    VR_SERVER_ACCESS("box3d::struggleDraw"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || !sv.active || vr_struggle_debug.value == 0.f)
     {
         return;
