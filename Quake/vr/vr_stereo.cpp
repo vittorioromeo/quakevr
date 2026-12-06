@@ -163,6 +163,10 @@ struct DirectDepth
     int    width{0};
     int    height{0};
     bool array{false}; // depth: a two-layer depth/stencil texture, both eyes' (depths[0]: vr_xr_eye_array), not a renderbuffer
+    // singlepass: the two-layer depth made foveated (vr_xr_eye_array_depth_fov: 0 plain, 1 bits and both layers' focal
+    // points, 2 bits alone), and the focal points the driver gave it
+    int fov{0};
+    int points{1};
 };
 constexpr int directImageSlots = 8; // (the Quest's swapchains have 3 images an eye)
 struct DirectTargets
@@ -173,6 +177,15 @@ struct DirectTargets
     bool                                     made{false};
 };
 DirectTargets directTargets;
+// singlepass: the eyes' focal points for the two-layer image and its depth (focusDirect), this frame's
+struct DirectFocus
+{
+    Fov   fov[2]{};
+    float sx{1.f}, sy{1.f}; // (the drawn part of the image: dynamic resolution)
+    bool  valid{false};
+};
+DirectFocus directFocus; // seat-shared: the headset eyes' GL targets (one headset)
+void        focusDirect(GLuint image);
 
 void deleteDirectTargets()
 {
@@ -205,6 +218,29 @@ void deleteDirectTargets()
     directTargets.made = false;
 }
 
+// singlepass: the two-layer depth's foveation (vr_xr_eye_array_depth_fov) while the runtime foveates the images: the
+// Adreno foveates a render pass only when every texture attached is foveated (qfov: form 1's unfoveated depth texture
+// kept the eyes unfoveated; multiview takes no renderbuffer, so the two-layer image went unfoveated: questopt6f).
+// Only while the image itself is foveated: new swapchains' first images can come before the runtime's foveation is on
+// them (bits 0 seen on the device), and a foveated depth beside a plain image is just as incomplete (0x8BFF); the depth
+// is made again (plain, then foveated) as the image's state changes.
+unsigned directDepthFovRefused = 0; // seat-shared: the driver's answer (the modes the driver refused: an incomplete
+                                    // framebuffer; a bit each, for the session)
+[[nodiscard]] int directDepthFoveation(GLuint image)
+{
+    const int mode = za::clamp(static_cast<int>(vr_xr_eye_array_depth_fov.value), 0, 2);
+    if (mode == 0 || (directDepthFovRefused & (1u << mode)) || vr_xr_foveation.value <= 0.f || !image ||
+        !SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
+    {
+        return 0;
+    }
+    GLint bits = 0;
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, image);
+    glGetTexParameteriv(GL_TEXTURE_2D_ARRAY, 0x8BFB, &bits); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
+    return bits != 0 ? mode : 0;
+}
+
 // The eye's image (layered: its layer of the two-layer image) on the bound framebuffer's colour attachment.
 void attachEyeImage(GLuint image, int eye, bool layered)
 {
@@ -229,9 +265,10 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     using AttachFn     = void(APIENTRY*)(GLenum, GLenum, GLenum, GLuint);
     using MultiviewFn  = void(APIENTRY*)(GLenum, GLenum, GLuint, GLint, GLint, GLsizei);
     DirectDepth& depth = directTargets.depths[layered ? 0 : eye];
+    const int    fov   = layered ? directDepthFoveation(image) : 0;
     if (directTargets.made &&
         (directTargets.serial != serial ||
-         (depth.depth && (depth.width != width || depth.height != height || depth.array != layered))))
+         (depth.depth && (depth.width != width || depth.height != height || depth.array != layered || depth.fov != fov))))
     {
         deleteDirectTargets(); // (new swapchains, or the images' size: everything made again)
     }
@@ -261,11 +298,33 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         depth.width  = width;
         depth.height = height;
         depth.array  = layered;
+        depth.fov    = fov;
         if (layered)
         {
             glGenTextures(1, &depth.depth);
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, depth.depth);
+            if (fov > 0) // (the bits before the storage; GL_FOVEATION_ENABLE_BIT_QCOM | GL_FOVEATION_SCALED_BIN_METHOD_BIT_QCOM)
+            {
+                glTexParameteri(GL_TEXTURE_2D_ARRAY, 0x8BFB, 0x1 | 0x2); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
+            }
             GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, GL_DEPTH24_STENCIL8, width, height, 2);
+            if (fov > 0)
+            {
+                GLint points = 0, bits = 0;
+                glGetTexParameteriv(GL_TEXTURE_2D_ARRAY, 0x8BFE, &points); // GL_TEXTURE_FOVEATED_NUM_FOCAL_POINTS_QUERY_QCOM
+                glGetTexParameteriv(GL_TEXTURE_2D_ARRAY, 0x8BFB, &bits);
+                depth.points = za::clamp(points, 1, 4);
+                // (the image's minimum density on the depth: the runtime's, GL_TEXTURE_FOVEATED_MIN_PIXEL_DENSITY_QCOM)
+                GLfloat imageDensity = 0.f;
+                GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, image);
+                glGetTexParameterfv(GL_TEXTURE_2D_ARRAY, 0x8BFC, &imageDensity);
+                GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, depth.depth);
+                glTexParameterf(GL_TEXTURE_2D_ARRAY, 0x8BFC, imageDensity);
+                Con_Printf("VR: the eyes' two-layer depth foveated (vr_xr_eye_array_depth_fov %d): bits %d, focal points %d\n",
+                           fov,
+                           bits,
+                           points);
+            }
             GL_ObjectLabelFunc(GL_TEXTURE, depth.depth, -1, "eyes' depth/stencil (two layers)");
             GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
         }
@@ -296,6 +355,10 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         reinterpret_cast<AttachFn>(SDL_GL_GetProcAddress(
             "glFramebufferRenderbuffer"))(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depth.depth);
     }
+    if (layered)
+    {
+        focusDirect(image); // (singlepass: the image's and the depth's points the same before the check)
+    }
     const GLenum status      = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
     GLenum       multiStatus = 0;
     const auto multiview = layered
@@ -314,6 +377,17 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
             GL_DeleteFramebuffersFunc(1, &d.multiFbo);
             d.multiFbo = 0;
         }
+    }
+    // singlepass: a foveated depth the driver refuses (incomplete): plain from the next frame (made again), said
+    if (layered && depth.fov > 0 &&
+        (status != GL_FRAMEBUFFER_COMPLETE || (multiview && multiStatus != GL_FRAMEBUFFER_COMPLETE)))
+    {
+        directDepthFovRefused |= 1u << depth.fov;
+        Con_Printf(
+            "VR: the driver refused the foveated two-layer depth (status 0x%x, multiview 0x%x): single-pass "
+            "unfoveated from the next frame\n",
+            status,
+            multiStatus);
     }
     // What the driver has on the image (the runtime's XR_FB_foveation sets its QCOM_texture_foveated bits): once an image
     GLint   bits = -1, points = 0;
@@ -556,14 +630,14 @@ void ensureSceneTargets(SceneTargets& t, int allocatedWidth, int allocatedHeight
 // texture's bottom left sx x sy part (dynamic resolution, vr_eye_subimage): the focal point and the fall-off in that
 // part's -1..1, mapped into the whole texture's (the point scaled towards the bottom left corner, the gain by the
 // inverse: the same fall-off over the part drawn).
-void focusTexture(GLuint texture, GLint points, const Fov& fov, float sx, float sy, float gain, float area)
+void focusTexture(GLuint texture, GLint points, const Fov& fov, float sx, float sy, float gain, float area, GLuint layer = 0)
 {
     const float l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
     const float focalX = -1.f + (1.f - (r + l) / (r - l)) * sx;
     const float focalY = -1.f + (1.f - (u + d) / (u - d)) * sy;
     for (GLint point = 0; texture && point < points; point++)
     {
-        foveationParams(texture, 0, static_cast<GLuint>(point), focalX, focalY, gain / sx, gain / sy, area);
+        foveationParams(texture, layer, static_cast<GLuint>(point), focalX, focalY, gain / sx, gain / sy, area);
     }
 }
 
@@ -605,6 +679,42 @@ void foveateEye(const Fov& fov)
     for (const GLuint texture : foveatedTextures(t))
     {
         focusTexture(texture, foveationPoints, fov, sx, sy, foveationGains[level], foveationAreas[level]);
+    }
+}
+
+// singlepass: the two-layer image's foveation matched on its depth (vr_xr_eye_array_depth_fov 1). The Adreno takes a
+// framebuffer whose foveated attachments differ as incomplete (GL_FRAMEBUFFER_INCOMPLETE_FOVEATION_QCOM, 0x8BFF: seen
+// on the device with the depth's own points and with the driver's default ones), and the runtime's focal points can't
+// be read back: so both layers of the image AND of the depth get the same points (each on its eye's projection centre,
+// the fall-off of vr_gl_foveation's level nearest the runtime's: vr_xr_foveation Low 1, Medium 2, High and High (Top)
+// 3) and the depth the image's minimum density, before the framebuffers are checked and again each frame (the runtime
+// may set its own on the image when it is acquired; ours, set after, are what the pass renders with).
+void focusDirect(GLuint image)
+{
+    const DirectDepth& depth = directTargets.depths[0];
+    if (!image || !depth.array || depth.fov != 1 || !depth.depth || !directFocus.valid)
+    {
+        return;
+    }
+    (void)foveationLevel(); // (looks the extension's entry point up once)
+    if (!foveationParams)
+    {
+        return;
+    }
+    const int level = za::clamp(static_cast<int>(vr_xr_foveation.value), 1, 3);
+    for (const GLuint texture : {image, depth.depth})
+    {
+        for (GLuint layer = 0; layer < 2; layer++)
+        {
+            focusTexture(texture,
+                         depth.points,
+                         directFocus.fov[layer],
+                         directFocus.sx,
+                         directFocus.sy,
+                         foveationGains[level],
+                         foveationAreas[level],
+                         layer);
+        }
     }
 }
 
@@ -2146,11 +2256,19 @@ extern "C" int VR_RenderView()
     {
         const unsigned image  = acquire(0, false, false);
         const unsigned serial = be->eyeImagesSerial();
+        stereo::directFocus   = {{frame.eyes[0].fov, frame.eyes[1].fov},
+                                 imageWidth > 0 ? static_cast<float>(drawnWidth) / imageWidth : 1.f,
+                                 imageHeight > 0 ? static_cast<float>(drawnHeight) / imageHeight : 1.f,
+                                 true};
         const stereo::DirectImage* const left = image ? stereo::directImage(0, image, imageWidth, imageHeight, serial, true)
                                                       : nullptr;
         const stereo::DirectImage* const right = left ? stereo::directImage(1, image, imageWidth, imageHeight, serial, true)
                                                       : nullptr;
         singleRun = right && left->multiFbo;
+        if (singleRun)
+        {
+            stereo::focusDirect(image);
+        }
         stereosingle::setDirect(singleRun ? left->multiFbo : 0, singleRun ? left->fbo : 0, singleRun ? right->fbo : 0);
     }
     if (singleRun)
