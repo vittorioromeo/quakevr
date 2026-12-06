@@ -79,4 +79,7 @@ int takeWorldSplitViews();
 // to an R32UI texture), counted the same or not (nothing for an atlas not made).
 void readbackTest(int& passed, int& failed);
 
+// The load's prewarm (deeppc2): the shadow atlases made at the sizes the map's first shadow pass makes them at.
+void prepareShadows();
+
 } // namespace qvr::lighting

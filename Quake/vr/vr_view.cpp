@@ -107,6 +107,7 @@
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_playercolour.hpp"
+#include "vr_humlook.hpp"
 #include "vr_weaponfx.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_weapons.hpp"
@@ -4819,6 +4820,22 @@ void powerupInfo_f()
 }
 
 } // namespace view_detail
+
+// deeppc2: the signon's prewarm (VR_SignonPrewarm: the stats in): your body's clothes mask (clothhue) for the skin
+// showPlayerState gives it (its armour; its damage before any washing), read and uploaded before the first frame drawn
+// (5-9 ms of it, playerRows's first use). Only where clothesRows would recolour it (your colour on the clothes, or a
+// team game). Another skin by the first frame (a wound washed): made then, as before.
+void qvr::view::prepareBodySkin()
+{
+    if (vr_player_clothes_colour.value == 0.f && !playercolour::teamGame())
+    {
+        return;
+    }
+    const int skin = vr_body_state.value != 0.f
+                         ? view_detail::armorWorn() * 4 + (wounds::replacesSkins() ? 0 : view_detail::damageLevel())
+                         : 0;
+    humlook::preparePlayerSkin(skin);
+}
 
 namespace qvr::view
 {

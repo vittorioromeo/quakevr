@@ -28537,3 +28537,25 @@ in a few bands and one long band set the join):
 - Paced bench, A/B exes interleaved, medians of 3: combat_48 cpu 6.20 -> 6.13 ms; mp_bots8 and fight_ad_tears
   unchanged within noise.
 Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
+
+## deeppc2: the first frames after a load, Box3D's new bodies on AD (branch agent/deeppc2, 2026-12-06)
+
+- **Report:** `qvr-kit/review/perf_1207/deeppc.md`, "Round 2" (tables, Tracy breakdowns, the look check).
+- **First frames** (load_e1m1/load_e4m7, the session's first load, medians of 3): first frame 69.8 -> 49.8 ms and
+  65.9 -> 48.8; the second 25.1 -> 10.0 and 23.7 -> 9.7; load time within noise (~26 ms of work moved in).
+  - Teleporter views: the eyes' portal targets made in the prewarm at the eye frame's allocated size
+    (vr_stereo.cpp preparePortalsNow), not at the first eye frame (12-14 ms).
+  - Your body's clothes mask (clothhue): its texels classified by a small hash, not a 48-colour scan per texel (same
+    indices: clothhue_mask_test's counts identical), and made at signon 3 for the skin you will wear
+    (view::prepareBodySkin; 10 ms of the first frame).
+  - The load's heap hold let go at signon 3 (VR_SignonPrewarm), not in the first frame (8.5 ms, unzoned). Tracy
+    zones "load end", "startup end".
+  - Shadows: VR_RenderShadowMaps read r_drawworld_cheatsafe before R_SetupView set it (false before a session's first
+    world view: that frame had no shadows and freed the atlases, the next made them again); it tests r_drawworld
+    itself now, and the atlases are made and cleared in the prewarm ("shadow atlases", lighting::prepareShadows).
+- **Box3D's new bodies on AD maps:** all the big ones (12-23 ms, ~100 ms a load) are the brush movers' hulls
+  (moverHulls) in the load's first server frames, behind the loading screen; in play under 2 ms. Not changed; the job
+  pool or a disk cache for them proposed in the report.
+- **Look:** start's teleporter views A vs B alike with portals or shadows off; with both on, the gate's view is
+  sometimes lit without its shadows for its first moments in A and B alike (timing).
+- **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.

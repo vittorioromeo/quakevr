@@ -19,6 +19,7 @@
 #include "vr_profile.h"
 #include "vr_files.hpp"
 #include "vr_startlog.hpp"
+#include "vr_tracy.h"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -403,12 +404,13 @@ extern "C" void VR_TimeFrameEnd(int signedOn, int idle)
         }
         mark(load, "first frame drawn", now);
         load.open = false;
+        QVR_TRACY_SCOPE(loadEndZone, "load end"); // (deeppc2: was the first frame's unzoned 8.5 ms, the heap's purge)
         qvr::loadbar::end();
         qvr::startlog::loadEnd(now, false, workLine(load).cStr());
         qvr::bench::loadEnded();
         VR_ImagePrefetchEnd();
         VR_FileCacheEnable(0);
-        VR_CrtHeapLoadHold(0, 0);
+        VR_CrtHeapLoadHold(0, 0); // (nothing now: VR_SignonPrewarm let it go; a load without signon 3's prewarm here)
         const double ms = (load.last - load.start) * 1000.0;
         loads.pushBack(va("vr_startup_times: load %d: %.1f ms (%s)",
                           static_cast<int>(loads.size()) + 1,
@@ -450,6 +452,7 @@ extern "C" void VR_TimeFrameEnd(int signedOn, int idle)
     }
     if (startup.open && !load.open)
     {
+        QVR_TRACY_SCOPE(startupEndZone, "startup end");
         mark(startup, "first frame drawn", now);
         startup.open = false;
         qvr::startlog::startupEnd(now,

@@ -1542,10 +1542,11 @@ void selectDlights(const glm::vec3& eye, float dt)
     }
 }
 
-void selectMapLights(const glm::vec3& eye, float dt)
+// The map lights' slots for this map: how many, their size (texels a face).
+void mapSlotPlan(int& wanted, float& size)
 {
-    int         wanted = static_cast<int>(vr_shadow_maplights.value);
-    const float size   = pow2Floor(za::clamp(vr_shadow_maplight_size.value, 64.f, 2048.f));
+    wanted = static_cast<int>(vr_shadow_maplights.value);
+    size   = pow2Floor(za::clamp(vr_shadow_maplight_size.value, 64.f, 2048.f));
     // The world depth cache: slots of 3 x 2 faces, in at most 8192 x 8192; with vr_shadow_atlas_grow no more than
     // the map has lights (its static atlas no larger than they need).
     const int columns = za::max(1, static_cast<int>(8192.f / (3.f * size)));
@@ -1555,6 +1556,32 @@ void selectMapLights(const glm::vec3& eye, float dt)
     {
         wanted = za::min(wanted, static_cast<int>(modellight::mapLights().size()));
     }
+}
+
+// The static atlas's size for `used` slots of `size`.
+void staticAtlasSize(int used, float size, int& w, int& h)
+{
+    const int columns = za::max(1, static_cast<int>(8192.f / (3.f * size)));
+    w                 = static_cast<int>(3.f * size) * za::min(columns, used);
+    h                 = static_cast<int>(2.f * size) * ((used + columns - 1) / columns);
+}
+
+// The atlas's width: vr_shadow_atlas, at most 8192, the driver's largest texture, and 4096 in GL safe mode
+// (vr_glsafe.cpp).
+[[nodiscard]] int atlasWidth()
+{
+    const float atlasMax = VR_GLSafeOff(VR_GLSAFE_SHADOW_ATLAS)
+                               ? 4096.f
+                               : static_cast<float>(za::clamp(gl_max_texture_size, 1024, 8192));
+    return static_cast<int>(pow2Floor(za::clamp(vr_shadow_atlas.value, 1024.f, atlasMax)));
+}
+
+void selectMapLights(const glm::vec3& eye, float dt)
+{
+    int   wanted = 0;
+    float size   = 0.f;
+    mapSlotPlan(wanted, size);
+    const int columns = za::max(1, static_cast<int>(8192.f / (3.f * size)));
 
     if (cl.worldmodel != slotsWorld || worldGeneration() != slotsGeneration || size != mapSlotSize ||
         static_cast<int>(mapSlots.size()) != wanted)
@@ -1760,14 +1787,14 @@ AtlasGrowth atlasGrowth;
     return za::clamp((static_cast<int>(rows) + band - 1) / band * band, band, width);
 }
 
-// What the map's lights could ask for at once, packed (the rows).
-[[nodiscard]] float atlasEstimate(int width)
+// What the map's lights could ask for at once, packed (the rows): `slots` map light slots of `slotSize`.
+[[nodiscard]] float atlasEstimateFor(int width, za::SizeT slots, float slotSize)
 {
     za::Vector<Request>& requests = shadowScratch.estimate;
     requests.clear();
-    for (za::SizeT i = 0; i < mapSlots.size(); i++)
+    for (za::SizeT i = 0; i < slots; i++)
     {
-        requests.pushBack({mapSlotSize, nullptr, nullptr});
+        requests.pushBack({slotSize, nullptr, nullptr});
     }
     const int   dlights = za::clamp(static_cast<int>(vr_shadow_dlights.value), 0, MAX_DLIGHTS);
     const float maxSize = pow2Floor(za::clamp(vr_shadow_dlight_size.value, 64.f, 2048.f));
@@ -1780,6 +1807,11 @@ AtlasGrowth atlasGrowth;
         requests.pushBack({za::min(2.f * maxSize, 2048.f), nullptr, nullptr, 1.f, 1.f});
     }
     return packRows(requests, width);
+}
+
+[[nodiscard]] float atlasEstimate(int width)
+{
+    return atlasEstimateFor(width, mapSlots.size(), mapSlotSize);
 }
 
 // A moment a frame's hitch goes unfelt.
@@ -2262,6 +2294,51 @@ void lighting::readbackTest(int& passed, int& failed)
     }
 }
 
+// deeppc2: the load's prewarm (vr_main.cpp prewarmSteps, "shadow atlases"): the two atlases made now at the sizes the
+// map's first shadow pass makes them at (were ~15 ms of the second frame drawn, the first with shadows: the static
+// atlas's and the atlas's textures). The static one at selectMapLights's slots; the atlas at ensureAtlas's first height
+// for a map (its estimate: its own rows are the frame's, none yet). The first pass finds them made, or makes them again
+// at the size it wants (a frame asking more rows than the estimate: as before).
+void lighting::prepareShadows()
+{
+    if (!cl.worldmodel || (vr_shadow_dlights.value <= 0.f && vr_shadow_maplights.value <= 0.f) || !shadowsSupported() ||
+        !ensureProgram())
+    {
+        return;
+    }
+    // (each cleared once, as the frames clear them: the driver gives a texture its memory at its first use, not when
+    // it is made)
+    const auto clearOnce = [](const DepthTarget& t)
+    {
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, t.fbo);
+        glDisable(GL_SCISSOR_TEST);
+        GL_SetState(glstate & ~GLS_NO_ZWRITE);
+        GL_ClearDepthfFunc(0.f);
+        glClear(GL_DEPTH_BUFFER_BIT);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
+    };
+    int   slots    = 0;
+    float slotSize = 0.f;
+    mapSlotPlan(slots, slotSize);
+    if (slots > 0)
+    {
+        int w = 0, h = 0;
+        staticAtlasSize(slots, slotSize, w, h);
+        if (ensure(staticAtlas, w, h, "shadow static atlas"))
+        {
+            clearOnce(staticAtlas);
+        }
+    }
+    const int width  = atlasWidth();
+    const int height = vr_shadow_atlas_grow.value != 0.f
+                           ? atlasRows(width, atlasEstimateFor(width, static_cast<za::SizeT>(slots), slotSize))
+                           : width;
+    if (ensure(atlas, width, height, "shadow atlas"))
+    {
+        clearOnce(atlas);
+    }
+}
+
 // ----------------------------------------------------------------------------
 // Engine hooks
 
@@ -2296,8 +2373,12 @@ extern "C" void VR_RenderShadowMaps(void)
     const glm::vec3 eye = once ? portals::cameraOrigin()
                                : glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     selectPortalLights(eye);
-    frameEnabled = (vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f || portalLightCount > 0) &&
-                   cl.worldmodel && r_drawworld_cheatsafe && shadowsSupported() && ensureProgram();
+    // (r_drawworld's cheat-safe test as R_SetupView makes it, after this pass: its flag here was the last view's, false
+    // before a session's first view of a world: that frame had no shadows and freed the atlases, the next made them
+    // again; deeppc2: the load's prewarm makes them)
+    const bool drawWorld = cl.maxclients != 1 || r_drawworld.value != 0.f;
+    frameEnabled         = (vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f || portalLightCount > 0) &&
+                           cl.worldmodel && drawWorld && shadowsSupported() && ensureProgram();
     if (!frameEnabled)
     {
         for (DlightSlot& s : dlightSlots)
@@ -2349,11 +2430,7 @@ extern "C" void VR_RenderShadowMaps(void)
     }
 
     // Pack this frame's faces.
-    // At most 8192, the driver's largest texture, and 4096 in GL safe mode (vr_glsafe.cpp).
-    const float          atlasMax  = VR_GLSafeOff(VR_GLSAFE_SHADOW_ATLAS)
-                                         ? 4096.f
-                                         : static_cast<float>(za::clamp(gl_max_texture_size, 1024, 8192));
-    const int            atlasSize = static_cast<int>(pow2Floor(za::clamp(vr_shadow_atlas.value, 1024.f, atlasMax)));
+    const int            atlasSize = atlasWidth();
     za::Vector<Request>& requests  = shadowScratch.requests;
     requests.clear();
     for (DlightSlot& slot : dlightSlots)
@@ -2427,10 +2504,8 @@ extern "C" void VR_RenderShadowMaps(void)
 
     if (!mapSlots.empty())
     {
-        const int columns = za::max(1, static_cast<int>(8192.f / (3.f * mapSlotSize)));
-        const int used    = static_cast<int>(mapSlots.size());
-        const int w       = static_cast<int>(3.f * mapSlotSize) * za::min(columns, used);
-        const int h       = static_cast<int>(2.f * mapSlotSize) * ((used + columns - 1) / columns);
+        int w = 0, h = 0;
+        staticAtlasSize(static_cast<int>(mapSlots.size()), mapSlotSize, w, h);
         if (staticAtlas.width != w || staticAtlas.height != h)
         {
             for (MapSlot& s : mapSlots)
