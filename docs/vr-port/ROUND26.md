@@ -28315,8 +28315,14 @@ sternum, so the elbows go out to the sides more (the rope's vr_rope_elbow_wide),
   slide's elbows 1.61, shake 2.12: as with the catch-up off); bodytrack_elbow 7/0 (6/1 before the catch-up stood aside
   for the tracked fit); before the merge: bodytrack_solve 240/0; mp_body 13/0 (mp_netsafe 14/0); flattpbody 33/0;
   flatwall 16/1 (tilted shots) and flatads 12/1 (fov section), their known failures (sights, not arms).
-  vr_flatladder_test run drawn (scratch lp_flat.sh, for armstep) fails case 4 "timed out" with the changes off and on
-  alike; flatladder_test.sh (batched, undrawn) not run.
+- **Side by side with next** (after the swivel-only change; origin/next fd24e2188 checked out and built in the same tree,
+  against the branch merged on it 07b00dd7f; each script alone, one after the other): flatladder_test.sh 6/1 on both,
+  the same failure: vrtutorial case 4 "timed out (step 2, ground 0, on the ladder 0, feet at 0.0, at 2942.0 490.0)"
+  (the branch's first run also had the VR lookout rope "timed out (step 5, on the rope 0)" once: 5/2; that run alone
+  3 times passed 5/0, with the changes on twice and off once, and the whole script again 6/1, as next);
+  flatwall 16/1 on both ("tilted, the shots still go through the crosshair's point"); flatads 12/1 on both ("fov:
+  his look kept at fov 95 ..."). The climbhands main-hand step, the rope slide and bodytrack_elbow were rerun after
+  the change: as above (9/0, 9/0 slide, bone error under 0.0005).
 - Armed monsters' arms (vr_agarms.cpp) not touched. Files: Quake/vr/vr_avatar.cpp, vr_tunables.inc (+ the generated
   tunables headers: three constants renumber the rest), vr_tunables_rows.inc, vr_cvars.inc (+ cvars/vr_cvars_body.hpp),
   vr_menu_rows.inc, vr_menu_debug.inc.
