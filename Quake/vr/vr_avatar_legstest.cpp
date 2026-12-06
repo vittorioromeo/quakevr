@@ -9,7 +9,16 @@
 // vrtesthall: walking up its stairs and running up its ramp. `strip` after either prints `legstrip` lines (the legs'
 // joints, every second frame, walking and running) for Misc/quakevr/legs_strip.py. With vr_body_gait 0 (the old cycle)
 // the numbers only, no checks. `vr_legs_test stops` (gemrev4) on vrarena: stopping only, from a run at a few points of
-// the cycle and with vr_body_gait_duty_walk 0.5 (restored after): once stopped no foot lifts off, one step. Verdict legs.
+// the cycle and with vr_body_gait_duty_walk 0.5 (restored after): once stopped no foot lifts off, one step.
+// (legs3) Every sampled phase also checks a person's joints: the knee bent 0..150 deg and hinging forward (its bend
+// towards the leg's front, never backwards), the hip's flexion, abduction and adduction in a person's range; and prints
+// the ankles' least gap across the body, the knees' and ankles' place along the body's forward, the hips' bounce and
+// the share of frames in the air. `vr_legs_test dirs` (vrarena, flat-screen for the crouched cases): every way and
+// speed (dirCases: walking and running forward, backwards, strafing, the four diagonals, crouch walking forward,
+// sideways and backwards), each checked as above and for its own: the feet never cross (the gap across the body), a
+// run's bounce small and level, crouched the knees ahead of the hips and the feet under the body. `shots` with it: one
+// cycle of screenshots from the side and from the front for each (vr_body_legs_cam's camera following the body; a
+// `legshot` line each), for Misc/quakevr/legs_shots.py. Verdict legs.
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "common.h"
@@ -18,14 +27,19 @@
 #include "client.h"
 #include "vr_testkit.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flycam.hpp"
 #include "vr_api_host.h"
+#include "vr_api_runtime.h"
 #include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_body.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -57,8 +71,42 @@ enum Phase : int
     Stop,
     Stairs,
     Ramp,
+    Dirs, // (legs3) dirCases, each in turn
+    Shots,
     Done = 99
 };
+
+// (legs3) The ways and speeds `vr_legs_test dirs` walks, each from the run's place travelling east (`yaw` faces the
+// body so that its keys take it east), crouched with the flat-screen crouch (a headset game skips those).
+struct DirCase
+{
+    const char* name;
+    const char* keys;
+    int         run; // cl_alwaysrun
+    bool        crouch;
+    int         yaw;
+    bool        straight; // the feet must never cross
+};
+// clang-format off
+constexpr DirCase dirCases[]{
+    {"walk forward",            "+forward\n",             0, false, 0,   true},
+    {"run forward",             "+forward\n",             1, false, 0,   true},
+    {"walk backwards",          "+back\n",                0, false, 180, true},
+    {"run backwards",           "+back\n",                1, false, 180, true},
+    {"walk strafe right",       "+moveright\n",           0, false, 90,  true},
+    {"run strafe right",        "+moveright\n",           1, false, 90,  true},
+    {"run strafe left",         "+moveleft\n",            1, false, 270, true},
+    {"walk diagonal fwd right", "+forward\n+moveright\n", 0, false, 45,  true},
+    {"run diagonal fwd left",   "+forward\n+moveleft\n",  1, false, 315, true},
+    {"run diagonal back left",  "+back\n+moveleft\n",     1, false, 225, true},
+    {"walk diagonal back right","+back\n+moveright\n",    0, false, 135, true},
+    {"crouch walk forward",     "+forward\n",             0, true,  0,   true},
+    {"crouch strafe right",     "+moveright\n",           0, true,  90,  true},
+    {"crouch walk backwards",   "+back\n",                0, true,  180, true},
+};
+// clang-format on
+constexpr int dirCaseCount = sizeof(dirCases) / sizeof(dirCases[0]);
+constexpr int shotsACycle  = 8;
 
 [[nodiscard]] const char* phaseName(int p)
 {
@@ -142,6 +190,16 @@ struct Acc
     int   stopToeOffs{0}, stopLandings{0};
     bool  stopPlanted[2]{true, true};
     float stopDuty{0.f}, stoppedDuty{0.f};
+    // (legs3) a person's joints, every frame (degrees; metres of the body along the body's own axes)
+    float kneeHi{0.f};                         // the most either knee bends
+    float hingeLo{1.f};                        // the least cosine of a bent knee's bend with the leg's front
+    float hipFlexLo{999.f}, hipFlexHi{-999.f}; // the thigh forward of straight down (back: negative)
+    float abductLo{999.f}, abductHi{-999.f};   // ... out to its own side (in: negative)
+    float gapLo{999.f};                        // the ankles' least gap across the body (left's less right's)
+    float kneeFwdLo{999.f}, kneeFwdHi{-999.f}; // the knees along the body's forward from their hips
+    float ankleFwdLo{999.f}, ankleFwdHi{-999.f};
+    float pelvisLo{999.f}, pelvisHi{-999.f}; // the pelvis over the floor
+    int   flight{0};                         // frames neither foot planted
 };
 
 struct LegsTest
@@ -155,6 +213,15 @@ struct LegsTest
     bool           old{false};   // vr_body_gait 0: numbers only
     bool           stops{false}; // (gemrev4) `stops`: only the stops, each case of stopCases
     int            stopCase{0};
+    bool           dirs{false};  // (legs3) `dirs`: the ways and speeds of dirCases
+    bool           shots{false}; // ... and a cycle of screenshots from each side
+    int            dirCase{0};
+    int            dirFirst{0}, dirLast{0}; // dirs' first and last case, plus one (0: all)
+    int            shotView{0};    // Shots: 1 the side's, 2 the front's
+    int            shotFrame{-1};  // ... frames since the left foot landed (-1: waiting for it)
+    float          shotCycle{0.f}; // ... frames a cycle
+    int            shotsTaken{0};
+    char           legsCam[16]{};              // vr_body_legs_cam as it was
     char           dutyWalk[16]{};             // vr_body_gait_duty_walk as it was
     unsigned       stepsAt{0u};                // turning: the steps before
     float          slidAt{0.f}, pulledAt{0.f}; // Gait::slid, Gait::pulled as the phase began
@@ -282,6 +349,44 @@ void sample(const Body& b, float dt)
         a.wasPlanted[side] = q >= 0.f;
         a.havePrev[side]   = true;
         a.prev[side]       = at;
+        {
+            // (legs3) A person's joints: the knee's bend and its way (from the hip-to-ankle line towards the leg's
+            // front: between the body's and the foot's, as solveLeg's kneeDir), the thigh's flexion and abduction.
+            const glm::vec3 hip = b.bones[thigh].pos, kn = b.bones[thigh + 1].pos;
+            const glm::vec3 thighV = kn - hip, line = ankle - hip;
+            const glm::vec3 toes = b.bones[thigh + 2].rot[0];
+            const glm::vec3 legFwd = glm::normalize(b.fwd + glm::normalize(glm::vec3{toes.x, toes.y, 0.f} + b.fwd * 1e-3f));
+            a.kneeHi = za::max(a.kneeHi, knee);
+            if (knee > 20.f && glm::length(line) > 1e-3f)
+            {
+                const glm::vec3 l1 = glm::normalize(line);
+                const glm::vec3 n  = thighV - l1 * glm::dot(thighV, l1);
+                if (glm::length(n) > 1e-4f)
+                {
+                    a.hingeLo = za::min(a.hingeLo, glm::dot(glm::normalize(n), legFwd));
+                }
+            }
+            const glm::vec3 outward = side == 0 ? b.left : -b.left;
+            const float     flex    = glm::degrees(za::atan2(glm::dot(thighV, b.fwd), -thighV.z));
+            const float     abduct  = glm::degrees(za::atan2(glm::dot(thighV, outward), -thighV.z));
+            a.hipFlexLo             = za::min(a.hipFlexLo, flex);
+            a.hipFlexHi             = za::max(a.hipFlexHi, flex);
+            a.abductLo              = za::min(a.abductLo, abduct);
+            a.abductHi              = za::max(a.abductHi, abduct);
+            a.kneeFwdLo             = za::min(a.kneeFwdLo, glm::dot(thighV, b.fwd) / k);
+            a.kneeFwdHi             = za::max(a.kneeFwdHi, glm::dot(thighV, b.fwd) / k);
+            a.ankleFwdLo            = za::min(a.ankleFwdLo, glm::dot(line, b.fwd) / k);
+            a.ankleFwdHi            = za::max(a.ankleFwdHi, glm::dot(line, b.fwd) / k);
+        }
+    }
+    {
+        const glm::vec3 across = b.bones[FootL].pos - b.bones[FootR].pos;
+        a.gapLo                = za::min(a.gapLo, glm::dot(across, b.left) / k);
+        const float pelvis     = (b.bones[Pelvis].pos.z - b.footFloorZ) / k;
+        a.pelvisLo             = za::min(a.pelvisLo, pelvis);
+        a.pelvisHi             = za::max(a.pelvisHi, pelvis);
+        const WalkState w      = walkState();
+        a.flight += !w.planted[0] && !w.planted[1] ? 1 : 0;
     }
     if (lt.strip && (lt.phase == Walk || lt.phase == Run) && a.n % 2 == 0)
     {
@@ -357,6 +462,71 @@ void report(const char* name, bool checkSlide, float slideMost, float wholeMost 
     }
 }
 
+// (legs3) A person's joints through the phase (every sampled phase), the feet never crossing (`straight`: the ways
+// with no turn), crouched the knees ahead and the feet under the body, running the hips' bounce small.
+void reportJoints(const char* name, bool straight, bool crouch, bool running)
+{
+    const Acc&  a      = lt.a;
+    const float flight = a.n ? static_cast<float>(a.flight) / a.n : 0.f;
+    const float bounce = a.pelvisHi - a.pelvisLo;
+    Con_Printf(
+        "legs: %s: joints: knee up to %.0f deg, its bend with the leg's front at least %.2f; hip flexion %.0f..%.0f "
+        "deg, abduction %.0f..%.0f deg; the ankles' gap across %.2f m at the least; knees %.2f..%.2f m and ankles "
+        "%.2f..%.2f m ahead of the hips; pelvis %.2f..%.2f m (bounce %.3f); in the air %.0f%% of the frames\n",
+        name,
+        a.kneeHi,
+        a.hingeLo,
+        a.hipFlexLo,
+        a.hipFlexHi,
+        a.abductLo,
+        a.abductHi,
+        a.gapLo,
+        a.kneeFwdLo,
+        a.kneeFwdHi,
+        a.ankleFwdLo,
+        a.ankleFwdHi,
+        a.pelvisLo,
+        a.pelvisHi,
+        bounce,
+        100.f * flight);
+    if (a.n == 0)
+    {
+        return;
+    }
+    ltCheck(a.kneeHi <= 150.f, "%s: the knees bend at most 150 deg (%.0f)", name, a.kneeHi);
+    ltCheck(a.hingeLo >= 0.2f, "%s: the knees hinge forward, never backwards (%.2f, at least 0.20)", name, a.hingeLo);
+    ltCheck(a.hipFlexLo >= -35.f && a.hipFlexHi <= 120.f,
+            "%s: the hips flex in a person's range (%.0f..%.0f deg, -35..120)",
+            name,
+            a.hipFlexLo,
+            a.hipFlexHi);
+    ltCheck(a.abductLo >= -25.f && a.abductHi <= 45.f,
+            "%s: the hips spread in a person's range (%.0f..%.0f deg, -25..45)",
+            name,
+            a.abductLo,
+            a.abductHi);
+    if (straight)
+    {
+        ltCheck(a.gapLo >= 0.04f, "%s: the feet never cross (the ankles %.2f m apart at the least, 0.04)", name, a.gapLo);
+    }
+    if (crouch)
+    {
+        ltCheck(a.kneeFwdLo >= -0.05f,
+                "%s: crouched, the knees never behind the hips (%.2f m, at least -0.05)",
+                name,
+                a.kneeFwdLo);
+        ltCheck(a.ankleFwdLo >= -0.45f && a.ankleFwdHi <= 0.45f,
+                "%s: crouched, the feet under the body (%.2f..%.2f m of the hips, within 0.45)",
+                name,
+                a.ankleFwdLo,
+                a.ankleFwdHi);
+    }
+    if (running)
+    {
+        ltCheck(bounce <= 0.08f, "%s: the hips' bounce small (%.3f m, at most 0.08)", name, bounce);
+    }
+}
+
 [[nodiscard]] const char* turnOn()
 {
     return flatplay::active() ? "+left\n" : "vr_snap_turn 0\nvr_mock_stick main -1 0\n";
@@ -377,6 +547,19 @@ constexpr const char* backAt   = "-550 -700 24 0 180 0";
 constexpr const char* circleAt = "-250 -761 24 0 0 0";
 constexpr const char* stairsAt = "-50 592 24 0 0 0";
 constexpr const char* rampAt   = "-160 300 24 0 90 0";
+constexpr float       dirsAt[3]{-550.f, -700.f, 24.f}; // (legs3: the run's place, each way facing so that it goes east)
+
+void next(int p);
+
+// (legs3) dirs: the next of dirCases (a headset game skips the crouched ones: the crouch is flat-screen's), or done.
+void nextDir()
+{
+    while (++lt.dirCase < dirCaseCount && dirCases[lt.dirCase].crouch && !flatplay::active())
+    {
+    }
+    const bool past = lt.dirLast > 0 && lt.dirCase > lt.dirLast - 1;
+    next(lt.dirCase < dirCaseCount && !past ? Dirs : Done);
+}
 
 void next(int p)
 {
@@ -429,7 +612,33 @@ void next(int p)
         case Ramp:
             Cbuf_InsertText(va("-forward\ncl_alwaysrun 1\nsetpos %s\nnoclip\n+forward\n", rampAt));
             break;
+        case Dirs:
+        {
+            const DirCase& c = dirCases[lt.dirCase];
+            Cbuf_InsertText(
+                va("-forward\n-back\n-moveright\n-moveleft\n%scl_alwaysrun %d\nsetpos %.0f %.0f %.0f 0 %d 0\n"
+                   "noclip\n%s%s",
+                   c.crouch ? "" : "-flatcrouch\n",
+                   c.run,
+                   dirsAt[0],
+                   dirsAt[1],
+                   dirsAt[2],
+                   c.yaw,
+                   c.crouch ? "+flatcrouch\n" : "",
+                   c.keys));
+            break;
+        }
+        case Shots:
+            lt.shotView   = 1;
+            lt.shotFrame  = -1;
+            lt.shotsTaken = 0;
+            Cbuf_InsertText("vr_body_legs_cam 1\n");
+            break;
         case Done:
+            if (lt.dirs)
+            {
+                Cbuf_InsertText(va("-moveleft\n-flatcrouch\nvr_body_legs_cam \"%s\"\n", lt.legsCam));
+            }
             Cbuf_InsertText(va("-forward\n-back\n-moveright\n%s", turnOff()));
             if (lt.stops)
             {
@@ -472,7 +681,7 @@ void frame(const Body& b)
             {
                 lt.restPitch[0] = footPitch(b, 0);
                 lt.restPitch[1] = footPitch(b, 1);
-                next(lt.slopes ? Stairs : lt.stops ? StopRun : Walk);
+                next(lt.slopes ? Stairs : lt.stops ? StopRun : lt.dirs ? Dirs : Walk);
             }
             break;
         case Walk:
@@ -494,6 +703,7 @@ void frame(const Body& b)
             {
                 const int p = lt.phase;
                 report(phaseName(p), true, 5.f);
+                reportJoints(phaseName(p), p != Circle, false, p == Run);
                 if (p == Walk)
                 {
                     ltCheck(lt.a.kneeSwingHi >= 45.f,
@@ -653,7 +863,82 @@ void frame(const Body& b)
             {
                 // (the ramp slow, about 3 m/s: the roll heel to toe is most of the ankle's move through a stance)
                 report(phaseName(lt.phase), true, 10.f, lt.phase == Stairs ? 20.f : 40.f);
+                reportJoints(phaseName(lt.phase), false, false, false);
                 next(lt.phase == Stairs ? Ramp : Done);
+            }
+            break;
+        }
+        case Dirs:
+        {
+            if (!steady())
+            {
+                break;
+            }
+            if (lt.a.n == 0)
+            {
+                lt.start   = b.bones[Pelvis].pos;
+                lt.start.z = b.footFloorZ;
+            }
+            sample(b, dt);
+            if (lt.a.n >= sampleFrames)
+            {
+                const DirCase& c = dirCases[lt.dirCase];
+                report(c.name, true, 5.f);
+                reportJoints(c.name, c.straight, c.crouch, c.run != 0 && !c.crouch);
+                if (lt.shots)
+                {
+                    next(Shots);
+                }
+                else
+                {
+                    nextDir();
+                }
+            }
+            break;
+        }
+        case Shots:
+        {
+            // One cycle from the left foot's landing (the phase's wrap), shotsACycle screenshots evenly through it,
+            // from the side, then the next cycle from the front.
+            if (lt.shotFrame < 0)
+            {
+                if (gait.legs > 0.f && gait.phase < gait.prevPhase)
+                {
+                    lt.shotFrame  = 0;
+                    lt.shotCycle  = 72.f / za::max(gait.rate, 0.2f);
+                    lt.shotsTaken = 0;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            if (lt.shotsTaken < shotsACycle &&
+                lt.shotFrame >= static_cast<int>(static_cast<float>(lt.shotsTaken) * lt.shotCycle / shotsACycle))
+            {
+                Con_Printf("legshot %d %s %d %s\n",
+                           lt.dirCase,
+                           lt.shotView == 1 ? "side" : "front",
+                           lt.shotsTaken,
+                           dirCases[lt.dirCase].name);
+                Cbuf_AddText("screenshot\n");
+                lt.shotsTaken++;
+            }
+            lt.shotFrame++;
+            if (lt.shotsTaken >= shotsACycle)
+            {
+                if (lt.shotView == 1)
+                {
+                    lt.shotView   = 2;
+                    lt.shotFrame  = -1;
+                    lt.shotsTaken = 0;
+                    Cbuf_InsertText("vr_body_legs_cam 2\n");
+                }
+                else
+                {
+                    Cbuf_InsertText("vr_body_legs_cam 0\n");
+                    nextDir();
+                }
             }
             break;
         }
@@ -674,7 +959,16 @@ void test_f()
         lt.slopes = lt.slopes || !q_strcasecmp(Cmd_Argv(i), "slopes");
         lt.strip  = lt.strip || !q_strcasecmp(Cmd_Argv(i), "strip");
         lt.stops  = lt.stops || !q_strcasecmp(Cmd_Argv(i), "stops");
+        lt.shots  = lt.shots || !q_strcasecmp(Cmd_Argv(i), "shots");
+        lt.dirs   = lt.dirs || lt.shots || !q_strcasecmp(Cmd_Argv(i), "dirs");
+        if (Cmd_Argv(i)[0] >= '0' && Cmd_Argv(i)[0] <= '9')
+        {
+            // (dirs: from this case on, and up to the next number's: a long run split in parts)
+            (lt.dirFirst ? lt.dirLast : lt.dirFirst) = 1 + Q_atoi(Cmd_Argv(i));
+        }
     }
+    lt.dirCase = lt.dirFirst > 0 ? za::min(lt.dirFirst - 1, dirCaseCount - 1) : 0;
+    q_snprintf(lt.legsCam, sizeof(lt.legsCam), "%s", vr_body_legs_cam.string);
     q_snprintf(lt.dutyWalk, sizeof(lt.dutyWalk), "%s", Cvar_VariableString("vr_body_gait_duty_walk"));
     lt.old = vr_body_gait.value == 0.f;
     q_snprintf(lt.snapTurn, sizeof(lt.snapTurn), "%s", Cvar_VariableString("vr_snap_turn"));
@@ -698,3 +992,33 @@ void initLegsTest()
 }
 
 } // namespace qvr::avatar::detail
+
+// V_CalcRefdef, last (vr_api_runtime.h): vr_body_legs_cam (legs3; Debug > Body; `vr_legs_test shots`), flat-screen: a
+// camera following the body at its hips' height, 80 units out to its right (1), in front (2), to its left (3) or behind
+// (4), looking at its legs; the body posed from his own eye (flycam::borrowView), as the fly camera's view.
+extern "C" void VR_LegsCamView(float* vieworg, float* viewangles)
+{
+    using namespace qvr;
+    const int mode = static_cast<int>(vr_body_legs_cam.value);
+    if (mode < 1 || mode > 4 || !flatplay::active() || cls.state != ca_connected || cl.viewentity <= 0)
+    {
+        return;
+    }
+    constexpr float dist = 80.f;
+    const float*    o    = cl_entities[cl.viewentity].origin;
+    const float     yaw  = glm::radians(cl.viewangles[YAW]);
+    const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
+    const glm::vec3 left{-fwd.y, fwd.x, 0.f};
+    const glm::vec3 out   = mode == 1 ? -left : mode == 2 ? fwd : mode == 3 ? left : -fwd;
+    const glm::vec3 focus = {o[0], o[1], o[2] - 2.f}; // (the box's origin 24 over its floor: the hips about)
+    const glm::vec3 at    = focus + out * dist + glm::vec3{0.f, 0.f, 8.f};
+    const glm::vec3 look  = focus - at;
+    for (int i = 0; i < 3; i++)
+    {
+        vieworg[i] = at[i];
+    }
+    viewangles[PITCH] = glm::degrees(za::atan2(-look.z, glm::length(glm::vec2{look.x, look.y})));
+    viewangles[YAW]   = glm::degrees(za::atan2(look.y, look.x));
+    viewangles[ROLL]  = 0.f;
+    flycam::borrowView();
+}

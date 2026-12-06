@@ -1919,6 +1919,12 @@ za::Vector<Item> pageDebugReports()
             .help("The drawn view off him, looking back at his own pose from his front right (`vr_flat_orbit yaw distance down`): the arms, "
                   "the gun, the sights. The hands and the shots are as he plays them. Flatscreen play only."),
         command("Flatscreen Back In His Eyes", "vr_flat_orbit").help("The view back in his eyes (`vr_flat_orbit` with no arguments)."),
+        command("Flatscreen Legs Camera: Side", "vr_body_legs_cam 1")
+            .help("vr_body_legs_cam 1: a camera following the body from its right, looking at the legs as you walk, run, "
+                  "strafe and crouch (2 from the front, 3 the left, 4 behind). Flatscreen play only."),
+        command("Flatscreen Legs Camera: Front", "vr_body_legs_cam 2")
+            .help("vr_body_legs_cam 2: a camera following the body from its front, looking at the legs. Flatscreen play only."),
+        command("Flatscreen Legs Camera: Off", "vr_body_legs_cam 0").help("vr_body_legs_cam 0: the view back in your eyes."),
         command("Flatscreen Fly Camera", "vr_flat_flycam_toggle")
             .help("The fly camera on or off (F8, vr_flat_flycam_toggle): the view flies free (mouse, W A S D, Space, Ctrl, "
                   "Shift) while he stands exactly as he was; the game paused (vr_flat_flycam_pause). Flatscreen play only."),

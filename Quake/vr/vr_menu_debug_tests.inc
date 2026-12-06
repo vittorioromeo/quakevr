@@ -1005,6 +1005,11 @@ za::Vector<Item> pageDebugTests()
                   "backwards, a circle, turning on the spot and stopping: the planted feet hold, the knees bend, the feet "
                   "roll heel to toe, stopping takes one step (stops: stopping only, at a few points of the cycle and with "
                   "vr_body_gait_duty_walk 0.5); slopes: up the stairs and the ramp. Verdict legs."),
+        command("Legs Every Way Test", "vr_legs_test dirs")
+            .help("vr_legs_test dirs [shots] (map vrarena, flat-screen for the crouched ones): walking and running forward, "
+                  "backwards, strafing and the diagonals, crouch walking: a person's knee and hip angles, the knees hinging "
+                  "forward, the feet never crossing, crouched the knees ahead and the feet under the body; shots: a cycle of "
+                  "screenshots of each from the side and the front (vr_body_legs_cam). Verdict legs."),
         command("Legs Stopping Test", "vr_legs_test stops")
             .help("vr_legs_test stops (map vrarena): stopping from a run at a few points of the cycle, then with "
                   "vr_body_gait_duty_walk 0.5 (restored after): once stopped no foot lifts off again, one step. Verdict legs."),
