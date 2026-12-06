@@ -103,6 +103,10 @@ struct Acc
     float     kneeStanceLo{999.f}, kneeStanceHi{0.f}, kneeSwingHi{0.f};
     float     liftHi{0.f};
     float     pitchLo{999.f}, pitchHi{-999.f};
+    float     soleLo{999.f}; // (legs2) the toes' tips' and heels' backs' lowest over the floor, units
+    float     soleLoQ{0.f};  // ... where: the foot's stance share (0..1), -1 swinging
+    float     soleLoPitch{0.f};
+    bool      soleLoToe{false};
     int       landings{0};
     double    stepSum{0.0};
     int       steps{0};
@@ -196,6 +200,21 @@ void sample(const Body& b, float dt)
         const float     pitch = footPitch(b, side) - lt.restPitch[side];
         a.pitchLo             = za::min(a.pitchLo, pitch);
         a.pitchHi             = za::max(a.pitchHi, pitch);
+        {
+            // (legs2) The drawn foot's ends: the toes' tips and the heel's back along the bone (the skeleton's toe
+            // point is toeLength ahead of the ankle on it), over the floor.
+            const glm::vec3 along = b.bones[thigh + 2].rot[0] * (toeLength(side) * b.m2w);
+            const float     tip   = (ankle + along * footToeTip).z - b.footFloorZ;
+            const float     heel  = (ankle - along * footHeelBack).z - b.footFloorZ - bind().pos[thigh + 2].z * b.m2w;
+            const float     low   = za::min(tip, heel);
+            if (low < a.soleLo)
+            {
+                a.soleLo      = low;
+                a.soleLoQ     = q;
+                a.soleLoPitch = pitch;
+                a.soleLoToe   = tip <= heel;
+            }
+        }
         if (q >= 0.f)
         {
             a.kneeStanceLo = za::min(a.kneeStanceLo, knee);
@@ -284,6 +303,18 @@ void report(const char* name, bool checkSlide, float slideMost, float wholeMost 
         gait.drop,
         gait.slid - lt.slidAt,
         a.n ? (gait.pulled - lt.pulledAt) / a.n : 0.f);
+    Con_Printf("legs: %s: the feet's ends over the floor at least %.2f units (the %s, %s %.2f, pitch %.0f deg)\n",
+               name,
+               a.soleLo < 900.f ? a.soleLo : 0.f,
+               a.soleLoToe ? "toes" : "heel",
+               a.soleLoQ >= 0.f ? "planted" : "swinging",
+               a.soleLoQ,
+               a.soleLoPitch);
+    if (!lt.slopes && a.n > 0)
+    {
+        // (legs2: a rigid foot rolled about its ball sank its toes 2.2 units into the floor: vr_flat_feet_test)
+        ltCheck(a.soleLo > -0.5f, "%s: no toes or heel into the floor (%.2f units at the lowest, -0.5)", name, a.soleLo);
+    }
     if (checkSlide)
     {
         ltCheck(mid <= slideMost,

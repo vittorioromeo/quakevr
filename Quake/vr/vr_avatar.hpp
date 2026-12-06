@@ -414,7 +414,8 @@ glm::vec3 poseOther(int                 player,
 // (their swing with the walk, their crawl lying down: vr_flatplay.cpp armSwing, crawlPose).
 struct GaitNow
 {
-    float phase{0.f};   // radians, the walk's cycle (two steps): the left foot ahead at 0, the right at pi
+    float phase{
+        0.f}; // radians, the walk's cycle (two steps) for the upper body: the left foot ahead at 0, the right at pi (trunkPhase)
     float walk{0.f};    // 0 .. 1: how far it walks (eased), less what lying down, sliding, swimming and climbing take
     float run{0.f};     // 0 a slow walk .. 1 a full run
     float forward{1.f}; // the walk's way along the body's facing: 1 forwards, -1 backwards, 0 sideways

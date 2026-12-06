@@ -191,8 +191,10 @@ struct Gait
         glm::vec3 lock{0.f};    // planted: the ankle's place with the foot flat (world)
         float     lockYaw{0.f}; // ... and its yaw (degrees)
         glm::vec2 fromRel{0.f}; // swinging: where the ankle lifted off, from where it stands under the body (world units)
-        float     fromZ{0.f};   // ... and how high (world)
-        float     fromYaw{0.f};
+        float fromZ{0.f};       // ... and how high (world)
+        float fromYaw{0.f};
+        float fromPitch{
+            0.f}; // (legs2) its roll as it lifted off: the swing starts from it (an early lift-off: not yet the toe-off's)
         float     swingAt{0.5f}; // the cycle's share where it lifted off
         bool      planted{true};
         bool      fresh{true}; // its cycle starts from where it was drawn (walking began, or landed from the air)
@@ -249,6 +251,11 @@ void                solveLeg(Body& b, const glm::vec3& stand, int side, bool sho
 void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody);
 // tpbody: the posed body's crawl's share (lying down and moving: Gait::crawl), on bodies vr_flat_crawl picks.
 [[nodiscard]] float crawlShare();
+// legs2: the upper body's phase of the walk (the arms' swing, the trunk's turn and its sway over the standing foot):
+// Gait::phase moved so its quarter (pi/2) is the left foot's mid-stance, as the old even cycle's was. The walk and run
+// cycle's stance is the first `duty` of a foot's cycle (a run's about a fifth), not its half: without the move the arms
+// and the chest swung a tenth to a seventh of a stride late on the legs (vr_flattpbody_test's correlations).
+[[nodiscard]] float trunkPhase();
 
 // ---- The body's motion: its lean and the hips' stride (vr_avatar_motion.cpp; bodylean, vr_body_motion) ----
 
@@ -317,7 +324,11 @@ struct Climbing
 
 extern Climbing climbing;
 
-[[nodiscard]] float     toeLength(int side);
+[[nodiscard]] float toeLength(int side);
+// (legs2) Where the drawn foot ends, shares of the ankle to the toe point (Bind::toe) along the floor: its toes' tips
+// ahead, the back of its heel behind (the player model's: vr_flat_feet_test's lowest vertex 1.31 of the way to the toes).
+static constexpr float  footToeTip   = 1.3f;
+static constexpr float  footHeelBack = 0.35f;
 [[nodiscard]] float     ankleHeight(int side);
 [[nodiscard]] glm::vec3 climbOutward(int side);
 void                    updateClimbing(const Body& b, float dt, bool legs);

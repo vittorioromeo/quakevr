@@ -485,8 +485,10 @@ void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
         return;
     }
     // (a full run: the walk's numbers times vr_flat_gait_run)
-    const float k  = share * (1.f + (za::clamp(vr_flat_gait_run.value, 0.f, 3.f) - 1.f) * gait.run);
-    const float c1 = za::cos(gait.phase), s1 = za::sin(gait.phase), c2 = za::cos(2.f * gait.phase);
+    const float k = share * (1.f + (za::clamp(vr_flat_gait_run.value, 0.f, 3.f) - 1.f) * gait.run);
+    // (legs2: the turn and the sway on the legs' own timing, trunkPhase; the bob stays on the landings: Gait::phase)
+    const float tp = trunkPhase();
+    const float c1 = za::cos(tp), s1 = za::sin(tp), c2 = za::cos(2.f * gait.phase);
     // The left foot is ahead at the phase's 0 (gaitOffset, along the walk's way: `forward` turns it to the body's), its
     // hip forward: the hips turned right, the chest left (the right shoulder forward, the arms' swing: flatplay armSwing).
     const float hipYaw   = -glm::radians(za::clamp(vr_flat_gait_hip_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
@@ -515,6 +517,12 @@ void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
         bone->pos = top + swayTurn * (bone->pos - top) + UP * bob;
         bone->rot = swayTurn * bone->rot;
     }
+}
+
+float trunkPhase()
+{
+    // The left foot stands from the phase's 0 to `duty` of its cycle: its mid-stance at half that, moved to a quarter.
+    return newGait() ? gait.phase + glm::pi<float>() * (0.5f - za::clamp(gait.duty, 0.1f, 0.9f)) : gait.phase;
 }
 
 float crawlShare()
@@ -570,7 +578,7 @@ using geom::yawDelta;
 }
 
 // The walk and run cycle's roll heel to toe: where the ankle goes from its place with the foot flat when the foot turns
-// `pitch` degrees, toes up about the heel, toes down about the ball (the heel lifting), so the sole's contact stays put.
+// `pitch` degrees, toes up about the heel, toes down about the toes (the heel lifting), so the sole's contact stays put.
 [[nodiscard]] glm::vec3 footRoll(const Body& b, int side, const glm::vec3& footFwd, float pitch)
 {
     const Bind&     bd   = bind();
@@ -581,16 +589,19 @@ using geom::yawDelta;
     const float     a    = glm::radians(za::abs(pitch));
     const float     c = za::cos(a), s = za::sin(a);
     float           along = 0.f, up = 0.f;
+    // (legs2: the drawn foot is rigid, no toe joint: it rolls about the tips of its toes -- the model's reach 1.3 times
+    // the ankle to the toe point, vr_flat_feet_test's lowest vertex -- and the back of its heel; rolled about the ball
+    // the toes ahead of it dipped 2.2 units into the floor at the push-off)
     if (pitch < 0.f)
     {
-        const float ball = 0.75f * len;
-        along            = ball * (1.f - c) + h * s;
-        up               = ball * s + h * (c - 1.f);
+        const float tip = footToeTip * len;
+        along           = tip * (1.f - c) + h * s;
+        up              = tip * s + h * (c - 1.f);
     }
     else
     {
-        const float heel = 0.25f * len;
-        along            = heel * (1.f - c) - h * s;
+        const float heel = footHeelBack * len;
+        along            = heel * (c - 1.f) - h * s;
         up               = heel * s + h * (c - 1.f);
     }
     return footFwd * along + UP * up;
@@ -643,13 +654,14 @@ using geom::yawDelta;
 
     if (g.fresh)
     {
-        g.fresh   = false;
-        g.lock    = g.drawn;
-        g.lockYaw = g.drawnYaw;
-        g.fromRel = glm::vec2{g.drawn.x, g.drawn.y} - home;
-        g.fromZ   = g.drawn.z;
-        g.fromYaw = g.drawnYaw;
-        g.swingAt = g.planted ? d : u;
+        g.fresh     = false;
+        g.lock      = g.drawn;
+        g.lockYaw   = g.drawnYaw;
+        g.fromRel   = glm::vec2{g.drawn.x, g.drawn.y} - home;
+        g.fromZ     = g.drawn.z;
+        g.fromYaw   = g.drawnYaw;
+        g.fromPitch = 0.f;
+        g.swingAt   = g.planted ? d : u;
     }
     else if (g.planted && (u >= d || (gait.amount > 0.9f && u > 0.2f * d &&
                                       (glm::distance(hip, g.lock) > 0.985f * leg * (1.f + walkKnee()) ||
@@ -658,11 +670,12 @@ using geom::yawDelta;
         // (or past half its stance with the hip gone out of the leg's reach -- a tight curve, the lean: it lifts early
         // rather than sliding)
         // Toe-off: the swing starts where the ankle is, relative to where the foot stands under the body.
-        g.planted = false;
-        g.fromRel = glm::vec2{g.drawn.x, g.drawn.y} - home;
-        g.fromZ   = g.drawn.z;
-        g.fromYaw = g.drawnYaw;
-        g.swingAt = u;
+        g.planted   = false;
+        g.fromRel   = glm::vec2{g.drawn.x, g.drawn.y} - home;
+        g.fromZ     = g.drawn.z;
+        g.fromYaw   = g.drawnYaw;
+        g.fromPitch = g.pitch;
+        g.swingAt   = u;
     }
     else if (!g.planted && u < was)
     {
@@ -689,6 +702,7 @@ using geom::yawDelta;
             g.lock.y             = kept.y;
         }
         // Heel strike to foot flat (the first 15% of the stance), flat, then the heel rising from half way to the toe-off.
+        // (an early lift-off above, a run's usual one, leaves before the heel is all the way up: the swing finishes it)
         const float q = u / d;
         pitch = q < 0.15f ? heel * (1.f - smooth01(q / 0.15f)) : q > 0.5f ? -toe * smooth01((q - 0.5f) / 0.5f) : 0.f;
         yaw   = g.lockYaw;
@@ -725,8 +739,14 @@ using geom::yawDelta;
         const float arc   = za::sin(glm::pi<float>() * za::pow(s, za::log(0.5f) / za::log(peak)));
         ankle             = {home.x + rel.x, home.y + rel.y, glm::mix(g.fromZ, landed.z, smooth01(s)) + rise * arc};
         // The toes pushed off, coming up to clear the floor by 60% of the swing, then to the heel's landing.
-        pitch = s < 0.6f ? glm::mix(-toe, 5.f, smooth01(s / 0.6f)) : glm::mix(5.f, heel, smooth01((s - 0.6f) / 0.4f));
-        yaw   = g.fromYaw + yawDelta(bodyYaw, g.fromYaw) * smooth01(s);
+        // (legs2: from the roll it lifted off with, not the full toe-off's -- an early lift-off, a run's usual one,
+        // leaves with the heel not yet up, and jumping to it put the toes 2.2 units into the floor; the rest of the
+        // push-off follows in the air, the ankle rising faster than the toes go down)
+        const float shortOf = za::max(0.f, toe + g.fromPitch);
+        pitch               = s < 0.6f ? glm::mix(g.fromPitch, 5.f, smooth01(s / 0.6f)) -
+                                             shortOf * za::sin(glm::pi<float>() * za::min(1.f, s / 0.4f))
+                                       : glm::mix(5.f, heel, smooth01((s - 0.6f) / 0.4f));
+        yaw                 = g.fromYaw + yawDelta(bodyYaw, g.fromYaw) * smooth01(s);
     }
     g.pitch = pitch;
     return ankle;
@@ -970,10 +990,21 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     }
     else
     {
-        gait.feet[side].pitch = 0.f;
         // (legs: standing, the feet planted; in the air, tucked under the body: no old cycle easing out, no lean)
         target = glm::vec3{ft.pos.x, ft.pos.y, footZ + ft.lift * b.m2w} +
                  (newGait() ? UP * (0.18f * gait.air * b.m2w) : gaitOffset(b, side) + leanFeet(b));
+        // legs2: a standing step (turning on the spot, squaring up) rolls as the walk's: the heel up as it leaves, the
+        // toes up as it lands, half the walk's (a short step), flat at both ends; rolled about the ball or the heel.
+        float roll = 0.f;
+        if (newGait() && ft.step >= 0.f && gait.air < 0.02f)
+        {
+            const float s    = ft.step;
+            const float most = s < 0.5f ? za::clamp(vr_body_gait_toe.value, 0.f, 60.f)
+                                        : za::clamp(vr_body_gait_heel.value, 0.f, 40.f);
+            roll = -0.5f * most * za::sin(glm::two_pi<float>() * s); // (the first half heel up, the second toes up)
+            target += footRoll(b, side, yawForward(footYaw), roll);
+        }
+        gait.feet[side].pitch = roll;
     }
     const glm::vec3 footFwd = yawForward(footYaw);
     const glm::vec3 footLeft{-footFwd.y, footFwd.x, 0.f};
@@ -1178,7 +1209,7 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         }
     }
     f.rot = basis(footFwd * toe.x + footLeft * toe.y + UP * toe.z, UP);
-    if (gaitLegs && gait.feet[side].pitch != 0.f)
+    if (gait.feet[side].pitch != 0.f) // (legs2: the walk's, or a standing step's)
     {
         // legs: rolled heel to toe (toes up: about the foot's own left-right line, the toes towards UP).
         f.rot = glm::mat3_cast(glm::angleAxis(glm::radians(gait.feet[side].pitch), glm::cross(footFwd, UP))) * f.rot;

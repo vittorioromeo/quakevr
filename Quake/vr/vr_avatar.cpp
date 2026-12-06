@@ -3220,7 +3220,7 @@ GaitNow ownGait()
 {
     // (outside poseOther the globals are your own body's motion: swapMotion puts them back)
     GaitNow g;
-    g.phase      = gait.phase;
+    g.phase      = trunkPhase(); // (legs2: the arms swing on the legs' own timing)
     g.walk       = gait.amount * (1.f - za::max(bodyPitch.lying, bodyPitch.sliding)) * (1.f - water.swim) *
                    (1.f - za::clamp(climbing.weight, 0.f, 1.f));
     g.run        = gait.run;

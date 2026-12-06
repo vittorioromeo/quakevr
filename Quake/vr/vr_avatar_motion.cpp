@@ -188,7 +188,7 @@ void leanTrunk(Body& b, const glm::vec3& top, float share)
     const float k = share * gait.amount;
     if (k > 1e-3f)
     {
-        const float s1 = za::sin(gait.phase);
+        const float s1 = za::sin(trunkPhase()); // (legs2: over the standing foot at its mid-stance)
         // (legs, vr_body_gait: running, lowest with the planted foot under the body, half its stance on, not as it
         // lands; and the hips sunk for the planted leg's reach, Gait::drop)
         const float     c2    = za::cos(2.f * (gait.phase - glm::pi<float>() * gait.duty * gait.runShare * gait.legs));
