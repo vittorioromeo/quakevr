@@ -11,6 +11,7 @@ namespace qvr
 extern cvar_t vr_flat_key_crouch;
 extern cvar_t vr_flat_key_prone;
 extern cvar_t vr_flat_pad_defaults_version;
+extern cvar_t vr_flat_upscale_direct;
 extern cvar_t vr_flat_tonemap;
 extern cvar_t vr_flat_bloom;
 extern cvar_t vr_flat_grade;

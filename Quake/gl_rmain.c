@@ -2431,6 +2431,18 @@ void R_WarpScaleView (void)
 	// QVR (flatscale): the window's view upscaled (vr_flat_upscale: Bilinear, FSR, NIS): warped at its own size into
 	// the upscaler's source, then resampled into r_refdef.vrect (vr/vr_upscale.cpp). Nearest: the warp's own taps.
 	upscale = VR_FlatUpscaling (srcw, srch, r_refdef.vrect.width, r_refdef.vrect.height);
+	// splitshadow (the perf audit's P-B): nothing to warp (r_refdef.scale alone): the scene's own image upscaled, no copy
+	if (upscale && !water_warp && !VR_BloodActive () && !(V_SeatView ()->blend[3] && gl_polyblend.value && !softemu)
+		&& !VR_FlatTaaActive () && VR_FlatUpscaleDirect ())
+	{
+		VR_FlatUpscaleResolve (msaa ? framebufs.resolved_scene.color_tex : framebufs.scene.color_tex,
+			msaa ? framebufs.resolved_scene.fbo : framebufs.scene.fbo, srcw, srch, targetw, targeth, fbodest, srcx, srcy,
+			r_refdef.vrect.width, r_refdef.vrect.height);
+		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
+		glViewport (srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
+		GL_EndGroup ();
+		return;
+	}
 	if (upscale)
 	{
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, VR_FlatUpscaleSource (targetw, targeth));
@@ -2457,7 +2469,7 @@ void R_WarpScaleView (void)
 	// QVR BEGIN: flatscale: the upscaler brings the scene back to the window's size (vr_flat_render_scale)
 	if (upscale)
 	{
-		VR_FlatUpscaleResolve (srcw, srch, targetw, targeth, fbodest, srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
+		VR_FlatUpscaleResolve (0, 0, srcw, srch, targetw, targeth, fbodest, srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
 		glViewport (srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 	}

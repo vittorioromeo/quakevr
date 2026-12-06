@@ -1256,6 +1256,10 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_startup_times: where the start-up and the last map load spent their time (from the map command to its "
                   "first frame drawn: the stages, then the kinds of work across them), every load's total, and the last "
                   "session's quit (its stages)."),
+        command("Simulate App Pause", "vr_debug_app_pause 2000")
+            .help("vr_debug_app_pause: the game stops 2 s at once, as when the Quest puts it to sleep (the headset taken "
+                  "off): Load Times then shows the wait on a line of its own, left out of the stages and the totals "
+                  "(vr_startup_times_check tests it on a map load)."),
         command("Programs Made in Play", "vr_gl_play_compiles")
             .help("vr_gl_play_compiles: the GL programs compiled since the first map spawned, in the "
                   "console: each one made in play was a hitch at its first use (none expected); a map load's own are "
@@ -1366,6 +1370,10 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_zone_threadcheck),
         row(opt::vr_hitmodel_cachestress),
         row(opt::vr_jobs_threads),
+        row(opt::vr_xr_thread_hints),
+        command("Thread CPU Times", "vr_threads_info; vr_threads_info reset")
+            .help("vr_threads_info (Linux, the Quest): every game thread's CPU time since the last press, the core it "
+                  "last ran on and its scheduling (console). Nothing on Windows."),
         row(opt::vr_box3d_threads),
         command("Prop Hull Stats", "vr_physics_hull_stats")
             .help("vr_physics_hull_stats: the props' and actors' hulls made this session, their main thread time, the "
@@ -1923,6 +1931,12 @@ za::Vector<Item> pageDebugReports()
             .help("The drawn view off him, looking back at his own pose from his front right (`vr_flat_orbit yaw distance down`): the arms, "
                   "the gun, the sights. The hands and the shots are as he plays them. Flatscreen play only."),
         command("Flatscreen Back In His Eyes", "vr_flat_orbit").help("The view back in his eyes (`vr_flat_orbit` with no arguments)."),
+        command("Flatscreen Legs Camera: Side", "vr_body_legs_cam 1")
+            .help("vr_body_legs_cam 1: a camera following the body from its right, looking at the legs as you walk, run, "
+                  "strafe and crouch (2 from the front, 3 the left, 4 behind). Flatscreen play only."),
+        command("Flatscreen Legs Camera: Front", "vr_body_legs_cam 2")
+            .help("vr_body_legs_cam 2: a camera following the body from its front, looking at the legs. Flatscreen play only."),
+        command("Flatscreen Legs Camera: Off", "vr_body_legs_cam 0").help("vr_body_legs_cam 0: the view back in your eyes."),
         command("Flatscreen Fly Camera", "vr_flat_flycam_toggle")
             .help("The fly camera on or off (F8, vr_flat_flycam_toggle): the view flies free (mouse, W A S D, Space, Ctrl, "
                   "Shift) while he stands exactly as he was; the game paused (vr_flat_flycam_pause). Flatscreen play only."),

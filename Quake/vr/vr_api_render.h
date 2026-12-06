@@ -834,7 +834,19 @@ extern "C"
                          int w,
                          int h); // R_WarpScaleView: 1 when the window's view is resampled by vr_flat_upscale (Bilinear, FSR, NIS)
     unsigned VR_FlatUpscaleSource(int allocw, int alloch); // ... the framebuffer the warp draws it into at its own size
-    void VR_FlatUpscaleResolve(int srcw, int srch, int allocw, int alloch, unsigned target, int x, int y, int w, int h); // ... resampled into (x, y, w, h) of target
+    int VR_FlatUpscaleDirect(void); // ... 1: handed the scene's own image when nothing warps it (vr_flat_upscale_direct)
+    void VR_FlatUpscaleResolve(
+        unsigned srctex,
+        unsigned srcfbo,
+        int      srcw,
+        int      srch,
+        int      allocw,
+        int      alloch,
+        unsigned target,
+        int      x,
+        int      y,
+        int      w,
+        int      h); // ... resampled into (x, y, w, h) of target from srctex (of srcfbo; 0: the warp's)
     int VR_FlatBulletTimeLook(
         void); // flatscreen play, bullet time's look on the window: the post-process pass is needed (vr_tonemap.cpp)
     int VR_FlatLook(void); // flatscreen play's look (glow, grade, vignette) on: the post-process's target is needed (vr_flatlook.cpp)

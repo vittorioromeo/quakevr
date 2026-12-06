@@ -27,6 +27,7 @@ extern cvar_t vr_xr_eye_scale;
 extern cvar_t vr_xr_refresh_rate;
 extern cvar_t vr_xr_cpu_level;
 extern cvar_t vr_xr_gpu_level;
+extern cvar_t vr_xr_thread_hints;
 extern cvar_t vr_xr_spacewarp;
 extern cvar_t vr_xr_foveation;
 extern cvar_t vr_xr_foveation_dynamic;

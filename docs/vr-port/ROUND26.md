@@ -29188,6 +29188,49 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
   knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
 
+## hangfix: test runners own their games; no game outlives its runner (branch agent/hangfix, 2026-12-07)
+
+**What happened** (corpsegun6, 2026-12-06, tree menuvis; from the kit's slots.log, the batch folder and the copies'
+cfg times): `timeout 780 python run_baseline.py menuvis --groups agrunt,...` started the agrunt batch at 16:52:30 with
+one free run slot, so its 240 cases went to one game, ~40 min of work. At 17:05:27 `timeout` ended the python;
+run_batch.sh's bash went too (its EXIT trap gave back the slot and the agent lock: "held 777s"), but testbatch.py
+(a native python under it) and its run.ps1 and games did not: the batch played on, unowned, until 17:34 (stats.json:
+5 rounds, 2,506 s), each round's game in qbase.1. At 17:13 the next run_baseline started a second batch in the same
+folders (scratch/testbatch/baseline_agrunt, qbase.1-8): two games in one folder, each watchdog reading the other's
+@@TB markers (the same case numbers) and its kill (every game naming the folder) ending the other's game. The
+orphan's round 4 began at 17:14:18: pid 44472, under a run.ps1 whose -Timeout was the batch's total (120 + 300 s a
+case: ~13 h); it outlived its watcher and held build/win-release/ironwail.exe until he killed it.
+- Case 11 itself doesn't hang: alone it ends on its line in 32-65 s (the longest agrunt case); batched with cases 1-13
+  in one copy (TB_JOBS=1, as that run) on origin/next all 13 pass in one 46 s game; the 240-case batches of 17:13 and
+  17:28 passed it. The "TIMEOUT 300 s" the worker saw was the batch's wall-clock watchdog on that one-copy,
+  below-normal-priority game while the machine was loaded (and the cg6_a11.txt log in the brief is that alone run,
+  which did quit: "exit=quit-on").
+**The fix:**
+- `Misc/quakevr/qvrtest.py`: `own_children()` puts the runner in a Job Object with
+  JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; it runs at import, so every script importing qvrtest (run_test_suite.py,
+  testbatch.py, the Python tests) takes everything it starts with it when it ends, however it ends. `run()` gives each
+  child its own job too: its timeout ends that job (then taskkill /T as before), and closing it after a normal end
+  stops anything the child left behind. `QVR_NO_JOB=1`: neither (a script that must leave something running).
+- `Misc/quakevr/mp/mp_harness.py`: the same before each game it starts (mp_test, mp_load).
+- `Misc/quakevr/testbatch/testbatch.py`: the watchdog kills only its own game (the ironwail.exe whose parent is its
+  run.ps1), reads the log from where the folder's last game's ended, and a game stuck before its first case times
+  out as that case (+120 s) instead of running to the batch's total.
+- `Misc/quakevr/testbatch/run_batch.sh`: its agent lock gets slots.sh's owner record (as run.sh's): a job's kill ends
+  the bash with no EXIT trap, and the lock then went only after 30 min; now sweep_stale frees it once its holder is gone.
+- Kit (not in git; backups `*.bak_hangfix`): `run.ps1` puts itself and so its game in a kill-on-close job (a small
+  C# helper compiled once to `work/qvrjob_v1.dll`), and its waits stop the game within 0.5 s once its caller (run.sh's
+  bash, testbatch.py) has ended ("run.ps1: its caller (pid N) ended: the game was stopped"); the no--QuitOn wait is
+  now a loop too. `scratch/refactor/run_baseline.py` calls own_children (the tree's, or a kit copy for an older tree)
+  and registers the tree's qvrtest for testbatch's import. `scratch/brief_rules.md`: a rule on outer `timeout`s.
+**Tests:** the demo (`scratch/hangfix_demo.sh`): `timeout 60 python run_baseline.py dagger --groups agrunt` with the
+fix: 1 game, 3 runners while it ran, none 1 s after the kill; the same with QVR_NO_JOB=1 (as before): testbatch.py
+and its games played on and started another game after the kill (the corpsegun6 orphan). The runner python killed
+alone (taskkill /F, no /T): 2 games and 4 runners, none 1 s later; the next run freed its agent lock at once ("holder
+gone"). `timeout 25 bash run.sh` on a game waiting ~4 h of frames: gone 1 s after. Job helpers alone
+(scratch/hangfix_jobcheck_drv.py): a runner's child gone 1 s after the runner ends, both the qvrtest and the kit copy.
+Case 11 alone PASS (quit-on); batched with 1-13 in one copy 13/13; testbatch selftest 5/0; the full agrunt group (245
+cases) as origin/next's run except 203 (passes here; known to vary batched) and 280 (3/1 batched, 4/0 alone: the
+batch-only corpsegrip fail corpsegun6 saw too; game side, not this).
 ## texupload: a texture's levels into one immutable storage, then filled in (branch agent/texupload, 2026-12-07)
 
 His approval U1 (perf_1207/diskcache.md, after skinmips: e1m1's uploads ~22.5 ms of the mips' line). Same texels, same
@@ -29452,6 +29495,78 @@ the branch's net change is these notes; default 0 and test 280 exactly as on nex
   maybe accept `gunTaken && !limb`); (4) case 3's limb-top search missing in mode 0 seed 1.
 - Not run: 281/279 and the same-way agrunt/ragdoll batch (nothing shipped), the in-play kills by a wall/slope/stairs.
 
+## legs3: the run without skipping, side steps, diagonals, backwards and the crouch walk (branch agent/legs3, 2026-12-07) -- NOT DONE
+
+His note (2026-12-07): footsteps far too frequent, the run "skipping", knees too far up and forward, strafing legs crossing,
+backwards "spider legs", crouched completely broken. Review page: C:/OHWorkspace/qvr-kit/review/legs3/index.html (14 ways
+and speeds, side and front, before/after, one cycle each, with the numbers).
+
+- **Cadence** (gaitCadence, vr_avatar_legs.cpp): a person's steps a second, walking 1.75 at 1 m/s to 2 at 2, running 2.6
+  plus 0.075 a m/s (Cavanagh and Kram 1989; Weyand 2000), not the footprints' step length (which gave a sprinter's 5 at
+  Quake's run). Quake's walk is 6.5 m/s of the body and its run 10.8: at his stance reach 1.6 (now the default; slider to
+  2) the run takes about 3.3 a second (the reach asks for a little more), the walk about 2.9.
+- **Swing from the knee** (gaitFoot): the swinging ankle's height is what the knee's bend holds it at below the hip
+  where it is along the ground; the bend goes from the lift-off's to vr_body_gait_knee_walk (62) / _knee_run (100, a little
+  more with the speed: Novacheck 1998) while the foot is behind the hip, then straightens to land: the heel kicks up
+  behind, the knee never punches up ahead. vr_body_gait_lift / _kick retired.
+- **Side steps** (no crossing): each foot's stance kept on its own side of the body's middle, at least footGapHalf (5 cm)
+  out: the stance's spread across the way pushes both stances out, so the leading foot steps out and the trailing one
+  closes to it; a planted foot that the middle comes over lifts; a swinging one never passes it. Across the legs a stance
+  reaches 0.3 of the reach, back along them 0.4 (each its part of a diagonal's way); a side step's gallop is in the air
+  longer before it steps quicker.
+- **Diagonals**: the legs' frame turns towards the way (vr_body_gait_hip_turn 25 at most, about 45 deg off; square again
+  straight sideways): the feet land along it and the knees point along it (solveLeg's kneeDir).
+- **Backwards**: the toes land first and the heel comes down, the toes rise about the heel to leave (a step forward
+  played backwards); the swing's knee bends most late, as the foot passes behind, and less; shorter steps.
+- **Crouched**: the flat crouch sits the pelvis 0.22-0.26 m off the floor (the trunk's crouch pose): a full squat. The
+  feet go forward under the knees (homeOf, 0.7 of a thigh at a full crouch), the knee's pole tips up with the crouch (a
+  forward-only pole had nothing across a hip-to-ankle line running along the floor: the knees went down to the floor,
+  behind), a crouch walk's low step, shorter stances, and the knee folds no further than 155 (a planted foot lifts, a
+  swinging or landing one keeps out from the hip). Steps on slopes: the reach shortens with the climb (Gait::slope).
+- **Test** (vr_avatar_legstest.cpp): every sampled phase checks a person's joints (knee 0..150, 160 crouched; the knee's
+  bend towards the leg's front; hip flexion -35..120 and abduction -25..45 from the trunk's line); `vr_legs_test dirs`
+  (14 ways and speeds; crouched ones flat-screen only) also the feet never crossing (across the legs' frame), a run's
+  bounce at most 8 cm, crouched the knees never behind the hips and the feet under the knees. `shots` (and a start and
+  end case number) takes a cycle of screenshots of each from the side and the front with vr_body_legs_cam (new, Debug >
+  Flatscreen Legs Camera: a camera following the body, looking at its legs), for Misc/quakevr/legs_shots.py.
+- **Numbers** (flat `vr_legs_test dirs`): before 30 failures (crossing gaps down to -0.36 m strafing, 8 steps/s
+  strafing, knees 154 and hips spread 70 deg on diagonals), after 3: run strafe left mid-stance slide 9%, run diagonal
+  forward left abduction 48 (45), crouch walking backwards slide 5.8% (5). Headset dirs 105/0. vr_legs_test stops 16/0;
+  vr_bodylean_test 16/0 flat and headset; flat_feet_test 16/0.
+- **Open (not settled, out of budget):** the whole `vr_legs_test` (its own strafe straight after the run, and the circle)
+  fails the new joint checks (abduction 54-74 while the run turns into the strafe; the circle's roll 44%, a hip at
+  +-178 deg one frame) and the headset strafe slides 8.5%; `vr_legs_test slopes`: the stairs fail the new joint checks
+  (knee 159, hip 157) and the ramp's planted foot slides 23% (legs2 passed: the 1.6 reach -- 0.7% at 0.9; the slope
+  shortening only took it to 23%); vr_flattpbody_test running backwards: the free arm x1.066 (limit 1.06; was 1.054). The
+  crouched hips' flexion (140-170 from the trunk) is printed, not checked: the thighs against the belly is the trunk's
+  crouch depth, not the legs'; raising the crouched pelvis (a crouch-run's hips with the trunk tipped) is the real fix.
+
+## audit_questcpu: Gemini audit T1.3 / T1.4 / T2.8 (the Quest's CPU, threads, frame loop) verified (branch agent/audit_questcpu, 2026-12-06)
+
+Full table and numbers: qvr-kit `review/perf_1207/audit_questcpu.md`. Four headset launches (thread roles off/on x2),
+the variants interleaved in each: fight48 x4, a gore crowd x2, the hub x2, ad_sepulcher's start x4; posed, his config.
+
+- The Quest 3 has no little cores: six Cortex-A78C (cpu0-1 2.05 GHz, cpu2-5 2.36 GHz). The game runs in the
+  `immersive` cpuset, CPUs 3-5 (compositor, tracking, timewarp on 0-2): the pool already has 2 workers (3 allowed
+  CPUs less one), every game thread seen only on 3-5. The callers' join waits are 0.07-0.29 ms a frame in total.
+  `vr_jobs_spin 20`: no change; 3 workers: joins worse (a 10 ms worst), CPU the same or worse. Kept as they were.
+- `vr_xr_thread_hints` (new, default 0; Debug > Threads): XR_KHR_android_thread_settings is offered; the runtime takes
+  the main thread's role, refuses every worker's, and nothing in the scheduling changes (SCHED_OTHER, nice -16 either
+  way); the frame CPU no lower (AD 12.26 off / 12.50 on, hub 7.48 / 7.65, medians). Left off.
+- `vr_threads_info [reset]` (new, Linux/Android; Debug > Threads "Thread CPU Times"): every game thread's CPU time since
+  the reset (ms, % of wall), last core, policy, priority, nice; the pool's workers are named "qvr job N" as the pool is
+  made (vr_jobs.cpp noteWorkers: one held task a worker; their kernel ids for the roles). Nothing on Windows.
+- Box3D: NEON on ARM64 already (core.h); its step on the Quest 0.1-0.3 ms in these scenes (8-52 awake), so
+  `vr_box3d_threads_bodies` 40 buys nothing (fight48 0.283 vs 0.224 ms); results identical whatever its threads (PC
+  gore crowd: one state hash for 300 / 0 / 9999 / vr_box3d_threads 0). Substeps 2: -20..-32% of the step on the PC,
+  other results (proposal). vr_xr_refresh_rate is not a Standalone row (proposal).
+- T2.8: animsmooth 0.06-0.10 ms a frame in fight48 (0.25 at most, the hub); the mix's main-thread joins 0.001-0.03 ms;
+  cobwebs 0.015-0.08 ms (per eye on purpose, gemrev 1.3); VR_Reload_PropsFrame returns at once without loose rounds.
+  None worth a change.
+- The CPU wall is the main thread (54-97% busy in fights and AD, workers 3-22%): the eyes' draw (3D 8-9 ms, eye L 5-7)
+  and the server (4-5 ms in fight48).
+- Files: Quake/vr/vr_jobs.cpp/.hpp, vr_jobs_diag.cpp, vr_backend_openxr_quest.cpp, vr_backend_openxr_internal.hpp,
+  vr_cvars.inc (+ cvars/vr_cvars_xr.hpp), vr_menu_rows.inc, vr_menu_debug.inc. Tests: vr_jobs_test 15/0 (PC).
 ## audit_pc: the Gemini perf audit's PC, flat and shared claims (2026-12-07)
 
 Branch agent/audit_pc. Full verdict table and numbers: `qvr-kit/review/perf_1207/audit_pc.md`.
@@ -29511,3 +29626,232 @@ reminder panel have a black background, I would prefer the bg to be transparent.
 - Tests: flattpwall 3/0; vr_flat_tp_test 13/0; vr_flattpbody_test 33/0; bindpanel_test 39/0; flatkeybind 31/0;
   flatpad_test 4/0; spectator_third_test 13/3 (its 3 fails: the main menu's preview beside the reminder box, "box )"
   empty: menu layout, not the camera; its camera checks pass).
+
+## legs4: the legs tests made deterministic and passing (branch agent/legs3, 2026-12-06) -- PARTLY DONE
+
+Continues "legs3" above. Review page regenerated: C:/OHWorkspace/qvr-kit/review/legs3/index.html (after = legs3 + legs4).
+- **Why `vr_legs_test dirs` moved run to run** (not gemrev4's stop or UnderFloor): vrarena is an arena map, its waves run
+  on their own (arenawaves::isArenaMap, `vr_arena 0` or not), rolled differently every run (vr_arena_seed 0). A grunt
+  walked into the run's line and slowed or stopped the body mid-case (a diagonal at 0 m/s for a frame, the planted feet
+  "sliding" 16%). The test now removes every monster while it runs (`clearField`, QC's remove(); "legs: N monsters kept
+  off the field"). Two full runs now print identical joints frame for frame.
+- **A teleport while walking** (the test's setpos from one way to the next, a teleporter in play): the swing went on from
+  where the foot was 17 m back, kicking it up behind (hip -58 deg walking backwards). updateStance's reset (a foot 1.2 m
+  off) now restarts the cycle too (gait.legs 0: it starts again from the feet under the body).
+- **The hip's spread** (gaitFoot): the hip-to-ankle line at most spreadMostDeg (27) out to its side of the trunk's line
+  (which leans into strafes and curves): a planted foot further out lifts (a side step's trailing foot), a landing or
+  swinging one keeps in. Abduction on strafes and diagonals 46-54 -> 31-41.
+- **The leg's reach** at the landing and in the swing: no further from the hip than 0.97 of the leg (with walkKnee),
+  drawn in along the floor. A diagonal's landing ahead and across, the hips sunk, was out of reach and solveLeg drew the
+  planted ankle in (slides 6-8%); run forward's slide 3.9/7.0% -> 0.1/0.9%.
+- **No ledge steps** (floorRise): a floor more than 0.8 of a leg up or down (Quake's 18-unit step is ~0.7) is not a
+  step: the circle's landing prediction found a ledge's top and a foot went 1.6 m up (hip 168 deg, knee 161).
+- Test: legstrip lines (vr_legs_test strip) also for the circle, with the body's yaw and the trunk's up at the end.
+- **Numbers**: flat dirs 137/1 (crouch walk forward: the feet 0.60 m ahead of the hips, at the 0.6 limit), headset
+  dirs 105/0; vr_legs_test slopes 14/0 (stairs and ramp all pass; the ramp's planted foot holds); vr_legs_test flat
+  49/2 and headset 49/2 (the circle: the hips spread 46/50 deg, the toes 0.76 / 1.78 units into the floor); strafe now
+  passes flat and headset; vr_flattpbody_test 32/1 (running backwards the free arm x1.066, limit 1.06: unchanged).
+- **Open**: the circle's spread (the outer swinging leg's bent knee carries the thigh past the line's limit while the
+  trunk leans into the curve) and its toes; the crouch's trunk pose (brief item 3: hips higher, trunk tipped, the thighs
+  out of the belly: not started); vr_flattpbody's arm (arms code, not the legs'); stops/bodylean/flat_feet/mp_body not
+  rerun after these changes.
+- Files: Quake/vr/vr_avatar_legs.cpp, Quake/vr/vr_avatar_legstest.cpp.
+## fistcontact: a fist off a gun no longer reads as sunk into it (branch agent/fistcontact, 2026-12-06)
+
+corpsegun8 saw `held::fistContact` read a fist 20 cm off a gun as sunk 30 cm in. Confirmed and fixed.
+- **The bug:** a sphere's middle counted as inside when the first nearest triangle faced away from it. Off an edge or a
+  corner every triangle meeting there is as near, and on a thin part (a blade, a barrel, a stock's edge) one of them
+  faces away, so a point several cm out read as sunk that deep in: its gap came out negative and grabTouch (a loose or
+  dead hand's gun, an armed monster's weapon, props, carried things) took the thing from there: the gun jumping into a
+  hand that wasn't on it. Repro (vr_fistcontact_test on the old code, vrtesthall's 37 gun models): 0/37; of 41,440
+  points by corners, edges and faces 549 five cm or more outside read inside; of 4,440 main-fist poses about the guns
+  987 off by over 2 cm, 397 of them 5 cm or more off read touching. Test 280 seed 2 case 6 (the grip on the loose gun
+  lying on the corpse): the fist 5.7 cm off the gun read -18.0 cm, and the gun was taken from there (on next it passed
+  by this).
+- **The fix (vr_held.cpp fistContact):** inside when behind the nearest point's pseudo-normal (Baerentzen and Aanaes:
+  the unit normals of every triangle sharing that point, a corner's weighted by their angles there; same point within
+  1e-3 units) and the mesh's winding number round it is over 1/2 (`windingNumber`: only asked when the pseudo-normal says
+  inside; it guards open models and overlapping parts). Distances unchanged (the same nearest point). After: 37/0, 0 far
+  points read inside, 0 far fists touching, 4 of 4,440 fists off by over 2 cm. Left: 89 points (2 cm or more in) inside
+  one part's overlap with another read as outside (the nearest face is the inner part's; the old code missed them too):
+  only a sphere already sunk reads less sunk, never a far one touching.
+- **Test 280:** with the honest gap seed 2 case 6 failed (3/1: the hand's point on the gun left the fist 4.3 cm off).
+  The test now presses the fist onto the loose gun lying on the corpse as a player closes his hand on what he sees
+  (`PressFist`: the fist's nearest sphere moved 0.5 units into the gun's drawn shape when over 0.25 units off, at most
+  twice, logged "pressed onto it"). Seeds 1-5 (mode 0): 4/0 each.
+- **New test:** `vr_fistcontact_test [1]` (Debug menu: "Fist Contact Test", beside "Armed Grunts: Grab Test's Cost"; any map; ends `fistcontact: N
+  passed, M failed`, ~18 s on vrtesthall): every gun model loaded (v_, w_, g_), points 0.5-30 cm off its corners, edge
+  middles and face middles in random directions, and the main fist posed about it, against a brute-force reference
+  (every triangle's distance; the winding number in doubles); a model fails on a distance off, a point 5 cm+ out read
+  inside, or a fist 5 cm+ off read touching.
+- **Tests:** vr_fistcontact_test 37/0 (before 0/37); vr_agrunt_test 280 seeds 1-5 4/0 each, 279 3/0, 281 1/0; the grab
+  set 19, 65-69, 74, 75, 91, 209 all PASS (run_baseline); mp_grab 14/0; prop_2h_test (carry in both hands) both 1.
+- Files: Quake/vr/vr_held.cpp/.hpp, vr_fistcontact_test.cpp (new), vr_main.cpp, vr_menu_automation.inc;
+  Quake/game/vr_corpsegun_test.cpp.
+## splitshadow: splitscreen seats' map-light shadows each their own; flat upscaling without the warp copy (branch agent/splitshadow, 2026-12-07)
+
+The perf audit's 4.P1a and proposal P-B (`qvr-kit/review/perf_1207/audit_pc.md`).
+- **The bug** (vr_lighting.cpp): the map lights' shadow slots (`mapSlots`, their world depth cached in `staticAtlas`)
+  were one set for all seats, with one want/hold/fade each, and the passes' time step one `lastTime`: the first seat's
+  pass each frame got the frame's step, the others 0. A light only seat 2 wanted faded out (and was freed) in seat 1's
+  pass, then was taken again (its world depth drawn again) in seat 2's at fade 0: seat 2's map shadows never showed.
+  The dynamic lights' slots (`dlightSlots`) were shared the same way (seat 1's pass fading out what seat 2's faded in).
+- **Counters** (`lighting::mapSlotStats(seat)`, `resetMapSlotStats`: passes, slots freed, world depths drawn, the
+  last pass's wanted lights and how many at full strength), the new test's numbers, e1m1, seat 1 by the grunt room
+  (568 64), seat 2 far north (-272 2928), 144 draws each after 144 to settle:
+  before: seat 1 432 slots freed (3 a frame), 1 light wanted (the slots full of seat 2's); seat 2 432 world depths
+  drawn again, 3 lights wanted, 0 at full strength. After: both 0 freed, 0 drawn again, 4 lights wanted, 4 full.
+- **Fix**: `MapSlot::shade[seat]` (`MapShade`: wanted, held, fade, distFade): each seat chooses, holds and fades its
+  own lights with its own passes' time step (`lastTime[seat]`); a slot (and its cached world depth) is shared by the
+  seats that want its light and freed only when no seat in play wants it or still shows it (a seat out of play keeps
+  none). Budget: `vr_shadow_maplights` lights a seat, the slots that many times the seats in play (8192 cap; with
+  vr_shadow_atlas_grow at most the map's lights); when the cap cannot hold every light the seats could choose (4 seats
+  at the default 1024 faces: 8 slots) each seat chooses an even share. A pass draws the moving casters only of its own
+  seat's lights; the world shader's light entries read the current seat's fades. Dynamic lights: their slots one set a
+  seat (`seatDlightSlots`, `dlightSlotsNow()`). One seat: the same slots, choices and fades as before.
+- Memory: the static atlas grows with the seats in play (2 seats at the defaults: 8 slots, 6144 x 8192, 192 MB, was
+  96 MB; made again when a seat joins or leaves: the slots' world depth drawn again once).
+- **P-B** (gl_rmain.c R_WarpScaleView, vr_upscale.cpp): with vr_flat_upscale's FSR, NIS or bilinear and nothing
+  warping the view (no water warp, blood, colour blend, flat TAA) the upscaler reads the scene's own image (its MSAA
+  resolve with MSAA) instead of the warp pass's copy into `flatSource`. `vr_flat_upscale_direct` (Debug > Profiling and
+  Memory > Upscale the Scene Directly, default 1; 0 the copy, a check). `FlatResolveStats::direct` counts them.
+- Same images: one seat, before vs after the fix (flat at the grunt room, VR mock at the start): 0 pixels off, mean 0.
+  P-B, vr_flat_upscale_direct 0 vs 1 (two runs of the same fixed-frame script): FSR, NIS, bilinear, FSR with MSAA 4:
+  0 pixels off; FSR with TAA (the copy either way) 103 pixels, the TAA's run-to-run floor.
+- Tests: `vr_split_shadow_test` (Misc/quakevr/split_shadow_test.sh: 2 seats in e1m1's two rooms; each seat's passes
+  free no slot and draw no world depth again, its chosen lights all at full strength, the seats' lights differ; ends
+  `split_shadow_test: N passed, M failed`; before the fix 10/3, after 13/0). split_upscale_test.sh gains 2 seats FSR
+  without TAA (every upscale direct; with TAA none).
+
+## audit_questgpu: the Gemini audit's Quest GPU claims checked on the headset (branch agent/audit_questgpu, 2026-12-06)
+
+No engine change: every toggle was measured on the Quest (posed, his config, one launch a scene, variants interleaved),
+then reverted (a65ce2228 + 58ae0b691 hold the probes: vr_ui_in_scene, vr_gpu_wait_prev, vr_gpu_cull_once,
+vr_xr_tile_msaa, vr_gpu_mediump, all cvars; a tunable is a constant in a release build, so a Quest A/B needs a cvar).
+Full report: qvr-kit review/perf_1207/audit_questgpu.md. Noise between equal blocks (GPU median): hub 0.05, e1m1 0.17,
+AD 0.43 ms.
+- T1.1 (UI second pass): real in play (a colour-only pass touching 4 of 8 bins; loads/stores 0.002-0.006 ms), but
+  drawing the UI in the scene's pass moves its time there: hub -0.05, e1m1 +0.02, AD +0.42 ms (noise). With the menu
+  open the eyes are resampled, not direct.
+- T1.2 (glWaitSync on the last frame): redundant for correctness, free on Adreno (+0.01..+0.14 ms without it).
+- T1.5: mediump no gain (+0.01..+0.27); vr_grade 1 costs +0.2..+0.5 ms (a look: proposal); particle saturate never runs
+  in direct form 2 (VR_SceneTarget's depth 0); the light texture's uploads are call-bound (7-14 us a call), not a
+  ghost copy, so a ring would not help.
+- T2.6 probe (eye 2 reuses eye 1's world cull): hub -1.0 ms GPU (13.0 -> 12.0), e1m1/AD noise: proposal G1 (cull once
+  with the union frustum).
+- T2.7 (on-chip 2x MSAA): the multiview MS attachment with the depth array was incomplete (0x8D56): not measured.
+## legs5: the circle's legs, the run backwards' cadence, the crouch (branch agent/legs3, 2026-12-06)
+
+Continues "legs3" and "legs4" above. Review page regenerated: C:/OHWorkspace/qvr-kit/review/legs3/index.html (after = legs3
++ legs4 + legs5; the crouched cases also "legs4", before this; a new "Crouched, standing still" section).
+- **The circle's toes** (gaitFoot keepIn): a foot past the hip's spread was moved back along the trunk's out line, which,
+  the trunk leaning into the curve, tips up on the outer side: the outer foot went down too, its toes 0.8-1.8 units into
+  the floor. Now drawn in along the floor (twice, at the rate the spread falls as it moves).
+- **The circle's hip spread** (solveLeg, `keepThighSpread`): the ankle's line was held within 27 deg but the knee's bend
+  (towards the legs' front, the planted foot's yaw lagging the body's in the curve, the trunk leaning) carried the thigh
+  to 46-51 deg out (-36 in on the inner leg, headset). Walking, the knee now turns about the hip-to-ankle line (the ankle
+  and the bones' lengths unchanged) as little as keeps the thigh 42 out / 22 in from the trunk's line; not kicking.
+- **vr_flattpbody_test's free arm** (x1.066 running backwards, limit 1.06): origin/next's legs code built into this tree
+  gives 1.054 (pass), so legs3's. Not the hips' sink or bob (0 changes nothing); the cadence: next's legs code at
+  vr_body_gait_cadence 1.5 gives 1.072. legs3's step back reached 0.4 of a step forward, so a run backwards took 6.75
+  steps a second (twice a run's: skipping), the arms swinging on them. Now 0.6 (`backReach`; crouched still 0.4: the
+  crouch walk backwards' planted foot slid 5.8% at 0.6): 4.5 steps a second, the hip extending to -30 deg (of -35), the
+  free arm x1.035.
+- **The crouch** (his note: the thighs press into the belly): the pelvis sat at the squat's floor (0.3 of the leg, a
+  quarter metre), the trunk hardly tipped (20-35 deg), the feet 0.2-0.5 m ahead of the hips under upright shins: the
+  knees came up above the hips, the thighs along the trunk (hip flexion 138-180, the readout's -180..179 the thigh past
+  the trunk's line: the pose, not the measure). Now (vr_avatar.cpp solveTorso `crouchSeat`) the crouched pelvis is no
+  lower than 0.55 of the leg off the floor (by the crouched pose's share), the trunk tipped over it as far as that takes,
+  the neck and the eyes where they were (tipped 38-51 deg); and (homeOf) crouched the feet stand from the hips, 0.1 of
+  the leg ahead of them (`crouchFeetAhead`), not from the head: the shins tip forward, the knees out over the toes.
+  Flat dirs, crouch walk forward / strafe / backwards: hip flexion 66..139 / 102..127 / 104..139, knee up to 143 / 136 /
+  138, pelvis 0.49-0.60 m, ankles -0.25..0.32 / -0.04..0.11 / 0.04..0.32 m ahead of the hips (was 0.11..0.60).
+  Crouched the hips' flexion is now checked (-35..145); the joints line prints the trunk's tip.
+- **Numbers**: vr_legs_test flat 51/0 and headset 51/0 (was 49/2 each); dirs flat 138/0 (was 137/1), headset 105/0;
+  slopes 14/0; stops 16/0; vr_flattpbody_test 33/0 (was 32/1). The rest: see the report's test line.
+- **The head crouched** (seen from outside: the legs camera, flat third person, the mirror): solveTorso puts the pelvis
+  under the neck and tips the trunk forward by the lean, so the chest's top lands ahead of the neck by it; with the seat's
+  bigger lean (pelvis to neck 0.3 of the trunk) the chest's top was 4.5 units past the neck and 2.7 over it, and the head
+  (at the neck, under the eye) sank into the upper back: from the front only the neck's hole showed. The pelvis now goes
+  back by the lean the seat adds over what the squat's floor left (`seatLean`; 0 standing and wherever the seat is not
+  reached: those poses are as before): the head shows (review page, crouched still). Which skin draws the head is
+  unchanged (vr_avatar.cpp bonePoses: with it only from more than 0.3 m off the eyes; first person and the eye views
+  collapse it). Tests after: all the numbers above unchanged; crouch walk forward's hip flexion to 141, ankles to 0.40.
+- **Open**: the crouched trunk at 0.55 tips 40-50 deg (a squat's): his call whether that
+  reads right in VR / flat third person (crouchSeat, crouchFeetAhead are constants in vr_avatar.cpp / vr_avatar_legs.cpp).
+- Files: Quake/vr/vr_avatar.cpp, vr_avatar_legs.cpp, vr_avatar_legstest.cpp.
+
+## warmload: a load's times leave out the app's pauses (Android: the headset asleep) (branch agent/warmload, 2026-12-07)
+
+questcheck saw a warm e1m1 load on the Quest 3 spend 4.2 s in vr_startup_times' "first frame drawn", against 0.7 s for
+a cold one (deepquest.md Q4). The cause is the test rig, not the caches. An unworn headset goes to sleep 0.6-3 s after
+the launch: the runtime stops the session and SDL's Android pause blocks the main thread in its event poll until the
+app resumes. The harness's next KEYCODE_WAKEUP comes 8 s after the launch, so READY returned 6.1-6.7 s after the
+OpenXR start in all 13 of questcheck's launches. A cold load was still working then and barely waited; a warm load
+finished about 2 s earlier and waited out the rest (in its signon frame's poll, so the wait landed in "first frame
+drawn"; once, in another stage). With the headset worn there is no pause.
+- The fix (same game, honest numbers): IN_SendKeyEvents times each SDL poll (`VR_AppPoll`). The longest poll between
+  SDL_APP_DIDENTERBACKGROUND and ..DIDENTERFOREGROUND is the pause ("VR: the app was paused N ms" in the console). The
+  stage it ended in leaves it out, and it shows on its own line under that stage ("(the app paused in it, not
+  counted)"). The totals, the "load N" line and the benchmark JSON's load time leave it out and say how much
+  ("; the app paused N ms more, not counted"). A failed load hands its pauses to the start-up.
+- Test aids (Debug > Startup): "Simulate App Pause" (`vr_debug_app_pause [ms]`, default 2000: the next poll waits as if
+  paused) and `vr_startup_times_check` (arms a check of the next map load at its end: the lines add up to the wall
+  time, the pause lines equal its total, the load's time leaves the pause out, no line negative, an armed pause shows).
+  Run: `run.sh <tree> -Script "vr_startup_times_check;map e1m1;vr_debug_app_pause 1500" -QuitOn "vr_startup_times_check: \d+ passed"`: 5/0.
+- PC (release, run.sh, 3 cold / 3 warm interleaved, medians; cold = a new empty vr_cache_dir): no warm penalty.
+  e1m1 first frame drawn 33 cold / 30 warm ms, load 2136 / 1622 ms; hub (vrstart) 130 / 79 ms, load 9187 / 2555 ms.
+- Quest 3 (release APK of e382562740, posed and unworn, the same 8 s wake-ups; 3 cold / 3 warm launches of each map
+  interleaved, medians, ms):
+
+  | map | kind | load (pause left out) | the pause | wall (command to first frame) | first frame drawn |
+  |---|---|---|---|---|---|
+  | e1m1 | cold | 6539 | 864 | 7337 | 157 |
+  | e1m1 | warm | **4398** | 3246 | 7595 | 517 |
+  | hub | cold | 122876 | 16 | 122891 | 138 |
+  | hub | warm | **6364** | 1206 | 7675 | 584 |
+
+  With the pause apart a warm load is shorter than a cold one: e1m1 -2.1 s, the hub -116 s. The wall time stays the
+  same (~7.5 s) because the harness's wake-up decides it. Left over: when the wake-up lands in the first frame, that
+  frame still takes 0.4-0.5 s after the resume (READY, the session's restart, its first frames: logcat 35.925 resume,
+  35.930 READY, 36.443 first frame shown), against 0.14 s otherwise. That is the headset waking, not the load; it is
+  not counted as pause.
+- The hub's cold load here (an empty vr_cache_dir; the headset's shipped cache is his older install's, 0 read) took
+  123 s: "baseline, serverinfo, VR after load" 51.7 s and the model light grid 62 s (47.7 MB written).
+- Files: Quake/in_sdl.c, Quake/vr/vr_startup.cpp, vr_api_runtime.h, vr_menu_debug.inc.
+- Side note (fixed by hubcold, below): the map-load panel's summary printed "the longest gap 77235.97 s (ending in "VR backend
+  start")": its gap's start time is 0 before the first panel frame.
+
+## hubcold: a release's shipped cache does match on the Quest; a stale one says why it missed (branch agent/hubcold, 2026-12-07)
+
+warmload's cold hub load on the Quest 3 took 123 s because the headset's `quakevr/cache_shipped` read nothing. Cause:
+that cache is his last Setup run's (index of 2026-12-01 01:15, data_version beta6), while the headset's game data was
+later brought to next's by the workers' syncs (questprof's `qp_sync.py` pushes the tracked `quakevr/` files; the shipped
+cache is made at release time, untracked, so it never goes along). vrstart.bsp was recompiled five times since (12-03 to
+12-05: runpanel2/3, lookout, lookout2, flamezoom), so every key differed: hulls `01fb92cf...` shipped against
+`433bbf19...` asked, the light grid `83bef192...` against `7842027f...`, the navmesh too; the builds (formats) were the
+same. A correct miss: a cache from another release's data.
+- A fresh release install is fine: make_release.ps1's "Shipped cache" step makes it from the package's own files every
+  release (make_shipped_cache.py), the zip ships it, and Setup's Quest step copies it with the data (same index names
+  replaced in place). The keys are the same on both platforms: the PC-made cache of this tree (36 files, 165.4 MB) names
+  exactly the files the Quest's own cold load wrote (hulls `1a7c152bbb5a57c6/433bbf19c997cd37*`, lightgrid
+  `ed202287f403d086/7842027fbb36090d`). Only Quake VR's maps ship (vrcalibration, vrtutorial, vrstart, vrropesdemo): e1m1,
+  start and AD maps never do (id's and AD's data: CACHES.md), so those cold loads stay as they are (e1m1 6.5 s).
+- Quest 3 (release APK of this branch, install -r; his data; a new empty vr_cache_dir each launch), cold hub load
+  ("load 1", pause left out): his stale cache 122.3 / 122.2 s (0 shipped reads); this tree's shipped cache pushed in
+  its place 9.8 / 8.1 s (9 hull + 1 light grid + 1 navmesh shipped reads, 0 builds). PC (run.sh): 3.5 s with it.
+- New (vr_diskcache.cpp `noteShippedMiss`, `shippedTell`; vr_hull.cpp's two shipped lookups): at a load's end, for a map
+  the index ships files of, `VR: the shipped cache's <product> for <map> missed (N looked up, M shipped): made from
+  other data (the map, or a setting or file they are made from, changed)` or `... made by another version of the game
+  (their format changed)` (no index line with the build asked for), "(a cache from another release); made now and
+  kept in the player's cache". Silent for maps it ships nothing for, with vr_cache_shipped 0, and with no shipped cache.
+  On the Quest's stale runs it named hulls, lightgrid and navmesh, "made from other data".
+- The loading panel's summary (vr_shaderload.cpp): its first frame starts the VR session early, which opens the "VR
+  backend start" stage, whose pump ran inside that frame before `lastDraw` was set: a gap from 0. pump() now returns
+  while its own frame draws. And the collision wait's own panel frames count as frames for the gap: the Quest's cold hub
+  said "the longest gap 50.94 s" (the 50 s hull wait, drawn the whole time by its own panel); now 1.39 s.
+- Tests (PC): a cold vrstart with this tree's cache in `quakevr/cache_shipped` (9 + 1 + 1 shipped, no line); the same
+  with its index made stale (scratch/hubcold_stale.py: the hulls' build and the grid's key changed): "made by another
+  version" for hulls, "made from other data" for the light grid; e1m1 cold: no line. vr_startup_times_check 4/0 on each.
+- Not done: the workers' Quest data syncs could push a matching shipped cache (make_shipped_cache.py --git-root) along
+  with the data, so his headset's hub isn't cold after every sync (kit side).

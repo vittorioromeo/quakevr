@@ -777,6 +777,12 @@ QVR_CVAR(vr_quest_guard, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_preset_revert_fps, "5", CVAR_ARCHIVE)
 QVR_CVAR(vr_xr_cpu_level, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_xr_gpu_level, "0", CVAR_ARCHIVE)
+// audit_questcpu: the Quest's thread roles (XR_KHR_android_thread_settings; vr_backend_openxr_quest.cpp): 1 the main
+// thread as the renderer's main thread and the pool's workers as application workers, 2 the main thread as the
+// application's main thread instead, 3 the main thread alone (renderer); 0 none. A role given stays until a restart.
+// Off: on his Quest 3 (2026-12-06) the runtime took the main thread's role but refused every worker's, nothing in the
+// threads' scheduling changed (vr_threads_info, ps) and the frame's CPU was no lower (review/perf_1207/audit_questcpu.md).
+QVR_CVAR(vr_xr_thread_hints, "0", CVAR_NONE)
 // Application SpaceWarp (vr_spacewarp.cpp; the Quest's XR_FB_space_warp): 1 hands the runtime each eye's motion vectors
 // and depth, and it shows a made-up frame between the game's (the game at half the display's rate). The eyes go
 // through the post-process path then (the motion target needs the scene's own targets). Off by default (first beta).
@@ -881,6 +887,11 @@ QVR_CVAR(vr_debug_hands_front, "0", CVAR_NONE)
 // collectWorldCached; vr_shadow_caster_stats); 0 collected again for each light each frame; 2 (a check) the wider set
 // collected for every light every frame. The same images either way.
 QVR_CVAR(vr_shadow_caster_cache, "1", CVAR_NONE)
+// Debug > Profiling and Memory > Upscale the Scene Directly: 1 the window's view, when nothing warps it (no water warp,
+// blood, colour blend or flat TAA), handed to vr_flat_upscale's FSR/NIS/bilinear as drawn (gl_rmain.c R_WarpScaleView,
+// VR_FlatUpscaleDirect; the perf audit's P-B, ROUND26 "splitshadow"); 0 (a check) copied by the warp pass first, as
+// before. The same images either way.
+QVR_CVAR(vr_flat_upscale_direct, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Shadow Maps Once a Seat: 1 the shadow maps drawn once a frame for each splitscreen seat,
 // at its first view, and sampled by all its views (both eyes, the spectator camera, the views through teleporters: the
 // camera's lights, every face drawn when a teleporter is looked through; vr_lighting.cpp VR_RenderShadowMaps,
@@ -2022,6 +2033,7 @@ QVR_CVAR(vr_voice_formant, "17", CVAR_ARCHIVE)        // vr_voice 1: its formant
 QVR_CVAR(vr_voice_voicing, "0.4", CVAR_ARCHIVE)       // vr_voice 1: how rough a stretch of a voice sound may be and still be pitched up (YIN's threshold, 0.05..0.9: higher pitches more of the screams' growl; the rest only has its formants raised)
 QVR_CVAR(vr_body_bracers, "0", CVAR_ARCHIVE)         // the leather bracers on the forearms; 0: bare forearms (gadget straps fitted to the skin) (progs/vrbody*_bare, fitted round the jointed hand)
 QVR_CVAR(vr_body_walk, "1", CVAR_ARCHIVE)             // legs (vr_body_mode 3) walk as the player moves
+QVR_CVAR(vr_body_legs_cam, "0", CVAR_NONE)            // (debug, flat-screen) a camera following the body, looking at its legs: 1 from its right, 2 its front, 3 its left, 4 behind; 0 off (legs3; vr_legs_test shots)
 QVR_CVAR(vr_body_step_rate, "3.6", CVAR_ARCHIVE)      // steps a second at a full run (320 units/s), 0.5 .. 10; below it a share of that (vr_body_step_run); never more than the speed over the stride
 QVR_CVAR(vr_body_stride, "1.25", CVAR_ARCHIVE)           // the walk's stride, times this (0.3 .. 2): longer, the planted foot slides less, and the fewer steps it takes when walking slowly
 QVR_CVAR(vr_body_step_width, "0", CVAR_ARCHIVE)       // metres each foot walks further out than it stands, the hips' width apart (-0.08 .. 0.25)

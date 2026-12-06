@@ -149,8 +149,13 @@ void judge()
                    t.height);
         check(static_cast<float>(v.width) * static_cast<float>(v.height) < 0.75f * window,
               va("seat %d: its view is a tile (%dx%d), not the window", s + 1, v.width, v.height));
-        check(resolves >= want, va("seat %d: %u of %u frames through its own history", s + 1, resolves, want));
-        check(resets == 0, va("seat %d: its history restarted %u times (another tile's in it?)", s + 1, resets));
+        const bool taa = test.dlss ||
+                         vr_flat_taa.value != 0.f; // (splitshadow: FSR without TAA, the scene upscaled directly)
+        if (taa)
+        {
+            check(resolves >= want, va("seat %d: %u of %u frames through its own history", s + 1, resolves, want));
+            check(resets == 0, va("seat %d: its history restarted %u times (another tile's in it?)", s + 1, resets));
+        }
         if (test.dlss)
         {
             const dlss::ViewStats d     = dlss::viewStats(s);
@@ -194,8 +199,16 @@ void judge()
             check(near(u.srcWidth, static_cast<float>(v.width) * scale, 2) &&
                       near(u.srcHeight, static_cast<float>(v.height) * scale, 2),
                   va("seat %d: upscaled from %dx%d, not its tile's render size", s + 1, u.srcWidth, u.srcHeight));
-            check(t.width == u.srcWidth && t.height == u.srcHeight,
-                  va("seat %d: its TAA history %dx%d is not its tile's render size", s + 1, t.width, t.height));
+            if (taa)
+            {
+                check(t.width == u.srcWidth && t.height == u.srcHeight,
+                      va("seat %d: its TAA history %dx%d is not its tile's render size", s + 1, t.width, t.height));
+            }
+            // splitshadow (P-B): with nothing warping the view (no TAA here) the upscaler reads the scene's own image;
+            // under flat TAA its resolved target, copied by the warp pass
+            const unsigned direct = u.direct - test.upAt[s].direct;
+            check(taa ? direct == 0 : direct == count,
+                  va("seat %d: %u of %u upscales from the scene directly (want %s)", s + 1, direct, count, taa ? "none" : "all"));
             // audit_pc: the tile's upscaled view in a target of its own, not made again every frame (one shared by
             // the tiles was, twice a frame, with tiles of two sizes: scr_splitlayout 3)
             const unsigned made = u.targetsMade - test.upAt[s].targetsMade;
