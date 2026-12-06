@@ -29187,3 +29187,42 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   10/0 next, 10/0 branch; 279 3/0 next, 3/0 branch (their batch failures in the 257-case set don't repeat alone);
   264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
   knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
+
+## corpsegun6: a dead grunt's gun out of the level; a living ragdoll's gun as on next (branch agent/corpsegun, 2026-12-07, fallen back to corpses only)
+
+Sixth worker on "corpsegun". His decision (2026-12-07): "Keep going and see if you can make it work well, otherwise fall
+back to corpses only." Fallen back: a living ragdoll's gun behaves exactly as on next unless `vr_knockdown_gun_level 2`.
+- **Merge:** origin/next's grip half (corpsegrip, gunUnderHand, test 280) taken as is; the branch's own copy dropped.
+  The branch's depth cases moved to their own test, `vr_agrunt_test 281` (`Quake/game/vr_gunlevel_test.cpp`, ends on
+  `agtest: test 281 over`). It runs with deathgun on (the agrunt tests turn it off: without it the dead grunt let go of
+  its gun at once and the case measured nothing) and says why a case measured nothing (no ragdoll / not held).
+- **`vr_knockdown_gun_level` (new, default 1; vr_box3d_gunbody.cpp levelFor, levelOn, RagdollBodies::gunLevel):** which
+  ragdolls' held guns meet the level (gunLevelMask) with the earlier workers' mass, wrist weld, swept hand (safety
+  factor) and depth-limited refits. 1: a dead one's (a corpse holding its gun through deathgun; a knocked-down grunt
+  killed with it in its hand turns it on once its box is out of the level, no pop). 2: a living knocked-down one's too
+  (goal A). 0: none, and no gun shape on a corpse (next's). Without the level a gun shape is next's: weightless, no
+  weld, next's refit, only its own body (shape mask without the level; the world's and movers' masks carry catGun,
+  harmless without the gun's side).
+- **Why goal A fell back:** after this merge, mode 2's downed shotgun grunt's gun is held 3.25 units in the level (6.0
+  in one frame; the fifth worker had 0.75/2.5 before next's Box3D changes), so the asked behaviour itself isn't good
+  yet; and the five workers' living-ragdoll regressions (ragspring, tugsway, the two-hand tug, an elite's get-up, a
+  parry) come from the gun meeting the level and weighing, tuned on a weightless gun that never met it. Making both
+  work needs a retune of the active arm drive against a gun on the floor: beyond this budget, and his call.
+- **Test 281:** default (mode 1): dead shotgun grunt PASS (199 frames held, shape 0.50 u, drawn 0.00); the two living
+  cases printed, not checked ("not checked: vr_knockdown_gun_level < 2"; 16 units in: next's, through the level).
+  Mode 2 checks them (FAIL as above). Test 280 alone 4/0 in modes 1 and 0.
+- **Same-way runs** (run_baseline agrunt,console,scripts,suite --only "ragdoll|kdtrig|agarmor|agrunt|grab|mp_body|corpse",
+  --no-cache, batched; origin/next 8b509be30 built in this tree vs branch a61aecb27 mode 1): 245 of 255 the same.
+  Failing alike: agarmor_5, agrunt 203, 258, 276, 71, ragdoll_ragtest. Different: ragdoll_stagger (branch 62/18
+  once; rerun PASS 80/0: lanes' load), agrunt 51 vs 55/57/58/59 (one of that family fails per run either side), and
+  branch-only in the batch: 264 (crossbow knight's ragspring), 279 (agdrop: the pistol taken again once), 280 (a limb
+  grip took the dead hand's gun 42 cm off). Alone on the branch: 279 3/0 and 280 4/0 in modes 1 and 0; 264 7/2 in
+  both modes (mode 0 is next's gun code: not the gun; the recheck above found 264 7/2 alone on next too). The first
+  branch batch stopped at case 11 (TIMEOUT 300 s; 11 alone passes) and left a game running (below).
+- **Not done (budget, and the exe):** the last build after the test-281 change compiled but could not link: a game of
+  this tree's first batch (pid 44472, started 17:14) still holds ironwail.exe; not killed (the rules). That last commit
+  and the merge of origin/next ec905bae8 are compile-checked only; rerun 281/280 after it ends. No strips (the
+  fallback leaves a living grunt's gun as on next; scratch/cg6_strip.sh is ready: `bash scratch/cg6_strip.sh m1
+  "vr_knockdown_gun_level 1;"` and `m0`/`m2`). The loose gun sliding off a corpse (goal B's second half) not looked at.
+- Files: vr_box3d_gunbody.cpp, vr_box3d_internal.hpp, vr_cvars.inc, cvars/vr_cvars_knockdown.hpp,
+  game/vr_gunlevel_test.cpp (+ gview, decls, dispatch, test_numbers). Logs: scratch/cg6_suite_*/, scratch/cg6_281*.txt.
