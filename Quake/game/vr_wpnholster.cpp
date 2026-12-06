@@ -1090,13 +1090,9 @@ float wpnthrow_handtouch_ent_hand (Ent ent, float xHand)
 	int entPlayer, pWeaponPtr, pWeaponFlagsPtr, ternary;
 	// entity entPlayer = ent.handtouch_ent;
 	entPlayer = E (ent)->handtouch_ent.ofs ();
-	// loosegun: the run's refusal, the free hand, the grip's start (or a force grab's or mid-air catch) and the hand on
-	// the magazine are wpnthrow_hand_takes, the engine's too (vr_physics.cpp gunUnderHand)
-	if (qc::VR_Run_RefusesEnt (ent) != 0.0f ||
-	    qc::VR_Hand_Free (Ent (entPlayer), xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) == 0.0f)
-	{
-		return 0.0f; // (Melee Only: a gun is never taken in hand; a busy hand catches no weapon)
-	}
+	// loosegun: the run's refusal (Melee Only: a gun is never taken in hand), the free hand (a busy hand catches no
+	// weapon), the grip's start (or a force grab's or mid-air catch) and the hand on the magazine are wpnthrow_hand_takes,
+	// the engine's too (vr_physics.cpp gunUnderHand); asked once, below (gemrev4: they were asked here first as well)
 	// float* pWeaponPtr = VRGetEntWeaponPtr(entPlayer, xHand);
 	pWeaponPtr = QI (QF (qc::VRGetEntWeaponPtr (entPlayer, xHand)));
 	// float* pWeaponFlagsPtr = VRGetEntWeaponFlagsPtr(entPlayer, xHand);

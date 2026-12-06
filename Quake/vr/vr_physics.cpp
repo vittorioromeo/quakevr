@@ -481,14 +481,17 @@ int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all i
 
 [[nodiscard]] edict_t* gunUnderHand(edict_t* corpse, edict_t* player, int which)
 {
-    constexpr int   most = 64;
-    edict_t*        list[most];
-    int             found = 0;
-    const glm::vec3 hand  = fieldVec(player, handPosField(which));
+    const glm::vec3 hand = fieldVec(player, handPosField(which));
     const glm::vec3 reach{handHalfSize + easyHandTouchBonus + weaponDrawnReach};
     const float     lo[3] = {hand.x - reach.x, hand.y - reach.y, hand.z - reach.z};
     const float     hi[3] = {hand.x + reach.x, hand.y + reach.y, hand.z + reach.z};
-    SV_AreaEdictsUnordered(lo, hi, list, &found, most);
+    // (gemrev4 low: room for every edict, as armedWeaponOver: a fixed 64 could leave out the gun in a pile of gibs,
+    // shells and corpses)
+    const int mark  = Temp_Mark(); // (the temporary stack: zone.h)
+    const int space = qcvm->num_edicts;
+    edict_t** list  = static_cast<edict_t**>(Temp_Alloc(space * sizeof(edict_t*)));
+    int       found = 0;
+    SV_AreaEdictsUnordered(lo, hi, list, &found, space);
     edict_t* best     = nullptr;
     float    bestDist = 0.f;
     for (int i = 0; i < found; i++)
@@ -515,6 +518,7 @@ int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all i
             bestDist = c.distance;
         }
     }
+    Temp_FreeToMark(mark);
     if (best && vr_debug_ragdoll.value)
     {
         Con_Printf("ragdoll: %d hand %d on a gun (%d, %.1f units from its handle): the gun's grab, not a limb\n",
