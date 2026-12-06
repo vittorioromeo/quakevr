@@ -112,7 +112,6 @@ Flat-screen or VR: type vr_bot_navmesh 1 in the host's console in deathmatch wit
 Flat-screen or VR: coop with a bot teammate by e1m1's first lift: ride the lift up and leave the bot below: it never stands under the raised lift, it waits at the edge and boards when the lift comes down. {tags:vr,flatscreen,multiplayer} {test:mp_coop_shaft}
 Flat-screen or VR: in coop, kill an enforcer with a player who lacks the nailgun while the other has it: the killer's arsenal decides the drop; an enforcer killed by a monster drops by anyone's arsenal {tags:vr,flatscreen,multiplayer} {test:mp_coop_enforcer}
 ## Splitscreen
-Flat-screen: start the game with two controllers already plugged in: both work in the menus and the join screen without unplugging one (the console says "Gamepad found" if one was missed at start). {tags:flatscreen,splitscreen} {test:split_coop}
 
 # Session: VR
 

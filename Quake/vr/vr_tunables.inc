@@ -793,7 +793,7 @@ QVR_TUNABLE(vr_revolver_hand_reach, "0.25") // units from the swung-out cylinder
 // Weapons > Revolver Spin (revspin: the heavy revolver spun round the trigger finger by a wrist flick, vr_revspin.cpp)
 QVR_TUNABLE(vr_revolver_twirl, "1") // 1: a sharp wrist flick up or down about the heavy revolver's pitch spins it round the trigger finger; 0: never
 QVR_TUNABLE(vr_revolver_twirl_flick_speed, "1300") // degrees a second the wrist must turn about the gun's pitch axis to flick it
-QVR_TUNABLE(vr_revolver_twirl_flick_cone, "45") // degrees: the wrist's turn must lie within this of the gun's pitch axis (a roll or a wave doesn't count)
+QVR_TUNABLE(vr_revolver_twirl_flick_cone, "45") // degrees: a turn refused further than this off the gun's pitch axis is named a roll or a wave, nearer a lateral flick (the limit is vr_revolver_twirl_flick_lateral(_up), gemrev2 2.2)
 QVR_TUNABLE(vr_revolver_twirl_still_speed, "0.5") // m/s: the hand moving faster than this (the wrist's own turn at the controller taken out) never flicks it
 QVR_TUNABLE(vr_revolver_twirl_wrist_lever, "0.1") // metres from the wrist's axis to the controller: its turn's share of the controller's speed
 QVR_TUNABLE(vr_revolver_twirl_recoil_lockout, "0.4") // real seconds after a shot before a flick counts (the kick is not a flick)
