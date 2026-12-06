@@ -105,6 +105,7 @@
 #include "glm/ext/vector_float2.hpp"
 #include "vr_api_host.h"
 #include "vr_api_content.h"
+#include "vr_api_runtime.h"
 
 #include "vr_simd.hpp" // (the filters four lanes at a time: SSE2 on x64, NEON on ARM)
 #include "Zancle/Base/CpuRelax.hpp"
@@ -1726,6 +1727,10 @@ void selectVoices(int time)
             if (j >= budget && L.deferred[c] < voiceStartWaitMax)
             {
                 L.deferNow[c] = true;
+                if (L.deferred[c] == 0)
+                {
+                    L.heldSince[c] = time; // (vr_snd_voice_starts_stats: its wait)
+                }
                 L.deferred[c]++;
                 heldHere++;
             }
@@ -1768,6 +1773,10 @@ void selectVoices(int time)
             }
             v = freeVoice;
             startedHere += L.fresh[c] ? 1 : 0;
+            if (L.fresh[c] && L.deferred[c] > 0)
+            {
+                L.startsLongestWait = za::max(L.startsLongestWait, time - L.heldSince[c]);
+            }
         }
         // A new sound starts where Quake would start it; one Quake was painting goes on from where it is now.
         double pos = ch->pos;
@@ -2617,6 +2626,21 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
     }
     const double ms = (Sys_DoubleTime() - t0) * 1000.0;
     L.mixMs += (ms - L.mixMs) * 0.05;
+    // (deepquest4, vr_snd_voice_starts_stats) the paints' cost
+    L.paintCount++;
+    L.paintMsSum += ms;
+    L.paintVoiceSamples += static_cast<double>(used) * rendered;
+    if (ms > L.paintMost)
+    {
+        L.paintMost        = ms;
+        L.paintMostVoices  = used;
+        L.paintMostSamples = rendered;
+    }
+    if (VR_OnMainThread())
+    {
+        L.paintMain++;
+        L.paintMainMs += ms;
+    }
     bench::add(bench::Spatial, benchStart);
 }
 

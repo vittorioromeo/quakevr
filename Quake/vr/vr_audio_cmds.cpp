@@ -182,10 +182,28 @@ void voiceStarts_f()
         L.startsMost,
         L.startsHeld,
         L.startsMostHeld);
+    // (deepquest4) the longest held, and the paints' cost: the worst, and a voice's (us per voice per 1000 samples)
+    const double rate = L.rate > 0 ? L.rate / 1000.0 : 1.0;
+    Con_Printf(
+        "  longest held %d samples (%.1f ms); %lld paints %.3f ms each, the worst %.3f ms (%d voices, %d "
+        "samples), a voice %.2f us per 1000 samples; %lld on the main thread (%.3f ms each)\n",
+        L.startsLongestWait,
+        L.startsLongestWait / rate,
+        L.paintCount,
+        L.paintCount ? L.paintMsSum / static_cast<double>(L.paintCount) : 0.0,
+        L.paintMost,
+        L.paintMostVoices,
+        L.paintMostSamples,
+        L.paintVoiceSamples > 0.0 ? L.paintMsSum * 1e6 / L.paintVoiceSamples : 0.0,
+        L.paintMain,
+        L.paintMain ? L.paintMainMs / static_cast<double>(L.paintMain) : 0.0);
     if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
     {
         L.startsPaints = L.startsMade = L.startsHeld = 0;
         L.startsMost = L.startsMostHeld = 0;
+        L.startsLongestWait = L.paintMostVoices = L.paintMostSamples = 0;
+        L.paintMost = L.paintMsSum = L.paintVoiceSamples = L.paintMainMs = 0.0;
+        L.paintCount = L.paintMain = 0;
     }
 }
 
