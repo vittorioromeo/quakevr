@@ -55,19 +55,22 @@ struct GunLevel
 	float lastDrawn[2]; // the weapon's
 	int guns; // the most gun shapes seen
 	int measured; // frames measured
-	float keep[7]; // the cvars as they were
+	int noRagdoll; // frames past kSettle without its ragdoll
+	int notHeld; // ... with it, its gun not in its hand
+	float keep[8]; // the cvars as they were
 	char msgs[kMsgs][300];
 	int msg;
 };
 GunLevel gl;
 
-const char* const kCvars[7] = {"vr_agrunt_ragfire",
+const char* const kCvars[8] = {"vr_agrunt_ragfire",
                                "vr_knockdown_time_min",
                                "vr_knockdown_time_max",
                                "vr_agrunt_deathgun_hold_min",
                                "vr_agrunt_deathgun_hold_max",
                                "vr_agrunt_deathgun_shots_chance",
-                               "vr_agrunt_shotdisarm"};
+                               "vr_agrunt_shotdisarm",
+                               "vr_agrunt_deathgun"};
 
 char* Msg ()
 {
@@ -102,7 +105,7 @@ void VR_AGGL_Frame ()
 	{
 		if (gl.cs == 0)
 		{
-			for (int i = 0; i < 7; i++)
+			for (int i = 0; i < 8; i++)
 				gl.keep[i] = bi::cvar (Str (PR_SetEngineString (kCvars[i])));
 			SetCvar (kCvars[0], 0.0f); // (no shots from the floor)
 			SetCvar (kCvars[1], 40.0f); // (it stays down)
@@ -111,10 +114,11 @@ void VR_AGGL_Frame ()
 			SetCvar (kCvars[4], 60.0f);
 			SetCvar (kCvars[5], 0.0f); // (no last shots)
 			SetCvar (kCvars[6], 0.0f); // (its killing shots never knock its gun out of its hand)
+			SetCvar (kCvars[7], 1.0f); // (deathgun: the vr_agrunt tests run with it off)
 		}
 		if (gl.cs >= kCases)
 		{
-			for (int i = 0; i < 7; i++)
+			for (int i = 0; i < 8; i++)
 				SetCvar (kCvars[i], gl.keep[i]);
 			SetCvar ("vr_agrunt_test", 0.0f);
 			E (p)->flags = (float)((int)E (p)->flags & ~(64 | 128));
@@ -127,7 +131,7 @@ void VR_AGGL_Frame ()
 		gl.t0 = G->time;
 		gl.shape = gl.drawn = gl.peak = 0.0f;
 		gl.last[0] = gl.last[1] = gl.lastDrawn[0] = gl.lastDrawn[1] = 0.0f;
-		gl.guns = gl.measured = 0;
+		gl.guns = gl.measured = gl.noRagdoll = gl.notHeld = 0;
 		G->vr_agt_step = 1.0f;
 		return;
 	}
@@ -167,6 +171,10 @@ void VR_AGGL_Frame ()
 	float drawn = 0.0f;
 	const float d = qvr::box3d::ragdollGunLevelDepth (num, guns, drawn);
 	const bool held = E (g_)->vr_ag_prop && E (E (g_)->vr_ag_prop)->owner == g_;
+	if (G->time >= gl.t0 + kSettle && d < 0.0f)
+		gl.noRagdoll++;
+	else if (G->time >= gl.t0 + kSettle && !held)
+		gl.notHeld++;
 	if (d >= 0.0f && held && G->time >= gl.t0 + kSettle)
 	{
 		gl.measured++;
@@ -183,15 +191,15 @@ void VR_AGGL_Frame ()
 	}
 	if (G->time < gl.t0 + kWatch)
 		return;
-	static constexpr const char* names[kCases] = {"a shotgun grunt knocked down",
-	                                              "a rocket launcher grunt knocked down",
-	                                              "a shotgun grunt killed"};
+	static constexpr const char* names[kCases] = {"shotgun downed", "launcher downed", "shotgun dead"};
 	char* const what = Msg ();
 	snprintf (what,
 	          sizeof gl.msgs[0],
-	          "gunlevel: %s by the wall: %d frames, %d gun shapes, deepest in the level held 3 frames: its shape %.2f u, the weapon %.2f u (in one frame %.2f)",
+	          "gunlevel: %s: %d fr (%d no ragdoll, %d not held), %d shapes, in the level: %.2f, drawn %.2f, peak %.2f",
 	          names[gl.cs],
 	          gl.measured,
+	          gl.noRagdoll,
+	          gl.notHeld,
 	          gl.guns,
 	          gl.shape,
 	          gl.drawn,
