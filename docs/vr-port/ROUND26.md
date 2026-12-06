@@ -27191,3 +27191,26 @@ gemini_review_ad9a401.md).
 | cleanup splitjoin tests | DONE | vr_split_join_test and vr_split_menu_test (and the commands' registration, joinTestFrame) moved as they were to `vr_splitjoin_test.cpp`; what they share in `vr_splitjoin_internal.hpp` (namespace `qvr::seat::splitjoin`: the screen's state, layout, rows and helpers; the .cpp's anonymous namespace became it). vr_splitjoin.cpp 1892 -> ~1010 lines. | d298ac705 |
 
 Tests: menu_colourpop 31/0 (vr, flat, flat after vid_restart 480x360: the restart left the window at 960x540, so the narrow case rests on the canvas argument above), menu_listfilter 124/0 flat + 67/0 vr (with the clamp off: 1 failed, the new check), menu_filter 32/0 + 32/0, menu_quick and menu_layout all passed (flat and vr), split_join_test.sh 115/0, split_menu_test 14/0, seatviews_test 207/0, flatwall 17/0, the release check (ship_relcheck.sh) passed. split_hotplug_test.sh 4/2: times out at step 4 (WaitSeat) in both runs, as noted on 12-04 ("the virtual controller A does not join"); its file is untouched. vr_menu_main_test: no such command in this tree (not run). Files: vr_menu_colourpop.inc (+ _test.inc), iw/menu_autosaves.c (M_Autosaves_CursorRow / RowCount for the test, vr_api_client.h), vr_menu_listfilter.inc, vr_splitjoin.cpp, vr_splitjoin_test.cpp, vr_splitjoin_internal.hpp, vr_viewtrace.cpp, vr_flatsight.cpp.
+
+## shoulderjoin (2): the coordinator's checks; the dome's frame fixed, the sleeves fitted (branch agent/shoulderjoin, 2026-12-06)
+
+- **Bug fixed:** `shoulderjoin::bones` read the arm's posed frame (for `_follow`) before it set it, so the dome turned by
+  the chest's own frame, not the arm's. The skin slivers on the feminine build (the top of a hanging arm, the hem behind
+  the back) and the dome riding over the pauldrons in the aim pose came mostly from that.
+- **Never inside the arm:** each ring between the ends is at least the arm's own girth where it lies along the arm
+  (its rows, `girthAt`) plus the standoff, so a wide deltoid can't push the arm's skin out.
+- **Armpit pinch off** (`pinchMost` 0): squashing the armpit's rings across the bend let the arm's skin show inside the
+  sleeve overhead at 0.45 and at 0.2, and once the frame was right, no pinch was needed overhead
+  (`sj_np.png`). The code stays for a later look.
+- **Under the pauldrons:** `view::drawBody` notes which sides' pauldron caps it drew (`noteUnder`), and
+  `shoulderjoin::bones(..., under)` keeps those sides' dome down on the shoulder's ball (no ballOff, no raise for the
+  arm's top, which the cap covers), so nothing pokes through the cap (`sj_pu.png`: aim, down, side, athletic and feminine).
+- **Size 0.95** (was 1.1): `sj_size_11_vs_095.png` (feminine from behind, 1.1 left, 0.95 right) shows a fitted sleeve
+  with no skin. At 1.1 the overhead pose now shows skin inside the sleeve (`sj_c11_b3.png`).
+- **Tests** (low-impact): `vr_clothhue_mask_test` on origin/next 1c6baf7d1 and on the branch, twice each: 60/0 every
+  time. Equal to next: bodytrack_solve 240/0, bodytrack_elbow 7/0, armorgear 2/0, ppmodel 6/0, plates_model_test 9/0,
+  mp_netsafe 14/0, mp_body 13/0, mp_cosmetics 32/0 (the clothes in MP), mp_deathbody 40/0. tunables_test 39/0, 20/0,
+  3/0, 15/0; checklist_tests_check 485/0. The cost is 0.78-0.80 us to pose a body's joins.
+- **Pictures:** `scratch/sj_fin_b<0-3>.png` (defaults), `sj_fpaul_b1/b3.png` (pauldrons), `sj_feye_b1/b3.png` (from the
+  eyes, down and to the side: aim, side, up). Open: no headset look yet, no Quest cost. The first shot in a run sometimes
+  comes out before the map shows (the mock's wait60 in low-impact mode); the pictures have it, but no test does.
