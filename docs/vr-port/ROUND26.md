@@ -28610,3 +28610,19 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
   (vr_main.cpp prewarmSteps, gadget::preparePictures), not at the screen's first draw (1.3 ms of the first frame).
 - **Open:** the gate view's missing shadows in its first moments not found (notes in the report); md5 skins and draw
   lists on disk and shipped light grids (his approval 2026-12-07) are the next round's.
+## deepquest4: the voice-start cap measured on the Quest and set off; the mix's stats; the Tracy build fixed (branch agent/deepquest3, 2026-12-07)
+
+- **vr_snd_voice_starts default 0 (off)**, now a cvar (not saved; it was a tunable, a constant in release builds, so
+  the APK could not A/B it): Debug > Threads, "New Spatial Voices a Paint" and "Spatial Voice Start Stats". Quest
+  fight48, six wakes in one launch (0/16/8 twice): the paints cost 4.9-5.8 ms on the pool whatever the cap (~155 us
+  of pool wall time per voice per 1000 samples; 32 voices x 2048 samples ~10 ms); at 16 nothing was ever held, at 8
+  4-5 voices waited 23 ms and the worst paint was no cheaper. The cost is the voices playing, not their starts.
+- **Stats**: `vr_snd_voice_starts_stats` also prints the longest held, the paints' time, the worst paint's voices and
+  samples, a voice's cost and the paints made on the main thread; `snd_mixstats` the worst mix, the worst join's wait
+  and the mix's time in the pool's queue (vr/iw/snd_dma_mixjob.c, mixstate.c, mixstats.c).
+- **Finding**: no fight paint ran on the main thread; the frame's `sound` joins waited 0.03-0.05 ms on average; the
+  4-8 ms waits were S_PrecacheSoundPinned joining the mix as monsters spawned mid-game (proposal P10 in the report).
+- **Tracy build**: Misc/quakevr/build_tracy.ps1 threw on CMake's deprecation warning (PowerShell 5.1 'Stop' on a
+  native command's stderr); the native call now runs under Continue and its exit code decides.
+- Tests: vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_wrap_test 5/0 with the cap 16 and 0 (PC, -Sound).
+- Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 4" (Tracy's fight zones, P9 written up, P10, P11).
