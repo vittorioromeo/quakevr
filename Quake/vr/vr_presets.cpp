@@ -9,6 +9,8 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_files.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -18,6 +20,43 @@
 
 namespace qvr::presetcore
 {
+
+namespace
+{
+// The record of what a preset last wrote into a setting the per-map rules read (nullptr: not recorded).
+cvar_s* recordFor(const cvar_s* var)
+{
+    return var == &vr_render_scale ? &vr_render_scale_preset : var == &vr_dynres_min ? &vr_dynres_min_preset : nullptr;
+}
+constexpr const char* playerRecord = "mine"; // the record after Restore My Settings (setAsPlayers)
+} // namespace
+
+void setByPreset(cvar_s* var, const char* value)
+{
+    Cvar_SetQuick(var, value);
+    if (cvar_s* rec = recordFor(var))
+    {
+        Cvar_SetQuick(rec, var->string);
+    }
+}
+
+void setAsPlayers(cvar_s* var, const char* value)
+{
+    Cvar_SetQuick(var, value);
+    if (cvar_s* rec = recordFor(var))
+    {
+        Cvar_SetQuick(rec, playerRecord); // (matches no value: whatever it holds is the player's)
+    }
+}
+
+bool playerSet(const cvar_s& var)
+{
+    const cvar_s* rec       = recordFor(&var);
+    const char*   reference = rec && rec->string && rec->string[0] ? rec->string
+                              : var.default_string                 ? var.default_string
+                                                                   : "0";
+    return !same(var.string, reference);
+}
 
 bool same(const char* a, const char* b)
 {
@@ -165,7 +204,7 @@ void Kind::apply(int level)
     }
     for (int i = 0; i < t.rowCount; i++)
     {
-        Cvar_SetQuick(t.rows[i].var, target(t.rows[i], level));
+        presetcore::setByPreset(t.rows[i].var, target(t.rows[i], level));
     }
 }
 
@@ -190,7 +229,7 @@ bool Kind::restoreMine(bool missingToDefault)
     {
         if (const Row* row = findRow(e.name.cStr()))
         {
-            Cvar_SetQuick(row->var, e.value.cStr());
+            presetcore::setAsPlayers(row->var, e.value.cStr()); // (My Settings: the player's own values)
         }
     }
     for (int i = 0; missingToDefault && i < t.rowCount; i++)
@@ -202,7 +241,7 @@ bool Kind::restoreMine(bool missingToDefault)
         }
         if (!kept)
         {
-            Cvar_SetQuick(t.rows[i].var, t.rows[i].var->default_string);
+            presetcore::setByPreset(t.rows[i].var, t.rows[i].var->default_string);
         }
     }
     return true;

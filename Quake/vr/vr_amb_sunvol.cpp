@@ -62,8 +62,11 @@ struct Baked
     glm::vec3              origin{0.f}; // (u, v, w) of the grid's corner, in units
     za::Vector<za::U8>     texels;      // nu x nv x nw (u fastest)
     za::Vector<glm::ivec3> bricks;      // the motes' (moteBricks)
-    GLuint                 tex{0};
-    bool                   uploaded{false};
+    // questdefaults (the march clipped, vr_amb_shafts_clip): the box in the texture's 0..1 where a filtered sample can
+    // be above 0 (the lit cells' box and the half cell round it the filter reaches; lo > hi: no light anywhere).
+    glm::vec3 litLo{0.f}, litHi{1.f};
+    GLuint    tex{0};
+    bool      uploaded{false};
 };
 Baked baked; // seat-shared: the map's sun volume
 
@@ -518,6 +521,7 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
     const glm::ivec3 bDim = glm::ivec3{glm::floor(glm::vec3{m->maxs[0], m->maxs[1], m->maxs[2]} / MOTE_BRICK)} - bLo + 1;
     work.brickLit.assign(static_cast<za::SizeT>(bDim.x) * static_cast<za::SizeT>(bDim.y) * static_cast<za::SizeT>(bDim.z), 0);
     const za::U8 moteMin = static_cast<za::U8>(MOTE_LIGHT_MIN * 255.f + 0.5f);
+    glm::ivec3 litMin{nu, nv, nw}, litMax{-1, -1, -1}; // (questdefaults: the cells with any light, for the march's clip)
     for (int k = 0; k < nw; ++k)
     {
         for (int j = 0; j < nv; ++j)
@@ -526,6 +530,11 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
             {
                 const za::U8 t = baked.texels[(static_cast<za::SizeT>(k) * nv + j) * nu + i];
                 st.litCells += t > 2 ? 1 : 0;
+                if (t > 0)
+                {
+                    litMin = glm::min(litMin, glm::ivec3{i, j, k});
+                    litMax = glm::max(litMax, glm::ivec3{i, j, k});
+                }
                 if (t < moteMin)
                 {
                     continue;
@@ -555,6 +564,24 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
         }
     }
     st.moteBricks = static_cast<int>(baked.bricks.size());
+    // The march's clip (questdefaults): a linear sample at texture coordinate x reads cells floor(x n - 0.5) and the next,
+    // so it is above 0 only inside ((lo - 0.5) / n, (hi + 1.5) / n): outside it every sample the march takes adds 0.
+    {
+        const glm::vec3 n{static_cast<float>(nu), static_cast<float>(nv), static_cast<float>(nw)};
+        if (litMax.x >= 0)
+        {
+            baked.litLo = glm::max(glm::vec3{0.f}, (glm::vec3{litMin} - 0.5f) / n);
+            baked.litHi = glm::min(glm::vec3{1.f}, (glm::vec3{litMax} + 1.5f) / n);
+        }
+        else
+        {
+            baked.litLo = glm::vec3{1.f};
+            baked.litHi = glm::vec3{0.f};
+        }
+        st.litBoxShare = litMax.x >= 0 ? (baked.litHi.x - baked.litLo.x) * (baked.litHi.y - baked.litLo.y) *
+                                             (baked.litHi.z - baked.litLo.z)
+                                       : 0.f;
+    }
     for (int l = 0; l < m->numleafs; ++l)
     {
         st.skyLeaves += m->leafs[l + 1].contents == CONTENTS_SKY ? 1 : 0;
@@ -661,6 +688,17 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
     }
     // Dust drifting through the light (Dust Noise, shaftsold): the shafts' 3D value noise, on the volume's samples.
     GL_Uniform4fFunc(6, za::clamp(noise, 0.f, 1.f), za::max(0.f, drift), clock, 0.f);
+    // The march's box in the texture's 0..1 (questdefaults, his call 2026-12-07): the lit cells' (vr_amb_shafts_clip
+    // 1), or the whole volume's (0, as before).
+    const bool      clip = vr_amb_shafts_clip.value != 0.f;
+    const glm::vec3 lo   = clip ? baked.litLo : glm::vec3{0.f};
+    const glm::vec3 hi   = clip ? baked.litHi : glm::vec3{1.f};
+    if (clip && baked.litLo.x > baked.litHi.x)
+    {
+        return false; // (no light anywhere in it: no pixel would get any)
+    }
+    GL_Uniform4fFunc(7, lo.x, lo.y, lo.z, 0.f);
+    GL_Uniform4fFunc(8, hi.x, hi.y, hi.z, 0.f);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glDrawArrays(GL_TRIANGLES, 0, 3);

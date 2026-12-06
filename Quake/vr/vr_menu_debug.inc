@@ -1034,9 +1034,11 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_gl_world_dlmap),
         row(opt::vr_gl_world_dlmap_batch),
         row(opt::vr_gl_world_dlmap_reach),
+        row(opt::vr_gl_world_dlmap_reuse),
+        row(opt::vr_gl_world_dlmap_rate),
         command("Print Dynamic Lightmap Info (Quest)", "vr_gl_world_dlmap_info")
             .help("vr_gl_world_dlmap_info: whether the dynamic lights are in the lightmap this frame, how many lights and "
-                  "texel blocks, and the CPU time of the last build."),
+                  "texel blocks, the CPU time of the last build, and the frames built and kept since the last print."),
         command("Capture Frame (RenderDoc)", "vr_renderdoc_capture")
             .help("vr_renderdoc_capture: a RenderDoc capture of the next frame (both eyes: the desktop window's present ends "
                   "the frame), after the delay below; the console and a message show the file's path. Only when the game "
@@ -1067,6 +1069,9 @@ za::Vector<Item> pageDebugProfiling()
         cycle("Dynamic Resolution", vr_dynres, {{0.f, "Off"}, {1.f, "Headset Only"}, {2.f, "Mock Headset Too"}})
             .help("vr_dynres: 2 runs it on the mock headset too (tests); 1, the default, only with a real headset."),
         row(opt::vr_dynres_log),
+        command("Print Dynamic Resolution Map Rules", "vr_dynres_rules")
+            .help("vr_dynres_rules: the map's rule (the hub's lower floor, Arcane Dimensions' Render Scale cap; the "
+                  "Quest's), and the floor and ceiling dynamic resolution uses now."),
         row(opt::vr_gl_markers),
         command("GL Debug Groups Report", "vr_gl_markers_report")
             .help("vr_gl_markers_report: the last frame's debug groups (console): how many were opened, the deepest "
@@ -1515,6 +1520,9 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_standalone_preset 2 (0: Quest 3 at 72 Hz, the Graphics Presets page's Standalone; 1: Quest 3 at "
                   "90 Hz; mine: back as before; vr_quest_preset is its old name): the Low graphics preset, then the "
                   "Standalone rows (resolution, MSAA, shadows, bloom, particles, marks, bodies, blood near the eyes)."),
+        command("Standalone Preset: Keep These as Mine", "vr_standalone_preset save")
+            .help("vr_standalone_preset save: the Standalone rows' current values kept as the ones \"mine\" (and leaving "
+                  "Standalone) sets back; restored, they count as your own (the per-map rules leave them alone)."),
         command("Quest Settings Check", "vr_quest_check")
             .help("vr_quest_check (each Android start runs it after the saved config): the Standalone rows that differ "
                   "from the nearest Standalone level, and MSAA and bloom set back (vr_quest_guard 0: only said)."),
