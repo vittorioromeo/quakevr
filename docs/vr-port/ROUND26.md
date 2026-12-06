@@ -28167,3 +28167,64 @@ towards the feet and back, and the torso wobbles too much to the sides.
 - **Open:** the drawn gait still counts touchdowns in a slide (the footprints may take them: legs' area); the headset
   body's sway looking down untouched (not in his note); the drawn hands' forward bob (vr_flat_bob_fwd) still follows the
   view's pitch (hands only, not the camera).
+
+## ladderpose: elbows catch up over a tenth of a second instead of jumping; a rung hand's elbow below and outside the hand (branch agent/ladderpose, 2026-12-07)
+
+Follows ladderelbow (above). His answer (2026-12-07): the pose natural, as a person's elbows go, within our constraints;
+"smooth any jump over a small period of time rather than abruptly jump multiple units in one frame".
+
+**How climbers hold their arms (research).** Ladder-safety guidance: face the ladder, keep the body (the "belt buckle")
+centred between the rails, move one limb at a time, don't lean or stretch out
+([NJ ladder fact sheet](https://www.nj.gov/health/workplacehealthandsafety/documents/occupational-health-surveillance/ladder4_eng.pdf),
+[Nationwide, three points of contact](https://www.nationwide.com/business/risk-management/services-resources/resource-library/articles/maintain-three-points-of-contact-for-climbing-safety),
+[ANSI, basic rules](https://blog.ansi.org/ansi/basic-rules-of-ladder-climbing/), [OSHA](https://obis.osha.gov/Publications/portable_ladder_qc.html)).
+NIOSH's lab studies of fixed-ladder climbing (rails against rungs, hand forces, slips) give a mean shoulder flexion of
+about 39 degrees in unperturbed climbing (hands moderately ahead and up, not overhead at full reach), rung grasps a
+quicker recovery after a slip, rails more lateral hand force
+([cdc 217546](https://stacks.cdc.gov/view/cdc/217546/cdc_217546_DS1.pdf), [cdc 203084](https://stacks.cdc.gov/view/cdc/203084/cdc_203084_DS1.pdf),
+[cdc 222472](https://stacks.cdc.gov/view/cdc/222472/cdc_222472_DS1.pdf), [PMC8829586](https://pmc.ncbi.nlm.nih.gov/articles/PMC8829586)).
+None measures the elbow directly; from those postures and the arm's anatomy (the shoulder's flexion with the arm
+adducted is what pulls a body up a ladder; the elbow hinges in the plane the upper arm swings in): with the hands on a
+rung ahead at shoulder to head height, the elbows hang **below the hands and a little outside them, near the rails**,
+the forearms rising to the rung; a hand reaching to the next rung goes up along its own rail, in front of the face, the
+elbow staying under it (it never crosses the body's midline nor goes behind the chest); pulling, the elbow drops down
+and back by the ribs. On a rope (comparison, as ropes10/climbfix pose it) the hands are on one line in front of the
+sternum, so the elbows go out to the sides more (the rope's vr_rope_elbow_wide), still below the hands.
+- **What our climb does with it.** Measured the flat climbs with `vr_debug_arm 5` (armstep now also prints the wrist from
+  the shoulder, `w`, and the rung share, `ladder`): hand over hand up vrtutorial's ladder (vr_flatladder_test) the hand
+  on a rung stays 0.50-0.55 of the arm's length from the shoulder at the least (median 0.73-0.90): the rung to rung path
+  never sweeps the shoulder. The hand passes the shoulder only coming off a weapon's grip onto the rung and back
+  (climbhands, span 0.27), and the gun hand drawn back past the shoulder from the ladder (flatsight's wall pull: the
+  wrist 3.4 units behind the shoulder, span 0.25). So no rung hand path change (decided: the ladder's path was fine;
+  those two are smoothed by the catch-up below).
+- **Ladder elbows (vr_avatar.cpp solveArm; tunable `vr_arm_ladder_elbow` 1, Body tunables "Ladder Elbows").** A hand
+  on a ladder's rung (climb::rungHeld, flat and VR, your own body) turns the elbow's pole to the world's down plus 0.4
+  out to the arm's side and 0.3 back from the ladder (ladderElbowOut/Back), by its share on the rung; the wrist's ease
+  swings it back by as little (as the rope's). Before, the folded arm's tuck took it down and back by the ribs and let
+  go in a frame as the hand passed 0.15 of the arm over the shoulder.
+- **The catch-up (vr_avatar.cpp catchUpElbow, after every pose of the arm, before body tracking's fit; every drawn arm,
+  yours and the other players').** Against last frame's drawn elbow (kept in the body's facing and the world's up: a
+  turning body carries it; the chest's axes turned it 5 units off as a rope slide's crouch leant the chest): (1) its
+  swing round the shoulder-to-wrist line past the least move the wrist forces goes freely up to `vr_arm_free_speed`
+  (3.75 m/s), past it catches up by the gap's share over `vr_arm_catchup_time` (0.1 s), at least the free speed's step;
+  (2) a folded arm whose wrist passes by the shoulder (where the least move itself is the jump: 7.9 units for a 4.35
+  wrist step) steps at most as far as the wrist, the free speed's step or the gap's share, kept on the upper arm's
+  sphere, the forearm taking up the difference within 25% of its length (forearmGive) for those frames. Off with the
+  calibration figure's exact arms and while body tracking fits the arm. `vr_body_elbow_catchup` (1, not saved; Debug >
+  Elbow Catches Up) turns it off to compare. The tunables are in Body > Body.
+- **Numbers** (scratch lp_over.py / lp_ladspan.py over armstep logs; "over": frames whose elbow step is over both 3
+  units and the wrist's own step):
+
+| | before: most / excess / over | after |
+|---|---|---|
+| climbhands vrtesthall, main hand | 7.96 (wrist 4.35) / 3.61 / 3 | 4.75 (wrist 4.72) / 1.12 / 3 (4.8 vs 4.7, 4.5 vs 4.3, 3.1 vs 2.0) |
+| climbhands vrtesthall, off hand | 6.76 (wrist 9.90) / 2.47 / 1 (5.5 vs 3.1) | 6.76 (wrist 9.90) / 1.13 / 1 (3.1 vs 3.1) |
+| vrtutorial ladder (flatladder), off | 10.16 (wrist 8.89) / 2.57 / 9 | 7.08 (wrist 8.89) / 1.53 / 3 (each within 0.4 of the wrist) |
+| vrtutorial ladder, main | 6.78 (wrist 8.74) / 3.22 / 7 | 6.85 (wrist 8.74) / 1.60 / 0 |
+
+  (the 9.90 and 8.89 wrist steps are the hand's own: the test giving the launcher, the hand put on the grip.)
+- Frame strips of climbhands' take (chase camera, frames ~235-242): scratch/lp_strip_off.png (vr_body_elbow_catchup 0,
+  vr_arm_ladder_elbow 0) and lp_strip_on.png.
+- Armed monsters' arms (vr_agarms.cpp) not touched. Files: Quake/vr/vr_avatar.cpp, vr_tunables.inc (+ the generated
+  tunables headers: three constants renumber the rest), vr_tunables_rows.inc, vr_cvars.inc (+ cvars/vr_cvars_body.hpp),
+  vr_menu_rows.inc, vr_menu_debug.inc.
