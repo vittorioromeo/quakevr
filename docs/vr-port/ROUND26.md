@@ -27831,3 +27831,60 @@ and 5), origin/next 99d0412f4 against the branch merged on it, same run (scratch
   scratch/le_strip_next_keep1.png, le_strip_m1_keep1.png, le_strip_m1_keep0.png (alike; the step is a frame or two).
 - Armed monsters' arms (vr_agarms.cpp) have their own solver, seeded from last frame's elbow: not touched.
 - Files: Quake/vr/vr_avatar.cpp, vr_flatsight.cpp, vr_cvars.inc (+ cvars/vr_cvars_body.hpp), vr_menu_rows.inc, vr_menu_debug.inc.
+
+## perf2: PC hitches named and two fixed: teleporter views and the gadget font made at the load; a ragdoll's overlap checks in one pass (branch agent/perf2, 2026-12-06)
+
+Follows pcprof (above). Tracy captures (release-tracy, `tracy-capture` + `tracy-csvexport -u`, fast mode, 600-frame
+window) of mp_bots8, ragdolls_pile20 and fight_ad_tears; the long frames listed with the zones inside them. All numbers
+were taken while a release test batch ran in tree dagger (9 games): CPU times are noisy and high, the hitches' sources
+are not. Raw captures and lists: `F:/QVR-Work/perf2/tracy/<label>/` (hitches.txt; bots8_a/b, rag_a..d, tears_a/b).
+Driver scripts (scratch, not committed): perf2_tracy.sh <scenario> <label> (capture + list), perf2_hitches.py <dir>
+<zone> <min ms> <min child ms> <after s> (a zone's long instances and what ran inside them; names with commas handled).
+
+**1. mp_bots8's 47-613 ms frame: the first view through a teleporter.** The frame's "portal" zone was 609 ms, all of
+it making the views' targets (the scene set and the depth arrays at the eye's 2048²) and the first copy into the array:
+the driver's allocation, so how long depends on what else holds the GPU (pcprof's 47/234/462). Now the load's prewarm
+("teleporter views", stereo::preparePortals, on a map with gates and vr_portals on) asks for them: in VR made at the next
+eye frame (the eyes' allocated size is known only there), flat-screen at once at the window's size; every depth
+vr_portals_recursion draws, each array's layers cleared once so the memory is committed then. Developer 1 prints "VR:
+teleporter views' targets (depth N) made: WxH, L layers" (2048x2048 4/2/1 layers in the mock; flat 960x540): once.
+mp_bots8 (Tracy builds) avg 3.59 -> 3.10, p99 8.32 -> 5.12, worst 613.7 -> 20.3 ms; release after: 3.51 / 6.53 / 15.6.
+VRAM: the three arrays (4+2+1 layers of the eye) are held from the load on gate maps instead of from the first gate
+seen (deeper ones were made at the first nested sighting before).
+
+**2. ragdolls_pile20's spike.** vr_ragdoll_per_frame (4) already spreads the rigs; the spike was (a) each rig 1.1-3.0 ms,
+1.7-2.7 of it in createRagdollOverlaps: ragdollIn ran every part's Box3D overlap queries again for each other ragdoll
+(19 passes for the 20th). corpsesIn runs them once and the pairs come from its list (same pairs, same order; ragdollIn
+kept for pruneRagdollsInside): a rig 0.4-0.9 ms, overlaps 0.2. (b) "gadget hologram" 17-23 ms at its first message (the
+kills): the Gadget surface's restyled font atlases (plain and brightened) built then (also mp_bots8's 16-22 ms frames).
+The prewarm makes them ("gadget font", fontstyle::prepareGadget). Pile (Tracy) avg 7.94 -> 7.08, p99 12.5 -> 13.0
+(noise), worst 46.6 -> 25.7 ms; what is left in the worst frames is the kill frame's QuakeC (11 ms here: 20 T_Damage
+deaths) and this busy machine's waits. The window's end counts (bodies 525, awake 355, contacts 761, ragdolls 16) are
+the same before and after. Not met as asked: "< 5 ms" for the rigs alone is met (4 x 0.4-0.9), the frame is not.
+
+**3. Grass bend-map splat on the job pool: not done** (budget). Design for it: split the texture's rows into bands of
+whole tiles (TILE rows); each band's job runs every live shape in order over its own rows only (combine's per-texel
+order unchanged, so the same float sums), with its own FrameTexel list (frameSlot holds the band-local index + 1: each
+texel's row belongs to one band, so no races), then finalize per band (writeTexel touches only its rows' texels and its
+tile rows' dirty bytes; writtenTexels summed per band). resolve's skipping and the uploads stay serial. Expected: the
+splat + finalize (~1.0 of 1.1 ms in combat_48) / cores, ~-0.7..-0.8 ms there; a size threshold (live shapes' texels)
+keeps small frames on the caller.
+
+**4. fight_ad_tears' 40 ms hitch: the moss streaming at the tour's teleports.** New Tracy scopes "vr moss frame",
+"moss stream", "moss update", "text3d shadows". The window's long frames are "moss stream": 7.7 and 8.2 ms at the
+tour's setpos jumps, then 1.6-1.9 ms a frame while the rest come in (44.7 ms at the first place, in the warm-up):
+stream() grows every chunk within STREAM_NOW (384 units) of the new place at once whatever vr_moss_budget (1 ms) says,
+and one chunk is 1.6-8 ms. Not fixed (it changes what is seen for a few frames after a teleport, his call): either (a)
+grow at once only the view's own chunk and its neighbours inside ~CHUNK, the rest under the budget (pop-in for a few
+frames after a teleport, under its flash), or (b) grow the at-once chunks on the job pool (growChunk is per chunk,
+reads only the faces, hashes and the BSP; its shared scratch state.growFace and the stats would go per job): same
+strands, ~-6 ms at a jump on 8+ cores. Grass's streamChunks has the same at-once rule (not measured here).
+
+**Also seen** (not fixed): fight_ad_tears' warm-up has a 1.1 s server frame at ~14 s in "SV physics frame end", inside
+a job-pool parallel loop (many chunks of 100-560 ms; set-up time, not the window: worth one look with the posting site);
+mp_bots8 "model metadata and file" 10.8 ms mid-game (a model loaded on first use).
+
+Tests (merged tree): stereo_targets 12/0, vr_portals_selfview 11/0, teleporter_edges clip/cull/recursion as expected,
+ragdoll_test pile as expected (pelvis rows), vr_fontstyle_test 98/0. vr_message_test is not in a release build.
+Files: Quake/vr/vr_stereo.cpp/.hpp, vr_portals.cpp/.hpp, vr_main.cpp (prewarm steps), vr_box3d_ragdoll.cpp,
+vr_fontstyle.cpp/.hpp, vr_gadget.cpp, vr_gadget_holo.inc, vr_amb_moss.cpp, vr_text3d.cpp.
