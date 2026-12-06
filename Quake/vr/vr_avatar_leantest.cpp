@@ -262,6 +262,25 @@ void ltFrame(const Body& b, const hands::State& st)
     const float     fwd  = glm::degrees(glm::dot(b.leanTilt, way));
     const float     side = glm::degrees(glm::dot(b.leanTilt, glm::vec3{-way.y, way.x, 0.f}));
     const float     abs  = glm::degrees(glm::length(b.leanTilt));
+    if (lt.phase == Run && lt.frame == 50 && !lt.off)
+    {
+        // The motion's own cost a body a frame (its update, the trunk's lean and stride, both feet's shift), timed on a
+        // copy of this body over many rounds, the lean's state put back after.
+        constexpr int  rounds = 20000;
+        const BodyLean kept   = bodyLean;
+        Body           copy   = b;
+        glm::vec3      feet{0.f};
+        const double   t0 = Sys_DoubleTime();
+        for (int i = 0; i < rounds; i++)
+        {
+            updateLean(copy, 1.f / 72.f);
+            leanTrunk(copy, copy.bones[Head].pos, 1.f);
+            feet += leanFeet(copy) + leanFeet(copy);
+        }
+        const double us = (Sys_DoubleTime() - t0) * 1e6 / rounds;
+        bodyLean        = kept;
+        Con_Printf("bodylean: cost %.3f microseconds a body a frame (%.1f)\n", us, feet.x * 0.f);
+    }
     s.n++;
     s.fwdMax       = za::max(s.fwdMax, fwd);
     s.fwdMin       = za::min(s.fwdMin, fwd);
