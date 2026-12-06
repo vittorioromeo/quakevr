@@ -2400,6 +2400,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"skin masks", VR_PrewarmSkinMasks},          // 17-75 ms the first frame (your hands' glove paint read again)
     {"teleporter views", stereo::preparePortals}, // 47-613 ms the first gate seen (perf2, Tracy mp_bots8)
     {"gadget font", fontstyle::prepareGadget},    // 17-22 ms the hologram's first message (perf2)
+    {"world fonts", fontstyle::prepareWorld},     // the first frame's boards and ammo screens (deeppc)
 };
 } // namespace
 

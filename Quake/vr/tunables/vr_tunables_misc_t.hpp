@@ -37,7 +37,7 @@ inline constexpr Tunable vr_tracer_g{"vr_tracer_g", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_tracer_b{"vr_tracer_b", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_tracer_brightness{"vr_tracer_brightness", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3463]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3466]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_touch_depth = tunables[41];
 inline constexpr Tunable& vr_touch_hover = tunables[42];
 inline constexpr Tunable& vr_touch_margin = tunables[43];
@@ -57,14 +57,14 @@ inline constexpr Tunable& vr_torso_side_angle = tunables[171];
 inline constexpr Tunable& vr_torso_deadzone = tunables[172];
 inline constexpr Tunable& vr_torso_speed = tunables[173];
 inline constexpr Tunable& vr_torso_neck_max = tunables[176];
-inline constexpr Tunable& vr_tracer_speed = tunables[723];
-inline constexpr Tunable& vr_tracer_length = tunables[724];
-inline constexpr Tunable& vr_tracer_width = tunables[725];
-inline constexpr Tunable& vr_tracer_chance = tunables[726];
-inline constexpr Tunable& vr_tracer_r = tunables[727];
-inline constexpr Tunable& vr_tracer_g = tunables[728];
-inline constexpr Tunable& vr_tracer_b = tunables[729];
-inline constexpr Tunable& vr_tracer_brightness = tunables[730];
+inline constexpr Tunable& vr_tracer_speed = tunables[726];
+inline constexpr Tunable& vr_tracer_length = tunables[727];
+inline constexpr Tunable& vr_tracer_width = tunables[728];
+inline constexpr Tunable& vr_tracer_chance = tunables[729];
+inline constexpr Tunable& vr_tracer_r = tunables[730];
+inline constexpr Tunable& vr_tracer_g = tunables[731];
+inline constexpr Tunable& vr_tracer_b = tunables[732];
+inline constexpr Tunable& vr_tracer_brightness = tunables[733];
 #endif
 
 } // namespace qvr
