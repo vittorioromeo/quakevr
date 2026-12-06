@@ -32,12 +32,6 @@ void init();
 // trigger's catch, the ticks; and the self-test's next step.
 void update(const hands::State& s);
 
-// The drawn revolver in `hand` (setupWeapon, your own, before it is placed): the gun's turn in the hand unspun
-// (`handRot` the hand's angles, `gunBasis` the gun's axes: forward, left, up, as anglesBasis), remembered for the
-// flicks' axis; and, spinning, `gunBasis` and `gunPos` (its model's origin) turned about the trigger guard. True when
-// it turned them.
-bool turnDrawn(int hand, const glm::vec3& handRot, glm::mat3& gunBasis, glm::vec3& gunPos);
-
 // revspin2: the guns that spin (the nail pistol and the flare gun with vr_revolver_twirl_pistols, each round its own
 // pivot, vr_revolver_twirl_npistol_pivot_* / _flaregun_pivot_*).
 enum class Kind
@@ -49,6 +43,12 @@ enum class Kind
 };
 // The kind of gun `model` is (None: one that never spins).
 [[nodiscard]] Kind kindOf(const qmodel_s* model);
+// The drawn revolver in `hand` (setupWeapon, your own, before it is placed): the gun's turn in the hand unspun
+// (`handRot` the hand's angles, `gunBasis` the gun's axes: forward, left, up, as anglesBasis), remembered for the
+// flicks' axis; and, spinning, `gunBasis` and `gunPos` (its model's origin) turned about the trigger guard. True when
+// it turned them. `kind` the gun drawn: only the one spinning is turned (gemrev2: the frame of a switch the new gun
+// was turned about the old one's pivot).
+bool turnDrawn(int hand, Kind kind, const glm::vec3& handRot, glm::mat3& gunBasis, glm::vec3& gunPos);
 // Your own gun drawn in `hand` this frame (setupWeapon; None: none or one that doesn't spin): which spins there.
 void noteDrawn(int hand, Kind kind);
 // Where `hand`'s index fingertip is drawn in that gun's frame (forward, left, up from its model's origin, unspun): the
