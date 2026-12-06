@@ -63,6 +63,8 @@ static void M_Autosaves_Filter (void)
 		if (autosavesmenu.death || VR_ListFilterAdd (VR_LISTFILTER_AUTOSAVES, i, line1, line2))
 			VEC_PUSH (autosavesmenu.shown, i);
 	}
+	// (the cursor on a row still listed: fewer matched, none, gemrev2 2.4)
+	autosavesmenu.cursor = CLAMP (0, autosavesmenu.cursor, (autosavesmenu.death ? 3 : 1) + (int) VEC_SIZE (autosavesmenu.shown) - 1);
 	if (!best)
 		return;
 	best = VR_ListFilterBest (VR_LISTFILTER_AUTOSAVES);
@@ -307,6 +309,17 @@ int M_Autosaves_ShownCount (void)
 int M_Autosaves_CursorIndex (void)
 {
 	return M_Autosaves_Index (autosavesmenu.cursor);
+}
+
+int M_Autosaves_CursorRow (void)
+{
+	M_Autosaves_Filter (); // (as the menu would list them now)
+	return autosavesmenu.cursor;
+}
+
+int M_Autosaves_RowCount (void)
+{
+	return M_Autosaves_Rows ();
 }
 
 // A letter typed: into the filter panel's box.
