@@ -28094,3 +28094,44 @@ towards the feet and back, and the torso wobbles too much to the sides.
 - **Open:** the drawn gait still counts touchdowns in a slide (the footprints may take them: legs' area); the headset
   body's sway looking down untouched (not in his note); the drawn hands' forward bob (vr_flat_bob_fwd) still follows the
   view's pitch (hands only, not the camera).
+
+## legs: the walk and run cycle with planted feet (2026-12-07)
+
+His note (2026-12-07): the feet "skating" rather than walking in third person, worse looking down; a realistic knee, foot
+and leg movement. `vr_body_gait 1` (default; 0 the old cycle, to compare); vr_avatar_legs.cpp "The walk and run cycle".
+
+- **Research** (ideas only, no code copied). Gait: stance about 60% of a walking cycle, 31% running, 22% sprinting (Mann
+  1980, https://pubmed.ncbi.nlm.nih.gov/7416353/); duty 0.38-0.33 at 9-13 km/h
+  (https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2022.1044363/full); knee about 15 deg loading
+  and 60 deg swinging walking, about 125 deg swinging running; ankle about neutral at heel strike, 15-20 deg down at
+  push-off (https://en.wikipedia.org/wiki/Lower-limb_walking_pattern); walk to run near Froude 0.5, about 2 m/s
+  (https://en.wikipedia.org/wiki/Transition_from_walking_to_running); Bolt 2.44 m a step at 4.16 a second
+  (https://hrcak.srce.hr/file/305035). Procedural: David Rosen's stride wheel (phase by distance; GDC 2014,
+  https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach; Overgrowth proprietary); Rune Johansen's
+  Locomotion System (heel/toe footbase, ground-aligned stance; https://runevision.com/tech/locomotion/, Unity-only licence);
+  Unreal stride warping and pelvis drop (UE EULA, https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine);
+  Dead and Buried's balance-triggered steps (Meta blog); TongSIM's per-leg phase, world-locked stance, predicted landing
+  (https://bigai-ai.github.io/tongsim/guides/procedural_animation, BIGAI licence); Gradientfall PR 5 (Godot, MIT:
+  https://github.com/danieltalbert/gradientfall/pull/5: distance phase, duty through 0.5, heel/toe rocker, plant locks on
+  a leash). Godot XR Tools' player body (MIT) has no legs; Godot-XR-Avatar (MIT) only foot targets.
+- **Measured** (`vr_legs_test` on vrarena, `vr_legs_test slopes` on vrtesthall: the planted ankle's world move through the
+  middle of its stance, a share of the ground covered). Old cycle, flat third person: walk 87%, run 94%, strafe 90%, back
+  75%, circle 111%, stairs 91%, ramp 96%; headset alike (88/88/89/75/115/90/96). New: flat 0.4/0.3/4.2/0.7/2.5/1.1/1.4%,
+  headset 0.2/0.9/1.3/0.9/0.0/0.6/0.5%. Quake's walk is 6.5 m/s of the body and its run 10.8: both are runs (duty
+  0.18-0.2, about 5 steps a second, 2.1 m steps, the swinging knee 108-118 deg, the planted one 20-60, foot pitch -25..+5).
+  Strips: `vr_legs_test strip`, then `python Misc/quakevr/legs_strip.py out.png old=<log> new=<log>` (side and top views:
+  the old feet smear along the floor, the new leave one footprint a landing).
+- **How:** each foot planted in the world from landing to toe-off (Gait::Foot::lock), lifting early if the hip leaves its
+  reach; the swing a Hermite curve from where it lifted (relative to under the body) to half the stance's ground ahead,
+  leaving and landing about still in the world, its rise a walking arc or a running heel kick; heel strike to toe-off
+  rolled about the heel or the ball (footRoll); the landing's floor probed (stairs); duty and cadence from the speed so the
+  stance's ground fits the leg (vr_body_gait_reach), the hips sinking for the rest (vr_body_gait_drop), lowest mid-stance
+  running; a moment off the ground (ramps, stairs) ridden through; stopping, the swing finishes, then the standing feet
+  carry on from where they are. Tunables: Debug > Tunables > Body > Motion, "Legs: ..." (vr_body_gait_*). Another
+  player's legs use the same cycle from his entity's velocity (mp_body passes).
+- Also (the coordinator's note after flatfeel): no touchdowns while sliding (his slide on the server, or the drawn body
+  over half into the slide's pose): no footprints then.
+- **Open:** vr_bodylean_test's "the standing foot stays on the floor" and flat_feet_test's "the lower foot over the floor"
+  assume a foot always down; a run's flight phase (both up) fails them (14/1, 15/1): they want the planted foot
+  (walkState) instead. vr_flattpbody_test 23/10, 8 of them failing with the old cycle too (its arm setup); the 2 more are
+  the chest turn / arm swing correlated with the left foot's position. Turning on the spot is still the standing steps'.
