@@ -30,6 +30,7 @@ extern cvar_t vr_autopump_haptics;
 extern cvar_t vr_autopump_hold;
 extern cvar_t vr_ao_dynamic;
 extern cvar_t vr_ao_jobs;
+extern cvar_t vr_alias_jobs;
 extern cvar_t vr_ao_dynamic_range;
 extern cvar_t vr_ao_brush;
 extern cvar_t vr_ao_models;

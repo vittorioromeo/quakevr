@@ -1471,6 +1471,14 @@ za::Vector<Item> pageDebugProfiling()
         command("Ambient Occlusion: Occluders' Hash", "vr_ao_hash")
             .help("vr_ao_hash: the chosen occluders' hash over the frames since the last (compare it with Occluders on "
                   "Job Threads off: the same)."),
+        cycle("Models: Light Set-up on Job Threads", vr_alias_jobs, {{0.f, "Off"}, {1.f, "On"}, {2.f, "On, Checked"}})
+            .help("vr_alias_jobs: each animated model's light direction and light grid reading worked out ahead on the "
+                  "job threads, then taken as the main thread sets the models up (the same rows: Models' Rows Hash); "
+                  "Checked: worked out again on the main thread and compared (the counts in Models' Rows Hash); off: "
+                  "all on the main thread, as before."),
+        command("Models' Rows Hash", "vr_alias_rows_hash")
+            .help("vr_alias_rows_hash: the first call starts hashing the animated models' instance rows; each next one "
+                  "prints their hash since the last, the lists set up ahead and the parts taken (and checked)."),
         command("Armed Humanoids: Arms' Solve Time", "vr_agarms_cost")
             .help("vr_agarms_cost: the arms' solves since the last (one armed humanoid's arms a frame): how many, us each."),
         command("Armed Monsters' Weapons: Drawn vs Server", "vr_agrunt_weapon_probe")

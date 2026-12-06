@@ -36,6 +36,11 @@ void setWriteEveryGrid(bool on);
 
 void entityCube(const entity_t* e, const float modelMatrix[16], const void* aliashdr, bool enabled, float out[6][4]);
 
+// aliaspool (vr_alias_jobs, vr_aliasprep.hpp): the light grid readings of R_DrawAliasModels' list run ahead on the job
+// pool. gridPrepBegin (main thread): false when off; gridPrepEntity (any thread, one slot each): its slot's entity's.
+[[nodiscard]] bool gridPrepBegin(za::SizeT count);
+void               gridPrepEntity(za::SizeT slot, const entity_t* e);
+
 // The light at a point for what is drawn beside the models (coils, ropes, gore, blood, impacts, smoke): what a model
 // there is lit by, so that they don't differ. As R_LightPoint: `lightcolor` set, its brightness returned; where the
 // grid has nothing (vr_model_light_grid 0, no probe in sight, a point in a wall) R_LightPoint's, with `cache`. A read
