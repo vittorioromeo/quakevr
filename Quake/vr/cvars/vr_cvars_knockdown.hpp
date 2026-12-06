@@ -28,6 +28,7 @@ extern cvar_t vr_knockdown_push;
 extern cvar_t vr_knockdown_gun_collide;
 extern cvar_t vr_knockdown_gun_weight;
 extern cvar_t vr_knockdown_gun_weld;
+extern cvar_t vr_knockdown_gun_level;
 extern cvar_t vr_knockdown_gun_heavy;
 extern cvar_t vr_knockdown_shove_travel;
 extern cvar_t vr_knockdown_shove_topple_angle;

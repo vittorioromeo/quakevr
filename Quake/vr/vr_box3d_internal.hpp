@@ -330,6 +330,9 @@ struct RagdollBodies
     za::Array<float, 2>       gunDensity{0.f, 0.f};
     za::Array<float, 2>       gunShare{0.f, 0.f};     // (the share of that density it has now: gunbody easeGunMass)
     za::Array<float, 2>       gunUntouched{0.f, 0.f}; // (s since its shape last touched the level)
+    // (corpsegun6: whether it meets the level (gunLevelMask) with its mass, wrist weld and the hand's safety factor:
+    // a corpse's, and a living ragdoll's with vr_knockdown_gun_level 2; else next's weightless shape on its own body)
+    za::Array<bool, 2> gunLevel{false, false};
     // ... and its hand welded (its wrist) while it carries it (corpsegun: the hand as drawn, its skin over the hand and
     // the forearm, then moves with the gun's part: the gun shape on it stays in the drawn hand): each weld, the bone
     // whose own joint it holds (-1 none) and which of that joint's limits were on (gunbody ownLimits' bits)
