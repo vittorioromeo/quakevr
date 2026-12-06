@@ -7,6 +7,7 @@
 # Checks: the shot frames single-pass and no program drawn in the pass without its twin (the world's array twins and
 # the alias forms the ES profile draws with: drawn without one they filled both layers from the first view); each eye
 # identical to two-pass (0 pixels differ); every ES program's multiview twin builds (vr_multiview_check).
+# The same scene under the PC's desktop profile with the models' depth pre-pass on (mvalias): the same checks.
 # Second scene (questopt6f): the hub (vrstart) at its start with the Quest 3's eyes (vr_mock_fov quest3: each eye sees
 # more on its own side), where only the left eye sees the cliff and the pier's post at its left edge: three two-pass
 # shots 150 frames apart, then single-pass; each eye identical to two-pass where the three agree (the hub's water moves
@@ -52,6 +53,43 @@ for eye in L R; do
     check $([ "$n" -ge 2 ] && [ "$d" = "0" ] && echo 1 || echo 0) "eye $eye single-pass identical to two-pass (${d:-no shots}: pixels differing)"
 done
 expect_verdict "$(cat "$S/run.log")" "vr_multiview_check" "every ES program's multiview twin builds"
+
+# The same scene under the PC's desktop profile with the world's models' depth pre-pass (vr_alias_prepass_world 1, the
+# PC's default; the Quest presets turn it off) (mvalias): the pass draws it through the alias depth program's twin (it
+# once skipped it there: each covered pixel of a model shaded about twice, 2.3x the two-pass models' GPU in combat_48).
+# A third shot single-pass with the pre-pass off: the pass's image the same with it. The left eye identical to two-pass;
+# the right eye's ~7,400 pixels on the desktop (your hands at its bottom edge, a few model pixels; not the pre-pass:
+# the same with it off) as a bound (<= 10,000 of 1,048,576), not 0.
+P=$S/pc; mkdir -p "$P"
+SCRIPT_PC="${SCRIPT/vr_standalone_preset 0; /vr_alias_prepass_world 1; }"
+SCRIPT_PC="${SCRIPT_PC/vr_multiview_check;/vr_alias_prepass_world 0; wait5; $SHOT; vr_multiview_check;}"
+touch "$P/started"
+bash $KIT/run.sh $AGENT -Timeout 600 -Filter "vr_stereo_single [01]|programs drawn|not ported|twin failed|vr_multiview_check|rror" \
+    -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$SCRIPT_PC" > "$P/run.log" 2>&1
+n=$(shots "$P" "$P/started")
+info=$(grep -a -A1 "vr_stereo_single 1:" "$P/run.log" | tr '\n' ' ')
+check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "PC: the shot frames single-pass"
+check $(grep -qE " 0 programs drawn in the pass without one" <<<"$info" && ! grep -qaE "not ported|twin failed" "$P/run.log" && echo 1 || echo 0) \
+    "PC: no program drawn in the multiview pass without its twin (the models' depth pre-pass among them)"
+# pcdiff <a> <b>: the pixels differing between two shots (-1: sizes differ)
+pcdiff() {
+    python -c "import sys; sys.path.insert(0, sys.argv[1]); from pixdiff_ab import read_png; a, b = read_png(sys.argv[2])[2], read_png(sys.argv[3])[2]; print(-1 if len(a) != len(b) else sum(a[i:i + 3] != b[i:i + 3] for i in range(0, len(a), 3)))" \
+        "$TREE/Misc/quakevr" "$1" "$2" 2>/dev/null
+}
+for eye in L R; do
+    d=""; e=""
+    if [ "$n" -ge 3 ]; then
+        d=$(pcdiff "$P/shot1.$eye.png" "$P/shot2.$eye.png")
+        e=$(pcdiff "$P/shot2.$eye.png" "$P/shot3.$eye.png")
+    fi
+    check $([ "$n" -ge 3 ] && [ "$e" = "0" ] && echo 1 || echo 0) "PC: eye $eye single-pass the same with the models' depth pre-pass as without (${e:-no shots}: pixels differing)"
+    if [ $eye = L ]; then
+        check $([ "$n" -ge 3 ] && [ "$d" = "0" ] && echo 1 || echo 0) "PC: eye L single-pass identical to two-pass (${d:-no shots}: pixels differing)"
+    else
+        check $([ "$n" -ge 3 ] && [ "${d:--1}" -ge 0 ] && [ "$d" -le 10000 ] && echo 1 || echo 0) "PC: eye R single-pass as two-pass but the known desktop edge (${d:-no shots}: pixels differing; <= 10000)"
+    fi
+done
+expect_verdict "$(cat "$P/run.log")" "vr_multiview_check" "PC: every desktop program's multiview twin builds"
 
 # The hub, the Quest 3's eyes: what only the left eye sees.
 H=$S/hub; mkdir -p "$H"
