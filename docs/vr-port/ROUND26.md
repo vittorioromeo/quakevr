@@ -27152,3 +27152,44 @@ gemini_review_ad9a401.md).
 | cleanup splitjoin tests | DONE | vr_split_join_test and vr_split_menu_test (and the commands' registration, joinTestFrame) moved as they were to `vr_splitjoin_test.cpp`; what they share in `vr_splitjoin_internal.hpp` (namespace `qvr::seat::splitjoin`: the screen's state, layout, rows and helpers; the .cpp's anonymous namespace became it). vr_splitjoin.cpp 1892 -> ~1010 lines. | d298ac705 |
 
 Tests: menu_colourpop 31/0 (vr, flat, flat after vid_restart 480x360: the restart left the window at 960x540, so the narrow case rests on the canvas argument above), menu_listfilter 124/0 flat + 67/0 vr (with the clamp off: 1 failed, the new check), menu_filter 32/0 + 32/0, menu_quick and menu_layout all passed (flat and vr), split_join_test.sh 115/0, split_menu_test 14/0, seatviews_test 207/0, flatwall 17/0, the release check (ship_relcheck.sh) passed. split_hotplug_test.sh 4/2: times out at step 4 (WaitSeat) in both runs, as noted on 12-04 ("the virtual controller A does not join"); its file is untouched. vr_menu_main_test: no such command in this tree (not run). Files: vr_menu_colourpop.inc (+ _test.inc), iw/menu_autosaves.c (M_Autosaves_CursorRow / RowCount for the test, vr_api_client.h), vr_menu_listfilter.inc, vr_splitjoin.cpp, vr_splitjoin_test.cpp, vr_splitjoin_internal.hpp, vr_viewtrace.cpp, vr_flatsight.cpp.
+
+## fixes1206: pit kills, scene ammo counters, the prone PVS eye, plain mutator names (branch agent/fixes1206, 2026-12-06)
+
+His notes of 2026-12-06 (vrtutorial 01-11-03, 01-14-06; e1m1 00-59-56; vrstart 01-12-28). One commit per item.
+
+1. **An enemy shoved into a deadly pit** (vrtutorial lesson 13: two `trigger_hurt`, dmg 1000, at the pits' bottoms).
+   A knocked-down monster's entity follows its ragdoll with `SV_LinkEdict(ent, false)` (vr_box3d_ragdoll.cpp
+   writeRagdoll): no trigger ever touched it, so it died only when it got up. Now, after the step's ragdoll writes
+   (vr_box3d_step.cpp), each live monster knocked down (`r.knocked`, health > 0, takedamage, FL_MONSTER) meets the
+   `trigger_hurt` brushes its box overlaps (`SV_TouchHurtLinks`, world.c: SV_TouchLinks restricted to that class; no
+   teleporter or push, which would move it from under its ragdoll). Run after the writes because the QC may gib it and
+   free its ragdoll. The gibs: `hurt_touch` (triggers.cpp) hurt one entity, then switched itself off a second; each gib,
+   head and small gib in the pit burst in turn with its sound and its small gibs (14 left after 3 s, one burst sound a
+   second, for about a minute). Now a gib, head or small gib touching a trigger_hurt goes at once in a quiet burst
+   (`VR_Gib_TriggerRemove`, vr_carry.cpp: its blood mist, no sound, no small gibs; flies stopped, skewers let go as a
+   burst does) and the trigger stays armed. The monster's own death keeps its one gib sound.
+   Test: `vr_systems_test 98` (vr_pitkill_test.cpp, vrtutorial; `pitkill: 8 passed, 0 failed`): a grunt knocked down
+   over the pit dies in 0.49 s (its get-up due at 2-3 s), no gibs left in the pit and no burst sound 3 s later, the
+   trigger armed. Before: alive 3.1 s after; with only the gib half reverted, 14 gibs left and 4 burst sounds.
+   Scene: tutorial_pit_kick.
+2. **A scene's reserve read 0 until the first reload** (flat_reload_exit: `give "Shotgun" main`, then `cmd give s 50`).
+   The hands' counters (`ammocounter`, the visor's reserve and the gun's ammo screen) are set by the game when a hand's
+   weapon changes or reloads; the `give` console command (host_cmd.c Host_Give_f) changed the pools only. It now runs
+   the game's `updateAmmoCounters` for the player after a give. `vr_scenario runall` checks every scene's counters
+   against the pools after it settles (a `SCNCOUNT|<id>|OK|STALE` line; stale is a problem: the scene FAILs). Before:
+   `SCNCOUNT|flat_reload_exit|STALE|main 0 (from the pools 50)`; after: the 51 scenes with a `cmd give`/`cmd impulse`
+   all OK (`SCNRUNSUM|51 run|0 failed`).
+3. **The ladder culled lying under e1m1's overhang** (632 738 40). The ladder is brush entities (vr_ladders.cpp
+   makeBrushes), sent when in the client's PVS, taken from origin + view_ofs: view_ofs stays 22 lying down (the lying
+   eye is the hull's), so the eye (z 62) sat inside the overhang's solid (the open leaf there is z 16..48): an empty
+   PVS, nothing round him sent. Now `SV_ClientPvsEye` (sv_main.c; the entity send, the held datagram's PVS and
+   SV_VisibleToClient): an eye in a solid leaf is drawn back along the line from the origin to the last open point
+   (untouched when the eye is open or the origin itself is in solid). Test: `vr_ladder_pvs_test` (vr_ladders.cpp,
+   map e1m1; `ladderpvs: 5 passed, 0 failed`): the raw eye in the solid, the ladder's 11 pieces all in his PVS (0 of 11
+   before). Scene: e1m1_prone_ladder. Not changed: view_ofs itself while lying (QC and shots read it).
+4. **Plain mutator names** (Run Setup and the Next Run panel; ids, cvars, save lines and summary tags unchanged):
+   Melee Only (no guns), Glass Cannon (2x DMG), Ironman (no saves), Knights Use Guns (was Ranged Knights), Randomized
+   Enemy Guns (Wild Weaponry), Foes Wear More Armour (Armored Foes), Every Foe an Elite (All Elites); at most 21
+   characters, as Starting melee weapon. Kept: Armed Humanoids, Smarter AI, Enemy Count, the Randomized rows. The
+   scenes' titles and hints follow; the Tunables' "Run Mutators: Ranged Knights / Armored Foes" pages keep their names
+   (menu paths). Tests: runsetup_screen 54/0, runsetup 91/0, runpanel_test 18/0; flat and VR screenshots: the rows fit.
