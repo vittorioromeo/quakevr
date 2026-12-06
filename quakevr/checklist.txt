@@ -12,6 +12,12 @@
 [New: not yet sorted]
 
 # Session: Flat-screen
+Flat-screen or VR: with Pauldrons off (Player Appearance), look at your shoulders from behind and the side (third person or a mirror) with the arms down, aiming, forward, crossed, out, behind and overhead, on every Body Shape: the vest's fabric covers each shoulder and bends with the arm down to a hem on the upper arm, in your clothes' colour, no gap to the vest, no skin poking through, no twist; Shoulders off brings back the bare shoulders. {tags:vr,flatscreen} {test:shoulderjoin}
+Multiplayer: another player's body (and splitscreen seats) shows the same shoulder fabric in his clothes' colour. {tags:multiplayer} {test:mp_dm_clothes}
+Flat-screen or VR: load the scene (lesson 13's deadly pit ahead, a grunt before it) and shove or kick the grunt in: it dies as it lands at the bottom, still lying down, with one gib sound; its gibs vanish and no gib sounds follow. {tags:vr,flatscreen,enemies} {test:tutorial_pit_kick}
+Flat-screen or VR: load the scene (the tutorial's exit portal, a shotgun in hand): the visor's reserve and the gun's ammo screen read 50 shells at once, before any reload. {tags:vr,flatscreen,weapons} {test:flat_reload_exit}
+Flat-screen or VR: load the scene, lie down under the low overhang and look at the ladder ahead: it stays drawn while you lie there and as you get up. {tags:vr,flatscreen} {test:e1m1_prone_ladder}
+Flat-screen or VR: the Next Run panel's mutator rows say what they do and fit the panel: Melee Only (no guns), Glass Cannon (2x DMG), Ironman (no saves), Knights Use Guns, Randomized Enemy Guns, Foes Wear More Armour, Every Foe an Elite. {tags:vr,flatscreen} {test:vrstart_runpanel}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
@@ -63,6 +69,7 @@ Flat-screen or VR: fight Arcane Dimensions' crossbow knights and death guards: w
 [6. Flat-screen: Rig Studio and the other studios]
 ## AD's death guard and crossbow knight
 Flat-screen: load the scene (the Armour Studio open on Kind Death Guard; Arcane Dimensions installed): the death guard appears ahead wearing its armour; step Kind to Crossbow Knight: he appears in its place, armoured too. {tags:flatscreen,enemies,mods,ad,tools} {test:armourstudio_adknights}
+Flat-screen or VR: In the Armour Studio (Arcane Dimensions installed) step Kind to Crossbow Knight: his plates sit in regular rows round his torso, arms and legs, no spikes, shards or flared plates at his hips and elbows, and no wide gaps; Debug > Clean Armour Generation Off brings back the old jagged armour to compare, Every Kind tries it on the other knights. {tags:vr,flatscreen,enemies} {test:armourstudio_adknights}
 
 [7. Flat-screen: Multiplayer and splitscreen]
 ## Hosting, joining and campaigns

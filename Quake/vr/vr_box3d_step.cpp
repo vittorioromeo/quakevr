@@ -2118,6 +2118,23 @@ extern "C" void VR_PhysicsFrameEnd(void)
         }
         QVR_TRACY_CALL("box3d ride standing", rideStanding());
     }
+    // A live monster knocked down meets the trigger_hurt brushes its ragdoll lies in (fixes1206: one shoved into a
+    // deadly pit died only when it got up); no other trigger (a teleporter or a push would move it from under its
+    // ragdoll). After the writes: the QC it runs may kill it, gib it and free its ragdoll (nothing of it held here).
+    for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
+         num     = nextActiveSlot(num))
+    {
+        const int rag = world->slots[num].ragdoll;
+        if (rag < 0 || !world->ragdolls[static_cast<za::SizeT>(rag)].knocked)
+        {
+            continue;
+        }
+        edict_t* ent = EDICT_NUM(num);
+        if (!ent->free && ent->v.health > 0.f && ent->v.takedamage != 0.f && (static_cast<int>(ent->v.flags) & FL_MONSTER))
+        {
+            SV_TouchHurtLinks(ent);
+        }
+    }
     const double tAfter = Sys_DoubleTime();
 
     {

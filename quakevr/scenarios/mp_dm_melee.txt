@@ -1,6 +1,6 @@
 # mp_dm_melee: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (as mp_local.ps1 -Melee: guns
 # refused, the bot takes its own melee weapon)
-title A melee duel: Melee Only, a bot that parries every blow it sees; a sword in your hand
+title A melee duel: Melee Only (no guns), a bot that parries every blow it sees; a sword in your hand
 mp dm
 map dm3
 start 632 -648 88 0

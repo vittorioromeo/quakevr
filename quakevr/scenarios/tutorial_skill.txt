@@ -8,4 +8,4 @@ cvar skill 3
 map vrtutorial
 start 1500 -620 -120 90
 god
-hint Hard and All Elites were set before the tutorial loaded: in it the skill is Easy (console: skill shows 0) and its enemies are normal, not elites. The board ahead (BULLET TIME) ends "It runs down: damaging enemies recharges it." Then type map e1m1 in the console: skill is 3 again and All Elites on.
+hint Hard and Every Foe an Elite were set before the tutorial loaded: in it the skill is Easy (console: skill shows 0) and its enemies are normal, not elites. The board ahead (BULLET TIME) ends "It runs down: damaging enemies recharges it." Then type map e1m1 in the console: skill is 3 again and All Elites on.

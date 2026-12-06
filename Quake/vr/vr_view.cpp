@@ -976,11 +976,11 @@ int ownAdded[MAX_SPLITSEATS] = {}; // seat-shared: by seat, its view entities ad
         return true;
     }
     return (hide & 4) &&
-           (&ve == &entities().body || among(entities().plate) || among(entities().pauldron) ||
-            among(entities().pauldronArm) || among(entities().holster) || among(entities().holsterSlot) ||
-            among(entities().holsterButton) || &ve == &entities().pouch || &ve == &entities().ammoPouch ||
-            among(entities().ammoPouchItem) || among(entities().holsterMag) || among(entities().holsterWell) ||
-            among(entities().holsterSsgFrame) || among(entities().holsterSsgBarrels) ||
+           (&ve == &entities().body || &ve == &entities().shoulder || among(entities().plate) ||
+            among(entities().pauldron) || among(entities().pauldronArm) || among(entities().holster) ||
+            among(entities().holsterSlot) || among(entities().holsterButton) || &ve == &entities().pouch ||
+            &ve == &entities().ammoPouch || among(entities().ammoPouchItem) || among(entities().holsterMag) ||
+            among(entities().holsterWell) || among(entities().holsterSsgFrame) || among(entities().holsterSsgBarrels) ||
             among(entities().rvHolsterFrame) || among(entities().rvHolsterCrane) || among(entities().rvHolsterCyl) ||
             (&ve >= &entities().rvHolsterShell[0][0] && &ve < &entities().rvHolsterShell[0][0] + HolsterCount * 6));
 }
@@ -5677,7 +5677,7 @@ int drawGroup(const entity_t* e)
         QVR_DRAW_RANGE(hand, VR_DRAW_HANDS), QVR_DRAW_RANGE(holster, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(holsterSlot, VR_DRAW_HOLSTERED),
         QVR_DRAW_RANGE(holsterButton, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldButton, VR_DRAW_LYING),
         QVR_DRAW_RANGE(holsterFrontButton, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldFrontButton, VR_DRAW_LYING),
-        QVR_DRAW_RANGE(body, VR_DRAW_BODY), QVR_DRAW_RANGE(plate, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldron, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldronArm, VR_DRAW_BODY),
+        QVR_DRAW_RANGE(body, VR_DRAW_BODY), QVR_DRAW_RANGE(plate, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldron, VR_DRAW_BODY), QVR_DRAW_RANGE(pauldronArm, VR_DRAW_BODY), QVR_DRAW_RANGE(shoulder, VR_DRAW_BODY),
         QVR_DRAW_RANGE(gadget, VR_DRAW_WORN), QVR_DRAW_RANGE(gadgetStrap, VR_DRAW_WORN), QVR_DRAW_RANGE(flashlight, VR_DRAW_WORN),
         QVR_DRAW_RANGE(pouch, VR_DRAW_WORN), QVR_DRAW_RANGE(ammoPouch, VR_DRAW_WORN), QVR_DRAW_RANGE(ammoPouchItem, VR_DRAW_WORN),
         QVR_DRAW_RANGE(prlPair, VR_DRAW_HELD),
@@ -5910,6 +5910,10 @@ SkinLook ownLook()
 
 int viewLookOf(const entity_t* e, SkinLook& look)
 {
+    if (const entity_t* body = shoulderBody(e))
+    {
+        e = body; // (a body's shoulder joins: its look, its clothes' colour)
+    }
     int kind = 0;
     if (e == &entities().body.ent || cloneSource(e) == &entities().body.ent)
     {

@@ -111,6 +111,8 @@ void addEntities();
 [[nodiscard]] int bonePoses(const entity_t* e, const float** matrices);
 // The body an avatar's plates (or their leather) are drawn on (avatar::modelScale: his body's scale), or nullptr.
 [[nodiscard]] const entity_t* plateBody(const entity_t* e);
+// The body an avatar's shoulder joins (shoulderjoin) are drawn on, or nullptr.
+[[nodiscard]] const entity_t* shoulderBody(const entity_t* e);
 // The view entity `e` is of another player's copy (his hands, weapons, holsters, body, pauldrons, plates), or nullptr:
 // what the alias renderer asks of yours by view::find (mirrored, a plate's morph: VR_AliasMirrored, VR_AliasMorph).
 [[nodiscard]] const view::ViewEntity* find(const entity_t* e);

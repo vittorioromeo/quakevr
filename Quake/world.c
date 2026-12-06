@@ -457,6 +457,59 @@ void SV_TouchLinks (edict_t *ent)
 	Temp_FreeToMark (mark);
 }
 
+// QVR BEGIN: SV_TouchHurtLinks (fixes1206)
+/*
+====================
+SV_TouchHurtLinks
+
+QVR (fixes1206): SV_TouchLinks for the trigger_hurt brushes alone: an edict moved by its own physics, not SV_Physics
+(a live monster's ragdoll, knocked down: vr_box3d_ragdoll.cpp), which no other trigger may meet (a teleporter or
+a push would move it out from under its ragdoll), but a deadly pit's still kills.
+====================
+*/
+void SV_TouchHurtLinks (edict_t *ent)
+{
+	edict_t		**list;
+	edict_t		*touch;
+	int		old_self, old_other;
+	int		i, listcount;
+	int		mark;
+
+	if (ent->free || ent->v.solid == SOLID_NOT)
+		return;
+	mark = Temp_Mark ();
+	list = (edict_t **) Temp_Alloc (qcvm->num_edicts*sizeof(edict_t *));
+	listcount = 0;
+	SV_AreaTriggerEdicts (ent, sv_areanodes, list, &listcount, qcvm->num_edicts);
+	for (i = 0; i < listcount; i++)
+	{
+		touch = list[i];
+		if (ent->free)
+			break;
+		if (touch == ent || touch->free || !touch->v.touch || touch->v.solid != SOLID_TRIGGER)
+			continue;
+		if (strcmp (PR_GetString (touch->v.classname), "trigger_hurt"))
+			continue;
+		if (ent->v.absmin[0] > touch->v.absmax[0]
+		|| ent->v.absmin[1] > touch->v.absmax[1]
+		|| ent->v.absmin[2] > touch->v.absmax[2]
+		|| ent->v.absmax[0] < touch->v.absmin[0]
+		|| ent->v.absmax[1] < touch->v.absmin[1]
+		|| ent->v.absmax[2] < touch->v.absmin[2] )
+			continue;
+		old_self = pr_global_struct->self;
+		old_other = pr_global_struct->other;
+		pr_global_struct->self = EDICT_TO_PROG(touch);
+		pr_global_struct->other = EDICT_TO_PROG(ent);
+		pr_global_struct->time = qcvm->time;
+		PR_ExecuteProgram (touch->v.touch);
+		pr_global_struct->self = old_self;
+		pr_global_struct->other = old_other;
+	}
+	Temp_FreeToMark (mark);
+}
+// QVR END
+
 
 /*
 ===============

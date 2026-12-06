@@ -814,6 +814,23 @@ qboolean SV_EdictInPVS (edict_t *test, byte *pvs)
 	return false;
 }
 
+// QVR BEGIN (fixes1206): the eye a client's PVS is taken from, kept out of the walls. origin + view_ofs (22 over the
+// origin, lying down too: the lying eye is the hull's, vr_hull.cpp) poked into a low overhang's solid where he lay under
+// it (e1m1 632 738 40): an empty PVS, the entities round him (a vr_ladder) not sent. In a solid leaf, it is drawn back
+// along the line from the origin to the last open point.
+static void SV_ClientPvsEye (edict_t *clent, vec3_t org)
+{
+	trace_t	tr;
+
+	VectorAdd (clent->v.origin, clent->v.view_ofs, org);
+	if (SV_PointContents (org) != CONTENTS_SOLID || SV_PointContents (clent->v.origin) == CONTENTS_SOLID)
+		return;
+	tr = SV_Move (clent->v.origin, vec3_origin, vec3_origin, org, MOVE_NOMONSTERS, clent);
+	if (!tr.allsolid && !tr.startsolid && tr.fraction < 1)
+		VectorCopy (tr.endpos, org);
+}
+// QVR END
+
 /*
 =============
 SV_VisibleToClient -- johnfitz
@@ -826,7 +843,7 @@ qboolean SV_VisibleToClient (edict_t *client, edict_t *test, qmodel_t *worldmode
 	byte	*pvs;
 	vec3_t	org;
 
-	VectorAdd (client->v.origin, client->v.view_ofs, org);
+	SV_ClientPvsEye (client, org); // QVR: kept out of the walls (was origin + view_ofs)
 	pvs = SV_FatPVS (org, worldmodel);
 
 	return SV_EdictInPVS (test, pvs);
@@ -861,7 +878,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 	edict_t	*ent;
 
 // find the client's PVS
-	VectorAdd (clent->v.origin, clent->v.view_ofs, org);
+	SV_ClientPvsEye (clent, org); // QVR: kept out of the walls (was origin + view_ofs)
 	pvs = SV_FatPVS (org, sv.worldmodel);
 	VR_PortalAddPVS (pvs, org); // QVR: and round the destinations of the teleporters it sees (vr/vr_portals.cpp)
 	VR_NoteClientSight (clent, pvs, org); // QVR: for its broadcast's culling (vr/vr_server.cpp, B13b)
@@ -1587,7 +1604,7 @@ static void SV_HoldClientDatagram (client_t *client)
 
 	if (!client->edict || !sv.worldmodel)
 		return;
-	VectorAdd (client->edict->v.origin, client->edict->v.view_ofs, org);
+	SV_ClientPvsEye (client->edict, org); // QVR: kept out of the walls (was origin + view_ofs)
 	pvs = SV_FatPVS (org, sv.worldmodel);
 	VR_PortalAddPVS (pvs, org);
 	VR_NoteClientSight (client->edict, pvs, org);

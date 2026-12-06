@@ -172,6 +172,7 @@ vr_player_plates_morph_time|0|Options - Player Appearance|Plates Appear Over|Opt
 vr_body_pauldrons|0|Options - Player Appearance|Pauldrons|Options > Player Appearance > Pauldrons
 vr_body_pauldron_style|0|Options - Player Appearance|Pauldron Style|Options > Player Appearance > Pauldron Style
 vr_body_pauldron_size|0|Options - Player Appearance|Pauldron Size|Options > Player Appearance > Pauldron Size
+vr_body_shoulders|0|Options - Player Appearance|Shoulders|Options > Player Appearance > Shoulders
 vr_ghost_hands|0|Options - Player Appearance|Ghost Hands|Options > Player Appearance > Ghost Hands
 vr_ghost_hands_which|0|Options - Player Appearance|Ghost Which Hands|Options > Player Appearance > Ghost Which Hands
 vr_ghost_hands_alpha|0|Options - Player Appearance|Ghost Opacity|Options > Player Appearance > Ghost Opacity
@@ -6287,6 +6288,13 @@ vr_spectator_preview_buttons|2|Tunables|Preview: Quick Buttons|Advanced Settings
 vr_clothes_saturation|2|Tunables|Clothes: Saturation|Advanced Settings > Debug > Tunables > Clothes: Saturation
 vr_clothes_lightness|2|Tunables|Clothes: Lightness|Advanced Settings > Debug > Tunables > Clothes: Lightness
 vr_clothes_sat_floor|2|Tunables|Clothes: Saturation Floor|Advanced Settings > Debug > Tunables > Clothes: Saturation Floor
+vr_body_shoulderjoin_size|2|Tunables|Shoulders: Size|Advanced Settings > Debug > Tunables > Shoulders: Size
+vr_body_shoulderjoin_soft|2|Tunables|Shoulders: Softness|Advanced Settings > Debug > Tunables > Shoulders: Softness
+vr_body_shoulderjoin_reach|2|Tunables|Shoulders: Reach|Advanced Settings > Debug > Tunables > Shoulders: Reach
+vr_body_shoulderjoin_rise|2|Tunables|Shoulders: Rise|Advanced Settings > Debug > Tunables > Shoulders: Rise
+vr_body_shoulderjoin_inset|2|Tunables|Shoulders: Inset|Advanced Settings > Debug > Tunables > Shoulders: Inset
+vr_body_shoulderjoin_follow|2|Tunables|Shoulders: Follow the Arm|Advanced Settings > Debug > Tunables > Shoulders: Follow the Arm
+vr_body_shoulderjoin_standoff|2|Tunables|Shoulders: Standoff|Advanced Settings > Debug > Tunables > Shoulders: Standoff
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7859,6 +7867,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
 |2|Debug - Tests|Test Slamming the Chain Into the Wall (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Slamming the Chain Into the Wall (vrropesdemo, VR)
 |2|Debug - Tests|Test Slamming the Tower Rope Into the Tower (vrstart, VR)|Advanced Settings > Debug > Tests > Test Slamming the Tower Rope Into the Tower (vrstart, VR)
+|2|Debug - Tests|Test Rope Messages Stay in Step (any time)|Advanced Settings > Debug > Tests > Test Rope Messages Stay in Step (any time)
 vr_rope_wrap|2|Debug - Tests|Chains Bend Round Edges|Advanced Settings > Debug > Tests > Chains Bend Round Edges
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test What Is Climbable|Advanced Settings > Debug > Tests > Test What Is Climbable

@@ -1185,8 +1185,8 @@ void qvr::menu::runSetupScreenTest_f()
          "Smarter AI",
          "Starting gun",
          "Starting melee weapon",
-         "Melee Only",
-         "Glass Cannon",
+         "Melee Only (no guns)",
+         "Glass Cannon (2x DMG)",
          "Start"};
     bool allRows = true;
     for (const char* r : rows)
@@ -1263,9 +1263,10 @@ void qvr::menu::runSetupScreenTest_f()
     {
         openRunSetupArena();
         check(shownFor(runsetup::Launch::Arena) && runSetup.arena, "Arena Mode's Continue opens its screen");
-        const char* const want[] = {"Start", "Difficulty", "Gore", "Glass Cannon", "Melee Only", "All Elites"};
-        int               n      = 0;
-        bool              same   = true;
+        const char* const want[] =
+            {"Start", "Difficulty", "Gore", "Glass Cannon (2x DMG)", "Melee Only (no guns)", "Every Foe an Elite"};
+        int  n    = 0;
+        bool same = true;
         for (const Item& it : pageRunSetup()) // (the page's own rows: not the menu's Reset This Page under them)
         {
             if (selectable(it))
