@@ -28858,6 +28858,16 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   segment), vr_hitmodel_internal.hpp, vr_hitmodel_diag.cpp (stats line "sure boxes", mode 3, the env).
 - Seen, not this task's: vr_embed_test 41 (throwgib) 14/9 and 83 (floataxe) 14/1 on vrtesthall with attach_test's start
   (setpos 0 300 25), the same in mode 3 (the code before): the start, or next; not looked into.
+- **hitbox9b (2026-12-06): next vs the branch, run the same way** (next 8b509be30, the branch's base, built in the same
+  tree; release exes; run_baseline's own starts, --no-cache): vr_agarmor_test 5 FAIL 23/1 on both, the same line (the
+  corpse's right thigh and shin, plate 7 joint -1: next's, as corpsegrip2 saw on 0ad07632d); vr_embed_test with their
+  own start (`vr_bench_seed 1;map vrtesthall;wait30;god;notarget;vr_embed_test N`) 41 throwgib 23/0, 47 gibthrow 12/0,
+  83 floataxe 14/1 (the axe at a grunt's head: head not off) on both: attach_test's start was the earlier 14/9;
+  animsmooth 9/0, shot_shape, melee_phase 7/0, throw_spin 1/0, flathit 11/0 on both. The agrunt batch (244 cases):
+  next fails 21 58 71 203 238 258 264 276, the branch 55 59 71 74 258 264 276; the branch-only 55 and 59 are the
+  "hand only, the forearm: over 0.2" shot check, which failed in next's batch too (58); 74 is test_flaky.txt's;
+  55 58 59 74 alone: 10/0 10/0 10/0 1/0 on both. Nothing fails on the branch that passes on next: no fix needed.
+  (The forearm check flips with the batch's load on both builds: a flaky line for BACKLOG.)
 ## skinmips (2026-12-07): textures' CPU mip levels by row bands on the job pool, measured: off by default
 
 - **What it is**: `vr_tex_mips_jobs` (default 0; Debug > Profiling and Memory "Texture Mips on Job Threads": Off / On
