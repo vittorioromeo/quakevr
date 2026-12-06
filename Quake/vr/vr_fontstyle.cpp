@@ -21,6 +21,7 @@
 // and 157-159, the text box), so they join without a notch. The textured cells of conchars' rows 0 and 8 stay nearest.
 
 #include "vr_fontstyle.hpp"
+#include "vr_tracy.h"
 #include "cvars/vr_cvars_font.hpp" // the vr_font_* cvars (by token pasting)
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -955,6 +956,7 @@ gltexture_t* ensureAtlas(fontstyle::Surface s, bool bright)
     }
     if (a.generation != ss.generation || !a.texture)
     {
+        QVR_TRACY_SCOPE(zoneAtlas, "font atlas made"); // (profiling builds, deeppc: 7-20 ms each)
         freeTexture(a.texture);
         a.layout = layoutOf(ss.style);
         buildAtlas(ss.style, a.layout, bright, a.rgba);
@@ -1277,6 +1279,13 @@ void prepareGadget()
 {
     (void)ensureAtlas(Surface::Gadget, false); // (its text: gfx::fontTexture under fontstyle::Use)
     (void)ensureAtlas(Surface::Gadget, true);  // (its screens' brightened text: brightChars)
+}
+
+void prepareWorld()
+{
+    (void)ensureAtlas(Surface::World, false); // (the boards' and signs' text: text3d's vertices)
+    (void)ensureAtlas(Surface::Ammo, false);  // (the guns' ammo screens' ink)
+    (void)ensureAtlas(Surface::Ammo, true);   // (their lit glyphs: useBrightFont)
 }
 
 void restyleStrip(const za::U8* data, int width, int height, const int* x, const int* w, int count, const char* name, Strip& out)
