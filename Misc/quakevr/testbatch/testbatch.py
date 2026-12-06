@@ -168,11 +168,12 @@ def link_extra_games(agent, base, k):
             _winapi.CreateJunction(os.path.realpath(src), dst)
 
 
-def kill_game(gdir):
-    gd = gdir.replace("/", "\\")
+def kill_game(ps_pid):
+    """Ends the copy's own game: the ironwail.exe its run.ps1 (pid ps_pid) started, nothing else (hangfix: until
+    2026-12-07 every game whose command line named the copy's folder, another batch's in that folder too)."""
     subprocess.run(["powershell", "-NoProfile", "-Command",
-                    "Get-CimInstance Win32_Process -Filter \"Name='ironwail.exe'\" | Where-Object { $_.CommandLine -like "
-                    f"'*{gd}*' }} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }}"],
+                    f"Get-CimInstance Win32_Process -Filter \"Name='ironwail.exe' AND ParentProcessId={int(ps_pid)}\" | "
+                    "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -231,7 +232,7 @@ def run_copy(agent, k, launch, base, games, cases, result):
                     cur, since = (int(m.group(2)), time.time()) if m.group(1) == "BEGIN" else (None, None)
         if cur is not None and time.time() - since > limits[cur]:
             timed_out[cur] = limits[cur]
-            kill_game(gdir)
+            kill_game(proc.pid)
             cur = None
         time.sleep(0.2)
     reader.join()
