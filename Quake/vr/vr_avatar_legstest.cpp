@@ -25,6 +25,8 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
+#include "progs.h"
+#include "server.h"
 #include "vr_testkit.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flycam.hpp"
@@ -218,6 +220,7 @@ struct LegsTest
     bool           shots{false}; // ... and a cycle of screenshots from each side
     int            dirCase{0};
     int            dirFirst{0}, dirLast{0}; // dirs' first and last case, plus one (0: all)
+    int            cleared{0};              // (legs4) monsters removed from the field (clearField)
     int            shotView{0};             // Shots: 1 the side's, 2 the front's
     int            shotFrame{-1};           // ... frames since the left foot landed (-1: waiting for it)
     float          shotCycle{0.f};          // ... frames a cycle
@@ -705,11 +708,53 @@ void next(int p)
     return true;
 }
 
+// (legs4) vrarena is an arena map: its waves run on their own (arenawaves::isArenaMap, vr_arena 0 or not), by rolls
+// different every run (vr_arena_seed 0). A grunt walking into the run's line slowed and stopped the body mid-case (a
+// diagonal at 0 m/s for a frame, the planted feet "sliding" 16%): the numbers moved run to run. The test keeps the
+// field clear: every monster is removed while it runs (QC's remove()).
+void clearField()
+{
+    if (!sv.active)
+    {
+        return;
+    }
+    qcvm_t* const was = qcvm;
+    if (was != &sv.qcvm)
+    {
+        if (was)
+        {
+            PR_SwitchQCVM(nullptr);
+        }
+        PR_SwitchQCVM(&sv.qcvm);
+    }
+    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (!e->free && (static_cast<int>(e->v.flags) & FL_MONSTER))
+        {
+            ED_Free(e);
+            lt.cleared++;
+        }
+    }
+    if (was != &sv.qcvm)
+    {
+        PR_SwitchQCVM(nullptr);
+        if (was)
+        {
+            PR_SwitchQCVM(was);
+        }
+    }
+}
+
 void frame(const Body& b)
 {
     if (lt.phase == Off)
     {
         return;
+    }
+    if (lt.phase != Done)
+    {
+        clearField();
     }
     const float dt = 1.f / 72.f;
     if (lt.phase != Done && vr_gametime - lt.phaseAt > phaseTimeout)
@@ -987,6 +1032,7 @@ void frame(const Body& b)
             break;
         }
         case Done:
+            Con_Printf("legs: %d monsters kept off the field (an arena map's waves)\n", lt.cleared);
             lt.tally.verdict("legs");
             lt.phase = Off;
             break;
