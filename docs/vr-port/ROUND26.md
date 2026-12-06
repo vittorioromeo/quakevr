@@ -28275,8 +28275,8 @@ sternum, so the elbows go out to the sides more (the rope's vr_rope_elbow_wide),
   on a rung stays 0.50-0.55 of the arm's length from the shoulder at the least (median 0.73-0.90): the rung to rung path
   never sweeps the shoulder. The hand passes the shoulder only coming off a weapon's grip onto the rung and back
   (climbhands, span 0.27), and the gun hand drawn back past the shoulder from the ladder (flatsight's wall pull: the
-  wrist 3.4 units behind the shoulder, span 0.25). So no rung hand path change (decided: the ladder's path was fine;
-  those two are smoothed by the catch-up below).
+  wrist 3.4 units behind the shoulder, span 0.25). So no rung hand path change (decided: the ladder's path was fine).
+  Those two keep their jump (below): with the bones' lengths exact only their wrists' paths can lower it.
 - **Ladder elbows (vr_avatar.cpp solveArm; tunable `vr_arm_ladder_elbow` 1, Body tunables "Ladder Elbows").** A hand
   on a ladder's rung (climb::rungHeld, flat and VR, your own body) turns the elbow's pole to the world's down plus 0.4
   out to the arm's side and 0.3 back from the ladder (ladderElbowOut/Back), by its share on the rung; the wrist's ease
@@ -28284,25 +28284,30 @@ sternum, so the elbows go out to the sides more (the rope's vr_rope_elbow_wide),
   go in a frame as the hand passed 0.15 of the arm over the shoulder.
 - **The catch-up (vr_avatar.cpp catchUpElbow, after every pose of the arm, before body tracking's fit; every drawn arm,
   yours and the other players').** Against last frame's drawn elbow (kept in the body's facing and the world's up: a
-  turning body carries it; the chest's axes turned it 5 units off as a rope slide's crouch leant the chest): (1) its
+  turning body carries it; the chest's axes turned it 5 units off as a rope slide's crouch leant the chest): its
   swing round the shoulder-to-wrist line past the least move the wrist forces goes freely up to `vr_arm_free_speed`
-  (3.75 m/s), past it catches up by the gap's share over `vr_arm_catchup_time` (0.1 s), at least the free speed's step;
-  (2) a folded arm whose wrist passes by the shoulder (where the least move itself is the jump: 7.9 units for a 4.35
-  wrist step) steps at most as far as the wrist, the free speed's step or the gap's share, kept on the upper arm's
-  sphere, the forearm taking up the difference within 25% of its length (forearmGive) for those frames. Off with the
-  calibration figure's exact arms and while body tracking fits the arm. `vr_body_elbow_catchup` (1, not saved; Debug >
-  Elbow Catches Up) turns it off to compare. The tunables are in Body > Body.
-- **Numbers** (scratch lp_over.py / lp_ladspan.py over armstep logs; "over": frames whose elbow step is over both 3
-  units and the wrist's own step):
+  (3.75 m/s), past it catches up by the gap's share over `vr_arm_catchup_time` (0.1 s), at least the free speed's step.
+  It only turns the elbow about that line: both bones keep their lengths exactly and the hand stays (a straight arm,
+  the wrist out of reach, has no swing to turn). Off with the calibration figure's exact arms and while body tracking
+  fits the arm. `vr_body_elbow_catchup` (1, not saved; Debug > Elbow Catches Up) turns it off to compare. The tunables
+  are in Body > Body. (A first version also let the elbow step off its circle, the forearm giving up to 25% of its
+  length, which cut climbhands' gun-hand jump to the wrist's step; dropped: bones changing length look wrong.)
+- **What it can't do:** the least move itself. A folded arm whose wrist passes by the shoulder swings as far as its
+  circle of elbows turns over: climbhands' gun hand drawn back past the shoulder (flatsight's wall pull: the wrist
+  4.35 units in a frame, the least elbow move 7.90) still steps 7.96. Lowering it needs that hand's path to keep off
+  the shoulder (flatsight's wall pull-back), not the arm.
+- **Numbers** (scratch lp_over.py / lp_bone.py over armstep logs, which now also print `bone`: the drawn bones' most
+  length error; "over": frames whose elbow step is over both 3 units and the wrist's own step):
 
 | | before: most / excess / over | after |
 |---|---|---|
-| climbhands vrtesthall, main hand | 7.96 (wrist 4.35) / 3.61 / 3 | 4.75 (wrist 4.72) / 1.12 / 3 (4.8 vs 4.7, 4.5 vs 4.3, 3.1 vs 2.0) |
-| climbhands vrtesthall, off hand | 6.76 (wrist 9.90) / 2.47 / 1 (5.5 vs 3.1) | 6.76 (wrist 9.90) / 1.13 / 1 (3.1 vs 3.1) |
-| vrtutorial ladder (flatladder), off | 10.16 (wrist 8.89) / 2.57 / 9 | 7.08 (wrist 8.89) / 1.53 / 3 (each within 0.4 of the wrist) |
-| vrtutorial ladder, main | 6.78 (wrist 8.74) / 3.22 / 7 | 6.85 (wrist 8.74) / 1.60 / 0 |
+| climbhands vrtesthall, main hand | 7.96 (wrist 4.35) / 3.61 / 3 | 7.96 (wrist 4.35) / 3.61 / 3 (the least move: above) |
+| climbhands vrtesthall, off hand | 6.76 (wrist 9.90) / 2.47 / 1 | 6.76 (wrist 9.90) / 2.47 / 1 |
+| vrtutorial ladder (flatladder), off | 10.16 (wrist 8.89) / 2.57 / 9 | 7.08 (wrist 8.89) / 2.50 / 5 |
+| vrtutorial ladder, main | 6.78 (wrist 8.74) / 3.22 / 7 | 6.85 (wrist 8.74) / 2.33 / 1 |
 
-  (the 9.90 and 8.89 wrist steps are the hand's own: the test giving the launcher, the hand put on the grip.)
+  Bone-length error, both arms, both climbs (414 + 2040 frames a side): at most 0.000 (under 0.0005) units. (The 9.90
+  and 8.89 wrist steps are the hand's own: the test giving the launcher, the hand put on the grip.)
 - Frame strips of climbhands' take (chase camera, frames ~235-242): scratch/lp_strip_off.png (vr_body_elbow_catchup 0,
   vr_arm_ladder_elbow 0) and lp_strip_on.png.
 - **Tests** (branch merged on next 69a36225f unless noted): climbhands vrtesthall 9/0; climbhands_test.sh 5/1 (the vrropes
