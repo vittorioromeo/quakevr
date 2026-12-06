@@ -28580,3 +28580,22 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
 - **Look:** start's teleporter views A vs B alike with portals or shadows off; with both on, the gate's view is
   sometimes lit without its shadows for its first moments in A and B alike (timing).
 - **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.
+
+## deepquest3: spatial audio's new voices spread over a few paints; the hit model's shapes already once a frame (branch agent/deepquest3, 2026-12-07)
+
+- **New voices spread (his P5 approval, 2026-12-07):** a burst of new sounds (a crowd waking) starts at most
+  `vr_snd_voice_starts` (16) new spatial voices a paint (a frame's mix, on the pool: selectVoices in vr_audio.cpp);
+  the rest are held, silent (VR_SndOwns), and started from their start at the next paints, the longest held first, none
+  held more than two paints. A sound already voiced, one Quake painted before, a static, or a restart on a voiced
+  channel is never held. 0: all at once, as before. `vr_snd_voice_starts_stats [reset]` counts paints, starts, holds.
+  PC fight48 with sound (-Sound, fast mode): at most 15-17 new voices in one paint, so 16 holds none there; budget 4:
+  31 held, at most 9 started in one paint (4 + those held two), all started; game state hash equal (sound only).
+  Not yet measured on the headset (budget): whether it removes the Quest's 15.4 ms x5 `sound` frames is open. Those
+  frames (round 1 fly4) are S_MixJoin waiting for the pool's mix in 50 ms frames, with no sound loads; a voice's start
+  itself is cheap (Mixer::start: two effect resets, nothing allocated), so the cost is the voices' mix, not first use.
+- **Hit model (brief item 1): no change.** The drawn shape (animsmooth::serverPoints) is already made once per entity a
+  frame (ShapeKey holds host_framecount): a split key (lerp vs place, re-placing a shape moved within the frame) counted
+  0 re-placements in the PC fight (4559 shapes, 432 frames), so it was dropped (kept as a stash in the tree). What is
+  left is one shape per traced monster a frame; cheaper would need a conservative box without the vertices (P4).
+- Relink armed arms, alias per-eye work, game code builtins (items 3-4): not reached; see the report.
+- Full report: qvr-kit/review/perf_1207/deepquest.md, "Round 3".
