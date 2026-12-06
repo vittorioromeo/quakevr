@@ -2105,7 +2105,7 @@ za::Vector<Item> pageDebugReports()
         command("Hit Detection", "vr_hitmodel_stats")
             .help("vr_hitmodel_stats: precise hit detection's tests so far (hits, shots through a box beside the model) and their cost."),
         command("Hit Detection: Check the Box Skips", "vr_hitmodel_boxcheck 1")
-            .help("vr_hitmodel_boxcheck 1: each model test a drawn body's box skips is also run the whole way; Hit Detection then says how many answered differently (never, if sound). 0 skips (the default), 2 never skips."),
+            .help("vr_hitmodel_boxcheck 1: each model test a drawn body's box skips is also run the whole way; Hit Detection then says how many answered differently (never, if sound), and how many of a skipped body's vertices fell outside its sure box (never). 0 skips (the default), 2 never skips, 3 skips without the sure box (the timing before)."),
         command("Wounds", "vr_wounds_info").help("vr_wounds_info: the wound masks in use."),
         command("Flesh Dents", "vr_gore_dents_info")
             .help("vr_gore_dents_info: the bodies with flesh dents, their dents, the cost of placing them."),

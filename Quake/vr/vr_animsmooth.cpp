@@ -183,9 +183,20 @@ mem::Cache<SmoothMemos> memos{"anim smooth entities", mem::MapChange | mem::Mode
 struct ServerRows
 {
     za::Vector<glm::vec4> rows;
-    auto                  members()
+    // (hitbox9) the vertices' other inputs, and the key of the rows serverBox left (all bones) for the next
+    // serverPoints of the same lerp (null model: none)
+    struct Kept
     {
-        return mem::list(rows);
+        const qmodel_t*        model{nullptr};
+        animsmooth::ServerLerp lerp;
+        float                  settings[4]{};
+        int                    poses[4]{};
+        rigpose::Spline        spline;
+        bool                   swung{false}, rebuild{false};
+    } kept;
+    auto members()
+    {
+        return mem::list(rows, kept);
     }
 };
 mem::Scratch<ServerRows> serverRows{"anim smooth server rows"}; // seat-shared: the server's rows, rebuilt before each use
@@ -838,6 +849,7 @@ void rigRest(SmoothModel& m, qmodel_t* model, const aliashdr_t* hdr, const RigFi
     const za::Vector<float>&     rebuildRms = fit.rebuildRms;
     m.rest.clear();
     m.rest.resize(static_cast<za::SizeT>(hdr->numverts_vbo) * restStride);
+    m.restMade     = za::max(m.restMade + 1u, 1u); // (hitbox9: serverBox's bone ranges made again)
     m.restUploaded = false;
     m.armSkin      = false;
     m.legSkin      = false;
@@ -1686,28 +1698,45 @@ namespace
 // serverPoints's vertices `verts`: the bones whose rows drawnVertex reads for them, with their parents (all ones: every
 // bone, as before: no rig yet, or a bone past it).
 [[nodiscard]] za::U32 pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild);
-// serverPoints's work past its tests: the rows of the bones in `want` (rebuildRows, swings), then the vertices.
-bool serverPointsMade(
-    qmodel_t*                     model,
-    const aliashdr_t*             hdr,
-    SmoothModel&                  m,
-    const animsmooth::ServerLerp& l,
-    bool                          rebuild,
-    bool                          splined,
-    glm::vec3*                    out,
-    int                           n,
-    const int*                    verts,
-    za::U32                       want);
-} // namespace
+// serverPoints's rows for the bones in `want` (rebuildRows, swings) into serverRows, with the vertices' other inputs
+// (its poses, its spline, whether swung).
+void serverRowsMade(qmodel_t*                     model,
+                    const aliashdr_t*             hdr,
+                    SmoothModel&                  m,
+                    const animsmooth::ServerLerp& l,
+                    bool                          rebuild,
+                    bool                          splined,
+                    za::U32                       want);
+// ... then its vertices from them.
+void serverVertices(SmoothModel& m, const aliashdr_t* hdr, glm::vec3* out, int n, const int* verts);
 
-bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* out, int n, const int* verts)
+// (hitbox9) The settings the server's rows are made with (serverRows' key, with the model's rest making).
+void serverSettings(const SmoothModel& m, float out[4])
+{
+    out[0] = r_lerpmodels.value;
+    out[1] = vr_anim_smooth_rebuild.value + vr_anim_smooth_rig.value * 2.f;
+    out[2] = vr_anim_smooth_tension.value;
+    out[3] = static_cast<float>(m.restMade);
+}
+
+// serverPoints' and serverBox's tests (`box`: all the vertices, n unknown): the model's header, its smooth data and the
+// choices; false: drawn as Quake's blend.
+bool serverChoices(qmodel_t*                     model,
+                   const animsmooth::ServerLerp& l,
+                   int                           n,
+                   const int*                    verts,
+                   bool                          box,
+                   const aliashdr_t*&            hdrOut,
+                   SmoothModel*&                 mOut,
+                   bool&                         rebuildOut,
+                   bool&                         splinedOut)
 {
     if (!model || model->type != mod_alias)
     {
         return false;
     }
     const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(model));
-    if (!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1 || (!verts && n != hdr->numverts) || l.pose1 < 0 ||
+    if (!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1 || (!verts && !box && n != hdr->numverts) || l.pose1 < 0 ||
         l.pose2 < 0 || l.pose1 >= hdr->numposes || l.pose2 >= hdr->numposes)
     {
         return false;
@@ -1732,10 +1761,243 @@ bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* o
     {
         return false;
     }
+    hdrOut     = hdr;
+    mOut       = &m;
+    rebuildOut = rebuild;
+    splinedOut = splined;
+    return true;
+}
+
+// (hitbox9) Whether serverRows holds serverBox's rows (all bones) of `model` at lerp `l`, made with these settings.
+[[nodiscard]] bool serverRowsKept(const qmodel_t* model, const SmoothModel& m, const animsmooth::ServerLerp& l)
+{
+    const ServerRows& r = serverRows;
+    if (r.kept.model != model || r.rows.size() != static_cast<za::SizeT>(rebuildRowsPerBone * ragdoll::maxBones) ||
+        r.kept.lerp.pose0 != l.pose0 || r.kept.lerp.pose1 != l.pose1 || r.kept.lerp.pose2 != l.pose2 ||
+        r.kept.lerp.blend != l.blend || r.kept.lerp.span0 != l.span0 || r.kept.lerp.span1 != l.span1)
+    {
+        return false;
+    }
+    float now[4];
+    serverSettings(m, now);
+    return now[0] == r.kept.settings[0] && now[1] == r.kept.settings[1] && now[2] == r.kept.settings[2] &&
+           now[3] == r.kept.settings[3];
+}
+} // namespace
+
+bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* out, int n, const int* verts)
+{
+    const aliashdr_t* hdr     = nullptr;
+    SmoothModel*      m       = nullptr;
+    bool              rebuild = false, splined = false;
+    if (!serverChoices(model, l, n, verts, false, hdr, m, rebuild, splined))
+    {
+        return false;
+    }
+    // (hitbox9: serverBox's rows of this lerp kept: only the vertices made, the same values)
+    if (!verts && serverRowsKept(model, *m, l))
+    {
+        serverVertices(*m, hdr, out, n, nullptr);
+        return true;
+    }
     // (qcbuiltins: a few vertices asked for (a worn pack's anchors a frame for each wearer out of view, limbpiece):
     // only their bones' rows made, with their parents', not the whole rig's; the same points bit for bit)
-    const za::U32 want = verts ? pointBones(m, hdr, verts, n, rebuild) : ~0u;
-    return serverPointsMade(model, hdr, m, l, rebuild, splined, out, n, verts, want);
+    const za::U32 want = verts ? pointBones(*m, hdr, verts, n, rebuild) : ~0u;
+    serverRowsMade(model, hdr, *m, l, rebuild, splined, want);
+    serverVertices(*m, hdr, out, n, verts);
+    return true;
+}
+
+namespace
+{
+// (hitbox9) Pose `pose`'s box of its vertices as drawn (poseVertex), made once (again when the dequant comes).
+void poseBoxOf(SmoothModel& m, const aliashdr_t* hdr, int pose, glm::vec3& lo, glm::vec3& hi)
+{
+    const int dequant = hdr->dequant && hdr->dequantready ? 1 : 0;
+    if (m.poseBoxDequant != dequant || static_cast<int>(m.poseBoxMade.size()) != hdr->numposes)
+    {
+        m.poseBoxDequant = dequant;
+        m.poseBoxMade.assign(static_cast<za::SizeT>(hdr->numposes), za::U8{0});
+        m.poseBox.assign(2u * static_cast<za::SizeT>(hdr->numposes), glm::vec3{0.f});
+    }
+    const za::SizeT k = static_cast<za::SizeT>(pose);
+    if (!m.poseBoxMade[k])
+    {
+        glm::vec3 a{1e30f}, b{-1e30f};
+        for (int v = 0; v < hdr->numverts; v++)
+        {
+            const glm::vec3 p = mdldequant::poseVertex(hdr, pose, v);
+            a                 = glm::min(a, p);
+            b                 = glm::max(b, p);
+        }
+        m.poseBox[2u * k]      = a;
+        m.poseBox[2u * k + 1u] = b;
+        m.poseBoxMade[k]       = 1u;
+    }
+    lo = m.poseBox[2u * k];
+    hi = m.poseBox[2u * k + 1u];
+}
+
+// (hitbox9) Each bone's range of its vertices' rest places and rebuild places (SmoothModel::boneBox), made once a rest
+// making; false: a vertex's bone past the rig, or a share drawnVertex mixes by past 0..1 (no box then).
+bool boneRanges(SmoothModel& m)
+{
+    if (m.boneBoxRest == m.restMade && m.restMade != 0u)
+    {
+        return m.boneBoxOk;
+    }
+    m.boneBoxRest = m.restMade;
+    const int nb  = m.rig ? m.rig->numBones : 0;
+    m.boneBox.assign(4u * static_cast<za::SizeT>(za::max(nb, 0)), glm::vec3{0.f});
+    for (int b = 0; b < nb; b++)
+    {
+        glm::vec3* x = m.boneBox.data() + 4 * b;
+        x[0] = x[2] = glm::vec3{1e30f};
+        x[1] = x[3] = glm::vec3{-1e30f};
+    }
+    bool       ok    = nb > 0;
+    float      most  = 0.f;
+    const auto range = [&](int b, int which, const glm::vec4& p)
+    {
+        glm::vec3*      x = m.boneBox.data() + 4 * b + which;
+        const glm::vec3 q{p.x, p.y, p.z};
+        x[0] = glm::min(x[0], q);
+        x[1] = glm::max(x[1], q);
+    };
+    const za::SizeT count = m.rest.size() / restStride;
+    for (za::SizeT i = 0; ok && i < count; i++)
+    {
+        const glm::vec4* r    = m.rest.data() + i * restStride;
+        const float      bone = za::floor(r[0].w);
+        const float      f    = (r[0].w - bone) * 2.f;
+        if (!(bone >= 0.f && bone < static_cast<float>(nb) && f >= 0.f && r[1].w >= 0.f && r[1].w <= 1.f))
+        {
+            ok = false;
+            break;
+        }
+        most = za::max(most, f);
+        range(static_cast<int>(bone), 0, r[0]);
+        range(static_cast<int>(bone), 2, r[1]);
+        if (r[2].w > 0.f)
+        {
+            const float b2 = za::floor(r[2].w);
+            const float t  = (r[2].w - b2) * 2.f;
+            if (!(b2 < static_cast<float>(nb) && t >= 0.f && t <= 1.f))
+            {
+                ok = false;
+                break;
+            }
+            range(static_cast<int>(b2), 2, r[1]);
+        }
+    }
+    m.swingMost = most;
+    m.boneBoxOk = ok;
+    return ok;
+}
+
+// (hitbox9) Rows `row` (3: x, y, z; w the move) over a box of places [lo, hi] (each component's interval): the box of
+// what they make, widened into [outLo, outHi].
+void rowsOverBox(const glm::vec4* row, const glm::vec3& lo, const glm::vec3& hi, glm::vec3& outLo, glm::vec3& outHi)
+{
+    for (int j = 0; j < 3; j++)
+    {
+        float a = row[j].w, b = row[j].w;
+        for (int c = 0; c < 3; c++)
+        {
+            const float x = row[j][c] * lo[c], y = row[j][c] * hi[c];
+            a += za::min(x, y);
+            b += za::max(x, y);
+        }
+        outLo[j] = za::min(outLo[j], a);
+        outHi[j] = za::max(outHi[j], b);
+    }
+}
+} // namespace
+
+// (hitbox9) The box, by drawnVertex's sum: p = sum_k w_k P_k (the poses' places, P_k within pose k's box: each axis's
+// interval times w_k, its sides swapped for w_k < 0), plus f * swing(q) (f in 0..swingMost: the swing's rows over the
+// bone's range of rest places q, or nothing), then mix(p, bp, k) with k in 0..1 (rest row 1's w times the bones'
+// shares, each checked within 0..1): within the hull of p's box and the rebuild places' box (each bone's rows over its
+// range of rebuild places: a joint's vertex mixes two bones' places by 0..1, both in that union). Grown by 0.01 + 1e-4
+// of its largest coordinate for the float sums' rounding (vr_hitmodel_boxcheck 1 counts any vertex outside: none).
+bool animsmooth::serverBox(qmodel_t* model, const ServerLerp& l, glm::vec3& lo, glm::vec3& hi)
+{
+    const aliashdr_t* hdr     = nullptr;
+    SmoothModel*      mp      = nullptr;
+    bool              rebuild = false, splined = false;
+    if (!serverChoices(model, l, 0, nullptr, true, hdr, mp, rebuild, splined))
+    {
+        return false;
+    }
+    SmoothModel& m = *mp;
+    serverRowsMade(model, hdr, m, l, rebuild, splined, ~0u);
+    ServerRows& r = serverRows;
+    r.kept.model  = model;
+    r.kept.lerp   = l;
+    serverSettings(m, r.kept.settings);
+    glm::vec3 aLo{0.f}, aHi{0.f};
+    for (int k = 0; k < 4; k++)
+    {
+        const float w = r.kept.spline.w[k];
+        if (w == 0.f)
+        {
+            continue;
+        }
+        glm::vec3 pl, ph;
+        poseBoxOf(m, hdr, r.kept.poses[k], pl, ph);
+        aLo += w > 0.f ? w * pl : w * ph;
+        aHi += w > 0.f ? w * ph : w * pl;
+    }
+    if (r.kept.swung)
+    {
+        if (!boneRanges(m))
+        {
+            return false;
+        }
+        const int        stride = r.kept.rebuild ? rebuildRowsPerBone : 3;
+        const glm::vec4* rows   = r.rows.data();
+        glm::vec3        sLo{1e30f}, sHi{-1e30f}, bLo{1e30f}, bHi{-1e30f};
+        for (int b = 0; b < m.rig->numBones; b++)
+        {
+            const glm::vec3* x   = m.boneBox.data() + 4 * b;
+            const glm::vec4* row = rows + stride * b;
+            if (x[0].x <= x[1].x)
+            {
+                rowsOverBox(row, x[0], x[1], sLo, sHi);
+            }
+            if (r.kept.rebuild && x[2].x <= x[3].x)
+            {
+                if (!(row[6].w >= 0.f && row[6].w <= 1.f))
+                {
+                    return false;
+                }
+                rowsOverBox(row + 3, x[2], x[3], bLo, bHi);
+            }
+        }
+        if (sLo.x <= sHi.x)
+        {
+            aLo += glm::min(glm::vec3{0.f}, m.swingMost * sLo);
+            aHi += glm::max(glm::vec3{0.f}, m.swingMost * sHi);
+        }
+        if (bLo.x <= bHi.x)
+        {
+            aLo = glm::min(aLo, bLo);
+            aHi = glm::max(aHi, bHi);
+        }
+    }
+    float most = 0.f;
+    for (int j = 0; j < 3; j++)
+    {
+        if (!(za::fabs(aLo[j]) < 1e20f && za::fabs(aHi[j]) < 1e20f)) // (a NaN or a runaway: no box)
+        {
+            return false;
+        }
+        most = za::max(most, za::fabs(aLo[j]), za::fabs(aHi[j]));
+    }
+    const float pad = 0.01f + most * 1e-4f;
+    lo              = aLo - glm::vec3{pad};
+    hi              = aHi + glm::vec3{pad};
+    return true;
 }
 
 namespace
@@ -1771,23 +2033,23 @@ za::U32 pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int 
     return want == ~0u ? want : rigpose::wantWithParents(*m.rig, want);
 }
 
-bool serverPointsMade(
-    qmodel_t*                     model,
-    const aliashdr_t*             hdr,
-    SmoothModel&                  m,
-    const animsmooth::ServerLerp& l,
-    bool                          rebuild,
-    bool                          splined,
-    glm::vec3*                    out,
-    int                           n,
-    const int*                    verts,
-    za::U32                       want)
+void serverRowsMade(qmodel_t*                     model,
+                    const aliashdr_t*             hdr,
+                    SmoothModel&                  m,
+                    const animsmooth::ServerLerp& l,
+                    bool                          rebuild,
+                    bool                          splined,
+                    za::U32                       want)
 {
-    serverRows.rows.resize(static_cast<za::SizeT>(rebuildRowsPerBone * ragdoll::maxBones));
-    glm::vec4*      rows     = serverRows.rows.data();
-    int             poses[4] = {l.pose1, l.pose1, l.pose2, l.pose2};
+    ServerRows& sr = serverRows;
+    sr.rows.resize(static_cast<za::SizeT>(rebuildRowsPerBone * ragdoll::maxBones));
+    sr.kept.model         = nullptr; // (kept only once serverBox keys them)
+    glm::vec4*      rows  = sr.rows.data();
+    int*            poses = sr.kept.poses;
     rigpose::Spline s;
     bool            swung = false;
+    poses[0] = poses[1] = l.pose1;
+    poses[2] = poses[3] = l.pose2;
     if (!splined)
     {
         // Rebuilt on Quake's blend (instanceMemo's mode 2)
@@ -1831,14 +2093,26 @@ bool serverPointsMade(
             swung = rigged && swings(m, poses, s, rows, 3, nullptr, want);
         }
     }
-    const za::Vector<int>& vbo = vboOfVert(m, hdr);
+    sr.kept.spline  = s;
+    sr.kept.swung   = swung;
+    sr.kept.rebuild = rebuild;
+}
+
+void serverVertices(SmoothModel& m, const aliashdr_t* hdr, glm::vec3* out, int n, const int* verts)
+{
+    const ServerRows&      sr    = serverRows;
+    const glm::vec4*       rows  = sr.rows.data();
+    const int*             poses = sr.kept.poses;
+    const rigpose::Spline& s     = sr.kept.spline;
+    const bool             swung = sr.kept.swung;
+    const za::Vector<int>& vbo   = vboOfVert(m, hdr);
     for (int i = 0; i < n; i++)
     {
         const int v  = verts ? verts[i] : i;
         const int vi = vbo[static_cast<za::SizeT>(v)];
         if (vi >= 0)
         {
-            out[i] = drawnVertex(swung ? &m : nullptr, hdr, vi, poses, s.w, swung ? rows : nullptr, rebuild);
+            out[i] = drawnVertex(swung ? &m : nullptr, hdr, vi, poses, s.w, swung ? rows : nullptr, sr.kept.rebuild);
             continue;
         }
         glm::vec3 p{0.f};
@@ -1848,7 +2122,6 @@ bool serverPointsMade(
         }
         out[i] = p;
     }
-    return true;
 }
 } // namespace
 
