@@ -27451,7 +27451,7 @@ C:/OHWorkspace/qvr-kit/review/soundpass/index.html.
 
 ## roughedges: the 1.2.0 to-do's known rough edges measured on next; embedded blades across saves proven (branch agent/roughedges, 2026-12-06)
 
-Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder's elbow step) reproduced on next (edac09524) with numbers.
+Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder's elbow step) reproduced on next (b700757f1) with numbers.
 - **Thrown spears stick 1 in 3: already fixed** (spearfix, 2026-11-24; the BACKLOG line predates it). `spear_test.sh` 4/0
   (VR 25/0, flat): case 8's ten straight throws at a grunt in its run and stand poses: **10 of 10** stuck by the point
   (depth 5.9-8.9); a spear thrown at a wall point first sticks. Nothing to change.
