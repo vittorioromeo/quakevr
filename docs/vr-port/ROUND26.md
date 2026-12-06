@@ -29707,3 +29707,36 @@ AD 0.43 ms.
 - T2.6 probe (eye 2 reuses eye 1's world cull): hub -1.0 ms GPU (13.0 -> 12.0), e1m1/AD noise: proposal G1 (cull once
   with the union frustum).
 - T2.7 (on-chip 2x MSAA): the multiview MS attachment with the depth array was incomplete (0x8D56): not measured.
+## legs5: the circle's legs, the run backwards' cadence, the crouch (branch agent/legs3, 2026-12-06)
+
+Continues "legs3" and "legs4" above. Review page regenerated: C:/OHWorkspace/qvr-kit/review/legs3/index.html (after = legs3
++ legs4 + legs5; the crouched cases also "legs4", before this; a new "Crouched, standing still" section).
+- **The circle's toes** (gaitFoot keepIn): a foot past the hip's spread was moved back along the trunk's out line, which,
+  the trunk leaning into the curve, tips up on the outer side: the outer foot went down too, its toes 0.8-1.8 units into
+  the floor. Now drawn in along the floor (twice, at the rate the spread falls as it moves).
+- **The circle's hip spread** (solveLeg, `keepThighSpread`): the ankle's line was held within 27 deg but the knee's bend
+  (towards the legs' front, the planted foot's yaw lagging the body's in the curve, the trunk leaning) carried the thigh
+  to 46-51 deg out (-36 in on the inner leg, headset). Walking, the knee now turns about the hip-to-ankle line (the ankle
+  and the bones' lengths unchanged) as little as keeps the thigh 42 out / 22 in from the trunk's line; not kicking.
+- **vr_flattpbody_test's free arm** (x1.066 running backwards, limit 1.06): origin/next's legs code built into this tree
+  gives 1.054 (pass), so legs3's. Not the hips' sink or bob (0 changes nothing); the cadence: next's legs code at
+  vr_body_gait_cadence 1.5 gives 1.072. legs3's step back reached 0.4 of a step forward, so a run backwards took 6.75
+  steps a second (twice a run's: skipping), the arms swinging on them. Now 0.6 (`backReach`; crouched still 0.4: the
+  crouch walk backwards' planted foot slid 5.8% at 0.6): 4.5 steps a second, the hip extending to -30 deg (of -35), the
+  free arm x1.035.
+- **The crouch** (his note: the thighs press into the belly): the pelvis sat at the squat's floor (0.3 of the leg, a
+  quarter metre), the trunk hardly tipped (20-35 deg), the feet 0.2-0.5 m ahead of the hips under upright shins: the
+  knees came up above the hips, the thighs along the trunk (hip flexion 138-180, the readout's -180..179 the thigh past
+  the trunk's line: the pose, not the measure). Now (vr_avatar.cpp solveTorso `crouchSeat`) the crouched pelvis is no
+  lower than 0.55 of the leg off the floor (by the crouched pose's share), the trunk tipped over it as far as that takes,
+  the neck and the eyes where they were (tipped 38-51 deg); and (homeOf) crouched the feet stand from the hips, 0.1 of
+  the leg ahead of them (`crouchFeetAhead`), not from the head: the shins tip forward, the knees out over the toes.
+  Flat dirs, crouch walk forward / strafe / backwards: hip flexion 66..139 / 102..127 / 104..139, knee up to 143 / 136 /
+  138, pelvis 0.49-0.60 m, ankles -0.25..0.32 / -0.04..0.11 / 0.04..0.32 m ahead of the hips (was 0.11..0.60).
+  Crouched the hips' flexion is now checked (-35..145); the joints line prints the trunk's tip.
+- **Numbers**: vr_legs_test flat 51/0 and headset 51/0 (was 49/2 each); dirs flat 138/0 (was 137/1), headset 105/0;
+  slopes 14/0; stops 16/0; vr_flattpbody_test 33/0 (was 32/1). The rest: see the report's test line.
+- **Open**: crouched, from the legs camera's front, the drawn head was not shown in the after shot (the neck's hole shows;
+  legs4's showed it): not looked into. The crouched trunk at 0.55 tips 40-50 deg (a squat's): his call whether that
+  reads right in VR / flat third person (crouchSeat, crouchFeetAhead are constants in vr_avatar.cpp / vr_avatar_legs.cpp).
+- Files: Quake/vr/vr_avatar.cpp, vr_avatar_legs.cpp, vr_avatar_legstest.cpp.
