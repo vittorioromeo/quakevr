@@ -27086,3 +27086,32 @@ Tests (mock, low-impact): vr_amb_shafts_test e1m5 33/1, e1m4 34/0; vr_moss_test 
 vr_grass_burn_test 20/0; vr_savefx_test 11/0; vr_amb_webs_test e1m2 32/0; vr_amb_flies_test e1m1 14/0; vr_multiview_check
 108/0. The two failures are on origin/next ad9a4012d too (same counts): e1m5 "over a tenth of the motes' cubes hold no shaft
 light" (66 of 397) and grass_cut "a shot's path 5 over the grass nicks a few cells (16 of 16)": not this branch's.
+## gemrev2_colour: Gemini review (ad9a401) of player colour, humlook and the Texture Studio verified and fixed (branch agent/gemrev2_colour, 2026-12-06)
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| 1.1 | CONFIRMED | humstudio `bodyDrawnOf` (the lineup's player body, an MD5 loaded as PV_IQM) took `numindexes - 2` corners per surface: its last triangle unpickable and, on a model of more than one surface, every later surface's triangles a corner off. The player bodies are one surface today (vrbody*.md5mesh: one mesh; the glove shells are the hands' only), so the visible effect was the lost last triangle. Now every whole triangle's corners; picktest 6 checks the count against the surfaces' (6741 of 6741; the old loop 6739: FAIL) | 77737aa21 |
+| 2.5 | CONFIRMED | `VR_PlayerColourKey` (the alias frame cache's hash, r_alias_caches.c) missed `vr_clothes_saturation`, `_lightness`, `_sat_floor` (tunables: live in a development build) and `vr_humstudio_overlay`, all read by `humlook::playerRows`: a still body kept its old clothes. Mixed in; clothhue_mask_test checks the key moves with each and comes back | e0ddd8420 |
+| 2.6 | CONFIRMED | `coopmarkers::parse` stored "no hue" (255) as 256, `parseColours` as 0 (both read back as none by `hueOfByte`), so the two messages flipped the key and remade the cache. Now 0 everywhere (client.h's documented form) | e0ddd8420 |
+| low | PARTLY | `playercolour::report` and `cl.scores`: `cl` is wiped whole (CL_FreeState), so `maxclients` is 0 whenever `scores` is null and the loop never ran; guarded anyway like its siblings | e0ddd8420 |
+| low | PARTLY | `playerMaskStats` odd sizes: no OOB (`classAt` bounds-checks, vr_humlook.cpp ~1440), but an odd-width skin read the next row's texel for its last column; now the skin must be exactly twice the mask | b21e37990 |
+| cleanup | CONFIRMED | `playerRows` / `playerMaskStats` use `playerSkin` instead of repeating it | b21e37990 |
+
+- clothhue_mask_test's rows check expected saturation 1 while `vr_clothes_saturation` ships 0.4: now it expects his
+  saturation times the tunable (a stale check, not a bug).
+- Tests: `vr_humstudio_picktest 6` 30/0 (25 + the 5 corner counts), `vr_humstudio_picktest 0 3` 120/0,
+  vr_playercolour_test 14/0, vr_clothhue_mask_test 44/3 (origin/next 39/4: the same 3 left, `skin 0` flesh/arms and
+  `wounded` blood counts, from the shipped masks), coopmarkers_test.sh both 68/0, mp_test cosmetics 32/0.
+  humstudio_roundtrip.py 8/1 here and on origin/next: its "painted" pass appends vrbody skin 0 paint lines, and since
+  b0e63ad29a the shipped humlook_masks.txt holds his own vrbody skin 0 lines, so the saver merges them (not byte-identical);
+  the test needs a skin his file leaves unpainted. Frame-cache check by the key test (r_alias_caches.c hashes the key);
+  no render code changed, so no multiview/gles runs.
+- **gemrev2_colour2: the two tests hold with his painted masks** (humlook_masks.txt untouched). humstudio_roundtrip.py
+  paints, lines up and reads the first vrbody skin his file paints nothing on (skin 1 today), so its lines are no longer
+  merged into his skin 0 ones: 9/0. vr_clothhue_mask_test reads two masks per skin through
+  `playerMaskStats(..., made)` (`humlook::madeClassAt`: classAt without the studio's paint). The counted checks (the
+  flesh, the boots, the wounds' blood, armour against bare) run on the mask as made, because his paint may change those
+  counts. The mask in use (his paint on top) must keep the trousers and a bare body's vest dyed, and the face/hair, arms'
+  skin, bracers and worn armour's plates undyed: 60/0. It still catches breaks. A copy of his file plus a paint patch on
+  the head fails "skin 0 in use: head ... not dyed (1620, 0, 0)". A copy with every palette row a player clothes row
+  fails 25 checks, the as-made and in-use ones alike.
