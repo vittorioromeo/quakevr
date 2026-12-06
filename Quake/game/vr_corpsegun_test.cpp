@@ -95,11 +95,12 @@ constexpr int kPlaceFrames = 3; // frames for the console's setpos to run before
 constexpr float kGunMoved = 1.0f; // units: the loose gun moved this far since its aim was found: found again
 constexpr float kRetryCm = 5.0f; // cm: the hand this far off its aim when it should grip: the reach made again
 constexpr int kRetries = 3;
-// The loose gun lying on it (6): the hand's point on the gun leaves its fist a few cm off it (the point is the fist's
-// front top); the fist pressed onto it instead, as a player closes his hand on what he sees: its nearest sphere moved
-// kPressIn into the gun's drawn shape when it is over kPressTol off (fistcontact: before held::fistContact's fix the
-// fist 5.7 cm off read sunk 18 cm in, seed 2, and the gun was taken from there).
-constexpr float kPressTol = 0.25f; // units
+// The grips on a gun (4, 6): the hand's point on the gun leaves its fist a few cm off it (the point is the fist's
+// front top); the fist pressed onto it instead, as a player closes his hand on what he sees: its lowest sphere aimed
+// kPressIn into the gun (GunAim), and if the hand comes to rest off it, its nearest sphere moved kPressIn into the gun's
+// drawn shape (fistcontact: before held::fistContact's fix the fist 5.7 cm off read sunk 18 cm in, seed 2, and the gun
+// was taken from there; corpsegun9: the fist 0.1 cm off, not pressed under fistcontact's 0.25 units, was not taken:
+// a loose gun's take away from its handle has no slack).
 constexpr float kPressIn = 0.5f; // units
 constexpr int kPresses = 2;
 constexpr float kMinGlide = 0.03f; // s: the shortest glide (two frames)
@@ -468,7 +469,8 @@ bool GunAim (Ent p, Ent g, int gun, bool loose, glm::vec3& at)
 	// and forearm lie over the handle) its exposed part farther along it, where a player takes hold of it: its take is
 	// its fist on its drawn surface, not its box)
 	if (!GunFromAbove (g, gun, loose, loose ? kLooseSearch : kOnGunSearch, on) &&
-	    (loose || !GunFromAbove (g, gun, true, kExposedSearch, on)) && !OnGunAndLimb (g, gun, loose, on))
+	    (loose || !GunFromAbove (g, gun, true, kExposedSearch, on)) && !OnGunAndLimb (g, gun, true, on) &&
+	    !OnGunAndLimb (g, gun, loose, on))
 		return false;
 	at = on;
 	if (PoseFist (p))
@@ -478,7 +480,7 @@ bool GunAim (Ent p, Ent g, int gun, bool loose, glm::vec3& at)
 		for (const glm::vec4& s : fistSpheres)
 			if (s.z - s.w < low.z - low.w)
 				low = s;
-		at = on - (glm::vec3 (low) - glm::vec3 (E (p)->handpos)) + glm::vec3 (0.0f, 0.0f, low.w);
+		at = on - (glm::vec3 (low) - glm::vec3 (E (p)->handpos)) + glm::vec3 (0.0f, 0.0f, low.w - kPressIn);
 	}
 	cg.onGunAt = on;
 	return true;
@@ -521,12 +523,12 @@ float FistTouch (Ent p, int gun)
 bool PressFist (Ent p, int step, bool onGun, int gun, int frame)
 {
 	edict_t* const gunEd = gun > 0 ? EDICT_NUM (gun) : nullptr;
-	if (step < 5 || !onGun || !gunEd || gunEd->free || cg.presses >= kPresses)
+	if (step < 4 || !onGun || !gunEd || gunEd->free || cg.presses >= kPresses)
 		return false;
 	za::Vector<glm::vec4> fist;
 	qvr::held::fistInWorld (p.ed (), 1, E (p)->handpos, E (p)->handrot, fist);
 	qvr::held::FistContact c;
-	if (fist.empty () || !qvr::held::fistContact (gunEd, fist, 64.0f, c) || c.gap <= kPressTol)
+	if (fist.empty () || !qvr::held::fistContact (gunEd, fist, 64.0f, c) || c.gap <= 0.0f)
 		return false;
 	const glm::vec3 to = c.at - c.from;
 	const float len = glm::length (to);
@@ -881,6 +883,19 @@ void VR_AGCG_Frame ()
 			            glm::length (h - glm::vec3 (go[0], go[1], go[2])),
 			            FistGap (p, cg.gun) / m2u * 100.0f,
 			            cg.onLimb ? "on" : "not on");
+			if (!onGun)
+			{
+				// (a limb's aim: where the limb's top is now in its column, against the aim and the hand)
+				glm::vec3 top (0.0f, 0.0f, -999.0f);
+				LimbTop (g_, cg.gun, cg.out.x, cg.out.y, top);
+				Con_Printf ("corpsegrip: grip %d: the aim at z %.1f, the limb's top now %.1f, the hand at %.1f (%.1f %.1f off across)\n",
+				            step,
+				            cg.out.z,
+				            top.z,
+				            h.z,
+				            h.x - cg.out.x,
+				            h.y - cg.out.y);
+			}
 		}
 	}
 	if (cg.frames == cg.readAt)
