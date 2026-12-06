@@ -1011,6 +1011,9 @@ void DW_WeaponsTest_Give (Ent p)
 		p.set (&qfields::ammo_shells, 100.0f);
 		// p.ammo_cells = 100;
 		p.set (&qfields::ammo_cells, 100.0f);
+		// updateAmmoCounters(p); // (the hands' counters read the new pools at once, as give's do: vr_scenario runall's
+		// SCNCOUNT check found dwell_vrmodels' both at 0 of 100, testclean)
+		qc::updateAmmoCounters (p);
 		// self = os;
 	}
 	// p.weaponinst.wi_dwvar, p.weapon2, p.weaponinst2.wi_dwvar, p.holsterweapon0, inst.wi_dwvar, DW_PackWeaponVariants(p)));
