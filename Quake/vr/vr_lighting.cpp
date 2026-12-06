@@ -1350,6 +1350,8 @@ za::Vector<MapSlot> mapSlots;
 float               mapSlotSize     = 0.f;
 const qmodel_t*     slotsWorld      = nullptr;
 int                 slotsGeneration = -1;
+// seat-shared: indexed by seat (lighting::mapSlotStats: each seat's passes' counts, a test's)
+za::Array<lighting::MapSlotStats, seat::maxSeats> mapStats;
 
 // A light to shadow, and how much it matters (the greater the more).
 struct Candidate
@@ -1684,6 +1686,7 @@ void selectMapLights(const glm::vec3& eye, float dt)
         {
             s.light  = -1;
             s.cached = false;
+            mapStats[seat::current().index].freed++;
         }
     }
 }
@@ -2395,6 +2398,24 @@ extern "C" void VR_RenderShadowMaps(void)
     profile::begin("shadow select", false);
     selectDlights(eye, dt);
     selectMapLights(eye, dt);
+    {
+        lighting::MapSlotStats& st = mapStats[seatNow];
+        st.passes++;
+        st.wanted = 0;
+        st.full   = 0;
+        for (const MapSlot& s : mapSlots)
+        {
+            if (s.light >= 0 && s.wanted)
+            {
+                st.full += s.fade >= 1.f ? 1 : 0;
+                if (st.wanted < 8)
+                {
+                    st.lights[st.wanted] = s.light;
+                }
+                st.wanted++;
+            }
+        }
+    }
 
     profile::begin("shadow brush candidates", false);
     BrushCandidates& candidates = shadowScratch.brushCandidates;
@@ -2594,6 +2615,7 @@ extern "C" void VR_RenderShadowMaps(void)
                         false);
             ZA_MEMCPY(frustum, saved, sizeof(saved));
             s.cached = true;
+            mapStats[seat::current().index].redrawn++;
         }
         profile::end();
 
@@ -3004,6 +3026,19 @@ unsigned int lighting::shadowAtlasTexture()
 int lighting::shadowPasses()
 {
     return shadowPassCount;
+}
+
+lighting::MapSlotStats lighting::mapSlotStats(const int seat)
+{
+    return mapStats[za::clamp(seat, 0, seat::maxSeats - 1)];
+}
+
+void lighting::resetMapSlotStats()
+{
+    for (MapSlotStats& s : mapStats)
+    {
+        s = MapSlotStats{};
+    }
 }
 
 void lighting::dlightNoShadow(const dlight_t* dl)
