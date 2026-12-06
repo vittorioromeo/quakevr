@@ -27084,7 +27084,7 @@ over it.
 
 Tests (mock, low-impact): vr_amb_shafts_test e1m5 33/1, e1m4 34/0; vr_moss_test 32/0; vr_grass_cut_test 22/1;
 vr_grass_burn_test 20/0; vr_savefx_test 11/0; vr_amb_webs_test e1m2 32/0; vr_amb_flies_test e1m1 14/0; vr_multiview_check
-108/0. The two failures are on origin/next ad9a4012d too (same counts): e1m5 "over a tenth of the motes' cubes hold no shaft
+108/0; gles_render 16/5 (the brief's known 5). The two failures are on origin/next ad9a4012d too (same counts): e1m5 "over a tenth of the motes' cubes hold no shaft
 light" (66 of 397) and grass_cut "a shot's path 5 over the grass nicks a few cells (16 of 16)": not this branch's.
 ## gemrev2_colour: Gemini review (ad9a401) of player colour, humlook and the Texture Studio verified and fixed (branch agent/gemrev2_colour, 2026-12-06)
 
