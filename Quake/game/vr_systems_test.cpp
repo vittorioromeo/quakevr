@@ -1131,6 +1131,7 @@ void VR_SysTest_Frame ()
 	qc::VR_PropGunsTest_Frame (); // (vr_propguns_test.cpp: 88's frames)
 	qc::VR_SysHands2Test_Frame (); // (vr_syshands2_test.cpp: 72-75's frames)
 	qc::VR_EliteReloadTest_Frame (); // (vr_elitereload_test.cpp: 97's frames)
+	qc::VR_PitKillTest_Frame (); // (vr_pitkill_test.cpp: 98's frames)
 	qc::VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 86's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
@@ -1331,6 +1332,11 @@ void VR_SysTest_Frame ()
 	if (ask == 97.0f)
 	{
 		qc::VR_EliteReloadTest_Start ();
+	}
+	// if(ask == 98) // fixes1206: a grunt knocked down over a deadly pit dies in it at once, its gibs gone quietly (vr_pitkill_test.cpp)
+	if (ask == 98.0f)
+	{
+		qc::VR_PitKillTest_Start ();
 	}
 	// if(ask == 77) // sysitems: party-aware loot, one powerup table, a weapon walked over with both hands busy (vr_sysitems_test.cpp: synchronous)
 	if (ask == 77.0f)

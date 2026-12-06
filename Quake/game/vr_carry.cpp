@@ -25,6 +25,8 @@
 
 namespace
 {
+// VR_Gib_TriggerRemove's burst: no sound, no small gibs (fixes1206; never saved: set and cleared within one call)
+bool gibBurstQuiet = false;
 namespace g
 {
 } // namespace g
@@ -7023,6 +7025,23 @@ void VR_Gib_Die (Ent self)
 	// };
 }
 
+// A gib, a head or a small gib that touched a trigger_hurt (hurt_touch): gone at once in a quiet burst (its blood, no
+// sound, no small gibs), the trigger left armed. fixes1206: a monster gibbed in a deadly pit left its gibs there, each
+// hurt in turn (the trigger off a second after each) and burst with its sound and its small gibs, those again: the
+// gib sound went on for a minute. True when it was one (hurt_touch then does nothing else).
+bool VR_Gib_TriggerRemove (Ent xGib)
+{
+	QCPP_VM ();
+	if (E (xGib)->th_die != G->VR_Gib_Die && !QI (E (xGib)->vr_sgib))
+	{
+		return false;
+	}
+	gibBurstQuiet = true;
+	qc::VR_Gib_Burst (xGib, glm::vec3 (0.0f, 0.0f, 0.0f));
+	gibBurstQuiet = false;
+	return true;
+}
+
 // vr_carry.qc:3273
 void VR_Head_StopFlies (Ent xHead)
 {
@@ -7180,7 +7199,7 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 	// VR_Gore_Burst(org, xDir, size);
 	qc::VR_Gore_Burst (org, xDir, size);
 	// if(!xGib.vr_sgib)
-	if (!QI (E (xGib)->vr_sgib))
+	if (!QI (E (xGib)->vr_sgib) && !gibBurstQuiet) // (a trigger's: no small gibs, VR_Gib_TriggerRemove)
 	{
 		// VR_SmallGib_Burst(org, xDir, size, xGib); // broken into small ones (vr_smallgibs.qc)
 		qc::VR_SmallGib_Burst (org, xDir, size, xGib);
@@ -7192,7 +7211,7 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 		}
 		// if(vr_gib_burstsoundtime != time)
 	}
-	if (G->vr_gib_burstsoundtime != G->time)
+	if (G->vr_gib_burstsoundtime != G->time && !gibBurstQuiet) // (a trigger's: silent)
 	{
 		// vr_gib_burstsoundtime = time;
 		G->vr_gib_burstsoundtime = G->time;

@@ -1256,6 +1256,12 @@ void hurt_touch ()
 	// if(other.takedamage)
 	if (E (G->other)->takedamage != 0.0f)
 	{
+		// A gib, a head, a small gib (vr_gib_destroy): gone quietly, the trigger left armed (fixes1206: a deadly pit's
+		// gibs burst one a second with their sound and their small gibs, for a minute)
+		if (qc::VR_Gib_TriggerRemove (G->other))
+		{
+			return;
+		}
 		// self.solid = SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// T_Damage(other, self, self, self.dmg);

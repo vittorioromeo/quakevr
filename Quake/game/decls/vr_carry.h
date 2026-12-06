@@ -139,6 +139,7 @@ void VR_Gib_Think2 (game::Ent);
 void VR_Gib_Released (game::Ent, float, float);
 float VR_Gib_Damage (game::Ent, game::Ent, game::Ent, float);
 void VR_Gib_Die (game::Ent);
+bool VR_Gib_TriggerRemove (game::Ent); // (hurt_touch: a gib gone quietly; C++ only, no table line)
 void VR_Head_StopFlies (game::Ent);
 void VR_Head_RemoveSilenced (game::Ent);
 void VR_BloodMist (glm::vec3, glm::vec3, float);
