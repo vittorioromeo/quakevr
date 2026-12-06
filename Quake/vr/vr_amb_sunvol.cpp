@@ -19,6 +19,7 @@
 #include "glquake.h"
 #include "gl_model.h"
 #include "sys.h"
+#include "SDL_video.h"
 
 #include "tunables/vr_tunables_amb.hpp"
 #include "vr_engine_render.hpp"
@@ -610,15 +611,21 @@ bool bindTexture(glm::vec4 rows[3])
 
 bool draw(const glm::vec3& color, const float far, const unsigned distances, const float noise, const float drift, const float clock)
 {
-    if (baked.texels.empty() || !distances || !glprogs.amb_sunvol)
+    // No distances (the Quest's eyes, drawn straight into their swapchain with a depth renderbuffer): the variant that
+    // reads the scene's depth where the pixel is, in the tile (questcrash), if the driver has it.
+    const GLuint program = distances ? glprogs.amb_sunvol : glprogs.amb_sunvol_fetch;
+    if (baked.texels.empty() || !program)
     {
         return false;
     }
     QVR_GPU_PROFILE("amb sun volume");
     glm::vec4 rows[3];
     bindTexture(rows);
-    GL_UseProgram(glprogs.amb_sunvol);
-    GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
+    GL_UseProgram(program);
+    if (distances)
+    {
+        GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
+    }
     GL_Uniform4fFunc(1, color.x, color.y, color.z, far);
     GL_Uniform4fFunc(2,
                      static_cast<float>(za::clamp(static_cast<int>(vr_amb_shafts_steps.value), 4, 64)),
@@ -639,3 +646,10 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
 }
 
 } // namespace qvr::ambshafts::sunvol
+
+// gl_shaders.c: whether the sun volume's depth-fetch variant (SUNVOL_FETCH) can be made: an ES driver that reads the
+// depth in the tile (the Quest's Adreno). The desktop's eyes have the scene's distances.
+extern "C" int VR_SunVolumeFetchAble(void)
+{
+    return SDL_GL_ExtensionSupported("GL_ARM_shader_framebuffer_fetch_depth_stencil") ? 1 : 0;
+}

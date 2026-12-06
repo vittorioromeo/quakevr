@@ -6,6 +6,7 @@
 namespace qvr::modelkeep
 {
 
-void init(); // VR_Init: vr_model_keep_info
+void init();      // VR_Init: vr_model_keep_info, vr_model_slot_test
+void testFrame(); // vr_model_slot_test's steps (questcrash)
 
 } // namespace qvr::modelkeep
