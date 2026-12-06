@@ -29989,3 +29989,19 @@ mode 0 805 textures / 4725 levels, modes 1 and 2 3017 levels, other texels, 233 
   (copies of scratch/tq, 3 launches), logcats F:/QVR-Work/tqcheck; his APK (4c7d22cd), data files and 461 saves back
   as found; no proximity broadcast.
 - Tests: vr_model_slot_test 12/0; the PC 0/1/2 and reload read-backs above (scratch/tqc_ab.sh, tqc_reload.sh).
+
+## audit1a: the server tick on a worker vs a GL render thread, a read-only audit (branch agent/audit1a, 2026-12-07)
+
+- No code changed. Full report: kit `review/perf_1207/audit1a.md` (inventory tables, latency, staged plan); static scans in
+  round25 `scratch/audit1a_scan.py` / `audit1a_funcs.py`. Builds on SERVER_THREAD.md (the shelved design, its runtime
+  audit in git at bdd2d27d2).
+- Inventory: the drawing reads server or Box3D state in ~25 places (portal gates most of the calls; the hands' holds and
+  press-back through box3d::ragdollHold/propDragHold/pressOffset; modelcollide; the ragdoll store the Box3D step
+  publishes; bloodstream's SV_Move traces; the flashlight's player fields; toolgun drawLook; debug draws). The tick reads
+  the drawing's state through the move (safe) and through vr_builtins_held.inc's view probes (not safe threaded); it
+  writes console (~375 prints), cvars (181 QC cvar_set/localcmd), Cbuf, profiler scopes, zone memory.
+- Gains (Quest, from qeyeprof/audit_questcpu): A takes 3.6-4.6 ms off the main thread in AD/gore/fights; the frame
+  gains only down to the GPU line (AD: 1.2-2.9 ms to the GPU's 11.2; e1m1, hub, fight48 GPU-bound: 0). A GL command
+  thread takes at most the GL share (1.7-3.7) less recording and ~200 glGets a frame, over ~4,170 GL call sites.
+- Recommendation: A, after qeyeprof's E1 (decal table ring) and E3 (parallel alias prep); A's stages S0 (choke-point
+  audit back) and S1 (`vr_server_thread 2`, the threaded order on one thread: the +1 frame world latency to try first).
