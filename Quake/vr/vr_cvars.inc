@@ -1617,6 +1617,15 @@ QVR_CVAR(vr_texture_prefetch, "1", CVAR_ARCHIVE)   // a map load decodes its tex
 #endif
 QVR_CVAR(vr_tex_mips_jobs, QVR_TEX_MIPS_JOBS_DEFAULT, CVAR_NONE)      // 1: a texture's CPU mip levels (the skins') made by bands of rows on the job threads, the uploads in order on the main thread (vr_texmips.cpp; the same bytes); 0: in place on the main thread, as before (the reference); 2: both, each level compared (vr_tex_mips_info)
 #undef QVR_TEX_MIPS_JOBS_DEFAULT
+// vr_tex_upload: 1 on a PC (texupload: e1m1 Quest preset, PC LTO, medians of 5: their skins 157 -> 134 ms, md5 skins
+// 41 -> 22); 0 on the Quest until measured there (its A/B waits for the headset).
+#ifdef __ANDROID__
+#define QVR_TEX_UPLOAD_DEFAULT "0"
+#else
+#define QVR_TEX_UPLOAD_DEFAULT "1"
+#endif
+QVR_CVAR(vr_tex_upload, QVR_TEX_UPLOAD_DEFAULT, CVAR_NONE) // how a 2D texture's levels reach the GL (vr/iw/gl_texmgr_upload.c; ROUND26 "texupload"; the same texels and sampling, vr_tex_upload_check): 0 glTexImage2D a level, as before; 1 one glTexStorage2D (its levels at once, immutable) then glTexSubImage2D a level; 2 as 1, the levels copied into a pixel buffer object first, sent at the texture's end; uncompressed textures only (a compressed one as 0)
+#undef QVR_TEX_UPLOAD_DEFAULT
 QVR_CVAR(vr_keep_item_boxes, "1", CVAR_NONE) // every map keeps the item boxes' brush models (maps/b_*.bsp, the toolgun's: QC VR_Toolgun_Precache) and their textures from the last, while each file their load looked for is found the same (vr_modelkeep.cpp; vr_model_keep_info); 0: loaded again with each map (~70 ms a load)
 QVR_CVAR(vr_campaign_keep_models, "1", CVAR_ARCHIVE) // a campaign switch (id1 to a mission pack and back) keeps the alias models whose files are the same in its game folders (vr_modelkeep.cpp: each file its load looked for found the same again; vr_model_keep_info); 0: every model loaded again
 QVR_CVAR(vr_gadget_fps, "0", CVAR_ARCHIVE)         // QVR round 21: an FPS counter floating just under the wrist gadget: 1 basic (frames a second, the CPU's and the GPU's milliseconds a frame: the memory log's busy_ms and gpu_eyes_ms, over half a second), 2 detailed (now, a quarter second's average, the last 5 s's least and most, frames that missed a refresh, 3 s graphs against the budget)

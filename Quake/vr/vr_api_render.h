@@ -604,9 +604,11 @@ extern "C"
                              int                  height,
                              const unsigned char* texels); // `vr_tex_mips_info hash`: an uploaded level hashed
     void VR_TexMipsInfo_f(void);                           // vr_tex_mips_info
-    void VR_SetHeightMask(const unsigned char* mask,
-                          int                  width,
-                          int                  height); // a skin's islands for the heights made next (NULL: none)
+    int  VR_TexUploadMode(void); // vr_tex_upload: 0 glTexImage2D a level, 1 immutable storage, 2 storage + pixel buffer
+    void TexMgr_UploadCheck_f(void); // vr_tex_upload_check (vr/iw/gl_texmgr_upload.c): the 2D textures read back, hashed
+    void                 VR_SetHeightMask(const unsigned char* mask,
+                                          int                  width,
+                                          int                  height); // a skin's islands for the heights made next (NULL: none)
     const unsigned char* VR_SkinIslands(int* width, int* height); // ... those islands (made now if lazy), or NULL
     // The relief of the weapons made from other models' files (vr_skinrelief.cpp; vr_weapon_relief).
     int VR_SkinReliefWanted(const char* model); // VR_LoadSkinNormalMaps: nonzero if its skins get one (NORMALMAP_RELIEF)

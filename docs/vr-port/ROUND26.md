@@ -29188,6 +29188,49 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
   knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
 
+## texupload: a texture's levels into one immutable storage, then filled in (branch agent/texupload, 2026-12-07)
+
+His approval U1 (perf_1207/diskcache.md, after skinmips: e1m1's uploads ~22.5 ms of the mips' line). Same texels, same
+sampling; on by default on PC, 0 on the Quest (`#ifdef __ANDROID__`) until measured there (the headset A/B waits for his OK).
+
+- **What it does**: `vr_tex_upload` (default 1 on PC, 0 on the Quest; Debug > Profiling and Memory "Texture Upload Way": Each Level / Storage
+  / Storage + Buffer). TexMgr_Upload32's 2D textures (uncompressed: GL_RGB/GL_RGBA as GL_RGB8/GL_RGBA8, GL_RG8, the
+  Quest's GL_RGBA8) get one `glTexStorage2D` (the whole chain, or 1 level unmipmapped) and a `glTexSubImage2D` a level,
+  instead of a `glTexImage2D` a level (each could make the driver reallocate the texture). 2 also copies the levels
+  into a pixel buffer object (orphaned per texture) as they are made and sends them from it at the texture's end.
+  Compressed (gl_compress_textures), cube and array textures and lightmaps stay as before. Code:
+  `Quake/vr/iw/gl_texmgr_upload.c` (included by gl_texmgr.c before GL_TexImage; GL_TexImage's 2D case asks it first;
+  TexMgr_UploadBegin/End around Upload32's levels).
+- **Immutable textures can't be specified again**: every reload path (TexMgr_ReloadImage: gamma/fullbrights, colours,
+  sights, clean skins, alpha coverage; vid_restart; gl_compress_textures) already deletes the name and makes a new one.
+  The one reuse (TexMgr_LoadImage's TEXPREF_OVERWRITE with a changed CRC) is caught: a texture already immutable gets
+  a new name first (GL_DeleteTexture: bindless handle non-resident; callers make the new handle after).
+- **Same result** (`vr_tex_upload_check [list]`: every 2D texture's levels read back with VR_GLGetTexImage and hashed
+  with the name and sizes; sampling hash: levels' count, their sized format, base/max level; renamed count):
+  e1m1 (Quest preset) 807 textures 0/1/2 equal but the animated lightmap/luxmap (they differ run to run in mode 0 too);
+  after fullbrights, alpha coverage, sight hue, clean skins, `color 3 4`, gl_texturemode: 0 differ; gl_compress_textures
+  1: 0 differ; then 0 + vid_restart: 0 differ; e1m1 -> start -> e1m2 -> e1m1: 1061 names, 0 differ (1 renamed: the
+  reuse path taken). Scripts: round25 scratch/texupload_{list,reload,maps}.sh.
+- **Measured** (e1m1 first load, `vr_standalone_preset 1`, ThinLTO, `--exclusive` under pcprof.lock, interleaved,
+  medians of 5; new vr_startup_times line "textures' uploads (the GL's calls)": every GL call of Upload32):
+
+| line (ms) | warm 0 | warm 1 | warm 2 | cold 0 | cold 1 |
+|---|---|---|---|---|---|
+| map load | 1110.7 | 1070.5 | 1078.4 | 1431.2 | 1423.0 |
+| textures' uploads (the GL's calls) | 40.4 | 32.6 | 45.0 | 39.9 | 33.0 |
+| textures' mips made and uploaded | 32.8 | 12.3 | 8.3 | 31.8 | 13.2 |
+| textures processed and uploaded (all) | 60.6 | 54.0 | 64.4 | 61.8 | 55.2 |
+| their skins (textures, normal maps) | 156.7 | 133.6 | 136.3 | 168.9 | 146.3 |
+| md5: skins prepared and uploaded | 41.3 | 21.9 | 19.3 | 39.3 | 20.5 |
+
+  1 wins: the mips' uploads -20 ms, "their skins" -23 ms (more than the GL calls' -8: the driver's per-level
+  reallocations also cost later, at the texture's first use/handle), map load -40 ms warm (noisy). 2 moves the copy
+  into the buffer (its unmap + sends cost more than 1's): not better on the PC, kept for the Quest A/B.
+- **Quest** (not measured, off the headset): GLES drivers (Adreno) document immutable storage as the fast path; the
+  A/B for the next headset turn: `vr_tex_upload 0` / `1` / `2` before a map load, then `vr_startup_times` (the lines
+  above). Android build_native.sh built.
+- **Tests**: vr_model_slot_test 12/0, vr_sight_front_test 10/0, fontstyle test 98/0, disk_pack_test 16/0,
+  classicroundtrip 5/0 (the reload paths' texture hashes), all with the new default.
 ## questcheck: the hub holds 72 Hz on the Quest (Q-P2 dropped); texture mips on the job threads on by default on the Quest (branch agent/questcheck, 2026-12-07)
 
 - **Hub on the headset** (release APK of next ec905bae8, his config, posed as worn; his config already had the Quest
