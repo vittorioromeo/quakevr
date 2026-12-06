@@ -1,5 +1,12 @@
 # The server tick on a worker thread: design, audit and plan
 
+**Taken up again (2026-12-07, svthread1; his OK for stages S0 + S1 of the kit's review/perf_1207/audit1a.md):** the
+audit is back in the code (`vr_server_thread_check`, vr_servertick.cpp: today's check points, the Box3D queries and the
+ragdoll store's readers, the tick's main-thread services and, at check 2, every `cl` read inside the tick), and
+`vr_server_thread 2` runs the threaded order on the main thread (the frame's last tick and the read after the screen)
+for his latency verdict. The runtime RACE list and mode 2's results: audit1a.md's S0 / S1 sections, ROUND26.md
+"svthread1". The text below is the October design; its check 2 is now `vr_server_thread 2`.
+
 **SHELVED (2026-10-17).** The threading is not being pursued, and the audit tool was removed with the other perf
 attempts that did not pay off (branch `agent/perfrevert`; archive/ROUND22.md, "Removed perf attempts"). This page stays as the
 design and the audit's findings, should the work be taken up again; `vr_server_thread_check`, vr_servertick.cpp and

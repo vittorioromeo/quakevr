@@ -1034,6 +1034,7 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_gl_world_dlmap),
         row(opt::vr_gl_world_dlmap_batch),
         row(opt::vr_gl_world_dlmap_coalesce),
+        row(opt::vr_permdecal_table_ring),
         command("Verify Dynamic Lightmap Uploads", "vr_gl_world_dlmap_verify")
             .help("vr_gl_world_dlmap_verify: the dynamic light texture read back and compared with the copy its uploads "
                   "are sent from: 'same', or how many texels differ (an upload left out or misplaced)."),
@@ -1471,9 +1472,9 @@ za::Vector<Item> pageDebugProfiling()
         command("Ambient Occlusion: Occluders' Hash", "vr_ao_hash")
             .help("vr_ao_hash: the chosen occluders' hash over the frames since the last (compare it with Occluders on "
                   "Job Threads off: the same)."),
-        cycle("Models: Light Set-up on Job Threads", vr_alias_jobs, {{0.f, "Off"}, {1.f, "On"}, {2.f, "On, Checked"}})
-            .help("vr_alias_jobs: each animated model's light direction and light grid reading worked out ahead on the "
-                  "job threads, then taken as the main thread sets the models up (the same rows: Models' Rows Hash); "
+        cycle("Models: Set-up on Job Threads", vr_alias_jobs, {{0.f, "Off"}, {1.f, "On"}, {2.f, "On, Checked"}})
+            .help("vr_alias_jobs: each animated model's light direction, light grid reading and transform (its frame "
+                  "and move lerps, its matrix) worked out ahead on the job threads, then taken as the main thread sets the models up (the same rows: Models' Rows Hash); "
                   "Checked: worked out again on the main thread and compared (the counts in Models' Rows Hash); off: "
                   "all on the main thread, as before."),
         command("Models' Rows Hash", "vr_alias_rows_hash")

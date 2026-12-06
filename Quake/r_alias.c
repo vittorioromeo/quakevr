@@ -93,13 +93,7 @@ static const unsigned char	*aliasfaces;
 // QVR END
 
 //johnfitz -- struct for passing lerp information to drawing functions
-typedef struct {
-	short pose1;
-	short pose2;
-	float blend;
-	vec3_t origin;
-	vec3_t angles;
-} lerpdata_t;
+// QVR: lerpdata_t moved to vr/vr_api_render.h (aliaspool2: vr_aliasprep.cpp keeps a copy of a model's run ahead)
 //johnfitz
 
 #define MAX_ALIAS_INSTANCES 256
@@ -149,7 +143,18 @@ struct ibuf_s {
 R_SetupAliasFrame -- johnfitz -- rewritten to support lerping
 =================
 */
+// QVR BEGIN (aliaspool2): R_SetupAliasFrame in two: Quake's part (reads and writes only e: run ahead on a copy of it,
+// R_AliasTransformAhead) and the VR pose overrides (R_SetupAliasFrameHooks: they read e by its address)
+static void R_SetupAliasFrameHooks (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata);
+static void R_SetupAliasFrameCore (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata);
 void R_SetupAliasFrame (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata)
+{
+	R_SetupAliasFrameCore (e, paliashdr, lerpdata);
+	R_SetupAliasFrameHooks (e, paliashdr, lerpdata);
+}
+// QVR END
+
+static void R_SetupAliasFrameCore (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata)
 {
 	int posenum, numposes;
 	int frame = e->frame;
@@ -222,7 +227,11 @@ void R_SetupAliasFrame (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata
 		lerpdata->pose1 = posenum;
 		lerpdata->pose2 = posenum;
 	}
-	// QVR BEGIN: the VR pose overrides; VR_AliasLerpNow; the moves' lerp (R_MoveLerpBlend, R_MoveLerpStart)
+}
+
+// QVR BEGIN: the VR pose overrides; VR_AliasLerpNow; the moves' lerp (R_MoveLerpBlend, R_MoveLerpStart)
+static void R_SetupAliasFrameHooks (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata)
+{
 	VR_AnimSmoothPinned (e, paliashdr, &lerpdata->pose1, &lerpdata->pose2, &lerpdata->blend); // QVR: vr_anim_smooth_pin
 	VR_AliasPoseOverride (e, paliashdr, &lerpdata->pose1, &lerpdata->pose2, &lerpdata->blend); // QVR: the AD crossbow's string (vr_adcrossbow.cpp)
 	VR_NailSlidePose (e, paliashdr, &lerpdata->pose1, &lerpdata->pose2, &lerpdata->blend); // QVR: the nail pistol's slide (vr_nailslide.cpp)
@@ -291,7 +300,15 @@ void R_MoveLerpStart (const entity_t *e, vec3_t origin, vec3_t angles)
 R_SetupEntityTransform -- johnfitz -- set up transform part of lerpdata
 =================
 */
+// QVR BEGIN (aliaspool2): e's state, id the entity it is of (the same but on a job thread: a copy's; its address compared)
+static void R_SetupEntityTransformOn (entity_t *e, const entity_t *id, lerpdata_t *lerpdata);
 void R_SetupEntityTransform (entity_t *e, lerpdata_t *lerpdata)
+{
+	R_SetupEntityTransformOn (e, e, lerpdata);
+}
+// QVR END
+
+static void R_SetupEntityTransformOn (entity_t *e, const entity_t *id, lerpdata_t *lerpdata)
 {
 	float blend;
 	vec3_t d;
@@ -330,7 +347,7 @@ void R_SetupEntityTransform (entity_t *e, lerpdata_t *lerpdata)
 	}
 
 	//set up values
-	if (r_lerpmove.value && e != &cl.viewent && e->lerpflags & LERP_MOVESTEP)
+	if (r_lerpmove.value && id != &cl.viewent && e->lerpflags & LERP_MOVESTEP) // QVR: id (aliaspool2)
 	{
 		blend = R_MoveLerpBlend (e); // QVR
 
@@ -358,7 +375,7 @@ void R_SetupEntityTransform (entity_t *e, lerpdata_t *lerpdata)
 	}
 
 	// chasecam
-	if (chase_active.value && e == &cl_entities[cl.viewentity])
+	if (chase_active.value && id == &cl_entities[cl.viewentity]) // QVR: id (aliaspool2)
 		lerpdata->angles[PITCH] *= 0.3f;
 
 	// QVR BEGIN: a stepping monster's drawn place jumping between frames, logged; riders on lifts
@@ -1280,12 +1297,67 @@ R_AliasTransform -- QVR: (from R_DrawAliasModel_Real) the lerp and the model's m
 vertices' scale, bounds_matrix without
 =================
 */
+/*
+=================
+R_AliasTransformAhead -- QVR (aliaspool2, vr_alias_jobs; on a job thread)
+
+R_AliasTransform's part that reads and writes only the entity (R_SetupAliasFrameCore, R_SetupEntityTransformOn, the
+entity's matrix), run on `st`, a copy of id's state; false: not for this one (the view model, a frame it would warn of,
+its model not loaded). R_AliasTransformAheadOn (main thread): none while the drawn moves or the lift are logged.
+=================
+*/
+qboolean R_AliasTransformAheadOn (void)
+{
+	return !VR_DebugDrawnOn () && !VR_DebugLiftOn ();
+}
+
+qboolean R_AliasTransformAhead (entity_t *st, const entity_t *id, lerpdata_t *lerpdata, float entity_matrix[16])
+{
+	aliashdr_t *hdr;
+	if (id == &cl.viewent || !st->model || st->model->type != mod_alias)
+		return false;
+	hdr = (aliashdr_t *) Cache_Peek (&st->model->cache);
+	if (!hdr || st->frame < 0 || st->frame >= hdr->numframes)
+		return false;
+	R_SetupAliasFrameCore (st, hdr, lerpdata);
+	R_SetupEntityTransformOn (st, id, lerpdata);
+	R_EntityMatrix (entity_matrix, lerpdata->origin, lerpdata->angles, st->scale);
+	return true;
+}
+
+// vr_alias_jobs 2: the transform run ahead (after: the entity's state, ld: its lerp before the hooks, m: its matrix)
+// against the one just worked out here (e, lerpdata after the hooks, model_matrix before the VR transforms)
+static void R_AliasTransformCheck (entity_t *e, aliashdr_t *hdr, const lerpdata_t *lerpdata, const float model_matrix[16],
+	const entity_t *after, const lerpdata_t *ld, const float m[16])
+{
+	lerpdata_t hooked = *ld;
+	R_SetupAliasFrameHooks (e, hdr, &hooked);
+	if (hooked.pose1 == hooked.pose2)
+		hooked.blend = 0.f;
+	VR_AliasTransformChecked (!memcmp (e, after, sizeof (*e)) && hooked.pose1 == lerpdata->pose1 && hooked.pose2 == lerpdata->pose2
+		&& !memcmp (&hooked.blend, &lerpdata->blend, sizeof (float)) && !memcmp (hooked.origin, lerpdata->origin, sizeof (vec3_t))
+		&& !memcmp (hooked.angles, lerpdata->angles, sizeof (vec3_t)) && !memcmp (m, model_matrix, sizeof (float[16])));
+}
+
 static void R_AliasTransform (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata, float model_matrix[16], float bounds_matrix[16])
 {
 	float fovscale = 1.0f;
+	const entity_t *after = NULL; // QVR (aliaspool2): run ahead (VR_AliasTransformTake: 1 taken, 2 to compare)
+	const lerpdata_t *aheadld = NULL;
+	const float *aheadm = NULL;
+	int ahead = VR_AliasTransformTake (e, &after, &aheadld, &aheadm);
 
-	R_ALIAS_STEP ("alias frame", R_SetupAliasFrame (e, paliashdr, lerpdata)); // QVR: (vr_tracy_render_detail)
-	R_SetupEntityTransform (e, lerpdata);
+	if (ahead == 1) // QVR: e's state as the run-ahead left it, then the hooks
+	{
+		*e = *after;
+		*lerpdata = *aheadld;
+		R_SetupAliasFrameHooks (e, paliashdr, lerpdata);
+	}
+	else
+	{
+		R_ALIAS_STEP ("alias frame", R_SetupAliasFrame (e, paliashdr, lerpdata)); // QVR: (vr_tracy_render_detail)
+		R_SetupEntityTransform (e, lerpdata);
+	}
 
 	if (lerpdata->pose1 == lerpdata->pose2)
 		lerpdata->blend = 0.f;
@@ -1310,7 +1382,12 @@ static void R_AliasTransform (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *le
 	//
 	// transform it
 	//
-	R_EntityMatrix (model_matrix, lerpdata->origin, lerpdata->angles, e->scale);
+	if (ahead == 1) // QVR (aliaspool2; never the view model)
+		memcpy (model_matrix, aheadm, sizeof (float[16]));
+	else
+		R_EntityMatrix (model_matrix, lerpdata->origin, lerpdata->angles, e->scale);
+	if (ahead == 2)
+		R_AliasTransformCheck (e, paliashdr, lerpdata, model_matrix, after, aheadld, aheadm);
 	VR_AliasPreTransform (e, model_matrix); // QVR
 	memcpy (bounds_matrix, model_matrix, sizeof (float[16]));
 	ApplyTranslation (model_matrix, paliashdr->scale_origin[0], paliashdr->scale_origin[1] * fovscale, paliashdr->scale_origin[2] * fovscale);

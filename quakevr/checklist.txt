@@ -14,10 +14,10 @@
 # Session: Flat-screen
 Multiplayer: another player's body (and splitscreen seats) shows the same shoulder fabric in his clothes' colour. {tags:multiplayer} {test:mp_dm_clothes}
 Multiplayer: another player (or a bot) running circles and strafing in front of you leans into his curves and strafes the same way your own body does, smoothly, without jitter. {tags:multiplayer,vr,flatscreen} {test:mp_coop_bot}
-Play an AD scene then an id1 scene: the shoulder joins still drawn (vr_model_slot_test) {tags:vr}
-VR: e1m5/e1m6 teleporters with heat haze in view: no stutter {tags:vr}
-VR + flat 3rd person: walk and run (Shift) and look down at your feet: each foot stays put on the floor while it carries you (no skating), lifts and swings forward with the knee bending, lands heel first walking and pushes off the toes; Debug > Tunables > Body > Motion > Legs: Planted-Foot Cycle 0 shows the old sliding cycle to compare (vr_body_gait) {tags:vr}
-Run up vrtesthall's stairs and ramp and stop suddenly from a run: the feet land on the treads, the swinging foot finishes its step, then both stand (vr_legs_test, vr_legs_test slopes) {tags:vr}
+Play an AD scene then an id1 scene: the shoulder joins still drawn (vr_model_slot_test) {tags:vr} {test:shoulderjoin}
+VR: e1m5/e1m6 teleporters with heat haze in view: no stutter {tags:vr} {test:ambshafts2_sky_e1m5}
+VR + flat 3rd person: walk and run (Shift) and look down at your feet: each foot stays put on the floor while it carries you (no skating), lifts and swings forward with the knee bending, lands heel first walking and pushes off the toes; Debug > Tunables > Body > Motion > Legs: Planted-Foot Cycle 0 shows the old sliding cycle to compare (vr_body_gait) {tags:vr,flatscreen} {test:flat_tp_body}
+Run up vrtesthall's stairs and ramp and stop suddenly from a run: the feet land on the treads, the swinging foot finishes its step, then both stand (vr_legs_test, vr_legs_test slopes) {tags:vr} {test:flat_tp_body}
 VR: in a big fight on the Quest, every monster's sight sound is heard when a crowd wakes, none late by more than a frame or two {tags:quest,vr,enemies} {test:fight48}
 Quest: in a fight with monsters spawning mid-fight (fight48), no 4-8 ms hitch when they spawn; Debug > Threads > Sound Mix Stats shows no precache joins {tags:quest,vr,enemies} {test:fight48}
 VR: kill an armed grunt and grip the gun still in its dead hand: you get the gun, not its arm; grip its torso or leg a hand-length away: you get the body {tags:vr,enemies} {test:agrunt_deathgun}
@@ -25,10 +25,11 @@ VR (PC): single-pass stereo (vr_stereo_single 1) in a fight looks the same as tw
 Quest: in a big fight (fight48) the nearby monsters are all heard; Settings shows 24 voices on the Quest preset {tags:quest,vr} {test:fight48}
 VR: kill an armed grunt so its gun falls on its body, then grip the gun: you get the gun every time, not the arm under it; a hand 15 cm away doesn't take it {tags:vr,enemies} {test:agrunt_deathgun}
 VR: with vr_knockdown_gun_level 1, kill an armed grunt next to a wall with body shots (not the head, no explosion): while its dead hand holds its gun, the gun stays out of the wall and floor and doesn't jump as it lands {tags:vr,enemies} {test:agrunt_deathgun}
-VR: Grip a hand about 5 cm beside a loose or dead grunt's gun (its barrel, its edge): nothing is taken; close the fist on the gun: it is taken {tags:vr,weapons,enemies} {test:vrtesthall}
+VR: Grip a hand about 5 cm beside a loose or dead grunt's gun (its barrel, its edge): nothing is taken; close the fist on the gun: it is taken {tags:vr,weapons,enemies} {test:gun_grip_near}
 VR: on the Quest, after Setup's Quest step, the first hub load takes about 10 s, not 2 minutes, and the console shows no 'the shipped cache's ... missed' line {tags:quest,vr,installer} {test:hubcold}
-VR (Quest): Graphics preset 'Quest 3 (90 Hz)': the headset switches to 90 Hz (Debug > Performance shows 90); then 'Quest 3 (72 Hz)' takes it back to 72. {tags:quest,vr,settings} {test:hub_start}
+VR (Quest): Graphics preset 'Quest 3 (90 Hz)': the headset switches to 90 Hz (Debug > Performance shows 90); then 'Quest 3 (72 Hz)' takes it back to 72. {tags:quest,vr,graphics} {test:hub_start}
 Quest: start E1M1: the level loads slightly faster (texture uploads) and looks as before (sky, skins, HUD numbers) {tags:quest,vr} {test:e1m1_fresh}
+VR: Quest: big fights with lots of blood no longer hitch (permanent decals) {tags:quest,vr} {test:quest_gibfight}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}

@@ -3740,7 +3740,10 @@ void VR_Revolver_TestFrame ()
 						t5 = !alive;
 						if (QI (t5))
 						{
-							t16 = G->vr_rvt_n == 2.0f || ((G->vr_rvt_n == 1.0f) && (G->vr_rv_lastdmg >= 30.0f));
+							// (a grunt's 30 health: T_DamageDeal takes ceil(damage), so one slug of more than 29 kills it: a roll of
+							// 29.68 took 30, ROUND26 "blfix1206")
+							t16 = G->vr_rvt_n == 2.0f ||
+							      ((G->vr_rvt_n == 1.0f) && (qbi::ceil (G->vr_rv_lastdmg) >= 30.0f));
 						}
 						t5 = t5 && t16;
 						t5 = t5 && (G->vr_rv_lastpart == 0.0f);

@@ -11,6 +11,8 @@
 #     (The layer's own switch, vr_permdecals, and its on/off rule are gone: 2026-11-02, option round 2.)
 #  5. A mark shown later on the lift waits and is baked when it shows; a mark on a box made in the game stays live and
 #     goes when the box changes.
+#  6. The page table's buffer ring (vr_permdecal_table_ring 1, switched off and on mid-bake) gives the frame the table
+#     changed in place does, and the bound table reads back equal to the CPU's.
 set -eu
 AGENT=${1:?worker name}
 K=C:/OHWorkspace/qvr-kit
@@ -94,7 +96,27 @@ grep -q '^permdecals: 1 marks on brush models waiting' "$E" || fail "the late ma
 [ "$(grep -o '^permdecals: [0-9]* stamps kept ([0-9]* on' "$E" | grep -o '[0-9]* stamps kept ([0-9]*' | tr -d 'a-z (' | tr '\n' ' ')" = "00 11 21 " ] ||
   fail "late mark / box stamps ($(grep -o '[0-9]* stamps kept ([0-9]* on' "$E" | tr '\n' ' '))"
 [ "$(grep -o '[0-9]* decals$' "$E" | tr '\n' ' ')" = "1 decals 0 decals " ] || fail "the box's mark not live, or not gone with the change"
-if grep -qE 'Host_Error|ENGINE ERROR|CRASH' "$OUT" "$B" "$T" "$A" "$E"; then fail "engine error"; fi
+# 6. The page table's buffer ring (decalring): bursts baked over many frames (64 pages a frame) with the table changed in
+#    place (vr_permdecal_table_ring 0) and in the ring (1, switched to 0 and back while they bake): the same frame, and
+#    the bound table read back equal to the CPU's (vr_permdecal_info's "table buffer ... same"), here and in runs 1-2.
+R="$TREE/scratch/permdecal_test_ring.log"
+: > "$R"
+for MODE in 0 1; do
+  W='wait900'
+  [ "$MODE" = 1 ] && W='wait60;vr_permdecal_table_ring 0;wait60;vr_permdecal_table_ring 1;wait780'
+  S="$X;vr_permdecal_table_ring $MODE;vr_permdecal_bake_max 64;vr_decal_max 16;$P;${M2%wait900}$W"
+  S="$S;vr_permdecal_info;screenshot;wait2;vr_permdecal_table_ring 1;vr_permdecal_bake_max 1024;toggleconsole;quit"
+  bash "$K/run.sh" "$AGENT" -Script "$S" -Filter '^permdecals: (table|[0-9]+ flushes)|Host_Error|ENGINE ERROR|CRASH|exit=' >> "$R"
+done
+[ "$(grep -c '^exit=0' "$R")" = 2 ] || fail "a ring run failed"
+grep -q '^permdecals: table buffer (in place 0) same' "$R" || fail "the in-place table differs ($(grep -m1 'table buffer' "$R"))"
+grep -q '^permdecals: table buffer (ring [0-2]) same' "$R" || fail "the ring's table differs ($(grep 'table buffer' "$R" | tail -1))"
+if grep -h 'table buffer' "$OUT" "$B" "$R" | grep -qv 'same\|not checked'; then fail "a table buffer differs"; fi
+python "$TREE/Misc/quakevr/permdecal_shots.py" "$SHOTS" 2 0:1 > "$TREE/scratch/permdecal_test_ringshots.log"
+RP=$(grep '^0:1 peak' "$TREE/scratch/permdecal_test_ringshots.log" | grep -o '[0-9]*$')
+[ "$RP" -le 2 ] || fail "the ring's frame differs ($RP)"
+if grep -qE 'Host_Error|ENGINE ERROR|CRASH' "$OUT" "$B" "$T" "$A" "$E" "$R"; then fail "engine error"; fi
 printf 'permdecal PASS: %s baked past a live cap of 16, 2 on brush entities, the same after loads; budget 64: %s pages the most in a flush, %s flushes; ' "$KEPT" "$WORST" "$FLUSHES"
 printf '1024 atlas grew layers, none given up, same frame; vr_decals 0/1 frames exact; '
-printf 'a late mark on the lift baked when it shows; a box'"'"'s mark live, gone with the box\n'
+printf 'a late mark on the lift baked when it shows; a box'"'"'s mark live, gone with the box; '
+printf 'table ring = in place (frame peak %s, read back same)\n' "$RP"
