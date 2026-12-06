@@ -3136,6 +3136,27 @@ FRAMEDATA_BUFFER
 "    gl_Position = ViewProj * vec4(p, 1.0);\n"
 "}\n";
 
+// The shafts' dust (amb_shafts, amb_sunvol): a 3D hash and its value noise.
+#define AMB_NOISE_GLSL \
+"float AmbHash(vec3 p)\n" \
+"{\n" \
+"    p = fract(p * 0.1031);\n" \
+"    p += dot(p, p.zyx + 31.32);\n" \
+"    return fract((p.x + p.y) * p.z);\n" \
+"}\n" \
+"\n" \
+"float AmbNoise(vec3 p)\n" \
+"{\n" \
+"    vec3 i = floor(p);\n" \
+"    vec3 f = fract(p);\n" \
+"    f = f * f * (3.0 - 2.0 * f);\n" \
+"    float a = mix(AmbHash(i), AmbHash(i + vec3(1.0, 0.0, 0.0)), f.x);\n" \
+"    float b = mix(AmbHash(i + vec3(0.0, 1.0, 0.0)), AmbHash(i + vec3(1.0, 1.0, 0.0)), f.x);\n" \
+"    float c = mix(AmbHash(i + vec3(0.0, 0.0, 1.0)), AmbHash(i + vec3(1.0, 0.0, 1.0)), f.x);\n" \
+"    float d = mix(AmbHash(i + vec3(0.0, 1.0, 1.0)), AmbHash(i + vec3(1.0, 1.0, 1.0)), f.x);\n" \
+"    return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);\n" \
+"}\n"
+
 static const char amb_shafts_fragment_shader[] =
 FRAMEDATA_BUFFER
 "\n"
@@ -3150,24 +3171,7 @@ FRAMEDATA_BUFFER
 "layout(location = 4) in vec4 vGlow;\n"
 "layout(location = 0) out vec4 Out;\n"
 "\n"
-"float AmbHash(vec3 p)\n"
-"{\n"
-"    p = fract(p * 0.1031);\n"
-"    p += dot(p, p.zyx + 31.32);\n"
-"    return fract((p.x + p.y) * p.z);\n"
-"}\n"
-"\n"
-"float AmbNoise(vec3 p)\n"
-"{\n"
-"    vec3 i = floor(p);\n"
-"    vec3 f = fract(p);\n"
-"    f = f * f * (3.0 - 2.0 * f);\n"
-"    float a = mix(AmbHash(i), AmbHash(i + vec3(1.0, 0.0, 0.0)), f.x);\n"
-"    float b = mix(AmbHash(i + vec3(0.0, 1.0, 0.0)), AmbHash(i + vec3(1.0, 1.0, 0.0)), f.x);\n"
-"    float c = mix(AmbHash(i + vec3(0.0, 0.0, 1.0)), AmbHash(i + vec3(1.0, 0.0, 1.0)), f.x);\n"
-"    float d = mix(AmbHash(i + vec3(0.0, 1.0, 1.0)), AmbHash(i + vec3(1.0, 1.0, 1.0)), f.x);\n"
-"    return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);\n"
-"}\n"
+AMB_NOISE_GLSL
 "\n"
 "float AmbSceneDistance(vec2 p) // along the view\n"
 "{\n"
@@ -3249,24 +3253,7 @@ FRAMEDATA_BUFFER
 "layout(location = 0) in vec3 vRay;\n"
 "layout(location = 0) out vec4 Out;\n"
 "\n"
-"float SunHash(vec3 p)\n"
-"{\n"
-"    p = fract(p * 0.1031);\n"
-"    p += dot(p, p.zyx + 31.32);\n"
-"    return fract((p.x + p.y) * p.z);\n"
-"}\n"
-"\n"
-"float SunValueNoise(vec3 p) // (the shafts' AmbNoise)\n"
-"{\n"
-"    vec3 i = floor(p);\n"
-"    vec3 f = fract(p);\n"
-"    f = f * f * (3.0 - 2.0 * f);\n"
-"    float a = mix(SunHash(i), SunHash(i + vec3(1.0, 0.0, 0.0)), f.x);\n"
-"    float b = mix(SunHash(i + vec3(0.0, 1.0, 0.0)), SunHash(i + vec3(1.0, 1.0, 0.0)), f.x);\n"
-"    float c = mix(SunHash(i + vec3(0.0, 0.0, 1.0)), SunHash(i + vec3(1.0, 0.0, 1.0)), f.x);\n"
-"    float d = mix(SunHash(i + vec3(0.0, 1.0, 1.0)), SunHash(i + vec3(1.0, 1.0, 1.0)), f.x);\n"
-"    return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);\n"
-"}\n"
+AMB_NOISE_GLSL
 "\n"
 "float SunSceneDistance(vec2 p) // along the view\n"
 "{\n"
@@ -3312,7 +3299,7 @@ FRAMEDATA_BUFFER
 "        {\n"
 "            // Dust drifting through the light: 3D value noise anchored in the world, drifting down and along.\n"
 "            vec3 q = (EyePos + r * s) * (1.0 / 36.0) + drift;\n"
-"            float n = SunValueNoise(q) * 0.65 + SunValueNoise(q * 2.6 + vec3(17.0)) * 0.35;\n"
+"            float n = AmbNoise(q) * 0.65 + AmbNoise(q * 2.6 + vec3(17.0)) * 0.35;\n"
 "            l *= mix(1.0, 0.2 + 1.45 * n, Noise.x);\n"
 "        }\n"
 "        sum += l;\n"
