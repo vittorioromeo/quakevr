@@ -6320,8 +6320,9 @@ vr_body_gait_cadence|2|Tunables|Legs: Cadence|Advanced Settings > Debug > Tunabl
 vr_body_gait_duty_walk|2|Tunables|Legs: Stance Share Walking|Advanced Settings > Debug > Tunables > Legs: Stance Share Walking
 vr_body_gait_duty_run|2|Tunables|Legs: Stance Share Running|Advanced Settings > Debug > Tunables > Legs: Stance Share Running
 vr_body_gait_run_speed|2|Tunables|Legs: Run From|Advanced Settings > Debug > Tunables > Legs: Run From
-vr_body_gait_lift|2|Tunables|Legs: Swing Lift|Advanced Settings > Debug > Tunables > Legs: Swing Lift
-vr_body_gait_kick|2|Tunables|Legs: Run Heel Kick|Advanced Settings > Debug > Tunables > Legs: Run Heel Kick
+vr_body_gait_knee_walk|2|Tunables|Legs: Swing Knee Walking|Advanced Settings > Debug > Tunables > Legs: Swing Knee Walking
+vr_body_gait_knee_run|2|Tunables|Legs: Swing Knee Running|Advanced Settings > Debug > Tunables > Legs: Swing Knee Running
+vr_body_gait_hip_turn|2|Tunables|Legs: Diagonal Hip Turn|Advanced Settings > Debug > Tunables > Legs: Diagonal Hip Turn
 vr_body_gait_heel|2|Tunables|Legs: Heel Strike|Advanced Settings > Debug > Tunables > Legs: Heel Strike
 vr_body_gait_toe|2|Tunables|Legs: Toe-Off|Advanced Settings > Debug > Tunables > Legs: Toe-Off
 vr_flat_body_quake_bob|2|Tunables|Body Rides Walk Bob|Advanced Settings > Debug > Tunables > Body Rides Walk Bob

@@ -184,6 +184,9 @@ struct Gait
     float drop{0.f};       // metres of the body the hips sink running, for the planted leg's reach (eased)
     float legs{0.f};       // 1: the cycle drives the legs (walking, or finishing a step after stopping); 0 standing
     bool  stopping{false}; // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
+    float hipTurn{0.f};    // (legs3) degrees the legs' frame turns (to the left) towards a diagonal's way (eased)
+    float sideways{0.f};   // (legs3) the way across the legs' frame (0 along it .. 1 straight sideways), eased
+    float backwards{0.f};  // (legs3) ... and back along it (0 forward or sideways .. 1 straight back), eased
     float prevPhase{0.f};  // the phase the frame before (a foot's landing: its cycle wrapping)
     float slid{0.f};       // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
     float pulled{0.f};     // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
@@ -197,6 +200,7 @@ struct Gait
         float fromPitch{
             0.f}; // (legs2) its roll as it lifted off: the swing starts from it (an early lift-off: not yet the toe-off's)
         float     swingAt{0.5f}; // the cycle's share where it lifted off
+        float     fromKnee{0.f}; // (legs3) ... and its knee's bend then (degrees: the swing's bend starts from it)
         bool      planted{true};
         bool      fresh{true}; // its cycle starts from where it was drawn (walking began, or landed from the air)
         bool      seen{false}; // drawn at least once

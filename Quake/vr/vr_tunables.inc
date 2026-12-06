@@ -3891,14 +3891,15 @@ QVR_TUNABLE(vr_body_motion_look_down, "0.25") // flatfeel: the flat-screen body 
 QVR_TUNABLE(vr_body_motion_knee, "0.04") // the legs' bend through the stride: how much longer than straight they reach at a full run (a share)
 // legs: the walk and run cycle (vr_avatar_legs.cpp "The walk and run cycle"; ROUND26.md "legs")
 QVR_TUNABLE(vr_body_gait, "1") // 1 the walk and run cycle with the feet planted where they land, swung in an arc and rolled heel to toe; 0 the old cycle (the feet sliding back under the body)
-QVR_TUNABLE(vr_body_gait_reach, "0.9") // leg lengths the body travels over a planted foot at most (forwards; sideways and backwards less): longer, fewer and longer steps at speed
+QVR_TUNABLE(vr_body_gait_reach, "1.6") // leg lengths the body travels over a planted foot at most (forwards; sideways, backwards and crouched less): longer, fewer and longer steps at speed (legs3: his 1.6)
 QVR_TUNABLE(vr_body_gait_drop, "0.07") // a share of the leg the hips sink at most running, so the planted leg reaches the stance's ends with the knee bent (as a runner's)
-QVR_TUNABLE(vr_body_gait_cadence, "1") // steps a second, times a person's at the speed (more are taken when the reach needs them)
+QVR_TUNABLE(vr_body_gait_cadence, "1") // steps a second, times a person's at the speed (walking about 2, running 2.6 to 3.2: legs3; more are taken when the reach needs them)
 QVR_TUNABLE(vr_body_gait_duty_walk, "0.6") // the share of a foot's cycle it stands on the ground walking (a person's: 0.6)
 QVR_TUNABLE(vr_body_gait_duty_run, "0.32") // ... running (a person's: about 0.35 jogging, 0.22 sprinting; it falls with the speed)
 QVR_TUNABLE(vr_body_gait_run_speed, "2.2") // metres a second of the body where the walk turns into a run (blended over a third either side)
-QVR_TUNABLE(vr_body_gait_lift, "0.1") // the swinging ankle's rise walking, a share of the leg
-QVR_TUNABLE(vr_body_gait_kick, "0.35") // running: the heel's kick up behind in the swing, a share of the leg, more with the speed
+QVR_TUNABLE(vr_body_gait_knee_walk, "62") // degrees the swinging knee bends at most walking (a person's 60-65), while the foot is behind the hip
+QVR_TUNABLE(vr_body_gait_knee_run, "100") // ... running (a person's 90-110 jogging; a little more with the speed): the shin folding back under the thigh, the heel kicking up behind
+QVR_TUNABLE(vr_body_gait_hip_turn, "25") // degrees the legs turn at most towards a diagonal's way (the stride follows them); straight sideways they step square
 QVR_TUNABLE(vr_body_gait_heel, "15") // degrees the toes are up as the heel strikes walking (running a third of it: a midfoot landing)
 QVR_TUNABLE(vr_body_gait_toe, "25") // degrees the heel is up as the toes push off
 QVR_TUNABLE(vr_flat_body_quake_bob, "0") // flatbob: the drawn body rides Quake's walk bob of the view and the forward bob too (0..1; 0: posed off the eye without them, the feet planted and the hips with the gait, the camera and the hands keeping them; 1: the old ride, the hips 6.4 units up and down a step at a run)
