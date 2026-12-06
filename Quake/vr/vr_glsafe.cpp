@@ -769,7 +769,7 @@ static int worldLiteBits(void)
     {
         lite |= 2;
     }
-    if (vr_gl_mediump.value != 0.f)
+    if (vr_gl_mediump.value != 0.f || vr_gpu_mediump.value != 0.f) // (vr_gpu_mediump: a cvar, audit T1.5's A/B)
     {
         lite |= 1 << 29; // qworld: colours and light terms at medium precision (gl_shaders.c QVR_MP; the PC's mask never keeps it)
     }

@@ -11,6 +11,7 @@ namespace qvr
 extern cvar_t vr_unstick;
 extern cvar_t vr_unstick_monsters;
 extern cvar_t vr_unstick_monsters_time;
+extern cvar_t vr_ui_in_scene;
 extern cvar_t vr_upscale;
 extern cvar_t vr_upscale_sharpness;
 extern cvar_t vr_update_check;
