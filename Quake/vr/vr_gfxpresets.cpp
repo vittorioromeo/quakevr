@@ -479,13 +479,17 @@ constexpr double revertGrace  = 1.0;
 struct PickUndo
 {
     za::Vector<za::String> values; // presetRows' then standaloneRows'
-    bool                   armed{false};
-    bool                   pending{false}; // a pick's snapshot taken, not yet armed (nested picks: the outer one's)
-    double                 elapsed{0.0};
-    double                 last{0.0};
-    float                  frames[revertFrames]{};
-    int                    count{0};
-    float                  testMs{0.f};
+    // the preset records of the settings the per-map rules read (gemrev4 3: put back too, so a value the player had set
+    // before the pick is theirs again after the revert, not the preset's: presetcore::playerSet)
+    za::String renderScaleRecord;
+    za::String dynresMinRecord;
+    bool       armed{false};
+    bool       pending{false}; // a pick's snapshot taken, not yet armed (nested picks: the outer one's)
+    double     elapsed{0.0};
+    double     last{0.0};
+    float      frames[revertFrames]{};
+    int        count{0};
+    float      testMs{0.f};
 };
 PickUndo pickUndo; // seat-shared: the graphics preset's undo (the settings are the process's)
 
@@ -505,6 +509,8 @@ void snapshotPick()
     {
         pickUndo.values.pushBack(za::String{row.var->string});
     }
+    pickUndo.renderScaleRecord = za::String{vr_render_scale_preset.string};
+    pickUndo.dynresMinRecord   = za::String{vr_dynres_min_preset.string};
 }
 
 void armPick()
@@ -544,6 +550,8 @@ void revertPick(float medianMs)
     {
         presetcore::setByPreset(row.var, pickUndo.values[static_cast<za::SizeT>(i++)].cStr());
     }
+    Cvar_SetQuick(&vr_render_scale_preset, pickUndo.renderScaleRecord.cStr());
+    Cvar_SetQuick(&vr_dynres_min_preset, pickUndo.dynresMinRecord.cStr());
     Con_Printf("graphics preset: put back as before the pick: frames took %.0f ms (under %g fps, vr_preset_revert_fps)\n",
                static_cast<double>(medianMs),
                static_cast<double>(vr_preset_revert_fps.value));

@@ -29239,6 +29239,21 @@ back to corpses only." Fallen back: a living ragdoll's gun behaves exactly as on
   Strips (test 281 by the wall, modes 0/1/2 stacked): scratch/cg6_strips_m0_m1_m2.png; too far to judge the gun, the
   numbers above are the proof. No slope scene. BACKLOG section 6 has the goal-A entry.
 
+## gemrev4_render: Gemini review (ec905bae8) of the direct eye images, presets, sun volume, binds verified (branch agent/gemrev4_render, 2026-12-07)
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| high 1.2 direct images aliased on a refused foveated depth | CONFIRMED | Only with the experimental vr_xr_eye_array_depth_fov on (the Quest driver refuses it): eye 0's `directImage` set the refusal bit, eye 1's call then got a new answer (0), deleted every target and remade slot 0 for eye 1: left == right, the single pass's per-eye passes drew eye 0 into eye 1's layer that frame. `directDepthFoveation` now answers once a frame and image (DirectDepthFovFrame): the refusal takes effect next frame, as its console line says; VR_RenderView also runs single-pass only when `left->eye == 0` | fbc3fd280 |
+| medium 3 preset revert loses the player's ownership | CONFIRMED | `revertPick` restored the values through setByPreset, so vr_render_scale_preset / vr_dynres_min_preset then held the player's own values and the per-map rules overrode them (the hub lowered a player's 0.7 floor to 0.55). PickUndo now snapshots both records and puts them back after the values. questdefaults_test run 2c (17 checks, was 15) | ed0a19d1a |
+| perf 4.1 directDepthFoveation per-frame scans | CONFIRMED | the extension string was scanned up to 4 times a frame (single pass's two eyes and the per-eye loop's) with a bind + glGetTexParameteriv each: `hasQcomFoveated()` looks it up once (also for the bits probe and the per-image log), the bits read once a frame (the 1.2 cache). Clearly free; not timed (Quest only) | fbc3fd280 |
+| perf 4.3 sunvol::draw late early-out | CONFIRMED | the empty lit box returned after bindTexture, the program, the distances bind and 6 uniforms: the check is now with the first early-out (the caller only counts a true return; nothing relied on the binds) | 784860954 |
+| cleanup vr_humlook TMP include | CONFIRMED | `#include "vr_tracy.h" // TMP` unused (no tracy macro in the file): gone | 1398986c9 |
+| cleanup resetKeyboardBinds empty list | CONFIRMED | an empty list cleared nothing but still read default.cfg: returns first | 1398986c9 |
+
+Tests: questdefaults_test 17/0 (run 2c: the revert line, then the hub keeps 0.7), questcrash_preset_test, vr_amb_shafts_test,
+flatpad_test 4/0 (vr_bindsetup_test), flatkeybind_test 31/0, stereo_single_es_test 16/0 (vr_multiview_check 108/0). questcrash_preset 23/0;
+vr_amb_shafts_test e1m4 34/0, e1m5 33/1 (the known motes-cubes check, on next too: ROUND26 gemrev2_amb). The direct-image path itself
+runs only on the Quest (no PC test reaches `directImage` with layered images): 1.2 is by reading.
 ## gemrev4_legs: Gemini review 4, the legs' items (branch agent/gemrev4_legs, 2026-12-07)
 
 Review C:/OHWorkspace/qvr-kit/scratch/fb1127n/gemini_review_ec905bae8.md, the gait and floorRise items (vr_avatar_legs.cpp,
