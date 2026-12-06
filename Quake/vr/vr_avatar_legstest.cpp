@@ -204,6 +204,17 @@ struct Acc
     float pelvisLo{999.f}, pelvisHi{-999.f}; // the pelvis over the floor
     float trunkTipHi{-999.f};                // (legs5) the trunk tipped forward, degrees at the most
     int   flight{0};                         // frames neither foot planted
+    // (gaitfix) Frame-to-frame smoothness: body-relative ankle displacement, velocity-jump (accel), vertical jump, knee angle jump.
+    glm::vec3 prevRel[2]{};
+    glm::vec3 prevRelVel[2]{};
+    float     prevAnkleZ[2]{0.f, 0.f};
+    float     prevKnee[2]{0.f, 0.f};
+    bool      haveSmooth[2]{false, false};
+    bool      haveSmoothVel[2]{false, false};
+    float     ankleStepHi{0.f};  // max single-frame body-relative ankle displacement (m)
+    float     ankleAccelHi{0.f}; // max single-frame body-relative ankle velocity jump (m/frame^2)
+    float     ankleZJumpHi{0.f}; // max single-frame ankle height jump over floor (m)
+    float     kneeJumpHi{0.f};   // max single-frame knee angle jump (deg)
 };
 
 struct LegsTest
@@ -369,6 +380,28 @@ void sample(const Body& b, float dt)
         a.wasPlanted[side] = q >= 0.f;
         a.havePrev[side]   = true;
         a.prev[side]       = at;
+        {
+            // (gaitfix) Frame-to-frame ankle & knee smoothness in body-relative metres.
+            const glm::vec3 rel    = (ankle - b.bones[Pelvis].pos) / k;
+            const float     ankleZ = (ankle.z - b.footFloorZ) / k;
+            if (a.haveSmooth[side])
+            {
+                const glm::vec3 dv = rel - a.prevRel[side];
+                a.ankleStepHi      = za::max(a.ankleStepHi, glm::length(dv));
+                a.ankleZJumpHi     = za::max(a.ankleZJumpHi, za::abs(ankleZ - a.prevAnkleZ[side]));
+                a.kneeJumpHi       = za::max(a.kneeJumpHi, za::abs(knee - a.prevKnee[side]));
+                if (a.haveSmoothVel[side])
+                {
+                    a.ankleAccelHi = za::max(a.ankleAccelHi, glm::length(dv - a.prevRelVel[side]));
+                }
+                a.prevRelVel[side]    = dv;
+                a.haveSmoothVel[side] = true;
+            }
+            a.prevRel[side]    = rel;
+            a.prevAnkleZ[side] = ankleZ;
+            a.prevKnee[side]   = knee;
+            a.haveSmooth[side] = true;
+        }
         {
             // (legs3) A person's joints: the knee's bend and its way (from the hip-to-ankle line towards the leg's
             // front: between the body's and the foot's, as solveLeg's kneeDir), the thigh's flexion and abduction.
@@ -536,6 +569,12 @@ void reportJoints(const char* name, bool straight, bool crouch, bool running)
         100.f * flight,
         2.f * gait.rate,
         gait.contact);
+    Con_Printf("legs: %s: smoothness: max ankle step %.3f m/f, accel %.3f m/f^2, vertical jump %.3f m/f, knee jump %.1f deg/f\n",
+               name,
+               a.ankleStepHi,
+               a.ankleAccelHi,
+               a.ankleZJumpHi,
+               a.kneeJumpHi);
     if (a.n == 0)
     {
         return;
@@ -578,6 +617,15 @@ void reportJoints(const char* name, bool straight, bool crouch, bool running)
     if (running)
     {
         ltCheck(bounce <= 0.08f, "%s: the hips' bounce small (%.3f m, at most 0.08)", name, bounce);
+    }
+    if (!lt.slopes)
+    {
+        // (gaitfix) Smoothness: no vertical ankle cliffs/teleports or knee angle snaps on flat ground.
+        ltCheck(a.ankleZJumpHi <= 0.085f,
+                "%s: smooth vertical ankle motion (max %.3f m/frame, at most 0.085)",
+                name,
+                a.ankleZJumpHi);
+        ltCheck(a.kneeJumpHi <= 28.f, "%s: smooth knee angle motion (max %.1f deg/frame, at most 28)", name, a.kneeJumpHi);
     }
 }
 
@@ -908,14 +956,19 @@ void frame(const Body& b)
             {
                 Con_Printf(
                     "legs: stop: standing after %d frames, the planted ankles slid %.3f m (walk %.2f, cycle %.0f, "
-                    "planted %d %d, duty %.2f)\n",
+                    "planted %d %d, duty %.2f); smoothness: max ankle step %.3f m/f, accel %.3f m/f^2, vertical jump "
+                    "%.3f m/f, knee jump %.1f deg/f\n",
                     lt.frames,
                     lt.a.allSlide,
                     gait.amount,
                     gait.legs,
                     gait.feet[0].planted ? 1 : 0,
                     gait.feet[1].planted ? 1 : 0,
-                    gait.duty);
+                    gait.duty,
+                    lt.a.ankleStepHi,
+                    lt.a.ankleAccelHi,
+                    lt.a.ankleZJumpHi,
+                    lt.a.kneeJumpHi);
                 ltCheck(lt.old || (lt.frames > 0 && lt.frames < 150),
                         "stop: the swinging foot finishes its step, then both stand (%d frames)",
                         lt.frames);
@@ -935,6 +988,11 @@ void frame(const Body& b)
                         a.stopToeOffs,
                         a.stopLandings,
                         steps);
+                ltCheck(lt.old || (a.ankleZJumpHi <= 0.085f && a.kneeJumpHi <= 35.f),
+                        "stop (%s): smooth stop transition (vertical jump %.3f m/f <= 0.085, knee jump %.1f deg/f <= 35)",
+                        name,
+                        a.ankleZJumpHi,
+                        a.kneeJumpHi);
                 if (lt.stops && lt.stopCase + 1 < stopCaseCount)
                 {
                     lt.stopCase++;
@@ -1024,7 +1082,7 @@ void frame(const Body& b)
                            lt.shotView == 1 ? "side" : "front",
                            lt.shotsTaken,
                            dirCases[lt.dirCase].name);
-                Cbuf_AddText("screenshot\n");
+                Cbuf_InsertText("screenshot\n");
                 lt.shotsTaken++;
             }
             lt.shotFrame++;

@@ -30087,3 +30087,16 @@ pattern above for each per-entity cache):
   thread takes at most the GL share (1.7-3.7) less recording and ~200 glGets a frame, over ~4,170 GL call sites.
 - Recommendation: A, after qeyeprof's E1 (decal table ring) and E3 (parallel alias prep); A's stages S0 (choke-point
   audit back) and S1 (`vr_server_thread 2`, the threaded order on one thread: the +1 frame world latency to try first).
+
+
+### gaitfix (procedural leg gait smoothness & realism, `vr_body_gait 1`)
+- Fixed six root causes behind the unnatural/jittery movement in `vr_avatar_legs.cpp` & `vr_avatar_motion.cpp`:
+  1. Replaced the backwards-tangent cubic Hermite swing (`tangent = -dir2 * pace`, which shot feet backwards past toe-off and whipped forward mid-swing) with a monotonic $C^2$-smooth quintic minimum-jerk S-curve (`s^3(10 - 15s + 6s^2)`).
+  2. Replaced the `sqrt(reachD^2 - along^2)` vertical-cliff knee-bend height formula with a $C^2$-continuous asymmetric piecewise-quintic foot-clearance arc scaled by `vr_body_gait_knee_walk` / `vr_body_gait_knee_run` (early-mid rear-kick peak running, low natural arch walking, time-reversed backwards, low crouched).
+  3. Tuned `vr_body_gait_reach` default `1.6 -> 1.1` (with independent physical sideways/backwards/crouched caps, banking-lean reach divisor, and banking-lean hip drop), and replaced the noisy 5-way mid-stance early lift-off with deterministic `u >= d` toe-off (plus a vertical-only reach guard for stairs/ramps) and smooth velocity-continuous ground-follow.
+  4. Smoothed `gait.dir` (by yaw angle so 180° reversals never stall), `gait.speed`, and relative swing `landZ` (`floorRise(home + landRel)`), eliminating mid-air vertical teleports on stairs/ramps and WASD jitter.
+  5. Unified swing endpoint and stance start via `computeLandingBase` so touchdown matches to sub-mm, and reset `gait.feet[0..1].seen` on teleport in `updateStance`.
+  6. Added `gait.legsBlend` (`0..1` smooth fade) for seamless start/stop/jump transitions across foot height, pitch, `hipTurn`, `keepThighSpread`, and `leanTrunk` bob phase.
+- Added frame-to-frame ankle displacement, acceleration, vertical-jump, and knee-angle-jump smoothness metrics & assertions to `vr_avatar_legstest.cpp` (and fixed `vr_legs_test shots` to use `Cbuf_InsertText("screenshot\n")`).
+- Smoothness BEFORE -> AFTER (vertical jump m/f | knee jump deg/f): `run` 0.073 -> 0.051 | 17.1 -> 22.7, `strafe` 0.090 -> 0.037 | 17.2 -> 20.4, `circle` 0.164 -> 0.050 | 19.0 -> 25.6, `stop` 0.092 -> 0.041 | 29.4 -> 15.4, `stairs` 0.431 -> 0.204, `ramp` 0.403 -> 0.059 | 53.7 -> 33.8.
+- Verdicts: `vr_legs_test` (VR) 62/0, `vr_legs_test` (flat) 62/0, `vr_legs_test dirs` (flat, 14 cases incl. crouch) 166/0, `vr_legs_test slopes` 14/0, `vr_legs_test stops` 24/0, `vr_bodylean_test` 16/0, `vr_flattpbody_test` 33/0, `vr_flatfeel_test` 6/0. Visual filmstrips verified in `scratch/gaitfix_walk_run.png` and `scratch/gaitfix_strafe_back.png`.
