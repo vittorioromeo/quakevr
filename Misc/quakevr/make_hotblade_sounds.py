@@ -5,7 +5,7 @@
 #   quakevr/sound/vr/blade_sizzle.wav  iron heating in a flame: a soft frying crackle (sparse sharp pops over a thin
 #                                      high hiss), 0.5 s, played twice a second while the blade is in the flame
 #   quakevr/sound/vr/blade_hot.wav     the blade turning red-hot: a short whoosh of the flame taking it and a bright
-#                                      metallic ring (inharmonic partials, a slow beat) dying away, 1.1 s
+#                                      metallic ring (inharmonic partials, a slow beat) dying away, 1.17 s (a semitone down)
 #   quakevr/sound/vr/blade_quench.wav  a red-hot blade dipped in water: a violent bubbling burst, then a long steam hiss
 #                                      falling in pitch and loudness, 1.4 s
 #
@@ -20,6 +20,8 @@ import random
 import struct
 import sys
 import wave
+
+from make_sounds import lowered
 
 RATE = 22050
 SEED = 4242
@@ -133,7 +135,7 @@ def make_hot(rng):
     crackle = pops(rng, n, 25.0)
     cenv = envelope(n, 0.01, 0.35)
     x = [0.8 * w * we + 0.55 * r + 0.25 * c * ce for w, we, r, c, ce in zip(whoosh, wenv, ring, crackle, cenv)]
-    return finish(x, 0.7)
+    return lowered(finish(x, 0.7))  # a semitone down (too high, his ear 2026-12-06): 1.17 s
 
 
 def make_quench(rng):
