@@ -66,4 +66,7 @@ void onDamage(int armor, int blood);
 // vr_flat_visor_report, vr_flat_visor_fx.
 void init();
 
+// Its programs (the layer, the glass's blur) made now (gfx::precompilePrograms, at start-up): not at the first flat frame.
+void precompilePrograms();
+
 } // namespace qvr::visor

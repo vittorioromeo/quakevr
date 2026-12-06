@@ -19,6 +19,8 @@ Multiplayer: another player (or a bot) running circles and strafing in front of 
 Play an AD scene then an id1 scene: the shoulder joins still drawn (vr_model_slot_test) {tags:vr}
 Flat-screen or VR: run and slide along the floor: no footstep sounds while sliding, only the slide's scrape; footsteps come back once you run again. {tags:flatscreen,vr} {test:flat_slide_back}
 Flat-screen: walk and run forward looking straight down at your feet: the view barely bobs towards the feet and back, and the hips no longer wobble from side to side; looking level the bob is as before. {tags:flatscreen} {test:flat_tp_body}
+Flat-screen or VR: start the game and play the first map for a minute (walk, fire a few guns, open the visor's panels): no stall at the first frames, and Debug > Profiling > Programs Made in Play lists none "in play". {tags:flatscreen,vr} {test:hub_start}
+Flat-screen or VR: Debug > Profiling > Integrated GPU Check says "0 failed" in the console, and your graphics settings are the same after it as before. {tags:flatscreen,vr} {test:hub_start}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
