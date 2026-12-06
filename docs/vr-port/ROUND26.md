@@ -29631,3 +29631,44 @@ AD 0.43 ms.
 - T2.6 probe (eye 2 reuses eye 1's world cull): hub -1.0 ms GPU (13.0 -> 12.0), e1m1/AD noise: proposal G1 (cull once
   with the union frustum).
 - T2.7 (on-chip 2x MSAA): the multiview MS attachment with the depth array was incomplete (0x8D56): not measured.
+
+## warmload: a load's times leave out the app's pauses (Android: the headset asleep) (branch agent/warmload, 2026-12-07)
+
+questcheck saw a warm e1m1 load on the Quest 3 spend 4.2 s in vr_startup_times' "first frame drawn", against 0.7 s for
+a cold one (deepquest.md Q4). The cause is the test rig, not the caches. An unworn headset goes to sleep 0.6-3 s after
+the launch: the runtime stops the session and SDL's Android pause blocks the main thread in its event poll until the
+app resumes. The harness's next KEYCODE_WAKEUP comes 8 s after the launch, so READY returned 6.1-6.7 s after the
+OpenXR start in all 13 of questcheck's launches. A cold load was still working then and barely waited; a warm load
+finished about 2 s earlier and waited out the rest (in its signon frame's poll, so the wait landed in "first frame
+drawn"; once, in another stage). With the headset worn there is no pause.
+- The fix (same game, honest numbers): IN_SendKeyEvents times each SDL poll (`VR_AppPoll`). The longest poll between
+  SDL_APP_DIDENTERBACKGROUND and ..DIDENTERFOREGROUND is the pause ("VR: the app was paused N ms" in the console). The
+  stage it ended in leaves it out, and it shows on its own line under that stage ("(the app paused in it, not
+  counted)"). The totals, the "load N" line and the benchmark JSON's load time leave it out and say how much
+  ("; the app paused N ms more, not counted"). A failed load hands its pauses to the start-up.
+- Test aids (Debug > Startup): "Simulate App Pause" (`vr_debug_app_pause [ms]`, default 2000: the next poll waits as if
+  paused) and `vr_startup_times_check` (arms a check of the next map load at its end: the lines add up to the wall
+  time, the pause lines equal its total, the load's time leaves the pause out, no line negative, an armed pause shows).
+  Run: `run.sh <tree> -Script "vr_startup_times_check;map e1m1;vr_debug_app_pause 1500" -QuitOn "vr_startup_times_check: \d+ passed"`: 5/0.
+- PC (release, run.sh, 3 cold / 3 warm interleaved, medians; cold = a new empty vr_cache_dir): no warm penalty.
+  e1m1 first frame drawn 33 cold / 30 warm ms, load 2136 / 1622 ms; hub (vrstart) 130 / 79 ms, load 9187 / 2555 ms.
+- Quest 3 (release APK of e382562740, posed and unworn, the same 8 s wake-ups; 3 cold / 3 warm launches of each map
+  interleaved, medians, ms):
+
+  | map | kind | load (pause left out) | the pause | wall (command to first frame) | first frame drawn |
+  |---|---|---|---|---|---|
+  | e1m1 | cold | 6539 | 864 | 7337 | 157 |
+  | e1m1 | warm | **4398** | 3246 | 7595 | 517 |
+  | hub | cold | 122876 | 16 | 122891 | 138 |
+  | hub | warm | **6364** | 1206 | 7675 | 584 |
+
+  With the pause apart a warm load is shorter than a cold one: e1m1 -2.1 s, the hub -116 s. The wall time stays the
+  same (~7.5 s) because the harness's wake-up decides it. Left over: when the wake-up lands in the first frame, that
+  frame still takes 0.4-0.5 s after the resume (READY, the session's restart, its first frames: logcat 35.925 resume,
+  35.930 READY, 36.443 first frame shown), against 0.14 s otherwise. That is the headset waking, not the load; it is
+  not counted as pause.
+- The hub's cold load here (an empty vr_cache_dir; the headset's shipped cache is his older install's, 0 read) took
+  123 s: "baseline, serverinfo, VR after load" 51.7 s and the model light grid 62 s (47.7 MB written).
+- Files: Quake/in_sdl.c, Quake/vr/vr_startup.cpp, vr_api_runtime.h, vr_menu_debug.inc.
+- Side note (not fixed): the map-load panel's summary printed "the longest gap 77235.97 s (ending in "VR backend
+  start")": its gap's start time is 0 before the first panel frame.
