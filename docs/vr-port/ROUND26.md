@@ -28722,3 +28722,34 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
 - **Look:** start's teleporter views A vs B alike with portals or shadows off; with both on, the gate's view is
   sometimes lit without its shadows for its first moments in A and B alike (timing).
 - **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.
+
+## corpsegun (fifth worker): the gun's mass only where it needs it (branch agent/corpsegun, 2026-12-07, NOT DONE)
+
+Continues the four "corpsegun" sections above. The coordinator's call: the gun weighs only when it needs to.
+- **Mass policy (vr_box3d_gunbody.cpp easeGunMass, gunComing, gunLevelSeparation; new `vr_knockdown_gun_heavy`,
+  default 1, 0 = always, the third worker's):** on a corpse always; on a living ragdoll at once when a contact point
+  with the level is 0.5 units deep ("pressed", held while it still touches the level and 0.1 s after), or when its box
+  would reach the level within 0.1 s at its fastest corner's speed (at least 1 unit: a fall's impact). Otherwise
+  weightless (next's behaviour for aims and tugs). Off eased over 0.04 s. `vr_knockdown_debug 3` prints "mass x".
+  Tried first and dropped: mass while near the level (2 units or 0.1 s ahead: a downed grunt aiming along the floor had
+  it ~50% of frames, 264 4 fails) and while touching (264 2 fails). Mass at the press alone wasn't enough: the impact
+  dipped 3 units, and a grunt lying on its gun pushed it 7-9 units in at full mass (the light gun pinched between the
+  torso and the floor: 6 of its 7 contacts were its own body's).
+- **Pressed, its own body yields (vr_box3d_contacts.cpp selfTouches, gunPressed):** the body's contacts on the gun are
+  off while it is pressed into the level; the body settles on the gun instead of the gun going into the floor.
+- **Test 280 measures the depth held 3 frames** (the least of three frames, tolerance 1.5 units) plus a one-frame cap
+  of 4 units: an arm swinging the gun at the floor at ~200 units/s dips it 2.5 units for one frame, pushed out in 1-2.
+  Decision (his to revisit): a single frame's dip isn't the reported sink; the sustained depth is. Alone: 6/1 (depths
+  0.75 / 0.50 / 0.00 held, 2.50 / 1.25 / 0.25 in one frame); case 6 fails: the gun let go of on the torso slides 6 units
+  off before the grip (it failed with `vr_knockdown_gun_heavy 0` too on this merge: not the mass policy).
+- **Same-way runs (254 cases, batched as run_baseline does), branch f4caa6635 against the fourth worker's origin/next
+  run (2139a1ef9; not rerun on the current next, budget):** 241 the same. ragdoll_stagger and ragdoll_climb now pass
+  (were failing). Still branch-only: agrunt 21, 92, 238, 248, 264 (batched: ragspring's enforcer and knight cases,
+  tugsway "no lean"), and 19, 74, 209 (timeout); 280 batched 2/4. 264 passes alone (9/0), so the batched failures
+  follow the game's earlier cases (ragdolls and guns left by them), not only the gun's mass: the guns now meet the
+  level at all (they didn't on next), which a weightless gun resting on the floor also feels (friction on aims).
+- **Next:** run the batch with `vr_knockdown_gun_weight 0` and with `vr_knockdown_gun_collide`'s level part off to
+  split mass from level contact; then either retune ragspring/tugsway's tolerances with the author or keep a living
+  ragdoll's gun off the level except while pressed. Files: vr_box3d_gunbody.cpp, vr_box3d_contacts.cpp,
+  vr_box3d_internal.hpp, vr_cvars.inc, cvars/vr_cvars_knockdown.hpp, game/vr_corpsegun_test.cpp. Logs:
+  scratch/cg5_suite_branch/, scratch/cg5_280.txt.
