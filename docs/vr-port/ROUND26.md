@@ -29254,3 +29254,21 @@ Tests: questdefaults_test 17/0 (run 2c: the revert line, then the hub keeps 0.7)
 flatpad_test 4/0 (vr_bindsetup_test), flatkeybind_test 31/0, stereo_single_es_test 16/0 (vr_multiview_check 108/0). questcrash_preset 23/0;
 vr_amb_shafts_test e1m4 34/0, e1m5 33/1 (the known motes-cubes check, on next too: ROUND26 gemrev2_amb). The direct-image path itself
 runs only on the Quest (no PC test reaches `directImage` with layered images): 1.2 is by reading.
+## gemrev4_disk: Gemini's review of b730c8cb6..ec905bae8, the disk packs, grass pieces and jobs items (branch agent/gemrev4_disk, 2026-12-07)
+
+| id | verdict | what | commit |
+| --- | --- | --- | --- |
+| 1.1 | CONFIRMED | segment names were stamped with `Sys_DoubleTime()` (uptime: restarts at boot), so a segment written after a reboot sorted before older ones and lost to their stale records; `rand()` named them from pool workers. Now the wall clock's microseconds (`za::Clock::nowUnixNanoseconds`), kept above the folder's newest stamp (`Store::lastStamp`, read at openStore: a clock set back or two in one microsecond) and above 2001; the suffix hashes the batch's address and the uptime (no rand()). An older build's names (stamp below 2001) sort first, among themselves by file write time (their true age across boots): no migration needed | 105d7a185 |
+| low ftell | CONFIRMED | `Sys_ftell` -1 was cast to U64 (bounds passed, a corrupt count resized the index huge); `indexFits(end, count)` refuses end < 0 | 105d7a185 |
+| low order | CONFIRMED | readStore scanned pending and the batches oldest first, reap appended out-of-order completions; now newest first in both, reap takes batches only in order (up to the first unfinished one), and a segment's records sort a key's later record first (`Record::order`: a key written twice in one batch) | 105d7a185 |
+| 4.2 | PARTLY | merge's O(N^2) `seen` scan is a hash set now (below). Merge under the lock stays: it runs once at a session's first read past 8 segments, and every reader of that product needs its result. Hashing a record under the lock stays: the read itself (shared FILE*) must be under it, the hash costs about as much as the read, and moving it out means re-locking to mark it bad | 105d7a185 |
+| cleanup seen | CONFIRMED | merge's dedup: `ankerl::unordered_dense::set` on the exact (key, magic), no 64-bit hash collisions | 105d7a185 |
+| 4.4 | CONFIRMED | growChunksInPieces counted only the split faces' work, so a batch of many small faces ran on the caller; every growing face's work counts now (the pieces and their order unchanged: same bytes) | b96fc7f70 |
+| 4.7 | PARTLY | the caller's per-chunk clock read also feeds the stall report for unsited loops (the review missed that); it is skipped only when neither a site nor an open stall check needs it (a helper has run, or the stall was reported) | c57b38bc1 |
+
+- vr_files: `setLastWriteTime(path, stamp)` (the test's older-build segments).
+- Tests: vr_disk_pack_test 25/0 (was 16; +9: Sys_ftell's -1, a key twice in pending, in two batches, written, in one
+  segment; an older build's after-a-boot segment read first by write time; ours after it; a clock set back);
+  program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
+  grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
+- Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
