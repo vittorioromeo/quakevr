@@ -14,7 +14,9 @@
 // a limb (ragdollReach).
 // The grips: the player kneeling beside the aim, his box clear of the limbs (a standing one's hand stops 50 units from
 // his torso, short of the floor), the hand over the aim, then down onto it at a hand's speed (kDescend), the grip
-// closed once the hand's point is on the aim. The aims as a player's hand comes down from above (corpsegun8: with
+// closed once the hand's point is on the aim, or on the way down once it meets what it reaches for (corpsegun9: a limb
+// in the hand's reach, the fist on the gun or the loose gun against the hand), as a player closes his hand on what he
+// touches. A gun's aim puts the fist's lowest sphere kPressIn into it; a fist come to rest off it is pressed on. The aims as a player's hand comes down from above (corpsegun8: with
 // vr_knockdown_gun_level 1 the dead forearm lies on its gun on the floor): on a gun, the highest point of it no limb
 // lies over (GunFromAbove), found again before the reach; on a limb, its top (LimbFromAbove). The corpse's grunt numbered
 // below its guns (HoldFreeEdicts: its touch is asked first, as with an older corpse in play). The game's draws differ
@@ -355,6 +357,13 @@ bool LimbFromAbove (Ent g, int gun, bool loose, float need, float x, float y, gl
 // The highest point on gun `gun`'s drawn surface (within kOnSurface) within `search` units (across) of its handle that a
 // hand coming down from above reaches before a limb: no point of its column over it in a limb (DeepInLimb: the dead
 // forearm lying on the gun). A dead hand's gun (`loose` false): also in its box (its touch's). False: none exposed.
+struct GunColumns
+{
+	int blocked; // GunFromAbove's columns with a limb over the gun
+	int exposed; // ... and with the gun's surface reached
+};
+GunColumns gunColumns;
+
 bool GunFromAbove (Ent g, int gun, bool loose, float search, glm::vec3& at)
 {
 	const int num = NUM_FOR_EDICT (g.ed ());
@@ -374,13 +383,17 @@ bool GunFromAbove (Ent g, int gun, bool loose, float search, glm::vec3& at)
 			{
 				const glm::vec3 p (handle.x + x, handle.y + y, z);
 				if (qvr::box3d::ragdollReach (num, p) && DeepInLimb (num, p))
+				{
+					gunColumns.blocked++;
 					break; // (a limb over the gun here)
+				}
 				const float box = qvr::box3d::weaponGap (gun, p);
 				if (box < 0.0f || box > kOnSurface)
 					continue;
 				const float gap = qvr::box3d::weaponSurfaceGap (gun, p);
 				if (gap >= 0.0f && gap <= kOnSurface && (loose || box == 0.0f))
 				{
+					gunColumns.exposed++;
 					// (on down to the surface itself: the nearest to it within kOnSurface more)
 					glm::vec3 q = p;
 					float least = gap;
@@ -465,6 +478,7 @@ float FistGap (Ent p, int gun)
 bool GunAim (Ent p, Ent g, int gun, bool loose, glm::vec3& at)
 {
 	glm::vec3 on;
+	gunColumns = {};
 	// (a dead hand's gun: by its handle first, in its box; else (corpsegun9: with vr_knockdown_gun_level 1 the dead hand
 	// and forearm lie over the handle) its exposed part farther along it, where a player takes hold of it: its take is
 	// its fist on its drawn surface, not its box)
@@ -863,12 +877,16 @@ void VR_AGCG_Frame ()
 				if (s.z - s.w < low.z - low.w)
 					low = s;
 			const glm::vec3 d = glm::vec3 (low.x, low.y, low.z - low.w) - cg.onGunAt;
-			Con_Printf ("corpsegrip: grip %d: the fist's bottom %.1f %.1f %.1f u off its point on the gun (%.1f u from its surface)\n",
+			Con_Printf ("corpsegrip: grip %d: the fist's bottom %.1f %.1f %.1f u off its point on the gun (%.1f u from its surface; columns %d exposed, %d under a limb; gun z %.1f-%.1f)\n",
 			            step,
 			            d.x,
 			            d.y,
 			            d.z,
-			            qvr::box3d::weaponSurfaceGap (cg.gun, cg.onGunAt));
+			            qvr::box3d::weaponSurfaceGap (cg.gun, cg.onGunAt),
+			            gunColumns.exposed,
+			            gunColumns.blocked,
+			            gunEd->v.absmin[2],
+			            gunEd->v.absmax[2]);
 		}
 		{
 			// (short: the console wraps a line at its width, and a test filter sees the first part only)
