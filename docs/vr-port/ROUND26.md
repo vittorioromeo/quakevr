@@ -28326,6 +28326,28 @@ sternum, so the elbows go out to the sides more (the rope's vr_rope_elbow_wide),
 - Armed monsters' arms (vr_agarms.cpp) not touched. Files: Quake/vr/vr_avatar.cpp, vr_tunables.inc (+ the generated
   tunables headers: three constants renumber the rest), vr_tunables_rows.inc, vr_cvars.inc (+ cvars/vr_cvars_body.hpp),
   vr_menu_rows.inc, vr_menu_debug.inc.
+## deeppc: PC profiling, fly-throughs, two hitch fixes (branch agent/deeppc, 2026-12-06)
+
+- **Full report:** `C:/OHWorkspace/qvr-kit/review/perf_1207/deeppc.md` (the table, the hitches with their zones, the
+  proposals P1-P5, what to measure on the Quest).
+- **Fly-throughs:** `Misc/quakevr/bench/fly_routes.py <basedir> <map[@game]>... --out fly_routes.json` floods each
+  map's free space from the start and strings a route through it (brush-entity centres and pickups as waypoints,
+  trigger volumes kept clear, jumps written as `[x, y, z, 1]`); `fly_routes.json` holds 37 maps. qvrbench:
+  `fly_<map>` / `fly_<map>_flat` (groups fly, flyflat; god mode, ~3000 frames at 7 u/frame) and `timedemo_demo1..3`
+  (group timedemo).
+- **Found:** the PC is far from bound in play (fly-throughs 1.4-3 ms a frame CPU and GPU, AD maps ~4.5); what is left
+  are one-off hitches, mostly the first frames after a load.
+- **Fixed, heat haze in a teleporter view** (vr_haze.cpp sceneFormat): one cached texture per eye made a teleporter
+  view with hot air ask GL (`glGetTexLevelParameteriv`) its format every view, and NVIDIA's threaded driver made the
+  app thread wait. A 12-entry cache (texture, samples, size, framebuffer serial). fly_e1m6 worst 714/885 -> 19/104 ms.
+- **Fixed, the first frame after a load:** the World and Ammo surfaces' font atlases were built by the first frame's
+  text3d draws (30 ms); prewarm step `world fonts` (fontstyle::prepareWorld) makes them in the load. First frame
+  89-94 -> 58-64 ms. Tracy scopes `font atlas made`, `text3d draws`, `text3d screen quads`.
+- **Tests:** vr_fontstyle_test (vrtutorial) 98/0, vr_fontstyle_live_test (vrcalibration, its documented map; on
+  vrtutorial it finds no board) 24/0, haze_preset_test 8/0.
+- **Open (his call, in the report):** the rest of the first frame (portal targets 12-14 ms, alias instances' lazy work
+  10-14, an unzoned ~13 ms tail, the second frame's portal shadow maps ~15) into the prewarm; combat_48's main thread
+  waiting 0.8 ms a frame on the pool; AD maps' box3d new bodies; nav job waits to check on the Quest.
 ## deepquest: the Quest 3 flown through the campaign, posed as worn; questprof's GPU numbers were the unworn view (branch agent/deepquest, 2026-12-07)
 
 Full report: qvr-kit/review/perf_1207/deepquest.md. Measurement APK of origin/next 9ee3bcea2 (release key, ThinLTO, tests
