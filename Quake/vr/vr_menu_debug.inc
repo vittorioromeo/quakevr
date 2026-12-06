@@ -1336,6 +1336,10 @@ za::Vector<Item> pageDebugProfiling()
                   "mix: the same samples) instead of making the frame wait for the mix (4-11 ms on the Quest in a gore "
                   "burst: the gore's sounds and the gadget's chime came just after the mix began). Off: every start "
                   "waits, as before. Sound Mix Stats counts those queued."),
+        toggle("Loaded Sounds' Precaches Don't Wait", snd_precachenowait)
+            .help("snd_precachenowait: a precache of a sound already loaded (a monster spawned mid-game, the VR "
+                  "effects' own sounds) only looks it up instead of making the frame wait for the pool's mix (4-8 ms "
+                  "on the Quest in a fight). Off: every precache waits, as before. Sound Mix Stats counts them."),
         slider("New Spatial Voices a Paint", vr_snd_voice_starts, 0.f, 64.f, 1.f, "%.0f")
             .help("vr_snd_voice_starts: at most this many new spatial voices start in one paint (a frame's mix); a burst "
                   "over it (a crowd waking) starts over the next paints, none held more than two. 0: all at once."),

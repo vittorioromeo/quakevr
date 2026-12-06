@@ -137,6 +137,7 @@ extern "C"
     double VR_SndBenchNow(void);        // vr_snd_bench (vr_audiobench.cpp): the time, 0 when no bench is recording
     int VR_SndJobPost(void (*fn)(void*)); // S_MixKick: fn on the game's thread pool (one at a time); 0 without a pool (not posted)
     void VR_SndJobWait(void);             // S_MixJoin: the posted fn done (run here if no worker has started it)
+    void VR_SndPrecacheStress(int playing); // S_MixKick: a mix just posted (vr_snd_precache_test, vr_audio_cmds.cpp)
     void VR_SndMixRace(
         const char* file,
         int         line); // S_MixCheckAt (development builds): the channels read at file:line
