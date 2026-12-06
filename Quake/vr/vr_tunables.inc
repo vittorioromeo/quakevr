@@ -3882,3 +3882,4 @@ QVR_TUNABLE(vr_body_motion_hip_sway, "0.025") // metres the hips shift over the 
 QVR_TUNABLE(vr_body_motion_hip_roll, "5") // degrees the hips roll with the stride (the swinging leg's side drops)
 QVR_TUNABLE(vr_body_motion_bob, "0.015") // metres the hips drop as a foot lands, rising back as the legs pass
 QVR_TUNABLE(vr_body_motion_knee, "0.04") // the legs' bend through the stride: how much longer than straight they reach at a full run (a share)
+QVR_TUNABLE(vr_flat_body_quake_bob, "0") // flatbob: the drawn body rides Quake's walk bob of the view and the forward bob too (0..1; 0: posed off the eye without them, the feet planted and the hips with the gait, the camera and the hands keeping them; 1: the old ride, the hips 6.4 units up and down a step at a run)
