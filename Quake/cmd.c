@@ -39,7 +39,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_alloccount.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
 #include "vr/vr_api_host.h"
-#include "vr/vr_api_runtime.h" // QVR: vr_server_thread_check's VR_MAIN_ACCESS
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_runtime.h" // QVR: VR_StepSlowCommand (the start-up trace)
@@ -170,7 +169,6 @@ Adds command text at the end of the buffer
 void Cbuf_AddText (const char *text)
 {
 	int		l;
-	VR_MAIN_ACCESS ("Cbuf_AddText"); // QVR: vr_server_thread_check (vr/vr_servertick.cpp)
 
 	l = Q_strlen (text);
 
@@ -186,7 +184,6 @@ void Cbuf_AddText (const char *text)
 }
 void Cbuf_AddTextLen (const char *text, int l)
 {
-	VR_MAIN_ACCESS ("Cbuf_AddText"); // QVR: vr_server_thread_check
 	Cbuf_MarkSeat (); // QVR: splitscreen: run as the seat queueing it
 	if (!Cbuf_Reserve (l)) // QVR: the buffer grows
 	{
@@ -214,7 +211,6 @@ void Cbuf_InsertText (const char *text)
 	char	*temp;
 	int		templen;
 	int		head = cbuf_headseat, tailseat = cbuf_tailseat; // QVR: splitscreen (cbuf_headseat)
-	VR_MAIN_ACCESS ("Cbuf_InsertText"); // QVR: vr_server_thread_check
 
 // copy off any commands still remaining in the exec buffer
 	Cbuf_Compact (); // QVR: without the text already run

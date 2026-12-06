@@ -1,7 +1,6 @@
 // vr_hands.cpp -- see vr_hands.hpp.
 
 #include "vr_revspin.hpp"
-#include "vr_api_runtime.h"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_animrec.hpp"
@@ -1253,7 +1252,6 @@ bool demoViewOnly()
 
 State& current()
 {
-    VR_MAIN_ACCESS("hands::current"); // vr_server_thread_check (vr_servertick.cpp)
     if (rig().stateFrame != host_framecount)
     {
         rig().stateFrame = host_framecount;

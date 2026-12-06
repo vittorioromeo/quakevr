@@ -1360,8 +1360,11 @@ names where a GL error came from, Host_Error its caller. Returns a hash of the f
 */
 extern "C" unsigned VR_DescribeCallers(char* out, int outSize, int skip, int depth)
 {
-    void*  pcs[32];
-    USHORT n;
+    void*    pcs[32];
+    USHORT   n;
+    unsigned hash = 2166136261u;
+    int      len  = 0;
+    HANDLE   proc = GetCurrentProcess();
     if (outSize > 0)
         out[0] = 0;
     if (depth > 32)
@@ -1369,22 +1372,9 @@ extern "C" unsigned VR_DescribeCallers(char* out, int outSize, int skip, int dep
     n = CaptureStackBackTrace((DWORD)(skip + 1), (DWORD)depth, pcs, NULL);
     if (!n)
         return 0;
-    return VR_DescribeAddresses(out, outSize, pcs, n);
-}
-
-// VR_DescribeCallers' line for return addresses captured earlier (vr_servertick.cpp: a fault's stack, described later).
-extern "C" unsigned VR_DescribeAddresses(char* out, int outSize, void* const* pcs, int n)
-{
-    unsigned hash = 2166136261u;
-    int      len  = 0;
-    HANDLE   proc = GetCurrentProcess();
-    if (outSize > 0)
-        out[0] = 0;
-    if (n <= 0)
-        return 0;
     AcquireSRWLockExclusive(&dbgHelpLock);
     ensureSymbols();
-    for (int i = 0; i < n; i++)
+    for (USHORT i = 0; i < n; i++)
     {
         DWORD64         addr = (DWORD64)(za::UIntPtrT)pcs[i];
         char            buf[sizeof(SYMBOL_INFO) + 128];

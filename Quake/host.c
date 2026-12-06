@@ -1455,39 +1455,6 @@ static void Host_SendPrespawn (void)
 #include "vr/iw/host_nextseat.c" // QVR: splitscreen: the seat loop's next seat (moved out as it was)
 
 #include "vr/iw/host_fixedclock.c" // QVR: fixed frames: the clocks from the same values every run (moved out as it was)
-
-// QVR: svthread1 (docs/vr-port/SERVER_THREAD.md): one server tick (the tick loop's, or vr_server_thread 2's after the
-// screen: VR_ServerTickDefer), the audit's marks round it (vr_server_thread_check, vr/vr_servertick.cpp)
-static void Host_ServerTick (void)
-{
-	VR_SERVERTICK_PHASE ("server");
-	if (vr_servertick_checking)
-		VR_ServerTickBegin ();
-	PR_SwitchQCVM(&sv.qcvm);
-	VR_ProfileBegin ("server"); // QVR: profile
-	Host_ServerFrame ();
-	VR_ProfileEnd (); // QVR
-	VR_BenchStateTraceTick (); // QVR: vr_bench_statetrace's record of the tick (vr/vr_bench.cpp)
-	PR_SwitchQCVM(NULL);
-	if (vr_servertick_checking)
-		VR_ServerTickEnd ();
-}
-
-// QVR: svthread1: the client's read of the frame's ticks, every seat's (before the screen, or vr_server_thread 2's after it)
-static void Host_ClientRead (void)
-{
-	int seat;
-	VR_SERVERTICK_PHASE ("client read");
-	VR_ProfileBegin ("client read"); // QVR: profile
-	for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop
-	{
-		CL_SeatSet (seat);
-		if (cls.state == ca_connected)
-			CL_ReadFromServer ();
-	}
-	CL_SeatSet (0);
-	VR_ProfileEnd (); // QVR
-}
 // QVR END
 
 /*
@@ -1559,7 +1526,6 @@ void _Host_Frame (double time)
 	VR_ReflexFrameBegin (); // QVR: NVIDIA Reflex's sleep and the simulation's start (vr/vr_reflex.cpp)
 
 // get new key events
-	VR_SERVERTICK_PHASE ("input"); // QVR: vr_server_thread_check (vr/vr_servertick.cpp)
 	VR_ProfileBegin ("input"); // QVR: profile
 	Key_UpdateForDest ();
 	IN_UpdateInputMode ();
@@ -1588,13 +1554,11 @@ void _Host_Frame (double time)
 	VR_ServerStatusFrame (); // QVR: a dedicated server's status line (vr_sv_status; vr/vr_svstatus.cpp)
 
 // process console commands
-	VR_SERVERTICK_PHASE ("commands"); // QVR: vr_server_thread_check
 	VR_ProfileBegin ("commands"); // QVR: profile
 	if (host_framecount == 0) VR_StepBegin ("first frame: configs, autoexec"); // QVR: the start-up trace
 	Cbuf_Execute ();
 	// QVR BEGIN: the startup timings and fixed frames' first frame
 	VR_ProfileEnd (); // QVR
-	VR_SERVERTICK_PHASE ("other"); // QVR: vr_server_thread_check
 	if (host_framecount == 0) VR_TimeMark ("first frame: configs, autoexec"); // QVR
 	{
 		const double fixeddt = VR_FixedClockStarts (); // QVR: a test's autoexec turned fixed frames on just now (frame 0)
@@ -1646,8 +1610,6 @@ void _Host_Frame (double time)
 		accumtime = 0;
 	}
 	Host_TickStatsFrame (time, ticks, ticklen); // QVR: host_tickstats
-	const qboolean vrdefer = VR_ServerTickDefer (); // QVR: vr_server_thread 2 (svthread1): the threaded order, the frame's last tick and the read after the screen
-	double vrdeferframetime = 0.0; // QVR: (that tick's length)
 	for (tick = 0; tick < ticks; tick++)
 	{
 		double realframetime = host_frametime;
@@ -1665,7 +1627,6 @@ void _Host_Frame (double time)
 		// QVR BEGIN: slow motion: the server's frames (as many, each shorter)
 		if ((vrserver >= 0 || host_netinterval) && VR_TimeScale () != 1.0)
 			host_frametime *= VR_TimeScale (); // QVR: slow motion: the server's frames (as many, each shorter)
-		VR_SERVERTICK_PHASE ("client send"); // QVR: vr_server_thread_check
 		VR_ProfileBegin ("client send"); // QVR: profile
 		for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop
 		{
@@ -1677,16 +1638,15 @@ void _Host_Frame (double time)
 		CL_SeatSet (0);
 		VR_ProfileEnd (); // QVR
 		// QVR END
-		// QVR BEGIN: vr_server_thread 2: the frame's last tick after the screen (below)
-		if (vrdefer && tick == ticks - 1)
-		{
-			vrdeferframetime = host_frametime;
-			host_frametime = realframetime;
-			break;
-		}
-		// QVR END
 		if (sv.active)
-			Host_ServerTick (); // QVR: (svthread1: the tick and its marks, shared with vr_server_thread 2's)
+		{
+			PR_SwitchQCVM(&sv.qcvm);
+			VR_ProfileBegin ("server"); // QVR: profile
+			Host_ServerFrame ();
+			VR_ProfileEnd (); // QVR
+			VR_BenchStateTraceTick (); // QVR: vr_bench_statetrace's record of the tick (vr/vr_bench.cpp)
+			PR_SwitchQCVM(NULL);
+		}
 		host_frametime = realframetime;
 		Cbuf_Waited();
 		VR_TestTick (); // QVR: vr_waitquiton's tick: a batch case's held rest back when its pattern matched (vr/vr_testbatch.cpp)
@@ -1694,8 +1654,17 @@ void _Host_Frame (double time)
 	}
 
 // fetch results from server
-	if (!vrdefer) // QVR: (vr_server_thread 2: after the screen, below)
-		Host_ClientRead (); // QVR: (every seat's: svthread1's Host_ClientRead)
+	// QVR BEGIN: profile
+	VR_ProfileBegin ("client read"); // QVR: profile
+	for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: the seat loop
+	{
+		CL_SeatSet (seat);
+		if (cls.state == ca_connected)
+			CL_ReadFromServer ();
+	}
+	CL_SeatSet (0);
+	VR_ProfileEnd (); // QVR
+	// QVR END
 
 // update video
 	if (host_speeds.value)
@@ -1708,34 +1677,13 @@ void _Host_Frame (double time)
 	VR_ReflexMark (1); // QVR: Reflex: the simulation's end
 	VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's: VR_ReflexPresent)
 	// QVR END
-	VR_SERVERTICK_PHASE ("screen"); // QVR: vr_server_thread_check
 	SCR_UpdateScreen ();
 	VR_Rig2Restore (); // QVR: live grunts drawn on the authored rig given their own models back once drawn (vr/vr_rig2.cpp)
 	VR_ProfileEnd (); // QVR
 
-	VR_SERVERTICK_PHASE ("particles"); // QVR: vr_server_thread_check
 	VR_ProfileBegin ("run particles"); // QVR: profile
 	CL_RunParticles (); //johnfitz -- seperated from rendering
 	VR_ProfileEnd (); // QVR
-
-	// QVR BEGIN: vr_server_thread 2 (svthread1): the frame's last tick, then the client's read of it, after the screen
-	if (vrdefer)
-	{
-		if (ticks > 0)
-		{
-			const double realframetime = host_frametime;
-			host_frametime = vrdeferframetime;
-			if (sv.active)
-				Host_ServerTick ();
-			host_frametime = realframetime;
-			Cbuf_Waited();
-			VR_TestTick ();
-			ranserver = true;
-		}
-		Host_ClientRead ();
-	}
-	VR_SERVERTICK_PHASE ("sound"); // QVR: vr_server_thread_check
-	// QVR END
 
 	if (host_speeds.value)
 		time3 = Sys_DoubleTime ();

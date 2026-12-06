@@ -1,7 +1,6 @@
 // vr_decals.cpp -- see vr_decals.hpp.
 
 #include "q_types.h"
-#include "vr_api_runtime.h"
 #include "cvar_type.h"
 #include <stdlib.h>
 #include "vr_random.hpp"
@@ -1299,7 +1298,6 @@ bool add(DecalsKind         kind,
          const MarkOptions& o     = {},
          const glm::vec4&   carve = glm::vec4{0.f})
 {
-    VR_MAIN_ACCESS("decal add"); // vr_server_thread_check (vr_servertick.cpp)
     QVR_PROFILE("decal add");
     const int max = static_cast<int>(vr_decal_max.value);
     if (!vr_decals.value || max <= 0 || !cl.worldmodel)

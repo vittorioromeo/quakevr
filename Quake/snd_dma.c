@@ -621,7 +621,6 @@ void S_StartSound (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float 
 
 void S_StartSoundPitch (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch)
 {
-	VR_MAIN_ACCESS ("S_StartSound"); // QVR: vr_server_thread_check (vr/vr_servertick.cpp)
 	// QVR: splitscreen: a seat not drawn starts no sound; seats in tiles: a sound every seat's client reads (the server's
 	// to all in hearing) started once, by the first seat to read it this frame (heard from every seat's listener)
 	if (!CL_SeatEffectFirst (SEATFX_SOUND, (sfx ? (int) (sfx - known_sfx) : -1) * 8192 + entnum * 8 + (entchannel & 7), origin))

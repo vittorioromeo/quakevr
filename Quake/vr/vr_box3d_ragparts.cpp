@@ -1,5 +1,4 @@
 #include "q_types.h"
-#include "vr_api_runtime.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -2701,7 +2700,6 @@ float propDrag(int num, edict_t* player, int hand, const glm::vec3& target, floa
 
 bool propDragHold(int player, int hand, PropDragHold& out)
 {
-    VR_SERVER_ACCESS("box3d::propDragHold"); // vr_server_thread_check (vr_servertick.cpp)
     out = PropDragHold{};
     return world && propDragOf(player, hand, out.num, out.at, out.turn, out.off);
 }
@@ -2822,7 +2820,6 @@ float ragdollHandReach(edict_t* player, int hand)
 
 bool ragdollHold(int player, int hand, RagdollHold& out)
 {
-    VR_SERVER_ACCESS("box3d::ragdollHold"); // vr_server_thread_check (vr_servertick.cpp)
     out             = RagdollHold{};
     const int index = world ? grabIndex(player, hand) : -1;
     if (index < 0)
@@ -2854,7 +2851,6 @@ bool ragdollHold(int player, int hand, RagdollHold& out)
 
 bool ragdollHoldPoint(int player, int hand, glm::vec3& out)
 {
-    VR_SERVER_ACCESS("box3d::ragdollHoldPoint"); // vr_server_thread_check (vr_servertick.cpp)
     const int index = world ? grabIndex(player, hand) : -1;
     if (index < 0)
     {

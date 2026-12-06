@@ -359,7 +359,6 @@ int toolJointCount(int num)
 
 void forEachToolJoint(za::FunctionRef<void(const glm::vec3& atA, const glm::vec3& atB, ToolJoint kind)> fn)
 {
-    VR_SERVER_ACCESS("box3d::forEachToolJoint"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world)
     {
         return;
@@ -384,7 +383,6 @@ void forEachToolJoint(za::FunctionRef<void(const glm::vec3& atA, const glm::vec3
 
 void forEachFuelRope(za::FunctionRef<void(int gun, int tank, float length, bool joined)> fn)
 {
-    VR_SERVER_ACCESS("box3d::forEachFuelRope"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world)
     {
         return;
@@ -404,7 +402,6 @@ void forEachFuelRope(za::FunctionRef<void(int gun, int tank, float length, bool 
 
 void forEachFlailRope(za::FunctionRef<void(int handle, int head, float length, bool joined, float apart)> fn)
 {
-    VR_SERVER_ACCESS("box3d::forEachFlailRope"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world)
     {
         return;
@@ -588,7 +585,6 @@ bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pu
 
 bool pointVelocity(edict_t* ent, const glm::vec3& at, glm::vec3& out)
 {
-    VR_SERVER_ACCESS("box3d::pointVelocity"); // vr_server_thread_check (vr_servertick.cpp)
     const int num = NUM_FOR_EDICT(ent);
     if (!world || num >= static_cast<int>(world->slots.size()) ||
         (world->slots[num].kind != Kind::Prop && world->slots[num].ragdoll < 0))
@@ -647,7 +643,6 @@ int shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocity
 
 int sightRay(const glm::vec3& start, const glm::vec3& end, int ignoreA, int ignoreB)
 {
-    VR_SERVER_ACCESS("box3d::sightRay"); // vr_server_thread_check (vr_servertick.cpp)
     const glm::vec3 delta      = end - start;
     const int       blockField = fields().vr_blocksight;
     if (!world || blockField < 0 || glm::dot(delta, delta) < 1e-6f)
@@ -689,7 +684,6 @@ int sightRay(const glm::vec3& start, const glm::vec3& end, int ignoreA, int igno
 
 float heldRay(int num, const glm::vec3& start, const glm::vec3& end)
 {
-    VR_SERVER_ACCESS("box3d::heldRay"); // vr_server_thread_check (vr_servertick.cpp)
     const glm::vec3 delta = end - start;
     if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()) || glm::dot(delta, delta) < 1e-6f)
     {
@@ -716,7 +710,6 @@ float heldRay(int num, const glm::vec3& start, const glm::vec3& end)
 
 int heldBox(int num, const glm::vec3& lo, const glm::vec3& hi, float reach)
 {
-    VR_SERVER_ACCESS("box3d::heldBox"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()))
     {
         return -1;
@@ -770,7 +763,6 @@ int heldBox(int num, const glm::vec3& lo, const glm::vec3& hi, float reach)
 
 bool shapeNearest(int num, const glm::vec3& a, const glm::vec3& b, glm::vec3& out)
 {
-    VR_SERVER_ACCESS("box3d::shapeNearest"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()))
     {
         return false;
@@ -884,7 +876,6 @@ bool isBox3DProp(int num)
 
 bool contactPoint(int num, glm::vec3& point)
 {
-    VR_SERVER_ACCESS("box3d::contactPoint"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()))
     {
         return false;
@@ -923,7 +914,6 @@ bool contactPoint(int num, glm::vec3& point)
 
 bool castProps(const glm::vec3& from, const glm::vec3& to, int skip, PropHit& hit)
 {
-    VR_SERVER_ACCESS("box3d::castProps"); // vr_server_thread_check (vr_servertick.cpp)
     hit                   = PropHit{};
     const glm::vec3 delta = to - from;
     if (!world || glm::dot(delta, delta) < 1e-6f)
@@ -1087,7 +1077,6 @@ struct RopeQuery
 
 bool ropeCast(const glm::vec3& from, const glm::vec3& to, float radius, int skipA, int skipB, RopeHit& hit)
 {
-    VR_SERVER_ACCESS("box3d::ropeCast"); // vr_server_thread_check (vr_servertick.cpp)
     hit = RopeHit{};
     if (!world || glm::distance(from, to) < 1e-3f)
     {
@@ -1127,7 +1116,6 @@ bool ropeCast(const glm::vec3& from, const glm::vec3& to, float radius, int skip
 
 bool castAt(int num, const glm::vec3& from, const glm::vec3& to, float radius, float& fraction, bool& hasBody)
 {
-    VR_SERVER_ACCESS("box3d::castAt"); // vr_server_thread_check (vr_servertick.cpp)
     fraction = 1.f;
     // (A prop's or a fixture's body: the cast's filter meets only theirs, not an actor's box nor a held one.)
     hasBody = world && num > 0 && num < static_cast<int>(world->slots.size()) &&
@@ -1172,7 +1160,6 @@ bool castAt(int num, const glm::vec3& from, const glm::vec3& to, float radius, f
 
 glm::vec3 pressOffset(int player, int hand)
 {
-    VR_SERVER_ACCESS("box3d::pressOffset"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || player < 1 || player >= static_cast<int>(world->hands.size()) || hand < 0 || hand > 1)
     {
         return glm::vec3{0.f};
@@ -1222,7 +1209,6 @@ template <typename On>
 
 bool restsOnHand(int num, int player, int hand, float minUp)
 {
-    VR_SERVER_ACCESS("box3d::restsOnHand"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || player < 1 || player >= static_cast<int>(world->hands.size()) || hand < 0 || hand > 1)
     {
         return false;
@@ -1245,7 +1231,6 @@ bool restsOnRagdoll(int num)
 
 float weaponSurfaceGap(int num, const glm::vec3& at)
 {
-    VR_SERVER_ACCESS("box3d::weaponSurfaceGap"); // vr_server_thread_check (vr_servertick.cpp)
     edict_t* const e = num > 0 && num < sv.qcvm.num_edicts ? EDICT_NUM(num) : nullptr;
     return e && !e->free ? held::surfaceDistance(e, at) : -1.f;
 }
@@ -1367,7 +1352,6 @@ void ownBox(const Slot& s, glm::vec3& lo, glm::vec3& hi)
 
 bool holdClear(int num, const glm::vec3& fromPos, const glm::quat& fromRot, glm::vec3& toPos, glm::quat& toRot)
 {
-    VR_SERVER_ACCESS("box3d::holdClear"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || num <= svs.maxclients || num >= static_cast<int>(world->slots.size()))
     {
         return false;
@@ -1445,7 +1429,6 @@ bool holdClear(int num, const glm::vec3& fromPos, const glm::quat& fromRot, glm:
 
 bool ropeOverlaps(const glm::vec3& at, float radius, int skipA, int skipB)
 {
-    VR_SERVER_ACCESS("box3d::ropeOverlaps"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world)
     {
         return false;
@@ -1543,7 +1526,6 @@ void addRopeToucher(b3BodyId body, int num, int player, int hand, bool weapon, R
 
 void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out)
 {
-    VR_SERVER_ACCESS("box3d::ropeTouchers"); // vr_server_thread_check (vr_servertick.cpp)
     out.list.clear();
     out.points.clear();
     if (!world)
@@ -1614,7 +1596,6 @@ void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out)
 
 bool handReaches(int player, int hand)
 {
-    VR_SERVER_ACCESS("box3d::handReaches"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || player < 0 || hand < 0 || hand > 1 || static_cast<za::SizeT>(player) >= world->hands.size())
     {
         return false;
@@ -1741,7 +1722,6 @@ void profileAwakeKinds(AwakeKinds& out)
 
 int nearestProp()
 {
-    VR_SERVER_ACCESS("box3d::nearestProp"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || !sv.active || svs.maxclients < 1)
     {
         return 0;

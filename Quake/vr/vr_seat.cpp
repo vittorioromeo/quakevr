@@ -1,7 +1,6 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
-#include "vr_api_runtime.h"
 #include "vr_progs.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
@@ -947,7 +946,6 @@ extern "C" int CL_SeatIndex()
 
 extern "C" int CL_SeatSet(const int seat)
 {
-    VR_MAIN_ACCESS("CL_SeatSet"); // vr_server_thread_check (vr_servertick.cpp)
     const int was = CL_SeatIndex();
     qvr::seat::makeCurrent(qvr::seat::at(seat));
     return was;

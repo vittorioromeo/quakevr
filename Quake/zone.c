@@ -38,7 +38,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_alloccount.h"
 #include "SDL_thread.h"
 #include "vr/vr_tracy.h"
-#include "vr/vr_api_runtime.h" // QVR: vr_server_thread_check's VR_MAIN_ACCESS
 // QVR END
 
 #define	ZONEID	0x1d4a11
@@ -56,7 +55,6 @@ void Z_Free (void *ptr)
 	zblock_t	*block;
 
 	Zone_CheckThread ();
-	VR_MAIN_ACCESS ("Z_Free"); // QVR: vr_server_thread_check (vr/vr_servertick.cpp)
 	if (!ptr)
 		return;
 
@@ -97,7 +95,6 @@ void *Z_Malloc (int size)
 	size_t		total;
 
 	Zone_CheckThread ();
-	VR_MAIN_ACCESS ("Z_Malloc"); // QVR: vr_server_thread_check
 	if (size < 0)
 		Sys_Error ("Z_Malloc: bad size %i", size);
 

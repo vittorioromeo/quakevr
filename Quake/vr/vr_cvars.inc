@@ -4698,14 +4698,6 @@ QVR_CVAR(vr_jobs_threads, "0", CVAR_NONE)             // the game's thread pool 
 #define QVR_JOBS_SPIN_DEFAULT "50"
 #endif
 QVR_CVAR(vr_jobs_spin, QVR_JOBS_SPIN_DEFAULT, CVAR_NONE)
-// svthread1 (docs/vr-port/SERVER_THREAD.md; vr_servertick.cpp): the server tick's order and its audit. vr_server_thread 0
-// today's order (input, commands, the moves sent, the tick, the client's read, the screen); 2 the threaded order on the
-// main thread: the frame's last tick and the client's read after the screen (the world drawn one frame later; the head,
-// the hands and the weapons in them still this frame's): to feel the extra frame before any thread is paid for.
-// vr_server_thread_check 1 notes the server's state touched outside the tick and the main thread's inside it, by the
-// frame's phase (vr_server_thread_report); 2 also catches any read of the client's `cl` from inside the tick (Windows).
-QVR_CVAR(vr_server_thread, "0", CVAR_ARCHIVE)
-QVR_CVAR(vr_server_thread_check, "0", CVAR_NONE)
 QVR_CVAR(vr_jobs_parallel, "1", CVAR_NONE)          // parallelFor (the grasp solve, the liquids' volume, the occlusion bakes) split between the pool's threads; 0: the calling thread runs every chunk (the single-threaded reference: the same results)
 // Reloading (docs/vr-port/RELOAD.md): 0 off (the guns fire from the reserve); 1 a gun held at any holster reloads, 2 at
 // the hip holsters (manual-simple); 3 manual-immersive (shipped; vr_cfg_version 97 gives it to configs with the old default
