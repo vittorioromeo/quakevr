@@ -29254,6 +29254,28 @@ Tests: questdefaults_test 17/0 (run 2c: the revert line, then the hub keeps 0.7)
 flatpad_test 4/0 (vr_bindsetup_test), flatkeybind_test 31/0, stereo_single_es_test 16/0 (vr_multiview_check 108/0). questcrash_preset 23/0;
 vr_amb_shafts_test e1m4 34/0, e1m5 33/1 (the known motes-cubes check, on next too: ROUND26 gemrev2_amb). The direct-image path itself
 runs only on the Quest (no PC test reaches `directImage` with layered images): 1.2 is by reading.
+## gemrev4_legs: Gemini review 4, the legs' items (branch agent/gemrev4_legs, 2026-12-07)
+
+Review C:/OHWorkspace/qvr-kit/scratch/fb1127n/gemini_review_ec905bae8.md, the gait and floorRise items (vr_avatar_legs.cpp,
+vr_avatar_motion.cpp).
+
+| id | verdict | one line | commit |
+| --- | --- | --- | --- |
+| medium 4 | CONFIRMED (fixed) | Stopped, the cycle kept lifting planted feet (`u >= d`): with vr_body_gait_duty_walk 0.5 the stances never overlapped, marching in place for ever (reproduced, every case). Now no lift-off once stopped (Gait::stopping); the held foot lowers its heel. The default 0.6 sprint stop: the duty is 0.41..0.46 when the stop begins (gaitCycle eases it while slowing), so an extra step was possible but not seen at the 4 points tried; the fix covers it anyway. | 85d3e7acbf |
+| low gait_drop | CONFIRMED (fixed) | Gait::drop was applied only in leanTrunk, which returns early with vr_body_motion 0. Now the sink alone is applied then; motion-on unchanged. | 78f3796f12 |
+| perf 4.5 | PARTLY (fixed) | The stand point was traced by each foot every frame (2 of a run flight's 4 traces): a per-frame memo keyed on the frame, the point and the floor, 4 -> 3, exact. The review's "already resolved in b.footFloorZ" is not quite so (footFloorZ is the hull's floor; the trace at the stand point can differ on an edge), so the trace stays. | 85d3e7acbf |
+| cleanup (old rate) | CONFIRMED (fixed) | The old cycle's step-rate maths moved to oldStepRate(), called only with vr_body_gait 0. | 85d3e7acbf |
+
+- **Test:** `vr_legs_test stops` (new mode, map vrarena; Debug menu "Legs Stopping Test", and "Legs Walk and Run Test"):
+  stopping from a run let go at 0/10/20/30 frames into the steady run, then with vr_body_gait_duty_walk 0.5 (restored after)
+  from a walk and a run at two points each; per stop it counts the lift-offs and landings from the frame the cycle starts
+  finishing its step. Check: no lift-off, at most 2 landings, standing within 72 frames. Before: 9/7 (duty 0.5: 4-5
+  lift-offs until the 3 s cap; one case ended after 62 frames with a lift-off). After: 16/0 (26..57 frames, 0 lift-offs).
+  The whole `vr_legs_test` also checks its one stop this way (26/0).
+- **Same look:** `vr_legs_test strip` joints before/after bit-identical (96 rows; scratch/gemrev4_legs_cmp.py), the
+  walk/run/strafe/back/circle report lines identical.
+- **Numbers:** vr_legs_test 26/0 (and 26/0 with vr_body_motion 0), slopes 6/0, stops 16/0; vr_bodylean_test 16/0, off 9/0
+  (the view lines identical); vr_flattpbody_test 33/0; flat_feet_test 16/0; mp_body 13/0.
 ## gemrev4_disk: Gemini's review of b730c8cb6..ec905bae8, the disk packs, grass pieces and jobs items (branch agent/gemrev4_disk, 2026-12-07)
 
 | id | verdict | what | commit |
