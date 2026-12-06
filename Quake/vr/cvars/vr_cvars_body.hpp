@@ -112,6 +112,7 @@ extern cvar_t vr_body_elbow_tuck_back;
 extern cvar_t vr_body_elbow_tuck_near;
 extern cvar_t vr_body_elbow_tuck_far;
 extern cvar_t vr_body_elbow_keep;
+extern cvar_t vr_body_elbow_catchup;
 extern cvar_t vr_body_blood_amount;
 extern cvar_t vr_body_blood_marks;
 extern cvar_t vr_body_blood_mark_size;

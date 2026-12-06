@@ -28247,3 +28247,123 @@ towards the feet and back, and the torso wobbles too much to the sides.
 - **Open:** the drawn gait still counts touchdowns in a slide (the footprints may take them: legs' area); the headset
   body's sway looking down untouched (not in his note); the drawn hands' forward bob (vr_flat_bob_fwd) still follows the
   view's pitch (hands only, not the camera).
+
+## ladderpose: elbows catch up over a tenth of a second instead of jumping; a rung hand's elbow below and outside the hand (branch agent/ladderpose, 2026-12-07)
+
+Follows ladderelbow (above). His answer (2026-12-07): the pose natural, as a person's elbows go, within our constraints;
+"smooth any jump over a small period of time rather than abruptly jump multiple units in one frame".
+
+**How climbers hold their arms (research).** Ladder-safety guidance: face the ladder, keep the body (the "belt buckle")
+centred between the rails, move one limb at a time, don't lean or stretch out
+([NJ ladder fact sheet](https://www.nj.gov/health/workplacehealthandsafety/documents/occupational-health-surveillance/ladder4_eng.pdf),
+[Nationwide, three points of contact](https://www.nationwide.com/business/risk-management/services-resources/resource-library/articles/maintain-three-points-of-contact-for-climbing-safety),
+[ANSI, basic rules](https://blog.ansi.org/ansi/basic-rules-of-ladder-climbing/), [OSHA](https://obis.osha.gov/Publications/portable_ladder_qc.html)).
+NIOSH's lab studies of fixed-ladder climbing (rails against rungs, hand forces, slips) give a mean shoulder flexion of
+about 39 degrees in unperturbed climbing (hands moderately ahead and up, not overhead at full reach), rung grasps a
+quicker recovery after a slip, rails more lateral hand force
+([cdc 217546](https://stacks.cdc.gov/view/cdc/217546/cdc_217546_DS1.pdf), [cdc 203084](https://stacks.cdc.gov/view/cdc/203084/cdc_203084_DS1.pdf),
+[cdc 222472](https://stacks.cdc.gov/view/cdc/222472/cdc_222472_DS1.pdf), [PMC8829586](https://pmc.ncbi.nlm.nih.gov/articles/PMC8829586)).
+None measures the elbow directly; from those postures and the arm's anatomy (the shoulder's flexion with the arm
+adducted is what pulls a body up a ladder; the elbow hinges in the plane the upper arm swings in): with the hands on a
+rung ahead at shoulder to head height, the elbows hang **below the hands and a little outside them, near the rails**,
+the forearms rising to the rung; a hand reaching to the next rung goes up along its own rail, in front of the face, the
+elbow staying under it (it never crosses the body's midline nor goes behind the chest); pulling, the elbow drops down
+and back by the ribs. On a rope (comparison, as ropes10/climbfix pose it) the hands are on one line in front of the
+sternum, so the elbows go out to the sides more (the rope's vr_rope_elbow_wide), still below the hands.
+- **What our climb does with it.** Measured the flat climbs with `vr_debug_arm 5` (armstep now also prints the wrist from
+  the shoulder, `w`, and the rung share, `ladder`): hand over hand up vrtutorial's ladder (vr_flatladder_test) the hand
+  on a rung stays 0.50-0.55 of the arm's length from the shoulder at the least (median 0.73-0.90): the rung to rung path
+  never sweeps the shoulder. The hand passes the shoulder only coming off a weapon's grip onto the rung and back
+  (climbhands, span 0.27), and the gun hand drawn back past the shoulder from the ladder (flatsight's wall pull: the
+  wrist 3.4 units behind the shoulder, span 0.25). So no rung hand path change (decided: the ladder's path was fine).
+  Those two keep their jump (below): with the bones' lengths exact only their wrists' paths can lower it.
+- **Ladder elbows (vr_avatar.cpp solveArm; tunable `vr_arm_ladder_elbow` 1, Body tunables "Ladder Elbows").** A hand
+  on a ladder's rung (climb::rungHeld, flat and VR, your own body) turns the elbow's pole to the world's down plus 0.4
+  out to the arm's side and 0.3 back from the ladder (ladderElbowOut/Back), by its share on the rung; the wrist's ease
+  swings it back by as little (as the rope's). Before, the folded arm's tuck took it down and back by the ribs and let
+  go in a frame as the hand passed 0.15 of the arm over the shoulder.
+- **The catch-up (vr_avatar.cpp catchUpElbow, after every pose of the arm, before body tracking's fit; every drawn arm,
+  yours and the other players').** Against last frame's drawn elbow (kept in the body's facing and the world's up: a
+  turning body carries it; the chest's axes turned it 5 units off as a rope slide's crouch leant the chest): its
+  swing round the shoulder-to-wrist line past the least move the wrist forces goes freely up to `vr_arm_free_speed`
+  (3.75 m/s), past it catches up by the gap's share over `vr_arm_catchup_time` (0.1 s), at least the free speed's step.
+  It only turns the elbow about that line: both bones keep their lengths exactly and the hand stays (a straight arm,
+  the wrist out of reach, has no swing to turn). Off with the calibration figure's exact arms and while body tracking
+  fits the arm. `vr_body_elbow_catchup` (1, not saved; Debug > Elbow Catches Up) turns it off to compare. The tunables
+  are in Body > Body. (A first version also let the elbow step off its circle, the forearm giving up to 25% of its
+  length, which cut climbhands' gun-hand jump to the wrist's step; dropped: bones changing length look wrong.)
+- **What it can't do:** the least move itself. A folded arm whose wrist passes by the shoulder swings as far as its
+  circle of elbows turns over: climbhands' gun hand drawn back past the shoulder (flatsight's wall pull: the wrist
+  4.35 units in a frame, the least elbow move 7.90) still steps 7.96. Lowering it needs that hand's path to keep off
+  the shoulder (flatsight's wall pull-back), not the arm.
+- **Numbers** (scratch lp_over.py / lp_bone.py over armstep logs, which now also print `bone`: the drawn bones' most
+  length error; "over": frames whose elbow step is over both 3 units and the wrist's own step):
+
+| | before: most / excess / over | after |
+|---|---|---|
+| climbhands vrtesthall, main hand | 7.96 (wrist 4.35) / 3.61 / 3 | 7.96 (wrist 4.35) / 3.61 / 3 (the least move: above) |
+| climbhands vrtesthall, off hand | 6.76 (wrist 9.90) / 2.47 / 1 | 6.76 (wrist 9.90) / 2.47 / 1 |
+| vrtutorial ladder (flatladder), off | 10.16 (wrist 8.89) / 2.57 / 9 | 7.08 (wrist 8.89) / 2.50 / 5 |
+| vrtutorial ladder, main | 6.78 (wrist 8.74) / 3.22 / 7 | 6.85 (wrist 8.74) / 2.33 / 1 |
+
+  Bone-length error, both arms, both climbs (414 + 2040 frames a side): at most 0.000 (under 0.0005) units. (The 9.90
+  and 8.89 wrist steps are the hand's own: the test giving the launcher, the hand put on the grip.)
+- Frame strips of climbhands' take (chase camera, frames ~235-242): scratch/lp_strip_off.png (vr_body_elbow_catchup 0,
+  vr_arm_ladder_elbow 0) and lp_strip_on.png.
+- **Tests** (branch merged on next 69a36225f unless noted): climbhands vrtesthall 9/0; climbhands_test.sh 5/1 (the vrropes
+  spear case 3 "at most 5.50 units a frame (4.0)", the same on next: ladderelbow); vr_rope_flat_test slide 9/0 (the
+  slide's elbows 1.61, shake 2.12: as with the catch-up off); bodytrack_elbow 7/0 (6/1 before the catch-up stood aside
+  for the tracked fit); before the merge: bodytrack_solve 240/0; mp_body 13/0 (mp_netsafe 14/0); flattpbody 33/0;
+  flatwall 16/1 (tilted shots) and flatads 12/1 (fov section), their known failures (sights, not arms).
+- **Side by side with next** (after the swivel-only change; origin/next fd24e2188 checked out and built in the same tree,
+  against the branch merged on it 07b00dd7f; each script alone, one after the other): flatladder_test.sh 6/1 on both,
+  the same failure: vrtutorial case 4 "timed out (step 2, ground 0, on the ladder 0, feet at 0.0, at 2942.0 490.0)"
+  (the branch's first run also had the VR lookout rope "timed out (step 5, on the rope 0)" once: 5/2; that run alone
+  3 times passed 5/0, with the changes on twice and off once, and the whole script again 6/1, as next);
+  flatwall 16/1 on both ("tilted, the shots still go through the crosshair's point"); flatads 12/1 on both ("fov:
+  his look kept at fov 95 ..."). The climbhands main-hand step, the rope slide and bodytrack_elbow were rerun after
+  the change: as above (9/0, 9/0 slide, bone error under 0.0005).
+- Armed monsters' arms (vr_agarms.cpp) not touched. Files: Quake/vr/vr_avatar.cpp, vr_tunables.inc (+ the generated
+  tunables headers: three constants renumber the rest), vr_tunables_rows.inc, vr_cvars.inc (+ cvars/vr_cvars_body.hpp),
+  vr_menu_rows.inc, vr_menu_debug.inc.
+## deeppc: PC profiling, fly-throughs, two hitch fixes (branch agent/deeppc, 2026-12-06)
+
+- **Full report:** `C:/OHWorkspace/qvr-kit/review/perf_1207/deeppc.md` (the table, the hitches with their zones, the
+  proposals P1-P5, what to measure on the Quest).
+- **Fly-throughs:** `Misc/quakevr/bench/fly_routes.py <basedir> <map[@game]>... --out fly_routes.json` floods each
+  map's free space from the start and strings a route through it (brush-entity centres and pickups as waypoints,
+  trigger volumes kept clear, jumps written as `[x, y, z, 1]`); `fly_routes.json` holds 37 maps. qvrbench:
+  `fly_<map>` / `fly_<map>_flat` (groups fly, flyflat; god mode, ~3000 frames at 7 u/frame) and `timedemo_demo1..3`
+  (group timedemo).
+- **Found:** the PC is far from bound in play (fly-throughs 1.4-3 ms a frame CPU and GPU, AD maps ~4.5); what is left
+  are one-off hitches, mostly the first frames after a load.
+- **Fixed, heat haze in a teleporter view** (vr_haze.cpp sceneFormat): one cached texture per eye made a teleporter
+  view with hot air ask GL (`glGetTexLevelParameteriv`) its format every view, and NVIDIA's threaded driver made the
+  app thread wait. A 12-entry cache (texture, samples, size, framebuffer serial). fly_e1m6 worst 714/885 -> 19/104 ms.
+- **Fixed, the first frame after a load:** the World and Ammo surfaces' font atlases were built by the first frame's
+  text3d draws (30 ms); prewarm step `world fonts` (fontstyle::prepareWorld) makes them in the load. First frame
+  89-94 -> 58-64 ms. Tracy scopes `font atlas made`, `text3d draws`, `text3d screen quads`.
+- **Tests:** vr_fontstyle_test (vrtutorial) 98/0, vr_fontstyle_live_test (vrcalibration, its documented map; on
+  vrtutorial it finds no board) 24/0, haze_preset_test 8/0.
+- **Open (his call, in the report):** the rest of the first frame (portal targets 12-14 ms, alias instances' lazy work
+  10-14, an unzoned ~13 ms tail, the second frame's portal shadow maps ~15) into the prewarm; combat_48's main thread
+  waiting 0.8 ms a frame on the pool; AD maps' box3d new bodies; nav job waits to check on the Quest.
+## deepquest: the Quest 3 flown through the campaign, posed as worn; questprof's GPU numbers were the unworn view (branch agent/deepquest, 2026-12-07)
+
+Full report: qvr-kit/review/perf_1207/deepquest.md. Measurement APK of origin/next 9ee3bcea2 (release key, ThinLTO, tests
+in), his config, unworn, `-unattended`, no prox_close; data in F:/QVR-Work/deepquest/, scripts in the tree's scratch/dq/.
+- **The unworn view triples the GPU.** e1m1, scale 0.7: the runtime's own (table) head pose 11.76 ms GPU, the worn-like
+  `vr_debug_head_pose 1` (+ `vr_debug_hands_front 1`, C5d) 4.10. questprof's figures carry it; its "hands 4.6 ms" is
+  0.12 ms posed at e1m1 and 0.53 in the hub. Every Quest measurement should pose the head.
+- **Fly-throughs** (dq_routes.py: the start plus 7 places per map from its BSP, flown at 200 u/s along line-of-sight paths,
+  a full turn at each; dynres on as he has it): start, e1m1-e1m8, e2m4, e2m6, e3m5, e3m6, e4m3, e4m7, end, the tutorial,
+  the ropes demo, timedemo demo1-3 and co-op with a bot all hold 72 Hz at render scale 1.0 (GPU ~8 ms, 0-0.3% late, no
+  hitch over 30 ms). Not: the hub (GPU 12.6 ms at the 0.55 floor at the spawn, 11.7% missed flying), ad_sepulcher (CPU
+  12.7 avg, 21 p99: server 4.0), the 48-monster fight (CPU 24, GPU 26 at 0.55).
+- **Loads**: the model light grid on a map's first visit 0.9-4.2 s (cached after, by content); the first map of a
+  launch ~1.5-1.9 s more spawn QuakeC than later maps.
+- **Costs named** (vr_profile_detail 4): the hub's flickering torches rebuild the dynamic lightmap every frame (0.65-0.8
+  ms CPU); the fight's "hit model" traces ~2 ms; a mass wake-up's spatial audio 15 ms for 5 frames; two-pass eyes double
+  the alias CPU. No engine change: each fix left is a look/behaviour choice or a larger change (the report's P1-P8).
+- Headset afterwards: his aaf1966 APK back (md5 4c7d22cd), the synced data restored, 461 saves/configs md5-equal, the
+  runs' 86 new files in /data/local/tmp/dq_parked/; battery 92%.

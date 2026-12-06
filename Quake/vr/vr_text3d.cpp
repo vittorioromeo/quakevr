@@ -2578,6 +2578,7 @@ extern "C" void VR_DrawSceneOpaque()
     }
 
     const glm::mat4 viewProjection = gfx::sceneViewProjection();
+    QVR_TRACY_SCOPE(zoneDraws, "text3d draws"); // (profiling builds, deeppc)
     gfx::draw(panels,
               viewProjection,
               {.shade = gfx::Shade::Color, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true});
@@ -2623,7 +2624,8 @@ extern "C" void VR_DrawSceneOpaque()
         { return p.glyphBatch == &screenGlyphs ? p.glyphs : nullptr; });
         gadget::useBrightFont(false);
     }
-    za::SizeT owner = 0; // (the screen whose quad it is: screenParts, in order)
+    za::SizeT owner = 0;                               // (the screen whose quad it is: screenParts, in order)
+    QVR_TRACY_SCOPE(zoneQuads, "text3d screen quads"); // (profiling builds, deeppc)
     for (za::SizeT i = 0; i < screenQuads.size(); i++)
     {
         const ScreenQuad& q = screenQuads[i];
