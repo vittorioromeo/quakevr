@@ -216,22 +216,22 @@ const Mutator registry[] = {
     {.id = "startgun", .label = "Starting gun", // (its summary part with the melee weapon's: summary())
         .options = {"Shotgun", "Nail Pistol", "Heavy Revolver", "Nothing"},
         .help = "The gun a new game starts with, in its hip holster: the shotgun, the nail pistol, the heavy revolver, or none.",
-        .pick = &vr_runpick_startgun, .active = &vr_run_startgun, .forced = startGunForced, .heldBy = "Melee Only"},
+        .pick = &vr_runpick_startgun, .active = &vr_run_startgun, .forced = startGunForced, .heldBy = "Melee Only (no guns)"},
     {.id = "startmelee", .label = "Starting melee weapon",
         .options = {"Axe", "Dagger", "Nothing", "Spear"}, .order = startMeleeOrder,
         .help = "The melee weapon a new game starts with: the axe, the dagger, the spear, or none (bare fists: punch and grab).",
         .pick = &vr_runpick_startmelee, .active = &vr_run_startmelee},
-    {.id = "meleeonly", .label = "Melee Only", .options = {"Off", "On"}, .tags = {"", "Melee only"},
+    {.id = "meleeonly", .label = "Melee Only (no guns)", .options = {"Off", "On"}, .tags = {"", "Melee only"},
         .help = "Guns are not picked up and do not fire; no starting gun (the melee weapon as chosen). Blades, axes, the chainsaw, fists.",
         .pick = &vr_runpick_meleeonly, .active = &vr_run_meleeonly},
-    {.id = "glasscannon", .label = "Glass Cannon", .options = {"Off", "On"}, .tags = {"", "Glass cannon"},
+    {.id = "glasscannon", .label = "Glass Cannon (2x DMG)", .options = {"Off", "On"}, .tags = {"", "Glass cannon"},
         .help = "You and the monsters take double damage.", .pick = &vr_runpick_glasscannon, .active = &vr_run_glasscannon},
     {.id = "pickups", .label = "Randomized Pickups",
         .options = {"Off", "Balanced", "Anything Goes"}, .tags = {"", "Random pickups", "Wild pickups"},
         .help = "The level's pickups swapped as it loads. Balanced: ammo for ammo of a gun you hold or one nearby, health for health, "
                 "armour and weapons for ones close in value. Anything Goes: anything. Keys, runes and triggered items stay.",
         .pick = &vr_runpick_pickups, .active = &vr_run_pickups},
-    {.id = "ironman", .label = "Ironman", .options = {"Off", "On"}, .tags = {"", "Ironman"},
+    {.id = "ironman", .label = "Ironman (no saves)", .options = {"Off", "On"}, .tags = {"", "Ironman"},
         .help = "No saving: save, quicksave and autosave are off. A death sends you back to the start of the level, with what you "
                 "entered it with.",
         .pick = &vr_runpick_ironman, .active = &vr_run_ironman},
@@ -243,23 +243,23 @@ const Mutator registry[] = {
         .help = "Monsters swapped as a map loads. Balanced: one as tough that moves as it does and fits its spot (Arcane "
                 "Dimensions' too when mounted). Anything Goes: any that fits.",
         .pick = &vr_runpick_enemyrandom, .active = &vr_run_enemyrandom},
-    {.id = "rangedknights", .label = "Ranged Knights", .options = {"Off", "On"}, .tags = {"", "Ranged knights"},
+    {.id = "rangedknights", .label = "Knights Use Guns", .options = {"Off", "On"}, .tags = {"", "Ranged knights"},
         .help = "Knights and death knights may hold guns and take them up: mostly their swords (two now and then), crossbows "
                 "with Arcane Dimensions, rarely a chainsaw, more rarely another gun. Needs Armed Humanoids.",
         .pick = &vr_runpick_rangedknights, .active = &vr_run_rangedknights, .forced = armedOnlyForced,
         .heldBy = "Armed Humanoids off"},
-    {.id = "wildweapons", .label = "Wild Weaponry", .options = {"Off", "On"}, .tags = {"", "Wild weaponry"},
+    {.id = "wildweapons", .label = "Randomized Enemy Guns", .options = {"Off", "On"}, .tags = {"", "Wild weaponry"},
         .help = "Armed humanoids may hold any weapon from the first map on, whether you have found it or not (the first grunt "
                 "may hold a rocket launcher). Needs Armed Humanoids.",
         .pick = &vr_runpick_wildweapons, .active = &vr_run_wildweapons, .forced = armedOnlyForced,
         .heldBy = "Armed Humanoids off"},
-    {.id = "armoredfoes", .label = "Armored Foes", .options = {"Off", "On"}, .tags = {"", "Armored foes"},
+    {.id = "armoredfoes", .label = "Foes Wear More Armour", .options = {"Off", "On"}, .tags = {"", "Armored foes"},
         .help = "Armed humanoids spawn in armour far more often (the difficulty's armour types and pieces). Needs Armed "
                 "Humanoids.",
         .pick = &vr_runpick_armoredfoes, .active = &vr_run_armoredfoes, .forced = armedOnlyForced,
         .heldBy = "Armed Humanoids off"},
     // (not held by Armed Humanoids: Arena Mode shows it and always has them; without them it has nothing to change)
-    {.id = "allelites", .label = "All Elites", .options = {"Off", "On"}, .tags = {"", "All elites"},
+    {.id = "allelites", .label = "Every Foe an Elite", .options = {"Off", "On"}, .tags = {"", "All elites"},
         .help = "Every armed humanoid spawns an elite: much quicker to fire, react and close in, more accurate, tougher, "
                 "glowing gold. In the campaigns and in Arena Mode. Needs Armed Humanoids.",
         .pick = &vr_runpick_allelites, .active = &vr_run_allelites},

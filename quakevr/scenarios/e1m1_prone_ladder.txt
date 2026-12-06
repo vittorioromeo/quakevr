@@ -1,0 +1,9 @@
+# e1m1_prone_ladder: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". fixes1206: under the low
+# overhang at e1m1 632 738 40 (his note's spot), lying down, the server's eye for his PVS (origin + view_ofs) was inside
+# the overhang: the ladder 90 units ahead (permanent/id1/e1m1.ent) was culled (vr_ladder_pvs_test).
+title e1m1: the ladder seen lying under the overhang
+map e1m1
+start 632 738 40 200
+god
+notarget
+hint Lie down where you are (the prone key, or the head low in a headset) and look ahead at the ladder by the wall: it stays drawn the whole time, lying or getting up.

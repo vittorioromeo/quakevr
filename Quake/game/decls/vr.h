@@ -3108,6 +3108,8 @@ void VR_SysHands2Test_Start (float); // (vr_syshands2_test.cpp: vr_systems_test 
 void VR_SysHands2Test_Frame ();
 void VR_EliteReloadTest_Start (); // (vr_elitereload_test.cpp: vr_systems_test 97; C++ only, no table line)
 void VR_EliteReloadTest_Frame (); // (vr_elitereload_test.cpp: 97's frames; C++ only, no table line)
+void VR_PitKillTest_Start (); // (vr_pitkill_test.cpp: vr_systems_test 98; C++ only, no table line)
+void VR_PitKillTest_Frame (); // (vr_pitkill_test.cpp: 98's frames; C++ only, no table line)
 void VR_SysPrefsTest_Start (); // (vr_sysprefs_test.cpp: vr_systems_test 86; C++ only, no table line)
 void VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 86's frames; C++ only, no table line)
 void VR_HoldPointTest_Frame ();
