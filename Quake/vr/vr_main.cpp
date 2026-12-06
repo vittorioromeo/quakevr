@@ -6,6 +6,7 @@
 #include "vr_crtheap.h"
 #include <stdio.h>
 #include "vr_hand.hpp"
+#include "vr_gadget.hpp"
 #include "vr_drips.hpp"
 #include "vr_playergore.hpp"
 #include "vr_playerhit.hpp"
@@ -2405,6 +2406,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"shadow atlases", lighting::prepareShadows}, // ~15 ms the first frame with shadows (deeppc2)
     {"gadget font", fontstyle::prepareGadget},    // 17-22 ms the hologram's first message (perf2)
     {"world fonts", fontstyle::prepareWorld},     // the first frame's boards and ammo screens (deeppc)
+    {"gadget pictures", gadget::preparePictures}, // the wrist screen's 57 grey pictures (deeppc3: 1.3 ms, first frame)
 };
 } // namespace
 
