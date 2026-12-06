@@ -28665,6 +28665,29 @@ His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2
 - **Tests:** `vr_disk_pack_test` 16/0 (Debug > Startup, "Disk Pack Test"); mode 2 on a warm root: 336 + 320 checked
   same, 0 differed; vr_program_cache_test 14/0; vr_model_slot_test 12/0. `vr_model_cache_clear` ("Clear Model Cache").
 - **Open:** md5 skins (102 ms warm) not cached yet (D1); the alias VBO itself not cached (its occlusion arrives async).
+
+## diskcache2: the packs' proof runs (release profile, fresh install, migration, read-only); D1 and D3 measured, not done (branch agent/diskcache, 2026-12-07)
+
+- **Release profile** on 197f1a190 (`run_test_suite.py round25 --profile full`, no --allow-flaky, clean; = origin/next
+  9b249ff3a + diskcache): 47 passed, 0 failed, 16.4 min, 4 lanes (next 3b40034dc: 47/0 the same way).
+- **Fresh install** (the agent base's whole `cache` folder moved aside): e1m1 plays; the packs made (one dequant, one
+  skinedges segment). The next run: 336 + 320 records read; with `vr_mdl_dequant_cache 2; vr_model_cache 2` 336 + 320
+  checked same, 0 differed.
+- **Migration** (a root with 316 loose `.dqt` files of next's, the kit's qbase cache): 334 read from them, checked same
+  (0 differed); 313 moved into one segment, 3 (not e1m1's) left loose. The next run: 336 from the pack, same.
+- **Read-only root** (each folder denied add-file/add-folder/delete-child, each file read-only): empty, e1m1 plays with
+  every record a miss, nothing written, no error; warm, 336 + 320 read and checked same, nothing written or rejected.
+  (A deny ACE on a file stops reading it too: icacls adds SYNCHRONIZE; the first try's "0 files" was that, not the game.)
+- **D1, md5 skins: measured, not done.** New vr_startup_times lines under "md5: skins and normal maps": e1m1, Quest
+  preset, Release, medians of 3: images read and decoded 35.9 ms (94 lookups, 28 found), prepared and uploaded 45.6
+  ms (28); the body's 33 textures inside that (a temporary split): alpha scan + picmip 4.4, level 0 upload 4.5, CPU mips
+  made and uploaded 15.1. A cached prepared chain is 5.6 MB a 1024^2 skin (157 MB for the 28): the packs read
+  dequant's 9 MB in 5.5-6 ms (~1.6 GB/s with the hash), so the read alone (~60-100 ms warm, more from a cold disk), the
+  TGA's content hash (84 MB) and the uploads it still needs cost as much as or more than the ~80 ms it would replace.
+  Not a clear gain: left out. Cheaper same-result leads: the CPU mip chain on the pool (row bands, same bytes).
+- **D3** ("their skins", 320 .mdl skins): the same trade at 4x the source's size (8-bit in memory -> RGBA mips read
+  back); not same-result-small; not done.
+- Android `build_native.sh` built (libquakevr.so).
 ## deepquest4: the voice-start cap measured on the Quest and set off; the mix's stats; the Tracy build fixed (branch agent/deepquest3, 2026-12-07)
 
 - **vr_snd_voice_starts default 0 (off)**, now a cvar (not saved; it was a tunable, a constant in release builds, so
