@@ -1425,8 +1425,8 @@ void info_f()
                s.unlitWindows);
     const sunvol::Stats& v = sunvol::stats();
     Con_Printf(
-        "  sun volume: %dx%dx%d cells of %.0f/%.0f u, %.2f MB, %d lit (%d sky, %d air; %d sky leaves), baked in %.1f ms, hash %016llx; strongest shaft (%.0f %.0f "
-        "%.0f), %.0f u of light; %d lit %.0f-unit cubes for the motes\n",
+        "  sun volume: %dx%dx%d cells of %.0f/%.0f u, %.2f MB, %d lit (%d sky, %d air; %d sky leaves), baked in %.1f ms (columns %.1f, light %.1f, rest %.1f), hash "
+        "%016llx; strongest shaft (%.0f %.0f %.0f), %.0f u of light; %d lit %.0f-unit cubes for the motes\n",
         v.nu,
         v.nv,
         v.nw,
@@ -1438,6 +1438,9 @@ void info_f()
         v.airCells,
         v.skyLeaves,
         v.bakeMs,
+        v.columnsMs,
+        v.lightMs,
+        v.bakeMs - v.columnsMs - v.lightMs,
         static_cast<unsigned long long>(v.hash),
         static_cast<double>(v.best.x),
         static_cast<double>(v.best.y),

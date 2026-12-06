@@ -24,6 +24,7 @@
 #include "tunables/vr_tunables_amb.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_glutil.hpp"
+#include "vr_jobs.hpp"
 #include "vr_profile.hpp"
 
 namespace qvr::ambshafts::sunvol
@@ -69,7 +70,6 @@ Baked baked; // seat-shared: the map's sun volume
 // The bake's working rows (freed after each bake: a map's load allocates them, ~14 MB at most, not kept).
 struct Work
 {
-    za::Vector<Leaf>   leaves;
     za::Vector<za::U8> kinds; // nu x nv x nw
     za::Vector<float>  light, age, lightIn, ageIn, tmpA, tmpB, display, colSum, bestRun, bestEnd;
     za::Vector<double> sat, satAir; // summed-area tables (nu+1) x (nv+1): the light, the open air
@@ -77,6 +77,8 @@ struct Work
     const qmodel_t*    model{nullptr};
 };
 Work work; // seat-shared: the bake's working rows (one bake at a time, at the map's load)
+
+jobs::Site columnsSite{"sun volume columns"}; // seat-shared: the bake's column walks' job site (vr_jobs_sites)
 
 [[nodiscard]] glm::vec3 edgeStart(const qmodel_t* m, const int se)
 {
@@ -113,17 +115,24 @@ Work work; // seat-shared: the bake's working rows (one bake at a time, at the m
     return false;
 }
 
-// The leaves along a + d t, t0..t1, in order; `enter` the node whose plane begins this piece.
-void walk(const mnode_t* node, const glm::vec3& a, const glm::vec3& d, const float t0, const float t1, const mnode_t* enter)
+// The leaves along a + d t, t0..t1, in order, into `out`; `enter` the node whose plane begins this piece. (Each
+// column its own: the bake walks the columns on the job pool, pcprof.)
+void walk(za::Vector<Leaf>& out,
+          const mnode_t*    node,
+          const glm::vec3&  a,
+          const glm::vec3&  d,
+          const float       t0,
+          const float       t1,
+          const mnode_t*    enter)
 {
     if (node->contents < 0)
     {
         if (t1 > t0)
         {
-            const bool fromSolid = !work.leaves.empty() && work.leaves.back().contents == CONTENTS_SOLID;
+            const bool fromSolid = !out.empty() && out.back().contents == CONTENTS_SOLID;
             const bool sky       = node->contents != CONTENTS_SOLID && fromSolid && enter &&
                                    skyFaceAt(work.model, enter, a + d * t0);
-            work.leaves.pushBack(Leaf{t0, t1, node->contents, sky});
+            out.pushBack(Leaf{t0, t1, node->contents, sky});
         }
         return;
     }
@@ -133,18 +142,18 @@ void walk(const mnode_t* node, const glm::vec3& a, const glm::vec3& d, const flo
     const float     d1 = glm::dot(n, a + d * t1) - p->dist;
     if (d0 >= 0.f && d1 >= 0.f)
     {
-        walk(node->children[0], a, d, t0, t1, enter);
+        walk(out, node->children[0], a, d, t0, t1, enter);
         return;
     }
     if (d0 < 0.f && d1 < 0.f)
     {
-        walk(node->children[1], a, d, t0, t1, enter);
+        walk(out, node->children[1], a, d, t0, t1, enter);
         return;
     }
     const float tm   = t0 + (t1 - t0) * (d0 / (d0 - d1));
     const int   side = d0 < 0.f ? 1 : 0;
-    walk(node->children[side], a, d, t0, tm, enter);
-    walk(node->children[side ^ 1], a, d, tm, t1, node);
+    walk(out, node->children[side], a, d, t0, tm, enter);
+    walk(out, node->children[side ^ 1], a, d, tm, t1, node);
 }
 
 // A [a, 1-2a, a] pass along one way of the slice, `a` per cell (k * variance share).
@@ -183,8 +192,8 @@ void hashBytes(za::U64& h, const void* data, const za::SizeT n)
 
 [[nodiscard]] za::SizeT workBytes()
 {
-    za::SizeT n = work.leaves.capacity() * sizeof(Leaf) + work.kinds.capacity() + work.brickLit.capacity() +
-                  (work.sat.capacity() + work.satAir.capacity()) * sizeof(double);
+    za::SizeT                      n = work.kinds.capacity() + work.brickLit.capacity() +
+                                       (work.sat.capacity() + work.satAir.capacity()) * sizeof(double);
     const za::Vector<float>* const rows[] =
         {&work.light,
          &work.age,
@@ -276,55 +285,66 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
     // 1. Each column's cells, from the BSP's leaves along it.
     work.kinds.resize(cells);
     const float wLen = static_cast<float>(nw) * cellW;
-    for (int j = 0; j < nv; ++j)
+    // (pcprof: the columns' walks, two thirds of the bake, on the job pool by rows; each column writes only its own
+    // cells, so the result is the same bytes as one thread's: the hash says so)
+    jobs::parallelFor(columnsSite,
+                      static_cast<za::SizeT>(nv),
+                      4,
+                      [&](const za::SizeT j0, const za::SizeT j1)
     {
-        for (int i = 0; i < nu; ++i)
+        za::Vector<Leaf> leaves;
+        for (int j = static_cast<int>(j0); j < static_cast<int>(j1); ++j)
         {
-            const float     cu = origin.x + (static_cast<float>(i) + 0.5f) * cellU;
-            const float     cv = origin.y + (static_cast<float>(j) + 0.5f) * cellU;
-            const glm::vec3 a  = u * cu + v * cv + w * origin.z;
-            work.leaves.clear();
-            walk(m->nodes, a, w, 0.f, wLen, nullptr);
-            za::SizeT li = 0;
-            for (int k = 0; k < nw; ++k)
+            for (int i = 0; i < nu; ++i)
             {
-                const float k0   = static_cast<float>(k) * cellW;
-                const float k1   = k0 + cellW;
-                CellKind    kind = Air;
-                bool        air  = false;
-                while (li < work.leaves.size() && work.leaves[li].t1 <= k0)
+                const float     cu = origin.x + (static_cast<float>(i) + 0.5f) * cellU;
+                const float     cv = origin.y + (static_cast<float>(j) + 0.5f) * cellU;
+                const glm::vec3 a  = u * cu + v * cv + w * origin.z;
+                leaves.clear();
+                walk(leaves, m->nodes, a, w, 0.f, wLen, nullptr);
+                za::SizeT li = 0;
+                for (int k = 0; k < nw; ++k)
                 {
-                    ++li;
-                }
-                for (za::SizeT q = li; q < work.leaves.size() && work.leaves[q].t0 < k1; ++q)
-                {
-                    const Leaf& l    = work.leaves[q];
-                    const float over = za::min(l.t1, k1) - za::max(l.t0, k0);
-                    if (l.contents == CONTENTS_SKY || (l.skyIn && l.t0 >= k0))
+                    const float k0   = static_cast<float>(k) * cellW;
+                    const float k1   = k0 + cellW;
+                    CellKind    kind = Air;
+                    bool        air  = false;
+                    while (li < leaves.size() && leaves[li].t1 <= k0)
                     {
-                        if (over > 0.25f || l.skyIn)
+                        ++li;
+                    }
+                    for (za::SizeT q = li; q < leaves.size() && leaves[q].t0 < k1; ++q)
+                    {
+                        const Leaf& l    = leaves[q];
+                        const float over = za::min(l.t1, k1) - za::max(l.t0, k0);
+                        if (l.contents == CONTENTS_SKY || (l.skyIn && l.t0 >= k0))
                         {
-                            kind = Sky;
-                            air  = false;
+                            if (over > 0.25f || l.skyIn)
+                            {
+                                kind = Sky;
+                                air  = false;
+                            }
+                        }
+                        else if (l.contents == CONTENTS_SOLID)
+                        {
+                            if (over > SOLID_MIN && kind != Solid && kind != FloorCell)
+                            {
+                                kind = air ? FloorCell : Solid; // (air lit above it in the cell: it shows, passes none on)
+                            }
+                        }
+                        else if (over > 0.25f && (kind == Air || kind == Sky))
+                        {
+                            air = true; // (air below solid in the cell stays dark: the solid's)
                         }
                     }
-                    else if (l.contents == CONTENTS_SOLID)
-                    {
-                        if (over > SOLID_MIN && kind != Solid && kind != FloorCell)
-                        {
-                            kind = air ? FloorCell : Solid; // (air lit above it in the cell: it shows, passes none on)
-                        }
-                    }
-                    else if (over > 0.25f && (kind == Air || kind == Sky))
-                    {
-                        air = true; // (air below solid in the cell stays dark: the solid's)
-                    }
+                    work.kinds[static_cast<za::SizeT>(k) * slice + static_cast<za::SizeT>(j) * nu +
+                               static_cast<za::SizeT>(i)] = kind;
                 }
-                work.kinds[static_cast<za::SizeT>(k) * slice + static_cast<za::SizeT>(j) * nu + static_cast<za::SizeT>(i)] = kind;
             }
         }
-    }
+    });
 
+    const double tColumns = Sys_DoubleTime();
     // 2. The light down the columns, slice by slice, spread by the sun's size: a shaft widens below its opening as a
     // penumbra does, linearly with the depth below it (each cell remembers its light's age: slices since the sky).
     const float tanSun = za::tan(za::clamp(vr_amb_shafts_sun_size.value, 0.f, 20.f) * (PI / 180.f));
@@ -464,6 +484,7 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
             }
         }
     }
+    const double tLight = Sys_DoubleTime();
     // The strongest shaft: the column with the longest run of a shaft's light (not open sky), its middle.
     za::SizeT bestC = 0;
     for (za::SizeT c = 0; c < slice; ++c)
@@ -552,6 +573,8 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
     st.workMegabytes = static_cast<float>(workBytes()) / (1024.f * 1024.f);
     work             = Work{}; // (gemrev2 perf 1: its rows freed, up to ~14 MB; the next map's bake allocates its own)
     st.bakeMs        = (Sys_DoubleTime() - t0) * 1000.0;
+    st.columnsMs     = (tColumns - t0) * 1000.0;
+    st.lightMs       = (tLight - tColumns) * 1000.0;
 }
 
 float sample(const glm::vec3& p)

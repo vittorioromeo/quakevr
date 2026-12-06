@@ -14105,6 +14105,11 @@ QVR_CYCLE(vr_debug_arm,
           {2.f, "Trace File"},
           {5.f, "Elbow Steps"},
           {6.f, "Elbow Steps Most"})
+QVR_TOGGLE(vr_body_elbow_keep,
+           "Elbow Keeps Its Bend",
+           "On (as shipped): an arm whose shoulder-to-wrist line comes near the way its elbow bends to (a hand going up "
+           "onto a ladder's rung over the shoulder) keeps its elbow's way, turning it only so fast, instead of swinging "
+           "it round in a frame. Off: as before, to compare (Arm IK's Elbow Steps measure it). Not saved.")
 QVR_CYCLE(vr_debug_2h_grip,
           "Two-Handed Grip",
           "Each grip the helping hand takes (a sword's or the crowbar's: below the hand or along the blade) and why "

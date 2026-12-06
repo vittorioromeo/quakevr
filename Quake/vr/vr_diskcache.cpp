@@ -10,6 +10,9 @@
 #include "cvar.h"
 #include "console.h"
 #include "host.h"
+#include "common.h"
+#include "vr_api_fs.h"
+#include "vr_testkit.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -765,14 +768,21 @@ extern "C" void VR_NormalCacheChecked(int same, const char* name)
 // each a set of ~120 programs, 45-75 s to compile on the Quest 3): a program is dropped only when no session used it
 // for progKeepSessions sessions, or the oldest first past progMaxBytes (a version 1 pack is read: its programs as
 // last used by the session before).
-// (From harness4's stash: on the PC it saved nothing, 273 vs 296 ms, so it is off there by default.)
+// (From harness4's stash: on the PC it saved nothing, 273 vs 296 ms, so it was off there by default. startupcache,
+// 2026-12-06: on there too, as 1.2.0's Intel players wait ~100 s for the set at every start (ROUND26 "startupcache"),
+// except under -glescompat and GL safe mode; never where the driver has no binary format.)
+// Not keyed by the build: a program has no state from the engine but its text (no glBindAttribLocation, no
+// transform feedback, no separable programs), which the key hashes; so an update compiles only the shaders it changed.
+// Other drivers' packs: the newest progKeepPacks kept (a laptop's two GPUs, a driver rolled back), the rest go when a
+// new driver's pack is made (a driver update).
 namespace
 {
 
 constexpr char      progMagic[4]     = {'Q', 'V', 'P', 'B'};
 constexpr unsigned  progVersion      = 2;
-constexpr unsigned  progKeepSessions = 24;                       // a set unused this many sessions goes
-constexpr za::SizeT progMaxBytes = za::SizeT{128} * 1024 * 1024; // the pack's binaries at most (the oldest go first)
+constexpr unsigned  progKeepSessions = 24;                        // a set unused this many sessions goes
+constexpr za::SizeT progMaxBytes  = za::SizeT{128} * 1024 * 1024; // the pack's binaries at most (the oldest go first)
+constexpr za::SizeT progKeepPacks = 3;                            // other drivers' packs kept (the newest)
 
 struct ProgEntry
 {
@@ -792,15 +802,62 @@ struct ProgCache
     bool                  batch    = false; // inside GL_CreateShaders: written at its end
     bool                  dirty    = false;
     const char*           loadNote = ""; // the pack's read, for the start-up trace (VR_StepNote)
-    int hits = 0, misses = 0;            // this batch's programs given back / not in the pack (VR_ProgCacheEnd's note)
+    int  hits = 0, misses = 0;           // this batch's programs given back / not in the pack (VR_ProgCacheEnd's note)
+    int  rejects   = 0;                  // this batch's binaries the driver refused (counted in misses: compiled)
+    bool noFormats = false;              // the driver has no binary format (GL_NUM_PROGRAM_BINARY_FORMATS 0): off
 };
 ProgCache progCache;
+
+za::String progDir()
+{
+    return rootDir() + "/programs";
+}
 
 za::String progPath(unsigned long long driver)
 {
     char name[48];
     snprintf(name, sizeof(name), "/programs/%016llx.bin", driver);
     return rootDir() + name;
+}
+
+bool progIsPackName(const char* name)
+{
+    const za::SizeT n = ZA_STRLEN(name);
+    return n > 4 && ZA_STRCMP(name + n - 4, ".bin") == 0;
+}
+
+// Other drivers' packs past the newest progKeepPacks removed (called when this driver had none: a new driver).
+void progPruneOthers()
+{
+    struct Pack
+    {
+        za::String path;
+        za::I64    stamp;
+    };
+    const za::String dir = progDir();
+    char             mine[32];
+    snprintf(mine, sizeof(mine), "%016llx.bin", progCache.driver);
+    za::Vector<Pack> others;
+    qvr::files::forEachEntry(dir.cStr(),
+                             [&](const char* name, bool isDirectory)
+    {
+        if (!isDirectory && progIsPackName(name) && ZA_STRCMP(name, mine) != 0)
+        {
+            const za::String path = dir + "/" + name;
+            others.pushBack(Pack{path, qvr::files::lastWriteTime(path.cStr())});
+        }
+    });
+    while (others.size() > progKeepPacks)
+    {
+        za::SizeT oldest = 0;
+        for (za::SizeT i = 1; i < others.size(); i++)
+        {
+            oldest = others[i].stamp < others[oldest].stamp ? i : oldest;
+        }
+        Con_DPrintf("vr_program_cache: an older driver's pack removed: %s\n", others[oldest].path.cStr());
+        qvr::files::remove(others[oldest].path.cStr());
+        others.erase(others.begin() + oldest);
+    }
 }
 
 void progLoad()
@@ -939,7 +996,7 @@ void progWrite()
     }
     // The file written on the game's pool (the pack is up to 128 MB: a program made in play, or a queued set's
     // every-10-s save, waited for it on the main thread); its bytes made here, from the entries the main thread changes.
-    const za::String dir  = rootDir() + "/programs";
+    const za::String dir  = progDir();
     const za::String path = progPath(progCache.driver);
     if (progWriteFailed.exchangeSeqCst(false))
     {
@@ -975,11 +1032,31 @@ ProgEntry* progFind(unsigned long long key)
 
 extern "C" int VR_ProgCacheOn(void)
 {
+    if (progCache.noFormats)
+    {
+        return 0;
+    }
 #if defined(__ANDROID__)
     return qvr::vr_program_cache.value >= 1.f;
 #else
-    return qvr::vr_program_cache.value >= 2.f;
+    // 1: not under -glescompat (the Quest's shaders tried on the PC: their tests as before) nor GL safe mode (the most
+    // careful start: a binary that crashed the driver is not given back again); 2: there too.
+    if (qvr::vr_program_cache.value >= 2.f)
+    {
+        return 1;
+    }
+    return qvr::vr_program_cache.value >= 1.f && !VR_GLESCompat() && !VR_GLSafeMode() ? 1 : 0;
 #endif
+}
+
+extern "C" void VR_ProgCacheFormats(int formats)
+{
+    if (formats <= 0 && !progCache.noFormats)
+    {
+        progCache.noFormats = true;
+        VR_StepNote("program cache: off (the driver has no program binary format)");
+        Con_DPrintf("vr_program_cache: off, the driver offers no program binary format\n");
+    }
 }
 
 extern "C" unsigned long long VR_ProgCacheKey(unsigned long long h, const char* text)
@@ -1000,6 +1077,10 @@ extern "C" void VR_ProgCacheBegin(const char* vendor, const char* renderer, cons
         progCache.loaded = true;
         const double t0  = Sys_DoubleTime();
         progLoad();
+        if (progCache.entries.empty())
+        {
+            progPruneOthers(); // (a new driver, or a cleared cache: the old drivers' packs past the newest few go)
+        }
         VR_TimeAdd(progCache.entries.empty() ? "  the program cache's pack: none" : "  the program cache's pack read",
                    Sys_DoubleTime() - t0); // load timing (vr_startup_times)
         Con_DPrintf("vr_program_cache: %d programs in %s\n",
@@ -1011,7 +1092,7 @@ extern "C" void VR_ProgCacheBegin(const char* vendor, const char* renderer, cons
                     progPath(driver).cStr());
     }
     progCache.batch = true;
-    progCache.hits = progCache.misses = 0;
+    progCache.hits = progCache.misses = progCache.rejects = 0;
 }
 
 extern "C" const void* VR_ProgCacheFind(unsigned long long key, unsigned* format, int* length)
@@ -1031,6 +1112,10 @@ extern "C" const void* VR_ProgCacheFind(unsigned long long key, unsigned* format
 
 extern "C" void VR_ProgCacheReject(unsigned long long key)
 {
+    // (counted as compiled: a damaged pack, or a driver that changed under the same version string)
+    progCache.hits--;
+    progCache.misses++;
+    progCache.rejects++;
     for (za::SizeT i = 0; i < progCache.entries.size(); i++)
     {
         if (progCache.entries[i].key == key)
@@ -1072,11 +1157,12 @@ extern "C" void VR_ProgCacheEnd(void)
     {
         // (a pack read but programs missing from it: their text changed since it was written, a new build's shaders or
         // switches: those are compiled from their sources, the slow start, and added)
-        VR_StepNote("program cache: %d from their binaries, %d compiled (%s)",
+        VR_StepNote("program cache: %d from their binaries, %d compiled (%s; %d binaries the driver refused)",
                     progCache.hits,
                     progCache.misses,
                     progCache.hits ? "not in the pack: their shaders changed since (a new build) or are new"
-                                   : "none in the pack matched: a new build's shaders, or no pack");
+                                   : "none in the pack matched: a new build's shaders, or no pack",
+                    progCache.rejects);
     }
     else
     {
@@ -1102,4 +1188,172 @@ extern "C" void VR_ProgCacheCounts(int* hits, int* misses)
 {
     *hits   = progCache.hits;
     *misses = progCache.misses;
+}
+
+// vr_program_cache_clear (Debug > Startup): every driver's pack removed; the next start compiles every program.
+extern "C" void VR_ProgCacheClear_f(void)
+{
+    progWriting.wait();
+    const za::String       dir = progDir();
+    za::Vector<za::String> packs;
+    qvr::files::forEachEntry(dir.cStr(),
+                             [&](const char* name, bool isDirectory)
+    {
+        if (!isDirectory && progIsPackName(name))
+        {
+            packs.pushBack(dir + "/" + name);
+        }
+    });
+    int removed = 0;
+    for (const za::String& pack : packs)
+    {
+        removed += qvr::files::remove(pack.cStr()) ? 1 : 0;
+    }
+    progCache.entries.clear();
+    progCache.dirty = false;
+    Con_Printf("vr_program_cache_clear: %d of %d packs removed from %s; the next start compiles every program\n",
+               removed,
+               static_cast<int>(packs.size()),
+               dir.cStr());
+}
+
+namespace
+{
+
+enum class ProgDamage
+{
+    Truncate, // cut in the middle of a program's binary (a write stopped short)
+    Garble,   // the layout whole, every binary's bytes changed (the driver must refuse them)
+    NotAPack, // another file's bytes
+    Empty,    // nothing
+};
+
+// The pack on disk damaged as `how`; the next GL_CreateShaders reads it again. False: no pack to damage.
+bool progDamage(ProgDamage how)
+{
+    progWriting.wait();
+    const za::String path = progPath(progCache.driver);
+    za::Vector<char> bytes;
+    if (!qvr::files::readBytes(path.cStr(), bytes) || bytes.size() < 16)
+    {
+        return false;
+    }
+    if (how == ProgDamage::Truncate)
+    {
+        bytes.resize(bytes.size() / 2);
+    }
+    else if (how == ProgDamage::Garble)
+    {
+        unsigned count = 0;
+        ZA_MEMCPY(&count, bytes.data() + 8, 4);
+        za::SizeT at = 16;
+        for (unsigned i = 0; i < count && at + 20 <= bytes.size(); i++)
+        {
+            unsigned length = 0;
+            ZA_MEMCPY(&length, bytes.data() + at + 12, 4);
+            at += 20;
+            for (za::SizeT b = 0; b < length && at + b < bytes.size(); b++)
+            {
+                bytes[at + b] = static_cast<char>(bytes[at + b] ^ 0x5a);
+            }
+            at += length;
+        }
+    }
+    else if (how == ProgDamage::NotAPack)
+    {
+        static constexpr char text[] = "not a program pack: a stray file in its place\n";
+        bytes.resize(sizeof(text));
+        ZA_MEMCPY(bytes.data(), text, sizeof(text));
+    }
+    else
+    {
+        bytes.clear();
+    }
+    if (!qvr::files::writeBytes(path.cStr(), bytes.data(), bytes.size()))
+    {
+        return false;
+    }
+    progCache.loaded = false; // (read again at the next GL_CreateShaders)
+    return true;
+}
+
+int progPackCount()
+{
+    progWriting.wait();
+    za::Vector<char> bytes;
+    unsigned         count = 0;
+    if (qvr::files::readBytes(progPath(progCache.driver).cStr(), bytes) && bytes.size() >= 16 &&
+        ZA_MEMCMP(bytes.data(), progMagic, 4) == 0)
+    {
+        ZA_MEMCPY(&count, bytes.data() + 8, 4);
+    }
+    return static_cast<int>(count);
+}
+
+} // namespace
+
+// vr_program_cache_test (ROUND26 "startupcache"): the engine's set made again from a pack damaged each way (cut short,
+// its binaries garbled, another file, empty): every program made (from its sources), the pack written whole again, the
+// next set all from their binaries. Ends on "program_cache_test: N passed, M failed".
+extern "C" void VR_ProgCacheTest_f(void)
+{
+    constexpr const char* testName = "program_cache_test";
+    qvr::testkit::Tally   tally;
+    auto                  check = [&](bool ok, const char* what)
+    {
+        Con_Printf("%s: %s: %s (%d from binaries, %d compiled, %d refused)\n",
+                   testName,
+                   ok ? "PASS" : "FAIL",
+                   what,
+                   progCache.hits,
+                   progCache.misses,
+                   progCache.rejects);
+        tally.check(ok);
+    };
+    if (!VR_ProgCacheOn())
+    {
+        check(false, "the program cache is off (vr_program_cache 0, -glescompat, GL safe mode or no binary format)");
+        tally.verdict(testName);
+        return;
+    }
+    GL_ReloadShadersFor("vr_program_cache_test");
+    const int total = progCache.hits + progCache.misses;
+    check(total > 0 && progPackCount() >= total, "the set made, every program in the pack");
+    auto warm = [&](const char* what)
+    {
+        progWriting.wait();
+        progCache.loaded = false;
+        GL_ReloadShadersFor("vr_program_cache_test");
+        check(progCache.hits == total && progCache.misses == 0, what);
+    };
+    warm("warm: every program from its binary");
+    struct Case
+    {
+        ProgDamage  how;
+        const char* name;
+        bool        refused; // the driver refuses binaries (the rest: the pack's read drops them)
+    };
+    const Case cases[] = {
+        {ProgDamage::Truncate, "cut short", false},
+        {ProgDamage::Garble, "binaries garbled", true},
+        {ProgDamage::NotAPack, "not a pack", false},
+        {ProgDamage::Empty, "empty", false},
+    };
+    for (const Case& c : cases)
+    {
+        if (!progDamage(c.how))
+        {
+            check(false, va("%s: no pack to damage", c.name));
+            continue;
+        }
+        GL_ReloadShadersFor("vr_program_cache_test");
+        const bool made = progCache.hits + progCache.misses == total && progCache.misses > 0;
+        check(made && (c.refused ? progCache.rejects == total : progCache.rejects == 0),
+              va("%s: every program made, the damaged ones from their sources", c.name));
+        check(progPackCount() >= total, va("%s: the pack written whole again", c.name));
+        char what[128]; // (not va's: the set's own messages reuse its buffers)
+        q_snprintf(what, sizeof(what), "%s: then every program from its binary", c.name);
+        warm(what);
+    }
+    tally.verdict(testName);
 }

@@ -27761,3 +27761,165 @@ Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder
   distance along the ray with the view's own projection; made only where the driver has the extension
   (VR_SunVolumeFetchAble), used only when there are no distances. The PC's program and look are unchanged (its text
   gains #ifdefs only).
+## startupcache: the GL program binary cache on for the PC (branch agent/startupcache, 2026-12-06)
+
+The 1.2.0 to-do's start-up item (Intel: ~100 s of shader compiles at every start). The program cache (`vr_program_cache`,
+vr_diskcache.cpp; QUEST_OPTIMISATIONS.md C4d) was Android-only by default; it is now on for the PC too.
+- **Behaviour**: `vr_program_cache 1` (the default, archived as before, so every config gets it): on everywhere, except on
+  the PC under `-glescompat` (the Quest's shaders tried on the PC: gles_render and the async tests as before) and in GL
+  safe mode (the most careful start: a binary that crashed the driver is never given back again; a crashed start leads
+  to safe mode, so the cache can't keep a player from starting). `2`: on there too (shaders_async_test uses it). `0`:
+  off. Never where the driver offers no binary format (`GL_NUM_PROGRAM_BINARY_FORMATS` 0, read once per run:
+  `VR_ProgCacheFormats`; a start-up note says so).
+- **Key and file**: as before, one pack per driver identity (vendor, renderer, version string: a driver update or another
+  GPU reads another pack), each program keyed by the very text the driver compiles. Under `<basedir>/cache/programs/`
+  (the writable base dir, where the config and the other caches live; `vr_cache_dir` moves it). **Not keyed by the
+  build** (a decision, against the brief's letter): the programs carry no engine state but their text (no
+  glBindAttribLocation, transform feedback or separable programs; checked by grep), so an update recompiles only the
+  shaders it changed, not all of them (on Intel: the ~100 s again at every update otherwise). New: when a driver has no
+  pack yet (a driver update), the other drivers' packs past the newest 3 are removed (`progKeepPacks`).
+- **Validation**: unchanged and proven: every binary goes through `glProgramBinary` + `GL_LINK_STATUS`; a refused one is
+  compiled from its sources and its new binary replaces it; a pack cut short keeps the programs before the cut; a file
+  that isn't a pack (or empty) is ignored and rewritten. A refused binary now counts as compiled (the set's line and
+  start-up note say "N binaries the driver refused").
+- **Commands** (Debug > Startup, beside Cache Info): `vr_program_cache_clear` removes every pack (the next start compiles
+  everything); `vr_program_cache_test` makes the engine's set again from a pack damaged four ways (cut in half, every
+  binary XOR-garbled, a stray text file, empty) and checks each: every program made (the damaged ones from source, the
+  garbled ones refused by the driver: 114 of 114), the pack written whole again, the next set all from binaries. Verdict
+  `program_cache_test: N passed, M failed`; run: `run.sh <tree> -Script "wait5;vr_program_cache_test;toggleconsole;quit"
+  -QuitOn "program_cache_test: [0-9]+ passed"` (~35 s, three of the sets are compiled).
+- **Measured on this PC (NVIDIA)**, start-up to the first frame drawn (`vr_startup_times` summary), 114 programs:
+  `vr_program_cache 0` 0.85-1.03 s; the cache warm 0.84-0.94 s (GL_CreateShaders ~330 ms, 114 from binaries in ~300 ms);
+  the cache cold (just cleared) 3.3-10.4 s. NVIDIA's own driver shader cache already serves a repeat start (that's why
+  off and warm are the same here, and why harness4 saw nothing on the PC). The set's true compile (new text, both caches
+  missed): 12.9-13.3 s. The retrievable hint costs NVIDIA nothing: after a cold set with the cache on, the same set again
+  took 391 ms (its own cache served it). `__GL_SHADER_DISK_CACHE=0` does not turn NVIDIA's Windows cache off (tried), so
+  an Intel-like start can't be shown here; the cold 3-10 s figures are a cleared pack with NVIDIA's cache partly warm,
+  a one-time cost after `vr_program_cache_clear` or the first start with this build.
+  Some runs were on a busy machine (another tree's batch; pcprof's lock was up for the first measuring batch, which I let
+  finish before seeing it: its numbers match the later ones).
+- **Expected elsewhere**: Intel's Windows GL driver keeps nothing between starts (the reported ~100 s every start): the
+  first start stays ~100 s, every later start should take the warm path, roughly a second or two of program loads (the
+  Quest's own: 51 s cold to 0.13 s warm); after an update, only changed shaders compile. AMD: an earlier note
+  (QUEST_OPTIMISATIONS.md, the async set's "PC tests") says AMD compiles retrievable programs more slowly, so an AMD
+  player may pay a few seconds once per new shader set, then the warm path (not measured: no AMD here). This PC: RTX
+  4090, driver 621.01.
+- **Option 2 (world shaders compiled when first needed): written up, not done.** The mechanism exists: `gl_shaders_lazy`
+  (gl_shaders.c, `GL_ShadersLazyStart` and the lazy getters in gl_shaders_programs.c) makes only the defaults' world,
+  alias, water and particle variants at the start under the ES profile; `R_PrewarmSelectedPrograms` makes the current
+  settings' at each map load. On the PC it is one condition (`gl_shaders_lazy = VR_GLESForm(...) || <pc switch>`), and
+  could save about half of a cold start's programs (the ES note: the Quest preset uses ~half). Not done tonight because
+  it isn't safe without a sweep: every PC-only draw path that reads `glprogs.world[...]`/`alias[...]` directly instead of
+  through the getters would draw with program 0, and the multiview twins (made from `gl_progsources` at
+  GL_MultiviewPrepare) and the PC's own forms (`vr_gl_pc_forms`) were only exercised lazily on the ES profile. With the
+  program cache on, it only shortens the first start (and the first after an update), so it's a smaller win than the
+  cache. Next step, if wanted: a `vr_shaders_lazy` cvar (default 0 on the PC), a grep sweep for direct `glprogs.` reads
+  of the lazy groups, then gles_render-style image diffs of the PC with it on and off.
+- **Tests**: program_cache_test 14/0; gles_render 16/5 (the known 5); vr_multiview_check 108/0; `-glescompat` and `-glsafe`
+  starts read no pack (cache off there, as designed). Android/Quest: same code path and defaults; the only changes that
+  reach it are the no-format check (the Quest has formats), the refused-binary counting and the pruning of other
+  drivers' packs (the Quest has one driver).
+- Files: Quake/vr/vr_diskcache.cpp, Quake/vr/iw/gl_shaders_{cache,deferred,reload}.c, Quake/vr/vr_api_runtime.h,
+  Quake/vr/vr_cvars.inc, Quake/vr/vr_main.cpp, Quake/vr/vr_menu_debug.inc, Quake/q_glapi.h (regenerated).
+## pcprof: PC profiling of the new features (branch agent/pcprof, 2026-12-06)
+
+What each newer feature costs on PC, where the top costs and hitches come from, and two safe optimisations. RTX 4090,
+headless mock (2048² multiview eyes) and flat; LTO build, `--exclusive`, unpaced frames (so "CPU" is the frame's busy
+time and "GPU" the eyes' timer queries; the mock runs unpaced even with `-RealTime`, flat at 90 Hz). Avg / p99 / worst in
+ms, best of 2 repeats of a 600-frame window. Raw tables, profile CSVs and logs: `F:/QVR-Work/pcprof/` (plan_a: all
+ambient off; plan_b: each feature off; plan_c: the gameplay features; before3/after3, profile_*3: the fixes; startup).
+Driver scripts were scratch (pcprof_bench.py, pcprof_sum.py, pcprof_tree.py); the scenarios are in `qvrbench.py`'s
+pcprof group: turn_start, turn_ropesdemo, turn_tutorial, turn_e1m1 (8 looks 45° apart), mp_bots8 (dm3, 8 bots),
+ragdolls_pile20 (20 grunts dying at once). Some plan_b/plan_c runs after 04:47 overlapped a stray test batch (CPU numbers
+there are noisier; GPU timer numbers are fine); before3/after3 and the bakes were on an idle machine.
+
+**All ambient off (motes, webs, moss, flies, embers, drips, shafts, steam)**: combat_48 CPU 6.63 -> 4.41 (-2.22), GPU
+3.71 -> 2.55; fight_ad_tears CPU -0.85, p99 8.57 -> 5.61, worst 40.7 -> 10.3 (4 hitches over 11 ms -> 0); turn_start
+-0.42 / -0.49 GPU; play_e1m1_fight -0.22; turn_tutorial worst 18.1 -> 3.7; mp_bots8 -0.13; flat e1m1 -0.24.
+
+**Per feature** (the rest of the ambient total is spread thin):
+- Grass (vr_grass 0): CPU 1.18 in combat_48 (48 monsters' bend circles), 0.2 in ad_tfuma; GPU ~0.1. Almost all of it is
+  the bend map's frame end (splat + finalize: 1.27 ms of 1.39), not drawing. Fixed in part (below).
+- Light shafts' sun volume: GPU 0.15-0.24 on every map with a sun, 0.97 on vrfiringrange ("amb sun volume" 0.49 per
+  eye); its march covers the whole frustum's depth even indoors.
+- Motes, webs, flies, embers, drips, moss, steam (on), grass shadows (flashlight-only default): each under ~0.1 ms.
+- Rope/chain shadows, prop shadows (vr_shadow_maplight_models), clothes colour, shoulder sleeves: under 0.05 (noise).
+- Armour plates: armour_dknights16 with vr_agarmor 0 saves CPU 1.0, GPU 0.33 (16 plated knights); crowd32_armed and
+  ad_tfuma no change.
+- Elites, gore pools/streams: no consistent difference (combat varies run to run).
+- Ragdolls (vr_ragdoll 0) in ragdolls_pile20: CPU -0.55, p99 -1.93, worst 20 -> 10 ms: making 20 rigs in one frame is
+  a 20-27 ms spike.
+- vr_jobs_spin 0: neutral elsewhere; mp_bots8 CPU avg -0.20 but p99 +1.04. Keep 50.
+
+**Hitches seen**: mp_bots8's single 47/234/462 ms frames (not isolated: deaths and respawns, ragdoll rigs and weapon
+drops are the candidates; the Tracy pass that would have named them failed on a run.sh argument order and was not
+rerun); fight_ad_tears' 40 ms frame goes with ambient off (not isolated to one feature); ragdoll creation (above).
+
+**Fixes** (each its own commit, same output):
+- Grass bend map: the frame's touched texels in a dense slot table (SIZE² indices, slot+1) instead of an
+  `ankerl::unordered_dense::map`; same insertion order, so the same writes. combat_48: frame end 1.27 -> 1.10 ms; CPU
+  busy 6.77 -> 6.41 avg, p99 8.65 -> 7.83; grass's cost 1.18 -> 0.99. Profile scopes added: grass stream, grass frame,
+  grass bends (entities, bodies, map (frameEnd)), grass burns.
+- Sun volume bake: step 1 (the column walks) on the job pool (`sun volume columns` site); `vr_amb_shafts_info` prints
+  "baked in X ms (columns, light, rest)". Volume hashes equal on all six maps. Per load: e1m2 117.7 -> 86, e1m6 140 ->
+  114, e1m7 123 -> 106-141, e4m7 126 -> 121-125, ad_tears 180 -> 184-192 (its columns stay ~95 ms: one band of columns
+  dominates), ad_sepulcher 167 -> 108-178. The light stage (68-117 ms, 160 slices in order) is now the bulk; rest ~14.
+
+**Bigger ideas, expected gains**:
+- Bend map: splat shapes per texel row on the job pool, or skip still shapes whose texels were written within REFRESH
+  (the remaining ~1.1 ms in 48-monster fights -> ~0.3).
+- Sun volume march: clip rays to the lit cells' box and skip rays that miss it (GPU -0.15 indoors, -0.5..0.9 outdoors;
+  sample positions change, so a look check is needed).
+- Sun volume bake: the light stage per slice by rows on the pool, keeping each cell's operation order (-60..80 ms per
+  load, same bytes); ad_tears' column band split finer (chunk 1 instead of 4, -50 ms there).
+- Ragdolls: spread rig creation over frames (at most N new rigs per frame; the rest stay corpses a frame or two longer):
+  the 20-27 ms pile spike -> under 5.
+- mp_bots8 hitches: a Tracy capture of a bot death/respawn to name them.
+
+**Start-up** (measure only): 0.82-0.85 s to the first frame (console, no map) on NVIDIA, cold (`__GL_SHADER_DISK_CACHE=0`)
+and warm alike: GL_CreateShaders 325-328 ms plus VR programs 18-20 ms of the ~510 ms video stage. So the shader share is
+~40% here and the driver cache does not matter; the Intel report's 100 s is that driver's link time, not ours to see on
+this machine.
+
+**Tests** (merged tree): vr_grass_test 78/6 and vr_grass_hand_test 4/6, the same counts and FAIL lines on origin/next
+(e1m3 blades not bending, the hand sweep): pre-existing, not from this branch; vr_grass_burn_test 20/0;
+vr_amb_shafts_test e1m4 34/0, e1m5 33/1 ("over a tenth of the motes' cubes hold no shaft light": the volume's bytes are
+the same as next's, so not this change); vr_multiview_check 108/0; gles_render 16/5 (the known five).
+## ladderelbow: an elbow near its pole keeps its way; the flat look hand's elbow lets go eased (branch agent/ladderelbow, 2026-12-06)
+
+Follows roughedges' item 4 (the ladder's elbow step). Measured with `vr_climbhands_test` flat on vrtesthall (`vr_debug_arm 6`
+and 5), origin/next 99d0412f4 against the branch merged on it, same run (scratch: le_ladder.sh, le_armstep.py):
+
+| | next: most / excess | branch: most / excess |
+|---|---|---|
+| main hand | 8.10 / **5.69** (frames 296, 297: 8.10 then 7.66) | 7.96 / **3.61** (7.96 then 3.29) |
+| off hand | 6.76 / **4.03** (its 5.21 frame at 247) | 6.76 / **2.46** (that frame 1.21) |
+
+(most 6.76 both: the wrist's own 9.90-unit move that frame, excess 0.77.)
+- **keepBend (vr_avatar.cpp, solveArm, every drawn arm: yours and the other players', their ArmEase swapped in).** As the
+  shoulder-to-wrist line comes within keepBendAcrossHi (0.6) of the pole (its share square to the line), the bend starts
+  from the way nearest last frame's elbow (the elbow's least move about the new line, kept in the chest's axes) and turns
+  towards the pole's at most 480 deg/s (swivelRateMost; all of it under 0.3); a turn held back catches up at twice that
+  until it is the pole's again. Away from the pole nothing changes (on the whole climb it acted on 6 frames of 846).
+  `vr_body_elbow_keep` (1, not saved; Debug > Elbow Keeps Its Bend) turns it off to compare.
+- **What it can't do: the main hand's first frame is the wrist's.** `vr_debug_arm 5` now also prints `keepbend` lines
+  (the elbow's move from last frame's as the pole put it, the least any bend gives with these bones, as kept). At the
+  step: `across 0.30 ... pole's 8.05 least 7.90 kept 7.90`: the hand passes 3.9 units from the shoulder (span 3.9 of
+  16.3) at 4.35 units a frame, so the folded arm must swing ~8 units whatever the bend. The frames after are the bend's:
+  pole's 10.12, 8.09, 6.91, 3.88 against kept 2.90, 1.73, 1.75, 1.66. roughedges' fix idea was half right: the second
+  frame was the pole, the first the hand's path. Lowering the first needs the ladder hand not to sweep past the shoulder
+  so close and fast (climb's rung hand path), or the elbow out to the side while climbing (as ropes' vr_rope_elbow_out),
+  a look choice: not done.
+- **The off hand's (vr_flatsight.cpp elbowPole):** the gun hand's wall share (vr_flat_wall_elbow) was cut to 0 the frame
+  the hand became the look hand (`h != lookHand` gate: 0.91 -> 0, the elbow 5.2 units); now it eases out as before
+  wherever the look is, and the look hand's elbow-under-gun share (vr_flat_up_elbow) lets go over wallElbowTime (0.15 s)
+  once the look passes to the other hand (upElbow, eased once a frame in frame()). Both at once: their ways weighed by
+  their shares.
+- **Tests (branch merged on next):** climbhands vrtesthall 9/0; `climbhands_test.sh` 5/1, the vrropes spear case 3
+  "and smoothly: at most 5.50 units a frame (4.0)" the same on next (and with vr_body_elbow_keep 0); vr_rope_flat_test
+  slide 9/0; flattpbody 33/0; bodytrack_elbow 7/0; bodytrack_solve 240/0; mp_body 13/0 (mp_netsafe 14/0); flatwall 16/1
+  and flatads 12/1 the same on next (flatwall: the tilted shots 0.1058 deg off the point on next, 0.1035 here, bound 0.1;
+  flatads: case 4's relief 14.00 want 9.32 both). Frame strips of the climb (chase camera, frames ~235-242):
+  scratch/le_strip_next_keep1.png, le_strip_m1_keep1.png, le_strip_m1_keep0.png (alike; the step is a frame or two).
+- Armed monsters' arms (vr_agarms.cpp) have their own solver, seeded from last frame's elbow: not touched.
+- Files: Quake/vr/vr_avatar.cpp, vr_flatsight.cpp, vr_cvars.inc (+ cvars/vr_cvars_body.hpp), vr_menu_rows.inc, vr_menu_debug.inc.

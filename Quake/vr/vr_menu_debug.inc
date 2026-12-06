@@ -918,6 +918,7 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_debug_debris),
         row(opt::vr_debug_crates),
         row(opt::vr_debug_arm),
+        row(opt::vr_body_elbow_keep),
         row(opt::vr_debug_2h_grip),
         row(opt::vr_verbosebots),
         row(opt::vr_bot_freeze),
@@ -1246,6 +1247,12 @@ za::Vector<Item> pageDebugProfiling()
         infoLine(warmup::statusLine, 0),
         row(opt::vr_cache_warmup),
         row(opt::vr_cache_shipped),
+        command("Clear Program Cache", "vr_program_cache_clear")
+            .help("vr_program_cache_clear: removes the kept GL program binaries (cache/programs): the next start compiles "
+                  "every shader again, as a first start does. vr_program_cache 0 turns the cache off."),
+        command("Program Cache Test", "vr_program_cache_test")
+            .help("vr_program_cache_test: makes the shaders again from a pack damaged four ways (cut short, garbled, "
+                  "another file, empty): each is rebuilt; the verdict in the console (a few seconds)."),
         command("Cache Info", "vr_cache_info")
             .help("vr_cache_info: each cached product (normal maps, gun pieces, hulls, occlusion, dequantised poses, rigs): its "
                   "setting, files and size on disk, and this session's reads, misses (in play: the gaps the loads didn't "

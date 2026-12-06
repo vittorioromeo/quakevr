@@ -2187,6 +2187,7 @@ void updateFrameUbo()
     SplatCount n;
     if (interact)
     {
+        QVR_PROFILE("grass bends");
         bendmap::frameBegin(camPos, static_cast<float>(now), spring);
         const glm::vec2 fade       = bendmap::fadeSpan();
         const float     gather     = fade.y + 64.f;
@@ -2253,72 +2254,80 @@ void updateFrameUbo()
         }
 
         // Visible client entities: monsters, remote players, items, low-flying projectiles (rockets, grenades, nails)
-        for (int i = 0; i < cl_numvisedicts; ++i)
         {
-            const entity_t* e = cl_visedicts[i];
-            if (!e || !e->model || e == &cl_entities[cl.viewentity])
+            QVR_PROFILE("grass bends: entities");
+            for (int i = 0; i < cl_numvisedicts; ++i)
             {
-                continue;
+                const entity_t* e = cl_visedicts[i];
+                if (!e || !e->model || e == &cl_entities[cl.viewentity])
+                {
+                    continue;
+                }
+                if (e->model->type == mod_brush)
+                {
+                    continue;
+                }
+                const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
+                // (its speed between its last two updates: the same all the way between them; from the lerped origin it
+                // grew from 0 after each update, turning the push 10 times a second)
+                const float     msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
+                const glm::vec2 v{
+                    (e->msg_origins[0][0] - e->msg_origins[1][0]) / msgDt,
+                    (e->msg_origins[0][1] - e->msg_origins[1][1]) / msgDt,
+                };
+                const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) *
+                                    0.5f;
+                // A shot (a trail-leaving model: rocket, grenade, tracer; or a small fast one: a nail) bends
+                // vr_grass_bend_projectile round it; anything else (monsters, players, items) by its size.
+                const bool trails = (e->model->flags & (EF_ROCKET | EF_GRENADE | EF_TRACER | EF_TRACER2 | EF_TRACER3)) != 0;
+                const bool  shot = trails || (halfW < 8.f && glm::dot(v, v) > 150.f * 150.f);
+                const float rad  = shot ? za::clamp(vr_grass_bend_projectile.value, 0.f, 256.f)
+                                        : za::clamp(halfW + 8.f, 14.f, 44.f) *
+                                              za::clamp(vr_grass_bend_monster.value, 0.f, 6.f);
+                if (rad < 0.5f)
+                {
+                    continue;
+                }
+                // Its bottom (a shot's middle)
+                const glm::vec3 footPos{p.x, p.y, shot ? p.z : p.z + e->model->mins[2]};
+                // You, your body and what you hold and wear (hands, weapons, holsters: by you, at or above your feet)
+                // are the player's bend: as more benders they pushed against it.
+                const glm::vec2 fromYou{footPos.x - playerFeet.x, footPos.y - playerFeet.y};
+                if (hasPlayer && glm::dot(fromYou, fromYou) < 48.f * 48.f && footPos.z > playerFeet.z - 8.f)
+                {
+                    continue;
+                }
+                if (!wanted(footPos, rad))
+                {
+                    continue;
+                }
+                if (shot)
+                {
+                    bendmap::splatCircle(bendmap::Circle{footPos, v, rad, 1.f, 0.f, 0.f, dur});
+                    continue;
+                }
+                splatWalker(footPos, v, e->angles[YAW], halfW, gaitOf(e->model), rad, dur, crushReach, n);
             }
-            if (e->model->type == mod_brush)
-            {
-                continue;
-            }
-            const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
-            // (its speed between its last two updates: the same all the way between them; from the lerped origin it
-            // grew from 0 after each update, turning the push 10 times a second)
-            const float     msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
-            const glm::vec2 v{
-                (e->msg_origins[0][0] - e->msg_origins[1][0]) / msgDt,
-                (e->msg_origins[0][1] - e->msg_origins[1][1]) / msgDt,
-            };
-            const float halfW = za::max(e->model->maxs[0] - e->model->mins[0], e->model->maxs[1] - e->model->mins[1]) * 0.5f;
-            // A shot (a trail-leaving model: rocket, grenade, tracer; or a small fast one: a nail) bends
-            // vr_grass_bend_projectile round it; anything else (monsters, players, items) by its size.
-            const bool trails = (e->model->flags & (EF_ROCKET | EF_GRENADE | EF_TRACER | EF_TRACER2 | EF_TRACER3)) != 0;
-            const bool shot   = trails || (halfW < 8.f && glm::dot(v, v) > 150.f * 150.f);
-            const float rad = shot ? za::clamp(vr_grass_bend_projectile.value, 0.f, 256.f)
-                                   : za::clamp(halfW + 8.f, 14.f, 44.f) * za::clamp(vr_grass_bend_monster.value, 0.f, 6.f);
-            if (rad < 0.5f)
-            {
-                continue;
-            }
-            // Its bottom (a shot's middle)
-            const glm::vec3 footPos{p.x, p.y, shot ? p.z : p.z + e->model->mins[2]};
-            // You, your body and what you hold and wear (hands, weapons, holsters: by you, at or above your feet)
-            // are the player's bend: as more benders they pushed against it.
-            const glm::vec2 fromYou{footPos.x - playerFeet.x, footPos.y - playerFeet.y};
-            if (hasPlayer && glm::dot(fromYou, fromYou) < 48.f * 48.f && footPos.z > playerFeet.z - 8.f)
-            {
-                continue;
-            }
-            if (!wanted(footPos, rad))
-            {
-                continue;
-            }
-            if (shot)
-            {
-                bendmap::splatCircle(bendmap::Circle{footPos, v, rad, 1.f, 0.f, 0.f, dur});
-                continue;
-            }
-            splatWalker(footPos, v, e->angles[YAW], halfW, gaitOf(e->model), rad, dur, crushReach, n);
         }
 
         // Box3D physics props, corpses & ragdoll limbs (head, torso, pelvis, thighs...: each its own body): a footprint
         // each, by its bottom (a crate on the grass crushes it)
-        box3d::forEachNearbyBody(camPos,
-                                 gather,
-                                 [&](const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)
         {
-            radius *= za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
-            const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
-            if (radius < 0.5f || !wanted(bottom, za::max(radius, footprint * 1.2f)))
+            QVR_PROFILE("grass bends: bodies");
+            box3d::forEachNearbyBody(camPos,
+                                     gather,
+                                     [&](const glm::vec3& pos, float radius, const glm::vec3& vel, float footprint, float halfHeight)
             {
-                return;
-            }
-            bendmap::splatCircle(bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * crushReach, 1.f, dur});
-            ++n.bodies;
-        });
+                radius *= za::clamp(vr_grass_bend_prop.value, 0.f, 6.f);
+                const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
+                if (radius < 0.5f || !wanted(bottom, za::max(radius, footprint * 1.2f)))
+                {
+                    return;
+                }
+                bendmap::splatCircle(bendmap::Circle{bottom, glm::vec2{vel}, radius, 1.f, footprint * crushReach, 1.f, dur});
+                ++n.bodies;
+            });
+        }
 
         // Blasts: each one's front as a ring while it goes out (the grass it passed springs back over vr_grass_blast_time)
         for (int i = 0; i < state.impulseCount; ++i)
@@ -2329,6 +2338,7 @@ void updateFrameUbo()
             ++n.rings;
         }
         pileSplat(); // (vr_grass_test's still pile)
+        QVR_PROFILE("grass bends: map (frameEnd)");
         bendmap::frameEnd();
     }
     n.shapes                 = static_cast<int>(bendmap::stats().shapes);
@@ -2338,7 +2348,10 @@ void updateFrameUbo()
     ubo.map0                 = bendmap::uniform0();
     ubo.map1                 = glm::vec4{fade.x, fade.y, spring, vr_grass_map_show.value != 0.f ? 1.f : 0.f};
     // The burn map (grassburn): the flames seen, lava edges, regrowth, its window round you sent
-    burnmap::frame(camPos, now);
+    {
+        QVR_PROFILE("grass burns");
+        burnmap::frame(camPos, now);
+    }
     ubo.burn0 = burnmap::uniform0();
     ubo.burn1 = burnmap::uniform1();
 
@@ -6416,6 +6429,7 @@ void draw()
     {
         // (once a frame, round the first eye's view: a gate's view drawn first, round its camera's, seatviews)
         state.streamFrame = host_framecount;
+        QVR_PROFILE("grass stream");
         streamChunks(cl.worldmodel, portals::cameraOrigin(), state.streamAll);
         state.streamAll = false;
     }
@@ -6432,6 +6446,7 @@ void draw()
 
     if (state.uboFrame != host_framecount)
     {
+        QVR_PROFILE("grass frame");
         state.uboFrame      = host_framecount;
         const double before = state.lastUpdateTime;
         updateFrameUbo();

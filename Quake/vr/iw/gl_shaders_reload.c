@@ -20,6 +20,15 @@ void GL_ReloadShaders_f (void)
 	Con_Printf ("shaders compiled again (QVR_SHADER_AB %d)\n", gl_shader_ab);
 }
 
+// QVR: tests (vr_program_cache_test, vr/vr_diskcache.cpp): the engine's set made again, as vr_shader_reload 0
+void GL_ReloadShadersFor (const char *why)
+{
+	gl_shader_ab = 0;
+	gl_shaders_why = why;
+	GL_DeleteShaders ();
+	GL_CreateShaders ();
+}
+
 /*
 =============
 GL_ReloadShadersQueued_f

@@ -2424,6 +2424,10 @@ QVR_CVAR(vr_body_elbow_tuck, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_elbow_tuck_back, "0.8", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_elbow_tuck_near, "0.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_elbow_tuck_far, "0.9", CVAR_ARCHIVE)
+// (ladderelbow) A test switch: 1 (as shipped) a drawn arm whose shoulder-to-wrist line comes near its elbow's pole (a hand
+// going up onto a ladder's rung over the shoulder) keeps its bend's way, turning it at most so fast, instead of swinging
+// the elbow round (vr_avatar.cpp, keepBend); 0: as before. Not saved (Debug menu: Elbow Keeps Its Bend).
+QVR_CVAR(vr_body_elbow_keep, "1", CVAR_NONE)
 QVR_CVAR(vr_holster_haptics, "2", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_model_lighting, "1", CVAR_ARCHIVE)        // models shaded from the map's lights (0: Quake's fixed direction; 0..1 blends)
 QVR_CVAR(vr_model_light_grid_show, "0", CVAR_NONE)     // debug: Show Light Probes: the probes round you as crosses coloured by their light, and the eight the model looked at reads (vr_ambient.cpp, gridShow)
@@ -2831,7 +2835,7 @@ QVR_CVAR(vr_specular, "0.2", CVAR_ARCHIVE)           // sheen of dynamic lights 
 QVR_CVAR(vr_specular_aa, "1", CVAR_ARCHIVE)            // specular anti-aliasing: the sheen (and the water's glints) widened where bumps are smaller than a pixel, so it doesn't sparkle as the head moves (0 off; 2 stronger)
 QVR_CVAR(vr_normalmap_cache, "1", CVAR_NONE)       // the normal maps made from skins kept on disk (cache/normalmaps: the same texels, 0.2 s less in the first load); 0 made every time; 2 made and compared with the file (vr_diskcache.cpp)
 QVR_CVAR(vr_gl_foveation_parts, "1", CVAR_NONE)   // vr_gl_foveation's attachments (the Quest): 1 the eyes' scene colours, 2 their depth/stencil, 4 the OIT targets (the colours always); an incomplete framebuffer turns foveation off (vr_stereo.cpp; QUEST_OPTIMISATIONS.md 6v)
-QVR_CVAR(vr_program_cache, "1", CVAR_ARCHIVE)      // the GL programs' binaries kept on disk (cache/programs, vr_diskcache.cpp; read before the window opens: a change applies at the next start): 1 on on Android (the Quest: ~51 s of shader compiles at every start; not the PC's -glescompat), 2 also on the PC, 0 off
+QVR_CVAR(vr_program_cache, "1", CVAR_ARCHIVE)      // the GL programs' binaries kept on disk (cache/programs, vr_diskcache.cpp; read before the window opens: a change applies at the next start): 1 on (the Quest: ~51 s of shader compiles at every start; Intel's PC drivers ~100 s), but on the PC not under -glescompat nor GL safe mode; 2 there too; 0 off; never where the driver has no binary format. vr_program_cache_clear removes the packs
 QVR_CVAR(vr_cache_dir, "", CVAR_NONE)              // the derived-data cache's root (vr_diskcache.hpp, docs/vr-port/CACHES.md): empty <base>/cache (shared by every game folder); a folder: that one (tests: an empty folder is a first-ever session)
 QVR_CVAR(vr_cache_shipped, "1", CVAR_NONE)         // the shipped cache (quakevr/cache_shipped, made at release time for Quake VR's own maps: their hull trees, navmeshes, light grids; CACHES.md): 1 read where the player's cache has no file; 0 never read (the shipped-cache generator's runs, a first load's timing)
 QVR_CVAR(vr_mdl_dequant_cache, "1", CVAR_NONE)     // .mdl dequantisations kept on disk (cache/dequant, vr_mdldequant.cpp: the same offsets and normals read back); 0 computed at every load; 2 computed and compared with the file

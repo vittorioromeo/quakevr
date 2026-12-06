@@ -2613,7 +2613,9 @@ extern "C" void VR_Init()
     jobs::registerCommands();
     animsmooth::registerCommands();
     mdldequant::registerCommands();
-    Cmd_AddCommand("vr_cache_info", diskcache::info_f); // the derived-data cache (vr_diskcache.cpp)
+    Cmd_AddCommand("vr_cache_info", diskcache::info_f);            // the derived-data cache (vr_diskcache.cpp)
+    Cmd_AddCommand("vr_program_cache_clear", VR_ProgCacheClear_f); // the GL programs' packs removed (vr_diskcache.cpp)
+    Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);   // tests: damaged packs rebuilt (vr_diskcache.cpp)
     warmup::registerCommands();
     hitreact::registerCommands();
     headaim::registerCommands();

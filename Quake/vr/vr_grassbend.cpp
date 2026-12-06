@@ -6,7 +6,6 @@
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -117,8 +116,13 @@ struct MapState
     // circles splatted lately (their key, when): one the same again within REFRESH is skipped (its texels still hold)
     za::Array<za::U64, RECENT> recentKey{};
     za::Array<float, RECENT>   recentTime{};
-    // the texels this frame's shapes touched: what each held before the frame, and the frame's shapes' sum (combine)
-    ankerl::unordered_dense::map<za::U32, FrameTexel> frame;
+    // the texels this frame's shapes touched: what each held before the frame, and the frame's shapes' sum (combine),
+    // in the order first touched; frameIdx each one's texel, frameSlot each texel's place in them plus 1 (0: not
+    // touched this frame; SIZE * SIZE, allocated on first use). (pcprof: a lookup by index, not a hash: the frame's end
+    // in a fight of 48 monsters went from 1.27 to 1.10 ms)
+    za::Vector<FrameTexel> frame;
+    za::Vector<za::U32>    frameIdx;
+    za::Vector<za::U32>    frameSlot;
     // the frame's shapes (resolve; kept: no allocation a frame) and the cells the splatted ones cover
     za::Vector<Shape>                shapes;
     za::Array<za::U8, CELLS * CELLS> cells{};
@@ -326,8 +330,12 @@ void combine(const int       cx,
         return;
     }
     const za::U32 idx = static_cast<za::U32>(indexOf(cx, cy));
-    auto          it  = map.frame.find(idx);
-    if (it == map.frame.end())
+    if (map.frameSlot.empty())
+    {
+        map.frameSlot.resize(static_cast<za::SizeT>(SIZE) * SIZE, 0u);
+    }
+    const za::U32 slot = map.frameSlot[idx];
+    if (slot == 0)
     {
         const Decoded cur = decode(map.texels[idx]);
         FrameTexel    ft;
@@ -344,10 +352,12 @@ void combine(const int       cx,
         ft.sum.bottomZ = bottomZ;
         ft.sum.reach   = reach;
         ft.sum.dur     = dur;
-        map.frame.emplace(idx, ft);
+        map.frame.pushBack(ft);
+        map.frameIdx.pushBack(idx);
+        map.frameSlot[idx] = static_cast<za::U32>(map.frame.size());
         return;
     }
-    Decoded& s = it->second.sum;
+    Decoded& s = map.frame[slot - 1].sum;
     s.push += push;
     // (the most crush's bottom; at a tie the lower one, whatever the shapes' order: two limbs fully crushing a texel at
     // different heights gave whichever came first's)
@@ -362,10 +372,12 @@ void combine(const int       cx,
 // it is (nothing to send: a still pile splatted again with a neighbour each frame, grassjit).
 void finalize()
 {
-    for (const auto& [idx, ft] : map.frame)
+    for (za::SizeT i = 0; i < map.frame.size(); ++i)
     {
-        const Decoded& sum = ft.sum;
-        Decoded        out = sum;
+        const FrameTexel& ft  = map.frame[i];
+        const za::U32     idx = map.frameIdx[i];
+        const Decoded&    sum = ft.sum;
+        Decoded           out = sum;
         if (ft.hadOld)
         {
             const Decoded& old       = ft.old;
@@ -401,7 +413,12 @@ void finalize()
 void frameBegin(const glm::vec3& view, const float now, const float spring)
 {
     map.frameStart = Sys_DoubleTime();
+    for (const za::U32 idx : map.frameIdx)
+    {
+        map.frameSlot[idx] = 0u;
+    }
     map.frame.clear();
+    map.frameIdx.clear();
     map.shapes.clear();
     map.inFrame = true;
     map.spring  = spring;
@@ -775,12 +792,14 @@ void release()
         GL_DeleteNativeTexture(map.tex);
         map.tex = 0;
     }
-    map.texels  = za::Vector<Packed>{};
-    map.upload  = za::Vector<Packed>{};
-    map.shapes  = za::Vector<Shape>{};
-    map.inFrame = false;
-    map.frame   = {};
-    map.centred = false;
+    map.texels    = za::Vector<Packed>{};
+    map.upload    = za::Vector<Packed>{};
+    map.shapes    = za::Vector<Shape>{};
+    map.inFrame   = false;
+    map.frame     = {};
+    map.frameIdx  = {};
+    map.frameSlot = {};
+    map.centred   = false;
     for (za::U8& d : map.dirty)
     {
         d = 0;
