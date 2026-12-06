@@ -29375,3 +29375,36 @@ vr_avatar_motion.cpp).
   program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
   grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
 - Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
+## corpsegun8: test 280 reworked to reach down onto a flat corpse; not passing, default kept 0 (branch agent/corpsegun8, 2026-12-06, NOT DONE)
+
+Goal: `vr_knockdown_gun_level 1` on by default, test 280 reworked to test what a player does, 4/0 on seeds 1-5 in
+modes 0 and 1. Not reached within budget: the rework is kept in commit e2d5d243ac (reverted by the next commit, so
+the branch's net change is these notes; default 0 and test 280 exactly as on next).
+- **What the WIP does** (vr_corpsegun_test.cpp, e2d5d243ac): every aim from above. Limb aims at the limb's top in its
+  column (LimbTop/LimbFromAbove: the first ragdollReach point coming down, 1 unit in, the limb 2 units wide under it,
+  the column kept off the gun). Gun aims at the gun's highest exposed point (GunFromAbove: highest point on its drawn
+  surface within the search radius with no limb (DeepInLimb) over it in its column, then down to the surface), found
+  again at kHandOver and kHandOn, and every frame a loose gun moves >1 unit on the way down. The hand jumps 12 units
+  over the aim, then glides down (vr_mock_hand_glide 0.4 s, 30 u/s, under vr_agrunt_grab_speed); grips when on the aim
+  (0.25 u), or stopped on the way down, or after kRestWait (60). The loose cases wait for the gun to lie still first.
+- **Found:** the gun's touch is its fist's, not the hand's point: aimed with the hand's point on the gun surface the
+  fist was 4.8 cm off it and nothing was taken. GunAim puts the fist's lowest sphere (held::fistInWorld) on the point;
+  then the fist is 0.7-0.8 u over it at the grip and gun grips mostly take. The fist gap metric (FistGap) uses each
+  sphere's surface distance less its radius: `held::fistContact`'s inside test (nearest triangle facing away) read a
+  fist 20 cm off a gun as sunk 30 cm in (an engine question for whoever owns grabTouch: with a large reach it could
+  report a far fist as touching; not checked whether grabTouch's small slack is affected).
+- **The drop (case 4's let go) on a body lying flat** slid off in most tries: over the chest held as the mock holds
+  it (vr_gunangle 70 down, the gun stood on its muzzle and toppled: trace pitch -69), along the body (to the head or
+  feet), across the thighs (fell between them), level across the chest (hand pitched by vr_gunangle, yaw across the
+  body, hand 4 u back): 3 of 5 seeds stayed on the corpse. The WIP prints it (no check).
+- **Last numbers (WIP, 4 checks):** mode 1 seeds 1-5: s1 drop slid off (grips pass), s2 case 4 a limb taken (fist
+  8 cm off the gun's box; cascades), s3 case 6 nothing taken (fist 7.3 cm), s4 grip 6 no gun (taken in case 5), s5
+  drop slid off. Mode 0: s2, s5 4/0; s1 case 3 nothing taken (34 cm off the gun: the limb top missed), s3 case 6
+  nothing taken (5.4 cm), s4 case 4 the gun taken but the corpse not yielding though "on a limb" (the case's own
+  yielded-or-not-on rule). So the rework regressed mode 0 from next's 5/5: not shipped.
+- **For whoever goes on:** start from e2d5d243ac. Left: (1) the gun grips' last 1-3 cm: press the fist onto the gun
+  (aim the fist bottom 0.5-1 u into it) or grip once the fist's FistGap is under the take's slack rather than on the
+  hand's point; (2) the drop: retry (grip the gun again where it lies, lay it again) or place it where two limbs meet
+  (an arm by the torso); (3) case 4's verdict with a limb under the fist but no yield (the gun taken all the same:
+  maybe accept `gunTaken && !limb`); (4) case 3's limb-top search missing in mode 0 seed 1.
+- Not run: 281/279 and the same-way agrunt/ragdoll batch (nothing shipped), the in-play kills by a wall/slope/stairs.
