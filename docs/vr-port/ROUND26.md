@@ -29822,3 +29822,17 @@ same. A correct miss: a cache from another release's data.
   version" for hulls, "made from other data" for the light grid; e1m1 cold: no line. vr_startup_times_check 4/0 on each.
 - Not done: the workers' Quest data syncs could push a matching shipped cache (make_shipped_cache.py --git-root) along
   with the data, so his headset's hub isn't cold after every sync (kit side).
+
+## The "Quest 3 (90 Hz)" graphics preset asks for 90 Hz (branch agent/preset90, 2026-12-07)
+
+- His OK 2026-12-06 (audit_questcpu): the Standalone levels had no refresh-rate row, so "Quest 3 (90 Hz)" left the headset
+  at 72. Now a Standalone row `vr_xr_refresh_rate`: 90 at "Quest 3 (90 Hz)", 0 (the runtime's own, 72) at both 72 Hz levels,
+  so picking a 72 Hz level after it asks for 72 again, and saved configs (0) still read as their level, not Custom.
+  No other row or preset changed. Applied live: QuestExtensions::apply (vr_backend_openxr_quest.cpp) runs every frame and
+  calls xrRequestDisplayRefreshRateFB when the cvar changes (0 after 90: a request of 0, the runtime's default). PC
+  runtimes ignore it.
+- On the Quest, a graphics preset picked after Standalone keeps the nearest level's budget rows (keepQuestBudget): from
+  "Quest 3 (90 Hz)" that keeps 90 with its 0.75 scale, as it keeps the other budget rows.
+- Files: Quake/vr/vr_gfxpresets.cpp; Misc/quakevr/questdefaults_test.sh run 5 (the rate after each level, and each level
+  still read as itself by vr_graphics_preset_status): questdefaults_test 23/0 (was 17), questcrash_preset_test 23/0.
+  Not checked on the headset (optional, quest lock).
