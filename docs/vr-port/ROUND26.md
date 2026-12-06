@@ -29188,6 +29188,23 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
   knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
 
+## questcheck: the hub holds 72 Hz on the Quest (Q-P2 dropped); texture mips on the job threads on by default on the Quest (branch agent/questcheck, 2026-12-07)
+
+- **Hub on the headset** (release APK of next ec905bae8, his config, posed as worn; his config already had the Quest
+  defaults: hub dynres floor 0.55, 36 Hz lightmap and torch flicker, shafts off, 24 voices): vrstart's spawn holds
+  72 Hz at dynres 0.55 (every frame at the floor): period median 13.92 ms, 0% of frames over 20 ms, 0-0.3% missed;
+  GPU 11.35 ms median (the budget 11.8), CPU busy 7.05. Hence Q-P2 (hub LOD / far-prop culling) is dropped: it would
+  only buy resolution there. A higher dynres floor needs ~0.6 ms of eye GPU per +0.05 of scale.
+- **`vr_tex_mips_jobs` default 1 on Android, 0 on the PC** (vr_cvars.inc `QVR_TEX_MIPS_JOBS_DEFAULT`; the Debug row's
+  help says so). Headset, e1m1 as a launch's first map, cold (an empty `vr_cache_dir` a launch) and warm, interleaved,
+  medians of 3: the CPU's levels 120 -> 46 (cold) / 32 (warm) ms, mips made and uploaded 232 / 229 -> 159 / 147 ms,
+  every j1 run below every j0 run; the map load's total spreads +-600 ms launch to launch, more than this. The PC kept
+  0 (skinmips: a net loss there). Same bytes (skinmips' compare; again here: PC e1m1 with 2, 0 differed).
+- Seen on the way, not fixed: a warm Quest load of e1m1 spends 4.2 s in "first frame drawn" against 0.7 s cold, so
+  warm loads total ~0.8 s more than cold (proposal Q4 in review perf_1207/deepquest.md section 12).
+- BACKLOG section 11: single-pass as one render pass on the Quest (S2).
+- Tests: vr_disk_pack_test 16/0, vr_model_slot_test 12/0, e1m1 with `vr_tex_mips_jobs 2` 0 differed (PC). Headset runs:
+  deepquest.md section 12; his APK, data files and 461 saves back as found.
 ## corpsegun6: a dead grunt's gun out of the level; a living ragdoll's gun as on next (branch agent/corpsegun, 2026-12-07, fallen back to corpses only)
 
 Sixth worker on "corpsegun". His decision (2026-12-07): "Keep going and see if you can make it work well, otherwise fall
@@ -29238,6 +29255,33 @@ back to corpses only." Fallen back: a living ragdoll's gun behaves exactly as on
   next's at 0: not this branch's), the 51/55-59 family's usual swap, ragdoll_stagger 79/1 (passed on a rerun earlier).
   Strips (test 281 by the wall, modes 0/1/2 stacked): scratch/cg6_strips_m0_m1_m2.png; too far to judge the gun, the
   numbers above are the proof. No slope scene. BACKLOG section 6 has the goal-A entry.
+## gemrev4_sound: Gemini review 4, spatial audio and the server's smooth rows (branch agent/gemrev4_sound, 2026-12-07)
+
+| id | verdict | one line | commit |
+|---|---|---|---|
+| medium 1 | CONFIRMED | `vr_snd_voice_starts_stats` read and zeroed Live's paint counters while the pool's mix (VR_SndPaint, S_MixKick) wrote them: S_MixJoin first | 9e68879c2d |
+| medium 2 | CONFIRMED | releaseAll (spatial audio off, made again, the channels cleared) left `live->deferred` set: VR_SndOwns kept a held channel silent in Quake's mixer; VR_SndStarted left the old sound's wait on a reused slot. Both cleared (ensure's re-make goes through releaseAll) | 9e68879c2d |
+| medium 5 | CONFIRMED | `serverRows` was a Scratch (map change only): after mem::ModelReload (vr_model_reload, the Rig Studio's rig switch, rig2 resetGame) the same qmodel_t gets new smooth data, restMade can repeat, and serverRowsKept could give the old rig's rows to the next serverPoints of that lerp. Now a Cache on MapChange and ModelReload | 0a1613820a |
+| low (packing) | CONFIRMED | serverSettings packed `rebuild + rig * 2` from the raw values (rebuild 2 rig 0 = rebuild 0 rig 1); now each on/off, as serverChoices and serverRowsMade read them | 0a1613820a |
+| low (m.next) | REJECTED | m.next is written only in modelData (a SmoothModel's making), never learnt later (the learnt successor is m.seen, which serverRowsMade does not read), so it cannot change under the same key; a new SmoothModel only comes with ModelReload / GameDirChange, which now release the rows | - |
+
+- **The cap at 0**: with `vr_snd_voice_starts 0` (the default now) the deferred path never runs: every hold is under
+  `budget > 0` (vr_audio.cpp, the paint's start loop), deferNow stays false and each paint zeroes deferred. Medium 2
+  was reachable only with the cap on.
+- **Tests (new)**: `vr_snd_hold_test` (vr_audio_cmds.cpp; -Sound, SDL_AUDIODRIVER=dummy): on a free dynamic channel, a
+  hold silences it in Quake's mixer, every voice let go (VR_SndStopAll: releaseAll) gives it back, a new sound in the
+  slot drops the old wait; the channel's state put back. 3/0. `vr_anim_smooth_server_test [model]`
+  (vr_animsmooth_diag.cpp; default progs/soldier.mdl, poses 0 -> 1 half way): serverBox keeps its rows, the kept
+  rows' points equal a fresh build bit for bit, mem::ModelReload lets them go, the points after it equal. 4/0.
+- Tests: vr_snd_test all 46/0, vr_snd_mixcheck_test 4/0, vr_snd_wrap_test 5/0 (`vr_snd_wrap_test 1;vr_waitprint 1200
+  sample counter wrapped;vr_snd_wrap_test 2`); run_baseline --targeted (animsmooth 9/0, the agrunt batch's 123
+  targeted cases all pass, reload_magcollide 11/0, xr_runtime 106/0, teleporter_edges); shot_shape, melee_phase 7/0,
+  throw_spin 1/0, flathit 11/0; vr_embed_test with hitbox9b's start 41 23/0, 47 12/0, 83 14/1 (next's known 14/1:
+  the axe at a grunt's head, hitbox9b). vr_snd_precache_test not run (needs the fight48 scene; the precache path is
+  untouched).
+- Files: vr_audio.cpp (releaseAll, VR_SndStarted, the command), vr_audio_cmds.cpp (voiceStarts_f, holdTest_f),
+  vr_audio_internal.hpp, vr_animsmooth.cpp (serverRows, serverSettings, serverRowsHeld), vr_animsmooth_internal.hpp,
+  vr_animsmooth_diag.cpp (serverTest_f).
 
 ## corpsegun7: why `vr_knockdown_gun_level 1` breaks test 280's corpse grips; default kept 0 (branch agent/corpsegun7, 2026-12-07, NOT DONE: 1 not made compatible)
 

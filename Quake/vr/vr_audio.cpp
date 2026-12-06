@@ -1457,6 +1457,8 @@ void releaseAll()
     live->carryLen   = 0;
     live->voicesUsed = 0;
     live->antiAlias.reset();
+    // (gemrev4: no sound held back any more: VR_SndOwns gives a held one back to Quake's mixer, spatial audio off)
+    za::fill(live->deferred, za::U8{0});
 }
 
 za::String sofaPath()
@@ -2065,6 +2067,7 @@ void init()
     Cmd_AddCommand("vr_snd_wrap_test", wrapTest_f);
     Cmd_AddCommand("vr_snd_mixcheck_test", mixCheckTest_f);
     Cmd_AddCommand("vr_snd_precache_test", precacheTest_f);
+    Cmd_AddCommand("vr_snd_hold_test", holdTest_f);
     makeInterpTable();
 }
 
@@ -2401,6 +2404,7 @@ extern "C" void VR_SndStarted(channel_t* ch)
         return;
     }
     live->fresh[index]           = true;
+    live->deferred[index]        = 0; // (gemrev4: a new sound in the slot: not the old one's wait, vr_snd_voice_starts)
     live->shadow.started[index]  = true; // (the game-time render: a new sound, from here)
     live->shadow.startPos[index] = ch->pos;
     if (index >= dynamicChannels)
