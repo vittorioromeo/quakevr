@@ -25,8 +25,9 @@
 #include "server.h"
 #include "console.h"
 #include "host.h"
-#include "vr_tracy.h"   // (VR_TracyQC: the engine's entry into a game function)
-#include "vr_progs.hpp" // (first: glm before quakedef.h's macros)
+#include "vr_tracy.h"      // (VR_TracyQC: the engine's entry into a game function)
+#include "vr_svtickprof.h" // (the tick profiler's part: the same entry)
+#include "vr_progs.hpp"    // (first: glm before quakedef.h's macros)
 
 #include "../game/game_rt.h"
 
@@ -320,7 +321,10 @@ extern "C"
         vm->qcpp_iters      = 0;
         vm->trace           = false;
         VR_TracyQC(vm->functions + fnum);
-        p->functions[fnum].fn();
+        {
+            const SvProfScope prof(SVP_COUNT + fnum);
+            p->functions[fnum].fn();
+        }
         VR_TracyQCEnd();
         vm->qcpp_iters = iters;
         return true;
