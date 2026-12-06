@@ -1442,6 +1442,11 @@ unsigned classAt(const Skin& s, int t)
     {
         return p == ClassNever ? 0u : p;
     }
+    return madeClassAt(s, t);
+}
+
+unsigned madeClassAt(const Skin& s, int t)
+{
     if (t < 0 || t >= static_cast<int>(s.texels.size()))
     {
         return 0u;
@@ -1874,13 +1879,7 @@ bool playerRows(const entity_t* e, const float rgb[3], const float hsl[3], float
     Skin*       s    = nullptr;
     if (!ZA_STRNCMP(name, bodySkins, ZA_STRLEN(bodySkins)))
     {
-        ensureLoaded();
-        s = &addSkin(bodySkins, za::clamp(e->skinnum, 0, 15), keyPlayer);
-        if (!s->read)
-        {
-            (void)readTexels(*s);
-        }
-        s = s->texels.empty() ? nullptr : s;
+        s = playerSkin(e->skinnum);
     }
     else if (!ZA_STRCMP(name, "progs/player.mdl"))
     {
@@ -1919,18 +1918,19 @@ bool playerRows(const entity_t* e, const float rgb[3], const float hsl[3], float
     return true;
 }
 
-bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[playerMaskBlocks], int armour[2], int flesh[2])
+bool playerMaskStats(const int  skin,
+                     int        clothes[playerMaskBlocks],
+                     int        all[playerMaskBlocks],
+                     int        armour[2],
+                     int        flesh[2],
+                     const bool made)
 {
-    ensureLoaded();
-    Skin& s = addSkin(bodySkins, za::clamp(skin, 0, 15), keyPlayer);
-    if (!s.read)
-    {
-        (void)readTexels(s);
-    }
-    if (s.texels.empty())
+    Skin* const sp = playerSkin(skin);
+    if (!sp)
     {
         return false;
     }
+    Skin&      s       = *sp;
     const auto blockOf = [](const float u, const float v)
     {
         return u < 0.5f ? (v < 0.4f ? 0 : v < 0.5f ? 1 : 3) : (v < 0.5f ? 2 : v < 0.65f ? 5 : 4);
@@ -1946,7 +1946,7 @@ bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[play
             const int b = blockOf((static_cast<float>(x) + 0.5f) / static_cast<float>(s.w),
                                   (static_cast<float>(y) + 0.5f) / static_cast<float>(s.h));
             all[b]++;
-            clothes[b] += classAt(s, y * s.w + x) == ClassClothes ? 1 : 0;
+            clothes[b] += (made ? madeClassAt(s, y * s.w + x) : classAt(s, y * s.w + x)) == ClassClothes ? 1 : 0;
         }
     }
     // (the skin's own texels: its armour's and its flesh's colours, under a dyed mask texel or not)
@@ -1955,7 +1955,7 @@ bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[play
     int            w = 0, h = 0;
     enum srcformat fmt;
     const byte*    data = Image_LoadImage(va("%s_%02d_00", bodySkins, za::clamp(skin, 0, 15)), &w, &h, &fmt);
-    if (!data || fmt != SRC_RGBA || w / 2 != s.w || h / 2 != s.h)
+    if (!data || fmt != SRC_RGBA || w != 2 * s.w || h != 2 * s.h) // (exactly twice: gemrev2, an odd one's last column)
     {
         Hunk_FreeToLowMark(mark);
         return false;
@@ -1980,7 +1980,8 @@ bool playerMaskStats(const int skin, int clothes[playerMaskBlocks], int all[play
             const byte* p = data + (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x)) * 4;
             const za::U32 c    = static_cast<za::U32>(p[0]) | (static_cast<za::U32>(p[1]) << 8) |
                                  (static_cast<za::U32>(p[2]) << 16);
-            const bool    dyed = classAt(s, (y / 2) * s.w + x / 2) == ClassClothes;
+            const int     t    = (y / 2) * s.w + x / 2;
+            const bool    dyed = (made ? madeClassAt(s, t) : classAt(s, t)) == ClassClothes;
             for (const za::U32 a : armourRgb)
             {
                 if (a == c)

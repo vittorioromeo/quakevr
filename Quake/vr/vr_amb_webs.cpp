@@ -55,7 +55,6 @@
 #include "vr_weapons.hpp"
 #include "vr_hash.hpp"
 #include "vr_hotsources.hpp"
-#include "vr_grasshands.hpp"
 
 #include <stddef.h>
 
