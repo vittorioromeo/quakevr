@@ -3,6 +3,7 @@
 #include <glm/ext/scalar_constants.hpp>
 #include <glm/gtc/constants.hpp>
 #include "q_defs.h"
+#include "vr_api_runtime.h"
 #include "server.h"
 #include "client.h"
 #include "Zancle/Base/SizeT.hpp"
@@ -98,6 +99,7 @@ void drawCapsule(const b3Capsule& c, const b3WorldTransform& xf, const glm::vec4
 
 void activeRagdollDraw()
 {
+    VR_SERVER_ACCESS("box3d::activeRagdollDraw"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || !sv.active || !vr_ragdoll_active_debug.value)
     {
         return;
@@ -141,6 +143,7 @@ bool ragdollPartDraw(int num, int bone, const glm::vec4& colour, float width)
 
 void debugDraw()
 {
+    VR_SERVER_ACCESS("box3d::debugDraw"); // vr_server_thread_check (vr_servertick.cpp)
     if (!world || !sv.active)
     {
         return;

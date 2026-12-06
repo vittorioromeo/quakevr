@@ -278,6 +278,35 @@ extern "C"
         const char* name); // vr_normalmap_cache 2: a map made again against its file	// end of _Host_Frame: the first
                            // frame drawn ends the start-up, and a load once signed on
 
+    // vr_servertick.cpp (svthread1; docs/vr-port/SERVER_THREAD.md): the audit for a server tick on a worker
+    // (vr_server_thread_check: the server's state touched outside the tick, the main thread's inside it, by the frame's
+    // phase) and the threaded order on the main thread (vr_server_thread 2). Off, each check point tests one int.
+    extern int vr_servertick_checking;
+    void       VR_ServerTickPhase(const char* phase); // _Host_Frame: the frame's phase (input, commands, screen, ...)
+    void       VR_ServerTickBegin(void);              // _Host_Frame: around Host_ServerFrame
+    void       VR_ServerTickEnd(void);
+    void       VR_ServerAccess(const char* what); // the server's state touched (noted outside the tick)
+    void       VR_MainAccess(const char* what);   // the main thread's state or services used (noted inside the tick)
+    int        VR_ServerTickDefer(void); // vr_server_thread 2: this frame's last tick and the read after the screen
+#define VR_SERVERTICK_PHASE(phase)     \
+    do                                 \
+    {                                  \
+        if (vr_servertick_checking)    \
+            VR_ServerTickPhase(phase); \
+    } while (0)
+#define VR_SERVER_ACCESS(what)      \
+    do                              \
+    {                               \
+        if (vr_servertick_checking) \
+            VR_ServerAccess(what);  \
+    } while (0)
+#define VR_MAIN_ACCESS(what)        \
+    do                              \
+    {                               \
+        if (vr_servertick_checking) \
+            VR_MainAccess(what);    \
+    } while (0)
+
 #ifdef __cplusplus
 }
 #endif

@@ -1338,6 +1338,20 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_particle_halfres_upsample),
         header("Server Tick"),
         row(opt::host_fixedtick),
+        cycle("Server Thread", vr_server_thread, {{0.f, "Off"}, {2.f, "Threaded Order"}})
+            .help("vr_server_thread: experimental: world one frame later. Threaded Order runs the frame's server tick after the "
+                  "screen, as a tick on its own thread would (still on the main thread: no time saved yet): monsters, "
+                  "props, doors and your own smooth movement are drawn one frame later; your head, hands and weapons "
+                  "are not. Try it against Off and say whether you feel it."),
+        cycle("Server Thread Audit", vr_server_thread_check, {{0.f, "Off"}, {1.f, "Note"}, {2.f, "Note, Client Reads"}})
+            .help("vr_server_thread_check: notes where the drawing touches the server's state (its VM, traces, links, "
+                  "Box3D's queries, the ragdolls it publishes) and where the server tick uses the main thread's (console, "
+                  "cvars, commands, memory, sounds, effects, the hands): what a tick on a worker would race. Client "
+                  "Reads also catches the tick reading the client's state (slow; Windows). For testing; the sites with "
+                  "Server Thread Report."),
+        command("Server Thread Report", "vr_server_thread_report races")
+            .help("vr_server_thread_report: the sites the audit found that a threaded tick would race (console), the most "
+                  "frequent first, with their callers; vr_server_thread_report lists them all, ... reset clears them."),
         command("Server Tick Stats", "host_tickstats")
             .help("host_tickstats: the server's ticks since the last press (console): ticks a second, their lengths, how "
                   "many each frame ran (the last 48 frames as digits), Box3D's steps. Press it, play a while, press it again."),

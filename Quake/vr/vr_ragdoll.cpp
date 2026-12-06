@@ -3,6 +3,7 @@
 // vr_ragdoll.hpp; the bodies and joints are vr_box3d.cpp's ("Ragdolls"); archive/ROUND21.md, "Ragdolls".
 
 #include "q_types.h"
+#include "vr_api_runtime.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
@@ -3474,6 +3475,7 @@ bool republish(int num, const Rig* rig, double time)
 
 bool published(int num)
 {
+    VR_SERVER_ACCESS("ragdoll::published"); // vr_server_thread_check (vr_servertick.cpp)
     return num > 0 && num < static_cast<int>(draw.byNum.size()) && draw.byNum[static_cast<za::SizeT>(num)].rig != nullptr;
 }
 
@@ -3496,6 +3498,7 @@ void unpublishAll()
 
 bool serverPose(int num, NetPose& out)
 {
+    VR_SERVER_ACCESS("ragdoll::serverPose"); // vr_server_thread_check (vr_servertick.cpp)
     if (!published(num))
     {
         return false;
@@ -4096,6 +4099,7 @@ void drawInfo_f()
 
 void swapModels()
 {
+    VR_SERVER_ACCESS("ragdoll::swapModels"); // vr_server_thread_check (vr_servertick.cpp)
     const bool gunChecks = vr_debug_ragdoll_gun.value != 0.f && cl.time >= gunCheckNext;
     if (gunChecks)
     {
@@ -4320,12 +4324,14 @@ void restoreModels()
 
 const qmodel_t* sourceModel(const entity_t* e)
 {
+    VR_SERVER_ACCESS("ragdoll::sourceModel"); // vr_server_thread_check (vr_servertick.cpp)
     const Swapped* s = swappedOf(e);
     return s && e->model == s->skinned ? s->original : nullptr;
 }
 
 int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 {
+    VR_SERVER_ACCESS("ragdoll::bonePoses"); // vr_server_thread_check (vr_servertick.cpp)
     const Swapped* s = swappedOf(e);
     if (!s || e->model != s->skinned)
     {
@@ -4344,6 +4350,7 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 
 void stumpLook(const entity_t* e, float out[4])
 {
+    VR_SERVER_ACCESS("ragdoll::stumpLook"); // vr_server_thread_check (vr_servertick.cpp)
     out[0] = out[1] = out[2] = out[3] = 0.f;
     const Swapped* s                  = swappedOf(e);
     if (!s || e->model != s->skinned || s->num < 0 || s->num >= static_cast<int>(draw.byNum.size()))
@@ -4394,6 +4401,7 @@ void stumpLook(const entity_t* e, float out[4])
 
 bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3& half)
 {
+    VR_SERVER_ACCESS("ragdoll::drawnBox"); // vr_server_thread_check (vr_servertick.cpp)
     const Swapped* s = swappedOf(e);
     if (!s || e->model != s->skinned || s->look == 1 || s->num >= static_cast<int>(draw.byNum.size()))
     {
@@ -4468,6 +4476,7 @@ bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3
 
 bool drawMatrix(const entity_t* e, float matrix[16])
 {
+    VR_SERVER_ACCESS("ragdoll::drawMatrix"); // vr_server_thread_check (vr_servertick.cpp)
     const Swapped* s = swappedOf(e);
     if (!s || e->model != s->skinned || s->look == 1)
     {
@@ -4485,6 +4494,7 @@ bool drawMatrix(const entity_t* e, float matrix[16])
 
 bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, bool drawn)
 {
+    VR_SERVER_ACCESS("ragdoll::skinnedVertices"); // vr_server_thread_check (vr_servertick.cpp)
     if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig)
     {
         return false;
@@ -4598,6 +4608,7 @@ constexpr za::SizeT   maxSkinMemos = 256; // (past it: all begun again)
 
 bool skinnedView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
 {
+    VR_SERVER_ACCESS("ragdoll::skinnedView"); // vr_server_thread_check (vr_servertick.cpp)
     if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig)
     {
         return false;
@@ -4649,6 +4660,7 @@ bool skinnedView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::Size
 
 bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, const Rig** rig)
 {
+    VR_SERVER_ACCESS("ragdoll::drawnPart"); // vr_server_thread_check (vr_servertick.cpp)
     if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig ||
         part < 0 || part >= draw.byNum[static_cast<za::SizeT>(num)].bodies)
     {
@@ -4669,6 +4681,7 @@ bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, 
 
 bool drawnTugStretch(int num, int hand, float& factor, float& gap, float& gapWithout)
 {
+    VR_SERVER_ACCESS("ragdoll::drawnTugStretch"); // vr_server_thread_check (vr_servertick.cpp)
     if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig ||
         hand < 0 || hand > 1)
     {
