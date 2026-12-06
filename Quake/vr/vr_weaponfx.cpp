@@ -1527,11 +1527,13 @@ void conversionTest(const Check& check)
         asLong += ZA_MATH_FABSF(weapons::recoilKickSeconds(n.returnTime) - za::max(o.time, 0.02f) * o.recovery) < 1e-5f;
     }
     const float slots = static_cast<float>(weapons::numSlots);
-    // (27 slots took his recoil of 2026-10-30 as their defaults: archive/ROUND23.md, "His tweaks of 2026-10-30 as defaults"; 4 more
-    // slots' shipped recoil in weapons.txt has moved off their old defaults since: 31 in all, as of 2026-11-25)
-    constexpr int slotsOffOldDefaults = 31;
+    // (27 slots took his recoil of 2026-10-30 as their defaults: archive/ROUND23.md, "His tweaks of 2026-10-30 as
+    // defaults"; 4 more slots' shipped recoil in weapons.txt has moved off their old defaults since: 31 in all, as of
+    // 2026-11-25; slots 58 and 59, the AD rocket and grenade launchers' own models (rocketmodel, grenademodel,
+    // vr_wofs_version 84), never had old values and ship their own recoil: 33, as of 2026-12-06)
+    constexpr int slotsOffOldDefaults = 33;
     check(asShipped == weapons::numSlots - slotsOffOldDefaults,
-          "every slot's old defaults converted are its shipped ones, but his 31 (slots)",
+          "every slot's old defaults converted are its shipped ones, but his 31 and the 2 new launchers (slots)",
           static_cast<float>(asShipped),
           slots - static_cast<float>(slotsOffOldDefaults));
     check(same == weapons::numSlots, "and draw the old kick, every ms of a second (slots)", static_cast<float>(same), slots);
