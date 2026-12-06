@@ -27331,3 +27331,23 @@ His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebin
 - Open: the tutorial_keys scenario's hint floats over the wall for vr_scenario_hint_time; vrcalibration's
   `vr_menu_path_check` reports 0 paths in this kit's base (no page was renamed or moved, only two added).
 
+
+## swimpanel: the tutorial playtest's swim-panel click lands on the row again (branch agent/swimpanel, 2026-12-06)
+
+- **Cause: the mock's aim, not the panel and not the panel numbers.** Panel 2 is still Swimming Style (vr_worldui_dump on
+  next: 8 panels, the keys wall's three written last as 5 to 7). The playtest's fixed spot `vr_worldui_point 2 0.3 0.4`
+  reached the menu at y -39.2; the page lays its rows out from listTop -34 (the page's name and its space take the
+  panel's top, the view -64..-2), so the click hit the page's name: the menu's K_MOUSE1 found no row (rowAt -1) and
+  vr_swim stayed 1. (vr_worldui_dump's cursor line said "Swimming": that line is the selected row, not the one under the
+  pointer.) A player's laser or flat aim on the row itself works.
+- **Fix:** `vr_worldui_point <panel> <across> row <label>`: the mock points at the middle of the row so labelled, worked out
+  each frame from the page's layout (menu::worldRowSpan: the row's top and bottom, menu y; vr_worldui.cpp mockRowFace:
+  that as a fraction down the panel's view); it prints where (`vr_worldui_point: panel 2 row "Swimming" at 0.30 0.55`) or
+  that the panel shows no such row. The playtest clicks `vr_worldui_point 2 0.3 row Swimming`.
+- **Playtest (`--god --seed 1`, VR mock): 14 of 52 before (the old spot, vr_swim 1), 35 of 52 after (vr_swim 0).** The 17
+  failing gates are room 8's `weapons` and every gate after it (BACKLOG: the mock's hand stops short of the bench's
+  shotgun and stays in room 8): the known state.
+- Flat by hand in the mock: setpos in front of the settings room's Moving panel, the view's middle on Default Speed,
+  +attack: cl_alwaysrun 0 -> 1 (source View, one click). In flat the Swimming Style panel is not shown (its rows are VR
+  only), as tutfix3 made it.
+- Tests: worldui_panels_test 30/0 VR, 28/0 flat; worldui_test 12/0 VR, 28/0 flat (as tutbinds').
