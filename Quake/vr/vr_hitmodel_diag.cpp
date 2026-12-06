@@ -6,6 +6,7 @@
 #include "glm/fwd.hpp"
 #include "vr_animsmooth.hpp"
 #include <glm/vec3.hpp>
+#include <stdlib.h> // (getenv: QVR_HITMODEL_BOXCHECK)
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -167,6 +168,15 @@ void stats_f()
                stats.boxSkips,
                stats.boxChecked,
                stats.boxDiffered);
+    Con_Printf(
+        "  sure boxes (hitbox9): %lld made, %.1f us each; %lld tests skipped with no shape; %lld checked, %lld "
+        "vertices outside, %lld differed\n",
+        stats.bounds,
+        stats.bounds ? stats.boundNs / 1000. / static_cast<double>(stats.bounds) : 0.,
+        stats.boundSkips,
+        stats.boundChecked,
+        stats.boundOutside,
+        stats.boundDiffered);
     za::SizeT bytes = 0, count = 0;
     for (const auto& [name, mp] : meshes)
     {
@@ -602,19 +612,27 @@ void drawnLerpWatch_f()
 
 // vr_hitmodel_boxcheck [0|1|2]: a drawn shape's box missed skips its model test (0, the default); 1 tests it the
 // whole way too and counts a differing answer (vr_hitmodel_stats); 2 never skips (the timing before). (deepquest2)
+// (hitbox9) 0 also skips making a shape whose sure box is missed; 1 makes it anyway and counts its vertices outside the
+// sure box; 3 the shape's own box only (the timing before the sure box).
 void boxCheck_f()
 {
     if (Cmd_Argc() > 1)
     {
-        boxCheckMode = za::clamp(Q_atoi(Cmd_Argv(1)), 0, 2);
+        boxCheckMode = za::clamp(Q_atoi(Cmd_Argv(1)), 0, 3);
     }
-    Con_Printf("vr_hitmodel_boxcheck %d (0 skip, 1 skip and check, 2 never skip)\n", boxCheckMode);
+    Con_Printf("vr_hitmodel_boxcheck %d (0 skip, 1 skip and check, 2 never skip, 3 no sure box)\n", boxCheckMode);
 }
 
 } // namespace
 
 void registerDiagCommands()
 {
+    // (hitbox9) QVR_HITMODEL_BOXCHECK=1 in a test run's environment: every test script's runs check the skips
+    // (a failed check prints a "sure box error" line, which the scripts' "rror" filters show)
+    if (const char* env = getenv("QVR_HITMODEL_BOXCHECK"))
+    {
+        boxCheckMode = za::clamp(Q_atoi(env), 0, 3);
+    }
     Cmd_AddCommand("vr_hitmodel_boxcheck", boxCheck_f);
     Cmd_AddCommand("vr_drawnlerp_watch", drawnLerpWatch_f);
     Cmd_AddCommand("vr_hitmodel_bench", bench_f);

@@ -28859,6 +28859,61 @@ His approval (G1): "every time", without leniency ("I don't want it to look like
   goes through a player's hand take; 279 is a grunt's own pickup. Worth one look on next by the ship.
 - Not run: mp_body (no case matched the filter's names in these groups), the full suites (standing rule).
 
+## hitbox9: a shot that misses a monster's sure box makes none of its drawn shape (branch agent/hitbox9, 2026-12-07)
+
+P9 of qvr-kit/review/perf_1207/deepquest.md, his approval 2026-12-07. A shot's or a blow's model test (hitmodel
+`segment`) against a monster drawn with the spline or the rebuild (`vr_hitmodel_drawn 1`) used to make its drawn shape
+(animsmooth::serverPoints: every vertex) before deepquest2's box skip could answer "missed". Now the test first gets a
+**sure box** (animsmooth::serverBox) made from the bones' rows and the poses' boxes alone, no vertices: a segment that
+misses it is answered as a miss with no shape made; one that meets it makes the shape (serverPoints reuses the rows
+serverBox left) and goes on as before. Same answers, same look, no setting changes.
+
+- **The bound and its proof** (vr_animsmooth.cpp, serverBox; drawnVertex is the vertex's whole formula):
+  p = sum_k w_k P_k (the four poses' places at the spline's weights), p += f * S_b(q) (the swing: bone b's 3x4 rows over
+  its rest place q, f the vertex's swing share), then p = mix(p, B_b(c), k) (the rebuild: bone b's rows over its rebuild
+  place c, or for a joint's vertex mix(B_b(c), B_b2(c), t)). (1) P_k lies in pose k's box (each pose's vertex box,
+  made once and again when the dequant arrives), so each axis of sum_k w_k P_k lies in sum_k w_k [lo_k, hi_k] with a
+  negative weight taking the other side: this is the tension spline's overshoot, bounded by its weights exactly. (2)
+  S_b(q) for q in bone b's range of rest places is bounded by interval arithmetic on the rows (each row's move plus
+  sum_c of min/max of row_c * [qlo_c, qhi_c]); f in [0, F] (F the most share of any vertex) puts f * S in
+  [min(0, F * Slo), max(0, F * Shi)]; the union over bones covers every vertex's own bone: this is the swings' extra
+  rotation (the rows are the bone's motion less its keys' blend, so the slerp's chord error r(1 - cos(theta/2)) is in
+  them; no separate angle bound is needed). (3) k = rest w * share (* the second bone's share) with each in [0, 1]
+  (checked per vertex once per rest making, and the shares per bone each time: else no box), so the vertex lies in the
+  hull of p's box and the rebuild places' box; a joint's B mixes two bones' places by t in [0, 1], both inside the
+  union over bones (each bone's range of c includes the vertices it is the second bone of). (4) Grown by 0.01 + 1e-4 of
+  its largest coordinate (bytes) for the float sums' rounding; to the world its centre through A, b and its half sizes
+  through |A|. (5) shapeBoxMissed's growth only grows with the box, so a segment missing the grown sure box misses the
+  grown shape box too: deepquest2's proof (no crossing, a shaped body has no start inside) gives the same answer. Any
+  doubt (a bone past the rig, a share past 0..1, a NaN) and there is no box: the shape is made as before.
+- **The check**: `vr_hitmodel_boxcheck 1` (Debug > Hit Detection: Check the Box Skips; or `QVR_HITMODEL_BOXCHECK=1` in a
+  test run's environment) makes every skipped shape anyway and counts its vertices outside the sure box and any test
+  whose whole run met the model (`hitbox9 sure box error` lines; a `hitbox9 check:` tally every 64). PC fight48: 4258
+  skips checked, **0 vertices outside, 0 differed** (and deepquest2's check 4471, 0 differed); vr_embed_test 47
+  (thrown blades at grunts, knights and ogres, gibs) 256 checked, 0/0; 41 and 83 (kills and gibs by thrown blades,
+  axes): no error lines (under 64 checks: no tally line). `vr_hitmodel_boxcheck 3`:
+  the shape's own box only (the timing before).
+- **Same answers**: vr_bench_statehash of PC fight48 3fd24cf1078792f7 in modes 0, 1 and 3 (and deepquest3's run of
+  next): equal.
+- **Measured** (PC fight48, release build, busy machine, interleaved A/B x3 under pcprof.lock, medians; A = mode 3, B =
+  mode 0): shapes made 4559 -> 495 of 4559 tested (89% never made); sure boxes 4559 x 4.8-5.2 us; the shapes and boxes
+  0.189 -> 0.069 ms a frame; vr_profile's top-CPU "hit model" 0.33 -> 0.21 ms a frame. Quest (not run: ~29 us a shape,
+  25 a frame): expected ~-0.4..-0.5 ms in fight48.
+- Files: vr_animsmooth.cpp (serverChoices, serverRowsMade, serverVertices, serverBox, poseBoxOf, boneRanges),
+  vr_animsmooth_internal.hpp (SmoothModel's box data, restMade), vr_hitmodel.cpp (shapeOf's lazy path, shapeMade,
+  segment), vr_hitmodel_internal.hpp, vr_hitmodel_diag.cpp (stats line "sure boxes", mode 3, the env).
+- Seen, not this task's: vr_embed_test 41 (throwgib) 14/9 and 83 (floataxe) 14/1 on vrtesthall with attach_test's start
+  (setpos 0 300 25), the same in mode 3 (the code before): the start, or next; not looked into.
+- **hitbox9b (2026-12-06): next vs the branch, run the same way** (next 8b509be30, the branch's base, built in the same
+  tree; release exes; run_baseline's own starts, --no-cache): vr_agarmor_test 5 FAIL 23/1 on both, the same line (the
+  corpse's right thigh and shin, plate 7 joint -1: next's, as corpsegrip2 saw on 0ad07632d); vr_embed_test with their
+  own start (`vr_bench_seed 1;map vrtesthall;wait30;god;notarget;vr_embed_test N`) 41 throwgib 23/0, 47 gibthrow 12/0,
+  83 floataxe 14/1 (the axe at a grunt's head: head not off) on both: attach_test's start was the earlier 14/9;
+  animsmooth 9/0, shot_shape, melee_phase 7/0, throw_spin 1/0, flathit 11/0 on both. The agrunt batch (244 cases):
+  next fails 21 58 71 203 238 258 264 276, the branch 55 59 71 74 258 264 276; the branch-only 55 and 59 are the
+  "hand only, the forearm: over 0.2" shot check, which failed in next's batch too (58); 74 is test_flaky.txt's;
+  55 58 59 74 alone: 10/0 10/0 10/0 1/0 on both. Nothing fails on the branch that passes on next: no fix needed.
+  (The forearm check flips with the batch's load on both builds: a flaky line for BACKLOG.)
 ## skinmips (2026-12-07): textures' CPU mip levels by row bands on the job pool, measured: off by default
 
 - **What it is**: `vr_tex_mips_jobs` (default 0; Debug > Profiling and Memory "Texture Mips on Job Threads": Off / On

@@ -71,13 +71,25 @@ struct SmoothModel
     bool  armSkin{false}; // its rest data has arm skin rows (vr_agarms): each instance's kicks then carry its arm rows
     bool  legSkin{false}; // ... and leg skin rows (vr_aglegs): its leg rows after the arm rows
     za::Vector<int> vboOfVert; // per .mdl vertex: its first VBO vertex (its rest rows), -1 none (drawnPoints'; made when first read)
+    // (hitbox9) serverBox's data. Each pose's box of its vertices (poseVertex: lo, hi; made when first asked, again
+    // when the dequant comes); each bone's range of its vertices' rest places (the swing's input) and rebuild places
+    // (as its vertices' first or second bone), 4 a bone: rest lo, hi, rebuild lo, hi (lo > hi: none); made from `rest`.
+    za::U32               restMade{0}; // rigRest's makings (counted: the bones' ranges are of one)
+    za::Vector<glm::vec3> poseBox;
+    za::Vector<za::U8>    poseBoxMade;
+    int                   poseBoxDequant{-1};
+    za::Vector<glm::vec3> boneBox;
+    za::U32               boneBoxRest{0};   // the restMade they are of (0: not made)
+    bool                  boneBoxOk{false}; // every vertex's bones in the rig and its shares within 0..1: else no box
+    float                 swingMost{0.f};   // the most swing share ((rest row 0's w - bone) * 2)
 };
 
 [[nodiscard]] inline za::SizeT heldBytes(const SmoothModel& m)
 {
     return mem::heldBytes(m.next) + mem::heldBytes(m.prev) + mem::heldBytes(m.seen) + mem::heldBytes(m.votes) +
            mem::heldBytes(m.frameOfPose) + mem::heldBytes(m.namedNext) + mem::heldBytes(m.unfit) + mem::heldBytes(m.rest) +
-           mem::heldBytes(m.rebuildKeys) + mem::heldBytes(m.rebuildUnfit) + mem::heldBytes(m.vboOfVert);
+           mem::heldBytes(m.rebuildKeys) + mem::heldBytes(m.rebuildUnfit) + mem::heldBytes(m.vboOfVert) +
+           mem::heldBytes(m.poseBox) + mem::heldBytes(m.poseBoxMade) + mem::heldBytes(m.boneBox);
 }
 
 // vr_anim_smooth_pin: an entity drawn between two frames at a fixed blend (the comparison strips: archive/ROUND22.md),
