@@ -418,7 +418,10 @@ def grab_item(hand, cls, hover=20, onto=0):
         c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, hover))
         w(4)
     c("+grab%s" % hand, "vr_mock_button %s grip 1" % hand, "wait")
-    for _ in range(2):
+    # (a weapon_* is taken at the first step down and is that class no more: a second "nearest" sent the hand, and the
+    # gun in it, to the next weapon_shotgun of the map, room 12's 2136 -600, 87 m off; the bench restocked and room 8's
+    # gate failed with every one after it: testclean, ROUND26)
+    for _ in range(1 if cls.startswith("weapon_") else 2):
         c("vr_mock_hand_to %s nearest %s %d" % (hand, cls, onto))
         w(4)
     w(15)
