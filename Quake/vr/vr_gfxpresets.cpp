@@ -150,6 +150,10 @@ presetcore::Kind            presetKind{table};
 // clang-format off
 constexpr presetcore::Row standaloneRows[] = {
     //                                   Q3 72 Hz  Q3 90 Hz  Q2 72 Hz
+    // The headset's refresh rate (preset90, his OK 2026-12-06): 90 at the 90 Hz level, 0 (the runtime's own, 72) at
+    // the others, so a 72 Hz level picked after it asks for 72 again and saved configs still match them. Applied live
+    // (vr_backend_openxr_quest.cpp, XR_FB_display_refresh_rate, the next frame); PC runtimes ignore it.
+    {&vr_xr_refresh_rate,             {"0",      "90",     "0"}},
     // The eyes' pixels: the GPU's biggest lever (every pass scales with it)
     {&vr_render_scale,                {"0.9",    "0.75",   "0.65"}},
     {&vr_dynres,                      {"1",      "1",      "1"}},

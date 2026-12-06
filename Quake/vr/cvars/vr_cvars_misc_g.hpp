@@ -69,6 +69,7 @@ extern cvar_t vr_gl_world_lit_reuse;
 extern cvar_t vr_gl_world_dlmap;
 extern cvar_t vr_gl_quake_dlights;
 extern cvar_t vr_gl_world_dlmap_batch;
+extern cvar_t vr_gl_world_dlmap_coalesce;
 extern cvar_t vr_gl_world_dlmap_reuse;
 extern cvar_t vr_gl_world_dlmap_rate;
 extern cvar_t vr_gl_world_dlmap_reach;

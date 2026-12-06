@@ -29461,6 +29461,39 @@ vr_avatar_motion.cpp).
   program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
   grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
 - Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
+## corpsegun8: test 280 reworked to reach down onto a flat corpse; not passing, default kept 0 (branch agent/corpsegun8, 2026-12-06, NOT DONE)
+
+Goal: `vr_knockdown_gun_level 1` on by default, test 280 reworked to test what a player does, 4/0 on seeds 1-5 in
+modes 0 and 1. Not reached within budget: the rework is kept in commit e2d5d243ac (reverted by the next commit, so
+the branch's net change is these notes; default 0 and test 280 exactly as on next).
+- **What the WIP does** (vr_corpsegun_test.cpp, e2d5d243ac): every aim from above. Limb aims at the limb's top in its
+  column (LimbTop/LimbFromAbove: the first ragdollReach point coming down, 1 unit in, the limb 2 units wide under it,
+  the column kept off the gun). Gun aims at the gun's highest exposed point (GunFromAbove: highest point on its drawn
+  surface within the search radius with no limb (DeepInLimb) over it in its column, then down to the surface), found
+  again at kHandOver and kHandOn, and every frame a loose gun moves >1 unit on the way down. The hand jumps 12 units
+  over the aim, then glides down (vr_mock_hand_glide 0.4 s, 30 u/s, under vr_agrunt_grab_speed); grips when on the aim
+  (0.25 u), or stopped on the way down, or after kRestWait (60). The loose cases wait for the gun to lie still first.
+- **Found:** the gun's touch is its fist's, not the hand's point: aimed with the hand's point on the gun surface the
+  fist was 4.8 cm off it and nothing was taken. GunAim puts the fist's lowest sphere (held::fistInWorld) on the point;
+  then the fist is 0.7-0.8 u over it at the grip and gun grips mostly take. The fist gap metric (FistGap) uses each
+  sphere's surface distance less its radius: `held::fistContact`'s inside test (nearest triangle facing away) read a
+  fist 20 cm off a gun as sunk 30 cm in (an engine question for whoever owns grabTouch: with a large reach it could
+  report a far fist as touching; not checked whether grabTouch's small slack is affected).
+- **The drop (case 4's let go) on a body lying flat** slid off in most tries: over the chest held as the mock holds
+  it (vr_gunangle 70 down, the gun stood on its muzzle and toppled: trace pitch -69), along the body (to the head or
+  feet), across the thighs (fell between them), level across the chest (hand pitched by vr_gunangle, yaw across the
+  body, hand 4 u back): 3 of 5 seeds stayed on the corpse. The WIP prints it (no check).
+- **Last numbers (WIP, 4 checks):** mode 1 seeds 1-5: s1 drop slid off (grips pass), s2 case 4 a limb taken (fist
+  8 cm off the gun's box; cascades), s3 case 6 nothing taken (fist 7.3 cm), s4 grip 6 no gun (taken in case 5), s5
+  drop slid off. Mode 0: s2, s5 4/0; s1 case 3 nothing taken (34 cm off the gun: the limb top missed), s3 case 6
+  nothing taken (5.4 cm), s4 case 4 the gun taken but the corpse not yielding though "on a limb" (the case's own
+  yielded-or-not-on rule). So the rework regressed mode 0 from next's 5/5: not shipped.
+- **For whoever goes on:** start from e2d5d243ac. Left: (1) the gun grips' last 1-3 cm: press the fist onto the gun
+  (aim the fist bottom 0.5-1 u into it) or grip once the fist's FistGap is under the take's slack rather than on the
+  hand's point; (2) the drop: retry (grip the gun again where it lies, lay it again) or place it where two limbs meet
+  (an arm by the torso); (3) case 4's verdict with a limb under the fist but no yield (the gun taken all the same:
+  maybe accept `gunTaken && !limb`); (4) case 3's limb-top search missing in mode 0 seed 1.
+- Not run: 281/279 and the same-way agrunt/ragdoll batch (nothing shipped), the in-play kills by a wall/slope/stairs.
 
 ## legs3: the run without skipping, side steps, diagonals, backwards and the crouch walk (branch agent/legs3, 2026-12-07) -- NOT DONE
 
@@ -29839,3 +29872,91 @@ same. A correct miss: a cache from another release's data.
   Gemini's per-eye prep claim and the ranked proposals: kit review/perf_1207/qeyeprof.md.
 - Tests: permdecal_test, selfchecks_test, stereo_single_es_test 16/0, vr_menu_path_check 0 missing; PC smoke with
   glcalls on (hub, GLT lines).
+## dlcoalesce: the dynamic lightmap's uploads joined into fewer calls: no gain on the Quest, off (branch agent/dlcoalesce, 2026-12-06)
+
+Gemini's "coalesce dynamic-lightmap uploads" (his OK 2026-12-06), from audit_questgpu T1.5's reading that the Quest's
+glTexSubImage2D cost is flat per call (hub 30 calls, AD 55-64 a frame).
+- **What**: `vr_gl_world_dlmap_coalesce N` (default **0**, Debug > Profiling and Memory "Coalesce Lightmap Uploads
+  (Quest)"): after questopt5-7's sorted merge, any two of the frame's upload rectangles join (not only neighbours in band
+  order) while the joined one sends at most N texels more than the two did; repeated until no pair joins (vr_dlightmap.cpp
+  `coalesce`). A page's lit faces end as its bounding rectangle when few texels lie between them, a few strips when many
+  do. The texels come from the atlas copy, so the texture ends the same; the 36 Hz hold and exact reuse are untouched
+  (they decide whether a frame builds, before any upload).
+- **`vr_gl_world_dlmap_verify`** (new, same Debug page): reads the light texture back (VR_GLGetTexImage; its ES form
+  under -glescompat) and compares it texel by texel with the atlas copy: "same" or how many differ. `vr_gl_world_dlmap_info`
+  also prints the flush's whole time (joining, packing and calls) a built frame.
+- **Look (PC, unlit world form, `scratch/dlc_look.sh`)**: hub with 8 moving lights, e1m1 with 8 monsters firing and 8
+  moving lights, ad_sepulcher with 8 moving lights; coalesce 0 / 4096 / 0: the texture equals its copy in every run
+  (verify "same"; hub 126 -> 53 calls, e1m1 46 -> 13, AD 164 -> 86); screenshots differ as the A/A pair does (hub 8 vs 8
+  pixels, e1m1 123 vs 171, AD 2835 vs 3229: particles and AI noise).
+- **Quest 3** (release measurement APK aa0b6234, one launch a scene, his config, posed; 0 / 1024 / 4096 / 16384 in
+  order, reversed, in order: 3 blocks of 432 frames each; per built frame from vr_gl_world_dlmap_info, frames from the
+  perf CSV; scripts `scratch/qd/`):
+
+| scene | N | calls | texels | upload ms | flush ms | GPU med | CPU busy |
+|---|---|---|---|---|---|---|---|
+| hub | 0 | 29.6 | 12,276 | 0.233 | 0.267 | 11.67 | 6.89 |
+| hub | 1024 | 27.7 | 13,533 | 0.228 | 0.267 | 11.43 | 6.90 |
+| hub | 4096 | 19.9 | 32,210 | 0.236 | 0.290 | 11.47 | 6.94 |
+| hub | 16384 | 9.9 | 152,750 | 0.294 | 0.412 | 11.70 | 7.06 |
+| ad_sepulcher | 0 | 55.5 | 12,355 | 0.339 | 0.377 | 10.80 | 12.31 |
+| ad_sepulcher | 1024 | 53.7 | 13,561 | 0.338 | 0.391 | 10.94 | 12.41 |
+| ad_sepulcher | 4096 | 38.8 | 51,634 | 0.359 | 0.451 | 11.04 | 12.42 |
+| ad_sepulcher | 16384 | 25.8 | 243,934 | 0.571 | 0.809 | 10.72 | 12.47 |
+| fight48 | 0 | 22.7 | 14,846 | 0.216 | 0.245 | 11.40 | 11.39 |
+| fight48 | 1024 | 18.9 | 16,945 | 0.195 | 0.228 | 10.89 | 11.42 |
+| fight48 | 4096 | 9.3 | 48,622 | 0.194 | 0.243 | 11.39 | 11.47 |
+| fight48 | 16384 | 1.8 | 99,286 | 0.125 | 0.199 | 10.82 | 11.48 |
+
+  Fewer calls did not make the uploads cheaper: the hub's 30 -> 10 calls cost more (the extra texels), AD's got worse
+  at every N, only fight48's few clustered lights gained (-0.05 ms at 16384). The frame's CPU busy is no lighter in any
+  scene (0 is the lowest everywhere); GPU within the audit's noise (hub ±0.05, AD ±0.43). So the "flat per call" model
+  does not hold: the time grows with the texels too. **Default 0**, kept for an A/B.
+- PC (same cfgs, `vr_gl_pc_forms 15`, `vr_gl_world_dlmap 1`, rate 0; a path the PC uses only so): flush 0.116 / 0.121 /
+  0.156 / 0.321 ms (hub), 0.079 / 0.111 / 0.152 / 0.380 (AD), 0.029 / 0.033 / 0.040 / 0.059 (fight48): worse with N;
+  frame busy within noise. Default 0 on both.
+- Headset: beta9 (4c7d22cd) put back, his 461 saves/configs md5-equal; the runs' 2 autosaves and qp.cfg parked in
+  /data/local/tmp/qd_parked/, 30 new export files in qd_parked/export. The tree's data was not synced (the copied sync
+  script's plan path was wrong): the APK ran on beta9's data, the same for every variant. No headset setting changed.
+- Tests: darkflash_test dlmap_probe 2/0; vr_menu_path_check 0 missing; look runs above.
+## corpsegun9: test 280's grips as a player's, mode 0 kept 4/0; `vr_knockdown_gun_level 1` still not passing, default 0 (branch agent/corpsegun8, 2026-12-06, NOT DONE for 1)
+
+His "one more try" at mode 1. corpsegun8's rework (e2d5d243ac) finished on next's fistcontact fix; the default stays 0.
+- **Test 280 now** (vr_corpsegun_test.cpp): the corpsegun8 aims from above (limb tops, the gun's highest exposed
+  point, the fist's lowest sphere on it), plus: the grip closes on the way down as soon as the hand meets what it reaches
+  for (a limb in the hand's ragdollReach; the fist on the gun, held::fistContact gap <= 0; or the loose gun against
+  the hand, restsOnHand: the take's own against-hand path); glides at the hand's speed whatever their length (a press's
+  half unit glided over 0.4 s moved under the "stopped" threshold and was read as the hand stopping 0.9 cm off the
+  gun); a gun aim puts the fist kPressIn (0.5 u) into it, and PressFist presses when the fist rests off it at all
+  (fistcontact's 0.25 u tolerance left a fist 0.1 cm off, untaken: a loose gun away from its handle has no slack),
+  for the dead hand's gun too; limb aims searched from the corpse's middle out (the torso first: a forearm the fist
+  pushed away before the hand's point got there gave mode 0 seed 1 "nothing taken"); a dead hand's gun with its
+  handle covered aims at its exposed part up to 20 u along it. The take is unchanged; the 15 cm check (case 5) kept.
+- **Mode 0:** seeds 1-5 4/0 each, twice (as next's own version). 281 1/0, 279 3/0.
+- **Mode 1:** never all 5 seeds. Before the press-in (commit e74872383d) s1, s3-s5 4/0 and s2 failing, but mode 0 then
+  3/5; with the final code (mode 0 5/5) only s3 4/0 in one run. Causes left:
+  - the corpse lies on its gun (seed 2, often 5: the corpse's origin 10 u higher than the other seeds', on the gun):
+    1 column of 81 within 20 u of the handle reaches the gun's surface from above, the rest under a limb; the hand
+    stops 5 cm off it on the dead forearm and takes the limb or nothing. With 0 the gun sinks into the floor under
+    the corpse and its box stays reachable. Not a take problem: such a gun isn't grippable from above in play either
+    (a player would have to pull the corpse off it first);
+  - now and then (seed 4 one run in four) the loose gun on the corpse starts sliding as case 6 begins and keeps going
+    (about 1.5 u a frame for 60 frames) while the hand chases it out of the kneeling player's reach.
+  - case 4's drop still slides off the flat corpse onto the floor in some seeds (s1); a gun lying flat on the floor
+    (z 1) is thinner than the fist gets over the floor: the hand stops 6 cm off its surface, and away from the handle
+    a loose gun has no slack (vr_weapon_grab_slack 0), so nothing is taken. In play only its handle takes it then.
+  Respawning the grunt until its gun is uncovered would pass the test but only hide the first cause, so not done.
+- Not run: the same-way agrunt/ragdoll batch and the in-play kills (step 2/4: only with default 1).
+## The "Quest 3 (90 Hz)" graphics preset asks for 90 Hz (branch agent/preset90, 2026-12-07)
+
+- His OK 2026-12-06 (audit_questcpu): the Standalone levels had no refresh-rate row, so "Quest 3 (90 Hz)" left the headset
+  at 72. Now a Standalone row `vr_xr_refresh_rate`: 90 at "Quest 3 (90 Hz)", 0 (the runtime's own, 72) at both 72 Hz levels,
+  so picking a 72 Hz level after it asks for 72 again, and saved configs (0) still read as their level, not Custom.
+  No other row or preset changed. Applied live: QuestExtensions::apply (vr_backend_openxr_quest.cpp) runs every frame and
+  calls xrRequestDisplayRefreshRateFB when the cvar changes (0 after 90: a request of 0, the runtime's default). PC
+  runtimes ignore it.
+- On the Quest, a graphics preset picked after Standalone keeps the nearest level's budget rows (keepQuestBudget): from
+  "Quest 3 (90 Hz)" that keeps 90 with its 0.75 scale, as it keeps the other budget rows.
+- Files: Quake/vr/vr_gfxpresets.cpp; Misc/quakevr/questdefaults_test.sh run 5 (the rate after each level, and each level
+  still read as itself by vr_graphics_preset_status): questdefaults_test 23/0 (was 17), questcrash_preset_test 23/0.
+  Not checked on the headset (optional, quest lock).
