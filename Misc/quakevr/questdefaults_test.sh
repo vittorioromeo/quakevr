@@ -50,6 +50,15 @@ S4="$S4; vr_standalone_preset mine; wait3; echo qv_check mine 28; vr_snd_voices;
 LOG4=$W/scratch/questdefaults_test_voices.log
 bash $KIT/run.sh $AGENT -Script "$S4" -QuitOn "qd_run_end" -Filter "qv_check|\"vr_snd_voices\" is|qd_run_end" -Timeout 200 > $LOG4 2>&1
 cat $LOG4 >> $LOG
+# Run 5 (preset90, his OK 2026-12-06): the Standalone levels' refresh rate. "Quest 3 (90 Hz)" asks for 90
+# (vr_xr_refresh_rate 90) and still reads as itself; a 72 Hz level picked after it sets 0 again (the runtime's 72).
+S5="vr_standalone_preset 1; wait3; echo qv_check q3_90 90; vr_xr_refresh_rate; vr_graphics_preset_status"
+S5="$S5; vr_standalone_preset 0; wait3; echo qv_check q3_72 0; vr_xr_refresh_rate; vr_graphics_preset_status"
+S5="$S5; vr_standalone_preset 1; wait3; vr_standalone_preset 2; wait3; echo qv_check q2_72 0; vr_xr_refresh_rate"
+S5="$S5; vr_graphics_preset_status; echo qd_run_end; toggleconsole; quit"
+LOG5=$W/scratch/questdefaults_test_refresh.log
+bash $KIT/run.sh $AGENT -Script "$S5" -QuitOn "qd_run_end" -Filter "qv_check|\"vr_xr_refresh_rate\" is|graphics preset|qd_run_end" -Timeout 200 > $LOG5 2>&1
+cat $LOG5 >> $LOG4
 pass=$(grep -c "vr_dynres_rules: PASS" $LOG)
 fail=$(grep -c "vr_dynres_rules: FAIL" $LOG)
 grep -E "vr_dynres_rules: (map|FAIL)" $LOG | cut -c1-160
@@ -66,26 +75,38 @@ what=""
 while IFS= read -r line; do
   case "$line" in
     *qv_check*)
-      what=$(echo "$line" | sed 's/.*qv_check \([a-z_]*\) \([0-9]*\).*/\1/')
-      want=$(echo "$line" | sed 's/.*qv_check \([a-z_]*\) \([0-9]*\).*/\2/')
+      what=$(echo "$line" | sed 's/.*qv_check \([a-z0-9_]*\) \([0-9]*\).*/\1/')
+      want=$(echo "$line" | sed 's/.*qv_check \([a-z0-9_]*\) \([0-9]*\).*/\2/')
       ;;
-    *'"vr_snd_voices" is'*)
+    *'"vr_snd_voices" is'*|*'"vr_xr_refresh_rate" is'*)
       [ -n "$want" ] || continue
-      got=$(echo "$line" | sed 's/.*"vr_snd_voices" is "\([^"]*\)".*/\1/')
+      name=$(echo "$line" | sed 's/.*"\(vr_[a-z_]*\)" is ".*/\1/')
+      got=$(echo "$line" | sed 's/.*"vr_[a-z_]*" is "\([^"]*\)".*/\1/')
       if [ "$got" = "$want" ]; then
         pass=$((pass + 1))
-        echo "vr_snd_voices $what: $got (PASS)"
+        echo "$name $what: $got (PASS)"
       else
         fail=$((fail + 1))
-        echo "FAIL: vr_snd_voices $what: $got, expected $want"
+        echo "FAIL: $name $what: $got, expected $want"
       fi
       want=""
       ;;
   esac
 done < $LOG4
-# Thirteen rule checks, the shafts' one and the voices' three: fewer lines than that is a run that ended early.
-if [ $((pass + fail)) -lt 17 ]; then
-  fail=$((fail + 17 - pass - fail))
-  echo "FAIL: $((pass + fail)) checks expected 17 (a run ended early: $LOG)"
+# The presets' names after each pick (the refresh rate a row: each still reads as itself, not Custom).
+for want in "Quest 3 (90 Hz)" "Quest 3 (72 Hz)" "Quest 2 (72 Hz)"; do
+  if grep -qF "graphics preset: Standalone, $want" $LOG5; then
+    pass=$((pass + 1))
+    echo "status after the pick: Standalone, $want (PASS)"
+  else
+    fail=$((fail + 1))
+    echo "FAIL: status after picking $want: $(grep -m1 'graphics preset' $LOG5 | cut -c1-80)"
+  fi
+done
+# Thirteen rule checks, the shafts' one, the voices' three, the refresh rate's three and the status' three: fewer
+# lines than that is a run that ended early.
+if [ $((pass + fail)) -lt 23 ]; then
+  fail=$((fail + 23 - pass - fail))
+  echo "FAIL: $((pass + fail)) checks expected 23 (a run ended early: $LOG)"
 fi
 echo "questdefaults_test: $pass passed, $fail failed"
