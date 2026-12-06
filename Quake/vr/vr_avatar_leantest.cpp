@@ -19,6 +19,7 @@
 #include "vr_api_host.h"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
+#include "tunables/vr_tunables_body.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -68,6 +69,11 @@ struct Stats
     float  kneeMin{1e9f}, hipLo{1e9f}, hipHi{-1e9f}, pelvisLo{1e9f}, pelvisHi{-1e9f};
     float  floorLo{1e9f}, floorHi{-1e9f}, footLo{1e9f},
         footHi{-1e9f}; // (flatbob) the pelvis, the lower ankle over the floor
+    // (legs2) the planted foot's ankle over the floor, the foot flat (its stance between heel strike and heel lift)
+    float plantLo{1e9f}, plantHi{-1e9f};
+    int   plantN{0};
+    float rollLo{0.f}, rollHi{0.f}; // (legs2) the feet's roll heel to toe (degrees, toes up), turning on the spot's steps
+    int    steps{0};                // ... and the feet's touchdowns
     float  last{0.f};
     double view[6]{};
 };
@@ -77,6 +83,7 @@ struct LeanTest
     Phase          phase{Idle};
     int            frame{0};
     int            hostFrame{-1};
+    unsigned       stepsSeen{0u}; // (legs2) footSteps' total last frame
     bool           off{false};
     char           snapTurn[32]{}; // vr_snap_turn as it was (a headset's turns: turnOn)
     char           turnCmd[96]{};  // turnOff's commands
@@ -224,6 +231,12 @@ void finish()
             break;
         case Turn:
             ltCheck(s.absMax < 0.3f, "turn: no lean turning on the spot (most %.3f deg)", s.absMax);
+            // (legs2: the standing steps turning on the spot roll as the walk's do: heel up leaving, toes up landing)
+            ltCheck(!vr_body_gait.value || (s.steps > 0 && s.rollLo < -3.f && s.rollHi > 3.f),
+                    "turn: the feet step, rolling heel to toe (%d steps, the roll %.1f..%.1f deg; beyond -3 and 3)",
+                    s.steps,
+                    s.rollLo,
+                    s.rollHi);
             break;
         case Start:
             ltCheck(s.fwdMax > 4.f, "start: leans forward starting to run (most %.2f deg > 4)", s.fwdMax);
@@ -234,11 +247,15 @@ void finish()
             ltCheck(fwdSd < 0.5f && sdSd < 0.5f, "run: steady (sd %.2f, %.2f deg < 0.5)", fwdSd, sdSd);
             // (a flat-screen body too since flatbob: posed off the eye without Quake's view bob, vr_flat_body_quake_bob 0)
             ltCheck(s.kneeMin > 5.f, "run: the knees never lock straight (least %.1f deg > 5)", s.kneeMin);
-            // (flatbob: the flat body's hips rode the view's 6.4-unit bob, 7.1 units up and down, the foot 3.9 off the floor)
-            ltCheck(s.footHi - s.footLo < 0.5f,
-                    "run: the standing foot stays on the floor (the lower ankle %.2f..%.2f over it, < 0.5 apart)",
-                    s.footLo,
-                    s.footHi);
+            // (flatbob: the flat body's hips rode the view's 6.4-unit bob, 7.1 units up and down, the foot 3.9 off the
+            // floor) (legs2: the planted foot, walkState's, flat: a run's flight has both feet up, its toe-off the heel
+            // lifted, and the lower ankle then is a foot in the air or rolling -- 2.4..10 units -- not one standing)
+            ltCheck(s.plantN > 0 && s.plantHi - s.plantLo < 0.5f,
+                    "run: the standing foot stays on the floor (the planted foot's ankle, flat, %.2f..%.2f over it, "
+                    "< 0.5 apart; %d frames)",
+                    s.plantLo,
+                    s.plantHi,
+                    s.plantN);
             ltCheck(s.floorHi - s.floorLo < 2.5f,
                     "run: the hips go up and down with the stride alone (over the floor %.2f..%.2f, < 2.5 apart)",
                     s.floorLo,
@@ -297,6 +314,16 @@ void ltFrame(const Body& b, const hands::State& st)
         Con_Printf("bodylean: cost %.3f microseconds a body a frame (%.1f)\n", us, feet.x * 0.f);
     }
     s.n++;
+    for (int side = 0; side < 2; side++)
+    {
+        s.rollLo = za::min(s.rollLo, gait.feet[side].pitch);
+        s.rollHi = za::max(s.rollHi, gait.feet[side].pitch);
+    }
+    {
+        const unsigned now = footSteps[0] + footSteps[1];
+        s.steps += s.n > 1 ? static_cast<int>(now - lt.stepsSeen) : 0;
+        lt.stepsSeen = now;
+    }
     s.fwdMax       = za::max(s.fwdMax, fwd);
     s.fwdMin       = za::min(s.fwdMin, fwd);
     s.sideMax      = za::max(s.sideMax, side);
@@ -321,12 +348,23 @@ void ltFrame(const Body& b, const hands::State& st)
         s.pelvisHi      = za::max(s.pelvisHi, pz);
         // (flatbob) The pelvis over the box's floor (it follows the stride, not the view's bob) and the lower ankle
         // over it (the standing foot on the floor: its ankle at the same height through the stride).
-        const float pf = b.bones[Pelvis].pos.z - b.footFloorZ;
-        s.floorLo      = za::min(s.floorLo, pf);
-        s.floorHi      = za::max(s.floorHi, pf);
-        const float lf = za::min(b.bones[FootL].pos.z, b.bones[FootR].pos.z) - b.footFloorZ;
-        s.footLo       = za::min(s.footLo, lf);
-        s.footHi       = za::max(s.footHi, lf);
+        const float pf    = b.bones[Pelvis].pos.z - b.footFloorZ;
+        s.floorLo         = za::min(s.floorLo, pf);
+        s.floorHi         = za::max(s.floorHi, pf);
+        const float lf    = za::min(b.bones[FootL].pos.z, b.bones[FootR].pos.z) - b.footFloorZ;
+        s.footLo          = za::min(s.footLo, lf);
+        s.footHi          = za::max(s.footHi, lf);
+        const WalkState w = walkState();
+        for (int side = 0; side < 2; side++)
+        {
+            if (w.planted[side] && za::abs(gait.feet[side].pitch) < 0.5f)
+            {
+                const float pa = b.bones[side == 0 ? FootL : FootR].pos.z - b.footFloorZ;
+                s.plantLo      = za::min(s.plantLo, pa);
+                s.plantHi      = za::max(s.plantHi, pa);
+                s.plantN++;
+            }
+        }
     }
     for (int k = 0; k < 3; k++)
     {

@@ -117,6 +117,8 @@ bool ownFeet(Feet& out)
         out.sole[side]      = low < 1e8f ? low : k.ankle[side].z - k.sole[side];
         out.floor[side]     = floorUnder(at, k.knee[side].z);
         out.ankleSole[side] = k.ankle[side].z - k.sole[side];
+        out.ahead[side]     = glm::dot(at - k.ankle[side], toe - k.ankle[side]) /
+                              za::max(1e-3f, glm::dot(toe - k.ankle[side], toe - k.ankle[side]));
     }
     return true;
 }
@@ -284,8 +286,17 @@ struct Range
 {
     float lo{1e9f}, hi{-1e9f};
     int   n{0};
-    void  add(const float g)
+    int   loFoot{-1}; // (legs2) the lowest sample's foot (0 left) and whether the walk had it planted
+    bool  loPlanted{false};
+    float loAhead{0.f}; // ... where along the foot its lowest vertex was (a share of the ankle to the toe)
+    void  add(const float g, const int foot = -1, const bool planted = false, const float ahead = 0.f)
     {
+        if (g < lo)
+        {
+            loFoot    = foot;
+            loPlanted = planted;
+            loAhead   = ahead;
+        }
         lo = za::min(lo, g);
         hi = za::max(hi, g);
         n++;
@@ -369,7 +380,9 @@ void sample(const int s)
     Feet f;
     if (ownFeet(f))
     {
-        test.own[s].add(gap(f));
+        const int               foot = f.sole[0] - f.floor[0] < f.sole[1] - f.floor[1] ? 0 : 1;
+        const avatar::WalkState w    = avatar::walkState();
+        test.own[s].add(gap(f), foot, w.walking && w.planted[foot], f.ahead[foot]);
     }
     if (otherFeet(playerOf(1 - s), f))
     {
@@ -400,13 +413,20 @@ void judge(const Case& c)
                 check(c.report, va("%s: seat %d sampled %s (none posed)", c.name, s + 1, whose));
                 continue;
             }
-            const char* line = va("%s: seat %d, %s: the lower foot over the floor %.2f .. %.2f units (%d frames)",
-                                  c.name,
-                                  s + 1,
-                                  whose,
-                                  static_cast<double>(r.lo),
-                                  static_cast<double>(r.hi),
-                                  r.n);
+            const char* line = va(
+                "%s: seat %d, %s: the lower foot over the floor %.2f .. %.2f units (%d frames; the lowest "
+                "the %s foot%s, %.2f of the way to its toes)",
+                c.name,
+                s + 1,
+                whose,
+                static_cast<double>(r.lo),
+                static_cast<double>(r.hi),
+                r.n,
+                r.loFoot == 0   ? "left"
+                : r.loFoot == 1 ? "right"
+                                : "?",
+                r.loPlanted ? ", planted" : "",
+                static_cast<double>(r.loAhead));
             if (c.report)
             {
                 Con_Printf("flat_feet_test: INFO %s\n", line);
