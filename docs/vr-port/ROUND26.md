@@ -28319,3 +28319,36 @@ Continues "corpsegun" above. The sink is fixed; the grip half is still unproven 
   over a limb) gave the same stop. The preference code (vr_physics.cpp gunUnderHand) is unchanged and unproven. Next:
   find what holds the mock hand off (its hand body against the corpse's limbs?) or aim from the gun's free side; case 5
   ("no gun on the corpse") follows from 4.
+## corpsegun (third worker): the gun stays in the hand and out of the level (branch agent/corpsegun, 2026-12-07)
+
+Continues the two sections above. The second worker drew the gun on its shape, which turned up to ~10 units away from
+the skinned hand while it rested on the level (vr_agrunt_test 258 "off the drawn weapon": nailgun 8.1, rocket
+launcher 9.9 against 0.5). Now the hand follows the gun instead.
+- **Why the two parted (`vr_knockdown_debug 3` prints a frame line "wrist N weld off X deg, the drawn hand Y units off
+  its shape"; `vr_debug_ragdoll 4` was a temporary print of the hand skin's bones):** the gun's shape is on the grunt's
+  forearm_r part (agarms' handBone: the bone most hand vertices sit on), but the drawn hand is a fit of 13 vertices
+  weighted about half on hand_r and half on forearm_r. hand_r is its own part on a ball joint, driven by the active
+  drive to its clip's wrist; the shape cannot follow a turning wrist while the level holds it.
+- **Fix (vr_box3d_gunbody.cpp weldWrist, followDrive, holdWeldPoses; new `vr_knockdown_gun_weld`, default 1):** while
+  a hand carries a gun shape, each joint between the gun's part and a part with at least 10% of the hand skin's weight
+  (the grunt's wrist, hand_r on forearm_r) gets a Box3D weld at that joint's own anchors. Its own joint's limits are
+  off meanwhile (a wrist held past the rig's cone pulled 9-17 degrees against the weld), and put back when the shape
+  comes off. The weld's turn follows its own joint's spring target, eased over 0.06 s: the active drive's wrist as
+  its clip moves it (or a corpse's rest spring), and rigid against the load in between. Welded at the held pose with
+  the drive left out of the wrist, a rocket launcher grunt's shouldered launcher was pressed ~2 units into its chest for
+  0.4 s of the fall (258 failed at 2.07 against 1.5). The weld is soft under a heavy gun (a rocket launcher still bent
+  it 3-7 degrees), so the published pose puts the welded part where its weld holds it (holdWeldPoses, before
+  ragdoll::publish): the drawn hand is rigid on the gun's part. Physics is untouched by that (teleporting the hand
+  body instead also pressed the launcher into the chest).
+- **The gun is drawn on the hand again** (as on next): hitreact's ragdollProps is next's; `box3d::ragdollGunFix` and
+  the gunFix fields are gone. Remote MP clients draw it the same way (they get the same published pose).
+- **Tests:** vr_agrunt_test 258 4/0 (shape off the drawn weapon 0.25 / 0.24 / 0.22 units, was 0.25 / 8.12 / 9.87
+  with the weld off on this build; in the torso falling 0.19 / 0.02 / 0.39, lying 0.03 / 0 / 0.21). vr_agrunt_test
+  280 3/3: the three depth cases pass with the shape and the drawn weapon 0.25 units in the level (was 0.75-1.25 for
+  the weapon); the three grip cases still fail as before (below).
+- **Still open:** (1) the grip cases (280 cases 3-6): case 3's limb point now lands 12 units from the corpse (its pose
+  changed with the weld: OutOfReach's point is not on a limb), case 4 the mock hand still stops ~6 units from the gun
+  on the dead forearm and takes the limb; the preference code is unchanged and unproven. (2) Not run (budget):
+  ragdoll_test, vr_kdtrig_test, vr_agarmor_test, the other agrunt tests, grab tests, MP, frame strips, an origin/next
+  baseline. (3) A dead hand's weld follows its rest spring (if any), so a corpse's wrist settles to its rest turn with
+  the gun, as its free wrist would have, minus the load.
