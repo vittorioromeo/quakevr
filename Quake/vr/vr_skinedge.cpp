@@ -34,6 +34,9 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "vr_api_render.h"
+#include "vr_diskcache.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 
 
 using namespace qvr;
@@ -105,13 +108,53 @@ struct EdgeTriScratch
     za::Vector<TriBox>  tris;  // by triangle
     za::Vector<za::U32> setBy; // per texel with a source: the triangle that gave it
     za::Vector<za::U64> order; // (triangle << 32 | texel) of the edge texels: the order a serial walk finds them
+    za::Vector<za::U32> pairs; // the (texel, source) pairs made (the entry's and the disk cache's)
     auto                members()
     {
-        return mem::list(tris, setBy, order);
+        return mem::list(tris, setBy, order, pairs);
     }
 };
 mem::Scratch<EdgeTriScratch> triScratch{"skin edges triangles"};
 jobs::Site                   edgeSite{"skin edges"}; // (its parallelFor: vr_jobs_sites)
+
+// The disk cache's (vr_model_cache; vr_diskcache.hpp, packed in cache/skinedges; ROUND26 "diskcache": e1m1's 320 skins
+// took 75 ms): BUMP edgeVersion whenever a change here could give other pairs for the same skin and triangles (eps,
+// makeTri, contains, touches, the neighbours' order). vr_model_cache 2 makes them anyway and compares.
+constexpr unsigned edgeVersion = 1;
+const za::String   edgeBuild   = []
+{
+    const unsigned parts[] = {edgeVersion, static_cast<unsigned>(sizeof(za::U32))};
+    return qvr::diskcache::buildOf(parts, sizeof(parts) / sizeof(parts[0]));
+}();
+constexpr char edgeMagic[5] = "QVRE";
+
+// All VR_SkinEdgesModel reads: the skin's size, the texture coordinates and the triangles.
+[[nodiscard]] unsigned long long edgeKey(int width, int height, const int* st, int numverts, const int* tris, int numtris)
+{
+    const int          counts[4] = {width, height, numverts, numtris};
+    unsigned long long h         = qvr::diskcache::fnv(qvr::diskcache::fnvStart, counts, sizeof(counts));
+    h                            = qvr::diskcache::wideHash(h, st, static_cast<za::SizeT>(numverts) * 3 * sizeof(int));
+    return qvr::diskcache::wideHash(h, tris, static_cast<za::SizeT>(numtris) * 4 * sizeof(int));
+}
+
+// The model's entry from its (texel, source) pairs (none: no entry).
+void addEntry(const char* model, int width, int height, const za::U32* pairs, za::SizeT count)
+{
+    if (!count)
+    {
+        return;
+    }
+    Entry& e = cache.entries.emplaceBack();
+    q_strlcpy(e.model, model, sizeof(e.model));
+    e.width  = width;
+    e.height = height;
+    e.first  = cache.pairs.size();
+    e.count  = count;
+    for (za::SizeT i = 0; i < count * 2; i++)
+    {
+        cache.pairs.pushBack(pairs[i]);
+    }
+}
 
 [[nodiscard]] Tri makeTri(const float (&x)[3], const float (&y)[3])
 {
@@ -296,8 +339,28 @@ extern "C" void VR_SkinEdgesModel(
     {
         return;
     }
-    const za::SizeT texels = static_cast<za::SizeT>(width) * static_cast<za::SizeT>(height);
-    EdgeScratch&    s      = skinedgeScratch;
+    const za::SizeT          texels = static_cast<za::SizeT>(width) * static_cast<za::SizeT>(height);
+    const int                mode   = qvr::diskcache::modeOf(qvr::diskcache::Product::SkinEdges);
+    const unsigned long long key    = mode ? edgeKey(width, height, st, numverts, tris, numtris) : 0;
+    unsigned                 ra = 0, rb = 0;
+    za::Vector<char>         got;
+    const bool
+        read = mode &&
+               qvr::diskcache::readPacked(qvr::diskcache::Product::SkinEdges, edgeBuild.cStr(), key, edgeMagic, ra, rb, got, nullptr, model) &&
+               ra == static_cast<unsigned>(width) && rb == static_cast<unsigned>(height) &&
+               got.size() % (2 * sizeof(za::U32)) == 0 && got.size() / (2 * sizeof(za::U32)) <= texels;
+    if (read && mode == 1)
+    {
+        za::Vector<za::U32> pairs;
+        pairs.resize(got.size() / sizeof(za::U32));
+        if (!got.empty())
+        {
+            ZA_MEMCPY(pairs.data(), got.data(), got.size());
+        }
+        addEntry(model, width, height, pairs.data(), pairs.size() / 2);
+        return;
+    }
+    EdgeScratch& s = skinedgeScratch;
     s.inside.clear();
     s.inside.resize(texels, 0);
     s.source.clear();
@@ -442,20 +505,31 @@ extern "C" void VR_SkinEdgesModel(
     {
         s.touched.pushBack(static_cast<za::U32>(o & 0xffffffffu));
     }
-    if (s.touched.empty())
-    {
-        return;
-    }
-    Entry& e = cache.entries.emplaceBack();
-    q_strlcpy(e.model, model, sizeof(e.model));
-    e.width  = width;
-    e.height = height;
-    e.first  = cache.pairs.size();
-    e.count  = s.touched.size();
+    za::Vector<za::U32>& pairs = ts.pairs;
+    pairs.clear();
     for (const za::U32 k : s.touched)
     {
-        cache.pairs.pushBack(k);
-        cache.pairs.pushBack(s.source[k] - 1u);
+        pairs.pushBack(k);
+        pairs.pushBack(s.source[k] - 1u);
+    }
+    addEntry(model, width, height, pairs.data(), s.touched.size());
+    const za::SizeT bytes = pairs.size() * sizeof(za::U32);
+    if (read) // (vr_model_cache 2: made and compared)
+    {
+        qvr::diskcache::noteChecked(qvr::diskcache::Product::SkinEdges,
+                                    got.size() == bytes && (!bytes || ZA_MEMCMP(got.data(), pairs.data(), bytes) == 0),
+                                    model);
+    }
+    else if (mode)
+    {
+        qvr::diskcache::writePacked(qvr::diskcache::Product::SkinEdges,
+                                    edgeBuild.cStr(),
+                                    key,
+                                    edgeMagic,
+                                    static_cast<unsigned>(width),
+                                    static_cast<unsigned>(height),
+                                    pairs.data(),
+                                    bytes);
     }
 }
 

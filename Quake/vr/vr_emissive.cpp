@@ -1310,9 +1310,12 @@ extern "C" void VR_TorchLights(void)
     }
 
     // Light them.
-    const float  scale      = za::max(0.f, vr_torch_light_scale.value);
-    const bool   darkplaces = vr_dlight_falloff.value != 0.f;
-    const double t          = cl.time;
+    const float scale      = za::max(0.f, vr_torch_light_scale.value);
+    const bool  darkplaces = vr_dlight_falloff.value != 0.f;
+    // (questdefaults) The flicker's clock in steps of 1/vr_torch_flicker_rate s: the lights held between, so the
+    // Quest's dynamic lightmap is not built again on those frames (vr_dlightmap.cpp: unchanged lights, no build).
+    const double rate = static_cast<double>(vr_torch_flicker_rate.value);
+    const double t    = rate > 0.0 ? za::floor(cl.time * rate + 1e-6) / rate : cl.time;
     for (auto& [id, st] : torches)
     {
         if (st.weight <= 0.f || scale <= 0.f || !st.kind)

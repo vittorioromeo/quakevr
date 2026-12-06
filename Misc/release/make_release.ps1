@@ -827,7 +827,7 @@ if ($DryRun) {
     $seq.Add("build: out\release\$Version moved aside if there; qvr_checks (Tools/qvr_checks: statics; built with CMake), fgdgen.py --check; python Misc\quakevr\qvr_paths.py build release-dist$(if ($Rebuild) { ' --clean-first' }) (ThinLTO, QVR_RELEASE: VERSION's $Version; the game code's release flavour: QVR_NO_TESTS, no tests); package-quakevr.ps1 (checks the exe's flavour); dotnet publish QuakeVR.Installer; dotnet build QuakeVR.Installer.sln; the installer self-tests")
     if ($apkBuild) { $seq.Add("Quest APK: bash Android/release_apk.sh build (QVR_ANDROID_RELEASE=1 build_native.sh: Release, QVR_RELEASE, ThinLTO, into build-android-release; package_apk.sh: not debuggable, the release key; check_apk.sh vr release); its unstripped libquakevr.so kept in symbols\") }
     elseif ($Apk -and -not $ApkDev) { $seq.Add("Quest APK: bash Android/release_apk.sh check $Apk (check_apk.sh vr release)") }
-    $seq.Add("shipped cache: $(if ($SkipShippedCache) { 'none (-SkipShippedCache)' } elseif ($quakeOk -or $detectAfterBuild) { 'python Misc\release\make_shipped_cache.py --exe <package>\ironwail.exe --game <package>\quakevr --out <package>\quakevr\cache_shipped (vrcalibration, vrtutorial, vrstart: hull trees, light grids), then write-package-manifest.ps1 again' } else { 'none (no Quake folder)' })")
+    $seq.Add("shipped cache: $(if ($SkipShippedCache) { 'none (-SkipShippedCache)' } elseif ($quakeOk -or $detectAfterBuild) { 'python Misc\release\make_shipped_cache.py --exe <package>\ironwail.exe --game <package>\quakevr --out <package>\quakevr\cache_shipped (vrcalibration, vrtutorial, vrstart, vrropesdemo: hull trees, light grids), then write-package-manifest.ps1 again' } else { 'none (no Quake folder)' })")
     $seq.Add("assets: make_release.py (QuakeVR.zip, QuakeVR-Setup.exe, latest.json); checks: the zip = the allowlist, qvr-setup feed --file latest.json --assets, QuakeVR-Setup.exe's install harness + qvr-setup verify$(if ($quakeOk -and -not $SkipSmoke) { ", the smoke launch with $QuakeDir" } elseif ($detectAfterBuild) { ', the smoke launch with the Quake qvr-setup detect finds after the build' } else { ' (no smoke launch)' })")
     $seq.Add("notes: $(if ($notesSource) { $notesSource } else { "draft_release_notes.py -> $notesDraftPath" }) -> $outDir\release-body.md (+ the files' table, SHA256SUMS.txt)")
     if ($online) {
@@ -991,7 +991,7 @@ $shippedDir = Join-Path $packageDir "quakevr\cache_shipped"
 if ($SkipShippedCache) { Warn "-SkipShippedCache: no shipped cache (the hub's first load builds its collision: ~45 s on a Quest 3)" }
 elseif (-not $quakeOk) { Warn "no Quake folder (-QuakeDir, QVR_QUAKE_DIR, qvr-setup detect): no shipped cache (the hub's first load builds its collision: ~45 s on a Quest 3)" }
 else {
-    Step "Shipped cache (Misc\release\make_shipped_cache.py: vrcalibration, vrtutorial, vrstart)"
+    Step "Shipped cache (Misc\release\make_shipped_cache.py: vrcalibration, vrtutorial, vrstart, vrropesdemo)"
     $scLog = Join-Path $logs "shipped_cache.log"
     Invoke-Logged $python @("Misc\release\make_shipped_cache.py", "--exe", (Join-Path $packageDir "ironwail.exe"), "--quake", $QuakeDir,
         "--game", (Join-Path $packageDir "quakevr"), "--work", (Join-Path $checks "shipped_cache"), "--out", $shippedDir) $scLog | Out-Null

@@ -39,6 +39,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
@@ -90,9 +91,13 @@ struct Written
     // the frame's writes gathered here and sent in one upload per band of bandRows rows, not one per surface: a tiler's
     // driver copies or waits for a texture a frame in flight still reads at every upload.
     za::Vector<unsigned> atlas;
-    auto                 members()
+    // questdefaults: what the last build was made from (its lights, the unturned brush entities it lit, the settings):
+    // a frame with the same is not built again (vr_gl_world_dlmap_reuse), the texture already holds its light.
+    za::Vector<Light> builtLights;
+    za::Vector<float> builtInputs;
+    auto              members()
     {
-        return mem::list(blocks, surfStamp, atlas);
+        return mem::list(blocks, surfStamp, atlas, builtLights, builtInputs);
     }
 };
 mem::Cache<Written> written{"dlightmap blocks", mem::MapChange};
@@ -109,16 +114,30 @@ struct FrameScratch
     za::Vector<glm::ivec2> reach;  // a surface's pairs whose light reaches its texels' box (vr_gl_world_dlmap_reach)
     za::Vector<Block>      dirty;  // the blocks written into the atlas this frame (uploadMerged; surf unused)
     za::Vector<unsigned>   packed; // a rectangle of the atlas packed tight for its upload (sendAtlasRect)
+    za::Vector<float>      inputs; // the frame's other inputs (questdefaults: Written::builtInputs to compare with)
     auto                   members()
     {
-        return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty, packed);
+        return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty, packed, inputs);
     }
 };
 mem::Scratch<FrameScratch> dlightmapScratch{"dlightmap"};
 
-int  builtFrame  = -1;    // host_framecount of the last build
-bool frameActive = false; // this frame's lights are in the lightmap (the views draw the world without the loop)
-int  frameStamp  = 0;     // counts the builds (surfStamp's values)
+// questdefaults: Written::builtLights/builtInputs are what the texture holds now (false: build whatever the inputs);
+// the frames since vr_gl_world_dlmap_info last printed them, built and reused, and the builds' CPU time.
+bool   builtValid = false; // seat-shared: the renderer's lightmap state (one texture for every view)
+double builtStep  = -1.0;  // seat-shared: ... the vr_gl_world_dlmap_rate step of the last build
+struct ReuseStats
+{
+    long long built = 0, reused = 0,
+              held  = 0; // (reused: the same inputs; held: changed, within vr_gl_world_dlmap_rate's step)
+    double    sumMs = 0.0, maxMs = 0.0;
+    long long whyFirst = 0, whyLights = 0, whyInputs = 0; // the builds': nothing to compare with, the lights, the rest
+    int       lastChangedLight = -1;                      // the last build for its lights: the first that changed
+};
+ReuseStats reuseStats;          // seat-shared: the renderer's stats
+int        builtFrame  = -1;    // host_framecount of the last build
+bool       frameActive = false; // this frame's lights are in the lightmap (the views draw the world without the loop)
+int        frameStamp  = 0;     // counts the builds (surfStamp's values)
 const gltexture_t* madeFor = nullptr; // the lightmap texture the blocks were written into
 double             lastMs  = 0.0;     // the last build's CPU time (vr_gl_world_dlmap_info)
 // vr_gl_world_dlmap_reach's counts since the map began (vr_gl_world_dlmap_info): (surface, light) pairs, those kept
@@ -653,6 +672,13 @@ void lightPairs(const Light* lights, bool darkplaces, float angle)
     }
 }
 
+// A brush entity the build lights (a door, a lift: the map's own, unturned; its texels in the lightmap).
+[[nodiscard]] bool litBrush(const entity_t* ent)
+{
+    return ent && ent->model && ent->model->type == mod_brush && ent->model != cl.worldmodel &&
+           ent->model->name[0] == '*' && ent->angles[0] == 0.f && ent->angles[1] == 0.f && ent->angles[2] == 0.f;
+}
+
 void build()
 {
     frameStamp++;
@@ -669,44 +695,9 @@ void build()
     {
         stamps.assign(static_cast<za::SizeT>(cl.worldmodel->numsurfaces), 0);
     }
-    const bool  darkplaces = vr_dlight_falloff.value != 0.f;
-    const float angle      = za::clamp(vr_dlight_angle.value, 0.f, 1.f);
-
-    // The frame's lights (not one view's: both eyes read the same lightmap), as R_PushDlights sends them
-    za::Vector<Light>& lights = dlightmapScratch.lights;
-    lights.clear();
-    if (r_dynamic.value)
-    {
-        const dlight_t* dl = cl_dlights;
-        for (int i = 0; i < MAX_DLIGHTS; i++, dl++)
-        {
-            if (dl->spawn > cl.time || dl->die < cl.time || !dl->radius)
-            {
-                continue;
-            }
-            gpulight_t g{};
-            g.pos[0]   = dl->origin[0];
-            g.pos[1]   = dl->origin[1];
-            g.pos[2]   = dl->origin[2];
-            g.radius   = dl->radius;
-            g.color[0] = dl->color[0];
-            g.color[1] = dl->color[1];
-            g.color[2] = dl->color[2];
-            g.minlight = dl->minlight;
-            VR_DlightShadow(i, &g);
-            if (g.shadow2[3] < 0.f) // a rig light the walls don't take (vr_rig_lights_world 0)
-            {
-                continue;
-            }
-            Light l;
-            l.pos      = {g.pos[0], g.pos[1], g.pos[2]};
-            l.radius   = g.radius;
-            l.color    = {g.color[0], g.color[1], g.color[2]};
-            l.minlight = g.minlight;
-            l.spot     = {g.spot[0], g.spot[1], g.spot[2], g.spot[3]};
-            lights.pushBack(l);
-        }
-    }
+    const bool         darkplaces = vr_dlight_falloff.value != 0.f;
+    const float        angle      = za::clamp(vr_dlight_angle.value, 0.f, 1.f);
+    za::Vector<Light>& lights     = dlightmapScratch.lights; // (gathered by gatherInputs)
 
     dlightmapScratch.keep.clear();
     za::Vector<glm::ivec2>& pairs = dlightmapScratch.pairs;
@@ -724,8 +715,7 @@ void build()
     for (int e = 0; e < cl_numvisedicts && !lights.empty(); e++)
     {
         const entity_t* ent = cl_visedicts[e];
-        if (!ent || !ent->model || ent->model->type != mod_brush || ent->model == cl.worldmodel ||
-            ent->model->name[0] != '*' || ent->angles[0] != 0.f || ent->angles[1] != 0.f || ent->angles[2] != 0.f)
+        if (!litBrush(ent))
         {
             continue;
         }
@@ -785,6 +775,66 @@ void build()
     VR_ProfileEnd();
 }
 
+// The frame's lights (not one view's: both eyes read the same lightmap), as R_PushDlights sends them, into
+// dlightmapScratch.lights; the rest a build reads that can change from frame to frame (the settings, the unturned brush
+// entities in view and where they are) into dlightmapScratch.inputs (questdefaults: the same as the last build's, no
+// build).
+void gatherInputs()
+{
+    za::Vector<Light>& lights = dlightmapScratch.lights;
+    lights.clear();
+    if (r_dynamic.value)
+    {
+        const dlight_t* dl = cl_dlights;
+        for (int i = 0; i < MAX_DLIGHTS; i++, dl++)
+        {
+            if (dl->spawn > cl.time || dl->die < cl.time || !dl->radius)
+            {
+                continue;
+            }
+            gpulight_t g{};
+            g.pos[0]   = dl->origin[0];
+            g.pos[1]   = dl->origin[1];
+            g.pos[2]   = dl->origin[2];
+            g.radius   = dl->radius;
+            g.color[0] = dl->color[0];
+            g.color[1] = dl->color[1];
+            g.color[2] = dl->color[2];
+            g.minlight = dl->minlight;
+            VR_DlightShadow(i, &g);
+            if (g.shadow2[3] < 0.f) // a rig light the walls don't take (vr_rig_lights_world 0)
+            {
+                continue;
+            }
+            Light l;
+            l.pos      = {g.pos[0], g.pos[1], g.pos[2]};
+            l.radius   = g.radius;
+            l.color    = {g.color[0], g.color[1], g.color[2]};
+            l.minlight = g.minlight;
+            l.spot     = {g.spot[0], g.spot[1], g.spot[2], g.spot[3]};
+            lights.pushBack(l);
+        }
+    }
+
+    // The rest a build reads that can change (its texels are a function of these, the lights and the map).
+    za::Vector<float>& in = dlightmapScratch.inputs;
+    in.clear();
+    in.pushBack(vr_dlight_falloff.value != 0.f ? 1.f : 0.f);
+    in.pushBack(za::clamp(vr_dlight_angle.value, 0.f, 1.f));
+    in.pushBack(vr_gl_world_dlmap_reach.value);
+    for (int e = 0; e < cl_numvisedicts && !lights.empty(); e++)
+    {
+        const entity_t* ent = cl_visedicts[e];
+        if (litBrush(ent))
+        {
+            in.pushBack(static_cast<float>(Q_atoi(ent->model->name + 1))); // (which: its "*N")
+            in.pushBack(ent->origin[0]);
+            in.pushBack(ent->origin[1]);
+            in.pushBack(ent->origin[2]);
+        }
+    }
+}
+
 } // namespace
 
 bool frame()
@@ -801,12 +851,70 @@ bool frame()
             restoreAll();
         }
         frameActive = false;
+        builtValid  = false;
         return false;
     }
     const double t0 = Sys_DoubleTime();
     VR_ProfileBegin("dlightmap build");
+    gatherInputs();
+    // (questdefaults) The same lights and inputs as the last build's (the torches' flicker held between its steps,
+    // vr_torch_flicker_rate): the texture holds this frame's light already; the same texels a build would write.
+    // (builtInputs is never empty after a build; the map change's cache clear empties it.)
+    const za::Vector<Light>& lights = dlightmapScratch.lights;
+    const za::Vector<float>& inputs = dlightmapScratch.inputs;
+    const bool valid = vr_gl_world_dlmap_reuse.value != 0.f && builtValid && !written.builtInputs.empty() &&
+                       madeFor == lightmap_texture && dlTexture && dlWidth == lightmap_width && dlHeight == lightmap_height;
+    int changedLight = -1; // (the first light not as built: vr_gl_world_dlmap_info)
+    if (valid && lights.size() == written.builtLights.size())
+    {
+        for (za::SizeT i = 0; i < lights.size() && changedLight < 0; i++)
+        {
+            changedLight = ZA_MEMCMP(&lights[i], &written.builtLights[i], sizeof(Light)) != 0 ? static_cast<int>(i) : -1;
+        }
+    }
+    const bool sameLights = valid && lights.size() == written.builtLights.size() && changedLight < 0;
+    const bool sameInputs = valid && inputs.size() == written.builtInputs.size() &&
+                            ZA_MEMCMP(inputs.data(), written.builtInputs.data(), inputs.size() * sizeof(float)) == 0;
+    // (questdefaults, his call 2026-12-07: "flickering at 36hz is acceptable") vr_gl_world_dlmap_rate: built at most at
+    // each new step of 1/rate s (the torches' flicker steps, vr_torch_flicker_rate: the same clock), the light held
+    // between while the same number of lights shine (one lit or gone: built now, a muzzle flash not a frame late).
+    const double rate = static_cast<double>(vr_gl_world_dlmap_rate.value);
+    const double step = rate > 0.0 ? za::floor(cl.time * rate + 1e-6) : -1.0;
+    const bool   held = valid && rate > 0.0 && step == builtStep && lights.size() == written.builtLights.size() &&
+                        inputs.size() == written.builtInputs.size();
+    if ((sameLights && sameInputs) || held)
+    {
+        VR_ProfileEnd();
+        (sameLights && sameInputs ? reuseStats.reused : reuseStats.held)++;
+        frameActive = true;
+        lastMs      = (Sys_DoubleTime() - t0) * 1000.0;
+        return true;
+    }
+    if (!valid)
+    {
+        reuseStats.whyFirst++;
+    }
+    else if (!sameLights)
+    {
+        reuseStats.whyLights++;
+        reuseStats.lastChangedLight = changedLight;
+    }
+    else
+    {
+        reuseStats.whyInputs++;
+    }
     build();
+    written.builtLights = lights;
+    written.builtInputs = inputs;
+    builtValid          = true;
+    builtStep           = step;
     VR_ProfileEnd();
+    {
+        const double ms = (Sys_DoubleTime() - t0) * 1000.0;
+        reuseStats.built++;
+        reuseStats.sumMs += ms;
+        reuseStats.maxMs = za::max(reuseStats.maxMs, ms);
+    }
     uploadTimes.frames++;
     uploadTimes.calls += uploadsLast;
     uploadTimes.texels += uploadedTexels;
@@ -839,6 +947,30 @@ void info_f()
                writtenTexels,
                vr_gl_world_dlmap_batch.value);
     Con_Printf("vr_gl_world_dlmap: %d written texels the texture held already (not sent)\n", unchangedTexels);
+    {
+        // (questdefaults) since the last info: frames built and frames reused (the same lights: vr_gl_world_dlmap_reuse)
+        ReuseStats&  r = reuseStats;
+        const double n = static_cast<double>(r.built + r.reused + r.held);
+        Con_Printf(
+            "vr_gl_world_dlmap reuse %g rate %g: %lld built, %lld reused, %lld held; builds %.4f ms each (max %.4f), "
+            "%.4f ms a frame\n",
+            vr_gl_world_dlmap_reuse.value,
+            vr_gl_world_dlmap_rate.value,
+            r.built,
+            r.reused,
+            r.held,
+            r.built > 0 ? r.sumMs / static_cast<double>(r.built) : 0.0,
+            r.maxMs,
+            n > 0.0 ? r.sumMs / n : 0.0);
+        Con_Printf(
+            "vr_gl_world_dlmap reuse: built for nothing to compare with %lld, the lights %lld (last: light %d), the "
+            "doors or settings %lld\n",
+            r.whyFirst,
+            r.whyLights,
+            r.lastChangedLight,
+            r.whyInputs);
+        r = ReuseStats{};
+    }
     {
         const UploadTimes& u = uploadTimes;
         const double       f = u.frames > 0 ? static_cast<double>(u.frames) : 1.0;

@@ -37,6 +37,7 @@ enum class Product : int
                 // product keeps one build (sharing normalmaps/, each removed the other's files every session)
     LightGrid,  // big maps' model light grids (vr_ambient.cpp; always on)
     NavMesh,    // the maps' navmeshes, one per monster size class (vr_nav.cpp; vr_nav_cache)
+    SkinEdges,  // .mdl skins' edge texels (vr_skinedge.cpp; vr_model_cache; packed)
     Count
 };
 
@@ -118,6 +119,35 @@ void write(Product            p,
 void              noteRgbaRead(Product p, int status, za::SizeT bytes, double seconds, const char* what); // main thread
 // Whether that file is there (no read; the warm-up's and the loads' look-ahead).
 [[nodiscard]] bool has(Product p, const char* build, unsigned long long key, const char* ext);
+
+// Packed products (vr_diskpack.cpp; CACHES.md, "Packs"): a product with many small records a load keeps them in a few
+// pack files a build, opened once a session, not a file each. readPacked: the record of `key` and `magic` (its two
+// numbers and data), or false (none, or damaged: counted as a miss); `looseExt`: an older loose file of that extension
+// (diskcache::read) is read when the packs have none, and moved into them. writePacked: kept in memory, written as a
+// new pack file on the pool when a map's load ends (flushPacks), past 32 MB, or at shutdown (closePacks). Any thread.
+[[nodiscard]] bool readPacked(
+    Product            p,
+    const char*        build,
+    unsigned long long key,
+    const char (&magic)[5],
+    unsigned&         a,
+    unsigned&         b,
+    za::Vector<char>& data,
+    const char*       looseExt = nullptr,
+    const char*       what     = nullptr);
+void writePacked(Product            p,
+                 const char*        build,
+                 unsigned long long key,
+                 const char (&magic)[5],
+                 unsigned    a,
+                 unsigned    b,
+                 const void* data,
+                 za::SizeT   length);
+void flushPacks(bool wait);                           // the new records written (wait: and finished)
+void closePacks();                                    // shutdown: written, finished and closed
+void packsInfo();                                     // vr_cache_info's lines for the open packs
+void clearPacked(Product p);                          // its packs closed and its folder removed (vr_model_cache_clear)
+[[nodiscard]] unsigned long long budgetOf(Product p); // bytes kept in its build's folder (0: no limit)
 
 // A build folder's name from a product's version numbers (FNV-1a of them, 16 hex digits).
 [[nodiscard]] za::String buildOf(const unsigned* parts, za::SizeT count);
