@@ -25,6 +25,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "vr_glutil.hpp"
+#include "vr_profile.hpp" // (the evaluation's parts: dlss inputs, d3d, output)
 #include "vr_flatplay.hpp"
 #include "vr_temporal.hpp"
 #include "vr_testkit.hpp"
@@ -444,6 +445,8 @@ bool evaluate(const Inputs& in)
     }
     Dlss::View& v           = d.views[in.view];
     GLint       colorFormat = 0;
+    // (audit_pc: this frame's first GL query, it waits for NVIDIA's driver thread to take the frame's commands, ~0.4 ms
+    // CPU; without it the next sync point, the inputs' lock, waits as long: "dlss inputs" in vr_profile)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.colorTex);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &colorFormat);
     if (!ensureTargets(v, rw, rh, ow, oh, colorFormat))
@@ -461,63 +464,71 @@ bool evaluate(const Inputs& in)
     v.featureKey = featureKey;
 
     // the inputs into the shared textures (GL's turn)
-    if (!d3dbridge::lockForGL())
     {
-        fail("Couldn't lock DLSS's inputs for GL.");
-        return false;
+        QVR_PROFILE("dlss inputs");
+        if (!d3dbridge::lockForGL())
+        {
+            fail("Couldn't lock DLSS's inputs for GL.");
+            return false;
+        }
+        blitInto(0, in.sceneFbo, v.color.gl, rw, rh);
+        blitInto(in.motionTex, 0, v.motion.gl, rw, rh);
+        if (in.maskTex)
+        {
+            blitInto(in.maskTex, 0, v.mask.gl, rw, rh);
+        }
+        GL_UseProgram(d.depthProgram);
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
+        GL_BindImageTextureFunc(0, v.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
+        GL_DispatchComputeFunc(static_cast<GLuint>((rw + 15) / 16), static_cast<GLuint>((rh + 15) / 16), 1);
+        GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
+        GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
+        QVR_PROFILE("dlss unlock");
+        d3dbridge::unlockForD3D();
     }
-    blitInto(0, in.sceneFbo, v.color.gl, rw, rh);
-    blitInto(in.motionTex, 0, v.motion.gl, rw, rh);
-    if (in.maskTex)
-    {
-        blitInto(in.maskTex, 0, v.mask.gl, rw, rh);
-    }
-    GL_UseProgram(d.depthProgram);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
-    GL_BindImageTextureFunc(0, v.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
-    GL_DispatchComputeFunc(static_cast<GLuint>((rw + 15) / 16), static_cast<GLuint>((rh + 15) / 16), 1);
-    GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
-    GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
-    d3dbridge::unlockForD3D();
 
     // DLSS (D3D's turn)
-    void* list = d3dbridge::commands();
-    if (!list)
     {
-        fail("Couldn't record DLSS's Direct3D 12 commands.");
-        return false;
-    }
-    QvrDlssEval e        = {};
-    e.commandList        = list;
-    e.color              = v.color.d3d;
-    e.depth              = v.depth.d3d;
-    e.motion             = v.motion.d3d;
-    e.mask               = in.maskTex ? v.mask.d3d : nullptr;
-    e.output             = v.out.d3d;
-    e.renderWidth        = rw;
-    e.renderHeight       = rh;
-    e.outputWidth        = ow;
-    e.outputHeight       = oh;
-    const float sign     = vr_flat_dlss_jitter_sign.value < 0.f ? -1.f : 1.f;
-    e.jitterX            = sign * in.jitterX;
-    e.jitterY            = sign * in.jitterY;
-    e.mvScaleX           = static_cast<float>(rw);
-    e.mvScaleY           = static_cast<float>(rh);
-    e.reset              = in.reset ? 1 : 0;
-    e.mode               = mode();
-    e.hdr                = hdr ? 1 : 0;
-    e.depthInverted      = in.reversedZ ? 1 : 0;
-    e.view               = in.view;
-    char       why[192]  = {};
-    const bool evaluated = d.api->evaluate(&e, why, sizeof(why)) == 0;
-    if (!d3dbridge::submit() || !evaluated)
-    {
-        fail(evaluated ? "Couldn't submit DLSS's Direct3D 12 commands." : why);
-        return false;
+        QVR_PROFILE("dlss d3d");
+        void* list = d3dbridge::commands();
+        if (!list)
+        {
+            fail("Couldn't record DLSS's Direct3D 12 commands.");
+            return false;
+        }
+        QvrDlssEval e        = {};
+        e.commandList        = list;
+        e.color              = v.color.d3d;
+        e.depth              = v.depth.d3d;
+        e.motion             = v.motion.d3d;
+        e.mask               = in.maskTex ? v.mask.d3d : nullptr;
+        e.output             = v.out.d3d;
+        e.renderWidth        = rw;
+        e.renderHeight       = rh;
+        e.outputWidth        = ow;
+        e.outputHeight       = oh;
+        const float sign     = vr_flat_dlss_jitter_sign.value < 0.f ? -1.f : 1.f;
+        e.jitterX            = sign * in.jitterX;
+        e.jitterY            = sign * in.jitterY;
+        e.mvScaleX           = static_cast<float>(rw);
+        e.mvScaleY           = static_cast<float>(rh);
+        e.reset              = in.reset ? 1 : 0;
+        e.mode               = mode();
+        e.hdr                = hdr ? 1 : 0;
+        e.depthInverted      = in.reversedZ ? 1 : 0;
+        e.view               = in.view;
+        char       why[192]  = {};
+        const bool evaluated = d.api->evaluate(&e, why, sizeof(why)) == 0;
+        if (!d3dbridge::submit() || !evaluated)
+        {
+            fail(evaluated ? "Couldn't submit DLSS's Direct3D 12 commands." : why);
+            return false;
+        }
     }
 
     // the result into the scene, at the view's size (GL's turn)
+    QVR_PROFILE("dlss output");
     if (!d3dbridge::lockForGL())
     {
         fail("Couldn't lock DLSS's output for GL.");
@@ -573,7 +584,10 @@ bool evaluate(const Inputs& in)
         glEnable(GL_SCISSOR_TEST);
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
-    d3dbridge::unlockForD3D();
+    {
+        QVR_PROFILE("dlss unlock");
+        d3dbridge::unlockForD3D();
+    }
     if (err != GL_NO_ERROR)
     {
         char what[64];

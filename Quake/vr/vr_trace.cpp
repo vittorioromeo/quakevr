@@ -22,6 +22,7 @@
 #include "vr_geom.hpp"
 
 #include "Zancle/Base/Memset.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
@@ -313,6 +314,22 @@ float line(const glm::vec3& start, const glm::vec3& end)
     return tr.startsolid ? 0.f : tr.fraction;
 }
 
+constexpr float sideGap = 0.25f; // units: a side line drawn in stays this far off the wall across from it
+constexpr float grazing = 0.5f;  // a side line meeting a surface at under 30 degrees (the sine) grazes it: keepOff's
+
+namespace
+{
+
+// Two unit directions square to `dir` and to each other (the first level), the ball's side lines' offsets.
+void acrossOf(const glm::vec3& dir, glm::vec3& a, glm::vec3& b)
+{
+    const glm::vec3 across = glm::cross(dir, glm::vec3{0.f, 0.f, 1.f});
+    a                      = glm::length(across) > 1e-3f ? glm::normalize(across) : glm::vec3{1.f, 0.f, 0.f};
+    b                      = glm::cross(a, dir);
+}
+
+} // namespace
+
 float ballClearAlong(const glm::vec3& from, const glm::vec3& to, const float r)
 {
     const glm::vec3 d   = to - from;
@@ -321,17 +338,33 @@ float ballClearAlong(const glm::vec3& from, const glm::vec3& to, const float r)
     {
         return len;
     }
-    const glm::vec3 dir        = d / len;
-    const glm::vec3 across     = glm::cross(dir, glm::vec3{0.f, 0.f, 1.f});
-    const glm::vec3 a          = glm::length(across) > 1e-3f ? glm::normalize(across) : glm::vec3{1.f, 0.f, 0.f};
-    const glm::vec3 b          = glm::cross(a, dir);
+    const glm::vec3 dir = d / len;
+    glm::vec3       a{0.f}, b{0.f};
+    acrossOf(dir, a, b);
     const glm::vec3 offsets[5] = {glm::vec3{0.f}, a * r, -a * r, b * r, -b * r};
     float           best       = len;
     const float     reach      = len + r; // (the ball's front past the camera)
     const glm::vec3 end        = from + dir * reach;
     for (int i = 0; i < (r > 0.f ? 5 : 1); i++)
     {
-        const trace_t tr = world(from + offsets[i], end + offsets[i]);
+        // His note (2026-12-07): flush against a wall (the eye 8 off it with the narrow hull, the probe's 8) a side
+        // line started on the wall's face and met it at once, so a leg running along the wall, or turned a little into
+        // it, came out 0 clear. A side line is drawn in to what is clear across from the middle one's start (that is
+        // where it starts, not a hit), and a surface it only grazes is keepOff's (the camera eased off it), not a stop.
+        glm::vec3 off = offsets[i];
+        if (i > 0)
+        {
+            const trace_t room = world(from, from + off);
+            if (room.startsolid || room.allsolid)
+            {
+                continue;
+            }
+            if (room.fraction < 1.f)
+            {
+                off *= za::max(0.f, room.fraction - sideGap / r);
+            }
+        }
+        const trace_t tr = world(from + off, end + off);
         if (tr.startsolid || tr.allsolid)
         {
             if (i == 0)
@@ -340,12 +373,49 @@ float ballClearAlong(const glm::vec3& from, const glm::vec3& to, const float r)
             }
             continue;
         }
-        if (tr.fraction < 1.f)
+        if (tr.fraction < 1.f && (i == 0 || -glm::dot(dir, geom::vec(tr.plane.normal)) >= grazing))
         {
             best = za::min(best, tr.fraction * reach - r); // (stopped r short of what it met)
         }
     }
     return za::max(0.f, best);
+}
+
+glm::vec3 keepOff(const glm::vec3& eye, const glm::vec3& cam, const float r)
+{
+    const glm::vec3 d   = cam - eye;
+    const float     len = glm::length(d);
+    if (r <= 0.f || len < 0.01f)
+    {
+        return cam;
+    }
+    glm::vec3 a{0.f}, b{0.f};
+    acrossOf(d / len, a, b);
+    const glm::vec3 dirs[4] = {a, -a, b, -b};
+    glm::vec3       push{0.f};
+    for (const glm::vec3& u : dirs)
+    {
+        const trace_t tr = world(cam, cam + u * r);
+        if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
+        {
+            continue;
+        }
+        const glm::vec3 n   = geom::vec(tr.plane.normal);
+        const float     gap = tr.fraction * r * za::abs(glm::dot(u, n)); // (the camera's distance off that surface)
+        if (gap < r)
+        {
+            push += n * (r - gap);
+        }
+    }
+    const float most = glm::length(push);
+    if (most < 0.01f)
+    {
+        return cam;
+    }
+    const glm::vec3 to = cam + (most > r ? push * (r / most) : push);
+    // (never through anything: the eased-off camera still in the open and seen from the eye)
+    const trace_t seen = world(eye, to);
+    return clientSolid(to) || seen.startsolid || seen.allsolid || seen.fraction < 1.f ? cam : to;
 }
 
 glm::vec3 pullOutOfSolid(const glm::vec3& eye, glm::vec3 cam)

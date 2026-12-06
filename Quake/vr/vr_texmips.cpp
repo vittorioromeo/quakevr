@@ -91,6 +91,11 @@ extern "C" int VR_TexMipsMode(void)
     return static_cast<int>(qvr::vr_tex_mips_jobs.value);
 }
 
+extern "C" int VR_TexUploadMode(void)
+{
+    return static_cast<int>(qvr::vr_tex_upload.value);
+}
+
 extern "C" unsigned char* VR_TexMipsBuffer(int which, size_t bytes)
 {
     za::Vector<za::U8>& v = which == 0   ? qvr::texMipsScratch.odd

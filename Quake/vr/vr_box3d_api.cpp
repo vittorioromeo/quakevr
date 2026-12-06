@@ -1167,45 +1167,12 @@ glm::vec3 pressOffset(int player, int hand)
     return world->hands[static_cast<za::SizeT>(player)][static_cast<za::SizeT>(hand)].press;
 }
 
-bool restsOnHand(int num, int player, int hand, float minUp)
+namespace
 {
-    if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()) || player < 1 ||
-        player >= static_cast<int>(world->hands.size()) || hand < 0 || hand > 1)
-    {
-        return false;
-    }
-    const Slot&            s  = world->slots[static_cast<za::SizeT>(num)];
-    const World::HandBody& hb = world->hands[static_cast<za::SizeT>(player)][static_cast<za::SizeT>(hand)];
-    if (s.kind != Kind::Prop || !b3Body_IsValid(s.body))
-    {
-        return false;
-    }
-    za::Array<b3ContactData, 16> contacts{};
-    const int count = b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size()));
-    for (int i = 0; i < count; i++)
-    {
-        const b3ContactData& c     = contacts[static_cast<za::SizeT>(i)];
-        const bool           isA   = B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), s.body);
-        const b3BodyId       other = b3Shape_GetBody(isA ? c.shapeIdB : c.shapeIdA);
-        if (!(B3_IS_NON_NULL(hb.reach) && B3_ID_EQUALS(other, hb.reach)) &&
-            !(B3_IS_NON_NULL(hb.body) && B3_ID_EQUALS(other, hb.body)))
-        {
-            continue;
-        }
-        for (int m = 0; m < c.manifoldCount; m++)
-        {
-            // (The manifold's normal points from A to B: here from the hand up into the prop.)
-            const float up = isA ? -c.manifolds[m].normal.z : c.manifolds[m].normal.z;
-            if (c.manifolds[m].pointCount > 0 && up > minUp)
-            {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-bool restsOnRagdoll(int num)
+// Whether loose prop `num` lies on a body `on` accepts (its contact's normal more than `minUp` up into the prop): the
+// contact loop restsOnHand and restsOnRagdoll share (gemrev4: it was written out in each).
+template <typename On>
+[[nodiscard]] bool restsOn(int num, float minUp, On on)
 {
     if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()))
     {
@@ -1220,24 +1187,46 @@ bool restsOnRagdoll(int num)
     const int count = b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size()));
     for (int i = 0; i < count; i++)
     {
-        const b3ContactData& c     = contacts[static_cast<za::SizeT>(i)];
-        const bool           isA   = B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), s.body);
-        const b3ShapeId      other = isA ? c.shapeIdB : c.shapeIdA;
-        if (!isRagdoll(numOf(other)))
+        const b3ContactData& c   = contacts[static_cast<za::SizeT>(i)];
+        const bool           isA = B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), s.body);
+        if (!on(isA ? c.shapeIdB : c.shapeIdA))
         {
             continue;
         }
         for (int m = 0; m < c.manifoldCount; m++)
         {
-            // (The manifold's normal points from A to B: here from the limb up into the prop.)
+            // (The manifold's normal points from A to B: here from what is under it up into the prop.)
             const float up = isA ? -c.manifolds[m].normal.z : c.manifolds[m].normal.z;
-            if (c.manifolds[m].pointCount > 0 && up > restOnHandUp)
+            if (c.manifolds[m].pointCount > 0 && up > minUp)
             {
                 return true;
             }
         }
     }
     return false;
+}
+} // namespace
+
+bool restsOnHand(int num, int player, int hand, float minUp)
+{
+    if (!world || player < 1 || player >= static_cast<int>(world->hands.size()) || hand < 0 || hand > 1)
+    {
+        return false;
+    }
+    const World::HandBody& hb = world->hands[static_cast<za::SizeT>(player)][static_cast<za::SizeT>(hand)];
+    return restsOn(num,
+                   minUp,
+                   [&](b3ShapeId other)
+    {
+        const b3BodyId body = b3Shape_GetBody(other);
+        return (B3_IS_NON_NULL(hb.reach) && B3_ID_EQUALS(body, hb.reach)) ||
+               (B3_IS_NON_NULL(hb.body) && B3_ID_EQUALS(body, hb.body));
+    });
+}
+
+bool restsOnRagdoll(int num)
+{
+    return restsOn(num, restOnHandUp, [](b3ShapeId other) { return isRagdoll(numOf(other)); });
 }
 
 float weaponSurfaceGap(int num, const glm::vec3& at)
