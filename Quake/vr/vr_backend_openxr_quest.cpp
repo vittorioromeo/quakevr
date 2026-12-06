@@ -173,7 +173,7 @@ void QuestExtensions::log(XrSession session) const
                             : "not offered"));
 }
 
-void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
+void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2], XrSwapchain depth)
 {
     if (!refreshRate && !perfSettings && !foveation)
     {
@@ -307,6 +307,15 @@ void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
             XrSwapchainStateFoveationFB state{XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB};
             state.profile = profile;
             result        = updateSwapchain(eyes[eye], reinterpret_cast<const XrSwapchainStateBaseHeaderFB*>(&state));
+        }
+        // sfovdepth: the eyes' runtime-made depth (made with the eyes, so new with them) takes the same profile
+        if (depth != XR_NULL_HANDLE && XR_SUCCEEDED(result))
+        {
+            XrSwapchainStateFoveationFB state{XR_TYPE_SWAPCHAIN_STATE_FOVEATION_FB};
+            state.profile = profile;
+            const XrResult depthSet = updateSwapchain(depth, reinterpret_cast<const XrSwapchainStateBaseHeaderFB*>(&state));
+            xrruntime::note("OpenXR: the eyes' depth swapchain given the same foveation profile: %s\n",
+                            XR_SUCCEEDED(depthSet) ? "set" : va("failed (%d)", static_cast<int>(depthSet)));
         }
         if (profile != XR_NULL_HANDLE)
         {

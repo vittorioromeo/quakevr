@@ -156,6 +156,9 @@ struct DirectImage
     // vr_xr_eye_array (questopt6e): the image is both eyes' layers (GL_TEXTURE_2D_ARRAY); fbo and uiFbo are the eye's
     // layer, and multiFbo both layers with the depth array's (multiview: single-pass stereo's pass drawn there)
     GLuint multiFbo{0};
+    // sfovdepth (vr_xr_eye_depth_swapchain): the runtime's two-layer depth image the framebuffers have (0: the
+    // renderer's own, depths[0]); acquired in step with the image, so each image keeps its pair
+    GLuint depthImage{0};
 };
 struct DirectDepth
 {
@@ -167,6 +170,7 @@ struct DirectDepth
     // points, 2 bits alone), and the focal points the driver gave it
     int fov{0};
     int points{1};
+    bool runtime{false}; // sfovdepth: the images' depths are the runtime's (DirectImage::depthImage; depth 0, none owned)
 };
 constexpr int directImageSlots = 8; // (the Quest's swapchains have 3 images an eye)
 struct DirectTargets
@@ -256,19 +260,27 @@ void attachEyeImage(GLuint image, int eye, bool layered)
 
 // The eye image's own framebuffers (made the first time the image is acquired), or null when there is no free slot.
 // layered (vr_xr_eye_array): the image is both eyes' two-layer one; the depth then a two-layer texture (multiview takes
-// no renderbuffer), the eye's layers attached, and the multiview framebuffer of both (none without the multiview extension).
-const DirectImage* directImage(int eye, GLuint image, int width, int height, unsigned serial, bool layered = false)
+// no renderbuffer), the eye's layers attached, and the multiview framebuffer of both (none without the multiview
+// extension). sfovdepth: the driver refused a framebuffer with the runtime's depth image (the caller tells the backend,
+// which makes the next eye images without it; this frame's are drawn on the refused ones)
+bool directRuntimeDepthRefused = false; // seat-shared: the headset eyes' GL targets (one headset)
+
+// runtimeDepth (sfovdepth, layered only): the runtime's two-layer depth image acquired with the image (0: our own).
+const DirectImage* directImage(int eye, GLuint image, int width, int height, unsigned serial, bool layered = false, GLuint runtimeDepth = 0)
 {
-    using GenFn        = void(APIENTRY*)(GLsizei, GLuint*);
-    using BindFn       = void(APIENTRY*)(GLenum, GLuint);
-    using StorageFn    = void(APIENTRY*)(GLenum, GLenum, GLsizei, GLsizei);
-    using AttachFn     = void(APIENTRY*)(GLenum, GLenum, GLenum, GLuint);
-    using MultiviewFn  = void(APIENTRY*)(GLenum, GLenum, GLuint, GLint, GLint, GLsizei);
-    DirectDepth& depth = directTargets.depths[layered ? 0 : eye];
-    const int    fov   = layered ? directDepthFoveation(image) : 0;
-    if (directTargets.made &&
-        (directTargets.serial != serial ||
-         (depth.depth && (depth.width != width || depth.height != height || depth.array != layered || depth.fov != fov))))
+    using GenFn             = void(APIENTRY*)(GLsizei, GLuint*);
+    using BindFn            = void(APIENTRY*)(GLenum, GLuint);
+    using StorageFn         = void(APIENTRY*)(GLenum, GLenum, GLsizei, GLsizei);
+    using AttachFn          = void(APIENTRY*)(GLenum, GLenum, GLenum, GLuint);
+    using MultiviewFn       = void(APIENTRY*)(GLenum, GLenum, GLuint, GLint, GLint, GLsizei);
+    runtimeDepth            = layered ? runtimeDepth : 0;
+    const bool   runtime    = runtimeDepth != 0;
+    DirectDepth& depth      = directTargets.depths[layered ? 0 : eye];
+    const int    fov        = layered && !runtime ? directDepthFoveation(image) : 0;
+    const bool   depthKnown = depth.depth || depth.runtime;
+    if (directTargets.made && (directTargets.serial != serial ||
+                               (depthKnown && (depth.width != width || depth.height != height ||
+                                               depth.array != layered || depth.fov != fov || depth.runtime != runtime))))
     {
         deleteDirectTargets(); // (new swapchains, or the images' size: everything made again)
     }
@@ -277,7 +289,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     DirectImage* free    = nullptr;
     for (DirectImage& d : directTargets.images)
     {
-        if (d.image == image && d.eye == eye)
+        if (d.image == image && d.eye == eye && d.depthImage == runtimeDepth)
         {
             return &d;
         }
@@ -287,13 +299,21 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     {
         return nullptr;
     }
+    if (runtime)
+    {
+        depth.width   = width;
+        depth.height  = height;
+        depth.array   = true;
+        depth.fov     = 0;
+        depth.runtime = true;
+    }
     // (the log's GL error: this set-up's own; one the drawing since the last glGetError left pending, printed apart:
     // beta3check's 0x502 came from the eye drawn before, most likely the in-tile pass: vr_tonemap.cpp drawInTile)
     const GLenum pending = glGetError();
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; i++)
     {
     }
-    if (!depth.depth)
+    if (!depth.depth && !runtime)
     {
         depth.width  = width;
         depth.height = height;
@@ -337,9 +357,11 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
             reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, 0);
         }
     }
-    DirectImage& d = *free;
-    d.image        = image;
-    d.eye          = eye;
+    DirectImage& d        = *free;
+    d.image               = image;
+    d.eye                 = eye;
+    d.depthImage          = runtimeDepth;
+    const GLuint depthTex = runtime ? runtimeDepth : depth.depth;
     GL_GenFramebuffersFunc(1, &d.fbo);
     GL_GenFramebuffersFunc(1, &d.uiFbo);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.uiFbo);
@@ -348,14 +370,14 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     attachEyeImage(image, eye, layered);
     if (layered)
     {
-        GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, eye);
+        GL_FramebufferTextureLayerFunc(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depthTex, 0, eye);
     }
     else
     {
         reinterpret_cast<AttachFn>(SDL_GL_GetProcAddress(
             "glFramebufferRenderbuffer"))(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depth.depth);
     }
-    if (layered)
+    if (layered && !runtime)
     {
         focusDirect(image); // (singlepass: the image's and the depth's points the same before the check)
     }
@@ -370,7 +392,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         GL_BindFramebufferFunc(GL_FRAMEBUFFER, d.multiFbo);
         GL_ObjectLabelFunc(GL_FRAMEBUFFER, d.multiFbo, -1, "eyes' image, multiview");
         multiview(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, image, 0, 0, 2);
-        multiview(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, 0, 2);
+        multiview(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depthTex, 0, 0, 2);
         multiStatus = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
         if (multiStatus != GL_FRAMEBUFFER_COMPLETE)
         {
@@ -389,8 +411,19 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
             status,
             multiStatus);
     }
+    // sfovdepth: the runtime's depth refused (incomplete): said, and the backend told by the caller (none from the next
+    // eye images on: our own depth)
+    if (runtime && (status != GL_FRAMEBUFFER_COMPLETE || (multiview && multiStatus != GL_FRAMEBUFFER_COMPLETE)))
+    {
+        directRuntimeDepthRefused = true;
+        Con_Printf(
+            "VR: the driver refused the runtime's two-layer depth (status 0x%x, multiview 0x%x): the game's own "
+            "depth from the next eye images\n",
+            status,
+            multiStatus);
+    }
     // What the driver has on the image (the runtime's XR_FB_foveation sets its QCOM_texture_foveated bits): once an image
-    GLint   bits = -1, points = 0;
+    GLint   bits = -1, points = 0, depthBits = -1;
     GLfloat minDensity = -1.f;
     if (SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
     {
@@ -399,10 +432,15 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         glGetTexParameteriv(target, 0x8BFB, &bits);       // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
         glGetTexParameterfv(target, 0x8BFC, &minDensity); // GL_TEXTURE_FOVEATED_MIN_PIXEL_DENSITY_QCOM
         glGetTexParameteriv(target, 0x8BFE, &points);     // GL_TEXTURE_FOVEATED_NUM_FOCAL_POINTS_QUERY_QCOM
+        if (runtime)                                      // (sfovdepth: what the runtime put on its depth)
+        {
+            GL_BindNative(GL_TEXTURE0, target, runtimeDepth);
+            glGetTexParameteriv(target, 0x8BFB, &depthBits);
+        }
         GL_BindNative(GL_TEXTURE0, target, 0);
     }
     Con_Printf(
-        "VR: eye %d image %u%s: its own framebuffer %u (%d x %d, depth %s %u): status 0x%x%s, foveation bits %d, "
+        "VR: eye %d image %u%s: its own framebuffer %u (%d x %d, depth %s %u%s): status 0x%x%s, foveation bits %d, "
         "min density %g, focal points %d, GL error 0x%x (pending before 0x%x)\n",
         eye,
         image,
@@ -410,8 +448,11 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         d.fbo,
         width,
         height,
-        layered ? "array" : "renderbuffer",
-        depth.depth,
+        runtime   ? "runtime's"
+        : layered ? "array"
+                  : "renderbuffer",
+        depthTex,
+        runtime ? va(", its foveation bits %d", depthBits) : "",
         status,
         layered ? va(", multiview %u: 0x%x", d.multiFbo, multiStatus) : "",
         bits,
@@ -2260,10 +2301,16 @@ extern "C" int VR_RenderView()
                                  imageWidth > 0 ? static_cast<float>(drawnWidth) / imageWidth : 1.f,
                                  imageHeight > 0 ? static_cast<float>(drawnHeight) / imageHeight : 1.f,
                                  true};
-        const stereo::DirectImage* const left = image ? stereo::directImage(0, image, imageWidth, imageHeight, serial, true)
+        const unsigned depth  = image ? be->eyeDepthImage() : 0; // (sfovdepth: the runtime's, acquired with it)
+        const stereo::DirectImage* const left = image ? stereo::directImage(0, image, imageWidth, imageHeight, serial, true, depth)
                                                       : nullptr;
-        const stereo::DirectImage* const right = left ? stereo::directImage(1, image, imageWidth, imageHeight, serial, true)
+        const stereo::DirectImage* const right = left ? stereo::directImage(1, image, imageWidth, imageHeight, serial, true, depth)
                                                       : nullptr;
+        if (stereo::directRuntimeDepthRefused)
+        {
+            stereo::directRuntimeDepthRefused = false;
+            be->refuseEyeDepthImages();
+        }
         singleRun = right && left->multiFbo;
         if (singleRun)
         {
@@ -2304,8 +2351,14 @@ extern "C" int VR_RenderView()
         }
         // Form 2: the image's own framebuffers (the scene's with the eye's depth; the UI's), for the eye
         const stereo::DirectImage* const
-            own = ownWanted ? stereo::directImage(eye, eyeImage, imageWidth, imageHeight, be->eyeImagesSerial(), layered)
-                            : nullptr;
+            own = ownWanted
+                      ? stereo::directImage(eye, eyeImage, imageWidth, imageHeight, be->eyeImagesSerial(), layered, be->eyeDepthImage())
+                      : nullptr;
+        if (stereo::directRuntimeDepthRefused) // (sfovdepth)
+        {
+            stereo::directRuntimeDepthRefused = false;
+            be->refuseEyeDepthImages();
+        }
         if (ownWanted && !own) // (no free slot: the shared framebuffers, form 1)
         {
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, stereo::targetFbo);

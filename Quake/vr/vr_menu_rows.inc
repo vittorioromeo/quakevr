@@ -14563,6 +14563,15 @@ QVR_CYCLE(vr_xr_eye_array_depth_fov,
           {0.f, "Off"},
           {1.f, "Focused"},
           {2.f, "Bits Only"})
+QVR_CYCLE(vr_xr_eye_depth_swapchain,
+          "Single-Pass Depth From Runtime",
+          "vr_xr_eye_depth_swapchain: on the Quest with Single-Pass Into One Swapchain, single-pass stereo's depth is "
+          "made by the headset's runtime beside the image (Foveated: with the image's foveation, so it may reach the "
+          "single pass; Plain: without). An experiment: refused, it falls back to the game's own depth (said on the "
+          "console). Changing it makes new eye images.",
+          {0.f, "Off"},
+          {1.f, "Foveated"},
+          {2.f, "Plain"})
 QVR_TOGGLE(vr_cache_shipped,
            "Read the Shipped Cache",
            "On: the derived data shipped for Quake VR's own maps (the hub's collision trees and light grid, made at "

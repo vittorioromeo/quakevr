@@ -902,6 +902,14 @@ QVR_CVAR(vr_xr_eye_array, "1", CVAR_NONE)
 // refuses every foveated depth texture (GL_FRAMEBUFFER_INCOMPLETE_FOVEATION_QCOM, as C4o found for our own targets), so
 // a refused mode falls back plain after one frame, said on the console (perf_1207/singlepass.md)
 QVR_CVAR(vr_xr_eye_array_depth_fov, "0", CVAR_NONE)
+// Debug > Profiling and Memory > Single-Pass Depth From Runtime (sfovdepth, perf_1207/singlepass.md S1): on the Quest
+// with the two-layer eye image (vr_xr_eye_array), its depth is a two-layer depth/stencil swapchain made by the OpenXR
+// runtime (vr_backend_openxr_frame.cpp), acquired and released with the image's, as the multiview pass's and the eyes'
+// depth (vr_stereo.cpp directImage), where our own depth texture keeps the driver from foveating the pass. 0 (default)
+// our own texture; 1 the runtime's, made foveation-capable with the image's foveation profile (xrUpdateSwapchainFB);
+// 2 the runtime's, plain (the A/B of the swapchain alone). Changing it makes new eye images; a swapchain the runtime
+// refuses or a framebuffer the driver refuses falls back to our own depth (one frame, said on the console)
+QVR_CVAR(vr_xr_eye_depth_swapchain, "0", CVAR_NONE)
 QVR_CVAR(vr_stereo_single_ran, "0", CVAR_ROM) // (read-only: 1 when the last frame's eyes were single-pass; tests wait on it: stereo_single_es_test.sh)
 // 1: a line a second in qvr_openxr.txt while VR runs: the frames (rendered, the last one shown again, without layers),
 // the display periods missed, and each OpenXR call's time (average and worst), the session's state; 0 none.

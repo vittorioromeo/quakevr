@@ -255,6 +255,16 @@ public:
     {
         return 1;
     }
+    // sfovdepth (vr_xr_eye_depth_swapchain): the runtime's two-layer depth/stencil image (GL_TEXTURE_2D_ARRAY) acquired
+    // with this frame's two-layer eye image (eyeImageLayers 2), the eyes' depth in place of the renderer's own; 0: none
+    // this frame. refuseEyeDepthImages: the driver refused a framebuffer with it: none from the next eye images on.
+    [[nodiscard]] virtual unsigned eyeDepthImage() const
+    {
+        return 0;
+    }
+    virtual void refuseEyeDepthImages()
+    {
+    }
 
     // Application SpaceWarp (XR_FB_space_warp; vr_spacewarp.cpp): each eye's motion vectors and depth go to the runtime
     // with its colour, and the runtime shows a made-up frame between the game's (the game drawn at half the display's

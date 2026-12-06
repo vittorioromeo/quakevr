@@ -149,7 +149,8 @@ struct QuestExtensions
     // console's line saying whether the runtime supports it.
     void spaceWarpProperties(XrInstance instance, XrSystemId system);
     // The cvars' values, when they or the eye swapchains changed (a running session; every frame, cheap).
-    void apply(XrSession session, const XrSwapchain (&eyes)[2]);
+    // depth (sfovdepth): the eyes' runtime-made depth swapchain, given the eyes' profile too (null: none).
+    void apply(XrSession session, const XrSwapchain (&eyes)[2], XrSwapchain depth = XR_NULL_HANDLE);
     // Chained into an eye swapchain's create info (XR_FB_foveation: its images foveation-capable, only while
     // vr_xr_foveation is over 0: eyesCapable); null: not.
     [[nodiscard]] const void* swapchainNext(XrSwapchainCreateInfoFoveationFB& storage);
@@ -261,6 +262,11 @@ public:
     {
         return arrayEyes ? 2 : 1;
     }
+    [[nodiscard]] unsigned eyeDepthImage() const override
+    {
+        return arrayDepthHeld ? arrayDepthImage : 0;
+    }
+    void refuseEyeDepthImages() override;
 
     void releaseEyeImage(int eye) override;
 
@@ -737,6 +743,18 @@ private:
     bool                      arrayHeld{false};
     unsigned                  arrayImage{0};
     [[nodiscard]] static bool arrayEyesWanted();
+    // sfovdepth (vr_xr_eye_depth_swapchain): with arrayEyes, the eyes' two-layer depth/stencil made by the runtime
+    // (foveation-capable at 1, given the eyes' profile), acquired with the image (arrayDepthHeld, arrayDepthImage),
+    // released before it. arrayDepthMode: the mode it was made for (0 none); arrayDepthRefused: the runtime or the
+    // driver refused it (for the session: no more from the next eye swapchains on).
+    Swapchain         arrayDepth;
+    int               arrayDepthMode{0};
+    bool              arrayDepthHeld{false};
+    unsigned          arrayDepthImage{0};
+    bool              arrayDepthRefused{false};
+    [[nodiscard]] int arrayDepthWanted() const;
+    bool              createArrayDepth(za::I32 width, za::I32 height);
+    void              releaseArrayDepth();
     float eyeScaleMade{1.f}; // the vr_xr_eye_scale the eye swapchains were made at (the Quest's: new ones when it changes)
 
     void beginSession();

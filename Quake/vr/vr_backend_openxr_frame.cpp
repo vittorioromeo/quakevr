@@ -133,9 +133,10 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     }
     // (vr_xr_eye_array: both eyes are swapchains[0]'s layers; its foveation set once, as both "eyes")
     const XrSwapchain eyeHandles[2] = {swapchains[0].handle, arrayEyes ? swapchains[0].handle : swapchains[1].handle};
-    quest.apply(session, eyeHandles); // (Android: the refresh rate, CPU/GPU levels, foveation when changed)
-    if (VR_Android() &&
-        (vr_xr_eye_scale.value != eyeScaleMade || arrayEyesWanted() != arrayEyes)) // qfov3: resized mid-game (A/Bs)
+    // (Android: the refresh rate, CPU/GPU levels, foveation when changed; sfovdepth: the eyes' foveated runtime depth too)
+    quest.apply(session, eyeHandles, arrayDepthMode == 1 ? arrayDepth.handle : XR_NULL_HANDLE);
+    if (VR_Android() && (vr_xr_eye_scale.value != eyeScaleMade || arrayEyesWanted() != arrayEyes ||
+                         (arrayEyes && arrayDepthWanted() != arrayDepthMode))) // qfov3: resized mid-game (A/Bs)
     {
         quest.wantNewEyes = true;
     }
@@ -384,6 +385,69 @@ bool OpenXrBackend::arrayEyesWanted()
     return VR_Android() && vr_stereo_single.value != 0.f && vr_xr_eye_array.value != 0.f;
 }
 
+int OpenXrBackend::arrayDepthWanted() const
+{
+    // (sfovdepth: 1 foveated, 2 plain; none once refused this session)
+    return arrayDepthRefused ? 0 : za::clamp(static_cast<int>(vr_xr_eye_depth_swapchain.value), 0, 2);
+}
+
+bool OpenXrBackend::createArrayDepth(za::I32 width, za::I32 height)
+{
+    // sfovdepth (perf_1207/singlepass.md S1): the two-layer image's depth made by the runtime, beside the image (the
+    // same size, two layers, as many images), foveation-capable and given the image's profile at mode 1 (apply): the
+    // driver refused every foveated depth texture of ours (0x8BFF, singlepass), the runtime's may be foveated its way.
+    const int mode = arrayDepthWanted();
+    if (mode == 0)
+    {
+        return false;
+    }
+    // (a depth with stencil, as the renderer's own: GL_DEPTH24_STENCIL8, else GL_DEPTH32F_STENCIL8)
+    za::I64 format = 0;
+    for (const za::I64 want : {static_cast<za::I64>(0x88F0), static_cast<za::I64>(0x8CAD)})
+    {
+        for (za::I64 f : offeredFormats)
+        {
+            format = !format && f == want ? want : format;
+        }
+    }
+    arrayDepthMode = mode;
+    const bool made = format != 0 &&
+                      createSwapchain(arrayDepth,
+                                      width,
+                                      height,
+                                      XR_SWAPCHAIN_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+                                      mode == 1 ? "xrCreateSwapchain (eyes' depth, foveated)" : "xrCreateSwapchain (eyes' depth)",
+                                      format,
+                                      2);
+    const za::SizeT images = arrayDepth.images.size(), colourImages = swapchains[0].images.size();
+    if (!made || images != colourImages)
+    {
+        if (made) // (as many as the image's, or the framebuffers kept per pair run out)
+        {
+            retireSwapchain(arrayDepth);
+        }
+        arrayDepth        = Swapchain{};
+        arrayDepthMode    = 0;
+        arrayDepthRefused = true;
+        Con_Warning(
+            "VR: the eyes' depth swapchain (vr_xr_eye_depth_swapchain %d) not made (%s): single-pass keeps "
+            "the game's own depth\n",
+            mode,
+            !format ? "no depth/stencil format offered"
+            : !made
+                ? "the runtime refused it"
+                : va("%u images against the image's %u", static_cast<unsigned>(images), static_cast<unsigned>(colourImages)));
+        return false;
+    }
+    Con_Printf("VR: the eyes' depth from the runtime: %dx%d, 2 layers, %s, %u images%s\n",
+               width,
+               height,
+               glFormatName(format),
+               static_cast<unsigned>(images),
+               mode == 1 ? ", foveation-capable" : "");
+    return true;
+}
+
 unsigned OpenXrBackend::acquireEyeImage(int eye)
 {
     if (arrayEyes) // (one image for both eyes: acquired by the first ask of the frame)
@@ -392,10 +456,34 @@ unsigned OpenXrBackend::acquireEyeImage(int eye)
         {
             arrayImage = acquireImage(swapchains[0]);
             arrayHeld  = arrayImage != 0;
+            // sfovdepth: the eyes' runtime depth with it (none this frame: the renderer's own depth)
+            if (arrayHeld && arrayDepth.handle != XR_NULL_HANDLE && !arrayDepthHeld)
+            {
+                arrayDepthImage = acquireImage(arrayDepth);
+                arrayDepthHeld  = arrayDepthImage != 0;
+            }
         }
         return arrayHeld ? arrayImage : 0;
     }
     return acquireImage(swapchains[eye]);
+}
+
+void OpenXrBackend::releaseArrayDepth()
+{
+    if (arrayDepthHeld) // (sfovdepth: given back before the image it was drawn with)
+    {
+        releaseImage(arrayDepth);
+        arrayDepthHeld = false;
+    }
+}
+
+void OpenXrBackend::refuseEyeDepthImages()
+{
+    if (!arrayDepthRefused)
+    {
+        arrayDepthRefused = true;
+        xrruntime::note("OpenXR: the eyes' runtime depth refused by the driver: new eye images without it\n");
+    }
 }
 
 void OpenXrBackend::releaseEyeImage(int eye)
@@ -405,6 +493,10 @@ void OpenXrBackend::releaseEyeImage(int eye)
         return;
     }
     const double t0 = Sys_DoubleTime();
+    if (arrayEyes)
+    {
+        releaseArrayDepth();
+    }
     releaseImage(swapchains[arrayEyes ? 0 : eye]);
     arrayHeld = false;
     timeCall(CallRelease, t0);
@@ -417,6 +509,7 @@ void OpenXrBackend::endFrame(bool rendered)
         return;
     }
     frameBegun = false;
+    releaseArrayDepth();
     if (arrayHeld) // (vr_xr_eye_array: the right eye not drawn: its image given back with what the left drew)
     {
         releaseImage(swapchains[0]);
@@ -830,9 +923,10 @@ bool OpenXrBackend::createSwapchain(
     const za::I64                    fmt = format ? format : colorFormat;
     XrSwapchainCreateInfo            info{XR_TYPE_SWAPCHAIN_CREATE_INFO};
     XrSwapchainCreateInfoFoveationFB foveationInfo{XR_TYPE_SWAPCHAIN_CREATE_INFO_FOVEATION_FB};
-    info.next        = &sc == &swapchains[0] || &sc == &swapchains[1]
+    // (the eyes: foveation-capable, Quest; sfovdepth: the eyes' runtime depth at vr_xr_eye_depth_swapchain 1 too)
+    info.next        = &sc == &swapchains[0] || &sc == &swapchains[1] || (&sc == &arrayDepth && arrayDepthMode == 1)
                            ? quest.swapchainNext(foveationInfo)
-                           : nullptr; // (the eyes: foveation-capable, Quest)
+                           : nullptr;
     info.usageFlags  = usage;
     info.format      = fmt;
     info.sampleCount = 1;
@@ -1294,22 +1388,30 @@ bool OpenXrBackend::createEyeSwapchains()
         {
             retireSwapchain(sc); // (destroyed a few frames on: the last frames may still show them)
         }
+        retireSwapchain(arrayDepth);
+        arrayDepth     = Swapchain{};
+        arrayDepthMode = 0;
     };
     const auto createBoth = [this, w, h, &destroyBoth]
     {
         destroyBoth();
-        arrayHeld = false;
+        arrayHeld = arrayDepthHeld = false;
         // vr_xr_eye_array (questopt6e): one swapchain of two-layer images for both eyes (swapchains[1] none)
         arrayEyes = arrayEyesWanted();
         if (arrayEyes)
         {
-            return createSwapchain(swapchains[0],
-                                   w,
-                                   h,
-                                   XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT,
-                                   "xrCreateSwapchain (both eyes' layers)",
-                                   0,
-                                   2);
+            const bool made = createSwapchain(swapchains[0],
+                                              w,
+                                              h,
+                                              XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT,
+                                              "xrCreateSwapchain (both eyes' layers)",
+                                              0,
+                                              2);
+            if (made)
+            {
+                (void)createArrayDepth(w, h); // (sfovdepth; refused: the renderer's own depth)
+            }
+            return made;
         }
         return createSwapchain(swapchains[0], w, h, XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT, "xrCreateSwapchain (left eye)") &&
                createSwapchain(swapchains[1], w, h, XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT, "xrCreateSwapchain (right eye)");

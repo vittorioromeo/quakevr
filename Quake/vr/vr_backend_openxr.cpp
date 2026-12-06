@@ -252,7 +252,14 @@ void OpenXrBackend::stop()
     }
 
     for (Swapchain* sc :
-         {&swapchains[0], &swapchains[1], &panel, &spaceWarpMotion[0], &spaceWarpMotion[1], &spaceWarpDepth[0], &spaceWarpDepth[1]})
+         {&swapchains[0],
+          &swapchains[1],
+          &arrayDepth,
+          &panel,
+          &spaceWarpMotion[0],
+          &spaceWarpMotion[1],
+          &spaceWarpDepth[0],
+          &spaceWarpDepth[1]})
     {
         if (sc->handle != XR_NULL_HANDLE)
         {
@@ -261,6 +268,8 @@ void OpenXrBackend::stop()
             *sc = Swapchain{};
         }
     }
+    arrayDepthMode = 0;
+    arrayDepthHeld = false;
     destroyRetired(true); // (before the session they belong to)
     panelPending = panelShown = false;
     haveLastViews = holding = false;
