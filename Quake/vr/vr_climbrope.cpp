@@ -77,6 +77,7 @@
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_body.hpp"
 #include "tunables/vr_tunables_rope.hpp"
 #include "vr_random.hpp"
 #include "vr_units.hpp"

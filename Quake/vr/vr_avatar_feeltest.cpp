@@ -19,6 +19,7 @@
 #include "vr_hands.hpp"
 #include "vr_api_host.h"
 #include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_body.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
