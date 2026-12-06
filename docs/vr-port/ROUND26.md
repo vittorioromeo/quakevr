@@ -27069,3 +27069,43 @@ over it.
 - **visorboot_check follows the glitch tunable:** visorboot_test.sh prints `tune flat_visor_boot_glitch` and the check
   derives the peak from it (min(1, g) at the fade's start, from 0.9 g; g 0: no glitch at all), else from the
   vr_tunables.inc default. origin/next df45630f0 (tree vgnext): 37/5, the same five glitch-peak checks; here 42/0.
+
+## shoulderjoin: the vest's fabric over each shoulder joins the arms to the torso (branch agent/shoulderjoin, 2026-12-06)
+
+His words: the player model "lacks a connection between the torso and the arms -- there is no "shoulder" part that
+naturally and smoothly deforms to connect them, so they look detached (like stumps), especially when pauldrons are
+disabled ... The material should be similar to the player's clothes. Ensure that it works with all body types".
+- **What:** each shoulder gets a soft sleeve of the vest's quilted fabric: a half-ball dome over the top of the shoulder
+  (over the arm's own capped top), down round the shoulder's ball to a hem tucked into the upper arm's skin
+  `vr_body_shoulderjoin_reach` (0.1 m) down it. It bends with the arm like the leather junctions: per side 10 rings (2
+  dome, 7 on a Hermite curve, the hem); the torso end is carried by the chest and turns `_follow` (0.4) of the arm's turn
+  round the shoulder (as the pauldron's cap does: less bend between the ends, no antipodal flip overhead), the arm end
+  by the upper arm; each ring's frame slerped between the ends (the arm's roll shared out: no candy-wrapper), its girth
+  eased from the ball's to the arm's with a bulge between (kept round the ball when raised).
+- **Every build from its own model:** measured from each body model's vertices (progs/vrbody*, bracers or bare): the
+  shoulder joint and arm direction from the bind bones, the ball's girth (forward and across) and the arm's own top from
+  the upper arm's vertices, the arm's girth down it by its rows (interpolated at the reach). `vr_body_shoulders_info`
+  prints them (athletic ball 0.084 x 0.079 m, lean 0.063 x 0.059, brawny 0.105 x 0.099, feminine 0.052 x 0.050).
+- **Look:** painted from the torso block of the body's own skins (bu 0.30-0.70, bv 0.42-0.62: the vest's back quilting),
+  so clothhue's mask dyes it like the vest (the player's colour), its light, skin number and see-through the body's. On
+  the armour skins it shows the torso block's paint there (decision: the same as the torso).
+- **How it is drawn:** `vr_shoulderjoin.cpp` makes `"<body>#shoulder"` (VR_SyntheticModel; 342 vertices, 608
+  triangles, 20 bones, a bone a ring, as `#bridge` does) and poses it from the body's own skinning matrices each draw
+  (`shoulderjoin::bones`: 0.8 us a body on this machine, low-impact mode). `view::drawBody` places it (new
+  `BodyEntities::shoulder`): your body (Entities::shoulder: body draw group, hidden with the body, mirrored by the clone),
+  every other player's copy and dead body (mpavatar Drawn::shoulder), seats. `view::shoulderBody` / `shoulderBonePoses`
+  route its bones (VR_AliasBonePosesSerial, shadows too), scale (avatar::modelScale) and look (viewLookOf: the clothes'
+  colour) to its body. The body mesh, skeleton, IK and armour are untouched. GPU: one extra small skinned draw a body.
+- **Settings:** `vr_body_shoulders` (archived, 1): Options > Player Appearance > Shoulders (under Pauldrons); viewer-side
+  (decision: how you see every body, as vr_player_plates). Tunables "Body > Shoulder Joins": `vr_body_shoulderjoin_size`
+  (1.1), `_soft` (1, the curve's tangents), `_reach` (0.1 m), `_rise` (0.015 m; the dome is raised further if the arm's
+  top would show), `_inset` (0), `_follow` (0.4), `_standoff` (0.008 m off the arm's skin at the end).
+- **Tests:** tunables_test 39/0, 20/0, 3/0, 15/0; menu_paths.txt regenerated (+8: the row and the tunables);
+  checklist_tests_check 547/0 (new scene `shoulderjoin`). Pictures (scratch, low-impact, r_fullbright for legibility):
+  `sj_off_b<0-3>.png` (joins off = next) and `sj_on_b<0-3>.png` (on), 7 poses each from behind and a front three-quarter;
+  `sj_paul_b<0-3>.png` pauldrons on; `sj_eyes_b1/b3.png` from the eyes. `vr_clothhue_mask_test` 39/4 here: its failures
+  are skin-image counts and the rows' default tunables (vr_clothes_saturation 0.4), nothing this touches; not compared
+  with next.
+- **Open:** the feminine build still shows a sliver of skin at the top of a hanging arm and near the hem behind the back
+  (its slim arm's blended top moves more than the margins); overhead the armpit folds through itself (the inside of the
+  bend). Not judged in a headset; Quest cost not measured (the same path: on there too).

@@ -42,8 +42,15 @@ inline constexpr Tunable vr_body_crouch_lean_most{"vr_body_crouch_lean_most", "3
 inline constexpr Tunable vr_bot_navmesh_range{"vr_bot_navmesh_range", "1200", tunableValue("1200")};
 inline constexpr Tunable vr_bot_navmesh_memory{"vr_bot_navmesh_memory", "5", tunableValue("5")};
 inline constexpr Tunable vr_bot_navmesh_detour{"vr_bot_navmesh_detour", "1.5", tunableValue("1.5")};
+inline constexpr Tunable vr_body_shoulderjoin_size{"vr_body_shoulderjoin_size", "1.1", tunableValue("1.1")};
+inline constexpr Tunable vr_body_shoulderjoin_soft{"vr_body_shoulderjoin_soft", "1", tunableValue("1")};
+inline constexpr Tunable vr_body_shoulderjoin_reach{"vr_body_shoulderjoin_reach", "0.1", tunableValue("0.1")};
+inline constexpr Tunable vr_body_shoulderjoin_rise{"vr_body_shoulderjoin_rise", "0.015", tunableValue("0.015")};
+inline constexpr Tunable vr_body_shoulderjoin_inset{"vr_body_shoulderjoin_inset", "0", tunableValue("0")};
+inline constexpr Tunable vr_body_shoulderjoin_follow{"vr_body_shoulderjoin_follow", "0.4", tunableValue("0.4")};
+inline constexpr Tunable vr_body_shoulderjoin_standoff{"vr_body_shoulderjoin_standoff", "0.008", tunableValue("0.008")};
 #else
-extern Tunable tunables[3444]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3451]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];
 inline constexpr Tunable& vr_box3d_player_push = tunables[25];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[26];
@@ -77,6 +84,13 @@ inline constexpr Tunable& vr_body_crouch_lean_most = tunables[2698];
 inline constexpr Tunable& vr_bot_navmesh_range = tunables[2914];
 inline constexpr Tunable& vr_bot_navmesh_memory = tunables[2915];
 inline constexpr Tunable& vr_bot_navmesh_detour = tunables[2916];
+inline constexpr Tunable& vr_body_shoulderjoin_size = tunables[3444];
+inline constexpr Tunable& vr_body_shoulderjoin_soft = tunables[3445];
+inline constexpr Tunable& vr_body_shoulderjoin_reach = tunables[3446];
+inline constexpr Tunable& vr_body_shoulderjoin_rise = tunables[3447];
+inline constexpr Tunable& vr_body_shoulderjoin_inset = tunables[3448];
+inline constexpr Tunable& vr_body_shoulderjoin_follow = tunables[3449];
+inline constexpr Tunable& vr_body_shoulderjoin_standoff = tunables[3450];
 #endif
 
 } // namespace qvr

@@ -34,6 +34,8 @@
 #include "glm/fwd.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_armourstudio.hpp"
+#include "vr_mpavatar.hpp"
+#include "vr_shoulderjoin.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_geom.hpp"
 #include "vr_testkit.hpp"
@@ -286,6 +288,7 @@ void setupBody(const hands::State& s)
     out.bridge      = &entities().plate[plateBridge];
     out.cap         = entities().pauldron;
     out.arm         = entities().pauldronArm;
+    out.shoulder    = &entities().shoulder;
     qmodel_t* model = view::drawBody(b, out);
     drawnBuild()    = model && model != viewModel("progs/vrbody.mdl") ? b.build : 1;
     drawnBare()     = model && b.bare && model == viewModel(bodyModelName(b.build, true));
@@ -692,7 +695,11 @@ qmodel_t* drawBody(const BodyDraw& b, const BodyEntities& out)
         }
     }
     out.bridge->visible = false;
-    qmodel_t* model     = b.shown ? bodyModel(b.build, b.bare) : nullptr;
+    if (out.shoulder)
+    {
+        out.shoulder->visible = false;
+    }
+    qmodel_t* model = b.shown ? bodyModel(b.build, b.bare) : nullptr;
     if (model)
     {
         hands::State moved = b.s;
@@ -752,7 +759,73 @@ qmodel_t* drawBody(const BodyDraw& b, const BodyEntities& out)
     look.plates       = p.on;
     look.platePieces  = static_cast<unsigned>(p.pieces);
     placePauldrons(body, look, b.who ? b.player : 0, out.cap, out.arm);
+
+    // The shoulder joins (vr_body_shoulders): the body's skin, light and see-through; posed from its bones as drawn
+    // (shoulderBonePoses).
+    if (qmodel_t* joins = out.shoulder && body.visible ? shoulderjoin::modelFor(model) : nullptr)
+    {
+        view_detail::place(*out.shoulder, joins, geom::vec(body.ent.origin), glm::vec3{0.f}, 0, false);
+        out.shoulder->ent.skinnum   = body.ent.skinnum;
+        out.shoulder->ent.alpha     = body.ent.alpha;
+        out.shoulder->lightMultiply = body.lightMultiply;
+        out.shoulder->lightMod      = body.lightMod;
+    }
     return model;
+}
+
+// (the bodies' shoulder joins' matrices: a slot an entity, made as each is drawn)
+struct ShoulderSlot
+{
+    const entity_t* e{nullptr};
+    int             frame{-1};
+    float           bones[shoulderjoin::mostBones * 12]{};
+};
+constexpr int shoulderSlotCount = 64;
+ShoulderSlot  shoulderSlots[shoulderSlotCount]; // seat-shared: each entity's own slot, the oldest taken for a new one
+
+const entity_t* shoulderBody(const entity_t* e)
+{
+    if (!e)
+    {
+        return nullptr;
+    }
+    if (const entity_t* source = cloneSource(e))
+    {
+        e = source; // (the body's mirror image)
+    }
+    if (e == &entities().shoulder.ent)
+    {
+        return &entities().body.ent;
+    }
+    return mpavatar::shoulderBody(e);
+}
+
+int shoulderBonePoses(const entity_t* e, const float** matrices)
+{
+    const entity_t* body = shoulderBody(e);
+    if (!body || !body->model)
+    {
+        return 0;
+    }
+    const float* src  = nullptr;
+    const int    have = VR_AliasBonePoses(body, matrices ? &src : nullptr);
+    if (!matrices)
+    {
+        return shoulderjoin::bones(body->model, nullptr, 0, nullptr);
+    }
+    ShoulderSlot* slot = nullptr;
+    for (ShoulderSlot& s : shoulderSlots)
+    {
+        slot = s.e == e ? &s : slot;
+    }
+    for (ShoulderSlot& s : shoulderSlots)
+    {
+        slot = slot && slot->e == e ? slot : !slot || s.frame < slot->frame ? &s : slot;
+    }
+    slot->e     = e;
+    slot->frame = host_framecount;
+    *matrices   = slot->bones;
+    return shoulderjoin::bones(body->model, src, have, slot->bones);
 }
 
 int otherPlateBonePoses(const entity_t& body, bool bridge, int pieces, float* out, const float** matrices)
