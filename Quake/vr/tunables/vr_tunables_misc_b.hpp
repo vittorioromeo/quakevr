@@ -49,15 +49,15 @@ inline constexpr Tunable vr_body_shoulderjoin_rise{"vr_body_shoulderjoin_rise", 
 inline constexpr Tunable vr_body_shoulderjoin_inset{"vr_body_shoulderjoin_inset", "0", tunableValue("0")};
 inline constexpr Tunable vr_body_shoulderjoin_follow{"vr_body_shoulderjoin_follow", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_body_shoulderjoin_standoff{"vr_body_shoulderjoin_standoff", "0.008", tunableValue("0.008")};
-inline constexpr Tunable vr_body_motion_lean{"vr_body_motion_lean", "4", tunableValue("4")};
-inline constexpr Tunable vr_body_motion_curve{"vr_body_motion_curve", "9", tunableValue("9")};
-inline constexpr Tunable vr_body_motion_accel{"vr_body_motion_accel", "6", tunableValue("6")};
-inline constexpr Tunable vr_body_motion_most{"vr_body_motion_most", "12", tunableValue("12")};
+inline constexpr Tunable vr_body_motion_lean{"vr_body_motion_lean", "6", tunableValue("6")};
+inline constexpr Tunable vr_body_motion_curve{"vr_body_motion_curve", "13", tunableValue("13")};
+inline constexpr Tunable vr_body_motion_accel{"vr_body_motion_accel", "8", tunableValue("8")};
+inline constexpr Tunable vr_body_motion_most{"vr_body_motion_most", "16", tunableValue("16")};
 inline constexpr Tunable vr_body_motion_spring{"vr_body_motion_spring", "9", tunableValue("9")};
-inline constexpr Tunable vr_body_motion_hip_sway{"vr_body_motion_hip_sway", "0.02", tunableValue("0.02")};
-inline constexpr Tunable vr_body_motion_hip_roll{"vr_body_motion_hip_roll", "4", tunableValue("4")};
-inline constexpr Tunable vr_body_motion_bob{"vr_body_motion_bob", "0.012", tunableValue("0.012")};
-inline constexpr Tunable vr_body_motion_knee{"vr_body_motion_knee", "0.03", tunableValue("0.03")};
+inline constexpr Tunable vr_body_motion_hip_sway{"vr_body_motion_hip_sway", "0.025", tunableValue("0.025")};
+inline constexpr Tunable vr_body_motion_hip_roll{"vr_body_motion_hip_roll", "5", tunableValue("5")};
+inline constexpr Tunable vr_body_motion_bob{"vr_body_motion_bob", "0.015", tunableValue("0.015")};
+inline constexpr Tunable vr_body_motion_knee{"vr_body_motion_knee", "0.04", tunableValue("0.04")};
 #else
 extern Tunable tunables[3460]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];

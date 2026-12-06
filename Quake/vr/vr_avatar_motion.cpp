@@ -30,6 +30,7 @@
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -47,11 +48,13 @@ BodyLean bodyLean; // seat-shared: the posed body's, swapped per seat and per ot
 namespace
 {
 
-constexpr float smoothTime    = 0.2f;  // seconds: the velocity's low-pass (the acceleration is its lag over this)
-constexpr float turnTime      = 0.1f;  // seconds: the way's turn rate smoothed
-constexpr float gravity       = 9.81f; // metres a second squared: the lean that balances an acceleration
+constexpr float smoothTime    = 0.15f; // seconds: the speed's low-pass (speeding up and braking: its lag over this)
+constexpr float accelFull     = 15.f;  // metres a second squared of speeding up or braking that lean most of the way
+constexpr float turnTime      = 0.08f; // seconds: the way's turn rate smoothed
+constexpr float turnMost      = 6.f;   // radians a second: the way's turn rate held to this
+constexpr float gravity       = 9.81f; // metres a second squared: the lean that balances a curve's acceleration
 constexpr float runUnits      = 320.f; // Quake's running speed, units a second
-constexpr float teleportSpeed = 30.f;  // metres a second off the smoothed velocity in a frame: a teleport, start afresh
+constexpr float teleportSpeed = 30.f;  // metres a second off the smoothed speed in a frame: a teleport, start afresh
 constexpr float brakeShare    = 0.5f;  // braking leans back this share of vr_body_motion_accel's most
 constexpr float wayKnownFrom  = 0.3f;  // metres a second: below it the way of travel is not trusted (no curve, no way)
 constexpr float wayKnownAt    = 1.0f;  // ... and fully from here
@@ -84,22 +87,31 @@ void updateLean(const Body& b, float dt)
     }
     const glm::vec3 moving = velocity();
     const glm::vec3 v      = glm::vec3{moving.x, moving.y, 0.f} / b.m2w; // metres a second, of the body
-    if (!L.primed || glm::length(v - L.smoothVel) > teleportSpeed)
+    const float     speed  = glm::length(v);
+    if (!L.primed || za::abs(speed - L.smoothSpeed) > teleportSpeed)
     {
-        L.smoothVel = v;
-        L.turnRate  = 0.f;
-        L.primed    = true;
+        L.smoothSpeed = speed;
+        L.turnRate    = 0.f;
+        L.primed      = true;
     }
-    L.smoothVel += (v - L.smoothVel) * (1.f - za::exp(-dt / smoothTime));
-    const glm::vec3 accel = (v - L.smoothVel) / smoothTime;
-    const float     speed = glm::length(L.smoothVel);
-    const float     sure  = geom::smoothstep(wayKnownFrom, wayKnownAt, speed); // the way of travel known
-    const glm::vec3 dir   = speed > 1e-3f ? L.smoothVel / speed : L.lastDir;
-    const float     turn  = za::atan2(L.lastDir.x * dir.y - L.lastDir.y * dir.x, glm::dot(L.lastDir, dir)) / dt;
+    // Speeding up or braking: the speed's change, read off its low-pass's lag.
+    L.smoothSpeed += (speed - L.smoothSpeed) * (1.f - za::exp(-dt / smoothTime));
+    const float accel = (speed - L.smoothSpeed) / smoothTime;
+    // The way of travel (the last one known once nearly still) and how fast it turns.
+    const float     sure = geom::smoothstep(wayKnownFrom, wayKnownAt, speed);
+    const glm::vec3 dir  = speed > wayKnownFrom ? v / speed : L.lastDir;
+    // (only from one known way to the next: setting off in a new way is no turn; a sudden swing, a wall's, held to a
+    // runner's sharpest turn)
+    const float turn = L.wayKnown && speed > wayKnownFrom
+                           ? za::clamp(za::atan2(L.lastDir.x * dir.y - L.lastDir.y * dir.x, glm::dot(L.lastDir, dir)) / dt,
+                                       -turnMost,
+                                       turnMost)
+                           : 0.f;
     L.turnRate += (turn * sure - L.turnRate) * (1.f - za::exp(-dt / turnTime));
-    L.lastDir = dir;
+    L.lastDir  = dir;
+    L.wayKnown = speed > wayKnownFrom;
 
-    glm::vec3 target{0.f};
+    glm::vec3 target{0.f}; // (world, horizontal)
     // (mantling: the climb's own pose; another player's mantle is not known here: his velocity is mostly up then)
     const bool posable = onGround() && !(!posingOther() && climb::mantling());
     if (posable)
@@ -107,33 +119,30 @@ void updateLean(const Body& b, float dt)
         const float run = za::min(1.f, speed * b.m2w / runUnits);
         // With the speed, the way it moves.
         target += dir * (glm::radians(za::clamp(vr_body_motion_lean.value, 0.f, 20.f)) * run * sure);
-        // Into the acceleration along the way (from a standstill, the whole of it), back braking.
-        const glm::vec3 along = glm::mix(accel, dir * glm::dot(accel, dir), sure);
-        if (const float a = glm::length(along); a > 1e-3f)
-        {
-            const bool braking = sure > 0.f && glm::dot(along, dir) < 0.f;
-            const float most = glm::radians(za::clamp(vr_body_motion_accel.value, 0.f, 25.f)) * (braking ? brakeShare : 1.f);
-            target += along / a * soft(a / gravity, most);
-        }
+        // Into speeding up, back braking (half as far).
+        const float most = glm::radians(za::clamp(vr_body_motion_accel.value, 0.f, 25.f)) * (accel < 0.f ? brakeShare : 1.f);
+        target += dir * (most * za::tanh(accel / accelFull));
         // Into a curve: the speed times the way's turn, towards the turn's centre (+ turning left).
         const glm::vec3 left{-dir.y, dir.x, 0.f};
         target += left *
                   (soft(speed * L.turnRate / gravity, glm::radians(za::clamp(vr_body_motion_curve.value, 0.f, 30.f))) * sure);
-        const float most = glm::radians(za::clamp(vr_body_motion_most.value, 0.f, 35.f));
-        if (const float len = glm::length(target); len > most)
+        const float all = glm::radians(za::clamp(vr_body_motion_most.value, 0.f, 35.f));
+        if (const float len = glm::length(target); len > all)
         {
-            target *= most / len;
+            target *= all / len;
         }
         target *= 1.f - gait.air;
     }
 
-    // The spring, critically damped (in steps short against its time).
-    const float k     = za::clamp(vr_body_motion_spring.value, 1.f, 40.f);
-    const int   steps = za::max(1, static_cast<int>(za::ceil(dt * k / springStep)));
-    const float h     = dt / static_cast<float>(steps);
+    // The spring, critically damped (in steps short against its time), in the body's own axes (forward, left): a
+    // curve's lean turns with the body as it runs round, not dragged behind it.
+    const glm::vec3 want{glm::dot(target, b.fwd), glm::dot(target, b.left), 0.f};
+    const float     k     = za::clamp(vr_body_motion_spring.value, 1.f, 40.f);
+    const int       steps = za::max(1, static_cast<int>(za::ceil(dt * k / springStep)));
+    const float     h     = dt / static_cast<float>(steps);
     for (int i = 0; i < steps; i++)
     {
-        L.tiltRate += (k * k * (target - L.tilt) - 2.f * k * L.tiltRate) * h;
+        L.tiltRate += (k * k * (want - L.tilt) - 2.f * k * L.tiltRate) * h;
         L.tilt += L.tiltRate * h;
     }
     L.tilt.z     = 0.f;
@@ -155,14 +164,15 @@ void leanTrunk(Body& b, const glm::vec3& top, float share)
     Bone& c  = b.bones[Chest];
 
     // The hips' stride: over the standing foot (the left on the ground for the phase's first half: vr_avatar_legs.cpp
-    // gaitOffset), lowest as a foot lands, the swinging leg's side dropping; half of the shift in the spine.
+    // gaitOffset), lowest as a foot lands (down from where it stands, never up: the straight leg's reach), the swinging
+    // leg's side dropping; half of the shift in the spine.
     const float k = share * gait.amount;
     if (k > 1e-3f)
     {
         const float     s1    = za::sin(gait.phase);
         const float     c2    = za::cos(2.f * gait.phase);
         const glm::vec3 shift = (b.left * (za::clamp(vr_body_motion_hip_sway.value, 0.f, 0.1f) * s1) -
-                                 UP * (za::clamp(vr_body_motion_bob.value, 0.f, 0.08f) * c2)) *
+                                 UP * (za::clamp(vr_body_motion_bob.value, 0.f, 0.08f) * (0.5f + 0.5f * c2))) *
                                 (k * b.m2w);
         const float     roll  = glm::radians(za::clamp(vr_body_motion_hip_roll.value, 0.f, 15.f)) * s1 * k;
         p.pos += shift;
@@ -171,7 +181,7 @@ void leanTrunk(Body& b, const glm::vec3& top, float share)
     }
 
     // The lean, about the neck's top.
-    const glm::vec3 tilt  = bodyLean.tilt * share;
+    const glm::vec3 tilt  = (b.fwd * bodyLean.tilt.x + b.left * bodyLean.tilt.y) * share; // (to the world's)
     const float     angle = glm::length(tilt);
     if (angle > 1e-5f)
     {
@@ -200,7 +210,7 @@ glm::vec3 leanFeet(const Body& b)
 
 float walkKnee()
 {
-    return motionOn() ? za::clamp(vr_body_motion_knee.value, 0.f, 0.12f) * gait.amount * (0.4f + 0.6f * gait.run) : 0.f;
+    return motionOn() ? za::clamp(vr_body_motion_knee.value, 0.f, 0.12f) * gait.amount * (0.5f + 0.5f * gait.run) : 0.f;
 }
 
 } // namespace qvr::avatar::detail

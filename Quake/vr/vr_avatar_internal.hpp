@@ -227,12 +227,13 @@ void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody);
 
 struct BodyLean
 {
-    glm::vec3 smoothVel{0.f};         // the horizontal velocity low-passed (metres of the body a second)
-    glm::vec3 lastDir{1.f, 0.f, 0.f}; // its way last frame (the curve's turn rate)
+    float     smoothSpeed{0.f};       // the horizontal speed low-passed (metres of the body a second)
+    glm::vec3 lastDir{1.f, 0.f, 0.f}; // the way of travel last frame (the curve's turn rate)
     float     turnRate{0.f};          // radians a second the way of travel turns (+ to the left), smoothed
-    glm::vec3 tilt{0.f};     // the lean (world, horizontal): its way the way the body leans, its length radians
-    glm::vec3 tiltRate{0.f}; // the lean's spring's rate
+    glm::vec3 tilt{0.f};              // the lean in the body's axes: x forward, y to its left (radians)
+    glm::vec3 tiltRate{0.f};          // the lean's spring's rate
     bool      primed{false};
+    bool      wayKnown{false}; // moving fast enough last frame for its way to count (a turn is from one known way)
 };
 extern BodyLean bodyLean;
 
@@ -402,6 +403,9 @@ void initSitup();
 // tpbody (vr_avatar_gaittest.cpp): vr_flattpbody_test, run from each posed local body.
 void gaitTestFrame(const Body& b, const hands::State& s);
 void initGaitTest();
+// bodylean: vr_bodylean_test's frame (vr_avatar_leantest.cpp), from pose() on the local body; its command.
+void leanTestFrame(const Body& b, const hands::State& s);
+void initLeanTest();
 
 // The legs', climbing's and the pitch's state of one body, carried from frame to frame (the globals above are the body
 // being posed): swapMotion (vr_avatar_legs.cpp) exchanges them with another body's (poseOther).

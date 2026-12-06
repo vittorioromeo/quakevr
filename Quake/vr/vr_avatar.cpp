@@ -2847,6 +2847,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             traceLean(b, s);
             captureLieProbe(b, s);
             gaitTestFrame(b, s);
+            leanTestFrame(b, s);
         }
     }
 
