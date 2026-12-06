@@ -155,7 +155,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
             return false;
         }
         const XrSwapchain freshHandles[2] = {swapchains[0].handle, arrayEyes ? swapchains[0].handle : swapchains[1].handle};
-        quest.apply(session, freshHandles);
+        quest.apply(session, freshHandles, arrayDepthMode == 1 ? arrayDepth.handle : XR_NULL_HANDLE);
     }
 
     if (loadThrottled())

@@ -265,6 +265,36 @@ void attachEyeImage(GLuint image, int eye, bool layered)
 // which makes the next eye images without it; this frame's are drawn on the refused ones)
 bool directRuntimeDepthRefused = false; // seat-shared: the headset eyes' GL targets (one headset)
 
+// sfovdepth: the foveation bits the driver shows on the runtime's depth images, said when they change (the runtime
+// may put them on an image after its first use, as on the eye images: 0 at first, then 3); at most 12 lines a session
+struct RuntimeDepthNote
+{
+    GLuint image{0};
+    GLint  bits{-1};
+    int    said{0};
+};
+RuntimeDepthNote runtimeDepthNote; // seat-shared: the headset eyes' GL targets (one headset)
+void             noteRuntimeDepth(GLuint image, GLuint colour)
+{
+    if (!image || runtimeDepthNote.said >= 12 || !SDL_GL_ExtensionSupported("GL_QCOM_texture_foveated"))
+    {
+        return;
+    }
+    GLint bits = 0, colourBits = 0;
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, image);
+    glGetTexParameteriv(GL_TEXTURE_2D_ARRAY, 0x8BFB, &bits); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, colour);
+    glGetTexParameteriv(GL_TEXTURE_2D_ARRAY, 0x8BFB, &colourBits);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D_ARRAY, 0);
+    if (bits != runtimeDepthNote.bits)
+    {
+        runtimeDepthNote.image = image;
+        runtimeDepthNote.bits  = bits;
+        runtimeDepthNote.said++;
+        Con_Printf("VR: the runtime's depth %u: foveation bits %d (its image %u: %d)\n", image, bits, colour, colourBits);
+    }
+}
+
 // runtimeDepth (sfovdepth, layered only): the runtime's two-layer depth image acquired with the image (0: our own).
 const DirectImage* directImage(int eye, GLuint image, int width, int height, unsigned serial, bool layered = false, GLuint runtimeDepth = 0)
 {
@@ -2311,6 +2341,7 @@ extern "C" int VR_RenderView()
             stereo::directRuntimeDepthRefused = false;
             be->refuseEyeDepthImages();
         }
+        stereo::noteRuntimeDepth(depth, image);
         singleRun = right && left->multiFbo;
         if (singleRun)
         {
