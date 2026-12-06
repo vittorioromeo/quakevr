@@ -14,9 +14,9 @@
 #                                      draws; paint_full()), painted with its relief (the normal map's: bake_normals.py,
 #                                      normaltiles.py's "relief" recipe: relief()); the 8-bit skins are it in Quake's
 #                                      palette, skin 1 with the lens fullbright
-#   quakevr/sound/vr/flashlight_on.wav, flashlight_off.wav  its switch's clicks
-#   quakevr/sound/vr/flashlight_attach.wav, flashlight_detach.wav  its clamp clipping onto a gun, and off
-#   quakevr/sound/vr/flashlight_flip.wav  the hand turning it round in the fist (B/Y: the low and overhead grips)
+#   quakevr/sound/vr/flashlight_on.wav, flashlight_off.wav  its switch's clicks (a semitone under click()'s)
+#   (flashlight_attach.wav, flashlight_detach.wav, its clamp clipping onto a gun and off: recorded, make_foley_sounds.py)
+#   quakevr/sound/vr/flashlight_flip.wav  the hand turning it round in the fist (B/Y: the low and overhead grips): a swoosh
 #   quakevr/sound/vr/flashlight_grab.wav  a hand closing round it as it takes it (off the belt, or from the other hand)
 #
 # Usage: python Misc/quakevr/make_flashlight.py [output game folder] [--keep-edited | --force]
@@ -38,6 +38,7 @@ import sys
 
 import genguard
 import mdlgen
+from make_sounds import lowered
 from mdlgen import add, sub, mul, dot, cross, norm
 
 UNITS = 1.0 / 0.0381
@@ -508,49 +509,12 @@ def click(pitch, seed):
     return out
 
 
-def latch(attach, seed):
-    """The clamp on a gun's rail: clipping on, a metal snap (a noise crack, steel ringing at a few
-    inharmonic partials, a low knock of the gun's body) and the latch catching 28 ms later;
-    taking off, a short scrape of the clamp sliding off, then a lighter release click."""
-    rng = random.Random(seed)
-    n = int(RATE * 0.16)
-    out = [0.0] * n
-
-    def snap(at, level, pitch):
-        lp = 0.0
-        for i in range(int(RATE * 0.06)):
-            t = i / RATE
-            j = int((at + t) * RATE)
-            if j >= n:
-                break
-            noise = rng.uniform(-1, 1)
-            lp += 0.3 * (noise - lp)
-            crack = (noise - lp) * math.exp(-t / 0.0009)
-            ring = sum(a * math.sin(2 * math.pi * f * pitch * t) * math.exp(-t / tau)
-                       for f, a, tau in ((1870, 0.5, 0.018), (3120, 0.35, 0.012), (4630, 0.25, 0.007)))
-            knock = math.sin(2 * math.pi * 210 * pitch * t) * math.exp(-t / 0.012) * 0.6
-            out[j] += level * (crack * 0.9 + ring + knock) * 0.45
-
-    if attach:
-        snap(0.0, 1.0, 1.0)
-        snap(0.028, 0.6, 1.12)
-    else:
-        lp = 0.0
-        for i in range(int(RATE * 0.05)):  # the scrape: filtered noise swelling and cut
-            t = i / RATE
-            noise = rng.uniform(-1, 1)
-            lp += 0.5 * (noise - lp)
-            out[i] += (noise - lp) * 0.25 * math.sin(math.pi * t / 0.05)
-        snap(0.045, 0.7, 0.92)
-    peak = max(abs(s) for s in out) or 1.0
-    return [s * 0.85 / peak for s in out]
-
-
-def regrip(seed):
+def regrip(seed, seat=True):
     """The torch turned round in the fist: a short scuff of the knurled tube in the palm (band-passed noise swelling
-    and dying over 70 ms), then the tube seating in the fingers: a muted low knock and a small tick of the metal."""
+    and dying over 70 ms), then (`seat`) the tube seating in the fingers: a muted low knock and a small tick of the metal.
+    Without `seat`, the swoosh alone, at the level it had beside the knock (his ear 2026-12-06: the click gamey)."""
     rng = random.Random(seed)
-    n = int(RATE * 0.14)
+    n = int(RATE * (0.14 if seat else 0.08))
     out = [0.0] * n
     lp = hp = 0.0
     for i in range(int(RATE * 0.07)):
@@ -559,14 +523,17 @@ def regrip(seed):
         lp += 0.25 * (noise - lp)
         hp += 0.05 * (lp - hp)
         out[i] += (lp - hp) * 0.5 * math.sin(math.pi * t / 0.07) ** 2
+    swoosh = list(out)
     at = int(RATE * 0.075)
-    for i in range(n - at):
+    for i in range(int(RATE * 0.14) - at):
         t = i / RATE
         knock = math.sin(2 * math.pi * 170 * t) * math.exp(-t / 0.018) * 0.7
         tick = math.sin(2 * math.pi * 2600 * t) * math.exp(-t / 0.003) * 0.25
+        if at + i >= n:
+            out.append(0.0)
         out[at + i] += (knock + tick) * min(1.0, t / 0.001)
     peak = max(abs(s) for s in out) or 1.0
-    return [s * 0.6 / peak for s in out]
+    return [s * 0.6 / peak for s in (out if seat else swoosh)]
 
 
 def grab(seed):
@@ -604,7 +571,7 @@ def main():
     sounds = os.path.join(game, "sound", "vr")
     # The files edited by hand since this wrote them are not overwritten (genguard.py: --keep-edited, --force).
     guard = genguard.Guard("make_flashlight.py", [path, path + "_0.png"] + [os.path.join(sounds, n + ".wav") for n in (
-        "flashlight_on", "flashlight_off", "flashlight_attach", "flashlight_detach", "flashlight_flip", "flashlight_grab")])
+        "flashlight_on", "flashlight_off", "flashlight_flip", "flashlight_grab")])
     import numpy as np
     from PIL import Image
     rgb, _ = full()
@@ -619,14 +586,11 @@ def main():
     os.makedirs(sounds, exist_ok=True)
     for name, pitch, seed in (("flashlight_on", 1.1, 11), ("flashlight_off", 0.9, 12)):
         wav = os.path.join(sounds, name + ".wav")
-        write_wav(wav, click(pitch, seed))
+        write_wav(wav, lowered(click(pitch, seed)))  # a semitone under the switch's own click (too high, his ear 2026-12-06)
         print("%s.wav -> %s" % (name, os.path.normpath(wav)))
-    for name, attach, seed in (("flashlight_attach", True, 13), ("flashlight_detach", False, 14)):
-        wav = os.path.join(sounds, name + ".wav")
-        write_wav(wav, latch(attach, seed))
-        print("%s.wav -> %s" % (name, os.path.normpath(wav)))
+    # (flashlight_attach.wav, flashlight_detach.wav: recorded, cut by make_foley_sounds.py since 2026-12-06)
     wav = os.path.join(sounds, "flashlight_flip.wav")
-    write_wav(wav, regrip(15))
+    write_wav(wav, regrip(15, seat=False))  # the swoosh alone (the seating click gamey, his ear 2026-12-06)
     print("flashlight_flip.wav -> %s" % os.path.normpath(wav))
     wav = os.path.join(sounds, "flashlight_grab.wav")
     write_wav(wav, grab(16))

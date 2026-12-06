@@ -3872,3 +3872,13 @@ QVR_TUNABLE(vr_body_shoulderjoin_rise, "0.015") // metres its dome's end is up t
 QVR_TUNABLE(vr_body_shoulderjoin_inset, "0") // metres its dome is moved in towards the neck
 QVR_TUNABLE(vr_body_shoulderjoin_follow, "0.4") // how much of the arm's turn its dome over the shoulder takes (0 none: it stays with the chest)
 QVR_TUNABLE(vr_body_shoulderjoin_standoff, "0.008") // metres it stands off the arm's skin where it ends
+// bodylean: the body's motion while moving (vr_avatar_motion.cpp, vr_body_motion; ROUND26.md "bodylean")
+QVR_TUNABLE(vr_body_motion_lean, "6") // degrees the body leans the way it moves at a full run (forward running, to the side strafing)
+QVR_TUNABLE(vr_body_motion_curve, "13") // degrees at most it leans into a curve (towards the turn's centre, from the speed times the turn)
+QVR_TUNABLE(vr_body_motion_accel, "8") // degrees at most it leans into speeding up (back braking: half of it)
+QVR_TUNABLE(vr_body_motion_most, "16") // degrees the whole lean is held to
+QVR_TUNABLE(vr_body_motion_spring, "9") // the lean's spring: its stiffness (radians a second; higher follows faster)
+QVR_TUNABLE(vr_body_motion_hip_sway, "0.025") // metres the hips shift over the standing foot
+QVR_TUNABLE(vr_body_motion_hip_roll, "5") // degrees the hips roll with the stride (the swinging leg's side drops)
+QVR_TUNABLE(vr_body_motion_bob, "0.015") // metres the hips drop as a foot lands, rising back as the legs pass
+QVR_TUNABLE(vr_body_motion_knee, "0.04") // the legs' bend through the stride: how much longer than straight they reach at a full run (a share)

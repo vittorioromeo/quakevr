@@ -995,6 +995,11 @@ za::Vector<Item> pageDebugTests()
                   "standing, walking, running, stopping, then lying down and crawling: the free arm relaxed (elbow bent, never "
                   "stretched) and swinging opposite its leg, the trunk's turn, sway and bob with the walk, the legs and hands "
                   "crawling in turn only while moving (vr_flat_arm_swing*, vr_flat_gait_*, vr_flat_crawl*). Verdict flattpbody."),
+        command("Body Lean and Stride Test", "vr_bodylean_test")
+            .help("vr_bodylean_test [off] (open floor ahead, flat or headset): standing, turning on the spot, starting, "
+                  "running, stopping, strafing right and running a left circle: the body leans forward running, back "
+                  "braking, right strafing right, into the curve, steadily, never standing still; the knees bend through "
+                  "the stride; the view the same as with the motion off (vr_body_motion, Body > Motion). Verdict bodylean."),
         command("Headset Crawl Legs Test", "vr_flattpbody_test vr")
             .help("vr_flattpbody_test vr (a headset game, open floor ahead): the mock's head lowered to lie down, then crawling "
                   "forward: the legs draw up in turn as the flat-screen crawl's (vr_flat_crawl 2), the arms stay on the "
