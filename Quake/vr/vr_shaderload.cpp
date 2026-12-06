@@ -503,7 +503,8 @@ struct MapWait
     int  frames = 0, panelFrames = 0; // this wait's frames: pumped, shown in the headset
     bool earlyStarted = false;        // the VR session started for it
 };
-MapWait mapWait; // seat-shared: the one map load's shader wait
+MapWait mapWait;             // seat-shared: the one map load's shader wait
+void    barShownElsewhere(); // (below: the collision wait's frame, a frame of the load's too)
 } // namespace
 
 // The headset (VR running, or started for it at a start) and the window (flat-screen, or the desktop beside VR; not
@@ -534,6 +535,7 @@ extern "C" int VR_MapLoadingFrame(const char* heading, const char* detail, doubl
                                     va("%.0f s - the next loads take it from the cache", seconds),
                                     mapWait.earlyStarted);
     mapWait.panelFrames += shown;
+    barShownElsewhere();
     if (shot)
     {
         savePanel("load_panel.png", share, heading);
@@ -646,6 +648,16 @@ int     expectedMarks = defaultMarks; // seat-shared: the loading panel's (one w
     }
     stage = nullptr;
     return nullptr;
+}
+
+// The collision wait's panel drew a frame (VR_MapLoadingFrame, inside the load): the longest gap is the time with no
+// frame of either (its 50 s on the Quest's cold hub had been "the longest gap 50.94 s").
+void barShownElsewhere()
+{
+    if (bar.active && bar.frames > 0)
+    {
+        bar.lastDraw = Sys_DoubleTime();
+    }
 }
 
 [[nodiscard]] BarStage* innermost()

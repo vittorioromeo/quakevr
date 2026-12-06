@@ -76,6 +76,11 @@ loading Quake VR's own first maps, read where the player's cache has no file (or
 - **Setting:** `vr_cache_shipped` 1 (Debug > Profiling and Memory, "Read the Shipped Cache"); 0 never read (the
   generator's runs, a first load's timing). `vr_cache_info`: "N read (M shipped, ...)" per product and a last line
   with the shipped folder, its files and size.
+- **A miss said:** at a load's end, for a map the index ships files of, a product the shipped cache had no file for
+  prints `VR: the shipped cache's <product> for <map> missed (N looked up, M shipped): made by another version of the
+  game (their format changed)` (no index entry with the build asked for) or `... made from other data (the map, or a
+  setting or file they are made from, changed)` (the build, another key): a cache from another release, e.g. an
+  update's APK with the last release's data (hubcold, 2026-12-07). Maps it ships nothing for (id's, AD's) say nothing.
 - **Made by** `Misc/release/make_shipped_cache.py` (make_release.ps1's "Shipped cache" step, RELEASING.md): the
   packaged game, in a copy of the package's `quakevr` (no player config: the shipped defaults), loads each map alone
   (`-prepare <file> -preparemaps <map>`: the installer's preparation run limited to those maps, then quit;
