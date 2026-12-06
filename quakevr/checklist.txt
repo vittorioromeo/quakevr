@@ -14,21 +14,13 @@
 # Session: Flat-screen
 Multiplayer: another player's body (and splitscreen seats) shows the same shoulder fabric in his clothes' colour. {tags:multiplayer} {test:mp_dm_clothes}
 Flat-screen or VR: watch your body from outside (third-person camera, spectator view or a mirror) while you run, strafe and run a circle: it leans a little forward running, the way you strafe and into the curve, briefly into a start and back on a sharp stop, the hips sway and bob and the knees bend through the stride; standing or turning on the spot it stays upright, and your own view never moves with it. {tags:vr,flatscreen} {test:bodylean}
-Flat-screen or VR: Player Appearance > Body Motion off brings back the old upright body (no lean, no hip sway, straighter legs); on again, the motion returns at once. {tags:vr,flatscreen} {test:bodylean}
 Multiplayer: another player (or a bot) running circles and strafing in front of you leans into his curves and strafes the same way your own body does, smoothly, without jitter. {tags:multiplayer,vr,flatscreen} {test:mp_coop_bot}
 Play an AD scene then an id1 scene: the shoulder joins still drawn (vr_model_slot_test) {tags:vr}
-Flat-screen or VR: walk and fight in grass with ragdolls and blasts: the blades bend, flatten and spring back as before; Debug menu, Grass: Verify Bend Map Bands, then keep moving for a few seconds: the console says PASS. {tags:vr,flatscreen} {test:grass_ragdolls_e1m1}
-Flat-screen: Options > Controls > Keys (keyboard page): give Forward a fourth key, then check its gamepad button still moves you forward; Delete on a row also keeps the gamepad's buttons. {tags:flatscreen} {test:hub_start}
 VR: e1m5/e1m6 teleporters with heat haze in view: no stutter {tags:vr}
 VR + flat 3rd person: walk and run (Shift) and look down at your feet: each foot stays put on the floor while it carries you (no skating), lifts and swings forward with the knee bending, lands heel first walking and pushes off the toes; Debug > Tunables > Body > Motion > Legs: Planted-Foot Cycle 0 shows the old sliding cycle to compare (vr_body_gait) {tags:vr}
 Run up vrtesthall's stairs and ramp and stop suddenly from a run: the feet land on the treads, the swinging foot finishes its step, then both stand (vr_legs_test, vr_legs_test slopes) {tags:vr}
-Flat-screen: in third person (or the chase camera), walk into a wall holding a long gun, then with empty hands: the gun and the hands come back round the side of the shoulder, out and down, never through it, and the elbows move smoothly with no snap. {tags:flatscreen,weapons} {test:flat_wall_settle}
-Flat-screen or VR: walk and fight through e1m1's grass with bodies falling into it; the grass bends round feet and bodies, lies crushed under them and springs back just as before, with no blocks of grass that stay bent or never bend. {tags:vr,flatscreen} {test:grass_ragdolls_e1m1}
-VR or flat: the first moment after starting a game and loading a map is smoother, with shadows from the first frame {tags:vr,flatscreen}
-Debug > Hit Detection: Check the Box Skips, fight a group, then Hit Detection: 'differed' stays 0 {tags:vr,flatscreen}
 VR: in a big fight on the Quest, every monster's sight sound is heard when a crowd wakes, none late by more than a frame or two {tags:quest,vr,enemies} {test:fight48}
 Flat-screen or VR: Debug > Startup > Disk Pack Test ends with 'disk_pack_test: N passed, 0 failed' (N any); load e1m1 twice: the second load's Load Times 'alias models' line is shorter {tags:flatscreen,vr}
-Flat-screen or VR: Debug > Startup > Disk Pack Test ends with "disk_pack_test: N passed, 0 failed"; load e1m1 twice from the console and check that the second load's "alias models" line in vr_startup_times is shorter than the first. {tags:flatscreen,vr} {test:hub_start}
 Quest: in a fight with monsters spawning mid-fight (fight48), no 4-8 ms hitch when they spawn; Debug > Threads > Sound Mix Stats shows no precache joins {tags:quest,vr,enemies} {test:fight48}
 VR: kill an armed grunt and grip the gun still in its dead hand: you get the gun, not its arm; grip its torso or leg a hand-length away: you get the body {tags:vr,enemies} {test:agrunt_deathgun}
 VR (PC): single-pass stereo (vr_stereo_single 1) in a fight looks the same as two-pass and is no slower on the GPU {tags:vr} {test:stereo_single_es}
