@@ -29521,3 +29521,35 @@ reminder panel have a black background, I would prefer the bg to be transparent.
 - Tests: flattpwall 3/0; vr_flat_tp_test 13/0; vr_flattpbody_test 33/0; bindpanel_test 39/0; flatkeybind 31/0;
   flatpad_test 4/0; spectator_third_test 13/3 (its 3 fails: the main menu's preview beside the reminder box, "box )"
   empty: menu layout, not the camera; its camera checks pass).
+## fistcontact: a fist off a gun no longer reads as sunk into it (branch agent/fistcontact, 2026-12-06)
+
+corpsegun8 saw `held::fistContact` read a fist 20 cm off a gun as sunk 30 cm in. Confirmed and fixed.
+- **The bug:** a sphere's middle counted as inside when the first nearest triangle faced away from it. Off an edge or a
+  corner every triangle meeting there is as near, and on a thin part (a blade, a barrel, a stock's edge) one of them
+  faces away, so a point several cm out read as sunk that deep in: its gap came out negative and grabTouch (a loose or
+  dead hand's gun, an armed monster's weapon, props, carried things) took the thing from there: the gun jumping into a
+  hand that wasn't on it. Repro (vr_fistcontact_test on the old code, vrtesthall's 37 gun models): 0/37; of 41,440
+  points by corners, edges and faces 549 five cm or more outside read inside; of 4,440 main-fist poses about the guns
+  987 off by over 2 cm, 397 of them 5 cm or more off read touching. Test 280 seed 2 case 6 (the grip on the loose gun
+  lying on the corpse): the fist 5.7 cm off the gun read -18.0 cm, and the gun was taken from there (on next it passed
+  by this).
+- **The fix (vr_held.cpp fistContact):** inside when behind the nearest point's pseudo-normal (Baerentzen and Aanaes:
+  the unit normals of every triangle sharing that point, a corner's weighted by their angles there; same point within
+  1e-3 units) and the mesh's winding number round it is over 1/2 (`windingNumber`: only asked when the pseudo-normal says
+  inside; it guards open models and overlapping parts). Distances unchanged (the same nearest point). After: 37/0, 0 far
+  points read inside, 0 far fists touching, 4 of 4,440 fists off by over 2 cm. Left: 89 points (2 cm or more in) inside
+  one part's overlap with another read as outside (the nearest face is the inner part's; the old code missed them too):
+  only a sphere already sunk reads less sunk, never a far one touching.
+- **Test 280:** with the honest gap seed 2 case 6 failed (3/1: the hand's point on the gun left the fist 4.3 cm off).
+  The test now presses the fist onto the loose gun lying on the corpse as a player closes his hand on what he sees
+  (`PressFist`: the fist's nearest sphere moved 0.5 units into the gun's drawn shape when over 0.25 units off, at most
+  twice, logged "pressed onto it"). Seeds 1-5 (mode 0): 4/0 each.
+- **New test:** `vr_fistcontact_test [1]` (Debug menu: "Fist Contact Test", beside "Armed Grunts: Grab Test's Cost"; any map; ends `fistcontact: N
+  passed, M failed`, ~18 s on vrtesthall): every gun model loaded (v_, w_, g_), points 0.5-30 cm off its corners, edge
+  middles and face middles in random directions, and the main fist posed about it, against a brute-force reference
+  (every triangle's distance; the winding number in doubles); a model fails on a distance off, a point 5 cm+ out read
+  inside, or a fist 5 cm+ off read touching.
+- **Tests:** vr_fistcontact_test 37/0 (before 0/37); vr_agrunt_test 280 seeds 1-5 4/0 each, 279 3/0, 281 1/0; the grab
+  set 19, 65-69, 74, 75, 91, 209 all PASS (run_baseline); mp_grab 14/0; prop_2h_test (carry in both hands) both 1.
+- Files: Quake/vr/vr_held.cpp/.hpp, vr_fistcontact_test.cpp (new), vr_main.cpp, vr_menu_automation.inc;
+  Quake/game/vr_corpsegun_test.cpp.
