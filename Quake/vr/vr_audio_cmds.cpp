@@ -41,6 +41,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_testkit.hpp"
 #include "vr_strings.hpp"
+#include "vr_api_content.h" // (vr_snd_hold_test: VR_SndOwns, VR_SndStopAll, VR_SndStarted)
 
 #include "vr_platform.h" // (vr_snd_wav_check: a WAV laid against an unreadable page)
 
@@ -172,6 +173,7 @@ void voiceStarts_f()
     {
         return;
     }
+    S_MixJoin(); // (the pool's mix writes these counters, VR_SndPaint: done first, S_MixKick)
     Live& L = *live;
     Con_Printf(
         "vr_snd_voice_starts %g: %lld paints, %lld new voices started (at most %d in one), %lld held back a paint "
@@ -205,6 +207,55 @@ void voiceStarts_f()
         L.paintMost = L.paintMsSum = L.paintVoiceSamples = L.paintMainMs = 0.0;
         L.paintCount = L.paintMain = 0;
     }
+}
+
+// (gemrev4) vr_snd_hold_test: a new sound's voice held back (vr_snd_voice_starts: its channel silent in Quake's mixer
+// meanwhile, VR_SndOwns) is let go when spatial audio lets go of every voice (releaseAll: spatial audio off, made
+// again, the channels cleared), and a new sound in its slot starts with none of the old one's wait (VR_SndStarted). On
+// a free dynamic channel, its state put back after. Ends on "vr_snd_hold_test: N passed, M failed".
+void holdTest_f()
+{
+    constexpr const char* N = "vr_snd_hold_test";
+    if (!live || !live->ok)
+    {
+        Con_Printf("%s: FAIL no spatial audio (run with sound)\n", N);
+        testkit::verdict(N, 0, 1);
+        return;
+    }
+    S_MixJoin();
+    Live& L = *live;
+    int   c = -1;
+    for (int i = NUM_AMBIENTS; i < dynamicChannels && i < total_channels && c < 0; i++)
+    {
+        c = snd_channels[i].sfx || L.voiceOf[i] >= 0 ? -1 : i;
+    }
+    if (c < 0)
+    {
+        Con_Printf("%s: FAIL no free channel\n", N);
+        testkit::verdict(N, 0, 1);
+        return;
+    }
+    const bool     fresh = L.fresh[c], started = L.shadow.started[c];
+    const int      startPos = L.shadow.startPos[c];
+    testkit::Tally tally;
+    const auto     check = [&](bool ok, const char* what)
+    {
+        tally.check(ok);
+        Con_Printf("%s: %s %s\n", N, ok ? "PASS" : "FAIL", what);
+    };
+    channel_t* ch = &snd_channels[c];
+    L.deferred[c] = 1;
+    check(VR_SndOwns(ch) == 1, va("a held sound's channel %d is silent in Quake's mixer", c));
+    VR_SndStopAll();
+    check(VR_SndOwns(ch) == 0 && L.deferred[c] == 0, "every voice let go: the hold too, Quake's mixer has it again");
+    L.deferred[c] = 2;
+    VR_SndStarted(ch);
+    check(L.deferred[c] == 0, "a new sound in the slot: none of the old one's wait");
+    L.deferred[c]        = 0;
+    L.fresh[c]           = fresh;
+    L.shadow.started[c]  = started;
+    L.shadow.startPos[c] = startPos;
+    tally.verdict(N);
 }
 
 void captureGame_f()
