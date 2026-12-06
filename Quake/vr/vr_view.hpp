@@ -1083,6 +1083,9 @@ void prepareModels();
 // first gun lying near you would (~10 ms in that frame: archive/ROUND22.md "Frame spikes").
 void prepareWorldWeapons();
 
+// The signon's prewarm (VR_SignonPrewarm, deeppc2): your body's clothes mask for the skin it will wear, made now.
+void prepareBodySkin();
+
 // Forgets every cache keyed by a model (the view models, clip sizes, the jointed hand's check, the grasp shapes): for
 // a game directory change, which reuses the models' slots.
 void resetCaches();

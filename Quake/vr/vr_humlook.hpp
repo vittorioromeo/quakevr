@@ -161,9 +161,11 @@ void testFrame();
 [[nodiscard]] za::Vector<Skin>& allSkins();
 // clothhue2: Quake VR's body skin `skin`'s player mask (progs/vrbody, keyPlayer; read at first use; nullptr: none).
 [[nodiscard]] Skin* playerSkin(int skin);
-void                reload();
-[[nodiscard]] bool  saveTable();
-[[nodiscard]] bool  saveMasks();
+// deeppc2: that mask read and written to the GPU's buffer now (the load's prewarm), as its first draw would.
+void               preparePlayerSkin(int skin);
+void               reload();
+[[nodiscard]] bool saveTable();
+[[nodiscard]] bool saveMasks();
 
 // The Texture Studio (vr_humstudio.cpp).
 void                      studioInit();     // its commands
