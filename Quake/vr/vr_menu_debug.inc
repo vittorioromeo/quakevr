@@ -919,6 +919,7 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_debug_crates),
         row(opt::vr_debug_arm),
         row(opt::vr_body_elbow_keep),
+        row(opt::vr_body_elbow_catchup),
         row(opt::vr_debug_2h_grip),
         row(opt::vr_verbosebots),
         row(opt::vr_bot_freeze),

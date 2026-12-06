@@ -61,6 +61,7 @@
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_embed.hpp"
+#include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
@@ -1458,6 +1459,14 @@ struct ArmEase
     glm::vec3 keepPrev[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     double    keepPrevTime[2]{-1.0, -1.0};
     bool      keepPrevLag[2]{false, false};
+    // (ladderpose, catchUpElbow) the elbow from the shoulder as last drawn (the chest's axes, as keepElbow) and when
+    // (vr_gametime; -1: never); and the same as of the solve before that time (a second solve in one frame starts there).
+    glm::vec3 catchElbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    double    catchTime[2]{-1.0, -1.0};
+    glm::vec3 catchPrev[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    double    catchPrevTime[2]{-1.0, -1.0};
+    glm::vec3 catchWrist[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // (and the wrist, the same way)
+    glm::vec3 catchPrevWrist[2]{glm::vec3{0.f}, glm::vec3{0.f}};
 };
 ArmEase armEase;
 // (btnhand6) The elbow's swing to ease the wrist (solveArm) turns at most this fast (radians a second): 480 degrees.
@@ -1470,6 +1479,12 @@ constexpr float keepBendAcrossLo = 0.3f;
 constexpr float keepBendAcrossHi = 0.6f;
 constexpr float keepBendRate     = swivelRateMost;
 constexpr float keepBendCatchUp  = 2.f * swivelRateMost;
+// (ladderpose) A hand on a ladder's rung: its elbow's way, down plus this much out to the arm's side and back from the
+// ladder (the body's forward): below the hand and a little outside it, by the rails (solveArm).
+constexpr float ladderElbowOut  = 0.4f;
+constexpr float ladderElbowBack = 0.3f;
+// (ladderpose, catchUpElbow) An elbow held back off its circle: the forearm stretches or shortens at most this share.
+constexpr float forearmGive = 0.25f;
 
 // (ladderelbow) A two-bone arm's bend plane is ill-defined where the shoulder-to-wrist line `line` lies along the pole:
 // its part square to the line is small and turns fast as the line moves. Climbing vrtesthall's ladder flat, the hand
@@ -1545,6 +1560,131 @@ void keepBend(int              side,
     armEase.keepElbow[side] = glm::vec3{glm::dot(e, fwd), glm::dot(e, up), glm::dot(e, across3)};
     armEase.keepTime[side]  = now;
     armEase.keepLag[side]   = lag;
+}
+
+// (ladderpose; his note 2026-12-07: "Generally smooth any jump over a small period of time rather than abruptly jump
+// multiple units in one frame") The drawn elbow, once everything has posed it, against where it was drawn last frame:
+// of its move the wrist forces only the least (the nearest point on this frame's circle of elbows about the
+// shoulder-to-wrist line); the rest is its swing round that line, the poles' doing (a tuck letting go, a hand past the
+// shoulder, a pose switched on). That swing goes freely up to vr_arm_free_speed (normal motion: as solved);
+// past it the elbow catches up over about vr_arm_catchup_time (a gap's share each frame, never less than the free
+// speed), the arm's lengths and its hand unchanged. `shoulder`, `wrist`: the chain solved; `fwd`, `up`: the body's
+// facing and the world's up (the elbow is kept in them: a turning body carries it; not the chest's, whose lean as a
+// rope slide's crouch lowers the shoulders turned last frame's elbow 5 units off). Every drawn arm, yours and the
+// other players' (their ArmEase).
+void catchUpElbow(int              side,
+                  const glm::vec3& shoulder,
+                  const glm::vec3& wrist,
+                  float            a,
+                  float&           l,
+                  const glm::vec3& fwd,
+                  const glm::vec3& up,
+                  bool             reset,
+                  glm::vec3&       elbow,
+                  glm::vec3&       bend)
+{
+    const glm::vec3 across3 = glm::cross(fwd, up);
+    const double    now     = vr_gametime;
+    if (now != armEase.catchTime[side])
+    {
+        armEase.catchPrev[side]      = armEase.catchElbow[side];
+        armEase.catchPrevWrist[side] = armEase.catchWrist[side];
+        armEase.catchPrevTime[side]  = armEase.catchTime[side];
+    }
+    const double since = armEase.catchPrevTime[side] >= 0.0 ? now - armEase.catchPrevTime[side] : -1.0;
+    const float  time  = za::clamp(vr_arm_catchup_time.value, 0.f, 0.5f);
+    if (!reset && time > 0.f && since > 0.0 && since <= 0.1)
+    {
+        const glm::vec3  line  = safeNormalize(wrist - shoulder, -UP);
+        const glm::vec3& k     = armEase.catchPrev[side];
+        const glm::vec3  was   = fwd * k.x + up * k.y + across3 * k.z;
+        const glm::vec3  wasSq = was - line * glm::dot(was, line);
+        const glm::vec3  e     = elbow - shoulder;
+        const glm::vec3  along = line * glm::dot(e, line);
+        const glm::vec3  v     = e - along; // (the solved elbow from its circle's centre)
+        const float      r     = glm::length(v);
+        if (r > 0.25f && glm::length(wasSq) > 0.1f * glm::length(was))
+        {
+            const glm::vec3 p    = glm::normalize(wasSq); // (the least move's way)
+            const float     turn = za::atan2(glm::dot(glm::cross(p, v), line), glm::dot(p, v));
+            const float     gap  = r * za::abs(turn);
+            const float     dt   = static_cast<float>(since);
+            const float     free = za::clamp(vr_arm_free_speed.value, 0.5f, 20.f) * detail::metresToUnits() * dt;
+            const float     most = za::max(free, gap * za::min(1.f, dt / time));
+            if (gap > most)
+            {
+                const float     taken = turn * (most / gap);
+                const glm::quat q     = glm::angleAxis(taken - turn, line);
+                elbow                 = shoulder + along + q * v;
+                bend                  = q * bend;
+            }
+            if (vr_debug_arm.value == 5.f && gap > free)
+            {
+                Con_Printf("catchup %d: gap %.2f free %.2f taken %.2f (turn %.1f deg, radius %.1f)\n",
+                           side,
+                           gap,
+                           free,
+                           za::min(gap, most),
+                           glm::degrees(turn),
+                           r);
+            }
+        }
+        // A folded arm whose wrist passes close by the shoulder: there the least move itself is the jump (the circle
+        // of elbows turns over with the line; climbhands' gun hand drawn back past the shoulder from the ladder: the
+        // wrist 4.35 units, the least elbow 7.90). The elbow steps at most as far as the wrist did (or the free
+        // speed's step, or the gap's share over the catch-up time), kept on the upper arm's sphere about the shoulder,
+        // the forearm taking up the difference within forearmGive of its length (nearer the solved elbow where it
+        // would take more), for the frames it takes to catch up.
+        const glm::vec3& kw    = armEase.catchPrevWrist[side];
+        const glm::vec3  wasW  = fwd * kw.x + up * kw.y + across3 * kw.z;
+        const float      dt    = static_cast<float>(since);
+        const float      free  = za::clamp(vr_arm_free_speed.value, 0.5f, 20.f) * detail::metresToUnits() * dt;
+        const glm::vec3  e2    = elbow - shoulder;
+        const float      jump  = glm::distance(e2, was);
+        const float      wStep = glm::distance(wrist - shoulder, wasW);
+        const float      most  = za::max(za::max(wStep, free), jump * za::min(1.f, dt / time));
+        if (jump > most && a > 0.f && l > 0.f)
+        {
+            const auto onSphere = [&](const glm::vec3& at) { return safeNormalize(at, e2) * a; };
+            const auto foreOk   = [&](const glm::vec3& at)
+            { return za::abs(glm::distance(shoulder + at, wrist) - l) <= forearmGive * l; };
+            const glm::vec3 limited = onSphere(was + (e2 - was) * (most / jump));
+            glm::vec3       at      = limited;
+            if (!foreOk(at))
+            {
+                float lo = 0.f, hi = 1.f; // (the share of the way back to the solved elbow: 1 is it, always fine)
+                for (int i = 0; i < 8; i++)
+                {
+                    const float mid                                          = 0.5f * (lo + hi);
+                    (foreOk(onSphere(glm::mix(limited, e2, mid))) ? hi : lo) = mid;
+                }
+                at = onSphere(glm::mix(limited, e2, hi));
+            }
+            const glm::vec3 from = safeNormalize(e2, at), to = safeNormalize(at, e2);
+            const glm::vec3 axis = glm::cross(from, to);
+            if (glm::length(axis) > 1e-6f)
+            {
+                bend = glm::angleAxis(za::atan2(glm::length(axis), glm::dot(from, to)), glm::normalize(axis)) * bend;
+            }
+            if (vr_debug_arm.value == 5.f)
+            {
+                Con_Printf("catchup %d: step %.2f of %.2f (wrist %.2f), forearm %.2f of %.2f\n",
+                           side,
+                           glm::distance(at, was),
+                           jump,
+                           wStep,
+                           glm::distance(shoulder + at, wrist),
+                           l);
+            }
+            elbow = shoulder + at;
+            l     = glm::distance(elbow, wrist);
+        }
+    }
+    const glm::vec3 e        = elbow - shoulder;
+    const glm::vec3 w        = wrist - shoulder;
+    armEase.catchElbow[side] = glm::vec3{glm::dot(e, fwd), glm::dot(e, up), glm::dot(e, across3)};
+    armEase.catchWrist[side] = glm::vec3{glm::dot(w, fwd), glm::dot(w, up), glm::dot(w, across3)};
+    armEase.catchTime[side]  = now;
 }
 
 // (btnhand6) elbowSteps: each side's elbow and wrist from the shoulder (player-yaw-local) when last posed, that frame,
@@ -1970,6 +2110,28 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         pole                       = glm::mix(pole, way * glm::length(pole), ropeShare);
         flatElbow                  = za::max(flatElbow, ropeShare);
     }
+    // (ladderpose, his note 2026-12-07: "figure out where a human would keep their elbows IRL") A hand on a ladder's
+    // rung (climb::rungHeld; flat and VR, your own body): the elbow below the hand and a little outside it, by the
+    // rails, never across the body nor tucked back by the ribs (the folded arm's tuck, which let go in a frame as the
+    // hand passed the shoulder): the pole turned towards the world's down, out to the arm's side and a little back
+    // (ladderElbowOut, ladderElbowBack) by vr_arm_ladder_elbow as much as the hand is on it; the wrist's ease below
+    // swings it back by as little of that share. ROUND26 "ladderpose" has the climbers' pose this follows.
+    float ladderW = 0.f;
+    if (!posingOther())
+    {
+        glm::vec3 rungAxis{0.f}, rungAlong{0.f};
+        float     rungThick = 0.f, w = 0.f;
+        if (climb::rungHeld(side == 0 ? HAND_OFF : HAND_MAIN, rungAxis, rungAlong, rungThick, w))
+        {
+            ladderW = za::clamp(vr_arm_ladder_elbow.value, 0.f, 1.f) * w;
+        }
+    }
+    if (ladderW > 0.f)
+    {
+        const glm::vec3 way = safeNormalize(-UP + worldOut * ladderElbowOut - b.fwd * ladderElbowBack, -UP);
+        pole                = glm::mix(pole, way * glm::length(pole), ladderW);
+        flatElbow           = za::max(flatElbow, ladderW);
+    }
     // (mantleanim) A flat mantle's forearm laid on the ledge (climb::mantleElbow): the elbow towards its place there,
     // from the middle of the shoulder-to-wrist line; the wrist's ease below leaves it.
     if (glm::vec3 onLedge{0.f}; easeWrists && !posingOther())
@@ -2152,6 +2314,13 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         }
     }
 
+    // (ladderpose) An elbow that would jump round its arm in a frame catches up over a short time (catchUpElbow).
+    if (easeWrists)
+    {
+        const glm::vec3 facing = safeNormalize(b.fwd - UP * glm::dot(b.fwd, UP), cFwd);
+        catchUpElbow(side, u.pos, ikWrist, a, l, facing, UP, exact || vr_body_elbow_catchup.value == 0.f, elbow, bend);
+    }
+
     // Body tracking (vr_bodytrack_arm_fit): the elbow onto the tracked elbow itself (the swivel above took it only to
     // its side, on our arm's lengths from our shoulder): the upper arm and forearm take the lengths that put it there
     // (each within trackedBoneLong's shares of its own), the hand still on the controller. Last, over the guesses and
@@ -2228,7 +2397,7 @@ void solveArm(Body& b, int side, const HandPose& handPose)
             Con_Printf(
                 "armstep %d: elbow %.2f pole's %.2f wrist %.2f | tuck %.2f spread %.2f flat %.2f swivel %.1f out %.1f "
                 "across %.2f span %.1f of %.1f | sh %.1f %.1f %.1f pole %.2f %.2f %.2f ads %.2f rope %.2f mantle %.2f sight "
-                "%.2f\n",
+                "%.2f w %.1f %.1f %.1f ladder %.2f\n",
                 side,
                 step,
                 next ? glm::distance(e0, elbowWatch.poleElbow[side]) : 0.f,
@@ -2250,7 +2419,11 @@ void solveArm(Body& b, int side, const HandPose& handPose)
                 b.seenAds,
                 ropeShare,
                 mantleW,
-                flatsight::elbowPole(side == 0 ? HAND_OFF : HAND_MAIN, debugWay));
+                flatsight::elbowPole(side == 0 ? HAND_OFF : HAND_MAIN, debugWay),
+                w.x,
+                w.y,
+                w.z,
+                ladderW);
         }
         elbowWatch.elbow[side]     = e;
         elbowWatch.wrist[side]     = w;
