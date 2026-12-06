@@ -39,7 +39,6 @@ extern cvar_t vr_xr_eye_array;
 extern cvar_t vr_xr_eye_array_depth_fov;
 extern cvar_t vr_xr_foveation_bits_log;
 extern cvar_t vr_xr_log_timing;
-extern cvar_t vr_xr_tile_msaa;
 extern cvar_t vr_xr_test;
 extern cvar_t vr_xr_test_runtimes;
 extern cvar_t vr_xr_test_active;

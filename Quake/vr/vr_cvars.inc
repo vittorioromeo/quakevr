@@ -960,11 +960,6 @@ QVR_CVAR(vr_debug_alias_probe_at, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_lrz, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_hide_models, "", CVAR_NONE)   // alias models whose name holds any of these comma-separated parts are not drawn in the eyes (vr_render.cpp VR_AliasDebugHidden; questperf)
 QVR_CVAR(vr_gl_passes, "0", CVAR_NONE)            // 1: the next frame's draw framebuffer binds and alias batches listed in the console (vr_profile.cpp; back to 0 after)
-QVR_CVAR(vr_ui_in_scene, "0", CVAR_NONE) // audit T1.1 (review/perf_1207/audit_questgpu.md): 1: an eye drawn straight into its headset image with the image's own framebuffers (the Quest) gets its UI (lasers, HUD panel, menus, head text) drawn in the scene's framebuffer while its render pass is still on chip, before the depth is dropped, not in the image's colour-only framebuffer after it (a second render pass: the colours loaded back and stored again). The same picture (the UI neither tests nor writes depth either way)
-QVR_CVAR(vr_gpu_wait_prev, "1", CVAR_NONE) // audit T1.2: 1: Ironwail's GPU-side wait (glWaitSync) for the last frame's commands at a frame's start; 0: none (the frame resources' ring is guarded by the CPU's wait on each slot's own fence)
-QVR_CVAR(vr_gpu_cull_once, "0", CVAR_NONE) // audit T2.6, a probe: 1: two-pass stereo's second eye draws the world with the first eye's GPU cull (not culled again; what only the second eye sees past the first's frustum is missing): the cull compute's cost a frame
-QVR_CVAR(vr_gpu_mediump, "0", CVAR_NONE) // audit T1.5, an A/B: 1: as vr_gl_mediump 1 (the colours and light terms at medium precision under the ES profile), a cvar so a release build (the Quest's) can switch it
-QVR_CVAR(vr_xr_tile_msaa, "0", CVAR_NONE) // audit T2.7, a measure: 2/4: the Quest's eyes drawn straight into their images multisampled on chip (GL_OVR_multiview_multisampled_render_to_texture / GL_EXT_multisampled_render_to_texture), resolved as each tile is stored; read as the images' framebuffers are made (set it at launch)
 QVR_CVAR(vr_perf_record, "0", CVAR_NONE)
 // Tests of the choice without the real runtimes (docs/vr-port/TESTING.md, "OpenXR runtime choice"): vr_xr_test 1 reads
 // the installed runtimes (manifests, comma-separated), the active one and the running processes from these instead of

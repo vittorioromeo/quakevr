@@ -75,6 +75,8 @@
 #include "tunables/vr_tunables_misc_e.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
+#include "tunables/vr_tunables_misc_u.hpp"
+#include "tunables/vr_tunables_misc_x.hpp"
 #include "vr_upscale.hpp"
 #include "vr_water.hpp"
 #include "vr_window.hpp"
