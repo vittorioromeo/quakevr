@@ -14279,6 +14279,10 @@ QVR_CYCLE(vr_profile_gpu,
           {2.f, "One Frame in 2"},
           {4.f, "One Frame in 4"},
           {8.f, "One Frame in 8"})
+QVR_TOGGLE(vr_profile_glcalls,
+           "GL Call Times",
+           "Performance Profile: also times the GL calls by kind (draws, binds, uploads, uniforms, state) inside each "
+           "scope, printed as GLT lines with each report: what the driver costs beside our own code.")
 QVR_SLIDER(vr_profile_interval,
            "Report Interval",
            0.f,

@@ -60,6 +60,27 @@ extern "C"
     vr_profcounts_t vr_profcounts;
     int             vr_gl_markers_on = 0;
     extern qboolean glmarkers; // gl_vidsdl.c: -glmarkers, -gldebug
+    int       vr_glct_on = 0;  // seat-shared: the GL context's timing flag (qeyeprof, vr_profile_glcalls; vr_profile.h)
+    long long vr_glct_t0 = 0;  // seat-shared: the GL context's (one GL call at a time)
+    vr_glct_t vr_glct;         // seat-shared: the GL context's totals
+}
+
+#if !defined(__aarch64__)
+extern "C" long long VR_GLCTNow()
+{
+    return za::Clock::nowNanoseconds();
+}
+#endif
+
+extern "C" double VR_GLCTHz()
+{
+#if defined(__aarch64__)
+    long long f;
+    __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(f));
+    return f > 0 ? static_cast<double>(f) : 1e9;
+#else
+    return 1e9;
+#endif
 }
 
 namespace
@@ -198,6 +219,8 @@ struct Node
     za::I64 frameNs{0};
     int     frameCalls{0};
     int     frameDraws{0}; // the draw calls made inside it (vr_profcounts.drawcalls), its children's included
+    za::I64 frameGl[VR_GLCT_KINDS]{}; // qeyeprof (vr_profile_glcalls): ticks inside GL calls, by kind, children's in
+    za::I64 frameGlCalls[VR_GLCT_KINDS]{}; // and the calls
     bool    cpuTouched{false};
     double  gpuFrameMs{0.0};
     bool    gpuTouched{false};
@@ -210,6 +233,8 @@ struct Node
     double  gpuSum{0.0};
     double  gpuMax{0.0};
     bool    gpu{false};
+    za::I64 glTicks[VR_GLCT_KINDS]{}; // qeyeprof: this interval's (kept frames only)
+    za::I64 glCalls[VR_GLCT_KINDS]{};
 };
 
 za::Vector<Node> nodes; // [0]: the frame
@@ -218,12 +243,30 @@ za::Vector<int>  gpuTouched;
 
 struct Open
 {
-    int     node;
-    za::I64 start;
-    int     gpuRec; // -1: CPU only
-    int     draws0; // vr_profcounts.drawcalls at its start
+    int       node;
+    za::I64   start;
+    int       gpuRec; // -1: CPU only
+    int       draws0; // vr_profcounts.drawcalls at its start
+    bool      gl;     // qeyeprof: vr_glct at its start in glAt (vr_glct_on)
+    vr_glct_t glAt;
 };
 za::Vector<Open> stack;
+
+// qeyeprof (vr_profile_glcalls): vr_glct at this frame's start (the root's), the interval's frames timed so, and the
+// cost of the timer's pair (measured at each report: an empty wrapped call's ticks).
+vr_glct_t glFrameAt;                // seat-shared: the profiler's frame (one for all seats)
+bool      glFrameOn        = false; // seat-shared: as glFrameAt
+int       intervalGlFrames = 0;     // seat-shared: as glFrameAt
+
+// Adds what vr_glct gained since `at` to a node's frame (by kind).
+void glFold(za::I64* ticks, za::I64* calls, const vr_glct_t& at)
+{
+    for (int k = 0; k < VR_GLCT_KINDS; k++)
+    {
+        ticks[k] += vr_glct.ticks[k] - at.ticks[k];
+        calls[k] += vr_glct.calls[k] - at.calls[k];
+    }
+}
 
 struct GpuRec
 {
@@ -638,8 +681,11 @@ void resetInterval(za::I64 now)
         n.cpuSum = n.cpuMax = n.gpuSum = n.gpuMax = 0.0;
         n.calls                                   = 0;
         n.draws                                   = 0;
+        za::fill(n.glTicks, n.glTicks + VR_GLCT_KINDS, za::I64{0});
+        za::fill(n.glCalls, n.glCalls + VR_GLCT_KINDS, za::I64{0});
     }
-    intervalStart  = now;
+    intervalGlFrames = 0;
+    intervalStart    = now;
     intervalFrames = intervalGpuFrames = intervalHitches = intervalStalls = 0;
     periodSum = periodMax = 0.0;
 }
@@ -691,10 +737,17 @@ void foldCpu(bool keep)
             n.cpuMax = za::max(n.cpuMax, ms);
             n.calls += n.frameCalls;
             n.draws += n.frameDraws;
+            for (int k = 0; k < VR_GLCT_KINDS; k++)
+            {
+                n.glTicks[k] += n.frameGl[k];
+                n.glCalls[k] += n.frameGlCalls[k];
+            }
         }
         n.frameNs    = 0;
         n.frameCalls = 0;
         n.frameDraws = 0;
+        za::fill(n.frameGl, n.frameGl + VR_GLCT_KINDS, za::I64{0});
+        za::fill(n.frameGlCalls, n.frameGlCalls + VR_GLCT_KINDS, za::I64{0});
         n.cpuTouched = false;
     }
     cpuTouched.clear();
@@ -1064,6 +1117,73 @@ void printTree()
     }
 }
 
+// qeyeprof (vr_profile_glcalls): each scope's time inside GL calls by kind, ms a frame (the timer's own cost per call
+// taken off), beside its CPU time; then the frame's calls by kind. Only the frames timed so (intervalGlFrames).
+void printGl()
+{
+    if (intervalGlFrames == 0)
+    {
+        return;
+    }
+    // The timer pair's own ticks (an empty wrapped section), measured now: a wrapped call's ticks hold it once.
+    constexpr int pairs = 2000;
+    za::I64       empty = 0;
+    for (int i = 0; i < pairs; i++)
+    {
+        const long long t0 = VR_GLCTNow();
+        empty += VR_GLCTNow() - t0;
+    }
+    const double hz     = VR_GLCTHz();
+    const double pairT  = static_cast<double>(empty) / pairs;
+    const double frames = static_cast<double>(intervalGlFrames);
+    const char* kinds[] = {"draw", "texbind", "texup", "bufbind", "bufup", "program", "uniform", "vertex", "state", "fb", "sync"};
+    static_assert(sizeof(kinds) / sizeof(kinds[0]) == VR_GLCT_KINDS, "a name per kind");
+    auto ms = [&](za::I64 ticks, za::I64 calls)
+    { return za::max(0.0, (static_cast<double>(ticks) - pairT * static_cast<double>(calls)) * 1000.0 / hz / frames); };
+    Con_Printf("vr_profile_glcalls: %d frames, timer %.0f Hz, pair %.1f ticks (%.0f ns) taken off each call\n",
+               intervalGlFrames,
+               hz,
+               pairT,
+               pairT * 1e9 / hz);
+    za::String head;
+    for (const char* k : kinds)
+    {
+        qvr::strings::appendf(head, " %7s", k);
+    }
+    Con_Printf("GLT %-40s %6s %6s %6s%s\n", "scope (ms/frame)", "cpu", "gl", "own", head.cStr());
+    za::Vector<int> todo{0};
+    while (!todo.empty())
+    {
+        const int i = todo.back();
+        todo.popBack();
+        const Node& n = nodes[i];
+        for (za::SizeT k = n.children.size(); k-- > 0;)
+        {
+            todo.pushBack(n.children[k]);
+        }
+        const double cpu = n.cpuSum / za::max(intervalFrames, 1);
+        double       gl  = 0.0;
+        za::String   row;
+        for (int k = 0; k < VR_GLCT_KINDS; k++)
+        {
+            const double m = ms(n.glTicks[k], n.glCalls[k]);
+            gl += m;
+            qvr::strings::appendf(row, " %7.3f", m);
+        }
+        if (i != 0 && cpu < 0.02 && gl < 0.005)
+        {
+            continue;
+        }
+        Con_Printf("GLT %-40s %6.2f %6.3f %6.2f%s\n", path(i).cStr(), cpu, gl, za::max(0.0, cpu - gl), row.cStr());
+    }
+    za::String calls;
+    for (int k = 0; k < VR_GLCT_KINDS; k++)
+    {
+        qvr::strings::appendf(calls, " %7.0f", static_cast<double>(nodes[0].glCalls[k]) / frames);
+    }
+    Con_Printf("GLT %-40s %6s %6s %6s%s\n", "calls a frame", "", "", "", calls.cStr());
+}
+
 void report(za::I64 now, bool full)
 {
     if (intervalFrames == 0)
@@ -1097,6 +1217,7 @@ void report(za::I64 now, bool full)
     if (full)
     {
         printTree();
+        printGl();
         if (intervalHitches || intervalStalls)
         {
             Con_Printf("%d hitches (frames over %.0f ms, left out), %d GPU read stalls\n",
@@ -1193,7 +1314,11 @@ void begin(const char* name, bool gpu)
         return;
     }
     const int parent = stack.empty() ? 0 : stack.back().node;
-    Open      o{child(parent, name), za::Clock::nowNanoseconds(), -1, vr_profcounts.drawcalls};
+    Open      o{child(parent, name), za::Clock::nowNanoseconds(), -1, vr_profcounts.drawcalls, vr_glct_on != 0, {}};
+    if (o.gl)
+    {
+        o.glAt = vr_glct;
+    }
     if (gpu && gpuOk)
     {
         GpuSlot& s         = slots[slotIndex];
@@ -1230,6 +1355,10 @@ void endScope()
     n.frameNs += ns;
     ++n.frameCalls;
     n.frameDraws += vr_profcounts.drawcalls - o.draws0;
+    if (o.gl)
+    {
+        glFold(n.frameGl, n.frameGlCalls, o.glAt);
+    }
     // Its own time to its system; its parent's (whose time holds it) less.
     const Node& p = nodes[n.parent];
     if (n.system != p.system || n.view != p.view)
@@ -1476,7 +1605,11 @@ extern "C" void VR_ProfileFrame()
         const za::I64 hostNs = (frameEnded ? frameEnd : now) - frameStart;
         root.frameNs         = hostNs;
         root.frameCalls      = 1;
-        root.cpuTouched      = true;
+        if (glFrameOn)
+        {
+            glFold(root.frameGl, root.frameGlCalls, glFrameAt);
+        }
+        root.cpuTouched = true;
         cpuTouched.pushBack(0);
         const double period  = static_cast<double>(now - frameStart) / 1e6;
         const bool   hitch   = period > hitchMs();
@@ -1494,6 +1627,7 @@ extern "C" void VR_ProfileFrame()
         else
         {
             ++intervalFrames;
+            intervalGlFrames += glFrameOn ? 1 : 0;
             periodSum += period;
             periodMax = za::max(periodMax, period);
         }
@@ -1567,6 +1701,9 @@ extern "C" void VR_ProfileFrame()
     vr_profile_on     = want ? 1 : 0;
     vr_profile_fine   = want && vr_profile_detail.value >= 2.f ? 1 : 0;
     vr_profile_render = !want ? 0 : vr_profile_detail.value >= 4.f ? 2 : vr_profile_detail.value >= 3.f ? 1 : 0;
+    vr_glct_on        = want && vr_profile_glcalls.value != 0.f ? 1 : 0; // qeyeprof
+    glFrameOn         = vr_glct_on != 0;
+    glFrameAt         = vr_glct;
     // The GPU's times on one frame in vr_profile_gpu: each timer query stalls the GPU's pipeline a little (about 0.12
     // ms of the mock's eyes a frame for all the scopes' queries), so by default one frame in 4 is timed, and averaged.
     const int gpuEvery = static_cast<int>(vr_profile_gpu.value);

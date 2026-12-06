@@ -41,6 +41,7 @@ extern cvar_t vr_profile_interval;
 extern cvar_t vr_profile_overlay;
 extern cvar_t vr_profile_gpu;
 extern cvar_t vr_profile_detail;
+extern cvar_t vr_profile_glcalls;
 extern cvar_t vr_profile_csv;
 extern cvar_t vr_profile_slow_ms;
 extern cvar_t vr_profile_hitch;

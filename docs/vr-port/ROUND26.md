@@ -29856,6 +29856,22 @@ same. A correct miss: a cache from another release's data.
 - Not done: the workers' Quest data syncs could push a matching shipped cache (make_shipped_cache.py --git-root) along
   with the data, so his headset's hub isn't cold after every sync (kit side).
 
+## qeyeprof: GL call times by kind in the profiler; the Quest's per-eye split (branch agent/qeyeprof, 2026-12-06)
+
+- `vr_profile_glcalls` (default 0; Debug > Profiling "GL Call Times"): with the profiler collecting, the main thread's
+  GL calls are timed by kind (draw, texbind, texup, bufbind, bufup, program, uniform, vertex, state, fb, sync) inside
+  every profiler scope; `vr_profile_dump` adds `GLT` lines (scope path, cpu, gl, own, ms a frame per kind) and the calls
+  a frame by kind. glquake.h wraps ~70 entry points in `VR_GLCT(kind, call)` (off: a load and a branch a call); the
+  totals live in `vr_glct` (vr_profile.h), the timer is the ARM generic counter on arm64 (19.2 MHz on the Quest), ns
+  elsewhere; the timer pair's own ticks are measured at each report and taken off per call. Calls not wrapped count as
+  the scope's own time.
+- Quest 3 (3 launches, hub / fight48 / e1m1 / ad_sepulcher, detail 4): time inside GL is 1.7-3.7 ms a frame (25-35% of
+  the 3D part), ~60% of it in glDraw* (~6-7 us a draw); the eyes' own code 2.7-10 ms. The first eye 2.5-9.5 ms (it
+  carries the once-a-frame work), the second 1.2-3.3. fight48's permanent-decal page table (uploadTable's
+  glBufferSubData into the in-flight SSBO) cost 3.6 ms avg / 19 ms max in one block. Full tables, the verdict on
+  Gemini's per-eye prep claim and the ranked proposals: kit review/perf_1207/qeyeprof.md.
+- Tests: permdecal_test, selfchecks_test, stereo_single_es_test 16/0, vr_menu_path_check 0 missing; PC smoke with
+  glcalls on (hub, GLT lines).
 ## dlcoalesce: the dynamic lightmap's uploads joined into fewer calls: no gain on the Quest, off (branch agent/dlcoalesce, 2026-12-06)
 
 Gemini's "coalesce dynamic-lightmap uploads" (his OK 2026-12-06), from audit_questgpu T1.5's reading that the Quest's

@@ -1067,6 +1067,7 @@ za::Vector<Item> pageDebugProfiling()
                   "vr_debug_window show)."),
         row(opt::vr_debug_frame_stall_ms),
         row(opt::vr_profile_detail),
+        row(opt::vr_profile_glcalls),
         row(opt::vr_profile_gpu),
         row(opt::vr_profile_interval),
         row(opt::vr_dynres_test_load),
