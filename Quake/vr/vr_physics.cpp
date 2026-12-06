@@ -425,6 +425,65 @@ struct TouchProvider
     return box3d::isRagdoll(NUM_FOR_EDICT(target));
 }
 
+[[nodiscard]] grab::Candidate touchQuery(edict_t* target, edict_t* player, int which);
+[[nodiscard]] bool            handsReach(edict_t* ent, edict_t* target);
+
+// How many times a corpse's limb under a hand yielded to the gun in its dead hand (corpseYields: the tests' reading).
+int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all its players
+
+// corpsegrip (his answer 2026-12-07: "Prefer the gun when both are under the hand, but don't make it too lenient"): a
+// gun a dead monster still holds (QC VR_AG_DeathGunGrab) under hand `which` that its own touch takes this frame,
+// nullptr none. Exactly the gun's own test (touchQuery: the fist on its drawn shape with its usual slack, or resting on
+// the hand), so no gun is taken from farther than without a corpse under it. Only a dead hand's gun: a loose one
+// (thrown_weapon) lying on or against a corpse keeps the edict order (its own touch may refuse what touchQuery
+// accepts: ROUND26 corpsegrip2). (A living armed ragdoll's weapon is ragdollgrab's own arbitration: armedWeaponOver.)
+
+[[nodiscard]] edict_t* gunUnderHand(edict_t* corpse, edict_t* player, int which)
+{
+    constexpr int   most = 64;
+    edict_t*        list[most];
+    int             found = 0;
+    const glm::vec3 hand  = fieldVec(player, handPosField(which));
+    const glm::vec3 reach{handHalfSize + easyHandTouchBonus + weaponDrawnReach};
+    const float     lo[3] = {hand.x - reach.x, hand.y - reach.y, hand.z - reach.z};
+    const float     hi[3] = {hand.x + reach.x, hand.y + reach.y, hand.z + reach.z};
+    SV_AreaEdictsUnordered(lo, hi, list, &found, most);
+    edict_t* best     = nullptr;
+    float    bestDist = 0.f;
+    for (int i = 0; i < found; i++)
+    {
+        edict_t* w = list[i];
+        if (w == corpse || w->free || solidOf(w) == SOLID_NOT || !fieldFunc(w, f().handtouch))
+        {
+            continue;
+        }
+        const bool deadOwners = armedWeapon(w) && w->v.owner && PROG_TO_EDICT(w->v.owner)->v.health <= 0.f;
+        if (!deadOwners)
+        {
+            continue;
+        }
+        if (!handsReach(player, w))
+        {
+            continue; // (not in the hand's touches this frame: its touch would not run)
+        }
+        const grab::Candidate c = touchQuery(w, player, which);
+        if (c && (!best || c.distance < bestDist))
+        {
+            best     = w;
+            bestDist = c.distance;
+        }
+    }
+    if (best && vr_debug_ragdoll.value)
+    {
+        Con_Printf("ragdoll: %d hand %d on a gun (%d, %.1f units from its handle): the gun's grab, not a limb\n",
+                   NUM_FOR_EDICT(corpse),
+                   which == HAND_OFF ? 0 : 1,
+                   NUM_FOR_EDICT(best),
+                   glm::distance(hand, vec(best->v.origin)));
+    }
+    return best;
+}
+
 [[nodiscard]] TouchAnswer onRagdoll(edict_t* target, edict_t* player, int which, grab::Candidate&)
 {
     // blades4: a grip on a blade stuck in it (or in anything near) is the blade's (QC VR_Embed_Grip: held stuck where
@@ -436,7 +495,15 @@ struct TouchProvider
     {
         return TouchAnswer::No;
     }
-    return answer(box3d::ragdollReach(NUM_FOR_EDICT(target), fieldVec(player, handPosField(which))));
+    const bool on = box3d::ragdollReach(NUM_FOR_EDICT(target), fieldVec(player, handPosField(which)));
+    // corpsegrip: the gun in its dead hand under the hand too is the gun's: the touches go in edict order, the corpse's
+    // first, and its limb filled the hand before the gun's own touch was asked.
+    if (on && gripStarted(player, h) && gunUnderHand(target, player, which))
+    {
+        corpseYieldCount++;
+        return TouchAnswer::No;
+    }
+    return answer(on);
 }
 
 // A prop (a force-grabbable thing), or a carried thing by the fist on its drawn surface (held::grabTouch: a player's
@@ -2081,5 +2148,10 @@ edict_t* armedWeaponOver(edict_t* body, edict_t* player, int hand, int part)
     }
     Temp_FreeToMark(mark);
     return onWeapon ? onWeapon : onLimb;
+}
+
+int corpseYields()
+{
+    return corpseYieldCount;
 }
 } // namespace qvr::physics

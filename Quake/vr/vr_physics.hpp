@@ -130,4 +130,8 @@ void swimStrokes(edict_t* ent, float forwardmove, float sidemove, float upmove);
 // error jumped out of PlayerPostThink before VR_AfterPlayerPostThink. Whether one was set.
 bool onHostError();
 
+// corpsegrip: how many times a corpse's limb under a closing hand gave way to the gun its dead hand still holds (the
+// gun's own touch took it); a loose gun on a corpse never counts (the touches' edict order decides). The tests' reading.
+[[nodiscard]] int corpseYields();
+
 } // namespace qvr::physics
