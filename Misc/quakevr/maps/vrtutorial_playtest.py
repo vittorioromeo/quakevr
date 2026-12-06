@@ -471,6 +471,21 @@ def g8_fight():
     # three tries (the dropped gun may lie against the body or the corpse; a try after a good one only drops and
     # takes it again: its hand_to finds it lying at the hand)
     take_lying_weapon("main")
+    # (--god --seed 1, the whole run, since 12-06: the gun lay against the corpse and the grip took a limb of it, the
+    # door stayed shut and every later gate failed. A second try: what the hand holds (the limb, or the gun if the first
+    # try took it) lifted and swung 40 units aside, let go of, and the gun taken again where it lies: testclean, ROUND26)
+    for _ in range(3):
+        c("vr_mock_hand_to main by 0 0 6")
+        w(4)
+    for _ in range(4):
+        c("vr_mock_hand_to main by 0 -10 0")
+        w(4)
+    w(10)
+    let_go("main")
+    w(30)
+    c("vr_mock_hand main 0.2 1.0 -0.3 0 0 0")
+    w(5)
+    take_lying_weapon("main")
     c("vr_status")
     walk(5100, 672, 8, 200)
     c("vr_mock_turn_to 180", "vr_debug_wallbuttons 1")
