@@ -620,8 +620,8 @@ int readTexImageSame(GLenum target, GLint level, GLenum format, GLenum type, con
     if (w <= 0 || h <= 0 || d <= 0)
     {
         // A level with no storage (the bodies' glow textures before their first use): nothing to read. The PC's driver
-        // says GL_NONE for its type and it was skipped above; the Quest's Adreno gives a type, so it failed as "not read"
-        // (questprof).
+        // says GL_NONE for its type and it was skipped above; the Quest's Adreno gives a type, so it failed as "not
+        // read" (questprof).
         return -1;
     }
     const za::SizeT bytes = static_cast<za::SizeT>(w) * h * d * 4 * (type == GL_FLOAT ? 4 : 1) + 16; // (the most it needs)
