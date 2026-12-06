@@ -20,10 +20,13 @@ def main():
         if len(w) >= 5 and w[0] == 'legshot':
             lines.append((int(w[1]), w[2], int(w[3]), ' '.join(w[4:])))
     # (the shots folder, or a run's game folders' parent: every <game>/quakevr/screenshots under it, newest last)
-    found = []
+    # (a run's game folders can share one screenshots folder: each file once, by its name)
+    byName = {}
     for root, _dirs, names in os.walk(shots):
-        found += [os.path.join(root, f) for f in names if f.lower().endswith('.png') and 'screenshots' in root]
-    found.sort(key=os.path.getmtime)
+        for f in names:
+            if f.lower().endswith('.png') and 'screenshots' in root:
+                byName.setdefault(f, os.path.join(root, f))
+    found = sorted(byName.values(), key=lambda p: (os.path.getmtime(p), os.path.basename(p)))
     files = found[-len(lines):] if lines else []
     if len(files) != len(lines):
         print('legs_shots: %d shots for %d lines' % (len(files), len(lines)))

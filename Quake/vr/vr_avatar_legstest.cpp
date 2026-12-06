@@ -235,6 +235,21 @@ struct LegsTest
 };
 LegsTest lt; // seat-shared: a test's own (one at a time, the local body)
 
+} // namespace
+
+// (legs3) vr_body_legs_cam's subject: the local body as last posed.
+struct LegsCam
+{
+    glm::vec3 pelvis{0.f};
+    glm::vec3 fwd{1.f, 0.f, 0.f};
+    float     floor{0.f};
+    bool      valid{false};
+};
+LegsCam legsCam; // seat-shared: the local body's (one camera)
+
+namespace
+{
+
 void ltCheck(bool ok, const char* fmt, ...)
 {
     char    line[320];
@@ -991,6 +1006,10 @@ void legsTestFrame(const Body& b, const hands::State&)
     if (!posingOther())
     {
         frame(b);
+        legsCam.pelvis = b.bones[Pelvis].pos;
+        legsCam.fwd    = b.fwd;
+        legsCam.floor  = b.footFloorZ;
+        legsCam.valid  = true;
     }
 }
 
@@ -1012,15 +1031,19 @@ extern "C" void VR_LegsCamView(float* vieworg, float* viewangles)
     {
         return;
     }
-    constexpr float dist = 80.f;
-    const float*    o    = cl_entities[cl.viewentity].origin;
-    const float     yaw  = glm::radians(cl.viewangles[YAW]);
-    const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
+    const avatar::detail::LegsCam& lc = avatar::detail::legsCam;
+    if (!lc.valid)
+    {
+        return;
+    }
+    constexpr float dist = 60.f;
+    const glm::vec3 fwd  = glm::normalize(glm::vec3{lc.fwd.x, lc.fwd.y, 0.f} + glm::vec3{1e-4f, 0.f, 0.f});
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
-    const glm::vec3 out   = mode == 1 ? -left : mode == 2 ? fwd : mode == 3 ? left : -fwd;
-    const glm::vec3 focus = {o[0], o[1], o[2] - 2.f}; // (the box's origin 24 over its floor: the hips about)
-    const glm::vec3 at    = focus + out * dist + glm::vec3{0.f, 0.f, 8.f};
-    const glm::vec3 look  = focus - at;
+    const glm::vec3 out = mode == 1 ? -left : mode == 2 ? fwd : mode == 3 ? left : -fwd;
+    // (the legs and the hips: a little below the pelvis, as posed the frame before)
+    const glm::vec3 focus{lc.pelvis.x, lc.pelvis.y, glm::mix(lc.floor, lc.pelvis.z, 0.75f)};
+    const glm::vec3 at   = focus + out * dist + glm::vec3{0.f, 0.f, 6.f};
+    const glm::vec3 look = focus - at;
     for (int i = 0; i < 3; i++)
     {
         vieworg[i] = at[i];
