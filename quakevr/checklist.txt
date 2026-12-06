@@ -29,6 +29,7 @@ VR: Grip a hand about 5 cm beside a loose or dead grunt's gun (its barrel, its e
 VR: on the Quest, after Setup's Quest step, the first hub load takes about 10 s, not 2 minutes, and the console shows no 'the shipped cache's ... missed' line {tags:quest,vr,installer} {test:hubcold}
 VR (Quest): Graphics preset 'Quest 3 (90 Hz)': the headset switches to 90 Hz (Debug > Performance shows 90); then 'Quest 3 (72 Hz)' takes it back to 72. {tags:quest,vr,settings} {test:hub_start}
 Quest: start E1M1: the level loads slightly faster (texture uploads) and looks as before (sky, skins, HUD numbers) {tags:quest,vr} {test:e1m1_fresh}
+VR: Quest: big fights with lots of blood no longer hitch (permanent decals) {tags:quest,vr} {test:quest_gibfight}
 [1. Flat-screen: Installer and start-up]
 ## Setup options and updates
 Flat-screen: in QuakeVR-Setup's Options page, tick "NVIDIA DLSS (downloads from NVIDIA)" (unticked at first; NVIDIA's terms and their link shown with it) and install: the Done page says DLSS was downloaded, nvngx_dlss.dll is next to ironwail.exe, and Upscaling DLSS works in flat-screen play without any file copied by hand. Without that file next to the exe, the DLSS Mode row's reason tells you to run Setup again and tick NVIDIA DLSS, and Setup's Update screen offers "Add NVIDIA DLSS". {tags:installer,flatscreen} {test:hub_start}
