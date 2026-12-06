@@ -363,6 +363,8 @@ void clientReset()
     st.flatCount[0] = st.flatCount[1] = -1;
     st.time                           = -1.0;
     st.stats                          = Stats{};
+    st.moverPos.clear(); // (gemrev2: the last map's movers; an edict slot used again is no line from there)
+    st.moverFrame.clear();
 }
 // seat-shared: a registration, not state.
 mem::Reset cutClientStateReset{"grasscut", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
