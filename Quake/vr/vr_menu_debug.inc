@@ -1330,6 +1330,12 @@ za::Vector<Item> pageDebugProfiling()
                   "mix: the same samples) instead of making the frame wait for the mix (4-11 ms on the Quest in a gore "
                   "burst: the gore's sounds and the gadget's chime came just after the mix began). Off: every start "
                   "waits, as before. Sound Mix Stats counts those queued."),
+        slider("New Spatial Voices a Paint", vr_snd_voice_starts, 0.f, 64.f, 1.f, "%.0f")
+            .help("vr_snd_voice_starts: at most this many new spatial voices start in one paint (a frame's mix); a burst "
+                  "over it (a crowd waking) starts over the next paints, none held more than two. 0: all at once."),
+        command("Spatial Voice Start Stats", "vr_snd_voice_starts_stats reset")
+            .help("vr_snd_voice_starts_stats: since the last press, the new voices started and held back, the longest "
+                  "held, and the spatial mix's paints: their time, the worst one's voices, a voice's cost."),
         command("Sound Mix Stats", "snd_mixstats reset")
             .help("snd_mixstats: the pool's mixes since the last press (their time, the main thread's waits for them and "
                   "where), the underruns (the device past what was painted: a glitch) and the least mix-ahead left."),
