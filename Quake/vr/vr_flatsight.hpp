@@ -190,6 +190,20 @@ void keepRecoil(glm::vec3& pos, glm::vec3& angles);
 // along the gun and stays on it rather than letting go. 0 elsewhere.
 [[nodiscard]] float lookSlide(int h);
 
+// (wallpull) A hand pulled back from a wall towards its shoulder bends round it, out and down, instead of passing
+// through it (the elbow can't follow a wrist passing by the shoulder without a jump): shoulderKeep, how far off the
+// shoulder it stays (vr_flat_wall_shoulder_keep of the arm's reach; 0: off); bendWay, the bend's way (unit, square to the
+// unit `way` back; zero if none) for the arm whose shoulder is `shoulder`; shoulderBend, how far along it the hand pulled
+// from `from` to `at` goes. flatsight's push back (a held weapon) and flatplay's handOffWall (an empty hand) use them.
+[[nodiscard]] float     shoulderKeep();
+[[nodiscard]] glm::vec3 bendWay(const glm::vec3& way, const glm::vec3& head, const glm::vec3& shoulder);
+[[nodiscard]] float     shoulderBend(const glm::vec3& from,
+                                     const glm::vec3& at,
+                                     const glm::vec3& shoulder,
+                                     const glm::vec3& way,
+                                     const glm::vec3& out,
+                                     float            keep);
+
 // The elbow's pole for the free arm `h` on the hotspot, looking up: `way` (world, unit) down under the gun and out at
 // its own side, and the share of the arm's own pole it takes (vr_flat_up_elbow, by how far up he looks; 0: none).
 // avatar::solveArm reads it, so that arm clears the eye instead of bending its elbow up in front of it. 0 for any other

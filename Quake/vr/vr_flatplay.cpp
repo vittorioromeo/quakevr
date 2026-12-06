@@ -6057,7 +6057,17 @@ void handOffWall(hands::State& s, int h, const glm::vec3& root, float dt)
     {
         fs().wallBack[h] += (need - fs().wallBack[h]) * ease(handBackOut, dt);
     }
+    const glm::vec3 from = s.pos[h];
     s.pos[h] += way * (za::min(fs().wallBack[h], len) / len);
+    // (wallpull) Round its shoulder, out and down, not onto it: flatsight::shoulderBend (vrtutorial's ladder top: both
+    // hands went to 3.2 units off their shoulders, the elbows 5 units in a frame).
+    const float keep = flatsight::shoulderKeep();
+    if (keep > 0.f && fs().wallBack[h] > 0.f)
+    {
+        const glm::vec3 wayN = way / len;
+        const glm::vec3 out  = flatsight::bendWay(wayN, s.head, root);
+        s.pos[h] += out * flatsight::shoulderBend(from, s.pos[h], root, wayN, out, keep);
+    }
     // The tests' probe (vr_flatplay_debug 2): how deep the pose had the hand (its margin in), how far back it went, and
     // how deep its point is now (0: clear of the surface; its margin not counted), each frame it met a wall.
     if (vr_flatplay_debug.value >= 2 && dt > 0.f && (fs().wallDepth[h] > 0.f || fs().wallBack[h] > 0.f))

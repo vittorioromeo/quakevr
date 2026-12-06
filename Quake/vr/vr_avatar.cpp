@@ -61,6 +61,7 @@
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_embed.hpp"
+#include "tunables/vr_tunables_body.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
@@ -3066,6 +3067,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             traceLean(b, s);
             captureLieProbe(b, s);
             gaitTestFrame(b, s);
+            legsTestFrame(b, s);
             leanTestFrame(b, s);
         }
     }
@@ -3339,7 +3341,7 @@ GaitNow ownGait()
 {
     // (outside poseOther the globals are your own body's motion: swapMotion puts them back)
     GaitNow g;
-    g.phase      = gait.phase;
+    g.phase      = trunkPhase(); // (legs2: the arms swing on the legs' own timing)
     g.walk       = gait.amount * (1.f - za::max(bodyPitch.lying, bodyPitch.sliding)) * (1.f - water.swim) *
                    (1.f - za::clamp(climbing.weight, 0.f, 1.f));
     g.run        = gait.run;

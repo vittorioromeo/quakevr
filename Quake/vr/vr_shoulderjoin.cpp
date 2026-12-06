@@ -24,6 +24,7 @@
 #include "strl_fn.h"
 #include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
+#include "tunables/vr_tunables_body.hpp"
 #include "vr_mem.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
