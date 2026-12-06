@@ -1859,14 +1859,18 @@ void growChunksInPieces(const qmodel_t*                     model,
         const ChunkRect r = rectOf(keys[c]);
         for (const za::U32 fi : it->second)
         {
-            int lo = 0, hi = 0, cols = 0;
-            if (!faceRows(model, grassIndex.faces[fi], r, lo, hi, cols) || hi - lo <= PIECE_ROWS)
+            int        lo = 0, hi = 0, cols = 0;
+            const bool grows = faceRows(model, grassIndex.faces[fi], r, lo, hi, cols);
+            if (grows && hi > lo) // (a small face's work counted too: many of them split as well, gemrev4 4.4)
+            {
+                work += static_cast<za::U64>(hi - lo) * static_cast<za::U64>(za::max(cols, 1)) *
+                        (grassIndex.faces[fi].kind == SurfaceKind::Grout ? 1u : 100u);
+            }
+            if (!grows || hi - lo <= PIECE_ROWS)
             {
                 pieces.pushBack(GrowPiece{static_cast<za::U32>(c), fi, RowSpan{}}); // (whole: also a face growing none)
                 continue;
             }
-            work += static_cast<za::U64>(hi - lo) * static_cast<za::U64>(za::max(cols, 1)) *
-                    (grassIndex.faces[fi].kind == SurfaceKind::Grout ? 1u : 100u);
             for (int from = lo; from < hi; from += PIECE_ROWS)
             {
                 const int to = from + PIECE_ROWS >= hi ? INT_MAX : from + PIECE_ROWS;

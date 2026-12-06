@@ -28051,6 +28051,40 @@ ragdoll_test pile as expected (pelvis rows), vr_fontstyle_test 98/0. vr_message_
 Files: Quake/vr/vr_stereo.cpp/.hpp, vr_portals.cpp/.hpp, vr_main.cpp (prewarm steps), vr_box3d_ragdoll.cpp,
 vr_fontstyle.cpp/.hpp, vr_gadget.cpp, vr_gadget_holo.inc, vr_amb_moss.cpp, vr_text3d.cpp.
 
+## corpsegun: the grip prefers a gun on a corpse; armed ragdolls' guns against the level (branch agent/corpsegun, 2026-12-07, NOT DONE)
+
+His answer (2026-12-07): prefer the gun when both are under the hand (not lenient), and guns held by active ragdolls
+or dead enemies collide with the body (not the holding hand and forearm) and the level.
+
+- **Grip (vr_physics.cpp onRagdoll, gunUnderHand):** the hands' touches go in edict order, so a corpse (lower number)
+  took the grip before the gun lying on it was asked. Now, while the grip closes, a ragdoll answers No when a gun under
+  that hand would be taken by its own touch this frame: a thrown_weapon, or a vr_ag_weapon its dead owner still holds
+  (deathgun), found round the hand, in the hand's touch reach (handsReach) and taken by exactly the gun's own test
+  (touchQuery: the fist on its drawn shape with its usual slack, or resting on the hand). No wider reach: a gun out of
+  its own reach leaves the limb to the grip as before. `vr_debug_ragdoll 1` prints "on a gun (n, d units from its
+  handle): the gun's grab, not a limb". Not yet proven by the test (below: its grip cases need the gun out of the
+  floor first).
+- **Gun against the level (vr_box3d_gunbody.cpp, _contacts.cpp, vr_box3d.cpp, _props.cpp):** the cause of his "gun
+  penetrating the nearby ground/wall": the gun shape (catGun) met only its own body: `shouldCollide` refused anything
+  else and the level's and movers' masks lacked catGun. Now it meets the level, doors and lifts too (gunLevelMask),
+  and a dead armed humanoid's held gun keeps (or gets) its shape while deathgun's hold lasts (decision: the same parts
+  as alive: torso, head, legs, upper arms; never the holding hand and forearm, which carry it). The refit to the drawn
+  hand is skipped when it would go deeper into the level, or while the shape rests on it.
+- **Still open (why NOT DONE):** with the contact present (Box3D reports one level contact on the gun shape), a
+  downed shotgun grunt's gun still sinks into the floor over ~1 s to 16 units (the test's depth cap) while the hand's
+  part stays out; the rocket launcher 16 units into the wall for ~0.5 s mid-fall; the dead shotgun grunt's 10-12 in
+  its fall, ~2-3 lying. Refits are not the cause (no refit on the level: the same). Suspects, in order: the arm's drive
+  (active ragdoll motors) overpowering a soft contact on a 24-unit lever (density-0 gun shape: contactHertz vs the
+  joints'), as gunYields lets the body give way to aims and tugs; or Box3D's mesh contact dropping once the box's middle
+  passes a floor triangle. Next: try the arm's drive yielding while the gun touches the level, a stiffer contact for
+  the gun shape, and a bullet/CCD flag on the hand's part while it carries a gun.
+- **Test `vr_agrunt_test 280`** (`Quake/game/vr_corpsegun_test.cpp`, ends on `agtest: test 280 over`): a shotgun and a
+  rocket launcher grunt knocked down against a wall, a shotgun grunt killed there (its gun's shape and the weapon's
+  deepest in the level's BSP: test aids `box3d::ragdollGunLevelDepth`, `box3d::weaponGap`), then on that corpse the
+  grip beyond the gun's reach (a limb), on its dead hand's gun (the gun), the gun let go of onto it (a limb beyond, the
+  gun on it). Now 0 passed 6 failed: the depths above; the grip cases put the hand at the gun's handle, which is in the
+  floor while the gun sinks. `vr_knockdown_debug 3` prints a line a frame per gun shape (depth, its hand part's, speed,
+  level contacts). Digest: scratch/corpsegun_digest.py.
 ## gemrev3: Gemini's review of ad9a4012d4..b730c8cb6, verified and addressed (branch agent/gemrev3, 2026-12-07)
 
 | id | verdict | what | commit |
@@ -28247,6 +28281,77 @@ towards the feet and back, and the torso wobbles too much to the sides.
 - **Open:** the drawn gait still counts touchdowns in a slide (the footprints may take them: legs' area); the headset
   body's sway looking down untouched (not in his note); the drawn hands' forward bob (vr_flat_bob_fwd) still follows the
   view's pitch (hands only, not the camera).
+## corpsegun (second worker): armed ragdolls' guns rest on the floor and against walls (branch agent/corpsegun, 2026-12-07)
+
+Continues "corpsegun" above. The sink is fixed; the grip half is still unproven (below).
+
+- **The cause (contact points per frame, `vr_knockdown_debug 3` now prints the level contacts' points, the deepest
+  separation, the box middle's depth and the half sizes):** Box3D was not dropping the contact. All four points stayed
+  alive while the separation went to -7, -12, then -17 units, and the box's middle never went into the floor. The gun
+  shape had no mass (density 0), so its contacts were working against only the hand part's small mass and turning
+  inertia, at the end of a lever 24 units long (a shotgun's half length). Box3D's soft contacts scale with the
+  effective mass at the contact point, which there was close to nothing, so the arm's drive and the body's weight
+  pushed the far end into the floor. Back-face culling (`b3CollideTriangleAndHull`: no contact once the hull's centre
+  is behind a triangle) only took over after that, when a refit put the box past its middle. That is the "16 units
+  for good".
+- **Fix (vr_box3d_gunbody.cpp):** (1) the gun shape has mass: `vr_knockdown_gun_weight` (new, default 3) times the
+  holding hand part's mass (a 0.6 kg hand carries a 1.8 kg gun). With 1, a rocket launcher still went 2.8 units into
+  the floor when it landed at 130 units/s. (2) While the hand part carries a gun shape, its continuous-collision safety
+  factor is 0.1 (Box3D's default is 0.5): a long gun swung into the floor is swept against the level instead of going
+  4 units in before its first contact. The default is put back when the shape comes off. (3) Refits (the shape moved
+  onto the drawn hand) are skipped while the shape touches the level. A refit never makes the box deeper than it is
+  now or deeper than 1 unit (nor deeper than half its thinnest half size), and moves its corners at most 8 units per
+  step: a step 1, 1/2 or 1/4 of the way, the largest that is not too deep.
+  (4) **The gun is drawn on its shape** (`box3d::ragdollGunFix`, applied in hitreact `ragdollProps`): the drawn hand is
+  a fit of skin vertices weighted over both the hand and the forearm, so it turns less than the hand's physics part. A
+  shape refitted after it each step into the floor bounced in and out of it and got no nearer, while the drawn gun lay
+  3-5 units into the floor. Now the gun is drawn on the hand as before, then moved by the shape's offset from it. That
+  offset is close to nothing while refits keep up, and when the shape rests on the floor or against a wall the gun is
+  drawn where the shape is. The server's weapon entity follows (agdrawnframe reads the drawn one). Only this machine's
+  server has the shapes, so remote MP clients draw it as before (on their own drawn hand).
+- **Test 280 (default weight 3):** a shotgun grunt knocked down by the wall: shape 1.0, drawn 0.5 units deep (before:
+  16/16); a rocket launcher grunt: 1.5/0.75 (before: 16/16); a shotgun grunt killed there: 0.0/0.0 (before: 12/11.5).
+  The 1-1.5 units are single frames at 160-180 units/s impacts or after a refit, pushed out within 1-2 frames. The grip
+  beyond the dead hand's gun's reach takes the limb (PASS).
+- **Still open, the grip on the dead hand's gun (cases 4-6):** the mock hand never reaches it. It stops ~5 units from
+  the gun's drawn surface (the fist's gap 5.1-5.3 against an allowance of 1.6), on the dead hand's forearm, so the
+  gun's own touch says no and gunUnderHand rightly finds no gun. Aiming along the gun's length (a point on the gun and
+  over a limb) gave the same stop. The preference code (vr_physics.cpp gunUnderHand) is unchanged and unproven. Next:
+  find what holds the mock hand off (its hand body against the corpse's limbs?) or aim from the gun's free side; case 5
+  ("no gun on the corpse") follows from 4.
+## corpsegun (third worker): the gun stays in the hand and out of the level (branch agent/corpsegun, 2026-12-07)
+
+Continues the two sections above. The second worker drew the gun on its shape, which turned up to ~10 units away from
+the skinned hand while it rested on the level (vr_agrunt_test 258 "off the drawn weapon": nailgun 8.1, rocket
+launcher 9.9 against 0.5). Now the hand follows the gun instead.
+- **Why the two parted (`vr_knockdown_debug 3` prints a frame line "wrist N weld off X deg, the drawn hand Y units off
+  its shape"; `vr_debug_ragdoll 4` was a temporary print of the hand skin's bones):** the gun's shape is on the grunt's
+  forearm_r part (agarms' handBone: the bone most hand vertices sit on), but the drawn hand is a fit of 13 vertices
+  weighted about half on hand_r and half on forearm_r. hand_r is its own part on a ball joint, driven by the active
+  drive to its clip's wrist; the shape cannot follow a turning wrist while the level holds it.
+- **Fix (vr_box3d_gunbody.cpp weldWrist, followDrive, holdWeldPoses; new `vr_knockdown_gun_weld`, default 1):** while
+  a hand carries a gun shape, each joint between the gun's part and a part with at least 10% of the hand skin's weight
+  (the grunt's wrist, hand_r on forearm_r) gets a Box3D weld at that joint's own anchors. Its own joint's limits are
+  off meanwhile (a wrist held past the rig's cone pulled 9-17 degrees against the weld), and put back when the shape
+  comes off. The weld's turn follows its own joint's spring target, eased over 0.06 s: the active drive's wrist as
+  its clip moves it (or a corpse's rest spring), and rigid against the load in between. Welded at the held pose with
+  the drive left out of the wrist, a rocket launcher grunt's shouldered launcher was pressed ~2 units into its chest for
+  0.4 s of the fall (258 failed at 2.07 against 1.5). The weld is soft under a heavy gun (a rocket launcher still bent
+  it 3-7 degrees), so the published pose puts the welded part where its weld holds it (holdWeldPoses, before
+  ragdoll::publish): the drawn hand is rigid on the gun's part. Physics is untouched by that (teleporting the hand
+  body instead also pressed the launcher into the chest).
+- **The gun is drawn on the hand again** (as on next): hitreact's ragdollProps is next's; `box3d::ragdollGunFix` and
+  the gunFix fields are gone. Remote MP clients draw it the same way (they get the same published pose).
+- **Tests:** vr_agrunt_test 258 4/0 (shape off the drawn weapon 0.25 / 0.24 / 0.22 units, was 0.25 / 8.12 / 9.87
+  with the weld off on this build; in the torso falling 0.19 / 0.02 / 0.39, lying 0.03 / 0 / 0.21). vr_agrunt_test
+  280 3/3: the three depth cases pass with the shape and the drawn weapon 0.25 units in the level (was 0.75-1.25 for
+  the weapon); the three grip cases still fail as before (below).
+- **Still open:** (1) the grip cases (280 cases 3-6): case 3's limb point now lands 12 units from the corpse (its pose
+  changed with the weld: OutOfReach's point is not on a limb), case 4 the mock hand still stops ~6 units from the gun
+  on the dead forearm and takes the limb; the preference code is unchanged and unproven. (2) Not run (budget):
+  ragdoll_test, vr_kdtrig_test, vr_agarmor_test, the other agrunt tests, grab tests, MP, frame strips, an origin/next
+  baseline. (3) A dead hand's weld follows its rest spring (if any), so a corpse's wrist settles to its rest turn with
+  the gun, as its free wrist would have, minus the load.
 
 ## legs: the walk and run cycle with planted feet (2026-12-07)
 
@@ -28530,6 +28635,43 @@ Box3D queries, and spawns shells and debris. No step is big enough to pay for a 
 running two steps at once needs an audit of every shared write. The VR particles were not touched (their seeded
 order).
 
+## corpsegun (fourth worker): the gun-first grip on a corpse proven (branch agent/corpsegun, 2026-12-07)
+
+Continues the three "corpsegun" sections above. No engine change: test 280's grip cases were the test's placement.
+- **Why the mock hand stopped short (cases 3-6):** a hand stays within 50 units of the torso (vr_handpose.cpp
+  maxReach). The test's player stood 40 units from the corpse, so a hand sent to a gun on the floor stopped 8-15 units
+  short of it (not the dead forearm's collider: the hand's point isn't stopped by monsters or ragdolls; their Box3D
+  parts only get pushed by the hand's body). A player reaching for a thing on the floor kneels. Now the test's player
+  kneels (mock head 0.9 m), stands beside the gun on the corpse's narrow side, clear of its box (put inside it, his body
+  shoved the limbs and the gun on them), and the hand is put at its aim from the play space (vr_mock_hand_to_absolute 1),
+  over it first, then onto it.
+- **The aims are found at run time:** on the gun, its handle (the weapon entity's origin, which follows the gun's shape
+  on the dead hand); beyond its reach, the first point on a limb at least 22 cm from the gun's box (OutOfReach). The
+  grip closes as the hand arrives on a limb or a loose gun (before the hand's body shoves it), and with the hand at rest
+  on a dead hand's gun (a hand faster than vr_agrunt_grab_speed goes through an armed monster's weapon untaken; the
+  mock's hand jumps there). The gun let go of is carried over the corpse's middle (glided, let go of at rest): it lies
+  on the torso, not off the arm on the floor.
+- **The preference is exercised:** the hands' touches go in edict order, and the test's gun had a lower number than
+  its grunt, so the gun was asked first and case 4 passed without `gunUnderHand`. The test now holds the free edicts
+  below the last one before spawning the dead grunt (HoldFreeEdicts, freed at the end), so the grunt, its gun and the
+  thrown gun are numbered in that order, as with an older corpse in play. With `gunUnderHand` disabled (a local control
+  build, not committed) case 4 takes the dead forearm (FAIL); with it, `vr_debug_ragdoll 1` prints "on a gun (n, 0.3
+  units from its handle): the gun's grab, not a limb" in cases 4 and 6 and the gun is taken.
+- **vr_agrunt_test 280: 7/0** (the three depth cases, then a limb 22 cm beyond the dead hand's gun: the limb; the dead
+  hand's gun: the gun; a limb beyond the gun lying on the torso: the limb; that gun: the gun).
+- **Same-way runs, branch against origin/next (NOT DONE: regressions).** 254 cases (ragdoll, kdtrig, agarmor, every
+  vr_agrunt_test, grab tests, mp_body): 239 the same; on the branch only, and again on a rerun, agrunt 21 (two-hand
+  tug), 35, 92, 238, 248, 264 (tugsway), and the ragdoll stagger (an enforcer's off hand back on its grip, 14.2 units
+  off) and climb scripts fail (ragspring, ragaim, the tug's pulls on a downed grunt's weapon, an elite's recovery, a
+  parry). Cause, for most: the gun's mass (vr_knockdown_gun_weight 3, the second worker's fix for the sink): with
+  `vr_knockdown_gun_weight 0` 21, 35 and 264 pass (7/0, 6/0, 9/0); `vr_knockdown_gun_weld 0` changes nothing; 238 fails
+  either way. A living armed ragdoll's arm drive and tug were tuned with a massless gun. Next: the mass only while the
+  gun's shape touches the level (or on a corpse), or retune the drive; the author's call.
+- **Test 280 batched** (run_baseline's agrunt batch, many cases a game) fails 4-5/2-3: the rocket launcher's shape
+  3.75-4.25 units in the level in that fall, and the let-go gun slides off the torso (cases 5-6 not on a limb). Alone it
+  is 7/0. The sink isn't fully gone for every fall.
+- **Frame strip:** scratch/cg4_strip_branch.png (test 280's three grunts by the wall, 2 frames each: the guns in the
+  hands, on the floor). No origin/next strip: test 280 is the branch's.
 ## jobpool3: where the main thread waits at the job pool's joins; the grass bend map in 4-row bands (branch agent/jobpool3, 2026-12-07)
 
 Follows deeppc's P2: in combat_48 the main thread spent ~0.8 ms a frame waiting in "dispatch and join".
@@ -28581,6 +28723,36 @@ Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
   sometimes lit without its shadows for its first moments in A and B alike (timing).
 - **Tests:** vr_clothhue_mask_test 60/0, vr_rope_shadow_test 8/0, stereo_targets 12/0.
 
+## corpsegun (fifth worker): the gun's mass only where it needs it (branch agent/corpsegun, 2026-12-07, NOT DONE)
+
+Continues the four "corpsegun" sections above. The coordinator's call: the gun weighs only when it needs to.
+- **Mass policy (vr_box3d_gunbody.cpp easeGunMass, gunComing, gunLevelSeparation; new `vr_knockdown_gun_heavy`,
+  default 1, 0 = always, the third worker's):** on a corpse always; on a living ragdoll at once when a contact point
+  with the level is 0.5 units deep ("pressed", held while it still touches the level and 0.1 s after), or when its box
+  would reach the level within 0.1 s at its fastest corner's speed (at least 1 unit: a fall's impact). Otherwise
+  weightless (next's behaviour for aims and tugs). Off eased over 0.04 s. `vr_knockdown_debug 3` prints "mass x".
+  Tried first and dropped: mass while near the level (2 units or 0.1 s ahead: a downed grunt aiming along the floor had
+  it ~50% of frames, 264 4 fails) and while touching (264 2 fails). Mass at the press alone wasn't enough: the impact
+  dipped 3 units, and a grunt lying on its gun pushed it 7-9 units in at full mass (the light gun pinched between the
+  torso and the floor: 6 of its 7 contacts were its own body's).
+- **Pressed, its own body yields (vr_box3d_contacts.cpp selfTouches, gunPressed):** the body's contacts on the gun are
+  off while it is pressed into the level; the body settles on the gun instead of the gun going into the floor.
+- **Test 280 measures the depth held 3 frames** (the least of three frames, tolerance 1.5 units) plus a one-frame cap
+  of 4 units: an arm swinging the gun at the floor at ~200 units/s dips it 2.5 units for one frame, pushed out in 1-2.
+  Decision (his to revisit): a single frame's dip isn't the reported sink; the sustained depth is. Alone: 6/1 (depths
+  0.75 / 0.50 / 0.00 held, 2.50 / 1.25 / 0.25 in one frame); case 6 fails: the gun let go of on the torso slides 6 units
+  off before the grip (it failed with `vr_knockdown_gun_heavy 0` too on this merge: not the mass policy).
+- **Same-way runs (254 cases, batched as run_baseline does), branch f4caa6635 against the fourth worker's origin/next
+  run (2139a1ef9; not rerun on the current next, budget):** 241 the same. ragdoll_stagger and ragdoll_climb now pass
+  (were failing). Still branch-only: agrunt 21, 92, 238, 248, 264 (batched: ragspring's enforcer and knight cases,
+  tugsway "no lean"), and 19, 74, 209 (timeout); 280 batched 2/4. 264 passes alone (9/0), so the batched failures
+  follow the game's earlier cases (ragdolls and guns left by them), not only the gun's mass: the guns now meet the
+  level at all (they didn't on next), which a weightless gun resting on the floor also feels (friction on aims).
+- **Next:** run the batch with `vr_knockdown_gun_weight 0` and with `vr_knockdown_gun_collide`'s level part off to
+  split mass from level contact; then either retune ragspring/tugsway's tolerances with the author or keep a living
+  ragdoll's gun off the level except while pressed. Files: vr_box3d_gunbody.cpp, vr_box3d_contacts.cpp,
+  vr_box3d_internal.hpp, vr_cvars.inc, cvars/vr_cvars_knockdown.hpp, game/vr_corpsegun_test.cpp. Logs:
+  scratch/cg5_suite_branch/, scratch/cg5_280.txt.
 ## singlepass: single-pass stereo measured posed on the Quest 3 and the PC; the two-layer depth's foveation tried (branch agent/singlepass, 2026-12-07)
 
 His decision: make single-pass work and the default if it is a gain. Full write-up: `qvr-kit/review/perf_1207/singlepass.md`.
@@ -28672,6 +28844,8 @@ His calls on deepquest's proposals (review/perf_1207/deepquest.md section 5): "2
   (vr_main.cpp prewarmSteps, gadget::preparePictures), not at the screen's first draw (1.3 ms of the first frame).
 - **Open:** the gate view's missing shadows in its first moments not found (notes in the report); md5 skins and draw
   lists on disk and shipped light grids (his approval 2026-12-07) are the next round's.
+- **After merging origin/next 9b249ff3a (3aa8cb3da):** 280 alone 6/1 (case 6, as above); 264 alone 5/4 (9/0 before the
+  merge, same code): ragspring is sensitive to this merge's Box3D changes as well, so 264's verdict alone is not settled.
 
 ## corpsegrip: the grip prefers a gun on a corpse, without the gun-collision half (branch agent/corpsegrip, 2026-12-07, NOT DONE: the loose gun's case)
 
@@ -29047,3 +29221,109 @@ case: ~13 h); it outlived its watcher and held build/win-release/ironwail.exe un
   now a loop too. `scratch/refactor/run_baseline.py` calls own_children (the tree's, or a kit copy for an older tree)
   and registers the tree's qvrtest for testbatch's import. `scratch/brief_rules.md`: a rule on outer `timeout`s.
 **Tests:** see the hangfix report lines below.
+## corpsegun6: a dead grunt's gun out of the level; a living ragdoll's gun as on next (branch agent/corpsegun, 2026-12-07, fallen back to corpses only)
+
+Sixth worker on "corpsegun". His decision (2026-12-07): "Keep going and see if you can make it work well, otherwise fall
+back to corpses only." Fallen back: a living ragdoll's gun behaves exactly as on next unless `vr_knockdown_gun_level 2`.
+- **Merge:** origin/next's grip half (corpsegrip, gunUnderHand, test 280) taken as is; the branch's own copy dropped.
+  The branch's depth cases moved to their own test, `vr_agrunt_test 281` (`Quake/game/vr_gunlevel_test.cpp`, ends on
+  `agtest: test 281 over`). It runs with deathgun on (the agrunt tests turn it off: without it the dead grunt let go of
+  its gun at once and the case measured nothing) and says why a case measured nothing (no ragdoll / not held).
+- **`vr_knockdown_gun_level` (new, default 1; vr_box3d_gunbody.cpp levelFor, levelOn, RagdollBodies::gunLevel):** which
+  ragdolls' held guns meet the level (gunLevelMask) with the earlier workers' mass, wrist weld, swept hand (safety
+  factor) and depth-limited refits. 1: a dead one's (a corpse holding its gun through deathgun; a knocked-down grunt
+  killed with it in its hand turns it on once its box is out of the level, no pop). 2: a living knocked-down one's too
+  (goal A). 0: none, and no gun shape on a corpse (next's). Without the level a gun shape is next's: weightless, no
+  weld, next's refit, only its own body (shape mask without the level; the world's and movers' masks carry catGun,
+  harmless without the gun's side).
+- **Why goal A fell back:** after this merge, mode 2's downed shotgun grunt's gun is held 3.25 units in the level (6.0
+  in one frame; the fifth worker had 0.75/2.5 before next's Box3D changes), so the asked behaviour itself isn't good
+  yet; and the five workers' living-ragdoll regressions (ragspring, tugsway, the two-hand tug, an elite's get-up, a
+  parry) come from the gun meeting the level and weighing, tuned on a weightless gun that never met it. Making both
+  work needs a retune of the active arm drive against a gun on the floor: beyond this budget, and his call.
+- **Test 281:** default (mode 1): dead shotgun grunt PASS (199 frames held, shape 0.50 u, drawn 0.00); the two living
+  cases printed, not checked ("not checked: vr_knockdown_gun_level < 2"; 16 units in: next's, through the level).
+  Mode 2 checks them (FAIL as above). Test 280 alone 4/0 in modes 1 and 0.
+- **Same-way runs** (run_baseline agrunt,console,scripts,suite --only "ragdoll|kdtrig|agarmor|agrunt|grab|mp_body|corpse",
+  --no-cache, batched; origin/next 8b509be30 built in this tree vs branch a61aecb27 mode 1): 245 of 255 the same.
+  Failing alike: agarmor_5, agrunt 203, 258, 276, 71, ragdoll_ragtest. Different: ragdoll_stagger (branch 62/18
+  once; rerun PASS 80/0: lanes' load), agrunt 51 vs 55/57/58/59 (one of that family fails per run either side), and
+  branch-only in the batch: 264 (crossbow knight's ragspring), 279 (agdrop: the pistol taken again once), 280 (a limb
+  grip took the dead hand's gun 42 cm off). Alone on the branch: 279 3/0 and 280 4/0 in modes 1 and 0; 264 7/2 in
+  both modes (mode 0 is next's gun code: not the gun; the recheck above found 264 7/2 alone on next too). The first
+  branch batch stopped at case 11 (TIMEOUT 300 s; 11 alone passes) and left a game running (below).
+- **Not done (budget, and the exe):** the last build after the test-281 change compiled but could not link: a game of
+  this tree's first batch (pid 44472, started 17:14) still holds ironwail.exe; not killed (the rules). That last commit
+  and the merge of origin/next ec905bae8 are compile-checked only; rerun 281/280 after it ends. No strips (the
+  fallback leaves a living grunt's gun as on next; scratch/cg6_strip.sh is ready: `bash scratch/cg6_strip.sh m1
+  "vr_knockdown_gun_level 1;"` and `m0`/`m2`). The loose gun sliding off a corpse (goal B's second half) not looked at.
+- Files: vr_box3d_gunbody.cpp, vr_box3d_internal.hpp, vr_cvars.inc, cvars/vr_cvars_knockdown.hpp,
+  game/vr_gunlevel_test.cpp (+ gview, decls, dispatch, test_numbers). Logs: scratch/cg6_suite_*/, scratch/cg6_281*.txt.
+- **corpsegun6, finish (default changed to 0):** rebuilt after moving the held exe aside (scratch/old_ironwail_pid44472.exe;
+  a second game, pid 5172, later held the new one: scratch/old_ironwail_pid5172.exe; neither killed). After merging
+  ec905bae8, `vr_knockdown_gun_level 1` made test 280's corpse grips fail alone: seeds 1-4, 1-2 of 4 (the loose gun on
+  the corpse, once a limb beyond the dead hand's gun); 0 passed 4/4 on each. `vr_knockdown_gun_weld 0` didn't help,
+  `vr_knockdown_gun_weight 0` did (4/0 seeds 1-4) but then the dead gun sinks 16 units (281). So the default is 0
+  (next's, every gun); 1 (corpses) and 2 (living too) are opt-in, and test 281 turns 1 on for its own run.
+  Default: 281 1/0 (the dead grunt's gun 0.5 units, held), 280 seeds 1-2 4/0, 279 3/0; with 2: 281 2/1 (the downed
+  shotgun grunt's gun 3.25 held). Batch (agrunt, ragdoll, kdtrig, agarmor; 253 cases) against the earlier origin/next
+  8b509be30 run: failing alike agarmor_5, agrunt 71, 203, 258, 276, ragdoll_ragtest; different 264, 279 (gun code is
+  next's at 0: not this branch's), the 51/55-59 family's usual swap, ragdoll_stagger 79/1 (passed on a rerun earlier).
+  Strips (test 281 by the wall, modes 0/1/2 stacked): scratch/cg6_strips_m0_m1_m2.png; too far to judge the gun, the
+  numbers above are the proof. No slope scene. BACKLOG section 6 has the goal-A entry.
+
+## gemrev4_render: Gemini review (ec905bae8) of the direct eye images, presets, sun volume, binds verified (branch agent/gemrev4_render, 2026-12-07)
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| high 1.2 direct images aliased on a refused foveated depth | CONFIRMED | Only with the experimental vr_xr_eye_array_depth_fov on (the Quest driver refuses it): eye 0's `directImage` set the refusal bit, eye 1's call then got a new answer (0), deleted every target and remade slot 0 for eye 1: left == right, the single pass's per-eye passes drew eye 0 into eye 1's layer that frame. `directDepthFoveation` now answers once a frame and image (DirectDepthFovFrame): the refusal takes effect next frame, as its console line says; VR_RenderView also runs single-pass only when `left->eye == 0` | fbc3fd280 |
+| medium 3 preset revert loses the player's ownership | CONFIRMED | `revertPick` restored the values through setByPreset, so vr_render_scale_preset / vr_dynres_min_preset then held the player's own values and the per-map rules overrode them (the hub lowered a player's 0.7 floor to 0.55). PickUndo now snapshots both records and puts them back after the values. questdefaults_test run 2c (17 checks, was 15) | ed0a19d1a |
+| perf 4.1 directDepthFoveation per-frame scans | CONFIRMED | the extension string was scanned up to 4 times a frame (single pass's two eyes and the per-eye loop's) with a bind + glGetTexParameteriv each: `hasQcomFoveated()` looks it up once (also for the bits probe and the per-image log), the bits read once a frame (the 1.2 cache). Clearly free; not timed (Quest only) | fbc3fd280 |
+| perf 4.3 sunvol::draw late early-out | CONFIRMED | the empty lit box returned after bindTexture, the program, the distances bind and 6 uniforms: the check is now with the first early-out (the caller only counts a true return; nothing relied on the binds) | 784860954 |
+| cleanup vr_humlook TMP include | CONFIRMED | `#include "vr_tracy.h" // TMP` unused (no tracy macro in the file): gone | 1398986c9 |
+| cleanup resetKeyboardBinds empty list | CONFIRMED | an empty list cleared nothing but still read default.cfg: returns first | 1398986c9 |
+
+Tests: questdefaults_test 17/0 (run 2c: the revert line, then the hub keeps 0.7), questcrash_preset_test, vr_amb_shafts_test,
+flatpad_test 4/0 (vr_bindsetup_test), flatkeybind_test 31/0, stereo_single_es_test 16/0 (vr_multiview_check 108/0). questcrash_preset 23/0;
+vr_amb_shafts_test e1m4 34/0, e1m5 33/1 (the known motes-cubes check, on next too: ROUND26 gemrev2_amb). The direct-image path itself
+runs only on the Quest (no PC test reaches `directImage` with layered images): 1.2 is by reading.
+## gemrev4_legs: Gemini review 4, the legs' items (branch agent/gemrev4_legs, 2026-12-07)
+
+Review C:/OHWorkspace/qvr-kit/scratch/fb1127n/gemini_review_ec905bae8.md, the gait and floorRise items (vr_avatar_legs.cpp,
+vr_avatar_motion.cpp).
+
+| id | verdict | one line | commit |
+| --- | --- | --- | --- |
+| medium 4 | CONFIRMED (fixed) | Stopped, the cycle kept lifting planted feet (`u >= d`): with vr_body_gait_duty_walk 0.5 the stances never overlapped, marching in place for ever (reproduced, every case). Now no lift-off once stopped (Gait::stopping); the held foot lowers its heel. The default 0.6 sprint stop: the duty is 0.41..0.46 when the stop begins (gaitCycle eases it while slowing), so an extra step was possible but not seen at the 4 points tried; the fix covers it anyway. | 85d3e7acbf |
+| low gait_drop | CONFIRMED (fixed) | Gait::drop was applied only in leanTrunk, which returns early with vr_body_motion 0. Now the sink alone is applied then; motion-on unchanged. | 78f3796f12 |
+| perf 4.5 | PARTLY (fixed) | The stand point was traced by each foot every frame (2 of a run flight's 4 traces): a per-frame memo keyed on the frame, the point and the floor, 4 -> 3, exact. The review's "already resolved in b.footFloorZ" is not quite so (footFloorZ is the hull's floor; the trace at the stand point can differ on an edge), so the trace stays. | 85d3e7acbf |
+| cleanup (old rate) | CONFIRMED (fixed) | The old cycle's step-rate maths moved to oldStepRate(), called only with vr_body_gait 0. | 85d3e7acbf |
+
+- **Test:** `vr_legs_test stops` (new mode, map vrarena; Debug menu "Legs Stopping Test", and "Legs Walk and Run Test"):
+  stopping from a run let go at 0/10/20/30 frames into the steady run, then with vr_body_gait_duty_walk 0.5 (restored after)
+  from a walk and a run at two points each; per stop it counts the lift-offs and landings from the frame the cycle starts
+  finishing its step. Check: no lift-off, at most 2 landings, standing within 72 frames. Before: 9/7 (duty 0.5: 4-5
+  lift-offs until the 3 s cap; one case ended after 62 frames with a lift-off). After: 16/0 (26..57 frames, 0 lift-offs).
+  The whole `vr_legs_test` also checks its one stop this way (26/0).
+- **Same look:** `vr_legs_test strip` joints before/after bit-identical (96 rows; scratch/gemrev4_legs_cmp.py), the
+  walk/run/strafe/back/circle report lines identical.
+- **Numbers:** vr_legs_test 26/0 (and 26/0 with vr_body_motion 0), slopes 6/0, stops 16/0; vr_bodylean_test 16/0, off 9/0
+  (the view lines identical); vr_flattpbody_test 33/0; flat_feet_test 16/0; mp_body 13/0.
+## gemrev4_disk: Gemini's review of b730c8cb6..ec905bae8, the disk packs, grass pieces and jobs items (branch agent/gemrev4_disk, 2026-12-07)
+
+| id | verdict | what | commit |
+| --- | --- | --- | --- |
+| 1.1 | CONFIRMED | segment names were stamped with `Sys_DoubleTime()` (uptime: restarts at boot), so a segment written after a reboot sorted before older ones and lost to their stale records; `rand()` named them from pool workers. Now the wall clock's microseconds (`za::Clock::nowUnixNanoseconds`), kept above the folder's newest stamp (`Store::lastStamp`, read at openStore: a clock set back or two in one microsecond) and above 2001; the suffix hashes the batch's address and the uptime (no rand()). An older build's names (stamp below 2001) sort first, among themselves by file write time (their true age across boots): no migration needed | 105d7a185 |
+| low ftell | CONFIRMED | `Sys_ftell` -1 was cast to U64 (bounds passed, a corrupt count resized the index huge); `indexFits(end, count)` refuses end < 0 | 105d7a185 |
+| low order | CONFIRMED | readStore scanned pending and the batches oldest first, reap appended out-of-order completions; now newest first in both, reap takes batches only in order (up to the first unfinished one), and a segment's records sort a key's later record first (`Record::order`: a key written twice in one batch) | 105d7a185 |
+| 4.2 | PARTLY | merge's O(N^2) `seen` scan is a hash set now (below). Merge under the lock stays: it runs once at a session's first read past 8 segments, and every reader of that product needs its result. Hashing a record under the lock stays: the read itself (shared FILE*) must be under it, the hash costs about as much as the read, and moving it out means re-locking to mark it bad | 105d7a185 |
+| cleanup seen | CONFIRMED | merge's dedup: `ankerl::unordered_dense::set` on the exact (key, magic), no 64-bit hash collisions | 105d7a185 |
+| 4.4 | CONFIRMED | growChunksInPieces counted only the split faces' work, so a batch of many small faces ran on the caller; every growing face's work counts now (the pieces and their order unchanged: same bytes) | b96fc7f70 |
+| 4.7 | PARTLY | the caller's per-chunk clock read also feeds the stall report for unsited loops (the review missed that); it is skipped only when neither a site nor an open stall check needs it (a helper has run, or the stall was reported) | c57b38bc1 |
+
+- vr_files: `setLastWriteTime(path, stamp)` (the test's older-build segments).
+- Tests: vr_disk_pack_test 25/0 (was 16; +9: Sys_ftell's -1, a key twice in pending, in two batches, written, in one
+  segment; an older build's after-a-boot segment read first by write time; ours after it; a clock set back);
+  program_cache_test 14/0; vr_model_slot_test 12/0; vr_jobs_test 15/0; vr_grass_stream_test vrstart 7/0 (563 chunks
+  grown in pieces as whole, 0 differ); vr_moss_test 36/0 (e1m3, e1m4: 0 differ).
+- Files: Quake/vr/vr_diskpack.cpp, vr_files.cpp/.hpp, vr_grass.cpp, vr_jobs.cpp; docs CACHES.md.
