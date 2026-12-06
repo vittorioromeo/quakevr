@@ -27728,3 +27728,42 @@ Each item of release_1.2.0_todo.md section 3 "Known rough edges" (and the ladder
     by the bayonet and A and C draw it stuck there; then the deathmatch changelevel. (ragsync2 measured a thrown sword
     0.04 units at B.)
 - Files: Quake/game/vr_embed_test.cpp, Misc/quakevr/embedsave_test.sh.
+
+## ladderelbow: an elbow near its pole keeps its way; the flat look hand's elbow lets go eased (branch agent/ladderelbow, 2026-12-06)
+
+Follows roughedges' item 4 (the ladder's elbow step). Measured with `vr_climbhands_test` flat on vrtesthall (`vr_debug_arm 6`
+and 5), origin/next 99d0412f4 against the branch merged on it, same run (scratch: le_ladder.sh, le_armstep.py):
+
+| | next: most / excess | branch: most / excess |
+|---|---|---|
+| main hand | 8.10 / **5.69** (frames 296, 297: 8.10 then 7.66) | 7.96 / **3.61** (7.96 then 3.29) |
+| off hand | 6.76 / **4.03** (its 5.21 frame at 247) | 6.76 / **2.46** (that frame 1.21) |
+
+(most 6.76 both: the wrist's own 9.90-unit move that frame, excess 0.77.)
+- **keepBend (vr_avatar.cpp, solveArm, every drawn arm: yours and the other players', their ArmEase swapped in).** As the
+  shoulder-to-wrist line comes within keepBendAcrossHi (0.6) of the pole (its share square to the line), the bend starts
+  from the way nearest last frame's elbow (the elbow's least move about the new line, kept in the chest's axes) and turns
+  towards the pole's at most 480 deg/s (swivelRateMost; all of it under 0.3); a turn held back catches up at twice that
+  until it is the pole's again. Away from the pole nothing changes (on the whole climb it acted on 6 frames of 846).
+  `vr_body_elbow_keep` (1, not saved; Debug > Elbow Keeps Its Bend) turns it off to compare.
+- **What it can't do: the main hand's first frame is the wrist's.** `vr_debug_arm 5` now also prints `keepbend` lines
+  (the elbow's move from last frame's as the pole put it, the least any bend gives with these bones, as kept). At the
+  step: `across 0.30 ... pole's 8.05 least 7.90 kept 7.90`: the hand passes 3.9 units from the shoulder (span 3.9 of
+  16.3) at 4.35 units a frame, so the folded arm must swing ~8 units whatever the bend. The frames after are the bend's:
+  pole's 10.12, 8.09, 6.91, 3.88 against kept 2.90, 1.73, 1.75, 1.66. roughedges' fix idea was half right: the second
+  frame was the pole, the first the hand's path. Lowering the first needs the ladder hand not to sweep past the shoulder
+  so close and fast (climb's rung hand path), or the elbow out to the side while climbing (as ropes' vr_rope_elbow_out),
+  a look choice: not done.
+- **The off hand's (vr_flatsight.cpp elbowPole):** the gun hand's wall share (vr_flat_wall_elbow) was cut to 0 the frame
+  the hand became the look hand (`h != lookHand` gate: 0.91 -> 0, the elbow 5.2 units); now it eases out as before
+  wherever the look is, and the look hand's elbow-under-gun share (vr_flat_up_elbow) lets go over wallElbowTime (0.15 s)
+  once the look passes to the other hand (upElbow, eased once a frame in frame()). Both at once: their ways weighed by
+  their shares.
+- **Tests (branch merged on next):** climbhands vrtesthall 9/0; `climbhands_test.sh` 5/1, the vrropes spear case 3
+  "and smoothly: at most 5.50 units a frame (4.0)" the same on next (and with vr_body_elbow_keep 0); vr_rope_flat_test
+  slide 9/0; flattpbody 33/0; bodytrack_elbow 7/0; bodytrack_solve 240/0; mp_body 13/0 (mp_netsafe 14/0); flatwall 16/1
+  and flatads 12/1 the same on next (flatwall: the tilted shots 0.1058 deg off the point on next, 0.1035 here, bound 0.1;
+  flatads: case 4's relief 14.00 want 9.32 both). Frame strips of the climb (chase camera, frames ~235-242):
+  scratch/le_strip_next_keep1.png, le_strip_m1_keep1.png, le_strip_m1_keep0.png (alike; the step is a frame or two).
+- Armed monsters' arms (vr_agarms.cpp) have their own solver, seeded from last frame's elbow: not touched.
+- Files: Quake/vr/vr_avatar.cpp, vr_flatsight.cpp, vr_cvars.inc (+ cvars/vr_cvars_body.hpp), vr_menu_rows.inc, vr_menu_debug.inc.

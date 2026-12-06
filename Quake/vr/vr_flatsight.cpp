@@ -257,9 +257,10 @@ struct Sight
     glm::vec3 tiltPivot[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // what it turns round, off the hand in the view's frame
     // Along a wall (vr_flat_wall_slide): met at a slant the weapon lies flat along it, turned level out of it, and goes out
     // along the wall's normal; met head-on it goes back and tilts up as above. One share between the two (slideFor).
-    float slideWanted[2]{0.f, 0.f};  // this pose's share from the angle it meets the wall at (1: along it, 0: head-on)
-    float slide[2]{0.f, 0.f};        // and that share eased once a frame (pushBack reads it)
-    float wallElbow[2]{0.f, 0.f};    // (btnhand6) elbowPole's wall share, eased once a frame (wallElbowTime)
+    float slideWanted[2]{0.f, 0.f}; // this pose's share from the angle it meets the wall at (1: along it, 0: head-on)
+    float slide[2]{0.f, 0.f};       // and that share eased once a frame (pushBack reads it)
+    float wallElbow[2]{0.f, 0.f};   // (btnhand6) elbowPole's wall share, eased once a frame (wallElbowTime)
+    float upElbow[2]{0.f, 0.f}; // (ladderelbow) elbowPole's look-up share, its fall eased once a frame (upElbowWant)
     bool  slideMet[2]{false, false}; // the weapon met a wall this pose (slideWanted is measured, not held from before)
     glm::vec3 slideNormal[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the wall's level normal, out of it, last met (world)
     float flatYawNeed[2]{0.f, 0.f}; // the level turn out of the wall it needs (degrees, signed: + to the left), this pose
@@ -2040,6 +2041,18 @@ void recoilProbe_f()
     recoilProbe = RecoilProbe{};
 }
 
+// elbowPole's share for the look hand `h` looking up (its elbow under the gun), as it stands this frame (0: another hand).
+[[nodiscard]] float upElbowWant(int h)
+{
+    if (h != st().lookHand)
+    {
+        return 0.f;
+    }
+    // (Quake's pitch: negative is up.)
+    const float up = geom::smooth01(za::clamp((-st().lookPitch - elbowUpFrom) / (elbowUpFull - elbowUpFrom), 0.f, 1.f));
+    return za::clamp(vr_flat_up_elbow.value, 0.f, 1.f) * up * lookShare(h);
+}
+
 } // namespace
 
 bool handEmpty(int h)
@@ -2092,6 +2105,7 @@ void forget()
             st().eyeCapped[h]                                    = false;
             st().slideWanted[h] = st().slide[h] = st().flatYawNeed[h] = st().flatYaw[h] = st().upAngle[h] = 0.f;
             st().wallElbow[h]                                                                             = 0.f;
+            st().upElbow[h]                                                                               = 0.f;
             st().slideMet[h]                                                                              = false;
             st().slideNormal[h] = glm::vec3{0.f};
             st().sightModel[h]  = nullptr;
@@ -2221,6 +2235,11 @@ void frame()
                                    : 0.f;
         const float wallStep = dt / wallElbowTime;
         st().wallElbow[h] += za::clamp(wallWant - st().wallElbow[h], -wallStep, wallStep);
+        // (ladderelbow) The look hand's elbow under the gun (elbowPole) goes as its share does, and as the look passes
+        // to the other hand it lets go over wallElbowTime, not at once (vrtesthall's ladder: 0.91 -> 0 in a frame, the
+        // off hand's elbow 5.2 units).
+        const float upWant = upElbowWant(h);
+        st().upElbow[h]    = upWant >= st().upElbow[h] ? upWant : za::max(upWant, st().upElbow[h] - wallStep);
         const auto angleOf = [](const glm::mat3& r)
         { return glm::degrees(za::acos(za::clamp(0.5f * (r[0][0] + r[1][1] + r[2][2] - 1.f), -1.f, 1.f))); };
         const glm::mat3 axes = axesOf(geom::vec(cl.viewangles));
@@ -2813,28 +2832,27 @@ float elbowPole(int h, glm::vec3& way)
     }
     // The gun's own hand, its gun pushed back by a wall into the turned chest: its elbow out at its side and a little
     // down, so the forearm comes across in front of the chest, not into it (vr_flat_wall_elbow).
-    // (Eased once a frame: wallElbow; it eases out after the hand stops being the gun's.)
-    if (const float wall = h >= 0 && h < HAND_COUNT && h != st().lookHand ? st().wallElbow[h] : 0.f; wall > 0.f)
-    {
-        way = glm::normalize(st().lookView[1] * (h == HAND_OFF ? -1.f : 1.f) - st().lookView[2] * wallElbowDown);
-        return wall;
-    }
-    if (h != st().lookHand)
-    {
-        return 0.f;
-    }
-    // (Quake's pitch: negative is up.)
-    const float up = geom::smooth01(za::clamp((-st().lookPitch - elbowUpFrom) / (elbowUpFull - elbowUpFrom), 0.f, 1.f));
-    const float share = za::clamp(vr_flat_up_elbow.value, 0.f, 1.f) * up * lookShare(h);
-    if (share <= 0.f)
+    // (Eased once a frame: wallElbow; it eases out after the hand stops being the gun's, and after it becomes the look's
+    // (ladderelbow: that cut it 0.91 -> 0 in a frame, vrtesthall's ladder: the off hand's elbow 5.2 units).)
+    // The look hand looking up: its elbow down under the gun (the view's down: the gun is on the sight line) and out at the
+    // arm's own side (the off hand: the left); as it stands, or as it lets go once the look is another hand's (upElbow).
+    // Both at once (one easing out as the other comes): their ways weighed by their shares.
+    if (h < 0 || h >= HAND_COUNT)
     {
         return 0.f;
     }
-    // Down under the gun (the view's down: the gun is on the sight line) and out at the arm's own side (the off hand: the left).
-    const float     out  = za::clamp(vr_flat_up_elbow_out.value, 0.f, 2.f);
-    const glm::vec3 side = st().lookView[1] * (h == HAND_OFF ? -1.f : 1.f);
-    way                  = glm::normalize(-st().lookView[2] + side * out);
-    return share;
+    const float wall = st().wallElbow[h];
+    const float look = za::max(upElbowWant(h), st().upElbow[h]);
+    if (wall <= 0.f && look <= 0.f)
+    {
+        return 0.f;
+    }
+    const glm::vec3 side    = st().lookView[1] * (h == HAND_OFF ? -1.f : 1.f);
+    const float     out     = za::clamp(vr_flat_up_elbow_out.value, 0.f, 2.f);
+    const glm::vec3 wallWay = glm::normalize(side - st().lookView[2] * wallElbowDown);
+    const glm::vec3 lookWay = glm::normalize(-st().lookView[2] + side * out);
+    way = look <= 0.f ? wallWay : wall <= 0.f ? lookWay : glm::normalize(wallWay * wall + lookWay * look);
+    return za::max(wall, look);
 }
 
 float stanceYaw()
