@@ -28201,3 +28201,41 @@ towards the feet and back, and the torso wobbles too much to the sides.
 - **Open:** the drawn gait still counts touchdowns in a slide (the footprints may take them: legs' area); the headset
   body's sway looking down untouched (not in his note); the drawn hands' forward bob (vr_flat_bob_fwd) still follows the
   view's pitch (hands only, not the camera).
+## corpsegun (second worker): armed ragdolls' guns rest on the floor and against walls (branch agent/corpsegun, 2026-12-07)
+
+Continues "corpsegun" above. The sink is fixed; the grip half is still unproven (below).
+
+- **The cause (contact points per frame, `vr_knockdown_debug 3` now prints the level contacts' points, the deepest
+  separation, the box middle's depth and the half sizes):** Box3D was not dropping the contact. All four points stayed
+  alive while the separation went to -7, -12, then -17 units, and the box's middle never went into the floor. The gun
+  shape had no mass (density 0), so its contacts were working against only the hand part's small mass and turning
+  inertia, at the end of a lever 24 units long (a shotgun's half length). Box3D's soft contacts scale with the
+  effective mass at the contact point, which there was close to nothing, so the arm's drive and the body's weight
+  pushed the far end into the floor. Back-face culling (`b3CollideTriangleAndHull`: no contact once the hull's centre
+  is behind a triangle) only took over after that, when a refit put the box past its middle. That is the "16 units
+  for good".
+- **Fix (vr_box3d_gunbody.cpp):** (1) the gun shape has mass: `vr_knockdown_gun_weight` (new, default 3) times the
+  holding hand part's mass (a 0.6 kg hand carries a 1.8 kg gun). With 1, a rocket launcher still went 2.8 units into
+  the floor when it landed at 130 units/s. (2) While the hand part carries a gun shape, its continuous-collision safety
+  factor is 0.1 (Box3D's default is 0.5): a long gun swung into the floor is swept against the level instead of going
+  4 units in before its first contact. The default is put back when the shape comes off. (3) Refits (the shape moved
+  onto the drawn hand) are skipped while the shape touches the level. A refit never makes the box deeper than it is
+  now or deeper than 1 unit (nor deeper than half its thinnest half size), and moves its corners at most 8 units per
+  step: a step 1, 1/2 or 1/4 of the way, the largest that is not too deep.
+  (4) **The gun is drawn on its shape** (`box3d::ragdollGunFix`, applied in hitreact `ragdollProps`): the drawn hand is
+  a fit of skin vertices weighted over both the hand and the forearm, so it turns less than the hand's physics part. A
+  shape refitted after it each step into the floor bounced in and out of it and got no nearer, while the drawn gun lay
+  3-5 units into the floor. Now the gun is drawn on the hand as before, then moved by the shape's offset from it. That
+  offset is close to nothing while refits keep up, and when the shape rests on the floor or against a wall the gun is
+  drawn where the shape is. The server's weapon entity follows (agdrawnframe reads the drawn one). Only this machine's
+  server has the shapes, so remote MP clients draw it as before (on their own drawn hand).
+- **Test 280 (default weight 3):** a shotgun grunt knocked down by the wall: shape 1.0, drawn 0.5 units deep (before:
+  16/16); a rocket launcher grunt: 1.5/0.75 (before: 16/16); a shotgun grunt killed there: 0.0/0.0 (before: 12/11.5).
+  The 1-1.5 units are single frames at 160-180 units/s impacts or after a refit, pushed out within 1-2 frames. The grip
+  beyond the dead hand's gun's reach takes the limb (PASS).
+- **Still open, the grip on the dead hand's gun (cases 4-6):** the mock hand never reaches it. It stops ~5 units from
+  the gun's drawn surface (the fist's gap 5.1-5.3 against an allowance of 1.6), on the dead hand's forearm, so the
+  gun's own touch says no and gunUnderHand rightly finds no gun. Aiming along the gun's length (a point on the gun and
+  over a limb) gave the same stop. The preference code (vr_physics.cpp gunUnderHand) is unchanged and unproven. Next:
+  find what holds the mock hand off (its hand body against the corpse's limbs?) or aim from the gun's free side; case 5
+  ("no gun on the corpse") follows from 4.
