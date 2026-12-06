@@ -27411,3 +27411,9 @@ His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebin
   +attack: cl_alwaysrun 0 -> 1 (source View, one click). In flat the Swimming Style panel is not shown (its rows are VR
   only), as tutfix3 made it.
 - Tests: worldui_panels_test 30/0 VR, 28/0 flat; worldui_test 12/0 VR, 28/0 flat (as tutbinds').
+
+## soundsdoc (agent/soundsdoc)
+
+- docs/vr-port/SOUNDS_OURS.md: rows added for nailpistol_rack, widowmaker_motor, revspin_whoosh/catch, lance_charge, wallkick1..4, step_boot/bare/metal1..5, slide_start/loop, worldui_select/move/adjust/deny, disarm_clang/sting (in Melee) and bladeflesh (his own source of blade_flesh_in/out). Usage now points at the C++ game sources (vr_*.cpp): the QC was converted, so there is no QC/ folder.
+- Misc/quakevr/sounds_ours_check.py: fails if a quakevr/sound/**.wav is not named in the doc (expands name1..n and `a ... b (N)`; flags rows naming missing files). 313 wavs, 0 problems. Limit: an `a ... b (N)` range counts every file alphabetically between its ends, so a file inside an old range is not caught as missing. Not wired into any ship step in the repo (checklist_tests_check.py is not either): it could go into the kit build.sh checks.
+- CREDITS.md already covers disarm (Player disarm sounds: StarNinjas, Kenney); nothing else recorded was missing.
