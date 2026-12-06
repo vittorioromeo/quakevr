@@ -28225,6 +28225,13 @@ sternum, so the elbows go out to the sides more (the rope's vr_rope_elbow_wide),
   (the 9.90 and 8.89 wrist steps are the hand's own: the test giving the launcher, the hand put on the grip.)
 - Frame strips of climbhands' take (chase camera, frames ~235-242): scratch/lp_strip_off.png (vr_body_elbow_catchup 0,
   vr_arm_ladder_elbow 0) and lp_strip_on.png.
+- **Tests** (branch merged on next 69a36225f unless noted): climbhands vrtesthall 9/0; climbhands_test.sh 5/1 (the vrropes
+  spear case 3 "at most 5.50 units a frame (4.0)", the same on next: ladderelbow); vr_rope_flat_test slide 9/0 (the
+  slide's elbows 1.61, shake 2.12: as with the catch-up off); bodytrack_elbow 7/0 (6/1 before the catch-up stood aside
+  for the tracked fit); before the merge: bodytrack_solve 240/0; mp_body 13/0 (mp_netsafe 14/0); flattpbody 33/0;
+  flatwall 16/1 (tilted shots) and flatads 12/1 (fov section), their known failures (sights, not arms).
+  vr_flatladder_test run drawn (scratch lp_flat.sh, for armstep) fails case 4 "timed out" with the changes off and on
+  alike; flatladder_test.sh (batched, undrawn) not run.
 - Armed monsters' arms (vr_agarms.cpp) not touched. Files: Quake/vr/vr_avatar.cpp, vr_tunables.inc (+ the generated
   tunables headers: three constants renumber the rest), vr_tunables_rows.inc, vr_cvars.inc (+ cvars/vr_cvars_body.hpp),
   vr_menu_rows.inc, vr_menu_debug.inc.
