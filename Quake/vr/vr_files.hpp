@@ -111,6 +111,9 @@ void forEachEntry(const char* dir, za::FunctionRef<void(const char* name, bool i
 
 // The last write time: a stamp to compare (std::filesystem::last_write_time's resolution); 0 when it is not there.
 [[nodiscard]] za::I64 lastWriteTime(const char* path);
+// The last write time set to `stamp` (lastWriteTime's units): false when it is not there (vr_disk_pack_test's older
+// segments).
+bool setLastWriteTime(const char* path, za::I64 stamp);
 
 // An open file's identity: the file on disk (Windows: its volume and file index; elsewhere its device and inode), its
 // last write time and size. The same file again (a pak opened twice) gives the same; a file changed or replaced, another.
