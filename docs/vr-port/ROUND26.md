@@ -27152,3 +27152,42 @@ gemini_review_ad9a401.md).
 | cleanup splitjoin tests | DONE | vr_split_join_test and vr_split_menu_test (and the commands' registration, joinTestFrame) moved as they were to `vr_splitjoin_test.cpp`; what they share in `vr_splitjoin_internal.hpp` (namespace `qvr::seat::splitjoin`: the screen's state, layout, rows and helpers; the .cpp's anonymous namespace became it). vr_splitjoin.cpp 1892 -> ~1010 lines. | d298ac705 |
 
 Tests: menu_colourpop 31/0 (vr, flat, flat after vid_restart 480x360: the restart left the window at 960x540, so the narrow case rests on the canvas argument above), menu_listfilter 124/0 flat + 67/0 vr (with the clamp off: 1 failed, the new check), menu_filter 32/0 + 32/0, menu_quick and menu_layout all passed (flat and vr), split_join_test.sh 115/0, split_menu_test 14/0, seatviews_test 207/0, flatwall 17/0, the release check (ship_relcheck.sh) passed. split_hotplug_test.sh 4/2: times out at step 4 (WaitSeat) in both runs, as noted on 12-04 ("the virtual controller A does not join"); its file is untouched. vr_menu_main_test: no such command in this tree (not run). Files: vr_menu_colourpop.inc (+ _test.inc), iw/menu_autosaves.c (M_Autosaves_CursorRow / RowCount for the test, vr_api_client.h), vr_menu_listfilter.inc, vr_splitjoin.cpp, vr_splitjoin_test.cpp, vr_splitjoin_internal.hpp, vr_viewtrace.cpp, vr_flatsight.cpp.
+
+## tutlayout: the tutorial's boards bigger and in view on entering (branch agent/tutlayout, 2026-12-06)
+
+His notes vrtutorial_2026-12-06_01-06-23, _01-08-17, _01-09-22 (flat screen): the boards too small to read and some not
+seen on entering a room. All in `Misc/quakevr/maps/vrtutorial_gen.py` (the .map, .bsp, .lit, .lux rebuilt: final
+preset, hole test 0 holes in 1,000,064 rays; 436 entities as before, in the same order).
+
+- **Every board half as big again** (its `worldtext_scale` x1.5), some more where the wall has room: LESSON 4 0.28 ->
+  0.8, LESSON 6 0.3 -> 0.8, ONLY WAY ON IS DOWN 0.3 -> 0.75, LESSON 1 0.32 -> 0.65, LESSON 5 0.28 -> 0.55, LESSON 10
+  0.3 -> 0.55, GRENADES 0.26 -> 0.55. Not changed: MOVING AND TURNING (room 2b, tutbinds' wall) and LESSON 8 (already
+  1; moved 30 lower, off the vent). Long lines rewrapped (CLIMB, GRAB/FORCE GRAB, BULLET TIME, LESSON 10, the flat
+  LESSON 6 line) so the bigger boards fit; CLIMB's flat wording key follows its new first line.
+- **`check_banners()`** (run by every write): each board inside one room's air, and its board (deepened to the wall
+  behind it) clear of every detail brush (lamps, vents, columns, frames), painted arrow, block, non-trigger brush
+  entity, world panel (taken as 0.8 of its width tall) and other board; the generator stops on one. `banner_bounds`
+  now counts a `{btn:...}` icon as 2 columns (vr_ctrlicons.hpp `iconColumns`), not its token's length.
+- **In view on entering**: LESSON 1 over the first room's way out (straight ahead of the start); room 3 (the jumping
+  yard) its north half only, y 640..896 (was 448..960): the doorway at its south-west corner, the LESSON 3 board on
+  the north wall 30 degrees left of the way in (2560); its north wall lamps moved off it, its 3 fill lights kept (a yard
+  as narrow as this gets one row: room_trims). LESSON 4 on room 4a's east wall straight ahead, over pool A. LESSON 5 on
+  room 5's east wall left of the exit door, ahead of the fall's landing, saying the kits are on the table behind you
+  (both wordings). LESSON 6 on room 6's east wall straight ahead of the way in, the keycard crate under it
+  (`R6_CRATE` 5408 1216; its tips with it). Room 10 (throwing): a block fills the yard's north-west (x < 3184, y > -48,
+  `R10_BLOCK`, structural, to the sky): the yard is an L, south from the way in to the rockets' table, then west past
+  the rocks' table and the grate to the way out; LESSON 10 on the block's face straight ahead of the way in, its words
+  saying where to go; room 11's north window (into the block) gone, the yard's fill lights over the block moved to the
+  way in (`FILL_MOVED`: same count and order).
+- **Playtest** (`vrtutorial_playtest.py`): the crate's walk-up from `R6_CRATE`; the throw gate walks south past the
+  block first (3312 -200). Scenarios: tutorial_lesson1, tutorial_lesson6, tutorial_keycrate starts follow the moved
+  board and crate; new tutorial_jumpyard, tutorial_healboard, tutorial_grenadeyard.
+
+Tests: the full playthrough equals next's (16 of 52 both; low-impact mode): on next too the swim gate fails (the
+Swimming Style panel's mock click leaves vr_swim 1; a direct `vr_worldui_point 2 0.3 0.4` + attack does nothing on next's
+map either: not this branch's, worth a look), so the rest is stuck. From `--from fall`: fall, heal, key, fight_h,
+grunt_dead, rifle pass as on next; then room 8 (BACKLOG); the same table as next's but armour (next PASS, here the kit
+had gone before the mock reached it, the player stuck in room 8 and set down at the ropes: it passes from `--from
+throw`). `--from throw`: throw (through the L yard), fire, blades, bash, ropes, armour, arena_save pass; the arena's
+waves fail as in next's run. Scenes (flat, runall): 10 tutorial scenes OK. checklist_tests_check 485/0.
+Flat screenshots before/after (scratch, not committed): every changed room's board in view from its doorway.

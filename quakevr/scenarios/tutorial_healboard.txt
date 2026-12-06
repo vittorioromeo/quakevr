@@ -1,0 +1,9 @@
+# tutorial_healboard: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutlayout (ROUND26.md):
+# vrtutorial's lesson 5 room where the fall from room 4c lands, facing the exit door: the "LESSON 5: HEALING" board left
+# of it (4940 1376 6), naming the health kits' table behind.
+title Tutorial lesson 5: the healing board after the drop
+map vrtutorial
+start 4688 1200 -120 0
+god
+notarget
+hint Where the fall lands, facing the exit door: the LESSON 5 board is left of the door, big, and says the health kits are on the table behind you (turn round: the table with two kits). The FORCE GRAB board is right of the door; the door's own board over it.
