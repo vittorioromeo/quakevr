@@ -571,6 +571,7 @@ struct PieceFrame
 // Its armour made clean (vr_agarmor_clean; Wearer::clean): a humanoid's limbs on their own skin, its grids smoothed.
 constexpr float cleanLimbLo = 0.75f, cleanLimbHi = 1.3f; // (smoothGrid: a limb's ring's corners within these of its median)
 constexpr float cleanTorsoLo = 0.6f, cleanTorsoHi = 1.4f; // (the cuirass's: a torso is deeper than wide or wider than deep)
+constexpr float    cleanSink = 0.3f; // (smoothGrid: a corner eased in by this much at most from where it fits the skin)
 [[nodiscard]] bool cleanOf(const char* model)
 {
     return !isPlayerBody(model) &&
@@ -1489,7 +1490,8 @@ void smoothGrid(PlateGrid& g, bool torso)
             g.at2(ring, c) = za::clamp(g.at2(ring, c), median * lo, median * hi);
         }
     }
-    za::Vector<float> was;
+    const za::Vector<float> clamped = g.radius;
+    za::Vector<float>       was;
     for (int pass = 0; pass < (torso ? 1 : 2); pass++)
     {
         was = g.radius;
@@ -1511,6 +1513,11 @@ void smoothGrid(PlateGrid& g, bool torso)
             g.at2(ring, c) = at(was, up * g.cols + c) * 0.25f + at(was, ring * g.cols + c) * 0.5f +
                              at(was, down * g.cols + c) * 0.25f;
         }
+    }
+    // (eased in by cleanSink at most: the skin it was fitted to stays under it)
+    for (int i = first * g.cols; i < count(g.radius); i++)
+    {
+        at(g.radius, i) = za::max(at(g.radius, i), at(clamped, i) - cleanSink);
     }
 }
 

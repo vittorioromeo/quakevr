@@ -27152,3 +27152,41 @@ gemini_review_ad9a401.md).
 | cleanup splitjoin tests | DONE | vr_split_join_test and vr_split_menu_test (and the commands' registration, joinTestFrame) moved as they were to `vr_splitjoin_test.cpp`; what they share in `vr_splitjoin_internal.hpp` (namespace `qvr::seat::splitjoin`: the screen's state, layout, rows and helpers; the .cpp's anonymous namespace became it). vr_splitjoin.cpp 1892 -> ~1010 lines. | d298ac705 |
 
 Tests: menu_colourpop 31/0 (vr, flat, flat after vid_restart 480x360: the restart left the window at 960x540, so the narrow case rests on the canvas argument above), menu_listfilter 124/0 flat + 67/0 vr (with the clamp off: 1 failed, the new check), menu_filter 32/0 + 32/0, menu_quick and menu_layout all passed (flat and vr), split_join_test.sh 115/0, split_menu_test 14/0, seatviews_test 207/0, flatwall 17/0, the release check (ship_relcheck.sh) passed. split_hotplug_test.sh 4/2: times out at step 4 (WaitSeat) in both runs, as noted on 12-04 ("the virtual controller A does not join"); its file is untouched. vr_menu_main_test: no such command in this tree (not run). Files: vr_menu_colourpop.inc (+ _test.inc), iw/menu_autosaves.c (M_Autosaves_CursorRow / RowCount for the test, vr_api_client.h), vr_menu_listfilter.inc, vr_splitjoin.cpp, vr_splitjoin_test.cpp, vr_splitjoin_internal.hpp, vr_viewtrace.cpp, vr_flatsight.cpp.
+
+## xbowarmour: AD's crossbow knight's armour made clean (branch agent/xbowarmour, 2026-12-06)
+
+His note (vrtesthall_2026-12-06_01-23-54): the crossbow knight's armour "completely messed up": jagged edges, sharp turns, gaps
+and holes; not salvageable by tweaking.
+- **Why** (`vr_agarmor_dump`, pictures by `Misc/quakevr/agarmor_dump_view.py`): the armour is made on the model's rest pose,
+  and his rest pose has his hands on his hips, his left forearm across his belly, his left hand in front of his thighs (the
+  death guard's arms hang down). And his low-poly arms weigh on two or three bones each: at weight 0.5 his right forearm's
+  region was a sliver at his hip (19 vertices, at weight 0.34 also his shoulder's top, 8 units off the bone), his upper
+  arms' nearly nothing, his shins' only his feet. So a forearm's rings found what the whole skin had round them (his torso:
+  radii 7 to 12 round a forearm 3 wide, the pink ball), his thighs' top rings his left hand (shards), and the low-poly
+  elbow and hip put rings' middles a unit or two aside and single corners far out (9 units on a ring of 4).
+- **Clean generation** (`Wearer::clean`, on for `progs/vrdcrossbow.mdl` alone; `vr_agarmor_clean`: 1 the marked kinds,
+  default; 0 none, as before; 2 every armed humanoid, a trial; Debug > Clean Armour Generation, beside the armour's fit
+  rows; a change makes the shells again): `limbSkin` gives each limb its own skin (an arm's triangles weighing half on that
+  arm, clavicle to hand; a leg's every triangle not weighing half on an arm) for the whole-skin rays, and its region: that
+  skin's vertices nearest the limb's bone of all the rig's bones (`PieceFrame::own`, used by fieldOf; no fringe by weight);
+  planGrid puts a clean limb's rings' middles on their least-squares line; `smoothGrid` (after the fit and the mirroring,
+  before armour.txt's tweaks) keeps each ring's corners within 0.75-1.3 of its median (the cuirass 0.6-1.4), eases them
+  round the ring (two passes; the cuirass one) and along the piece, then lets none sink more than 0.3 under where it fitted
+  (`cleanSink`). Nothing else changes: same rows, columns, plates, textures, leather.
+- **Unchanged**: every other kind's shell byte for byte (vr_agarmor_info hashes before and after: the grunt, the death
+  guard, soldier, enforcers, knight, death knight, the eight player bodies; the beasts' code untouched); with
+  `vr_agarmor_clean 0` the crossbow knight's own hash is next's (986e6ad4). armour.txt untouched (his death guard tweaks
+  are his). The crossbow knight has no tweaks: the clean shell is what he tunes from.
+- **Fit** (`vr_agarmor_check progs/vrdcrossbow.mdl`, 6/0 both ways): body in a plate at most 0.44 deep (as before; 0.25
+  without the sink guard), 294 of 2566 plate vertices hidden in the body (282 before).
+- **Debug**: `vr_agarmor_dump <model>` prints "agd" lines (the body and its weights, each piece's region, its grid's corners
+  with the bone under them, the shell) for `agarmor_dump_view.py <dump> <png> [label]`: four views, the regions above,
+  the plates below.
+- **Renders** (low-res, his game was up): `scratch/xbowarmour_before_after.png` (the Armour Studio, Kind Crossbow Knight,
+  yellow: front, side, back, animation frames 20 and 45; before | after), `scratch/xbowarmour_source_before.png` and
+  `_after.png` (regions and plates in the rest pose).
+- **Tests**: vr_agarmor_check crossbow 6/0 (clean 0 and 1), death guard 6/0; armourspawn 11/0; armourclone 8/0;
+  vr_agarmor_test 15 71/0; agarmor bridge check (crossbow) 0/0 (it has no cases for him).
+- **Open**: his raised arms in animation (frame 20) still pull a flap off the shoulder: a pauldron's top ring rides his chest
+  (its corners take the skin's weights under them, as every humanoid's do), so lifting the arm overhead stretches it.
+  The death guard could take `vr_agarmor_clean 2` (try it; his tweaks were made on the old shell, so not on by default).
