@@ -29013,3 +29013,21 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   10/0 next, 10/0 branch; 279 3/0 next, 3/0 branch (their batch failures in the 257-case set don't repeat alone);
   264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
   knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
+
+## questcheck: the hub holds 72 Hz on the Quest (Q-P2 dropped); texture mips on the job threads on by default on the Quest (branch agent/questcheck, 2026-12-07)
+
+- **Hub on the headset** (release APK of next ec905bae8, his config, posed as worn; his config already had the Quest
+  defaults: hub dynres floor 0.55, 36 Hz lightmap and torch flicker, shafts off, 24 voices): vrstart's spawn holds
+  72 Hz at dynres 0.55 (every frame at the floor): period median 13.92 ms, 0% of frames over 20 ms, 0-0.3% missed;
+  GPU 11.35 ms median (the budget 11.8), CPU busy 7.05. Hence Q-P2 (hub LOD / far-prop culling) is dropped: it would
+  only buy resolution there. A higher dynres floor needs ~0.6 ms of eye GPU per +0.05 of scale.
+- **`vr_tex_mips_jobs` default 1 on Android, 0 on the PC** (vr_cvars.inc `QVR_TEX_MIPS_JOBS_DEFAULT`; the Debug row's
+  help says so). Headset, e1m1 as a launch's first map, cold (an empty `vr_cache_dir` a launch) and warm, interleaved,
+  medians of 3: the CPU's levels 120 -> 46 (cold) / 32 (warm) ms, mips made and uploaded 232 / 229 -> 159 / 147 ms,
+  every j1 run below every j0 run; the map load's total spreads +-600 ms launch to launch, more than this. The PC kept
+  0 (skinmips: a net loss there). Same bytes (skinmips' compare; again here: PC e1m1 with 2, 0 differed).
+- Seen on the way, not fixed: a warm Quest load of e1m1 spends 4.2 s in "first frame drawn" against 0.7 s cold, so
+  warm loads total ~0.8 s more than cold (proposal Q4 in review perf_1207/deepquest.md section 12).
+- BACKLOG section 11: single-pass as one render pass on the Quest (S2).
+- Tests: vr_disk_pack_test 16/0, vr_model_slot_test 12/0, e1m1 with `vr_tex_mips_jobs 2` 0 differed (PC). Headset runs:
+  deepquest.md section 12; his APK, data files and 461 saves back as found.
