@@ -27134,3 +27134,21 @@ light" (66 of 397) and grass_cut "a shot's path 5 over the grass nicks a few cel
   skin, bracers and worn armour's plates undyed: 60/0. It still catches breaks. A copy of his file plus a paint patch on
   the head fails "skin 0 in use: head ... not dyed (1620, 0, 0)". A copy with every palette row a player clothes row
   fails 25 checks, the as-made and in-use ones alike.
+
+## gemrev2_menu: Gemini review ad9a401, the menus' findings (branch agent/gemrev2_menu, 2026-12-06)
+
+The review's menu and misc findings, each checked against the code first (C:/OHWorkspace/qvr-kit/scratch/fb1127n/
+gemini_review_ad9a401.md).
+
+| id | verdict | what | commit |
+|---|---|---|---|
+| 2.3 | PARTLY | `openColourPop` took its sides from `glcanvas`, the canvas the last frame's 2D pass ended on (flat: CANVAS_DEFAULT, window pixels 0..960; VR: CANVAS_MENU; the test prints it). Fixed: the menu canvas's bounds (`Draw_GetCanvasTransform(CANVAS_MENU)`), as the filter panel does. The overflow claimed for 4:3/narrow windows can't happen: the menu canvas is at least 420 units wide (`s = min(w/420, h/320)`, gl_draw.c) and the pop-up, 296 wide round midPos 204, spans 56..352, inside it; the window canvas is wider still. | 0313598b0 |
+| 2.4 | CONFIRMED | Load Autosave's cursor stayed past the list when the filter's text matched fewer (none): Enter did nothing, the arrow gone. Reproduced: menu_listfilter's new check failed "row 1 of 1" with the clamp off. Fixed in `M_Autosaves_Filter` (clamped to the rows listed). The Scope toggle can't cause it (its row is the cursor's, always listed). | 57cd27e0c |
+| perf 3 | CONFIRMED | `VR_ListFilterAdd` lowered and split the query for every row on every keystroke. Now once in `VR_ListFilterBegin` (ListFilter's phrase/words/tokens). Clearly free; not timed. | 23c2fcef9 |
+| low splitjoin | CONFIRMED | With the controller layout shown (Tab/Y) the Game rows are hidden, yet the mouse hovered and clicked them (`splitHitAt`). Now no row is hit while it is shown. | e58632355 |
+| low viewtrace | CONFIRMED | `vr_debug_views_test` set `testing` before `arm(3)` ended a running trace's frame, checking that frame against the new test. Now the old trace's frame ends as it was, then the test is set up. | 3420f3e74 |
+| cleanup flashlightColour | REJECTED | `vr_flashlight_saturation` is a Tunable, not a cvar: `ColourProbe::of` takes a `cvar_t` (doesn't compile), and it is no pop-up channel (the colour table's flashlight row is the hue alone), so `.value` is right. | - |
+| cleanup elbowPole | CONFIRMED | The `|| (h == stanceHand && h != lookHand)` clause only led to `return 0` when `wall <= 0`, which the `h != lookHand` test after it returns anyway. Removed. | 006485411 |
+| cleanup splitjoin tests | DONE | vr_split_join_test and vr_split_menu_test (and the commands' registration, joinTestFrame) moved as they were to `vr_splitjoin_test.cpp`; what they share in `vr_splitjoin_internal.hpp` (namespace `qvr::seat::splitjoin`: the screen's state, layout, rows and helpers; the .cpp's anonymous namespace became it). vr_splitjoin.cpp 1892 -> ~1010 lines. | d298ac705 |
+
+Tests: menu_colourpop 31/0 (vr, flat, flat after vid_restart 480x360: the restart left the window at 960x540, so the narrow case rests on the canvas argument above), menu_listfilter 124/0 flat + 67/0 vr (with the clamp off: 1 failed, the new check), menu_filter 32/0 + 32/0, menu_quick and menu_layout all passed (flat and vr), split_join_test.sh 115/0, split_menu_test 14/0, seatviews_test 207/0, flatwall 17/0, the release check (ship_relcheck.sh) passed. split_hotplug_test.sh 4/2: times out at step 4 (WaitSeat) in both runs, as noted on 12-04 ("the virtual controller A does not join"); its file is untouched. vr_menu_main_test: no such command in this tree (not run). Files: vr_menu_colourpop.inc (+ _test.inc), iw/menu_autosaves.c (M_Autosaves_CursorRow / RowCount for the test, vr_api_client.h), vr_menu_listfilter.inc, vr_splitjoin.cpp, vr_splitjoin_test.cpp, vr_splitjoin_internal.hpp, vr_viewtrace.cpp, vr_flatsight.cpp.

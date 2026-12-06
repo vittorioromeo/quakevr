@@ -2814,13 +2814,8 @@ float elbowPole(int h, glm::vec3& way)
     // The gun's own hand, its gun pushed back by a wall into the turned chest: its elbow out at its side and a little
     // down, so the forearm comes across in front of the chest, not into it (vr_flat_wall_elbow).
     // (Eased once a frame: wallElbow; it eases out after the hand stops being the gun's.)
-    if (const float wall = h >= 0 && h < HAND_COUNT && h != st().lookHand ? st().wallElbow[h] : 0.f;
-        wall > 0.f || (h == st().stanceHand && h != st().lookHand))
+    if (const float wall = h >= 0 && h < HAND_COUNT && h != st().lookHand ? st().wallElbow[h] : 0.f; wall > 0.f)
     {
-        if (wall <= 0.f)
-        {
-            return 0.f;
-        }
         way = glm::normalize(st().lookView[1] * (h == HAND_OFF ? -1.f : 1.f) - st().lookView[2] * wallElbowDown);
         return wall;
     }

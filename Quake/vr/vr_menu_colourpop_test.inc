@@ -12,6 +12,7 @@
 //   3. Crosshair Colour, by the gamepad: A opens it (the hue alone); the d-pad right twice steps it; B cancels (back);
 //      A again, d-pad left, down to OK, A: kept, the row's text "H 175".
 //   4. Search: "glove colour" typed, its result picked: the Glove Colour row's page, the pop-up open on the gloves.
+//   5. Multiplayer > Setup's pop-up: it and Glove Colour's inside the menu canvas's sides (gemrev2 2.3: a narrow window).
 // Every setting put back (Search's text and recent list too). Ends on "menu_colourpop: N passed, M failed".
 // "show <cvar>" / "show setup": a pop-up open.
 
@@ -40,6 +41,30 @@ void popCheck(bool ok, const char* what)
     {
         Con_Printf("%s: PASS %s\n", colourPopTestName, what);
     }
+}
+
+// The pop-up inside the menu canvas's sides, whatever canvas the last frame ended on (gemrev2 2.3).
+void popInsideMenu(const char* what)
+{
+    const ColourPop& pop = colourPopState();
+    drawtransform_t  t;
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    float l, top, r, b;
+    Draw_GetTransformBounds(&t, &l, &top, &r, &b);
+    // (what the last frame left on: the canvas the pop-up's sides were once taken from)
+    Con_Printf("%s: %s: the last canvas %d, %g to %g\n",
+               colourPopTestName,
+               what,
+               static_cast<int>(glcanvas.type),
+               static_cast<double>(glcanvas.left),
+               static_cast<double>(glcanvas.right));
+    popCheck(pop.open && pop.x >= static_cast<int>(l) + 4 && pop.x + popWidth <= static_cast<int>(r) - 4,
+             va("%s: the pop-up inside the menu's sides (x %d to %d, the menu %g to %g)",
+                what,
+                pop.x,
+                pop.x + popWidth,
+                static_cast<double>(l),
+                static_cast<double>(r)));
 }
 
 void keepPopSetting(cvar_t& var)
@@ -191,6 +216,7 @@ void qvr::menu::colourPopTest_f()
                     pop.count));
         popCheck(pop.focus == 0 && pop.title && !strcmp(pop.title, "Glove Colour"), "Hue selected, titled Glove Colour");
         popCheck(colourNear(pop.beforeColour, gloveColour(ColourProbe{})), "its Before swatch the gloves' colour");
+        popInsideMenu("Glove Colour");
         t.before = vr_glove_saturation.value;
         t.step   = pop.count > 1 ? sliderStep(pop.channels[1]) : 0.f;
         next("vr_mock_key rightarrow\nwait\nvr_mock_key downarrow\nwait\nvr_mock_key rightarrow\nwait\n", "kbmid");
@@ -350,6 +376,10 @@ void qvr::menu::colourPopTest_f()
     if (!strcmp(phase, "sclose"))
     {
         popCheck(!pop.open && !strcmp(vr_glove_hue.string, "105"), "Escape: closed, the gloves' colour as it was");
+        // 5. Multiplayer > Setup's colour row's pop-up (opened as its key does; closed at once).
+        VR_MenuSetupColourPop();
+        popInsideMenu("Setup's colour");
+        closeColourPop();
         search.query  = t.query;
         search.recent = t.recent;
         searchResolveRecent();

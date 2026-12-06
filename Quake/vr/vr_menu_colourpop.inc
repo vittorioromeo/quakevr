@@ -133,14 +133,20 @@ void openColourPop(const Item& opener, const za::Vector<Item>* list, int page, b
     const Layout l       = layout();
     const bool   inWorld = menu::isWorldInstance(currentMenu) && worldViews[currentMenu - menu::worldInstance].set;
     const float* view    = inWorld ? worldViews[currentMenu - menu::worldInstance].box : nullptr;
-    const int    left    = inWorld ? static_cast<int>(view[0]) + 4 : static_cast<int>(glcanvas.left) + 4;
-    const int    right   = inWorld ? static_cast<int>(view[2]) - 4 : static_cast<int>(glcanvas.right) - 4;
-    const int    top     = inWorld ? static_cast<int>(view[1]) + 4 : l.top + 4;
-    const int    bottom  = inWorld ? static_cast<int>(view[3]) - 4 : l.bottom - 4;
-    const int    middle  = inWorld ? (left + right) / 2 : midPos; // (over the page's rows: their values start there)
-    pop.x                = q_max(left, q_min(middle - popWidth / 2, right - popWidth));
-    pop.top              = q_max(top, q_min((top + bottom - pop.height) / 2, bottom - pop.height));
-    pop.open             = true;
+    // (The menu canvas's edges, not glcanvas's: this runs from a key or a command, glcanvas then the canvas the last
+    // frame's 2D pass ended on, gemrev2 2.3.)
+    float           menuLeft, menuTop, menuRight, menuBottom;
+    drawtransform_t menuCanvas;
+    Draw_GetCanvasTransform(CANVAS_MENU, &menuCanvas);
+    Draw_GetTransformBounds(&menuCanvas, &menuLeft, &menuTop, &menuRight, &menuBottom);
+    const int left   = inWorld ? static_cast<int>(view[0]) + 4 : static_cast<int>(menuLeft) + 4;
+    const int right  = inWorld ? static_cast<int>(view[2]) - 4 : static_cast<int>(menuRight) - 4;
+    const int top    = inWorld ? static_cast<int>(view[1]) + 4 : l.top + 4;
+    const int bottom = inWorld ? static_cast<int>(view[3]) - 4 : l.bottom - 4;
+    const int middle = inWorld ? (left + right) / 2 : midPos; // (over the page's rows: their values start there)
+    pop.x            = q_max(left, q_min(middle - popWidth / 2, right - popWidth));
+    pop.top          = q_max(top, q_min((top + bottom - pop.height) / 2, bottom - pop.height));
+    pop.open         = true;
     qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
 }
 

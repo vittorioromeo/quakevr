@@ -3043,6 +3043,10 @@ void qvr::menu::listFilterTest_f()
     if (!strcmp(phase, "autosavesnone"))
     {
         check(M_Autosaves_ShownCount() == 0, "nonsense added: no autosave listed");
+        check(M_Autosaves_CursorRow() >= 0 && M_Autosaves_CursorRow() < M_Autosaves_RowCount(),
+              va("the cursor on a row still listed (row %d of %d, gemrev2 2.4)",
+                 M_Autosaves_CursorRow(),
+                 M_Autosaves_RowCount()));
         Cbuf_AddText("vr_mock_key escape\nwait\nwait\nvr_menu_listfilter_test autosavescleared\n");
         return;
     }
