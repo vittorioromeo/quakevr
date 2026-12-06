@@ -74,10 +74,11 @@ extern "C"
         cshift_t contents;         // v_cshift's empty contents' tint (cshift_empty; the demo rewind keeps it)
         float    gunyaw, gunpitch; // CalcGunAngle's smoothing (its old statics)
         float    stepz;            // V_CalcRefdef's stair smoothing (its old static oldz)
-        float    liftz;            // the view entity's height last frame (a lift's rise followed: VR_ViewLiftRise)
-        vrect_t  rect;             // the window area this seat's view and HUD are drawn in: the whole window until
-                                   // the layouts (SPLITSCREEN.md phases 7, 11: SCR_SeatRect)
-        vrect_t viewrect;          // the 3D view's part of it (scr_vrect: viewsize, the status bar's room)
+        float    bob;     // V_CalcRefdef's walk bob this frame (units up; a flat body is posed without it: flatbob)
+        float    liftz;   // the view entity's height last frame (a lift's rise followed: VR_ViewLiftRise)
+        vrect_t  rect;    // the window area this seat's view and HUD are drawn in: the whole window until
+                          // the layouts (SPLITSCREEN.md phases 7, 11: SCR_SeatRect)
+        vrect_t viewrect; // the 3D view's part of it (scr_vrect: viewsize, the status bar's room)
         // phase 7: the seat's last drawn view (gl_screen.c SCR_DrawSeats; vr_seat_render_test reads them)
         int      drawnframes; // its tile drawn this many times
         vrect_t  drawnrect;   // the tile it was drawn in

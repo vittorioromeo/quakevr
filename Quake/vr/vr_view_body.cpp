@@ -307,7 +307,8 @@ void setupBody(const hands::State& s)
     // Flatscreen play: the body rides the drawn view's own move off the pose's eye (the walk's bob, a step's easing) as
     // the drawn hands do (flatplay::drawnOffset), so the arms move with the hands. The whole body: its head height
     // stays (taking the bob in the legs changed the crouch's depth, and crouched the shoulders moved 2.5 on the screen
-    // against 0.1), so the feet ride the bob too, a few units off the floor at most.
+    // against 0.1), so the feet ride the step's easing too. (flatbob: not the walk's bob, view.c's or the forward one:
+    // the body is posed off the eye without them, its feet on the floor, the hands and the camera bobbing.)
     b.ride                   = b.shown ? flatplay::bodyRide(s) : glm::vec3{0.f};
     b.shade                  = showPlayerState;
     view::PauldronLook& look = b.pauldrons;
