@@ -55,17 +55,10 @@ Flat-screen: load the scene (the tutorial's exit portal ahead, a shotgun in hand
 ## Deaths
 Flat-screen or VR: Kill grunts with a nailgun and a shotgun (not point-blank super shotgun): each takes a few balance steps away from the hit with his feet on the floor (no floating), arms flailing, then his legs give and he collapses; a few twitches on the ground {tags:vr,flatscreen,enemies} {test:deathstudio}
 ## Elites
-Flat-screen or VR: With Elites in Hard and Nightmare on (now the default), play e1m1 on Nightmare: a few grunts (about 5 on average, rarely none) glow gold as elites; on Easy or Normal, or with the setting off, none. {tags:vr,flatscreen,enemies} {test:elite_spawn_e1m1}
 ## Hurt and gore
-Flat-screen or VR: in a Copper map (Select Campaign > Copper; no scene for its maps), shoot and hit monsters: gore, wounds, small gibs, flinches and damage numbers show as in Quake's maps, and the enemy damage setting applies. {tags:vr,flatscreen,mods} {test:hub_start}
-Flat-screen or VR: in Dissolution of Eternity, hit a stone knight statue with a weapon: it sparks like stone, no blood. {tags:vr,flatscreen,mods} {test:rogue_r1m1}
 ## Arcane Dimensions' knights
 Flat-screen or VR: fight Arcane Dimensions' crossbow knights and death guards: when one aims or swings, its upper arm no longer sinks into its chest and its elbow stays low near where the pose puts it, without the elbow snapping up or down as the arm nears the body. {tags:vr,flatscreen,enemies,mods} {test:ad_knights_fight}
 ## Quoth
-Flat-screen or VR: play Quoth's ne_marb from the Map Library: the waves spawn and the ring doors open. {tags:vr,flatscreen,mods,quoth} {test:quoth_ne_marb}
-Flat-screen or VR: in Quoth's kellbase1 press the three buttons: enforcers, then pyros, then eliminators arrive, and killing all 16 opens the exit lock and makes the plasma gun. {tags:vr,flatscreen,enemies,mods,quoth} {test:quoth_kellbase_buttons}
-Flat-screen or VR: in Quoth's lpqsp1 shoot the button by the vore trap: about 5 s later its secret door opens. {tags:vr,flatscreen,mods,quoth} {test:quoth_lpqsp1}
-Flat-screen or VR: in Quoth's metmon, each stage's switches unlock the next, and the fourth shuts down the portal sphere. {tags:vr,flatscreen,mods,quoth} {test:quoth_metmon}
 
 [6. Flat-screen: Rig Studio and the other studios]
 ## AD's death guard and crossbow knight
@@ -119,7 +112,6 @@ Flat-screen or VR: type vr_bot_navmesh 1 in the host's console in deathmatch wit
 Flat-screen or VR: coop with a bot teammate by e1m1's first lift: ride the lift up and leave the bot below: it never stands under the raised lift, it waits at the edge and boards when the lift comes down. {tags:vr,flatscreen,multiplayer} {test:mp_coop_shaft}
 Flat-screen or VR: in coop, kill an enforcer with a player who lacks the nailgun while the other has it: the killer's arsenal decides the drop; an enforcer killed by a monster drops by anyone's arsenal {tags:vr,flatscreen,multiplayer} {test:mp_coop_enforcer}
 ## Splitscreen
-Flat-screen: start the game with two controllers already plugged in: both work in the menus and the join screen without unplugging one (the console says "Gamepad found" if one was missed at start). {tags:flatscreen,splitscreen} {test:split_coop}
 
 # Session: VR
 
