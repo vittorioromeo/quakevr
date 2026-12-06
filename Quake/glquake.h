@@ -338,6 +338,7 @@ typedef enum {
 extern unsigned glstate;
 void GL_SetState (unsigned mask);
 void GL_ResetState (void);
+void GL_ForceNoDepth (qboolean on); // QVR: audit T1.1 (vr_ui_in_scene): every draw untested and unwritten in depth while on
 void GL_SampleShading (qboolean on); // QVR: GL_SAMPLE_SHADING (vr_gl_sample_shading)
 
 extern GLint ssbo_align; // SSBO alignment - 1

@@ -70,8 +70,10 @@ inline constexpr Tunable vr_gl_alias_nofb{"vr_gl_alias_nofb", "1", tunableValue(
 inline constexpr Tunable vr_gl_alias_flat{"vr_gl_alias_flat", "1", tunableValue("1")};
 inline constexpr Tunable vr_gl_alias_vlight{"vr_gl_alias_vlight", "0", tunableValue("0")};
 inline constexpr Tunable vr_gl_foveation{"vr_gl_foveation", "0", tunableValue("0")};
+inline constexpr Tunable vr_gpu_wait_prev{"vr_gpu_wait_prev", "1", tunableValue("1")};
+inline constexpr Tunable vr_gpu_cull_once{"vr_gpu_cull_once", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3479]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3483]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ghost_hands_solid = tunables[53];
 inline constexpr Tunable& vr_gear_anchor_deadzone = tunables[174];
 inline constexpr Tunable& vr_gear_anchor_speed = tunables[175];
@@ -133,6 +135,8 @@ inline constexpr Tunable& vr_gl_alias_nofb = tunables[3001];
 inline constexpr Tunable& vr_gl_alias_flat = tunables[3002];
 inline constexpr Tunable& vr_gl_alias_vlight = tunables[3003];
 inline constexpr Tunable& vr_gl_foveation = tunables[3006];
+inline constexpr Tunable& vr_gpu_wait_prev = tunables[3480];
+inline constexpr Tunable& vr_gpu_cull_once = tunables[3481];
 #endif
 
 } // namespace qvr

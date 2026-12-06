@@ -1075,7 +1075,7 @@ void GL_AcquireFrameResources (void)
 	frameres_t *frame = &frameres[frameres_idx];
 	size_t i, num_garbage_bufs;
 
-	if (prev_frame->fence)
+	if (prev_frame->fence && VR_GLWaitPrevFrame ()) // QVR: audit T1.2 (vr_gpu_wait_prev)
 		GL_WaitSyncFunc (prev_frame->fence, 0, GL_TIMEOUT_IGNORED);
 
 	if (frame->fence)

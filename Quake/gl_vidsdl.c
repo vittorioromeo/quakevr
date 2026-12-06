@@ -1381,9 +1381,20 @@ static void GL_CheckExtensions (void)
 GL_SetStateEx
 =============
 */
+// QVR BEGIN: audit T1.1 (vr_ui_in_scene): the UI drawn into a framebuffer with the scene's depth tests and writes no depth,
+// as in the image's colour-only framebuffer (GL_ForceNoDepth)
+static unsigned gl_state_forced = 0; // seat-shared: the GL context's state
+static unsigned gl_state_before_force = 0; // seat-shared: the GL context's state
+// QVR END
+
 static void GL_SetStateEx (unsigned mask, unsigned force)
 {
-	unsigned diff = (mask ^ glstate) | force;
+	// QVR BEGIN: audit T1.1 (GL_ForceNoDepth): was unsigned diff = (mask ^ glstate) | force;
+	unsigned diff;
+
+	mask |= gl_state_forced;
+	diff = (mask ^ glstate) | force;
+	// QVR END
 
 	if (diff & GLS_MASK_BLEND)
 	{
@@ -1505,6 +1516,32 @@ void GL_ResetState (void)
 {
 	GL_SetStateEx (GLS_DEFAULT_STATE, ~0u);
 }
+
+// QVR BEGIN: audit T1.1 (vr_ui_in_scene)
+/*
+=============
+GL_ForceNoDepth
+
+Every draw until it is turned off again neither tests nor writes depth, whatever its own state asks: the UI drawn into
+the eye's scene framebuffer (its depth still there) as it is drawn into the image's colour-only framebuffer (no depth
+attachment: the test passes, nothing written). Off: the state before it back.
+=============
+*/
+void GL_ForceNoDepth (qboolean on)
+{
+	if (on && !gl_state_forced)
+	{
+		gl_state_before_force = glstate;
+		gl_state_forced = GLS_NO_ZTEST | GLS_NO_ZWRITE;
+		GL_SetStateEx (glstate, 0);
+	}
+	else if (!on && gl_state_forced)
+	{
+		gl_state_forced = 0;
+		GL_SetStateEx ((glstate & ~(GLS_NO_ZTEST | GLS_NO_ZWRITE)) | (gl_state_before_force & (GLS_NO_ZTEST | GLS_NO_ZWRITE)), 0);
+	}
+}
+// QVR END
 
 // QVR BEGIN: per-sample shading switchable (vr_gl_sample_shading) and off for the draws that ask
 /*

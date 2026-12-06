@@ -75,6 +75,8 @@
 #include "tunables/vr_tunables_misc_e.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
+#include "tunables/vr_tunables_misc_u.hpp"
+#include "tunables/vr_tunables_misc_x.hpp"
 #include "vr_upscale.hpp"
 #include "vr_water.hpp"
 #include "vr_window.hpp"
@@ -438,6 +440,36 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
     {
         reinterpret_cast<AttachFn>(SDL_GL_GetProcAddress(
             "glFramebufferRenderbuffer"))(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depth.depth);
+    }
+    // audit T2.7 (vr_xr_tile_msaa, a measure): the eye's scene multisampled on chip, resolved into the image as the
+    // tile is stored (GL_OVR_multiview_multisampled_render_to_texture / GL_EXT_multisampled_render_to_texture); the
+    // depth too. Read as the image's framebuffers are made: set it at launch.
+    if (const int samples = static_cast<int>(vr_xr_tile_msaa.value); samples >= 2)
+    {
+        using MsMultiviewFn = void(APIENTRY*)(GLenum, GLenum, GLuint, GLint, GLsizei, GLint, GLsizei);
+        using Ms2DFn        = void(APIENTRY*)(GLenum, GLenum, GLenum, GLuint, GLint, GLsizei);
+        using MsStorageFn   = void(APIENTRY*)(GLenum, GLsizei, GLenum, GLsizei, GLsizei);
+        if (layered)
+        {
+            if (const auto ms = reinterpret_cast<MsMultiviewFn>(
+                    SDL_GL_GetProcAddress("glFramebufferTextureMultisampleMultiviewOVR")))
+            {
+                ms(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, image, 0, samples, eye, 1);
+                ms(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, depth.depth, 0, samples, eye, 1);
+            }
+        }
+        else if (const auto ms2d = reinterpret_cast<Ms2DFn>(SDL_GL_GetProcAddress("glFramebufferTexture2DMultisampleEXT")))
+        {
+            ms2d(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, image, 0, samples);
+            reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, depth.depth);
+            reinterpret_cast<MsStorageFn>(SDL_GL_GetProcAddress(
+                "glRenderbufferStorageMultisampleEXT"))(GL_RENDERBUFFER, samples, GL_DEPTH24_STENCIL8, width, height);
+            reinterpret_cast<BindFn>(SDL_GL_GetProcAddress("glBindRenderbuffer"))(GL_RENDERBUFFER, 0);
+        }
+        Con_Printf("VR: eye %d's image drawn with %d samples on chip (vr_xr_tile_msaa): status 0x%x\n",
+                   eye,
+                   samples,
+                   GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER));
     }
     if (layered)
     {
@@ -2074,6 +2106,22 @@ using namespace qvr;
 
 // V_RenderView has already established the exact camera (including its projection override).
 // Each view prepares its own portal; R_RenderView directly avoids recursion and a second entity setup.
+// audit T1.2: Ironwail's GPU-side wait (glWaitSync) for the last frame's commands at a frame's start. The ring of
+// frame resources (FRAMES_IN_FLIGHT host and device buffers) is guarded by the CPU's wait for each slot's own fence;
+// the GPU runs one context's commands in order anyway. 0: no wait (vr_gpu_wait_prev).
+extern "C" int VR_GLWaitPrevFrame()
+{
+    return vr_gpu_wait_prev.value != 0.f;
+}
+
+// audit T2.6 (a probe, vr_gpu_cull_once 1): the second eye of two-pass stereo draws the world with the first eye's cull
+// (its indirect commands and indices kept): the GPU's per-eye cull compute's cost. Not exact: what only the second eye
+// sees past the first's frustum is missing (a measure, not a mode).
+extern "C" int VR_CullReuseFirstEye()
+{
+    return vr_gpu_cull_once.value != 0.f && stereo::renderingEye && !stereo::firstEye && VR_StereoSinglePhase() == 0;
+}
+
 extern "C" void VR_RenderPortalForView()
 {
     // splitview: the views' targets made at the size the scene targets are (SCR_SceneTargetSize: the window's in a
@@ -2439,6 +2487,26 @@ extern "C" int VR_RenderView()
         {
             tonemap::drawInTile(framebufs.composite.fbo, eyeX, eyeY, drawnWidth, drawnHeight); // (the image's framebuffer, as drawn)
         }
+        // audit T1.1 (vr_ui_in_scene): the UI drawn in the scene's own framebuffer of the image while its render pass
+        // is still on chip, before the depth is dropped, not in the image's colour-only framebuffer after it (a second
+        // render pass that loads the eye's colours back from memory and stores them again). The same picture: nothing
+        // comes between the two places on this path (no post-process, resample, eyeshot 1 or zones' debug), and the UI
+        // neither tests nor writes the scene's depth (GL_ForceNoDepth: as in a framebuffer without depth).
+        const bool shotFinal = vr_eyeshot.value > 0.f && vr_eyeshot.value < 2.f;
+        const bool uiInScene = directOwn && !late && !stereo::resampling && vr_ui_in_scene.value != 0.f && !shotFinal &&
+                               vr_foveated_debug.value == 0.f;
+        const Fov& eyeFov    = frame.eyes[eye].fov; // (the canvas's size: vr_menu_resolution)
+        if (uiInScene)
+        {
+            QVR_TRACY_SCOPE(zoneUiInScene, "eye: UI");
+            panel::noteEyeImage(static_cast<float>(shownHeight) / za::max(1e-3f, za::tan(eyeFov.up) - za::tan(eyeFov.down)));
+            const int form     = stereo::directForm;
+            stereo::directForm = 0; // (as after the scene: the UI is not the scene)
+            GL_ForceNoDepth(true);
+            stereo::drawUi(hands::current().eyeOrigin[eye], own->fbo, shownWidth, shownHeight, !recordingClean(), true, eyeX, eyeY);
+            GL_ForceNoDepth(false);
+            stereo::directForm = form;
+        }
         glx = gly = 0; // (the eye's part: the passes after the scene are given it)
         tonemap::glProbeScene(false);
         stereo::invalidateSceneDepth(); // (vr_gl_invalidate)
@@ -2488,8 +2556,7 @@ extern "C" int VR_RenderView()
         // vr_eyeshot 1 takes the eye's final image (after the resample and vr_foveated_debug, before the UI); 2 the
         // rendered one (before the resample) with its float scene; 3 the final image with the UI (the HUD panel, the
         // menus), as the headset shows it.
-        const bool shotFinal = vr_eyeshot.value > 0.f && vr_eyeshot.value < 2.f;
-        const bool shotUi    = vr_eyeshot.value >= 3.f;
+        const bool shotUi = vr_eyeshot.value >= 3.f;
         profile::begin("postprocess", true);
         if (!stereo::resampling && stereo::invalidating() && !drawnDirect && !xrEarlyOrder) // (the Quest: C4p, questcrash2)
         {
@@ -2551,8 +2618,8 @@ extern "C" int VR_RenderView()
         // The UI over the eye's final image, at its full size: after the post-processing, it is not warped or blurred
         // under water (vr_water.cpp), the glow is not added over it, nor the eye's gamma. The wrist gadget and all
         // else in the world are in the scene. Over the scene's colours too, for the mirror.
-        const Fov& eyeFov = frame.eyes[eye].fov; // (the canvas's size: vr_menu_resolution)
         panel::noteEyeImage(static_cast<float>(shownHeight) / za::max(1e-3f, za::tan(eyeFov.up) - za::tan(eyeFov.down)));
+        if (!uiInScene)
         {
             QVR_TRACY_SCOPE(zoneUi, "eye: UI");
             stereo::drawUi(hands::current().eyeOrigin[eye],
