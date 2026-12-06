@@ -14503,6 +14503,16 @@ QVR_TOGGLE(vr_gl_world_dlmap_batch,
            "Batch Lightmap Uploads (Quest)",
            "vr_gl_world_dlmap_batch: with Dynamic Lights in the Lightmap, the frame's changed lightmap texels sent in "
            "one upload per band of 16 rows (On), or one upload per surface (Off, as before). The same picture.")
+QVR_SLIDER(vr_gl_world_dlmap_coalesce,
+           "Coalesce Lightmap Uploads (Quest)",
+           0.f,
+           16384.f,
+           1024.f,
+           "%.0f texels",
+           ext(0.f, 65536.f),
+           "vr_gl_world_dlmap_coalesce: with Batch Lightmap Uploads, the frame's upload rectangles joined into fewer, "
+           "larger ones while a join adds at most this many unchanged texels (fewer driver calls). 0: Off, as before. "
+           "The same picture.")
 QVR_TOGGLE(vr_gl_world_dlmap_reuse,
            "Lightmap Lights Kept While Unchanged (Quest)",
            "vr_gl_world_dlmap_reuse: with Dynamic Lights in the Lightmap, a frame whose lights are the same as the last "

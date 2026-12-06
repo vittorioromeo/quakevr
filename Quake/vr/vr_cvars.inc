@@ -2615,6 +2615,11 @@ QVR_CVAR(vr_gl_quake_dlights, "0", CVAR_ARCHIVE)
 // restored texel blocks gathered into a copy of the lightmap and uploaded once per band of 16 rows; 0 one upload per
 // surface, as C5b (the A/B). The same picture.
 QVR_CVAR(vr_gl_world_dlmap_batch, "1", CVAR_NONE)
+// Debug > Profiling and Memory > Coalesce Lightmap Uploads (Quest): (dlcoalesce) with the batched uploads, the frame's
+// rectangles joined further, any two of them (not only neighbours) while the joined one adds at most this many texels
+// nobody wrote (what one glTexSubImage2D call costs in texels: the Quest's driver takes ~8-14 us a call, about flat);
+// the texels sent are the atlas copy's, so the picture is the same. 0: the rectangles as questopt5-7 left them (the A/B).
+QVR_CVAR(vr_gl_world_dlmap_coalesce, "4096", CVAR_NONE)
 QVR_CVAR(vr_gl_world_dlmap_reuse, "1", CVAR_NONE) // (questdefaults) a frame whose lights and lit doors are the same as the last build's is not built again (the texture holds them: exact); 0 built every frame, as before
 // questdefaults (his call 2026-12-07: "flickering at 36hz is acceptable"): with Dynamic Lights in the Lightmap, built
 // at most this many times a second (the steps of vr_torch_flicker_rate's clock), the light held between while the same
