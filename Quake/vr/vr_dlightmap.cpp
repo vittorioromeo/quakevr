@@ -30,6 +30,7 @@
 #include "vr_testkit.hpp"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
+#include "vr_api_fs.h"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -115,9 +116,10 @@ struct FrameScratch
     za::Vector<Block>      dirty;  // the blocks written into the atlas this frame (uploadMerged; surf unused)
     za::Vector<unsigned>   packed; // a rectangle of the atlas packed tight for its upload (sendAtlasRect)
     za::Vector<float>      inputs; // the frame's other inputs (questdefaults: Written::builtInputs to compare with)
+    za::Vector<Block>      rects;  // uploadMerged's rectangles, joined further (dlcoalesce; surf unused)
     auto                   members()
     {
-        return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty, packed, inputs);
+        return mem::list(lights, local, pairs, keep, sums, texels, reach, dirty, packed, inputs, rects);
     }
 };
 mem::Scratch<FrameScratch> dlightmapScratch{"dlightmap"};
@@ -180,6 +182,7 @@ struct UploadTimes
     double    lastMs = 0.0; // the last frame's
     double    sumMs = 0.0, maxMs = 0.0;
     long long frames = 0, calls = 0, texels = 0;
+    double    lastFlushMs = 0.0, flushSumMs = 0.0; // dlcoalesce: uploadMerged whole (joining, packing and the calls)
 };
 UploadTimes uploadTimes; // seat-shared: the renderer's stats
 
@@ -316,6 +319,7 @@ void beginUploads()
     uploadsLast = uploadedTexels = writtenTexels = unchangedTexels = 0;
     atlasFresh                                                     = false;
     uploadTimes.lastMs                                             = 0.0;
+    uploadTimes.lastFlushMs                                        = 0.0;
     const za::SizeT size = static_cast<za::SizeT>(lightmap_width) * static_cast<za::SizeT>(lightmap_height);
     batching             = vr_gl_world_dlmap_batch.value != 0.f && lightmap_height <= bandRows * maxBands;
     if (!batching)
@@ -344,13 +348,53 @@ void beginUploads()
 // the 3,117 written (a lit surface's block is a few texels; a band's rectangle spanned its blocks, 16 rows high).
 constexpr int mergeTexels     = 1024;
 constexpr int mergeTexelsWide = 4096; // questopt5-9: r_perf_off 2048 (the A/B)
-void          uploadMerged()
+
+// dlcoalesce (2026-12-08): the sorted merge above joins a block only to the rectangle just before it in band order, so
+// rectangles in neighbouring bands, or far apart in one band, stay separate calls (AD: 55-64 a frame). Here (off by
+// default: on the Quest the time grows with the texels as much as with the calls, ROUND26 "dlcoalesce") any two
+// rectangles join while the joined one sends at most
+// maxExtra texels more than the two did (overlaps count once: a joined pair of overlapping rectangles sends fewer);
+// repeated until no pair joins. The ~60 rectangles make it a few thousand compares. A page's lit surfaces end as its
+// bounding rectangle where few texels lie between them, or a few strips where many would.
+void coalesce(za::Vector<Block>& rects, int maxExtra)
+{
+    const auto area   = [](const Block& r) { return static_cast<long long>(r.w) * static_cast<long long>(r.h); };
+    bool       joined = true;
+    while (joined)
+    {
+        joined = false;
+        for (za::SizeT i = 0; i < rects.size(); i++)
+        {
+            for (za::SizeT j = i + 1; j < rects.size();)
+            {
+                const Block& a  = rects[i];
+                const Block& b  = rects[j];
+                const int    x0 = za::min(a.x, b.x), y0 = za::min(a.y, b.y);
+                const int    x1 = za::max(a.x + a.w, b.x + b.w), y1 = za::max(a.y + a.h, b.y + b.h);
+                const Block  u{0, x0, y0, x1 - x0, y1 - y0};
+                if (area(u) - area(a) - area(b) > maxExtra)
+                {
+                    j++;
+                    continue;
+                }
+                rects[i] = u;
+                rects[j] = rects.back(); // (order does not matter: each is its own call)
+                rects.popBack();
+                joined = true;
+                j      = i + 1; // (the larger rectangle may now take ones it could not)
+            }
+        }
+    }
+}
+
+void uploadMerged()
 {
     za::Vector<Block>& dirty = dlightmapScratch.dirty;
     if (dirty.empty())
     {
         return;
     }
+    const double t0 = Sys_DoubleTime();
     za::quickSort(dirty.begin(),
                   dirty.end(),
                   [](const Block& a, const Block& b)
@@ -359,8 +403,20 @@ void          uploadMerged()
         return ba != bb ? ba < bb : a.x != b.x ? a.x < b.x : a.y < b.y;
     });
     bindLightmap();
-    const auto send = [](const Block& r) { sendAtlasRect(r.x, r.y, r.w, r.h); };
-    Block      cur  = dirty[0];
+    // dlcoalesce (vr_gl_world_dlmap_coalesce > 0): the rectangles gathered and joined further (coalesce) before sending
+    const int          coalesceTexels = za::max(0, static_cast<int>(vr_gl_world_dlmap_coalesce.value));
+    za::Vector<Block>& rects          = dlightmapScratch.rects;
+    rects.clear();
+    const auto send = [&](const Block& r)
+    {
+        if (coalesceTexels > 0)
+        {
+            rects.pushBack(r);
+            return;
+        }
+        sendAtlasRect(r.x, r.y, r.w, r.h);
+    };
+    Block cur = dirty[0];
     for (za::SizeT i = 1; i < dirty.size(); i++)
     {
         const Block& b  = dirty[i];
@@ -376,6 +432,16 @@ void          uploadMerged()
         cur = b;
     }
     send(cur);
+    if (coalesceTexels > 0)
+    {
+        coalesce(rects, coalesceTexels);
+        for (const Block& r : rects)
+        {
+            sendAtlasRect(r.x, r.y, r.w, r.h);
+        }
+    }
+    const double ms = (Sys_DoubleTime() - t0) * 1000.0;
+    uploadTimes.lastFlushMs += ms;
 }
 
 // The frame's bands uploaded, each its dirty rectangle in one call.
@@ -919,6 +985,7 @@ bool frame()
     uploadTimes.calls += uploadsLast;
     uploadTimes.texels += uploadedTexels;
     uploadTimes.sumMs += uploadTimes.lastMs;
+    uploadTimes.flushSumMs += uploadTimes.lastFlushMs;
     uploadTimes.maxMs = za::max(uploadTimes.maxMs, uploadTimes.lastMs);
     frameActive       = true;
     lastMs            = (Sys_DoubleTime() - t0) * 1000.0;
@@ -941,11 +1008,12 @@ void info_f()
                static_cast<int>(written.blocks.size()),
                lastMs,
                glprogs.world_unlit[0][0] ? "" : " (no unlit world form: the ES profile only)");
-    Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels, %d of them written (vr_gl_world_dlmap_batch %g)\n",
+    Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels, %d of them written (vr_gl_world_dlmap_batch %g, coalesce %g)\n",
                uploadsLast,
                uploadedTexels,
                writtenTexels,
-               vr_gl_world_dlmap_batch.value);
+               vr_gl_world_dlmap_batch.value,
+               vr_gl_world_dlmap_coalesce.value);
     Con_Printf("vr_gl_world_dlmap: %d written texels the texture held already (not sent)\n", unchangedTexels);
     {
         // (questdefaults) since the last info: frames built and frames reused (the same lights: vr_gl_world_dlmap_reuse)
@@ -984,6 +1052,8 @@ void info_f()
                    u.sumMs / f,
                    u.maxMs,
                    u.calls > 0 ? u.sumMs / static_cast<double>(u.calls) : 0.0);
+        // (dlcoalesce: the merged flush whole, its joining and packing with the calls)
+        Con_Printf("vr_gl_world_dlmap uploads: flush %.4f ms a frame (joining, packing and calls)\n", u.flushSumMs / f);
         const double last  = u.lastMs;
         uploadTimes        = UploadTimes{};
         uploadTimes.lastMs = last;
@@ -1101,12 +1171,57 @@ void probe_f()
                          va("the light at %.0f %.0f %.0f under %g", p.x, p.y, p.z, static_cast<double>(least)));
     }
 }
+
+// vr_gl_world_dlmap_verify (dlcoalesce, Debug > Profiling and Memory): the light texture read back and compared texel
+// by texel with the atlas copy the uploads send from (the batched uploads: vr_gl_world_dlmap_batch 1). Whatever way the
+// uploads were cut (bands, merged blocks, coalesced), the texture must equal the copy.
+void verify_f()
+{
+    if (!dlTexture || !atlasValid || dlWidth != lightmap_width || dlHeight != lightmap_height ||
+        written.atlas.size() != static_cast<za::SizeT>(dlWidth) * static_cast<za::SizeT>(dlHeight))
+    {
+        Con_Printf(
+            "vr_gl_world_dlmap_verify: nothing to compare (no light texture, or no atlas copy: "
+            "vr_gl_world_dlmap_batch 0 or not active)\n");
+        return;
+    }
+    za::Vector<unsigned>& read = dlightmapScratch.texels;
+    read.assign(written.atlas.size(), 0u);
+    bindLightmap();
+    VR_GLGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, read.data());
+    long long differ = 0;
+    za::SizeT first  = 0;
+    for (za::SizeT i = 0; i < read.size(); i++)
+    {
+        if (read[i] != written.atlas[i])
+        {
+            first = differ == 0 ? i : first;
+            differ++;
+        }
+    }
+    if (differ == 0)
+    {
+        Con_Printf("vr_gl_world_dlmap_verify: same (%dx%d texels, coalesce %g)\n",
+                   dlWidth,
+                   dlHeight,
+                   vr_gl_world_dlmap_coalesce.value);
+        return;
+    }
+    Con_Printf("vr_gl_world_dlmap_verify: %lld texels differ (first at %d %d: texture %08x, copy %08x; coalesce %g)\n",
+               differ,
+               static_cast<int>(first % static_cast<za::SizeT>(dlWidth)),
+               static_cast<int>(first / static_cast<za::SizeT>(dlWidth)),
+               read[first],
+               written.atlas[first],
+               vr_gl_world_dlmap_coalesce.value);
+}
 } // namespace
 
 void registerCommands()
 {
     Cmd_AddCommand("vr_gl_world_dlmap_info", info_f);
     Cmd_AddCommand("vr_gl_world_dlmap_probe", probe_f);
+    Cmd_AddCommand("vr_gl_world_dlmap_verify", verify_f);
 }
 
 } // namespace qvr::dlightmap
