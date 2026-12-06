@@ -1164,6 +1164,10 @@ void drawToWindow(const SceneTargets& source,
 void mirrorToWindow(int eye, GLuint windowTarget, int windowWidth, int windowHeight)
 {
     // The eye's own targets (framebufs: with single-pass stereo, its layer's views; else the eyes' targets).
+    if (vr_mirror_skip_hidden.value != 0.f && windowNotVisible()) // (as mirrored: nothing of the window to see)
+    {
+        return;
+    }
     SceneTargets source      = eyeTargets;
     source.fb                = framebufs;
     const window::View view  = window::view();
@@ -1257,9 +1261,15 @@ void drawUi(const glm::vec3& viewOrigin,
     }
 }
 
-// Whether the window mirrors this eye (mirrorToWindow).
+// Whether the window mirrors this eye (mirrorToWindow). Not while nothing of the window can be seen (minimized or
+// hidden: vr_mirror_skip_hidden; audit_pc): neither the mirror nor its copy of the UI is drawn, the headset's images
+// the same; drawn again the frame the window shows.
 [[nodiscard]] bool mirrored(int eye)
 {
+    if (vr_mirror_skip_hidden.value != 0.f && windowNotVisible())
+    {
+        return false;
+    }
     switch (window::view())
     {
         case window::View::Raw:

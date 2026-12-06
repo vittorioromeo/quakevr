@@ -167,6 +167,8 @@ inline Capture& capture = smoothDebug.capture; // seat-shared: the anim smooth d
 
 // The model's animation data (made when first needed).
 [[nodiscard]] SmoothModel& modelData(const qmodel_t* model, const aliashdr_t* hdr);
+// (gemrev4, vr_anim_smooth_server_test) Whether serverBox's rows are kept for a next serverPoints of its lerp.
+[[nodiscard]] bool serverRowsHeld();
 
 // The models' data (their slots: a game dir change; a model reload makes the VR models again).
 struct SmoothCache

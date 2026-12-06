@@ -196,6 +196,11 @@ void judge()
                   va("seat %d: upscaled from %dx%d, not its tile's render size", s + 1, u.srcWidth, u.srcHeight));
             check(t.width == u.srcWidth && t.height == u.srcHeight,
                   va("seat %d: its TAA history %dx%d is not its tile's render size", s + 1, t.width, t.height));
+            // audit_pc: the tile's upscaled view in a target of its own, not made again every frame (one shared by
+            // the tiles was, twice a frame, with tiles of two sizes: scr_splitlayout 3)
+            const unsigned made = u.targetsMade - test.upAt[s].targetsMade;
+            Con_Printf("split_upscale_test: seat %d: upscaled view's target made %u times in %u frames\n", s + 1, made, count);
+            check(made == 0, va("seat %d: its upscaled view's target made %u times in %u frames", s + 1, made, count));
         }
     }
 }

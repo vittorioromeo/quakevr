@@ -199,7 +199,9 @@ struct ServerRows
         return mem::list(rows, kept);
     }
 };
-mem::Scratch<ServerRows> serverRows{"anim smooth server rows"}; // seat-shared: the server's rows, rebuilt before each use
+// The server's rows, rebuilt before each use; serverBox's kept rows let go with the models' smooth data (gemrev4: a
+// model reload, the Rig Studio's rig switch, makes it again for the same model: its rows were the old rig's)
+mem::Cache<ServerRows> serverRows{"anim smooth server rows", mem::MapChange | mem::ModelReload}; // seat-shared: server
 // The rig data's rebuild (rigData) on the pool: its places by vertex, its refits by pose (vr_jobs_sites).
 jobs::Site placesSite{"anim smooth rebuild places"};
 jobs::Site refitSite{"anim smooth rebuild refits"};
@@ -1714,7 +1716,8 @@ void serverVertices(SmoothModel& m, const aliashdr_t* hdr, glm::vec3* out, int n
 void serverSettings(const SmoothModel& m, float out[4])
 {
     out[0] = r_lerpmodels.value;
-    out[1] = vr_anim_smooth_rebuild.value + vr_anim_smooth_rig.value * 2.f;
+    // (gemrev4: as serverChoices and serverRowsMade read them, on or off: rebuild 2 rig 0 is not rebuild 0 rig 1)
+    out[1] = (vr_anim_smooth_rebuild.value != 0.f ? 1.f : 0.f) + (vr_anim_smooth_rig.value != 0.f ? 2.f : 0.f);
     out[2] = vr_anim_smooth_tension.value;
     out[3] = static_cast<float>(m.restMade);
 }
@@ -1784,6 +1787,12 @@ bool serverChoices(qmodel_t*                     model,
            now[3] == r.kept.settings[3];
 }
 } // namespace
+
+bool animsmooth::detail::serverRowsHeld()
+{
+    const ServerRows& r = serverRows;
+    return r.kept.model != nullptr && !r.rows.empty();
+}
 
 bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* out, int n, const int* verts)
 {

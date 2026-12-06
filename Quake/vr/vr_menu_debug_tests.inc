@@ -965,6 +965,10 @@ za::Vector<Item> pageDebugTests()
                   "the open the camera is at its offsets; backed into a wall it is pulled in over the shoulder; a walk turning "
                   "and strafing along the walls never has it in a wall or behind one; the shot lands on the crosshair's point; "
                   "the sights go into first person and back, or stay over the shoulder (flattp: lines, a verdict)."),
+        command("Flat Third-Person Camera Wall Test", "vr_flat_tp_wall_test")
+            .help("vr_flat_tp_wall_test (-flatscreenmode only; loads vrtesthall): flush against a wall, on the platform's "
+                  "rungs and backed into a corner, the look turns a full circle: with open space behind the camera stays "
+                  "out, with a wall behind it pulls in, never in a wall, never snapping out (flattpwall: lines, a verdict)."),
         command("Flat Third-Person Camera Status", "vr_flat_tp_status")
             .help("vr_flat_tp_status: the third-person camera's settings, how far out it stands, its shoulder, and how much "
                   "of each leg of its sweep is clear now."),

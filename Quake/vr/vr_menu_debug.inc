@@ -1303,6 +1303,10 @@ za::Vector<Item> pageDebugProfiling()
         command("Texture Mips Info", "vr_tex_mips_info")
             .help("vr_tex_mips_info: the textures whose mip levels were made by bands since the start (levels, bands), and "
                   "with Compare how many levels matched the old way and how many differed (none expected; console)."),
+        row(opt::vr_tex_upload),
+        command("Texture Upload Check", "vr_tex_upload_check")
+            .help("vr_tex_upload_check: every 2D texture's levels read back from the driver and hashed, with their count "
+                  "(console): load the same map with each upload way, the sums must match."),
         header("Particles' Fill"),
         toggle("Skip Hidden Particles", vr_particle_saturate)
             .help("vr_particle_saturate: in dense effects the particles are composited in reverse order into a layer of "
