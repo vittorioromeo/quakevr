@@ -116,9 +116,14 @@ void humHue(const float c[3], const float p[4], const float q[2], float out[3]);
 // skin, 1 the head, 2 the torso (vest, belt, armour), 3 the legs (trousers, thigh plates), 4 the boots and their shafts,
 // 5 the bracers): `clothes` dyed, `all` in the block (the mask's texels); of the skin's own texels (full size), those
 // of the worn armour's colours (make_vrbody.py ARMOR_RAMPS) and of the flesh (row 7): `armour[0]` / `flesh[0]` dyed,
-// `[1]` all. False when it cannot be had.
+// `[1]` all. False when it cannot be had. `made`: the mask as made (the studio's paint left out), else as in use.
 inline constexpr int playerMaskBlocks = 6;
-[[nodiscard]] bool playerMaskStats(int skin, int clothes[playerMaskBlocks], int all[playerMaskBlocks], int armour[2], int flesh[2]);
+[[nodiscard]] bool   playerMaskStats(int  skin,
+                                     int  clothes[playerMaskBlocks],
+                                     int  all[playerMaskBlocks],
+                                     int  armour[2],
+                                     int  flesh[2],
+                                     bool made = false);
 // VR_AliasInstance: the elite marker (vr_elite_glow; the shaders' Elite): an elite's body (its look's eliteBit) and the
 // armour plates and joints' leather drawn on it (agarmor::sourceOf) glow gold round their outline, unlit, pulsing with
 // the dye (vr_elite_pulse); its colour, rim and fill from Tunables > Armed Humanoids > Elite (vr_elite_glow_*). `out`:
@@ -147,6 +152,7 @@ void testFrame();
 [[nodiscard]] unsigned char* keyRows(int key);
 // A texel's class in the mask (0 left, 1 clothes, 2 pack).
 [[nodiscard]] unsigned classAt(const Skin& s, int t);
+[[nodiscard]] unsigned madeClassAt(const Skin& s, int t); // classAt as made: the studio's paint left out
 // The mask of `model`'s skin for that key (made and read at first use; nullptr: no 8-bit skin). Set `dirty` after a change.
 [[nodiscard]] Skin* skinFor(const qmodel_t* model, int skinnum, int key);
 // A look's mask key (-1 none), and the client's look of an entity.

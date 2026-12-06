@@ -27090,3 +27090,12 @@ over it.
   b0e63ad29a the shipped humlook_masks.txt holds his own vrbody skin 0 lines, so the saver merges them (not byte-identical);
   the test needs a skin his file leaves unpainted. Frame-cache check by the key test (r_alias_caches.c hashes the key);
   no render code changed, so no multiview/gles runs.
+- **gemrev2_colour2: the two tests hold with his painted masks** (humlook_masks.txt untouched). humstudio_roundtrip.py
+  paints, lines up and reads the first vrbody skin his file paints nothing on (skin 1 today), so its lines are no longer
+  merged into his skin 0 ones: 9/0. vr_clothhue_mask_test reads two masks per skin through
+  `playerMaskStats(..., made)` (`humlook::madeClassAt`: classAt without the studio's paint). The counted checks (the
+  flesh, the boots, the wounds' blood, armour against bare) run on the mask as made, because his paint may change those
+  counts. The mask in use (his paint on top) must keep the trousers and a bare body's vest dyed, and the face/hair, arms'
+  skin, bracers and worn armour's plates undyed: 60/0. It still catches breaks. A copy of his file plus a paint patch on
+  the head fails "skin 0 in use: head ... not dyed (1620, 0, 0)". A copy with every palette row a player clothes row
+  fails 25 checks, the as-made and in-use ones alike.
