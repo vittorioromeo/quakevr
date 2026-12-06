@@ -14110,6 +14110,11 @@ QVR_TOGGLE(vr_body_elbow_keep,
            "On (as shipped): an arm whose shoulder-to-wrist line comes near the way its elbow bends to (a hand going up "
            "onto a ladder's rung over the shoulder) keeps its elbow's way, turning it only so fast, instead of swinging "
            "it round in a frame. Off: as before, to compare (Arm IK's Elbow Steps measure it). Not saved.")
+QVR_TOGGLE(vr_body_elbow_catchup,
+           "Elbow Catches Up",
+           "On (as shipped): a drawn elbow that would jump round its arm in one frame (more than the hand's own move "
+           "takes) catches up over a tenth of a second (Body tunables: Elbow Catch-Up Time, Elbow Free Speed). Off: "
+           "as solved, to compare (Arm IK's Elbow Steps measure it). Not saved.")
 QVR_CYCLE(vr_debug_2h_grip,
           "Two-Handed Grip",
           "Each grip the helping hand takes (a sword's or the crowbar's: below the hand or along the blade) and why "
