@@ -162,6 +162,11 @@ void stats_f()
                stats.shapes,
                stats.shapesDrawn,
                stats.shapes ? stats.shapeNs / 1000. / static_cast<double>(stats.shapes) : 0.);
+    Con_Printf("  drawn shapes' boxes missed (vr_hitmodel_boxcheck %d): %lld tests skipped; %lld checked, %lld differed\n",
+               boxCheckMode,
+               stats.boxSkips,
+               stats.boxChecked,
+               stats.boxDiffered);
     za::SizeT bytes = 0, count = 0;
     for (const auto& [name, mp] : meshes)
     {
@@ -595,10 +600,22 @@ void drawnLerpWatch_f()
     w = LerpWatch{};
 }
 
+// vr_hitmodel_boxcheck [0|1|2]: a drawn shape's box missed skips its model test (0, the default); 1 tests it the
+// whole way too and counts a differing answer (vr_hitmodel_stats); 2 never skips (the timing before). (deepquest2)
+void boxCheck_f()
+{
+    if (Cmd_Argc() > 1)
+    {
+        boxCheckMode = za::clamp(Q_atoi(Cmd_Argv(1)), 0, 2);
+    }
+    Con_Printf("vr_hitmodel_boxcheck %d (0 skip, 1 skip and check, 2 never skip)\n", boxCheckMode);
+}
+
 } // namespace
 
 void registerDiagCommands()
 {
+    Cmd_AddCommand("vr_hitmodel_boxcheck", boxCheck_f);
     Cmd_AddCommand("vr_drawnlerp_watch", drawnLerpWatch_f);
     Cmd_AddCommand("vr_hitmodel_bench", bench_f);
     Cmd_AddCommand("vr_hitmodel_stats", stats_f);
