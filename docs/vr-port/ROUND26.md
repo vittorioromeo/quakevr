@@ -28248,6 +28248,70 @@ towards the feet and back, and the torso wobbles too much to the sides.
   body's sway looking down untouched (not in his note); the drawn hands' forward bob (vr_flat_bob_fwd) still follows the
   view's pitch (hands only, not the camera).
 
+## legs: the walk and run cycle with planted feet (2026-12-07)
+
+His note (2026-12-07): the feet "skating" rather than walking in third person, worse looking down; a realistic knee, foot
+and leg movement. `vr_body_gait 1` (default; 0 the old cycle, to compare); vr_avatar_legs.cpp "The walk and run cycle".
+
+- **Research** (ideas only, no code copied). Gait: stance about 60% of a walking cycle, 31% running, 22% sprinting (Mann
+  1980, https://pubmed.ncbi.nlm.nih.gov/7416353/); duty 0.38-0.33 at 9-13 km/h
+  (https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2022.1044363/full); knee about 15 deg loading
+  and 60 deg swinging walking, about 125 deg swinging running; ankle about neutral at heel strike, 15-20 deg down at
+  push-off (https://en.wikipedia.org/wiki/Lower-limb_walking_pattern); walk to run near Froude 0.5, about 2 m/s
+  (https://en.wikipedia.org/wiki/Transition_from_walking_to_running); Bolt 2.44 m a step at 4.16 a second
+  (https://hrcak.srce.hr/file/305035). Procedural: David Rosen's stride wheel (phase by distance; GDC 2014,
+  https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach; Overgrowth proprietary); Rune Johansen's
+  Locomotion System (heel/toe footbase, ground-aligned stance; https://runevision.com/tech/locomotion/, Unity-only licence);
+  Unreal stride warping and pelvis drop (UE EULA, https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine);
+  Dead and Buried's balance-triggered steps (Meta blog); TongSIM's per-leg phase, world-locked stance, predicted landing
+  (https://bigai-ai.github.io/tongsim/guides/procedural_animation, BIGAI licence); Gradientfall PR 5 (Godot, MIT:
+  https://github.com/danieltalbert/gradientfall/pull/5: distance phase, duty through 0.5, heel/toe rocker, plant locks on
+  a leash). Godot XR Tools' player body (MIT) has no legs; Godot-XR-Avatar (MIT) only foot targets.
+- **Measured** (`vr_legs_test` on vrarena, `vr_legs_test slopes` on vrtesthall: the planted ankle's world move through the
+  middle of its stance, a share of the ground covered). Old cycle, flat third person: walk 87%, run 94%, strafe 90%, back
+  75%, circle 111%, stairs 91%, ramp 96%; headset alike (88/88/89/75/115/90/96). New: flat 0.4/0.3/4.2/0.7/2.5/1.1/1.4%,
+  headset 0.2/0.9/1.3/0.9/0.0/0.6/0.5%. Quake's walk is 6.5 m/s of the body and its run 10.8: both are runs (duty
+  0.18-0.2, about 5 steps a second, 2.1 m steps, the swinging knee 108-118 deg, the planted one 20-60, foot pitch -25..+5).
+  Strips: `vr_legs_test strip`, then `python Misc/quakevr/legs_strip.py out.png old=<log> new=<log>` (side and top views:
+  the old feet smear along the floor, the new leave one footprint a landing).
+- **How:** each foot planted in the world from landing to toe-off (Gait::Foot::lock), lifting early if the hip leaves its
+  reach; the swing a Hermite curve from where it lifted (relative to under the body) to half the stance's ground ahead,
+  leaving and landing about still in the world, its rise a walking arc or a running heel kick; heel strike to toe-off
+  rolled about the heel or the ball (footRoll); the landing's floor probed (stairs); duty and cadence from the speed so the
+  stance's ground fits the leg (vr_body_gait_reach), the hips sinking for the rest (vr_body_gait_drop), lowest mid-stance
+  running; a moment off the ground (ramps, stairs) ridden through; stopping, the swing finishes, then the standing feet
+  carry on from where they are. Tunables: Debug > Tunables > Body > Motion, "Legs: ..." (vr_body_gait_*). Another
+  player's legs use the same cycle from his entity's velocity (mp_body passes).
+- Also (the coordinator's note after flatfeel): no touchdowns while sliding (his slide on the server, or the drawn body
+  over half into the slide's pose): no footprints then.
+- **Settled (legs2, the second worker):**
+  - *The arms and the chest on the legs' timing.* The upper body (the free arm's swing, the chest and hips' turn, the sway
+    over the standing foot: `trunkPhase()`, vr_avatar_legs.cpp) ran on the old even cycle's phase, where a foot's stance
+    is half its cycle; the new stance is its first `duty` (a run's ~0.2), so the arms and the chest swung about a seventh
+    of a cycle late on the legs. Now that phase moved by pi (0.5 - duty), the left mid-stance at its quarter as before
+    (the old cycle unchanged). vr_flattpbody_test: the free arm against its own leg r -0.92 walking, -0.97 running
+    backwards; the chest turn with the left foot r 0.93 (were 0.43 and 0.35). The bob stays on the landings.
+  - *Toes into the floor at the push-off.* A run's foot mostly lifts off early (the hip leaving its reach, half to two
+    thirds into the stance, the heel not yet up), and its swing started at the full toe-off roll (-25 deg) at once: the
+    rigid foot's toes went 1.3-2.2 units into the floor (flat_feet_test's "walking" -2.21; it was this, not the flight).
+    Now the swing starts from the roll it lifted off with and finishes the push-off in the air; the roll pivots on the
+    drawn toes' tips and the heel's back (`footToeTip` 1.3, `footHeelBack` 0.35 of the ankle to the toe point: a rigid
+    foot rolled about its ball sinks the toes ahead of it). New check in vr_legs_test: "no toes or heel into the floor"
+    (the feet's ends at least -0.5 units, every flat phase): now +0.19 at the lowest (was -0.79 .. -2.22).
+  - *Turning on the spot* (standing steps, updateStance): each step rolls as the walk's, the heel up leaving and the toes
+    up landing, half the walk's angles, flat at both ends. vr_bodylean_test's turn: "the feet step, rolling heel to toe".
+  - *Tests:* vr_bodylean_test's "run: the standing foot stays on the floor" now asserts that the planted foot's ankle
+    (walkState's planted foot, flat: between heel strike and heel lift) stays within 0.5 units over the floor (2.37..2.37
+    flat, 2.52..2.53 headset); the lower ankle it read is in the air in a run's flight. flat_feet_test unchanged (16/0
+    once the toes stopped sinking; its failure line now names the lowest foot, planted or not, and where along it).
+    vr_flattpbody_test's moving stretch limit 1.05 -> 1.06: running backwards 1.054 with the new cycle (1.044 with
+    vr_body_gait 0, 1.054 with vr_body_gait_drop 0); its other 8 failures were the first worker's run without the
+    scene's setup (`vr_scenario flat_tp_body`): with it origin/next and the old cycle pass 33/0.
+  - *Numbers (branch, merged next 5a69f5a44):* vr_legs_test 25/0 flat and headset, slopes 6/0; vr_bodylean_test 16/0 flat
+    and headset; flat_feet_test 16/0; vr_flattpbody_test 33/0; mp_body 13/0; bodytrack_elbow 7/0. The same on origin/next
+    and the branch, run the same way: climbhands_test 5/1 (vrropes case 3, the spear's hand "at most 5.50 units a
+    frame"), flatladder 6/1 (case 4 timed out), flatwall 16/1 (tilted shots through the crosshair), flatads 12/1 (fov
+    95 look), vr_rope_flat_test default and pole 0/3 (timed out walking into the rope: the invocation, not chased).
 ## ladderpose: elbows catch up over a tenth of a second instead of jumping; a rung hand's elbow below and outside the hand (branch agent/ladderpose, 2026-12-07)
 
 Follows ladderelbow (above). His answer (2026-12-07): the pose natural, as a person's elbows go, within our constraints;
@@ -28367,3 +28431,109 @@ in), his config, unworn, `-unattended`, no prox_close; data in F:/QVR-Work/deepq
   the alias CPU. No engine change: each fix left is a look/behaviour choice or a larger change (the report's P1-P8).
 - Headset afterwards: his aaf1966 APK back (md5 4c7d22cd), the synced data restored, 461 saves/configs md5-equal, the
   runs' 86 new files in /data/local/tmp/dq_parked/; battery 92%.
+
+## wallpull: a weapon (or an empty hand) pulled back from a wall curves round its shoulder instead of through it (branch agent/wallpull, 2026-12-07)
+
+Follows ladderpose (above): its catch-up can't lower the one elbow jump that is geometric, a wrist passing by the
+shoulder. His rule (2026-12-07): smooth any jump over a short time rather than move several units in one frame.
+- **What it does.** The wall pull's way back runs straight at the hand's shoulder (flatsight's pushBack: hipfire, towards
+  the shoulder, in the wall state up to 3 units past it; flatplay's handOffWall: an empty hand, onto it). Now the hand's
+  path bends round the shoulder, out to the arm's side and down (1:1), so it never comes nearer than
+  `vr_flat_wall_shoulder_keep` (tunable, 0.5 of the arm's reach; 0: straight, as before; Flat tunables "Wall: Keep Off
+  Shoulder") to it. The least distance out of the straight way is a cosine bell over the way (the keep at the shoulder,
+  none 1.25 keeps ahead of it), so the hand eases out from the pull's start (about 1.3 units out per unit back at most);
+  a hand starting nearer than 1.25 keeps takes as much less a keep (unpulled, nothing moves). A free hand pinned on the
+  gun keeps off its own shoulder too (the gun moves whole, by the more of the two). Sighted, none (the way is the sight's
+  ray): it fades with the sight's share. A way passing the shoulder on its far side (along a wall, the slide's way is the
+  wall's normal) bends less as it passes further off, none a keep off (taken as below it, a first version jumped 0 ->
+  14.6 units in a frame turning along a wall: flatwall's "no step" check caught it).
+- **Numbers** (scratch wp_measure.sh / wp_over.py over `vr_debug_arm 5` armstep logs; "over": frames whose elbow step
+  is over both 3 units and the wrist's own step; "nearest": the drawn wrist's least distance to its shoulder, of the
+  drawn arm's 16.3):
+
+| | before: most (wrist) / over / nearest | after |
+|---|---|---|
+| climbhands vrtesthall, gun hand | 7.96 (4.35) / 3 / 4.0 (0.25) | 3.31 (3.60) / 0 / 7.6 (0.47) |
+| climbhands vrtesthall, off hand | 6.76 (9.90) / 1 / 4.4 (0.27) | 5.80 (15.27) / 0 / 6.9 (0.42) |
+| vrtutorial ladder (flatladder), off | 7.08 (8.89) / 5 / 3.8 (0.23) | 7.08 (8.90) / 4 / 8.9 (0.55) |
+| vrtutorial ladder, main | 6.85 (8.74) / 1 / 4.1 (0.25) | 6.85 (8.74) / 0 / 8.2 (0.50) |
+
+  The tutorial's near pass was both empty hands pushed back off the wall at the ladder's top (handOffWall: 3.2 units off
+  the shoulders, the elbows 5 units in a frame); gone. Its 4 frames left are rung-to-rung reaches at 11-16 units from
+  the shoulder (ladder share 1, excess over the wrist 0.1-0.8), as before: not this cause (ladderpose judged that path fine).
+- `vr_debug_arm 5` also prints `wallpull <hand>: back raise bend tilt wall` while a weapon is pulled back.
+- Frame strips (climbhands' take, frames ~235-242, chase camera): scratch/wp_strip_off.png (keep 0) and wp_strip_on.png
+  (the launcher comes back at the right of the body instead of in front of the face).
+- **Tests** (branch; "keep 0" is the same build with the tunable's default 0, which is origin/next's path exactly):
+  climbhands vrtesthall 9/0; climbhands_test.sh 5/1 (the known vrropes spear case 3); flatladder_test.sh 6/1 (the known
+  vrtutorial case 4 timeout; a first run also had the VR lookout rope's known flake, 5/2); flatwall 16/1 (known: tilted
+  shots) on both; flatads 12/1 (known: fov) on both, every number the same; bodytrack_elbow 7/0; vr_rope_flat_test slide
+  9/0. flatwall's numbers against keep 0: the gun's depth in the wall at the sweep's worst places 13.2 -> 2.2 cm and
+  10.5 -> 5.2 cm; turning along the wall the biggest drawn step 0.33 -> 0.48 units (limit 1); the sighted walk-in's
+  worst shot read 0.1058 -> 0.1143 deg (one read of 170, the same frame; the mean 0.0021 -> 0.0022; the check's 0.1
+  fails on both).
+- Files: Quake/vr/vr_flatsight.cpp (pushBack, shoulderKeep / bendWay / shoulderBend), vr_flatsight.hpp, vr_flatplay.cpp
+  (handOffWall: a few lines), vr_tunables.inc, vr_tunables_rows.inc (+ the generated tunables headers: one constant
+  renumbers the rest).
+## jobpool2: one grass or moss chunk grown in parts on the job pool; the view entities audited (branch agent/jobpool2, 2026-12-07)
+
+Follows jobpool (round 1 grew whole chunks on the pool, one per job; one big grass chunk, ~20 ms, set the floor).
+Render-only, same output.
+
+**Chunks in parts.** Every chunk grown, whether at once or one at a time under the budget, now grows in parts on the
+pool:
+- grass (`growChunksInPieces`, site "grass chunk pieces"): each face's tuft rows and grout texel rows in 4-row
+  pieces (`RowSpan`; a face's band stubs only in its first piece). Split only when the chunks' work (a tuft cell 100,
+  a grout texel 1) reaches 15,000.
+- moss (`growInParts`, site "moss chunk parts"): each lip edge, and every 32 clumps across a face (`FacePart`,
+  `growFacePart`). Split from 64 steps.
+Each part writes only its own list. The lists are joined in order and cut at the chunk's room; then grass's overfull
+chunk is regrown whole, and moss is burnt. A blade or strand never depends on earlier output, so this is the chunk
+grown whole, in the same order.
+Checks, each against every chunk of the map grown whole:
+- vr_moss_test (e1m3, e1m4): "every chunk grown in parts on the job pool as grown whole", 0 differ.
+- vr_grass_stream_test's start (vrstart 563 chunks, e1m3 59, e1m4 63, e2m1 6): 0 differ.
+
+Timings (LTO, `vr_jobs_parallel` 0 = the parts on the caller = the old whole-chunk cost):
+- fight_ad_tears with its start: the worst grass call is 22.4-23.8 ms on one thread and 1.6-2.0 ms on the pool.
+  Round 1 measured 13.0 / 23.7 ms for its at-once calls. Moss: 39.6-39.8 ms against 2.7 ms.
+- vrstart's start: grass 56.4-56.8 ms against 2.9-3.7 ms (round 1: 5.4-5.7). Moss: 18.1-18.5 ms against 1.2-1.3 ms
+  (round 1: 2.3-2.6).
+- fight_ad_tears bench: equal within the machine's noise (cpu 3.91 before; 3.88-4.31 after, beside other workers'
+  links), with the same GPU. The two sites cost ~0.02 ms a frame.
+Full tables: `qvr-kit/review/perf_1207/jobpool.md`.
+
+**View entities (`VR_SetupViewEntities`, 0.3-0.6 ms): nothing moved.** The cost is ~25 steps of 0.01-0.08 ms each,
+one chain over a handful of entities: hands, guns, parts, holsters, body. Each step reads the poses set before it, runs
+Box3D queries, and spawns shells and debris. No step is big enough to pay for a helper (~20-40 us to start), and
+running two steps at once needs an audit of every shared write. The VR particles were not touched (their seeded
+order).
+
+## jobpool3: where the main thread waits at the job pool's joins; the grass bend map in 4-row bands (branch agent/jobpool3, 2026-12-07)
+
+Follows deeppc's P2: in combat_48 the main thread spent ~0.8 ms a frame waiting in "dispatch and join".
+
+**Diagnostics.** `vr_jobs_sites` gained join columns, one value per split call (Site in vr_jobs.hpp; recordJoin in
+vr_jobs.cpp):
+- wait us / wmax us / wait ms: the caller idle from its last chunk's end to the return; in all, "wait ms".
+- wake us: when the first helper chunk starts.
+- c-none: the calls in which the caller ran no chunk.
+combat_48, LTO, fast (one thread / 31 workers wall / their wait, us a call):
+- bend map bands: 999 / 391 / 356.
+- armed arms solves: 790 / ~190 / 134. Already longest first: the longest solve plus the wake.
+- AO gather: 97 / 53 / 48. Short: the wake.
+On a busy machine the caller often ran no chunk (the woken helpers took them all). Raising the main thread's priority
+fixed that (c-none 1038 -> 7 of 1150) but not the wall (204 -> 201 us), so it was not kept.
+
+**Bend map bands** (vr_grassbend.cpp; jobpool's 16 bands of 32 rows ran in a fixed order, so a fight's shapes landed
+in a few bands and one long band set the join):
+- A band is now 4 rows (128). resolve sums each band's work (its live shapes' box texels) and runs only the bands with
+  any, the most first (bandOrder). splatBand skips the shapes whose box rows miss the band (`covers`).
+- Four bands share a tile row, so writeTexel notes a band's tiles in `dirtyTiles`, and they are marked after the join.
+  The whole-map reference still marks them directly.
+- Same texels: vr_grass_bend_verify, combat_48, 400 frames, 760,266 written, 0 differ.
+- combat_48 bend call: 391 -> 173 us (caller's wait 356 -> 154) with 31 workers. With `vr_jobs_threads 3` (for the
+  Quest's 6 cores): 370 -> 303 us (wait 114 -> 5).
+- Paced bench, A/B exes interleaved, medians of 3: combat_48 cpu 6.20 -> 6.13 ms; mp_bots8 and fight_ad_tears
+  unchanged within noise.
+Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".

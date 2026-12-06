@@ -800,103 +800,108 @@ void growClump(const Face&               f,
     }
 }
 
-// A chunk's strands from the faces over it: each clump belongs to the chunk its centre is in (the same strands
-// whichever chunks are grown, in whatever order). `faces` (the test's): each strand's face. Reads only the faces, the
-// kinds, the burns and the world: chunks are grown on the job pool at once (stream), each into its own list.
-void growChunk(const ChunkKey& key, za::Vector<MossInstance>& out, za::Vector<int>* faces = nullptr)
+// How many clumps face f grows across it (away from its lips).
+[[nodiscard]] int acrossCount(const Face& f, const float d, const float sp, const float inner)
 {
-    out.clear();
-    if (faces)
-    {
-        faces->clear();
-    }
-    const auto it = state.chunkFaces.find(key);
-    if (it == state.chunkFaces.end())
-    {
-        return;
-    }
-    const Shape&  sh   = state.shape;
-    const za::U32 room = static_cast<za::U32>(za::clamp(sh.chunkMax, 100, 60000));
-    const float   x0 = static_cast<float>(key.cx) * CHUNK, y0 = static_cast<float>(key.cy) * CHUNK;
-    const float   density = LEVEL_DENSITY[sh.level] * za::clamp(sh.density, 0.f, 6.f);
-    const float   band    = za::clamp(sh.edge, 0.f, 256.f);
+    return static_cast<int>(f.area * inner * d / (sp * sp * 4.f));
+}
+
+// A part of face fi's strands in chunk `key` (jobpool2): its lip edges [eFrom, eTo), then its clumps across it
+// [jFrom, jTo), appended to `out` until it holds `room`. A strand's place and look come from the face's seeds and its
+// edge, step or clump index alone, never from what was grown before it: the face's parts' lists joined in order are
+// the face grown whole, and a list cut at `room` is the first `room` of those.
+struct FacePart
+{
+    za::SizeT eFrom{0}, eTo{~za::SizeT{0}};
+    int       jFrom{0}, jTo{INT_MAX};
+};
+
+void growFacePart(const ChunkKey&           key,
+                  const za::U32             fi,
+                  const FacePart&           part,
+                  const za::U32             room,
+                  za::Vector<MossInstance>& out,
+                  za::Vector<int>*          faces)
+{
+    const Shape& sh = state.shape;
+    const float  x0 = static_cast<float>(key.cx) * CHUNK, y0 = static_cast<float>(key.cy) * CHUNK;
+    const float  density = LEVEL_DENSITY[sh.level] * za::clamp(sh.density, 0.f, 6.f);
+    const float  band    = za::clamp(sh.edge, 0.f, 256.f);
     auto inChunk = [&](const glm::vec3& p) { return p.x >= x0 && p.x < x0 + CHUNK && p.y >= y0 && p.y < y0 + CHUNK; };
-    if (density <= 0.f)
+    const Face&        f  = state.faces[fi];
+    const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kind)];
+    const float        d  = density * tk.density;
+    const float        sp = za::clamp(sh.spacing, 2.f, 256.f) / za::max(d, 0.05f);
+    const za::SizeT    n  = f.poly.size();
+    for (za::SizeT e = part.eFrom; e < za::min(n, part.eTo) && out.size() < room; ++e)
     {
-        return;
-    }
-    for (const za::U32 fi : it->second)
-    {
-        const Face&        f  = state.faces[fi];
-        const TextureKind& tk = state.kinds[static_cast<za::SizeT>(f.kind)];
-        const float        d  = density * tk.density;
-        const float        sp = za::clamp(sh.spacing, 2.f, 256.f) / za::max(d, 0.05f);
-        const za::SizeT    n  = f.poly.size();
-        for (za::SizeT e = 0; e < n && out.size() < room; ++e)
+        if (f.lip[e] <= 0.f)
         {
-            if (f.lip[e] <= 0.f)
+            continue;
+        }
+        const glm::vec3 a     = f.poly[e];
+        const glm::vec3 b     = f.poly[(e + 1) % n];
+        const float     len   = glm::length(b - a);
+        const glm::vec3 dir   = (b - a) / len;
+        const glm::vec3 in    = glm::normalize(glm::cross(f.n, b - a) * f.wind);
+        const int       steps = za::max(1, static_cast<int>(len / sp));
+        const za::U32   eSeed = hashU32(f.seed ^ static_cast<za::U32>(e * 0x27d4eb2du));
+        for (int k = 0; k < steps && out.size() < room; ++k)
+        {
+            za::U32 h = hashU32(eSeed + static_cast<za::U32>(k) * 0x165667b1u);
+            // (patchy: runs along the lip with none, a smooth chance along it)
+            const float along = (static_cast<float>(k) + unit(h)) * (len / static_cast<float>(steps));
+            const float patch = 0.5f + 0.5f * za::sin(along * 0.045f + unit(eSeed) * 6.283f) *
+                                           za::cos(along * 0.017f + unit(eSeed >> 8) * 6.283f);
+            const float keep  = f.lip[e] * za::clamp(patch * 1.6f - 0.3f, 0.f, 1.f);
+            if (unit(h = hashU32(h + 1u)) >= keep)
             {
                 continue;
             }
-            const glm::vec3 a     = f.poly[e];
-            const glm::vec3 b     = f.poly[(e + 1) % n];
-            const float     len   = glm::length(b - a);
-            const glm::vec3 dir   = (b - a) / len;
-            const glm::vec3 in    = glm::normalize(glm::cross(f.n, b - a) * f.wind);
-            const int       steps = za::max(1, static_cast<int>(len / sp));
-            const za::U32   eSeed = hashU32(f.seed ^ static_cast<za::U32>(e * 0x27d4eb2du));
-            for (int k = 0; k < steps && out.size() < room; ++k)
+            const float     r    = unit(h = hashU32(h + 2u));
+            const glm::vec3 root = a + dir * along + in * (1.5f + band * r * r);
+            if (!inChunk(root))
             {
-                za::U32 h = hashU32(eSeed + static_cast<za::U32>(k) * 0x165667b1u);
-                // (patchy: runs along the lip with none, a smooth chance along it)
-                const float along = (static_cast<float>(k) + unit(h)) * (len / static_cast<float>(steps));
-                const float patch = 0.5f + 0.5f * za::sin(along * 0.045f + unit(eSeed) * 6.283f) *
-                                               za::cos(along * 0.017f + unit(eSeed >> 8) * 6.283f);
-                const float keep  = f.lip[e] * za::clamp(patch * 1.6f - 0.3f, 0.f, 1.f);
-                if (unit(h = hashU32(h + 1u)) >= keep)
-                {
-                    continue;
-                }
-                const float     r    = unit(h = hashU32(h + 2u));
-                const glm::vec3 root = a + dir * along + in * (1.5f + band * r * r);
-                if (!inChunk(root))
-                {
-                    continue;
-                }
-                growClump(f, static_cast<int>(fi), root, h, room, out, faces);
+                continue;
             }
-        }
-        // A few across the face, away from its lips
-        const float inner  = za::clamp(sh.inner, 0.f, 2.f);
-        const int   across = static_cast<int>(f.area * inner * d / (sp * sp * 4.f));
-        for (int j = 0; j < across && out.size() < room; ++j)
-        {
-            za::U32 h = hashU32(f.seed + 0x5bd1e995u + static_cast<za::U32>(j) * 0x9e3779b9u);
-            // (a fan triangle by its area, a point in it)
-            float     pick = unit(h) * f.area * 2.f;
-            za::SizeT t    = 1;
-            for (; t + 2 < n; ++t)
-            {
-                const float ta = glm::length(glm::cross(f.poly[t] - f.poly[0], f.poly[t + 1] - f.poly[0]));
-                if (pick < ta)
-                {
-                    break;
-                }
-                pick -= ta;
-            }
-            float s1 = unit(hashU32(h + 1u)), s2 = unit(hashU32(h + 2u));
-            if (s1 + s2 > 1.f)
-            {
-                s1 = 1.f - s1;
-                s2 = 1.f - s2;
-            }
-            const glm::vec3 root = f.poly[0] + (f.poly[t] - f.poly[0]) * s1 + (f.poly[t + 1] - f.poly[0]) * s2;
-            if (inChunk(root))
-            {
-                growClump(f, static_cast<int>(fi), root, hashU32(h + 3u), room, out, faces);
-            }
+            growClump(f, static_cast<int>(fi), root, h, room, out, faces);
         }
     }
+    // A few across the face, away from its lips
+    const float inner  = za::clamp(sh.inner, 0.f, 2.f);
+    const int   across = acrossCount(f, d, sp, inner);
+    for (int j = part.jFrom; j < za::min(across, part.jTo) && out.size() < room; ++j)
+    {
+        za::U32 h = hashU32(f.seed + 0x5bd1e995u + static_cast<za::U32>(j) * 0x9e3779b9u);
+        // (a fan triangle by its area, a point in it)
+        float     pick = unit(h) * f.area * 2.f;
+        za::SizeT t    = 1;
+        for (; t + 2 < n; ++t)
+        {
+            const float ta = glm::length(glm::cross(f.poly[t] - f.poly[0], f.poly[t + 1] - f.poly[0]));
+            if (pick < ta)
+            {
+                break;
+            }
+            pick -= ta;
+        }
+        float s1 = unit(hashU32(h + 1u)), s2 = unit(hashU32(h + 2u));
+        if (s1 + s2 > 1.f)
+        {
+            s1 = 1.f - s1;
+            s2 = 1.f - s2;
+        }
+        const glm::vec3 root = f.poly[0] + (f.poly[t] - f.poly[0]) * s1 + (f.poly[t + 1] - f.poly[0]) * s2;
+        if (inChunk(root))
+        {
+            growClump(f, static_cast<int>(fi), root, hashU32(h + 3u), room, out, faces);
+        }
+    }
+}
+
+// The burns so far on a chunk's new strands.
+void burnGrown(za::Vector<MossInstance>& out)
+{
     for (MossInstance& s : out)
     {
         for (const Burn& b : state.burns)
@@ -905,6 +910,39 @@ void growChunk(const ChunkKey& key, za::Vector<MossInstance>& out, za::Vector<in
         }
         s.state.z = -100.f; // (burnt before it was grown: no glow)
     }
+}
+
+[[nodiscard]] za::U32 chunkRoom()
+{
+    return static_cast<za::U32>(za::clamp(state.shape.chunkMax, 100, 60000));
+}
+
+[[nodiscard]] bool growsAny()
+{
+    return LEVEL_DENSITY[state.shape.level] * za::clamp(state.shape.density, 0.f, 6.f) > 0.f;
+}
+
+// A chunk's strands from the faces over it: each clump belongs to the chunk its centre is in (the same strands
+// whichever chunks are grown, in whatever order). `faces` (the test's): each strand's face. Reads only the faces, the
+// kinds, the burns and the world: chunks are grown on the job pool in parts (growInParts), each into its own list.
+void growChunk(const ChunkKey& key, za::Vector<MossInstance>& out, za::Vector<int>* faces = nullptr)
+{
+    out.clear();
+    if (faces)
+    {
+        faces->clear();
+    }
+    const auto it = state.chunkFaces.find(key);
+    if (it == state.chunkFaces.end() || !growsAny())
+    {
+        return;
+    }
+    const za::U32 room = chunkRoom();
+    for (const za::U32 fi : it->second)
+    {
+        growFacePart(key, fi, FacePart{}, room, out, faces);
+    }
+    burnGrown(out);
 }
 
 [[nodiscard]] za::U64 hashStrands(const za::Vector<MossInstance>& list)
@@ -995,11 +1033,6 @@ void keepChunk(const ChunkKey& key, const za::Vector<MossInstance>& strands)
     ++state.stats.grown;
 }
 
-void makeChunk(const ChunkKey& key)
-{
-    growChunk(key, state.grow);
-    keepChunk(key, state.grow);
-}
 
 void freeChunk(const za::SizeT i)
 {
@@ -1032,33 +1065,143 @@ struct Wanted
 // seat-shared: the stream's scratch, kept between frames (one moss per client)
 za::Vector<Wanted> wanted;
 
-// jobpool: the chunks a frame grows at once (stream's first `count` wanted: those within STREAM_NOW at a teleport, or
-// all of them) grown on the job pool, each into its own list, then kept in order on this thread (the buffers: GL). The
-// same strands, chunks and order as one at a time (perf2 item 4: 7.7-8.2 ms at fight_ad_tears' jumps on one thread);
-// the lists freed after (a teleport's: not every frame).
-jobs::Site aheadSite{"moss chunks at once"}; // seat-shared: the call site's counters (vr_jobs_sites)
-za::U32    atOnceGrown = 0;                  // seat-shared: chunks grown so since start-up (vr_moss_test)
+// jobpool2: chunks grown in parts on the job pool: each face's lip edges one part each, its clumps across it in runs
+// of ACROSS_PART (growFacePart); a chunk's parts' lists joined in order and cut at its room, then burnt, are the chunk
+// grown whole (growChunk). One big chunk (perf2: 1.6-8 ms) is so spread over the cores too, not only many at once.
+constexpr int ACROSS_PART = 32;
+// A call whose parts hold fewer lip steps and clumps across than this runs them on the caller (~0.3 ms: a step or a
+// clump is a few us; a split costs 20-40 us to start a helper).
+constexpr za::U32 SPLIT_STEPS = 64;
 
-void growAtOnce(const za::SizeT count)
+struct GrowPart
 {
-    za::Vector<za::Vector<MossInstance>>& lists = state.ahead;
+    za::U32  chunk{0}; // (the call's keys' index)
+    za::U32  face{0};
+    FacePart part;
+};
+
+// A call's parts and each one's strands (kept between calls: no allocation a streamed chunk).
+struct PartScratch
+{
+    za::Vector<GrowPart>                 parts;
+    za::Vector<za::Vector<MossInstance>> strands;
+};
+// seat-shared: scratch.
+PartScratch partScratch;
+
+jobs::Site partsSite{"moss chunk parts"}; // seat-shared: the call site's counters (vr_jobs_sites)
+
+// Chunks keys[0..count) grown into lists[0..count).
+void growInParts(const ChunkKey* keys, const za::SizeT count, za::Vector<za::Vector<MossInstance>>& lists)
+{
+    za::Vector<GrowPart>& parts = partScratch.parts;
+    parts.clear();
     lists.resize(count);
-    jobs::parallelFor(aheadSite,
-                      count,
+    for (za::SizeT c = 0; c < count; ++c)
+    {
+        lists[c].clear();
+    }
+    const Shape& sh    = state.shape;
+    za::U32      steps = 0;
+    for (za::SizeT c = 0; c < count && growsAny(); ++c)
+    {
+        const auto it = state.chunkFaces.find(keys[c]);
+        if (it == state.chunkFaces.end())
+        {
+            continue;
+        }
+        for (const za::U32 fi : it->second)
+        {
+            const Face&     f  = state.faces[fi];
+            const float     d  = LEVEL_DENSITY[sh.level] * za::clamp(sh.density, 0.f, 6.f) *
+                                 state.kinds[static_cast<za::SizeT>(f.kind)].density;
+            const float     sp = za::clamp(sh.spacing, 2.f, 256.f) / za::max(d, 0.05f);
+            const za::SizeT n  = f.poly.size();
+            const za::U32   cc = static_cast<za::U32>(c);
+            for (za::SizeT e = 0; e < n; ++e)
+            {
+                if (f.lip[e] > 0.f)
+                {
+                    parts.pushBack(GrowPart{cc, fi, FacePart{e, e + 1, 0, 0}});
+                    steps += static_cast<za::U32>(
+                        za::max(1, static_cast<int>(glm::length(f.poly[(e + 1) % n] - f.poly[e]) / sp)));
+                }
+            }
+            const int across = acrossCount(f, d, sp, za::clamp(sh.inner, 0.f, 2.f));
+            for (int j = 0; j < across; j += ACROSS_PART)
+            {
+                parts.pushBack(GrowPart{cc, fi, FacePart{n, n, j, j + ACROSS_PART}});
+            }
+            steps += static_cast<za::U32>(za::max(across, 0));
+        }
+    }
+    za::Vector<za::Vector<MossInstance>>& made = partScratch.strands;
+    if (made.size() < parts.size())
+    {
+        made.resize(parts.size());
+    }
+    const za::U32 room = chunkRoom();
+    jobs::parallelFor(partsSite,
+                      parts.size(),
                       1,
                       [&](const za::SizeT begin, const za::SizeT end)
     {
-        for (za::SizeT i = begin; i < end; ++i)
+        for (za::SizeT p = begin; p < end; ++p)
         {
-            growChunk(wanted[i].key, lists[i]);
+            made[p].clear();
+            growFacePart(keys[parts[p].chunk], parts[p].face, parts[p].part, room, made[p], nullptr);
         }
-    });
+    },
+                      parts.size() > 1 && steps >= SPLIT_STEPS);
+    for (za::SizeT p = 0; p < parts.size(); ++p)
+    {
+        za::Vector<MossInstance>& list = lists[parts[p].chunk];
+        for (const MossInstance& s : made[p])
+        {
+            if (list.size() >= room)
+            {
+                break;
+            }
+            list.pushBack(s);
+        }
+    }
+    for (za::SizeT c = 0; c < count; ++c)
+    {
+        burnGrown(lists[c]);
+    }
+}
+
+// jobpool: the chunks a frame grows at once (stream's first `count` wanted: those within STREAM_NOW at a teleport, or
+// all of them) grown on the job pool (in parts: jobpool2), then kept in order on this thread (the buffers: GL). The
+// same strands, chunks and order as one at a time (perf2 item 4: 7.7-8.2 ms at fight_ad_tears' jumps on one thread);
+// the lists freed after (a teleport's: not every frame).
+za::U32 atOnceGrown = 0; // seat-shared: chunks grown so since start-up (vr_moss_test)
+
+// A chunk grown (in parts: jobpool2) and kept.
+void makeChunk(const ChunkKey& key)
+{
+    za::Vector<za::Vector<MossInstance>>& lists = state.ahead;
+    growInParts(&key, 1, lists);
+    keepChunk(key, lists[0]);
+}
+
+void growAtOnce(const za::SizeT count)
+{
+    za::Vector<ChunkKey> keys;
+    keys.reserve(count);
     for (za::SizeT i = 0; i < count; ++i)
     {
-        keepChunk(wanted[i].key, lists[i]);
+        keys.pushBack(wanted[i].key);
+    }
+    za::Vector<za::Vector<MossInstance>>& lists = state.ahead;
+    growInParts(keys.data(), count, lists);
+    for (za::SizeT i = 0; i < count; ++i)
+    {
+        keepChunk(keys[i], lists[i]);
     }
     atOnceGrown += static_cast<za::U32>(count);
     lists.clear();
+    partScratch.strands.clear();
 }
 
 void stream(const glm::vec3& view, const bool all)
@@ -2025,6 +2168,25 @@ void testMapReady()
              map,
              static_cast<int>(state.chunks.size()),
              diff));
+    {
+        // jobpool2: every chunk of the map grown in parts on the job pool, each the same as grown whole
+        za::U32 partsDiffer = 0, withMoss = 0;
+        for (const auto& [key, list] : state.chunkFaces)
+        {
+            growInParts(&key, 1, state.ahead);
+            growChunk(key, state.grow);
+            partsDiffer += hashStrands(state.ahead[0]) == hashStrands(state.grow) &&
+                                   state.ahead[0].size() == state.grow.size()
+                               ? 0u
+                               : 1u;
+            withMoss += state.grow.empty() ? 0u : 1u;
+        }
+        check(partsDiffer == 0 && withMoss > 0,
+              va("%s: every chunk grown in parts on the job pool as grown whole (%u with moss, %u differ)",
+                 map,
+                 withMoss,
+                 partsDiffer));
+    }
     if (revisit)
     {
         check(a.hash == test.firstHash[0], va("%s again: the same strands as its first load", map));

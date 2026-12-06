@@ -107,9 +107,14 @@ struct FrameTexel
 // same order, the same floats) into its own list of the texels touched (frameSlot holds the index in its band's list
 // plus 1: a texel's row is one band's, so no two jobs touch one slot), then writes them (writeTexel: its rows' texels
 // and its tile rows' dirty bytes). One band of every row is the single pass it was (vr_grass_bend_verify's reference).
-constexpr int BAND_ROWS = 32;
+// jobpool3: a band is BAND_ROWS rows, and only the bands a live shape covers run, the most work first (its shapes'
+// box texels on its rows: resolve), each running only the shapes over it (covers). A fight's shapes lie in a few rows:
+// with 32-row bands in a fixed order one band held most of them, and the caller waited for it (combat_48: 0.47 ms of
+// the 0.51 a frame). A band shares its tile row with others, so it notes the tiles it wrote (dirtyTiles), set after
+// the join. Which thread runs a band, and when, changes no texel.
+constexpr int BAND_ROWS = 4;
 constexpr int BANDS     = SIZE / BAND_ROWS;
-static_assert(BAND_ROWS % TILE == 0 && SIZE % BAND_ROWS == 0, "a band is whole tile rows");
+static_assert(TILE % BAND_ROWS == 0 && BANDS <= 256 && TILES <= 32, "a band within a tile row; bandOrder, dirtyTiles");
 // A frame whose live shapes' boxes cover fewer texels than this splats its bands on the caller (the same bands, in
 // order): a split costs the caller ~20-40 us of start-up (vr_jobs_sites), a texel ~20 ns.
 constexpr za::U32 SPLIT_TEXELS = 4096;
@@ -118,7 +123,8 @@ struct Band
 {
     int                    rowLo{0}; // its texture rows: [rowLo, rowHi)
     int                    rowHi{0};
-    za::Vector<FrameTexel> frame; // the texels its rows' shapes touched, in the order first touched
+    za::U32                dirtyTiles{0}; // the tiles of its tile row it wrote, a bit each (a band: set after the join)
+    za::Vector<FrameTexel> frame;         // the texels its rows' shapes touched, in the order first touched
     za::Vector<za::U32>    frameIdx;
     za::U32                written{0}; // texels written (the frame's stats: summed after)
 };
@@ -145,7 +151,11 @@ struct MapState
     // not a hash: the frame's end in a fight of 48 monsters went from 1.27 to 1.10 ms)
     za::Array<Band, BANDS> bands;
     Band                   whole; // (every row: vr_grass_bend_verify's reference)
-    za::Vector<za::U32>    frameSlot;
+    // the frame's work a band (its live shapes' box texels on its rows) and the bands to run, the most work first
+    za::Array<za::U32, BANDS> bandWork{};
+    za::Array<za::U8, BANDS>  bandOrder{};
+    za::SizeT                 bandsToRun{0};
+    za::Vector<za::U32>       frameSlot;
     // vr_grass_bend_verify: frames left to check, checked, texels that differed, the reference's texels
     int                              verifyLeft{0};
     int                              verifyFrames{0};
@@ -338,7 +348,14 @@ void writeTexel(Band& band, const int cx, const int cy, const Decoded& v)
     p.crushZ   = glm::packSnorm2x16(glm::vec2{za::clamp(v.crush, -1.f, 1.f), v.bottomZ / Z_RANGE});
     p.time     = map.nowBits;
     p.durReach = glm::packHalf2x16(glm::vec2{v.dur, v.reach});
-    map.dirty[static_cast<za::SizeT>(((cy & MASK) / TILE) * TILES + (cx & MASK) / TILE)] = 1;
+    if (band.rowHi - band.rowLo <= TILE)
+    {
+        band.dirtyTiles |= 1u << ((cx & MASK) / TILE); // (its tile row's: shared with other bands, set after the join)
+    }
+    else
+    {
+        map.dirty[static_cast<za::SizeT>(((cy & MASK) / TILE) * TILES + (cx & MASK) / TILE)] = 1; // (the whole map's)
+    }
     ++band.written;
 }
 
@@ -667,12 +684,24 @@ void markRecent(const Shape& s)
 
 jobs::Site bandsSite{"grass bend map bands"}; // seat-shared: the call site's counters (vr_jobs_sites)
 
+// Whether the shape's box's rows meet the band's (texture rows: they wrap, as indexOf's).
+[[nodiscard]] bool covers(const Shape& s, const Band& band)
+{
+    const int h = s.box.w - s.box.y + 1;
+    if (h >= SIZE || band.rowHi - band.rowLo >= SIZE)
+    {
+        return true;
+    }
+    const int a = s.box.y & MASK;
+    return ((band.rowLo - a) & MASK) < h || ((a - band.rowLo) & MASK) < band.rowHi - band.rowLo;
+}
+
 // The frame's live shapes over the band's rows, in order, then its texels written.
 void splatBand(Band& band)
 {
     for (const Shape& s : map.shapes)
     {
-        if (!s.live)
+        if (!s.live || !covers(s, band))
         {
             continue;
         }
@@ -804,7 +833,8 @@ void resolve()
         }
     }
     za::U32 texels = 0; // (the live shapes' boxes: whether to split)
-    for (const Shape& s : map.shapes)
+    map.bandWork.fill(0u);
+    for (Shape& s : map.shapes)
     {
         if (!s.live)
         {
@@ -812,8 +842,29 @@ void resolve()
             continue;
         }
         const za::U32 w = static_cast<za::U32>(za::clamp(s.box.z - s.box.x + 1, 0, SIZE));
-        const za::U32 h = static_cast<za::U32>(za::clamp(s.box.w - s.box.y + 1, 0, SIZE));
-        texels += w * h;
+        const int     h = za::clamp(s.box.w - s.box.y + 1, 0, SIZE);
+        texels += w * static_cast<za::U32>(h);
+        // (its rows' bands: the texture's rows wrap, as indexOf's)
+        for (int y = s.box.y; y < s.box.y + h; ++y)
+        {
+            map.bandWork[static_cast<za::SizeT>((y & MASK) / BAND_ROWS)] += w;
+        }
+    }
+    // (the bands with work, the most first; at a tie the lower: an insertion sort of at most BANDS)
+    map.bandsToRun = 0;
+    for (int b = 0; b < BANDS; ++b)
+    {
+        const za::U32 work = map.bandWork[static_cast<za::SizeT>(b)];
+        if (work == 0)
+        {
+            continue;
+        }
+        za::SizeT at = map.bandsToRun++;
+        for (; at > 0 && map.bandWork[map.bandOrder[at - 1]] < work; --at)
+        {
+            map.bandOrder[at] = map.bandOrder[at - 1];
+        }
+        map.bandOrder[at] = static_cast<za::U8>(b);
     }
     if (map.frameSlot.empty())
     {
@@ -825,20 +876,26 @@ void resolve()
         verifyReference();
     }
     jobs::parallelFor(bandsSite,
-                      static_cast<za::SizeT>(BANDS),
+                      map.bandsToRun,
                       1,
                       [](const za::SizeT begin, const za::SizeT end)
     {
-        for (za::SizeT b = begin; b < end; ++b)
+        for (za::SizeT i = begin; i < end; ++i)
         {
-            splatBand(map.bands[b]);
+            splatBand(map.bands[map.bandOrder[i]]);
         }
     },
                       texels >= SPLIT_TEXELS);
     for (Band& band : map.bands)
     {
         map.stats.writtenTexels += band.written;
-        band.written = 0;
+        band.written        = 0;
+        const za::SizeT row = static_cast<za::SizeT>(band.rowLo / TILE) * TILES;
+        for (int tx = 0; band.dirtyTiles != 0 && tx < TILES; ++tx)
+        {
+            map.dirty[row + static_cast<za::SizeT>(tx)] |= static_cast<za::U8>((band.dirtyTiles >> tx) & 1u);
+        }
+        band.dirtyTiles = 0;
     }
     if (verify)
     {

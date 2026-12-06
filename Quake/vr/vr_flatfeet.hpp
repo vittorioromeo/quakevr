@@ -12,6 +12,7 @@ struct Feet
     float floor[2]{0.f, 0.f};
     float ankleSole[2]{0.f, 0.f};
     bool  found[2]{false, false}; // ownFeet: the foot's vertices found (else its sole is the posed one)
+    float ahead[2]{0.f, 0.f}; // ownFeet: the lowest vertex along the foot from the ankle, a share of the ankle to the toe
 };
 
 // This seat's own body as last posed (its lowest foot vertex, skinned as drawn). False: no body with legs posed.

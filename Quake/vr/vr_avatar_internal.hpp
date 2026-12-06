@@ -174,6 +174,35 @@ struct Gait
     float forward{1.f};    // the walk's way along the body's facing (-1 .. 1)
     float crawlPhase{0.f}; // radians, a full cycle is a crawl stroke of each side
     float crawl{0.f};      // 0 still .. 1 crawling, eased
+    // legs (vr_body_gait 1, vr_avatar_legs.cpp "The walk and run cycle"): each foot planted in the world through its
+    // stance (locked where it landed), swung along an arc to where the body will be over it next, rolled heel to toe.
+    float duty{0.5f};     // the share of a foot's cycle it stands on the ground (old cycle: always half)
+    float stepLen{0.f};   // metres of the body between one foot's landing and the other's
+    float contact{0.f};   // metres of the body the body travels over a planted foot
+    float rate{0.f};      // cycles a second
+    float runShare{0.f};  // 0 a walk's cycle .. 1 a run's (by vr_body_gait_run_speed)
+    float drop{0.f};      // metres of the body the hips sink running, for the planted leg's reach (eased)
+    float legs{0.f};      // 1: the cycle drives the legs (walking, or finishing a step after stopping); 0 standing
+    float prevPhase{0.f}; // the phase the frame before (a foot's landing: its cycle wrapping)
+    float slid{0.f};      // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
+    float pulled{0.f};    // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
+    struct Foot
+    {
+        glm::vec3 lock{0.f};    // planted: the ankle's place with the foot flat (world)
+        float     lockYaw{0.f}; // ... and its yaw (degrees)
+        glm::vec2 fromRel{0.f}; // swinging: where the ankle lifted off, from where it stands under the body (world units)
+        float fromZ{0.f};       // ... and how high (world)
+        float fromYaw{0.f};
+        float fromPitch{
+            0.f}; // (legs2) its roll as it lifted off: the swing starts from it (an early lift-off: not yet the toe-off's)
+        float     swingAt{0.5f}; // the cycle's share where it lifted off
+        bool      planted{true};
+        bool      fresh{true}; // its cycle starts from where it was drawn (walking began, or landed from the air)
+        bool      seen{false}; // drawn at least once
+        glm::vec3 drawn{0.f};  // the ankle where it was last drawn (world)
+        float     drawnYaw{0.f};
+        float     pitch{0.f}; // degrees, toes up: its roll heel to toe this frame
+    } feet[2];
 };
 
 struct Water
@@ -222,6 +251,11 @@ void                solveLeg(Body& b, const glm::vec3& stand, int side, bool sho
 void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody);
 // tpbody: the posed body's crawl's share (lying down and moving: Gait::crawl), on bodies vr_flat_crawl picks.
 [[nodiscard]] float crawlShare();
+// legs2: the upper body's phase of the walk (the arms' swing, the trunk's turn and its sway over the standing foot):
+// Gait::phase moved so its quarter (pi/2) is the left foot's mid-stance, as the old even cycle's was. The walk and run
+// cycle's stance is the first `duty` of a foot's cycle (a run's about a fifth), not its half: without the move the arms
+// and the chest swung a tenth to a seventh of a stride late on the legs (vr_flattpbody_test's correlations).
+[[nodiscard]] float trunkPhase();
 
 // ---- The body's motion: its lean and the hips' stride (vr_avatar_motion.cpp; bodylean, vr_body_motion) ----
 
@@ -290,7 +324,11 @@ struct Climbing
 
 extern Climbing climbing;
 
-[[nodiscard]] float     toeLength(int side);
+[[nodiscard]] float toeLength(int side);
+// (legs2) Where the drawn foot ends, shares of the ankle to the toe point (Bind::toe) along the floor: its toes' tips
+// ahead, the back of its heel behind (the player model's: vr_flat_feet_test's lowest vertex 1.31 of the way to the toes).
+static constexpr float  footToeTip   = 1.3f;
+static constexpr float  footHeelBack = 0.35f;
 [[nodiscard]] float     ankleHeight(int side);
 [[nodiscard]] glm::vec3 climbOutward(int side);
 void                    updateClimbing(const Body& b, float dt, bool legs);
@@ -406,6 +444,9 @@ void initSitup();
 // tpbody (vr_avatar_gaittest.cpp): vr_flattpbody_test, run from each posed local body.
 void gaitTestFrame(const Body& b, const hands::State& s);
 void initGaitTest();
+// vr_legs_test (vr_avatar_legstest.cpp; legs): the walk and run cycle's planted feet, steps, knees and roll.
+void legsTestFrame(const Body& b, const hands::State& s);
+void initLegsTest();
 // bodylean: vr_bodylean_test's frame (vr_avatar_leantest.cpp), from pose() on the local body; its command.
 void leanTestFrame(const Body& b, const hands::State& s);
 void initLeanTest();

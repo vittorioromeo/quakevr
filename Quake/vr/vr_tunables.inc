@@ -2670,6 +2670,7 @@ QVR_TUNABLE(vr_flat_wall_tilt_pivot, "0") // what it tilts round: 0 the hand, 1 
 QVR_TUNABLE(vr_flat_wall_tilt_drop, "12") // sighted, the tilted gun also comes this far down off the eye (0..20 units; all of it by 45 degrees of tilt)
 QVR_TUNABLE(vr_flat_wall_raise, "0.4") // in the wall state (hipfire), a weapon whose muzzle stands lower comes up until it is this share of the view's height up from its bottom edge (0..1; 0: off), up to 12 units and never into a ceiling: a pistol turned up stood below the view
 QVR_TUNABLE(vr_flat_wall_elbow, "1") // a long gun pushed back by a wall: its own hand's elbow goes out at its side, the forearm across the chest, not into it (0..1)
+QVR_TUNABLE(vr_flat_wall_shoulder_keep, "0.5") // a weapon pulled back from a wall: its hands curve out and down round their shoulders, never nearer than this share of the arm's reach (0..0.8; 0: straight back, through the shoulder)
 QVR_TUNABLE(vr_flat_wall_slide, "1") // a hipfire weapon meeting a wall at a slant lies flat along it (turned level out of it, out along its normal) instead of going back and tilting up (0..1; 0: off)
 QVR_TUNABLE(vr_flat_wall_slide_from, "15") // all along the wall up to this angle between the gun and the wall (degrees)
 QVR_TUNABLE(vr_flat_wall_slide_to, "40") // and none from this angle (head-on: back and up); one smooth curve between (degrees)
@@ -3887,4 +3888,16 @@ QVR_TUNABLE(vr_body_motion_hip_roll, "5") // degrees the hips roll with the stri
 QVR_TUNABLE(vr_body_motion_bob, "0.015") // metres the hips drop as a foot lands, rising back as the legs pass
 QVR_TUNABLE(vr_body_motion_look_down, "0.25") // flatfeel: the flat-screen body seen from its own eyes looking straight down: this share of the trunk's sideways sway with the stride stays (the hips' shift, the trunk's sway; sin^2 of the pitch, level all of it; third person all of it) (0..1)
 QVR_TUNABLE(vr_body_motion_knee, "0.04") // the legs' bend through the stride: how much longer than straight they reach at a full run (a share)
+// legs: the walk and run cycle (vr_avatar_legs.cpp "The walk and run cycle"; ROUND26.md "legs")
+QVR_TUNABLE(vr_body_gait, "1") // 1 the walk and run cycle with the feet planted where they land, swung in an arc and rolled heel to toe; 0 the old cycle (the feet sliding back under the body)
+QVR_TUNABLE(vr_body_gait_reach, "0.9") // leg lengths the body travels over a planted foot at most (forwards; sideways and backwards less): longer, fewer and longer steps at speed
+QVR_TUNABLE(vr_body_gait_drop, "0.07") // a share of the leg the hips sink at most running, so the planted leg reaches the stance's ends with the knee bent (as a runner's)
+QVR_TUNABLE(vr_body_gait_cadence, "1") // steps a second, times a person's at the speed (more are taken when the reach needs them)
+QVR_TUNABLE(vr_body_gait_duty_walk, "0.6") // the share of a foot's cycle it stands on the ground walking (a person's: 0.6)
+QVR_TUNABLE(vr_body_gait_duty_run, "0.32") // ... running (a person's: about 0.35 jogging, 0.22 sprinting; it falls with the speed)
+QVR_TUNABLE(vr_body_gait_run_speed, "2.2") // metres a second of the body where the walk turns into a run (blended over a third either side)
+QVR_TUNABLE(vr_body_gait_lift, "0.1") // the swinging ankle's rise walking, a share of the leg
+QVR_TUNABLE(vr_body_gait_kick, "0.35") // running: the heel's kick up behind in the swing, a share of the leg, more with the speed
+QVR_TUNABLE(vr_body_gait_heel, "15") // degrees the toes are up as the heel strikes walking (running a third of it: a midfoot landing)
+QVR_TUNABLE(vr_body_gait_toe, "25") // degrees the heel is up as the toes push off
 QVR_TUNABLE(vr_flat_body_quake_bob, "0") // flatbob: the drawn body rides Quake's walk bob of the view and the forward bob too (0..1; 0: posed off the eye without them, the feet planted and the hips with the gait, the camera and the hands keeping them; 1: the old ride, the hips 6.4 units up and down a step at a run)
