@@ -1639,8 +1639,7 @@ struct BindPanelMenu
     static constexpr float boxPad = 6.f;  // its rows from its box's edges (menulayout: true pixels)
     static constexpr float glyph  = 1.5f; // a pad button's glyph (bindpanel2), in letters
     static constexpr float glyphGrow = 1.3f; // (flatmenu3) drawn this much larger round its place's middle, the layout kept
-    static constexpr glm::vec4 glyphPlate{0.f, 0.f, 0.f, 0.85f}; // ... on a dark plate
-    static constexpr float     step = 1.6f;                      // a row, in its letters
+    static constexpr float step = 1.6f;      // a row, in its letters
     static constexpr float headerStep = 1.4f; // a group's title's row (in minor letters), and the space over it (in letters)
     static constexpr float       headerGap = 0.5f;
     static constexpr const char* button    = "Setup Bindings";
@@ -1876,10 +1875,11 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
             {
                 // A pad's button (bindpanel2): its glyph, square on the stretched canvas, centred on the row. flatmenu3
                 // (his words 2026-11-28: hard to read, too small): drawn BindPanelMenu::glyphGrow larger round the same
-                // middle, on a dark plate; its place in the row (gw) unchanged.
+                // middle; its place in the row (gw) unchanged. On the panel itself, the art's own transparency kept
+                // (his note 2026-12-07: "the mouse button icons ... have a black background, I would prefer the bg to
+                // be transparent": the dark plate flatmenu3 put under every glyph and mouse icon is gone).
                 const float gw = BindPanelMenu::glyph * sz, k = Draw_MenuStretch();
                 const float big = gw * BindPanelMenu::glyphGrow, bx = kx - (big - gw) * 0.5f;
-                p.rounded(bx - 1.f, bx + big + 1.f, yc, big * 0.5f + 1.f, 2.f, BindPanelMenu::glyphPlate);
                 Draw_SubPic(bx,
                             yc - big * 0.5f / k - big * (1.f - 1.f / k) * 0.5f,
                             big,

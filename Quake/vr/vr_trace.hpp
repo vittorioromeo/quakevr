@@ -139,7 +139,15 @@ struct ShotStop
 // The third-person cameras' sweep (flattp's and the desktop window's spectator view): how far from `from` towards `to`
 // a ball of radius `r` gets through world() (five lines: the middle one and four r off it), less r: the camera's room.
 // A side line starting in a wall is left out (the eye is that near it; the middle line decides); the middle one: 0.
+// A side line whose start is nearer a wall than r across from the middle one's is drawn in to just short of it (the
+// ball as thin as the room it starts in on that side): a leg along or away from a wall it starts by is clear. A side
+// line's hit on a surface it meets at under 30 degrees (grazes) is no stop: keepOff eases the camera off that surface.
 [[nodiscard]] float ballClearAlong(const glm::vec3& from, const glm::vec3& to, float r);
+
+// The camera at `cam` (out from `eye`) eased off the surfaces within `r` across its line (four lines square to it, the
+// ball's side lines): pushed out along their normals to `r` off them (at most `r` in all), unless that puts it in a
+// wall or out of the eye's sight; then `cam` as it was. The third-person cameras run it after ballClearAlong.
+[[nodiscard]] glm::vec3 keepOff(const glm::vec3& eye, const glm::vec3& cam, float r);
 
 // A camera in the sky's volume or a wall the sweep's lines missed (a sliver between them): `cam` drawn in towards `eye`
 // (halving, at most 6 times) till it isn't (clientSolid); still in one: `eye`.

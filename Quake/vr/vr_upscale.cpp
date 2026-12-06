@@ -349,12 +349,16 @@ Program easuProgram, composeProgram, nisProgram, nisWindowProgram; // seat-share
 // window's RGBA16F: its scene may be float, vr_flat_tonemap), or the window's view warped for it (flatSource).
 struct Target
 {
-    GLuint tex{0};
-    GLuint fbo{0};
-    int    width{0};
-    int    height{0};
+    GLuint   tex{0};
+    GLuint   fbo{0};
+    int      width{0};
+    int      height{0};
+    unsigned made{0}; // times made (again): the window's per seat in flatResolveStats (split_upscale_test)
 };
-Target eyeUp, windowUp, flatSource; // seat-shared: GL targets (the window's reused by each seat's pass)
+Target eyeUp, flatSource; // seat-shared: GL targets
+// audit_pc: the window's upscaled view, one per seat (its tile's size): one shared by the seats' passes was made again
+// twice a frame with tiles of two sizes (three seats, scr_splitlayout 3: the wide tile, then the small ones)
+Target windowUp[MAX_SPLITSEATS]; // seat-shared: a table by seat (GL targets)
 
 void ensureTarget(Target& t, int width, int height, GLenum format, const char* label)
 {
@@ -362,6 +366,7 @@ void ensureTarget(Target& t, int width, int height, GLenum format, const char* l
     {
         return;
     }
+    ++t.made;
     if (t.tex)
     {
         GL_DeleteFramebuffersFunc(1, &t.fbo);
@@ -622,7 +627,7 @@ void resampleWith(
     GLuint upscaled = source; // at render scale 1: RCAS straight on the post-processed image
     if (upscaling && x1 > x0 && y1 > y0)
     {
-        Target& up = s.window ? windowUp : eyeUp;
+        Target& up = s.window ? windowUp[za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1)] : eyeUp;
         ensureTarget(up,
                      imageWidth,
                      imageHeight,
@@ -835,7 +840,13 @@ FlatResolveStats flatResolves[MAX_SPLITSEATS]; // seat-shared: a table by seat, 
 
 FlatResolveStats flatResolveStats(int seat)
 {
-    return seat >= 0 && seat < MAX_SPLITSEATS ? flatResolves[seat] : FlatResolveStats{};
+    if (seat < 0 || seat >= MAX_SPLITSEATS)
+    {
+        return FlatResolveStats{};
+    }
+    FlatResolveStats r = flatResolves[seat];
+    r.targetsMade      = windowUp[seat].made;
+    return r;
 }
 
 float flatViewScale()

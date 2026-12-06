@@ -29188,6 +29188,49 @@ serverBox left) and goes on as before. Same answers, same look, no setting chang
   264 fails on next too (7/2: the grunt's and enforcer's rifles moving; the branch's batch run failed the crossbow
   knight's: ragspring's own); 280 seed 5 on next 4/0 (next's own test, its case 4 the same check).
 
+## texupload: a texture's levels into one immutable storage, then filled in (branch agent/texupload, 2026-12-07)
+
+His approval U1 (perf_1207/diskcache.md, after skinmips: e1m1's uploads ~22.5 ms of the mips' line). Same texels, same
+sampling; on by default on PC, 0 on the Quest (`#ifdef __ANDROID__`) until measured there (the headset A/B waits for his OK).
+
+- **What it does**: `vr_tex_upload` (default 1 on PC, 0 on the Quest; Debug > Profiling and Memory "Texture Upload Way": Each Level / Storage
+  / Storage + Buffer). TexMgr_Upload32's 2D textures (uncompressed: GL_RGB/GL_RGBA as GL_RGB8/GL_RGBA8, GL_RG8, the
+  Quest's GL_RGBA8) get one `glTexStorage2D` (the whole chain, or 1 level unmipmapped) and a `glTexSubImage2D` a level,
+  instead of a `glTexImage2D` a level (each could make the driver reallocate the texture). 2 also copies the levels
+  into a pixel buffer object (orphaned per texture) as they are made and sends them from it at the texture's end.
+  Compressed (gl_compress_textures), cube and array textures and lightmaps stay as before. Code:
+  `Quake/vr/iw/gl_texmgr_upload.c` (included by gl_texmgr.c before GL_TexImage; GL_TexImage's 2D case asks it first;
+  TexMgr_UploadBegin/End around Upload32's levels).
+- **Immutable textures can't be specified again**: every reload path (TexMgr_ReloadImage: gamma/fullbrights, colours,
+  sights, clean skins, alpha coverage; vid_restart; gl_compress_textures) already deletes the name and makes a new one.
+  The one reuse (TexMgr_LoadImage's TEXPREF_OVERWRITE with a changed CRC) is caught: a texture already immutable gets
+  a new name first (GL_DeleteTexture: bindless handle non-resident; callers make the new handle after).
+- **Same result** (`vr_tex_upload_check [list]`: every 2D texture's levels read back with VR_GLGetTexImage and hashed
+  with the name and sizes; sampling hash: levels' count, their sized format, base/max level; renamed count):
+  e1m1 (Quest preset) 807 textures 0/1/2 equal but the animated lightmap/luxmap (they differ run to run in mode 0 too);
+  after fullbrights, alpha coverage, sight hue, clean skins, `color 3 4`, gl_texturemode: 0 differ; gl_compress_textures
+  1: 0 differ; then 0 + vid_restart: 0 differ; e1m1 -> start -> e1m2 -> e1m1: 1061 names, 0 differ (1 renamed: the
+  reuse path taken). Scripts: round25 scratch/texupload_{list,reload,maps}.sh.
+- **Measured** (e1m1 first load, `vr_standalone_preset 1`, ThinLTO, `--exclusive` under pcprof.lock, interleaved,
+  medians of 5; new vr_startup_times line "textures' uploads (the GL's calls)": every GL call of Upload32):
+
+| line (ms) | warm 0 | warm 1 | warm 2 | cold 0 | cold 1 |
+|---|---|---|---|---|---|
+| map load | 1110.7 | 1070.5 | 1078.4 | 1431.2 | 1423.0 |
+| textures' uploads (the GL's calls) | 40.4 | 32.6 | 45.0 | 39.9 | 33.0 |
+| textures' mips made and uploaded | 32.8 | 12.3 | 8.3 | 31.8 | 13.2 |
+| textures processed and uploaded (all) | 60.6 | 54.0 | 64.4 | 61.8 | 55.2 |
+| their skins (textures, normal maps) | 156.7 | 133.6 | 136.3 | 168.9 | 146.3 |
+| md5: skins prepared and uploaded | 41.3 | 21.9 | 19.3 | 39.3 | 20.5 |
+
+  1 wins: the mips' uploads -20 ms, "their skins" -23 ms (more than the GL calls' -8: the driver's per-level
+  reallocations also cost later, at the texture's first use/handle), map load -40 ms warm (noisy). 2 moves the copy
+  into the buffer (its unmap + sends cost more than 1's): not better on the PC, kept for the Quest A/B.
+- **Quest** (not measured, off the headset): GLES drivers (Adreno) document immutable storage as the fast path; the
+  A/B for the next headset turn: `vr_tex_upload 0` / `1` / `2` before a map load, then `vr_startup_times` (the lines
+  above). Android build_native.sh built.
+- **Tests**: vr_model_slot_test 12/0, vr_sight_front_test 10/0, fontstyle test 98/0, disk_pack_test 16/0,
+  classicroundtrip 5/0 (the reload paths' texture hashes), all with the new default.
 ## questcheck: the hub holds 72 Hz on the Quest (Q-P2 dropped); texture mips on the job threads on by default on the Quest (branch agent/questcheck, 2026-12-07)
 
 - **Hub on the headset** (release APK of next ec905bae8, his config, posed as worn; his config already had the Quest
@@ -29408,3 +29451,63 @@ the branch's net change is these notes; default 0 and test 280 exactly as on nex
   (an arm by the torso); (3) case 4's verdict with a limb under the fist but no yield (the gun taken all the same:
   maybe accept `gunTaken && !limb`); (4) case 3's limb-top search missing in mode 0 seed 1.
 - Not run: 281/279 and the same-way agrunt/ragdoll batch (nothing shipped), the in-play kills by a wall/slope/stairs.
+
+## audit_pc: the Gemini perf audit's PC, flat and shared claims (2026-12-07)
+
+Branch agent/audit_pc. Full verdict table and numbers: `qvr-kit/review/perf_1207/audit_pc.md`.
+- Verdicts: single-pass's per-eye R_SetupView (0.054 / 0.070 ms CPU an eye in combat_48: not worth reusing; the eye's own
+  cull keeps its per-eye passes to its frustum); mirror before xrEndFrame (true; 0.03 ms CPU / 0.015 GPU; the default
+  left-eye mirror cannot move after endFrame with shared eye targets); MSAA forcing two-pass (rejected on NVIDIA: the
+  desktop driver lists GL_EXT_multiview_texture_multisample, single-pass ran with vid_fsaa 4); FBO attach/detach (no
+  measurable cost); DLSS's GL queries (the first one waits ~0.42 ms for NVIDIA's driver thread, but removing it moves the
+  wait to the inputs' semaphore lock: dlss 0.92 vs 0.92 ms CPU, reverted); splitscreen map-light slots shared by seats
+  (confirmed by reading: the later seats' passes get dt 0; proposal); 5.4 (the dynamic lights' path, 0.005 ms).
+- Mirror skipped while the window is minimized or hidden (`vr_mirror_skip_hidden`, debug, default 1): the mirror and its
+  copy of the UI are not drawn; drawn again the frame the window shows. The headset's images are equal (eyeshots within
+  the run-to-run floor).
+- Flat DLSS's evaluation profiled by part (`dlss inputs` / `dlss d3d` / `dlss output`, each with the bridge's unlock).
+- Splitscreen with upscaling: each seat's upscaled view has its own target (`windowUp` per seat). One shared target was
+  made again twice a frame with tiles of two sizes (3 seats, scr_splitlayout 3: 120 times in 60 frames, now 0).
+  FlatResolveStats.targetsMade counts it; split_upscale_test checks it and its script runs that layout.
+- Tests: split_upscale_test.sh 128/0 (2 and 4 seats DLSS and FSR, 3 seats layout 3 FSR).
+- Files: Quake/vr/vr_stereo.cpp, vr_dlss.cpp, vr_upscale.cpp/.hpp, vr_splitupscale_test.cpp, vr_cvars.inc;
+  Misc/quakevr/split_upscale_test.sh.
+## flatnotes2: the flat third-person camera stays out flush against a wall or on a ladder; the binds panel's mouse icons without a black box (branch agent/flatnotes2, 2026-12-07)
+
+His flat-screen notes (2026-12-07): "In thirdperson mode, if I am standing flush against a wall or climbing a ladder,
+sometimes rotating the camera causes the camera to jump forward all the way to the wall before going back to the correct
+distance, even if there's nothing behind the player blocking the camera." and "The mouse button icons in the bindings
+reminder panel have a black background, I would prefer the bg to be transparent."
+- Camera, the causes (reproduced by the new test before the fix: flush against vrtesthall's platform, turning, the camera
+  0.0 off the eye at yaw 96 with the space behind open, 64 of 162 open frames under 85% of the distance):
+  1. The sweep's two legs: a shoulder leg that met anything stopped the whole camera there (allowedShare returned the
+     shoulder's share and dropped the back's leg), so turning his shoulder towards the wall brought the camera in to his
+     head, then the shoulder swap and the 0.35 s ease brought it back out.
+  2. The fat ray's side lines (vr_flat_tp_probe 8 off the middle one) started on the wall's face: the narrow hull's eye
+     stands 8 off a wall, so the side line towards it met it at once (0 clear) even for a leg running along or away
+     from the wall.
+  3. A side line meeting a wall at a shallow angle (a leg turned a few degrees into the wall it starts by) stopped the
+     ball within a few units, though the wall is beside the camera, not between it and the eye.
+- Fix (vr_flattp.cpp, vr_trace.cpp): a blocked shoulder leg draws in the shoulder's offset only (`reach`, 0..1 of that
+  leg; in at once, out over Ease Back Out as the distance), the back's leg sweeping on from where the shoulder stops
+  (`backShare`, `drawnIn`; the crosshair's `camera()` the same); `ballClearAlong` draws each side line in to the room
+  across from the start (0.25 short of it) and ignores a side line's hit on a surface it meets at under 30 degrees; the
+  new `worldtrace::keepOff` eases the placed camera off walls within the margin across its line (pushed out along their
+  normals, at most the margin, kept only if not in a wall and still seen from the eye). The spectator window's third
+  person (vr_window.cpp) shares ballClearAlong and now keepOff too. The test steps that wait for the camera to settle
+  also wait for the shoulder's ease (`outAsFar`: the turned step measured 0.032 off with the shoulder still easing).
+- Test: `vr_flat_tp_wall_test` (Debug > Tests: Flat Third-Person Camera Wall Test; -flatscreenmode, loads vrtesthall;
+  ends `flattpwall: N passed, M failed`): flush against the platform's plain south face, up its rungs and hanging there,
+  backed into the hall's south-west corner; the look turns a full circle (2 degrees a frame) each; every frame: open
+  straight behind (a plain line, the distance and the margin) the sweep and the settled camera at least 85% of
+  vr_flat_tp_back off the eye; walled within half the distance behind the eye and the shoulder, no more than 60% behind;
+  never in a wall or behind one; never out more than 3 units a frame; he stays on his spot (and on the rungs). 3/0
+  (before: the flush case FAIL, nearest 0.0).
+- Binds panel: the dark plate (0.85 black) flatmenu3 drew under every glyph and mouse icon in the menus' reminder panel
+  (vr_menuui.cpp BindPanelMenu) is gone: the art's own transparency shows the panel through (the glyph PNGs are RGBA,
+  transparent round the drawing). The pad glyphs (coloured discs) lose the plate too and read the same; the VR visor's
+  holster screen keeps its own dimmed plate (another draw). Size and place unchanged. Screenshots:
+  scratch/flatnotes2_icons_pair.png (before | after, the mouse icons), scratch/flatnotes2_pad_glyphs.png (a pad's).
+- Tests: flattpwall 3/0; vr_flat_tp_test 13/0; vr_flattpbody_test 33/0; bindpanel_test 39/0; flatkeybind 31/0;
+  flatpad_test 4/0; spectator_third_test 13/3 (its 3 fails: the main menu's preview beside the reminder box, "box )"
+  empty: menu layout, not the camera; its camera checks pass).
