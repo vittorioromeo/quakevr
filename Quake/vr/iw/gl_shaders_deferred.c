@@ -26,6 +26,13 @@ static void GL_CreateShadersBegin (void)
 {
 	VR_GLShadersBegin (gl_shaders_why); // QVR: a set's begin and end in gl_startup.log (a start stopped mid-compile is no failed start)
 	gl_shaders_why = "start-up";
+	if (!gl_progcache_formats_read) // QVR: a driver with no binary format has no program cache
+	{
+		GLint formats = 0;
+		gl_progcache_formats_read = true;
+		glGetIntegerv (GL_NUM_PROGRAM_BINARY_FORMATS, &formats);
+		VR_ProgCacheFormats (formats);
+	}
 	gl_progcache_on = VR_ProgCacheOn () != 0; // QVR: the program cache (vr_program_cache; vr/vr_diskcache.cpp)
 	if (gl_progcache_on)
 		VR_ProgCacheBegin (gl_vendor, gl_renderer, gl_version);

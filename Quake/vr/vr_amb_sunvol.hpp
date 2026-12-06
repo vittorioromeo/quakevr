@@ -24,6 +24,8 @@ struct Stats
     int       nu{0}, nv{0}, nw{0};    // the grid (across the sun, across, along it)
     float     cellU{0.f}, cellW{0.f}; // units: a cell across, along
     double    bakeMs{0.0};
+    double    columnsMs{0.0}; // (of it: the columns' walks, the light down the slices; pcprof)
+    double    lightMs{0.0};
     za::U64   hash{0};                  // the baked texels'
     int       litCells{0};              // cells with any light (after the open-sky fade)
     int       skyCells{0}, airCells{0}; // the columns' cells where the sun gets in, and open air
