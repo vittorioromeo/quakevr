@@ -2442,8 +2442,11 @@ extern "C" void VR_DrawSceneOpaque()
     climbrope::drawOpaque();  // the climbable ropes and chains (vr_climbrope.cpp)
     ladders::drawOpaque();    // the toolgun's ladders (vr_ladders.cpp)
     grass::draw();            // procedural 3D grass & underwater kelp (vr_grass.cpp)
-    ambmoss::draw();          // hanging moss and roots under ledges and ceilings (vr_amb_moss.cpp)
-    permanent::drawCheck();   // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
+    {
+        QVR_TRACY_SCOPE(zoneMoss, "vr moss frame"); // (profiling builds, perf2: its stream and update too)
+        ambmoss::draw(); // hanging moss and roots under ledges and ceilings (vr_amb_moss.cpp)
+    }
+    permanent::drawCheck(); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
 
     if (!(cl.protocolflags & PRFL_QUAKEVR))
     {
@@ -2451,7 +2454,10 @@ extern "C" void VR_DrawSceneOpaque()
     }
 
     decals::draw();
-    shadows::draw();
+    {
+        QVR_TRACY_SCOPE(zoneShadows, "text3d shadows"); // (profiling builds, perf2)
+        shadows::draw();
+    }
 
     // Billboards and facing tests belong to this camera, including portal views.
     // Reusing the first portal camera here mirrors text in the main eye view.

@@ -1174,29 +1174,15 @@ void renderPortals(const ViewSize& size, int depth)
     }
 }
 
-// The view through a teleporter of `depth` (1: seen by the eye; 2 seen in such a view, ...: vr_portals_recursion) for the
-// eye about to be drawn (vr_portals.cpp): first the views seen in it (its camera carried through the gate), then the
-// scene from that eye carried through the gate (VR_PortalView, VR_PortalClip), all but the gate's box on screen skipped
-// (VR_DrawPortalMask), into targets of the eye's size (the per-view caches, sized as the eye's, aren't made anew)
-// without MSAA (it is only read, by the gate's pixels), at fewer pixels deeper (portals::scaleAt: r_refdef.scale, as
-// the window's render scale draws). Its scene colour is the teleport faces' then (VR_PortalTexture), from its depth's array.
-void renderPortal(const ViewSize& size, int depth)
+// `target` made for views of allocatedWidth x allocatedHeight: its scene targets and depth slot's array of `layers`
+// (kept when they already are; true: the array made now). Its own zone (perf2: a first view through a teleporter
+// mid-game was a 15-613 ms frame in mp_bots8, Tracy: making these and the first copy into the array; how long, the
+// driver's state).
+bool ensurePortalTargets(PortalTargets& target, int allocatedWidth, int allocatedHeight, int slot, int layers)
 {
-    QVR_GPU_PROFILE("portal");
-    const glframebufs_t savedTargets = framebufs;
-    const refdef_t      savedView    = r_refdef;
-    if (depth < portals::maxDepth())
-    {
-        portals::carryCamera(depth);
-        renderPortals(size, depth);
-        r_refdef = savedView;
-    }
-    // (the window's views, the spectator camera's or mixedseats' desk seat's, at the window's size: the eyes' kept apart)
-    PortalTargets& target = isWindowView() ? spectatorPortals : eyePortals;
-    const int      slot   = za::clamp(depth, 1, 4) - 1;
-    const int      layers = portals::viewLimit(depth - 1);
-    const bool     same   = sceneTargetsFit(target.scene, size.allocatedWidth, size.allocatedHeight, 0.f);
-    ensureSceneTargets(target.scene, size.allocatedWidth, size.allocatedHeight, 0.f);
+    QVR_PROFILE("portal targets");
+    const bool same = sceneTargetsFit(target.scene, allocatedWidth, allocatedHeight, 0.f);
+    ensureSceneTargets(target.scene, allocatedWidth, allocatedHeight, 0.f);
     GLuint&    array = target.array[slot];
     const bool made  = !same || target.layers[slot] != layers || !array;
     if (made)
@@ -1212,20 +1198,77 @@ void renderPortal(const ViewSize& size, int depth)
         }
         glGenTextures(1, &array);
         GL_BindNative(GL_TEXTURE17, GL_TEXTURE_2D_ARRAY, array);
-        GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, target.scene.format, size.allocatedWidth, size.allocatedHeight, layers);
+        GL_TexStorage3DFunc(GL_TEXTURE_2D_ARRAY, 1, target.scene.format, allocatedWidth, allocatedHeight, layers);
         GL_ObjectLabelFunc(GL_TEXTURE, array, -1, "stereo layered scene target"); // (vr_vram_report)
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         target.layers[slot] = layers;
+        Con_DPrintf("VR: teleporter views' targets (depth %d) made: %dx%d, %d layers\n",
+                    slot + 1,
+                    allocatedWidth,
+                    allocatedHeight,
+                    layers);
     }
     if (!target.fbo)
     {
         GL_GenFramebuffersFunc(1, &target.fbo);
         GL_LabelNewFramebuffer(target.fbo, "portal view array");
     }
-    framebufs = target.scene.fb;
+    return made;
+}
+
+// The views' targets the load asked for (preparePortals), made at the next eye frame's size (its allocated size is
+// known only then); each array's layers cleared once so the driver gives them their memory now, not at the first copy
+// into them (11 ms in mp_bots8).
+struct PortalWarm
+{
+    bool eyes = false;
+};
+PortalWarm portalWarm; // seat-shared: the eyes' teleporter views wanted at the next eye frame
+
+void warmPortalTargets(PortalTargets& target, int allocatedWidth, int allocatedHeight)
+{
+    for (int depth = 1; depth <= portals::maxDepth(); ++depth)
+    {
+        const int slot = za::clamp(depth, 1, 4) - 1;
+        ensurePortalTargets(target, allocatedWidth, allocatedHeight, slot, portals::viewLimit(depth - 1));
+        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, target.fbo);
+        for (int layer = 0; layer < target.layers[slot]; ++layer)
+        {
+            GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, target.array[slot], 0, layer);
+            glClear(GL_COLOR_BUFFER_BIT);
+        }
+    }
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
+}
+
+// The view through a teleporter of `depth` (1: seen by the eye; 2 seen in such a view, ...: vr_portals_recursion) for
+// the eye about to be drawn (vr_portals.cpp): first the views seen in it (its camera carried through the gate), then
+// the scene from that eye carried through the gate (VR_PortalView, VR_PortalClip), all but the gate's box on screen
+// skipped (VR_DrawPortalMask), into targets of the eye's size (the per-view caches, sized as the eye's, aren't made
+// anew) without MSAA (it is only read, by the gate's pixels), at fewer pixels deeper (portals::scaleAt: r_refdef.scale,
+// as the window's render scale draws). Its scene colour is the teleport faces' then (VR_PortalTexture), from its
+// depth's array.
+void renderPortal(const ViewSize& size, int depth)
+{
+    QVR_GPU_PROFILE("portal");
+    const glframebufs_t savedTargets = framebufs;
+    const refdef_t      savedView    = r_refdef;
+    if (depth < portals::maxDepth())
+    {
+        portals::carryCamera(depth);
+        renderPortals(size, depth);
+        r_refdef = savedView;
+    }
+    // (the window's views, the spectator camera's or mixedseats' desk seat's, at the window's size: the eyes' kept apart)
+    PortalTargets& target = isWindowView() ? spectatorPortals : eyePortals;
+    const int      slot   = za::clamp(depth, 1, 4) - 1;
+    const int      layers = portals::viewLimit(depth - 1);
+    const bool     made   = ensurePortalTargets(target, size.allocatedWidth, size.allocatedHeight, slot, layers);
+    GLuint&        array  = target.array[slot];
+    framebufs             = target.scene.fb;
     // (the window's own scale, vr_flat_render_scale's, times the gate's: never above its targets' size, nor so small a
     // view has no pixels: a 240-line view at the least)
     r_refdef.scale  = za::clamp(savedView.scale * static_cast<float>(portals::scaleAt(depth)),
@@ -1243,6 +1286,7 @@ void renderPortal(const ViewSize& size, int depth)
     glx = savedGlx;
     gly = savedGly;
     foveated::endScene();
+    QVR_PROFILE("portal copy");
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, target.scene.fb.composite.fbo);
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, target.fbo);
     GL_FramebufferTextureLayerFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, array, 0, layer);
@@ -1261,6 +1305,26 @@ void renderPortal(const ViewSize& size, int depth)
     }
     framebufs = savedTargets;
     r_refdef  = savedView;
+}
+
+void preparePortalsNow()
+{
+    portalWarm.eyes = false;
+    if (portals::mapGates() <= 0)
+    {
+        return;
+    }
+    // In VR the eyes' views, at the next eye frame (warmEyePortals: their size is the frame's); in flat-screen play the
+    // window's now, at its size (as VR_RenderPortalForView sizes them outside a seat's pass). A size that differs when
+    // a gate is first seen makes them again then, as before.
+    if (VR_IsActive())
+    {
+        portalWarm.eyes = true;
+    }
+    else if (vid.width > 0 && vid.height > 0)
+    {
+        warmPortalTargets(spectatorPortals, vid.width, vid.height);
+    }
 }
 
 // The window's spectator camera (vr_window.cpp): the scene a third time, after the eyes (their images already given to
@@ -1783,6 +1847,11 @@ void init()
     panel::init();
 }
 
+void preparePortals()
+{
+    preparePortalsNow();
+}
+
 } // namespace qvr::stereo
 
 using namespace qvr;
@@ -1895,6 +1964,11 @@ extern "C" int VR_RenderView()
     else
     {
         stereo::deleteSceneTargets(stereo::rightEyeTargets);
+    }
+    if (stereo::portalWarm.eyes)
+    {
+        stereo::portalWarm.eyes = false; // (the load asked: preparePortals)
+        stereo::warmPortalTargets(stereo::eyePortals, allocatedWidth, allocatedHeight);
     }
     if (stereo::resampling)
     {

@@ -2392,12 +2392,14 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"explosion debris", explosiondebris::prepare},
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
-    {"rope shadows", ropeshadow::warm},         // (their depth program, when Rope Shadows is on)
-    {"cords", gfx::prepareTube},                // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
-    {"smooth rigs", animsmooth::prepare},       // 6-27 ms a monster kind's first smooth draw
-    {"env cube world", envmap::prepare},        // 2-12 ms the first frame
-    {"gun anchors", view::prepareWorldWeapons}, // ~10 ms the first gun lying near
-    {"skin masks", VR_PrewarmSkinMasks},        // 17-75 ms the first frame (your hands' glove paint read again)
+    {"rope shadows", ropeshadow::warm},           // (their depth program, when Rope Shadows is on)
+    {"cords", gfx::prepareTube},                  // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
+    {"smooth rigs", animsmooth::prepare},         // 6-27 ms a monster kind's first smooth draw
+    {"env cube world", envmap::prepare},          // 2-12 ms the first frame
+    {"gun anchors", view::prepareWorldWeapons},   // ~10 ms the first gun lying near
+    {"skin masks", VR_PrewarmSkinMasks},          // 17-75 ms the first frame (your hands' glove paint read again)
+    {"teleporter views", stereo::preparePortals}, // 47-613 ms the first gate seen (perf2, Tracy mp_bots8)
+    {"gadget font", fontstyle::prepareGadget},    // 17-22 ms the hologram's first message (perf2)
 };
 } // namespace
 
