@@ -379,32 +379,42 @@ void sample(const Body& b, float dt)
                 const glm::vec3 n  = thighV - l1 * glm::dot(thighV, l1);
                 if (glm::length(n) > 1e-4f)
                 {
-                    a.hingeLo = za::min(a.hingeLo, glm::dot(glm::normalize(n), legFwd));
+                    a.hingeLo = za::min(a.hingeLo,
+                                        glm::dot(glm::normalize(n), glm::normalize(legFwd + UP * (0.8f * b.crouchPose))));
                 }
             }
             const glm::vec3 outward = side == 0 ? b.left : -b.left;
-            const float     flex    = glm::degrees(za::atan2(glm::dot(thighV, b.fwd), -thighV.z));
-            const float     abduct  = glm::degrees(za::atan2(glm::dot(thighV, outward), -thighV.z));
-            a.hipFlexLo             = za::min(a.hipFlexLo, flex);
-            a.hipFlexHi             = za::max(a.hipFlexHi, flex);
-            a.abductLo              = za::min(a.abductLo, abduct);
-            a.abductHi              = za::max(a.abductHi, abduct);
-            a.kneeFwdLo             = za::min(a.kneeFwdLo, glm::dot(thighV, b.fwd) / k);
-            a.kneeFwdHi             = za::max(a.kneeFwdHi, glm::dot(thighV, b.fwd) / k);
-            a.ankleFwdLo            = za::min(a.ankleFwdLo, glm::dot(line, b.fwd) / k);
-            a.ankleFwdHi            = za::max(a.ankleFwdHi, glm::dot(line, b.fwd) / k);
+            // (the hip's flexion from the trunk's line, as a person's is measured: a crouch tips the trunk forward)
+            const glm::vec3 trunkUp  = glm::normalize(b.bones[Chest].pos - b.bones[Pelvis].pos + UP * 1e-4f);
+            const glm::vec3 trunkFwd = glm::normalize(b.fwd - trunkUp * glm::dot(b.fwd, trunkUp) + b.fwd * 1e-4f);
+            const float     flex     = glm::degrees(za::atan2(glm::dot(thighV, trunkFwd), -glm::dot(thighV, trunkUp)));
+            // (off the body's upright front-to-back plane: a thigh drawn up past level in a squat is still in it)
+            const float abduct = glm::degrees(
+                za::asin(za::clamp(glm::dot(thighV, outward) / za::max(glm::length(thighV), 1e-5f), -1.f, 1.f)));
+            a.hipFlexLo  = za::min(a.hipFlexLo, flex);
+            a.hipFlexHi  = za::max(a.hipFlexHi, flex);
+            a.abductLo   = za::min(a.abductLo, abduct);
+            a.abductHi   = za::max(a.abductHi, abduct);
+            a.kneeFwdLo  = za::min(a.kneeFwdLo, glm::dot(thighV, b.fwd) / k);
+            a.kneeFwdHi  = za::max(a.kneeFwdHi, glm::dot(thighV, b.fwd) / k);
+            a.ankleFwdLo = za::min(a.ankleFwdLo, glm::dot(line, b.fwd) / k);
+            a.ankleFwdHi = za::max(a.ankleFwdHi, glm::dot(line, b.fwd) / k);
         }
     }
     {
-        const glm::vec3 across = b.bones[FootL].pos - b.bones[FootR].pos;
-        a.gapLo                = za::min(a.gapLo, glm::dot(across, b.left) / k);
-        const float pelvis     = (b.bones[Pelvis].pos.z - b.footFloorZ) / k;
-        a.pelvisLo             = za::min(a.pelvisLo, pelvis);
-        a.pelvisHi             = za::max(a.pelvisHi, pelvis);
-        const WalkState w      = walkState();
+        // (across the legs' own frame: turned towards a diagonal's way, Gait::hipTurn, the stride follows the hips)
+        const float     legYaw  = glm::radians(gait.legs > 0.f ? gait.hipTurn : 0.f);
+        const glm::vec3 legLeft = b.left * za::cos(legYaw) -
+                                  b.fwd * za::sin(legYaw); // (the body's left turned by legYaw to the left)
+        const glm::vec3 across  = b.bones[FootL].pos - b.bones[FootR].pos;
+        a.gapLo                 = za::min(a.gapLo, glm::dot(across, legLeft) / k);
+        const float pelvis      = (b.bones[Pelvis].pos.z - b.footFloorZ) / k;
+        a.pelvisLo              = za::min(a.pelvisLo, pelvis);
+        a.pelvisHi              = za::max(a.pelvisHi, pelvis);
+        const WalkState w       = walkState();
         a.flight += !w.planted[0] && !w.planted[1] ? 1 : 0;
     }
-    if (lt.strip && (lt.phase == Walk || lt.phase == Run) && a.n % 2 == 0)
+    if (lt.strip && (lt.phase == Walk || lt.phase == Run || lt.phase == Dirs) && a.n % 2 == 0)
     {
         // The joints from where the sample began, metres of the body: hips, knees, ankles, toes (left then right).
         char line[512];
@@ -488,7 +498,8 @@ void reportJoints(const char* name, bool straight, bool crouch, bool running)
     Con_Printf(
         "legs: %s: joints: knee up to %.0f deg, its bend with the leg's front at least %.2f; hip flexion %.0f..%.0f "
         "deg, abduction %.0f..%.0f deg; the ankles' gap across %.2f m at the least; knees %.2f..%.2f m and ankles "
-        "%.2f..%.2f m ahead of the hips; pelvis %.2f..%.2f m (bounce %.3f); in the air %.0f%% of the frames\n",
+        "%.2f..%.2f m ahead of the hips; pelvis %.2f..%.2f m (bounce %.3f); in the air %.0f%% of the frames; the "
+        "cycle's cadence %.2f steps/s, stance ground %.2f m\n",
         name,
         a.kneeHi,
         a.hingeLo,
@@ -504,15 +515,23 @@ void reportJoints(const char* name, bool straight, bool crouch, bool running)
         a.pelvisLo,
         a.pelvisHi,
         bounce,
-        100.f * flight);
+        100.f * flight,
+        2.f * gait.rate,
+        gait.contact);
     if (a.n == 0)
     {
         return;
     }
-    ltCheck(a.kneeHi <= 150.f, "%s: the knees bend at most 150 deg (%.0f)", name, a.kneeHi);
+    // (a full squat -- the flat crouch sits the pelvis a quarter metre off the floor -- folds a person's knee to about
+    // 160: Hemmerich 2006)
+    const float kneeMost = crouch ? 160.f : 150.f;
+    ltCheck(a.kneeHi <= kneeMost, "%s: the knees bend at most %.0f deg (%.0f)", name, kneeMost, a.kneeHi);
     ltCheck(a.hingeLo >= 0.2f, "%s: the knees hinge forward, never backwards (%.2f, at least 0.20)", name, a.hingeLo);
-    ltCheck(a.hipFlexLo >= -35.f && a.hipFlexHi <= 120.f,
-            "%s: the hips flex in a person's range (%.0f..%.0f deg, -35..120)",
+    // (crouched the hips' flexion is printed, not checked: the trunk's crouch -- the pelvis a quarter metre off the
+    // floor, the trunk tipped forward -- leaves the thighs against the belly, 140-170 deg from the trunk's line,
+    // whatever the legs do; ROUND26 "legs3")
+    ltCheck(crouch || (a.hipFlexLo >= -35.f && a.hipFlexHi <= 120.f),
+            "%s: the hips flex in a person's range (%.0f..%.0f deg from the trunk, -35..120)",
             name,
             a.hipFlexLo,
             a.hipFlexHi);
@@ -531,8 +550,8 @@ void reportJoints(const char* name, bool straight, bool crouch, bool running)
                 "%s: crouched, the knees never behind the hips (%.2f m, at least -0.05)",
                 name,
                 a.kneeFwdLo);
-        ltCheck(a.ankleFwdLo >= -0.45f && a.ankleFwdHi <= 0.45f,
-                "%s: crouched, the feet under the body (%.2f..%.2f m of the hips, within 0.45)",
+        ltCheck(a.ankleFwdLo >= -0.3f && a.ankleFwdHi <= 0.6f,
+                "%s: crouched, the feet under the knees and the body (%.2f..%.2f m ahead of the hips, -0.3..0.6: a squat sits back)",
                 name,
                 a.ankleFwdLo,
                 a.ankleFwdHi);
