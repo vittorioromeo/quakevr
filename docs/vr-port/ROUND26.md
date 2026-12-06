@@ -28776,3 +28776,39 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   join, the same sfx_t and samples) and every 8th frame a sound not loaded (expects a join), the channel-read checks
   counting (expects 0). 6/0; with `snd_precachenowait 0` it fails (the control). vr_snd_test all 46/0,
   vr_snd_mixcheck_test 4/0.
+## corpsegrip2: only the gun a dead hand still holds beats a corpse's limb; the loose gun's case written up (branch agent/corpsegrip, 2026-12-07)
+
+- **Grip (vr_physics.cpp gunUnderHand):** a corpse's limb under the closing hand gives way only to a gun its dead hand
+  still holds (deathgun's hold: vr_ag_weapon, its owner dead) that the gun's own touch takes this frame. A loose gun
+  (thrown_weapon) on or against a corpse is no longer asked: there everything is next's (the touches' edict order).
+  New reading `qvr::physics::corpseYields()` (vr_physics.hpp): how many times a corpse gave way.
+- **Test 280** (vr_corpsegun_test.cpp): 3 the limb beyond the dead hand's gun: the limb; 4 the dead hand's gun: the
+  gun, the corpse yielding when a limb was under the hand too; 5/6 the loose gun on the corpse: next's behaviour, the
+  corpse never yields (what is taken there is printed, not checked). 5 runs: 20 passed 0 failed; case 4 the gun 5/5
+  (a limb under the hand each time, the corpse yielded), case 3 the limb 5/5. Printed outcomes of 5/6: beyond the loose
+  gun the gun 4, a limb 1; on the loose gun a limb 5 (scratch/cg_rep_g4.txt). An earlier 5-run set had once the corpse
+  settled off the aim before the grip (case 4 "not on a limb", the gun taken by its own touch): counted as a pass
+  without a yield, as it is no choice.
+- **Control (gunUnderHand off, a temporary build, not committed):** case 4 took a limb twice (shin_l in the pose shown;
+  the dead hand lay over the leg), the gun never.
+- **Same-way runs** (run_baseline --no-cache, agrunt/console/scripts/suite --only
+  "ragdoll|kdtrig|agarmor|agrunt|grab|mp_body|corpse", 253 cases, batched): branch 94948955d against its origin/next
+  0ad07632d: 252 the same; failing on both alike (same counts): agarmor_5, agrunt 55, 57, 58, 59, 71, 258, 276,
+  ragdoll_ragtest. Different: agrunt_203 failed on next only (79/2; branch 81/0), and 280 is the branch's
+  (scratch/cg2_suite_next, cg2_suite_branch).
+- **The loose gun's cause (for later).** The thrown weapon's take (QC wpnthrow_handtouch_ent_hand,
+  game/vr_wpnholster.cpp ~1054-1145) asks, beyond the engine's fist test (touchQuery -> onWeapon, vr_physics.cpp:
+  the fist against its drawn surface, allowed `vr_carry_grab_bias` + weaponGrabSlack), that the touch is for this hand
+  (VRGetHandtouchHand), that QC's own grip just started (VR_HandGrabUtil_StartedHandGrabbing: mainhand_lastgrabtime,
+  not the engine's gripStarted) and that the hand is free (VR_Hand_Free LOCKED). gunUnderHand asked only touchQuery and
+  the engine's gripStarted, so it could say "the gun's" for a frame in which QC refuses. Seen (vr_debug_carry 2, case 6):
+  the hand on the gun's box 3.7 u off its handle, yet the fist 6.53 cm from its drawn surface, allowed 5.00 (the lying
+  gun's handle leniency; 0 off the handle): refused, the limb taken. And weaponGrabSlack's slack depends on lyingWeapon
+  (vr_physics.cpp:375): a floor trace lyingFloorReach down from its origin with MOVE_NORMAL, which does not see the
+  Box3D limbs a gun on a corpse rests on, and the limbs jostle it past lyingSpeed: its slack flips between the lying
+  one (5 cm at the handle), the in-air catch (6 cm) and none, frame to frame. Also weaponGap (the test's "beyond its
+  reach") measures the gun's box, a cube round its handle, while its drawn shape reaches a barrel's length past it:
+  case 5's "gun taken" 30 cm off its box is likely the barrel under the hand (why it beat the limb when the corpse was
+  numbered first, gun 78 > corpse 75 in the debug run, is not settled: no limb was taken that frame). Next step, if the
+  loose case is wanted: make gunUnderHand ask QC's take conditions too (a C++ mirror of wpnthrow_handtouch_ent_hand's
+  checks) and count a gun on Box3D limbs as lying (lyingWeapon: a ragdoll part under it), then repeat 5/6 over 5 runs.
