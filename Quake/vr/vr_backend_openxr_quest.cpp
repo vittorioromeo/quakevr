@@ -166,20 +166,24 @@ void QuestExtensions::applyThreadHints(XrSession session)
     const auto mainType = want == 2.f ? XR_ANDROID_THREAD_TYPE_APPLICATION_MAIN_KHR : XR_ANDROID_THREAD_TYPE_RENDERER_MAIN_KHR;
     const XrResult mainResult = set(session, mainType, static_cast<za::U32>(gettid()));
     za::U32        ids[64];
-    const int      n  = want == 3.f ? 0 : jobs::workerThreadIds(ids, 64);
-    int            ok = 0;
+    const int      n             = want == 3.f ? 0 : jobs::workerThreadIds(ids, 64);
+    int            ok            = 0;
+    XrResult       workerFailure = XR_SUCCESS; // (the first refusal: audit_questcpu saw every worker refused)
     for (int i = 0; i < n; i++)
     {
-        ok += XR_SUCCEEDED(set(session, XR_ANDROID_THREAD_TYPE_APPLICATION_WORKER_KHR, ids[i])) ? 1 : 0;
+        const XrResult r = set(session, XR_ANDROID_THREAD_TYPE_APPLICATION_WORKER_KHR, ids[i]);
+        ok += XR_SUCCEEDED(r) ? 1 : 0;
+        workerFailure = XR_FAILED(r) && workerFailure == XR_SUCCESS ? r : workerFailure;
     }
     xrruntime::note(
         "OpenXR: thread roles (vr_xr_thread_hints %g): the main thread the %s: %s; %d of %d pool workers "
-        "application workers\n",
+        "application workers (first refusal %d)\n",
         static_cast<double>(want),
         want == 2.f ? "application's main" : "renderer's main",
         XR_SUCCEEDED(mainResult) ? "set" : va("failed (%d)", static_cast<int>(mainResult)),
         ok,
-        n);
+        n,
+        static_cast<int>(workerFailure));
     #endif
 }
 
