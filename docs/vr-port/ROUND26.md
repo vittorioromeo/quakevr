@@ -29567,3 +29567,33 @@ reminder panel have a black background, I would prefer the bg to be transparent.
 - Tests: flattpwall 3/0; vr_flat_tp_test 13/0; vr_flattpbody_test 33/0; bindpanel_test 39/0; flatkeybind 31/0;
   flatpad_test 4/0; spectator_third_test 13/3 (its 3 fails: the main menu's preview beside the reminder box, "box )"
   empty: menu layout, not the camera; its camera checks pass).
+
+## legs4: the legs tests made deterministic and passing (branch agent/legs3, 2026-12-06) -- PARTLY DONE
+
+Continues "legs3" above. Review page regenerated: C:/OHWorkspace/qvr-kit/review/legs3/index.html (after = legs3 + legs4).
+- **Why `vr_legs_test dirs` moved run to run** (not gemrev4's stop or UnderFloor): vrarena is an arena map, its waves run
+  on their own (arenawaves::isArenaMap, `vr_arena 0` or not), rolled differently every run (vr_arena_seed 0). A grunt
+  walked into the run's line and slowed or stopped the body mid-case (a diagonal at 0 m/s for a frame, the planted feet
+  "sliding" 16%). The test now removes every monster while it runs (`clearField`, QC's remove(); "legs: N monsters kept
+  off the field"). Two full runs now print identical joints frame for frame.
+- **A teleport while walking** (the test's setpos from one way to the next, a teleporter in play): the swing went on from
+  where the foot was 17 m back, kicking it up behind (hip -58 deg walking backwards). updateStance's reset (a foot 1.2 m
+  off) now restarts the cycle too (gait.legs 0: it starts again from the feet under the body).
+- **The hip's spread** (gaitFoot): the hip-to-ankle line at most spreadMostDeg (27) out to its side of the trunk's line
+  (which leans into strafes and curves): a planted foot further out lifts (a side step's trailing foot), a landing or
+  swinging one keeps in. Abduction on strafes and diagonals 46-54 -> 31-41.
+- **The leg's reach** at the landing and in the swing: no further from the hip than 0.97 of the leg (with walkKnee),
+  drawn in along the floor. A diagonal's landing ahead and across, the hips sunk, was out of reach and solveLeg drew the
+  planted ankle in (slides 6-8%); run forward's slide 3.9/7.0% -> 0.1/0.9%.
+- **No ledge steps** (floorRise): a floor more than 0.8 of a leg up or down (Quake's 18-unit step is ~0.7) is not a
+  step: the circle's landing prediction found a ledge's top and a foot went 1.6 m up (hip 168 deg, knee 161).
+- Test: legstrip lines (vr_legs_test strip) also for the circle, with the body's yaw and the trunk's up at the end.
+- **Numbers**: flat dirs 137/1 (crouch walk forward: the feet 0.60 m ahead of the hips, at the 0.6 limit), headset
+  dirs 105/0; vr_legs_test slopes 14/0 (stairs and ramp all pass; the ramp's planted foot holds); vr_legs_test flat
+  49/2 and headset 49/2 (the circle: the hips spread 46/50 deg, the toes 0.76 / 1.78 units into the floor); strafe now
+  passes flat and headset; vr_flattpbody_test 32/1 (running backwards the free arm x1.066, limit 1.06: unchanged).
+- **Open**: the circle's spread (the outer swinging leg's bent knee carries the thigh past the line's limit while the
+  trunk leans into the curve) and its toes; the crouch's trunk pose (brief item 3: hips higher, trunk tipped, the thighs
+  out of the belly: not started); vr_flattpbody's arm (arms code, not the legs'); stops/bodylean/flat_feet/mp_body not
+  rerun after these changes.
+- Files: Quake/vr/vr_avatar_legs.cpp, Quake/vr/vr_avatar_legstest.cpp.
