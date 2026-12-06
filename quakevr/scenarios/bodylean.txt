@@ -1,0 +1,13 @@
+# bodylean: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The body's motion (vr_body_motion,
+# vr_avatar_motion.cpp; ROUND26 "bodylean"): the lean into movement, curves, speeding up and braking, the hips' stride, the
+# knees bending. vrarena's open floor south of the dais, facing east along the south wall; flat-screen's third-person
+# camera on (VR: the spectator view in third person, or a mirror).
+title Body motion: leaning into runs, strafes and curves
+map vrarena
+start -550 -700 24 0
+god
+notarget
+cvar vr_flat_tp 1
+cvar vr_window_view 2
+cvar vr_spectator_third 1
+hint Watch your body from outside (flat-screen: the third-person camera; VR: the desktop window's third-person spectator view, or a mirror). Run forward: the body leans forward a little, the knees bend through the stride, the hips sway and bob. Start and stop sharply: a lean into the start, a smaller one back on braking, then upright. Strafe: it leans the way you strafe. Run a circle (turn while running): it leans into the curve, towards the centre, and holds the lean steadily. Turn on the spot: no lean. Your view never moves with any of it. Player Appearance > Body Motion off: the old upright body. Tunables: Debug > Tunables > Body > Motion.

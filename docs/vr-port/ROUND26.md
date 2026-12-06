@@ -27418,6 +27418,72 @@ His note vrtutorial_2026-12-06_01-03-35: the settings room (room2b) gets a rebin
 - Misc/quakevr/sounds_ours_check.py: fails if a quakevr/sound/**.wav is not named in the doc (expands name1..n and `a ... b (N)`; flags rows naming missing files). 313 wavs, 0 problems. Limit: an `a ... b (N)` range counts every file alphabetically between its ends, so a file inside an old range is not caught as missing. Not wired into any ship step in the repo (checklist_tests_check.py is not either): it could go into the kit build.sh checks.
 - CREDITS.md already covers disarm (Player disarm sounds: StarNinjas, Kenney); nothing else recorded was missing.
 
+## bugs1207: the 1.2.0 to-do's "bugs players will hit" rechecked; B hides a filter box's keyboard first (branch agent/bugs1207, 2026-12-07)
+
+- **prone_test 26/6 (flat prone doesn't move):** stale. On next (aaf1966ba) `prone_test.py` is 32/0, flat half included (the
+  crawl, no jump lying down, the tunnel and the vent): the 6 were the flat script standing up on the jump key
+  (vr_flat_prone_jump_stands), fixed in the script earlier (this file, "prone_test.py 26/6 -> 32/0"). No change.
+- **toolgun_panel_test "X/A + stick press: not back to Brush":** stale. On next it PASSes, that check included (the stick
+  presses were inside `vr_stick_click_debounce`; the restored test spaces them: this file, "toolgun_panel_test restored").
+  No change.
+- **The colour-pop test:** rerun on next, `menu_colourpop_test.sh` 31/0 in the headset and 31/0 flat. No rebaseline needed.
+- **B on the map picker with the keyboard shown (fixed):** on a flat screen X (or a click on the box) shows the on-screen
+  keyboard for a filter box; B went straight back (the picker closed, the keyboard with it). Now B, while that keyboard
+  shows, only hides it (a second B goes back). The same on every filter box sharing it: Choose a Map (the picker from
+  Splitscreen and Multiplayer > New Game), Play Custom Map, Load Autosave, the settings pages' filter. Splitscreen's picker
+  reads the pads itself: its B sends the menu's B while the keyboard is on (its sticks steer the keyboard's cursor there,
+  in the headset too), else Escape as before. In the headset elsewhere the floating keyboard is always there: B goes back as
+  before. Code: `filterKeyboardBack` (vr_menu_filter.inc), called by `filterKey` and `VR_ListFilterKey`; vr_splitjoin.cpp
+  `pickerPress`.
+- **Tests:** `vr_split_menu_test` now hides the pad-typed keyboard with seat 2's B (the list still open, then A takes the
+  map), and on New Game's list (flat: vr_keyboard_flat 2 for the test, put back) X shows the keyboard, B hides it with
+  the list open, a second B goes back to New Game, Level's Enter reopens it; the headset: one B goes back. Flat 14/0 ->
+  19/0, VR 13/0 -> 16/0; without the fix (the test alone) flat 6/4 ("B hides it" fails, the list closed). Unchanged:
+  vr_menu_listfilter_test 124/0 flat, 67/0 VR; vr_menu_filter_test 32/0 flat and VR; prone_test 32/0;
+  toolgun_panel_test PASS; menu_colourpop 31/0 both.
+## bodylean: the body leans into its movement, its hips and knees move with the stride (branch agent/bodylean, 2026-12-06)
+
+His words: "make the player body realistically tilt a bit when strafing or moving in a curved motion, without affecting the
+camera much ... the legs/hips/torso are all very stiff and straight".
+- **Why it looked stiff:** nothing leaned: the trunk hung straight under the neck whatever the movement. The walk's trunk
+  motion (gaitTrunk: hip and chest yaw, 1.5 deg sway, 1 cm bob) ran on flat-screen bodies only (vr_flat_gait_trunk 1): a
+  headset body's trunk was rigid while walking. The legs are fitted to reach the floor exactly straight (legFit), so the
+  stance knee locked and at a stride's ends (0.3-0.4 m ahead or behind) the foot was out of reach: the leg dead straight,
+  the foot hanging short of the floor.
+- **The lean** (vr_avatar_motion.cpp `updateLean`, once a frame per body after updateGait; `leanTrunk` in solveTorso next to
+  gaitTrunk): from the body's own horizontal velocity (yours, or another player's from his entity's messages: no network
+  data added): with the speed the way it moves (vr_body_motion_lean 6 deg at a full run: forward running, sideways
+  strafing), into speeding up and back braking (the speed's change off a 0.15 s low-pass, vr_body_motion_accel 8 deg most,
+  braking half), into a curve towards its centre (speed x the way's turn rate over g, vr_body_motion_curve 13 deg most;
+  the turn only between two known ways, held to 6 rad/s), each softly clamped (tanh), the sum to vr_body_motion_most 16,
+  then a critically damped spring (vr_body_motion_spring 9) in the body's own axes (a world-space spring lagged ~80 deg on
+  a run circle and leaned outward). Zero standing or turning on the spot. Faded in the air (gait.air) and while mantling
+  (target), and by solveTorso's share: lying, sliding, a rope, swimming, sighted, climbing, seated, a tracked trunk.
+- **The camera never moves:** the trunk leans about the neck's top (the head bone stays at the eye, the arms solve after:
+  the hands stay on the controllers); the hips go out and, walking, the feet with them (`leanFeet`: the leant line from the
+  neck to the floor). `vr_bodylean_test` sums the view's origin and angles per phase: identical with the motion on and off,
+  flat and headset (9 phases each).
+- **The stride:** gaitTrunk now on every body while vr_body_motion is on; the hips shift over the standing foot
+  (vr_body_motion_hip_sway 0.025 m), drop as a foot lands (vr_body_motion_bob 0.015 m, down only: up would outrun the
+  straight leg), roll with the swinging side dropping (vr_body_motion_hip_roll 5 deg). The legs reach vr_body_motion_knee
+  (0.04, half at a walk) longer than straight while walking (the mesh stretched with them, as a kick's), and a foot
+  further out than the leg reaches is pulled in along the floor (solveLeg). Headset run: knee bend mean 29 deg (was ~16),
+  least 7.4 (was 0: locked).
+- **Settings:** Player Appearance > Motion > Body Motion (vr_body_motion 1); 0 brings back the bodies exactly as before.
+  Tunables: Body > Motion.
+- **Test:** `vr_bodylean_test [off]` (vr_avatar_leantest.cpp; Debug > Tests; map vrarena, its open floor: setpos places
+  each moving phase): still, turning on the spot, start, run, stop, strafe right, a left circle at full speed, settling.
+  Flat 12/0, headset 13/0 (the knees' check is headset-only, see Open), off 9/0, the view lines identical on and off.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -QuitOn "^bodylean: [0-9]+ passed" -Script "map vrarena;wait30;god;
+  notarget;vr_bodylean_test;wait30000;toggleconsole;quit"`. Headset turning: the mock's stick (vr_snap_turn 0, restored).
+  Numbers (headset, on): run along 6.3 deg (sd 0.35), strafe 7.8 toward the strafe, circle 13.0 into the centre (sd 0.10),
+  start up to 9.7 forward, stop up to 1.8 back, everything under 0.3 once settled. Scene `bodylean`.
+- **Open:** a flat-screen body rides Quake's view bob (V_CalcBob: 6.4 units peak to peak at a run, the eye and the posed
+  head with it): its hips go up and down 6 units a step, out of step with the gait, past what the legs reach, so at the
+  bob's top the stance leg straightens and the foot leaves the floor (with the motion off too; the flat knees' check is
+  skipped for it). A fix would pose the drawn flat body off the unbobbed eye (the camera keeping its bob): its own task.
+  The foot seen hanging just after a stop is the gait's ease-out (the swinging foot's lift eases down with gait.amount
+  over ~0.3 s), not changed here.
 ## soundpass: his synthesised-sounds review done: edits a semitone down, recorded CC0 foley (branch agent/soundpass, 2026-12-06)
 
 His verdicts from review/synth_sounds (every "keep" untouched). Before/after pairs with an A/B page and export:
