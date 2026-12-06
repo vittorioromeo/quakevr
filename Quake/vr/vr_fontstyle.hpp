@@ -60,6 +60,9 @@ private:
 // The restyled font brightened that way (the wrist gadget's screens and hologram: gadget::useBrightFont), the same
 // upscaling, outline and shadow; made when first asked after a change. Null: not restyled (the gadget's own copy).
 [[nodiscard]] gltexture_s* brightChars();
+// The wrist gadget's atlases (its text, brightened and not) made now (VR_NewMap's prewarm), not at the hologram's first message or the first
+// look at the screen mid-game (perf2: 17-22 ms then, ragdolls_pile20 and mp_bots8). Kept while its style holds.
+void prepareGadget();
 
 // The cvars' callbacks and the test command (VR_Init).
 void init();

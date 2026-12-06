@@ -276,15 +276,19 @@ namespace
 
 namespace
 {
-// Whether a part of ragdoll `r` is in one of edict `other`'s ragdoll's (their shapes, a centimetre less: parts only
-// touching are not in each other).
-[[nodiscard]] bool ragdollIn(const RagdollBodies& r, int other)
+// A query of the corpse shapes ragdoll `r`'s parts are in (partsIn): edict `other`'s found (ragdollIn), or every
+// edict's once, into `in` (corpsesIn).
+struct PartsQuery
 {
-    struct Query
-    {
-        int  other;
-        bool found;
-    } q{other, false};
+    int              other = 0;
+    bool             found = false;
+    za::Vector<int>* in    = nullptr;
+};
+
+// The corpse shapes a part of ragdoll `r` is in (their shapes, a centimetre less: parts only touching are not in each
+// other), for `q`.
+void partsIn(const RagdollBodies& r, PartsQuery& q)
+{
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.categoryBits  = catCorpse;
     filter.maskBits      = catCorpse;
@@ -334,10 +338,19 @@ namespace
                                  filter,
                                  [](b3ShapeId shape, void* raw)
             {
-                auto* qq = static_cast<Query*>(raw);
-                if (numOf(shape) == qq->other)
+                auto&     qq = *static_cast<PartsQuery*>(raw);
+                const int n  = numOf(shape);
+                if (qq.in)
                 {
-                    qq->found = true;
+                    if (!za::anyOf(qq.in->begin(), qq.in->end(), [n](int f) { return f == n; }))
+                    {
+                        qq.in->pushBack(n);
+                    }
+                    return true;
+                }
+                if (n == qq.other)
+                {
+                    qq.found = true;
                     return false;
                 }
                 return true;
@@ -345,7 +358,25 @@ namespace
                                  &q);
         }
     }
+}
+
+// Whether a part of ragdoll `r` is in one of edict `other`'s ragdoll's.
+[[nodiscard]] bool ragdollIn(const RagdollBodies& r, int other)
+{
+    PartsQuery q;
+    q.other = other;
+    partsIn(r, q);
     return q.found;
+}
+
+// The edicts whose corpse shapes a part of ragdoll `r` is in, each once, into `in`. (perf2: one pass for all the other
+// ragdolls, not a pass of every part's queries for each of them, ragdollIn: a pile's 20th ragdoll made 19 passes,
+// 1.7-2.7 ms of its 2-3 ms; the same pairs found.)
+void corpsesIn(const RagdollBodies& r, za::Vector<int>& in)
+{
+    PartsQuery q;
+    q.in = &in;
+    partsIn(r, q);
 }
 } // namespace
 
@@ -1351,10 +1382,19 @@ void createRagdollWeld(CreateWork& w, int num)
 // Made in another ragdoll: they pass through each other until clear (ragdollsInside).
 void createRagdollOverlaps(CreateWork& w, int num, Slot& s)
 {
-    RagdollBodies& r = *w.r;
+    RagdollBodies&  r = *w.r;
+    za::Vector<int> in; // (the corpses its parts are in: one pass of queries for all the ragdolls below)
+    if (vr_ragdoll_collide_each.value &&
+        za::anyOf(world->ragdolls.begin(), world->ragdolls.end(), [num](const RagdollBodies& o) {
+        return o.num > 0 && o.num != num;
+    }))
+    {
+        corpsesIn(r, in);
+    }
     for (const RagdollBodies& o : world->ragdolls)
     {
-        if (vr_ragdoll_collide_each.value && o.num > 0 && o.num != num && ragdollIn(r, o.num))
+        if (vr_ragdoll_collide_each.value && o.num > 0 && o.num != num &&
+            za::anyOf(in.begin(), in.end(), [&o](int n) { return n == o.num; }))
         {
             world->ragdollsInside.pushBack(World::RagdollPair{num, o.num});
             if (vr_debug_ragdoll.value)
@@ -1548,15 +1588,34 @@ bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     s.corpseFriction = friction;
     s.ragdoll        = index;
     s.born           = qcvm->time;
-    createRagdollPose(w, ent, num, now);
-    createRagdollParts(w, ent, num, s, now);
-    createRagdollJoints(w, ent, num);
-    createRagdollWeld(w, num);
-    createRagdollPack(r, ent, num, s); // (its worn backpack on its chest: vr_box3d_wornpack.cpp)
-    createRagdollGuns(r, ent, num, s); // (its held weapons on its hands: vr_box3d_gunbody.cpp)
-    createRagdollBlades(r);            // (blades stuck in it: added by the server's frame, vr_box3d_bladebody.cpp)
-    createRagdollOverlaps(w, num, s);
-    createRagdollStart(w, ent, num, s, now);
+    // (Tracy: each step's share of a rig's making, perf2)
+    {
+        QVR_TRACY_SCOPE(tracyPose, "ragdoll create: pose");
+        createRagdollPose(w, ent, num, now);
+    }
+    {
+        QVR_TRACY_SCOPE(tracyParts, "ragdoll create: parts");
+        createRagdollParts(w, ent, num, s, now);
+    }
+    {
+        QVR_TRACY_SCOPE(tracyJoints, "ragdoll create: joints, weld");
+        createRagdollJoints(w, ent, num);
+        createRagdollWeld(w, num);
+    }
+    {
+        QVR_TRACY_SCOPE(tracyGear, "ragdoll create: pack, guns, blades");
+        createRagdollPack(r, ent, num, s); // (its worn backpack on its chest: vr_box3d_wornpack.cpp)
+        createRagdollGuns(r, ent, num, s); // (its held weapons on its hands: vr_box3d_gunbody.cpp)
+        createRagdollBlades(r);            // (blades stuck in it: added by the server's frame, vr_box3d_bladebody.cpp)
+    }
+    {
+        QVR_TRACY_SCOPE(tracyOverlaps, "ragdoll create: overlaps");
+        createRagdollOverlaps(w, num, s);
+    }
+    {
+        QVR_TRACY_SCOPE(tracyStart, "ragdoll create: start");
+        createRagdollStart(w, ent, num, s, now);
+    }
     // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once).
     for (const World::RecentBlast& rb : world->recentBlasts)
     {

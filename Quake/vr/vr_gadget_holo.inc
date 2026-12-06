@@ -560,14 +560,20 @@ void renderHologram()
     imageDraws++;
 
     QVR_GPU_PROFILE("gadget hologram");
-    if (!holoTarget.ensure(holoWidth * holoTexels,
-                           holoHeight * holoTexels,
-                           gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
-                           "gadget hologram"))
+    bool made = false;
+    {
+        QVR_TRACY_SCOPE(tracyTarget, "gadget hologram: target");
+        made = holoTarget.ensure(holoWidth * holoTexels,
+                                 holoHeight * holoTexels,
+                                 gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"},
+                                 "gadget hologram");
+    }
+    if (!made)
     {
         Con_Warning("VR: the gadget hologram's framebuffer is incomplete\n");
         return;
     }
+    QVR_TRACY_SCOPE(tracyDraw, "gadget hologram: draw");
     gfx::begin2D(holoTarget, holoWidth, holoHeight);
     fill(0.f, 0.f, holoWidth, holoHeight, glm::vec3{0.f});
     gfx::draw2D::color(white);
@@ -594,6 +600,7 @@ void renderHologram()
             {m.text, m.columns, m.rows, 1.f - static_cast<float>(y + h) / holoHeight, 1.f - static_cast<float>(y) / holoHeight});
         y += h;
     }
+    QVR_TRACY_SCOPE(tracyEnd, "gadget hologram: end (mipmaps)");
     gfx::end2D();
 }
 
