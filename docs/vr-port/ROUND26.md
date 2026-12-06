@@ -28882,3 +28882,19 @@ off origin/next. His answer (2026-12-07): "Prefer the gun when both are under th
   single-pass identical with and without the pre-pass, the left eye identical to two-pass, the right eye within
   10,000 pixels (its ~7,400 differing are older: your hands at the eye's bottom edge on the desktop; open). 16/0.
 - Files: Quake/gl_shaders.c, Quake/r_alias.c, Misc/quakevr/stereo_single_es_test.sh; review/perf_1207/singlepass.md s7.
+
+## sfovdepth: single-pass stereo's depth from a runtime depth swapchain, a probe; the Quest does not foveate it (branch agent/sfovdepth, 2026-12-06)
+
+- **What:** `vr_xr_eye_depth_swapchain` (Debug > Profiling and Memory; default 0): with single-pass stereo and the
+  two-layer eye image (vr_xr_eye_array), the OpenXR runtime makes a two-layer GL_DEPTH24_STENCIL8 swapchain, acquired
+  and released with the colour one, used as the multiview pass's and the eyes' depth. 1 Foveated: it gets the eyes'
+  foveation profile (xrUpdateSwapchainFB, also on new eye swapchains); 2 Plain: without. Refused by the runtime or the
+  driver: the game's own depth array. 0: unchanged behaviour. Logs the runtime depth's GL_QCOM_texture_foveated bits.
+- **Quest 3 result (proposal S1):** accepted (framebuffers complete, no crash or tombstone, the profile update returns
+  success) but the depth images read foveation bits 0 and the hub GPU is unchanged: r1 11.88 ms, s0 (own depth)
+  11.92, r2 11.94, two-pass 8.67 (scale 0.7, foveation 4, one launch). The runtime does not foveate depth swapchains:
+  S1 does not succeed, the 3-launch A/B was not run, no default changed. Single-pass's GPU cost is the second pass and
+  layer load/store (S2). Side observation: the first image of each colour swapchain reads foveation bits 0 at its
+  framebuffer's making, in two-pass too (open; review/perf_1207/singlepass.md s8).
+- **Files:** Quake/vr/vr_backend_openxr*.cpp/.hpp, vr_backend.hpp, vr_stereo.cpp, vr_cvars.inc, cvars/vr_cvars_xr.hpp,
+  vr_menu_debug.inc, vr_menu_rows.inc. Tests: stereo_single_es_test (the default path unchanged).
