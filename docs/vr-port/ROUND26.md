@@ -28508,3 +28508,32 @@ one chain over a handful of entities: hands, guns, parts, holsters, body. Each s
 Box3D queries, and spawns shells and debris. No step is big enough to pay for a helper (~20-40 us to start), and
 running two steps at once needs an audit of every shared write. The VR particles were not touched (their seeded
 order).
+
+## jobpool3: where the main thread waits at the job pool's joins; the grass bend map in 4-row bands (branch agent/jobpool3, 2026-12-07)
+
+Follows deeppc's P2: in combat_48 the main thread spent ~0.8 ms a frame waiting in "dispatch and join".
+
+**Diagnostics.** `vr_jobs_sites` gained join columns, one value per split call (Site in vr_jobs.hpp; recordJoin in
+vr_jobs.cpp):
+- wait us / wmax us / wait ms: the caller idle from its last chunk's end to the return; in all, "wait ms".
+- wake us: when the first helper chunk starts.
+- c-none: the calls in which the caller ran no chunk.
+combat_48, LTO, fast (one thread / 31 workers wall / their wait, us a call):
+- bend map bands: 999 / 391 / 356.
+- armed arms solves: 790 / ~190 / 134. Already longest first: the longest solve plus the wake.
+- AO gather: 97 / 53 / 48. Short: the wake.
+On a busy machine the caller often ran no chunk (the woken helpers took them all). Raising the main thread's priority
+fixed that (c-none 1038 -> 7 of 1150) but not the wall (204 -> 201 us), so it was not kept.
+
+**Bend map bands** (vr_grassbend.cpp; jobpool's 16 bands of 32 rows ran in a fixed order, so a fight's shapes landed
+in a few bands and one long band set the join):
+- A band is now 4 rows (128). resolve sums each band's work (its live shapes' box texels) and runs only the bands with
+  any, the most first (bandOrder). splatBand skips the shapes whose box rows miss the band (`covers`).
+- Four bands share a tile row, so writeTexel notes a band's tiles in `dirtyTiles`, and they are marked after the join.
+  The whole-map reference still marks them directly.
+- Same texels: vr_grass_bend_verify, combat_48, 400 frames, 760,266 written, 0 differ.
+- combat_48 bend call: 391 -> 173 us (caller's wait 356 -> 154) with 31 workers. With `vr_jobs_threads 3` (for the
+  Quest's 6 cores): 370 -> 303 us (wait 114 -> 5).
+- Paced bench, A/B exes interleaved, medians of 3: combat_48 cpu 6.20 -> 6.13 ms; mp_bots8 and fight_ad_tears
+  unchanged within noise.
+Tables: `qvr-kit/review/perf_1207/jobpool.md`, "Round 3".
