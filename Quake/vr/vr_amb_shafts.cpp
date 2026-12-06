@@ -1182,6 +1182,32 @@ void bindVertices(const GLuint buf, const GLbyte* ofs)
     }
 }
 
+// The glows', cones' and lava's program, its uniforms and blend (drawShafts: only when they draw).
+void useShaftsProgram(const glm::vec3& eye, const GLuint distances, const float far, const float soft)
+{
+    GL_UseProgram(glprogs.amb_shafts);
+    if (distances)
+    {
+        GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
+    }
+    float styles[64];
+    for (int i = 0; i < 64; ++i)
+    {
+        styles[i] = styleLevel(i);
+    }
+    GL_Uniform4fFunc(1, eye.x, eye.y, eye.z, static_cast<float>(cl.time));
+    GL_Uniform4fFunc(2,
+                     za::max(0.f, vr_amb_shafts_bright.value),
+                     distances ? 1.f : 0.f,
+                     far,
+                     za::clamp(vr_amb_shafts_noise.value, 0.f, 1.f));
+    GL_Uniform4fFunc(3, vr_amb_shafts_scroll.value, za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f), 40.f, soft);
+    GL_Uniform4fFunc(4, za::max(0.05f, vr_amb_shafts_halo.value), 0.6f, 0.f, 0.f);
+    GL_Uniform4fvFunc(8, 16, styles);
+    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(4));
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+}
+
 void drawShafts()
 {
     const int lvl = level();
@@ -1298,27 +1324,10 @@ void drawShafts()
             ++state.stats.volumeDrawn;
         }
     }
-    GL_UseProgram(glprogs.amb_shafts);
-    if (distances)
+    if (!ranges.empty() || !state.glows.empty()) // (gemrev2 perf 2: the sun volume alone: none of their setup)
     {
-        GL_BindNative(GL_TEXTURE8, GL_TEXTURE_2D, distances);
+        useShaftsProgram(eye, distances, far, soft);
     }
-    float styles[64];
-    for (int i = 0; i < 64; ++i)
-    {
-        styles[i] = styleLevel(i);
-    }
-    GL_Uniform4fFunc(1, eye.x, eye.y, eye.z, static_cast<float>(cl.time));
-    GL_Uniform4fFunc(2,
-                     za::max(0.f, vr_amb_shafts_bright.value),
-                     distances ? 1.f : 0.f,
-                     far,
-                     za::clamp(vr_amb_shafts_noise.value, 0.f, 1.f));
-    GL_Uniform4fFunc(3, vr_amb_shafts_scroll.value, za::clamp(vr_amb_shafts_dither.value, 0.f, 2.f), 40.f, soft);
-    GL_Uniform4fFunc(4, za::max(0.05f, vr_amb_shafts_halo.value), 0.6f, 0.f, 0.f);
-    GL_Uniform4fvFunc(8, 16, styles);
-    GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(4));
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     if (!ranges.empty())
     {
         bindVertices(state.vbo, nullptr);
@@ -1736,6 +1745,12 @@ void testFrame()
                            static_cast<unsigned long long>(sunHash),
                            static_cast<unsigned long long>(v.hash));
                 testCheck(v.litCells > 0, "the sun volume has no light");
+                Con_Printf("%s: the bake's working rows %.2f MB, %llu bytes kept after it\n",
+                           TEST_NAME,
+                           static_cast<double>(v.workMegabytes),
+                           static_cast<unsigned long long>(sunvol::workKeptBytes()));
+                testCheck(v.workMegabytes > 0.f && sunvol::workKeptBytes() == 0,
+                          "the bake's working rows kept after it (gemrev2 perf 1)");
                 testCheck(v.hash == sunHash, "the sun volume differs when baked again");
                 testCheck(sunBakeMs < 200.0, "the sun volume's bake took over 200 ms");
                 testCheck(v.hasBest && sunvol::sample(v.best) > 0.25f, "the sun volume's strongest shaft is not lit");
