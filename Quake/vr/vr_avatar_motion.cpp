@@ -172,8 +172,20 @@ void leanTrunk(Body& b, const glm::vec3& top, float share)
 {
     b.leanTilt    = glm::vec3{0.f};
     b.motionShare = 0.f;
-    if (!motionOn() || share < 1e-3f)
+    if (share < 1e-3f)
     {
+        return;
+    }
+    if (!motionOn())
+    {
+        // (gemrev4) The hips' sink for the planted leg's reach (Gait::drop, vr_body_gait_drop) is the walk's, not the
+        // motion's: with the motion off too (else the run's planted foot hangs short of the floor at its stance's ends).
+        if (gait.amount * share > 1e-3f)
+        {
+            const glm::vec3 sink = -UP * (gait.drop * share * b.m2w);
+            b.bones[Pelvis].pos += sink;
+            b.bones[Spine].pos += 0.5f * sink;
+        }
         return;
     }
     b.motionShare = share;
