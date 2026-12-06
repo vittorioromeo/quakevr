@@ -2238,6 +2238,18 @@ void drawScreen()
     {
         fill(canvL, canvT, canvR - canvL, canvB - canvT, 0.f, 0.f, 0.f, 0.7f); // (over the seat's game, as the full menu's backdrop)
     }
+    if (scr().inWorld)
+    {
+        // (a map's panel: the menu's size, not the canvas's whole (a headset's is twice as wide and tall), so its
+        // labels come out as large on the panel as a menu page's rows: readable from a step or two away)
+        constexpr float worldHigh = 220.f, worldWide = 460.f;
+        const float     my = (t + b) * 0.5f, mx = (l + r) * 0.5f;
+        const float     hh = za::min(b - t, worldHigh) * 0.5f, hw = za::min(r - l, worldWide) * 0.5f;
+        t = my - hh;
+        b = my + hh;
+        l = mx - hw;
+        r = mx + hw;
+    }
     const float widest = (b - t) * 2.6f; // (no wider than that: on a wide screen the labels stay near their pictures)
     if (r - l > widest)
     {
@@ -2287,7 +2299,7 @@ void drawScreen()
     const char* hint = scr().picked >= 0 ? "Pick the button to swap with (X / Space), or Back"
                        : scr().inSeat    ? "A: pick its action. X: swap with another. Shoulders: picture. B: back"
                        : scr().inWorld
-                           ? "Point at a button's label and press: pick its action. Drag a label onto another to swap"
+                           ? "Press a label: pick its action. Drag to another: swap" // (fits the panel's 460 wide)
                        : info(scr().shown).vr
                            ? "Drag a label onto another to swap. Click (or A): pick its action. X: swap by stick"
                            : "Drag a label onto another to swap. Click (or Enter): pick its action";
@@ -2641,9 +2653,47 @@ unsigned worldLook()
     return h;
 }
 
-bool worldShown()
+bool worldLabel(int i, float (&box)[4], int& key)
 {
-    return detect() != Model::Keyboard;
+    const Screen& s = worldScreen.screen;
+    if (!worldScreen.built || i < 0 || i >= static_cast<int>(s.labels.size()))
+    {
+        return false;
+    }
+    const Label& l = s.labels[i];
+    box[0]         = l.x0;
+    box[1]         = l.y0;
+    box[2]         = l.x1;
+    box[3]         = l.y1;
+    key            = l.slot >= 0 && l.slot < static_cast<int>(s.slots.size()) ? s.slots[l.slot].key : -1;
+    return true;
+}
+
+const char* worldBinding(int key)
+{
+    return worldScreen.built ? bindingOf(key, worldScreen.screen.shown) : "";
+}
+
+bool worldListRow(int row, float& x, float& y, const char*& command)
+{
+    const Screen& s = worldScreen.screen;
+    if (!worldScreen.built || !s.listOpen || row < 0 || row >= s.listRows ||
+        s.listScroll + row >= static_cast<int>(s.filtered.size()))
+    {
+        return false;
+    }
+    x       = (s.listBox.x0 + s.listBox.x1) * 0.5f;
+    y       = s.listRowsTop + (static_cast<float>(row) + 0.5f) * rowHeight;
+    command = s.actions[s.filtered[s.listScroll + row]].command.cStr();
+    return true;
+}
+
+bool worldResetButton(float& x, float& y)
+{
+    const Screen& s = worldScreen.screen;
+    x               = (s.resetButton.x0 + s.resetButton.x1) * 0.5f;
+    y               = (s.resetButton.y0 + s.resetButton.y1) * 0.5f;
+    return worldScreen.built && s.resetButton.x1 > s.resetButton.x0;
 }
 
 } // namespace qvr::bindsetup

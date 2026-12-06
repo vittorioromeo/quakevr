@@ -2447,6 +2447,17 @@ za::Vector<Item> pageDebugReports()
             .help("vr_menu_panels: the menu panels open (MENUPANELS: each one's menu, page, selected row and its value as last drawn). vr_menu_panels open, close <n> or focus <n>: another opened (as the corner's New Panel), one closed or given the keys."),
         command("Menu Panel in the World Here", "vr_worldui_add")
             .help("vr_worldui_add [page] [width] [x0 y0 x1 y1]: a menu panel in the map, 48 units in front of you (Locomotion's rows by default), as a map's func_vr_worldui: point at it (the laser, or the view's middle on a flat screen) and the attack button or the trigger is its click. For this map."),
+        command("World Panels: Controller Session", "vr_worldui_session controller")
+            .help("vr_worldui_session controller: the map's session panels as with a controller in use (vrtutorial's keys "
+                  "wall: the Controller Bindings screen, a generic gamepad's on a flat screen with none). "
+                  "vr_worldui_session keyboard: the keyboard's keys panels; auto: as detected."),
+        command("World Panels: Session As Detected", "vr_worldui_session auto")
+            .help("vr_worldui_session auto: the map's session panels follow the device in use again."),
+        command("Test Tutorial Keys Wall", "vr_worldui_keys_test")
+            .help("vr_worldui_keys_test (load the scene tutorial_keys first): the keys panels' rows rebound through the "
+                  "real keys (Escape cancels, a key pressed while a row waits reaches nothing else, the Keys menu's "
+                  "rule), Reset; then the Controller Bindings screen on the wall: an action picked, Reset to Defaults. "
+                  "Prints \"worldui_keys_test: N passed, M failed\"."),
         command("Test Idle World Panels", "vr_worldui_idle_test")
             .help("vr_worldui_idle_test (map vrtutorial): its panel drawn afresh every frame, then moved in front of you, behind you "
                   "(culled, then vr_worldui_cull 0), far ahead and back: redraws, wall traces and queued draws counted (worldui_idle: "

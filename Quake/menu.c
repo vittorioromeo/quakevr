@@ -5404,22 +5404,19 @@ void M_UnbindCommand (const char *command)
 	}
 }
 
-// QVR BEGIN (tutbinds): a binding row rebound (the tutorial's keys panels, vr_menu.cpp bindRow): `key` becomes
-// `command`'s one key of the keyboard and mouse (its other keyboard and mouse keys unbound; a gamepad's buttons kept; a
-// key bound to another command moves here, as the Keys menu's bind does). False: not a keyboard or mouse key.
-qboolean M_RebindCommand (const char *command, int key)
+// QVR BEGIN (tutbinds): a key bound to a command as the Keys menu binds it (M_Keys_Key and the tutorial's keys panels,
+// vr_menu.cpp bindRow: one rule, so the two never disagree): `key` added to `command`'s keys of `devicemask`'s devices,
+// all its keys unbound first when it already has three of them. False: `key` is not one of those devices'.
+qboolean M_BindCommandKey (const char *command, int key, int devicemask)
 {
-	int j;
+	int keys[3];
 	if (!command || !command[0] || key <= 0 || key >= MAX_KEYS)
 		return false;
-	if (!(Key_GetDeviceMaskForKeynum (key) & KDM_KEYBOARD_AND_MOUSE))
+	if (!(Key_GetDeviceMaskForKeynum (key) & devicemask))
 		return false;
-	for (j = 0; j < MAX_KEYS; j++)
-	{
-		const char *b = Key_Seat ()->bindings[j];
-		if (b && j != key && !strcmp (b, command) && (Key_GetDeviceMaskForKeynum (j) & KDM_KEYBOARD_AND_MOUSE))
-			Key_SetBinding (j, NULL);
-	}
+	Key_GetKeysForCommand (command, keys, 3, (keydevicemask_t) devicemask);
+	if (keys[2] != -1)
+		M_UnbindCommand (command);
 	Key_SetBinding (key, command);
 	return true;
 }
@@ -5620,8 +5617,7 @@ void M_Keys_Draw (void)
 
 void M_Keys_Key (int k)
 {
-	char	cmd[80];
-	int		keys[3];
+	// QVR (tutbinds): was char cmd[80]; int keys[3] (the bind moved to M_BindCommandKey)
 
 	if (bind_grab) // defining a key
 	{
@@ -5654,11 +5650,7 @@ void M_Keys_Key (int k)
 					k += K_LTHUMB_ALT - K_LTHUMB;
 			}
 
-			M_FindKeysForCommand (command, keys);
-			if (keys[2] != -1)
-				M_UnbindCommand (command);
-			sprintf (cmd, "bind \"%s\" \"%s\"\n", Key_KeynumToString (k), command);
-			Cbuf_InsertText (cmd);
+			M_BindCommandKey (command, k, keysmenu.devicemask); // QVR (tutbinds): was its own bind (M_BindCommandKey: shared with the tutorial's keys panels)
 		}
 
 		bind_grab = false;

@@ -23,11 +23,12 @@ namespace qvr::menu
 // the focused panel (the last pointed at), which the keys and the sticks drive.
 inline constexpr int instanceCount = 3;
 // More instances after those, the world's menu panels' (vr_worldui.cpp: a VR page on a quad in the map, used in the
-// game), one a panel (worldSlot: its own page, cursor, scroll and grab; a map with more panels than worldInstances
-// shares them round): never a headset panel, never open (instanceOpen, openInstances and the panels' loops leave them
-// out). The arrays indexed by the current instance hold instanceSlots.
+// game), one a panel (worldSlot: its own page, cursor, scroll and grab): never a headset panel, never open
+// (instanceOpen, openInstances and the panels' loops leave them out). The arrays indexed by the current instance hold
+// instanceSlots. tutbinds: 12 (vrtutorial has 8, and the world UI tests add one there: vr_worldui.cpp testPanel); a map
+// with more panels has the rest left out, said (vr_worldui.cpp readMap; vrtutorial_gen.py check_worldui_panels).
 inline constexpr int         worldInstance  = instanceCount; // the first of them
-inline constexpr int         worldInstances = 8;
+inline constexpr int         worldInstances = 12;
 inline constexpr int         instanceSlots  = instanceCount + worldInstances;
 [[nodiscard]] constexpr bool isWorldInstance(int instance)
 {

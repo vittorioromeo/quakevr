@@ -672,6 +672,19 @@ def with_flat(text, flat):
     return out
 
 
+# The world menu panels the tutorial may have: the engine draws each in a menu instance of its own and has 12
+# (Quake/vr/vr_menu.hpp menu::worldInstances; more are left out); the world UI tests add one here (vr_worldui.cpp
+# testPanel). tutbinds: it has 8 (Turning, Moving, the two keys panels, Controller Bindings, the pool's, the range's, the
+# darkness lesson's): at most 11, so the tests' panel still fits; raise worldInstances before going past that.
+WORLDUI_MAX_PANELS = 11
+
+
+def check_worldui_panels():
+    n = sum(1 for k, _ in ENTS + LATE if k.get("classname") == "func_vr_worldui")
+    assert n <= WORLDUI_MAX_PANELS, ("%d func_vr_worldui panels: the engine has %d world menu instances "
+                                     "(vr_menu.hpp menu::worldInstances, one kept for the tests' panel); raise it first" % (n, WORLDUI_MAX_PANELS + 1))
+
+
 def check_flat_wording():
     """Every flat wording used (a renamed tip or a retitled board would leave its wording behind)."""
     unused = (set(FLAT_TIPS) | set(FLAT_BANNERS)) - _flat_used
@@ -2240,6 +2253,7 @@ def write_map():
     check_layout()
     check_fixtures()
     check_flat_wording()
+    check_worldui_panels()
     mw = MapWriter()
     for lo, hi in carve():
         mw.world.append(mapgeom.box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], piece_tex(lo, hi)))

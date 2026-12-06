@@ -169,13 +169,13 @@
 #include "vr_api_client.h"
 #include "vr_api_content.h"
 
-extern "C" cvar_t      scr_fov;                                       // gl_screen.c (Aim Sensitivity's help)
-extern "C" int         Key_StringToKeynum(const char* str);           // keys.c: a key's number from its bind name
-extern "C" const char* Key_KeynumToString(int keynum);                // keys.c: and its name
-extern "C" void        M_VRKeyCapture(qboolean on);                   // menu.c: a key row waits for a key
-extern "C" qboolean    M_RebindCommand(const char* command, int key); // menu.c: a bind row rebound (tutbinds)
-extern "C" int         key_bindgeneration;                            // keys.c: Key_SetBinding's count
-extern "C" void        VR_DrawMarkedIcon2D(float x, float y, char code, float alpha); // and a mouse button's icon
+extern "C" cvar_t      scr_fov;                             // gl_screen.c (Aim Sensitivity's help)
+extern "C" int         Key_StringToKeynum(const char* str); // keys.c: a key's number from its bind name
+extern "C" const char* Key_KeynumToString(int keynum);      // keys.c: and its name
+extern "C" void        M_VRKeyCapture(qboolean on);         // menu.c: a key row waits for a key
+extern "C" qboolean M_BindCommandKey(const char* command, int key, int devicemask); // menu.c: the Keys menu's bind (tutbinds)
+extern "C" int  key_bindgeneration;                                                 // keys.c: Key_SetBinding's count
+extern "C" void VR_DrawMarkedIcon2D(float x, float y, char code, float alpha); // and a mouse button's icon
 
 namespace
 {
@@ -347,7 +347,7 @@ void restartVr()
 }
 
 // tutbinds: a key row of a Quake bind (the tutorial's keys panels): `command`'s keyboard and mouse keys shown; a click
-// waits for a key, which becomes its one key (M_RebindCommand).
+// waits for a key, bound as the Keys menu binds it (M_BindCommandKey).
 [[nodiscard]] Item bindRow(const char* label, const char* command)
 {
     Item i{Item::Key, label, nullptr};
@@ -1847,7 +1847,7 @@ struct WorldRows
 };
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's
                             // rows as last drawn (a section title centres on it)
-float worldCentres[menu::worldInstances]{160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f}; // seat-shared: each world panel's rows' middle as last drawn
+float worldCentres[menu::worldInstances]{160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f}; // seat-shared: each world panel's rows' middle as last drawn
 struct WorldName
 {
     bool  set{false};
@@ -4758,13 +4758,13 @@ void setKeyRow(cvar_t* var, int key)
     flatplay::setKey(*var, 0, key); // (its first key; Options > Controls sets the second)
 }
 
-// tutbinds: a key row's keyboard and mouse keys (up to two): how many.
-int rowKeys(const Item& item, int (&keys)[2])
+// tutbinds: a key row's keyboard and mouse keys (a bind's up to three, as the Keys menu lists them; a flat key's two): how many.
+int rowKeys(const Item& item, int (&keys)[3])
 {
-    keys[0] = keys[1] = -1;
+    keys[0] = keys[1] = keys[2] = -1;
     if (!item.cvar)
     {
-        return item.command ? Key_GetKeysForCommand(item.command, keys, 2, KDM_KEYBOARD_AND_MOUSE) : 0;
+        return item.command ? Key_GetKeysForCommand(item.command, keys, 3, KDM_KEYBOARD_AND_MOUSE) : 0;
     }
     int n = 0;
     for (int s = 0; s < 2; s++)
@@ -4843,7 +4843,7 @@ int drawKeyRow(const Item& item, int y, bool selected)
     }
     if (inWorld || !item.cvar)
     {
-        int        keys[2];
+        int        keys[3];
         const int  n = rowKeys(item, keys);
         za::String text;
         for (int i = 0; i < n; i++)
@@ -4867,9 +4867,9 @@ int drawKeyRow(const Item& item, int y, bool selected)
     return 8 * static_cast<int>(ZA_STRLEN(name));
 }
 
-// tutbinds: a map's panel's key row's key (menu::worldCaptureKey): `key` becomes the row's one keyboard and mouse key,
-// taken off every other action first (the flat keys', a Quake bind's: in flat play a flat key wins, so a key two
-// actions share would work for one only). A flat key's gamepad button stays.
+// tutbinds: a map's panel's key row's key (menu::worldCaptureKey): `key` bound as the Keys menu binds it (a flat key:
+// its first key replaced; a bind: added, its three cleared first when full), taken off every other action first (the
+// flat keys', a Quake bind's: in flat play a flat key wins, so a key two actions shared would work for one only).
 void bindKeyRow(cvar_t* var, const char* command, int key)
 {
     for (cvar_t* c : flatplay::keyCvars())
@@ -4891,16 +4891,10 @@ void bindKeyRow(cvar_t* var, const char* command, int key)
         {
             Key_SetBinding(key, nullptr); // (the key now this flat key's: flat play reads it)
         }
-        const int pad = flatplay::keyNumPad(*var);
-        Cvar_SetQuick(var, "");
-        flatplay::setKey(*var, 0, key);
-        if (pad > 0)
-        {
-            flatplay::setPadKey(*var, pad);
-        }
+        setKeyRow(var, key); // (its first key, as Options > Controls' flat key row and this menu's key rows set it)
         return;
     }
-    (void)M_RebindCommand(command, key);
+    (void)M_BindCommandKey(command, key, KDM_KEYBOARD_AND_MOUSE); // (the Keys menu's own bind: one rule for both)
 }
 
 void resetKeyRows(const za::Vector<Item>& rows)
