@@ -30005,3 +30005,15 @@ mode 0 805 textures / 4725 levels, modes 1 and 2 3017 levels, other texels, 233 
   thread takes at most the GL share (1.7-3.7) less recording and ~200 glGets a frame, over ~4,170 GL call sites.
 - Recommendation: A, after qeyeprof's E1 (decal table ring) and E3 (parallel alias prep); A's stages S0 (choke-point
   audit back) and S1 (`vr_server_thread 2`, the threaded order on one thread: the +1 frame world latency to try first).
+
+## blfix1206: three baseline failures on next 920260fd76 fixed (branch agent/blfix1206, 2026-12-07)
+
+- **scenario_check** (0/6): 463 scenes in 6 fixed shards made 78 ids (~1270 characters) a run, past its one-line limit
+  (1000 characters, 75 ids). Misc/quakevr/scenario_check.sh now cuts the scenes into K runs, K the smallest count >= the
+  shards whose even cut fits the limits; shard i plays runs i, i+n, ... one game each in a row (run_baseline's 6 lanes
+  unchanged; each run must end on its own SCNRUNSUM 0 failed; shard 1's first run validates).
+- **recoil** (125/1): slots 58 and 59 (rocketmodel, grenademodel) never had old recoil values: vr_weaponfx.cpp
+  conversionTest's slotsOffOldDefaults 31 -> 33 (no default changed).
+- **rv_1** (48/1, deterministic, not flaky): a body slug rolled 29.68 and killed the grunt: T_DamageDeal takes
+  ceil(damage), so the check (vr_revolver_test.cpp, s 16) reads ceil(last) >= 30, the exact kill condition.
+- Tests: vr_recoil_test 126/0; rv_1 49/0 x3; scenario_check 6 shards (see the report).
