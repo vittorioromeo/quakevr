@@ -694,8 +694,18 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
 
     // The torso sits vr_body_torso_back behind the neck (looking down shows the chest rather than
     // the top of the shoulders), the pelvis under it; the back leans forward from there.
-    const glm::vec3 back    = b.fwd * (vr_body_torso_back.value * b.m2w);
-    const glm::vec3 pelvis0 = glm::vec3{top0.x, top0.y, pelvisZ} - back;
+    const glm::vec3 back = b.fwd * (vr_body_torso_back.value * b.m2w);
+    // (legs5) The pelvis back by the lean the seat adds (over what the squat's floor left), so the tipped trunk still
+    // reaches the neck: under it, the chest's top went 4.5 units past the neck's and the drawn head sank into the upper
+    // back (crouched, seen from outside only the neck's hole showed).
+    const float seatLean = [&]
+    {
+        const float z  = za::min(za::max(top0.z - torsoLen * za::cos(tilt), squatZ), top0.z - 0.3f * torsoLen);
+        const float d  = top0.z - z;
+        const float at = d < torsoLen ? za::sqrt(torsoLen * torsoLen - d * d) * (1.f - lying) : 0.f;
+        return za::max(0.f, lean - at);
+    }();
+    const glm::vec3 pelvis0 = glm::vec3{top0.x, top0.y, pelvisZ} - back - b.fwd * seatLean;
     const glm::vec3 axis    = safeNormalize(b.fwd * lean + UP * za::min(dz, torsoLen));
 
     // Tilted about the hips towards the lean, so that the neck comes to where it is: the hips end up over the feet

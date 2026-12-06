@@ -29736,7 +29736,14 @@ Continues "legs3" and "legs4" above. Review page regenerated: C:/OHWorkspace/qvr
   Crouched the hips' flexion is now checked (-35..145); the joints line prints the trunk's tip.
 - **Numbers**: vr_legs_test flat 51/0 and headset 51/0 (was 49/2 each); dirs flat 138/0 (was 137/1), headset 105/0;
   slopes 14/0; stops 16/0; vr_flattpbody_test 33/0 (was 32/1). The rest: see the report's test line.
-- **Open**: crouched, from the legs camera's front, the drawn head was not shown in the after shot (the neck's hole shows;
-  legs4's showed it): not looked into. The crouched trunk at 0.55 tips 40-50 deg (a squat's): his call whether that
+- **The head crouched** (seen from outside: the legs camera, flat third person, the mirror): solveTorso puts the pelvis
+  under the neck and tips the trunk forward by the lean, so the chest's top lands ahead of the neck by it; with the seat's
+  bigger lean (pelvis to neck 0.3 of the trunk) the chest's top was 4.5 units past the neck and 2.7 over it, and the head
+  (at the neck, under the eye) sank into the upper back: from the front only the neck's hole showed. The pelvis now goes
+  back by the lean the seat adds over what the squat's floor left (`seatLean`; 0 standing and wherever the seat is not
+  reached: those poses are as before): the head shows (review page, crouched still). Which skin draws the head is
+  unchanged (vr_avatar.cpp bonePoses: with it only from more than 0.3 m off the eyes; first person and the eye views
+  collapse it). Tests after: all the numbers above unchanged; crouch walk forward's hip flexion to 141, ankles to 0.40.
+- **Open**: the crouched trunk at 0.55 tips 40-50 deg (a squat's): his call whether that
   reads right in VR / flat third person (crouchSeat, crouchFeetAhead are constants in vr_avatar.cpp / vr_avatar_legs.cpp).
 - Files: Quake/vr/vr_avatar.cpp, vr_avatar_legs.cpp, vr_avatar_legstest.cpp.
