@@ -27491,3 +27491,30 @@ C:/OHWorkspace/qvr-kit/review/soundpass/index.html.
   bogus control name reported. SOUNDS_OURS.md rows updated; sounds_ours_check 313 wavs, 0 problems.
 - Open: picked by measurement, not by ear (onsets, centroids, levels): he A/Bs them on the page; any "redo" is a cut-time
   or source change in make_foley_sounds.py's CUTS.
+## flatbob: the flat-screen body's feet stay on the floor at a run, its hips move with its own stride (branch agent/flatbob, 2026-12-06)
+
+bodylean's open item: a flat-screen body rode Quake's view bob (V_CalcBob, 6.4 units at a run), its hips 7.1 units up and
+down a step out of step with the gait, the standing leg straight and its foot up to 3.9 units off the floor at the top.
+- **Fix:** `flatplay::bodyRide` (what the drawn body, its holsters, the arms' reach and the drawn skeleton are carried by
+  off the pose's eye) leaves out the view's walk bob (view.c stores it per seat: `seatview_t.bob`) and the walk's forward
+  bob (fwdBob, 0.6 units). The camera keeps all of it, and the drawn hands and gun still ride the bob (the gun on the
+  screen as before): the arms take the difference (the elbows bend a little more and less).
+- **The view's other offsets, checked:** the roll (V_CalcViewRoll), a hit's kick, the punch (v_gunkick) and the idle
+  sway turn the view's angles only: the body never had them (it turns with the aim, cl.viewangles). A step's and a
+  lift's easing (stepz, VR_ViewLiftRise) are still ridden: the eye lags up to 12 units under the box going up stairs,
+  so a body posed off the box would put the camera in the chest. The 1/32 offset and scr_ofs* are ridden as before.
+  Third person, the orbit aid and a chase view never rode the view (viewIsHisOwn), and neither did other players'
+  copies (posed from the head they send, which has no bob): unchanged. A mirror shows the body as posed: now unbobbed.
+- **Still straight at mid-stride:** with the bob gone, the flat knee still locked (0.3 deg) as the standing leg passed under
+  the hips: gaitTrunk's bob (vr_flat_gait_bob) went up as well as down. With vr_body_motion on it now goes down only
+  (the same span), as bodylean's hip stride does. Knees at a run: least 19.0 deg flat (was 0.3), 19.6 headset (was 5.5).
+- **Setting:** `vr_flat_body_quake_bob` 0 (Tunables, "Body Rides Walk Bob"; 0..1): 1 brings back the old ride.
+- **Test:** `vr_bodylean_test` (vr_avatar_leantest.cpp) checks the knees flat too and two new run checks: the lower ankle
+  over the floor (< 0.5 apart: flat 2.37..2.37, headset 2.52..2.52, the old ride 2.37..5.99) and the pelvis over the floor
+  (< 2.5 apart: flat 27.21..28.44, headset 30.59..31.88, the old ride 25.35..32.41). Flat 15/0, headset 15/0, off 9/0,
+  flat with `vr_flat_body_quake_bob 1` 12/3 (the three). The 9 view lines identical flat new, old and off (the camera
+  unchanged). flattpbody 33/0, bodytrack_solve 240/0, mp_body 13/0, mp_flatbody 7/0, flatslidelean 33/0, flathands 85/0.
+- **Strips:** scratch/flatbob_strip_q1_run1.png (old) and _q0_run1.png (new), walk: _run0; side view from the fly camera
+  (vr_flat_flycam_place 0 60 -30 12 a shot: posed for his own eye), made by scratch/flatbob_strips.sh.
+- **Open:** in first person the legs and hips now move on the screen by the bob (the head bobs over planted feet); if he
+  prefers the old lock, `vr_flat_body_quake_bob 1` or between.
