@@ -65,7 +65,6 @@ Flat-screen: update over an older install: the Start menu folder and the shortcu
 
 [6. Flat-screen: Rig Studio and the other studios]
 ## AD's death guard and crossbow knight
-Flat-screen or VR: In the Armour Studio (Arcane Dimensions installed) step Kind to Crossbow Knight: his plates sit in regular rows round his torso, arms and legs, no spikes, shards or flared plates at his hips and elbows, and no wide gaps; Debug > Clean Armour Generation Off brings back the old jagged armour to compare, Every Kind tries it on the other knights. {tags:vr,flatscreen,enemies} {test:armourstudio_adknights}
 
 [7. Flat-screen: Multiplayer and splitscreen]
 ## Hosting, joining and campaigns
