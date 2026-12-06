@@ -3,7 +3,9 @@
 // opens on e1m1, 0.15 ms each on Windows) keeps them as a few pack files ("segments") in its build's folder instead:
 // - A segment, `seg-<16 hex: microseconds>-<8 hex>.qpk`, is written once (writeAtomic) and never changed: its header
 //   (magic "QVPK", the layout's version, its records' count, the index's hash), its index (per record: the key, the
-//   record's magic, the caller's two numbers, its data's offset, size and hash), then the data. Its name sorts by age.
+//   record's magic, the caller's two numbers, its data's offset, size and hash), then the data. Its name sorts by age:
+//   the microseconds are the wall clock's since 1970, above any in the folder already (gemrev4 1.1). An older build's
+//   names counted the uptime (restarted at a boot): below 2001's, they come first, by their files' write times.
 // - A session opens its product's segments at its first read (the index read and checked: a damaged or short segment
 //   is removed, its records made again), and keeps them open for the session: a read is a seek and a read, its data's
 //   hash checked (a damaged record is a miss: made again, and written to a newer segment, read first).
@@ -35,9 +37,13 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
+#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Concurrency/AtomicMutex.hpp"
 #include "Zancle/Concurrency/LockGuard.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
@@ -59,6 +65,7 @@ struct Record
     char    magic[4]{};
     za::U32 a{0}, b{0};
     za::U64 offset{0}, size{0}, hash{0};
+    za::U32 order{0};   // its place in the segment's index (a key's later record the newer)
     bool    bad{false}; // its data's hash didn't match (read again never)
 };
 
@@ -98,9 +105,29 @@ struct Store
     za::SizeT                        pendingBytes{0};
     za::Vector<za::UniquePtr<Batch>> batches;
     int                              rejected{0}, merged{0}; // this session's (the test's checks)
+    za::U64                          lastStamp{0}; // the newest segment name's stamp in the folder (read or given)
 };
 Store stores[static_cast<int>(Product::Count)]; // seat-shared: one disk cache for the process
 Store packTestStore;                            // seat-shared: vr_disk_pack_test's (its own folder)
+
+// Segment names' stamps (gemrev4 1.1): microseconds since 1970 (no older build's uptime stamp reaches 2001's).
+constexpr za::U64 wallStampFloor = 978307200000000ull; // 2001-01-01
+
+// A (key, magic) once in a merge (gemrev4 cleanup: a hash set, not a list of 64-bit hashes scanned).
+struct RecordId
+{
+    za::U64 key{0};
+    za::U32 magic{0};
+    bool    operator==(const RecordId&) const = default;
+};
+struct RecordIdHash
+{
+    using is_avalanching = void;
+    [[nodiscard]] za::U64 operator()(const RecordId& r) const noexcept
+    {
+        return ankerl::unordered_dense::hash<za::U64>{}(r.key ^ (static_cast<za::U64>(r.magic) * 0x9e3779b97f4a7c15ull));
+    }
+};
 
 void put32(za::Vector<unsigned char>& out, za::U32 v)
 {
@@ -147,6 +174,40 @@ void put64(za::Vector<unsigned char>& out, za::U64 v)
     return n > 8 && ZA_MEMCMP(name, "seg-", 4) == 0 && ZA_STRCMP(name + n - 4, ".qpk") == 0;
 }
 
+// A header and `count` records' index within a file `end` bytes long (Sys_ftell's: below 0 its error, never cast to a
+// huge size: gemrev4 low).
+[[nodiscard]] bool indexFits(qfileofs_t end, za::U64 count)
+{
+    return end >= 0 && headerBytes + count * recordBytes <= static_cast<za::U64>(end);
+}
+
+// A segment name's stamp (`seg-<16 hex>-...`; 0 none).
+[[nodiscard]] za::U64 stampOf(const char* name)
+{
+    za::U64 v = 0;
+    for (int i = 4; i < 20; i++)
+    {
+        const char c = name[i];
+        const int  d = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
+        if (d < 0)
+        {
+            return 0;
+        }
+        v = (v << 4) | static_cast<za::U64>(d);
+    }
+    return v;
+}
+
+// A new segment's stamp in the store's folder (its lock held): the wall clock's microseconds, past the folder's newest
+// (a clock set back; two in one microsecond) and past 2001 (a clock not set).
+[[nodiscard]] za::U64 nextStamp(Store& st)
+{
+    const za::I64 ns  = za::Clock::nowUnixNanoseconds();
+    const za::U64 now = za::max(ns > 0 ? static_cast<za::U64>(ns) / 1000u : za::U64{0}, wallStampFloor);
+    st.lastStamp      = now > st.lastStamp ? now : st.lastStamp + 1;
+    return st.lastStamp;
+}
+
 // A segment's header and index read and checked (false: not one, short or damaged; nothing kept open).
 [[nodiscard]] bool openSegment(const za::String& path, Segment& out)
 {
@@ -157,13 +218,14 @@ void put64(za::Vector<unsigned char>& out, za::U64 v)
         return false;
     }
     Sys_fseek(in, 0, SEEK_END);
-    const za::U64 size = static_cast<za::U64>(Sys_ftell(in));
+    const qfileofs_t end = Sys_ftell(in);
     Sys_fseek(in, 0, SEEK_SET);
     unsigned char header[headerBytes];
-    bool          ok    = size >= headerBytes && fread(header, 1, headerBytes, in) == headerBytes &&
-                          ZA_MEMCMP(header, packMagic, 4) == 0 && get32(header + 4) == packVersion;
-    const za::U64 count = ok ? get32(header + 8) : 0;
-    ok                  = ok && headerBytes + count * recordBytes <= size;
+    bool          ok               = indexFits(end, 0) && fread(header, 1, headerBytes, in) == headerBytes &&
+                                     ZA_MEMCMP(header, packMagic, 4) == 0 && get32(header + 4) == packVersion;
+    const za::U64 count            = ok ? get32(header + 8) : 0;
+    ok                             = ok && indexFits(end, count);
+    const za::U64             size = ok ? static_cast<za::U64>(end) : 0;
     za::Vector<unsigned char> index;
     if (ok)
     {
@@ -191,6 +253,7 @@ void put64(za::Vector<unsigned char>& out, za::U64 v)
         r.offset = get64(p + 24);
         r.size   = get64(p + 32);
         r.hash   = get64(p + 40);
+        r.order  = static_cast<za::U32>(i);
         ok       = r.offset >= dataStart && r.offset <= size && r.size <= size - r.offset;
         out.records.pushBack(r);
     }
@@ -200,7 +263,10 @@ void put64(za::Vector<unsigned char>& out, za::U64 v)
         out.records.clear();
         return false;
     }
-    za::quickSort(out.records.begin(), out.records.end(), [](const Record& x, const Record& y) { return x.key < y.key; });
+    // (by key; a key's newest first: a session's record written twice, findRecord and merge take the later)
+    za::quickSort(out.records.begin(), out.records.end(), [](const Record& x, const Record& y) {
+        return x.key != y.key ? x.key < y.key : x.order > y.order;
+    });
     out.file = in;
     return true;
 }
@@ -306,14 +372,17 @@ void segmentHeader(const za::Vector<Item>& items, za::Vector<unsigned char>& hea
     return qvr::diskcache::writeAtomic(path, parts.data(), static_cast<int>(parts.size()));
 }
 
-[[nodiscard]] za::String newSegmentPath(const za::String& dir, const void* salt)
+// (the store's lock held, on any thread: no rand(); the suffix tells apart two game copies' segments of one microsecond)
+[[nodiscard]] za::String newSegmentPath(Store& st, const za::String& dir, const void* salt)
 {
-    char name[64];
+    const za::U64 stamp  = nextStamp(st);
+    const za::I64 tag[2] = {static_cast<za::I64>(reinterpret_cast<za::UIntPtrT>(salt)), za::Clock::nowNanoseconds()};
+    char          name[64];
     snprintf(name,
              sizeof(name),
              "/seg-%016llx-%08x.qpk",
-             static_cast<unsigned long long>(Sys_DoubleTime() * 1e6),
-             static_cast<unsigned>(hashOf(&salt, sizeof(salt)) ^ static_cast<za::U64>(rand())));
+             static_cast<unsigned long long>(stamp),
+             static_cast<unsigned>(hashOf(tag, sizeof(tag))));
     return dir + name;
 }
 
@@ -321,23 +390,20 @@ void segmentHeader(const za::Vector<Item>& items, za::Vector<unsigned char>& hea
 void merge(Store& st)
 {
     QVR_TRACY_SCOPE(tracyScope, "disk pack merge");
-    const double             t0     = Sys_DoubleTime();
-    const unsigned long long budget = st.counted ? qvr::diskcache::budgetOf(st.product) : 0;
-    za::Vector<Item>         items;
-    za::Vector<za::U64>      seen; // (key, magic) hashes taken
-    za::U64                  total = 0;
+    const double                                         t0     = Sys_DoubleTime();
+    const unsigned long long                             budget = st.counted ? qvr::diskcache::budgetOf(st.product) : 0;
+    za::Vector<Item>                                     items;
+    ankerl::unordered_dense::set<RecordId, RecordIdHash> seen; // (key, magic) taken
+    za::U64                                              total = 0;
     for (za::SizeT i = st.segments.size(); i-- > 0;)
     {
         Segment& s = st.segments[i];
         for (const Record& r : s.records)
         {
-            const za::U64 id  = qvr::diskcache::fnv(r.key, r.magic, 4);
-            bool          dup = false;
-            for (const za::U64 other : seen)
-            {
-                dup = dup || other == id;
-            }
-            if (dup || (budget && total + r.size > budget))
+            RecordId id;
+            id.key = r.key;
+            ZA_MEMCPY(&id.magic, r.magic, 4);
+            if (seen.contains(id) || (budget && total + r.size > budget))
             {
                 continue;
             }
@@ -350,12 +416,12 @@ void merge(Store& st)
             {
                 continue;
             }
-            seen.pushBack(id);
+            seen.insert(id);
             total += r.size;
             items.pushBack(ZA_MOVE(it));
         }
     }
-    const za::String path = newSegmentPath(st.dir, &st);
+    const za::String path = newSegmentPath(st, st.dir, &st);
     if (!writeSegment(path, items))
     {
         return;
@@ -389,24 +455,54 @@ void openStore(Store& st, const za::String& dir, const char* build)
         return;
     }
     closeAll(st);
-    st.dir   = dir;
-    st.build = za::String{build};
-    za::Vector<za::String> names;
+    st.dir       = dir;
+    st.build     = za::String{build};
+    st.lastStamp = 0;
+    // Oldest first: an older build's (an uptime's stamp: wrong across a boot) by their write times, then ours by name.
+    struct Found
+    {
+        za::String path;
+        za::U64    stamp{0};
+        za::I64    written{0}; // (older builds' only)
+    };
+    za::Vector<Found> found;
     qvr::files::forEachEntry(dir.cStr(),
                              [&](const char* name, bool isDirectory)
     {
         if (!isDirectory && isSegmentName(name))
         {
-            names.pushBack(za::String{name});
+            Found& f = found.emplaceBack();
+            f.path   = dir + "/" + name;
+            f.stamp  = stampOf(name);
+            if (f.stamp < wallStampFloor)
+            {
+                f.written = qvr::files::lastWriteTime(f.path.cStr());
+            }
+            else
+            {
+                st.lastStamp = za::max(st.lastStamp, f.stamp);
+            }
         }
     });
-    za::quickSort(names.begin(), names.end(), [](const za::String& x, const za::String& y) {
-        return ZA_STRCMP(x.cStr(), y.cStr()) < 0;
-    });
-    for (const za::String& name : names)
+    za::quickSort(found.begin(),
+                  found.end(),
+                  [](const Found& x, const Found& y)
     {
-        Segment          s;
-        const za::String path = dir + "/" + name;
+        const bool xOld = x.stamp < wallStampFloor, yOld = y.stamp < wallStampFloor;
+        if (xOld != yOld)
+        {
+            return xOld;
+        }
+        if (xOld && x.written != y.written)
+        {
+            return x.written < y.written;
+        }
+        return ZA_STRCMP(x.path.cStr(), y.path.cStr()) < 0;
+    });
+    for (const Found& f : found)
+    {
+        Segment           s;
+        const za::String& path = f.path;
         if (openSegment(path, s))
         {
             st.segments.pushBack(ZA_MOVE(s));
@@ -425,23 +521,23 @@ void openStore(Store& st, const za::String& dir, const char* build)
     }
 }
 
-// Batches written since: their segments opened (read from now on), the batches let go.
+// Batches written since, oldest first up to one still being written: their segments opened (read from now on, after
+// the older ones: segments stay oldest first, gemrev4 low), the batches let go.
 void reap(Store& st)
 {
-    for (za::SizeT i = 0; i < st.batches.size();)
+    za::SizeT done = 0;
+    for (; done < st.batches.size() && st.batches[done]->done.ready(); done++)
     {
-        Batch& b = *st.batches[i];
-        if (!b.done.ready())
-        {
-            i++;
-            continue;
-        }
+        Batch&  b = *st.batches[done];
         Segment s;
         if (b.done.get() && b.dir == st.dir && openSegment(b.path, s)) // (not if the store opened another folder since)
         {
             st.segments.pushBack(ZA_MOVE(s));
         }
-        st.batches.erase(st.batches.begin() + i);
+    }
+    if (done)
+    {
+        st.batches.erase(st.batches.begin(), st.batches.begin() + static_cast<za::PtrDiffT>(done));
     }
 }
 
@@ -456,7 +552,7 @@ void flushLocked(Store& st)
     st.pending.clear();
     st.pendingBytes          = 0;
     batch->dir               = st.dir;
-    batch->path              = newSegmentPath(st.dir, batch.get());
+    batch->path              = newSegmentPath(st, st.dir, batch.get());
     Batch*           b       = batch.get();
     const Product    p       = st.product;
     const bool       counted = st.counted;
@@ -507,22 +603,23 @@ void flushLocked(Store& st)
     return true;
 }
 
-// The record from the store (its new records, those being written, its segments newest first); false: none there.
+// The record from the store, newest first (its new records, those being written, its segments); false: none there.
 [[nodiscard]] bool readStore(Store& st, za::U64 key, const char (&magic)[5], unsigned& a, unsigned& b, za::Vector<char>& data)
 {
     reap(st);
-    for (const Item& it : st.pending)
+    for (za::SizeT i = st.pending.size(); i-- > 0;)
     {
-        if (takeItem(it, key, magic, a, b, data))
+        if (takeItem(st.pending[i], key, magic, a, b, data))
         {
             return true;
         }
     }
-    for (const za::UniquePtr<Batch>& batch : st.batches)
+    for (za::SizeT j = st.batches.size(); j-- > 0;)
     {
-        for (const Item& it : batch->items)
+        const za::Vector<Item>& items = st.batches[j]->items;
+        for (za::SizeT i = items.size(); i-- > 0;)
         {
-            if (takeItem(it, key, magic, a, b, data))
+            if (takeItem(items[i], key, magic, a, b, data))
             {
                 return true;
             }
@@ -729,7 +826,10 @@ extern "C" void VR_ModelCacheClear_f(void)
 // vr_disk_pack_test (ROUND26 "diskcache"): the packs' layer on a test folder (`<cache root>/packtest`, removed at its
 // start and end): records written and read back the same (in the session, from the next session's segment), a
 // damaged record, index, short and other-version segment each read as missing and made again, a stale build's folder
-// not read, many segments merged into one. Ends on "disk_pack_test: N passed, M failed".
+// not read, many segments merged into one; newest first (gemrev4: a key written twice in the new records, the batches
+// being written and one segment; an older build's uptime names across a boot (write times); ours after them, and
+// after a folder's newest when the clock was set back), a failed Sys_ftell's size refused. Ends on
+// "disk_pack_test: N passed, M failed".
 extern "C" void VR_DiskPackTest_f(void)
 {
     using namespace qvr::diskcache;
@@ -886,10 +986,77 @@ extern "C" void VR_DiskPackTest_f(void)
             it.b    = 7u;
             it.data = bytesOf(k, sizes[k]);
         }
-        (void)writeSegment(newSegmentPath(dirOf("b4"), &items), items);
+        (void)writeSegment(newSegmentPath(st, dirOf("b4"), &items), items);
     }
     const int read4 = readAll("b4");
     check(st.merged == 1 && st.segments.size() == 1 && read4 == 4, "past 8 segments: merged into one, every record read");
+
+    // gemrev4: newest first everywhere (a key's version k in its record's `a`, its `b` 9: -1 none read).
+    auto readKey = [&](const char* build, za::U64 key)
+    {
+        openStore(st, dirOf(build), build);
+        unsigned         a = 0, b = 0;
+        za::Vector<char> v;
+        return readStore(st, key, magic, a, b, v) && b == 9u ? static_cast<int>(a) : -1;
+    };
+    auto addVersion = [&](za::U64 key, int k)
+    {
+        const za::Vector<char> v = bytesOf(k, 64);
+        addItem(st, key, magic, static_cast<unsigned>(k), 9u, v.data(), v.size(), za::String{});
+    };
+    auto segmentAt = [&](const char* build, za::U64 stamp, za::U64 key, int k, za::I64 written) // (written 0: now)
+    {
+        za::Vector<Item> items;
+        Item&            it = items.emplaceBack();
+        it.key              = key;
+        ZA_MEMCPY(it.magic, magic, 4);
+        it.a    = static_cast<unsigned>(k);
+        it.b    = 9u;
+        it.data = bytesOf(k, 64);
+        char name[64];
+        snprintf(name, sizeof(name), "/seg-%016llx-%08x.qpk", static_cast<unsigned long long>(stamp), 0x1234u);
+        const za::String path = dirOf(build) + name;
+        qvr::files::createDirectories(dirOf(build).cStr());
+        const bool ok = writeSegment(path, items) && (written == 0 || qvr::files::setLastWriteTime(path.cStr(), written));
+        return ok ? path : za::String{};
+    };
+    check(!indexFits(-1, 0) && !indexFits(-1, 1) && indexFits(headerBytes, 0) &&
+              !indexFits(headerBytes + recordBytes - 1, 1) && !indexFits(headerBytes, 0xffffffffull),
+          "a size Sys_ftell failed on (-1) refused, never taken as a huge one");
+    newSession();
+    openStore(st, dirOf("b5"), "b5");
+    addVersion(200, 1);
+    addVersion(200, 2);
+    check(readKey("b5", 200) == 2, "a key written twice: the newer new record read");
+    flushLocked(st);
+    addVersion(200, 3);
+    flushLocked(st);
+    check(readKey("b5", 200) == 3, "a key in two batches being written: the newer batch's read");
+    finishStore(st);
+    check(st.batches.empty() && st.segments.size() == 2 && readKey("b5", 200) == 3,
+          "written: the newer batch's segment read first");
+    addVersion(200, 4);
+    addVersion(200, 5);
+    newSession();
+    check(readKey("b5", 200) == 5, "the next session: a key twice in one segment, the later read (segments by name)");
+    newSession();
+    // an older build's segments named by the uptime: one after a boot (1 s of uptime) newer than one before (~13 days)
+    const za::String beforeBoot = segmentAt("b6", 0x10000000000ull, 300, 1, 0);
+    const za::String afterBoot = segmentAt("b6", 0x100000ull, 300, 2, qvr::files::lastWriteTime(beforeBoot.cStr()) + 10000000);
+    check(!beforeBoot.empty() && !afterBoot.empty() && readKey("b6", 300) == 2,
+          "an older build's: the segment from after a boot (a smaller uptime) read first (its write time)");
+    addVersion(300, 3);
+    newSession();
+    check(readKey("b6", 300) == 3 && st.segments.size() == 3 && st.lastStamp >= wallStampFloor,
+          "ours after an older build's: read first the next session (a wall clock name)");
+    newSession();
+    // ours from a clock 10 years ahead, set back since: the next segment still named after it
+    const za::U64 ahead = static_cast<za::U64>(za::Clock::nowUnixNanoseconds() / 1000) + 315360000000000ull;
+    check(!segmentAt("b7", ahead, 301, 1, 0).empty() && readKey("b7", 301) == 1, "a segment of a clock ahead read");
+    addVersion(301, 2);
+    newSession();
+    check(readKey("b7", 301) == 2 && st.segments.size() == 2 && st.lastStamp > ahead,
+          "a clock set back: the new segment named after the folder's newest, read first");
     newSession();
     qvr::files::removeAll(top.cStr());
     tally.verdict(testName);
