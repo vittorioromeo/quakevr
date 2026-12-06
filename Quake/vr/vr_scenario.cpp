@@ -937,6 +937,41 @@ void note(const char* text)
     Con_Printf("vr_scenario: %s\n", text);
 }
 
+// runall: the hands' counters (the visor's reserve, the gun's ammo screen) as the game sets them from the pools now
+// (QC updateAmmoCounters run again): a scene's `give s 50` read 0 until the first reload (fixes1206). SCNCOUNT line.
+void checkCounters(edict_t* p)
+{
+    const int    c[2] = {progs::fields().ammocounter, progs::fields().ammocounter2};
+    const func_t fn   = progs::findFunction("updateAmmoCounters");
+    if (c[0] < 0 || c[1] < 0 || !fn)
+    {
+        return;
+    }
+    const float was[2]     = {progs::fieldFloat(p, c[0]), progs::fieldFloat(p, c[1])};
+    const int   oldSelf    = pr_global_struct->self;
+    pr_global_struct->self = EDICT_TO_PROG(p);
+    pr_global_struct->time = qcvm->time;
+    PR_ExecuteProgram(fn);
+    pr_global_struct->self = oldSelf;
+    const float now[2]     = {progs::fieldFloat(p, c[0]), progs::fieldFloat(p, c[1])};
+    const bool  same       = was[0] == now[0] && was[1] == now[1];
+    Con_Printf("SCNCOUNT|%s|%s|main %.0f (from the pools %.0f)|off %.0f (from the pools %.0f)\n",
+               state.run.id.cStr(),
+               same ? "OK" : "STALE",
+               was[0],
+               now[0],
+               was[1],
+               now[1]);
+    if (!same)
+    {
+        note(va("the hands' ammo counters were stale: main %.0f, off %.0f (the pools: %.0f, %.0f)",
+                was[0],
+                was[1],
+                now[0],
+                now[1]));
+    }
+}
+
 // A bot put at its spot facing `faceYaw`, still, given its weapon (again: after a respawn it has its own loadout).
 void putBot(edict_t* b, PlacedBot& pb)
 {
@@ -1843,6 +1878,7 @@ void frame()
                 {
                     note(va("landed on %s, not %s", sv.name, state.run.map.cStr()));
                 }
+                checkCounters(p);
             }
             // What the spawn lines placed is still there: the same entity, or (freed: it made another) something else
             // standing within 64 units of its spot.
