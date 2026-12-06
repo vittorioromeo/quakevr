@@ -28050,3 +28050,27 @@ Tests (merged tree): stereo_targets 12/0, vr_portals_selfview 11/0, teleporter_e
 ragdoll_test pile as expected (pelvis rows), vr_fontstyle_test 98/0. vr_message_test is not in a release build.
 Files: Quake/vr/vr_stereo.cpp/.hpp, vr_portals.cpp/.hpp, vr_main.cpp (prewarm steps), vr_box3d_ragdoll.cpp,
 vr_fontstyle.cpp/.hpp, vr_gadget.cpp, vr_gadget_holo.inc, vr_amb_moss.cpp, vr_text3d.cpp.
+
+## gemrev3: Gemini's review of ad9a4012d4..b730c8cb6, verified and addressed (branch agent/gemrev3, 2026-12-07)
+
+| id | verdict | what | commit |
+| --- | --- | --- | --- |
+| 1.1 | CONFIRMED | `M_UnbindCommand` (menu.c) cleared every device's keys: a 4th keyboard key (Keys menu, tutorial keys wall) wiped the command's gamepad/VR keys. Now takes a device mask; the Keys menu's Delete passes its page's mask too (same bug: Delete on the keyboard page cleared the pad's) | 599082727 |
+| 1.2 | CONFIRMED | a keys-wall row waiting for a key stayed armed when `worldui::frame` returned early (`!usable()`: vr_worldui 0, intermission, no map) and across `readMap` (a new map): Key_Event then gave the next game key to it. Both cancel now | 82405ef3e |
+| 1.3 | CONFIRMED (other fix) | `shoulderjoin::bones` returned 20 with `out` untouched when the body had no/too few bones (stale matrices of another entity). Now `out` is zeroed (the joins collapse, as a plate not worn) and the count stays 20, the same as the matrix-less count query (r_alias.c compares them); the suggested `return 0` would disagree with that query | f788dfda3 |
+| 2 texels | CONFIRMED (latent) | `build()` wrote texel offsets from a stack copy to the hunk header (and the header moves to the cache). Left zero (Hunk_Alloc's); only R_TranslateNewPlayerSkin reads texels, for cl_entities' models. The same pattern is in vr_agarmor.cpp, vr_agarmor_bridge.cpp, vr_ragdoll.cpp, vr_rig2.cpp, vr_beastarmour.cpp: not touched (not this review's files) | f788dfda3 |
+| 2 reach | CONFIRMED | the walk-away cancel used `max(vr_worldui_reach, 64) * 3`, ignoring the panel's `reach` that `point()` honours; now `max(vr_worldui_reach, panel.reach, 64) * 3` | 82405ef3e |
+| 2 worldScreen | CONFIRMED | the world Controller Bindings screen (open list, forced model) survived map changes; `bindsetup::worldReset()` from `readMap` rebuilds it | 82405ef3e |
+| 2 unbound | CONFIRMED | an unbound key >= 200 printed "is unbound" before the waiting row took it; Key_Event skips the message while a row waits (`VR_WorldUiWaiting`) | 82405ef3e |
+| 3.1 | PARTLY | the two slot scans (noteUnder, shoulderBonePoses) are one now (same slot chosen). The per-pass memo of the 20 ring matrices DEFERRED: ~0.8 us a body a call, not measurable, and a correct key needs the body's input matrices compared (a slot's e + frame alone could serve stale bones across seats or a re-pose) | f788dfda3 |
+| 4 pinch | CONFIRMED | dead armpit pinch (pinchMost 0: `Ring::w/k`, the acos block, the squash, `(void)u`) removed; the matrices are bit-identical (the squash was the identity) | f788dfda3 |
+| 4 hurt | CONFIRMED | `SV_TouchHurtLinks` shares `SV_TouchLinks`' loop (`SV_TouchTriggers(ent, hurt_only)`); behaviour exact: hurt_only keeps the classname filter and skips the lying box's top, its free/SOLID_NOT early-out and SV_TouchLinks' VR_TouchLinks stay in the wrappers | 6a27a9a6b |
+| 4 reset | CONFIRMED | "Reset These Keys" loaded default.cfg once per row (8); `bindsetup::resetKeyboardBinds(commands, n)` reads it once (file order wins if two rows' defaults share a key, as exec would) | 82405ef3e |
+| 4 maxPanels | CONFIRMED | readMap's `< maxPanels` was implied by the `worldInstances` cap: a static_assert instead | 82405ef3e |
+
+- Tests: vr_worldui_keys_test 38/0 flat (was 35 checks; +3: Forward's gamepad key kept by the keyboard clear and by
+  Reset, a waiting row cancelled by vr_worldui 0: new step 8), 7/0 VR mock; vr_systems_test 98 pitkill 8/0;
+  vr_model_slot_test 12/0; shoulder joins (scene shoulderjoin, flat third person): old vs new differ in 8 pixels of the
+  body region, two runs of the new build in 13 (run-to-run noise), the arithmetic identical. Release profile: see below.
+- Files: Quake/menu.c, keys.c, world.c, vr/vr_worldui.cpp, vr_bindsetup.cpp/.hpp, vr_menu.cpp, vr_api_client.h,
+  vr_shoulderjoin.cpp, vr_view_body.cpp.
