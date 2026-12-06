@@ -30,6 +30,7 @@ Open on 2026-11-28 (notes in ROUND26.md; the named archive/ROUND25.md sections f
   device setting: his call).
 - **Spear/Lance numbers differ between trees** (quest vs mp, same commit): the relit junction was fixed 2026-11-26; no recheck of quest's spear/flatthrust numbers is recorded since: needs one.
 - **scenario_check** fails in trees without Quoth kellbase / Dwell data (test bases, not code).
+- **mp_dm_axe** loses its weapon once in a full batch (active DM bot), passes alone: flaky (ROUND26 "blfix1206", "cltags1206").
 - **ad_sepulcher is not repeatable with the same seed** (qcidiom4, 2026-11-30): `vr_bench_seed 7` + fixed frames, the
   same exe, yet `vr_bench_statehash` differs run to run: 4312/4335/4333/4316 edicts at the same frame, even reseeded
   after the load. Something there spawns by wall clock, an unseeded random or iteration order (not chased). The idiom

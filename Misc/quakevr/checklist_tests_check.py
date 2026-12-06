@@ -201,6 +201,11 @@ def main():
     check(bool(known), "the checklist names its tags (a \"# Tags: a b c\" line)")
     per_tag = {t: 0 for t in known}
     session = ""  # the "# Session: <name>" line above (cltidy3): the flat session's lines are flat or either-mode ones
+    # (a39bisect: the lines' section is the last [header] above, not the last "# Session:" line: a ship's lines in
+    # [New...] or [Failed...] are any mode's until the next tidy sorts them, even when a "# Session:" line comes
+    # between the header and them, as cl_ship_insert.py left it on 2026-12-06: the session applies from its first
+    # numbered section on.)
+    unsorted = False
     for raw in open(os.path.join(GAME, "checklist.txt"), encoding="utf-8-sig"):
         line = raw.strip()
         if line.startswith(SESSION_PREFIX):
@@ -208,13 +213,14 @@ def main():
             check(session in ("flat-screen", "vr"), f"session '{session}': Flat-screen or VR")
         if line and line[0] == "[" and line[-1] == "]":
             headers.append(line)
+            unsorted = line.startswith("[New") or line.startswith("[Failed")
             check(session or line.startswith("[New") or line.startswith("[Failed"),
                   f"section '{line}': not under a \"# Session:\" line")
         if not line or line.startswith("#") or line.startswith("//") or (line[0] == "[" and line[-1] == "]"):
             continue
         flat = line.startswith("Flat-screen:") or line.startswith("Flat-screen or VR:")
-        check(session != "flat-screen" or flat, f"Flat-screen session: not a Flat-screen line: {line[:80]}")
-        check(session != "vr" or not line.startswith("Flat-screen:"), f"VR session: a Flat-screen line: {line[:80]}")
+        check(unsorted or session != "flat-screen" or flat, f"Flat-screen session: not a Flat-screen line: {line[:80]}")
+        check(unsorted or session != "vr" or not line.startswith("Flat-screen:"), f"VR session: a Flat-screen line: {line[:80]}")
         for p in line_problems(line, known, need_tags=True):
             check(False, f"{p}: {line[:80]}")
         for t in line_tags(line):

@@ -1,0 +1,13 @@
+# gun_grip_near: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Gripping just beside a gun
+# takes nothing, a fist closed on it takes it: loose guns on the floor ahead, and armed grunts to kill for a dead
+# grunt's gun (a shotgun in the off hand; the main hand free).
+title Grip beside or on a gun: loose guns and armed grunts to kill
+map vrtesthall
+god
+notarget
+give "Shotgun" off
+spawn "Shotgun" 50 30
+spawn "Nailgun" 50 -30
+spawn "Armed Grunt: Shotgun" 200 -60
+spawn "Armed Grunt: Nailgun" 200 60
+hint With the free hand, grip about 5 cm beside a loose gun (its barrel, its edge): nothing is taken; close the fist on the gun: it is taken. Shoot a grunt dead with the off-hand shotgun and do the same at its gun.
