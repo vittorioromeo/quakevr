@@ -1338,6 +1338,7 @@ bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius,
     if (d.shapePending && (!sureSkip || boxCheckMode == 1))
     {
         const glm::vec3 lo = d.shapeLo, hi = d.shapeHi;
+        const long long outsideBefore = stats.boundOutside;
         shapeMade(ent, d);
         if (sureSkip)
         {
@@ -1348,6 +1349,20 @@ bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius,
                 stats.boundOutside += p.x < lo.x || p.y < lo.y || p.z < lo.z || p.x > hi.x || p.y > hi.y || p.z > hi.z ? 1 : 0;
             }
             stats.boundOutside += d.shaped ? 0 : 1; // (no shape after all: the box promised one)
+            if (stats.boundOutside != outsideBefore)
+            {
+                Con_Printf("hitbox9 sure box error: %s %d, %lld vertices outside its sure box\n",
+                           PR_GetString(ent->v.classname),
+                           d.num,
+                           stats.boundOutside - outsideBefore);
+            }
+            if (stats.boundChecked % 64 == 0) // (a test run's tally: QVR_HITMODEL_BOXCHECK=1)
+            {
+                Con_Printf("hitbox9 check: %lld checked, %lld vertices outside, %lld differed\n",
+                           stats.boundChecked,
+                           stats.boundOutside,
+                           stats.boundDiffered);
+            }
         }
     }
     stats.boundSkips += sureSkip ? 1 : 0;
@@ -1361,9 +1376,12 @@ bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius,
             shapeNormals(d);
             crossed = firstCrossing(d, a, dir, radius, reach, f);
         }
-        if (sureSkip)
+        if (sureSkip && (crossed || inside(d, a, dir, radius)))
         {
-            stats.boundDiffered += crossed || inside(d, a, dir, radius) ? 1 : 0;
+            stats.boundDiffered++;
+            Con_Printf("hitbox9 sure box error: %s %d, its skipped test met the model\n",
+                       PR_GetString(ent->v.classname),
+                       d.num);
         }
         if (skip)
         {

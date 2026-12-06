@@ -6,6 +6,7 @@
 #include "glm/fwd.hpp"
 #include "vr_animsmooth.hpp"
 #include <glm/vec3.hpp>
+#include <stdlib.h> // (getenv: QVR_HITMODEL_BOXCHECK)
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -626,6 +627,12 @@ void boxCheck_f()
 
 void registerDiagCommands()
 {
+    // (hitbox9) QVR_HITMODEL_BOXCHECK=1 in a test run's environment: every test script's runs check the skips
+    // (a failed check prints a "sure box error" line, which the scripts' "rror" filters show)
+    if (const char* env = getenv("QVR_HITMODEL_BOXCHECK"))
+    {
+        boxCheckMode = za::clamp(Q_atoi(env), 0, 3);
+    }
     Cmd_AddCommand("vr_hitmodel_boxcheck", boxCheck_f);
     Cmd_AddCommand("vr_drawnlerp_watch", drawnLerpWatch_f);
     Cmd_AddCommand("vr_hitmodel_bench", bench_f);
