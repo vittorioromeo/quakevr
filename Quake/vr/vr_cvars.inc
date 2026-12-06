@@ -975,6 +975,10 @@ QVR_CVAR(vr_dynres_min_fight, "0", CVAR_ARCHIVE)  // ... below vr_dynres_min, th
 #endif
 QVR_CVAR(vr_dynres_min_hub, QVR_DYNRES_MIN_HUB_DEFAULT, CVAR_ARCHIVE)           // ... in the hub (vrstart): the lowest scale, when below vr_dynres_min (its vista is the Quest's heaviest view; 0: vr_dynres_min there too)
 QVR_CVAR(vr_render_scale_ad_max, QVR_RENDER_SCALE_AD_MAX_DEFAULT, CVAR_ARCHIVE) // in Arcane Dimensions' maps: Render Scale at most this (they are CPU-bound on the Quest; 0: no cap)
+// ... the values a preset last wrote into vr_dynres_min / vr_render_scale (presetcore::setByPreset; "" none yet): the
+// rules above apply only while the setting holds that (or, never written, its default), never to the player's own value
+QVR_CVAR(vr_dynres_min_preset, "", CVAR_ARCHIVE)
+QVR_CVAR(vr_render_scale_preset, "", CVAR_ARCHIVE)
 #undef QVR_DYNRES_MIN_HUB_DEFAULT
 #undef QVR_RENDER_SCALE_AD_MAX_DEFAULT
 QVR_CVAR(vr_dynres_fight_frames, "36", CVAR_ARCHIVE) // ... frames over the budget at vr_dynres_min before vr_dynres_min_fight opens (each frame under takes 4 back)

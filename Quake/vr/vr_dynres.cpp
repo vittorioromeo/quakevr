@@ -23,6 +23,8 @@
 #include "vr_api_content.h"
 #include "client.h"
 #include "vr_ad.hpp"
+#include "vr_presets.hpp"
+#include "host.h"
 #include "q_gltypes.h"
 
 #include "Zancle/Base/Strcmp.hpp"
@@ -128,12 +130,32 @@ void main()
     return dynres::ruleFor(cl.mapname, VR_ActiveCampaign() == qvr::ad::campaignIndex);
 }
 
-// AD's maps (CPU-bound on the Quest): Render Scale at most vr_render_scale_ad_max (0: no cap). Never written into
-// vr_render_scale: the player's own value, back as it was on the next map.
+// Whether the player chose vr_dynres_min / vr_render_scale (a value no preset gave and not the default: the rules leave
+// it alone), worked out once a host frame (presetcore::playerSet: not what a preset last wrote).
+struct PlayerChoices
+{
+    int  frame{-1};
+    bool floor{false}, scale{false};
+};
+PlayerChoices playerChoices; // seat-shared: the renderer's settings
+
+[[nodiscard]] const PlayerChoices& choices()
+{
+    if (playerChoices.frame != host_framecount)
+    {
+        playerChoices.frame = host_framecount;
+        playerChoices.floor = presetcore::playerSet(vr_dynres_min);
+        playerChoices.scale = presetcore::playerSet(vr_render_scale);
+    }
+    return playerChoices;
+}
+
+// AD's maps (CPU-bound on the Quest): Render Scale at most vr_render_scale_ad_max (0: no cap), unless the player chose
+// their Render Scale. Never written into vr_render_scale: the player's own value, back as it was on the next map.
 [[nodiscard]] float mapCap()
 {
     const float cap = vr_render_scale_ad_max.value;
-    return cap > 0.f && currentRule() == dynres::MapRule::ArcaneDimensions ? za::max(cap, 0.25f) : 2.f;
+    return cap > 0.f && currentRule() == dynres::MapRule::ArcaneDimensions && !choices().scale ? za::max(cap, 0.25f) : 2.f;
 }
 
 [[nodiscard]] float renderScaleSetting()
@@ -152,7 +174,7 @@ void main()
 {
     float       floor = vr_dynres_min.value;
     const float hub   = vr_dynres_min_hub.value;
-    if (hub > 0.f && currentRule() == dynres::MapRule::Hub)
+    if (hub > 0.f && currentRule() == dynres::MapRule::Hub && !choices().floor) // (the player's own floor wins)
     {
         floor = za::min(floor, hub);
     }

@@ -18,6 +18,7 @@ extern cvar_t vr_dynres_target;
 extern cvar_t vr_dynres_min;
 extern cvar_t vr_dynres_min_fight;
 extern cvar_t vr_dynres_min_hub;
+extern cvar_t vr_dynres_min_preset;
 extern cvar_t vr_dynres_fight_frames;
 extern cvar_t vr_dynres_max;
 extern cvar_t vr_dynres_log;
