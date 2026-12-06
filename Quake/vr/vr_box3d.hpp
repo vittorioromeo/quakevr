@@ -548,10 +548,6 @@ bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet)
 // Tests (corpsegun): how far (units) world point `at` is from weapon entity `num`'s model box (its bounds as placed;
 // 0 inside). -1: no such weapon.
 [[nodiscard]] float weaponGap(int num, const glm::vec3& at);
-// corpsegun: where edict `num`'s ragdoll's weapon on `side` (0 its main one) is drawn, from its hand as drawn: `rot`
-// and `pos` (units) in the weapon's own frame, onto its gun shape (vr_knockdown_gun_collide; the shape the level
-// stops). False: no gun shape (drawn on its hand as before).
-[[nodiscard]] bool ragdollGunFix(int num, int side, glm::quat& rot, glm::vec3& pos);
 // fallstick (4) (vr_embed_blade_collide): blade `blade` stuck in `host` from `entry` (where it went in, units) out to
 // its hilt's end `butt`, as placed this server frame (vr_axestick.cpp serverFrame): a capsule on the part of `host`'s
 // ragdoll it is in, meeting the level only, so the body lies on its blade and never pushes it through the floor. Made

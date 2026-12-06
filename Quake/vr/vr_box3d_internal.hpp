@@ -328,11 +328,15 @@ struct RagdollBodies
     za::Array<b3Transform, 2> gunLocal{};
     za::Array<glm::vec3, 2>   gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
     za::Array<float, 2>       gunDensity{0.f, 0.f};
-    // ... and where its weapon is drawn: from its hand as drawn onto its box, in the weapon's own frame (units;
-    // corpsegun: fitRagdollGuns, ragdollGunFix)
-    za::Array<glm::quat, 2> gunFixRot{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
-    za::Array<glm::vec3, 2> gunFixPos{glm::vec3{0.f}, glm::vec3{0.f}};
-    za::Array<int, 2>       gunProp{0, 0}; // (the weapon's edict)
+    // ... and its hand welded (its wrist) while it carries it (corpsegun: the hand as drawn, its skin over the hand and
+    // the forearm, then moves with the gun's part: the gun shape on it stays in the drawn hand): each weld, the bone
+    // whose own joint it holds (-1 none) and which of that joint's limits were on (gunbody ownLimits' bits)
+    static constexpr int                                gunWeldsPerHand = 2;
+    za::Array<za::Array<b3JointId, gunWeldsPerHand>, 2> gunWeld{
+        {{b3_nullJointId, b3_nullJointId}, {b3_nullJointId, b3_nullJointId}}};
+    za::Array<za::Array<int, gunWeldsPerHand>, 2>    gunWeldBone{{{-1, -1}, {-1, -1}}};
+    za::Array<za::Array<za::U8, gunWeldsPerHand>, 2> gunLimitsWas{};
+    za::Array<int, 2>                                gunProp{0, 0}; // (the weapon's edict)
     // Blades stuck in it (vr_embed_blade_collide; vr_box3d_bladebody.cpp): a capsule each on the part it is in, from
     // where it went in to its hilt (metres, in that part's body), meeting the level only, until it comes out.
     static constexpr int                    maxBlades = 4;
@@ -1678,6 +1682,10 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent);
 // ... and refitted to the weapons as drawn on their hands (hitreact::ragdollWeaponStep) after each step's publish, when
 // one drifts off it (the hand's vertices blend over its forearm and fingers: not rigid on its part).
 void fitRagdollGuns(RagdollBodies& r, edict_t* ent, const Slot& s);
+// A gun hand's welded parts' poses (`rot`, `pos`: its parts' as read after a step, units) put where their welds hold
+// them, as published (corpsegun): the welds are soft, and under a heavy gun's load (a rocket launcher on the floor) the
+// wrist still gave 3-7 degrees, the drawn hand 1-5 units off the shape; drawn, the hand is rigid on the gun's part.
+void holdWeldPoses(const RagdollBodies& r, glm::quat* rot, glm::vec3* pos);
 // The stuck blades' shapes (vr_box3d_bladebody.cpp): none as a ragdoll is made (the server's frame adds them,
 // box3d::ragdollBlade); each step's write takes off those whose blade came out, went or whose part was cut off.
 void createRagdollBlades(RagdollBodies& r);
