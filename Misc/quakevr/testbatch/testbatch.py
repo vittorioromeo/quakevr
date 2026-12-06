@@ -203,20 +203,27 @@ def run_copy(agent, k, launch, base, games, cases, result):
     total = 120 + sum(c["timeout"] for _, c in cases)
     argv = ["powershell", "-NoProfile", "-File", f"{KIT}/run.ps1", "-Name", agent, "-Instance", str(k), "-Low",
             "-Timeout", str(total), "-Script", script] + list(launch)
+    # The watchdog: a case past its -Timeout ends the game (run.ps1 then prints its exit). It reads the game's log from
+    # where the folder's last game's ended (hangfix: that log's markers, the same case numbers, were read as this
+    # game's) until the game truncates it; and a game that never begins its first case (stuck while starting) is that
+    # case's timeout, 120 s later than its own (until hangfix only run.ps1's -Timeout, the batch's total: hours).
+    log = f"{gdir}/qconsole.log"
+    try:
+        pos = os.path.getsize(log)
+    except OSError:
+        pos = 0
     proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     chunks = []
     reader = threading.Thread(target=lambda: chunks.append(proc.stdout.read()))
     reader.start()
-    # The watchdog: a case past its -Timeout ends the game (run.ps1 then prints its exit).
     limits = {n: c["timeout"] for n, c in cases}
-    log = f"{gdir}/qconsole.log"
     timed_out = {}
-    cur, since, pos, partial = None, None, 0, ""
+    cur, since, partial = (cases[0][0] if cases else None), time.time() + 120, ""
     time.sleep(0.5)
     while proc.poll() is None:
         try:
             if os.path.getsize(log) < pos:
-                pos, partial = 0, ""  # (the game's new log; the one read was the folder's last game's)
+                pos, partial = 0, ""  # (the game's new log, O_TRUNC: read from its start)
             with open(log, "rb") as f:
                 f.seek(pos)
                 data = f.read()
