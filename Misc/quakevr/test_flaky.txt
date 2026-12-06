@@ -26,11 +26,8 @@ agrunt_65 agrunt_66 agrunt_91 arena_11
 # entity number past a map, the poses' clock by the process's age, rig2's spurious reset); the second case of three
 # still fails the same (16/21): the player's ammo pouch fields and .stl_light differ at the map's start; not found.
 agrunt_74
-# ACCEPTED, NOT FLAKY (testclean 2026-12-06; a real regression to fix before 1.2.0 final, ROUND26 "testclean"): the grip
-# on a gun's seated magazine takes the two-handed hold instead of the magazine at the batch's 250 Hz frames (testbatch
-# TB_RATE; alone at 72 Hz it holds it): reload 93/23 (every magazine pull), reload_magcollide 8/3 (4b). Both passed on
-# 12-02 04:54 (kit case cache); failing on aaf1966ba, both release runs. Repro, ~1 min: menuvis scratch/testclean_mag2.sh.
-reload reload_magcollide
+# Taken off 2026-12-06: reload, reload_magcollide (accepted by testclean; a real regression, fixed by reloadhz: the grip
+# on a seated magazine lost to the two-handed hold at 250 Hz, sysweap's busy-hand race; ROUND26 "reloadhz").
 # Taken off 2026-11-02: agrunt_47, agrunt_63, agrunt_72 (fixed; 5 identical passes seeded).
 # Taken off 2026-11-03: agrunt_1, agrunt_76, agrunt_86, agarmor_5 (causes found and fixed; 5 identical passes seeded).
 # Taken off 2026-11-03: agrunt_18 (cause found and fixed; 5 identical passes seeded, 24/0 on seeds 1-3).

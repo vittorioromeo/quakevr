@@ -120,10 +120,13 @@ void update(const float* origin = nullptr, const float* angles = nullptr, int de
 
 // Candidate views ranked for the camera of a depth; limit is 1..8: vr_portals_maxviews (default 4) for the eye's,
 // vr_portals_recursion_views within a view through a gate, 1 deeper.
-int  viewLimit(int depth = 0);
-int  viewCount(int depth = 0);
-int  layer(int depth); // the array layer the view of this depth (1..) about to be drawn goes to
-void selectView(int view, int depth = 0);
+int viewLimit(int depth = 0);
+int viewCount(int depth = 0);
+// The gate sides of the map being played (built now if they are not yet): 0 with the feature or its views off, or no
+// map (the load's prewarm: stereo::preparePortals).
+[[nodiscard]] int mapGates();
+int               layer(int depth); // the array layer the view of this depth (1..) about to be drawn goes to
+void              selectView(int view, int depth = 0);
 // r_refdef moved through the gate the view of `depth` looks through (as VR_PortalView does as it is drawn): its
 // camera, whose views are ranked and drawn before it.
 void carryCamera(int depth);

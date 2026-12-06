@@ -1273,6 +1273,12 @@ gltexture_s* brightChars()
     return ensureAtlas(fontstyleState.current, true);
 }
 
+void prepareGadget()
+{
+    (void)ensureAtlas(Surface::Gadget, false); // (its text: gfx::fontTexture under fontstyle::Use)
+    (void)ensureAtlas(Surface::Gadget, true);  // (its screens' brightened text: brightChars)
+}
+
 void restyleStrip(const za::U8* data, int width, int height, const int* x, const int* w, int count, const char* name, Strip& out)
 {
     const Style& st = surface(Surface::Menu).style;
