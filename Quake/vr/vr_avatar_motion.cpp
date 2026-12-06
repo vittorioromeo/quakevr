@@ -203,7 +203,7 @@ void leanTrunk(Body& b, const glm::vec3& top, float share)
         const float s1 = za::sin(trunkPhase()); // (legs2: over the standing foot at its mid-stance)
         // (legs, vr_body_gait: running, lowest with the planted foot under the body, half its stance on, not as it
         // lands; and the hips sunk for the planted leg's reach, Gait::drop)
-        const float     c2    = za::cos(2.f * (gait.phase - glm::pi<float>() * gait.duty * gait.runShare * gait.legs));
+        const float c2 = za::cos(2.f * (gait.phase - glm::pi<float>() * gait.duty * gait.runShare * gait.legsBlend));
         const glm::vec3 shift = (b.left * (za::clamp(vr_body_motion_hip_sway.value, 0.f, 0.1f) * s1 * lookDownSway()) -
                                  UP * (za::clamp(vr_body_motion_bob.value, 0.f, 0.08f) * (0.5f + 0.5f * c2))) *
                                     (k * b.m2w) -
