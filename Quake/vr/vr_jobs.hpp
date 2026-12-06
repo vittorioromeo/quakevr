@@ -342,6 +342,11 @@ void                setHeapTidy(int milliseconds);
 [[nodiscard]] Pool* pool() noexcept;    // null outside init .. shutdown
 [[nodiscard]] int   workers() noexcept; // the game pool's (0 without one)
 [[nodiscard]] int   hardwareThreads() noexcept;
+// audit_questcpu (Linux/Android): the pool's workers' kernel thread ids (gettid), each worker named "qvr job <n>" as
+// the pool is made (vr_threads_info, the Quest's thread roles: vr_xr_thread_hints); at most `max` into `out`, the count
+// returned (0 elsewhere). poolGeneration() changes each time the pool is made (vr_jobs_threads).
+int                   workerThreadIds(za::U32* out, int max) noexcept;
+[[nodiscard]] za::U32 poolGeneration() noexcept;
 // vr_jobs_parallel: parallelFor splits between threads (else the caller runs every chunk: the reference).
 void                setParallel(bool on) noexcept;
 [[nodiscard]] bool  parallel() noexcept;
