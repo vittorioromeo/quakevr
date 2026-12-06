@@ -5404,6 +5404,27 @@ void M_UnbindCommand (const char *command)
 	}
 }
 
+// QVR BEGIN (tutbinds): a binding row rebound (the tutorial's keys panels, vr_menu.cpp bindRow): `key` becomes
+// `command`'s one key of the keyboard and mouse (its other keyboard and mouse keys unbound; a gamepad's buttons kept; a
+// key bound to another command moves here, as the Keys menu's bind does). False: not a keyboard or mouse key.
+qboolean M_RebindCommand (const char *command, int key)
+{
+	int j;
+	if (!command || !command[0] || key <= 0 || key >= MAX_KEYS)
+		return false;
+	if (!(Key_GetDeviceMaskForKeynum (key) & KDM_KEYBOARD_AND_MOUSE))
+		return false;
+	for (j = 0; j < MAX_KEYS; j++)
+	{
+		const char *b = Key_Seat ()->bindings[j];
+		if (b && j != key && !strcmp (b, command) && (Key_GetDeviceMaskForKeynum (j) & KDM_KEYBOARD_AND_MOUSE))
+			Key_SetBinding (j, NULL);
+	}
+	Key_SetBinding (key, command);
+	return true;
+}
+// QVR END
+
 #include "vr/iw/menu_keys.c" // QVR: the Controls menu's flat keys, its rows by name, the bindings' actions (moved out as it was)
 
 extern qpic_t	*pic_up, *pic_down;

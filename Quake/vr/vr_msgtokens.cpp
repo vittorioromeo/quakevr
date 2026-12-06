@@ -213,6 +213,11 @@ za::String expandedForC;
 
 } // namespace
 
+void keyText(za::String& out, int key)
+{
+    appendKey(out, key);
+}
+
 bool has(const char* text)
 {
     return text && (ZA_STRSTR(text, flatToken) || ZA_STRSTR(text, keyToken));

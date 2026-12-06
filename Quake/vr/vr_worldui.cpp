@@ -30,6 +30,8 @@
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_backend.hpp"
+#include "vr_bindsetup.hpp"
+#include "input.h"
 #include "vr_bodycal.hpp"
 #include "vr_floorcal.hpp"
 #include "vr_holstersetup.hpp"
@@ -110,8 +112,12 @@ struct Panel
     float      width{64.f};
     float      frame{2.f}; // its bezel's measure (a board's character size)
     float reach{0.f}; // the map's `reach` (units): a big panel used from further (the larger of it and vr_worldui_reach)
-    int   menuHeight{0}; // the map's `menuheight` (menu pixels): its page laid out taller, more rows (0: the menu's)
-    float halfW{0.f}, halfH{0.f};
+    int menuHeight{0}; // the map's `menuheight` (menu pixels): its page laid out taller, more rows (0: the menu's)
+    // tutbinds: page "Controller Bindings" is that screen (bindsetup::worldDraw), not a menu page; `session` the map's
+    // (keyboard, controller; none: either): shown only in that kind of session (sessionOk).
+    bool bindScreen{false};
+    int session{0}; // 0 any, 1 keyboard and mouse (a flat screen, no gamepad in use), 2 a controller (a headset, a gamepad)
+    float             halfW{0.f}, halfH{0.f};
     gfx::RenderTarget face; // the clip's image (the board's face)
     glm::ivec2        facePixels{0};
     bool              drawn{false};
@@ -248,20 +254,45 @@ void size(Panel& p)
     p.halfH            = p.width * aspect * 0.5f;
 }
 
+constexpr const char* bindScreenPage = "Controller Bindings"; // (tutbinds: the binding screen's panel's `page`)
+
 void resolve(Panel& p)
 {
-    p.page = menu::pageByTitle(p.pageName);
-    if (p.page < 0)
+    p.bindScreen = !q_strcasecmp(p.pageName.cStr(), bindScreenPage);
+    p.page       = p.bindScreen ? -1 : menu::pageByTitle(p.pageName);
+    if (p.page < 0 && !p.bindScreen)
     {
         Con_Warning("%s: no menu page \"%s\"\n", className, p.pageName.cStr());
     }
     size(p);
 }
 
+// tutbinds: a controller in use (his words, note vrtutorial_2026-12-06_01-03-35: "selectively replace the screen
+// depending on the session type, whether it's VR or flat screen or controller directly on the same wall"): a headset,
+// or on a flat screen a gamepad the device last used (as the bindings reminder panel picks: vr_bindpanel.cpp).
+[[nodiscard]] bool controllerSession()
+{
+    return vrActive() || IN_SeatUsesGamepad(0) != 0;
+}
+
+[[nodiscard]] bool sessionOk(const Panel& p)
+{
+    return p.session == 0 || (p.session == 2) == controllerSession();
+}
+
 // Its page found and with a row of this mode's: else not drawn nor pointed at (tutfix3: vrtutorial's Swimming Style on
-// a flat screen, where none of its rows apply).
+// a flat screen, where none of its rows apply). tutbinds: and of this session's kind; the binding screen's: with a
+// controller to show.
 [[nodiscard]] bool shown(const Panel& p)
 {
+    if (!sessionOk(p))
+    {
+        return false;
+    }
+    if (p.bindScreen)
+    {
+        return bindsetup::worldShown();
+    }
     return p.page >= 0 && menu::worldPageShown(p.page);
 }
 
@@ -387,6 +418,10 @@ void readMap()
             else if (!q_strcasecmp(key, "menuheight"))
             {
                 p.menuHeight = za::clamp(atoi(com_token), 0, 1600);
+            }
+            else if (!q_strcasecmp(key, "session"))
+            {
+                p.session = !q_strcasecmp(com_token, "keyboard") ? 1 : !q_strcasecmp(com_token, "controller") ? 2 : 0;
             }
         }
         if (ours && static_cast<int>(st.panels.size()) < maxPanels)
@@ -617,12 +652,24 @@ void press(Pointer& ptr, bool down)
         ptr.heldPanel  = ptr.hit.panel;
         ptr.heldSource = ptr.hit.source;
         st.clicks++;
+        if (st.panels[ptr.heldPanel].bindScreen)
+        {
+            bindsetup::worldClick(ptr.hit.menu.x, ptr.hit.menu.y, true);
+            return;
+        }
         menu::worldClick(ptr.heldPanel, st.panels[ptr.heldPanel].page, true);
         return;
     }
     if (ptr.held && ptr.heldPanel < static_cast<int>(st.panels.size()))
     {
-        menu::worldClick(ptr.heldPanel, st.panels[ptr.heldPanel].page, false);
+        if (st.panels[ptr.heldPanel].bindScreen)
+        {
+            bindsetup::worldClick(ptr.hit.menu.x, ptr.hit.menu.y, false);
+        }
+        else
+        {
+            menu::worldClick(ptr.heldPanel, st.panels[ptr.heldPanel].page, false);
+        }
     }
     ptr.held      = false;
     ptr.heldPanel = -1;
@@ -678,6 +725,10 @@ bool scrollPanel(const Pointer& ptr, int rows)
         return false;
     }
     Panel& p = st.panels[ptr.hit.panel];
+    if (p.bindScreen)
+    {
+        return bindsetup::worldScroll(rows); // (its action list's, while open)
+    }
     if (!p.fit)
     {
         const float want = za::clamp(p.scroll + static_cast<float>(rows) * 8.f, p.scrollLeast, p.scrollMost);
@@ -699,6 +750,10 @@ bool scrollPanel(const Pointer& ptr, int rows)
         return false;
     }
     const Panel& p = st.panels[ptr.hit.panel];
+    if (p.bindScreen)
+    {
+        return bindsetup::worldScroll(0); // (its action list, while open)
+    }
     return (!p.fit && p.scrollMost > p.scrollLeast) || menu::worldScroll(ptr.hit.panel, p.page, 0);
 }
 
@@ -837,6 +892,19 @@ void frame(const hands::State& s)
     }
     readMap();
     const bool inGame = key_dest == key_game;
+    // tutbinds: a keys panel's row waiting for a key stops waiting when the game loses the keys (the menu, the console)
+    // or its panel is gone (not shown in this session now, or far behind: walked away from)
+    if (const int waiting = menu::worldCapture(); waiting >= 0)
+    {
+        glm::vec3 eye, fwd;
+        viewRay(eye, fwd);
+        const bool gone = waiting >= static_cast<int>(st.panels.size()) || !shown(st.panels[waiting]) ||
+                          glm::distance(eye, st.panels[waiting].origin) > za::max(vr_worldui_reach.value, 64.f) * 3.f;
+        if (!inGame || gone)
+        {
+            menu::worldCaptureCancel();
+        }
+    }
     for (const int hand : {HAND_MAIN, HAND_OFF})
     {
         Pointer& ptr = st.ptrs[hand];
@@ -860,7 +928,7 @@ void frame(const hands::State& s)
         {
             press(ptr, false);
         }
-        if (ptr.hit.valid)
+        if (ptr.hit.valid && !st.panels[ptr.hit.panel].bindScreen) // (the binding screen's: its drawing reads it)
         {
             menu::worldMouse(ptr.hit.panel, st.panels[ptr.hit.panel].page, ptr.hit.menu.x, ptr.hit.menu.y, ptr.held);
         }
@@ -925,8 +993,8 @@ void render()
         // page's values, hover, press)"), or now and then (vr_worldui_refresh: anything else its page shows), and not
         // through a wall (the first drawing aside: its size).
         bool     held = false;
-        unsigned look = (cvar_changes * 2654435761u) ^ menu::worldLook(i) ^ (static_cast<unsigned>(canvasWide) << 20) ^
-                        (vrActive() ? 0x5bd1e995u : 0u);
+        unsigned look = (cvar_changes * 2654435761u) ^ (p.bindScreen ? bindsetup::worldLook() : menu::worldLook(i)) ^
+                        (static_cast<unsigned>(canvasWide) << 20) ^ (vrActive() ? 0x5bd1e995u : 0u);
         for (const Pointer& ptr : st.ptrs)
         {
             held = held || (ptr.held && ptr.heldPanel == i);
@@ -965,12 +1033,39 @@ void render()
         idleStats.redrawn++;
         idleStats.redrawn0 += i == 0 ? 1 : 0;
         float t[4]{}; // the menu's canvas transform as drawn: scale x, y, offset x, y (to the canvas's -1..1)
-        panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] { menu::worldDraw(i, p.page, t, held); });
+        if (p.bindScreen)
+        {
+            // (tutbinds: the binding screen, the pointer on it its mouse; its part shown what it drew)
+            glm::vec2 at{-1000.f};
+            bool      on = false;
+            for (const Pointer& ptr : st.ptrs)
+            {
+                if (ptr.hit.valid && ptr.hit.panel == i)
+                {
+                    at = ptr.hit.menu;
+                    on = true;
+                }
+            }
+            float box[4]{};
+            panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] {
+                bindsetup::worldDraw(at.x, at.y, on, held, t, box);
+            });
+            p.view = {box[0], box[1], box[2], box[3]};
+        }
+        else
+        {
+            panel::drawIntoCanvas(st.canvas, canvasWide, canvasHeight, false, [&] {
+                menu::worldDraw(i, p.page, t, held);
+            });
+        }
         if (!st.canvas.tex || t[0] == 0.f || t[1] == 0.f)
         {
             continue;
         }
-        viewOf(p);
+        if (!p.bindScreen)
+        {
+            viewOf(p);
+        }
         {
             const float box[4]{p.view.x, p.view.y, p.view.z, p.view.w};
             menu::worldView(i, box);
@@ -1281,6 +1376,16 @@ void flatPose(hands::State& s, const glm::vec3& aim)
 extern "C" int VR_WorldUiKey(int key, int down)
 {
     return worldui::wheel(key, down != 0) ? 1 : 0;
+}
+
+extern "C" int VR_WorldUiCapture(int key)
+{
+    if (menu::worldCapture() < 0)
+    {
+        return 0;
+    }
+    menu::worldCaptureKey(key);
+    return 1;
 }
 
 extern "C" int VR_WorldUiAttack(int down)

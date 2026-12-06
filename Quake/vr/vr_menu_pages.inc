@@ -331,6 +331,52 @@
     };
 }
 
+// vrtutorial's settings room's keys (tutbinds, his note vrtutorial_2026-12-06_01-03-35: "two more panels that allow the
+// player to rebind the most common flat screen key bindings ... select the binding and then ... a prompt to rebind it
+// or cancel ... There should also be a reset option"): the flat screen's keyboard and mouse keys of the actions most
+// used (vr_bindpanel.cpp's), two tall panels beside the settings. A row clicked waits for a key in the game (menu::
+// worldCaptureKey: Escape cancels, none reaches the game); Reset puts its panel's keys back. With a controller in use
+// the wall shows the Controller Bindings screen in their place (vr_worldui.cpp: a panel's `session`).
+[[nodiscard]] za::Vector<Item> pageTutorialKeysMoving()
+{
+    return {
+        bindRow("Forward", "+forward").flatOnly(),
+        bindRow("Back", "+back").flatOnly(),
+        bindRow("Step Left", "+moveleft").flatOnly(),
+        bindRow("Step Right", "+moveright").flatOnly(),
+        bindRow("Jump", "+jump").flatOnly(),
+        bindRow("Run", "+speed").flatOnly(),
+        tallRow(keyRow("Crouch / Slide", vr_flat_key_crouch).flatOnly()),
+        tallRow(keyRow("Lie Down", vr_flat_key_prone).flatOnly()),
+        bindRow("Fire", "+attack").flatOnly(),
+        bindRow("Aim / Off Hand", "+offhandattack").flatOnly(),
+        tallRow(keyRow("Reload", vr_flat_key_reload).flatOnly()),
+        tallRow(action("Reset These Keys", []() { resetKeyRows(pageTutorialKeysMoving()); })
+                    .flatOnly()
+                    .help("Puts the keys on this panel back as Quake VR ships them.")),
+    };
+}
+
+[[nodiscard]] za::Vector<Item> pageTutorialKeysHands()
+{
+    return {
+        tallRow(keyRow("Grab / Pull", vr_flat_key_pull).flatOnly()),
+        tallRow(keyRow("Force Grab", vr_flat_key_grab).flatOnly()),
+        tallRow(keyRow("Throw / Drop", vr_flat_key_throw).flatOnly()),
+        tallRow(keyRow("Grenade", vr_flat_key_grenade).flatOnly()),
+        tallRow(keyRow("Holster Menu", vr_flat_key_holster_menu).flatOnly()),
+        tallRow(keyRow("Wheel: Left Hand", vr_flat_key_cycle_left).flatOnly()),
+        tallRow(keyRow("Wheel: Right Hand", vr_flat_key_cycle_right).flatOnly()),
+        tallRow(keyRow("Swap Hands", vr_flat_key_swap).flatOnly()),
+        tallRow(keyRow("Shove", vr_flat_key_shove).flatOnly()),
+        tallRow(keyRow("Punch", vr_flat_key_punch).flatOnly()),
+        tallRow(keyRow("Flashlight", vr_flat_key_flashlight).flatOnly()),
+        tallRow(action("Reset These Keys", []() { resetKeyRows(pageTutorialKeysHands()); })
+                    .flatOnly()
+                    .help("Puts the keys on this panel back as Quake VR ships them.")),
+    };
+}
+
 // vrtutorial's pool (his VR note 2026-11-30 16:46: "replace the swimming button with a world UI panel, a bespoke one
 // with the swimming option. If there is any other option here that would make sense to add other than the simple
 // choice between immersive and vanilla, please add it, but do not overwhelm the player"): the style, the stick's speed

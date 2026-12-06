@@ -926,6 +926,7 @@ map (no game code): try one in any map with vr_worldui_add."
 	frame(float) : "Bezel size" : 2 : "The bezel and glow round it, as a text board's with characters this many units."
 	reach(float) : "Reach" : 0 : "How near (units) a pointer must be to use it, for a big panel used from further away: the larger of this and vr_worldui_reach (0: the setting's)."
 	menuheight(integer) : "Menu height" : 0 : "A tall panel's page height in menu pixels (rows 8 apart), so a long page shows all its rows (0: the menu's own, vr_menu_height); its rows are spaced less to keep the letters as sharp."
+	session(string) : "Session" : "" : "Shown only in this kind of session: keyboard (a flat screen played with the keyboard and mouse) or controller (a headset, or a gamepad the device last used); empty: always. Two panels in one place, one of each, swap as the player does (vrtutorial's keys wall). Page Controller Bindings is that screen (its controller in use), not a menu page."
 ]
 @PointClass size(-8 -8 -8, 8 8 8) = misc_external_map : "Prefab from another .map (ericw-tools)
 
