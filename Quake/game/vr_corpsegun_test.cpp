@@ -148,6 +148,14 @@ Ent ThrownNear (Ent world, const glm::vec3& at)
 	return best;
 }
 
+// The small gibs the killing shots threw (one lying on the corpse was taken by a grip on a limb: seed 3, loosegun).
+void RemoveSmallGibs (Ent world)
+{
+	const Str cls (PR_SetEngineString ("vr_smallgib"));
+	for (Ent e = bi::find (world, kClassname, cls); e; e = bi::find (world, kClassname, cls))
+		bi::remove (e);
+}
+
 void RemoveThrown (Ent world)
 {
 	const Str cls (PR_SetEngineString ("thrown_weapon"));
@@ -391,6 +399,7 @@ void VR_AGCG_Frame ()
 			return; // (the fall: the corpse lying still)
 		cg.gun = E (g_)->vr_ag_prop && E (E (g_)->vr_ag_prop)->owner == g_ ? NUM_FOR_EDICT (E (g_)->vr_ag_prop.ed ()) : 0;
 		cg.frames = 0;
+		RemoveSmallGibs (G->world);
 		// (the player kneeling, as a player reaching for a thing on the floor does: a standing player's hand stopped 8-15
 		// units short of a gun on the floor; each grip step puts him by the gun: StandBeside)
 		Cmd ("vr_mock_hand head 0 0.9 0\nvr_mock_hand_to_absolute 1\n");
