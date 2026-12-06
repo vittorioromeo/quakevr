@@ -1449,10 +1449,103 @@ struct ArmEase
     float wristGap[2]{0.f, 0.f}; // (climbfix) units from the drawn wrist to the arm's end, your own body last solved
     float upperLen[2]{0.f, 0.f}; // (mantleanim) the upper arm's and the forearm's lengths, unstretched (world units),
     float foreLen[2]{0.f, 0.f};  // your own body last solved
+    // (ladderelbow, keepBend) the elbow from the shoulder as last solved from its pole (in the chest's axes: forward,
+    // up, their cross), when (vr_gametime; -1: never) and whether its bend was still turning towards the pole's; and
+    // the same as of the solve before that time (a second solve in one frame starts from there, not from itself).
+    glm::vec3 keepElbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    double    keepTime[2]{-1.0, -1.0};
+    bool      keepLag[2]{false, false};
+    glm::vec3 keepPrev[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    double    keepPrevTime[2]{-1.0, -1.0};
+    bool      keepPrevLag[2]{false, false};
 };
 ArmEase armEase;
 // (btnhand6) The elbow's swing to ease the wrist (solveArm) turns at most this fast (radians a second): 480 degrees.
 constexpr float swivelRateMost = 8.37758f;
+
+// (ladderelbow) keepBend: under this share of the pole square to the shoulder-to-wrist line the bend keeps its way
+// wholly (turns at most keepBendRate), from keepBendAcrossHi not at all (as before); a turn it held back catches up at
+// keepBendCatchUp (radians a second) until it is the pole's again.
+constexpr float keepBendAcrossLo = 0.3f;
+constexpr float keepBendAcrossHi = 0.6f;
+constexpr float keepBendRate     = swivelRateMost;
+constexpr float keepBendCatchUp  = 2.f * swivelRateMost;
+
+// (ladderelbow) A two-bone arm's bend plane is ill-defined where the shoulder-to-wrist line `line` lies along the pole:
+// its part square to the line is small and turns fast as the line moves. Climbing vrtesthall's ladder flat, the hand
+// going up onto the rung over the shoulder laid the line along the pole (down, back): `across` (that part's share of
+// the pole) 0.99 -> 0.20 in a frame and the elbow swung 8.7 units round. There the bend (`bend`, the pole's: square to
+// the line, its elbow `elbow`) starts from the way nearest last frame's elbow (the elbow's least move about the new
+// line) and turns from there towards the pole's at most keepBendRate (all of it under keepBendAcrossLo, eased off by keepBendAcrossHi);
+// a turn held back catches up at keepBendCatchUp. Away from the pole the bend is the pole's, as before. `shoulder`,
+// `wrist`, `a`, `l`: the chain twoBone solved. `fwd`, `up`: the chest's axes (the elbow is kept in them: a turning body
+// carries it). Every drawn arm, your own and the other players' (their ArmEase is swapped in as they are posed).
+void keepBend(int              side,
+              const glm::vec3& shoulder,
+              const glm::vec3& wrist,
+              float            a,
+              float            l,
+              const glm::vec3& pole,
+              const glm::vec3& fwd,
+              const glm::vec3& up,
+              bool             reset,
+              glm::vec3&       elbow,
+              glm::vec3&       bend)
+{
+    const glm::vec3 across3 = glm::cross(fwd, up);
+    const glm::vec3 line    = safeNormalize(wrist - shoulder, -UP);
+    const double    now     = vr_gametime;
+    if (now != armEase.keepTime[side])
+    {
+        armEase.keepPrev[side]     = armEase.keepElbow[side];
+        armEase.keepPrevTime[side] = armEase.keepTime[side];
+        armEase.keepPrevLag[side]  = armEase.keepLag[side];
+    }
+    const double since  = armEase.keepPrevTime[side] >= 0.0 ? now - armEase.keepPrevTime[side] : -1.0;
+    const float  pl     = glm::length(pole);
+    const float  across = pl > 1e-4f ? glm::length(pole - line * glm::dot(pole, line)) / pl
+                                     : 0.f; // (the pole's share off the line)
+    const float  t      = za::clamp((keepBendAcrossHi - across) / (keepBendAcrossHi - keepBendAcrossLo), 0.f, 1.f);
+    const float  hold   = t * t * (3.f - 2.f * t);
+    bool         lag    = false;
+    if (!reset && since > 0.0 && since <= 0.1 && (hold > 0.f || armEase.keepPrevLag[side]))
+    {
+        const glm::vec3& k     = armEase.keepPrev[side];
+        const glm::vec3  was   = fwd * k.x + up * k.y + across3 * k.z;
+        const glm::vec3  wasSq = was - line * glm::dot(was, line);
+        if (glm::length(wasSq) > 0.1f * glm::length(was))
+        {
+            const glm::vec3 p    = glm::normalize(wasSq);
+            const float     turn = za::atan2(glm::dot(glm::cross(p, bend), line), glm::dot(p, bend));
+            const float most  = (keepBendCatchUp + (keepBendRate - keepBendCatchUp) * hold) * static_cast<float>(since);
+            const float taken = za::clamp(turn, -most, most);
+            lag               = za::abs(turn - taken) > 1e-3f;
+            const glm::vec3 kept  = glm::angleAxis(taken, line) * p;
+            const glm::vec3 poleE = elbow;
+            elbow                 = twoBone(shoulder, wrist, a, l, kept, kept, bend);
+            // (vr_debug_arm 5, keepbend: the elbow's move from last frame's as the pole put it, the least any bend
+            // gives with these bones (the wrist's own share), and as kept)
+            if (vr_debug_arm.value == 5.f)
+            {
+                glm::vec3       nb;
+                const glm::vec3 least = twoBone(shoulder, wrist, a, l, p, p, nb);
+                Con_Printf("keepbend %d: across %.2f hold %.2f turn %.1f taken %.1f | pole's %.2f least %.2f kept %.2f\n",
+                           side,
+                           across,
+                           hold,
+                           glm::degrees(turn),
+                           glm::degrees(taken),
+                           glm::distance(poleE - shoulder, was),
+                           glm::distance(least - shoulder, was),
+                           glm::distance(elbow - shoulder, was));
+            }
+        }
+    }
+    const glm::vec3 e       = elbow - shoulder;
+    armEase.keepElbow[side] = glm::vec3{glm::dot(e, fwd), glm::dot(e, up), glm::dot(e, across3)};
+    armEase.keepTime[side]  = now;
+    armEase.keepLag[side]   = lag;
+}
 
 // (btnhand6) elbowSteps: each side's elbow and wrist from the shoulder (player-yaw-local) when last posed, that frame,
 // and the steps since elbowStepsReset; vr_debug_arm 5 prints each frame's parts.
@@ -1894,6 +1987,11 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         pole = upperWay;
     }
     glm::vec3 elbow = twoBone(u.pos, ikWrist, a, l, pole, ropeShare > 0.f ? worldOut : lateral, bend);
+    // (ladderelbow) With the shoulder-to-wrist line near the pole the bend keeps its way, turning at most so fast (keepBend).
+    if (easeWrists)
+    {
+        keepBend(side, u.pos, ikWrist, a, l, pole, cFwd, cUp, exact || vr_body_elbow_keep.value == 0.f, elbow, bend);
+    }
     if (exact)
     {
         elbow = u.pos + upperWay * a; // (the forearm on from it to the wrist, whatever the shoulder did since)
