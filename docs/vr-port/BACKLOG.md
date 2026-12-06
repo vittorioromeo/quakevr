@@ -302,6 +302,15 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 - **Timing runs while other workers build** (pcperf): `run.sh --exclusive` waits for other games, not compiles; on
   2026-11-28 builds made `core` read 15-25% slower with 100-500 ms hitches. Kit idea: exclusive also waits for an idle
   CPU (ab_trees.py's wait), or builds wait for exclusive runs.
+- **Single-pass stereo as ONE render pass on the Quest (S2)** (his decision 2026-12-07, "1. Add to backlog"; review
+  perf_1207/singlepass.md sections 5 and 8): port the per-eye passes (sky, water, particles, world text, translucency,
+  the view entities, the in-tile grade) into the multiview pass, so a frame is one render pass on the tiler: no second
+  pass loading and storing the two-layer colour and depth, and the depth transient. Why: S1 failed, the Quest's runtime
+  does not foveate depth (its depth swapchain accepted the profile and read foveation bits 0), and single-pass costs
+  more GPU than two-pass today (hub: two-pass 8.67 ms against single 11.9 ms). Expected -1..-2 ms GPU on the Quest
+  (the load/store passes gone), more CPU off; large (STEREO.md stages 4-5); look risk: every pass checked pixel-equal
+  (stereo_single_es_test), the view entities' near plane per eye. Branch origin/agent/sfovdepth holds the runtime
+  depth swapchain (`vr_xr_eye_depth_swapchain`) as a reference.
 
 - **Frame drops close to active-ragdoll enemies** (tester "Joyeuse", Discord, 2026-11-18, a lower-end PC): melee range
   against active ragdolls drops the frame rate and makes melee hard. Profile a melee fight with 2-4 active ragdolls
