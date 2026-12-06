@@ -438,14 +438,22 @@ loc0:
 R_LightPoint -- johnfitz -- replaced entire function for lit support via lordhavoc
 =============
 */
+// QVR BEGIN: jobpool: R_LightPoint the global lightcolor's wrapper of R_LightPointColor, its light into `color`:
+// callable from the job pool's threads (the grass and moss grown there: unlit faces' light); reads only the world and
+// the light styles' levels. (The body as it was, lightcolor renamed color.)
 int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache)
+{
+	return R_LightPointColor (p, ofs, cache, lightcolor);
+}
+
+int R_LightPointColor (vec3_t p, float ofs, lightcache_t *cache, vec3_t color)
 {
 	vec3_t		start, end;
 	float		maxdist = 8192.f; //johnfitz -- was 2048
 
 	if (!cl.worldmodel->lightdata)
 	{
-		lightcolor[0] = lightcolor[1] = lightcolor[2] = 255;
+		color[0] = color[1] = color[2] = 255;
 		return 255;
 	}
 
@@ -456,7 +464,7 @@ int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache)
 	end[1] = start[1];
 	end[2] = start[2] - maxdist;
 
-	lightcolor[0] = lightcolor[1] = lightcolor[2] = 0;
+	color[0] = color[1] = color[2] = 0;
 
 	if (cache->surfidx <= 0 // no cache or pitch black
 		|| cache->surfidx > cl.worldmodel->numsurfaces
@@ -470,7 +478,8 @@ int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache)
 	}
 
 	if (cache->surfidx > 0)
-		InterpolateLightmap (lightcolor, cl.worldmodel->surfaces + cache->surfidx - 1, cache->ds, cache->dt);
+		InterpolateLightmap (color, cl.worldmodel->surfaces + cache->surfidx - 1, cache->ds, cache->dt);
 
-	return ((lightcolor[0] + lightcolor[1] + lightcolor[2]) * (1.0f / 3.0f));
+	return ((color[0] + color[1] + color[2]) * (1.0f / 3.0f));
 }
+// QVR END
