@@ -477,19 +477,18 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
     {
         return;
     }
-    // corpsegun: nor while it touches the level (resting on the floor, against a wall): the shape there is where the
-    // gun is (drawn so: ragdollGunFix), and a shape remade each step into the floor after its drawn hand (its wrist's
-    // skin turning less than its hand's part) bounced in and out of it, no nearer.
+    // corpsegun: while it touches the level (resting on the floor, against a wall) only no deeper than it is: the shape
+    // there is where the gun is (drawn so: ragdollGunFix), and a shape remade each step into the floor after its drawn
+    // hand (its wrist's skin turning less than its hand's part) bounced in and out of it, no nearer. Away from it,
+    // it follows the drawn hand again (the gun drawn back in the hand).
     za::Array<b3ContactData, 4> touching{};
-    const int                   n = b3Shape_GetContactData(r.gun[i], touching.data(), 4);
+    const int                   n       = b3Shape_GetContactData(r.gun[i], touching.data(), 4);
+    bool                        onLevel = false;
     for (int k = 0; k < n; k++)
     {
         const b3ContactData& c = touching[static_cast<za::SizeT>(k)];
         const b3ShapeId      o = B3_ID_EQUALS(c.shapeIdA, r.gun[i]) ? c.shapeIdB : c.shapeIdA;
-        if ((b3Shape_GetFilter(o).categoryBits & gunLevelMask) != 0)
-        {
-            return;
-        }
+        onLevel                = onLevel || (b3Shape_GetFilter(o).categoryBits & gunLevelMask) != 0;
     }
     const b3BodyId body = r.body[static_cast<za::SizeT>(r.gunPart[i])];
     // Nor remade deep in the level: past its middle there Box3D culls its contacts as back faces and it stays in (the
@@ -500,9 +499,9 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
     const auto      depth = [&](const b3Transform& at)
     { return boxLevelDepth(world->toU(b3Body_GetWorldPoint(body, at.p)), glm::normalize(rot * fromB3(at.q)), half, 1); };
     const float allowed = za::max(depth(r.gunLocal[i]),
-                                  za::min(gunRefitDeep, 0.5f * za::min(half.x, za::min(half.y, half.z))));
-    const float most    = za::min(1.f, gunRefitStep / drift);
-    bool        fits    = false;
+                                  onLevel ? 0.f : za::min(gunRefitDeep, 0.5f * za::min(half.x, za::min(half.y, half.z))));
+    const float most = za::min(1.f, gunRefitStep / drift);
+    bool        fits = false;
     for (const float t : {most, 0.5f * most, 0.25f * most})
     {
         const b3Transform part{b3Lerp(r.gunLocal[i].p, xf.p, t), b3NLerp(r.gunLocal[i].q, xf.q, t)};
