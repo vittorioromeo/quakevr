@@ -200,6 +200,7 @@ struct Gait
     float terrainShare{1.f}; // (terrainik4) 0..1 share from lying/sliding/swim/climb/rope for unified torso & camera drop
     float     legWorld{0.f}; // (gemrev5) the leg's length solveTorso clamps the drop by (its legFit's), world units
     float     centerGroundZ{0.f}; // (terrainik) traced world ground Z under body center
+    float     vrFloorOff{0.f}; // (vrlegsfix) VR room-floor calibration offset (b.footFloorZ - BSP floor on flat ground)
     bool      centerGroundValid{false};
     glm::vec3 airVelTrail{0.f}; // (terrainik) smoothed horizontal velocity trail for calm airborne leg pose
     bool      stopping{false};  // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
