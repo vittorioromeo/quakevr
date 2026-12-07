@@ -346,5 +346,5 @@ qvr-kit review/soundpass2/index.html (made by scratch/sp2_review.py in the workt
   the spider (the numbers: 32 units down from the ceiling).
 - **Tests:** `vr_stuck_sink` on e1m1: the sunk grunt freed after 1.0 s (24 up); sunk 200 deep: 3 failed searches in
   10 s (before: 10); ad_swampy's ogre #1188 (left asleep, hull only) sunk 24: freed. ad_monsters_test.sh 204 236
-  (spiders, fishing ogre: lines as usual; no verdict line). run_baseline targeted: see the report.
+  (spiders, fishing ogre: lines as usual; no verdict line). run_baseline targeted: judo 16/0; mp_wristscore 11/0. Same after merging next.
 - Files: Quake/vr/vr_unstick.cpp, Quake/vr/vr_ad.hpp/.cpp.
