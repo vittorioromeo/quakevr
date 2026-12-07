@@ -126,6 +126,7 @@ struct Particle
     bool         lightKnown{false};
     bool         lightStyled{false}; // (the model light grid's: its cell's light moves with a light style)
     Lighting     lighting{Lighting::Auto};
+    bool         waterOnly{false}; // bubble: pops immediately when rising out of liquid (never floats in air)
 };
 
 inline constexpr za::SizeT maxParticles = 32768;

@@ -41,6 +41,7 @@ extern "C"
     int VR_EntityTrail(
         int ent,
         int type); // CL_RocketTrail: rockets, lava balls, grenades, blood, scrag/knight/vore trails (R_RocketTrail's types)
+    void VR_ProjectileWaterTrail(int ent); // CL_RelinkEntities: underwater bubble wake for nails, bolts, lasers, plasma
 
     // Client view (view.c): runs on the main thread, before the renderer.
     void VR_SetupViewEntities(void); // V_RenderView, before R_RenderView

@@ -30329,3 +30329,17 @@ make the server tick itself cheaper (svtickopt).
 - Tests: run_baseline's `--targeted` "20 cases" were 20 tasks: flash_grab's 10 parts and xr_runtime's 7 count as
   tasks, so 5 cases; and it runs only the scripts and numbered tests in its own tables, silently dropping the other 22
   scripts tests_for.py names (kit runner: a count and a coverage gap). Those run by hand: equal to next.
+## watergunfx: disable overheated weapon smoke underwater; add underwater bubble trails for hitscan and projectile weapons (branch agent/watergunfx, 2026-12-07)
+
+- **Overheated/muzzle smoke suppressed underwater**:
+  - `vr_muzzlewisps.cpp`: `submerged()` checks `worldtrace::isLiquid(worldtrace::liquidContents(at, true))` per barrel; submerged barrels never charge wisps on fire (`handFrame`) and emit 0 ribbon nodes underwater (`advance`/`build`).
+  - `vr_gunfx.cpp`: `heatEffects`, `afterSmoke` (nail pistol vents, rocket exhaust), `portSmoke`, and `emit` suppress dry smoke when `muzzleSubmerged(m.at)` is true; submerged shots emit a crisp cluster of `particles::muzzleBubbles` instead.
+  - `vr_particles_blood.cpp`: `gunSmoke` (`Preset::GunSmoke`) returns early when submerged; `swimBubbles` sets `waterOnly = true`.
+  - `vr_weaponfx.cpp`: `monsterSmoke` and `adGunBurst` emit `particles::muzzleBubbles` instead of `GunSmoke` when submerged.
+- **Underwater bubble trails (hitscan + projectile, water-surface pop)**:
+  - `vr_particles_internal.hpp` / `vr_particles.cpp`: `Particle::waterOnly` (0-byte growth in trailing padding) pops bubbles immediately in `step()` when rising above liquid (`!worldtrace::isLiquid(...)`).
+  - `vr_particles_trails.cpp`: added `particles::muzzleBubbles`, `particles::hitscanBubbleTrail` (marches ray, emits cavitation bubbles only in liquid; bounded density for multi-pellet shotgun/SSG shots), and `particles::projectileBubbleTrail`; `rocketTrail` swaps rocket/grenade dry smoke+embers for rich cavitation bubble wakes underwater and adds bubble streams to scrag/knight/vore/AD-bolt projectiles.
+  - `vr_weaponfx.cpp`: `parseTracer` emits `particles::hitscanBubbleTrail` for all player & enemy hitscan shots (even with `vr_tracers 0`), detecting multi-pellet bursts.
+  - `cl_main.c` / `vr_api_client.h` / `vr_particles.cpp`: `VR_ProjectileWaterTrail` called from `CL_RelinkEntities` emits sleek bubble streams for nails, super nails, lava nails, laser spikes, enforcer lasers, AD nails/plasma bolts, flares, and Dwell hell bullets while submerged.
+- **Settings / cvars**: none added (reuses existing `vr_particles`, `vr_particle_mult`, `vr_gunfx*`).
+- **Tests**: `vr_watergunfx_check -300 0 24 384 -256 -80` on `vrtesthall` -> **14 passed, 0 failed** (`wisps dry=6 wet=0 | heatSmoke dry=2 wet=0 | wetShotSmoke=0 | muzzleBub dry=0 wet=8 | hitBub dry=0 wet=10 pellet=6 | projBub dry=0 wet=16`); `barrelquench_test.py dagger` -> **9 passed, 0 failed**; `vr_smoke_blow_check` -> **9 passed, 0 failed**. Visual montage verified at `scratch/watergunfx_views.png`.

@@ -276,16 +276,33 @@ void sparkleTrail(const glm::vec3& from, const glm::vec3& to, const glm::vec3& c
 // times a rocket's.
 void rocketTrail(const glm::vec3& from, const glm::vec3& to, int type, float size)
 {
+    const bool under = worldtrace::isLiquid(worldtrace::liquidContents(from, true)) ||
+                       worldtrace::isLiquid(worldtrace::liquidContents(to, true));
     switch (type & 127)
     {
-        case 0: // a rocket, a lava ball: fire, embers and dark smoke
-            flames(from, to, 2.2f / size, 1.8f * size, glm::vec3{1.f});
-            embers(from, to, 8.f / size, glm::vec3{1.f, 0.6f, 0.2f}, 40.f * size, 0.15f);
-            smokeTrail(from, to, 4.f, 0.28f, 0.4f, 1.2f * size);
+        case 0: // a rocket, a lava ball: fire, embers and dark smoke (underwater: cavitation bubble wake)
+            if (under)
+            {
+                flames(from, to, 4.5f / size, 1.1f * size, glm::vec3{1.f});
+                (void)projectileBubbleTrail(from, to, 2.8f / size, 0.85f * size, 2.2f * size);
+            }
+            else
+            {
+                flames(from, to, 2.2f / size, 1.8f * size, glm::vec3{1.f});
+                embers(from, to, 8.f / size, glm::vec3{1.f, 0.6f, 0.2f}, 40.f * size, 0.15f);
+                smokeTrail(from, to, 4.f, 0.28f, 0.4f, 1.2f * size);
+            }
             break;
-        case 1: // a grenade: light grey smoke, and its fuse
-            smokeTrail(from, to, 3.f, 0.55f, 0.4f, 0.8f);
-            embers(from, to, 14.f, glm::vec3{1.f, 0.55f, 0.15f}, 15.f, 0.1f);
+        case 1: // a grenade: light grey smoke, and its fuse (underwater: bubble wake, no dry smoke)
+            if (under)
+            {
+                (void)projectileBubbleTrail(from, to, 3.8f, 0.7f, 1.8f);
+            }
+            else
+            {
+                smokeTrail(from, to, 3.f, 0.55f, 0.4f, 0.8f);
+                embers(from, to, 14.f, glm::vec3{1.f, 0.55f, 0.15f}, 15.f, 0.1f);
+            }
             break;
         case 2: // blood
         case 4: // a little blood
@@ -306,13 +323,28 @@ void rocketTrail(const glm::vec3& from, const glm::vec3& to, int type, float siz
         }
         case 3:
             sparkleTrail(from, to, scragGreen, 4.f);
+            if (under)
+            {
+                (void)projectileBubbleTrail(from, to, 6.f, 0.55f, 1.4f);
+            }
             break; // a scrag's spit
         case 5:    // a hell knight's flame
-            flames(from, to, 2.f, 1.2f, glm::vec3{1.f, 0.85f, 0.7f});
+            if (!under)
+            {
+                flames(from, to, 2.f, 1.2f, glm::vec3{1.f, 0.85f, 0.7f});
+            }
             sparkleTrail(from, to, knightOrange, 3.f);
+            if (under)
+            {
+                (void)projectileBubbleTrail(from, to, 5.5f, 0.58f, 1.4f);
+            }
             break;
         case 6:
             sparkleTrail(from, to, vorePurple, 5.f);
+            if (under)
+            {
+                (void)projectileBubbleTrail(from, to, 6.f, 0.6f, 1.5f);
+            }
             break; // a vore's ball
         default:
             break;
@@ -1790,5 +1822,141 @@ void shellSplash(const glm::vec3& org, const glm::vec3& dir, float strength)
             p.vel      = onSphere() * vrand::range(rng, 8.f, 20.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 20.f, 45.f)};
         });
     }
+}
+
+int muzzleBubbles(const glm::vec3& org, const glm::vec3& dir, int count, float speed, float spread)
+{
+    if (!vr_particles.value || count <= 0 || !ensureAtlas() || !worldtrace::isLiquid(worldtrace::liquidContents(org, true)))
+    {
+        return 0;
+    }
+    const za::SizeT before = pool.size();
+    const glm::vec3 fwd    = glm::dot(dir, dir) > 1e-6f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, 1.f};
+    make(static_cast<float>(count),
+         [&](Particle& p, int)
+    {
+        p.cell           = CellDrop;
+        p.additive       = true;
+        p.waterOnly      = true;
+        p.color          = glm::vec4{0.64f, 0.76f, 0.85f, vrand::range(rng, 0.52f, 0.85f)};
+        const float life = vrand::range(rng, 0.7f, 1.5f);
+        p.die            = cl.time + life;
+        p.scale          = vrand::range(rng, 0.35f, 0.82f);
+        p.type           = Custom;
+        p.fade           = -p.color.a / life;
+        p.grow           = 0.08f;
+        p.drag           = 3.2f;
+        p.turb           = 14;
+        p.acc            = gravity(-0.07f) + inBox(8.f);
+        p.org            = org + fwd * vrand::range(rng, 0.5f, 4.f) + inBox(1.2f);
+        p.vel            = fwd * (speed * vrand::range(rng, 0.25f, 1.f)) + inBox(speed * spread) +
+                           glm::vec3{0.f, 0.f, vrand::range(rng, 6.f, 14.f)};
+    });
+    return static_cast<int>(pool.size() - before);
+}
+
+int hitscanBubbleTrail(const glm::vec3& from, const glm::vec3& to, bool multiPellet)
+{
+    if (!vr_particles.value || !ensureAtlas())
+    {
+        return 0;
+    }
+    const float mult = za::max(0.f, vr_particle_mult.value);
+    if (mult <= 0.f)
+    {
+        return 0;
+    }
+    const glm::vec3 d   = to - from;
+    const float     len = glm::length(d);
+    if (len < 1.f)
+    {
+        return 0;
+    }
+    const glm::vec3 dir      = d / len;
+    const float     maxLen   = za::min(len, 1536.f);
+    const float     baseStep = multiPellet ? 26.f : 10.f;
+    const float     step     = za::max(4.f, baseStep / za::clamp(mult, 0.25f, 2.f));
+    const int       cap      = multiPellet ? 14 : 48;
+    int             made     = 0;
+    for (float dist = vrand::range(rng, 2.f, step * 0.6f); dist < maxLen && made < cap && pool.size() < maxParticles;
+         dist += step)
+    {
+        const glm::vec3 at = from + dir * dist;
+        if (!worldtrace::isLiquid(worldtrace::liquidContents(at, true)))
+        {
+            continue;
+        }
+        Particle p;
+        p.angle          = rndAngle();
+        p.cell           = CellDrop;
+        p.additive       = true;
+        p.waterOnly      = true;
+        p.color          = glm::vec4{0.66f, 0.78f, 0.88f, vrand::range(rng, 0.55f, 0.86f)};
+        const float life = vrand::range(rng, 0.8f, 1.6f);
+        p.die            = cl.time + life;
+        p.scale          = multiPellet ? vrand::range(rng, 0.28f, 0.56f) : vrand::range(rng, 0.35f, 0.72f);
+        p.type           = Custom;
+        p.fade           = -p.color.a / life;
+        p.grow           = 0.06f;
+        p.drag           = 2.8f;
+        p.turb           = 10;
+        p.acc            = gravity(-0.065f) + inBox(6.f);
+        p.org            = at + inBox(0.9f);
+        p.vel = dir * vrand::range(rng, 8.f, 22.f) + inBox(7.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 4.f, 10.f)};
+        pool.pushBack(p);
+        made++;
+    }
+    return made;
+}
+
+int projectileBubbleTrail(const glm::vec3& from, const glm::vec3& to, float spacing, float scale, float spread)
+{
+    if (!vr_particles.value || spacing <= 0.f || !ensureAtlas())
+    {
+        return 0;
+    }
+    const float mult = za::max(0.f, vr_particle_mult.value);
+    if (mult <= 0.f)
+    {
+        return 0;
+    }
+    const glm::vec3 d   = to - from;
+    const float     len = glm::length(d);
+    if (len < 0.1f)
+    {
+        return 0;
+    }
+    const glm::vec3 dir  = d / len;
+    const int       n    = za::min(64, static_cast<int>(perLength(len, spacing) * mult));
+    int             made = 0;
+    for (int i = 0; i < n && pool.size() < maxParticles; i++)
+    {
+        const glm::vec3 at = from + d * vrand::range(rng, 0.f, 1.f);
+        if (!worldtrace::isLiquid(worldtrace::liquidContents(at, true)))
+        {
+            continue;
+        }
+        Particle p;
+        p.angle          = rndAngle();
+        p.cell           = CellDrop;
+        p.additive       = true;
+        p.waterOnly      = true;
+        p.color          = glm::vec4{0.65f, 0.78f, 0.87f, vrand::range(rng, 0.52f, 0.84f)};
+        const float life = vrand::range(rng, 0.8f, 1.6f);
+        p.die            = cl.time + life;
+        p.scale          = vrand::range(rng, 0.55f, 1.05f) * scale;
+        p.type           = Custom;
+        p.fade           = -p.color.a / life;
+        p.grow           = 0.07f;
+        p.drag           = 2.4f;
+        p.turb           = 12;
+        p.acc            = gravity(-0.07f) + inBox(6.f);
+        p.org            = at + inBox(spread);
+        p.vel            = dir * vrand::range(rng, 4.f, 14.f) + inBox(spread * 5.f) +
+                           glm::vec3{0.f, 0.f, vrand::range(rng, 5.f, 12.f)};
+        pool.pushBack(p);
+        made++;
+    }
+    return made;
 }
 } // namespace qvr::particles
