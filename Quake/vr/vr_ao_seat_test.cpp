@@ -1,5 +1,5 @@
-// vr_ao_seat_test.cpp -- aoseat (archive/ROUND26.md "aoseat"): each splitscreen seat's dynamic ambient occlusion occluders are
-// chosen round its own view (vr_ao.cpp's AoSeat), not round the first seat drawn's.
+// vr_ao_seat_test.cpp -- aoseat (archive/ROUND26.md "aoseat"): each splitscreen seat's dynamic ambient occlusion
+// occluders are chosen round its own view (vr_ao.cpp's AoSeat), not round the first seat drawn's.
 //
 // vr_ao_seat_test [desk] (Misc/quakevr/ao_seat_test.sh): run in a local coop game on e1m1 at skill 2 (maxplayers 4), or
 // right before its map command: the test waits for the game. Seat 2 joins (by a mock pad, -flatscreenmode; `desk`: as

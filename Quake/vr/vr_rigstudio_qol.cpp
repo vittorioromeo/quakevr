@@ -1,8 +1,8 @@
 // vr_rigstudio_qol.cpp -- the Rig Studio's posing helpers (2026-11-30, rigqol; RIGSTUDIO.md "Posing helpers";
-// archive/ROUND26.md "rigqol"): the Problems window (every kind x class x key with an issue, a jump to each, refreshed live;
-// Scan All), the Compare grid (every armed kind beside the subject holding the same class, live), the Ghost (a faint
-// copy of the shipped key, the key before the last edit, the previous key or another kind's, over the subject; J swaps
-// A/B), Undo History and named Snapshots, Auto-Fix (a key nudged until its hands reach and leave the body), the
+// archive/ROUND26.md "rigqol"): the Problems window (every kind x class x key with an issue, a jump to each, refreshed
+// live; Scan All), the Compare grid (every armed kind beside the subject holding the same class, live), the Ghost (a
+// faint copy of the shipped key, the key before the last edit, the previous key or another kind's, over the subject; J
+// swaps A/B), Undo History and named Snapshots, Auto-Fix (a key nudged until its hands reach and leave the body), the
 // shortcuts (step the kind, class and key; nudge the picked part), Blender's modal G / R on a Pose Keys part (X Y Z
 // axis locks, local on a second press, typed numbers, Ctrl snap, Esc or right click cancel, click or Enter confirm),
 // the views (numpad 5 ortho, numpad . frame the picked part, numpad / isolate), the Class picker's weapon (the class's
@@ -114,8 +114,8 @@ constexpr float issueAt[numIssues] = {0.5f, 0.5f, 5.f, 1000.f, 2.f, 3.f, 3.5f};
 // The issues Auto-Fix moves a key for (the head's and the aim's are hand work)
 constexpr unsigned fixable = IssueReach | IssuePushed | IssueWrist | IssueGrip;
 
-// The Problems window's triage (rigauto2; archive/ROUND26.md "rigauto2"): each issue's tier by its size (vr_rigqol_* tunables),
-// the small and cosmetic ones hidden unless shown
+// The Problems window's triage (rigauto2; archive/ROUND26.md "rigauto2"): each issue's tier by its size (vr_rigqol_*
+// tunables), the small and cosmetic ones hidden unless shown
 enum Tier : int
 {
     TierCosmetic = 0,

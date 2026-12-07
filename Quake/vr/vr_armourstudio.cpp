@@ -361,8 +361,8 @@ void syncFields()
                       : ~za::U64{0};
         // (a beast junction's sag 0, or on a part with no junction: not written)
         o->has &= f == Sag && (za::abs(o->v[Sag]) < 1e-4f || !sleevePart(part) || !beast) ? ~(fieldBit(Sag)) : ~za::U64{0};
-        // (a sleeve's ends and shape (archive/ROUND26.md, "ogresleeves") as made, or on a part with no leather: not written; a
-        // move or a bulge all three 0; the edges and fill 0 or 1, the segments whole)
+        // (a sleeve's ends and shape (archive/ROUND26.md, "ogresleeves") as made, or on a part with no leather: not
+        // written; a move or a bulge all three 0; the edges and fill 0 or 1, the segments whole)
         if (f >= StartOffsetX)
         {
             o->v[f] = f == StartEdge || f == EndEdge || f == Fill ? (o->v[f] < 0.5f ? 0.f : 1.f)
@@ -1118,15 +1118,15 @@ void cloneTest_f()
 // moved and scaled, a junction turned off and sagged, saved and read back, its junctions following the bent rig through
 // an animation and his ragdoll; AD's knights' own tweaks (an old ad_knight entry read as both's). Its steps one a
 // frame, each on its own condition. ----
-constexpr const char* beastTestName   = "beaststudio";
-constexpr const char* beastTestFile   = "data/armour_beasttest_run.txt"; // (git-ignored, as armour_test.txt; bugsweep3)
-constexpr const char* beastTestModel  = "progs/dog.mdl";
-constexpr const char* beastTestScrag  = "progs/wizard.mdl"; // (his plate 8 in two parts: archive/ROUND26.md, "scragsplit")
-constexpr int         beastTestDog    = subjectBeasts;      // (the rottweiler: beastarmour.txt's first kind)
-constexpr int         beastStepFrames = 72 * 6;             // frames a step may wait (a safety net: FAIL "timed out")
-constexpr float       beastNear       = 0.1f; // units: a junction's end ring on its piece's place (as posed)
-constexpr int         ogreWorn        = (1 << agarmor::NumMaskBits) -
-                                        1; // (every worn bit: the ogre's shins have their own past the ten slots)
+constexpr const char* beastTestName  = "beaststudio";
+constexpr const char* beastTestFile  = "data/armour_beasttest_run.txt"; // (git-ignored, as armour_test.txt; bugsweep3)
+constexpr const char* beastTestModel = "progs/dog.mdl";
+constexpr const char* beastTestScrag = "progs/wizard.mdl"; // (his plate 8 in two parts: archive/ROUND26.md, "scragsplit")
+constexpr int   beastTestDog    = subjectBeasts;           // (the rottweiler: beastarmour.txt's first kind)
+constexpr int   beastStepFrames = 72 * 6;                  // frames a step may wait (a safety net: FAIL "timed out")
+constexpr float beastNear       = 0.1f; // units: a junction's end ring on its piece's place (as posed)
+constexpr int   ogreWorn        = (1 << agarmor::NumMaskBits) -
+                                  1; // (every worn bit: the ogre's shins have their own past the ten slots)
 
 struct BeastTest
 {

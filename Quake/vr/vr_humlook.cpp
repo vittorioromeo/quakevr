@@ -1167,8 +1167,8 @@ void schemeTest_f()
 
 // vr_humlook_dyetest [n]: each of the client's elites' clothes as drawn (its skin texture's masked texels, read back,
 // through its instance's rows, the shader's dye on the CPU) against its stock skin: the mean colour moved, towards gold
-// (red over blue). Ends on `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each). archive/ROUND26.md,
-// "elitedye".
+// (red over blue). Ends on `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each).
+// archive/ROUND26.md, "elitedye".
 void dyeTest_f()
 {
     ensureLoaded();
@@ -1319,13 +1319,13 @@ void glowTest_f()
     Cvar_SetValueQuick(&vr_test_humlook_glow, static_cast<float>(tally.failed));
 }
 
-// vr_humlook_fadetest: dead elites lose their marker smoothly (his note 2026-11-30; archive/ROUND26.md "elitefade"). Run on a
-// scene with three armed humanoids (quakevr/scenarios/elite_marker.txt: one elite, the others made elite here): one is
-// killed, one overkilled (400 a hit, its corpse hit twice more), one left alive; their marker sampled every client
-// frame (its pulse taken out). The dead ones' must ease from full to 0 within vr_elite_death_fade (no jump, never
-// rising), the living one's stay full, the dead one's dye pulse stop and its gold trim stay. Ends on `humlook fadetest:
-// P passed, F failed` (the client frame steps it: testFrame). The marker's pulse on entity `num` now (the dye's, on the
-// same phase: brightest as the dye is; eliteGlow).
+// vr_humlook_fadetest: dead elites lose their marker smoothly (his note 2026-11-30; archive/ROUND26.md "elitefade").
+// Run on a scene with three armed humanoids (quakevr/scenarios/elite_marker.txt: one elite, the others made elite
+// here): one is killed, one overkilled (400 a hit, its corpse hit twice more), one left alive; their marker sampled
+// every client frame (its pulse taken out). The dead ones' must ease from full to 0 within vr_elite_death_fade (no
+// jump, never rising), the living one's stay full, the dead one's dye pulse stop and its gold trim stay. Ends on
+// `humlook fadetest: P passed, F failed` (the client frame steps it: testFrame). The marker's pulse on entity `num` now
+// (the dye's, on the same phase: brightest as the dye is; eliteGlow).
 [[nodiscard]] float markerPulse(int num)
 {
     if (vr_elite_pulse.value <= 0.f)

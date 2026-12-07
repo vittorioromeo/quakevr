@@ -312,9 +312,9 @@ extern "C" int VR_AD_SpawnsOutside(const char* classname)
 // The toolgun's (box3d::spawnClass): everywhereClasses as VR_AD_SpawnsOutside, and AD's ammo and armour backpacks in
 // any map while AD's data is mounted (his decision, archive/ROUND22.md "The toolgun's spawns: loaded, placed and drawn
 // at once"); a map's own backpacks keep AD's rule (AD's maps only: ARCANE_DIMENSIONS.md 16.1). The Fire tab's AD
-// braziers, pyre and long wall torch too (his ask, archive/ROUND26.md "tgspawn": "available in any gamemode (even non-AD
-// ones)"): their models and crackle from AD's mounted folder (skipOutside lets its progs/ and sound/ through), AD's
-// reduced world first (VR_AD_SpawnOutsideNow).
+// braziers, pyre and long wall torch too (his ask, archive/ROUND26.md "tgspawn": "available in any gamemode (even
+// non-AD ones)"): their models and crackle from AD's mounted folder (skipOutside lets its progs/ and sound/ through),
+// AD's reduced world first (VR_AD_SpawnOutsideNow).
 constexpr const char* toolgunAnywhereClasses[] =
     {"item_backpack",
      "item_backpack_armour",

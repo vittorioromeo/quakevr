@@ -2038,9 +2038,9 @@ QVR_DEBUG_CMD void bridgeCheck_f()
                    s ? s->bridges[KneeR].folds : -1,
                    global);
         check(s && s->bridges[KneeL].folds == 1 && s->bridges[KneeL].rings == 7 && s->bridges[KneeR].folds == global, what);
-        // (the sleeve ends, archive/ROUND26.md "ogresleeves": the thigh's sleeve's start_offset up 2 moves the thigh's end ring
-        // 2, the shin's not; its end_radius 1.5 the shin's end ring 1.5x (the shin's sleeve setting none); its bulge 0
-        // 2 0 the middle ring; segments 4: five rings; the right knee as it was)
+        // (the sleeve ends, archive/ROUND26.md "ogresleeves": the thigh's sleeve's start_offset up 2 moves the thigh's
+        // end ring 2, the shin's not; its end_radius 1.5 the shin's end ring 1.5x (the shin's sleeve setting none); its
+        // bulge 0 2 0 the middle ring; segments 4: five rings; the right knee as it was)
         const auto ringMid = [](const Shell& sh, int j, int ring)
         {
             glm::vec3 m{0.f};

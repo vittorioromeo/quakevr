@@ -256,9 +256,9 @@ int studioAloneSel = -1; // (... worn alone: its subject draws that part's piece
     return part == p || part == ps;
 }
 
-// Each piece's and part's worn-mask bit: its slot's; a part with its own armour.txt part (tweakPart) the next bit past the
-// ten slots, each piece of it its own (the scrag's tail1-4 four bits, each segment breaking alone: archive/ROUND26.md,
-// "scragtail"); none left: its slot's.
+// Each piece's and part's worn-mask bit: its slot's; a part with its own armour.txt part (tweakPart) the next bit past
+// the ten slots, each piece of it its own (the scrag's tail1-4 four bits, each segment breaking alone:
+// archive/ROUND26.md, "scragtail"); none left: its slot's.
 void assignBits(BeastarmourKind& k)
 {
     int next = agarmor::NumPieces;
@@ -682,9 +682,10 @@ void fillRim(const glm::vec3& from, const glm::vec3& dir, const glm::vec3& e1, c
     }
 }
 
-// armour.txt's sleeve on a junction's ends (archive/ROUND26.md, "ogresleeves"), the rest pose: each end's ring sized round its middle
-// (start_radius: the child's, end_radius: the joined piece's), the joined end's turned round the line between them (twist),
-// each moved (start_offset, end_offset: the model's axes; the leather's end rides its piece). Nothing set: nothing touched.
+// armour.txt's sleeve on a junction's ends (archive/ROUND26.md, "ogresleeves"), the rest pose: each end's ring sized
+// round its middle (start_radius: the child's, end_radius: the joined piece's), the joined end's turned round the line
+// between them (twist), each moved (start_offset, end_offset: the model's axes; the leather's end rides its piece).
+// Nothing set: nothing touched.
 void sleeveEnds(const Override& o, const glm::vec3& dir, glm::vec3* rimA, glm::vec3& midA, glm::vec3* rimB, glm::vec3& midB)
 {
     using namespace armourdata;
@@ -1900,13 +1901,13 @@ void plateWhere(edict_t* ent, int code, int what, float* out)
 
 namespace
 {
-// vr_drawnhits_check (archive/ROUND26.md "drawnhits"): each frame a watched beast is drawn, a shot at each drawn piece's middle
-// (from outside, along the line from the body's middle through it) where the drawn picture shows that piece first on
-// the line (the drawn pieces crossed in turn: another in front is "hidden", not counted), as the server takes it: the
-// hit model's segment (the body it meets) and shotPiece (the piece it struck). Struck that piece, another, none, or
-// missed the body. A shot whose skin crossing comes before the drawn piece (shotPiece's rule with the drawn pieces: the
-// body shown over it) is not counted ("by the skin"). And how far the server's piece is from the drawn one (place
-// without the client's lerp: pieceAt's, the debris' start).
+// vr_drawnhits_check (archive/ROUND26.md "drawnhits"): each frame a watched beast is drawn, a shot at each drawn
+// piece's middle (from outside, along the line from the body's middle through it) where the drawn picture shows that
+// piece first on the line (the drawn pieces crossed in turn: another in front is "hidden", not counted), as the server
+// takes it: the hit model's segment (the body it meets) and shotPiece (the piece it struck). Struck that piece,
+// another, none, or missed the body. A shot whose skin crossing comes before the drawn piece (shotPiece's rule with the
+// drawn pieces: the body shown over it) is not counted ("by the skin"). And how far the server's piece is from the
+// drawn one (place without the client's lerp: pieceAt's, the debris' start).
 struct HitCheck
 {
     int    num{0};
@@ -2136,8 +2137,8 @@ void relinkEntity(entity_t* e, int num, int type, int pieces, int wear)
         return;
     }
     // A listen server's view: the server's body as drawn, the same entity number. A remote client (no server here, or
-    // not this entity): the client's own body as drawn (ClientBody; archive/ROUND26.md, "beastmp"), the pieces and the type the
-    // server's word (QVR_SVC_ARMOR), the kinds, rig and armour.txt this client's.
+    // not this entity): the client's own body as drawn (ClientBody; archive/ROUND26.md, "beastmp"), the pieces and the
+    // type the server's word (QVR_SVC_ARMOR), the kinds, rig and armour.txt this client's.
     if (sv.active && num < sv.qcvm.num_edicts)
     {
         const progs::ServerVm vm;

@@ -2957,10 +2957,10 @@ bool skinRingOf(const Body& b, const PieceFrame& f, const PlateGrid& g, int ring
     return true;
 }
 
-// armour.txt's sleeve ends on a joint's bridge (archive/ROUND26.md, "ogresleeves"): each end's ring (the plates' row and the
-// skin's there) moved (start_offset on its own piece's sleeve, else end_offset on the other's) and sized round its
-// middle (start_radius / end_radius alike), in the rest pose (the ring rides its bones); the lower end's ring turned
-// round its line by the joint's twist (the upper sleeve's, else the lower's). Nothing set: nothing touched.
+// armour.txt's sleeve ends on a joint's bridge (archive/ROUND26.md, "ogresleeves"): each end's ring (the plates' row
+// and the skin's there) moved (start_offset on its own piece's sleeve, else end_offset on the other's) and sized round
+// its middle (start_radius / end_radius alike), in the rest pose (the ring rides its bones); the lower end's ring
+// turned round its line by the joint's twist (the upper sleeve's, else the lower's). Nothing set: nothing touched.
 void sleeveEnds(Bridge& br, const armourdata::Override& tu, const armourdata::Override& tl)
 {
     using namespace armourdata;

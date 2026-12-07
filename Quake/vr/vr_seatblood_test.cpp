@@ -1,5 +1,5 @@
-// vr_seatblood_test.cpp -- sysseat (archive/ROUND26.md "Per-seat systems"): the blood on you for every splitscreen seat, in a
-// mock splitscreen game (the systems audit's part A top 9 / Damage 9).
+// vr_seatblood_test.cpp -- sysseat (archive/ROUND26.md "Per-seat systems"): the blood on you for every splitscreen
+// seat, in a mock splitscreen game (the systems audit's part A top 9 / Damage 9).
 //
 // vr_seat_blood_test (Misc/quakevr/seat_blood_test.sh): run right before `map e1m1` in a local coop game at skill 2
 // (maxplayers 4, -flatscreenmode, vr_bench_seed 1): the test waits for the game. Seats 2-4 join by mock pads; seats 1,

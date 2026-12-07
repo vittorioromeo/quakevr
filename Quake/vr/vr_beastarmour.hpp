@@ -114,8 +114,8 @@ struct JunctionCheck
 // A hash of kind `kind`'s junctions' leather as made (vertices, normals, weights, triangles): the tests' "as before".
 [[nodiscard]] za::U32       leatherHash(int kind);
 [[nodiscard]] JunctionCheck checkJunction(struct edict_s* ent, int slot, int pieces);
-// The tests (archive/ROUND26.md, "armourlook"): piece `slot` of kind `kind` made shaped ("<piece model>#tweak") against its own
-// .mdl, drawn as client entity `num` is: the same skins (so their normal maps, mipmaps and filtering), the same
+// The tests (archive/ROUND26.md, "armourlook"): piece `slot` of kind `kind` made shaped ("<piece model>#tweak") against
+// its own .mdl, drawn as client entity `num` is: the same skins (so their normal maps, mipmaps and filtering), the same
 // triangles, each vertex's texture place, and every value the renderer hands the shader for it (VR_AliasInstance).
 struct LookCheck
 {

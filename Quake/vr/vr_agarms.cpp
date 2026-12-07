@@ -1329,10 +1329,11 @@ struct Limits
     float retryStep{1.f}; // (... that share's change at most this frame, from each arm's last: solvePrepare)
     float retryLast[2]{0.f, 0.f};
     bool  noPrevCost{false};
-    // The global relaxation (his words 2026-11-30, dazzle item 4: "all the IK constraints and rigs should be relaxed a little
-    // bit for every armed humanoid"; archive/ROUND26.md "dazzle6"): vr_agarms_relax widens every joint's range (the shoulder's cone
-    // and twist and the clavicle's, solvePrepare; the wrist's most here), vr_agarms_soft the share of a limit's pull off
-    // the goal left out (0 as before, 1 the hand on its goal whatever its limits: only the elbow's choice keeps them).
+    // The global relaxation (his words 2026-11-30, dazzle item 4: "all the IK constraints and rigs should be relaxed a
+    // little bit for every armed humanoid"; archive/ROUND26.md "dazzle6"): vr_agarms_relax widens every joint's range
+    // (the shoulder's cone and twist and the clavicle's, solvePrepare; the wrist's most here), vr_agarms_soft the share
+    // of a limit's pull off the goal left out (0 as before, 1 the hand on its goal whatever its limits: only the
+    // elbow's choice keeps them).
     float relax{za::clamp(vr_agarms_relax.value, 1.f, 3.f)};
     float soft{za::clamp(vr_agarms_soft.value, 0.f, 1.f)};
     // The gun hand's (side 0) wrist softness while it holds its aim (Targets::aimHold: the dazzle shield; dazzle6): its

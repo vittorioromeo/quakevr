@@ -37,8 +37,8 @@ bool splineOf(const entity_s* e, const void* aliashdr, int pose1, int pose2, flo
 // R_SetupAliasFrame's, VR_AliasLerpNow): the spline through its four poses, its limbs' swing, its rebuild from its
 // skeleton (the renderer's own rows for it this frame: made here if the draw has not yet, and the draw then reuses
 // them), on the dequantised poses, in the poses' byte units (times the header's scale plus scale_origin: model units).
-// Not a hit reaction's kick (RigKick). The beasts' armour (hitmodel::drawnVertexPoints with a client lerp; archive/ROUND26.md
-// "armourrebuild"). False: not a Quake .mdl, a pose or a vertex out of range.
+// Not a hit reaction's kick (RigKick). The beasts' armour (hitmodel::drawnVertexPoints with a client lerp;
+// archive/ROUND26.md "armourrebuild"). False: not a Quake .mdl, a pose or a vertex out of range.
 bool drawnPoints(const entity_s* e, int pose1, int pose2, float blend, const int* verts, int n, glm::vec3* out);
 
 // The server's lerp of a monster (hitmodel's track: the client's lerp copied, vr_hitmodel.cpp): pose1 -> pose2 at `blend`

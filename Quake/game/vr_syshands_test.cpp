@@ -23,9 +23,9 @@ using game::Ent;
 using game::Str;
 namespace bi = game::bi;
 
-constexpr int widCount = 32;     // VR_WROW_OK: 0..31
-constexpr int widSword = 13;     // WID_SWORD (the AD melee kinds by its flags)
-constexpr int adKindMost = 13;   // (the AD melee kinds: VR_ADMELEE_* 1..11, the dagger 12, the spear 13)
+constexpr int widCount = 32; // VR_WROW_OK: 0..31
+constexpr int widSword = 13; // WID_SWORD (the AD melee kinds by its flags)
+constexpr int adKindMost = 13; // (the AD melee kinds: VR_ADMELEE_* 1..11, the dagger 12, the spear 13)
 
 void check (bool ok, const char* what)
 {

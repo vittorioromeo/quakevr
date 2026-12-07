@@ -1,6 +1,6 @@
-// vr_amb_moss.hpp -- hanging moss and roots (ambmoss, his request 2026-12-05; docs/vr-port/archive/ROUND26.md "ambmoss"):
-// strands and clumps hanging from the undersides of ledges, ceilings, arch lips and beams of rock, brick, wood and dirt
-// textures, sparse and clustered at the lips.
+// vr_amb_moss.hpp -- hanging moss and roots (ambmoss, his request 2026-12-05; docs/vr-port/archive/ROUND26.md
+// "ambmoss"): strands and clumps hanging from the undersides of ledges, ceilings, arch lips and beams of rock, brick,
+// wood and dirt textures, sparse and clustered at the lips.
 //
 // - Placement (the grass's way): at a map's start the world's faces looking down (normal.z <= -0.35) whose texture is
 //   marked (quakevr/ambient_moss.txt: name patterns, shipped with defaults; Auto: the debris's material of the name)

@@ -1,7 +1,7 @@
 // vr_agshotmeasure.cpp -- the armed humanoids' shots against their guns' drawn lines (vr_agshotmeasure.hpp): a
-// measurement only (agshotmeasure, archive/ROUND26.md). Each shot as fired and as the other vr_agrunt_shot_drawn would fire it,
-// from the same moment: the drawn turn (raw, past the 30-degree cap too), the muzzle's shift, both lines' miss of the
-// target, whether each would reach it (its box, the world between), and each line's angle off the gun as drawn.
+// measurement only (agshotmeasure, archive/ROUND26.md). Each shot as fired and as the other vr_agrunt_shot_drawn would
+// fire it, from the same moment: the drawn turn (raw, past the 30-degree cap too), the muzzle's shift, both lines' miss
+// of the target, whether each would reach it (its box, the world between), and each line's angle off the gun as drawn.
 
 #include "vr_agshotmeasure.hpp"
 

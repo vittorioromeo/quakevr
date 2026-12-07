@@ -3224,10 +3224,10 @@ void armedEliteTest_f()
                           failed + (vr_toolgun_armed_elite.value != 0.f || vr_toolgun_armed_infected.value != 0.f ? 1 : 0));
 }
 
-// vr_toolgun_armed_altammo_test (altammo, archive/ROUND26.md "altammo"): the Armed Humanoid page's Alt Ammo through the Spawn
-// action as the panel sends it (spawnAction, served: spawnAltAmmo): a grenade launcher grunt (multi grenades, Quake
-// VR's own: every game) loaded with them only with Alt Ammo on, Elite on or off; a shotgun grunt (none) never; each
-// removed after. Ends on "toolgun altammo test: N passed, M failed".
+// vr_toolgun_armed_altammo_test (altammo, archive/ROUND26.md "altammo"): the Armed Humanoid page's Alt Ammo through the
+// Spawn action as the panel sends it (spawnAction, served: spawnAltAmmo): a grenade launcher grunt (multi grenades,
+// Quake VR's own: every game) loaded with them only with Alt Ammo on, Elite on or off; a shotgun grunt (none) never;
+// each removed after. Ends on "toolgun altammo test: N passed, M failed".
 void armedAltAmmoTest_f()
 {
     TOOLACT_HOST_ONLY("a console test command: the host's own spawns");

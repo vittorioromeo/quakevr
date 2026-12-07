@@ -61,16 +61,16 @@ namespace
 {
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The dazzle shield's weapons out of its drawn head, on each client (archive/ROUND26.md "dazzle5"; vr_agrunt_dazzle_clear). The
-// server's agShieldClear only guesses where a weapon is drawn (its line from the targets, before the client's reach
-// clamp and grip offsets): two-weapon shields and the wide melee weapons still came 1-10 units into the head. Here,
-// after the arms are solved: each held weapon's drawn surface (its model's triangles, sampled every clearSpacing)
-// against the drawn head (its middle, a sphere clearHeadShare of the shielding arm's drawn length: the Dazzle Studio
-// sweep's), less what its hand holds round its grip. A weapon in it: the least turn of its hand at the wrist that
-// clears it (the shielding hand's alone: its forearm stays; the gun hand's up to clearWristMost, then its forearm slid
-// away), eased in over a few frames, laid on the hand's target before the next solve. Measured on the weapon as it is
-// drawn less the correction (the same whatever the correction is), so the correction settles, and lets go when the
-// shield drops (the server's off-hand block's 64: ArmPoseMsg::shield).
+// The dazzle shield's weapons out of its drawn head, on each client (archive/ROUND26.md "dazzle5";
+// vr_agrunt_dazzle_clear). The server's agShieldClear only guesses where a weapon is drawn (its line from the targets,
+// before the client's reach clamp and grip offsets): two-weapon shields and the wide melee weapons still came 1-10
+// units into the head. Here, after the arms are solved: each held weapon's drawn surface (its model's triangles,
+// sampled every clearSpacing) against the drawn head (its middle, a sphere clearHeadShare of the shielding arm's drawn
+// length: the Dazzle Studio sweep's), less what its hand holds round its grip. A weapon in it: the least turn of its
+// hand at the wrist that clears it (the shielding hand's alone: its forearm stays; the gun hand's up to clearWristMost,
+// then its forearm slid away), eased in over a few frames, laid on the hand's target before the next solve. Measured on
+// the weapon as it is drawn less the correction (the same whatever the correction is), so the correction settles, and
+// lets go when the shield drops (the server's off-hand block's 64: ArmPoseMsg::shield).
 constexpr float clearHeadShare = 0.18f; // the head's radius: the shielding arm's drawn length (shoulder, elbow, grip) times this
 constexpr float clearHandShare = 0.12f; // the weapon's length its hand holds either side of its grip (left out), as share
 constexpr float clearMargin    = 0.03f; // kept this much further (share of the arm: the grunt's 0.6 units)
