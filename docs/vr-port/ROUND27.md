@@ -270,6 +270,32 @@ deg) the guns hung straight down beside the shins.
 - Files: Quake/vr/vr_avatar.hpp/.cpp (ThighMotion::fromStanding), vr_body.cpp/.hpp (onTheThigh, flatHolsterOnThigh,
   Carrier::crouched, drawnHolsterRide), vr_view.cpp, vr_tunables.inc/_rows.inc, Misc/quakevr/flatholsterbob_test.sh.
 
+## soundpass2: his redos of the first sound pass: flashlight button, clamp attach, magazine insert, deeper steps (branch agent/soundpass2, 2026-12-07)
+
+His choices on qvr-kit review/soundpass (the "new" ones untouched). Before/after with the variants, levels and Export:
+qvr-kit review/soundpass2/index.html (made by scratch/sp2_review.py in the worktree).
+- **flashlight_on/off:** a recorded push-button, cut by make_foley_sounds.py (no longer make_flashlight.py; its genguard entries
+  dropped, `click()` stays for gadget/revspin/worldui): Kenney *Interface Sounds* `switch_002` (CC0, the pack already in the
+  kit beside make_disarm_sounds.py's sting), press and release 0.108 s apart, the on a semitone up, the off a semitone down,
+  at the old files' A-weighted levels (-20.0 / -18.3). The page has `switch_001` (brighter, ~4.4 kHz) as "alt".
+- **flashlight_attach:** flashlight_detach.wav backwards, from where its tail is 50 dB down to its latch's onset (ending on
+  the latch), the long fade first; at the old attach's level (-21.5 dB A). 0.28 s. Made from the shipped detach file
+  (`attach_from_detach()`), so a rerun of the detach's cut remakes it.
+- **reload_mag_in:** the Freesound 171209 cut with the old synthesised insert's body under it (`synth_mag_in()`, the old
+  make_sounds.py function restored there, byte-identical to the old file): its slide left out, from its catch on, low-passed
+  at 1.8 kHz (two poles), lined up on the recording's catch and as loud as its peak (BLEND_BODY 1.0). Loudest 100 ms
+  A-weighted: recording -18.6, new -14.2, old synth -10.0 dB; its peak still at 0.056 s (make_nailpistol_sounds.py's rack
+  timing). The recording's cut is kept at Misc/quakevr/foley/reload_mag_in_recorded.wav (the shipped file's bytes; the
+  CUTS row now writes there), so the blend reruns without the Freesound source. Page: "lighter" (BLEND_BODY 0.6, -15.9).
+- **squish_s1..4, step_bare1..5, step_metal1..5:** 2.5 semitones down in all (1.5 more; `make_sounds.DEEPER_SEMITONES`,
+  `deeper()` the factor for `lowered()`). Page: -1 (2 in all) and -2 (3 in all).
+- **Proof:** make_sounds, make_footstep_sounds, make_flashlight (+ gadget, revspin, worldui) rerun on the clean tree first
+  (no change: reproducible), then after: exactly the 18 chosen wavs changed, every other output byte-identical.
+  make_foley_sounds.py got `--only` (the other cuts' decoded sources are not on this machine: shell tinks, reload_empty/full,
+  detach not rerun; their rows untouched). sounds_ours_check 313 wavs, 0 problems; in game (-Sound, volume 0, e1m1, `play`
+  each): 0 load errors, a bogus name reported. SOUNDS_OURS.md and CREDITS.md rows updated.
+- **Open:** picked by measurement, not by ear: his picks on the page (alt button, lighter magazine, -1/-2) are each a one-line
+  change (CUTS take, BLEND_BODY, DEEPER_SEMITONES).
 ## fishogre: AD's fishing ogre sits on its ledge again, not in the air in front of it (branch agent/fishogre, 2026-12-07)
 
 - **The report:** the fishing ogre in AD floated in the air off its rock, by the water (ad_swampy has three; ad_akalakha
