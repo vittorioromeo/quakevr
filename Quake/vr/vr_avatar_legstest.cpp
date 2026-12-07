@@ -21,6 +21,7 @@
 // `legshot` line each), for Misc/quakevr/legs_shots.py. Verdict legs.
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
+#include "vr_trace.hpp"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
@@ -1342,6 +1343,458 @@ void ikTest_f()
     ikTestStage(1);
 }
 
+// (terrainik) Automated verification on vrragtriggers: UP 30-deg slope, DOWN 30-deg slope, UP stairs (tread 24),
+// DOWN stairs (tread 24), JUMP + LAND with full horizontal momentum, and STAND STILL on 30-deg slope.
+// Optional `shots` argument captures side-view frames via vr_body_legs_cam for filmstrip visual verification.
+struct TerrainStageAcc
+{
+    int       n{0};
+    int       clOnGround{0};
+    int       ikGrounded{0};
+    int       gaitActive{0};
+    int       landings{0};
+    float     airMax{0.f};
+    float     kneeLo{999.f};
+    float     kneeHi{0.f};
+    float     kneeJumpHi{0.f};
+    float     hingeLo{1.f};
+    float     ankleStepHi{0.f};
+    float     ankleZJumpHi{0.f};
+    float     floatMax{-999.f};
+    float     floatSum{0.f};
+    int       floatSamples{0};
+    bool      wasPlanted[2]{true, true};
+    bool      havePrev[2]{false, false};
+    float     prevKnee[2]{0.f, 0.f};
+    float     prevAnkleZ[2]{0.f, 0.f};
+    glm::vec3 prevRel[2]{};
+};
+
+struct TerrainIkTest
+{
+    int             stage{0}; // 0 off, 1 up slope, 2 down slope, 3 up stairs, 4 down stairs, 5 jump+land, 6 stand slope
+    int             frames{0};
+    bool            shots{false};
+    int             shotCount{0};
+    bool            jumpLaunched{false};
+    bool            jumpLanded{false};
+    int             postLandFrames{0};
+    float           airKneeHi{0.f};
+    float           landKneeJumpHi{0.f};
+    float           landAnkleStepHi{0.f};
+    float           landHingeLo{1.f};
+    TerrainStageAcc acc[7]{};
+    testkit::Tally  tally{};
+};
+TerrainIkTest tit; // seat-shared: test harness, one at a time
+
+[[nodiscard]] float traceTerrainZ(const glm::vec2& xy, float topZ, float botZ, float fallbackZ)
+{
+    const trace_t tr = worldtrace::world({xy.x, xy.y, topZ}, {xy.x, xy.y, botZ}, true);
+    if (!tr.startsolid && !tr.allsolid && tr.fraction < 1.f)
+    {
+        return tr.endpos[2];
+    }
+    return fallbackZ;
+}
+
+void terrainIkStage(int st)
+{
+    tit.stage       = st;
+    tit.frames      = 0;
+    const char* cam = tit.shots ? (st == 2 || st == 4 ? "vr_body_legs_cam 3" : "vr_body_legs_cam 1") : "vr_flat_tp 1";
+    if (st == 1)
+    {
+        // UP 30-deg slope: X=1044, Y=120..440, Z=0..185 (facing north, yaw 90)
+        Cbuf_InsertText(
+            va("-forward\n-back\n-jump\n-flatcrouch\n%s\ncl_alwaysrun 1\nsetpos 1044 60 28 0 90 0\nnoclip\n+forward\n",
+               cam));
+    }
+    else if (st == 2)
+    {
+        // DOWN 30-deg slope: from top platform Y=490 south to Y=120 (facing south, yaw -90)
+        Cbuf_InsertText(
+            va("-forward\n-back\n-jump\n-flatcrouch\n%s\ncl_alwaysrun 1\nsetpos 1044 490 212 0 -90 0\nnoclip\n+forward\n",
+               cam));
+    }
+    else if (st == 3)
+    {
+        // UP wide stairs (tread 24): Y=784, X=-1008..-1152, Z=0..112 (facing west, yaw 180)
+        Cbuf_InsertText(
+            va("-forward\n-back\n-jump\n-flatcrouch\n%s\ncl_alwaysrun 1\nsetpos -940 784 28 0 180 0\nnoclip\n+forward\n",
+               cam));
+    }
+    else if (st == 4)
+    {
+        // DOWN wide stairs (tread 24): from top platform X=-1220 east to X=-1008 (facing east, yaw 0)
+        Cbuf_InsertText(
+            va("-forward\n-back\n-jump\n-flatcrouch\n%s\ncl_alwaysrun 1\nsetpos -1220 784 140 0 0 0\nnoclip\n+forward\n",
+               cam));
+    }
+    else if (st == 5)
+    {
+        // JUMP + LAND with full horizontal momentum on flat arena
+        tit.jumpLaunched    = false;
+        tit.jumpLanded      = false;
+        tit.postLandFrames  = 0;
+        tit.airKneeHi       = 0.f;
+        tit.landKneeJumpHi  = 0.f;
+        tit.landAnkleStepHi = 0.f;
+        tit.landHingeLo     = 1.f;
+        Cbuf_InsertText(
+            va("-forward\n-back\n-jump\n-flatcrouch\n%s\ncl_alwaysrun 1\nsetpos -260 -420 28 0 0 0\nnoclip\n+forward\n",
+               cam));
+    }
+    else if (st == 6)
+    {
+        // STAND STILL on 30-deg slope
+        Cbuf_InsertText(
+            va("-forward\n-back\n-jump\n-flatcrouch\n%s\ncl_alwaysrun 0\nsetpos 1044 280 120 0 90 0\nnoclip\n", cam));
+    }
+    else
+    {
+        Cbuf_InsertText("-forward\n-back\n-jump\n-flatcrouch\nvr_body_legs_cam 0\n");
+    }
+}
+
+void terrainIkSample(const Body& b, TerrainStageAcc& a, bool recordFloat)
+{
+    a.n++;
+    if (cl.onground)
+    {
+        a.clOnGround++;
+    }
+    if (gait.air < 0.05f)
+    {
+        a.ikGrounded++;
+    }
+    if (gait.legs > 0.f)
+    {
+        a.gaitActive++;
+    }
+    a.airMax = za::max(a.airMax, gait.air);
+
+    const float     ankleH = bind().pos[FootL].z * b.m2w;
+    const glm::vec3 pelv   = b.bones[Pelvis].pos;
+    const glm::vec3 legFwd = b.fwd;
+    for (int side = 0; side < 2; side++)
+    {
+        const int       thigh = side == 0 ? ThighL : ThighR;
+        const glm::vec3 hip   = b.bones[thigh].pos;
+        const glm::vec3 knee  = b.bones[thigh + 1].pos;
+        const glm::vec3 ankle = b.bones[thigh + 2].pos;
+        const glm::vec3 u     = safeNormalize(knee - hip, -UP);
+        const glm::vec3 v     = safeNormalize(ankle - knee, -UP);
+        const float     bend  = glm::degrees(za::acos(za::clamp(glm::dot(u, v), -1.f, 1.f)));
+        a.kneeLo              = za::min(a.kneeLo, bend);
+        a.kneeHi              = za::max(a.kneeHi, bend);
+        if (bend > 5.f)
+        {
+            const glm::vec3 axis = safeNormalize(ankle - hip, -UP);
+            const glm::vec3 off  = safeNormalize((knee - hip) - axis * glm::dot(knee - hip, axis), legFwd);
+            a.hingeLo            = za::min(a.hingeLo, glm::dot(off, legFwd));
+        }
+        const glm::vec3 rel = (ankle - pelv) / za::max(b.m2w, 1e-3f);
+        if (a.havePrev[side])
+        {
+            a.kneeJumpHi   = za::max(a.kneeJumpHi, za::abs(bend - a.prevKnee[side]));
+            a.ankleStepHi  = za::max(a.ankleStepHi, glm::distance(rel, a.prevRel[side]));
+            a.ankleZJumpHi = za::max(a.ankleZJumpHi, za::abs(ankle.z - a.prevAnkleZ[side]) / za::max(b.m2w, 1e-3f));
+        }
+        a.prevKnee[side]   = bend;
+        a.prevRel[side]    = rel;
+        a.prevAnkleZ[side] = ankle.z;
+        a.havePrev[side]   = true;
+
+        const bool planted = gait.legs > 0.f ? gait.feet[side].planted : true;
+        if (planted && !a.wasPlanted[side])
+        {
+            a.landings++;
+        }
+        a.wasPlanted[side] = planted;
+
+        if (recordFloat && planted)
+        {
+            const float gz  = traceTerrainZ({ankle.x, ankle.y}, hip.z, ankle.z - 48.f, ankle.z - ankleH);
+            const float flt = (ankle.z - ankleH) - gz;
+            a.floatMax      = za::max(a.floatMax, flt);
+            a.floatSum += za::abs(flt);
+            a.floatSamples++;
+        }
+    }
+}
+
+void terrainIkTestFrame(const Body& b, const hands::State& s)
+{
+    if (tit.stage == 0)
+    {
+        return;
+    }
+    tit.frames++;
+    const glm::vec3 pos = s.playerOrigin;
+
+    if (tit.stage == 1)
+    {
+        // UP 30-deg slope (Y in [165, 415])
+        if (pos.y >= 165.f && pos.y <= 415.f)
+        {
+            terrainIkSample(b, tit.acc[1], true);
+            if (tit.shots && (tit.acc[1].n == 6 || tit.acc[1].n == 16 || tit.acc[1].n == 26 || tit.acc[1].n == 36))
+            {
+                Con_Printf("terrainshot up_slope %d\n", ++tit.shotCount);
+                Cbuf_InsertText("screenshot\n");
+            }
+        }
+        if (pos.y > 425.f || tit.frames > 240)
+        {
+            terrainIkStage(2);
+        }
+    }
+    else if (tit.stage == 2)
+    {
+        // DOWN 30-deg slope (Y in [165, 415])
+        if (pos.y >= 165.f && pos.y <= 415.f)
+        {
+            terrainIkSample(b, tit.acc[2], true);
+            if (tit.shots && (tit.acc[2].n == 6 || tit.acc[2].n == 16 || tit.acc[2].n == 26 || tit.acc[2].n == 36))
+            {
+                Con_Printf("terrainshot down_slope %d\n", ++tit.shotCount);
+                Cbuf_InsertText("screenshot\n");
+            }
+        }
+        if (pos.y < 140.f || tit.frames > 240)
+        {
+            terrainIkStage(3);
+        }
+    }
+    else if (tit.stage == 3)
+    {
+        // UP stairs tread 24 (X in [-1145, -1010])
+        if (pos.x <= -1010.f && pos.x >= -1145.f)
+        {
+            terrainIkSample(b, tit.acc[3], true);
+            if (tit.shots && (tit.acc[3].n == 4 || tit.acc[3].n == 12 || tit.acc[3].n == 20 || tit.acc[3].n == 28))
+            {
+                Con_Printf("terrainshot up_stairs %d\n", ++tit.shotCount);
+                Cbuf_InsertText("screenshot\n");
+            }
+        }
+        if (pos.x < -1160.f || tit.frames > 240)
+        {
+            terrainIkStage(4);
+        }
+    }
+    else if (tit.stage == 4)
+    {
+        // DOWN stairs tread 24 (X in [-1145, -1010])
+        if (pos.x <= -1010.f && pos.x >= -1145.f)
+        {
+            terrainIkSample(b, tit.acc[4], true);
+            if (tit.shots && (tit.acc[4].n == 4 || tit.acc[4].n == 12 || tit.acc[4].n == 20 || tit.acc[4].n == 28))
+            {
+                Con_Printf("terrainshot down_stairs %d\n", ++tit.shotCount);
+                Cbuf_InsertText("screenshot\n");
+            }
+        }
+        if (pos.x > -995.f || tit.frames > 240)
+        {
+            terrainIkStage(5);
+        }
+    }
+    else if (tit.stage == 5)
+    {
+        // JUMP + LAND with full horizontal momentum
+        if (tit.frames == 28)
+        {
+            Cbuf_InsertText("+jump\n");
+        }
+        if (tit.frames == 34)
+        {
+            Cbuf_InsertText("-jump\n");
+        }
+        if (tit.frames > 28 && !cl.onground && !tit.jumpLaunched)
+        {
+            tit.jumpLaunched = true;
+        }
+        if (tit.jumpLaunched && !tit.jumpLanded)
+        {
+            terrainIkSample(b, tit.acc[5], false);
+            tit.airKneeHi = za::max(tit.airKneeHi, tit.acc[5].kneeHi);
+            if (tit.shots && (tit.acc[5].n == 8 || tit.acc[5].n == 22))
+            {
+                Con_Printf("terrainshot jump_air %d\n", ++tit.shotCount);
+                Cbuf_InsertText("screenshot\n");
+            }
+            if (cl.onground && tit.acc[5].n > 10)
+            {
+                tit.jumpLanded = true;
+            }
+        }
+        else if (tit.jumpLanded)
+        {
+            tit.postLandFrames++;
+            TerrainStageAcc& a        = tit.acc[5];
+            const float      prevJump = a.kneeJumpHi;
+            const float      prevStep = a.ankleStepHi;
+            a.kneeJumpHi              = 0.f;
+            a.ankleStepHi             = 0.f;
+            terrainIkSample(b, a, true);
+            tit.landKneeJumpHi  = za::max(tit.landKneeJumpHi, a.kneeJumpHi);
+            tit.landAnkleStepHi = za::max(tit.landAnkleStepHi, a.ankleStepHi);
+            tit.landHingeLo     = za::min(tit.landHingeLo, a.hingeLo);
+            a.kneeJumpHi        = za::max(prevJump, a.kneeJumpHi);
+            a.ankleStepHi       = za::max(prevStep, a.ankleStepHi);
+            if (tit.shots && (tit.postLandFrames == 2 || tit.postLandFrames == 12))
+            {
+                Con_Printf("terrainshot jump_land %d\n", ++tit.shotCount);
+                Cbuf_InsertText("screenshot\n");
+            }
+        }
+        if (tit.postLandFrames >= 40 || tit.frames > 220)
+        {
+            terrainIkStage(6);
+        }
+    }
+    else if (tit.stage == 6)
+    {
+        // STAND STILL on 30-deg slope
+        if (tit.frames > 30)
+        {
+            terrainIkSample(b, tit.acc[6], true);
+        }
+        if (tit.frames >= 55)
+        {
+            const char* names[7] = {"", "up_slope", "down_slope", "up_stairs", "down_stairs", "jump_land", "stand_slope"};
+            for (int i = 1; i <= 6; i++)
+            {
+                const TerrainStageAcc& a       = tit.acc[i];
+                const float            clPct   = a.n ? 100.f * a.clOnGround / a.n : 0.f;
+                const float            ikPct   = a.n ? 100.f * a.ikGrounded / a.n : 0.f;
+                const float            gaitPct = a.n ? 100.f * a.gaitActive / a.n : 0.f;
+                const float            fltMean = a.floatSamples ? a.floatSum / a.floatSamples : 0.f;
+                Con_Printf(
+                    "terrainik %s: n=%d clGnd=%.0f%% ikGnd=%.0f%% gait=%.0f%% airMax=%.2f land=%d "
+                    "knee=%.1f..%.1f kJump=%.1f hinge=%.2f fltMax=%.2f fltMean=%.2f aStep=%.3f\n",
+                    names[i],
+                    a.n,
+                    clPct,
+                    ikPct,
+                    gaitPct,
+                    a.airMax,
+                    a.landings,
+                    a.kneeLo,
+                    a.kneeHi,
+                    a.kneeJumpHi,
+                    a.hingeLo,
+                    a.floatSamples ? a.floatMax : 0.f,
+                    fltMean,
+                    a.ankleStepHi);
+            }
+            Con_Printf("terrainik jump_detail: airKneeHi=%.1f landKneeJump=%.1f landAnkleStep=%.3f landHinge=%.2f\n",
+                       tit.airKneeHi,
+                       tit.landKneeJumpHi,
+                       tit.landAnkleStepHi,
+                       tit.landHingeLo);
+
+            auto check = [&](bool ok, const char* fmt, ...)
+            {
+                char    line[256];
+                va_list ap;
+                va_start(ap, fmt);
+                q_vsnprintf(line, sizeof(line), fmt, ap);
+                va_end(ap);
+                tit.tally.check(ok, "terrainik", line);
+            };
+            // UP 30-deg slope
+            {
+                const TerrainStageAcc& a = tit.acc[1];
+                check(a.n >= 20, "up_slope sampled (%d frames; >= 20)", a.n);
+                check(a.airMax < 0.05f, "up_slope ikGrounded no air flicker (airMax %.2f; < 0.05)", a.airMax);
+                check(a.n > 0 && a.gaitActive == a.n, "up_slope legs actively cycling (%d/%d)", a.gaitActive, a.n);
+                check(a.kneeHi >= 30.f && a.hingeLo >= 0.f,
+                      "up_slope natural bent knees (kneeHi %.1f >= 30, hinge %.2f >= 0)",
+                      a.kneeHi,
+                      a.hingeLo);
+                const float fltMean = a.floatSamples ? a.floatSum / a.floatSamples : 99.f;
+                check(fltMean <= 3.0f, "up_slope planted feet on slope (mean |float| %.2f u; <= 3.0)", fltMean);
+            }
+            // DOWN 30-deg slope
+            {
+                const TerrainStageAcc& a = tit.acc[2];
+                check(a.n >= 20, "down_slope sampled (%d frames; >= 20)", a.n);
+                check(a.airMax < 0.05f, "down_slope ikGrounded no air flicker (airMax %.2f; < 0.05)", a.airMax);
+                check(a.n > 0 && a.gaitActive == a.n, "down_slope legs actively cycling (%d/%d)", a.gaitActive, a.n);
+                check(a.kneeJumpHi < 22.f && a.hingeLo >= 0.f,
+                      "down_slope smooth knees no jitter (kJump %.1f < 22, hinge %.2f >= 0)",
+                      a.kneeJumpHi,
+                      a.hingeLo);
+                const float fltMean = a.floatSamples ? a.floatSum / a.floatSamples : 99.f;
+                check(fltMean <= 3.0f, "down_slope planted feet on slope (mean |float| %.2f u; <= 3.0)", fltMean);
+            }
+            // UP stairs
+            {
+                const TerrainStageAcc& a = tit.acc[3];
+                check(a.n >= 15, "up_stairs sampled (%d frames; >= 15)", a.n);
+                check(a.airMax < 0.05f, "up_stairs no air flicker (airMax %.2f; < 0.05)", a.airMax);
+                check(a.kneeHi >= 35.f && a.kneeJumpHi < 24.f && a.hingeLo >= 0.f,
+                      "up_stairs smooth bent knees (kneeHi %.1f >= 35, kJump %.1f < 24, hinge %.2f >= 0)",
+                      a.kneeHi,
+                      a.kneeJumpHi,
+                      a.hingeLo);
+            }
+            // DOWN stairs
+            {
+                const TerrainStageAcc& a = tit.acc[4];
+                check(a.n >= 15, "down_stairs sampled (%d frames; >= 15)", a.n);
+                check(a.airMax < 0.05f, "down_stairs no air flicker (airMax %.2f; < 0.05)", a.airMax);
+                check(a.kneeHi >= 25.f && a.kneeJumpHi < 24.f && a.hingeLo >= 0.f,
+                      "down_stairs smooth knees (kneeHi %.1f >= 25, kJump %.1f < 24, hinge %.2f >= 0)",
+                      a.kneeHi,
+                      a.kneeJumpHi,
+                      a.hingeLo);
+            }
+            // JUMP + LAND with momentum
+            {
+                check(tit.jumpLaunched && tit.jumpLanded,
+                      "jump_land completed jump & landing (launched=%d landed=%d)",
+                      tit.jumpLaunched ? 1 : 0,
+                      tit.jumpLanded ? 1 : 0);
+                check(tit.landKneeJumpHi < 22.f && tit.landHingeLo >= 0.f,
+                      "jump_land no erratic knee kick (landKneeJump %.1f < 22, hinge %.2f >= 0)",
+                      tit.landKneeJumpHi,
+                      tit.landHingeLo);
+                check(tit.landAnkleStepHi < 0.16f,
+                      "jump_land smooth ankle handoff (landAnkleStep %.3f m; < 0.16)",
+                      tit.landAnkleStepHi);
+            }
+            // STAND STILL on 30-deg slope
+            {
+                const TerrainStageAcc& a       = tit.acc[6];
+                const float            fltMean = a.floatSamples ? a.floatSum / a.floatSamples : 99.f;
+                check(fltMean <= 2.5f && a.floatMax <= 3.5f,
+                      "stand_slope feet grounded on slope (mean %.2f <= 2.5, max %.2f <= 3.5)",
+                      fltMean,
+                      a.floatMax);
+            }
+            tit.tally.verdict("terrainik");
+            terrainIkStage(0);
+        }
+    }
+}
+
+void terrainIkTest_f()
+{
+    tit = TerrainIkTest{};
+    for (int i = 1; i < Cmd_Argc(); i++)
+    {
+        if (!q_strcasecmp(Cmd_Argv(i), "shots"))
+        {
+            tit.shots = true;
+        }
+    }
+    terrainIkStage(1);
+}
+
 } // namespace
 
 void legsTestFrame(const Body& b, const hands::State& s)
@@ -1350,6 +1803,7 @@ void legsTestFrame(const Body& b, const hands::State& s)
     {
         frame(b);
         ikTestFrame(b, s);
+        terrainIkTestFrame(b, s);
         legsCam.pelvis = b.bones[Pelvis].pos;
         legsCam.fwd    = b.fwd;
         legsCam.floor  = b.footFloorZ;
@@ -1361,6 +1815,7 @@ void initLegsTest()
 {
     Cmd_AddCommand("vr_legs_test", test_f);
     Cmd_AddCommand("vr_avatarik_test", ikTest_f);
+    Cmd_AddCommand("vr_terrainik_test", terrainIkTest_f);
 }
 
 } // namespace qvr::avatar::detail
