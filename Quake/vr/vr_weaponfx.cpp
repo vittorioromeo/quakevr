@@ -60,6 +60,7 @@
 #include "vr_particles.hpp"
 #include "vr_profile.hpp"
 #include "vr_render.hpp"
+#include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_weapons.hpp"
 #include "vr_twohand.hpp"
@@ -559,6 +560,11 @@ void monsterSmoke(int ent)
     {
         return;
     }
+    if (worldtrace::isLiquid(worldtrace::liquidContents(muzzle, true)))
+    {
+        (void)particles::muzzleBubbles(muzzle, dir, 6, 80.f, 0.45f);
+        return;
+    }
     if (!particles::spawn(muzzle, glm::vec3{0.f}, particles::Preset::GunSmoke, 1))
     {
         vec3_t org{muzzle.x, muzzle.y, muzzle.z}, still{0.f, 0.f, 0.f};
@@ -764,6 +770,39 @@ void weaponfxTest_f()
     Con_Printf("vr_weaponfx_test: hand %d slot %d, %d tracers\n", hand, weapons::heldSlot(hand), count);
 }
 
+struct LastPelletBurst
+{
+    int    ent{-1};
+    int    hand{-1};
+    double time{-1.0};
+    int    count{0};
+};
+LastPelletBurst lastPelletBurst; // seat-shared: tracers are shared across seats (parseTracer skips CL_SeatFxRepeat)
+
+[[nodiscard]] bool isMultiPelletShot(int ent, int hand, bool own)
+{
+    if (own)
+    {
+        const int wid = gunfx::weaponIdOf(weapons::heldModel(hand));
+        if (wid == WID_SHOTGUN || wid == WID_SUPER_SHOTGUN || wid == WID_ADDEFENDER)
+        {
+            return true;
+        }
+    }
+    if (lastPelletBurst.ent == ent && lastPelletBurst.hand == hand && za::fabs(cl.time - lastPelletBurst.time) < 0.002)
+    {
+        lastPelletBurst.count++;
+    }
+    else
+    {
+        lastPelletBurst.ent   = ent;
+        lastPelletBurst.hand  = hand;
+        lastPelletBurst.time  = cl.time;
+        lastPelletBurst.count = 1;
+    }
+    return lastPelletBurst.count >= 2;
+}
+
 } // namespace
 
 void parseFired()
@@ -825,8 +864,17 @@ void parseTracer()
     (void)ambwebs::shotLine(from, to);
     (void)ambmoss::shotLine(from, to);
     (void)grass::cut::shotLine(from, to);
-    const int slot   = own ? weapons::heldSlot(hand) : -1;
-    bool      tracer = tracersOn(slot) && !(hand > 1 && !vr_tracers_enemies.value);
+    const int slot = own ? weapons::heldSlot(hand) : -1;
+    // A grunt's from its gun's muzzle (the game's from its middle).
+    glm::vec3 muzzle, dir;
+    float     gunLength;
+    if (hand > 1 && ent > 0 && ent < cl.num_entities && monsterMuzzle(cl_entities[ent], muzzle, dir, gunLength))
+    {
+        from = muzzle;
+    }
+    // Underwater cavitation bubble trail along any submerged portion of the shot (player & enemy, tracer or not).
+    (void)particles::hitscanBubbleTrail(from, to, isMultiPelletShot(ent, hand, own));
+    bool tracer = tracersOn(slot) && !(hand > 1 && !vr_tracers_enemies.value);
     if (tracer)
     {
         const float chance = vr_tracer_chance.value *
@@ -837,13 +885,6 @@ void parseTracer()
     if (!tracer && !trail)
     {
         return;
-    }
-    // A grunt's from its gun's muzzle (the game's from its middle).
-    glm::vec3 muzzle, dir;
-    float     gunLength;
-    if (hand > 1 && ent > 0 && ent < cl.num_entities && monsterMuzzle(cl_entities[ent], muzzle, dir, gunLength))
-    {
-        from = muzzle;
     }
     if (trail)
     {
@@ -1054,14 +1095,29 @@ void adGunBurst(const view::ViewEntity& w, int slot, const adguns::FireFeel& fee
             particles::hotTrail(at, dir * s + jitter(s * spread), c, 1.f, 0.25f + 0.25f * vrand::lcg01(seed), true);
         }
     };
+    const bool muzzleUnder = worldtrace::isLiquid(worldtrace::liquidContents(muzzle, true));
     switch (feel.burst)
     {
         case adguns::FireFeel::Rocket:
-            (void)particles::spawn(muzzle, fwd * 0.5f, particles::Preset::GunSmoke, 5);
+            if (muzzleUnder)
+            {
+                (void)particles::muzzleBubbles(muzzle, fwd, 10, 110.f, 0.45f);
+            }
+            else
+            {
+                (void)particles::spawn(muzzle, fwd * 0.5f, particles::Preset::GunSmoke, 5);
+            }
             sparks(muzzle, fwd, 10, 180.f, 0.35f, feel.colour);
             break;
         case adguns::FireFeel::Grenade:
-            (void)particles::spawn(muzzle, fwd * 0.4f, particles::Preset::GunSmoke, 4);
+            if (muzzleUnder)
+            {
+                (void)particles::muzzleBubbles(muzzle, fwd, 8, 100.f, 0.45f);
+            }
+            else
+            {
+                (void)particles::spawn(muzzle, fwd * 0.4f, particles::Preset::GunSmoke, 4);
+            }
             sparks(muzzle, fwd, 5, 120.f, 0.4f, feel.colour);
             break;
         case adguns::FireFeel::Shotgun:
@@ -1078,8 +1134,15 @@ void adGunBurst(const view::ViewEntity& w, int slot, const adguns::FireFeel& fee
     {
         const glm::vec3 at = view::modelPoint(w, feel.exhaust);
         const glm::vec3 back = glm::normalize(view::modelPoint(w, feel.exhaust + feel.exhaustDir) - at + glm::vec3{1e-6f});
-        (void)particles::spawn(at, back * 0.8f, particles::Preset::AdFlame, 2);
-        (void)particles::spawn(at, back * 0.6f, particles::Preset::GunSmoke, 6);
+        if (worldtrace::isLiquid(worldtrace::liquidContents(at, true)))
+        {
+            (void)particles::muzzleBubbles(at, back, 10, 100.f, 0.5f);
+        }
+        else
+        {
+            (void)particles::spawn(at, back * 0.8f, particles::Preset::AdFlame, 2);
+            (void)particles::spawn(at, back * 0.6f, particles::Preset::GunSmoke, 6);
+        }
         sparks(at, back, 8, 150.f, 0.45f, feel.colour);
         for (int i = 0; i < 4; i++)
         {
