@@ -30,7 +30,7 @@
 // Your weapons are never smoothed (their flashes, mounts and shells follow Quake's blend: vr_anchor.cpp), nor skeletal
 // models (IQM, a ragdoll's skinned model). What the game tests against a model's shape (vr_hitmodel.cpp, vr_modelcollide.cpp)
 // keeps Quake's blend: the drawn shape between frames is a few units off it at most mid-swing (vr_anim_smooth_check).
-// What is drawn on the body (the beasts' armour) reads the drawn shape itself: drawnPoints, the same memo and rows as the draw (ROUND26.md "armourrebuild").
+// What is drawn on the body (the beasts' armour) reads the drawn shape itself: drawnPoints, the same memo and rows as the draw (archive/ROUND26.md "armourrebuild").
 
 #include "q_types.h"
 #include "vr_animsmooth_internal.hpp"

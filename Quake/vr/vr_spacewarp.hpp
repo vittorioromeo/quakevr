@@ -1,6 +1,6 @@
 #pragma once
 
-// Application SpaceWarp (the Quest's XR_FB_space_warp; vr_xr_spacewarp, docs/vr-port/ROUND26.md "spacewarp"): each eye's
+// Application SpaceWarp (the Quest's XR_FB_space_warp; vr_xr_spacewarp, docs/vr-port/archive/ROUND26.md "spacewarp"): each eye's
 // motion vectors and depth go to the runtime with its colour, and the runtime draws a made-up frame between two of the
 // game's from them, so the game runs at half the display's rate (the runtime halves it once the frames carry them).
 //

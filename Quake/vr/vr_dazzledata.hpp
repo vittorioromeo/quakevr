@@ -3,7 +3,7 @@
 // vr_dazzledata.hpp -- the flashlight dazzle's shield pose tweaked per armed humanoid kind and weapon class (his words
 // 2026-11-28, item 14): changes laid on the base pose (QC vr_armedgrunt_dazzle.qc VR_AGP_Shield) for the shielding hand,
 // its elbow and forearm, and the gun hand. They are the Rig Studio's Dazzle Shield keys (agpose::Dazzle: Rig Studio > Pose
-// Studio Data, pose "Dazzle Shield"; ROUND26.md "dazzlerig"), read by QC through dazzletweak (the server's pose: every
+// Studio Data, pose "Dazzle Shield"; archive/ROUND26.md "dazzlerig"), read by QC through dazzletweak (the server's pose: every
 // client draws it from the pose message). Their tests: vr_rigstudio_test_dazzle, _dazzlesweep (vr_dazzletest.hpp).
 
 #include <glm/vec3.hpp>
@@ -51,7 +51,7 @@ struct Shield
 // The shield's extra IK stretch now (agShieldSend: the hints PF_agpose set).
 [[nodiscard]] float stretchNow(int kind, int set, bool melee);
 
-// The shield only while the body is upright (his words 2026-12-01, item 18; ROUND26.md "dazzleup"): how high an armed
+// The shield only while the body is upright (his words 2026-12-01, item 18; archive/ROUND26.md "dazzleup"): how high an armed
 // humanoid's head is in frame `frame` of its model (the server's sv.models[modelIndex], a Quake MDL), over its feet, as
 // a share of its standing frame's (`standFrame`): 1 standing, about 0.5 in a grunt's fall to its knees, near 0 lying.
 // Its head: the standing frame's vertices within `radius` of `eye` (its model's space: x forward, y left, z up; QC's

@@ -1,7 +1,7 @@
 // vr_avatar_lieback.cpp -- vr_prone_back_test (lieback, his note vrtesthall_2026-12-02_17-27-29: "If I'm laying down
 // and I raise my head up a little bit and my torso up a little bit so that I can see my legs and my pouch, the system
 // thinks I am crouching ... I also found it difficult to reach my holsters in that position ... they should stay near
-// my hips"; ROUND26.md, "lieback"; vr_hull.cpp proneBackRiseEye). A headset game (the mock, any open floor: e1m1's
+// my hips"; archive/ROUND26.md, "lieback"; vr_hull.cpp proneBackRiseEye). A headset game (the mock, any open floor: e1m1's
 // start): the mock's head standing, then crouched looking down (a real crouch: the crouched box, not lying), then down
 // on the floor face up (lying, on the back), then the head and shoulders raised to look at the legs (twice: a little,
 // looking along the body; more, looking down at the pouch) -- each held: still lying all along, and the hips' holsters

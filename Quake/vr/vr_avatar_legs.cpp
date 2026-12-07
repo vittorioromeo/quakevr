@@ -261,7 +261,7 @@ namespace
 }
 
 // The walk and run cycle (legs, his words 2026-12-07: "the feet appear more to be "skating" than walking ... use more
-// realistic movement of the knee, feet, and leg limbs"; vr_body_gait 1; ROUND26.md "legs"). A foot's cycle is its stance,
+// realistic movement of the knee, feet, and leg limbs"; vr_body_gait 1; archive/ROUND26.md "legs"). A foot's cycle is its stance,
 // planted where it landed in the world (locked: it never slides however fast the body goes), then its swing, an arc from
 // where it lifted off to half the stance's ground ahead of where it stands under the body. The stance's share of the cycle
 // (the duty) is a person's: 0.6 walking, about a third jogging, less sprinting; walk and run blend by the speed. The

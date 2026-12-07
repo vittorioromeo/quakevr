@@ -1,5 +1,5 @@
 // vr_syshands2_test.cpp -- vr_systems_test 72-75 (syshands2, the systems audit's remaining 1.2 hands items, part A Armed
-// 4/5/9/10: archive notes in docs/vr-port/ROUND26.md, "syshands2"). Each prints its verdict line "syshands2: N passed, M
+// 4/5/9/10: archive notes in docs/vr-port/archive/ROUND26.md, "syshands2"). Each prints its verdict line "syshands2: N passed, M
 // failed" (the run's -QuitOn) and gives up after giveUp seconds of game time (a FAIL "timed out").
 //   72 (any open floor ahead; Armed 4) an armed grunt 36 units ahead: you with your axe raised overhead, a second
 //      "player" idling nearer it: the wind-up guard reads your raised hand (before, only the nearest player's); alone,

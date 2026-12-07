@@ -1,5 +1,5 @@
 """humstudio_roundtrip.py <agent> -- the Texture Studio's Save round trip (vr_humstudio.cpp save_f; vr_humlook.cpp
-loadMasks / saveMasks; ROUND26.md "texstudio", "clothhue2"), headless, fast mode, on `map start`.
+loadMasks / saveMasks; archive/ROUND26.md "texstudio", "clothhue2"), headless, fast mode, on `map start`.
 
 Two passes, each on copies in the tree's quakevr/ (humlook_rt.txt, humlook_rt_masks.txt; vr_humlook_file and
 vr_humlook_masks_file point the game at them, never at the shipped files):

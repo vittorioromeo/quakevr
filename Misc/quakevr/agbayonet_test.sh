@@ -1,5 +1,5 @@
 #!/bin/bash
-# agbayonet_test.sh <agent> -- armed humanoids with bayonets (agbayonet; ROUND26.md "agbayonet"): vr_agrunt_test 240
+# agbayonet_test.sh <agent> -- armed humanoids with bayonets (agbayonet; archive/ROUND26.md "agbayonet"): vr_agrunt_test 240
 # (QC/vr_armedgrunt_bayonet_test.qc), headless, fast mode: bayonets fitted at spawn by the chance, the thrust up close
 # (its stab's damage, never stuck in you), parried by your guard, the dropped gun keeps it, taken up, the Attach key takes
 # it off and puts it on a nailgun. Ends `agbayonet: N passed, M failed`.

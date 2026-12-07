@@ -1,5 +1,5 @@
 // vr_syshands_test.cpp -- vr_systems_test 71 (syshands, the systems audit's 1.2 hands items: archive notes in
-// docs/vr-port/ROUND26.md, "syshands"). Synchronous, any map with a player: every weapon id's (and every AD melee
+// docs/vr-port/archive/ROUND26.md, "syshands"). Synchronous, any map with a player: every weapon id's (and every AD melee
 // kind's) answers to "how many hands" (the grunts' one-handed / big / dual gun / pairable, flat play's melee-ness, a
 // stuck blade's two-hand join, the headset's Two-Handed: Not Allowed) as one table, compared with the table the lists
 // gave before weapons.txt's `hands` and `melee` keys replaced them; then the key read live (the shotgun made Two

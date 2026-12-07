@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_vkeyboard.hpp -- the floating keyboard (vrkeyboard, ROUND26.md; his words 2026-11-30): one QWERTY keyboard for
+// vr_vkeyboard.hpp -- the floating keyboard (vrkeyboard, archive/ROUND26.md; his words 2026-11-30): one QWERTY keyboard for
 // every text field, in place of the Search, Console and Map Library pages' own.
 //
 //   in the headset   while a menu or the drop-down console is open: a panel below the menu's, centred, tilted back

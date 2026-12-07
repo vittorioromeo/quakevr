@@ -124,7 +124,7 @@ struct DrawnLerp
 [[nodiscard]] bool clientLerp(entity_s* e, DrawnLerp& out);
 // drawnVertexPoints with that lerp laid on the model in place of the hit model's own (a ragdoll or an armed humanoid's
 // skinned body: theirs, as drawnVertexPoints): what is drawn on the body keeps to the body drawn (the beasts' armour:
-// the one source of its pose; ROUND26.md, "doglerp").
+// the one source of its pose; archive/ROUND26.md, "doglerp").
 bool drawnVertexPoints(edict_s* ent, const DrawnLerp& lerp, const int* verts, int n, glm::vec3* out);
 // `ent`'s size as drawn, one number: QC's `scale`, a prop's Size, the mean of the network's per-axis scale (not its
 // model's, not its animation's): what rides on it keeps this size whatever the frame (the beasts' armour).

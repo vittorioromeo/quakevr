@@ -66,7 +66,7 @@ namespace qvr::humlook
 namespace
 {
 // The table's names: the rows (QC VR_AM_* order) and the categories (QC VR_HUM_CAT_*; 0 none).
-// (dguard, dcrossbow: AD's death guard and crossbow knight, rows 4 and 5; ROUND26.md, "texstudio")
+// (dguard, dcrossbow: AD's death guard and crossbow knight, rows 4 and 5; archive/ROUND26.md, "texstudio")
 constexpr const char* kindNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow"};
 static_assert(countof(kindNames) == keyPack && countof(kindNames) <= maxKinds);
 constexpr const char* categoryNames[] = {
@@ -1099,7 +1099,7 @@ Scheme schemeOfDye(const double before[3], const double after[3], double sat[2])
 // and worn packs with a look, its clothes' texels (a worn pack's, or the pack in an enforcer's skin: its pack's)
 // through its instance rows against its weapon category's scheme (schemeOfCategory). An elite's clothes are the elite
 // row's (dyetest's): its packs alone. Ends on `humlook schemetest: P passed, F failed` (fewer than n checked: a
-// failure); vr_test_humlook_scheme its failures (vr_humscheme_test.cpp, vr_agrunt_test 276). ROUND26.md, "nailgrey".
+// failure); vr_test_humlook_scheme its failures (vr_humscheme_test.cpp, vr_agrunt_test 276). archive/ROUND26.md, "nailgrey".
 void schemeTest_f()
 {
     ensureLoaded();
@@ -1167,7 +1167,7 @@ void schemeTest_f()
 
 // vr_humlook_dyetest [n]: each of the client's elites' clothes as drawn (its skin texture's masked texels, read back,
 // through its instance's rows, the shader's dye on the CPU) against its stock skin: the mean colour moved, towards gold
-// (red over blue). Ends on `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each). ROUND26.md,
+// (red over blue). Ends on `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each). archive/ROUND26.md,
 // "elitedye".
 void dyeTest_f()
 {
@@ -1319,7 +1319,7 @@ void glowTest_f()
     Cvar_SetValueQuick(&vr_test_humlook_glow, static_cast<float>(tally.failed));
 }
 
-// vr_humlook_fadetest: dead elites lose their marker smoothly (his note 2026-11-30; ROUND26.md "elitefade"). Run on a
+// vr_humlook_fadetest: dead elites lose their marker smoothly (his note 2026-11-30; archive/ROUND26.md "elitefade"). Run on a
 // scene with three armed humanoids (quakevr/scenarios/elite_marker.txt: one elite, the others made elite here): one is
 // killed, one overkilled (400 a hit, its corpse hit twice more), one left alive; their marker sampled every client
 // frame (its pulse taken out). The dead ones' must ease from full to 0 within vr_elite_death_fade (no jump, never

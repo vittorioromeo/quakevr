@@ -235,7 +235,7 @@ of the synthesised insert, peaks rounded off under -1 dBFS. One of the three is 
 
 ### Recorded foley replacing synthesised sounds (shell tinks, magazine insert, pouch empty, tube full, flashlight clamp)
 
-Chosen 2026-12-06 (docs/vr-port/ROUND26.md, "soundpass") for the synthesised ones he found too artificial. All released
+Chosen 2026-12-06 (docs/vr-port/archive/ROUND26.md, "soundpass") for the synthesised ones he found too artificial. All released
 under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain: no attribution needed, credited here
 anyway), each page checked to say so. `Misc/quakevr/make_foley_sounds.py` cuts them (its header has the links and the
 decoding step; Freesound's HQ MP3 previews, as the originals need a login): high-passed at 30 Hz, faded in over 3 ms and out

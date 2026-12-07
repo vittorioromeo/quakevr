@@ -398,7 +398,7 @@ changed its pose said, not as the latest says. (Each message sends the time to i
 the lerp's end wandered by a few milliseconds from message to message, and the pose went back and forth by as much, in slow
 motion several frames' worth: a knocked-down monster's get-up jittered in bullet time.) A lerp begun by a message
 without one ends as it began, lerptime after its start: a later lerpfinish (a think begun out of turn: a leaping dog
-landing) stretched it, and the pose was drawn back along it (ROUND26.md, "doglerp").
+landing) stretched it, and the pose was drawn back along it (archive/ROUND26.md, "doglerp").
 =================
 */
 float R_FrameLerpFinish (const entity_t *e)

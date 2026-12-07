@@ -61,7 +61,7 @@ namespace
 {
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The dazzle shield's weapons out of its drawn head, on each client (ROUND26.md "dazzle5"; vr_agrunt_dazzle_clear). The
+// The dazzle shield's weapons out of its drawn head, on each client (archive/ROUND26.md "dazzle5"; vr_agrunt_dazzle_clear). The
 // server's agShieldClear only guesses where a weapon is drawn (its line from the targets, before the client's reach
 // clamp and grip offsets): two-weapon shields and the wide melee weapons still came 1-10 units into the head. Here,
 // after the arms are solved: each held weapon's drawn surface (its model's triangles, sampled every clearSpacing)

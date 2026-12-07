@@ -727,7 +727,7 @@ def scenarios():
     add("menu_preview_e1m1", ["perf1114", "features"], "the VR settings open over E1M1 with Live Preview (the game runs)",
         "e1m1", "menu_open_e1m1 with ui_live_preview 1: the game keeps running under the menu (monsters asleep).",
         setup=["ui_live_preview 1", "menu_vr"], warm=60)
-    # ---- the PC profiling round of 2026-11-28 (group `pcperf`; ROUND26.md "pcperf"): the features of 11-27/28 in
+    # ---- the PC profiling round of 2026-11-28 (group `pcperf`; archive/ROUND26.md "pcperf"): the features of 11-27/28 in
     # numbers: armoured beasts (pieces on the drawn body, the ogre's skeleton rebuild, shots on the drawn shape), the
     # flashlight's dazzle on an armed crowd, guns lying about with their bayonet mounts, the weapon wheel and the flat
     # holster menu open (their thumbnails). Each with its control (the feature off) for its cost by difference.
@@ -772,7 +772,7 @@ def scenarios():
         "idle_e1m1_flat with every weapon and the holster menu (the wheel's button, +flatholsters) held open: its "
         "thumbnails, the body preview, the bindings panel.", flat=True,
         setup=["impulse 9", "wait", "+flatholsters"], warm=60)
-    # ---- the PC profiling round of 2026-12-06 (group `pcprof`; ROUND26.md "pcprof"): the maps the new ambient
+    # ---- the PC profiling round of 2026-12-06 (group `pcprof`; archive/ROUND26.md "pcprof"): the maps the new ambient
     # features (shafts, motes, webs, moss, flies, embers, drips, grass) and rope shadows show on, the head turning
     # round (a full turn in 8 steps over the window), a deathmatch with 8 bots and a pile of 20 ragdolls.
     def turn_round(frames):
@@ -794,7 +794,7 @@ def scenarios():
         "20 grunts packed close (vr_ragdoll_max 20) all killed in one frame (vr_test_monsters 3): the pile falling "
         "and settling over the window.", setup=["vr_ragdoll_max 20"] + spawn_grid(20, GRUNTS, x0=120, dx=28, per_row=5,
         dy=28) + waits(30), warm=0, body=lambda frames: ["vr_test_monsters 3"])
-    # ---- fly-throughs (group `fly`, flat `flyflat`; deep profiling 2026-12-07, ROUND26.md "deeppc"): noclip along a
+    # ---- fly-throughs (group `fly`, flat `flyflat`; deep profiling 2026-12-07, archive/ROUND26.md "deeppc"): noclip along a
     # fixed route through the map's open air (fly_routes.json, made by fly_routes.py), FLY_SPEED units a frame, the view
     # turned towards a point FLY_AHEAD units further on; the monsters asleep (notarget), god. A mark every FLY_MARK
     # frames (the JSON's marks: each part's worst frame, so a hitch's place along the route).

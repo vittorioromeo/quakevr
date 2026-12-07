@@ -10,7 +10,7 @@
 #include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 // vr_box3d_crush.cpp -- ragdolls crushed by doors, lifts, trains and crushers (vr_ragdoll_crush; QC vr_crush.qc;
-// ROUND26.md, "doorcrush"; the author, 2026-11-29: "dismembered where the door hits them if supported, or fully gibbed
+// archive/ROUND26.md, "doorcrush"; the author, 2026-11-29: "dismembered where the door hits them if supported, or fully gibbed
 // if they're completely crushed").
 //
 // Ragdolls are no solid to Quake's movement (a corpse is SOLID_NOT): a closing door never stops on one, its brush (a

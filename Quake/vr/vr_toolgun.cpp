@@ -3152,7 +3152,7 @@ void armedInfectedTest_f()
     qvr::testkit::verdict("toolgun infected test", passed, failed + (vr_toolgun_armed_infected.value != 0.f ? 1 : 0));
 }
 
-// vr_toolgun_armed_elite_test: the Armed Humanoid page's Elite and Infected With together on what it spawns (ROUND26.md,
+// vr_toolgun_armed_elite_test: the Armed Humanoid page's Elite and Infected With together on what it spawns (archive/ROUND26.md,
 // "elite"): each armed kind elite alone, elite and infected (the first outcome), neither, spawned ahead of the player as
 // the spawn tool does (spawnChoice) and looked at by QC (VR_Attr_TestOne: its bits, its infection's row, its look's
 // elite bit, its stats), the choices back to their defaults. Ends on "toolgun elite test: N passed, M failed".
@@ -3224,7 +3224,7 @@ void armedEliteTest_f()
                           failed + (vr_toolgun_armed_elite.value != 0.f || vr_toolgun_armed_infected.value != 0.f ? 1 : 0));
 }
 
-// vr_toolgun_armed_altammo_test (altammo, ROUND26.md "altammo"): the Armed Humanoid page's Alt Ammo through the Spawn
+// vr_toolgun_armed_altammo_test (altammo, archive/ROUND26.md "altammo"): the Armed Humanoid page's Alt Ammo through the Spawn
 // action as the panel sends it (spawnAction, served: spawnAltAmmo): a grenade launcher grunt (multi grenades, Quake
 // VR's own: every game) loaded with them only with Alt Ammo on, Elite on or off; a shotgun grunt (none) never; each
 // removed after. Ends on "toolgun altammo test: N passed, M failed".
@@ -3302,7 +3302,7 @@ void armedAltAmmoTest_f()
                           failed + (vr_toolgun_armed_altammo.value != 0.f || vr_toolgun_armed_elite.value != 0.f ? 1 : 0));
 }
 
-// The armour test's beasts (ROUND26.md, "toolbeast"): the Monsters page's Armour and Pieces (vr_toolgun_beast_armor,
+// The armour test's beasts (archive/ROUND26.md, "toolbeast"): the Monsters page's Armour and Pieces (vr_toolgun_beast_armor,
 // _pieces) on a rottweiler, an ogre, a scrag and a fiend spawned as the spawn tool does (spawnChoice), the skill's
 // chance made certain meanwhile: By Skill their own roll (armoured); None bare, Red Full every slot of the kind, Green
 // Core its cuirass group and helmet, Random Random a type and the core and some of the rest, each with the skill's roll

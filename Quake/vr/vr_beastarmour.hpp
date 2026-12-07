@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_beastarmour.hpp -- the beasts' armour (ROUND26.md, "beastarmour"): the rottweiler, the ogre, the scrag and the fiend
+// vr_beastarmour.hpp -- the beasts' armour (archive/ROUND26.md, "beastarmour"): the rottweiler, the ogre, the scrag and the fiend
 // wear the armed humanoids' armour (vr_agarmor.hpp, QC vr_agarmor.qc: the same pieces' slots, pools, rolls, breaking,
 // debris and sounds), made of rigid pieces rather than shells cut from their bodies: each piece a model of its own
 // (quakevr/progs/vrbarmor_<kind>_<slot>.mdl, Misc/quakevr/make_beastarmour.py) riding one bone of the monster's derived
@@ -90,7 +90,7 @@ void outline(struct edict_s* ent, int pieces, bool sleeve);
 // rest of their slot (the scrag's back half without his front half and tail; a junction's part: its slots whole).
 void studioPart(int part, bool alone = false);
 // The slots (bits) whose pieces or parts are armour.txt's `part` (a sleeve: their junctions) on `side` (a limb part's):
-// the scrag's tail its belt's slot 8, the ogre's shins the thighs' 6/7 (ROUND26.md, "beastfit").
+// the scrag's tail its belt's slot 8, the ogre's shins the thighs' 6/7 (archive/ROUND26.md, "beastfit").
 [[nodiscard]] int partPieces(int kind, int part, int side);
 // The first piece of `pieces` on `ent` as placed now: its middle (world) and the map from its tweaks' space to the
 // world's (agarmor::studioPartFrame).
@@ -105,7 +105,7 @@ struct JunctionCheck
     float longestEdge{0.f};
     float middle[3]{};
     // (its end rings as posed, 0 the piece's own, 1 the joined piece's: their middles, their mean radii round them,
-    // their first corner off the middle; vr_beaststudio_test's sleeve-end steps, ROUND26.md "ogresleeves")
+    // their first corner off the middle; vr_beaststudio_test's sleeve-end steps, archive/ROUND26.md "ogresleeves")
     float end[2][3]{};
     float endRadius[2]{};
     float endCorner[2][3]{};
@@ -114,7 +114,7 @@ struct JunctionCheck
 // A hash of kind `kind`'s junctions' leather as made (vertices, normals, weights, triangles): the tests' "as before".
 [[nodiscard]] za::U32       leatherHash(int kind);
 [[nodiscard]] JunctionCheck checkJunction(struct edict_s* ent, int slot, int pieces);
-// The tests (ROUND26.md, "armourlook"): piece `slot` of kind `kind` made shaped ("<piece model>#tweak") against its own
+// The tests (archive/ROUND26.md, "armourlook"): piece `slot` of kind `kind` made shaped ("<piece model>#tweak") against its own
 // .mdl, drawn as client entity `num` is: the same skins (so their normal maps, mipmaps and filtering), the same
 // triangles, each vertex's texture place, and every value the renderer hands the shader for it (VR_AliasInstance).
 struct LookCheck

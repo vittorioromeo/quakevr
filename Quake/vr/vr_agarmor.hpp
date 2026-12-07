@@ -49,7 +49,7 @@ enum Piece : int
 };
 inline constexpr int allPieces = (1 << NumPieces) - 1;
 // A worn mask's bits past the ten slots: a beast's parts that break on their own (vr_beastarmour.cpp: the ogre's shins
-// by side, the scrag's plate 8 back half and each of his tail's four segments; ROUND26.md, "armourhits", "scragtail").
+// by side, the scrag's plate 8 back half and each of his tail's four segments; archive/ROUND26.md, "armourhits", "scragtail").
 // QC's VR_AR_SLOTS; the server's word and QVR_SVC_ARMOR's shorts carry all of them (15 bits: a short's positive range;
 // humanoids never set them). QC keeps the wear's two levels in two fields (.vr_ar_wear, .vr_ar_wear2): 30 bits in one
 // float would not be exact.

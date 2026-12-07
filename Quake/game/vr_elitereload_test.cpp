@@ -1,5 +1,5 @@
 // vr_elitereload_test.cpp -- vr_systems_test 97 (elitereload: an elite reloads vr_elite_reload times quicker; archive
-// notes in docs/vr-port/ROUND26.md, "elitereload"). Prints its verdict line "elitereload: N passed, M failed" (the
+// notes in docs/vr-port/archive/ROUND26.md, "elitereload"). Prints its verdict line "elitereload: N passed, M failed" (the
 // run's -QuitOn) and gives up after giveUp seconds of game time (a FAIL "timed out"). vrtesthall, god (notarget but in part 3).
 //   1. Synchronous: an ordinary armed humanoid and an elite holding the same gun (the grunt's shotgun, super shotgun,
 //      nailgun, rocket launcher; the enforcer's lightning gun): VR_AG_ReloadTime's ordinary / elite is vr_elite_reload

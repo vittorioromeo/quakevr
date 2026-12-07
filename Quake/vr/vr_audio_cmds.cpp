@@ -400,7 +400,7 @@ void playDir_f()
 
 // A sound of the player's own (vr_snd_play_own <sample> [channel] [volume]): on his entity's channel (1, QC
 // CHAN_WEAPON: from the main hand's muzzle in VR, its gunfire layers with it; 0 the middle of the head), as QC's
-// sound() starts one. For his own gun's sound against the mix (ROUND26.md, "muffled"; Debug > Sound).
+// sound() starts one. For his own gun's sound against the mix (archive/ROUND26.md, "muffled"; Debug > Sound).
 void playOwn_f()
 {
     if (Cmd_Argc() < 2 || cls.state != ca_connected || cl.viewentity <= 0)

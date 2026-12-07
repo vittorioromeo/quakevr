@@ -162,7 +162,7 @@ fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` 
   down and getting up, pulled 3 ways; never stuck. The engine's ragdoll grab leaves a fist on an armed weapon to the
   weapon's grab (`grabRagdoll`, as foegrab's `tryTake`).
 
-## AD's death guard and crossbow knight in their own looks (ROUND26.md, "adknights")
+## AD's death guard and crossbow knight in their own looks (archive/ROUND26.md, "adknights")
 
 Rows 4 (`monster_vr_dguard`, "Death Guard") and 5 (`monster_vr_dcrossbow`, "Crossbow Knight"): knights to the game
 (`monster_knight`: its health, sounds, AI, pains and deaths) drawn with AD's meshes and skins. Their models are made as
@@ -179,9 +179,9 @@ knights' settings and AD's data; `vr_agrunt_test_kind` 4/5; the glitch finder's 
 AD's own death guards and crossbow knights become them (`VR_HUM_Replace`: `vr_agrunt_repl_dguard`,
 `vr_agrunt_repl_crossbow`, both 1; with `vr_agknight`). They carry a look (row times 16 plus category) and their own
 mask keys (`dguard`, `dcrossbow`), so the Texture Studio (Type: Death Guard (AD), Crossbow Knight (AD)) edits and saves
-their rows and masks like the others (ROUND26.md, "texstudio"). As shipped they start from the grunt's colours
+their rows and masks like the others (archive/ROUND26.md, "texstudio"). As shipped they start from the grunt's colours
 (humlook.txt's `dguard`/`dcrossbow` rows copied from `grunt`) and masks of their own (rows 1 and 10, the crossbow
-knight's chainmail row 12; the blue and poison skins' own rows; faces and bare forearms painted never: ROUND26.md,
+knight's chainmail row 12; the blue and poison skins' own rows; faces and bare forearms painted never: archive/ROUND26.md,
 "adtexmask"). Scenes `ad_knights_armed`, `ad_knights_colours`.
 
 ## The toolgun's spawn page
@@ -353,7 +353,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   nails grey (nailgrey, his 2026-12-04: a gunmetal grey 0.56 0.58 0.61 with tint 0, so Strength is the desaturation,
   Lightness 0.8-0.9 a little darker; knights 0.9 to read grey on their plates); shells, melee and own guns have no row
   (as they were). The scheme is the weapon's ammo class (`VR_HUM_Category`, by weapon id: alternative ammo in the same
-  gun keeps its class). Test: vr_agrunt_test 276 (`vr_humlook_schemetest`, ROUND26.md "nailgrey").
+  gun keeps its class). Test: vr_agrunt_test 276 (`vr_humlook_schemetest`, archive/ROUND26.md "nailgrey").
 - `vr_humlook` (1) turns the drawing off; `vr_humlook_info [entity]` prints the table, the masks (their clothes and pack
   texels), the client's looks and the nearest armed humanoid's look and row; `vr_humlook_known` (read-only) the looks the
   client knows; `vr_humlook_file`, `vr_humlook_masks_file` the files (in quakevr/).
@@ -440,7 +440,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   `vr_agrunt_punch_ease`, `vr_agrunt_saw_reach`, `vr_agrunt_lift_turn`, with `vr_agrunt_run_key_stance`) retired
   2026-11-07, as the vr_agarms_* ones in wave C1.
 
-## Blinded by the flashlight (ROUND26.md, "flashblind")
+## Blinded by the flashlight (archive/ROUND26.md, "flashblind")
 
 `QC/vr_armedgrunt_dazzle.qc`: a player's lamp (`flashlightbeam`: his client's, VR or flat) on its eyes builds
 `.vr_ag_dazzle` (`VR_AG_DazzleTick`, from `VR_AGP_Pose`); `VR_AGP_Shield` (called by `VR_AGP_PoseQC` and the engine's

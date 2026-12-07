@@ -8,7 +8,7 @@ Erin Catto's 3D rigid-body physics engine, the successor to Box2D. MIT licence (
 - Upstream: https://github.com/erincatto/box3d
 - Version: 0.1.0 (alpha) and later work on main (`b3GetVersion` says 0.2.0, the next)
 - Commit: `042be585b58d7eebcafecb287053d2448c116b06` ("Vehicle tech (#241)"; updated 2026-11-26 from 1767150d,
-  `docs/vr-port/ROUND26.md`, "box3dup3"; from efca0c18 on 2026-11-20, `docs/vr-port/archive/ROUND25.md`, "box3dup"; from
+  `docs/vr-port/archive/ROUND26.md`, "box3dup3"; from efca0c18 on 2026-11-20, `docs/vr-port/archive/ROUND25.md`, "box3dup"; from
   5d83df83 on 2026-10-19, `docs/vr-port/archive/ROUND22.md`). Since #236 the body's motion locks are gone: a body's
   `fixedRotation` locks every turn, a motion lock joint the rest (a pushable corpse turning about its yaw alone is held
   by one to the world's `anchor` body, `vr_box3d_props.cpp`). Since #237 a spherical joint's motor velocity is in joint

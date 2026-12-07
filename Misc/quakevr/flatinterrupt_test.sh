@@ -5,7 +5,7 @@
 # regarding actions that can interrupt reloads and ensure everything works intuitively"). Headless, -flatscreenmode, fast
 # frames. The shotgun in the main hand (its two-handed stance), fired empty, R: 20 frames into the trip (the first pair in the
 # free hand) the action is pressed, then 90 frames on the state is reported (vr_flat_route_probe, vr_flatprocreload_report).
-# The matrix (docs/vr-port/ROUND26.md, flatfix): an action of the hands interrupts the reload and then happens (fire, the
+# The matrix (docs/vr-port/archive/ROUND26.md, flatfix): an action of the hands interrupts the reload and then happens (fire, the
 # ironsight, punch, shove, kick, swap, the quick grenade, throw/drop, the holster keys, the weapon wheel, the toolgun, the force
 # grab, attach); the legs and the world don't (sprint, jump, crouch, use): the reload goes on to full.
 # flatinterrupt_check.py checks each case's log against its expected line and prints "flatinterrupt: N passed, M failed".

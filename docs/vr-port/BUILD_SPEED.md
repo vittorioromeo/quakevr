@@ -1719,7 +1719,7 @@ q_gl.h on a generated `q_glapi.h` (gen_q_glapi.py; qvr_checks `gl_api`), vr_mem.
 | game/game_rt.h (a game TU's base) | 95 | 58.7 | 49.0 | -9.7 | sys.h, mathlib.h, q_gl-free already |
 
 Left: gl_texmgr_fwd.h (no longer worth it), the glm-bound splits (vr_hands / vr_backend / vr_ragdoll / box3d: glm
-worker), q_defs.h's CRT base. ROUND26.md "includes13" has the checks.
+worker), q_defs.h's CRT base. archive/ROUND26.md "includes13" has the checks.
 
 ## includes14: no C runtime base in 750 of 1409 TUs (branch agent/includes14, 2026-12-01)
 

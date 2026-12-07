@@ -1,4 +1,4 @@
-// vr_amb_moss.hpp -- hanging moss and roots (ambmoss, his request 2026-12-05; docs/vr-port/ROUND26.md "ambmoss"):
+// vr_amb_moss.hpp -- hanging moss and roots (ambmoss, his request 2026-12-05; docs/vr-port/archive/ROUND26.md "ambmoss"):
 // strands and clumps hanging from the undersides of ledges, ceilings, arch lips and beams of rock, brick, wood and dirt
 // textures, sparse and clustered at the lips.
 //

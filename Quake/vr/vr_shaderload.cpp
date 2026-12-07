@@ -557,7 +557,7 @@ extern "C" void VR_MapLoadingDone(const char* map, double seconds)
     mapWait = MapWait{};
 }
 
-// The whole load's panel (flatloadbar, ROUND26.md): his flat vrstart took 13 s with nothing shown (the entities' spawn
+// The whole load's panel (flatloadbar, archive/ROUND26.md): his flat vrstart took 13 s with nothing shown (the entities' spawn
 // 6.2 s, the model light grid rebuilt 5.1 s). While a map load runs (from its command, vr_startup.cpp's timing, to its
 // first frame drawn), the stages it is in (the trace's steps, VR_StepBegin; ended by VR_StepEnd or VR_TimeMark) are
 // followed whether or not the trace runs; once the load has run a second, the innermost stage with words is shown

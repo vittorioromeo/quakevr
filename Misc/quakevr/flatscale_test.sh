@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatscale_test.sh <agent> [label]: the desktop screen's render scale (vr_flat_render_scale) and upscaling
-# (vr_flat_upscale; flatscale, docs/vr-port/ROUND26.md): flatscreen play at e1m1's start, six shots: scale 1 (the
+# (vr_flat_upscale; flatscale, docs/vr-port/archive/ROUND26.md): flatscreen play at e1m1's start, six shots: scale 1 (the
 # reference), scale 0.5 with Nearest, Bilinear, FSR and NIS, and scale 1.5 (the scene targets made larger) with FSR.
 # flatscale_check.py judges: the 3D view where the reference has it (each shot shrunk 8x against it), the HUD (the
 # visor's side panels, drawn solid and still here) at the window's size (the reference's pixels), Nearest pixelated

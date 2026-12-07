@@ -1,6 +1,6 @@
 #!/bin/bash
 # pouchkinds_test.sh <agent> -- the ammo pouch in halves only with both kinds carried, and the magazine reload's
-# leniency straight from the pouch (pouch; ROUND26.md "pouch"), headless: vr_reload_test 56 (vr_pouchkinds_test.cpp),
+# leniency straight from the pouch (pouch; archive/ROUND26.md "pouch"), headless: vr_reload_test 56 (vr_pouchkinds_test.cpp),
 # at once: plain nails only (whole), both (halves), lava only (whole, lava); the well 1 cm past the contact (nothing),
 # just past the old tolerance (6.5 cm, 47 deg: seated). Ends on its verdict line "pouchkinds: N passed, M failed".
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}

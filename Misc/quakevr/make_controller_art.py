@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_controller_art.py -- the Controller Bindings screen's pictures (vr_bindsetup.cpp, ROUND26.md "ctrlbind").
+"""make_controller_art.py -- the Controller Bindings screen's pictures (vr_bindsetup.cpp, archive/ROUND26.md "ctrlbind").
 
 Draws every controller the screen knows as a flat vector-style picture (our own drawing: no product photos, no logos),
 each button's anchor point recorded where it is drawn, and writes:

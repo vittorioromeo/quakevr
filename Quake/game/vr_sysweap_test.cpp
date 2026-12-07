@@ -1,4 +1,4 @@
-// vr_sysweap_test.cpp -- vr_systems_test 58 (sysweap, ROUND26.md "sysweap"): the systems audit part B weapon fixes game code
+// vr_sysweap_test.cpp -- vr_systems_test 58 (sysweap, archive/ROUND26.md "sysweap"): the systems audit part B weapon fixes game code
 // can check in one server frame, every field it touches put back. Any map's start (e1m1: the hands empty).
 //   steady    a hand steadying its own weapon (weaponanygrip, its client's twohand::helpKind) is not free for a fresh
 //             grab (VR_Hand_Free), unless the caller allows a busy hand; let go it is free again (B Dual 3)

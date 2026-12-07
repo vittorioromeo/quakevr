@@ -371,7 +371,7 @@ void VR_AM_Row (float k)
 		// vr_am_arm = 13.5;
 		// (rigauto1: his rig's arm is 17.0, shoulder to wrist (AD's mesh forearm 7.9, the rig's 11.1); the arms' IK uses the
 		// rig's. This is the procedural base pose's (its gun's reach clamp, the dazzle's scale): left at 13.5, as his
-		// keys are tuned on it; 17.0 would move every crossbow knight pose. ROUND26.md "rigauto1".)
+		// keys are tuned on it; 17.0 would move every crossbow knight pose. archive/ROUND26.md "rigauto1".)
 		G->vr_am_arm = 13.5f;
 		// vr_am_eye = '6.7 1.1 23.1'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
 		G->vr_am_eye = glm::vec3 (6.69999981f, 1.10000002f, 23.1000004f);

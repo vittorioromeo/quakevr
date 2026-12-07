@@ -70,7 +70,7 @@ void printVersionLabel();
 void zoomCorner(float& right, float& bottom);
 // The version box as last drawn (menu x and y): false when it is not over this menu now.
 bool versionBoxRect(float& x0, float& y0, float& x1, float& y1);
-// vr_menu_layout_test (Debug > Tools; ROUND26.md, "menulayout"): the sidebar at the panel's left edge with OBS and
+// vr_menu_layout_test (Debug > Tools; archive/ROUND26.md, "menulayout"): the sidebar at the panel's left edge with OBS and
 // Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left
 // corner, the banner at the right edge, nothing overlapping. Prints "menu_layout: N passed, M failed".
 void layoutTest_f();

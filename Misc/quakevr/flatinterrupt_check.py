@@ -1,5 +1,5 @@
 """flatinterrupt_check.py <dir> <case...> -- flatinterrupt_test.sh's verdict: each action pressed mid procedural reload
-against the matrix (docs/vr-port/ROUND26.md, flatfix): `cancel` the reload is interrupted (and the action happens: its own
+against the matrix (docs/vr-port/archive/ROUND26.md, flatfix): `cancel` the reload is interrupted (and the action happens: its own
 check), `keep` the reload goes on (to full, or still loading 90 frames on).
 Each case's facts are printed (one line), then PASS/FAIL lines and "flatinterrupt: N passed, M failed"."""
 import os

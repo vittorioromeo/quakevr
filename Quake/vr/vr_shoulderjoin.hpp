@@ -1,4 +1,4 @@
-// vr_shoulderjoin.hpp -- the player body's shoulder joins (ROUND26.md, "shoulderjoin"): a soft sleeve of the vest's
+// vr_shoulderjoin.hpp -- the player body's shoulder joins (archive/ROUND26.md, "shoulderjoin"): a soft sleeve of the vest's
 // fabric over each shoulder, from inside the torso round the shoulder's ball to the upper arm, so the arms no longer
 // stand beside the vest as stumps (pauldrons off most of all). Made for each body model (progs/vrbody*: every build,
 // bracers or bare forearms) from its own measurements, drawn as an entity of its own on the body (view::drawBody: yours,

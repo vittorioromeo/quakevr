@@ -45,7 +45,7 @@ enum Field : int
     ScaleX, // its size along the model's forward, left and up (its rest pose), round its middle, times Scale (1 as made):
     ScaleY, // a piece made wider than it is deep, or longer (studioui, 2026-11-27)
     ScaleZ,
-    // A sleeve's (a leather junction's) two ends and its shape (ROUND26.md, "ogresleeves"; humanoids and beasts alike
+    // A sleeve's (a leather junction's) two ends and its shape (archive/ROUND26.md, "ogresleeves"; humanoids and beasts alike
     // unless said). "start" is the end on the sleeve's own piece, "end" the one on the piece it joins (a humanoid
     // joint: each end the value of its own piece's sleeve, else the other sleeve's for it).
     StartOffsetX, // that end's ring moved (units along the model's forward, left and up, its rest pose; it rides its piece)
@@ -160,11 +160,11 @@ enum Part : int
     PartPlate9,
     PartPlate8Sleeve,
     PartPlate9Sleeve,
-    // A beast's part of a slot on another bone with its own tweaks (beastarmour.txt's last word; ROUND26.md, "beastfit"): the
+    // A beast's part of a slot on another bone with its own tweaks (beastarmour.txt's last word; archive/ROUND26.md, "beastfit"): the
     // scrag's tail (parts of his belt's slot 8) and its junctions. The ogre's shins (with their knee cops) are PartShin, by side.
     PartTail,
     PartTailSleeve,
-    // The scrag's lower body's back half (ROUND26.md, "scragsplit"): his slot 8's plate in two, its front the slot's own plate8
+    // The scrag's lower body's back half (archive/ROUND26.md, "scragsplit"): his slot 8's plate in two, its front the slot's own plate8
     // ("Plate 8 Front" on him), its back this one, each with its junction.
     PartPlate8Back,
     PartPlate8BackSleeve,

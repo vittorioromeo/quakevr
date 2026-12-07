@@ -203,7 +203,7 @@ Group `gpu` (the GPU benchmark, "GPU benchmark" below) also takes `idle_e1m1`, `
 `play_ad_tfuma_fight`, `armed_16`, `crowd_ad_40`, `combined`, `particles_dense`, `explosions_storm`,
 `gore_blast_crowd_32`, `lights_32`, `flashlight_e1m1`, `tanks_fields`, `water_range_surface`, `lava_e1m7`.
 
-Group `pcperf` (the PC profiling round of 2026-11-28, ROUND26.md "pcperf"): each feature of 11-27/28 with its control.
+Group `pcperf` (the PC profiling round of 2026-11-28, archive/ROUND26.md "pcperf"): each feature of 11-27/28 with its control.
 `armour_beasts16` (scene `bench_beasts_armour`: 10 ogres, 2 rottweilers, 2 scrags, 2 fiends in full armour, hostile, the
 shotgun every 50 frames), `_bare` (scene `bench_beasts_bare`: the same, no armour), `_flat`; `dazzle_armed16`
 (`bench_armed_mix16` with the flashlight in their faces), `_off` (`vr_agrunt_dazzle 0`), `_flat`; `rails_dropped32`

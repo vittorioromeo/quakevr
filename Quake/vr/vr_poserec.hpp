@@ -13,7 +13,7 @@
 // measurements.
 //
 // The flow (Flow: the poses asked in turn, a press, a capture) is its own, apart from the room and the file: VR
-// Calibration can later run a list of its poses as an optional further calibration at its end (archive: ROUND26.md,
+// Calibration can later run a list of its poses as an optional further calibration at its end (archive: archive/ROUND26.md,
 // "floorcal").
 
 #pragma once

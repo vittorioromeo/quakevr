@@ -6,7 +6,7 @@ CVARs that look like they're debug only, so we can keep them only on my side", "
 anymore"). QuakeC is frozen for the C++ conversion: QC items are tagged **after the conversion**.
 
 cleanup1 (2026-11-30, his "All low-risk now") removed what this file listed as low risk and C++ only; those items are
-gone from here, and ROUND26.md "cleanup1" lists them with their commits. What is below is still open: the QuakeC VM
+gone from here, and archive/ROUND26.md "cleanup1" lists them with their commits. What is below is still open: the QuakeC VM
 area (the VM removal / conversion handles it), the high-risk and take-dependent switches, the items whose switch a QC
 file still reads, and the escape hatches.
 

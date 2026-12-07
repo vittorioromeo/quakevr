@@ -69,7 +69,7 @@ bool                           setStandIn(cvar_t* var, const char* value);
 [[nodiscard]] float value(int slot, Key key);
 
 // How many hands the weapon of `slot` takes (weapons.txt's `hands` and `melee` keys, vr_weapons.inc; archive notes:
-// docs/vr-port/ROUND26.md, "syshands"): the one answer the headset's two-hand grip (vr_twohand.cpp), flat play
+// docs/vr-port/archive/ROUND26.md, "syshands"): the one answer the headset's two-hand grip (vr_twohand.cpp), flat play
 // (vr_flatplay.cpp oneHandOnly, meleeIn) and, through the same keys, the game code (vr_weaponutil.cpp VR_WeaponHands:
 // a stuck blade's two-hand join, the armed grunts' pairing) read. Two-Handed: Not Allowed (`2h_mode` 2, the Weapon
 // Offsets menu's) counts as OneOnly. No slot: Any, not melee.

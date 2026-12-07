@@ -851,7 +851,7 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
         d.blend    = 0.f;
     }
     // Any other body: its lerp as the renderer draws it (the spline, the skeleton rebuild), not the stored bytes' blend:
-    // a shot at the drawn arm meets that arm, the armour's pieces and debris start where drawn (ROUND26.md "drawnhits")
+    // a shot at the drawn arm meets that arm, the armour's pieces and debris start where drawn (archive/ROUND26.md "drawnhits")
     if (!d.skinned && asDrawn && shape && !checkNoLerp && vr_hitmodel_drawn.value != 0.f)
     {
         shapeOf(ent, d);
@@ -2179,7 +2179,7 @@ void serverFrame()
                 // (the client lerps a step of any length: a dog's 64-unit bound, a 70-degree turn) From where it is
                 // drawn now (R_MoveLerpStart, vr_monster_lerp_continue), over the frame when it moves every frame (in
                 // the air: U_QVR_MOVEFRAME, VR_StepMovesEveryFrame), else to its next think: the renderer's rule, so
-                // the armour placed from this model keeps to the drawn body (ROUND26.md, "doglerp").
+                // the armour placed from this model keeps to the drawn body (archive/ROUND26.md, "doglerp").
                 const float mb = vr_monster_lerp_continue.value != 0.f && t.moveStart > 0.
                                      ? za::clamp(static_cast<float>(now - t.moveStart) / za::max(t.moveDur, 1e-3f), 0.f, 1.f)
                                      : 1.f;

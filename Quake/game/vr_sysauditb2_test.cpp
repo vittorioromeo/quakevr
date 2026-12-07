@@ -1,4 +1,4 @@
-// vr_sysauditb2_test.cpp -- vr_systems_test 57 (sysauditB2, ROUND26.md "Systems audit, part B: next to fix"): the fixes
+// vr_sysauditb2_test.cpp -- vr_systems_test 57 (sysauditB2, archive/ROUND26.md "Systems audit, part B: next to fix"): the fixes
 // game code can check in one server frame, its entities removed after. e1m1's start (a gun in the main hand, the off hand
 // empty), vr_pouch_grab_button 1 (Trigger).
 //   pouchtrig  the main hand's trigger, the gun in the off hand held two-handed: no pouch take starts (the main hand
