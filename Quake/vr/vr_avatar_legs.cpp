@@ -519,12 +519,15 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     {
         gait.centerGroundZ = centerHit.z;
     }
-    const bool  physGround = onGround();
-    const float maxDown    = moving.z <= 20.f ? 46.f : 26.f;
-    const bool  geomGround = centerHit.valid && (b.footFloorZ - centerHit.z) <= maxDown &&
-                             (centerHit.z - b.footFloorZ) <= 22.f && moving.z < 120.f;
-    const bool  jumpLaunch = !physGround && moving.z >= 140.f;
-    const bool  inSpecial  = water.swim > 0.5f || climbing.weight > 0.5f;
+    const bool physGround = onGround();
+    // (terrainik2) Only use the generous downward capture distance while already grounded (so steep downhill slopes and
+    // stairs stay smoothly grounded when FL_ONGROUND flickers off). Once airborne, require genuine touchdown proximity
+    // so jump apexes (~42 u above floor where moving.z crosses 0) never falsely re-ground mid-air.
+    const float maxDown = gait.ikGrounded ? (moving.z <= 20.f ? 40.f : 24.f) : 6.f;
+    const bool geomGround = centerHit.valid && (b.footFloorZ - centerHit.z) <= maxDown &&
+                            (centerHit.z - b.footFloorZ) <= 22.f && (gait.ikGrounded ? moving.z < 120.f : moving.z <= 10.f);
+    const bool jumpLaunch = !physGround && moving.z >= 140.f;
+    const bool inSpecial  = water.swim > 0.5f || climbing.weight > 0.5f;
     if (inSpecial || jumpLaunch)
     {
         gait.groundGrace = 0.f;
@@ -614,11 +617,19 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     if (ground && !inSpecial && bodyPitch.lying < 0.5f && bodyPitch.sliding < 0.5f)
     {
         const float refCenterZ = gait.centerGroundValid ? gait.centerGroundZ : gait.smoothFloorZ;
+        const bool  flatCenter = centerHit.valid && centerHit.normal.z > 0.96f;
         float       lowZ       = za::min(gait.smoothFloorZ, refCenterZ);
         for (int side = 0; side < 2; side++)
         {
             if (gait.feet[side].groundValid)
             {
+                // Ignore sheer cliff drop-offs (> 28 u below a flat ledge) so standing at a platform edge does not
+                // yank the pelvis down toward the pit, while preserving full adaptation on stairs and slopes.
+                const float footDrop = refCenterZ - gait.feet[side].groundZ;
+                if (flatCenter && footDrop > 28.f)
+                {
+                    continue;
+                }
                 const float clampedFZ = za::max(gait.feet[side].groundZ, refCenterZ - 0.38f * legWorld);
                 lowZ                  = za::min(lowZ, clampedFZ);
             }

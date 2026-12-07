@@ -77,6 +77,7 @@ extern cvar_t vr_body_gear_fit;
 extern cvar_t vr_body_belt_up;
 extern cvar_t vr_body_pauldrons;
 extern cvar_t vr_body_motion;
+extern cvar_t vr_body_ik_fp_special;
 extern cvar_t vr_body_shoulders;
 extern cvar_t vr_body_pauldron_style;
 extern cvar_t vr_body_pauldron_size;
