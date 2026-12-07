@@ -518,3 +518,8 @@ His OK (2026-12-07): remote players' slides crush grass as yours does (grassslid
   passes it. Next itself fails the "grunt rifle moving" and "enforcer rifle moving" cases (7/2, run with the tunable at
   0), and this change passes them. The welded wrist under an aim from the floor is the likely cause. Unwelding while
   weightless failed 258 and four 264 cases. Next: unweld only during an aim (contacts.cpp gunYields).
+- **Follow-up (aim unweld, not kept):** unwelding during gunYields kept 258 at 4/0 on seeds 1-3, but 264 stayed 8/1
+  (rifle step: jitter 4.7). Also unwelding and making the gun weightless for the aim's whole clip gave 6/3. 264 is
+  chaotic case by case even on next (tunable 0): 7/2 on seeds 1, 2 and 3, but the failing cases change by seed
+  ("grunt rifle step" fails there on seed 2). The committed version is 8/1, 6/3, 6/3 on seeds 1-3: one case
+  more than next over the three seeds, and a different case each time. The diff is in scratch/gb258_aimunweld.diff.
