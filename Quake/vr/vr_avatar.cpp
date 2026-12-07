@@ -871,6 +871,26 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         // bodylean (vr_avatar_motion.cpp): the trunk leant into the movement about the neck's top (the head stays at the
         // eyes, the hips and the feet go out) and the hips' stride; none climbing, seated or on a body tracker's trunk.
         leanTrunk(b, top, walkShare * (1.f - detail::climbing.weight) * (1.f - tracked.weight) * (posedSeated() ? 0.f : 1.f));
+        // (terrainik) Pelvis height adaptation for slopes, stairs, and landing impact absorption: lower
+        // Pelvis/Spine/Chest together so the lower foot reaches sloped/stepped geometry naturally while the upper knee
+        // bends deeper, and headFollowsChest carries the head in 3P/MP while keeping the 1P/VR eye camera rock-stable.
+        const float terrainShare = (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
+                                   (1.f - detail::climbing.weight) * (posedSeated() ? 0.f : 1.f);
+        const float stairSmooth  = detail::gait.smoothFloorValid && detail::gait.ikGrounded
+                                       ? za::clamp(detail::gait.smoothFloorZ - b.footFloorZ, -24.f, 24.f)
+                                       : 0.f;
+        if (const float drop = (detail::gait.terrainDrop + detail::gait.landDip + stairSmooth) * terrainShare;
+            za::abs(drop) > 1e-3f)
+        {
+            const float leg      = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w;
+            const bool  external = seen > 0.f || posingOther() || chase_active.value != 0.f ||
+                                   vr_body_debug.value >= 2.f || vr_body_legs_cam.value > 0.f;
+            const float maxDrop  = (external ? 0.55f : 0.42f) * leg;
+            const float clamped  = za::clamp(drop, -maxDrop, 0.28f * leg);
+            p.pos.z += clamped;
+            sp.pos.z += clamped;
+            c.pos.z += clamped;
+        }
     }
     else
     {
@@ -941,7 +961,8 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // the head is not locked to the local 1P/VR eye camera), derive Head.pos from Neck.pos (child of Chest) + fixed
     // anatomical neck vector so the head bobs, sways, and leans naturally WITH the torso, the neck never rubber-bands,
     // and crouched shoulders always sit cleanly below the head.
-    const bool headFollowsChest = seen > 0.f || posingOther() || vr_body_debug.value >= 2.f || chase_active.value != 0.f;
+    const bool headFollowsChest = seen > 0.f || posingOther() || vr_body_debug.value >= 2.f ||
+                                  chase_active.value != 0.f || vr_body_legs_cam.value > 0.f;
     // (avatarikfix) 1P crouched eye-clearance guard: keep the neck base / upper chest cleanly below the 1P eye camera
     // even when looking straight up (pitch = -85 deg), so torso geometry never intrudes into the 1P view.
     if (!headFollowsChest && crouchPose && w > 0.05f && lying < 0.5f)
@@ -3086,11 +3107,11 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         {
             updateWater(b, s, dt);
         }
+        const glm::vec3 stand = s.head - glm::vec3{s.lean.x, s.lean.y, 0.f}; // where the body stands (the box's middle)
         // (Another player's from how the server has him: lying down, swimming, climbing: MP_PLAN.md, B5b, B5c.)
         updateBodyPitch(s, dt); // (next frame's solveTorso: the trunk's turn)
-        updateGait(b, dt);
+        updateGait(b, stand, dt);
         updateLean(b, dt); // (bodylean: next frame's solveTorso: the trunk's lean)
-        const glm::vec3 stand = s.head - glm::vec3{s.lean.x, s.lean.y, 0.f}; // where the body stands (the box's middle)
         updateStance(b, stand, dt);
         {
             const double t0 = vr_debug_climb_feet.value >= 2.f && !posingOther() ? Sys_DoubleTime() : 0.0;

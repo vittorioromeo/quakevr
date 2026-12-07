@@ -81,6 +81,11 @@ static void R_AliasClipOff (void)
 	aliasclipon = false;
 }
 static int		aliasnear; // QVR: the batch's VR_AliasNearEye flags (1 depth clamp, 2 both sides)
+// QVR (drawcalls): why the batch was drawn (vr_gl_passes' alias rows): 0 the list's end, else ALIASBREAK_* (the next
+// model's difference); R_Alias_CanAddToBatch's result
+enum { ALIASBREAK_NONE, ALIASBREAK_FULL, ALIASBREAK_MODEL, ALIASBREAK_SKIN, ALIASBREAK_COLORS, ALIASBREAK_MIRROR,
+	ALIASBREAK_POSED, ALIASBREAK_PREPASS, ALIASBREAK_FORM, ALIASBREAK_NEAR, ALIASBREAK_PORTAL };
+static int aliasbatchbreak; // seat-shared: the batch being drawn's ALIASBREAK_* (one pass at a time)
 qboolean		r_alias_opaque_pass; // QVR: R_DrawEntitiesOnList's opaque pass is drawing (vr_debug_alias_first; questperf2) // seat-shared: a debug probe's pass flag
 static int		aliasneeds; // QVR: the per-model features the batch's instances turn on (VR_AliasPlainNeeds: glprogs.alias_plain)
 // QVR: a shadow map's casters drawn once into all the light's faces they reach (R_DrawAliasModelsDepthLayered): the
@@ -517,6 +522,21 @@ static void R_AliasLightFinishBody (entity_t *e)
 	R_AliasLightFinish (e);
 	VectorCopy (lightcolor, aliasbodyperpixel);
 	VectorCopy (flat, lightcolor);
+}
+
+/*
+=================
+R_AliasFinishShared -- QVR (eyerepeat)
+
+Whether e's finished light (R_AliasLightFinishBody) is the same in both eyes, so that the second takes the first's
+(vr_alias_eye_cache): the dynamic lights added per pixel by the shader (the eye's own list of them not read), not your
+body's flat form, not a view entity (the bare hands take your body's light as last drawn: VR_AliasLightModifier).
+r_perf_off 134217728: finished again in each eye, as before.
+=================
+*/
+static qboolean R_AliasFinishShared (entity_t *e)
+{
+	return !aliasbodyflat && VR_ModelDlightsPerPixel () && !VR_IsViewEntity (e) && !((int) r_perf_off.value & 134217728);
 }
 
 void R_SetupAliasLighting (entity_t	*e)
@@ -1121,7 +1141,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
 			tris += hdr->numindexes / 3;
 		VR_GLAliasBatch (model->name, ibuf.count, draws0, aliasdepth, ibuf.ent >= cl_entities && ibuf.ent < cl_entities + cl_max_edicts ? (int)(ibuf.ent - cl_entities) : -1, ibuf.ent->skinnum,
-			depthonly ? 0 : formid, aliasneeds, tris, lrzflags);
+			depthonly ? 0 : formid, aliasneeds, tris, lrzflags, aliasbatchbreak);
 	}
 	// QVR END
 	ibuf.count = 0;
@@ -1162,36 +1182,40 @@ static qboolean R_AliasPosedJoin (const entity_t *e)
 }
 // QVR END
 
-static qboolean R_Alias_CanAddToBatch (const entity_t *e)
+static int R_Alias_CanAddToBatch (const entity_t *e) // QVR: 0 it can, else why not (ALIASBREAK_*; was a qboolean)
 {
 	// empty batch
 	if (!ibuf.count)
-		return true;
+		return ALIASBREAK_NONE; // QVR (drawcalls: why, ALIASBREAK_*)
 
 	// full batch
 	if (ibuf.count == countof (ibuf.inst))
-		return false;
+		return ALIASBREAK_FULL; // QVR (drawcalls)
 
 	// different models/skins
-	if (ibuf.ent->model != e->model || ibuf.ent->skinnum != e->skinnum)
-		return false;
+	// QVR BEGIN (drawcalls: model and skin apart; was one test)
+	if (ibuf.ent->model != e->model)
+		return ALIASBREAK_MODEL;
+	if (ibuf.ent->skinnum != e->skinnum)
+		return ALIASBREAK_SKIN;
+	// QVR END
 
 	// players have custom colors
 	if (!gl_nocolors.value && CL_IsPlayerEnt (ibuf.ent))
-		return false;
+		return ALIASBREAK_COLORS; // QVR (drawcalls)
 
 	// QVR BEGIN: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
 	if (VR_AliasMirrored (ibuf.ent) != VR_AliasMirrored (e)) // QVR
-		return false;
+		return ALIASBREAK_MIRROR;
 	if ((VR_AliasBonePoses (ibuf.ent, NULL) || VR_AliasBonePoses (e, NULL)) && !R_AliasPosedJoin (e)) // QVR: bone matrices are per entity (a posed batch: R_AliasPosedJoin)
-		return false;
+		return ALIASBREAK_POSED;
 	if (!aliasdepth && VR_AliasDepthPrepass (ibuf.ent) != VR_AliasDepthPrepass (e)) // QVR: the batch's depth pre-pass is the first's
-		return false;
+		return ALIASBREAK_PREPASS;
 	if (!aliasdepth && VR_AliasOpaqueForm (ibuf.ent) != VR_AliasOpaqueForm (e)) // QVR: so is its program without discard (a morph needs its discard)
-		return false;
+		return ALIASBREAK_FORM;
 	// QVR END
 
-	return true;
+	return ALIASBREAK_NONE; // QVR (drawcalls)
 }
 
 static void R_ExtractPosePosition (const bonepose_t *pose, vec3_t out)
@@ -1596,10 +1620,16 @@ cull:
 	aliasbodyflat = false; // QVR: (R_AliasLightFinishBody)
 	if (mode == ALIAS_DEPTH || mode == ALIAS_XRAY) // QVR: a shadow map's caster: its depth only (none of the light it gets); an outline: its glow only
 		lightcolor[0] = lightcolor[1] = lightcolor[2] = 0.f;
+	else if (eyeuse && eye->lit && eye->finok && R_AliasFinishShared (e)) // QVR (eyerepeat): finished as the first eye did
+	{
+		VectorCopy (eye->finished, lightcolor);
+		aliaseyestats[AEYE_FINISH_KEPT]++;
+	}
 	else if (eyeuse && eye->lit) // QVR: the light at its origin as the first eye found it, the rest this eye's
 	{
 		VectorCopy (eye->light, lightcolor);
 		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e)); // QVR: (vr_tracy_render_detail)
+		aliaseyestats[AEYE_FINISH_REDO]++;
 	}
 	else
 	{
@@ -1609,6 +1639,13 @@ cull:
 		else if (eyecheck && eye->lit)
 			R_AliasEyeCompare (lightcolor, eye->light, sizeof (vec3_t), AEYE_BAD_LIGHT);
 		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e));
+		if (eyekeep) // (eyerepeat: kept for the second eye where it is the same there)
+		{
+			eye->finok = R_AliasFinishShared (e);
+			VectorCopy (lightcolor, eye->finished);
+		}
+		else if (eyecheck && eye->lit && eye->finok && R_AliasFinishShared (e))
+			R_AliasEyeCompare (lightcolor, eye->finished, sizeof (vec3_t), AEYE_BAD_FINISH);
 	}
 	// QVR END
 
@@ -1623,8 +1660,16 @@ cull:
 		entalpha = 1.f;
 
 	nearflags = mode == ALIAS_STANDARD ? VR_AliasNearEye (e, model_matrix, paliashdr) : 0; // QVR
-	if (!R_Alias_CanAddToBatch (e) || (portal_split && ibuf.count + 2 > countof(ibuf.inst)) || (ibuf.count && aliasnear != nearflags)) // QVR: near the eyes: its own batch
+	// QVR BEGIN (drawcalls): why (vr_gl_passes); near the eyes: its own batch
+	aliasbatchbreak = R_Alias_CanAddToBatch (e);
+	if (!aliasbatchbreak && portal_split && ibuf.count + 2 > countof(ibuf.inst))
+		aliasbatchbreak = ALIASBREAK_PORTAL;
+	if (!aliasbatchbreak && ibuf.count && aliasnear != nearflags)
+		aliasbatchbreak = ALIASBREAK_NEAR;
+	if (aliasbatchbreak)
 		R_FlushAliasInstances (mode == ALIAS_SHOWTRIS);
+	aliasbatchbreak = ALIASBREAK_NONE; // (any other flush: the list's end)
+	// QVR END
 
 	if (!ibuf.count)
 	// QVR BEGIN: a new batch's near flags and needs
@@ -1727,6 +1772,8 @@ cull:
 			cached->boxbones = NULL; // (a posed one's: kept at the cull)
 		cached->gen = aliasdepthgen;
 	}
+	if (aliaseyemode == 2 && mode == ALIAS_STANDARD) // QVR (eyerepeat): the second eye's instance data made again: why (vr_alias_eye_cache_stats)
+		aliaseyestats[eye && eye->lit ? AEYE_INST_VIEW : AEYE_INST_LATE]++;
 	if (mode != ALIAS_STANDARD || !R_AliasFrameInstance (e, model_matrix, paliashdr, &instance->vr)) // QVR: kept from the frame before (vr_alias_frame_cache)
 		R_ALIAS_STEP ("alias vr instance", VR_AliasInstance (e, model_matrix, paliashdr, mode == ALIAS_DEPTH ? 2 : mode == ALIAS_STANDARD, &instance->vr)); // QVR
 	if (mode == ALIAS_XRAY) // QVR: an outline through walls: its own glow (vr/vr_arenaxray.cpp)
@@ -1757,7 +1804,7 @@ cull:
 			eye->zeroblend = instance->padding;
 			eye->vr = instance->vr;
 			eye->lit = eye->smoothfirst >= 0;
-			eye->vrok = !VR_IsViewEntity (e);
+			eye->vrok = VR_AliasEyeShareable (e); // (eyerepeat: was every model but the view entities)
 		}
 		else
 		{

@@ -48,6 +48,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
@@ -327,6 +328,11 @@ extern "C" int VR_WorldLitReuse()
 extern "C" int VR_AliasBatchPosed()
 {
     return vr_alias_batch_posed.value != 0.f ? 1 : 0;
+}
+
+extern "C" int VR_DrawMerge()
+{
+    return static_cast<int>(vr_draw_merge.value) & 3;
 }
 
 extern "C" int VR_AliasDepthPrepass(const entity_t* e)
@@ -747,6 +753,14 @@ extern "C" int VR_FlatModelFovUncull(const entity_t* e)
 extern "C" int VR_IsViewEntity(const entity_t* e)
 {
     return view::find(e) != nullptr;
+}
+
+// eyerepeat: whether the second eye may take e's instance data from the first (vr_alias_eye_cache): every model but
+// your jointed hands, whose light with bare forearms is your body's as last drawn (the first eye draws them before the
+// body, the second after: view::bareShade). r_perf_off 134217728: no view entity's, as before.
+extern "C" int VR_AliasEyeShareable(const entity_t* e)
+{
+    return !view::find(e) || (!view::isJointedHand(e) && !(static_cast<int>(r_perf_off.value) & 134217728));
 }
 
 extern "C" int VR_ViewEntityGroup(const entity_t* e)

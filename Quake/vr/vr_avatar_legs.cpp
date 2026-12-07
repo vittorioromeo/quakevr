@@ -452,19 +452,148 @@ constexpr float backReach = 0.96f;
                    CLAMP(0.5f, vr_body_step_rate.value, 10.f) * share * za::max(0.3f, 1.f - 0.3f * wade));
 }
 
+// (terrainik) Downward world + brush-model ground trace with walkable normal check and startsolid retry under low ceilings.
+struct GroundHit
+{
+    bool      valid{false};
+    float     z{0.f};
+    glm::vec3 normal{0.f, 0.f, 1.f};
+};
+
+[[nodiscard]] GroundHit sampleGround(const glm::vec2& xy, float topZ, float botZ, float minNormalZ = 0.40f)
+{
+    if (!cl.worldmodel)
+    {
+        return {};
+    }
+    trace_t tr = worldtrace::world({xy.x, xy.y, topZ}, {xy.x, xy.y, botZ}, true);
+    if (tr.startsolid && topZ > botZ + 52.f)
+    {
+        tr = worldtrace::world({xy.x, xy.y, botZ + 52.f}, {xy.x, xy.y, botZ}, true);
+    }
+    if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f || tr.plane.normal[2] < minNormalZ)
+    {
+        return {};
+    }
+    return GroundHit{true, tr.endpos[2], safeNormalize({tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]}, UP)};
+}
+
+[[nodiscard]] GroundHit sampleFootGround(const Body& b, const glm::vec2& xy, float hipZ, float refZ)
+{
+    const GroundHit hit = sampleGround(xy, za::max(hipZ, refZ + 28.f), refZ - 48.f, 0.40f);
+    if (!hit.valid)
+    {
+        return {};
+    }
+    const float maxReach = 0.85f * legMetres(b) * b.m2w;
+    if (za::abs(hit.z - refZ) > maxReach)
+    {
+        return {};
+    }
+    return hit;
+}
+
 } // namespace
 
 namespace detail
 {
 
-void updateGait(const Body& b, float dt)
+void updateGait(const Body& b, const glm::vec3& stand, float dt)
 {
     gait.dt                = dt;
     const glm::vec3 moving = velocity();
     const glm::vec3 vel{moving.x, moving.y, 0.f};
     const float     velLen   = glm::length(vel);
     const float     rawSpeed = velLen / b.m2w; // metres per second, of the body
-    const bool      ground   = onGround();
+    const float     legWorld = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w;
+
+    // (terrainik) Geometry-driven grounded state: trace downward under body center so steep Quake slopes (where
+    // FL_ONGROUND clears) and descending stairs/ramps (where FL_ONGROUND flickers to 0%) stay smoothly grounded, while
+    // genuine jump launches (velocity away from the surface normal >= 120 u/s) transition immediately into airborne.
+    const GroundHit centerHit = sampleGround({stand.x, stand.y},
+                                             za::max(b.bones[Pelvis].pos.z, b.footFloorZ + 24.f),
+                                             b.footFloorZ - 52.f,
+                                             0.40f);
+    gait.centerGroundValid    = centerHit.valid;
+    if (centerHit.valid)
+    {
+        gait.centerGroundZ = centerHit.z;
+    }
+    const bool  physGround = onGround();
+    const float maxDown    = moving.z <= 20.f ? 46.f : 26.f;
+    const bool  geomGround = centerHit.valid && (b.footFloorZ - centerHit.z) <= maxDown &&
+                             (centerHit.z - b.footFloorZ) <= 22.f && moving.z < 120.f;
+    const bool  jumpLaunch = !physGround && moving.z >= 140.f;
+    const bool  inSpecial  = water.swim > 0.5f || climbing.weight > 0.5f;
+    if (inSpecial || jumpLaunch)
+    {
+        gait.groundGrace = 0.f;
+        gait.ikGrounded  = false;
+    }
+    else if (physGround || geomGround)
+    {
+        gait.groundGrace = 0.14f;
+        gait.ikGrounded  = true;
+    }
+    else
+    {
+        gait.groundGrace = za::max(0.f, gait.groundGrace - dt);
+        gait.ikGrounded  = gait.groundGrace > 0.f;
+    }
+    const bool ground = gait.ikGrounded;
+
+    // (terrainik) Airborne tracking, impact-absorbing landing dip, and smooth airborne-to-grounded handoff.
+    if (!ground)
+    {
+        if (gait.air > 0.25f)
+        {
+            gait.wasAirborne = true;
+        }
+        gait.airFallSpeed = za::max(gait.airFallSpeed, -moving.z);
+        gait.airVelTrail += (vel - gait.airVelTrail) * (1.f - za::exp(-8.f * dt));
+        gait.landDipTarget = 0.f;
+        gait.landDipTimer  = 0.f;
+        gait.landBlend     = 0.f;
+    }
+    else
+    {
+        if (gait.wasAirborne)
+        {
+            const float impact = za::clamp((gait.airFallSpeed - 70.f) / 340.f, 0.f, 1.f);
+            gait.landDipTarget = -impact * 0.22f * legWorld;
+            gait.landDipTimer  = 0.16f;
+            gait.landBlend     = 1.f;
+            for (int side = 0; side < 2; side++)
+            {
+                const glm::vec3 hip           = gait.feet[side].seen ? gait.feet[side].drawnHip
+                                                                     : childPos(b, side == 0 ? ThighL : ThighR);
+                gait.feet[side].landFromRel   = gait.feet[side].drawn - hip;
+                gait.feet[side].landFromValid = gait.feet[side].seen;
+            }
+            gait.wasAirborne  = false;
+            gait.airFallSpeed = 0.f;
+        }
+        else
+        {
+            gait.landBlend *= za::exp(-13.f * dt);
+            if (gait.landBlend < 0.005f)
+            {
+                gait.landBlend = 0.f;
+            }
+        }
+        if (gait.landDipTimer > 0.f)
+        {
+            gait.landDipTimer = za::max(0.f, gait.landDipTimer - dt);
+            if (gait.landDipTimer <= 0.f)
+            {
+                gait.landDipTarget = 0.f;
+            }
+        }
+        gait.airVelTrail *= za::exp(-10.f * dt);
+    }
+    const float dipRate = gait.landDipTarget < gait.landDip ? 26.f : 9.f;
+    gait.landDip += (gait.landDipTarget - gait.landDip) * (1.f - za::exp(-dipRate * dt));
+
     // (avatarikfix) Smooth the body's reference floor height when grounded so discrete stair-tread snaps and tiny
     // uneven-terrain height changes never jolt footZ or the hips; reset immediately on teleports / large jumps.
     if (!gait.smoothFloorValid || za::abs(b.footFloorZ - gait.smoothFloorZ) > 48.f)
@@ -475,17 +604,48 @@ void updateGait(const Body& b, float dt)
     else
     {
         const float floorRate = ground ? 16.f : 24.f;
+        gait.smoothFloorZ += moving.z * dt;
         gait.smoothFloorZ += (b.footFloorZ - gait.smoothFloorZ) * (1.f - za::exp(-floorRate * dt));
     }
-    const bool walking = ground && rawSpeed > 0.3f && vr_body_walk.value;
-    // (legs: the walk and run cycle rides out a moment off the ground -- running up a ramp or stairs Quake lifts him off
-    // them for a frame or two -- its feet kept where they are: only once he is really in the air, Gait::air, do they tuck.)
-    const bool flicker = newGait() && gait.legs > 0.f && !ground && gait.air < 0.5f && rawSpeed > 0.3f && vr_body_walk.value;
-    gait.stopping = false; // (set below while finishing the step)
 
-    const float ease = 1.f - za::exp(-8.f * dt);
+    // (terrainik) Pelvis height solver: smoothly lower the pelvis to meet the lowest grounded foot on slopes/stairs
+    // (compensating for Quake's 32x32 AABB hovering above ramps and discrete stair-tread jumps), so the lower leg
+    // reaches the surface with a natural bend while the upper leg bends deeper. Zero drop on flat ground.
+    if (ground && !inSpecial && bodyPitch.lying < 0.5f && bodyPitch.sliding < 0.5f)
+    {
+        const float refCenterZ = gait.centerGroundValid ? gait.centerGroundZ : gait.smoothFloorZ;
+        float       lowZ       = za::min(gait.smoothFloorZ, refCenterZ);
+        for (int side = 0; side < 2; side++)
+        {
+            if (gait.feet[side].groundValid)
+            {
+                const float clampedFZ = za::max(gait.feet[side].groundZ, refCenterZ - 0.38f * legWorld);
+                lowZ                  = za::min(lowZ, clampedFZ);
+            }
+        }
+        float rawDrop = za::min(0.f, lowZ - gait.smoothFloorZ);
+        if (rawDrop < -0.5f)
+        {
+            rawDrop -= 0.06f * legWorld;
+        }
+        const float targetDrop = za::clamp(rawDrop, -0.55f * legWorld, 0.f);
+        const float dropRate   = targetDrop < gait.terrainDrop ? 28.f : 12.f;
+        gait.terrainDrop += (targetDrop - gait.terrainDrop) * (1.f - za::exp(-dropRate * dt));
+    }
+    else
+    {
+        gait.terrainDrop -= gait.terrainDrop * (1.f - za::exp(-8.f * dt));
+    }
+    const bool walking = ground && rawSpeed > 0.3f && vr_body_walk.value;
+    // (terrainik) ikGrounded already includes groundGrace hysteresis for slope/stair micro-flickers; never keep gait
+    // running into a genuine jump launch.
+    const bool flicker = false;
+    gait.stopping      = false; // (set below while finishing the step)
+
+    const float ease    = 1.f - za::exp(-8.f * dt);
+    const float airEase = 1.f - za::exp(-(ground ? 16.f : 14.f) * dt);
     gait.amount += ((walking ? 1.f : 0.f) - gait.amount) * ease;
-    gait.air += ((ground ? 0.f : 1.f) - gait.air) * ease;
+    gait.air += ((ground ? 0.f : 1.f) - gait.air) * airEase;
     // tpbody: lying down and moving, the crawl's cycle: vr_flat_crawl_stride metres of ground a stroke of both sides.
     const bool crawling = ground && bodyPitch.lying > 0.5f && rawSpeed > 0.05f;
     gait.crawl += ((crawling ? 1.f : 0.f) - gait.crawl) * ease;
@@ -755,59 +915,6 @@ using geom::yawDelta;
     return footFwd * along + UP * up;
 }
 
-// The floor's height at `p` within 48 units of the body's floor (world and brush models), false where none is (a drop,
-// a wall).
-[[nodiscard]] bool floorNear(const Body& b, const glm::vec2& p, float& z)
-{
-    const trace_t tr = worldtrace::world({p.x, p.y, b.footFloorZ + 48.f}, {p.x, p.y, b.footFloorZ - 48.f}, true);
-    if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
-    {
-        return false;
-    }
-    z = tr.endpos[2];
-    return true;
-}
-
-// (gemrev4) The floor under the body's stand point as floorRise last traced it, this frame: both feet ask for it, a
-// swinging foot every frame (in a run's flight both: four traces a body a frame, now three).
-struct UnderFloor
-{
-    const qmodel_s* world{nullptr};
-    int             frame{-1};
-    glm::vec2       at{0.f};
-    float           floorZ{0.f};
-    bool            found{false};
-    float           z{0.f};
-};
-UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand point and the floor (any body, any seat)
-
-// (avatarikfix) World-space floor Z at `at`, validated against the floor under the body (`under`) so a ledge or crate
-// beside the way (> 0.8 of a leg off) is rejected; returns `fallbackZ` where either trace misses or is out of range.
-// Using world-space Z directly means discrete player-box stair snaps never double-count into a swinging foot's target.
-[[nodiscard]] float floorWorldZ(const Body& b, const glm::vec2& at, const glm::vec2& under, float fallbackZ)
-{
-    float z = 0.f;
-    if (!cl.worldmodel || !floorNear(b, at, z))
-    {
-        return fallbackZ;
-    }
-    UnderFloor& u = underFloor;
-    if (u.world != cl.worldmodel || u.frame != host_framecount || u.at != under || u.floorZ != b.footFloorZ)
-    {
-        u.world  = cl.worldmodel;
-        u.frame  = host_framecount;
-        u.at     = under;
-        u.floorZ = b.footFloorZ;
-        u.found  = floorNear(b, under, u.z);
-    }
-    if (!u.found)
-    {
-        return fallbackZ;
-    }
-    const float rise = za::clamp(z - u.z, -48.f, 48.f);
-    return za::abs(rise) > 0.8f * legMetres(b) * b.m2w ? fallbackZ : z;
-}
-
 // The walk and run cycle's ankle of `side` (world), its yaw; its lock or swing moved on (vr_avatar_legs.cpp, "The walk
 // and run cycle"). `footZ`: the ankle's height with the foot flat on the body's floor.
 [[nodiscard]] glm::vec3 gaitFoot(const Body& b, const glm::vec3& stand, int side, float footZ, const glm::vec3& hip, float& yaw)
@@ -924,54 +1031,74 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         return base;
     };
 
+    const float ankleH     = bind().pos[side == 0 ? FootL : FootR].z * b.m2w;
+    const float refCenterZ = gait.centerGroundValid ? gait.centerGroundZ : (footZ - ankleH);
+
     if (g.fresh)
     {
-        g.fresh       = false;
-        g.lock        = g.drawn;
-        g.lockYaw     = g.drawnYaw;
-        g.fromRel     = glm::vec2{g.drawn.x, g.drawn.y} - home;
-        g.fromZ       = g.drawn.z;
-        g.fromYaw     = g.drawnYaw;
-        g.fromPitch   = g.pitch;
-        g.fromKnee    = kneeBendAt(glm::distance(hip, g.drawn));
-        g.swingAt     = g.planted ? d : u;
-        g.landZ       = 0.f;
-        g.lockTargetZ = g.drawn.z;
-        g.landZValid  = false;
+        g.fresh = false;
+        // (terrainik) On fresh start or landing from a jump, trace real ground so a planted foot never locks in mid-air;
+        // on a momentum landing, place the initial planted foot slightly ahead of the body so it absorbs forward speed.
+        const glm::vec2 plantXY = (g.planted && gait.landBlend > 0.25f) ? (home + 0.30f * landRel)
+                                                                        : glm::vec2{g.drawn.x, g.drawn.y};
+        const GroundHit fHit    = sampleFootGround(b, plantXY, hip.z, refCenterZ);
+        const float     exactZ  = (fHit.valid ? fHit.z : (footZ - ankleH)) + ankleH;
+        g.lock                  = g.planted ? computeLandingBase(plantXY, exactZ) : g.drawn;
+        g.lockYaw               = g.planted && gait.landBlend > 0.25f ? legYaw : g.drawnYaw;
+        g.fromRel               = glm::vec2{g.drawn.x, g.drawn.y} - home;
+        g.fromZ                 = za::min(g.drawn.z, hip.z - 0.45f * leg);
+        g.fromYaw               = g.drawnYaw;
+        g.fromPitch             = g.pitch;
+        g.fromKnee              = kneeBendAt(glm::distance(hip, g.drawn));
+        g.swingAt               = g.planted ? d : u;
+        g.landZ                 = exactZ;
+        g.lockTargetZ           = exactZ;
+        g.landZValid            = false;
+        g.groundZ               = fHit.valid ? fHit.z : (footZ - ankleH);
+        g.groundValid           = fHit.valid;
+        if (fHit.valid)
+        {
+            g.groundNormal = fHit.normal;
+        }
     }
     else if (g.planted && !gait.stopping && (u >= d || (hip.z - g.lock.z) > 0.96f * leg * (1.f + walkKnee())))
     {
         // (gemrev4: never once stopped -- Gait::stopping: the planted foot waits for the swinging one to land)
-        // (avatarikfix: on stairs, wait until past mid-stance before early vertical toe-off so both feet aren't
-        // simultaneously unplanted on every single stair tread.)
         // Toe-off: the swing starts where the ankle is, relative to where the foot stands under the body.
-        g.planted    = false;
-        g.fromRel    = glm::vec2{g.drawn.x, g.drawn.y} - home;
-        g.fromZ      = g.drawn.z;
-        g.fromYaw    = g.drawnYaw;
-        g.fromPitch  = g.pitch;
-        g.fromKnee   = kneeBendAt(glm::distance(hip, g.drawn));
-        g.swingAt    = u;
-        g.landZValid = false;
+        g.planted       = false;
+        g.fromRel       = glm::vec2{g.drawn.x, g.drawn.y} - home;
+        g.fromZ         = g.drawn.z;
+        g.fromYaw       = g.drawnYaw;
+        g.fromPitch     = g.pitch;
+        g.fromKnee      = kneeBendAt(glm::distance(hip, g.drawn));
+        g.swingAt       = u;
+        g.landZValid    = false;
+        g.swingMidValid = false;
     }
     else if (!g.planted && u < was)
     {
-        // Landing: planted where the swing has brought it, flat, on the floor there.
-        g.planted              = true;
-        const glm::vec2 at     = home + landRel;
-        const float     ankleH = bind().pos[side == 0 ? FootL : FootR].z * b.m2w;
-        const float     refZ   = footZ - ankleH;
-        const float     exactZ = floorWorldZ(b, at, {stand.x, stand.y}, refZ) + ankleH;
-        const float     z      = g.landZValid ? g.landZ : exactZ;
-        g.lock                 = computeLandingBase(at, z);
-        g.lockTargetZ          = exactZ;
-        g.lockYaw              = legYaw; // (legs3: along the legs' frame, turned towards a diagonal)
+        // Landing: planted where the swing has brought it, flat, on the traced floor there.
+        g.planted               = true;
+        const glm::vec2 at      = home + landRel;
+        const GroundHit landHit = sampleFootGround(b, at, hip.z, refCenterZ);
+        const float     exactZ  = (landHit.valid ? landHit.z : (footZ - ankleH)) + ankleH;
+        const float     startZ  = g.landZValid ? glm::mix(g.landZ, exactZ, 0.5f) : exactZ;
+        g.lock                  = computeLandingBase(at, startZ);
+        g.lockTargetZ           = exactZ;
+        g.lockYaw               = legYaw; // (legs3: along the legs' frame, turned towards a diagonal)
+        g.groundZ               = landHit.valid ? landHit.z : (footZ - ankleH);
+        g.groundValid           = landHit.valid;
+        if (landHit.valid)
+        {
+            g.groundNormal = safeNormalize(glm::mix(g.groundNormal, landHit.normal, 0.5f), UP);
+        }
     }
 
     float     pitch = 0.f;
     glm::vec3 ankle;
     if (g.planted)
     {
+        g.swingArch = 0.f;
         // Heel strike to foot flat (the first 15% of the stance), flat, then the heel rising from half way to the
         // toe-off. (gemrev4: stopped, held down past its stance's end -- Gait::stopping -- the heel comes down again)
         const float q     = u / d;
@@ -1032,20 +1159,27 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
             g.lock.x += delta.x * follow;
             g.lock.y += delta.y * follow;
         }
-        // Gently settle vertical lock height onto exact landing floor (stays glued to its stair tread / ramp surface).
-        g.lock.z += (g.lockTargetZ - g.lock.z) * (1.f - za::exp(-12.f * gait.dt));
+        // (terrainik) Keep planted foot locked to exact traced world surface & normal under its current XY.
+        if (const GroundHit stHit = sampleFootGround(b, {g.lock.x, g.lock.y}, hip.z, refCenterZ); stHit.valid)
+        {
+            g.lockTargetZ  = stHit.z + ankleH;
+            g.groundZ      = stHit.z;
+            g.groundValid  = true;
+            g.groundNormal = safeNormalize(glm::mix(g.groundNormal, stHit.normal, 1.f - za::exp(-16.f * gait.dt)), UP);
+        }
+        g.lock.z += (g.lockTargetZ - g.lock.z) * (1.f - za::exp(-36.f * gait.dt));
 
         ankle = g.lock + roll;
     }
     else
     {
         const float s = za::clamp((u - g.swingAt) / za::max(1e-3f, 1.f - g.swingAt), 0.f, 1.f);
-        // (avatarikfix) Trace world-space landing height directly (independent of player-box stair snaps) and smooth
-        // g.landZ in world space so stairs, ramps, and minuscule terrain bumps never jolt the swinging foot.
-        const glm::vec2 landAt = home + landRel;
-        const float     ankleH = bind().pos[side == 0 ? FootL : FootR].z * b.m2w;
-        const float     refZ   = footZ - ankleH;
-        const float     rawZ   = floorWorldZ(b, landAt, {stand.x, stand.y}, refZ) + ankleH;
+        // (terrainik) Velocity-feedforward world-Z smoothing for swing landing height: zero vertical filter lag on
+        // continuous slopes (moving.z * dt predicts the slope rise) AND smooth C1 gliding over discrete 16 u stair steps!
+        const glm::vec2 landAt  = home + landRel;
+        const GroundHit landHit = sampleFootGround(b, landAt, hip.z, refCenterZ);
+        const float     rawZ    = (landHit.valid ? landHit.z : (footZ - ankleH)) + ankleH;
+        const float     vz      = velocity().z;
         if (!g.landZValid)
         {
             g.landZ      = rawZ;
@@ -1053,8 +1187,11 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         }
         else
         {
-            g.landZ += (rawZ - g.landZ) * (1.f - za::exp(-14.f * gait.dt));
+            g.landZ += vz * gait.dt;
+            g.landZ += (rawZ - g.landZ) * (1.f - za::exp(-20.f * gait.dt));
         }
+        g.groundZ                = landHit.valid ? landHit.z : (footZ - ankleH);
+        g.groundValid            = landHit.valid;
         const glm::vec3 landBase = computeLandingBase(home + landRel, g.landZ);
         const glm::vec3 landed   = landBase + footRoll(b, side, yawForward(legYaw), landPitch);
         // (gaitfix) Clean, monotonic, C2-smooth minimum-jerk (quintic) swing along the ground: zero backwards overshoot
@@ -1078,15 +1215,42 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
         const float targetKnee = glm::mix(za::clamp(vr_body_gait_knee_walk.value, 20.f, 100.f), kneeRun, run) *
                                  (1.f - 0.25f * back) * (1.f - 0.35f * across);
         const float bendRise   = za::clamp(0.96f - za::cos(glm::radians(0.5f * targetKnee)), 0.08f, 0.42f);
-        // (avatarikfix) Climbing stairs/ramps: add modest extra clearance so the leading knee lifts cleanly over risers.
-        const float stepClear = za::max(0.f, landed.z - g.fromZ) * 0.35f;
+        // (terrainik) Mid-swing obstacle clearance: trace terrain under the swinging foot's current XY and smooth it
+        // with velocity feedforward so it arches smoothly OVER stair risers without 1-frame vertical snaps.
+        const GroundHit midHit    = sampleFootGround(b, at, hip.z, refCenterZ);
+        const float     stepClear = za::max(0.f, landed.z - g.fromZ) * 0.15f;
         const float peakRise = glm::mix(bendRise * leg, crouchLift * leg, crouch) + 0.1f * water.wade * b.m2w + stepClear;
-        const float peakAt = glm::mix(glm::mix(0.42f, 0.35f, run), 0.62f, back);
-        const float t      = s <= peakAt ? s / za::max(peakAt, 1e-3f) : (1.f - s) / za::max(1.f - peakAt, 1e-3f);
-        const float arch   = t * t * t * (10.f - 15.f * t + 6.f * t * t);
-        const float ground = glm::mix(g.fromZ, landed.z, e);
-        ankle              = {at.x, at.y, ground + peakRise * arch};
+        const float peakAt     = glm::mix(glm::mix(0.42f, 0.35f, run), 0.62f, back);
+        const float t          = s <= peakAt ? s / za::max(peakAt, 1e-3f) : (1.f - s) / za::max(1.f - peakAt, 1e-3f);
+        const float arch       = t * t * t * (10.f - 15.f * t + 6.f * t * t);
+        g.swingArch            = arch;
+        const float baseGround = glm::mix(g.fromZ, landed.z, e);
+        const float rawMidZ    = midHit.valid ? midHit.z + ankleH : baseGround;
+        if (!g.swingMidValid)
+        {
+            g.swingMidZ     = rawMidZ;
+            g.swingMidValid = true;
+        }
+        else
+        {
+            g.swingMidZ += vz * gait.dt;
+            g.swingMidZ += (rawMidZ - g.swingMidZ) * (1.f - za::exp(-22.f * gait.dt));
+        }
+        const float ground      = za::max(baseGround, glm::mix(baseGround, g.swingMidZ, arch));
+        const float maxAnkleZ   = hip.z - 0.38f * leg;
+        ankle                   = {at.x, at.y, za::min(ground + peakRise * arch, maxAnkleZ)};
+        const glm::vec3 targetN = landHit.valid ? safeNormalize(glm::mix(landHit.normal, UP, 0.5f * arch), UP) : UP;
+        g.groundNormal          = safeNormalize(glm::mix(g.groundNormal, targetN, 1.f - za::exp(-12.f * gait.dt)), UP);
         keepIn(ankle); // (legs4: no wider than the hip spreads)
+        // (terrainik) Keep swinging ankle at least minSwingDist from the hip so steep stairs/ramps never fold the knee
+        // past ~122 deg or flip the knee hinge.
+        const float minSwingDist = za::sqrt(za::max(0.f, a * a + l * l + 2.f * a * l * za::cos(glm::radians(122.f))));
+        if (const glm::vec3 off = ankle - hip; crouch <= 0.05f && glm::length(off) < minSwingDist)
+        {
+            const float     curLen  = glm::length(off);
+            const glm::vec3 pushDir = curLen > 1e-3f ? off / curLen : -UP;
+            ankle                   = hip + pushDir * minSwingDist;
+        }
         // (no closer to the hip than the knee folds, and crouched never far behind the hips: out along the legs' forward)
         if (const glm::vec3 off = ankle - hip; crouch > 0.05f)
         {
@@ -1109,6 +1273,11 @@ UnderFloor underFloor; // seat-shared: a memo keyed on the frame, the stand poin
                                              shortOf * za::sin(glm::pi<float>() * za::min(1.f, s / 0.4f))
                                        : glm::mix(clear, landPitch, smooth01((s - 0.6f) / 0.4f));
         yaw                 = g.fromYaw + yawDelta(legYaw, g.fromYaw) * e;
+    }
+    // (terrainik) Smooth airborne-to-grounded ankle handoff on landing so horizontal momentum never kinks or kicks knees.
+    if (gait.landBlend > 1e-3f && g.landFromValid)
+    {
+        ankle = glm::mix(ankle, hip + g.landFromRel, gait.landBlend);
     }
     g.pitch = pitch;
     return ankle;
@@ -1153,10 +1322,24 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
         stance.valid  = true;
         // (legs4) The walk and run cycle starts again from there too: a teleport while walking (vr_legs_test's setpos
         // from one way to the next) swung a foot from 17 m back across to under the body, kicking it up behind.
-        gait.legs         = 0.f;
-        gait.legsBlend    = 0.f;
-        gait.feet[0].seen = false;
-        gait.feet[1].seen = false;
+        gait.legs          = 0.f;
+        gait.legsBlend     = 0.f;
+        gait.terrainDrop   = 0.f;
+        gait.landDip       = 0.f;
+        gait.landDipTarget = 0.f;
+        gait.landDipTimer  = 0.f;
+        gait.landBlend     = 0.f;
+        gait.wasAirborne   = false;
+        gait.airFallSpeed  = 0.f;
+        gait.groundGrace   = 0.f;
+        gait.airVelTrail   = glm::vec3{0.f};
+        for (int side = 0; side < 2; side++)
+        {
+            gait.feet[side].seen          = false;
+            gait.feet[side].groundValid   = false;
+            gait.feet[side].groundNormal  = UP;
+            gait.feet[side].landFromValid = false;
+        }
         return;
     }
 
@@ -1414,7 +1597,10 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
 
     const Foot& ft       = stance.feet[side];
     const float refFloor = gait.smoothFloorValid ? gait.smoothFloorZ : b.footFloorZ;
-    const float footZ    = refFloor + bd.pos[foot].z * b.m2w;
+    const float ankleH   = bd.pos[foot].z * b.m2w;
+    const float footZ    = refFloor + ankleH;
+    const float a        = boneLength(thigh, calf) * b.legM2w;
+    const float l        = boneLength(calf, foot) * b.legM2w;
     // legs: walking, the walk and run cycle's foot, planted in the world or swinging (gaitFoot), turned its own way.
     const bool gaitLegs = newGait() && gait.legs > 0.f;
     float      footYaw  = ft.yaw;
@@ -1425,9 +1611,45 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     }
     else
     {
-        // (legs: standing, the feet planted; in the air, tucked under the body: no old cycle easing out, no lean)
-        target = glm::vec3{ft.pos.x, ft.pos.y, footZ + ft.lift * b.m2w} +
-                 (newGait() ? UP * (0.18f * gait.air * b.m2w) : gaitOffset(b, side) + leanFeet(b));
+        Gait::Foot& g = gait.feet[side];
+        g.swingArch   = 0.f;
+        // (terrainik) Standing still on slopes/stairs: trace exact ground height & surface normal under each foot!
+        const float     refCenterZ = gait.centerGroundValid ? gait.centerGroundZ : refFloor;
+        const GroundHit sHit       = sampleFootGround(b, ft.pos, t.pos.z, refCenterZ);
+        if (sHit.valid && gait.ikGrounded)
+        {
+            const float smoothRate = 1.f - za::exp(-20.f * gait.dt);
+            g.groundZ              = g.groundValid ? g.groundZ + (sHit.z - g.groundZ) * smoothRate : sHit.z;
+            g.groundValid          = true;
+            g.groundNormal = safeNormalize(glm::mix(g.groundNormal, sHit.normal, 1.f - za::exp(-14.f * gait.dt)), UP);
+        }
+        else if (!gait.ikGrounded)
+        {
+            g.groundNormal = safeNormalize(glm::mix(g.groundNormal, UP, 1.f - za::exp(-8.f * gait.dt)), UP);
+        }
+        const float standAnkleZ = (g.groundValid && gait.ikGrounded ? g.groundZ : refFloor) + ankleH;
+        glm::vec3   standTarget = glm::vec3{ft.pos.x, ft.pos.y, standAnkleZ + ft.lift * b.m2w} +
+                                  (newGait() ? glm::vec3{0.f} : gaitOffset(b, side) + leanFeet(b));
+        if (newGait() && gait.air > 1e-3f)
+        {
+            // (terrainik) Calm, hip-relative airborne leg pose (immune to falling-speed floor-filter lag):
+            // knees gently bent (~30-42 deg), slight natural stagger, gentle velocity trail, zero knee-up spikes.
+            const float legLen     = a + l;
+            const float riseFactor = za::clamp(velocity().z / 280.f, -1.f, 1.f);
+            const float bendDrop   = (side == 0 ? (0.85f - 0.04f * riseFactor) : (0.90f + 0.02f * riseFactor)) * legLen;
+            const float stagger    = (side == 0 ? 0.08f : -0.07f) * legLen;
+            glm::vec3   velTrail   = -gait.airVelTrail * 0.022f;
+            if (const float vLen = glm::length(velTrail); vLen > 0.14f * legLen && vLen > 1e-4f)
+            {
+                velTrail *= (0.14f * legLen) / vLen;
+            }
+            const glm::vec3 airTarget = glm::vec3{ft.pos.x, ft.pos.y, t.pos.z - bendDrop} + b.fwd * stagger + velTrail;
+            target                    = glm::mix(standTarget, airTarget, gait.air);
+        }
+        else
+        {
+            target = standTarget;
+        }
         // legs2: a standing step (turning on the spot, squaring up) rolls as the walk's: the heel up as it leaves, the
         // toes up as it lands, half the walk's (a short step), flat at both ends; rolled about the ball or the heel.
         float roll = 0.f;
@@ -1438,27 +1660,31 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
                                         : za::clamp(vr_body_gait_heel.value, 0.f, 40.f);
             roll = -0.5f * most * za::sin(glm::two_pi<float>() * s); // (the first half heel up, the second toes up)
             target += footRoll(b, side, yawForward(footYaw), roll);
-            gait.feet[side].pitch = roll;
+            g.pitch = roll;
         }
         else if (newGait())
         {
-            // (gaitfix) Smoothly ease residual foot pitch and height out of gait on stop/jump (no 1-frame snap).
-            gait.feet[side].pitch -= gait.feet[side].pitch * (1.f - za::exp(-14.f * gait.dt));
-            if (gait.legsBlend > 1e-3f && gait.feet[side].seen)
+            // (terrainik) In flight, gently point toes downward (~-14 deg); on ground, ease smoothly back to 0.
+            // Never pin airborne target.z to stale world g.drawn.z (that folded knees to 140 deg on jump launch!).
+            const float wantPitch = -14.f * gait.air;
+            g.pitch += (wantPitch - g.pitch) * (1.f - za::exp(-12.f * gait.dt));
+            if (gait.ikGrounded && gait.legsBlend > 1e-3f && g.seen)
             {
-                target.z = glm::mix(target.z, gait.feet[side].drawn.z, gait.legsBlend);
+                target.z = glm::mix(target.z, g.drawn.z, gait.legsBlend);
             }
         }
         else
         {
-            gait.feet[side].pitch = 0.f;
+            g.pitch = 0.f;
+        }
+        if (newGait() && gait.landBlend > 1e-3f && g.landFromValid)
+        {
+            target = glm::mix(target, t.pos + g.landFromRel, gait.landBlend);
         }
     }
     const glm::vec3 footFwd = yawForward(footYaw);
     const glm::vec3 footLeft{-footFwd.y, footFwd.x, 0.f};
     const glm::vec3 outward = side == 0 ? footLeft : -footLeft;
-    const float     a       = boneLength(thigh, calf) * b.legM2w;
-    const float     l       = boneLength(calf, foot) * b.legM2w;
 
     // Standing still: the knee over the foot, both straight ahead.
     {
@@ -1627,6 +1853,54 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     const float thighNow = a * kickStretch * legLong;
     const float shinNow  = l * kickStretch * legLong;
 
+    // (terrainik) Hip-relative ankle & knee-angle slew limiter: runs during swings, landings, airborne, and
+    // slope/stair transitions (never dragging a world-locked planted stance foot on flat ground), guaranteeing zero
+    // single-frame knee/ankle snaps across discrete stair risers, steep ramp lips, or momentum landings.
+    const bool plantedFlat = gaitLegs && gait.feet[side].planted && gait.landBlend <= 0.05f && gait.slope < 0.06f &&
+                             za::abs(gait.terrainDrop) < 0.5f;
+    if (newGait() && !plantedFlat && !kicking && swim < 0.05f && lying < 0.05f && sliding < 0.05f && climbW < 0.05f &&
+        gait.feet[side].seen && gait.dt > 0.f && gait.dt < 0.1f &&
+        glm::distance(t.pos, gait.feet[side].drawnHip) < 1.2f * (a + l))
+    {
+        const glm::vec3 prevRel = gait.feet[side].drawn - gait.feet[side].drawnHip;
+        glm::vec3       wantRel = target - t.pos;
+        if (!gaitLegs || !gait.feet[side].planted || gait.landBlend > 0.05f)
+        {
+            const glm::vec3 diff    = wantRel - prevRel;
+            const float     step    = glm::length(diff);
+            const float     maxStep = 8.5f * (a + l) * gait.dt;
+            if (step > maxStep && step > 1e-4f)
+            {
+                wantRel = prevRel + diff * (maxStep / step);
+            }
+        }
+        const auto kneeOf = [&](float d)
+        {
+            const float c = za::clamp((d * d - thighNow * thighNow - shinNow * shinNow) /
+                                          za::max(2.f * thighNow * shinNow, 1e-4f),
+                                      -1.f,
+                                      1.f);
+            return glm::degrees(za::acos(c));
+        };
+        const float prevK   = kneeOf(glm::length(prevRel));
+        const float wantK   = kneeOf(glm::length(wantRel));
+        const float maxK    = 1150.f * gait.dt;
+        const float dk      = wantK - prevK;
+        const float wantLen = glm::length(wantRel);
+        if (za::abs(dk) > maxK && wantLen > 1e-4f)
+        {
+            const float clampedK = za::clamp(prevK + za::copysign(maxK, dk), 0.f, 160.f);
+            const float newLen   = za::sqrt(za::max(0.f,
+                                                    thighNow * thighNow + shinNow * shinNow +
+                                                        2.f * thighNow * shinNow * za::cos(glm::radians(clampedK))));
+            if (!gaitLegs || !gait.feet[side].planted || gait.landBlend > 0.05f || newLen >= wantLen)
+            {
+                wantRel *= newLen / wantLen;
+            }
+        }
+        target = t.pos + wantRel;
+    }
+
     glm::vec3 bend;
     glm::vec3 knee = twoBone(t.pos, target, thighNow, shinNow, kneeDir + outward * 0.1f, kneeDir, bend);
     if (newGait() && gait.legsBlend > 1e-3f && !kicking)
@@ -1666,10 +1940,29 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         }
     }
     f.rot = basis(footFwd * toe.x + footLeft * toe.y + UP * toe.z, UP);
+    // (terrainik) Align each planted/standing foot sole to the traced terrain surface normal (faded during mid-swing
+    // and special poses), then layer heel-to-toe gait pitch cleanly on top.
+    glm::vec3   surfUp  = UP;
+    glm::vec3   surfFwd = footFwd;
+    const float alignW  = (1.f - gait.air) * (1.f - swim) * (1.f - lying) * (1.f - sliding) * (1.f - climbW) *
+                          (1.f - 0.65f * gait.feet[side].swingArch);
+    if (alignW > 1e-3f)
+    {
+        const glm::vec3 n         = safeNormalize(gait.feet[side].groundNormal, UP);
+        const glm::vec3 crossAxis = glm::cross(UP, n);
+        if (const float sinA = glm::length(crossAxis); sinA > 1e-4f)
+        {
+            const float     angle    = za::min(glm::radians(45.f), za::atan2(sinA, za::max(0.f, n.z))) * alignW;
+            const glm::mat3 surfTilt = glm::mat3_cast(glm::angleAxis(angle, crossAxis / sinA));
+            f.rot                    = surfTilt * f.rot;
+            surfUp                   = surfTilt * UP;
+            surfFwd                  = surfTilt * footFwd;
+        }
+    }
     if (gait.feet[side].pitch != 0.f) // (legs2: the walk's, or a standing step's)
     {
-        // legs: rolled heel to toe (toes up: about the foot's own left-right line, the toes towards UP).
-        f.rot = glm::mat3_cast(glm::angleAxis(glm::radians(gait.feet[side].pitch), glm::cross(footFwd, UP))) * f.rot;
+        // legs: rolled heel to toe (toes up: about the foot's own left-right line, the toes towards surface up).
+        f.rot = glm::mat3_cast(glm::angleAxis(glm::radians(gait.feet[side].pitch), glm::cross(surfFwd, surfUp))) * f.rot;
     }
     if (swim > 1e-3f)
     {
@@ -1722,6 +2015,7 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // legs: where the ankle was drawn, where the walk and run cycle's next swing or start takes it from.
     Gait::Foot& drawn = gait.feet[side];
     drawn.drawn       = f.pos;
+    drawn.drawnHip    = t.pos;
     drawn.drawnYaw    = footYaw;
     drawn.seen        = true;
 }

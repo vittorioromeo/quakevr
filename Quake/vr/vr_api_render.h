@@ -250,8 +250,9 @@ extern "C"
         VR_DRAW_OTHER,
         VR_DRAW_GROUPS
     };
-    int VR_ViewEntityGroup(const struct entity_s* e); // -1: not a view entity
-    int VR_AliasMirrored(const struct entity_s* e);   // mirrored instances batch and cull separately
+    int VR_ViewEntityGroup(const struct entity_s* e);   // -1: not a view entity
+    int VR_AliasEyeShareable(const struct entity_s* e); // eyerepeat: its instance data the same in both eyes (r_alias.c)
+    int VR_AliasMirrored(const struct entity_s* e);     // mirrored instances batch and cull separately
     int VR_AliasTwoSided(const struct entity_s* e); // drawn from both sides: the armour's joint leather (vr_agarmor_bridge.cpp;
                                                     // its sheet laps where the plates' rows cross)
     int VR_AliasNearEye(
@@ -512,6 +513,7 @@ extern "C"
     int VR_AliasSolidGhost(
         const struct entity_s* e); // r_alias.c: e is a Ghost Hands hand: its depth drawn first, then only its nearest surface blended
     int VR_AliasBatchPosed(void); // r_alias.c: the world's posed models batched, their bones one buffer (vr_alias_batch_posed)
+    int VR_DrawMerge(void); // gl_draw.c, vr_text3d.cpp: vr_draw_merge's bits (drawcalls: 1 the 3D screens' parts, 2 the 2D quads)
     int VR_AliasDepthPrepass(const struct entity_s* e); // r_alias.c: e drawn into the eye's depth before it is shaded
                                                         // (your body and its mirror image, the world's models)
     int VR_WorldLitReuse(

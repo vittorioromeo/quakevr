@@ -619,6 +619,8 @@ void Draw_Init (void)
 //
 //==============================================================================
 
+#include "vr/iw/gl_draw_group.c" // QVR (drawcalls): the 2D quads grouped by texture where they do not overlap (vr_draw_merge 2)
+
 /*
 ================
 Draw_Flush
@@ -631,6 +633,13 @@ void Draw_Flush (void)
 
 	if (!numbatchquads)
 		return;
+	// QVR BEGIN (drawcalls): segments of other textures closed (vr_draw_merge 2)
+	if (draw_numsegments)
+	{
+		Draw_FlushGrouped ();
+		return;
+	}
+	// QVR END
 
 	if (scrap_dirty && glcanvas.texture == scrap_texture)
 		Scrap_Upload ();
@@ -661,6 +670,8 @@ Draw_SetTexture
 static void Draw_SetTexture (gltexture_t *tex)
 {
 	if (tex == glcanvas.texture)
+		return;
+	if (Draw_GroupTexture (tex)) // QVR (drawcalls): only a segment closed (vr_draw_merge 2)
 		return;
 	Draw_Flush ();
 	glcanvas.texture = tex;
