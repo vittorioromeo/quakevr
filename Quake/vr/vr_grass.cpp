@@ -7,6 +7,9 @@
 #include "vr_grassburn.hpp"
 #include "vr_grasscut.hpp"
 #include "vr_grasssurf.hpp"
+#include "vr_grassslide_test.hpp"
+#include "vr_flatmove.hpp"
+#include "vr_slide.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -2355,6 +2358,28 @@ constexpr float BODY_EYE_HEIGHT = 36.f;
 // Lying flat: your body's length on the grass behind your head (units).
 constexpr float BODY_LYING_LENGTH = 56.f;
 
+// grassslide: sliding, your body down on the grass along the slide's way (`vel`; still: `yaw`) -- a band `radius` a
+// side from vr_grass_slide_length's 0.4 behind your feet to its 0.6 ahead (the legs first, the trunk leant back),
+// pushed along the way and crushed vr_grass_slide_crush, springing back over vr_grass_slide_recover once you are past
+// (longer than a foot's: the trail stays flattened behind you). A row a frame: at a slide's speed (8 u a frame at 72
+// Hz, 30 at 20 Hz) each frame's row overlaps the last, so the trail has no gaps. Returns the circles splatted.
+int splatSlide(const glm::vec3& feet, const glm::vec2& vel, const float yaw, const float radius, const float crushReach)
+{
+    const float     a     = yaw * (3.14159265f / 180.f);
+    const glm::vec2 dir   = glm::dot(vel, vel) > 1.f ? glm::normalize(vel) : glm::vec2{za::cos(a), za::sin(a)};
+    const float     len   = za::clamp(vr_grass_slide_length.value, 0.f, 160.f) * za::max(crushReach, 0.25f);
+    const float     crush = za::clamp(vr_grass_slide_crush.value, 0.f, 1.f);
+    const float     dur   = za::clamp(vr_grass_slide_recover.value, 0.05f, 20.f);
+    const int       steps = 1 + static_cast<int>(len / za::max(radius * 0.75f, 4.f));
+    for (int i = 0; i <= steps; ++i)
+    {
+        const float     along = len * (static_cast<float>(i) / static_cast<float>(steps) - 0.4f);
+        const glm::vec3 at    = feet + glm::vec3{dir * along, 0.f};
+        bendmap::splatCircle(bendmap::Circle{at, vel, radius * 1.5f, 1.f, radius, crush, dur});
+    }
+    return steps + 1;
+}
+
 // grassshade: the light styles' levels now (the world's, r_lightbuffer: 1 for 'm'; r_fullbright's style 0 at 1),
 // 4 a vec4, for GrassInstance::lightStyles.
 void fillLightStyles(GrassUbo& ubo)
@@ -2459,9 +2484,14 @@ void updateFrameUbo()
             if (wanted(playerFeet, za::max(playerRad, PLAYER_FOOTPRINT)))
             {
                 splatWalker(playerFeet, v, yaw, PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
-                const float eyeUp = camPos.z - playerFeet.z;
-                const float bodyR = za::clamp(vr_grass_body.value, 0.f, 64.f) * crushReach;
-                if (eyeUp < BODY_EYE_HEIGHT && bodyR > 0.f)
+                const float eyeUp  = camPos.z - playerFeet.z;
+                const float bodyR  = za::clamp(vr_grass_body.value, 0.f, 64.f) * crushReach;
+                const float slideR = za::clamp(vr_grass_slide_width.value, 0.f, 128.f) * 0.5f * crushReach;
+                if (slideR > 0.f && (flatmove::sliding() || slide::headsetSliding()))
+                {
+                    n.bodies += splatSlide(playerFeet, v, yaw, slideR, crushReach);
+                }
+                else if (eyeUp < BODY_EYE_HEIGHT && bodyR > 0.f)
                 {
                     // (crouched: a circle under you; lying: a row of them from your head back along your body)
                     const float     lie = za::clamp((BODY_EYE_HEIGHT - eyeUp) / 24.f, 0.f, 1.f);
@@ -5921,6 +5951,7 @@ void testFrame()
     shadowBenchFrame();
     burnmap::testFrame();
     cut::testFrame();
+    slidetest::frame();
     if (grassTest.kind == TestKind::None)
     {
         return;
@@ -6243,6 +6274,7 @@ void init()
     burnmap::init();
     burnmap::setChunkTest(&hasGrassChunk); // (burns kept only where grass grows)
     cut::init();
+    slidetest::init();
 }
 
 void prepare()

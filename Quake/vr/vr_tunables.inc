@@ -3648,6 +3648,10 @@ QVR_TUNABLE(vr_grass_crush, "75") // degrees from upright a blade lies under som
 QVR_TUNABLE(vr_grass_crush_radius, "1") // what a body crushes under it, times its half width (you: 16 units), with a falloff at its edge
 QVR_TUNABLE(vr_grass_foot, "9") // units: the crush under each foot of a walker (you, monsters: two feet, a dog four; times its size over a player's, and vr_grass_crush_radius)
 QVR_TUNABLE(vr_grass_body, "10") // units: crouched or lying, your body's crush on the grass: circles this big under you, a row of them back from your head lying flat (times vr_grass_crush_radius)
+QVR_TUNABLE(vr_grass_slide_width, "28") // grassslide (his words 2026-12-07: "make player slides crush grass"): units: sliding (flatscreen play's slide, a headset's vr_slide), the band your body crushes along the slide's way, across (times vr_grass_crush_radius); 0: the crouched body's crush as before
+QVR_TUNABLE(vr_grass_slide_length, "48") // units: the body's length on the grass along the slide (legs ahead, the trunk behind: 0.6 of it ahead of your feet, 0.4 behind)
+QVR_TUNABLE(vr_grass_slide_crush, "1") // the slide's crush, 0..1 (1: as flat as under a foot)
+QVR_TUNABLE(vr_grass_slide_recover, "3") // seconds the slide's trail takes to spring back once you are past (vr_grass_recover is a foot's: 1.2): the path stays flattened behind you
 QVR_TUNABLE(vr_grass_hand_radius, "5") // grasshands (his words 2026-12-05: "it should be possible to disturb the blades of grass with your hands"): units: an empty hand's bend round it in the grass (full inside half of it); 0: hands bend nothing
 QVR_TUNABLE(vr_grass_hand_held, "1") // what a hand holds (a weapon, a prop, a torch): its bend round its length, times its thickness (plus 2 units); 0: only the hand
 QVR_TUNABLE(vr_grass_hand_push, "1") // a hand's (and what it holds) push on the blades, times a body's (weaker toward the tips: a hand near the top of the blades only brushes them)

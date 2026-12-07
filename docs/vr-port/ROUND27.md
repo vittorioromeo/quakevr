@@ -398,3 +398,29 @@ scratch/nextfails_bisect*.txt). None is a plain regression with an obvious fix; 
   next commit sampled since the test exists (12-02 2/2, 12-03 3/1, 12-04..12-07 2/2): the known fail of archive/ROUND26.md.
   It passed only on corpsegun's own branch (7c4e6a28d7, 4/0); corpsegun5-9's gun-mass changes not bisected.
 - Tests run: the four on 15 commits; no fix, so no tests_for list.
+
+## grassslide: a slide crushes a body-wide trail in the grass that stays down (branch agent/grassslide, 2026-12-07)
+
+His words (2026-12-07): "Can you also make player slides crush grass?"
+- **Before**: a slide already crushed what a run does (the two feet's circles: ~31 u across), springing back over
+  vr_grass_recover (1.2 s) behind you, so by the slide's end most of its trail was standing again (7 of 18 lane points
+  still crushed at the end of a 330 u slide on e1m3; 1 of 18 bent past 0.25 a second later).
+- **Now** (vr_grass.cpp splatSlide, from updateFrameUbo's local-player block): while you slide on the ground
+  (flatmove::sliding: flatscreen play's crouch slide; slide::headsetSliding: a headset's vr_slide) your body lies on the
+  grass along the slide's way (its velocity; still: the view's yaw): a row of crush circles vr_grass_slide_width across
+  (28 u) from 0.4 of vr_grass_slide_length (48 u) behind your feet to 0.6 ahead (legs first), pushed along the way, crush
+  vr_grass_slide_crush (1), springing back over vr_grass_slide_recover (3 s) once you are past. It replaces the crouched
+  body's circle while sliding (the feet's splats stay). Same bend map, no new system. Width 0: as before.
+  Tunables (Debug > Tunables, Grass): Crush: Slide Width / Length / Strength / Recover.
+- **vr_grass_slide_test [noslide|old]** (vr_grassslide_test.{hpp,cpp}; Debug > Grass > Grass: Slide Test): flatscreen
+  play on a grassy map: from vr_grass_goto's sample, the longest grassy lane clear for the player on a 64 u grid out to
+  512 u, 16 ways (e1m3: 448 u at yaw 180); run, crouch at 96 u; the bend map read 0.08 s behind you on the path's line
+  and 11 u either side every frame; the lane before (none crushed) and as the slide ends (most crushed), and a second
+  later (printed). `old`: vr_grass_slide_width 0 for the run (his value put back). Screenshot looking back down the trail.
+- Numbers (e1m3, slid 97..426 u, 76 frames): crushed lane points before 0; at the slide's end 7/18 old -> 15/18 now; a
+  second later bent past 0.25: 1/18 old -> 9/18 now. Path behind you: 1.00 on the line and both sides, old and now.
+  Image: scratch/gs_before_after.png (top old, bottom now; right: Show the Bend Map, a second after the slide).
+- Also: vr_playercolour.cpp includes <stdlib.h> for its test's atof (a new file moved the unity batches; it had leaned on
+  a neighbour's include).
+- Open: remote players' slides crush nothing more than their feet (the client sees no slide flag for them). The trail's
+  hold is one recover time for the whole band; a slide's start springs back first.
