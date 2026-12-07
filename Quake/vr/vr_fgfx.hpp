@@ -18,6 +18,8 @@ namespace qvr::fgfx
 // Once a frame, before the eyes: fades the glows, queues the beams and the trail.
 // `flat`: flatscreen play's view (vr_view.cpp), the beams drawn in the scene's translucent pass.
 void queue(const hands::State& s, bool flat = false);
+// (mpsync) The other players whose force grab this client draws now (their avatars': vr_mp_sync_report).
+[[nodiscard]] int othersShown();
 
 // How much `e` glows (0..1), for the renderers.
 [[nodiscard]] float entityGlow(const entity_t* e);

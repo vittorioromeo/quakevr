@@ -6655,6 +6655,114 @@ def force_grab(s, srv, inst, ent, play, label):
     return wpn
 
 
+def sync_lines(s, insts):
+    """vr_mp_sync_report on each of `insts` -> per instance {ent: (voice, fg_off, fg_main, slide)} as it sees them."""
+    marks = [i.mark() for i in insts]
+    for i in insts:
+        i.cmd("vr_mp_sync_report")
+    out = []
+    for i, since in zip(insts, marks):
+        n, _ = i.wait(r"mp_sync: done", 10, since, "%s's sync report" % i.name)
+        seen = {}
+        for l in i.lines[since:n + 1]:
+            m = re.match(r"mp_sync: seen_by \d+ ent (\d+) voice (-?\d+) fg (\d+) (\d+) slide (\d) guess (\d) wisps (\d)", l.strip())
+            if m:
+                seen[int(m.group(1))] = tuple(int(x) for x in m.groups()[1:])
+        out.append(seen)
+    return out
+
+
+def sync_until(s, insts, done, tries=30):
+    """sync_lines until done(per instance) (a definite end: at most `tries` reports) -> the last."""
+    got = []
+    for _ in range(tries):
+        got = sync_lines(s, insts)
+        if done(got):
+            break
+    return got
+
+
+def mpsync(s):
+    """mpsync (his items 2026-12-07, 'the entire player and world states ... correctly synchronized between all
+    players'): what each client has of a player matches that player's own. A (VR mock) and flat B on a dedicated server:
+    11 each one's voice (vr_voice, now in his calibration: A feminine, B masculine) as both clients have it; 1 A's force
+    grab (a super shotgun pickup ahead, the trigger held: locked on) in B's copy of him as on A's own stats; 9 B's
+    crouch-walk (crouch held, then running) is no slide on his own client (the server's STAT_QVR_MOVESTATE; his client's
+    guess from his input took it for one) nor in A's copy."""
+    s.client_sound = True  # (the sounds each client started round the other: vr_mp_near)
+    srv, a, b, ea, eb = join(s, flat="B")
+    # 11: the voices.
+    a.cmd("vr_voice 1")
+    b.cmd("vr_voice 0")
+    got = sync_until(s, [a, b], lambda g: g[0].get(ea, (0,))[0] == 1 and g[1].get(ea, (0,))[0] == 1 and
+                     g[0].get(eb, (1,))[0] == 0 and g[1].get(eb, (1,))[0] == 0)
+    s.check("11: A's feminine voice and B's masculine one as both clients have them (his calibration's voice)",
+            got[0].get(ea, (0,))[0] == 1 and got[1].get(ea, (0,))[0] == 1 and got[0].get(eb, (1,))[0] == 0 and
+            got[1].get(eb, (1,))[0] == 0, "A sees %s, B sees %s" % (got[0], got[1]))
+    # ... and heard so: A's jump grunt on B is the feminine copy, B's on A Quake's own (the sounds each started round the
+    # other, vr_mp_near; before: each client's own vr_voice for every player).
+    t0 = time.time()
+    for who in (a, b):
+        who.cmd("+jump")
+    a.quiet(r"mp_(move|pos): ", 0.5, 10, "A jumped")
+    for who in (a, b):
+        who.cmd("-jump")
+    heard_b = near_counts(near_lines(b, ea, time.time() - t0 + 0.5))
+    heard_a = near_counts(near_lines(a, eb, time.time() - t0 + 0.5))
+    fem_b = [k for k in heard_b if k.startswith("sound:vr/fem/")]
+    fem_a = [k for k in heard_a if k.startswith("sound:vr/fem/")]
+    s.check("11: B hears A's jump grunt in her feminine voice, A hears B's in Quake's own", fem_b and not fem_a,
+            "B heard of A %s; A heard of B %s" % (sorted(k for k in heard_b if k.startswith("sound:")) or "-",
+                                                  sorted(k for k in heard_a if k.startswith("sound:")) or "-"))
+    # 1: A's force grab, locked on to the pickup ahead.
+    srv.cmd("developer 1; vr_test_spawn 116; vr_test_spawn_dist 150")
+    put_at(srv, a, ea, OPEN_SPOT, 90)
+    since = srv.mark()
+    a.cmd("impulse 241")
+    srv.wait(r"test spawn: weapon_supershotgun at", 10, since, "the super shotgun pickup ahead of A")
+    a.cmd("-grabright; vr_mock_button main grip 0; vr_mock_hand main 0.2 1.2 -0.3 60 0 0; "
+          "vr_mock_hand off -0.25 1.1 -0.2 70 0 0; +attack")
+    got = sync_until(s, [a, b], lambda g: g[0].get(ea, (0, 0, 0))[2] != 0 and
+                     g[1].get(ea, (0, 0, 0))[1:3] == g[0].get(ea, (0, 0, 0))[1:3])
+    a.cmd("-attack")
+    srv.cmd("developer 0")
+    own, seen = got[0].get(ea, (0, 0, 0, 0)), got[1].get(ea, (0, 0, 0, 0))
+    s.check("1: A's force grab on (his own stats) and B's copy of him has the same (target, state)",
+            own[2] != 0 and seen[1:3] == own[1:3],
+            "A's own off/main %d/%d (main: ent %d state %d), B's of him %d/%d" % (
+                own[1], own[2], own[2] >> 2, own[2] & 3, seen[1], seen[2]))
+    # 9: B's crouch-walk: crouched first, then running (A out of his way).
+    put_at(srv, a, ea, side_spot(srv, eb))
+    put_at(srv, b, eb, OPEN_SPOT, 90)
+    b.quiet(r"mp_(move|pos): ", 0.5, 20, "B at rest")
+    b.cmd("cl_alwaysrun 1; +flatcrouch")
+    sync_lines(s, [a, b])
+    b.cmd("+forward")
+    slid_own = slid_copy = guessed = 0
+    for _ in range(12):  # (a definite end: 12 reports while he walks crouched)
+        g = sync_lines(s, [a, b])
+        slid_own += g[1].get(eb, (0, 0, 0, 0, 0))[3]
+        guessed += g[1].get(eb, (0, 0, 0, 0, 0))[4]
+        slid_copy += g[0].get(eb, (0, 0, 0, 0, 0))[3]
+    b.cmd("-forward; -flatcrouch")
+    s.check("9 (red): the old guess from B's own input takes his crouch-walk for a slide (the bug reproduced)",
+            guessed > 0, "guessed in %d of 12 reports" % guessed)
+    s.check("9: B's crouch-walk is no slide on his own client nor in A's copy (12 reports each)",
+            slid_own == 0 and slid_copy == 0, "slide in B's own %d, A's copy %d" % (slid_own, slid_copy))
+    # 4: B fires his gun a few times; its barrel smokes after on his own client and on A's copy of it.
+    b.quiet(r"mp_(move|pos): ", 0.5, 20, "B at rest")
+    b.cmd("impulse 154")  # (a shotgun in his main hand: a flat player starts empty-handed)
+    weapon_until(s, srv, eb, 4)
+    b.cmd("+attack")
+    for _ in range(4):
+        sync_lines(s, [a, b])
+    b.cmd("-attack")
+    got = sync_until(s, [a, b], lambda g: g[1].get(eb, (0,) * 6)[5] != 0 and g[0].get(eb, (0,) * 6)[5] != 0)
+    s.check("4: B's gun smokes after his shots on his own client and on A's copy of it (his wisps)",
+            got[1].get(eb, (0,) * 6)[5] != 0 and got[0].get(eb, (0,) * 6)[5] != 0,
+            "wisps (hand bits) B's own %d, A's of him %d" % (got[1].get(eb, (0,) * 6)[5], got[0].get(eb, (0,) * 6)[5]))
+
+
 def forcegrab(s):
     """Force grab of a weapon of the level in coop, by each player: a super shotgun pickup (the map's kind, vr_test_spawn
     116) 150 units ahead of B; B's force grab (the mock's: point, trigger, flick, grip) brings it to his hand, his; it is
@@ -12464,6 +12572,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             climb(s)
         elif test == "mp_forcegrab":
             forcegrab(s)
+        elif test == "mp_sync":
+            mpsync(s)
         elif test == "mp_weaponwheel":
             weaponwheel(s)
         elif test == "mp_rules":
@@ -12652,6 +12762,7 @@ SUITE = [
     ("mp_cosmetics", ()),
     ("mp_flatbody", ()),
     ("mp_slide", ()),
+    ("mp_sync", ()),
     ("mp_slide_vr", ()),
     ("mp_slide_grass", ()),
     ("mp_bodysync", ()),

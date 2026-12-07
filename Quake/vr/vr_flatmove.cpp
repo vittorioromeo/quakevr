@@ -4438,6 +4438,10 @@ bool slidePose()
     {
         return slide::state(cl.viewentity).on;
     }
+    if (flatplay::active() && !cls.demoplayback) // (mpsync: a remote client's, as its server has it)
+    {
+        return (cl.stats[protocol::STAT_QVR_MOVESTATE] & protocol::moveStateSliding) != 0;
+    }
     return sliding();
 }
 
@@ -4451,9 +4455,22 @@ bool sliding()
     {
         return slide::state(cl.viewentity).on && !slide::state(cl.viewentity).airborne;
     }
-    // A client of another server: his crouch held, on the ground, at a slide's speed.
+    // mpsync (his item 9): a client of another server: the server's word (STAT_QVR_MOVESTATE), as the host's client
+    // reads its own server above -- not a guess from his own input, which took a crouch-walk at speed for a slide.
+    if (!cls.demoplayback)
+    {
+        const int state = cl.stats[protocol::STAT_QVR_MOVESTATE];
+        return (state & protocol::moveStateSliding) != 0 && (state & protocol::moveStateAirborne) == 0;
+    }
+    return guessedSlide(); // (a demo: its stats may be an older server's)
+}
+
+bool guessedSlide()
+{
+    // His crouch held, on the ground, at a slide's speed.
     const float speed = za::sqrt(cl.velocity[0] * cl.velocity[0] + cl.velocity[1] * cl.velocity[1]);
-    return slideOn() && flatplay::crouchHeld() && cl.onground && speed > za::clamp(vr_flat_slide_end.value, 0.f, 300.f);
+    return flatplay::active() && slideOn() && flatplay::crouchHeld() && cl.onground &&
+           speed > za::clamp(vr_flat_slide_end.value, 0.f, 300.f);
 }
 
 float slideShare()

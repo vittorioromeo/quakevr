@@ -2356,6 +2356,9 @@ za::Vector<Item> pageDebugReports()
         command("Network: Player Avatars", "vr_mp_avatars")
             .help("vr_mp_avatars: the other players' heads, hands and weapons as this client has them (QVR_SVC_AVATAR) and, "
                   "hosting, as the server has them from their moves."),
+        command("Network: Player State Sync", "vr_mp_sync_report")
+            .help("vr_mp_sync_report: each player's voice, force grab, slide and gun smoke as this client has them (yours "
+                  "from your settings and the server's stats, the others' from their avatars): compare two games' consoles."),
         command("Network: Player Preferences", "vr_mp_prefs")
             .help("vr_mp_prefs: your per-player preferences (grip, reload and holster modes, gun angles...) that differ "
                   "from the defaults and, hosting, each player's as the server judges him by (those unlike the server's own)."),

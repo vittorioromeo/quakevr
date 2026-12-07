@@ -68,6 +68,8 @@ extern "C"
                    float*       fvol,
                    float        attenuation,
                    float* pitch); // start of S_StartSound: a gun's shot varied and its layers started, an empty gun's click (vr_gunsfx.cpp); 0: not played
+    sfx_t* VR_SndVoiceOf(int entnum, sfx_t* sfx); // start of S_StartSound (mpsync): a player's voice sound in his own
+                                                  // voice (vr_voice.cpp: the feminine copy, "vr/fem/..."), else sfx
     void VR_SndStopAll(void); // S_StopAllSounds, the channels cleared: every voice let go (none left on a cleared channel)
     int VR_SndHoldsSfx(const sfx_t* sfx); // S_ForgetGameSounds: nonzero: the game-time render still plays it (kept)
     void VR_SndRebase(int delta); // S_RebaseSoundTime: paintedtime moved back by delta (its wrap): the voices' carried render with it

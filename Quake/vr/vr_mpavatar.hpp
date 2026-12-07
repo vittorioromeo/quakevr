@@ -73,7 +73,8 @@ struct Avatar
     za::U8      holsterClip[VrDrawnHolsters::count]{};
     za::U8      holsterAttach[VrDrawnHolsters::count]{}; // their attachments (vr_attach.hpp Kind)
     VrDrawnLamp lamp;
-    VrDrawnGear gear; // his worn gear as he drew it (syncfix), from his entity's origin; a bot's: placed here
+    VrDrawnGear gear;   // his worn gear as he drew it (syncfix), from his entity's origin; a bot's: placed here
+    int forceGrab[2]{}; // (mpsync) his force grab, [0] off, [1] main: entity * 4 + state as your STAT_QVR_FGOFF / _FGMAIN
 };
 // The gear byte's slide bit (mpslide, 2026-11-20): the server's slide (slide::onServer, a flat-screen player's or a
 // headset's), so the others pose his body slid as he sees his own (the armour is the byte's low two bits).
@@ -85,9 +86,14 @@ inline constexpr int avatarGearPent    = 8;
 inline constexpr int avatarGearRing    = 16;
 inline constexpr int avatarGearSuit    = 32;
 inline constexpr int avatarGearSliding = 128;
+// mpsync (his item 1): his force grab follows the record (writeForceGrab: two longs, the off hand's and the main's), so
+// the others draw his beams and his target's outline in his colours as he sees his own.
+inline constexpr int avatarGearForceGrab = 64;
 // The server's gear byte for client entity `ent` (after the holsters): the armour he wears, 0 none .. 3 red; his
 // power-ups; his slide.
 [[nodiscard]] int gearByte(const edict_t* ent);
+// ... and at the record's end, with gearByte's avatarGearForceGrab: his force grab (server::forceGrabState).
+void writeForceGrab(sizebuf_t* msg, const edict_t* ent, int gear);
 
 // vr_client.cpp's dispatch: QVR_SVC_AVATAR's body (after its sub-command byte).
 void parse();
@@ -172,7 +178,7 @@ void clear();
 // The client sends his up when it changes (a "vr_avatarcal" client command, reliable, at most every
 // vr_net_avatarcal_interval); the server keeps one per client slot and passes it on to every client (QVR_SVC_AVATARCAL,
 // reliable), and all of them to a joining client. Multiplayer only.
-inline constexpr int numCalFields = 84;
+inline constexpr int numCalFields = 85;
 struct Calibration
 {
     int                v[numCalFields]{};
@@ -181,6 +187,9 @@ struct Calibration
 
 // Player entity `ent`'s calibration as this client has it, or nullptr: none (yet, or a client that sends none).
 [[nodiscard]] const Calibration* calibrationOf(int ent);
+// (mpsync) Player entity `ent`'s voice (vr_voice: 0 masculine, 1 feminine) as his calibration says; this client's own
+// player (and single player's): your vr_voice. -1: not a player, or none received (his sounds as recorded).
+[[nodiscard]] int voiceOf(int ent);
 // The server's side: client `slot`'s world scale as his calibration says (vr_world_scale) -> false: none came yet.
 [[nodiscard]] bool serverWorldScale(int slot, float& scale);
 // The server's side (QC's avatarbody: a dead player's body as his avatar's own, avatardoll): client `slot`'s body build

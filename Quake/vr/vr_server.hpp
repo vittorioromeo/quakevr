@@ -34,6 +34,9 @@ void init(); // registers commands
 // (bots3) Whether client slot `slot`'s entity is a bot (FrikBot: a "player" whose QC is not a human's, the slot itself
 // not active; MP_PLAN.md B11 part 3).
 [[nodiscard]] bool isBot(int slot);
+// (mpsync) Player `ent`'s force grab in `hand` (0 off, 1 main): entity * 4 + state (1 aimed, 2 locked, 3 pulled), 0
+// none. His own client's STAT_QVR_FGOFF / _FGMAIN, and the others' in his avatar (mpavatar::avatarGearForceGrab).
+[[nodiscard]] int forceGrabState(struct edict_s* ent, int hand);
 // A bot's weapon in `hand` (0 off, 1 main) placed as every client draws it (view::placeHeld at its QC handpos, handrot;
 // its avatar sends this place): false none (an empty hand, a fist).
 [[nodiscard]] bool botHeld(struct edict_s* bot, int hand, view::HeldPlace& out);

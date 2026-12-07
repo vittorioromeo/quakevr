@@ -492,6 +492,51 @@ His OK (2026-12-07): remote players' slides crush grass as yours does (grassslid
 - Open: a headset B (mp_slide_vr's vr_slide) not run on grass (same bit, same splat). His slide crush is drawn at his
   entity's place, not his body copy's placed spot (B7's lerp: the same place within a frame or two).
 
+## mpsync: player state synchronized by pattern: voice, force grab, own slide, wisps (branch agent/mpsync, 2026-12-07, part done)
+
+His items (2026-12-07, mp_local1.ps1), audited by root cause; fixed by pattern, one mechanism each. QVR_NET_VERSION 58.
+
+| # | Site | Pattern | Visible effect | Fixed? |
+|---|------|---------|----------------|--------|
+| 11 | vr_voice.cpp VR_SndVoice (S_LoadSound) | A local cvar applied to every player's effect (vr_voice transformed `player/*.wav` themselves) | your voice change heard on everyone's pains; never the others' | yes: replicated calibration + per-entity sound |
+| 1 | vr_fgfx.cpp queue (STAT_QVR_FG*) | Client-only state never sent (own stats only) | others' force grab drew nothing | yes: avatar record |
+| 9 | vr_flatmove.cpp sliding/slidePose | Remote client guesses server state from its own input (host reads sv directly) | client 2 saw his crouch-walk as a slide | yes: server stat |
+| 4 | vr_muzzlewisps.cpp (hands + loose only) | Effect run for the local player's guns only | others' guns never smoked | yes: from their shots |
+| - | vr_slide.cpp ownSlide (host) | Host branch hard-coded client 1 (`server.slide[1]`) | a splitscreen seat 2+ headset slide read seat 1's | yes: `state(cl.viewentity)` |
+| 10 | vr_view_hands.cpp limbHold, vr_modelcollide.cpp (ragdoll/prop drag holds) | Client drawing reads the listen server's physics (`sv.active`, box3d::ragdollHold) | client 2's hands never snap to the corpse; his copy on client 1 is what client 2 drew (open) | no (plan below) |
+| - | vr_view.cpp press-back (box3d::pressOffset) | same (`sv.active`) | the hands' press-back on props host-only | no |
+| 2 | vr_wounds.cpp apply | Seeds are already shared (splitfix3: FNV of the message); the initial state is not: the world point is painted on each client's own pose of the entity (lerp, frame; a player's copy vs his own body) | positions differ per client | no: needs the hit in the entity's frame at the server's pose |
+| 3 | vr_hotblade.cpp otherBarrelOf -> mpavatar::weaponOwner (drawn-entity pointer lookup) | Owner lookup by this frame's drawn entity (hypothesis: the kick's redraw is not the copy's recorded entity, so no owner -> cold) | heat flicks to cold during his firing animation | no (not reproduced here) |
+| 5 | nail pistol ammo screen in ADS (client 2) | not found in the time (no `sv.active` read on the ADS path; vr_view.cpp's only one is the press-back) | blank on the remote client | no |
+
+- **Voice (11)**: Quake's voice names are his recordings always; the feminine copy is `vr/fem/<name>` (VR_SndDerived
+  loads Quake's file under it, chained for vr/derived/*; VR_SndVoice transforms only those). S_StartSound calls
+  VR_SndVoiceOf: a voice sound on player entity N plays his copy by mpavatar::voiceOf(N): yours (and single player's,
+  the menu's) your vr_voice, another's his calibration's new 85th field "voice" (QVR_SVC_AVATARCAL, "vr_avatarcal 6").
+  None received: his recordings. His pitch/formant settings are not sent (the copy uses yours).
+- **Force grab (1)**: server::forceGrabState (vr_server.cpp, one helper for the stats and the avatar); the avatar's gear
+  byte bit 64 (avatarGearForceGrab) then two longs at the record's end. fgfx::queueOthers draws each other player's
+  beam (aimed, not for flat players) or tendril (locked, pulled) from his copy's drawn hand to the target in his player
+  colour (playercolour::slotColour; his own vr_forcegrab_hue override is not sent). His target's outline is not drawn.
+- **Own slide (9)**: STAT_QVR_MOVESTATE (bit 0 sliding, bit 1 airborne: slide::onServer); a remote flat client's
+  slidePose/sliding read it (a demo keeps the old guess: flatmove::guessedSlide). Headset clients already used the
+  prediction's slide (predict::ownSlide).
+- **Wisps (4)**: muzzlewisps::otherFrame / otherSmoking: 4 pooled sources keyed by player and hand (a new shot takes a
+  free one or the least smoke); gunfx othersFrame each frame drives them at the copy's drawn muzzle while his shots
+  (QVR_SVC_FIRED -> otherHeats, wispDue) charge them. Gated by vr_gunfx_enemies like the others' heat.
+- **vr_mp_sync_report** (vr_mpavatar.cpp): "mp_sync: seen_by E ent N voice V fg OFF MAIN slide S guess G wisps W" per
+  player as this client has him, then "mp_sync: done" (Debug > Reports: Network: Player State Sync).
+- **mp_test.py mp_sync** (A VR mock, flat B, dedicated): 12/0 -- voices on both clients; B hears A's jump grunt as
+  `vr/fem/player/plyrjmp8.wav`, A hears B's as Quake's; A's force grab (main: locked, ent*4+2) equal in B's copy;
+  B's crouch-walk: the old guess said slide in 8 of 12 reports (red), the stat 0 on B and in A's copy; B's shotgun
+  smokes on B (bit 2) and in A's copy (bit 2).
+- Suite (this branch): mp_version 12/0, mp_avatar 18/0, mp_avatarcal 10/0, mp_wpnsync_flat 22/0, mp_forcegrab 10/0,
+  mp_cosmetics 32/0, mp_slide 9/0, mp_slide_vr 8/0, mp_predictslide 18/0, mp_voice 27/0, mp_mpsync 12/0;
+  mp_holstersync 15/1 (0.085 m > 7 cm) fails the same on origin/next (built and run there). The rest of mp_* not run.
+- Plan for 10 (the next pattern fix): send each player's own ragdoll/prop-drag hold (box3d::RagdollHold: num, part,
+  point and turn in the part's frame) to him (stats or a snapshot record, as STAT_QVR_FOEGRAB*); limbHold reads it on a
+  remote client against vr_netragdoll's drawn parts. His copy on the others follows (they draw his hands as he drew
+  them). The press-back the same way.
 ## gunbody258: a knocked-down enemy's gun stays out of its own body again; agrunt 258 bisected (branch agent/gunbody258, 2026-12-07)
 
 - **Bisect** (seed 1, built per commit): not a next commit. 9982457ea3 is not corpsegun's merge (it is a later branch's,

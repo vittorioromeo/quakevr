@@ -361,8 +361,14 @@ enum Stat : int
     // revolverRecordByte): 0x80 | its chambers with a shell in, from the one under the hammer; 0 shut or no revolver.
     // Drawn swung out where it is holstered (vr_view.cpp setupHolsterRevolvers), the live ones its clip.
     STAT_QVR_HOLSTERRV0,
-    STAT_QVR_END = STAT_QVR_HOLSTERRV0 + 6
+    // mpsync (his item 9): the server's word on how this player moves, so a remote client poses its own player by it, not
+    // by a guess from its own input (a crouch-walk at speed was taken for a slide): bit 0 sliding (slide::onServer),
+    // bit 1 that slide off the ground (a ledge mid-slide). The host's client reads its server directly, the same state.
+    STAT_QVR_MOVESTATE = STAT_QVR_HOLSTERRV0 + 6,
+    STAT_QVR_END
 };
+inline constexpr int moveStateSliding  = 1;
+inline constexpr int moveStateAirborne = 2;
 
 inline constexpr int numHolsters = 6;
 

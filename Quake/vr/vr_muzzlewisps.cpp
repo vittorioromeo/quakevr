@@ -104,8 +104,11 @@ struct HandWisps
     double    activeSince{-1.0}; // cl.time they started (-1: none left)
     int       peakPoints{0}, peakDrawn{0};
 };
-constexpr int kSources = 2 + maxLoose;
-HandWisps     hands[kSources]; // your hands', then the loose guns' (2 + their index)
+constexpr int kSources = 2 + maxLoose + maxOthers;
+constexpr int kOthers  = 2 + maxLoose;
+HandWisps     hands[kSources]; // your hands', then the loose guns' (2 + their index), then the other players' (mpsync)
+int otherKeys[maxOthers]{-1, -1, -1, -1}; // seat-shared: whose gun each other player's source follows (player * 2 + hand)
+static_assert(maxOthers == 4);
 
 int          advancedFrame = -1;
 double       lastTime      = -1.0;
@@ -524,13 +527,13 @@ void init()
     Cmd_AddCommand("vr_smoke_blow_check", check_f);
 }
 
-void handFrame(int hand, const Gun& gun, bool fired)
+namespace
 {
-    if (hand < 0 || hand > 1)
-    {
-        return;
-    }
-    HandWisps& h = hands[hand];
+// Source `index`'s gun as drawn this frame (a hand's, an other player's).
+void sourceFrame(int index, const Gun& gun, bool fired)
+{
+    const int  hand = index;
+    HandWisps& h    = hands[index];
     if (gun.barrels != h.gun.barrels || gun.charge != h.gun.charge || gun.alpha != h.gun.alpha)
     {
         h.charge   = 0.f; // (another gun: the last one's smoke stays with what it let go)
@@ -548,6 +551,65 @@ void handFrame(int hand, const Gun& gun, bool fired)
             Con_Printf("gunfx wisps stop hand %d (fired)\n", hand);
         }
     }
+}
+} // namespace
+
+void handFrame(int hand, const Gun& gun, bool fired)
+{
+    if (hand >= 0 && hand <= 1)
+    {
+        sourceFrame(hand, gun, fired);
+    }
+}
+
+void otherFrame(int player, int hand, const Gun& gun, bool fired)
+{
+    const int key  = player * 2 + hand;
+    int       slot = -1;
+    for (int i = 0; i < maxOthers && slot < 0; i++)
+    {
+        slot = otherKeys[i] == key ? i : -1;
+    }
+    if (slot < 0)
+    {
+        if (!fired)
+        {
+            return;
+        }
+        // A free place, else the one with the least smoke left (what it let go fades on as it is taken).
+        slot = 0;
+        for (int i = 0; i < maxOthers; i++)
+        {
+            const HandWisps& o = hands[kOthers + i];
+            if (otherKeys[i] < 0 || o.charge < hands[kOthers + slot].charge)
+            {
+                slot = i;
+                if (otherKeys[i] < 0)
+                {
+                    break;
+                }
+            }
+        }
+        HandWisps& o    = hands[kOthers + slot];
+        o.gun           = Gun{};
+        o.charge        = 0.f;
+        o.lastShot      = -1.0;
+        otherKeys[slot] = key;
+    }
+    sourceFrame(kOthers + slot, gun, fired);
+}
+
+bool otherSmoking(int player, int hand)
+{
+    const int key = player * 2 + hand;
+    for (int i = 0; i < maxOthers; i++)
+    {
+        if (otherKeys[i] == key)
+        {
+            return hands[kOthers + i].charge > 0.f && wanted();
+        }
+    }
+    return false;
 }
 
 bool smoking(int hand)
@@ -671,6 +733,10 @@ void clear()
     for (HandWisps& h : hands)
     {
         h = HandWisps{};
+    }
+    for (int& k : otherKeys)
+    {
+        k = -1;
     }
     for (int i = 0; i < kSources; i++)
     {

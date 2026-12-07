@@ -53,6 +53,14 @@ void looseFrame(int index, const Gun& gun);
 // Whether loose gun `index` still holds smoke to let go.
 [[nodiscard]] bool looseSmoking(int index);
 
+// mpsync (his item 4: the wisps were your guns' alone): another player's gun in `hand` ([0] off, [1] main) as his copy
+// draws it this frame (`fired`: his shot came this frame, QVR_SVC_FIRED), its smoke charged by his shots as yours by
+// yours (vr_gunfx.cpp othersFrame). maxOthers such guns at once (a new shot takes the one with least smoke left).
+constexpr int maxOthers = 4;
+void          otherFrame(int player, int hand, const Gun& gun, bool fired);
+// Whether player `player`'s gun in `hand` still holds smoke to let go.
+[[nodiscard]] bool otherSmoking(int player, int hand);
+
 // The scene's translucent pass (vr_particles.cpp): moved on once a frame, drawn in every view.
 void drawTranslucent();
 

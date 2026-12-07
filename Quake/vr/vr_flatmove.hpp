@@ -52,6 +52,9 @@ void frame(bool on);
 // off the lip of e1m1's button ramp, a third of a second in the air, the view rose 3.7 units over the body and fell on
 // landing, the gun and the body with it). sliding() is the slide on the ground (its sound, the tests).
 [[nodiscard]] bool slidePose();
+// A slide guessed from this client's own input (his crouch held, on the ground, at a slide's speed): a demo's slide
+// (sliding); before mpsync a remote client's, which took a crouch-walk at speed for one (vr_mp_sync_report's red check).
+[[nodiscard]] bool guessedSlide();
 
 // How much further down the slide puts his eyes now (units; flatplay::crouchDrop adds it).
 [[nodiscard]] float slideDrop();
