@@ -3094,7 +3094,7 @@ QVR_TUNABLE(vr_flat_body_bob, "1") // the drawn body and hands ride this share o
 QVR_TUNABLE(vr_flat_ads_sway, "0.15") // the ironsight keeps this share of the hands' sway (0..1; 0: none, the sights exact while moving)
 QVR_TUNABLE(vr_flat_ads_sway_side, "0.3") // aiming (ironsight or a zoom gun alike, eased with the aim's travel), the hands' sideways and fore-aft sway and the turn lag's yaw keep this share (0..1; 1: as hipfire); on an ironsight on top of vr_flat_ads_sway
 QVR_TUNABLE(vr_flat_ads_sway_up, "0.3") // and their up and down sway and the turn lag's pitch (0..1)
-QVR_TUNABLE(vr_flat_ads_bob, "0.15") // and this share of the walk's bob (0..1); no breathing sighted, so at rest the sights stay exact
+QVR_TUNABLE(vr_flat_ads_bob, "0.05") // and this share of the walk's bob (0..1); no breathing sighted, so at rest the sights stay exact
 QVR_TUNABLE(vr_flat_bob_fwd, "1") // the drawn body, arms and gun bob forward and back on a walk, in step with it, along the view's forward, pitch included (0..3; 1: 0.6 units each way at a run); 0 none. Separate from vr_flat_bob
 QVR_TUNABLE(vr_flat_ads_bob_fwd, "0.15") // sighted, this share of it (0..1)
 QVR_TUNABLE(vr_flat_bob_look_down, "0.25") // flatfeel: looking straight down, this share of Quake's view bob (cl_bob) stays, less of it the further down (sin^2 of the pitch: the share that moves the eye towards the feet); level unchanged (0..1; 1: as Quake)

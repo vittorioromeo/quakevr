@@ -266,5 +266,6 @@ extern cvar_t vr_flat_bob_up;
 extern cvar_t vr_flat_bob_gun_fwd;
 extern cvar_t vr_flat_bob_roll;
 extern cvar_t vr_flat_bob_2h_side;
+extern cvar_t vr_flat_bob_tp_scale;
 
 } // namespace qvr
