@@ -41,7 +41,7 @@ inline constexpr Tunable vr_bullettime_sound_on{"vr_bullettime_sound_on", "items
 inline constexpr Tunable vr_bullettime_sound_off{"vr_bullettime_sound_off", "items/inv2.wav", tunableValue("items/inv2.wav")};
 inline constexpr Tunable vr_bullettime_sound_denied{"vr_bullettime_sound_denied", "misc/menu2.wav", tunableValue("misc/menu2.wav")};
 #else
-extern Tunable tunables[3488]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3489]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_bullettime_fx_tint = tunables[31];
 inline constexpr Tunable& vr_bullettime_min = tunables[1020];
 inline constexpr Tunable& vr_bullettime_fx_desat = tunables[1021];

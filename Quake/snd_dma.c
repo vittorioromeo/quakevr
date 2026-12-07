@@ -636,7 +636,10 @@ void S_StartSoundPitch (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, f
 	if (nosound.value)
 		return;
 
-	// QVR BEGIN: the sounds heard, for vr_mp_near (MP_PLAN.md, sync audit)
+	// QVR BEGIN: a player's voice sound in his own voice, not this client's (mpsync: vr_voice.cpp)
+	sfx = VR_SndVoiceOf (entnum, sfx);
+
+	// the sounds heard, for vr_mp_near (MP_PLAN.md, sync audit)
 	VR_MpHeardSound (entnum, entchannel, sfx->name, origin); // QVR: the sounds heard, for vr_mp_near (MP_PLAN.md, sync audit)
 
 	if (!VR_SndShot (entnum, entchannel, sfx, origin, &fvol, attenuation, &pitch)) // QVR: a shot varied, its layers started; an empty gun's click (vr/vr_gunsfx.cpp)

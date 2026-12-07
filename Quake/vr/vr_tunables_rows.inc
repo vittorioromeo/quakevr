@@ -1487,6 +1487,7 @@ QVR_TUNABLE_SLIDER(vr_knockdown_stir_joints, "Stirring Joints", 1.0f, 4.0f, 1.0f
 QVR_TUNABLE_SLIDER(vr_knockdown_stir_head, "Stirring: Head", 0.0f, 3.0f, 0.1f, "%.1f", 0.0f, 10.0f, "How likely a move is the head's, against the arms' and legs'. 0: the head never stirs.")
 QVR_TUNABLE_SLIDER(vr_knockdown_stir_arms, "Stirring: Arms", 0.0f, 3.0f, 0.1f, "%.1f", 0.0f, 10.0f, "How likely a move is an arm's or a hand's. 0: the arms never stir.")
 QVR_TUNABLE_SLIDER(vr_knockdown_stir_legs, "Stirring: Legs", 0.0f, 3.0f, 0.1f, "%.1f", 0.0f, 10.0f, "How likely a move is a leg's. 0: the legs never stir.")
+QVR_TUNABLE_SLIDER(vr_knockdown_gun_self_weight, "Gun: Weight on Own Body", 0.0f, 6.0f, 0.5f, "%.1fx", 0.0f, 10.0f, "A knocked-down enemy's gun, while its own falling or lying body presses on it, weighs this many times the gun weight and its wrist is held: the gun stays out of its torso and legs. 0: weightless, as before.")
 QVR_TUNABLE_SLIDER(vr_knockdown_stir_force, "Stirring Force", 0.0f, 4.0f, 0.1f, "%.1fx", 0.0f, 10.0f, "How hard the moves drive their joints: enough at 1 to lift a limb off the floor through its whole turn; less, a limb lying on the floor lags or stays.")
 
 QVR_TUNABLE_GROUP("Combat > Melee")

@@ -2458,6 +2458,34 @@ extern "C" int VR_ActiveWeaponStat(edict_t* ent)
     return wid >= 0 && wid < static_cast<int>(za::getArraySize(itemBits)) ? itemBits[wid] : 0;
 }
 
+int qvr::server::forceGrabState(edict_t* ent, int hand)
+{
+    if (!ent || !bindings().isVrProgs)
+    {
+        return 0;
+    }
+    const FieldOffsets& f           = fields();
+    const auto          entityField = [](edict_t* e, int ofs) -> edict_t*
+    {
+        const int v = ofs >= 0 ? fieldInt(e, ofs) : 0;
+        return v ? PROG_TO_EDICT(v) : nullptr;
+    };
+    const int targetOfs = hand ? f.mainhand_fgtarget : f.offhand_fgtarget;
+    const int lockedOfs = hand ? f.mainhand_fglocked : f.offhand_fglocked;
+    const int pulledOfs = hand ? f.mainhand_fgpulled : f.offhand_fgpulled;
+    if (edict_t* p = entityField(ent, pulledOfs);
+        p && !p->free && fieldFloatOr(p, f.fg_state, 0.f) == 1.f && entityField(p, f.fg_player) == ent &&
+        fieldFloatOr(p, f.fg_hand, -1.f) == static_cast<float>(hand))
+    {
+        return NUM_FOR_EDICT(p) * 4 + 3;
+    }
+    if (edict_t* t = entityField(ent, targetOfs); t && !t->free)
+    {
+        return NUM_FOR_EDICT(t) * 4 + (fieldFloatOr(ent, lockedOfs, 0.f) != 0.f ? 2 : 1);
+    }
+    return 0;
+}
+
 extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
 {
     climb::calcStats(client->edict, statsi); // any progs
@@ -2596,22 +2624,8 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
         const int v = ofs >= 0 ? fieldInt(e, ofs) : 0;
         return v ? PROG_TO_EDICT(v) : nullptr;
     };
-    const auto forcegrab = [&](int targetOfs, int lockedOfs, int pulledOfs, float hand)
-    {
-        if (edict_t* p = entityField(ent, pulledOfs);
-            p && !p->free && fieldFloatOr(p, f.fg_state, 0.f) == 1.f && entityField(p, f.fg_player) == ent &&
-            fieldFloatOr(p, f.fg_hand, -1.f) == hand)
-        {
-            return NUM_FOR_EDICT(p) * 4 + 3;
-        }
-        if (edict_t* t = entityField(ent, targetOfs); t && !t->free)
-        {
-            return NUM_FOR_EDICT(t) * 4 + (fieldFloatOr(ent, lockedOfs, 0.f) != 0.f ? 2 : 1);
-        }
-        return 0;
-    };
-    statsi[STAT_QVR_FGMAIN] = forcegrab(f.mainhand_fgtarget, f.mainhand_fglocked, f.mainhand_fgpulled, 1.f);
-    statsi[STAT_QVR_FGOFF]  = forcegrab(f.offhand_fgtarget, f.offhand_fglocked, f.offhand_fgpulled, 0.f);
+    statsi[STAT_QVR_FGMAIN] = qvr::server::forceGrabState(ent, 1);
+    statsi[STAT_QVR_FGOFF]  = qvr::server::forceGrabState(ent, 0);
 
     // Carrying, per hand: the object (the client draws it in the hand, vr_held.cpp).
     const auto carried = [&](int ofs)
@@ -2645,6 +2659,13 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     {
         statsi[STAT_QVR_MAGBIND0 + i] = static_cast<int>(fieldFloatOr(ent, magBind[i], 0.f));
     }
+
+    // mpsync: his slide as the server has it (the flat body's slide pose on a remote client: flatmove::sliding).
+    const int slideNum         = slide::clientSlot(ent);
+    statsi[STAT_QVR_MOVESTATE] = !slide::onServer(ent)
+                                     ? 0
+                                     : moveStateSliding |
+                                           (slideNum >= 0 && slide::state(slideNum).airborne ? moveStateAirborne : 0);
 }
 
 // QC's QVR_WPNFLAG_NOMAG (vr_defs.qc): a magazine gun with no magazine in (vr_reload.qc).
@@ -3092,7 +3113,8 @@ void writeAvatars()
         // (his holstered weapons as he drew them: B6b; a bot's, what it carries, placed by each client: syncfix)
         const VrDrawnHolsters botHolsters = bot ? botHolstered(ent) : noHolsters;
         writeDrawnHolsters(&tmp, m ? m->move.holsters : botHolsters, origin, false);
-        MSG_WriteByte(&tmp, mpavatar::gearByte(ent)); // (the armour he wears: his pauldrons' colour)
+        const int gearBits = mpavatar::gearByte(ent);
+        MSG_WriteByte(&tmp, gearBits); // (the armour he wears: his pauldrons' colour; his slide, his force grab)
         // (his guns as the server has them, and his torch as he drew it: wpnsync)
         writeGunLooks(&tmp, ent, m ? m->move.holsters : botHolsters);
         writeDrawnLamp(&tmp, m ? m->move.lamp : VrDrawnLamp{}, origin);
@@ -3114,6 +3136,7 @@ void writeAvatars()
         }
         const VrBodyPose& wroteBody = m ? m->move.body : body; // (the yaw as the client reads it back: writeBodyPose)
         writeDrawnGear(&tmp, gear, origin, wroteBody.valid ? wroteBody.yaw : 0.f, hands);
+        mpavatar::writeForceGrab(&tmp, ent, gearBits); // (mpsync: his force grab, the others draw its beams)
 
         if (static_cast<int>(avatarsSent.size()) < svs.maxclients)
         {

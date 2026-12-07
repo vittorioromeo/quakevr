@@ -31,6 +31,7 @@
 #include "vr_engine_sound.hpp"
 #include "vr_files.hpp"
 #include "vr_climb.hpp"
+#include "vr_mpavatar.hpp"
 
 #include "Zancle/Algorithm/NthElement.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -1162,8 +1163,18 @@ void info_f()
 namespace qvr::voice
 {
 
+const char* feminineBase(const char* name)
+{
+    constexpr char prefix[] = "vr/fem/";
+    return name && q_strncasecmp(name, prefix, sizeof(prefix) - 1) == 0 ? name + sizeof(prefix) - 1 : nullptr;
+}
+
 bool isVoice(const char* name)
 {
+    if (const char* base = feminineBase(name))
+    {
+        return isVoice(base); // (a feminine copy's: the voice sound it copies)
+    }
     for (const char* v : voiceSounds)
     {
         if (q_strcasecmp(name, v) == 0)
@@ -1227,7 +1238,8 @@ extern "C" short* VR_SndVoice(
     int*        outSamples,
     int*        outLoop)
 {
-    if (vr_voice.value < 0.5f || !qvr::voice::isVoice(name) || samples <= 0 || rate <= 0 || outRate <= 0)
+    // (mpsync: the feminine copies alone; Quake's names stay his recordings, whatever this client's vr_voice)
+    if (!qvr::voice::feminineBase(name) || !qvr::voice::isVoice(name) || samples <= 0 || rate <= 0 || outRate <= 0)
     {
         return nullptr;
     }
@@ -1256,4 +1268,25 @@ extern "C" short* VR_SndVoice(
     loadStats.seconds += Sys_DoubleTime() - t0;
     loadStats.audioSeconds += static_cast<double>(samples) / rate;
     return data;
+}
+
+extern "C" sfx_t* VR_SndVoiceOf(int entnum, sfx_t* sfx)
+{
+    if (!sfx || entnum > MAX_SCOREBOARD || qvr::voice::feminineBase(sfx->name) || !qvr::voice::isVoice(sfx->name))
+    {
+        return sfx;
+    }
+    // (a player's: his voice as his calibration says; none (the menu's, a local sound): yours)
+    const int voice = entnum > 0 ? qvr::mpavatar::voiceOf(entnum) : (vr_voice.value >= 0.5f ? 1 : 0);
+    if (voice != 1)
+    {
+        return sfx;
+    }
+    char name[MAX_QPATH];
+    if (q_snprintf(name, sizeof(name), "vr/fem/%s", sfx->name) >= static_cast<int>(sizeof(name)))
+    {
+        return sfx;
+    }
+    sfx_t* const copy = S_PrecacheSound(name);
+    return copy ? copy : sfx;
 }

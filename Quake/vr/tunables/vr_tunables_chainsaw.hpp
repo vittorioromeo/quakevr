@@ -31,7 +31,7 @@ inline constexpr Tunable vr_chainsaw_drop_fuel_min{"vr_chainsaw_drop_fuel_min", 
 inline constexpr Tunable vr_chainsaw_drop_run{"vr_chainsaw_drop_run", "3", tunableValue("3")};
 inline constexpr Tunable vr_chainsaw_damage{"vr_chainsaw_damage", "120", tunableValue("120")};
 #else
-extern Tunable tunables[3488]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3489]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_chainsaw_smoke = tunables[1086];
 inline constexpr Tunable& vr_chainsaw_smoke_alpha = tunables[1087];
 inline constexpr Tunable& vr_chainsaw_shake = tunables[1088];
@@ -52,7 +52,7 @@ inline constexpr Tunable& vr_chainsaw_pull_distance = tunables[1161];
 inline constexpr Tunable& vr_chainsaw_pull_speed = tunables[1162];
 inline constexpr Tunable& vr_chainsaw_drop_fuel_min = tunables[1163];
 inline constexpr Tunable& vr_chainsaw_drop_run = tunables[1165];
-inline constexpr Tunable& vr_chainsaw_damage = tunables[1497];
+inline constexpr Tunable& vr_chainsaw_damage = tunables[1498];
 #endif
 
 } // namespace qvr

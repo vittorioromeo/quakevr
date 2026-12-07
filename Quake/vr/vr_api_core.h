@@ -43,8 +43,10 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    57 // (57: every player's colour and its clothes flag in every game, and the team game's colours: "vr_hue <h> <s>
-       // <l> <clothes>", QVR_SVC_PLAYERCOLOURS 67, clothhue; 56: each player's Player Effects Saturation and Lightness:
+    58 // (58: mpsync: each player's voice in his calibration, QVR_SVC_AVATARCAL's 85 fields, "vr_avatarcal 6"; his
+       // force grab in his avatar, the gear byte's avatarGearForceGrab; his slide in STAT_QVR_MOVESTATE; 57: every
+       // player's colour and its clothes flag in every game, and the team game's colours: "vr_hue <h> <s> <l>
+       // <clothes>", QVR_SVC_PLAYERCOLOURS 67, clothhue; 56: each player's Player Effects Saturation and Lightness:
        // "vr_hue <h> <s> <l>", QVR_SVC_PLAYERPOS2 65's records, fxhsl; 55: each player's control scheme: the
        // "vr_scheme" client command, a scheme byte in QVR_SVC_PLAYERPOS's records, nameicons; 54: each player's body
        // action -- the kick, stomp, leg sweep, wall kick

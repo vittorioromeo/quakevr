@@ -20,6 +20,13 @@ void init(); // the settings' callbacks, the commands (vr_voice_test, vr_voice_e
 
 [[nodiscard]] bool isVoice(const char* name); // one of the player's own voice sounds (voiceSounds), "player/pain1.wav"
 
+// (mpsync, his item 11) Each player's sounds in his own voice: Quake's names are his recordings as they are; the
+// feminine copy of one is "vr/fem/<its name>" (VR_SndDerived loads Quake's under it, VR_SndVoice transforms it). A
+// sound started on player entity N (S_StartSound: VR_SndVoiceOf) is his copy by his vr_voice (mpavatar::voiceOf:
+// yours, or his calibration's), so a change of yours is heard by everyone and never changes the others' voices.
+// The name under the feminine prefix, or nullptr: not a feminine copy's name.
+[[nodiscard]] const char* feminineBase(const char* name);
+
 // `in` (-1..1 at inRate) pitched up `semitones` with its formants raised `formantPercent`, into `out` (at outRate,
 // the same duration). Anything the main thread's: no shared state.
 void transform(const za::Vector<float>& in, int inRate, int outRate, float semitones, float formantPercent, za::Vector<float>& out);

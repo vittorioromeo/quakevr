@@ -19,6 +19,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_content.h"
+#include "vr_voice.hpp"
 
 using namespace qvr;
 using namespace qvr::audio;
@@ -49,6 +50,13 @@ constexpr DerivedSound derivedSounds[] = {
 
 extern "C" const char* VR_SndDerived(const char* name, float* rate)
 {
+    // (mpsync) A voice sound's feminine copy: the sound it copies (itself derived: its source, at its rate).
+    if (const char* base = qvr::voice::feminineBase(name))
+    {
+        *rate                    = 1.f;
+        const char* const source = VR_SndDerived(base, rate);
+        return source ? source : base;
+    }
     for (const DerivedSound& d : derivedSounds)
     {
         if (!ZA_STRCMP(d.name, name))

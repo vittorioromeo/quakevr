@@ -23,6 +23,7 @@
 #include "vr_region_shared.h"
 #include "vr_view.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
+#include "tunables/vr_tunables_knockdown.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -478,6 +479,75 @@ void easeGunMass(RagdollBodies& r, int side, bool dead, float dt)
         b3Shape_SetDensity(r.gun[i], r.gunDensity[i] * now, true);
     }
 }
+
+// gunbody258: whether ragdoll `r`'s gun shape on `side` was pushed by one of its own parts this step (a contact point
+// with impulse: one its self-collision refused, an aim's or a tug's, has none).
+[[nodiscard]] bool gunSelfPushed(const RagdollBodies& r, int side)
+{
+    const b3ShapeId              gun = r.gun[static_cast<za::SizeT>(side)];
+    za::Array<b3ContactData, 16> contacts{};
+    const int                    n = b3Shape_GetContactData(gun, contacts.data(), 16);
+    for (int k = 0; k < n; k++)
+    {
+        const b3ContactData& c    = contacts[static_cast<za::SizeT>(k)];
+        const b3BodyId       body = b3Shape_GetBody(B3_ID_EQUALS(c.shapeIdA, gun) ? c.shapeIdB : c.shapeIdA);
+        bool                 own  = false;
+        for (int p = 0; p < r.count && !own; p++)
+        {
+            own = B3_ID_EQUALS(r.body[static_cast<za::SizeT>(p)], body);
+        }
+        for (int m = 0; own && m < c.manifoldCount; m++)
+        {
+            for (int q = 0; q < c.manifolds[m].pointCount; q++)
+            {
+                if (c.manifolds[m].points[q].totalNormalImpulse > 0.f)
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Whether ragdoll `r`'s gun hand on `side` is welded (weldWrist).
+[[nodiscard]] bool wristWelded(const RagdollBodies& r, int side)
+{
+    const b3JointId j = r.gunWeld[static_cast<za::SizeT>(side)][0];
+    return B3_IS_NON_NULL(j) && b3Joint_IsValid(j);
+}
+
+// gunbody258: a living ragdoll's gun off the level (vr_knockdown_gun_level < 2): its wrist welded from its making
+// (createRagdollGuns; turning with the drive's, followDrive) and its hand's part swept (gunSafety); it weighs
+// vr_knockdown_gun_self_weight times vr_knockdown_gun_weight while its own body pushes on it (made against it, a fall
+// onto it, lying on it), at once, held gunMassHold after the last push, then eased out over gunMassEase. Weightless
+// with a free wrist (as corpsegun5-6 left it), the hand's tiny mass at the end of the gun's lever gave way to the
+// falling torso and legs, and the drawn hand turning off its part remade the shape nearly every step, each new shape's
+// contacts without their last push (agrunt 258: a shotgun 1.7 units into them as it fell, a rocket launcher 2.1). The
+// weight alone left the shotgun at 1.6, the weld alone both; welded from the first push only, the rocket launcher
+// 2-3. Its aims, tugs and get-ups stay weightless: its body meets the gun through none of them (contacts.cpp
+// selfTouches), so nothing pushes it there.
+void easeSelfMass(RagdollBodies& r, int side, float dt)
+{
+    const za::SizeT i      = static_cast<za::SizeT>(side);
+    const float     weight = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
+    const bool      pushed = r.gunDensity[i] > 0.f && weight > 0.f && gunSelfPushed(r, side);
+    r.gunUntouched[i]      = pushed ? 0.f : r.gunUntouched[i] + za::max(dt, 0.f);
+    const float goal       = pushed || r.gunUntouched[i] <= gunMassHold ? weight : 0.f;
+    const float most       = za::max(weight, 1.f) * za::max(dt, 0.f) / gunMassEase;
+    const float now        = goal > r.gunShare[i] ? goal : za::max(goal, r.gunShare[i] - most);
+    if (now != r.gunShare[i])
+    {
+        r.gunShare[i] = now;
+        b3Shape_SetDensity(r.gun[i], r.gunDensity[i] * now, true);
+    }
+    // (Kept welded when it no longer weighs: unwelded then and welded again at the next push, as it was then, the
+    // rocket launcher went 2.4-3 units in and two more of agrunt 264's aims failed.)
+    if (wristWelded(r, side))
+    {
+        followDrive(r, side, dt);
+    }
+}
 } // namespace
 
 void holdWeldPoses(const RagdollBodies& r, glm::quat* rot, glm::vec3* pos)
@@ -690,7 +760,7 @@ bool gunPressed(const RagdollBodies& r, b3ShapeId shape)
     {
         if (B3_IS_NON_NULL(r.gun[i]) && B3_ID_EQUALS(r.gun[i], shape))
         {
-            return r.gunUntouched[i] <= 0.f;
+            return r.gunLevel[i] && r.gunUntouched[i] <= 0.f; // (off the level: its own body's push, easeSelfMass)
         }
     }
     return false;
@@ -736,6 +806,7 @@ void levelOn(RagdollBodies& r, edict_t* ent, int side)
     r.gunShare[i]     = 0.f;
     r.gunUntouched[i] = gunMassHold + 1.f;
     b3Body_SetSafetyFactor(body, gunSafety);
+    unweldWrist(r, side); // (welded while its own body pushed on it, easeSelfMass: welded again as it is now)
     weldWrist(r, modelOf(ent), side);
     if (vr_knockdown_debug.value >= 2.f)
     {
@@ -799,14 +870,18 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
         r.gunPart[i]    = hand;
         r.gunLocal[i]   = xf;
         r.gunHalf[i]    = h;
-        // (made weighing on a corpse; a living one's from its first touch of the level; next's weightless shape
-        // without the level)
-        r.gunLevel[i]     = levelFor(ent);
-        r.gunShare[i]     = r.gunLevel[i] && (ent->v.health <= 0.f || vr_knockdown_gun_heavy.value == 0.f) ? 1.f : 0.f;
-        r.gunUntouched[i] = gunMassHold + 1.f;
+        // (made weighing on a corpse; a living one's from its first touch of the level; off the level weighing as its
+        // body's push would make it (gunbody258: made against its chest, a shouldered rocket launcher was still 1.7
+        // units in as the fall began), eased out 0.1 s on if nothing pushes it)
+        r.gunLevel[i]          = levelFor(ent);
+        const float selfWeight = za::clamp(vr_knockdown_gun_self_weight.value, 0.f, 10.f);
+        r.gunShare[i] = r.gunLevel[i] ? (ent->v.health <= 0.f || vr_knockdown_gun_heavy.value == 0.f ? 1.f : 0.f) : selfWeight;
+        r.gunUntouched[i] = r.gunLevel[i] ? gunMassHold + 1.f : 0.f;
         r.gun[i]     = makeGunShape(body, num, s.corpseFriction, xf, h, r.gunDensity[i] * r.gunShare[i], r.gunLevel[i]);
         r.gunProp[i] = NUM_FOR_EDICT(p);
-        if (r.gunLevel[i])
+        // (gunbody258: a living one's off the level welded and swept too, its weight while its body pushes on it:
+        // easeSelfMass)
+        if (r.gunLevel[i] || (selfWeight > 0.f && r.gunDensity[i] > 0.f))
         {
             b3Body_SetSafetyFactor(body, gunSafety);
             weldWrist(r, model, side);
@@ -855,13 +930,17 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
                 followDrive(r, side, static_cast<float>(host_frametime));
                 easeGunMass(r, side, dead, static_cast<float>(host_frametime));
             }
+            else
+            {
+                easeSelfMass(r, side, static_cast<float>(host_frametime));
+            }
             continue;
         }
         if (valid)
         {
             const b3BodyId hand = b3Shape_GetBody(r.gun[i]);
             b3DestroyShape(r.gun[i], true);
-            if (r.gunLevel[i])
+            if (r.gunLevel[i] || wristWelded(r, side))
             {
                 b3Body_SetSafetyFactor(hand, b3DefaultBodyDef().safetyFactor);
             }
@@ -938,7 +1017,7 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
     if (!r.gunLevel[i])
     {
         b3DestroyShape(r.gun[i], false);
-        r.gun[i]      = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], 0.f, false);
+        r.gun[i] = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], false);
         r.gunLocal[i] = xf;
         if (vr_knockdown_debug.value >= 2.f)
         {
@@ -984,7 +1063,7 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
         return;
     }
     b3DestroyShape(r.gun[i], false);
-    r.gun[i] = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], true);
+    r.gun[i] = makeGunShape(body, r.num, s.corpseFriction, xf, r.gunHalf[i], r.gunDensity[i] * r.gunShare[i], r.gunLevel[i]);
     r.gunLocal[i] = xf;
     if (vr_knockdown_debug.value >= 2.f)
     {
