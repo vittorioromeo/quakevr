@@ -1463,11 +1463,63 @@ struct AliasBatch
     int         tris;
     int         lrz; // VR_LRZ_* (qlrz2)
 };
+struct DrawNote // drawcalls: a draw (VR_GLDrawNote): the innermost scope or GL group there, the program bound
+{
+    const char* scope;
+    unsigned    program;
+    int         count; // 1, a multi-draw's commands (each a driver draw under OpenGL ES: vr_glsafe.cpp)
+};
 struct GlPasses
 {
     za::Vector<PassBind>   binds;
     za::Vector<AliasBatch> batches;
+    za::Vector<DrawNote>   draws;
 } glPasses;
+
+// drawcalls: the frame's draws by scope and program (the most first): draws, the runs they came in (a run: draws in a
+// row with that scope and program; more runs than one: something else drawn between) and the program's name
+void printDraws()
+{
+    struct Row
+    {
+        const char* scope;
+        unsigned    program;
+        int         draws;
+        int         runs;
+    };
+    za::Vector<Row> rows;
+    int             switches = 0;
+    int             total    = 0;
+    for (za::SizeT i = 0; i < glPasses.draws.size(); i++)
+    {
+        const DrawNote& d = glPasses.draws[i];
+        const bool run = i == 0 || glPasses.draws[i - 1].scope != d.scope || glPasses.draws[i - 1].program != d.program;
+        switches += i > 0 && glPasses.draws[i - 1].program != d.program;
+        total += d.count;
+        Row* r = za::findIf(rows.begin(), rows.end(), [&](const Row& x) {
+            return x.scope == d.scope && x.program == d.program;
+        });
+        if (r == rows.end())
+        {
+            rows.pushBack({d.scope, d.program, 0, 0});
+            r = &rows.back();
+        }
+        r->draws += d.count;
+        r->runs += run;
+    }
+    za::insertionSort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.draws > b.draws; });
+    Con_Printf(
+        "vr_gl_passes: %d draws (%d calls) in %d scope/program rows, %d program switches between draws (draws, "
+        "runs in a row, scope, program)\n",
+        total,
+        static_cast<int>(glPasses.draws.size()),
+        static_cast<int>(rows.size()),
+        switches);
+    for (const Row& r : rows)
+    {
+        Con_Printf("  draws %4d runs %4d  %-28s %s\n", r.draws, r.runs, r.scope ? r.scope : "-", GL_ProgramName(r.program));
+    }
+}
 
 void printPasses()
 {
@@ -1537,6 +1589,12 @@ extern "C" void VR_GLPassBind(unsigned fbo)
         {fbo, vr_profcounts.drawcalls, stack.empty() ? nullptr : nodes[stack.back().node].name, nullptr});
 }
 
+extern "C" void VR_GLDrawNote(int multi)
+{
+    const int d = za::min(glMarkerStack.depth, 64);
+    glPasses.draws.pushBack({d > 0 ? glMarkerStack.names[d - 1] : nullptr, GL_CurrentProgram(), za::max(multi, 1)});
+}
+
 extern "C" void VR_GLPassBreak(const char* what)
 {
     const int d = za::min(glMarkerStack.depth, 64);
@@ -1567,6 +1625,7 @@ extern "C" void VR_ProfileFrame()
     if (vr_glpass_trace)
     {
         printPasses(); // (before the frame's draw count is reset)
+        printDraws();
         vr_glpass_trace = 0;
     }
     else if (vr_gl_passes.value != 0.f)
@@ -1574,6 +1633,7 @@ extern "C" void VR_ProfileFrame()
         Cvar_SetValueQuick(&vr_gl_passes, 0.f);
         glPasses.binds.clear();
         glPasses.batches.clear();
+        glPasses.draws.clear();
         vr_glpass_trace = 1;
     }
     if (nodes.empty())

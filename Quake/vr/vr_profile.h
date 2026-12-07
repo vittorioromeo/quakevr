@@ -37,6 +37,7 @@ extern "C"
     void       VR_ProfileEnd(void);                  // ends the innermost scope
     extern int vr_glpass_trace; // vr_gl_passes: this frame's draw framebuffer binds and alias batches are being noted
     void VR_GLPassBind(unsigned fbo); // gl_vidsdl.c's bind shadow, while vr_glpass_trace: a draw framebuffer bound
+    void VR_GLDrawNote(int multi); // glquake.h's draw macros, while vr_glpass_trace: a draw (multi: a multi-draw's count)
     void VR_GLPassBreak(
         const char* what); // gl_vidsdl.c's shadows, while vr_glpass_trace: a call a tiler may end its render pass at (qfov3)
     void VR_GLAliasBatch(

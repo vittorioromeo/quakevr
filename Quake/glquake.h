@@ -724,6 +724,7 @@ extern glprogs_t glprogs;
 
 void GL_UseProgram (GLuint program);
 GLuint GL_CurrentProgram (void); // QVR (questopt5-8)
+const char *GL_ProgramName (GLuint program); // QVR (drawcalls): its name, for the debug traces
 void GL_ClearCachedProgram (void);
 void GL_CreateShaders (void);
 // QVR BEGIN: the shaders made over the loading panel's frames (gl_shaders.c; QUEST_OPTIMISATIONS.md 6zi)
@@ -900,13 +901,15 @@ void R_UpdateLiquidAlpha (void); // QVR: the liquids' alphas from the settings, 
 #define VR_GLCT(kind, call) (vr_glct_on ? (void) (vr_glct_t0 = VR_GLCTNow (), (call), VR_GLCTAdd (kind)) : (void) (call))
 #define VR_GLCT_PTR(kind, call) (vr_glct_on ? VR_GLCTAddPtr (kind, (vr_glct_t0 = VR_GLCTNow (), (void *) (call))) : (void *) (call))
 #define VR_GLCT_U(kind, call) (vr_glct_on ? VR_GLCTAddU (kind, (vr_glct_t0 = VR_GLCTNow (), (unsigned) (call))) : (unsigned) (call))
-#define glDrawArrays(mode, first, count) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, glDrawArrays (mode, first, count)))
-#define glDrawElements(mode, count, type, indices) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, glDrawElements (mode, count, type, indices)))
-#define GL_DrawArraysInstancedFunc(mode, first, count, n) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, GL_DrawArraysInstancedFunc (mode, first, count, n)))
-#define GL_DrawElementsInstancedFunc(mode, count, type, indices, n) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsInstancedFunc (mode, count, type, indices, n)))
-#define GL_DrawElementsIndirectFunc(mode, type, indirect) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsIndirectFunc (mode, type, indirect)))
-#define GL_MultiDrawElementsIndirectFunc(mode, type, indirect, n, stride) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, GL_MultiDrawElementsIndirectFunc (mode, type, indirect, n, stride)))
-#define GL_DrawElementsInstancedBaseVertexFunc(mode, count, type, indices, n, base) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsInstancedBaseVertexFunc (mode, count, type, indices, n, base)))
+// drawcalls: while vr_gl_passes traces a frame, each draw's scope and program noted (VR_GLDrawNote)
+#define VR_GLDRAW_NOTE(multi) (++vr_profcounts.drawcalls, vr_glpass_trace ? VR_GLDrawNote (multi) : (void) 0)
+#define glDrawArrays(mode, first, count) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, glDrawArrays (mode, first, count)))
+#define glDrawElements(mode, count, type, indices) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, glDrawElements (mode, count, type, indices)))
+#define GL_DrawArraysInstancedFunc(mode, first, count, n) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawArraysInstancedFunc (mode, first, count, n)))
+#define GL_DrawElementsInstancedFunc(mode, count, type, indices, n) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsInstancedFunc (mode, count, type, indices, n)))
+#define GL_DrawElementsIndirectFunc(mode, type, indirect) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsIndirectFunc (mode, type, indirect)))
+#define GL_MultiDrawElementsIndirectFunc(mode, type, indirect, n, stride) (VR_GLDRAW_NOTE (n), VR_GLCT (VR_GLCT_DRAW, GL_MultiDrawElementsIndirectFunc (mode, type, indirect, n, stride)))
+#define GL_DrawElementsInstancedBaseVertexFunc(mode, count, type, indices, n, base) (VR_GLDRAW_NOTE (0), VR_GLCT (VR_GLCT_DRAW, GL_DrawElementsInstancedBaseVertexFunc (mode, count, type, indices, n, base)))
 // QVR (questopt5-12): every vertex attribute pointer set is counted, so that R_FlushAliasInstances keeps the alias mesh
 // pools' attributes (r_alias.c aliaspoolattribs) while nothing else has set any since
 extern unsigned int gl_attribserial;

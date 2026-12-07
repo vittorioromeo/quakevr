@@ -58,6 +58,19 @@ static qboolean gl_progcache_on; // decided at GL_CreateShaders
 static qboolean gl_progcache_formats_read; // QVR: seat-shared: the GL driver's; GL_NUM_PROGRAM_BINARY_FORMATS read (once a run: VR_ProgCacheFormats)
 static unsigned long long gl_progcache_key; // the program being linked's key (0: none, not kept)
 
+// QVR (drawcalls): a program's name for the debug traces (vr_gl_passes' draws by scope and program): its sources' entry's
+// (its multiview or arrays twin's: the entry's name); "?" for one not in the list (compute, a dropped entry)
+const char *GL_ProgramName (GLuint program)
+{
+	int i;
+	if (!program)
+		return "none";
+	for (i = 0; i < gl_num_progsources; i++)
+		if (gl_progsources[i].program == program || gl_progsources[i].twin == program || gl_progsources[i].arraytwin == program)
+			return gl_progsources[i].name;
+	return "?";
+}
+
 static void GL_ProgramRegister (GLuint program)
 {
 	if (gl_num_programs == countof(gl_programs))
