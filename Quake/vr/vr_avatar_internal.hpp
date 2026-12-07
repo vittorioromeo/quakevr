@@ -197,7 +197,7 @@ struct Gait
     float landDipTimer{0.f};  // (terrainik) seconds remaining in landing dip absorption
     float landBlend{0.f};     // (terrainik) 1->0 smooth airborne-to-grounded ankle handoff
     float terrainDrop{0.f}; // (terrainik) smoothed pelvis height drop to meet the lower grounded foot (world units, <= 0)
-    float lastTorsoDrop{0.f}; // (terrainik3) total clamped torso Z offset applied by solveTorso (for unified 1P camera)
+    float terrainShare{1.f};  // (terrainik4) 0..1 share from lying/sliding/swim/climb for unified torso & camera drop
     float centerGroundZ{0.f}; // (terrainik) traced world ground Z under body center
     bool  centerGroundValid{false};
     glm::vec3 airVelTrail{0.f}; // (terrainik) smoothed horizontal velocity trail for calm airborne leg pose
