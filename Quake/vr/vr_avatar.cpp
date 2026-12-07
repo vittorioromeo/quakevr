@@ -2939,6 +2939,10 @@ bool Follower::thigh(int side, ThighMotion& out) const
     const glm::mat3 still = p.rot * posed.thighStill[side];
     out.down              = still[0];
     out.turn = p.rot * posed.thighNow[side] * glm::transpose(posed.thighStill[side]) * glm::transpose(p.rot);
+    // (flatholsterleg) The standing thigh under the pelvis: the bind pose's (the model stands in it, legs straight down).
+    const Bind&     bd       = bind();
+    const glm::mat3 standing = glm::transpose(bd.rot[Pelvis]) * bd.rot[side == 0 ? ThighL : ThighR];
+    out.fromStanding         = p.rot * posed.thighNow[side] * glm::transpose(standing) * glm::transpose(p.rot);
     // Lying down (BodyPitch::lying): the gear stays on the hips and the belt, by its share. Sliding (::sliding), the hips'
     // holsters ride the legs, down on the floor in front where they are drawn (with the hips, leant back with the trunk,
     // they stood out from the body in front of the camera, high: his note 2026-11-08); the belt's ammo pouch stays on the
@@ -2949,6 +2953,8 @@ bool Follower::thigh(int side, ThighMotion& out) const
     {
         const glm::quat q = glm::normalize(glm::quat_cast(out.turn));
         out.turn          = glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, q, 1.f - za::min(1.f, lie)));
+        const glm::quat f = glm::normalize(glm::quat_cast(out.fromStanding));
+        out.fromStanding  = glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, f, 1.f - za::min(1.f, lie)));
     }
     out.sliding = za::min(1.f, bodyPitch.sliding);
     return true;

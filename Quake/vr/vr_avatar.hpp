@@ -133,6 +133,11 @@ struct ThighMotion
     glm::vec3 joint{0.f};
     glm::vec3 down{0.f, 0.f, -1.f};
     glm::mat3 turn{1.f};
+    // (flatholsterleg) The thigh's turn about the hip joint from where it hangs on the standing body (the bind pose's
+    // thigh under the pelvis) to as posed: the crouch's fold and the legs' animation together (`turn` is the latter
+    // alone). Flat-screen play's hip holsters ride the thigh by it (vr_body.cpp onTheThigh). Lying down or climbing, as
+    // `turn`: the gear stays on the hips by that share.
+    glm::mat3 fromStanding{1.f};
     // Sliding's share (flat-screen play): the hips' holsters ride the legs out in front along the floor, the belt's
     // gear (the ammo pouch, on both thighs) does not: it stays on the belt, `turn` times 1 - this.
     float sliding{0.f};

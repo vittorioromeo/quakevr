@@ -11,6 +11,8 @@
 # screen each way); 1 0: still up and down; 0 1 and 1 1: up and down against the view by the view's bob, as before (> 1).
 # flatfix5 (his words 2026-11-29: the chest holsters "also go up and down a lot"): vr_flat_chest_bob_h / _v set as the hip
 # pair in each walk; the right chest holster as drawn off the eye (holsterbob: chestcam), the same ranges as the pouch's.
+# flatholsterleg: the sliders' walks with the hip holsters off the thighs (vr_flat_holster_on_thigh 0: the sliders are
+# theirs then); a sixth walk at 0 0 on the thighs (1): the hips ride the walking thighs anyway, the pouch still still.
 # Ends on its own last line (-QuitOn); prints "flatholsterbob: N passed, M failed".
 AGENT=${1:?agent}
 QT_NAME=flatholsterbob
@@ -20,8 +22,9 @@ mkdir -p "$S"
 L="$S/run.log"
 reports() { local r=""; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do r="$r; wait3; vr_flat_holster_bob_report"; done; echo "$r"; }
 walk() { echo "tune vr_flat_holster_bob_h $1; tune vr_flat_holster_bob_v $2; tune vr_flat_chest_bob_h $1; tune vr_flat_chest_bob_v $2; setpos 0 100 25 0 90 0; noclip 0; wait10; echo hb: case $1 $2$3; +forward; wait20 $(reports); -forward; wait10"; }
-SC="map vrtesthall; god; notarget; wait10"
-SC="$SC; $(walk 1 1); $(walk 0 0); $(walk 1 0); $(walk 0 1); tune vr_flat_bob_fwd 0; $(walk 0 0 " nofwd"); tune_reset vr_flat_bob_fwd; tune_reset vr_flat_holster_bob_h; tune_reset vr_flat_holster_bob_v; tune_reset vr_flat_chest_bob_h; tune_reset vr_flat_chest_bob_v"
+SC="map vrtesthall; god; notarget; tune vr_flat_holster_on_thigh 0; wait10"
+SC="$SC; $(walk 1 1); $(walk 0 0); $(walk 1 0); $(walk 0 1); tune vr_flat_bob_fwd 0; $(walk 0 0 " nofwd"); tune_reset vr_flat_bob_fwd"
+SC="$SC; tune vr_flat_holster_on_thigh 1; $(walk 0 0 " onthigh"); tune_reset vr_flat_holster_on_thigh; tune_reset vr_flat_holster_bob_h; tune_reset vr_flat_holster_bob_v; tune_reset vr_flat_chest_bob_h; tune_reset vr_flat_chest_bob_v"
 SC="$SC; echo hb: done; toggleconsole; quit"
 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -Script "$SC" -QuitOn "^hb: done" -Timeout 180 \
     -Filter '^hb:|^holsterbob:|ERROR|CRASH' > "$L" 2>&1
@@ -42,8 +45,18 @@ for c in "1 1" "0 0" "1 0" "0 1"; do
     check $(ok "$hc && $vc") "bob_h $1 bob_v $2: $part sways across at most $h, up and down $v (want across $([ "$1" = 1 ] && echo '> 0.05' || echo 0), up and down $([ "$2" = 1 ] && echo '> 0.02' || echo 0))"
   done
 done
-# The pouch on the screen: each axis' range (most - least) of pouchcam over a case's walk.
+# A measure's range (most - least) over a case's walk (pouchcam/chestcam: each axis; lhip: across).
 range() { block "$1" | grep -a "^holsterbob: $3" | awk -v c="$2" '{ v = $(c + 2) + 0; if(NR == 1 || v < lo) lo = v; if(NR == 1 || v > hi) hi = v } END { printf "%.3f", hi - lo }'; }
+# (flatholsterleg) On the thighs (vr_flat_holster_on_thigh 1, the default): the hips ride the walking thighs whatever the
+# sliders (0 0), the pouch still by them.
+for part in lhip rhip; do
+  h=$(most "0 0 onthigh" $part h)
+  check $(ok "$h > 0.05") "on the thigh, bob 0 0: $part rides the thigh across $h (want > 0.05)"
+done
+h=$(range "0 0 onthigh" 2 lhip)
+check $(ok "$h > 0.05") "on the thigh, bob 0 0: the left hip's move across changes with the stride by $h (want > 0.05)"
+h=$(most "0 0 onthigh" pouch h); v=$(most "0 0 onthigh" pouch v)
+check $(ok "$h <= 0.001 && $v <= 0.001") "on the thigh, bob 0 0: the pouch still by the sliders ($h across, $v up and down)"
 for what in pouchcam chestcam; do
   [ $what = pouchcam ] && thing="the pouch" && on="belt" || { thing="the right chest holster"; on="chest"; }
   for c in "0 0" "0 0 nofwd" "1 0" "0 1" "1 1"; do

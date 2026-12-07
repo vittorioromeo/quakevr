@@ -36,7 +36,7 @@ inline constexpr Tunable vr_eye_subimage{"vr_eye_subimage", "1", tunableValue("1
 inline constexpr Tunable vr_eye_rect_place{"vr_eye_rect_place", "0", tunableValue("0")};
 inline constexpr Tunable vr_eye_targets_split{"vr_eye_targets_split", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3480]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3481]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_extmaps_green = tunables[39];
 inline constexpr Tunable& vr_enemy_drops_chance_mult = tunables[236];
 inline constexpr Tunable& vr_enemy_melee_ag_reach = tunables[912];
@@ -60,9 +60,9 @@ inline constexpr Tunable& vr_enforcer_laser_speed = tunables[1168];
 inline constexpr Tunable& vr_enfrifle_ammo = tunables[1170];
 inline constexpr Tunable& vr_enemygun_spent_volume = tunables[1171];
 inline constexpr Tunable& vr_enfrifle_damage = tunables[1497];
-inline constexpr Tunable& vr_eye_subimage = tunables[2982];
-inline constexpr Tunable& vr_eye_rect_place = tunables[2983];
-inline constexpr Tunable& vr_eye_targets_split = tunables[2985];
+inline constexpr Tunable& vr_eye_subimage = tunables[2983];
+inline constexpr Tunable& vr_eye_rect_place = tunables[2984];
+inline constexpr Tunable& vr_eye_targets_split = tunables[2986];
 #endif
 
 } // namespace qvr
