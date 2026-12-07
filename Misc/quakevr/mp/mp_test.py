@@ -2541,6 +2541,11 @@ def slide_grass(s):
     splatSlide) along his path. A watches flat B's slide (vr_grass_trail_watch): old (vr_grass_slide_width 0 on A: his
     feet alone, as before) then now; his slid path's points crushed as it ends, and a second later still bent."""
     srv, a, b, ea, eb = join(s, flat="B", level="e1m3")
+    # (the two slides alike: no stamina paid -- the first one's left the second 0.5 s -- on the server and B's own
+    # prediction, as mp_adsslide's rules)
+    free = "vr_flat_slide_stamina 0; vr_stamina_speed 0"
+    srv.cmd(free)
+    b.cmd(free)
     got = {}
     for mode in ("old", "now"):
         put_at(srv, a, ea, GRASS_LANE, 180)
