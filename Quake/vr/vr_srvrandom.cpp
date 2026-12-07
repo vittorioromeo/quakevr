@@ -38,6 +38,7 @@ namespace
 {
 za::FastNonCryptoRng rng{1u};
 za::U64              currentSeed   = 1u;
+za::U64              drawCount     = 0u; // seat-shared: the server's stream's draws this session (serverDraws)
 bool                 nextMapArmed  = false;
 bool                 seededByClock = false; // (the last map load's seed: the clock's)
 za::U64              nextMapSeed   = 0u;
@@ -212,8 +213,14 @@ bool qvr::srvrandom::clockSeeded()
     return seededByClock;
 }
 
+za::U64 qvr::srvrandom::serverDraws()
+{
+    return drawCount;
+}
+
 // The server's rand(): 0..0x7fff, as the C library's (PF_random, sv_move.c).
 extern "C" int VR_ServerRandom(void)
 {
+    qvr::srvrandom::drawCount++;
     return static_cast<int>(qvr::srvrandom::rng.next() >> 49);
 }

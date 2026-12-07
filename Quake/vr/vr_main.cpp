@@ -2660,6 +2660,7 @@ extern "C" void VR_Init()
     spacewarp::registerCommands(); // vr_spacewarp_check (vr_spacewarp.cpp)
     edictindex::registerCommands();
     findradius::registerCommands(); // vr_findradius_stats (vr_findradius.cpp)
+    propthink::registerCommands();  // vr_itemthink_verify, vr_itemthink_stats (vr_propthink.cpp)
     VR_SvProfRegister();            // vr_svtickprof (vr_svtickprof.cpp)
     weapons::registerCvars();
     props::registerCvars();
