@@ -292,3 +292,33 @@ deg) the guns hung straight down beside the shins.
   ogre: spawn, limbs, corpse lines as usual; the script has no verdict line); run_baseline targeted (judo 16/0).
 - Files: Quake/vr/vr_ad.hpp/.cpp, Quake/vr/vr_unstick.cpp.
 - (Seen: ad_swampy's unstick moved monsters 20 times in 5 s, mostly spiders, 16 searches failing: not looked into.)
+
+## unstickchurn: AD's ceiling spiders stay on their ceiling; Unstick Monsters backs off (branch agent/unstickchurn, 2026-12-07)
+
+- **The report** (fishogre's aside): on ad_swampy, `vr_unstick_monsters` moved monsters 20 times in 5 s, mostly spiders,
+  and 16 searches failed.
+- **Measured** (developer 1 prints, `vr_stuck_info`, 5 s = 360 fixed frames after `map; wait15`): every spider event
+  was a **ceiling spider** (spawnflag 4: AD's `ad_monsters` traces up from it, puts its origin on the ceiling, its box
+  -24..0 hanging under it, FL_FLY, until it wakes). Quake moves a monster with the hull for its width, 56 tall whatever
+  its height (hull 1), so its hull is 32 units into the ceiling: unstick saw it "inside" and moved it 32 down (hanging in
+  the air under its ceiling until it woke: 18 spiders on ad_swampy, 4 swamplings on ad_sepulcher). On a sloped ceiling
+  (z 937.3, 1069) no spot within 48 was free: those 4 spiders failed every 1 s for good (16 in 5 s). The other two:
+  a fish 0.5 into the floor (moved 0.5) and a fish 16 units into a breakable wall (`break_pond2_7`; moved 16: a real
+  misplacement, still freed). A failed search costs ~0.6 ms (two passes over 1118 spots), a found one 0.2-0.3 ms.
+- **The fix** (Quake/vr/vr_unstick.cpp VR_UnstickMonster):
+  - `qvr::ad::onItsCeiling` (vr_ad.cpp, // AD support): a spider, swampling or voreling with spawnflag 4 and FL_FLY
+    (AD's ceiling start; its wakeup clears both and drops it) is never moved.
+  - A body **not woken yet** (no enemy) whose own box (1 unit in from each face: 28 point traces along its edges and
+    diagonals, once per spot) is free, only Quake's hull in the map, is where the map put it: left (counted "left where
+    placed"). Awake and still stuck, it is freed as before.
+  - A failed search waits twice as long each time at that spot (1 s + 1, 2, 4 ... up to 30 s; reset when it moves or
+    gets out), instead of every second.
+  - `vr_stuck_info` (Debug > Tests "Stuck Info") also prints the bodies left, the searches run and their total ms;
+    each freed line names the edict it was in.
+- **Counts, moves / failed searches in 5 s, before -> after:** ad_swampy 20/16 -> 1/0 (the fish in the breakable);
+  ad_sepulcher 4/0 -> 0/0; AD's hub (start) 0/0 -> 0/0; e1m1 0/0 -> 0/0. No eyeshot: my camera spots didn't frame
+  the spider (the numbers: 32 units down from the ceiling).
+- **Tests:** `vr_stuck_sink` on e1m1: the sunk grunt freed after 1.0 s (24 up); sunk 200 deep: 3 failed searches in
+  10 s (before: 10); ad_swampy's ogre #1188 (left asleep, hull only) sunk 24: freed. ad_monsters_test.sh 204 236
+  (spiders, fishing ogre: lines as usual; no verdict line). run_baseline targeted: see the report.
+- Files: Quake/vr/vr_unstick.cpp, Quake/vr/vr_ad.hpp/.cpp.

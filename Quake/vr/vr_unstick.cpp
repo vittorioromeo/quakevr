@@ -12,6 +12,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
+#include "sys.h"
 #include "world.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -48,22 +49,30 @@ za::Array<double, MAX_SCOREBOARD + 1> nextTry{}; // per client: no search before
 
 // Monsters (and any other live walking body: SOLID_SLIDEBOX, MOVETYPE_STEP) found inside the map or a brush model, as
 // they move against it, and not moving, for vr_unstick_monsters_time seconds: moved to the nearest free spot.
-constexpr double monsterCheckEvery  = 0.2; // seconds between one body's tests (one box test each)
-constexpr float  monsterStillWithin = 2.f; // moved less than this since it was first found inside: not getting out
+constexpr double monsterCheckEvery  = 0.2;  // seconds between one body's tests (one box test each)
+constexpr float  monsterStillWithin = 2.f;  // moved less than this since it was first found inside: not getting out
+constexpr double monsterBackoffMax  = 30.0; // seconds: the longest wait a run of failed searches grows to
+constexpr float  ownBoxInset        = 1.f;  // its own box tested this far in from each face (touching is not inside)
 
 struct MonsterWatch
 {
     double since = -1.0; // first found inside (this spell), -1: free
     double next  = 0.0;  // its next test
     float  at[3]{};      // where it was then
+    double wait = 0.0;   // seconds added before its next search: doubled by each failed one there (0 once it moves)
+    bool   left = false; // only Quake's hull is in the map at `leftAt` (its own box is free): left where it was put
+    float  leftAt[3]{};
 };
 
 struct MonsterStats
 {
-    int   freed    = 0;
-    int   failed   = 0;
-    float lastDist = 0.f;
-    char  last[64] = ""; // the last one freed: its classname and number
+    int    freed    = 0;
+    int    failed   = 0;
+    int    left     = 0;   // bodies found inside by Quake's hull only (their own box free): left where they are
+    int    searches = 0;   // nearest-free-spot searches run
+    double searchMs = 0.0; // ... their time
+    float  lastDist = 0.f;
+    char   last[64] = ""; // the last one freed: its classname and number
 };
 
 za::Vector<MonsterWatch> monsterWatches;         // by edict number
@@ -180,11 +189,16 @@ void info_f()
         stats.lastDist,
         stats.lastIn[0] ? stats.lastIn : "-",
         stats.failed);
-    Con_Printf("vr_stuck_info: monsters freed %d times (last %s, %.2f units), %d searches failed\n",
-               monsterStats.freed,
-               monsterStats.last[0] ? monsterStats.last : "-",
-               monsterStats.lastDist,
-               monsterStats.failed);
+    Con_Printf(
+        "vr_stuck_info: monsters freed %d times (last %s, %.2f units), %d searches failed, %d left where placed "
+        "(only Quake's hull in the map); %d searches took %.2f ms\n",
+        monsterStats.freed,
+        monsterStats.last[0] ? monsterStats.last : "-",
+        monsterStats.lastDist,
+        monsterStats.failed,
+        monsterStats.left,
+        monsterStats.searches,
+        monsterStats.searchMs);
     edict_t* e = NEXT_EDICT(qcvm->edicts);
     for (int i = 1; i < qcvm->num_edicts; ++i, e = NEXT_EDICT(e))
     {
@@ -293,6 +307,46 @@ bool walker(const edict_t* e)
            static_cast<int>(e->v.movetype) == MOVETYPE_STEP && e->v.health > 0.f;
 }
 
+// Its own box at `org` (ownBoxInset in from each face) meets the map or a brush model: point traces along the box's
+// 12 edges, 12 face diagonals and 4 space diagonals. Quake moves a monster with the hull for its width, 56 tall
+// whatever its height (hull 1): a short body (AD's spiders, 24 tall) hanging from the ceiling where AD puts it, or
+// under a low ceiling, has its hull in the map and its box not -- it is where the map and its code put it, not stuck.
+bool ownBoxInSolid(edict_t* ent, const vec3_t org)
+{
+    vec3_t lo, hi;
+    for (int k = 0; k < 3; ++k)
+    {
+        lo[k] = org[k] + ent->v.mins[k] + ownBoxInset;
+        hi[k] = org[k] + ent->v.maxs[k] - ownBoxInset;
+        if (lo[k] > hi[k])
+        {
+            lo[k] = hi[k] = org[k] + (ent->v.mins[k] + ent->v.maxs[k]) * 0.5f;
+        }
+    }
+    const auto corner = [&](int bits, vec3_t out)
+    {
+        for (int k = 0; k < 3; ++k)
+        {
+            out[k] = (bits >> k) & 1 ? hi[k] : lo[k];
+        }
+    };
+    for (int a = 0; a < 8; ++a)
+    {
+        for (int b = a + 1; b < 8; ++b) // every pair of corners: edges (1 bit apart), face (2) and space (3) diagonals
+        {
+            vec3_t from, to;
+            corner(a, from);
+            corner(b, to);
+            const trace_t t = SV_Move(from, vec3_origin, vec3_origin, to, MOVE_NOMONSTERS, ent);
+            if (t.startsolid || t.allsolid || t.fraction < 1.f)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // vr_stuck_sink [edict] [depth]: that monster (else the live one nearest the first player) put `depth` units (24) down
 // into the floor under it, as a bad drop to the floor would leave it: vr_unstick_monsters should free it within its time.
 void sink_f()
@@ -363,7 +417,9 @@ void init()
 // box or its hull) that hasn't moved for vr_unstick_monsters_time seconds is moved to the nearest free spot, as a
 // player is (vr_unstick). Every move it tries from inside starts in solid and fails, so without this it stands there
 // for good: e5m4's fiend sunk into the ground by the drop to the floor (vr_gameplay.cpp), a monster pushed into a wall,
-// a map's misplaced one. One box test per monster every 0.2 s.
+// a map's misplaced one. One box test per monster every 0.2 s. Left where they are: AD's fishing ogre and ceiling
+// crawlers (vr_ad.cpp), and a body not woken yet with only Quake's hull in the map, its own box free (ownBoxInSolid,
+// tested once per spot). A search that finds nothing waits twice as long each time it fails there (up to 30 s).
 extern "C" void VR_UnstickMonster(edict_t* ent)
 {
     using namespace qvr;
@@ -389,7 +445,7 @@ extern "C" void VR_UnstickMonster(edict_t* ent)
     MonsterWatch& w = monsterWatches[static_cast<za::SizeT>(num)];
     if (!walker(ent))
     {
-        w.since = -1.0;
+        w = {}; // (its edict may be another body's next)
         return;
     }
     if (qcvm->time < w.next && w.next - qcvm->time <= monsterCheckEvery)
@@ -399,11 +455,40 @@ extern "C" void VR_UnstickMonster(edict_t* ent)
     w.next = qcvm->time + monsterCheckEvery;
     vec3_t org;
     VectorCopy(ent->v.origin, org);
-    if (boxFreeAt(ent, org, MOVE_NOMONSTERS) || ad::sitsInTheMap(ent)) // AD support: the fishing ogre sits there
+    // AD support: the fishing ogre sits in its rock, a crawler hangs from its ceiling.
+    if (boxFreeAt(ent, org, MOVE_NOMONSTERS) || ad::sitsInTheMap(ent) || ad::onItsCeiling(ent))
     {
         w.since = -1.0;
+        w.wait  = 0.0;
+        w.left  = false;
         return;
     }
+    // Not woken yet (no enemy) and only Quake's hull in the map, its own box free: where the map put it (a short body
+    // under a low ceiling, a fish an inch into the floor), left there; awake and still there, it is freed as any.
+    if (ent->v.enemy == 0 && w.left && VectorCompare(org, w.leftAt))
+    {
+        return; // (its own box was free here)
+    }
+    if (ent->v.enemy == 0 && !ownBoxInSolid(ent, org))
+    {
+        w.left = true;
+        VectorCopy(org, w.leftAt);
+        w.since = -1.0;
+        ++monsterStats.left;
+        Con_DPrintf(
+            "vr_unstick: %s #%d left at %.1f %.1f %.1f: asleep, only Quake's hull is in the map (its box %.0f %.0f "
+            "%.0f is free)\n",
+            nameOf(ent),
+            num,
+            org[0],
+            org[1],
+            org[2],
+            ent->v.maxs[0] - ent->v.mins[0],
+            ent->v.maxs[1] - ent->v.mins[1],
+            ent->v.maxs[2] - ent->v.mins[2]);
+        return;
+    }
+    w.left      = false;
     float moved = 0.f;
     for (int k = 0; k < 3; ++k)
     {
@@ -412,29 +497,37 @@ extern "C" void VR_UnstickMonster(edict_t* ent)
     if (w.since < 0.0 || qcvm->time < w.since || moved > monsterStillWithin)
     {
         w.since = qcvm->time;
+        w.wait  = 0.0;
         VectorCopy(org, w.at);
         return;
     }
     const double inside = qcvm->time - w.since;
-    if (inside < static_cast<double>(vr_unstick_monsters_time.value))
+    if (inside < static_cast<double>(vr_unstick_monsters_time.value) + w.wait)
     {
         return;
     }
-    edict_t* in = SV_TestEntityPosition(ent);
-    vec3_t   to;
-    if (!findFree(ent, org, MOVE_NORMAL, to) && !findFree(ent, org, MOVE_NOMONSTERS, to))
+    edict_t*     in = SV_TestEntityPosition(ent);
+    vec3_t       to;
+    const double t0    = Sys_DoubleTime();
+    const bool   found = findFree(ent, org, MOVE_NORMAL, to) || findFree(ent, org, MOVE_NOMONSTERS, to);
+    ++monsterStats.searches;
+    monsterStats.searchMs += (Sys_DoubleTime() - t0) * 1000.0;
+    if (!found)
     {
         ++monsterStats.failed;
-        w.since = qcvm->time; // tried again after another spell
-        Con_DPrintf("vr_unstick: %s #%d inside %s at %.1f %.1f %.1f: no free spot near\n",
+        w.since = qcvm->time; // tried again after another spell, each one twice as long (nothing near is free)
+        w.wait  = za::min(w.wait > 0.0 ? w.wait * 2.0 : 1.0, monsterBackoffMax);
+        Con_DPrintf("vr_unstick: %s #%d inside %s at %.1f %.1f %.1f: no free spot near (next try in %.0f s)\n",
                     nameOf(ent),
                     num,
                     nameOf(in),
                     org[0],
                     org[1],
-                    org[2]);
+                    org[2],
+                    static_cast<double>(vr_unstick_monsters_time.value) + w.wait);
         return;
     }
+    w.wait = 0.0;
     VectorCopy(to, ent->v.origin);
     if (!(static_cast<int>(ent->v.flags) & (FL_FLY | FL_SWIM)))
     {
@@ -447,10 +540,11 @@ extern "C" void VR_UnstickMonster(edict_t* ent)
     monsterStats.lastDist = za::sqrt(
         (to[0] - org[0]) * (to[0] - org[0]) + (to[1] - org[1]) * (to[1] - org[1]) + (to[2] - org[2]) * (to[2] - org[2]));
     q_snprintf(monsterStats.last, sizeof(monsterStats.last), "%s #%d", nameOf(ent), num);
-    Con_DPrintf("vr_unstick: %s #%d freed from %s after %.1f s inside, at %.1f %.1f %.1f, moved %.2f %.2f %.2f\n",
+    Con_DPrintf("vr_unstick: %s #%d freed from %s #%d after %.1f s inside, at %.1f %.1f %.1f, moved %.2f %.2f %.2f\n",
                 nameOf(ent),
                 num,
                 nameOf(in),
+                in ? NUM_FOR_EDICT(in) : -1,
                 inside,
                 org[0],
                 org[1],
