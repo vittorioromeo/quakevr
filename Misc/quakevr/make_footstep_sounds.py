@@ -16,6 +16,7 @@ import random
 import struct
 import sys
 
+import make_sounds
 from make_sounds import lowered
 
 RATE = 22050
@@ -166,8 +167,8 @@ def main():
         for take in range(5):
             rng = random.Random(seed + take)
             samples = finish(make(rng), level)
-            if name != "boot":  # the knights' and the bare feet a semitone down (too high, his ear 2026-12-06)
-                samples = lowered(samples)
+            if name != "boot":  # the knights' and the bare feet lower (too high, his ear 2026-12-06 and -07)
+                samples = lowered(samples, make_sounds.deeper())
             path = os.path.join(out_dir, "step_%s%d.wav" % (name, take + 1))
             write_wav(path, samples)
             rms = math.sqrt(sum(s * s for s in samples) / len(samples))

@@ -1995,14 +1995,6 @@
   "sha256": "eab35f4789713a80e8705e7ea316709517571e1134a5a6b5bbe227260c28b668",
   "by": "make_flashlight.py"
  },
- "quakevr/sound/vr/flashlight_off.wav": {
-  "sha256": "c645a6f9c4d31075cb63a0cbdc537ed55c140052ab0cd1480e057a749cbf56bb",
-  "by": "make_flashlight.py"
- },
- "quakevr/sound/vr/flashlight_on.wav": {
-  "sha256": "a781f9055b1c15a1fc538639e43b8331afa7a70cba7d773e47823f39afbade3f",
-  "by": "make_flashlight.py"
- },
  "quakevr/sound/vr/gadget_click_off.wav": {
   "sha256": "e1c0349cb19f798ed0db761f76a2d081b2585901473156178ad9474c0c100fa6",
   "by": "make_gadget_sounds.py"

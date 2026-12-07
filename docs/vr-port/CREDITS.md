@@ -245,11 +245,11 @@ knee, so a short one stays a little under it). Bright clicks at 44100 Hz, the du
 | Files | Source | Cut (s) |
 |---|---|---|
 | `shell_tink1.wav`, `shell_tink2.wav`, `shell_tink3.wav` | Freesound [147261](https://freesound.org/people/JohnDelayniKIng/sounds/147261/) *Shotgun shell ejection.aif*, JohnDelayniKIng (spent shells falling on a hard floor): three first impacts, each cut before its next bounce | 2.716-2.956, 4.494-4.714, 8.145-8.385 |
-| `reload_mag_in.wav` | Freesound [171209](https://freesound.org/people/brianhanson2nd/sounds/171209/) *Magazine Insert*, brianhanson2nd (its catch's click at 0.054 s, as the old file's) | 1.185-1.485 |
+| `reload_mag_in.wav` | Freesound [171209](https://freesound.org/people/brianhanson2nd/sounds/171209/) *Magazine Insert*, brianhanson2nd (its catch's click at 0.054 s, as the old file's; since 2026-12-07 with our old synthesised insert's body under it) | 1.185-1.485 |
 | `reload_empty.wav` | **Kenney**, *RPG Audio* ([kenney.nl](https://kenney.nl/assets/rpg-audio); also [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects)), `dropLeather.ogg` | 0.112-0.362 |
 | `reload_full.wav` | Kenney, *RPG Audio*, `bookPlace2.ogg`, low-passed at 1.5 kHz (two poles): the weight under the last insert's click | 0.024-0.284 |
-| `flashlight_attach.wav` | Kenney, *RPG Audio*, `metalLatch.ogg` | 0.032-0.212 |
-| `flashlight_detach.wav` | Kenney, *RPG Audio*, `metalClick.ogg` | 0.030-0.400 |
+| `flashlight_detach.wav`, `flashlight_attach.wav` | Kenney, *RPG Audio*, `metalClick.ogg` (the attach: the detach played backwards, ending on its latch, 2026-12-07) | 0.030-0.400 |
+| `flashlight_on.wav`, `flashlight_off.wav` | Kenney, *Interface Sounds* ([kenney.nl](https://kenney.nl/assets/interface-sounds)), `switch_002.ogg` (a push-button pressed and let go; the on a semitone up, the off a semitone down, 2026-12-07) | 0.000-0.160 |
 
 ### Shotgun auto pump sounds (`quakevr/sound/vr/autopump_back.wav`, `autopump_home.wav`)
 
