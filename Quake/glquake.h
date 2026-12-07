@@ -900,6 +900,17 @@ void R_UpdateLiquidAlpha (void); // QVR: the liquids' alphas from the settings, 
 #define VR_GLCT(kind, call) (vr_glct_on ? (void) (vr_glct_t0 = VR_GLCTNow (), (call), VR_GLCTAdd (kind)) : (void) (call))
 #define VR_GLCT_PTR(kind, call) (vr_glct_on ? VR_GLCTAddPtr (kind, (vr_glct_t0 = VR_GLCTNow (), (void *) (call))) : (void *) (call))
 #define VR_GLCT_U(kind, call) (vr_glct_on ? VR_GLCTAddU (kind, (vr_glct_t0 = VR_GLCTNow (), (unsigned) (call))) : (unsigned) (call))
+// eyerepeat (vr_gl_get_report): each glGet / query / flush call site counted while vr_glget_sites (vr/vr_glsafe.cpp)
+#ifdef __cplusplus
+extern "C" int vr_glget_sites;
+#else
+extern int vr_glget_sites;
+#endif
+#ifdef __cplusplus
+extern "C"
+#endif
+void VR_GLGetSite (const char *file, int line, unsigned pname);
+#define VR_GLGET_SITE(p) (vr_glget_sites ? VR_GLGetSite (__FILE__, __LINE__, (unsigned) (p)) : (void) 0)
 #define glDrawArrays(mode, first, count) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, glDrawArrays (mode, first, count)))
 #define glDrawElements(mode, count, type, indices) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, glDrawElements (mode, count, type, indices)))
 #define GL_DrawArraysInstancedFunc(mode, first, count, n) (++vr_profcounts.drawcalls, VR_GLCT (VR_GLCT_DRAW, GL_DrawArraysInstancedFunc (mode, first, count, n)))
@@ -967,11 +978,13 @@ extern unsigned int gl_attribserial;
 #define GL_BlitFramebufferFunc(a, b, c, d, e, f, g, h, m, fl) VR_GLCT (VR_GLCT_FB, GL_BlitFramebufferFunc (a, b, c, d, e, f, g, h, m, fl))
 #define GL_DrawBuffersFunc(n, b) VR_GLCT (VR_GLCT_FB, GL_DrawBuffersFunc (n, b))
 #define glClear(m) VR_GLCT (VR_GLCT_FB, glClear (m))
-#define glGetIntegerv(p, v) VR_GLCT (VR_GLCT_SYNC, glGetIntegerv (p, v))
-#define glFlush() VR_GLCT (VR_GLCT_SYNC, glFlush ())
-#define GL_QueryCounterFunc(i, t) VR_GLCT (VR_GLCT_SYNC, GL_QueryCounterFunc (i, t))
-#define GL_BeginQueryFunc(t, i) VR_GLCT (VR_GLCT_SYNC, GL_BeginQueryFunc (t, i))
-#define GL_EndQueryFunc(t) VR_GLCT (VR_GLCT_SYNC, GL_EndQueryFunc (t))
+#define glGetIntegerv(p, v) (VR_GLGET_SITE (p), VR_GLCT (VR_GLCT_SYNC, glGetIntegerv (p, v)))
+#define glGetBooleanv(p, v) (VR_GLGET_SITE (p), glGetBooleanv (p, v))
+#define glIsEnabled(c) (VR_GLGET_SITE (c), glIsEnabled (c))
+#define glFlush() (VR_GLGET_SITE (0), VR_GLCT (VR_GLCT_SYNC, glFlush ()))
+#define GL_QueryCounterFunc(i, t) (VR_GLGET_SITE (t), VR_GLCT (VR_GLCT_SYNC, GL_QueryCounterFunc (i, t)))
+#define GL_BeginQueryFunc(t, i) (VR_GLGET_SITE (t), VR_GLCT (VR_GLCT_SYNC, GL_BeginQueryFunc (t, i)))
+#define GL_EndQueryFunc(t) (VR_GLGET_SITE (t), VR_GLCT (VR_GLCT_SYNC, GL_EndQueryFunc (t)))
 
 // QVR: the calls that make the CPU wait for the GPU, counted (vr_gl_sync_count, vr_gl_sync_report; vr/vr_glsafe.cpp): the
 // Quest's frames serialised CPU and GPU (2026-11-17). A query's or a program's status read counts only when it waits.
@@ -988,11 +1001,11 @@ int VR_GLQueryWaits (GLuint id); // counting: its result not available yet (read
 #define glFinish() (VR_GLSyncNote (VR_GLSYNC_FINISH), glFinish ())
 #define glReadPixels(x, y, w, h, format, type, data) (VR_GLSyncNote (VR_GLSYNC_READPIXELS), glReadPixels (x, y, w, h, format, type, data))
 #define glGetTexImage(target, level, format, type, data) (VR_GLSyncNote (VR_GLSYNC_TEXIMAGE), glGetTexImage (target, level, format, type, data))
-#define GL_ClientWaitSyncFunc(sync, flags, timeout) (VR_GLSyncNote (VR_GLSYNC_FENCE), (GLenum) VR_GLCT_U (VR_GLCT_SYNC, GL_ClientWaitSyncFunc (sync, flags, timeout)))
-#define GL_GetQueryObjectivFunc(id, pname, params) (VR_GLSYNC_IF ((pname) == GL_QUERY_RESULT && VR_GLQueryWaits (id), VR_GLSYNC_QUERY), VR_GLCT (VR_GLCT_SYNC, GL_GetQueryObjectivFunc (id, pname, params)))
-#define GL_GetQueryObjectuivFunc(id, pname, params) (VR_GLSYNC_IF ((pname) == GL_QUERY_RESULT && VR_GLQueryWaits (id), VR_GLSYNC_QUERY), VR_GLCT (VR_GLCT_SYNC, GL_GetQueryObjectuivFunc (id, pname, params)))
-#define GL_GetQueryObjecti64vFunc(id, pname, params) (VR_GLSYNC_IF ((pname) == GL_QUERY_RESULT && VR_GLQueryWaits (id), VR_GLSYNC_QUERY), VR_GLCT (VR_GLCT_SYNC, GL_GetQueryObjecti64vFunc (id, pname, params)))
-#define GL_GetQueryObjectui64vFunc(id, pname, params) (VR_GLSYNC_IF ((pname) == GL_QUERY_RESULT && VR_GLQueryWaits (id), VR_GLSYNC_QUERY), VR_GLCT (VR_GLCT_SYNC, GL_GetQueryObjectui64vFunc (id, pname, params)))
+#define GL_ClientWaitSyncFunc(sync, flags, timeout) (VR_GLGET_SITE (0), VR_GLSyncNote (VR_GLSYNC_FENCE), (GLenum) VR_GLCT_U (VR_GLCT_SYNC, GL_ClientWaitSyncFunc (sync, flags, timeout)))
+#define GL_GetQueryObjectivFunc(id, pname, params) (VR_GLGET_SITE (pname), VR_GLSYNC_IF ((pname) == GL_QUERY_RESULT && VR_GLQueryWaits (id), VR_GLSYNC_QUERY), VR_GLCT (VR_GLCT_SYNC, GL_GetQueryObjectivFunc (id, pname, params)))
+#define GL_GetQueryObjectuivFunc(id, pname, params) (VR_GLGET_SITE (pname), VR_GLSYNC_IF ((pname) == GL_QUERY_RESULT && VR_GLQueryWaits (id), VR_GLSYNC_QUERY), VR_GLCT (VR_GLCT_SYNC, GL_GetQueryObjectuivFunc (id, pname, params)))
+#define GL_GetQueryObjecti64vFunc(id, pname, params) (VR_GLGET_SITE (pname), VR_GLSYNC_IF ((pname) == GL_QUERY_RESULT && VR_GLQueryWaits (id), VR_GLSYNC_QUERY), VR_GLCT (VR_GLCT_SYNC, GL_GetQueryObjecti64vFunc (id, pname, params)))
+#define GL_GetQueryObjectui64vFunc(id, pname, params) (VR_GLGET_SITE (pname), VR_GLSYNC_IF ((pname) == GL_QUERY_RESULT && VR_GLQueryWaits (id), VR_GLSYNC_QUERY), VR_GLCT (VR_GLCT_SYNC, GL_GetQueryObjectui64vFunc (id, pname, params)))
 #define GL_MapBufferRangeFunc(target, offset, length, access) (VR_GLSYNC_IF (!((access) & (GL_MAP_UNSYNCHRONIZED_BIT | GL_MAP_PERSISTENT_BIT)), VR_GLSYNC_MAP), VR_GLCT_PTR (VR_GLCT_BUFUP, GL_MapBufferRangeFunc (target, offset, length, access)))
 #define GL_GetProgramivFunc(program, pname, params) (VR_GLSYNC_IF ((pname) == GL_LINK_STATUS, VR_GLSYNC_LINK), GL_GetProgramivFunc (program, pname, params))
 

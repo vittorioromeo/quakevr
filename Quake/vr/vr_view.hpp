@@ -243,6 +243,8 @@ void bareLight(const entity_t* e, float lightcolor[3]);
 void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 // Whether e is the body whose light the bare hands take (bareLitHand): drawn in each eye, never culled.
 [[nodiscard]] bool keepsBareLight(const entity_t* e);
+// Whether e is one of your jointed hands (with bare forearms drawn in your body's light as last drawn: bareLitHand).
+[[nodiscard]] bool isJointedHand(const entity_t* e);
 
 // Which of the view entities' parts `e` is (VR_DRAW_HANDS ... VR_DRAW_OTHER, vr_api_render.h); -1 not a view entity.
 [[nodiscard]] int drawGroup(const entity_t* e);

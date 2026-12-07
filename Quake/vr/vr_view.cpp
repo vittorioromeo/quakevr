@@ -5824,6 +5824,11 @@ bool keepsBareLight(const entity_t* e)
     return drawnBare() && e == &entities().body.ent;
 }
 
+bool isJointedHand(const entity_t* e)
+{
+    return e == &entities().hand[0].ent || e == &entities().hand[1].ent;
+}
+
 void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4])
 {
     if (e == &entities().body.ent)
