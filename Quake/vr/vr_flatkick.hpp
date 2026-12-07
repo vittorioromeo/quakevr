@@ -175,6 +175,17 @@ struct Tilt
 };
 [[nodiscard]] Tilt aimTilt(float frontYaw, float camYaw, float camPitch);
 
+// mpgame (his MP notes 2026-12-07: "the front kick's vertical target follows the camera aim (look up = kick higher),
+// clamped to a maximum height"): the most the kick aims over his feet (vr_flat_kick_aim_max: a grunt's head).
+[[nodiscard]] float aimMax();
+// The height the kick goes for: its level aim `levelZ` (a target's torso, else his own) with the foot's line from his
+// hip turned by the camera's tilt `tiltPitch` (aimTilt, down +; looking up the camera's own pitch at Camera Up Share 1),
+// kept between the floor's reach and aimMax over `bottom` (his box's). The server's (torsoAim) and a client's (ownAim).
+[[nodiscard]] float tiltedZ(float levelZ, float originZ, float bottom, float tiltPitch);
+// The same from his own standing box at origin height `originZ` and the camera's `pitch` alone (nothing aimed at): a
+// client of another server's drawn kick (no server VM here), the server's rule with nothing in front.
+[[nodiscard]] float ownAim(float originZ, float pitch);
+
 // kickaim: the drawn kick's hip-to-foot line at full extension (its level yaw off the view's, + to his left; its pitch,
 // degrees down +); false before it got there.
 [[nodiscard]] bool extension(float& yaw, float& pitch);

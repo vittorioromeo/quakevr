@@ -15,6 +15,9 @@ Flat-screen or VR: MP: change your Voice (Player Appearance) and the others hear
 VR: MP: another player's force grab shows its beam/tendril from his hand to the target, in his player colour {tags:multiplayer,vr} {test:mp_sync}
 Flat-screen: MP: as a client (not the host), crouch-walking no longer shows your own body sliding {tags:multiplayer,flatscreen} {test:mp_sync}
 Flat-screen or VR: MP: another player's gun trails thin smoke wisps after he stops firing, as yours does {tags:multiplayer,weapons} {test:mp_sync}
+Flat-screen or VR: {tags:enemies,mods} {test:-game ad, a crossbow knight infected with a dog (toolgun), kill it} the dog rises at once as a live dog: solid, it can be hurt and killed (no ragdoll dog)
+Flat-screen or VR: {tags:flatscreen,vr,multiplayer} {test:front kick while looking up at a grunt} the kick goes higher the higher you look, up to a grunt's head; a second player sees and draws his own kick at the same height
+Flat-screen or VR: {tags:multiplayer,weapons} {test:coop with a bot, thrust the Crystal Lance at it} the bot is hurt (flat checked; tell if VR still only pushes it, and your teamplay)
 
 # Session: Flat-screen
 Quest: in a fight with monsters spawning mid-fight (fight48), no 4-8 ms hitch when they spawn; Debug > Threads > Sound Mix Stats shows no precache joins {tags:quest,vr,enemies} {test:fight48}

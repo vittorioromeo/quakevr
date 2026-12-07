@@ -68,8 +68,8 @@ namespace
 
 constexpr glm::vec3 kickUp{0.f, 0.f, 1.f};
 // The kick's reach in height (the foot's aim, units over the kicker's box bottom): a leg reaches no higher, no lower.
-constexpr float aimLowest  = 10.f;
-constexpr float aimHighest = 50.f;
+// (The highest: vr_flat_kick_aim_max, aimMax.)
+constexpr float aimLowest = 10.f;
 // kickaim: looking down, the kick reaches lower: down to this over the box bottom (a body on the floor).
 constexpr float aimFloor = 2.f;
 // The kick's foot path as the game estimates it (footPath: a remote client's; torsoAim's tilt): his hip a little under
@@ -388,7 +388,8 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
 }
 
 // The drawn kick's aim, as the press finds it: the local game's (torsoAim on the server's VM); a client of another
-// server draws the kick at vr_flat_kick_height.
+// server (mpgame: his MP notes 2026-12-07, client 2 "saw the kick target much higher than normal": it drew it at
+// vr_flat_kick_height, no aim of its own) draws it at the server's rule from its own box and camera (ownAim).
 void aimAtPress(Kick& k)
 {
     k.aimFound    = false;
@@ -397,6 +398,13 @@ void aimAtPress(Kick& k)
     k.foot.ahead0 = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f); // (stomp3: no server here: Ahead alone)
     if (!sv.active)
     {
+        if (!k.stomp)
+        {
+            const float oz = drawnOrigin().z;
+            k.aimFound     = true;
+            k.aimZ         = ownAim(oz, ownView().x);
+            k.aimRel       = k.aimZ - oz;
+        }
         return;
     }
     const progs::ServerVm vm;
@@ -799,8 +807,7 @@ void checkEmpty(const edict_t* p)
     const GameReport& r = report;
     const float own = p->v.absmin[2] + (p->v.absmax[2] - p->v.absmin[2]) * za::clamp(vr_flat_kick_aim_own.value, 0.f, 1.f);
     Con_Printf("flat_kick_test: nothing ahead: aim z %.1f, his torso %.1f, target %d\n", r.aimZ, own, r.target);
-    testCheck(r.target == 0 &&
-                  za::abs(r.aimZ - za::clamp(own, p->v.absmin[2] + aimLowest, p->v.absmin[2] + aimHighest)) < 0.5f,
+    testCheck(r.target == 0 && za::abs(r.aimZ - za::clamp(own, p->v.absmin[2] + aimLowest, p->v.absmin[2] + aimMax())) < 0.5f,
               "with nothing ahead the kick goes at his own torso height");
 }
 
@@ -1961,8 +1968,10 @@ void hitChecks(HitTest& t)
                 if (hitLaunch(t.series) && t.frames % 18 == 0)
                 {
                     // (Its path a quarter second at a time: the throw against its own run or leap after it.)
-                    Con_Printf("flat_kick_hit_test: launch: %s at %.2f s: %.0f units, %.0f u/s level, %s\n",
-                               hitLaunchNames[t.series - 10],
+                    // (mpgame2: by its kind's name, series - 10 mod 4: past the first four it read past the table, a crash.)
+                    Con_Printf("flat_kick_hit_test: launch: %s%s at %.2f s: %.0f units, %.0f u/s level, %s\n",
+                               hitLaunchNames[(t.series - 10) % 4],
+                               hitLaunchKinds[(t.series - 10) / 4],
                                t.frames / 72.f,
                                d,
                                glm::length(level2(geom::vec(e->v.velocity))),
@@ -3073,10 +3082,43 @@ Tilt aimTilt(float frontYaw, float camYaw, float camPitch)
     const float down  = za::clamp(vr_flat_kick_tilt_down.value, 0.f, 60.f);
     const float up    = za::clamp(vr_flat_kick_tilt_up.value, 0.f, 60.f);
     const float side  = za::clamp(vr_flat_kick_tilt_yaw.value, 0.f, 60.f);
+    // (mpgame: looking up, its own share: 1 follows the camera, the height capped by Aim: Highest, tiltedZ.)
+    const float pitch   = geom::yawDelta(camPitch, 0.f);
+    const float upShare = za::clamp(vr_flat_kick_tilt_up_share.value, 0.f, 1.f);
     Tilt        t;
-    t.pitch = za::clamp(share * geom::yawDelta(camPitch, 0.f), -up, down);
+    t.pitch = za::clamp((pitch < 0.f ? upShare : share) * pitch, -up, down);
     t.yaw   = za::clamp(share * geom::yawDelta(camYaw, frontYaw), -side, side);
     return t;
+}
+
+float aimMax()
+{
+    return za::clamp(vr_flat_kick_aim_max.value, aimLowest, 80.f);
+}
+
+float tiltedZ(float levelZ, float originZ, float bottom, float tiltPitch)
+{
+    if (tiltPitch == 0.f)
+    {
+        return levelZ;
+    }
+    // (The foot's line from the hip, pathReach long, to the level aim plus vr_flat_kick_aim_up, turned by the tilt.)
+    const float hip    = originZ - pathHipUnder;
+    const float up     = za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
+    const float dz     = za::clamp(levelZ + up - hip, -0.6f * pathReach, 0.9f * pathReach);
+    const float turned = pathReach * za::sin(za::asin(dz / pathReach) - glm::radians(tiltPitch));
+    return za::clamp(hip + za::clamp(turned, -0.6f * pathReach, 0.9f * pathReach) - up, bottom + aimFloor, bottom + aimMax());
+}
+
+float ownAim(float originZ, float pitch)
+{
+    // (His standing box, -24..26 (client.cpp PutClientInServer), as the server links it: a unit grown each way.)
+    const float bottom = originZ - 25.f;
+    const float top    = originZ + 27.f;
+    const float level  = za::clamp(bottom + (top - bottom) * za::clamp(vr_flat_kick_aim_own.value, 0.f, 1.f),
+                                   bottom + aimLowest,
+                                   bottom + aimMax());
+    return tiltedZ(level, originZ, bottom, aimTilt(0.f, 0.f, pitch).pitch);
 }
 
 Aim torsoAim(const edict_s* player, float yaw, float pitch)
@@ -3093,7 +3135,7 @@ Aim torsoAim(const edict_s* player, float yaw, float pitch)
     const float tiltRad   = glm::radians(tilt.pitch);
     const float torso     = za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
     const float bottom    = player->v.absmin[2];
-    const auto  reachable = [bottom](float z) { return za::clamp(z, bottom + aimLowest, bottom + aimHighest); };
+    const auto  reachable = [bottom](float z) { return za::clamp(z, bottom + aimLowest, bottom + aimMax()); };
     // (Looking down: as low as the tilt brings the foot, a body on the floor in reach.)
     const float lowest = tilt.pitch > 0.f ? za::max(aimFloor, aimLowest - pathReach * za::sin(tiltRad)) : aimLowest;
     // (Nothing there: his own box's vr_flat_kick_aim_own share; kickaim2 raised the targets' share alone.)
@@ -3122,7 +3164,7 @@ Aim torsoAim(const edict_s* player, float yaw, float pitch)
             continue;
         }
         // (Within a leg's reach in height: its box over his feet and under his eyes.)
-        if (e->v.absmax[2] < bottom + lowest || e->v.absmin[2] > bottom + aimHighest)
+        if (e->v.absmax[2] < bottom + lowest || e->v.absmin[2] > bottom + aimMax())
         {
             continue;
         }
@@ -3143,16 +3185,8 @@ Aim torsoAim(const edict_s* player, float yaw, float pitch)
     }
     // kickaim: the foot's line from the hip (pathReach long, to the height above plus vr_flat_kick_aim_up) turned by
     // the tilt's pitch; the height it then goes for. (No tilt: the height as it was.)
-    if (tilt.pitch != 0.f)
-    {
-        const float hip    = org.z - pathHipUnder;
-        const float up     = za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
-        const float dz     = za::clamp(a.z + up - hip, -0.6f * pathReach, 0.9f * pathReach);
-        const float turned = pathReach * za::sin(za::asin(dz / pathReach) - tiltRad);
-        a.z                = za::clamp(hip + za::clamp(turned, -0.6f * pathReach, 0.9f * pathReach) - up,
-                                       bottom + aimFloor,
-                                       bottom + aimHighest);
-    }
+    // mpgame: looking up it follows the camera (Camera Up Share) up to Aim: Highest.
+    a.z = tiltedZ(a.z, org.z, bottom, tilt.pitch);
     return a;
 }
 

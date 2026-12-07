@@ -45,6 +45,12 @@ Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md se
 - **prone_test 26/6 on origin/next 792ee30cb** (seen by flatkick2, 12-01; the same 6 on its branch): flat lying down
   never moves: "flat jump: velz 0.0 ... no jump", "flat crawl: speed 0.0 (0.3 of 320: 85-100)", then the tunnel cases
   that need the crawl ("flat inside", "rise in the tunnel", "ceiling", "out of the tunnel"). Not investigated.
+- **flat_kick_tilt_test 11/1 on origin/next 5401af6b52** (mpgame2, 2026-12-07; the same numbers on agent/mpgame):
+  "with the tilt the kick looking down hits the downed grunt" fails: the knocked-down grunt is thrown ~205 units down the
+  hall, the test moves him to 24 units from it, the kick tilts 20 down (aim z 13.9) and finds no target (`target 0`, hits
+  0). Not investigated (the test's setup or the down-tilted kick's reach on a lying body).
+- **mp_bodysync 29/1 on origin/next 5401af6b52** (mpgame2, 2026-12-07; agent/mpgame alike): "stomp: B sees A's leg move
+  as A does": frame by frame 7.4 apart at worst on next, 6.4 on the branch (limit 6). Not investigated.
 - **ragdoll_stagger**: the grunt's beaten backpedal falls at 0.43 s after 2 steps instead of 3 (F, not G; level ground, every trial); in a batched run the 8th steady grunt fell and the lip case got 5/8, while lip alone gets 8/8: something between a batch's runs (archive/ROUND25.md "realfix_stagger").
 - **ragdoll_climb**: pull at seed 8 is 4 of 6 (the ogre "lost its hold" at 1.25 s; the hell knight "slid back off the lip" in the batched run; its chest stays under the lip ~2 s). archive/ROUND25.md "Ragdoll climb leftovers".
 - **`vrtutorial_playtest.py` room 8**: the mock's main hand never grips the bench's shotgun (stops ~25 units short), so nothing loads; the `weapons` gate and later fail.

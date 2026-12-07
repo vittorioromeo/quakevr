@@ -1956,6 +1956,9 @@ void Killed (Ent targ, Ent attacker)
 	{
 		t1 = (float)((int)E (G->self)->flags & (int)G->FL_MONSTER_);
 	}
+	// mpgame: only a living monster turns as it dies, never its corpse struck again (a dead body's turn rose a monster
+	// with the corpse's death and ragdoll: AD's, before AD's death turned them, vr_ad_monsters.cpp VR_AD_InfectedTurn)
+	t1 = t1 && E (G->self)->vr_corpse == 0.0f && E (G->self)->deadflag == 0.0f;
 	if (QF (t0) && t1)
 	{
 		// MG3_Infected_Turn(attacker);

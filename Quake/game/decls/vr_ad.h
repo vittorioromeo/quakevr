@@ -212,6 +212,7 @@ void VR_AD_RunNow (game::Ent);
 void VR_AD_KdSave (game::Ent, game::Ent);
 float VR_AD_PainDown (game::Ent);
 void VR_AD_DropChainsaw (game::Ent);
+float VR_AD_InfectedTurn (game::Ent, game::Ent); // (vr_ad_monsters.cpp, mpgame: C++ only)
 void VR_AD_Dying (game::Ent);
 void VR_AD_Died ();
 void VR_AD_BodySolid (game::Ent);

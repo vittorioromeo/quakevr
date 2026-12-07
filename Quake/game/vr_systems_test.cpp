@@ -1132,6 +1132,7 @@ void VR_SysTest_Frame ()
 	qc::VR_SysHands2Test_Frame (); // (vr_syshands2_test.cpp: 72-75's frames)
 	qc::VR_EliteReloadTest_Frame (); // (vr_elitereload_test.cpp: 97's frames)
 	qc::VR_PitKillTest_Frame (); // (vr_pitkill_test.cpp: 98's frames)
+	qc::VR_MpGameTest_Frame (); // (vr_mpgame_test.cpp: 99-100's frames)
 	qc::VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 86's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
@@ -1337,6 +1338,23 @@ void VR_SysTest_Frame ()
 	if (ask == 98.0f)
 	{
 		qc::VR_PitKillTest_Start ();
+	}
+	// mpgame (his MP notes 2026-12-07): 99 a bot hurt by the Lance's thrust in coop, 100 an infected knight's dog rises
+	// alive, 101 the front kick's height follows the camera up to its cap (vr_mpgame_test.cpp)
+	// if(ask == 99) // lancebot
+	if (ask == 99.0f)
+	{
+		qc::VR_MpGameTest_Start (ask);
+	}
+	// if(ask == 100) // infectdog
+	if (ask == 100.0f)
+	{
+		qc::VR_MpGameTest_Start (ask);
+	}
+	// if(ask == 101) // kickaim
+	if (ask == 101.0f)
+	{
+		qc::VR_MpGameTest_Start (ask);
 	}
 	// if(ask == 77) // sysitems: party-aware loot, one powerup table, a weapon walked over with both hands busy (vr_sysitems_test.cpp: synchronous)
 	if (ask == 77.0f)

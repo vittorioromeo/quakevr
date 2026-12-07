@@ -2289,7 +2289,9 @@ QVR_TUNABLE(vr_flat_kick_aim_torso, "0.6") // The height the kick goes for: this
 QVR_TUNABLE(vr_flat_kick_aim_own, "0.55") // Nothing there to aim at: the height the kick goes for, this share of his own box up from its bottom.
 QVR_TUNABLE(vr_flat_kick_tilt_share, "0.4") // The camera's share of the kick's way (kickaim): its pitch off level times this tilts the kick down or up, each capped (0: always level).
 QVR_TUNABLE(vr_flat_kick_tilt_down, "20") // Degrees: the most the camera tilts the kick down (looking down at a body on the floor).
-QVR_TUNABLE(vr_flat_kick_tilt_up, "8") // Degrees: the most the camera tilts the kick up.
+QVR_TUNABLE(vr_flat_kick_tilt_up, "60") // Degrees: the most the camera tilts the kick up (mpgame: 60, the kick following the look up to Aim: Highest).
+QVR_TUNABLE(vr_flat_kick_tilt_up_share, "1") // mpgame (his MP notes 2026-12-07: "look up = kick higher"): the camera's share of the kick's way up (Camera Share stays the down one): 1, the foot's line from the hip turned up as far as the camera looks up.
+QVR_TUNABLE(vr_flat_kick_aim_max, "50") // mpgame: units over his feet the kick goes for at most (a grunt's head: the kick looking up stops there; flat and VR, the server's aim).
 QVR_TUNABLE(vr_flat_kick_tilt_yaw, "8") // Degrees: the most the camera turns the kick to a side off its front (the flat kick's front is the view's own: none there).
 QVR_TUNABLE(vr_flat_kick_ragdoll_speed, "1.25") // The kick's stagger on an active ragdoll this many times faster (and farther) than a shove's of the same push.
 QVR_TUNABLE(vr_flat_kick_foot_radius, "2") // Units: the kicking foot stops this far short of a wall or a prop it meets (its contact is a melee hit there).

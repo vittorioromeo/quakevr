@@ -177,6 +177,12 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 			}
 			t1 = t1 || t2;
 		}
+		// AD support (mpgame): an infected monster of AD's turns as it dies, as Quake VR's do (Killed): the monster
+		// it is infected with rises in its place, never this death (vr_ad_monsters.cpp VR_AD_InfectedTurn)
+		if (QF (t0) && t1 && qc::VR_AD_InfectedTurn (game::self (), ad_attacker))
+		{
+			return;
+		}
 		if (QF (t0) && t1)
 		{
 			// self.deadflag = ad_DEAD_DYING;
