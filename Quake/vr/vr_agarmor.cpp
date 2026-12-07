@@ -18,6 +18,7 @@
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_agarmor.hpp"
 #include "cvars/vr_cvars_worn.hpp"
+#include "cvars/vr_cvars_body.hpp"
 #include "vr_drawnpose.hpp"
 #include "vr_edictindex.hpp"
 #include "q_limits.h"
@@ -513,6 +514,46 @@ int           numPlayerRigs = 0;
         at(b.tris, i + 2) = x;
     }
     normalsOf(b.p, b.tris, b.n);
+    // The head drawn as a mesh of its own after the body's (the detailed ranger head; its placeholder's triangles
+    // dropped from the body's, only its vertices left, unused): its triangles wholly the head joint's, for the helmet's
+    // fit. The helmet was fitted round the neck's stub alone, a circlet (his note, 2026-12-07; ROUND27.md "helmfit").
+    const int head = rig2::boneByName(rig, "head");
+    for (const aliashdr_t* m =
+             sh->nextsurface ? reinterpret_cast<const aliashdr_t*>(reinterpret_cast<const byte*>(sh) + sh->nextsurface)
+                             : nullptr;
+         m && head >= 0;
+         m = m->nextsurface ? reinterpret_cast<const aliashdr_t*>(reinterpret_cast<const byte*>(m) + m->nextsurface) : nullptr)
+    {
+        if (m->poseverttype != aliashdr_t::PV_IQM || m->numverts_vbo <= 0)
+        {
+            continue;
+        }
+        const auto* mv    = reinterpret_cast<const iqmvert_t*>(reinterpret_cast<const byte*>(m) + m->vertexes);
+        const auto* mi    = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(m) + m->indexes);
+        const int   first = count(b.headP);
+        for (int v = 0; v < m->numverts_vbo; v++)
+        {
+            b.headP.pushBack(glm::vec3{mv[v].xyz[0], mv[v].xyz[1], mv[v].xyz[2]});
+        }
+        for (int i = 0; i + 2 < m->numindexes; i += 3)
+        {
+            bool own = true;
+            for (int k = 0; k < 3; k++)
+            {
+                const iqmvert_t& q = mv[za::clamp(static_cast<int>(mi[i + k]), 0, m->numverts_vbo - 1)];
+                int              w = 0;
+                for (int j = 0; j < 4; j++)
+                {
+                    w += q.idx[j] == head ? q.weight[j] : 0;
+                }
+                own = own && w >= 250;
+            }
+            for (int k = 0; k < 3 && own; k++)
+            {
+                b.headTris.pushBack(first + za::clamp(static_cast<int>(mi[i + k]), 0, m->numverts_vbo - 1));
+            }
+        }
+    }
     return !b.tris.empty();
 }
 
@@ -2797,6 +2838,374 @@ struct HelmBuild
                static_cast<double>(size.z));
 }
 
+// ---- The player's helmet: the Ranger's, fitted to the head's own shape (helmfit) ----
+// His note (2026-12-07): "The helmet model for armoured players looks more like a circlet than an helmet, it would be
+// nice if it closely matched the player's head shape". The octagon rings (helmetOf) were fitted round the body mesh's
+// head, which for the player is only the neck's stub (the drawn head, the ranger's, is a mesh of its own: Body::headP),
+// so it was a band round the brow. This one is the head's own shape: rays from a point inside the head (half way down
+// it, half way front to back), each as far out as the head's points about it (a cone a little wider than the grid's
+// step: no point between two rays outside the facet over them), smoothed outward, a small gap off the head. Rows from
+// the crown (closed: a pole) down to the brow's height all round, then on down over the ears to the jaw line at the
+// sides and to the nape at the back; the face's columns end at the brow, so the face is open from the brow to the chin
+// and the guards' front edges run down in front of the ears. Rigid on the head bone as the head's mesh is (no pose
+// moves one against the other). Texture: helmetBlock's walls as helmetOf's (make_agarmor.py's HELM_U and HELM_V: u from
+// the front's middle round to the back's, the guards' front edge at HELM_U[1]; v the crown ring, the brow's lip and the
+// dark ledge under it, the guards down to the jaw), the crown helmCapBlock's disc, the open edges the lining.
+namespace fitted
+{
+constexpr int   cols      = 32; // round the head (0 the front's middle, cols / 2 the back's; mirrored left and right)
+constexpr int   upperRows = 9;  // the crown's pole down to the brow's height
+constexpr int   capRows   = 3;  // of them the crown's disc (helmCapBlock), the rest the walls
+constexpr int   lowerRows = 6;  // the brow's height down to the jaw line (the nape behind); not the face's columns
+constexpr float lowerAt[lowerRows + 1] = {0.f, 0.08f, 0.28f, 0.5f, 0.72f, 0.88f, 1.f}; // (the ledge's thin band first)
+constexpr float brow = 0.37f; // of the head's height down from its top: the face's opening's top edge, over the eyes
+constexpr float jaw  = 0.84f; // the guards' lower edge at the sides (the jaw line under the ears)
+constexpr float nape = 0.76f; // the lower edge behind (above the neck's join: clear as the head turns and nods)
+constexpr float faceHalf   = 50.f; // degrees each side of the front: the face's opening (the guards' front edges)
+constexpr float centreDown = 0.5f; // the rays' centre: this share of the head's height down from its top
+constexpr float cone       = 1.3f; // a ray takes the head's points within this many grid steps of it
+
+// The guards' and the back's lower edge at `theta` (radians from the front, 0..pi), as a share of the height down.
+[[nodiscard]] float edgeAt(float theta)
+{
+    const float t = za::clamp((theta - 0.5f * pi) / (0.5f * pi), 0.f, 1.f);
+    return jaw + (nape - jaw) * (0.5f - 0.5f * za::cos(pi * t));
+}
+// A column's angle from the front (radians, 0..pi: the right's mirrored).
+[[nodiscard]] float thetaOf(float col)
+{
+    const float a = col * (2.f * pi / static_cast<float>(cols));
+    return a <= pi ? a : 2.f * pi - a;
+}
+// The strip from column c to c + 1 in the face's opening (its middle within faceHalf of the front).
+[[nodiscard]] bool faceStrip(int c)
+{
+    return thetaOf(static_cast<float>(c) + 0.5f) < faceHalf * (pi / 180.f);
+}
+// The texture's u at an angle from the front: the face's opening to HELM_U[1] (the guards' front edge's lit line), on
+// round to the back's middle.
+[[nodiscard]] float uOf(float theta)
+{
+    const float face = faceHalf * (pi / 180.f);
+    return theta <= face ? helmU[1] * theta / face : helmU[1] + (1.f - helmU[1]) * (theta - face) / (pi - face);
+}
+} // namespace fitted
+
+[[gnu::noinline]] void helmetFitted(Shell& s, const Body& b, const PieceFrame& f, int headBone)
+{
+    using namespace fitted;
+    const float gap = za::max(vr_agarmor_helmet_gap.value, 0.f), thick = za::max(vr_agarmor_helmet_thick.value, 0.05f);
+    // The head's surface in the head bone's frame, |y| (the helmet is symmetric): points across each triangle that is
+    // the head's (the body mesh's weighing on it at least half, the neck's blend left out; the head's own mesh's all).
+    za::Vector<glm::vec3> pts;
+    const auto sample = [&](const glm::vec3& a, const glm::vec3& c, const glm::vec3& d, float wa, float wc, float wd)
+    {
+        const float edge  = za::max(glm::distance(a, c), glm::distance(c, d), glm::distance(d, a));
+        const int   steps = za::clamp(static_cast<int>(edge / 0.35f) + 1, 1, 10);
+        for (int u = 0; u <= steps; u++)
+        {
+            for (int v = 0; u + v <= steps; v++)
+            {
+                const float bu = static_cast<float>(u) / static_cast<float>(steps),
+                            bv = static_cast<float>(v) / static_cast<float>(steps);
+                const float bw = 1.f - bu - bv;
+                if (wa * bw + wc * bu + wd * bv < 0.5f)
+                {
+                    continue;
+                }
+                const glm::vec3 q = a * bw + c * bu + d * bv - f.origin;
+                pts.pushBack(glm::vec3{glm::dot(q, f.fwd), za::abs(glm::dot(q, f.left)), glm::dot(q, f.up)});
+            }
+        }
+    };
+    for (int t = 0; t + 2 < count(b.tris); t += 3)
+    {
+        const int   i0 = at(b.tris, t), i1 = at(b.tris, t + 1), i2 = at(b.tris, t + 2);
+        const float w0 = at(b.w, i0).w[headBone], w1 = at(b.w, i1).w[headBone], w2 = at(b.w, i2).w[headBone];
+        if (za::max(w0, w1, w2) >= 0.5f)
+        {
+            sample(at(b.p, i0), at(b.p, i1), at(b.p, i2), w0, w1, w2);
+        }
+    }
+    for (int t = 0; t + 2 < count(b.headTris); t += 3)
+    {
+        sample(at(b.headP, at(b.headTris, t)),
+               at(b.headP, at(b.headTris, t + 1)),
+               at(b.headP, at(b.headTris, t + 2)),
+               1.f,
+               1.f,
+               1.f);
+    }
+    if (count(pts) < 16)
+    {
+        return;
+    }
+    glm::vec3 lo{1e9f}, hi{-1e9f};
+    for (const glm::vec3& p : pts)
+    {
+        lo = glm::min(lo, p);
+        hi = glm::max(hi, p);
+    }
+    const float     top = hi.z, height = za::max(hi.z - lo.z, 1.f);
+    const glm::vec3 centre{0.5f * (lo.x + hi.x), 0.f, top - centreDown * height};
+    // Each point's way from the centre and its distance.
+    za::Vector<glm::vec3> dir;
+    za::Vector<float>     len;
+    dir.reserve(pts.size());
+    len.reserve(pts.size());
+    for (const glm::vec3& p : pts)
+    {
+        const float d = glm::length(p - centre);
+        dir.pushBack(d > 1e-4f ? (p - centre) / d : glm::vec3{0.f, 0.f, 1.f});
+        len.pushBack(d);
+    }
+    const float step = 2.f * pi / static_cast<float>(cols); // (the rows' steps are about as long: upperRows over ~80 degrees)
+    const float cosCone = za::cos(za::min(cone * step, 0.6f));
+    const auto  rayOf   = [](float phi, float theta)
+    { return glm::vec3{za::sin(phi) * za::cos(theta), za::sin(phi) * za::sin(theta), za::cos(phi)}; };
+    // A ray's reach: the furthest of the head's points about it, along it (0: none about it).
+    const auto reach = [&](const glm::vec3& ray)
+    {
+        float r = 0.f;
+        for (int i = 0; i < count(dir); i++)
+        {
+            const float c = glm::dot(at(dir, i), ray);
+            r             = c >= cosCone ? za::max(r, at(len, i) * c) : r;
+        }
+        return r;
+    };
+    // Each column's elevations (from the pole) where its inside comes down to the brow's height and to its lower edge.
+    const float zBrow = top - brow * height;
+    float       phiBrow[cols / 2 + 1], phiEnd[cols / 2 + 1];
+    for (int c = 0; c <= cols / 2; c++)
+    {
+        const float theta = thetaOf(static_cast<float>(c));
+        const float zEdge = top - edgeAt(theta) * height;
+        phiBrow[c] = phiEnd[c] = -1.f;
+        float lastR            = 0.f;
+        for (int k = 1; k <= 175 && phiEnd[c] < 0.f; k++)
+        {
+            const float phi = static_cast<float>(k) * (pi / 180.f);
+            const float r   = reach(rayOf(phi, theta));
+            lastR           = r > 0.f ? r : lastR;
+            const float z   = centre.z + (lastR + gap) * za::cos(phi);
+            phiBrow[c]      = phiBrow[c] < 0.f && z <= zBrow ? phi : phiBrow[c];
+            phiEnd[c]       = z <= zEdge ? phi : phiEnd[c];
+        }
+        phiEnd[c]  = phiEnd[c] < 0.f ? 175.f * (pi / 180.f) : phiEnd[c];
+        phiBrow[c] = phiBrow[c] < 0.f ? phiEnd[c] : za::min(phiBrow[c], phiEnd[c]);
+    }
+    // The grid: each column's rows (the pole first), its reach smoothed outward (never in: no point let through).
+    constexpr int rows = upperRows + lowerRows + 1;
+    float         phiAt[cols][rows], rad[cols][rows];
+    for (int c = 0; c < cols; c++)
+    {
+        const int   m     = c <= cols / 2 ? c : cols - c;
+        const float theta = thetaOf(static_cast<float>(c));
+        for (int k = 0; k < rows; k++)
+        {
+            phiAt[c][k] = k <= upperRows ? phiBrow[m] * static_cast<float>(k) / static_cast<float>(upperRows)
+                                         : phiBrow[m] + (phiEnd[m] - phiBrow[m]) * lowerAt[k - upperRows];
+            rad[c][k]   = c <= cols / 2 ? reach(rayOf(phiAt[c][k], theta)) : rad[m][k];
+        }
+    }
+    for (int pass = 0; pass < 4; pass++)
+    {
+        float next[cols][rows];
+        for (int c = 0; c < cols; c++)
+        {
+            for (int k = 0; k < rows; k++)
+            {
+                const int   l = (c + cols - 1) % cols, r = (c + 1) % cols;
+                const float up = rad[c][za::max(k - 1, 0)], down = rad[c][za::min(k + 1, rows - 1)];
+                // (a ray with no point about it: its neighbours' furthest)
+                const float around = za::max(rad[l][k], rad[r][k], up, down);
+                const float mean   = 0.25f * (rad[l][k] + rad[r][k] + up + down);
+                next[c][k]         = rad[c][k] <= 0.f ? around : za::max(rad[c][k], 0.5f * (rad[c][k] + mean));
+            }
+        }
+        for (int c = 0; c < cols; c++)
+        {
+            for (int k = 0; k < rows; k++)
+            {
+                rad[c][k] = next[c][k];
+            }
+        }
+    }
+    // (the pole one point: its rays' furthest)
+    float pole = 0.f;
+    for (int c = 0; c < cols; c++)
+    {
+        pole = za::max(pole, rad[c][0], rad[c][1] * 0.9f);
+    }
+    for (int c = 0; c < cols; c++)
+    {
+        rad[c][0] = pole;
+    }
+    HelmBuild hb{s, f.origin, f.fwd, f.left, f.up, W{}};
+    hb.w.w[headBone] = 1.f;
+    const auto place = [&](int c, int k, int layer)
+    {
+        const glm::vec3 ray = rayOf(phiAt[c][k], thetaOf(static_cast<float>(c)) * (c <= cols / 2 ? 1.f : -1.f));
+        return centre + ray * (rad[c][k] + gap + (layer == 0 ? thick : 0.f));
+    };
+    // The crown's disc's radius (its texture's), its rim ring's furthest from the axis.
+    float capRad = 1e-3f;
+    for (int c = 0; c < cols; c++)
+    {
+        const glm::vec3 p = place(c, capRows, 0);
+        capRad            = za::max(capRad, glm::length(glm::vec2{p.x - centre.x, p.y}));
+    }
+    const auto vOf = [](int k)
+    {
+        return k <= upperRows ? helmV[1] + (helmV[2] - helmV[1]) * static_cast<float>(k - capRows) /
+                                               static_cast<float>(upperRows - capRows)
+               : k == upperRows + 1
+                   ? helmV[3]
+                   : helmV[3] + (1.f - helmV[3]) * (lowerAt[k - upperRows] - lowerAt[1]) / (1.f - lowerAt[1]);
+    };
+    const auto st = [&](int c, int k, int layer, bool cap)
+    {
+        if (cap)
+        {
+            const glm::vec3 p = place(c, k, layer);
+            return toBlock(layer == 0 ? helmCapBlock : innerBlock,
+                           0.5f + 0.5f * (p.x - centre.x) / capRad,
+                           0.5f - 0.5f * p.y / capRad);
+        }
+        return toBlock(layer == 0 ? helmetBlock : innerBlock, uOf(thetaOf(static_cast<float>(c))), vOf(k));
+    };
+    const auto bottomOf = [&](int c) { return faceStrip(c) ? upperRows : rows - 1; };
+    // A corner's normal: the surface's across its neighbours (smooth, not faceted: a rounded shell), out of the outer
+    // layer, into the head from the inner one; the pole's straight up its rays.
+    const auto normalAt = [&](int c, int k, int layer)
+    {
+        const glm::vec3 ray    = rayOf(phiAt[c][k], thetaOf(static_cast<float>(c)) * (c <= cols / 2 ? 1.f : -1.f));
+        const glm::vec3 across = place((c + 1) % cols, k, layer) - place((c + cols - 1) % cols, k, layer);
+        const glm::vec3 down   = place(c, za::min(k + 1, rows - 1), layer) - place(c, za::max(k - 1, 0), layer);
+        glm::vec3 n = k == 0 ? glm::vec3{0.f, 0.f, 1.f} : geom::safeNormalize(glm::cross(down, across), ray, 1e-6f);
+        n           = glm::dot(n, ray) < 0.f ? -n : n;
+        const glm::vec3 m = f.fwd * n.x + f.left * n.y + f.up * n.z;
+        return layer == 0 ? m : -m;
+    };
+    for (int layer = 0; layer < 2; layer++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            const int d = (c + 1) % cols;
+            for (int k = 0; k < bottomOf(c); k++)
+            {
+                const bool cap = k < capRows;
+                // (c, its row below, then d's: wound outward, round from the front to the left; the pole's a triangle)
+                glm::vec3 p[4] = {place(c, k, layer), place(c, k + 1, layer), place(d, k + 1, layer), place(d, k, layer)};
+                glm::vec2 tc[4] = {st(c, k, layer, cap),
+                                   st(c, k + 1, layer, cap),
+                                   st(d, k + 1, layer, cap),
+                                   st(d, k, layer, cap)};
+                glm::vec3 nn[4] = {normalAt(c, k, layer),
+                                   normalAt(c, k + 1, layer),
+                                   normalAt(d, k + 1, layer),
+                                   normalAt(d, k, layer)};
+                const int n     = k == 0 ? 3 : 4;
+                if (layer == 1)
+                {
+                    za::genericSwap(p[1], p[n - 1]);
+                    za::genericSwap(tc[1], tc[n - 1]);
+                    za::genericSwap(nn[1], nn[n - 1]);
+                }
+                const int first = count(s.verts);
+                hb.face(p, tc, n, layer);
+                for (int i = 0; i < n; i++)
+                {
+                    at(s.verts, first + i).n = nn[i];
+                }
+            }
+        }
+    }
+    // The lining along each open edge (the outer wall's edge a -> b, wound outward): the lower edge, the guards' front edges.
+    const auto rim = [&](int ca, int ra, int cb, int rb)
+    {
+        const glm::vec3 p[4]  = {place(cb, rb, 0), place(ca, ra, 0), place(ca, ra, 1), place(cb, rb, 1)};
+        const glm::vec2 tc[4] = {toBlock(liningBlock, 0.75f, 0.1f),
+                                 toBlock(liningBlock, 0.25f, 0.1f),
+                                 toBlock(liningBlock, 0.25f, 0.9f),
+                                 toBlock(liningBlock, 0.75f, 0.9f)};
+        hb.face(p, tc, 4, 2);
+        s.pieceOpen[Helmet]++;
+    };
+    int edgeL = -1, edgeR = -1; // (the columns the guards' front edges run down: the left's, the right's)
+    for (int c = 0; c < cols; c++)
+    {
+        const int d = (c + 1) % cols;
+        rim(c, bottomOf(c), d, bottomOf(c));
+        const int prev = (c + cols - 1) % cols;
+        edgeL          = faceStrip(prev) && !faceStrip(c) ? c : edgeL;
+        edgeR          = !faceStrip(prev) && faceStrip(c) ? c : edgeR;
+    }
+    for (int k = upperRows; k < rows - 1 && edgeL >= 0 && edgeR >= 0; k++)
+    {
+        rim(edgeL, k, edgeL, k + 1);
+        rim(edgeR, k + 1, edgeR, k);
+    }
+    // The fit's report: the head's points' clearance inside the shell (each against the inside along its own ray,
+    // between the rows and columns about it), and the outside's size.
+    float clearMin = 1e9f;
+    int   covered  = 0;
+    for (int i = 0; i < count(dir); i++)
+    {
+        const glm::vec3& q     = at(dir, i);
+        const float      theta = za::atan2(q.y, q.x), phi = za::atan2(glm::length(glm::vec2{q.x, q.y}), q.z);
+        const float      cf = theta / step;
+        const int        c0 = za::clamp(static_cast<int>(cf), 0, cols / 2 - 1);
+        const float      tc = za::clamp(cf - static_cast<float>(c0), 0.f, 1.f);
+        // (in the face's opening, or below the lower edge: not under the shell)
+        if ((faceStrip(c0) && phi > za::min(phiBrow[c0], phiBrow[c0 + 1])) || phi > za::min(phiEnd[c0], phiEnd[c0 + 1]))
+        {
+            continue;
+        }
+        float inside[2];
+        for (int e = 0; e < 2; e++)
+        {
+            const int c = c0 + e;
+            int       k = 0;
+            while (k + 2 < rows && phiAt[c][k + 1] < phi)
+            {
+                k++;
+            }
+            const float span = za::max(phiAt[c][k + 1] - phiAt[c][k], 1e-4f);
+            const float tk   = za::clamp((phi - phiAt[c][k]) / span, 0.f, 1.f);
+            inside[e]        = rad[c][k] + (rad[c][k + 1] - rad[c][k]) * tk + gap;
+        }
+        clearMin = za::min(clearMin, inside[0] + (inside[1] - inside[0]) * tc - at(len, i));
+        covered++;
+    }
+    glm::vec3 olo{1e9f}, ohi{-1e9f};
+    for (const Vert& v : s.verts)
+    {
+        const glm::vec3 q = v.p - f.origin;
+        const glm::vec3 h{glm::dot(q, f.fwd), glm::dot(q, f.left), glm::dot(q, f.up)};
+        olo = v.piece == Helmet ? glm::min(olo, h) : olo;
+        ohi = v.piece == Helmet ? glm::max(ohi, h) : ohi;
+    }
+    const glm::vec3 size = ohi - olo;
+    q_snprintf(s.helmFit,
+               sizeof(s.helmFit),
+               "fitted to the head (%d points, %d under it): head top %.2f, height %.2f; helmet top %.2f (inner); brow %.2f, "
+               "jaw %.2f, nape %.2f; clearance min %.2f; outside %.2f deep, %.2f wide, %.2f high",
+               count(pts),
+               covered,
+               static_cast<double>(top),
+               static_cast<double>(height),
+               static_cast<double>(centre.z + pole + gap),
+               static_cast<double>(zBrow),
+               static_cast<double>(top - jaw * height),
+               static_cast<double>(top - nape * height),
+               static_cast<double>(covered ? clearMin : 0.f),
+               static_cast<double>(size.x),
+               static_cast<double>(size.y),
+               static_cast<double>(size.z));
+}
+
 [[nodiscard]] za::U32 fnv(za::U32 h, const void* data, za::SizeT size)
 {
     const auto* p = static_cast<const za::U8*>(data);
@@ -2805,6 +3214,20 @@ struct HelmBuild
         h = (h ^ p[i]) * 16777619u;
     }
     return h;
+}
+
+// The player's head's placing (vr_rangerhead.hpp's settings: they move its mesh), the player's shells made with.
+[[nodiscard]] za::U32 headPlacing()
+{
+    const float v[] = {vr_body_head_forward.value,
+                       vr_body_head_side.value,
+                       vr_body_head_up.value,
+                       vr_body_head_pitch.value,
+                       vr_body_head_yaw.value,
+                       vr_body_head_roll.value,
+                       vr_body_head_size.value,
+                       vr_body_head_sink.value};
+    return fnv(2166136261u, v, sizeof(v));
 }
 
 // Each vertex's four heaviest bones (renormalised), the rest dropped: as drawn.
@@ -3243,6 +3666,7 @@ bool buildShell(qmodel_t* src, Shell& s)
     s.generation = rig->generation;
     s.tweaks     = armourdata::signature(src->name);
     s.tweaksGen  = armourdata::generation();
+    s.headPlaced = headPlacing();
     // (armour.txt's tweaks: each piece's plates' and its sleeve's; nothing set, nothing applied)
     armourdata::Override tweak[NumPieces], sleeveTweak[NumPieces];
     for (int piece = 0; piece < NumPieces; piece++)
@@ -3451,7 +3875,11 @@ bool buildShell(qmodel_t* src, Shell& s)
         s.tubes[piece].left        = f.left;
         s.tubes[piece].length      = f.length;
         s.tubes[piece].bone        = limbBone[piece] ? rig2::boneByName(*rig, limbBone[piece]) : -1;
-        if (f.ok && piece == Helmet)
+        if (f.ok && piece == Helmet && skeletal)
+        {
+            helmetFitted(s, s.body, f, rig2::boneByName(*rig, "head")); // (the player's: fitted to his drawn head)
+        }
+        else if (f.ok && piece == Helmet)
         {
             helmetOf(s, s.body, f, rig2::boneByName(*rig, "head"), wearerOf(src->name));
         }
@@ -3762,6 +4190,8 @@ const Shell* wornAt(int k, int& entnum)
                 s.tweaksGen  = armourdata::generation();
                 s.generation = s.tweaks != armourdata::signature(src->name) ? -1 : s.generation;
             }
+            // (the player's head placed again, vr_body_head_*: its helmet fitted to it again, helmetFitted)
+            s.generation = isPlayerBody(src->name) && s.headPlaced != headPlacing() ? -1 : s.generation;
             if (s.generation != rig->generation)
             {
                 shellsMade++; // (questopt5-10: an armour pose serial's key)
@@ -4062,6 +4492,14 @@ void dump_f()
     for (int t = 0; t + 2 < count(b.tris); t += 3)
     {
         Con_Printf("agd t %d %d %d\n", at(b.tris, t), at(b.tris, t + 1), at(b.tris, t + 2));
+    }
+    for (const glm::vec3& p : b.headP) // ("agd hb x y z", "agd ht a b c": the head's own mesh, Body::headP)
+    {
+        Con_Printf("agd hb %.3f %.3f %.3f\n", static_cast<double>(p.x), static_cast<double>(p.y), static_cast<double>(p.z));
+    }
+    for (int t = 0; t + 2 < count(b.headTris); t += 3)
+    {
+        Con_Printf("agd ht %d %d %d\n", at(b.headTris, t), at(b.headTris, t + 1), at(b.headTris, t + 2));
     }
     for (int piece = 0; piece < NumPieces; piece++)
     {

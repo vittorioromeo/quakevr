@@ -307,14 +307,6 @@ kind "player"
         scale_x "1.06"
         scale_z "0.875"
     }
-    helmet
-    {
-        offset "0.98 0 0.85"
-        rotate "9.7 0 0"
-        scale "1.005"
-        standoff "-0.15"
-        scale_z "0.5"
-    }
     bracer
     {
         standoff "0.32"
