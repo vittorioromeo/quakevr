@@ -1352,6 +1352,7 @@ QVR_TUNABLE_SLIDER(vr_enemy_shove_vore_damage, "Vore Damage", 0.0f, 3.0f, 0.05f,
 QVR_TUNABLE_SLIDER(vr_enemy_shove_vore_distance, "Vore Push", 0.0f, 3.0f, 0.05f, "%.2fx", 0.0f, 10.0f, "How far a vore's shove pushes you, times Push Distance.")
 QVR_TUNABLE_SLIDER(vr_agrunt_shove_close, "Armed Shove: Step In", 0.0f, 64.0f, 4.0f, "%.0f units", 0.0f, 160.0f, "A gun-holding armed humanoid steps in and shoves you when you are this far beyond Too Close or nearer (its shove ready), instead of backing off to its gun's distance; further, it backs off as before. 0: it always backs off.")
 QVR_TUNABLE_SLIDER(vr_agrunt_armor_crack_volume, "Armour Crack Volume", 0.0f, 4.0f, 0.1f, "%.1f", 0.0f, 4.0f, "An armour plate's crack as it breaks (over 1: louder than full).")
+QVR_TUNABLE_SLIDER(vr_agarmor_player_helmet_thick, "Your Helmet Thickness", 0.05f, 1.0f, 0.05f, "%.2f units", 0.05f, 2.0f, "How thick the player's own helmet is (fitted round his head; the enemies' helmets keep their own thickness). (vr_agarmor_player_helmet_thick).")
 QVR_TUNABLE_SLIDER(vr_agrunt_armor_crack_attn, "Armour Crack Falloff", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 4.0f, "How fast it fades with distance (1: as other sounds).")
 
 QVR_TUNABLE_GROUP("Combat > Enemy Weapons")

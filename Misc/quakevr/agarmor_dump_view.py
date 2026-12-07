@@ -20,6 +20,7 @@ SIZE = 360
 
 def read(path):
     body, tris, region, verts, faces = [], [], {}, [], []
+    head, head_tris = [], []
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             w = line.split()
@@ -37,8 +38,15 @@ def read(path):
                     verts.append((int(w[2]), int(w[3]), tuple(float(x) for x in w[4:7])))
                 elif k == "f":
                     faces.append(tuple(int(x) for x in w[2:5]))
+                elif k == "hb":  # the player's head's own mesh (helmfit): drawn with the body
+                    head.append(tuple(float(x) for x in w[2:5]))
+                elif k == "ht":
+                    head_tris.append(tuple(int(x) for x in w[2:5]))
             except (ValueError, IndexError):
                 continue
+    n = len(body)
+    body += head
+    tris += [(a + n, b + n, c + n) for a, b, c in head_tris]
     return body, tris, region, verts, faces
 
 

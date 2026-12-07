@@ -362,7 +362,7 @@ QVR_DEBUG_CMD void checkModel(const char* modelName, int randoms, int& passed, i
     };
     qmodel_t*        src = Mod_ForName(modelName, false);
     Shell*           sp  = src ? shellFor(src) : nullptr;
-    const rig2::Rig* rig = src ? rig2::rigFor(src) : nullptr;
+    const rig2::Rig* rig = src ? rigOfShell(src) : nullptr; // (the player's body: its own rig, playerRig)
     verdict(sp && rig, "the shells made");
     if (!sp || !rig)
     {
@@ -381,6 +381,10 @@ QVR_DEBUG_CMD void checkModel(const char* modelName, int randoms, int& passed, i
                sp->pieceTris[Helmet],
                sp->numSlots);
     Con_Printf("agarmor check: helmet fit: %s\n", sp->helmFit);
+    if (sp->helmClear >= 0.f) // (the player's: fitted to his drawn head's own mesh, helmetFitted)
+    {
+        verdict(sp->helmClear >= 0.05f, "the helmet round the drawn head: none of its points within 0.05 of the inside");
+    }
     verdict(again.hash == sp->hash && again.hash != 0u, "made alike twice");
     const Shell& s = *sp;
     // Closed: every edge of each piece's plates used twice.

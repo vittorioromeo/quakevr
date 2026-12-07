@@ -1360,6 +1360,7 @@ QVR_TUNABLE(vr_enemy_shove_vore_damage, "2") // a vore's shove's damage, times v
 QVR_TUNABLE(vr_enemy_shove_vore_distance, "2") // a vore's shove's push, times vr_enemy_shove_distance (harder than anyone's)
 QVR_TUNABLE(vr_agrunt_shove_close, "24") // a gun-holding armed humanoid, you this many units beyond its shove's reach (vr_enemy_shove_range) or nearer: it steps in and shoves (its shove ready) instead of backing off; 0 it always backs off (as before; QC vr_armedgrunt.qc VR_AG_ShoveCloseIn)
 QVR_TUNABLE(vr_agrunt_armor_crack_volume, "2.5") // an armour plate's crack as it breaks (vr_agarmor.qc; 0..4, over 1 louder than full)
+QVR_TUNABLE(vr_agarmor_player_helmet_thick, "0.25") // the player's helmet's thickness (units; helmetFitted, fitted round his drawn head; the armed humanoids' helmets keep vr_agarmor_helmet_thick). Thinner than theirs, his ask (helmfit2): it only moves the outside, the inside stays vr_agarmor_helmet_gap off the head
 QVR_TUNABLE(vr_agrunt_armor_crack_attn, "0.5") // and how fast it fades with distance (1: as other sounds; 0: everywhere)
 
 // Combat > Enemy Weapons

@@ -121,6 +121,10 @@ struct Body
     za::Vector<W>         w;
     za::Vector<int>       tris;              // welded, wound outward (cross(b - a, c - a) out)
     bool                  nativeFlip{false}; // the .mdl's own winding the other way
+    // The player's drawn head where it is a mesh of its own after the body's (the detailed ranger head, its placeholder
+    // dropped from the body's: vr_rangerhead.hpp), its rest pose as placed now: the helmet's fit alone (helmetOf).
+    za::Vector<glm::vec3> headP;
+    za::Vector<int>       headTris;
 };
 
 struct Vert
@@ -288,8 +292,11 @@ struct Shell
     za::U32               hash{0};
     za::U32               tweaks{0};      // (armourdata::signature of its model when made: armour.txt's tweaks it has)
     int                   tweaksGen{0};   // (armourdata::generation then)
+    za::U32               headPlaced{0};  // (the player's: its head's placing, vr_body_head_*, when made: helmetFitted)
     float                 made{0.f};      // ms
     char                  helmFit[320]{}; // the helmet's rings against the head (vr_agarmor_info, the check)
+    float                 helmClear{
+        -1.f}; // (helmetFitted's, the player's: its drawn head's closest point to the inside; -1: not fitted to a head)
 };
 
 // vr_agarmor.cpp: a model's shell made (again), and the one for a model (made when first asked; null: none).

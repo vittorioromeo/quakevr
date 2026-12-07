@@ -186,6 +186,59 @@ lying weapons draw the dust's random()), so the gain is AD boxes' only.
   body (drawnpose::armedMeshView), a cheaper hull for the hand's box test. fight48 state hash with the recorder built
   in (off): f20c84058df6b5b5, the same as without it.
 
+## The armoured player's helmet fitted to his head (branch agent/helmfit, 2026-12-07)
+
+His words (2026-12-07): "The helmet model for armoured players looks more like a circlet than an helmet, it would be nice
+if it closely matched the player's head shape". Review page: kit `review/helmfit/index.html`.
+
+- **Why a circlet:** helmetOf (the octagon rings) fits round the head's triangles in the body mesh. The player's drawn
+  head is the ranger's head, a mesh of its own after the body's (vr_rangerhead: the placeholder head's triangles are dropped
+  from the body mesh, only its vertices stay). So the player's helmet was fitted round the neck's stub: head top measured
+  0.23 above the head joint, the brow row (2.93) above the crown row (0.38), a band 2-3 units high. armour.txt's player
+  helmet tweak (offset 0.98 0 0.85, rotate 9.7, scale 1.005, standoff -0.15, scale_z 0.5) then sat that band on his brow.
+- **Now** (vr_agarmor.cpp `helmetFitted`, the player's bodies only; grunts', enforcers' and knights' helmets still come
+  from helmetOf, untouched): the head's points come from the body mesh's triangles weighing at least half on the head plus
+  the head's own mesh (new `Body::headP` / `headTris`, filled by buildSkeletalBody from the model's further surfaces). Rays
+  from a point inside the head (half way down it, half way front to back), 32 columns round it, 9 rows from the crown's
+  pole down to the brow's height then 6 more over the ears to the jaw line (0.84 of the head's height down) at the sides and
+  to the nape (0.76) at the back; the face's columns (50 degrees each side of the front) stop at the brow (0.37), so the
+  face is open from the brow to the chin and the guards' front edges run down in front of the ears. Each ray reaches as far
+  as the head's points within 1.3 grid steps of it (so nothing between two rays pokes through the facet), smoothed outwards
+  only (4 passes), then vr_agarmor_helmet_gap (0.15) off and vr_agarmor_helmet_thick (0.45) thick; smooth normals. Rigid
+  on the head bone like the head mesh, so no pose moves one through the other; still never drawn from the eyes. 1752
+  triangles (the old one 232). vr_agarmor_info's "helmet fit" line now reports the head's height, the rows' heights and
+  the closest gap (0.13 on the ranger head); the outside is 8.7 deep, 7.4 wide, 7.0 high round a 7.5 x 5.9 x 7.0 head.
+- **Texture:** the same atlas (make_agarmor.py's HELM_U / HELM_V unchanged, nothing regenerated): the crown's first 3 rows
+  use the cap disc, the walls use v 0.08 down to the brow's lit lip (0.38) then the dark ledge band (0.46) and the guards
+  down to the jaw (1); u runs from the front's middle, with the guards' front edge on HELM_U[1] (its lit line), round to the
+  back's middle; the lining on the lower edge and the guards' front edges.
+- **Moving the head** (Appearance > Ranger Head, vr_body_head_*) builds the player's shells again (`Shell::headPlaced`,
+  `headPlacing()` in shellFor), so the helmet follows the head as placed.
+- **armour.txt:** the player's helmet tweak was removed (it was tuned to squash the old band; with it the new helmet came
+  out half height). His other player tweaks are kept.
+- Tests: vr_pp_test 1 63/0 (the helmet not drawn from the eyes, drawn with the head) and the rest of the targeted list
+  (see the report); vr_agarmor_test 5 fails 23/1 on next too (a corpse's thigh/shin joints: not this). The pictures:
+  `Misc/quakevr/agarmor_dump_view.py` draws `vr_agarmor_dump progs/vrbody.mdl`, which now prints the head's own mesh too
+  ("agd hb" / "agd ht").
+- Open: no VR mirror picture (the Armour Studio's menu panel covers the body clone in the headless run); flat third person
+  and the dump's views instead.
+- **helmfit2 (2026-12-07): the test proof, a thinner helmet.** His answers: the armour.txt player-helmet tweak stays
+  removed; the player's helmet thinner. New tuning constant `vr_agarmor_player_helmet_thick` (0.25; Debug > Tunables
+  "Your Helmet Thickness"), read only by helmetFitted (the player's); the armed humanoids keep `vr_agarmor_helmet_thick`
+  0.45 (their shells' hashes unchanged, `vr_agarmor_check all` alike on next). It moves only the outside: the inside stays
+  `vr_agarmor_helmet_gap` off the head. It is in the player's rebuild key (headPlacing), so `tune` remakes the helmet live.
+- **vr_agarmor_check progs/vrbody.mdl** failed "the shells made" on next as on the branch: the check asked rig2::rigFor
+  (the authored rigs) where the player's body has its own (playerRig); now rigOfShell. A new verdict for the player's body
+  only: "the helmet round the drawn head: none of its points within 0.05 of the inside" (`Shell::helmClear`, helmetFitted's
+  closest gap, 0.13). 7/0 (next 0/1). The rig sweeps have 0 poses on the player's rig (they move authored rigs' bones).
+- **vr_agarmor_test 2 and 3** are picture setups (armoured grunts lined up), no verdict: run with a screenshot, branch vs
+  next differ (131 and 7430 pixels) exactly as next vs next (7326: the grunts' idle frames); their shells' hashes are equal.
+- Tests, branch vs next (aa85893295): vr_pp_test 1 63/0 both, 2 5/0 both, 3 5/0 both; vr_agarmor_check all 24/0 both;
+  vr_armour_test 23/0 both; agarmor_5 23/1 both; agrunt 95, 206-208, 280 pass both; plates_model_test 9/0 (branch);
+  vr_wornpack_test (e1m1, developer 1) 3, 4, 5, 6, 13, 23 pass both, 11 24/1, 21 22/3, 33 11/1 both, 1 25/0 vs 23/2
+  (flaky); 2, 12, 22 are eyeshots (no verdict). The next failures are on BACKLOG section 1.
+- Review page refreshed (kit `review/helmfit`, same angles): the dump's drawing shows a few grey specks on the thinner
+  shell's back: the viewer's painter's sort (no depth buffer); the game's pictures show none.
 ## flatholsterleg: flat-screen hip holsters ride the thighs as posed (branch agent/flatholsterleg, 2026-12-07)
 
 His words: crouching in flat-screen play "the hip holsters float away from the legs/thighs and do not follow the rotation

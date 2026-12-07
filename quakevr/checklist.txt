@@ -11,6 +11,7 @@
 
 [New: not yet sorted]
 Flat-screen: crouch and crouch-walk in third person: the hip holsters stay on the thighs and turn with them {tags:flatscreen,weapons} {test:vrtesthall}
+Flat-screen or VR: the armoured player's helmet is a thin shell over the whole head (crown to nape, over the ears, face open) following its shape; check in a mirror / the Armour Studio (VR) and in flat third person {tags:vr,flatscreen} {test:e1m4_armour_platform}
 
 # Session: Flat-screen
 Multiplayer: another player's body (and splitscreen seats) shows the same shoulder fabric in his clothes' colour. {tags:multiplayer} {test:mp_dm_clothes}

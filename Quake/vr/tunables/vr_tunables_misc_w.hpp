@@ -51,7 +51,7 @@ inline constexpr Tunable vr_worn_backpack_lift_hold{"vr_worn_backpack_lift_hold"
 inline constexpr Tunable vr_worn_backpack_lift_stiffness{"vr_worn_backpack_lift_stiffness", "150", tunableValue("150")};
 inline constexpr Tunable vr_world_texarrays{"vr_world_texarrays", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3481]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3482]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_weaponstudio_fly_speed = tunables[3];
 inline constexpr Tunable& vr_water_splash_speed = tunables[60];
 inline constexpr Tunable& vr_weapon_relief = tunables[67];
@@ -76,23 +76,23 @@ inline constexpr Tunable& vr_walltorch_inv_light = tunables[1056];
 inline constexpr Tunable& vr_walltorch_smoke = tunables[1057];
 inline constexpr Tunable& vr_walltorch_smoke_alpha = tunables[1058];
 inline constexpr Tunable& vr_walltorch_inv_smoke = tunables[1059];
-inline constexpr Tunable& vr_weapon_throw_damage_mult = tunables[1498];
-inline constexpr Tunable& vr_water_foam_frequency = tunables[1500];
-inline constexpr Tunable& vr_water_foam_strength = tunables[1501];
-inline constexpr Tunable& vr_water_foam_breathe = tunables[1502];
-inline constexpr Tunable& vr_water_foam_breathe_speed = tunables[1503];
-inline constexpr Tunable& vr_water_foam_breathe_irregularity = tunables[1504];
-inline constexpr Tunable& vr_water_foam_red = tunables[1505];
-inline constexpr Tunable& vr_water_foam_green = tunables[1506];
-inline constexpr Tunable& vr_water_foam_blue = tunables[1507];
-inline constexpr Tunable& vr_water_foam_particle_life = tunables[1508];
-inline constexpr Tunable& vr_water_foam_particle_opacity = tunables[1509];
-inline constexpr Tunable& vr_water_foam_particle_size = tunables[1510];
-inline constexpr Tunable& vr_water_foam_particle_shore = tunables[1511];
-inline constexpr Tunable& vr_water_foam_edge = tunables[1512];
-inline constexpr Tunable& vr_worn_backpack_lift_hold = tunables[1650];
-inline constexpr Tunable& vr_worn_backpack_lift_stiffness = tunables[1651];
-inline constexpr Tunable& vr_world_texarrays = tunables[2982];
+inline constexpr Tunable& vr_weapon_throw_damage_mult = tunables[1499];
+inline constexpr Tunable& vr_water_foam_frequency = tunables[1501];
+inline constexpr Tunable& vr_water_foam_strength = tunables[1502];
+inline constexpr Tunable& vr_water_foam_breathe = tunables[1503];
+inline constexpr Tunable& vr_water_foam_breathe_speed = tunables[1504];
+inline constexpr Tunable& vr_water_foam_breathe_irregularity = tunables[1505];
+inline constexpr Tunable& vr_water_foam_red = tunables[1506];
+inline constexpr Tunable& vr_water_foam_green = tunables[1507];
+inline constexpr Tunable& vr_water_foam_blue = tunables[1508];
+inline constexpr Tunable& vr_water_foam_particle_life = tunables[1509];
+inline constexpr Tunable& vr_water_foam_particle_opacity = tunables[1510];
+inline constexpr Tunable& vr_water_foam_particle_size = tunables[1511];
+inline constexpr Tunable& vr_water_foam_particle_shore = tunables[1512];
+inline constexpr Tunable& vr_water_foam_edge = tunables[1513];
+inline constexpr Tunable& vr_worn_backpack_lift_hold = tunables[1651];
+inline constexpr Tunable& vr_worn_backpack_lift_stiffness = tunables[1652];
+inline constexpr Tunable& vr_world_texarrays = tunables[2983];
 #endif
 
 } // namespace qvr
