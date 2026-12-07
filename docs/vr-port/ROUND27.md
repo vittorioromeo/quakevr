@@ -460,3 +460,33 @@ next's changes up to 9982457ea3 undid it. Left for a gunbody worker: find which 
 9982457ea3^2 does this, by cherry-picking 7c4e6a28d7 onto them. Test and defaults are unchanged. Scripts:
 scratch/beltgear_258.sh, beltgear_bisect*.sh.
 - Tests (merged next 2941e5cbcd): flatholsterbob 26/0; gearanchor 2/0; prone_test 32/0; mp avatarcal, body, botgear, deathbody pass; dead_gear 9/0; selfchecks 8/0; agrunt 280 4/0 and 281 1/0 on seeds 1-3; 258 2/2, 1/3, 2/2 on seeds 1-3 (as on next). holstersetup 12/1 (dragged 6 down), pouchbody 12/1 (body 0 rings) and bodytrack_solve 0/240 fail identically on origin/next built here: not this change.
+
+## mpslide: other players' slides crush the grass too (branch agent/mpslide, 2026-12-07)
+
+His OK (2026-12-07): remote players' slides crush grass as yours does (grassslide's open item).
+- **No protocol change**: the server already sends each player's slide (mpavatar::avatarGearSliding, the avatar's gear
+  byte, 2026-11-20's mpslide for the slide pose; slide::onServer: a flat-screen crouch slide or a headset's vr_slide)
+  and his on-ground bit (avatarOnGround in the moves byte), both in QVR_SVC_AVATAR (old demos: no avatar, no change).
+- **Client** (vr_grass.cpp updateFrameUbo, after the visible entities): every other player (1..maxclients, not this
+  seat's) whose avatar slides on the ground, his entity in this update, runs splatSlide at his entity's feet (origin
+  -24) along his speed between his last two updates (still: his yaw): the same band, tunables (vr_grass_slide_width /
+  length / crush / recover) and recover as yours. Width 0 turns it off for everyone, as before.
+- **vr_grass_trail_watch [player] [old]** (vr_grassslide_test.cpp; Debug > Grass > Grass: Watch a Player's Slide): on
+  any client, the nearest (or named) other player's next slide: his path a point every 16 u while his avatar slides on
+  the ground; as it ends the points crushed 0.5+ (more than half) and a second later bent 0.25+ (a quarter); prints
+  both rows of crush in tenths. `old`: vr_grass_slide_width 0 meanwhile (his feet alone), his value put back.
+  vr_grass_slide_test's first line now also prints the lane's start (feet).
+- **mp_test.py mp_slide_grass**: e1m3, A (VR mock) at vr_grass_slide_test's lane start (619 -1206, feet z -151, west),
+  flat B 48 u on; B runs west and slides; A watches it old, then now. Numbers (two runs): as the slide ended 6-7 of
+  18-19 points crushed old -> 11-13 now; a second later bent 2 old (the last points, where his feet stopped) -> 6-7 now.
+  A's crush rows (now): 33344444555667789999 at the end, 11111111122222223389 a second later; old 001111222233445688999
+  and 000000000000000001499.
+- Why "more than half", not vr_grass_slide_test's three quarters: A sees the slide ~0.15 s longer (1.2 s against 1.05,
+  the interpolation and the bit's message), and the trail's first points spring back first (0.3 crush 1.2 s on, though
+  a 3 s recover; the same shape on his own slide: 15 of 18 there). Not changed here.
+- Tests: mp_slide_grass 9/0, mp_slide 9/0, vr_grass_slide_test 5/0 (needs cl_alwaysrun 1: with the shipped 0 his run
+  stays under vr_flat_slide_min and no slide starts, 1/4; the test does not set it). Not run: tests_for's mp picks for
+  mp_test.py (it scores every case in the edited file) and mp_melee/mp_flatswim/mp_prefs/selfchecks (low-score name
+  matches for vr_grassslide_test.cpp; nothing they use changed).
+- Open: a headset B (mp_slide_vr's vr_slide) not run on grass (same bit, same splat). His slide crush is drawn at his
+  entity's place, not his body copy's placed spot (B7's lerp: the same place within a frame or two).

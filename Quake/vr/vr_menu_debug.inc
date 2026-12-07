@@ -649,6 +649,10 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_slide_test [noslide]: flatscreen play on a grassy map: from the grass sample you run "
                   "along the longest grassy lane and slide; the bend map along your path is counted (crushed on its line "
                   "and 11 units either side), then the view turns back down the trail. noslide: the same run, no slide."),
+        command("Grass: Watch a Player's Slide", "vr_grass_trail_watch")
+            .help("vr_grass_trail_watch [player] [old]: in multiplayer, the nearest other player's next slide on the "
+                  "grass: his path as you see it counted as the slide ends (more than half "
+                  "crushed) and a second later (a quarter still bent). old: the slide's body crush off meanwhile (his feet alone)."),
         command("Grass: GPU Probe", "vr_grass_probe")
             .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
                   "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),

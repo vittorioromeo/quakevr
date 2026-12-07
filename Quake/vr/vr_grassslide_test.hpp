@@ -6,6 +6,10 @@
 // back down the path, a screenshot and "vr_grass_slide_test: N passed, M failed". `noslide`: the same run without the
 // crouch (the numbers alone, no slide checks). `old`: vr_grass_slide_width 0 for the run (the slide's crush before
 // grassslide: its feet alone; the trail check fails), his value put back as it ends.
+// vr_grass_trail_watch [player] [old] (mpslide, 2026-12-07; Debug > Grass): on any client, another player's next slide
+// (none named: the nearest; a remote one's from his avatar's slide bit): his path as this client draws him, as the
+// slide ends (more than half of it crushed) and a second later (a quarter still bent), then "vr_grass_trail_watch: N passed, M
+// failed". `old`: vr_grass_slide_width 0 meanwhile (his feet alone, as before mpslide). mp_test.py mp_slide_grass.
 
 #pragma once
 

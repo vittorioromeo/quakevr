@@ -2527,6 +2527,60 @@ def slide(s, flat=True):
             copy[0] >= SLIDE_SHARE and copy[1] < -1.0, "sliding %.2f, pitch %.1f; after %d reports" % (copy + (n,)))
 
 
+# mp_slide_grass: e1m3's grassy lane (vr_grass_slide_test's: 448 units west from feet 619 -1206 -151). A stands at its
+# start, B 48 units on; B runs west and slides 64 units on.
+GRASS_LANE = (619.0, -1206.0, -127.0)  # (the lane's start, a player's origin)
+GRASS_B = (571.0, -1206.0, -127.0)
+GRASS_CROUCH = 64.0  # units B runs west of GRASS_B before his crouch
+WATCH_RX = r"vr_grass_trail_watch: player %d slid (\d+) frames on the ground; path points crushed as it ended (\d+) of (\d+), 1 s later still bent 0\.25\+: (\d+) \(slide (\S+) s\)"
+
+
+def slide_grass(s):
+    """mpslide (2026-12-07, his OK): other players' slides crush the grass as yours does. A remote player's slide (his
+    avatar's gear byte, avatarGearSliding, already sent for his slide pose) runs A's own slide crush (vr_grass.cpp's
+    splatSlide) along his path. A watches flat B's slide (vr_grass_trail_watch): old (vr_grass_slide_width 0 on A: his
+    feet alone, as before) then now; his slid path's points crushed as it ends, and a second later still bent."""
+    srv, a, b, ea, eb = join(s, flat="B", level="e1m3")
+    got = {}
+    for mode in ("old", "now"):
+        put_at(srv, a, ea, GRASS_LANE, 180)
+        put_at(srv, b, eb, GRASS_B, 180)
+        b.quiet(r"mp_(move|pos): ", 0.5, 20, "B at rest")
+        since = a.mark()
+        a.cmd("vr_grass_trail_watch %d%s" % (eb, " old" if mode == "old" else ""))
+        a.wait(r"vr_grass_trail_watch: watching player %d" % eb, 20, since, "A watching B")
+        b.cmd("cl_alwaysrun 1; +forward")
+        for _ in range(60):  # (a definite end: 60 reports)
+            at = org_of(status(srv), "mp_client", "slot", eb - 1)
+            if at and GRASS_B[0] - at[0] >= GRASS_CROUCH:
+                break
+        b.cmd("+flatcrouch")
+        _, line = a.wait(WATCH_RX % eb, 30, since, "A's count of B's slid path (%s)" % mode)
+        b.cmd("-flatcrouch; -forward")
+        a.wait(r"vr_grass_trail_watch: \d+ passed, \d+ failed", 10, since, "A's watch verdict")
+        m = re.search(WATCH_RX % eb, line)
+        got[mode] = tuple(int(x) for x in m.groups()[:4])
+        s.metric("grass_slide_%s_end" % mode, got[mode][1])
+        s.metric("grass_slide_%s_later" % mode, got[mode][3])
+        print("  %s: B slid %d frames (%s s); his path's points crushed as it ended %d of %d, a second later still bent %d"
+              % (mode, got[mode][0], m.group(5), got[mode][1], got[mode][2], got[mode][3]))
+        for l in a.lines[since:]:
+            if "his path's crush" in l:
+                print("  " + l.strip())
+        b.quiet(r"mp_(move|pos): ", 0.5, 20, "B at rest after his slide")
+    frames, end, of, later = got["now"]
+    s.check("B slides on A's grass (12 frames or more on the ground, a path of 4 points or more)",
+            frames >= 12 and of >= 4, "%d frames, %d points" % (frames, of))
+    # (more than half: a remote slide is seen ~0.15 s longer than his own and its first points spring back first; old's
+    # feet alone leave about a third, and a second later only the last two or three points)
+    s.check("A's grass: B's slid path crushed as his slide ends (more than half, more than old's)",
+            of >= 4 and end * 2 > of and end > got["old"][1],
+            "%d of %d (old: %d of %d)" % (end, of, got["old"][1], got["old"][2]))
+    s.check("A's grass: a second later a quarter of his path still bent, 3 points more than old's (his feet alone)",
+            of >= 4 and later * 4 >= of and later >= got["old"][3] + 3,
+            "%d of %d (old: %d of %d)" % (later, of, got["old"][3], got["old"][2]))
+
+
 # mp_bodysync (mpbodysync, his words 2026-12-01: "Also check if the same issue is present in multiplayer"): flatanimsync's
 # body actions (bodyaction::State in the move, QVR_NET_VERSION 54) seen by a remote client. The numbers are
 # seat_sync_test flatlegs's (vr_seatsync.cpp: legsTolerance, legsMoved).
@@ -12417,6 +12471,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             slide(s)
         elif test == "mp_slide_vr":
             slide(s, flat=False)
+        elif test == "mp_slide_grass":
+            slide_grass(s)
         elif test == "mp_bodysync":
             bodysync(s)
         elif test == "mp_adspose":
@@ -12592,6 +12648,7 @@ SUITE = [
     ("mp_flatbody", ()),
     ("mp_slide", ()),
     ("mp_slide_vr", ()),
+    ("mp_slide_grass", ()),
     ("mp_bodysync", ()),
     ("mp_adspose", ()),
     ("mp_deathbody", ()),
