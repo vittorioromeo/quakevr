@@ -424,3 +424,34 @@ His words (2026-12-07): "Can you also make player slides crush grass?"
   a neighbour's include).
 - Open: remote players' slides crush nothing more than their feet (the client sees no slide flag for them). The trail's
   hold is one recover time for the whole band; a slide's start springs back first.
+## beltgear: flat pouch and chest holsters ride the drawn belt and chest; agrunt 258 explained, not fixed (branch agent/beltgear, 2026-12-07)
+
+His decision (2026-12-07): in flat-screen play the pouch and the chest holsters "stay attached to the belt and follow the
+belt's motions". With Holster Bob 0 0 their gap to the drawn pelvis and chest bones (in those bones' own axes) now stays
+as it is standing, to under 0.001 units, walking, crouch-walking and with vr_flat_bob_fwd 0. Before this it moved 0.3,
+and 1.5 crouched. The sliders still add the legs' sway on top (1 1: the pouch moves 0.1-0.3 on the belt). VR is unchanged.
+- `avatar::Follower` (vr_avatar.cpp): once your flat body has been posed from this same state (same head under
+  flatplay::bodyRide, body yaw and head angles; stored on `Posed`), it carries the gear on the posed pelvis and chest
+  frames. pose() eases the gait, lean and pitch for the next frame after posing, so solving the torso again came out one
+  frame ahead of the drawn belt. Before this frame's pose it still solves (which is what the pose will draw).
+- Crouched (flat only): `Follower::walkTurn` is the walk's trunk rotation (the torso solved with and without the gait and
+  lean, via solveTorso's new `walkMotion`). `Carrier::crouched` turns the crouch shift by it, because the shift is given
+  in the body's facing and the trunk swung under it.
+- Flat's pouch nudge (vr_flat_ammo_pouch_x/y/z) goes onto the standing belt and is carried with it, instead of being
+  added after in the body's facing (the hip turn had moved it 0.15 units).
+- `vr_flat_holster_bob_report` prints `pouchbelt` / `chestbody` (each gap to its bone). Misc/quakevr/flatholsterbob_test.sh:
+  the screen-range checks are replaced by gap-to-bone checks (0 0, 0 0 nofwd, a new crouched walk; 1 1's sway on top),
+  26/0 (was 22/6).
+- Noticed, not changed: `avatar::skeletonUnder` moves the limbs but not `pelvis`/`pelvisFrame`/`chestFrame`/`headFrame`,
+  so callers that read those after a carry get the frame where it was posed.
+
+agrunt 258 (Gun Collides With Owner, 2/2 on next): not the gun level. Its grunts are alive and shoved down;
+vr_knockdown_gun_level 1 only affects dead ones (same 2/2), level 2 gives 3/1, level 2 plus vr_knockdown_gun_heavy 0
+gives 3/1 (the rocket launcher falls 2.2-2.65 deep, limit 1.5). It is not a later regression either. Seed 1, built here:
+gunbody3 c92c3737cf (the test's own last change) 3/1; corpsegun's parent e26741c3d2 2/2; corpsegun 7c4e6a28d7 4/0 (seeds 1, 2);
+its first merge of next 9982457ea3 2/2. A bisect from 7c4e6a28d7 to next sampled only next-side commits and found all of
+them 2/2. So the only pass came from corpsegun's first form (every ragdoll's gun heavy and welded) on its old base, and
+next's changes up to 9982457ea3 undid it. Left for a gunbody worker: find which next commit between e26741c3d2 and
+9982457ea3^2 does this, by cherry-picking 7c4e6a28d7 onto them. Test and defaults are unchanged. Scripts:
+scratch/beltgear_258.sh, beltgear_bisect*.sh.
+- Tests (merged next 2941e5cbcd): flatholsterbob 26/0; gearanchor 2/0; prone_test 32/0; mp avatarcal, body, botgear, deathbody pass; dead_gear 9/0; selfchecks 8/0; agrunt 280 4/0 and 281 1/0 on seeds 1-3; 258 2/2, 1/3, 2/2 on seeds 1-3 (as on next). holstersetup 12/1 (dragged 6 down), pouchbody 12/1 (body 0 rings) and bodytrack_solve 0/240 fail identically on origin/next built here: not this change.

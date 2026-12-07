@@ -550,10 +550,18 @@ public:
     }
 
     // The crouched pose's shift of a holster (`holster`; -1 the ammo pouch), by `share` of it (flat-screen play's hip
-    // holsters on the thigh: what onTheThigh left): none from the head.
+    // holsters on the thigh: what onTheThigh left): none from the head. Turned with the walk's trunk motion (beltgear:
+    // flat-screen play's crouched walk; Follower::walkTurn), by the part that carries it.
     [[nodiscard]] glm::vec3 crouched(const hands::State& s, int holster, float share = 1.f) const
     {
-        return onHead ? glm::vec3{0.f} : crouchShift(s, holster, follow.crouchPose() * share);
+        if (onHead)
+        {
+            return glm::vec3{0.f};
+        }
+        const bool chest = holster == LeftUpper || holster == RightUpper || holster == LeftShoulder ||
+                           holster == RightShoulder;
+        return follow.walkTurn(chest ? avatar::Part::Chest : avatar::Part::Pelvis) *
+               crouchShift(s, holster, follow.crouchPose() * share);
     }
 
     avatar::Follower follow;
@@ -858,19 +866,22 @@ glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate)
         hands::angleVectors({0.f, standing.bodyYaw, 0.f}, fwd, right, up);
         pos += fwd * vr_ammo_pouch_armor_x.value; // (off the plates: the pouch stands forward of them)
     }
-    glm::vec3 now = carry(avatar::Part::Pelvis, pos);
+    // Flat-screen play's own nudge (0 otherwise) on the standing belt, carried with it (beltgear: added after, in the
+    // body's facing, the walk's hip turn moved the pouch 0.15 units across the drawn belt).
+    const glm::vec3 nudge = flatprocreload::pouchOffset(standing.bodyYaw);
+    glm::vec3       now   = carry(avatar::Part::Pelvis, pos + nudge);
     if (plate)
     {
         const HolsterPlate p = plateOnTheRing(standing, true, pos);
-        plate->out           = carry(avatar::Part::Pelvis, pos + p.out) - now;
-        plate->up            = carry(avatar::Part::Pelvis, pos + p.up) - now;
+        plate->out           = carry(avatar::Part::Pelvis, pos + nudge + p.out) - now;
+        plate->up            = carry(avatar::Part::Pelvis, pos + nudge + p.up) - now;
         plate->clearance     = p.clearance;
     }
     if (!carry.onHead)
     {
         onBothThighs(carry.follow, now);
     }
-    return now + crouched + flatprocreload::pouchOffset(standing.bodyYaw); // (flat-screen play's own nudge: 0 otherwise)
+    return now + crouched;
 }
 
 glm::vec3 drawnGearRide(const hands::State& s, GearBob gear)
@@ -1113,6 +1124,18 @@ void flatHolsterBobReport_f()
                glm::dot(c, up),
                vr_flat_chest_bob_h.value,
                vr_flat_chest_bob_v.value);
+    // (beltgear, his decision 2026-12-07: in flat-screen play they stay on the belt and follow its motions) The pouch
+    // off the drawn pelvis bone and the right chest holster off the drawn chest bone, in that bone's own axes (along
+    // it, side, forward): still while they ride the drawn belt and chest (walk sway, stride, crouch). The body as last
+    // posed, moved to under this state's drawn head (skeletonUnder leaves the trunk's frames where they were posed).
+    avatar::Skeleton sk;
+    if (flatplay::onBody() && avatar::skeleton(sk))
+    {
+        const glm::vec3 move = s.head + flatplay::bodyRide(s) - sk.head;
+        const glm::vec3 b = glm::transpose(sk.pelvisFrame.rot) * (movedPouch + drawnGearRide(s) - sk.pelvisFrame.pos - move);
+        const glm::vec3 k = glm::transpose(sk.chestFrame.rot) * (c + flycam::eyeOrg() - sk.chestFrame.pos - move);
+        Con_Printf("holsterbob: pouchbelt %.3f %.3f %.3f chestbody %.3f %.3f %.3f\n", b.x, b.y, b.z, k.x, k.y, k.z);
+    }
 }
 
 void crouchReport_f()

@@ -486,11 +486,11 @@ struct GroundHit
         return {};
     }
     const float maxReach = 0.85f * legMetres(b) * b.m2w;
-    if (za::abs(hit.z - refZ) > maxReach)
+    if (za::abs((hit.z + gait.vrFloorOff) - refZ) > maxReach)
     {
         return {};
     }
-    return hit;
+    return GroundHit{true, hit.z + gait.vrFloorOff, hit.normal};
 }
 
 } // namespace
@@ -510,16 +510,33 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     // (terrainik) Geometry-driven grounded state: trace downward under body center so steep Quake slopes (where
     // FL_ONGROUND clears) and descending stairs/ramps (where FL_ONGROUND flickers to 0%) stay smoothly grounded, while
     // genuine jump launches (velocity away from the surface normal >= 120 u/s) transition immediately into airborne.
-    const GroundHit centerHit = sampleGround({stand.x, stand.y},
-                                             za::max(b.bones[Pelvis].pos.z, b.footFloorZ + 24.f),
-                                             b.footFloorZ - 52.f,
-                                             0.40f);
-    gait.centerGroundValid    = centerHit.valid;
+    const GroundHit centerHit  = sampleGround({stand.x, stand.y},
+                                              za::max(b.bones[Pelvis].pos.z, b.footFloorZ + 24.f),
+                                              b.footFloorZ - 52.f,
+                                              0.40f);
+    const bool      physGround = onGround();
+    // (vrlegsfix) In VR mode, the calibrated room floor (b.footFloorZ = head.z - headHeight) can sit slightly above
+    // the raw BSP plane on flat ground; preserve that calibration offset on level floors while decaying to 0 on slopes
+    // so planted feet stay flush with b.footFloorZ on flat ground and flush with the BSP surface on slopes.
+    const bool  flatBody  = posingOther() ? subject->flat : localFlat();
+    const float wantVrOff = (!flatBody && physGround && centerHit.valid && centerHit.normal.z > 0.96f &&
+                             za::abs(b.footFloorZ - centerHit.z) < 4.f)
+                                ? za::clamp(b.footFloorZ - centerHit.z, -2.0f, 2.0f)
+                                : 0.f;
+    if (!gait.smoothFloorValid || za::abs(b.footFloorZ - gait.smoothFloorZ) > 48.f)
+    {
+        gait.vrFloorOff = wantVrOff;
+    }
+    else
+    {
+        const float offRate = wantVrOff == 0.f ? 28.f : 14.f;
+        gait.vrFloorOff += (wantVrOff - gait.vrFloorOff) * (1.f - za::exp(-offRate * dt));
+    }
+    gait.centerGroundValid = centerHit.valid;
     if (centerHit.valid)
     {
-        gait.centerGroundZ = centerHit.z;
+        gait.centerGroundZ = centerHit.z + gait.vrFloorOff;
     }
-    const bool physGround = onGround();
     // (terrainik2) Only use the generous downward capture distance while already grounded (so steep downhill slopes and
     // stairs stay smoothly grounded when FL_ONGROUND flickers off). Once airborne, require genuine touchdown proximity
     // so jump apexes (~42 u above floor where moving.z crosses 0) never falsely re-ground mid-air.
@@ -1685,7 +1702,9 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         if (sHit.valid && gait.ikGrounded)
         {
             const float smoothRate = 1.f - za::exp(-20.f * gait.dt);
-            g.groundZ              = g.groundValid ? g.groundZ + (sHit.z - g.groundZ) * smoothRate : sHit.z;
+            g.groundZ              = (g.groundValid && za::abs(sHit.z - g.groundZ) < 32.f)
+                                         ? g.groundZ + (sHit.z - g.groundZ) * smoothRate
+                                         : sHit.z;
             g.groundValid          = true;
             g.groundNormal = safeNormalize(glm::mix(g.groundNormal, sHit.normal, 1.f - za::exp(-14.f * gait.dt)), UP);
         }
@@ -1925,9 +1944,10 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     if (newGait() && !kicking && swim < 0.05f && lying < 0.05f && sliding < 0.05f && climbW < 0.05f && gait.feet[side].seen &&
         gait.dt > 0.f && gait.dt < 0.1f && glm::distance(t.pos, gait.feet[side].drawnHip) < 1.2f * (a + l))
     {
-        const glm::vec3 prevRel = gait.feet[side].drawn - gait.feet[side].drawnHip;
-        glm::vec3       wantRel = target - t.pos;
-        if (!gaitLegs || !gait.feet[side].planted || gait.landBlend > 0.05f)
+        const glm::vec3 prevRel       = gait.feet[side].drawn - gait.feet[side].drawnHip;
+        glm::vec3       wantRel       = target - t.pos;
+        const bool      plantedStance = gaitLegs && gait.feet[side].planted && gait.landBlend <= 0.05f;
+        if (!plantedStance)
         {
             const glm::vec3 diff    = wantRel - prevRel;
             const float     step    = glm::length(diff);
@@ -1945,9 +1965,11 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
                                       1.f);
             return glm::degrees(za::acos(c));
         };
-        const float prevK   = kneeOf(glm::length(prevRel));
-        const float wantK   = kneeOf(glm::length(wantRel));
-        const float maxK    = 1150.f * gait.dt;
+        const float prevK = kneeOf(glm::length(prevRel));
+        const float wantK = kneeOf(glm::length(wantRel));
+        // (vrlegsfix) Allow normal planted-stance knee flexion on flat ground (~<=18 deg/frame) without dragging the
+        // locked foot, while still capping large discrete stair-step knee snaps (>=21 deg/frame).
+        const float maxK    = (plantedStance ? 1500.f : 1150.f) * gait.dt;
         const float dk      = wantK - prevK;
         const float wantLen = glm::length(wantRel);
         if (za::abs(dk) > maxK && wantLen > 1e-4f)
