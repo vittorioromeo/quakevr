@@ -1,0 +1,11 @@
+# ad_sepulcher: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The server tick's cost in AD's
+# largest map (agent/svtickopt: a lying blade's wall-torch fire test, a still rigid body's buried test kept): its start
+# (-2560 2464 -8, facing south), the torch-lit crypt where svtickopt measured (qvr-kit review/perf_1207/svtickopt.md,
+# "ad_sepulcher start"), large and small flames (-2408 2056, -2736 2288, -2448 1744) ahead with the map's props and
+# items about. Needs Arcane Dimensions mounted (Play > Official Campaigns > Arcane Dimensions, or -game ad): elsewhere
+# its map isn't found.
+title AD ad_sepulcher: the torch-lit crypts at its start (server tick cost)
+map ad_sepulcher
+god
+notarget
+hint Walk south through the torch-lit crypts past the lying weapons and items: on the Quest the frame rate should hold 72 Hz (vr_svtickprof start/print in the console shows the server tick).
