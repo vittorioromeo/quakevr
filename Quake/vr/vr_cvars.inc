@@ -2203,6 +2203,7 @@ QVR_CVAR(vr_player_plates_morph_time, "0.6", CVAR_ARCHIVE) // a plate gained com
 QVR_CVAR(vr_pp_test, "0", CVAR_NONE)                  // the player's plates' test (QC/vr_playerplates_test.qc): 1 counts, hits, morphs, damage, helmet; 2 and 3 a save and a level change kept; 5-7 full, half and torso only, for the eyes
 QVR_CVAR(vr_body_pauldrons, "1", CVAR_ARCHIVE)        // pauldrons on the body's shoulders, after the Quake ranger's (make_pauldron.py)
 QVR_CVAR(vr_body_motion, "1", CVAR_ARCHIVE)           // bodylean: the body leans into its movement and curves and its hips move with the stride (vr_avatar_motion.cpp; every body you see; the view never moves); 0 off
+QVR_CVAR(vr_body_ik_fp_special, "1", CVAR_ARCHIVE)    // terrainik2: 1 enables first-person-specific IK adjustments (eye-anchored 1P viewmodel shoulders on slopes/stairs and 1P crouched eye-clearance guard); 0 runs the unified IK path across 1P, 3P, flycam, and VR
 QVR_CVAR(vr_body_shoulders, "1", CVAR_ARCHIVE)        // the vest's fabric over each shoulder joining the arm to the torso (vr_shoulderjoin.cpp; every body you see); 0 off
 QVR_CVAR(vr_body_pauldron_style, "1", CVAR_ARCHIVE)   // 0 the ranger's brown leather, 1 the colour of the armour worn (leather without), 2 steel
 QVR_CVAR(vr_body_pauldron_size, "1", CVAR_ARCHIVE)    // their size (scaled with the build too)
@@ -5500,6 +5501,7 @@ QVR_CVAR(vr_flat_xhair_kick_max, "24", CVAR_ARCHIVE)     // and no further than 
 QVR_CVAR(vr_flat_xhair_kick_smooth, "0.04", CVAR_ARCHIVE) // and smoothed over this (seconds; 0 the recoil as is .. 0.3)
 QVR_CVAR(vr_flat_xhair_reload_alpha, "0.35", CVAR_ARCHIVE) // a gun away on its reload trip (vr_flat_reload): its crosshair at this share of its opacity, as a gun the wall stops (0 hidden .. 1 as ever)
 QVR_CVAR(vr_flat_wall_shot, "1", CVAR_ARCHIVE)           // flatscreen play: 1 a gun a wall turned (vr_flat_wall_tilt, vr_flat_wall_slide) shoots from its muzzle the way it points, and the visor crosshair shows that hit; 0 its shots still go through the crosshair
+QVR_CVAR(vr_flat_viewmodel_z_smooth, "0.08", CVAR_ARCHIVE) // terrainik2: flatscreen drawn viewmodel vertical smoothing on slopes and stairs (seconds to 95% settle; 0 off .. 0.3)
 
 
 QVR_CVAR(vr_ragimpact_crush_push, "1", CVAR_ARCHIVE | QVR_RULE)     // a landing that crushes a ragdoll (down or a corpse) pushes the part under your feet down and out at this times your landing speed (the body jolts up at 0.6 of that); 0: it lies still

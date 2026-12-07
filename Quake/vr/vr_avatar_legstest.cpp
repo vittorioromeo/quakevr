@@ -1363,6 +1363,7 @@ struct TerrainStageAcc
     float     floatMax{-999.f};
     float     floatSum{0.f};
     int       floatSamples{0};
+    float     neckRatioHi{0.f};
     bool      wasPlanted[2]{true, true};
     bool      havePrev[2]{false, false};
     float     prevKnee[2]{0.f, 0.f};
@@ -1378,6 +1379,7 @@ struct TerrainIkTest
     int             shotCount{0};
     bool            jumpLaunched{false};
     bool            jumpLanded{false};
+    int             jumpApexFalseGround{0};
     int             postLandFrames{0};
     float           airKneeHi{0.f};
     float           landKneeJumpHi{0.f};
@@ -1472,7 +1474,13 @@ void terrainIkSample(const Body& b, TerrainStageAcc& a, bool recordFloat)
     {
         a.gaitActive++;
     }
-    a.airMax = za::max(a.airMax, gait.air);
+    a.airMax                = za::max(a.airMax, gait.air);
+    const float restNeckLen = boneLength(Neck, Head) * b.m2w;
+    if (restNeckLen > 1e-3f)
+    {
+        const float neckLen = glm::distance(b.bones[Head].pos, b.bones[Neck].pos);
+        a.neckRatioHi       = za::max(a.neckRatioHi, neckLen / restNeckLen);
+    }
 
     const float     ankleH = bind().pos[FootL].z * b.m2w;
     const glm::vec3 pelv   = b.bones[Pelvis].pos;
@@ -1620,6 +1628,10 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
         {
             terrainIkSample(b, tit.acc[5], false);
             tit.airKneeHi = za::max(tit.airKneeHi, tit.acc[5].kneeHi);
+            if (!cl.onground && tit.acc[5].n >= 4 && pos.z > 40.f && gait.ikGrounded)
+            {
+                tit.jumpApexFalseGround++;
+            }
             if (tit.shots && (tit.acc[5].n == 8 || tit.acc[5].n == 22))
             {
                 Con_Printf("terrainshot jump_air %d\n", ++tit.shotCount);
@@ -1766,6 +1778,9 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                 check(tit.landAnkleStepHi < 0.16f,
                       "jump_land smooth ankle handoff (landAnkleStep %.3f m; < 0.16)",
                       tit.landAnkleStepHi);
+                check(tit.jumpApexFalseGround == 0,
+                      "jump_land stays airborne through apex (%d false grounded frames; == 0)",
+                      tit.jumpApexFalseGround);
             }
             // STAND STILL on 30-deg slope
             {
@@ -1775,6 +1790,15 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                       "stand_slope feet grounded on slope (mean %.2f <= 2.5, max %.2f <= 3.5)",
                       fltMean,
                       a.floatMax);
+            }
+            // Anatomical neck length across ALL stages (no giraffe neck on slopes, stairs, or jump apex)
+            {
+                float maxNeck = 0.f;
+                for (int i = 1; i <= 6; i++)
+                {
+                    maxNeck = za::max(maxNeck, tit.acc[i].neckRatioHi);
+                }
+                check(maxNeck <= 1.35f, "all stages anatomical neck length (max ratio %.2fx; <= 1.35x)", maxNeck);
             }
             tit.tally.verdict("terrainik");
             terrainIkStage(0);

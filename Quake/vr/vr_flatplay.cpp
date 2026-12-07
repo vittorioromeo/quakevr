@@ -348,6 +348,10 @@ struct Feel
     glm::mat3 wallTurn[2]{glm::mat3{1.f}, glm::mat3{1.f}}; // each drawn hand's tilt at a wall, as last drawn (drawnWallTurn),
     glm::vec3 wallShift[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // and the hand's move by it (round a point behind the hand)
     glm::vec3 drawnAt[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each drawn hand, as last drawn (before a wall's tilt): drawnHand
+    float  vmSlopeZ{0.f};     // (terrainik2) smoothed view Z for drawn viewmodel slope/stair smoothing
+    float  vmSlopePrevZ{0.f}; // last raw view Z (teleport/jump guard)
+    bool   vmSlopeValid{false};
+    double vmSlopeAt{-1e9};
 };
 
 
@@ -7089,6 +7093,33 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     if (toolgun::heldHand() == h)
     {
         drawn += camAxes * toolgunMove();
+    }
+    // (terrainik2) Tunable vertical viewmodel smoothing on slopes and stairs (vr_flat_viewmodel_z_smooth, seconds to
+    // 95% settle; 0 off). Smooths drawn Z only (gameplay shots remain locked to the crosshair).
+    if (const float smoothT = za::clamp(vr_flat_viewmodel_z_smooth.value, 0.f, 0.3f);
+        smoothT > 0.f && onCam && !flycam::on())
+    {
+        if (!feel().vmSlopeValid || za::fabs(view.z - feel().vmSlopePrevZ) > 32.f || feel().dt <= 0.f)
+        {
+            feel().vmSlopeZ     = view.z;
+            feel().vmSlopePrevZ = view.z;
+            feel().vmSlopeValid = true;
+            feel().vmSlopeAt    = feel().lastTime;
+        }
+        else if (feel().vmSlopeAt != feel().lastTime)
+        {
+            const float tau = smoothT / 2.37f;
+            const float k   = 1.f - za::exp(-feel().dt / za::max(1e-4f, tau));
+            feel().vmSlopeZ += (view.z - feel().vmSlopeZ) * k;
+            feel().vmSlopePrevZ = view.z;
+            feel().vmSlopeAt    = feel().lastTime;
+        }
+        const float zDelta = za::clamp(feel().vmSlopeZ - view.z, -4.f, 4.f) * looks;
+        drawn.z += zDelta;
+    }
+    else
+    {
+        feel().vmSlopeValid = false;
     }
     pos               = drawn - s.pos[h];
     feel().drawnAt[h] = drawn;
