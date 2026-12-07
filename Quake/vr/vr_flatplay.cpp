@@ -5564,10 +5564,13 @@ glm::vec3 crouchNeck(const glm::vec3& levelFwd, float pitch)
     {
         return glm::vec3{0.f};
     }
-    // (Forward fades with a look down: under that look the neck would come into the view.)
-    const float down = za::clamp(pitch / lookMost, 0.f, 1.f);
-    return levelFwd * (za::clamp(vr_flat_crouch_shoulder_fwd.value, -poseTweakMax, poseTweakMax) * (1.f - down)) -
-           glm::vec3{0.f, 0.f, za::clamp(vr_flat_crouch_shoulder_down.value, -poseTweakMax, poseTweakMax)};
+    // (avatarikfix) Forward fades with BOTH looking down AND looking up (looking straight up pivots the 1P eye back
+    // and down, so keeping shoulder_fwd or not lowering the shoulders puts the 1P camera inside the crouched torso).
+    const float pitched = za::clamp(za::abs(pitch) / lookMost, 0.f, 1.f);
+    const float up      = za::clamp(-pitch / lookMost, 0.f, 1.f);
+    return levelFwd *
+               (za::clamp(vr_flat_crouch_shoulder_fwd.value, -poseTweakMax, poseTweakMax) * (1.f - pitched) - 2.5f * up) -
+           glm::vec3{0.f, 0.f, za::clamp(vr_flat_crouch_shoulder_down.value, -poseTweakMax, poseTweakMax) + 2.f * up};
 }
 
 bool onBody()
