@@ -549,10 +549,11 @@ public:
         return at;
     }
 
-    // The crouched pose's shift of a holster (`holster`; -1 the ammo pouch): none from the head.
-    [[nodiscard]] glm::vec3 crouched(const hands::State& s, int holster) const
+    // The crouched pose's shift of a holster (`holster`; -1 the ammo pouch), by `share` of it (flat-screen play's hip
+    // holsters on the thigh: what onTheThigh left): none from the head.
+    [[nodiscard]] glm::vec3 crouched(const hands::State& s, int holster, float share = 1.f) const
     {
-        return onHead ? glm::vec3{0.f} : crouchShift(s, holster, follow.crouchPose());
+        return onHead ? glm::vec3{0.f} : crouchShift(s, holster, follow.crouchPose() * share);
     }
 
     avatar::Follower follow;
@@ -565,27 +566,43 @@ private:
     float     floor{0.f};
 };
 
-void onTheThigh(const avatar::Follower& follow, Holster holster, glm::vec3& pos, HolsterPlate* plate)
+// (flatholsterleg, his words 2026-12-07: crouching in flat-screen play "the hip holsters float away from the
+// legs/thighs and do not follow the rotation of those limbs") Flat-screen play: by flatHolsterOnThigh's share, a hip
+// holster is fixed on its thigh as posed instead: carried rigidly about the hip joint by the thigh's turn from the
+// standing body's (ThighMotion::fromStanding: the crouch's fold, the walk's and the run's swing), its plate turned with
+// it, so its offset from the thigh's surface is the standing body's; the crouched shift and turn
+// (vr_hip_holster_crouch_*) and the bob sliders give way by as much (Carrier::crouched, drawnHolsterRide, vr_view.cpp).
+// Returns the share taken (0: none: no legs posed, a headset, or another holster).
+float onTheThigh(const avatar::Follower& follow, Holster holster, glm::vec3& pos, HolsterPlate* plate)
 {
     const float         amount = CLAMP(0.f, vr_holster_leg_follow.value, 1.f);
+    const float         on     = flatHolsterOnThigh();
     avatar::ThighMotion m;
-    if ((holster != LeftHip && holster != RightHip) || amount <= 0.f || vr_body_mode.value < 3.f || legsMoveOff ||
-        !follow.thigh(holster == LeftHip ? 0 : 1, m))
+    if ((holster != LeftHip && holster != RightHip) || (amount <= 0.f && on <= 0.f) || vr_body_mode.value < 3.f ||
+        legsMoveOff || !follow.thigh(holster == LeftHip ? 0 : 1, m))
     {
-        return;
+        return 0.f;
     }
 
-    const float     strap  = THIGH_STRAP * units::metresToUnits() * units::bodyScale();
-    const glm::vec3 anchor = pos + m.down * za::max(0.f, strap - glm::dot(pos - m.joint, m.down));
-    pos += flatLegMove((m.joint + m.turn * (anchor - m.joint) - anchor) * amount);
+    const float     strap     = THIGH_STRAP * units::metresToUnits() * units::bodyScale();
+    const glm::vec3 anchor    = pos + m.down * za::max(0.f, strap - glm::dot(pos - m.joint, m.down));
+    const glm::vec3 legsMoved = pos + flatLegMove((m.joint + m.turn * (anchor - m.joint) - anchor) * amount);
+    glm::quat turn = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, glm::normalize(glm::quat_cast(m.turn)), amount * flatLegTurn());
+    if (on > 0.f) // (with a headset never: its placement to the bit as before)
+    {
+        pos  = glm::mix(legsMoved, m.joint + m.fromStanding * (pos - m.joint), on);
+        turn = glm::slerp(turn, glm::normalize(glm::quat_cast(m.fromStanding)), on);
+    }
+    else
+    {
+        pos = legsMoved;
+    }
     if (plate)
     {
-        const glm::quat turn = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f},
-                                          glm::normalize(glm::quat_cast(m.turn)),
-                                          amount * flatLegTurn());
-        plate->out           = turn * plate->out;
-        plate->up            = turn * plate->up;
+        plate->out = turn * plate->out;
+        plate->up  = turn * plate->up;
     }
+    return on;
 }
 
 // The ammo pouch on the belt between the legs (vr_ammo_pouch_leg_follow, as vr_holster_leg_follow for the hips'
@@ -640,11 +657,12 @@ void onBothThighs(const avatar::Follower& follow, glm::vec3& pos)
         plate->up            = carry(part, pos + p.up) - now;
         plate->clearance     = p.clearance;
     }
+    float onThigh = 0.f;
     if (!carry.onHead)
     {
-        onTheThigh(carry.follow, holster, now, onBody ? plate : nullptr);
+        onThigh = onTheThigh(carry.follow, holster, now, onBody ? plate : nullptr);
     }
-    return now + carry.crouched(s, holster);
+    return now + carry.crouched(s, holster, 1.f - onThigh);
 }
 
 [[nodiscard]] Hotspot hotspot(const hands::State&     s,
@@ -868,9 +886,18 @@ glm::vec3 drawnGearRide(const hands::State& s, GearBob gear)
     return {ride.x * h, ride.y * h, ride.z * v};
 }
 
+float flatHolsterOnThigh()
+{
+    return flatplay::active() && vr_body_mode.value >= 3.f ? CLAMP(0.f, vr_flat_holster_on_thigh.value, 1.f) : 0.f;
+}
+
 glm::vec3 drawnHolsterRide(const hands::State& s, Holster h)
 {
-    return h == LeftHip || h == RightHip       ? drawnGearRide(s, GearBob::Belt)
+    // (flatholsterleg) On the thigh, the hips' ride the drawn body's ride whole, as the thighs do.
+    return h == LeftHip || h == RightHip
+               ? glm::mix(drawnGearRide(s, GearBob::Belt),
+                          flatplay::active() ? flatplay::bodyRide(s) : glm::vec3{0.f},
+                          flatHolsterOnThigh())
            : h == LeftUpper || h == RightUpper ? drawnGearRide(s, GearBob::Chest)
                                                : glm::vec3{0.f};
 }

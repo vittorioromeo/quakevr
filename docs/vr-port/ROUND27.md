@@ -239,3 +239,33 @@ if it closely matched the player's head shape". Review page: kit `review/helmfit
   (flaky); 2, 12, 22 are eyeshots (no verdict). The next failures are on BACKLOG section 1.
 - Review page refreshed (kit `review/helmfit`, same angles): the dump's drawing shows a few grey specks on the thinner
   shell's back: the viewer's painter's sort (no depth buffer); the game's pictures show none.
+## flatholsterleg: flat-screen hip holsters ride the thighs as posed (branch agent/flatholsterleg, 2026-12-07)
+
+His words: crouching in flat-screen play "the hip holsters float away from the legs/thighs and do not follow the rotation
+of those limbs" (wanted in VR, for reach; not in flat). Before: a hip holster was carried by the pelvis (the Follower),
+moved by vr_holster_leg_follow (0.4) times the bob sliders of the thigh's swing about the still pose, plus the VR crouched
+shift (vr_hip_holster_crouch_x/y 6/3) and turn (roll 40): crouched (the trunk tipped 40-50 deg, the thighs folded about 120
+deg) the guns hung straight down beside the shins.
+- **Now** (flat-screen play with the full body's legs; `vr_flat_holster_on_thigh`, Tunables > Flatscreen > Looks "Hip
+  Holsters On Thighs", default 1, 0 = as before): the hip holster is carried rigidly about the hip joint by the thigh's turn
+  from the standing thigh (`ThighMotion::fromStanding`: the posed thigh against the bind pose's thigh under the pelvis; the
+  crouch's fold and the walk's/run's swing together; lying and climbing give way as `turn` does), its plate turned with it,
+  so the gun keeps the standing body's offset from the thigh's surface (no clipping into the leg: rigid). By the same share
+  the hips' crouched shift/turn and the bob sliders give way (Carrier::crouched, vr_view.cpp hipCrouched,
+  drawnHolsterRide: the hips ride the drawn body's whole ride, as the thighs do). Hotspots and drawing use the one
+  placement. The ammo pouch and chest holsters are unchanged (their bob sliders still apply).
+- Standing, the flat stance's thigh is ~27 deg forward of the bind thigh (knees soft), so the standing hip gun now leans
+  with it (~2.4 units off the old place). Crouched still / crouch walk / run: the guns lie along the outer thigh.
+- **VR unchanged:** `body::flatHolsterOnThigh()` is 0 with a headset and the new branch is skipped (placement to the bit).
+  A VR mock frame looking down at the hip holsters, standing and crouched (scratch/flatholsterleg_vr.sh): origin/next vs
+  this branch differ by 344 px at most 2 levels, two runs of the same build by 380 px at most 3 (the frame's own noise).
+- **Proof:** scratch/flatholsterleg_pair.png (legs camera from the side and the front; before = on_thigh 0, after = 1;
+  standing, crouched, crouch walk x3, run x2), made by scratch/flatholsterleg_shots.sh + flatholsterleg_pair.py.
+- **Tests:** flatholsterbob_test 22/6 (the slider walks now with on_thigh 0; +4 checks: on the thigh at bob 0 0 the hips
+  ride the stride, the pouch still); the 6 failures (pouch/chest cam ranges) are origin/next's too (18/6 there).
+  holstersetup 12/1, pouchbody 12/1, flattpbody 32/1: the same failures on origin/next. flatholster_test 76/0,
+  gearanchor 2/0 (engine 9/0), tunables_test 39/0 20/0 3/0 15/0, prone_test 32/0, run_baseline targeted (dead_gear 9/0,
+  reload 116/0, selfchecks 8/0, agrunt 226-229/235/276 pass).
+- **Open:** with on_thigh 1 the Holster Bob sliders no longer touch the hips (only the pouch); 0.5 is a halfway look.
+- Files: Quake/vr/vr_avatar.hpp/.cpp (ThighMotion::fromStanding), vr_body.cpp/.hpp (onTheThigh, flatHolsterOnThigh,
+  Carrier::crouched, drawnHolsterRide), vr_view.cpp, vr_tunables.inc/_rows.inc, Misc/quakevr/flatholsterbob_test.sh.

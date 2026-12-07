@@ -2478,6 +2478,8 @@ void idleAttachments(
     body::HolsterPlates          plates;
     const body::HolsterPositions positions = body::holsterPositions(s, &plates); // one body solve for all
     const float                  crouched  = avatar::crouchPoseShare(s);         // (their crouched turns)
+    // (flatholsterleg) Flat-screen play's hip holsters on the thighs: the thigh turns them, the crouched turn gives way.
+    const float hipCrouched = crouched * (1.f - body::flatHolsterOnThigh());
     // Dead: none drawn, the guns nor the sleeves (body::gearHiddenForDeath).
     const bool deadHidden = body::gearHiddenForDeath();
     qmodel_t* const slotModel = vr_leg_holster_model_enabled.value && !deadHidden ? viewModel("progs/legholster.mdl") : nullptr;
@@ -2520,7 +2522,7 @@ void idleAttachments(
             up    = plate.up;
         }
         HolsterFrame frame = holsterFrame(out, up, outwards);
-        turnHolster(pose, pivot, frame, holsterTurn(h, crouched));
+        turnHolster(pose, pivot, frame, holsterTurn(h, h == LeftHip || h == RightHip ? hipCrouched : crouched));
         if (posedHere)
         {
             floatingHolster(s, pose, frame, pivot, slotModel && !shoulder);
