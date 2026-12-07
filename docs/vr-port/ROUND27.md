@@ -222,3 +222,20 @@ if it closely matched the player's head shape". Review page: kit `review/helmfit
   ("agd hb" / "agd ht").
 - Open: no VR mirror picture (the Armour Studio's menu panel covers the body clone in the headless run); flat third person
   and the dump's views instead.
+- **helmfit2 (2026-12-07): the test proof, a thinner helmet.** His answers: the armour.txt player-helmet tweak stays
+  removed; the player's helmet thinner. New tuning constant `vr_agarmor_player_helmet_thick` (0.25; Debug > Tunables
+  "Your Helmet Thickness"), read only by helmetFitted (the player's); the armed humanoids keep `vr_agarmor_helmet_thick`
+  0.45 (their shells' hashes unchanged, `vr_agarmor_check all` alike on next). It moves only the outside: the inside stays
+  `vr_agarmor_helmet_gap` off the head. It is in the player's rebuild key (headPlacing), so `tune` remakes the helmet live.
+- **vr_agarmor_check progs/vrbody.mdl** failed "the shells made" on next as on the branch: the check asked rig2::rigFor
+  (the authored rigs) where the player's body has its own (playerRig); now rigOfShell. A new verdict for the player's body
+  only: "the helmet round the drawn head: none of its points within 0.05 of the inside" (`Shell::helmClear`, helmetFitted's
+  closest gap, 0.13). 7/0 (next 0/1). The rig sweeps have 0 poses on the player's rig (they move authored rigs' bones).
+- **vr_agarmor_test 2 and 3** are picture setups (armoured grunts lined up), no verdict: run with a screenshot, branch vs
+  next differ (131 and 7430 pixels) exactly as next vs next (7326: the grunts' idle frames); their shells' hashes are equal.
+- Tests, branch vs next (aa85893295): vr_pp_test 1 63/0 both, 2 5/0 both, 3 5/0 both; vr_agarmor_check all 24/0 both;
+  vr_armour_test 23/0 both; agarmor_5 23/1 both; agrunt 95, 206-208, 280 pass both; plates_model_test 9/0 (branch);
+  vr_wornpack_test (e1m1, developer 1) 3, 4, 5, 6, 13, 23 pass both, 11 24/1, 21 22/3, 33 11/1 both, 1 25/0 vs 23/2
+  (flaky); 2, 12, 22 are eyeshots (no verdict). The next failures are on BACKLOG section 1.
+- Review page refreshed (kit `review/helmfit`, same angles): the dump's drawing shows a few grey specks on the thinner
+  shell's back: the viewer's painter's sort (no depth buffer); the game's pictures show none.

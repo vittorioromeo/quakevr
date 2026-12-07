@@ -295,6 +295,8 @@ struct Shell
     za::U32               headPlaced{0};  // (the player's: its head's placing, vr_body_head_*, when made: helmetFitted)
     float                 made{0.f};      // ms
     char                  helmFit[320]{}; // the helmet's rings against the head (vr_agarmor_info, the check)
+    float                 helmClear{
+        -1.f}; // (helmetFitted's, the player's: its drawn head's closest point to the inside; -1: not fitted to a head)
 };
 
 // vr_agarmor.cpp: a model's shell made (again), and the one for a model (made when first asked; null: none).

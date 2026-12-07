@@ -59,6 +59,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_geom_closest.hpp"
 #include "tunables/vr_tunables_elite.hpp"
+#include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 
 #include "vr_lines.hpp"
@@ -2895,7 +2896,9 @@ constexpr float cone       = 1.3f; // a ray takes the head's points within this 
 [[gnu::noinline]] void helmetFitted(Shell& s, const Body& b, const PieceFrame& f, int headBone)
 {
     using namespace fitted;
-    const float gap = za::max(vr_agarmor_helmet_gap.value, 0.f), thick = za::max(vr_agarmor_helmet_thick.value, 0.05f);
+    // (his own thinner than the armed humanoids' helmetOf: vr_agarmor_player_helmet_thick, helmfit2)
+    const float gap   = za::max(vr_agarmor_helmet_gap.value, 0.f),
+                thick = za::max(vr_agarmor_player_helmet_thick.value, 0.05f);
     // The head's surface in the head bone's frame, |y| (the helmet is symmetric): points across each triangle that is
     // the head's (the body mesh's weighing on it at least half, the neck's blend left out; the head's own mesh's all).
     za::Vector<glm::vec3> pts;
@@ -3189,6 +3192,7 @@ constexpr float cone       = 1.3f; // a ray takes the head's points within this 
         ohi = v.piece == Helmet ? glm::max(ohi, h) : ohi;
     }
     const glm::vec3 size = ohi - olo;
+    s.helmClear          = covered ? za::max(clearMin, 0.f) : 0.f;
     q_snprintf(s.helmFit,
                sizeof(s.helmFit),
                "fitted to the head (%d points, %d under it): head top %.2f, height %.2f; helmet top %.2f (inner); brow %.2f, "
@@ -3227,7 +3231,8 @@ constexpr float cone       = 1.3f; // a ray takes the head's points within this 
                        vr_body_head_yaw.value,
                        vr_body_head_roll.value,
                        vr_body_head_size.value,
-                       vr_body_head_sink.value};
+                       vr_body_head_sink.value,
+                       vr_agarmor_player_helmet_thick.value}; // (tuned live: made again)
     return fnv(2166136261u, v, sizeof(v));
 }
 
@@ -3668,6 +3673,7 @@ bool buildShell(qmodel_t* src, Shell& s)
     s.tweaks     = armourdata::signature(src->name);
     s.tweaksGen  = armourdata::generation();
     s.headPlaced = headPlacing();
+    s.helmClear  = -1.f; // (helmetFitted sets it: the player's)
     // (armour.txt's tweaks: each piece's plates' and its sleeve's; nothing set, nothing applied)
     armourdata::Override tweak[NumPieces], sleeveTweak[NumPieces];
     for (int piece = 0; piece < NumPieces; piece++)

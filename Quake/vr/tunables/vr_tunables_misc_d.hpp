@@ -78,7 +78,7 @@ inline constexpr Tunable vr_dw_lance_haptic_charge{"vr_dw_lance_haptic_charge", 
 inline constexpr Tunable vr_dw_lance_haptic_fire{"vr_dw_lance_haptic_fire", "0.9", tunableValue("0.9")};
 inline constexpr Tunable vr_dither_in_scene{"vr_dither_in_scene", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3480]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3481]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_doom_args = tunables[45];
 inline constexpr Tunable& vr_doom_attenuation = tunables[46];
 inline constexpr Tunable& vr_doom_focus_angle = tunables[47];
@@ -124,29 +124,29 @@ inline constexpr Tunable& vr_deflect_wrist = tunables[1008];
 inline constexpr Tunable& vr_deflect_run = tunables[1009];
 inline constexpr Tunable& vr_deflect_bounce = tunables[1010];
 inline constexpr Tunable& vr_deflect_aim_assist = tunables[1011];
-inline constexpr Tunable& vr_dummy_attack_period = tunables[1318];
-inline constexpr Tunable& vr_dummy_attack_jitter = tunables[1319];
-inline constexpr Tunable& vr_dummy_attack_reach = tunables[1320];
-inline constexpr Tunable& vr_dummy_attack_damage = tunables[1321];
-inline constexpr Tunable& vr_dummy_attack_windup = tunables[1322];
-inline constexpr Tunable& vr_dw_lance_thrust = tunables[1465];
-inline constexpr Tunable& vr_dw_lance_poke = tunables[1466];
-inline constexpr Tunable& vr_dw_lance_head = tunables[1467];
-inline constexpr Tunable& vr_dw_lance_charge = tunables[1468];
-inline constexpr Tunable& vr_dw_lance_charge_fade = tunables[1469];
-inline constexpr Tunable& vr_dw_lance_bolt = tunables[1470];
-inline constexpr Tunable& vr_dw_lance_push = tunables[1471];
-inline constexpr Tunable& vr_dw_lance_hit_sparks = tunables[1472];
-inline constexpr Tunable& vr_dw_lance_hit_smoke = tunables[1473];
-inline constexpr Tunable& vr_dw_lance_embed_length = tunables[1474];
-inline constexpr Tunable& vr_dw_lance_embed_tip = tunables[1475];
-inline constexpr Tunable& vr_dw_lance_embed_speed = tunables[1476];
-inline constexpr Tunable& vr_dw_lance_shake_charge = tunables[1477];
-inline constexpr Tunable& vr_dw_lance_shake_fire = tunables[1478];
-inline constexpr Tunable& vr_dw_lance_shake_time = tunables[1479];
-inline constexpr Tunable& vr_dw_lance_haptic_charge = tunables[1480];
-inline constexpr Tunable& vr_dw_lance_haptic_fire = tunables[1481];
-inline constexpr Tunable& vr_dither_in_scene = tunables[2984];
+inline constexpr Tunable& vr_dummy_attack_period = tunables[1319];
+inline constexpr Tunable& vr_dummy_attack_jitter = tunables[1320];
+inline constexpr Tunable& vr_dummy_attack_reach = tunables[1321];
+inline constexpr Tunable& vr_dummy_attack_damage = tunables[1322];
+inline constexpr Tunable& vr_dummy_attack_windup = tunables[1323];
+inline constexpr Tunable& vr_dw_lance_thrust = tunables[1466];
+inline constexpr Tunable& vr_dw_lance_poke = tunables[1467];
+inline constexpr Tunable& vr_dw_lance_head = tunables[1468];
+inline constexpr Tunable& vr_dw_lance_charge = tunables[1469];
+inline constexpr Tunable& vr_dw_lance_charge_fade = tunables[1470];
+inline constexpr Tunable& vr_dw_lance_bolt = tunables[1471];
+inline constexpr Tunable& vr_dw_lance_push = tunables[1472];
+inline constexpr Tunable& vr_dw_lance_hit_sparks = tunables[1473];
+inline constexpr Tunable& vr_dw_lance_hit_smoke = tunables[1474];
+inline constexpr Tunable& vr_dw_lance_embed_length = tunables[1475];
+inline constexpr Tunable& vr_dw_lance_embed_tip = tunables[1476];
+inline constexpr Tunable& vr_dw_lance_embed_speed = tunables[1477];
+inline constexpr Tunable& vr_dw_lance_shake_charge = tunables[1478];
+inline constexpr Tunable& vr_dw_lance_shake_fire = tunables[1479];
+inline constexpr Tunable& vr_dw_lance_shake_time = tunables[1480];
+inline constexpr Tunable& vr_dw_lance_haptic_charge = tunables[1481];
+inline constexpr Tunable& vr_dw_lance_haptic_fire = tunables[1482];
+inline constexpr Tunable& vr_dither_in_scene = tunables[2985];
 #endif
 
 } // namespace qvr
