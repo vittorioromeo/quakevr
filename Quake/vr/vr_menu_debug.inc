@@ -645,6 +645,10 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_walkaway [speed]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
                   "you walk straight away from it: the blade's angle against your distance, printed every frame till "
                   "past the bend map's fade (its crush holds to about 810 units, gone by about 1020)."),
+        command("Grass: Slide Test", "vr_grass_slide_test")
+            .help("vr_grass_slide_test [noslide]: flatscreen play on a grassy map: from the grass sample you run "
+                  "along the longest grassy lane and slide; the bend map along your path is counted (crushed on its line "
+                  "and 11 units either side), then the view turns back down the trail. noslide: the same run, no slide."),
         command("Grass: GPU Probe", "vr_grass_probe")
             .help("vr_grass_probe [draws]: the next grass draws counted on the GPU and printed: blades, triangles, "
                   "fragments and the samples kept in the eye image (0 samples: nothing reached the image)."),

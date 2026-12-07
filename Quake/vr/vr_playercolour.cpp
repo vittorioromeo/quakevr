@@ -30,6 +30,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 
 #include <glm/common.hpp>
+#include <stdlib.h> // (atof: vr_playercolour_test.inc)
 
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Math/Abs.hpp"

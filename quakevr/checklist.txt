@@ -13,6 +13,7 @@
 Flat-screen or VR (AD): the fishing ogre sits on its ledge, not floating in the air in front of it (or fallen into the water below) {tags:mods,enemies} {test:ad_swampy, the fishing ogres by the water}
 VR: flashlight on/off click like a button; attaching it is the detach sound reversed; magazine insert a bit fuller; footsteps and squishes deeper {tags:vr,sound}
 Flat-screen or VR (AD): spiders and swamplings waiting on a ceiling hang from the ceiling until they drop on you, not floating in the air a little under it {tags:mods,enemies} {test:ad_swampy and ad_sepulcher, the ceiling spiders and swamplings}
+Flat-screen or VR: slide across grass: it stays flattened along your path {tags:vr,flatscreen} {test:e1m3 grass, run and slide (crouch in flat play; vr_slide's stick pull in VR), look back: the trail stays down about 3 s}
 
 # Session: Flat-screen
 Multiplayer: another player's body (and splitscreen seats) shows the same shoulder fabric in his clothes' colour. {tags:multiplayer} {test:mp_dm_clothes}
