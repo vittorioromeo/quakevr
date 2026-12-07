@@ -282,13 +282,25 @@ struct BuriedMemo
 
 struct FreePlace
 {
-    glm::vec3  origin{0.f};
-    bool       valid       = false;
-    double     lastPutBack = -1.0; // (the server's time)
-    int        putBacks    = 0;    // put back each within putBackStreakTime of the last
-    BuriedMemo memo;               // (rigid bodies)
+    glm::vec3 origin{0.f};
+    bool      valid       = false;
+    double    lastPutBack = -1.0; // (the server's time)
+    int       putBacks    = 0;    // put back each within putBackStreakTime of the last
 };
 za::Vector<FreePlace> freePlaces; // by entity number, for this server
+// The rigid bodies' memos, by entity number: forgotten with the drawn boxes (a reloaded model's shape and drawn centre
+// change under the same qmodel_t: gemrev5).
+struct BuriedMemoCache
+{
+    za::Vector<BuriedMemo> entities;
+    auto                   members()
+    {
+        return mem::list(entities);
+    }
+};
+mem::Cache<BuriedMemoCache> buriedMemos{"rigid buried memos",
+                                        mem::MapChange | mem::GameDirChange |
+                                            mem::ModelReload}; // seat-shared: the server's, as freePlaces
 
 // Put back this many times in a row, each within this long of the last: it is not buried but held there (Box3D pushing
 // it out of what it rests against as it is put back), and it is left to Box3D.
@@ -375,7 +387,11 @@ void keepInWorld(edict_t* ent, bool rigid)
     {
         return;
     }
-    const Depth depth = rigid ? buriedRigid(ent, place.memo) : buried(ent, false);
+    if (rigid && num >= static_cast<int>(buriedMemos.entities.size()))
+    {
+        buriedMemos.entities.resize(static_cast<za::SizeT>(num) + 64);
+    }
+    const Depth depth = rigid ? buriedRigid(ent, buriedMemos.entities[num]) : buried(ent, false);
     if (depth == Depth::Free)
     {
         place.origin = geom::vec(ent->v.origin);
@@ -740,6 +756,7 @@ void testModelQueries()
 void resetRigidBodies()
 {
     freePlaces.clear();
+    buriedMemos.entities.clear();
     shapes.entities.clear();
     held::forgetDrawnCentres();
     carried.clear();
@@ -759,6 +776,10 @@ void forgetEntity(int num)
     if (num >= 0 && num < static_cast<int>(freePlaces.size()))
     {
         freePlaces[static_cast<za::SizeT>(num)] = FreePlace{};
+    }
+    if (num >= 0 && num < static_cast<int>(buriedMemos.entities.size()))
+    {
+        buriedMemos.entities[static_cast<za::SizeT>(num)] = BuriedMemo{};
     }
     if (num >= 0 && num < static_cast<int>(shapes.entities.size()))
     {

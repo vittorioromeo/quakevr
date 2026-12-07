@@ -333,9 +333,12 @@ void shippedTell(const char* map)
         int              files = 0, sameBuild = 0;
         for (za::SizeT j = 0; j < shipped.names.size(); j++)
         {
+            if (shipped.paths[j].size() <= ofMap.size()) // (rest past its end otherwise: gemrev5)
+            {
+                continue;
+            }
             const char* rest = shipped.paths[j].cStr() + ofMap.size();
-            if (shipped.paths[j].size() > ofMap.size() &&
-                !ZA_STRNCMP(shipped.paths[j].cStr(), ofMap.cStr(), ofMap.size()) && (rest[0] == '.' || rest[0] == '_'))
+            if (!ZA_STRNCMP(shipped.paths[j].cStr(), ofMap.cStr(), ofMap.size()) && (rest[0] == '.' || rest[0] == '_'))
             {
                 files++;
                 sameBuild += !ZA_STRNCMP(shipped.names[j].cStr(), sameAs.cStr(), sameAs.size());

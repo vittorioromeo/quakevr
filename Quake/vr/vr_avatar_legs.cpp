@@ -660,8 +660,10 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     }
     // (terrainik4) Store terrainShare so solveTorso, restShoulders, and VR_FlatViewDrop compute the exact same
     // clamped drop using the current frame's footFloorZ (immediately absorbing discrete stair snaps on frame 0).
+    // (gemrev5: on a rope too, and the leg's fitted length, as solveTorso's)
     gait.terrainShare  = (1.f - bodyPitch.lying) * za::max(0.f, 1.f - 5.f * bodyPitch.sliding) * (1.f - water.swim) *
-                         (1.f - climbing.weight);
+                         (1.f - climbing.weight) * (1.f - ropeHang());
+    gait.legWorld      = legWorld;
     const bool walking = ground && rawSpeed > 0.3f && vr_body_walk.value;
     // (terrainik) ikGrounded already includes groundGrace hysteresis for slope/stair micro-flickers; never keep gait
     // running into a genuine jump launch.
@@ -1644,10 +1646,11 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
             bone->pos  = t.pos;
             bone->size = COLLAPSED;
         }
-        still                = t.rot;
-        gait.feet[side].seen = false; // (legs: shown again, the cycle starts from where they are then)
-        gait.legs            = 0.f;
-        gait.legsBlend       = 0.f;
+        still                       = t.rot;
+        gait.feet[side].seen        = false; // (legs: shown again, the cycle starts from where they are then)
+        gait.feet[side].groundValid = false; // (gemrev5: updateGait's drop not from a ground found before they hid)
+        gait.legs                   = 0.f;
+        gait.legsBlend              = 0.f;
         return;
     }
 

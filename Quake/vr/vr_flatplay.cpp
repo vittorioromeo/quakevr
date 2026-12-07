@@ -7130,10 +7130,11 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
         }
         else if (feel().vmSlopeAt != feel().lastTime)
         {
-            // (terrainik5) Smooth only sudden single-frame vertical bumps (> 1.5 u); continuous smooth slopes pass
-            // through with zero lag and zero noisy cl.velocity[2] injection.
+            // (terrainik5) Smooth only sudden single-frame vertical bumps (faster than 108 u/s: 1.5 u a frame at 72
+            // fps, as a rate so the same at any frame rate: gemrev5); continuous smooth slopes pass through with zero
+            // lag and zero noisy cl.velocity[2] injection.
             const float dz = view.z - feel().vmSlopePrevZ;
-            if (za::fabs(dz) <= 1.5f)
+            if (za::fabs(dz) <= 108.f * feel().dt)
             {
                 feel().vmSlopeZ += dz;
             }

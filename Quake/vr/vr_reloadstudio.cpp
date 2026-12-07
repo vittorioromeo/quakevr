@@ -14,6 +14,7 @@
 // with another ImGui tool open (it closes when one opens).
 
 #include "vr_reloadstudio.hpp"
+#include "vr_avatar.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 
@@ -2524,5 +2525,8 @@ bool cameraView(float* vieworg, float* viewangles)
 // V_CalcRefdef, after the fly camera (vr_api.h): the Reload Studio's orbit camera over the view.
 extern "C" void VR_ReloadStudioView(float* vieworg, float* viewangles)
 {
-    (void)qvr::reloadstudio::cameraView(vieworg, viewangles);
+    if (qvr::reloadstudio::cameraView(vieworg, viewangles))
+    {
+        qvr::avatar::noteToolCamera(); // (his body seen from outside: with its head)
+    }
 }
