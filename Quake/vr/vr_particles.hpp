@@ -201,6 +201,14 @@ void shellSplash(const glm::vec3& org, const glm::vec3& dir, float strength);
 // number), rising. Nothing with vr_particles 0.
 void swimBubbles(const glm::vec3& org, const glm::vec3& vel, float count);
 
+// Underwater weapon bubble effects (all pop at the water surface; 0 emitted in air or with vr_particles 0):
+// - muzzleBubbles: cluster bursting out of a submerged muzzle at `org` along `dir`.
+// - hitscanBubbleTrail: cavitation bubble stream along any submerged portion of `from` -> `to`.
+// - projectileBubbleTrail: buoyant cavitation wake along any submerged portion of `from` -> `to`.
+int muzzleBubbles(const glm::vec3& org, const glm::vec3& dir, int count, float speed = 90.f, float spread = 0.45f);
+int hitscanBubbleTrail(const glm::vec3& from, const glm::vec3& to, bool multiPellet = false);
+int projectileBubbleTrail(const glm::vec3& from, const glm::vec3& to, float spacing, float scale, float spread);
+
 // A lava nail's streak (vr_emissive.cpp) from `from` to `to`: a hot, short-lived glowing core and a
 // few embers falling off it. Nothing with vr_particles 0.
 // A running chainsaw's exhaust smoke (Preset::ChainsawSmoke): `count` puffs at `org` going out along `dir` (a unit

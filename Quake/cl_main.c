@@ -854,8 +854,13 @@ void CL_RelinkEntities (void)
 			CL_RocketTrail (ent, 6);
 		else
 		{
-			if (CL_SeatEffectFirst (SEATFX_DEBRIS, i, NULL)) // QVR: splitscreen: one seat's trail a frame
-				VR_ExplosionDebrisTrail (i); // QVR: an explosion's chunk: its fire trail from where it was drawn last
+			// QVR BEGIN: splitscreen: one seat's trail a frame; explosion debris and underwater projectile bubble trails
+			if (CL_SeatEffectFirst (SEATFX_DEBRIS, i, NULL))
+			{
+				VR_ExplosionDebrisTrail (i); // an explosion's chunk: its fire trail from where it was drawn last
+				VR_ProjectileWaterTrail (i); // underwater bubble trail for nails, bolts, lasers, plasma
+			}
+			// QVR END
 			CL_ResetTrail (ent);
 		}
 		VR_ProjectileLight (i); // QVR: hell knight flames, scrag spit, vore balls and lasers light up the room

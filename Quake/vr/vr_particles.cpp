@@ -63,6 +63,7 @@
 #include "vr_profile_systems.hpp"
 #include "vr_retro.hpp"
 #include "vr_stereo.hpp"
+#include "vr_trace.hpp"
 #include "vr_water.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -462,6 +463,10 @@ void simulate(float dt)
             {
                 plinks.pushBack({p.org.x, p.org.y, p.floor + 0.5f, p.scale, p.color, p.liquid});
             }
+        }
+        if (p.waterOnly && !worldtrace::isLiquid(worldtrace::liquidContents(p.org, true)))
+        {
+            continue;
         }
         if (p.die < cl.time || p.color.a <= 0.f || p.scale <= 0.f || (p.org.z < p.floor + p.rise && p.vel.z < 0.f))
         {
@@ -2582,11 +2587,68 @@ extern "C" int VR_EntityTrail(int ent, int type)
     if ((type & 127) == 1 && qvr::vr_adgun_bolt_fx.value &&
         adElectricBolt(e.model)) // AD support: its plasma rifles' bolt: electric, not grenade smoke
     {
-        electricTrail({e.trailorg[0], e.trailorg[1], e.trailorg[2]}, {e.origin[0], e.origin[1], e.origin[2]});
+        const glm::vec3 from{e.trailorg[0], e.trailorg[1], e.trailorg[2]};
+        const glm::vec3 to{e.origin[0], e.origin[1], e.origin[2]};
+        electricTrail(from, to);
+        if (qvr::worldtrace::isLiquid(qvr::worldtrace::liquidContents(from, true)) ||
+            qvr::worldtrace::isLiquid(qvr::worldtrace::liquidContents(to, true)))
+        {
+            (void)projectileBubbleTrail(from, to, 5.f, 0.56f, 1.2f);
+        }
         return 1;
     }
     rocketTrail({e.trailorg[0], e.trailorg[1], e.trailorg[2]}, {e.origin[0], e.origin[1], e.origin[2]}, type, size);
     return 1;
+}
+
+extern "C" void VR_ProjectileWaterTrail(int ent)
+{
+    using namespace qvr;
+    using namespace qvr::particles;
+    if (!enabled() || ent <= 0 || ent >= cl.num_entities)
+    {
+        return;
+    }
+    const entity_t& e = cl_entities[ent];
+    if (!e.model)
+    {
+        return;
+    }
+    const modelmeta::ModelMetadata& meta    = modelmeta::get(e.model);
+    float                           spacing = 0.f;
+    float                           scale   = 0.f;
+    float                           spread  = 0.f;
+    if (meta.is(modelmeta::Id::Spike) || meta.is(modelmeta::Id::AdProjNg) || meta.is(modelmeta::Id::AdProjNgRed) ||
+        meta.is(modelmeta::Id::DwHellBullet))
+    {
+        spacing = 6.5f;
+        scale   = 0.48f;
+        spread  = 1.0f;
+    }
+    else if (meta.is(modelmeta::Id::SSpike) || meta.is(modelmeta::Id::Lspike) || meta.is(modelmeta::Id::Lasrspik) ||
+             meta.is(modelmeta::Id::Laser) || meta.is(modelmeta::Id::AdProjSng) || meta.is(modelmeta::Id::AdProjPlasma) ||
+             meta.is(modelmeta::Id::AdProjPgPlasma) || meta.is(modelmeta::Id::VrFlare))
+    {
+        spacing = 5.0f;
+        scale   = 0.56f;
+        spread  = 1.2f;
+    }
+    else
+    {
+        return;
+    }
+    const glm::vec3 from{e.trailorg[0], e.trailorg[1], e.trailorg[2]};
+    const glm::vec3 to{e.origin[0], e.origin[1], e.origin[2]};
+    const float     len = glm::length(to - from);
+    if (len < 0.5f || len > 256.f)
+    {
+        return;
+    }
+    if (worldtrace::isLiquid(worldtrace::liquidContents(from, true)) ||
+        worldtrace::isLiquid(worldtrace::liquidContents(to, true)))
+    {
+        (void)projectileBubbleTrail(from, to, spacing, scale, spread);
+    }
 }
 
 extern "C" int VR_BlobExplosion(const float* org)

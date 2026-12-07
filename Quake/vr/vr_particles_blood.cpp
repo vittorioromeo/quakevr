@@ -18,6 +18,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
+#include "vr_trace.hpp"
 #include "vr_water.hpp"
 #include "vr_particles_internal.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -303,6 +304,10 @@ void sparks(const glm::vec3& org, int count, int lo, int hi, float scale, double
 
 void gunSmoke(const glm::vec3& org, int count)
 {
+    if (worldtrace::isLiquid(worldtrace::liquidContents(org, true)))
+    {
+        return;
+    }
     make(count,
          [&](Particle& p, int)
     {
@@ -635,6 +640,7 @@ void swimBubbles(const glm::vec3& org, const glm::vec3& vel, float count)
         p.acc            = gravity(-0.06f) + inBox(6.f);
         p.org            = org + inBox(1.5f);
         p.vel = vel * vrand::range(rng, 0.85f, 1.05f) + inBox(4.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 3.f, 8.f)};
+        p.waterOnly = true;
     });
 }
 
