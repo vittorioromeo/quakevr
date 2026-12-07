@@ -60,6 +60,11 @@ bool qvr::ad::precisePellet(const edict_s* ent)
     return ent && !ZA_STRCMP(PR_GetString(ent->v.classname), "proj_bullet");
 }
 
+bool qvr::ad::sitsInTheMap(const edict_s* ent)
+{
+    return ent && !ZA_STRCMP(PR_GetString(ent->v.model), "progs/mon_ogrefish.mdl");
+}
+
 namespace
 {
 
