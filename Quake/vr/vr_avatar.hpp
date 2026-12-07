@@ -75,8 +75,8 @@ struct SlideOff
 // Any of the slide in the body's pose now (sliding, or easing out of it).
 [[nodiscard]] bool slideIn();
 
-// (terrainik3) Total clamped vertical torso offset (world units) from terrainDrop + landDip + stairSmooth on the last
-// local solveTorso(), so unified 1P mode (vr_body_ik_fp_special 0) places the 1P camera at the avatar's actual eye height.
+// (terrainik4) Frame-locked clamped vertical torso offset (world units) from terrainDrop + landDip + stairSmooth,
+// shared identically by solveTorso, restShoulders, and the flatscreen 1P camera so camera, head, and viewmodel stay locked.
 [[nodiscard]] float terrainDropZ();
 
 // The crouched pose's share (vr_body_crouch_*; archive/ROUND21.md, "Crouched pose"): vr_body_crouch_pose_strength times
