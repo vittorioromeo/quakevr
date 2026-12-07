@@ -80,7 +80,8 @@ struct qgv_items
 	int _2807[309];
 	float cvarh_vr_pickup_prop_models; // 3116
 	float cvarh_vr_pickup_scale; // 3117
-	int _3118[648];
+	int _3118[647];
+	float vr_weapondrop_particles_on; // 3765
 	float vr_forcegrabbable_return; // 3766
 	int _3767[99];
 	float vr_spawn_live; // 3866

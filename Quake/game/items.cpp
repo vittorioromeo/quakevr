@@ -19,6 +19,7 @@
 #include "gview/items.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_propthink.hpp"
 
 namespace
 {
@@ -2900,6 +2901,37 @@ void forcegrabbable_item_reposition (Ent self, float xTime)
 	}
 }
 
+// (aditemthink) True when forcegrabbable_item_think would change nothing but its .nextthink: each of its branches'
+// conditions false (the propthink's in qvr::propthink::idle; ROUND27 "aditemthink" has the table). Exact, not a
+// guess from the hands' distance: a box at rest out of water with nothing due is idle, anything else thinks.
+static bool forcegrabbable_item_idle (Ent self)
+{
+	QCPP_VM ();
+	// forcegrabbable_item_reposition: off (single player), or where it was placed (within 1 unit across) and past
+	// .nextthink2 (no return timer started, none due)
+	if (G->vr_forcegrabbable_return > 0.0f)
+	{
+		glm::vec3 o0 = self->origin;
+		o0.z = 0.0f;
+		glm::vec3 o1 = self->oldorigin;
+		o1.z = 0.0f;
+		if (qbi::vlen (o1 - o0) > 1.0f || G->time < self->nextthink2)
+			return false;
+	}
+	// a pickup object: a floating one turns (its yaw from the clock) every think and a weapon sparkles when due; a rigid
+	// one between sparkles does nothing (the float's stop needs the return above to have moved it)
+	if (self->vr_pickup_obj != 0.0f)
+	{
+		if (self->vr_rigid == 0.0f)
+			return false;
+		if (self->vr_pickup_obj == G->VR_ATT_DAGGER_ && G->time >= self->vr_pickup_sparkle &&
+		    QCPP_SNE (self->model, G->string_null) != 0.0f)
+			return false;
+	}
+	// forcegrabbable_think_impl: propthink with the dust on (the particles as if never refused: thinks more, not less)
+	return qvr::propthink::idle (self.ed (), G->vr_weapondrop_particles_on);
+}
+
 // items.qc:1464
 void forcegrabbable_item_think (Ent self)
 {
@@ -2915,6 +2947,18 @@ void forcegrabbable_item_think (Ent self)
 		// return;
 		return;
 	}
+	// (aditemthink) idle (AD's ~220 boxes at rest in ad_sepulcher): only the next think set, as the full one ends
+	// (sv_perf_off 262144: always in full; vr_itemthink_verify 1: in full and checked to have changed nothing)
+	const bool idle = qvr::propthink::itemGateOn () && forcegrabbable_item_idle (self);
+	if (idle && !qvr::propthink::itemVerifying ())
+	{
+		qvr::propthink::itemSkipped ();
+		self.set (&qfields::nextthink, G->time + 0.0199999996f);
+		return;
+	}
+	qvr::propthink::itemThought ();
+	const qvr::propthink::ItemMark before = idle ? qvr::propthink::itemMark (self.ed (), G->time + 0.0199999996f)
+	                                             : qvr::propthink::ItemMark {};
 	// vector wasAt = self.origin;
 	wasAt = self->origin;
 	// if(vr_forcegrabbable_return > 0) // (vr_cvars.qc, once a frame)
@@ -3002,6 +3046,10 @@ void forcegrabbable_item_think (Ent self)
 	qc::forcegrabbable_think_impl (self);
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
+	if (idle)
+	{
+		qvr::propthink::itemVerified (self.ed (), before);
+	}
 	// }
 }
 

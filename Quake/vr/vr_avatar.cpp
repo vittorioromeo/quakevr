@@ -873,21 +873,19 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         // bodylean (vr_avatar_motion.cpp): the trunk leant into the movement about the neck's top (the head stays at the
         // eyes, the hips and the feet go out) and the hips' stride; none climbing, seated or on a body tracker's trunk.
         leanTrunk(b, top, walkShare * (1.f - detail::climbing.weight) * (1.f - tracked.weight) * (posedSeated() ? 0.f : 1.f));
-        // (terrainik4) Unified torso Z drop using the current frame's b.footFloorZ so discrete stair snaps are
-        // cancelled on frame 0 identically across solveTorso, restShoulders, and the flatscreen 1P camera.
+        // (terrainik6) Apply terrainDrop + landDip (clamped to leg reach). Stair step-up smoothing is already handled
+        // identically by view.c's sv->stepz and vr_hands.cpp's rig().stairSmoothZ (never double-subtracted).
         const float terrainShare = (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
                                    (1.f - detail::climbing.weight) * (posedSeated() ? 0.f : 1.f);
-        const float stairSmooth  = detail::gait.smoothFloorValid && detail::gait.ikGrounded
-                                       ? za::clamp(detail::gait.smoothFloorZ - b.footFloorZ, -24.f, 24.f)
-                                       : 0.f;
-        if (const float rawDrop = (detail::gait.terrainDrop + detail::gait.landDip + stairSmooth) * terrainShare;
-            za::abs(rawDrop) > 1e-3f)
+        const float leg          = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w;
+        const float bodyDrop     = za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * terrainShare,
+                                             -0.55f * leg,
+                                             0.28f * leg);
+        if (za::abs(bodyDrop) > 1e-3f)
         {
-            const float leg     = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w;
-            const float clamped = za::clamp(rawDrop, -0.55f * leg, 0.28f * leg);
-            p.pos.z += clamped;
-            sp.pos.z += clamped;
-            c.pos.z += clamped;
+            p.pos.z += bodyDrop;
+            sp.pos.z += bodyDrop;
+            c.pos.z += bodyDrop;
         }
     }
     else
@@ -2821,21 +2819,15 @@ float crouchPoseShare(const hands::State& s)
 
 float terrainDropZ()
 {
-    if (posedSeated() || !detail::gait.smoothFloorValid)
-    {
-        return 0.f;
-    }
-    const entity_t* pe = cl.viewentity > 0 && cl.viewentity < cl.num_entities ? &cl_entities[cl.viewentity] : nullptr;
-    const float     curFootFloorZ = pe ? pe->origin[2] - 24.f : detail::gait.smoothFloorZ;
-    const float stairSmooth = detail::gait.ikGrounded ? za::clamp(detail::gait.smoothFloorZ - curFootFloorZ, -24.f, 24.f)
-                                                      : 0.f;
-    const float rawDrop = (detail::gait.terrainDrop + detail::gait.landDip + stairSmooth) * detail::gait.terrainShare;
-    if (za::abs(rawDrop) <= 1e-3f)
+    if (posedSeated())
     {
         return 0.f;
     }
     const float leg = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * detail::metresToUnits() * units::bodyScale();
-    return za::clamp(rawDrop, -0.55f * leg, 0.28f * leg);
+    const float bodyDrop = za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * detail::gait.terrainShare,
+                                     -0.55f * leg,
+                                     0.28f * leg);
+    return za::abs(bodyDrop) > 1e-3f ? bodyDrop : 0.f;
 }
 
 bool gaitBob(float& phaseRad, float& amount)

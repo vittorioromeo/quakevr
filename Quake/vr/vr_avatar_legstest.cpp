@@ -1364,6 +1364,9 @@ struct TerrainStageAcc
     float     floatSum{0.f};
     int       floatSamples{0};
     float     neckRatioHi{0.f};
+    float     camZJumpHi{0.f};
+    bool      havePrevCamZ{false};
+    float     prevCamZ{0.f};
     bool      wasPlanted[2]{true, true};
     bool      havePrev[2]{false, false};
     float     prevKnee[2]{0.f, 0.f};
@@ -1481,6 +1484,12 @@ void terrainIkSample(const Body& b, TerrainStageAcc& a, bool recordFloat)
         const float neckLen = glm::distance(b.bones[Head].pos, b.bones[Neck].pos);
         a.neckRatioHi       = za::max(a.neckRatioHi, neckLen / restNeckLen);
     }
+    if (a.havePrevCamZ)
+    {
+        a.camZJumpHi = za::max(a.camZJumpHi, za::abs(r_refdef.vieworg[2] - a.prevCamZ));
+    }
+    a.prevCamZ     = r_refdef.vieworg[2];
+    a.havePrevCamZ = true;
 
     const float     ankleH = bind().pos[FootL].z * b.m2w;
     const glm::vec3 pelv   = b.bones[Pelvis].pos;
@@ -1686,7 +1695,7 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                 const float            fltMean = a.floatSamples ? a.floatSum / a.floatSamples : 0.f;
                 Con_Printf(
                     "terrainik %s: n=%d clGnd=%.0f%% ikGnd=%.0f%% gait=%.0f%% airMax=%.2f land=%d "
-                    "knee=%.1f..%.1f kJump=%.1f hinge=%.2f fltMax=%.2f fltMean=%.2f aStep=%.3f\n",
+                    "knee=%.1f..%.1f kJump=%.1f hinge=%.2f fltMax=%.2f fltMean=%.2f aStep=%.3f camZJump=%.2f\n",
                     names[i],
                     a.n,
                     clPct,
@@ -1700,7 +1709,8 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                     a.hingeLo,
                     a.floatSamples ? a.floatMax : 0.f,
                     fltMean,
-                    a.ankleStepHi);
+                    a.ankleStepHi,
+                    a.camZJumpHi);
             }
             Con_Printf("terrainik jump_detail: airKneeHi=%.1f landKneeJump=%.1f landAnkleStep=%.3f landHinge=%.2f\n",
                        tit.airKneeHi,
@@ -1753,6 +1763,7 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                       a.kneeHi,
                       a.kneeJumpHi,
                       a.hingeLo);
+                check(a.camZJumpHi <= 6.0f, "up_stairs smooth camera Z (camZJump %.2f u; <= 6.0)", a.camZJumpHi);
             }
             // DOWN stairs
             {
@@ -1764,6 +1775,7 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                       a.kneeHi,
                       a.kneeJumpHi,
                       a.hingeLo);
+                check(a.camZJumpHi <= 6.0f, "down_stairs smooth camera Z (camZJump %.2f u; <= 6.0)", a.camZJumpHi);
             }
             // JUMP + LAND with momentum
             {
