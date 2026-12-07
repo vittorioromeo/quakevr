@@ -419,9 +419,16 @@ bool VR_AG_DeathGunBegin (Ent g)
 bool VR_AG_DeathGunFrame (Ent g, Ent p)
 {
 	QCPP_VM ();
-	if (E (g)->vr_ag_dg_until <= 0.0f || E (g)->vr_ag_prop != p || E (g)->health > 0.0f)
+	if (E (g)->vr_ag_dg_until <= 0.0f || E (g)->vr_ag_prop != p)
 	{
 		return false;
+	}
+	if (E (g)->health > 0.0f)
+	{
+		// infectdog: its body rose again as it died (an infected one's turn: MG3_Infected_DropWeapon's VR_AG_Dying
+		// began the hold): no dying hand to hold it, dropped now (it was removed with nothing dropped)
+		Release (g, p, "its body rose again", glm::vec3 (0.0f));
+		return true;
 	}
 	const float since = G->time - E (g)->vr_ag_dg_since;
 	const bool rag = bi::isragdoll (g) != 0.0f;

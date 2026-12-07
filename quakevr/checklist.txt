@@ -11,6 +11,7 @@
 
 [New: not yet sorted]
 Flat-screen: join a hosted coop game from a second window and walk that player up to a wall button (vrtesthall's START CALIBRATION): his hand eases toward the button and presses it as yours does, and the host's window shows the same reach on him {tags:flatscreen,multiplayer} {test:mp_coop_bot}
+Flat-screen or VR: kill an armed grunt infected with a dog (toolgun, Armed Humanoid page, Infected With: dog): the dog comes out alive, solid and killable, never a ragdoll, and the grunt's gun falls to the floor instead of vanishing {tags:vr,flatscreen,enemies} {test:vr_agrunt_test 283}
 
 # Session: Flat-screen
 Quest: in a fight with monsters spawning mid-fight (fight48), no 4-8 ms hitch when they spawn; Debug > Threads > Sound Mix Stats shows no precache joins {tags:quest,vr,enemies} {test:fight48}

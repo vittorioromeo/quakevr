@@ -1968,6 +1968,9 @@ void Killed (Ent targ, Ent attacker)
 		// return;
 		return;
 	}
+	// infectdog: whatever dies its own death here is no longer infected: its body never turns later (a corpse's blow:
+	// Killed again, the dog risen with the corpse's death, its ragdoll and no damage taken; mpgame's case)
+	game::self ().set (&qfields::vr_mg3_infected, 0.0f);
 	// if((self.flags & FL_MONSTER) && !self.vr_dummy_dead && (!MGH_Active() || self.classname != "monster_zombie"))
 	t0 = QI ((float)((int)E (G->self)->flags & (int)G->FL_MONSTER_));
 	t1 = QF (t0) != 0.0f;
