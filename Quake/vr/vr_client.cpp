@@ -61,6 +61,7 @@
 #include "vr_gunfx.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_flatplay.hpp"
+#include "vr_flatpress.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flatxhair.hpp"
@@ -707,6 +708,8 @@ void poseMove(VrMove& move)
     // attack: no shot, blow, grab, holster or throw while the hands pose.
     poseMove(move);
     flatxhair::noteMove(move); // (flatscreen play's crosshair traces each shot's line as sent: vr_flatxhair.cpp)
+    move.pressButton = flatpress::reachedButton(); // (flatpressmp) the reach's truth -- the button this hand reaches
+    move.pressHand = flatpress::reachedHand(); // for, 0 none: the server's body-touch claims on it (VR_FlatPressClaims)
 
     return move;
 }
@@ -1541,6 +1544,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_MOVEACK:
             netmove::parseAck();
             break; // the newest of our moves the server read (vr_netmove.cpp)
+        case QVR_SVC_FLATPRESS:
+            flatpress::parseReach();
+            break; // (flatpressmp) the button the server's detection has our hand reaching for (vr_flatpress.cpp)
         case QVR_SVC_PREDICT:
             predict::parseState();
             break; // our state after the newest of our moves the server ran (vr_predict.cpp)

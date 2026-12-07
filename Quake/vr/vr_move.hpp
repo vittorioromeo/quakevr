@@ -242,6 +242,11 @@ struct VrMove
     VrDrawnHolsters holsters; // (multiplayer, with `drawn`: B6b)
     VrDrawnLamp     lamp;     // (multiplayer, with `drawn`: his torch as drawn, wpnsync)
     VrDrawnGear     gear;     // (multiplayer, with `drawn`: his worn gear as drawn, syncfix)
+    // Flatscreen play: the button this client's hand is reaching for right now (flathandpress; vr_flatpress.cpp): its
+    // edict (0: none) and the reaching hand (0 off, 1 main, -1 none). The server takes this as the truth for the body's
+    // touch claims on the button (VR_FlatPressClaims), so the hand's own touch presses it and the body does not.
+    int pressButton{0};
+    int pressHand{-1};
 };
 
 void writeVrMove(sizebuf_t* buf, const VrMove& move);
