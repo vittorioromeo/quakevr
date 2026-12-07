@@ -47,6 +47,7 @@
 
 #include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/Memcmp.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -150,6 +151,50 @@ struct RigidShapeCache
 };
 mem::Cache<RigidShapeCache> shapes{"rigid drawn boxes", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 
+// Everything makeLocalBox (and the drawn transform, held::drawnCentre's) reads but the pose: the shape's key.
+[[nodiscard]] ShapeKey shapeKeyOf(edict_t* ent)
+{
+    const auto&     f     = fields();
+    const glm::vec3 scale = fieldVec(ent, f.model_scale), origin = fieldVec(ent, f.model_scale_origin),
+                    offset = fieldVec(ent, f.model_offset);
+    const ShapeKey
+        key{modelOf(ent),
+            props::settingsGeneration(),
+            weapons::settingsGeneration(),
+            bool((cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR))),
+            {ent->v.mins[0],
+             ent->v.mins[1],
+             ent->v.mins[2],
+             ent->v.maxs[0],
+             ent->v.maxs[1],
+             ent->v.maxs[2],
+             scale.x,
+             scale.y,
+             scale.z,
+             origin.x,
+             origin.y,
+             origin.z,
+             offset.x,
+             offset.y,
+             offset.z,
+             ent->v.solid,
+             fieldFloatOr(ent, f.vr_rigid, 0.f),
+             vr_world_scale.value,
+             vr_gunmodelscale.value,
+             vr_gunmodely.value,
+             vr_leg_holster_model_scale.value,
+             vr_leg_holster_model_x_offset.value,
+             vr_leg_holster_model_y_offset.value,
+             vr_leg_holster_model_z_offset.value}};
+    return key;
+}
+
+[[nodiscard]] bool sameShapeKey(const ShapeKey& a, const ShapeKey& b)
+{
+    return a.model == b.model && a.props == b.props && a.weapons == b.weapons && a.quakevr == b.quakevr &&
+           ZA_MEMCMP(a.values, b.values, sizeof(a.values)) == 0;
+}
+
 [[nodiscard]] ShapeMemo& shapeOf(edict_t* ent)
 {
     const int num = NUM_FOR_EDICT(ent);
@@ -157,41 +202,9 @@ mem::Cache<RigidShapeCache> shapes{"rigid drawn boxes", mem::MapChange | mem::Ga
     {
         shapes.entities.resize(static_cast<za::SizeT>(num) + 64);
     }
-    const auto&     f     = fields();
-    const glm::vec3 scale = fieldVec(ent, f.model_scale), origin = fieldVec(ent, f.model_scale_origin),
-                    offset = fieldVec(ent, f.model_offset);
-    const ShapeKey
-               key{modelOf(ent),
-                   props::settingsGeneration(),
-                   weapons::settingsGeneration(),
-                   bool((cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR))),
-                   {ent->v.mins[0],
-                    ent->v.mins[1],
-                    ent->v.mins[2],
-                    ent->v.maxs[0],
-                    ent->v.maxs[1],
-                    ent->v.maxs[2],
-                    scale.x,
-                    scale.y,
-                    scale.z,
-                    origin.x,
-                    origin.y,
-                    origin.z,
-                    offset.x,
-                    offset.y,
-                    offset.z,
-                    ent->v.solid,
-                    fieldFloatOr(ent, f.vr_rigid, 0.f),
-                    vr_world_scale.value,
-                    vr_gunmodelscale.value,
-                    vr_gunmodely.value,
-                    vr_leg_holster_model_scale.value,
-                    vr_leg_holster_model_x_offset.value,
-                    vr_leg_holster_model_y_offset.value,
-                    vr_leg_holster_model_z_offset.value}};
-    ShapeMemo& memo = shapes.entities[num];
-    if (!memo.valid || memo.key.model != key.model || memo.key.props != key.props || memo.key.weapons != key.weapons ||
-        memo.key.quakevr != key.quakevr || ZA_MEMCMP(memo.key.values, key.values, sizeof(key.values)) != 0)
+    const ShapeKey key  = shapeKeyOf(ent);
+    ShapeMemo&     memo = shapes.entities[num];
+    if (!memo.valid || !sameShapeKey(memo.key, key))
     {
         const bool changedModel = !memo.valid || memo.key.model != key.model;
         makeLocalBox(ent, memo.lo, memo.hi);
@@ -243,19 +256,6 @@ void localBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
 // ceiling can bury. A rigid body whose centre is inside a wall falls through Box3D's world mesh
 // the same way (the mesh has no inside). So the last place each item or rigid body was free is
 // kept, and one found buried goes back there, still.
-struct FreePlace
-{
-    glm::vec3 origin{0.f};
-    bool      valid       = false;
-    double    lastPutBack = -1.0; // (the server's time)
-    int       putBacks    = 0;    // put back each within putBackStreakTime of the last
-};
-za::Vector<FreePlace> freePlaces; // by entity number, for this server
-
-// Put back this many times in a row, each within this long of the last: it is not buried but held there (Box3D pushing
-// it out of what it rests against as it is put back), and it is left to Box3D.
-constexpr int    putBackStreak     = 8;
-constexpr double putBackStreakTime = 0.25;
 
 // How deep it is in the level: Free, Partly (a rigid body with one of its two middles in a wall: neither a place to go
 // back to nor one to leave), or Buried.
@@ -265,6 +265,35 @@ enum class Depth
     Partly,
     Buried,
 };
+
+// A rigid body's last buried() answer and everything it was worked out from (svtickopt2): the shape's key (localBox's
+// and the drawn transform's inputs), its origin, angles and frame (the drawn pose) bit for bit, and the world (its
+// contents: SV_PointContents reads the world's hull only). The same inputs give the same answer, so a body lying
+// still (AD's sepulcher: ~500 a tick, not on the ground, so not skipped by keepInWorld's resting test) is not asked
+// again. vr_prop_query_verify 1 asks anyway and compares; sv_perf_off 131072: always asked, as before.
+struct BuriedMemo
+{
+    ShapeKey        shape;
+    float           origin[3]{}, angles[3]{}, frame = 0.f;
+    const qmodel_t* world = nullptr;
+    Depth           depth = Depth::Free;
+    bool            valid = false;
+};
+
+struct FreePlace
+{
+    glm::vec3  origin{0.f};
+    bool       valid       = false;
+    double     lastPutBack = -1.0; // (the server's time)
+    int        putBacks    = 0;    // put back each within putBackStreakTime of the last
+    BuriedMemo memo;               // (rigid bodies)
+};
+za::Vector<FreePlace> freePlaces; // by entity number, for this server
+
+// Put back this many times in a row, each within this long of the last: it is not buried but held there (Box3D pushing
+// it out of what it rests against as it is put back), and it is left to Box3D.
+constexpr int    putBackStreak     = 8;
+constexpr double putBackStreakTime = 0.25;
 
 [[nodiscard]] Depth buried(edict_t* ent, bool rigid)
 {
@@ -296,6 +325,35 @@ enum class Depth
     return box && shape ? Depth::Buried : box || shape ? Depth::Partly : Depth::Free;
 }
 
+// buried(ent, true) through the place's memo (BuriedMemo).
+[[nodiscard]] Depth buriedRigid(edict_t* ent, BuriedMemo& memo)
+{
+    if (static_cast<int>(sv_perf_off.value) & 131072)
+    {
+        memo.valid = false;
+        return buried(ent, true);
+    }
+    const ShapeKey shape = shapeKeyOf(ent);
+    if (memo.valid && memo.world == sv.worldmodel && memo.frame == ent->v.frame &&
+        ZA_MEMCMP(memo.origin, ent->v.origin, sizeof(memo.origin)) == 0 &&
+        ZA_MEMCMP(memo.angles, ent->v.angles, sizeof(memo.angles)) == 0 && sameShapeKey(memo.shape, shape))
+    {
+        if (vr_prop_query_verify.value && buried(ent, true) != memo.depth)
+        {
+            Sys_Error("rigid buried cache changed entity %d", NUM_FOR_EDICT(ent));
+        }
+        return memo.depth;
+    }
+    memo.shape = shape;
+    memo.world = sv.worldmodel;
+    memo.frame = ent->v.frame;
+    ZA_MEMCPY(memo.origin, ent->v.origin, sizeof(memo.origin));
+    ZA_MEMCPY(memo.angles, ent->v.angles, sizeof(memo.angles));
+    memo.depth = buried(ent, true);
+    memo.valid = true;
+    return memo.depth;
+}
+
 void keepInWorld(edict_t* ent, bool rigid)
 {
     const bool item = (static_cast<int>(ent->v.flags) & (FL_ITEM | physics::FL_FORCEGRABBABLE)) != 0;
@@ -317,7 +375,7 @@ void keepInWorld(edict_t* ent, bool rigid)
     {
         return;
     }
-    const Depth depth = buried(ent, rigid);
+    const Depth depth = rigid ? buriedRigid(ent, place.memo) : buried(ent, false);
     if (depth == Depth::Free)
     {
         place.origin = geom::vec(ent->v.origin);

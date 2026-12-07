@@ -1136,6 +1136,14 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_findradius_stats: QuakeC's findradius since the last time: calls a frame, how many went through "
                   "the area grid, its time a frame and a call, and with Check findradius on, the searches compared "
                   "with the walk and how many differed (0 expected)."),
+        command("Server Tick Profile: Start", "vr_svtickprof start")
+            .help("vr_svtickprof start: from now, where the server tick's time goes: each engine part, trace, link, "
+                  "builtin and game function, its calls, own and inclusive time a tick."),
+        command("Server Tick Profile: Print", "vr_svtickprof print")
+            .help("vr_svtickprof print: the server tick's costliest parts since Start, by own time a tick (in the "
+                  "console)."),
+        command("Server Tick Profile: Stop", "vr_svtickprof stop")
+            .help("vr_svtickprof stop: stops counting (Print still shows the window)."),
         row(opt::sv_fastpushmove),
         command("Pusher Search Stats", "sv_pushgrid_stats reset")
             .help("sv_pushgrid_stats: the pushers' grid since the last time: ticks it was built in, the pushes it "

@@ -47,6 +47,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_phys.h"
+#include "vr/vr_svtickprof.h" // QVR: the server tick's profiler (vr_svtickprof)
 #include "cvar_type.h"
 // QVR END
 
@@ -1494,7 +1495,10 @@ void SV_Physics (void)
 	edict_t	*ent;
 	double	vrworld; // QVR: VR_PhysicsEntityBegin's
 	qboolean awakeonly; // QVR: past the clients, the awake edicts only (questopt5-4)
+	const int svprof = vr_svprof_on; // QVR: the tick profiler's part (vr_svtickprof)
 
+	if (svprof)
+		VR_SvProfPush (SVP_PHYSICS); // QVR
 // let the progs know that a new frame has started
 	pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
 	pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
@@ -1563,27 +1567,27 @@ void SV_Physics (void)
 			continue; // QVR: Debug > Cheats and Recording's Freeze Monsters (vr_freeze_monsters)
 
 		// QVR: each edict's part in a zone of its own (profiling builds only: SV_PHYS_ZONE), by its movetype
-		SV_PHYS_ZONE ("SV edict VR begin", vrworld = VR_PhysicsEntityBegin (ent, i)); // QVR: slow motion's Sandevistan: the player and its missiles in its own time
+		SV_PHYS_ZONE ("SV edict VR begin", SVPROF (SVP_PHYS_VR, vrworld = VR_PhysicsEntityBegin (ent, i))); // QVR: slow motion's Sandevistan: the player and its missiles in its own time
 		if (i > 0 && i <= svs.maxclients)
-			SV_ZONE ("SV edict client", SV_Physics_Client (ent, i)); // (always: one per player)
+			SV_ZONE ("SV edict client", SVPROF (SVP_CLIENT, SV_Physics_Client (ent, i))); // (always: one per player)
 		else if (ent->v.movetype == MOVETYPE_PUSH)
-			SV_PHYS_ZONE ("SV edict push", SV_Physics_Pusher (ent));
+			SV_PHYS_ZONE ("SV edict push", SVPROF (SVP_PHYS_PUSH, SV_Physics_Pusher (ent)));
 		else if (ent->v.movetype == MOVETYPE_NONE)
-			SV_PHYS_ZONE ("SV edict none", SV_Physics_None (ent));
+			SV_PHYS_ZONE ("SV edict none", SVPROF (SVP_PHYS_OTHER, SV_Physics_None (ent)));
 		else if (ent->v.movetype == MOVETYPE_NOCLIP)
-			SV_PHYS_ZONE ("SV edict noclip", SV_Physics_Noclip (ent));
+			SV_PHYS_ZONE ("SV edict noclip", SVPROF (SVP_PHYS_OTHER, SV_Physics_Noclip (ent)));
 		else if (ent->v.movetype == MOVETYPE_STEP)
-			SV_PHYS_ZONE ("SV edict step", SV_Physics_Step (ent));
+			SV_PHYS_ZONE ("SV edict step", SVPROF (SVP_PHYS_STEP, SV_Physics_Step (ent)));
 		else if (ent->v.movetype == MOVETYPE_TOSS
 		|| ent->v.movetype == MOVETYPE_GIB
 		|| ent->v.movetype == MOVETYPE_BOUNCE
 		|| ent->v.movetype == MOVETYPE_FLY
 		|| ent->v.movetype == MOVETYPE_FLYMISSILE)
-			SV_PHYS_ZONE ("SV edict toss", SV_Physics_Toss (ent));
+			SV_PHYS_ZONE ("SV edict toss", SVPROF (SVP_PHYS_TOSS, SV_Physics_Toss (ent)));
 		else
 			Sys_Error ("SV_Physics: bad movetype %i", (int)ent->v.movetype);
 		if (vrworld > 0.0)
-			SV_PHYS_ZONE ("SV edict VR end", VR_PhysicsEntityEnd (ent, i, vrworld)); // QVR
+			SV_PHYS_ZONE ("SV edict VR end", SVPROF (SVP_PHYS_VR, VR_PhysicsEntityEnd (ent, i, vrworld))); // QVR
 		// QVR END
 
 	//johnfitz -- PROTOCOL_FITZQUAKE
@@ -1603,12 +1607,12 @@ void SV_Physics (void)
 	// QVR BEGIN: the edicts' loop's zone closed; the frame's VR work (monster health, footsteps, rigid bodies)
 	} // ("SV edicts")
 
-	VR_MonsterHealth_Frame (); // QVR: Combat > Monster Health's cut on the monsters seen for the first time
+	SVPROF (SVP_MONHEALTH, VR_MonsterHealth_Frame ()); // QVR: Combat > Monster Health's cut on the monsters seen for the first time
 	if (!sv_freezenonclients.value)
-		VR_Footsteps_Frame (); // QVR: the enemies' footsteps
+		SVPROF (SVP_FOOTSTEPS, VR_Footsteps_Frame ()); // QVR: the enemies' footsteps
 
 	if (!sv_freezenonclients.value)
-		SV_ZONE ("SV physics frame end", VR_PhysicsFrameEnd ()); // QVR: the rigid bodies' world steps (Box3D)
+		SV_ZONE ("SV physics frame end", SVPROF (SVP_PHYSFRAMEEND, VR_PhysicsFrameEnd ())); // QVR: the rigid bodies' world steps (Box3D)
 	// QVR END
 
 	if (pr_global_struct->force_retouch)
@@ -1618,4 +1622,6 @@ void SV_Physics (void)
 
 	if (!sv_freezenonclients.value)
 	  qcvm->time += host_frametime;
+	if (svprof)
+		VR_SvProfPop (); // QVR
 }

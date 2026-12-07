@@ -39,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_model.h"
 #include "world.h"
 #include "vr/vr_profile.h"
+#include "vr/vr_svtickprof.h" // QVR: the server tick's profiler (vr_svtickprof)
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "vr/vr_api_core.h"
@@ -93,7 +94,8 @@ typedef struct
 // model (VR_EdictIndex_NextModel). questopt5-5: 256 MOVETYPE_NONE thinkers sleep until their think can fall due
 // (VR_EdictIndex_PhysicsWake). questopt5-6: 512 navigation keeps no mover polygons (vr_nav.cpp), 1024 agpose's keys by a
 // walk (vr_agpose.cpp). questopt5-7: 2048 agpose compares vr_agrunt_poses / vr_agrunt_ik_stretch at every lookup (no
-// change counter). The renderer's own: r_perf_off (gl_rmain.c).
+// change counter). svtickopt: 65536 a fire test walks every map flame through the arrays' getters (vr_walltorch.cpp
+// VR_WallTorch_FireAt). The renderer's own: r_perf_off (gl_rmain.c).
 cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
 // QVR END
 
@@ -568,7 +570,16 @@ SV_LinkEdict
 
 ===============
 */
+// QVR BEGIN: the tick profiler's part (vr_svtickprof)
+static void SV_LinkEdictRun (edict_t *ent, qboolean touch_triggers);
+
 void SV_LinkEdict (edict_t *ent, qboolean touch_triggers)
+{
+	SVPROF (SVP_LINK, SV_LinkEdictRun (ent, touch_triggers));
+}
+
+static void SV_LinkEdictRun (edict_t *ent, qboolean touch_triggers) // QVR: was SV_LinkEdict
+// QVR END
 {
 	areanode_t	*node;
 
@@ -649,7 +660,7 @@ void SV_LinkEdict (edict_t *ent, qboolean touch_triggers)
 
 // if touch_triggers, touch all entities at this node and decend for more
 	if (touch_triggers)
-		SV_TouchLinks ( ent );
+		SVPROF (SVP_TOUCHLINKS, SV_TouchLinks ( ent )); // QVR: the tick profiler's part
 }
 
 
@@ -1241,14 +1252,20 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict)
 {
 	trace_t trace;
+	const int svprof = vr_svprof_on; // QVR: the tick profiler's part (vr_svtickprof)
 	++vr_profcounts.traces; // QVR: profile (the rest in SV_MoveRun)
-	if (VR_PortalBodyMove (passedict, start, mins, maxs, end, type, &trace))
-		return trace;
-	if (!vr_profile_fine)
-		return SV_MoveRun (start, mins, maxs, end, type, passedict, NULL, NULL);
-	VR_ProfileBegin ("trace");
-	trace = SV_MoveRun (start, mins, maxs, end, type, passedict, NULL, NULL);
-	VR_ProfileEnd ();
+	if (svprof)
+		VR_SvProfPush (SVP_TRACE);
+	if (!VR_PortalBodyMove (passedict, start, mins, maxs, end, type, &trace))
+	{
+		if (vr_profile_fine)
+			VR_ProfileBegin ("trace");
+		trace = SV_MoveRun (start, mins, maxs, end, type, passedict, NULL, NULL);
+		if (vr_profile_fine)
+			VR_ProfileEnd ();
+	}
+	if (svprof)
+		VR_SvProfPop ();
 	return trace;
 }
 

@@ -46,6 +46,7 @@
 #include "vr_bench.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_findradius.hpp"
+#include "vr_svtickprof.h"
 #include "vr_hitmodel.hpp"
 #include "vr_box3d.hpp"
 #include "vr_hull.hpp"
@@ -2656,6 +2657,7 @@ extern "C" void VR_Init()
     spacewarp::registerCommands(); // vr_spacewarp_check (vr_spacewarp.cpp)
     edictindex::registerCommands();
     findradius::registerCommands(); // vr_findradius_stats (vr_findradius.cpp)
+    VR_SvProfRegister();            // vr_svtickprof (vr_svtickprof.cpp)
     weapons::registerCvars();
     props::registerCvars();
     monsterdata::registerCvars(); // the monsters' per-class values, quakevr/data/monsters.txt; vr_monster_dump
