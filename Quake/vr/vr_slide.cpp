@@ -976,8 +976,8 @@ namespace
 {
     if (sv.active && svs.maxclients >= 1)
     {
-        on       = server.slide[1].on;
-        airborne = server.slide[1].airborne;
+        on       = state(cl.viewentity).on; // (mpsync: this seat's player, not client 1's: a splitscreen seat's own)
+        airborne = state(cl.viewentity).airborne;
         return true;
     }
     return predict::ownSlide(on, airborne);

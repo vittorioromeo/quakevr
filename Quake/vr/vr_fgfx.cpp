@@ -25,6 +25,8 @@
 #include "vr_hotblade.hpp"
 #include "vr_meleehud.hpp"
 #include "vr_menu.hpp"
+#include "vr_mpavatar.hpp"
+#include "vr_playercolour.hpp"
 #include "vr_particles.hpp"
 #include "vr_protocol.hpp"
 #include "vr_weapons.hpp"
@@ -66,6 +68,9 @@ double                                   lastTime = -1.0;
 // Flatscreen play (vr_flatplay.cpp) has no UI pass to draw the eyes' glow lines in: its beams go into the scene's
 // translucent pass instead (lines::sceneGlow), the same beams, tendril and trail as in the headset.
 bool flatPass = false;
+
+// (mpsync) Another player's beams are drawn in his colour (playercolour::slotColour), not this client's: tint's while set.
+const playercolour::Colour* tintOf = nullptr; // seat-shared: set and cleared within one queueOthers call
 
 void beam(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& ca, const glm::vec4& cb)
 {
@@ -114,7 +119,8 @@ void beamPoint(const glm::vec3& p, float size, const glm::vec4& c)
 // not, glows about as much.
 [[nodiscard]] glm::vec3 tint(float saturation, float value)
 {
-    const glm::vec3 c    = hue::color(vr_forcegrab_hue, vr_forcegrab_saturation, saturation, value);
+    const glm::vec3 c    = tintOf ? hue::shade(tintOf->hue, saturation, value, tintOf->saturation, tintOf->lightness)
+                                  : hue::color(vr_forcegrab_hue, vr_forcegrab_saturation, saturation, value);
     const glm::vec3 blue = hsv(215.f, saturation, value);
     const glm::vec3 luma{0.2126f, 0.7152f, 0.0722f};
     const float     l    = glm::dot(c, luma);
@@ -200,7 +206,63 @@ void previewInMenu(const hands::State& s)
     tendril(palm, palm + fwd * 28.f, pulse, 4242);
 }
 
+// mpsync (his item 1: the force grab's effect was only its own player's): every other player's force grab as his avatar
+// has it (mpavatar::Avatar::forceGrab, the server's, as your STAT_QVR_FG*), from his copy's hand as drawn to its target,
+// the beam or tendril yours are, in his colour. Flat-screen players' aims draw none (as yours: the outline alone).
+void queueOthers()
+{
+    if (cl.maxclients <= 1)
+    {
+        return;
+    }
+    for (int ent = 1; ent <= za::min(cl.maxclients, MAX_SCOREBOARD); ent++)
+    {
+        const mpavatar::Avatar* a = ent == cl.viewentity ? nullptr : mpavatar::of(ent);
+        glm::vec3               body{0.f}, hand[2]{};
+        int                     frame = 0;
+        if (!a || !a->valid || (!a->forceGrab[0] && !a->forceGrab[1]) || !mpavatar::drawnPlaces(ent, body, hand, frame))
+        {
+            continue;
+        }
+        playercolour::Colour colour;
+        const bool           coloured = playercolour::slotColour(ent - 1, colour);
+        tintOf                        = coloured ? &colour : nullptr;
+        for (int h = 0; h < 2; h++)
+        {
+            const Target t{a->forceGrab[h] >> 2, a->forceGrab[h] & 3};
+            if (t.state == None || !valid(t.ent))
+            {
+                continue;
+            }
+            const glm::vec3 to = centre(t.ent);
+            if (t.state == Aimed)
+            {
+                if (!a->flat)
+                {
+                    const glm::vec4 beam = tint(0.7f, 1.f, 1.f);
+                    fgfx::beam(hand[h], to, 0.3f, beam * 0.18f, beam * 0.03f);
+                }
+                continue;
+            }
+            const float pulse = 0.85f + 0.15f * static_cast<float>(za::sin(realtime * 17.0));
+            tendril(hand[h], to, (t.state == Flying ? 1.f : 0.75f) * pulse, t.ent + h * 1000 + ent * 7919);
+        }
+        tintOf = nullptr;
+    }
+}
+
 } // namespace
+
+int othersShown()
+{
+    int n = 0;
+    for (int ent = 1; ent <= za::min(cl.maxclients, MAX_SCOREBOARD); ent++)
+    {
+        const mpavatar::Avatar* a = ent == cl.viewentity ? nullptr : mpavatar::of(ent);
+        n += a && a->valid && (a->forceGrab[0] || a->forceGrab[1]) ? 1 : 0;
+    }
+    return n;
+}
 
 void queue(const hands::State& s, bool flat)
 {
@@ -255,6 +317,10 @@ void queue(const hands::State& s, bool flat)
         }
     }
 
+    if (vr_forcegrab_fx.value)
+    {
+        queueOthers(); // (mpsync: the other players' beams)
+    }
     // The beams, from the palm.
     if (!s.valid || !vr_forcegrab_fx.value)
     {

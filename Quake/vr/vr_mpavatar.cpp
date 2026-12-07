@@ -71,6 +71,7 @@
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_v.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "cvars/vr_cvars_mp.hpp"
 #include "cvars/vr_cvars_net.hpp"
@@ -90,6 +91,7 @@
 #include "vr_seated.hpp"
 #include "vr_server.hpp"
 #include "vr_slide.hpp"
+#include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_geom_closest.hpp"
@@ -113,9 +115,12 @@ namespace
 // The calibration's holster fields (holstersync; calFields): "hk", then the places (3 a holster, body::Holster's
 // order), then the plates of the four on the body (7 each: LeftHip on).
 constexpr int calHolsterKnown = 37, calHolsterAt = 38, calHolsterPlate = calHolsterAt + 3 * body::HolsterCount;
-constexpr int holsterCalCount = numCalFields - calHolsterAt;
 constexpr int holsterPlates   = body::HolsterCount - body::LeftHip;
-static_assert(calHolsterPlate + 7 * holsterPlates == numCalFields);
+constexpr int calHolsterEnd   = calHolsterPlate + 7 * holsterPlates;
+constexpr int holsterCalCount = calHolsterEnd - calHolsterAt;
+// (mpsync) After the holsters: his voice (vr_voice: 0 masculine, 1 feminine), the others' sounds of him in it.
+constexpr int calVoice = calHolsterEnd;
+static_assert(calVoice + 1 == numCalFields);
 void                     fillOwnHolsters(Calibration& c);
 [[nodiscard]] const int* holsterFieldsOf(int e, bool bot);
 void                     holstersFromCal(const int* v, body::StandingHolsters& out);
@@ -1839,8 +1844,11 @@ const CalField calFields[numCalFields] = {
     QVR_CAL_PLATE(5),
 #undef QVR_CAL_AT
 #undef QVR_CAL_PLATE
+    // (mpsync, his item 11: a voice change was only this client's, and played every player's pain with it) His voice.
+    {"voice", &vr_voice, 1.f, 0, 1},
 };
-constexpr int calCommandVersion = 5; // "vr_avatarcal <version> <the fields>": another version's is ignored (5: holstersync)
+// "vr_avatarcal <version> <the fields>": another version's is ignored (5: holstersync; 6: mpsync's voice)
+constexpr int calCommandVersion = 6;
 
 // The shipped settings' holsters as fillOwnHolsters gives them (a bot's, and anyone's who sent none: never the viewer's
 // own). vr_mp_holster_defaults compares yours with them (0 differ at the defaults) and prints them anew (its 1).
@@ -2362,6 +2370,19 @@ const Calibration* calibrationOf(int ent)
     return ent > 0 && ent <= MAX_SCOREBOARD && cal.has[ent] ? &cal.of[ent] : nullptr;
 }
 
+int voiceOf(int ent)
+{
+    if (ent <= 0 || ent > MAX_SCOREBOARD)
+    {
+        return -1;
+    }
+    if (ent == cl.viewentity || cl.maxclients <= 1)
+    {
+        return vr_voice.value >= 0.5f ? 1 : 0; // (yours, as set now; single player: the only player)
+    }
+    return cal.has[ent] ? cal.of[ent].v[calVoice] : -1;
+}
+
 bool serverWorldScale(int slot, float& scale)
 {
     constexpr int scaleField = 3; // (calFields' "scale": thousandths)
@@ -2661,6 +2682,11 @@ void parse()
     }
     a.lamp = readDrawnLamp(glm::vec3{0.f});                                           // (from his entity's origin)
     a.gear = readDrawnGear(glm::vec3{0.f}, a.body.valid ? a.body.yaw : 0.f, a.hands); // (from his entity's origin: syncfix)
+    if (gear & avatarGearForceGrab) // (mpsync: his force grab, drawn from his copy's hands: fgfx::queueOthers)
+    {
+        a.forceGrab[0] = MSG_ReadLong();
+        a.forceGrab[1] = MSG_ReadLong();
+    }
     a.msgTime = cl.mtime[0];
     if (ent > 0 && ent <= MAX_SCOREBOARD && ent != cl.viewentity)
     {
@@ -3532,7 +3558,20 @@ int gearByte(const edict_t* ent)
     const progs::ServerVm vm; // (slide's slot is by the server's edicts)
     const int powerups = ((items & IT_QUAD) ? avatarGearQuad : 0) | ((items & IT_INVULNERABILITY) ? avatarGearPent : 0) |
                          ((items & IT_INVISIBILITY) ? avatarGearRing : 0) | ((items & IT_SUIT) ? avatarGearSuit : 0);
-    return armour | powerups | (slide::onServer(ent) ? avatarGearSliding : 0);
+    // (mpsync: his force grab follows the record when either hand has one: writeForceGrab)
+    edict_t* const e         = const_cast<edict_t*>(ent);
+    const bool     forceGrab = server::forceGrabState(e, 0) != 0 || server::forceGrabState(e, 1) != 0;
+    return armour | powerups | (slide::onServer(ent) ? avatarGearSliding : 0) | (forceGrab ? avatarGearForceGrab : 0);
+}
+
+void writeForceGrab(sizebuf_t* msg, const edict_t* ent, int gear)
+{
+    if (gear & avatarGearForceGrab)
+    {
+        edict_t* const e = const_cast<edict_t*>(ent);
+        MSG_WriteLong(msg, server::forceGrabState(e, 0));
+        MSG_WriteLong(msg, server::forceGrabState(e, 1));
+    }
 }
 
 void clear()
@@ -3565,11 +3604,47 @@ namespace
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the other players' avatars: the new server's
 // come. seat-shared: the reset hook (it clears the current seat's)
 mem::Reset mpavatarClientStateReset{"mpavatar", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+
+// vr_mp_sync_report (mpsync; Debug > Reports > Network: Player State Sync; the harness's mp_sync): each player's state
+// as this client has it -- its own player's from its own settings and the server's stats, the others' from their
+// avatars and calibrations -- one "mp_sync:" line each, for the clients' lines to be compared: his voice, his force
+// grab in each hand (entity * 4 + state), his slide (the body's slide pose).
+void syncReport_f()
+{
+    if (cls.state != ca_connected)
+    {
+        Con_Printf("mp_sync: not connected\n");
+        return;
+    }
+    for (int ent = 1; ent <= za::min(cl.maxclients, MAX_SCOREBOARD); ent++)
+    {
+        const bool    own = ent == cl.viewentity;
+        const Avatar* a   = own ? nullptr : of(ent);
+        if (!own && (!a || !a->valid))
+        {
+            continue;
+        }
+        const int fgOff  = own ? cl.stats[protocol::STAT_QVR_FGOFF] : a->forceGrab[0];
+        const int fgMain = own ? cl.stats[protocol::STAT_QVR_FGMAIN] : a->forceGrab[1];
+        const int slid   = own ? (flatmove::slidePose() || slide::headsetPose() ? 1 : 0) : (a->sliding ? 1 : 0);
+        const int guess  = own && flatmove::guessedSlide() ? 1 : 0; // (the old guess from his input: the red check)
+        Con_Printf("mp_sync: seen_by %d ent %d voice %d fg %d %d slide %d guess %d\n",
+                   cl.viewentity,
+                   ent,
+                   voiceOf(ent),
+                   fgOff,
+                   fgMain,
+                   slid,
+                   guess);
+    }
+    Con_Printf("mp_sync: done\n");
+}
 } // namespace
 
 void init()
 {
     Cmd_AddCommand("vr_mp_avatars", avatars_f);
+    Cmd_AddCommand("vr_mp_sync_report", syncReport_f);           // (mpsync)
     Cmd_AddCommand("vr_mp_gearcheck", gearcheck_f);              // (mpbothands)
     Cmd_AddCommand("vr_mp_holster_defaults", holsterDefaults_f); // (holstersync)
     Cmd_AddCommand("vr_mp_holster_check", holsterCheck_f);       // (holsterbake)
