@@ -14,8 +14,8 @@
 #                                      draws; paint_full()), painted with its relief (the normal map's: bake_normals.py,
 #                                      normaltiles.py's "relief" recipe: relief()); the 8-bit skins are it in Quake's
 #                                      palette, skin 1 with the lens fullbright
-#   quakevr/sound/vr/flashlight_on.wav, flashlight_off.wav  its switch's clicks (a semitone under click()'s)
-#   (flashlight_attach.wav, flashlight_detach.wav, its clamp clipping onto a gun and off: recorded, make_foley_sounds.py)
+#   (flashlight_on.wav, flashlight_off.wav, its push-button, and flashlight_attach.wav, flashlight_detach.wav, its clamp
+#   clipping onto a gun and off: recorded, make_foley_sounds.py; click() stays for make_gadget_sounds.py and the others)
 #   quakevr/sound/vr/flashlight_flip.wav  the hand turning it round in the fist (B/Y: the low and overhead grips): a swoosh
 #   quakevr/sound/vr/flashlight_grab.wav  a hand closing round it as it takes it (off the belt, or from the other hand)
 #
@@ -38,7 +38,6 @@ import sys
 
 import genguard
 import mdlgen
-from make_sounds import lowered
 from mdlgen import add, sub, mul, dot, cross, norm
 
 UNITS = 1.0 / 0.0381
@@ -571,7 +570,7 @@ def main():
     sounds = os.path.join(game, "sound", "vr")
     # The files edited by hand since this wrote them are not overwritten (genguard.py: --keep-edited, --force).
     guard = genguard.Guard("make_flashlight.py", [path, path + "_0.png"] + [os.path.join(sounds, n + ".wav") for n in (
-        "flashlight_on", "flashlight_off", "flashlight_flip", "flashlight_grab")])
+        "flashlight_flip", "flashlight_grab")])
     import numpy as np
     from PIL import Image
     rgb, _ = full()
@@ -584,11 +583,8 @@ def main():
           (tuple(c * UNITS for c in LENS) + (LENS_R * UNITS, TAIL * UNITS) + tuple(c * UNITS for c in SWITCH)))
 
     os.makedirs(sounds, exist_ok=True)
-    for name, pitch, seed in (("flashlight_on", 1.1, 11), ("flashlight_off", 0.9, 12)):
-        wav = os.path.join(sounds, name + ".wav")
-        write_wav(wav, lowered(click(pitch, seed)))  # a semitone under the switch's own click (too high, his ear 2026-12-06)
-        print("%s.wav -> %s" % (name, os.path.normpath(wav)))
-    # (flashlight_attach.wav, flashlight_detach.wav: recorded, cut by make_foley_sounds.py since 2026-12-06)
+    # (flashlight_attach.wav, flashlight_detach.wav: recorded, cut by make_foley_sounds.py since 2026-12-06; flashlight_on.wav,
+    # flashlight_off.wav too since 2026-12-07: a recorded push-button, his ask)
     wav = os.path.join(sounds, "flashlight_flip.wav")
     write_wav(wav, regrip(15, seat=False))  # the swoosh alone (the seating click gamey, his ear 2026-12-06)
     print("flashlight_flip.wav -> %s" % os.path.normpath(wav))

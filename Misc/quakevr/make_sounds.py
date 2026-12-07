@@ -658,7 +658,7 @@ def squish(pitch, seed, small):
         s = slap * (1.4 if small else 1.6) + body * (0.35 if small else 0.8) + pops * 0.32 + slop * 1.3
         out.append(math.tanh(s * 1.3))
     out = finish(out, 0.8 if small else 0.9, 0.03)
-    return lowered(out) if small else out  # (the small ones a semitone down: too high, his ear 2026-12-06)
+    return lowered(out, deeper()) if small else out  # (the small ones lower: too high, his ear 2026-12-06 and -07)
 
 
 # ---- Caught grenades (QC vr_grenade.qc; docs/vr-port/archive/ROUND21.md, "Deflection by blows and bashes; catching grenades;
@@ -1160,6 +1160,14 @@ def pitched(samples, factor, taps=16):
 
 SEMITONE_DOWN = 2.0 ** (-1.0 / 12.0)  # "a tiny bit" lower (his ear, 2026-12-06): about 6% lower and 6% longer
 GRENADE_TICK_DOWN = 2.0 ** (-2.5 / 12.0)  # "lower pitched" (his ask, 2026-12-06): two and a half semitones
+# The small gibs (squish_s*), the knights' and the bare steps (make_footstep_sounds.py): a semitone down, then ("1-2 more
+# semitones down, still too high-pitched", his ear 2026-12-07) one and a half more
+DEEPER_SEMITONES = 2.5
+
+
+def deeper():
+    """The factor lowered() takes for DEEPER_SEMITONES down (read at the call: the review page sets it)."""
+    return 2.0 ** (-DEEPER_SEMITONES / 12.0)
 
 
 def lowered(samples, factor=SEMITONE_DOWN):
