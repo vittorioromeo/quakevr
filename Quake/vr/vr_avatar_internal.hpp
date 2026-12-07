@@ -176,24 +176,27 @@ struct Gait
     float crawl{0.f};      // 0 still .. 1 crawling, eased
     // legs (vr_body_gait 1, vr_avatar_legs.cpp "The walk and run cycle"): each foot planted in the world through its
     // stance (locked where it landed), swung along an arc to where the body will be over it next, rolled heel to toe.
-    float duty{0.5f};      // the share of a foot's cycle it stands on the ground (old cycle: always half)
-    float stepLen{0.f};    // metres of the body between one foot's landing and the other's
-    float contact{0.f};    // metres of the body the body travels over a planted foot
-    float rate{0.f};       // cycles a second
-    float runShare{0.f};   // 0 a walk's cycle .. 1 a run's (by vr_body_gait_run_speed)
-    float drop{0.f};       // metres of the body the hips sink running, for the planted leg's reach (eased)
-    float legs{0.f};       // 1: the cycle drives the legs (walking, or finishing a step after stopping); 0 standing
-    float legsBlend{0.f};  // (gaitfix) 0..1 smooth blend of gait.legs on start/stop/jump
-    float speed{0.f};      // (gaitfix) horizontal speed smoothed (metres of the body a second)
-    float dt{0.f};         // (gaitfix) this frame's dt (seconds), for smoothing inside gaitFoot/solveLeg
-    bool  stopping{false}; // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
-    float hipTurn{0.f};    // (legs3) degrees the legs' frame turns (to the left) towards a diagonal's way (eased)
-    float sideways{0.f};   // (legs3) the way across the legs' frame (0 along it .. 1 straight sideways), eased
-    float backwards{0.f};  // (legs3) ... and back along it (0 forward or sideways .. 1 straight back), eased
-    float slope{0.f};      // (legs3) the way's climb or drop over its run (0 level .. 1), eased
-    float prevPhase{0.f};  // the phase the frame before (a foot's landing: its cycle wrapping)
-    float slid{0.f};       // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
-    float pulled{0.f};     // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
+    float duty{0.5f};        // the share of a foot's cycle it stands on the ground (old cycle: always half)
+    float stepLen{0.f};      // metres of the body between one foot's landing and the other's
+    float contact{0.f};      // metres of the body the body travels over a planted foot
+    float rate{0.f};         // cycles a second
+    float runShare{0.f};     // 0 a walk's cycle .. 1 a run's (by vr_body_gait_run_speed)
+    float drop{0.f};         // metres of the body the hips sink running, for the planted leg's reach (eased)
+    float legs{0.f};         // 1: the cycle drives the legs (walking, or finishing a step after stopping); 0 standing
+    float legsBlend{0.f};    // (gaitfix) 0..1 smooth blend of gait.legs on start/stop/jump
+    float speed{0.f};        // (gaitfix) horizontal speed smoothed (metres of the body a second)
+    float dt{0.f};           // (gaitfix) this frame's dt (seconds), for smoothing inside gaitFoot/solveLeg
+    float smoothFloorZ{0.f}; // (avatarikfix) smoothed reference floor Z (eliminates stair/uneven-terrain jitter)
+    bool  smoothFloorValid{false}; // (avatarikfix)
+    bool  stopping{false};         // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
+    float hipTurn{0.f};     // (legs3) degrees the legs' frame turns (to the left) towards a diagonal's way (eased)
+    float sideways{0.f};    // (legs3) the way across the legs' frame (0 along it .. 1 straight sideways), eased
+    float backwards{0.f};   // (legs3) ... and back along it (0 forward or sideways .. 1 straight back), eased
+    float slope{0.f};       // (legs3) the way's climb or drop over its run (0 level .. 1), eased
+    float slopeSigned{0.f}; // (avatarikfix) signed slope (+ climbing, - descending), eased
+    float prevPhase{0.f};   // the phase the frame before (a foot's landing: its cycle wrapping)
+    float slid{0.f};        // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
+    float pulled{0.f};      // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
     struct Foot
     {
         glm::vec3 lock{0.f};    // planted: the ankle's place with the foot flat (world)
