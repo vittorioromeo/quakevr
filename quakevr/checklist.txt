@@ -12,6 +12,7 @@
 [New: not yet sorted]
 VR: Quest: AD maps run smoother (the server tick 4.0 -> 3.5 ms in ad_sepulcher): walk ad_sepulcher's torch-lit crypts past the lying weapons and items, the frame rate holds 72 Hz instead of dropping to half {tags:quest,vr} {test:ad_sepulcher}
 VR: on the Quest, slightly lighter frames (fewer GPU timer queries and less repeated set-up for the second eye) {tags:quest,vr} {test:vrstart}
+Quest: slightly lighter frames (fewer draw calls) {tags:quest,vr} {test:fight48}
 
 # Session: Flat-screen
 Multiplayer: another player's body (and splitscreen seats) shows the same shoulder fabric in his clothes' colour. {tags:multiplayer} {test:mp_dm_clothes}
