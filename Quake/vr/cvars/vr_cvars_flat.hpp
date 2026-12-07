@@ -259,5 +259,6 @@ extern cvar_t vr_flat_xhair_kick_max;
 extern cvar_t vr_flat_xhair_kick_smooth;
 extern cvar_t vr_flat_xhair_reload_alpha;
 extern cvar_t vr_flat_wall_shot;
+extern cvar_t vr_flat_viewmodel_z_smooth;
 
 } // namespace qvr
