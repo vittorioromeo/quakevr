@@ -1,8 +1,70 @@
-**Quake VR: UNLEASHED 1.2.0 beta 9**: the ninth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 9 first of all **fixes the start-up crash on Intel integrated graphics** (Iris Plus and similar). It also brings **a new main menu**, **filters and a map picker on every list**, **a colour picker**, a redesigned **Splitscreen** screen, and **ambient life**: grass, hanging moss, cobwebs, flies, embers and **rebuilt light shafts**, which blades cut and fire burns. The **revolver spins** on a flick of the wrist, you can **kick with a headset**, and **chains and ropes no longer bunch up**. Beta 3 to 8 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 9** (network version 56). **Mods that bring their own progs.dat don't run** (since beta 7; Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 8 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
+**Quake VR: UNLEASHED 1.2.0 beta 10**: the tenth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 10 brings **clothes in your own colour**, a **full helmet**, **smoother legs and a leaning body**, **guns that stay in a fallen grunt's hand**, **hip holsters that ride your thighs** on a flat screen, a **Quest 90 Hz preset**, **much faster loads** and, in multiplayer, **other players' voices, force grabs and smoke**. Beta 3 to 9 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 10** (network version 58). **Mods that bring their own progs.dat don't run** (since beta 7; Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 9 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
 **The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.2.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md) (a draft until the final release).
 
-# New in beta 9
+# New in beta 10
+
+## VR
+
+- **Clothes in your own colour**: your shirt and trousers take your Player Effects Colour (seams and worn patches kept), on your body, its mirror and your dead body; in team games every player wears his team's colour, and switching team changes it. The Texture Studio has a Player Body page for it.
+- **A full helmet**: the player's helmet is fitted to the shape of your head instead of reading as a circlet.
+- **Shoulders join the torso**: the vest's fabric over each shoulder joins the arms to the body.
+- **Your body leans** into your movement: curves, speeding up and braking (the view never moves).
+- **Legs walk better**: a smoother, athletic gait with no whipping legs, no feet snapping on stairs, no toes in the floor, steps that never cross, and legs that stay planted on slopes and ledges. The crouched head shows again.
+- **Elbows on ladders and rope climbs** catch up smoothly instead of jumping, and the off hand of a two-handed grip blends in from the climb pose.
+- **Revolver spin, refined**: your hand opens round the gun while it spins (index finger stays in the trigger guard), a slow spin goes straight back upright, and flicking the cylinder shut sideways no longer starts a spin. The nail pistol and flare gun spin too.
+- **Grabbing a gun**: with a dead grunt's gun still in its hand you get the gun, not its arm; grip its torso or leg a hand-length away and you get the body. A hand a few centimetres beside a loose gun takes nothing.
+- **Chains and ropes** stay evenly spaced after a hard swing, and a swing into a tower's legs no longer throws you off fast.
+- **Texts show keycaps**: keyboard keys in texts are drawn as keycaps, mouse buttons with their icon.
+- **Tutorial**: boards are bigger and in view when you enter a room; the settings room has key panels with in-game key capture and a Controller Bindings screen.
+
+## Flat-screen
+
+- **Hip holsters ride your thighs** when you crouch, crouch-walk and run; pouch and chest holsters ride the drawn belt and chest.
+- **The gun follows your eye through a crouch**, and sights stay steady when you crouch; a weapon pulled back from a wall curves round your shoulder.
+- **Walking weapon bob** is adjustable (side, roll and step-synced forward bob), one setting for first and third person.
+- **No glare on the visor**: the reflection streak and glint are gone from the flat visor's glass.
+- **Third-person camera** no longer jumps in flush against a wall or on a ladder.
+- **No footsteps while sliding.**
+- A map change during a procedural reload no longer crashes.
+
+## Multiplayer and splitscreen
+
+- **Other players' voices**: change your Voice (Player Appearance) and the others hear your pain and jump sounds in it.
+- Other players' **force grabs** show their beam in their player colour, **their guns trail smoke** after they stop firing, and a player's **revolver spin** is seen by the others.
+- **Slides crush grass** for every player, local or remote, and leave a body-wide trail that stays down; as a client, crouch-walking no longer shows your own body sliding.
+- **Splitscreen shadows**: each seat gets its own map-light shadows and fades.
+- **Everyone must update to beta 10** (network version 58).
+
+## Enemies and combat
+
+- **Armed ragdolls keep their guns**: a knocked-down grunt's gun stays in its hand, rests on the floor, stays outside its chest and legs, and no longer sinks into walls and floors.
+- The crossbow knight's armour is clean (limbs on their own skin, straight ring middles).
+- Arcane Dimensions: a sitting ogre stays seated, and monsters in swampy maps stop shuffling in place.
+- Map lights' shadows of moving things (crates, monsters, items) now fall on models too; hot-weapon smoke is gone underwater and weapons leave bubble trails.
+
+## Quest
+
+- **Quest 3 (90 Hz)** graphics preset switches the headset to 90 Hz; the 72 Hz preset takes it back.
+- **The first hub load takes about 10 seconds, not 2 minutes**, after Setup's Quest step.
+- **Big fights no longer hitch** (permanent blood decals), and a fight draws about 50 fewer calls per frame.
+- 24 spatial sound voices, 36 Hz torch flicker and dynamic lightmaps, a per-map resolution floor for the hub and a render scale cap for Arcane Dimensions; the single-pass depth is foveated so the runtime's foveation reaches it.
+- Faster texture uploads.
+
+## Performance
+
+- **Faster loads on every map**: the first frames after a load do their one-off work in the loading screen (first frame 70 to 50 ms), the sun light shafts, grass, moss and texture levels are built on worker threads, and a packed disk cache replaces one file per model.
+- **Fewer frame spikes**: ragdoll piles, heat haze in teleporter views and mid-fight stalls are smoothed out; draw calls are merged where the pixels are the same.
+- A leaner server tick (wall torches, buried-body tests, idle pickups), and an optional **server thread** setting in Debug > Profiling and Memory for a latency feel test.
+- Gore: late limb models land on a fixed time, so the same blood-and-gibs scene always looks the same.
+
+## Fixes and settings
+
+- **Mutator rows say what they do** (Melee Only, Glass Cannon and the like); the Controller Bindings screen no longer rebuilds itself on a keyboard-only PC.
+- **B hides a filter box's on-screen keyboard first**; the colour pop-up sits where the menu really is; Load Autosave keeps its cursor on a listed row; deleting a bind no longer wipes other pages' keys.
+- Giving ammo updates the hands' counters at once; the sound set had a review pass (blade, flashlight, parry, steps, squishes and gibs re-recorded).
+
+# Beta 9 (2026-12-05)
 
 ## Intel integrated graphics: the start-up crash fixed
 
