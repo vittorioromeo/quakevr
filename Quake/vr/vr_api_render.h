@@ -250,8 +250,9 @@ extern "C"
         VR_DRAW_OTHER,
         VR_DRAW_GROUPS
     };
-    int VR_ViewEntityGroup(const struct entity_s* e); // -1: not a view entity
-    int VR_AliasMirrored(const struct entity_s* e);   // mirrored instances batch and cull separately
+    int VR_ViewEntityGroup(const struct entity_s* e);   // -1: not a view entity
+    int VR_AliasEyeShareable(const struct entity_s* e); // eyerepeat: its instance data the same in both eyes (r_alias.c)
+    int VR_AliasMirrored(const struct entity_s* e);     // mirrored instances batch and cull separately
     int VR_AliasTwoSided(const struct entity_s* e); // drawn from both sides: the armour's joint leather (vr_agarmor_bridge.cpp;
                                                     // its sheet laps where the plates' rows cross)
     int VR_AliasNearEye(

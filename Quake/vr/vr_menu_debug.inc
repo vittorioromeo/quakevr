@@ -1578,6 +1578,9 @@ za::Vector<Item> pageDebugProfiling()
         command("GL Sync Report", "vr_gl_sync_report")
             .help("vr_gl_sync_report: the GL calls that made the CPU wait for the GPU since the last report, per frame "
                   "(vr_gl_sync_count N: every N seconds)."),
+        command("GL State Reads Report", "vr_gl_get_report")
+            .help("vr_gl_get_report: the first starts counting the GL state reads (glGet, glIsEnabled, queries, flushes) "
+                  "by call site; each next one prints them per frame, the busiest first (\"vr_gl_get_report stop\": off)."),
         command("ES Texture Read-Back Test", "vr_gles_readback_test")
             .help("vr_gles_readback_test: every texture, the envmap and the shadow atlases read back by glGetTexImage "
                   "and by its OpenGL ES form (a framebuffer and glReadPixels), compared byte for byte; the verdict to "

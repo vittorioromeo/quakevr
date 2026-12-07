@@ -519,6 +519,21 @@ static void R_AliasLightFinishBody (entity_t *e)
 	VectorCopy (flat, lightcolor);
 }
 
+/*
+=================
+R_AliasFinishShared -- QVR (eyerepeat)
+
+Whether e's finished light (R_AliasLightFinishBody) is the same in both eyes, so that the second takes the first's
+(vr_alias_eye_cache): the dynamic lights added per pixel by the shader (the eye's own list of them not read), not your
+body's flat form, not a view entity (the bare hands take your body's light as last drawn: VR_AliasLightModifier).
+r_perf_off 134217728: finished again in each eye, as before.
+=================
+*/
+static qboolean R_AliasFinishShared (entity_t *e)
+{
+	return !aliasbodyflat && VR_ModelDlightsPerPixel () && !VR_IsViewEntity (e) && !((int) r_perf_off.value & 134217728);
+}
+
 void R_SetupAliasLighting (entity_t	*e)
 {
 	R_AliasLightPoint (e);
@@ -1596,10 +1611,16 @@ cull:
 	aliasbodyflat = false; // QVR: (R_AliasLightFinishBody)
 	if (mode == ALIAS_DEPTH || mode == ALIAS_XRAY) // QVR: a shadow map's caster: its depth only (none of the light it gets); an outline: its glow only
 		lightcolor[0] = lightcolor[1] = lightcolor[2] = 0.f;
+	else if (eyeuse && eye->lit && eye->finok && R_AliasFinishShared (e)) // QVR (eyerepeat): finished as the first eye did
+	{
+		VectorCopy (eye->finished, lightcolor);
+		aliaseyestats[AEYE_FINISH_KEPT]++;
+	}
 	else if (eyeuse && eye->lit) // QVR: the light at its origin as the first eye found it, the rest this eye's
 	{
 		VectorCopy (eye->light, lightcolor);
 		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e)); // QVR: (vr_tracy_render_detail)
+		aliaseyestats[AEYE_FINISH_REDO]++;
 	}
 	else
 	{
@@ -1609,6 +1630,13 @@ cull:
 		else if (eyecheck && eye->lit)
 			R_AliasEyeCompare (lightcolor, eye->light, sizeof (vec3_t), AEYE_BAD_LIGHT);
 		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e));
+		if (eyekeep) // (eyerepeat: kept for the second eye where it is the same there)
+		{
+			eye->finok = R_AliasFinishShared (e);
+			VectorCopy (lightcolor, eye->finished);
+		}
+		else if (eyecheck && eye->lit && eye->finok && R_AliasFinishShared (e))
+			R_AliasEyeCompare (lightcolor, eye->finished, sizeof (vec3_t), AEYE_BAD_FINISH);
 	}
 	// QVR END
 
@@ -1727,6 +1755,8 @@ cull:
 			cached->boxbones = NULL; // (a posed one's: kept at the cull)
 		cached->gen = aliasdepthgen;
 	}
+	if (aliaseyemode == 2 && mode == ALIAS_STANDARD) // QVR (eyerepeat): the second eye's instance data made again: why (vr_alias_eye_cache_stats)
+		aliaseyestats[eye && eye->lit ? AEYE_INST_VIEW : AEYE_INST_LATE]++;
 	if (mode != ALIAS_STANDARD || !R_AliasFrameInstance (e, model_matrix, paliashdr, &instance->vr)) // QVR: kept from the frame before (vr_alias_frame_cache)
 		R_ALIAS_STEP ("alias vr instance", VR_AliasInstance (e, model_matrix, paliashdr, mode == ALIAS_DEPTH ? 2 : mode == ALIAS_STANDARD, &instance->vr)); // QVR
 	if (mode == ALIAS_XRAY) // QVR: an outline through walls: its own glow (vr/vr_arenaxray.cpp)
@@ -1757,7 +1787,7 @@ cull:
 			eye->zeroblend = instance->padding;
 			eye->vr = instance->vr;
 			eye->lit = eye->smoothfirst >= 0;
-			eye->vrok = !VR_IsViewEntity (e);
+			eye->vrok = VR_AliasEyeShareable (e); // (eyerepeat: was every model but the view entities)
 		}
 		else
 		{

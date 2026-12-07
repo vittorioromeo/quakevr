@@ -367,10 +367,16 @@ struct PhaseGpuSlot
     int         recCount{0};
     bool        pending{false};
     bool        kept{false}; // its frame in the sums (no hitch); else read back for the perf recorder alone
+    bool        all{true};   // eyerepeat: every phase timed in its frame; else the eyes' alone (phaseGpuEvery)
     int         sample{-1};  // its frame's place in the history (frameSample), if kept there,
     za::U64     serial{0};   // and that frame's serial (the place may have been reused since)
 };
 PhaseGpuSlot phaseSlots[phaseGpuSlots];
+// eyerepeat: the phases other than the eyes timed on the GPU in 1 frame in this many (about 190 GL calls a frame each:
+// a timestamp at each end and both read back; the Quest's driver ~1 us a call), the eyes in every frame (dynamic
+// resolution's input); every frame while the perf recorder or vr_bench records, or r_perf_off 268435456 (as before).
+constexpr int phaseGpuEvery  = 8;
+int           phaseGpuFrames = 0; // seat-shared: the GL context's frames begun (the sampling's count)
 
 // The frames' history (frameSample): a ring, with each place's frame serial.
 FrameSample history[frameHistorySize];
@@ -436,7 +442,8 @@ void beginPhase(const char* name, bool gpu)
     if (o.phase >= 0)
     {
         PhaseGpuSlot& s = phaseSlots[phaseSlot];
-        if (gpu && phaseInfo[o.phase].gpu && phaseGpuMade && s.used + 2 + phaseGpuOpen <= phaseGpuQueries)
+        if (gpu && phaseInfo[o.phase].gpu && (s.all || o.phase == EyeL || o.phase == EyeR) && phaseGpuMade &&
+            s.used + 2 + phaseGpuOpen <= phaseGpuQueries)
         {
             GL_QueryCounterFunc(s.queries[s.used], GL_TIMESTAMP);
             ++phaseGpuOpen;
@@ -524,9 +531,10 @@ bool resolvePhases(PhaseGpuSlot& s)
     }
     for (int i = 0; i < PhaseCount; i++)
     {
-        phaseSums.gpuMs[i] += frameMs[i];
+        phaseSums.gpuMs[i] += s.all || i == EyeL || i == EyeR ? frameMs[i] : 0.0;
     }
     ++phaseSums.gpuFrames;
+    phaseSums.gpuFramesAll += s.all ? 1 : 0;
     if (bench::recording)
     {
         bench::gpuFrame(frameMs);
@@ -632,6 +640,8 @@ void endPhaseFrame(za::I64 now, za::I64 start, za::I64 end)
     }
     next.used     = 0;
     next.recCount = 0;
+    next.all      = ++phaseGpuFrames % phaseGpuEvery == 0 || perfrec::on || vr_perf_record.value != 0.f ||
+                    bench::recording || (static_cast<int>(r_perf_off.value) & 268435456);
 }
 
 [[nodiscard]] int child(int parent, const char* name)
