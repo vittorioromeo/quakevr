@@ -1500,7 +1500,7 @@ void callRagImpacts()
 // SOLID_NOT_BUT_TOUCHABLE, linked as it is put on its wall), in edict order as the old walk of every edict, the box grown
 // by bodyHitMargin and by its middle's move in the frame (a fast body meets a monster it would pass between two frames).
 //
-// Ragdoll knocks (vr_ragknock; ROUND26.md, "ragknock"; the author, 2026-11-28: bodies with smaller forces knocked
+// Ragdoll knocks (vr_ragknock; archive/ROUND26.md, "ragknock"; the author, 2026-11-28: bodies with smaller forces knocked
 // enemies down too easily). The old rule met the monster with the whole body's box and struck with the whole body's
 // momentum, however it came: an arm of a body falling over beside it, a corpse sliding past its side, struck as the
 // whole body thrown into it. Now only the parts whose boxes meet its box strike, by their momentum into it: their mass

@@ -1,4 +1,4 @@
-// vr_sysaudit_test.cpp -- vr_systems_test 52: the systems audit's fixes (ROUND26.md, "sysaudit") that game code alone can
+// vr_sysaudit_test.cpp -- vr_systems_test 52: the systems audit's fixes (archive/ROUND26.md, "sysaudit") that game code alone can
 // check, synchronous (one server frame), its entities removed after. Any map, any open floor.
 //   blast   one explosion (T_RadiusDamage) by the player with two trigger_explosion targets in it: both are hurt (the
 //           global IsExplosionDamage was cleared by the first victim, so a trigger_explosion after it took nothing),

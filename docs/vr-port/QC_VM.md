@@ -107,7 +107,7 @@ from the spawns, which dominate the averages).
 - hip1m1's 69-monster fight, QuakeC a frame (builtins included): PC 0.977 (0) / 0.886 (3) / 0.838 (1) ms; Quest 3
   2.99 / 2.96 / 2.83 ms. The goto dispatch itself does nothing measurable on the Quest's fight (its microbenchmark:
   1.7x on branchy code, nothing on float-latency loops); the interpreter is ~0.3 ms of the Quest's 2.8 ms. Numbers and
-  checks: ROUND26.md "qcvm".
+  checks: archive/ROUND26.md "qcvm".
 
 ## Not done (steps 3-4) and what would pay more
 

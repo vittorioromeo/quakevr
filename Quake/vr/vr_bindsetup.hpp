@@ -1,4 +1,4 @@
-// vr_bindsetup.hpp -- the Controller Bindings screen (ROUND26.md "ctrlbind"): the controller in use (the headset's
+// vr_bindsetup.hpp -- the Controller Bindings screen (archive/ROUND26.md "ctrlbind"): the controller in use (the headset's
 // controllers by their OpenXR interaction profile and the headset's name, a flat screen's gamepad by SDL's controller
 // type) drawn with each button labelled by what it is bound to; a label dragged onto another swaps the two bindings, a
 // click picks the button's action from a list of every action. One screen for VR (the laser) and flat (the mouse, the

@@ -6,7 +6,8 @@ docs/vr-port/archive/ROUND22.md merge=union
 docs/vr-port/archive/ROUND23.md merge=union
 docs/vr-port/archive/ROUND24.md merge=union
 docs/vr-port/archive/ROUND25.md merge=union
-docs/vr-port/ROUND26.md merge=union
+docs/vr-port/archive/ROUND26.md merge=union
+docs/vr-port/ROUND27.md merge=union
 # The installer's reliefs models (Misc/quakevr/pbr_export_onnx.py): binary.
 *.onnx binary
 # Append-only lists where parallel branches each add lines (a number, a row, an allowlist entry): a merge keeps both

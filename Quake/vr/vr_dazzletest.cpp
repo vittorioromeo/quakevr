@@ -1,5 +1,5 @@
-// vr_dazzletest.cpp -- the Rig Studio's Dazzle Shield tests (vr_dazzletest.hpp; ROUND26.md "dazzlerig2"): the Dazzle
-// Studio's test and its sweep, moved here when the studio went (his words 2026-11-30: "perform the migration and
+// vr_dazzletest.cpp -- the Rig Studio's Dazzle Shield tests (vr_dazzletest.hpp; archive/ROUND26.md "dazzlerig2"): the
+// Dazzle Studio's test and its sweep, moved here when the studio went (his words 2026-11-30: "perform the migration and
 // completely get rid of the dazzle studio"), checking the Rig Studio's Dazzle Shield keys (agpose::Dazzle) instead of
 // dazzle.txt. Headless: no window; a level loaded, flat screen or headset.
 //
@@ -1014,8 +1014,8 @@ void startTest()
 
 // ---- vr_rigstudio_test_dazzlesweep [zero] [shots] [clips] [kind N] [set S] [most N] [stretch X] [nudge <class>]
 // [noaim]: the shield with every weapon its kind may hold (QC VR_DazzleStudio_WeaponName's lists: one weapon, its
-// fists, and every right weapon of a pair, the left the same), each kind and set (the Dazzle Studio's sweep: ROUND26.md
-// "dazzle4" .. "dazzle6").
+// fists, and every right weapon of a pair, the left the same), each kind and set (the Dazzle Studio's sweep:
+// archive/ROUND26.md "dazzle4" .. "dazzle6").
 //
 // For each: the subject settled shielding fully, then its drawn shielding forearm (the middle of its elbow and its
 // hand's grip, and its hand) in its body's space, the hand's miss (sent less drawn), and each held weapon's clearance

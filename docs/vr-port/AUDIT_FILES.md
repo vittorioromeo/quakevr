@@ -6,7 +6,7 @@ do the docs cleanup, "keep AUDIT_CODE.md and AUDIT_FILES.md updated so I can cle
 only what is left. Method of the first pass: each tracked file's name looked up in every other tracked text file, the
 `.bsp`s and the kit. Parking means `F:\QVR-Parked`, never deleting.
 
-**Done (cleanup2, 2026-11-30; details in ROUND26.md):** 184 one-off test scripts named only in docs removed (of
+**Done (cleanup2, 2026-11-30; details in archive/ROUND26.md):** 184 one-off test scripts named only in docs removed (of
 the 229 candidates, each re-checked; section 1 lists the ones kept), their mentions
 reduced to the test's name; the docs cleanup (ROUND21-25 and 21 finished or superseded documents in `archive/` with an
 index, QUEST_PLAN merged into QUEST_OPTIMISATIONS, `docs/README.md` regenerated as a full index, all 29 broken links

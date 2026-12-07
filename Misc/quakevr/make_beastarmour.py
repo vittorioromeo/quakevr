@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_beastarmour.py -- the armour of the beasts (ROUND26.md, "beastarmour"; Quake/vr/vr_beastarmour.cpp): rigid plates
+# make_beastarmour.py -- the armour of the beasts (archive/ROUND26.md, "beastarmour"; Quake/vr/vr_beastarmour.cpp): rigid plates
 # for the rottweiler, the ogre, the scrag and the fiend (the shambler's path: one more table below), each piece a model of
 # its own (quakevr/progs/vrbarmor_<kind>_<slot>.mdl) riding one bone of the monster's derived rig (vr_ragdoll.cpp's seed
 # tables), and quakevr/data/beastarmour.txt, the engine's list of them (which bone, where its middle is in the rest pose).
@@ -392,7 +392,7 @@ def build_lames(kind, spec, pivot, a, length, r0, r1, rad, ts, ps, ring, rows, s
     return lames, spikes, ring
 
 
-# --- The symmetric kinds (beastlook, ROUND26.md: the ogre and the scrag) ------------------------------------------------
+# --- The symmetric kinds (beastlook, archive/ROUND26.md: the ogre and the scrag) ------------------------------------------------
 # A left/right pair is ONE definition: its shape measured on both bones (each in its own handed frame: angles from the
 # same side of the body, turning the mirrored way) and the larger radius of the two taken, so the right piece is the
 # left's mirror image wherever the rest pose stands its limbs. A middle piece (cuirass, helmet) lies on the body's middle
@@ -564,7 +564,7 @@ def sym_smooth(spec, rad, ring):
     return np.maximum(rad, 1.0)
 
 
-# --- Faceted plates (beastplates, ROUND26.md: the ogre and the scrag) ---------------------------------------------------
+# --- Faceted plates (beastplates, archive/ROUND26.md: the ogre and the scrag) ---------------------------------------------------
 # The humanoids' look (make_agarmor.py's atlas, vr_agarmor.cpp addPlate's slab): every plate a flat trapezoid on ONE
 # tile of the atlas (its bevel, trim, corner rivets and the under-layer at its top painted there): a face inset by its
 # bevel, the bevel round it, its sides on the rim (the dark gaps between plates), its inside on the padding. Rows are
@@ -1115,7 +1115,7 @@ def main():
     data = os.path.join(ROOT, "quakevr", "data", "beastarmour.txt")
     meshes = []
     lines = [
-        "// quakevr/data/beastarmour.txt -- the beasts' armour (Quake/vr/vr_beastarmour.cpp; ROUND26.md, \"beastarmour\"). Made",
+        "// quakevr/data/beastarmour.txt -- the beasts' armour (Quake/vr/vr_beastarmour.cpp; archive/ROUND26.md, \"beastarmour\"). Made",
         "// by Misc/quakevr/make_beastarmour.py with the pieces' models: edit the script's tables and run it again.",
         "//   kind <monster model> <cuirass group: the slots' bits the roll's cuirass gives>",
         "//   piece <monster model> <slot 0-9> <its derived rig's bone> <the piece's model> <its middle in the rest pose: x y z>",

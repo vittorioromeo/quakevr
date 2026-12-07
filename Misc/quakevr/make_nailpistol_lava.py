@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_nailpistol_lava.py -- the nail pistol's lava-nail look (ROUND26.md "nplava", "nplava2"; his words 2026-11-28 items
+# make_nailpistol_lava.py -- the nail pistol's lava-nail look (archive/ROUND26.md "nplava", "nplava2"; his words 2026-11-28 items
 # 19 and 9): its skin repainted in the lava nailguns' style, as indexed PNGs on the base skins' layouts, from the shipped
 # models' skins:
 #   src_models/blend/v_nailpistol/v_nailpistol_skin_v_nailpistol_lava.png       the gun (vr_gunvariants.inc's variant)

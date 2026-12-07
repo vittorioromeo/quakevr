@@ -1,6 +1,6 @@
 // vr_dazzledata.cpp -- the dazzle shield's tweaks as QC reads them (vr_dazzledata.hpp): the Rig Studio's Dazzle Shield
 // keys (agpose::Dazzle) answering QC's dazzletweak. (Until 2026-11-30 a table of its own, quakevr/data/dazzle.txt,
-// edited by the Dazzle Studio; converted to the keys and removed: ROUND26.md "dazzlerig", "dazzlerig2".)
+// edited by the Dazzle Studio; converted to the keys and removed: archive/ROUND26.md "dazzlerig", "dazzlerig2".)
 
 #include "vr_dazzledata.hpp"
 

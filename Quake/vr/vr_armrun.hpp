@@ -1,4 +1,4 @@
-// vr_armrun.hpp -- the arm-swing sprint (vr_armrun; his ask, 2026-11-30: ROUND26.md "armrun").
+// vr_armrun.hpp -- the arm-swing sprint (vr_armrun; his ask, 2026-11-30: archive/ROUND26.md "armrun").
 //
 // With vr_armrun on, in a headset, the moving stick's top speed is a middle one between the walk and the run
 // (vr_armrun_base), and swinging the arms as in running eases it up to a sprint (vr_armrun_sprint) while the swinging

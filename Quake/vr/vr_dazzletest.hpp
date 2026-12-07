@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_dazzletest.hpp -- the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp; ROUND26.md "dazzlerig2"; Debug >
+// vr_dazzletest.hpp -- the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp; archive/ROUND26.md "dazzlerig2"; Debug >
 // Tests): headless, a level loaded, flat screen or headset. vr_rigstudio_test_dazzle: the Dazzle Shield keys
 // (agpose::Dazzle, set as the Rig Studio sets them) move the shield a frozen subject shows by exactly what they say;
 // verdict "rigstudio_dazzle: N passed, M failed". vr_rigstudio_test_dazzlesweep [options]: the shield with every weapon

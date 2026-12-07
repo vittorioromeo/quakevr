@@ -296,7 +296,7 @@ float VR_AG_DazzleShare (Ent g_)
 }
 
 // The dazzle shield only while its body is upright (his words 2026-12-01, item 18: crouching, recovering, "the dazzle pose
-// looks completely wrong and makes the humanoid raise the arm way above their head"; ROUND26.md "dazzleup"). The shield's
+// looks completely wrong and makes the humanoid raise the arm way above their head"; archive/ROUND26.md "dazzleup"). The shield's
 // hand goes before its standing eyes (VR_AGP_ShieldAt: its row's vr_am_eye), so in a crouch, a fall or getting up it rose
 // far over its lowered head. Its head's height in `frame` of its model, a share of standing (dazzledata::headHeightShare:
 // the standing frame's vertices about its eyes, 9 of the grunt's units, followed into that frame).

@@ -1,5 +1,5 @@
 """agshot_measure.py -- the armed humanoids' shots against their guns' drawn lines (vr_agrunt_shot_drawn; agshotmeasure,
-ROUND26.md): seeded fights against the mock player (god mode), every shot recorded (vr_agshot_start .. vr_agshot_dump:
+archive/ROUND26.md): seeded fights against the mock player (god mode), every shot recorded (vr_agshot_start .. vr_agshot_dump:
 as fired and as the other setting would fire it), over vr_agrunt_test 235's 30 s census (his damage, hits, their shots,
 a hash of the game). A measurement: it changes nothing.
   python Misc/quakevr/agshot_measure.py run <outdir> <label> <scenario> <seed> [cvar=value ...]

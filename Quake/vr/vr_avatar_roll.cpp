@@ -1,4 +1,4 @@
-// vr_avatar_roll.cpp -- vr_prone_roll_test (proneroll: vr_proneroll.hpp; ROUND26.md, "proneroll"). First the reading
+// vr_avatar_roll.cpp -- vr_prone_roll_test (proneroll: vr_proneroll.hpp; archive/ROUND26.md, "proneroll"). First the reading
 // and its filter alone (head poses built from a body's length, roll and neck bend; the hands on the belly's side):
 // every roll read back, the line along the body, rolling over (smooth, one side change), a jittering pose at a side's
 // line (no flicker), getting up. Then a headset game (the mock, any open floor: e1m1's start): the mock's head lowered

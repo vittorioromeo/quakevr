@@ -1,6 +1,6 @@
 #!/bin/bash
 # ogreinvis_test.sh <agent> [save]: a monster never left stuck in a see-through teleporter (his 2026-12-05 e3m2 report:
-# an ogre seen in part on the exit pad and unhittable; docs/vr-port/ROUND26.md, "ogreinvis"). In e3m2 (its gate side 0:
+# an ogre seen in part on the exit pad and unhittable; docs/vr-port/archive/ROUND26.md, "ogreinvis"). In e3m2 (its gate side 0:
 # the trigger 20 units in front of the gate's plane):
 #  1. vr_portals_monster_steptest: the first ogre stepped into every gate 4-32 units at a time from 1-20 units in front,
 #     3 lanes: never stuck in the gate after a step (before the fix its 22-unit run step went past the trigger

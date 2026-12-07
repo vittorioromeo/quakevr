@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_drip_sounds.py -- the ambient drips' sounds (vr_amb_fx.cpp; docs/vr-port/ROUND26.md, "ambfx"), synthesised
+# make_drip_sounds.py -- the ambient drips' sounds (vr_amb_fx.cpp; docs/vr-port/archive/ROUND26.md, "ambfx"), synthesised
 # (no recordings: nothing to credit), into quakevr/sound/vr/ambient/ (22050 Hz, mono, 16-bit PCM):
 #   plink1..4.wav  a drop falling into a pool: a tiny click as it breaks the surface, then the air bubble it traps
 #                  ringing (a damped sine whose pitch rises as the bubble shrinks, 0.9-1.9 kHz), a faint wet tail

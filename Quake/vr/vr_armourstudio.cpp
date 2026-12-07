@@ -361,8 +361,8 @@ void syncFields()
                       : ~za::U64{0};
         // (a beast junction's sag 0, or on a part with no junction: not written)
         o->has &= f == Sag && (za::abs(o->v[Sag]) < 1e-4f || !sleevePart(part) || !beast) ? ~(fieldBit(Sag)) : ~za::U64{0};
-        // (a sleeve's ends and shape (ROUND26.md, "ogresleeves") as made, or on a part with no leather: not written; a
-        // move or a bulge all three 0; the edges and fill 0 or 1, the segments whole)
+        // (a sleeve's ends and shape (archive/ROUND26.md, "ogresleeves") as made, or on a part with no leather: not
+        // written; a move or a bulge all three 0; the edges and fill 0 or 1, the segments whole)
         if (f >= StartOffsetX)
         {
             o->v[f] = f == StartEdge || f == EndEdge || f == Fill ? (o->v[f] < 0.5f ? 0.f : 1.f)
@@ -1118,15 +1118,15 @@ void cloneTest_f()
 // moved and scaled, a junction turned off and sagged, saved and read back, its junctions following the bent rig through
 // an animation and his ragdoll; AD's knights' own tweaks (an old ad_knight entry read as both's). Its steps one a
 // frame, each on its own condition. ----
-constexpr const char* beastTestName   = "beaststudio";
-constexpr const char* beastTestFile   = "data/armour_beasttest_run.txt"; // (git-ignored, as armour_test.txt; bugsweep3)
-constexpr const char* beastTestModel  = "progs/dog.mdl";
-constexpr const char* beastTestScrag  = "progs/wizard.mdl"; // (his plate 8 in two parts: ROUND26.md, "scragsplit")
-constexpr int         beastTestDog    = subjectBeasts;      // (the rottweiler: beastarmour.txt's first kind)
-constexpr int         beastStepFrames = 72 * 6;             // frames a step may wait (a safety net: FAIL "timed out")
-constexpr float       beastNear       = 0.1f; // units: a junction's end ring on its piece's place (as posed)
-constexpr int         ogreWorn        = (1 << agarmor::NumMaskBits) -
-                                        1; // (every worn bit: the ogre's shins have their own past the ten slots)
+constexpr const char* beastTestName  = "beaststudio";
+constexpr const char* beastTestFile  = "data/armour_beasttest_run.txt"; // (git-ignored, as armour_test.txt; bugsweep3)
+constexpr const char* beastTestModel = "progs/dog.mdl";
+constexpr const char* beastTestScrag = "progs/wizard.mdl"; // (his plate 8 in two parts: archive/ROUND26.md, "scragsplit")
+constexpr int   beastTestDog    = subjectBeasts;           // (the rottweiler: beastarmour.txt's first kind)
+constexpr int   beastStepFrames = 72 * 6;                  // frames a step may wait (a safety net: FAIL "timed out")
+constexpr float beastNear       = 0.1f; // units: a junction's end ring on its piece's place (as posed)
+constexpr int   ogreWorn        = (1 << agarmor::NumMaskBits) -
+                                  1; // (every worn bit: the ogre's shins have their own past the ten slots)
 
 struct BeastTest
 {
@@ -1139,7 +1139,7 @@ struct BeastTest
     float          middle[3]{};
     float backZ0{0.f}; // the scrag's back half's offset z as picked (his shipped -0.352: the move to 2 is from it)
     int   animFrame{0};
-    // (the ogre's knees, ROUND26.md "ogresleeves": the left's junction as made, the right's, the leather's hash; the key tried)
+    // (the ogre's knees, archive/ROUND26.md "ogresleeves": the left's junction as made, the right's, the leather's hash; the key tried)
     beastarmour::JunctionCheck knee, kneeR;
     za::U32                    kneeHash{0};
     int                        kneeStep{0};
@@ -1350,7 +1350,7 @@ void beastTestFrame()
                     beastTestName,
                     "the shoulder not drawn shaped");
             // (drawn as detailed as its .mdl: the same skins and normal map, texture places, and shader values; his "much more
-            // blocky" scaled plate: retro textures took the #tweak's skin for an IQM's, ROUND26.md "armourlook")
+            // blocky" scaled plate: retro textures took the #tweak's skin for an IQM's, archive/ROUND26.md "armourlook")
             const beastarmour::LookCheck look = beastarmour::lookCheck(dog, agarmor::PauldronR, st.subject);
             Con_Printf("%s: the shaped shoulder's look: skins %d, normal map %d (%s), triangles %d, texture places off %.4f, instance values apart %d (first %d)\n",
                        beastTestName,
@@ -1655,7 +1655,7 @@ void beastTestFrame()
                         za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f,
                     beastTestName,
                     "the crossbow knight's tweak on the death guard");
-            // The scrag: his plate 8 in two parts (ROUND26.md, "scragsplit"), its back half picked.
+            // The scrag: his plate 8 in two parts (archive/ROUND26.md, "scragsplit"), its back half picked.
             Cvar_SetValueQuick(&vr_armourstudio_kind,
                                static_cast<float>(subjectBeasts + beastarmour::kindIndex(beastTestScrag)));
             Cvar_SetValueQuick(&vr_armourstudio_part, static_cast<float>(PartPlate8Back));
@@ -2163,7 +2163,7 @@ bool fieldShown(int subject, int part, int field)
     {
         // (a beast's piece: moved, turned, scaled, stood off, tapered; its junction: leather, its tapers (width at each end),
         // stand-off (thickness), folds, sag)
-        // (and its ends' places, sizes and edges, twist, bulge, segments, fill: ROUND26.md, "ogresleeves")
+        // (and its ends' places, sizes and edges, twist, bulge, segments, fill: archive/ROUND26.md, "ogresleeves")
         return sleeve ? (field == Leather || field == TaperStart || field == TaperEnd || field == Standoff ||
                          field == Folds || field == FoldDepth || field == Sag || field >= StartOffsetX)
                       : (field <= Standoff || field == TaperStart || field == TaperEnd ||

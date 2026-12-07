@@ -1,4 +1,4 @@
-"""A/B timing runner (ROUND26.md "pcperf"; BENCHMARKS.md "A/B of two trees"): the same bench scenarios on two kit
+"""A/B timing runner (archive/ROUND26.md "pcperf"; BENCHMARKS.md "A/B of two trees"): the same bench scenarios on two kit
 trees, interleaved (per scenario and repeat, the trees in alternating order), each run exclusive and paced (bench.sh's
 timing mode) after waiting for an idle machine (other workers' builds skew timings by 20% and add 100 ms hitches); flat
 scenarios with -flatscreenmode (the real flat-screen game: bench.sh's flat runs are vr_enabled 0 only). Scripts from

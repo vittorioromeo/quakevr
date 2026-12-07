@@ -1,15 +1,15 @@
-// vr_avatar_legstest.cpp -- vr_legs_test (legs, his note 2026-12-07: the feet "skating" rather than walking; ROUND26.md
-// "legs"): the local body's walk and run cycle measured on the posed body (from pose(), a phase at a time, each ended
-// by its own condition: a counted number of frames once the walk has settled, or the body past a place). For each
-// phase: how far each planted foot's ankle moves in the world through the middle of its stance (should be about
-// nothing: the "skating"), and through all of it (the roll heel to toe moves the ankle a little about the heel and the
-// ball), against the ground the body covers then; the step length and the cadence (counted landings); the knee's bend
-// planted and swinging; the swinging ankle's rise; the foot's pitch. `vr_legs_test` on vrarena's open floor: walking,
-// running, strafing, running backwards, a running circle, turning on the spot, stopping. `vr_legs_test slopes` on
-// vrtesthall: walking up its stairs and running up its ramp. `strip` after either prints `legstrip` lines (the legs'
-// joints, every second frame, walking and running) for Misc/quakevr/legs_strip.py. With vr_body_gait 0 (the old cycle)
-// the numbers only, no checks. `vr_legs_test stops` (gemrev4) on vrarena: stopping only, from a run at a few points of
-// the cycle and with vr_body_gait_duty_walk 0.5 (restored after): once stopped no foot lifts off, one step.
+// vr_avatar_legstest.cpp -- vr_legs_test (legs, his note 2026-12-07: the feet "skating" rather than walking;
+// archive/ROUND26.md "legs"): the local body's walk and run cycle measured on the posed body (from pose(), a phase at a
+// time, each ended by its own condition: a counted number of frames once the walk has settled, or the body past a
+// place). For each phase: how far each planted foot's ankle moves in the world through the middle of its stance (should
+// be about nothing: the "skating"), and through all of it (the roll heel to toe moves the ankle a little about the heel
+// and the ball), against the ground the body covers then; the step length and the cadence (counted landings); the
+// knee's bend planted and swinging; the swinging ankle's rise; the foot's pitch. `vr_legs_test` on vrarena's open
+// floor: walking, running, strafing, running backwards, a running circle, turning on the spot, stopping. `vr_legs_test
+// slopes` on vrtesthall: walking up its stairs and running up its ramp. `strip` after either prints `legstrip` lines
+// (the legs' joints, every second frame, walking and running) for Misc/quakevr/legs_strip.py. With vr_body_gait 0 (the
+// old cycle) the numbers only, no checks. `vr_legs_test stops` (gemrev4) on vrarena: stopping only, from a run at a few
+// points of the cycle and with vr_body_gait_duty_walk 0.5 (restored after): once stopped no foot lifts off, one step.
 // (legs3) Every sampled phase also checks a person's joints: the knee bent 0..150 deg and hinging forward (its bend
 // towards the leg's front, never backwards), the hip's flexion, abduction and adduction in a person's range; and prints
 // the ankles' least gap across the body, the knees' and ankles' place along the body's forward, the hips' bounce and

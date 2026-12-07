@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# split_shadow_test.sh <agent> -- splitshadow (ROUND26.md "splitshadow"): two splitscreen seats in different rooms of
+# split_shadow_test.sh <agent> -- splitshadow (archive/ROUND26.md "splitshadow"): two splitscreen seats in different rooms of
 # e1m1; each seat's map-light shadows steady (no slot freed, no world depth drawn again) and at full strength
 # (vr_splitshadow_test.cpp). Verdict "split_shadow_test: N passed, M failed".
 AGENT=${1:?agent}

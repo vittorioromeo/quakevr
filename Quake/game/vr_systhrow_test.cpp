@@ -1,4 +1,4 @@
-// vr_systhrow_test.cpp -- vr_systems_test 60 (ROUND26.md, "systhrow"): the systems audit's thrown-things items, synchronous
+// vr_systhrow_test.cpp -- vr_systems_test 60 (archive/ROUND26.md, "systhrow"): the systems audit's thrown-things items, synchronous
 // (one server frame), its entities removed after. Any map, any open floor; vr_carry_slam 1.
 //   strike    (sysauditB top 3, Props 3) one strike for every thrown, flung or dropped thing (VR_Thrown_Strike): a thrown
 //             prop into a grunt hurts and staggers it (a real throw never staggered); a thrown gun into a barrel splinters

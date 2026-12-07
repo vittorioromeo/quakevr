@@ -1165,7 +1165,7 @@ struct HeldCommands
 bool fitsNow(int n)
 {
     // (signon 0: connected, the server's serverinfo not yet read; reading it clears cls.message (CL_ClearState), so a command
-    // written now was lost: a script's "map x; god" never reached the server; ROUND26.md "alwaysfail2". Held until then.)
+    // written now was lost: a script's "map x; god" never reached the server; archive/ROUND26.md "alwaysfail2". Held until then.)
     return cls.signon > 0 && cls.message.cursize + n + 2 <= cls.message.maxsize; // (clc_stringcmd, the text, its NUL)
 }
 

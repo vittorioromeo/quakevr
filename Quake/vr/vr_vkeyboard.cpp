@@ -1,4 +1,4 @@
-// vr_vkeyboard.cpp -- the floating keyboard (vr_vkeyboard.hpp; ROUND26.md "vrkeyboard").
+// vr_vkeyboard.cpp -- the floating keyboard (vr_vkeyboard.hpp; archive/ROUND26.md "vrkeyboard").
 //
 // One image (keyW x keyH virtual pixels, drawn with Quake's 2D functions into its own target each frame it shows),
 // shown on a quad below the menu's panel in the headset or over the window's foot on a flat screen with a gamepad. Its

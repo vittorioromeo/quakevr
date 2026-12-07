@@ -1,5 +1,5 @@
 #!/bin/bash
-# agspear_test.sh <agent> -- an armed grunt with the spear (spearfix; ROUND26.md "spearfix"): vr_agrunt_test 230
+# agspear_test.sh <agent> -- an armed grunt with the spear (spearfix; archive/ROUND26.md "spearfix"): vr_agrunt_test 230
 # (QC/vr_armedgrunt_spear_test.qc), headless, fast mode: held two-handed, its head at its enemy, its thrust hurts you; and
 # the engine's vr_agholds_report line `agpole ...: both on the shaft` (each hand's grip within 3.5 units of the shaft).
 # An eyeshot of its hold: <gamedir>/eyeshots (the first of the run). Ends `agspear: N passed, M failed`.

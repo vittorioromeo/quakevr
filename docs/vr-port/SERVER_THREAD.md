@@ -4,7 +4,7 @@
 audit is back in the code (`vr_server_thread_check`, vr_servertick.cpp: today's check points, the Box3D queries and the
 ragdoll store's readers, the tick's main-thread services and, at check 2, every `cl` read inside the tick), and
 `vr_server_thread 2` runs the threaded order on the main thread (the frame's last tick and the read after the screen)
-for his latency verdict. The runtime RACE list and mode 2's results: audit1a.md's S0 / S1 sections, ROUND26.md
+for his latency verdict. The runtime RACE list and mode 2's results: audit1a.md's S0 / S1 sections, archive/ROUND26.md
 "svthread1". The text below is the October design; its check 2 is now `vr_server_thread 2`.
 
 **SHELVED (2026-10-17).** The threading is not being pursued, and the audit tool was removed with the other perf
