@@ -537,3 +537,34 @@ His items (2026-12-07, mp_local1.ps1), audited by root cause; fixed by pattern, 
   point and turn in the part's frame) to him (stats or a snapshot record, as STAT_QVR_FOEGRAB*); limbHold reads it on a
   remote client against vr_netragdoll's drawn parts. His copy on the others follows (they draw his hands as he drew
   them). The press-back the same way.
+## gunbody258: a knocked-down enemy's gun stays out of its own body again; agrunt 258 bisected (branch agent/gunbody258, 2026-12-07)
+
+- **Bisect** (seed 1, built per commit): not a next commit. 9982457ea3 is not corpsegun's merge (it is a later branch's,
+  with corpsegun already in next); corpsegun's first merge of next debaf61932 passes 4/0, as does 45092b7b4d.
+  **corpsegun5 f4caa66352** fails (3/1, rocket launcher 3.72 falling); next's merge of corpsegun 2254b332df 2/2 (as now).
+  Mechanism: corpsegun's fix was a heavy gun with a welded wrist on every knocked ragdoll. corpsegun5 made a living
+  ragdoll's gun weightless off the level (its aims and tugs), and its "pressed into the level: own body yields" turns
+  off the torso's contacts on the gun just as the body lands on it. corpsegun6 (vr_knockdown_gun_level, default 0)
+  then gave living ragdolls next's weightless shape and free wrist again. Weightless, the hand's tiny mass at the end of
+  the gun's lever gives way to the falling torso. And the drawn hand turning off its part remakes the shape almost every
+  step (463 refits in 3 cases), so its contacts never keep their push. Check: level 2 + gun_heavy 0 with the yield off
+  gives corpsegun's own numbers again (4/0, 0.19/0.02/0.53).
+- **Fix** (vr_box3d_gunbody.cpp easeSelfMass, gunSelfPushed; createRagdollGuns): a living ragdoll's gun off the level
+  gets its wrist welded from the start (followDrive, swept like the level's), and it weighs vr_knockdown_gun_self_weight (new
+  tunable, 2) times vr_knockdown_gun_weight from its making. The weight stays while a contact with its own parts carries
+  impulse, plus 0.1 s, then eases out over 0.04 s. Aims and tugs: self-contacts are refused there, so the gun is
+  weightless as before (still welded). gunPressed is now only for level guns. 0: as before.
+- Tried and dropped: weight only (shotgun 1.6 falling); weld only (2/2); weight 1x (rocket lying 1.25); welded at the
+  first push, or unwelded when the weight eases out (rocket launcher 2-3; 264 4 fails).
+- Tests: agrunt 258 4/0 on seeds 1, 2, 3 (worst: rocket launcher 0.85 falling / 0.57 lying, limits 1.5 / 1.0; shotgun
+  0.26); 280 4/0, 281 1/0, 271 19/0, 21/92/248 pass; tunables_test 15/0. 238 fails 7/1 with the tunable at 0 too
+  (elite3 recover: not this change).
+- **Open: agrunt 264 (ragspring) 8/1**: "grunt rifle step" fails (jitter 4.1 deg, limit 2; overshoot 11.7) where next
+  passes it. Next itself fails the "grunt rifle moving" and "enforcer rifle moving" cases (7/2, run with the tunable at
+  0), and this change passes them. The welded wrist under an aim from the floor is the likely cause. Unwelding while
+  weightless failed 258 and four 264 cases. Next: unweld only during an aim (contacts.cpp gunYields).
+- **Follow-up (aim unweld, not kept):** unwelding during gunYields kept 258 at 4/0 on seeds 1-3, but 264 stayed 8/1
+  (rifle step: jitter 4.7). Also unwelding and making the gun weightless for the aim's whole clip gave 6/3. 264 is
+  chaotic case by case even on next (tunable 0): 7/2 on seeds 1, 2 and 3, but the failing cases change by seed
+  ("grunt rifle step" fails there on seed 2). The committed version is 8/1, 6/3, 6/3 on seeds 1-3: one case
+  more than next over the three seeds, and a different case each time. The diff is in scratch/gb258_aimunweld.diff.

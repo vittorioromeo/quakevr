@@ -1495,6 +1495,7 @@ QVR_TUNABLE(vr_knockdown_stir_joints, "2") // joints moving at once (1..4), each
 QVR_TUNABLE(vr_knockdown_stir_head, "1") // how likely a move is its head's (a weight; 0: never)
 QVR_TUNABLE(vr_knockdown_stir_arms, "1") // its arms' and hands' (a weight; 0: never)
 QVR_TUNABLE(vr_knockdown_stir_legs, "0.6") // its legs' (a weight; 0: never)
+QVR_TUNABLE(vr_knockdown_gun_self_weight, "2") // a living ragdoll's held weapon box off the level (vr_knockdown_gun_level under 2) while its own body pushes on it (a fall onto it, lying on it): weighs this many times vr_knockdown_gun_weight, its wrist welded, held 0.1 s after the last push (0..10; 0: weightless with a free wrist, as before; agrunt 258)
 QVR_TUNABLE(vr_knockdown_stir_force, "1") // the moves' drive: its stiffness and how much of a limb's weight it lifts, times this (0..10; under 1 a limb on the floor may lag its turn)
 
 // Combat > Melee
