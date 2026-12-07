@@ -967,7 +967,7 @@ inline constexpr Tunable vr_flat_body_bob{"vr_flat_body_bob", "1", tunableValue(
 inline constexpr Tunable vr_flat_ads_sway{"vr_flat_ads_sway", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_flat_ads_sway_side{"vr_flat_ads_sway_side", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_flat_ads_sway_up{"vr_flat_ads_sway_up", "0.3", tunableValue("0.3")};
-inline constexpr Tunable vr_flat_ads_bob{"vr_flat_ads_bob", "0.15", tunableValue("0.15")};
+inline constexpr Tunable vr_flat_ads_bob{"vr_flat_ads_bob", "0.05", tunableValue("0.05")};
 inline constexpr Tunable vr_flat_bob_fwd{"vr_flat_bob_fwd", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_ads_bob_fwd{"vr_flat_ads_bob_fwd", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_flat_bob_look_down{"vr_flat_bob_look_down", "0.25", tunableValue("0.25")};
