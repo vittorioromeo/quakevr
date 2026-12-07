@@ -373,3 +373,28 @@ qvr-kit review/soundpass2/index.html (made by scratch/sp2_review.py in the workt
 - Tests: svtickprof smoke (200 ticks, 0 lost); agrunt 280 4/0, 281 1/0, 258 2/2; flatholsterbob 22/6; flat_feet 15/1;
   flatplay 30/1; gunshape 24/0; testbatch selftest 5/0. The failing ones fail the same on origin/next's code (same tree,
   change stashed): agrunt_258 2/2, flatholsterbob 22/6, flat_feet 15/1, flatplay 30/1.
+
+## nextfails: the four tests failing on origin/next, bisected; no code changed (branch agent/nextfails, 2026-12-07, NOT DONE)
+
+Each test built and run on first-parent commits of next (worktree scratch/nextfails_bisect*.sh, results in
+scratch/nextfails_bisect*.txt). None is a plain regression with an obvious fix; each needs his call or a deeper worker.
+- **flat_feet 15/1** (walking: seat 1's own lower foot -0.78..5.77 units, 0.5 allowed): passes up to the Pi's avatarikfix
+  (11e1569ee6, 16/0), fails from **terrainik 9caf94c0c4** (per-foot ground traces, sole-to-normal tilt, pelvis drop
+  solver) on a flat floor. Likely a real regression (a planted foot ~0.3 units too deep) in vr_avatar_legs.cpp; not
+  fixed: the terrain IK is the Pi's live work, and where the depth comes from (the pelvis drop's extra `0.06 * leg` once
+  past 0.5, the sole tilt, or a trace's ground Z) needs instrumenting.
+- **flatplay 30/1** (hands locked to the view with sway/bob/lag 0: 0.84 units strafing, 0.81 turning; 0.05 allowed) and
+  **flatholsterbob 22/6** (pouch and right chest holster off the eye at sliders 0 0): both pass to ef66a37314 (12-01,
+  31/0, 24/0) and fail from **tpbody 31abb111a9** (trunk gait motion, the swinging free arm, armNatural). Not stale limits:
+  - flatplay's lock walk is on the ground (setpos turns noclip on, the script's `noclip` turns it off, as always): with
+    `vr_flat_gait_trunk 0` the drift is 0.77 strafing / 0.18 turning, so the trunk motion is most of the turn's and
+    something else (the arm's reach on the swaying shoulder?) the strafe's.
+  - flatholsterbob at HEAD has a second, later cause: **flatbob be4f4a66ec** (12-06, the body posed off the eye without
+    Quake's view bob, by design) makes the belt bob 5.3-5.5 units against the eye; with `vr_flat_body_quake_bob 1` it is
+    0.9 up and 2.95 across (the trunk sway, the hips' stride). "0 0: still on the drawn belt AND still on the screen"
+    can no longer both hold: **his decision** whether at slider 0 the pouch and chest holsters ride the camera (still on
+    the screen, off the belt by the bob) or stay on the unbobbed belt (the check then measured off the body's own eye).
+- **agrunt 258 2/2** (gunbody: shotgun falling 1.70 > 1.5; rocket launcher falling 2.08, lying 1.83 > 1.0): fails on every
+  next commit sampled since the test exists (12-02 2/2, 12-03 3/1, 12-04..12-07 2/2): the known fail of archive/ROUND26.md.
+  It passed only on corpsegun's own branch (7c4e6a28d7, 4/0); corpsegun5-9's gun-mass changes not bisected.
+- Tests run: the four on 15 commits; no fix, so no tests_for list.
