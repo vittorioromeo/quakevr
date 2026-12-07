@@ -101,7 +101,12 @@ enum class GearBob
     Chest
 };
 [[nodiscard]] glm::vec3 drawnGearRide(const hands::State& s, GearBob gear = GearBob::Belt);
-// Holster `h`'s drawn sleeve and gun: the hips' by the belt's sliders, the chest's by theirs, the shoulders' none.
+// (flatholsterleg) Flat-screen play with the full body's legs: the share by which the hip holsters (and their guns) are
+// fixed on the thighs as posed (vr_flat_holster_on_thigh: 1 on them, crouched too; 0 as with a headset: carried by the
+// pelvis, riding the legs by vr_holster_leg_follow, the crouched shift and turn). 0 with a headset.
+[[nodiscard]] float flatHolsterOnThigh();
+// Holster `h`'s drawn sleeve and gun: the hips' by the belt's sliders (on the thigh: the body's ride), the chest's by
+// theirs, the shoulders' none.
 [[nodiscard]] glm::vec3 drawnHolsterRide(const hands::State& s, Holster h);
 
 // The gear hidden while the player is dead (vr_dead_hide_gear, on; the author's note
