@@ -1,5 +1,5 @@
 #!/bin/bash
-# ammomags_test.sh <agent> -- the ammo follows the rounds loaded (ammomags; ROUND26.md "ammomags"), headless:
+# ammomags_test.sh <agent> -- the ammo follows the rounds loaded (ammomags; archive/ROUND26.md "ammomags"), headless:
 #   vr_reload_test 51: the QC checks at once (switch refused, pouch halves, lava magazine fires lava, no mixed launcher
 #     loads, the simple mode and flat play keep the switch);
 #   52-55 by the mock's hands: an empty nailgun in the off hand; the main hand takes from the pouch's left half

@@ -1,4 +1,4 @@
-"""agarmor_dump_view.py -- pictures of an armed humanoid's armour as it is made (xbowarmour; ROUND26.md, "xbowarmour").
+"""agarmor_dump_view.py -- pictures of an armed humanoid's armour as it is made (xbowarmour; archive/ROUND26.md, "xbowarmour").
 
 Reads the "agd" lines `vr_agarmor_dump <model>` prints (vr_agarmor.cpp dump_f) from a run's console output and draws,
 flat-shaded with a painter's sort, in four views (front, its right side, behind, three-quarter):

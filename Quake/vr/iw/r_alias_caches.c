@@ -152,10 +152,12 @@ static aliasdepthentry_t *R_AliasDepthSlot (const entity_t *e, qboolean *hit)
 // R_SetupEntityTransform, VR_AliasPreTransform/PostTransform), the light at its origin (R_LightPoint's, before the
 // dynamic lights: those are culled by each eye's frustum), its vertex count and zero blend, its Quake VR instance data
 // (VR_AliasInstance) and its smooth animation's (R_AliasSmoothInstance: its swing rows kept and added to the second
-// eye's batch where it lands). Done per eye still: the portals (which side of a gate), the cull, the alpha, the dynamic
-// lights and the light's minimums and clamp, the near-eye flags, the batching, and the view entities' instance data (a
-// bare forearm takes the body's ambient light as last drawn: the first eye draws the hands before the body, the second
-// after; the hands, weapons and body are few). Never: cl.viewent (its gun offsets
+// eye's batch where it lands), and (eyerepeat) its finished light where the shader adds the dynamic lights (per pixel:
+// R_AliasFinishShared). Done per eye still: the portals (which side of a gate), the cull, the alpha, the light's finish
+// for the view entities and under Quake's flat dynamic lights (each eye's own list), the near-eye flags, the batching,
+// and your jointed hands' instance data (VR_AliasEyeShareable: a bare forearm takes the body's light as last drawn: the
+// first eye draws the hands before the body, the second after; r_perf_off 134217728: every view entity's, as before).
+// Never: cl.viewent (its gun offsets
 // follow the eye's axes), the views through teleporters, the shadow maps, r_showtris/r_showbboxes, the spectator's view,
 // the drawn moves' log. Mode 2 (the check): the second eye sets everything up anew and compares (vr_alias_eye_cache_stats).
 #define ALIASEYE_CACHE_SIZE		2048	// a power of two
@@ -172,6 +174,8 @@ typedef struct {
 	float		model_matrix[16];
 	float		bounds_matrix[16];
 	vec3_t		light;		// R_LightPoint's
+	int			finok;		// eyerepeat: the finished light kept too (R_AliasFinishShared)
+	vec3_t		finished;
 	int			totalverts;
 	int			zeroblend;
 	int			smoothfirst;	// its swing rows: where they are kept (VR_AnimSmoothKeep), how many, where they were in the batch
@@ -189,7 +193,8 @@ static int				aliaseyegens;	// the last frame's
 
 // vr_alias_eye_cache_stats: what the second eyes found since the last call; the check's mismatches by part
 enum { AEYE_HIT, AEYE_TRANSFORM_ONLY, AEYE_MISS, AEYE_CHECKED, AEYE_BAD_LERP, AEYE_BAD_MATRIX, AEYE_BAD_LIGHT,
-	AEYE_BAD_COUNTS, AEYE_BAD_VR, AEYE_BAD_SMOOTH, AEYE_NUMSTATS };
+	AEYE_BAD_COUNTS, AEYE_BAD_VR, AEYE_BAD_SMOOTH,
+	AEYE_FINISH_KEPT, AEYE_FINISH_REDO, AEYE_INST_VIEW, AEYE_INST_LATE, AEYE_BAD_FINISH, AEYE_NUMSTATS }; // eyerepeat: the second eye's light finishes taken and made again, its instance data made again (a view entity's; one culled in the first eye), the check's finishes that differ
 static int				aliaseyestats[AEYE_NUMSTATS];
 
 void R_AliasEyeCacheBegin (int mode)
@@ -398,7 +403,7 @@ changed its pose said, not as the latest says. (Each message sends the time to i
 the lerp's end wandered by a few milliseconds from message to message, and the pose went back and forth by as much, in slow
 motion several frames' worth: a knocked-down monster's get-up jittered in bullet time.) A lerp begun by a message
 without one ends as it began, lerptime after its start: a later lerpfinish (a think begun out of turn: a leaping dog
-landing) stretched it, and the pose was drawn back along it (ROUND26.md, "doglerp").
+landing) stretched it, and the pose was drawn back along it (archive/ROUND26.md, "doglerp").
 =================
 */
 float R_FrameLerpFinish (const entity_t *e)

@@ -1,7 +1,7 @@
 // vr_amb_flies.hpp -- flies round corpses and gibs (ambwebs; his request 2026-12-05: "a small swarm buzzing round corpses
 // and gibs after a delay (a few seconds), tiny dark specks with a faint buzz sound ..., scatter when something moves
 // near/hits the body, settle again, gone when the corpse is gibbed/removed. Cap swarms and flies near the view";
-// docs/vr-port/ROUND26.md, "ambwebs").
+// docs/vr-port/archive/ROUND26.md, "ambwebs").
 //
 // - Client-side, from what this client sees: a body is a monster's or a player's model (or a gib, a head) that has lain
 //   still (its place and its frame unchanged: dead) for vr_amb_flies_delay seconds; its swarm comes a fly at a time. It

@@ -12,7 +12,7 @@
 // see-through, taken from the frame cache) leaves its slot untaken: nothing it did ahead is kept. So every cache ends
 // as without it, and the instance rows and their batches are the same (vr_alias_rows_hash; vr_alias_jobs 2 works each
 // taken part out again and compares). The plan for the rest of the set-up (transforms, cull, the instance data's hooks,
-// the smooth rows): ROUND26.md, "aliaspool".
+// the smooth rows): archive/ROUND26.md, "aliaspool".
 
 #include "q_defs.h"
 #include "render.h"

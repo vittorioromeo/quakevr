@@ -110,6 +110,10 @@ struct State
 // upload buffer at each call.
 void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& state, Texture texture = 0);
 
+// Whether a draw now with `state` and a State::prevFromNow would write its own motion (its prevFromNow aside): when
+// not, draws that differ only in it are one draw's pixels (drawcalls: text3d's screens merged, vr_draw_merge 1).
+[[nodiscard]] bool ownMotionWritten(const State& state);
+
 // Triangles kept in a vertex buffer of their own, for ones that stay the same over many frames (the settled decals):
 // uploaded when they change, then drawn from it in both eyes and every frame until they change again.
 struct StaticTriangles

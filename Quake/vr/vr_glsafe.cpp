@@ -1527,9 +1527,92 @@ extern "C" int VR_GLQueryWaits(GLuint id)
     return available ? 0 : 1;
 }
 
+// eyerepeat: the glGet / glIsEnabled / query / flush calls by call site (glquake.h's VR_GLGET_SITE), counted from one
+// vr_gl_get_report to the next and printed per frame, the busiest first: which state reads a frame makes.
+extern "C" int vr_glget_sites = 0; // seat-shared: the GL context's (a debug count)
+namespace
+{
+struct GlGetSite
+{
+    const char*        file  = nullptr;
+    int                line  = 0;
+    unsigned           pname = 0;
+    unsigned long long calls = 0;
+};
+struct GlGetSites
+{
+    GlGetSite sites[256]{};
+    int       used   = 0;
+    int       frames = 0;
+} glGetSites; // seat-shared: the GL context's calls (a debug count)
+
+void glGetReport_f()
+{
+    if (!vr_glget_sites)
+    {
+        glGetSites     = GlGetSites{};
+        vr_glget_sites = 1;
+        Con_Printf(
+            "vr_gl_get_report: counting the GL state reads by call site; again to print (\"vr_gl_get_report stop\": off)\n");
+        return;
+    }
+    // (insertion order, then the busiest first: a few hundred sites at most)
+    GlGetSite* s = glGetSites.sites;
+    for (int i = 1; i < glGetSites.used; i++)
+    {
+        for (int j = i; j > 0 && s[j].calls > s[j - 1].calls; j--)
+        {
+            const GlGetSite t = s[j];
+            s[j]              = s[j - 1];
+            s[j - 1]          = t;
+        }
+    }
+    const double       frames = static_cast<double>(za::max(1, glGetSites.frames));
+    unsigned long long all    = 0;
+    for (int i = 0; i < glGetSites.used; i++)
+    {
+        all += s[i].calls;
+    }
+    Con_Printf("vr_gl_get_report: %d frames, %.1f state reads a frame, %d sites\n",
+               glGetSites.frames,
+               static_cast<double>(all) / frames,
+               glGetSites.used);
+    for (int i = 0; i < glGetSites.used && i < 40; i++)
+    {
+        const char* slash = s[i].file;
+        for (const char* c = s[i].file; *c; c++)
+        {
+            slash = (*c == '/' || *c == '\\') ? c + 1 : slash;
+        }
+        Con_Printf("  %7.2f  %s:%d 0x%04x\n", static_cast<double>(s[i].calls) / frames, slash, s[i].line, s[i].pname);
+    }
+    const bool stop = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "stop");
+    glGetSites      = GlGetSites{};
+    vr_glget_sites  = stop ? 0 : 1;
+}
+} // namespace
+
+extern "C" void VR_GLGetSite(const char* file, int line, unsigned pname)
+{
+    for (int i = 0; i < glGetSites.used; i++)
+    {
+        GlGetSite& s = glGetSites.sites[i];
+        if (s.line == line && s.pname == pname && s.file == file)
+        {
+            s.calls++;
+            return;
+        }
+    }
+    if (glGetSites.used < static_cast<int>(countof(glGetSites.sites)))
+    {
+        glGetSites.sites[glGetSites.used++] = GlGetSite{file, line, pname, 1};
+    }
+}
+
 // GL_EndRendering, before the swap: the first frames named; the start-up's end, frames after the first map spawned.
 extern "C" void VR_GLFrame(void)
 {
+    glGetSites.frames += vr_glget_sites;
     const bool wasCounting = glSyncs.counting;
     glSyncs.counting = glSyncs.asked || qvr::vr_gl_sync_count.value > 0.f; // (no longer sticky once the cvar is 0)
     if (glSyncs.counting && !wasCounting)
@@ -1869,5 +1952,6 @@ extern "C" void VR_GLSafeInit(void)
     Cmd_AddCommand("vr_gles_readback_test", readbackTest_f);
     Cmd_AddCommand("vr_glsafe_judge_test", judgeTest_f);
     Cmd_AddCommand("vr_gl_sync_report", syncReport_f);
+    Cmd_AddCommand("vr_gl_get_report", glGetReport_f);
     Cmd_AddCommand("vr_gl_play_compiles", playCompiles_f);
 }

@@ -1,5 +1,5 @@
 #!/bin/bash
-# questdefaults_test.sh <agent> (ROUND26.md, "questdefaults"): the Quest's per-map values and light shafts off there.
+# questdefaults_test.sh <agent> (archive/ROUND26.md, "questdefaults"): the Quest's per-map values and light shafts off there.
 # Run 1 (-game ad; vr_render_scale and vr_dynres_min at their defaults, the Quest's per-map values set): ad_tears caps
 # the ceiling at vr_render_scale_ad_max 0.9; vrstart (back in Quake's campaign) lowers the floor to vr_dynres_min_hub
 # 0.55; e1m1 has neither (nothing written into the player's cvars). Run 1b (the Standalone preset applied, as on the

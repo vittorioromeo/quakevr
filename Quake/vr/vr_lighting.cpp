@@ -2109,8 +2109,8 @@ void layeredCheck_f()
 // differ from the first eye's (none expected).
 void eyeCacheStats_f()
 {
-    int s[10] = {};
-    R_AliasEyeCacheStats(s, 10);
+    int s[15] = {};
+    R_AliasEyeCacheStats(s, 15);
     Con_Printf("vr_alias_eye_cache_stats (vr_alias_eye_cache %g): second eye %d found, %d transform only, %d not found\n",
                static_cast<double>(vr_alias_eye_cache.value),
                s[0],
@@ -2124,6 +2124,16 @@ void eyeCacheStats_f()
                s[7],
                s[8],
                s[9]);
+    // eyerepeat: what the second eye still makes (its light finished: a view entity's, Quake's flat dynamic lights;
+    // its instance data: a view entity's, one culled in the first eye), and the check's finished lights that differ
+    Con_Printf(
+        "  second eye: light finish kept %d, made %d; instance data made %d (your hands; view entities), %d (culled in the first); "
+        "checked: finish differs %d\n",
+        s[10],
+        s[11],
+        s[12],
+        s[13],
+        s[14]);
     int taken = 0, checked = 0, bad = 0;
     R_AliasDepthShareStats(&taken, &checked, &bad);
     Con_Printf("  first eye (vr_shadow_setup_share %g): %d transforms from the shadow pass, %d checked, %d differ\n",

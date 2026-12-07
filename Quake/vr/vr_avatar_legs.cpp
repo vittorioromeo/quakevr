@@ -261,16 +261,17 @@ namespace
 }
 
 // The walk and run cycle (legs, his words 2026-12-07: "the feet appear more to be "skating" than walking ... use more
-// realistic movement of the knee, feet, and leg limbs"; vr_body_gait 1; ROUND26.md "legs"). A foot's cycle is its stance,
-// planted where it landed in the world (locked: it never slides however fast the body goes), then its swing, an arc from
-// where it lifted off to half the stance's ground ahead of where it stands under the body. The stance's share of the cycle
-// (the duty) is a person's: 0.6 walking, about a third jogging, less sprinting; walk and run blend by the speed. The
-// cadence is a person's at the speed (the bloody footprints' steps), more where the ground a planted foot passes under the
-// body (the speed over the time it stands) would be more than the leg reaches (vr_body_gait_reach): a shorter stance down
-// to a sprint's first, then quicker steps. The foot rolls heel to toe through the stance (landing on the heel walking, the
-// midfoot running; pushing off the ball), the ankle moving about the heel or the ball so the sole stays put. Running, the
-// heel kicks up behind early in the swing and the hips sink a little so the planted leg reaches the stance's ends bent.
-// Stopping, the swinging foot finishes its step; then the standing feet (updateStance) carry on from where they are.
+// realistic movement of the knee, feet, and leg limbs"; vr_body_gait 1; archive/ROUND26.md "legs"). A foot's cycle is
+// its stance, planted where it landed in the world (locked: it never slides however fast the body goes), then its
+// swing, an arc from where it lifted off to half the stance's ground ahead of where it stands under the body. The
+// stance's share of the cycle (the duty) is a person's: 0.6 walking, about a third jogging, less sprinting; walk and
+// run blend by the speed. The cadence is a person's at the speed (the bloody footprints' steps), more where the ground
+// a planted foot passes under the body (the speed over the time it stands) would be more than the leg reaches
+// (vr_body_gait_reach): a shorter stance down to a sprint's first, then quicker steps. The foot rolls heel to toe
+// through the stance (landing on the heel walking, the midfoot running; pushing off the ball), the ankle moving about
+// the heel or the ball so the sole stays put. Running, the heel kicks up behind early in the swing and the hips sink a
+// little so the planted leg reaches the stance's ends bent. Stopping, the swinging foot finishes its step; then the
+// standing feet (updateStance) carry on from where they are.
 [[nodiscard]] bool newGait()
 {
     return vr_body_gait.value != 0.f;

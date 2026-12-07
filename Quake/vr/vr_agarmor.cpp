@@ -159,7 +159,7 @@ constexpr Wearer wearers[] =
     {{"progs/vrgrunt.mdl", -1e9f},
      // (AD's death guard and crossbow knight as armed knights: their authored rigs, as the knight's; vr_monstermods.cpp)
      {"progs/vrdguard.mdl", -1e9f},
-     // (the crossbow knight's armour made clean: his rest pose's arms on his body; his note, 2026-12-06; ROUND26.md, "xbowarmour")
+     // (the crossbow knight's armour made clean: his rest pose's arms on his body; his note, 2026-12-06; archive/ROUND26.md, "xbowarmour")
      {.model = "progs/vrdcrossbow.mdl", .backCut = -1e9f, .clean = true},
      {"progs/soldier.mdl", -1e9f},
      {.model = "progs/vrenforcer.mdl", .backCut = -10.5f, .hipFrom = -0.5f},
@@ -2957,10 +2957,10 @@ bool skinRingOf(const Body& b, const PieceFrame& f, const PlateGrid& g, int ring
     return true;
 }
 
-// armour.txt's sleeve ends on a joint's bridge (ROUND26.md, "ogresleeves"): each end's ring (the plates' row and the
-// skin's there) moved (start_offset on its own piece's sleeve, else end_offset on the other's) and sized round its
-// middle (start_radius / end_radius alike), in the rest pose (the ring rides its bones); the lower end's ring turned
-// round its line by the joint's twist (the upper sleeve's, else the lower's). Nothing set: nothing touched.
+// armour.txt's sleeve ends on a joint's bridge (archive/ROUND26.md, "ogresleeves"): each end's ring (the plates' row
+// and the skin's there) moved (start_offset on its own piece's sleeve, else end_offset on the other's) and sized round
+// its middle (start_radius / end_radius alike), in the rest pose (the ring rides its bones); the lower end's ring
+// turned round its line by the joint's twist (the upper sleeve's, else the lower's). Nothing set: nothing touched.
 void sleeveEnds(Bridge& br, const armourdata::Override& tu, const armourdata::Override& tl)
 {
     using namespace armourdata;

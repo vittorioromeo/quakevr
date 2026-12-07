@@ -7547,8 +7547,48 @@ game::Str VR_WallTorch_FireAt (Ent t, glm::vec3 xHead)
 		// return "lava";
 		return qstr::lava;
 	}
-	// for(i = 0; i < vr_fire_spots; i++)
+	// (svtickopt) the spots straight from their arrays, one too far for any test below passed over: the same answer
+	// (each test is a segment reaching at most 32 units from the spot, by under 12: 44 units), without the arrays'
+	// getters and the segment tests for every flame of the map (a blade lying in AD's crypts tested ~200 flames at each
+	// of its metal points every tick). Then the loop below only checks its end, as the walk's last pass did.
 	i = 0.0f;
+	if (G->vr_fire_spots <= 256.0f && !((int)sv_perf_off.value & 65536)) // (sv_perf_off 65536: the walk, as before)
+	{
+		constexpr float farSq = 50.0f * 50.0f;
+		for (int k = 0; static_cast<float> (k) < G->vr_fire_spots; k++)
+		{
+			frame.loop ();
+			const float large = G->vr_fire_spot_large[k];
+			if (large == 3.0f)
+				continue; // a candle: nails only
+			const glm::vec3 spot = G->vr_fire_spot[k];
+			const glm::vec3 d = xHead - spot;
+			if (qdot (d, d) > farSq)
+				continue;
+			if (large == 2.0f)
+			{
+				if (qc::VR_PointSegmentDistance (xHead,
+				                                 spot + glm::vec3 (0.0f, 0.0f, 1.0f),
+				                                 spot + glm::vec3 (0.0f, 0.0f, 16.0f)) < 6.0f)
+					return qstr::a_burning_torch;
+				continue;
+			}
+			if (large == 1.0f)
+			{
+				if (qc::VR_PointSegmentDistance (xHead,
+				                                 spot + glm::vec3 (0.0f, 0.0f, -6.0f),
+				                                 spot + glm::vec3 (0.0f, 0.0f, 32.0f)) < 12.0f)
+					return qstr::a_large_flame;
+				continue;
+			}
+			if (qc::VR_PointSegmentDistance (xHead,
+			                                 spot + glm::vec3 (0.0f, 0.0f, -6.0f),
+			                                 spot + glm::vec3 (0.0f, 0.0f, 12.0f)) < 9.0f)
+				return qstr::a_flame;
+		}
+		i = G->vr_fire_spots;
+	}
+	// for(i = 0; i < vr_fire_spots; i++)
 	for (;;)
 	{
 		frame.loop ();

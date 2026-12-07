@@ -1,5 +1,5 @@
 // vr_agaltammo.hpp -- altammo: the toolgun's Alt Ammo for the armed humanoid it spawns (QC-side
-// Quake/game/vr_armedgrunt_altammo.cpp reads it as the spawn arms it; docs/vr-port/ROUND26.md "altammo").
+// Quake/game/vr_armedgrunt_altammo.cpp reads it as the spawn arms it; docs/vr-port/archive/ROUND26.md "altammo").
 #pragma once
 
 namespace qvr::agaltammo

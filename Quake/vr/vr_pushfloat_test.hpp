@@ -1,5 +1,5 @@
 // vr_pushfloat_test.hpp -- vr_push_float_test: a map pickup floating over a mover rides it (ambfix3; SV_PushMove's
-// "floating" riders, sv_phys.c). docs/vr-port/ROUND26.md, "ambfix3".
+// "floating" riders, sv_phys.c). docs/vr-port/archive/ROUND26.md, "ambfix3".
 #pragma once
 
 namespace qvr::pushfloat

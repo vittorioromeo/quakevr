@@ -1682,12 +1682,7 @@ void ensureOwnMotionProgram()
 // depth: the engine's test, pulled a little towards the eye so the second program's rounding never loses a pixel).
 void drawOwnMotion(za::SizeT count, const glm::mat4& mvp, const State& state)
 {
-    if (!state.prevFromNow || state.blend != Blend::Opaque || !state.depthWrite || flatplay::active())
-    {
-        return;
-    }
-    ensureOwnMotionProgram();
-    if (!ownMotionProgram || !temporal::beginOwnMotion())
+    if (!state.prevFromNow || !ownMotionWritten(state) || !temporal::beginOwnMotion())
     {
         return;
     }
@@ -1935,6 +1930,16 @@ void drawVertices(GLuint buffer, const GLbyte* offset, za::SizeT count, const St
 }
 
 } // namespace
+
+bool ownMotionWritten(const State& state)
+{
+    if (state.blend != Blend::Opaque || !state.depthWrite || flatplay::active())
+    {
+        return false;
+    }
+    ensureOwnMotionProgram();
+    return ownMotionProgram && temporal::ownMotionReady();
+}
 
 void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& state, Texture texture)
 {

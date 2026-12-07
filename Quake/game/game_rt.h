@@ -22,6 +22,7 @@
 #include "q_defs.h" /* QVR (includes-9; zanclelib: none of the C library now, QCPP_SEQ is ZA_STRCMP): a game file that calls more includes it */
 #include "progs.h"
 #include "server.h"
+#include "vr/vr_svtickprof.h" /* QVR: the tick profiler's parts (qcpp_builtin, game_bicore.h) */
 
 extern "C"
 {
@@ -385,6 +386,7 @@ template <typename... A>
 static inline void qcpp_builtin (qcvm_t* vm, int fnum, const A&... a)
 {
 	qcpp_parms (vm, a...);
+	const SvProfScope prof (SVP_COUNT + fnum); // (vr_svtickprof's part; off: a load and a branch)
 	const builtin_t f = qcpp_builtins[fnum];
 	if (f)
 		f ();

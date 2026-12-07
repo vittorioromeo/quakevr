@@ -1,4 +1,4 @@
-// vr_bladeprop_test.cpp -- vr_systems_test 56 (sysauditB, ROUND26.md "Systems audit, part B"): a blade carried in the hand
+// vr_bladeprop_test.cpp -- vr_systems_test 56 (sysauditB, archive/ROUND26.md "Systems audit, part B"): a blade carried in the hand
 // as a prop (the loose bayonet, vr_bayonet) stabs, stays in and comes out by the hand weapon's one path (VR_Embed_Blow,
 // _Try, _Free), not only when thrown (wpnany). Any open floor; VR (the mock hand's stab, VR_EH_Blow's states).
 //   stab    the bayonet carried in the main hand, the mock hand's stab into a grunt's chest: it is stuck in him, the hand

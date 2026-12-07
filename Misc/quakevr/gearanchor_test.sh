@@ -1,5 +1,5 @@
 #!/bin/bash
-# gearanchor_test.sh <agent> -- Equipment Anchor Headset (vr_gear_anchor 1; GitHub #85 item 1, ROUND26.md "holsteranchor"):
+# gearanchor_test.sh <agent> -- Equipment Anchor Headset (vr_gear_anchor 1; GitHub #85 item 1, archive/ROUND26.md "holsteranchor"):
 # the holsters and pouches keep their place from the headset. Headless VR on e1m1, fast mode: vr_gear_anchor_test still
 # (every holster and pouch leant 30 degrees, the hips turned 45, walked 100 units and all three: each one's offset from the
 # head in the gear's yaw within 1 unit; the head pitched and rolled about the neck: none moved; Body mode: the hips' turn

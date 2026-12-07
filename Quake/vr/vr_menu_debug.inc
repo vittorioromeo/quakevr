@@ -1069,6 +1069,7 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_debug_frame_stall_ms),
         row(opt::vr_profile_detail),
         row(opt::vr_profile_glcalls),
+        row(opt::vr_draw_merge),
         row(opt::vr_profile_gpu),
         row(opt::vr_profile_interval),
         row(opt::vr_dynres_test_load),
@@ -1136,6 +1137,14 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_findradius_stats: QuakeC's findradius since the last time: calls a frame, how many went through "
                   "the area grid, its time a frame and a call, and with Check findradius on, the searches compared "
                   "with the walk and how many differed (0 expected)."),
+        command("Server Tick Profile: Start", "vr_svtickprof start")
+            .help("vr_svtickprof start: from now, where the server tick's time goes: each engine part, trace, link, "
+                  "builtin and game function, its calls, own and inclusive time a tick."),
+        command("Server Tick Profile: Print", "vr_svtickprof print")
+            .help("vr_svtickprof print: the server tick's costliest parts since Start, by own time a tick (in the "
+                  "console)."),
+        command("Server Tick Profile: Stop", "vr_svtickprof stop")
+            .help("vr_svtickprof stop: stops counting (Print still shows the window)."),
         row(opt::sv_fastpushmove),
         command("Pusher Search Stats", "sv_pushgrid_stats reset")
             .help("sv_pushgrid_stats: the pushers' grid since the last time: ticks it was built in, the pushes it "
@@ -1570,6 +1579,9 @@ za::Vector<Item> pageDebugProfiling()
         command("GL Sync Report", "vr_gl_sync_report")
             .help("vr_gl_sync_report: the GL calls that made the CPU wait for the GPU since the last report, per frame "
                   "(vr_gl_sync_count N: every N seconds)."),
+        command("GL State Reads Report", "vr_gl_get_report")
+            .help("vr_gl_get_report: the first starts counting the GL state reads (glGet, glIsEnabled, queries, flushes) "
+                  "by call site; each next one prints them per frame, the busiest first (\"vr_gl_get_report stop\": off)."),
         command("ES Texture Read-Back Test", "vr_gles_readback_test")
             .help("vr_gles_readback_test: every texture, the envmap and the shadow atlases read back by glGetTexImage "
                   "and by its OpenGL ES form (a framebuffer and glReadPixels), compared byte for byte; the verdict to "

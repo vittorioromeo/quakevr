@@ -1,4 +1,4 @@
-// vr_vrblade_test.cpp -- vr_systems_test 92 (vrblade, ROUND26.md "vrblade"): in VR a blade carried in the hand as a prop
+// vr_vrblade_test.cpp -- vr_systems_test 92 (vrblade, archive/ROUND26.md "vrblade"): in VR a blade carried in the hand as a prop
 // (the loose bayonet, vr_bayonet) strikes as a blade, as flat play's does since bayonet7b: a thrust leading with its tip
 // stabs and sticks, a sweep along its edge slashes, its hilt's (pommel's) touch stays a blunt, weak blow, never a stab.
 // Any open floor; VR (the mock hand's stab and sweep: VR_EH_Blow's states).

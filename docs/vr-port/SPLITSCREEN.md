@@ -1580,7 +1580,7 @@ the seat accessors (`ps()`, `lk()`, `item()`, `itemMem()`, `st()`, `rs()`, `enti
 
 ## 35. Flashbeam (2026-11-29): the other seats' torches' visible beams (his item 13)
 
-Each seat's view now shows the other seats' lit torches' cones of light in the air, as network play does (ROUND26.md,
+Each seat's view now shows the other seats' lit torches' cones of light in the air, as network play does (archive/ROUND26.md,
 "flashbeam"): `flashlight::drawOther` shapes them per seat (`SeatLamp::others`, seat::Part::Flashlight) and
 `drawTranslucent` draws them with the seat's own. Flashlight > Visible Beams (`vr_flashlight_beams`, default
 Everyone's). Checked by seat_render_test's torch steps (2 seats, guns mode): seat 2 lit, seat 1's view shows its beam;
@@ -1734,7 +1734,7 @@ His items 4, 7, 8 and 11 of 2026-11-28 (the test round after the merge; seats nu
   name`, `seat 2 color` and its Customize page's Body Build reach its server slot and seat 1's client (its calibration),
   seat 1's cvars and slot unchanged; the config's `seat_look` lines, seat 1's name as his; `seat_look_reset` and a
   `seat_look` line read back.
-- The seat tests touched (`seat_menu_test` coop and dm, `seat_bind_test`, `split_join_test`): ROUND26.md "splitmenu".
+- The seat tests touched (`seat_menu_test` coop and dm, `seat_bind_test`, `split_join_test`): archive/ROUND26.md "splitmenu".
 
 ## 39. Splitsync (2026-11-29): the other players' wounds and rope climb in every seat; armour after a gibbing
 
@@ -2064,14 +2064,14 @@ keys, its binds; cmd.c's seat markers run them as it), the mouse's motion goes t
 it the spare pads. Its bindings at the join are the keyboard player's (seat 1's, the config's) with the pads' layout
 where they leave a button free (`Key_SeatCopyBindings`). The headset player keeps no desktop device, and the desk seat
 nothing of the controllers: its move (`VR_AdjustMove`), its face buttons' bits, its comfort vignette and its local box
-(`hull::localNum`) are its own (flatseatleak, ROUND26.md).
+(`hull::localNum`) are its own (flatseatleak, archive/ROUND26.md).
 
 **Tools.** Gameplay a seat triggers acts for that seat's player: engine code that reaches the server's player asks
 `progs::seatPlayer()` (the current seat's client, `localPlayer`; client 0 only as a fallback), as the toolgun's picks,
 its armour and infection calls, its Cheats page's state and the vignette's shove do; commands a seat's menu or binds run
 go to its own client (cmd.c's seat markers). `progs::playerEdict()` (client 0, seat 1's: the headset player's in mixed
 seats) is left to the dev and debug tools (the studios, the test and diag commands, status prints); the studios refuse
-to open for any other seat (`seat::devToolRefused`: printed, nothing opened). The audit's list: ROUND26.md, deskseattools.
+to open for any other seat (`seat::devToolRefused`: printed, nothing opened). The audit's list: archive/ROUND26.md, deskseattools.
 
 **Renderer (phase 2).** Seat 1's eyes as now. The desktop window, which shows the mirror or the spectator camera
 (vr_window.cpp, its own SceneTargets), shows the desk seat's flat view instead: its own `SceneTargets` (the spectator's
@@ -2226,7 +2226,7 @@ opens his menu: his key_dest the menu, seat 1's the game, no pause (the server's
 under it, the menu drawn in his view every frame; Escape shuts it; his console down in his view, seat 1's toggleconsole
 refused meanwhile, up again; his menu's Quit, Enter: he leaves, the opt-in off, no menu left. 60 passed, 0 failed
 (pictures: his menu over his view, his console). Unchanged: seat_menu_test 52/0, split_join, seat_play, seat_opts,
-flatinput, mp_rules, a VR mock smoke (ROUND26.md "mixedseats-3"). The test lets a tapped desktop key go 2 frames later, as a
+flatinput, mp_rules, a VR mock smoke (archive/ROUND26.md "mixedseats-3"). The test lets a tapped desktop key go 2 frames later, as a
 hand does: down and up in one frame put the up after the menu it opened, whose keyboard capture took it.
 
 ### Phase 4 (agent/mixedseats-4, 2026-11-30): two listeners, the full coop test

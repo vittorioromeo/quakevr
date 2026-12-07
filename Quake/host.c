@@ -67,6 +67,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "steam.h"
 #include <setjmp.h>
 #include "vr/vr_tracy.h"
+#include "vr/vr_svtickprof.h" // QVR: the server tick's profiler (vr_svtickprof)
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
@@ -1214,7 +1215,10 @@ void Host_ServerFrame (void)
 	int		i, active; //johnfitz
 	qboolean	worldran = false; // QVR: SV_Physics ran (the climbable ropes stand while paused)
 	edict_t	*ent; //johnfitz
+	const int svprof = vr_svprof_on; // QVR: the tick profiler's root (vr_svtickprof)
 
+	if (svprof)
+		VR_SvProfPush (SVP_TICK); // QVR
 // run the world state
 	pr_global_struct->frametime = host_frametime;
 
@@ -1225,14 +1229,14 @@ void Host_ServerFrame (void)
 	SV_CheckForNewClients ();
 	VR_LockstepFrameBegin (); // QVR: the harness's lockstep: whether the world steps this frame (vr_mptest.cpp, B14b)
 
-	VR_ServerFrameBegin (); // QVR: this game's own player's view state into his slot (MP_PLAN B11a)
+	SVPROF (SVP_FRAMEBEGIN, VR_ServerFrameBegin ()); // QVR: this game's own player's view state into his slot (MP_PLAN B11a)
 
 // read client messages
 	// QVR BEGIN: profile
 	VR_ProfileBegin ("run clients"); // QVR: profile
 	{
 		double vrworld = VR_PlayerRunBegin (); // QVR: slow motion: the player's moves in its own time (Sandevistan)
-		SV_RunClients ();
+		SVPROF (SVP_RUNCLIENTS, SV_RunClients ());
 		VR_PlayerRunEnd (vrworld); // QVR
 	}
 	VR_ProfileEnd (); // QVR
@@ -1265,15 +1269,17 @@ void Host_ServerFrame (void)
 //johnfitz
 
 	if (!VR_LockstepHolds ()) // QVR: (a held lockstep frame changes nothing: its frame end waits for the step)
-		VR_ServerFrameEnd (worldran); // QVR
+		SVPROF (SVP_FRAMEEND, VR_ServerFrameEnd (worldran)); // QVR
 
 // send all messages to the clients
 	VR_ProfileBegin ("send"); // QVR: profile
-	SV_SendClientMessages ();
+	SVPROF (SVP_SEND, SV_SendClientMessages ());
 	VR_ProfileEnd (); // QVR
 
 	Host_CheckAutosave ();
 	M_CheckDeathMenu (); // QVR: dead a moment: Respawn, Restart the Level, the autosaves (menu.c)
+	if (svprof)
+		VR_SvProfPop (); // QVR
 }
 
 typedef struct summary_s {

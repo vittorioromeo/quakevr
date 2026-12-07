@@ -188,7 +188,7 @@ died to one shot (nothing shared a kill then).
 turns Hostile; one that turns later (or looked away then) and sees an ally fighting a player (Hostile at him: hit,
 shooting, chasing) within `vr_stealth_share_view`, in front of it (its look about's cone) and in line, joins it on its
 next look about (`VR_Stealth_LookAbout`; ambushers excepted). Measured by `vr_systems_test 31` (who hears a shot, over a
-map's monsters) and `32` (allies seen hit, spotting, alerted, fighting): ROUND26.md "aihear".
+map's monsters) and `32` (allies seen hit, spotting, alerted, fighting): archive/ROUND26.md "aihear".
 
 ## Grazing shots
 

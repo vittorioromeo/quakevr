@@ -1034,7 +1034,7 @@ constexpr ShippedRow shipped[] = {
     {321200, {-1.88f, -2.3f, -4.35f, 0.f, 0.f, 63.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -0.75f, 1.61f, 0.f, 0.2f, 0.f, 0.7f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD's knights (agpose::adKnight; adposekind, 2026-11-27): the keys where the knight's, retargeted (fitKey), left a
     // hand out of reach on the death guard or the crossbow knight (vr_agrunt_test 231): the knight's key with its target
-    // moved by the wrist's shortfall (both rows' averaged), Misc/quakevr's adposekind retarget (ROUND26.md, "adposekind").
+    // moved by the wrist's shortfall (both rows' averaged), Misc/quakevr's adposekind retarget (archive/ROUND26.md, "adposekind").
     // AD death guard, class 0, pose 1, phase 0 (the knight's retargeted: its reach brought in)
     {400010, {1.27f, 1.85f, 6.09f, 0.f, 0.f, 0.f, 0.61f, -2.39f, 5.41f, 0.f, 0.f, 0.f, 0.33f, -0.08f, -0.94f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Death Guard, fists, Run (unsharead2: the knight's as it shipped, fitted)
@@ -1610,7 +1610,7 @@ constexpr ShippedRow shipped[] = {
 // knight's 1.15 up was measured for his keys (archive/ROUND23.md "Death knights as armed humanoids"; QC's base: 1) and the
 // enforcer's row here (QC's: 0.85 1.3 0.9) is read only by Copy to the other kind (the enforcer ships his own keys).
 // Live today: the knight's and the death knight's (they follow the grunt's keys where they have none): changing them
-// moves his poses (rigauto1, ROUND26.md: left as they are).
+// moves his poses (rigauto1, archive/ROUND26.md: left as they are).
 // (the death knight: his shoulders 26.5 apart (the grunt's 18.4, the enforcer's 24), his arm 16.4 (15.2, 15))
 constexpr glm::vec3 fitScale[agpose::numKinds] =
     {glm::vec3{1.f, 1.f, 1.f},

@@ -14283,6 +14283,15 @@ QVR_TOGGLE(vr_profile_glcalls,
            "GL Call Times",
            "Performance Profile: also times the GL calls by kind (draws, binds, uploads, uniforms, state) inside each "
            "scope, printed as GLT lines with each report: what the driver costs beside our own code.")
+QVR_CYCLE(vr_draw_merge,
+          "Merged Draws",
+          "Fewer draw calls for the same pixels (drawcalls, the Quest's A/B): the 3D screens' parts as one draw where "
+          "no motion vectors are written, the 2D quads (the wrist screen, menus, HUD) grouped by texture where they do "
+          "not overlap.",
+          {0.f, "Off"},
+          {1.f, "3D Screens"},
+          {2.f, "2D Quads"},
+          {3.f, "Both"})
 QVR_SLIDER(vr_profile_interval,
            "Report Interval",
            0.f,

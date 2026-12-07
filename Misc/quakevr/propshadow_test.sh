@@ -1,5 +1,5 @@
 #!/bin/bash
-# propshadow_test.sh <agent> [run.sh options...] -- map lights' shadows on models (ROUND26.md, "propshadow"): the scene
+# propshadow_test.sh <agent> [run.sh options...] -- map lights' shadows on models (archive/ROUND26.md, "propshadow"): the scene
 # quakevr/scenarios/propshadow.txt (e1m1, between a ceiling light and a crate, his quicksave's spot), seen from a camera
 # behind and above you (vr_mock_camera), four eyeshots: vr_shadow_maplight_models 0 / 1 with your shadow
 # (vr_shadow_self 2), then 1 / 0 without it (vr_shadow_self 0). propshadow_check.py compares them: your shadow darkens

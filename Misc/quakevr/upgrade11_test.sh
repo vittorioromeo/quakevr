@@ -1,5 +1,5 @@
 #!/bin/bash
-# upgrade11_test.sh <agent> -- upgrading from 1.1.0 (upgrade11; docs/vr-port/ROUND26.md, "Upgrading from 1.1"): the 1.1.0
+# upgrade11_test.sh <agent> -- upgrading from 1.1.0 (upgrade11; docs/vr-port/archive/ROUND26.md, "Upgrading from 1.1"): the 1.1.0
 # release's own config and saves (Misc/quakevr/upgrade11/fixtures.zip; make_fixtures.py says how they were made) loaded
 # by this build, headless, the VR mock:
 #   1.1's saves (e1m1 with every weapon; armed grunts mid-fight with crates and shot-out guns; Quake's and AD's monsters

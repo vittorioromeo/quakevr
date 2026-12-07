@@ -655,10 +655,19 @@ struct Built
 // A kind of monster first seen after the map's load (spawnFrame): its limbs being built on the pool.
 struct LateKind
 {
-    za::Vector<const char*>         names;     // its limbs' models not precached yet (keptName's)
-    unsigned int                    pathId{0}; // its .mdl's
-    jobs::Future<za::Vector<Built>> built;     // in names' order (an empty file: it couldn't be)
+    za::Vector<const char*>         names;       // its limbs' models not precached yet (keptName's)
+    unsigned int                    pathId{0};   // its .mdl's
+    jobs::Future<za::Vector<Built>> built;       // in names' order (an empty file: it couldn't be)
+    double                          due{0.0};    // the server time its limbs land at (landDelay after it was posted)
+    int                             readyAt{-1}; // frames after posting its job was first seen done (said at landing)
+    int                             frames{0};   // frames since posting
 };
+
+// A late kind's limbs land (go to the precache queue) this long after their job was posted, in server time, waited for
+// if not done by then, never sooner: so the limb models' precache order and frames (their model indexes, the state) do
+// not depend on the pool's speed (gorehash: three kinds posted in one frame, landing "when done", came out in another
+// order under load and the gore crowd's state hash differed). The jobs take a few ms on PC (36 limbs).
+constexpr double landDelay = 0.25;
 
 // A limb built, waiting for its precache (one a frame) or its first cut, whichever comes first (derivedFile).
 struct LateLimb
@@ -1080,6 +1089,7 @@ void startKind(edict_t* ent, int index)
     Con_DPrintf("limb models: %s first spawned after the load: %d limbs being built\n",
                 base,
                 static_cast<int>(kind.names.size()));
+    kind.due = sv.qcvm.time + landDelay;
     late.kinds.pushBack(ZA_MOVE(kind));
 }
 
@@ -1111,15 +1121,25 @@ void spawnFrame()
         late.seen[static_cast<za::SizeT>(index)] = 1;
         startKind(ent, index);
     }
-    for (za::SizeT k = 0; k < late.kinds.size();)
+    // (in posting order, each on its due time: landDelay; the dues never decrease along the list)
+    for (LateKind& kind : late.kinds)
     {
-        LateKind& kind = late.kinds[k];
-        if (!kind.built.ready())
+        kind.frames++;
+        if (kind.readyAt < 0 && kind.built.ready())
         {
-            k++;
-            continue;
+            kind.readyAt = kind.frames;
         }
-        za::Vector<Built> built = kind.built.get();
+    }
+    while (!late.kinds.empty() && sv.qcvm.time >= late.kinds.front().due)
+    {
+        LateKind&         kind  = late.kinds.front();
+        const double      t0    = Sys_DoubleTime();
+        za::Vector<Built> built = kind.built.get(); // (waited for if not done: the same frame every run)
+        Con_DPrintf("limb models: %s... land after %d frames (built after %d; waited %.1f ms)\n",
+                    kind.names[0],
+                    kind.frames,
+                    kind.readyAt,
+                    (Sys_DoubleTime() - t0) * 1000.0);
         for (za::SizeT i = 0; i < kind.names.size() && i < built.size(); i++)
         {
             if (!built[i].file.empty())
@@ -1127,7 +1147,7 @@ void spawnFrame()
                 late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file)});
             }
         }
-        late.kinds.erase(late.kinds.begin() + k);
+        late.kinds.erase(late.kinds.begin());
     }
     // One a frame (its skins, their normal maps): ~2-3 ms, never all of a kind's in one frame.
     if (!late.ready.empty())

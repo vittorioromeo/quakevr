@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_grass_sounds.py -- the grass's sounds (vr_grasssound.cpp; docs/vr-port/ROUND26.md, "grasssound"), synthesised from
+# make_grass_sounds.py -- the grass's sounds (vr_grasssound.cpp; docs/vr-port/archive/ROUND26.md, "grasssound"), synthesised from
 # filtered noise (no recordings: nothing to credit), into quakevr/sound/vr/grass/ (22050 Hz, mono, 16-bit PCM):
 #   rustle1..5.wav  something moving through grass: leaves brushing past each other, a soft swish (band-passed hiss
 #                   swelling and dying over a third of a second) carrying many tiny ticks of blades flicking back

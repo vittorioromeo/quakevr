@@ -1,4 +1,4 @@
-// vr_sysitems2_test.cpp -- vr_systems_test 83 (ROUND26.md, "sysitems2"): the systems audit's grab rules and AD's hand
+// vr_sysitems2_test.cpp -- vr_systems_test 83 (archive/ROUND26.md, "sysitems2"): the systems audit's grab rules and AD's hand
 // pickups, synchronous (one server frame), its entities removed after. Any map with a player on open floor (e1m1's start).
 //   rules   (A Props 10) one VR_Grab_CanTake for a VR hand, the flat grab and the force grab: a bare key and a bare
 //           Quad (taken by touch, as a VR hand's brush takes them) are the flat grab's, not the force grab's; a barrel is

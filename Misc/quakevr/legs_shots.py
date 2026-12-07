@@ -1,4 +1,4 @@
-"""legs_shots.py <log> <shots dir> <out dir> <label> [crop]: the strips of `vr_legs_test shots` (legs3, ROUND26.md "legs3").
+"""legs_shots.py <log> <shots dir> <out dir> <label> [crop]: the strips of `vr_legs_test shots` (legs3, archive/ROUND26.md "legs3").
 
 The run's `legshot <case> <view> <k> <name>` lines, in order, name its screenshots (the shots folder's .png files by name,
 the last as many as there are lines: run it with run.sh -Clean). Writes one strip a case and view to

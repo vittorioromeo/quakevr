@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatholsterbob_test.sh <agent> -- flat-screen play: the hip holsters' and the ammo pouch's sway with the walking legs,
-# scaled across and up and down apart by vr_flat_holster_bob_h / _v (his words 2026-11-28, item 2; ROUND26.md
+# scaled across and up and down apart by vr_flat_holster_bob_h / _v (his words 2026-11-28, item 2; archive/ROUND26.md
 # "flatmisc3"). Headless flat run on vrtesthall, fast mode: four walks forward (0.8 s each), one per pair of values
 # (1 1, 0 0, 1 0, 0 1), with vr_flat_holster_bob_report every 3 frames while walking (how far the legs carry each, across
 # and up and down, world units). 1 1: they sway both ways; 0 0: still; 1 0: across only; 0 1: up and down only.

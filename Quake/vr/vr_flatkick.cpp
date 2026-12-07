@@ -1349,7 +1349,7 @@ void aimTest_f()
 }
 
 // ---- vr_flat_kick_hit_test (kickhit) --------------------------------------------------------------------------------
-// The blows' contact (his words 2026-12-01; ROUND26.md "kickhit"), flat-screen, vrtesthall, god, notarget:
+// The blows' contact (his words 2026-12-01; archive/ROUND26.md "kickhit"), flat-screen, vrtesthall, god, notarget:
 // 1) a grunt 44 ahead kicked rested, then out of stamina (vr_stamina_set 0, held): its travel over 2 s no farther
 //    than rested (within hitTravelTol; the exhausted slide matched to the stagger's, VR_Knockdown_Try);
 // 2) a crate and a barrel (vr_physics_spawn 36 ahead, vr_crate_health 9999: not broken) each kicked and shoved: each faster

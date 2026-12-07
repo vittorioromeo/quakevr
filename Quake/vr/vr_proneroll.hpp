@@ -1,6 +1,6 @@
 // vr_proneroll.hpp -- lying down in a headset (vr_prone): which way the body lies about its length, on the belly, on a
-// side or on the back (ROUND26.md, "proneroll"; his words 2026-12-01: "detect going belly up or on a side, so that the
-// pouch becomes accessible ... the player model/IK ... roll in-game to show the player's body orientation").
+// side or on the back (archive/ROUND26.md, "proneroll"; his words 2026-12-01: "detect going belly up or on a side, so
+// that the pouch becomes accessible ... the player model/IK ... roll in-game to show the player's body orientation").
 //
 // From what a headset gives: the head's axes, the hands' places, their history. The body's length (the way from the
 // feet to the head, flat on the floor) is the horizontal line square to the head's right (a nod turns the head about

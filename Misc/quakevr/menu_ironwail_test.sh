@@ -1,6 +1,6 @@
 #!/bin/bash
 # menu_ironwail_test.sh <agent> -- Ironwail's own options on the VR menu's pages as our own rows (Quake/vr/
-# vr_menu_instances.inc ironwailTest_f, `vr_menu_ironwail_test`; ROUND26.md, "ironwailrows"): Mouse Speed, Field Of View,
+# vr_menu_instances.inc ironwailTest_f, `vr_menu_ironwail_test`; archive/ROUND26.md, "ironwailrows"): Mouse Speed, Field Of View,
 # Always Run, View Bob and Animations changed -> the row marked (*) and on Changed Settings -> Reset This Page (pressed
 # twice) puts every setting of it back; Search finds each by its label and its cvar's name and opens its row; the page's
 # filter panel keeps it. Headless, fast mode, no map; the run ends on the test's verdict line.

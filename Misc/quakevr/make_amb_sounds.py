@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_amb_sounds.py -- the ambient effects' sounds (vr_amb_flies.cpp; docs/vr-port/ROUND26.md, "ambwebs"), synthesised
+# make_amb_sounds.py -- the ambient effects' sounds (vr_amb_flies.cpp; docs/vr-port/archive/ROUND26.md, "ambwebs"), synthesised
 # (no recordings: nothing to credit), into quakevr/sound/vr/amb/ (22050 Hz, mono, 16-bit PCM):
 #   flies.wav  a small swarm of flies buzzing: four or five flies, each a buzzing tone (a wing beat about 170-230 Hz,
 #              its harmonics) that wanders in pitch and swells and fades as it loops past; a faint band-passed hiss of

@@ -1,4 +1,4 @@
-// vr_bayonet3_test.cpp -- vr_systems_test 87 (bayonet3, ROUND26.md "bayonet3"; his flat note vrtesthall_2026-12-03_23-40-45):
+// vr_bayonet3_test.cpp -- vr_systems_test 87 (bayonet3, archive/ROUND26.md "bayonet3"; his flat note vrtesthall_2026-12-03_23-40-45):
 // the loose bayonet (vr_bayonet, a prop) in flat-screen play. Run with -flatscreenmode on any open floor (vrtesthall).
 //   grab     a loose bayonet floating where he looks, then one lying on the floor ahead (his view turned down onto it),
 //            each taken by the force grab (vr_flat_fg_press): once the hand has closed on it (counted frames), the
