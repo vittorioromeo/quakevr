@@ -1331,6 +1331,13 @@ using geom::yawDelta;
                                              shortOf * za::sin(glm::pi<float>() * za::min(1.f, s / 0.4f))
                                        : glm::mix(clear, landPitch, smooth01((s - 0.6f) / 0.4f));
         yaw                 = g.fromYaw + yawDelta(legYaw, g.fromYaw) * e;
+        // (flatfeetfix) Keep the pitched-down toe tip (at toe-off) or heel (at landing) cleanly above the traced floor
+        // during the swing so early-swing toes never dip below the ground while arch is still small.
+        const float minSwingAnkleZ = ground + footRoll(b, side, yawForward(yaw), pitch).z;
+        if (ankle.z < minSwingAnkleZ)
+        {
+            ankle.z = za::min(minSwingAnkleZ, maxAnkleZ);
+        }
     }
     // (terrainik) Smooth airborne-to-grounded ankle handoff on landing so horizontal momentum never kinks or kicks knees.
     if (gait.landBlend > 1e-3f && g.landFromValid)
