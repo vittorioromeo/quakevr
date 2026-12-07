@@ -65,6 +65,18 @@ bool qvr::ad::sitsInTheMap(const edict_s* ent)
     return ent && !ZA_STRCMP(PR_GetString(ent->v.model), "progs/mon_ogrefish.mdl");
 }
 
+bool qvr::ad::onItsCeiling(const edict_s* ent)
+{
+    constexpr int ceilingFlag = 4; // MON_SPIDER_CEILING, MON_SWAMPLING_CEILING, MON_VORELING_CEILING
+    if (!ent || !(static_cast<int>(ent->v.spawnflags) & ceilingFlag) || !(static_cast<int>(ent->v.flags) & FL_FLY))
+    {
+        return false;
+    }
+    const char* name = PR_GetString(ent->v.classname);
+    return !ZA_STRCMP(name, "monster_spider") || !ZA_STRCMP(name, "monster_swampling") ||
+           !ZA_STRCMP(name, "monster_voreling");
+}
+
 namespace
 {
 

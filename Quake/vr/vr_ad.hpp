@@ -18,6 +18,12 @@ namespace qvr::ad
 // its box in the rock under it). vr_unstick_monsters leaves it there (else it moved it off the ledge into the air).
 [[nodiscard]] bool sitsInTheMap(const edict_s* ent);
 
+// A crawler AD hangs from the ceiling until it wakes (spider, swampling, voreling with the ceiling spawnflag 4: AD
+// moves it up to the ceiling over it and gives it FL_FLY; its wakeup clears both and drops it). Its hull (and on a
+// sloped or uneven ceiling its box) is in the ceiling there: vr_unstick_monsters leaves it (else it moved it 32 units
+// down, hanging in the air under its ceiling: ad_swampy's spiders, unstickchurn in ROUND27).
+[[nodiscard]] bool onItsCeiling(const edict_s* ent);
+
 // Spawn menus: AD data mounted, model present, content scope; rulesOnly marks weapon upgrade scope.
 [[nodiscard]] bool spawnAvailable(const char* model, bool rulesOnly = false);
 
