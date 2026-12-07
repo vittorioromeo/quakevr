@@ -24,6 +24,7 @@
 #include "vr_profile.hpp"
 #include "vr_ribbons.hpp"
 #include "vr_testkit.hpp"
+#include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_voicenotes.hpp"
 
@@ -124,6 +125,11 @@ mem::Scratch<WispScratch> muzzlewispsScratch{"muzzlewisps"};
 [[nodiscard]] bool wanted()
 {
     return vr_gunfx.value != 0.f && vr_gunfx_wisps.value != 0.f;
+}
+
+[[nodiscard]] bool submerged(const glm::vec3& at)
+{
+    return worldtrace::isLiquid(worldtrace::liquidContents(at, true));
 }
 
 [[nodiscard]] float fadeSeconds()
@@ -245,7 +251,17 @@ void advance(float dt)
         {
             h.charge = 0.f; // (spent)
         }
-        if (seen && wanted() && h.charge > 0.f && t >= 0.f && t < lasts)
+        bool anyDry = false;
+        bool barrelDry[maxBarrels]{false, false};
+        if (seen)
+        {
+            for (int b = 0; b < h.gun.barrels; b++)
+            {
+                barrelDry[b] = !submerged(h.gun.at[b]);
+                anyDry       = anyDry || barrelDry[b];
+            }
+        }
+        if (seen && anyDry && wanted() && h.charge > 0.f && t >= 0.f && t < lasts)
         {
             strength = h.charge * glm::smoothstep(0.f, 0.3f, t) * (1.f - glm::smoothstep(0.25f, 1.f, t / lasts));
         }
@@ -280,7 +296,12 @@ void advance(float dt)
                 for (int b = 0; b < h.gun.barrels; b++)
                 {
                     Strand& s = h.strands[b];
-                    Node    n;
+                    if (!barrelDry[b])
+                    {
+                        s.restart = true;
+                        continue;
+                    }
+                    Node n;
                     n.pos = h.gun.at[b] + h.gun.fwd * 0.2f;
                     // (the air at the muzzle wavers: the stream let go sways, so even a still gun's wisp snakes up)
                     const float     w = clock * 1.f + s.phase * 3.f;
@@ -371,7 +392,7 @@ int build(HandWisps& h, Strand& s, int barrel, const ribbons::View& view, za::Ve
         }
         point(n.pos, n.age, n.strength);
     }
-    if (h.emitting && s.count > 0 && barrel < h.gun.barrels)
+    if (h.emitting && s.count > 0 && barrel < h.gun.barrels && !submerged(h.gun.at[barrel]))
     {
         point(h.gun.at[barrel], 0.f, s.at(s.count - 1).strength); // (the muzzle now: the trail follows it)
     }
@@ -471,6 +492,33 @@ void check_f()
 
 } // namespace
 
+void probeUnderwater(const glm::vec3& dryPos, const glm::vec3& wetPos, int& dryNodes, int& wetNodes)
+{
+    const auto runAt = [](const glm::vec3& pos)
+    {
+        HandWisps&      h     = hands[kSources - 1];
+        const HandWisps saved = h;
+        h                     = HandWisps{};
+        h.gun.at[0]           = pos;
+        h.gun.barrels         = 1;
+        h.gun.fwd             = glm::vec3{1.f, 0.f, 0.f};
+        h.gun.charge          = 1.f;
+        h.gun.alpha           = 1.f;
+        h.charge              = 1.f;
+        h.lastShot            = cl.time - za::clamp(vr_gunfx_wisp_delay.value, 0.f, 3.f) - 0.5f;
+        h.seenFrame           = host_framecount;
+        for (int i = 0; i < 6; i++)
+        {
+            advance(1.f / 30.f);
+        }
+        const int made = h.strands[0].count;
+        h              = saved;
+        return made;
+    };
+    dryNodes = runAt(dryPos);
+    wetNodes = runAt(wetPos);
+}
+
 void init()
 {
     Cmd_AddCommand("vr_smoke_blow_check", check_f);
@@ -491,7 +539,7 @@ void handFrame(int hand, const Gun& gun, bool fired)
     h.gun         = gun;
     h.gun.barrels = za::clamp(gun.barrels, 0, maxBarrels);
     h.seenFrame   = host_framecount;
-    if (fired && gun.charge > 0.f)
+    if (fired && gun.charge > 0.f && !submerged(gun.at[0]))
     {
         h.lastShot = cl.time;
         h.charge   = za::min(1.f, h.charge + gun.charge);

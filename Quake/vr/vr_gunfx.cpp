@@ -37,6 +37,7 @@
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
 #include "vr_render.hpp"
+#include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_weapon_ids.h"
@@ -851,6 +852,12 @@ int firingBarrel(const Muzzle& m, glm::vec3& at)
     return -1;
 }
 
+// Whether the muzzle at `at` is submerged in any liquid (water, slime, lava, currents).
+[[nodiscard]] bool muzzleSubmerged(const glm::vec3& at)
+{
+    return worldtrace::isLiquid(worldtrace::liquidContents(at, true));
+}
+
 Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool ports, int slot)
 {
     Counts c;
@@ -888,10 +895,11 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
     {
         right = glm::vec3{0.f, 1.f, 0.f};
     }
-    right              = glm::normalize(right);
-    const glm::vec3 up = glm::normalize(glm::cross(right, m.fwd));
-    c.light            = placeLight(m.at);
-    smokeLight         = c.light;
+    right                = glm::normalize(right);
+    const glm::vec3 up   = glm::normalize(glm::cross(right, m.fwd));
+    c.light              = placeLight(m.at);
+    smokeLight           = c.light;
+    const bool submerged = muzzleSubmerged(m.at);
     if (on(vr_gunfx_sparks) && !adBurst)
     {
         for (int b = 0; b < look.barrels; b++)
@@ -908,53 +916,76 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
             c.arcs += particles::gunArcs(m.at, m.fwd, n, tune.sparkSize) ? n : 0;
         }
     }
-    if (on(vr_gunfx_smoke) && look.smoke > 0)
+    if (submerged)
     {
-        smokeCone(m.at,
-                  m.fwd,
-                  right,
-                  up,
-                  m.drift,
-                  times(scaled(look.smoke, budget), tune.smokeAmount),
-                  look.smokeSize * tune.smokeSize,
-                  look.smokeSpeed * tune.smokeSpeed,
-                  look.smokeLife,
-                  look.smokeAlpha * tune.smokeAlpha,
-                  0.2f,
-                  frontal,
-                  c.smoke,
-                  glm::vec3{1.f},
-                  tune.smokeDirection);
-        flashGlow(m, look, c);
-        // The nail pistol's side vents: its heat out of them (your hand's go on a moment: handFrame).
-        GunFrame f{};
-        if (wid == WID_NAILPISTOL && vr_nailpistol_smoke.value > 0.f && gunFrame(m, f))
+        const int baseBubbles = (kind == GunfxKind::SuperShotgun || kind == GunfxKind::Rocket || kind == GunfxKind::Launcher)
+                                    ? 12
+                                : (kind == GunfxKind::Shotgun || kind == GunfxKind::Revolver || kind == GunfxKind::Flare) ? 8
+                                : (kind == GunfxKind::Energy) ? 6
+                                                              : 4;
+        const float speed = kind == GunfxKind::Nail ? 75.f : 110.f;
+        (void)particles::muzzleBubbles(m.at, m.fwd, scaled(baseBubbles, budget), speed, 0.45f);
+        if (on(vr_gunfx_backblast) && look.backblast)
         {
-            c.vent = ventSmoke(f, m.drift, scaled(6, budget * za::min(vr_nailpistol_smoke.value, 3.f)), 1.f);
+            glm::vec3 rear, out;
+            bool      onGun = false;
+            exhaustOf(m, rear, out, onGun);
+            if (muzzleSubmerged(rear))
+            {
+                (void)particles::muzzleBubbles(rear, out, scaled(10, budget), 100.f, 0.5f);
+            }
         }
     }
-    if (on(vr_gunfx_port) && look.port && !ports)
+    else
     {
-        // A gun that throws no casings (the grunts'): its port's puff now, out of its right side behind the muzzle.
-        const float length = m.gunLength > 0.f ? m.gunLength * 0.6f : 16.f;
-        smokeCone(m.at - m.fwd * length + right * 1.f,
-                  glm::normalize(right + up * 0.5f),
-                  m.fwd,
-                  up,
-                  m.drift,
-                  scaled(4, budget),
-                  0.6f,
-                  70.f,
-                  0.45f,
-                  0.45f,
-                  0.35f,
-                  rising,
-                  c.port);
-    }
-    // (an AD rocket launcher too: its own burst has flames and sparks out of its exhaust, not this smoke)
-    if (on(vr_gunfx_backblast) && look.backblast)
-    {
-        backblast(m, right, up, budget, shooter < 2, c);
+        if (on(vr_gunfx_smoke) && look.smoke > 0)
+        {
+            smokeCone(m.at,
+                      m.fwd,
+                      right,
+                      up,
+                      m.drift,
+                      times(scaled(look.smoke, budget), tune.smokeAmount),
+                      look.smokeSize * tune.smokeSize,
+                      look.smokeSpeed * tune.smokeSpeed,
+                      look.smokeLife,
+                      look.smokeAlpha * tune.smokeAlpha,
+                      0.2f,
+                      frontal,
+                      c.smoke,
+                      glm::vec3{1.f},
+                      tune.smokeDirection);
+            flashGlow(m, look, c);
+            // The nail pistol's side vents: its heat out of them (your hand's go on a moment: handFrame).
+            GunFrame f{};
+            if (wid == WID_NAILPISTOL && vr_nailpistol_smoke.value > 0.f && gunFrame(m, f))
+            {
+                c.vent = ventSmoke(f, m.drift, scaled(6, budget * za::min(vr_nailpistol_smoke.value, 3.f)), 1.f);
+            }
+        }
+        if (on(vr_gunfx_port) && look.port && !ports)
+        {
+            // A gun that throws no casings (the grunts'): its port's puff now, out of its right side behind the muzzle.
+            const float length = m.gunLength > 0.f ? m.gunLength * 0.6f : 16.f;
+            smokeCone(m.at - m.fwd * length + right * 1.f,
+                      glm::normalize(right + up * 0.5f),
+                      m.fwd,
+                      up,
+                      m.drift,
+                      scaled(4, budget),
+                      0.6f,
+                      70.f,
+                      0.45f,
+                      0.45f,
+                      0.35f,
+                      rising,
+                      c.port);
+        }
+        // (an AD rocket launcher too: its own burst has flames and sparks out of its exhaust, not this smoke)
+        if (on(vr_gunfx_backblast) && look.backblast)
+        {
+            backblast(m, right, up, budget, shooter < 2, c);
+        }
     }
     report(wid, kind, shooter, budget, c);
     return c;
@@ -1063,7 +1094,7 @@ void quenchAt(const glm::vec3& at, int hand, int wid, float heat)
 // gun: no smoke). Its glow is the metal's own, drawn with the gun (barrelGlow: vr_hotblade.cpp, the incandescent
 // blades' glow on the barrel's part of the model, and its light).
 // quench2 (his VR note 2026-12-04): a barrel in water or slime (`wet`) cools full to cold in kQuenchSeconds instead.
-void heatEffects(HandState& h, const Muzzle& m, GunfxKind kind, int slot, int hand, int wid, float dt, bool wet)
+int heatEffects(HandState& h, const Muzzle& m, GunfxKind kind, int slot, int hand, int wid, float dt, bool wet, bool submerged)
 {
     const bool wasHot = h.heat > 0.f;
     h.heat            = wet ? za::max(0.f, h.heat - dt / kQuenchSeconds)
@@ -1072,17 +1103,18 @@ void heatEffects(HandState& h, const Muzzle& m, GunfxKind kind, int slot, int ha
     {
         Con_Printf("gunfx heat cold hand %d wid %d after %.3f s peak %.3f\n", hand, wid, cl.time - h.lastShot, h.peak);
     }
-    if (h.heat <= 0.f || wet || !on(vr_gunfx_heat))
+    if (h.heat <= 0.f || wet || submerged || !on(vr_gunfx_heat))
     {
         h.wisps = 0.f;
-        return;
+        return 0;
     }
     const float over = h.heat - kHeatWispsFrom;
     if (over <= 0.f || looks[static_cast<int>(kind)].smoke <= 0)
     {
         h.wisps = 0.f;
-        return;
+        return 0;
     }
+    int made = 0;
     h.wisps += over * 36.f * dt * za::clamp(vr_gunfx_intensity.value, 0.f, 3.f);
     for (; h.wisps >= 1.f; h.wisps -= 1.f)
     {
@@ -1098,17 +1130,18 @@ void heatEffects(HandState& h, const Muzzle& m, GunfxKind kind, int slot, int ha
         g.life           = vrand::range(rng, 0.9f, 1.4f);
         g.drag           = 1.5f;
         g.gravity        = -0.06f;
-        (void)particles::gunParticle(g);
+        made += particles::gunParticle(g) ? 1 : 0;
     }
+    return made;
 }
 
 // Your gun's vents and exhaust smoking on after its shots, following it (`dt` seconds since the last frame): the nail
 // pistol's vents (fading over h.vent: a quick string leaves them smoking longer), a rocket launcher's exhaust.
-void afterSmoke(HandState& h, const Muzzle& m, int wid, float dt)
+void afterSmoke(HandState& h, const Muzzle& m, int wid, float dt, bool submerged)
 {
     h.vent    = za::max(0.f, h.vent - dt);
     h.exhaust = za::max(0.f, h.exhaust - dt);
-    if ((h.vent <= 0.f && h.exhaust <= 0.f) || !on(vr_gunfx_smoke) || !particles::enabled())
+    if (submerged || (h.vent <= 0.f && h.exhaust <= 0.f) || !on(vr_gunfx_smoke) || !particles::enabled())
     {
         h.ventOwed = 0.f;
         return;
@@ -1611,7 +1644,8 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     h.wid    = wid;
     h.muzzle = m.at;
     // quench2: the muzzle going under quenches a glowing barrel once (its heat then falls to cold: heatEffects).
-    const bool wet = muzzleWet(m.at);
+    const bool wet       = muzzleWet(m.at);
+    const bool submerged = muzzleSubmerged(m.at);
     if (vr_debug_gunfx.value >= 2.f)
     {
         Con_Printf("gunfx muzzle hand %d wid %d at %.0f %.0f %.0f wet %d\n", hand, wid, m.at.x, m.at.y, m.at.z, wet);
@@ -1651,8 +1685,8 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     if (on(vr_gunfx))
     {
         const muzzlewisps::Gun gun = wispGun(m, wid, slot);
-        heatEffects(h, m, kind, slot, hand, wid, dt, wet);
-        afterSmoke(h, m, wid, dt);
+        (void)heatEffects(h, m, kind, slot, hand, wid, dt, wet, submerged);
+        afterSmoke(h, m, wid, dt, submerged);
         muzzlewisps::handFrame(hand, gun, due);
     }
 }
@@ -1710,7 +1744,7 @@ void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
 
 void portSmoke(const glm::vec3& at, const glm::vec3& dir, bool hot)
 {
-    if (!on(vr_gunfx) || !on(vr_gunfx_port) || !particles::enabled())
+    if (!on(vr_gunfx) || !on(vr_gunfx_port) || !particles::enabled() || muzzleSubmerged(at))
     {
         return;
     }
@@ -1764,9 +1798,84 @@ void clear()
     muzzlewisps::clear();
 }
 
+// vr_watergunfx_check <dry_x> <dry_y> <dry_z> <wet_x> <wet_y> <wet_z>: deterministic check of underwater weapon
+// smoke suppression and bubble trail emission.
+void watergunfxCheck_f()
+{
+    constexpr const char* kName = "vr_watergunfx_check";
+    if (!cl.worldmodel || Cmd_Argc() < 7)
+    {
+        Con_Printf("%s: usage: %s <dry_x> <dry_y> <dry_z> <wet_x> <wet_y> <wet_z>\n", kName, kName);
+        testkit::verdict(kName, 0, 1);
+        return;
+    }
+    const glm::vec3 dryPos{static_cast<float>(atof(Cmd_Argv(1))),
+                           static_cast<float>(atof(Cmd_Argv(2))),
+                           static_cast<float>(atof(Cmd_Argv(3)))};
+    const glm::vec3 wetPos{static_cast<float>(atof(Cmd_Argv(4))),
+                           static_cast<float>(atof(Cmd_Argv(5))),
+                           static_cast<float>(atof(Cmd_Argv(6)))};
+    testkit::Tally  tally;
+    tally.check(!muzzleSubmerged(dryPos), kName, "dry probe is in air");
+    tally.check(muzzleSubmerged(wetPos), kName, "wet probe is in liquid");
+
+    int dryWisps = 0, wetWisps = 0;
+    muzzlewisps::probeUnderwater(dryPos, wetPos, dryWisps, wetWisps);
+    tally.check(dryWisps > 0, kName, "overheated muzzle wisps emit in air");
+    tally.check(wetWisps == 0, kName, "overheated muzzle wisps emit 0 underwater");
+
+    HandState dryState, wetState;
+    dryState.heat = wetState.heat = 0.9f;
+    dryState.lastShot = wetState.lastShot = cl.time;
+    Muzzle dryM, wetM;
+    dryM.at        = dryPos;
+    wetM.at        = wetPos;
+    const int dryH = heatEffects(dryState, dryM, GunfxKind::Shotgun, -1, 0, WID_SHOTGUN, 0.1f, false, false);
+    const int wetH = heatEffects(wetState, wetM, GunfxKind::Shotgun, -1, 0, WID_SHOTGUN, 0.1f, true, true);
+    tally.check(dryH > 0, kName, "overheated barrel heat smoke emits in air");
+    tally.check(wetH == 0, kName, "overheated barrel heat smoke emits 0 underwater");
+
+    const Counts wetShot = emit(WID_SHOTGUN, wetM, 2 + 4097, false, false, -1);
+    tally.check(wetShot.smoke == 0, kName, "submerged weapon shot emits 0 dry muzzle smoke");
+
+    const int dryMuzBub = particles::muzzleBubbles(dryPos, glm::vec3{1.f, 0.f, 0.f}, 8);
+    const int wetMuzBub = particles::muzzleBubbles(wetPos, glm::vec3{1.f, 0.f, 0.f}, 8);
+    tally.check(dryMuzBub == 0, kName, "muzzle bubbles emit 0 in air");
+    tally.check(wetMuzBub > 0, kName, "muzzle bubbles emit >0 underwater");
+
+    const int dryHit = particles::hitscanBubbleTrail(dryPos, dryPos + glm::vec3{96.f, 0.f, 0.f}, false);
+    const int wetHit = particles::hitscanBubbleTrail(wetPos, wetPos + glm::vec3{96.f, 0.f, 0.f}, false);
+    const int wetPll = particles::hitscanBubbleTrail(wetPos, wetPos + glm::vec3{256.f, 0.f, 0.f}, true);
+    tally.check(dryHit == 0, kName, "air hitscan shot emits 0 underwater bubbles");
+    tally.check(wetHit > 0, kName, "underwater hitscan shot emits bubbles");
+    tally.check(wetPll > 0 && wetPll <= 14, kName, "underwater multi-pellet bubble count is bounded");
+
+    const int dryProj = particles::projectileBubbleTrail(dryPos, dryPos + glm::vec3{48.f, 0.f, 0.f}, 3.f, 0.8f, 1.5f);
+    const int wetProj = particles::projectileBubbleTrail(wetPos, wetPos + glm::vec3{48.f, 0.f, 0.f}, 3.f, 0.8f, 1.5f);
+    tally.check(dryProj == 0, kName, "air projectile trail emits 0 underwater bubbles");
+    tally.check(wetProj > 0, kName, "underwater projectile trail emits bubbles");
+
+    Con_Printf("%s: wisps dry=%d wet=%d | heatSmoke dry=%d wet=%d | wetShotSmoke=%d | muzzleBub dry=%d wet=%d | hitBub dry=%d wet=%d pellet=%d | projBub dry=%d wet=%d\n",
+               kName,
+               dryWisps,
+               wetWisps,
+               dryH,
+               wetH,
+               wetShot.smoke,
+               dryMuzBub,
+               wetMuzBub,
+               dryHit,
+               wetHit,
+               wetPll,
+               dryProj,
+               wetProj);
+    tally.verdict(kName);
+}
+
 void registerCommands()
 {
     Cmd_AddCommand("vr_gunfx_test", gunfxTest_f);
+    Cmd_AddCommand("vr_watergunfx_check", watergunfxCheck_f);
     impacts::registerCommands();
 }
 

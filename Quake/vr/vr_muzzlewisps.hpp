@@ -59,6 +59,10 @@ void drawTranslucent();
 // Everything forgotten (a new map, a disconnect).
 void clear();
 
+// Verification helper (vr_watergunfx_check): runs advance() on a charged barrel at `dryPos` vs `wetPos` and reports
+// how many smoke nodes were emitted at each.
+void probeUnderwater(const glm::vec3& dryPos, const glm::vec3& wetPos, int& dryNodes, int& wetNodes);
+
 void init(); // commands
 
 } // namespace qvr::muzzlewisps
