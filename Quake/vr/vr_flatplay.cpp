@@ -7054,11 +7054,20 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     const glm::mat3 turn      = drawnAxes * glm::transpose(poseAxes);
 
     // The step's sway and the walk's bob, in the view's frame.
-    const float     bob  = za::clamp(vr_flat_bob.value, 0.f, 3.f);
-    const float     rest = 1.f - za::clamp(feel().amp, 0.f, 1.f);
-    const glm::vec3 walkBob{0.f,
-                            bob * bobSide * feel().amp * za::sin(feel().phase),
-                            bob * bobUp * feel().amp * (za::cos(2.f * feel().phase) - 1.f) * 0.5f};
+    // (flatbobfix) Per-axis weapon bob tunables (vr_flat_bob_side / _up / _gun_fwd / _roll) plus two-handed bracing
+    // reduction (vr_flat_bob_2h_side) so weapons move forward/back in sync with footsteps instead of swinging side-to-side.
+    const float     bob         = za::clamp(vr_flat_bob.value, 0.f, 3.f);
+    const float     rest        = 1.f - za::clamp(feel().amp, 0.f, 1.f);
+    const bool      twoHandHold = twohand::helping(h) || twohand::helping(1 - h) || flatsight::pinShare(h) > 0.5f ||
+                                  flatsight::pinShare(1 - h) > 0.5f;
+    const float     twoHScale   = twoHandHold ? za::clamp(vr_flat_bob_2h_side.value, 0.f, 1.f) : 1.f;
+    const float     sideScale   = za::clamp(vr_flat_bob_side.value, 0.f, 3.f) * twoHScale;
+    const float     upScale     = za::clamp(vr_flat_bob_up.value, 0.f, 3.f);
+    const float     fwdScale    = za::clamp(vr_flat_bob_gun_fwd.value, 0.f, 3.f);
+    const float     rollScale   = za::clamp(vr_flat_bob_roll.value, 0.f, 3.f) * twoHScale;
+    const glm::vec3 walkBob{bob * bobFwd * fwdScale * feel().amp * -za::cos(2.f * feel().phase),
+                            bob * bobSide * sideScale * feel().amp * za::sin(feel().phase),
+                            bob * bobUp * upScale * feel().amp * (za::cos(2.f * feel().phase) - 1.f) * 0.5f};
     const glm::vec3 breath{0.f,
                            bob * breathSide * rest * za::sin(feel().breath * 0.5f),
                            bob * breathUp * rest * za::sin(feel().breath)};
@@ -7212,7 +7221,7 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
         angles[i] = za::remainder(drawnRot[i] - s.rot[h][i], 360.f);
     }
     angles.x += looks * bob * breathPitch * rest * za::sin(feel().breath);
-    const float bobTurn = looks + onSight * za::clamp(vr_flat_ads_bob.value, 0.f, 1.f);
+    const float bobTurn = (looks + onSight * za::clamp(vr_flat_ads_bob.value, 0.f, 1.f)) * rollScale;
     angles.y += bobTurn * bob * bobYaw * feel().amp * za::sin(feel().phase);
     angles.z += bobTurn * bob * bobRoll * feel().amp * za::sin(feel().phase);
 

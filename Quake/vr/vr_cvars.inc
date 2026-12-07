@@ -5503,6 +5503,11 @@ QVR_CVAR(vr_flat_xhair_reload_alpha, "0.35", CVAR_ARCHIVE) // a gun away on its 
 QVR_CVAR(vr_flat_wall_shot, "1", CVAR_ARCHIVE)           // flatscreen play: 1 a gun a wall turned (vr_flat_wall_tilt, vr_flat_wall_slide) shoots from its muzzle the way it points, and the visor crosshair shows that hit; 0 its shots still go through the crosshair
 QVR_CVAR(vr_flat_viewmodel_z_smooth, "0", CVAR_ARCHIVE) // terrainik5: optional extra flatscreen drawn viewmodel vertical smoothing (seconds to 95% settle; 0 off .. 0.3)
 QVR_CVAR(vr_flat_bob_ik_sync, "1", CVAR_ARCHIVE)      // terrainik5: 1 syncs flatscreen weapon walk bob to the avatar IK gait cycle; 0 legacy independent bob
+QVR_CVAR(vr_flat_bob_side, "0.35", CVAR_ARCHIVE)      // flatbobfix: left-right weapon walk bob multiplier (0..3; 1 = legacy 0.7 u sway)
+QVR_CVAR(vr_flat_bob_up, "1", CVAR_ARCHIVE)           // flatbobfix: vertical weapon walk bob multiplier (0..3; 1 = 0.6 u)
+QVR_CVAR(vr_flat_bob_gun_fwd, "0.45", CVAR_ARCHIVE)   // flatbobfix: per-weapon forward/back step-synced walk bob multiplier (0..3; in addition to vr_flat_bob_fwd)
+QVR_CVAR(vr_flat_bob_roll, "0.4", CVAR_ARCHIVE)       // flatbobfix: weapon roll & yaw tilt during walk bob (0..3; 1 = legacy 0.8/0.3 deg)
+QVR_CVAR(vr_flat_bob_2h_side, "0.35", CVAR_ARCHIVE)   // flatbobfix: extra multiplier on side/roll/yaw walk bob when holding a weapon with two hands (0..1)
 
 
 QVR_CVAR(vr_ragimpact_crush_push, "1", CVAR_ARCHIVE | QVR_RULE)     // a landing that crushes a ragdoll (down or a corpse) pushes the part under your feet down and out at this times your landing speed (the body jolts up at 0.6 of that); 0: it lies still
