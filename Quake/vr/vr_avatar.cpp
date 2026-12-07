@@ -880,6 +880,7 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         const float stairSmooth  = detail::gait.smoothFloorValid && detail::gait.ikGrounded
                                        ? za::clamp(detail::gait.smoothFloorZ - b.footFloorZ, -24.f, 24.f)
                                        : 0.f;
+        float       appliedDrop  = 0.f;
         if (applyTerrainDrop)
         {
             if (const float drop = (detail::gait.terrainDrop + detail::gait.landDip + stairSmooth) * terrainShare;
@@ -890,11 +891,20 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
                 p.pos.z += clamped;
                 sp.pos.z += clamped;
                 c.pos.z += clamped;
+                appliedDrop = clamped;
+            }
+            if (!posingOther())
+            {
+                detail::gait.lastTorsoDrop = appliedDrop;
             }
         }
     }
     else
     {
+        if (!posingOther() && applyTerrainDrop)
+        {
+            detail::gait.lastTorsoDrop = 0.f;
+        }
         b.leanTilt    = glm::vec3{0.f};
         b.motionShare = 0.f;
     }
@@ -2837,6 +2847,11 @@ float crouchPoseShare(const hands::State& s)
     return torso(s).crouchPose;
 }
 
+float terrainDropZ()
+{
+    return detail::gait.lastTorsoDrop;
+}
+
 hands::State standing(const hands::State& s)
 {
     hands::State out = s;
@@ -3288,7 +3303,10 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
     posed.eyes = s.head +
                  (posingOther()
                       ? glm::vec3{0.f}
-                      : flatplay::eyeNudge(s.headAngles)); // (the flatscreen eye, nudged: its inside is hidden from there too)
+                      : flatplay::eyeNudge(s.headAngles) +
+                            (localFlat() && vr_body_ik_fp_special.value == 0.f
+                                 ? glm::vec3{0.f, 0.f, detail::gait.lastTorsoDrop}
+                                 : glm::vec3{0.f})); // (the flatscreen eye, nudged: its inside is hidden from there too)
     posed.m2w = b.m2w;
 
     posed.ent   = ent;
