@@ -1472,20 +1472,95 @@ struct AliasBatch
     int         needs;
     int         tris;
     int         lrz; // VR_LRZ_* (qlrz2)
+    int         brk; // why it was drawn (r_alias.c ALIASBREAK_*: the next model differed in; 0 the list ended)
+};
+struct DrawNote // drawcalls: a draw (VR_GLDrawNote): the innermost scope or GL group there, the program bound
+{
+    const char* scope;
+    unsigned    program;
+    int         count; // 1, a multi-draw's commands (each a driver draw under OpenGL ES: vr_glsafe.cpp)
+    const char* file;  // its site
+    int         line;
 };
 struct GlPasses
 {
     za::Vector<PassBind>   binds;
     za::Vector<AliasBatch> batches;
+    za::Vector<DrawNote>   draws;
 } glPasses;
+
+// drawcalls: the frame's draws by scope, program and site (the most first): draws, the runs they came in (a run: draws
+// in a row with that scope, program and site; more runs than one: something else drawn between), the program's name
+// (to its macros' '|') and the site (file:line)
+void printDraws()
+{
+    struct Row
+    {
+        const char* scope;
+        unsigned    program;
+        const char* file;
+        int         line;
+        int         draws;
+        int         runs;
+    };
+    za::Vector<Row> rows;
+    int             switches = 0;
+    int             total    = 0;
+    for (za::SizeT i = 0; i < glPasses.draws.size(); i++)
+    {
+        const DrawNote& d = glPasses.draws[i];
+        const DrawNote* p = i > 0 ? &glPasses.draws[i - 1] : nullptr;
+        const bool run = !p || p->scope != d.scope || p->program != d.program || p->file != d.file || p->line != d.line;
+        switches += p && p->program != d.program;
+        total += d.count;
+        Row* r = za::findIf(rows.begin(), rows.end(), [&](const Row& x) {
+            return x.scope == d.scope && x.program == d.program && x.file == d.file && x.line == d.line;
+        });
+        if (r == rows.end())
+        {
+            rows.pushBack({d.scope, d.program, d.file, d.line, 0, 0});
+            r = &rows.back();
+        }
+        r->draws += d.count;
+        r->runs += run;
+    }
+    za::insertionSort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.draws > b.draws; });
+    Con_Printf(
+        "vr_gl_passes: %d draws (%d calls) in %d scope/program/site rows, %d program switches between draws (draws, "
+        "runs in a row, scope, program, site)\n",
+        total,
+        static_cast<int>(glPasses.draws.size()),
+        static_cast<int>(rows.size()),
+        switches);
+    for (const Row& r : rows)
+    {
+        const char* name = GL_ProgramName(r.program);
+        int         n    = 0;
+        while (name[n] && name[n] != '|')
+        {
+            n++;
+        }
+        const char* file = r.file;
+        for (const char* c = r.file; *c; c++)
+        {
+            if (*c == '/' || *c == '\\')
+            {
+                file = c + 1;
+            }
+        }
+        Con_Printf("  draws %4d runs %4d  %-28s %-24.*s %s:%d\n", r.draws, r.runs, r.scope ? r.scope : "-", n, name, file, r.line);
+    }
+}
 
 void printPasses()
 {
     Con_Printf(
         "vr_gl_passes: %d alias batches (model, instances, draws, pass, first entity, skin, program, needs, "
         "triangles each; lrz: B blended depth writes, C depth clamp, P depth pre-pass, D a program that may discard, "
-        "T no culling)\n",
+        "T no culling; break: what the next model differed in, end: the list ended)\n",
         static_cast<int>(glPasses.batches.size()));
+    static constexpr const char* breaks[] =
+        {"end", "full", "model", "skin", "colors", "mirror", "posed", "prepass", "form", "near", "portal"}; // (r_alias.c ALIASBREAK_*)
     static constexpr const char* forms[]    = {"depth", "full", "opaque", "plain", "gore", "skin", "body", "lean"};
     static constexpr const char* variants[] = {"", "_nofb", "_flat", "_nofb_flat"}; // (r_alias.c: ALIASVAR_* << 3)
     for (const AliasBatch& a : glPasses.batches)
@@ -1500,7 +1575,7 @@ void printPasses()
                 lrz[n++] = letters[b];
             }
         }
-        Con_Printf("  alias %-28s %3d inst %2d draws %s ent %d skin %d %s%s needs %d tris %d lrz %s\n",
+        Con_Printf("  alias %-28s %3d inst %2d draws %s ent %d skin %d %s%s needs %d tris %d lrz %s break %s\n",
                    a.model,
                    a.instances,
                    a.draws,
@@ -1511,7 +1586,8 @@ void printPasses()
                    variants[(a.form >> 3) & 3],
                    a.needs,
                    a.tris,
-                   n ? lrz : "-");
+                   n ? lrz : "-",
+                   breaks[za::min(za::max(a.brk, 0), 10)]);
     }
     Con_Printf(
         "vr_gl_passes: %d draw framebuffer binds and render pass breakers in the frame (fbo, draws after it, the "
@@ -1547,6 +1623,13 @@ extern "C" void VR_GLPassBind(unsigned fbo)
         {fbo, vr_profcounts.drawcalls, stack.empty() ? nullptr : nodes[stack.back().node].name, nullptr});
 }
 
+extern "C" void VR_GLDrawNote(int multi, const char* file, int line)
+{
+    const int d = za::min(glMarkerStack.depth, 64);
+    glPasses.draws.pushBack(
+        {d > 0 ? glMarkerStack.names[d - 1] : nullptr, GL_CurrentProgram(), za::max(multi, 1), file, line});
+}
+
 extern "C" void VR_GLPassBreak(const char* what)
 {
     const int d = za::min(glMarkerStack.depth, 64);
@@ -1563,10 +1646,11 @@ extern "C" void VR_GLAliasBatch(
     int         form,
     int         needs,
     int         tris,
-    int         lrz)
+    int         lrz,
+    int         brk)
 {
     glPasses.batches.pushBack(
-        {model, instances, vr_profcounts.drawcalls - draws0, depth, ent, skin, form, needs, tris, lrz});
+        {model, instances, vr_profcounts.drawcalls - draws0, depth, ent, skin, form, needs, tris, lrz, brk});
 }
 
 extern "C" void VR_ProfileFrame()
@@ -1577,6 +1661,7 @@ extern "C" void VR_ProfileFrame()
     if (vr_glpass_trace)
     {
         printPasses(); // (before the frame's draw count is reset)
+        printDraws();
         vr_glpass_trace = 0;
     }
     else if (vr_gl_passes.value != 0.f)
@@ -1584,6 +1669,7 @@ extern "C" void VR_ProfileFrame()
         Cvar_SetValueQuick(&vr_gl_passes, 0.f);
         glPasses.binds.clear();
         glPasses.batches.clear();
+        glPasses.draws.clear();
         vr_glpass_trace = 1;
     }
     if (nodes.empty())

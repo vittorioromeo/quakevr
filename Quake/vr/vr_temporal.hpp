@@ -58,6 +58,8 @@ void registerCommands();
 // endOwnMotion. Its texels: QVR_TEMPORAL_WRITE's (vr_glsl.h).
 [[nodiscard]] bool beginOwnMotion();
 void               endOwnMotion();
+// Whether beginOwnMotion would begin now (nothing changed: drawcalls' merged draws, gfx::ownMotionWritten).
+[[nodiscard]] bool ownMotionReady();
 
 // VR stopped (stereo::releaseTargets): the eye-sized textures freed (made again, the history anew, at their next use)
 // and the motion target detached from the eyes' framebuffers (made again: attached again next frame).

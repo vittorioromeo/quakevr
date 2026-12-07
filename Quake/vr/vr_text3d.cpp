@@ -263,6 +263,14 @@ void drawByScreen(za::Span<const gfx::Vertex> batch,
                   gfx::Texture                texture,
                   Range                       range)
 {
+    // drawcalls (vr_draw_merge 1): where no own motion is written, the parts differ in nothing drawn: one draw, the
+    // same triangles in the same order (State::once's marks are per draw: those keep their parts)
+    if ((VR_DrawMerge() & 1) && !state.once && !gfx::ownMotionWritten(state))
+    {
+        state.prevFromNow = nullptr;
+        gfx::draw(batch, viewProjection, state, texture);
+        return;
+    }
     za::SizeT  at   = 0;
     const auto part = [&](za::SizeT end, const glm::mat4* motion)
     {

@@ -85,3 +85,36 @@ qeyeprof's proposals E6 and E7 (qvr-kit review/perf_1207/qeyeprof.md).
   runs never flipped; the flake needed 3-4 games at once). fight48 5d8a6d61f016d16b, ad_sepulcher b88a16d4a583b3b4,
   hip1m1 698010773f7d0a06: equal old/new. limb_wear 18/0, teleporter_edges pass, precache_test all "0 wrong",
   limbs_test ran (no verdict line of its own; no errors), gibprops vrfiringrange alive 1-4: all 1s.
+
+## Fewer draw calls for the same pixels: vr_draw_merge, vr_gl_passes by draw site (branch agent/drawcalls, 2026-12-07)
+
+Brief E5 (kit review/perf_1207/qeyeprof.md): the Quest driver costs ~6-7 us a draw call. Counted, then two merges.
+
+- **Instrument** (Debug > Profiling, `vr_gl_passes 1`, one frame): besides the alias batches and framebuffer binds it now
+  lists every draw by innermost scope, program (name to its macros) and site (file:line; `VR_GLDrawNote`, glquake.h draw
+  macros, only while tracing) with its runs and the frame's program switches; each alias batch says why it ended (`break
+  model|skin|mirror|posed|prepass|form|near|full|portal|end`, r_alias.c ALIASBREAK_*). gl_shaders: `GL_ProgramName`.
+- **Quest counts** (his cfg, posed, qeyeprof's scenes; F:/QVR-Work/drawcalls/run_count1.logcat): e1m1 137 draws a frame,
+  hub 133-184, AD 220, fight48 316-324. e1m1: world 46 (17 texture-array sets an eye, merged already), your own body and
+  gear 53 (39 batches of one instance + 14 depth pre-passes: hands, holsters, pauldrons, body; the 4 leg holsters break
+  on `mirror`), wrist gadget screen 28 (2D pass, every texture change a draw), text3d 6. fight48: text3d 122 (the
+  range's screens: each screen part a draw for its own motion vectors, each screen image a draw). Ambient motes/shafts
+  (50+ draws an eye on PC) are off on the Quest.
+- **`vr_draw_merge`** (cvar, default **3**, Debug > Profiling "Merged Draws"; 0 the old paths): bit 1, the 3D screens'
+  parts (vr_text3d.cpp drawByScreen) as one draw when no own motion would be written (`gfx::ownMotionWritten`,
+  `temporal::ownMotionReady`: TAA/SpaceWarp off; State::once keeps its parts); bit 2, the 2D quads grouped by texture
+  where they do not overlap (Quake/vr/iw/gl_draw_group.c: a texture change closes a segment; the flush joins a segment
+  to an earlier draw of its texture only past segments it does not touch; boxes touching count as overlapping).
+- **Quest A/B** (x3 launches, a,b,a,b per scene, 432-frame blocks; release APK da6af983): draws a frame -12 e1m1, -17
+  AD, -22 hub, -55 fight48 (324 to 270); fight48 3D CPU -0.08/-0.29/-0.17 ms, eye R -0.03 to -0.10 every launch; the 2D
+  pass -0.01 to -0.05 in 11 of 12 pairs; hub, e1m1, AD busy/3D within their noise. On by default for that.
+- **Same pixels**: PC -glescompat, the Quest preset, posed: vrfiringrange and vrstart mirror shots hash-equal 0 vs 1
+  vs 3; flat e1m1 HUD+menu+console 2D (127 to 59 draws) equal outside the pixels two runs at 0 differ in too (lights,
+  a counter). One-frame caveat: a texture rewritten in the middle of a 2D batch (the styled font rebuilt) is seen by
+  that frame's earlier quads of it too.
+- **Proposals (look changes, not done)**: the screens' images (fight48 ~24 an eye, own textures and params) into one
+  atlas or array; the world's texture-array sets merged across sizes (padding changes wrap filtering); a model's skins
+  in an array (the hub's crates and barrels break on `skin`); mirrored and unmirrored instances in one batch (culling
+  off + gl_FrontFacing discard: costs LRZ); the 2D gadget pics in an atlas (16 draws left on PC, 10 textures).
+- Tests: run_baseline targeted 10/10 pass (twice, off and on); mp_cosmetics 31/1 (`B seated` 2.50, the same with
+  vr_draw_merge 0: not this branch's). Headset restored (APK 4c7d22cd, data, 461 saves md5-equal, lock released).

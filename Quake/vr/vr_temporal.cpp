@@ -1264,14 +1264,19 @@ extern "C" void VR_TemporalMotionWrites(int on)
 namespace qvr::temporal
 {
 
-bool beginOwnMotion()
+bool ownMotionReady()
 {
     if (!temporalState.eyeActive || temporalState.writes)
     {
         return false;
     }
     const GLuint bound = GL_BoundDrawFramebuffer();
-    if (!bound || (bound != temporalState.sceneFbo && bound != temporalState.compositeFbo))
+    return bound && (bound == temporalState.sceneFbo || bound == temporalState.compositeFbo);
+}
+
+bool beginOwnMotion()
+{
+    if (!ownMotionReady())
     {
         return false;
     }

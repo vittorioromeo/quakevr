@@ -48,6 +48,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
@@ -327,6 +328,11 @@ extern "C" int VR_WorldLitReuse()
 extern "C" int VR_AliasBatchPosed()
 {
     return vr_alias_batch_posed.value != 0.f ? 1 : 0;
+}
+
+extern "C" int VR_DrawMerge()
+{
+    return static_cast<int>(vr_draw_merge.value) & 3;
 }
 
 extern "C" int VR_AliasDepthPrepass(const entity_t* e)
