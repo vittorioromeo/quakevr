@@ -1533,7 +1533,7 @@ void terrainIkSample(const Body& b, TerrainStageAcc& a, bool recordFloat)
         if (recordFloat && planted)
         {
             const float gz  = traceTerrainZ({ankle.x, ankle.y}, hip.z, ankle.z - 48.f, ankle.z - ankleH);
-            const float flt = (ankle.z - ankleH) - gz;
+            const float flt = (ankle.z - ankleH) - (gz + gait.vrFloorOff);
             a.floatMax      = za::max(a.floatMax, flt);
             a.floatSum += za::abs(flt);
             a.floatSamples++;
