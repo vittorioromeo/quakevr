@@ -208,10 +208,16 @@ def run_copy(agent, k, launch, base, games, cases, result):
     # game's) until the game truncates it; and a game that never begins its first case (stuck while starting) is that
     # case's timeout, 120 s later than its own (until hangfix only run.ps1's -Timeout, the batch's total: hours).
     log = f"{gdir}/qconsole.log"
+    # (gemrev5: emptied first, as the game does as it starts (O_TRUNC): a short last log and a new game writing more
+    # than its length within the first read's 0.5 s no longer skips the new log's start)
     try:
-        pos = os.path.getsize(log)
-    except OSError:
+        open(log, "wb").close()
         pos = 0
+    except OSError:
+        try:
+            pos = os.path.getsize(log)
+        except OSError:
+            pos = 0
     proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     chunks = []
     reader = threading.Thread(target=lambda: chunks.append(proc.stdout.read()))

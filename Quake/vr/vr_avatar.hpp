@@ -83,6 +83,10 @@ struct SlideOff
 // locked to actual footsteps. Returns false when not actively walking/running on the new gait cycle.
 bool gaitBob(float& phaseRad, float& amount);
 
+// V_CalcRefdef: a tool's camera (the ragdoll tool's, the Rig, Weapon, Reload and Death Studios') draws this frame's
+// view, from outside the head: his own body drawn with it (VR_AliasBonePosesSerial; gemrev5).
+void noteToolCamera();
+
 // The crouched pose's share (vr_body_crouch_*; archive/ROUND21.md, "Crouched pose"): vr_body_crouch_pose_strength times
 // the crouch's depth (0 standing, 1 the pelvis at squatting height; vr_body_crouch_preview, 0..1, instead) to the power
 // vr_body_crouch_pose_curve. crouchPoseShare(s) solves the torso for it.

@@ -432,10 +432,10 @@ constexpr float gunMassFast  = 1.f; // units: ... that far at least (a gun movin
 // whether it has any contact point there.
 [[nodiscard]] float gunLevelSeparation(b3ShapeId gun, bool& touching)
 {
-    za::Array<b3ContactData, 4> contacts{};
-    const int                   n   = b3Shape_GetContactData(gun, contacts.data(), 4);
-    float                       sep = 1e9f;
-    touching                        = false;
+    za::Array<b3ContactData, 16> contacts{};
+    const int                    n   = b3Shape_GetContactData(gun, contacts.data(), 16);
+    float                        sep = 1e9f;
+    touching                         = false;
     for (int k = 0; k < n; k++)
     {
         const b3ContactData& c = contacts[static_cast<za::SizeT>(k)];
@@ -949,9 +949,9 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
     // corpsegun: while it touches the level (resting on the floor, against a wall) only no deeper than it is: a shape
     // remade each step into the floor after its drawn hand bounced in and out of it, no nearer. (With its wrist
     // welded (weldWrist) the drawn hand stays on its part and refits are rare: as it is made, the drive's wrist turns.)
-    za::Array<b3ContactData, 4> touching{};
-    const int                   n       = b3Shape_GetContactData(r.gun[i], touching.data(), 4);
-    bool                        onLevel = false;
+    za::Array<b3ContactData, 16> touching{};
+    const int                    n       = b3Shape_GetContactData(r.gun[i], touching.data(), 16);
+    bool                         onLevel = false;
     for (int k = 0; k < n; k++)
     {
         const b3ContactData& c = touching[static_cast<za::SizeT>(k)];

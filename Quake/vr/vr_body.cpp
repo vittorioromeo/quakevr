@@ -888,7 +888,10 @@ glm::vec3 drawnGearRide(const hands::State& s, GearBob gear)
 
 float flatHolsterOnThigh()
 {
-    return flatplay::active() && vr_body_mode.value >= 3.f ? CLAMP(0.f, vr_flat_holster_on_thigh.value, 1.f) : 0.f;
+    // (Only where onTheThigh carries them: the body's anchors on, not vr_flat_holster_bob_report's legless pass.)
+    return flatplay::active() && vr_body_mode.value >= 3.f && vr_body_anchors.value && !legsMoveOff
+               ? CLAMP(0.f, vr_flat_holster_on_thigh.value, 1.f)
+               : 0.f;
 }
 
 glm::vec3 drawnHolsterRide(const hands::State& s, Holster h)

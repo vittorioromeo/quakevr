@@ -23,6 +23,7 @@
 // quakevr/proposed_defaults/deathstudio_<time>.cfg (nothing becomes a shipped default without his say).
 
 #include "vr_deathstudio.hpp"
+#include "vr_avatar.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 
@@ -2370,5 +2371,8 @@ bool cameraView(float* vieworg, float* viewangles)
 // V_CalcRefdef, last (vr_api_runtime.h): the Death Studio's orbit camera round its subject.
 extern "C" void VR_DeathStudioView(float* vieworg, float* viewangles)
 {
-    (void)qvr::deathstudio::cameraView(vieworg, viewangles);
+    if (qvr::deathstudio::cameraView(vieworg, viewangles))
+    {
+        qvr::avatar::noteToolCamera(); // (his body seen from outside: with its head)
+    }
 }

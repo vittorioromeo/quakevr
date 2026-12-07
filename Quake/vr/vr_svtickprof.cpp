@@ -111,10 +111,10 @@ struct State
     int              namedCount{0};
     ankerl::unordered_dense::map<unsigned long long, Edge> edges; // (caller << 32 | part): the part's calls from it
     Open                                                   stack[maxDepth];
-    int                                                    depth{0}, lost{0};
-    long long                                              ticksRun{0};
-    unsigned long long                                     cycles0{0}, cycles{0};
-    double                                                 seconds0{0.}, seconds{0.};
+    int depth{0}, lost{0}, overflow{0}; // overflow: pushes past maxDepth not on the stack (their pops pop nothing)
+    long long          ticksRun{0};
+    unsigned long long cycles0{0}, cycles{0};
+    double             seconds0{0.}, seconds{0.};
 };
 State state; // seat-shared: the server's tick (one server)
 
@@ -126,6 +126,7 @@ void reset()
     state.slots.resize(static_cast<za::SizeT>(SVP_COUNT + state.functionSlots + maxNamed));
     state.edges.clear();
     state.depth    = 0;
+    state.overflow = 0;
     state.lost     = 0;
     state.ticksRun = 0;
     state.cycles   = 0;
@@ -166,7 +167,6 @@ const char* slotName(int i, char (&buffer)[48])
 
 void print(int rows, int callerRows)
 {
-    stopClock();
     const unsigned long long cycles  = state.cycles + (vr_svprof_on ? ticks() - state.cycles0 : 0);
     const double             seconds = state.seconds + (vr_svprof_on ? Sys_DoubleTime() - state.seconds0 : 0.);
     if (vr_svprof_on)
@@ -263,6 +263,7 @@ extern "C"
         {
             while (state.depth > 0) // (a Host_Error left the last tick's parts open)
                 state.slots[state.stack[--state.depth].slot].open--;
+            state.overflow = 0;
             state.ticksRun++;
         }
         if (state.depth >= maxDepth || slot < 0 || slot >= static_cast<int>(state.slots.size()))
@@ -271,18 +272,27 @@ extern "C"
             slot = SVP_TICK;
         }
         if (state.depth >= maxDepth)
+        {
+            state.overflow++; // (its pop pops nothing, not the part below it)
             return;
+        }
         state.stack[state.depth++] = {slot, ticks(), 0};
         state.slots[slot].open++;
     }
 
     void VR_SvProfPushFn(int fnum)
     {
-        VR_SvProfPush(SVP_COUNT + fnum);
+        // (a function past the slots sized at start, a larger progs loaded since: lost, not a named part's slot)
+        VR_SvProfPush(fnum >= 0 && fnum < state.functionSlots ? SVP_COUNT + fnum : -1);
     }
 
     void VR_SvProfPop(void)
     {
+        if (state.overflow > 0)
+        {
+            state.overflow--;
+            return;
+        }
         if (state.depth <= 0)
             return;
         const unsigned long long now     = ticks();

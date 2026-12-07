@@ -348,3 +348,28 @@ qvr-kit review/soundpass2/index.html (made by scratch/sp2_review.py in the workt
   10 s (before: 10); ad_swampy's ogre #1188 (left asleep, hull only) sunk 24: freed. ad_monsters_test.sh 204 236
   (spiders, fishing ogre: lines as usual; no verdict line). run_baseline targeted: judo 16/0; mp_wristscore 11/0. Same after merging next.
 - Files: Quake/vr/vr_unstick.cpp, Quake/vr/vr_ad.hpp/.cpp.
+
+## Gemini review of ec905ba..3de9c6e: verified, fixes (branch agent/gemrev5, 2026-12-07)
+
+| item | verdict | fix |
+| --- | --- | --- |
+| 1.1 stale terrain drop / gait bob, vr_body_mode 0 | CONFIRMED (drawBody poses nothing: vr_view_body.cpp:299,744) | terrainDropZ 0, gaitBob false under mode 1; solveLeg's hidden legs clear groundValid |
+| 2.1 head hidden from studio/tool cameras (flat) | CONFIRMED (localFp, vr_avatar.cpp VR_AliasBonePosesSerial) | avatar::noteToolCamera from the ragtool, Rig/Weapon/Reload/Death Studio views; localFp off that frame |
+| 2.2 rope / legFit drop mismatch | CONFIRMED (updateGait terrainShare lacked ropeHang; clamp unfitted) | gait.terrainShare times (1 - ropeHang), gait.legWorld (b.legM2w) for terrainDropZ's clamp |
+| 2.3 flatHolsterOnThigh vs onTheThigh | PARTLY (anchors 0, legsMoveOff; gearOnHead not seen there) | gated on vr_body_anchors and !legsMoveOff |
+| 2.4 viewmodel z smooth threshold per frame | CONFIRMED (vr_flatplay.cpp drawnOffset; default off) | 108 u/s * dt (1.5 u at 72 fps, same there) |
+| 2.5 svtickprof overflow pops the parent | CONFIRMED | State::overflow: the overflowed push's pop pops nothing |
+| 2.6 svtickprof fn slots alias named | CONFIRMED | PushFn: fnum outside functionSlots is lost |
+| 2.7 gun contacts capped at 4 | CONFIRMED (gunLevelSeparation, refitGun) | 16, as restsOn |
+| 3.1 decal ring buffers on context reset | PARTLY: tableBuffer and the other gfx buffers share it; no context-recreate path known | none |
+| 3.2 svtickprof print double-counts | CONFIRMED (stopClock then the same interval again) | stopClock dropped from print |
+| 3.3 BuriedMemo kept over ModelReload | CONFIRMED (only ServerWorld cleared it) | memos moved to a mem::Cache (MapChange, GameDirChange, ModelReload) |
+| 3.4 terrainDrop step at -0.5 u | PARTLY: the target steps 0.06 leg, terrainDrop eases it (10-24/s) | none (a ramp changes small drops' look) |
+| 3.5 first remote pellet dense bubbles | CONFIRMED, cosmetic (needs the shooter's weapon or lookahead) | none |
+| 3.6 shippedTell pointer past end | CONFIRMED (vr_diskcache.cpp) | length check first |
+| 3.7 testbatch.py skips a fast new log's start | CONFIRMED | qconsole.log emptied before launch (as the game's O_TRUNC), read from 0 |
+
+- Sections 4-5 (perf/cleanup) not done.
+- Tests: svtickprof smoke (200 ticks, 0 lost); agrunt 280 4/0, 281 1/0, 258 2/2; flatholsterbob 22/6; flat_feet 15/1;
+  flatplay 30/1; gunshape 24/0; testbatch selftest 5/0. The failing ones fail the same on origin/next's code (same tree,
+  change stashed): agrunt_258 2/2, flatholsterbob 22/6, flat_feet 15/1, flatplay 30/1.

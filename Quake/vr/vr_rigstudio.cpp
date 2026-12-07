@@ -6,6 +6,7 @@
 #include "keys_seat.h"
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
+#include "vr_avatar.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agarms.hpp"
 #include "vr_agarmor.hpp"
@@ -5078,6 +5079,7 @@ extern "C" int VR_RigStudioView(float* origin, float* angles)
         return 0;
     }
     cameraView(origin, angles);
+    qvr::avatar::noteToolCamera(); // (his body seen from outside: with its head)
     return 1;
 }
 

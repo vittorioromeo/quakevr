@@ -5,6 +5,7 @@
 // the console lists and the presets follow.
 
 #include "vr_ragtool.hpp"
+#include "vr_avatar.hpp"
 #include "vr_deathstudio.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
@@ -1373,6 +1374,7 @@ extern "C" int VR_RagtoolView(float* origin, float* angles)
         tool.timescaleSet = speed != 1.f;
     }
     cameraView(origin, angles);
+    qvr::avatar::noteToolCamera(); // (his body seen from outside: with its head)
     return 1;
 }
 

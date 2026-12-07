@@ -26,6 +26,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "SDL_stdinc.h"
+#include "vr_avatar.hpp"
 #include "vr_hands.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_weapons.hpp"
@@ -1850,6 +1851,7 @@ extern "C" int VR_WeaponStudioView(float* origin, float* angles)
     angles[0] = st.camTurn.x;
     angles[1] = st.camTurn.y;
     angles[2] = 0.f;
+    qvr::avatar::noteToolCamera(); // (his body seen from outside: with its head)
     return 1;
 }
 

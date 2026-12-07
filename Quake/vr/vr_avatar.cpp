@@ -2819,11 +2819,16 @@ float crouchPoseShare(const hands::State& s)
 
 float terrainDropZ()
 {
-    if (posedSeated())
+    // (gemrev5: no body drawn, vr_body_mode 0, nothing poses it and the gait's drop would stay as it was left)
+    if (posedSeated() || vr_body_mode.value < 1.f)
     {
         return 0.f;
     }
-    const float leg = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * detail::metresToUnits() * units::bodyScale();
+    // (the leg's length solveTorso clamps by, its legFit's: gait.legWorld; before the first pose the unfitted one)
+    const float leg      = detail::gait.legWorld > 0.f
+                               ? detail::gait.legWorld
+                               : (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * detail::metresToUnits() *
+                                     units::bodyScale();
     const float bodyDrop = za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * detail::gait.terrainShare,
                                      -0.55f * leg,
                                      0.28f * leg);
@@ -2832,13 +2837,28 @@ float terrainDropZ()
 
 bool gaitBob(float& phaseRad, float& amount)
 {
-    if (vr_body_gait.value == 0.f || !detail::gait.ikGrounded || detail::gait.amount <= 1e-3f)
+    if (vr_body_gait.value == 0.f || vr_body_mode.value < 1.f || !detail::gait.ikGrounded || detail::gait.amount <= 1e-3f)
     {
         return false;
     }
     phaseRad = detail::gait.phase;
     amount   = detail::gait.amount;
     return true;
+}
+
+namespace
+{
+int toolCameraFrame = -1; // seat-shared: host_framecount when a tool's camera last drew the view (noteToolCamera)
+
+[[nodiscard]] bool toolCameraNow()
+{
+    return toolCameraFrame == host_framecount;
+}
+} // namespace
+
+void noteToolCamera()
+{
+    toolCameraFrame = host_framecount;
 }
 
 hands::State standing(const hands::State& s)
@@ -4035,12 +4055,12 @@ extern "C" int VR_AliasBonePosesSerial(const entity_t* e, const float** matrices
         // collapse it (solveTorso), so as not to see its inside. Not when the view through the gate is drawn from
         // within a head's length of the eyes (an eye half through a gate looking back through the gate it is in). So
         // too any other view from outside the head (vr_mock_camera's spectator view, a third-person camera).
-        const bool localFp = qvr::flatplay::active() && !qvr::flycam::on() && !qvr::flattp::away() &&
-                             !chase_active.value && qvr::flatplay::orbit.dist <= 0.f && !VR_PortalDrawing() &&
-                             qvr::vr_body_debug.value < 2.f && qvr::vr_body_legs_cam.value <= 0.f;
-        const bool away    = !localFp && glm::distance(qvr::geom::vec(r_refdef.vieworg), posed.eyes) > 0.3f * posed.m2w;
-        const bool head    = away && (VR_PortalDrawing() ? qvr::vr_teleporter_self_head.value != 0.f : true);
-        *matrices          = head ? posed.shadowSkin.data() : posed.skin.data();
+        const bool localFp = qvr::flatplay::active() && !qvr::flycam::on() && !qvr::flattp::away() && !chase_active.value &&
+                             qvr::flatplay::orbit.dist <= 0.f && !VR_PortalDrawing() && qvr::vr_body_debug.value < 2.f &&
+                             qvr::vr_body_legs_cam.value <= 0.f && !qvr::avatar::toolCameraNow();
+        const bool away = !localFp && glm::distance(qvr::geom::vec(r_refdef.vieworg), posed.eyes) > 0.3f * posed.m2w;
+        const bool head = away && (VR_PortalDrawing() ? qvr::vr_teleporter_self_head.value != 0.f : true);
+        *matrices       = head ? posed.shadowSkin.data() : posed.skin.data();
     }
     return JointCount;
 }
