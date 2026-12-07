@@ -135,6 +135,7 @@
 #include "vr_admelee.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
+#include "vr_agposerec.hpp"
 #include "vr_poselive.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_rigstudio.hpp"

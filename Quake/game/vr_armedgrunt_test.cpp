@@ -5222,6 +5222,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGL_Frame ();
 		return;
 	}
+	// else if(t == 282) { VR_AGPQ_Frame(); } // (agposecache: armed grunts through every pose source, the agpose / disarmhull answers recorded: vr_agposecache_test.cpp)
+	if (t == 282.0f)
+	{
+		qc::VR_AGPQ_Frame ();
+		return;
+	}
 	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)
 	if (t == 271.0f)
 	{

@@ -1,6 +1,7 @@
 // vr_disarmhull.cpp -- an armed humanoid's disarm volumes as hulls of what is drawn: see vr_disarmhull.hpp.
 
 #include "vr_disarmhull.hpp"
+#include "vr_agposerec.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -958,7 +959,9 @@ namespace
 //     it); '0 0 -1' none.
 //   what 30 / 31 / 32: as 0 / 1 / 2 for the box a..b (its least and most corners): '<no more than the gap of any path
 //     in it> 0 1'; '<huge> 0 0' none (VR_AG_StrikeMeets' broad test, boxGap).
-void PF_disarmhull()
+namespace
+{
+void answer()
 {
     edict_t*        e    = G_EDICT(OFS_PARM0);
     const int       what = static_cast<int>(G_FLOAT(OFS_PARM1));
@@ -1034,6 +1037,22 @@ void PF_disarmhull()
     float outside = 0.f, ratio = 0.f;
     disarmhullMeasure(p, points, outside, ratio);
     progs::returnVec({outside, ratio, p.hull->slack});
+}
+} // namespace
+
+void PF_disarmhull()
+{
+    answer();
+    if (agposerec::on())
+    {
+        // (agposecache: every answer recorded with its question, vr_agrunt_test 282)
+        agposerec::disarmhull(G_EDICT(OFS_PARM0),
+                              static_cast<int>(G_FLOAT(OFS_PARM1)),
+                              geom::vec(G_VECTOR(OFS_PARM2)),
+                              geom::vec(G_VECTOR(OFS_PARM3)),
+                              G_FLOAT(OFS_PARM4),
+                              G_VECTOR(OFS_RETURN));
+    }
 }
 
 } // namespace qvr::disarmhull
