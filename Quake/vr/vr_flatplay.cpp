@@ -8239,11 +8239,6 @@ extern "C" float VR_FlatBobScale()
     return qvr::flatplay::slideBobScale() * (chase_active.value ? 1.f : qvr::flatplay::lookDownBobScale());
 }
 
-extern "C" int VR_FlatStairSmoothActive(void)
-{
-    return qvr::flatplay::active() ? 1 : 0;
-}
-
 extern "C" void VR_FlatViewDrop(float* vieworg, const float* viewangles)
 {
     if (!qvr::flatplay::active() || chase_active.value)

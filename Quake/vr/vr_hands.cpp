@@ -733,9 +733,10 @@ void easeStairs(const entity_t& player)
     {
         if (cl.time != lastTime)
         {
-            smoothZ += static_cast<float>(CLAMP(0.0, cl.time - lastTime, 0.1)) * 80.f;
+            const float steptime = static_cast<float>(CLAMP(0.0, cl.time - lastTime, 0.1));
+            smoothZ += (z - smoothZ) * (1.f - za::exp(-11.5f * steptime));
         }
-        smoothZ = CLAMP(z - 12.f, smoothZ, z);
+        smoothZ = CLAMP(z - 36.f, smoothZ, z);
     }
     else
     {

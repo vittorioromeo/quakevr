@@ -615,36 +615,43 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
         gait.smoothFloorZ += (b.footFloorZ - gait.smoothFloorZ) * (1.f - za::exp(-floorRate * dt));
     }
 
-    // (terrainik) Pelvis height solver: smoothly lower the pelvis to meet the lowest grounded foot on slopes/stairs
-    // (compensating for Quake's 32x32 AABB hovering above ramps and discrete stair-tread jumps), so the lower leg
-    // reaches the surface with a natural bend while the upper leg bends deeper. Zero drop on flat ground.
+    // (terrainik6) Pelvis height solver: smoothly lower the pelvis on slopes (compensating for Quake's 32x32 AABB
+    // hovering above ramps) and when standing still across uneven steps. While moving on flat-tread brush stairs
+    // (flatCenter && gait.amount > 0.25f), smoothFloorZ (stairSmooth) already rides the smooth diagonal of the stairs
+    // between treads, so we do NOT chase individual foot/tread steps into terrainDrop (which caused a 16 u vertical
+    // sawtooth jolt in both the 1P/3P camera and viewmodel on every stair step).
     if (ground && !inSpecial && bodyPitch.lying < 0.5f && bodyPitch.sliding < 0.5f)
     {
-        const float refCenterZ = gait.centerGroundValid ? gait.centerGroundZ : gait.smoothFloorZ;
-        const bool  flatCenter = centerHit.valid && centerHit.normal.z > 0.96f;
-        float       lowZ       = za::min(gait.smoothFloorZ, refCenterZ);
-        for (int side = 0; side < 2; side++)
+        const float refCenterZ   = gait.centerGroundValid ? gait.centerGroundZ : gait.smoothFloorZ;
+        const bool  flatCenter   = centerHit.valid && centerHit.normal.z > 0.96f;
+        const bool  movingStairs = flatCenter && gait.amount > 0.25f;
+        float       targetDrop   = 0.f;
+        if (!movingStairs)
         {
-            if (gait.feet[side].groundValid)
+            float lowZ = za::min(gait.smoothFloorZ, refCenterZ);
+            for (int side = 0; side < 2; side++)
             {
-                // Ignore sheer cliff drop-offs (> 28 u below a flat ledge) so standing at a platform edge does not
-                // yank the pelvis down toward the pit, while preserving full adaptation on stairs and slopes.
-                const float footDrop = refCenterZ - gait.feet[side].groundZ;
-                if (flatCenter && footDrop > 28.f)
+                if (gait.feet[side].groundValid)
                 {
-                    continue;
+                    // Ignore sheer cliff drop-offs (> 28 u below a flat ledge) so standing at a platform edge does not
+                    // yank the pelvis down toward the pit, while preserving full adaptation on stairs and slopes.
+                    const float footDrop = refCenterZ - gait.feet[side].groundZ;
+                    if (flatCenter && footDrop > 28.f)
+                    {
+                        continue;
+                    }
+                    const float clampedFZ = za::max(gait.feet[side].groundZ, refCenterZ - 0.38f * legWorld);
+                    lowZ                  = za::min(lowZ, clampedFZ);
                 }
-                const float clampedFZ = za::max(gait.feet[side].groundZ, refCenterZ - 0.38f * legWorld);
-                lowZ                  = za::min(lowZ, clampedFZ);
             }
+            float rawDrop = za::min(0.f, lowZ - gait.smoothFloorZ);
+            if (rawDrop < -0.5f)
+            {
+                rawDrop -= 0.06f * legWorld;
+            }
+            targetDrop = za::clamp(rawDrop, -0.55f * legWorld, 0.f);
         }
-        float rawDrop = za::min(0.f, lowZ - gait.smoothFloorZ);
-        if (rawDrop < -0.5f)
-        {
-            rawDrop -= 0.06f * legWorld;
-        }
-        const float targetDrop = za::clamp(rawDrop, -0.55f * legWorld, 0.f);
-        const float dropRate   = targetDrop < gait.terrainDrop ? 28.f : 12.f;
+        const float dropRate = movingStairs ? 8.f : (targetDrop < gait.terrainDrop ? 24.f : 10.f);
         gait.terrainDrop += (targetDrop - gait.terrainDrop) * (1.f - za::exp(-dropRate * dt));
     }
     else
@@ -1905,11 +1912,8 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // (terrainik) Hip-relative ankle & knee-angle slew limiter: runs during swings, landings, airborne, and
     // slope/stair transitions (never dragging a world-locked planted stance foot on flat ground), guaranteeing zero
     // single-frame knee/ankle snaps across discrete stair risers, steep ramp lips, or momentum landings.
-    const bool plantedFlat = gaitLegs && gait.feet[side].planted && gait.landBlend <= 0.05f && gait.slope < 0.06f &&
-                             za::abs(gait.terrainDrop) < 0.5f;
-    if (newGait() && !plantedFlat && !kicking && swim < 0.05f && lying < 0.05f && sliding < 0.05f && climbW < 0.05f &&
-        gait.feet[side].seen && gait.dt > 0.f && gait.dt < 0.1f &&
-        glm::distance(t.pos, gait.feet[side].drawnHip) < 1.2f * (a + l))
+    if (newGait() && !kicking && swim < 0.05f && lying < 0.05f && sliding < 0.05f && climbW < 0.05f && gait.feet[side].seen &&
+        gait.dt > 0.f && gait.dt < 0.1f && glm::distance(t.pos, gait.feet[side].drawnHip) < 1.2f * (a + l))
     {
         const glm::vec3 prevRel = gait.feet[side].drawn - gait.feet[side].drawnHip;
         glm::vec3       wantRel = target - t.pos;
@@ -1942,10 +1946,7 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
             const float newLen   = za::sqrt(za::max(0.f,
                                                     thighNow * thighNow + shinNow * shinNow +
                                                         2.f * thighNow * shinNow * za::cos(glm::radians(clampedK))));
-            if (!gaitLegs || !gait.feet[side].planted || gait.landBlend > 0.05f || newLen >= wantLen)
-            {
-                wantRel *= newLen / wantLen;
-            }
+            wantRel *= newLen / wantLen;
         }
         target = t.pos + wantRel;
     }
