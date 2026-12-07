@@ -422,6 +422,11 @@ His words (2026-12-07): "Can you also make player slides crush grass?"
   Image: scratch/gs_before_after.png (top old, bottom now; right: Show the Bend Map, a second after the slide).
 - Also: vr_playercolour.cpp includes <stdlib.h> for its test's atof (a new file moved the unity batches; it had leaned on
   a neighbour's include).
+- Tests: vr_grass_slide_test 5/0 (old 4/1, noslide 1/0), vr_grass_marks_test 15/0, vr_grass_style_test 4/0,
+  vr_grass_stream_test 7/0. vr_grass_test 78/6, the same 6 on origin/next c03858be2f (e1m3 twice: the blade at the feet
+  bends 0.00 rad, the blade under your feet lies crushed 0.0 deg, the blast's ring bends 0.00): not from this work, not
+  chased. Not run: toolgun_panel_test.sh, teleporter_edges_test.sh (tests_for's low-score names; nothing they use changed).
+  Headset slide not run (the mock has no stick-pull slide test here); its path is the same splat, gated on headsetSliding.
 - Open: remote players' slides crush nothing more than their feet (the client sees no slide flag for them). The trail's
   hold is one recover time for the whole band; a slide's start springs back first.
 ## beltgear: flat pouch and chest holsters ride the drawn belt and chest; agrunt 258 explained, not fixed (branch agent/beltgear, 2026-12-07)

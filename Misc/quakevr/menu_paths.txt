@@ -4004,6 +4004,7 @@ vr_enemy_shove_vore_damage|2|Tunables|Vore Damage|Advanced Settings > Debug > Tu
 vr_enemy_shove_vore_distance|2|Tunables|Vore Push|Advanced Settings > Debug > Tunables > Vore Push
 vr_agrunt_shove_close|2|Tunables|Armed Shove: Step In|Advanced Settings > Debug > Tunables > Armed Shove: Step In
 vr_agrunt_armor_crack_volume|2|Tunables|Armour Crack Volume|Advanced Settings > Debug > Tunables > Armour Crack Volume
+vr_agarmor_player_helmet_thick|2|Tunables|Your Helmet Thickness|Advanced Settings > Debug > Tunables > Your Helmet Thickness
 vr_agrunt_armor_crack_attn|2|Tunables|Armour Crack Falloff|Advanced Settings > Debug > Tunables > Armour Crack Falloff
 vr_chainsaw_fuel_use|2|Tunables|Chain Fuel Use|Advanced Settings > Debug > Tunables > Chain Fuel Use
 vr_chainsaw_idle_fuel_use|2|Tunables|Idle Fuel Use|Advanced Settings > Debug > Tunables > Idle Fuel Use
@@ -5565,6 +5566,7 @@ vr_flat_ads_bob_fwd|2|Tunables|Ironsight Bob Forward|Advanced Settings > Debug >
 vr_flat_bob_look_down|2|Tunables|View Bob Looking Down|Advanced Settings > Debug > Tunables > View Bob Looking Down
 vr_flat_holster_bob_h|2|Tunables|Holster Bob Horizontal|Advanced Settings > Debug > Tunables > Holster Bob Horizontal
 vr_flat_holster_bob_v|2|Tunables|Holster Bob Vertical|Advanced Settings > Debug > Tunables > Holster Bob Vertical
+vr_flat_holster_on_thigh|2|Tunables|Hip Holsters On Thighs|Advanced Settings > Debug > Tunables > Hip Holsters On Thighs
 vr_flat_chest_bob_h|2|Tunables|Chest Holster Bob Horizontal|Advanced Settings > Debug > Tunables > Chest Holster Bob Horizontal
 vr_flat_chest_bob_v|2|Tunables|Chest Holster Bob Vertical|Advanced Settings > Debug > Tunables > Chest Holster Bob Vertical
 vr_flat_ads_recoil|2|Tunables|Ironsight Recoil|Advanced Settings > Debug > Tunables > Ironsight Recoil
@@ -6076,6 +6078,10 @@ vr_grass_crush|2|Tunables|Crush: Flatness|Advanced Settings > Debug > Tunables >
 vr_grass_crush_radius|2|Tunables|Crush: Radius|Advanced Settings > Debug > Tunables > Crush: Radius
 vr_grass_foot|2|Tunables|Crush: Foot|Advanced Settings > Debug > Tunables > Crush: Foot
 vr_grass_body|2|Tunables|Crush: Body Lying|Advanced Settings > Debug > Tunables > Crush: Body Lying
+vr_grass_slide_width|2|Tunables|Crush: Slide Width|Advanced Settings > Debug > Tunables > Crush: Slide Width
+vr_grass_slide_length|2|Tunables|Crush: Slide Length|Advanced Settings > Debug > Tunables > Crush: Slide Length
+vr_grass_slide_crush|2|Tunables|Crush: Slide Strength|Advanced Settings > Debug > Tunables > Crush: Slide Strength
+vr_grass_slide_recover|2|Tunables|Crush: Slide Recover|Advanced Settings > Debug > Tunables > Crush: Slide Recover
 vr_grass_hand_radius|2|Tunables|Hands: Radius|Advanced Settings > Debug > Tunables > Hands: Radius
 vr_grass_hand_held|2|Tunables|Hands: Held Things|Advanced Settings > Debug > Tunables > Hands: Held Things
 vr_grass_hand_push|2|Tunables|Hands: Push|Advanced Settings > Debug > Tunables > Hands: Push
@@ -6536,6 +6542,7 @@ vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings
 |2|Debug - Grass|Grass: Lift Trace (Jump)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Jump)
 |2|Debug - Grass|Grass: Lift Trace (Crate)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Crate)
 |2|Debug - Grass|Grass: Walk-Away Trace|Advanced Settings > Debug > Grass > Grass: Walk-Away Trace
+|2|Debug - Grass|Grass: Slide Test|Advanced Settings > Debug > Grass > Grass: Slide Test
 |2|Debug - Grass|Grass: GPU Probe|Advanced Settings > Debug > Grass > Grass: GPU Probe
 |2|Debug - Grass|Grass Test|Advanced Settings > Debug > Grass > Grass Test
 |2|Debug - Grass|Reset This Page|Advanced Settings > Debug > Grass > Reset This Page
@@ -6639,6 +6646,9 @@ vr_gl_world_lit_reuse|2|Debug - Profiling and Memory|Fast Lit Textures' Walk (Qu
 vr_gl_quake_dlights|2|Debug - Profiling and Memory|Quake-Style Dynamic Lights (Quest)|Advanced Settings > Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest)
 vr_gl_world_dlmap|2|Debug - Profiling and Memory|Dynamic Lights in the Lightmap (Quest)|Advanced Settings > Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest)
 vr_gl_world_dlmap_batch|2|Debug - Profiling and Memory|Batch Lightmap Uploads (Quest)|Advanced Settings > Debug > Profiling and Memory > Batch Lightmap Uploads (Quest)
+vr_gl_world_dlmap_coalesce|2|Debug - Profiling and Memory|Coalesce Lightmap Uploads (Quest)|Advanced Settings > Debug > Profiling and Memory > Coalesce Lightmap Uploads (Quest)
+vr_permdecal_table_ring|2|Debug - Profiling and Memory|Decal Table Buffer Ring (Quest)|Advanced Settings > Debug > Profiling and Memory > Decal Table Buffer Ring (Quest)
+|2|Debug - Profiling and Memory|Verify Dynamic Lightmap Uploads|Advanced Settings > Debug > Profiling and Memory > Verify Dynamic Lightmap Uploads
 vr_gl_world_dlmap_reach|2|Debug - Profiling and Memory|Lightmap Lights Only Where They Reach (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Only Where They Reach (Quest)
 vr_gl_world_dlmap_reuse|2|Debug - Profiling and Memory|Lightmap Lights Kept While Unchanged (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Kept While Unchanged (Quest)
 vr_gl_world_dlmap_rate|2|Debug - Profiling and Memory|Lightmap Lights Rate (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Rate (Quest)
@@ -6657,6 +6667,8 @@ vr_debug_window_hidden|2|Debug - Profiling and Memory|Act as if the Window Were 
 |2|Debug - Profiling and Memory|Minimize the Window|Advanced Settings > Debug > Profiling and Memory > Minimize the Window
 vr_debug_frame_stall_ms|2|Debug - Profiling and Memory|Simulate Held Frames|Advanced Settings > Debug > Profiling and Memory > Simulate Held Frames
 vr_profile_detail|2|Debug - Profiling and Memory|Detail|Advanced Settings > Debug > Profiling and Memory > Detail
+vr_profile_glcalls|2|Debug - Profiling and Memory|GL Call Times|Advanced Settings > Debug > Profiling and Memory > GL Call Times
+vr_draw_merge|2|Debug - Profiling and Memory|Merged Draws|Advanced Settings > Debug > Profiling and Memory > Merged Draws
 vr_profile_gpu|2|Debug - Profiling and Memory|GPU Timing|Advanced Settings > Debug > Profiling and Memory > GPU Timing
 vr_profile_interval|2|Debug - Profiling and Memory|Report Interval|Advanced Settings > Debug > Profiling and Memory > Report Interval
 vr_dynres_test_load|2|Debug - Profiling and Memory|Artificial GPU Load|Advanced Settings > Debug > Profiling and Memory > Artificial GPU Load
@@ -6674,6 +6686,12 @@ vr_gl_markers|2|Debug - Profiling and Memory|GL Debug Groups|Advanced Settings >
 |2|Debug - Profiling and Memory|Edict Index Stats|Advanced Settings > Debug > Profiling and Memory > Edict Index Stats
 vr_findradius_grid|2|Debug - Profiling and Memory|findradius Search|Advanced Settings > Debug > Profiling and Memory > findradius Search
 |2|Debug - Profiling and Memory|findradius Stats|Advanced Settings > Debug > Profiling and Memory > findradius Stats
+|2|Debug - Profiling and Memory|Item Think Verify: On|Advanced Settings > Debug > Profiling and Memory > Item Think Verify: On
+|2|Debug - Profiling and Memory|Item Think Verify: Off|Advanced Settings > Debug > Profiling and Memory > Item Think Verify: Off
+|2|Debug - Profiling and Memory|Item Think Stats|Advanced Settings > Debug > Profiling and Memory > Item Think Stats
+|2|Debug - Profiling and Memory|Server Tick Profile: Start|Advanced Settings > Debug > Profiling and Memory > Server Tick Profile: Start
+|2|Debug - Profiling and Memory|Server Tick Profile: Print|Advanced Settings > Debug > Profiling and Memory > Server Tick Profile: Print
+|2|Debug - Profiling and Memory|Server Tick Profile: Stop|Advanced Settings > Debug > Profiling and Memory > Server Tick Profile: Stop
 sv_fastpushmove|2|Debug - Profiling and Memory|Pusher Search|Advanced Settings > Debug > Profiling and Memory > Pusher Search
 |2|Debug - Profiling and Memory|Pusher Search Stats|Advanced Settings > Debug > Profiling and Memory > Pusher Search Stats
 sv_fte_hulltrace|2|Debug - Profiling and Memory|Hull Trace|Advanced Settings > Debug > Profiling and Memory > Hull Trace
@@ -6732,6 +6750,7 @@ vr_xr_foveation_bits_log|2|Debug - Profiling and Memory|Foveation Bits Log|Advan
 |2|Debug - Profiling and Memory|Single-Pass Stereo Info|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo Info
 |2|Debug - Profiling and Memory|Multiview Shader Check|Advanced Settings > Debug > Profiling and Memory > Multiview Shader Check
 |2|Debug - Profiling and Memory|Load Times|Advanced Settings > Debug > Profiling and Memory > Load Times
+|2|Debug - Profiling and Memory|Simulate App Pause|Advanced Settings > Debug > Profiling and Memory > Simulate App Pause
 |2|Debug - Profiling and Memory|Programs Made in Play|Advanced Settings > Debug > Profiling and Memory > Programs Made in Play
 |2|Debug - Profiling and Memory|Integrated GPU Check|Advanced Settings > Debug > Profiling and Memory > Integrated GPU Check
 vr_cache_warmup|2|Debug - Profiling and Memory|Cache Warm-up|Advanced Settings > Debug > Profiling and Memory > Cache Warm-up
@@ -6752,6 +6771,8 @@ vr_texture_prefetch|2|Debug - Profiling and Memory|Decode Textures Ahead|Advance
 |2|Debug - Profiling and Memory|Textures Decoded Ahead Info|Advanced Settings > Debug > Profiling and Memory > Textures Decoded Ahead Info
 vr_tex_mips_jobs|2|Debug - Profiling and Memory|Texture Mips on Job Threads|Advanced Settings > Debug > Profiling and Memory > Texture Mips on Job Threads
 |2|Debug - Profiling and Memory|Texture Mips Info|Advanced Settings > Debug > Profiling and Memory > Texture Mips Info
+vr_tex_upload|2|Debug - Profiling and Memory|Texture Upload Way|Advanced Settings > Debug > Profiling and Memory > Texture Upload Way
+|2|Debug - Profiling and Memory|Texture Upload Check|Advanced Settings > Debug > Profiling and Memory > Texture Upload Check
 vr_particle_saturate|2|Debug - Profiling and Memory|Skip Hidden Particles|Advanced Settings > Debug > Profiling and Memory > Skip Hidden Particles
 vr_particle_saturate_cover|2|Debug - Profiling and Memory|Skip From Coverage|Advanced Settings > Debug > Profiling and Memory > Skip From Coverage
 vr_particle_saturate_batches|2|Debug - Profiling and Memory|Skip Batches|Advanced Settings > Debug > Profiling and Memory > Skip Batches
@@ -6778,6 +6799,8 @@ vr_snd_voice_starts|2|Debug - Profiling and Memory|New Spatial Voices a Paint|Ad
 vr_zone_threadcheck|2|Debug - Profiling and Memory|Catch Memory Use off the Main Thread|Advanced Settings > Debug > Profiling and Memory > Catch Memory Use off the Main Thread
 vr_hitmodel_cachestress|2|Debug - Profiling and Memory|Evict Models at Map Start|Advanced Settings > Debug > Profiling and Memory > Evict Models at Map Start
 vr_jobs_threads|2|Debug - Profiling and Memory|Worker Threads|Advanced Settings > Debug > Profiling and Memory > Worker Threads
+vr_xr_thread_hints|2|Debug - Profiling and Memory|Quest Thread Roles|Advanced Settings > Debug > Profiling and Memory > Quest Thread Roles
+|2|Debug - Profiling and Memory|Thread CPU Times|Advanced Settings > Debug > Profiling and Memory > Thread CPU Times
 vr_box3d_threads|2|Debug - Profiling and Memory|Physics on Threads|Advanced Settings > Debug > Profiling and Memory > Physics on Threads
 |2|Debug - Profiling and Memory|Prop Hull Stats|Advanced Settings > Debug > Profiling and Memory > Prop Hull Stats
 vr_box3d_workers|2|Debug - Profiling and Memory|Physics Threads|Advanced Settings > Debug > Profiling and Memory > Physics Threads
@@ -6807,6 +6830,8 @@ vr_agarms_jobs|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solves on J
 vr_agarms_jobs_order|2|Debug - Profiling and Memory|Armed Humanoids: Longest Solves First|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Longest Solves First
 vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Threads|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders on Job Threads
 |2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
+vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advanced Settings > Debug > Profiling and Memory > Models: Set-up on Job Threads
+|2|Debug - Profiling and Memory|Models' Rows Hash|Advanced Settings > Debug > Profiling and Memory > Models' Rows Hash
 |2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solve Time|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solve Time
 |2|Debug - Profiling and Memory|Armed Monsters' Weapons: Drawn vs Server|Advanced Settings > Debug > Profiling and Memory > Armed Monsters' Weapons: Drawn vs Server
 |2|Debug - Profiling and Memory|Grip Fit: Last|Advanced Settings > Debug > Profiling and Memory > Grip Fit: Last
@@ -6841,6 +6866,7 @@ vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advan
 |2|Debug - Profiling and Memory|Preset Revert Test: 500 ms Frames|Advanced Settings > Debug > Profiling and Memory > Preset Revert Test: 500 ms Frames
 |2|Debug - Profiling and Memory|Preset Revert Test: Off|Advanced Settings > Debug > Profiling and Memory > Preset Revert Test: Off
 |2|Debug - Profiling and Memory|GL Sync Report|Advanced Settings > Debug > Profiling and Memory > GL Sync Report
+|2|Debug - Profiling and Memory|GL State Reads Report|Advanced Settings > Debug > Profiling and Memory > GL State Reads Report
 |2|Debug - Profiling and Memory|ES Texture Read-Back Test|Advanced Settings > Debug > Profiling and Memory > ES Texture Read-Back Test
 |2|Debug - Profiling and Memory|Safe Mode Judge Test|Advanced Settings > Debug > Profiling and Memory > Safe Mode Judge Test
 |2|Debug - Profiling and Memory|Android Layer Test|Advanced Settings > Debug > Profiling and Memory > Android Layer Test
@@ -6953,6 +6979,9 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Flatscreen Hit Probe|Advanced Settings > Debug > Reports > Flatscreen Hit Probe
 |2|Debug - Reports|Flatscreen Look At Yourself|Advanced Settings > Debug > Reports > Flatscreen Look At Yourself
 |2|Debug - Reports|Flatscreen Back In His Eyes|Advanced Settings > Debug > Reports > Flatscreen Back In His Eyes
+|2|Debug - Reports|Flatscreen Legs Camera: Side|Advanced Settings > Debug > Reports > Flatscreen Legs Camera: Side
+|2|Debug - Reports|Flatscreen Legs Camera: Front|Advanced Settings > Debug > Reports > Flatscreen Legs Camera: Front
+|2|Debug - Reports|Flatscreen Legs Camera: Off|Advanced Settings > Debug > Reports > Flatscreen Legs Camera: Off
 |2|Debug - Reports|Flatscreen Fly Camera|Advanced Settings > Debug > Reports > Flatscreen Fly Camera
 |2|Debug - Reports|Flatscreen Fly Camera Test|Advanced Settings > Debug > Reports > Flatscreen Fly Camera Test
 |2|Debug - Reports|Flatscreen Fly Camera: Look at Me|Advanced Settings > Debug > Reports > Flatscreen Fly Camera: Look at Me
@@ -7590,6 +7619,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Flat Slide: Into A Grunt|Advanced Settings > Debug > Tests > Flat Slide: Into A Grunt
 |2|Debug - Tests|Flat Speed FOV: Walk, Run, Slide, Hop|Advanced Settings > Debug > Tests > Flat Speed FOV: Walk, Run, Slide, Hop
 |2|Debug - Tests|Flat Third-Person Camera Test|Advanced Settings > Debug > Tests > Flat Third-Person Camera Test
+|2|Debug - Tests|Flat Third-Person Camera Wall Test|Advanced Settings > Debug > Tests > Flat Third-Person Camera Wall Test
 |2|Debug - Tests|Flat Third-Person Camera Status|Advanced Settings > Debug > Tests > Flat Third-Person Camera Status
 |2|Debug - Tests|Flat Speed FOV Status|Advanced Settings > Debug > Tests > Flat Speed FOV Status
 |2|Debug - Tests|Flat Aim Sensitivity Test|Advanced Settings > Debug > Tests > Flat Aim Sensitivity Test
@@ -7599,6 +7629,9 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Crouched Lean Test|Advanced Settings > Debug > Tests > Crouched Lean Test
 |2|Debug - Tests|Third-Person Body Walk and Crawl Test|Advanced Settings > Debug > Tests > Third-Person Body Walk and Crawl Test
 |2|Debug - Tests|Body Lean and Stride Test|Advanced Settings > Debug > Tests > Body Lean and Stride Test
+|2|Debug - Tests|Legs Walk and Run Test|Advanced Settings > Debug > Tests > Legs Walk and Run Test
+|2|Debug - Tests|Legs Every Way Test|Advanced Settings > Debug > Tests > Legs Every Way Test
+|2|Debug - Tests|Legs Stopping Test|Advanced Settings > Debug > Tests > Legs Stopping Test
 |2|Debug - Tests|Flat Walk Feel Test|Advanced Settings > Debug > Tests > Flat Walk Feel Test
 |2|Debug - Tests|Headset Crawl Legs Test|Advanced Settings > Debug > Tests > Headset Crawl Legs Test
 |2|Debug - Tests|Headset Crouch and Floor Test|Advanced Settings > Debug > Tests > Headset Crouch and Floor Test
@@ -8182,6 +8215,7 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Armed Grunts: Walk Into Their Blows|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Walk Into Their Blows
 |2|Debug - Automation & Self-Tests|Armed Grunts: Grab Anywhere, Never a Blow|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grab Anywhere, Never a Blow
 |2|Debug - Automation & Self-Tests|Armed Grunts: Grab Test's Cost|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grab Test's Cost
+|2|Debug - Automation & Self-Tests|Fist Contact Test|Advanced Settings > Debug > Automation & Self-Tests > Fist Contact Test
 |2|Debug - Automation & Self-Tests|Armed Grunts: Reach for a Lying One's Weapon|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Reach for a Lying One's Weapon
 |2|Debug - Automation & Self-Tests|Armed Grunts: Dual Wielder Disarmed|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Dual Wielder Disarmed
 |2|Debug - Automation & Self-Tests|Armed Grunts: Downed One Always Gets Up|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Downed One Always Gets Up
