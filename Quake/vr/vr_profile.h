@@ -37,7 +37,8 @@ extern "C"
     void       VR_ProfileEnd(void);                  // ends the innermost scope
     extern int vr_glpass_trace; // vr_gl_passes: this frame's draw framebuffer binds and alias batches are being noted
     void VR_GLPassBind(unsigned fbo); // gl_vidsdl.c's bind shadow, while vr_glpass_trace: a draw framebuffer bound
-    void VR_GLDrawNote(int multi); // glquake.h's draw macros, while vr_glpass_trace: a draw (multi: a multi-draw's count)
+    void VR_GLDrawNote(int multi, const char* file, int line); // glquake.h's draw macros, while vr_glpass_trace: a draw
+                                                               // (multi: a multi-draw's count; file, line: its site)
     void VR_GLPassBreak(
         const char* what); // gl_vidsdl.c's shadows, while vr_glpass_trace: a call a tiler may end its render pass at (qfov3)
     void VR_GLAliasBatch(
@@ -50,8 +51,10 @@ extern "C"
         int         form,
         int         needs,
         int         tris,
-        int lrz); // R_FlushAliasInstances, while vr_glpass_trace (form: 0 depth only, 1 full, 2 opaque, 3 plain; needs:
-                  // VR_AliasPlainNeeds; tris: an instance's; lrz: VR_LRZ_* states that bear on a tiler's LRZ)
+        int         lrz,
+        int brk); // R_FlushAliasInstances, while vr_glpass_trace (brk: why it was drawn, r_alias.c ALIASBREAK_*; form:
+                  // 0 depth only, 1 full, 2 opaque, 3 plain; needs: VR_AliasPlainNeeds; tris: an instance's; lrz:
+                  // VR_LRZ_* states that bear on a tiler's LRZ)
     enum
     {
         VR_LRZ_BLENDZ   = 1,
