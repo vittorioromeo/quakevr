@@ -9,6 +9,7 @@
 #include "vr_grasssurf.hpp"
 #include "vr_grassslide_test.hpp"
 #include "vr_flatmove.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_slide.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -2583,6 +2584,32 @@ void updateFrameUbo()
                     continue;
                 }
                 splatWalker(footPos, v, e->angles[YAW], halfW, gaitOf(e->model), rad, dur, crushReach, n);
+            }
+        }
+
+        // mpslide (2026-12-07): another player sliding on the ground (his avatar's gear byte: the server's slide,
+        // mpavatar::avatarGearSliding) lies on the grass along his way as you do (splatSlide, the same tunables; his
+        // feet's splats are the entities' above). His entity's place now, his speed between its last two updates.
+        if (const float slideR = za::clamp(vr_grass_slide_width.value, 0.f, 128.f) * 0.5f * crushReach; slideR > 0.f)
+        {
+            const float msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
+            for (int p = 1; p <= cl.maxclients && p < cl.num_entities; ++p)
+            {
+                const mpavatar::Avatar* av = mpavatar::of(p);
+                const entity_t&         e  = cl_entities[p];
+                if (p == cl.viewentity || !av || !av->sliding || (av->moves & mpavatar::avatarOnGround) == 0 ||
+                    !e.model || e.msgtime != cl.mtime[0])
+                {
+                    continue;
+                }
+                const glm::vec3 feet{e.origin[0], e.origin[1], e.origin[2] - 24.f};
+                if (!wanted(feet, slideR + za::clamp(vr_grass_slide_length.value, 0.f, 160.f)))
+                {
+                    continue;
+                }
+                const glm::vec2 v{(e.msg_origins[0][0] - e.msg_origins[1][0]) / msgDt,
+                                  (e.msg_origins[0][1] - e.msg_origins[1][1]) / msgDt};
+                n.bodies += splatSlide(feet, v, e.angles[YAW], slideR, crushReach);
             }
         }
 
