@@ -7020,8 +7020,11 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     // (The view's own move off the pose's eye -- the walk's bob, a step's easing -- by vr_flat_body_bob's share, as the
     // body rides it: bodyRide. The sights below stand on the view itself.)
     const glm::vec3 camAngles = onCam ? flycam::eyeAngles() : aim;
-    // (And the walk's forward and back bob, which the body rides too: bodyRide.)
-    const glm::vec3 forwardBob = onCam ? fwdBob(camAngles) : glm::vec3{0.f};
+    // (And the walk's forward and back bob, scaled by vr_flat_bob_gun_fwd so 0 cleanly disables fore/aft weapon pump in
+    // 1P and vr_flat_bob_tp_scale scales weapon walk bob visibly in 3P.)
+    const float     viewScale  = onCam ? 1.f : za::clamp(vr_flat_bob_tp_scale.value, 0.f, 5.f);
+    const float     fwdScale   = za::clamp(vr_flat_bob_gun_fwd.value, 0.f, 3.f);
+    const glm::vec3 forwardBob = fwdBob(camAngles) * (fwdScale * viewScale);
     const glm::vec3 to         = from + (view - from) * rideShare() + forwardBob;
 
     // The turn's lag, shown (softly capped at vr_flat_turnlag_cap times the amount). Negative, the same turned the other way:
@@ -7061,11 +7064,10 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     const bool      twoHandHold = twohand::helping(h) || twohand::helping(1 - h) || flatsight::pinShare(h) > 0.5f ||
                                   flatsight::pinShare(1 - h) > 0.5f;
     const float     twoHScale   = twoHandHold ? za::clamp(vr_flat_bob_2h_side.value, 0.f, 1.f) : 1.f;
-    const float     sideScale   = za::clamp(vr_flat_bob_side.value, 0.f, 3.f) * twoHScale;
-    const float     upScale     = za::clamp(vr_flat_bob_up.value, 0.f, 3.f);
-    const float     fwdScale    = za::clamp(vr_flat_bob_gun_fwd.value, 0.f, 3.f);
-    const float     rollScale   = za::clamp(vr_flat_bob_roll.value, 0.f, 3.f) * twoHScale;
-    const glm::vec3 walkBob{bob * bobFwd * fwdScale * feel().amp * -za::cos(2.f * feel().phase),
+    const float     sideScale   = za::clamp(vr_flat_bob_side.value, 0.f, 3.f) * twoHScale * viewScale;
+    const float     upScale     = za::clamp(vr_flat_bob_up.value, 0.f, 3.f) * viewScale;
+    const float     rollScale   = za::clamp(vr_flat_bob_roll.value, 0.f, 3.f) * twoHScale * viewScale;
+    const glm::vec3 walkBob{0.f,
                             bob * bobSide * sideScale * feel().amp * za::sin(feel().phase),
                             bob * bobUp * upScale * feel().amp * (za::cos(2.f * feel().phase) - 1.f) * 0.5f};
     const glm::vec3 breath{0.f,
