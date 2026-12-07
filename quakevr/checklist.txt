@@ -11,6 +11,10 @@
 
 [New: not yet sorted]
 Flat-screen or VR: {tags:enemies,weapons} {test:vr_agrunt_test 258} Knock an armed grunt down (shotgun, nailgun or rocket launcher): as it falls and lies, its gun stays outside its chest and legs instead of sinking in.
+Flat-screen or VR: MP: change your Voice (Player Appearance) and the others hear your pain and jump sounds in it; their voices stay theirs on your machine {tags:multiplayer} {test:mp_sync}
+VR: MP: another player's force grab shows its beam/tendril from his hand to the target, in his player colour {tags:multiplayer,vr} {test:mp_sync}
+Flat-screen: MP: as a client (not the host), crouch-walking no longer shows your own body sliding {tags:multiplayer,flatscreen} {test:mp_sync}
+Flat-screen or VR: MP: another player's gun trails thin smoke wisps after he stops firing, as yours does {tags:multiplayer,weapons} {test:mp_sync}
 
 # Session: Flat-screen
 Quest: in a fight with monsters spawning mid-fight (fight48), no 4-8 ms hitch when they spawn; Debug > Threads > Sound Mix Stats shows no precache joins {tags:quest,vr,enemies} {test:fight48}
