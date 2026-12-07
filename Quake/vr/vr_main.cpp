@@ -1031,6 +1031,7 @@ void addSums(profile::PhaseSums& to, const profile::PhaseSums& from)
     to.hostMs += from.hostMs;
     to.gpuFrames += from.gpuFrames;
     to.gpuDropped += from.gpuDropped;
+    to.gpuFramesAll += from.gpuFramesAll;
     for (int i = 0; i < profile::PhaseCount; i++)
     {
         to.cpuMs[i] += from.cpuMs[i];
@@ -1181,7 +1182,9 @@ void timingColumns(Columns& c, const Readers& r)
     const double              frames    = q_max(p.frames, 1);
     const double              gpuFrames = q_max(p.gpuFrames, 1);
     const auto                cpu       = [&](profile::Phase ph) { return p.cpuMs[ph] / frames; };
-    const auto                gpu       = [&](profile::Phase ph) { return p.gpuMs[ph] / gpuFrames; };
+    const double              gpuAll    = q_max(p.gpuFramesAll, 1); // (the phases but the eyes: timed 1 frame in 8)
+    const auto                gpu       = [&](profile::Phase ph)
+    { return p.gpuMs[ph] / (ph == profile::EyeL || ph == profile::EyeR ? gpuFrames : gpuAll); };
     using namespace profile;
     const double waits = cpu(XrWait) + cpu(XrAcquire) + cpu(XrRelease) + cpu(XrSubmit) + cpu(Swap);
     column(c, "display_ms", "%.3f", p.displayPeriodMs);

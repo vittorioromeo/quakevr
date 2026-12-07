@@ -176,6 +176,7 @@ struct PhaseSums
     double cpuMs[PhaseCount]{};
     int    gpuFrames{0};  // frames whose GPU times were read back
     int    gpuDropped{0}; // and those not ready in time
+    int gpuFramesAll{0}; // of the read ones, those with every phase timed (the others: the eyes' alone; vr_profile.cpp)
     double gpuMs[PhaseCount]{};
     double displayPeriodMs{0.0}; // the runtime's, last told (0: not known, the mock)
 };
