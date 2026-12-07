@@ -75,9 +75,13 @@ struct SlideOff
 // Any of the slide in the body's pose now (sliding, or easing out of it).
 [[nodiscard]] bool slideIn();
 
-// (terrainik3) Total clamped vertical torso offset (world units) from terrainDrop + landDip + stairSmooth on the last
-// local solveTorso(), so unified 1P mode (vr_body_ik_fp_special 0) places the 1P camera at the avatar's actual eye height.
+// (terrainik4) Frame-locked clamped vertical torso offset (world units) from terrainDrop + landDip + stairSmooth,
+// shared identically by solveTorso, restShoulders, and the flatscreen 1P camera so camera, head, and viewmodel stay locked.
 [[nodiscard]] float terrainDropZ();
+
+// (terrainik5) Current avatar IK gait cycle phase (radians) and 0..1 walk/run weight, so flatscreen weapon bob stays
+// locked to actual footsteps. Returns false when not actively walking/running on the new gait cycle.
+bool gaitBob(float& phaseRad, float& amount);
 
 // The crouched pose's share (vr_body_crouch_*; archive/ROUND21.md, "Crouched pose"): vr_body_crouch_pose_strength times
 // the crouch's depth (0 standing, 1 the pelvis at squatting height; vr_body_crouch_preview, 0..1, instead) to the power

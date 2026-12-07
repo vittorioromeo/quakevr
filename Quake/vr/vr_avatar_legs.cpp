@@ -607,7 +607,11 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     else
     {
         const float floorRate = ground ? 16.f : 24.f;
-        gait.smoothFloorZ += moving.z * dt;
+        const bool  onSlope   = centerHit.valid && centerHit.normal.z <= 0.96f;
+        if (!ground || onSlope)
+        {
+            gait.smoothFloorZ += moving.z * dt;
+        }
         gait.smoothFloorZ += (b.footFloorZ - gait.smoothFloorZ) * (1.f - za::exp(-floorRate * dt));
     }
 
@@ -647,6 +651,10 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     {
         gait.terrainDrop -= gait.terrainDrop * (1.f - za::exp(-8.f * dt));
     }
+    // (terrainik4) Store terrainShare so solveTorso, restShoulders, and VR_FlatViewDrop compute the exact same
+    // clamped drop using the current frame's footFloorZ (immediately absorbing discrete stair snaps on frame 0).
+    gait.terrainShare  = (1.f - bodyPitch.lying) * za::max(0.f, 1.f - 5.f * bodyPitch.sliding) * (1.f - water.swim) *
+                         (1.f - climbing.weight);
     const bool walking = ground && rawSpeed > 0.3f && vr_body_walk.value;
     // (terrainik) ikGrounded already includes groundGrace hysteresis for slope/stair micro-flickers; never keep gait
     // running into a genuine jump launch.
@@ -1198,8 +1206,14 @@ using geom::yawDelta;
         }
         else
         {
-            g.landZ += vz * gait.dt;
-            g.landZ += (rawZ - g.landZ) * (1.f - za::exp(-20.f * gait.dt));
+            // (terrainik5) Raise landing height rapidly onto higher stair treads so feet never lag below steps;
+            // smooth downward gently when descending.
+            const float landRate = rawZ > g.landZ ? 45.f : 18.f;
+            if (!gait.ikGrounded || (landHit.valid && landHit.normal.z <= 0.96f))
+            {
+                g.landZ += vz * gait.dt;
+            }
+            g.landZ += (rawZ - g.landZ) * (1.f - za::exp(-landRate * gait.dt));
         }
         g.groundZ                = landHit.valid ? landHit.z : (footZ - ankleH);
         g.groundValid            = landHit.valid;
@@ -1228,15 +1242,39 @@ using geom::yawDelta;
         const float bendRise   = za::clamp(0.96f - za::cos(glm::radians(0.5f * targetKnee)), 0.08f, 0.42f);
         // (terrainik) Mid-swing obstacle clearance: trace terrain under the swinging foot's current XY and smooth it
         // with velocity feedforward so it arches smoothly OVER stair risers without 1-frame vertical snaps.
+        // (terrainik5) Mid-swing stair & obstacle clearance: trace under both ankle XY and leading toe (+5 u along
+        // swing direction), lift early when stepping UP stairs (clearing the stair nosing before advancing over it),
+        // hold high until clearing the edge when stepping DOWN, and never let the swinging foot dip below solid steps.
+        const glm::vec2 stepDelta = to - g.fromRel;
+        const float     stepDist  = glm::length(stepDelta);
+        const glm::vec2 stepDir   = stepDist > 1e-3f ? stepDelta / stepDist : glm::vec2{b.fwd.x, b.fwd.y};
         const GroundHit midHit    = sampleFootGround(b, at, hip.z, refCenterZ);
-        const float     stepClear = za::max(0.f, landed.z - g.fromZ) * 0.15f;
+        const GroundHit toeHit    = sampleFootGround(b, at + stepDir * 5.f, hip.z, refCenterZ);
+        const float     stepDiff  = landed.z - g.fromZ;
+        const float     stepClear = za::max(0.f, stepDiff) * 0.32f;
         const float peakRise = glm::mix(bendRise * leg, crouchLift * leg, crouch) + 0.1f * water.wade * b.m2w + stepClear;
-        const float peakAt     = glm::mix(glm::mix(0.42f, 0.35f, run), 0.62f, back);
-        const float t          = s <= peakAt ? s / za::max(peakAt, 1e-3f) : (1.f - s) / za::max(1.f - peakAt, 1e-3f);
-        const float arch       = t * t * t * (10.f - 15.f * t + 6.f * t * t);
-        g.swingArch            = arch;
-        const float baseGround = glm::mix(g.fromZ, landed.z, e);
-        const float rawMidZ    = midHit.valid ? midHit.z + ankleH : baseGround;
+        const float peakAt = glm::mix(glm::mix(0.42f, 0.35f, run), 0.62f, back);
+        const float t      = s <= peakAt ? s / za::max(peakAt, 1e-3f) : (1.f - s) / za::max(1.f - peakAt, 1e-3f);
+        const float arch   = t * t * t * (10.f - 15.f * t + 6.f * t * t);
+        g.swingArch        = arch;
+        float baseGround   = glm::mix(g.fromZ, landed.z, e);
+        if (stepDiff > 2.f)
+        {
+            baseGround = glm::mix(g.fromZ, landed.z, smooth01(s / 0.45f));
+        }
+        else if (stepDiff < -2.f && (!landHit.valid || landHit.normal.z > 0.96f))
+        {
+            baseGround = glm::mix(g.fromZ, landed.z, smooth01((s - 0.25f) / 0.75f));
+        }
+        float rawMidZ = baseGround;
+        if (midHit.valid)
+        {
+            rawMidZ = za::max(rawMidZ, midHit.z + ankleH);
+        }
+        if (toeHit.valid)
+        {
+            rawMidZ = za::max(rawMidZ, toeHit.z + ankleH);
+        }
         if (!g.swingMidValid)
         {
             g.swingMidZ     = rawMidZ;
@@ -1244,8 +1282,8 @@ using geom::yawDelta;
         }
         else
         {
-            g.swingMidZ += vz * gait.dt;
-            g.swingMidZ += (rawMidZ - g.swingMidZ) * (1.f - za::exp(-22.f * gait.dt));
+            const float midRate = rawMidZ > g.swingMidZ ? 38.f : 16.f;
+            g.swingMidZ += (rawMidZ - g.swingMidZ) * (1.f - za::exp(-midRate * gait.dt));
         }
         const float ground      = za::max(baseGround, glm::mix(baseGround, g.swingMidZ, arch));
         const float maxAnkleZ   = hip.z - 0.38f * leg;

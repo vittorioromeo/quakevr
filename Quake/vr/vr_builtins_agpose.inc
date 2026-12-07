@@ -2589,6 +2589,28 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     return true;
 }
 
+// The answer recorded (agposecache: vr_agposerec.hpp; vr_agrunt_test 282), with where the pose came from.
+void agposeRecord(edict_t* g, edict_t* p)
+{
+    namespace rec = agposerec;
+    if (!agpBound())
+    {
+        rec::agpose(g, agHas(p) ? p : nullptr, -1, -1, G_FLOAT(OFS_RETURN));
+        return;
+    }
+    const float act    = AF(g, vr_ag_act);
+    const int   source = g->v.health <= 0              ? rec::Dead
+                         : AF(g, vr_knockdown) != 0.f  ? rec::Knockdown
+                         : AF(g, vr_ag_took_at) > 0    ? rec::Pickup
+                         : agHas(AFE(g, vr_ag_tug_pl)) ? rec::Tugged
+                         : act != 0.f                  ? rec::Act
+                         : AF(g, vr_ag_aimw) > 0       ? rec::Aim
+                         : AF(g, vr_agp_runw) > 0      ? rec::Run
+                                                       : rec::Idle;
+    const int   klass  = !agHas(p) ? 0 : agClass(p->v.weapon) == VR_AG_CLASS_MELEE ? 1 : 2;
+    rec::agpose(g, agHas(p) ? p : nullptr, source, klass, G_FLOAT(OFS_RETURN));
+}
+
 // float(entity g, entity p) agpose: VR_AGP_Pose by the engine. FALSE: not done (VR_AGP_PoseQC's to do: the cases listed
 // at the top of this file).
 void PF_agpose()
@@ -2602,6 +2624,10 @@ void PF_agpose()
     // (and its gun hand's tweak its weapon class's: dazzle6)
     dazzledata::setGunClassHint(agHas(g) && agpBound() ? static_cast<int>(agkClass(g, p)) : -1);
     G_FLOAT(OFS_RETURN) = agpBound() && agPose(g, p) ? 1.f : 0.f;
+    if (agposerec::on())
+    {
+        agposeRecord(g, p);
+    }
 }
 
 #undef AF

@@ -162,3 +162,26 @@ lying weapons draw the dust's random()), so the gain is AD boxes' only.
 - Not done: no water scene (the toolgun's AD vial didn't spawn in e1m4); every waterlevel >= 1 thinks in full, the
   out-of-water clearing is checked bit for bit. flatthrow's 4 rock failures, ad_world's `menu paths: 0 found` and
   agrunt_71 (FLAKY) are not this change's: the forced-verify build makes the full think every time.
+## The grunts' pose builtins recorded; their cache measured and not built (branch agent/agposecache, 2026-12-07)
+
+- **The regression net (step 1):** `vr_agposerec.hpp`: while on, every answer of `agpose` (vr_builtins_agpose.inc
+  PF_agpose) and `disarmhull` (vr_disarmhull.cpp PF_disarmhull) is folded with its question into one FNV-1a digest and
+  counted by where the pose came from (dead, knockdown, pickup, tugged, a blow, aim, run, idle; fists / melee / gun).
+  Off: one load and a branch a call. `vr_agrunt_test 282` (vr_agposecache_test.cpp, vrtesthall) takes a shotgun, axe,
+  rocket launcher and nailgun grunt each through idle, hunting you, pain, a tug, disarmed (fists, then the pickup),
+  knocked down and killed, asks disarmhull itself each frame along a line from you (weapon path 0, hand 1, boxes
+  30-32), checks the sources each class reaches and prints `agposerec 282: ... digest`: 2559 poses, 13283 volume
+  answers, digest 42e8978597493f67 on two runs (one beside another game): two builds with one digest answered alike,
+  frame for frame. 10/0. Not reached: knocked down and dead (agpose is not asked then: their ragdoll), tugged (a tug
+  needs the hand's real grip: the field set alone is ended by the tug's own frame).
+- **The cache (S4), measured first and not built:** named profiler scopes inside the two builtins (fight48, PC):
+  disarmhull's 0.054 ms/tick is the hand's hull made once a frame for each grunt hand asked (Box3D quickhull 12.5 us x
+  2.46 a tick, the drawn arm's points 6.2 us); the weapon's path and box queries are small. A bit-exact key (the hull's
+  points against the last made for the same grunt and side) hit **0 of 600** makes: the drawn arm moves every frame.
+  agpose's 0.134 ms incl (24 calls) is spread: the class branch 0.026, the tail (bob, reach, body, eases) 0.031, its
+  own 0.026, the keys 0.018, the model vertices 0.013, the hold query 0.009, the send 0.005; its answer depends on the
+  time (eases, bob, the blows' timers) and on the QuakeC it calls (parry, shield, meet, saw: state of their own), so an
+  exact whole-answer key cannot hold across ticks either. No cache was added (no sv_perf_off bit, no verify cvar):
+  one with no hits would be pure risk. Ideas left (not caches): the hand hull's points without copying the whole drawn
+  body (drawnpose::armedMeshView), a cheaper hull for the hand's box test. fight48 state hash with the recorder built
+  in (off): f20c84058df6b5b5, the same as without it.

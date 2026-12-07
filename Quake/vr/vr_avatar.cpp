@@ -36,6 +36,7 @@
 #include "console.h"
 #include "render.h"
 #include "client.h"
+#include "view.h"
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
@@ -503,7 +504,7 @@ struct NeckBend
 };
 NeckBend lastNeckBend; // seat-shared: a debug readout, the last local body posed (any seat's)
 
-void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, bool applyTerrainDrop = true)
+void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true)
 {
     const Bind& bd = bind();
     b.m2w          = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
@@ -872,39 +873,25 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         // bodylean (vr_avatar_motion.cpp): the trunk leant into the movement about the neck's top (the head stays at the
         // eyes, the hips and the feet go out) and the hips' stride; none climbing, seated or on a body tracker's trunk.
         leanTrunk(b, top, walkShare * (1.f - detail::climbing.weight) * (1.f - tracked.weight) * (posedSeated() ? 0.f : 1.f));
-        // (terrainik) Pelvis height adaptation for slopes, stairs, and landing impact absorption: lower
-        // Pelvis/Spine/Chest together so the lower foot reaches sloped/stepped geometry naturally while the upper knee
-        // bends deeper, and headFollowsChest carries the head so the neck never stretches.
+        // (terrainik4) Unified torso Z drop using the current frame's b.footFloorZ so discrete stair snaps are
+        // cancelled on frame 0 identically across solveTorso, restShoulders, and the flatscreen 1P camera.
         const float terrainShare = (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
                                    (1.f - detail::climbing.weight) * (posedSeated() ? 0.f : 1.f);
         const float stairSmooth  = detail::gait.smoothFloorValid && detail::gait.ikGrounded
                                        ? za::clamp(detail::gait.smoothFloorZ - b.footFloorZ, -24.f, 24.f)
                                        : 0.f;
-        float       appliedDrop  = 0.f;
-        if (applyTerrainDrop)
+        if (const float rawDrop = (detail::gait.terrainDrop + detail::gait.landDip + stairSmooth) * terrainShare;
+            za::abs(rawDrop) > 1e-3f)
         {
-            if (const float drop = (detail::gait.terrainDrop + detail::gait.landDip + stairSmooth) * terrainShare;
-                za::abs(drop) > 1e-3f)
-            {
-                const float leg     = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w;
-                const float clamped = za::clamp(drop, -0.55f * leg, 0.28f * leg);
-                p.pos.z += clamped;
-                sp.pos.z += clamped;
-                c.pos.z += clamped;
-                appliedDrop = clamped;
-            }
-            if (!posingOther())
-            {
-                detail::gait.lastTorsoDrop = appliedDrop;
-            }
+            const float leg     = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w;
+            const float clamped = za::clamp(rawDrop, -0.55f * leg, 0.28f * leg);
+            p.pos.z += clamped;
+            sp.pos.z += clamped;
+            c.pos.z += clamped;
         }
     }
     else
     {
-        if (!posingOther() && applyTerrainDrop)
-        {
-            detail::gait.lastTorsoDrop = 0.f;
-        }
         b.leanTilt    = glm::vec3{0.f};
         b.motionShare = 0.f;
     }
@@ -968,53 +955,21 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
 
     // The neck spans the rest of the way to the top of the neck; the head sits there. Neither is
     // drawn in 1P: the eyes are inside them.
-    // (avatarikfix / terrainik2) Always derive Head.pos from Neck.pos + fixed anatomical neck vector whenever seen
-    // from outside (3P, F8 flycam, orbit, chase, debug preview, remote MP) OR when vr_body_ik_fp_special is 0 (unified
-    // mode). Even in 1P with vr_body_ik_fp_special 1, keep Head attached to Neck whenever terrainDrop lowers Chest so
-    // the neck can never stretch into a giraffe neck in portals, shadows, or flycam transitions.
-    const bool fpSpecial = vr_body_ik_fp_special.value != 0.f;
-    const bool external  = seen > 0.f || posingOther() || vr_body_debug.value >= 2.f || chase_active.value != 0.f ||
-                           vr_body_legs_cam.value > 0.f || flycam::on();
-    const bool headFollowsChest = !fpSpecial || external;
-    // (avatarikfix) 1P crouched eye-clearance guard (gated by vr_body_ik_fp_special): keep the neck base / upper chest
-    // cleanly below the 1P eye camera even when looking straight up (pitch = -85 deg), so torso geometry never intrudes.
-    if (!headFollowsChest && crouchPose && w > 0.05f && lying < 0.5f)
-    {
-        const glm::vec3 eyePos = s.head + (localFlat() ? flatplay::eyeNudge(s.headAngles) : glm::vec3{0.f});
-        const float     neckZ  = childPos(b, Neck).z;
-        const float     maxZ   = eyePos.z - 0.14f * b.m2w;
-        if (neckZ > maxZ)
-        {
-            const float drop = neckZ - maxZ;
-            p.pos.z -= drop;
-            sp.pos.z -= drop;
-            c.pos.z -= drop;
-        }
-    }
-
+    // (terrainik4) Unified anatomical Neck & Head placement across 1P, 3P, F8 flycam, MP, and VR: Head always sits at
+    // fixed anatomical neck length above Neck (child of Chest), with an upright neck bias so looking steeply up or down
+    // never sinks the head between the shoulders or stretches the neck.
     Bone& n = b.bones[Neck];
     n       = Bone{};
     n.pos   = childPos(b, Neck);
-    // (flatscreen play: the chest's share of the look carries the head; seen from outside it follows the chest)
     glm::vec3 headAt = top - neckBend + (posingOther() ? glm::vec3{0.f} : flatplay::headLean(s.headAngles) * (1.f - seen));
     {
-        const float neckLen      = boneLength(Neck, Head) * b.m2w;
-        const float uprightBlend = 0.35f * (1.f - lying) * (1.f - detail::water.swim);
-        // When looking steeply up while crouched, extend the neck slightly more upright so the back of the skull
-        // pivots cleanly above the shoulders/upper back without penetrating the torso.
-        const float     lookUp       = za::clamp((-s.headAngles.x - 15.f) / 70.f, 0.f, 1.f);
-        const float     upShare      = za::min(0.85f, uprightBlend + 0.45f * lookUp * w * (1.f - lying));
+        const float     neckLen      = boneLength(Neck, Head) * b.m2w;
+        const float     uprightBlend = 0.65f * (1.f - lying) * (1.f - detail::water.swim);
+        const float     lookSteep    = za::clamp((za::abs(s.headAngles.x) - 15.f) / 70.f, 0.f, 1.f);
+        const float     upShare      = za::min(0.88f, uprightBlend + 0.25f * lookSteep * (1.f - lying));
         const glm::vec3 neckDir      = safeNormalize(glm::mix(b.bones[Chest].rot[0], UP, upShare), UP);
         const glm::vec3 attachedHead = n.pos + neckDir * neckLen;
-        if (headFollowsChest)
-        {
-            headAt = glm::mix(attachedHead, headAt, ads.w);
-        }
-        else if (glm::distance(headAt, n.pos) > neckLen * 1.25f)
-        {
-            // Never allow the neck to stretch past anatomical length even in 1P (e.g. portals, mirrors, shadows).
-            headAt = n.pos + safeNormalize(headAt - n.pos, neckDir) * (neckLen * 1.25f);
-        }
+        headAt                       = glm::mix(attachedHead, headAt, ads.w);
     }
     n.rot  = basis(headAt - n.pos, turn * b.fwd);
     n.size = COLLAPSED;
@@ -1031,7 +986,27 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     Bone& h = b.bones[Head];
     h       = Bone{};
     h.pos   = headAt;
-    h.rot   = basis(hu, hf);
+    // (terrainik4/5) Clamp visual Head bone pitch to natural human neck range (-55..+50 deg) when upright, and apply
+    // coherent strafe/curve head roll matching the camera roll when vr_body_head_strafe_roll > 0.
+    float headRoll = s.headAngles.z;
+    if (vr_body_head_strafe_roll.value != 0.f && !posingOther() && localFlat() && lying < 0.5f &&
+        detail::water.swim < 0.5f && cl.viewentity > 0 && cl.viewentity < cl.num_entities)
+    {
+        headRoll += V_CalcRoll(cl_entities[cl.viewentity].angles, cl.velocity) *
+                    za::clamp(vr_body_head_strafe_roll.value, 0.f, 2.f);
+    }
+    const float headPitch = (lying < 0.5f && detail::water.swim < 0.5f) ? za::clamp(s.headAngles.x, -55.f, 50.f)
+                                                                        : s.headAngles.x;
+    if (headPitch != s.headAngles.x || headRoll != s.headAngles.z)
+    {
+        glm::vec3 vhf, vhr, vhu;
+        hands::angleVectors({headPitch, s.headAngles.y, headRoll}, vhf, vhr, vhu);
+        h.rot = basis(vhu, vhf);
+    }
+    else
+    {
+        h.rot = basis(hu, hf);
+    }
     if (ads.w > 0.f)
     {
         h.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(h.rot), glm::quat_cast(ads.rot), ads.w)); // (on the stock)
@@ -2814,11 +2789,8 @@ Torso torso(const hands::State& s, bool crouchPose)
 
 void restShoulders(const hands::State& s, glm::vec3 out[2])
 {
-    Body       b;
-    const bool fpSpecial = vr_body_ik_fp_special.value != 0.f;
-    const bool external  = posingOther() || localSeenFromOutside() || vr_body_debug.value >= 2.f ||
-                           chase_active.value != 0.f || vr_body_legs_cam.value > 0.f || flycam::on();
-    solveTorso(s, b, 0.f, true, !fpSpecial || external);
+    Body b;
+    solveTorso(s, b);
     for (int side = 0; side < 2; side++)
     {
         const int          clav = side == 0 ? ClavicleL : ClavicleR;
@@ -2849,7 +2821,32 @@ float crouchPoseShare(const hands::State& s)
 
 float terrainDropZ()
 {
-    return detail::gait.lastTorsoDrop;
+    if (posedSeated() || !detail::gait.smoothFloorValid)
+    {
+        return 0.f;
+    }
+    const entity_t* pe = cl.viewentity > 0 && cl.viewentity < cl.num_entities ? &cl_entities[cl.viewentity] : nullptr;
+    const float     curFootFloorZ = pe ? pe->origin[2] - 24.f : detail::gait.smoothFloorZ;
+    const float stairSmooth = detail::gait.ikGrounded ? za::clamp(detail::gait.smoothFloorZ - curFootFloorZ, -24.f, 24.f)
+                                                      : 0.f;
+    const float rawDrop = (detail::gait.terrainDrop + detail::gait.landDip + stairSmooth) * detail::gait.terrainShare;
+    if (za::abs(rawDrop) <= 1e-3f)
+    {
+        return 0.f;
+    }
+    const float leg = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * detail::metresToUnits() * units::bodyScale();
+    return za::clamp(rawDrop, -0.55f * leg, 0.28f * leg);
+}
+
+bool gaitBob(float& phaseRad, float& amount)
+{
+    if (vr_body_gait.value == 0.f || !detail::gait.ikGrounded || detail::gait.amount <= 1e-3f)
+    {
+        return false;
+    }
+    phaseRad = detail::gait.phase;
+    amount   = detail::gait.amount;
+    return true;
 }
 
 hands::State standing(const hands::State& s)
@@ -3304,9 +3301,8 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
                  (posingOther()
                       ? glm::vec3{0.f}
                       : flatplay::eyeNudge(s.headAngles) +
-                            (localFlat() && vr_body_ik_fp_special.value == 0.f
-                                 ? glm::vec3{0.f, 0.f, detail::gait.lastTorsoDrop}
-                                 : glm::vec3{0.f})); // (the flatscreen eye, nudged: its inside is hidden from there too)
+                            (localFlat() ? glm::vec3{0.f, 0.f, terrainDropZ()}
+                                         : glm::vec3{0.f})); // (the flatscreen eye, nudged: its inside is hidden from there too)
     posed.m2w = b.m2w;
 
     posed.ent   = ent;
@@ -4041,9 +4037,12 @@ extern "C" int VR_AliasBonePosesSerial(const entity_t* e, const float** matrices
         // collapse it (solveTorso), so as not to see its inside. Not when the view through the gate is drawn from
         // within a head's length of the eyes (an eye half through a gate looking back through the gate it is in). So
         // too any other view from outside the head (vr_mock_camera's spectator view, a third-person camera).
-        const bool away = glm::distance(qvr::geom::vec(r_refdef.vieworg), posed.eyes) > 0.3f * posed.m2w;
-        const bool head = away && (VR_PortalDrawing() ? qvr::vr_teleporter_self_head.value != 0.f : true);
-        *matrices       = head ? posed.shadowSkin.data() : posed.skin.data();
+        const bool localFp = qvr::flatplay::active() && !qvr::flycam::on() && !qvr::flattp::away() &&
+                             !chase_active.value && qvr::flatplay::orbit.dist <= 0.f && !VR_PortalDrawing() &&
+                             qvr::vr_body_debug.value < 2.f && qvr::vr_body_legs_cam.value <= 0.f;
+        const bool away    = !localFp && glm::distance(qvr::geom::vec(r_refdef.vieworg), posed.eyes) > 0.3f * posed.m2w;
+        const bool head    = away && (VR_PortalDrawing() ? qvr::vr_teleporter_self_head.value != 0.f : true);
+        *matrices          = head ? posed.shadowSkin.data() : posed.skin.data();
     }
     return JointCount;
 }
