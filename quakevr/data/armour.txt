@@ -299,16 +299,21 @@ kind "player"
 {
     cuirass
     {
+        offset "0 0 -0.66"
+        start "0.48"
         end "0"
+        taper_start "1.02"
+        taper_end "0.95"
+        scale_x "1.06"
+        scale_z "0.875"
     }
     helmet
     {
-        scale "1"
-        standoff "-0.5"
-    }
-    pauldron
-    {
-        rows "3"
+        offset "0.98 0 0.85"
+        rotate "9.7 0 0"
+        scale "1.005"
+        standoff "-0.15"
+        scale_z "0.5"
     }
     bracer
     {
@@ -318,8 +323,7 @@ kind "player"
     }
     thigh
     {
-        start "-0.5"
-        taper_start "1.15"
+        taper_start "0.95"
     }
 }
 
