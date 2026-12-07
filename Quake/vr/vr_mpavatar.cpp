@@ -92,6 +92,7 @@
 #include "vr_server.hpp"
 #include "vr_slide.hpp"
 #include "vr_flatmove.hpp"
+#include "vr_muzzlewisps.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_geom_closest.hpp"
@@ -3628,14 +3629,18 @@ void syncReport_f()
         const int fgMain = own ? cl.stats[protocol::STAT_QVR_FGMAIN] : a->forceGrab[1];
         const int slid   = own ? (flatmove::slidePose() || slide::headsetPose() ? 1 : 0) : (a->sliding ? 1 : 0);
         const int guess  = own && flatmove::guessedSlide() ? 1 : 0; // (the old guess from his input: the red check)
-        Con_Printf("mp_sync: seen_by %d ent %d voice %d fg %d %d slide %d guess %d\n",
+        // (his guns' smoke wisps: each hand's still smoking, a bit each)
+        const int wisps = own ? (muzzlewisps::smoking(0) ? 1 : 0) | (muzzlewisps::smoking(1) ? 2 : 0)
+                              : (muzzlewisps::otherSmoking(ent, 0) ? 1 : 0) | (muzzlewisps::otherSmoking(ent, 1) ? 2 : 0);
+        Con_Printf("mp_sync: seen_by %d ent %d voice %d fg %d %d slide %d guess %d wisps %d\n",
                    cl.viewentity,
                    ent,
                    voiceOf(ent),
                    fgOff,
                    fgMain,
                    slid,
-                   guess);
+                   guess,
+                   wisps);
     }
     Con_Printf("mp_sync: done\n");
 }

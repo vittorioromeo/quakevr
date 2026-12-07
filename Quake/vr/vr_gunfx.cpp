@@ -42,6 +42,7 @@
 #include "vr_units.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
+#include "vr_mpavatar.hpp"
 
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -232,6 +233,7 @@ struct OtherHeat
     float     heat{0.f};
     double    lastShot{-1.0};
     double    lastCool{-1.0}; // cl.time it was cooled to
+    bool      wispDue{false}; // (mpsync) a shot came since othersFrame last ran: its smoke charges the wisps
 };
 OtherHeat otherHeats[MAX_SCOREBOARD + 1][2]; // seat-shared: other players' copies, by player (the effects: phase 7)
 
@@ -1691,11 +1693,45 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     }
 }
 
+namespace
+{
+// mpsync (his item 4): the other players' guns' wisps, once a frame: each gun that fired lately (otherHeats: his shots,
+// QVR_SVC_FIRED) where his copy draws it now, its smoke charged by his shots as yours by yours.
+void othersFrame()
+{
+    if (!on(vr_gunfx_enemies))
+    {
+        return;
+    }
+    for (int ent = 1; ent <= MAX_SCOREBOARD; ent++)
+    {
+        for (int hand = 0; hand < 2; hand++)
+        {
+            OtherHeat& o = otherHeats[ent][hand];
+            if (o.slot < 0 || (!o.wispDue && !muzzlewisps::otherSmoking(ent, hand)))
+            {
+                continue;
+            }
+            const view::ViewEntity* w = mpavatar::drawnWeapon(ent, hand);
+            Muzzle                  m;
+            if (!w || !w->visible || !w->ent.model || weapons::slotForModel(w->ent.model) != o.slot ||
+                !muzzleOf(*w, o.slot, m))
+            {
+                continue; // (not drawn now: what it let go fades on)
+            }
+            muzzlewisps::otherFrame(ent, hand, wispGun(m, weaponIdOf(w->ent.model), o.slot), o.wispDue);
+            o.wispDue = false;
+        }
+    }
+}
+} // namespace
+
 void looseFrame()
 {
     if (on(vr_gunfx))
     {
         looseFrames();
+        othersFrame();
     }
 }
 
@@ -1736,6 +1772,7 @@ void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
             o.heat = za::min(o.heat + heatShot(o.kind, slot), 1.f);
         }
         o.lastShot = o.lastCool = cl.time;
+        o.wispDue               = true; // (mpsync: his wisps, othersFrame)
     }
     m.gunLength      = 1.1f * units::metresToUnits();
     const bool ports = wid == WID_SHOTGUN || wid == WID_SUPER_SHOTGUN; // (their casings' own puffs: vr_shells.cpp)

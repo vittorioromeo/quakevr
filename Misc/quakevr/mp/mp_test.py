@@ -6665,7 +6665,7 @@ def sync_lines(s, insts):
         n, _ = i.wait(r"mp_sync: done", 10, since, "%s's sync report" % i.name)
         seen = {}
         for l in i.lines[since:n + 1]:
-            m = re.match(r"mp_sync: seen_by \d+ ent (\d+) voice (-?\d+) fg (\d+) (\d+) slide (\d) guess (\d)", l.strip())
+            m = re.match(r"mp_sync: seen_by \d+ ent (\d+) voice (-?\d+) fg (\d+) (\d+) slide (\d) guess (\d) wisps (\d)", l.strip())
             if m:
                 seen[int(m.group(1))] = tuple(int(x) for x in m.groups()[1:])
         out.append(seen)
@@ -6749,6 +6749,18 @@ def mpsync(s):
             guessed > 0, "guessed in %d of 12 reports" % guessed)
     s.check("9: B's crouch-walk is no slide on his own client nor in A's copy (12 reports each)",
             slid_own == 0 and slid_copy == 0, "slide in B's own %d, A's copy %d" % (slid_own, slid_copy))
+    # 4: B fires his gun a few times; its barrel smokes after on his own client and on A's copy of it.
+    b.quiet(r"mp_(move|pos): ", 0.5, 20, "B at rest")
+    b.cmd("impulse 154")  # (a shotgun in his main hand: a flat player starts empty-handed)
+    weapon_until(s, srv, eb, 4)
+    b.cmd("+attack")
+    for _ in range(4):
+        sync_lines(s, [a, b])
+    b.cmd("-attack")
+    got = sync_until(s, [a, b], lambda g: g[1].get(eb, (0,) * 6)[5] != 0 and g[0].get(eb, (0,) * 6)[5] != 0)
+    s.check("4: B's gun smokes after his shots on his own client and on A's copy of it (his wisps)",
+            got[1].get(eb, (0,) * 6)[5] != 0 and got[0].get(eb, (0,) * 6)[5] != 0,
+            "wisps (hand bits) B's own %d, A's of him %d" % (got[1].get(eb, (0,) * 6)[5], got[0].get(eb, (0,) * 6)[5]))
 
 
 def forcegrab(s):
