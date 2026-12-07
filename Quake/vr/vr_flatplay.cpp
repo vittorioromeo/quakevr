@@ -697,6 +697,13 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
     return share + (1.f - share) * flatsight::poseShare();
 }
 
+// (terrainik3) In unified IK mode (vr_body_ik_fp_special 0), lower the flatscreen 1P camera by the avatar's terrain
+// torso drop so the 1P camera stays at the player's actual Head/eye position on slopes, stairs, and landings.
+[[nodiscard]] float terrainCameraDrop()
+{
+    return vr_body_ik_fp_special.value == 0.f ? avatar::terrainDropZ() : 0.f;
+}
+
 // Whether the drawn view is his own eyes: not a chase view, and not standing further from his own head than keepNear --
 // with the mode's own nudges put back first (see the block above). drawnOffset and crosshairRay both ask this, so the
 // drawn weapon and the shot's crosshair can never be measuring from different cameras.
@@ -707,8 +714,9 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
         return false;
     }
     // (His own eye: with the fly camera up, the view V_CalcRefdef made for him, not the camera's. vr_flycam.cpp)
-    const glm::vec3 cam = flycam::eyeOrg();
-    return glm::length(cam - camShiftWorld(flycam::eyeAngles()) - s.head) < keepNear();
+    const glm::vec3 cam      = flycam::eyeOrg();
+    const glm::vec3 eyeShift = camShiftWorld(flycam::eyeAngles()) + glm::vec3{0.f, 0.f, terrainCameraDrop()};
+    return glm::length(cam - eyeShift - s.head) < keepNear();
 }
 
 // V's punch, seconds from the press: folded, thrown, held, drawn back.
@@ -6480,7 +6488,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     // (On the body: the nudge alone. The neck's turn moves the eye off a body that stays, and the hands are on the body.)
     const bool      ownView = viewIsHisOwn(s);
     const glm::vec3 nudge   = ownView ? (onBody ? camNudgeWorld(aim) : camShiftWorld(aim)) : glm::vec3{0.f};
-    const glm::vec3 eye     = ownView ? s.head + camShiftWorld(aim) : s.head;
+    const glm::vec3 eye     = ownView ? s.head + camShiftWorld(aim) + glm::vec3{0.f, 0.f, terrainCameraDrop()} : s.head;
     glm::vec3       viewFwd, viewRight, viewUp;
     hands::angleVectors(aim, viewFwd, viewRight, viewUp);
 
@@ -6993,8 +7001,9 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
     const glm::vec3 aim{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
     const glm::vec3 cam   = flycam::eyeOrg(); // (his own eye, not the fly camera's: vr_flycam.cpp)
     const bool      onCam = viewIsHisOwn(s);
-    const glm::vec3 from = onCam ? s.head + camShiftWorld(aim) : s.head; // (the pose's hands carry the nudge: poseHands)
-    const glm::vec3 view = onCam ? cam : s.head;
+    const glm::vec3 from  = onCam ? s.head + camShiftWorld(aim) + glm::vec3{0.f, 0.f, terrainCameraDrop()}
+                                  : s.head; // (the pose's hands carry the nudge: poseHands)
+    const glm::vec3 view  = onCam ? cam : s.head;
     // (The view's own move off the pose's eye -- the walk's bob, a step's easing -- by vr_flat_body_bob's share, as the
     // body rides it: bodyRide. The sights below stand on the view itself.)
     const glm::vec3 camAngles = onCam ? flycam::eyeAngles() : aim;
@@ -7197,7 +7206,7 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
 // what drawnOffset carries the drawn hands from: the gun and the crosshair cannot be measuring from different places.
 void crosshairRay(const hands::State& s, const glm::vec3& aim, glm::vec3& org, glm::vec3& dir)
 {
-    org = viewIsHisOwn(s) ? s.head + camShiftWorld(aim) : s.head;
+    org = viewIsHisOwn(s) ? s.head + camShiftWorld(aim) + glm::vec3{0.f, 0.f, terrainCameraDrop()} : s.head;
     dir = flatsight::rayDir(aim); // (forward, unless the ironsight's picture is moved on the screen, the crosshair with it)
 }
 
@@ -8219,8 +8228,9 @@ extern "C" void VR_FlatViewDrop(float* vieworg, const float* viewangles)
     const glm::vec3 nudge = qvr::flatplay::camShiftWorld(qvr::geom::vec(viewangles));
     vieworg[0] += nudge.x;
     vieworg[1] += nudge.y;
-    // (deskcam: the body's own standing eyes, eyeLift, before the crouch's drop from them)
-    vieworg[2] += nudge.z + qvr::flatplay::eyeLift() - qvr::flatplay::crouchDrop();
+    // (deskcam: the body's own standing eyes, eyeLift, before the crouch's drop from them; terrainik3: unified 1P
+    // camera follows the avatar's terrain drop when vr_body_ik_fp_special is 0)
+    vieworg[2] += nudge.z + qvr::flatplay::eyeLift() - qvr::flatplay::crouchDrop() + qvr::flatplay::terrainCameraDrop();
     qvr::flatplay::traceCrouch(vieworg[2]);
     qvr::flatplay::traceViewOrg = {vieworg[0], vieworg[1], vieworg[2]};
 }
