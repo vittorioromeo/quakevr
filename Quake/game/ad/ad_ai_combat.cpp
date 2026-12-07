@@ -187,6 +187,8 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 		{
 			// self.deadflag = ad_DEAD_DYING;
 			game::self ().set (&qfields::deadflag, G->TRUE_);
+			// AD support (infectdog): its own death: no longer infected, its body never turns later (combat.cpp Killed's)
+			game::self ().set (&qfields::vr_mg3_infected, 0.0f);
 			// self.enemy = ad_attacker; // Enemy dealing final blow
 			game::self ().set (&qfields::enemy, ad_attacker);
 			// if (self.enemy.ad_classtype == ad_CT_WORLD) self.enemy = self;

@@ -592,3 +592,29 @@ His items (2026-12-07, mp_local1.ps1), audited by root cause; fixed by pattern, 
   chaotic case by case even on next (tunable 0): 7/2 on seeds 1, 2 and 3, but the failing cases change by seed
   ("grunt rifle step" fails there on seed 2). The committed version is 8/1, 6/3, 6/3 on seeds 1-3: one case
   more than next over the three seeds, and a different case each time. The diff is in scratch/gb258_aimunweld.diff.
+
+## infectdog: an infected armed humanoid's turn reviewed; its gun falls as it turns; no infected corpse (branch agent/infectdog, 2026-12-07)
+
+His report: an armed humanoid infected with a dog, killed, sometimes rises a dog drawn as a ragdoll that chases and bites,
+can't be touched or hurt. The path read end to end: T_DamageDeal / T_Kill -> Killed (or AD's ad_Killed ->
+VR_AD_InfectedTurn) -> MG3_Infected_Turn on the same entity (MG3_Infected_DropWeapon, gibs, VR_Infect_Become runs
+monster_dog's spawn under vr_agr_hold, room check, th_run). The engine draws an entity as a ragdoll only while it is not
+solid and dead (deadMonster) or knocked down (knockedDown), so the dog he saw was a turned body left in a death or corpse
+state: mpgame's case (a corpse struck again turned by Killed, the caller keeping it a corpse).
+- **Not reproduced** on current next: `vr_agrunt_test 283` (new, vr_infectdog_test.cpp): a grunt and an enforcer, armed
+  (shotgun), infected with a dog by the toolgun's row, killed 12 ways x 3 rounds (the first right after the map's load):
+  shot, last shots forced, pellets, knocked down then shot, melee, beheaded, explosion, gibbed, staggered, shot getting up,
+  your own shotgun blast (FireBulletsImpl) and your round at the head; deathgun on, as played. Each dog watched every
+  frame for 2.5 s: 72/72 rose alive, solid, taking damage, never a ragdoll, never down or dead; hurt by 5, killed by 200.
+  Fixed frames and `-RealTime` (60 kills) alike.
+- **Fixed, found by the test: the gun vanished** (40 of 72 turns): the turn's MG3_Infected_DropWeapon -> VR_AG_Dying
+  began deathgun's hold (an ordinary death keeps its gun on the dying hand), but the body rose a dog; the weapon's think
+  saw a living holder, said "not holding" and removed the gun with nothing dropped. VR_AG_DeathGunFrame now lets go at once
+  when the holder is alive again (Release: the thrown weapon of every drop).
+- **Hardened: no infected corpse.** Killed (and ad_Killed's own death) clears `.vr_mg3_infected` as a monster dies its
+  own death (not turned), so a later blow on its body can never turn it, whatever its corpse fields say (mpgame's guard
+  relied on `vr_corpse`/`deadflag`, which a Quake monster's corpse need not have).
+- Found, not changed: the ragdoll room cull (VR_Knockdown_MakeRoom) T_Kills a knocked-down living monster and removes its
+  body: an infected one turns, then its dog is removed with it at once.
+- Tests: `vr_agrunt_test 283` (test_numbers.txt), mpgame's `vr_systems_test 100`, deathgun's `vr_agrunt_test 271`.
+  Open: if he sees it again, `developer 1` and the console's "infect:" / "deathgun:" lines around the kill.
