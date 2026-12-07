@@ -188,15 +188,27 @@ struct Gait
     float dt{0.f};           // (gaitfix) this frame's dt (seconds), for smoothing inside gaitFoot/solveLeg
     float smoothFloorZ{0.f}; // (avatarikfix) smoothed reference floor Z (eliminates stair/uneven-terrain jitter)
     bool  smoothFloorValid{false}; // (avatarikfix)
-    bool  stopping{false};         // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
-    float hipTurn{0.f};     // (legs3) degrees the legs' frame turns (to the left) towards a diagonal's way (eased)
-    float sideways{0.f};    // (legs3) the way across the legs' frame (0 along it .. 1 straight sideways), eased
-    float backwards{0.f};   // (legs3) ... and back along it (0 forward or sideways .. 1 straight back), eased
-    float slope{0.f};       // (legs3) the way's climb or drop over its run (0 level .. 1), eased
-    float slopeSigned{0.f}; // (avatarikfix) signed slope (+ climbing, - descending), eased
-    float prevPhase{0.f};   // the phase the frame before (a foot's landing: its cycle wrapping)
-    float slid{0.f};        // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
-    float pulled{0.f};      // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
+    bool  ikGrounded{true};   // (terrainik) geometry-driven grounded state (immune to slope/stair FL_ONGROUND flicker)
+    float groundGrace{0.f};   // (terrainik) short step-off hysteresis timer (seconds)
+    bool  wasAirborne{false}; // (terrainik) true once genuinely airborne; triggers landing absorption on touchdown
+    float airFallSpeed{0.f};  // (terrainik) peak downward speed while airborne (u/s)
+    float landDip{0.f};       // (terrainik) smoothed pelvis impact-absorption dip (world units, <= 0)
+    float landDipTarget{0.f}; // (terrainik) target pelvis landing dip (world units, <= 0)
+    float landDipTimer{0.f};  // (terrainik) seconds remaining in landing dip absorption
+    float landBlend{0.f};     // (terrainik) 1->0 smooth airborne-to-grounded ankle handoff
+    float terrainDrop{0.f}; // (terrainik) smoothed pelvis height drop to meet the lower grounded foot (world units, <= 0)
+    float     centerGroundZ{0.f}; // (terrainik) traced world ground Z under body center
+    bool      centerGroundValid{false};
+    glm::vec3 airVelTrail{0.f}; // (terrainik) smoothed horizontal velocity trail for calm airborne leg pose
+    bool      stopping{false};  // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
+    float     hipTurn{0.f};     // (legs3) degrees the legs' frame turns (to the left) towards a diagonal's way (eased)
+    float     sideways{0.f};    // (legs3) the way across the legs' frame (0 along it .. 1 straight sideways), eased
+    float     backwards{0.f};   // (legs3) ... and back along it (0 forward or sideways .. 1 straight back), eased
+    float     slope{0.f};       // (legs3) the way's climb or drop over its run (0 level .. 1), eased
+    float     slopeSigned{0.f}; // (avatarikfix) signed slope (+ climbing, - descending), eased
+    float     prevPhase{0.f};   // the phase the frame before (a foot's landing: its cycle wrapping)
+    float     slid{0.f};        // vr_legs_test: metres a planted foot was dragged after the hip (out of reach), so far
+    float     pulled{0.f};      // ... and drawn in along the floor short of its lock (solveLeg), summed over frames
     struct Foot
     {
         glm::vec3 lock{0.f};    // planted: the ankle's place with the foot flat (world)
@@ -209,14 +221,23 @@ struct Gait
         float     swingAt{0.5f}; // the cycle's share where it lifted off
         float     fromKnee{0.f}; // (legs3) ... and its knee's bend then (degrees: the swing's bend starts from it)
         bool      planted{true};
-        bool      fresh{true}; // its cycle starts from where it was drawn (walking began, or landed from the air)
-        bool      seen{false}; // drawn at least once
-        glm::vec3 drawn{0.f};  // the ankle where it was last drawn (world)
+        bool      fresh{true};   // its cycle starts from where it was drawn (walking began, or landed from the air)
+        bool      seen{false};   // drawn at least once
+        glm::vec3 drawn{0.f};    // the ankle where it was last drawn (world)
+        glm::vec3 drawnHip{0.f}; // (terrainik) the hip position when `drawn` was recorded (world)
         float     drawnYaw{0.f};
         float     pitch{0.f};       // degrees, toes up: its roll heel to toe this frame
         float     landZ{0.f};       // (gaitfix) smoothed swing landing height (world Z)
         float     lockTargetZ{0.f}; // (gaitfix) exact floor height where the foot landed (world Z)
         bool      landZValid{false};
+        glm::vec3 groundNormal{0.f, 0.f, 1.f}; // (terrainik) smoothed traced surface normal for sole alignment
+        float     groundZ{0.f};                // (terrainik) traced world ground Z under this foot
+        bool      groundValid{false};
+        float     swingArch{0.f}; // (terrainik) 0..1 mid-swing arch (fades normal alignment in mid-air)
+        float     swingMidZ{0.f}; // (terrainik) smoothed mid-swing terrain clearance Z
+        bool      swingMidValid{false};
+        glm::vec3 landFromRel{0.f}; // (terrainik) hip-relative ankle at touchdown for smooth landing handoff
+        bool      landFromValid{false};
     } feet[2];
 };
 
@@ -257,7 +278,7 @@ extern Stance   stance;
 
 [[nodiscard]] float legsDeltaTime();
 void                updateWater(const Body& b, const hands::State& s, float dt);
-void                updateGait(const Body& b, float dt);
+void                updateGait(const Body& b, const glm::vec3& stand, float dt);
 void                updateStance(const Body& b, const glm::vec3& stand, float dt);
 void                solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& still);
 // tpbody: the trunk's motion with the walk (vr_flat_gait_*): the hips turned towards the leg ahead, the chest back the
