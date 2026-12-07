@@ -5589,8 +5589,9 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
     }
     else if (gripBlend > 0.f)
     {
-        pos  = glm::mix(pos, hp.gripPoint, gripBlend);
-        hide = false;
+        const glm::vec3 basePos = pos;
+        pos                     = glm::mix(basePos, hp.gripPoint, gripBlend);
+        hide                    = false;
         // (A still grip, weapons::Hotspot::still, ignores the animation: the super nailgun's barrel spins beside it.)
         motion = heldSpot
                      ? partMotion(gripMotion(entities().weapon[other], heldSpot->def, hp.gripPoint), gripBlend, hp.gripPoint)
@@ -5606,10 +5607,12 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
                 attached = helpingTurn(s.rot[other], other, hand, otherSlot, cup, heldSpot ? heldSpot->angles : glm::vec3{0.f});
             // A cup is where the palm's middle goes (round 21, third pass: it was a point the hand's grip channel was
             // aligned round, often far from where the hand ended up): the hand placed so, as it is turned there.
+            // (mantlehandfix: blend from basePos -- already posed on a climb/mantle hold if any -- not raw s.pos[hand],
+            // which threw away the ledge pose and dropped the off-hand down to the player's side past arm reach.)
             if (cup)
             {
                 const glm::vec3 at = hp.gripPoint - palmAt(hand, glm::vec3{0.f}, attached, mirrored);
-                pos                = glm::mix(s.pos[hand], at, gripBlend);
+                pos                = glm::mix(basePos, at, gripBlend);
             }
             // (Your own hands in flat play: along the way it went last frame, keptBlend; a headset's (its tracked hand
             // turned by the player, the grip fit reads the drawn turn: btnhand7, crate_grip_test's close_fit took
@@ -6251,12 +6254,12 @@ void setupHand(const hands::State& s, int hand)
         const glm::mat3 toOther = glm::transpose(anglesBasis(s.rot[other]));
         vh().lookLast[hand]     = {toOther * (pos - s.pos[other]), glm::quat_cast(toOther * anglesBasis(handRot))};
     }
-    else if (lookBlend > 0.f)
+    else if (const float lastLook = lookBlend * (1.f - climb::drawnShare(hand)); lastLook > 0.f)
     {
         const glm::mat3 fromOther = anglesBasis(s.rot[other]);
-        pos                       = glm::mix(pos, s.pos[other] + fromOther * vh().lookLast[hand].pos, lookBlend);
+        pos                       = glm::mix(pos, s.pos[other] + fromOther * vh().lookLast[hand].pos, lastLook);
         handRot                   = basisAngles(glm::mat3_cast(
-            glm::slerp(glm::quat_cast(anglesBasis(handRot)), glm::quat_cast(fromOther) * vh().lookLast[hand].turn, lookBlend)));
+            glm::slerp(glm::quat_cast(anglesBasis(handRot)), glm::quat_cast(fromOther) * vh().lookLast[hand].turn, lastLook)));
     }
 
     // A free hand pushed into the other hand's weapon stops at its surface (drawn only), held back a few centimetres at
