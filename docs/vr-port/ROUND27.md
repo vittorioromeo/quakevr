@@ -525,8 +525,8 @@ His items (2026-12-07, mp_local1.ps1), audited by root cause; fixed by pattern, 
   free one or the least smoke); gunfx othersFrame each frame drives them at the copy's drawn muzzle while his shots
   (QVR_SVC_FIRED -> otherHeats, wispDue) charge them. Gated by vr_gunfx_enemies like the others' heat.
 - **vr_mp_sync_report** (vr_mpavatar.cpp): "mp_sync: seen_by E ent N voice V fg OFF MAIN slide S guess G wisps W" per
-  player as this client has him, then "mp_sync: done".
-- **mp_test.py mp_sync** (A VR mock, flat B, dedicated): 13/0 -- voices on both clients; B hears A's jump grunt as
+  player as this client has him, then "mp_sync: done" (Debug > Reports: Network: Player State Sync).
+- **mp_test.py mp_sync** (A VR mock, flat B, dedicated): 12/0 -- voices on both clients; B hears A's jump grunt as
   `vr/fem/player/plyrjmp8.wav`, A hears B's as Quake's; A's force grab (main: locked, ent*4+2) equal in B's copy;
   B's crouch-walk: the old guess said slide in 8 of 12 reports (red), the stat 0 on B and in A's copy; B's shotgun
   smokes on B (bit 2) and in A's copy (bit 2).
